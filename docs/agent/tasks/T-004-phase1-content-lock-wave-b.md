@@ -40,7 +40,10 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
 - [x] 3 Scene step list and timing `docs/lesson/SCENES.md` (lesson-designer): 43 steps in four tiers, 24:00 target inside a
       28:00 headset budget, 40-minute plan, station and 80-minute variants, 5-minute jury route, pre / post design, fact
       needs FN-01..46; nothing measured; reviews owed (biomedical, xr-interaction, qa) — commit: c0d6661
-- [ ] 4 (launched 2026-12-03: xr-interaction-engineer writes, lesson-designer reviews in Wave C) UI_RULES.md — commit: <hash>
+- [x] 4 UI_RULES.md (xr-interaction-engineer): 130 rule rows (RC-01..15, RU-01..15 from R4 unchanged; UI-01..116 new), zone
+      layout on a shell 1.25 m from a design eye, text classes, one-controller input, calm view, time limits, teacher means
+      without a server (G-01), 50 audit assertions, DC-UI-01..14, conflict tables against AGENTS / CONCEPT / SCENES / code
+      (part J). Nothing verified on a headset; lesson-designer review in Wave C — commit: see `docs(agent): UI_RULES`
 - [x] 5 ART_BIBLE.md (cell-lookdev-artist): look target, palette (contrast and colour-blind arithmetic), 14 structure sheets
       with LOD tiers, per-scene cost rows, label register X-01..14, look-dev experiments L-1..12. Reference images were
       NOT looked at; cites research claim ids (bind to FACTS rows in Wave C); reviews owed — commit: 9877cd3
@@ -53,7 +56,7 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
       DELIVERY step 7 corrected (CNAME file is ignored with an Actions deployment) — commit: see `fix(delivery)`
 - [ ] 9 Wave C reviews (biomedical on art bible + sim note; render engineer on art bible cost; qa-verifier: every SCRIPT number
       has a FACTS row, every term a GLOSSARY row) — commit: <hash>
-- [ ] 10 CONCEPT.md section 2 corrected from the expert's list; BACKLOG / DECISIONS synced; GATE 1 summary; STOP — commit: <hash>
+- [ ] 10 CONCEPT.md section 2 corrected from the expert's list; AGENTS.md comfort lines 114-116 and CONCEPT lines 78-79, 107, 121 brought in line with UI_RULES part J (fade only, no vignette, calm view, no remote teacher control), recorded as a decision for the owner; BACKLOG / DECISIONS synced; GATE 1 summary; STOP — commit: <hash>
 
 ## Evidence
 

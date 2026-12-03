@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 14:10 +0800 | HEAD at update: 63edb1b (+ this commit) | Branch: dev
+Updated: 2026-12-03 14:12 +0800 | HEAD at update: b59517d (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,7 +14,7 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
   2 unverifiable, 0 refuted; 103 confirmed on two official pages) and the sound fact needs FN-A1..A4 to docs/content/FACTS.md.
 - realism-researcher (second reader, REFUTE): re-reads the guideline pages behind docs/research/R8-moh-guideline-terms.md
   (R8 is INVESTIGATED: page images in the session scratchpad, see T-004 notes) and sets it to fact-checked.
-- xr-interaction-engineer on T-004 step 4: docs/agent/UI_RULES.md from R4 + SCENES (only that file).
+- lesson-designer (Wave C): reviews docs/agent/UI_RULES.md (DONE, 130 rules) -> docs/reviews/lesson-2026-12-03-UI_RULES.md, and revises docs/lesson/SCENES.md.
 - quest-render-engineer on T-004 step 6 + Wave C: docs/agent/PERF_BUDGET.md and docs/reviews/render-2026-12-03-ART_BIBLE.md.
 - quest-render-engineer (second one) on T-003 step 2: fixes the 3 major + 8 minor defects of docs/reviews/qa-2026-12-03-T-003.md
   in src/dev/*, webpack.config.cjs, tools/device-report.sh, tools/cdp-shot.js, tools/shot.sh; appends evidence to the task file.
