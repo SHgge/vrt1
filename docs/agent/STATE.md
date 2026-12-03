@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 00:57 +0800 | HEAD at update: 7d1ff1a (+ this commit) | Branch: dev
+Updated: 2026-12-04 00:59 +0800 | HEAD at update: 01fc45a (+ this commit) | Branch: dev
 
 ## Now
 
@@ -13,7 +13,7 @@ core c1ff1c2 (aim-cone scan, dial setToLast, rod), sim white assist 25c3252, cap
 8c5b721 (FAIL: 4 blockers, see T-005 Notes "EDITS QUEUED"). STILL RUNNING (if dead, relaunch with T-005 step 3 + CONTINUE):
 - qa-verifier: audits (src/dev/audit.js, audit-run.js), shot.sh, review docs/reviews/qa-2026-12-04-T-005-slice.md,
   evidence/T-005/qa/.
-- cell-lookdev-artist: src/bio look items + B-4 shell clear of the UI, M-5 nucleus, world0 / dial-mark instructions.
+- cell-lookdev-artist: src/bio look items + B-4 shell clear of the UI (src/bio/shell.js mid-edit), M-5 nucleus, world0 notes.
 Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 2 prep.
 
 ## Uncommitted work expected
