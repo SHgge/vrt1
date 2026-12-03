@@ -42,6 +42,12 @@
 import * as THREE from 'three';
 
 import {
+	collectBoot,
+	collectMemory,
+	contextLossOf,
+	createCpuTimer,
+} from './probes.js';
+import {
 	createFrameSampler,
 	createSettle,
 	eyeSizesText,
@@ -113,6 +119,9 @@ export function startFpsHud(
 	const state = { lines: ['', '', ''], fits: true };
 
 	const sampler = createFrameSampler(renderer, frameHooks, SAMPLER_CAPACITY);
+	// Main-thread time per frame over the same windows as the intervals.
+	const cpu = createCpuTimer(renderer, SAMPLER_CAPACITY);
+	const contextLoss = contextLossOf(renderer);
 	const settle = createSettle(controllers);
 	/** Seconds: [time in the XR session, time of the next report]. In a
 	 *  typed array, so that the per-frame update allocates nothing. */
@@ -164,6 +173,9 @@ export function startFpsHud(
 				flags,
 				...series,
 			},
+			// ms from the start of the animation-frame callback to the
+			// return of renderer.render (docs/agent/PERF_BUDGET.md B.1).
+			cpu: cpu.summary(),
 			render: {
 				calls: info.render.calls,
 				triangles: info.render.triangles,
@@ -173,6 +185,9 @@ export function startFpsHud(
 				textures: info.memory.textures,
 				programs: info.programs ? info.programs.length : null,
 			},
+			memory: collectMemory(),
+			contextLost: contextLoss.describe(),
+			...(reportsSent === 1 ? { boot: collectBoot() } : {}),
 			userAgent: navigator.userAgent,
 			url: location.href,
 			devBuild: __DEV__,
@@ -268,6 +283,7 @@ export function startFpsHud(
 
 	// Nothing below allocates between two redraws (2 Hz) or two reports.
 	function onFrame(delta) {
+		cpu.hookStart(performance.now());
 		if (renderer.xr.isPresenting) {
 			if (clock[SESSION] === 0) {
 				settle.restart();
@@ -279,14 +295,17 @@ export function startFpsHud(
 				if (settle.update(performance.now())) {
 					settled = true;
 					sampler.open();
+					cpu.start();
 				}
 			} else if (closing) {
 				closing = false;
 				sendReport();
 				sampler.open();
+				cpu.start();
 			} else if (clock[SESSION] >= clock[NEXT] && reportsSent < REPORT_MAX) {
 				clock[NEXT] += REPORT_EVERY_S;
 				sampler.close();
+				cpu.stop();
 				closing = true;
 			}
 		} else if (clock[SESSION] !== 0) {

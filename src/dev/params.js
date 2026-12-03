@@ -42,11 +42,57 @@
  *   channel check; `bash tools/device-report.sh --kind hello`).
  *   press=start       dev driver: press the launch button like a student
  *   hand=left|right   which emulated controller presses (default right)
+ *   dev=sweep         instance sweep (src/dev/sweep.js; experiments E-R3-02
+ *                     and E-R3-03, docs/agent/PERF_BUDGET.md G.2-G.4):
+ *                     placeholder cells in timed stages, one cumulative
+ *                     `sweep` report to the Mac after every stage. Its keys:
+ *                     run=2 (the second stage list), k=<n> (k_ref of run 2),
+ *                     rate=<Hz> (asks the session for that frame rate),
+ *                     only=tiers (stages A3, A5, A7 alone), scale=<s>
+ *                     (framebuffer scale, set before the session), secs=<n>
+ *                     (measured seconds per stage, 15; a shorter run is a
+ *                     test of the mechanics, not a measurement),
+ *                     fault=<stage id> (throws once in the stage loop: the
+ *                     test of the guard)
  */
 
-const NUMERIC = ['eye', 'exposure', 'az', 'el', 'fov', 'frames'];
+const NUMERIC = [
+	'eye',
+	'exposure',
+	'az',
+	'el',
+	'fov',
+	'frames',
+	'run',
+	'k',
+	'rate',
+	'scale',
+	'secs',
+];
 const FLAGS = ['shot', 'xr', 'clay', 'audit', 'fps', 'xrinfo'];
-const STRINGS = ['view', 'part', 'tone', 'press', 'hand'];
+const STRINGS = [
+	'view',
+	'part',
+	'tone',
+	'press',
+	'hand',
+	'dev',
+	'only',
+	'fault',
+];
+
+/**
+ * `?dev=sweep` only, and before the session button exists: the button
+ * stays invisible until src/dev/sweep.js has built and compiled its scene
+ * (it removes this style element), so that nothing compiles in the
+ * headset.
+ */
+function holdForSweep() {
+	const hold = document.createElement('style');
+	hold.id = 'dev-sweep-hold';
+	hold.textContent = '#VRButton{visibility:hidden!important}';
+	document.head.appendChild(hold);
+}
 
 let _parsed;
 
@@ -83,6 +129,7 @@ export function getDevParams() {
 		found = true;
 	}
 	if (!found) return _parsed;
+	if (out.dev === 'sweep') holdForSweep();
 
 	_parsed = out;
 	return _parsed;

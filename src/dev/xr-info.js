@@ -87,6 +87,13 @@
 /* global __DEVICE_REPORT__ */
 import * as THREE from 'three';
 
+import {
+	collectBoot,
+	collectMemory,
+	contextLossOf,
+	createCpuTimer,
+} from './probes.js';
+
 const REPORT_PATH = '__device-report';
 /** The server refuses more than 256 KiB; stay under it. */
 const REPORT_MAX_BYTES = 250000;
@@ -111,7 +118,9 @@ const SETTLE_AFTER_VISIBLE_MS = 1000;
 const SAMPLE_MS = 3000;
 /** From the end of window 1 to the start of window 2. */
 const SECOND_WINDOW_DELAY_MS = 10000;
-const SAMPLER_CAPACITY = 1024;
+/** Frame intervals kept per series: a whole sweep stage must fit (15 s at
+ *  120 Hz = 1,800; docs/agent/PERF_BUDGET.md G.2). */
+export const SAMPLER_CAPACITY = 4096;
 /** A frame interval longer than this many periods is a missed frame
  *  (the definition E-R3-02 uses). */
 const MISSED_PERIODS = 1.5;
@@ -1043,7 +1052,7 @@ function noteMessage(store, args) {
 
 /** Counts console warnings and errors from now on; the original functions
  *  are still called, so the console and tools/shot.sh see every message. */
-function captureConsole() {
+export function captureConsole() {
 	if (captured.installed) return;
 	captured.installed = true;
 	for (const level of ['warn', 'error']) {
@@ -1732,6 +1741,49 @@ function listUnavailable(value, path, out) {
 	return out;
 }
 
+function sectionInto(report, name, collect) {
+	try {
+		report[name] = collect();
+	} catch (err) {
+		report.collectionErrors.push(`${name}: ${errorText(err)}`);
+		report[name] = na(`the ${name} collector threw "${errorText(err)}"`);
+	}
+}
+
+/** The sections every read-out shares: what the page, the context, the
+ *  session, the layer and three.js are, read inside one XR frame. */
+function collectState(report, renderer, context) {
+	const section = (name, collect) => sectionInto(report, name, collect);
+	section('page', () => collectPage(context.params));
+	section('webgl', () => collectWebGL(renderer));
+	section('session', () => collectSession(renderer, context));
+	section('layer', () => collectLayer(renderer));
+	section('views', () => collectViews(renderer));
+	section('inputSources', () => collectInputSources(renderer));
+	section('three', () => collectThree(renderer));
+	section('msaa', () => collectMsaa(renderer, report));
+	section('boot', collectBoot);
+	section('memory', collectMemory);
+	section('contextLost', () => contextLossOf(renderer).describe());
+}
+
+/**
+ * The state sections alone, for another read-out (src/dev/sweep.js). Call
+ * `captureConsole()` before the session starts, and this inside an XR
+ * animation frame.
+ *
+ * @param {object} renderer
+ * @param {{ params?: object, referenceSpaces?: string[], lateStart: boolean }} context
+ * @returns {object} `page`, `webgl`, `session`, `layer`, `views`,
+ *   `inputSources`, `three`, `msaa`, `boot`, `memory`, `contextLost` and
+ *   `collectionErrors`
+ */
+export function collectSnapshot(renderer, context) {
+	const report = { collectionErrors: [] };
+	collectState(report, renderer, context);
+	return report;
+}
+
 /**
  * @param {object} renderer
  * @param {{ params?: object, referenceSpaces?: string[], lateStart: boolean,
@@ -1746,22 +1798,8 @@ function collectReport(renderer, context) {
 		lateStart: context.lateStart,
 		collectionErrors: [],
 	};
-	const section = (name, collect) => {
-		try {
-			report[name] = collect();
-		} catch (err) {
-			report.collectionErrors.push(`${name}: ${errorText(err)}`);
-			report[name] = na(`the ${name} collector threw "${errorText(err)}"`);
-		}
-	};
-	section('page', () => collectPage(context.params));
-	section('webgl', () => collectWebGL(renderer));
-	section('session', () => collectSession(renderer, context));
-	section('layer', () => collectLayer(renderer));
-	section('views', () => collectViews(renderer));
-	section('inputSources', () => collectInputSources(renderer));
-	section('three', () => collectThree(renderer));
-	section('msaa', () => collectMsaa(renderer, report));
+	const section = (name, collect) => sectionInto(report, name, collect);
+	collectState(report, renderer, context);
 	section('timing', () =>
 		context.timing(isNa(report.session) ? 0 : report.session.frameRate),
 	);
@@ -2216,8 +2254,11 @@ export function startXrInfo(
 	options = {},
 ) {
 	captureConsole();
+	contextLossOf(renderer);
 	const lateStart = renderer.xr.isPresenting;
 	const sampler = createFrameSampler(renderer, frameHooks, SAMPLER_CAPACITY);
+	// Main-thread ms per frame over the same windows (budget B.1).
+	const cpu = createCpuTimer(renderer, SAMPLER_CAPACITY);
 	const settle = createSettle(controllers);
 	const panel = createPanel(camera);
 	const dom = createDom();
@@ -2488,6 +2529,9 @@ export function startXrInfo(
 			restarts: restarts[index].slice(),
 			xrFrameTime: series.xrFrameTime,
 			callback: series.callback,
+			// ms from the start of the animation-frame callback to the
+			// return of renderer.render, over the same frames.
+			cpu: cpu.summary(),
 			// The frame before the collection (both eyes, read-out included).
 			drawCalls: renderer.info.render.calls,
 			triangles: renderer.info.render.triangles,
@@ -2593,6 +2637,7 @@ export function startXrInfo(
 
 	function openWindow(now) {
 		sampler.open();
+		cpu.start();
 		clock[OPENED] = now;
 		setPhase(SAMPLING);
 	}
@@ -2686,6 +2731,7 @@ export function startXrInfo(
 
 	// Nothing below allocates: it runs in every frame of the session.
 	function onFrame() {
+		cpu.hookStart(performance.now());
 		if (phase === DONE) return;
 		if (drawPending && phase !== SAMPLING && phase !== CLOSING) drawNow();
 		if (!renderer.xr.isPresenting) return;
@@ -2712,6 +2758,7 @@ export function startXrInfo(
 		} else if (phase === SAMPLING) {
 			if (now - clock[OPENED] < SAMPLE_MS) return;
 			sampler.close();
+			cpu.stop();
 			setPhase(CLOSING);
 		} else if (phase === CLOSING) {
 			// One frame after the window's last one: the XR series has

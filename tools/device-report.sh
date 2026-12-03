@@ -12,7 +12,9 @@
 #                 with --kind hello; a NOTE line says when a newer one is there.
 #   --kind <k>    only reports of that kind: xrinfo (the ?xrinfo=1 read-out; two files per run,
 #                 sequence 1 and 2), fps (the ?fps=1 lines), hello (page loaded, channel works),
-#                 sweep (reserved for the instance sweep)
+#                 sweep (the ?dev=sweep instance sweep: one line per stage, then the budget numbers
+#                 of docs/agent/PERF_BUDGET.md G.4 with their arithmetic; run 1 and run 2 of the
+#                 same sender are paired; one cumulative file per stage, the newest is shown)
 #   --device      only reports that are recognised as the read-out's own AND say "no emulator"
 #                 (after an emulator capture, the headset report is no longer the newest)
 #   --all         list the report files, oldest first: UTC time, kind, source, sender, file
@@ -155,6 +157,11 @@ function missingFields(report, fileKind) {
 		need(isObj(report.timing), 'timing');
 	} else if (fileKind === 'hello') {
 		need(isObj(report.page), 'page');
+	} else if (fileKind === 'sweep') {
+		need(report.run === 1 || report.run === 2, 'run');
+		need(Array.isArray(report.stages), 'stages');
+		need(Array.isArray(report.stagesPlanned), 'stagesPlanned');
+		need(Array.isArray(report.collectionErrors), 'collectionErrors');
 	}
 	return miss;
 }
@@ -415,6 +422,253 @@ if (shown.kind === 'hello') {
 	finish(0);
 }
 
+const settleShort = (settle) =>
+	isObj(settle) ? `waited ${scalar(settle.ms)} ms; controller models loaded: ${scalar(settle.controllerModelsLoaded)}; timed out: ${scalar(settle.timedOut)}` : settle === undefined ? missing : settle;
+
+if (shown.kind === 'sweep') {
+	// ── The instance sweep (docs/agent/PERF_BUDGET.md G.2-G.4) ─────────────
+	const num = (v, digits = 2) => (typeof v === 'number' && Number.isFinite(v) ? String(Math.round(v * 10 ** digits) / 10 ** digits) : '?');
+	const big = (v) => (typeof v === 'number' && Number.isFinite(v) ? Math.round(v).toLocaleString('en-US') : '?');
+	const stagesOf = (r) => (isObj(r) && Array.isArray(r.stages) ? r.stages.filter(isObj) : []);
+	const byId = (r) => {
+		const map = {};
+		for (const s of stagesOf(r)) if (typeof s.id === 'string') map[s.id] = s;
+		return map;
+	};
+	const seriesOf = (s) => {
+		const t = isObj(s) && isObj(s.timing) ? s.timing : {};
+		const series = t[t.basis === 'callback' ? 'callback' : 'xrFrameTime'];
+		return isObj(series) ? series : null;
+	};
+	const missOf = (s) => {
+		const series = seriesOf(s);
+		return series && typeof series.missed === 'number' && series.frames > 0 ? series.missed / series.frames : NaN;
+	};
+	const periodOf = (s) => (isObj(s) && isObj(s.timing) && typeof s.timing.periodMs === 'number' ? s.timing.periodMs : NaN);
+	const holdsOf = (s) => isObj(s) && isObj(s.holds) && s.holds.value === true;
+	const trianglesOf = (s) => (isObj(s) && isObj(s.render) && typeof s.render.triangles === 'number' ? s.render.triangles : NaN);
+	const callsOf = (s) => (isObj(s) && isObj(s.render) && typeof s.render.calls === 'number' ? s.render.calls : NaN);
+	const stepOf = (r) => {
+		const step = get(r, 'page.performanceNowStepMs');
+		return typeof step === 'number' ? step : 0;
+	};
+	// G.3: with a coarse timer only the mean of the cpu block means anything.
+	const cpuName = (r) => (stepOf(r) > 0.1 ? 'meanMs' : 'p50Ms');
+	const cpuOf = (r, s) => (isObj(s) && isObj(s.cpu) && typeof s.cpu[cpuName(r)] === 'number' ? s.cpu[cpuName(r)] : NaN);
+	const describeRun = (r) => `run ${scalar(r.run)}, ${stagesOf(r).length} of ${Array.isArray(r.stagesPlanned) ? r.stagesPlanned.length : '?'} stages, complete ${scalar(r.complete)}`;
+
+	// The other run of the pair (run 1 gives the tier and the B stages, run 2 the C to F stages):
+	// the newest complete one of the same kind of source, from the same address.
+	const otherRun = report.run === 2 ? 1 : 2;
+	const partner =
+		entries
+			.filter((e) => e !== shown && e.kind === 'sweep' && !e.broken && e.label === shown.label && isObj(e.report) && e.report.error !== true)
+			.filter((e) => e.report.run === otherRun && e.report.complete === true && e.sender.address === sender.address && !e.report.options?.only)
+			.pop() || null;
+	const run1 = report.run === 2 ? (partner ? partner.report : null) : report;
+	const run2 = report.run === 2 ? report : partner ? partner.report : null;
+
+	const emulatorNote = shown.label === 'DEVICE' ? '' : ' (EMULATOR: these prove the mechanics only - no number below is a result)';
+	if (report.complete !== true) print(`WARNING: this report is NOT complete (${describeRun(report)}${report.endedEarly ? `; ${scalar(report.endedEarly)}` : ''}): the run was still going, or died.`);
+	if (report.shortened === true) print(`WARNING: the stages were ${scalar(get(report, 'stageSeconds.measured'))} s long, not 15 s (secs= in the URL): a test of the mechanics, not a measurement.`);
+	if (Array.isArray(report.notes)) for (const note of report.notes) print(`NOTE (from the page): ${scalar(note)}`);
+
+	heading(`run${emulatorNote}`);
+	const viewList = get(report, 'views.list');
+	const target = get(report, 'three.xrRenderTarget');
+	table([
+		['run', `${describeRun(report)}; each stage ${scalar(get(report, 'stageSeconds.settle'))} s settle + ${scalar(get(report, 'stageSeconds.measured'))} s measured; skipped: ${scalar(report.skipped)}`],
+		['options (URL)', isObj(report.options) ? Object.keys(report.options).map((key) => `${key} ${scalar(report.options[key])}`).join(', ') : missing],
+		['k_fail / kneeFound', `${scalar(report.kFail)} / ${scalar(report.kneeFound)}${report.kFailStored === true ? ' (stored on the device for run 2)' : ''}`],
+		['k_ref', report.kRef === null || report.kRef === undefined ? 'not used in this run' : `${scalar(report.kRef)}, from ${scalar(report.kRefFrom)}`],
+		['GPU (unmasked renderer)', pick('webgl.unmaskedRenderer')],
+		['user agent', pick('page.userAgent')],
+		['layer path, foveation read back', `${scalar(pick('layer.path'))}; layer.fixedFoveation ${scalar(pick('layer.fixedFoveation'))}`],
+		['eye viewports', Array.isArray(viewList) ? viewList.map((v) => (isObj(v) && Array.isArray(v.viewport) ? `${scalar(v.viewport[2])} x ${scalar(v.viewport[3])}` : '(not a view)')).join(' | ') : pick('views')],
+		['XR render target', isObj(target) ? `${scalar(target.width)} x ${scalar(target.height)}, samples ${scalar(target.samples)}` : target === undefined ? missing : target],
+		['MSAA resolve path (derived)', `${scalar(pick('msaa.path'))}; context antialias ${scalar(pick('webgl.contextAttributes.antialias'))}`],
+		['frame rate', `${scalar(pick('session.frameRate'))} Hz of ${scalar(pick('session.supportedFrameRates'))}; rate request: ${isObj(report.rateRequest) && report.rateRequest.asked !== null ? `asked ${scalar(report.rateRequest.asked)}, ${scalar(report.rateRequest.result)}, frameRate ${scalar(report.rateRequest.frameRateBefore)} -> ${scalar(report.rateRequest.frameRateAfter)}` : 'none'}`],
+		['performance.now() step', `${scalar(pick('page.performanceNowStepMs'))} ms (cpu figures below use ${cpuName(report)})`],
+		['scene (arithmetic)', isObj(report.scene) ? `discs ${scalar(report.scene.discTriangles)} triangles (${scalar(report.scene.discVertices)} vertices), buffers ${scalar(report.scene.bufferInstances)} instances, wall ${scalar(report.scene.wallTriangles)} triangles, shells ${scalar(get(report, 'scene.shellTriangles.full'))} / ${scalar(get(report, 'scene.shellTriangles.reduced'))} triangles per eye, programs when ready ${scalar(report.scene.programsAtReady)}, at the first stage ${scalar(report.scene.programsAtFirstStage)}${typeof report.scene.programsAtFirstStage === 'number' && report.scene.programsAtFirstStage > report.scene.programsAtReady ? ' (MORE: something compiled in the session)' : ''}` : pick('scene')],
+		['controller warm-up', isObj(report.scene) && isObj(report.scene.controllerWarmup) ? `models ${scalar(report.scene.controllerWarmup.models)}, rays ${scalar(report.scene.controllerWarmup.rays)}${Array.isArray(report.scene.controllerWarmup.notes) && report.scene.controllerWarmup.notes.length ? `; ${scalar(report.scene.controllerWarmup.notes)}` : ''}` : isObj(report.scene) ? scalar(report.scene.controllerWarmup) : missing],
+		['settle before the first stage', settleShort(report.settle)],
+		['boot (ms since navigation)', isObj(report.boot) ? `response end ${scalar(get(report, 'boot.navigation.responseEnd'))}, DOM ready ${scalar(get(report, 'boot.navigation.domContentLoadedEventEnd'))}; marks: ${isObj(report.boot.marks) ? Object.keys(report.boot.marks).map((key) => `${key} ${scalar(report.boot.marks[key])}`).join(', ') : '?'}` : pick('boot')],
+		['JS heap', isObj(report.memory) ? `used ${big(report.memory.usedJSHeapSize)} of ${big(report.memory.totalJSHeapSize)} bytes (limit ${big(report.memory.jsHeapSizeLimit)})` : pick('memory')],
+		['WebGL context lost', isObj(report.contextLost) ? `${scalar(report.contextLost.lost)} time(s), restored ${scalar(report.contextLost.restored)}, lost now: ${scalar(report.contextLost.isContextLost)}` : pick('contextLost')],
+		errorRow,
+	]);
+
+	heading('stages (triangles and calls per frame = both eyes; P = frame period; miss = intervals over 1.5 P)');
+	const columns = ['id', 'k', 'near/mid/far', 'tri/frame', 'calls', 'P ms', 'p95 ms', 'miss %', 'cpu p50/p95', 'fov', 'pose', 'result'];
+	const rows = stagesOf(report).map((s) => {
+		const series = seriesOf(s);
+		const p = isObj(s.params) ? s.params : {};
+		const change = [p.groups === 2 ? `groups 2 (back drawn ${num(100 * s.backGroupsDrawnShare, 0)} %)` : '', p.shade === 'flat' ? 'shade flat' : '', p.vs === 'lite' ? 'vs lite' : '', p.extraDraws ? `+${scalar(p.extraDraws)} meshes` : '', isObj(s.viewport) && s.viewport.requested < 1 ? `viewport scale ${scalar(s.viewport.requested)}: read back ${Array.isArray(s.viewport.readBack) ? s.viewport.readBack.map((v) => (Array.isArray(v) ? v.join(' x ') : '?')).join(' | ') : '?'}, took effect ${scalar(s.viewport.tookEffect)}` : '', p.cpuInstances ? `+${scalar(p.cpuInstances)} cpu` : '', p.shell && p.shell !== 'none' ? `${scalar(p.shell)} shell` : ''].filter(Boolean).join(', ');
+		return [
+			scalar(s.id),
+			scalar(p.k),
+			Array.isArray(p.instances) ? p.instances.map(scalar).join('/') : '?',
+			big(trianglesOf(s)),
+			scalar(callsOf(s)),
+			num(periodOf(s)),
+			series ? num(series.p95Ms) : '?',
+			num(100 * missOf(s)),
+			isObj(s.cpu) ? `${num(s.cpu.p50Ms)}/${num(s.cpu.p95Ms)}` : '?',
+			`${scalar(p.foveation)}>${isNa(s.foveationApplied) ? '?' : scalar(s.foveationApplied)}`,
+			isObj(s.pose) ? `${scalar(s.pose.target)} ${num(100 * s.pose.inToleranceShare, 0)}%` : '?',
+			`${holdsOf(s) ? 'HOLDS' : `FAILS ${isObj(s.holds) ? scalar(s.holds.failed) : '?'}`}${change ? ` [${change}]` : ''}`,
+		];
+	});
+	const widths = columns.map((name, i) => rows.reduce((max, r) => Math.max(max, clean(r[i]).length), name.length));
+	const line = (cells) => cells.map((cell, i) => (i < cells.length - 1 ? clean(cell).padEnd(widths[i] + 2) : cell)).join('');
+	print(line(columns));
+	for (const r of rows) print(line(r));
+	if (!rows.length) print('(no stage has been recorded)');
+	print('fov = asked > read back from the layer; cpu = ms from the start of the animation-frame callback to the return of renderer.render.');
+
+	// ── G.4: from the reports to budget numbers ────────────────────────────
+	heading(`derived values, PERF_BUDGET G.4${emulatorNote}`);
+	const out = [];
+	if (partner) out.push(['pair', `this report and ${rel}/${partner.name} (${describeRun(partner.report)}${partner.report.shortened === true ? ', SHORT stages' : ''})`]);
+	else out.push(['pair', `no complete run ${otherRun} report from the same sender: only what run ${scalar(report.run)} alone decides is derived`]);
+
+	let tier = null;
+	let drift = null;
+	if (run1) {
+		const one = byId(run1);
+		const a = stagesOf(run1).filter((s) => typeof s.id === 'string' && s.id[0] === 'A');
+		const rate = a.length && isObj(a[0].timing) ? a[0].timing.frameRate : '?';
+		if (one.G && one.A4) {
+			const dMiss = missOf(one.G) - missOf(one.A4);
+			const dP95 = (seriesOf(one.G) || {}).p95Ms - (seriesOf(one.A4) || {}).p95Ms;
+			drift = dMiss > 0.01 || dP95 > 0.5;
+			out.push(['9 drift (G against A4)', `missed share ${num(missOf(one.A4), 4)} -> ${num(missOf(one.G), 4)} (limit +0.01), p95 ${num((seriesOf(one.A4) || {}).p95Ms)} -> ${num((seriesOf(one.G) || {}).p95Ms)} ms (limit +0.5): ${drift ? 'DRIFT - the factor of line 3 is 0.60 and the 5-minute ?fps=1 run is mandatory' : 'no drift flag'}`]);
+		} else {
+			out.push(['9 drift (G against A4)', 'not decided: stages A4 and G are not both in the run-1 report']);
+		}
+		const firstFail = a.findIndex((s) => !holdsOf(s));
+		if (!a.length) {
+			out.push(['2 T_knee', 'not derived: the run-1 report has no group-A stage']);
+		} else if (firstFail === 0) {
+			out.push(['2 T_knee', `NONE: the first group-A stage (${scalar(a[0].id)}, ${big(trianglesOf(a[0]))} triangles) does not hold - ${scalar(get(a[0], 'holds.failed'))}. No budget can be derived (G.4 line 1, B.2 calibration rule).`]);
+		} else {
+			const last = firstFail === -1 ? a[a.length - 1] : a[firstFail - 1];
+			const knee = trianglesOf(last);
+			const factor = drift ? 0.6 : 0.7;
+			const budget = factor * knee;
+			out.push(['2 T_knee', `${big(knee)} triangles per frame at ${scalar(rate)} Hz = stage ${scalar(last.id)}, ${firstFail === -1 ? `the last group-A stage of the run; every stage holds, so this is a LOWER BOUND (kneeFound ${scalar(run1.kneeFound)})` : `the last that holds before ${scalar(a[firstFail].id)} (${scalar(get(a[firstFail], 'holds.failed'))})`}`]);
+			out.push(['3 T_budget', `${num(factor, 2)} x ${big(knee)} = ${big(budget)} triangles per frame`]);
+			tier = budget >= 587000 ? 'P100' : budget >= 421000 ? 'P50' : budget >= 283000 ? 'P25' : 'below P25';
+			const states = [['S1 working', 67.3, 226.2], ['S2 worst', 141.3, 138.3], ['S3 before the replay', 92.3, 138.3], ['S3 replay', 110.8, 88.4]];
+			const kMax = states.map(([name, f, v]) => `${name} ( ${num(budget / 2000, 1)} - ${f} ) / ${v} = ${num((budget / 2000 - f) / v)}`);
+			out.push(['4 tier', `${tier} (rule B.3 line 3: P100 needs 587,000, P50 421,000, P25 283,000 triangles per frame)${tier === 'below P25' ? ' - the lesson does not fit at this rate: rule B.3 line 5' : ''}`]);
+			out.push(['4 k_max per state', `${kMax.join('; ')} (k triangles per eye)`]);
+			if (run1.options && run1.options.only) out.push(['', 'from an only=tiers run: three stages, so T_knee is one of 420 k / 614 k / 852 k or a lower bound']);
+		}
+	}
+
+	const formRow = (f1, f2) => {
+		const strict = (s) => holdsOf(s) && missOf(s) < 0.005;
+		const text = (name, s) => (s ? `${name} ${strict(s) ? 'HOLDS' : 'fails'} (missed share ${num(missOf(s), 4)}, limit 0.005${holdsOf(s) ? '' : `; ${scalar(get(s, 'holds.failed'))}`})` : `${name} not run`);
+		let form;
+		if (!f1 && !f2) form = 'picture form until run 2 has measured F1 and F2';
+		else if (!tier) form = 'picture form until run 1 gives the tier (full shell needs P100 and F1; reduced shell needs P100 or P50 and F2)';
+		else if (tier === 'P100' && f1 && strict(f1)) form = 'FULL shell';
+		else if ((tier === 'P100' || tier === 'P50') && f2 && strict(f2)) form = 'REDUCED shell';
+		else form = 'PICTURE form';
+		return ['7 true-density step S1-07', `${form}${tier ? ` at tier ${tier}` : ''}; ${text('F1', f1)}; ${text('F2', f2)}`];
+	};
+
+	if (run2) {
+		const two = byId(run2);
+		const p = periodOf(two.R1);
+		const step = stepOf(run2);
+		const name = cpuName(run2);
+		if (two.R1 && two.D1 && two.D2) {
+			const dCpu = cpuOf(run2, two.D2) - cpuOf(run2, two.D1);
+			const dCalls = callsOf(two.D2) - callsOf(two.D1);
+			const cap = 200;
+			if (!(dCalls > 0)) {
+				out.push(['5 c_draw', `not derived: calls( D2 ) - calls( D1 ) = ${scalar(dCalls)}`]);
+			} else if (!(dCpu >= 0.05) || !(dCpu >= 2 * step)) {
+				out.push(['5 c_draw', `NOT RESOLVED: cpu( D2 ) - cpu( D1 ) = ${num(cpuOf(run2, two.D2), 3)} - ${num(cpuOf(run2, two.D1), 3)} = ${num(dCpu, 3)} ms (${name}) is under 0.05 ms or under twice the timer step (${scalar(step)} ms) -> draw-call limit = the cap, ${cap} per frame`]);
+			} else {
+				const cDraw = dCpu / dCalls;
+				const room = 0.18 * p - cpuOf(run2, two.R1);
+				const limit = Math.min(cap, callsOf(two.R1) + Math.floor(room / cDraw));
+				out.push(['5 c_draw', `( ${num(cpuOf(run2, two.D2), 3)} - ${num(cpuOf(run2, two.D1), 3)} ms ) / ( ${scalar(callsOf(two.D2))} - ${scalar(callsOf(two.D1))} calls ) = ${num(cDraw * 1000, 2)} microseconds per draw call (${name})`]);
+				out.push(['5 draw-call limit', `calls( R1 ) + floor( ( 0.18 x ${num(p)} - ${num(cpuOf(run2, two.R1), 3)} ) / c_draw ) = ${scalar(callsOf(two.R1))} + ${Math.floor(room / cDraw)} -> ${limit} per frame (cap ${cap})`]);
+			}
+		} else {
+			out.push(['5 c_draw', 'not derived: stages R1, D1 and D2 are not all in the run-2 report']);
+		}
+		if (two.E1 && two.E2) {
+			const dCpu = cpuOf(run2, two.E2) - cpuOf(run2, two.E1);
+			const cHero = dCpu / 700;
+			// 0.6 ms of the 1.0 ms simulation line at 90 Hz: the same share of the period at another rate.
+			const share = Number.isFinite(p) ? (0.6 * p) / (1000 / 90) : 0.6;
+			if (!(dCpu > 0)) out.push(['6 c_hero', `NOT RESOLVED: cpu( E2 ) - cpu( E1 ) = ${num(dCpu, 3)} ms (${name}) -> maximum = the cap, 1,000`]);
+			else out.push(['6 c_hero', `( ${num(cpuOf(run2, two.E2), 3)} - ${num(cpuOf(run2, two.E1), 3)} ms ) / 700 = ${num(cHero * 1000, 3)} microseconds per instance (${name}); maximum = floor( ${num(share, 3)} ms / c_hero ) = ${Math.floor(share / cHero)} -> ${Math.min(1000, Math.floor(share / cHero))} (cap 1,000)${Math.floor(share / cHero) < 300 ? ' - UNDER 300: the 50 / 100 / 300 of D.3 are re-cut' : ''}`]);
+		} else {
+			out.push(['6 c_hero', 'not derived: stages E1 and E2 are not both in the run-2 report']);
+		}
+		out.push(formRow(two.F1, two.F2));
+		if (two.C5 && isObj(two.C5.viewport)) {
+			const v = two.C5.viewport;
+			const took = v.tookEffect === true;
+			out.push(['C5 viewport scale', `asked ${scalar(v.requested)} via ${scalar(v.wrapped)}; path ${scalar(v.path)}; read back ${Array.isArray(v.readBack) ? v.readBack.map((x) => (Array.isArray(x) ? x.join(' x ') : '?')).join(' | ') : '?'} against expected ${Array.isArray(v.expected) ? v.expected.join(' x ') : '?'} (full ${Array.isArray(v.fullSize) ? v.fullSize.join(' x ') : '?'}): ${took ? `TOOK EFFECT (fragment share ${scalar(v.fragmentShare)}); C5 ${holdsOf(two.C5) ? 'HOLDS' : `missed ${num(missOf(two.C5), 4)} against ${num(missOf(two.R0), 4)} in R0`} - fallback step 8 may use it` : `did NOT take effect (${scalar(v.tookEffect)}) - fallback step 8 may not rely on it`}`]);
+		} else if (Array.isArray(run2.skipped) && run2.skipped.includes('C5')) {
+			out.push(['C5 viewport scale', 'SKIPPED on this device: session.globals.requestViewportScale is not true (see the NOTE lines)']);
+		} else {
+			out.push(['C5 viewport scale', 'not in this run-2 report']);
+		}
+	} else {
+		out.push(['5 c_draw, 6 c_hero', 'not derived: they need run 2 (?dev=sweep&run=2)']);
+		out.push(formRow(null, null));
+	}
+
+	// Line 8: what the load is bound by, at k_fail / k_ref.
+	{
+		const one = run1 ? byId(run1) : {};
+		const two = run2 ? byId(run2) : {};
+		const aRef = run1 ? stagesOf(run1).find((s) => typeof s.id === 'string' && s.id[0] === 'A' && isObj(s.params) && s.params.k === run1.kFail) : null;
+		const better = (s, ref) => {
+			if (!s || !ref) return null;
+			if (holdsOf(s)) return true;
+			const before = missOf(ref);
+			return before > 0 && missOf(s) <= before / 2;
+		};
+		const say = (name, s, ref, refName) => (s && ref ? `${name} ${holdsOf(s) ? 'HOLDS' : `missed ${num(missOf(s), 4)} against ${num(missOf(ref), 4)} in ${refName}${better(s, ref) ? ' (halved)' : ''}`}` : `${name} not available`);
+		const b1 = better(one.B1, aRef);
+		const b2 = better(one.B2, aRef);
+		const c2 = better(two.C2, two.R0);
+		const c3 = better(two.C3, two.R0);
+		const c4 = better(two.C4, two.R0);
+		const aName = aRef ? scalar(aRef.id) : 'the A stage at k_fail';
+		out.push(['8 facts', `${say('B1', one.B1, aRef, aName)}; ${say('B2', one.B2, aRef, aName)}; ${say('C1', two.C1, two.R0, 'R0')}; ${say('C2', two.C2, two.R0, 'R0')}; ${say('C3', two.C3, two.R0, 'R0')}; ${say('C4', two.C4, two.R0, 'R0')}`]);
+		const failing = [aRef, two.R0].filter((s) => s && !holdsOf(s));
+		const cpuBound = failing.filter((s) => isObj(s.cpu) && s.cpu.p95Ms > 0.36 * periodOf(s));
+		let verdict;
+		if (run1 && run2 && run1.kFail !== run2.kRef) out.push(['', `NOTE: run 2 ran at k_ref ${scalar(run2.kRef)}, run 1 found k_fail ${scalar(run1.kFail)}: the two halves of the test are at different loads`]);
+		if (!failing.length && (aRef || two.R0)) {
+			verdict = `nothing to diagnose: ${[aRef ? `${aName} holds` : '', two.R0 ? 'R0 holds' : ''].filter(Boolean).join(' and ')} - no stage fails at this k${run1 && run1.kneeFound === false ? ' (kneeFound false: every stage of group A held on this device)' : ''}`;
+		} else if (cpuBound.length) {
+			verdict = `CPU-BOUND: cpu p95 ${cpuBound.map((s) => `${num(s.cpu.p95Ms)} ms in ${scalar(s.id)}`).join(', ')} is over 0.36 x P = ${num(0.36 * periodOf(cpuBound[0]))} ms - neither GPU test means anything until that is fixed`;
+		} else if (b1 === null || c2 === null) {
+			verdict = `not decided: the test needs B1 and B2 of run 1 AND C2, C3 and C4 of run 2 (${b1 === null ? 'run 1 stages missing' : 'run 2 stages missing'})`;
+		} else {
+			const vertex = (b1 || b2) && !c2;
+			const fragment = (c2 || c3) && !b1;
+			verdict = vertex && fragment ? 'BOTH vertex- and fragment-bound: the ladder is walked in its written order' : vertex ? `VERTEX-BOUND${c4 ? ', and VERTEX-SHADER-BOUND (C4): the far mesh gets a reduced vertex path first' : ''}: ladder steps 2-4; lane-group culling is headroom only` : fragment ? 'FRAGMENT-BOUND: ladder step 1 and a cheaper cell shader (C3 is the upper bound of what that buys)' : `no test passes (B1 ${b1}, B2 ${b2}, C2 ${c2}, C3 ${c3}, C4 ${c4}): not decided by these stages`;
+		}
+		out.push(['8 bound by', verdict]);
+	}
+	table(out);
+
+	rest(['kind', 'collectedAt', 'collectionErrors', 'stages', 'notes', 'boot', 'views']);
+	finish(0);
+}
+
 const settleText = (settle) =>
 	isObj(settle)
 		? `waited ${scalar(settle.ms)} ms (${scalar(settle.frames)} frames); controller models loaded: ${scalar(settle.controllerModelsLoaded)}, seen at ${scalar(settle.modelsLoadedMs)} ms; timed out: ${scalar(settle.timedOut)}. Rule: ${scalar(settle.rule)}`
@@ -436,6 +690,8 @@ if (shown.kind === 'fps') {
 		['window', `${scalar(pick('timing.windowMs'))} ms`],
 		['XR frame intervals', stats(get(report, 'timing.xrFrameTime'))],
 		['loop callback intervals', stats(get(report, 'timing.callback'))],
+		['cpu per frame', isObj(report.cpu) ? `mean ${scalar(report.cpu.meanMs)} | p50 ${scalar(report.cpu.p50Ms)} | p95 ${scalar(report.cpu.p95Ms)} | max ${scalar(report.cpu.maxMs)} ms over ${scalar(report.cpu.frames)} frames, from ${scalar(report.cpu.from)} to ${scalar(report.cpu.to)}` : report.cpu === undefined ? `${UNAVAILABLE}: a report from before the cpu block existed` : report.cpu],
+		['WebGL context lost', isObj(report.contextLost) ? `${scalar(report.contextLost.lost)} time(s)` : report.contextLost === undefined ? missing : report.contextLost],
 		['FLAGS', Array.isArray(flags) ? (flags.length ? flags : 'none') : missing],
 		['draw calls / triangles', `${scalar(pick('render.calls'))} / ${scalar(pick('render.triangles'))} (previous frame, both eyes)`],
 		errorRow,
@@ -481,6 +737,7 @@ if (windows) {
 		timingRows.push([`frame timing, window ${i + 1}`, windowText(w)]);
 		if (isObj(w) && Array.isArray(w.flags) && w.flags.length) timingRows.push([`  window ${i + 1} FLAGS`, w.flags]);
 		if (isObj(w) && isObj(w.callback)) timingRows.push([`  window ${i + 1} loop callback`, stats(w.callback)]);
+		if (isObj(w) && w.cpu !== undefined) timingRows.push([`  window ${i + 1} cpu per frame`, isObj(w.cpu) ? `mean ${scalar(w.cpu.meanMs)} | p50 ${scalar(w.cpu.p50Ms)} | p95 ${scalar(w.cpu.p95Ms)} | max ${scalar(w.cpu.maxMs)} ms over ${scalar(w.cpu.frames)} frames (callback start to the return of renderer.render)` : w.cpu]);
 	});
 	timingRows.push(['session visibility changes', Array.isArray(timing.visibilityChanges) && timing.visibilityChanges.length ? timing.visibilityChanges : 'none']);
 } else {

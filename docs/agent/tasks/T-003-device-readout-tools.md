@@ -41,7 +41,7 @@ must hand its numbers to the Mac by itself.
       sequence 2 of 2; `shot.sh plain` OK; `audit.sh xr=1` 7 of 7. Emulator only. Not re-reviewed by qa-verifier (the
       consistency pass before GATE 1 covers it) — commit: see `fix(dev): read-out`
 - [x] 3 Device checks DC-014..017 queued in DEVICE_CHECKS.md (plus the index of R7 / R4 / sound checks, H-17); owner told the URL on 2026-12-03 (results pending) — commit: bad52b2, e4b1b6b
-- [ ] 4 (RUNNING since 2026-12-03 14:58: quest-render-engineer builds it per PERF_BUDGET G.2-G.4, src/dev only) E-R3-02 instance sweep `?dev=sweep` with placeholder cell geometry, same report channel — commit: <hash>
+- [x] 4 E-R3-02 / E-R3-03 instance sweep `?dev=sweep` (run 1, 13 stages) and `?dev=sweep&run=2` (13 stages incl. C5), report kind `sweep`, `device-report.sh --kind sweep`; built by two quest-render-engineer instances (the first cut off by a usage limit). Main session re-ran 2026-12-03 16:20: check.sh GREEN; `shot.sh --timeout 120000 xr dev=sweep only=tiers` OK, PNG read (sweep panel DONE 3 stages, k_fail 3, report saved; cockpit, launch panel, rays present); `device-report.sh --kind sweep` prints the run; `shot.sh plain` OK; `audit.sh xr=1` 7 of 7. Emulator only — commit: see `feat(dev): instance sweep`
 - [ ] 5 Results from the headset copied into PERF_BUDGET.md by quest-render-engineer — commit: <hash>
 
 ## Evidence
@@ -215,6 +215,48 @@ their outputs: `.claude/state/fix-T-003/` (git-ignored; `evidence/*.json|png|log
 - Not fixed, by instruction or as not worth it here: O3 (three r165 logs "Render-to-texture extension was disabled"
   every frame on the blit path - left alone, the read-out only counts the warning), O6 (a second session in one page
   load shows the first session's numbers), O7 (the emulator's `missed` count is noise at 60 Hz against a 90 Hz period).
+
+Headset run, 2026-12-03 15:29-15:34 +0800 (owner; DC-014 and DC-016): the read-out worked end to end on the real device -
+hello, both timing windows, "report 2 of 2 saved", six fps reports. Ten of twelve E-R3-01 predictions PASS, number 11
+fails in the good direction, number 12 is unread. Numbers: `docs/agent/DEVICE_CHECKS.md`, "Results log". The page was the
+working tree of that moment (e4b1b6b + the uncommitted start of the sweep build).
+
+Step 4 sweep (quest-render-engineer, second instance, 2026-12-03 15:54-16:20 +0800; the first instance was cut off by a
+usage limit, its work was continued, not restarted). EMULATOR ONLY (IWER in headless Chrome, Apple M2 Pro): every number
+below proves the mechanics, none is a headset result; the frame-time verdicts (HOLDS / FAILS line 2) are desktop noise
+around 1.10 x 16.6 ms. Evidence copies (git-ignored scratch): `.claude/state/sweep-T-003/evidence/`.
+
+- Built: `src/dev/sweep.js` (stages G.2, report G.3, C5 viewport-scale wrapper, controller warm-up, `fault=` guard test),
+  `src/dev/probes.js` (`cpu`, `boot`, `memory`, `contextLost` blocks), `src/dev/params.js` (keys `dev run k rate scale
+  only secs fault`; the session button is hidden until the sweep is compiled), `src/dev/boot.js`, `src/dev/fps-hud.js`,
+  `src/dev/xr-info.js` (ring 4,096; shared snapshot), `tools/device-report.sh --kind sweep`, `tools/shot.sh`, the
+  shots skill. Nothing outside `src/dev/` and `tools/` changed.
+- Applied spec changes: run 2 has 13 stages with C5; near tier (and the E / F near cells) on an `alphaToCoverage` material
+  from boot with alpha = smoothstep( 0.75, 1.0, distance to the live head ); table packed `vec4[ 16 ]`; `aa=0` removed;
+  warm-up compiles the controller-ray and controller-model programs (and draws off-view shell meshes once). Programs
+  15 at ready = 15 at the first stage = 15 in every stage (`programsChanged` false everywhere; before the controller
+  warm-up the emulator went 11 -> 12 in the session).
+- `bash tools/check.sh` -> GREEN; `prettier --check src/dev/*.js` clean. Production build (scratch
+  `.claude/state/prod-dist-t4`): index.bundle.js 612,337 B (+256 B, params.js), dev.chunk.js 93,907 B, emulator.chunk.js
+  73,322 B; `grep -c "__device-report"` = 0 in all three.
+- `bash tools/shot.sh xr dev=sweep only=tiers` -> OK (53 s), report 3 of 3 saved, `complete: true`; PNG read: cockpit
+  floor, launch panel, both controller rays, sweep panel "DONE: 3 stages".
+- Full run 1 (225 s) and run 2 (224 s), 13 of 13 stages each, `complete: true`, printed by `device-report.sh --kind
+  sweep` with the pairing and every G.4 line (T_knee, tier, k_max, c_draw, c_hero, S1-07 form, C5, bound-by, drift).
+  `render.triangles` per frame equals the arithmetic to the triangle: 69,144 (shell 19,464 + wall 2 x 24,840) + 2 x
+  ( n_near x 288 + n_mid x 80 + n_far x 12 ), e.g. A3 414,744, A5 609,432, A7 846,744, A9 1,365,144; D1 / D2 +200 / +400
+  calls; E1 / E2 +172,800 / +576,000; F1 358,056, F2 194,024. Spec form "74 k + 432 k x k": the shell here is 69 k.
+- C5 in the emulator: IWER's `XRWebGLLayer.getViewport` ignores the request (read back 1280 x 800, expected 1024 x 640):
+  reported "did NOT take effect", as designed. `rate=72` -> "honoured, frameRate 90 -> 72"; `scale=1.1` is passed but
+  IWER keeps the layer at 1280 x 800 (only the headset can show it).
+- Fault injection `xr dev=sweep only=tiers secs=2 fault=A5`: the hook threw at A5, the sweep went to "failed", an
+  error report (`kind sweep`, `error: true`, stage A5) reached the Mac, 39 frames were rendered after the failure with
+  the session still presenting; panel "SWEEP run 1 FAILED / an error report was sent to the Mac" (PNG read).
+- Unchanged for the rest: `shot.sh plain`, `seat`, `xr`, `xr xrinfo=1`, `xr fps=1` OK; `audit.sh` 6 of 6, `audit.sh xr=1`
+  7 of 7.
+- Owner URLs (pending, DC to be queued by the main session): `https://<IP>:8081/?dev=sweep` (about 3.8 min in VR, look
+  at the floor mark when the panel shows the arrow), then `https://<IP>:8081/?dev=sweep&run=2` (about 3.7 min); on the
+  Mac `bash tools/device-report.sh --kind sweep`.
 
 ## Notes for the next agent
 

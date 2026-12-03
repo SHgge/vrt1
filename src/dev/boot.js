@@ -6,21 +6,25 @@
  * downloaded - for a normal visit.
  *
  * Order: hide DOM overlays (shot mode) -> `hello` report to the Mac
- * (only with `fps=1` or `xrinfo=1`: the channel check at page load) ->
- * frame-time read-out and headset read-out (`xrinfo=1`,
- * src/dev/xr-info.js) -> tone / clay -> desktop camera preset OR
- * emulated XR session -> optional scripted press -> wait for rendered
- * frames -> wait for the headset read-out (both timing windows, about
- * 20 s) -> optional audit -> exactly one `[SHOT_READY] <json>` console
- * line that `tools/shot.sh` waits for.
+ * (only with `fps=1`, `xrinfo=1` or `dev=sweep`: the channel check at
+ * page load) -> frame-time read-out and headset read-out (`xrinfo=1`,
+ * src/dev/xr-info.js) -> instance sweep (`dev=sweep`, src/dev/sweep.js:
+ * built and compiled before anything enters XR) -> tone / clay -> desktop
+ * camera preset OR emulated XR session -> optional scripted press -> wait
+ * for rendered frames -> wait for the headset read-out (both timing
+ * windows, about 20 s) and for the sweep (all its stages) -> optional
+ * audit -> exactly one `[SHOT_READY] <json>` console line that
+ * `tools/shot.sh` waits for.
  */
 
 import * as THREE from 'three';
 
 import { applyClay, applyDebugView, applyTone } from './debug-views.js';
 import { sendHello, startXrInfo } from './xr-info.js';
+import { markBoot } from './probes.js';
 import { runAudit } from './audit.js';
 import { startFpsHud } from './fps-hud.js';
+import { startSweep } from './sweep.js';
 
 const DEFAULT_READY_FRAMES = 30;
 const XR_ENTER_TIMEOUT_MS = 8000;
@@ -28,6 +32,8 @@ const CONTROLLER_MODEL_TIMEOUT_MS = 6000;
 /** The headset read-out needs its settle wait (6 s at most), two 3 s
  *  windows 10 s apart and one POST (5 s at most). */
 const XRINFO_TIMEOUT_MS = 30000;
+/** On top of the sweep's own estimate of its length. */
+const SWEEP_MARGIN_MS = 20000;
 /** The `hello` report is one small POST to the server the page came from. */
 const HELLO_TIMEOUT_MS = 3000;
 
@@ -274,11 +280,14 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 	const { scene, renderer } = globals;
 	const notes = [];
 	const report = { ok: true };
+	markBoot('dev.boot');
+	const sweepMode = params.dev === 'sweep';
 
 	if (params.shot) hideDomOverlays();
 	// The read-outs talk to the Mac: say hello first, so that the channel
 	// is proven (or seen to fail) before the headset goes on.
-	const hello = params.fps || params.xrinfo ? sendHello(params) : null;
+	const hello =
+		params.fps || params.xrinfo || sweepMode ? sendHello(params) : null;
 	const fpsHud = params.fps
 		? startFpsHud(globals, frameHooks, { hello })
 		: null;
@@ -292,6 +301,18 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 			referenceSpaces: grantedReferenceSpaces,
 			hello,
 		});
+	}
+	let sweep = null;
+	if (sweepMode) {
+		watchReferenceSpaces();
+		sweep = startSweep(globals, frameHooks, {
+			params,
+			referenceSpaces: grantedReferenceSpaces,
+			hello,
+		});
+	} else if (params.dev !== undefined) {
+		report.ok = false;
+		notes.push(`unknown dev mode "${params.dev}" (known: sweep)`);
 	}
 	if (params.invalid && params.invalid.length) {
 		report.ok = false;
@@ -308,6 +329,12 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		if (tone.error) report.ok = false;
 	}
 	if (params.clay) report.clayMeshes = applyClay(scene);
+
+	// The sweep's scene is built and compiled before the session starts.
+	if (sweep && !(await sweep.ready)) {
+		report.ok = false;
+		notes.push('sweep: the scene could not be built');
+	}
 
 	if (params.xr) {
 		if (params.view || params.part)
@@ -394,6 +421,23 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 			report.ok = false;
 			notes.push('xrinfo panel does not fit its canvas');
 		}
+	}
+
+	if (sweep) {
+		if (renderer.xr.isPresenting) {
+			const limit = sweep.expectedMs + SWEEP_MARGIN_MS;
+			if (!(await sweep.whenDone(limit))) {
+				report.ok = false;
+				notes.push(`sweep: not complete (${sweep.state.phase})`);
+			}
+			// The last report's POST, then the panel that says so.
+			await new Promise((resolve) => setTimeout(resolve, 600));
+			await waitFrames(scene, 2);
+		} else {
+			notes.push('sweep: needs an XR session (add xr=1, or enter VR)');
+		}
+		report.sweep = sweep.headline();
+		if (report.sweep.error) report.ok = false;
 	}
 
 	if (hello) report.hello = await hello.whenSettled(HELLO_TIMEOUT_MS);

@@ -44,6 +44,9 @@ Result values: `pending` | `pass` | `fail` | free text with numbers. IDs are `DC
 | DC-016 | `https://<IP>:8081/?fps=1` | Enter VR, stay 45 s looking ahead. (Optional: 5 minutes.) | Nothing to read: reports go to the Mac by themselves (`bash tools/device-report.sh --kind fps`). | "done" | DONE 2026-12-03 15:31-15:33: six fps reports over 160 s received from the headset. Numbers: results log below |
 | DC-017 | OVR Metrics Tool overlay on (optional: needs the tool installed), `https://<IP>:8081/?xrinfo=1` in VR | Read the overlay. | "Eye buffer width / height". | the two numbers | pending |
 
+| DC-018 | `https://<IP>:8081/?dev=sweep`, seated, not charging, not casting (= PERF_BUDGET run M4, part 1) | Enter VR. Look straight ahead; when the panel shows the arrow, look down at the floor mark until it says go on. About 4 minutes; the panel says when you can take the headset off. | Does the panel end with `DONE` and `report ... saved`? Did the picture ever freeze or stutter badly? | Only if it did not end with DONE: the last line. Otherwise nothing - the Mac has the numbers (`bash tools/device-report.sh --kind sweep`). | pending |
+| DC-019 | `https://<IP>:8081/?dev=sweep&run=2`, right after DC-018 (= M4, part 2) | Same as DC-018, about 4 minutes. | Same as DC-018. | Same as DC-018. | pending |
+
 How the DC-014 report is judged against the twelve predictions of experiment E-R3-01: the table in
 `docs/reviews/qa-2026-12-03-T-003.md`, section "Device checks to queue". The results go into `docs/agent/PERF_BUDGET.md`.
 

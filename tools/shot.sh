@@ -50,7 +50,10 @@ OTHER_VIEWS="xr"
 # (xrinfo=1 = headset read-out, src/dev/xr-info.js; use it with the xr view. That capture takes about
 # 20 s: a settle wait, two 3 s timing windows 10 s apart; it writes one hello and two xrinfo files
 # into .claude/state/device-reports/. fps=1 writes one hello file.)
-KNOWN_KEYS=" view part az el fov eye xr press hand clay tone exposure audit frames fps xrinfo "
+# (dev=sweep = instance sweep, src/dev/sweep.js, with its keys run k rate scale only secs fault; use it
+# with the xr view and a --timeout longer than the run: 330000 for run 1 or run 2, 90000 for
+# only=tiers. It writes one hello and one sweep file per stage.)
+KNOWN_KEYS=" view part az el fov eye xr press hand clay tone exposure audit frames fps xrinfo dev run k rate scale only secs fault "
 
 SHOTS="$ROOT/.shots"
 LOCK="$ROOT/.claude/state/shot.lock"
