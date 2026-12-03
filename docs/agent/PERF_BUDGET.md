@@ -11,6 +11,15 @@ e99b692 D.6 / H.5): E.4 (17.2 / 85.5 / 10.5 MiB; then 84.8 / 11.2 with the S1-07
 (part C note 1, D.5), E.7 (D.6 cut order quoted, watchdog in src/core, mean-over-window audio limit, what is owed), and
 the stale notes of D.2 / D.3 / open points 3, 10, 11, 13, 15.
 
+DC-020 IN ONE PARAGRAPH (G.0b, 2026-12-03 17:11 +0800): the re-run with the fixed sweep is VALID (every stage but A3
+and G at 100 % forward and the full viewport). All of group A held up to 1,351,692 triangles per frame: TIER P100 IS
+THE DEFAULT by rule B.3 at 90 Hz (D.1; D.5 `default_tier p100`), P50 the first fallback. S1-07: the FULL shell at P100
+(F1 valid and holding), reduced at P50, picture at P25 (D.2). Draws: c_draw 5.0 microseconds; D2 failed the CPU line
+at 444 calls; ceiling 140 and target 100 unchanged (D.4). c_hero 0.43 microseconds. The in-session compile is the
+right controller's `generic-trigger` fallback model (`generic_trigger_mat_R`), loaded mid-session: E.3 point 5 requires
+every loadable controller model to be warmed, or the factory pinned. Still open: drift and heat (G invalid again), real
+shaders, haze and art, GPU headroom.
+
 M4 IN ONE PARAGRAPH (G.0a): the stand-in population held 90 Hz in all 26 stages up to 1.36 M triangles per frame (8 of
 32,405 frames missed outside two in-session compile stalls), but 24 of 26 stages are INVALID by line 5 of B.2 (the head
 was not "forward"), and three defects of the sweep spoil parts of run 2 and group B. Decisions: tier P100 PROVISIONAL
@@ -69,8 +78,8 @@ file therefore defines three population tiers with three ceilings (part D.1) and
 
 | Tier | Ceiling, triangles per eye / per frame | What it corresponds to | Status |
 |---|---|---|---|
-| P100 | 300 k / 600 k | R3 rec 3 and ART part F as written | PROVISIONAL design target since M4 (D.1 "M4 outcome"); the default only after DC-020 passes A7 validly |
-| P50 | 215 k / 430 k | half of every cell population (and of the clot) | GUARANTEED tier and the machine default (D.5) until DC-020 |
+| P100 | 300 k / 600 k | R3 rec 3 and ART part F as written | DEFAULT since DC-020 (D.1 "DC-020 outcome"; rule B.3 on T_knee >= 1,351,692) |
+| P50 | 215 k / 430 k | half of every cell population (and of the clot) | first fallback (ladder step 4); tier_min until L-2 |
 | P25 | 150 k / 300 k | a quarter; inside the per-frame reading of CL-38 | floor: the lesson must still be correct and labelled at this tier |
 
 ## B. Frame budget
@@ -378,6 +387,13 @@ as the guaranteed tier and the machine default until one named condition is met.
 - Rate (B.3): 90 Hz. Every one of the 26 stages met lines 1 and 2 of B.2 at 90 Hz (validity aside); M5 (`rate=72`) is
   needed only if DC-020 fails at P50.
 
+DC-020 OUTCOME (2026-12-03 17:11 +0800; G.0b). The condition of point 3 is MET and, more than that, rule B.3 itself now
+decides: T_knee >= 1,351,692 (A9, valid, no valid failure), T_budget = 946,184 >= 587,000, smallest k_max 1.79 (S1).
+DECISION: P100 is the DEFAULT tier at 90 Hz - D.5 `default_tier p100`. P50 is no longer the promise but the first
+fallback (ladder step 4, governor) and stays tier_min until L-2; L-2 must still approve the P50 picture so the fallback
+needs no new art. GATE 1 may present P100 as measured with the stand-in, with the caveats of G.0b ("does NOT establish").
+M5 is not needed.
+
 ### D.2 Fixed and scaled triangles per scene state (ARITHMETIC on ART's sheets; k triangles PER EYE)
 
 F = triangles that do not scale with k; V = triangles at k = 1 that scale. A state costs F + k x V per eye.
@@ -464,7 +480,7 @@ chosen, and the choice is made by rule:
 | P50 (default) | not used | fails | picture form |
 | P25 | not used | not used | picture form |
 | any tier, before the sweep has run (M4) | - | - | picture form |
-| any tier, until DC-020 (M4 ran, but F1 and F2 are invalid and ran at 0.64 of the fragments: G.0a, S-1) | - | - | picture form (IN FORCE NOW) |
+| any tier, until DC-020 (M4 ran, but F1 and F2 are invalid and ran at 0.64 of the fragments: G.0a, S-1) | - | - | picture form (SUPERSEDED by DC-020: see "DC-020 outcome for S1-07") |
 
 M4 outcome for S1-07 (2026-12-03 16:39 +0800). In force: the PICTURE form at every tier until DC-020. F1 (0.538
 forward) and F2 (0.880) are invalid by line 5 and both ran at viewport 0.8 (S-1), so neither "HOLDS" in the sense of this
@@ -477,6 +493,13 @@ table. The planned forms, which DC-020 confirms or refuses:
 | P25 | picture form | unchanged (the reduced shell is above the P25 working view) |
 
 The picture form is built at every tier regardless (it is the fallback and the governor's step).
+
+DC-020 outcome for S1-07 (17:11 +0800; G.0b): F1 VALID and HOLDS by the strict line at 1680 x 1760 (0 of 1,351
+missed, p95 11.72 ms, forward 1.000); F2 likewise (0 of 1,350, p95 11.98). M4's F1 warning is not repeated at the full
+buffer. IN FORCE by the rule table above: P100 (the default): the FULL shell (1,238 red cells, 62 platelets, 2 white
+cells; 212 k / 424 k); P50 (fallback): the REDUCED shell; P25: the picture form. The picture form stays built at every
+tier as the governor's step. The full shell is now to be built (the "do not build before DC-020" of the table above is
+lifted).
 
 - Why the tiers differ: a shell form may never be the heaviest state of Scene 1. Its triangle count must be <= the
   working view of the tier in force: 293.5 at P100 (full shell 211.8: allowed), 180.4 at P50 (full 211.8: not allowed;
@@ -506,8 +529,8 @@ and `render.*` of the `fps` report. Whether a count can be AFFORDED is decided o
 
 | Limit | S0 | S1 | S2 | S3 | S4 | S5 | Hypothesis source | Measured by |
 |---|---|---|---|---|---|---|---|---|
-| Triangles, default tier P50 | 60 k / 120 k | 180 k / 361 k | 210 k / 421 k | 161 k / 323 k | 89 k / 178 k | 50 k / 100 k | D.2 | `three.info.triangles`, `render.triangles` (per frame) |
-| Triangles, P100 (after the sweep only) | 60 k / 120 k | 294 k / 587 k | 280 k / 559 k | 231 k / 461 k | 89 k / 178 k | 50 k / 100 k | D.2 | same |
+| Triangles, P50 (first fallback) | 60 k / 120 k | 180 k / 361 k | 210 k / 421 k | 161 k / 323 k | 89 k / 178 k | 50 k / 100 k | D.2 | `three.info.triangles`, `render.triangles` (per frame) |
+| Triangles, P100 (DEFAULT since DC-020) | 60 k / 120 k | 294 k / 587 k | 280 k / 559 k | 231 k / 461 k | 89 k / 178 k | 50 k / 100 k | D.2 | same |
 | Triangles, P25 | 60 k / 120 k | 124 k / 248 k | 141 k / 283 k | 133 k / 266 k | 89 k / 178 k | 50 k / 100 k | D.2 | same |
 | Draw calls | 37 / 74 | 48 / 96 | 52 / 104 | 47 / 94 | 42 / 84 | 36 / 72 | D.4 | `three.info.calls`, `render.calls` (per frame) |
 | Red-cell instances at P50 (P100) | 0 | 2,725 (5,450) | 1,675 (3,350) | 1,675 (3,350) before the replay; 200 (400) trapped in it | 0 | 0 | D.1 | named `Cell_*` meshes: `count` (audit) |
@@ -561,7 +584,7 @@ itself):
 - NOTED for the label: N is defined on the scan zone (S1 G.6 at 869c723, after the lane-hole fix: class-A area 20.90
   m^2 at 1.20 m): N = 78,375 / full-detail red instances = about 310 at P100 and about 640 at P50 in Scene 1, about 520
   and about 1,000 in Scenes 2-3 (S1 H.3); at P25 about twice the P50 values, about 1,300 and 2,000 (ARITHMETIC here: half
-  the instances; S1 gives no P25 figure). The earlier 71,750 (290 / 580 / 1,100) is withdrawn. At P50 the scan zone
+  the instances; S1 gives no P25 figure). The earlier 71,750 (290 / 580 / 1,100) is withdrawn. With P100 the default since DC-020, the label shows about 310 (Scene 1) and about 520 (Scenes 2-3) unless the governor steps down. At P50 the scan zone
   holds about one red cell per cubic metre. Whether that reads as blood is experiment L-2, and it is the reason
   tier_min exists in rule B.3.
 - SETTLED by BIO AB-01 (S1 I-14): 272 platelets for 5,450 red cells, 268 as S1's lanes realise them; D.2 is corrected.
@@ -587,6 +610,11 @@ The old line of this file, "about 100 draw calls", came from third-party guidanc
   the simulation and the lesson, whose cost is unmeasured. At 72 Hz the same reading gives 46 + floor( ( 2.5 - 1.337 ) /
   0.00705 ) = 46 + 164 = 210 -> 200; the ceiling stays 140 there too (one table for both rates). Scene 2's 104 is now
   measured to be affordable (104 - 46 = 58 draws x 7.05 = 0.41 ms over R1); it stays flagged only as over the target.
+- DC-020 RESULT (G.0b): c_draw 5.0 microseconds by line 5 (4.94 on the means; 7.43 for R1 -> D1), formula limit 204 ->
+  200. D2 FAILED line 3 (CPU p95 4.4 ms at 444 calls). DECISION: hard ceiling 140 per frame and target 100, UNCHANGED.
+  The dearest reading gives 44 + floor( ( 2.0 - 1.229 ) / 0.00743 ) = 44 + 103 = 147, M4's gave 140: the ceiling is the
+  lower of the two. D2 shows what happens past it: 400 extra draws of the cheapest kind use the whole 4.0 ms target by
+  themselves, before any simulation or lesson code.
 - Rule after the sweep: draws per frame <= calls_base + floor( ( 0.18 x P - cpu_base ) / c_draw ), capped at 200, where
   0.18 x P is the three.js share of B.1 (2.0 ms at 90 Hz, 2.5 ms at 72 Hz) and c_draw is the measured main-thread
   cost of one more draw submission (part G.4). The table above is then re-cut.
@@ -603,7 +631,8 @@ The old line of this file, "about 100 draw calls", came from third-party guidanc
 ### D.5 Machine-readable limits (read by `tools/perf.sh`; change them only together with the tables above)
 
 `eye_px_per_deg_h` / `eye_px_per_deg_v` are the measured densities of part C note 1 (read by `audit:canvas-density`
-and every px check; UI_RULES J.9). After M4 (D.1, D.4): `default_tier` stays `p50` (the guaranteed tier) until DC-020 meets the condition of D.1; then
+and every px check; UI_RULES J.9). DC-020 (D.1 "DC-020 outcome"): `default_tier p100`, and every state line carries
+`triangles_p100` beside `triangles_p50` (the rows of D.3). Before DC-020: after M4 (D.1, D.4) `default_tier` stayed `p50` (the guaranteed tier) until DC-020 meets the condition of D.1; then
 this one key becomes `p100`. `draws_hard` 140 and `draws_target` 100 are unchanged and now rest on c_draw (D.4).
 
 <!-- perf-budget:begin -->
@@ -611,24 +640,24 @@ this one key becomes `p100`. `draws_hard` 140 and `draws_target` 100 are unchang
 unit per_frame
 eye_px_per_deg_h 15.2
 eye_px_per_deg_v 13.3
-default_tier p50
+default_tier p100
 tier_ceiling_triangles p100 600000
 tier_ceiling_triangles p50 430000
 tier_ceiling_triangles p25 300000
 draws_target 100
 draws_hard 140
-state S0 triangles_p50 120000 draws 74 programs 10 texture_mib 44 geometry_mib 4 cpu_instances 0
-state S1-work triangles_p50 361000 draws 96 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 50
-state S1-density triangles_p50 361000 draws 76 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 0
-state S1-density-still triangles_p50 361000 draws 96 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 0
-state S1-calm triangles_p50 130000 draws 72 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 0
-state S2-flow triangles_p50 327000 draws 104 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 100
-state S2-cut triangles_p50 421000 draws 104 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 100
-state S2-lapse triangles_p50 283000 draws 104 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 100
-state S3-pre triangles_p50 323000 draws 94 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 300
-state S3-replay triangles_p50 310000 draws 94 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 300
-state S4 triangles_p50 178000 draws 84 programs 14 texture_mib 28 geometry_mib 4 cpu_instances 0
-state S5 triangles_p50 100000 draws 72 programs 10 texture_mib 20 geometry_mib 4 cpu_instances 0
+state S0 triangles_p50 120000 triangles_p100 120000 draws 74 programs 10 texture_mib 44 geometry_mib 4 cpu_instances 0
+state S1-work triangles_p50 361000 triangles_p100 587000 draws 96 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 50
+state S1-density triangles_p50 361000 triangles_p100 587000 draws 76 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 0
+state S1-density-still triangles_p50 361000 triangles_p100 587000 draws 96 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 0
+state S1-calm triangles_p50 130000 triangles_p100 130000 draws 72 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 0
+state S2-flow triangles_p50 327000 triangles_p100 465000 draws 104 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 100
+state S2-cut triangles_p50 421000 triangles_p100 559000 draws 104 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 100
+state S2-lapse triangles_p50 283000 triangles_p100 283000 draws 104 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 100
+state S3-pre triangles_p50 323000 triangles_p100 461000 draws 94 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 300
+state S3-replay triangles_p50 310000 triangles_p100 398000 draws 94 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 300
+state S4 triangles_p50 178000 triangles_p100 178000 draws 84 programs 14 texture_mib 28 geometry_mib 4 cpu_instances 0
+state S5 triangles_p50 100000 triangles_p100 100000 draws 72 programs 10 texture_mib 20 geometry_mib 4 cpu_instances 0
 programs_total 40
 texture_mib_resident 96
 geometry_mib_resident 16
@@ -663,7 +692,7 @@ and `dev` (dev URL parameter).
 | Lazy chunks on the student path | 0 | 0 | rule above |
 | `emulator.chunk.js`, `dev.chunk.js` | 73,322 B; 42,198 B | not on the headset path; never precached (R7 Q6) | - |
 | Controller models, Quest 3S profile (`meta-quest-touch-plus`: profile + two GLB) | MEASURED (M1 `boot.resources`): `left.glb` 217,984 B, `right.glb` 213,868 B, `profile.json` 11,430 B decoded = 443,282 B (353 kB transferred); `profilesList.json` twice, 148 B | 450,000 B: met with 6.7 kB to spare. Loaded BEFORE the session (backlog H-12): NOT yet, M1 shows them fetched after the session started (models in the scene 0.3-0.4 s later: `timing.settle.modelsLoadedMs` 435 and 301) | R7 CL-52 |
-| Controller models, `generic-trigger` fallback | 3.86 MiB (three files, about 1.29 MiB each) | stays in `dist/` for other devices; never in the headset precache (Q-41). Dropped only if DC-003 shows the 3S never asks for it (H-06). M1 is one piece of that evidence: `boot.resources` lists no `generic-trigger` file; the input profiles start with `meta-quest-touch-plus` | R7 Q6 |
+| Controller models, `generic-trigger` fallback | 3.86 MiB (three files, about 1.29 MiB each) | stays in `dist/` for other devices; never in the headset precache (Q-41). Dropped only if DC-003 shows the 3S never asks for it (H-06). DC-020 (G.0b, E.3) shows the 3S DID load `generic-trigger/right.glb` mid-session: unless the factory is pinned (E.3 point 5), these files are on the headset path, must be warmed and Q-41's precache exclusion must be revisited (they are 3.86 MiB against the 2,000,000 B headset-path limit: pinning is the cheaper answer). M1 is one piece of that evidence: `boot.resources` lists no `generic-trigger` file; the input profiles start with `meta-quest-touch-plus` | R7 Q6 |
 | Fonts (one open-licence Cyrillic family, Q-06 / H-02) | 0 (system font) | 200,000 B, subset to Mongolian Cyrillic, digits and punctuation | HYPOTHESIS; measured when the font is chosen |
 | Textures, models, sounds downloaded | 0 | 0 (all procedural or synthesised: Q-21, SOUND_LIST). Recorded narration, if ever added, gets its own row | - |
 | HTML, CSS, manifest, service worker | under 10 kB | 100,000 B | - |
@@ -765,7 +794,18 @@ texture objects are uploaded at that first draw (the warm-up's comment admits it
 needed one program the copies did not produce (why the key differs is unknown). A 52-60 ms frame is 4-5 missed periods:
 in a lesson that is a visible stall.
 
-Consequences for the warm-up plan above (decided):
+IDENTIFIED by DC-020 (G.0b, stage A3 of run 1): the in-session program is `generic_trigger_mat_R`, a
+`MeshStandardMaterial` (`newPrograms[0].name` / `.type`; `cacheKey` begins `physical,STANDARD,...`). That name is the
+material of `assets/xr-profiles/generic-trigger/right.glb` (read from the file), not of the `meta-quest-touch-plus`
+models the warm-up compiles (`controllerMATphongLT` / `RT`, double-sided). So in the middle of the session the RIGHT
+controller got the GENERIC-TRIGGER fallback model: its program (a different key: not double-sided, other maps), its
+textures (`render.textures` 8 -> 11 in A3, 14 in A4) and geometries (42 -> 45 -> 46) arrived at first draw, with a
+44.6 ms frame and `cpu.maxMs` 25.6. Why the factory chose that profile is not in the report (it records no
+input-source change; INFERENCE: the right controller was re-connected - it rested on the knee - and its profile list
+at that moment led the factory to the fallback). Run 2 had no compile and 3 fewer textures. M4's two stalls (A2: +6
+textures, R0) fit the same cause; it is not proven for them.
+
+Consequences for the warm-up plan above (decided; points 1-4 written after M4, point 5 after DC-020):
 
 1. Warming COPIES is not enough. Step 3 becomes: create the controller models from the same factory and cache the
    session will use, before the session (H-12), so that the objects drawn in the session are the warmed ones.
@@ -777,7 +817,16 @@ Consequences for the warm-up plan above (decided):
    step 7 for the whole session (`tools/perf.sh` on the Mac; the `fps` and `sweep` reports on the headset).
 4. The sweep now names what was compiled (G.2: `newPrograms` per stage: the program's `name`, `type` and the start of its
    `cacheKey`) and runs step 7 itself before its first stage; DC-020 shows whether that removes the stall and, if not,
-   which material it is.
+   which material it is. DC-020: step 7 added nothing (programs 16 -> 16 in both runs); the stall came later, from a
+   model that did not exist at step 7 (above).
+5. EVERY controller model the factory can load on this device is warmed before the session, not only the expected
+   one: `meta-quest-touch-plus` left and right AND `generic-trigger` left, right and none (materials compiled with the
+   scene's lights, textures uploaded, geometry drawn once), OR the factory is pinned so that it can never load another
+   profile (the procedural handle of open point 4 does both). Owner: xr-interaction-engineer (`src/core/xr.js`),
+   with H-12. Also: a controller that re-connects in the session re-uses its warmed model instead of building a new one,
+   and the read-out records input-source changes (`inputsourceschange`, with the profiles) so the next stall is
+   explained, not inferred (qa-verifier, T-003 read-out). The `generic-trigger` files therefore stay in the bundle and
+   in the headset path's warm-up (E.1).
 
 After that the count never rises. Never changed after boot, because each is part of a program key (R3 Q10, rec 14):
 fog type, tone mapping, number of lights, `instanceColor` or morph textures on an existing mesh, `transparent`,
@@ -1070,6 +1119,82 @@ order as the idle shell in M2 (0.035 %). Run 2 began 6 minutes after run 1 (`rep
    without extra draws, 1,359,444 triangles included (A9: 1.4 / 2.1). Triangles cost the main thread nothing
    measurable: instancing moves the work to the GPU, as planned.
 
+#### G.0b The re-run DC-020 (M4b; 2026-12-03 16:59-17:09 +0800; judged 17:11 +0800)
+
+Sources: run 1 `20261203-090343-sweep.json` (13 of 13, `complete` true, page loaded 08:59:10 UTC), run 2
+`20261203-090857-sweep.json` (13 of 13, `complete` true, loaded 09:04:46 UTC), the cumulative files between them, in
+`.claude/state/device-reports/` and `.claude/state/device-reports-headset/`; `bash tools/device-report.sh --kind sweep
+--device`. Sweep with the fixes of G.2 "Changes after M4". Common: `emulator` false, 90 Hz, foveation read back as asked,
+MSAA x4 in-tile, no visibility change, 0 context losses; `scene.inSessionWarm` 101 objects, programs 16 -> 16 in both
+runs. Run 1 stored `kFail` 3 (`kneeFound` false, `kFailStored` true); run 2 read it (`kRef` 3, `kRefFrom` localStorage).
+15 of 35,097 frames missed in the 26 stages (0.043 %).
+
+| Stage | k | Triangles | Calls | p95 / p99 / max ms | Missed | CPU p50 / p95 | Forward | Viewport | Verdict |
+|---|---|---|---|---|---|---|---|---|---|
+| A0 | 0 | 55,612 | 32 | 11.54 / 11.68 / 15.67 | 0 / 1,350 | 1.3 / 2.0 | 1.000 | 1680 x 1760 | VALID, HOLDS |
+| A1 | 0.25 | 163,900 | 38 | 11.57 / 11.81 / 24.65 | 1 / 1,349 | 1.2 / 1.7 | 1.000 | full | VALID, HOLDS |
+| A2 | 0.5 | 271,692 | 40 | 11.55 / 11.70 / 11.97 | 0 / 1,351 | 1.1 / 1.4 | 1.000 | full | VALID, HOLDS |
+| A3 | 0.8 | 401,212 | 42 | 11.54 / 11.83 / 44.57 | 2 / 1,348 | 1.2 / 1.6 (max 25.6) | 1.000 | full | invalid: programs 16 -> 17, `newPrograms` `generic_trigger_mat_R` (E.3) |
+| A4 | 1.0 | 487,692 | 44 | 11.89 / 12.19 / 12.90 | 0 / 1,350 | 1.3 / 1.8 | 1.000 | full | VALID, HOLDS |
+| A5 | 1.25 | 595,980 | 44 | 11.79 / 12.15 / 12.66 | 0 / 1,351 | 1.3 / 1.8 | 1.000 | full | VALID, HOLDS |
+| A6 | 1.5 | 703,692 | 44 | 11.94 / 12.15 / 12.39 | 0 / 1,350 | 1.5 / 2.0 | 1.000 | full | VALID, HOLDS |
+| A7 | 1.8 | 833,292 | 44 | 11.81 / 12.36 / 19.42 | 1 / 1,349 | 1.6 / 2.0 | 1.000 | full | VALID, HOLDS |
+| A8 | 2.4 | 1,092,412 | 42 | 11.85 / 12.16 / 12.92 | 0 / 1,351 | 1.5 / 2.0 | 1.000 | full | VALID, HOLDS |
+| A9 | 3.0 | 1,351,692 | 44 | 11.85 / 12.16 / 12.69 | 0 / 1,351 | 1.3 / 2.1 | 1.000 | full | VALID, HOLDS |
+| B1 (groups 2) | 3.0 | 1,143,756 | 48 | 11.80 / 12.25 / 21.62 | 2 / 1,348 | 1.4 / 2.1 | 1.000 | full | VALID, HOLDS |
+| B2 (floor mark) | 3.0 | 1,351,816 | 46 | 11.81 / 12.19 / 29.48 | 4 / 1,348 | 1.2 / 1.7 | mark | full | VALID, HOLDS |
+| G | 1.0 | 487,868 | 48 | 11.57 / 11.83 / 15.83 | 0 / 1,351 | 1.2 / 1.6 | 0.070 (pitch -56.9) | full | invalid: pose (the head stayed at the floor mark) |
+| R0 | 3.0 | 1,351,692 | 44 | 11.67 / 11.93 / 12.26 | 0 / 1,350 | 1.4 / 2.2 | 1.000 | full | VALID, HOLDS |
+| C1 (fov 0) | 3.0 | 1,351,692 | 44 | 11.75 / 12.00 / 12.51 | 0 / 1,350 | 1.3 / 2.1 | 1.000 | full | VALID, HOLDS |
+| C2 (fov 1) | 3.0 | 1,351,692 | 44 | 11.65 / 12.01 / 12.38 | 0 / 1,350 | 1.4 / 2.0 | 1.000 | full | VALID, HOLDS |
+| C3 (flat) | 3.0 | 1,351,692 | 44 | 11.73 / 11.99 / 12.37 | 0 / 1,351 | 1.4 / 2.0 | 1.000 | full | VALID, HOLDS |
+| C4 (vs lite) | 3.0 | 1,351,692 | 44 | 11.68 / 11.96 / 30.34 | 1 / 1,349 | 1.3 / 2.0 | 1.000 | full | VALID, HOLDS |
+| R1 | 0.5 | 271,692 | 44 | 11.52 / 11.74 / 18.02 | 2 / 1,349 | 1.2 / 1.5 | 1.000 | full | VALID, HOLDS |
+| D1 (+100 meshes) | 0.5 | 274,092 | 244 | 11.66 / 11.98 / 12.41 | 0 / 1,350 | 2.7 / 3.3 | 1.000 | full | VALID, HOLDS |
+| D2 (+200 meshes) | 0.5 | 276,492 | 444 | 11.76 / 12.02 / 12.30 | 0 / 1,350 | 3.7 / 4.4 | 1.000 | full | VALID, FAILS line 3 (CPU p95 4.4 > 4.0 ms) |
+| E1 (+300 CPU-moved) | 0.5 | 444,492 | 46 | 11.77 / 12.00 / 12.86 | 0 / 1,351 | 1.4 / 1.8 | 1.000 | full | VALID, HOLDS |
+| E2 (+1,000) | 0.5 | 847,692 | 46 | 11.78 / 12.03 / 12.31 | 0 / 1,350 | 1.7 / 2.3 | 1.000 | full | VALID, HOLDS |
+| F1 (full shell) | 0 | 344,604 | 40 | 11.72 / 12.02 / 12.33 | 0 / 1,351 | 1.7 / 2.3 | 1.000 | full | VALID, HOLDS (strict line: 0 < 0.005) |
+| F2 (reduced shell) | 0 | 180,572 | 40 | 11.98 / 12.31 / 12.70 | 0 / 1,350 | 1.6 / 2.0 | 1.000 | full | VALID, HOLDS (strict line) |
+| C5 (viewport 0.8, last) | 3.0 | 1,351,692 | 44 | 11.63 / 12.03 / 19.79 | 2 / 1,349 | 1.5 / 2.0 | 1.000 | 1344 x 1408, took effect | VALID, HOLDS |
+
+The fixes worked: every forward stage but G is at `inToleranceShare` 1.000; every stage before C5 read back 1680 x 1760;
+B1 and B2 ran at k 3; `newPrograms` named the compile.
+
+Derived by the rules of G.4 (no judgement involved):
+
+1. Line 2: no valid group-A stage fails, so `kneeFound` false and T_knee = A9 = 1,351,692 triangles per frame, a LOWER
+   BOUND (A3, invalid by its compile, neither holds nor fails: the tool skips it).
+2. Line 3: T_budget = 0.70 x 1,351,692 = 946,184. Line 9 (drift) is NOT decided (G invalid); with the drift factor 0.60
+   it would be 811,015. Either way:
+3. Line 4: k_max with 473.1 k per eye: S1 working ( 473.1 - 67.3 ) / 226.2 = 1.79; S2 worst ( 473.1 - 141.3 ) / 138.3 =
+   2.40; S3 before the replay ( 473.1 - 92.3 ) / 138.3 = 2.75; S3 replay ( 473.1 - 110.8 ) / 88.4 = 4.10. Smallest 1.79
+   >= 1: TIER P100 at 90 Hz by rule B.3 (tier_min is P50 until L-2, so B.3 line 5 gives 90 Hz). The D.1 condition is
+   met as well: A7 valid and holding (its 833,292 triangles are 13.5 k under M4's A7 because fewer shell draws were in
+   view; the condition rests on the knee, which is A9).
+4. Line 5: c_draw = ( 3.7 - 2.7 ) / ( 444 - 244 ) = 5.0 microseconds (means: 4.94; R1 -> D1 on the means ( 2.715 -
+   1.229 ) / 200 = 7.43; R1 -> D2 6.19). Formula limit 44 + floor( ( 2.0 - 1.2 ) / 0.005 ) = 204 -> the cap 200. D2
+   FAILS line 3 with 444 calls (CPU p95 4.4 ms): 400 extra cheapest-kind draws alone use the whole CPU target. Decision
+   in D.4.
+5. Line 6: c_hero = ( 1.7 - 1.4 ) / 700 = 0.429 microseconds (means 0.397); maximum 1,000 (cap). D.3 stands.
+6. Line 7: tier P100 and F1 holds by the strict line at the full buffer: the FULL shell. Decision in D.2.
+7. Line 8: nothing fails at k_ref 3 (A9, R0, B1, B2, C1-C4 all hold): the stand-in load is bound by nothing at 90 Hz up
+   to 1.35 M triangles. Foveation 0 (C1, the still scenes' value) holds at the heaviest load.
+8. C5: viewport scale 0.8 takes effect and holds; fallback step 8 may use it (F).
+
+Observations (MEASURED, not rules): `xrFrameTime.p95Ms` sits at 11.52-11.57 ms up to A3 (401 k) and at 11.79-11.94 ms
+from A4 (488 k) to A9 (1.35 M), without rising further with load: a step, not a slope. The likeliest reading is that
+the GPU is busy enough from about 0.5 M triangles to move the frame's completion later in the period while never
+missing it (INFERENCE; no GPU timer). F2 has the highest p95 of run 2 (11.98) with half F1's triangles: the reduced
+shell's discs at arm's length are no cheaper per pixel. No stage came within 0.24 ms of line 2 (12.22 ms).
+
+What DC-020 does NOT establish (still owed): drift and heat (G invalid again; 10 minutes of load in two runs showed
+nothing, 25 minutes are unmeasured: G.4 line 12's whole-lesson run and DC-SND-13); GPU headroom (no timer); the real
+cell, wall and plaque shaders, the haze patch and the art (the stand-in has no textures and one lamp); the extra vertex
+work of S1 at 869c723 (ridge smoothstep; Scene 3's 16 x 16 look-up); fill of the real Scene 2 cut-away and Scene 3
+clot (no stand-in); casting; the controller event that triggered the compile (the read-out does not record input-source
+changes: E.3).
+
 #### G.0a.4 What the runs do NOT establish
 
 - A knee or a tier BY RULE (G.4 lines 2-4): no group-A stage is valid.
@@ -1096,7 +1221,7 @@ themselves; the owner reads nothing aloud (D-008). M1 and M2 are DONE (G.0); the
 | M2 (= DC-016) | `https://<IP>:8081/?fps=1` | enter VR, look ahead 45 s; then, optional, 5 minutes | `bash tools/device-report.sh --kind fps` | DONE 2026-12-03 (G.0). The shell baseline: calibration of B.2 line 2; `render.calls` with real controller models; `maxMs` against `p95Ms` (risk 4) | yes |
 | M3 (= DC-011) | `https://<IP>:8081/?fps=1` | sweep one ray on and off the button ten times | same | D = the frame-time jump of one 1024 x 512 canvas upload: sets S_max of E.5 | yes |
 | M4 (= E-R3-02, E-R3-03) | `https://<IP>:8081/?dev=sweep`, then `https://<IP>:8081/?dev=sweep&run=2` | enter VR, look straight ahead; look at the floor mark when the panel says so (17 s, run 1 only). 3.7 min each | `bash tools/device-report.sh --kind sweep` | T_knee, the tier, c_draw, c_hero, vertex-bound or fragment-bound, the true-density moment: G.4 | DONE 2026-12-03 (DC-018, DC-019): c_draw and c_hero settled; 24 of 26 stages invalid by pose; judged in G.0a |
-| M4b (= DC-020; the re-run) | `https://<IP>:8081/?dev=sweep`, then, right after, `https://<IP>:8081/?dev=sweep&run=2` (same headset, same browser: run 2 reads run 1's k from the page's storage) | the owner instruction below. About 4.5 minutes each | `bash tools/device-report.sh --kind sweep --device` | the condition of D.1 (A7 valid and holding -> P100 default), the S1-07 form (F1, F2 at the full viewport), vertex- or fragment-bound (B at a real k, C looked at), which program compiles in the session (`newPrograms`, `scene.inSessionWarm`) | yes, after the sweep fixes of 2026-12-03 16:39 (G.2 "Changes after M4") |
+| M4b (= DC-020; the re-run) - DONE 2026-12-03 16:59-17:09 +0800, judged in G.0b | `https://<IP>:8081/?dev=sweep`, then, right after, `https://<IP>:8081/?dev=sweep&run=2` (same headset, same browser: run 2 reads run 1's k from the page's storage) | the owner instruction below. About 4.5 minutes each | `bash tools/device-report.sh --kind sweep --device` | the condition of D.1 (A7 valid and holding -> P100 default), the S1-07 form (F1, F2 at the full viewport), vertex- or fragment-bound (B at a real k, C looked at), which program compiles in the session (`newPrograms`, `scene.inSessionWarm`) | yes, after the sweep fixes of 2026-12-03 16:39 (G.2 "Changes after M4") |
 | M5 | `https://<IP>:8081/?dev=sweep&rate=72` | as M4 run 1 | same | T_knee( 72 ) for rule B.3 | NO |
 | M6 | `https://<IP>:8081/?dev=sweep&scale=1.1&only=tiers` | look at the ring, about 1 minute | same | whether scale 1.1 may be considered (part C note 3). Now ALSO a legibility request: UI_RULES J.9 ruling 1 names scale 1.1 the FIRST remedy if DC-UI-01 fails - it lifts BODY capitals (1.6 degrees) from 14.9 to 16.4 px, over R4's comfort figure (scale 1.1: 16.7 / 14.6 px per degree, against 15.2 / 13.3) | yes (`scale` is read by the sweep; the run itself is pending) |
 | M7 | DROPPED: it was run only if M1 said `msaa.path` = `blit`; M1 says in-tile (G.0). It returns only if a later M1, after a browser update, reads `blit` | - | - | - | - |
@@ -1358,7 +1483,7 @@ Purpose: the gate every scene change passes on the Mac. It checks COUNTS against
   `main_chunk_bytes`, `main_chunk_gzip_bytes`, `headset_path_bytes`, lazy chunks reachable without a dev parameter (must
   be 0), copies of three.js (must be 1). Last line: `PERF GREEN|RED (<n> fail) - counts only; frame time is NOT measured
   here`. JSON of the same in `.shots/perf.json` (`--save` copies it).
-- Pass / fail lines: triangles per frame <= `triangles_p50` of the state at the default tier; with `--tier p100` or `--tier p25` the
+- Pass / fail lines: triangles per frame <= `triangles_<default_tier>` of the state (`triangles_p100` since DC-020); with `--tier p100` or `--tier p25` the
   limit is `tier_ceiling_triangles` of that tier (the per-state rows of D.3 are then INFO lines); draws
   per frame <= the state's `draws` (FAIL) and <= `draws_target` (INFO when over); programs <= the state's and
   <= `programs_total`, change during the window = FAIL; texture and geometry MiB <= the state's and the resident
@@ -1371,6 +1496,8 @@ Purpose: the gate every scene change passes on the Mac. It checks COUNTS against
 ## H. The five most likely ways to miss 72 fps, and the first sign of each in a device report
 
 None of these has been observed: they are ranked by what R3's sources and the r165 source make likely.
+After DC-020 (G.0b): risk 1 is not observed at 1.35 M triangles in any pose; risk 3 did not appear at the full buffer
+(F1 and F2 hold); risk 4 is identified (a controller model not warmed: E.3 point 5); risk 5 is still unmeasured.
 After M4 (G.0a): risk 1 is much LESS likely - 1.36 M submitted triangles with the full lane chunk missed no more frames
 than the idle shell, whatever the pose; it stays first only because the real vertex shader is not the stand-in. Risk 3
 is now the most likely way to miss: F1 (a wall of discs at arm's length) showed the widest frame-time spread at 0.64 of
@@ -1439,14 +1566,17 @@ frame (E.3). Risk 5: 10 minutes of load showed no drift; 25 minutes are unmeasur
     DC-UI-01 fails (G.1).
 16. The headset model cannot be confirmed from a report (`page.userAgent` says "Quest 3"; the GPU string is shared).
     The eye buffer matches R3's 3S prediction. One line from the owner (the model in the headset's settings) closes it.
-17. Default tier after M4 (2026-12-03 16:39 +0800): P100 PROVISIONAL as the design target, P50 the guaranteed tier and
+17. DC-020 (17:11 +0800): P100 is the DEFAULT by rule B.3 (G.0b, D.1); P50 the first fallback. The text below is the
+    M4 state it replaces. Default tier after M4 (2026-12-03 16:39 +0800): P100 PROVISIONAL as the design target, P50 the guaranteed tier and
     the machine default (D.5) until DC-020 records A7 valid and holding (D.1 "M4 outcome"). M1 and M2 said nothing about
     the tier; M4 says the device drew 2.3 times the P100 load at 90 Hz, but not under the pose rule.
 18. Still HYPOTHESIS after M4 (nothing on the headset has measured them): GPU headroom at any load (no timer); the
     fill of cells at the full eye buffer with the head forward for 90 % of the frames; foveation's price (C1, C2) and
     the fragment shader's share (C3); the lane chunk's share (C4); the true-density shells at the full buffer; the real
     cell, wall and plaque shaders and the haze patch; heat over 25 minutes; casting; the cause of the in-session
-    compile; the 0.70 margin itself (open point 14). MEASURED by M4 and no longer hypothesis: c_draw, c_hero, the CPU
+    compile; the 0.70 margin itself (open point 14). After DC-020 (G.0b): fill at the full buffer with the head forward,
+    foveation's and the shader's shares at k 3 (nothing failed), the shell forms and the compile's cause are measured
+    or identified; drift, heat, GPU headroom, real shaders, haze, art and casting remain HYPOTHESIS. MEASURED by M4 and no longer hypothesis: c_draw, c_hero, the CPU
     base under load, that triangles cost the main thread nothing measurable, that viewport scaling works and persists.
 
 ## Measurements log
@@ -1467,4 +1597,6 @@ device report exists (T-003 step 5).
 | 2026-12-03 16:22-16:27 +0800 | dev, working tree at 3b8eae8 (sweep as committed) | sweep run 1 (M4, DC-018): A0-A9, B1, B2, G | HEADSET, same | MEASURED: A0-A9 at 55,564-1,359,444 triangles and 36-56 draws per frame, p95 11.46-11.69 ms, 0-1 missed of about 1,350 per stage except A2 (6, in-session compile 15 -> 16, max 52.8 ms); CPU p50 1.2-1.5, p95 1.6-2.1 ms. B1, B2 ran at k 0 (defect S-2). Only B2 valid; A8 0.894 forward. No knee | `.claude/state/device-reports-headset/20261203-082651-sweep.json` |
 | 2026-12-03 16:28-16:32 +0800 | same | sweep run 2 (M4, DC-019): R0, C1-C5, R1, D1, D2, E1, E2, F1, F2 at k_ref 1.5 (default) | HEADSET, same | MEASURED: c_draw 4.55 microseconds (D2 - D1, p50; 4.6-7.1 by other pairs), c_hero 0.571 microseconds; viewport scale 0.8 took effect (1344 x 1408) and stayed for R1-F2 (defect S-1); E2 valid and holds at 847,644 triangles (at 0.64 of the fragments); F1 p95 12.12 ms (highest), F2 11.68; R0 in-session compile (max 59.4 ms) | `.claude/state/device-reports-headset/20261203-083245-sweep.json` |
 | 2026-12-03 16:47-16:52 +0800 | dev, working tree with the sweep fixes of G.2 "Changes after M4" | sweep `only=tiers` and `run=2 secs=2` | Mac, headless Chrome, IWER (EMULATOR: mechanics only, no speed) | A3, A5, A7 valid and HOLD (414,872 / 609,560 / 846,872 triangles per frame); run 2: 13 stages, C5 last, all valid; in-session warm: 101 objects, geometries 34 -> 42, programs 16 -> 16; forward ring drawn over the launch panel (screenshot looked at) | `bash tools/shot.sh --timeout 120000 xr dev=sweep only=tiers` |
-| - | - | every lesson scene, M3, M5, M6, the re-run DC-020 | Quest 3S | NOT MEASURED (M7 dropped) | - |
+| 2026-12-03 16:59-17:04 +0800 | dev, working tree with the sweep fixes of G.2 "Changes after M4" | sweep run 1 (DC-020 = M4b): A0-A9, B1, B2, G | HEADSET (OculusBrowser 157) | MEASURED: A0-A9 valid at forward 1.000 and 1680 x 1760 except A3 (in-session compile `generic_trigger_mat_R`, max 44.6 ms); all hold, A9 1,351,692 triangles, p95 11.85 ms, 0 missed; no knee (`kFail` 3 stored); B1, B2 at k 3 hold; G invalid (pitch -56.9) | `.claude/state/device-reports-headset/20261203-090343-sweep.json` |
+| 2026-12-03 17:04-17:09 +0800 | same | sweep run 2 (DC-020): R0, C1-C4, R1, D1, D2, E1, E2, F1, F2, C5 at k_ref 3 | HEADSET, same | MEASURED: all 13 valid; all hold except D2 (CPU p95 4.4 ms at 444 calls); c_draw 5.0 microseconds, c_hero 0.429; F1 (344,604) and F2 (180,572) hold strictly at the full buffer; C5 0.8 took effect and holds | `.claude/state/device-reports-headset/20261203-090857-sweep.json` |
+| - | - | every lesson scene, M3, M5, M6 | Quest 3S | NOT MEASURED (M7 dropped) | - |
