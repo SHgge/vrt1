@@ -27,13 +27,19 @@
  *                     page); used by the device checks. In an XR session
  *                     served by tools/dev.sh it also sends its lines and
  *                     frame-interval statistics to the Mac after 10 s and
- *                     then every 30 s (`bash tools/device-report.sh`)
+ *                     then every 30 s (`bash tools/device-report.sh`); the
+ *                     statistics start when the scene has settled
  *   xrinfo=1          headset read-out (src/dev/xr-info.js, experiment
- *                     E-R3-01): once the XR session runs it measures 3 s,
+ *                     E-R3-01): once the XR session runs it waits for the
+ *                     controller models (+1 s, at most 6 s), measures 3 s,
  *                     reads GPU, WebGL limits and extensions, the XR
  *                     session, layer, views and the MSAA resolve path,
  *                     shows them on a panel in the headset and sends the
- *                     full report to the Mac (`tools/device-report.sh`)
+ *                     full report to the Mac (`tools/device-report.sh`);
+ *                     10 s later it measures 3 s again and sends the
+ *                     report with both windows (about 20 s in total)
+ *   Both read-outs send a `hello` report to the Mac at page load (the
+ *   channel check; `bash tools/device-report.sh --kind hello`).
  *   press=start       dev driver: press the launch button like a student
  *   hand=left|right   which emulated controller presses (default right)
  */

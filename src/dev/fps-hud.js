@@ -15,22 +15,42 @@
  * Only a page served by tools/dev.sh has that channel; elsewhere nothing
  * is sent.
  *
+ * The first report does NOT include the session start: the statistics
+ * begin when the scene has settled (both controller models loaded plus
+ * 1 s, at most 6 s after the session started - the same rule as the
+ * `?xrinfo=1` read-out), and the report says what was waited for
+ * (`timing.settle`). Every report gives the time its intervals cover
+ * (`coveredMs`) next to the length of its window (`windowMs`) and is
+ * flagged when they differ or when frames stopped (`timing.flags`).
+ *
  * Line 1: `FPS 90 | avg 11.1 | max 13.4 ms` over the last half second.
  * Line 2 (in an XR session): `rate 90 of 72/80/90/120` - the session's
  * frame rate and the rates the headset supports.
- * Line 3 (in an XR session): `eye 1680x1760 | layer 3360x1760` - the
- * viewport three.js renders for ONE eye and the size of the whole XR
+ * Line 3 (in an XR session): `eye 1680x1760 x2 | layer 3360x1760` - the
+ * viewport three.js renders for each eye (every size is shown when the
+ * views differ: `eye 1280x800 + 0x800`) and the size of the whole XR
  * layer (both eyes). This is the "read the headset first" read-out that
  * VR BioLab research R2 asked for before any performance budget is
  * trusted.
  *
  * Every line is shrunk to fit the canvas, so a longer text is never cut
  * off (QA review of T-001, defect 3).
+ * Nothing here can throw into the app's animation loop: the frame hook
+ * goes through `guardHook`, and a failure is reported to the Mac.
  * Headless Chrome numbers are NOT Quest numbers.
  */
 import * as THREE from 'three';
 
-import { createFrameSampler, postDeviceReport } from './xr-info.js';
+import {
+	createFrameSampler,
+	createSettle,
+	eyeSizesText,
+	guardHook,
+	identity,
+	postDeviceReport,
+	postErrorReport,
+	windowFlags,
+} from './xr-info.js';
 
 const SAMPLE_SECONDS = 0.5;
 /** Reports to the Mac: seconds into the XR session, period, cap. */
@@ -46,10 +66,16 @@ const FONT_PX = [60, 46, 46];
 const LINE_Y = [52, 132, 204];
 
 /**
- * @param {{ camera: object, renderer: object }} globals
+ * @param {{ camera: object, renderer: object, controllers: object }} globals
  * @param {Array<(delta: number) => void>} frameHooks
+ * @param {{ hello?: object }} [options] `hello` is what `sendHello` of
+ *   src/dev/xr-info.js returned (the channel check at page load)
  */
-export function startFpsHud({ camera, renderer }, frameHooks) {
+export function startFpsHud(
+	{ camera, renderer, controllers },
+	frameHooks,
+	options = {},
+) {
 	const canvas = document.createElement('canvas');
 	canvas.width = CANVAS_W;
 	canvas.height = CANVAS_H;
@@ -82,39 +108,61 @@ export function startFpsHud({ camera, renderer }, frameHooks) {
 	let accFrames = 0;
 	let maxDelta = 0;
 	/** What was drawn last; `tools/shot.sh` reports it in `[SHOT_READY]`.
-	 *  `reports` appears once a report to the Mac has been attempted. */
+	 *  `reports` appears once a report to the Mac has been attempted,
+	 *  `error` when the read-out failed. */
 	const state = { lines: ['', '', ''], fits: true };
 
 	const sampler = createFrameSampler(renderer, frameHooks, SAMPLER_CAPACITY);
+	const settle = createSettle(controllers);
 	/** Seconds: [time in the XR session, time of the next report]. In a
 	 *  typed array, so that the per-frame update allocates nothing. */
 	const clock = new Float64Array([0, REPORT_FIRST_S]);
 	const SESSION = 0;
 	const NEXT = 1;
+	/** The statistics run from the settled scene on. */
+	let settled = false;
+	/** The window was closed in the previous frame: send it in this one
+	 *  (the XR series gets its last interval one frame late). */
+	let closing = false;
 	let reportsSent = 0;
 	let reportsSaved = 0;
+	let failed = false;
+
+	/** Any exception of this read-out ends here: told to the Mac once. */
+	function fail(err, where) {
+		if (failed) return;
+		failed = true;
+		const text = `${where}: ${err && err.message ? err.message : String(err)}`;
+		state.error = text;
+		postErrorReport('fps', [text], { sequence: 'error' });
+	}
 
 	/** Runs at most REPORT_MAX times per page load, never per frame. */
 	function sendReport() {
 		const session = renderer.xr.getSession();
 		const rate = session && session.frameRate > 0 ? session.frameRate : 0;
+		const periodMs = rate ? 1000 / rate : 0;
 		const info = renderer.info;
+		const series = sampler.summary(periodMs);
+		const { basis, flags } = windowFlags(series, periodMs, 0);
 		reportsSent++;
 		const payload = {
-			kind: 'fps',
-			schema: 1,
-			// An emulator report describes desktop Chrome, not a headset.
-			emulator: !!window.xrdevice,
-			source: window.xrdevice
-				? 'EMULATOR (IWER) - not a headset'
-				: 'native WebXR (no emulator)',
-			collectedAt: new Date().toISOString(),
+			...identity('fps'),
 			sequence: reportsSent,
 			sessionSeconds: Math.round(clock[SESSION] * 10) / 10,
 			lines: state.lines.slice(),
 			timing: {
 				frameRate: rate || 'unavailable: session.frameRate is not exposed',
-				...sampler.summary(rate ? 1000 / rate : 0),
+				// Report 1 starts at the settled scene, not at the session
+				// start; the later ones follow each other without a gap.
+				includesSessionStart: false,
+				settle: settle.describe(),
+				visibilityState: session
+					? String(session.visibilityState)
+					: 'no session',
+				basis,
+				flags,
+				...series,
 			},
 			render: {
 				calls: info.render.calls,
@@ -129,15 +177,16 @@ export function startFpsHud({ camera, renderer }, frameHooks) {
 			url: location.href,
 			devBuild: __DEV__,
 		};
-		sampler.reset();
-		postDeviceReport(payload).then((result) => {
-			if (result.saved) reportsSaved++;
-			state.reports = {
-				sent: reportsSent,
-				saved: reportsSaved,
-				last: result.saved ? result.file : `NOT saved: ${result.reason}`,
-			};
-		});
+		postDeviceReport(payload)
+			.then((result) => {
+				if (result.saved) reportsSaved++;
+				state.reports = {
+					sent: reportsSent,
+					saved: reportsSaved,
+					last: result.saved ? result.file : `NOT saved: ${result.reason}`,
+				};
+			})
+			.catch((err) => fail(err, 'report'));
 	}
 
 	/** Session facts; rebuilt only when the read-out is redrawn (2 Hz). */
@@ -147,13 +196,14 @@ export function startFpsHud({ camera, renderer }, frameHooks) {
 		const rates = session.supportedFrameRates
 			? Array.from(session.supportedFrameRates).join('/')
 			: '?';
-		// Per-eye viewport: the same on both render paths of three.js.
-		const eyes = renderer.xr.getCamera().cameras;
-		const viewport = eyes && eyes[0] ? eyes[0].viewport : null;
-		const eye =
-			viewport && viewport.z > 0
-				? `${Math.round(viewport.z)}x${Math.round(viewport.w)}`
-				: '?';
+		// Per-eye viewports: the same on both render paths of three.js.
+		// Every size is shown unless all views are equal.
+		const eyes = renderer.xr.getCamera().cameras || [];
+		const eye = eyeSizesText(
+			eyes.map((camera) =>
+				camera.viewport ? [camera.viewport.z, camera.viewport.w] : null,
+			),
+		);
 		// Whole layer: a projection layer where the browser supports WebXR
 		// Layers (Quest Browser), otherwise the XRWebGLLayer (emulator).
 		const layer = renderer.xr.getBaseLayer();
@@ -166,6 +216,15 @@ export function startFpsHud({ camera, renderer }, frameHooks) {
 			`rate ${session.frameRate || '?'} of ${rates}`,
 			`eye ${eye} | layer ${size}`,
 		];
+	}
+
+	function linkText() {
+		if (!options.hello) return '';
+		if (!options.hello.endpoint) return ' || no Mac link in this build';
+		const link = options.hello.state;
+		if (link.saved) return ' || Mac link OK';
+		if (link.tries === 0 || link.sending) return ' || Mac link: checking';
+		return ` || Mac link FAILED: ${link.reason}`;
 	}
 
 	function draw(first, color) {
@@ -196,19 +255,39 @@ export function startFpsHud({ camera, renderer }, frameHooks) {
 			lines.filter((line) => line).join(' || ') +
 			(state.reports
 				? ` || reports ${state.reports.saved}/${state.reports.sent} saved`
-				: '');
+				: '') +
+			linkText();
 		state.lines = lines;
 		state.fits = fits;
 	}
-	draw('FPS --', '#7fe0c0');
+	try {
+		draw('FPS --', '#7fe0c0');
+	} catch (err) {
+		fail(err, 'first draw');
+	}
 
-	frameHooks.push((delta) => {
+	// Nothing below allocates between two redraws (2 Hz) or two reports.
+	function onFrame(delta) {
 		if (renderer.xr.isPresenting) {
-			if (clock[SESSION] === 0) sampler.reset();
+			if (clock[SESSION] === 0) {
+				settle.restart();
+				settled = false;
+				closing = false;
+			}
 			clock[SESSION] += delta;
-			if (clock[SESSION] >= clock[NEXT] && reportsSent < REPORT_MAX) {
-				clock[NEXT] += REPORT_EVERY_S;
+			if (!settled) {
+				if (settle.update(performance.now())) {
+					settled = true;
+					sampler.open();
+				}
+			} else if (closing) {
+				closing = false;
 				sendReport();
+				sampler.open();
+			} else if (clock[SESSION] >= clock[NEXT] && reportsSent < REPORT_MAX) {
+				clock[NEXT] += REPORT_EVERY_S;
+				sampler.close();
+				closing = true;
 			}
 		} else if (clock[SESSION] !== 0) {
 			// The session ended: the next one starts its own 10 s.
@@ -222,14 +301,21 @@ export function startFpsHud({ camera, renderer }, frameHooks) {
 		const fps = accFrames / accTime;
 		const avgMs = (accTime / accFrames) * 1000;
 		const color = fps >= 85 ? '#7fe0c0' : fps >= 70 ? '#ffd24a' : '#ff6677';
-		draw(
-			`FPS ${Math.round(fps)} | avg ${avgMs.toFixed(1)} | max ${(maxDelta * 1000).toFixed(1)} ms`,
-			color,
-		);
+		// Reset first: a draw that throws must not leave the sums growing.
+		const worst = maxDelta * 1000;
 		accTime = 0;
 		accFrames = 0;
 		maxDelta = 0;
-	});
+		draw(
+			`FPS ${Math.round(fps)} | avg ${avgMs.toFixed(1)} | max ${worst.toFixed(1)} ms`,
+			color,
+		);
+	}
+	frameHooks.push(
+		guardHook('fps read-out frame hook', onFrame, (err) =>
+			fail(err, 'frame hook'),
+		),
+	);
 
 	return state;
 }

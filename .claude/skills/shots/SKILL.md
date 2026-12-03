@@ -48,8 +48,8 @@ Files: `.shots/<label>-<view>[-key_value...].png` plus `.log` (`<kind><TAB><text
 | `tone=none\|aces\|agx\|neutral` `exposure=<n>` | renderer tone mapping (the app default is `none`) |
 | `frames=<n>` | rendered frames to wait before the capture (default 30) |
 | `audit=1` | also log the audit JSON (what `tools/audit.sh` uses) |
-| `fps=1` | frame-time and XR-session read-out (for device checks; meaningless in headless Chrome) |
-| `xrinfo=1` | headset read-out E-R3-01 (use with `xr`): GPU, limits, extensions, XR layer and views, MSAA resolve path, 3 s of frame intervals on a panel; the full report is POSTed to the dev server and printed by `bash tools/device-report.sh` (`[SHOT_READY]` gets `xrinfo` with `saved`; in headless Chrome it says `emulator: true` - not a headset) |
+| `fps=1` | frame-time and XR-session read-out (for device checks; meaningless in headless Chrome). At page load it sends a `hello` report to the dev server (`[SHOT_READY]` gets `hello` with `saved`) |
+| `xrinfo=1` | headset read-out E-R3-01 (use with `xr`; the capture takes about 20 s): GPU, limits, extensions, XR layer and views, MSAA resolve path on a panel; it waits for the controller models (+1 s, at most 6 s), measures frame intervals for 3 s, POSTs the report to the dev server, measures 3 s again 10 s later and POSTs the report with both windows (two `xrinfo` files plus one `hello` file per capture; `bash tools/device-report.sh` prints the newest, `--all` lists them, `--device` shows only headset reports). `[SHOT_READY]` gets `xrinfo` with `saved`, `settle`, `windows` (each with `flags`); in headless Chrome it says `emulator: true` - not a headset |
 
 Examples:
 

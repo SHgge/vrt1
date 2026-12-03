@@ -3,8 +3,8 @@
  * from the headset to the Mac (owner: quest-render-engineer; experiment
  * E-R3-01 of docs/research/R3-realtime-techniques-quest.md, task T-003).
  *
- * Three exports, all in the lazy dev chunk (never loaded without a dev
- * URL parameter):
+ * Exports, all in the lazy dev chunk (never loaded without a dev URL
+ * parameter):
  *
  *   postDeviceReport(payload)   POSTs one JSON report to the dev server
  *       (`__device-report`, RELATIVE to the page, same origin only). The
@@ -15,36 +15,74 @@
  *       server (`webpack serve`, i.e. tools/dev.sh) has the endpoint: the
  *       build-time constant `__DEVICE_REPORT__` is false everywhere else
  *       (production build, check build), no request is made there and the
- *       caller is told why. A failed POST never throws.
+ *       caller is told why. A failed POST never throws; the server's own
+ *       words (`error`) are in the reason.
+ *   createOutbox(...)           one report that is sent until it is saved:
+ *       three tries 2 s apart, then one every 10 s while the page lives.
+ *   sendHello(...)              a `kind: 'hello'` report at page load: it
+ *       proves the channel before the headset goes on, and tells "page
+ *       never opened" from "opened, VR not entered" on the Mac. It also
+ *       sends again a report that the previous page load could not save
+ *       (kept in `sessionStorage`).
+ *   guardHook(...)              a per-frame hook that cannot throw into
+ *       the app's animation loop (see "Safety" below).
+ *   createSettle(...)           the wait for a settled scene.
+ *   identity(...), postErrorReport(...), windowFlags(...)   shared with
+ *       the frame-time read-out (src/dev/fps-hud.js).
  *   createFrameSampler(...)     frame intervals without per-frame
  *       allocation: two preallocated Float32Array rings, one fed by the
  *       timestamp the XR animation-frame callback receives, one by
  *       `performance.now()` in the app's animation loop.
+ *   eyeSizesText(...)           `1680x1760 x2`, or every size when the
+ *       views differ.
  *   startXrInfo(...)            the read-out itself.
  *
- * The read-out waits for the XR session, lets 10 frames pass, measures
- * frame intervals for 3 s and then, inside one animation frame, reads
- * the WebGL context, the XR session, its layer and views, three.js state
- * and the MSAA resolve path three.js r165 takes (CL-39). It only READS:
- * no renderer, layer or session value is changed. The exceptions, none of
- * which changes what is drawn: `getExtension` is called for
- * `WEBGL_debug_renderer_info` (needed for the GPU string) and, through
- * `capabilities.getMaxAnisotropy()`, for `EXT_texture_filter_anisotropic`;
- * `console.warn` / `console.error` are wrapped (and still called) to count
- * messages; one extra `session.requestAnimationFrame` callback records
- * the frame timestamps.
+ * Sequence of the read-out, after the XR session starts:
+ *   1. settle: until both controller models are in the scene plus 1 s (they
+ *      are fetched, parsed and compiled only after the session starts, and
+ *      would otherwise be what the timing measures), at most 6 s. What was
+ *      waited for is in the report (`timing.settle`).
+ *   2. window 1: frame intervals for 3 s.
+ *   3. inside one animation frame: read the WebGL context, the XR session,
+ *      its layer and views, three.js state and the MSAA resolve path
+ *      three.js r165 takes (CL-39). POST the report (sequence 1).
+ *   4. 10 s later, window 2: 3 s again; the same report with both windows
+ *      is POSTed again (sequence 2). About 20 s in the headset in total.
+ *   A window restarts when the session stops being visible (headset taken
+ *   off, system menu), and says so. Each window reports the time its
+ *   intervals cover (`coveredMs`) next to its length (`windowMs`) and is
+ *   flagged when they differ or when one long gap ended it.
+ *
+ * It only READS: no renderer, layer or session value is changed. The
+ * exceptions, none of which changes what the lesson draws: `getExtension`
+ * is called for `WEBGL_debug_renderer_info` (needed for the GPU string)
+ * and, through `capabilities.getMaxAnisotropy()`, for
+ * `EXT_texture_filter_anisotropic`; `console.warn` / `console.error` are
+ * wrapped (and still called) to count messages; one extra
+ * `session.requestAnimationFrame` callback records the frame timestamps;
+ * the panel itself is one more draw call per view (`readOut.drawCalls`).
+ *
+ * Safety: this code first meets real Quest objects on the headset, where
+ * an exception inside the app's animation loop would freeze the picture
+ * (three.js does not request the next frame when the loop callback
+ * throws, and src/index.js calls the hooks unguarded). So: every hook
+ * pushed to `frameHooks` goes through `guardHook`; every event listener,
+ * timer callback and panel draw is inside a try / catch; every promise
+ * has a `.catch`; the POST is made BEFORE the panel is drawn; and when
+ * anything fails, at least `{ kind, collectionErrors }` is POSTed.
  *
  * A value that cannot be read is the string `unavailable: <reason>`,
  * never omitted and never guessed; `report.unavailable` lists them all.
  * `report.emulator` says whether `window.xrdevice` (IWER) is present: an
  * emulator report describes desktop Chrome, NOT a headset.
  *
- * Output: a camera-fixed canvas panel in the headset view (16 headline
+ * Output: a camera-fixed canvas panel in the headset view (18 headline
  * lines, body text 1.6 degrees high as R4's draft rule RU-02 asks; the
  * whole panel steps down in 0.1 degree steps and wraps at spaces until
  * everything fits, and reports `fits`), the full report in a `<pre>` on
- * the flat page, and the report file on the Mac. The panel is drawn three
- * times in total (waiting, collected, saved), never per frame.
+ * the flat page, and the report files on the Mac. The panel is redrawn
+ * only when its text changes (about five times in total), never per
+ * frame and never while a timing window is open.
  */
 /* global __DEVICE_REPORT__ */
 import * as THREE from 'three';
@@ -53,21 +91,44 @@ const REPORT_PATH = '__device-report';
 /** The server refuses more than 256 KiB; stay under it. */
 const REPORT_MAX_BYTES = 250000;
 const REPORT_TIMEOUT_MS = 5000;
+/** Outbox: quick tries, then slow ones while the page lives. */
+const RETRY_QUICK_TRIES = 3;
+const RETRY_QUICK_MS = 2000;
+const RETRY_SLOW_MS = 10000;
+/** An HTTP status that the same request will get again. */
+const FINAL_STATUS = [400, 403, 405, 413, 415];
+/** `sessionStorage` key of the last xrinfo report that was not saved. */
+const PENDING_KEY = 'dev-device-report-pending';
+/** Error-only reports per page load (never a flood). */
+const MAX_ERROR_POSTS = 3;
 
-const SETTLE_FRAMES = 10;
+/** Settle: both controller models in the scene, then this long ... */
+const SETTLE_AFTER_MODELS_MS = 1000;
+/** ... but never longer than this after the session started. */
+const SETTLE_TIMEOUT_MS = 6000;
+/** After the session became visible again, before a window reopens. */
+const SETTLE_AFTER_VISIBLE_MS = 1000;
 const SAMPLE_MS = 3000;
+/** From the end of window 1 to the start of window 2. */
+const SECOND_WINDOW_DELAY_MS = 10000;
 const SAMPLER_CAPACITY = 1024;
 /** A frame interval longer than this many periods is a missed frame
  *  (the definition E-R3-02 uses). */
 const MISSED_PERIODS = 1.5;
+/** A window is flagged when one interval is longer than this (a stall:
+ *  headset taken off, system menu, a long compile). */
+const GAP_MS = 250;
+/** Mismatch tolerance between `coveredMs` and `windowMs` when the frame
+ *  period is not known. */
+const COVER_TOLERANCE_MS = 20;
 
-/** Panel: 0.64 x 0.59 m at 1 m = 35 x 33 degrees (17 rows of 1.6 degree
- *  text), centred 2.3 degrees above the line of sight so that it clears
- *  the fps read-out below. */
+/** Panel: 0.64 x 0.625 m at 1 m = 35 x 35 degrees (18 rows of 1.6 degree
+ *  text). Its lower edge is 14.3 degrees below the line of sight, so that
+ *  it clears the fps read-out; its centre is 3.3 degrees above. */
 const PANEL_DISTANCE = 1.0;
 const PANEL_W = 0.64;
-const PANEL_H = 0.59;
-const PANEL_Y = 0.04;
+const PANEL_H = 0.625;
+const PANEL_Y = 0.0575;
 const PX_PER_M = 1600;
 const CANVAS_W = Math.round(PANEL_W * PX_PER_M);
 const CANVAS_H = Math.round(PANEL_H * PX_PER_M);
@@ -85,6 +146,8 @@ const COLOR_BAD = '#ff6677';
 const COLOR_DIM = '#9fb0c4';
 
 const NA = 'unavailable';
+/** Report format: 2 = `timing.settle`, `timing.windows`, `sequence`. */
+const SCHEMA = 2;
 const RTT_EXTENSION = 'WEBGL_multisampled_render_to_texture';
 const RTT_WARNING = 'Render-to-texture extension was disabled';
 
@@ -173,41 +236,90 @@ function attempt(read, missing = 'not exposed by this browser') {
 	}
 }
 
-// ── Report channel ─────────────────────────────────────────────────────
+// ── Safety ─────────────────────────────────────────────────────────────
+
+function logFailure(label, err, onError) {
+	try {
+		console.error(`[dev] ${label} threw:`, err);
+	} catch {
+		// a console that fails must not keep the error from the Mac
+	}
+	try {
+		if (onError) onError(err, label);
+	} catch {
+		// the error path must not throw either
+	}
+}
 
 /**
- * Sends one report to the dev server. Never throws and never contacts
- * another host.
+ * Wraps a per-frame hook so that it cannot throw into the app's animation
+ * loop (three.js would not request another frame: a frozen picture in the
+ * headset). After its first exception the hook is switched off - it would
+ * throw again every frame - and `onError` is told once. Nothing is
+ * allocated on the path that does not throw.
  *
- * @param {object} payload JSON-serialisable; `payload.kind` names the file
- * @returns {Promise<{ saved: boolean, file?: string, reason?: string }>}
+ * @param {string} label
+ * @param {(delta: number) => void} body
+ * @param {(err: unknown, label: string) => void} [onError]
+ * @returns {(delta: number) => void}
  */
-export async function postDeviceReport(payload) {
+export function guardHook(label, body, onError) {
+	let dead = false;
+	return function devGuardedHook(delta) {
+		if (dead) return;
+		try {
+			body(delta);
+		} catch (err) {
+			dead = true;
+			logFailure(`${label} (switched off)`, err, onError);
+		}
+	};
+}
+
+/** The same for an event listener or a timer callback (it stays active). */
+function guarded(label, body, onError) {
+	return function devGuarded(event) {
+		try {
+			body(event);
+		} catch (err) {
+			logFailure(label, err, onError);
+		}
+	};
+}
+
+// ── Report channel ─────────────────────────────────────────────────────
+
+/** POSTs one serialised report. Never throws and never rejects. */
+async function postBody(body) {
 	// No endpoint outside `webpack serve`: a POST would be a 404 (which
 	// also fails tools/shot.sh), so none is made.
 	if (!__DEVICE_REPORT__)
 		return {
 			saved: false,
+			final: true,
 			reason: 'no report endpoint in this build (only tools/dev.sh has one)',
 		};
-	let body;
+	let timer = 0;
 	try {
-		body = JSON.stringify(payload);
-	} catch (err) {
-		return { saved: false, reason: `not serialisable: ${errorText(err)}` };
-	}
-	const bytes = new Blob([body]).size;
-	if (bytes > REPORT_MAX_BYTES)
-		return { saved: false, reason: `report too large (${bytes} bytes)` };
-	// A <base> element could point a relative URL at another host.
-	const target = new URL(REPORT_PATH, document.baseURI);
-	if (target.origin !== location.origin)
-		return { saved: false, reason: 'the report URL is not on this origin' };
+		const bytes = new Blob([body]).size;
+		if (bytes > REPORT_MAX_BYTES)
+			return {
+				saved: false,
+				final: true,
+				reason: `report too large (${bytes} bytes)`,
+			};
+		// A <base> element could point a relative URL at another host.
+		const target = new URL(REPORT_PATH, document.baseURI);
+		if (target.origin !== location.origin)
+			return {
+				saved: false,
+				final: true,
+				reason: 'the report URL is not on this origin',
+			};
 
-	const abort =
-		typeof AbortController === 'function' ? new AbortController() : null;
-	const timer = abort ? setTimeout(() => abort.abort(), REPORT_TIMEOUT_MS) : 0;
-	try {
+		const abort =
+			typeof AbortController === 'function' ? new AbortController() : null;
+		if (abort) timer = setTimeout(() => abort.abort(), REPORT_TIMEOUT_MS);
 		const response = await fetch(REPORT_PATH, {
 			method: 'POST',
 			headers: { 'Content-Type': 'application/json' },
@@ -217,18 +329,38 @@ export async function postDeviceReport(payload) {
 			redirect: 'error',
 			signal: abort ? abort.signal : undefined,
 		});
-		if (!response.ok)
-			return { saved: false, reason: `HTTP ${response.status}` };
-		const answer = await response.json();
+		let answer = null;
+		try {
+			answer = await response.json();
+		} catch {
+			answer = null; // not JSON: a captive portal, another server
+		}
+		if (!response.ok) {
+			// The server's own sentence, e.g. why the folder is full.
+			const said =
+				answer && typeof answer.error === 'string'
+					? `: ${answer.error.slice(0, 160)}`
+					: '';
+			return {
+				saved: false,
+				status: response.status,
+				final: FINAL_STATUS.indexOf(response.status) !== -1,
+				reason: `HTTP ${response.status}${said}`,
+			};
+		}
 		if (!answer || answer.ok !== true || !answer.file)
 			return {
 				saved: false,
-				reason: `server answered "${(answer && answer.error) || 'no file name'}"`,
+				final: false,
+				reason: answer
+					? `the server answered "${String(answer.error || 'no file name').slice(0, 160)}"`
+					: 'the answer is not JSON (is this the dev server of tools/dev.sh?)',
 			};
 		return { saved: true, file: String(answer.file) };
 	} catch (err) {
 		return {
 			saved: false,
+			final: false,
 			reason:
 				err && err.name === 'AbortError'
 					? `no answer within ${REPORT_TIMEOUT_MS / 1000} s`
@@ -237,6 +369,422 @@ export async function postDeviceReport(payload) {
 	} finally {
 		clearTimeout(timer);
 	}
+}
+
+/**
+ * Sends one report to the dev server, once. Never throws, never rejects
+ * and never contacts another host.
+ *
+ * @param {object} payload JSON-serialisable; `payload.kind` names the file
+ *   (`xrinfo`, `fps`, `hello` or `sweep`: the server refuses anything else)
+ * @returns {Promise<{ saved: boolean, file?: string, reason?: string,
+ *   status?: number, final?: boolean }>} `final`: trying again is pointless
+ */
+export async function postDeviceReport(payload) {
+	let body;
+	try {
+		body = JSON.stringify(payload);
+	} catch (err) {
+		return {
+			saved: false,
+			final: true,
+			reason: `not serialisable: ${errorText(err)}`,
+		};
+	}
+	return postBody(body);
+}
+
+function storageSet(body) {
+	try {
+		if (__DEVICE_REPORT__) sessionStorage.setItem(PENDING_KEY, body);
+	} catch {
+		// storage blocked or full: the report is still in the page
+	}
+}
+
+function storageTake() {
+	try {
+		return sessionStorage.getItem(PENDING_KEY);
+	} catch {
+		return null;
+	}
+}
+
+/** Forgets the stored report, but only if it is still `body`. */
+function storageClear(body) {
+	try {
+		if (sessionStorage.getItem(PENDING_KEY) === body)
+			sessionStorage.removeItem(PENDING_KEY);
+	} catch {
+		// nothing to forget
+	}
+}
+
+/**
+ * One report that is sent until it is saved: RETRY_QUICK_TRIES tries
+ * RETRY_QUICK_MS apart, then one every RETRY_SLOW_MS while the page lives
+ * (or `maxTries` in total). A newer `submit` replaces the one waiting.
+ * With `store`, the unsaved report is kept in `sessionStorage` and
+ * `sendHello` sends it after a reload.
+ *
+ * @param {(state: object) => void} [onChange] called when `state` changes
+ * @param {{ maxTries?: number, store?: boolean }} [options]
+ * @returns {{ state: object, submit: (payload: object) => void,
+ *   submitBody: (body: string) => void }}
+ */
+export function createOutbox(onChange, options = {}) {
+	const maxTries = options.maxTries || 0;
+	const state = {
+		submitted: 0,
+		tries: 0,
+		sending: false,
+		saved: false,
+		file: null,
+		/** Every file this outbox saved, oldest first. */
+		files: [],
+		reason: 'nothing sent yet',
+		/** Another try is scheduled. */
+		retrying: false,
+		/** The server answered the last try with this HTTP status (0 = it
+		 *  did not answer, or nothing was sent). */
+		status: 0,
+	};
+	let body = null;
+	let generation = 0;
+	let timer = 0;
+
+	function notify() {
+		try {
+			if (onChange) onChange(state);
+		} catch (err) {
+			logFailure('report outbox listener', err);
+		}
+	}
+
+	function settle(mine, result) {
+		if (mine !== generation) return; // replaced by a newer report
+		state.sending = false;
+		state.saved = result.saved;
+		state.status = result.status || 0;
+		if (result.saved) {
+			state.file = result.file;
+			state.files.push(result.file);
+			state.reason = null;
+			state.retrying = false;
+			if (options.store) storageClear(body);
+		} else {
+			state.reason = result.reason;
+			state.retrying =
+				!result.final && (maxTries === 0 || state.tries < maxTries);
+			if (state.retrying)
+				timer = setTimeout(
+					guarded('report retry', () => attempt(mine)),
+					state.tries < RETRY_QUICK_TRIES ? RETRY_QUICK_MS : RETRY_SLOW_MS,
+				);
+		}
+		notify();
+	}
+
+	function attempt(mine) {
+		if (mine !== generation) return;
+		state.tries++;
+		state.sending = true;
+		postBody(body)
+			.then((result) => settle(mine, result))
+			.catch((err) =>
+				settle(mine, { saved: false, final: false, reason: errorText(err) }),
+			);
+	}
+
+	function submitBody(text) {
+		generation++;
+		clearTimeout(timer);
+		body = text;
+		state.submitted++;
+		state.tries = 0;
+		state.saved = false;
+		state.file = null;
+		state.retrying = false;
+		state.reason = 'sending';
+		if (options.store) storageSet(body);
+		attempt(generation);
+	}
+
+	return {
+		state,
+		submitBody,
+		submit(payload) {
+			let text;
+			try {
+				text = JSON.stringify(payload);
+			} catch (err) {
+				generation++;
+				clearTimeout(timer);
+				state.submitted++;
+				state.sending = false;
+				state.saved = false;
+				state.retrying = false;
+				state.reason = `not serialisable: ${errorText(err)}`;
+				notify();
+				return;
+			}
+			submitBody(text);
+		},
+	};
+}
+
+/**
+ * Fields every report of this page carries (tools/device-report.sh prints
+ * DEVICE or EMULATOR only for a report that has them).
+ *
+ * @param {string} kind `xrinfo`, `fps`, `hello` or `sweep`
+ */
+export function identity(kind) {
+	const emulator = !!window.xrdevice;
+	return {
+		kind,
+		schema: SCHEMA,
+		// An emulator report describes desktop Chrome, not a headset.
+		emulator,
+		source: emulator
+			? 'EMULATOR (IWER) - not a headset'
+			: 'native WebXR (no emulator)',
+		collectedAt: new Date().toISOString(),
+		// The same in every report of one page load.
+		pageLoadedAt: attempt(() => new Date(performance.timeOrigin).toISOString()),
+	};
+}
+
+/**
+ * Error-only report: what `{ kind, collectionErrors }` is posted with when
+ * a read-out fails (three tries, then it gives up).
+ *
+ * @param {string} kind `xrinfo` or `fps`
+ * @param {string[]} errors
+ * @param {object} [extra] more fields
+ */
+export function postErrorReport(kind, errors, extra) {
+	try {
+		createOutbox(null, { maxTries: RETRY_QUICK_TRIES }).submit({
+			...identity(kind),
+			error: true,
+			collectionErrors: errors.slice(),
+			page: {
+				userAgent: attempt(() => navigator.userAgent),
+				url: location.href,
+			},
+			...extra,
+		});
+	} catch (err) {
+		logFailure('error report', err);
+	}
+}
+
+/**
+ * Page load: one `kind: 'hello'` report (channel check before the headset
+ * goes on) and, if the previous page load left an unsaved xrinfo report in
+ * `sessionStorage`, that report again.
+ *
+ * @param {object} params dev URL parameters
+ * @returns {{ state: object, subscribe: (fn: () => void) => void,
+ *   whenSettled: (timeoutMs: number) => Promise<object> }} `state` is the
+ *   outbox state of the hello report plus `resent` (the stored report)
+ */
+export function sendHello(params) {
+	const listeners = [];
+	const waiters = [];
+	const tell = () => {
+		for (const fn of listeners) fn();
+		if (!outbox.state.sending) while (waiters.length) waiters.pop()();
+	};
+	const outbox = createOutbox(tell, { maxTries: RETRY_QUICK_TRIES });
+	const state = outbox.state;
+	state.resent = null;
+	const brief = () => {
+		const out = { saved: state.saved };
+		if (state.saved) out.file = state.file;
+		else out.reason = state.reason;
+		if (state.resent) out.resent = state.resent;
+		return out;
+	};
+
+	let pending = null;
+	try {
+		// Nothing is kept, and nothing read back, in a build without the
+		// endpoint.
+		const stored = __DEVICE_REPORT__ ? storageTake() : null;
+		if (stored) {
+			pending = JSON.parse(stored);
+			pending.resent = {
+				at: new Date().toISOString(),
+				why: 'not saved by the page load that collected it; kept in sessionStorage',
+			};
+			const again = createOutbox(
+				(s) => {
+					state.resent = s.saved ? s.file : `NOT saved: ${s.reason}`;
+					if (s.saved) storageClear(stored);
+					tell();
+				},
+				{ maxTries: RETRY_QUICK_TRIES },
+			);
+			state.resent = 'sending';
+			again.submit(pending);
+		}
+	} catch (err) {
+		state.resent = `not sent: ${errorText(err)}`;
+	}
+
+	const send = (immersiveVr) => {
+		outbox.submit({
+			...identity('hello'),
+			page: collectPage(params),
+			xr: {
+				navigatorXr: !!navigator.xr,
+				immersiveVrSupported: immersiveVr,
+			},
+			storedReportFromLastLoad: pending !== null,
+		});
+	};
+	try {
+		if (navigator.xr && navigator.xr.isSessionSupported)
+			navigator.xr
+				.isSessionSupported('immersive-vr')
+				.then((supported) => send(!!supported))
+				.catch((err) =>
+					send(na(`isSessionSupported threw "${errorText(err)}"`)),
+				)
+				.catch((err) => logFailure('hello report', err));
+		else send(na('navigator.xr is not exposed'));
+	} catch (err) {
+		logFailure('hello report', err);
+	}
+
+	return {
+		state,
+		/** Whether this build has the report endpoint at all. */
+		endpoint: __DEVICE_REPORT__,
+		brief,
+		subscribe(fn) {
+			listeners.push(guarded('hello listener', fn));
+		},
+		/** Resolves with `{ saved, file | reason }` when the first try has
+		 *  an outcome, or after `timeoutMs`. */
+		whenSettled(timeoutMs) {
+			if (state.tries > 0 && !state.sending) return Promise.resolve(brief());
+			return new Promise((resolve) => {
+				const timer = setTimeout(() => resolve(brief()), timeoutMs);
+				waiters.push(() => {
+					clearTimeout(timer);
+					resolve(brief());
+				});
+			});
+		},
+	};
+}
+
+// ── Settle ─────────────────────────────────────────────────────────────
+
+/** Whether a subtree holds a mesh. Recursion without a closure: it runs
+ *  every frame while the read-out waits, and must allocate nothing. */
+function hasMesh(root) {
+	if (!root) return false;
+	if (root.isMesh) return true;
+	const children = root.children;
+	for (let i = 0; i < children.length; i++)
+		if (hasMesh(children[i])) return true;
+	return false;
+}
+
+/**
+ * The wait for a settled scene after the XR session starts: until both
+ * controller models are in the scene (src/core/xr.js fetches them only
+ * after the session starts; their GLB parse, texture upload and shader
+ * compile are long frames) plus SETTLE_AFTER_MODELS_MS, and at most
+ * SETTLE_TIMEOUT_MS (no controllers, one controller, hand tracking).
+ *
+ * @param {{ left: object|null, right: object|null }} controllers the live
+ *   table of src/core/xr.js
+ * @returns {{ restart: () => void, update: (now: number) => boolean,
+ *   modelsAt: () => number, describe: () => object }}
+ */
+export function createSettle(controllers) {
+	/** ms; -1 = not yet. In a typed array: written per frame. */
+	const t = new Float64Array([-1, -1, -1]);
+	const START = 0;
+	const MODELS = 1;
+	const DONE = 2;
+	let frames = 0;
+	let timedOut = false;
+	let modelsAtDone = false;
+
+	function modelsLoaded() {
+		return !!(
+			controllers &&
+			controllers.left &&
+			controllers.right &&
+			hasMesh(controllers.left.mesh) &&
+			hasMesh(controllers.right.mesh)
+		);
+	}
+
+	return {
+		restart() {
+			t[START] = -1;
+			t[MODELS] = -1;
+			t[DONE] = -1;
+			frames = 0;
+			timedOut = false;
+			modelsAtDone = false;
+		},
+		/** Once per frame of the session, with `performance.now()`. True
+		 *  from the frame on which the scene counts as settled. */
+		update(now) {
+			if (t[START] < 0) t[START] = now;
+			if (t[MODELS] < 0 && modelsLoaded()) t[MODELS] = now;
+			if (t[DONE] >= 0) return true;
+			frames++;
+			if (t[MODELS] >= 0) {
+				if (now - t[MODELS] < SETTLE_AFTER_MODELS_MS) return false;
+				modelsAtDone = true;
+			} else {
+				if (now - t[START] < SETTLE_TIMEOUT_MS) return false;
+				timedOut = true;
+			}
+			t[DONE] = now;
+			return true;
+		},
+		/** `performance.now()` when both models were first seen, -1 = never. */
+		modelsAt() {
+			return t[MODELS];
+		},
+		/** For the report: what was waited for, and for how long. */
+		describe() {
+			return {
+				rule: `both controller models in the scene, then ${SETTLE_AFTER_MODELS_MS} ms; at most ${SETTLE_TIMEOUT_MS} ms after the session started`,
+				// When the wait ended (the first window opened after it).
+				controllerModelsLoaded: modelsAtDone,
+				timedOut,
+				ms: t[DONE] >= 0 ? Math.round(t[DONE] - t[START]) : na('still waiting'),
+				frames,
+				modelsLoadedMs:
+					t[MODELS] >= 0
+						? Math.round(t[MODELS] - t[START])
+						: na(
+								'both controller models were never seen in the scene (no controllers, one controller, or hand tracking?)',
+							),
+				hands: ['left', 'right'].map(
+					(hand) =>
+						`${hand}: ${
+							controllers && controllers[hand]
+								? hasMesh(controllers[hand].mesh)
+									? 'model loaded'
+									: 'connected, no model'
+								: 'not connected'
+						}`,
+				),
+			};
+		},
+	};
 }
 
 // ── Frame intervals ────────────────────────────────────────────────────
@@ -260,6 +808,8 @@ function summarise(ring, count, scratch, periodMs) {
 		frames: n,
 		// Intervals older than the ring's capacity were overwritten.
 		overwritten: count > capacity ? count - capacity : 0,
+		// The time these intervals add up to; compare with `windowMs`.
+		coveredMs: round(sum, 1),
 		meanMs: round(sum / n),
 		p50Ms: round(rank(0.5)),
 		p95Ms: round(rank(0.95)),
@@ -274,33 +824,58 @@ function summarise(ring, count, scratch, periodMs) {
 }
 
 /**
- * Records frame intervals; nothing is allocated per frame.
+ * Records frame intervals in windows; nothing is allocated per frame.
+ *
+ * A window is opened and closed from a frame hook that was pushed AFTER
+ * this sampler was created (the sampler's own hook must have run first in
+ * the frame). `open()` in frame S and `close()` in frame E give both
+ * series the intervals S..E. The XR series is fed by its own
+ * `session.requestAnimationFrame` callback, which the browser runs AFTER
+ * the app's animation loop (it is registered later), so the XR series has
+ * its last interval only one frame after `close()`: read `summary()` from
+ * the next frame on (`settled()` is true then). If a browser ran the two
+ * callbacks in the other order, the XR series would be the intervals
+ * S+1..E+1: the same count, one frame later, never a hole.
  *
  * @param {object} renderer THREE.WebGLRenderer
  * @param {Array<(delta: number) => void>} frameHooks
  * @param {number} capacity intervals kept per series (a ring)
- * @returns {{ reset: () => void, summary: (periodMs: number) => object }}
+ * @returns {{ open: () => void, close: () => void, settled: () => boolean,
+ *   summary: (periodMs: number) => object }}
  */
 export function createFrameSampler(renderer, frameHooks, capacity) {
 	const callbackRing = new Float32Array(capacity);
 	const xrRing = new Float32Array(capacity);
 	const scratch = new Float32Array(capacity);
-	/** Last timestamp of each series (ms; -1 = none yet). In a typed
-	 *  array, so that storing a new one every frame allocates nothing. */
-	const last = new Float64Array([-1, -1]);
+	/** Timestamps (ms; -1 = none yet). In a typed array, so that storing
+	 *  a new one every frame allocates nothing. */
+	const t = new Float64Array([-1, -1, -1, -1]);
 	const XR = 0;
-	const CALLBACK = 1;
+	const LOOP = 1;
+	const OPENED = 2;
+	const CLOSED = 3;
 	let callbackCount = 0;
 	let xrCount = 0;
 	let session = null;
+	let loopOpen = true;
+	let xrOpen = true;
+	/** The next XR timestamp is the window's first: no interval yet. */
+	let xrSkip = false;
+	/** The next XR interval is the window's last. */
+	let xrLast = false;
 
 	function onXRFrame(time) {
 		if (session === null) return;
-		if (last[XR] >= 0) {
-			xrRing[xrCount % capacity] = time - last[XR];
+		if (xrOpen && !xrSkip && t[XR] >= 0) {
+			xrRing[xrCount % capacity] = time - t[XR];
 			xrCount++;
 		}
-		last[XR] = time;
+		xrSkip = false;
+		if (xrLast) {
+			xrLast = false;
+			xrOpen = false;
+		}
+		t[XR] = time;
 		try {
 			session.requestAnimationFrame(onXRFrame);
 		} catch {
@@ -312,7 +887,7 @@ export function createFrameSampler(renderer, frameHooks, capacity) {
 		const current = renderer.xr.getSession();
 		if (!current || current === session) return;
 		session = current;
-		last[XR] = -1;
+		t[XR] = -1;
 		try {
 			session.requestAnimationFrame(onXRFrame);
 		} catch {
@@ -320,30 +895,59 @@ export function createFrameSampler(renderer, frameHooks, capacity) {
 		}
 	}
 
-	renderer.xr.addEventListener('sessionstart', attach);
-	renderer.xr.addEventListener('sessionend', () => {
-		session = null;
-		last[XR] = -1;
-	});
+	renderer.xr.addEventListener('sessionstart', guarded('sampler', attach));
+	renderer.xr.addEventListener(
+		'sessionend',
+		guarded('sampler', () => {
+			session = null;
+			t[XR] = -1;
+			xrSkip = false;
+			xrLast = false;
+		}),
+	);
 	if (renderer.xr.isPresenting) attach();
 
-	frameHooks.push(() => {
-		const now = performance.now();
-		if (last[CALLBACK] >= 0) {
-			callbackRing[callbackCount % capacity] = now - last[CALLBACK];
-			callbackCount++;
-		}
-		last[CALLBACK] = now;
-	});
+	frameHooks.push(
+		guardHook('frame sampler', () => {
+			const now = performance.now();
+			if (loopOpen && t[LOOP] >= 0) {
+				callbackRing[callbackCount % capacity] = now - t[LOOP];
+				callbackCount++;
+			}
+			t[LOOP] = now;
+			if (t[OPENED] < 0) t[OPENED] = now;
+		}),
+	);
 
 	return {
-		reset() {
+		/** Starts a window at this frame. */
+		open() {
 			callbackCount = 0;
 			xrCount = 0;
+			loopOpen = true;
+			xrOpen = true;
+			xrLast = false;
+			xrSkip = session !== null;
+			t[OPENED] = t[LOOP];
+			t[CLOSED] = -1;
+		},
+		/** This frame is the window's last. */
+		close() {
+			loopOpen = false;
+			t[CLOSED] = t[LOOP];
+			xrLast = session !== null && xrOpen;
+		},
+		/** The XR series has the window's last interval (or there is no
+		 *  XR session). */
+		settled() {
+			return !xrLast;
 		},
 		/** @param {number} periodMs nominal frame period, 0 if unknown */
 		summary(periodMs) {
 			return {
+				// From `open()` to `close()` (or to now), on the clock of the
+				// app's animation loop.
+				windowMs: round((t[CLOSED] >= 0 ? t[CLOSED] : t[LOOP]) - t[OPENED], 1),
 				// Intervals between the timestamps the XR animation-frame
 				// callback receives: the compositor's frame cadence.
 				xrFrameTime:
@@ -356,6 +960,63 @@ export function createFrameSampler(renderer, frameHooks, capacity) {
 			};
 		},
 	};
+}
+
+/**
+ * What is wrong with one timing window, as sentences that start with a
+ * code word: EMPTY, OVERWRITTEN, MISMATCH (the intervals do not add up to
+ * the window: frames are missing from the series), GAP (one interval
+ * longer than GAP_MS: frames stopped), LONG (the window ended late).
+ *
+ * @param {object} series what `sampler.summary()` returned
+ * @param {number} periodMs nominal frame period, 0 if unknown
+ * @param {number} expectedMs the length asked for, 0 = any
+ * @returns {{ basis: string, flags: string[] }} `basis`: the series the
+ *   headline numbers are taken from
+ */
+export function windowFlags(series, periodMs, expectedMs) {
+	const basis = isNa(series.xrFrameTime) ? 'callback' : 'xrFrameTime';
+	const stats = series[basis];
+	const flags = [];
+	if (isNa(stats)) {
+		flags.push('EMPTY: no frame interval was recorded');
+	} else {
+		const tolerance = periodMs > 0 ? periodMs : COVER_TOLERANCE_MS;
+		if (stats.overwritten)
+			flags.push(
+				`OVERWRITTEN: only the last ${stats.frames} intervals were kept`,
+			);
+		else if (Math.abs(stats.coveredMs - series.windowMs) > tolerance)
+			flags.push(
+				`MISMATCH: the ${basis} intervals cover ${stats.coveredMs} ms of a ${series.windowMs} ms window`,
+			);
+		if (stats.maxMs > GAP_MS)
+			flags.push(
+				`GAP: one interval of ${stats.maxMs} ms (frames stopped: headset taken off, system menu, or a long stall)`,
+			);
+	}
+	if (expectedMs > 0 && series.windowMs > expectedMs + GAP_MS)
+		flags.push(
+			`LONG: the window was to last ${expectedMs} ms and ended after ${series.windowMs} ms`,
+		);
+	return { basis, flags };
+}
+
+/**
+ * `1680x1760 x2` when every view has the same size, otherwise each size
+ * (`1280x800 + 0x800`): a mono emulator hands out a second view that is 0
+ * pixels wide, and a headset is not obliged to give both eyes one size.
+ *
+ * @param {Array<number[]|null>} sizes `[width, height]` per view
+ */
+export function eyeSizesText(sizes) {
+	if (!sizes || !sizes.length) return '?';
+	const texts = sizes.map((size) =>
+		Array.isArray(size) ? `${Math.round(size[0])}x${Math.round(size[1])}` : '?',
+	);
+	return texts.every((text) => text === texts[0])
+		? `${texts[0]} x${texts.length}`
+		: texts.join(' + ');
 }
 
 // ── Console capture ────────────────────────────────────────────────────
@@ -477,7 +1138,9 @@ function precisionFormat(gl, shader, kind) {
 
 function collectWebGL(renderer) {
 	const gl = renderer.getContext();
-	const supported = gl.getSupportedExtensions() || [];
+	// null when the context is lost: then "absent" would be a guess.
+	const listed = gl.getSupportedExtensions();
+	const supported = listed || [];
 	const has = (name) => supported.indexOf(name) !== -1;
 	const parameter = (name) =>
 		attempt(() => {
@@ -492,7 +1155,10 @@ function collectWebGL(renderer) {
 	const limits = {};
 	for (const name of GL_LIMITS) limits[name] = parameter(name);
 	const extensions = {};
-	for (const name of NAMED_EXTENSIONS) extensions[name] = has(name);
+	for (const name of NAMED_EXTENSIONS)
+		extensions[name] = listed
+			? has(name)
+			: na('getSupportedExtensions() returned null (context lost?)');
 	const capabilities = {};
 	for (const key of Object.keys(renderer.capabilities)) {
 		const value = renderer.capabilities[key];
@@ -683,8 +1349,10 @@ function collectSubImage(renderer, view) {
 		const size = (name) => attempt(() => sub[name], `${name} is not exposed`);
 		return {
 			colorTexture: !!sub.colorTexture,
-			// The input of r165's decision (CL-39): a depth texture handed
-			// to three.js switches the render-to-texture extension off.
+			// What the browser OFFERS. An input of r165's decision (CL-39):
+			// three.js takes the depth texture - and then switches the
+			// render-to-texture extension off - only when the layer's
+			// `ignoreDepthValues` is not true.
 			depthStencilTexture: !!sub.depthStencilTexture,
 			motionVectorTexture: !!sub.motionVectorTexture,
 			imageIndex: size('imageIndex'),
@@ -854,10 +1522,16 @@ function collectMsaa(renderer, report) {
 		else if (bound === props.__webglMultisampledFramebuffer)
 			boundIs =
 				'three.js multisampled framebuffer (renderbuffers, resolved by blit)';
+		// Before the next test: on the XRWebGLLayer path three.js stores
+		// the layer's own framebuffer as its `__webglFramebuffer`.
+		else if (
+			!isNa(layer) &&
+			!onProjection &&
+			bound === renderer.xr.getBaseLayer().framebuffer
+		)
+			boundIs = 'the XRWebGLLayer framebuffer';
 		else if (bound === props.__webglFramebuffer)
 			boundIs = 'three.js framebuffer with the layer textures attached';
-		else if (!isNa(layer) && bound === renderer.xr.getBaseLayer().framebuffer)
-			boundIs = 'the XRWebGLLayer framebuffer';
 		return {
 			useRenderToTexture: flag('__useRenderToTexture'),
 			autoAllocateDepthBuffer: flag('__autoAllocateDepthBuffer'),
@@ -968,24 +1642,29 @@ function collectPredictions(report) {
 	);
 	let eye = na('no view');
 	if (isNa(report.views)) eye = report.views;
-	else if (report.views.list[0] && Array.isArray(report.views.list[0].viewport))
-		eye = report.views.list
-			.map((v) =>
-				Array.isArray(v.viewport) ? `${v.viewport[2]}x${v.viewport[3]}` : '?',
-			)
-			.join(' ');
+	else if (report.views.list.length)
+		// A view without a viewport is not read, which is not a FAIL.
+		eye = report.views.list.every((v) => Array.isArray(v.viewport))
+			? report.views.list
+					.map((v) => `${v.viewport[2]}x${v.viewport[3]}`)
+					.join(' ')
+			: na('a view has no viewport');
 	add(
 		4,
 		'each view viewport at scale 1.0 is 1680 x 1760',
 		eye,
 		!isNa(eye) && eye.split(' ').every((size) => size === '1680x1760'),
 	);
-	const astcEtc = `astc ${ext.WEBGL_compressed_texture_astc}, etc ${ext.WEBGL_compressed_texture_etc}`;
+	// With a lost context the extension list is `unavailable`: UNREAD.
+	const astcEtc = isNa(ext.WEBGL_compressed_texture_astc)
+		? ext.WEBGL_compressed_texture_astc
+		: `astc ${ext.WEBGL_compressed_texture_astc}, etc ${ext.WEBGL_compressed_texture_etc}`;
 	add(
 		5,
 		'WEBGL_compressed_texture_astc and _etc present',
 		astcEtc,
-		ext.WEBGL_compressed_texture_astc && ext.WEBGL_compressed_texture_etc,
+		ext.WEBGL_compressed_texture_astc === true &&
+			ext.WEBGL_compressed_texture_etc === true,
 	);
 	const precision = report.webgl.threeCapabilities.precision;
 	add(
@@ -999,11 +1678,11 @@ function collectPredictions(report) {
 	add(
 		7,
 		`${RTT_EXTENSION} present AND ignoreDepthValues = true AND no "${RTT_WARNING}" warning`,
-		isNa(ignore)
-			? ignore
+		isNa(ignore) || isNa(ext[RTT_EXTENSION]) || isNa(msaa)
+			? [ignore, ext[RTT_EXTENSION], msaa].find(isNa)
 			: `extension ${ext[RTT_EXTENSION]}, ${path} layer ignoreDepthValues ${ignore}, warnings ${msaa.inputs.disabledWarningCount}`,
 		// The claim is about the projection layer (glProjLayer).
-		ext[RTT_EXTENSION] &&
+		ext[RTT_EXTENSION] === true &&
 			path === 'projection' &&
 			ignore === true &&
 			!msaa.warningSeen,
@@ -1012,19 +1691,19 @@ function collectPredictions(report) {
 		8,
 		'OCULUS_multiview present',
 		ext.OCULUS_multiview,
-		ext.OCULUS_multiview,
+		ext.OCULUS_multiview === true,
 	);
 	add(
 		9,
 		'KHR_parallel_shader_compile absent',
 		ext.KHR_parallel_shader_compile,
-		!ext.KHR_parallel_shader_compile,
+		ext.KHR_parallel_shader_compile === false,
 	);
 	add(
 		10,
 		'EXT_disjoint_timer_query_webgl2 absent',
 		ext.EXT_disjoint_timer_query_webgl2,
-		!ext.EXT_disjoint_timer_query_webgl2,
+		ext.EXT_disjoint_timer_query_webgl2 === false,
 	);
 	const scale = noSession || session.globals.requestViewportScale;
 	add(
@@ -1053,17 +1732,17 @@ function listUnavailable(value, path, out) {
 	return out;
 }
 
+/**
+ * @param {object} renderer
+ * @param {{ params?: object, referenceSpaces?: string[], lateStart: boolean,
+ *   timing: (frameRate: number) => object, readOut: () => object }} context
+ */
 function collectReport(renderer, context) {
-	const emulator = !!window.xrdevice;
 	const report = {
-		kind: 'xrinfo',
-		schema: 1,
-		// An emulator report describes desktop Chrome, not a headset.
-		emulator,
-		source: emulator
-			? 'EMULATOR (IWER) - not a headset'
-			: 'native WebXR (no emulator)',
-		collectedAt: new Date().toISOString(),
+		...identity('xrinfo'),
+		// 1 = sent after the first timing window; 2 = sent again with the
+		// second window (same collection, same page load).
+		sequence: 1,
 		lateStart: context.lateStart,
 		collectionErrors: [],
 	};
@@ -1083,21 +1762,11 @@ function collectReport(renderer, context) {
 	section('inputSources', () => collectInputSources(renderer));
 	section('three', () => collectThree(renderer));
 	section('msaa', () => collectMsaa(renderer, report));
-	section('timing', () => {
-		const rate = isNa(report.session) ? 0 : report.session.frameRate;
-		const periodMs = rate > 0 ? 1000 / rate : 0;
-		const series = context.sampler.summary(periodMs);
-		return {
-			windowMs: Math.round(context.windowMs),
-			settleFrames: SETTLE_FRAMES,
-			periodMs:
-				periodMs > 0 ? round(periodMs) : na('session.frameRate is not known'),
-			missedMeans: `an interval longer than ${MISSED_PERIODS} periods`,
-			basis: isNa(series.xrFrameTime) ? 'callback' : 'xrFrameTime',
-			xrFrameTime: series.xrFrameTime,
-			callback: series.callback,
-		};
-	});
+	section('timing', () =>
+		context.timing(isNa(report.session) ? 0 : report.session.frameRate),
+	);
+	// What the read-out itself adds to the frame it measures.
+	section('readOut', context.readOut);
 	section('consoleMessages', () => ({
 		captureStartedBeforeSession: !context.lateStart,
 		warnings: messageList(captured.warn),
@@ -1121,6 +1790,43 @@ function show(value) {
 	return Array.isArray(value) ? value.join('/') : String(value);
 }
 
+/** Milliseconds for a panel row: one decimal below 100, none above. */
+function ms(value) {
+	if (typeof value !== 'number') return '?';
+	return value < 100 ? value.toFixed(1) : String(Math.round(value));
+}
+
+/** The timing windows of a report (schema 2), always two entries. */
+function windowsOf(report) {
+	const timing = report.timing;
+	const list =
+		!isNa(timing) && Array.isArray(timing.windows) ? timing.windows : [];
+	return [list[0], list[1]];
+}
+
+/** One timing window, compact; null when it was not measured. */
+function windowHeadline(w) {
+	if (!w || isNa(w)) return null;
+	const stats = w[w.basis];
+	const out = {
+		index: w.index,
+		source: w.basis,
+		windowMs: w.windowMs,
+		flags: w.flags,
+	};
+	if (isNa(stats)) return { ...out, frames: 0 };
+	return {
+		...out,
+		coveredMs: stats.coveredMs,
+		frames: stats.frames,
+		meanMs: stats.meanMs,
+		p50Ms: stats.p50Ms,
+		p95Ms: stats.p95Ms,
+		maxMs: stats.maxMs,
+		missed: stats.missed,
+	};
+}
+
 /** Compact facts shared by the panel, the DOM and `[SHOT_READY]`. */
 function headlineOf(report) {
 	const webgl = report.webgl;
@@ -1142,26 +1848,18 @@ function headlineOf(report) {
 	let views = 0;
 	if (!isNa(report.views)) {
 		views = report.views.count;
-		const first = report.views.list[0];
-		if (first && Array.isArray(first.viewport))
-			eye = `${first.viewport[2]}x${first.viewport[3]}`;
+		// Every view's size unless they are all equal: the first view's
+		// size with "x2" would hide a second view that differs.
+		eye = eyeSizesText(
+			report.views.list.map((v) =>
+				Array.isArray(v.viewport) ? [v.viewport[2], v.viewport[3]] : null,
+			),
+		);
 	}
 	const rate = isNa(session)
 		? '?'
 		: `${show(session.frameRate)} of ${show(session.supportedFrameRates)}`;
-	let frame = null;
-	if (!isNa(timing) && !isNa(timing[timing.basis])) {
-		const stats = timing[timing.basis];
-		frame = {
-			source: timing.basis,
-			frames: stats.frames,
-			meanMs: stats.meanMs,
-			p50Ms: stats.p50Ms,
-			p95Ms: stats.p95Ms,
-			maxMs: stats.maxMs,
-			missed: stats.missed,
-		};
-	}
+	const [first, second] = windowsOf(report).map(windowHeadline);
 	const msaa = report.msaa;
 	let msaaText = '?';
 	if (!isNa(msaa) && !isNa(msaa.path)) {
@@ -1179,15 +1877,80 @@ function headlineOf(report) {
 		};
 		msaaText = `x${samples} ${names[msaa.path]}`;
 	}
-	return { gpu, layer: layerText, eye, views, rate, msaa: msaaText, frame };
+	const settle = !isNa(timing) && timing.settle ? timing.settle : null;
+	return {
+		gpu,
+		layer: layerText,
+		eye,
+		views,
+		rate,
+		msaa: msaaText,
+		settle: settle
+			? {
+					ms: settle.ms,
+					controllerModelsLoaded: settle.controllerModelsLoaded,
+					modelsLoadedMs: settle.modelsLoadedMs,
+					timedOut: settle.timedOut,
+				}
+			: null,
+		windows: [first, second],
+		// The first window (what `frame` was before there were two).
+		frame: first,
+	};
+}
+
+/** `foveation 1`, or both values when the layer does not report what
+ *  three.js asked for: the layer's own value is what is applied. */
+function foveationText(report) {
+	const asked = isNa(report.three) ? '?' : show(report.three.foveation);
+	const applied = isNa(report.layer) ? '?' : show(report.layer.fixedFoveation);
+	return applied === asked
+		? `foveation ${applied}`
+		: `foveation layer ${applied}, asked ${asked}`;
+}
+
+function settleLine(settle) {
+	if (!settle) return { text: 'settle ?', color: COLOR_BAD };
+	const seconds = (value) =>
+		typeof value === 'number' ? `${(value / 1000).toFixed(1)} s` : '?';
+	const models =
+		typeof settle.modelsLoadedMs === 'number'
+			? `models at ${seconds(settle.modelsLoadedMs)}`
+			: 'models not seen';
+	return settle.timedOut
+		? {
+				text: `settle TIMED OUT ${seconds(settle.ms)}, ${models}`,
+				color: COLOR_WARN,
+			}
+		: { text: `settle ${seconds(settle.ms)}, ${models}`, color: COLOR_TEXT };
+}
+
+function windowLine(n, w, pendingText) {
+	if (!w) return { text: `w${n} ${pendingText}`, color: COLOR_WARN };
+	if (!w.frames)
+		return { text: `w${n} no frame interval recorded`, color: COLOR_BAD };
+	if (w.flags.length) {
+		// The first flag's code word (GAP, MISMATCH, LONG, MODELS ...).
+		const code = String(w.flags[0]).split(':')[0];
+		const seconds = (value) =>
+			typeof value === 'number' ? (value / 1000).toFixed(1) : '?';
+		return {
+			text: `w${n} ${code} max ${ms(w.maxMs)}, ${seconds(w.coveredMs)} of ${seconds(w.windowMs)} s`,
+			color: COLOR_BAD,
+		};
+	}
+	return {
+		text: `w${n} ${ms(w.meanMs)} p95 ${ms(w.p95Ms)} max ${ms(w.maxMs)}, miss ${show(w.missed)}`,
+		color: COLOR_TEXT,
+	};
 }
 
 /**
- * The 16 lines of the panel. Each is written to stay under about 34
+ * The 18 lines of the panel. Each is written to stay under about 35
  * characters with the values a headset is expected to report, so that the
  * body size of 1.6 degrees is kept; longer values wrap or shrink the panel.
  */
-function panelLines(report, savedLine) {
+function panelLines(report, savedLine, pendingText) {
 	const title = {
 		text: report.emulator
 			? 'XR INFO - EMULATOR, not a headset'
@@ -1208,6 +1971,8 @@ function panelLines(report, savedLine) {
 		firstView && !isNa(firstView.fov)
 			? show(firstView.fov.pixelsPerDegreeCentre)
 			: '?';
+	// What the browser offers; three.js takes it only when the layer's
+	// ignoreDepthValues is not true.
 	const depth =
 		firstView && !isNa(firstView.subImage)
 			? yesNo(firstView.subImage.depthStencilTexture)
@@ -1215,19 +1980,26 @@ function panelLines(report, savedLine) {
 	const scale = isNa(report.session)
 		? '?'
 		: yesNo(report.session.globals.requestViewportScale);
+	const precision = isNa(webgl) ? '?' : show(webgl.threeCapabilities.precision);
+	const foveation = foveationText(report);
 
+	if (report.collectionErrors && report.collectionErrors.length)
+		lines.push({
+			text: `ERRORS ${report.collectionErrors.length}: ${report.collectionErrors[0]}`,
+			color: COLOR_BAD,
+		});
 	text(`GPU ${h.gpu}`);
 	text(`rate ${h.rate} Hz`);
 	text(`layer ${h.layer}`);
-	text(`eye ${h.eye} x${h.views}, ${ppd} px/deg`);
+	text(`eye ${h.eye}, ${ppd} px/deg`);
 	text(
-		`depth tex ${depth}, ignoreDepth ${isNa(layer) ? '?' : show(layer.ignoreDepthValues)}`,
+		`depth offered ${depth}, ignDepth ${isNa(layer) ? '?' : show(layer.ignoreDepthValues)}`,
 	);
 	text(`MSAA ${h.msaa}`);
 	text(
-		`foveation ${isNa(three) ? '?' : show(three.foveation)}, precision ${
-			isNa(webgl) ? '?' : show(webgl.threeCapabilities.precision)
-		}`,
+		foveation.indexOf('asked') === -1
+			? `${foveation}, precision ${precision}`
+			: `${foveation}; ${precision}`,
 	);
 	text(
 		`ASTC ${yesNo(ext.WEBGL_compressed_texture_astc)} ETC ${yesNo(
@@ -1247,31 +2019,28 @@ function panelLines(report, savedLine) {
 	text(
 		`timerQuery ${yesNo(ext.EXT_disjoint_timer_query_webgl2)}, viewportScale ${scale}`,
 	);
-	if (h.frame) {
+	lines.push(settleLine(h.settle));
+	lines.push(windowLine(1, h.windows[0], 'not measured'));
+	lines.push(windowLine(2, h.windows[1], pendingText));
+	const frames = h.windows
+		.map((w) => (w ? w.frames : null))
+		.filter((n) => n !== null)
+		.join('+');
+	text(
+		`frames ${frames || '?'}, calls ${isNa(three) ? '?' : three.info.calls}; times ms`,
+	);
+	if (Array.isArray(report.predictions)) {
+		const count = (verdict) =>
+			report.predictions.filter((p) => p.verdict === verdict);
+		const failed = count('FAIL').map((p) => p.id);
 		text(
-			`frame ${h.frame.meanMs} p95 ${h.frame.p95Ms} max ${h.frame.maxMs} ms`,
-		);
-		text(
-			`${h.frame.frames} frames, ${show(h.frame.missed)} missed, ${
-				isNa(three) ? '?' : three.info.calls
-			} calls`,
+			`E-R3-01 ${count('PASS').length} pass, ${failed.length} fail${
+				failed.length ? ` (${failed.join(' ')})` : ''
+			}, ${count('UNREAD').length} unread`,
 		);
 	} else {
-		text('frame intervals: none recorded');
-		text(`${isNa(three) ? '?' : three.info.calls} calls`);
+		text('E-R3-01 not judged (see errors)');
 	}
-	const predictions = Array.isArray(report.predictions)
-		? report.predictions
-		: [];
-	const failed = predictions
-		.filter((p) => p.verdict === 'FAIL')
-		.map((p) => p.id);
-	const passed = predictions.filter((p) => p.verdict === 'PASS').length;
-	text(
-		`E-R3-01 ${passed} pass, ${failed.length} fail${
-			failed.length ? ` (${failed.join(' ')})` : ''
-		}`,
-	);
 	return lines;
 }
 
@@ -1300,7 +2069,7 @@ function wrapRows(ctx, lines, px, room) {
 			widest = Math.max(widest, ctx.measureText(row).width);
 			rows.push({ text: row, color: line.color, bold: line.bold });
 		};
-		for (const word of line.text.split(' ')) {
+		for (const word of String(line.text).split(' ')) {
 			const candidate = row ? `${row} ${word}` : word;
 			if (row && ctx.measureText(candidate).width > room) {
 				push();
@@ -1340,8 +2109,9 @@ function createPanel(camera) {
 	const roomW = CANVAS_W - 2 * MARGIN_PX;
 	const roomH = CANVAS_H - 2 * MARGIN_PX;
 
-	/** Draws the lines; returns what was drawn and whether it all fits. */
-	function draw(lines) {
+	/** Sizes the lines without drawing anything: the rows, the size of
+	 *  each and whether it all fits. */
+	function layout(lines) {
 		let px = 0;
 		let wrapped = null;
 		let uniform = false;
@@ -1357,43 +2127,53 @@ function createPanel(camera) {
 			}
 		}
 		const rows = wrapped.rows;
-		const pitch = px * LINE_PITCH;
-		let fits = rows.length * pitch <= roomH;
+		let fits = rows.length * px * LINE_PITCH <= roomH;
 		let smallest = px;
+		for (const row of rows) {
+			row.px = px;
+			if (uniform) continue;
+			// Smallest size reached: a row that is still too wide (one
+			// unbroken word) is shrunk by itself rather than clipped.
+			ctx.font = fontOf(row, px);
+			const width = ctx.measureText(row.text).width;
+			if (width <= roomW) continue;
+			row.px = Math.floor((px * roomW) / width);
+			ctx.font = fontOf(row, row.px);
+			if (ctx.measureText(row.text).width > roomW) fits = false;
+			smallest = Math.min(smallest, row.px);
+		}
+		return {
+			rows,
+			px,
+			summary: {
+				lines: rows.map((row) => row.text),
+				fits,
+				rows: rows.length,
+				textDeg: round(pxToDeg(px), 2),
+				smallestRowDeg: round(pxToDeg(smallest), 2),
+			},
+		};
+	}
 
+	/** Draws the lines; returns what was drawn and whether it all fits. */
+	function draw(lines) {
+		const { rows, px, summary } = layout(lines);
+		const pitch = px * LINE_PITCH;
 		ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
 		ctx.fillStyle = 'rgba(4, 8, 14, 0.94)';
 		ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
 		ctx.textAlign = 'left';
 		ctx.textBaseline = 'middle';
 		for (let i = 0; i < rows.length; i++) {
-			let rowPx = px;
-			ctx.font = fontOf(rows[i], rowPx);
-			if (!uniform) {
-				// Smallest size reached: a row that is still too wide (one
-				// unbroken word) is shrunk by itself rather than clipped.
-				const width = ctx.measureText(rows[i].text).width;
-				if (width > roomW) {
-					rowPx = Math.floor((rowPx * roomW) / width);
-					ctx.font = fontOf(rows[i], rowPx);
-					if (ctx.measureText(rows[i].text).width > roomW) fits = false;
-					smallest = Math.min(smallest, rowPx);
-				}
-			}
+			ctx.font = fontOf(rows[i], rows[i].px);
 			ctx.fillStyle = rows[i].color;
 			ctx.fillText(rows[i].text, MARGIN_PX, MARGIN_PX + (i + 0.5) * pitch);
 		}
 		texture.needsUpdate = true;
-		return {
-			lines: rows.map((row) => row.text),
-			fits,
-			rows: rows.length,
-			textDeg: round(pxToDeg(px), 2),
-			smallestRowDeg: round(pxToDeg(smallest), 2),
-		};
+		return summary;
 	}
 
-	return { mesh, draw };
+	return { mesh, draw, measure: (lines) => layout(lines).summary };
 }
 
 /** `20261203-051840-xrinfo.json` -> `05:18:40 UTC` (short enough for
@@ -1414,179 +2194,572 @@ function createDom() {
 	return pre;
 }
 
+function compactPanel(panel) {
+	const { fits, rows, textDeg, smallestRowDeg } = panel;
+	return { fits, rows, textDeg, smallestRowDeg };
+}
+
 // ── Entry ──────────────────────────────────────────────────────────────
 
 /**
- * @param {{ camera: object, renderer: object }} globals
+ * @param {{ camera: object, renderer: object, controllers: object }} globals
  * @param {Array<(delta: number) => void>} frameHooks
- * @param {{ params?: object, referenceSpaces?: string[] }} [options]
+ * @param {{ params?: object, referenceSpaces?: string[], hello?: object }} [options]
  *   `referenceSpaces` is the live list of granted reference-space types
- *   kept by src/dev/boot.js
+ *   kept by src/dev/boot.js; `hello` is what `sendHello` returned
  * @returns {{ state: object, headline: () => object,
  *   whenDone: (timeoutMs: number) => Promise<boolean> }}
  */
-export function startXrInfo({ camera, renderer }, frameHooks, options = {}) {
+export function startXrInfo(
+	{ camera, renderer, controllers },
+	frameHooks,
+	options = {},
+) {
 	captureConsole();
 	const lateStart = renderer.xr.isPresenting;
 	const sampler = createFrameSampler(renderer, frameHooks, SAMPLER_CAPACITY);
+	const settle = createSettle(controllers);
 	const panel = createPanel(camera);
 	const dom = createDom();
+	const hello = options.hello || null;
+
+	// waiting (no session) -> settling -> sampling -> closing (one frame)
+	// -> [report 1] between -> sampling -> closing -> [report 2] done
+	const WAITING = 0;
+	const SETTLING = 1;
+	const SAMPLING = 2;
+	const CLOSING = 3;
+	const BETWEEN = 4;
+	const DONE = 5;
+	const PHASES = [
+		'waiting',
+		'settling',
+		'sampling',
+		'closing',
+		'between',
+		'done',
+	];
+	let phase = WAITING;
+	/** 0 = first window, 1 = second. */
+	let windowIndex = 0;
+	/** performance.now() values, in a typed array so that a write per
+	 *  frame allocates nothing. */
+	const clock = new Float64Array([-1, -1, -1, -1e12]);
+	const SESSION = 0;
+	const OPENED = 1;
+	const FIRST_CLOSED = 2;
+	const VISIBLE_SINCE = 3;
+	let visible = true;
+	let watchedSession = null;
+	let periodMs = 0;
+	let drawPending = false;
+	let drawFailed = false;
+	let draws = 0;
+	let errorPosts = 0;
+	/** Why each window was thrown away and reopened. */
+	const restarts = [[], []];
+	const visibilityLog = [];
+	const errors = [];
+	const waiters = [];
 
 	const state = {
-		phase: 'waiting', // waiting -> sampling -> posting -> done
+		phase: PHASES[phase],
 		collected: false,
 		error: null,
 		report: null,
 		saved: false,
 		file: null,
+		files: [],
 		reason: 'not collected yet',
 		panel: null,
 	};
-	let framesInSession = 0;
-	let windowStart = 0;
-	const waiters = [];
 
-	function render(lines, full) {
-		state.panel = panel.draw(lines);
-		// How the panel was laid out in the headset when the report was
-		// sent: text height in degrees, rows, whether it all fitted.
-		if (full && !full.panel) {
-			const { fits, rows, textDeg, smallestRowDeg } = state.panel;
-			full.panel = { fits, rows, textDeg, smallestRowDeg };
-		}
-		dom.textContent =
-			state.panel.lines.join('\n') +
-			(state.file ? `\nfile: ${state.file}` : '') +
-			(full ? `\n\n${JSON.stringify(full, null, 1)}` : '');
+	function setPhase(next) {
+		phase = next;
+		state.phase = PHASES[next];
 	}
+
+	const outbox = createOutbox(
+		(sent) => {
+			state.saved = sent.saved;
+			state.file = sent.file;
+			state.files = sent.files;
+			state.reason = sent.reason;
+			requestDraw();
+			release();
+		},
+		{ store: true },
+	);
+
+	/** Finished = both windows done (or given up) and the last report has
+	 *  an outcome; later tries of a failed POST go on in the background. */
+	function finished() {
+		return (
+			phase === DONE &&
+			(outbox.state.submitted === 0 ||
+				(!outbox.state.sending && outbox.state.tries > 0))
+		);
+	}
+
+	function release() {
+		if (!finished()) return;
+		while (waiters.length) waiters.pop()(true);
+	}
+
+	// ── What the panel says ──
 
 	function savedLine() {
-		if (state.phase === 'posting')
-			return { text: 'report: sending to the Mac ...', color: COLOR_DIM };
-		return state.saved
-			? { text: `report saved: ${savedTime(state.file)}`, color: COLOR_GOOD }
-			: { text: `report NOT saved: ${state.reason}`, color: COLOR_BAD };
+		const sent = outbox.state;
+		const which = `report ${sent.submitted} of 2`;
+		if (sent.saved)
+			return {
+				text: `${which} saved: ${savedTime(sent.file)}`,
+				color: COLOR_GOOD,
+			};
+		if (sent.sending && sent.tries <= 1)
+			return { text: `${which}: sending to the Mac ...`, color: COLOR_DIM };
+		const earlier = sent.files.length
+			? ` (report ${sent.files.length} was saved)`
+			: '';
+		// A reload sends the kept report again (sessionStorage); pointless
+		// only when this build has no endpoint at all.
+		let hint = '';
+		if (sent.retrying) hint = ' - still trying; reload the page to try again';
+		else if (sent.status) hint = '; reload the page to try again';
+		return {
+			text: `${which} NOT saved: ${sent.reason}${hint}${earlier}`,
+			color: COLOR_BAD,
+		};
 	}
 
-	function finish() {
+	function linkLine() {
+		if (!hello) return null;
+		if (!hello.endpoint)
+			return {
+				text: 'Mac link: none in this build (only tools/dev.sh has one)',
+				color: COLOR_WARN,
+			};
+		const link = hello.state;
+		// A report the last page load could not save was sent again.
+		let kept = '';
+		if (link.resent)
+			kept = `; report kept from the last page load: ${
+				/\.json$/.test(link.resent)
+					? `saved ${savedTime(link.resent)}`
+					: link.resent
+			}`;
+		if (link.saved)
+			return {
+				text: `Mac link OK (hello saved ${savedTime(link.file)})${kept}`,
+				color: COLOR_GOOD,
+			};
+		if (link.tries === 0 || (link.sending && link.tries <= 1))
+			return { text: 'Mac link: checking ...', color: COLOR_DIM };
+		return {
+			text: `Mac link FAILED: ${link.reason}${link.retrying ? ' - still trying' : ''}${kept}`,
+			color: COLOR_BAD,
+		};
+	}
+
+	function currentLines() {
+		if (state.collected)
+			return panelLines(
+				state.report,
+				savedLine(),
+				// DONE without a second window: the session ended, or the
+				// read-out failed (then the ERRORS line says why).
+				phase === DONE
+					? 'not measured'
+					: `in ${SECOND_WINDOW_DELAY_MS / 1000} s: keep the headset on`,
+			);
+		const link = linkLine();
+		if (state.error)
+			return [
+				{ text: 'XR INFO - read-out FAILED', color: COLOR_BAD, bold: true },
+				outbox.state.submitted
+					? savedLine()
+					: { text: 'an error report was sent to the Mac', color: COLOR_DIM },
+				{ text: String(state.error), color: COLOR_TEXT },
+			];
+		const lines = [{ text: 'XR INFO', color: COLOR_WARN, bold: true }];
+		if (link) lines.push(link);
+		lines.push({
+			text:
+				'waiting for the XR session. Then keep the headset on for about ' +
+				`${Math.round((2 * SAMPLE_MS + SECOND_WINDOW_DELAY_MS + 4000) / 1000)} s: ` +
+				`settle (controller models + ${SETTLE_AFTER_MODELS_MS / 1000} s), a ${SAMPLE_MS / 1000} s window, ` +
+				`${SECOND_WINDOW_DELAY_MS / 1000} s pause, a second ${SAMPLE_MS / 1000} s window.`,
+			color: COLOR_TEXT,
+		});
+		return lines;
+	}
+
+	function drawNow() {
+		drawPending = false;
+		let lines = null;
+		let drawn = false;
+		try {
+			lines = currentLines();
+			state.panel = panel.draw(lines);
+			drawn = true;
+			draws++;
+			// How the panel was laid out in the headset: text height in
+			// degrees, rows, whether it all fitted (in the next report).
+			if (state.collected) state.report.panel = compactPanel(state.panel);
+		} catch (err) {
+			// Reported once; later draws are still tried (and still guarded).
+			if (!drawFailed) {
+				drawFailed = true;
+				logFailure('xrinfo panel draw', err);
+				// Draws again, with the error line, if the panel still can.
+				fail(err, 'panel draw', false);
+				return;
+			}
+		}
+		// The flat page gets the text even when the canvas could not be drawn.
+		try {
+			const shown = drawn
+				? state.panel.lines
+				: lines
+					? lines.map((line) => line.text)
+					: ['XR INFO - the panel text could not be built'];
+			dom.textContent =
+				shown.join('\n') +
+				(state.files.length ? `\nfiles: ${state.files.join(', ')}` : '') +
+				(state.report ? `\n\n${JSON.stringify(state.report, null, 1)}` : '');
+		} catch (err) {
+			logFailure('xrinfo page text', err);
+		}
+	}
+
+	/** Redraws the panel, but never while a timing window is open: the
+	 *  canvas upload would be a long frame inside the measurement. */
+	function requestDraw() {
+		if (phase === SAMPLING || phase === CLOSING) drawPending = true;
+		else drawNow();
+	}
+
+	/**
+	 * Every exception of the read-out ends here; nothing is rethrown. The
+	 * Mac is told (an error-only report, and the full report's
+	 * `collectionErrors` if it is sent later).
+	 */
+	function fail(err, where, fatal) {
+		const text = `${where}: ${errorText(err)}`;
+		errors.push(text);
+		state.error = state.error ? `${state.error}; ${text}` : text;
+		if (state.report && Array.isArray(state.report.collectionErrors))
+			state.report.collectionErrors.push(text);
+		if (errorPosts < MAX_ERROR_POSTS) {
+			errorPosts++;
+			postErrorReport('xrinfo', errors, {
+				sequence: 'error',
+				phase: PHASES[phase],
+				collected: state.collected,
+			});
+		}
+		if (fatal) setPhase(DONE);
+		requestDraw();
+		release();
+	}
+
+	// ── Timing ──
+
+	function windowReport(index) {
+		const series = sampler.summary(periodMs);
+		const { basis, flags } = windowFlags(series, periodMs, SAMPLE_MS);
+		const stats = series[basis];
+		const models = settle.modelsAt();
+		if (models >= clock[OPENED] && models <= clock[OPENED] + series.windowMs)
+			flags.push(
+				`MODELS: the controller models arrived ${Math.round(models - clock[OPENED])} ms into this window (the settle wait had timed out)`,
+			);
+		return {
+			index: index + 1,
+			// After the read-out's first frame in the session.
+			openedMs: Math.round(clock[OPENED] - clock[SESSION]),
+			windowMs: series.windowMs,
+			basis,
+			// The time the intervals of `basis` add up to.
+			coveredMs: isNa(stats) ? stats : stats.coveredMs,
+			flags,
+			// Times this window was thrown away and opened again because
+			// the session stopped being visible.
+			restarts: restarts[index].slice(),
+			xrFrameTime: series.xrFrameTime,
+			callback: series.callback,
+			// The frame before the collection (both eyes, read-out included).
+			drawCalls: renderer.info.render.calls,
+			triangles: renderer.info.render.triangles,
+		};
+	}
+
+	function timingSection(frameRate) {
+		periodMs = frameRate > 0 ? 1000 / frameRate : 0;
+		const first = windowReport(0);
+		return {
+			sampleMs: SAMPLE_MS,
+			periodMs:
+				periodMs > 0 ? round(periodMs) : na('session.frameRate is not known'),
+			missedMeans: `an interval longer than ${MISSED_PERIODS} periods`,
+			// The series the headline numbers are taken from.
+			basis: first.basis,
+			settle: settle.describe(),
+			windows: [
+				first,
+				na(
+					`not measured yet: it opens ${SECOND_WINDOW_DELAY_MS / 1000} s after the first, and this report is then sent again (sequence 2)`,
+				),
+			],
+			visibilityChanges: visibilityLog.slice(),
+		};
+	}
+
+	function readOutSection() {
+		const views = renderer.xr.getCamera().cameras.length || 1;
+		return {
+			// `three.info.calls` includes these: the panel is one draw call
+			// per view in every frame.
+			drawCalls: panel.mesh.visible ? views : 0,
+			panelDraws: draws,
+			fpsReadOutAlsoOn: !!(options.params && options.params.fps),
+		};
+	}
+
+	/** First window done: collect everything, POST, then draw. */
+	function finishFirst(now) {
+		clock[FIRST_CLOSED] = now;
 		let report;
 		try {
 			report = collectReport(renderer, {
 				params: options.params,
 				referenceSpaces: options.referenceSpaces,
 				lateStart,
-				sampler,
-				windowMs: performance.now() - windowStart,
+				timing: timingSection,
+				readOut: readOutSection,
 			});
 			state.collected = true;
-			if (report.collectionErrors.length)
-				state.error = report.collectionErrors.join('; ');
 		} catch (err) {
-			state.error = errorText(err);
 			report = {
-				kind: 'xrinfo',
-				schema: 1,
-				emulator: !!window.xrdevice,
-				collectionErrors: [`collectReport: ${state.error}`],
+				...identity('xrinfo'),
+				sequence: 1,
+				error: true,
+				collectionErrors: [`collectReport: ${errorText(err)}`],
+				page: {
+					userAgent: attempt(() => navigator.userAgent),
+					url: location.href,
+				},
 			};
 		}
+		// Errors from before the collection (a listener, the hello report).
+		for (const text of errors) report.collectionErrors.push(text);
+		if (report.collectionErrors.length)
+			state.error = report.collectionErrors.join('; ');
 		state.report = report;
-		state.phase = 'posting';
-		const lines = () =>
-			state.collected
-				? panelLines(report, savedLine())
-				: [
-						{
-							text: 'XR INFO - collection FAILED',
-							color: COLOR_BAD,
-							bold: true,
-						},
-						savedLine(),
-						{ text: String(state.error), color: COLOR_TEXT },
-					];
-		render(lines(), report);
-		postDeviceReport(report).then((result) => {
-			state.saved = result.saved;
-			state.file = result.saved ? result.file : null;
-			state.reason = result.saved ? null : result.reason;
-			state.phase = 'done';
-			render(lines(), report);
-			while (waiters.length) waiters.pop()(true);
-		});
+		windowIndex = 1;
+		setPhase(state.collected ? BETWEEN : DONE);
+		// Layout only (nothing is drawn yet), so that the report says how
+		// the panel is laid out; then the POST; the draw comes last, so a
+		// draw that fails cannot keep the report from the Mac.
+		try {
+			report.panel = compactPanel(panel.measure(currentLines()));
+		} catch (err) {
+			report.panel = na(`the panel layout threw "${errorText(err)}"`);
+		}
+		outbox.submit(report);
+		drawNow();
+	}
+
+	/** Second window done: the same report, with both windows, again. */
+	function finishSecond() {
+		const report = state.report;
+		try {
+			report.timing.windows[1] = windowReport(1);
+			report.timing.visibilityChanges = visibilityLog.slice();
+		} catch (err) {
+			const text = `second window: ${errorText(err)}`;
+			errors.push(text);
+			report.collectionErrors.push(text);
+			state.error = report.collectionErrors.join('; ');
+		}
+		report.sequence = 2;
+		report.secondWindowAt = new Date().toISOString();
+		delete report.unavailable;
+		report.unavailable = listUnavailable(report, '', []);
+		setPhase(DONE);
+		outbox.submit(report);
+		drawNow();
+	}
+
+	function openWindow(now) {
+		sampler.open();
+		clock[OPENED] = now;
+		setPhase(SAMPLING);
+	}
+
+	// ── Session events ──
+
+	const onVisibility = guarded(
+		'xrinfo visibility listener',
+		() => {
+			const session = renderer.xr.getSession();
+			const now = performance.now();
+			const text = session ? String(session.visibilityState) : 'no session';
+			const nowVisible = !session || text === 'visible' || text === 'undefined';
+			if (visibilityLog.length < 20)
+				visibilityLog.push(`${text} at ${Math.round(now - clock[SESSION])} ms`);
+			if (nowVisible && !visible) clock[VISIBLE_SINCE] = now;
+			// A window that the session left is thrown away and opened
+			// again SETTLE_AFTER_VISIBLE_MS after the session is back.
+			if (!nowVisible && (phase === SAMPLING || phase === CLOSING)) {
+				restarts[windowIndex].push(
+					`${text} ${Math.round(now - clock[OPENED])} ms into the window`,
+				);
+				setPhase(windowIndex === 0 ? SETTLING : BETWEEN);
+			}
+			visible = nowVisible;
+		},
+		(err) => fail(err, 'visibility listener', false),
+	);
+
+	function watchSession() {
+		const session = renderer.xr.getSession();
+		if (!session || session === watchedSession) return;
+		watchedSession = session;
+		visible = true;
+		session.addEventListener('visibilitychange', onVisibility);
+		if (session.visibilityState && session.visibilityState !== 'visible')
+			onVisibility();
 	}
 
 	panel.mesh.visible = renderer.xr.isPresenting;
-	renderer.xr.addEventListener('sessionstart', () => {
-		panel.mesh.visible = true;
-	});
-	renderer.xr.addEventListener('sessionend', () => {
-		panel.mesh.visible = false;
-		// A session that ended before the read-out was taken: start over
-		// with the next one.
-		if (state.phase === 'waiting' || state.phase === 'sampling') {
-			state.phase = 'waiting';
-			framesInSession = 0;
-		}
-	});
-
-	render(
-		[
-			{ text: 'XR INFO', color: COLOR_WARN, bold: true },
-			{
-				text: `waiting for the XR session, then measuring for ${SAMPLE_MS / 1000} s ...`,
-				color: COLOR_TEXT,
+	renderer.xr.addEventListener(
+		'sessionstart',
+		guarded(
+			'xrinfo sessionstart listener',
+			() => {
+				panel.mesh.visible = true;
+				watchSession();
 			},
-		],
-		null,
+			(err) => fail(err, 'sessionstart listener', false),
+		),
 	);
+	renderer.xr.addEventListener(
+		'sessionend',
+		guarded(
+			'xrinfo sessionend listener',
+			() => {
+				panel.mesh.visible = false;
+				watchedSession = null;
+				visible = true;
+				if (phase === DONE) return;
+				if (!state.collected) {
+					// The session ended before the read-out was taken: start
+					// over with the next one.
+					setPhase(WAITING);
+					windowIndex = 0;
+					return;
+				}
+				// Report 1 is on the Mac; there will be no second window.
+				try {
+					state.report.timing.windows[1] = na(
+						'the XR session ended before the second window',
+					);
+				} catch {
+					// no timing section to note it in
+				}
+				setPhase(DONE);
+				requestDraw();
+				release();
+			},
+			(err) => fail(err, 'sessionend listener', false),
+		),
+	);
+	if (lateStart) guarded('xrinfo', watchSession)();
+	if (hello)
+		hello.subscribe(() => {
+			// Only the waiting panel shows the link line.
+			if (!state.collected) requestDraw();
+		});
 
-	frameHooks.push(() => {
-		if (state.phase === 'done' || state.phase === 'posting') return;
+	drawNow();
+
+	// Nothing below allocates: it runs in every frame of the session.
+	function onFrame() {
+		if (phase === DONE) return;
+		if (drawPending && phase !== SAMPLING && phase !== CLOSING) drawNow();
 		if (!renderer.xr.isPresenting) return;
-		framesInSession++;
-		if (state.phase === 'waiting') {
-			if (framesInSession < SETTLE_FRAMES) return;
-			state.phase = 'sampling';
-			sampler.reset();
-			windowStart = performance.now();
-			return;
+		const now = performance.now();
+		if (phase === WAITING) {
+			setPhase(SETTLING);
+			clock[SESSION] = now;
+			settle.restart();
 		}
-		if (performance.now() - windowStart < SAMPLE_MS) return;
-		finish();
-	});
+		// Also after the wait: models that arrive late are still noticed.
+		const settled = settle.update(now);
+		if (!visible) return;
+		if (phase === SETTLING) {
+			if (!settled || now - clock[VISIBLE_SINCE] < SETTLE_AFTER_VISIBLE_MS)
+				return;
+			openWindow(now);
+		} else if (phase === BETWEEN) {
+			if (
+				now - clock[FIRST_CLOSED] < SECOND_WINDOW_DELAY_MS ||
+				now - clock[VISIBLE_SINCE] < SETTLE_AFTER_VISIBLE_MS
+			)
+				return;
+			openWindow(now);
+		} else if (phase === SAMPLING) {
+			if (now - clock[OPENED] < SAMPLE_MS) return;
+			sampler.close();
+			setPhase(CLOSING);
+		} else if (phase === CLOSING) {
+			// One frame after the window's last one: the XR series has
+			// its last interval now (see createFrameSampler).
+			if (windowIndex === 0) finishFirst(now);
+			else finishSecond();
+		}
+	}
+	frameHooks.push(
+		guardHook('xrinfo frame hook', onFrame, (err) =>
+			fail(err, 'frame hook', true),
+		),
+	);
 
 	return {
 		state,
 		/** Compact object for `[SHOT_READY]`. */
 		headline() {
 			const out = {
+				phase: state.phase,
 				collected: state.collected,
 				emulator: !!window.xrdevice,
 				saved: state.saved,
 			};
 			if (state.saved) out.file = state.file;
 			else out.reason = state.reason;
+			out.reports = {
+				submitted: outbox.state.submitted,
+				saved: state.files.slice(),
+				retrying: outbox.state.retrying,
+			};
 			if (state.error) out.error = state.error;
 			if (state.collected) {
 				Object.assign(out, headlineOf(state.report));
 				out.unavailable = state.report.unavailable.length;
-				out.predictions = state.report.predictions
-					.map((p) => `${p.id}:${p.verdict}`)
-					.join(' ');
+				out.predictions = Array.isArray(state.report.predictions)
+					? state.report.predictions
+							.map((p) => `${p.id}:${p.verdict}`)
+							.join(' ')
+					: 'not judged';
 			}
-			if (state.panel)
-				out.panel = {
-					fits: state.panel.fits,
-					rows: state.panel.rows,
-					textDeg: state.panel.textDeg,
-					smallestRowDeg: state.panel.smallestRowDeg,
-				};
+			if (state.panel) out.panel = compactPanel(state.panel);
 			return out;
 		},
-		/** Resolves true when the report was collected and the POST has
-		 *  settled, false after `timeoutMs`. */
+		/** Resolves true when both windows are done (or the read-out gave
+		 *  up) and the last POST has an outcome, false after `timeoutMs`. */
 		whenDone(timeoutMs) {
-			if (state.phase === 'done') return Promise.resolve(true);
+			if (finished()) return Promise.resolve(true);
 			return new Promise((resolve) => {
 				const timer = setTimeout(() => resolve(false), timeoutMs);
 				waiters.push((value) => {

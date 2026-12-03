@@ -5,26 +5,31 @@
  * `getDevParams()` returned non-null, so none of it runs - or is even
  * downloaded - for a normal visit.
  *
- * Order: hide DOM overlays (shot mode) -> frame-time read-out and
- * headset read-out (`xrinfo=1`, src/dev/xr-info.js) -> tone / clay ->
- * desktop camera preset OR emulated XR session -> optional scripted
- * press -> wait for rendered frames -> wait for the headset read-out ->
- * optional audit -> exactly one `[SHOT_READY] <json>` console line that
- * `tools/shot.sh` waits for.
+ * Order: hide DOM overlays (shot mode) -> `hello` report to the Mac
+ * (only with `fps=1` or `xrinfo=1`: the channel check at page load) ->
+ * frame-time read-out and headset read-out (`xrinfo=1`,
+ * src/dev/xr-info.js) -> tone / clay -> desktop camera preset OR
+ * emulated XR session -> optional scripted press -> wait for rendered
+ * frames -> wait for the headset read-out (both timing windows, about
+ * 20 s) -> optional audit -> exactly one `[SHOT_READY] <json>` console
+ * line that `tools/shot.sh` waits for.
  */
 
 import * as THREE from 'three';
 
 import { applyClay, applyDebugView, applyTone } from './debug-views.js';
+import { sendHello, startXrInfo } from './xr-info.js';
 import { runAudit } from './audit.js';
 import { startFpsHud } from './fps-hud.js';
-import { startXrInfo } from './xr-info.js';
 
 const DEFAULT_READY_FRAMES = 30;
 const XR_ENTER_TIMEOUT_MS = 8000;
 const CONTROLLER_MODEL_TIMEOUT_MS = 6000;
-/** The headset read-out needs 10 frames + 3 s + one POST (5 s at most). */
-const XRINFO_TIMEOUT_MS = 12000;
+/** The headset read-out needs its settle wait (6 s at most), two 3 s
+ *  windows 10 s apart and one POST (5 s at most). */
+const XRINFO_TIMEOUT_MS = 30000;
+/** The `hello` report is one small POST to the server the page came from. */
+const HELLO_TIMEOUT_MS = 3000;
 
 /** Reference-space types the session granted, in order (measured by
  *  wrapping `XRSession.requestReferenceSpace`, not assumed). */
@@ -271,7 +276,12 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 	const report = { ok: true };
 
 	if (params.shot) hideDomOverlays();
-	const fpsHud = params.fps ? startFpsHud(globals, frameHooks) : null;
+	// The read-outs talk to the Mac: say hello first, so that the channel
+	// is proven (or seen to fail) before the headset goes on.
+	const hello = params.fps || params.xrinfo ? sendHello(params) : null;
+	const fpsHud = params.fps
+		? startFpsHud(globals, frameHooks, { hello })
+		: null;
 	let xrInfo = null;
 	if (params.xrinfo) {
 		// Before the session exists, so that the granted reference space
@@ -280,6 +290,7 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		xrInfo = startXrInfo(globals, frameHooks, {
 			params,
 			referenceSpaces: grantedReferenceSpaces,
+			hello,
 		});
 	}
 	if (params.invalid && params.invalid.length) {
@@ -348,6 +359,10 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 			report.ok = false;
 			notes.push('fps read-out does not fit its canvas');
 		}
+		if (fpsHud.error) {
+			report.ok = false;
+			notes.push(`fps read-out failed: ${fpsHud.error}`);
+		}
 	}
 
 	if (xrInfo) {
@@ -369,11 +384,19 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 			report.ok = false;
 			notes.push(`xrinfo: collection failed: ${report.xrinfo.error}`);
 		}
+		// Not a failure of the capture: a flagged window is a result.
+		for (const w of report.xrinfo.windows || [])
+			if (w && w.flags.length)
+				notes.push(
+					`xrinfo: timing window ${w.index} is flagged: ${w.flags.join('; ')}`,
+				);
 		if (report.xrinfo.panel && !report.xrinfo.panel.fits) {
 			report.ok = false;
 			notes.push('xrinfo panel does not fit its canvas');
 		}
 	}
+
+	if (hello) report.hello = await hello.whenSettled(HELLO_TIMEOUT_MS);
 
 	if (params.audit) {
 		const audit = runAudit(globals, {

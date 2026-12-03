@@ -19,116 +19,243 @@ const XR_PROFILE_DIRS = ['meta-quest-touch-plus', 'generic-trigger'];
 // and it is written to .claude/state/device-reports/<UTC time>-<kind>.json
 // (git-ignored), where `bash tools/device-report.sh` prints it. The server
 // listens on the LAN, so the handler is strict: POST only, JSON only, same
-// origin only, 256 KiB at most, a fixed folder, a file name made here (never
-// from the request) and no overwriting. Reports are never deleted here; the
-// folder is capped instead.
+// origin only (scheme, host and port), 256 KiB at most, `kind` from a fixed
+// list, a fixed folder, a file name made here (never from the request) and
+// no overwriting. Nothing in it may throw out of the process: every entry
+// point (the middleware, the `data`, `end` and `error` handlers) is inside a
+// try / catch. There is NO sender check beyond that (decision: no token; a
+// LAN device can read the bundle anyway): tools/device-report.sh therefore
+// prints the sender's address and never trusts a report's text.
+// The folder is capped: at the cap the oldest EMULATOR reports are rotated
+// out; reports that do not say `"emulator": true` are never deleted here.
 const REPORT_ROUTE = '/__device-report';
 const REPORT_DIR = path.join(__dirname, '.claude/state/device-reports');
 const REPORT_MAX_BYTES = 256 * 1024;
 const REPORT_MAX_FILES = 500;
+/** `sweep` is reserved for the instance sweep (T-003 step 4). */
+const REPORT_KINDS = ['xrinfo', 'fps', 'hello', 'sweep'];
+/** After a refusal: how much of a body still on its way is read and thrown
+ *  away (so that the sender can read the answer) before the socket is cut. */
+const REPORT_DRAIN_BYTES = 1024 * 1024;
+const REPORT_DRAIN_MS = 3000;
+/** A body that stops mid-way is given up after this long. */
+const REPORT_BODY_MS = 15000;
+/** Refusals logged per server run (a flood must not fill the log). */
+const REPORT_REFUSAL_LOG_MAX = 300;
+const REPORT_NAME = /^\d{8}-\d{6}-[a-z0-9]+(?:-\d+)?\.json$/;
+let refusalsLogged = 0;
+
+/** One printable log line: no control characters, bounded length. */
+function logSafe(value, max = 120) {
+	// Control and format characters (ESC, CR, bidi overrides, ...) and line
+	// or paragraph separators.
+	const text = String(value).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '?');
+	return text.length > max ? `${text.slice(0, max)}...` : text;
+}
+
+/**
+ * At the cap: deletes the oldest reports that say `"emulator": true` until
+ * one more file fits. Only the first 4 KiB of a file are read: the server
+ * writes the report with tab indentation, so a line `\t\t"emulator": true`
+ * can only be the report's own top-level field (a string value cannot hold
+ * a raw line break), and the read-out writes it among its first fields.
+ *
+ * @returns {{ count: number, rotated: string[] }} entries left in the folder
+ */
+function rotateEmulatorReports() {
+	const names = fs.readdirSync(REPORT_DIR);
+	const rotated = [];
+	let count = names.length;
+	if (count < REPORT_MAX_FILES) return { count, rotated };
+	const head = Buffer.alloc(4096);
+	for (const name of names.filter((n) => REPORT_NAME.test(n)).sort()) {
+		if (count < REPORT_MAX_FILES) break;
+		const file = path.join(REPORT_DIR, name);
+		let emulator = false;
+		try {
+			const fd = fs.openSync(file, 'r');
+			try {
+				const read = fs.readSync(fd, head, 0, head.length, 0);
+				emulator = /\n\t\t"emulator": true,?\n/.test(head.toString('utf8', 0, read));
+			} finally {
+				fs.closeSync(fd);
+			}
+			if (!emulator) continue;
+			fs.unlinkSync(file);
+			rotated.push(name);
+			count--;
+		} catch (_err) {
+			// unreadable or already gone: leave it
+		}
+	}
+	return { count, rotated };
+}
 
 function deviceReportMiddleware(req, res) {
 	let answered = false;
+	let bodyTimer = null;
+	const from = () => logSafe((req.socket && req.socket.remoteAddress) || '?', 60);
 	const answer = (status, body) => {
 		if (answered) return;
 		answered = true;
-		res.statusCode = status;
-		res.setHeader('Content-Type', 'application/json; charset=utf-8');
-		res.setHeader('Cache-Control', 'no-store');
-		res.end(JSON.stringify(body));
+		clearTimeout(bodyTimer);
+		try {
+			// One line per refusal: a POST from the headset that is refused
+			// must leave a trace on the Mac.
+			if (status >= 400 && refusalsLogged < REPORT_REFUSAL_LOG_MAX) {
+				refusalsLogged++;
+				console.log(
+					`[device-report] refused ${status} "${logSafe(body.error)}" (${logSafe(req.method, 10)} from ${from()}, origin ${logSafe(req.headers.origin || 'none', 60)})` +
+						(refusalsLogged === REPORT_REFUSAL_LOG_MAX ? ' - further refusals are not logged' : ''),
+				);
+			}
+			res.statusCode = status;
+			res.setHeader('Content-Type', 'application/json; charset=utf-8');
+			res.setHeader('Cache-Control', 'no-store');
+			res.end(JSON.stringify(body));
+		} catch (_err) {
+			try {
+				req.destroy();
+			} catch (_err2) {
+				// nothing left to do
+			}
+		}
 	};
+	/** Refuses at once. A body still on its way is read and thrown away
+	 *  (a sender that is cut off mid-upload never sees the answer), but
+	 *  only REPORT_DRAIN_BYTES of it and for REPORT_DRAIN_MS: after that
+	 *  the socket is destroyed. (`Connection: close` is NOT set: Node
+	 *  would close the socket with the answer, before the body is in.) */
 	const refuse = (status, error) => {
-		req.resume(); // drain whatever body is still coming
 		answer(status, { ok: false, error });
+		try {
+			let drained = 0;
+			const cut = setTimeout(() => req.destroy(), REPORT_DRAIN_MS);
+			req.on('data', (chunk) => {
+				drained += chunk.length;
+				if (drained > REPORT_DRAIN_BYTES) req.destroy();
+			});
+			req.on('close', () => clearTimeout(cut));
+			req.on('error', () => {});
+			req.resume();
+		} catch (_err) {
+			// the request is already gone
+		}
 	};
 
-	// Mounted on REPORT_ROUTE: req.url is what follows it.
-	if (req.url.split('?')[0] !== '/') return refuse(404, 'not found');
-	if (req.method !== 'POST') {
-		res.setHeader('Allow', 'POST');
-		return refuse(405, 'POST only');
-	}
-	const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
-	if (type !== 'application/json') return refuse(415, 'Content-Type must be application/json');
-	// A page of another site cannot send application/json here without a CORS
-	// preflight, which is never granted; refuse a foreign Origin all the same.
-	const origin = req.headers.origin;
-	if (origin) {
-		let host = null;
-		try {
-			host = new URL(origin).host;
-		} catch (_err) {
-			host = null;
+	try {
+		// Mounted on REPORT_ROUTE: req.url is what follows it.
+		if (String(req.url).split('?')[0] !== '/') return refuse(404, 'not found');
+		if (req.method !== 'POST') {
+			res.setHeader('Allow', 'POST');
+			return refuse(405, 'POST only');
 		}
-		if (host !== req.headers.host) return refuse(403, 'same origin only');
-	}
-	if (Number(req.headers['content-length']) > REPORT_MAX_BYTES) {
-		return refuse(413, `larger than ${REPORT_MAX_BYTES} bytes`);
-	}
+		const type = String(req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
+		if (type !== 'application/json') return refuse(415, 'Content-Type must be application/json');
+		// A page of another site cannot send application/json here without a CORS
+		// preflight, which is never granted; refuse a foreign Origin all the same.
+		// Scheme, host and port must all be this server's.
+		const origin = req.headers.origin;
+		if (origin) {
+			let same = false;
+			try {
+				const own = new URL(`${req.socket.encrypted ? 'https' : 'http'}://${req.headers.host}`);
+				same = new URL(origin).origin === own.origin;
+			} catch (_err) {
+				same = false;
+			}
+			if (!same) return refuse(403, 'same origin only');
+		}
+		if (Number(req.headers['content-length']) > REPORT_MAX_BYTES) {
+			return refuse(413, `larger than ${REPORT_MAX_BYTES} bytes`);
+		}
 
-	const chunks = [];
-	let size = 0;
-	req.on('data', (chunk) => {
-		size += chunk.length;
-		if (size > REPORT_MAX_BYTES) {
+		const chunks = [];
+		let size = 0;
+		bodyTimer = setTimeout(() => {
 			chunks.length = 0;
-			answer(413, { ok: false, error: `larger than ${REPORT_MAX_BYTES} bytes` });
-			if (size > 8 * REPORT_MAX_BYTES) req.destroy();
-		} else if (!answered) {
-			chunks.push(chunk);
-		}
-	});
-	req.on('error', () => answer(400, { ok: false, error: 'request aborted' }));
-	req.on('end', () => {
-		if (answered) return;
-		let payload;
-		try {
-			payload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-		} catch (_err) {
-			return answer(400, { ok: false, error: 'body is not JSON' });
-		}
-		if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
-			return answer(400, { ok: false, error: 'body must be a JSON object' });
-		}
-		const kind = String(payload.kind || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 16) || 'unknown';
-		const now = new Date();
-		const stamp = now.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
-		try {
-			fs.mkdirSync(REPORT_DIR, { recursive: true });
-			if (fs.readdirSync(REPORT_DIR).length >= REPORT_MAX_FILES) {
-				return answer(507, { ok: false, error: `${REPORT_MAX_FILES} reports already in .claude/state/device-reports` });
+			refuse(408, `no complete body within ${REPORT_BODY_MS / 1000} s`);
+		}, REPORT_BODY_MS);
+		req.on('data', (chunk) => {
+			if (answered) return;
+			size += chunk.length;
+			if (size > REPORT_MAX_BYTES) {
+				chunks.length = 0;
+				refuse(413, `larger than ${REPORT_MAX_BYTES} bytes`);
+			} else {
+				chunks.push(chunk);
 			}
-			const stored = JSON.stringify(
-				{
-					server: {
-						receivedAt: now.toISOString(),
-						// 127.0.0.1 / ::1 = a browser on this Mac; a LAN address = the headset.
-						remoteAddress: req.socket.remoteAddress || null,
-						host: req.headers.host || null,
-						bytes: size,
-					},
-					report: payload,
-				},
-				null,
-				'\t',
-			);
-			let file = '';
-			for (let n = 1; n <= 50 && !file; n++) {
-				const name = `${stamp}-${kind}${n > 1 ? `-${n}` : ''}.json`;
+		});
+		req.on('error', () => answer(400, { ok: false, error: 'request aborted' }));
+		req.on('end', () => {
+			if (answered) return;
+			try {
+				let payload;
 				try {
-					fs.writeFileSync(path.join(REPORT_DIR, name), stored + '\n', { flag: 'wx' });
-					file = name;
-				} catch (err) {
-					if (err.code !== 'EEXIST') throw err;
+					payload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+				} catch (_err) {
+					return answer(400, { ok: false, error: 'body is not JSON' });
 				}
+				if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+					return answer(400, { ok: false, error: 'body must be a JSON object' });
+				}
+				// Only a string of the fixed list: the value becomes part of the
+				// file name, and anything else (an object with its own toString,
+				// for one) is not converted, it is refused.
+				const kind = typeof payload.kind === 'string' && REPORT_KINDS.indexOf(payload.kind) !== -1 ? payload.kind : null;
+				if (kind === null) {
+					return answer(400, { ok: false, error: `kind must be one of ${REPORT_KINDS.join(', ')}` });
+				}
+				const now = new Date();
+				const stamp = now.toISOString().replace(/[-:]/g, '').replace('T', '-').slice(0, 15);
+				fs.mkdirSync(REPORT_DIR, { recursive: true });
+				const room = rotateEmulatorReports();
+				for (const name of room.rotated) {
+					console.log(`[device-report] rotated out ${name} (oldest emulator report; the folder holds ${REPORT_MAX_FILES} files at most)`);
+				}
+				if (room.count >= REPORT_MAX_FILES) {
+					return answer(507, {
+						ok: false,
+						error: `${REPORT_MAX_FILES} files in .claude/state/device-reports and none is an emulator report: clear the folder on the Mac`,
+					});
+				}
+				const stored = JSON.stringify(
+					{
+						server: {
+							receivedAt: now.toISOString(),
+							// The only fact about the sender: 127.0.0.1 / ::1 = a browser
+							// on this Mac; a LAN address = another device, OR a browser on
+							// this Mac that opened the LAN URL. Emulator or headset is the
+							// report's own `emulator` field, which the sender writes.
+							remoteAddress: req.socket.remoteAddress || null,
+							host: req.headers.host || null,
+							bytes: size,
+						},
+						report: payload,
+					},
+					null,
+					'\t',
+				);
+				let file = '';
+				for (let n = 1; n <= 50 && !file; n++) {
+					const name = `${stamp}-${kind}${n > 1 ? `-${n}` : ''}.json`;
+					try {
+						fs.writeFileSync(path.join(REPORT_DIR, name), stored + '\n', { flag: 'wx' });
+						file = name;
+					} catch (err) {
+						if (err.code !== 'EEXIST') throw err;
+					}
+				}
+				if (!file) return answer(503, { ok: false, error: 'too many reports in one second' });
+				console.log(`[device-report] ${file} (${size} bytes from ${from()})`);
+				return answer(200, { ok: true, file });
+			} catch (err) {
+				return answer(500, { ok: false, error: `could not store the report: ${logSafe(err && err.message)}` });
 			}
-			if (!file) return answer(503, { ok: false, error: 'too many reports in one second' });
-			console.log(`[device-report] ${file} (${size} bytes from ${req.socket.remoteAddress})`);
-			return answer(200, { ok: true, file });
-		} catch (err) {
-			return answer(500, { ok: false, error: `could not write the report: ${err.message}` });
-		}
-	});
+		});
+	} catch (err) {
+		answer(500, { ok: false, error: `report handler failed: ${logSafe(err && err.message)}` });
+	}
 }
 
 module.exports = (env, argv) => {
@@ -159,9 +286,18 @@ module.exports = (env, argv) => {
 				overlay: { warnings: false, errors: true },
 			},
 			// Right after the dev server's own Host-header check and before
-			// everything else, so nothing else answers the report route.
+			// everything else, so nothing else answers the report route. If
+			// that check is ever renamed or dropped (a webpack-dev-server
+			// upgrade), the server must not start with an unguarded route.
 			setupMiddlewares(middlewares) {
-				const hostCheck = middlewares.findIndex((m) => m.name === 'host-header-check');
+				const hostCheck = middlewares.findIndex((m) => m && m.name === 'host-header-check');
+				if (hostCheck === -1) {
+					throw new Error(
+						'webpack.config.cjs: webpack-dev-server has no "host-header-check" middleware any more - ' +
+							'the device-report route would be mounted without a Host check. Re-read ' +
+							'node_modules/webpack-dev-server/lib/Server.js setupMiddlewares() and fix setupMiddlewares here.',
+					);
+				}
 				middlewares.splice(hostCheck + 1, 0, {
 					name: 'device-report',
 					path: REPORT_ROUTE,

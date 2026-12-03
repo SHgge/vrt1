@@ -38,6 +38,11 @@
 //   kind = log | info | warning | error | debug | exception | network | external | http | failed
 //          | driver | eval
 // Exit: 0 screenshot written (and prefix seen, if requested) | 3 timeout | 4 Chrome/driver failure | 2 usage
+//
+// The driver cannot wait for ever (tools/shot.sh holds a lock while it runs): the page gets --timeout
+// to report, every step after that has its own limit (a page that has stopped producing animation
+// frames is captured as it is, or given up), and a watchdog ends the run --timeout + 30 s after the
+// start whatever happens.
 
 'use strict';
 
@@ -74,6 +79,12 @@ if (!opts) {
 	console.error('usage: node tools/cdp-shot.js --chrome <path> --profile <dir> --url <url> --png <file> --log <file> [--wait-for <prefix>] [--timeout <ms>] [--plain-wait <ms>]');
 	process.exit(2);
 }
+
+/** Limits of the steps after the page reported (or timed out), in ms. */
+const FRAME_WAIT_MS = 3000;
+const STEP_MS = 10000;
+/** After --timeout, the whole rest (frames, eval, screenshot) may take this long. */
+const WATCHDOG_EXTRA_MS = 30000;
 
 const logLines = [];
 function record(kind, text) {
@@ -128,6 +139,8 @@ function finish(code, reason) {
 			// already gone
 		}
 	}, 3000);
+	// Last resort: the driver itself ends even if Chrome never reports its exit.
+	setTimeout(() => process.exit(code), 6000);
 	chrome.once('exit', () => {
 		clearTimeout(killer);
 		process.exit(code);
@@ -191,7 +204,21 @@ function argText(arg) {
 	return arg.type;
 }
 
+/** A CDP call that gives up: rejects when Chrome has not answered within `ms`. */
+function sendWithin(ms, method, params, sessionId) {
+	let timer;
+	const limit = new Promise((_resolve, reject) => {
+		timer = setTimeout(() => reject(new Error(`${method}: no answer within ${ms} ms`)), ms);
+	});
+	return Promise.race([send(method, params, sessionId), limit]).finally(() => clearTimeout(timer));
+}
+
 async function main() {
+	// Whatever hangs below (navigation, a page without frames, the screenshot), the run ends.
+	setTimeout(
+		() => finish(4, `driver watchdog: not finished ${opts.timeout + WATCHDOG_EXTRA_MS} ms after the start - giving up`),
+		opts.timeout + WATCHDOG_EXTRA_MS,
+	);
 	const { targetInfos } = await send('Target.getTargets');
 	let page = targetInfos.find((t) => t.type === 'page');
 	if (!page) {
@@ -306,22 +333,35 @@ async function main() {
 	clearTimeout(timer);
 
 	// Capture even after a timeout: the image shows how far the page got.
-	// Two animation frames first, so the frame that logged the prefix is on screen.
+	// Two animation frames first, so the frame that logged the prefix is on screen - but a page
+	// that has stopped producing frames must not hold the driver (and the lock of tools/shot.sh):
+	// the page itself gives up after FRAME_WAIT_MS, and the call has a limit of its own in case
+	// the page's main thread is stuck.
 	try {
-		await send(
+		const framed = await sendWithin(
+			FRAME_WAIT_MS + 2000,
 			'Runtime.evaluate',
 			{
-				expression: 'new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(true))))',
+				expression:
+					'new Promise((r) => { const t = setTimeout(() => r("no-frames"), ' +
+					FRAME_WAIT_MS +
+					'); requestAnimationFrame(() => requestAnimationFrame(() => { clearTimeout(t); r("frames"); })); })',
 				awaitPromise: true,
+				returnByValue: true,
 			},
 			sessionId,
 		);
-	} catch (_err) {
+		if (framed.result && framed.result.value === 'no-frames') {
+			record('driver', `the page produced no animation frame within ${FRAME_WAIT_MS} ms before the capture`);
+		}
+	} catch (err) {
 		// page may be broken; still try to capture
+		record('driver', `frame wait: ${err.message}`);
 	}
 	if (opts.evalExpr) {
 		try {
-			const evaluated = await send(
+			const evaluated = await sendWithin(
+				STEP_MS,
 				'Runtime.evaluate',
 				{ expression: `JSON.stringify(${opts.evalExpr})`, returnByValue: true },
 				sessionId,
@@ -331,7 +371,7 @@ async function main() {
 			record('eval', `failed: ${err.message}`);
 		}
 	}
-	const shot = await send('Page.captureScreenshot', { format: 'png' }, sessionId);
+	const shot = await sendWithin(STEP_MS, 'Page.captureScreenshot', { format: 'png' }, sessionId);
 	fs.writeFileSync(opts.png, Buffer.from(shot.data, 'base64'));
 
 	if (why === 'timeout') {
