@@ -1,6 +1,6 @@
 # T-004 Phase 1 Wave B - content lock (facts, glossary, script, art bible, budget, UI rules, sound list, sim note)
 
-Status: in-progress   Owner: main session (orchestrates; each document has one owner agent)   Priority: P0   Gate: phase:1 (GATE 1)
+Status: review (GATE 1 with the owner)   Owner: main session (orchestrates; each document has one owner agent)   Priority: P0   Gate: phase:1 (GATE 1)
 
 ## Goal / acceptance criteria
 
@@ -71,11 +71,11 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
       carry no words, calm states = heartbeat silent + monitor PAUSED, S3-91 not calm, calm panel 4 lines + 2 buttons in
       Scene 3, strip row 1 fix M-1 + fit audit, LA buttons shortened, UI-52 as written): biomedical (SCRIPT/GLOSSARY/
       FACTS), xr (UI_RULES), lesson-designer (SCENES), artist (ART_BIBLE), sim (S1), sound (SOUND_LIST).
-- [ ] 10 DONE: AGENTS.md comfort rules + D-010 (b88dca7); CONCEPT.md rewritten as version 2 from FACTS "Concept corrections"
-      and the Wave B documents (see `docs(concept)`). CONCEPT.mn.md (5528227; times bda2cc1). Follow-up round: SOUND_LIST
-      e99b692, SCENES c67724c + f14f354, UI_RULES bda2cc1; D-011 + DEVICE_CHECKS index + AGENTS.md text rule + BACKLOG
-      H-02/H-03 (1b658cf). TODO: SCRIPT/GLOSSARY/FACTS, ART_BIBLE, S1, PERF_BUDGET hand-backs; final consistency pass
-      (qa-verifier); GATE 1 summary; STOP — commit: <hash>
+- [x] 10 AGENTS.md comfort rules + D-010 (b88dca7); CONCEPT.md v2 and CONCEPT.mn.md; follow-up round on every document
+      (SOUND_LIST, SCENES, UI_RULES, S1, ART_BIBLE, PERF_BUDGET, SCRIPT/GLOSSARY/FACTS; DC-020 made P100 the default);
+      D-011 + DEVICE_CHECKS index + AGENTS.md + BACKLOG (1b658cf); final consistency pass PASS WITH FIXES (275523d), all
+      its findings fixed by the owners (3b300ec, 20e4724, 2577437, b6e0eb4, 61b6780, 99d0704); tools/check.sh GREEN and
+      audit.sh xr=1 7/7 (qa-verifier, 52af61e); GATE 1 summary `docs/agent/GATE1.md`; STOP for the owner — commit: 99d0704 (+ this)
 
 ## Evidence
 

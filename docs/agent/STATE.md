@@ -1,45 +1,41 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 17:17 +0800 | HEAD at update: dc0e3a4 (+ this commit) | Branch: dev
+Updated: 2026-12-03 17:34 +0800 | HEAD at update: 99d0704 (+ this commit) | Branch: dev
 
 ## Now
 
-Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Waves A, B, C and the follow-up round DONE; the
-final consistency pass is running, then the GATE 1 summary and STOP.
-Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (status review; DC-020 DONE: all stages valid, A7 holds,
-full shell holds, compile source = fallback controller model; PERF_BUDGET G.0b committed),
-T-004-phase1-content-lock-wave-b.md (step 10: consistency pass, GATE 1 summary, STOP).
-Committed in the follow-up round: SOUND_LIST e99b692; SCENES c67724c / f14f354 / cea69ba; UI_RULES bda2cc1 / 0555cf5;
-S1 869c723 / cff7ea0; ART_BIBLE 7f902e3 / 2e81660; PERF_BUDGET 7f902e3 / d433f55; SCRIPT / GLOSSARY / FACTS ac9b847
-(449 strings; Scene 3 S1 items signed, F-154); D-011 + DEVICE_CHECKS index + AGENTS.md + BACKLOG 1b658cf; DC-020 2516baa.
-Delegated/background (all Opus; Fable out of quota until 2026-12-09): ONE agent running.
-- qa-verifier: final consistency pass -> docs/reviews/qa-2026-12-03-consistency.md; also edits src/dev/audit.js (UI-37
-  closed list), tools/device-report.sh (drop reduced-shell branch), .claude/state/qa-T-004/*. If it died mid-way:
-  relaunch qa-verifier (opus) with T-004 step 10 and tell it to CONTINUE its review file.
-All document owners are DONE and committed (last: dc0e3a4). DC-020 DONE: P100 is the default tier (D-011 update).
+Phase: 1 (research and content lock) - DONE. **GATE 1 is presented to the owner; work STOPS until the owner answers.**
+Summary for the owner: docs/agent/GATE1.md (English) - presented in Mongolian in the conversation on 2026-12-03 17:34 +0800.
+Task files: T-003-device-readout-tools.md (review; DC-014/016/018/019/020 done), T-004-phase1-content-lock-wave-b.md
+(review: steps 1-10 done). Last reviews: docs/reviews/qa-2026-12-03-SCRIPT-recheck.md, qa-2026-12-03-consistency.md
+(all findings fixed). tools/check.sh GREEN; audit.sh xr=1 7 of 7 (52af61e).
+Key settled values: P100 default tier (measured, DC-020), N about 310 / 520; eye 1.20 m above the wall; 15.2 px per
+degree; main route 25:20 of 28:00, short 10:05, jury 6:00 (demo5 5:00); 449 student strings (90 PROVISIONAL).
+Delegated/background: none running.
 
 ## Uncommitted work expected
 
-- Only the qa-verifier's files above (commit source only after a green tools/check.sh). Never git add -A.
-- Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
+- None. Local dev is about 150 commits ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
 
-1. Consistency pass back: commit; route its findings to the owners (small, mechanical) or fix in one more round.
-2. GATE 1 summary (facts, script, art direction, budget; R5 "What we may say to a jury"; D-009 / D-010 / D-011 defaults;
-   owner decisions: biology teacher + physician readers, MASTER_PROMPT Phase 2 wording, jury slot length); STOP.
+1. Wait for the owner's GATE 1 answer (approve facts, script, art direction, budget; defaults D-009 / D-010 / D-011;
+   FACTS over MASTER_PROMPT Phase 2 wording; teacher + physician readers; jury slot length; push of dev).
+2. If changes are asked: route each to its owner agent (model opus; Fable out of quota until 2026-12-09), re-run QA.
+3. After approval: record it as a decision (D-012), mark Phase 1 approved in PLAN.md, open Phase 2 (Scene 0 + Scene 1
+   vertical slice) with a task file; first jobs: bundled font (H-02), session warm-up incl. fallback controller models
+   (PERF_BUDGET E.3), the text ladder dev scene for DC-UI-01, the flow-comfort dev scene for DC-R4-01.
 
 ## Waiting on user
 
-- Nothing blocks the work. D-008: do NOT ask the owner non-blocking questions - take the default, record it, continue.
-  Ask only for: git push, main, discarding work, the gates.
-- Optional: Pages source + main protection (DELIVERY.md 5-6b); DC-015 / DC-017.
+- GATE 1 (blocking). Optional: push of dev; Pages source + main protection (DELIVERY.md 5-6b); DC-015 / DC-017.
+- D-008: apart from the gates, push, main and discarding work, take defaults without asking.
 
 ## Do not
 
 - Never commit on or push to main; no push at all without the owner's OK (D-001). No local main exists - do not create it.
-  Nothing in src/ beyond the shell and dev-only tools before GATE 1 (D-004). No student-facing medical text or number
-  without a FACTS row and biomedical-content-expert review. Never call a headset-only fact verified.
+  Nothing in src/ beyond the shell and dev-only tools before GATE 1 is approved (D-004). No student-facing medical text or
+  number without a FACTS row and biomedical-content-expert review. Never call a headset-only fact verified.
 
 ## Environment notes
 
