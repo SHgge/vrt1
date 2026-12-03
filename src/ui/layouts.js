@@ -443,7 +443,7 @@ export function createFigurePage({
 		ctx.beginPath();
 		ctx.rect(rect.x, rect.y, rect.w, rect.h);
 		ctx.clip();
-		c.picture.draw(ctx, rect);
+		c.picture.draw(ctx, rect, p);
 		ctx.restore();
 		if (c.foot) drawFoot(p, rect, c.foot, fit);
 		let top = rect.y + rect.h + D * 0.6;

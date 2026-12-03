@@ -24,8 +24,10 @@ import * as THREE from 'three';
 import { EYE_Y } from '../core/layout.js';
 
 const DEG = Math.PI / 180;
-/** Heart centre: 1.15 m ahead, a little below the eye line (zone W). */
-const HEART_POS = new THREE.Vector3(0, EYE_Y + 0.02, -1.15);
+/** Heart centre: 1.6 m ahead and 5 degrees above the eye line (zone W),
+ *  BEHIND the UI shell (1.25 m): nearer, it poked through every full
+ *  panel. Its 0.22 m diameter is then about 8 degrees (UI-42: >= 1.0 m). */
+const HEART_POS = new THREE.Vector3(0, EYE_Y + 0.14, -1.6);
 const HEART_R = 0.11;
 
 function std(color, extra = {}) {
@@ -78,7 +80,6 @@ function createHeart() {
  * Width 3.4 degrees, 1.2 degrees apart; height 11 degrees.
  */
 function arteryTargets() {
-	const d = HEART_POS.length();
 	const at = (deg) => Math.tan(deg * DEG) * (Math.abs(HEART_POS.z) - HEART_R * 0.9);
 	const mat = new THREE.MeshBasicMaterial({ visible: false });
 	const out = {};
@@ -98,7 +99,6 @@ function arteryTargets() {
 		mesh.lookAt(0, EYE_Y, 0);
 		out[key] = mesh;
 	}
-	void d;
 	return out;
 }
 

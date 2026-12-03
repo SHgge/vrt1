@@ -56,6 +56,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 	const env = { stage, world0, world1, log, scene, camera, cockpit, interactions, route };
 	const scene0 = createScene0(env);
 	const scene1 = createScene1(env);
+	scene0.boot();
 
 	let ended = false;
 	const engine = createEngine({

@@ -29,7 +29,7 @@ import { SYMBOLS, createPlateletBars, createScanPlate, createStreakScreen, creat
 import { crossSectionPicture, nucleusPicture, shellPicture, stainPicture } from '../ui/pictures.js';
 import { playCue, setDensityHold, setHeart, setTimeMode } from '../audio/engine.js';
 import { slowNote, stripContent } from './strip-values.js';
-import { K_DEFAULT } from '../sim/index.js';
+import { K_DEFAULT } from '../sim/params.js';
 import { densityForm } from '../render/tier.js';
 import { isDemo } from '../lesson/route.js';
 import { notifySceneStart } from '../render/governor.js';
@@ -130,22 +130,23 @@ export function createScene1(env) {
 		for (const i of instruments) i.show(false);
 	}
 
-	// The scanner: a catch plate in the forward view; the aim cone picks.
-	const catchTarget = {
-		id: 'scan',
-		mesh: world1.catchMesh,
-		pressHaptic: true,
-		onPress: (source) => {
-			const c = candidateFor(source);
-			if (!c) {
-				stage.emit({ type: 'scan-miss' });
-				return;
-			}
-			playCue('SND-SCAN-LOCK');
-			stage.emit({ type: 'scan', kind: c.kind, level: c.level, cell: c, action: true });
-		},
+	// The scanner: the catch plates of world1 round the seat; the aim cone
+	// picks the cell.
+	const catchTargets = new Set();
+	const onCatchPress = (source) => {
+		const c = candidateFor(source);
+		if (!c) {
+			stage.emit({ type: 'scan-miss' });
+			return;
+		}
+		playCue('SND-SCAN-LOCK');
+		stage.emit({ type: 'scan', kind: c.kind, level: c.level, cell: c, action: true });
 	};
-	interactions.registerTarget(catchTarget);
+	world1.catchMeshes.forEach((mesh, i) => {
+		const t = { id: i ? `scan-${i}` : 'scan', mesh, pressHaptic: true, onPress: onCatchPress };
+		catchTargets.add(t);
+		interactions.registerTarget(t);
+	});
 
 	const origin = new THREE.Vector3();
 	const dir = new THREE.Vector3();
@@ -161,7 +162,7 @@ export function createScene1(env) {
 	}
 	function candidateFor(source) {
 		const p = pointerFor(source);
-		if (!p || p.hover !== catchTarget) return world1.candidate;
+		if (!p || !catchTargets.has(p.hover)) return world1.candidate;
 		rayOf(p);
 		return world1.scanCandidate(origin, dir) || world1.candidate;
 	}
@@ -511,7 +512,7 @@ export function createScene1(env) {
 				world1.startTracer();
 				playCue('SND-S1-TRACER');
 				stage.show(null);
-				ctx.page({ type: 'watch', chars: 0 });
+				ctx.page({ type: 'watch', chars: 0, hints: false });
 				await ctx.sleep(6);
 				await pressThrough(ctx, stage, 'full', { body: fill('S1-08.fbr.1', { P1x: p1x }), buttons: [nextButton()] });
 				world1.hideTracer();
@@ -630,8 +631,8 @@ export function createScene1(env) {
 		if (!scanning) return;
 		if (++scanFrame % SCAN_EVERY_FRAMES) return;
 		let p = null;
-		for (const q of interactions.pointers) if (q.active && q.hover === catchTarget) p = q;
-		if (!p && interactions.mouse.hover === catchTarget) p = interactions.mouse;
+		for (const q of interactions.pointers) if (q.active && catchTargets.has(q.hover)) p = q;
+		if (!p && catchTargets.has(interactions.mouse.hover)) p = interactions.mouse;
 		if (!p) {
 			world1.setCandidate(null);
 			return;

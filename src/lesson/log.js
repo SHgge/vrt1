@@ -18,7 +18,7 @@ function code6(seed) {
 	let h = seed >>> 0 || 1;
 	h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0;
 	h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0;
-	const n = 100000 + ((h ^ (h >>> 16)) % 900000);
+	const n = 100000 + (((h ^ (h >>> 16)) >>> 0) % 900000);
 	const s = String(n);
 	return `${s.slice(0, 3)}\u00A0${s.slice(3)}`;
 }

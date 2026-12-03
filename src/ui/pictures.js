@@ -11,7 +11,6 @@ import { COLORS } from './text.js';
 import { fontCss } from './font.js';
 
 const TISSUE = '#c98f7d';
-const VESSEL = '#a8473c';
 const PLATELET = '#d9d2c4';
 
 function centreOf(rect) {

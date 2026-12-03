@@ -56,6 +56,8 @@ export function createScene0(env) {
 	const { stage, world0, world1, log, scene, cockpit, interactions } = env;
 	let heartArmed = false;
 	let p0 = null;
+	// The room's backdrop; the last dial mark turns it to the haze colour.
+	const roomBackground = scene.background && scene.background.isColor ? scene.background.clone() : null;
 	let monitorShown = false;
 
 	// The three artery targets of S0-04 (flat quads facing E).
@@ -96,9 +98,11 @@ export function createScene0(env) {
 		world0.show(last ? -1 : index);
 		world1.show(last);
 		if (last) {
-			scene.fog.near = HAZE.near;
-			scene.fog.far = HAZE.far;
-			scene.fog.color.set(HAZE.farColor);
+			if (scene.fog) {
+				scene.fog.near = HAZE.near;
+				scene.fog.far = HAZE.far;
+				scene.fog.color.set(HAZE.farColor);
+			}
 			if (scene.background && scene.background.isColor) scene.background.set(HAZE.farColor);
 			world1.setTime('stopped');
 			setTimeMode('stopped');
@@ -110,8 +114,11 @@ export function createScene0(env) {
 	}
 
 	function resetWorld() {
-		scene.fog.near = ROOM_FOG.near;
-		scene.fog.far = ROOM_FOG.far;
+		if (scene.fog) {
+			scene.fog.near = ROOM_FOG.near;
+			scene.fog.far = ROOM_FOG.far;
+		}
+		if (roomBackground) scene.background.copy(roomBackground);
 		world0.show(0);
 		world0.setHighlight(null);
 		world1.show(false);
@@ -351,6 +358,10 @@ export function createScene0(env) {
 		},
 		async restart() {
 			await startWorldFade({ onSwap: () => resetWorld() });
+		},
+		/** At boot, before the warm-up: the still room of S0-01. */
+		boot() {
+			resetWorld();
 		},
 		NEXT,
 	};

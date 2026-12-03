@@ -8,6 +8,7 @@
  * that shows pages and AWAITS the student's actions:
  *
  *   ctx.page({ type, lines, hint })  a new page: the hint ladder restarts
+ *                                    (`hints: false`: none, for a watched run)
  *   ctx.again()                      an accepted action without a new page
  *                                    (a dial mark): the waits run again
  *                                    without the reading allowance
@@ -163,6 +164,9 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 				const chars = spec.chars !== undefined ? spec.chars : countChars(spec.lines);
 				page = {
 					type,
+					// `hints: false`: no ladder (a watched run that ends by
+					// itself and turns to a page with a press).
+					noHints: spec.hints === false,
 					hint: spec.hint || null,
 					R: type === 'watch' ? 0 : readingAllowance(chars),
 					t: 0,
@@ -267,8 +271,10 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 				return;
 			}
 			if (err.reason !== 'skip') throw err;
-			// The skip press is the action of a skipped step.
+			// The skip press is the action of a skipped step (two presses
+			// on the bar in the SCENES model).
 			record.actions++;
+			record.presses += 2;
 			clearPage();
 			const after = newToken();
 			if (step.skip) {
@@ -285,7 +291,7 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 		}
 	}
 
-	function offered(scene, step, dropDeepen) {
+	function offered(step, dropDeepen) {
 		if (!onRoute(step, route)) return false;
 		if (route !== 'main') return true;
 		if (step.tier === 'DEEPEN' && dropDeepen) return false;
@@ -304,7 +310,7 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 			if (scene.enter) await scene.enter(makeCtx(scene, null, token));
 			try {
 				for (const step of scene.steps) {
-					if (!offered(scene, step, dropDeepen)) {
+					if (!offered(step, dropDeepen)) {
 						if (onRoute(step, route) || route === 'main') {
 							const r = newRecord(scene, step, 'not offered');
 							r.startedAt = performance.now() / 1000;
@@ -353,7 +359,7 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 			lessonActive += dt;
 			sceneActive += dt;
 			if (current && current.record.status === 'running') current.record.active += dt;
-			if (page) {
+			if (page && !page.noHints) {
 				page.t += dt;
 				const times = HINT_TIMES[page.type] || HINT_TIMES.press;
 				const since = page.t - page.R;
@@ -375,7 +381,9 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 		},
 		/** An event from the stage: { type, id?, action?, ... }. */
 		emit(event) {
-			if (current && event.type === 'press' && event.action) current.record.presses++;
+			// Every deliberate action is a press of the SCENES model (dial
+			// steps, scans, holds and calm presses as well as buttons).
+			if (current && event.action) current.record.presses++;
 			const matched = [];
 			const rest = [];
 			for (const w of waiters) {

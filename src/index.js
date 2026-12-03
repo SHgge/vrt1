@@ -1,13 +1,24 @@
 /**
- * VR Artery Lab - entry point (owner: lesson-designer).
+ * VR Artery Lab - entry point (owner: lesson-designer; renderer set-up and
+ * the session warm-up: quest-render-engineer).
  *
- * PHASE 0 SHELL: an empty cockpit, a launch panel and the XR plumbing.
- * No artery, no cells, no lesson steps - nothing of the lesson is built
- * in src/ before Gate 1 (AGENTS.md scope gate, DECISIONS D-004).
+ * Phase 2 (D-012): the lesson of Scenes 0-1 (src/scenes/lesson-app.js).
  *
- * Boot order: emulator (only without native WebXR) -> renderer, scene,
- * player rig, controllers -> cockpit -> launch panel -> frame loop ->
- * session button -> dev chunk (only with a dev URL parameter).
+ * Boot order: emulator (only without native WebXR) -> renderer, scene, the
+ * one fog, player rig, controllers -> cockpit -> core (input, session
+ * state, placement, fades) -> launch panel -> audio -> the lesson, every
+ * object in the graph and hidden -> frame loop -> warm-up -> session button
+ * -> dev chunk (only with a dev URL parameter).
+ *
+ * Frame order: controllers -> core (input, session state, placement,
+ * fades, bar and dials) -> lesson (steps, stage, worlds) -> head position
+ * of the cell shaders -> audio -> monitor -> dev hooks -> render services
+ * -> render.
+ *
+ * A dev SCENE (`?dev=<name>` other than `play`) gets the Phase-0 shell
+ * without the lesson, as before: those scenes build their own world and
+ * start src/core themselves. `?dev=play` runs the lesson with the scripted
+ * playthrough (src/dev/scene-play.js). The student path loads no dev code.
  */
 import * as THREE from 'three';
 
@@ -19,6 +30,7 @@ import {
 	setupControllers,
 	updateControllers,
 } from './core/xr.js';
+import { addWorldMixSink, startWorldFade } from './core/fade.js';
 import {
 	bindResize,
 	createRenderer,
@@ -26,16 +38,31 @@ import {
 	startRenderServices,
 	updateRenderFrame,
 } from './render/renderer.js';
-import { captureControllerModelFactories, warmUp } from './render/warmup.js';
+import {
+	bindSessionState,
+	installAudioUnlock,
+	playUiConfirm,
+	prepareAudio,
+	setListener,
+	setMonitorAnchor,
+	startAudioSession,
+	updateAudio,
+} from './audio/engine.js';
+import { captureControllerModelFactories, warmUp, whenSessionWarm } from './render/warmup.js';
+import { createSceneFog, setCalmMix, setWorldMix } from './render/fog.js';
+import { getSessionState, subscribeSessionState } from './core/session-state.js';
+import { setCoverRequester, setViewCovered } from './render/cover.js';
+import { startCore, updateCore } from './core/core.js';
 
+import { BIO_SHARED } from './bio/lighting.js';
 import { InteractionSystem } from './core/interactions.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STRINGS } from './lesson/strings.js';
 import { createCockpit } from './core/cockpit.js';
 import { createLaunchPanel } from './ui/launch.js';
+import { createLessonApp } from './scenes/lesson-app.js';
 import { getDevParams } from './dev/params.js';
 import { governorOffByUrl } from './render/governor.js';
-import { playUiConfirm } from './audio/engine.js';
 import { pulse } from './core/haptics.js';
 
 /** Neutral shell backdrop. The plasma haze colour is an art-bible decision. */
@@ -45,6 +72,16 @@ const BACKGROUND = 0x0b1016;
  *  nothing below changes and the dev chunk is never downloaded. */
 const devParams = getDevParams();
 const shotMode = !!(devParams && devParams.shot);
+/** The lesson runs for a student and for every dev run that is not a dev
+ *  scene of its own: `?dev=play` is the lesson with its driver, and the
+ *  budget probe measures the student page (no `of=`) or the lesson's
+ *  states (`of=play`). */
+const devScene = devParams ? devParams.dev : undefined;
+const devOf = devParams && devParams.query ? devParams.query.of : undefined;
+const lessonOn =
+	devScene === undefined ||
+	devScene === 'play' ||
+	(devScene === 'budget' && (devOf === undefined || devOf === 'play'));
 
 /** The page's own text comes from the string table (index.html holds a
  *  static copy for the moment before this script runs). */
@@ -141,34 +178,81 @@ async function main() {
 	renderer.xr.addEventListener('sessionend', () => controls.update());
 
 	scene.add(createShellLights());
-	scene.add(createCockpit());
+	const cockpit = createCockpit();
+	scene.add(cockpit);
 
-	const interactions = new InteractionSystem({
-		renderer,
-		camera,
-		scene,
-		container: renderer.domElement,
-	});
+	// The lesson: core (input, session state, placement, fades) and the one
+	// fog with its world-fade / calm-glass mix (PERF_BUDGET C row 15).
+	let interactions;
+	if (lessonOn) {
+		scene.fog = createSceneFog();
+		const core = startCore({ renderer, scene, camera, player, cockpit });
+		interactions = core.interactions;
+		addWorldMixSink((wf, wc, cg, cc) => {
+			setWorldMix(wf, wc);
+			setCalmMix(cg, cc);
+			setViewCovered(wf >= 1 || cg >= 1);
+		});
+		setCoverRequester(() => startWorldFade({ holdS: 0.1 }));
+	} else {
+		interactions = new InteractionSystem({
+			renderer,
+			camera,
+			scene,
+			container: renderer.domElement,
+		});
+	}
 
+	// Sound (SOUND_LIST D.5): the context is made by the first gesture.
+	prepareAudio();
+	installAudioUnlock(document);
+	bindSessionState({ getSessionState, subscribeSessionState });
+	setListener(camera);
+	renderer.xr.addEventListener('sessionstart', () => startAudioSession());
+
+	let lesson = null;
 	const launch = createLaunchPanel({
 		scene,
 		onLaunch: (controller) => {
 			playUiConfirm();
 			pulse(controller, 0.6, 50);
 			launch.setLaunched();
+			if (!lesson) return;
+			if (!renderer.xr.isPresenting) startAudioSession();
+			// The launch panel stands in zone P: the lesson's first page
+			// takes its place once the session's warm-up is done.
+			launch.panel.mesh.visible = false;
+			whenSessionWarm().then(() => lesson.start());
 		},
 	});
 	interactions.registerPanel(launch);
 
-	const globals = { scene, camera, renderer, player, controllers, controls };
+	const globals = { scene, camera, renderer, player, controllers, controls, cockpit, interactions, launch, lesson: null };
 	/** Per-frame hooks added by the dev chunk; empty for a normal visit. */
 	const frameHooks = [];
+
+	// Everything of Scenes 0-1 in the graph, hidden, BEFORE the warm-up.
+	if (lessonOn) {
+		lesson = await createLessonApp({ renderer, scene, camera, cockpit, interactions });
+		globals.lesson = lesson;
+		setMonitorAnchor(lesson.stage.monitor.group);
+	}
+	const monitor = lesson ? lesson.stage.monitor : null;
+	const headPos = BIO_SHARED.uHeadPos.value;
 
 	const clock = new THREE.Clock();
 	renderer.setAnimationLoop((time) => {
 		const delta = clock.getDelta();
 		updateControllers(controllers);
-		interactions.update();
+		if (lesson) {
+			updateCore(delta);
+			lesson.update(delta);
+			camera.getWorldPosition(headPos);
+			updateAudio();
+			monitor.update(delta);
+		} else {
+			interactions.update();
+		}
 		for (let i = 0; i < frameHooks.length; i++) frameHooks[i](delta);
 		updateRenderFrame(time, renderer);
 		renderer.render(scene, camera);

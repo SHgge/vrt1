@@ -4,6 +4,10 @@
  * S1-08 (owner: lesson-designer for composition; geometry, materials and
  * motion are src/bio's and src/sim's).
  *
+ * src/sim is imported module by module, never through its barrel
+ * (src/sim/index.js): the barrel also carries the audits of the dev chunk,
+ * which would then stay in the student's main chunk.
+ *
  * Seat frame = world frame: the wall surface is y = 0 under the design eye
  * E (0, 1.20, 0), the flow runs along X (UI-15). The wall comes from
  * src/bio `createWall` (with its hole under the cockpit), the cells from
@@ -22,11 +26,14 @@
  */
 import * as THREE from 'three';
 
-import { K_DEFAULT, cellAt, createCellRecord, createScene1Flow, kindDensity } from '../sim/index.js';
+import { cellAt, createCellRecord } from '../sim/population.js';
 import { createCellTextures, createScanPlateMeshes } from '../bio/cells.js';
 import { createTrueDensityShell, renderShellPicture } from '../bio/shell.js';
 import { EYE_Y } from '../core/layout.js';
+import { K_DEFAULT } from '../sim/params.js';
+import { createScene1Flow } from '../sim/scene1-flow.js';
 import { createWall } from '../bio/wall.js';
+import { kindDensity } from '../sim/lanes.js';
 import { setCellHighlight } from '../bio/cell-material.js';
 
 const DEG = Math.PI / 180;
@@ -91,14 +98,35 @@ export function createWorld1({ renderer, scene, tier }) {
 	root.add(tracer);
 	let tracerG0 = 0;
 
-	// The invisible catch plate of the scanner: a press anywhere in the
-	// forward view (the interaction system hits flat targets); the cell is
-	// chosen by the aim cone, not by this plate.
-	const catchMesh = new THREE.Mesh(new THREE.PlaneGeometry(9, 7), new THREE.MeshBasicMaterial({ visible: false }));
-	catchMesh.name = 'Artery_ScanCatch';
-	catchMesh.position.set(0, EYE_Y + 0.6, -3.2);
-	catchMesh.visible = false;
-	scene.add(catchMesh);
+	// The invisible catch of the scanner: a press in ANY direction the
+	// student turns to (a white cell may hang beside or above the seat;
+	// the interaction system hits flat targets only, so the catch is an
+	// open hexagonal drum of six walls at 3.2 m and a lid). The cell is
+	// chosen by the aim cone, not by these plates. Panels and the bar are
+	// nearer, so they still take a ray that crosses them.
+	const catchMeshes = [];
+	const catchGroup = new THREE.Group();
+	catchGroup.name = 'Artery_ScanCatch';
+	catchGroup.visible = false;
+	const catchMat = new THREE.MeshBasicMaterial({ visible: false });
+	const CATCH_R = 3.2;
+	const wallW = 2 * CATCH_R * Math.tan(Math.PI / 6) + 0.05;
+	for (let i = 0; i < 6; i++) {
+		const a = (i * Math.PI) / 3;
+		const plate = new THREE.Mesh(new THREE.PlaneGeometry(wallW, 12), catchMat);
+		plate.name = `Artery_ScanCatch_${i}`;
+		plate.position.set(-Math.sin(a) * CATCH_R, EYE_Y + 4, -Math.cos(a) * CATCH_R);
+		plate.rotation.y = a;
+		catchGroup.add(plate);
+		catchMeshes.push(plate);
+	}
+	const lid = new THREE.Mesh(new THREE.PlaneGeometry(2 * CATCH_R + 0.2, 2 * CATCH_R + 0.2), catchMat);
+	lid.name = 'Artery_ScanCatch_Lid';
+	lid.position.set(0, EYE_Y + 6, 0);
+	lid.rotation.x = Math.PI / 2;
+	catchGroup.add(lid);
+	catchMeshes.push(lid);
+	scene.add(catchGroup);
 
 	let timeMode = 'stopped';
 	let calm = false;
@@ -167,6 +195,12 @@ export function createWorld1({ renderer, scene, tier }) {
 	 * cells of `whiteTypes` only if given.
 	 */
 	function findCell(kind, whiteTypes = null) {
+		return findCellIn(kind, whiteTypes, true) || findCellIn(kind, whiteTypes, false);
+	}
+
+	/** `ahead`: the forward view only; else any direction the student can
+	 *  turn to (1.5-9 m, elevation -12 to +70 degrees), nearest to ahead. */
+	function findCellIn(kind, whiteTypes, ahead) {
 		let best = null;
 		let score = Infinity;
 		eachCell(
@@ -176,10 +210,11 @@ export function createWorld1({ renderer, scene, tier }) {
 				const dy = r.pos[1] - EYE_Y;
 				const dz = r.pos[2];
 				const dist = Math.hypot(dx, dy, dz);
-				if (dist < 1.5 || dist > 8) return;
+				if (dist < 1.5 || dist > (ahead ? 8 : 9)) return;
 				const yaw = Math.atan2(dx, -dz) / DEG;
 				const elev = Math.atan2(dy, Math.hypot(dx, dz)) / DEG;
-				if (Math.abs(yaw) > 25 || elev < -12 || elev > 15) return;
+				if (ahead && (Math.abs(yaw) > 25 || elev < -12 || elev > 15)) return;
+				if (!ahead && (elev < -12 || elev > 70)) return;
 				if (angularSpeedDeg(r.y0, dist) > SCAN_MAX_DEG_S * 0.5) return;
 				const s = Math.abs(yaw) + Math.abs(elev - 2) + dist;
 				if (s < score) {
@@ -203,7 +238,7 @@ export function createWorld1({ renderer, scene, tier }) {
 		pop,
 		shell,
 		scanMeshes,
-		catchMesh,
+		catchMeshes,
 		labels: flow.labels,
 		picture: null,
 		/** The picture form of S1-07, rendered once at boot (S1 D.7). */
@@ -246,7 +281,7 @@ export function createWorld1({ renderer, scene, tier }) {
 			return { nearWall: kindDensity('platelet', 0.15), inner: kindDensity('platelet', 3) };
 		},
 		setScanning(on) {
-			catchMesh.visible = !!on;
+			catchGroup.visible = !!on;
 			if (!on) {
 				ring.visible = false;
 				candidate = null;
