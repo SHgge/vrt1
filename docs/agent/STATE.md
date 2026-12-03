@@ -1,13 +1,15 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 22:41 +0800 | HEAD at update: a0d9791 (+ this commit) | Branch: dev
+Updated: 2026-12-03 23:42 +0800 | HEAD at update: 3380ec1 (+ this commit) | Branch: dev
 
 ## Now
 
 Phase: 2 (vertical slice: Scene 0 + Scene 1) - APPROVED at GATE 1 (D-012, owner "continue" on 2026-12-03).
 Active task: docs/agent/tasks/T-005-phase2-vertical-slice.md (steps 0-1 DONE: Wave 2A all committed; step 2 = Wave 2B).
 Closed for review: T-003 (device read-out tools), T-004 (Phase 1 content lock); GATE 1 summary docs/agent/GATE1.md.
-Delegated/background: NONE running. OWNER PAUSED THE WORK ("tvr zogsoogood heseg hugatsaani daraa vrgeljvvl").
+Delegated/background: owner resumed ("continue", 23:4x). RUNNING: lesson-designer (opus) CONTINUES T-005 step 2 from
+the T-005 Notes first bullet (world0 heart, index.js wiring, shots, ?dev=play, audits, perf); edits src/lesson,
+src/scenes, src/ui, src/index.js, src/dev/scene-play.js. If it died: relaunch it the same way.
 - Wave 2A DONE and committed (ui ab71b27, sim a49beec / a227534, bio e07755b / 9a3e0ae / 57e3354, render 40eb38b, audio
   db36b46 / b82287b, core 480a7e7 / 1f8efd2, UI_RULES J.10 9a6e1ad). Dev scenes: ?dev=text (DC-021), ?dev=flowcomfort
   (DC-022), cells, cockpit, audio, budget.
@@ -15,17 +17,16 @@ Delegated/background: NONE running. OWNER PAUSED THE WORK ("tvr zogsoogood heseg
 
 ## Uncommitted work expected
 
-- None. Snapshots of earlier half-states: refs/wip/20261203-195101, refs/wip/20261203-222127.
+- The running agent's files above (commit after its hand-back + green check.sh). Snapshots of earlier half-states: refs/wip/20261203-195101, refs/wip/20261203-222127.
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
 
-1. On resume: relaunch lesson-designer (opus) to CONTINUE T-005 step 2 from the "Notes" first bullet (world0 heart,
-   index.js wiring, shots, ?dev=play, audits, perf).
+1. 2B hand-back: check shots and the playthrough myself, commit, route sign-offs and gaps.
 2. Then Wave 2C (qa-verifier review + playthrough, biomedical review of screenshots, render perf review), device checks,
    GATE 2.
 3. Owner device checks waiting whenever convenient: DC-021 (?dev=text) and DC-022 (?dev=flowcomfort), address from
-   `bash tools/dev.sh status` (last: 192.168.0.15).
+   `bash tools/dev.sh status` (now 172.20.10.4).
 
 ## Waiting on user
 
@@ -41,7 +42,7 @@ Delegated/background: NONE running. OWNER PAUSED THE WORK ("tvr zogsoogood heseg
 ## Environment notes
 
 - Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (not on PATH; tools/*.sh source tools/env.sh). Dev server: bash tools/dev.sh
-  start -> https://localhost:8081, headset https://192.168.0.15:8081/ (en0; was 192.168.2.15 earlier on 2026-12-03 - use the address `bash tools/dev.sh status` prints). Live reload is off: reload by hand.
+  start -> https://localhost:8081, headset https://172.20.10.4:8081/ (changes with the network: earlier 192.168.2.15, 192.168.0.15 - use the address `bash tools/dev.sh status` prints). Live reload is off: reload by hand.
 - origin = https://github.com/SHgge/vrt1.git (public). No gh CLI; push works (osxkeychain). .shots/ is scratch; cited
   evidence is published to docs/research/evidence/<T-id>/. Custom subagents: .claude/agents/ (loaded at session start).
 - Headset reports: .claude/state/device-reports/ (never delete headset files); copies in device-reports-headset/ (67).
