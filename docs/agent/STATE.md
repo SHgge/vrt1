@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 15:40 +0800 | HEAD at update: c35b8dc (+ this commit) | Branch: dev
+Updated: 2026-12-03 15:41 +0800 | HEAD at update: 4d4c6af (+ this commit) | Branch: dev
 
 ## Now
 
@@ -18,7 +18,8 @@ If none is running: relaunch the owner agent and tell it to CONTINUE its file.
 - DONE since the resume: S1 note (de8c67a), SOUND_LIST (1460b3e), ART_BIBLE (8e2c0c6), UI_RULES (380bd76:
   rulings in J.8; worked wall at 4.2-6.1 m, beads and threads are dots there - see T-004 notes), all revised after reviews.
 - quest-render-engineer, T-003 step 4: building `?dev=sweep` (PERF_BUDGET G.2-G.4) NOW: src/dev/* (new probes.js, edits to
-  params.js, xr-info.js ...) and tools/* are uncommitted until its hand-back + a green check.sh + my own re-run. The owner
+  params.js, xr-info.js, sweep.js ...) and tools/* stay uncommitted until its hand-back + green check.sh + my re-run
+  (deliberate: the stop hook flags them while the agent writes). The owner
   may open ?xrinfo=1 on the Quest meanwhile: the agent was told to keep every saved state compiling and working.
 
 ## Uncommitted work expected
