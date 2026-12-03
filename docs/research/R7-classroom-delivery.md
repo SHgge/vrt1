@@ -863,7 +863,7 @@ The step-by-step list for fifteen headsets is Checklist A below.
      Whether the `github-pages` environment accepts a re-run of an older run when a newer deployment exists was not
      found - try it once in a rehearsal (E-R7-04).
    - What rollback does NOT undo: headsets that already cached the bad build keep it until they load the page again
-     online, twice (Q1.7a). So the rule is the reverse of the usual one: after the headsets are prepared and
+     online and take the update (Q1.7a). So the rule is the reverse of the usual one: after the headsets are prepared and
      verified, FREEZE. No release between "headsets prepared" and the end of the event, unless every headset is
      prepared again.
    - Tag every release (`v0.3.0` on the merge commit) so "the build the jury saw" can be rebuilt later.
@@ -896,13 +896,105 @@ The demo checklist is Checklist B below.
 
 ## Checklists
 
+Both lists use only features that are documented or already exist in the project, plus the app features recommended
+in this report (marked [app]); a step that depends on an unverified headset behaviour names its device check. Until
+those app features exist, the lists still work with "online on the day" in place of "offline ready".
+
 ### Checklist A: prepare a class of 15 headsets
 
-(pending)
+Once per headset (first preparation, about 5 minutes each; do it in the classroom that will be used):
 
-### Checklist B: live jury demo (day before / hour before / if it fails)
+1. Charge to full. Check the two controllers: one AA battery each, wrist straps on. Label headset and controllers
+   with the same number (1-15).
+2. Switch on, connect to the school Wi-Fi (if it shows a sign-in page, complete it; note that this network has a
+   captive portal - R7-DC-12).
+3. Settings -> Software Update: install what is offered now, not later. Open the Browser once so that it finishes
+   its own first-run dialogs.
+4. Open the lesson address: type `<account>.github.io/<repo>` (or use the Web Launch link from the teacher's phone if
+   R7-DC-09 passed; or scan the printed QR code if R7-DC-08 passed).
+5. Bookmark the page (Browser menu -> add bookmark; name it in Mongolian).
+6. Wait for the launch page to show the build id and "offline ready" [app]. If it shows "new version - update",
+   press it and wait again. Write nothing down yet.
+7. Press the lesson button, accept the Browser's permission prompt for VR if one appears, and when the system asks
+   for a boundary choose Stationary (R7-DC-15). Check: both controllers visible with rays, the first panel readable,
+   sound audible. Leave VR with the lesson's own exit.
+8. Settings -> Power (or Display): set the sleep delay to the longest value offered (R7-DC-14 tells whether this
+   matters). Set volume to a classroom level.
+9. Leave the lesson tab open. Put the headset to sleep with the power button. Store with the lenses away from
+   sunlight.
 
-(pending)
+Before each class day (about 1 minute each, the day before; a second adult or two pupils can help):
+
+10. Wake each headset. Battery above 60 % (derived rule: one lesson uses roughly a fifth, Q7.1; R7-DC-13 will
+    replace this number). Controllers respond.
+11. The lesson tab is still open (otherwise open the bookmark). The launch page shows the SAME build id on all
+    fifteen and "offline ready". If one differs: connect it to Wi-Fi, update, check again.
+12. If any headset shows a system-update or "restart to update" notice: do it now, then repeat step 11 for it.
+13. One headset, chosen at random: run the whole lesson once.
+14. Wipe facial interfaces and straps (non-alcohol wipes, not the lenses); spare AA batteries, wipes, a printed
+    sheet with the address and the QR code, and a spare headset go into the box.
+
+In class:
+
+15. Hand out headsets already awake and on the launch page. One instruction: "press the green button" (the lesson's
+    own). A student who took the headset off presses the same button again and continues at the same step [app].
+16. After class: wipe, charge, do not update.
+
+After every release of the lesson: steps 4-7 and 11 again on every headset, online. No release in the week before a
+class unless there is time for that.
+
+### Checklist B: live jury demo (week before / day before / hour before / if it fails)
+
+Set-up assumed: one demo headset (Developer Mode on), one spare headset if available, one laptop with HDMI, one
+USB-C data cable (long enough to sit), one phone with mobile data as a hotspot.
+
+A week before:
+
+1. Freeze the release: tag it, note the build id. From now on no deploy (Q9.2).
+2. On the laptop: the lesson opened once in Chrome from the public URL (so the presenter view is cached and works
+   offline); a copy of the production `dist/` folder of the frozen build and a tested way to serve it on
+   `http://localhost:8080`; Meta's developer hub installed and tested with the demo headset; `adb devices` shows the
+   headset; the headset-recorded video of the whole lesson (Q5.3) as a file.
+3. Rehearse the three display paths end to end and time them: (a) wireless cast to the laptop browser through the
+   phone hotspot; (b) USB: developer-hub cast; (c) presenter view. Rehearse the two load paths: (a) cached public
+   URL with Wi-Fi OFF (R7-DC-02); (b) `adb reverse tcp:8080 tcp:8080` + `localhost:8080` (R7-DC-07).
+4. Decide who wears the headset and who talks. The wearer does not explain; the speaker does not wear.
+5. Print: the address, the QR code, the build id, this checklist.
+
+The day before:
+
+6. Demo headset and spare: Checklist A steps 10-13. Battery 100 %. System update only if one is pending - then
+   re-run the lesson afterwards.
+7. Sign in to the casting web page in the laptop's browser with the headset's account today, not on stage (a
+   sign-in prompt with two-factor confirmation in front of a jury is the commonest casting failure - opinion).
+8. Charge laptop, phone, headset, spare. Pack cable, spare AA batteries, wipes, HDMI adapter.
+
+One hour before, at the venue:
+
+9. Do NOT join the venue Wi-Fi with the headset unless casting needs it. Headset: open the cached lesson, check the
+   build id, enter VR once, set the boundary to Stationary at the actual chair (a new room asks again, Q7.5).
+10. Projector: connect the laptop, mirror the display, check that the presenter view is readable from the jury's seats.
+11. Choose the display path in this order and test it once: USB developer-hub cast (no network) -> wireless cast on
+    the phone hotspot -> presenter view only. Start the cast BEFORE the jury's time starts.
+12. Check the frame-rate read-out with the cast running (R7-DC-11). If it is below the floor, stop casting and use
+    the presenter view plus the recorded video.
+13. Headset stays awake on the wearer's head or forehead until the start (taking it off may end the session, Q7.3).
+
+If it fails:
+
+| Symptom | First move | Second move |
+|---|---|---|
+| Lesson page will not load on the headset | Open the bookmark with Wi-Fi off (cached copy) | USB: `adb reverse`, open `localhost:8080`; or the spare headset |
+| "Enter VR" does nothing, or a black view | Leave VR, reload the tab, try again | Close and reopen the Browser; then the spare headset |
+| Cast window black, frozen or asking to sign in | Switch to the developer-hub cast over USB | Presenter view on the projector; the wearer continues |
+| Cast makes the headset stutter | Stop the cast | Presenter view + recorded video |
+| Controllers missing | Wake them (press a button), check batteries | The lesson by hand tracking only if DC-009 showed it works; otherwise the spare headset |
+| Headset asks for an update or a boundary | Dismiss / choose Stationary | Spare headset |
+| Everything in the headset fails | Presenter view on the laptop, driven by the speaker | The recorded headset video |
+| The laptop fails | The headset alone; the jury passes it round (wipe between wearers) | The phone shows the cast or the recorded video |
+
+Say what is being shown: "this is the live headset", "this is the same lesson on the laptop", "this is a recording
+made on the headset". A jury forgives a fallback; it does not forgive a recording presented as live.
 
 ## Claims table
 

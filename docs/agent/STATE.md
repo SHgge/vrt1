@@ -1,11 +1,12 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 13:02 +0800 | HEAD at update: 7d6ed50 (+ this commit) | Branch: dev
+Updated: 2026-12-03 13:03 +0800 | HEAD at update: 30508f8 (+ this commit) | Branch: dev
 
 ## Now
 
 Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A (research) is starting. See docs/agent/PLAN.md.
-Active tasks: T-002 -> docs/agent/tasks/T-002-phase1-research-wave-a.md
+Active tasks: T-002 -> docs/agent/tasks/T-002-phase1-research-wave-a.md (research, fact-checks)
+T-003 -> docs/agent/tasks/T-003-device-readout-tools.md (dev-only ?xrinfo=1 + report channel; quest-render-engineer building)
 Delegated/background (all realism-researcher, one file each under docs/research/):
 - investigating: R7-classroom-delivery.md.
 - fact-checking (independent, REFUTE; verdict column being filled): R1-blood-and-wall-appearance.md,
@@ -16,7 +17,7 @@ A report still "Status: draft", or an investigated one without verdicts, with no
 
 ## Uncommitted work expected
 
-docs/research/R1..R6 drafts while their agents write (the main session wip-commits them).
+docs/research/R*.md while agents write; for T-003: src/dev/*, webpack.config.cjs, tools/device-report.sh, tools/shot.sh.
 Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
