@@ -446,6 +446,9 @@ if (shown.kind === 'sweep') {
 	};
 	const periodOf = (s) => (isObj(s) && isObj(s.timing) && typeof s.timing.periodMs === 'number' ? s.timing.periodMs : NaN);
 	const holdsOf = (s) => isObj(s) && isObj(s.holds) && s.holds.value === true;
+	// B.2 line 5. An invalid stage neither holds nor fails: nothing about the load is derived from it
+	// (headset run M4: an invalid A0 was read as the knee, and invalid C stages gave a "bound by" verdict).
+	const validOf = (s) => isObj(s) && s.valid === true;
 	const trianglesOf = (s) => (isObj(s) && isObj(s.render) && typeof s.render.triangles === 'number' ? s.render.triangles : NaN);
 	const callsOf = (s) => (isObj(s) && isObj(s.render) && typeof s.render.calls === 'number' ? s.render.calls : NaN);
 	const stepOf = (r) => {
@@ -538,7 +541,9 @@ if (shown.kind === 'sweep') {
 		const one = byId(run1);
 		const a = stagesOf(run1).filter((s) => typeof s.id === 'string' && s.id[0] === 'A');
 		const rate = a.length && isObj(a[0].timing) ? a[0].timing.frameRate : '?';
-		if (one.G && one.A4) {
+		if (one.G && one.A4 && !(validOf(one.G) && validOf(one.A4))) {
+			out.push(['9 drift (G against A4)', `not decided: ${[one.A4, one.G].filter((s) => !validOf(s)).map((s) => scalar(s.id)).join(' and ')} not valid (B.2 line 5)`]);
+		} else if (one.G && one.A4) {
 			const dMiss = missOf(one.G) - missOf(one.A4);
 			const dP95 = (seriesOf(one.G) || {}).p95Ms - (seriesOf(one.A4) || {}).p95Ms;
 			drift = dMiss > 0.01 || dP95 > 0.5;
@@ -546,13 +551,20 @@ if (shown.kind === 'sweep') {
 		} else {
 			out.push(['9 drift (G against A4)', 'not decided: stages A4 and G are not both in the run-1 report']);
 		}
-		const firstFail = a.findIndex((s) => !holdsOf(s));
+		// The first VALID stage that does not hold; the knee is the last stage before it that holds.
+		const firstFail = a.findIndex((s) => validOf(s) && !holdsOf(s));
+		const before = firstFail === -1 ? a : a.slice(0, firstFail);
+		const held = before.filter((s) => holdsOf(s));
+		const invalid = before.filter((s) => !validOf(s)).map((s) => scalar(s.id));
+		if (invalid.length) out.push(['2 invalid A stages', `${invalid.join(', ')}: neither hold nor fail (B.2 line 5); skipped for the knee`]);
 		if (!a.length) {
 			out.push(['2 T_knee', 'not derived: the run-1 report has no group-A stage']);
 		} else if (firstFail === 0) {
 			out.push(['2 T_knee', `NONE: the first group-A stage (${scalar(a[0].id)}, ${big(trianglesOf(a[0]))} triangles) does not hold - ${scalar(get(a[0], 'holds.failed'))}. No budget can be derived (G.4 line 1, B.2 calibration rule).`]);
+		} else if (!held.length) {
+			out.push(['2 T_knee', `NONE: no group-A stage holds validly${firstFail === -1 ? '' : ` before ${scalar(a[firstFail].id)}`}. No budget can be derived from this run; repeat it (PERF_BUDGET G.1).`]);
 		} else {
-			const last = firstFail === -1 ? a[a.length - 1] : a[firstFail - 1];
+			const last = held[held.length - 1];
 			const knee = trianglesOf(last);
 			const factor = drift ? 0.6 : 0.7;
 			const budget = factor * knee;
@@ -650,7 +662,10 @@ if (shown.kind === 'sweep') {
 		const cpuBound = failing.filter((s) => isObj(s.cpu) && s.cpu.p95Ms > 0.36 * periodOf(s));
 		let verdict;
 		if (run1 && run2 && run1.kFail !== run2.kRef) out.push(['', `NOTE: run 2 ran at k_ref ${scalar(run2.kRef)}, run 1 found k_fail ${scalar(run1.kFail)}: the two halves of the test are at different loads`]);
-		if (!failing.length && (aRef || two.R0)) {
+		const unusable = [aRef, one.B1, one.B2, two.R0, two.C2, two.C3, two.C4].filter((s) => s && !validOf(s));
+		if (unusable.length) {
+			verdict = `not decided: ${unusable.map((s) => scalar(s.id)).join(', ')} not valid (B.2 line 5); no bound is derived from invalid stages`;
+		} else if (!failing.length && (aRef || two.R0)) {
 			verdict = `nothing to diagnose: ${[aRef ? `${aName} holds` : '', two.R0 ? 'R0 holds' : ''].filter(Boolean).join(' and ')} - no stage fails at this k${run1 && run1.kneeFound === false ? ' (kneeFound false: every stage of group A held on this device)' : ''}`;
 		} else if (cpuBound.length) {
 			verdict = `CPU-BOUND: cpu p95 ${cpuBound.map((s) => `${num(s.cpu.p95Ms)} ms in ${scalar(s.id)}`).join(', ')} is over 0.36 x P = ${num(0.36 * periodOf(cpuBound[0]))} ms - neither GPU test means anything until that is fixed`;

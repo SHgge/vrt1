@@ -69,9 +69,21 @@ const BACKGROUND = 0x0b1016;
 /** Pose tolerances in degrees (the mark: G.2; forward: chosen here). */
 const MARK_TOLERANCE = 10;
 const FORWARD_TOLERANCE = 20;
-const MARK_HOLD_MS = 1000;
-const MARK_WAIT_MAX_MS = 30000;
+/** Every stage starts only after the head has been within its start cone
+ *  for POSE_HOLD_MS (the mark: its tolerance; forward: half the validity
+ *  cone), or after POSE_WAIT_MAX_MS (the stage then runs and is judged). */
+const FORWARD_START = 10;
+const POSE_HOLD_MS = 1000;
+const POSE_WAIT_MAX_MS = 30000;
 const MARK = [0, 0.004, -0.4];
+/** The ring every "forward" stage asks the owner to look at: on the seat's
+ *  forward axis at the design eye height, drawn over the cells. Green
+ *  inside FORWARD_START, amber inside FORWARD_TOLERANCE, red outside. */
+const TARGET = [0, EYE_Y, -4];
+const TARGET_COLOURS = [0x4cff7a, 0xffd24a, 0xff6677];
+/** In-session warm-up: frames drawn with every object un-culled before the
+ *  first stage (PERF_BUDGET E.3 step 7). */
+const WARM_FRAMES = 3;
 const RATE_WAIT_MS = 3000;
 const STORAGE_KEY = 'sweep.kFail';
 const K_REF_DEFAULT = 1.5;
@@ -173,7 +185,6 @@ const RUN_2 = [
 	stage('C2', 'kRef', { foveation: 1 }),
 	stage('C3', 'kRef', { shade: 'flat' }),
 	stage('C4', 'kRef', { vs: 'lite' }),
-	stage('C5', 'kRef', { viewportScale: VIEWPORT_SCALE }),
 	stage('R1', 0.5),
 	stage('D1', 0.5, { extraDraws: 100 }),
 	stage('D2', 0.5, { extraDraws: 200 }),
@@ -181,6 +192,9 @@ const RUN_2 = [
 	stage('E2', 0.5, { cpuInstances: 1000 }),
 	stage('F1', 0, { shell: 'full' }),
 	stage('F2', 0, { shell: 'reduced' }),
+	// Last: the headset kept the 0.8 of C5 for every later stage of the
+	// first headset run (M4, defect S-1). It is undone now, and checked.
+	stage('C5', 'kRef', { viewportScale: VIEWPORT_SCALE }),
 ];
 const MAX_DRAWS = 200;
 const MAX_HEROES = 1000;
@@ -980,6 +994,29 @@ async function buildScene(renderer) {
 	mark.name = 'Dev_Sweep_FloorMark';
 	mark.position.fromArray(MARK);
 	root.add(mark);
+
+	// The forward target of every other stage (M4 defect S-3). In the
+	// transparent pass, after everything else (the shell's launch panel,
+	// transparent at renderOrder 10, sits on the same axis) and without a
+	// depth test, so neither the cells nor the panel hide it. Its program
+	// is compiled in the warm-up like every other.
+	const target = new THREE.Mesh(
+		ringGeometry(0.06, 0.11, 32, 1),
+		new THREE.MeshBasicMaterial({
+			name: 'Dev_Sweep_Target',
+			color: TARGET_COLOURS[0],
+			toneMapped: false,
+			transparent: true,
+			depthTest: false,
+			depthWrite: false,
+		}),
+	);
+	target.name = 'Dev_Sweep_ForwardTarget';
+	target.position.fromArray(TARGET);
+	// The ring is built facing +Y; this turns it to face the seat (+Z).
+	target.rotation.x = Math.PI / 2;
+	target.renderOrder = 9999;
+	root.add(target);
 	markBoot('sweep.geometry');
 
 	return {
@@ -994,6 +1031,7 @@ async function buildScene(renderer) {
 		heroData,
 		shells,
 		mark,
+		target,
 		discTriangles: bases.map(trianglesOf),
 		discVertices: bases.map((base) => base.attributes.position.count),
 	};
@@ -1010,11 +1048,18 @@ async function buildScene(renderer) {
  * reads its viewport, in every frame. The viewport three.js gets back is
  * stored for every view in every frame (the read-back of stage C5).
  *
- * Installed once per page; inert at scale 1 (one comparison per view).
- * Neither wrapper can throw: the original is always called.
+ * The Quest Browser KEEPS the last scale asked for (M4, defect S-1: the
+ * stages after C5 rendered at 0.8). So once a scale under 1 has been asked,
+ * the scale in force - 1 included - is asked of every view in every frame.
+ *
+ * Installed once per page; inert until a scale under 1 is asked (one
+ * comparison per view). Neither wrapper can throw: the original is always
+ * called.
  */
 function createViewportScaler() {
 	const scale = new Float32Array([1]);
+	/** 1 once a scale under 1 has been asked in this page. */
+	const asked = new Uint8Array(1);
 	/** [ calls on the sub-image path, calls on the layer path, failed
 	 *  requests, left width, left height, right width, right height ] */
 	const seen = new Float64Array(7);
@@ -1026,7 +1071,7 @@ function createViewportScaler() {
 		proto[name] = function devScaledViewport(first, second) {
 			// getViewSubImage( layer, view ) | getViewport( view )
 			const view = slot === 0 ? second : first;
-			if (scale[0] < 1) {
+			if (asked[0] === 1) {
 				try {
 					view.requestViewportScale(scale[0]);
 				} catch {
@@ -1059,6 +1104,7 @@ function createViewportScaler() {
 		installed,
 		set(value) {
 			scale[0] = value;
+			if (value < 1) asked[0] = 1;
 		},
 		/** Counters from now on. */
 		reset() {
@@ -1350,6 +1396,7 @@ export function startSweep(
 	const CLOSE = 6;
 	const DONE = 7;
 	const FAILED = 8;
+	const WARM = 9;
 	const PHASES = [
 		'waiting for the session',
 		'waiting for the controller models',
@@ -1360,6 +1407,7 @@ export function startSweep(
 		'closing a stage',
 		'done',
 		'failed',
+		'warming up in the session',
 	];
 	let phase = IDLE;
 	let built = null;
@@ -1385,6 +1433,16 @@ export function startSweep(
 	 *  the session went on rendering after it). */
 	let frameAtFailure = -1;
 	let programsAtStart = 0;
+	/** The program objects when a stage began measuring (copied once per
+	 *  stage, not per frame): a program not in it was compiled in the stage. */
+	let programsBefore = [];
+	/** In-session warm-up (E.3 step 7): the objects un-culled for it, the
+	 *  frames drawn so far, and what it added. */
+	const warmCulled = [];
+	let warmFrames = 0;
+	let warmInfo = null;
+	/** Colour level of the forward target in force (TARGET_COLOURS index). */
+	let targetLevel = -1;
 	let heapAtStart = -1;
 	let heapAtEnd = -1;
 	let lastRender = null;
@@ -1485,6 +1543,7 @@ export function startSweep(
 		built.heroes.visible = spec.cpuInstances > 0;
 		built.shells.full.group.visible = spec.shell === 'full';
 		built.shells.reduced.group.visible = spec.shell === 'reduced';
+		built.target.visible = spec.id !== 'idle' && spec.pose === 'forward';
 		renderer.xr.setFoveation(spec.foveation);
 		scaler.set(spec.viewportScale);
 	}
@@ -1508,7 +1567,8 @@ export function startSweep(
 
 	function remaining() {
 		const left = plan.length - index;
-		const seconds = Math.max(0, left) * (SETTLE_MS / 1000 + measureS);
+		const seconds =
+			Math.max(0, left) * ((SETTLE_MS + POSE_HOLD_MS) / 1000 + measureS);
 		return `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, '0')}`;
 	}
 
@@ -1583,13 +1643,13 @@ export function startSweep(
 			lines.push(
 				arrow
 					? { text: 'LOOK DOWN at the floor mark', color: '#ffd24a' }
-					: { text: 'look STRAIGHT AHEAD' },
+					: { text: 'look at the RING, keep still (green = ok)' },
 			);
 			lines.push({ text: `about ${remaining()} left` });
 			lines.push(reportLine());
 		} else {
 			lines.push({ text: `${plan.length} stages, about ${remaining()}` });
-			lines.push({ text: 'enter VR, look STRAIGHT AHEAD' });
+			lines.push({ text: 'enter VR, look at the RING ahead' });
 			lines.push(reportLine());
 		}
 		panel.draw(lines, arrow);
@@ -1651,6 +1711,7 @@ export function startSweep(
 						},
 						programsAtReady,
 						programsAtFirstStage,
+						inSessionWarm: warmInfo || `${NA}: not run`,
 						controllerWarmup: controllerWarmup
 							? {
 									models: controllerWarmup.models,
@@ -1706,6 +1767,7 @@ export function startSweep(
 		});
 		// Take the load off the headset and say so; neither may throw on.
 		try {
+			restoreCulled();
 			if (built) applyStage(IDLE_STAGE, 0);
 			aimEmulator('forward');
 		} catch (inner) {
@@ -1792,6 +1854,75 @@ export function startSweep(
 		if (drawn && phase === MEASURE) pose[BACK_DRAWN]++;
 	}
 
+	/** The forward target's colour: green inside FORWARD_START, amber inside
+	 *  the validity cone, red outside. A uniform write on change only. */
+	function colourTarget() {
+		if (!built.target.visible) return;
+		const level =
+			pose[OFF] <= FORWARD_START ? 0 : pose[OFF] <= FORWARD_TOLERANCE ? 1 : 2;
+		if (level === targetLevel) return;
+		targetLevel = level;
+		built.target.material.color.setHex(TARGET_COLOURS[level]);
+	}
+
+	// ── In-session warm-up (PERF_BUDGET E.3 step 7) ──────────────────────
+
+	const uncull = (object) => {
+		if (object.frustumCulled) {
+			object.frustumCulled = false;
+			warmCulled.push(object);
+		}
+	};
+
+	/** Idempotent: puts back every frustumCulled flag the warm-up took. */
+	function restoreCulled() {
+		while (warmCulled.length) warmCulled.pop().frustumCulled = true;
+	}
+
+	/** Programs in the list now that were not in `before`: name (of the
+	 *  first material that made it), type and the start of its key. */
+	function programsSince(before) {
+		const out = [];
+		for (const program of renderer.info.programs)
+			if (before.indexOf(program) === -1)
+				out.push({
+					name: program.name || '',
+					type: program.type || '',
+					cacheKey: String(program.cacheKey).slice(0, 240),
+				});
+		return out;
+	}
+
+	/** Once the controller models are in: every object of the scene is
+	 *  drawn un-culled for WARM_FRAMES frames, so that whatever the session
+	 *  added (the real controller models, their textures) is compiled and
+	 *  uploaded here and not in the first stage that looks at it. */
+	function startWarm(now) {
+		const info = renderer.info;
+		warmInfo = {
+			frames: WARM_FRAMES,
+			objectsUnculled: 0,
+			programs: [info.programs.length, null],
+			textures: [info.memory.textures, null],
+			geometries: [info.memory.geometries, null],
+			newPrograms: [],
+		};
+		programsBefore = info.programs.slice();
+		scene.traverse(uncull);
+		warmInfo.objectsUnculled = warmCulled.length;
+		warmFrames = 0;
+		setPhase(WARM, now);
+	}
+
+	function endWarm() {
+		restoreCulled();
+		const info = renderer.info;
+		warmInfo.programs[1] = info.programs.length;
+		warmInfo.textures[1] = info.memory.textures;
+		warmInfo.geometries[1] = info.memory.geometries;
+		warmInfo.newPrograms = programsSince(programsBefore);
+	}
+
 	// ── Stage loop ───────────────────────────────────────────────────────
 
 	function nextStage(now) {
@@ -1818,7 +1949,8 @@ export function startSweep(
 			aimEmulator(spec.pose);
 			drawStatus();
 			clock[HOLD] = -1;
-			setPhase(spec.pose === 'mark' ? WAIT_POSE : SETTLE, now);
+			// Every stage waits for its pose (M4 defect S-3), not only B2.
+			setPhase(WAIT_POSE, now);
 			return undefined;
 		}
 	}
@@ -1843,6 +1975,7 @@ export function startSweep(
 		pose[BACK_DRAWN] = 0;
 		stageVisibility = [];
 		programsAtStart = renderer.info.programs.length;
+		programsBefore = renderer.info.programs.slice();
 		heapAtStart = heapUsed();
 		setPhase(MEASURE, now);
 	}
@@ -1866,9 +1999,8 @@ export function startSweep(
 
 	/** What three.js got back as the eye viewports during the stage; for
 	 *  C5 also whether the requested scale took effect. */
-	function describeViewport() {
-		const out = scaler.describe(current.viewportScale);
-		if (current.viewportScale >= 1) return out;
+	/** The full eye viewport [w, h]: R0's read-back, else the snapshot's. */
+	function fullViewport() {
 		let full = null;
 		for (const done of stages)
 			if (done.id === 'R0' && done.viewport) full = done.viewport.readBack[0];
@@ -1878,7 +2010,14 @@ export function startSweep(
 				: [];
 		if (!(full && full[0] > 0) && list[0] && Array.isArray(list[0].viewport))
 			full = [list[0].viewport[2], list[0].viewport[3]];
-		if (!(full && full[0] > 0)) {
+		return full && full[0] > 0 ? full : null;
+	}
+
+	function describeViewport() {
+		const out = scaler.describe(current.viewportScale);
+		if (current.viewportScale >= 1) return out;
+		const full = fullViewport();
+		if (!full) {
 			out.tookEffect = `${NA}: no full-size viewport to compare with`;
 			return out;
 		}
@@ -1938,6 +2077,18 @@ export function startSweep(
 				`the pose was within ${tolerance} degrees of "${current.pose}" in only ${round(inTolerance * 100, 1)} % of the frames`,
 			);
 		if (lost > 0) invalid.push(`the WebGL context was lost ${lost} time(s)`);
+		// M4 defect S-1: a stage that asks for the full viewport must get it.
+		const viewport = describeViewport();
+		const full = current.viewportScale >= 1 ? fullViewport() : null;
+		const got = viewport.readBack[0];
+		if (
+			full &&
+			got[0] > 0 &&
+			(Math.abs(got[0] - full[0]) > 2 || Math.abs(got[1] - full[1]) > 2)
+		)
+			invalid.push(
+				`the eye viewport was ${got[0]} x ${got[1]}, not the full ${full[0]} x ${full[1]}`,
+			);
 		for (const flag of flags) invalid.push(flag);
 		const stepMs =
 			snapshot &&
@@ -2003,13 +2154,15 @@ export function startSweep(
 					? { usedStart: heapAtStart, usedEnd: heapAtEnd }
 					: `${NA}: performance.memory is not exposed`,
 			programsChanged,
+			// M4 defect S-4: what was compiled inside the stage, by name.
+			newPrograms: programsChanged ? programsSince(programsBefore) : [],
 			foveationApplied,
 			visibilityChanges: stageVisibility,
 			contextLost: lost,
 			valid: invalid.length === 0,
 			holds,
 		};
-		record.viewport = describeViewport();
+		record.viewport = viewport;
 		if (current.groups === 2)
 			record.backGroupsDrawnShare =
 				frames > 0 ? round(pose[BACK_DRAWN] / frames, 3) : null;
@@ -2023,7 +2176,10 @@ export function startSweep(
 		stages.push(record);
 
 		if (run === 1 && current.group === 'A') {
-			if (!holds.value && kFail === null) {
+			// Only a VALID stage that misses the rate is the knee; an invalid
+			// one says nothing about the load (M4 defect S-2: an invalid A0
+			// made k_fail 0, and B1 / B2 ran without cells).
+			if (!holds.value && invalid.length === 0 && kFail === null) {
 				kFail = currentK;
 				kneeFound = true;
 			}
@@ -2104,10 +2260,16 @@ export function startSweep(
 		if (current !== null) {
 			if (current.cpuInstances > 0) moveHeroes(now);
 			if (current.groups === 2) cullBack();
+			colourTarget();
 		}
 		const elapsed = now - clock[SINCE];
 		if (phase === PREPARE) {
-			if (!settle.update(now)) return;
+			if (settle.update(now)) startWarm(now);
+		} else if (phase === WARM) {
+			// startWarm's frame and the next ones were drawn un-culled.
+			warmFrames++;
+			if (warmFrames < WARM_FRAMES) return;
+			endWarm();
 			programsAtFirstStage = renderer.info.programs.length;
 			snapshot = collectSnapshot(renderer, {
 				params,
@@ -2127,13 +2289,14 @@ export function startSweep(
 			}
 			nextStage(now);
 		} else if (phase === WAIT_POSE) {
-			if (pose[OFF] <= MARK_TOLERANCE) {
+			const cone = current.pose === 'mark' ? MARK_TOLERANCE : FORWARD_START;
+			if (pose[OFF] <= cone) {
 				if (clock[HOLD] < 0) clock[HOLD] = now;
-				if (now - clock[HOLD] >= MARK_HOLD_MS) setPhase(SETTLE, now);
+				if (now - clock[HOLD] >= POSE_HOLD_MS) setPhase(SETTLE, now);
 			} else {
 				clock[HOLD] = -1;
-				// Nobody looked: the stage runs anyway and comes out invalid.
-				if (elapsed >= MARK_WAIT_MAX_MS) setPhase(SETTLE, now);
+				// Nobody looked: the stage runs anyway and is judged.
+				if (elapsed >= POSE_WAIT_MAX_MS) setPhase(SETTLE, now);
 			}
 		} else if (phase === SETTLE) {
 			if (elapsed >= SETTLE_MS) beginMeasure(now);
@@ -2194,6 +2357,7 @@ export function startSweep(
 			if (phase === IDLE || phase === DONE || phase === FAILED) return;
 			endedEarly = `the session ended while ${PHASES[phase]}${current ? ` (stage ${current.id})` : ''}`;
 			current = null;
+			restoreCulled();
 			if (built) applyStage(IDLE_STAGE, 0);
 			aimEmulator('forward');
 			phase = DONE;
@@ -2295,14 +2459,16 @@ export function startSweep(
 		return false;
 	});
 
-	const stageMs = SETTLE_MS + measureMs;
+	// Every stage waits at least POSE_HOLD_MS for its pose.
+	const stageMs = POSE_HOLD_MS + SETTLE_MS + measureMs;
 	return {
 		ready,
-		/** The longest a complete run takes, the wait for the mark included. */
+		/** The longest a complete run takes when the owner looks where asked;
+		 *  one full wait for a pose (POSE_WAIT_MAX_MS) is included. */
 		expectedMs:
 			plan.length * stageMs +
 			8000 +
-			(plan.some((s) => s.pose === 'mark') ? MARK_WAIT_MAX_MS : 0) +
+			POSE_WAIT_MAX_MS +
 			(Number.isFinite(params.rate) ? RATE_WAIT_MS : 0),
 		state,
 		headline() {
