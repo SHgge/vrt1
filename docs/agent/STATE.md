@@ -48,9 +48,8 @@ Delegated/background, other:
 ## Do not
 
 - Never commit on or push to main; no push at all without the owner's OK (D-001). No local main exists - do not create it.
-- Nothing in src/ beyond the shell before GATE 1 (D-004). src/core/cockpit.js and src/lesson/strings.js are placeholders.
-- No student-facing medical text or number without a FACTS row and biomedical-content-expert review.
-- Never call a headset-only fact verified.
+- Nothing in src/ beyond the shell and dev-only tools before GATE 1 (D-004). No student-facing medical text or number
+  without a FACTS row and biomedical-content-expert review. Never call a headset-only fact verified.
 
 ## Environment notes
 
@@ -59,5 +58,4 @@ Delegated/background, other:
   Live reload is off: reload the page by hand to get a new build.
 - origin = https://github.com/SHgge/vrt1.git (public). No gh CLI; push works (credential.helper osxkeychain).
 - .shots/ is scratch (240 files kept); cited evidence is published to docs/research/evidence/<T-id>/.
-- Custom subagents (.claude/agents/) are loaded at session start; if a session does not list them, brief a general-purpose
-  agent to read and follow the agent file.
+- Custom subagents (.claude/agents/) load at session start; if not listed, brief a general-purpose agent with the agent file.
