@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 00:39 +0800 | HEAD at update: 1b55c85 (+ this commit) | Branch: dev
+Updated: 2026-12-04 00:40 +0800 | HEAD at update: 4f5bf77 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -17,7 +17,7 @@ Wave 2C RUNNING (T-005 step 3), one owner per directory; if one died, relaunch i
   tools/perf.sh, PERF_BUDGET); edits for index.js / scenes come back as instructions.
 - xr-interaction-engineer: dial last-mark + world-fade option, scan / aim-cone target kind, scale rod at the right
   cheek, veil open time (src/core).
-- hemodynamics-sim-engineer: white cells in the forward view for S1-04 (src/sim, S1).
+- sim white-cell assist DONE 25c3252 (wiring queued for lesson-designer in T-005 Notes).
 - cell-lookdev-artist: platelet highlight, near red cells overhead, white cell / wall / haze / shell look, world0 notes
   (src/bio, ART_BIBLE).
 Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 2 prep.
