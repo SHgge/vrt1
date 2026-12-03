@@ -1,7 +1,8 @@
 # PERF BUDGET (owner: quest-render-engineer)
 
 Status: DRAFT for GATE 1 - written 2026-12-03 14:33 +0800; every figure is a hypothesis until the device reports named beside it.
-Status of this file: ALL PARTS WRITTEN (A, B, C, D, E, F, G, H, open points, measurements log) - 2026-12-03 14:33 +0800. No headset value in it is measured.
+Status of this file: ALL PARTS WRITTEN (A-H, open points, measurements log). Revised 2026-12-03 14:54 +0800 after the science review
+(platelet count AB-01, fixed true-density step SH-01), the completed flow note and the sound list (new part E.7). No headset value in it is measured.
 
 NOTHING in this file has been measured on a headset. The read-out tools exist (`?xrinfo=1`, `?fps=1`,
 `bash tools/device-report.sh`, task T-003) but no report from a Quest 3S exists yet. Every number below is therefore one of
@@ -14,8 +15,10 @@ Target device: Meta Quest 3S, Quest Browser, immersive-vr, three.js r165 `WebGLR
 
 Sources: R3 = `docs/research/R3-realtime-techniques-quest.md` (fact-checked; `CL-xx`, `rec n`, `E-R3-xx` are its claim,
 recommendation and experiment ids). R3's own review notes list what a render engineer must treat as hypothesis: this file
-does. R4 = comfort and text rules; R7 = delivery; S1 = `docs/research/S1-kinematic-flow-model.md` (draft; its parts A-H were read at
-14:30 on 2026-12-03, parts I-J were not yet written); ART = `docs/art/ART_BIBLE.md` (draft); SCENES = `docs/lesson/SCENES.md` (draft).
+does. R4 = comfort and text rules; R7 = delivery; S1 = `docs/research/S1-kinematic-flow-model.md` (complete draft, parts
+A-J, committed in 2699670 and under revision after the science review; it supersedes the art bible's thinning figures);
+BIO = `docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md` (science review; AB-01 and SH-01 are its finding ids); SND =
+`docs/audio/SOUND_LIST.md` (part D is its cost part); ART = `docs/art/ART_BIBLE.md` (draft); SCENES = `docs/lesson/SCENES.md` (draft).
 Report field names (`timing.xrFrameTime.p95Ms`, `msaa.path`, ...) are the JSON paths written by `src/dev/xr-info.js`
 (kind `xrinfo`) and `src/dev/fps-hud.js` (kind `fps`).
 
@@ -24,7 +27,7 @@ Report field names (`timing.xrFrameTime.p95Ms`, `msaa.path`, ...) are the JSON p
 1. r165 has no multiview: in a session every visible object is submitted once per eye (CL-01). So every triangle and
    every draw call is paid twice per frame.
 2. This file gives triangles and draw calls BOTH ways, always in this order: `per eye / per frame`, with
-   per frame = 2 x per eye. Example: `182 k / 363 k`.
+   per frame = 2 x per eye. Example: `180 k / 361 k`.
 3. `renderer.info.render.triangles` and `.calls` in a session are PER FRAME (both eye passes added). The device reports
    (`three.info.*`, `render.*`), `tools/audit.sh` in `xr=1` mode and `tools/perf.sh` all print per-frame values. The
    binding limits are therefore the per-frame numbers; the per-eye number is the same limit divided by two, kept because
@@ -99,7 +102,7 @@ everywhere. If the shell run itself misses 1 % of its frames, stop: no budget ca
    candidates are 90 and 72 if listed (80 is not used: nothing in the plan needs it).
 2. For each candidate rate R the sweep gives T_knee(R) = the per-frame triangle count of the last stage of group A that
    HOLDS before the first stage that does not, and T_budget(R) = 0.70 x T_knee(R) (part G.4).
-3. tier(R) = the largest tier whose heaviest state fits: P100 needs T_budget(R) >= 591 k, P50 >= 421 k, P25 >= 283 k
+3. tier(R) = the largest tier whose heaviest state fits: P100 needs T_budget(R) >= 587 k, P50 >= 421 k, P25 >= 283 k
    triangles per frame (the largest per-frame totals of table D.2).
 4. tier_min = the smallest tier that look-dev experiment L-2 (ART part H) accepts as "not a clear tube with a few cells".
    Until L-2 has run, tier_min = P50.
@@ -206,7 +209,7 @@ the red cells would break the count ratio that FACTS and ART E.1 promise (see th
 DECISION: the default population is P50 until the sweep (E-R3-02, run M4 of part G) reports. Reasons:
 
 1. No measurement exists (CL-17). R3's own fact-check says the half-size table must be kept ready because the one web
-   guidance figure may be per frame (CL-38). P100 in Scene 1 is 591 k triangles per frame: twice that figure's upper end.
+   guidance figure may be per frame (CL-38). P100 in Scene 1 is 587 k triangles per frame: twice that figure's upper end.
 2. The one relevant measurement is a warning: un-culled instancing cost a Quest 2 a third of its frame rate (CL-14), and
    this population surrounds the student and is submitted in full (part A, line 4).
 3. Being wrong is not symmetric. A tier can be raised after a good sweep with no rework (the buffers are built for P100
@@ -232,19 +235,34 @@ Building blocks (from ART part D; corrections are marked):
   "about 24 k"; its own parts add to 24.8).
 - Red cells at k = 1: Scene 1: 250 x 288 + 1,200 x 80 + 4,000 x 12 = 72.0 + 96.0 + 48.0 = 216.0. Scenes 2-3:
   150 x 288 + 700 x 80 + 2,500 x 12 = 43.2 + 56.0 + 30.0 = 129.2.
-- Platelets at k = 1: Scene 1: 200 x 48 + 140 x 8 = 10.7. Scenes 2-3: 8.0 (ART's allowance; the ratio gives about 6.6).
+- Platelets at k = 1 (CORRECTED after BIO AB-01): one platelet per 20 red cells (ratio 714.3 : 35.7 : 1, F-015). The
+  near-wall excess moves platelets toward the wall; it does not add any. Scene 1: 5,450 / 20 = 272 (ART had 340, 1 per
+  16), in ART's own split of detailed and simple meshes ( 200 : 140 ): 160 x 48 + 112 x 8 = 7.7 + 0.9 = 8.6 (was 10.7).
+  Scenes 2-3: 3,350 / 20 = 168 (was 210), all on the one 48-triangle mesh that D.4 assumes: 168 x 48 = 8.1 (ART's
+  allowance was 8.0). S1's lane layout realises 268 and 165 and needs fewer triangles (83 x 48 + 185 x 8 = 5.5): the
+  figures here are ceilings.
 - White cells at k = 1: Scene 1: 4 x 320 + 4 x 80 = 1.6. Scenes 2-3: 1.0.
 - Clot at k = 1 (ART D.11): activated platelets 600 x 44 = 26.4; fibrin 3,000 x 10 = 30.0; trapped cells 400 x 80 =
   32.0; passing platelets 250 x 48 = 12.0; sum 100.4. Not scaled: mound 6.0, dark mass 8.0.
-- True-density shell at full size (ART E.3): 310 x 288 + 930 x 80 = 89.3 + 74.4 = 163.7; platelets 60 x 48 = 2.9; white
-  cells 2 x 320 = 0.6; sum 167.2. Backdrop shell 2.0. Check of the cell count: half shell from 0.75 m to 1.11 m =
-  ( 2 pi / 3 ) x ( 1.11^3 - 0.75^3 ) = 2.094 x 0.946 = 1.98 m^3; x 625 = 1,238 cells.
+- True-density shell at full size (ART E.3, S1 D.7): 310 x 288 + 930 x 80 = 89.3 + 74.4 = 163.7; platelets 62 x 48 =
+  3.0 (1,238 / 20); white cells 2 x 320 = 0.6; sum 167.3. Backdrop shell 2.0. Check of the cell count: half shell from
+  0.75 m to 1.11 m = ( 2 pi / 3 ) x ( 1.11^3 - 0.75^3 ) = 2.094 x 0.946 = 1.98 m^3; x 625 = 1,238 cells.
+- Reduced shell (the opening the cockpit shows, 140 x 100 degrees = 4 x asin( sin 70 x sin 50 ) = 3.21 sr = 51 % of the
+  half sphere; S1 D.7): 632 red cells = 158 x 288 + 474 x 80 = 83.4; 32 platelets x 48 = 1.5; 1 white cell 0.3; sum
+  85.2.
+
+What moved with AB-01: only the platelet term. Scene 1: V 228.3 -> 226.2 ( - 2.1 k per eye at k = 1); the working view
+drops by 2 k per eye at P100 and by 1 k at P50 and P25 (rows below). Scenes 2-3: V 138.2 -> 138.3; every Scene 2 and
+Scene 3 row is unchanged at the rounding shown. The clot's own platelet counts (600 activated, 250 passing: ART D.11)
+are cells that have gathered at the wound, not the flowing ratio, and are not touched by AB-01. The 2.1 k freed in
+Scene 1 is not given to anything: P100 now stands 6.5 k per eye under its ceiling.
 
 | State (step) | F | V at k = 1 | P100: per eye / per frame | P50 (default) | P25 | Note |
 |---|---|---|---|---|---|---|
 | S0 lobby (S0-01 to S0-06) | 60.0 = 40 + room 6 + heart 12 + backdrop 2 | 0 | 60 k / 120 k | same | same | accept ART |
-| S1 working view (S1-01 to S1-06, S1-08) | 67.3 = 40 + 24.8 + scan plate 2.5 | 228.3 = 216.0 + 10.7 + 1.6 | 296 k / 591 k | 182 k / 363 k | 125 k / 249 k | ART says 295 k: accept. 4 k under the P100 ceiling: nothing can be added at P100 |
-| S1 true density (S1-07) | 44.5 = 40 + 2.5 + backdrop 2 | 167.2 (full shell) | 212 k / 423 k | <= 182 k / <= 363 k: the shell must be reduced (rule below) | not built: the still picture of S1-07's skip state | ART says 232 k because it keeps the wall (24.8) submitted: CUT, the wall is not submitted while the lever is held |
+| S1 working view (S1-01 to S1-06, S1-08) | 67.3 = 40 + 24.8 + scan plate 2.5 | 226.2 = 216.0 + 8.6 + 1.6 | 294 k / 587 k | 180 k / 361 k | 124 k / 248 k | ART says 295 k with 340 platelets; 293.5 with 272 (AB-01). 6.5 k under the P100 ceiling: still nothing of size can be added at P100 |
+| S1 true density, shell form (S1-07; FIXED step, BIO SH-01) | 44.5 = 40 + 2.5 + backdrop 2 | not scaled by k: full shell 167.3, reduced shell 85.2 | full shell 212 k / 424 k if F1 holds; else reduced shell 130 k / 259 k if F2 holds; else the picture form | reduced shell 130 k / 259 k if F2 holds; else the picture form (the full shell, 212 k, is above the working view of this tier: not allowed) | the picture form (the reduced shell, 130 k, is above the working view of this tier, 124 k) | ART says 232 k because it keeps the wall (24.8) submitted: CUT, wall and flowing meshes are not submitted while the lever is held |
+| S1 true density, picture form (S1-07; the form that always exists) | the working view of the tier, time stopped, plus one resident still on the cockpit screen | - | 294 k / 587 k | 180 k / 361 k | 124 k / 248 k | 0 extra triangles and draws; one texture of 1,024 x 512 (2.67 MiB with mips), rendered at boot from the same shell data (E.2) |
 | S1 calm view | 64.8 = 40 + 24.8 | 0 | 65 k / 130 k | same | same | all cell counts 0 |
 | S2 flow, cut-away closed | 94.2 = 40 + 24.8 + lumen patch 15 + LDL 14.4 | 138.2 = 129.2 + 8 + 1 | 232 k / 465 k | 163 k / 327 k | 129 k / 258 k | - |
 | S2 worst: flow shown, cut-away open (S2-04, end of S2-05 / S2-06) | 141.3 = 94.2 + block 6 + interior 30 + macrophage and foam-cell heroes 11.1 | 138.2 | 280 k / 559 k | 210 k / 421 k | NOT ALLOWED (176 k): at P25 the flow is not submitted while the cut-away is open | ART says 278 k: accept. ART's interior is 22.4 k by its own parts (8 + 4 + 3.6 + 2 + 4.8); 30 is kept as the allowance |
@@ -254,15 +272,41 @@ Building blocks (from ART part D; corrections are marked):
 | S4 treatment room | 89.0 = 40 + room 8 + artery model 20 + tools 5 + stent 2,000 x 8 = 16 | 0 | 89 k / 178 k | same | same | accept ART |
 | S5 debrief | 50.0 = 40 + room 8 + cards 2 | 0 | 50 k / 100 k | same | same | accept ART |
 
-Every state is inside its tier's ceiling: P100 max 296 k per eye (ceiling 300); P50 max 210 k (ceiling 215); P25 max
-141 k (ceiling 150). The P50 ceiling is set by Scene 2's worst state: 2 x ( 141.3 + 0.5 x 138.2 ) = 421 k per frame,
+Every state is inside its tier's ceiling: P100 max 294 k per eye (ceiling 300); P50 max 210 k (ceiling 215); P25 max
+141 k (ceiling 150). The P50 ceiling is set by Scene 2's worst state: 2 x ( 141.3 + 0.5 x 138.3 ) = 421 k per frame,
 rounded up to 430 k.
 
-Rule for the true-density moment (Q-08): it may never be the heaviest state of the lesson. Its triangle count must be
-<= the Scene 1 working view of the tier in force, and it is shown only if sweep group F HOLDS (part G). At P50 that
-leaves 181.5 - 44.5 = 137 k for the shell against 167.2 k as drawn. A shell limited to the solid angle the cockpit
-opening shows (for example 140 x 100 degrees: 4 x asin( sin 70 x sin 50 ) = 3.21 sr = 51 % of the half sphere) holds
-about 630 cells: 158 x 288 + 474 x 80 = 83.4 k, state 130 k / 259 k.
+Rule for the true-density step S1-07 (Q-08; CHANGED by BIO SH-01). The step is a FIXED part of Scene 1 at every tier:
+the thinned working view is approved only together with it. It is never dropped to save frame time; only its FORM is
+chosen, and the choice is made by rule:
+
+| Tier in force | Sweep stage F1 (full shell) | Sweep stage F2 (reduced shell) | What the student is shown in S1-07 |
+|---|---|---|---|
+| P100 | HOLDS | - | full shell: 1,238 red cells, 62 platelets, 2 white cells; 212 k / 424 k |
+| P100 | fails | HOLDS | reduced shell: 632 red cells, 32 platelets, 1 white cell; 130 k / 259 k |
+| P100 | fails | fails | picture form |
+| P50 (default) | not used | HOLDS | reduced shell, 130 k / 259 k |
+| P50 (default) | not used | fails | picture form |
+| P25 | not used | not used | picture form |
+| any tier, before the sweep has run (M4) | - | - | picture form |
+
+- Why the tiers differ: a shell form may never be the heaviest state of Scene 1. Its triangle count must be <= the
+  working view of the tier in force: 293.5 at P100 (full shell 211.8: allowed), 180.4 at P50 (full 211.8: not allowed;
+  reduced 129.7: allowed; the room for the shell is 180.4 - 44.5 = 135.9 k against 167.3 k as drawn), 123.9 at P25
+  (reduced 129.7: not allowed).
+- An F stage "HOLDS" here with the stricter line `missed / frames` < 0.005: a wall of discs at arm's length is the
+  worst place to miss a frame, and the stage's stand-in shader is cheaper than the real one.
+- The picture form is built at EVERY tier, because it is the fallback of the shell and the form the governor steps
+  down to. It is the full shell (1,238 cells, the same placement table and the same materials) rendered once at boot
+  to the canvas and copied to a 1,024 x 512 texture: a cockpit screen at most 40 degrees wide then shows 25.6 texels
+  per degree, above the eye buffer's 18.3. It is therefore the same true-density picture, seen on a screen instead of
+  round the seat; while it shows, time is stopped and the working view stays submitted (0 extra triangles).
+- The shell forms are their own two instanced meshes (the near and the middle cell geometry and programs, no new
+  program), filled at boot from the shipped placement table and ordered near to far. They are not the flowing meshes
+  with their buffers rewritten: no population buffer is written after the build (S1 audit A-16). S1 D.7's "in no
+  particular order" is replaced by this order: it is what keeps the fill near one layer instead of three.
+- The narration and label of the step (F-011, F-013, F-008) are the same in all forms; the wording is the content
+  expert's.
 
 ### D.3 Limits per scene
 
@@ -273,14 +317,14 @@ and `render.*` of the `fps` report. Whether a count can be AFFORDED is decided o
 
 | Limit | S0 | S1 | S2 | S3 | S4 | S5 | Hypothesis source | Measured by |
 |---|---|---|---|---|---|---|---|---|
-| Triangles, default tier P50 | 60 k / 120 k | 182 k / 363 k | 210 k / 421 k | 161 k / 323 k | 89 k / 178 k | 50 k / 100 k | D.2 | `three.info.triangles`, `render.triangles` (per frame) |
-| Triangles, P100 (after the sweep only) | 60 k / 120 k | 296 k / 591 k | 280 k / 559 k | 231 k / 461 k | 89 k / 178 k | 50 k / 100 k | D.2 | same |
-| Triangles, P25 | 60 k / 120 k | 125 k / 249 k | 141 k / 283 k | 136 k / 272 k | 89 k / 178 k | 50 k / 100 k | D.2 | same |
+| Triangles, default tier P50 | 60 k / 120 k | 180 k / 361 k | 210 k / 421 k | 161 k / 323 k | 89 k / 178 k | 50 k / 100 k | D.2 | `three.info.triangles`, `render.triangles` (per frame) |
+| Triangles, P100 (after the sweep only) | 60 k / 120 k | 294 k / 587 k | 280 k / 559 k | 231 k / 461 k | 89 k / 178 k | 50 k / 100 k | D.2 | same |
+| Triangles, P25 | 60 k / 120 k | 124 k / 248 k | 141 k / 283 k | 136 k / 272 k | 89 k / 178 k | 50 k / 100 k | D.2 | same |
 | Draw calls | 37 / 74 | 48 / 96 | 52 / 104 | 47 / 94 | 42 / 84 | 36 / 72 | D.4 | `three.info.calls`, `render.calls` (per frame) |
 | Red-cell instances at P50 (P100) | 0 | 2,725 (5,450) | 1,675 (3,350) | 1,675 (3,350) before the replay; 200 (400) trapped in it | 0 | 0 | D.1 | named `Cell_*` meshes: `count` (audit) |
-| Platelet instances at P50 (P100) | 0 | 170 (340) | 105 (210) | 105 (210) before; 300 + 125 (600 + 250) in the replay | 0 | 0 | D.1; ratio 700 : 36 with the labelled near-wall excess (ART D.2) | same |
+| Platelet instances at P50 (P100) | 0 | 136 (272); 68 at P25 | 84 (168); 42 at P25 | 84 (168) before; 300 + 125 (600 + 250) gathered in the replay | 0 | 0 | one per 20 red cells (F-015; BIO AB-01); the near-wall excess only moves them | same; audit: red : platelets = 20 +/- 1 among the flowing cells |
 | White-cell instances at P50 (P100) | 0 | 4 (8) | 2 (4), plus at most 30 monocytes, macrophages and foam cells (not scaled) | 2 (4) | 0 | 0 | ART D.3, D.8 | same |
-| Other instances | 0 | true-density shell: at most 1,300 in place of the flowing cells | LDL beads 1,500; crystals 300, calcium 100, foam cells 60; droplets 12 | fibrin segments 1,500 (3,000) | stent segments 2,000 | 0 | ART D.7, D.9, D.11, D.13 | same |
+| Other instances | 0 | true-density shell (S1-07, shell forms only): 1,302 or 665 in place of the flowing cells | LDL beads 1,500; crystals 300, calcium 100, foam cells 60; droplets 12 | fibrin segments 1,500 (3,000) | stent segments 2,000 | 0 | ART D.7, D.9, D.11, D.13 | same |
 | Instances moved by the CPU per frame | 0 | 50 | 100 (plus 300 tracer dots at 30 Hz in S2-09 only: S1 C.6) | 300 | 0 (uniforms only) | 0 | rec 7; S1 | `userData.cpuDriven` meshes: `count` (perf.sh); cost: sweep group E |
 | Buffer bytes uploaded per frame, steady state | 0 | 3.2 kB | 6.4 kB | 19.2 kB | 0 | 0 | 64 B per CPU-moved instance (CL-04) | perf.sh upload counters |
 | Texture uploads per frame, steady state | 0 | 0 | 0 | 0 | 0 | 0 | AGENTS.md; R3 Q10 | perf.sh upload counters; DC-011 |
@@ -291,7 +335,7 @@ and `render.*` of the `fps` report. Whether a count can be AFFORDED is decided o
 | Fill: blended layers that can cover the view | 0 (1 during a fade) | same | same | same | same | same | part C note 5 | perf.sh (transparent objects wider than 60 degrees) |
 | Simulation CPU, p95, at 90 Hz | 0 | 0.5 ms | 0.7 ms | 1.0 ms | 0.3 ms | 0 | B.1; S1 H.1 estimates under 0.1 ms in ordinary frames and under 0.3 ms in the worst state (arithmetic, unit cost from R3) | in-page timer around `updateSim`; on the Mac a trend only |
 | JS heap growth per minute, steady state | 0 | 0 | 0 | 0 | 0 | 0 | AGENTS.md (no per-frame allocation) | perf.sh: forced collection before and after 60 s; pass line E.6 |
-| Audio | synthesised, no files (`docs/audio/SOUND_LIST.md`); its cost review is owed separately | | | | | | - | - |
+| Audio | synthesised, no files; 88 nodes built once, at most 8 voices sounding, 2 `PannerNode` in every scene; main thread <= 0.1 ms per frame (part E.7) | | | | | | SND part D | DC-SND-06, DC-SND-13 |
 
 Per-frame upload arithmetic: 50 x 64 B = 3.2 kB; 100 x 64 B = 6.4 kB; 300 x 64 B = 19.2 kB (`DynamicDrawUsage`, one
 update range). Simulation time at 72 Hz is the 90 Hz value x 1.25.
@@ -302,7 +346,8 @@ in the binning pass as well: CL-07); (2) no instance stays in a mesh's `count` t
 hidden instance costs its full triangle count in vertex work; (3) instances submitted per mesh are at most the numbers
 of D.1, whatever the mechanism.
 
-Cost review of S1 part H (its parts A-H were read; all of it is arithmetic and hypothesis, as it says itself):
+Cost review of S1 (complete, parts A-J; part H is its cost part; all of it is arithmetic and hypothesis, as it says
+itself):
 
 - ACCEPTED: S1 H.5 meets the three conditions (uniform array `uPhInv[ 64 ]`; whole-slot windows so that every
   submitted instance draws exactly one cell; clot and LDL sorted by birth time with `count` = number born; counts up to
@@ -323,7 +368,9 @@ Cost review of S1 part H (its parts A-H were read; all of it is arithmetic and h
   about 580 at P50, about 1,100 at P25 in Scene 1; about 480 / 960 / 2,000 in Scenes 2-3 (S1 H.3). At P50 the scan zone
   holds about one red cell per cubic metre. Whether that reads as blood is experiment L-2, and it is the reason
   tier_min exists in rule B.3.
-- NOT a render matter: S1 draws 268 platelets where ART allows 340 (the near-wall excess); the budget covers either.
+- SETTLED by BIO AB-01 (S1 I-14): 272 platelets for 5,450 red cells, 268 as S1's lanes realise them; D.2 is corrected.
+- SETTLED (S1 O-04, H.2): the sweep's `vs=full` shader carries S1's vertex load, item for item (G.2).
+- S1 supersedes the art bible's thinning figures (1 in 47 / 175 / 810): the label reads S1 G.6's formula.
 - OPEN between S1 and ART: S1 puts the eye 1.2 m above the wall (F-150); ART E.1 puts the cockpit floor about 0.5 m
   above the wall, which with a seated eye height of 1.1-1.35 m is 1.6-1.85 m. The scan-zone volume, and so N, depends
   on it (open point 3).
@@ -360,8 +407,9 @@ tier_ceiling_triangles p25 300000
 draws_target 100
 draws_hard 140
 state S0 triangles_p50 120000 draws 74 programs 10 texture_mib 44 geometry_mib 4 cpu_instances 0
-state S1-work triangles_p50 363000 draws 96 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 50
-state S1-density triangles_p50 363000 draws 76 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 0
+state S1-work triangles_p50 361000 draws 96 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 50
+state S1-density triangles_p50 361000 draws 76 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 0
+state S1-density-still triangles_p50 361000 draws 96 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 0
 state S1-calm triangles_p50 130000 draws 72 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 0
 state S2-flow triangles_p50 327000 draws 104 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 100
 state S2-cut triangles_p50 421000 draws 104 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 100
@@ -377,6 +425,11 @@ texture_uploads_per_frame 0
 fullscreen_passes 0
 blended_fullview_layers 1
 heap_growth_kb_per_min 100
+platelets_per_red 0.05
+audio_nodes 88
+audio_panner_nodes 2
+audio_voices_sounding 8
+audio_file_bytes 0
 main_chunk_bytes 1000000
 main_chunk_gzip_bytes 280000
 headset_path_bytes 2000000
@@ -422,8 +475,8 @@ and `dev` (dev URL parameter).
 |---|---|---|
 | Fetch (cached or on a good line), parse and run the main chunk | 1.0 s | `performance.mark` timeline, to be added to the device reports as a `boot` block |
 | Build all geometry of all scenes | 0.5 s | same |
-| Generate all textures (wall pattern 1024 x 1024 x 4 channels is the largest) and lay out the true-density shell | 1.5 s | same; if over, the generator moves to a shader rendered once into a target (R3 Q10 route 3) |
-| Bake the still pictures (Scene 0 dial pictures, strut inset) | 0.5 s | same |
+| Generate all textures (wall pattern 1024 x 1024 x 4 channels is the largest) and place the true-density shell from its shipped table (1,302 x 7 floats = 36 kB; not solved in the headset) | 1.5 s | same; if over, the generator moves to a shader rendered once into a target (R3 Q10 route 3) |
+| Bake the still pictures (Scene 0 dial pictures, strut inset, and the S1-07 true-density picture at every tier) | 0.5 s | same |
 | Compile and link every program, upload every texture, one warm-up render | 1.5 s | same; E-R3-10 |
 | Total, navigation to enabled VR button | 5.0 s | same |
 
@@ -486,7 +539,9 @@ What is known and not known about the browser's own limits:
 - NOT known: any GPU-memory or texture-memory limit of a Quest Browser tab (R3 Q10: not found; the sibling project's
   "256 MB" is Unverifiable there); the JS heap limit; what the browser does under memory pressure (context loss, tab
   reload); whether OVR Metrics "Available memory" describes the tab.
-- The 96 MiB is therefore set by NEED plus 18 %, not by a known limit. It is 1.2 % of the device memory (96 / 8,192).
+- Added with BIO SH-01: the S1-07 picture, 1,024 x 512 with mips = 2.67 MiB, resident from boot at every tier and
+  counted in Scene 1's 24 MiB. Planned total about 82 + 2.7 = about 84 MiB.
+- The 96 MiB is therefore set by NEED plus 14 %, not by a known limit. It is 1.2 % of the device memory (96 / 8,192).
 - Rule: one `webglcontextlost` event or one unexplained tab reload in any device run halves the ceiling to 48 MiB (two
   stills resident, scene textures created and released under the fades) until the cause is found. A context-lost
   counter and `performance.memory` are to be added to the device reports (open point 7).
@@ -528,6 +583,52 @@ animation loop calls:
    the same on the Mac and on the headset; the length of a pause is not, and shows on the headset as `maxMs` far above
    `p95Ms`.
 
+### E.7 Audio: cost review of `docs/audio/SOUND_LIST.md` part D
+
+Verdict: ACCEPTED, with conditions. Everything in SND part D is a hypothesis, as it says; nothing has been run on a
+headset. The design is the cheap one: no files, no decoding, every node built once, sound shaped by parameter
+automation on the audio thread, nothing allocated per frame.
+
+| Item of SND part D | Its figure | Decision | Condition / where it sits in this budget |
+|---|---|---|---|
+| Main thread per frame (D.6): one look-ahead comparison, nine listener writes while a 3D-panned source sounds | under 0.1 ms on average | accepted | no line of its own: inside "lesson logic and UI" of B.1 (0.5 ms at 90 Hz). Limit 0.1 ms per frame, p95 |
+| Scheduling bursts (D.3): about 16 events per beat, sequences "written in one go" | - | accepted with condition 1 | p95 decides, not the average |
+| Graph: 88 nodes (79 + 2 `PannerNode` + 7 `StereoPannerNode`), built once; at most 8 voices sounding | count never changes | accepted as the limit (D.5 block: `audio_nodes 88`, `audio_panner_nodes 2`, `audio_voices_sounding 8`) | a node created after the build is a defect, as a program compiled in the session is |
+| Start-up (D.5, D.6): graph built right after the VR-button click, 10-20 ms | once | accepted with condition 2 | not in the 5.0 s of E.2 (it cannot run before the click) |
+| Audio thread: about 20 active nodes, 2 equal-power panners, 1 compressor | "a few per cent of one core" | accepted as unknown | not frame time, but it shares the processor and the heat budget: condition 6 |
+| Memory: one 4 s mono buffer at 48 kHz | 192,000 x 4 B = 768 kB | accepted with condition 3 | inside the 64 MiB heap line of E.4 |
+| Bytes (D.7): 0 files; 8-12 kB of code | - | accepted | `audio_file_bytes 0`; inside the main-chunk limit of E.1 (today 612 kB of 1,000 kB) |
+| HRTF | dev-only `?hrtf=1` | accepted | never on the student path without a DC-SND-05 result AND a DC-SND-06 run with it on |
+| Watchdog at 4 Hz, listener follows the head | - | accepted | no allocation in either (condition 4) |
+
+Conditions:
+
+1. No more than 64 parameter events are scheduled in one frame (HYPOTHESIS for the size of a burst that stays under
+   0.1 ms). A longer sequence is written over several frames inside its look-ahead. The beat (about 16 events, at most
+   about two beats per second) is far inside this.
+2. The graph build (10-20 ms, more than one frame period) must be over before the first frame of the session is
+   presented, or it is a missed frame at the moment the student enters. The session request takes far longer than
+   20 ms, so building immediately after the request is issued should meet this; the `boot` block of the device reports
+   (open point 7) gets `audioGraphMs` and the time from the click to the first XR frame. The noise samples are filled
+   at page load (E.2's texture-generation second covers their few milliseconds).
+3. The noise table is a `Float32Array`, not a plain array (192,000 numbers in a plain array are 1.5 MB or more of
+   heap), copied once into the `AudioBuffer`.
+4. Per frame the engine reads the audio clock through `currentTime` only. `getOutputTimestamp()` returns a new object
+   on each call and is not used in the frame loop; `outputLatency` is read once per second at most. Listener and
+   panner positions are written with direct `.value` assignments from scratch vectors (as SND D.3 and D.4 say).
+   `tools/perf.sh` runs its heap-growth check with the sound unlocked and playing.
+5. The beat clock (SND D.3) is owned by the audio engine and read by the gauge and the simulation. `currentTime`
+   advances in steps of one render quantum (128 samples = 2.7 ms at 48 kHz), so the phase used for drawing is
+   extrapolated with the frame time between steps; no sound timing ever depends on a timer or on the frame rate.
+6. Measured by DC-SND-06 (three one-minute runs: sound off, sound on, `?audiostress=1`) with `?fps=1` reports. Pass
+   line of THIS file, replacing "average changes by less than 0.2 ms": the sound-on run HOLDS (B.2) whenever the
+   sound-off run does, its `p95Ms` is at most 0.2 ms above it, and its `missed / frames` is not higher by more than
+   0.002. DC-SND-13 (28 minutes) is the heat check: its later `fps` reports must not be worse than the first by more
+   than the drift line of G.4 line 9. If either fails, the order of cuts is SND's own: the two `PannerNode` become a
+   hand-computed stereo pan, then the pad and the far bed go; the governor of B.4 never touches sound.
+
+Not reviewed here: loudness, mix and content (SND parts A-C, E-G), which are not cost.
+
 ## F. Fallback ladder
 
 Principle: content honesty outranks looks. A step that changes what a label says changes the label in the same frame;
@@ -542,7 +643,7 @@ decided before release from the sweep.
 | 2 | Far tier: trim inside the haze (count down, most hazed first), then haze end 20 m -> 16 m -> 12 m with the far tier's outer limit and the flow slab (S1 B.3) following | run-time (trim), covered moments (haze distance) | vertex-bound | the haze stands closer; fewer far flecks | none IF the label's N is defined on the near and middle tiers (ART E.1's preference); otherwise N is recomputed. Audit: no instance outside the haze range |
 | 3 | Near-tier radius 3 m -> 2 m: cells 2-3 m away use the 80-triangle mesh | design, or a covered moment | vertex-bound | a ten-sided outline on cells 2-3 m away (0.156 m at 2 m = 4.5 degrees, about 80 px) | ART D.1 "wrong if" (edge-on dumbbell) re-checked on that mesh; E-R3-04. Saves at P50, with the full-detail window of S1 shortened from 3 to 2 slots per near lane (S1 H.4): 41 of 123 near cells x ( 288 - 80 ) = 8.5 k per eye; small, so it is taken only together with step 2 |
 | 4 | Population tier P100 -> P50 -> tier_min: every cell class and the clot by the same k | run-time, at covered moments | still missing frames | fewer cells of every kind; white cells 8 -> 4 -> 2 in Scene 1 (the scanner arrow ends the search) | "1 of N" doubles with each halving, computed from the counts actually submitted (FACTS FN-08 must be a formula). True-density moment: full shell -> reduced shell -> still picture. Audit: count ratio unchanged |
-| 5 | Scene-specific cuts that SCENES already words honestly: S1-07 as the still picture; cut-away only while the flow is hidden; LDL beads 1,500 -> 750 | design or covered moment | one state is the only one over | as described | S1-07 skip-state text; "blood flow hidden" note; the "enlarged" label is unchanged |
+| 5 | Scene-specific cuts that SCENES already words honestly: S1-07 in its picture form instead of a shell form (the step itself is never dropped: BIO SH-01); cut-away only while the flow is hidden; LDL beads 1,500 -> 750 | design or covered moment | one state is the only one over | as described | S1-07 keeps its narration and label in either form; "blood flow hidden" note; the "enlarged" label is unchanged |
 | 6 | Frame rate 90 -> 72 (`updateTargetFrameRate( 72 )`) | boot (rule B.3) or the governor's last step, under a fade, once | the tier_min population does not hold 90 | slightly less smooth motion | nothing on screen (motion is in seconds); every ms line of part B switches column |
 | 7 | MSAA off (`antialias: false`; r165 has no 2x) | boot only (a context attribute) | `msaa.path` is `blit`, the remedy failed, and run M7 shows the tier holds only without MSAA | crawling edges on every cell and thread; alpha-to-coverage edges become hard | the flap edge and the cut-away wipe use ART's swap fallback; no label |
 | 8 | Framebuffer scale 1.0 -> 0.9 | boot only | fragment-bound after step 1 | everything softer: 18.3 -> 16.5 px per degree; fragments x 0.81 | UI_RULES text sizes re-checked (the 1.0 degree floor suffers first, R4 Q9); DC-005 again |
@@ -600,10 +701,12 @@ Added by the sweep, all created and compiled BEFORE the VR button is enabled:
 - Motion and vertex load (`vs=full`, the default): stateless, in the vertex shader, from ONE travel uniform (rec 2):
   travel along s with wrap inside the mesh's own region, a tumble about a per-instance axis, and the arithmetic S1 H.2
   lists for the real lane chunk: one `fract` and one `floor`, a three-round 32-bit integer mix, two sine-cosine pairs,
-  a rotation of position and normal, a bend term, and two reads of a 64-entry uniform float array with an
+  a rotation of position and normal, a bend term, one cosine (the hull height), and two reads of a 64-entry uniform float array with an
   interpolation and one square root. Speed about 0.2 m/s at 3 m: slow, the sweep must not be a comfort test. One `vec4`
   attribute per instance beside the instance matrix. `highp` in the vertex shader. `vs=lite` (stage C4 only): the
-  instance transform and the travel along s, nothing else.
+  instance transform and the travel along s, nothing else. CHECKED against S1 H.2 and its request O-04 (two
+  sine-cosine pairs, a three-round integer mix, a 64-entry uniform-array look-up per vertex): `vs=full` contains each
+  of them and the rest of S1's list; the two documents agree. If S1's chunk changes in revision, this list follows it.
 - Material `shade=full`: one opaque `ShaderMaterial` doing the work the real cell shader will do, as far as it is known:
   one lamp with range fall-off, hemisphere fill, wrap diffuse, rim term, a thickness tint from a per-vertex attribute,
   a back-light term, and the radial linear fog of part C. No textures. Material `shade=flat`: unlit, no fog, same
@@ -623,7 +726,7 @@ Stages. Each stage = 2 s settle (discarded) + 15 s measured. The frame-interval 
 Triangles per frame at stage k (ARITHMETIC): cells 2 x 216 k x k = 432 k x k; shell with both controllers about 24 k
 (SHELL) + wall 2 x 25 k = 50 k; sum about 74 k + 432 k x k. The k values are chosen so that each tier threshold of rule
 B.3 sits just under one stage: P25 needs T_knee >= 283 / 0.70 = 404 k (stage k = 0.8: 420 k); P50 needs 421 / 0.70 =
-601 k (k = 1.25: 614 k); P100 needs 591 / 0.70 = 844 k (k = 1.8: 852 k).
+601 k (k = 1.25: 614 k); P100 needs 587 / 0.70 = 839 k (k = 1.8: 852 k).
 
 Run 1 (`?dev=sweep`), 13 stages x 17 s = 221 s = 3.7 min:
 
@@ -663,8 +766,8 @@ Run 2 (`?dev=sweep&run=2`), 12 stages x 17 s = 204 s = 3.4 min. k_ref = `k` from
 | D2 | 0.5 | + 200 such meshes (+ 400 draws per frame) | c_draw |
 | E1 | 0.5 | + 300 instances of the 288-triangle mesh moved by the CPU each frame (`DynamicDrawUsage`, one update range) | c_hero |
 | E2 | 0.5 | + 1,000 such instances | c_hero |
-| F1 | 0 | flowing tiers and the wall not drawn; a STATIC shell of 1,240 discs (310 x 288 + 930 x 80 triangles) at 0.75-1.11 m in the forward half sphere, ordered near to far, plus the backdrop shell | the true-density moment as ART E.3 draws it (worst overdraw case) |
-| F2 | 0 | the same, limited to 140 x 100 degrees: 632 discs (158 x 288 + 474 x 80) | the reduced shell of D.2 |
+| F1 | 0 | flowing tiers and the wall not drawn; a STATIC shell of 1,240 discs (310 x 288 + 930 x 80 triangles) at 0.75-1.11 m in the forward half sphere, ordered near to far, plus 62 platelet and 2 white-cell stand-ins and the backdrop shell | the FULL shell form of S1-07 (worst overdraw case); decides the form at P100 only |
+| F2 | 0 | the same, limited to 140 x 100 degrees: 632 discs (158 x 288 + 474 x 80) and 33 stand-ins | the REDUCED shell form of S1-07; decides the form at P100 (when F1 fails) and at P50 |
 
 Options: `rate=72` requests `updateTargetFrameRate( 72 )` before the first stage (and the report shows whether it was
 honoured); `only=tiers` runs A3, A5, A7 alone (51 s); `scale=<s>` sets the framebuffer scale before the session is
@@ -699,10 +802,10 @@ One cumulative report is POSTed after every stage (a run that dies keeps what it
 3. T_budget( R ) = 0.70 x T_knee( R ). The 0.30 margin covers three things nobody has measured: the real shaders against
    the stand-in, heat over a 25-minute lesson (stage G covers 3.5 minutes), and head poses other than "forward".
 4. Tier: rule B.3 lines 3-6. Equivalent form per state: k_max = ( T_budget / 2 - F ) / V with F and V from D.2 (S1
-   working 67.3 / 228.3; S2 worst 141.3 / 138.2; S3 before the replay 92.3 / 138.2; S3 replay 110.8 / 100.4); the
+   working 67.3 / 226.2; S2 worst 141.3 / 138.3; S3 before the replay 92.3 / 138.3; S3 replay 110.8 / 100.4); the
    lesson's k is the largest of 1, 0.5, 0.25 that is <= the smallest k_max. Worked example (invented input, to show the
-   rule): A5 holds and A6 does not -> T_knee = 614 k -> T_budget = 430 k -> k_max = ( 215 - 141.3 ) / 138.2 = 0.53 for
-   S2 worst, ( 215 - 67.3 ) / 228.3 = 0.65 for S1 -> tier P50.
+   rule): A5 holds and A6 does not -> T_knee = 614 k -> T_budget = 430 k -> k_max = ( 215 - 141.3 ) / 138.3 = 0.53 for
+   S2 worst, ( 215 - 67.3 ) / 226.2 = 0.65 for S1 -> tier P50.
 5. Draw calls: c_draw = ( cpu( D2 ) - cpu( D1 ) ) / ( calls( D2 ) - calls( D1 ) ), with `cpu.p50Ms` (or `meanMs`, see
    G.3). Limit per frame = calls( R1 ) + floor( ( 0.18 x P - cpu( R1 ) ) / c_draw ), capped at 200. cpu( R1 ) contains
    the shell's input handling as well as three.js, so the result errs low. If cpu( D2 ) - cpu( D1 ) is below 0.05 ms or
@@ -711,8 +814,10 @@ One cumulative report is POSTed after every stage (a run that dies keeps what it
 6. Instances moved by the CPU: c_hero = ( cpu( E2 ) - cpu( E1 ) ) / 700. Maximum = floor( 0.6 ms / c_hero ), capped at
    1,000; 0.6 ms is the part of the 1.0 ms simulation line (90 Hz) given to instance writes, the rest being the travel
    variable, captures and the table. The 50 / 100 / 300 of D.3 are re-cut only if the maximum is below 300.
-7. True-density moment (S1-07): the full shell of ART E.3 only if F1 HOLDS and the tier is P100; the reduced shell if
-   F2 HOLDS; otherwise the still picture of S1-07's skip state. The triangle rule of D.2 applies as well.
+7. True-density step S1-07 (always shown; only the form is decided): the table of D.2. Full shell if the tier is P100
+   and F1 HOLDS; reduced shell if the tier is P100 or P50 and F2 HOLDS; the picture form in every other case, at P25,
+   and for as long as M4 has not run. An F stage holds with `missed / frames` < 0.005. The report prints the chosen
+   form beside the tier.
 8. What the load is bound by, read at k_fail / k_ref:
    - vertex-bound: B1 or B2 HOLDS, or halves `missed / frames` against the A stage of the same k, while C2 does not;
    - fragment-bound: C2 or C3 HOLDS, or halves `missed / frames` against R0, while B1 does not;
@@ -760,12 +865,12 @@ Purpose: the gate every scene change passes on the Mac. It checks COUNTS against
   [--no-fail]`. Default: all states, the default tier of D.5, 20 s per state, the dev build.
 - Inputs: (1) the block between the two `perf-budget` comment markers of D.5 (begin and end; they appear nowhere else in this file), parsed line
   by line (a missing key is a FAIL, not a default); (2) the page in emulated XR (`xr=1`), driven like `tools/shot.sh`,
-  put into a named state by a dev preset: `S0`, `S1-work`, `S1-density`, `S1-calm`, `S2-flow`, `S2-cut`, `S2-lapse`,
+  put into a named state by a dev preset: `S0`, `S1-work`, `S1-density`, `S1-density-still`, `S1-calm`, `S2-flow`, `S2-cut`, `S2-lapse`,
   `S3-pre`, `S3-replay`, `S4`, `S5`; until scenes exist the only state is `shell`, reported as INFO; (3) with `--prod`,
   the output folder of `npm run build:prod`.
 - Measured per state, after a 3 s settle, over the window: `render.calls` and `render.triangles` per frame (maximum
   over the window); programs (value, and that it did not change); geometry and texture counts and ledger bytes;
-  instances per class from the named instanced meshes, and the count ratio red : platelet : white against D.3; instances
+  instances per class from the named instanced meshes, and the count ratio red : platelet : white against D.3 (`platelets_per_red` +/- 5 %); instances
   on meshes marked `userData.cpuDriven`; GL upload counters per frame (`texImage2D`, `texSubImage2D`, `bufferData`,
   `bufferSubData`: calls and bytes); heap growth between two forced collections; render targets used other than the XR
   target; transparent objects wider than 60 degrees from the seat; the forbidden features of G.5; the per-instance
@@ -805,10 +910,11 @@ None of these has been observed: they are ranked by what R3's sources and the r1
    FACTS FN-08, F-148), because the tier and the governor change N: about 290 / 580 / 1,100 in Scene 1 at P100 / P50 /
    P25. ART's figures (1 in 47, 175, 810, from R3 Q2 2d) are superseded (art review, finding 6). The wording, and
    whether N may differ between Scene 1 and Scenes 2-3, are biomedical-content-expert decisions.
-3. S1 parts A-H meet this file's three conditions (D.3). Still open: its parts I-J were not written when it was read;
-   S1 and ART disagree on the eye's height above the wall (1.2 m against about 1.6-1.85 m), which changes the scan-zone
-   volume and N; whether the "trains" of three cells per near lane (S1 G.2) are noticed is a screenshot and headset
-   check of S1.
+3. S1 (complete, parts A-J, under revision after the science review) meets this file's three conditions (D.3) and its
+   requests are taken up (platelets: D.2; stand-in vertex load: G.2). Still open: S1 and ART disagree on the eye's
+   height above the wall (1.2 m against about 1.6-1.85 m), which changes the scan-zone volume and N; whether the
+   "trains" of three cells per near lane (S1 G.2) are noticed is a screenshot and headset check of S1. If the revision
+   changes S1's counts or its vertex chunk, D.2 and the `vs=full` list follow it.
 4. Controller models: about 20 draws per eye and 6.5-9 k triangles per eye (SHELL). The common allowance of 8 draws
    needs merged meshes or a procedural handle (xr-interaction-engineer), and the models must be loaded before the
    session (H-12), or their programs compile in the headset.
@@ -826,8 +932,7 @@ None of these has been observed: they are ranked by what R3's sources and the r1
    detector is the context-lost counter.
 10. `docs/agent/UI_RULES.md` part C (canvas rules) should adopt E.5 (one writer: xr-interaction-engineer); the render
     review of UI_RULES is owed.
-11. `docs/audio/SOUND_LIST.md`: its main-thread cost (DC-SND rows) is outside the 4.0 ms split until reviewed; the
-    working assumption is that synthesis runs on the audio thread and costs the main thread under 0.1 ms per frame.
+11. Sound: the cost review is in E.7 (accepted with six conditions). Its figures wait for DC-SND-06 and DC-SND-13.
 12. Changes to `src/render/renderer.js` and `src/index.js` that part C implies, all after GATE 1: foveation 0.5 / 0 by
     scene (today 1.0), `CustomToneMapping` from boot (today `NoToneMapping`), `scene.background = null` with a black
     clear, the fog patch, camera far 60 (today 200), the frame-rate request (H-08), the governor.
