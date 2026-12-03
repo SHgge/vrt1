@@ -39,7 +39,7 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
 
 - [x] 0 Main session: generic dev-scene loader (`?dev=<name>` -> `src/dev/scene-<name>.js`), scene options through
       `params.query`, session button held until the scene is built — commit: 6168935, 8e76f13
-- [ ] 1 Wave 2A, in parallel (one owner per directory, each with a dev scene and its audits, emulator-verified):
+- [x] 1 Wave 2A, in parallel (one owner per directory, each with a dev scene and its audits, emulator-verified):
       1a [x] DONE ab71b27 - lesson-designer: bundled OFL Cyrillic font (H-02, licence row) with measured metrics; `src/ui` canvas text and
          the C.2a layouts (panel, caption, label strip, control bar, figure page); strings generator; `?dev=text` = the
          text ladder of DC-UI-01 (first device check).
@@ -47,7 +47,7 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
          = DC-R4-01 (5,000x / 3,000x / 1,000x selectable) with placeholder or real cells.
       1c [x] DONE e07755b - cell-lookdev-artist: `src/bio` red cell, platelet, white cells of Scene 1, wall/endothelium, haze, the full
          true-density shell and its picture form; `?dev=cells` lookdev with the reference sheet.
-      1d xr-interaction-engineer: `src/core` cockpit to ART_BIBLE D.14 / UI_RULES zones, aim-press-hold input, haptics,
+      1d [x] DONE 480a7e7 - xr-interaction-engineer: `src/core` cockpit to ART_BIBLE D.14 / UI_RULES zones, aim-press-hold input, haptics,
          session state + calm view, magnification dial (UI-11), control bar behaviour; `?dev=cockpit`.
       1e [x] DONE 40eb38b - quest-render-engineer: `src/render` renderer per PERF_BUDGET, tier + governor, session warm-up (E.3),
          `tools/perf.sh`; budget audits.
@@ -64,6 +64,11 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
 <filled as steps finish>
 
 ## Notes for the next agent
+
+- Decided (UI_RULES J.10 ruling 8): the SESSION STATE owns `monitorLive`; heartbeat rests go through
+  `setHeartbeatRest(reason, on)`; the audio engine mirrors it (supersedes the 1f note that the monitor reads the engine).
+- 1d open points routed: cells cut through the UI shell at 1.16-1.25 m (sim keep-out), wall shows under the hull when
+  the eye is above 1.20 m (bio hole), «Алгасах» plate 216.2 of 210.2 mm (lesson-designer, 2B), Cockpit_Monitor (xr).
 
 - 1f wiring for 2B (src/index.js): `prepareAudio(); installAudioUnlock(document); bindSessionState(sessionState);
   setListener(camera)`; `sessionstart -> startAudioSession`; per frame after `updateSessionState()`: `updateAudio()`;

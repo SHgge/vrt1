@@ -1,27 +1,24 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 19:59 +0800 | HEAD at update: c0153f8 (+ this commit) | Branch: dev
+Updated: 2026-12-03 20:01 +0800 | HEAD at update: 9a6e1ad (+ this commit) | Branch: dev
 
 ## Now
 
 Phase: 2 (vertical slice: Scene 0 + Scene 1) - APPROVED at GATE 1 (D-012, owner "continue" on 2026-12-03).
-Active task: docs/agent/tasks/T-005-phase2-vertical-slice.md (step 0 done: generic dev-scene loader; step 1 = Wave 2A).
+Active task: docs/agent/tasks/T-005-phase2-vertical-slice.md (steps 0-1 DONE: Wave 2A all committed; step 2 = Wave 2B).
 Closed for review: T-003 (device read-out tools), T-004 (Phase 1 content lock); GATE 1 summary docs/agent/GATE1.md.
-Delegated/background (all Opus; Fable out of quota until 2026-12-09) - Wave 2A, one owner per directory, each with its
-own dev scene src/dev/scene-<name>.js; nobody edits src/dev/boot.js or params.js; only quest-render-engineer may touch
-src/index.js (renderer set-up, warm-up). If one is not running and its files are half done: relaunch that owner (opus)
-with T-005 step 1x and tell it to CONTINUE from disk.
-- 1a lesson-designer: DONE, committed ab71b27 (Inter 4.1 OFL, src/ui layouts, strings from SCRIPT, ?dev=text = DC-021).
-  Open: label-strip row 1 is 622.7 of 608.4 mm with a four-digit N (P25 only) - routed to xr (UI_RULES owner).
-- 1b sim: DONE a49beec; ?dev=flowcomfort b258d1d = DC-022 (DC-R4-01) for the owner.
-- 1c bio: DONE e07755b (?dev=cells); look first-pass (white cell, wall), L-experiments owed.
-- 1d xr-interaction-engineer: src/core cockpit, input, haptics, session state, calm, dial, control bar; ?dev=cockpit.
-- 1e render: DONE 40eb38b (tier, governor, fog, warm-up, perf.sh). API in T-005 notes.
-- 1f sound-designer: DONE, committed db36b46 (engine, ?dev=audio). Wiring notes in T-005.
+Delegated/background (all Opus; Fable out of quota until 2026-12-09). If one is not running and its files are half
+done: relaunch that owner (opus) with the T-005 step and tell it to CONTINUE from disk.
+- Wave 2A DONE and committed: ui ab71b27, sim a49beec + flowcomfort b258d1d, bio e07755b, render 40eb38b, audio db36b46,
+  core 480a7e7, UI_RULES J.10 9a6e1ad. Dev scenes: ?dev=text (DC-021), flowcomfort (DC-022), cells, cockpit, audio, budget.
+- Wave 2B RUNNING: lesson-designer - step engine, src/scenes/scene0.js + scene1.js, src/index.js wiring, ?dev=play
+  (edits src/lesson, src/scenes, src/ui, src/index.js, src/dev/scene-play.js).
+- Small follow-ups RUNNING (own dirs only): xr Cockpit_Monitor + shell/console + hullHeight import (src/core); sim UI
+  keep-out + createScene1Flow (src/sim); artist wall hole under the hull (src/bio); sound monitorLive mirror + SOUND_LIST.
 
 ## Uncommitted work expected
 
-- Why uncommitted: only xr-interaction-engineer (src/core, scene-cockpit, UI_RULES strip fix) is still writing.
+- Why uncommitted: the running agents above are mid-edit; commit each set after its hand-back + green check.sh.
 - Safety snapshot of the whole working tree (no branch, working tree untouched): refs/wip/20261203-195101 (5dab1a3).
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
