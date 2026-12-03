@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 17:06 +0800 | HEAD at update: 1b658cf (+ this commit) | Branch: dev
+Updated: 2026-12-03 17:06 +0800 | HEAD at update: 7f902e3 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -17,7 +17,7 @@ and the routed asks in the T-004 notes.
 - cell-lookdev-artist: ART_BIBLE (eye 1.20 m, 15.2 px/deg table, cover 25 %, PAUSED "needle", nearer forms, strip 1280x128).
 - hemodynamics-sim-engineer: S1 (eye 1.20 m, N, no hover, forward table, S3-05 replay, strip-fit constants).
 - quest-render-engineer (resumed): PERF_BUDGET E.4 / E.5 / E.7 / fallback 8 / M6 / D.2 stale items.
-- DONE since 17:03: SCENES caption marks (f14f354); D-011, DEVICE_CHECKS index, AGENTS.md, BACKLOG H-02/H-03 (1b658cf).
+- DONE since 17:03: SCENES marks f14f354; D-011 etc. 1b658cf; S1 869c723; ART_BIBLE + PERF first pass 7f902e3. Resumed for small cross-asks (one paragraph each): lesson-designer (S2-05/06 window block, S2-04 fade, X-23, S3-03), xr (UI-31 foot = drawn size over real size), sim (ridge vs cheeks, Scene 3 slope station), artist, quest-render-engineer.
 
 ## Uncommitted work expected
 
