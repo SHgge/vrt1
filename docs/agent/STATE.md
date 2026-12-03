@@ -9,7 +9,7 @@ Active tasks: T-002 -> docs/agent/tasks/T-002-phase1-research-wave-a.md (researc
 T-003 -> docs/agent/tasks/T-003-device-readout-tools.md (dev-only ?xrinfo=1 + report channel; quest-render-engineer building)
 T-004 -> docs/agent/tasks/T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents)
 Research reports (docs/research/): FACT-CHECKED: R1, R2, R3, R4, R6. Fact-check running (independent realism-researcher,
-REFUTE, verdict column being filled): R5-comparable-products.md, R7-classroom-delivery.md. An investigated report without verdicts and with no agent running = relaunch its fact-check.
+REFUTE): R5-comparable-products.md, R7-classroom-delivery.md. Investigated, no verdicts, no agent running = relaunch.
 Delegated/background, other:
 - biomedical-content-expert on T-004 step 1: writes docs/content/FACTS.md from R1 + R2 (only that file).
 - biomedical-content-expert (a second one) on T-004 step 2a: docs/content/GLOSSARY.md from R6 (only that file).
@@ -48,7 +48,7 @@ Delegated/background, other:
 ## Do not
 
 - Never commit on or push to main; no push at all without the owner's OK (D-001). No local main exists - do not create it.
-- Nothing in src/ beyond the shell and dev-only tools before GATE 1 (D-004). No student-facing medical text or number
+  Nothing in src/ beyond the shell and dev-only tools before GATE 1 (D-004). No student-facing medical text or number
   without a FACTS row and biomedical-content-expert review. Never call a headset-only fact verified.
 
 ## Environment notes
