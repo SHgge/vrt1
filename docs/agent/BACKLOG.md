@@ -32,7 +32,7 @@ Source = the "Decisions needed from the owner" list of each fact-checked report 
 | Q-11 | Contracted clot with polyhedral red cells (R1-4) | Include as one time-lapse step WITHOUT a duration, only if biomedical review agrees; else fresh clot only | biomedical review (FACTS) |
 | Q-12 | Glycocalyx (R1-5) | Omit from the scene; one line in the teacher guide | - |
 | Q-13 | Which artery (R2 D-a) | Left anterior descending (LAD), named on screen | GATE 1 |
-| Q-14 | Time presentation and the heartbeat (R2 D-b, R4-8, R4-9) | Time dial; near the seat steady (mean) flow at a provisional 5,000x slower; heartbeat carried by sound and a cockpit gauge, a mild labelled surge only in the distant core | device DC-R4-01 at 10,000x / 3,000x / 1,000x |
+| Q-14 | Time presentation and the heartbeat (R2 D-b, R4-8, R4-9) | Time dial; near the seat steady (mean) flow at a provisional 5,000x slower; heartbeat carried by sound and the patient monitor only; the distant-core surge is REMOVED (science review C-06, 2026-12-03: it may never be switched on) | device DC-R4-01 at 10,000x / 3,000x / 1,000x |
 | Q-15 | Near-wall behaviours (R2 D-c) | No clear plasma band and no rolling on healthy wall; KEEP a mild labelled platelet excess near the wall (1.2-1.5x) and 10-30% fewer red cells there. Arteriole side-trip: not in the first build | GATE 1 |
 | Q-16 | Scene 3 title and clock (R2 D-e) | Rename from "The 60 seconds" to a neutral title ("From crack to clot", Mongolian wording in SCRIPT); labelled replay; muscle counter starts after about 20 minutes and runs for hours | GATE 1 |
 | Q-17 | Mild-stenosis sentence (R2 D-f) | Use the R2 Q10 part B wording with the two fact-check adjustments | biomedical review (FACTS) |

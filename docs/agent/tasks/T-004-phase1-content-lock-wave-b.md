@@ -86,6 +86,13 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
   - PERF_BUDGET E.7 cut order versus SOUND_LIST D.6 (pools and modulators first, the far bed last).
   - Eye height above the wall: S1 1.2 m, ART_BIBLE about 1.6-1.85 m, UI_RULES design eye 1.20 m (changes the label N).
   - Render review finding 2 still quotes 340 platelets; superseded by the science review (272).
+  - S1 (revised) versus SCENES S3-05: one replay factor with a 4 s fall of the flow bar needs a 12 s stage ("next" live
+    after 18 s) while SCENES counts 2 s + 8 s in a 30 s step; the replay factor is then 47, not the "about 35x" of the
+    science review's amendment 3 (the label reads the computed factor). S1's new clot closure curve (open diameter
+    shrinking at a constant rate between 7.6 and 17 min) is authored and has not been seen by the science reviewer.
+  - S1 versus ART_BIBLE: blood passing beneath a hovering seat is not compatible with the approved hull rule (C-07); a
+    "hover" can only be a taller hull. With the eye at 1.70 m, 3,000x no longer meets RC-05 (5,000x still does).
+  - The picture form of S1-07 compresses about 140 degrees onto a 40-degree screen: it needs a scale mark (S1 O-11).
 
 - Ministry of Health guideline «Зүрхний шигдээсийн оношилгоо, эмчилгээний заавар» (reported: order А/238, 2025-06-12):
   https://moh.gov.mn/uploads/files/34417ee9f0cca3469e215dcf97b0972068c40464.pdf - a scanned PDF without a text layer.
