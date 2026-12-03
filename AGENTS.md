@@ -5,7 +5,8 @@ Read this whole file, then `docs/agent/STATE.md`, before changing anything.
 
 ## What this is
 
-A WebXR biology lesson for Mongolian school students (EBS, grade 8–9) that fits one 45-minute class: inside a coronary artery,
+A WebXR biology lesson for Mongolian school students (EBS, grade 8–9; curriculum objective of grade 9) that fits one
+40-minute class (at most 30 minutes in the headset): inside a coronary artery,
 students see how blood really flows, how a fatty plaque grows over decades, how a ruptured plaque becomes a clot that causes a
 heart attack, and how a catheter and stent reopen the artery. The lesson concept is `docs/CONCEPT.md`; the master brief is
 `MASTER_PROMPT.md`.
@@ -111,9 +112,12 @@ camera or the world) → main session commits.
 ## Comfort and classroom rules (non-negotiable)
 
 - The student is seated or standing still inside a cockpit whose frame never moves. No artificial locomotion.
-- Scale changes use a fade or a scale transition anchored on the student, never a flight. The camera never rolls or turns by itself.
-- Fast-moving content stays in the periphery or behind the cockpit glass; optional comfort vignette.
-- Every scene always shows "Back to menu" and "Skip step"; every step completes only by a deliberate student action.
+- Scale and scene changes are world fades with the cockpit still and visible: never a flight, never a visible zoom. The
+  camera never rolls or turns by itself.
+- Moving cells are slow and sparse in front of a stationary wall (limits RC-05 / RC-06 of `docs/agent/UI_RULES.md`); fast
+  content appears only hazed or on a cockpit screen. No vignette. A one-press "Calm view" stops all motion in every scene.
+- Every scene always shows "Back to menu", "Calm view" and "Skip step"; every step completes only by a deliberate student
+  action. There is no remote teacher control (no server): the teacher uses link presets, spoken commands and the teacher page.
 - Text: minimum angular size and contrast as defined in `docs/agent/UI_RULES.md`; legible for a seated child (eye height ~1.1–1.35 m).
 - No gore. The rupture and the clot are scientific, not frightening. Scene 3 can be skipped by the teacher.
 

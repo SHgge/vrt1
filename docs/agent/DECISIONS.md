@@ -113,3 +113,21 @@ Why: D-008 forbids non-blocking questions; Wave B cannot be written without a ch
 Consequences: None of these is an owner decision yet. GATE 1 presents the list; anything the owner changes there is a
 change request against the Wave B documents. Provisional values that only a headset can settle (slow-motion factor near the
 seat, density headroom, legibility) are marked provisional in the documents and queued in `docs/agent/DEVICE_CHECKS.md`.
+
+## D-010 Comfort rules of AGENTS.md follow the fact-checked research (fade only, no vignette, calm view, no remote teacher control)
+
+Date: 2026-12-03
+By: main session under D-008 / D-009 (not an owner statement; presented at GATE 1).
+Decision: The "Comfort and classroom rules" of `AGENTS.md` were reworded to agree with `docs/agent/UI_RULES.md` (from R4,
+fact-checked): scale and scene changes are world fades only (the old text allowed "a scale transition", which reads as a
+visible zoom); moving cells are slow and sparse in front of a stationary wall instead of "fast content in the periphery";
+no comfort vignette; "Calm view" joins the always-present controls; remote teacher control is not promised (there is no
+server): link presets, spoken commands and a long-press teacher page replace it. The lesson length in "What this is" is 40
+minutes (ministry order A/491, R6), at most 30 in the headset; the curriculum objective is grade 9.
+Why: R4 found the still cockpit AND the still wall both matter, found no support for peripheral fast motion, and R7 / the
+scene list showed remote control needs a server the project does not have. Agents read AGENTS.md first, so a stale rule
+there would be built.
+Consequences: `docs/CONCEPT.md` and `docs/CONCEPT.mn.md` (scene 0 wording, "teacher can skip remotely", the vignette line)
+are brought in line in T-004 step 10. The agent files for the simulation, interaction, QA and biomedical roles were
+already updated (a140c24, 2feda4d). If the owner rejects any of this at GATE 1, UI_RULES and AGENTS.md change together.
+

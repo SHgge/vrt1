@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 15:10 +0800 | HEAD at update: 94d9097 (+ this commit) | Branch: dev
+Updated: 2026-12-03 15:11 +0800 | HEAD at update: 636b7f8 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -8,8 +8,8 @@ Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A is 
 Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (dev-only ?xrinfo=1 + report channel: fixed after QA; `?dev=sweep` being built),
 T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents).
 Research reports docs/research/R1..R10: all FACT-CHECKED. Defaults for the decisions they raise: BACKLOG Q-08..Q-46 (D-009).
-Delegated/background. ALL six agents were cut off by the account usage limit at 15:04 (2026-12-03); their half-done files
-were committed as wip. If no agent is running: relaunch the owner agent and tell it to CONTINUE the file (state below).
+Delegated/background. All six agents were cut off by the usage limit at 15:04 (wip commit 636b7f8) and RESUMED at 15:15
+with SendMessage. If none is running: relaunch the owner agent, tell it to CONTINUE the file (state at the cut-off below).
 - biomedical-content-expert: docs/content/SCRIPT.md has sections 1-8 (shell .. calm pause 1) of about 16; Scenes 2-5,
   predictions, simplification pages, end sections are MISSING. Its header cites GLOSSARY rows G-157..G-167 that are NOT in
   GLOSSARY.md yet. FACTS.md: science-review amendments A-1..A-5 applied, A-6..A-22 and R10 (F-162 still says 280 ms;
@@ -43,8 +43,7 @@ were committed as wip. If no agent is running: relaunch the owner agent and tell
 
 - Nothing blocks the work. D-008: the lesson is a competition entry; do NOT ask the owner planning or other non-blocking
   questions - take the recommended default, record it, continue. Ask only for: git push, main, discarding work, the gates.
-- Optional for the owner: GitHub Pages source and main protection (docs/agent/DELIVERY.md steps 5-6b); device checks
-  DC-001..DC-013 on the Quest 3S (docs/agent/DEVICE_CHECKS.md) - all pending, all unverified.
+- Optional for the owner: Pages source + main protection (DELIVERY.md 5-6b); device checks DC-001..DC-017 (all pending).
 
 ## Do not
 
