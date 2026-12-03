@@ -386,7 +386,8 @@ Evidence:
    (accessed 2026-12-03). Measured, ADULTS, strongly provocative content. IPD data for Mongolian adolescents: not found.
    Caveats found in the REFUTE pass: (a) the 2002 study measured IPD while the child fixated a target at 0.66 m, which gives
    a smaller value than distance IPD, and it could not be verified whether the preprint's "corrected" means are distance
-   values; if they are near values, the shares above are too high by roughly a third to a half; (b) a press specification
+   values; if they are near values, a child's distance IPD is about 1 mm larger (simple convergence geometry, this report's
+   estimate) and the shares above become about a third below 58 mm and under a fifth below 56 mm at age 13; (b) a press specification
    says the 58 mm position serves IPDs of 56-60 mm (https://www.uploadvr.com/quest-3s-specs/); (c) no study was found of what
    a 2-5 mm mismatch does on the Quest 3S itself, and the one child study on a Quest excluded IPDs under 57.5 mm (item 4).
    So the direction of the risk is established, its size for this class is not: measure it (DC-R4-06).
@@ -770,28 +771,221 @@ Evidence:
 
 ## Proposed UI and comfort rules
 
-(pending)
+Every rule is written so that an audit, a screenshot measurement or a checklist can test it. "Seat frame" = the fixed XR rig;
+"default view" = looking along seat-forward from eye heights 1.10-1.35 m. Angles are visual angles from the eye. Confidence:
+H = documented by a platform owner or measured in more than one study; M = one study or a direct inference from several;
+L = an engineering starting value chosen by this report from adult anchors, to be tuned by the device check named. Numbers
+with confidence L are proposals, not findings.
+
+Flow, world and session
+
+| Rule id | Rule (checkable) | Value | Rests on | Confidence | Settled by |
+|---|---|---|---|---|---|
+| RC-01 | The app never translates, rotates or scales the seat frame while the view is visible | 0 m/s, 0 deg/s; scale changes only under a full fade | CL-03, CL-10, CL-18, AGENTS.md | H | audit |
+| RC-02 | Stationary background: artery wall, plaque base, cockpit and haze have zero velocity in the seat frame; the haze is a fog colour, not drifting particles | velocity 0 | CL-07, CL-13, CL-14, CL-17 | M | audit + DC-R4-02 |
+| RC-03 | Wherever moving cells are visible, stationary wall or cockpit is visible beyond or beside them; moving content covers at most this share of the default view | <= 40 % of view area | CL-06, CL-07 | L | DC-R4-01, DC-R4-02 |
+| RC-04 | Opaque, world-locked cockpit structure covers at least this share of the default view, including the whole lower edge and both lower corners | >= 25 % of view area | CL-15, CL-17 | L | DC-R4-01 |
+| RC-05 | Angular speed of cells inside the central 30 degrees of the default view | median <= 10 deg/s, none > 20 deg/s | CL-02, CL-20 | L | audit + DC-R4-01 |
+| RC-06 | Angular speed of any un-hazed cell anywhere in view; linear speed of any cell within 5 m | <= 30 deg/s; <= 1.4 m/s | CL-01, CL-02, CL-18, CL-20 | L | audit + DC-R4-01 |
+| RC-07 | One flow direction per scene, constant in the seat frame; no reversal; swirl at a branch is a local feature | swirl >= 5 m away and <= 20 degrees wide | CL-03, CL-10 | M | audit |
+| RC-08 | Heartbeat modulation of flow speed: frequency and depth near the student (within 5 m) | steady, or >= 0.8 Hz; never 0.1-0.6 Hz; depth <= 20 % of mean | CL-03, CL-04, CL-05 | L | DC-R4-04 |
+| RC-09 | Seat faces across or obliquely down the stream; no cell enters a keep-out sphere round the head; none approaches the head on a collision course | seat-forward 60-120 degrees from the flow axis; keep-out radius 0.75 m | CL-08, CL-46 | M | audit |
+| RC-10 | Scale and scene changes use a fade; a zoom is shown only on a cockpit screen, never as the whole view | fade <= 0.5 s each way (existing rule) | CL-21, CL-22 | M | audit |
+| RC-11 | During the age clock the flow does not speed up with the clock; a growing surface moves slowly and keeps its distance | flow rate unchanged; surface <= 5 deg/s; never nearer than 1.5 m | CL-03, CL-07 | L | DC-R4-03 |
+| RC-12 | Calm view: one press on the same control in every scene hides all moving content and lowers sound; lesson state is kept | reached in <= 1 s; 0 moving objects | CL-09, CL-11, CL-25, CL-27 | M | audit + DC-R4-08 |
+| RC-13 | Flow scenes are interrupted by a calm pause; total headset time is bounded | <= 15 min of flow without a pause of >= 60 s; total <= 30 min | CL-11, CL-12, CL-27, CL-29, CL-63 | L | pilot (DC-R4-09) |
+| RC-14 | Launch screen includes a fit check: one line of text at the floor size; the student confirms it is sharp or calls the teacher | line at 1.0 degree | CL-33, CL-34, CL-36 | M | DC-R4-06 |
+| RC-15 | Nothing startles: no object moves fast towards the face, no sudden loud sound; the rupture is side-on, at a distance, announced | rupture >= 3 m away; cue >= 2 s before | CL-25, CL-61, CL-62 | L | review + pilot |
+| RC-16 | The patient's danger is shown as a diagram on a cockpit screen; no life-size or first-person suffering; Scene 3 skippable by teacher, and by the student through the calm view | checklist | CL-61, CL-62 | M | bio review |
+
+Text and panels
+
+| Rule id | Rule (checkable) | Value | Rests on | Confidence | Settled by |
+|---|---|---|---|---|---|
+| RU-01 | No text below the floor size (font size, em) | 1.0 degree (21.8 mm at 1.25 m; 34.9 mm at 2 m) | CL-39, CL-43 | M | DC-005 |
+| RU-02 | Body text (instructions, explanations) | 1.6 degrees recommended, never below 1.4 (34.9 / 30.5 mm at 1.25 m; 55.9 / 48.9 mm at 2 m) | CL-40, CL-43 | M | DC-005 |
+| RU-03 | Titles and button labels | >= 2.4 degrees (52.4 mm at 1.25 m; 83.8 mm at 2 m) | CL-40, CL-43 | M | DC-005 |
+| RU-04 | Weight and case: medium or heavier; no light or thin weights; sentence case | font weight >= 500 | CL-41, CL-42 | H | lint of UI styles |
+| RU-05 | Contrast of text against its panel; light text on a dark panel in the artery scenes; panel not pure black | ratio >= 7:1; panel background >= 13/255 sRGB | CL-44, CL-45, CL-46 | M | audit (computed from colours) |
+| RU-06 | Line length and amount per panel | <= 45 characters per line; <= 3 lines of body text | CL-40, CL-48 | L | DC-005 |
+| RU-07 | Reading panels: distance from the eye | 1.0-2.0 m (preferred 1.25-1.75); nothing to read nearer than 0.75 m | CL-46, CL-47 | M | audit |
+| RU-08 | No ray-operated UI in the "reach and miss" zone; touch props close | no ray UI at 0.5-0.8 m; touch props <= 0.45 m | CL-49 | M | audit |
+| RU-09 | Primary panels (what must be read or clicked to continue) | centre within 20 degrees of seat-forward; no required target beyond 30 degrees | CL-40, CL-52 | M | audit |
+| RU-10 | Panel centre relative to the eye line for every eye height 1.10-1.35 m | 0-15 degrees below (centre 1.02-1.10 m high at 1.25 m; 0.81-1.10 m at 2 m) | CL-51 | M | audit |
+| RU-11 | Ray targets: hit area; always-present exits; gap between targets | >= 3 x 3 degrees; exits >= 4 degrees high; gap >= 1 degree | CL-49, CL-50 | M | audit + DC-R4-07 |
+| RU-12 | Selection by controller ray and trigger; hover and click give visual, sound and haptic feedback; no dwell, no head ray; hand tracking off | checklist | CL-53, CL-65 | H | audit |
+| RU-13 | Panels are world-locked or cockpit-locked; no text on moving objects (a cell's label appears while the cell is held still) | checklist | CL-64 | M | audit |
+| RU-14 | Panel textures are not minified without mipmaps | <= 1.5 canvas px per display px at the design distance, or mipmaps + trilinear on | CL-39, CL-48 | M | audit |
+| RU-15 | One idea per panel; narration, if any, says the panel's idea and never a different one; each scene ends with a recap the student triggers | checklist | CL-58, CL-59, CL-60 | M | script review |
+| RU-16 | Sound: no abrupt onsets; the teacher's voice stays audible at the lesson volume | numbers to be set by sound-designer; not sourced | CL-57 | L | DC-R4-11 |
+
+Conflicts with the current `docs/agent/UI_RULES.md` (for its owners; this report does not edit it): "about 12 words per line"
+exceeds RU-06 at any legible size; "0.5-3 m" is wider than RU-07 and includes the zone RU-08 excludes; "35 degrees off-axis"
+is wider than RU-09.
 
 ## Claims table
 
+Every number or factual statement the recommendations depend on. The fact-checker fills in the last column (left empty here).
+"SS" = taken from a search-result summary or an abstract; the page itself could not be opened from this machine.
+
 | id | claim | source | fact-check verdict |
 |---|---|---|---|
+| CL-01 | So, Lo, Ho 2001: 96 men, 30 min in an HMD; nausea and vection ratings rose with fore-and-aft speed from 3 to 10 m/s RMS and levelled off up to 59 m/s | https://pubmed.ncbi.nlm.nih.gov/11866200/ (2026-12-03, SS) | |
+| CL-02 | Hu et al. 1989: 60 adults; symptoms increased with optokinetic drum speed up to 60 deg/s (15, 30, 60, 90 deg/s tested) | https://ntrs.nasa.gov/citations/19890051217 (2026-12-03, SS) | |
+| CL-03 | Bonato et al. 2008: flow that alternately expanded and contracted gave more sickness than steady expansion (5 min, SSQ) | https://ro.uow.edu.au/hbspapers/1651 (2026-12-03, SS) | |
+| CL-04 | Diels and Howarth 2013: 24 participants; fore-and-aft oscillating flow 0.025-1.6 Hz; sickness peaked at 0.2-0.4 Hz | https://repository.lboro.ac.uk/articles/journal_contribution/Frequency_characteristics_of_visually_induced_motion_sickness/9346865 (2026-12-03, SS) | |
+| CL-05 | Chen, So, Kwok, Cheung 2012: with oscillation 0-0.8 Hz nausea did not change with frequency; velocity dominated | https://www.ieda.ust.hk/dfaculty/so/pdf/Chen-et-al-2012-EHF2012.pdf (2026-12-03, SS) | |
+| CL-06 | Lin et al. 2002: n = 10; SSQ and presence rose with field of view 60-180 degrees, levelling off beyond 140 | https://ieeexplore.ieee.org/abstract/document/996519 (2026-12-03, SS) | |
+| CL-07 | Vection follows the display perceived as more distant (Ohmi, Howard, Landolt 1987); stationary objects beyond a moving display suppress vection, in front of it they do not (Brandt 1975; Howard and Howard 1994) | https://journals.sagepub.com/doi/10.1068/i0671 and Perception abstracts (2026-12-03, SS) | |
+| CL-08 | Bubka, Bonato, Palmisano 2007: 16 adults, 5 min; total SSQ about 28 for expanding against about 17 for contracting flow | https://ro.uow.edu.au/hbspapers/1951 (2026-12-03, SS) | |
+| CL-09 | Fixating a stationary target reduces visually induced sickness without reducing vection (Webb and Griffin 2002 and others, as reviewed); Ji 2009 is the cited case of sickness without vection | https://www.frontiersin.org/articles/10.3389/fpsyg.2015.00472/full (2026-12-03) | |
+| CL-10 | Rotation about two or three axes gives more sickness than about one, vection unchanged (Bonato 2009; Keshavarz and Hecht 2011, as reviewed); steady vection is less provocative than changing vection | same review (2026-12-03) | |
+| CL-11 | Kennedy, Stanney, Dunlap 2000: sickness rises about linearly with exposure duration and falls with repeated exposures | https://dblp1.uni-trier.de/rec/journals/presence/KennedySD00.html (2026-12-03, SS) | |
+| CL-12 | Saredakis et al. 2020: 55 articles, 3,016 participants, mean ages 19.5-80; pooled SSQ 28.00; dropout 15.6 % over 46 experiments; SSQ 23.47 (< 10 min), 33.42 (>= 10 min), 27.35 (>= 20 min); no sex relation (r = -0.172, p = 0.170) | https://www.frontiersin.org/journals/human-neuroscience/articles/10.3389/fnhum.2020.00096/full (2026-12-03) | |
+| CL-13 | An earth-fixed independent visual background reduced simulator sickness or balance disturbance (Prothero 1999; Duh, Parker, Furness 2001 and 2004) | https://research.polyu.edu.hk/en/publications/an-independent-visual-background-reduced-simulator-sickness-in-a-/ (2026-12-03, SS) | |
+| CL-14 | Hemmerich, Keshavarz, Hecht 2020: n = 22 analysed, 8 of 33 quit; only an earth-fixed horizon reduced sickness (p = 0.005), effect small; fixation cross and camera-fixed line did not | https://www.frontiersin.org/articles/10.3389/frvir.2020.582095/full (2026-12-03) | |
+| CL-15 | Cao, Jerald, Kopper 2018: 44 subjects; a static or dynamic rest frame let users pass more waypoints before stopping from discomfort | https://dblp.uni-trier.de/rec/conf/vr/CaoJK18.html (2026-12-03, SS) | |
+| CL-16 | Yip et al. 2024 (preregistered, n = 32): a virtual nose did not reduce sickness, dz = -0.02 (95 % CrI -0.37 to 0.33) | https://link.springer.com/article/10.1186/s41235-024-00593-3 (2026-12-03, SS) | |
+| CL-17 | Meta: a static world is most effective in the background (2017 research note); current guidance recommends cabins or cockpits, opaque periphery and independent visual backgrounds | https://developers.meta.com/horizon/blog/research-into-comfortable-locomotion/ and https://developers.meta.com/horizon/design/locomotion-comfort-usability/ (2026-12-03) | |
+| CL-18 | Meta: walking speed about 1.4 m/s as the reference for comfortable optic flow; keep accelerations brief and infrequent; support seated mode | https://developers.meta.com/horizon/design/locomotion-comfort-usability/ (updated 2025-12-17; 2026-12-03) | |
+| CL-19 | Dynamic field-of-view restriction reduced sickness during virtual locomotion (Fernandes and Feiner 2016; Teixeira and Palmisano 2021, n = 40) | https://spectrum.ieee.org/dynamic-field-of-view-restriction-makes-virtual-reality-less-barfy and https://ro.uow.edu.au/asshpapers/106 (2026-12-03, SS) | |
+| CL-20 | Computed: at 20,000x and 10,000x slower, apparent speed = 2 x real; mean 0.2-0.3 m/s, centre-line peak 0.8-1.2 m/s, 0.05-0.3 m/s within 2-5 m of the wall (parabolic profile); 3-17 deg/s seen from 1-2 m | this report, from CONCEPT.md and R2 Q2 (unreviewed inputs) | |
+| CL-21 | GulliVR (Krekhov et al. 2018): scaling the user with proportional eye separation is reported as "preventing cybersickness"; about 0.5 s transition (second hand) | https://arxiv.org/abs/2508.11304v1 (2026-12-03) | |
+| CL-22 | Fade and cut transitions keep presence consistent; fast-movement transitions break continuity (Men et al. 2017); six transitions compared without sickness outcome (Husung and Langbehn 2019) | https://dl.gi.de/items/9e756fa1-5f0b-46ef-8313-42a124d802bd/full (2026-12-03, SS) | |
+| CL-23 | Meta: ages 10-12 need a parent-managed account, 13+ a standard account, under 10 no use; parent-managed accounts listed for Quest 2 and 3 | https://www.meta.com/ae/quest/parent-info/ (2026-12-03) | |
+| CL-24 | Meta managed (work or education) accounts may not be used by anyone under 16; the education product was announced for students of 13 and over | https://www.meta.com/legal/meta-for-work/acceptable-use-policy/ (2026-12-03, SS) | |
+| CL-25 | Meta parent page: default daily limit 2 h; younger children need more frequent, longer breaks; stop at blurry vision, pain, headache, nausea; children may react more intensely to virtual content | https://www.meta.com/ae/quest/parent-info/ (2026-12-03) | |
+| CL-26 | Meta Quest 3 warnings: about 1 in 4,000 people may have seizures or blackouts triggered by flashes or patterns, more often children and young people | https://www.meta.com/legal/quest/health-and-safety-warnings/quest-3/ (2026-12-03, SS) | |
+| CL-27 | AAP (updated 2026-02-09): makers recommend VR from 12 or 13; breaks of about 15 minutes between sessions; children may not report discomfort; no long-term harm shown | https://www.aap.org/en/patient-care/media-and-children/center-of-excellence-on-social-media-and-youth-mental-health/qa-portal/qa-portal-library/qa-portal-library-questions/virtual-reality-use-and-children/ (2026-12-03) | |
+| CL-28 | Tychsen and Foeller 2020: 50 children aged 4-10, two 30-min sessions; no significant change in acuity, alignment, stereoacuity; 3 stopped early, 2 with mild motion sickness | https://aao.org/eyenet/article/vr-headsets-may-be-safe-for-young-children (2026-12-03, SS) | |
+| CL-29 | Silva et al. 2025: 50 children aged 10-12, Quest 3, seated, 60 min a day for 4 days with a 10-min break after 30; no significant SSQ or acuity change; none asked to stop; 11 of 50 reported soreness or tiredness; IPD inclusion 57.5-70 mm; Meta-sponsored | https://www.frontiersin.org/articles/10.3389/frvir.2025.1547198/full (2026-12-03) | |
+| CL-30 | Bexson, Oldham, Wray 2024 (systematic review, under 14): limited data suggest mild cybersickness, rarely enough to stop | https://link.springer.com/10.1007/s00431-024-05488-5 (2026-12-03, SS) | |
+| CL-31 | Wischmann et al. 2025: 538 pupils aged 10-16 used a VR game in class groups; some had cybersickness symptoms (percentage not extracted) | https://doi.org/10.1016/j.ijporl.2025.112660 (2026-12-03, SS) | |
+| CL-32 | After-effects mostly fade within 10-60 min; Stanney et al. 2003 (15-60 min with locomotion): over 80 % some symptom, 12.9 % ended early, 1.2 % vomited | https://stars.library.ucf.edu/facultybib2000/4042 and https://mdpi.com/1424-8220/21/20/6817 (2026-12-03, SS) | |
+| CL-33 | Quest 3S lens positions 58, 63, 68 mm; position 1 for IPD of 61 mm or less; Quest headsets best accommodate 56-70 mm, about 95 % of adults | https://www.meta.com/help/quest/261777072346131/ (2026-12-03, SS) | |
+| CL-34 | Mean IPD 58.3 mm at age 13 and 59.8 mm at age 14; 10th percentiles 53.5 and 55.0 mm (derived by Pochwatko 2026 from MacLachlan and Howland 2002, n = 1,311) | https://arxiv.org/html/2604.15328 (2026-12-03) | |
+| CL-35 | Computed from CL-34 (normal distribution, SD about 3.75 mm): about 47 % of 13-year-olds and 32 % of 14-year-olds below 58 mm; 27 % and 16 % below 56 mm | this report | |
+| CL-36 | Stanney, Fidopiastis, Foster 2020: IPD outside the headset range (HTC Vive, 60.5-74.4 mm) was the strongest predictor of sickness (beta = 47.45, p = 0.009, experiment 1); 20-min rollercoaster, adults 18-30 | https://www.frontiersin.org/journals/robotics-and-ai/articles/10.3389/frobt.2020.00004/full (2026-12-03) | |
+| CL-37 | Golding, Rafiq, Keshavarz 2021: susceptibility starts at 6-7, peaks at 9-10, declines through the teens; in 30 adults sickness correlated with MSSQ (r = 0.46), migraine screen (r = 0.52), syncope (r = 0.62); early signs are stomach awareness, warmth, sweating, salivation | https://www.frontiersin.org/articles/10.3389/frvir.2021.576871/full (2026-12-03) | |
+| CL-38 | Meta device comparison: Quest 3S 1832 x 1920 per eye, 20 pixels per degree, 96 x 90 degrees, LCD, 3 preset IPD settings | https://developers.meta.com/horizon/essentials/compare-devices (2026-12-03) | |
+| CL-39 | Quest 3S uses Fresnel lenses; battery about 2.5 h; 58 mm position serves IPD 56-60 mm (press) | https://www.uploadvr.com/quest-3s-specs/ (2026-12-03) | |
+| CL-40 | Google: 1.375 degrees (24 dmm) suggested for VR text (I/O 2017, second hand); Android XR: fonts 14 dp or larger at 0.868 dmm per dp, primary content within 41 degrees, panels at 1.75 m, limit line length | https://www.frontiersin.org/journals/virtual-reality/articles/10.3389/frvir.2023.1243387/full and https://developer.android.com/design/ui/xr/guides/visual-design (2026-12-03) | |
+| CL-41 | Meta typography: 14 px minimum, 18 px or larger comfortable (no distance stated); Strong weight for titles and labels; lighter weights need larger sizes | https://developers.meta.com/horizon/design/styles_typography/ (updated 2026-04-19; 2026-12-03) | |
+| CL-42 | Microsoft (HoloLens): at 2 m, 0.35-0.4 degree minimum legible, 0.6-0.75 degree comfortable; avoid light weights | https://learn.microsoft.com/en-us/windows/mixed-reality/text-in-unity (2026-12-03, SS) | |
+| CL-43 | Reading-size studies as cited by Kilpelainen and Hakkinen 2023: Dingler 2018 1.8 degrees; Solum 2019 21-23 dmm comfortable, 14-16 dmm minimum; Hoffmann 2019 threshold 45 and comfort 70.2 arc minutes at 13.8 pixels per degree; Kochurova 2015 comfortable = 2 x threshold | https://www.frontiersin.org/journals/virtual-reality/articles/10.3389/frvir.2023.1243387/full (2026-12-03) | |
+| CL-44 | Users setting their own VR text chose contrast of at least 7:1 (Kojic et al. 2020); WCAG 2.2 requires 4.5:1 (AA) and 7:1 (AAA) | https://arxiv.org/abs/2004.01545 (SS) and https://www.w3.org/TR/WCAG22/ (2026-12-03) | |
+| CL-45 | Erickson et al. 2020: light-on-dark gave less visual fatigue and better acuity in dim virtual environments | https://sreal.ucf.edu/wp-content/uploads/2020/02/VR2020_DarkMode2_0.pdf (2026-12-03, SS) | |
+| CL-46 | Meta display guidance: fixated objects at least 0.5 m away; 1 m comfortable for menus; LCD headsets cannot separate dark levels below 13/255; discourages traditional HUDs | https://developers.meta.com/horizon/design/display/ (updated 2026-11-03; 2026-12-03) | |
+| CL-47 | Focal plane of Quest and Quest 2 reported as 1.3 m; headsets typically 1-2 m (second hand; nothing for the 3S) | https://stacks.cdc.gov/view/cdc/259413/cdc_259413_DS1.pdf (2026-12-03, SS) | |
+| CL-48 | Computed conversion table (Q7): e.g. 1.6 degrees = 34.9 mm = 72 canvas px at 1.25 m and 55.9 mm = 114 px at 2 m (1 m panel, 2048 px); a 1 m panel at 1.25 m spans 43.6 degrees = about 870 display px; about 44 characters per line at 1.6 degrees | this report | |
+| CL-49 | Meta hands UI: touch at 42-46 cm; ray comfortable at about 0.8-3 m; avoid panels at 0.5-0.8 m; minimum collider about 2.5-3 degrees; 48 dp minimum, 60 dp primary; 12 mm between targets | https://developers.meta.com/horizon/design/hands-ui-best-practices/ (updated 2026-09-24) and https://developers.meta.com/horizon/design/styles_inputs_hit_targets/ (2026-12-03) | |
+| CL-50 | Android XR: target 56 dp recommended, 8 dp between targets (computed 2.8 and 0.4 degrees) | https://developer.android.com/design/ui/xr/guides/visual-design (2026-12-03) | |
+| CL-51 | Burgess-Limerick et al. 2000: visual targets are best placed at least 15 degrees below horizontal eye level (desk monitors, adults) | https://eprints.whiterose.ac.uk/8687/ (2026-12-03, SS) | |
+| CL-52 | Folklore: 30 degrees of head turn to each side comfortable, 55 degrees maximum (Samsung talk, Alger 2015), found second hand only | https://arxiv.org/pdf/2405.07335 (2026-12-03, SS) | |
+| CL-53 | Meta: trigger for controllers, pinch for hands, no head ray as primary pointer; dwell (400 ms) less efficient than click in an HMD Fitts' law study | https://developers.meta.com/horizon/design/raycasting_bp/ (updated 2026-09-14) and https://www.yorku.ca/mack/etra2018.html (SS) (2026-12-03) | |
+| CL-54 | Meta: the Stationary boundary is a default 1 m by 1 m area for sitting or standing in place | https://www.meta.com/help/quest/463504908043519/ (2026-12-03, SS) | |
+| CL-55 | Meta: clean before sharing; silicone interfaces are recommended for shared headsets and take antibacterial wipes; the 3S breathable interface must not be cleaned with alcohol or chemical cleaners | https://www.meta.com/help/quest/835935301599524/ , https://www.meta.com/help/quest/1004307420817740/ , https://www.meta.com/help/quest/501661819146968/ (2026-12-03, SS) | |
+| CL-56 | Meta: casting to a browser at oculus.com/casting needs the same Wi-Fi network and the same account | https://www.meta.com/help/214966974548157/ (2026-12-03, SS) | |
+| CL-57 | WHO-ITU safe listening standard: 80 dB for 40 h a week (adults), 75 dB for 40 h a week (children) | https://www.who.int/publications-detail/safe-listening-devices-and-systems-a-who-itu-standard (2026-12-03) | |
+| CL-58 | Baceviciute et al. 2020: 78 participants; in VR, reading was superior to listening for retention, self-efficacy and extraneous attention | https://pure.itu.dk/en/publications/investigating-representation-of-text-and-audio-in-educational-vr-/ (2026-12-03, SS) | |
+| CL-59 | Makransky, Terkildsen, Mayer 2019: 52 students; VR gave more presence (d = 1.30), less learning (d = 0.80), higher EEG load (d = 0.59) than desktop, with text or text plus narration | https://eld.bl.uk/catalog/100101423648_0x000001 (2026-12-03, SS) | |
+| CL-60 | Klingenberg et al. 2023: 190 pupils of grade 6-7; segmenting a VR lesson or summarising after it improved transfer, not factual knowledge; both together added nothing | https://researchprofiles.ku.dk/da/publications/facilitating-learning-in-immersive-virtual-reality-segmentation-s/ (2026-12-03, SS) | |
+| CL-61 | Guidance for young users: "Everything in VR is more intense" (Common Sense Media); frightening scenes are more impactful in a headset (EU Better Internet for Kids); talk afterwards about feelings (AAP, Meta) | https://www.commonsensemedia.org/blog/what-parents-need-to-know-about-virtual-reality and https://better-internet-for-kids.europa.eu/en/learning-corner/teachers-and-educators/virtual-worlds-and-immersive-realities (2026-12-03) | |
+| CL-62 | Blood-injection-injury phobia: point prevalence about 8 % near age 10, just under 20 % at least once between 4 and 14 (Norwegian cohort, n = 1,042); can end in a vasovagal faint | https://pubmed.ncbi.nlm.nih.gov/37850719/ and https://www.ncbi.nlm.nih.gov/pmc/articles/PMC4094700/ (2026-12-03, SS) | |
+| CL-63 | Session rules of thumb: a "30-minute rule" in Stanford's VR lab (2023 article); Meta calls 20-40 minutes the preferred game session length | https://www.weforum.org/stories/2023/03/metaverse-virtual-reality-ignore-the-hype/ and https://developers.meta.com/horizon/blog/optimize-user-time-goldilocks-session-length-meta-quest/ (2026-12-03, SS) | |
+| CL-64 | Android XR: limit text attached to moving objects, "This can cause motion sickness" | https://developer.android.com/design/ui/xr/guides/visual-design (2026-12-03) | |
+| CL-65 | Sibling report: Quest 3 hand tracking about 1.7 cm error, about 30 Hz, no haptics, palm pinch reserved for the system | `../VRbioMicroscopeDev/docs/research/R5-vr-interaction-comfort.md` Q1 (read 2026-12-03; that report is itself a draft) | |
 
 ## Proposed device checks
 
-(pending)
+For the main session to number and queue in `docs/agent/DEVICE_CHECKS.md`. All need the headset; those marked "students" need
+the pilot group. Rating scale: Fast Motion Sickness scale, one number from 0 (fine) to 20 (about to be sick), asked aloud
+once a minute (Keshavarz and Hecht; used in CL-14 and CL-16).
+
+| Id | Question | Method | Pass |
+|---|---|---|---|
+| DC-R4-01 | Is the planned flow comfortable for 5 minutes? | Seated in the cockpit; sparse / planned / dense cell field, 5 min each, rating every minute; owner first, then students | No rating above 5; no report of "I am moving" |
+| DC-R4-02 | Does the stationary wall matter? | Same view with the wall and static haze visible, then with the wall hidden behind dense cells | Wall-visible version rated no worse; note any drifting sensation |
+| DC-R4-03 | Is the 60-second plaque time-lapse comfortable? | Run the age clock at the planned rate; plaque across the lumen and to the side | No rating above 5; no flinch or lean-back |
+| DC-R4-04 | Is the heartbeat surge comfortable? | Steady flow; 1 Hz surge at 20 % depth; 1 Hz at 50 % depth; 3 minutes each | Chosen variant rated no worse than steady |
+| DC-005 (existing) | Smallest comfortable Mongolian text | A ladder of the same sentence containing ө and ү at 1.0, 1.2, 1.4, 1.6, 1.8 degrees, at 1.25 m and 2 m, light on dark and dark on light; students read aloud | Smallest size read without error and without leaning forward; adopt one step above it |
+| DC-R4-06 | Does the 58 mm lens position fit the class? | Measure each pilot student's IPD with a ruler; lens position 1; ask whether the 1.0 degree line is sharp with both eyes; note eye strain after the session | Sharp for all; otherwise record at which IPD it fails |
+| DC-R4-07 | Ray target size for novices | Buttons of 2, 3 and 4 degrees at 1.25 m and 2 m; 10 clicks each; count misses | Smallest size with no more than 1 miss in 10 for every student |
+| DC-R4-08 | Calm view | Trigger it from each scene; time to stillness; ask whether it helps | <= 1 s; found without help by every student |
+| DC-R4-09 | Whole lesson, students | The planned pilot (2-3 students): rating at the end of each scene; note stops, complaints, lens position, glasses | No student above 10; reasons for any stop recorded |
+| DC-R4-10 | Casting during the WebXR session (with R7) | Cast one headset to the teacher's browser while the lesson runs; watch the frame-rate read-out | Stays at or above 72 fps |
+| DC-R4-11 | Sound level in a classroom | Lesson volume set so that a teacher speaking normally 2 m away is understood | Understood by all pilot students |
 
 ## Proposed experiments
 
-(pending)
+| E-id | Hypothesis in one line | Budget | URL flag |
+|---|---|---|---|
+| E-R4-01 | A dev scene with sliders for cell density, speed, pulse depth and wall visibility lets DC-R4-01, -02 and -04 be run in one sitting | 1 session (src/dev only) | `?dev=flowcomfort` |
+| E-R4-02 | A text-ladder panel generated from the size table makes DC-005 a five-minute check | under 1 session | `?dev=textladder` |
+| E-R4-03 | A target-size panel (2, 3, 4 degrees) with a miss counter settles RU-11 for novices | under 1 session | `?dev=targets` |
+
+(Experiments are proposed only; they run after the owner chooses - D-004. Template: `experiments/_TEMPLATE.md`.)
 
 ## Proposed backlog items
 
-(pending)
+| Title | Owner | P | Gate |
+|---|---|---|---|
+| Replace the TBD numbers in `UI_RULES.md` with RU-01..RU-14 (after fact-check) and resolve the three conflicts listed above | lesson-designer + xr-interaction-engineer | P0 | research:R4 |
+| Audit assertions: seat frame never moves (RC-01); stationary wall and haze (RC-02); angular-speed limits sampled over 10 s (RC-05, RC-06); head keep-out sphere (RC-09); text size, contrast, target size and panel placement (RU-01..RU-11) | qa-verifier | P0 | research:R4 |
+| Flow field parameters: recompute apparent near-wall speeds from the final model and expose density, speed and pulse depth as tunables | hemodynamics-sim-engineer | P0 | research:R2, R4 |
+| Calm view with state keep and one fixed control (RC-12); mid-lesson pauses (RC-13); launch fit check (RC-14) | xr-interaction-engineer | P0 | device |
+| Script budget: at most 3 lines of 45 characters per panel; one idea per panel; recap per scene (RU-06, RU-15) | lesson-designer | P0 | research:R4 |
+| Teacher guide page: pre-lesson questions (travel sickness, migraine, fainting at blood), lens position, warning signs, what to do, content notice and opt-out, cleaning between groups | lesson-designer, reviewed by biomedical-content-expert | P1 | user |
+| On-screen honesty label for the heartbeat time base (a 1 Hz surge is not the 10,000x slowed pulse) | biomedical-content-expert | P1 | research:R2 |
+| Sound levels: ramps, no startle, teacher audible (RU-16) | sound-designer | P1 | device |
+| Dev scenes for E-R4-01..03 | qa-verifier | P1 | user |
 
 ## Open questions / not found
 
-(pending)
+Sources that could not be opened (the fact-checker should open them in a browser and replace the "SS" entries):
+
+- So, Lo and Ho 2001 full text (scene scale, so that m/s can become deg/s); Diels and Howarth 2013 full text (amplitudes);
+  Chen et al. 2012 (CL-05) and how it reconciles with CL-04; Hu et al. 1989 data at 90 deg/s.
+- Howard and Howard 1994, Ohmi et al. 1987, Brandt et al. 1975 full texts (CL-07 rests on abstracts of rotating-display
+  studies; nothing equivalent was found for linear flow in an HMD).
+- Cao, Jerald and Kopper 2018 numbers; the 2025 Virtual Reality paper reported to find no benefit of cockpit-style rest
+  frames (DOI 10.1007/s10055-025-01116-1): which study, what result.
+- Meta's Quest 3S health and safety text: the wording on session length and breaks (the older "10 to 15 minute break every 30
+  minutes" could not be confirmed for the 3S), on "Contagious Conditions", on charging while worn, on volume; whether
+  parent-managed accounts work on the Quest 3S; the lens-spacing help page; the managed-solutions policy (under 16).
+- MacLachlan and Howland 2002 tables (IPD by year of age and sex, and whether near or distance IPD); any IPD data for
+  Mongolian or East Asian adolescents.
+- Wischmann et al. 2025: the percentage of the 538 pupils with cybersickness symptoms.
+- Dingler et al. 2018 (1.8 degrees or 41 dmm?), Solum 2019, Hoffmann 2019, Kojic 2020 full texts: which letter height each
+  size refers to; the Google I/O 2017 talk itself.
+- Southgate et al. 2017 and the 2018 "VR School" protocols; the University of Iowa "preliminary guidelines" on XR for youth;
+  the Common Sense "Virtual Reality 101" report's age section; Yamada-Rice et al. 2017 "Children and Virtual Reality".
+- Makransky et al. 2019: whether narration plus text differed from text alone; Liu et al. 2021 details.
+
+Not found at all (searched 2026-12-03):
+
+- A measured comfort threshold (speed, density or coverage) for objects streaming past a stationary viewer in an HMD.
+- A dose-response for how much of the view a cockpit must cover, or for its opacity.
+- Any study of time-lapse or fast-forward surroundings and sickness; any study of shrinking the viewer by a large factor.
+- Cybersickness incidence for ages 13-15 in a seated, camera-still experience; a minute-by-minute onset curve for such content.
+- A numeric session limit for ages 13-15 from Meta, a paediatric body or a school authority; any Mongolian guidance on VR in
+  schools.
+- The focal distance of the Quest 3S; the sound level of its speakers at a given volume step.
+- Cyrillic (or Mongolian) legibility in VR or at about 20 pixels per degree; average Mongolian word length (the "6 to 7
+  words per line" figure assumes 6-7 letters per word); x-height and cap-height ratios of the font the project will bundle.
+- Anthropometric reach and seated eye height for Mongolian 13-15-year-olds (the 1.10-1.35 m range is the project's own).
+- A smooth-pursuit or dynamic-acuity limit to bound the speed of cells the student must scan (not searched in this pass).
+- Guidance specific to showing disease, blood or death to adolescents in educational VR; evidence on rhythmic heartbeat sound
+  and comfort.
+- Whether casting works during a WebXR session and what it costs (track R7).
+
+Contradictions between sources, left visible:
+
+- Frequency peak at 0.2-0.4 Hz (CL-04) against "frequency does not matter, velocity does" (CL-05).
+- Rest frames help (CL-13, CL-14, CL-15) against null results (CL-16 and the 2025 paper not opened).
+- Dingler 2018 quoted as 1.8 degrees and as 41 dmm (2.3 degrees).
+- Meta education age 13 (press) against managed accounts 16 (policy summary).
+- Sex effect present (Golding 2021 introduction; Hemmerich 2020 r = 0.506) against absent (CL-12) against "it is IPD fit" (CL-36).
 
 ## Assets and licences
 

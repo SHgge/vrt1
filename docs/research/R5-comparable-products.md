@@ -1,9 +1,6 @@
-# R5 Comparable products and medical animations   Status: draft
+# R5 Comparable products and medical animations   Status: investigated
 
-Date: 2026-12-03   Agent: realism-researcher (R5 investigate session)   Fact-check: pending (a different agent)   Domain review: pending
-
-Write-ahead progress (delete when the report is investigated): skeleton saved; questions are filled in order Q1 -> Q8.
-A question whose body still reads "TODO" has not been researched yet.
+Date: 2026-12-03   Agent: realism-researcher (R5 investigate session)   Fact-check: pending (a different agent; the verdict column of the claims table is empty)   Domain review: pending
 
 ## Question list
 
@@ -24,15 +21,53 @@ stills embedded in pages, published descriptions and reviews, and are labelled a
 
 ## Summary
 
-TODO
+- 24 VR / XR works, 7 non-VR works and 12 animations were catalogued from store pages, makers' pages, reviews and papers.
+  None was played or watched: this agent has no headset and no video playback, so every "how it looks" statement is
+  second-hand and every look rule is a proposal to confirm by watching.
+- A direct competitor exists on the Quest store: "Understanding Heart Attack" (XR Anatomy Ltd) - a narrated, labelled model
+  of artery, plaque, clot and affected heart. By its own page it has no cells, no flow, no time-lapse and no treatment.
+- Not found: any standalone-Quest or WebXR lesson that puts a school student inside a coronary artery at cell scale with
+  flowing blood, plaque growth, thrombosis and a stent the student places. That combination is the gap.
+- The known "ride through the bloodstream" format is passive and, in the one controlled test of such a lesson, taught less
+  than a slideshow until summarising pauses were added. Immersion raises interest reliably and learning unreliably;
+  pre-training, short segments and generative tasks are what the evidence supports. A measured pilot is the most valuable
+  thing this project can add, and it is what every published jury list asks for.
+- Sixteen recurring accuracy errors are listed (sparse blood, missing platelets, plug flow, lump-in-pipe plaque, clot from
+  debris, no time scale, and others). One of them - rupture as the only route to a clot - is in this project's own concept.
+- Confidence: high that the works exist as described by their pages; medium on the learning evidence (abstract level only);
+  low on anything visual until someone watches the references.
 
 ## Recommendations
 
-TODO
+Ranked, best first. Impact, cost and risk are H / M / L; confidence follows from the evidence.
+
+| # | Recommendation | Impact | Cost | Risk | Confidence | Based on |
+|---|---|---|---|---|---|---|
+| 1 | Build the learning design in, and measure it: pre-training on the class screen, scenes as short segments, a one-line generated summary after each, predict-then-witness, and a small pre / post pilot. Report outcomes, not enjoyment | H | M | M (schedule) | M | Q5, Q7; CL-17, CL-18, CL-19, CL-20, CL-24, CL-27, CL-28; D7 |
+| 2 | Adopt the accuracy checklist E1-E16 as a release gate, and have `biomedical-content-expert` rule on E8 (erosion), E9 (clot forms in place) and E13 (what a stent does and does not do) before SCRIPT is written | H | L | L | M (sources at abstract level; visual attributions unverified) | Q4; CL-10, CL-14, CL-15, CL-16 |
+| 3 | Make on-screen honesty a visible feature: scale bar, time factor, density-reduction factor, and a "what we simplified" card | H | L | L | M | Q3, Q4; CL-11, CL-12, CL-32; D4 |
+| 4 | Show blood correctly within budget: true count ratio, platelets at the wall, a still viewer with a visible velocity profile; far stream as speed-coded points; start in the cell-poor wall layer before the dense core | H | M | M (overdraw; vection - R3, R4) | M | Q1, Q4, Q6; CL-06, CL-24; D1, D2; L5 |
+| 5 | Show plaque inside the wall with outward growth first, and make "the artery did not look blocked" the lesson's twist | H | M | L-M (needs bio review) | M | Q4; CL-14, CL-15; D3 |
+| 6 | Have the owner run "Understanding Heart Attack" on the Quest (and The Body VR if a PC headset is available) and fill the audit sheet; position the entry against it explicitly | M | L | L | H that it exists; L on its details | Q1; CL-03; appendix A |
+| 7 | Give look rules L1-L16 to `cell-lookdev-artist` as proposals; confirm each by watching references A1, A3 and A7 before it enters the art bible | M | L | L | L until watched | Q3; CL-09, CL-11, CL-12 |
+| 8 | Keep the cockpit, controllers (not hand tracking), a "you are here" inset and a heart-in-hand opening step; no free navigation | M | L-M | L | M | Q6; CL-06, CL-08, CL-24 |
+| 9 | Prepare the competition material early: one sentence on the learning gap, an explicit "why VR", measured results, teacher and student quotes, a 60-90 second capture video, a named medical reviewer | M | L | L | M (generic criteria; the real competition is unknown) | Q7; CL-27, CL-28 |
+| 10 | For classes with few headsets, use explorer and navigator roles: cast screen plus a navigator card that holds information the headset wearer lacks | M | L-M | M (casting - R7) | M | Q6; CL-24; D10 |
 
 ## Decisions needed from the owner
 
-TODO
+Per D-008 the owner is not asked planning questions; defaults are stated and taken unless the owner says otherwise.
+
+- Which competition, with which deadline and criteria? Unknown (D-008). Default: build against the generic self-check J1-J10
+  in Q7; when the owner names the competition, replace Q7 with its rules.
+- Run the competitor on the headset? Default: yes - "Understanding Heart Attack" is queued as a device task for the owner
+  (it may cost a few dollars; the price was not readable). Without it the entry cannot honestly say how it differs.
+- Add a sentence on plaque erosion and keep stent claims limited to the acute case? Default: yes, wording by
+  `biomedical-content-expert` (this is a content decision under that agent's veto, not an owner decision).
+- Pilot with pre / post questions? Default: yes, two classes or as many as are available, at least one week before the
+  lesson; this is the single item most likely to matter to a jury and it needs the owner or a teacher to run it.
+- English toggle for an international jury? Default: no for the lesson build (student-facing text is Mongolian by rule);
+  provide English in the capture video subtitles and the entry sheet instead. Revisit when the competition is known.
 
 ## Findings per question
 

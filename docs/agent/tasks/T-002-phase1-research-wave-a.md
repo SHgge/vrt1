@@ -27,9 +27,10 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
 - [x] 1 Batch 1 launched 2026-12-03: R1, R2, R6 (investigate), three `realism-researcher` agents in the background — commit: 9215cf5 (task opened)
 - [ ] 2 R1 investigated (724bbf3: 50 claims, about two thirds from search extracts only because NCBI and several publishers
       blocked the fetch tool); independent fact-check launched 2026-12-03, NOT done yet — commit: <hash>
-- [ ] 3 R2 investigated; independent fact-check done — commit: <hash>
+- [ ] 3 R2 investigated (0e4b4d7: 52 claims, most read as PubMed abstracts, some from extracts, several derived);
+      independent fact-check launched 2026-12-03, NOT done yet — commit: <hash>
 - [ ] 4 R6 investigated; independent fact-check done — commit: <hash>
-- [ ] 5 Batch 2: R3, R4, R5 investigated and fact-checked (launched 2026-12-03, earlier than planned: the owner wants speed,
+- [ ] 5 (R3 investigated 9c72f14, 36 claims, fact-check launched; R4, R5 still investigating) Batch 2: R3, R4, R5 investigated and fact-checked (launched 2026-12-03, earlier than planned: the owner wants speed,
       D-008; R5 moved up because the lesson is a competition entry) — commit: <hash>
 - [ ] 6 Batch 3: R7 investigated and fact-checked (not launched yet) — commit: <hash>
 - [ ] 7 Owner decisions raised by the reports copied to BACKLOG; summary for the owner; T-003 (Wave B) opened — commit: <hash>
@@ -43,6 +44,16 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
   erosion share, red-cell motion): for `biomedical-content-expert` in Wave B, after the fact-check.
 
 <Per report: status line, number of claims, fact-check verdict counts.>
+
+- R2 (investigated, 0e4b4d7): Q1-Q12, 52 claims. Main points to be tested by the fact-check: diastolic filling holds for the
+  LEFT coronary only; a visible cell-free layer, platelet margination and leukocyte rolling are microvessel phenomena and
+  would be false as drawn in a 3 mm artery; "mild stenosis causes most infarctions" is a half-truth needing new wording; the
+  clot does not form in 60 real seconds; near-wall flow needs about 1,000x slow motion, not 10,000x; Scene 4 cannot run at
+  20,000x. Raises owner decisions D-a..D-g (recommended options taken as defaults, D-008; shown at GATE 1).
+- R3 (investigated, 9c72f14): Q1-Q12, 36 claims, 16 recommendations, 10 experiments. Budget (about 5,500 red cells in three
+  LOD tiers, about 300 k triangles per eye) is a low-to-medium confidence inference; only headset experiments E-R3-01
+  (device read-out) and E-R3-02 (capacity) can settle it. Both are dev-only code inert without URL parameters, which D-004
+  already allows before GATE 1: build them in Wave B with `quest-render-engineer` + `qa-verifier` and queue the device checks.
 
 ## Notes for the next agent
 
