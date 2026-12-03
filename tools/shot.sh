@@ -155,9 +155,15 @@ capture() {
 			case "$key$value" in
 				*[!A-Za-z0-9._:-]*) echo "FAIL $name: parameter '$kv' has characters outside A-Za-z0-9._:-"; return 1 ;;
 			esac
-			case "$KNOWN_KEYS" in
-				*" $key "*) ;;
-				*) echo "FAIL $name: unknown parameter '$key' (known:$KNOWN_KEYS)"; return 1 ;;
+			# A dev scene (dev=<name>, src/dev/scene-<name>.js) reads its own
+			# options from params.query, so with dev= any key is passed through.
+			case " $* " in
+				*" dev="*) ;;
+				*)
+					case "$KNOWN_KEYS" in
+						*" $key "*) ;;
+						*) echo "FAIL $name: unknown parameter '$key' (known:$KNOWN_KEYS; any key with dev=<scene>)"; return 1 ;;
+					esac ;;
 			esac
 			name="$name-$(sanitize "$key")_$(sanitize "$value")"
 			query="$query&$key=$value"
