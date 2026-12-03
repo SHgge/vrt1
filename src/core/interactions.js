@@ -33,12 +33,36 @@
  * long and fades over its last 0.5 m; hidden when its controller is not
  * tracked. Only targets stop a ray; cockpit parts never block a press.
  *
- * Two kinds of things can be registered:
+ * Three kinds of things can be registered:
  *   registerTarget(target)  plate targets (src/core/target-plate.js and
  *                           any flat quad), see `Target` below
  *   registerPanel(handle)   the shell's UV panels (src/ui/panel.js:
  *                           `handle.panel.mesh`, `panel.hitTest(u, v)`,
  *                           `handle.setHover(id)`, `button.onClick(c)`)
+ *   registerScan(scan)      the aim cone of UI-63 (world objects smaller
+ *                           than a target: cells), see `Scan` below
+ *
+ * Scan (UI-63): while an enabled scan is registered, a ray that hits no
+ * plate target and no panel BUTTON is "on the scan", in every direction
+ * the student can turn (no catch geometry). A panel hit where no button is
+ * (a caption, the text of a full panel) does NOT stop a scan ray: the ray
+ * from a hand at 1.0 m to a cell straight ahead crosses the caption, while
+ * the eye sees the cell above it. Plate targets and panel buttons under
+ * the ray win over the scan. The scene's `pick(origin, dir)` returns the
+ * candidate in the cone (nearest to the ray axis, 3 degrees, 0.75-10 m,
+ * slower than 20 deg/s: the scene knows its objects); it runs for one
+ * pointer per frame, each pointer every `everyFrames` frames. A candidate
+ * is kept at least `keepS` (0.3 s) before another one (or none) replaces
+ * it, so the outline does not flicker. The press latches at trigger-down
+ * on the scan and fires at trigger-up with the pointer's candidate (or a
+ * fresh pick), or `onMiss` when the cone holds nothing; a ray that moved
+ * onto a button or target before the release fires nothing (UI-61).
+ * The ray on a candidate ends at it (no cursor disc: the scene's outline
+ * is the cursor); with no candidate it is the free 2.0 m ray. Each ray has
+ * its own candidate and a press scans the pressing ray's; the ONE outline
+ * (`onCandidate`) and the hover pulse follow the hand that is aiming: the
+ * pressing one, else the one whose ray turned last (an idle hand in the
+ * lap whose cone cells drift through takes neither).
  *
  * The system is one per page: `new InteractionSystem(...)` a second time
  * for the same renderer returns a NEW object that forwards to the first
@@ -64,6 +88,26 @@
  * }} Target
  * A `source` is `{ kind: 'controller' | 'mouse', hand: 'left' | 'right' |
  * 'mouse', controller: THREE.Object3D | null }`.
+ *
+ * @typedef {{
+ *   id: string,
+ *   pick: (origin: THREE.Vector3, dir: THREE.Vector3) => (object | null),
+ *                                        // scratch vectors: read, never keep
+ *   same?: (a: object, b: object) => boolean, // same candidate (default:
+ *                                        // a === b, or equal `group` and `index`)
+ *   distanceOf?: (c: object) => number,  // ray length on a candidate (default c.dist)
+ *   enabled?: boolean | (() => boolean),
+ *   activeInCalm?: boolean,
+ *   everyFrames?: number,                // default 3
+ *   keepS?: number,                      // default 0.3 (UI-63)
+ *   pressHaptic?: boolean,               // default true
+ *   onCandidate?: (c: object | null, source: object | null) => void,
+ *                                        // the shown candidate changed
+ *   onPress?: (c: object, source: object) => void,
+ *   onMiss?: (source: object) => void,
+ * }} Scan
+ * Pointer fields for drivers and the scene: `pointer.scan` (the scan the
+ * ray is on, or null), `pointer.scanCandidate`.
  */
 import * as THREE from 'three';
 
@@ -83,6 +127,11 @@ const HOLD_GRACE_S = 0.3;
 const FACE_BUTTONS = [4, 5];
 /** A synthetic `click` without a pointerdown within this time is a press. */
 const CLICK_PAIR_MS = 600;
+/** UI-63: candidate kept >= 0.3 s; the cone query every 3rd frame. */
+const SCAN_KEEP_S = 0.3;
+const SCAN_EVERY_FRAMES = 3;
+/** A ray that turned more than 1 degree is "aiming" (outline owner). */
+const SCAN_MOVE_COS = Math.cos(Math.PI / 180);
 
 const DEG = Math.PI / 180;
 const RAY_COLOR = new THREE.Color(0x62d6e8);
@@ -97,6 +146,21 @@ export function getInteractionSystem() {
 function isEffectivelyVisible(obj) {
 	for (let o = obj; o; o = o.parent) if (!o.visible) return false;
 	return true;
+}
+
+/** Per-pointer scan state (UI-63); `slot` staggers the cone queries. */
+function scanFields(slot) {
+	return {
+		scan: null,
+		scanCandidate: null,
+		scanSince: 0,
+		scanDue: false,
+		scanSlot: slot,
+		scanOrigin: new THREE.Vector3(),
+		scanDir: new THREE.Vector3(0, 0, -1),
+		scanAnchor: new THREE.Vector3(0, 0, -1),
+		scanMovedAt: -1,
+	};
 }
 
 function isEnabled(target) {
@@ -163,7 +227,19 @@ export class InteractionSystem {
 
 		this.targets = [];
 		this.panels = [];
-		this.stats = { presses: 0, missed: 0, holdsCompleted: 0, calmPresses: 0, ignoredCalmPresses: 0 };
+		this.scans = [];
+		this._scanFrame = 0;
+		this._shownScan = null;
+		this._shownCandidate = null;
+		this.stats = {
+			presses: 0,
+			missed: 0,
+			holdsCompleted: 0,
+			calmPresses: 0,
+			ignoredCalmPresses: 0,
+			scans: 0,
+			scanMisses: 0,
+		};
 		this._lastRenderFrame = -1;
 		this._lastNow = performance.now() / 1000;
 		this._raycaster = new THREE.Raycaster();
@@ -188,6 +264,7 @@ export class InteractionSystem {
 			hoverPanelId: null,
 			hitDist: Infinity,
 			hitPoint: new THREE.Vector3(),
+			...scanFields(2),
 		};
 		/** Every pointer, for loops without allocation. */
 		this._allPointers = [...this.pointers, this.mouse];
@@ -262,6 +339,39 @@ export class InteractionSystem {
 		this.panels.splice(i, 1);
 	}
 
+	/**
+	 * Adds an aim-cone scan (see the `Scan` typedef). Idempotent. The first
+	 * enabled one of the registered scans is the one in force.
+	 */
+	registerScan(scan) {
+		if (this._forward) return this._forward.registerScan(scan);
+		if (!scan || typeof scan.pick !== 'function' || this.scans.includes(scan)) return scan;
+		this.scans.push(scan);
+		return scan;
+	}
+
+	unregisterScan(scan) {
+		if (this._forward) return this._forward.unregisterScan(scan);
+		const i = this.scans.indexOf(scan);
+		if (i < 0) return;
+		for (const p of this._allPointers) if (p.scan === scan) this._leaveScan(p);
+		if (this.active && this.active.scan === scan) this.active = null;
+		if (this._shownScan === scan) this._showCandidate(null, null, null);
+		this.scans.splice(i, 1);
+	}
+
+	/** The scan in force (first enabled and usable), or null. */
+	_scanInForce() {
+		for (let i = 0; i < this.scans.length; i++) {
+			const s = this.scans[i];
+			if (!isEnabled(s)) continue;
+			if (getSessionState().calm && !s.activeInCalm) continue;
+			if (getSessionState().visibility !== 'visible' && this.renderer.xr.isPresenting) continue;
+			return s;
+		}
+		return null;
+	}
+
 	/** Tracked controllers that can aim (not hands). */
 	trackedControllerCount() {
 		if (this._forward) return this._forward.trackedControllerCount();
@@ -312,6 +422,7 @@ export class InteractionSystem {
 			hitNormalQ: new THREE.Quaternion(),
 			down: false,
 			faceDown: [false, false],
+			...scanFields(i),
 		};
 		controller.addEventListener('selectstart', () => this._onDown(pointer));
 		controller.addEventListener('selectend', () => this._onUp(pointer));
@@ -341,7 +452,7 @@ export class InteractionSystem {
 			if (this.renderer.xr.isPresenting || e.button !== 0) return;
 			this._setMouseFromEvent(e);
 			this._updateMouseHover();
-			if (this.mouse.hover || this.mouse.hoverPanelId) {
+			if (this.mouse.hover || this.mouse.hoverPanelId || this.mouse.scan) {
 				// UI-76: a camera drag never begins on a UI target.
 				e.stopImmediatePropagation();
 				this._lastMouseDownMs = performance.now();
@@ -444,6 +555,11 @@ export class InteractionSystem {
 		}
 		let bestPanel = null;
 		let bestPanelId = null;
+		// UI-63: while a scan is in force, the parts of a panel without a
+		// button (a caption, the text of a full panel) do not stop the ray:
+		// a ray from a hand at 1.0 m to a cell straight ahead crosses the
+		// caption while the eye sees the cell above it.
+		const scanInForce = this.scans.length ? this._scanInForce() : null;
 		this._raycaster.set(this._origin, this._dir);
 		for (let i = 0; i < this.panels.length; i++) {
 			const handle = this.panels[i];
@@ -452,19 +568,119 @@ export class InteractionSystem {
 			this._raycaster.intersectObject(handle.panel.mesh, false, this._hits);
 			const hit = this._hits[0];
 			if (hit && hit.distance < bestT) {
+				const btn = hit.uv ? handle.panel.hitTest(hit.uv.x, hit.uv.y) : null;
+				if (!btn && scanInForce) continue;
 				bestT = hit.distance;
 				best = null;
 				bestPanel = handle;
-				const btn = hit.uv ? handle.panel.hitTest(hit.uv.x, hit.uv.y) : null;
 				bestPanelId = btn ? btn.id : null;
 			}
 		}
+		// Nothing pressable under the ray: the scan takes it.
+		const scan = !best && !bestPanel ? scanInForce : null;
 		pointer.hitDist = bestT;
 		if (bestT < Infinity) pointer.hitPoint.copy(this._origin).addScaledVector(this._dir, bestT);
 		if (best && pointer.hitNormalQ) best.mesh.getWorldQuaternion(pointer.hitNormalQ);
 		if (bestPanel && pointer.hitNormalQ) bestPanel.panel.mesh.getWorldQuaternion(pointer.hitNormalQ);
 		this._setHover(pointer, best);
 		this._setPanelHover(pointer, bestPanel, bestPanelId);
+		this._aimScan(pointer, scan);
+	}
+
+	// ── Scan (UI-63) ────────────────────────────────────────────────────
+
+	/** Pointer on `scan` (or off every scan when null); keeps its ray. */
+	_aimScan(pointer, scan) {
+		if (pointer.scan !== scan) {
+			this._leaveScan(pointer);
+			pointer.scan = scan;
+			pointer.scanDue = true;
+		}
+		pointer.scanOrigin.copy(this._origin);
+		pointer.scanDir.copy(this._dir);
+		// The AIMING hand: its ray turned more than 1 degree since the last
+		// mark (an idle hand in the lap does not take the outline).
+		if (pointer.scanAnchor.dot(this._dir) < SCAN_MOVE_COS) {
+			pointer.scanAnchor.copy(this._dir);
+			pointer.scanMovedAt = performance.now() / 1000;
+		}
+	}
+
+	_leaveScan(pointer) {
+		pointer.scan = null;
+		pointer.scanCandidate = null;
+		pointer.scanSince = 0;
+	}
+
+	_sameCandidate(scan, a, b) {
+		if (a === b) return true;
+		if (!a || !b) return false;
+		if (scan.same) return !!scan.same(a, b);
+		return a.group !== undefined && a.group === b.group && a.index === b.index;
+	}
+
+	/** Runs the scene's cone query for one pointer, with the UI-63 keep. */
+	_pickScan(pointer, now, force) {
+		const scan = pointer.scan;
+		if (!scan) return;
+		const c = scan.pick(pointer.scanOrigin, pointer.scanDir) || null;
+		const cur = pointer.scanCandidate;
+		if (this._sameCandidate(scan, c, cur)) {
+			if (c) pointer.scanCandidate = c; // fresh distance
+			return;
+		}
+		const keep = scan.keepS === undefined ? SCAN_KEEP_S : scan.keepS;
+		if (cur && !force && now - pointer.scanSince < keep) return;
+		pointer.scanCandidate = c;
+		pointer.scanSince = now;
+		// UI-66 hover pulse for a new candidate, in the aiming hand only.
+		if (c && pointer.kind === 'controller' && pointer === this._aimingScanPointer()) haptic('hover', pointer.controller);
+	}
+
+	/** One pointer per frame runs the query (stagger); then the outline. */
+	_stepScans(now) {
+		this._scanFrame++;
+		const all = this._allPointers;
+		for (let k = 0; k < all.length; k++) {
+			const p = all[k];
+			if (!p.scan) continue;
+			const every = Math.max(1, p.scan.everyFrames || SCAN_EVERY_FRAMES);
+			if (p.scanDue || (this._scanFrame + p.scanSlot) % every === 0) {
+				p.scanDue = false;
+				this._pickScan(p, now, false);
+			}
+		}
+		// The shown candidate: the pressing pointer's, else the one of the
+		// pointer on the scan whose ray turned last (the aiming hand).
+		const from = this._aimingScanPointer();
+		const shown = from ? from.scanCandidate : null;
+		this._showCandidate(from ? from.scan : this._scanInForce(), shown, from ? from.source : null);
+	}
+
+	/** The pressing pointer on the scan, else the one that aimed last. */
+	_aimingScanPointer() {
+		const a = this.active;
+		if (a && a.kind === 'scan' && a.pointer.scan) return a.pointer;
+		let best = null;
+		const all = this._allPointers;
+		for (let k = 0; k < all.length; k++) {
+			const p = all[k];
+			if (p.scan && (!best || p.scanMovedAt > best.scanMovedAt)) best = p;
+		}
+		return best;
+	}
+
+	_showCandidate(scan, c, source) {
+		const prevScan = this._shownScan;
+		if (prevScan && prevScan !== scan && this._shownCandidate !== null) {
+			this._shownCandidate = null;
+			if (prevScan.onCandidate) prevScan.onCandidate(null, null);
+		}
+		this._shownScan = scan;
+		if (!scan) return;
+		if (this._shownCandidate === c) return;
+		this._shownCandidate = c;
+		if (scan.onCandidate) scan.onCandidate(c, source);
 	}
 
 	_usableNow(target) {
@@ -548,6 +764,10 @@ export class InteractionSystem {
 			this.active = { pointer, panel: pointer.hoverPanel, id: pointer.hoverPanelId, kind: 'panel', releasedAt: null };
 			return;
 		}
+		if (pointer.scan) {
+			this.active = { pointer, scan: pointer.scan, kind: 'scan', releasedAt: null };
+			return;
+		}
 		this.stats.missed++;
 	}
 
@@ -560,6 +780,10 @@ export class InteractionSystem {
 			return; // ended in update() after the grace
 		}
 		this.active = null;
+		if (a.kind === 'scan') {
+			this._releaseScan(pointer, a.scan);
+			return;
+		}
 		if (a.kind === 'panel') {
 			if (pointer.kind === 'controller') {
 				this._rayFromController(pointer);
@@ -591,6 +815,30 @@ export class InteractionSystem {
 				haptic('press', pointer.controller);
 			if (target.onPress) target.onPress(pointer.source);
 		}
+	}
+
+	/** Trigger-up of a scan press (UI-61, UI-63). */
+	_releaseScan(pointer, scan) {
+		if (pointer.kind === 'controller') this._rayFromController(pointer);
+		else {
+			this._raycaster.setFromCamera(this._mouseNdc, this.camera);
+			this._origin.copy(this._raycaster.ray.origin);
+			this._dir.copy(this._raycaster.ray.direction);
+		}
+		this._aim(pointer);
+		// Moved onto a button or a target, or the scan was switched off.
+		if (pointer.scan !== scan) return;
+		if (!pointer.scanCandidate) this._pickScan(pointer, performance.now() / 1000, true);
+		const c = pointer.scanCandidate;
+		if (!c) {
+			this.stats.scanMisses++;
+			if (scan.onMiss) scan.onMiss(pointer.source);
+			return;
+		}
+		this.stats.presses++;
+		this.stats.scans++;
+		if (pointer.kind === 'controller' && scan.pressHaptic !== false) haptic('press', pointer.controller);
+		if (scan.onPress) scan.onPress(c, pointer.source);
 	}
 
 	_cancelActive() {
@@ -682,6 +930,7 @@ export class InteractionSystem {
 			if (!p.active) {
 				this._setHover(p, null);
 				this._setPanelHover(p, null, null);
+				if (p.scan) this._leaveScan(p);
 				p.ray.visible = false;
 				p.cursor.visible = false;
 				p.faceDown[0] = p.faceDown[1] = false;
@@ -705,7 +954,27 @@ export class InteractionSystem {
 		}
 		if (presenting) this._aggregatePanelHover();
 		else if (this._mouseIn) this._updateMouseHover();
+		if (presenting || !this._mouseIn) {
+			if (this.mouse.scan) this._leaveScan(this.mouse);
+		}
+		if (this.scans.length) {
+			this._stepScans(now);
+			for (let i = 0; i < this.pointers.length; i++) this._scanRay(this.pointers[i]);
+		}
 		this._stepHold(dt);
+	}
+
+	/** A controller ray on the scan ends at its candidate, else is free. */
+	_scanRay(p) {
+		if (!p.active || !p.scan) return;
+		const c = p.scanCandidate;
+		const d = c ? (p.scan.distanceOf ? p.scan.distanceOf(c) : c.dist) : NaN;
+		const on = Number.isFinite(d) && d > 0;
+		const length = on ? d : RAY_LENGTH;
+		p.ray.scale.z = length;
+		p.ray.material.uniforms.uLength.value = length;
+		p.ray.material.uniforms.uFade.value = on ? 0 : 1;
+		p.cursor.visible = false;
 	}
 
 	dispose() {
@@ -728,6 +997,7 @@ export class InteractionSystem {
 		}
 		this.targets = [];
 		this.panels = [];
+		this.scans = [];
 		if (firstSystem === this) firstSystem = null;
 	}
 }

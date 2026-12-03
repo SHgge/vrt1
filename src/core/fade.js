@@ -27,6 +27,7 @@
  *   WORLD_MIX_UNIFORMS, applyWorldMix(material)
  *   startWorldFade({ onSwap, holdS }) -> Promise<void>  (refused while one runs)
  *   isWorldFadeRunning(), worldFadePhase()
+ *   whenWorldFadeIdle() -> Promise<void>  resolves when no world fade runs
  *   createVeil(camera), setVeil(amount), rampVeil(target, seconds) -> Promise
  *   updateFades(deltaSeconds)        once per frame (after updateSessionState)
  *   addWorldMixSink(fn)              fn(worldFade, worldColor, calmGlass, calmColor)
@@ -118,6 +119,13 @@ export function isWorldFadeRunning() {
 	return phase !== 'idle';
 }
 
+const idleWaiters = [];
+/** Resolves at once if no world fade runs, else when the running one ends. */
+export function whenWorldFadeIdle() {
+	if (phase === 'idle') return Promise.resolve();
+	return new Promise((resolve) => idleWaiters.push(resolve));
+}
+
 export function worldFadePhase() {
 	return phase;
 }
@@ -170,6 +178,7 @@ function stepWorldFade(dt) {
 			const done = resolveFade;
 			resolveFade = null;
 			if (done) done(true);
+			while (idleWaiters.length && phase === 'idle') idleWaiters.shift()();
 		}
 	}
 }

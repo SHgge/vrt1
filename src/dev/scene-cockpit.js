@@ -17,6 +17,13 @@
  *                            about 40 s: use frames=2600 and a long timeout
  *   end=calm | only=demo-calm  leave the demo in the calm view
  *   side=left                writing hand left (dial on the left)
+ *   only=rod                 show the scale rod (Cockpit_ScaleRod)
+ *   only=scan                stand-in cells round the seat, a stand-in
+ *                            caption with one button, and the aim-cone
+ *                            scan of UI-63 (the demo turns it on itself)
+ *   az=<deg> el=<deg>        look from E towards yaw az (right +) and
+ *                            elevation el: the desktop camera, or in XR
+ *                            the emulated head after placement
  *   Several: only=zones,demo
  *
  * Report (`devScene` in the shot report; read at the END of the capture):
@@ -53,6 +60,7 @@ import {
 } from '../core/session-state.js';
 import { startCore, updateCore } from '../core/core.js';
 import { STRINGS } from '../lesson/strings.js';
+import { coneTest } from '../core/aim-cone.js';
 import { createBarLabelDrawer } from '../ui/layouts.js';
 import { createMagDial } from '../core/dial.js';
 import { createMonitor } from '../core/monitor.js';
@@ -61,6 +69,7 @@ import { getHapticCounts } from '../core/haptics.js';
 import { getPlacement } from '../core/placement.js';
 import { hiddenByCockpit } from '../core/cockpit-volume.js';
 import { proxyReach } from '../bio/shell-layout.js';
+import { setScaleRodVisible } from '../core/cockpit.js';
 import shellTable from '../bio/shell-table.json';
 
 const DEG = Math.PI / 180;
@@ -74,6 +83,10 @@ function parseOptions(query) {
 		demo: query.demo === '1' || only.includes('demo') || only.includes('demo-calm'),
 		endCalm: query.end === 'calm' || only.includes('demo-calm'),
 		side: query.side === 'left' ? -1 : 1,
+		rod: query.rod === '1' || only.includes('rod'),
+		scan: only.includes('scan'),
+		az: Number.isFinite(Number(query.az)) && query.az !== undefined ? Number(query.az) : null,
+		el: Number.isFinite(Number(query.el)) && query.el !== undefined ? Number(query.el) : 0,
 	};
 }
 
@@ -333,6 +346,165 @@ function createStandInWorld() {
 
 // ── Measurements (run before the session: offscreen renders) ────────────
 
+/**
+ * UI-63 stand-ins: still cells round the seat (ahead, beside, behind,
+ * overhead, low), a caption on the shell with ONE button at its right end
+ * (a src/ui panel handle in miniature), the cyan candidate ring, and the
+ * aim-cone scan registered with the interaction system.
+ */
+function createScanStandIns(scene, interactions) {
+	const group = new THREE.Group();
+	group.name = 'Dev_ScanCells';
+	group.visible = false;
+	const geo = new THREE.SphereGeometry(0.05, 16, 10);
+	const mat = new THREE.MeshBasicMaterial({ color: 0xc0392b });
+	const cells = [
+		{ id: 'ahead', at: [0, 1.2, -3] },
+		{ id: 'ahead-right', at: [0.45, 1.25, -3] },
+		{ id: 'right', at: [3, 1.4, 0] },
+		{ id: 'behind', at: [0, 1.6, 3] },
+		{ id: 'up-left', at: [-1.2, 3.2, -0.7] },
+		{ id: 'low-left', at: [-2.0, 0.6, -2.0] },
+	].map((c) => {
+		const mesh = new THREE.Mesh(geo, mat);
+		mesh.name = `Dev_ScanCell_${c.id}`;
+		mesh.position.fromArray(c.at);
+		group.add(mesh);
+		return { id: c.id, pos: mesh.position, dist: 0 };
+	});
+	const ring = new THREE.Mesh(
+		new THREE.RingGeometry(0.86, 1, 40),
+		new THREE.MeshBasicMaterial({ color: 0x62d6e8, toneMapped: false }),
+	);
+	ring.name = 'Dev_ScanCandidate';
+	ring.visible = false;
+	scene.add(group, ring);
+
+	// Caption: zone P_CAPTION, 40 x 8 degrees; the button is the right
+	// fifth (u 0.80-0.97, v 0.15-0.85), the rest is "text" without a button.
+	const w = spanMetres(40);
+	const h = spanMetres(8);
+	const map = makeCanvasTexture(1024, 205, (ctx) => {
+		ctx.fillStyle = '#141A21';
+		ctx.fillRect(0, 0, 1024, 205);
+		ctx.fillStyle = '#F2EFE6';
+		for (let i = 0; i < 3; i++) ctx.fillRect(40, 40 + i * 50, 700, 22);
+		ctx.strokeStyle = '#62D6E8';
+		ctx.lineWidth = 6;
+		ctx.strokeRect(820, 31, 173, 143);
+	});
+	const captionMat = new THREE.MeshBasicMaterial({ map, toneMapped: false });
+	const caption = new THREE.Mesh(new THREE.PlaneGeometry(w, h), captionMat);
+	caption.name = 'UI_DevCaption';
+	const cc = zoneCentre(ZONES.P_CAPTION);
+	placeOnShell(caption, cc.yaw, cc.elev);
+	caption.visible = false;
+	scene.add(caption);
+	const log = [];
+	const button = { id: 'next', onClick: () => log.push({ event: 'button', t: performance.now() }) };
+	const panel = {
+		mesh: caption,
+		buttons: [button],
+		disabled: false,
+		hitTest: (u, v) => (u >= 0.8 && u <= 0.97 && v >= 0.15 && v <= 0.85 ? button : null),
+	};
+	const handle = { panel, mesh: caption, setHover: () => {} };
+	interactions.registerPanel(handle);
+
+	let on = false;
+	let shown = null;
+	const hit = { angle: 0, dist: 0 };
+	const scan = {
+		id: 'scan',
+		enabled: () => on,
+		pick(origin, dir) {
+			let best = null;
+			let bestAngle = Infinity;
+			let bestDist = 0;
+			for (const c of cells) {
+				if (!coneTest(origin, dir, c.pos.x, c.pos.y, c.pos.z, hit)) continue;
+				if (hit.angle < bestAngle) {
+					bestAngle = hit.angle;
+					bestDist = hit.dist;
+					best = c;
+				}
+			}
+			if (best) best.dist = bestDist;
+			return best;
+		},
+		same: (a, b) => a.id === b.id,
+		onCandidate: (c) => {
+			shown = c;
+			ring.visible = !!c;
+		},
+		onPress: (c, source) => log.push({ event: 'scan', id: c.id, hand: source.hand, t: performance.now() }),
+		onMiss: (source) => log.push({ event: 'miss', hand: source.hand, t: performance.now() }),
+	};
+	interactions.registerScan(scan);
+	const camPos = new THREE.Vector3();
+	return {
+		scan,
+		log,
+		cells,
+		caption,
+		get shown() {
+			return shown;
+		},
+		setOn(v, withCaption = v) {
+			on = !!v;
+			group.visible = on;
+			caption.visible = !!withCaption;
+		},
+		cellPoint: (id) => cells.find((c) => c.id === id).pos.clone(),
+		captionPoint(u, v) {
+			return caption.localToWorld(new THREE.Vector3((u - 0.5) * w, (v - 0.5) * h, 0));
+		},
+		update(camera) {
+			if (!ring.visible || !shown) return;
+			camera.getWorldPosition(camPos);
+			ring.position.copy(shown.pos);
+			ring.scale.setScalar(Math.max(0.03, ring.position.distanceTo(camPos) * Math.tan(1.4 * DEG)));
+			ring.lookAt(camPos);
+		},
+	};
+}
+
+/** The scale rod: ridge margin (A-09), angular extent from E, where it
+ *  crosses the right cheek, and whether any vertex is in the slot zone. */
+function rodReport(cockpit) {
+	const rod = cockpit.getObjectByName('Cockpit_ScaleRod');
+	if (!rod) return null;
+	const ridge = checkRidge(rod, 0);
+	const v = new THREE.Vector3();
+	const yaw = [Infinity, -Infinity];
+	const elev = [Infinity, -Infinity];
+	let inSlot = 0;
+	const [sy0, sy1] = zoneYaw(ZONES.S, 1);
+	rod.updateWorldMatrix(true, true);
+	rod.traverse((o) => {
+		if (!o.isMesh) return;
+		const pos = o.geometry.attributes.position;
+		for (let i = 0; i < pos.count; i++) {
+			v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+			const a = (Math.atan2(v.x, -v.z) * 180) / Math.PI;
+			const e = (Math.atan2(v.y - EYE_Y, Math.hypot(v.x, v.z)) * 180) / Math.PI;
+			yaw[0] = Math.min(yaw[0], a);
+			yaw[1] = Math.max(yaw[1], a);
+			elev[0] = Math.min(elev[0], e);
+			elev[1] = Math.max(elev[1], e);
+			if (a >= sy0 - 1 && a <= sy1 + 1 && e >= ZONES.S.elev[0] - 1 && e <= ZONES.S.elev[1] + 1) inSlot++;
+		}
+	});
+	return {
+		ridge: { pass: ridge.pass, worstMarginM: ridge.worstMarginM, worst: ridge.worst },
+		yawDeg: yaw.map(round1),
+		elevDeg: elev.map(round1),
+		zeroMarkX: Math.round(rod.userData.zeroMarkX * 1000) / 1000,
+		verticesInSlotZone: inSlot,
+		pass: ridge.pass && inSlot === 0,
+	};
+}
+
 function measureCoverage(renderer, scene, eyeY, includeUi) {
 	const w = 222;
 	const h = 200;
@@ -516,7 +688,22 @@ function seconds(s) {
 	return new Promise((resolve) => setTimeout(resolve, s * 1000));
 }
 
-function makeDemo({ renderer, camera, player, controllers, bar, dial, calmPanel, interactions, endCalm, monitor }) {
+function makeDemo({
+	renderer,
+	camera,
+	player,
+	controllers,
+	bar,
+	dial,
+	dialSteps,
+	testDial,
+	testDialSteps,
+	calmPanel,
+	interactions,
+	endCalm,
+	monitor,
+	scanKit,
+}) {
 	const results = [];
 	let status = 'waiting';
 	const pulses = { left: 0, right: 0 };
@@ -547,9 +734,9 @@ function makeDemo({ renderer, camera, player, controllers, bar, dial, calmPanel,
 		return mesh.localToWorld(p);
 	}
 
-	async function aim(hand, point) {
+	async function aim(hand, point, fromLocal = null) {
 		const device = window.xrdevice.controllers[hand];
-		const from = new THREE.Vector3(hand === 'left' ? -0.16 : 0.16, 0.95, -0.32);
+		const from = fromLocal || new THREE.Vector3(hand === 'left' ? -0.16 : 0.16, 0.95, -0.32);
 		const local = player.worldToLocal(point.clone());
 		const m = new THREE.Matrix4().lookAt(from, local, new THREE.Vector3(0, 1, 0));
 		const q = new THREE.Quaternion().setFromRotationMatrix(m);
@@ -581,6 +768,181 @@ function makeDemo({ renderer, camera, player, controllers, bar, dial, calmPanel,
 	}
 
 	const barRect = (id) => bar.plate.targets.get(id);
+	const swaps = () => getFadeLog().filter((e) => e.event === 'swap').length;
+
+	/** Skip path (`setToLast`) and the dial without a world fade. */
+	async function runDialExtrasXr() {
+		// setToLast from mark 0: ONE fade, onStep only for the last mark.
+		dial.reset();
+		let n0 = dialSteps.length;
+		let s0 = swaps();
+		const ok = await dial.setToLast();
+		check(
+			'dial: setToLast = one world fade, onStep(4) only',
+			ok === true && dial.index === 4 && swaps() === s0 + 1 && dialSteps.slice(n0).join(',') === '4:skip',
+			`steps ${dialSteps.slice(n0).join(',')}; swaps +${swaps() - s0}`,
+		);
+		while (dial.locked) await seconds(0.05);
+		check('dial: setToLast at the last mark resolves at once', (await dial.setToLast()) === true && swaps() === s0 + 1);
+		// Skip while a press's fade runs: waits for it, then one more fade.
+		dial.reset();
+		n0 = dialSteps.length;
+		s0 = swaps();
+		await aim('right', worldPointOf(dial.plate.mesh));
+		await trigger('right');
+		const midFade = WORLD_MIX_UNIFORMS.uWorldFade.value > 0 || dial.locked;
+		const ok2 = await dial.setToLast();
+		const refused = dial.log.filter((e) => e.event === 'fade-refused').length;
+		check(
+			'dial: setToLast during a press fade waits, then steps to the last mark',
+			midFade && ok2 === true && dial.index === 4 && dialSteps.slice(n0).join(',') === '1:controller,4:skip' && swaps() === s0 + 2 && refused === 0,
+			`steps ${dialSteps.slice(n0).join(',')}; swaps +${swaps() - s0}; refused ${refused}`,
+		);
+		while (dial.locked) await seconds(0.05);
+
+		// A dial without a world fade (the time dial of S1-01).
+		testDial.show(true);
+		await seconds(0.3);
+		const s1 = swaps();
+		await aim('right', worldPointOf(testDial.plate.mesh));
+		await trigger('right');
+		await frames(renderer, 6);
+		check(
+			'no-fade dial: a press steps at once, no world fade',
+			testDial.index === 1 && testDialSteps.join(',') === '1:controller' && swaps() === s1 && WORLD_MIX_UNIFORMS.uWorldFade.value === 0,
+			`index ${testDial.index}; steps ${testDialSteps.join(',')}`,
+		);
+		await seconds(0.3);
+		await trigger('right');
+		check('no-fade dial: a press inside the 1.2 s lock-out is refused', testDial.index === 1);
+		while (testDial.locked) await seconds(0.05);
+		await trigger('right');
+		check('no-fade dial: after the lock-out the next press steps', testDial.index === 2 && swaps() === s1);
+		testDial.show(false);
+	}
+
+	/** UI-63: the aim-cone scan in every direction; buttons win; captions do not swallow it. */
+	async function runScanXr() {
+		const hand = 'right';
+		const p = () => interactions.pointers.find((q) => q.controller.userData.xrInputSource && q.controller.userData.xrInputSource.handedness === hand);
+		const tag = (h) => {
+			const q = interactions.pointers.find((x) => x.controller.userData.xrInputSource && x.controller.userData.xrInputSource.handedness === h);
+			return q ? q.source.hand : h;
+		};
+		const lastScan = () => {
+			const e = scanKit.log[scanKit.log.length - 1];
+			return e ? `${e.event}:${e.id || ''}:${e.hand}` : 'none';
+		};
+		scanKit.setOn(true);
+		await frames(renderer, 2);
+		// The case of 1985c44: controller at 1.0 m, cell straight ahead at
+		// eye height, the ray crosses the caption's text.
+		const low = new THREE.Vector3(0.2, 1.0, -0.3);
+		await aim(hand, scanKit.cellPoint('ahead'), low);
+		await seconds(0.15);
+		const ray = new THREE.Raycaster();
+		const o = new THREE.Vector3();
+		p().controller.getWorldPosition(o);
+		ray.set(o, scanKit.cellPoint('ahead').sub(o).normalize());
+		const crosses = ray.intersectObject(scanKit.caption, false).length > 0;
+		check(
+			'scan: a caption without a button under the ray does not swallow it',
+			crosses && p().scan === scanKit.scan && p().hoverPanel === null && p().scanCandidate && p().scanCandidate.id === 'ahead',
+			`ray crosses caption ${crosses}; candidate ${p().scanCandidate ? p().scanCandidate.id : null}`,
+		);
+		await trigger(hand);
+		check('scan: the press scans the candidate (ahead, from 1.0 m)', lastScan() === `scan:ahead:${tag(hand)}`, lastScan());
+		check('scan: ring shows the candidate', scanKit.shown && scanKit.shown.id === 'ahead');
+
+		// Every direction the student can turn to.
+		const dirs = ['right', 'behind', 'up-left', 'low-left'];
+		const got = [];
+		for (const id of dirs) {
+			await aim(hand, scanKit.cellPoint(id));
+			await seconds(0.4);
+			await trigger(hand);
+			got.push(lastScan());
+		}
+		check('scan: works beside, behind, overhead and low', got.join(' ') === dirs.map((d) => `scan:${d}:${tag(hand)}`).join(' '), got.join(' '));
+
+		// Cone: 2.5 degrees off picks, 3.5 degrees off does not (UI-63).
+		const off = async (deg) => {
+			await aim(hand, scanKit.cellPoint('ahead'));
+			const c = p().controller;
+			const from = new THREE.Vector3();
+			c.getWorldPosition(from);
+			const toCell = scanKit.cellPoint('ahead').sub(from);
+			toCell.applyAxisAngle(new THREE.Vector3(0, 1, 0), (deg * Math.PI) / 180);
+			await aim(hand, from.clone().add(toCell));
+			await seconds(0.45);
+			return p().scanCandidate ? p().scanCandidate.id : null;
+		};
+		const at25 = await off(2.5);
+		const at35 = await off(3.5);
+		check('scan: 2.5 degrees off picks, 3.5 degrees off does not', at25 === 'ahead' && at35 === null, `2.5: ${at25}; 3.5: ${at35}`);
+		await trigger(hand);
+		check('scan: a press with an empty cone is a miss, not a scan', lastScan() === `miss::${tag(hand)}`, lastScan());
+
+		// A new candidate is kept >= 0.3 s (no flicker): a quick swing
+		// back does not take the old one at once.
+		const cand = () => (p().scanCandidate ? p().scanCandidate.id : null);
+		await aim(hand, scanKit.cellPoint('ahead'));
+		await seconds(0.45);
+		await aim(hand, scanKit.cellPoint('ahead-right'));
+		const moved = cand();
+		const tB = performance.now();
+		await aim(hand, scanKit.cellPoint('ahead'));
+		const kept = cand();
+		const keptMs = Math.round(performance.now() - tB);
+		await seconds(0.45);
+		const back = cand();
+		check(
+			'scan: a new candidate is kept >= 0.3 s, then the ray decides',
+			moved === 'ahead-right' && (kept === 'ahead-right' || keptMs >= 300) && back === 'ahead',
+			`to B ${moved}; swing back after ${keptMs} ms: ${kept}; after 0.45 s ${back}`,
+		);
+
+		// A panel button under the ray wins over the scan.
+		const scans = scanKit.log.filter((e) => e.event === 'scan').length;
+		const buttons = scanKit.log.filter((e) => e.event === 'button').length;
+		await aim(hand, scanKit.captionPoint(0.885, 0.5));
+		await trigger(hand);
+		check(
+			'scan: a panel button under the ray wins',
+			scanKit.log.filter((e) => e.event === 'button').length === buttons + 1 && scanKit.log.filter((e) => e.event === 'scan').length === scans,
+		);
+		// A plate target (the dial) under the ray wins too.
+		await aim(hand, worldPointOf(dial.plate.mesh));
+		check('scan: a plate target under the ray wins', p().hover === dial.target && p().scan === null);
+
+		// Other hand while the right one aims: each ray its own candidate.
+		await aim('left', scanKit.cellPoint('up-left'));
+		await seconds(0.4);
+		await trigger('left');
+		check('scan: the left hand scans too', lastScan() === `scan:up-left:${tag('left')}`, lastScan());
+		// The outline follows the aiming hand, not the idle one whose cone
+		// still holds a cell.
+		await aim(hand, scanKit.cellPoint('right'));
+		await seconds(0.45);
+		const lp = interactions.pointers.find((q) => q.source.hand === tag('left'));
+		check(
+			'scan: the outline follows the hand that aims',
+			scanKit.shown && scanKit.shown.id === 'right' && lp && lp.scanCandidate && lp.scanCandidate.id === 'up-left',
+			`shown ${scanKit.shown ? scanKit.shown.id : null}; idle left ${lp && lp.scanCandidate ? lp.scanCandidate.id : null}`,
+		);
+
+		// Calm: no scan in force; scan off: the caption catches the ray again.
+		await face(hand, 'a-button');
+		await aim(hand, scanKit.cellPoint('ahead'));
+		check('scan: none in the calm view', getSessionState().mode === 'calm' && p().scan === null);
+		await pressAt('left', bar.plate.meshOf('calm'), barRect('calm'));
+		await seconds(1.6);
+		scanKit.setOn(false, true);
+		await aim(hand, scanKit.cellPoint('ahead'), low);
+		check('scan off: the caption takes the ray as before', p().scan === null && p().hoverPanel !== null && p().hoverPanel.panel.mesh === scanKit.caption);
+		scanKit.setOn(false, false);
+		await frames(renderer, 2);
+	}
 
 	async function runXr() {
 		status = 'running';
@@ -649,6 +1011,9 @@ function makeDemo({ renderer, camera, player, controllers, bar, dial, calmPanel,
 			dial.index === 4 && pressTimes.length === 4 && gaps.every((g) => g >= 1950),
 			`gaps ms ${gaps.join(', ')}; first press to last ${Math.round((pressTimes[3] - pressTimes[0]) * 1000)} ms`,
 		);
+
+		await runDialExtrasXr();
+		await runScanXr();
 
 		await aim('right', worldPointOf(bar.teacher.mesh));
 		await trigger('right', 1.0);
@@ -738,6 +1103,18 @@ function makeDemo({ renderer, camera, player, controllers, bar, dial, calmPanel,
 		await press(dialPt);
 		await press(dialPt);
 		check('mouse: second press during the fade is refused', dial.index === 1);
+		const okLast = await dial.setToLast();
+		check('mouse: setToLast after a press reaches the last mark', okLast === true && dial.index === 4 && dialSteps.slice(-2).join(',') === '1:mouse,4:skip', dialSteps.join(','));
+		// The aim-cone scan with the mouse (the camera ray).
+		scanKit.setOn(true);
+		await seconds(0.2);
+		await press(scanKit.cellPoint('ahead'));
+		const e = scanKit.log[scanKit.log.length - 1];
+		check('mouse: a click on a cell scans it', !!e && e.event === 'scan' && e.id === 'ahead' && e.hand === 'mouse', JSON.stringify(e || null));
+		await press(scanKit.captionPoint(0.885, 0.5));
+		const b = scanKit.log[scanKit.log.length - 1];
+		check('mouse: the caption button wins over the scan', !!b && b.event === 'button');
+		scanKit.setOn(false, false);
 		status = 'done';
 	}
 
@@ -793,12 +1170,30 @@ export function startDevScene(globals, frameHooks, options) {
 	});
 	scene.add(bar.group);
 
+	const dialSteps = [];
 	const dial = createMagDial({
 		interactions,
 		side: opts.side,
-		onStep: (index) => world.show(index),
+		onStep: (index, source) => {
+			dialSteps.push(`${index}:${source.kind}`);
+			world.show(index);
+		},
 	});
 	cockpit.add(dial.group);
+	// A dial without a world fade (the time dial of S1-01), read-out side,
+	// shown only by the demo.
+	const testDialSteps = [];
+	const testDial = createMagDial({
+		interactions,
+		side: -opts.side,
+		markAngles: [-80, 0, 80],
+		id: 'timedial',
+		name: 'Cockpit_TestTimeDial',
+		fade: false,
+		onStep: (index, source) => testDialSteps.push(`${index}:${source.kind}`),
+	});
+	testDial.show(false);
+	cockpit.add(testDial.group);
 	if (cockpit && dial.index === 0) world.show(0);
 
 	const calmPanel = createCalmPanel(interactions);
@@ -808,16 +1203,39 @@ export function startDevScene(globals, frameHooks, options) {
 	cockpit.add(monitor.group);
 
 	if (opts.zones) scene.add(createZoneOverlay(opts.side));
+	const scanKit = opts.scan || opts.demo ? createScanStandIns(scene, interactions) : null;
+	if (scanKit && opts.scan && !opts.demo) scanKit.setOn(true);
+	if (opts.rod) setScaleRodVisible(cockpit, true);
 
-	// Desktop: look at the bar and the dial from E.
+	// Desktop: look at the bar and the dial from E (or towards az / el).
+	const lookDir = (az, el) =>
+		new THREE.Vector3(Math.sin(az * DEG) * Math.cos(el * DEG), Math.sin(el * DEG), -Math.cos(az * DEG) * Math.cos(el * DEG));
 	if (globals.controls && !renderer.xr.isPresenting) {
-		globals.controls.target.set(0, EYE_Y - 0.2, -1.25);
+		if (opts.az !== null) {
+			camera.position.set(0, EYE_Y, 0);
+			globals.controls.target.set(0, EYE_Y, 0).addScaledVector(lookDir(opts.az, opts.el), 1.25);
+		} else globals.controls.target.set(0, EYE_Y - 0.2, -1.25);
 		globals.controls.update();
+	}
+	// XR: turn the emulated head after placement (placement takes the
+	// head's forward at session start as seat-forward).
+	if (opts.az !== null && window.xrdevice) {
+		renderer.xr.addEventListener('sessionstart', () => {
+			const turn = () => {
+				const pl = getPlacement();
+				if (!pl.placed || pl.phase !== 'idle') return void setTimeout(turn, 100);
+				const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(opts.el * DEG, -opts.az * DEG, 0, 'YXZ'));
+				window.xrdevice.quaternion.set(q.x, q.y, q.z, q.w);
+			};
+			turn();
+		});
 	}
 
 	core.addUpdater((delta, now) => {
 		bar.update(now);
 		dial.update(delta);
+		testDial.update(delta);
+		if (scanKit) scanKit.update(camera);
 		monitor.update(delta);
 		for (let i = waiters.length; i > 0; i--) waiters.shift()();
 	});
@@ -831,10 +1249,14 @@ export function startDevScene(globals, frameHooks, options) {
 				controllers,
 				bar,
 				dial,
+				dialSteps,
+				testDial,
+				testDialSteps,
 				calmPanel,
 				interactions,
 				endCalm: opts.endCalm,
 				monitor,
+				scanKit,
 			})
 		: null;
 	if (demo) {
@@ -857,6 +1279,7 @@ export function startDevScene(globals, frameHooks, options) {
 	const coverage = [1.1, 1.2, 1.35].map((y) => measureCoverage(renderer, scene, y, false));
 	const coverageWithUi = measureCoverage(renderer, scene, 1.2, true);
 	const ridge = checkRidge(cockpit, 0);
+	const scaleRod = rodReport(cockpit);
 	const shell = shellAgainstCockpit(cockpit);
 	const barRects = bar.rects();
 	const zoneOf = { menu: 'C', calm: 'C', skip: 'C', teacher: 'C_TEACHER' };
@@ -911,6 +1334,7 @@ export function startDevScene(globals, frameHooks, options) {
 			fallbackPass: coverage.every((c) => c.percent >= 25 && c.lowerCornersCovered && c.bottomEdgeCovered === 100),
 		},
 		ridge,
+		scaleRod,
 		shell,
 		zones: { pass: zones.every((z) => z.inside), list: zones },
 		unobstructed: unobstructedReport,

@@ -14,16 +14,31 @@
  * frame of src/core/layout.js. It also sets the cockpit floor on the
  * tracked floor (src/core/cockpit.js `setFloorHeight`), in the same call.
  *
+ * Opening time (UI-108; checked in T-005 step 3): the veil is up in the
+ * first session frame; the pose is taken once the head has been steady for
+ * 0.5 s (UI-02) AND the session warm-up of PERF_BUDGET E.3 step 7 is done
+ * (src/render/warmup.js: "only then may the fade open"; 3 frames, so it
+ * never adds time on the headset), at the latest after 5 s; then the veil
+ * ramps out in 0.4 s (UI-09: 0.25-0.5 s). On the headset that is about
+ * 0.9-1.0 s from the first session frame (0.5 s steady + 0.4 s ramp + a
+ * frame or two) at any frame rate, because both clocks are in seconds.
+ * In the emulator the fade ramps are clamped to 1/30 s per frame (UI-113),
+ * so a slow headless frame rate stretches the same ramp over more frames:
+ * the frame count there is not the headset's. `getPlacement().open` gives
+ * the measured frames and milliseconds of the last opening.
+ *
  * API:
  *   startPlacement({ renderer, player, cockpit, camera })
  *   updatePlacement(deltaSeconds)          once per frame
  *   recentre(cause) -> Promise<void>       menu item, teacher page
- *   getPlacement() -> { placed, eyeHeight, floorTrusted, count, phase, log }
+ *   getPlacement() -> { placed, eyeHeight, floorTrusted, count, phase, log,
+ *                       open: { frames, ms, placedFrames, placedMs, warmWaitMs, cause } | null }
  */
 import * as THREE from 'three';
 
 import { createVeil, rampVeil, setVeil, veilAmount } from './fade.js';
 import { EYE_Y } from './layout.js';
+import { isSessionWarm } from '../render/warmup.js';
 import { setFloorHeight } from './cockpit.js';
 
 const EYE_MIN = 1.1;
@@ -40,6 +55,12 @@ let phase = 'idle'; // idle | veiling | waiting | revealing
 let waitT = 0;
 let steadyT = 0;
 let pending = null;
+/** Opening measurement: frames and ms since `begin`, warm-up wait. */
+let openFrames = 0;
+let openT0 = 0;
+let warmWaitT = 0;
+let placedFrames = 0;
+let placedMs = 0;
 const prevFwd = new THREE.Vector3();
 let havePrev = false;
 const info = {
@@ -48,6 +69,7 @@ const info = {
 	floorTrusted: null,
 	count: 0,
 	log: [],
+	open: null,
 };
 
 const _pos = new THREE.Vector3();
@@ -111,6 +133,9 @@ function begin(cause, instant) {
 	havePrev = false;
 	steadyT = 0;
 	waitT = 0;
+	warmWaitT = 0;
+	openFrames = 0;
+	openT0 = performance.now();
 	if (instant) {
 		setVeil(1);
 		phase = 'waiting';
@@ -168,11 +193,13 @@ export function recentre(cause = 'recentre') {
 }
 
 export function getPlacement() {
-	return { ...info, phase, log: info.log.slice() };
+	return { ...info, phase, log: info.log.slice(), open: info.open ? { ...info.open } : null };
 }
 
 export function updatePlacement(delta) {
-	if (!ctx || phase === 'idle' || phase === 'veiling' || phase === 'revealing') return;
+	if (!ctx || phase === 'idle') return;
+	openFrames++;
+	if (phase === 'veiling' || phase === 'revealing') return;
 	const dt = Math.min(Math.max(delta, 0), 0.1);
 	if (!ctx.renderer.xr.isPresenting) return;
 	waitT += dt;
@@ -184,12 +211,28 @@ export function updatePlacement(delta) {
 	prevFwd.copy(_fwd);
 	havePrev = true;
 	if (steadyT >= STEADY_S || waitT >= WAIT_MAX_S) {
+		// PERF_BUDGET E.3 step 7: the veil opens only after the session
+		// warm-up (bounded by the same 5 s as the pose, UI-108).
+		if (!isSessionWarm() && waitT < WAIT_MAX_S) {
+			warmWaitT += dt;
+			return;
+		}
 		const p = pending;
 		placeSeat(p ? p.cause : 'place');
+		placedFrames = openFrames;
+		placedMs = Math.round(performance.now() - openT0);
 		phase = 'revealing';
 		rampVeil(0, VEIL_IN_S).then(() => {
 			phase = 'idle';
 			pending = null;
+			info.open = {
+				cause: p ? p.cause : 'place',
+				frames: openFrames,
+				ms: Math.round(performance.now() - openT0),
+				placedFrames,
+				placedMs,
+				warmWaitMs: Math.round(warmWaitT * 1000),
+			};
 			if (p) p.resolve();
 		});
 	}

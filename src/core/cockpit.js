@@ -25,7 +25,8 @@
  *     below the wall plane, so a floor anywhere in the accepted eye-height
  *     range never shows a gap (the skirt is never in view).
  *   - Scale rod (`Cockpit_ScaleRod`): 1 m graduated rod without text,
- *     along the stream on the right, hidden until the lesson shows it.
+ *     along the stream on the right, fixed through the right cheek and
+ *     reaching 1 m out over the wall; hidden until the lesson shows it.
  *
  * Every vertex of the hull lies at or below the ridge H(s, a) of S1 E.7
  * (assertion A-09; `checkRidge` in src/core/layout.js). Instruments on the
@@ -313,18 +314,42 @@ function buildLamp(m) {
 }
 
 /**
- * Scale rod: 1 m along the stream (+X), from the front of the right cheek,
- * graduated every 0.1 m with cyan rings, no characters (UI-42, SCENES I.4).
- * Inside the ridge everywhere (s up to 1.6 m, a = 0.95 m: H >= 1.23 m).
+ * Scale rod (SCENES S0-06 last mark, ART_BIBLE D.14): a rod along the
+ * stream (+X) on the right, at the cheek-top line 0.02 m under the top.
+ * It is fixed THROUGH the right cheek: it starts inside the hull (in the
+ * deck well, yaw 34, seen from E against the cheek's inner face), passes
+ * through the cheek wall about 6 degrees behind its front end, and reaches
+ * 1 m out over the wall from the cheek's outer face; the 1 m is graduated
+ * every 0.1 m with cyan rings (0, 0.5 and 1 m bigger), no characters
+ * (UI-42, SCENES I.4). (Until T-005 step 3 the rod started at the cheek's
+ * front corner and ran outside the cheek, so it seemed to poke out of the
+ * corner and lie on top of the cheek.)
+ *
+ * Along the stream is the one direction in which a 1 m reach stays under
+ * the ridge (A-09): across the stream the ridge falls to the wall within
+ * 2 m. At a = 0.86 m and s up to 1.8 m the ridge is >= 1.27 m high, the
+ * rod's top 0.98 m (margin >= 0.29 m; `checkRidge`). Its yaw from E is 34
+ * to 64 degrees, outside the instrument slot (yaw 22-30, RU-11 gap >= 1).
  */
+export const SCALE_ROD = Object.freeze({
+	z: -0.86,
+	startYawDeg: 34,
+	length: 1.0,
+});
+
 function buildScaleRod(m) {
 	const group = new THREE.Group();
 	group.name = 'Cockpit_ScaleRod';
-	const [x0, z0] = xz(CHEEK_YAW_START + 1, (CHEEK_INNER_R + CHEEK_OUTER_R) / 2);
-	const y = cheekTop(CHEEK_YAW_START) - 0.02;
-	const rod = new THREE.CylinderGeometry(0.006, 0.006, 1.0, 10);
+	const z0 = SCALE_ROD.z;
+	const xStart = -z0 * Math.tan(SCALE_ROD.startYawDeg * DEG);
+	// Zero mark on the cheek's outer face; the steel cap overhangs it 8 mm.
+	const xZero = Math.sqrt((CHEEK_OUTER_R + 0.008) ** 2 - z0 * z0);
+	const xEnd = xZero + SCALE_ROD.length;
+	const yawZero = Math.atan2(xZero, -z0) / DEG;
+	const y = cheekTop(yawZero) - 0.02;
+	const rod = new THREE.CylinderGeometry(0.006, 0.006, xEnd + 0.004 - xStart, 10);
 	rod.rotateZ(Math.PI / 2);
-	rod.translate(x0 + 0.5, y, z0);
+	rod.translate((xStart + xEnd + 0.004) / 2, y, z0);
 	const body = new THREE.Mesh(rod, m.steel);
 	body.name = 'Cockpit_ScaleRod_Body';
 	const ticks = [];
@@ -332,12 +357,13 @@ function buildScaleRod(m) {
 		const big = i === 0 || i === 5 || i === 10;
 		const t = new THREE.CylinderGeometry(big ? 0.012 : 0.009, big ? 0.012 : 0.009, big ? 0.008 : 0.005, 12);
 		t.rotateZ(Math.PI / 2);
-		t.translate(x0 + i * 0.1, y, z0);
+		t.translate(xZero + (i * SCALE_ROD.length) / 10, y, z0);
 		ticks.push(t);
 	}
 	const marks = new THREE.Mesh(merge(ticks), m.cyan);
 	marks.name = 'Cockpit_ScaleRod_Marks';
 	group.add(body, marks);
+	group.userData.zeroMarkX = xZero;
 	group.visible = false;
 	return group;
 }
