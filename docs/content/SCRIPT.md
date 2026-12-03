@@ -363,7 +363,7 @@ the build, two significant figures, with «орчим» (S1 D.7: about 8,800x fo
 
 | Id | Kind | Mongolian | Len | English gloss | F | G | St |
 |---|---|---|---|---|---|---|---|
-| FOOT.fld.mag | fld | {PMAG}× орчим | 12 OVER (+4) | About PMAG times (the picture's own magnification; with «8 800»: 12; with «1 000»: 12). Word order as «{F} орчим дахин»: the number, then «орчим». OVER the 8 that UI-31 gives the magnification: «орчим» plus a four-digit value cannot fit 8; the foot's two values together are 12 + 6 = 18 of UI-31's 12 + 8 = 20, so the UI owner moves the split (magnification 12, scale value 8) or drops «орчим» from the value - not allowed by UI-31's "with about" | F-143, F-155 | G-124 | final |
+| FOOT.fld.mag | fld | {PMAG}× орчим | 12 | About PMAG times (the picture's own magnification; with «8 800»: 12; with «1 000»: 12). Word order as «{F} орчим дахин»: the number, then «орчим». 12 of 12: UI-31 as amended (magnification up to 12, scale value up to 8) - at the edge | F-143, F-155 | G-124 | final |
 | FOOT.fld.scale | fld | {BAR} мкм | 6 | The length of the drawn scale bar (S1 D.7: «10 мкм»; the build chooses a round length that is 10 to 30 % of the picture width). With «10»: 6; with a millimetre bar (the map) «{BAR} мм» 4-5. Within UI-31's 12 | F-143 | G-128* | PROV |
 
 Gauge tags of SOUND_LIST A.3: RETIRED (consistency review C-8, 2026-12-03; FACTS F-164 ruling 3: no tag on any
@@ -837,7 +837,7 @@ Consistency-review fixes (docs/reviews/qa-2026-12-03-consistency.md) - SUPERSEDE
 RETIRED rows (TAG.tag.1 to .3, St `retired`, not counted, never copied). Added: FOOT.fld.mag, FOOT.fld.scale,
 NOTE.note.28. By kind (live): pan 77, cap 59, card 35, btn 34, fbr 34, ans 29, note 28, log 22, h1 20, fld 21, menu 15,
 fbw 15, tch 14, ttl 13, call 13, sys 10, fig 6, tmpl 4 (tag 0). PROVISIONAL-human 90 (TAG.tag.2 left, FOOT.fld.scale
-with «мкм» came in); final 359. OVER: 1 (FOOT.fld.mag, section 18).
+with «мкм» came in); final 359. OVER: 0 (FOOT.fld.mag 12 of 12 after UI-31's amendment).
 
 Withdrawn ids (never reused; the numbering gaps are deliberate): BAR.btn.4 (now the hint BAR.h1.1), MENU.menu.15 (now
 the switch of MENU.menu.14), NOTE.note.10 (now the caption S2-04.cap.3), NOTE.note.16 (one note at a time; FACTS F-153
@@ -847,9 +847,8 @@ S5-03.card.4 (S5-03 redesigned).
 
 ## 18. Strings OVER budget (the interaction engineer settles these)
 
-ONE row is marked OVER since the consistency review (S-5): FOOT.fld.mag «{PMAG}× орчим» 12 of UI-31's 8 for the
-picture magnification ("with about" and a four-digit value cannot fit 8; the foot's two values together are 18 of 20:
-the UI owner moves the split to 12 / 8). After the second pass no other row is over its budget. How each first-draft OVER row
+NO row is marked OVER. FOOT.fld.mag «{PMAG}× орчим» is 12 of 12 since UI-31 was amended (magnification up to 12,
+scale value up to 8; FOOT.fld.scale 6 of 8); both are at or near the edge. How each first-draft OVER row
 was settled (no table of ids here, so that the QA structure check finds none):
 - The three control-bar names are now the one-word strings themselves («Цэс» 3, «Тайван» 6, «Алгасах» 7; C.2a budget
   10); the armed skip is a drawn mark and its words are the hint BAR.h1.1.
@@ -1199,7 +1198,7 @@ Counts after this pass: 449 strings (3 added, none withdrawn; S3-05.cap.0 reserv
 Consistency review (docs/reviews/qa-2026-12-03-consistency.md), fixes in this file: S-1 stray pipes in S3-04.fbr.1 and
 S3-08.cap.1 removed (8 cells again); S-2 ruling R-4 reworded (UI-37 lists «×» and «=»; only the font-glyph check
 remains); S-3 S3-90.pan.2 Len 39 / 38 / 27; S-4 section 24 items (micrometre page on the demo, "healthy") marked closed,
-and the S0-06.pan.1 gloss; S-5 FOOT.fld.mag (OVER +4 against UI-31's 8), FOOT.fld.scale, NOTE.note.28 added, NOTE.note.8
+and the S0-06.pan.1 gloss; S-5 FOOT.fld.mag (12 of 12 after UI-31's amendment), FOOT.fld.scale, NOTE.note.28 added, NOTE.note.8
 restricted to Scene 4; C-8 TAG.tag.1 to .3 retired. Counts: 449 live + 3 retired rows; note 28, fld 21, tag 0; PROV 90 /
-final 359; OVER 1.
+final 359; OVER 0.
 
