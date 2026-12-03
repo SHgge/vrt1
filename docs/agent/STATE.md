@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 19:57 +0800 | HEAD at update: 9f4eb59 (+ this commit) | Branch: dev
+Updated: 2026-12-03 19:59 +0800 | HEAD at update: c0153f8 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -13,20 +13,15 @@ src/index.js (renderer set-up, warm-up). If one is not running and its files are
 with T-005 step 1x and tell it to CONTINUE from disk.
 - 1a lesson-designer: DONE, committed ab71b27 (Inter 4.1 OFL, src/ui layouts, strings from SCRIPT, ?dev=text = DC-021).
   Open: label-strip row 1 is 622.7 of 608.4 mm with a four-digit N (P25 only) - routed to xr (UI_RULES owner).
-- 1b hemodynamics-sim-engineer: DONE; src/sim committed a49beec. src/dev/scene-flowcomfort.js NOT committed: it imports
-  src/bio (1c, still writing) - commit with bio; then give the owner DC-R4-01 (steps in the 1b hand-back, T-005 notes).
-- 1c cell-lookdev-artist: src/bio cells, wall, haze, true-density shell + picture; ?dev=cells.
+- 1b sim: DONE a49beec; ?dev=flowcomfort b258d1d = DC-022 (DC-R4-01) for the owner.
+- 1c bio: DONE e07755b (?dev=cells); look first-pass (white cell, wall), L-experiments owed.
 - 1d xr-interaction-engineer: src/core cockpit, input, haptics, session state, calm, dial, control bar; ?dev=cockpit.
-- 1e quest-render-engineer: DONE (hand-back 19:4x), NOT committed: src/render/fog.js imports src/bio/haze.js (1c, still
-  writing). Commit render + bio together after 1c. API in T-005 notes.
+- 1e render: DONE 40eb38b (tier, governor, fog, warm-up, perf.sh). API in T-005 notes.
 - 1f sound-designer: DONE, committed db36b46 (engine, ?dev=audio). Wiring notes in T-005.
 
 ## Uncommitted work expected
 
-- Why uncommitted: cell-lookdev-artist (src/bio, scene-cells) and xr-interaction-engineer (src/core, scene-cockpit) are
-  still writing; render (1e) and scene-flowcomfort wait on src/bio. Not yet committable: src/ui, src/lesson, src/sim, src/bio, src/core, src/audio and
-  their src/dev/scene-*.js in parallel; 1e (src/render, src/index.js lines, tools/perf.sh, scene-budget.js) waits on
-  src/bio/haze.js. Each owner's set is committed after its hand-back + green check.sh; never git add -A.
+- Why uncommitted: only xr-interaction-engineer (src/core, scene-cockpit, UI_RULES strip fix) is still writing.
 - Safety snapshot of the whole working tree (no branch, working tree untouched): refs/wip/20261203-195101 (5dab1a3).
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
@@ -34,7 +29,7 @@ with T-005 step 1x and tell it to CONTINUE from disk.
 
 1. Each 2A hand-back: re-run check.sh and its dev scene (`bash tools/shot.sh --timeout 120000 xr dev=<name>`), look at
    the PNG, commit; route interface notes to the other owners.
-2. As soon as ?dev=text and ?dev=flowcomfort exist: give the owner DC-UI-01 and DC-R4-01 (Mongolian, exact steps).
+2. Owner has DC-021 (text ladder) and DC-022 (flow comfort) in DEVICE_CHECKS; read results with device-report / owner text.
 3. Wave 2B (T-005 step 2): lesson-designer step engine + src/scenes/scene0.js, scene1.js; main session wires index.js.
 4. Wave 2C reviews, device checks, GATE 2.
 
