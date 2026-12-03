@@ -95,10 +95,10 @@ Picture 1 - "First look" (Scene 1, step S1-01 just after the time dial reaches s
   (the pale wall throws the lamp light back up) and a dim red glow from the stream side.
 - Dominant colours: milky ivory low in the window, turning rose and then red with distance; deep red above; peach
   cells between. Instrument cyan only on the UI.
-- Tiers (T-004/10; PB D.1, M4 outcome): P100 is the DESIGN TARGET (provisional) and P50 the guaranteed tier and the
-  machine default until DC-020 records stage A7 valid and holding. At P100 this picture has about 760 discs of all
-  sizes in one eye's view (S1 D.2), some sixty at full detail; at P50 half of that. Whether either reads as blood is
-  experiment L-2 (P100 first, then P50, then P25) and is not known.
+- Tiers (T-004/10; PB D.1 after DC-020): P100 is the DEFAULT tier, P50 the first fallback, P25 the floor. At P100
+  this picture has about 760 discs of all sizes in one eye's view (S1 D.2), some sixty at full detail, and the label
+  reads N about 310; at P50 half of that. Whether it reads as blood is experiment L-2 (P100 first, then P50, then
+  P25) and is not known.
 
 Picture 2 - "Inside the wall" (Scene 2, step S2-05 at dial mark 4). Redrawn at an honest scale (AB-03, D.6, D.9).
 
@@ -135,8 +135,8 @@ Picture 3 - "From crack to clot" (Scene 3, steps S3-04 to S3-05).
 Picture 4 - "All of them" (Scene 1, step S1-07; a FIXED part of Scene 1 at every tier, SH-01; part E.3). Either the
 still shell of red cells that closes the view within arm's length while the student holds the button, or, where the
 device does not allow the shell, the still picture of the same thing on a figure page with its foot (scale bar and
-its own magnification, UI-31; E.3). One of the two always runs; the picture form is the one in force until DC-020
-(PB D.2, M4 outcome). This is the only picture in which red comes from overlap `[F-008]`.
+its own magnification, UI-31; E.3). One of them always runs: the full shell at P100 (the default), the reduced shell
+at P50, the picture form at P25 (PB D.2 after DC-020); the picture form is built at every tier as the fallback. This is the only picture in which red comes from overlap `[F-008]`.
 
 ### A.3 What every composition in this document assumes (new, rev. 2026-12-03)
 
@@ -612,15 +612,14 @@ Conventions that every sheet relies on (so they are not repeated):
 5. Tiers. One multiplier k scales EVERY cell class and the clot: red cells, platelets, white cells, activated
    platelets, fibrin segments, trapped cells (render reviews 1, 2; PB D.1). P100 (k = 1) is the population the first
    draft drew; P50 (k = 0.5); P25 (k = 0.25) is the floor and must still be a correct, labelled picture. After the
-   headset sweep M4 (PB D.1, "M4 outcome"): P100 is the DESIGN TARGET (provisional): look-dev and composition are
-   worked out at P100; P50 is the GUARANTEED tier and stays the machine default until DC-020 records stage A7 valid
-   and holding. Every "wrong if" list must hold at P100, P50 and P25. Buffers are built for P100 and ordered by lane
+   headset runs M4 and DC-020 (PB D.1): P100 is the DEFAULT tier, on which look-dev and composition are worked out;
+   P50 is the first fallback (a ladder step, not new art) and P25 the floor. Every "wrong if" list must hold at P100, P50 and P25. Buffers are built for P100 and ordered by lane
    distance, so a tier or a governor trim only lowers `count`.
 6. Units. Triangles and draw calls are written `per eye / per frame`; instances are SUBMITTED counts. The per-frame
    figure binds: tier ceilings 600 k / 430 k / 300 k triangles per frame; draw target 100 per frame, hard ceiling 140
    (PB A, D.4). M4 held 90 Hz with stand-in cells up to 1.36 M triangles per frame and measured about 4.55
-   microseconds of CPU per draw (PB G.0a), but with stand-in shaders and mostly invalid poses: the ceilings stay
-   hypotheses until DC-020 and the first real scene.
+   microseconds of CPU per draw (PB G.0a), and DC-020 made P100 the default, both with stand-in shaders: the ceilings
+   stay hypotheses until the first real scene runs on the headset.
 7. Highlights, outlines and marks (render review 9). No post-process outline, no stencil, no extra pass.
    Every drawn line, outline, tick and mark is at least 0.15 degree wide at its distance (UI-80; about 2.3 px).
    (a) A whole population is highlighted by the rim-colour uniform of the cell family: 0 extra draws and triangles; the
@@ -1243,9 +1242,9 @@ Conventions that every sheet relies on (so they are not repeated):
    where the clot meets the wall, then through and round the mass `[F-106]`; discs are caught where the stream has
    slowed; then stillness.
 5. Level of detail and budget (hyp.). The clot has a form for every tier (render review 4; PB D.1); L-10 judges the
-   reading order "pale, threads, red" on the P100 form (the design target) and on the P50 form (the guaranteed tier).
+   reading order "pale, threads, red" on the P100 form (the default) and on the P50 form (the first fallback).
 
-   | Part | Triangles each | P100 | P50 (guaranteed) | P25 |
+   | Part | Triangles each | P100 | P50 (first fallback) | P25 |
    |---|---|---|---|---|
    | Activated platelets on the mound surface | 44 | 600 | 300 | 150 |
    | Fibrin segments, three-sided | 6 | 3,000 | 1,500 | 750 |
@@ -1487,7 +1486,7 @@ The thinning, from the flow note's formula (S1 D.2, G.6, H.3; arithmetic re-done
 draft's "1 real cell in 47 / 175 / 810" came from a layout in which all cells sat inside one viewing cone; it was too
 small by about six times and is WITHDRAWN (AB-02; render review 6).
 
-| | P100 | P50 (guaranteed) | P25 |
+| | P100 | P50 (first fallback) | P25 |
 |---|---|---|---|
 | Scene 1: N in the scan zone (the label's N; S1 D.2, T-004/10) | about 310 | about 640 | about 1,200 |
 | Scene 1: farther lanes (3-8 m; 8-20 m) | 1 of about 1,200; 1 of about 6,400 | twice as thin | four times as thin |
@@ -1501,10 +1500,10 @@ small by about six times and is WITHDRAWN (AB-02; render review 6).
 - The first draft's preference, "thin evenly out to 8 m so that one N is true wherever cells can be told apart",
   cannot be bought: it needs about 3,660 medium-mesh instances, three times the 1,200 allowed (render review 6). The
   science review would welcome it if a sweep ever allows it; the label rule would not change.
-- What this means for the picture, stated plainly (SH-01): at the default tier the scan zone holds about ONE red cell
-  per cubic metre, and one per 1.5 cubic metres in Scenes 2-3. A label does not undo that picture: the take-away
+- What this means for the picture, stated plainly (SH-01): at the default tier P100 the scan zone holds about TWO red
+  cells per cubic metre (mean spacing 0.80 m), and about 1.3 in Scenes 2-3 (0.94 m); at P50 half of that. A label does not undo that picture: the take-away
   would be "blood is a clear liquid with a few cells". The thinned view is approved only together with the fixed
-  true-density step (E.3). Whether P50 still reads as blood is experiment L-2; where the floor lies (one red cell per
+  true-density step (E.3). Whether P100, and P50 as the fallback, still read as blood is experiment L-2; where the floor lies (one red cell per
   3 cubic metres at P25 in Scenes 2-3) is a question the science review puts to a human biology teacher.
 
 The view is composed in zones round the seat (A.3: the eye is 1.20 m above the wall; the seat faces across the stream;
@@ -1559,9 +1558,9 @@ PB D.2 and never by taste. It always comes with the narration of `[F-013]` (almo
 
 | Form | What the student sees | Cells | Triangles, state per eye / per frame | Shown when (PB D.2) |
 |---|---|---|---|---|
-| Full shell | Time stops; a STILL shell of cells fills the forward half of the view from the keep-out radius outward until wall and haze are gone behind the first layers | 1,238 red cells (310 full, 928 medium), 62 platelets, 2 white cells | 212 k / 424 k | only at P100 and only if DC-020 stage F1 is valid at the full buffer and holds by PB D.2's stricter line; not built before DC-020 |
-| Reduced shell | The same, limited to the opening the cockpit shows, about 140 x 100 degrees | 632 red cells (158 full, 474 medium), 32 platelets, 1 white cell | 130 k / 259 k | the PLANNED form at P100 (provisional) and at P50, if DC-020 stage F2 holds |
-| Picture form | Time stops; the working view stays; a still PICTURE of the forward band of the full shell on a figure page without a button row (at most 40 x 14.9 degrees), with the foot of UI-31 | the band shows the front layers of the 1,238 | the working view of the tier (294 k / 587 k; 180 k / 361 k; 124 k / 248 k); 0 extra triangles and draws | IN FORCE NOW at every tier until DC-020 (M4's F1 and F2 were invalid: PB D.2); always at P25; built at every tier as the fallback and the governor's step |
+| Full shell | Time stops; a STILL shell of cells fills the forward half of the view from the keep-out radius outward until wall and haze are gone behind the first layers | 1,238 red cells (310 full, 928 medium), 62 platelets, 2 white cells | 212 k / 424 k | at P100, the default (PB D.2 after DC-020) |
+| Reduced shell | The same, limited to the opening the cockpit shows, about 140 x 100 degrees | 632 red cells (158 full, 474 medium), 32 platelets, 1 white cell | 130 k / 259 k | at P50 (the first fallback); also the governor's step down from the full shell |
+| Picture form | Time stops; the working view stays; a still PICTURE of the forward band of the full shell on a figure page without a button row (at most 40 x 14.9 degrees), with the foot of UI-31 | the band shows the front layers of the 1,238 | the working view of the tier (294 k / 587 k; 180 k / 361 k; 124 k / 248 k); 0 extra triangles and draws | at P25; built at every tier as the fallback and the governor's last step |
 
 Art for all three forms:
 
@@ -1606,9 +1605,8 @@ Art for all three forms:
 ## F. Per-scene look (rev. 2026-12-03, science / cost review)
 
 Every cost row was recomputed for this revision and names its tier. Rows are `per eye / per frame`, SUBMITTED, and are
-hypotheses until DC-020 and the first real scene on the headset; the per-frame figure binds (PB A). After the sweep M4
-(PB D.1, M4 outcome): P100 is the design target (provisional), P50 the guaranteed tier and the machine default until
-DC-020 records stage A7 valid and holding; P25 is the floor. "Common" = cockpit, controllers, panels,
+hypotheses until the first real scene runs on the headset; the per-frame figure binds (PB A). After M4 and DC-020
+(PB D.1): P100 is the DEFAULT tier, P50 the first fallback, P25 the floor. "Common" = cockpit, controllers, panels,
 overlays: 40 k / 80 k triangles and 30 / 60 draws (D.14). "Art textures" = textures this document asks for, generated
 at load, uncompressed, all resident from boot (nothing is uploaded during the session; PB E.3, E.5); the budget's
 per-scene texture rows add the UI canvases. The lamp, the palette and the exposure rule (B) are the same in every
@@ -1653,7 +1651,7 @@ scene. No scene has shutters: a world fade or the opaque glass covers every chan
   | Tier | Red cells (full / medium / low) | Platelets / white cells | Triangles per eye / per frame | Instances | Label N |
   |---|---|---|---|---|---|
   | P100 | 250 / 1,200 / 4,000 | 272 / 8 | 294 k / 587 k | 5,730 | about 310 |
-  | P50 (guaranteed) | 125 / 600 / 2,000 | 136 / 4 | 180 k / 361 k | 2,865 | about 640 |
+  | P50 (first fallback) | 125 / 600 / 2,000 | 136 / 4 | 180 k / 361 k | 2,865 | about 640 |
   | P25 | 63 / 300 / 1,000 | 68 / 2 | 124 k / 248 k | 1,433 | about 1,200 |
 
   Draws 48 / 96 at every tier (30 common + red cells 3, platelets 2, white cells 2, CPU-moved cells 3, scan plate 2,
@@ -1661,8 +1659,8 @@ scene. No scene has shutters: a world fade or the opaque glass covers every chan
   step: full shell 212 k / 424 k, reduced shell 130 k / 259 k, 38 / 76 draws; picture form = the working view. Calm
   view 65 k / 130 k. Art textures about 13 MiB (wall 6.75, white-cell normal 0.67, slide masks 0.26, the S1-07
   picture 2.67, instrument atlas 2.67). The first draft's "half-size fallback" is replaced by the P50 row, every
-  class halved, platelets at 1 per 20 (render review 2; AB-01). The S1-07 form in force until DC-020 is the picture
-  form (E.3); the slide card of S1-05 is a figure page (D.3).
+  class halved, platelets at 1 per 20 (render review 2; AB-01). S1-07 is the full shell at P100, the reduced shell at
+  P50, the picture form at P25 (E.3); the slide card of S1-05 is a figure page (D.3).
 
 ### Scene 2 - The deposit over decades
 
@@ -1680,7 +1678,7 @@ scene. No scene has shutters: a world fade or the opaque glass covers every chan
   = window 6 + plaque interior allowance 30 + moving macrophages and droplets 11.1; scaled at P100: red cells 129.2,
   platelets 8.1, white cells 1.0):
 
-  | State | P100 | P50 (guaranteed) | P25 |
+  | State | P100 | P50 (first fallback) | P25 |
   |---|---|---|---|
   | Flow shown, window closed | 232 k / 465 k | 163 k / 327 k | 129 k / 258 k |
   | WORST: flow shown, window open (S2-04, end of S2-05 / S2-06) | 280 k / 559 k | 210 k / 421 k | NOT ALLOWED (176 k / 352 k is over the 300 k ceiling): at P25 the flow is not submitted while the window is open, so the state is the time-lapse row |
@@ -1714,7 +1712,7 @@ scene. No scene has shutters: a world fade or the opaque glass covers every chan
   Scene 2; replay: fixed 110.8 k = common 40 + wall 24.8 + patch 25 + scan plate 7 + mound 6 + dark mass 8, scaled
   clot 88.4 k at P100 with three-sided threads):
 
-  | State | P100 | P50 (guaranteed) | P25 |
+  | State | P100 | P50 (first fallback) | P25 |
   |---|---|---|---|
   | Before the replay, flow shown (S3-02) | 231 k / 461 k | 161 k / 323 k | 127 k / 254 k |
   | Replay, flow not submitted (S3-03 to S3-05) | 199 k / 398 k | 155 k / 310 k | 133 k / 266 k |
@@ -1755,11 +1753,11 @@ frame as the design target and 140 as the hard ceiling; 96 MiB of textures resid
 art textures per scene (Scene 0: 40); no texture side above 2,048; 40 shader programs; 0 full-screen passes; 0
 texture uploads per frame; at most one blended layer that can cover the view.
 
-| Scene, state | P50 (guaranteed): triangles per eye / per frame | P100 (design target, provisional until DC-020) | P25 (floor) | Draws per eye / per frame | Art textures | Inside the tier's ceiling? |
+| Scene, state | P50 (first fallback): triangles per eye / per frame | P100 (DEFAULT) | P25 (floor) | Draws per eye / per frame | Art textures | Inside the tier's ceiling? |
 |---|---|---|---|---|---|---|
 | 0 lobby | 60 k / 120 k | same | same | 37 / 74 | 35 MiB (limit 40) | yes |
 | 1 working view | 180 k / 361 k | 294 k / 587 k | 124 k / 248 k | 48 / 96 | 13 MiB | yes; P100 stands 13 k per frame under its ceiling: nothing of size can be added there |
-| 1 true density, reduced shell (if F2 holds) | 130 k / 259 k | 130 k / 259 k (or the full shell 212 k / 424 k if F1 holds) | not built: picture form | 38 / 76 | 13 MiB | yes; never above the working view |
+| 1 true density, shell form (full shell at P100, reduced shell at P50) | 130 k / 259 k (reduced) | 212 k / 424 k (full) | not built: picture form | 38 / 76 | 13 MiB | yes; never above the working view |
 | 1 true density, picture form (always exists) | 180 k / 361 k | 294 k / 587 k | 124 k / 248 k | 48 / 96 | 13 MiB | yes |
 | 1 calm view | 65 k / 130 k | same | same | 36 / 72 | 13 MiB | yes |
 | 2 flow, window closed | 163 k / 327 k | 232 k / 465 k | 129 k / 258 k | 52 / 104 | 18 MiB | yes |
@@ -1774,10 +1772,10 @@ Stated plainly:
 
 1. Every state fits its tier's triangle ceiling ON PAPER. M4 held 90 Hz with stand-in cells up to 1.36 M triangles
    per frame, but no lesson scene has run: whether each real state holds is decided on the headset (PB G.4 line 12).
-2. The picture the first draft described is P100, now the design target. The guaranteed tier P50 shows HALF of every
-   cell class and of the clot, and the label says so (N about 640 in Scene 1, about 1,000 in Scenes 2-3). Experiment
-   L-2 judges the P100 picture first, then P50 (it must pass too: falling back is a ladder step, not new art), then
-   P25.
+2. The default picture is P100, the population the first draft described: the label reads N about 310 in Scene 1
+   and about 520 in Scenes 2-3. The first fallback P50 shows HALF of every cell class and of the clot (N about 640 /
+   1,000). Experiment L-2 judges the P100 picture first, then P50 (it must pass too: falling back is a ladder step,
+   not new art), then P25.
 3. Scene 2 is over the draw-call target in every state and needs all the listed merges; it stays flagged until PB
    lifts the flag (c_draw measured in M4).
 4. Textures: all art textures together are about 64 MiB resident (32 of them the four Scene 0 stills); with the UI
@@ -1852,7 +1850,7 @@ no experiment can settle on a false look. Priority: L-2, L-1, L-7 and L-4 decide
 | # | Question | Variants | Desktop decides, and the pass line | Headset needed for | Condition from the reviews |
 |---|---|---|---|---|---|
 | L-1 | Can a pale red cell whose redness comes with depth be seen and scanned, against the hazed wall (the usual background, A.3) and against the haze? | A: model-colour cell (RBC Thin / Thick, depth reddening). B: labelled red tint (RBC Tint). C: the pale cell with stronger rim shading. Each: one cell at 1.2 m; the crowd at 3-8 m against the rising wall; the same against haze | The pass line is LEGIBILITY: measured lightness difference between cell and background, and a reviewer can point at and follow single cells. It is NOT "five people say it is blood": recognition rewards the cliche of saturated red. One red-green colour-blind viewer if available | Pale on pale on the LCD; stereo | If B wins it ships only with the label of X-04 and the narration of `[F-008]`, and the true-density picture still shows pale cells in front |
-| L-2 | Does the default population still read as blood, with wall and three cell classes readable; and can the shell be built without visible intersections? | P100 FIRST (the design target, PB D.1), then P50 (the guaranteed tier: it must pass too), then P25 (a quarter); D: the reduced shell (the planned form) and the full shell of E.3; E: the picture form (equal-angle band with its foot) | Share of the view covered by moving cells against RC-03; N computed from the counts, never chosen; a reviewer finds wall, platelet and white cell in one P100 and in one P50 capture; no visible intersection in the shell. Extra pass line (SH-01): a reviewer who is shown the working view AND the true-density picture describes blood as crowded | Which tier runs (DC-020 after M4); comfort of the flow (DC-R4-01) | This IS the budget's tier decision (`tier_min`, PB B.3). "Even thinning to 8 m" is no longer a variant: it cannot be bought (E.1) |
+| L-2 | Does the default population still read as blood, with wall and three cell classes readable; and can the shell be built without visible intersections? | P100 FIRST (the default, PB D.1), then P50 (the first fallback: it must pass too), then P25 (a quarter); D: the full shell (P100) and the reduced shell (P50) of E.3; E: the picture form (equal-angle band with its foot) | Share of the view covered by moving cells against RC-03; N computed from the counts, never chosen; a reviewer finds wall, platelet and white cell in one P100 and in one P50 capture; no visible intersection in the shell. Extra pass line (SH-01): a reviewer who is shown the working view AND the true-density picture describes blood as crowded | The tier is set (DC-020: P100); the real shaders and the comfort of the flow (DC-R4-01) still need the headset | It confirms the look of the budget's tier decision (P100 default, P50 first fallback, PB B.3, D.1). "Even thinning to 8 m" is no longer a variant: it cannot be bought (E.1) |
 | L-3 | Do the four through-light terms make a cell look soft and lit rather than plastic? | Each term on and off; wrap 0.3 / 0.5 / 0.7; and one capture with the lamp OFF | Two reviewers answer yes or no to "closer to the reference board than the all-off render". Lamp off: nothing biological is visible | Look in stereo; cost is inside sweep stage C3, no separate run | No emissive term on anything living: "lit from within" must not drift into glowing cells or glowing fat. The board is greyscale SEM and says nothing about light passing through |
 | L-4 | Which haze sells depth and hides birth and removal at 20 m without banding? | A: one red fog colour. B: tint by distance from the EYE, Plasma Amber (near, thin) to Blood Haze. Start at 3 / 5 / 8 m. NO variant with a term for the distance from the wall (AB-04) | Birth, removal and wrap-around not findable in a capture; NO pale band without red along the wall; the haze does not read as dark, venous or brown; darkest pixel at or above 13/255; no visible steps | Banding and black level on the LCD; cost bounded by C3 | The hand-over between meshes is NOT hidden by the haze (it is at 3-4.2 m): that is L-7 |
 | L-5 | Does the wall read as a wet living pavement, and is it too bright? | A: normal texture only. B: relief BAKED into the near patch. Pattern repeat 4 m / 8 m. Two wall brightnesses | Views from E and from 0.1 m above and below it; tile repeat not findable; cell borders sharp inside 3 m; side by side with `[R1 A-34]` for colour | Flatness in stereo within arm's reach; glare | Baked relief only: no per-frame formula or vertex texture fetch (render review 13) |
@@ -1866,8 +1864,8 @@ no experiment can settle on a false look. Priority: L-2, L-1, L-7 and L-4 decide
 | L-13 (new) | Can pale platelets and pale white cells be FOUND against the pale wall without any tint? | A: as specified. B: stronger rim and wrap. C: a tint | Lightness difference and a reviewer's search time in a P50 capture without highlights | Pale on pale on the LCD | Asked for by the science review. If only C passes, the tint ships with "Coloured for clarity" `[F-025]` and Platelet Grey / Leuko Pearl change class to TINT |
 
 Device runs the art needs before the vertical slice, in the render review's order: M1 DONE (eye buffer 15.2 / 13.3
-pixels per degree straight ahead), M4 DONE (P100 provisional, P50 guaranteed, S1-07 picture form in force), then
-DC-020 (the tier and the shell form), then L-7, L-6, L-9, L-5, L-1 on a slice build; DC-UI-17 (is wall work at 4.2
+pixels per degree straight ahead), M4 and DC-020 DONE (P100 default, P50 first fallback; S1-07 full shell at
+P100), then L-7, L-6, L-9, L-5, L-1 on a slice build; DC-UI-17 (is wall work at 4.2
 to 6.1 m large enough, and which nearer forms) with L-6 in one sitting.
 
 ## I. Asset and licence table (rev. 2026-12-03)
@@ -1912,7 +1910,7 @@ All were answered on 2026-12-03; the answers are applied in the sheets. This par
 | Science 10, 11 | No coin stacks; contracted clot an EXTRA, off, "Later (time not known)" | D.11, B.5 X-14 |
 | Science 12, 13 | LDL factor about 50, through the body of a cell; monocyte at a seam `[F-158]` | D.7, D.8 |
 | Science 14 | Wording of the lamp line, the erosion card, the hatching legend | B.1, D.10, D.12 |
-| Render 1, 2 | Per frame binds; three tiers, one multiplier; draws 100 target / 140 ceiling. After M4: P100 design target (provisional), P50 guaranteed until DC-020 (PB D.1) | D.0, F, F.7 |
+| Render 1, 2 | Per frame binds; three tiers, one multiplier; draws 100 target / 140 ceiling. After M4 and DC-020: P100 default, P50 first fallback, P25 floor (PB D.1) | D.0, F, F.7 |
 | Render 3 | 96 MiB resident, 24 per scene (Scene 0: 40), no side above 2,048 | F, F.7 |
 | Render 4, 5 | Fog and tone-mapping chunks owned by the render module; 8 cell programs of 40 | B.2, B.3, D.0 |
 | Render 6 | Alpha-to-coverage for flap and wipe edge; no hashed alpha on large surfaces | B.2, D.6, D.10 |
@@ -1923,7 +1921,7 @@ All were answered on 2026-12-03; the answers are applied in the sheets. This par
 | Lesson 1-4 (SCENES I.4) | Strip is a shell zone; rod without text; no shutters; ringed dot at a fixed place | D.14, E.2, B.2, D.12, F |
 | UI_RULES J.6 / J.8 (T-004/10) | (1) zones final, WT, upper caption place, flank: A.3. (2) stage 4.2-6.1 m and sizes: A.4 (recomputed at 15.2 px per degree). (3) shoulders from yaw 37, or far cheeks from 32 inside the S1 ridge: D.14. (4) monitor PAUSED = frozen, dimmed, pause mark: D.14, C.3. (5) floor on the tracked floor, skirt: A.3, D.14. (6) Glass Calm accepted: C.3. (7) fades as a uniform fog-code mix: B.2, D.14. (8) near fade by alpha-to-coverage or shrink: D.0 item 10. (9) slide card and S1-07 picture as figure pages with a foot: D.3, E.3. (10) UI palette on opaque panels, a shape cue per state: C.3 | as named |
 | PB C note 1, open point 15 (T-004/10) | Eye buffer 15.2 / 13.3 px per degree | A.3, A.4, D.0, D.1, D.6, D.7, D.11, E.3, F, H |
-| PB D.1, D.2, M4 outcome (T-004/10) | P100 provisional, P50 guaranteed; S1-07 picture form until DC-020; clot term 88.4 k; satin tools and the lid slot in the program list | D.0, E.3, F, F.7, H; D.11 |
+| PB D.1, D.2, M4 outcome (T-004/10) | P100 default, P50 first fallback; S1-07 full shell / reduced shell / picture form by tier; clot term 88.4 k; satin tools and the lid slot in the program list | D.0, E.3, F, F.7, H; D.11 |
 
 ### J.2 Still open (rewritten T-004/10)
 
@@ -1997,7 +1995,7 @@ For `quest-render-engineer` (PERF_BUDGET):
 
 For the human reviewers named by the science review (its section 8):
 
-- Biology teacher: is a view with 1 red cell in 640 (or 1,000, or 2,200) still a lesson about blood, given the fixed
+- Biology teacher: is a view with 1 red cell in 310 (1 in 520 in Scenes 2-3; at the fallbacks 640 or 1,000, at the floor up to 2,200) still a lesson about blood, given the fixed
   true-density step and the label; the label load after X-15 to X-22; the slide card beside the floating cell.
 - Physician: colour of one red cell, of platelets and of white cells in life; stain colours; the core colour and the
   calm picture of the tear; the cut through the stented artery; the muscle diagram and its animal data; the territory
