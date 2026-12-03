@@ -34,9 +34,15 @@
 // --wait-for given:  capture as soon as a console message starts with that prefix.
 // --wait-for absent: capture --plain-wait ms after the load event (for the untouched app).
 //
+// Mid-run captures: a console line "[SHOT_TAKE] <name>" makes the driver take a screenshot at
+//         once into <png without .png>--<name>.png (name sanitised to A-Za-z0-9._-), log
+//         "take<TAB><file>", and then push <name> onto `window.__shotTaken` (an array), so the page
+//         can wait until its frame is on disk before it changes anything (src/dev/page-capture.js).
+//         Captures are taken one at a time, in order; the final capture waits for all of them.
+//
 // Log file: one line per event, TAB separated:  <kind>\t<text>
 //   kind = log | info | warning | error | debug | exception | network | external | http | failed
-//          | driver | eval
+//          | driver | eval | take
 // Exit: 0 screenshot written (and prefix seen, if requested) | 3 timeout | 4 Chrome/driver failure | 2 usage
 //
 // The driver cannot wait for ever (tools/shot.sh holds a lock while it runs): the page gets --timeout
@@ -234,6 +240,34 @@ async function main() {
 		resolveReady = resolve;
 	});
 
+	/** Mid-run captures ([SHOT_TAKE] <name>), one at a time. */
+	let takeChain = Promise.resolve();
+	let takes = 0;
+	function takeShot(rawName) {
+		const name = String(rawName).trim().replace(/[^A-Za-z0-9._-]/g, '_').slice(0, 120) || `take${takes}`;
+		takes++;
+		takeChain = takeChain.then(async () => {
+			const file = `${opts.png.replace(/\.png$/, '')}--${name}.png`;
+			try {
+				const shot = await sendWithin(STEP_MS, 'Page.captureScreenshot', { format: 'png' }, sessionId);
+				fs.writeFileSync(file, Buffer.from(shot.data, 'base64'));
+				record('take', file);
+			} catch (err) {
+				record('driver', `take ${name} failed: ${err.message}`);
+			}
+			try {
+				await sendWithin(
+					STEP_MS,
+					'Runtime.evaluate',
+					{ expression: `(window.__shotTaken = window.__shotTaken || []).push(${JSON.stringify(String(rawName).trim())})` },
+					sessionId,
+				);
+			} catch (err) {
+				record('driver', `take ${name}: could not tell the page: ${err.message}`);
+			}
+		});
+	}
+
 	/** The page session plus one session per worker it starts. */
 	const watched = new Set([sessionId]);
 	/** requestId -> url, for `Network.loadingFailed` (which carries no url). */
@@ -287,6 +321,7 @@ async function main() {
 		if (message.method === 'Runtime.consoleAPICalled') {
 			const text = (p.args || []).map(argText).join(' ');
 			record(p.type === 'warn' ? 'warning' : p.type, text);
+			if (text.indexOf('[SHOT_TAKE] ') === 0) takeShot(text.slice(12));
 			if (opts.waitFor && !sawPrefix && text.indexOf(opts.waitFor) === 0) {
 				sawPrefix = true;
 				resolveReady('prefix');
@@ -331,6 +366,9 @@ async function main() {
 	const timer = setTimeout(() => resolveReady('timeout'), opts.timeout);
 	const why = await ready;
 	clearTimeout(timer);
+
+	// Mid-run captures first (each has its own limit).
+	await takeChain;
 
 	// Capture even after a timeout: the image shows how far the page got.
 	// Two animation frames first, so the frame that logged the prefix is on screen - but a page

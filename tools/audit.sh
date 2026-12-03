@@ -8,6 +8,13 @@
 #   xr=1            audits inside the emulated XR session instead (IWER headset frame)
 #   key=value       other dev parameters, e.g. eye=1.1 press=start; view=<name> changes the
 #                   camera used for the renderer draw-call numbers
+#   dev=play        the scripted playthrough of Scenes 0-1 (src/dev/scene-play.js) runs first and
+#                   the audit is taken at its end, with the assertions that watched every frame of
+#                   the run (src/dev/audit-run.js: controls-always-present, texture-uploads,
+#                   monitor, label-strip, text-fits, line-width, strip-fit, head-keepout,
+#                   flow-angular-speed). The driver enters XR itself (no view, no xr=1); it passes
+#                   its own options on: hand=left route=short skips=S0-04,S1-05 white=any.
+#                   Takes 2-4 minutes (timeout 15 minutes).
 #   --json          print only the raw JSON object (pretty-printed) instead of the summary
 #   --save <file>   also copy the JSON there (e.g. docs/research/baseline/audit-shell.json)
 #   --no-fail       exit 0 even when assertions fail (baseline capture)
@@ -30,7 +37,7 @@ while [ $# -gt 0 ]; do
 		--no-fail) NO_FAIL=1; shift ;;
 		--json) JSON_ONLY=1; shift ;;
 		--save) SAVE="$2"; [ -n "$SAVE" ] || { echo "--save needs a file"; exit 2; }; shift 2 ;;
-		-h | --help) sed -n '2,18p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+		-h | --help) sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
 		view=*) VIEW="${1#view=}"; shift ;;
 		xr=1) VIEW="xr"; shift ;;
 		*=*) PARAMS="$PARAMS $1"; shift ;;
@@ -38,13 +45,22 @@ while [ $# -gt 0 ]; do
 	esac
 done
 
+# The playthrough enters the session itself and runs for minutes.
+TIMEOUT_ARGS=""
+case " $PARAMS " in
+	*" dev=play "*)
+		[ "$VIEW" = "seat" ] && VIEW=""
+		[ "$VIEW" = "xr" ] && { echo "audit.sh: dev=play enters XR itself; drop xr=1"; exit 2; }
+		TIMEOUT_ARGS="--timeout 900000" ;;
+esac
+
 TAB="$(printf '\t')"
 LOG="$ROOT/.shots/audit.log"
 JSON="$ROOT/.shots/audit.json"
 rm -f "$JSON"
 
 # shellcheck disable=SC2086  # PARAMS is a list of key=value words
-shot_out="$(bash "$ROOT/tools/shot.sh" --out audit "$VIEW" audit=1 $PARAMS 2>&1)"
+shot_out="$(bash "$ROOT/tools/shot.sh" --out audit $TIMEOUT_ARGS "$VIEW" audit=1 $PARAMS 2>&1)"
 shot_rc=$?
 
 if [ -f "$LOG" ]; then

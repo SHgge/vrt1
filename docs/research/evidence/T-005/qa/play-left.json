@@ -1,0 +1,376 @@
+{
+ "ok": false,
+ "notes": [
+  "dev=play: the scene could not be built"
+ ],
+ "play": {
+  "name": "play",
+  "hand": "left",
+  "route": "main",
+  "ok": false,
+  "phase": "ended",
+  "errors": [
+   "S1-03: the driver could not complete it (scan:platelet: never hovered); skipped",
+   "S1-04: the driver could not complete it (scan:white: never hovered); skipped"
+  ],
+  "stuck": [
+   {
+    "step": "S1-03",
+    "why": "scan:platelet: never hovered"
+   },
+   {
+    "step": "S1-04",
+    "why": "scan:white: never hovered"
+   }
+  ],
+  "presses": 49,
+  "wrongScans": 6,
+  "steps": [
+   {
+    "id": "S0-01",
+    "status": "done",
+    "active": 1.13,
+    "modelS": 9.5,
+    "target": 90,
+    "ratio": 0.11,
+    "pages": 1,
+    "chars": 103,
+    "presses": 1,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-02",
+    "status": "done",
+    "active": 0.62,
+    "modelS": 9.7,
+    "target": 15,
+    "ratio": 0.65,
+    "pages": 1,
+    "chars": 114,
+    "presses": 1,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-03",
+    "status": "done",
+    "active": 1.23,
+    "modelS": 13.5,
+    "target": 20,
+    "ratio": 0.68,
+    "pages": 2,
+    "chars": 116,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-04",
+    "status": "done",
+    "active": 2.47,
+    "modelS": 29,
+    "target": 35,
+    "ratio": 0.83,
+    "pages": 4,
+    "chars": 308,
+    "presses": 4,
+    "actions": 4,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-05",
+    "status": "done",
+    "active": 2.23,
+    "modelS": 17.9,
+    "target": 20,
+    "ratio": 0.89,
+    "pages": 2,
+    "chars": 190,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-06",
+    "status": "done",
+    "active": 9.25,
+    "modelS": 52.2,
+    "target": 45,
+    "ratio": 1.16,
+    "pages": 8,
+    "chars": 464,
+    "presses": 8,
+    "actions": 8,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-01",
+    "status": "done",
+    "active": 2.55,
+    "modelS": 17.7,
+    "target": 25,
+    "ratio": 0.71,
+    "pages": 3,
+    "chars": 159,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-02",
+    "status": "done",
+    "active": 2.35,
+    "modelS": 20.5,
+    "target": 30,
+    "ratio": 0.68,
+    "pages": 3,
+    "chars": 204,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-03",
+    "status": "skipped",
+    "active": 4.4,
+    "modelS": 15.6,
+    "target": 30,
+    "ratio": 0.52,
+    "pages": 2,
+    "chars": 101,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-04",
+    "status": "skipped",
+    "active": 4.4,
+    "modelS": 16.7,
+    "target": 35,
+    "ratio": 0.48,
+    "pages": 2,
+    "chars": 117,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-05",
+    "status": "done",
+    "active": 2.97,
+    "modelS": 31.1,
+    "target": 35,
+    "ratio": 0.89,
+    "pages": 4,
+    "chars": 332,
+    "presses": 4,
+    "actions": 4,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-06",
+    "status": "done",
+    "active": 3.47,
+    "modelS": 29.3,
+    "target": 40,
+    "ratio": 0.73,
+    "pages": 4,
+    "chars": 297,
+    "presses": 4,
+    "actions": 4,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-07",
+    "status": "done",
+    "active": 6.8,
+    "modelS": 18.9,
+    "target": 35,
+    "ratio": 0.54,
+    "pages": 2,
+    "chars": 137,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-08",
+    "status": "done",
+    "active": 8.97,
+    "modelS": 30.1,
+    "target": 40,
+    "ratio": 0.75,
+    "pages": 5,
+    "chars": 227,
+    "presses": 4,
+    "actions": 4,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-09",
+    "status": "done",
+    "active": 1.73,
+    "modelS": 16.7,
+    "target": 20,
+    "ratio": 0.84,
+    "pages": 2,
+    "chars": 180,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   }
+  ],
+  "scenes": {
+   "0": {
+    "active": 16.9,
+    "modelS": 131.8,
+    "target": 225,
+    "steps": 6,
+    "budget": 240
+   },
+   "1": {
+    "active": 37.8,
+    "modelS": 196.6,
+    "target": 290,
+    "steps": 9,
+    "budget": 300
+   }
+  },
+  "ended": true,
+  "wallS": 56.3,
+  "diag": [
+   {
+    "label": "scan:platelet",
+    "hover": "scan",
+    "panel": null,
+    "hitDist": 2.9,
+    "candidate": {
+     "kind": "red",
+     "dist": 6.3
+    },
+    "point": [
+     -0.2,
+     1.9,
+     -7.6
+    ]
+   },
+   {
+    "label": "scan:platelet",
+    "hover": "scan",
+    "panel": null,
+    "hitDist": 2.9,
+    "candidate": {
+     "kind": "red",
+     "dist": 6.3
+    },
+    "point": [
+     -0.2,
+     1.9,
+     -7.6
+    ]
+   },
+   {
+    "label": "scan:platelet",
+    "hover": "scan",
+    "panel": null,
+    "hitDist": 2.9,
+    "candidate": null,
+    "point": [
+     -0.1,
+     1.9,
+     -7.6
+    ]
+   },
+   {
+    "label": "scan:white",
+    "hover": "scan-5",
+    "panel": null,
+    "hitDist": 3.3,
+    "candidate": {
+     "kind": "red",
+     "dist": 4.8
+    },
+    "point": [
+     7.4,
+     2,
+     -3.3
+    ]
+   },
+   {
+    "label": "scan:white",
+    "hover": "scan-5",
+    "panel": null,
+    "hitDist": 3.3,
+    "candidate": {
+     "kind": "red",
+     "dist": 4.8
+    },
+    "point": [
+     7.5,
+     2,
+     -3.3
+    ]
+   },
+   {
+    "label": "scan:white",
+    "hover": "scan-5",
+    "panel": null,
+    "hitDist": 3.3,
+    "candidate": {
+     "kind": "red",
+     "dist": 4.8
+    },
+    "point": [
+     7.6,
+     2,
+     -3.3
+    ]
+   }
+  ],
+  "census": {},
+  "scanWaitS": {},
+  "engine": {
+   "route": "main",
+   "running": true,
+   "ended": true,
+   "restartRequested": false,
+   "lessonActive": 54.6,
+   "headsetSeconds": 56.5,
+   "step": null,
+   "page": null
+  },
+  "log": {
+   "code": "118 936",
+   "fit": "ok",
+   "hand": "left",
+   "predictions": {
+    "P0": "Зоос",
+    "P1": "Зөвхөн хананд",
+    "P1x": "Хананы дэргэд"
+   }
+  }
+ },
+ "render": {
+  "calls": 76,
+  "triangles": 519802,
+  "lines": 0,
+  "points": 0
+ }
+}

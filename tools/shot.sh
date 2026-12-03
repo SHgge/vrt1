@@ -13,7 +13,10 @@
 #              plain                             the app with NO dev parameter (what a student loads), or
 #              key=value ...                     no view; e.g. part=Cockpit_Console az=90 el=20
 #   key=value  extra dev parameters (src/dev/params.js): eye=1.1 press=start hand=left clay=1
-#              tone=aces exposure=1 fov=40 frames=60 audit=1 fps=1
+#              tone=aces exposure=1 fov=40 frames=60 audit=1 fps=1; values may hold
+#              A-Za-z0-9 . , _ : - (e.g. dev=play skips=S0-04,S1-05)
+#              dev=play pages=1: one extra capture of every page the playthrough shows
+#              (.shots/<name>--<NN>-<step>-p<page>[-what].png; src/dev/page-capture.js)
 #   --label    file prefix, default "cur"; use e.g. before / after to keep sets apart
 #   --timeout  real milliseconds to wait for the page's [SHOT_READY] line (default 45000)
 #   --out      exact file base name instead of <label>-<view>-... (one capture only)
@@ -153,7 +156,7 @@ capture() {
 				*) echo "FAIL $name: parameter '$kv' is not key=value"; return 1 ;;
 			esac
 			case "$key$value" in
-				*[!A-Za-z0-9._:-]*) echo "FAIL $name: parameter '$kv' has characters outside A-Za-z0-9._:-"; return 1 ;;
+				*[!A-Za-z0-9.,_:-]*) echo "FAIL $name: parameter '$kv' has characters outside A-Za-z0-9.,_:-"; return 1 ;;
 			esac
 			# A dev scene (dev=<name>, src/dev/scene-<name>.js) reads its own
 			# options from params.query, so with dev= any key is passed through.
@@ -192,7 +195,12 @@ capture() {
 
 	# Log lines are "<kind><TAB><text>" (see tools/cdp-shot.js).
 	ready="$(grep -a -m 1 "^log${TAB}\[SHOT_READY\] " "$log" | sed 's/^.*\[SHOT_READY\] //')"
-	errors="$(grep -a -E "^(error|exception)${TAB}" "$log" | cut -c1-400)"
+	# The dev server reports another file's compile errors to every open page
+	# ("[webpack-dev-server] ... Reload prevented"): the page keeps the bundle
+	# it loaded, so these are listed, not counted as errors of the page.
+	errors="$(grep -a -E "^(error|exception)${TAB}" "$log" | grep -a -v "^error${TAB}\[webpack-dev-server\]" | cut -c1-400)"
+	local devserver
+	devserver="$(grep -a -c "^error${TAB}\[webpack-dev-server\]" "$log")"
 	warnings="$(grep -a -c "^warning${TAB}" "$log")"
 	network="$(grep -a -c "^network${TAB}" "$log")"
 
@@ -227,6 +235,10 @@ capture() {
 	[ -n "$errors" ] && printf '%s\n' "$errors" | sed 's/^/     /'
 	[ -n "$external" ] && printf '%s\n' "$external" | sed 's/^/     /'
 	[ -n "$missing" ] && printf '%s\n' "$missing" | sed 's/^/     /'
+	[ "$devserver" -gt 0 ] && echo "     note: $devserver dev-server compile message(s) during the capture (a file changed on disk; the page kept the bundle it loaded): $(grep -a -m 1 "^error${TAB}\[webpack-dev-server\] ERROR" "$log" | cut -c1-200)"
+	local takes
+	takes="$(grep -a -c "^take${TAB}" "$log")"
+	[ "$takes" -gt 0 ] && echo "     $takes mid-run capture(s): ${png%.png}--<name>.png"
 	[ -z "$fail" ]
 }
 

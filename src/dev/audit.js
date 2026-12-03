@@ -29,6 +29,13 @@
  *                        grip space holds a loaded controller model - a
  *                        missing model file would otherwise go unnoticed
  *
+ *
+ * With `?dev=play&audit=1` (`bash tools/audit.sh dev=play`) the audit runs
+ * at the END of the scripted playthrough and adds the assertions that
+ * watched the run (src/dev/audit-run.js): controls-always-present,
+ * texture-uploads, monitor, label-strip, text-fits, line-width, strip-fit,
+ * head-keepout, flow-angular-speed.
+ *
  * Known blind spots (QA review of T-001, defect 9; backlog H-09): five
  * sample points per panel, `UI_*` meshes and sprites never count as
  * blockers, only the panel centre is tested for the view angle.
@@ -308,7 +315,7 @@ function assertControllerModels(controllers) {
 
 /**
  * @param {{ scene: object, camera: object, renderer: object }} globals
- * @param {{ view?: string|null, xr?: object|null }} [context]
+ * @param {{ view?: string|null, xr?: object|null, run?: object[]|null }} [context]
  * @returns {object} JSON-serialisable audit
  */
 export function runAudit(globals, context = {}) {
@@ -352,6 +359,9 @@ export function runAudit(globals, context = {}) {
 			assertStrings(),
 			assertPageText(),
 			...(context.xr ? [assertControllerModels(globals.controllers)] : []),
+			// `dev=play&audit=1`: the assertions watched during the
+			// playthrough (src/dev/audit-run.js).
+			...(context.run || []),
 		],
 	};
 }

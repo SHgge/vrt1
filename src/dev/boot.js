@@ -23,7 +23,9 @@ import { applyClay, applyDebugView, applyTone } from './debug-views.js';
 import { sendHello, startXrInfo } from './xr-info.js';
 import { markBoot } from './probes.js';
 import { runAudit } from './audit.js';
+import { startAuditRun } from './audit-run.js';
 import { startFpsHud } from './fps-hud.js';
+import { startPageCapture } from './page-capture.js';
 import { startSweep } from './sweep.js';
 
 const DEFAULT_READY_FRAMES = 30;
@@ -97,7 +99,10 @@ function hideDomOverlays() {
 	const style = document.createElement('style');
 	style.id = 'dev-shot-style';
 	style.textContent =
-		'#VRButton, #loading-overlay { display: none !important; }';
+		// The dev server's compile-error overlay (another writer's file
+		// failed lint while a long capture runs; the page itself keeps its
+		// bundle: "Reload prevented") must not cover the captured frames.
+		'#VRButton, #loading-overlay, #webpack-dev-server-client-overlay { display: none !important; }';
 	document.head.appendChild(style);
 }
 
@@ -333,6 +338,8 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 	}
 	let sweep = null;
 	let devScene = null;
+	let pageCapture = null;
+	let auditRun = null;
 	if (sweepMode) {
 		watchReferenceSpaces();
 		sweep = startSweep(globals, frameHooks, {
@@ -341,10 +348,24 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 			hello,
 		});
 	} else if (params.dev !== undefined) {
+		// `dev=play&pages=1`: the playthrough's frame hooks go through the
+		// page capture, which holds them while it takes each page
+		// (src/dev/page-capture.js).
+		let sceneHooks = frameHooks;
+		// `dev=play&audit=1`: the audits that watch every frame of the run
+		// (src/dev/audit-run.js) start before the driver acts.
+		if (params.dev === 'play' && params.audit && globals.lesson) auditRun = startAuditRun(globals, frameHooks);
+		// `qa=restart` / `qa=restart0` use the same hold of the driver for the
+		// menu-restart checks, without the captures.
+		const pq = params.query || {};
+		if (params.dev === 'play' && (pq.pages === '1' || pq.qa) && globals.lesson) {
+			pageCapture = startPageCapture(globals, frameHooks, { params, capture: pq.pages === '1' });
+			sceneHooks = pageCapture.sceneHooks;
+		}
 		// Any other dev mode is a dev scene in its own file,
 		// src/dev/scene-<name>.js (contract: src/dev/scene-blank.js), so that
 		// each owner adds a scene without touching this file.
-		devScene = await loadDevScene(String(params.dev), globals, frameHooks, {
+		devScene = await loadDevScene(String(params.dev), globals, sceneHooks, {
 			params,
 			hello,
 		});
@@ -377,6 +398,19 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 	if (devScene && devScene.ready && !(await devScene.ready)) {
 		report.ok = false;
 		notes.push(`dev=${params.dev}: the scene could not be built`);
+	}
+	if (pageCapture) {
+		await pageCapture.idle();
+		report.pages = pageCapture.report();
+		for (const c of report.pages.checks || [])
+			if (!c.pass) {
+				report.ok = false;
+				notes.push(`qa ${c.id}: ${c.problems.join('; ')}`);
+			}
+		if (report.pages.errors.length) {
+			report.ok = false;
+			notes.push(...report.pages.errors.map((e) => `pages: ${e}`));
+		}
 	}
 	if (devScene && devScene.report) report.devScene = devScene.report();
 	// Built (or failed): the session button may show now (src/dev/params.js).
@@ -420,7 +454,8 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		: DEFAULT_READY_FRAMES;
 	await waitFrames(scene, frames);
 
-	if (params.xr) report.xr = describeXR(globals);
+	// The playthrough enters the session itself (without xr=1).
+	if (params.xr || (params.dev === 'play' && renderer.xr.isPresenting)) report.xr = describeXR(globals);
 	if (fpsHud) {
 		// The read-out redraws twice per second: give it one more turn so
 		// the session lines are the ones reported and captured.
@@ -493,6 +528,7 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		const audit = runAudit(globals, {
 			view: report.view ? report.view.name : null,
 			xr: report.xr || null,
+			run: auditRun ? auditRun.finish() : null,
 		});
 		console.log(`[AUDIT] ${JSON.stringify(audit)}`);
 	}
