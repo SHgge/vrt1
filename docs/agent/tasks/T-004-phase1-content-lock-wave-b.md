@@ -72,8 +72,10 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
       Scene 3, strip row 1 fix M-1 + fit audit, LA buttons shortened, UI-52 as written): biomedical (SCRIPT/GLOSSARY/
       FACTS), xr (UI_RULES), lesson-designer (SCENES), artist (ART_BIBLE), sim (S1), sound (SOUND_LIST).
 - [ ] 10 DONE: AGENTS.md comfort rules + D-010 (b88dca7); CONCEPT.md rewritten as version 2 from FACTS "Concept corrections"
-      and the Wave B documents (see `docs(concept)`). TODO: `docs/CONCEPT.mn.md` (Mongolian, lesson-designer with the
-      glossary); BACKLOG / DECISIONS sync; final consistency pass; GATE 1 summary; STOP — commit: <hash>
+      and the Wave B documents (see `docs(concept)`). CONCEPT.mn.md (5528227; times bda2cc1). Follow-up round: SOUND_LIST
+      e99b692, SCENES c67724c + f14f354, UI_RULES bda2cc1; D-011 + DEVICE_CHECKS index + AGENTS.md text rule + BACKLOG
+      H-02/H-03 (1b658cf). TODO: SCRIPT/GLOSSARY/FACTS, ART_BIBLE, S1, PERF_BUDGET hand-backs; final consistency pass
+      (qa-verifier); GATE 1 summary; STOP — commit: <hash>
 
 ## Evidence
 
