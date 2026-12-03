@@ -44,8 +44,8 @@ Result values: `pending` | `pass` | `fail` | free text with numbers. IDs are `DC
 | DC-016 | `https://<IP>:8081/?fps=1` | Enter VR, stay 45 s looking ahead. (Optional: 5 minutes.) | Nothing to read: reports go to the Mac by themselves (`bash tools/device-report.sh --kind fps`). | "done" | DONE 2026-12-03 15:31-15:33: six fps reports over 160 s received from the headset. Numbers: results log below |
 | DC-017 | OVR Metrics Tool overlay on (optional: needs the tool installed), `https://<IP>:8081/?xrinfo=1` in VR | Read the overlay. | "Eye buffer width / height". | the two numbers | pending |
 
-| DC-018 | `https://<IP>:8081/?dev=sweep`, seated, not charging, not casting (= PERF_BUDGET run M4, part 1) | Enter VR. Look straight ahead; when the panel shows the arrow, look down at the floor mark until it says go on. About 4 minutes; the panel says when you can take the headset off. | Does the panel end with `DONE` and `report ... saved`? Did the picture ever freeze or stutter badly? | Only if it did not end with DONE: the last line. Otherwise nothing - the Mac has the numbers (`bash tools/device-report.sh --kind sweep`). | pending |
-| DC-019 | `https://<IP>:8081/?dev=sweep&run=2`, right after DC-018 (= M4, part 2) | Same as DC-018, about 4 minutes. | Same as DC-018. | Same as DC-018. | pending |
+| DC-018 | `https://<IP>:8081/?dev=sweep`, seated, not charging, not casting (= PERF_BUDGET run M4, part 1) | Enter VR. Look straight ahead; when the panel shows the arrow, look down at the floor mark until it says go on. About 4 minutes; the panel says when you can take the headset off. | Does the panel end with `DONE` and `report ... saved`? Did the picture ever freeze or stutter badly? | Only if it did not end with DONE: the last line. Otherwise nothing - the Mac has the numbers (`bash tools/device-report.sh --kind sweep`). | DONE 2026-12-03 16:22-16:27 (13 of 13 stages, complete). Results log below |
+| DC-019 | `https://<IP>:8081/?dev=sweep&run=2`, right after DC-018 (= M4, part 2) | Same as DC-018, about 4 minutes. | Same as DC-018. | Same as DC-018. | DONE 2026-12-03 16:28-16:32 (13 of 13 stages, complete). Results log below |
 
 How the DC-014 report is judged against the twelve predictions of experiment E-R3-01: the table in
 `docs/reviews/qa-2026-12-03-T-003.md`, section "Device checks to queue". The results go into `docs/agent/PERF_BUDGET.md`.
@@ -85,6 +85,35 @@ budget number of a lesson scene (that is the instance sweep, T-003 step 4), comf
 Also evidenced by these reports, although the owner was not asked to describe them: the session starts (part of DC-001),
 the fps lines of DC-002 read `FPS 90 | avg 11.1 | max 11.9-13.0 ms`, `rate 90 of 72/80/90/120`, `eye 1680x1760 x2 | layer
 3360x1760`, and both controller models load (part of DC-003). Those rows stay pending for the parts only eyes can judge.
+
+### 2026-12-03 16:22-16:32 +0800 - instance sweep on the headset (DC-018, DC-019 = PERF_BUDGET M4)
+
+Source: `.claude/state/device-reports/20261203-082651-sweep.json` (run 1) and `...-083245-sweep.json` (run 2), copies in
+`.claude/state/device-reports-headset/`; `bash tools/device-report.sh --kind sweep --device`. Placeholder discs (288 / 80 /
+12 triangles), `frustumCulled = false`, foveation 0.5 read back from the layer, 90 Hz, MSAA x4 in-tile. Frame period
+11.11 ms; "miss" = intervals over 1.5 periods, out of about 1,350 frames per 15 s stage.
+
+| Stage | Triangles per frame | Draws | p95 ms | Missed | CPU p95 ms | Looking forward |
+|---|---|---|---|---|---|---|
+| A0 shell | 55,564 | 36 | 11.52 | 0 | 2.0 | 86 % |
+| A2 k 0.5 | 278,332 | 44 | 11.59 | 6 (an in-session compile: programs 15 -> 16) | 1.9 | 75 % |
+| A5 k 1.25 | 595,852 | 42 | 11.58 | 0 | 1.6 | 16 % |
+| A7 k 1.8 | 846,780 | 48 | 11.63 | 1 | 1.9 | 35 % |
+| A8 k 2.4 | 1,100,152 | 52 | 11.63 | 1 | 2.0 | 89 % |
+| A9 k 3.0 | 1,359,444 | 52 | 11.69 | 0 | 2.1 | 55 % |
+| B2 shell, looking at the floor | 55,816 | 40 | 11.63 | 2 | 1.8 | valid |
+| R0 k 1.5 | 716,796 | 46 | 11.69 | 5 (compile again: 15 -> 16) | 2.3 | 80 % |
+| C5 k 1.5, viewport scale 0.8 | 717,180 | 46 | 11.70 | 0 | 1.8 | 64 % (scale TOOK EFFECT) |
+| D1 / D2 +200 / +400 draws | 287,580 / 276,524 | 248 / 446 | 11.68 / 11.60 | 0 / 2 | 3.3 / 4.3 | 82 / 59 % |
+| E2 +1,000 CPU-moved instances | 847,644 | 44 | 11.70 | 0 | 2.2 | VALID, holds |
+| F1 / F2 true-density shells | 344,476 / 180,444 | 38 | 12.12 / 11.68 | 0 / 0 | 2.1 / 1.6 | 54 / 88 % |
+
+What it shows: no stage came near the frame limit - the placeholder population held 90 Hz up to 1.36 million triangles per
+frame (p95 at most 11.7 ms, at most 1 missed frame in 1,350 outside the two compile stalls). Cost per draw call 4.6
+microseconds of CPU; per CPU-moved instance 0.57 microseconds. What it does NOT settle by the budget's own rule: the
+owner was not asked clearly enough to keep looking straight ahead, so all but two stages fail the 90 % "looking forward"
+validity line, and the report derives no knee; where the cells were out of view, their fragment cost was not paid. The
+real lesson shaders, art and haze are not in this test. Two in-session program compiles (A2, R0) remain to be found.
 
 ## Checks defined in other documents (not runnable yet: each needs a later build)
 
