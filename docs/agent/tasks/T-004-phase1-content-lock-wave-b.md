@@ -48,10 +48,14 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
       with LOD tiers, per-scene cost rows, label register X-01..14, look-dev experiments L-1..12. Reference images were
       NOT looked at; cites research claim ids (bind to FACTS rows in Wave C); reviews owed — commit: 9877cd3
 - [ ] 6 (launched 2026-12-03, together with the render-cost review of ART_BIBLE) PERF_BUDGET.md per-scene allocations (quest-render-engineer; values stay hypotheses until DC results) — commit: <hash>
-- [ ] 7 7a DONE: SOUND_LIST.md draft (sound-designer): 63 cue ids from 9 synthesis programs, no sample files, heartbeat as
+- [x] 7 7a DONE: SOUND_LIST.md draft (sound-designer): 63 cue ids from 9 synthesis programs, no sample files, heartbeat as
       a real-time monitor reading (never pulses with slow motion), 88-node graph built once, device checks DC-SND-01..14,
       open questions SQ-01..20 with defaults, new fact needs FN-A1..A4 - commit: see `docs(audio)`.
-      7b RUNNING: sim note S1 (hemodynamics-sim-engineer) — commit: <hash>
+      7b DONE: S1-kinematic-flow-model.md (hemodynamics-sim-engineer): prescribed parabola, one travel scalar, GPU-moved
+      cells on fixed lanes, no forces between cells; speeds at 1,000x / 3,000x / 5,000x / 10,000x against RC-05 / RC-06
+      (5,000x meets all, 3,000x marginal, 1,000x fails); thinning N = 71,750 / full-detail red instances ("1 of about
+      290" at the hypothesis population); FACTS issues I-01..13, missing facts M-01..22, sign-off list C-01..22 for the
+      biomedical review - commit: see `docs(research): S1`
 - [x] 8 Main session: deploy.yml `cancel-in-progress: false` (the action versions v3 + v4 are a supported pair: no bump);
       DELIVERY step 7 corrected (CNAME file is ignored with an Actions deployment) — commit: see `fix(delivery)`
 - [ ] 9 Wave C reviews (biomedical on art bible + sim note; render engineer on art bible cost; qa-verifier: every SCRIPT number

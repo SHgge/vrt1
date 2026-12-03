@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 14:18 +0800 | HEAD at update: 459cf68 (+ this commit) | Branch: dev
+Updated: 2026-12-03 14:32 +0800 | HEAD at update: fa18b78 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -9,7 +9,8 @@ Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (dev-only ?xrinf
 T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents).
 Research reports docs/research/R1..R9: all FACT-CHECKED. Defaults for the decisions they raise: BACKLOG Q-08..Q-46 (D-009).
 Delegated/background (no agent running + file half done = relaunch and tell it to CONTINUE the file):
-- hemodynamics-sim-engineer on T-004 step 7b: docs/research/S1-kinematic-flow-model.md (new; only that file).
+- biomedical-content-expert (second instance, review only): science review of ART_BIBLE and S1 (DONE, draft) ->
+  docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md. It edits no other file.
 - biomedical-content-expert: applies R9 (fact-checked; 103 confirmed on two official pages) and the sound fact needs
   FN-A1..A4 to docs/content/FACTS.md, then R8 (fact-checked 459cf68: guideline terms) to docs/content/GLOSSARY.md.
 - lesson-designer (Wave C): reviews docs/agent/UI_RULES.md (DONE, 130 rules) -> docs/reviews/lesson-2026-12-03-UI_RULES.md, and revises docs/lesson/SCENES.md.
