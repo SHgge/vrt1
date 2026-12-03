@@ -1,0 +1,202 @@
+--- a/src/scenes/world1.js
++++ b/src/scenes/world1.js
+@@ -21,7 +21,8 @@
+  *                                     not submitted; 'picture' = nothing in
+  *                                     the world changes (the figure page
+  *                                     shows the boot picture)
+- *   scanCandidate(origin, dir)        the cell the aim cone offers (UI-63)
++ *   scanCandidate(origin, dir)        the cell the aim cone offers (UI-63);
++ *                                     the `pick` of src/core's scan
+  *   findCell(kind)                    a scannable cell (driver, hints)
+  */
+ import * as THREE from 'three';
+@@ -98,36 +99,6 @@
+ 	root.add(tracer);
+ 	let tracerG0 = 0;
+ 
+-	// The invisible catch of the scanner: a press in ANY direction the
+-	// student turns to (a white cell may hang beside or above the seat;
+-	// the interaction system hits flat targets only, so the catch is an
+-	// open hexagonal drum of six walls at 3.2 m and a lid). The cell is
+-	// chosen by the aim cone, not by these plates. Panels and the bar are
+-	// nearer, so they still take a ray that crosses them.
+-	const catchMeshes = [];
+-	const catchGroup = new THREE.Group();
+-	catchGroup.name = 'Artery_ScanCatch';
+-	catchGroup.visible = false;
+-	const catchMat = new THREE.MeshBasicMaterial({ visible: false });
+-	const CATCH_R = 3.2;
+-	const wallW = 2 * CATCH_R * Math.tan(Math.PI / 6) + 0.05;
+-	for (let i = 0; i < 6; i++) {
+-		const a = (i * Math.PI) / 3;
+-		const plate = new THREE.Mesh(new THREE.PlaneGeometry(wallW, 12), catchMat);
+-		plate.name = `Artery_ScanCatch_${i}`;
+-		plate.position.set(-Math.sin(a) * CATCH_R, EYE_Y + 4, -Math.cos(a) * CATCH_R);
+-		plate.rotation.y = a;
+-		catchGroup.add(plate);
+-		catchMeshes.push(plate);
+-	}
+-	const lid = new THREE.Mesh(new THREE.PlaneGeometry(2 * CATCH_R + 0.2, 2 * CATCH_R + 0.2), catchMat);
+-	lid.name = 'Artery_ScanCatch_Lid';
+-	lid.position.set(0, EYE_Y + 6, 0);
+-	lid.rotation.x = Math.PI / 2;
+-	catchGroup.add(lid);
+-	catchMeshes.push(lid);
+-	scene.add(catchGroup);
+-
+ 	let timeMode = 'stopped';
+ 	let calm = false;
+ 	let density = false;
+@@ -238,7 +209,6 @@
+ 		pop,
+ 		shell,
+ 		scanMeshes,
+-		catchMeshes,
+ 		labels: flow.labels,
+ 		picture: null,
+ 		/** The picture form of S1-07, rendered once at boot (S1 D.7). */
+@@ -280,8 +250,9 @@
+ 		plateletShares() {
+ 			return { nearWall: kindDensity('platelet', 0.15), inner: kindDensity('platelet', 3) };
+ 		},
++		/** The aim cone itself is src/core's scan (scene1.js); this only
++		 *  clears the candidate ring when scanning stops. */
+ 		setScanning(on) {
+-			catchGroup.visible = !!on;
+ 			if (!on) {
+ 				ring.visible = false;
+ 				candidate = null;
+--- a/src/scenes/scene1.js
++++ b/src/scenes/scene1.js
+@@ -38,7 +38,6 @@
+ 
+ const DEG = Math.PI / 180;
+ const MAG = 20000;
+-const SCAN_EVERY_FRAMES = 3;
+ /** Kinds answered by the name question (S1-02.ans.1-3). */
+ const NAME_ANSWERS = [
+ 	{ id: 'name-red', kind: 'red', row: 'S1-02.ans.1' },
+@@ -57,7 +56,7 @@
+  * @param {{ stage, world1, log, scene, camera, interactions, route }} env
+  */
+ export function createScene1(env) {
+-	const { stage, world1, log, camera, interactions, route } = env;
++	const { stage, world1, log, interactions, route } = env;
+ 	const K = K_DEFAULT;
+ 
+ 	// Instruments (built once; shown by the steps).
+@@ -130,44 +129,22 @@
+ 		for (const i of instruments) i.show(false);
+ 	}
+ 
+-	// The scanner: the catch plates of world1 round the seat; the aim cone
+-	// picks the cell.
+-	const catchTargets = new Set();
+-	const onCatchPress = (source) => {
+-		const c = candidateFor(source);
+-		if (!c) {
+-			stage.emit({ type: 'scan-miss' });
+-			return;
+-		}
+-		playCue('SND-SCAN-LOCK');
+-		stage.emit({ type: 'scan', kind: c.kind, level: c.level, cell: c, action: true });
+-	};
+-	world1.catchMeshes.forEach((mesh, i) => {
+-		const t = { id: i ? `scan-${i}` : 'scan', mesh, pressHaptic: true, onPress: onCatchPress };
+-		catchTargets.add(t);
+-		interactions.registerTarget(t);
+-	});
+-
+-	const origin = new THREE.Vector3();
+-	const dir = new THREE.Vector3();
+-	function pointerFor(source) {
+-		if (!source) return null;
+-		if (source.kind === 'mouse') return interactions.mouse;
+-		return interactions.pointers.find((p) => p.source === source) || null;
+-	}
+-	function rayOf(p) {
+-		if (p.kind === 'mouse') camera.getWorldPosition(origin);
+-		else p.controller.getWorldPosition(origin);
+-		dir.copy(p.hitPoint).sub(origin).normalize();
+-	}
+-	function candidateFor(source) {
+-		const p = pointerFor(source);
+-		if (!p || !catchTargets.has(p.hover)) return world1.candidate;
+-		rayOf(p);
+-		return world1.scanCandidate(origin, dir) || world1.candidate;
+-	}
+-	let scanFrame = 0;
++	// The scanner (UI-63): src/core's aim-cone scan. While scanning, a ray
++	// that hits no instrument and no panel button is on the scan in every
++	// direction (no catch geometry); a caption without a button does not
++	// stop it; world1's cone picks the cell and draws its ring.
+ 	let scanning = false;
++	interactions.registerScan({
++		id: 'scan',
++		enabled: () => scanning,
++		pick: (origin, dir) => world1.scanCandidate(origin, dir),
++		onCandidate: (c) => world1.setCandidate(c),
++		onPress: (c) => {
++			playCue('SND-SCAN-LOCK');
++			stage.emit({ type: 'scan', kind: c.kind, level: c.level, cell: c, action: true });
++		},
++		onMiss: () => stage.emit({ type: 'scan-miss' }),
++	});
+ 	function setScanning(on) {
+ 		scanning = !!on;
+ 		world1.setScanning(scanning);
+@@ -625,20 +602,9 @@
+ 		setHeartbeatRest('density', false);
+ 	}
+ 
+-	// Per frame: the aim cone's candidate while scanning (every 3rd frame).
++	// Per frame: the real-speed screen (the scan's cone runs in src/core).
+ 	function update(delta) {
+ 		streaks.update(delta, true);
+-		if (!scanning) return;
+-		if (++scanFrame % SCAN_EVERY_FRAMES) return;
+-		let p = null;
+-		for (const q of interactions.pointers) if (q.active && catchTargets.has(q.hover)) p = q;
+-		if (!p && catchTargets.has(interactions.mouse.hover)) p = interactions.mouse;
+-		if (!p) {
+-			world1.setCandidate(null);
+-			return;
+-		}
+-		rayOf(p);
+-		world1.setCandidate(world1.scanCandidate(origin, dir));
+ 	}
+ 
+ 	function resetScene() {
+--- a/src/dev/scene-play.js
++++ b/src/dev/scene-play.js
+@@ -191,9 +191,9 @@
+ 	// ── Aim and press ───────────────────────────────────────────────────
+ 	const local = new THREE.Vector3();
+ 	const from = new THREE.Vector3(hand === 'left' ? -0.2 : 0.2, 1.0, -0.3);
+-	// Scanning: the arm raised to eye height, so the ray passes over the
+-	// caption (a ray from 1.0 m to a cell straight ahead crosses it).
+-	const scanFrom = new THREE.Vector3(hand === 'left' ? -0.2 : 0.2, 1.17, -0.35);
++	// Scanning from the same arm at 1.0 m: the ray to a cell straight ahead
++	// crosses the caption, which no longer stops a scan (src/core UI-63).
++	const scanFrom = from;
+ 	const up = new THREE.Vector3(0, 1, 0);
+ 	const m = new THREE.Matrix4();
+ 	const quat = new THREE.Quaternion();
+@@ -302,7 +302,7 @@
+ 	const org = new THREE.Vector3();
+ 	const dirv = new THREE.Vector3();
+ 	const DEG = Math.PI / 180;
+-	const isCatch = (t) => !!t && (t.id === 'scan' || /^scan-\d+$/.test(t.id));
++	const onScan = (p) => !!p && !!p.scan && p.scan.id === 'scan';
+ 	/**
+ 	 * A cell of `kind` that the aim cone offers from the raised controller:
+ 	 * the cell the lesson's hint would ring first, else the cells of the
+@@ -376,7 +376,7 @@
+ 			() => {
+ 				const p = pointer();
+ 				const c = world1.candidate;
+-				return !!p && isCatch(p.hover) && !!c && c.kind === kind;
++				return onScan(p) && !!c && c.kind === kind;
+ 			},
+ 			{ label: `scan:${kind}`, origin: scanFrom },
+ 		);
