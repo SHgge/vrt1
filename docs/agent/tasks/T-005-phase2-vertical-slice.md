@@ -52,7 +52,7 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
       1e [x] DONE 40eb38b - quest-render-engineer: `src/render` renderer per PERF_BUDGET, tier + governor, session warm-up (E.3),
          `tools/perf.sh`; budget audits.
       1f [x] DONE (see commit feat(audio)) - sound-designer: `src/audio` engine per SOUND_LIST (heartbeat, monitor sync, flow bed, UI cues, calm), `?dev=audio`.
-- [ ] 2 Wave 2B: lesson-designer: step engine (completion, hint ladder UI-86, medic's log), `src/scenes/scene0.js` and
+- [x] 2 Wave 2B (DONE 1985c44: ?dev=play completes all 15 steps, ok:true; main chunk gzip 290.6 of 280 kB FAILS): lesson-designer: step engine (completion, hint ladder UI-86, medic's log), `src/scenes/scene0.js` and
       `scene1.js` composed from the 2A modules; main session wires `src/index.js`.
 - [ ] 3 Wave 2C: qa-verifier full review + playthrough + new audits; biomedical-content-expert review of what a student
       sees and reads (screenshots); quest-render-engineer perf review; fixes.
