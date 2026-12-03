@@ -20,7 +20,17 @@
  *                        of straight ahead from the seat, and between
  *                        0.5 m and 3 m away
  *   no-emoji-in-strings  src/lesson/strings.js holds only Cyrillic
- *                        letters, digits, spaces and plain punctuation
+ *                        letters, digits, spaces and plain punctuation,
+ *                        and no entry is empty
+ *   page-text-from-strings  the page's own text (title, session button,
+ *                        loading label) is a string of that table
+ *   controller-models-loaded  (XR only) both hands are connected and each
+ *                        grip space holds a loaded controller model - a
+ *                        missing model file would otherwise go unnoticed
+ *
+ * Known blind spots (QA review of T-001, defect 9; backlog H-09): five
+ * sample points per panel, `UI_*` meshes and sprites never count as
+ * blockers, only the panel centre is tested for the view angle.
  */
 
 import * as THREE from 'three';
@@ -41,7 +51,7 @@ const REQUIRED_NAMES = [
 const INVENTORY_PREFIXES = ['Cockpit_', 'UI_', 'Artery_', 'Cell_'];
 const MAX_VIEW_ANGLE_DEG = 35;
 /** Student-facing text: Cyrillic block, digits, space, basic punctuation. */
-const ALLOWED_TEXT = /^[Ѐ-ӿ0-9 .,:;!?()%×·–—µ-]*$/;
+const ALLOWED_TEXT = /^[Ѐ-ӿ0-9 .,:;!?()%–—-]+$/;
 
 function mm(metres) {
 	return Math.round(metres * 1000);
@@ -226,7 +236,9 @@ function assertUiWithinView(scene) {
 function assertStrings() {
 	const bad = [];
 	for (const key of Object.keys(STRINGS)) {
-		if (!ALLOWED_TEXT.test(STRINGS[key])) bad.push(`${key}: "${STRINGS[key]}"`);
+		const value = STRINGS[key];
+		if (typeof value !== 'string') bad.push(`${key}: not a string`);
+		else if (!ALLOWED_TEXT.test(value)) bad.push(`${key}: "${value}"`);
 	}
 	return {
 		id: 'no-emoji-in-strings',
@@ -234,6 +246,46 @@ function assertStrings() {
 		detail: bad.length
 			? bad.join('; ')
 			: `${Object.keys(STRINGS).length} strings: Cyrillic, digits and plain punctuation only`,
+	};
+}
+
+function assertPageText() {
+	const known = new Set(Object.values(STRINGS));
+	const found = { title: document.title };
+	const button = document.getElementById('VRButton');
+	if (button) found.sessionButton = button.textContent;
+	const label = document.querySelector('#loading-overlay .label');
+	if (label) found.loadingLabel = label.textContent;
+	const bad = Object.keys(found).filter((key) => !known.has(found[key]));
+	return {
+		id: 'page-text-from-strings',
+		pass: bad.length === 0,
+		detail: bad.length
+			? bad.map((key) => `${key}: "${found[key]}"`).join('; ')
+			: `${Object.keys(found).join(', ')} are strings of the table`,
+	};
+}
+
+function assertControllerModels(controllers) {
+	const problems = [];
+	for (const hand of ['left', 'right']) {
+		const c = controllers && controllers[hand];
+		if (!c) {
+			problems.push(`${hand}: not connected`);
+			continue;
+		}
+		let meshes = 0;
+		c.mesh.traverse((obj) => {
+			if (obj.isMesh) meshes++;
+		});
+		if (meshes === 0) problems.push(`${hand}: no model under the grip space`);
+	}
+	return {
+		id: 'controller-models-loaded',
+		pass: problems.length === 0,
+		detail: problems.length
+			? problems.join('; ')
+			: 'both hands connected, a model loaded for each',
 	};
 }
 
@@ -281,6 +333,8 @@ export function runAudit(globals, context = {}) {
 			assertUiUnobstructed(scene),
 			assertUiWithinView(scene),
 			assertStrings(),
+			assertPageText(),
+			...(context.xr ? [assertControllerModels(globals.controllers)] : []),
 		],
 	};
 }

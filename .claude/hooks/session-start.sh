@@ -94,8 +94,8 @@ body() {
 		head -20 "$I" | cut -c1-160
 	fi
 
-	echo; echo "-- Task files with Status: in-progress"
-	t="$(grep -l '^Status: in-progress' docs/agent/tasks/[!_]*.md 2>/dev/null | head -12)"
+	echo; echo "-- Task files with Status: in-progress or review"
+	t="$(grep -l -E '^Status: (in-progress|review)' docs/agent/tasks/[!_]*.md 2>/dev/null | head -12)"
 	if [ -n "$t" ]; then printf '%s\n' "$t"; else echo "(none)"; fi
 
 	echo

@@ -11,6 +11,9 @@ Mac, a 404 on Pages and a domain that needed DNS - this plan exists so that does
 - The production build makes no request outside its own folder (controller models bundled, no CDN fonts or scripts), and all
   URLs are relative, so it works under a Pages sub-path such as `/VRArteryLab/`.
 - `main` does not exist locally. Agents cannot create or push it (D-001, `guard-main.sh`).
+- The release gate today is lint + production build only (`deploy.yml`). A wrong string or an external request is caught by
+  `tools/shot.sh` and `tools/audit.sh` on the Mac, not by the workflow: run both on the production build before every
+  release branch (backlog H-04).
 
 ## What needs the owner (credentials or decisions)
 
@@ -22,6 +25,7 @@ Mac, a 404 on Pages and a domain that needed DNS - this plan exists so that does
 | 4 | Say "push dev" - the agent then runs `git remote add origin <url>` and `git push -u origin dev` (backup of the work; deploys nothing). | owner OK, agent runs | any push needs the owner's OK |
 | 5 | On github.com: Settings -> Pages -> Source = "GitHub Actions". | owner | repository settings |
 | 6 | First release: the agent prepares `release/0-shell` from `dev` and pushes it; the owner creates `main` from it (github.com: branch selector -> type `main` -> "Create branch main from release/0-shell") and sets `main` as the default branch. Later releases: the owner merges `release/*` into `main`. | agent prepares, owner merges | `main` is owner-only |
+| 6b | Protect `main` on github.com: Settings -> Branches -> Add rule for `main` -> "Require a pull request before merging" and no force pushes. The local hook `guard-main.sh` only stops Claude Code; this rule stops every tool and person. | owner | repository settings |
 | 7 | Optional custom domain (for example a subdomain of octolearn.mn): one CNAME DNS record pointing to `<account>.github.io`, then the domain in Settings -> Pages. Never add a `CNAME` file before the DNS record resolves - that takes the site down. | owner + DNS admin | DNS access |
 
 ## After the first release (agent work)

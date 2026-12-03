@@ -22,15 +22,22 @@
 # Output:  .shots/<label>-<view>[-key_value...].png  and  .log ("<kind><TAB><text>" per console event)
 # Prints:  one "OK"/"FAIL" line per capture, the [SHOT_READY] JSON and any console errors.
 # Exit:    0 only if every capture produced a PNG, reported [SHOT_READY] and logged no error.
-#          2 = usage error. "plain" needs no [SHOT_READY] (the untouched app never prints it).
+#          2 = usage error. "plain" never prints [SHOT_READY]; it must instead have a canvas
+#          and a dismissed loading overlay (the app started and rendered a frame).
 # How:     tools/cdp-shot.js drives Chrome over the DevTools pipe in REAL time (the plain
 #          "--screenshot --virtual-time-budget" command renders only 5-9 frames, see that file).
 # Seed:    Math.random is seeded (SHOT_SEED=1 by default, SHOT_SEED=off to disable) so anything
 #          the app randomises lands in the same place on every capture.
-# Offline: Chrome is started with no access to the internet (only localhost resolves), so a request
-#          to a CDN shows up as a FAIL "external network request". SHOT_ONLINE=1 lifts this.
+# Network: every request of the page and of its workers is watched (tools/cdp-shot.js). FAIL on
+#          a request to any host but localhost ("external network request"), on an HTTP status
+#          >= 400 ("a file of the app is missing") and on a request that did not complete.
+#          Chrome also has no access to the internet (only localhost resolves); SHOT_ONLINE=1
+#          lifts that block, the external-request FAIL stays.
+#          Not covered: a request made after the capture (later than [SHOT_READY]).
 # Limits:  one Chrome at a time (lock in .claude/state/shot.lock); each run gets its own
-#          temporary --user-data-dir, removed afterwards; .shots/ is pruned to the newest 60 files.
+#          temporary --user-data-dir, removed afterwards; .shots/ is pruned to the newest 240
+#          files (120 captures). Evidence a task cites must be published (--publish) to
+#          docs/research/evidence/, .shots/ is scratch.
 
 . "$(CDPATH= cd -- "$(dirname "$0")" > /dev/null 2>&1 && pwd)/env.sh" || exit 1
 [ -f "$ROOT/package.json" ] || { echo "shot.sh: repo root not found (ROOT='$ROOT')"; exit 1; }
@@ -46,7 +53,7 @@ SHOTS="$ROOT/.shots"
 LOCK="$ROOT/.claude/state/shot.lock"
 LABEL="cur"
 TIMEOUT_MS=45000   # real time allowed for the page to report [SHOT_READY]
-KEEP=60
+KEEP=240
 OUT_NAME=""        # --out: fixed file base name (single capture only; used by tools/audit.sh)
 # A fixed seed makes two captures of the same code pixel-comparable once the scenes randomise
 # cell positions. SHOT_SEED=off gives the app its real randomness back.
@@ -62,7 +69,7 @@ OFFLINE_ARGS="--offline 1"
 TAB="$(printf '\t')"
 
 usage() {
-	sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,40p' "$0" | sed 's/^# \{0,1\}//'
 }
 
 publish() {
@@ -118,6 +125,7 @@ sanitize() {
 capture() {
 	local view="$1"; shift
 	local name="$LABEL" query="" kv key value png log rc waited ready errors warnings network need_ready=1
+	local started="" missing=""
 
 	if [ "$view" = "plain" ]; then
 		name="$name-plain"
@@ -161,7 +169,8 @@ capture() {
 			--png "$png" --log "$log" --wait-for '[SHOT_READY]' --timeout "$TIMEOUT_MS" $SEED_ARGS $OFFLINE_ARGS
 	else
 		node "$ROOT/tools/cdp-shot.js" --chrome "$CHROME" --profile "$TMP_PROFILE" --url "$DEV_URL/" \
-			--png "$png" --log "$log" --timeout "$TIMEOUT_MS" $SEED_ARGS $OFFLINE_ARGS
+			--png "$png" --log "$log" --timeout "$TIMEOUT_MS" $SEED_ARGS $OFFLINE_ARGS \
+			--eval '({ canvas: !!document.querySelector("canvas"), overlayGone: !document.querySelector("#loading-overlay:not(.hidden)") })'
 	fi
 	rc=$?
 	waited=$((SECONDS - t0))
@@ -180,10 +189,19 @@ capture() {
 	[ -z "$fail" ] && [ $rc -eq 3 ] && fail="$(grep -a "^driver${TAB}" "$log" | tail -n 1 | cut -f2)"
 	[ -z "$fail" ] && [ $rc -ne 0 ] && fail="capture driver exit $rc"
 	[ -z "$fail" ] && [ $need_ready -eq 1 ] && [ -z "$ready" ] && fail="page never reported [SHOT_READY]"
+	if [ -z "$fail" ] && [ $need_ready -eq 0 ]; then
+		started="$(grep -a -m 1 "^eval${TAB}" "$log" | cut -f2)"
+		case "$started" in
+			*'"canvas":true'*'"overlayGone":true'*) ;;
+			*) fail="the app did not start (no canvas, or the loading overlay never went away: ${started:-no answer})" ;;
+		esac
+	fi
 	[ -z "$fail" ] && [ -n "$errors" ] && fail="console errors"
 	local external
-	external="$(grep -a "ERR_NAME_NOT_RESOLVED" "$log" | cut -c1-300)"
+	external="$(grep -a -E "^external${TAB}|ERR_NAME_NOT_RESOLVED" "$log" | cut -c1-300)"
+	missing="$(grep -a -E "^(http|failed)${TAB}" "$log" | grep -a -v "ERR_NAME_NOT_RESOLVED" | cut -c1-300)"
 	[ -z "$fail" ] && [ -n "$external" ] && fail="external network request (everything must be bundled)"
+	[ -z "$fail" ] && [ -n "$missing" ] && fail="a file of the app is missing or did not load"
 	case "$ready" in
 		*'"ok":false'*) [ -z "$fail" ] && fail="dev boot reported ok:false (see notes / view.error)" ;;
 	esac
@@ -196,6 +214,7 @@ capture() {
 	[ -n "$ready" ] && echo "     [SHOT_READY] $ready"
 	[ -n "$errors" ] && printf '%s\n' "$errors" | sed 's/^/     /'
 	[ -n "$external" ] && printf '%s\n' "$external" | sed 's/^/     /'
+	[ -n "$missing" ] && printf '%s\n' "$missing" | sed 's/^/     /'
 	[ -z "$fail" ]
 }
 

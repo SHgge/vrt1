@@ -7,7 +7,7 @@
  *
  * Boot order: emulator (only without native WebXR) -> renderer, scene,
  * player rig, controllers -> cockpit -> launch panel -> frame loop ->
- * ENTER VR button -> dev chunk (only with a dev URL parameter).
+ * session button -> dev chunk (only with a dev URL parameter).
  */
 import * as THREE from 'three';
 
@@ -27,6 +27,7 @@ import {
 
 import { InteractionSystem } from './core/interactions.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { STRINGS } from './lesson/strings.js';
 import { createCockpit } from './core/cockpit.js';
 import { createLaunchPanel } from './ui/launch.js';
 import { getDevParams } from './dev/params.js';
@@ -41,6 +42,26 @@ const BACKGROUND = 0x0b1016;
 const devParams = getDevParams();
 const shotMode = !!(devParams && devParams.shot);
 
+/** The page's own text comes from the string table (index.html holds a
+ *  static copy for the moment before this script runs). */
+function applyPageStrings() {
+	document.title = STRINGS.title;
+	const label = document.querySelector('#loading-overlay .label');
+	if (label) label.textContent = STRINGS.loading;
+}
+
+/** Boot failed (no WebGL, a chunk that did not load): say so instead of
+ *  spinning for ever. */
+function showLoadFailure(err) {
+	console.error('[PAGE_ERROR] boot failed:', err);
+	const overlay = document.getElementById('loading-overlay');
+	if (!overlay) return;
+	overlay.classList.remove('hidden');
+	overlay.classList.add('failed');
+	const label = overlay.querySelector('.label');
+	if (label) label.textContent = STRINGS.loadFailed;
+}
+
 let overlayDismissed = false;
 function dismissLoadingOverlay() {
 	if (overlayDismissed) return;
@@ -52,6 +73,7 @@ function dismissLoadingOverlay() {
 }
 
 async function main() {
+	applyPageStrings();
 	const eyeHeight =
 		devParams && Number.isFinite(devParams.eye)
 			? devParams.eye
@@ -80,7 +102,8 @@ async function main() {
 	const player = createPlayerRig(scene, camera);
 	const controllers = setupControllers({ renderer, player });
 
-	// Desktop only: drag to look around from the seat. Has no effect in XR.
+	// Desktop only: a drag orbits the camera around the launch panel (it
+	// leaves the seat). Has no effect in XR.
 	const controls = new OrbitControls(camera, renderer.domElement);
 	controls.target.set(0, eyeHeight - 0.08, -1.25);
 	controls.enablePan = false;
@@ -120,7 +143,11 @@ async function main() {
 		if (!overlayDismissed) dismissLoadingOverlay();
 	});
 
-	const vrButton = addVRButton(renderer);
+	const vrButton = addVRButton(renderer, {
+		enter: STRINGS.enterVr,
+		exit: STRINGS.exitVr,
+		unsupported: STRINGS.vrUnsupported,
+	});
 	if (shotMode) vrButton.style.display = 'none';
 
 	if (devParams) {
@@ -132,4 +159,4 @@ async function main() {
 	}
 }
 
-main().catch((err) => console.error('[PAGE_ERROR] boot failed:', err));
+main().catch(showLoadFailure);

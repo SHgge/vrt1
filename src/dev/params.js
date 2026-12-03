@@ -61,8 +61,10 @@ export function getDevParams() {
 	}
 	for (const key of NUMERIC) {
 		if (!query.has(key)) continue;
-		const n = parseFloat(query.get(key));
-		if (Number.isFinite(n)) out[key] = n;
+		const raw = query.get(key);
+		const n = Number(raw);
+		if (raw !== '' && Number.isFinite(n)) out[key] = n;
+		else (out.invalid = out.invalid || []).push(`${key}=${raw}`);
 		found = true;
 	}
 	if (!found) return _parsed;

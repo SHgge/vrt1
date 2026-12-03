@@ -25,13 +25,13 @@ bash tools/audit.sh                    # scene numbers and assertions
 npm run build:prod                     # the only build that may be released
 ```
 
-On a desktop browser without WebXR the page installs an emulated Quest (IWER), so ENTER VR works there too.
+On a desktop browser without WebXR the page installs an emulated Quest (IWER), so the session button works there too.
 
 ## Stack
 
 Plain JavaScript ES modules, Three.js 0.165, webpack 5, IWER for emulated XR. Everything visual is procedural code or a
-CC0 asset with a licence row. Fonts, controller models and all assets are bundled: the lesson makes no request outside its
-own folder.
+CC0 asset with a licence row. Controller models and all assets are bundled: the lesson makes no request outside its own
+folder. No font is bundled yet - panels are drawn with the headset's system font (backlog H-02).
 
 ## Third-party assets in the build
 

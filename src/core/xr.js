@@ -12,11 +12,14 @@
  *     are handled and `userData.xrInputSource` is assigned, for the ray
  *     space and the grip space alike. Haptic helpers read it from there.
  *     (VR BioLab lesson T-005 L3: late listeners never saw the event.)
+ *   - addVRButton(): the page button that starts and ends the immersive
+ *     session. Its labels come from the caller (src/lesson/strings.js):
+ *     three.js's own VRButton has fixed English text, and every string a
+ *     student reads is Mongolian.
  */
 import * as THREE from 'three';
 
 import { GamepadWrapper } from 'gamepad-wrapper';
-import { VRButton } from 'three/addons/webxr/VRButton.js';
 import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
 
 /** Eye height used for the desktop camera and the emulated headset:
@@ -141,9 +144,80 @@ export function updateControllers(controllers) {
 	}
 }
 
-/** Adds three.js's ENTER VR button (element id `VRButton`). */
-export function addVRButton(renderer) {
-	const button = VRButton.createButton(renderer);
+/** Session features asked for, as three.js's own VRButton does: the floor
+ *  reference space, and WebXR Layers so that the Quest Browser gives
+ *  three.js a projection layer. */
+const SESSION_INIT = {
+	optionalFeatures: ['local-floor', 'bounded-floor', 'layers'],
+};
+
+const VR_BUTTON_STYLE =
+	'position:absolute;bottom:20px;left:50%;transform:translateX(-50%);' +
+	'min-width:150px;padding:12px 18px;border:1px solid #fff;border-radius:4px;' +
+	'background:rgba(0,0,0,0.35);color:#fff;font:normal 13px sans-serif;' +
+	'text-align:center;opacity:0.85;outline:none;z-index:999;';
+
+/**
+ * Adds the page button that starts / ends the immersive session.
+ * Element id `VRButton`; `data-state` is `checking`, `enter`, `exit` or
+ * `unsupported` (scripted checks read the state, never the label).
+ *
+ * @param {THREE.WebGLRenderer} renderer
+ * @param {{ enter: string, exit: string, unsupported: string }} labels
+ * @returns {HTMLButtonElement}
+ */
+export function addVRButton(renderer, labels) {
+	const button = document.createElement('button');
+	button.id = 'VRButton';
+	button.type = 'button';
+	button.style.cssText = VR_BUTTON_STYLE;
+	let session = null;
+	let starting = false;
+
+	function setState(state) {
+		button.dataset.state = state;
+		button.textContent = labels[state] || '';
+		button.disabled = state === 'unsupported';
+		button.style.cursor = state === 'unsupported' ? 'auto' : 'pointer';
+		button.style.display = state === 'checking' ? 'none' : '';
+	}
+
+	function onSessionEnded() {
+		session.removeEventListener('end', onSessionEnded);
+		session = null;
+		setState('enter');
+	}
+
+	button.addEventListener('click', () => {
+		if (session) {
+			session.end();
+			return;
+		}
+		if (starting) return;
+		starting = true;
+		navigator.xr
+			.requestSession('immersive-vr', SESSION_INIT)
+			.then(async (started) => {
+				started.addEventListener('end', onSessionEnded);
+				await renderer.xr.setSession(started);
+				session = started;
+				setState('exit');
+			})
+			.catch((err) => console.error('[PAGE_ERROR] XR session failed:', err))
+			.finally(() => {
+				starting = false;
+			});
+	});
+
+	setState('checking');
 	document.body.appendChild(button);
+	if (!navigator.xr) {
+		setState('unsupported');
+	} else {
+		navigator.xr
+			.isSessionSupported('immersive-vr')
+			.then((supported) => setState(supported ? 'enter' : 'unsupported'))
+			.catch(() => setState('unsupported'));
+	}
 	return button;
 }

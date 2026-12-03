@@ -7,7 +7,12 @@
  *
  *   - VR: per-frame raycast from each XRController; the 'select' event
  *     (trigger) fires the click. Both hands always work. A thin line is
- *     added to each controller as a visible aiming ray.
+ *     added to each controller as a visible aiming ray; it ends on the
+ *     panel it points at (it used to run 2 m through the panel and was
+ *     drawn over the text).
+ *   - No per-frame allocation of our own: one result array is reused for
+ *     every raycast. (three.js still creates one hit record per ray that
+ *     hits a panel.)
  *   - Desktop: mousemove drives hover, click fires the click.
  *
  * A button's `onClick(controller)` receives the controller object that
@@ -22,6 +27,9 @@
  *   interactions.update();
  */
 import * as THREE from 'three';
+
+/** Length of the aiming ray when it points at nothing, in metres. */
+const RAY_LENGTH = 2.0;
 
 export class InteractionSystem {
 	/**
@@ -48,6 +56,10 @@ export class InteractionSystem {
 		this._tempOrigin = new THREE.Vector3();
 		this._tempDir = new THREE.Vector3();
 		this._mouse = new THREE.Vector2();
+		/** Reused result array of every raycast. */
+		this._hits = [];
+		/** Per controller: distance to the nearest panel this frame. */
+		this._rayLengths = [RAY_LENGTH, RAY_LENGTH];
 
 		// ── VR controllers ───────────────────────────────────────────
 		// src/core/xr.js adds renderer.xr.getController(i) to the player
@@ -59,7 +71,7 @@ export class InteractionSystem {
 		this.rayLines = [];
 		const rayGeom = new THREE.BufferGeometry().setFromPoints([
 			new THREE.Vector3(0, 0, 0),
-			new THREE.Vector3(0, 0, -2.0),
+			new THREE.Vector3(0, 0, -RAY_LENGTH),
 		]);
 		const rayMat = new THREE.LineBasicMaterial({
 			color: 0x7fd4ff,
@@ -93,6 +105,12 @@ export class InteractionSystem {
 		};
 		container.addEventListener('mousemove', this._onMouseMove);
 		container.addEventListener('click', this._onMouseClick);
+
+		// A button a ray rested on must not stay lit on the desktop page.
+		this._onSessionEnd = () => {
+			for (const handle of this.panels) this._applyHover(handle, null);
+		};
+		renderer.xr.addEventListener('sessionend', this._onSessionEnd);
 	}
 
 	/** Adds a UI handle to be hover/click-tested. Idempotent. */
@@ -132,12 +150,23 @@ export class InteractionSystem {
 		this.raycaster.set(this._tempOrigin, this._tempDir);
 	}
 
+	/** Nearest hit of the current raycaster ray on one panel, or null. */
+	_hitFor(handle) {
+		this._hits.length = 0;
+		this.raycaster.intersectObject(handle.panel.mesh, false, this._hits);
+		return this._hits.length > 0 ? this._hits[0] : null;
+	}
+
+	/** Button id under a hit (from `_hitFor`), or null. */
+	_buttonIdAt(handle, hit) {
+		if (!hit || !hit.uv) return null;
+		const btn = handle.panel.hitTest(hit.uv.x, hit.uv.y);
+		return btn ? btn.id : null;
+	}
+
 	/** Button id under the current raycaster ray on one panel, or null. */
 	_hoverIdFor(handle) {
-		const hits = this.raycaster.intersectObject(handle.panel.mesh, false);
-		if (hits.length === 0 || !hits[0].uv) return null;
-		const btn = handle.panel.hitTest(hits[0].uv.x, hits[0].uv.y);
-		return btn ? btn.id : null;
+		return this._buttonIdAt(handle, this._hitFor(handle));
 	}
 
 	_applyHover(handle, hoverId) {
@@ -155,10 +184,9 @@ export class InteractionSystem {
 
 	_dispatchClick(controller) {
 		for (const handle of this.panels) {
-			const mesh = handle.panel.mesh;
-			const hits = this.raycaster.intersectObject(mesh, false);
-			if (hits.length > 0 && hits[0].uv) {
-				const btn = handle.panel.hitTest(hits[0].uv.x, hits[0].uv.y);
+			const hit = this._hitFor(handle);
+			if (hit && hit.uv) {
+				const btn = handle.panel.hitTest(hit.uv.x, hit.uv.y);
 				if (btn && btn.onClick) {
 					btn.onClick(controller);
 					return; // first hit wins
@@ -179,24 +207,36 @@ export class InteractionSystem {
 	 * controller with a hit wins. (The VR BioLab version let the last
 	 * controller overwrite the first, so the left hand never lit a button
 	 * while the right hand pointed elsewhere.)
+	 *
+	 * Each aiming ray is cut at the nearest panel it points at.
 	 */
 	update() {
 		if (!this.renderer.xr.isPresenting) return;
-		for (const handle of this.panels) {
+		const count = this.vrControllers.length;
+		for (let c = 0; c < count; c++) this._rayLengths[c] = RAY_LENGTH;
+		for (let p = 0; p < this.panels.length; p++) {
+			const handle = this.panels[p];
 			let hoverId = null;
-			for (const controller of this.vrControllers) {
+			for (let c = 0; c < count; c++) {
+				const controller = this.vrControllers[c];
 				if (!controller.visible) continue;
 				this._raycastFromController(controller);
-				hoverId = this._hoverIdFor(handle);
-				if (hoverId !== null) break;
+				const hit = this._hitFor(handle);
+				if (!hit) continue;
+				if (hit.distance < this._rayLengths[c])
+					this._rayLengths[c] = hit.distance;
+				if (hoverId === null) hoverId = this._buttonIdAt(handle, hit);
 			}
 			this._applyHover(handle, hoverId);
 		}
+		for (let c = 0; c < count; c++)
+			this.rayLines[c].scale.z = this._rayLengths[c] / RAY_LENGTH;
 	}
 
 	dispose() {
 		this.container.removeEventListener('mousemove', this._onMouseMove);
 		this.container.removeEventListener('click', this._onMouseClick);
+		this.renderer.xr.removeEventListener('sessionend', this._onSessionEnd);
 		for (const ray of this.rayLines) {
 			if (ray.parent) ray.parent.remove(ray);
 			ray.geometry.dispose();

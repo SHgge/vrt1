@@ -7,8 +7,10 @@
  *
  * PROVISIONAL: these Phase 0 shell strings exist only so the shell can
  * be tested. They carry no medical content and are replaced from
- * SCRIPT.md once it is approved at Gate 1. Keep src/index.html's loading
- * label in step with `loading`.
+ * SCRIPT.md once it is approved at Gate 1. src/index.html holds a static
+ * copy of `title` and `loading` for the moment before this script runs;
+ * src/index.js then writes both from here, and the scene audit compares
+ * the page with this table.
  */
 export const STRINGS = {
 	/** Lesson title: "Inside the artery". */
@@ -21,4 +23,15 @@ export const STRINGS = {
 	ready: 'Бэлэн боллоо',
 	/** Loading overlay: "Loading". */
 	loading: 'Ачаалж байна',
+	/** Loading overlay when the app could not start: "Could not load.
+	 *  Reload the page." */
+	loadFailed: 'Ачаалж чадсангүй. Хуудсыг дахин ачаална уу.',
+	/** Page button that starts the immersive session: "ENTER THE VIRTUAL
+	 *  ENVIRONMENT". */
+	enterVr: 'ВИРТУАЛ ОРЧИНД ОРОХ',
+	/** The same button while a session runs: "EXIT". */
+	exitVr: 'ГАРАХ',
+	/** Browser without immersive VR: "This browser does not support the
+	 *  virtual environment". */
+	vrUnsupported: 'Энэ хөтөч виртуал орчныг дэмжихгүй байна',
 };

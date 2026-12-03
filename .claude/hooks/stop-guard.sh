@@ -25,10 +25,10 @@ while IFS= read -r -d '' e; do
 	f="${e:3}"
 	case "${e:0:2}" in R*|C*) skip=1 ;; esac  # with -z a rename/copy is followed by its old path
 	case "$f" in .claude/state/*|"$STATE") continue ;; esac
-	# Research reports, mirrors and agent notes are written continuously by background agents while
-	# the main session is idle; blocking on them would fire at every stop. The main session
-	# wip-commits them at its checkpoints (docs/agent/tasks/T-004-*.md "Commit rule").
-	case "$f" in docs/research/R[0-9]*.md|docs/agent/notes/*.md) continue ;; esac
+	# Research reports and reviews are written continuously by background agents while the main
+	# session is idle; blocking on them would fire at every stop. The main session commits them
+	# at its checkpoints (AGENTS.md: subagents do not commit).
+	case "$f" in docs/research/R[0-9]*.md|docs/reviews/*.md) continue ;; esac
 	[ -f "$f" ] && [ "$f" -nt "$STATE" ] || continue
 	count=$((count + 1))
 	[ "$count" -le 5 ] && list="${list:+$list, }$f"

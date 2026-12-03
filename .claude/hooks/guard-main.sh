@@ -2,6 +2,9 @@
 # PreToolUse(Bash) hook: protects main (it auto-deploys). Blocks with exit 2 + one stderr line:
 #   - git commit / merge / rebase / cherry-pick / revert while the branch is main
 #   - git push that targets main (explicit refspec, --all/--mirror, or the default push from main)
+#   - creating, moving or deleting the local branch main without a commit: git branch [-f|-m] main,
+#     git update-ref refs/heads/main, git fetch <remote> <src>:main, git worktree add <dir> main
+#   - gh pr merge (the owner merges releases)
 # Follows "cd x", "git -C x" and "git switch/checkout <branch>" inside the same command line.
 # Commits in a different repository (scratch clone, git init) are not blocked; pushes are checked everywhere.
 # An accident guard, not a security boundary: git aliases, scripts and $variables are not resolved.
@@ -28,8 +31,8 @@ fi
 [ -d "$DIR" ] || DIR="$ROOT"
 
 # Cheap exit for the vast majority of Bash calls.
-case "$CMD" in *git*) ;; *) exit 0 ;; esac
-case "$CMD" in *commit*|*merge*|*rebase*|*cherry-pick*|*revert*|*push*) ;; *) exit 0 ;; esac
+case "$CMD" in *git*|*gh*) ;; *) exit 0 ;; esac
+case "$CMD" in *commit*|*merge*|*rebase*|*cherry-pick*|*revert*|*push*|*branch*|*update-ref*|*fetch*|*worktree*) ;; *) exit 0 ;; esac
 
 # Drop heredoc bodies (commit messages etc.) so their text is never parsed as commands.
 # A "body" whose delimiter line never comes was not a heredoc (e.g. "a << b" in quotes): keep it.
@@ -110,6 +113,9 @@ check() {
 			return 0 ;;
 		eval)
 			t="${W[*]:$((i + 1))}"; scan "$t"; return 0 ;;
+		gh|*/gh)
+			[ "${W[$((i + 1))]}" = pr ] && [ "${W[$((i + 2))]}" = merge ] && deny "gh pr merge: the owner merges releases into main"
+			return 0 ;;
 		git|*/git) ;;
 		*) return 0 ;;
 	esac
@@ -160,7 +166,9 @@ check() {
 				w="${W[$j]}"
 				case "$w" in
 					--all|--mirror|--branches) deny "git push $w also pushes main" ;;
-					-o|--push-option|--repo|--receive-pack|--exec) j=$((j + 1)) ;;
+					--repo) j=$((j + 1)); [ $pos = 0 ] && pos=1 ;;  # --repo names the remote: what follows are refspecs
+					--repo=*) [ $pos = 0 ] && pos=1 ;;
+					-o|--push-option|--receive-pack|--exec) j=$((j + 1)) ;;
 					-*) ;;
 					*)
 						pos=$((pos + 1))
@@ -188,6 +196,41 @@ check() {
 				esac
 				[ "$(git -C "$d" config --get push.default 2>/dev/null)" = matching ] && deny "push.default=matching also pushes main"
 			fi
+			;;
+		branch)
+			# main is created by the owner with the first release, never by an agent.
+			local first="" move=0 list=0 any=0
+			for w in "${W[@]:$j}"; do
+				case "$w" in
+					-l|--list|--contains|--no-contains|--merged|--no-merged|--show-current|--points-at) list=1 ;;
+					-m|-M|-c|-C|--move|--copy) move=1 ;;
+					-*) ;;
+					*) [ -z "$first" ] && first="$w"; [ "$w" = main ] && any=1 ;;
+				esac
+			done
+			if [ $list = 0 ] && ! other_repo "$d"; then
+				[ "$first" = main ] && deny "git branch creating, moving or deleting main"
+				[ $move = 1 ] && [ $any = 1 ] && deny "git branch renaming or copying to main"
+			fi
+			;;
+		update-ref)
+			if ! other_repo "$d"; then
+				for w in "${W[@]:$j}"; do [ "$w" = refs/heads/main ] && deny "git update-ref on refs/heads/main"; done
+			fi
+			;;
+		fetch|pull)
+			if ! other_repo "$d"; then
+				for w in "${W[@]:$j}"; do
+					case "${w#+}" in *:main|*:refs/heads/main) deny "git $sub writing the local branch main" ;; esac
+				done
+			fi
+			;;
+		worktree)
+			local adding=0
+			for w in "${W[@]:$j}"; do
+				[ "$w" = add ] && { adding=1; continue; }
+				[ $adding = 1 ] && [ "$w" = main ] && ! other_repo "$d" && deny "git worktree add for main"
+			done
 			;;
 	esac
 	return 0

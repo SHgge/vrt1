@@ -28,6 +28,11 @@ module.exports = (env, argv) => {
 			server: 'https',
 			compress: true,
 			port: 8081,
+			// No live reload and no hot update: a file saved by an agent must
+			// not end the VR session of someone testing on a headset. The
+			// bundle is still rebuilt on every save; reload the page to get it.
+			liveReload: false,
+			hot: false,
 			client: {
 				overlay: { warnings: false, errors: true },
 			},

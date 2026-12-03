@@ -33,11 +33,13 @@ Phase 0 of `MASTER_PROMPT.md`: the repository, the continuity system and an empt
 - [x] 2 Node 20.20.2 unpacked to `~/.local/opt` (checksum verified against nodejs.org SHASUMS256), `npm install` — commit: see step 3
 - [x] 3 App shell: `src/index.*`, `src/render/renderer.js`, `src/core/{xr,haptics,cockpit,interactions}.js`, `src/ui/{panel,launch}.js`,
       `src/audio/engine.js`, `src/lesson/strings.js`, `src/dev/{params,boot,debug-views,audit,fps-hud}.js`; build config;
-      `tools/*` adapted — commit: pending
-- [x] 4 Hooks, skills and settings adapted — commit: pending
-- [x] 5 Docs: agent state files, content / art / research skeletons, decisions D-001..D-004, delivery plan, Pages workflow — commit: pending
-- [x] 6 Proof and device checks DC-001..DC-006 queued — commit: pending
-- [ ] 7 Independent review of the shell by `qa-verifier` (report `docs/reviews/qa-2026-12-03-T-001.md`), fixes if needed
+      `tools/*` adapted — commit: c596f50
+- [x] 4 Hooks, skills and settings adapted — commit: c596f50
+- [x] 5 Docs: agent state files, content / art / research skeletons, decisions D-001..D-004, delivery plan, Pages workflow — commit: c596f50
+- [x] 6 Proof and device checks DC-001..DC-006 queued — commit: c596f50
+- [x] 7 Independent review of the shell by `qa-verifier` (report `docs/reviews/qa-2026-12-03-T-001.md`): verdict FAIL with
+      0 blocker, 3 major (all in test tooling), 12 minor. Fixes below ("QA review: what was done") — commit: see `git log`
+      (`fix(shell): QA review fixes [T-001]`)
 - [ ] 8 GATE 0 presented; owner decisions recorded as D-005+
 
 ## Evidence
@@ -64,6 +66,35 @@ All produced in this session on 2026-12-03 (headless Chrome on the Mac; nothing 
 - Known console noise: `Could not find menu_pressed_min in the model` (three.js vs the Touch Plus left model; harmless) and, in
   the development build on desktop without dev parameters only, `Multiple instances of Three.js` from `@iwer/devui` (not in the
   production build).
+
+## QA review: what was done (2026-12-03, after `docs/reviews/qa-2026-12-03-T-001.md`)
+
+Evidence below was produced by the main session after the fixes; captures are published in `docs/research/evidence/T-001/`
+(`shell-seat`, `shell-plain`, `shell-hero`, `shell-xr-press_start-hand_left`, `shell-xr-fps_1`), read as PNG before publishing.
+The earlier Evidence section describes the state BEFORE the review; where the two differ, this section is current.
+
+| # | Sev | Status | What changed / proof |
+|---|---|---|---|
+| 1 | major | fixed | `tools/cdp-shot.js` watches the Network domain of the page and of every auto-attached worker; `tools/shot.sh` fails on any request to a host other than localhost. QA fault page `part=worker`: now `FAIL external network request ... (from a worker)`. |
+| 2 | major | fixed | HTTP status >= 400 and failed requests fail a capture; `plain` must have a canvas and a dismissed loading overlay; in XR the dev driver waits for both controller models and reports `ok:false` without them; new audit assertion `controller-models-loaded`. Production build served without `.glb` / `profilesList.json`: `shot.sh xr press=start` FAIL, `audit.sh xr=1` FAIL (was OK and 5 of 5). |
+| 3 | major | fixed | `?fps=1` read-out: 1024 px canvas, three lines, each shrunk to fit; third line `eye WxH | layer WxH` read from the XR camera viewport and `renderer.xr.getBaseLayer()` (projection layer or XRWebGLLayer); `[SHOT_READY]` carries the lines and `fits`. Capture read: all three lines complete. What the Quest prints is still DC-002. |
+| 4 | minor | fixed | The aiming ray is cut at the panel it points at (capture read: both rays end on the panel). Stereo look is DC-010. |
+| 5 | minor | fixed (not re-verified by a scripted session end) | `sessionend` restores the desktop field of view and canvas size and clears the hover highlight. DC-007 checks it on the headset. |
+| 6 | minor | partly | Our raycast result array is reused. Remaining allocations are listed in `PERF_BUDGET.md`; backlog H-11. |
+| 7 | minor | fixed | Own session button with Mongolian labels from `strings.js` (provisional wording: "ВИРТУАЛ ОРЧИНД ОРОХ" / "ГАРАХ"); title and loading label written from `strings.js`; audit assertion `page-text-from-strings`; the dev driver reads `data-state`, not the label. |
+| 8 | minor | fixed (not re-verified with WebGL off) | Boot failure shows `STRINGS.loadFailed` and hides the spinner. |
+| 9 | minor | partly | Text rule no longer allows the symbols, rejects empty and non-string entries; page text checked. Other blind spots: backlog H-09. |
+| 10 | minor | fixed | `referenceSpace` is measured (wrapped `XRSession.requestReferenceSpace`); `ok:false` when both controllers do not arrive. |
+| 11 | minor | partly | Unknown `hand` and non-numeric values fail the capture. Rest: backlog H-10. |
+| 12 | minor | fixed | `.shots/` keeps 240 files; evidence is published to `docs/research/evidence/`. |
+| 13 | minor | partly | `guard-main.sh` now blocks `push --repo=... main`, `git branch [-f / -m] main`, `update-ref refs/heads/main`, `fetch <src>:main`, `worktree add ... main`, `gh pr merge` (QA harness: 123 of 131; the other 8 are the documented limits). GitHub branch rule added to `DELIVERY.md` (step 6b); backlog H-13. |
+| 14 | minor | fixed | `session-start.sh` lists tasks in `review` too; `stop-guard.sh` comment and skip list are this project's. |
+| 15 | minor | fixed | PERF_BUDGET numbers and wording, README (no font is bundled), `index.js` comment, DELIVERY release-gate note. Timestamps: STATE / journal times come from `date` at the moment of writing. |
+
+After the fixes: `bash tools/check.sh` GREEN; `shot.sh plain`, `set:seat`, `xr press=start hand=left|right`, `xr fps=1` OK on the
+dev build; `plain`, `xr press=start hand=left` and `audit.sh xr=1` (7 of 7) OK on the production build (main chunk 611,872 B);
+`audit.sh` desktop 6 of 6. Also from the review's observations: live reload and hot update are off in the dev server (a file
+save no longer ends a VR session); device checks DC-007..DC-013 queued.
 
 ## Notes for the next agent
 

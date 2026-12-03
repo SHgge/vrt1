@@ -9,7 +9,8 @@ allowed-tools: Bash(bash tools/shot.sh:*), Bash(bash tools/audit.sh:*), Bash(bas
 
 Two commands. Both start the dev server if it is down, run ONE headless Chrome at a time (lock in
 `.claude/state/shot.lock`) with a throw-away profile and NO internet access, and write into `.shots/` (git-ignored,
-pruned to the newest 60 files).
+pruned to the newest 240 files). `.shots/` is scratch: a capture that a task file cites as evidence must be published
+with `bash tools/shot.sh --publish .shots/<name>.png docs/research/evidence/<T-id>/<name>.jpg`.
 
 ```
 bash tools/shot.sh [--label <name>] <view | set:seat | set:cockpit | xr | all | plain> [key=value ...]
@@ -17,7 +18,8 @@ bash tools/audit.sh [--no-fail] [--json] [--save <file.json>] [xr=1] [key=value 
 ```
 
 A screenshot is evidence only after you have READ the PNG with the Read tool and said what you see.
-`OK` from the script means "rendered without console errors or external requests", not "looks right".
+`OK` from the script means "rendered without console errors, without a request to another host (page or worker),
+without a missing file (HTTP >= 400) and, in XR, with both controller models loaded" - not "looks right".
 
 ## Views (1280x800)
 
@@ -25,7 +27,7 @@ A screenshot is evidence only after you have READ the PNG with the Read tool and
 |---|---|---|
 | seat | `seat` `seat-low` `seat-high` | the student's eye at 1.20 / 1.10 / 1.35 m looking forward (fov 80) |
 | cockpit | `hero` `front` `side` `top` `console` | framed from the live bounding box of the named objects, so they follow model changes |
-| - | `xr` | enters the emulated XR session (IWER, Quest 3 profile) through the real ENTER VR button and captures the headset frame; controllers, rays and the XR camera path run as on a headset |
+| - | `xr` | enters the emulated XR session (IWER, Quest 3 profile) through the page's real session button (`#VRButton`) and captures the headset frame; controllers, rays and the XR camera path run as on a headset |
 | - | `plain` | the app with NO dev parameter: exactly what a student's browser loads |
 
 Files: `.shots/<label>-<view>[-key_value...].png` plus `.log` (`<kind><TAB><text>` per console event).

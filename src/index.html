@@ -7,7 +7,9 @@
 			name="viewport"
 			content="width=device-width, initial-scale=1.0, user-scalable=no"
 		/>
-		<!-- No external requests: fonts, models and scripts are all bundled. -->
+		<!-- No external requests: models and scripts are bundled, text uses
+		     the system font. The title and the loading label are static
+		     copies of src/lesson/strings.js (title, loading). -->
 		<link rel="icon" href="data:," />
 		<style>
 			body {
@@ -47,6 +49,9 @@
 				border-top-color: #5fa5d6;
 				border-radius: 50%;
 				animation: spin 0.9s linear infinite;
+			}
+			#loading-overlay.failed .spinner {
+				display: none;
 			}
 			@keyframes spin {
 				to {

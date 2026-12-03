@@ -17,9 +17,16 @@
 //         captures of the same build are pixel-comparable even when the scene randomises.
 //
 // --offline 1: Chrome resolves no host name except localhost, so any request to the internet
-//         (CDN font, model, script) fails and is logged as a `network` line with
-//         ERR_NAME_NOT_RESOLVED. The lesson must work on a weak school network: nothing may be
-//         fetched from outside the bundle. tools/shot.sh turns such a line into a FAIL.
+//         (CDN font, model, script) fails. The lesson must work on a weak school network:
+//         nothing may be fetched from outside the bundle.
+//
+// Requests are watched through the Network domain of the page AND of every worker it starts
+// (workers are auto-attached and held until the watch is on - a Web Worker is how
+// troika-three-text fetches its font, and the page's console never shows that request):
+//   external  a request to any host other than localhost / 127.0.0.1 (with or without --offline)
+//   http      a response with status >= 400 (a missing file of the app's own)
+//   failed    a request that did not complete (except ERR_ABORTED: a cancelled navigation)
+// tools/shot.sh turns each of these lines into a FAIL.
 //
 // --eval: evaluated in the page just before the capture; the result is written to the log as
 //         "eval<TAB><json>" (used to compare the DOM of two builds).
@@ -28,7 +35,8 @@
 // --wait-for absent: capture --plain-wait ms after the load event (for the untouched app).
 //
 // Log file: one line per event, TAB separated:  <kind>\t<text>
-//   kind = log | info | warning | error | debug | exception | network | driver | eval
+//   kind = log | info | warning | error | debug | exception | network | external | http | failed
+//          | driver | eval
 // Exit: 0 screenshot written (and prefix seen, if requested) | 3 timeout | 4 Chrome/driver failure | 2 usage
 
 'use strict';
@@ -199,9 +207,56 @@ async function main() {
 		resolveReady = resolve;
 	});
 
-	listeners.push((message) => {
-		if (message.sessionId !== sessionId) return;
+	/** The page session plus one session per worker it starts. */
+	const watched = new Set([sessionId]);
+	/** requestId -> url, for `Network.loadingFailed` (which carries no url). */
+	const requestUrls = new Map();
+
+	function isLocalUrl(url) {
+		const match = /^(https?|wss?):\/\/([^/]+)/i.exec(url);
+		if (!match) return true; // data:, blob:, about:, chrome-extension: never leave the machine
+		const host = match[2].replace(/^[^@]*@/, '').replace(/:\d+$/, '').toLowerCase();
+		return host === 'localhost' || host === '127.0.0.1' || host === '[::1]';
+	}
+
+	function onNetworkEvent(message, where) {
 		const p = message.params || {};
+		if (message.method === 'Network.requestWillBeSent') {
+			const url = (p.request && p.request.url) || '';
+			requestUrls.set(`${message.sessionId}:${p.requestId}`, url);
+			if (!isLocalUrl(url)) record('external', `${url}${where}`);
+		} else if (message.method === 'Network.webSocketCreated') {
+			if (p.url && !isLocalUrl(p.url)) record('external', `${p.url}${where}`);
+		} else if (message.method === 'Network.responseReceived') {
+			const r = p.response || {};
+			if (r.status >= 400) record('http', `${r.status} ${r.url}${where}`);
+		} else if (message.method === 'Network.loadingFailed') {
+			if (p.errorText === 'net::ERR_ABORTED') return;
+			const url = requestUrls.get(`${message.sessionId}:${p.requestId}`) || '(unknown url)';
+			record('failed', `${p.errorText} ${url}${where}`);
+		}
+	}
+
+	listeners.push((message) => {
+		if (!watched.has(message.sessionId)) return;
+		const p = message.params || {};
+		if (message.method === 'Target.attachedToTarget') {
+			// A worker of the page: watch its requests, then let it run.
+			const child = p.sessionId;
+			watched.add(child);
+			const type = (p.targetInfo && p.targetInfo.type) || 'worker';
+			record('driver', `attached to ${type} ${(p.targetInfo && p.targetInfo.url) || ''}`);
+			Promise.all([
+				send('Network.enable', {}, child).catch(() => {}),
+				send('Target.setAutoAttach', { autoAttach: true, waitForDebuggerOnStart: true, flatten: true }, child).catch(() => {}),
+			]).then(() => send('Runtime.runIfWaitingForDebugger', {}, child).catch(() => {}));
+			return;
+		}
+		if (message.method.indexOf('Network.') === 0) {
+			onNetworkEvent(message, message.sessionId === sessionId ? '' : ' (from a worker)');
+			return;
+		}
+		if (message.sessionId !== sessionId) return;
 		if (message.method === 'Runtime.consoleAPICalled') {
 			const text = (p.args || []).map(argText).join(' ');
 			record(p.type === 'warn' ? 'warning' : p.type, text);
@@ -225,6 +280,12 @@ async function main() {
 	await send('Page.enable', {}, sessionId);
 	await send('Runtime.enable', {}, sessionId);
 	await send('Log.enable', {}, sessionId);
+	await send('Network.enable', {}, sessionId);
+	await send(
+		'Target.setAutoAttach',
+		{ autoAttach: true, waitForDebuggerOnStart: true, flatten: true },
+		sessionId,
+	);
 	await send(
 		'Emulation.setDeviceMetricsOverride',
 		{ width: opts.width, height: opts.height, deviceScaleFactor: 1, mobile: false },

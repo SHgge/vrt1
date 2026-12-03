@@ -32,6 +32,11 @@
 | H-06 | P2 | Drop the 3.9 MiB `generic-trigger` fallback models from the deploy if the device check shows Quest 3S never asks for them | quest-render-engineer | device (DC-003) | todo |
 | H-07 | P1 | Scripted lesson playthrough driver (total time, every step reachable, skip everywhere, menu return resets state) | qa-verifier | phase:2 | todo |
 | H-08 | P1 | Request the frame rate explicitly (`session.updateTargetFrameRate`) once DC-002 shows what the headset offers | quest-render-engineer | device (DC-002) | todo |
+| H-09 | P1 | Audit blind spots (QA T-001 defect 9): sample the button and title rectangles, count `UI_*` / sprite / head-locked blockers, ignore invisible materials, test panel corners and facing for the view angle | qa-verifier | phase:2 (with the first real panels) | todo |
+| H-10 | P2 | Capture tool input checks (QA T-001 defect 11, rest): `frames` / `fov` ranges, `seat view=hero` and `seat xr=1` conflicts; a lock directory without a pid file blocks captures for 5 minutes | qa-verifier | none | todo |
+| H-11 | P1 | Per-frame allocations (QA T-001 defect 6): drop or replace `GamepadWrapper.update()`, redraw only the changed button on hover instead of the whole 2048 x 1024 canvas | xr-interaction-engineer, quest-render-engineer | device (DC-011) | todo |
+| H-12 | P1 | Load the controller models before the session starts, so a network drop between page load and entering VR does not leave rays without models (QA T-001 observation) | xr-interaction-engineer | device (DC-013) | todo |
+| H-13 | P2 | `guard-main.sh` only guards Claude Code and cannot resolve variables, aliases or scripts (8 documented cases); real protection is the GitHub branch rule (DELIVERY step 6b) | owner | user | todo |
 
 ## Delivery
 

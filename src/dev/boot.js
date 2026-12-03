@@ -20,6 +20,46 @@ import { startFpsHud } from './fps-hud.js';
 
 const DEFAULT_READY_FRAMES = 30;
 const XR_ENTER_TIMEOUT_MS = 8000;
+const CONTROLLER_MODEL_TIMEOUT_MS = 6000;
+
+/** Reference-space types the session granted, in order (measured by
+ *  wrapping `XRSession.requestReferenceSpace`, not assumed). */
+const grantedReferenceSpaces = [];
+
+function watchReferenceSpaces() {
+	const proto = window.XRSession && window.XRSession.prototype;
+	if (!proto || proto.__devWatched) return;
+	const original = proto.requestReferenceSpace;
+	proto.requestReferenceSpace = function requestReferenceSpace(type) {
+		return original.call(this, type).then((space) => {
+			grantedReferenceSpaces.push(type);
+			return space;
+		});
+	};
+	proto.__devWatched = true;
+}
+
+function hasMesh(root) {
+	let found = false;
+	root.traverse((obj) => {
+		if (obj.isMesh) found = true;
+	});
+	return found;
+}
+
+/** Waits until both hands are connected and their controller models have
+ *  arrived (they are fetched after the session starts). */
+async function waitForControllers(controllers) {
+	const start = performance.now();
+	const loaded = () =>
+		['left', 'right'].every(
+			(hand) => controllers[hand] && hasMesh(controllers[hand].mesh),
+		);
+	while (!loaded() && performance.now() - start < CONTROLLER_MODEL_TIMEOUT_MS) {
+		await new Promise((resolve) => setTimeout(resolve, 100));
+	}
+	return loaded();
+}
 
 /** Resolves after `count` renders of the main scene. Counting uses
  *  `scene.onAfterRender`, which the app itself does not use. */
@@ -52,7 +92,7 @@ function round(n, digits = 3) {
 }
 
 /**
- * Starts the immersive session through three.js's own ENTER VR button, so
+ * Starts the immersive session through the page's own session button, so
  * the same code path runs as for a student. Works only with the emulator:
  * a real browser refuses a session request without a user gesture.
  */
@@ -63,17 +103,18 @@ async function enterEmulatedXR({ scene, renderer }) {
 			error: 'no emulator (native WebXR needs a user gesture)',
 		};
 	}
+	watchReferenceSpaces();
 	const start = performance.now();
 	let button = null;
 	while (performance.now() - start < XR_ENTER_TIMEOUT_MS) {
 		button = document.getElementById('VRButton');
-		if (button && /ENTER VR/i.test(button.textContent)) break;
+		if (button && button.dataset.state === 'enter') break;
 		await waitFrames(scene, 1);
 	}
-	if (!button || !/ENTER VR/i.test(button.textContent)) {
+	if (!button || button.dataset.state !== 'enter') {
 		return {
 			presenting: false,
-			error: `VR button not ready: "${button ? button.textContent : 'missing'}"`,
+			error: `VR button not ready: state "${button ? button.dataset.state : 'missing'}"`,
 		};
 	}
 	button.click();
@@ -105,11 +146,15 @@ function describeXR({ camera, renderer, controllers }) {
 				!!source && source === c.gripSpace.userData.xrInputSource,
 			profiles: source ? Array.from(source.profiles || []) : [],
 			hasGamepad: !!c.gamepad,
+			modelLoaded: hasMesh(c.mesh),
 		});
 	}
 	return {
 		presenting: renderer.xr.isPresenting,
-		referenceSpace: 'local-floor',
+		// Measured: the last type the session granted to three.js.
+		referenceSpace: grantedReferenceSpaces.length
+			? grantedReferenceSpaces[grantedReferenceSpaces.length - 1]
+			: 'unknown',
 		eye: eye.toArray().map((n) => round(n)),
 		inputSources: session ? session.inputSources.length : 0,
 		hands,
@@ -144,8 +189,10 @@ async function pressLaunch(
 		return { ...result, error: 'start button not found on the panel' };
 
 	if (renderer.xr.isPresenting) {
-		const hand = params.hand === 'left' ? 'left' : 'right';
+		const hand = params.hand === undefined ? 'right' : params.hand;
 		result.hand = hand;
+		if (hand !== 'left' && hand !== 'right')
+			return { ...result, error: `unknown hand "${hand}" (left, right)` };
 		const device = window.xrdevice.controllers[hand];
 		const from = new THREE.Vector3(hand === 'left' ? -0.2 : 0.2, 1.0, -0.3);
 		const aim = new THREE.Quaternion().setFromRotationMatrix(
@@ -220,7 +267,11 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 	const report = { ok: true };
 
 	if (params.shot) hideDomOverlays();
-	if (params.fps) startFpsHud(globals, frameHooks);
+	const fpsHud = params.fps ? startFpsHud(globals, frameHooks) : null;
+	if (params.invalid && params.invalid.length) {
+		report.ok = false;
+		notes.push(`not a number: ${params.invalid.join(', ')}`);
+	}
 
 	// One rendered frame first, so everything starts from the state a
 	// student sees.
@@ -240,6 +291,12 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		if (!entered.presenting) {
 			report.ok = false;
 			notes.push(`xr: ${entered.error}`);
+		} else if (!(await waitForControllers(globals.controllers))) {
+			report.ok = false;
+			notes.push(
+				'xr: both controllers with their models did not arrive within ' +
+					`${CONTROLLER_MODEL_TIMEOUT_MS} ms (a missing model file?)`,
+			);
 		}
 	} else {
 		const view = applyDebugView(globals, params);
@@ -265,6 +322,16 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 	await waitFrames(scene, frames);
 
 	if (params.xr) report.xr = describeXR(globals);
+	if (fpsHud) {
+		// The read-out redraws twice per second: give it one more turn so
+		// the session lines are the ones reported and captured.
+		await new Promise((resolve) => setTimeout(resolve, 700));
+		report.fps = { lines: fpsHud.lines, fits: fpsHud.fits };
+		if (!fpsHud.fits) {
+			report.ok = false;
+			notes.push('fps read-out does not fit its canvas');
+		}
+	}
 
 	if (params.audit) {
 		const audit = runAudit(globals, {
