@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 13:41 +0800 | HEAD at update: c0d6661 (+ this commit) | Branch: dev
+Updated: 2026-12-03 13:44 +0800 | HEAD at update: d84ecc9 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -10,7 +10,8 @@ T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documen
 Research reports docs/research/R1..R7: all FACT-CHECKED. Defaults for the decisions they raise: BACKLOG Q-08..Q-46 (D-009).
 Delegated/background (no agent running + file half done = relaunch and tell it to CONTINUE the file):
 - biomedical-content-expert on T-004 step 1: writes docs/content/FACTS.md from R1 + R2 (only that file).
-- biomedical-content-expert (a second one) on T-004 step 2a: docs/content/GLOSSARY.md from R6 (only that file).
+- realism-researcher: reads the Ministry of Health heart-attack guideline (110 scanned pages, rendered to
+  <session scratchpad>/moh-pages/p001..p110.jpg; source URL in T-004 notes) -> docs/research/R8-moh-guideline-terms.md.
 - xr-interaction-engineer on T-004 step 4: docs/agent/UI_RULES.md from R4 + SCENES (only that file).
 - sound-designer on T-004 step 7a: docs/audio/SOUND_LIST.md (new; only that file).
 - cell-lookdev-artist on T-004 step 5: docs/art/ART_BIBLE.md from R1, R3, R5 (only that file).
@@ -25,8 +26,8 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
 
 ## Next (ordered)
 
-1. SCENES.md is DONE (c0d6661; 43 steps, fact needs FN-01..46 in its part H.4). SCRIPT.md (T-004 step 2b) starts when
-   FACTS and GLOSSARY are both back. Open conflict: slow-motion factor near the seat (R2 about 1,000x, R4 comfort
+1. SCENES.md (c0d6661) and GLOSSARY.md (d84ecc9, 156 terms, 32 provisional) are DONE. SCRIPT.md (T-004 step 2b) starts
+   when FACTS and R8 are back (R8 may settle the five provisional words: update GLOSSARY first). Open conflict: slow-motion factor near the seat (R2 about 1,000x, R4 comfort
    rules about 3,200x or slower) - provisional 5,000x, steady flow, settled on the headset (DC-R4-01).
 2. When FACTS.md is back: read it, commit, launch the sim note S1 (step 7b) and SCRIPT (2b, with GLOSSARY); then
    PERF_BUDGET per-scene allocations (step 6) once ART_BIBLE is back.

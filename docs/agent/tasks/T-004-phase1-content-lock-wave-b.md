@@ -32,8 +32,9 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
 ## Steps
 
 - [ ] 1 FACTS.md from R1 + R2 (biomedical-content-expert, launched 2026-12-03) — commit: <hash>
-- [ ] 2 (2a GLOSSARY.md from fact-checked R6: launched 2026-12-03; 2b SCRIPT.md: after FACTS, GLOSSARY and SCENES exist)
-      GLOSSARY.md + SCRIPT.md (biomedical-content-expert, wording proposals from lesson-designer) — commit: <hash>
+- [ ] 2 2a DONE: GLOSSARY.md draft, 156 terms (96 textbook, 8 grade-11, 20 descriptive, 32 PROVISIONAL-human), commit
+      d84ecc9. 2a-bis RUNNING: R8 (Ministry of Health guideline read by eye) to settle the provisional clinical words.
+      2b TODO: SCRIPT.md after FACTS and R8 (biomedical-content-expert, wording proposals from lesson-designer) — commit: <hash>
 - [x] 3 Scene step list and timing `docs/lesson/SCENES.md` (lesson-designer): 43 steps in four tiers, 24:00 target inside a
       28:00 headset budget, 40-minute plan, station and 80-minute variants, 5-minute jury route, pre / post design, fact
       needs FN-01..46; nothing measured; reviews owed (biomedical, xr-interaction, qa) — commit: c0d6661
@@ -52,6 +53,12 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
 <filled as steps finish>
 
 ## Notes for the next agent
+
+- Ministry of Health guideline «Зүрхний шигдээсийн оношилгоо, эмчилгээний заавар» (reported: order А/238, 2025-06-12):
+  https://moh.gov.mn/uploads/files/34417ee9f0cca3469e215dcf97b0972068c40464.pdf - a scanned PDF without a text layer.
+  This Mac has no poppler; pages were rendered with the built-in PDFKit through `osascript -l JavaScript` (PDFDocument ->
+  page.thumbnailOfSize -> JPEG, 1400 px wide) into the session scratchpad. If the images are gone, download and render
+  again the same way. Page 3 shows «стент суулгах» and «сэтгүүр» (catheter, to be confirmed by R8).
 
 - Research results that overturn the concept (R1, R2 fact-checked): blood is opaque at true density (sight ends within about
   one cell) so density is thinned and labelled; no visible cell-free plasma band and no white-cell rolling on a healthy wall
