@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 14:41 +0800 | HEAD at update: 09930f1 (+ this commit) | Branch: dev
+Updated: 2026-12-03 14:45 +0800 | HEAD at update: cdcbf98 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -9,14 +9,16 @@ Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (dev-only ?xrinf
 T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents).
 Research reports docs/research/R1..R9: all FACT-CHECKED. Defaults for the decisions they raise: BACKLOG Q-08..Q-46 (D-009).
 Delegated/background (no agent running + file half done = relaunch and tell it to CONTINUE the file):
-- biomedical-content-expert (second instance, review only): science review of ART_BIBLE and S1 (DONE, draft) ->
-  docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md. It edits no other file.
-- biomedical-content-expert: applies R9 (fact-checked; 103 confirmed on two official pages) and the sound fact needs
-  FN-A1..A4 to docs/content/FACTS.md, then R8 (fact-checked 459cf68: guideline terms) to docs/content/GLOSSARY.md.
-- xr-interaction-engineer (Wave C): applies docs/reviews/lesson-2026-12-03-UI_RULES.md (26 findings, 5 kept conflicts),
-  PERF_BUDGET E.5 and the S1 comfort table to docs/agent/UI_RULES.md. SCENES.md is REVISED (09930f1; 24:00 of 28:00).
-- quest-render-engineer (second one) on T-003 step 2: fixes the 3 major + 8 minor defects of docs/reviews/qa-2026-12-03-T-003.md
-  in src/dev/*, webpack.config.cjs, tools/device-report.sh, tools/cdp-shot.js, tools/shot.sh; appends evidence to the task file.
+- biomedical-content-expert: writes docs/content/SCRIPT.md (T-004 step 2b; every string, keyed to SCENES step ids).
+  FACTS (174 rows, 142 confirmed; R9 + R8 applied) and GLOSSARY (16 provisional words left) are DONE: cdcbf98.
+- lesson-designer: applies the expert's wording conflicts (platelet is not called a cell, etc.) to docs/lesson/SCENES.md.
+- sound-designer: applies FACTS F-162..166 and SCENES part I.3 to docs/audio/SOUND_LIST.md.
+- realism-researcher (REFUTE): F-162..166 and the time-lapse factors -> docs/research/R10-sound-facts-refute-check.md.
+- xr-interaction-engineer: applies docs/reviews/lesson-2026-12-03-UI_RULES.md (26 findings, 5 kept conflicts),
+  PERF_BUDGET E.5 and the S1 comfort table to docs/agent/UI_RULES.md.
+- biomedical-content-expert (2nd instance, review only): ART_BIBLE + S1 -> docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md.
+- quest-render-engineer on T-003 step 2: fixes the 3 major + 8 minor defects of docs/reviews/qa-2026-12-03-T-003.md
+  in src/dev/*, webpack.config.cjs, tools/*; appends evidence to the task file.
 
 ## Uncommitted work expected
 
@@ -27,15 +29,13 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
 
 ## Next (ordered)
 
-1. DONE: SCENES.md (c0d6661), GLOSSARY.md (d84ecc9, 32 provisional terms), FACTS.md (f89ccee: 161 rows, 130 confirmed,
-   8 disputed, 23 unverifiable; emergency number F-138 is a placeholder). Slow-motion factor near the seat: provisional
-   5,000x, steady flow (F-151), settled on the headset (DC-R4-01).
-2. When FACTS + GLOSSARY (R8, R9 applied) and the revised SCENES are back: biomedical-content-expert writes SCRIPT.md (2b).
-   ART_BIBLE.md is DONE (9877cd3; reference images not looked at, all figures hypotheses; science review owed).
-3. When the T-003 fixes return: re-run check.sh, shot.sh xr xrinfo=1 and the crash request, commit, then tell the owner the
-   one URL (DC-014..017 are queued in DEVICE_CHECKS.md). SOUND_LIST.md is DONE (63 cues, all synthesised; reviews owed).
-4. Wave C: when the bio review is back, cell-lookdev-artist applies it and docs/reviews/render-2026-12-03-ART_BIBLE.md
-   (10 major; PERF_BUDGET is DONE, default tier P50) to ART_BIBLE; qa-verifier checks SCRIPT; then GATE 1 (stop, present).
+1. T-003 fixes back: re-run check.sh, shot.sh xr xrinfo=1 and the crash request; commit; tell the owner the one URL
+   (DC-014..017 are queued in DEVICE_CHECKS.md). Then T-003 step 4: `?dev=sweep` per PERF_BUDGET G.2-G.4.
+2. SCRIPT back: qa-verifier checks every number against FACTS and every term against GLOSSARY; science review of SCENES.
+3. Bio review back: cell-lookdev-artist applies it and docs/reviews/render-2026-12-03-ART_BIBLE.md (10 major) to
+   ART_BIBLE; hemodynamics-sim-engineer applies it to S1; R10 results into FACTS (expert).
+4. T-004 step 10: CONCEPT.md section 2 from FACTS "Concept corrections"; AGENTS.md comfort lines per UI_RULES part J;
+   BACKLOG / DECISIONS sync; GATE 1 summary (R5 "What we may say to a jury"); STOP and present.
    Device-check results from the owner at any time: copy them into DEVICE_CHECKS.md; fix what fails.
 
 ## Waiting on user
