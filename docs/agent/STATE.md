@@ -1,21 +1,20 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 14:58 +0800 | HEAD at update: e4b1b6b (+ this commit) | Branch: dev
+Updated: 2026-12-03 15:02 +0800 | HEAD at update: d134dab (+ this commit) | Branch: dev
 
 ## Now
 
 Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A is DONE (R1-R7 all fact-checked, T-002 done), Wave B is running. See docs/agent/PLAN.md.
 Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (dev-only ?xrinfo=1 + report channel: fixed after QA; `?dev=sweep` being built),
 T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents).
-Research reports docs/research/R1..R9: all FACT-CHECKED. Defaults for the decisions they raise: BACKLOG Q-08..Q-46 (D-009).
+Research reports docs/research/R1..R10: all FACT-CHECKED. Defaults for the decisions they raise: BACKLOG Q-08..Q-46 (D-009).
 Delegated/background (no agent running + file half done = relaunch and tell it to CONTINUE the file):
-- biomedical-content-expert: writes docs/content/SCRIPT.md (step 2b) and applies the 22 FACTS amendments (A-1..A-22) of
+- biomedical-content-expert: writes docs/content/SCRIPT.md (step 2b) and applies R10 + the 22 FACTS amendments (A-1..A-22) of
   docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md (DONE c1c214a: both approve with changes) to docs/content/FACTS.md.
 - lesson-designer: expert's wording conflicts + science review (S1-07 becomes a fixed step) -> docs/lesson/SCENES.md.
 - cell-lookdev-artist: applies the science review and docs/reviews/render-2026-12-03-ART_BIBLE.md to docs/art/ART_BIBLE.md.
 - hemodynamics-sim-engineer: applies the science review to docs/research/S1-kinematic-flow-model.md.
-- sound-designer: applies FACTS F-162..166 and SCENES part I.3 to docs/audio/SOUND_LIST.md.
-- realism-researcher (REFUTE): F-162..166 and the time-lapse factors -> docs/research/R10-sound-facts-refute-check.md.
+- sound-designer: applies R10 (fact-checked d134dab: second heart sound at 320 ms, three sentences) to docs/audio/SOUND_LIST.md.
 - xr-interaction-engineer: applies docs/reviews/lesson-2026-12-03-UI_RULES.md, PERF_BUDGET E.5, S1 table -> docs/agent/UI_RULES.md.
 - quest-render-engineer, T-003 step 4: builds `?dev=sweep` (PERF_BUDGET G.2-G.4) in src/dev/*, tools/*; evidence in the task file.
 
