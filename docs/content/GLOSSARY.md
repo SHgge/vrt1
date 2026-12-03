@@ -93,7 +93,7 @@ How to read the table
 | G-040 | valve | valva | «хавхлаг» | «хавхлага» (Bio XI pp. 87-88), «хавхалга» (AB pp. 35, 45) | Bio IX pp. 43, 44, 53, 56; Bio VIII p. 42 | 7-9 | textbook |
 | | **3. Heart** | | | | | | |
 | G-041 | heart | cor | «зүрх» | - | Bio IX p. 52 | 7-9 | textbook |
-| G-042 | heart muscle | myocardium | «зүрхний булчин» | «миокард»; «булчинлаг хана» as a synonym (it means the muscular wall of a chamber, Bio IX p. 44) | Bio IX pp. 48, 55; Health IX p. 48 | 7-9 | textbook |
+| G-042 | heart muscle | myocardium | «зүрхний булчин»; short form «булчин» (inflected «булчинд», «булчингийн») only after the full form has been shown on the route (declared 2026-12-03 for the QA re-check m-8; where the full form comes first on each route: SCRIPT section 25) and only where no other muscle is in view or named (never for the smooth muscle of the artery wall, G-035) | «миокард»; «булчинлаг хана» as a synonym (it means the muscular wall of a chamber, Bio IX p. 44) | Bio IX pp. 48, 55; Health IX p. 48 | 7-9 | textbook |
 | G-043 | ventricle | ventriculus cordis | «ховдол» (left: «зүүн ховдол») | - | Bio IX p. 44; Bio VIII p. 40 | 7-9 | textbook |
 | G-044 | atrium | atrium cordis | «тосгуур» | - | Bio IX p. 44; Bio VIII pp. 36-37 | 7-9 | textbook |
 | G-045 | heartbeat | - | «зүрхний цохилт» | - | Bio IX pp. 46, 50 | 7-9 | textbook |
@@ -217,7 +217,7 @@ How to read the table
 | G-156 | warning signs of a heart attack (the three on-screen lines of FACTS F-135) | - | PROPOSAL: «цээжээр өвдөх, эсвэл дараад, шахаад байх мэт мэдрэмж»; «өвдөлт гар, мөр, эрүү, нуруу руу дамжих»; «амьсгаадах, хүйтэн хөлс гарах, дотор муухайрах» | «цээжээр хүчтэй өвдөх» as the only chest sign (the earlier proposal: F-135 - a mild pressure counts too); any duration such as «20 минут» (F-174: a clinician's criterion; said to a bystander it reads as "wait"); a longer list than F-135 allows; any wording that makes a student diagnose a relative; chest pain "missing in women" as an exception (F-135) | The WHICH is FACTS F-135; the HOW is built from words the guideline prints (two readers): «цээжээр өвдөх, хүйтэн хөлс гарах зэрэг зовуурь» (p013, verbatim); «дараад, базаад, шахаад, тэлээд байх мэт» and «цээжний өвдөлт/таагүй мэдрэмж» (p016); «өвдөлт хүзүү, эрүү, зүүн гар луу дамжих» (p016); «амьсгаадах» (p016, p104); «дотор муухайрах» (p104). Not printed there and added from F-135: «мөр» (shoulder), «нуруу» (back), and "arm" without "left". The assembly into three lines is this agent's, so the row stays provisional. Reviewer (physician) confirms the public wording (question 17) | none (pieces: official clinical source) | PROVISIONAL-human |
 | G-157 | calm view (the still, quiet state the student can call at any time) | - | PROPOSAL: «тайван горим»; control-bar word (one word, UI_RULES C.2a budget 10: 7 characters): «Тайван» | «аюулгүй горим» (suggests danger); «зогсолт» | Everyday words; «горим» is the usual word for a device mode. Not on a page read. Reviewer: bulk tick (question 14) | none | PROVISIONAL-human |
 | G-158 | log (the student's record: "medic's log", "written to your log", "save to log") | - | PROPOSAL: «тэмдэглэл»; «Тэмдэглэлд бичигдлээ»; «Тэмдэглэлд хадгалах» (short «Хадгалах»); code «тэмдэглэлийн код» | «лог», «журнал»; "medic's" is not translated (the student is not called a doctor) | Everyday school word (a student's notes). Not on a page read. Reviewer: bulk tick | none | PROVISIONAL-human |
-| G-159 | next; back; finish (page buttons); go on (the fit check after a second failure, UI-95) | - | PROPOSAL: «Дараах»; «Буцах»; «Дуусгах»; «Цааш явах» | «Next», «OK» | Everyday words. Reviewer: bulk tick | none | PROVISIONAL-human |
+| G-159 | next; back; finish (page buttons); go on (the fit check after a second failure, UI-95; since the QA re-check of SCRIPT also the launch panel's "the earlier student goes on", SCRIPT LA.btn.1) | - | PROPOSAL: «Дараах»; «Буцах»; «Дуусгах»; «Цааш явах» | «Next», «OK» | Everyday words. Reviewer: bulk tick | none | PROVISIONAL-human |
 | G-160 | new student (launch panel, teacher page) | - | PROPOSAL: «Шинэ сурагч» | - | «сурагч» is the school word. Reviewer: bulk tick | none | PROVISIONAL-human |
 | G-161 | headset | - | PROPOSAL: «виртуал шил»; after first use «шил» | «хэдсет», «VR», any Latin letters | Everyday description ("virtual glasses"); no textbook or official word found. Reviewer (teacher): which word do students use? | none | PROVISIONAL-human |
 | G-162 | controller; its ray | - | PROPOSAL: «удирдлага»; «цацраг» | «контроллер», «жойстик» | Everyday words. Reviewer (teacher): which word do students use? | none | PROVISIONAL-human |
@@ -226,13 +226,18 @@ How to read the table
 | G-165 | recentre (bring the view back in front of the student) | - | PROPOSAL: «Голлуулах» | - | Everyday verb from «гол» (middle). Least sure of the interface words: a teacher may prefer «Төвд тохируулах». Reviewer: bulk tick | none | PROVISIONAL-human |
 | G-166 | tracer (a marked line of fluid released into the flow) | - | PROPOSAL: «тэмдэгт шугам» | «будаг» (that word is the stain of G-135), «трейсер» | Description: "marked line". Not on a page read. EXTRA steps only (S1-08, S2-09). Reviewer (teacher) | none | PROVISIONAL-human |
 | G-167 | settings words: sound normal / quiet / off; with sound / silent; tap instead of hold | - | PROPOSAL: «Дуу: хэвийн»; «Дуу: намуухан»; «Дуу: унтраасан»; «дуутай»; «дуугүй»; «Барихын оронд дарах». Settings with a drawn switch (UI_RULES C.2a budget 12: 18 characters): «Цохилтын дуу» (heartbeat sound on / off: off = monitor only); «Барихгүй дарах» (tap instead of hold) | - | Everyday words. Reviewer: bulk tick | none | PROVISIONAL-human |
-| G-168 | contrast agent (the liquid that makes the blood-filled arteries show on the picture of G-102) | - | PROPOSAL: «тодосгогч бодис» - TEACHER GUIDE ONLY since SCENES I.7 (2026-12-03): on screen S4-06 describes the liquid («зураг дээр харагддаг шингэн») and the button reads «Урсгалыг харуулах»; the term is not counted among the core-route terms |
-| G-169 | autopsy (the scope word of FACTS F-098: "in autopsy studies") | autopsia, sectio | PROPOSAL: «задлан шинжилгээ» (instrumental «задлан шинжилгээгээр»); used once, on the optional "more" page S3-07.pan.2, because FACTS says that a line which drops "autopsy" turns F-098 into an unsupported statement | «эмгэг судлалын судалгаа» for this scope (true but drops "after death"); any wording that describes the procedure | Not on a page read; believed to be the usual Mongolian word (forensic and hospital usage). Added 2026-12-03 with the QA review of SCRIPT (3.6). Reviewer (physician and teacher): is the word known and acceptable on an optional page for grade 9, given that some students have lost a relative (teacher guide)? | none | PROVISIONAL-human | «будаг» (the stain of G-135), «контраст» | Description from «тодосгох» (to make clear). Believed to be the clinical word in Mongolian; NOT checked on a page of the guideline (R8 did not record it). Reviewer (physician): the word used in the catheter room | none | PROVISIONAL-human |
+| G-168 | contrast agent (the liquid that makes the blood-filled arteries show on the picture of G-102) | - | PROPOSAL: «тодосгогч бодис» - TEACHER GUIDE ONLY since SCENES I.7 (2026-12-03): on screen S4-06 describes the liquid («зураг дээр харагддаг шингэн») and the button reads «Урсгалыг харуулах»; the term is not counted among the core-route terms | «будаг» (the stain of G-135), «контраст» | Description from «тодосгох» (to make clear). Believed to be the clinical word in Mongolian; NOT checked on a page of the guideline (R8 did not record it). Reviewer (physician): the word used in the catheter room | none | PROVISIONAL-human |
+| G-169 | autopsy (the scope word of FACTS F-098: "in autopsy studies") | autopsia, sectio | PROPOSAL: «задлан шинжилгээ» (instrumental «задлан шинжилгээгээр»); used once, on the optional "more" page S3-07.pan.2, because FACTS says that a line which drops "autopsy" turns F-098 into an unsupported statement | «эмгэг судлалын судалгаа» for this scope (true but drops "after death"); any wording that describes the procedure | Not on a page read; believed to be the usual Mongolian word (forensic and hospital usage). Added 2026-12-03 with the QA review of SCRIPT (3.6). Reviewer (physician and teacher): is the word known and acceptable on an optional page for grade 9, given that some students have lost a relative (teacher guide)? | none | PROVISIONAL-human |
 
+Row counts (CURRENT; recounted 2026-12-03 after the QA re-check of SCRIPT, by matching every table row that starts
+`| G-xxx |` and ends in a status cell): 169 rows, each of 8 cells = `textbook` 96, `textbook-11` 8, `descriptive` 23,
+`official` 13, `PROVISIONAL-human` 29. The QA re-check's finding M-2 is fixed: G-168's last four cells (Avoid, Source,
+Grade, Status) had been pushed onto the end of the G-169 row; both rows now have their own 8 cells. Changed in the same
+pass without a change of status: G-042 (short form «булчин», QA m-8) and section 3 (the withdrawn three-line strip example).
+The lines below are history.
 G-168 was added a little later the same day (S4-06 needs the word; no row existed): 168 rows, `PROVISIONAL-human` 28.
-CURRENT COUNT (2026-12-03, after the QA review of SCRIPT and SCENES I.7): 169 rows = `textbook` 96, `textbook-11` 8,
-`descriptive` 23, `official` 13, `PROVISIONAL-human` 29 (G-169 added). Rows changed the same day without a change of
-status: G-079, G-080, G-096, G-097, G-114, G-116, G-129, G-130, G-136, G-137, G-139, G-142, G-143, G-144, G-154 (the
+After the QA review of SCRIPT and SCENES I.7: 169 rows (G-169 added), `PROVISIONAL-human` 29. Rows changed the same day
+without a change of status: G-079, G-080, G-096, G-097, G-114, G-116, G-129, G-130, G-136, G-137, G-139, G-142, G-143, G-144, G-154 (the
 number as `{EMERGENCY_NUMBER}`), G-157, G-159, G-167, G-168 (teacher guide only); section 3 (no exception to the polite
 imperative; the number as a token); question 16. The paragraphs below are history.
 Rows G-157 to G-167 were added on 2026-12-03 while `docs/content/SCRIPT.md` was written (interface words that SCENES part
@@ -240,7 +245,7 @@ H.4 and UI_RULES ask for and that had no row). Four older rows changed the same 
 G-129 (strip short form), G-131 (the number is computed, never 20; strip short form), G-147 (sentence case). Counts now:
 167 rows = `textbook` 96, `textbook-11` 8, `descriptive` 23, `official` 13, `PROVISIONAL-human` 27.
 
-History - row counts (156 rows) after R8, 2026-12-03: `textbook` 96, `textbook-11` 8, `descriptive` 23, `official` 13,
+History - row counts after R8, 2026-12-03 (156 rows then; 169 now, see "Row counts (CURRENT)" above): `textbook` 96, `textbook-11` 8, `descriptive` 23, `official` 13,
 `PROVISIONAL-human` 16. Before R8: `textbook` 96, `textbook-11` 8, `descriptive` 20, `PROVISIONAL-human` 32.
 - 13 rows moved from provisional to `official`: G-028, G-039, G-097, G-098, G-099, G-102, G-104, G-143, G-146, G-151 (word
   printed in the guideline) and G-152, G-153, G-154 (emergency: G-152 rests on FACTS F-138, the other two on the guideline).
@@ -456,17 +461,24 @@ exception is left: the armed skip is a drawn mark (UI_RULES UI-56, C.2a budget 1
 «Алгасах уу? Дахин дараарай.» (SCRIPT BAR.h1.1). The teacher decides whether «та» with the
 textbook form «... уу» is wanted instead (SCRIPT question T-1); that would lengthen almost every instruction.
 
-- Numbers are digits, not words. Thousands with a non-breaking space, no decimals where a whole number is honest.
-- Magnification: on the dial «1×», «10×», «100×», «1000×», «20 000×»; on the scale line «Өсгөлт 20 000×»; in a sentence
-  «20 000 дахин томруулсан».
-- Scale: «1 м = бодит 50 мкм» (1 m here = 50 micrometres in reality). The word «масштаб» is not needed.
-- Time scale of the flow scenes: «Цаг: 5 000 дахин удаашруулсан» (the factor is whatever the build uses; Q-14).
-- Sped-up scenes (Scene 2, Scene 3): «Хурдасгасан загвар: 37 жил = 5 минут» (pattern; the numbers come from the scene).
-  Scene 3 additionally names the real spans in words, from its FACTS rows.
-- Cell density: «20 улаан эс тутмын 1-ийг үзүүлэв» (G-131). Enlarged particles: «томруулж үзүүлэв» (G-125). Tints:
-  «бодит өнгө биш» (G-132).
-- Example of the always-visible scale line, three lines of at most 45 characters (Q-26) - wording for review:
-  «Өсгөлт 20 000× (1 м = бодит 50 мкм)» / «Цаг: 5 000 дахин удаашруулсан» / «20 улаан эс тутмын 1-ийг үзүүлэв».
+- Numbers are digits, not words. Thousands with a non-breaking space, no decimals where a whole number is honest. Two
+  exceptions, both in the label strip's value row only (SCRIPT ruling R-5): «1000×» and the thinning value «1/{N}» are
+  written without the thousands space.
+- Magnification: on the dial «1×», «10×», «100×», «1000×», «20 000×»; in a caption's value line «Өсгөлт 20 000×»; in a
+  sentence «20 000 дахин томруулсан».
+- Scale: in a caption «1 м = бодит 50 мкм» (1 m here = 50 micrometres in reality); in the label strip's value row the
+  short form without spaces around the sign, «1 м=50 мкм» (SCRIPT `STRIP.fld.scale.*`, UI_RULES C.2a budget 8). The word
+  «масштаб» is not needed.
+- Time scale of the flow scenes: strip value «{F}× удаан»; sentence «Цаг {F} орчим дахин удаан явна» (the factor is
+  computed by the build; F-151 requires «орчим» in every sentence form).
+- Sped-up scenes: strip values «Секундэд {MO} сар» (Scene 2) and «{R}× хурдан» (the clot replay); the real spans are named
+  in words in the captions, from their FACTS rows.
+- Cell density: strip value «1/{N}»; sentence «Ойр: {N} улаан эсээс 1-ийг зурсан» (G-131; N is computed, never typed).
+  Enlarged particles: «томруулж үзүүлэв» (G-125). Tints: «бодит өнгө биш» (G-132).
+- The always-visible label strip is two rows (UI_RULES UI-52, C.2a budgets 8 and 9): row 1 the four values behind drawn
+  icons, 36 characters together; row 2 one note line. The first draft's three-line example («Өсгөлт 20 000× (1 м = бодит
+  50 мкм)» / «Цаг: 5 000 дахин удаашруулсан» / «20 улаан эс тутмын 1-ийг үзүүлэв») is WITHDRAWN (QA re-check of SCRIPT,
+  2026-12-03: it contradicted budget 8, ruling R-5 and the computed N); SCRIPT section 5 holds the forms.
 - Emergency number: always the three digits «103» together, as ONE string that the build keeps in one place (FACTS F-138:
   confirmed as of 2026-12-03, with an expiry rule - the two official pages are opened again in the week before every
   release and before the competition date; never «112», never «103 эсвэл 112»). Every student wording writes the token
