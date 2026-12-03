@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 20:01 +0800 | HEAD at update: 9a6e1ad (+ this commit) | Branch: dev
+Updated: 2026-12-03 20:03 +0800 | HEAD at update: b82287b (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,11 +14,12 @@ done: relaunch that owner (opus) with the T-005 step and tell it to CONTINUE fro
 - Wave 2B RUNNING: lesson-designer - step engine, src/scenes/scene0.js + scene1.js, src/index.js wiring, ?dev=play
   (edits src/lesson, src/scenes, src/ui, src/index.js, src/dev/scene-play.js).
 - Small follow-ups RUNNING (own dirs only): xr Cockpit_Monitor + shell/console + hullHeight import (src/core); sim UI
-  keep-out + createScene1Flow (src/sim); artist wall hole under the hull (src/bio); sound monitorLive mirror + SOUND_LIST.
+  keep-out + createScene1Flow (src/sim); artist wall hole under the hull (src/bio). Sound follow-up DONE b82287b.
 
 ## Uncommitted work expected
 
-- Why uncommitted: the running agents above are mid-edit; commit each set after its hand-back + green check.sh.
+- Why uncommitted (checked at the time above): src/core, src/bio, src/sim, src/lesson, src/scenes, src/ui, src/index.js
+  and their dev scenes are mid-edit by the four running agents; each set is committed after its hand-back + green check.sh.
 - Safety snapshot of the whole working tree (no branch, working tree untouched): refs/wip/20261203-195101 (5dab1a3).
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
