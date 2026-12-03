@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 13:21 +0800 | HEAD at update: 811b7ba (+ this commit) | Branch: dev
+Updated: 2026-12-03 13:28 +0800 | HEAD at update: cb7dd6a (+ this commit) | Branch: dev
 
 ## Now
 
@@ -13,16 +13,13 @@ Delegated/background, other:
 - biomedical-content-expert on T-004 step 1: writes docs/content/FACTS.md from R1 + R2 (only that file).
 - biomedical-content-expert (a second one) on T-004 step 2a: docs/content/GLOSSARY.md from R6 (only that file).
 - lesson-designer on T-004 step 3: docs/lesson/SCENES.md (scene step list, 40-minute timing; only that file).
-- quest-render-engineer on T-003 step 1 (src/dev/xr-info.js, boot.js, params.js, fps-hud.js, webpack.config.cjs,
-  tools/device-report.sh, tools/shot.sh). It does not commit; qa-verifier reviews next.
+- qa-verifier on T-003 step 2: reviews commit cb7dd6a (read-out built, emulator-verified only), writes
+  docs/reviews/qa-2026-12-03-T-003.md; it edits no source. Fixes are the main session's next job.
 
 ## Uncommitted work expected
 
-- T-003 files (src/dev/xr-info.js, boot.js, params.js, fps-hud.js, webpack.config.cjs, tools/device-report.sh,
-  tools/shot.sh, .claude/skills/shots/SKILL.md): NOT committed on purpose - the quest-render-engineer agent is still
-  writing them; they are committed only after it hands back and the main session has verified them.
-- docs/research/R5, R7, docs/content/*, docs/lesson/* while agents write. Commit documents with
-  `git add docs/research docs/agent docs/content docs/lesson` (never `git add -A` while the T-003 agent is working).
+- docs/research/R5, R7, docs/content/*, docs/lesson/*, docs/reviews/qa-*-T-003.md while agents write. Commit documents with
+  `git add docs/research docs/agent docs/content docs/lesson docs/reviews`.
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
@@ -32,8 +29,8 @@ Delegated/background, other:
    FACTS / SCENES: slow-motion factor near the seat (R2 says about 1,000x to follow a cell, R4 comfort rules need
    about 3,200x or slower) - default until a headset test (DC-R4-01): 5,000x near the seat, steady flow; R7 unblocks the deploy.yml / DELIVERY fixes (step 8).
 2. When FACTS.md is back: read it, commit, launch T-004 steps 3, 5, 7 in parallel (scene list, art bible, sound list, sim note).
-3. When the T-003 agent returns: verify its evidence (check.sh, shot.sh xr xrinfo=1, device-report.sh), qa-verifier review,
-   fix, commit, add device-check rows, tell the owner the one URL to open on the Quest.
+3. When the T-003 QA review returns: fix its findings, commit, add device-check rows to DEVICE_CHECKS.md, tell the owner
+   the one URL to open on the Quest (https://<mac-ip>:8081/?xrinfo=1; then `bash tools/device-report.sh`).
 4. T-002 step 7 (owner decisions -> BACKLOG with defaults), then T-004 Wave C reviews and GATE 1 (stop and present).
    Device-check results from the owner at any time: copy them into DEVICE_CHECKS.md; fix what fails.
 

@@ -33,8 +33,8 @@ must hand its numbers to the Mac by itself.
 
 ## Steps
 
-- [x] 1 `?xrinfo=1` read-out, report channel, `tools/device-report.sh` (quest-render-engineer) — commit: <hash>
-- [ ] 2 qa-verifier review `docs/reviews/qa-<date>-T-003.md`; fixes — commit: <hash>
+- [x] 1 `?xrinfo=1` read-out, report channel, `tools/device-report.sh` (quest-render-engineer; main session re-ran check.sh, `shot.sh xr xrinfo=1`, read the PNG and the saved report: emulator only) — commit: cb7dd6a
+- [ ] 2 (review launched 2026-12-03; suspicion to resolve: report prints "right 0 x 800 at 640,0" for the right eye) qa-verifier review `docs/reviews/qa-<date>-T-003.md`; fixes — commit: <hash>
 - [ ] 3 Device checks queued; owner told the one URL — commit: <hash>
 - [ ] 4 (after step 2) E-R3-02 instance sweep `?dev=sweep` with placeholder cell geometry, same report channel — commit: <hash>
 - [ ] 5 Results from the headset copied into PERF_BUDGET.md by quest-render-engineer — commit: <hash>
