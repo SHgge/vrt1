@@ -1,41 +1,38 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 17:01 +0800 | HEAD at update: 9379ca8 (+ this commit) | Branch: dev
+Updated: 2026-12-03 17:03 +0800 | HEAD at update: bda2cc1 (+ this commit) | Branch: dev
 
 ## Now
 
 Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Waves A, B and C DONE; last follow-up round running.
 Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (steps 1-5 DONE; only DC-020 on the headset is left),
 T-004-phase1-content-lock-wave-b.md (step 9 DONE; step 10: follow-ups, consistency pass, GATE 1 summary, STOP).
-PERF_BUDGET G.0a (52064b5): P100 provisional, P50 the default until DC-020 stage A7 holds validly; draws 140 / 100;
-S1-07 picture form until DC-020; session warm-up E.3 step 7. Sweep fixes 341b1f0 (emulator-checked only).
-SOUND_LIST follow-ups DONE (e99b692); its asks routed to the running owners (T-004 notes; "needle" wording decided).
+Follow-up round, DONE and committed: SOUND_LIST (e99b692), SCENES 4th revision (c67724c: main 25:20, short 10:05, jury
+demo 6:00 + demo5 5:00), UI_RULES at 15.2 px/deg (bda2cc1), CONCEPT / CONCEPT.mn times (bda2cc1). Their asks of other
+documents were routed by message to the running owners; the rest is in the T-004 notes (end of the file).
 Delegated/background (all Opus: Fable agents are out of quota until 2026-12-09). If one is not running and its file is
-half done: relaunch the owner agent (model opus) and tell it to CONTINUE its file; the briefs' defaults are in T-004 step 9.
-- biomedical-content-expert: SCRIPT / GLOSSARY / FACTS (QA re-check M-1, M-2, m-1..m-11, LA buttons, F-164 + "needle";
-  review of SOUND_LIST S2-04 / jury moment 3 / A.3 sentences in its hand-back).
-- xr-interaction-engineer: UI_RULES (15.2 px/deg, calm panel, caption button rule, glyph set, strip texture size, the
-  sound designer's monitorLive / UI-44 / UI-96 / haptic / UI-86 / DC-SND-15 items).
-- lesson-designer: SCENES (m-9 "healthy", route variants, jury RC-15 warning, S5-02, stale times, nearer forms, S3-05
-  quiet, S3-91 page 4 timers, S1-07 time stop, SQ-05).
-- cell-lookdev-artist: ART_BIBLE (eye 1.20 m, pixel table, cockpit cover 25 %, PAUSED monitor "needle", slide card).
-- hemodynamics-sim-engineer: S1 (eye 1.20 m, N, no hover, forward table, S3-05 replay).
+half done: relaunch the owner agent (model opus) and tell it to CONTINUE its file; the briefs' defaults are in T-004 step 9
+and the routed asks in the T-004 notes.
+- biomedical-content-expert: SCRIPT / GLOSSARY / FACTS (QA re-check fixes + routed asks from SOUND, SCENES, UI_RULES).
+- cell-lookdev-artist: ART_BIBLE (eye 1.20 m, 15.2 px/deg table, cover 25 %, PAUSED "needle", nearer forms, strip 1280x128).
+- hemodynamics-sim-engineer: S1 (eye 1.20 m, N, no hover, forward table, S3-05 replay, strip-fit constants).
+- quest-render-engineer (resumed): PERF_BUDGET E.4 / E.5 / E.7 / fallback 8 / M6 / D.2 stale items.
+- lesson-designer (resumed): SCENES caption "next" marks, S0-01 fit check at 1.2.
 
 ## Uncommitted work expected
 
-- The running agents' files above (UI_RULES, ART_BIBLE, FACTS, GLOSSARY, SCRIPT, SCENES, S1): not committed because they
-  are mid-edit; each is committed after its hand-back. Never `git add -A`.
+- The running agents' files (SCRIPT, GLOSSARY, FACTS, ART_BIBLE, S1, PERF_BUDGET, SCENES): mid-edit, committed after
+  each hand-back. Never `git add -A`.
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
 
-1. As each agent hands back: check its summary, commit its file, route its asks (to the consistency pass if small).
-2. DC-020 (owner told 16:56, optional before GATE 1): when reports arrive, quest-render-engineer flips D.5 if A7 holds.
-3. All back: one consistency pass by qa-verifier over FACTS / GLOSSARY / SCRIPT / SCENES / UI_RULES / ART_BIBLE / S1 /
-   PERF_BUDGET / SOUND_LIST, plus `src/dev/audit.js` allowed characters (UI-37), PERF E.7 quoting SOUND_LIST D.6, and
-   queue DC-SND-01..15 in DEVICE_CHECKS (T-004 notes).
-4. T-004 step 10: BACKLOG / DECISIONS sync (today's defaults as D-011), CONCEPT.md/.mn.md numbers, GATE 1 summary
-   (R5 "What we may say to a jury"); STOP and present GATE 1 to the owner.
+1. As each agent hands back: check its summary, commit its file, route its asks.
+2. All back: consistency pass by qa-verifier over FACTS / GLOSSARY / SCRIPT / SCENES / UI_RULES / ART_BIBLE / S1 /
+   PERF_BUDGET / SOUND_LIST, plus its src/dev/audit.js and QA-script items (T-004 notes).
+3. Main session: DEVICE_CHECKS (DC-SND-01..15, DC-UI-18, DC-UI updates), AGENTS.md wording, BACKLOG H-02 / H-03 /
+   strip-fit, DECISIONS D-011 (today's defaults), then the GATE 1 summary; STOP and present GATE 1 to the owner.
+4. DC-020 (owner told 16:56, optional): when reports arrive, quest-render-engineer flips D.5 if A7 holds validly.
 
 ## Waiting on user
 

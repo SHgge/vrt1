@@ -145,7 +145,17 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
   audio limit is a mean over the window (timer step 0.1 ms), DC-SND-06 on/off stays the p95 test; still owed: audio lines
   in the read-out, dev switches, `cut=N`. Main session: queue DC-SND-01..15 in DEVICE_CHECKS (05, 06, 10, 14 changed; 15
   new). Decided 17:00: the monitor's moving reading is the "needle" everywhere (routed to UI_RULES, SCENES, ART_BIBLE,
-  FACTS owners).
+  FACTS owners). The PERF_BUDGET items above were routed back to quest-render-engineer (resumed 17:02).
+- From UI_RULES bda2cc1 (J.9) for step 10 / the consistency pass. Main session: DEVICE_CHECKS add DC-UI-18 and update
+  DC-UI-01 (runs first; fallback body 1.8), -02, -08 (3 vs 4 mm), -15, -17; AGENTS.md line ~121 "legible for a seated
+  child" wording and the xr agent description still listing "grabbing"; BACKLOG H-02 (font: prefer tall capitals and
+  x-height, 0.76 em capitals clear the comfort figure at 1.6), H-03 (closed character list), `strip-fit` into the build
+  check. qa-verifier: align `src/dev/audit.js:54` to the closed list; add `strip-fit` and `line-width`; `text-fits` reads
+  the `btn:` marks; smallest text class 1.2; monitor check uses `monitorLive`; hidden-pause check covers visibility and
+  `pagehide`. From SCENES c67724c (I.8): rebuild `c9_terms.py` for the new routes (S3-01 on the demo, `demo5`, S4-03
+  without the tube); check H.1 / B.4 arithmetic and the changed completion conditions (S2-90, S3-90, S4-06, S3-05 demo).
+  Open for GATE 1: body text 1.6 degrees has no margin at 15.2 px/deg (DC-UI-01 decides; framebuffer 1.1 or body 1.8);
+  jury demo is 6:00 (`demo5` 5:00 without Scene 4), slot length unknown.
 
 - Ministry of Health guideline «Зүрхний шигдээсийн оношилгоо, эмчилгээний заавар» (reported: order А/238, 2025-06-12):
   https://moh.gov.mn/uploads/files/34417ee9f0cca3469e215dcf97b0972068c40464.pdf - a scanned PDF without a text layer.
