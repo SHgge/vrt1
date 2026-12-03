@@ -47,7 +47,11 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
 - [x] 5 ART_BIBLE.md (cell-lookdev-artist): look target, palette (contrast and colour-blind arithmetic), 14 structure sheets
       with LOD tiers, per-scene cost rows, label register X-01..14, look-dev experiments L-1..12. Reference images were
       NOT looked at; cites research claim ids (bind to FACTS rows in Wave C); reviews owed — commit: 9877cd3
-- [ ] 6 (launched 2026-12-03, together with the render-cost review of ART_BIBLE) PERF_BUDGET.md per-scene allocations (quest-render-engineer; values stay hypotheses until DC results) — commit: <hash>
+- [x] 6 PERF_BUDGET.md (quest-render-engineer): both units, per frame binds (= 2 x per eye); tiers P100 600 k / P50 430 k /
+      P25 300 k per frame, P50 is the default until the sweep; per-scene table, draw target 100 (ceiling 140) per frame,
+      96 MiB textures, 40 programs, sweep specification (G.2-G.4), measurement runs M1-M7, machine-readable limits (D.5).
+      Render-cost review `docs/reviews/render-2026-12-03-ART_BIBLE.md`: APPROVE-WITH-CHANGES, 10 major, no blocker.
+      All figures are hypotheses until the headset runs — commit: see `docs(agent): PERF_BUDGET`
 - [x] 7 7a DONE: SOUND_LIST.md draft (sound-designer): 63 cue ids from 9 synthesis programs, no sample files, heartbeat as
       a real-time monitor reading (never pulses with slow motion), 88-node graph built once, device checks DC-SND-01..14,
       open questions SQ-01..20 with defaults, new fact needs FN-A1..A4 - commit: see `docs(audio)`.

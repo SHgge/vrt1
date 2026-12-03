@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 14:32 +0800 | HEAD at update: fa18b78 (+ this commit) | Branch: dev
+Updated: 2026-12-03 14:40 +0800 | HEAD at update: a140c24 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,7 +14,6 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
 - biomedical-content-expert: applies R9 (fact-checked; 103 confirmed on two official pages) and the sound fact needs
   FN-A1..A4 to docs/content/FACTS.md, then R8 (fact-checked 459cf68: guideline terms) to docs/content/GLOSSARY.md.
 - lesson-designer (Wave C): reviews docs/agent/UI_RULES.md (DONE, 130 rules) -> docs/reviews/lesson-2026-12-03-UI_RULES.md, and revises docs/lesson/SCENES.md.
-- quest-render-engineer on T-004 step 6 + Wave C: docs/agent/PERF_BUDGET.md and docs/reviews/render-2026-12-03-ART_BIBLE.md.
 - quest-render-engineer (second one) on T-003 step 2: fixes the 3 major + 8 minor defects of docs/reviews/qa-2026-12-03-T-003.md
   in src/dev/*, webpack.config.cjs, tools/device-report.sh, tools/cdp-shot.js, tools/shot.sh; appends evidence to the task file.
 
@@ -34,7 +33,8 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
    ART_BIBLE.md is DONE (9877cd3; reference images not looked at, all figures hypotheses; science review owed).
 3. When the T-003 fixes return: re-run check.sh, shot.sh xr xrinfo=1 and the crash request, commit, then tell the owner the
    one URL (DC-014..017 are queued in DEVICE_CHECKS.md). SOUND_LIST.md is DONE (63 cues, all synthesised; reviews owed).
-4. T-004 Wave C reviews, then GATE 1 (stop and present; R5 "What we may say to a jury" feeds the summary).
+4. Wave C: when the bio review is back, cell-lookdev-artist applies it and docs/reviews/render-2026-12-03-ART_BIBLE.md
+   (10 major; PERF_BUDGET is DONE, default tier P50) to ART_BIBLE; qa-verifier checks SCRIPT; then GATE 1 (stop, present).
    Device-check results from the owner at any time: copy them into DEVICE_CHECKS.md; fix what fails.
 
 ## Waiting on user
