@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 15:30 +0800 | HEAD at update: 8f6eb28 (+ this commit) | Branch: dev
+Updated: 2026-12-03 15:31 +0800 | HEAD at update: 879f2a8 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -12,6 +12,8 @@ Delegated/background. All six agents were cut off by the usage limit at 15:04 (w
 with SendMessage. If none is running: relaunch the owner agent, tell it to CONTINUE the file (state at the cut-off below).
 - qa-verifier: mechanical check of docs/content/SCRIPT.md (DONE 8f6eb28: 431 strings; FACTS 176 rows, GLOSSARY 168) against
   FACTS / GLOSSARY / SCENES -> docs/reviews/qa-2026-12-03-SCRIPT.md (scratch in .claude/state/qa-T-004/).
+- lesson-designer: final pass on docs/lesson/SCENES.md (asks of SCRIPT, S1, ART_BIBLE, SOUND_LIST) and rewrites
+  docs/CONCEPT.mn.md as the Mongolian of docs/CONCEPT.md version 2 (DONE 879f2a8).
 - xr-interaction-engineer: revising docs/agent/UI_RULES.md (lesson review LD-01..26, five kept conflicts, PERF_BUDGET E.5,
   S1 table, the ART_BIBLE stage-distance problem). At the cut-off its header named a part J.8 that did not exist yet.
 - DONE since the resume: S1 note (de8c67a), SOUND_LIST (1460b3e), ART_BIBLE (8e2c0c6), all revised after their reviews.
@@ -34,8 +36,7 @@ with SendMessage. If none is running: relaunch the owner agent, tell it to CONTI
 2. QA of SCRIPT back: expert fixes; UI_RULES back: lesson-designer final SCENES pass (points in the T-004 notes).
 3. All documents back: one consistency pass by qa-verifier over FACTS / GLOSSARY / SCRIPT / SCENES / UI_RULES / ART_BIBLE /
    S1 / PERF_BUDGET / SOUND_LIST; open cross-document points are in the T-004 task notes. SCENES (70d339e): 25:05 of 28:00.
-4. T-004 step 10: CONCEPT.md section 2 from FACTS "Concept corrections"; AGENTS.md comfort lines per UI_RULES part J;
-   BACKLOG / DECISIONS sync; GATE 1 summary (R5 "What we may say to a jury"); STOP and present.
+4. T-004 step 10 (AGENTS.md + D-010 and CONCEPT.md v2 are DONE): CONCEPT.mn.md; BACKLOG / DECISIONS sync; GATE 1 summary (R5 "What we may say to a jury"); STOP and present.
 
 ## Waiting on user
 
