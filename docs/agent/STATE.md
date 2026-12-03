@@ -1,19 +1,19 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 13:03 +0800 | HEAD at update: 30508f8 (+ this commit) | Branch: dev
+Updated: 2026-12-03 13:06 +0800 | HEAD at update: ad41bb2 (+ this commit) | Branch: dev
 
 ## Now
 
 Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A (research) is starting. See docs/agent/PLAN.md.
 Active tasks: T-002 -> docs/agent/tasks/T-002-phase1-research-wave-a.md (research, fact-checks)
 T-003 -> docs/agent/tasks/T-003-device-readout-tools.md (dev-only ?xrinfo=1 + report channel; quest-render-engineer building)
-Delegated/background (all realism-researcher, one file each under docs/research/):
-- investigating: R7-classroom-delivery.md.
-- fact-checking (independent, REFUTE; verdict column being filled): R1-blood-and-wall-appearance.md,
+Delegated/background (one file each under docs/research/ unless said otherwise):
+- fact-checking (independent realism-researcher, REFUTE; verdict column being filled): R1-blood-and-wall-appearance.md,
   R2-haemodynamics-numbers.md, R4-comfort-ui-adolescents.md, R6-curriculum-fit.md.
-- done: R3-realtime-techniques-quest.md is fact-checked (35 of 36 confirmed; budget is a hypothesis until headset tests).
-- waiting: R5-comparable-products.md is investigated; its fact-check starts when the R1 and R2 fact-checks are back.
-A report still "Status: draft", or an investigated one without verdicts, with no agent running = relaunch it (T-002 notes).
+- building: quest-render-engineer on T-003 step 1 (src/dev/xr-info.js, boot.js, params.js, fps-hud.js, webpack.config.cjs,
+  tools/device-report.sh, tools/shot.sh). It does not commit; qa-verifier reviews next.
+- done: R3 fact-checked. Queued fact-checks: R5 (after R1 and R2 are back), R7 (when a slot frees).
+An investigated report without verdicts and with no agent running = relaunch its fact-check (T-002 notes).
 
 ## Uncommitted work expected
 

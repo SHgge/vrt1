@@ -1,4 +1,4 @@
-# R7 Classroom and jury delivery: offline use, launch, hosting, casting and logistics on Quest 3S   Status: draft
+# R7 Classroom and jury delivery: offline use, launch, hosting, casting and logistics on Quest 3S   Status: investigated
 
 Date: 2026-12-03   Agent: realism-researcher / R7 investigate session   Fact-check: pending (a different agent)   Domain review: pending
 
@@ -9,28 +9,82 @@ the delivery questions it left open. It does not repeat its webpack findings.
 
 ## Question list (write-ahead; a question is done when its section below is filled)
 
-- [ ] Q1 Offline behaviour of a WebXR page in the Quest Browser (service worker, quota, eviction, caching strategy, pitfalls)
-- [ ] Q2 Installable web app on Quest (PWA install, immersive sessions in a PWA, other ways to get an icon)
-- [ ] Q3 GitHub Pages for this build (limits, headers, compression, 404, Actions deploy, custom domain) and alternatives
-- [ ] Q4 Launching on many headsets (URL, QR, companion app, bookmarks, device management, a 15-headset preparation list)
-- [ ] Q5 Showing the headset view to others (casting, recording, a spectator page)
-- [ ] Q6 A weak or hostile network (download arithmetic, captive portals, client isolation, mitigations)
-- [ ] Q7 Headset logistics for 25-30 minutes (battery, sleep, updates, boundary, accounts, hygiene)
-- [ ] Q8 Privacy and data (minors, local storage, Mongolian and general rules)
-- [ ] Q9 Release hygiene (version string, content hashes, rollback, smoke test, demo checklist)
-- [ ] Self-attack in REFUTE mode, claims table, recommendations, checklists, summary
+- [x] Q1 Offline behaviour of a WebXR page in the Quest Browser (service worker, quota, eviction, caching strategy, pitfalls)
+- [x] Q2 Installable web app on Quest (PWA install, immersive sessions in a PWA, other ways to get an icon)
+- [x] Q3 GitHub Pages for this build (limits, headers, compression, 404, Actions deploy, custom domain) and alternatives
+- [x] Q4 Launching on many headsets (URL, QR, companion app, bookmarks, device management, a 15-headset preparation list)
+- [x] Q5 Showing the headset view to others (casting, recording, a spectator page)
+- [x] Q6 A weak or hostile network (download arithmetic, captive portals, client isolation, mitigations)
+- [x] Q7 Headset logistics for 25-30 minutes (battery, sleep, updates, boundary, accounts, hygiene)
+- [x] Q8 Privacy and data (minors, local storage, Mongolian and general rules)
+- [x] Q9 Release hygiene (version string, content hashes, rollback, smoke test, demo checklist)
+- [x] Self-attack in REFUTE mode (Appendix A1), claims table (54 claims, verdict column empty), recommendations, checklists, summary
+- [ ] Independent fact-check by a different agent (fills the verdict column; sets Status: fact-checked)
 
 ## Summary
 
-(pending - written last)
+- Hosting: GitHub Pages is enough. Its documented limits (1 GB site, 100 GB a month) are far away; its real limits
+  are a fixed 10-minute cache lifetime (reported, not documented), no configurable headers, and the need for internet.
+- Offline: Meta documents nothing about service workers or offline use in the Quest Browser. It is Chromium (157 in
+  November 2026), so a precaching service worker should make the lesson start without a network - an inference that
+  only the headset can confirm (R7-DC-01..04). Without a service worker the lesson is not offline-capable.
+- "Install": the only documented path is packaging with Bubblewrap for the Store or sideloading; an in-Browser install
+  was an experiment in 2025 and is undocumented now. Not worth it before the competition; bookmark + open tab instead.
+- Launch: no documented way to push a URL to fifteen unmanaged headsets at once. Prepare each headset once (type or
+  Web Launch, bookmark, cache, verify build id). Managed services are free from Meta since 2026-02 but probably not
+  available to a Mongolian school; third-party tools cost USD 4-12 per headset per month.
+- Showing it: wireless casting is fragile (same Wi-Fi, same account, probably internet; cost on the headset unknown).
+  A jury demo needs three display paths: USB cast through Meta's developer hub, wireless cast on the team's own
+  hotspot, and a desktop presenter view of the same app that cannot fail; plus a recorded headset video.
+- Release hygiene: a visible build id, content-hashed files, a live smoke test, and a freeze after the headsets are
+  prepared. A new release reaches a cached headset only after an explicit update step.
+- Confidence: high for the GitHub, Chromium and Workbox facts (primary pages read); low for everything about the
+  headset's consumer behaviour (Meta's help pages were unreadable; 17 device checks proposed).
 
 ## Recommendations
 
-(pending)
+Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and follows from the evidence. Kind: BUILD
+(into the app or the pipeline), BRING (buy or borrow), REHEARSE (do with the real hardware).
+
+| # | Kind | Recommendation | Impact | Cost | Risk | Confidence | Based on |
+|---|---|---|---|---|---|---|---|
+| 1 | BUILD | Build id (date + commit) shown on the launch page and in VR, plus `version.json`; content-hashed file names | H | L | L | H | Q9.1; CL-21, CL-09 |
+| 2 | BUILD | Service worker with a build-generated precache (Workbox), relative scope, project-prefixed cache names, an "offline ready" indicator and an explicit "new version - update" button | H | M | M (stale-version bugs if done by hand; Quest behaviour unverified) | M | Q1; CL-07..CL-13, CL-02 |
+| 3 | REHEARSE | Run the device checks R7-DC-01, 02, 03, 14 as soon as #2 exists; nothing in the delivery plan counts as offline-capable before they pass | H | L | L | H | Q1.3, Q1.4, Q7.3 |
+| 4 | BUILD | Launch page as a kiosk: one large start button, resume at the same step after the session ended or the headset was taken off, "new student" clears progress; pause on `visibilitychange` | H | M | L | M | Q4.6, Q7.3; CL-46 |
+| 5 | REHEARSE | Prepare every headset once with Checklist A and freeze releases afterwards; never release in the last 24 hours before a class or demo | H | L | L | H | Q9.2; CL-10, CL-21 |
+| 6 | BUILD | Desktop presenter mode of the same build for the projector (class Variant B and the jury) | H | M | L | M | Q5.4 |
+| 7 | BRING + REHEARSE | Jury kit: Developer Mode on the demo headset, a long USB-C data cable, Meta's developer hub on the laptop, `dist/` served on `http://localhost:8080` with `adb reverse` | H | L | M (inference until R7-DC-07 passes; hub on macOS unverified) | M | Q3.8, Q5.2; CL-28, CL-29, CL-43 |
+| 8 | BRING | The team's own network for the demo: a phone hotspot (or travel router) for headset + laptop; never depend on venue Wi-Fi | M | L | L | M | Q6.3, Q6.4; CL-39 |
+| 9 | BUILD | Live smoke test after each deploy (version, every precached file, headless load, offline reload); workflow hardening (`cancel-in-progress: false`, environment restricted to `main`, release tags) | M | L | L | H | Q9.3, Q9.4; CL-25, CL-26, CL-27 |
+| 10 | REHEARSE | Record the submission video early: in-headset recording at the highest settings plus presenter-view captures; measure the cost of casting and recording (R7-DC-11, 17) | M | L | L | M | Q5.3; CL-41, CL-42 |
+| 11 | BUILD | Keep the headset download small and known: decide about the 3.86 MiB fallback controller models, set the precache size limit deliberately, budget the total at 20 MB or less | M | L | L | H | Q6.1, Q6.2; CL-52, CL-53, CL-08 |
+| 12 | BUILD | Store nothing personal: no accounts, no analytics, no third-party requests; anonymous progress in `localStorage` with a project prefix; the "medic's log" stays on the headset | M | L | L | M | Q8; CL-50, CL-51, CL-13 |
+| 13 | - | Stay on the `github.io` address; no custom domain and no short-link service before the competition | M | L | L | H | Q3.7, Q4.4; CL-24 |
+| 14 | - | Do not package a PWA, do not buy device management, do not build a LAN server with certificates before the competition; revisit for a school roll-out | L (now) | H | M | M | Q2, Q4.5, Q3.8; CL-17..CL-19, CL-35..CL-38 |
 
 ## Decisions needed from the owner
 
-(pending)
+- D-a Offline layer: add a service worker with precache to the app (changes `src/`, the webpack configuration and adds
+  one build dependency)? Options: yes with Workbox (recommended) / yes hand-written / no (online only on the day).
+- D-b Final address: freeze `https://<account>.github.io/<repo>/` as the address that is printed, cached on headsets
+  and shown to the jury? Recommended: yes, no custom domain and no short link. Changing it later empties every
+  headset's cache.
+- D-c Developer Mode on one demo headset (needs a Meta developer account on the headset's account)? Recommended:
+  yes, on the demo headset only; it enables the cable fallback and the wired cast.
+- D-d Accounts on school headsets: one school / teacher account on all headsets, or one account per headset?
+  Meta's pages describe one account per person; what a school may do was not found. The owner or the school decides;
+  the lesson itself needs no account.
+- D-e Presenter mode: build a desktop presenter view for the projector? Recommended: yes (it is also the safest
+  thing to show a jury and the cleanest source for the video).
+- D-f "Medic's log visible to the teacher" (concept section 4): keep it on the headset and on paper (recommended, no
+  data leaves the device) or plan a networked teacher view (needs a server and a privacy decision; not before the
+  competition).
+- D-g Controller model fallback: precache the 3.86 MiB `generic-trigger` models too, or leave them to be fetched on
+  demand on non-Quest devices? Recommended: leave them out of the headset precache.
+- D-h Who brings the demo network (phone with mobile data as hotspot) and who rehearses Checklist B with the real
+  laptop; the date of the freeze before the competition.
+- D-i Filming pupils for the competition video: permission from the school and parents is the owner's to arrange.
 
 ## Findings per question
 
@@ -381,8 +435,8 @@ command-line tool). That text is not part of the documentation content and was i
 
 - Answer (short): on unmanaged consumer headsets there is no documented way for a teacher to open one URL on fifteen
   headsets at once. What is documented: typing the URL, a Browser bookmark, and Meta's "Web Launch" link that sends a
-  URL from a phone or computer to a headset of the same account. A headset-side QR scanner exists only in a test
-  release. The robust plan is therefore to do the launch work ONCE per headset before the lesson (type or send the
+  URL from a phone or computer to a headset of the same account. A headset-side QR scanner is only now being rolled
+  out and its behaviour with web addresses is unknown. The robust plan is therefore to do the launch work ONCE per headset before the lesson (type or send the
   URL, bookmark it, let it cache, leave the tab open) so that on the day a student only puts the headset on and
   presses the lesson's own button.
 
@@ -612,7 +666,8 @@ The step-by-step list for fifteen headsets is Checklist A below.
    someone completes the page on that device. On a headset that means doing it fifteen times in a virtual browser,
    and sessions often expire. Meta's documentation of how the Quest handles captive portals was not found. A cached
    lesson does not care; casting to a browser and Web Launch do. Claim type: opinion / general networking; not found
-   (Quest behaviour) - R7-DC-12.
+   (Quest behaviour). R7-DC-12 covers the neighbouring case (a network without internet); a real captive portal can
+   only be tried where one exists.
 
 4. Client isolation (also "AP isolation", "guest mode"). Many guest networks forbid devices from talking to each
    other. Effect: loading the lesson from the internet still works; casting to a phone or computer fails (Meta's
@@ -906,8 +961,8 @@ Once per headset (first preparation, about 5 minutes each; do it in the classroo
 
 1. Charge to full. Check the two controllers: one AA battery each, wrist straps on. Label headset and controllers
    with the same number (1-15).
-2. Switch on, connect to the school Wi-Fi (if it shows a sign-in page, complete it; note that this network has a
-   captive portal - R7-DC-12).
+2. Switch on, connect to the school Wi-Fi (if it shows a sign-in page, complete it and note that this network has a
+   captive portal: it may ask again on the day).
 3. Settings -> Software Update: install what is offered now, not later. Open the Browser once so that it finishes
    its own first-run dialogs.
 4. Open the lesson address: type `<account>.github.io/<repo>` (or use the Web Launch link from the teacher's phone if
@@ -936,7 +991,7 @@ Before each class day (about 1 minute each, the day before; a second adult or tw
 
 In class:
 
-15. Hand out headsets already awake and on the launch page. One instruction: "press the green button" (the lesson's
+15. Hand out headsets already awake and on the launch page. One instruction: "press the big start button" (the lesson's
     own). A student who took the headset off presses the same button again and continues at the same step [app].
 16. After class: wipe, charge, do not update.
 
@@ -998,32 +1053,192 @@ made on the headset". A jury forgives a fallback; it does not forgive a recordin
 
 ## Claims table
 
-(pending)
+Every number or factual statement the recommendations depend on. The fact-checker (a different agent) fills in the
+last column; it is deliberately empty. "Read" = the page was read by this agent on 2026-12-03; "extract" = known only
+from a search-engine extract because the page returned no content; "derived" = arithmetic or inference from the
+cited facts. All access dates are 2026-12-03.
+
+| id | claim | source | fact-check verdict |
+|---|---|---|---|
+| CL-01 | The Quest Browser uses the Chromium engine and in 2026 tracks Chromium milestones (146.0 on 2026-04-21 ... 157.0 on 2026-11-18, "Chromium Milestone 157") | https://developers.meta.com/horizon/documentation/web/browser-specs/ ; https://developers.meta.com/horizon/release-notes/web/ (read) | |
+| CL-02 | Meta's current web documentation says nothing about service workers, Cache Storage, quota or offline use in the Browser | browser-specs, pwa-overview, pwa-overview-gs, pwa-webxr, pwa-packaging pages (read); absence claim | |
+| CL-03 | Chromium: an origin may store up to 60 % of total disk size, in best-effort and persistent modes | https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria (read) | |
+| CL-04 | Chromium evicts least-recently-used origins under storage pressure, all of an origin's data at once, skipping origins with granted persistence | same (read) | |
+| CL-05 | Chromium grants `navigator.storage.persist()` silently from heuristics: site engagement, installed or bookmarked, notification permission | https://web.dev/articles/persistent-storage (read) | |
+| CL-06 | WebXR `requestSession()` needs a secure context and transient user activation; nothing in the part of the specification read ties a session to the network | https://www.w3.org/TR/webxr/ CRD 2026-11-09 (first 100,000 characters read) | |
+| CL-07 | Workbox precaching: manifest of `url` + `revision`; hashed URLs use `revision: null`; cache-first; changed files fetched on `install`; removed files deleted on `activate` | https://developer.chrome.com/docs/workbox/modules/workbox-precaching (read) | |
+| CL-08 | `workbox-webpack-plugin` defaults: `maximumFileSizeToCacheInBytes` = 2,097,152; `exclude` = `[/\.map$/, /^manifest.*\.js$/]` | https://developer.chrome.com/docs/workbox/modules/workbox-webpack-plugin (read) | |
+| CL-09 | Chrome 68+ ignores HTTP caching headers when checking the service worker script for updates; a byte-different script is a new version | https://web.dev/articles/service-worker-lifecycle (read) | |
+| CL-10 | A new worker waits until the old one controls zero clients; "refreshing the page isn't enough"; the first load of a page is not controlled by a newly registered worker | same (read) | |
+| CL-11 | Default service-worker scope is the script's directory; a broader scope needs the `Service-Worker-Allowed` response header | https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerContainer/register (read) | |
+| CL-12 | In Chrome an opaque (no-CORS cross-origin) response adds "around 7 megabytes" to quota usage | https://developer.chrome.com/docs/workbox/understanding-storage-quota (read) | |
+| CL-13 | All project sites of one account share the origin `https://<account>.github.io`, hence Cache Storage, `localStorage` and quota | derived from the definition of an origin; URL pattern per GitHub Pages docs | |
+| CL-14 | Meta documents PWA packaging (Bubblewrap, Trusted Web Activity) as "an optional way to distribute ... through the Meta Horizon Store"; no install-from-Browser flow is documented in the current pages | https://developers.meta.com/horizon/documentation/web/pwa-overview/ (updated 2026-07-22, read) | |
+| CL-15 | Browser 36.5 (page updated 2025-01-14) listed "Install to Library" as an experimental feature "not available to all users"; no later release note read mentions it | https://developers.meta.com/horizon/downloads/package/browser/36.5/ ; 37.0 ; 37.1 ; release-notes/web (read) | |
+| CL-16 | `beforeinstallprompt` "will not fire" in the Oculus Browser (article undated, after 2022) | https://web.dev/articles/pwas-on-oculus-2 (read) | |
+| CL-17 | A packaged immersive PWA launches directly into immersive mode; clicking its icon counts as the user action; it "does not launch" if Digital Asset Links verification fails | https://developers.meta.com/horizon/documentation/web/pwa-webxr/ (2026-07-22) ; pwa-packaging (2026-11-25) (read) | |
+| CL-18 | Packaging needs Node 18+, JDK 17, a permanent signing key, `/.well-known/assetlinks.json` on the host; sideloading needs Developer Mode and `adb install`; the app then appears under "Unknown Sources" | https://developers.meta.com/horizon/documentation/web/pwa-packaging/ (read) | |
+| CL-19 | A GitHub Pages project site cannot serve `/.well-known/assetlinks.json` at the origin root; the account's user site or a custom domain would be needed | derived (URL structure) | |
+| CL-20 | GitHub Pages limits: site <= 1 GB; deployment timeout 10 minutes; soft bandwidth limit 100 GB / month; the 10-builds-per-hour limit does not apply to custom Actions workflows; HTTP 429 rate limiting may apply | https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits (read) | |
+| CL-21 | GitHub Pages sends `Cache-Control: max-age=600` on all responses and offers no way to change response headers | https://github.com/orgs/community/discussions/11884 (read; user reports 2022-2026, no staff statement) - reported, not documented | |
+| CL-22 | `github.io` sites created after 2016-06-15 are served over HTTPS automatically | https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https (read) | |
+| CL-23 | Which compression GitHub Pages applies per file type (`.js`, `.glb`, `.wasm`, `.ktx2`) is not documented; forum reports conflict | absence in GitHub docs pages read; https://discourse.threejs.org/t/18113 (extract) | |
+| CL-24 | With a custom Actions workflow "any CNAME file is ignored and is not required"; HTTPS for a new custom domain can take up to an hour | https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/troubleshooting-custom-domains-and-github-pages (read) | |
+| CL-25 | Pages artifact: gzip of one tar, under 10 GB, no symbolic or hard links; deploy job needs `pages: write` and `id-token: write`; GitHub recommends a protection rule so only the default branch deploys | https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages ; configuring-a-publishing-source (read) | |
+| CL-26 | GitHub's starter Pages workflow sets `cancel-in-progress: false` and uses `deploy-pages@v5` and `configure-pages@v5` | https://raw.githubusercontent.com/actions/starter-workflows/main/pages/static.yml (read) | |
+| CL-27 | A workflow run can be re-run up to 30 days later with the same `GITHUB_SHA` and `GITHUB_REF` | https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/re-running-workflows-and-jobs (read) | |
+| CL-28 | Meta documents `adb reverse tcp:8080 tcp:8080` and opening `localhost:8080` in the Browser (USB, Developer Mode) | https://developers.meta.com/horizon/documentation/web/browser-remote-debugging/ (updated 2026-07-22, read) | |
+| CL-29 | `http://localhost` is a potentially trustworthy origin (secure context) | https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts (modified 2026-09-14) ; https://www.chromium.org/blink/serviceworker/service-worker-faq/ (read) | |
+| CL-30 | Let's Encrypt's DNS-01 challenge can validate names "whose webservers aren't exposed to the public internet" | https://letsencrypt.org/docs/challenge-types/ (updated 2026-02-12, read) | |
+| CL-31 | Chrome does not register a service worker on a page loaded past a certificate warning (self-signed certificate) | https://v1.mswjs.io/docs/recipes/using-local-https and forum reports (extract) - reported | |
+| CL-32 | Cloudflare Pages free plan: 500 builds / month, 20,000 files, 25 MiB per file, `_headers` file with up to 100 rules | https://developers.cloudflare.com/pages/platform/limits/ (modified 2026-11-28, read) | |
+| CL-33 | Web Launch: `https://www.oculus.com/open_url/?url=<encoded https URL>` sends a link from a phone or computer to the Quest Browser of a chosen headset | https://developers.meta.com/horizon/documentation/web/web-launch/ (updated 2026-07-22) ; 2022-11-29 blog (read) | |
+| CL-34 | A built-in QR code scanner for Quest 3 / 3S was in the v2.9 test channel (week of 2026-09-28) and is listed in Meta's v2.10 release notes (week of 2026-11-09, gradual roll-out); what it does with a URL is not stated | https://mixed-news.com/en/quest-3-3s-qr-code-scanner-voice-horizon-os-2-9-test-channel (read) ; https://www.meta.com/help/quest/172903867975450/ (extract) | |
+| CL-35 | Meta stopped selling Horizon managed services and commercial Quest models on 2026-02-20; HMS licences are free from that date; support runs until 2030-01-04 | https://www.meta.com/blog/an-update-on-meta-for-work/ (2026-01-15, read) | |
+| CL-36 | ArborXR education plans: USD 4 and USD 6 per device per month, billed annually, kiosk and WebXR deployment on both; Quest enrolment goes through HMS | https://arborxr.com/pricing ; https://help.arborxr.com/en/articles/13401413-changes-to-meta-horizon-managed-services (read) | |
+| CL-37 | ManageXR: Essential USD 7 (annual) / 8 (monthly), Premium USD 10 / 12 per device per month; "Deploy WebXR links" is Premium only; 30-day trial | https://www.managexr.com/pricing/ (read) | |
+| CL-38 | Mongolia is not in Meta's list of supported countries for Meta Quest | https://www.meta.com/help/orders-and-returns/914401682626684/ (extract only) | |
+| CL-39 | Casting to a computer uses a casting web page in Chrome or Edge, signed in to the headset's Meta account, on the same Wi-Fi network; some mesh and corporate networks do not support casting | https://www.meta.com/help/quest/192719842695017/ ; https://www.meta.com/help/quest/214966974548157/ (extracts only) | |
+| CL-40 | Chromecast casting was removed in late 2023 and restored in 2024 as "not fully supported" | press reports (extracts only) | |
+| CL-41 | System video capture defaults: half refresh rate, 1024 x 1024, 5 Mbit/s; `debug.oculus.fullRateCapture=1` enables full rate; properties do not persist over reboot | https://developers.meta.com/horizon/documentation/native/android/ts-systemproperties/ (read) | |
+| CL-42 | Meta's capture guide: in-headset recording 1920 x 1080 (or 1080 x 1920) at 36 fps variable, 20 Mbit/s recommended; developer hub up to 2160p, 60 fps, 40 Mbit/s with possible frame drops | https://developers.meta.com/horizon/resources/video-capture-mr-vr/ (updated 2025-06-27, read) | |
+| CL-43 | Developer hub: cast over ADB with 1:1 / 16:9 options; proximity sensor turned off while casting; Device Manager recordings limited to three minutes, default 1024p at 36 fps; cast recording has no microphone audio | https://developers.meta.com/horizon/documentation/unity/ts-mqdh-media/ (updated 2026-11-05, read) | |
+| CL-44 | Meta publishes no figure for the performance cost of casting | absence in the pages read | |
+| CL-45 | Quest 3S battery life "~2.5 hours" (Quest 3 "~2 hours") | https://developers.meta.com/horizon/essentials/compare-devices (2026-10-23, read) | |
+| CL-46 | The headset sleeps shortly after it is taken off (default reported as 15 seconds); the WebXR `visibilitychange` event was reported to arrive about 10 seconds after doffing | vendor guide and Meta forum thread (extracts only) - reported | |
+| CL-47 | The headset updates automatically when charged, on and connected to Wi-Fi; setting "Automatically power headset to update" | https://www.meta.com/help/quest/540602136930952/ (extract only) | |
+| CL-48 | Stationary boundary is 1 m x 1 m; the first immersive app start prompts for a boundary | https://www.meta.com/help/quest/463504908043519/ (extract only) | |
+| CL-49 | Meta account rules: own account per person, parent-managed for ages 10-12, own account from 13; minimum age 10, varies by country | https://www.meta.com/help/quest/734738691458324/ ; https://www.meta.com/quest/parent-info/ (extracts only) | |
+| CL-50 | Quest Browser collects the domain name (not the full URL) of visited sites, "disassociated from your account"; notice effective 2025-08-15 | https://www.meta.com/legal/quest/browser-privacy-notice/ (read) | |
+| CL-51 | Mongolia's Law on Personal Data Protection: adopted 2021-12-17, in force 2022-05-01; electronic or written permission of the data owner (or legal representative) required; identifying information is personal data | https://www.dlapiperdataprotection.com/index.html?c=MN&t=law (modified 2026-03-20, read; secondary source) | |
+| CL-52 | Current production shell build: `index.bundle.js` 611,872 B (153,800 B gzip), `emulator.chunk.js` 73,322 B, controller models 4.28 MiB of which `generic-trigger` 3.86 MiB; a Quest requests only the `meta-quest-touch-plus` files, after the session starts | `docs/reviews/qa-2026-12-03-T-001.md`, `docs/agent/PERF_BUDGET.md` (measured in this repository, read) | |
+| CL-53 | Download time table of Q6.1 (for example 20 MB for 15 headsets on a shared 5 Mbit/s line = 8 minutes) | derived: size x 8 / speed | |
+| CL-54 | The Browser's default window is 1280 x 670 px (minimum 500 x 495, maximum 2000 x 1070) | https://developers.meta.com/horizon/documentation/web/browser-specs/ (read) | |
 
 ## Proposed device checks
 
-(pending)
+Proposals for `docs/agent/DEVICE_CHECKS.md` (the main session assigns the real `DC-` numbers; `R7-DC-nn` are this
+report's labels). "Needs [app]" = can only be run after the named app feature exists. Everything here is unverified
+until the owner reports a result from a Quest 3S.
+
+| R7 id | What to do on the Quest 3S | What to look for | What to report | Needs |
+|---|---|---|---|---|
+| R7-DC-01 | Open the live lesson URL in the Browser (normal window), wait one minute | Does the launch page reach "offline ready" and show a build id? | yes / no; the build id; time to "ready" | [app] service worker + indicator |
+| R7-DC-02 | After DC-01: switch Wi-Fi off in Quick Settings. Close the Browser, reopen it, open the bookmark. Press the lesson button | Does the page load with no network? Does the VR session start? Do controller models appear? Any system or Browser message about being offline? | yes / no for each; the text of any message | [app] |
+| R7-DC-03 | Start the lesson online, enter VR, then switch off the Wi-Fi access point (or walk out of range) and continue to the next scene | Does the session continue? Does anything freeze or go missing when the next scene loads? | what happened, at which step | scenes exist; run once without and once with the service worker |
+| R7-DC-04 | Two days after DC-01, without opening the lesson in between; then again after a headset restart and after a Browser update | Still "offline ready" with Wi-Fi off? | yes / no per case; the value the page shows for "storage persistent" | [app] show `navigator.storage.persisted()` in the dev read-out |
+| R7-DC-05 | On the lesson page, open the Browser's menu (the three dots / the address bar icons) | Is there any entry such as "Install", "Add to Library", "Install app"? If yes: use it; where does the icon appear; does it open in its own window; does VR start from it; does it work with Wi-Fi off? | menu wording; yes / no for each | [app] web app manifest for the second half |
+| R7-DC-06 | Leave the lesson tab open, put the headset to sleep for an hour; then restart the headset | Is the tab still there after sleep? After restart? Does the page reload itself (losing the lesson step)? | yes / no each | - |
+| R7-DC-07 | Developer Mode on. USB cable to the Mac. Serve the production `dist/` on `http://localhost:8080`; `adb reverse tcp:8080 tcp:8080`; open `localhost:8080` in the Browser; press the lesson button. Then start "Cast" in Meta's developer hub | Does VR start on `http://localhost` (no HTTPS)? Does the hub's cast show the VR view on the Mac? Frame rate read-out with the cast on (`?fps=1`) | yes / no; fps numbers; any dialog | a helper script for serving `dist/` (tools) |
+| R7-DC-08 | Quick controls / Camera app: look for "QR code scanner". Scan a QR code of the lesson URL shown on a laptop screen and one printed on paper | Is the scanner there (which system version)? Does scanning offer to open the link, and in the Browser? Does it work on paper at arm's length? | version; yes / no each | a QR code of the URL |
+| R7-DC-09 | On a phone signed in to the headset's Meta account open `https://www.oculus.com/open_url/?url=<encoded lesson URL>` | Is a headset offered? Does the lesson open in the headset's Browser, and how long does it take? What if the headset is asleep? | yes / no; seconds; what the phone showed | - |
+| R7-DC-10 | Start casting to the phone app, then to the computer casting page, then enter VR in the lesson | Does the cast show the VR scene (not a black or frozen window)? Delay in seconds (clap test)? Is the text of the first panel readable on the laptop? Does the cast survive leaving and re-entering VR? Which web address did the casting page have? | per target: yes / no, delay, readable or not, the address | - |
+| R7-DC-11 | `?fps=1`, a busy scene: note avg / max without casting, with casting to the computer, with in-headset recording, with both | Change of the frame numbers; any visible stutter | the three lines for each of the four cases | busy scene exists |
+| R7-DC-12 | Phone hotspot with mobile data switched OFF (a network without internet): headset and laptop both join it. Try casting to the computer page and to the phone app. Try the cached lesson | Does casting work without internet? Does the headset complain about the network or drop it? Does the cached lesson start? | yes / no each | [app] for the last part |
+| R7-DC-13 | Note battery % ; run the complete lesson once (about 27 minutes); note battery %. Repeat once while casting | Percentage used per lesson, without and with casting | four numbers | full lesson exists |
+| R7-DC-14 | In VR in the lesson: take the headset off and put it on the desk for 10 s; 60 s; 5 minutes. Put it back on each time | Are you still inside the lesson at the same step? Or back on the Browser page? Did time-based things (animations, timers, sound) continue while it was off? Does pressing the lesson button resume at the same step? | per duration: in VR / on page / asleep; step kept yes / no | - (10 s and 60 s can be run on the shell now) |
+| R7-DC-15 | On a headset that has never run the lesson in this room: press the lesson button | Is there a boundary prompt? What are the choices? After choosing Stationary, does the lesson start without pressing again? Does it ask again after sleep or in another room? | wording; yes / no each | - |
+| R7-DC-16 | With build A cached, release build B (or serve B on the dev URL). Open the lesson online | Which build id shows on first load? Does "new version - update" appear? After pressing it, is B shown and "offline ready"? | ids seen in order | [app] build id + update button |
+| R7-DC-17 | Record 30 seconds of the lesson with the headset's own recorder at its highest settings | Resolution, frame rate and size of the file; is application sound in it; is the picture stable enough to read a panel? | file properties; yes / no | - |
 
 ## Proposed experiments
 
-(pending)
+Desktop and CI experiments (no headset). Proposed only; they run after the owner chooses (D-004).
+
+| E-id | Hypothesis in one line | Budget | URL flag |
+|---|---|---|---|
+| E-R7-01 | A Workbox-generated precache manifest for this build lists every file a Quest requests (including the CopyPlugin controller profiles) and nothing over the size limit is silently dropped | 2 h; read the generated manifest, headless offline reload | none (build-time); `?sw=0` to disable the worker in dev checks |
+| E-R7-02 | GitHub Pages serves `.js` compressed and `.glb` / `.ktx2` / `.wasm` as documented by measurement: record `content-encoding`, `cache-control`, `content-type`, transferred size per file type | 30 min after the first release; `curl -sI -H 'Accept-Encoding: br, gzip'` | none |
+| E-R7-03 | A merge to `main` is visible at the public URL (new `version.json`) within 10 minutes | first two releases; timestamps | none |
+| E-R7-04 | Re-running the previous successful deploy run restores the previous build | 30 min, once, on a non-critical day | none |
+| E-R7-05 | Headless Chrome: load, wait for the worker, go offline through the DevTools protocol, reload, enter emulated VR: `[SHOT_READY]`, no failed request | 2 h; becomes a permanent check in `tools/` | none |
 
 ## Proposed backlog items
 
-(pending)
+| Title | Owner | P | Gate |
+|---|---|---|---|
+| Build id: `__BUILD__` from date + short commit, shown on the launch page and in the VR menu, emitted as `version.json` | quest-render-engineer (build), lesson-designer (display) | P0 | user (src change) |
+| Content-hashed file names in production; tools read names from `index.html` / stats | quest-render-engineer, qa-verifier | P0 | user |
+| Service worker with build-generated precache (Workbox), relative scope, project-prefixed cache names, "offline ready" indicator, "new version - update" button, `navigator.storage.persist()` | quest-render-engineer (worker, build), lesson-designer (launch page) | P0 | user; research:R7; E-R7-01 |
+| Preload or precache the controller profile actually used; decide about the 3.86 MiB `generic-trigger` fallback | xr-interaction-engineer, quest-render-engineer | P1 | research:R7 (existing H-12 covers the fetch-after-session-start issue) |
+| Launch page as kiosk: one large start button, build id, offline state, "new student" (clear progress), resume at the same step after the session ended | lesson-designer, xr-interaction-engineer | P0 | user |
+| Session life cycle: pause on `visibilitychange` hidden, handle `end` as normal, never complete a step while hidden | xr-interaction-engineer | P0 | device (R7-DC-14) |
+| Desktop presenter mode of the same build (steady camera, keyboard stepping, readable on a projector) | lesson-designer, cell-lookdev-artist | P1 | user |
+| Live smoke test after deploy (`version.json`, every precached file 200 with the right type, headless load, offline reload) | qa-verifier | P0 | first release |
+| Workflow hardening: `cancel-in-progress: false`, environment restricted to `main`, action versions, release tags | main session / quest-render-engineer | P1 | user |
+| `404.html` with a Mongolian link back to the lesson | lesson-designer | P2 | biomedical-content-expert not needed; GLOSSARY wording |
+| Local serving script for `dist/` on `http://localhost:8080` + `adb reverse` instructions (jury fallback) | qa-verifier | P1 | device (R7-DC-07) |
+| QR codes generated locally: lesson URL; Web Launch URL; short-route URL | qa-verifier / lesson-designer | P1 | final URL frozen |
+| Teacher guide page: what the lesson stores (nothing personal), headset preparation (Checklist A), demo plan (Checklist B) | lesson-designer | P1 | none |
+| Correct `docs/agent/DELIVERY.md` step 7 (CNAME file is ignored with an Actions workflow) | main session | P2 | none |
+| Add R7-DC-01..17 to `docs/agent/DEVICE_CHECKS.md` | main session | P0 | none |
 
 ## Open questions / not found
 
-(pending)
+- Meta's consumer help pages could not be read by this agent (title only), and the Wayback Machine is blocked. Every
+  claim marked "extract" (CL-34 second half, CL-38, CL-39, CL-40, CL-46 to CL-49) needs a reader with a real browser:
+  the fact-checker, or the owner with the headset in hand.
+- Not found anywhere: a Meta statement on service workers, storage quota or eviction in the Quest Browser; a measured
+  report of an `immersive-vr` session started offline; the current status of "Install to Library"; whether casting
+  shows a Browser WebXR session; the frame-time cost of casting; the battery drain of a WebXR session; whether the
+  session survives taking the headset off; whether the Browser has a home-page setting; how the Quest handles captive
+  portals; whether browser casting works on a network without internet; the current address of the casting web page.
+- Not found: an official figure for how long an Actions-based Pages deploy takes to become visible; an official
+  statement of the `max-age=600` header; Pages compression per file type; whether an older run may be re-deployed to
+  the `github-pages` environment after a newer one.
+- Not found: Netlify's current free-plan numbers (the page read gave none); a bandwidth figure on Cloudflare's limits page.
+- Not found: whether the Browser and WebXR are available in HMS Shared Mode; whether HMS or Meta for Education can be
+  used by an organisation in Mongolia (the country does not appear in the lists seen in extracts); the status of
+  Meta for Education after February 2026.
+- Not found: Meta's rule on one adult account used on many class headsets; a limit on headsets per account; Meta's
+  statement on using the headset while charging; the break interval in the Quest 3S safety text.
+- Not found: the children's-consent provisions of Mongolia's Law on Personal Data Protection in the primary text
+  (translations located but unreadable with these tools); any Mongolian ministry or school rule on pupils' data or on
+  VR in class (not searched in Mongolian).
+- Contradictions recorded: `oculus.com/casting` versus `horizon.meta.com/casting`; "same Wi-Fi" versus "via the
+  cloud" for browser casting; sleep-delay options (up to 3 minutes versus up to 4 hours); QR scanner in v2.9 test
+  channel versus v2.10 release notes; forum reports on whether Pages compresses `.glb`.
+- The WebXR specification was read only in its first 100,000 characters; the section "Launching a web application"
+  and the full list of session shutdown conditions were not read.
 
 ## Assets and licences
 
-(pending)
+No asset is recommended for bundling by this report.
+
+| Asset | URL | Licence | Size / format | Intended use |
+|---|---|---|---|---|
+| `workbox-webpack-plugin` (build-time dependency, proposed) | https://github.com/GoogleChrome/workbox | MIT (per the repository; to be confirmed in the licence row when added) | npm package, dev dependency; the generated worker ships Workbox runtime code of a few tens of kB (size to be measured in E-R7-01) | Generate the service worker and precache manifest |
+| Meta VR Developer Hub (tool on the laptop, not shipped) | https://developers.meta.com/horizon/documentation/unity/ts-mqdh-media/ | Meta developer terms; free | desktop application | Wired cast and recording for the demo |
+| Android platform tools `adb` (tool, not shipped) | https://developer.android.com/tools/releases/platform-tools | Android SDK licence | desktop tool | `adb reverse` for the wired fallback |
 
 ## Review notes (domain agent)
 
-(pending)
+(pending - `quest-render-engineer` for Q1, Q3, Q9; `xr-interaction-engineer` for Q4.6, Q7.3; `lesson-designer` for
+the checklists and the launch page; `qa-verifier` for the smoke test)
 
 ## Appendix
 
-(pending)
+### A1 Self-attack in REFUTE mode (by the investigating agent; the independent fact-check is still to come)
+
+| Claim attacked | Attack | Outcome and correction made |
+|---|---|---|
+| "Reload the page twice to get a new release" (first draft of Q1.7a and Checklist A) | The life-cycle article says a refresh does not activate a waiting worker | Refuted. Text changed: an explicit "update" button that calls `skipWaiting()` and reloads; Checklist A step 6 and Q9.2 reworded |
+| "The QR scanner exists only in a test release" (first draft of Q4.2) | Search extract of Meta's release notes lists it under v2.10, week of 2026-11-09 | Partly refuted. Text changed to "rolling out; may or may not be on a given headset; URL behaviour unknown"; still a device check, the plan does not depend on it |
+| "`adb reverse` + `localhost` gives WebXR without a certificate" | Meta's page documents only the port mapping, not WebXR on `http://localhost`; the project's dev server is HTTPS with a self-signed certificate, which fails on `https://localhost` too; one vendor guide mentions Browser flags for HTTP origins | Weakened. Text now says: serve `dist/` over plain HTTP, inference from the secure-context rule, must be rehearsed (R7-DC-07) |
+| "GitHub Pages always sends `max-age=600`" | No GitHub documentation states it | Kept as "reported (strong), not documented"; measurement E-R7-02 added; no recommendation depends on the exact value, only on "short and not configurable" |
+| "The lesson works offline once cached" | No Meta statement, no measured report; unknown offline interstitials, permission prompts, storage eviction | Kept only as an inference. Every use of it in the checklists points to R7-DC-02 and has an online fallback |
+| "A packaged PWA would solve offline start" | The package is a shell around the hosted URL; verification needs `/.well-known/assetlinks.json`, which a project site cannot serve | Refuted as a solution; packaging ranked last |
+| "Casting is the way to show the jury" | Cost unknown, WebXR-in-Browser casting undocumented, browser casting needs account sign-in and probably internet, Chromecast unreliable | Demoted: three display paths, presenter view as the one that cannot fail |
+| "Battery is not a risk" | The 2.5 h figure is Meta's general number, not a WebXR or casting measurement | Kept with a derived planning rule and R7-DC-13 |
+| "No personal data, so no legal duty" | The law was read only through a law-firm summary; children's provisions not read | Kept, explicitly marked as inference and not legal advice; owner decision added |
+| "Precache everything in `dist/`" | The measured build has 3.86 MiB of fallback controller models a Quest never requests, and Workbox skips files over 2 MiB by default | Corrected: the precache list is a decision, with the numbers in Q6.2 |
+
+### A2 Pages that could not be read
+
+`https://www.meta.com/help/quest/192719842695017/` (cast to a screen), `.../214966974548157/` (casting
+troubleshooting), `.../172903867975450/` (release notes), `.../1095931284237787/` (Browser), `.../540602136930952/`
+(software update), `.../463504908043519/` (boundary), `.../734738691458324/` (accounts and age),
+`.../467048561217367/` (cleaning), `.../2514032915451395/` (camera settings),
+`https://www.meta.com/legal/quest/health-and-safety-warnings/quest-3s/`, `https://www.meta.com/help/orders-and-returns/914401682626684/`
+(supported countries), `https://web.archive.org/` (blocked), the PDF translation of the Mongolian law
+(binary, no PDF tool). All tried 2026-12-03.
