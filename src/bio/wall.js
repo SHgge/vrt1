@@ -336,7 +336,7 @@ export function createWallMaterial(paving, grain) {
  */
 function buildRing(spec) {
 	const R = SIZES.lumenRadius;
-	const { x0, x1, s0, s1, step, hole, maxDist, relief, eye } = spec;
+	const { x0, x1, s0, s1, step, hole, maxDist, relief, eye, seatHole } = spec;
 	const nx = Math.round((x1 - x0) / step);
 	const ns = Math.round((s1 - s0) / step);
 	const positions = [];
@@ -366,6 +366,10 @@ function buildRing(spec) {
 		x < hole - 1e-6 &&
 		s > -hole + 1e-6 &&
 		s < hole - 1e-6;
+	// Horizontal distance of a wall point from the eye's vertical axis.
+	const axisDist = (x, s) =>
+		Math.hypot(x - eye.x, -R * Math.sin(s / R) - eye.z);
+	let seatHoleTriangles = 0;
 	const eyeDist = (x, s) => {
 		const th = s / R;
 		return Math.hypot(x, R * (1 - Math.cos(th)) - eye.y, -R * Math.sin(th));
@@ -375,6 +379,18 @@ function buildRing(spec) {
 			const xa = x0 + i * step;
 			const sa = s0 + j * step;
 			if (inHole(xa + step / 2, sa + step / 2)) continue;
+			if (
+				seatHole &&
+				Math.max(
+					axisDist(xa, sa),
+					axisDist(xa + step, sa),
+					axisDist(xa, sa + step),
+					axisDist(xa + step, sa + step),
+				) < seatHole
+			) {
+				seatHoleTriangles += 2;
+				continue;
+			}
 			if (
 				maxDist &&
 				Math.min(
@@ -420,8 +436,27 @@ function buildRing(spec) {
 	geometry.setAttribute('aWall', new THREE.Float32BufferAttribute(walls, 2));
 	geometry.setIndex(index);
 	geometry.userData.skirtTriangles = skirtTriangles;
+	geometry.userData.seatHoleTriangles = seatHoleTriangles;
 	return geometry;
 }
+
+/**
+ * Radius of the hole left in the wall under the cockpit (metres, horizontal
+ * distance from the eye's vertical axis). The wall plane is y = 0 of the
+ * seat frame, but the cockpit floor stands on the TRACKED floor (UI-15):
+ * for a student whose eye height is above 1.20 m the floor lies below the
+ * wall plane, and the wall would cut through the cockpit above the floor.
+ * Every quad lying wholly inside this radius is left out (so the hole is
+ * clear out to at least radius - 0.14 m, more than the sill's inner face at
+ * 0.61 m), and the edge lies under the hull: the sill's outer slope crosses
+ * the wall plane at about 0.83 m, the cheeks' outer face is 1.15 m out
+ * (src/core/cockpit.js), and no cell passes under the ridge of S1 E.7
+ * (src/sim hullHeight is 1.95 m over the seat), so nothing is ever seen
+ * through it. Seen from E moved 0.15 m, over the sill rim (0.84 m high at
+ * 0.66 m), the first wall point is about 1.5 m out: any radius under about
+ * 1.5 m stays hidden. Checked in `?dev=cells` (report `seatHole`).
+ */
+export const SEAT_HOLE_RADIUS = 1.15;
 
 /** Appends a sphere round the eye (the closing dome) to a ring geometry. */
 function mergeDome(geometry, eye, radius) {
@@ -464,6 +499,8 @@ function mergeDome(geometry, eye, radius) {
  *
  * @param {object} [options]
  * @param {number} [options.relief]  scale of the baked near relief (1 = as generated)
+ * @param {number} [options.seatHole]  radius of the hole under the cockpit
+ *   (default SEAT_HOLE_RADIUS; 0 = none)
  * @returns {{ group: THREE.Group, material: THREE.ShaderMaterial, textures: THREE.Texture[], stats: object }}
  */
 export function createWall(options = {}) {
@@ -473,6 +510,8 @@ export function createWall(options = {}) {
 	const material = createWallMaterial(paving.texture, grain);
 	const eye = new THREE.Vector3(0, SIZES.eyeAboveWall, 0);
 	const reliefScale = options.relief === undefined ? 1 : options.relief;
+	const seatHole =
+		options.seatHole === undefined ? SEAT_HOLE_RADIUS : options.seatHole;
 	// Baked relief, faded to 0 at the patch edge so the rings meet flush.
 	const relief = (x, s) => {
 		const edge = Math.max(Math.abs(x), Math.abs(s));
@@ -487,6 +526,7 @@ export function createWall(options = {}) {
 		step: 0.1,
 		relief,
 		eye,
+		seatHole,
 	});
 	const middle = buildRing({
 		x0: -12,
@@ -539,8 +579,10 @@ export function createWall(options = {}) {
 				total: triangles.reduce((a, b) => a + b, 0),
 				skirts: middle.userData.skirtTriangles + farSkirts,
 				dome: far.userData.domeTriangles,
+				seatHoleRemoved: near.userData.seatHoleTriangles,
 			},
 			draws: meshes.length,
+			seatHoleRadius: seatHole,
 			pavingMs: paving.ms,
 			buildMs: Math.round(performance.now() - t0),
 		},

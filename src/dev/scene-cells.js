@@ -41,6 +41,7 @@ import { RBC_PROFILE } from '../bio/rbc-geometry.js';
 import { createCellMaterial } from '../bio/cell-material.js';
 import { createWall } from '../bio/wall.js';
 import { seededRandom } from '../bio/noise.js';
+import { setFloorHeight } from '../core/cockpit.js';
 
 const VIEWS = ['lineup', 'wall', 'shell', 'picture'];
 const TIER_BY_K = { 1: 'p100', 0.5: 'p50', 0.25: 'p25' };
@@ -302,6 +303,76 @@ function buildLineup(eye, textures) {
 	return { group, meshes };
 }
 
+/**
+ * The seat hole of the wall (bio/wall.js SEAT_HOLE_RADIUS) against the real
+ * cockpit: rays from E and from E moved 0.15 m (six directions) down into
+ * the cockpit and over the sill (elevation -25 to -85, all yaws), with the
+ * cockpit floor at the tracked floor of eye heights 1.10 and 1.35 m. A ray
+ * is a GAP if it hits nothing; it SEES THE WALL INSIDE if its first hit is
+ * the wall nearer than the sill's inner face (0.61 m). Both must be 0.
+ */
+function checkSeatHole(cockpit, wallGroup, eye) {
+	const near = wallGroup.getObjectByName('Artery_Wall_Near');
+	const targets = [cockpit, near];
+	const raycaster = new THREE.Raycaster();
+	raycaster.far = 10;
+	const origin = new THREE.Vector3();
+	const dir = new THREE.Vector3();
+	const offsets = [
+		[0, 0, 0],
+		[0.15, 0, 0],
+		[-0.15, 0, 0],
+		[0, 0.15, 0],
+		[0, -0.15, 0],
+		[0, 0, 0.15],
+		[0, 0, -0.15],
+	];
+	const floor = cockpit.getObjectByName('Cockpit_Floor');
+	const floorBefore = floor ? floor.position.y : 0;
+	const out = {
+		rays: 0,
+		gaps: 0,
+		wallInsideCockpit: 0,
+		hitCockpit: 0,
+		hitWall: 0,
+		eyeHeights: [1.1, 1.35],
+		gapRays: [],
+		edgeRetests: 0,
+	};
+	for (const eyeHeight of out.eyeHeights) {
+		setFloorHeight(cockpit, SIZES.eyeAboveWall - eyeHeight);
+		cockpit.updateMatrixWorld(true);
+		for (const o of offsets)
+			for (let e = -25; e >= -85; e -= 10)
+				for (let yaw = 0; yaw < 360; yaw += 15) {
+					origin.set(eye.x + o[0], eye.y + o[1], eye.z + o[2]);
+					dirFrom(yaw, e, dir);
+					raycaster.set(origin, dir);
+					let hit = raycaster.intersectObjects(targets, true)[0];
+					if (!hit) {
+						// A ray exactly along a shared triangle edge can slip
+						// through the ray test: retest it turned by 0.01 degree.
+						out.edgeRetests++;
+						dirFrom(yaw + 0.01, e - 0.01, dir);
+						raycaster.set(origin, dir);
+						hit = raycaster.intersectObjects(targets, true)[0];
+					}
+					out.rays++;
+					if (!hit) {
+						out.gaps++;
+						if (out.gapRays.length < 6)
+							out.gapRays.push({ eyeHeight, offset: o, yaw, elevation: e });
+					} else if (hit.object === near) {
+						out.hitWall++;
+						if (Math.hypot(hit.point.x - eye.x, hit.point.z - eye.z) < 0.61)
+							out.wallInsideCockpit++;
+					} else out.hitCockpit++;
+				}
+	}
+	setFloorHeight(cockpit, floorBefore);
+	return out;
+}
+
 /** Triangles and draws of the visible meshes under `root` (per eye). */
 function countVisible(root) {
 	let triangles = 0;
@@ -338,10 +409,13 @@ export function startDevScene(globals, frameHooks, options) {
 	const installedHaze = installHazeChunks();
 	scene.fog = createHazeFog();
 	scene.background = new THREE.Color(PALETTE.bloodHaze);
-	for (const name of ['Cockpit_Root', 'UI_LaunchPanel']) {
-		const o = scene.getObjectByName(name);
-		if (o) o.visible = false;
-	}
+	const launchPanel = scene.getObjectByName('UI_LaunchPanel');
+	if (launchPanel) launchPanel.visible = false;
+	// The cockpit stays (src/core); its floor is put where a TALL student's
+	// tracked floor lies (eye height 1.35 m: 0.15 m under the wall plane),
+	// the case the wall's seat hole is for.
+	const cockpit = scene.getObjectByName('Cockpit_Root');
+	if (cockpit) setFloorHeight(cockpit, SIZES.eyeAboveWall - 1.35);
 	// The controller rays cross the line-up: their drawn children are
 	// hidden every frame below (they are added when a controller connects).
 	const raySpaces = ['Controller_Ray_0', 'Controller_Ray_1']
@@ -351,8 +425,10 @@ export function startDevScene(globals, frameHooks, options) {
 	const key = scene.getObjectByName('Light_Key');
 	if (key) key.position.copy(lampDirection()).multiplyScalar(-3);
 
-	const eye = new THREE.Vector3(0, camera.position.y, 0);
-	const wallY = eye.y - SIZES.eyeAboveWall;
+	// The seat frame of src/core/layout.js: wall plane y = 0, E 1.20 m above
+	// it (placement moves the player rig, never the world).
+	const eye = new THREE.Vector3(0, SIZES.eyeAboveWall, 0);
+	const wallY = 0;
 	const root = new THREE.Group();
 	root.name = 'Dev_Cells';
 	scene.add(root);
@@ -467,6 +543,11 @@ export function startDevScene(globals, frameHooks, options) {
 		}
 	});
 
+	const seatHole = cockpit ? checkSeatHole(cockpit, wall.group, eye) : null;
+	if (seatHole && (seatHole.gaps || seatHole.wallInsideCockpit))
+		notes.push(
+			`seat hole: ${seatHole.gaps} gap rays, ${seatHole.wallInsideCockpit} rays see the wall inside the cockpit`,
+		);
 	const sight = {
 		fromE: shellSightLines(shell.rows),
 		fromE_movedForward15cm: shellSightLines(shell.rows, [0, 0, -0.15]),
@@ -503,6 +584,7 @@ export function startDevScene(globals, frameHooks, options) {
 			thinningN: fullCount ? Math.round(78375 / fullCount) : null,
 			rbcProfile: RBC_PROFILE.assertion,
 			wall: wall.stats,
+			seatHole,
 			shell: { ...shell.stats, sightLines: sight },
 			picture: picture
 				? {
