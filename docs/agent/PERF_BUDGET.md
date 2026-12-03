@@ -14,7 +14,7 @@ the stale notes of D.2 / D.3 / open points 3, 10, 11, 13, 15.
 DC-020 IN ONE PARAGRAPH (G.0b, 2026-12-03 17:11 +0800): the re-run with the fixed sweep is VALID (every stage but A3
 and G at 100 % forward and the full viewport). All of group A held up to 1,351,692 triangles per frame: TIER P100 IS
 THE DEFAULT by rule B.3 at 90 Hz (D.1; D.5 `default_tier p100`), P50 the first fallback. S1-07: the FULL shell at P100
-(F1 valid and holding), reduced at P50, picture at P25 (D.2). Draws: c_draw 5.0 microseconds; D2 failed the CPU line
+and P50 (F1 valid and holding; the reduced shell is withdrawn by S1), picture at P25 (D.2). Draws: c_draw 5.0 microseconds; D2 failed the CPU line
 at 444 calls; ceiling 140 and target 100 unchanged (D.4). c_hero 0.43 microseconds. The in-session compile is the
 right controller's `generic-trigger` fallback model (`generic_trigger_mat_R`), loaded mid-session: E.3 point 5 requires
 every loadable controller model to be warmed, or the factory pinned. Still open: drift and heat (G invalid again), real
@@ -437,7 +437,7 @@ Scene 1 is not given to anything: P100 now stands 6.5 k per eye under its ceilin
 |---|---|---|---|---|---|---|
 | S0 lobby (S0-01 to S0-06) | 60.0 = 40 + room 6 + heart 12 + backdrop 2 | 0 | 60 k / 120 k | same | same | as ART F.7 (8e2c0c6) |
 | S1 working view (S1-01 to S1-06, S1-08) | 67.3 = 40 + 24.8 + scan plate 2.5 | 226.2 = 216.0 + 8.6 + 1.6 | 294 k / 587 k | 180 k / 361 k | 124 k / 248 k | as ART F.7 (8e2c0c6). 6.5 k under the P100 ceiling: still nothing of size can be added at P100 |
-| S1 true density, shell form (S1-07; FIXED step, BIO SH-01) | 44.5 = 40 + 2.5 + backdrop 2 | not scaled by k: full shell 167.3, reduced shell 85.2 | full shell 212 k / 424 k if F1 holds; else reduced shell 130 k / 259 k if F2 holds; else the picture form | reduced shell 130 k / 259 k if F2 holds; else the picture form (the full shell, 212 k, is above the working view of this tier: not allowed) | the picture form (the reduced shell, 130 k, is above the working view of this tier, 124 k) | as ART F.7 (8e2c0c6): wall and flowing meshes are not submitted while the lever is held |
+| S1 true density, shell form (S1-07; FIXED step, BIO SH-01) | 44.5 = 40 + 2.5 + backdrop 2 | not scaled by k: full shell 167.3 (the reduced shell, 85.2, is WITHDRAWN: S1, F-148) | full shell 212 k / 424 k (F1 held validly in DC-020) | full shell 212 k / 424 k: the same, because the shell step draws no flowing cells; inside the P50 ceiling of 215 k / 430 k by 3.2 k / 6.4 k | the picture form (212 k is above the P25 ceiling of 150 k) | as ART F.7 (8e2c0c6): wall and flowing meshes are not submitted while the lever is held |
 | S1 true density, picture form (S1-07; the form that always exists) | the working view of the tier, time stopped, plus one resident still on the cockpit screen | - | 294 k / 587 k | 180 k / 361 k | 124 k / 248 k | 0 extra triangles and draws; one texture of 1,024 x 381 (1.98 MiB with mips; S1 E.7 at 869c723: 140 x 52 degrees, angle-proportional), rendered at boot from the same shell data (E.2) |
 | S1 calm view | 64.8 = 40 + 24.8 | 0 | 65 k / 130 k | same | same | all cell counts 0 |
 | S2 flow, cut-away closed | 94.2 = 40 + 24.8 + lumen patch 15 + LDL 14.4 | 138.2 = 129.2 + 8 + 1 | 232 k / 465 k | 163 k / 327 k | 129 k / 258 k | - |
@@ -448,8 +448,8 @@ Scene 1 is not given to anything: P100 now stands 6.5 k per eye under its ceilin
 | S4 treatment room | 89.0 = 40 + room 8 + artery model 20 + tools 5 + stent 2,000 x 8 = 16 | 0 | 89 k / 178 k | same | same | as ART F.7 (8e2c0c6) |
 | S5 debrief | 50.0 = 40 + room 8 + cards 2 | 0 | 50 k / 100 k | same | same | as ART F.7 (8e2c0c6) |
 
-Every state is inside its tier's ceiling: P100 max 294 k per eye (ceiling 300); P50 max 210 k (ceiling 215); P25 max
-141 k (ceiling 150). The P50 ceiling is set by Scene 2's worst state: 2 x ( 141.3 + 0.5 x 138.3 ) = 421 k per frame,
+Every state is inside its tier's ceiling: P100 max 294 k per eye (ceiling 300); P50 max 212 k (ceiling 215: the full
+S1-07 shell since the reduced shell was withdrawn; before it, Scene 2's worst at 210 k); P25 max 141 k (ceiling 150). The P50 ceiling is set by Scene 2's worst state: 2 x ( 141.3 + 0.5 x 138.3 ) = 421 k per frame,
 rounded up to 430 k.
 
 Worked wall of Scenes 2 and 3 at 4.2-6.1 m (UI-17; the first ART draft had 7-11 m). Checked; no number of this table
@@ -470,6 +470,39 @@ changes:
 Rule for the true-density step S1-07 (Q-08; CHANGED by BIO SH-01). The step is a FIXED part of Scene 1 at every tier:
 the thinned working view is approved only together with it. It is never dropped to save frame time; only its FORM is
 chosen, and the choice is made by rule:
+
+DECIDED 2026-12-03 (main session, after S1 withdrew the reduced shell): this table REPLACES the earlier one, kept below
+it as history.
+
+| Tier in force | Sweep stage F1 (full shell) | What the student is shown in S1-07 |
+|---|---|---|
+| P100 (default since DC-020) | HOLDS (DC-020: valid, 0 of 1,351 missed, p95 11.72 ms, forward 1.000, 1680 x 1760) | FULL shell: 1,238 red cells, 62 platelets, 2 white cells; 212 k / 424 k |
+| P50 (first fallback) | HOLDS (the same stage: the shell's cost does not depend on k) | FULL shell, 212 k / 424 k |
+| P100 or P50 | fails (in a later run or a real-scene `?fps=1` run) | picture form |
+| P25 | not used | picture form (212 k is over the P25 ceiling of 150 k per eye) |
+
+Why the reduced shell is gone: S1 (committed) showed that with the head 0.15 m off the design eye the 140 x 100 degree
+opening leaves gaps through which the wall is seen - the student would see a true-density shell that is not dense,
+which fails FACTS F-148. A shell that can be false is not a fallback; the picture form is. Sweep stage F2 stays in the
+sweep only as a MEASURED REFERENCE (its numbers in G.0a and G.0b describe a load, not a lesson form).
+
+Why the full shell is allowed at P50 although it is heavier than the P50 working view (180 k per eye): the shell step
+submits no flowing cell and no wall (D.2 row "S1 true density, shell form"), so its 211.8 k per eye is the same at
+every tier. The binding limit is the tier's CEILING, not its working view: 211.8 against 215 k per eye (margin 3.2 k)
+= 423.6 against 430 k per frame (margin 6.4 k, 1.5 %). This knowingly breaks the old rule "a shell is never the heaviest
+state of Scene 1" (ART_BIBLE flags it; the rule is withdrawn below). Nothing may be added to the shell step at P50.
+
+Heaviest state of Scene 1 per tier (k triangles per eye / per frame; D.2 rows):
+
+| Tier | Working view (S1-01..06, S1-08) | S1-07 as shown | Heaviest state of Scene 1 | Against the tier ceiling |
+|---|---|---|---|---|
+| P100 | 293.5 / 587 | full shell 211.8 / 424 | the working view, 293.5 / 587 | 300 / 600: margin 6.5 / 13 |
+| P50 | 180.4 / 361 | full shell 211.8 / 424 | the SHELL step, 211.8 / 424 (also the heaviest state of the whole P50 lesson: Scene 2's worst is 210.5 / 421) | 215 / 430: margin 3.2 / 6.4 |
+| P25 | 123.9 / 248 | picture form (0 extra triangles: the working view stays submitted) | the working view, 123.9 / 248 | 150 / 300: margin 26.1 / 52 |
+Measured: F1 with the stand-in shader held at 344,604 triangles per frame (the shell plus the shell's cockpit and
+controllers; the wall and flow not drawn), valid, at the full buffer (G.0b).
+
+Earlier rule table (M4 era; HISTORY, not in force):
 
 | Tier in force | Sweep stage F1 (full shell) | Sweep stage F2 (reduced shell) | What the student is shown in S1-07 |
 |---|---|---|---|
@@ -497,14 +530,13 @@ The picture form is built at every tier regardless (it is the fallback and the g
 DC-020 outcome for S1-07 (17:11 +0800; G.0b): F1 VALID and HOLDS by the strict line at 1680 x 1760 (0 of 1,351
 missed, p95 11.72 ms, forward 1.000); F2 likewise (0 of 1,350, p95 11.98). M4's F1 warning is not repeated at the full
 buffer. IN FORCE by the rule table above: P100 (the default): the FULL shell (1,238 red cells, 62 platelets, 2 white
-cells; 212 k / 424 k); P50 (fallback): the REDUCED shell; P25: the picture form. The picture form stays built at every
-tier as the governor's step. The full shell is now to be built (the "do not build before DC-020" of the table above is
-lifted).
+cells; 212 k / 424 k); P50 (fallback): the REDUCED shell; P25: the picture form. SUPERSEDED the same day by the
+decided table above: the FULL shell at P100 AND P50, the picture form at P25; no reduced shell. The picture form stays
+built at every tier as the governor's step. The full shell is now to be built.
 
-- Why the tiers differ: a shell form may never be the heaviest state of Scene 1. Its triangle count must be <= the
-  working view of the tier in force: 293.5 at P100 (full shell 211.8: allowed), 180.4 at P50 (full 211.8: not allowed;
-  reduced 129.7: allowed; the room for the shell is 180.4 - 44.5 = 135.9 k against 167.3 k as drawn), 123.9 at P25
-  (reduced 129.7: not allowed).
+- WITHDRAWN rule (it compared the shell with the tier's working view): "a shell form may never be the heaviest state of
+  Scene 1". Replaced by: a shell form must fit the tier's CEILING (part A table) and hold by F1 (decided table above).
+  P100: 211.8 of 300 k per eye; P50: 211.8 of 215 k; P25: 211.8 over 150 k, so the picture form.
 - An F stage "HOLDS" here with the stricter line `missed / frames` < 0.005: a wall of discs at arm's length is the
   worst place to miss a frame, and the stage's stand-in shader is cheaper than the real one.
 - The picture form is built at EVERY tier, because it is the fallback of the shell and the form the governor steps
@@ -536,7 +568,7 @@ and `render.*` of the `fps` report. Whether a count can be AFFORDED is decided o
 | Red-cell instances at P50 (P100) | 0 | 2,725 (5,450) | 1,675 (3,350) | 1,675 (3,350) before the replay; 200 (400) trapped in it | 0 | 0 | D.1 | named `Cell_*` meshes: `count` (audit) |
 | Platelet instances at P50 (P100) | 0 | 136 (272); 68 at P25 | 84 (168); 42 at P25 | 84 (168) before; 300 + 125 (600 + 250) gathered in the replay | 0 | 0 | one per 20 red cells (F-015; BIO AB-01); the near-wall excess only moves them | same; audit: red : platelets = 20 +/- 1 among the flowing cells |
 | White-cell instances at P50 (P100) | 0 | 4 (8) | 2 (4), plus at most 30 monocytes, macrophages and foam cells (not scaled) | 2 (4) | 0 | 0 | ART D.3, D.8 | same |
-| Other instances | 0 | true-density shell (S1-07, shell forms only): 1,302 or 665 in place of the flowing cells | LDL beads 1,500; crystals 300, calcium 100, foam cells 60; droplets 12 | fibrin segments 1,500 (3,000) | stent segments 2,000 | 0 | ART D.7, D.9, D.11, D.13 | same |
+| Other instances | 0 | true-density shell (S1-07, full shell at P100 and P50): 1,302 in place of the flowing cells | LDL beads 1,500; crystals 300, calcium 100, foam cells 60; droplets 12 | fibrin segments 1,500 (3,000) | stent segments 2,000 | 0 | ART D.7, D.9, D.11, D.13 | same |
 | Instances moved by the CPU per frame | 0 | 50 | 100 (plus 300 tracer dots at 30 Hz in S2-09 only: S1 C.6) | 300 | 0 (uniforms only) | 0 | rec 7; S1 | `userData.cpuDriven` meshes: `count` (perf.sh); cost: sweep group E |
 | Buffer bytes uploaded per frame, steady state | 0 | 3.2 kB | 6.4 kB | 19.2 kB | 0 | 0 | 64 B per CPU-moved instance (CL-04) | perf.sh upload counters |
 | Texture uploads per frame, steady state | 0 | 0 | 0 | 0 | 0 | 0 | AGENTS.md; R3 Q10 | perf.sh upload counters; DC-011 |
@@ -648,7 +680,7 @@ draws_target 100
 draws_hard 140
 state S0 triangles_p50 120000 triangles_p100 120000 draws 74 programs 10 texture_mib 44 geometry_mib 4 cpu_instances 0
 state S1-work triangles_p50 361000 triangles_p100 587000 draws 96 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 50
-state S1-density triangles_p50 361000 triangles_p100 587000 draws 76 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 0
+state S1-density triangles_p50 424000 triangles_p100 424000 draws 76 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 0
 state S1-density-still triangles_p50 361000 triangles_p100 587000 draws 96 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 0
 state S1-calm triangles_p50 130000 triangles_p100 130000 draws 72 programs 22 texture_mib 24 geometry_mib 4 cpu_instances 0
 state S2-flow triangles_p50 327000 triangles_p100 465000 draws 104 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 100
@@ -1342,7 +1374,7 @@ Run 2 (`?dev=sweep&run=2`), 13 stages x 17 s = 221 s = 3.7 min. k_ref = `k` from
 | E1 | 0.5 | + 300 instances of the 288-triangle mesh moved by the CPU each frame (`DynamicDrawUsage`, one update range) | c_hero |
 | E2 | 0.5 | + 1,000 such instances | c_hero |
 | F1 | 0 | flowing tiers and the wall not drawn; a STATIC shell of 1,240 discs (310 x 288 + 930 x 80 triangles) at 0.75-1.11 m in the forward half sphere, ordered near to far, plus 62 platelet and 2 white-cell stand-ins and the backdrop shell | the FULL shell form of S1-07 (worst overdraw case); decides the form at P100 only |
-| F2 | 0 | the same, limited to 140 x 100 degrees: 632 discs (158 x 288 + 474 x 80) and 33 stand-ins | the REDUCED shell form of S1-07; decides the form at P100 (when F1 fails) and at P50 |
+| F2 | 0 | the same, limited to 140 x 100 degrees: 632 discs (158 x 288 + 474 x 80) and 33 stand-ins | a MEASURED REFERENCE only since S1 withdrew the reduced shell (D.2): it decides nothing |
 
 Options: `rate=72` requests `updateTargetFrameRate( 72 )` before the first stage (and the report shows whether it was
 honoured); `only=tiers` runs A3, A5, A7 alone (51 s); `scale=<s>` sets the framebuffer scale before the session is
@@ -1418,9 +1450,9 @@ One cumulative report is POSTed after every stage (a run that dies keeps what it
 6. Instances moved by the CPU: c_hero = ( cpu( E2 ) - cpu( E1 ) ) / 700. Maximum = floor( 0.6 ms / c_hero ), capped at
    1,000; 0.6 ms is the part of the 1.0 ms simulation line (90 Hz) given to instance writes, the rest being the travel
    variable, captures and the table. The 50 / 100 / 300 of D.3 are re-cut only if the maximum is below 300.
-7. True-density step S1-07 (always shown; only the form is decided): the table of D.2. Full shell if the tier is P100
-   and F1 HOLDS; reduced shell if the tier is P100 or P50 and F2 HOLDS; the picture form in every other case, at P25,
-   and for as long as no valid F stage at the full viewport exists (M4 had none: D.2 "M4 outcome"). An F stage holds
+7. True-density step S1-07 (always shown; only the form is decided): the decided table of D.2. Full shell if the tier
+   is P100 or P50 and F1 HOLDS; the picture form in every other case and at P25 (no reduced shell: S1 withdrew it; F2 is
+   a reference only; `tools/device-report.sh` still prints its old reduced-shell branch - qa-verifier to drop it). An F stage holds
    with `missed / frames` < 0.005 (and, for F1, `p95Ms` <= 1.10 x P as in B.2). The report prints the chosen form beside
    the tier.
 8. What the load is bound by, read at k_fail / k_ref:
