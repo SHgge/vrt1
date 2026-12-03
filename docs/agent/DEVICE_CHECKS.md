@@ -46,6 +46,7 @@ Result values: `pending` | `pass` | `fail` | free text with numbers. IDs are `DC
 
 | DC-018 | `https://<IP>:8081/?dev=sweep`, seated, not charging, not casting (= PERF_BUDGET run M4, part 1) | Enter VR. Look straight ahead; when the panel shows the arrow, look down at the floor mark until it says go on. About 4 minutes; the panel says when you can take the headset off. | Does the panel end with `DONE` and `report ... saved`? Did the picture ever freeze or stutter badly? | Only if it did not end with DONE: the last line. Otherwise nothing - the Mac has the numbers (`bash tools/device-report.sh --kind sweep`). | DONE 2026-12-03 16:22-16:27 (13 of 13 stages, complete). Results log below |
 | DC-019 | `https://<IP>:8081/?dev=sweep&run=2`, right after DC-018 (= M4, part 2) | Same as DC-018, about 4 minutes. | Same as DC-018. | Same as DC-018. | DONE 2026-12-03 16:28-16:32 (13 of 13 stages, complete). Results log below |
+| DC-020 | Re-run of DC-018 + DC-019 with the fixed sweep (PERF_BUDGET G.1). Seated, headset charged, not charging, not casting | Rest both hands with the controllers on your knees and leave them there. Open `https://<IP>:8081/?dev=sweep`, enter VR. Look at the middle of the small ring straight ahead and keep your head still; each step starts by itself when the ring is green; if it turns yellow or red, look back at it. Do not read the panel while a step runs. When the panel shows the arrow, look down at the yellow floor mark until the panel changes, then back at the ring. At DONE (about 4.5 min) open `https://<IP>:8081/?dev=sweep&run=2` and do the same (about 4.5 min, no floor mark). | Both runs end with `DONE` and `report ... saved`. | "done", or the last line if a run did not reach DONE. The Mac has the numbers (`bash tools/device-report.sh --kind sweep --device`). Decides: A7 valid and holding -> D.5 `default_tier p100` | pending |
 
 How the DC-014 report is judged against the twelve predictions of experiment E-R3-01: the table in
 `docs/reviews/qa-2026-12-03-T-003.md`, section "Device checks to queue". The results go into `docs/agent/PERF_BUDGET.md`.
@@ -114,6 +115,20 @@ microseconds of CPU; per CPU-moved instance 0.57 microseconds. What it does NOT 
 owner was not asked clearly enough to keep looking straight ahead, so all but two stages fail the 90 % "looking forward"
 validity line, and the report derives no knee; where the cells were out of view, their fragment cost was not paid. The
 real lesson shaders, art and haze are not in this test. Two in-session program compiles (A2, R0) remain to be found.
+
+Corrections after the raw JSON was re-read by quest-render-engineer (T-003 step 5, PERF_BUDGET G.0a):
+- Defect S-1: the viewport stayed at 0.8 after C5. Every run-2 stage after it (R1, D1, D2, E1, E2, F1, F2) read back
+  1344 x 1408 although 1.0 was asked, so E2 and both shells ran at 0.64 of the fragments.
+- Defect S-2: A0 was invalid only by pose but was taken as the knee (k_fail 0), so B1 and B2 ran with no cells and run 2
+  fell back to the default k_ref 1.5.
+- Stage G was looked at the floor (pitch -64.6, 0 % forward); C1-C4 pitch -24 to -57.
+- B2 and D2 had 2 missed frames each (not "at most 1"). The tool's "FRAGMENT-BOUND" verdict compared against R0's compile
+  stall and is withdrawn. Total: 19 of 35,089 frames missed; without the two compile stages 8 of 32,405 (0.025 %), the
+  same as the idle shell.
+- Both defects are fixed in `src/dev/sweep.js` (a stage that asks full scale but reads back less is invalid; k_fail only
+  from a valid failing stage; each stage waits up to 30 s for the head to be within 10 degrees of a green target ring).
+  Decisions taken from these runs: PERF_BUDGET G.0a (P100 provisional, P50 the guaranteed default until DC-020 A7 holds
+  validly; draw ceiling 140 / target 100; S1-07 picture form until DC-020; session warm-up step E.3 step 7).
 
 ## Checks defined in other documents (not runnable yet: each needs a later build)
 

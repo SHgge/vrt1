@@ -42,7 +42,12 @@ must hand its numbers to the Mac by itself.
       consistency pass before GATE 1 covers it) — commit: see `fix(dev): read-out`
 - [x] 3 Device checks DC-014..017 queued in DEVICE_CHECKS.md (plus the index of R7 / R4 / sound checks, H-17); owner told the URL on 2026-12-03 (results pending) — commit: bad52b2, e4b1b6b
 - [x] 4 E-R3-02 / E-R3-03 instance sweep `?dev=sweep` (run 1, 13 stages) and `?dev=sweep&run=2` (13 stages incl. C5), report kind `sweep`, `device-report.sh --kind sweep`; built by two quest-render-engineer instances (the first cut off by a usage limit). Main session re-ran 2026-12-03 16:20: check.sh GREEN; `shot.sh --timeout 120000 xr dev=sweep only=tiers` OK, PNG read (sweep panel DONE 3 stages, k_fail 3, report saved; cockpit, launch panel, rays present); `device-report.sh --kind sweep` prints the run; `shot.sh plain` OK; `audit.sh xr=1` 7 of 7. Emulator only — commit: see `feat(dev): instance sweep`
-- [ ] 5 Results from the headset copied into PERF_BUDGET.md by quest-render-engineer — commit: <hash>
+- [x] 5 Results from the headset copied into PERF_BUDGET.md by quest-render-engineer (G.0a: P100 provisional, P50 the
+      default until DC-020; draws 140 / 100; c_hero 0.571 us; S1-07 picture form; E.3 step 7 session warm-up). Sweep
+      defects S-1 (viewport not restored after C5) and S-2 (knee from an invalid stage) fixed in sweep.js; forward target
+      ring and pose wait added; device-report.sh treats invalid stages as neither hold nor fail. Main session 16:58:
+      check.sh GREEN; `shot.sh --timeout 120000 xr dev=sweep only=tiers` OK (A3/A5/A7 valid, HOLD, programs 16), PNG
+      read. Emulator only; DC-020 queued for the headset — commit: see `feat(dev): sweep fixes`
 
 ## Evidence
 
