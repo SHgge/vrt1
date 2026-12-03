@@ -31,23 +31,319 @@ PENDING
 
 ### Q1 Which official documents define grade 8 and grade 9 biology in Mongolia today
 
-PENDING
+- Answer: Three official documents plus the Ministry textbooks. (1) The revised basic-education programme of 2019
+  (grades 6-9), which carries the coded learning objectives; (2) the 2021 assessment-criteria book for biology, which reprints
+  the objectives per grade and adds outcomes, criteria and four performance levels; (3) the 2019 learning guide for teachers
+  (grades VI-IX); (4) the Ministry textbooks «Биологи VIII» and «Биологи IX» (3rd edition, 2019) and «Эрүүл мэнд IX» (2019).
+  No newer basic-education biology programme (2022-2026) was found by search; that is an absence of evidence, not proof that
+  none exists - a teacher must confirm which edition the class uses in January 2027.
+- Evidence:
+
+| # | Document | Year, issuing body, legal basis | Where it can be read | Opened in this session? |
+|---|---|---|---|---|
+| D1 | «Суурь боловсролын сургалтын хөтөлбөр. Сайжруулсан хоёр дахь хэвлэл» (basic-education programme, grades VI-IX) | 2019; Ministry of Education, Culture, Science and Sports (БСШУСЯ) with the Institute of Education (Боловсролын хүрээлэн). As returned by the tool: study plan = annex to Minister's order А/491 of 1 August 2019; programme = order А/492 of 1 August 2019 | Full PDF: https://cdn.greensoft.mn/uploads/users/2649/files/Curriculum/EBS/Suuri.pdf ; flipbook copy of the front part: https://pubhtml5.com/lkvkp/uxck/basic/ | PARTLY. The full PDF could NOT be opened (over the fetch tool's 10 MB limit). The flipbook copy was read through a reader proxy: title, edition, year, order numbers, study plan and general part only - it stops before the biology section. The biology pages (PDF pp. 70-72 according to the sibling project's report `../VRbioMicroscopeDev/docs/research/R6-curriculum-fit.md`) were NOT read by this agent |
+| D2 | «Суурь, бүрэн дунд боловсролын хичээл, сургалтын үр дүнг үнэлэх шалгуур. Биологи» (assessment criteria for biology), «Анхдугаар хэвлэл» | «Улаанбаатар 2021» (title page). Foreword, printed p. 6: approved by the Minister of Education and Science's 2021 order «А/180» titled «Шалгуур үзүүлэлт батлах тухай». Issuing units beyond the Ministry: not confirmed (the flipbook is hosted by the Education Evaluation Center, eec.mn) | http://ebook.eec.mn/books/118/files/basic-html/page3.html (title page), page8.html (foreword), page29 / page34 / page43-47 (grades VII / VIII / IX) | YES, text layer through a reader proxy (the site's HTTPS certificate has expired). Not seen as page images |
+| D3 | «Ерөнхий боловсролын сургуулийн биологийн сургалтын хөтөлбөрийг хэрэгжүүлэх суралцахуйн удирдамж (Суурь боловсрол. VI-IX анги)» (learning guide for teachers) | 2019; Боловсролын хүрээлэн, Ulaanbaatar | Flipbook copy: https://pubhtml5.com/duxm/glhv/basic/ ; library record: http://www.catalog.msue.edu.mn/cgi-bin/koha/opac-detail.pl?biblionumber=100803 (record not opened) | PARTLY. Only flipbook pages 1-50 came back (grades VI-VIII and the first lines of grade IX Б9.2). The grade IX rows for Б9.2з-к (activities, resources, teacher notes) were NOT read |
+| D4 | «Биологи IX», textbook for grade 9, «Гурав дахь хэвлэл» | «Улаанбаатар хот 2019 он»; printed with the Ministry's permission; authors Х.Тэрбиш, М.Мөнхбаатар and others (Appendix A) | Ministry e-textbook site: https://econtent.edu.mn/pages/more.php?id=318 (page images `.../9rangi/biology/pages/biology-318-<n>.jpg`) | YES, by eye: contents, pp. 43, 44, 46, 48, 50, 52-63. Not read: pp. 45, 47, 49, 51, 64-66 |
+| D5 | «Биологи VIII», textbook for grade 8 (3rd edition, 2019 per the sibling report; the title page was not re-read here) | Ministry | https://econtent.edu.mn/pages/more.php?id=304 | YES, by eye: contents, pp. 36-37, 40-43. Not read: pp. 35, 38, 39, 44-47 |
+| D6 | «Эрүүл мэнд IX», Health textbook for grade 9 | 2019; Байгалмаа Ч. and others, ed. Оюунчимэг М.; 96 pp.; ISBN 978-9919-503-05-5; copyright БСШУСЯ | https://econtent.edu.mn/pages/more.php?id=410 | YES, by eye: contents, imprint, pp. 4, 8, 21, 47, 48 only |
+| D7 | EBS televised / e-lessons for biology, grades 8 and 9 (show which objectives were taught and in what order) | 2020-2021, Ministry e-content platform | https://econtent.edu.mn/videoEBS/8rangi/biology ; https://econtent.edu.mn/lessons/EBS/9rangi/biology/2956 | Lesson lists opened through the fetch tool; no video watched |
+| D8 | Predecessor: 2015 core curriculum and its draft learning guide (scheme of work) | 2015; the sibling report gives order А/220 of 2015 for the core curriculum (not re-checked here) | Draft guide "for comments": https://www.slideshare.net/Ebkhbold/ii-iast-bioscheme-of-work20150118 | Opened through the fetch tool. Historical only: in 2015 circulation sat in grade 7 as Б_7_2_8 with a teacher note on blocked arteries and heart attack |
+| D9 | Orders on the structure of the school year | Search summaries name order А/95 of 27 February 2025 (school year 2025-2026) and order А/211 of 8 July 2026 (school year 2026-2027) | News items https://gogo.mn/r/687q9n and https://ikon.mn/n/3q01 ; legalinfo.mn | NO. The legal database could not be fetched (certificate error); the news pages were seen only as search summaries. Order numbers and dates are unverified |
+
+  Two facts in D1 matter for planning: the study plan says «Ээлжит хичээлийн үргэлжлэх хугацаа 40 минут байна.» (a standard
+  lesson lasts 40 minutes; schools may combine two into an 80-minute block) and «Хичээлийн жилд 33 долоо хоног хичээллэнэ.»
+  The lesson concept assumes 45 minutes (see Decisions).
+- Source: URLs in the table (all accessed 2026-12-03).
+- Claim type: documented for D2, D4-D7 (opened); documented-but-partly-read for D1, D3; unverified for D9.
+- Conflict to resolve: the flipbook text of the D1 study plan came back as a garbled table that seemed to show 33 hours of
+  biology for each of grades VI-IX, while the sibling report (which opened the full PDF) records 33 hours in grade 6 and 66
+  hours in each of grades 7-9. A third-party course site (medle.mn, search summary) also describes grade 9 biology as 66
+  lessons. 66 hours (2 lessons a week) is the more likely reading; not confirmed by eye.
 
 ### Q2 Learning outcomes on circulation, blood, heart, vessels and health, with codes
 
-PENDING
+(Working notes saved 2026-12-03 during investigation; the final wording of this section follows below the tables.)
+
+How the codes were read: the flipbook text layer of the 2021 assessment-criteria book (see Q1) at
+`http://ebook.eec.mn/books/118/files/basic-html/page<N>.html` (HTML page N = printed page + 2). The site's HTTPS certificate
+has expired and this agent's fetch tool forces HTTPS, so the pages were read through the public reader proxy `r.jina.ai`
+(`https://r.jina.ai/http://ebook.eec.mn/...`), which returns the same text layer. The fetch tool returns quotations, not the
+raw file, so every code below is "as returned by the tool on 2026-12-03"; a by-eye check of the page images is still owed
+(Open questions).
+
+Grade VII (assessment book printed p. 27, HTML page29), unit «Амьд биеийн бүтэц, амьдралын үйл ажиллагаа»:
+
+| Code | Mongolian wording as printed | English gloss |
+|---|---|---|
+| Б7.2д | «Хүний цусны эргэлтийн эрхтэн тогтолцоо, зүрх, судасны байрлал, гадаад бүтцийг ялган таних» | Identify the human circulatory system, the position and external structure of the heart and vessels |
+| Б7.2е | «Хүний зүрх цусыг шахдаг, судас нь цусыг дамжуулдаг болохыг зүрх, судасны цохилт тоолох туршилтаар тодорхойлох» | Show by counting heartbeat and pulse that the heart pumps blood and the vessels carry it |
+| Б7.2ж | «Цусны эсийн зураг болон байнгын бэлдмэлийг микроскопоор харж эсүүдийн хэлбэр, онцлог, үүргийг ялган таних» | View pictures and permanent slides of blood cells under the microscope; identify their shape, features and function |
+
+Grade VIII (printed p. 32, HTML page34), unit «Хүний биеийн тогтолцооны загвар бүтэц, амьдралын үйл ажиллагаа»
+(the criteria section on printed p. 34 titles the same unit «Хүний биеийн бүтэц, амьдралын үйл ажиллагаа»):
+
+| Code | Mongolian wording as printed | English gloss |
+|---|---|---|
+| Б8.2е | «Зүрх, судасны дотоод бүтцийг туршилтын үр дүнд үндэслэн тайлбарлах» | Explain the internal structure of the heart and vessels on the basis of experiment results |
+| Б8.2ж | «Артери, вен, хялгасан судасны бүтэц нь гүйцэтгэх үүрэгтэйгээ зохицсон болохыг ялган таних» | Recognise that the structure of arteries, veins and capillaries is adapted to their function |
+| Б8.2з | «Хүний цусны их, бага эргэлтийг загварчлан тайлбарлах» | Model and explain the systemic and pulmonary circulation |
+
+Grade VIII outcome (printed p. 34): «зүрх судасны бүтцийн онцлогийг гүйцэтгэх үүрэгтэй нь холбон дүрсэлж» ... «цусны их бага
+эргэлтийн энгийн загвар бүтээж чаддаг болно». Criteria and levels (printed pp. 35-36): А «Зүрхний бүтэц, судасны төрлийг
+ялган таньж, үүргийг тодорхойлдог» (level I «Зүрхний ховдол, тосгуур, хавхалга болон артери, вен, хялгасан судсыг ялган
+таньдаг»; level III «... судасны ханын зузаан, уян хатан чанарыг үүрэгтэй нь холбон тайлбарладаг»; level IV «... артери, вен,
+хялгасан судасны бүтэц нь зөөвөрлөж буй цусны даралт, урсгалын хурдаас хамаардаг шалтгааныг учирлан тайлбарладаг»);
+Б «Зүрх, судасны дотоод бүтцийг зургаар илэрхийлдэг» (level I «Зүрхний титэм судсыг оролцуулан зүрхний гадаад бүтцийг
+зурдаг»; level IV «Артери, вен, хялгасан судасны ханыг ялгаатай зузаантай зурж, давхраануудыг зааж тэмдэглэдэг»);
+Б «Цусны их, бага эргэлтийг харьцуулан илэрхийлж чаддаг»; В «Зүрхний бүтцийг бичлэг, муляж эсвэл малын зүрхийг задлах
+туршилтаар тайлбарлаж чаддаг».
+
+Grade IX (printed p. 41, HTML page43), unit «Хүний биеийн бүтэц, амьдралын үйл ажиллагаа»:
+
+| Code | Mongolian wording as printed | English gloss |
+|---|---|---|
+| Б9.2з | «Зүрхний бүтцийн хэсгүүд нь үйл ажиллагаатайгаа нарийн зохилдсоныг загварчлан шинжилж, цусны эргэлтийн хурдад дасгал хөдөлгөөн хэрхэн нөлөөлөхийг туршиж, нотлох» | Model and analyse how the parts of the heart fit their function; test and show how exercise affects the speed of circulation |
+| Б9.2и | «Зүрхний титэм судас нарийсах өвчний шалтгааныг тодруулан ойлгож, түүнээс урьдчилан сэргийлэх боломжуудыг таамаглан хэлэлцэх» | Understand the causes of the disease in which the heart's coronary arteries narrow, and discuss ways of preventing it |
+| Б9.2к | «Цусны зөөвөрлөх үүргийг нарийвчлан задлан шинжлэх» | Analyse in detail the transport function of blood |
+| Б9.2л | «Хоол боловсруулах, амьсгалах, цусны эргэлтийн эрхтэн тогтолцооны хамаарлыг бүдүүвчээр илэрхийлж тайлбарлах» | Show in a diagram and explain how the digestive, respiratory and circulatory systems depend on each other |
+| Б9.2н | «Арьсны бүтцийг харьцуулан, арьсны хялгасан судасны хана өргөсөх болон нарийсах замаар дулаан зохицуулагддаг болохыг таньж тодорхойлох» | Skin capillaries widen and narrow to regulate heat |
+| Б9.2о | «Глюкагон ба инсулин нь цусанд агуулагдах глюкозын хэмжээг зохицуулахад оролцдог болохыг учирлан тайлбарлах» | Glucagon and insulin regulate blood glucose |
+
+Grade IX outcome (printed p. 44, HTML page46): «Сурагч цусны найрлага, цусны эсүүдийн үүргийг тодорхойлж, зүрхний мөчлөгт
+үйл явцыг тайлбарлаж чаддаг болно». Criteria and levels (printed p. 45, HTML page47; level numbers inferred from column order):
+
+| Criterion | Level I | Level II | Level III | Level IV |
+|---|---|---|---|---|
+| А «Цусны улаан, цагаан, ялтас эсүүдийн үүргийг тодорхойлж, ач холбогдлыг үнэлдэг» | «Цусны эсүүдийг зургаас таньж, эс тус бүрийн өвөрмөц онцлогийг тоочдог» | «Цусны эсүүдийн зөөвөрлөх, бүлэгнүүлэх, дархлааны үүргийг дүрслэн тодорхойлдог» | «Цусны эсүүдийн үүргийг окси болон карбоксигемоглобин, цус бүлэгнэх, фагоцитоз зэрэг нэр томьёог оролцуулан тайлбарладаг» | «Цусны эсүүдийн үүргийг дүгнэж, ач холбогдлыг үнэлдэг» |
+| А «Зүрхний титэм судас нарийсах өвчний үүсэх шалтгаан, урьдчилан сэргийлэх арга замыг тодорхойлдог» | «Зүрхний титэм судсыг зурагт зааж, үүргийг тодорхойлдог» | «Хүний амьдралын буруу хэвшил болон удамшлаас шалтгаалан зүрхний титэм судас нарийсах өвчин үүсдэг болохыг жишээгээр тайлбарладаг» | «Зүрхний титэм судасны нарийсал өвчнөөр өвдөхөд хүний биед гарах үр дагаврыг тайлбарлаж, түүнээс урьдчилан сэргийлэх арга замыг үнэлдэг» | «Зүрхний титэм судасны нарийсал өвчний талаарх тоо баримт бүхий мэдээлэлд дүгнэлт хийж, график, хүснэгт хэлбэрээр илэрхийлдэг» |
+| Б «Зүрхний мөчлөгт үйл ажиллагааг тайлбарлаж чаддаг» | «Зүрхний үйл ажиллагааг түүний 4 тасалгаатай холбон тайлбарладаг» | «Зүрхний мөчлөгт үйлд хавхалгын оролцоог тодорхойлдог» | «Цус нэг чиглэлд урсдаг болохыг хавхалгын бүтэцтэй холбон тайлбарладаг» | «Зүрхний үйл ажиллагаа мөчлөгт үйл явц болохыг диастол, систолын үйл явцаар дүрслэн тайлбарладаг» |
+| Б «Цусны найрлагыг тодорхойлж, зөөвөрлөх үүргийг тайлбарладаг» | «Цусны найрлагыг дугуй диаграммаар илэрхийлдэг» | «Цус хүчилтөрөгч, нүүрсхүчлийн хий зөөвөрлөдөг болохыг тодорхойлдог» | «Цус цусны эсүүд, шим ба шим бус бодисууд зөөвөрлөдөг болохыг тодорхойлдог» | «Цусны шинжилгээг уншиж, дүгнэлт хийдэг» |
+| В «Цусны эргэлтийн хурдад дасгал хөдөлгөөний нөлөөллийг туршилтаар илрүүлдэг» | plans the experiment, safety rules | carries it out, records | presents results | «Туршилтын үр дүнгээс дүгнэлт хийж, дасгал хөдөлгөөний ач холбогдлыг үнэлдэг» |
+
+Final answer for Q2:
+
+- Answer: Circulation is taught three times, each year one step deeper, and all three years have explicit codes.
+  Grade 7 (Б7.2д-ж): where the heart and vessels are, counting pulse, blood cells under the microscope.
+  Grade 8 (Б8.2е-з): inner structure of heart and vessels (sheep-heart dissection), artery / vein / capillary structure
+  versus function, systemic and pulmonary circulation.
+  Grade 9 (Б9.2з-к): the cardiac cycle and exercise; **the causes and prevention of coronary-artery narrowing (Б9.2и)**;
+  blood composition, transport, immunity and clotting (Б9.2к). Б9.2и is the only objective in grades 7-9 that names a
+  cardiovascular disease, and it is exactly the subject of this lesson.
+  There is no coded objective on stroke, on treatment (catheter, stent) or on calling an ambulance in the biology programme;
+  stroke and first aid belong to the separate subject «Эрүүл мэнд» (Health), whose programme codes were NOT read.
+- Evidence, cross-check with the 2019 learning guide (D3; flipbook pages 1-50 only): the guide uses the same code scheme
+  (it lists Б8.2а-л, Б8.3а-и, Б8.4а-б for grade VIII) and its columns are «Код / Суралцахуйн зорилт / Сурах үйл ажиллагаа /
+  Хэрэглэгдэхүүн / Багшийн санамж». Grade VII teacher note: «Зүрхний дотоод бүтцийг дараагийн ангид судлах тул нарийвчлан
+  задлах шаардлагагүй.» Grade VIII: dissect an animal heart, and «Артерийн судсаар өндөр даралт бүхий цус, венийн судсаар
+  бага даралттай цус урсдаг болохыг» ... Grade IX (first lines only): key terms «зүрхний булчинлаг хана, зүрхний тасалгаа,
+  хавхлага, зүрхний титэм судас». The guide's rows for Б9.2и and Б9.2к were not retrievable.
+- When in the year (inference, medium-low confidence): no official yearly plan with dates was found. Two indirect signs:
+  (a) the grade 9 textbook order is 2.1 cell size and meiosis, 2.2 nutrition, 2.3 aerobic respiration, 2.4.1 heart function
+  (p. 43), 2.4.2 coronary disease (p. 52), 2.4.3 blood transport (p. 57), then regulation, skin, blood glucose, plants -
+  pp. 43-66 of the book, i.e. roughly the middle of the year; (b) the Ministry's televised grade 9 biology lessons in the
+  2020-2021 school year reached «Аэроб амьсгал» on 2020-12-09 and «Зүрхний бүтэц, үйл ажиллагаа» on 2020-12-15
+  (https://econtent.edu.mn/lessons/EBS/9rangi/biology/2956). If a school follows the textbook order, Б9.2з-к fall in
+  mid-December to January, around the end of the first half-year. Caveats: 2020-2021 was a COVID tele-lesson year; schools
+  set their own unit plans; the school-year structure has since changed (D9, unverified).
+  For grade 8 the textbook puts 2.7-2.9 (heart, vessels, circulation) on pp. 35-47 of chapter II, also mid-year; no date
+  evidence was found.
+- Source: D2 pages listed above; D3 https://pubhtml5.com/duxm/glhv/basic/ ; D4, D5, D7 (all accessed 2026-12-03).
+- Claim type: documented (codes and wording, as returned by the fetch tool from the text layer); opinion / inference
+  (timing in the school year).
+- How sure: HIGH that the codes exist with this meaning (three independent witnesses: assessment book, learning guide for
+  grades VII-VIII, and the grade 9 textbook's section title «2.4.2. Зүрхний титэм судас нарийсах өвчний шалтгаан», which was
+  read by eye and matches Б9.2и word for word in its key phrase). MEDIUM on the exact spelling and punctuation of each code
+  line (tool-returned text, not page images). LOW-MEDIUM on the timing.
 
 ### Q3 What the textbooks cover; in / extends / beyond the curriculum
 
-PENDING
+- Answer: The grade 9 biology textbook covers almost the whole story line of the lesson in sections 2.4.1-2.4.3
+  (pp. 43-63): heart function and cycle, coronary arteries (about 3 mm wide), fat building up in the artery wall over the
+  ages 10-50, the white cell following cholesterol into the wall, the deposit breaking open, platelets and a clot (thrombus),
+  an embolus, death of heart muscle (infarction), risk factors and prevention; then blood composition, the shape and job of
+  red cells, phagocytes, lymphocytes, platelets, and fibrinogen turning into a fibrin mesh that traps red cells. The grade 9
+  Health textbook adds heart attack and stroke from tobacco and alcohol. What the textbooks do NOT contain: the endothelium
+  by name, LDL, monocytes / macrophages / foam cells by name, the fibrous cap, flow physics (cell-free layer, margination,
+  rolling), and any treatment (catheter, balloon, stent, clot-dissolving drugs, the 103 emergency number in the pages read).
+- Evidence (pages read by eye; full quotations in Appendix A):
+
+| Topic | Where the textbook covers it | Depth |
+|---|---|---|
+| Blood composition (plasma, red cells, white cells, platelets) | Bio IX pp. 57-60 (table 2.4.3.1; sweets model of blood p. 60) | Full; the two percentage tables on pp. 58 and 60 contradict each other (Appendix A) |
+| Red cell shape and function, haemoglobin | Bio IX pp. 59-60: no nucleus, biconcave disc, about 4 months' life | Full |
+| White cells: phagocytes, lymphocytes, antibodies; leaving the vessel by squeezing through gaps in the capillary wall | Bio IX pp. 61-63 | Full for phagocyte / lymphocyte; the names neutrophil, monocyte, macrophage are absent |
+| Clotting: platelets, fibrinogen -> fibrin mesh trapping red cells | Bio IX pp. 62-63 (figure 2.4.3.7) | Full, as wound healing |
+| Arteries, veins, capillaries: three wall layers, lumen, smooth muscle, valves | Bio VIII pp. 40-43 (figure 2.8.3) | Full; inner layer described as covering + connective tissue, not named endothelium |
+| Blood speed in aorta / artery / capillary; pressure higher in arteries | Bio VIII p. 43 | Qualitative chart (500 / 50 / 0.5, no unit printed) |
+| Heart structure; dissection of a sheep heart | Bio VIII pp. 35-39 (pp. 36-37 read) | Full |
+| Systemic and pulmonary circulation | Bio VIII pp. 44-47 (contents only; pages not read) | - |
+| Cardiac cycle, systole / diastole, pacemaker, pulse at the wrist, exercise experiment | Bio IX pp. 43-51 (pp. 43, 44, 46, 48, 50 read) | Full |
+| The heart's own blood supply (coronary arteries) | Bio IX pp. 52-54 (figures «Зүрхний титэм судаснууд», 2.4.2.1) | Full |
+| Atherosclerosis | Bio IX pp. 54-55: «судасны хатуурал-атеросклероз», figure of narrowing at ages 10-50 | Simplified |
+| Heart attack, angina, heart failure, embolus | Bio IX pp. 54-56; Health IX p. 48 | Simplified |
+| Stroke | Health IX pp. 47-48 («цус харвалт»); Bio IX p. 55 mentions the carotid artery supplying the brain | One sentence |
+| Risk factors and prevention | Bio IX p. 53 (table), p. 56 (list); Health IX 1.2, 2.1, 2.4, 4.1 | Full |
+| Blood pressure as a measured quantity (mmHg, measuring it) | NOT in the pages read; «цусны даралт» is used as a word (Bio VIII p. 43; Bio IX pp. 48, 55, 56) | Unknown - unread pages |
+
+  Mapping of the lesson concept (docs/CONCEPT.md) to the curriculum:
+
+| Lesson idea | Verdict | Basis |
+|---|---|---|
+| Red cells are biconcave discs without a nucleus; platelets are small cell fragments; white cells are few and larger | IN | Bio IX pp. 58-60; Б9.2к; Б7.2ж |
+| Coronary arteries feed the heart muscle; a blocked one kills muscle | IN | Bio IX pp. 52-56; Б9.2и, criterion level I-III |
+| Plaque grows over decades from fat / cholesterol in the wall | IN | Bio IX p. 54 figure (10-50 years), p. 55 |
+| A white cell goes after the cholesterol and the result is inflammation | IN (simplified) | Bio IX p. 55. The textbook has the white cell but not its names |
+| Risk factors: cholesterol and fat, salt, alcohol and tobacco, inactivity, obesity, stress, heredity | IN | Bio IX p. 53 table; Health IX |
+| Plaque breaks open -> platelets -> clot blocks the artery | IN | Bio IX p. 55; Health IX p. 48 |
+| Fibrin threads trap red cells | IN | Bio IX pp. 62-63 (taught for wounds; the lesson transfers it to the artery) |
+| Prevention choices (two life paths) | IN | Б9.2и second half; criterion level III |
+| Reading numbers about coronary disease and showing them as a graph | IN (level IV of the Б9.2и criterion) | Assessment book printed p. 45 |
+| Pulse at the wrist artery | IN | Bio IX p. 50; links to the catheter entry point |
+| Artery wall layers, smooth muscle, lumen | IN (grade 8) | Bio VIII p. 42 |
+| Laminar flow, faster in the centre; red cells in the centre, cell-free layer at the wall; platelets pushed to the wall | EXTENDS | Not in the pages read. Grade 8 only compares speeds between vessel types |
+| White cells rolling along the wall, sticking, squeezing through | EXTENDS | Bio IX p. 63 has only the squeezing-through at capillaries |
+| Coronary arteries fill mainly in diastole | EXTENDS | Systole / diastole are taught (Bio IX p. 48); the coronary filling point is not in the pages read |
+| Magnification dial and honest scale (µm) | EXTENDS | Microscopy is Б7.2ж; scale ratios are a science-skills extension |
+| Endothelium as a named cell layer; LDL and oxidised LDL | BEYOND | Not in the pages read |
+| Monocyte -> macrophage -> foam cell | BEYOND (names); the event itself is IN | Textbook says «цагаан эс» and «фагоцит» only |
+| Fibrous cap, lipid core, vulnerable plaque, calcification | BEYOND | Textbook says the inflammation has a «хатуу давхарга» and bursts |
+| Platelet shape change, von Willebrand factor, collagen | BEYOND | Textbook: platelets «идэвхижнэ» and stick (figure 2.4.3.7) |
+| Catheter through the wrist, balloon, stent; aspirin; clot-dissolving drugs | BEYOND | No treatment in the pages read |
+| Scar instead of regrown muscle; "time is muscle" | BEYOND, and in tension with the textbook's «20 минутын дотор» sentence (Bio IX p. 56) | Needs biomedical review |
+| Call 103 | NOT FOUND in the pages read | Health IX chapter VI (first aid, p. 79 on) was not read |
+
+- Source: «Биологи IX» https://econtent.edu.mn/pages/more.php?id=318 ; «Биологи VIII» https://econtent.edu.mn/pages/more.php?id=304 ;
+  «Эрүүл мэнд IX» https://econtent.edu.mn/pages/more.php?id=410 (all accessed 2026-12-03).
+- Claim type: documented (pages read by eye). Every "not in the textbook" verdict is limited to the pages read: Bio IX
+  pp. 45, 47, 49, 51, 64-66, Bio VIII pp. 35, 38, 39, 44-47 and most of Health IX were not read, and the grade 8 Health
+  textbook was not opened.
+- Textbook statements the lesson should NOT copy without biomedical review (the textbook is the authority for terms, not
+  for these numbers): the 20-minute rescue window (Bio IX p. 56); salt «1,5- 2 грамм» a day (p. 56); plasma 40-48 % /
+  formed elements 52-60 % (p. 58, contradicted on p. 60); «карбоксигемоглобин» used for the carbon-dioxide form of
+  haemoglobin (pp. 57, 59; also in the assessment criteria); platelets called «бүлэгнүүлэх факторууд» (p. 55); cholesterol
+  described as damaging the wall and the white cell as trying to "detach" it (p. 55).
 
 ### Q4 Term list
 
-PENDING
+- Answer: Of the 40 requested terms, 32 were seen in an official source (31 in the Ministry textbooks or the assessment
+  book, 1 only in the national health-statistics bulletin); 2 exist in the textbooks only as a description, not as the named
+  concept (endothelium, plaque); 2 were seen only on one private hospital's patient page (stent, balloon); 4 were not found in
+  any opened Mongolian source (neutrophil, monocyte, macrophage, catheter). Nothing below is this agent's translation: a
+  cell that says NOT FOUND stays empty until a Mongolian biology teacher or physician fills it.
+- Evidence: the table. "Bio IX p. N" = «Биологи IX» (2019), "Bio VIII" = «Биологи VIII», "Health IX" = «Эрүүл мэнд IX» (2019),
+  all read by eye on the Ministry e-textbook site (URLs in Q1; quotations in Appendix A). "AB" = assessment-criteria book
+  2021 (text layer). "Intermed" = patient leaflet «Титэм судсан дотуурх эмчилгээ хийлгэсний дараах зөвлөмж» of a private
+  hospital, https://www.intermed.mn/1010930/ (phrases as returned by the fetch tool; clinical usage, NOT an official
+  term source). "HDC" = Center for Health Development bulletin 2024 (Q5, H1). All accessed 2026-12-03.
+
+| # | English | Mongolian term as printed | Source | Alternatives seen (textbook / everyday / clinical) | Flag |
+|---|---|---|---|---|---|
+| T-01 | blood | «цус» | Bio IX pp. 57-58 | - | sourced |
+| T-02 | plasma | «сийвэн»; «цусны сийвэн» | Bio IX pp. 57, 58, 62 | - | sourced |
+| T-03 | red blood cell | «улаан эс»; «цусны улаан эс» | Bio IX pp. 58-59 (figure 2.4.3.1 «Цусны улаан эс») | «эритроцит» not seen in the pages read | sourced |
+| T-04 | white blood cell | «цагаан эс»; «цусны цагаан эс» | Bio IX pp. 58, 61 | «лейкоцит» not seen in the pages read | sourced |
+| T-05 | neutrophil | NOT FOUND | - | The textbook's functional word is «фагоцит» (Bio IX pp. 57, 61) | not found - needs a Mongolian teacher / physician |
+| T-06 | monocyte | NOT FOUND | - | as T-05 | not found - needs a Mongolian teacher / physician |
+| T-07 | lymphocyte | «лимфоцит» | Bio IX pp. 57, 61 | - | sourced |
+| T-08 | macrophage | NOT FOUND | - | Textbook: «фагоцит», «фагоцитоз»; the plaque passage says only «цагаан эс» (Bio IX p. 55) | not found - needs a Mongolian teacher / physician |
+| T-09 | platelet | «ялтас» | Bio IX pp. 58, 62 (figure 2.4.3.6 «Ялтас»); AB p. 45 «ялтас эс» | «тромбоцит» and «цусны бүлэгнэлтийн эс» (Bio IX p. 55) | sourced; use «ялтас», mention «тромбоцит» once |
+| T-10 | haemoglobin | «гемоглобин» | Bio IX pp. 57-59 | «оксигемоглобин» (p. 57) | sourced |
+| T-11 | oxygen | «хүчилтөрөгч» | Bio IX pp. 52, 57 | - | sourced |
+| T-12 | artery | «артери»; «артерийн судас» | Bio VIII p. 40; AB (Б8.2ж) | «артер» (spelling in Bio VIII p. 40 heading); native synonym «тараагуур судас» (Bio VIII pp. 40, 42) | sourced; spelling varies inside the textbook |
+| T-13 | vein | «вен»; «венийн судас» | Bio VIII p. 40; AB (Б8.2ж) | native synonym «хураагуур судас» (Bio VIII p. 42) | sourced |
+| T-14 | capillary | «хялгасан судас» | Bio VIII p. 40; AB (Б8.2ж) | - | sourced |
+| T-15 | coronary artery | «зүрхний титэм судас»; «титэм судас» | Bio IX pp. 52-54; AB (Б9.2и) | «артерийн титэм судас» (Bio IX p. 53) | sourced |
+| T-16 | heart | «зүрх» | Bio IX p. 52; AB | - | sourced |
+| T-17 | heart muscle | «зүрхний булчин» | Bio IX pp. 48, 55; Health IX p. 48 | «булчинлаг хана» for the muscular wall (Bio IX p. 44; Bio VIII p. 37) | sourced |
+| T-18 | aorta | «гол судас буюу аорт»; «аорт» | Bio VIII pp. 37, 40 | «гол судас» alone (Bio IX p. 54) | sourced |
+| T-19 | blood vessel wall | «судасны хана» | Bio VIII p. 42; Bio IX p. 55 | «артерийн судасны хана» | sourced |
+| T-20 | endothelium / inner lining | inner lining: «дотор давхраа»; «дотоод давхарга» | Bio VIII p. 42 (table and figure 2.8.3) | «судасны дотор хана» (Health IX p. 48). The word «эндотел» was NOT seen in any opened Mongolian source | inner lining sourced; "endothelium" as a named layer: not found - needs a Mongolian teacher / physician |
+| T-21 | blood flow | «цусны урсгал» | Bio IX p. 55 | «цусны урсах хурд» = speed of flow (Bio VIII p. 43); «урсгалын хурд» (AB p. 36) | sourced |
+| T-22 | blood pressure | «цусны даралт» | Bio VIII p. 43; Bio IX pp. 48, 55 | «даралт» alone in everyday and hospital usage (Intermed) | sourced |
+| T-23 | pulse | «судасны цохилт» | Bio IX p. 50; AB (Б7.2е) | «зүрхний цохилт» = heartbeat (Bio IX p. 46) | sourced |
+| T-24 | cholesterol | «холестерин» | Bio IX p. 53; Health IX p. 48 | «холестрин» (Bio IX p. 55; Intermed) | sourced; two spellings - a teacher must choose |
+| T-25 | fat / lipid | «өөх тос» | Bio IX pp. 53, 55 | «липид» not seen in the pages read | sourced for "fat"; "lipid" not found |
+| T-26 | plaque | no single term. Descriptions: «өөхний хуримтлал бүхий үрэвсэл», «холестрин бүхий үрэвсэл»; «холестерины бөөгнөрөл» | Bio IX p. 55 (text and figure 2.4.2.2); Health IX p. 48 | The clinical word «товруу» was NOT seen in any opened authoritative source; Intermed says only «бөглөрсөн эсвэл нарийссан судас» | description sourced; a one-word term: not found - needs a Mongolian teacher / physician |
+| T-27 | atherosclerosis | «судасны хатуурал-атеросклероз»; «артерийн судасны хатуурал-атеросклероз» | Bio IX pp. 52, 54 | short forms «судасны хатуурал», «атеросклероз» (p. 54 caption) | sourced |
+| T-28 | inflammation | «үрэвсэл» | Bio IX p. 55 | - | sourced (note: the textbook uses this word for the plaque itself) |
+| T-29 | blood clot / thrombus | «цусны бүлэн-тромб»; «тромб буюу цусны бүлэн» | Bio IX pp. 52, 55 | «цусны бүлэн» (Health IX p. 48); «бүлэн» (Intermed); «тромбо» (figure label p. 55); fragment = «эмбол» | sourced |
+| T-30 | clotting | «цус бүлэгнэх»; «бүлэгнэлт» | Bio IX pp. 55, 62-63 | - | sourced |
+| T-31 | fibrin | «фибрин» (from «фибриноген») | Bio IX pp. 57, 62-63 | «фибриний утаслагийн сүлжээ» = fibrin mesh (p. 62) | sourced |
+| T-32 | heart attack / myocardial infarction | «зүрхний шигдээс»; «зүрхний шигдээс-инфаркт» | Bio IX pp. 52, 54, 56; Health IX pp. 47-48 | «зүрхний булчингийн үхжил буюу зүрхний шигдээс» (Bio IX p. 54) | sourced |
+| T-33 | stroke | «цус харвалт» | Health IX pp. 47-48 | «тархины харвалт» seen only in a news headline (search result title, not opened) | sourced (Health textbook; not in the biology pages read) |
+| T-34 | risk factor | «эрсдэлт хүчин зүйл» | Bio IX p. 53; Health IX p. 8 | - | sourced |
+| T-35 | smoking | «тамхины хэрэглээ»; «архи, тамхины хэрэглээ» | Bio IX p. 53; Health IX p. 47 | «тамхинаас татгалзах» = giving up (Bio IX p. 56); the verb phrase for "to smoke" was not recorded from a read page | noun sourced; verb form needs a teacher |
+| T-36 | high blood pressure | «артерийн даралт ихсэх» | Health IX p. 47 | «цусны даралт ихсэх» (Bio IX p. 55); clinical «артерийн гипертензи» (HDC) | sourced |
+| T-37 | diabetes | «чихрийн шижин» | HDC bulletin 2024 (official statistics body) | The textbook passage (Bio IX 2.4.6, p. 75 on) was not read | sourced, but not from a textbook page - confirm against Bio IX pp. 75-78 |
+| T-38 | catheter | NOT FOUND | - | Intermed describes it without the word: «урт уян гуурс» | not found - needs a Mongolian physician |
+| T-39 | stent | «стент буюу тэлэгч» | Intermed (private hospital leaflet, clinical usage) | not in any textbook page read | clinical usage only - needs a Mongolian physician |
+| T-40 | balloon (angioplasty) | «баллон» (in «тэлэгддэг баллоноор тэлж») | Intermed (as T-39) | «бөмбөлөг» was NOT seen in an opened source | clinical usage only - needs a Mongolian physician |
+
+  Further textbook terms the script will probably need (all read by eye):
+
+| English | Mongolian as printed | Source |
+|---|---|---|
+| narrowing / blockage of the coronary artery | «титэм судасны нарийсал»; «титэм судасны бөглөрөл» | Bio IX p. 54 (figure 2.4.2.1); Health IX p. 48 |
+| coronary artery disease (name of the objective) | «зүрхний титэм судас нарийсах өвчин» | Bio IX p. 52; AB (Б9.2и) |
+| death of tissue | «үхжил» | Bio IX pp. 54, 56; Health IX p. 48 |
+| angina | «бах» | Bio IX p. 55 |
+| heart failure | «зүрхний дутагдал» | Bio IX pp. 52, 56 |
+| embolus | «эмбол» | Bio IX pp. 52, 55 |
+| phagocyte; phagocytosis | «фагоцит»; «фагоцитоз» | Bio IX pp. 57, 61 |
+| lumen; smooth muscle | «люмен»; «гөлгөр булчин» | Bio VIII p. 42 |
+| systole; diastole | «систол»; «диастол» | Bio IX pp. 43, 48 |
+| ventricle; atrium; valve | «ховдол»; «тосгуур»; «хавхлаг» (also printed «хавхлага», «хавхалга») | Bio IX p. 44; Bio VIII pp. 36-37; AB |
+| salt intake; inactivity; obesity; stress | «давсны хэрэглээ»; «хөдөлгөөний хомсдол»; «таргалалт»; «бухимдал (стресс)» | Bio IX p. 53 |
+| heredity | «удамшил» (in «удамшлын өвчин») | Bio IX p. 53; AB p. 45 |
+| noncommunicable disease | «халдварт бус өвчин» | Health IX p. 8 |
+| large / small circulation | «цусны их, бага эргэлт» | Bio VIII contents; AB (Б8.2з) |
+
+- Source: as given per row.
+- Claim type: documented (textbook rows read by eye; AB rows from the text layer; Intermed rows as returned by the fetch
+  tool).
+- Limits: "not seen" always means "not on the pages read" (list in Q3). The words «эритроцит», «лейкоцит», «макрофаг»,
+  «моноцит», «нейтрофил», «эндотел», «товруу», «катетер», «бөмбөлөг» are deliberately NOT offered as answers here: they
+  were not seen in an opened authoritative source during this investigation.
 
 ### Q5 Mongolian health context
 
-PENDING
+- Answer: Cardiovascular disease is the leading cause of death in Mongolia and accounts for roughly one third of all
+  deaths (about 5,500-6,000 of about 18,000 deaths a year). Among adults aged 15-69 (2019) about a quarter smoke (44 % of men),
+  about a quarter have raised blood pressure, half are overweight, and mean salt intake is about 10.5 g a day, twice the WHO
+  limit. Among school students aged 13-15 (2019), 14 % currently use some tobacco product and 43 % are exposed to tobacco smoke
+  at home. An exact, primary-source figure for ischaemic heart disease deaths and for the 2024 cardiovascular share was NOT
+  obtained (the official yearbook PDF is too large for this agent's fetch tool); see Open questions.
+- Evidence (every row: year, source, how it was read):
+
+| # | Indicator | Value | Year | Source | How read |
+|---|---|---|---|---|---|
+| H1 | All deaths registered in Mongolia | 18,113 (17,533 in 2023); 63.5 % male | 2024 | Эрүүл мэндийн хөгжлийн төв (Center for Health Development), «Эрүүл мэндийн статистикийн мэдээлэл, 2024 оны жилийн эцсийн байдлаар», 2025-01-07, pp. 5, 18: https://hdc.gov.mn/media/uploads/2025_01/3fff761ca693416eac608b5f5e22d874.pdf | PDF opened and read directly (2026-12-03). This bulletin has NO cause-of-death table for cardiovascular disease |
+| H2 | Cardiovascular disease as cause of death | "first leading cause", "approximately 5,500 to 6,000 deaths each year", "over one-third" of about 18,000 annual deaths | stated for recent years; the article cites the National Statistics Office, 2024 | Dangaa B. et al., "Distribution of 10-year cardiovascular disease risk levels in Mongolia", Frontiers in Public Health, 2025: https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2025.1412262/full | Article page opened through the fetch tool (2026-12-03). Secondary: the NSO table itself was not opened |
+| H3 | Cardiovascular deaths per 10,000 population | 20.3 (2022), 17.1 (2023), 16.91 (2024); 5,789 deaths in 2024 | 2022-2024 | reported by the search tool from compilations of the official «Эрүүл мэндийн үзүүлэлт 2024» (https://hdc.gov.mn/media/files/emu2024.pdf) | SEARCH SUMMARY ONLY - the yearbook PDF exceeds the fetch size limit and was not opened. 5,789 / 18,113 = 32.0 % (own arithmetic). Do not show to students before someone opens the yearbook |
+| H4 | Share of all deaths due to noncommunicable diseases | "77 per cent of all deaths are due to NCDs" | cites UN task-force missions of 2015-2016 | WHO Mongolia news release, 29 June 2020: https://www.who.int/mongolia/news/detail/29-06-2020-mongolia-completes-its-4th-round-of-steps-survey-on-the-prevalence-of-ncd-risk-factors | Page opened through the fetch tool |
+| H5 | Adults who currently smoke tobacco | 24.2 % (men 43.7 %, women 5.0 %); daily smokers 21.6 % | 2019, ages 15-69, n = 6,654 | WHO / National Center for Public Health, Mongolia STEPS Survey 2019, brief summary: https://cdn.who.int/media/docs/default-source/ncds/ncd-surveillance/data-reporting/mongolia/mongolia-steps-survey---2019_brief-summary_english.pdf | PDF text read through a reader proxy by the fetch tool (2026-12-03); not seen by eye |
+| H6 | Raised blood pressure (SBP >= 140 and/or DBP >= 90 mmHg or on medication) | 23.6 % (men 25.2 %, women 22.1 %) | 2019, ages 15-69 | same STEPS 2019 brief | same |
+| H7 | Mean salt intake per day | 10.5 g (men 11.9 g, women 9.0 g) | 2019, ages 15-69 | same STEPS 2019 brief | same. WHO's recommendation for adults is less than 5 g of salt a day (WHO fact sheet "Salt reduction" - not re-opened in this session; add the URL in the fact-check) |
+| H8 | Overweight or obese (BMI >= 25) | 49.4 %; obese (BMI >= 30) 18.5 % | 2019, ages 15-69 | same STEPS 2019 brief | same |
+| H9 | Insufficient physical activity | 21.9 % | 2019, ages 15-69 | same STEPS 2019 brief | same. NOTE: a peer-reviewed trend paper (PubMed 37593513) is summarised by the search tool as "low physical activity ... 28.4 %" in 2019 - a different definition or a conflict; unresolved |
+| H10 | Raised fasting blood glucose or on diabetes medication | 8.3 % | 2019 | same STEPS 2019 brief | same |
+| H11 | Raised total cholesterol (>= 5.0 mmol/L or on medication) | 27.8 % | 2019 | same STEPS 2019 brief | same |
+| H12 | Adults with three or more of the five common risk factors; with none | 30.8 %; 3.9 % | 2019, ages 15-69 | same STEPS 2019 brief | same |
+| H13 | Students aged 13-15 who currently use any tobacco product | 14.0 % (boys 21.0 %, girls 6.9 %) | 2019, grades 7-9, 3,630 students aged 13-15, response rate 92.1 % | Global Youth Tobacco Survey, Fact Sheet Mongolia 2019 (National Center for Public Health, WHO, CDC): https://extranet.who.int/ncdsmicrodata/index.php/catalog/907/download/6396 | PDF opened and read directly (2026-12-03) |
+| H14 | Students aged 13-15 who currently smoke cigarettes; use e-cigarettes | 4.8 % (boys 8.5 %, girls 1.2 %); 3.5 % | 2019 | same GYTS fact sheet | read directly |
+| H15 | Students aged 13-15 exposed to tobacco smoke at home | 42.9 % | 2019 | same GYTS fact sheet | read directly |
+| H16 | Students taught in school about the dangers of tobacco in the past 12 months | 48.9 % | 2019 | same GYTS fact sheet | read directly |
+
+- Source: as listed per row (all accessed 2026-12-03).
+- Claim type: documented (H1, H13-H16 read directly from the primary PDF; H2, H4-H12 read through the fetch tool's text
+  extraction); H3 is unverified (search summary).
+- Not found: an official, opened figure for ischaemic heart disease (or acute myocardial infarction) deaths in Mongolia; the
+  2024 cause-of-death table; adolescent blood-pressure, salt-intake or overweight prevalence (the Global School-based Student
+  Health Survey for Mongolia was not searched for in this session).
+- Textbook cross-check: the grade 9 biology book tells students to cut salt to «1,5- 2 грамм» a day (p. 56) while the
+  national survey measures 10.5 g and WHO's limit is 5 g. The lesson must not repeat the textbook number without
+  biomedical review.
 
 ### Q6 Where one 45-minute lesson fits
 
@@ -83,4 +379,201 @@ PENDING
 
 ## Appendix
 
-PENDING
+### A. Raw evidence log (written as found, before the per-question sections were finished)
+
+How textbook pages were read: the Ministry e-textbook site serves each page as a JPG. Grade 9 biology:
+`https://econtent.edu.mn/content/9rangi/biology/pages/biology-318-<n>.jpg` (n = printed page number; reader page
+`https://econtent.edu.mn/pages/more.php?id=318`). Each image was fetched and then read BY EYE by this agent (no OCR).
+"eye" below means exactly that.
+
+«Биологи IX» (econtent id 318), contents page (image 3, eye): Бүлэг 2 «Амьд биеийн бүтэц, амьдралын үйл ажиллагаа» p. 18;
+2.4 «Хүний биед бодис зөөвөрлөгдөх ба зохицуулга» p. 43; 2.4.1 «Зүрхний үйл ажиллагаа» p. 43; 2.4.2 «Зүрхний титэм судас
+нарийсах өвчний шалтгаан» p. 52; 2.4.3 «Цусны зөөвөрлөх үүрэг» p. 57; 2.4.4 «Зохицуулга ба хяналт» p. 67; 2.4.5 «Арьсны
+бүтэц, үүрэг» p. 71; 2.4.6 «Глюкагон ба инсулин ...» p. 75. Before it: 2.1 cell size and meiosis (p. 19), 2.2 nutrition
+(p. 24), 2.3 «Амьсгал» / 2.3.1 aerobic respiration (p. 41). After it: 2.5 plant nutrition (p. 79).
+
+p. 52 (eye): heading «2.4.2. Зүрхний титэм судас нарийсах өвчний шалтгаан». «Түлхүүр үг: Зүрхний титэм судас, артерийн
+судасны хатуурал-атеросклероз, зүрхний шигдээс-инфаркт, зүрхний дутагдал, цусны бүлэн-тромб, бүлэгнэсэн тромбоос тасарсан
+жижиг хэлтэрхий-эмбол». Даалгавар 1: «Зүрхний титэм судас гэж юу вэ? Ямар үүрэгтэй вэ?» ... Figure caption «Зүрхний титэм
+судаснууд». Text: «Зүрх яг л бусад булчингуудтай адил их ачаалалтай ажиллахын хэрээр хүчилтөрөгч маш их шаарддаг.»
+
+p. 53 (eye): «3 мм орчим өргөнтэй зүрхний баруун, зүүн, зүүн тойрох артерийн титэм судас ...». Даалгавар 3: «Зүрхний титэм
+судас нарийсах өвчний үед хүнд ямар сөрөг нөлөө илрэх вэ?» / «Зүрхний титэм судас бөглөрөх өвчний үед ...». Table
+«Эрсдэлт хүчин зүйлүүд», columns «Эрсдэлт хүчин зүйл | Зүрхний титэм судасны нарийсал | Зүрхний шигдээс | Зүрхний дутагдал»;
+rows «Цусан дахь холестерин, өөх тосны хэмжээ нэмэгдэх», «Давсны хэрэглээ», «Архи, тамхины хэрэглээ», «Хөдөлгөөний
+хомсдол», «Таргалалт», «Бухимдал (стресс)», «Зүрхний титэм судасны бөглөрөл», «Зүрхний хавхлагийн гэмтэл», «Удамшлын өвчин»,
+«Хэрхэн урьдчилан сэргийлэх вэ?». Даалгавар 4: observe the eating habits of 4-5 people; «Монгол хүний хооллох хэв маягийн
+давуу, сул тал юу вэ?».
+
+p. 54 (eye): figure of an artery narrowing with labels «10 нас, 20 нас, 30 нас, 40 нас, 50 нас», caption «Судасны хатуурал
+ба атеросклероз». Task Г: collect data on coronary disease in the world and in Mongolia and compare. Heading «Зүрхний титэм
+судасны өвчин үүсэх шалтгаан, эрсдэлт хүчин зүйлүүд». Text: «Хүний зүрх нь өдөрт 100,000 удаа цохилж байдаг. ... хүний зүрх
+минутад 72 удаа цохилдог.» ... «Титэм судас нь гол судаснаас эх авч зүрхний гадна талаар байрлах ба зүрхийг шим тэжээл,
+хүчилтөрөгчөөр хангах үүрэгтэй судас юм.» ... «Титэм судасны өвчин нь хэмнэл алдагдал, зүрхний булчингийн үхжил буюу
+зүрхний шигдээс, зүрхний дутагдал, гэнэт нас барах шалтгаан болдог. Гол шалтгаан нь судасны хатуурал-атеросклероз юм.»
+Figure 2.4.2.1 «Зүрхний титэм судас» with labels «Эрүүл титэм судас», «Титэм судасны нарийсал», «Титэм судасны бөглөрөл».
+
+p. 55 (eye): «Судасны хатуурал нь артерийн судасны хананд өөх тос хуримтлагдаж, судас нарийсан уян чанараа алдсанаас үүсдэг.»
+«Зүрхний булчинд цус дутагдахад цээжээр хатгуулж өвддөг. Энэ өвдөлтийг бах гэнэ.» Affected vessels listed: «гол судас»,
+«зүрхний титэм судас», «тархийг цусаар хангадаг гүрээний судас», «бөөрний судас», «хөлийн судсыг». «... өөхний эсүүд судасны
+хананд их хэмжээгээр хуримтлагдсанаар цусны урсгалыг боогдуулна. Цусанд улаан эс, цагаан эс, ялтас зэрэг цусны үндсэн
+эсүүдээс гадна хоол хүнснээс дамжсан холестрин агуулагддаг. Холестрин нь цусаар урсаж байхдаа судасны ханыг маш жижиг
+хэмжээгээр гэмтээж хуримтлагддаг.» «Энэ үед цагаан эс холестриныг судасны хананаас салгахын тулд хойноос нь очиж сууна.
+Цагаан эс болон холестрин нь судасны ханан дээр хатуу давхарга бүхий үрэвсэл үүсгэдэг.» «Өөхний хуримтлал бүхий үрэвсэл
+томрох тусам цусны урсгалд хүндрэл учруулж эхэлнэ. Цусны судсан дээрх үрэвсэл нь цусны даралт ихсэх үед, эсвэл өөрөө
+аяндаа хагардаг. Цусаар тарсан үрэвслийн хэсгүүдийг цусны бүлэгнэлтийн эс барьж аван улмаар бүлэгнэлт үүсдэг. ... Үүнийг
+тромб буюу цусны бүлэн гэж нэрлэдэг. Бүлэгнүүлэх факторуудыг тромбоцитууд гэнэ.» «Бүлэгнэсэн тромбууд салж жижиг хэлтэрхий
+эмболийг үүсгэж болно.» Figure 2.4.2.2 «Зүрхний шигдээс өвчин үүсэх шалтгаан», labels «Холестрин бүхий үрэвсэл», «Эмбол»,
+«Тромбо». NOTE: the book spells the word both «холестерин» (p. 53 table) and «холестрин» (p. 55).
+
+p. 56 (eye): «... зүрх рүү очих хүчилтөрөгч хаагдсанаас түүний аль нэг хэсэгт үхжил үүсэн зүрхний шигдээс болно.»
+«Тромбууд улмаар эмболууд үүссэнээс 20 минутын дотор л хүн аврагдах боломжтой байдаг. Хэрэв 20 минутаас хэтэрвэл зүрхний
+шигдээсийн улмаас амь насаа алдах аюултай болно.» (TEXTBOOK CLAIM - needs biomedical review before any reuse.)
+«Зүрхний шигдээс нь зүрхний тодорхой хэсэг хүчилтөрөгч хүлээж аваагүйн улмаас үүсдэг бол зүрхний дутагдал нь зүрх хангалттай
+хэмжээний цусыг бие рүү шахаж чадаагүйн улмаас үүсдэг.» Prevention list: «Амьтны гаралтай, өөх тос ихтэй хоол хүнсний
+хэрэглээг багасгах»; «Хоногт хэрэглэх хоолны давсны хэмжээг 1,5- 2 грамм хүртэл багасгах» (TEXTBOOK NUMBER - WHO's figure is
+different, see Q5; needs biomedical review); «Биеийн жинг хэмжиж ... биеийн жингээ барих»; «Архи, тамхинаас татгалзах нь
+зүрх судасны өвчлөл, хорт хавдрын эрсдлээс өөрийгөө хамгаалах хамгийн сайн арга юм.»; «Тамхинд агуулагдах никотин бөөрний
+дээд булчирхайг хордуулж тэндээс ялгарах адреналины хэмжээг их болгоно. ... цусны судас нарийсан улмаар даралт ихэсдэг.»;
+«Дасгал хөдөлгөөн хийх, цэвэр агаарт явган алхах»; «Удамшлын буюу хамаатан саданд зүрхний шигдээсээр өвдсөн хүн байсан
+эсэхийг судлах».
+
+p. 57 (eye): heading «2.4.3. Цусны зөөвөрлөх үүрэг». «Түлхүүр үгс: Сийвэн, улаан эс, цагаан эс, ялтас, гемоглобин,
+оксигемоглобин, карбоксигемоглобин, фагоцит, фагоцитоз, лимфоцит, эсрэг бие, эсрэг төрөгч, фибриноген, фибрин, эдийн
+шингэн, тунгалаг, тунгалгийн зангилаа, тунгалгийн шингэн». Table «Цусаар зөөвөрлөгдөх бодис»: «Хүчилтөрөгч»,
+«Нүүрсхүчлийн хий», «Глюкоз».
+
+p. 58 (eye): «Хүснэгт 2.4.3.1 Цусны бүрэлдэхүүн хэсгүүдийн үүрэг»: «Сийвэн - Ус, түүнд ууссан олон бодисын уусмал»
+(functions include «Цус бүлэгнэхэд шаардлагатай бодис зөөвөрлөх», «Эсрэг бие зөөвөрлөх»); «Улаан эс - Гемоглобин агуулсан,
+бөөмгүй, хүнхэр диск - Хүчилтөрөгч зөөвөрлөх»; «Цагаан эс - Бөөм бүхий, төрөл бүрийн хэлбэртэй - Өвчин үүсгэгчийг залгиж,
+задлах (фагоцитоз); Эсрэг бие бий болгох»; «Ялтас - Бөөмгүй, эсийн жижиг хэсгүүд - Цус бүлэгнэхэд туслах». Task text:
+«Насанд хүрсэн хүний биеийн жингийн 6-8 хувийг (ойролцоогоор 5-6л) цус эзэлдэг.» Table «Цусны бүрэлдэхүүн»: «Сийвэн 40-48 %»
+(«Ус 90,5», «Уураг 8», «Бусад ууссан бодис 1,5»), «Дүрст элементүүд 52-60 %» («Улаан эс 96», «Цагаан эс 3», «Ялтас 1»).
+(TEXTBOOK NUMBERS - the plasma / formed-element split looks reversed against standard physiology; do not copy; biomedical
+review.)
+
+p. 59 (eye): «Улаан эсийн найрлага, бүтэц, үүрэгтэйгээ хэрхэн зохилддог вэ?» «Хавирга, сээр нуруу, мөчдийн ясны чөмгөнд
+улаан эсүүд үүсэж бий болдог.» «1 секундэд 2-3 сая (цагт 9 тэрбум) улаан эс үүсэн ...» «Улаан эс ойролцоогоор 4 сарын
+настай.» «Улаан эс бөөмгүй.» «Улаан эсүүд нь хоёр талаас нь хавчсан хүнхэр диск шиг хэлбэртэй.» «Гемоглобин нь төмөр
+агуулсан, улаан өнгийн уурагт нэгдэл ...» «оксигемоглобин», «карбоксигемоглобин» (here used for the CO2-carrying form).
+«Улаан эсийн хэмжээ жижиг байх нь түүнийг цусны хялгасан судасны нарийн хоолойгоор чөлөөтэй урсах боломж олгоно.»
+Figure 2.4.3.1 «Цусны улаан эс».
+
+p. 60 (eye): Figure 2.4.3.2 «Цусны улаан эсийн үүрэг» (labels «Улаан эс», «Гемоглобин», «Оксигемоглобин», «Уушгинаас нэвтэрч
+буй O2»). «Хөгширсөн улаан эсүүд элэг, дэлүү, ясны чөмгөнд очиж задардаг.» «Дадлага ажил 1. Цусны загвар хийх: Чихрэн цус»
+(a blood model made of sweets); its table gives «Цусанд эзлэх хувь»: 44 % (carries O2 and CO2 = red cells), 55 % (pale
+yellow solution = plasma), 0.5 % (larger than red cells, amoeba-shaped, eat old cells and germs = white cells), 0.5 % (small
+cell fragments that help clotting = platelets). NOTE: this table contradicts the 40-48 % / 52-60 % table on p. 58.
+
+p. 61 (eye): «Цусны цагаан эсүүд халдвартай хэрхэн тэмцдэг вэ?» «Цагаан эсүүд ясны чөмөг болон тунгалгийн зангилаанд
+үүсдэг.» «Цагаан эсүүд ихэвчлэн том, хэсэглэгдсэн бөөмтэй ба чөлөөтэй хөдөлж, цусны судсаар нэвтрэн гарч биеийн бүх
+хэсгүүдэд очдог.» «Фагоцитууд бол бүх биеэр аялан, өвчин үүсгэгчийг залгиж устгадаг цагаан эсүүд юм. Мөн гэмтсэн болон
+хөгширч үхсэн биеийн эсүүдийг устгаж цэвэрлэдэг.» ... «Энэ үзэгдлийг фагоцитоз гэнэ.» «Лимфоцитууд ...  эсрэг бие гэж
+нэрлэгдэх уургийн молекулыг үүсгэх ...». Figures 2.4.3.3 «Цагаан эсүүд», 2.4.3.4 «Фагоцитоз». The words нейтрофил,
+моноцит, макрофаг do NOT appear on pp. 57-62.
+
+p. 62 (eye): «Эсрэг бие», «эсрэгтөрөгч», Figure 2.4.3.5. Heading «Цус бүлэгнэхэд ямар эс оролцдог вэ?» «Ялтас нь бөөмгүй,
+эсийн жижиг хэсгүүд бөгөөд ясны улаан чөмгөнд үүсэж, цус бүлэгнэхэд оролцдог.» «Хэвийн үед цусны судас маш гөлгөр байдаг.
+Судас зүсэгдэхэд зүсэгдсэн хэсгээр ялтас нэвтрэн гарч, химийн бодис ялгаруулан, барзгар гадаргуу үүсгэдэг.» «Цусны
+сийвэнд фибриноген гэдэг уусдаг уураг агуулагддаг. Ялтас болон гэмтсэн эдүүдийн ялгаруулсан химийн бодисын үйлчилгээгээр
+фибриногенийг фибрин болгон хувиргах шат дараалсан химийн урвалууд явагддаг.» «Фибрин нь уусдаггүй ... Энэ нь гэмтсэн
+хэсэгт утаслаг тор үүсгэдэг. Фибриний утаслагийн сүлжээнд цусны улаан эс, ялтас орооцолдон цус бүлэгнэдэг.»
+Figure 2.4.3.6 «Ялтас».
+
+p. 63 (eye): Figure 2.4.3.7 «Цус бүлэгнэх бүдүүвч»: «Цусны судас гэмтэн цус гадагшлах» -> «Ялтас идэвхижнэ.» and «Цус
+бүлэгнүүлэх хүчин зүйлсийн нөлөөгөөр шат дараалсан урвалууд явагдана.» -> «Фибриноген (уусдаг)» -> («Энзим оролцоно») ->
+«Фибрин (уусдаггүй)» -> «Үл уусах фибрин нь утаслаг үүсгэн цусны эсүүдийг барьж тогтооно.» + «Ялтас нь өөр хоорондоо болон
+гэмтсэн гадаргуутай барьцалдан наалдана.» -> «(Цус бүлэгнэнэ)». Then «Эдийн шингэн яаж үүсдэг вэ?»: «Хялгасан судасны хана
+өөр хоорондоо нягт наалдаагүй ... завсартай байдаг. ... Мөн цагаан эсүүд энэ завсраар хэлбэрээ өөрчлөн шахагдан гардаг.
+Улаан эсийн хэмжээ энэ завсраас хамаагүй том ... нэвтэрч чаддаггүй.»
+
+p. 43 (eye): heading «2.4.1. Зүрхний үйл ажиллагаа». «Түлхүүр үгс: Зүрхний хэмт үйл ажиллагаа, пэйсмэйкер буюу синусын
+зангилаа, адреналин, зүрхний мөчлөг, систол, диастол, хоёр ба гурван хавтаст хавхлаг, тал саран хавхлаг».
+
+p. 44 (eye): concept box «Зүрхний бүтэц: 2 ховдол, 2 тосгуур бүхий 4 тасалгаа, 2 ба 3 хавтаст хавхлаг, тал саран хавхлаг,
+булчинлаг хана, цусны судас, титэм судас». Tasks: draw the internal structure; «цусны их, бага эргэлтийг тэмдэглэнэ үү».
+
+p. 46 (eye): «... хүний биеэр цус нэг чиглэлд урсдаг.» «Даалгавар 4. Зүрхний цохилтыг хэмжих нь» (heart rate of students at
+rest and after running, bar chart «Зүрхний цохилт», axis «Зүрхний цохилтын тоо \ 1 минутанд»).
+
+p. 48 (eye): «Тархины хүлээн авуур нь цусны даралт болон цусан дахь хүчилтөрөгч ба нүүрсхүчлийн хийн хэмжээг мэдэрч
+пэйсмэйкерт сэрэл дамжуулж байдаг.» «... зүрхний булчинг тохируулан агшаадаг.» «Хүснэгт 2.4.1.1. Зүрхний мөчлөгийн хугацаа»:
+«Тосгуурын агшилт-систол 0.1 секунд, сулралт-диастол 0.7 секунд; Ховдлын агшилт-систол 0.33 секунд, сулралт-диастол 0.47
+секунд; Ерөнхий амралтын үе 0.37 секунд; Зүрхний нэг мөчлөгийн хугацаа 0.8 секунд».
+
+p. 50 (eye): «Туршилт 1. Зүрхний цохилтын хурдад дасгал хөдөлгөөний нөлөөллийг илрүүлэх нь». «Зүрхний цохилтын хурдыг хэмжих
+арга бол судасны цохилтоо тоолох явдал юм. ... бугуйдаа байгаа артерийн судасны цохилохыг мэдрэх болно. Зүрх артерийн судас
+руу цусыг шахсаны үр дүнд энэ цохилт үүсдэг.» (the pulse is felt at the wrist artery - the same artery the lesson's Scene 4
+catheter enters).
+
+Pages of «Биологи IX» NOT read: 45, 47, 49, 51, 64-66 (and everything outside pp. 43-63).
+
+«Биологи IX» title page (image 1, eye): authors «Х.Тэрбиш, М.Мөнхбаатар, Г.Саранцэцэг, Ц.Хонгорзул, Д.Минсэл, А.Энхтогтох,
+Г.Пунсалпаамуу, Ш.Оюунгэрэл, Б. Болдгив, Э.Мөнгөнтулга, Д.Мөнхтуяа, М.Бүрнээ»; «Ерөнхий боловсролын 12 жилийн сургуулийн
+9 дүгээр ангийн сурах бичиг»; «Боловсрол, Соёл, Шинжлэх Ухаан, Спортын Яамны зөвшөөрлөөр хэвлэв.»; «Гурав дахь хэвлэл»;
+«Улаанбаатар хот 2019 он».
+
+«Биологи VIII» (econtent id 304; images `https://econtent.edu.mn/content/8rangi/biology/pages/biology-304-<n>.jpg`,
+n = printed page). Contents page (image 3, eye): II бүлэг «Амьд биеийн бүтэц, амьдралын үйл ажиллагаа»: 2.1 mitosis p. 16;
+2.2-2.5 digestion, nutrients, vitamins pp. 21-29; 2.6 «Амьсгал ба хийн солилцоо» p. 30; 2.7 «Зүрхний дотоод бүтэц, үүрэг»
+p. 35; 2.8 «Артери, вен, хялгасан судасны дотоод бүтэц» p. 40; 2.9 «Цусны их, бага эргэлт» p. 44; 2.10 plant nutrition p. 48.
+
+G8 p. 40 (eye): heading «2.8 АРТЕР, ВЕН, ХЯЛГАСАН СУДАСНЫ ДОТООД БҮТЭЦ». «Түлхүүр үг: Артерийн судас, венийн судас,
+хялгасан судас». Figure 2.8.1 «Цусны эргэлт» labels: «Дээд хөндий вен», «Доод хөндий вен», «Уушгины артер», «Уушгины вен»,
+«Баруун ховдол», «Зүүн ховдол», «Аорт», «Хялгасан судас», «Эс эд». «Артери буюу тараагуур бол зүрхнээс гарсан цусыг эрхтэнд
+хүргэдэг судас юм. Вен нь цусыг зүрхэнд хүргэдэг судас юм. Хялгасан судас бол жижиг артерийг жижиг вентэй холбосон маш
+нарийн судас юм.» (The book writes both «артер» and «артери».)
+
+G8 p. 41 (eye): «Артерийн цус, венийн цус»: «Уушгинд очиж хүчилтөрөгчөөр баяжсан цус бол артерийн цус юм. Ийм цус улаан
+өнгөтэй байна. Венийн цус нүүрсхүчлийн хийгээр баялаг, хүрэн улаан өнгөтэй байна.»
+
+G8 p. 42 (eye): Figure 2.8.3 «Судасны дотоод бүтэц», labels «Тараагуур судас: Уян хатан зузаан хана, Дотоод давхарга, Жижиг
+люмен, Гөлгөр булчин»; «Хураагуур судас: Нимгэн хана, Дотоод давхарга, Том люмен, Хавхлаг»; «Хялгасан судас: Маш нимгэн
+хана, Дотоод давхарга, люмен». Table columns «Гадна давхраа | Дунд давхраа | Дотор давхраа». Text «Судасны хана: Артерийн
+судасны хана нягт, уян хатан, гурван давхраатай. Дунд давхраа нь гөлгөр булчингийн ширхэгтэй. Дотор давхраа нь хучуур,
+холбогч эдээс тогтоно. Гадна давхраа нь уян холбогч эдээс тогтоно. ... Хялгасан судас хүний үснээс арав дахин нарийн, хана
+нь нэг эгнээ хавтгай эдээс тогтсон бүтэцтэй байна.» The word «эндотел» does not appear on this page.
+
+G8 p. 43 (eye): pulse task («судасны цохилтоо хэмжжээ», chart of «судасны цохилтын дундаж»); heading «Цусны урсах хурд» with
+a line chart: «Гол судас» 500, «Артери» 50, «Хялгасан судас» 0.5 (no unit printed on the chart). Question Б: «Артерийн
+судсаар гүйх цусны даралт хүчтэй өндөр байдаг, венийн судсаар гүйх цусны даралт бага байдаг.»
+
+G8 pp. 36-37 (eye): heart practical «Дадлага ажил 2. Хонины зүрхний дотоод бүтцийг задлаж, танилцах» (materials «Хонь,
+ямааны зүрх», dissection tray, knife, scissors, scalpel, gloves). Terms: «баруун, зүүн тосгуур, баруун, зүүн ховдол»,
+«Уушгины тараагуур судас», «Тал сар хэлбэрт, хоёр хавтаст, гурван хавтаст хавхлаг», «уушгины артери, венийн судас, гол аорт
+буюу гол судас», «Гол судас буюу аорт», «Гол артерийн судас», «Булчинлаг хана», «Дээд / Доод хөндийн вен».
+Pages of «Биологи VIII» NOT read: 35, 38, 39, 44-47.
+
+«Эрүүл мэнд» (Health), grade 9 textbook (econtent id 410; images
+`https://econtent.edu.mn/content/9rangi/ermd/pages/ermd-410-<n>.jpg`, n = printed page). Contents page «Агуулга» (image 3,
+eye): I бүлэг «Хувийн эрүүл ахуй ба орчны эрүүл мэнд»: 1.1 «Халдварт өвчин, түүнээс урьдчилан сэргийлэх арга зам» p. 6;
+1.2 «Халдварт бус өвчний эрсдэлт хүчин зүйлс ба өдрийн дэглэм» p. 8. II бүлэг «Хооллолт ба хөдөлгөөн»: 2.1 «Хоол шим тэжээл
+ба өөх тос, чихэр, давсны хэрэглээ» p. 21; 2.3 «Олон үндэстний хоол, монгол уламжлалт хоолны давуу, сул тал» p. 25;
+2.4 «Халдварт бус өвчнөөс сэргийлэх, хоол ба хөдөлгөөний хамаарал» p. 27; 2.5 body-weight control p. 29. III бүлэг
+«Сэтгэцийн эрүүл мэнд». IV бүлэг «Хорт зуршил»: 4.1 «Зүрх судасны тогтолцоонд архи, тамхины үзүүлэх сөрөг нөлөө» p. 47;
+4.2 p. 51. V бүлэг reproductive health. VI бүлэг «Аюулгүй байдал, анхны тусламж»: 6.1 «Гэнэтийн осол, гэмтлийн үед үзүүлэх
+анхны тусламж» p. 79. Foreword p. 4 (eye): the book follows «өмнөх ангиудын нэгэн адил үндсэн 6 бүлэг сэдвийн хүрээнд».
+
+Health IX imprint page (image 2, eye): «Эрүүл мэнд IX. Ерөнхий боловсролын сургуулийн 9 дүгээр ангийн сурах бичиг.
+(Байгалмаа, Ч., ба бусад; Ред. Оюунчимэг, М. -УБ. 2019. -96х.)», ISBN 978-9919-503-05-5, «@ Боловсрол, Соёл, Шинжлэх Ухаан,
+Спортын Яам». COPYRIGHT NOTICE on that page: the textbook is protected by the copyright law and may not be copied, printed
+or stored «бүтнээр эсвэл хэсэгчлэн» without the Ministry's written permission. (So: quote terms, never reuse figures or
+passages in the app.)
+
+Health IX p. 8 (eye): heading «1.2. Халдварт бус өвчний эрсдэлт хүчин зүйлс ба өдрийн дэглэм»; aims: «Зүрх судасны эрхтэн
+тогтолцоо эрүүл байхын ач холбогдол, эрүүл амьдралын хэвшил, халдварт бус өвчний эрсдэлт хүчин зүйлсийн талаар мэдлэгтэй
+болно.»
+
+Health IX p. 21 (eye): heading «2.1. Хоол шим тэжээл ба өөх тос, чихэр, давсны хэрэглээ»; opening question about sugar,
+salt and fat: «Яагаад “Гурван цагаан хор” гэж нэрлэсэн бэ?»
+
+Health IX p. 47 (eye): heading «4.1 Зүрх судасны тогтолцоонд архи, тамхины үзүүлэх сөрөг нөлөө»; key words «Архи, тамхины
+сөрөг нөлөө, зүрх судасны өвчлөл, зүрхний шигдээс, цус харвалт, артерийн даралт ихсэх». The lead-in says tobacco and alcohol
+effects on growth, digestion and airways were studied «7, 8-р ангидаа».
+
+Health IX p. 48 (eye): «Судасны дотор хананд үүссэн холестерины бөөгнөрөл хагарвал уг бөөгнөрөл дээр цусны бүлэн үүсдэг.
+Цусны судас бөглөрч, зүрхний булчингийн хэсэг газар цусгүйдэж, тэжээл дутагдсаны улмаас үхжил үүсэж зүрхний шигдээс өвчин
+тусна. Хэрэв тархины судас бөглөрвөл цус харвалт үүснэ.» Figure «Зураг 1. Зүрхний шигдээс үүсэх», labels «Титэм судасны
+бөглөрөл», «Зүрхний эдийн үхжил». Also a claim attributed to WHO («ДЭМБ-ийн мэдээгээр ... 25% нь архи их хэрэглэсэнтэй
+холбоотой») - TEXTBOOK CLAIM, not verified here, do not reuse.
+Health IX pages NOT read: everything except 2, 3, 4, 8, 21, 47, 48. The grade 8 Health textbook (econtent id 409) was not opened.
