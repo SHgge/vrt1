@@ -218,6 +218,9 @@ export function createScanPlateMeshes(textures) {
 			lod: 'scan',
 			ruffle: textures.ruffle,
 		});
+		// The scan plate belongs to the cockpit (rest frame): never fogged, so
+		// world fades and the calm glass do not mix it away (ART B.2, UI-20).
+		material.fog = false;
 		const mesh = createCellMesh({
 			kind,
 			lod: 'scan',

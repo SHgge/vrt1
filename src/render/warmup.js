@@ -257,6 +257,12 @@ export async function prepareControllerModels({
 					(gltf) => {
 						out.loaded.push(url.replace(/^.*xr-profiles\//, ''));
 						shrinkTextures(gltf.scene, textureMax, out);
+						// Rest frame: never fogged, and compiled that way in the
+						// warm-up (src/core/xr.js unfogModel then changes nothing).
+						gltf.scene.traverse((o) => {
+							for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : [])
+								m.fog = false;
+						});
 						out.roots.push(gltf.scene);
 						return gltf;
 					},
