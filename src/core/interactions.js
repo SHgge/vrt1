@@ -1,35 +1,142 @@
 /**
- * @file Minimal pointer-interaction system for VR + desktop
- * (owner: xr-interaction-engineer; carried over from VR BioLab).
+ * @file Aim - press - hold input for both controllers and the mouse
+ * (owner: xr-interaction-engineer).
  *
- * Registers panels (anything with `panel.mesh` + `panel.hitTest(u, v)`
- * + `setHover(id)`) and routes hover and click events to them.
+ * The whole input vocabulary of UI_RULES part E, in one place:
+ *   - Aim: the target ray of EITHER controller, or the mouse pointer. Each
+ *     ray hovers its own target (two can be lit at once, UI-65); the
+ *     NEAREST hit along a ray wins. Hover has hysteresis: it begins inside
+ *     the target's rectangle and ends outside the rectangle grown by 0.5
+ *     degree (UI-62). Hover feedback: the target's outline, and a 0.2 /
+ *     15 ms pulse in the hovering hand, at most 4 per second (UI-66).
+ *   - Press: latched on the target hovered at trigger-DOWN (`selectstart`
+ *     or the left mouse button), fires at trigger-UP if the ray is still
+ *     on it or within 1.5 degrees (UI-61). Only one press or hold is
+ *     active at a time; the other hand can hover but its trigger is
+ *     ignored (UI-65). A trigger that was already down never presses a
+ *     target that appeared later (presses latch only on a new down), and a
+ *     target can be made inert for a moment (`makeInert`, UI-61).
+ *   - Hold: starts like a press; from then on only the trigger matters (the
+ *     ray may wander); a release shorter than 0.3 s is not a release
+ *     (UI-67); progress is reported every frame for drawing as geometry; a
+ *     calm state or a hidden session ends a hold as a release.
+ *   - Calm press: any face button (gamepad buttons 4 and 5: A / B / X / Y)
+ *     of either controller, on button-down, or the Space key: ENTERS the
+ *     calm view only (UI-21; session-state.js decides).
+ *   Ignored (E.1): grip (button 1), thumbstick (3 and its axes), thumbrest
+ *   (6), menu (7), hands (an input source with `hand` or without a
+ *   gamepad gets no ray and cannot press, UI-74), dwell, gaze.
  *
- *   - VR: per-frame raycast from each XRController; the 'select' event
- *     (trigger) fires the click. Both hands always work. A thin line is
- *     added to each controller as a visible aiming ray; it ends on the
- *     panel it points at (it used to run 2 m through the panel and was
- *     drawn over the text).
- *   - No per-frame allocation of our own: one result array is reused for
- *     every raycast. (three.js still creates one hit record per ray that
- *     hits a panel.)
- *   - Desktop: mousemove drives hover, click fires the click.
+ * Rays (UI-64): a band of geometry 4 mm wide, depth-tested (hidden behind
+ * nearer geometry, never drawn over it), ending on the target it points
+ * at with a cursor disc (0.6 degree); pointing at nothing it is 2.0 m
+ * long and fades over its last 0.5 m; hidden when its controller is not
+ * tracked. Only targets stop a ray; cockpit parts never block a press.
  *
- * A button's `onClick(controller)` receives the controller object that
- * clicked (null for the mouse), so the caller can answer with haptics.
+ * Two kinds of things can be registered:
+ *   registerTarget(target)  plate targets (src/core/target-plate.js and
+ *                           any flat quad), see `Target` below
+ *   registerPanel(handle)   the shell's UV panels (src/ui/panel.js:
+ *                           `handle.panel.mesh`, `panel.hitTest(u, v)`,
+ *                           `handle.setHover(id)`, `button.onClick(c)`)
  *
- * Usage:
- *   const interactions = new InteractionSystem({
- *     renderer, camera, scene, container: renderer.domElement,
- *   });
- *   interactions.registerPanel(uiHandle);
- *   // in animation loop:
- *   interactions.update();
+ * The system is one per page: `new InteractionSystem(...)` a second time
+ * for the same renderer returns a NEW object that forwards to the first
+ * (`getInteractionSystem()` gives the first), so src/index.js and a dev
+ * scene share one set of rays and listeners. `update()` runs at most once
+ * per rendered frame, whoever calls it.
+ *
+ * @typedef {{
+ *   id: string,
+ *   mesh: THREE.Mesh,                    // flat, local XY plane, normal +Z
+ *   rect?: { x: number, y: number, w: number, h: number }, // local metres (centre)
+ *   kind?: 'press' | 'hold',
+ *   holdSeconds?: number,
+ *   activeInCalm?: boolean,              // usable in a calm state (bar, calm panel)
+ *   pressHaptic?: boolean,               // false: the target sends its own pulse
+ *   enabled?: boolean | (() => boolean),
+ *   onHover?: (on: boolean, source: object) => void,
+ *   onPress?: (source: object) => void,
+ *   onHoldProgress?: (progress: number, source: object) => void,
+ *   onHoldEnd?: (completed: boolean, source: object) => void,
+ *   view?: { setHover?: (on: boolean) => void, setPressed?: (on: boolean) => void,
+ *            setProgress?: (p: number) => void },
+ * }} Target
+ * A `source` is `{ kind: 'controller' | 'mouse', hand: 'left' | 'right' |
+ * 'mouse', controller: THREE.Object3D | null }`.
  */
 import * as THREE from 'three';
 
-/** Length of the aiming ray when it points at nothing, in metres. */
+import { getSessionState, requestCalm, subscribeSessionState } from './session-state.js';
+import { haptic } from './haptics.js';
+
+/** UI-64: free ray length, fade length, band width, cursor size. */
 const RAY_LENGTH = 2.0;
+const RAY_FADE = 0.5;
+const RAY_WIDTH = 0.004;
+const CURSOR_DEG = 0.6;
+/** UI-62 hover slop, UI-61 release slop, UI-67 grace. */
+const HOVER_SLOP_DEG = 0.5;
+const RELEASE_SLOP_DEG = 1.5;
+const HOLD_GRACE_S = 0.3;
+/** UI-21: face buttons. */
+const FACE_BUTTONS = [4, 5];
+/** A synthetic `click` without a pointerdown within this time is a press. */
+const CLICK_PAIR_MS = 600;
+
+const DEG = Math.PI / 180;
+const RAY_COLOR = new THREE.Color(0x62d6e8);
+
+let firstSystem = null;
+
+/** The page's one interaction system (or null before it exists). */
+export function getInteractionSystem() {
+	return firstSystem;
+}
+
+function isEffectivelyVisible(obj) {
+	for (let o = obj; o; o = o.parent) if (!o.visible) return false;
+	return true;
+}
+
+function isEnabled(target) {
+	const e = target.enabled;
+	return e === undefined ? true : typeof e === 'function' ? !!e() : !!e;
+}
+
+function makeRayMaterial() {
+	return new THREE.ShaderMaterial({
+		name: 'UI_RayMaterial',
+		transparent: true,
+		depthTest: true,
+		depthWrite: false,
+		toneMapped: false,
+		uniforms: {
+			uColor: { value: RAY_COLOR.clone() },
+			uLength: { value: RAY_LENGTH },
+			uFade: { value: 1 },
+		},
+		vertexShader: /* glsl */ `
+			varying float vDist;
+			uniform float uLength;
+			void main() {
+				vDist = -position.z * uLength;
+				gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+			}
+		`,
+		fragmentShader: /* glsl */ `
+			varying float vDist;
+			uniform vec3 uColor;
+			uniform float uLength;
+			uniform float uFade;
+			void main() {
+				float a = 1.0 - uFade * smoothstep( uLength - ${RAY_FADE.toFixed(2)}, uLength, vDist );
+				gl_FragColor = vec4( uColor, 0.9 * a );
+				#include <colorspace_fragment>
+			}
+		`,
+	});
+}
 
 export class InteractionSystem {
 	/**
@@ -37,212 +144,590 @@ export class InteractionSystem {
 	 *   renderer: THREE.WebGLRenderer,
 	 *   camera:   THREE.Camera,
 	 *   scene:    THREE.Scene,
-	 *   container: HTMLElement,   // typically renderer.domElement
+	 *   container: HTMLElement,
 	 * }} options
 	 */
 	constructor({ renderer, camera, scene, container }) {
+		if (firstSystem && firstSystem.renderer === renderer) {
+			this._forward = firstSystem;
+			return;
+		}
+		firstSystem = this;
 		this.renderer = renderer;
 		this.camera = camera;
 		this.scene = scene;
 		this.container = container;
 
-		/** Registered UI handles. Each has { panel, setHover }. */
+		/** Calm press handler (face button, Space). Returns true if it acted. */
+		this.onCalmPress = (cause) => requestCalm(cause);
+
+		this.targets = [];
 		this.panels = [];
-		/** Per-panel current hover state, keyed by handle. */
-		this._lastHovers = new Map();
-
-		this.raycaster = new THREE.Raycaster();
-		this._tempMatrix = new THREE.Matrix4();
-		this._tempOrigin = new THREE.Vector3();
-		this._tempDir = new THREE.Vector3();
-		this._mouse = new THREE.Vector2();
-		/** Reused result array of every raycast. */
+		this.stats = { presses: 0, missed: 0, holdsCompleted: 0, calmPresses: 0, ignoredCalmPresses: 0 };
+		this._lastRenderFrame = -1;
+		this._lastNow = performance.now() / 1000;
+		this._raycaster = new THREE.Raycaster();
 		this._hits = [];
-		/** Per controller: distance to the nearest panel this frame. */
-		this._rayLengths = [RAY_LENGTH, RAY_LENGTH];
+		this._origin = new THREE.Vector3();
+		this._dir = new THREE.Vector3();
+		this._lo = new THREE.Vector3();
+		this._ld = new THREE.Vector3();
+		this._inv = new THREE.Matrix4();
+		this._q = new THREE.Quaternion();
+		this._mouseNdc = new THREE.Vector2();
+		this._mouseIn = false;
 
-		// ── VR controllers ───────────────────────────────────────────
-		// src/core/xr.js adds renderer.xr.getController(i) to the player
-		// rig; here each one only gets a ray visual and a 'select' listener.
-		this.vrControllers = [
-			renderer.xr.getController(0),
-			renderer.xr.getController(1),
-		];
-		this.rayLines = [];
-		const rayGeom = new THREE.BufferGeometry().setFromPoints([
-			new THREE.Vector3(0, 0, 0),
-			new THREE.Vector3(0, 0, -RAY_LENGTH),
-		]);
-		const rayMat = new THREE.LineBasicMaterial({
-			color: 0x7fd4ff,
-			transparent: true,
-			opacity: 0.7,
-			depthTest: false,
-		});
-		this.vrControllers.forEach((controller) => {
-			const ray = new THREE.Line(rayGeom.clone(), rayMat.clone());
-			// The pointer stays visible over panels and overlays.
-			ray.renderOrder = 10001;
-			controller.add(ray);
-			this.rayLines.push(ray);
-			controller.addEventListener('select', () =>
-				this._handleVRClick(controller),
-			);
-		});
-
-		// ── Desktop mouse ────────────────────────────────────────────
-		this._onMouseMove = (e) => {
-			if (renderer.xr.isPresenting) return;
-			this._setMouseFromEvent(e);
-			this._raycastFromCamera();
-			this._dispatchHover();
+		/** Pointers: two controllers and the mouse. */
+		this.pointers = [0, 1].map((i) => this._makeControllerPointer(i));
+		this.mouse = {
+			kind: 'mouse',
+			source: { kind: 'mouse', hand: 'mouse', controller: null },
+			active: false,
+			hover: null,
+			hoverPanel: null,
+			hoverPanelId: null,
+			hitDist: Infinity,
+			hitPoint: new THREE.Vector3(),
 		};
-		this._onMouseClick = (e) => {
-			if (renderer.xr.isPresenting) return;
-			this._setMouseFromEvent(e);
-			this._raycastFromCamera();
-			this._dispatchClick(null);
-		};
-		container.addEventListener('mousemove', this._onMouseMove);
-		container.addEventListener('click', this._onMouseClick);
+		/** Every pointer, for loops without allocation. */
+		this._allPointers = [...this.pointers, this.mouse];
+		/** The one active press or hold (UI-61, UI-65). */
+		this.active = null;
+		this._lastMouseDownMs = -Infinity;
 
-		// A button a ray rested on must not stay lit on the desktop page.
+		this._bindMouse();
 		this._onSessionEnd = () => {
-			for (const handle of this.panels) this._applyHover(handle, null);
+			this._cancelActive('session-end');
+			for (const p of this.pointers) this._setHover(p, null);
+			this._setHover(this.mouse, null);
+			for (const h of this.panels) this._applyPanelHover(h, null);
 		};
 		renderer.xr.addEventListener('sessionend', this._onSessionEnd);
+		this._unsubscribe = subscribeSessionState((s, prev) => {
+			if ((s.calm && !prev.calm) || (s.visibility !== 'visible' && prev.visibility === 'visible'))
+				this._cancelActive(s.calm ? 'calm' : 'hidden');
+		});
 	}
 
-	/** Adds a UI handle to be hover/click-tested. Idempotent. */
+	// ── Registration ────────────────────────────────────────────────────
+
+	/** Adds a plate target (see the typedef). Idempotent. */
+	registerTarget(target) {
+		if (this._forward) return this._forward.registerTarget(target);
+		if (!target || !target.mesh || this.targets.includes(target)) return target;
+		if (!target.rect) {
+			const g = target.mesh.geometry;
+			g.computeBoundingBox();
+			const b = g.boundingBox;
+			target.rect = {
+				x: (b.min.x + b.max.x) / 2,
+				y: (b.min.y + b.max.y) / 2,
+				w: b.max.x - b.min.x,
+				h: b.max.y - b.min.y,
+			};
+		}
+		target._inertUntil = 0;
+		target._hoverCount = 0;
+		this.targets.push(target);
+		return target;
+	}
+
+	unregisterTarget(target) {
+		if (this._forward) return this._forward.unregisterTarget(target);
+		const i = this.targets.indexOf(target);
+		if (i < 0) return;
+		for (const p of this._allPointers) if (p.hover === target) this._setHover(p, null);
+		if (this.active && this.active.target === target) this._cancelActive('unregistered');
+		this.targets.splice(i, 1);
+	}
+
+	/** UI-61: a target that just appeared is inert for a moment. */
+	makeInert(target, seconds = 0.5) {
+		target._inertUntil = performance.now() / 1000 + seconds;
+	}
+
+	/** Adds a UV panel handle (src/ui/panel.js). Idempotent. */
 	registerPanel(handle) {
-		if (!handle || !handle.panel) return;
-		if (this.panels.includes(handle)) return;
+		if (this._forward) return this._forward.registerPanel(handle);
+		if (!handle || !handle.panel || this.panels.includes(handle)) return;
+		handle._lastHover = null;
 		this.panels.push(handle);
 	}
 
-	/** Removes a UI handle. Hover is cleared first so the panel
-	 *  doesn't keep its last highlight stuck on. */
 	unregisterPanel(handle) {
+		if (this._forward) return this._forward.unregisterPanel(handle);
 		const i = this.panels.indexOf(handle);
 		if (i < 0) return;
 		if (handle.setHover) handle.setHover(null);
 		this.panels.splice(i, 1);
-		this._lastHovers.delete(handle);
 	}
 
-	// ────────────────────────────────────────────────────────────────
-	// Internal: convert a DOM mouse event into NDC.
-	// ────────────────────────────────────────────────────────────────
+	/** Tracked controllers that can aim (not hands). */
+	trackedControllerCount() {
+		if (this._forward) return this._forward.trackedControllerCount();
+		let n = 0;
+		for (const p of this.pointers) if (p.active) n++;
+		return n;
+	}
+
+	getStats() {
+		if (this._forward) return this._forward.getStats();
+		return { ...this.stats };
+	}
+
+	// ── Controllers ─────────────────────────────────────────────────────
+
+	_makeControllerPointer(i) {
+		const controller = this.renderer.xr.getController(i);
+		const geometry = new THREE.CylinderGeometry(RAY_WIDTH / 2, RAY_WIDTH / 2, 1, 6, 1, true);
+		geometry.rotateX(-Math.PI / 2);
+		geometry.translate(0, 0, -0.5);
+		const material = makeRayMaterial();
+		const ray = new THREE.Mesh(geometry, material);
+		ray.name = `Pointer_Ray_${i}`;
+		ray.frustumCulled = false;
+		ray.scale.z = RAY_LENGTH;
+		ray.visible = false;
+		controller.add(ray);
+		const cursor = new THREE.Mesh(
+			new THREE.CircleGeometry(Math.tan((CURSOR_DEG * DEG) / 2), 20),
+			new THREE.MeshBasicMaterial({ color: 0xf2efe6, toneMapped: false }),
+		);
+		cursor.name = `Pointer_Cursor_${i}`;
+		cursor.visible = false;
+		this.scene.add(cursor);
+		const pointer = {
+			kind: 'controller',
+			index: i,
+			controller,
+			ray,
+			cursor,
+			source: { kind: 'controller', hand: `controller${i}`, controller },
+			active: false,
+			hover: null,
+			hoverPanel: null,
+			hoverPanelId: null,
+			hitDist: Infinity,
+			hitPoint: new THREE.Vector3(),
+			hitNormalQ: new THREE.Quaternion(),
+			down: false,
+			faceDown: [false, false],
+		};
+		controller.addEventListener('selectstart', () => this._onDown(pointer));
+		controller.addEventListener('selectend', () => this._onUp(pointer));
+		return pointer;
+	}
+
+	_controllerUsable(p) {
+		const c = p.controller;
+		if (!c.visible) return false;
+		const src = c.userData.xrInputSource;
+		if (!src || src.hand || !src.gamepad) return false; // UI-74
+		return true;
+	}
+
+	// ── Mouse ───────────────────────────────────────────────────────────
+
+	_bindMouse() {
+		const el = this.container;
+		this._onPointerMove = (e) => {
+			if (this.renderer.xr.isPresenting || e.pointerType === 'touch') return;
+			this._setMouseFromEvent(e);
+		};
+		this._onPointerLeave = () => {
+			this._mouseIn = false;
+		};
+		this._onPointerDown = (e) => {
+			if (this.renderer.xr.isPresenting || e.button !== 0) return;
+			this._setMouseFromEvent(e);
+			this._updateMouseHover();
+			if (this.mouse.hover || this.mouse.hoverPanelId) {
+				// UI-76: a camera drag never begins on a UI target.
+				e.stopImmediatePropagation();
+				this._lastMouseDownMs = performance.now();
+				this.mouse.down = true;
+				this._onDown(this.mouse);
+			}
+		};
+		this._onPointerUp = (e) => {
+			if (this.renderer.xr.isPresenting || e.button !== 0 || !this.mouse.down) return;
+			this._setMouseFromEvent(e);
+			this._updateMouseHover();
+			this.mouse.down = false;
+			this._onUp(this.mouse);
+		};
+		this._onClick = (e) => {
+			if (this.renderer.xr.isPresenting) return;
+			// A real click follows pointerdown / pointerup and is done. A
+			// synthetic click (dev driver) without a down is a whole press.
+			if (performance.now() - this._lastMouseDownMs < CLICK_PAIR_MS) return;
+			this._setMouseFromEvent(e);
+			this._updateMouseHover();
+			this._onDown(this.mouse);
+			this._onUp(this.mouse);
+		};
+		this._onKeyDown = (e) => {
+			if (e.code !== 'Space' || e.repeat) return;
+			const t = e.target;
+			if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
+			e.preventDefault();
+			this._calmPress(this.mouse.source, 'space');
+		};
+		el.addEventListener('pointermove', this._onPointerMove);
+		el.addEventListener('pointerleave', this._onPointerLeave);
+		el.addEventListener('pointerdown', this._onPointerDown, { capture: true });
+		el.addEventListener('pointerup', this._onPointerUp);
+		el.addEventListener('mousemove', this._onPointerMove);
+		el.addEventListener('click', this._onClick);
+		window.addEventListener('keydown', this._onKeyDown);
+	}
+
 	_setMouseFromEvent(e) {
 		const rect = this.container.getBoundingClientRect();
-		this._mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-		this._mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+		this._mouseNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+		this._mouseNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+		this._mouseIn = true;
+		this._updateMouseHover();
 	}
 
-	_raycastFromCamera() {
-		this.raycaster.setFromCamera(this._mouse, this.camera);
-	}
-
-	_raycastFromController(controller) {
-		this._tempMatrix.identity().extractRotation(controller.matrixWorld);
-		this._tempOrigin.setFromMatrixPosition(controller.matrixWorld);
-		this._tempDir.set(0, 0, -1).applyMatrix4(this._tempMatrix);
-		this.raycaster.set(this._tempOrigin, this._tempDir);
-	}
-
-	/** Nearest hit of the current raycaster ray on one panel, or null. */
-	_hitFor(handle) {
-		this._hits.length = 0;
-		this.raycaster.intersectObject(handle.panel.mesh, false, this._hits);
-		return this._hits.length > 0 ? this._hits[0] : null;
-	}
-
-	/** Button id under a hit (from `_hitFor`), or null. */
-	_buttonIdAt(handle, hit) {
-		if (!hit || !hit.uv) return null;
-		const btn = handle.panel.hitTest(hit.uv.x, hit.uv.y);
-		return btn ? btn.id : null;
-	}
-
-	/** Button id under the current raycaster ray on one panel, or null. */
-	_hoverIdFor(handle) {
-		return this._buttonIdAt(handle, this._hitFor(handle));
-	}
-
-	_applyHover(handle, hoverId) {
-		const prev = this._lastHovers.get(handle);
-		if (prev === hoverId) return;
-		this._lastHovers.set(handle, hoverId);
-		if (handle.setHover) handle.setHover(hoverId);
-	}
-
-	_dispatchHover() {
-		for (const handle of this.panels) {
-			this._applyHover(handle, this._hoverIdFor(handle));
+	_updateMouseHover() {
+		if (this.renderer.xr.isPresenting || !this._mouseIn) {
+			this._setHover(this.mouse, null);
+			this._setPanelHover(this.mouse, null, null);
+			return;
 		}
+		this.camera.updateMatrixWorld();
+		this._raycaster.setFromCamera(this._mouseNdc, this.camera);
+		this._origin.copy(this._raycaster.ray.origin);
+		this._dir.copy(this._raycaster.ray.direction);
+		this._aim(this.mouse);
+		this._aggregatePanelHover();
 	}
 
-	_dispatchClick(controller) {
-		for (const handle of this.panels) {
-			const hit = this._hitFor(handle);
-			if (hit && hit.uv) {
-				const btn = handle.panel.hitTest(hit.uv.x, hit.uv.y);
-				if (btn && btn.onClick) {
-					btn.onClick(controller);
-					return; // first hit wins
-				}
+	// ── Hit testing ─────────────────────────────────────────────────────
+
+	/**
+	 * Ray (this._origin, this._dir) against one target's plane. Returns the
+	 * distance along the ray if the local point lies inside the rectangle
+	 * grown by `slopDeg` at that distance, else -1.
+	 */
+	_hitTarget(target, slopDeg) {
+		const mesh = target.mesh;
+		if (!isEffectivelyVisible(mesh)) return -1;
+		mesh.updateWorldMatrix(true, false);
+		this._inv.copy(mesh.matrixWorld).invert();
+		this._lo.copy(this._origin).applyMatrix4(this._inv);
+		this._ld.copy(this._dir).transformDirection(this._inv);
+		if (Math.abs(this._ld.z) < 1e-6) return -1;
+		const t = -this._lo.z / this._ld.z;
+		if (t <= 0) return -1;
+		const x = this._lo.x + this._ld.x * t;
+		const y = this._lo.y + this._ld.y * t;
+		const r = target.rect;
+		const slop = slopDeg > 0 ? t * Math.tan(slopDeg * DEG) : 0;
+		if (Math.abs(x - r.x) > r.w / 2 + slop || Math.abs(y - r.y) > r.h / 2 + slop) return -1;
+		return t;
+	}
+
+	/** Nearest target / panel for one pointer, with hover hysteresis. */
+	_aim(pointer) {
+		let best = null;
+		let bestT = Infinity;
+		for (let i = 0; i < this.targets.length; i++) {
+			const target = this.targets[i];
+			const slop = pointer.hover === target ? HOVER_SLOP_DEG : 0;
+			const t = this._hitTarget(target, slop);
+			if (t > 0 && t < bestT) {
+				best = target;
+				bestT = t;
 			}
 		}
+		let bestPanel = null;
+		let bestPanelId = null;
+		this._raycaster.set(this._origin, this._dir);
+		for (let i = 0; i < this.panels.length; i++) {
+			const handle = this.panels[i];
+			if (!isEffectivelyVisible(handle.panel.mesh)) continue;
+			this._hits.length = 0;
+			this._raycaster.intersectObject(handle.panel.mesh, false, this._hits);
+			const hit = this._hits[0];
+			if (hit && hit.distance < bestT) {
+				bestT = hit.distance;
+				best = null;
+				bestPanel = handle;
+				const btn = hit.uv ? handle.panel.hitTest(hit.uv.x, hit.uv.y) : null;
+				bestPanelId = btn ? btn.id : null;
+			}
+		}
+		pointer.hitDist = bestT;
+		if (bestT < Infinity) pointer.hitPoint.copy(this._origin).addScaledVector(this._dir, bestT);
+		if (best && pointer.hitNormalQ) best.mesh.getWorldQuaternion(pointer.hitNormalQ);
+		if (bestPanel && pointer.hitNormalQ) bestPanel.panel.mesh.getWorldQuaternion(pointer.hitNormalQ);
+		this._setHover(pointer, best);
+		this._setPanelHover(pointer, bestPanel, bestPanelId);
 	}
 
-	_handleVRClick(controller) {
-		this._raycastFromController(controller);
-		this._dispatchClick(controller);
+	_usableNow(target) {
+		if (!isEnabled(target)) return false;
+		if (performance.now() / 1000 < target._inertUntil) return false;
+		if (getSessionState().calm && !target.activeInCalm) return false;
+		if (getSessionState().visibility !== 'visible' && this.renderer.xr.isPresenting) return false;
+		return true;
+	}
+
+	_setHover(pointer, target) {
+		if (pointer.hover === target) return;
+		const prev = pointer.hover;
+		pointer.hover = target;
+		if (prev) {
+			prev._hoverCount = Math.max(0, prev._hoverCount - 1);
+			if (prev._hoverCount === 0) {
+				if (prev.view && prev.view.setHover) prev.view.setHover(false);
+				if (prev.onHover) prev.onHover(false, pointer.source);
+			}
+		}
+		if (target) {
+			target._hoverCount++;
+			const lit = this._usableNow(target);
+			if (target._hoverCount === 1 && lit) {
+				if (target.view && target.view.setHover) target.view.setHover(true);
+				if (target.onHover) target.onHover(true, pointer.source);
+			}
+			if (lit && pointer.kind === 'controller') haptic('hover', pointer.controller);
+		}
+	}
+
+	_setPanelHover(pointer, handle, id) {
+		pointer.hoverPanel = handle;
+		pointer.hoverPanelId = id;
+	}
+
+	_applyPanelHover(handle, id) {
+		if (handle._lastHover === id) return;
+		handle._lastHover = id;
+		if (handle.setHover) handle.setHover(id);
+	}
+
+	_aggregatePanelHover() {
+		for (let k = 0; k < this.panels.length; k++) {
+			const h = this.panels[k];
+			let id = null;
+			for (let i = 0; i < this._allPointers.length; i++) {
+				const p = this._allPointers[i];
+				if (p.hoverPanel === h && p.hoverPanelId && id === null) id = p.hoverPanelId;
+			}
+			this._applyPanelHover(h, id);
+		}
+	}
+
+	// ── Press and hold ──────────────────────────────────────────────────
+
+	_onDown(pointer) {
+		if (pointer.kind === 'controller') {
+			pointer.down = true;
+			if (!this._controllerUsable(pointer)) return;
+			// Fresh aim: the event can come before this frame's update.
+			this._rayFromController(pointer);
+			this._aim(pointer);
+		}
+		if (this.active) {
+			// Grace: the same pointer pressing again continues its hold.
+			if (this.active.pointer === pointer && this.active.releasedAt !== null) {
+				this.active.releasedAt = null;
+			}
+			return; // UI-65: the other trigger is ignored
+		}
+		const target = pointer.hover;
+		if (target) {
+			if (!this._usableNow(target)) return;
+			this.active = { pointer, target, kind: target.kind || 'press', progress: 0, releasedAt: null };
+			if (target.view && target.view.setPressed) target.view.setPressed(true);
+			return;
+		}
+		if (pointer.hoverPanel && pointer.hoverPanelId) {
+			this.active = { pointer, panel: pointer.hoverPanel, id: pointer.hoverPanelId, kind: 'panel', releasedAt: null };
+			return;
+		}
+		this.stats.missed++;
+	}
+
+	_onUp(pointer) {
+		if (pointer.kind === 'controller') pointer.down = false;
+		const a = this.active;
+		if (!a || a.pointer !== pointer) return;
+		if (a.kind === 'hold') {
+			a.releasedAt = performance.now() / 1000;
+			return; // ended in update() after the grace
+		}
+		this.active = null;
+		if (a.kind === 'panel') {
+			if (pointer.kind === 'controller') {
+				this._rayFromController(pointer);
+				this._aim(pointer);
+			}
+			if (pointer.hoverPanel === a.panel && pointer.hoverPanelId === a.id) {
+				const btn = a.panel.panel.buttons
+					? a.panel.panel.buttons.find((b) => b.id === a.id)
+					: null;
+				if (btn && btn.onClick) {
+					this.stats.presses++;
+					btn.onClick(pointer.kind === 'controller' ? pointer.controller : null);
+				}
+			}
+			return;
+		}
+		const target = a.target;
+		if (target.view && target.view.setPressed) target.view.setPressed(false);
+		// UI-61: fires if the ray is still on the target or within 1.5 deg.
+		if (pointer.kind === 'controller') this._rayFromController(pointer);
+		else {
+			this._raycaster.setFromCamera(this._mouseNdc, this.camera);
+			this._origin.copy(this._raycaster.ray.origin);
+			this._dir.copy(this._raycaster.ray.direction);
+		}
+		if (this._hitTarget(target, RELEASE_SLOP_DEG) > 0 && this._usableNow(target)) {
+			this.stats.presses++;
+			if (pointer.kind === 'controller' && target.pressHaptic !== false)
+				haptic('press', pointer.controller);
+			if (target.onPress) target.onPress(pointer.source);
+		}
+	}
+
+	_cancelActive() {
+		const a = this.active;
+		if (!a) return;
+		this.active = null;
+		if (!a.target) return;
+		if (a.target.view && a.target.view.setPressed) a.target.view.setPressed(false);
+		if (a.kind === 'hold') {
+			if (a.target.view && a.target.view.setProgress) a.target.view.setProgress(0);
+			if (a.target.onHoldEnd) a.target.onHoldEnd(false, a.pointer.source);
+		}
+	}
+
+	_stepHold(dt) {
+		const a = this.active;
+		if (!a || a.kind !== 'hold') return;
+		const now = performance.now() / 1000;
+		if (a.releasedAt !== null) {
+			if (now - a.releasedAt > HOLD_GRACE_S) this._cancelActive('released');
+			return;
+		}
+		const holdS = a.target.holdSeconds || 1;
+		a.progress = Math.min(1, a.progress + dt / holdS);
+		if (a.target.view && a.target.view.setProgress) a.target.view.setProgress(a.progress);
+		if (a.target.onHoldProgress) a.target.onHoldProgress(a.progress, a.pointer.source);
+		if (a.pointer.kind === 'controller') haptic('hold', a.pointer.controller, a.progress);
+		if (a.progress >= 1) {
+			this.active = null;
+			this.stats.holdsCompleted++;
+			if (a.target.view && a.target.view.setPressed) a.target.view.setPressed(false);
+			if (a.pointer.kind === 'controller') haptic('complete', a.pointer.controller);
+			if (a.target.onHoldEnd) a.target.onHoldEnd(true, a.pointer.source);
+		}
+	}
+
+	// ── Calm press (UI-21) ──────────────────────────────────────────────
+
+	_calmPress(source, cause) {
+		const acted = this.onCalmPress(cause);
+		if (acted) {
+			this.stats.calmPresses++;
+			if (source.controller) haptic('calm', source.controller);
+		} else this.stats.ignoredCalmPresses++;
+		return acted;
+	}
+
+	_pollFaceButtons(p) {
+		const src = p.controller.userData.xrInputSource;
+		const buttons = src && src.gamepad ? src.gamepad.buttons : null;
+		for (let k = 0; k < FACE_BUTTONS.length; k++) {
+			const b = buttons ? buttons[FACE_BUTTONS[k]] : null;
+			const down = !!(b && b.pressed);
+			if (down && !p.faceDown[k]) {
+				const hand = src && src.handedness ? src.handedness : `controller${p.index}`;
+				this._calmPress(p.source, `face-button-${FACE_BUTTONS[k]}-${hand}`);
+			}
+			p.faceDown[k] = down;
+		}
+	}
+
+	// ── Per frame ───────────────────────────────────────────────────────
+
+	_rayFromController(p) {
+		const c = p.controller;
+		c.updateWorldMatrix(true, false);
+		this._origin.setFromMatrixPosition(c.matrixWorld);
+		c.getWorldQuaternion(this._q);
+		this._dir.set(0, 0, -1).applyQuaternion(this._q);
 	}
 
 	/**
-	 * Per-frame VR hover update. Call from your animation loop.
-	 *
-	 * A button is hovered when EITHER hand points at it: the first
-	 * controller with a hit wins. (The VR BioLab version let the last
-	 * controller overwrite the first, so the left hand never lit a button
-	 * while the right hand pointed elsewhere.)
-	 *
-	 * Each aiming ray is cut at the nearest panel it points at.
+	 * Once per frame (extra calls in the same frame are skipped). The
+	 * time step is measured here, so callers may pass nothing.
 	 */
 	update() {
-		if (!this.renderer.xr.isPresenting) return;
-		const count = this.vrControllers.length;
-		for (let c = 0; c < count; c++) this._rayLengths[c] = RAY_LENGTH;
-		for (let p = 0; p < this.panels.length; p++) {
-			const handle = this.panels[p];
-			let hoverId = null;
-			for (let c = 0; c < count; c++) {
-				const controller = this.vrControllers[c];
-				if (!controller.visible) continue;
-				this._raycastFromController(controller);
-				const hit = this._hitFor(handle);
-				if (!hit) continue;
-				if (hit.distance < this._rayLengths[c])
-					this._rayLengths[c] = hit.distance;
-				if (hoverId === null) hoverId = this._buttonIdAt(handle, hit);
+		if (this._forward) return this._forward.update();
+		const frame = this.renderer.info.render.frame;
+		if (frame === this._lastRenderFrame) return;
+		this._lastRenderFrame = frame;
+		const now = performance.now() / 1000;
+		const dt = Math.min(Math.max(now - this._lastNow, 0), 1 / 30);
+		this._lastNow = now;
+		const presenting = this.renderer.xr.isPresenting;
+
+		for (let i = 0; i < this.pointers.length; i++) {
+			const p = this.pointers[i];
+			p.active = presenting && this._controllerUsable(p);
+			if (!p.active) {
+				this._setHover(p, null);
+				this._setPanelHover(p, null, null);
+				p.ray.visible = false;
+				p.cursor.visible = false;
+				p.faceDown[0] = p.faceDown[1] = false;
+				continue;
 			}
-			this._applyHover(handle, hoverId);
+			this._rayFromController(p);
+			this._aim(p);
+			const hit = p.hitDist < Infinity && p.hitDist <= RAY_LENGTH * 2;
+			const length = hit ? p.hitDist : RAY_LENGTH;
+			p.ray.visible = true;
+			p.ray.scale.z = length;
+			p.ray.material.uniforms.uLength.value = length;
+			p.ray.material.uniforms.uFade.value = hit ? 0 : 1;
+			p.cursor.visible = hit;
+			if (hit) {
+				p.cursor.position.copy(p.hitPoint).addScaledVector(this._dir, -0.002);
+				p.cursor.quaternion.copy(p.hitNormalQ);
+				p.cursor.scale.setScalar(p.hitDist);
+			}
+			this._pollFaceButtons(p);
 		}
-		for (let c = 0; c < count; c++)
-			this.rayLines[c].scale.z = this._rayLengths[c] / RAY_LENGTH;
+		if (presenting) this._aggregatePanelHover();
+		else if (this._mouseIn) this._updateMouseHover();
+		this._stepHold(dt);
 	}
 
 	dispose() {
-		this.container.removeEventListener('mousemove', this._onMouseMove);
-		this.container.removeEventListener('click', this._onMouseClick);
+		if (this._forward) return;
+		const el = this.container;
+		el.removeEventListener('pointermove', this._onPointerMove);
+		el.removeEventListener('pointerleave', this._onPointerLeave);
+		el.removeEventListener('pointerdown', this._onPointerDown, { capture: true });
+		el.removeEventListener('pointerup', this._onPointerUp);
+		el.removeEventListener('mousemove', this._onPointerMove);
+		el.removeEventListener('click', this._onClick);
+		window.removeEventListener('keydown', this._onKeyDown);
 		this.renderer.xr.removeEventListener('sessionend', this._onSessionEnd);
-		for (const ray of this.rayLines) {
-			if (ray.parent) ray.parent.remove(ray);
-			ray.geometry.dispose();
-			ray.material.dispose();
+		this._unsubscribe();
+		for (const p of this.pointers) {
+			p.ray.parent.remove(p.ray);
+			p.ray.geometry.dispose();
+			p.ray.material.dispose();
+			this.scene.remove(p.cursor);
 		}
+		this.targets = [];
 		this.panels = [];
-		this._lastHovers.clear();
+		if (firstSystem === this) firstSystem = null;
 	}
 }
