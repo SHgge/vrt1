@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 00:25 +0800 | HEAD at update: 5382506 (+ this commit) | Branch: dev
+Updated: 2026-12-04 00:28 +0800 | HEAD at update: 1199d9e (+ this commit) | Branch: dev
 
 ## Now
 
@@ -36,6 +36,7 @@ Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 
 
 ## Waiting on user
 
+- Owner request recorded for later: BACKLOG H-22 realistic 3D heart (after GATE 2).
 - Nothing blocking. Optional: push of dev; Pages source + main protection (DELIVERY.md 5-6b); DC-015 / DC-017.
 - D-008: apart from the gates, push, main and discarding work, take defaults without asking.
 
