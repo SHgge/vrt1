@@ -51,7 +51,7 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
          session state + calm view, magnification dial (UI-11), control bar behaviour; `?dev=cockpit`.
       1e quest-render-engineer: `src/render` renderer per PERF_BUDGET, tier + governor, session warm-up (E.3),
          `tools/perf.sh`; budget audits.
-      1f sound-designer: `src/audio` engine per SOUND_LIST (heartbeat, monitor sync, flow bed, UI cues, calm), `?dev=audio`.
+      1f [x] DONE (see commit feat(audio)) - sound-designer: `src/audio` engine per SOUND_LIST (heartbeat, monitor sync, flow bed, UI cues, calm), `?dev=audio`.
 - [ ] 2 Wave 2B: lesson-designer: step engine (completion, hint ladder UI-86, medic's log), `src/scenes/scene0.js` and
       `scene1.js` composed from the 2A modules; main session wires `src/index.js`.
 - [ ] 3 Wave 2C: qa-verifier full review + playthrough + new audits; biomedical-content-expert review of what a student
@@ -64,6 +64,13 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
 <filled as steps finish>
 
 ## Notes for the next agent
+
+- 1f wiring for 2B (src/index.js): `prepareAudio(); installAudioUnlock(document); bindSessionState(sessionState);
+  setListener(camera)`; `sessionstart -> startAudioSession`; per frame after `updateSessionState()`: `updateAudio()`;
+  `setMonitorAnchor(Cockpit_Monitor)`. Decided: the monitor reads the ENGINE's `monitorLive` (UI_RULES: LIVE follows the
+  engine flag), lesson rests via `setHeartbeatRest`. Owed: UI-20 audit reads `getAudioStats().gains.stage`; SOUND_LIST
+  update (C.7 make-up gain measured and cancelled, CAL trims, `?dev=audio` replaces `?soundboard=1`); DC-SND-01..05, 07,
+  10 can run on `?dev=audio` (steps in the 1f hand-back); nothing is audibly verified (headless is muted).
 
 - DC-R4-01 owner steps (from the 1b hand-back): `?dev=flowcomfort&factor=10000`, 5 min per row, rate sickness 0-20 every
   minute, follow one red cell 2 s, look up in the last minute; A/X next row (10,000 / 5,000 / 3,000 / 1,000 / 5,000
