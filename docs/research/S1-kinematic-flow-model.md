@@ -814,20 +814,22 @@ The three forms (the budget's table; F1 and F2 are stages of its sweep):
        perspective render of 140 degrees would magnify its edges 1 / cos^2 70 = 8.5 times against its middle and could
        carry no single scale. The texture is 1,024 x 381 inside the budget's 1,024 x 512 (25.6
        texture pixels per degree of picture against 15.2 of the eye buffer: oversampled 1.7 times, mipmapped).
-     - Magnification as UI-31 computes it (the decided default): 20,000 x 40 / 140 = 5,714, shown "about 5,700x". Its
-       meaning is exact for angles: every object in the picture subtends 1 / 3.5 of the angle it would subtend in the
-       shell, so the picture looks like the scene at about 5,700x seen from the same place.
-     - Scale bar: 10 um of the front layer, drawn at the length that 10 um at the front layer's depth (0.78 m from E)
-       has in the picture: 0.20 m of scene at 0.78 m subtends 14.6 degrees, 4.18 degrees in the picture. Text "10 um"
-       (the unit's Mongolian form is GLOSSARY's).
-     - A caution for the UI owner and the science reviewer, not a change of the default: a picture on a page is a flat
-       object seen in stereo at the page's distance, so its PHYSICAL magnification (size on the page / real size) is
-       5,714 x ( page distance / object depth ). With the page at 1.20-1.25 m and the front layer at 0.78 m that is about
-       8,800-9,200x (a red cell of the front layer is 6.8 cm wide on the page at 1.20 m); for the deepest cells
-       (1.11 m) about 6,200-6,400x. The scale bar is right in both readings; the "about 5,700x" is right only in the
-       angular reading. If the reviewer reads magnification as size on the page, the foot should state the front-layer
-       value computed from the page distance (about 8,800x) instead. Either way the build computes it and the audit
-       `label-strip` compares the bar and the number (A-17).
+     - Magnification, RULED (UI_RULES J.9 row 13, UI-31; ART_BIBLE E.3): the foot prints DRAWN SIZE ON THE PAGE OVER
+       REAL SIZE AT THE PICTURE CENTRE, rounded to two figures with "about" - the same definition as the label strip and
+       the slide card. The angular formula 20,000 x 40 / 140 = "about 5,700x" of the first form of this revision is
+       WITHDRAWN (it holds only for angles, and a picture on a page is a flat object seen in stereo at the page's
+       distance). Formula, computed by the build:
+           M_pic = 20,000 x ( 40 / 140 ) x ( d_page / d_ref )
+       d_ref = depth from E of the reference cell: the front-layer red cell nearest the picture centre, read from the
+       shipped placement table (one fixed number, about 0.75-0.80 m); d_page = distance from E of the figure page in
+       force (1.20-1.25 m, UI_RULES C.6 / UI-41). With d_ref = 0.78 m: 8,790x at 1.20 m, 9,160x at 1.25 m ("about
+       8,800x" / "about 9,200x"); over d_ref 0.75-0.80 m and d_page 1.20-1.25 m the value lies in 8,600-9,500x, inside
+       UI_RULES' 7,700-9,500x. A front-layer red cell is 6.8 cm wide on a page at 1.20 m. Deeper cells of the 0.36 m
+       shell are drawn smaller (6,200-6,400x for the deepest, 1.11 m away): the foot states the centre value, as ruled.
+     - Scale bar: 10 um at the SAME reference depth d_ref, so bar and number are one computation: 0.20 m of scene at
+       0.78 m subtends 14.6 degrees, 4.18 degrees in the picture, 8.8 cm on a page at 1.20 m (= 10 um x 8,790). Text
+       "10 um" (the unit's Mongolian form is GLOSSARY's). The audit `label-strip` checks that bar length / 10 um equals
+       the printed number within its rounding (A-17).
   6. Label in every form: the text of F-011; narration of F-013 ("almost half of your blood is red cells") and of
      F-008 (review SH-01).
   7. It is deterministic: the same table for every student and every screenshot.
@@ -940,8 +942,8 @@ Choice: cells cannot overlap BY CONSTRUCTION of the lane layout. No collision te
   placed with a minimum distance d_min (blue-noise placement at load, from the seed). The largest red cell is 17.4 cm
   across (8.7 um, F-002) and sweeps a sphere of that diameter while it tumbles. The lift y = y0 + H shears the layout;
   where the slope of H is g, distances shrink by at most sqrt( 1 + g^2 / 4 ) - g / 2. CHANGED 2026-12-03 (T-004 step
-  10): with the ridge of E.7 the steepest slope is 1.46 (across the stream, on its flanks), the factor is 0.508, and
-  d_min = 0.35 m (0.35 x 0.508 = 0.178 m > 0.174 m). The first draft's 0.26 m held only for the round hill with slope
+  10): with the ridge of E.7 the steepest slope is 1.47 (across the stream, on its flanks), the factor is 0.505, and
+  d_min = 0.35 m (0.35 x 0.505 = 0.177 m > 0.174 m). The first draft's 0.26 m held only for the round hill with slope
   0.5 (factor 0.78).
 - Feasibility: the scan zone (20.90 m^2) takes at most about 108 lane points at 0.35 m (108 discs of radius 0.175 m
   cover 50% of the area; random placement jams a little above that). The layout of G.2 needs 83 at P100 (38% of the
@@ -969,20 +971,36 @@ wall, F-049) holds on it. The lift rule, CONFIRMED for a ridge on 2026-12-03 (UI
 The ridge as a formula (the simulation needs only this; the visible hull, sill and skirt belong to
 `xr-interaction-engineer` and `cell-lookdev-artist`, and must lie inside the ridge):
 
-    H( s, a ) = H0 x c( s ) x r( a )
+    H( s, a ) = H0 x c( s ) x r( s, a )
     H0 = y_eye + 0.75 m = 1.95 m                                   top of the keep-out sphere (RC-09)
     c( s ) = ( 1 + cos( pi s / L_s ) ) / 2 for |s| < L_s, else 0,  L_s = pi x H0 / ( 2 x 0.5 ) = 6.13 m
-    r( a ) = 1 - S( ( |a| - 0.10 m ) / 2.0 m )                    S the smoothstep of C.5
+    r( s, a ) = 1 - S( ( |a| - a_1( s ) ) / 2.0 m )               S the smoothstep of C.5
+    a_1( s ) = 0.10 m + 0.20 m x S( |s| / 1.2 m )                  flat top widens beside the seat (the far cheeks)
+
+The widening term a_1( s ) was added on 2026-12-03 after ART_BIBLE 7f902e3 (A.3, D.14): the preferred far cheeks of
+the cockpit stand 1.2-1.25 m from E from yaw 31 to the side and rise to 1.0 m above the wall, up to about 1.1 m
+forward of E. With a_1 fixed at 0.10 m (the first form of this revision) the ridge was only 0.95 m high at the cheek
+corner (1.1 m forward, yaw 31): the cheeks would have stood 7 cm OUTSIDE the hull, in the stream.
 
 - Along the stream: slope at most 0.5 (UI_RULES A.2: no cell path tilts by more than 27 degrees); the ridge reaches
   6.13 m up- and downstream (H = 1.83 / 1.48 / 1.01 / 0.52 / 0.16 m at 1 / 2 / 3 / 4 / 5 m).
-- Across the stream: flat top over |a| <= 0.10 m, then down to zero at |a| = 2.10 m (H = 1.75 / 1.47 / 1.12 / 0.83 /
-  0.42 / 0.01 m at 0.5 / 0.75 / 1.0 / 1.2 / 1.5 / 2.0 m). At eye height it ends within 1.0 m of the eye line, as UI_RULES
-  A.2 asks: a lane at the lowest height (0.03 m) passes 1.0 m ahead at 1.15 m, below the eye, so cells pass at eye level
-  in the world window from 1.0 m outwards (table C.4d).
+- Across the stream, straight ahead (s = 0): flat top over |a| <= 0.10 m, then down to zero at |a| = 2.10 m (H = 1.75 /
+  1.47 / 1.12 / 0.83 / 0.42 / 0.01 m at 0.5 / 0.75 / 1.0 / 1.2 / 1.5 / 2.0 m). At eye height it ends within 1.0 m of the
+  eye line, as UI_RULES A.2 asks: a lane at the lowest height (0.03 m) passes 1.0 m ahead at 1.15 m, below the eye, so
+  cells pass at eye level in the world window from 1.0 m outwards (table C.4d). Beside the seat the eye-level edge moves
+  out with a_1: 0.97 m at s = 0, 1.00 m at 0.3 m (yaw 17), 1.05 m at 0.6 m (yaw 30), 1.09 m at 0.9 m (yaw 40), 0.90 m
+  at 2 m: the widening lies behind the cheeks (yaw 31 and beyond), not in the world window (yaw -21 to +21).
+- The drawn cockpit inside the ridge (ART_BIBLE A.3, D.14; CONFIRMED against this rule, checked numerically on a grid
+  of 1 degree of yaw and 5 cm of distance): the far cheeks at 1.15-1.30 m from E, yaw 31-90 on both sides, up to 1.0 m
+  above the wall, lie at least 9 cm below H (H = 1.11 m at the cheek corner 1.1 m forward, yaw 31); the sill below
+  elevation -25 inside the forward 60 degrees lies below H with more margin (at 1.2 m from E its top is 0.69 m against
+  H = 0.99 m). Condition for every other drawn part (the back frame, the upper ring and the lamp included): every
+  vertex of `Cockpit_*` at or below H( s, a ) - in particular nothing above 1.95 m over the eye line - checked by
+  assertion A-09. A drawn part at or below H cannot touch a cell: the lowest lane centre is 0.03 m above H and a cell
+  that low lies flat (half-thickness 2.5 cm, E.2).
 - It encloses the keep-out sphere with a margin of at least 1.8 cm (checked on a 5 mm grid: for every point with
   s^2 + a^2 < 0.75^2, H >= 1.17 + sqrt( 0.5625 - s^2 - a^2 ), so the lowest lane, 0.03 m above the ridge, stays outside).
-- What it costs. (1) The steepest slope of the ridge is 1.46, on its flanks across the stream (|a| about 1.1 m; a round
+- What it costs. (1) The steepest slope of the ridge is 1.47 (1.46 straight ahead), on its flanks across the stream (|a| about 1.1 m; a round
   hill of slope 0.5 everywhere would be 1.20 m high as far as 2.6-3.5 m from its centre and would empty the middle of the
   world window: UI_RULES A.2). A slope of 1.46 shears the lane layout more, so the minimum lane distance rises from 0.26
   to 0.35 m (E.6); P100 still fits. (2) A cell on a flank lane rises or falls by up to 1.46 m per metre it moves ACROSS
@@ -1114,6 +1132,20 @@ for each:
 | (b) still cut-away block lifted from the wall into the world window, labelled as lifted (SCENES I.8: about 3 m away; used for the swallows of S2-04) | the content of the block as functions of the same state: burden, core share, cap 55 um (1.1 m), foam cells, LDL in the wall, crystals (F.2 table) | shown only while the flow is hidden (age-dial runs, the replay of F.3, or with counts 0 as in the calm view: budget ladder step 5), because no lane is lifted over a block with vertical faces; it never carries the capture of S3-03, which needs the stream |
 | (c) the side slope of the deposit rising ahead of the seat (SCENES I.8: PREFERRED for S3-03, the slope 3-4 m away; the wall target zone at 4.2-6.1 m is the fallback; "C if built" for S3-05) | the deposit relief H_dep of E.7: lanes glide over it, speeds follow the distance from its surface (C.4e: over the slope at 3-4 m a touching platelet moves at 0.05-0.07 deg/s at 5,000x), the flow factor at the seat stays the C.7 value of the lumen area. Sizes on the slope at 3-4 m: red cell 45-34 px, platelet 21-16 px, activated platelet 14-10 px, a 2 cm thread 6-4 px (C.4f arithmetic) | the drawn plaque must have a HEALTHY ARC round the seat and its lateral margin about 2-3 m ahead, so that the face where the work happens is 3-4 m away (a change of the F.2 cross-section from "circle touching at the seat" to "healthy arc plus deposit", with the same areas); slope of the relief at most 1.46; nothing of it nearer than 1.5 m while it grows (RC-11); the tear at least 3 m away (RC-15). The seat's axial position still has b <= 0.51, so the core and its cap must reach that far along the vessel (an authored extension of the 9 mm core of F-080 into the upstream shoulder) and the tear sits on the cap's lateral shoulder on that face. At b = 0.45-0.51 the deposit is up to about 0.9-1.2 mm thick (17-23 m of scene): with a slope of at most 1.46 and the margin 2.5 m ahead, the face is at most 0.7 m high at 3 m and 2.2 m at 4 m, and the rest of the mound fills the far view |
 
+- The station of Scene 3 beside the side slope (form (c)), STATED (ART_BIBLE A.4 (c) asks S1). The seat stands on the
+  healthy arc beside the deposit, at the axial position where the burden is b = 0.51 (the upstream shoulder): lumen
+  area 0.81 of healthy, diameter down 10%, near-wall factor ( 1 / 0.9 )^3 = 1.37. That is the limit of UI-16 itself, so
+  the slower factor of UI-16 is NOT needed there: K_S3 = 5,000 when f_station <= 1.37 and 5,000 x f_station above it (UI-16), so here K_S3 = 5,000, the strip
+  keeps "about 5,000x", and table C.4c x 1.37 applies (looking up 8.8 / 14.7 deg/s, forward 3.2 / 10.4: met). The core
+  and cap are extended to this station (form (c) conditions above). IF the composition instead puts the seat beside
+  the full lesion (b = 0.70, diameter down 29%, factor 2.83), UI-16 applies: K_S3 = 5,000 x 2.83 = 14,150 for every
+  step of Scene 3 that shows flow (S3-02 and the capture of S3-03; the replay S3-03 to S3-05 hides the flow anyway),
+  set under the world fade into Scene 3 and never changed while cells move; the strip reads "about 14,000x" from the
+  same constant, the capture label becomes "Slow motion about 14,000x - waiting between platelets cut out", one
+  capture of under 2 ms lasts up to 28 s shown (stop within 1 ms = 14 s), and a touching platelet creeps at 2.7 mm/s of scene,
+  unchanged (the slower factor cancels the faster shear exactly). `params.js` holds K_S3 as one
+  formula of the station's factor; the audit `seat-station` checks it (UI_RULES K.1). The default of this note is the
+  first station (b = 0.51, K 5,000): it keeps one slow-motion factor through Scenes 1-3.
 - Which form each step uses is chosen per step by `lesson-designer` with `cell-lookdev-artist` (UI_RULES J.7 item 10;
   DC-UI-17). SCENES (fourth revision, c67724c, part I.8 table B) has chosen: S2-01 and S2-05 / S2-06 in the wall
   target zone with no nearer form; S2-03 form (a) for the particles, the streak in the world; S2-04 the roll in the
@@ -1462,7 +1494,7 @@ string (A.3):
 | Slow-motion factor | K, shown as "Time about K x slower" (ruling C-22) | F-151 |
 | Length of one heartbeat at this factor | 0.857 x K seconds | F-040, F-152 |
 | Thinning N | 625 x (area of lane class A for the y_eye in force: 20.90 m^2 at 1.20 m, no keep-out hole: B.3) x 6 / (full-detail red instances submitted) = 78,375 / that count, rounded to two figures: about 640 in Scene 1 and about 1,000 in Scenes 2-3 at the guaranteed tier P50; about 310 and 520 at the design target P100 | F-148 (its arithmetic still quotes 19.13 m^2 and 71,750: ask in J.6) |
-| Picture of S1-07 | magnification 20,000 x 40 / 140 = 5,714, "about 5,700x" (UI-31); scale bar 10 um at the front layer (D.7, guarantee 5) | F-143, F-011 |
+| Picture of S1-07 | magnification = drawn size over real size at the picture centre = 20,000 x ( 40 / 140 ) x d_page / d_ref, about 8,800x (page 1.20 m) to 9,200x (1.25 m) with d_ref 0.78 m; scale bar 10 um at d_ref (D.7, guarantee 5; UI-31 as ruled in UI_RULES J.9) | F-143, F-011 |
 | Age-clock rate | years covered x 31,557,600 / seconds of the run, one value for the four dial runs (5.26 x 10^7; "1 second = 20 months"); none for the redraw of S2-07 | F-153 |
 | Replay factor | laboratory minutes covered x 60 / seconds of animation, one value for the whole replay (47); none for the hand-turned muscle clock | F-154 |
 | Clock label of the running state | a key, not a number: which of the fixed label texts applies now (slow motion with waits cut; model animation of the tear; replay; close-up at real speed; shortened; steps shortened; flow "not measured yet") | F-153, F-154, F-155, F-127 |
@@ -1483,7 +1515,7 @@ simulation is in that state). Each is the largest value the model can put on the
 | `STRIP_REPLAY_FACTOR_MAX` | 141 | "140" | Scene 3 replay: 47 as built (F.3); 141 is the rejected 4 s stage and the largest value this note has recorded; F-154 bounds the range at about 11 to 140 |
 | `STRIP_N_MAX` | 2,240 | "2,200" | Scenes 2-3 at P25 with the eye at the upper tolerance of UI-15: 625 x 21.46 x 6 / 36 = 2,235 (2,177 at 1.20 m); no ladder step makes it larger (H.4: fog trim and the 2 m full-detail radius leave N unchanged) |
 | `STRIP_N_MIN` | 310 | "310" | Scene 1 at P100 (H.3), the fewest characters |
-| `STRIP_MAG_VALUES` | 20,000; 100; picture of S1-07 5,700 (or 8,800 in the page reading of D.7) | as written | F-143, F-155, UI-31 |
+| `STRIP_MAG_VALUES` | 20,000; 100; picture of S1-07 up to 9,500 ("about 9,500x"; 8,800-9,200 as specified) | as written | F-143, F-155, UI-31 (drawn size over real size, D.7) |
 
 Events in (from the lesson or the cockpit controls): time-dial stop, density lever held or released, aim ray and
 trigger, tracer release, "show platelets", age-dial step, card switched, monocyte-task presses, start of tear, next clot
@@ -1641,7 +1673,7 @@ are headset checks and stay "unverified" until a device result exists (AGENTS.md
 | A-06 | Profile | speed at 3 m / speed at 1 m = 3 x ( 1 - 3/60 ) / ( 1 x ( 1 - 1/60 ) ) = 2.898 +/- 0.5%; centre-line value of the field / mean = 2.00; speed at the wall 0; speed at 1 m x K = 363.8 m/s; rotation rate = half the local shear rate | F-048, F-049 |
 | A-07 (= UI_RULES `audit:flow-angular-speed`: one assertion) | Comfort speeds, every scene state with flow, sampled over 100 values of G, from E (1.20 m) and from E raised to 1.30 m (the tolerance of UI-15), looking up (C.4a-c), forward (C.4d) and at the worked wall (C.4e) | central 30 degrees: median at most 10 deg/s, none above 20; any un-hazed cell at most 30 deg/s; any cell within 5 m at most 1.4 m/s; share of the default view covered by moving cells at most 40% | RC-03, RC-05, RC-06 (extrapolations of R4: the assertion tests the design against the rule, not the rule) |
 | A-08 (= UI_RULES `flow-steady`) | Steady flow; one direction | for EVERY lane and any K above 1: speed / profile speed constant to 0.1% over a heartbeat; no cell ever moves upstream; the model has no surge parameter (ruling C-06) | RC-07, RC-08; F-152 |
-| A-09 (= UI_RULES `head-keepout`) | Keep-out and no overlap, sampled over 1,000 values of G | no cell centre within 0.75 m of E; the hull ridge of E.7 encloses the keep-out sphere (margin >= 1 cm); smallest distance between two cell centres in the scan window at least 0.174 m with the lift applied (d_min 0.35 m, E.6); no lane cut round the eye line while the hull rule is on (B.3); the near dissolve of UI-07 follows the live head | RC-09; F-002 |
+| A-09 (= UI_RULES `head-keepout`) | Keep-out and no overlap, sampled over 1,000 values of G | no cell centre within 0.75 m of E; the hull ridge of E.7 encloses the keep-out sphere (margin >= 1 cm); every vertex of `Cockpit_*` at or below H( s, a ) (the far cheeks included, E.7); smallest distance between two cell centres in the scan window at least 0.174 m with the lift applied (d_min 0.35 m, E.6); no lane cut round the eye line while the hull rule is on (B.3); the near dissolve of UI-07 follows the live head | RC-09; F-002 |
 | A-10 | Recycling and hand-over | stepping G by one frame: every running index of every lane is drawn by exactly one instance; no cell moves more than (its speed x dt) + 0.1 mm; cells appear and disappear only 20 m or more from the eye; submitted instances = drawn cells | B.3, G.2; budget D.3 |
 | A-11 | Labels equal the simulation | N x (full-detail red instances) = 625 x (class-A area for the y_eye in force) x 6 within rounding (78,375 at 1.20 m: class-A area 20.90 m^2, no keep-out hole); the strip-extreme constants of G.6 are at least the largest value the build produces in any state; the K on the strip is the K in dG; heartbeat length = 0.857 x K; replay and age factors = clock seconds covered / shown seconds, measured over each run: ONE age factor for the four dial runs (5.26 x 10^7 +/- 2%, "1 second = 20 months"; runs of 6.0 / 6.0 / 6.0 / 4.2 s) and ONE replay factor for all stretches of the replay (47 +/- 5%; 1.3 / 2.6 / 5.9 / 12.0 s); no factor on the S2-07 redraw or the muscle clock; the clock-label key equals the running state in every frame (rolling: real speed; from arrest on: shortened; tear: model animation; Scene 4: never "real time") | F-148, F-151 to F-155 |
 | A-12 | Determinism | same seed, tier and clocks: identical lane tables (checksum) and identical counters in two runs; another seed: different tables, all assertions still pass | G.5 |
@@ -1767,7 +1799,7 @@ changes when the facts owner applies the amendment.
 | O-08 | SCENES listed S1-07 as DEEPEN, "only if the instance sweep shows headroom" | `lesson-designer` | the model always provides a form (D.7, audit A-17) | CLOSED: SCENES (commit 70d339e) makes S1-07 a SHORT step of every route and tier |
 | O-09 | S3-05: one replay factor with a 4 s fall of the flow needs a stage of 12 s. On the short route the stretch of S3-04 (5.9 s) must play somewhere | `lesson-designer` | stage 12.0 s, "next" live after 18 s, first caption read while it plays; factor 47 (F.3) | CLOSED: decided default of the main session (T-004 step 10), taken over by SCENES (fourth revision, c67724c, I.8 C.5 and SQ-16). The calm-view re-hold of the quiet is in G.4 |
 | O-10 | BACKLOG Q-14 offered the far-core surge as an option | main session | removed from the model | CLOSED: Q-14 now says the surge is removed (commit 2ea4ceb) |
-| O-11 | The picture form of S1-07 shows a view about 140 degrees wide in a picture at most 40 degrees wide: the cells look 3.5 times smaller (in angle) than in the shell | `quest-render-engineer`, `lesson-designer`, `xr-interaction-engineer`, `biomedical-content-expert` | the foot of UI-31: magnification 20,000 x 40 / 140 = about 5,700x, scale bar 10 um at the front layer; field 140 x 52 degrees in an angle-proportional projection (D.7, guarantee 5) | CLOSED for the form. OPEN for the reviewer and the UI owner: "about 5,700x" is the angular reading; read as size on a page 1.20 m away it is about 8,800x for the front layer (D.7) |
+| O-11 | The picture form of S1-07 shows a view about 140 degrees wide in a picture at most 40 degrees wide | `quest-render-engineer`, `lesson-designer`, `xr-interaction-engineer`, `biomedical-content-expert` | field 140 x 52 degrees in an angle-proportional projection; the foot of UI-31: drawn size over real size at the picture centre, about 8,800-9,200x, and a 10 um bar at the same depth (D.7, guarantee 5) | CLOSED: UI_RULES J.9 row 13 ruled the definition (the angular 5,700x withdrawn) |
 
 ### J.4 Design choices: rulings of the science review
 
@@ -1834,7 +1866,7 @@ are rejected (the surge as an option; the label text "artery casts"). Every chan
 | UI_RULES UI-16, UI-17; SCENES I.8 table B | C-08 is UI-16 (K >= 14,150 inside the 29% narrowing; b <= 0.51 at the seat); F.2a: what the geometry puts 4.2-6.1 m ahead (a 5-10 um rise: no cap there) and what each nearer form needs; S3-03 on the side slope (form (c), 3-4 m) preferred; the capture is read from the tether, not from a stop | C.7, F.2, F.2a, F.3 |
 | Main-session default; SCENES I.8 C.5 | S3-05 decided: 12.0 s stage, "next" live after 18 s, factor 47 read by the label; the Scene 3 items for signature listed at the end of F.3; the F-102 "2-4 times" comparison marked as loose; O-09 closed | F.3, J.1, J.3 |
 | SCENES I.8 C.6 | Time stops behind the picture form of S1-07 (monitor PAUSED); a calm view during the quiet of S3-05 re-holds the full 4 s | D.7, G.4, A-14, A-17 |
-| UI_RULES UI-31 | Picture form of S1-07: field 140 x 52 degrees, angle-proportional projection, magnification about 5,700x (computed), scale bar 10 um; caution: about 8,800x if read as size on the page; O-11 closed for the form | D.7, G.6, J.3 |
+| UI_RULES UI-31 (J.9 row 13) | Picture form of S1-07: field 140 x 52 degrees, angle-proportional projection; the foot prints drawn size over real size at the picture centre (about 8,800x at a page 1.20 m away, 9,200x at 1.25 m), with a 10 um bar at the same depth; the angular 5,700x of the first form withdrawn; O-11 closed | D.7, G.6, J.3 |
 | UI_RULES J.9 | Strip extremes as named constants for `audit:strip-fit` (K up to 10,000, or 28,300 at a station in the narrowing; age factor 5.26 x 10^7; replay up to 141; N up to 2,240) | G.6 |
 | UI_RULES J.6 items 6, 7 | A-07 / A-08 / A-09 named as the UI audits; the near dissolve follows the live head | B.2, I.1 |
 
@@ -1842,9 +1874,9 @@ Asks of other documents (for the main session to route; this file edits none of 
 - FACTS F-148 (biomedical-content-expert): the arithmetic quotes 19.13 m^2, 71,750, "about 290" and "about 580"; with
   the lift rule it is 20.90 m^2 and 78,375 / count (about 310 at P100, about 640 at P50; Scenes 2-3 about 520 / 1,000).
   The row's statement (computed at run time, never typed) is unchanged. Review the Scene 3 list at the end of F.3.
-- UI_RULES (xr-interaction-engineer): A.3 Table 3 last row can now count the ridge for information (C.4d); UI-31's
-  magnification formula holds in the angular reading only (D.7); A.2 "whether the lift rule accepts a ridge" is
-  answered (yes, d_min 0.35 m); the strip extremes are in G.6.
+- UI_RULES (xr-interaction-engineer): A.3 Table 3 last row can now count the ridge for information (C.4d); A.2
+  "whether the lift rule accepts a ridge" is answered (yes, d_min 0.35 m, with the flat top widened beside the seat for
+  the far cheeks: E.7); the strip extremes are in G.6; the S1-07 foot follows J.9 row 13 (D.7).
 - SCENES (lesson-designer): the strip's N figures if quoted anywhere (no step quotes N: I.8 says so); S3-03 should not
   ask the student to watch a platelet stop (F.3 CAPTURE); form (c) needs the deposit's lateral margin 2-3 m ahead and
   the core extended to the station (F.2a), to be drawn by the artist.
@@ -1854,3 +1886,9 @@ Asks of other documents (for the main session to route; this file edits none of 
 - PERF_BUDGET (quest-render-engineer): the vertex chunk gains one smoothstep (ridge) and, in Scene 3, a 16 x 16 uniform
   array for the deposit relief (H.2, E.7); the picture texture is 1,024 x 381 inside its 1,024 x 512.
 - SOUND_LIST (sound-designer): nothing new beyond SCENES I.8 C.6 (the re-held quiet is implemented in G.4).
+- Follow-up of the same day (after ART_BIBLE 7f902e3 and UI_RULES J.9): E.7 ridge flat top widened beside the seat,
+  a_1( s ) = 0.10 + 0.20 S( |s| / 1.2 ) m, so the far cheeks (1.0 m high, up to 1.1 m forward) lie 9 cm or more inside
+  the hull (steepest slope 1.47, d_min stays 0.35 m, straight-ahead eye-level rule unchanged); every `Cockpit_*` vertex
+  at or below H (A-09). F.2a: the Scene 3 station beside the side slope stated (b = 0.51, K 5,000; at the full lesion
+  K 14,150). D.7: the S1-07 foot prints drawn size over real size at the picture centre, about 8,800-9,200x (UI-31 as
+  ruled); the angular 5,700x withdrawn.
