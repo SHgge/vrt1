@@ -106,7 +106,7 @@ Picture 2 - "Inside the wall" (Scene 2, step S2-05 at dial mark 4). Redrawn at a
   5.0 m ahead in the world window, standing still while the flow is hidden; the in-wall notch at 7 to 11 m is the
   alternative; a WT cut cannot show this depth): a clean-edged block of
   wall 2.5 m wide along the stream, lifted out and labelled as lifted. On top the intact milky lining, a line
-  thinner than a platelet. Under it the ivory fibrous cap at its TRUE thickness, about 1.1 m `[F-086]`. At its foot
+  thinner than a platelet is wide. Under it the ivory fibrous cap at its TRUE thickness, about 1.1 m `[F-086]`. At its foot
   the first yellow of the core: a dull yellow paste with glassy needle and plate crystals `[F-080, F-081]`; bubbly
   butter-yellow foam cells at the shoulder end `[F-075]`. The lower edge of the block is drawn as a broken line with a
   tick ladder: the plaque goes on below it, about 16 m further at this mark (S1 F.2; science review W-11). No muscle is
@@ -241,6 +241,8 @@ degrees with a button row, 40 x 14.9 without (about 600 x 130 or 600 x 200 px), 
 - Smallest drawn sizes: a bead 8 px or more, with its halo; a thread at the cap 4 px or more; the TRUE-thickness
   thread of D.11 only on a figure page, at a scale where one ninetieth of a red cell is 3 px or more (the red cell is
   then 270 px or more across: shown cropped or edge-on).
+- An enlarged object on a still copy (the LDL bead) has another enlargement than in the world: the picture states
+  its own exaggeration factor (X-07) next to its foot, computed by the build.
 - Moments side by side are allowed (several beads, each at another moment of the same path), because many cross at
   once; nothing moves in the picture; at most 2 callouts (UI-46).
 - Scan-plate copies (about 150 px): the platelet lens and the spiky ball, the catching thread, and the fibrin NET
@@ -406,7 +408,7 @@ without a label is a defect.
 | X-04 | Red-cell red tint (only if the fallback palette is taken) | `clarity-tint` | "Colour strengthened so you can see the cells" (FACTS simplification 4) | name panel of S1-02; simplification pages; a strip note only when no other is in force | F-008 | D.1 |
 | X-05 | Mild platelet excess at the wall | `measured-in-tubes` | "Measured in artery-size tubes; not measured in a living coronary artery" (both halves) | strip note during S1-06 | F-056 | D.2 |
 | X-06 | Dye and the flattened cell on the slide card | `stain` | "As on a stained microscope slide: the cells are flattened and dyed. In flowing blood they are smaller, and the dye colours are not there." (F-022 as amended by A-7, pending) | strip note while the slide card is shown, S1-05 | F-020, F-022 | D.3 |
-| X-07 | LDL particles enlarged and coloured; each dot stands for many | `enlarged` | "LDL particles are drawn about N times too large and coloured; a real one is 350 times smaller than a red cell. Each dot stands for very many." N = the factor used (about 50, hyp.) | strip note while they are in view, S2-03 to S2-05 | F-071 | D.7 |
+| X-07 | LDL particles enlarged and coloured; each dot stands for many | `enlarged` | "LDL particles are drawn about N times too large and coloured; a real one is 350 times smaller than a red cell. Each dot stands for very many." N = the factor used (about 50, hyp.) | strip note while they are in view, S2-03 to S2-05; on the S2-03 figure pages the picture's OWN factor beside its foot (A.4 (a)) | F-071 | D.7 |
 | X-08 | Fibrin threads thicker than true | `enlarged` | "Fibrin threads drawn N times too thick", N = the factor used, capped (D.11) | strip note while they are in view, S3-04, S3-05 | F-109 | D.11 |
 | X-09 | Wall cut open; layers tinted; dark elastic line as a drawing convention | `cutaway`, `clarity-tint` | "cut open; colours added" | one callout on the wall window, S2-01, S2-04 | F-032, F-096 | D.6 |
 | X-10 | The cross-section map, the slide card (always reduced, on a figure page), the S1-07 picture, every still copy of A.4 (a) at another scale, and all of Scene 4 are at another magnification | `other-magnification` | the magnification of that view, as digits, with a scale bar | the foot of UI-31 on every picture (scale bar and magnification) and the strip note that the magnification differs (UI-52); digits on the frame of the map and the caption of S2-01; in Scene 4 the strip field and the standing note | F-155, F-156 | A.4, D.3, D.6, D.13, E.3 |
@@ -422,7 +424,7 @@ without a label is a defect.
 | X-20 (new) | Stills of Scene 0 that show cells | `other-magnification`, `thinned` | the magnification line of that still; the thinning label wherever cells are drawn separately | owed (caption of each mark, S0-06) | F-011, F-156 | D.12, F |
 | X-21 (new) | One white cell steered past the window; platelet captures scheduled | `steered` | "We steered one white cell past your window. Among the cells drawn there is still about 1 white cell for every 700 red cells." and "Slow motion 5,000x - waiting between platelets cut out" | owed (panel after the find, S1-04; strip field "time", S3-03; simplification pages) | F-015, F-154 | D.3, D.11 |
 | X-22 (new) | The tear is an authored animation with no time claim | `model-animation` | "Model animation: how fast a real cap tears is not known" | owed (strip field "time" during the tear, S3-03) | F-099 | D.10 |
-| X-23 (new, T-004/10) | A piece of wall lifted out of its place and brought nearer (the lifted block of A.4 (b)); same magnification, true depth | `lifted` | "Lifted out of the wall and brought nearer; true size" (working text, for SCRIPT and the content expert) | owed (one callout on the block, and a strip note while it is in view, in the steps that use it) | needs a FACTS simplification entry | A.4, D.6, D.7 |
+| X-23 (new, T-004/10) | A piece of wall lifted out of its place and brought nearer (the lifted block of A.4 (b)); at the scene's magnification, true depth | `lifted` | "Lifted out of the wall and brought nearer; same magnification" (SCRIPT `NOTE.note.27`; "true size" is NOT used: it means "at the scene's magnification") | owed (one callout on the block, and a strip note while it is in view, in the steps that use it) | needs a FACTS simplification entry | A.4, D.6, D.7 |
 
 ## C. Palette (rev. 2026-12-03, science / cost review)
 
@@ -951,7 +953,7 @@ Conventions that every sheet relies on (so they are not repeated):
    - Fallback for both: the first revision's notch in the rising wall 7 to 11 m ahead (standard layout), a ramp from
      the near edge at 7 m to a far face 1.5 m deep at 11 m, about 15 x 7 degrees; a red cell beside it 12 px.
    It shows, top to bottom, what is really within 1.5 m of the surface (0.77 m in the WT cut; whatever lies deeper
-   is not drawn there): at age 15 the lining (a line thinner than a platelet, `[F-144]`) and the pale
+   is not drawn there): at age 15 the lining (a line thinner than a platelet is wide, `[F-144]`) and the pale
    inner layer with a few yellow dots `[F-077]`, each a GATHERING of droplets at least about 4 cm across (6 px or
    more at 6.1 m; SCENES I.8 B), never a single speck; later the lining, the fibrous cap at its true 1.1 m `[F-086]`, foam
    cells, and the TOP of the core. Neither the elastic sheet nor the muscle is ever in this window: they lie metres
@@ -998,7 +1000,7 @@ Conventions that every sheet relies on (so they are not repeated):
    - [ ] All three layers appear in any view without that view's magnification on its frame `[F-156]`.
    - [ ] Dye colours (purple, blue-green, bright red) appear on a cut, or the muscle is drawn running along the vessel
      instead of round it `[F-032, F-096]`.
-   - [ ] The lining itself is drawn thick: it is thinner than a platelet `[F-144]`.
+   - [ ] The lining itself is drawn thick: it is thinner than a platelet is wide `[F-144]`.
 
 ### D.7 LDL particles (enlarged - labelled) (rev. 2026-12-03, science / cost review)
 
@@ -1023,7 +1025,9 @@ Conventions that every sheet relies on (so they are not repeated):
    a DOT at every distance there: the student sees gold specks gather on and under the lining, not the story of one
    bead. The path of ONE bead through the body of a lining cell is shown in a nearer form: by default a still copy on
    a figure page with moments side by side (on the surface, half sunk into the cell body, under the lining,
-   clumped), each bead 8 px or more with its halo and the foot of UI-31: SCENES S2-03's two figure pages of one
+   clumped), each bead 8 px or more with its halo and the foot of UI-31. The bead's ENLARGEMENT on this figure
+   differs from the world's factor (the picture has its own magnification), so the figure states its OWN X-07
+   factor next to its foot, computed by the build like the foot: SCENES S2-03's two figure pages of one
    still drawing (I.8 B). Under the lining the beads gather,
    clump and change tint toward Lipid Yellow: the colour change is
    a SYMBOL for chemical change and carries the label of X-16 `[F-072]`. States and timing are the flow note's (S1
@@ -1294,7 +1298,7 @@ Conventions that every sheet relies on (so they are not repeated):
    after the stent. The legend of S4-06 comes in TWO stages (SCENES S4-06, I.8 C.8): figure page 1 shows the wedge
    with the legend WITHOUT the scar entry (and its fixed illustration label); page 2 adds the stipple and the entry
    "scar (later)", its first use. So the diagram is drawn twice from one atlas: legend of three entries, legend of
-   four; no scar pattern is visible on page 1. The jury demo shows page 1 only.
+   four; page 1 draws NO scar at all (no stipple, no entry, no scar shape: the dead part is cross-hatched only). The jury demo shows page 1 only.
    Scene 0 heart: a football-sized "classroom anatomical model" beyond the UI shell (UI-42): a painted-plaster look,
    arteries as raised tubes, the lesson's artery selectable and named `[F-027]`; no territory is painted on it. It is
    a model of a heart, on purpose, and it does not beat: the heartbeat is the needle of the patient monitor (D.14).
@@ -1413,7 +1417,7 @@ Conventions that every sheet relies on (so they are not repeated):
    - The patient monitor `Cockpit_Monitor` (UI-44): ONE fixed, read-only instrument in zone M (yaw 22-30 on the
      read-out side, elevation +6 to -2.5), the same place in every scene from S0-04 to the end; it never moves, never
      leaves, is never a target, and carries no word and no digit. One drawing, one word: its moving reading is the
-     NEEDLE everywhere (not "trace"; FACTS F-164 is being aligned). Two readings: a needle that beats at real speed
+     NEEDLE everywhere, in every document (never "trace"). Two readings: a needle that beats at real speed
      (`Cockpit_HeartGauge`, travel at most 3 degrees of visual angle, brightness constant: no flash, UI-84) and a bar
      for the flow in this artery (`Cockpit_FlowGauge`). Exactly two drawings, and it follows the heartbeat SOUND:
      LIVE while the heartbeat plays (needle and bar in UI Cyan on Panel Ink); PAUSED in every calm state and whenever
@@ -1952,7 +1956,7 @@ For `biomedical-content-expert` (FACTS; rows this document waits for):
 7. This revision itself: the redrawn Picture 2 (D.6, D.9, now the window block of A.4), the four-state diagram (D.12),
    Glass Calm and Core Paste (C), the side-by-side moments of the bead still (A.4 (a)) have not been seen by the
    reviewer.
-8. The monitor's moving reading is the "needle" everywhere (D.14); F-164's "trace" is being aligned.
+8. The monitor's moving reading is the "needle" everywhere (D.14; FACTS and SCRIPT aligned).
 
 For other documents (this file edits none of them; for the main session to route):
 
