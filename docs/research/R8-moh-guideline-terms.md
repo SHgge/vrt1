@@ -1,8 +1,8 @@
-# R8 Ministry of Health myocardial infarction guideline: Mongolian terms and treatment facts   Status: investigated
+# R8 Ministry of Health myocardial infarction guideline: Mongolian terms and treatment facts   Status: fact-checked
 
-Pages read so far: p001-p110 (of 110) - all pages read and consolidated. Nothing is left to continue; the next step is the independent fact-check.
+Pages read so far: p001-p110 (of 110) - all pages read and consolidated by the first reader. Independent fact-check done 2026-12-03 (60 of the 110 pages re-read by a second reader; see "Fact-check (independent reader, 2026-12-03)" after the claims table). Next step: domain review.
 
-Date: 2026-12-03   Agent: realism-researcher (first-hand reading of page images)   Fact-check: pending (independent second reading of key pages)   Domain review: pending (biomedical-content-expert)
+Date: 2026-12-03   Agent: realism-researcher (first-hand reading of page images)   Fact-check: done 2026-12-03 by an independent reader - claims table 25 confirmed / 0 refuted / 1 unverifiable; 4 statements outside the table refuted and corrected in place (marked `[fact-check: ...]`)   Domain review: pending (biomedical-content-expert)
 
 Source: «Зүрхний шигдээсийн оношилгоо, эмчилгээний заавар», https://moh.gov.mn/uploads/files/34417ee9f0cca3469e215dcf97b0972068c40464.pdf
 (downloaded by the main session 2026-12-03; scanned PDF without text layer; read here from 110 JPEG page renders, 1400 px wide).
@@ -34,7 +34,7 @@ All of these are inputs for `biomedical-content-expert` (owner of GLOSSARY.md an
 | 3 | G-067: keep «өөхний хуримтлал» as the grade 9 wording and give the official word once at first use, for example «өөхний хуримтлал (товруу)»; the physician reviewer decides whether the bracket is shown to grade 9 | H | L | L | M | CL-03, Q5, Q6 |
 | 4 | G-096: keep «уян гуурс» as the plain wording (it is not in the guideline, so it stays a descriptive wording). If a term in brackets is wanted, the candidates printed in the guideline are «сэтгүүр» (native, in the procedure codes and in «зүрх сэтгүүрдэх лаборатори») and «катетер» (loan, twice) | H | L | M | M | CL-01, CL-02 |
 | 5 | G-034: keep the proposal «дотор давхрааны эс». The guideline prints only the genitive «эндотелийн»; the base form (for a bracket) must be written down by the physician reviewer, not derived by an agent | M | L | L | M | CL-08 |
-| 6 | G-028: the official name of the lesson's artery is «ховдол хоорондын уруудах салаа» (abbreviation ХХУС), also printed as «ховдол хоорондын өмнөд уруудах салаа» and «зүүн титэм судасны өмнөд уруудах салаа». The proposal «зүүн титэм судасны урд салаа» is not printed. Put the official name in the teacher guide; let the physician choose the on-screen short form | M | L | L | H | CL-09 |
+| 6 | G-028: the official name of the lesson's artery is «ховдол хоорондын уруудах салаа» (abbreviation ХХУС), also printed as «ховдол хоорондын өмнөд уруудах салаа» and «зүүн титэм судасны өмнөд уруудах салаа». The proposal «зүүн титэм судасны урд салаа» is not printed. Put the official name in the teacher guide; let the physician choose the on-screen short form [fact-check: five forms are printed in all; the guideline's word for "anterior" is always «өмнөд», so a short form should say «өмнөд», not «урд», and keep «уруудах»] | M | L | L | H | CL-09 |
 | 7 | G-097: the guideline says «чиглүүлэгч» (without «утас»). The proposal «чиглүүлэгч утас» adds the plain word "wire" to the official word and can stay | M | L | L | H | CL-10 |
 | 8 | G-102: prefer a wording built on the guideline's plain phrase «титэм судасны зураг авах (шинжилгээ)», for example «титэм судасны зураг»; «рентген» is never used for angiography in the guideline. «ангиографи» is confirmed as a printed word (extension label) | M | L | L | M | CL-11 |
 | 9 | G-152: find another official source for the number 103; this guideline never prints it. G-153 «түргэн тусламж» is confirmed. For G-154 the guideline's verbs are «түргэн тусламж дуудах» and «дуудлага өгөх» | H | L | M | H (absence), H (term) | CL-12, CL-13 |
@@ -67,7 +67,7 @@ All of these are inputs for `biomedical-content-expert` (owner of GLOSSARY.md an
 
 | English concept | Mongolian term(s) as printed | Variants and how often | Pages | Quoted context (gloss) | Reading confidence |
 |---|---|---|---|---|---|
-| catheter | «сэтгүүр»; verb form «сэтгүүрдэх» | «сэтгүүр» as a noun: twice (both on p003). «зүрх сэтгүүрдэх лаборатори» (catheterisation laboratory): several. Loan «катетер»: twice on one page. Loan «катетр»: once. «гуурс» only for a nasal oxygen tube. «уян гуурс»: never | p003; p019, p032, p044, p093; p022; p014; p020, p106 | «88.55 Нэг сэтгүүр ашиглаж титэм судасны зураг авах» (coronary angiography using one catheter); «шууд ТиСДО, эмчилгээний катетер лаборатори луу зөөвөрлөнө» (taken straight to the catheter laboratory); «Өвчтөнд хөргөх катетр тавих» (place a cooling catheter); «хамрын гуурсаар ... хүчилтөрөгч» (oxygen by nasal tube) | H for «сэтгүүр» (re-read); M for the е in «катетер» versus «катетр» |
+| catheter | «сэтгүүр»; verb form «сэтгүүрдэх» | «сэтгүүр» as a noun: twice (both on p003). «зүрх сэтгүүрдэх лаборатори» (catheterisation laboratory): several. Loan «катетер»: twice on one page. Loan «катетр»: once. «гуурс» ~~only~~ for a nasal oxygen tube [fact-check: and in «гуурсан хоолой», the bronchi, p044 and p077]. «уян гуурс»: never | p003; p019, p032, p044, p093; p022; p014; p020, p106 | «88.55 Нэг сэтгүүр ашиглаж титэм судасны зураг авах» (coronary angiography using one catheter); «шууд ТиСДО, эмчилгээний катетер лаборатори луу зөөвөрлөнө» (taken straight to the catheter laboratory); «Өвчтөнд хөргөх катетр тавих» (place a cooling catheter); «хамрын гуурсаар ... хүчилтөрөгч» (oxygen by nasal tube) | H for «сэтгүүр» (re-read); M for the е in «катетер» versus «катетр» |
 | guide wire | «чиглүүлэгч» | several (4 places on 3 pages); never with «утас» | p047 (twice), p048, p050 | «Титэм судсанд чиглүүлэгч нэвтэрсний дараа, эсвэл баллон тэлэлт хийсний дараа бүлэн их байвал соруулна.» (after the guide wire has entered the coronary artery, or after balloon dilation ...); «Стент болон чиглүүлэгч хугарч судсанд үлдэж» (stent or guide wire breaks and stays in the vessel) | H (re-read) |
 | balloon | «баллон» | several; «бортого» and «бөмбөлөг»: never | p045, p047, p051, p052, p061, p099 | «титэм судсыг баллоноор тэлэх» (to widen the coronary artery with a balloon); «Гол судасны баллон шахуурга (IABP)» (intra-aortic balloon pump) | H (re-read) |
 | balloon angioplasty | «баллоноор тэлэх»; «баллон тэлэлт» | several; procedure code wording «Судсан дотуурх аргаар титэм судсыг тэлэх» once | p045, p047, p099; p003 | «8.7. Баллон тэлэлт (☐ эмтэй)» (balloon dilation, tick box "drug-coated") | H |
@@ -104,7 +104,7 @@ All of these are inputs for `biomedical-content-expert` (owner of GLOSSARY.md an
 | anticoagulant | «антикоагулянт» | throughout; «антикоагулант» three times (p086 twice, p105); native wording «цус бүлэгнэлтийн эсрэг бэлдмэл» twice | p037, p040, p082, p083; p086, p105; p084, p088 | «Антикоагулянт нь тромбин үүсэх үйл явцыг саатуулж, бүлэн үүсэлтийг багасгадаг.» (an anticoagulant slows thrombin formation and reduces clot formation) | H |
 | blood thinner; antithrombotic treatment | «цус шингэлэх эм»; «бүлэнгийн эсрэг эмчилгээ» | several each | p004, p014, p048, p086, p087; p002, p056, p089, p092, p094 | «Цус шингэлэх эмийн хэрэглээ» (use of blood-thinning medicine, p014) | H |
 | clotting | «бүлэгнэлт»; «коагуляци» | several; once | p041, p083, p105; p083 | «Цусны бүлэгнэлт болон цус алдсан хугацааг хянах» | H |
-| fibrin | «фибрин» | once | p037 | «фибринд илүү мэдрэг "фибрин уусгагч"» (a "fibrin dissolver" more specific for fibrin) | M (one place) |
+| fibrin | «фибрин» | ~~once~~ [fact-check: on two pages, both about the clot-dissolving drug] | p037; p039 | «фибринд илүү мэдрэг "фибрин уусгагч"» (a "fibrin dissolver" more specific for fibrin); [fact-check: p039 «фибринд өвөрмөц үйлчилгээтэй бэлдмэлийг сонгоно»] | ~~M (one place)~~ H (two places, two readers) |
 | thrombolysis | «бүлэн уусгах эмчилгээ (БУЭ)» | throughout; «бүлэн хайлуулах» once (p038); loan «тромболиз» once (p078); «бүлэн уусгах эм» (the drug) p099 | defined p004; p036-p039, p096, p103, p107; p038; p078 | «"Бүлэн уусгах эмчилгээ (БУЭ) / Thrombolytic therapy" гэж титэм судсан доторх бүлэнг тусгай эмийн бодисын тусламжтайгаар уусгахыг» (dissolving the clot inside the coronary artery with a special drug) | H |
 | reperfusion | «титэм судасны цусан хангамжийн сэргэлт»; «цусан хангамжийг (эргэн) сэргээх» | throughout | defined p005; p021, p044, p045, p084 | «"Титэм судасны цусан хангамжийн сэргэлт / Coronary Reperfusion" гэж зүрхний булчингийн цусан хангамж эргэн сэргэхийг» | H |
 | revascularisation | «титэм судсыг эргэн сэргээх»; «эргэн-судасжуулах» | several each; also «титэм судасны эргэн-сэргэлт» | p005, p047, p085; p062, p084, p087, p092; p022, p093 | «5-р алхам: Титэм судсыг эргэн судасжуулах тусламж» | H |
@@ -132,7 +132,7 @@ All of these are inputs for `biomedical-content-expert` (owner of GLOSSARY.md an
 | procedure (medical) | «ажилбар»; «мэс ажилбар» | several | p005, p010, p031, p047, p086, p092 | «Аврах - ТиСДЭ нь БУЭ үр дүнгүй тохиолдолд хийгддэг мэс ажилбар юм.» | H |
 | vasodilator (drug) | «судас тэлэгч» | once as a noun phrase; the verb «судас тэлэх» several times for drugs | p021; p080 | «Нитроглицерин нь хүчтэй судас тэлэгч юм.» (nitroglycerin is a strong vasodilator) | H |
 | aorta | «гол судас» | several; loan only in «Аортын хуулрал» (aortic dissection, p029) | p002, p005, p047, p096, p102 | «гол судас ба титэм судасны хооронд» | H |
-| heart failure | «зүрхний дутмагшил (ЗД)» | throughout; «зүрхний дутагдал»: never | p015, p059, p107 | «ЗД – Зүрхний дутмагшил» | H |
+| heart failure | «зүрхний дутмагшил (ЗД)» | throughout; «зүрхний дутагдал»: ~~never~~ [fact-check: once, as the figure label «Зүрхний цочмог дутагдал» on p007 - reading confidence M] | p015, p059, p107 | «ЗД – Зүрхний дутмагшил» | H |
 | stroke | «тархины цус харвалт»; «тархины харвалт» | several | p037, p047, p096 | «Тархины цус харвалт болсон бүх тохиолдол» (contraindication list) | H |
 | red cell, white cell, plasma | «улаан эс»; «цагаан эс»; «сийвэн» | once or twice each (laboratory lists) | p024, p091; p015, p038 | «... гематокрит, ялтаст эс, сийвэнгийн глюкоз, цагаан эс ...» | H |
 | golden hour | «алтан цаг» | several | p002, p004, p014, p018, p021 | «ЗШ-ийн алтан цагийн тухай» (topic of patient education) | H |
@@ -157,7 +157,7 @@ All of these are inputs for `biomedical-content-expert` (owner of GLOSSARY.md an
 | Angiography after successful thrombolysis | 2-24 hours; elsewhere 3-24 hours | «... ЗШ--хамааралт судсанд ТиСДО, ТиСДЭ хийх зохимжит хугацаа 2-24 цаг юм.»; «БУЭ хийснээс хойш 3-24 цагийн дотор титэм судасны шинжилгээг хийлгэхээр ...» | p037 and Table 15 on p045; p044 text and chart | Internal inconsistency (2 versus 3 hours) |
 | Preferred access | radial artery | «ТиСДЭ-г шууны артери эсвэл цавины артериар дамжиж хийнэ. Шууны артери нь цус алдах эрсдэл багатай.»; «Шууны артериар ажилбар хийхэд хориголох заалтгүй үед шууны артериар дамжуулан хийнэ.» | p046; p086 (pr. 84); also p031, p092 | Supports the lesson's wrist access |
 | Stent type | drug-eluting stent preferred | «Эмтэй тэлэгч (DES)-ийг судсанд тавих нь судас эргэн нарийсах, судсыг эргэн бөглөрөх эрсдэлийг бууруулна.» | p046; also p073, p079, p087, p088 | - |
-| "Time is muscle" statements | golden hour; first 2 hours; earlier is better | «Титэм судасны цусан хангамжийг сэргээх эмчилгээг эхлэх хугацаа богино байх тусам өвчтөний амь насыг аврах магадлал улам нэмэгдэнэ.»; «STЗШ-ийн үед цаг хугацаа алдахгүй байх нь хамгийн чухал юм. Эмнэлзүйн шинж тэмдэг эхэлсэнээс хойших эхний 2 цаг нь эмнэлгийн тусламж үйлчилгээнд хамгийн чухал үе юм.» | p021 (pr. 19); p046 | The phrase "time is muscle" itself is not printed; «"Алтан цаг"» is (p002, p004, p014, p018, p021), without a definition in minutes |
+| "Time is muscle" statements | golden hour; first 2 hours; earlier is better | «Титэм судасны цусан хангамжийг сэргээх эмчилгээг эхлэх хугацаа богино байх тусам өвчтөний амь насыг аврах магадлал улам нэмэгдэнэ.»; «STЗШ-ийн үед цаг хугацаа алдахгүй байх нь хамгийн чухал юм. Эмнэлзүйн шинж тэмдэг эхэлсэнээс хойших эхний 2 цаг нь эмнэлгийн тусламж үйлчилгээнд хамгийн чухал үе юм.» | p021 (pr. 19); p046 | The phrase "time is muscle" itself is not printed; «"Алтан цаг"» is (p002, p004, p014, p018, p021), without a definition in minutes [fact-check: p018 item 6 says «доорх "Алтан цаг"-ийг баримтлана» and item 7 lists the targets under it (10 / 30 / 90 or 60 minutes): the "golden hour" here is a set of targets, not sixty minutes. Also p021 prints «эрт үе (эхний 2-12 цаг)» against «эхний 2 цаг» on p046] |
 | How fast muscle is affected | "a few seconds" before wall motion is lost | «Титэм судас бөглөрөн хэдхэн секунд өнгөрч, булчин үхжихээс өмнөхөн тухайн судасны харъяа ханын хөдөлгөөн алдагддаг.» | p027 (pr. 25) | Says that movement stops within seconds, before the muscle dies; it gives no time for cell death |
 | Benefit of early thrombolysis | deaths lower by 47% (first hour), 23% (first 3 hours), 10.6% (6-9 hours) | «Судалгаагаар ЗШ эхэлсэн эхний 1 цагт БУЭ-г хийвэл эндэгдэл 47%-иар, эхний 3 цагт хийвэл 23%-иар, 6-9 цагт хийвэл 10.6%-иар тус тус буурдаг болохыг тогтоожээ.» | p036 (pr. 34) | No study is named on the page: unverifiable from this document |
 | Public education | people should know the signs and how to call | «... ард иргэдэд ЗШ-ийн илрэх шинж тэмдэг, хариу арга хэмжээний тухай, түргэн тусламж хэрхэн дуудах талаар мэдлэг олгох хэрэгтэй.» | p021 | Direct support for the lesson's final scene |
@@ -200,7 +200,7 @@ The five words of BACKLOG Q-31:
 
 | Row | Proposal in GLOSSARY.md | What the guideline prints | Verdict | Register note |
 |---|---|---|---|---|
-| G-096 catheter | «уян гуурс» (first use «урт, нарийн уян гуурс»); avoid «катетер» until confirmed | «сэтгүүр» (p003), «зүрх сэтгүүрдэх лаборатори» (p019, p032, p044, p093), «катетер» (p022, twice), «катетр» (p014, once). «уян гуурс»: never; «гуурс» = nasal tube | Not addressed as proposed (the plain wording is not in the guideline). Question 1 "international word in brackets, spelled" is answered with two spellings: «катетер» twice, «катетр» once; plus the native «сэтгүүр» | «сэтгүүр» is a specialist word and one letter away from the everyday «сэтгүүл» (magazine): needs a plain gloss; «уян гуурс» stays the student wording. Note that «гуурс» is used by the guideline for another tube (oxygen) |
+| G-096 catheter | «уян гуурс» (first use «урт, нарийн уян гуурс»); avoid «катетер» until confirmed | «сэтгүүр» (p003), «зүрх сэтгүүрдэх лаборатори» (p019, p032, p044, p093), «катетер» (p022, twice), «катетр» (p014, once). «уян гуурс»: never; «гуурс» = nasal tube | Not addressed as proposed (the plain wording is not in the guideline). Question 1 "international word in brackets, spelled" is answered with two spellings: «катетер» twice, «катетр» once; plus the native «сэтгүүр» | «сэтгүүр» is a specialist word and one letter away from the everyday «сэтгүүл» (magazine): needs a plain gloss; «уян гуурс» stays the student wording. Note that «гуурс» is used by the guideline for another tube (oxygen) [fact-check: and in «гуурсан хоолой», the bronchi, p044, p077 - an everyday word, which supports «уян гуурс» as plain wording] |
 | G-034 endothelium | «дотор давхрааны эс»; avoid «эндотел», «эндотелийн эс» until confirmed | «титэм судасны эндотелийн үйл ажиллагааны алдагдал» (p009, p024). Also «судасны дотор хана» (inner wall, p009) | Not addressed as proposed («дотор давхраа» is never printed). The international word is confirmed to be in official use, but only in the genitive: the document cannot decide between the base forms «эндотел» and «эндотели» | Clinical word: bracket or teacher guide only. The guideline's «судасны дотор хана» is the wording GLOSSARY G-033 lists under "avoid" (Health IX form) - the reviewers should know that the official clinical text uses it |
 | G-067 plaque | «өөхний хуримтлал»; avoid «товруу» until a human confirms it | «товруу», «атеросклерозын товруу» (p009, p024, p084) | The condition "until a human confirms it" is now half met: an official source prints «товруу» (a person should still look at p009). The proposal itself is not addressed («өөхний хуримтлал» is never printed). Question 3 "the clinicians' one word, spelled" = «товруу» | «товруу» is unexplained in the guideline; for grade 9 it needs the plain gloss, which is exactly the proposal. Suggested: proposal first, official word in brackets |
 | G-099 stent | «стент»; first use «стент (судас тэлэгч)»; avoid «стенд» | «стент» (p003, p010, p045-p048, p050, p073, p099, p107); native «тэлэгч» throughout; «тэлэгч буюу стент» (p045); «стенд»: never. «судас тэлэгч» = vasodilator drug (p021) | Spelling: settled («стент»). Gloss «судас тэлэгч»: contradicted - the official native word is «тэлэгч» alone, and «судас тэлэгч» names a drug class in the same document | «стент» is the word families hear; «тэлэгч» is the guideline's dominant word and worth showing once: «стент (тэлэгч)» |
@@ -210,12 +210,12 @@ Other provisional rows:
 
 | Row | Proposal | What the guideline prints | Verdict |
 |---|---|---|---|
-| G-028 LAD | «зүүн титэм судасны урд салаа» | «Ховдол хоорондын уруудах салаа (ХХУС / LAD)» (p028, p107); «Ховдол хоорондын өмнөд уруудах салаа (LAD)» (p075, p099); «зүүн титэм судасны өмнөд уруудах салаа» (p085); «Зүүн өмнөд уруудах салаа» (p025) | Contradicted as a name (the proposal is not one of the four printed forms; the official forms say «уруудах», descending, and «өмнөд» rather than «урд»). Question 7 "the hospital name" is answered. Register: the official name is long and opaque («ховдол хоорондын» = interventricular): teacher guide; the physician picks the short on-screen form, for example the p085 form |
+| G-028 LAD | «зүүн титэм судасны урд салаа» | «Ховдол хоорондын уруудах салаа (ХХУС / LAD)» (p028, p107); «Ховдол хоорондын өмнөд уруудах салаа (LAD)» (p075, p099); «зүүн титэм судасны өмнөд уруудах салаа» (p085); «Зүүн өмнөд уруудах салаа» (p025) | ~~Contradicted as a name~~ [fact-check: "not supported as written; a close official form is printed" - nothing printed speaks against the proposal, it is simply not one of the forms] (the proposal is not one of the ~~four~~ five printed forms [fact-check: the fifth is «Зүүн титэм судасны ховдол хоорондын уруудах салаа», p085]; the official forms say «уруудах», descending, and «өмнөд» rather than «урд»). Question 7 "the hospital name" is answered. Register: the official name is long and opaque («ховдол хоорондын» = interventricular): teacher guide; the physician picks the short on-screen form, for example the p085 form |
 | G-071 fibrous cap | «холбогч эдийн бүрхүүл» | nothing | Not addressed |
 | G-097 guide wire | «чиглүүлэгч утас» | «чиглүүлэгч» (p047, p048, p050) | Supported: the key word is the official one; «утас» is a plain addition. «нарийн утас» is not printed |
 | G-102 angiography picture | «судасны рентген зураг»; avoid «ангиограф(и)» until confirmed | «титэм судасны зураг авах (шинжилгээ)» (p003, p077, p085, p088); «ангиографи» (p004, p010, p023, p035, p076, p092); «титэм судсан дотуурх оношилгоо (ТиСДО)» | «ангиографи»: spelling confirmed (with final и; «ангиограф» is not printed). Proposal: not supported - «рентген» appears only in «Цээжний рентген» (chest X-ray, p030). A plain official wording exists: «титэм судасны зураг» |
 | G-104 aspirin | not named for students; if named: «аспирин» | «аспирин» throughout; given as part of first aid by staff («MONA», p020) | Spelling settled. Whether to name it: not addressed (a teaching decision); the guideline gives it through ambulance and hospital staff, which fits "the doctor gives medicine" |
-| G-156 warning signs | «цээжээр хүчтэй өвдөх»; «өвдөлт гар, эрүү рүү дамжих»; «хүйтэн хөлс гарах» | «Дамжилт: өвдөлт хүзүү, эрүү, зүүн гар луу дамжих» (p016); «хүйтэн хөлс гарсан» (p017); «тэсэхийн аргагүй ... өвдөх», «цээжний хүчтэй өвдөлт» (p016, p074); duration 20 minutes or longer | Supported: all three signs have a printed counterpart. The guideline adds neck, LEFT arm, the 20-minute duration, breathlessness and weakness, and the caution about women, diabetes and old age |
+| G-156 warning signs | «цээжээр хүчтэй өвдөх»; «өвдөлт гар, эрүү рүү дамжих»; «хүйтэн хөлс гарах» | «Дамжилт: өвдөлт хүзүү, эрүү, зүүн гар луу дамжих» (p016); «хүйтэн хөлс гарсан» (p017); «тэсэхийн аргагүй ... өвдөх», «цээжний хүчтэй өвдөлт» (p016, p074); duration 20 minutes or longer | Supported: all three signs have a printed counterpart [fact-check: two of them verbatim - p013 (pr. 11) prints «цээжээр өвдөх, хүйтэн хөлс гарах зэрэг зовуурь»]. The guideline adds neck, LEFT arm, the 20-minute duration, breathlessness and weakness, and the caution about women, diabetes and old age |
 | G-152 «103» | «103» | not printed | Not addressed; another official source is needed |
 | G-153 ambulance | «түргэн тусламж»; alternative «яаралтай тусламж» | «түргэн тусламж» throughout; «яаралтай тусламж» = emergency care in general | Settled: «түргэн тусламж» |
 | G-154 to telephone 103 | «103 руу залгах» | «түргэн тусламж дуудах» (p021); «дуудлага өгөх» (p019, p093); «залгах» was seen only in the sense of joining vessels (p005 «судас залгах») | Not addressed as proposed (no number). The verb the guideline uses for calling is «дуудах» |
@@ -239,7 +239,7 @@ Rows that are NOT provisional but where the guideline differs from the textbook 
 | G-068 atherosclerosis | «судасны хатуурал (атеросклероз)» | both printed (p009, p036) | Supported |
 | G-074 rupture | «хагарах» | «задрах»; «шархлах» (p009, p024) | Different verb in clinical use; «хагарах» is not used for the plaque |
 | G-076 ischaemia | «цус дутагдах»; avoid «ишеми» | «ишеми»; «цусан хангамжийн хомсдол» | Clinical register; the native phrase «цусан хангамжийн хомсдол» is a possible teacher-guide bridge |
-| G-082 heart failure | «зүрхний дутагдал» | «зүрхний дутмагшил» | Already noted in the glossary; confirmed |
+| G-082 heart failure | «зүрхний дутагдал» | «зүрхний дутмагшил» [fact-check: and once «Зүрхний цочмог дутагдал», figure label on p007, reading confidence M] | Already noted in the glossary; confirmed [fact-check: «дутмагшил» is the guideline's term; the textbook form is not wholly absent] |
 | G-083 stroke | «цус харвалт»; avoid «тархины харвалт» | «тархины цус харвалт» (p037, p096); «тархины харвалт» (p047) | Both forms printed |
 | G-086 clot | «цусны бүлэн», «бүлэн»; «тромб» once in brackets | «бүлэн» throughout; «тромб» alone never | Supported |
 | G-087 clotting | «бүлэгнэлт» | «бүлэгнэлт» (p083, p105); also «коагуляци» | Supported |
@@ -265,35 +265,144 @@ https://moh.gov.mn/uploads/files/34417ee9f0cca3469e215dcf97b0972068c40464.pdf (f
 Self-check done by this agent (REFUTE attempt, same reader): p003, p009, p045 and p047 were opened a second time after the full pass and the
 words in CL-01, CL-03, CL-04, CL-05, CL-07, CL-08, CL-10 were compared letter by letter with the first notes - no difference found.
 That is not an independent check: the last column stays open for a different reader.
+Independent check: done 2026-12-03 by a different agent; the last column is filled and the details are in the section after this table.
 
 | id | claim | source | fact-check verdict |
 |---|---|---|---|
-| CL-01 | The guideline's native word for catheter is «сэтгүүр» («Нэг сэтгүүр ашиглаж ...», «Хоёр сэтгүүр ашиглаж ...»); the catheterisation laboratory is «зүрх сэтгүүрдэх лаборатори» | p003 (pr. 1); p019, p032, p044, p093 | pending |
-| CL-02 | Loan forms printed: «катетер» (twice, «катетер лаборатори») and «катетр» (once, «хөргөх катетр»). «уян гуурс» is not printed | p022 (pr. 20); p014 (pr. 12); whole document | pending |
-| CL-03 | Plaque is «товруу» / «атеросклерозын товруу» | p009 (pr. 7), p024 (pr. 22), p084 (pr. 82) | pending |
-| CL-04 | The stent is spelled «стент» wherever the loan word is used; «стенд» is not printed | p003, p010, p045-p048, p050, p073, p099, p107 | pending |
-| CL-05 | The dominant native word for stent is «тэлэгч»; the two are equated: «тэлэгч буюу стент тавихыг» and «Тэлэгч (стент)-ийг титэм судсанд тавина» | p045 (pr. 43); p046 (pr. 44); p107 «Эмтэй тэлэгч буюу стент» | pending |
-| CL-06 | «судас тэлэгч» is printed for a vasodilator drug: «Нитроглицерин нь хүчтэй судас тэлэгч юм.» | p021 (pr. 19) | pending |
-| CL-07 | Balloon is «баллон» («баллоноор тэлэх», «баллон тэлэлт», «баллон шахуурга»); «бортого» is not printed | p045, p047, p051, p052, p061, p099 | pending |
-| CL-08 | Endothelium appears only as «эндотелийн» in «титэм судасны эндотелийн үйл ажиллагааны алдагдал» | p009 (pr. 7), p024 (pr. 22) | pending |
-| CL-09 | LAD is «Ховдол хоорондын уруудах салаа (ХХУС / LAD)»; variants «Ховдол хоорондын өмнөд уруудах салаа (LAD)», «зүүн титэм судасны өмнөд уруудах салаа», «Зүүн өмнөд уруудах салаа» | p028 (pr. 26), p107; p075, p099; p085; p025 | pending |
-| CL-10 | Guide wire is «чиглүүлэгч», without «утас» | p047 (pr. 45), p048, p050 | pending |
-| CL-11 | Coronary angiography is «титэм судсан дотуурх оношилгоо (ТиСДО)», also «титэм судасны зураг авах (шинжилгээ)» and «ангиографи»; «рентген» is used only for the chest X-ray | p028 (definition); p003, p077, p085; p004, p010, p035; p030 | pending |
-| CL-12 | The number 103 is not printed on any of the 110 pages | whole document (one pass) | pending |
-| CL-13 | The ambulance service is «түргэн тусламж»; calling it is «дуудлага өгөх», «түргэн тусламж дуудах» | p012, p019, p020, p021, p093 | pending |
-| CL-14 | Printed signs of infarction pain: radiation «хүзүү, эрүү, зүүн гар луу», duration 20 minutes or longer, «хүйтэн хөлс гарсан» | p016 (pr. 14); p017 (pr. 15) | pending |
-| CL-15 | ECG within 10 minutes of first medical contact | p018 (pr. 16); also p008, p016, p044, p058, p072, p075, p091 | pending |
-| CL-16 | Primary PCI within 90 minutes of first medical contact, within 60 minutes if the patient presented within 120 minutes of symptom onset | p018 (pr. 16) | pending |
-| CL-17 | Thrombolysis is chosen when PCI cannot be delivered within 120 minutes | p020, p038, p045 | pending |
-| CL-18 | Time to thrombolysis is printed as ≤30 minutes (from first medical contact) and as 10 minutes (from diagnosis) | p018; p045 | pending |
-| CL-19 | Reperfusion window: good results at 0-12 hours, doubtful at 12-48 hours, poor after 48 hours | p046 (pr. 44) | pending |
-| CL-20 | Radial access («шууны артери») is preferred over femoral («цавины артери») because of less bleeding | p046, p086, p092 | pending |
-| CL-21 | Aspirin loading dose is printed as 162-300 mg (p021), 150-300 mg (p039, p041, p081, p084) and 150-325 mg (p096) | pages as listed | pending |
-| CL-22 | Mongolia, «2024 оны Эрүүл мэндийн үзүүлэлт»: infarction 41.3% and stroke 18.2% of cardiovascular deaths; 62.2% of those who died were men | p006 (pr. 4) | pending |
-| CL-23 | The document is the annex to order А/238 of the Minister of Health, 2025-06-12, signed by acting minister Т.Мөнхсайхан; it repeals order А/587 of 2019-12-20 | p001, p002 | pending |
-| CL-24 | Platelet is «тромбоцит» in running text; «ялтас эс» is printed once | p081 and others; p090 (pr. 88) | pending |
-| CL-25 | Algorithm 4/5 draws the yes/no branches after «БУЭ үр дүнтэй» against the text; Algorithm 7 prints «>2 цаг» where the text says <2 hours | p044, p053; p055 versus p047, p079, p092 | pending |
-| CL-26 | Definition: «Титэм судас зүрхний булчинг цусаар бүрэн хангаагүйгээс булчин үхжихийг зүрхний шигдээс гэнэ.» | p007 (pr. 5) | pending |
+| CL-01 | The guideline's native word for catheter is «сэтгүүр» («Нэг сэтгүүр ашиглаж ...», «Хоёр сэтгүүр ашиглаж ...»); the catheterisation laboratory is «зүрх сэтгүүрдэх лаборатори» | p003 (pr. 1); p019, p032, p044, p093 | Confirmed. «сэтгүүр» read letter by letter on lines 88.55 and 88.56 (two readings of p003); «зүрх сэтгүүрдэх лаборатори» read on p019 (once), p032 (once), p044 (twice), p093 (once) |
+| CL-02 | Loan forms printed: «катетер» (twice, «катетер лаборатори») and «катетр» (once, «хөргөх катетр»). «уян гуурс» is not printed | p022 (pr. 20); p014 (pr. 12); whole document | Confirmed for the printed forms: p022 «катетер лаборатори луу», «Катетер лаборатори нь» (with е, twice); p014 «хөргөх катетр тавих» (no е, once). The negative part cannot be proved by sampling: «уян гуурс» was not seen on the 60 pages re-read |
+| CL-03 | Plaque is «товруу» / «атеросклерозын товруу» | p009 (pr. 7), p024 (pr. 22), p084 (pr. 82) | Confirmed (p009 text and both figure labels; p024 «Атеросклерозын товруу задрах»; p084 «Товруу шархлах», «товрууны ирмэг», «товруу барзгар») |
+| CL-04 | The stent is spelled «стент» wherever the loan word is used; «стенд» is not printed | p003, p010, p045-p048, p050, p073, p099, p107 | Confirmed: «стент» with т read on p003, p010, p045, p046, p047, p048, p050, p073, p099, p107. Negative part not provable; «стенд» not seen on the 60 pages re-read |
+| CL-05 | The dominant native word for stent is «тэлэгч»; the two are equated: «тэлэгч буюу стент тавихыг» and «Тэлэгч (стент)-ийг титэм судсанд тавина» | p045 (pr. 43); p046 (pr. 44); p107 «Эмтэй тэлэгч буюу стент» | Confirmed (all three quotations read the same; also p073 «Эмэн бүрхүүлтэй тэлэгч (стент)») |
+| CL-06 | «судас тэлэгч» is printed for a vasodilator drug: «Нитроглицерин нь хүчтэй судас тэлэгч юм.» | p021 (pr. 19) | Confirmed. Further support the report did not cite: p017 «Өвдөлт титэм судас тэлэх эмэнд намдахгүй», p014 «Титэм судсыг тэлэх ... эмийн ач холбогдол» |
+| CL-07 | Balloon is «баллон» («баллоноор тэлэх», «баллон тэлэлт», «баллон шахуурга»); «бортого» is not printed | p045, p047, p051, p052, p061, p099 | Confirmed on p045, p047, p051, p061, p099 (p052 not re-read). Negative part not provable; «бортого» and «бөмбөлөг» not seen on the 60 pages re-read |
+| CL-08 | Endothelium appears only as «эндотелийн» in «титэм судасны эндотелийн үйл ажиллагааны алдагдал» | p009 (pr. 7), p024 (pr. 22) | Confirmed for the letters э-н-д-о-т-е-л-и-й-н on both pages. "Only" is a negative: no other form seen on the 60 pages re-read |
+| CL-09 | LAD is «Ховдол хоорондын уруудах салаа (ХХУС / LAD)»; variants «Ховдол хоорондын өмнөд уруудах салаа (LAD)», «зүүн титэм судасны өмнөд уруудах салаа», «Зүүн өмнөд уруудах салаа» | p028 (pr. 26), p107; p075, p099; p085; p025 | Confirmed, each form read the same, with two corrections: (1) FIVE forms are printed, not four - p085 also prints «Зүүн титэм судасны ховдол хоорондын уруудах салаа» (in the Q2 table, missing here and in the G-028 row); (2) «(LAD)» follows the «өмнөд» form only on p099; p075 prints it in lower case inside a sentence without the Latin abbreviation; p107 prints «ХХУС – Ховдол хоорондын уруудах салаа» without «LAD» |
+| CL-10 | Guide wire is «чиглүүлэгч», without «утас» | p047 (pr. 45), p048, p050 | Confirmed (p047 twice, p048 once, p050 once; none followed by «утас») |
+| CL-11 | Coronary angiography is «титэм судсан дотуурх оношилгоо (ТиСДО)», also «титэм судасны зураг авах (шинжилгээ)» and «ангиографи»; «рентген» is used only for the chest X-ray | p028 (definition); p003, p077, p085; p004, p010, p035; p030 | Confirmed (definition p028; «титэм судасны зураг авах шинжилгээ» p077, p085; «ангиографи» p004, p035, and as genitive p010, p086, p092; «Цээжний рентген» p030). One letter differs on p003: this reader reads «титэм судсаны зураг авах» (misspelled as printed) on lines 88.55 and 88.56, not «судасны» - see the fact-check section. «рентген ... only»: negative, no counter-example seen |
+| CL-12 | The number 103 is not printed on any of the 110 pages | whole document (one pass) | Unverifiable (a negative cannot be proved by sampling). No counter-example: the digits 103 and any telephone number are absent from the 60 pages re-read, which include every page on calling, the ambulance and advice to the patient (p011-p014, p016-p021, p032, p093, p104) |
+| CL-13 | The ambulance service is «түргэн тусламж»; calling it is «дуудлага өгөх», «түргэн тусламж дуудах» | p012, p019, p020, p021, p093 | Confirmed. A third verb is printed on p012: «яаралтай түргэн тусламжид хандана» (to turn to the ambulance) |
+| CL-14 | Printed signs of infarction pain: radiation «хүзүү, эрүү, зүүн гар луу», duration 20 minutes or longer, «хүйтэн хөлс гарсан» | p016 (pr. 14); p017 (pr. 15) | Confirmed. Missed support: p013 prints «цээжээр өвдөх, хүйтэн хөлс гарах» (the infinitive form) |
+| CL-15 | ECG within 10 minutes of first medical contact | p018 (pr. 16); also p008, p016, p044, p058, p072, p075, p091 | Confirmed (10 read on p008, p016, p018 twice, p024, p044, p053, p075, p091; p058 and p072 not re-read) |
+| CL-16 | Primary PCI within 90 minutes of first medical contact, within 60 minutes if the patient presented within 120 minutes of symptom onset | p018 (pr. 16) | Confirmed (≤90, 120, ≤60 read as printed) |
+| CL-17 | Thrombolysis is chosen when PCI cannot be delivered within 120 minutes | p020, p038, p045 | Confirmed (120 on p020, p038, p045; p044 says the same as «<2 цаг» / «>2 цаг» and «ТиСДЭ <120 мин?») |
+| CL-18 | Time to thrombolysis is printed as ≤30 minutes (from first medical contact) and as 10 minutes (from diagnosis) | p018; p045 | Confirmed (p018 «Б. БУЭ хийх хугацаа ≤30 минут»; p044 and p053 «<30 мин»; p045 «10 минутанд багтааж») |
+| CL-19 | Reperfusion window: good results at 0-12 hours, doubtful at 12-48 hours, poor after 48 hours | p046 (pr. 44) | Confirmed (0-12, 12-48, >48 read as printed) |
+| CL-20 | Radial access («шууны артери») is preferred over femoral («цавины артери») because of less bleeding | p046, p086, p092 | Confirmed (ш-у-у-н-ы on all three pages) |
+| CL-21 | Aspirin loading dose is printed as 162-300 mg (p021), 150-300 mg (p039, p041, p081, p084) and 150-325 mg (p096) | pages as listed | Confirmed on every page listed (p041 prints 150-300 twice) |
+| CL-22 | Mongolia, «2024 оны Эрүүл мэндийн үзүүлэлт»: infarction 41.3% and stroke 18.2% of cardiovascular deaths; 62.2% of those who died were men | p006 (pr. 4) | Confirmed (41.3%, 18.2%, 62.2%, 37.8%; also 45.9, 15.9, 16.4, 1997, 92.9%) |
+| CL-23 | The document is the annex to order А/238 of the Minister of Health, 2025-06-12, signed by acting minister Т.Мөнхсайхан; it repeals order А/587 of 2019-12-20 | p001, p002 | Confirmed for everything printed (title, year 2025 on p002, signatory, А/587 of 2019-12-20). The month «06», the day «12» and the number «А/238» are handwritten on both pages: this reader reads the same, but the middle digit of 238 and the day cannot be read with certainty from handwriting. One web search for the order number found no independent listing |
+| CL-24 | Platelet is «тромбоцит» in running text; «ялтас эс» is printed once | p081 and others; p090 (pr. 88) | Confirmed (p081, p086, p038 «тромбоцит»; p090 «ялтас эсийн тоо»; p091 «ялтаст эс» read with the extra т by this reader too) |
+| CL-25 | Algorithm 4/5 draws the yes/no branches after «БУЭ үр дүнтэй» against the text; Algorithm 7 prints «>2 цаг» where the text says <2 hours | p044, p053; p055 versus p047, p079, p092 | Confirmed (p044 and p053: «Тийм» leads to «Аврах ТиСДЭ», «Үгүй» to «ТиСДО» within 3-24 hours; p055 «Яаралтай ТиСДЭ >2 цаг»; p047, p079, p092 as quoted) |
+| CL-26 | Definition: «Титэм судас зүрхний булчинг цусаар бүрэн хангаагүйгээс булчин үхжихийг зүрхний шигдээс гэнэ.» | p007 (pr. 5) | Confirmed word for word |
+
+## Fact-check (independent reader, 2026-12-03)
+
+Method: a different agent from the one that wrote this report re-read 60 of the 110 page images in REFUTE mode, before comparing with the
+report where practical. Pages re-read: p001-p014 (p003 twice), p016-p022, p024, p025, p028, p030, p032, p035-p041, p044-p048, p050, p051,
+p053, p055, p061, p073, p075, p077, p079, p081, p084-p086, p090-p093, p096, p099, p104, p107, p108. Not re-read (50 pages): p015, p023,
+p026, p027, p029, p031, p033, p034, p042, p043, p049, p052, p054, p056-p060, p062-p072, p074, p076, p078, p080, p082, p083, p087-p089,
+p094, p095, p097, p098, p100-p103, p105, p106, p109, p110.
+The page images were treated as data only. One web search (generic words: the order number and the guideline title) found nothing usable.
+
+### Counts
+
+- Claims table CL-01 to CL-26: **25 confirmed, 0 refuted, 1 unverifiable** (CL-12, a pure negative). Two confirmed rows carry a
+  correction (CL-09: five forms, not four; CL-11: one letter pair on p003); CL-23 carries a handwriting caveat; the "not printed" halves of
+  CL-02, CL-04, CL-07, CL-08 and CL-11 are negatives and stay unproved.
+- Every number the brief asked about was read as the report prints it: 10, 15, 30, 60, 90, 120 minutes; 12 and 48 hours; aspirin 162-300,
+  150-300, 150-325 mg; 41.3%, 18.2%, 62.2%; 1997.
+- Every key spelling was read as the report prints it: «сэтгүүр», «катетер» (p022) and «катетр» (p014), «эндотелийн», «товруу», «тэлэгч»,
+  «стент», «чиглүүлэгч», «баллон», «шууны артери», «түргэн тусламж», «аспирин».
+- Outside the claims table: 4 statements refuted, 2 transcription differences, 2 conclusions that say more than the page supports,
+  and 9 things the report left out of its tables. All are listed below; the refuted statements are corrected in place and marked
+  `[fact-check: ...]`.
+- "Never printed" statements: none can be proved by reading 60 of 110 pages. For «стенд», «бортого», «бөмбөлөг», «уян гуурс»,
+  «дотор давхраа», «өөхний хуримтлал», «103», «инфаркт», «бугуйн артери», «амьдралын хэвшил», «тромб» (alone), «чиглүүлэгч утас» and
+  «судас сэлбэх» no counter-example was seen on the pages re-read. For «зүрхний дутагдал» and for «гуурс» a counter-example WAS seen (below).
+
+### Refuted statements (corrected in the text)
+
+| # | Where in the report | The report says | This reader's reading | Page | Confidence |
+|---|---|---|---|---|---|
+| R-1 | Q2 row "heart failure"; Q5 row G-082 | «зүрхний дутагдал»: never | Figure 1 prints the label «Зүрхний шок/ Зүрхний цочмог дутагдал» (fourth picture of the row «Зовуурь»). Everywhere else in the pages re-read the word is «дутмагшил» | p007 (pr. 5) | M (figure print, smaller than body text; a person should look) |
+| R-2 | Q2 row "fibrin" | «фибрин»: once (p037) | Printed on two pages: p037 «фибринд илүү мэдрэг "фибрин уусгагч"» and p039 «фибринд өвөрмөц үйлчилгээтэй бэлдмэлийг сонгоно (алтеплаза, ретеплаза, тенектеплаза)». Both are about the drug; there is still no word for a fibrin strand or mesh | p037, p039 | H |
+| R-3 | Q2 row "catheter"; Q5 row G-096 | «гуурс» only for a nasal oxygen tube | «хамрын гуурсаар» is confirmed (p020, p036), but the root is also printed in «гуурсан хоолой» (the bronchi): p044 «гуурсан хоолойн бөглөрөлтөт эмгэгтэй», p077 «гуурсан хоолойн үрэвсэл». «уян гуурс» itself was not seen | p044, p077 | H |
+| R-4 | Q5 row G-028 ("the four printed forms"); CL-09 | four printed names of the LAD | Five are printed (the report's own Q2 table lists five): «Ховдол хоорондын уруудах салаа (ХХУС)»; «ховдол хоорондын өмнөд уруудах салаа»; «Зүүн өмнөд уруудах салаа»; «зүүн титэм судасны өмнөд уруудах салаа»; «Зүүн титэм судасны ховдол хоорондын уруудах салаа» | p028, p107; p075, p099; p025; p085; p085 | H |
+
+### Transcription differences (no conclusion changes)
+
+- p003, lines 88.55, 88.56 and 36.09: this reader reads «титэм судсаны зураг авах» and «Титэм судсаны бөглөрөлийг» (letters с-у-д-с-а-н-ы,
+  a misspelling in the source), where the report transcribes «судасны». Lines 36.10 to 36.15 on the same page do print «судасны».
+  Read twice, the same both times; confidence M (one transposed letter pair in a scan). Recommendation 8 does not depend on it: the correctly
+  spelled phrase «титэм судасны зураг авах шинжилгээ» is confirmed on p077 and p085.
+- Q2 table, small attributions: p099 prints «Зүүн титмийн багана (LMCA)», not «(ЗТБ)» (that abbreviation is on p047); p075 prints the
+  «өмнөд» form of the LAD without «(LAD)». The example sentence quoted in the row "anticoagulant" («Антикоагулянт нь тромбин үүсэх ...»)
+  is not on p040; it was not found on the pages re-read (probably p082, not re-read).
+
+### Conclusions that say more than the page supports
+
+- G-028 "Contradicted as a name". By the report's own reading rule, "contradicted" needs the guideline to print something that speaks
+  AGAINST the proposal. It does not: it simply never prints «зүүн титэм судасны урд салаа». What is printed is a near neighbour,
+  «зүүн титэм судасны өмнөд уруудах салаа» (p085), and the guideline uses «өмнөд» for "anterior" consistently (p002 «өмнөд хана», p025, p048,
+  p073, p075, p085, p099). Correct verdict: "not supported as written; a close official form is printed". The practical advice is unchanged
+  and gets sharper: if a short on-screen form is wanted, «урд» should become «өмнөд» and «уруудах» should stay.
+- Q3 row "Time is muscle statements": "«Алтан цаг» ... without a definition in minutes". p018 does define it operationally: item 6 says
+  «доорх "Алтан цаг"-ийг баримтлана» and item 7 lists the targets under it (ECG ≤10 minutes, thrombolysis ≤30 minutes, PCI ≤90 minutes,
+  60 for early presenters). So in this guideline the "golden hour" is a set of targets, not sixty minutes. If the lesson uses «алтан цаг»,
+  it must not explain it as "one hour" on the authority of this document.
+- G-099 "contradicted": the conclusion (drop the gloss «судас тэлэгч») follows, and the evidence is broader than the one sentence cited:
+  p021 (noun phrase), p017 and p014 (verb «судас тэлэх» for the drug). "Collision with a drug-class name" is the accurate description.
+- All other "Glossary rows" verdicts in Q5 follow from what is printed: G-096 not addressed (plus two loan spellings and «сэтгүүр»);
+  G-034 not addressed, base form undecidable from a genitive (correct: «эндотелийн» can come from «эндотел» or «эндотели»); G-067 «товруу»
+  confirmed as the clinical word on three pages; G-098 «баллон» settled; G-097, G-039, G-081, G-143, G-146, G-151 supported; G-102
+  «ангиографи» confirmed in the nominative (p004, p035) and «рентген» only for the chest; G-153 settled; G-152 not addressed.
+
+### What the report missed on the pages re-read (matters for a grade 9 lesson)
+
+1. G-156, verbatim support: p013 (pr. 11) prints «цээжээр өвдөх, хүйтэн хөлс гарах зэрэг зовуурь илэрвэл хөдөлгөөнийг зогсоох» - two of the
+   three proposed sign wordings in exactly the proposed grammatical form. The Q5 row cites only the p017 form «хүйтэн хөлс гарсан».
+2. G-082: the textbook form is not absent after all (R-1): «Зүрхний цочмог дутагдал» in Figure 1 on p007, against «дутмагшил» everywhere else.
+3. G-154: a third verb for seeking help, p012 «түргэн тусламжид хандана» (and «эмчид хандана» for the doctor). «дуудах» and «дуудлага өгөх» confirmed.
+4. G-074: «хагарах» IS printed, for an aneurysm that may burst (p050 «цүлхэн үүсэж, хагарах аюултай»), never for the plaque. The report's
+   statement about the plaque stands; the teacher-guide note should say "not used for the plaque", not "not used".
+5. Content flag for FACTS and SCRIPT (not a glossary matter): p006 (pr. 4) cites a Mongolian study for the statement that among Mongolians,
+   most of whom live at middle and high altitude, infarction WITHOUT a clot blocking the coronary artery occurs more often than infarction
+   from a clot: «Монголчуудын дунд титэм судсандаа бүлэнгийн бөглөрөлгүй үед ЗШ үүсэх нь бүлэнгээр бөглөрч үүсэхээс илүү тохиолдож»
+   (Д.Нарантуяа ба бусад 2001). The lesson's story (plaque ruptures, a clot blocks the artery) is the guideline's type 1 (p009). A physician
+   on a jury may know this sentence: the lesson should present rupture and clot as "the classic mechanism", not as "how every heart attack
+   in Mongolia happens". The report records only the citation, not the sentence. One 2001 study, as quoted by the guideline; not verified here.
+6. Q3 table: p021 prints «STЗШ-ийн эрт үе (эхний 2-12 цаг) хамгийн чухал хугацаа», while p046 prints «эхний 2 цаг» as the most important
+   period. Another internal inconsistency (only in the raw notes so far); neither number belongs in student text.
+7. Q3 table: p045 also prints primary PCI «STЗШ оношлогдсоноос 120 минутын дотор» (within 120 minutes of the diagnosis), beside the 90/60
+   minutes from first medical contact (p018) and the 60 to 90 minutes from the first call (p018, p032, p093). Four clocks with three
+   starting points; for students only "as fast as possible" is safe.
+8. Support for the lesson's purpose, not cited in Q4: p004 (pr. 2), aim 2 of the guideline: «ЗШ-ийн шинж тэмдгийн талаар өвчтөн болон хүн
+   амын мэдлэгийг дээшлүүлэх» (to raise the knowledge of patients and the population about the signs of infarction); with p021 this is a
+   sentence the project may quote to a jury.
+9. Terms that are only in the raw notes and should be in the Q2 table if the lesson shows intravascular imaging (R1): p047 «судсан дотуурх
+   хэт авиа (IVUS) шинжилгээ», «когерент гэрлийн томографи (OCT)».
+
+### Which glossary conclusions change
+
+- G-028 LAD: verdict "contradicted" becomes "not supported as written; close official form printed"; five printed forms, not four.
+  Advice sharpened: «өмнөд», not «урд»; keep «уруудах».
+- G-082 heart failure: "«зүрхний дутагдал»: never" is withdrawn; the guideline prints «дутмагшил» as its term and «дутагдал» once in a figure
+  (to be looked at by a person). The remark "confirmed" for «дутмагшил» as the clinical term stands.
+- G-156 warning signs: "supported" becomes "supported, two of the three wordings verbatim" (p013).
+- G-096 catheter: the register note changes slightly - «гуурс» is used by the guideline for two other tubes (oxygen tube, bronchi), which
+  shows the word is ordinary and understood, and that «уян гуурс» stays a descriptive wording, not a term.
+- G-154: add «хандах». G-074: «хагарах» is printed, but not for the plaque.
+- No change: G-034, G-067, G-097, G-098, G-099 (collision confirmed on three pages), G-102, G-104, G-152, G-153 and all "supported" rows.
+- Recommendations 1 to 12: all stand. Recommendation 6 should read "five printed forms" and prefer «өмнөд»; recommendation 10 can cite p013;
+  recommendation 11 should add the two extra inconsistencies (items 6 and 7 above) and the "golden hour" note.
+
+### Still open after this check
+
+- A person should look at three places: p007 Figure 1 (the label «Зүрхний цочмог дутагдал»), p003 lines 88.55/88.56 («судсаны» or «судасны»),
+  and the handwritten day and order number on p001/p002.
+- 50 pages were not re-read; the "never printed" statements rest on the first reader's single pass for those pages.
+- The numbers were checked only against the page images, not against the ESC guidelines the document cites.
 
 ## Proposed experiments
 
@@ -303,7 +412,8 @@ None. (A reading task; nothing to build or measure.)
 
 | Title | Owner | P | Gate |
 |---|---|---|---|
-| Independent second reading (REFUTE) of the R8 key pages: p003, p009, p014, p016, p018, p021, p022, p028, p045, p046, p047, p099, p107 | realism-researcher (a different agent) or a person | P1 | none |
+| DONE 2026-12-03 (60 pages re-read, see the fact-check section): Independent second reading (REFUTE) of the R8 key pages: p003, p009, p014, p016, p018, p021, p022, p028, p045, p046, p047, p099, p107 | realism-researcher (a different agent) or a person | P1 | none |
+| A person looks at three places the two readers could not settle: p007 Figure 1 label («Зүрхний цочмог дутагдал»?), p003 lines 88.55/88.56 («судсаны» or «судасны»), the handwritten day and order number on p001/p002 | owner or physician reviewer | P2 | none |
 | Apply R8 to GLOSSARY rows G-028, G-034, G-067, G-096 to G-099, G-102, G-104, G-153, G-154, G-156 (and note the textbook/clinical differences listed in Q5) | biomedical-content-expert | P0 | research:R8 |
 | Find an official source for the emergency number 103 (not in this guideline) | realism-researcher | P1 | none |
 | FACTS rows from the treatment facts table (ECG 10 minutes, 120-minute rule, 12-hour window, radial access, Mongolian shares from p006) with the inconsistencies marked | biomedical-content-expert | P1 | research:R8 |
@@ -323,7 +433,7 @@ None. (A reading task; nothing to build or measure.)
 
 ## Limits
 
-- One reader, one pass. All 110 images were read once by one agent on 2026-12-03, in page order; four pages were read twice. No second reader has compared the transcription with the scan. Everything in «» is therefore "as this reader saw it".
+- One reader, one pass. All 110 images were read once by one agent on 2026-12-03, in page order; four pages were read twice. No second reader has compared the transcription with the scan. Everything in «» is therefore "as this reader saw it". [fact-check: a second reader has now compared 60 of the 110 pages, including every page a claims-table row rests on except p052, p058 and p072; quotations from the 50 other pages are still one reader's transcription.]
 - Images. JPEG renders about 1400 px wide of a scanned PDF without a text layer. Body text was clear. Small print was harder: the captions inside figures (p007, p009 right-hand column of four small captions, p010, p033, p035), the flow charts (p017, p023, p044, p053-p057, p076), the dense tables (p038-p042, p061-p062, p106) and the two anatomical drawings on p100 (English labels, low resolution). Dose tables were skimmed for terms, not transcribed.
 - Unreadable pages: none. p097 is blank except for its page number. On p096 the check boxes of the form overprint the first letter of a few words.
 - Letters this reader is unsure of: the е in «катетер» (p022) against «катетр» (p014); the second т in «ялтаст эс» (p091); one letter in «Креатинфосфо[?]иназа» and the letter order in «шүүлт[?]ийн» (both p107); «таргалалат» (p030, partly legible); the handwritten year digit on p001 (settled by the printed year on p002). In small print Ө/О and Ү/У can be confused in a scan; in the quotations above they were read in body-text size.
@@ -353,7 +463,8 @@ Two-minute check for a person (open the PDF at these pages and compare one word 
 
 ## Review notes (domain agent)
 
-Not reviewed yet. Wanted: `biomedical-content-expert` (uses Q2, Q3, Q5) and an independent reader for the claims table.
+Domain review: not done yet. Wanted: `biomedical-content-expert` (uses Q2, Q3, Q5 and the section "Fact-check (independent reader, 2026-12-03)", in particular "Which glossary conclusions change" and item 5 of "What the report missed").
+Independent reading of the claims table: done 2026-12-03 (25 confirmed, 0 refuted, 1 unverifiable).
 
 ## Appendix A. Page map (one line per page)
 
