@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 13:36 +0800 | HEAD at update: 20844ba (+ this commit) | Branch: dev
+Updated: 2026-12-03 13:41 +0800 | HEAD at update: c0d6661 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -11,24 +11,25 @@ Research reports docs/research/R1..R7: all FACT-CHECKED. Defaults for the decisi
 Delegated/background (no agent running + file half done = relaunch and tell it to CONTINUE the file):
 - biomedical-content-expert on T-004 step 1: writes docs/content/FACTS.md from R1 + R2 (only that file).
 - biomedical-content-expert (a second one) on T-004 step 2a: docs/content/GLOSSARY.md from R6 (only that file).
-- lesson-designer on T-004 step 3: docs/lesson/SCENES.md (scene step list, 40-minute timing; only that file).
+- xr-interaction-engineer on T-004 step 4: docs/agent/UI_RULES.md from R4 + SCENES (only that file).
+- sound-designer on T-004 step 7a: docs/audio/SOUND_LIST.md (new; only that file).
 - cell-lookdev-artist on T-004 step 5: docs/art/ART_BIBLE.md from R1, R3, R5 (only that file).
 - qa-verifier on T-003 step 2: reviews commit cb7dd6a (read-out built, emulator-verified only), writes
   docs/reviews/qa-2026-12-03-T-003.md; it edits no source. Fixes are the main session's next job.
 
 ## Uncommitted work expected
 
-- docs/content/*, docs/lesson/*, docs/art/*, docs/reviews/qa-*-T-003.md while agents write. Commit documents with
-  `git add docs/research docs/agent docs/content docs/lesson docs/art docs/reviews`.
+- docs/content/*, docs/art/*, docs/audio/*, docs/agent/UI_RULES.md, docs/reviews/qa-*-T-003.md while agents write. Commit documents with
+  `git add docs/research docs/agent docs/content docs/lesson docs/art docs/audio docs/reviews`.
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
 
-1. SCRIPT.md (T-004 step 2b) starts when FACTS, GLOSSARY and SCENES are all back; UI_RULES (step 4) starts once the
-   scene list exists; open conflict to settle in
-   FACTS / SCENES: slow-motion factor near the seat (R2 says about 1,000x to follow a cell, R4 comfort rules need
-   about 3,200x or slower) - default until a headset test (DC-R4-01): 5,000x near the seat, steady flow. Step 8 (deploy.yml, DELIVERY) is done.
-2. When FACTS.md is back: read it, commit, launch T-004 steps 3, 5, 7 in parallel (scene list, art bible, sound list, sim note).
+1. SCENES.md is DONE (c0d6661; 43 steps, fact needs FN-01..46 in its part H.4). SCRIPT.md (T-004 step 2b) starts when
+   FACTS and GLOSSARY are both back. Open conflict: slow-motion factor near the seat (R2 about 1,000x, R4 comfort
+   rules about 3,200x or slower) - provisional 5,000x, steady flow, settled on the headset (DC-R4-01).
+2. When FACTS.md is back: read it, commit, launch the sim note S1 (step 7b) and SCRIPT (2b, with GLOSSARY); then
+   PERF_BUDGET per-scene allocations (step 6) once ART_BIBLE is back.
 3. When the T-003 QA review returns: fix its findings, commit, add device-check rows to DEVICE_CHECKS.md, tell the owner
    the one URL to open on the Quest (https://<mac-ip>:8081/?xrinfo=1; then `bash tools/device-report.sh`).
 4. T-004 Wave C reviews, then GATE 1 (stop and present; R5 "What we may say to a jury" feeds the summary).

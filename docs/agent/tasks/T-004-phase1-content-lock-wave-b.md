@@ -34,11 +34,13 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
 - [ ] 1 FACTS.md from R1 + R2 (biomedical-content-expert, launched 2026-12-03) — commit: <hash>
 - [ ] 2 (2a GLOSSARY.md from fact-checked R6: launched 2026-12-03; 2b SCRIPT.md: after FACTS, GLOSSARY and SCENES exist)
       GLOSSARY.md + SCRIPT.md (biomedical-content-expert, wording proposals from lesson-designer) — commit: <hash>
-- [ ] 3 (launched 2026-12-03) Scene step list and timing `docs/lesson/SCENES.md` (lesson-designer; 40-minute lesson per R6, extension optional) — commit: <hash>
-- [ ] 4 UI_RULES.md (lesson-designer + xr-interaction-engineer; needs R4 fact-checked) — commit: <hash>
+- [x] 3 Scene step list and timing `docs/lesson/SCENES.md` (lesson-designer): 43 steps in four tiers, 24:00 target inside a
+      28:00 headset budget, 40-minute plan, station and 80-minute variants, 5-minute jury route, pre / post design, fact
+      needs FN-01..46; nothing measured; reviews owed (biomedical, xr-interaction, qa) — commit: c0d6661
+- [ ] 4 (launched 2026-12-03: xr-interaction-engineer writes, lesson-designer reviews in Wave C) UI_RULES.md — commit: <hash>
 - [ ] 5 (launched 2026-12-03 from R1 / R3 / R5; cites research claim IDs, bound to FACTS rows in Wave C) ART_BIBLE.md (cell-lookdev-artist) — commit: <hash>
 - [ ] 6 PERF_BUDGET.md per-scene allocations (quest-render-engineer; after T-003 step 1, values stay hypotheses until DC results) — commit: <hash>
-- [ ] 7 SOUND_LIST.md (sound-designer) and S1 flow-model note (hemodynamics-sim-engineer; needs FACTS) — commit: <hash>
+- [ ] 7 (7a SOUND_LIST launched 2026-12-03; 7b sim note waits for FACTS) SOUND_LIST.md (sound-designer) and S1 flow-model note (hemodynamics-sim-engineer; needs FACTS) — commit: <hash>
 - [x] 8 Main session: deploy.yml `cancel-in-progress: false` (the action versions v3 + v4 are a supported pair: no bump);
       DELIVERY step 7 corrected (CNAME file is ignored with an Actions deployment) — commit: see `fix(delivery)`
 - [ ] 9 Wave C reviews (biomedical on art bible + sim note; render engineer on art bible cost; qa-verifier: every SCRIPT number
