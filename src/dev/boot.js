@@ -276,6 +276,33 @@ async function pressLaunch(
  *   launch: object,
  * }} options
  */
+/**
+ * Loads `src/dev/scene-<name>.js` and calls its `startDevScene`. Names are
+ * lower-case letters, digits and hyphens; anything else is refused.
+ * @returns {Promise<{ ready?: Promise<boolean>, report?: () => object, error?: string }>}
+ */
+async function loadDevScene(name, globals, frameHooks, options) {
+	if (!/^[a-z0-9-]+$/.test(name))
+		return { error: `dev mode "${name}" is not a valid scene name` };
+	let mod;
+	try {
+		mod = await import(
+			/* webpackChunkName: "dev-scene-[request]" */ `./scene-${name}.js`
+		);
+	} catch {
+		return {
+			error: `unknown dev mode "${name}" (known: sweep, or a file src/dev/scene-${name}.js)`,
+		};
+	}
+	if (typeof mod.startDevScene !== 'function')
+		return { error: `src/dev/scene-${name}.js has no startDevScene()` };
+	try {
+		return (await mod.startDevScene(globals, frameHooks, options)) || {};
+	} catch (err) {
+		return { error: `dev=${name}: ${err && err.message ? err.message : err}` };
+	}
+}
+
 export async function bootDev({ globals, params, frameHooks, launch }) {
 	const { scene, renderer } = globals;
 	const notes = [];
@@ -287,7 +314,9 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 	// The read-outs talk to the Mac: say hello first, so that the channel
 	// is proven (or seen to fail) before the headset goes on.
 	const hello =
-		params.fps || params.xrinfo || sweepMode ? sendHello(params) : null;
+		params.fps || params.xrinfo || params.dev !== undefined
+			? sendHello(params)
+			: null;
 	const fpsHud = params.fps
 		? startFpsHud(globals, frameHooks, { hello })
 		: null;
@@ -303,6 +332,7 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		});
 	}
 	let sweep = null;
+	let devScene = null;
 	if (sweepMode) {
 		watchReferenceSpaces();
 		sweep = startSweep(globals, frameHooks, {
@@ -311,8 +341,17 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 			hello,
 		});
 	} else if (params.dev !== undefined) {
-		report.ok = false;
-		notes.push(`unknown dev mode "${params.dev}" (known: sweep)`);
+		// Any other dev mode is a dev scene in its own file,
+		// src/dev/scene-<name>.js (contract: src/dev/scene-blank.js), so that
+		// each owner adds a scene without touching this file.
+		devScene = await loadDevScene(String(params.dev), globals, frameHooks, {
+			params,
+			hello,
+		});
+		if (devScene.error) {
+			report.ok = false;
+			notes.push(devScene.error);
+		}
 	}
 	if (params.invalid && params.invalid.length) {
 		report.ok = false;
@@ -335,6 +374,11 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		report.ok = false;
 		notes.push('sweep: the scene could not be built');
 	}
+	if (devScene && devScene.ready && !(await devScene.ready)) {
+		report.ok = false;
+		notes.push(`dev=${params.dev}: the scene could not be built`);
+	}
+	if (devScene && devScene.report) report.devScene = devScene.report();
 
 	if (params.xr) {
 		if (params.view || params.part)
