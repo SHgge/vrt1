@@ -12,13 +12,13 @@
 
 | ID | Question | Recommendation | Status |
 |---|---|---|---|
-| Q-01 | Headsets per class: Variant A (one each) or B (station rotation)? | Design for A, keep the short route for B | open |
-| Q-02 | Grade (8 or 9) and the lesson date; pilot date at least one week earlier | - | answered: grades 8-9, January 2027 (D-007); exact day and pilot day still open |
+| Q-01 | Headsets per class: Variant A (one each) or B (station rotation)? | Design for A, keep the short route for B | default taken (D-008) |
+| Q-02 | Grade (8 or 9) and the lesson date; pilot date at least one week earlier | - | answered: grades 8-9, January 2027 (D-007); exact day not needed (D-008: competition entry) |
 | Q-03 | New GitHub repository (name, public or private, account) for this lesson | New public repository `VRArteryLab` under the account that owns VRBioLab | answered: `SHgge/vrt1`, public (D-005) |
-| Q-04 | Narrative: keep "nano-medic saves Dorj, 52"? | Keep | open |
-| Q-05 | Who reviews the medical content: a biology teacher, a physician? | Both, before Gate 1 closes | open |
-| Q-06 | Bundle an open-licence (SIL OFL) Cyrillic font, although the rule says "CC0 assets"? | Yes, one family, with a licence row | open |
-| Q-07 | Mongolian mirrors / summary lines of agent documents, as in VR BioLab? | Only for owner-facing deliverables on request | open |
+| Q-04 | Narrative: keep "nano-medic saves Dorj, 52"? | Keep | default taken (D-008) |
+| Q-05 | Who reviews the medical content: a biology teacher, a physician? | Both, before Gate 1 closes | default taken (D-008): agents review; a human teacher / physician review is recommended to the owner at GATE 1, not required |
+| Q-06 | Bundle an open-licence (SIL OFL) Cyrillic font, although the rule says "CC0 assets"? | Yes, one family, with a licence row | default taken (D-008) |
+| Q-07 | Mongolian mirrors / summary lines of agent documents, as in VR BioLab? | Only for owner-facing deliverables on request | default taken (D-008) |
 
 ## Housekeeping and tooling
 

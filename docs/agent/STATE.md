@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 12:18 +0800 | HEAD at update: 97dfed0 (+ this commit) | Branch: dev
+Updated: 2026-12-03 12:19 +0800 | HEAD at update: 5bc4b84 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -26,10 +26,10 @@ Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Waiting on user
 
-- Exact lesson day in January 2027 and the pilot day (D-007: grades 8-9, January 2027; schedule is tight, 4-8 weeks).
-- Open questions Q-01, Q-04..Q-07 in docs/agent/BACKLOG.md (asked one at a time; Phase 1 uses the recommended defaults).
-- GitHub: Pages source = GitHub Actions, protect main (docs/agent/DELIVERY.md steps 5-6b).
-- Device checks DC-001..DC-013 on the Quest 3S (docs/agent/DEVICE_CHECKS.md) - all pending, all unverified.
+- Nothing blocks the work. D-008: the lesson is a competition entry; do NOT ask the owner planning or other non-blocking
+  questions - take the recommended default, record it, continue. Ask only for: git push, main, discarding work, the gates.
+- Optional for the owner: GitHub Pages source and main protection (docs/agent/DELIVERY.md steps 5-6b); device checks
+  DC-001..DC-013 on the Quest 3S (docs/agent/DEVICE_CHECKS.md) - all pending, all unverified.
 
 ## Do not
 

@@ -87,3 +87,18 @@ content lock), the owner's device checks and gate answers are on the critical pa
 scene (the short route), never by lowering scientific accuracy or frame rate (D-002). The main session proposes dated
 milestones once the exact day is known.
 
+## D-008 Purpose: a competition entry; agents take defaults instead of asking
+
+Date: 2026-12-03
+Decision: The lesson is being built to enter a competition (owner: "we just need to build it, we are going to enter a
+competition"). The exact class day does not matter to the owner and is not asked again. Agents do not ask the owner planning
+or scheduling questions, or any question that does not block the work: they take the recommended default, record it, and
+continue.
+Why: Owner's answer when asked for the exact day in January (after D-007).
+Consequences: Open questions Q-01, Q-04, Q-05, Q-06, Q-07 are closed with their recommended defaults (BACKLOG) unless the
+owner says otherwise. The owner is still asked for: every `git push`, anything touching `main`, discarding work, and the gates
+of `MASTER_PROMPT.md` (GATE 1 next) - those are the owner's own rules. Unknown and not chased: the competition's deadline and
+judging criteria; if the owner mentions them, record them here. Main-session reading (not stated by the owner): a convincing,
+polished, scientifically correct demo matters more than classroom logistics, so within Phase 1 research R5 (comparable
+products) gains weight and R7 (classroom delivery) loses some. D-002 (realism bar) is unchanged.
+
