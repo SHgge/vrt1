@@ -64,10 +64,13 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
       biomedical review - commit: see `docs(research): S1`
 - [x] 8 Main session: deploy.yml `cancel-in-progress: false` (the action versions v3 + v4 are a supported pair: no bump);
       DELIVERY step 7 corrected (CNAME file is ignored with an Actions deployment) — commit: see `fix(delivery)`
-- [ ] 9 Wave C reviews. DONE: render cost of ART_BIBLE (929e3e6); lesson review of UI_RULES + SCENES revised (09930f1).
-      RUNNING: UI_RULES revision (xr-interaction-engineer); science review of ART_BIBLE + S1 (biomedical, review only).
-      TODO: artist applies both reviews to ART_BIBLE; sim engineer applies the science review to S1; science review of
-      SCENES with SCRIPT; qa-verifier: every SCRIPT number has a FACTS row, every term a GLOSSARY row — commit: <hash>
+- [x] 9 Wave C reviews. Render cost of ART_BIBLE (929e3e6); lesson review of UI_RULES + SCENES (09930f1); UI_RULES
+      revision (380bd76); science review applied to ART_BIBLE (8e2c0c6) and S1 (de8c67a); QA of SCRIPT (f641199), SCRIPT
+      fixed (1738f97), QA re-check PASS WITH FIXES (66681ca: 2 major, 11 minor) — commit: 66681ca
+      Follow-up round launched 16:52 (opus, one file each, defaults set in the briefs: eye 1.20 m, 15.2 px/deg, instruments
+      carry no words, calm states = heartbeat silent + monitor PAUSED, S3-91 not calm, calm panel 4 lines + 2 buttons in
+      Scene 3, strip row 1 fix M-1 + fit audit, LA buttons shortened, UI-52 as written): biomedical (SCRIPT/GLOSSARY/
+      FACTS), xr (UI_RULES), lesson-designer (SCENES), artist (ART_BIBLE), sim (S1), sound (SOUND_LIST).
 - [ ] 10 DONE: AGENTS.md comfort rules + D-010 (b88dca7); CONCEPT.md rewritten as version 2 from FACTS "Concept corrections"
       and the Wave B documents (see `docs(concept)`). TODO: `docs/CONCEPT.mn.md` (Mongolian, lesson-designer with the
       glossary); BACKLOG / DECISIONS sync; final consistency pass; GATE 1 summary; STOP — commit: <hash>

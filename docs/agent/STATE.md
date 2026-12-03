@@ -1,43 +1,43 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 16:34 +0800 | HEAD at update: 0c9111b (+ this commit) | Branch: dev
+Updated: 2026-12-03 16:53 +0800 | HEAD at update: 66681ca (+ this commit) | Branch: dev
 
 ## Now
 
-Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A is DONE (R1-R7 all fact-checked, T-002 done), Wave B is running. See docs/agent/PLAN.md.
-Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (dev-only ?xrinfo=1 + report channel: fixed after QA; `?dev=sweep` being built),
-T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents).
-Research reports docs/research/R1..R10: all FACT-CHECKED. Defaults for the decisions they raise: BACKLOG Q-08..Q-46 (D-009).
-Delegated/background. Fable-model agents are out of quota until 2026-12-09; from 15:58 new agents run on Opus (model
-override). If none is running: relaunch the owner agent (model opus) and tell it to CONTINUE its file.
-- qa-verifier (opus): re-check of the fixed SCRIPT (1738f97) with updated scripts in .claude/state/qa-T-004/ ->
-  docs/reviews/qa-2026-12-03-SCRIPT-recheck.md. Then: lesson-designer and xr-interaction-engineer follow-ups (T-004 notes).
-- DONE: sweep `?dev=sweep` (3b8eae8, emulator-verified; owner runs DC-018 / 019 = M4). S1 (de8c67a), SOUND_LIST (1460b3e), ART_BIBLE (8e2c0c6), UI_RULES (380bd76), PERF_BUDGET with the headset results
-  (33de51a: 15 px per degree, not 18.3), SCENES + CONCEPT.mn.md (5528227), QA of SCRIPT (f641199). Open cross-document
-  points: T-004 task notes.
+Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Waves A, B and C DONE; last follow-up round running.
+Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (step 5: headset results into PERF_BUDGET),
+T-004-phase1-content-lock-wave-b.md (step 9 DONE; step 10: follow-ups, consistency pass, GATE 1 summary, STOP).
+Delegated/background (all Opus: Fable agents are out of quota until 2026-12-09). If one is not running and its file is
+half done: relaunch the owner agent (model opus) and tell it to CONTINUE its file; the briefs' defaults are in T-004 step 9.
+- quest-render-engineer: PERF_BUDGET with the sweep (tier, draw limit, S1-07 form, in-session compile, re-run DC-020?);
+  may also touch src/dev/sweep.js (commit only after a green tools/check.sh).
+- biomedical-content-expert: SCRIPT / GLOSSARY / FACTS (QA re-check M-1, M-2, m-1..m-11, LA buttons, F-164).
+- xr-interaction-engineer: UI_RULES (15.2 px/deg, calm panel, caption button rule, glyph set, strip texture size).
+- lesson-designer: SCENES (m-9 "healthy", route variants, jury RC-15 warning, S5-02, stale times, nearer forms).
+- cell-lookdev-artist: ART_BIBLE (eye 1.20 m, pixel table, cockpit cover 25 %, PAUSED monitor, slide card).
+- hemodynamics-sim-engineer: S1 (eye 1.20 m, N, no hover, forward table, S3-05 replay).
+- sound-designer: SOUND_LIST (SQ-21..25 closed, B.3, calm triggers, cut order D.6).
 
 ## Uncommitted work expected
 
-- Only what a running agent is writing (documents above; src/dev/* and tools/* once the sweep build runs: never
-  `git add -A`, commit source only after the hand-back and a green `bash tools/check.sh`). Commit documents with
+- Only what the running agents write (files above). Never `git add -A`. Commit documents with
   `git add docs/research docs/agent docs/content docs/lesson docs/art docs/audio docs/reviews`.
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
 
-1. Headset: DC-014 / 016 / 018 / 019 DONE (DEVICE_CHECKS "Results log"; 39 reports kept in device-reports-headset/).
-   quest-render-engineer (opus) is entering the sweep in PERF_BUDGET (T-003 step 5): tier, draw limit, S1-07 form, the
-   in-session compile, and whether a re-run (DC-020, stricter "look forward" instruction) is needed.
-2. QA re-check back: last small fixes in SCRIPT / SCENES / UI_RULES (opus agents), then step 10.
-3. All documents back: one consistency pass by qa-verifier over FACTS / GLOSSARY / SCRIPT / SCENES / UI_RULES / ART_BIBLE /
-   S1 / PERF_BUDGET / SOUND_LIST; open cross-document points are in the T-004 task notes. SCENES (70d339e): 25:05 of 28:00.
-4. T-004 step 10 (AGENTS.md + D-010 and CONCEPT.md v2 are DONE): CONCEPT.mn.md; BACKLOG / DECISIONS sync; GATE 1 summary (R5 "What we may say to a jury"); STOP and present.
+1. As each agent hands back: check its summary, commit its file, route its asks (to the consistency pass if small).
+2. PERF_BUDGET back: tick T-003 step 5; if DC-020 is needed, give the owner the exact instruction (Mongolian).
+3. All back: one consistency pass by qa-verifier over FACTS / GLOSSARY / SCRIPT / SCENES / UI_RULES / ART_BIBLE / S1 /
+   PERF_BUDGET / SOUND_LIST, plus `src/dev/audit.js` allowed characters (UI-37) and the PERF E.7 cut order quote.
+4. T-004 step 10: BACKLOG / DECISIONS sync (the defaults above as D-011), CONCEPT.md/.mn.md numbers, GATE 1 summary
+   (R5 "What we may say to a jury"); STOP and present GATE 1 to the owner.
 
 ## Waiting on user
 
-- Nothing blocks the work. D-008: the lesson is a competition entry; do NOT ask the owner planning or other non-blocking
-  questions - take the recommended default, record it, continue. Ask only for: git push, main, discarding work, the gates.
-- Optional for the owner: Pages source + main protection (DELIVERY.md 5-6b); device checks: DC-014 / 016 done, the rest pending.
+- Nothing blocks the work. D-008: do NOT ask the owner non-blocking questions - take the default, record it, continue.
+  Ask only for: git push, main, discarding work, the gates.
+- Optional for the owner: Pages source + main protection (DELIVERY.md 5-6b); DC-015 / DC-017; maybe DC-020.
 
 ## Do not
 
@@ -51,3 +51,4 @@ override). If none is running: relaunch the owner agent (model opus) and tell it
   start -> https://localhost:8081, headset https://192.168.2.15:8081/ (en0). Live reload is off: reload by hand.
 - origin = https://github.com/SHgge/vrt1.git (public). No gh CLI; push works (osxkeychain). .shots/ is scratch; cited
   evidence is published to docs/research/evidence/<T-id>/. Custom subagents: .claude/agents/ (loaded at session start).
+- Headset reports: .claude/state/device-reports/ (never delete headset files); copies in device-reports-headset/.
