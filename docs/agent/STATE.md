@@ -1,13 +1,12 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 13:21 +0800 | HEAD at update: f9b793b (+ this commit) | Branch: dev
+Updated: 2026-12-03 13:21 +0800 | HEAD at update: 811b7ba (+ this commit) | Branch: dev
 
 ## Now
 
 Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A is closing, Wave B has started. See docs/agent/PLAN.md.
-Active tasks: T-002 -> docs/agent/tasks/T-002-phase1-research-wave-a.md (research, fact-checks)
-T-003 -> docs/agent/tasks/T-003-device-readout-tools.md (dev-only ?xrinfo=1 + report channel; quest-render-engineer building)
-T-004 -> docs/agent/tasks/T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents)
+Active tasks (docs/agent/tasks/): T-002-phase1-research-wave-a.md (research, fact-checks), T-003-device-readout-tools.md
+(dev-only ?xrinfo=1 + report channel), T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents).
 Research reports (docs/research/): FACT-CHECKED: R1, R2, R3, R4, R6. Fact-check running (independent realism-researcher,
 REFUTE): R5-comparable-products.md, R7-classroom-delivery.md. Investigated, no verdicts, no agent running = relaunch.
 Delegated/background, other:
