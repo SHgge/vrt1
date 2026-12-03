@@ -27,7 +27,7 @@ goes 1× → 10× → 100× → 1,000× → 20,000×, each step a fade to a stil
 Every number has a sourced row in `docs/content/FACTS.md` (176 rows; research reports R1–R10, each checked by a second,
 independent reader). Still owed: a human biology teacher and a physician.
 
-Healthy blood flow (the lesson artery is the front branch of the left coronary artery, 3.0 mm wide)
+Blood flow (the lesson artery is the front branch of the left coronary artery, 3.0 mm wide)
 - Red blood cells: biconcave discs without a nucleus, about 7.8 µm across. One cell alone is only faintly coloured; blood is
   red because billions overlap.
 - Blood is crowded: at true density the view would end about 12 cm in front of the glass. So the cells are thinned (1 of
