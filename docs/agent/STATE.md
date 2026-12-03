@@ -1,22 +1,23 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 09:55 +0800 | HEAD at update: baa831a | Branch: dev
+Updated: 2026-12-03 10:23 +0800 | HEAD at update: 4c80bcd | Branch: dev
 
 ## Now
 
-Phase: 0 (bootstrap) - built, in review; GATE 0 not yet presented. See docs/agent/PLAN.md.
-Active tasks: T-001 -> docs/agent/tasks/T-001-phase0-bootstrap.md (steps 1-6 done; step 7 = qa-verifier review; step 8 = GATE 0)
-Delegated/background: qa-verifier review of the shell (T-001 step 7), launched 09:54 as a general-purpose agent briefed with
-.claude/agents/qa-verifier.md. Output: docs/reviews/qa-2026-12-03-T-001.md (scratch in .claude/state/qa-T-001/). If that file is
-missing or has no verdict, the review died with its session: launch it again with the same brief (T-001 step 7).
+Phase: 0 (bootstrap) - built, reviewed, fixed; re-check running; GATE 0 not yet presented. See docs/agent/PLAN.md.
+Active tasks: T-001 -> docs/agent/tasks/T-001-phase0-bootstrap.md (steps 1-7 done; step 8 = GATE 0)
+Delegated/background: the qa-verifier agent of the first review was resumed to re-check commit 4c80bcd (defects 1-3 and the
+app-side changes). It appends a "Re-check (commit 4c80bcd)" section to docs/reviews/qa-2026-12-03-T-001.md. If that section
+is missing, the re-check died with its session: brief a general-purpose agent with .claude/agents/qa-verifier.md, the report
+and the table "QA review: what was done" in the task file.
 
 ## Uncommitted work expected
 
-None after this commit, except docs/reviews/qa-2026-12-03-T-001.md while the review is being written.
+docs/reviews/qa-2026-12-03-T-001.md (the re-check section, written by the reviewer; the main session commits it).
 
 ## Next (ordered)
 
-1. T-001 step 7: independent qa-verifier review of the shell -> docs/reviews/qa-2026-12-03-T-001.md; fix blocker / major defects.
+1. Read the re-check section; fix anything it still finds major or blocker; commit the report.
 2. T-001 step 8: present GATE 0 to the owner (what exists, what needs the owner's GitHub / DNS action, Phase 1 research plan)
    and STOP. Record the owner's answers as D-005+ in DECISIONS.md.
 3. After the owner approves Phase 1: open T-002 (research wave A, docs/agent/PLAN.md) and launch realism-researcher per track.
@@ -26,8 +27,8 @@ None after this commit, except docs/reviews/qa-2026-12-03-T-001.md while the rev
 - GATE 0 decision: approve Phase 1 (research and content lock).
 - Open questions Q-01..Q-07 in docs/agent/BACKLOG.md (headsets per class, grade and dates, GitHub repository, narrative,
   medical reviewers, bundled OFL font, Mongolian mirrors).
-- GitHub: create the repository and give this Mac push access (docs/agent/DELIVERY.md steps 1-6).
-- Device checks DC-001..DC-006 on the Quest 3S (docs/agent/DEVICE_CHECKS.md) - all pending, all unverified.
+- GitHub: create the repository, give this Mac push access, protect main (docs/agent/DELIVERY.md steps 1-6b).
+- Device checks DC-001..DC-013 on the Quest 3S (docs/agent/DEVICE_CHECKS.md) - all pending, all unverified.
 
 ## Do not
 
@@ -40,6 +41,8 @@ None after this commit, except docs/reviews/qa-2026-12-03-T-001.md while the rev
 
 - Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (not on PATH; tools/*.sh source tools/env.sh).
 - Dev server: bash tools/dev.sh start -> https://localhost:8081, headset address printed (Wi-Fi is en0 here: 192.168.2.15).
+  Live reload is off: reload the page by hand to get a new build.
 - No GitHub credentials and no gh CLI on this Mac; no git remote.
+- .shots/ is scratch (240 files kept); cited evidence is published to docs/research/evidence/<T-id>/.
 - Custom subagents (.claude/agents/) are loaded at session start; if a session does not list them, brief a general-purpose
   agent to read and follow the agent file.
