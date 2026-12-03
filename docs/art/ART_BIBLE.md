@@ -135,8 +135,8 @@ Picture 3 - "From crack to clot" (Scene 3, steps S3-04 to S3-05).
 Picture 4 - "All of them" (Scene 1, step S1-07; a FIXED part of Scene 1 at every tier, SH-01; part E.3). Either the
 still shell of red cells that closes the view within arm's length while the student holds the button, or, where the
 device does not allow the shell, the still picture of the same thing on a figure page with its foot (scale bar and
-its own magnification, UI-31; E.3). One of them always runs: the full shell at P100 (the default), the reduced shell
-at P50, the picture form at P25 (PB D.2 after DC-020); the picture form is built at every tier as the fallback. This is the only picture in which red comes from overlap `[F-008]`.
+its own magnification, UI-31; E.3). One of them always runs: the FULL shell at P100 and P50, the picture form at P25
+(the reduced shell is withdrawn: S1); the picture form is built at every tier as the fallback. This is the only picture in which red comes from overlap `[F-008]`.
 
 ### A.3 What every composition in this document assumes (new, rev. 2026-12-03)
 
@@ -1558,9 +1558,8 @@ PB D.2 and never by taste. It always comes with the narration of `[F-013]` (almo
 
 | Form | What the student sees | Cells | Triangles, state per eye / per frame | Shown when (PB D.2) |
 |---|---|---|---|---|
-| Full shell | Time stops; a STILL shell of cells fills the forward half of the view from the keep-out radius outward until wall and haze are gone behind the first layers | 1,238 red cells (310 full, 928 medium), 62 platelets, 2 white cells | 212 k / 424 k | at P100, the default (PB D.2 after DC-020) |
-| Reduced shell | The same, limited to the opening the cockpit shows, about 140 x 100 degrees | 632 red cells (158 full, 474 medium), 32 platelets, 1 white cell | 130 k / 259 k | at P50 (the first fallback); also the governor's step down from the full shell |
-| Picture form | Time stops; the working view stays; a still PICTURE of the forward band of the full shell on a figure page without a button row (at most 40 x 14.9 degrees), with the foot of UI-31 | the band shows the front layers of the 1,238 | the working view of the tier (294 k / 587 k; 180 k / 361 k; 124 k / 248 k); 0 extra triangles and draws | at P25; built at every tier as the fallback and the governor's last step |
+| Full shell | Time stops; a STILL shell of cells fills the forward half of the view from the keep-out radius outward until wall and haze are gone behind the first layers | 1,238 red cells (310 full, 928 medium), 62 platelets, 2 white cells | 212 k / 424 k | at P100 and at P50 (the wall and the flow are not submitted while it shows) |
+| Picture form | Time stops; the working view stays; a still PICTURE of the forward band of the full shell on a figure page without a button row (at most 40 x 14.9 degrees), with the foot of UI-31 | the band shows the front layers of the 1,238 | the working view of the tier (294 k / 587 k; 180 k / 361 k; 124 k / 248 k); 0 extra triangles and draws | at P25; built at every tier as the fallback and the governor's step |
 
 Art for all three forms:
 
@@ -1568,9 +1567,11 @@ Art for all three forms:
   lines end on a cell `[F-147]`. True density: 625 cells per cubic metre `[F-146]`, platelets and white cells at the
   count ratio `[F-015]`.
 - ONE condition for every form (FACTS F-148): red cells at true density out to the sight distance of `[F-147]`, so
-  that the wall really disappears. The reduced shell (P50) covers the whole opening the cockpit shows (about 140 x
-  100 degrees) and leaves NO gap through to the wall, at its edges included: where the opening meets the sill, the
-  shoulders or the cheeks, the shell runs on behind them, never ending in view. The backdrop shell closes the rest.
+  that the wall really disappears. Only the FULL shell meets it: a shell cut to the cockpit's opening (the former
+  reduced shell) showed gaps through to the wall for a head moved 0.15 m and is WITHDRAWN (S1). The full shell fills
+  the forward half of the view, runs on behind the sill, shoulders and cheeks and never ends in view; the backdrop
+  shell closes the rest. Near fade for the STILL shell (UI-07): its cells fade only inside 0.5 m of the live head (not
+  the 0.75-1.0 m of flowing cells), so a moving head does not open holes in the first layer.
   Check (L-2, variant D): a mask capture from E and from eye heights 1.10 / 1.35 m and a head moved 0.15 m shows no
   wall, haze or clear-colour pixel inside the opening while the button is held (the wall is not submitted then, so a
   gap would show the clear colour, which is never allowed: PB C row 14). The picture form shows the same: no wall in the
@@ -1583,10 +1584,12 @@ Art for all three forms:
   overlap, neighbours partly aligned; cells behind may intersect only where they cannot be seen) is computed OFFLINE
   from a seed and shipped as a table (1,302 x 7 floats, 36 kB), not solved in the headset (render review 5). No
   visible intersection: L-2, variant D.
-- Shell forms: their own two instanced meshes with the full and the medium cell geometry and the existing programs,
+- Shell form: its own two instanced meshes with the full and the medium cell geometry and the existing programs,
   filled at boot, ordered near to far (first layer, then the rest, then the backdrop), so that about 1.0 to 1.5
   layers are shaded per pixel instead of up to 4. The wall and every flowing mesh are NOT submitted while the button is
-  held. A shell form may never be the heaviest state of Scene 1.
+  held. At P100 it is lighter than the working view (212 k against 294 k per eye); at P50 it is the heaviest
+  state of Scene 1 (212 k against 180 k per eye, 424 k per frame) but inside the P50 ceiling of 430 k per frame: the
+  former rule "never the heaviest state" now holds at P100 only (PB D.2 to confirm).
 - Picture form (T-004/10; settled by UI-31 and UI_RULES J.4): a FIGURE PAGE without a button row, the picture at most
   40 x 14.9 degrees, drawn into the panel's canvas. Rendered ONCE at boot, behind the loading overlay, by the render
   module, from the same placement table and materials; resident at every tier as a texture of 1,024 x 381 (S1 D.7;
@@ -1664,11 +1667,11 @@ scene. No scene has shutters: a world fade or the opaque glass covers every chan
 
   Draws 48 / 96 at every tier (30 common + red cells 3, platelets 2, white cells 2, CPU-moved cells 3, scan plate 2,
   wall 3, points 1 + 2 reserve). At most 50 instances moved by the CPU (the flow note needs about 11). True-density
-  step: full shell 212 k / 424 k, reduced shell 130 k / 259 k, 38 / 76 draws; picture form = the working view. Calm
+  step: full shell 212 k / 424 k at P100 and P50, 38 / 76 draws; picture form = the working view. Calm
   view 65 k / 130 k. Art textures about 13 MiB (wall 6.75, white-cell normal 0.67, slide masks 0.26, the S1-07
   picture 2.67, instrument atlas 2.67). The first draft's "half-size fallback" is replaced by the P50 row, every
-  class halved, platelets at 1 per 20 (render review 2; AB-01). S1-07 is the full shell at P100, the reduced shell at
-  P50, the picture form at P25 (E.3); the slide card of S1-05 is a figure page (D.3).
+  class halved, platelets at 1 per 20 (render review 2; AB-01). S1-07 is the full shell at P100 and P50, the picture
+  form at P25 (E.3); the slide card of S1-05 is a figure page (D.3).
 
 ### Scene 2 - The deposit over decades
 
@@ -1765,7 +1768,7 @@ texture uploads per frame; at most one blended layer that can cover the view.
 |---|---|---|---|---|---|---|
 | 0 lobby | 60 k / 120 k | same | same | 37 / 74 | 35 MiB (limit 40) | yes |
 | 1 working view | 180 k / 361 k | 294 k / 587 k | 124 k / 248 k | 48 / 96 | 13 MiB | yes; P100 stands 13 k per frame under its ceiling: nothing of size can be added there |
-| 1 true density, shell form (full shell at P100, reduced shell at P50) | 130 k / 259 k (reduced) | 212 k / 424 k (full) | not built: picture form | 38 / 76 | 13 MiB | yes; never above the working view |
+| 1 true density, full shell (P100 and P50) | 212 k / 424 k | 212 k / 424 k | not built: picture form | 38 / 76 | 13 MiB | yes: P50 424 k of 430 k per frame (above its working view, below the ceiling); P100 below its working view |
 | 1 true density, picture form (always exists) | 180 k / 361 k | 294 k / 587 k | 124 k / 248 k | 48 / 96 | 13 MiB | yes |
 | 1 calm view | 65 k / 130 k | same | same | 36 / 72 | 13 MiB | yes |
 | 2 flow, window closed | 163 k / 327 k | 232 k / 465 k | 129 k / 258 k | 52 / 104 | 18 MiB | yes |
@@ -1831,7 +1834,7 @@ Scene 3:
 - The flow is hidden during the replay; only the clot grows, slowly; when the channel is blocked the picture is simply
   still. The quiet is short and is followed by an action of the student (S3-06).
 
-Scene 1, the true-density step: in its shell forms it is the only time red fills the view. It is still, the student
+Scene 1, the true-density step: in its shell form it is the only time red fills the view. It is still, the student
 holds it and ends it by letting go; the first layer is pale cells, not a red wall. In its picture form red fills only
 a screen.
 
@@ -1858,7 +1861,7 @@ no experiment can settle on a false look. Priority: L-2, L-1, L-7 and L-4 decide
 | # | Question | Variants | Desktop decides, and the pass line | Headset needed for | Condition from the reviews |
 |---|---|---|---|---|---|
 | L-1 | Can a pale red cell whose redness comes with depth be seen and scanned, against the hazed wall (the usual background, A.3) and against the haze? | A: model-colour cell (RBC Thin / Thick, depth reddening). B: labelled red tint (RBC Tint). C: the pale cell with stronger rim shading. Each: one cell at 1.2 m; the crowd at 3-8 m against the rising wall; the same against haze | The pass line is LEGIBILITY: measured lightness difference between cell and background, and a reviewer can point at and follow single cells. It is NOT "five people say it is blood": recognition rewards the cliche of saturated red. One red-green colour-blind viewer if available | Pale on pale on the LCD; stereo | If B wins it ships only with the label of X-04 and the narration of `[F-008]`, and the true-density picture still shows pale cells in front |
-| L-2 | Does the default population still read as blood, with wall and three cell classes readable; and can the shell be built without visible intersections? | P100 FIRST (the default, PB D.1), then P50 (the first fallback: it must pass too), then P25 (a quarter); D: the full shell (P100) and the reduced shell (P50) of E.3; E: the picture form (equal-angle band with its foot) | Share of the view covered by moving cells against RC-03; N computed from the counts, never chosen; a reviewer finds wall, platelet and white cell in one P100 and in one P50 capture; no visible intersection in the shell. Extra pass line (SH-01): a reviewer who is shown the working view AND the true-density picture describes blood as crowded | The tier is set (DC-020: P100); the real shaders and the comfort of the flow (DC-R4-01) still need the headset | It confirms the look of the budget's tier decision (P100 default, P50 first fallback, PB B.3, D.1). "Even thinning to 8 m" is no longer a variant: it cannot be bought (E.1) |
+| L-2 | Does the default population still read as blood, with wall and three cell classes readable; and can the shell be built without visible intersections? | P100 FIRST (the default, PB D.1), then P50 (the first fallback: it must pass too), then P25 (a quarter); D: the full shell of E.3 (P100 and P50), with a head moved 0.15 m; E: the picture form (equal-angle band with its foot) | Share of the view covered by moving cells against RC-03; N computed from the counts, never chosen; a reviewer finds wall, platelet and white cell in one P100 and in one P50 capture; no visible intersection in the shell. Extra pass line (SH-01): a reviewer who is shown the working view AND the true-density picture describes blood as crowded | The tier is set (DC-020: P100); the real shaders and the comfort of the flow (DC-R4-01) still need the headset | It confirms the look of the budget's tier decision (P100 default, P50 first fallback, PB B.3, D.1). "Even thinning to 8 m" is no longer a variant: it cannot be bought (E.1) |
 | L-3 | Do the four through-light terms make a cell look soft and lit rather than plastic? | Each term on and off; wrap 0.3 / 0.5 / 0.7; and one capture with the lamp OFF | Two reviewers answer yes or no to "closer to the reference board than the all-off render". Lamp off: nothing biological is visible | Look in stereo; cost is inside sweep stage C3, no separate run | No emissive term on anything living: "lit from within" must not drift into glowing cells or glowing fat. The board is greyscale SEM and says nothing about light passing through |
 | L-4 | Which haze sells depth and hides birth and removal at 20 m without banding? | A: one red fog colour. B: tint by distance from the EYE, Plasma Amber (near, thin) to Blood Haze. Start at 3 / 5 / 8 m. NO variant with a term for the distance from the wall (AB-04) | Birth, removal and wrap-around not findable in a capture; NO pale band without red along the wall; the haze does not read as dark, venous or brown; darkest pixel at or above 13/255; no visible steps | Banding and black level on the LCD; cost bounded by C3 | The hand-over between meshes is NOT hidden by the haze (it is at 3-4.2 m): that is L-7 |
 | L-5 | Does the wall read as a wet living pavement, and is it too bright? | A: normal texture only. B: relief BAKED into the near patch. Pattern repeat 4 m / 8 m. Two wall brightnesses | Views from E and from 0.1 m above and below it; tile repeat not findable; cell borders sharp inside 3 m; side by side with `[R1 A-34]` for colour | Flatness in stereo within arm's reach; glare | Baked relief only: no per-frame formula or vertex texture fetch (render review 13) |
@@ -1873,7 +1876,7 @@ no experiment can settle on a false look. Priority: L-2, L-1, L-7 and L-4 decide
 
 Device runs the art needs before the vertical slice, in the render review's order: M1 DONE (eye buffer 15.2 / 13.3
 pixels per degree straight ahead), M4 and DC-020 DONE (P100 default, P50 first fallback; S1-07 full shell at
-P100), then L-7, L-6, L-9, L-5, L-1 on a slice build; DC-UI-17 (is wall work at 4.2
+P100 and P50), then L-7, L-6, L-9, L-5, L-1 on a slice build; DC-UI-17 (is wall work at 4.2
 to 6.1 m large enough, and which nearer forms) with L-6 in one sitting.
 
 ## I. Asset and licence table (rev. 2026-12-03)
@@ -1922,14 +1925,14 @@ All were answered on 2026-12-03; the answers are applied in the sheets. This par
 | Render 3 | 96 MiB resident, 24 per scene (Scene 0: 40), no side above 2,048 | F, F.7 |
 | Render 4, 5 | Fog and tone-mapping chunks owned by the render module; 8 cell programs of 40 | B.2, B.3, D.0 |
 | Render 6 | Alpha-to-coverage for flap and wipe edge; no hashed alpha on large surfaces | B.2, D.6, D.10 |
-| Render 7 | True-density shell reduced, ordered, wall off, offline layout; else the picture | E.3 |
+| Render 7 | True-density shell ordered, wall off, offline layout; else the picture (the reduced shell it proposed is withdrawn: S1, F-148) | E.3 |
 | Render 8, 9 | Wall relief baked at load; two morph targets; growth by `count` | D.5, D.9, D.10, D.11 |
 | Render 10, 11 | No sector culling assumed; foveation 0.5 / 0 | F.7, B.3 |
 | Render 12, 13, 14 | Stills at boot on the canvas; analytic reflection for metal; render order | F, D.13, D.0 |
 | Lesson 1-4 (SCENES I.4) | Strip is a shell zone; rod without text; no shutters; ringed dot at a fixed place | D.14, E.2, B.2, D.12, F |
 | UI_RULES J.6 / J.8 (T-004/10) | (1) zones final, WT, upper caption place, flank: A.3. (2) stage 4.2-6.1 m and sizes: A.4 (recomputed at 15.2 px per degree). (3) shoulders from yaw 37, or far cheeks from 32 inside the S1 ridge: D.14. (4) monitor PAUSED = frozen, dimmed, pause mark: D.14, C.3. (5) floor on the tracked floor, skirt: A.3, D.14. (6) Glass Calm accepted: C.3. (7) fades as a uniform fog-code mix: B.2, D.14. (8) near fade by alpha-to-coverage or shrink: D.0 item 10. (9) slide card and S1-07 picture as figure pages with a foot: D.3, E.3. (10) UI palette on opaque panels, a shape cue per state: C.3 | as named |
 | PB C note 1, open point 15 (T-004/10) | Eye buffer 15.2 / 13.3 px per degree | A.3, A.4, D.0, D.1, D.6, D.7, D.11, E.3, F, H |
-| PB D.1, D.2, M4 outcome (T-004/10) | P100 default, P50 first fallback; S1-07 full shell / reduced shell / picture form by tier; clot term 88.4 k; satin tools and the lid slot in the program list | D.0, E.3, F, F.7, H; D.11 |
+| PB D.1, D.2, M4 outcome (T-004/10) | P100 default, P50 first fallback; S1-07 full shell at P100 and P50, picture form at P25; clot term 88.4 k; satin tools and the lid slot in the program list | D.0, E.3, F, F.7, H; D.11 |
 
 ### J.2 Still open (rewritten T-004/10)
 
