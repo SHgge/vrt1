@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 16:20 +0800 | HEAD at update: 3b8eae8 (+ this commit) | Branch: dev
+Updated: 2026-12-03 16:31 +0800 | HEAD at update: 1738f97 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -10,8 +10,8 @@ T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documen
 Research reports docs/research/R1..R10: all FACT-CHECKED. Defaults for the decisions they raise: BACKLOG Q-08..Q-46 (D-009).
 Delegated/background. Fable-model agents are out of quota until 2026-12-09; from 15:58 new agents run on Opus (model
 override). If none is running: relaunch the owner agent (model opus) and tell it to CONTINUE its file.
-- biomedical-content-expert (opus): fixes docs/content/SCRIPT.md (+ FACTS / GLOSSARY) per docs/reviews/qa-2026-12-03-SCRIPT.md
-  (committed f641199: 10 major findings) and SCENES part I.7 (SCENES third pass committed 5528227: 25:15 of 28:00).
+- qa-verifier (opus): re-check of the fixed SCRIPT (1738f97) with updated scripts in .claude/state/qa-T-004/ ->
+  docs/reviews/qa-2026-12-03-SCRIPT-recheck.md. Then: lesson-designer and xr-interaction-engineer follow-ups (T-004 notes).
 - DONE: sweep `?dev=sweep` (3b8eae8, emulator-verified; owner runs DC-018 / 019 = M4). S1 (de8c67a), SOUND_LIST (1460b3e), ART_BIBLE (8e2c0c6), UI_RULES (380bd76), PERF_BUDGET with the headset results
   (33de51a: 15 px per degree, not 18.3), SCENES + CONCEPT.mn.md (5528227), QA of SCRIPT (f641199). Open cross-document
   points: T-004 task notes.
@@ -28,7 +28,7 @@ override). If none is running: relaunch the owner agent (model opus) and tell it
 1. Headset: DC-014 / 016 DONE (results in DEVICE_CHECKS "Results log"). NEXT for the owner: DC-018 / 019 (the sweep, about
    4 + 4 min). When the sweep reports arrive (`bash tools/device-report.sh --kind sweep`): quest-render-engineer (opus)
    enters them in PERF_BUDGET (tier, draw limit, true-density form) = T-003 step 5.
-2. SCRIPT fixed: re-run the QA scripts in .claude/state/qa-T-004/ myself; commit.
+2. QA re-check back: last small fixes in SCRIPT / SCENES / UI_RULES (opus agents), then step 10.
 3. All documents back: one consistency pass by qa-verifier over FACTS / GLOSSARY / SCRIPT / SCENES / UI_RULES / ART_BIBLE /
    S1 / PERF_BUDGET / SOUND_LIST; open cross-document points are in the T-004 task notes. SCENES (70d339e): 25:05 of 28:00.
 4. T-004 step 10 (AGENTS.md + D-010 and CONCEPT.md v2 are DONE): CONCEPT.mn.md; BACKLOG / DECISIONS sync; GATE 1 summary (R5 "What we may say to a jury"); STOP and present.

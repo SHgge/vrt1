@@ -117,7 +117,15 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
     vertically straight ahead, not the 18.3 that R3 assumed: every pixel figure in UI_RULES and ART_BIBLE based on 18.3 is
     20-38 % too generous (fibrin needs 10.3 mm at 3 m, 17.2 mm at 5 m). Budget open point 15 lists the figures for their
     owners. Texture margin is 8.7 MiB of 96.
-  - SCRIPT (first full draft) asks of SCENES: S3-06 "many people wait, because the pain is unclear" has no FACTS row
+  - SCRIPT fixed per the QA review (1738f97; its section 25), hand counts only - QA re-check running. It asks of SCENES:
+    C1-01 and the Scene 1 title still say "healthy" (no FACTS row; F-077); S2-03 now 2 figure pages, S4-06 one more,
+    S2-90 and S3-90 2 pages each; wire the route variants (ruling R-9) into the step tables; the jury demo skips S3-01,
+    so the "model animation, nobody is in pain" warning before the tear is never shown (RC-15); S5-02 needs 2 lines.
+    Of UI_RULES: strip row 1 is 39 of 36 characters in the worst case (factor 10 000, N >= 1 000); the Scene 3 calm
+    panel has two buttons where the system layout allows one; `LA.btn.1` + `LA.btn.2` are 23 of 22; several figure pages
+    hold a picture plus 2 lines; the glyph audit for the dash, slash, multiplication and equals signs and the no-break
+    space (UI-37; `src/dev/audit.js` fix queued for qa-verifier). New teacher / physician questions T-16..T-20.
+  - SCRIPT (first full draft) asked of SCENES: S3-06 "many people wait, because the pain is unclear" has no FACTS row
     (scripted from F-135 instead); P5 (S5-03) has no key - only smoking has a confirmed Mongolian figure (F-140); S2-90
     "37 years", not forty; the "LDL" label of S2-03 dropped; S4-06 adds the term contrast agent; eight first-use pages add
     about 40-60 s; the second fork of S4-03 needs a FACTS row; shell strings go to sentence case. Of UI_RULES: time field
