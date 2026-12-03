@@ -108,6 +108,8 @@ async function main() {
 	controls.target.set(0, eyeHeight - 0.08, -1.25);
 	controls.enablePan = false;
 	controls.update();
+	// After src/render/renderer.js has put the desktop camera back.
+	renderer.xr.addEventListener('sessionend', () => controls.update());
 
 	scene.add(createShellLights());
 	scene.add(createCockpit());

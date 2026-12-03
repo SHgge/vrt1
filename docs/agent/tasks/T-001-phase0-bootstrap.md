@@ -40,7 +40,7 @@ Phase 0 of `MASTER_PROMPT.md`: the repository, the continuity system and an empt
 - [x] 7 Independent review of the shell by `qa-verifier` (report `docs/reviews/qa-2026-12-03-T-001.md`): verdict FAIL with
       0 blocker, 3 major (all in test tooling), 12 minor. Fixes below ("QA review: what was done") — commit: see `git log`
       (`fix(shell): QA review fixes [T-001]`)
-- [ ] 8 GATE 0 presented; owner decisions recorded as D-005+
+- [ ] 8 GATE 0 presented (2026-12-03, waiting for the owner); owner decisions recorded as D-005+
 
 ## Evidence
 
@@ -90,6 +90,15 @@ The earlier Evidence section describes the state BEFORE the review; where the tw
 | 13 | minor | partly | `guard-main.sh` now blocks `push --repo=... main`, `git branch [-f / -m] main`, `update-ref refs/heads/main`, `fetch <src>:main`, `worktree add ... main`, `gh pr merge` (QA harness: 123 of 131; the other 8 are the documented limits). GitHub branch rule added to `DELIVERY.md` (step 6b); backlog H-13. |
 | 14 | minor | fixed | `session-start.sh` lists tasks in `review` too; `stop-guard.sh` comment and skip list are this project's. |
 | 15 | minor | fixed | PERF_BUDGET numbers and wording, README (no font is bundled), `index.js` comment, DELIVERY release-gate note. Timestamps: STATE / journal times come from `date` at the moment of writing. |
+
+Re-check by the same reviewer (section "Re-check (commit 4c80bcd)" of the report): verdict PASS-WITH-DEVICE-CHECK; defects
+1, 2, 3, 4, 7, 8, 10 confirmed fixed, 5 partly, 9 / 11 / 13 partly as claimed, 6 / 12 / 14 / 15 not re-checked. Its two new
+minor findings: N1 (desktop camera kept the last head pose after a session) - fixed after the re-check by restoring position
+and orientation at `sessionend`; checked by the main session with the reviewer's scenario j on the dev build (camera after
+exit = camera before the session: position (0, 1.2, 0), fov 60; with the head turned during the session), not re-checked by
+the reviewer; DC-007 asks for it on the headset; N2 (service / shared workers and
+the capture driver) - backlog H-14. Its observation about the session button reading `session` too early is fixed the same
+way; the other two observations are backlog H-15.
 
 After the fixes: `bash tools/check.sh` GREEN; `shot.sh plain`, `set:seat`, `xr press=start hand=left|right`, `xr fps=1` OK on the
 dev build; `plain`, `xr press=start hand=left` and `audit.sh xr=1` (7 of 7) OK on the production build (main chunk 611,872 B);

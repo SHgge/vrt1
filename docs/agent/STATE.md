@@ -1,26 +1,23 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 10:23 +0800 | HEAD at update: 4c80bcd | Branch: dev
+Updated: 2026-12-03 10:41 +0800 | HEAD at update: 22b75d8 (+ this commit) | Branch: dev
 
 ## Now
 
-Phase: 0 (bootstrap) - built, reviewed, fixed; re-check running; GATE 0 not yet presented. See docs/agent/PLAN.md.
-Active tasks: T-001 -> docs/agent/tasks/T-001-phase0-bootstrap.md (steps 1-7 done; step 8 = GATE 0)
-Delegated/background: the qa-verifier agent of the first review was resumed to re-check commit 4c80bcd (defects 1-3 and the
-app-side changes). It appends a "Re-check (commit 4c80bcd)" section to docs/reviews/qa-2026-12-03-T-001.md. If that section
-is missing, the re-check died with its session: brief a general-purpose agent with .claude/agents/qa-verifier.md, the report
-and the table "QA review: what was done" in the task file.
+Phase: 0 (bootstrap) - DONE and reviewed (PASS-WITH-DEVICE-CHECK). GATE 0 PRESENTED to the owner; waiting for the decision.
+Active tasks: T-001 -> docs/agent/tasks/T-001-phase0-bootstrap.md (steps 1-7 done; step 8 = record the owner's GATE 0 answers)
+Delegated/background: none.
 
 ## Uncommitted work expected
 
-docs/reviews/qa-2026-12-03-T-001.md (the re-check section, written by the reviewer; the main session commits it).
+None.
 
 ## Next (ordered)
 
-1. Read the re-check section; fix anything it still finds major or blocker; commit the report.
-2. T-001 step 8: present GATE 0 to the owner (what exists, what needs the owner's GitHub / DNS action, Phase 1 research plan)
-   and STOP. Record the owner's answers as D-005+ in DECISIONS.md.
-3. After the owner approves Phase 1: open T-002 (research wave A, docs/agent/PLAN.md) and launch realism-researcher per track.
+1. Wait for the owner's GATE 0 decision. Record every answer as D-005+ in DECISIONS.md, tick T-001 step 8, set T-001 to done.
+2. Only after the owner approves Phase 1: open T-002 (research wave A, docs/agent/PLAN.md: R1, R2, R6 first) and launch
+   realism-researcher per track; nothing in src/ beyond the shell.
+3. If the owner reports device-check results: copy them into DEVICE_CHECKS.md and T-001; fix what fails.
 
 ## Waiting on user
 

@@ -51,15 +51,22 @@ export function bindResize(renderer, camera) {
 	}
 	window.addEventListener('resize', onWindowResize);
 
-	// three.js writes the headset's field of view into the desktop camera
-	// while presenting, and a window resize during the session is skipped
-	// above: put both right when the session ends.
+	// three.js writes the headset's field of view and head pose into the
+	// desktop camera while presenting, and a window resize during the
+	// session is skipped above: put all three right when the session ends
+	// (otherwise the flat page shows wherever the student last looked).
 	let desktopFov = camera.fov;
+	const desktopPosition = camera.position.clone();
+	const desktopQuaternion = camera.quaternion.clone();
 	renderer.xr.addEventListener('sessionstart', () => {
 		desktopFov = camera.fov;
+		desktopPosition.copy(camera.position);
+		desktopQuaternion.copy(camera.quaternion);
 	});
 	renderer.xr.addEventListener('sessionend', () => {
 		camera.fov = desktopFov;
+		camera.position.copy(desktopPosition);
+		camera.quaternion.copy(desktopQuaternion);
 		// isPresenting is still true inside this event.
 		setTimeout(onWindowResize, 0);
 	});

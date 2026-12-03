@@ -36,6 +36,8 @@
 | H-10 | P2 | Capture tool input checks (QA T-001 defect 11, rest): `frames` / `fov` ranges, `seat view=hero` and `seat xr=1` conflicts; a lock directory without a pid file blocks captures for 5 minutes | qa-verifier | none | todo |
 | H-11 | P1 | Per-frame allocations (QA T-001 defect 6): drop or replace `GamepadWrapper.update()`, redraw only the changed button on hover instead of the whole 2048 x 1024 canvas | xr-interaction-engineer, quest-render-engineer | device (DC-011) | todo |
 | H-12 | P1 | Load the controller models before the session starts, so a network drop between page load and entering VR does not leave rays without models (QA T-001 observation) | xr-interaction-engineer | device (DC-013) | todo |
+| H-14 | P2 | Capture driver and service / shared workers (QA re-check N2): a page with a service worker never reaches `[SHOT_READY]`, a SharedWorker's request is not seen. Must be solved before D-04 (offline build) adds a service worker | qa-verifier | D-04 | todo |
+| H-15 | P1 | Session button edge cases (QA re-check observations): a refused session request shows the student nothing; a double click on exit starts a new session in the emulator | xr-interaction-engineer | phase:2 | todo |
 | H-13 | P2 | `guard-main.sh` only guards Claude Code and cannot resolve variables, aliases or scripts (8 documented cases); real protection is the GitHub branch rule (DELIVERY step 6b) | owner | user | todo |
 
 ## Delivery

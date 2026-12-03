@@ -198,10 +198,12 @@ export function addVRButton(renderer, labels) {
 		navigator.xr
 			.requestSession('immersive-vr', SESSION_INIT)
 			.then(async (started) => {
+				// Set before the await: the session can end while three.js is
+				// still setting it up, and onSessionEnded reads it.
+				session = started;
 				started.addEventListener('end', onSessionEnded);
 				await renderer.xr.setSession(started);
-				session = started;
-				setState('exit');
+				if (session === started) setState('exit');
 			})
 			.catch((err) => console.error('[PAGE_ERROR] XR session failed:', err))
 			.finally(() => {
