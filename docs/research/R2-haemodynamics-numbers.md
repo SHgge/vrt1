@@ -278,7 +278,7 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
 | High WSS at the upstream part of a lesion predicts later infarction | hazard ratio 1.234 per unit, p = 0.002 (441 patients, 3 years) | Kumar 2018 |
 | Throat of a severe stenosis (idealised, 75% diameter or more, CFD) | wall shear rate above 250,000 per second (about 9,500 dyn/cm^2 = 950 Pa); 425,000 per second at 98% | Bark and Ku 2010 |
 
-- Evidence: see table. Doriot's mean (0.68 Pa) is "half the level predicted" by optimality (Murray-type) arguments, which is
+- Evidence: see table. Doriot's mean (0.68 Pa) is, in the authors' words as summarised, half the level predicted by optimality (Murray-type) arguments, which is
   why older textbooks quote about 1.5 Pa for arteries in general; both are in the literature and the difference is method
   (measured mean velocity versus assumed design value).
 - Sources (accessed 2026-12-03, abstracts):
@@ -626,7 +626,7 @@ Part B - "Many heart attacks start from plaques that did not narrow the artery m
 |---|---|---|---|
 | Ambrose 1988 | 23 with infarction between two angiograms | not in abstract | median earlier stenosis at the later culprit site 48%; only 22% of the culprit lesions had been above 70% |
 | Little 1988 | 42 (29 with a newly occluded artery) | angiogram before and up to a month after the infarction | in 66% the artery that later occluded had under 50% stenosis, in 97% under 70%; severity did not predict time to infarction |
-| Giroud 1992 | 92 | median 26 months (1-144) | 78% of the later culprit segments were "not significantly stenosed"; the previously most severe segment was the culprit in only 32% |
+| Giroud 1992 | 92 | median 26 months (1-144) | 78% of the later culprit segments had not been significantly stenosed; the previously most severe segment was the culprit in only 32% |
 | Falk, Shah, Fuster 1995 (review, pooled) | - | - | the widely quoted "about two thirds from lesions under 50%" (not opened; no abstract) |
 
 - The later critiques and what they add:
@@ -634,7 +634,7 @@ Part B - "Many heart attacks start from plaques that did not narrow the artery m
 | Evidence | Finding | Source |
 |---|---|---|
 | Angiogram within 1 week before infarction (3 +/- 3 days), 20 patients | culprit site over 50% narrowed in 95%, mean 71 +/- 12%; the same segments 6-18 months earlier (controls): under 50% in 95%, mean 30 +/- 18% | Ojio 2000 |
-| Culprit lesion measured after thrombus aspiration, 102 STEMI patients | mean diameter stenosis 66 +/- 12%; only 11% under 50% | Manoharan 2009 |
+| Culprit lesion measured after thrombus aspiration, 102 STEMI patients (only patients in whom aspiration restored normal flow were included - a selection that may favour some lesion types) | mean diameter stenosis 66 +/- 12%; only 11% under 50% | Manoharan 2009 |
 | Autopsy, 295 plaques in sudden death | over 75% cross-sectional area narrowing in 70% of ruptured plaques and 40% of thin-cap fibroatheromas; under 50% in only 5% of ruptures | Narula 2013 |
 | Autopsy, 142 men, sudden coronary death | underlying narrowing 79 +/- 15% at acute ruptures; healed ruptures in 61% of hearts | Burke 2001 |
 | Prospective three-vessel imaging, 697 patients, 3.4 years (PROSPECT) | non-culprit lesions that later caused events were angiographically mild at baseline (mean diameter stenosis 32.3 +/- 20.6%) but had plaque burden 70% or more (HR 5.03), minimal lumen area 4.0 mm^2 or less (HR 3.21) or thin-cap fibroatheroma (HR 3.35) | Stone GW 2011 |
@@ -999,7 +999,7 @@ what changed in the text as a result.
 | "No cell-free layer worth drawing in a 3 mm artery" (CL-26) | Absence of measurement is not evidence of absence; the layer could be wider in large vessels | Text says "not measured", gives the 1-3 micrometre microvessel value as an extrapolation and limits the claim to "a wide clear band would be false" |
 | "Margination is weak or absent at 3 mm" (CL-29, CL-30) | Rests on an abstract-level scaling law and an unreviewed 2D conference model; an unattributed "1 cm" extract had been used | The unattributed figure was demoted to a parenthesis and the estimate redone with a conservative assumption; a thin local enrichment is kept as "plausible, unverified"; quotation marks removed from the conference paraphrase |
 | "Rolling does not happen on healthy artery wall" (CL-31, CL-32) | Eriksson 2001 reports capture as more prominent in arteries than in venules - but in cytokine-stimulated arteries and lesions | Text limits rolling to activated endothelium over a plaque and says there is no human coronary observation |
-| "A clot needs minutes, not 60 seconds" (CL-37 to CL-39) | Para 2011 used heparinised pig blood (slower than native); small-vessel laser injuries build thrombi within a minute or two | Kept as an order of magnitude for a millimetre-size stenosis; caveat added; human evidence (Rittersma, Ojio) carries the "hours to days" statement |
+| "A clot needs minutes, not 60 seconds" (CL-37 to CL-39) | Para 2011 used heparinised pig blood (probably slower than native blood); in small arterioles after laser injury platelets start to accumulate at about 30 s (extract only) | Kept as an order of magnitude for a millimetre-size stenosis; caveat added; human evidence (Rittersma, Ojio) carries the "hours to days" statement |
 | "About 20 minutes to the first cell death" (CL-41) | Original paper has no abstract; value read from a review extract; dog data | Marked "ext"; caveat on collaterals; in Open questions |
 | "Culprit lesions are severe at the time of the event" (CL-46) | Pathology uses area stenosis (75% area = 50% diameter), which inflates the contrast with angiography; Manoharan excluded patients in whom aspiration did not restore flow | Both points written into the reconciliation paragraph; the classic studies are presented as true for what they measured |
 | "Resting flow is maintained to 85%" (CL-44) | Quotation seen only in an extract; acute dog constrictions, not chronic human plaques | Marked "ext"; reserve threshold moved to Open questions |

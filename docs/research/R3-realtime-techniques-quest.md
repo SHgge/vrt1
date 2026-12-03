@@ -1,9 +1,13 @@
-# R3 Real-time techniques on Quest 3S: large animated cell populations, translucent organic look, haze   Status: draft
+# R3 Real-time techniques on Quest 3S: large animated cell populations, translucent organic look, haze   Status: investigated
 
-Date: 2026-12-03   Agent: realism-researcher (investigate mode, T-002 batch 2)   Fact-check: <pending - a different agent>   Domain review: <pending - quest-render-engineer>
+Date: 2026-12-03   Agent: realism-researcher (investigate mode, T-002 batch 2)   Fact-check: <pending - a different agent; the verdict column of the claims table is empty on purpose>   Domain review: <pending - quest-render-engineer>
 
-Write-ahead note: this file is filled one question at a time. A section that still says PENDING has not been researched yet;
-a new session must CONTINUE from the first PENDING section, not start over.
+Write-ahead note: this file was filled one question at a time. All sections are written; nothing is marked PENDING. The
+author's own REFUTE pass is logged in Appendix B and its corrections are already in the text.
+
+Questions answered: Q1 hardware and browser facts; Q2 instancing; Q3 moving cells on the GPU; Q4 deformation, tumbling and
+LOD; Q5 translucent look; Q6 fog and atmosphere; Q7 transparency; Q8 anti-aliasing, foveation, resolution; Q9
+post-processing; Q10 textures, memory, shader compile; Q11 tubes, walls, plaque, fibrin; Q12 measuring on the device.
 
 Starting point: the sibling project's reviewed report `../VRbioMicroscopeDev/docs/research/R2-quest-pbr-rendering.md`
 ("sibling R2" below). Its conclusions are cited, not repeated. This report covers what it does not: large animated
@@ -11,15 +15,65 @@ populations, the translucent organic look, haze, transparency at scale, and what
 
 ## Summary
 
-PENDING
+- Thousands of flowing cells are affordable on a Quest 3S only as a few instanced draws whose motion is computed in the
+  vertex shader from constant per-instance data. Then draw calls and main-thread time stop depending on the cell count,
+  and the limit becomes triangles: every triangle is vertex-shaded for each eye (r165 has no multiview) and again per tile.
+- Starting budget (inference, LOW-MEDIUM confidence, no Quest 3S measurement exists): about 5,500 red cells in three LOD
+  tiers = about 220 k triangles per eye, inside a 300 k per-eye scene, at about 70-90 draw submissions per frame.
+- The "translucent organic" look comes from four single-pass terms on OPAQUE materials (wrap, rim, thickness tint,
+  back-light) plus fog; transmission, blended cell populations, soft particles and every full-screen pass are out, for
+  documented tile-GPU reasons (resolve cost, loss of MSAA and foveation).
+- r165 fog is one `mix` per fragment and doubles as the device that hides LOD switches, the population wrap-around and the
+  far clip. One global chunk patch gives depth-tinted haze; `CustomToneMapping` gives grading without a pass.
+- Real blood is far denser than anything drawable (roughly 200,000 cells in an 8 m view cone at this scale): the scene must
+  thin the population on purpose and label it. That is a content decision.
+- High confidence: everything read from r165 source and Meta's documents (mechanisms). Low confidence: every millisecond
+  and every capacity figure. Ten headset experiments are proposed; E-R3-01 (device readout) and E-R3-02 (instance sweep)
+  decide the rest.
 
 ## Recommendations
 
-PENDING
+Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and must follow from the evidence. A per-scene
+starting allocation that follows from these rows is in Appendix A.
+
+| # | Recommendation | Impact | Cost | Risk | Confidence | Based on |
+|---|---|---|---|---|---|---|
+| 1 | Read the headset before fixing any budget: `?xrinfo=1` (E-R3-01), then the instance sweep (E-R3-02). Treat every number below as provisional until then | H | L | L | H | Q1, Q2, Q12; CL-10, CL-17 |
+| 2 | Background cells = stateless GPU animation: one `InstancedMesh` (or `Mesh` + `InstancedBufferGeometry`) per cell type and LOD tier, static per-instance attributes, position / tumble / deformation computed in the vertex shader from a travel uniform. Set the bounding sphere by hand or `frustumCulled = false`. No per-frame buffer upload | H | M | M | H (mechanism) / M (capacity) | Q2, Q3; CL-01, CL-02, CL-04, CL-07 |
+| 3 | Budget by triangles per eye, not by instances or draw calls: start at near 250 x about 290, mid 1,200 x 80, far 4,000 x 12 for red cells (about 220 k), platelets 400 x 40, white cells 8 x 400; whole scene at most 300 k triangles per eye and at most 100 draw submissions per frame | H | L | M | L-M | Q2 2d; CL-07, CL-14, CL-16, CL-17 |
+| 4 | Everything in the blood and the wall is OPAQUE with depth write. No blended cell populations, no `transmission`, no nested transparent shells. Translucency = wrap + rim + thickness tint + back-light in a hand-written `ShaderMaterial` family | H | M | L | H (cost structure) / M (look) | Q5, Q7; CL-03, CL-21, CL-22, CL-23, CL-28, CL-34 |
+| 5 | Zero full-screen passes and zero mid-frame render-target switches. Glow = additive halo quads and rim terms; grading = per-material tone mapping / `CustomToneMapping`; vignette = geometry; any render-to-texture (procedural texture bake, simulation) happens before the eye buffers or before the session | H | L | L | H | Q9, Q6; CL-08, CL-09, CL-20, CL-36 |
+| 6 | Use linear fog as a design tool: fog `far` defines the visible vessel length; LOD switches, the cell wrap-around and the tube's end all sit behind it. Patch the fog chunk once (radial distance, depth tint). Keep the darkest tones above sRGB 13/255 and switch `dithering` on for large gradients | H | L | L | H (mechanism) / M (look) | Q6, Q4; CL-19, CL-35 |
+| 7 | Hero cells on the CPU, few: a separate `InstancedMesh` of at most a few hundred instances (`DynamicDrawUsage`, update ranges) for scanned cells, sticking platelets, the rolling white cell, trapped cells. Pick with proxy spheres, never by raycasting a whole `InstancedMesh` per frame | M | M | L | M | Q3; CL-04, CL-15 |
+| 8 | Keep `antialias: true` (4x MSAA); start at framebuffer scale 1.0 and foveation about 0.5; change foveation only at fades; decide scale 1.1 and the final foveation in E-R3-08 with the full population on screen | M | L | M | M | Q8; CL-25, CL-26, CL-27 |
+| 9 | Explicit `renderOrder`: cockpit, near cells, mid, far, wall last; blended layers (halos, specks, canopy shell, UI) after, each `depthWrite: false` and single-pass. At most two full-view blended layers until measured | M | L | L | M | Q7, Q6; CL-03, CL-28 |
+| 10 | Wall = ring segments with a tiling normal + colour pair generated at load (single- or two-channel data textures, mipmapped, anisotropy 2-4), geometry relief only near the cockpit; pulsation and plaque growth as analytic vertex displacement in a shader chunk shared with the flow field; morph targets only for the hero plaque (2-3 targets) | M | M | M | M | Q11, Q10; CL-07, CL-30, CL-31 |
+| 11 | Fibrin = instanced 5-6-sided cylinders with a per-instance birth time (grows by one uniform); no GL lines; fog beyond a few metres | M | M | L | M | Q11; CL-31 |
+| 12 | Edge softness and fades on opaque things: `alphaToCoverage` (with dither) or `alphaHash`, after E-R3-07 confirms them in the XR framebuffer | L-M | L | M | L | Q7; CL-24 |
+| 13 | Frame-time governor instead of dynamic resolution: lower mid / far `count`, pull fog in, raise foveation; last resort `updateTargetFrameRate( 72 )`. Do not plan on `requestViewportScale` | M | M | L | M | Q8; CL-09 |
+| 14 | Warm up everything before "Enter VR" and at scene fades (`compileAsync`, `initTexture`, one canvas render); never change `scene.fog` type, tone mapping, light count, or add `instanceColor` / morph textures after the first render | M | L | L | H | Q10; sibling R2 Q11 |
+| 15 | Stay on three.js r165 `WebGLRenderer`. Multiview (25-50 % CPU, Meta's figure) exists only in forks and `WebGPURenderer`; with populations instanced the scene should not be draw-call-bound. Revisit only if E-R3-02 / E-R3-03 show a CPU bind | L now | L | L | M | Q1; CL-12, CL-13 |
+| 16 | Avoid: `BatchedMesh` for cells, `GPUComputationRenderer` and transform feedback for laminar flow, camera-facing billboards or point sprites for cells, `bumpMap`, parallax mapping, triplanar on the tube, per-fragment multi-octave noise, matcap on near surfaces | M | - | L | M-H | Q2-Q5, Q11; CL-05, CL-06, CL-31 |
 
 ## Decisions needed from the owner
 
-PENDING
+- **Displayed cell density (content honesty).** Real blood cannot be drawn cell by cell at this scale (Q2 2d) and would hide
+  the wall. Options: (a) a deliberately thinned population near the cockpit with an on-screen note that real blood is far
+  denser, and fog standing in for the dense core; (b) a short "true density" moment (a dense wall of cells a few metres
+  away, mostly far-tier discs) followed by the thinned working view; (c) thinned view with no note. Recommended: (a), with
+  (b) as an optional beat if E-R3-02 shows headroom. Needs `biomedical-content-expert` sign-off and a sourced density
+  from R2.
+- **Build the experiment scaffolding before GATE 1?** E-R3-01 to E-R3-10 are dev-only code under `src/dev/`, but D-004
+  currently allows nothing in `src/` beyond the shell before GATE 1. Options: (a) allow E-R3-01 and E-R3-02 now, because
+  the per-scene budget that GATE 1 must approve cannot be more than a guess without them; (b) wait for GATE 1.
+  Recommended: (a).
+- **Frame-rate target.** Unchanged from sibling R2: request 90 Hz and measure; fall back to an explicit 72 Hz if the full
+  population cannot hold 90 with headroom. The governor of recommendation 13 makes this a measured choice.
+- **Imported textures.** Options: (a) 100 % procedural, no KTX2 pipeline at all; (b) allow a few CC0 texture sets
+  (for example a tissue normal map) transcoded to KTX2. Recommended: (a) until the look-dev shows a gap that code cannot
+  fill; it removes a tool chain and 0.5 MB of transcoder from the bundle.
+- **three.js version policy.** Recommended: stay on r165 (recommendation 15); record it as a decision with the revisit
+  trigger "CPU-bound after instancing".
 
 ## Findings per question
 
@@ -512,14 +566,6 @@ for R2's haemodynamics values)**
 
 - Claim type: 9a documented; 9b opinion.
 
-### Q8 Anti-aliasing, foveation and resolution
-
-PENDING
-
-### Q9 Why full-screen post-processing is expensive on a tile-based GPU in WebXR, and in-material substitutes
-
-PENDING
-
 ### Q10 Textures and memory; shader-compile hitches
 
 - Answer: Sibling R2 Q8 and Q11 hold for this project unchanged: KTX2 is Meta's recommended format, r165's `KTX2Loader`
@@ -727,4 +773,41 @@ No image, texture, model or font is recommended or downloaded by this report. Co
 
 ## Appendix
 
-PENDING
+### Appendix A. Starting per-scene allocation (opinion; input for `docs/agent/PERF_BUDGET.md`, to be revised from E-R3-02)
+
+Units: triangles and draw calls are PER EYE (r165 submits everything twice per frame, CL-01); instances are those inside
+the fog range. Scene names follow `docs/CONCEPT.md` section 4. "Common" = cockpit, controllers or hands, panels, about
+40 k triangles and about 25 draw calls per eye (the Phase 0 shell measured 19-24 k triangles with controller models for
+both eye views, `PERF_BUDGET.md`).
+
+| Scene | Red cells (near / mid / far) | Platelets | White cells | Other populations | Wall / plaque | Triangles per eye (incl. common) | Draw calls per eye | CPU-driven instances |
+|---|---|---|---|---|---|---|---|---|
+| 0 Cockpit | 0 | 0 | 0 | - | lab or vessel backdrop 30 k | about 70 k | about 35 | 0 |
+| 1 Healthy artery | 250 / 1,200 / 4,000 (220 k) | 400 x 40 (16 k) | 8 x 400 (3 k) | plasma specks 2,000 points; dye particles 500 | 4 ring segments, 20 k | about 300 k | about 37 | up to 50 (scanned cells, rolling white cell) |
+| 2 Plaque over decades | 150 / 700 / 2,500 (130 k) | 300 (12 k) | 30 monocytes / macrophages / foam cells x 400 (12 k) | LDL particles 2,000 x 20 (40 k), labelled as enlarged | wall 20 k + plaque 30 k | about 285 k | about 42 | up to 100 |
+| 3 The 60 seconds | 150 / 700 / 2,500 (130 k) | 1,200 x 50 average, resting and activated (60 k) | 4 (2 k) | fibrin 4,000 segments x 10 (40 k) | wall 15 k + ruptured plaque 25 k | about 310 k (the tightest scene: trim the mid tier first) | about 45 | up to 300 (sticking platelets, trapped red cells) |
+| 4 Rescue | 150 / 700 / 2,500 (130 k) | 200 (8 k) | 4 (2 k) | stent 20 k; guide wire and balloon 5 k | wall 15 k + plaque 15 k | about 235 k | about 45 (angiography screen adds UI draws) | up to 50 |
+| Debrief | 0 | 0 | 0 | - | - | about 50 k | about 30 | 0 |
+
+- Per frame, both eyes: about 70-90 draw submissions and 0.5-0.6 million vertex-shaded triangles in the heaviest scenes.
+- Main-thread starting split of the 4 ms target (opinion, unmeasured): simulation and hero cells 1.0 ms, lesson logic and
+  UI 0.5 ms, input and interaction 0.5 ms, three.js scene traversal and submission 2.0 ms.
+- Techniques per scene are those of the Recommendations table; nothing in any scene uses blending for populations,
+  transmission, shadows or a second render pass.
+
+### Appendix B. Self-check log (REFUTE mode by the investigating agent, 2026-12-03)
+
+The independent fact-check is still to come; this is only what the author attacked and changed.
+
+| Claim attacked | How | Outcome |
+|---|---|---|
+| "Opaque objects are drawn front-to-back" (draft of Q7) | Re-read `WebGLRenderLists.js` | Refuted: material id is compared before depth. Text corrected; `renderOrder` plan added (recommendation 9, CL-03) |
+| "WebGL2 guarantees `highp` in vertex shaders" (draft of Q3) | No source at hand; re-read `WebGLCapabilities.js` | Withdrawn; replaced by what r165 does and a device readout |
+| Near LOD "24 x 7 points, about 300 triangles" (draft of Q4) | Recounted lathe triangles | Refuted (that mesh has about 550); corrected to 16 x 11 = 288 and 10 x 6 = 80 |
+| "A view cone 8 m deep holds tens of thousands of cells" (draft of Q2) | Redid the volume arithmetic | Refuted: about 200,000. Corrected |
+| Red-cell formula prefactor and `a0` | Computed centre and maximum thickness and compared with R1's 0.81 / 2.58 micrometres | Consistent; the `a0` = 0.00518 variant rejected |
+| "No Quest 3 browser instancing measurement exists" | Second search with different wording; read Meta's Flowerbed case study | Still not found; Flowerbed added as the closest precedent (CL-34) |
+| Vertex shader "runs twice" on tilers | Re-read Meta's page | Kept as quoted, with the page's own caveat that its upper-bound formula is unverified and that binning runs the position-only part |
+| `alphaToCoverage` is free of side effects | Re-read `WebGLPrograms.js` line 250 | New caveat: it writes real alpha to the eye buffer; added to E-R3-07 |
+| `alphaHash` is stable per cell | Re-read `begin_vertex.glsl.js` | New caveat: the pattern is identical on every instance |
+| `FogExp2` costs "3-4 ms" (sibling code comment) | Read the fog chunks | No mechanism for that cost in the shader; left as an open measurement (E-R3-06), not asserted either way |

@@ -56,6 +56,12 @@ PENDING
   The lesson concept assumes 45 minutes (see Decisions).
 - Source: URLs in the table (all accessed 2026-12-03).
 - Claim type: documented for D2, D4-D7 (opened); documented-but-partly-read for D1, D3; unverified for D9.
+- REFUTE check on "no newer programme" (2026-12-03, search summaries only, pages not opened): news items report that the
+  curriculum renewal so far reaches only pre-school and grade 1 (new grade 1 programme and textbooks in the 2026-2027
+  school year; https://ikon.mn/n/3pzv , https://ikon.mn/n/3cgv ), and that the school year 2026-2027 runs in FOUR terms under
+  order А/211 of 8 July 2026, the third term starting on 18 January 2027 (https://ikon.mn/n/3q01 , https://ikon.mn/n/3p7a ).
+  Nothing found says grade 8-9 biology changed after 2019. The claim survives but rests on news summaries; whether the
+  40-minute rule of 2019 still stands under the 2026 order was not found.
 - Conflict to resolve: the flipbook text of the D1 study plan came back as a garbled table that seemed to show 33 hours of
   biology for each of grades VI-IX, while the sibling report (which opened the full PDF) records 33 hours in grade 6 and 66
   hours in each of grades 7-9. A third-party course site (medle.mn, search summary) also describes grade 9 biology as 66
@@ -264,7 +270,7 @@ Final answer for Q2:
 | T-23 | pulse | «судасны цохилт» | Bio IX p. 50; AB (Б7.2е) | «зүрхний цохилт» = heartbeat (Bio IX p. 46) | sourced |
 | T-24 | cholesterol | «холестерин» | Bio IX p. 53; Health IX p. 48 | «холестрин» (Bio IX p. 55; Intermed) | sourced; two spellings - a teacher must choose |
 | T-25 | fat / lipid | «өөх тос» | Bio IX pp. 53, 55 | «липид» not seen in the pages read | sourced for "fat"; "lipid" not found |
-| T-26 | plaque | no single term. Descriptions: «өөхний хуримтлал бүхий үрэвсэл», «холестрин бүхий үрэвсэл»; «холестерины бөөгнөрөл» | Bio IX p. 55 (text and figure 2.4.2.2); Health IX p. 48 | The clinical word «товруу» was NOT seen in any opened authoritative source; Intermed says only «бөглөрсөн эсвэл нарийссан судас» | description sourced; a one-word term: not found - needs a Mongolian teacher / physician |
+| T-26 | plaque | no single term. Descriptions: «өөхний хуримтлал бүхий үрэвсэл», «холестрин бүхий үрэвсэл»; «холестерины бөөгнөрөл» | Bio IX p. 55 (text and figure 2.4.2.2); Health IX p. 48 | The clinical word «товруу» was NOT seen in any opened authoritative source; Intermed speaks only of a blocked or narrowed vessel (returned by the tool as «бөглөрсөн эвсэл нарийссан судсанд», sic) | description sourced; a one-word term: not found - needs a Mongolian teacher / physician |
 | T-27 | atherosclerosis | «судасны хатуурал-атеросклероз»; «артерийн судасны хатуурал-атеросклероз» | Bio IX pp. 52, 54 | short forms «судасны хатуурал», «атеросклероз» (p. 54 caption) | sourced |
 | T-28 | inflammation | «үрэвсэл» | Bio IX p. 55 | - | sourced (note: the textbook uses this word for the plaque itself) |
 | T-29 | blood clot / thrombus | «цусны бүлэн-тромб»; «тромб буюу цусны бүлэн» | Bio IX pp. 52, 55 | «цусны бүлэн» (Health IX p. 48); «бүлэн» (Intermed); «тромбо» (figure label p. 55); fragment = «эмбол» | sourced |
@@ -309,7 +315,8 @@ Final answer for Q2:
 ### Q5 Mongolian health context
 
 - Answer: Cardiovascular disease is the leading cause of death in Mongolia and accounts for roughly one third of all
-  deaths (about 5,500-6,000 of about 18,000 deaths a year). Among adults aged 15-69 (2019) about a quarter smoke (44 % of men),
+  deaths (34.4 % in 2018 according to WHO; about 5,500-6,000 of about 18,000 deaths a year according to a 2025
+  peer-reviewed paper citing the National Statistics Office). Among adults aged 15-69 (2019) about a quarter smoke (44 % of men),
   about a quarter have raised blood pressure, half are overweight, and mean salt intake is about 10.5 g a day, twice the WHO
   limit. Among school students aged 13-15 (2019), 14 % currently use some tobacco product and 43 % are exposed to tobacco smoke
   at home. An exact, primary-source figure for ischaemic heart disease deaths and for the 2024 cardiovascular share was NOT
@@ -321,10 +328,12 @@ Final answer for Q2:
 | H1 | All deaths registered in Mongolia | 18,113 (17,533 in 2023); 63.5 % male | 2024 | Эрүүл мэндийн хөгжлийн төв (Center for Health Development), «Эрүүл мэндийн статистикийн мэдээлэл, 2024 оны жилийн эцсийн байдлаар», 2025-01-07, pp. 5, 18: https://hdc.gov.mn/media/uploads/2025_01/3fff761ca693416eac608b5f5e22d874.pdf | PDF opened and read directly (2026-12-03). This bulletin has NO cause-of-death table for cardiovascular disease |
 | H2 | Cardiovascular disease as cause of death | "first leading cause", "approximately 5,500 to 6,000 deaths each year", "over one-third" of about 18,000 annual deaths | stated for recent years; the article cites the National Statistics Office, 2024 | Dangaa B. et al., "Distribution of 10-year cardiovascular disease risk levels in Mongolia", Frontiers in Public Health, 2025: https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2025.1412262/full | Article page opened through the fetch tool (2026-12-03). Secondary: the NSO table itself was not opened |
 | H3 | Cardiovascular deaths per 10,000 population | 20.3 (2022), 17.1 (2023), 16.91 (2024); 5,789 deaths in 2024 | 2022-2024 | reported by the search tool from compilations of the official «Эрүүл мэндийн үзүүлэлт 2024» (https://hdc.gov.mn/media/files/emu2024.pdf) | SEARCH SUMMARY ONLY - the yearbook PDF exceeds the fetch size limit and was not opened. 5,789 / 18,113 = 32.0 % (own arithmetic). Do not show to students before someone opens the yearbook |
+| H2b | Cardiovascular disease and cancer as shares of all deaths | "cardiovascular disease (CVD, 34.4%)"; cancer 24.6 % | 2018 | WHO feature story "Mongolia: crafting essential country-specific tools to tackle NCDs", 8 September 2020: https://www.who.int/news-room/feature-stories/detail/mongolia-essential-country-specific-tools-to-tackle-ncds | Page opened through the fetch tool (2026-12-03). Best opened figure for the share; it is 2018 data |
+| H3b | Ischaemic heart disease and stroke as single causes | IHD 3,885 deaths a year (rank 1), stroke 2,773 (rank 2), attributed to WHO Global Health Estimates 2021; a Global Burden of Disease 2019 paper (BMC Public Health 2021, doi 10.1186/s12889-021-12070-3) is summarised as: IHD, stroke, liver cancer and chronic liver disease together = half of all deaths | 2021; 2019 | search summaries of a secondary site and of the paper | SEARCH SUMMARY ONLY - neither the WHO table nor the paper could be opened (the journal page redirects to a login service). Unverified; do not use |
 | H4 | Share of all deaths due to noncommunicable diseases | "77 per cent of all deaths are due to NCDs" | cites UN task-force missions of 2015-2016 | WHO Mongolia news release, 29 June 2020: https://www.who.int/mongolia/news/detail/29-06-2020-mongolia-completes-its-4th-round-of-steps-survey-on-the-prevalence-of-ncd-risk-factors | Page opened through the fetch tool |
 | H5 | Adults who currently smoke tobacco | 24.2 % (men 43.7 %, women 5.0 %); daily smokers 21.6 % | 2019, ages 15-69, n = 6,654 | WHO / National Center for Public Health, Mongolia STEPS Survey 2019, brief summary: https://cdn.who.int/media/docs/default-source/ncds/ncd-surveillance/data-reporting/mongolia/mongolia-steps-survey---2019_brief-summary_english.pdf | PDF text read through a reader proxy by the fetch tool (2026-12-03); not seen by eye |
 | H6 | Raised blood pressure (SBP >= 140 and/or DBP >= 90 mmHg or on medication) | 23.6 % (men 25.2 %, women 22.1 %) | 2019, ages 15-69 | same STEPS 2019 brief | same |
-| H7 | Mean salt intake per day | 10.5 g (men 11.9 g, women 9.0 g) | 2019, ages 15-69 | same STEPS 2019 brief | same. WHO's recommendation for adults is less than 5 g of salt a day (WHO fact sheet "Salt reduction" - not re-opened in this session; add the URL in the fact-check) |
+| H7 | Mean salt intake per day | 10.5 g (men 11.9 g, women 9.0 g) | 2019, ages 15-69 | same STEPS 2019 brief | same. WHO recommends less than 2,000 mg of sodium a day for adults, equal to less than 5 g of salt, and less for children aged 2-15 in proportion to their energy needs (WHO fact sheet "Sodium reduction", https://www.who.int/news-room/fact-sheets/detail/salt-reduction , opened through the fetch tool 2026-12-03; the tool gave the sheet's date as 11 May 2026 - date not checked by eye) |
 | H8 | Overweight or obese (BMI >= 25) | 49.4 %; obese (BMI >= 30) 18.5 % | 2019, ages 15-69 | same STEPS 2019 brief | same |
 | H9 | Insufficient physical activity | 21.9 % | 2019, ages 15-69 | same STEPS 2019 brief | same. NOTE: a peer-reviewed trend paper (PubMed 37593513) is summarised by the search tool as "low physical activity ... 28.4 %" in 2019 - a different definition or a conflict; unresolved |
 | H10 | Raised fasting blood glucose or on diabetes medication | 8.3 % | 2019 | same STEPS 2019 brief | same |
@@ -336,8 +345,8 @@ Final answer for Q2:
 | H16 | Students taught in school about the dangers of tobacco in the past 12 months | 48.9 % | 2019 | same GYTS fact sheet | read directly |
 
 - Source: as listed per row (all accessed 2026-12-03).
-- Claim type: documented (H1, H13-H16 read directly from the primary PDF; H2, H4-H12 read through the fetch tool's text
-  extraction); H3 is unverified (search summary).
+- Claim type: documented (H1, H13-H16 read directly from the primary PDF; H2, H2b, H4-H12 read through the fetch tool's
+  text extraction); H3 and H3b are unverified (search summaries).
 - Not found: an official, opened figure for ischaemic heart disease (or acute myocardial infarction) deaths in Mongolia; the
   2024 cause-of-death table; adolescent blood-pressure, salt-intake or overweight prevalence (the Global School-based Student
   Health Survey for Mongolia was not searched for in this session).

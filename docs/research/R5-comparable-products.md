@@ -432,23 +432,118 @@ Cost and risk are H / M / L. "Risk" is the risk on a standalone Quest 3S in a br
 
 ## Claims table
 
-TODO
+Every factual statement the recommendations depend on. The fact-check verdict column is left empty on purpose: a different
+agent fills it. "Read as" tells the fact-checker how thin the evidence is: page = the cited page was fetched and read by
+the fetch tool's summariser; summary = only a search-engine result summary was seen; none of the videos or apps was viewed.
+All access dates are 2026-12-03.
+
+| id | claim | source | read as | fact-check verdict |
+|---|---|---|---|---|
+| CL-01 | The Body VR: Journey Inside a Cell was released on Steam on 2016-10-03 by The Body VR LLC, is free, VR-only, and has 92% positive of 276 reviews; its description says the user travels through the bloodstream and then enters a cell | https://store.steampowered.com/app/451980/The_Body_VR_Journey_Inside_a_Cell | page | |
+| CL-02 | The Body VR's cell tour lasts about 12 minutes and was used on HTC Vive with 62 undergraduates who could opt out to a video (Bennett and Saunders 2019, J Microbiol Biol Educ 20(2)) | https://pmc.ncbi.nlm.nih.gov/articles/PMC6656432 | summary | |
+| CL-03 | A Quest title "Understanding Heart Attack" by XR Anatomy Ltd presents, in mixed reality with narration and selectable labels, artery wall layers, stable versus vulnerable plaque, clot, the affected heart muscle and ECG vectors; its page mentions no cells, flow or stent and names no medical reviewer | https://xranatomy.com/understanding-heart-attack | page | |
+| CL-04 | Random42 made a von Willebrand disease VR experience for Shire on Google Cardboard for young teenagers, with 22,500 viewers produced, showing clot formation inside a damaged vessel | https://random42.com/virtual-reality/von-willebrand-disease | page | |
+| CL-05 | AstraZeneca's Artery Explorer (2008-2009) was a truck-mounted motion-simulator pod by Pulseworks with an animated voyage of about five minutes through a plaque-laden artery, and toured 16 US cities in 2009 | https://news.temple.edu/news/going-flow ; https://www.pulseworks.com/?p=472 ; https://www.biospace.com/astrazeneca-plc-and-the-artery-explorer-take-california-residents-on-virtual-journey-through-the-arteries | summary | |
+| CL-06 | Evolver (Marshmallow Laser Feast, 2022) renders blood flow from Fraunhofer MEVIS flow data as particles whose colour depends on velocity; its Tribeca version ran on standalone Quest for groups of 4-6; venues list a run time of 24-25 minutes; no home release was found | https://voicesofvr.com/1104-tribeca-xr-evolver-is-an-awe-inspiring-fluid-dynamics-simulation-of-human-blood-flow-giving-an-embodied-experience-of-interbeing/ ; https://marshmallowlaserfeast.com/project/evolver | page (interview summary); run time: summary | |
+| CL-07 | Mozilla ended support for Hubs on 2024-05-31; an NYU medical-school heart journey had been built on it in 2020 | https://support.mozilla.org/en-US/kb/end-support-mozilla-hubs ; https://blog.mozilla.org/en/products/hubs-nyu-school-of-medicine/ | summary; page | |
+| CL-08 | Stanford Virtual Heart (Lighthaus with Stanford Children's Health, 2017, Oculus Rift) lets users open a heart with congenital defects and teleport inside to watch blood cross the defect | https://www.statnews.com/2017/04/13/virtual-reality-stanford/ ; https://www.stanfordchildrens.org/en/research-innovation/virtual-reality/stanford-virtual-heart.html | summary | |
+| CL-09 | Nucleus Medical Art's "Atherosclerosis" (2009) was accepted to the SIGGRAPH 2009 Computer Animation Festival; it is told from inside the artery with a hand-held-style camera, a scene that pulses with the blood, particle red cells and soft-body smooth-muscle cells; depth of field was pushed in the clot scene | https://history.siggraph.org/?p=49628 ; https://www.renderosity.com/article/14657/georgia-based-nucleus-medical-art-dives-deep-into-cinema-4d-to-create-an-up-close-and-personal-perspective-on-a-widespread-disease | page | |
+| CL-10 | The SIGGRAPH archive description of that animation says that after the cap ruptures, plaque fragments can lodge downstream and form a clot | https://history.siggraph.org/?p=49628 | page | |
+| CL-11 | XVIVO states that for The Inner Life of the Cell (2006, 8.5 minutes, 14 months) it spaced objects out and removed clutter compared with a real cell, and later made "Protein Packing" (2013) to show crowding | https://xvivo.com/?p=9747 ; https://en.wikipedia.org/wiki/The_Inner_Life_of_the_Cell (pointer) | page | |
+| CL-12 | Jantzen, McGill and Jenkinson (Frontiers in Bioinformatics 2024) give twelve design principles for molecular animation, including that unproductive collisions outnumber productive ones, that landscapes are crowded, that not all instances change state, and that caustics and god rays do not exist at molecular scale | https://www.frontiersin.org/journals/bioinformatics/articles/10.3389/fbinf.2024.1353807/full | page | |
+| CL-13 | Jenkinson and McGill (CBE Life Sci Educ 2012;11:103-110) found that the most complex of four animation variants produced the best understanding | https://ebusca.uv.mx/Record/pubmed-3292069 (record found by search; PMC id to be confirmed) | summary | |
+| CL-14 | Glagov et al. 1987 (136 left main coronary arteries at autopsy): lumen area was preserved until the lesion occupied about 40% of the area within the internal elastic lamina | doi:10.1056/NEJM198705283162204 https://insight.jci.org/references/scholar/6633/B1 | summary | |
+| CL-15 | Rothberg 2018 (Cleve Clin J Med 85:105-121): the "clogged pipe" model has been used since the 1950s and does not convey current pathophysiology; infarction often arises at a site of insignificant stenosis; in stable disease PCI did not reduce death or infarction in COURAGE or in a review of 61 trials | https://www.ccjm.org/content/85/2/105 | page | |
+| CL-16 | Pooled autopsy data put superficial erosion at about 31% of coronary thromboses; an OCT series of 1,241 patients found erosion in 29.8% of STEMI and 47.9% of NSTE-ACS | https://pmc.ncbi.nlm.nih.gov/articles/PMC5991215 | summary | |
+| CL-17 | Parong and Mayer 2018 (J Educ Psychol 110:785-797): college students who took a biology lesson on the human body by slideshow outscored those who took it in immersive VR, while the VR group reported more motivation and interest; adding summarising after segments improved learning from the VR lesson | doi:10.1037/edu0000241 https://www.ovid.com/journals/jedup/pdf/10.1037/edu0000241~learning-science-in-immersive-virtual-reality | summary | |
+| CL-18 | "Facilitating learning in immersive virtual reality: Segmentation, summarizing, both or none?" (J Comput Assist Learn 2023;39:218-230; doi:10.1111/jcal.12741): 190 students in grades 6-7, VR lesson on the human body; segmentation or summarising improved transfer but not factual knowledge; combining them added nothing | https://researchprofiles.ku.dk/da/publications/facilitating-learning-in-immersive-virtual-reality-segmentation-s/ | summary | |
+| CL-19 | Makransky, Terkildsen and Mayer 2019: n = 52; VR versus desktop gave more presence (d = 1.30), less learning (d = 0.80) and higher EEG cognitive load (d = 0.59) | Learning and Instruction 60:225-236 https://imotions.com/blog/adding-immersive-virtual-reality-to-a-science-lab-simulation-causes-more-presence-but-less-learning | summary | |
+| CL-20 | Meyer, Omdahl and Makransky 2019: n = 118; pre-training improved knowledge (d = 0.81), transfer (d = 0.62) and self-efficacy (d = 0.64) in VR and had no effect with video | doi:10.1016/j.compedu.2019.103603 https://researchr.org/publication/MeyerOM19 | summary | |
+| CL-21 | Makransky and Mayer 2022: 102 middle-school students; a headset field trip inside a six-lesson unit led to better understanding and enjoyment than the same content as 2D video | https://link.springer.com/article/10.1007/s10648-022-09675-4 | summary | |
+| CL-22 | Meta-analyses: Wu, Yu and Gu 2020 pooled ES = 0.24 for headset VR; Coban et al. 2022 g = 0.38 overall, g = 0.61 for K-12 and g = 0.31 for higher education, from 48 studies and 3,179 students | doi:10.1111/bjet.13023 ; https://www.sciencedirect.com/science/article/abs/pii/S1747938X22000215 | summary | |
+| CL-23 | Hite et al. 2022: grade 6 (n = 75) and grade 9 (n = 76) both gained on heart anatomy and blood flow after one zSpace lesson; only grade 9 gained on pulmonary circulation; no control group | J Comput Assist Learn; https://repository.lib.ncsu.edu/server/api/core/bitstreams/8000f3bc-bd8a-4100-bd05-f10bdf4e034d/content | summary | |
+| CL-24 | Cellverse (MIT): 25-minute VR sessions; 153 high-school students showed no significant pre / post gain on a cell knowledge test in 2019; 111 of 113 interviewed students felt present; 47 of 113 said they interacted directly with the material; 29 described feeling lost; post-game drawings showed more and denser organelles | https://www.frontiersin.org/articles/10.3389/frvir.2021.734083/full | page (first two thirds of the article) | |
+| CL-25 | Immune Attack (FAS, 2008): players averaged about 12 and control-game players about 8 correct of 27, with about 180 and 160 students | https://pubs.rsc.org/en/content/getauthorversionpdf/C4FD00014E | summary (author's slides) | |
+| CL-26 | Re-Mission randomised trial (Kato et al., Pediatrics 2008;122:e305): 34 centres; better objectively measured adherence, self-efficacy and knowledge than a control game; no change in self-reported adherence, stress or quality of life | https://clinicaltrials.gov/study/NCT00425139 ; https://cdgr.ucsb.edu/node/844 | summary | |
+| CL-27 | Games for Change Awards 2026: "Best in Learning" requires defined learning objectives balanced with engagement, use of learning research, progress tracking, and documentation of objectives, audience and assessment results; "Best in XR and Emerging Media" judges use of immersion, embodiment, presence and spatial interaction | https://festival.gamesforchange.org/2026-awards-categories | page | |
+| CL-28 | ETIH Innovation Awards 2026, Best AR/VR Learning Solution: six criteria - learning gap, how AR/VR improves learning, usability and accessibility, evidence of impact, scalability, feedback from educators and learners | https://www.edtechinnovationhub.com/news/etih-innovation-awards-2026-spotlight-on-best-arvr-learning-solution | page | |
+| CL-29 | Fegely and Cherner 2021 publish a rubric for educational VR with four domains: positioning, avatar level, virtual environment, virtual experience | doi:10.28945/4737 https://www.jite.org/documents/Vol20/JITE-Rv20p137-171Fegely7021.pdf | summary | |
+| CL-30 | No WebXR lesson set inside an artery, and no standalone-Quest title combining cell-scale flowing blood, plaque growth, thrombosis and user-performed stenting for school students, was found in the searches listed in the appendix | searches in appendix | negative result | |
+| CL-31 | TED-Ed "What happens during a heart attack?" (Krishna Sudhir, animation Chadwick Whitehead, 2017) shows 9,222,357 views on its lesson page | https://ed.ted.com/lessons/what-happens-during-a-heart-attack-krishna-sudhir | page | |
+| CL-32 | WEHI states that in its 2016 malaria animation all features, including blood vessels and human cells, are to scale and blood-flow patterns were modelled | https://www.eurekalert.org/news-releases/924792 | summary | |
 
 ## Proposed experiments
 
-TODO
+| E-id | Hypothesis in one line | Budget | URL flag |
+|---|---|---|---|
+| E-xxx (R5-a) | A far-stream layer of GPU points with brightness driven by local speed (look rule L5) reads as "fast centre, slow wall" to a student without any label, at a cost that fits PERF_BUDGET | 1 session desktop + 1 device check | `?exp=flow-points` |
+| E-xxx (R5-b) | "Focus mode" (L6: desaturate and dim everything except the current target class) lets a first-time viewer find the one white cell among red cells faster than without it | 1 session + pilot with 2-3 students | `?exp=focus` |
+| E-xxx (R5-c) | A "tidy view / true density" switch (A3 -> A4 precedent) is understood by students as "the real blood is much fuller" - check with one debrief question | pilot with 2-3 students | `?exp=density-toggle` |
+| E-xxx (R5-d) | A plaque that first bulges the wall outwards and only later narrows the lumen is noticed by students (ask: "did the tunnel get narrower at age 35?") | 1 session + pilot | `?exp=remodel` |
+| E-xxx (R5-e) | A 4-question pre / post set (cells at the wall, where plaque is, what blocks the artery, what to do) shows a gain after the lesson; compare one class with and one without the 5-minute pre-training | pilot, 2 classes | none (paper or cast screen) |
+
+(Experiments are proposed only; they run after the owner chooses - D-004. Template: `experiments/_TEMPLATE.md`.)
 
 ## Proposed backlog items
 
-TODO
+| Title | Owner | P | Gate |
+|---|---|---|---|
+| Add look rules L1-L16 to ART_BIBLE as proposals; watch references A1, A3, A7 and confirm or strike each rule | cell-lookdev-artist | P1 | research:R5 |
+| Add accuracy checklist E1-E16 to the scene audit and to the bio review template | qa-verifier with biomedical-content-expert | P0 | research:R5 |
+| Review E8 (erosion), E9 (clot origin) and E13 (stent claims) against CONCEPT section 2 and SCRIPT; decide wording | biomedical-content-expert | P0 | research:R5, research:R1 |
+| "Honesty strip" and "what we simplified" card as a UI component (L11, D4) | lesson-designer | P1 | user (GATE 1) |
+| Pre-training slide set for the class screen and a generated one-line summary after each scene (D7) | lesson-designer | P1 | user (GATE 1) |
+| Pre / post question set and a pilot protocol; collect teacher and student quotes (J3, J9) | lesson-designer with biomedical-content-expert | P1 | user |
+| "You are here" inset (heart -> artery -> spot) and a heart-in-hand opening step | lesson-designer, xr-interaction-engineer | P2 | user (GATE 1) |
+| Navigator card for the partner without a headset (Variant B) | lesson-designer | P2 | user |
+| 60-90 second capture video and a one-page "why VR, what is new, what we measured" sheet for the competition entry (J2, J10) | main session | P1 | user |
+| Owner runs "Understanding Heart Attack" on the Quest and fills the audit sheet in the appendix | owner | P1 | device |
 
 ## Open questions / not found
 
-TODO
+- The competition: name, deadline, categories and judging criteria are unknown (D-008). Q7 is a generic stand-in.
+- Nothing was watched or played. Every statement about how a work looks, and every [expected] attribution in Q4, needs a
+  human or an agent with video access to confirm it. The audit sheet in the appendix is the tool for that.
+- "Understanding Heart Attack" (Quest): price, release date, length, rating, age rating, languages and whether it shows
+  cells or flow could not be read from the Meta store page. It is the closest competitor and should be run by the owner.
+- The Body VR: which headsets the Meta store listing supports (Quest standalone or Rift / Go only) was not readable.
+- Whether the VR lesson in Parong and Mayer 2018 and in the grades 6-7 segmentation study was The Body VR itself: likely
+  (same content: bloodstream and cell tour) but not confirmed from a source read today. The authors of the segmentation
+  study were not retrieved.
+- Effect sizes not retrieved: Parong and Mayer 2018 (both experiments), the segmentation study, Makransky and Mayer 2022,
+  Villena-Taranilla 2022, Yesiltas and Tas 2021; sample size of Makransky et al. 2021.
+- Not found: a controlled study of any VR or 3D lesson on atherosclerosis, thrombosis or heart attack for school students;
+  delayed-retention data for a body-tour VR lesson; sickness rates for any comparable title; a VR-specific controlled test
+  of predict-observe-explain; a VR-specific seductive-details experiment.
+- Not found or not verifiable: an atherosclerosis or thrombosis animation by Random42 or Hybrid Medical Animation; an
+  Association of Medical Illustrators Salon winner on plaque or clotting; the contents of the Nature Reviews Cardiology
+  video page (login wall); the current scoring sheet of the Serious Games Showcase and Challenge; the dimensions inside the
+  Fegely and Cherner rubric; the remaining weights of the QS Reimagine criteria.
+- Pages that failed to load on 2026-12-03 and were read only through search summaries: Glasgow science-festival page,
+  Temple University and Pulseworks pages on Artery Explorer, Fraunhofer MEVIS pages, the Wuerzburg platelet videos page,
+  the Mayo Clinic stent animation page (403), the hcplive page for the Nucleus animation (404), the Coronary Quest App
+  Store page (404), PMC full texts (bot check).
+- Store-review text (Steam, Meta) could not be read, so "what frustrated users" has no store-review evidence.
+- The Blood Typing Game visit count (200,000 since February 2012) comes from the maker's own 2012 press release.
+- Contradiction between sources: Evolver's length is 24 or 25 minutes at venues and "45 minutes" in one press description.
+- LDL particle size is method-dependent (about 18-23 nm by NMR, 22-28.5 nm by gel electrophoresis in the reviews found);
+  the lesson number belongs to R1 / FACTS, not to this report.
 
 ## Assets and licences
 
-TODO
+No asset is recommended for download or reuse. Every work below is a reference to look at, not material to copy.
+
+| Asset | URL | Licence | Size / format | Intended use |
+|---|---|---|---|---|
+| "Atherosclerosis" (Nucleus Medical Art / Nucleus Medical Media, 2009; 2014 update) | https://history.siggraph.org/?p=49628 | Copyright Nucleus Medical Media; all rights reserved (licensed commercially) | video | View only: reference for L1-L4 |
+| "The Inner Life of the Cell", "Protein Packing" (XVIVO / Harvard) | https://xvivo.com/?p=9747 | Copyright President and Fellows of Harvard College / XVIVO | video | View only: leukocyte rolling reference, L13 |
+| "Doptelet Mechanism of Action" (iso-form) | https://history.siggraph.org/?p=163414 | Copyright of the studio and client | video | View only |
+| "What happens during a heart attack?" (TED-Ed) | https://ed.ted.com/lessons/what-happens-during-a-heart-attack-krishna-sudhir | TED-Ed lessons are published under CC BY-NC-ND 4.0 according to TED's general terms - NOT verified today for this lesson | video | Could be shown on the class screen if the licence is confirmed; no derivative use |
+| Evolver; The Beauty of Blood Flow (Marshmallow Laser Feast, Fraunhofer MEVIS) | https://marshmallowlaserfeast.com/project/evolver | Copyright of the makers | VR installation, film | View only: L5 |
+| WEHI.TV animations (Drew Berry) | https://www.wehi.edu.au/wehitv | Copyright WEHI; terms on the site not read today | video | View only |
+| "Blood clotting" (A.D.A.M. on MedlinePlus) | https://medlineplus.gov/ency/anatomyvideos/000011.htm | Copyright A.D.A.M. / Ebix; the page forbids copying | video | View only: event order for Scene 3 |
+| Understanding Heart Attack (XR Anatomy Ltd) | https://xranatomy.com/understanding-heart-attack | Commercial app | Quest app | Owner runs it as a competitor check |
+| The Body VR: Journey Inside a Cell | https://store.steampowered.com/app/451980/The_Body_VR_Journey_Inside_a_Cell | Free to use; proprietary | PC VR app | Competitor check if a PC VR set-up is available |
 
 ## Review notes (domain agent)
 
