@@ -6,7 +6,10 @@ science review (AB-01, SH-01), the completed flow note and the sound list (part 
 results M1 and M2 entered (part G.0, measurements log) [part A of this revision DONE]; UI_RULES J.6 and ART 8e2c0c6
 requests [part B of this revision DONE 2026-12-03 15:50 +0800]. Revised 2026-12-03 16:39 +0800 (T-003 step 5): the
 headset sweep M4 entered and judged (part G.0a); its decisions carried into B.5, D.1, D.2, D.4, D.5, E.3, F, G.1, G.2,
-H, the open points and the measurements log.
+H, the open points and the measurements log. Revised 2026-12-03 (follow-up of UI_RULES bda2cc1 J.9 and SOUND_LIST
+e99b692 D.6 / H.5): E.4 (17.2 / 85.5 / 10.5 MiB), E.5 rule 4 (no strip exception), F step 8, M6, the density constants
+(part C note 1, D.5), E.7 (D.6 cut order quoted, watchdog in src/core, mean-over-window audio limit, what is owed), and
+the stale notes of D.2 / D.3 / open points 3, 10, 11, 13, 15.
 
 M4 IN ONE PARAGRAPH (G.0a): the stand-in population held 90 Hz in all 26 stages up to 1.36 M triangles per frame (8 of
 32,405 frames missed outside two in-session compile stalls), but 24 of 26 stages are INVALID by line 5 of B.2 (the head
@@ -280,6 +283,10 @@ Notes to the table.
      same fields);
    - averaged over the width: `pixelsPerDegreeMean` 19.1; at 20 degrees off-axis horizontally 15.2 / cos^2 20 = 17.2.
    So at the centre of view, where text is read, one degree is about 15 rendered pixels wide and 13 high, not 18.3.
+   NAMED DEVICE CONSTANTS (Quest 3S, framebuffer scale 1.0; in the machine block of D.5 so that `audit:canvas-density`
+   and every px check read them instead of a typed number): `eye_px_per_deg_h 15.2`, `eye_px_per_deg_v 13.3`. They
+   change only with a new M1 read-out or another framebuffer scale (scale s multiplies both by s: 1.1 gives 16.7 /
+   14.6; viewport scale 0.9 gives 13.7 / 12.0).
    Every "px" figure in this file and in the render review that used 18.3 is about 20 % too generous horizontally and
    about 38 % vertically for an object straight ahead (18.3 / 15.2 = 1.20; 18.3 / 13.3 = 1.38). Recomputed here:
    fibrin at 3 px wide needs 3 x 3 m x tan( 1 / 15.2 degree ) = 10.3 mm at 3 m and 17.2 mm at 5 m (was 8.6 and 14.3;
@@ -290,7 +297,8 @@ Notes to the table.
    `renderer.setRenderTargetTextures` for the XR target keeps `WEBGL_multisampled_render_to_texture` on and lets
    three.js allocate its own depth; the compositor then receives no depth.
 3. Framebuffer scale 1.1 is taken only if all three hold: the chosen tier HOLDS the chosen rate with scale 1.1 in run M6;
-   sweep group C shows the scene is not fragment-bound; device check DC-UI-01 (text legibility; it replaces DC-005) asks for it.
+   sweep group C shows the scene is not fragment-bound; device check DC-UI-01 (text legibility; it replaces DC-005) asks for it
+   (UI_RULES J.9 ruling 1: scale 1.1 is the first remedy if DC-UI-01 fails; BODY capitals 14.9 -> 16.4 px).
    Otherwise 1.0. Note 1 makes this more likely than R3 thought: 1.1 gives 16.7 px per degree straight ahead.
    0.9 is the last-but-one step of the fallback ladder (part F).
 4. `renderOrder` plan (smaller draws first): 0 cockpit, console, scan plate, controllers; 5 opaque UI plates; 10 near-tier
@@ -380,8 +388,8 @@ Building blocks (from ART part D; corrections are marked):
   models minus 2 x 3.0 k of cockpit and panel = 13-18 k per frame = 6.5-9.0 k per eye) + panels and screens 2.0 +
   lesson overlays 6.0 (outlines, tick marks, tracer, arrows, droplets: part of no ART sheet) + reserve
   10.8 (ART 8e2c0c6 has no shutters: their 1.0 k went to the reserve). Sum 40.0.
-- Wall = 24.8: near patch 80 x 80 cells x 2 = 12.8, middle ring 8, far ring with the closing shell 4 (ART D.5 says
-  "about 24 k"; its own parts add to 24.8).
+- Wall = 24.8: near patch 80 x 80 cells x 2 = 12.8, middle ring 8, far ring with the closing shell 4 (the parts
+  of ART D.5 at 8e2c0c6).
 - Red cells at k = 1: Scene 1: 250 x 288 + 1,200 x 80 + 4,000 x 12 = 72.0 + 96.0 + 48.0 = 216.0. Scenes 2-3:
   150 x 288 + 700 x 80 + 2,500 x 12 = 43.2 + 56.0 + 30.0 = 129.2.
 - Platelets at k = 1 (CORRECTED after BIO AB-01): one platelet per 20 red cells (ratio 714.3 : 35.7 : 1, F-015). The
@@ -393,7 +401,8 @@ Building blocks (from ART part D; corrections are marked):
 - White cells at k = 1: Scene 1: 4 x 320 + 4 x 80 = 1.6. Scenes 2-3: 1.0.
 - Clot at k = 1 (ART D.11, revised 8e2c0c6): activated platelets 600 x 44 = 26.4; fibrin 3,000 three-sided segments
   x 6 = 18.0 (was five-sided x 10 = 30.0: render review finding 4); trapped cells 400 x 80 = 32.0; passing platelets
-  250 x 48 = 12.0; sum 88.4 (was 100.4). Not scaled: mound 6.0, dark mass 8.0. The tier ceilings are NOT lowered: the
+  250 x 48 = 12.0; sum 88.4 - the clot term used in every row below and in G.4 line 4 (the 100.4 of the first draft,
+  with five-sided threads, is withdrawn everywhere). Not scaled: mound 6.0, dark mass 8.0. The tier ceilings are NOT lowered: the
   12 k per eye returned at P100 stays unallocated.
 - True-density shell at full size (ART E.3, S1 D.7): 310 x 288 + 930 x 80 = 89.3 + 74.4 = 163.7; platelets 62 x 48 =
   3.0 (1,238 / 20); white cells 2 x 320 = 0.6; sum 167.3. Backdrop shell 2.0. Check of the cell count: half shell from
@@ -478,7 +487,7 @@ The picture form is built at every tier regardless (it is the fallback and the g
 - The picture form is built at EVERY tier, because it is the fallback of the shell and the form the governor steps
   down to. It is the full shell (1,238 cells, the same placement table and the same materials) rendered once at boot
   to the canvas and copied to a 1,024 x 512 texture: a cockpit screen at most 40 degrees wide then shows 25.6 texels
-  per degree, above the eye buffer's 18.3. It is therefore the same true-density picture, seen on a screen instead of
+  per degree, above the eye buffer's 15.2 (`eye_px_per_deg_h`; 1.68 times). It is therefore the same true-density picture, seen on a screen instead of
   round the seat; while it shows, time is stopped and the working view stays submitted (0 extra triangles).
 - The shell forms are their own two instanced meshes (the near and the middle cell geometry and programs, no new
   program), filled at boot from the shipped placement table and ordered near to far. They are not the flowing meshes
@@ -552,9 +561,9 @@ itself):
 - SETTLED by BIO AB-01 (S1 I-14): 272 platelets for 5,450 red cells, 268 as S1's lanes realise them; D.2 is corrected.
 - SETTLED (S1 O-04, H.2): the sweep's `vs=full` shader carries S1's vertex load, item for item (G.2).
 - S1 supersedes the art bible's thinning figures (1 in 47 / 175 / 810): the label reads S1 G.6's formula.
-- OPEN between S1 and ART: S1 puts the eye 1.2 m above the wall (F-150); ART E.1 puts the cockpit floor about 0.5 m
-  above the wall, which with a seated eye height of 1.1-1.35 m is 1.6-1.85 m. The scan-zone volume, and so N, depends
-  on it (open point 3).
+- SETTLED (UI_RULES J.9 ruling 11, UI-15, UI-17): the design eye is 1.20 m above the wall (S1, F-150) and the worked
+  wall of Scenes 2-3 stands 4.2-6.1 m away; the art bible's 1.6-1.85 m eye and 7-11 m stage follow UI_RULES. The
+  scan-zone volume and N are computed with 1.20 m (open point 3).
 
 ### D.4 Draw calls (HYPOTHESIS; the first thing group D of the sweep replaces)
 
@@ -587,12 +596,15 @@ The old line of this file, "about 100 draw calls", came from third-party guidanc
 
 ### D.5 Machine-readable limits (read by `tools/perf.sh`; change them only together with the tables above)
 
-After M4 (D.1, D.4): `default_tier` stays `p50` (the guaranteed tier) until DC-020 meets the condition of D.1; then
+`eye_px_per_deg_h` / `eye_px_per_deg_v` are the measured densities of part C note 1 (read by `audit:canvas-density`
+and every px check; UI_RULES J.9). After M4 (D.1, D.4): `default_tier` stays `p50` (the guaranteed tier) until DC-020 meets the condition of D.1; then
 this one key becomes `p100`. `draws_hard` 140 and `draws_target` 100 are unchanged and now rest on c_draw (D.4).
 
 <!-- perf-budget:begin -->
 ```
 unit per_frame
+eye_px_per_deg_h 15.2
+eye_px_per_deg_v 13.3
 default_tier p50
 tier_ceiling_triangles p100 600000
 tier_ceiling_triangles p50 430000
@@ -773,7 +785,7 @@ within 2 s of a scene change).
 
 | Pool | Ceiling | Planned use and working | Measured by |
 |---|---|---|---|
-| GPU textures created by the page, resident at any time | 96 MiB | about 82 MiB with everything resident: four Scene 0 stills 4 x 2048 x 1024 x 4 B = 32.0 (no mips: they are viewed near one to one); wall patterns 5.33 + 1.33 + 0.09 = 6.75; cell and plaque detail textures 6.0; UI canvases as UI-38 fixes them 19.1 (four full panels 1024 x 512, 4 x 2.67 = 10.7; two captions 1024 x 212, 2 x 1.10 = 2.2; label strip 2048 x 256, 2.67; control bar 1280 x 128, 0.83; instrument atlases 2.67; all with mips: width x height x 4 B x 4/3) in place of the first count of 16.0 (instruments and label strip 5.3 + panels 10.7); console screens and maps 5.33 + 1.33 + 5.33 + 2.67 = 14.7; controller models and spare 6.0. Sum 32.0 + 6.75 + 6.0 + 19.1 + 14.7 + 6.0 = 84.6 | a byte ledger kept by the render module (width x height x bytes per texel x 4/3 with mips), printed by `tools/perf.sh`; `three.info.textures` gives the count |
+| GPU textures created by the page, resident at any time | 96 MiB | about 83 MiB with everything resident: four Scene 0 stills 4 x 2048 x 1024 x 4 B = 32.0 (no mips: they are viewed near one to one); wall patterns 5.33 + 1.33 + 0.09 = 6.75; cell and plaque detail textures 6.0; UI canvases as UI-38 fixes them 17.2 (UI_RULES J.9 ruling 2: four full panels 1024 x 512, 4 x 2.67 = 10.7; two captions 1024 x 212, 2 x 1.10 = 2.2; label strip 1280 x 128, 0.83; control bar 1280 x 128, 0.83; instrument atlases 2.67; all with mips: width x height x 4 B x 4/3) in place of 19.1 (with the withdrawn 2048 x 256 strip, 2.67) and of the first count of 16.0; console screens and maps 5.33 + 1.33 + 5.33 + 2.67 = 14.7; controller models and spare 6.0. Sum 32.0 + 6.75 + 6.0 + 17.2 + 14.7 + 6.0 = 82.7 (82.8 from the unrounded 84.6 - 1.84) | a byte ledger kept by the render module (width x height x bytes per texel x 4/3 with mips), printed by `tools/perf.sh`; `three.info.textures` gives the count |
 | - of which art textures in use by one scene | 24 MiB (ART's own request: accepted); Scene 0: 40 MiB because all four stills stay resident (no upload during the dial steps) | D.3 row | same |
 | - largest single texture | 2048 x 2048; nothing above 2048 on a side (a choice: the device allows 8192) | R3 Q10 (rule of thumb) | MEASURED (M1): `webgl.limits.MAX_TEXTURE_SIZE` 8192 |
 | Geometry (vertex, index and instance buffers), resident | 16 MiB | about 8 MiB: 201 k unique triangles x 32 B = 6.4 MB; instance buffers at P100 about 16,000 x 112 B = 1.8 MB; morph data 0.2 MB. 32 B per triangle = 0.55 vertices x 36 B + 3 indices x 4 B | geometry ledger (sum of attribute `byteLength`); `three.info.geometries` gives the count |
@@ -795,8 +807,9 @@ What is known and not known about the browser's own limits:
   "256 MB" is Unverifiable there); what the browser does under memory pressure (context loss, tab reload); whether OVR
   Metrics "Available memory" describes the tab. So the 96 MiB below is still a HYPOTHESIS.
 - Added with BIO SH-01: the S1-07 picture, 1,024 x 512 with mips = 2.67 MiB, resident from boot at every tier and
-  counted in Scene 1's 24 MiB. Planned total 84.6 + 2.7 = 87.3 MiB.
-- The 96 MiB is therefore set by NEED plus 10 % (96 / 87.3 = 1.10), not by a known limit. Margin left: 8.7 MiB. Anything
+  counted in Scene 1's 24 MiB. Planned total 82.8 + 2.7 = 85.5 MiB (was 87.3 with the 2048 x 256 strip; UI_RULES J.9).
+- The 96 MiB is therefore set by NEED plus about 10 % (96 / 85.5 = 1.12; the ceiling was set at 87.3 x 1.10 and is not
+  lowered), not by a known limit. Margin left: 10.5 MiB (was 8.7). Anything
   new must fit in it or release something; the largest lever is the four Scene 0 stills (32.0), which at 1536 x 768
   would be 18.0 but softer than the eye buffer straight ahead (140 degrees / 1536 = 11 texels per degree, under 15.2). It is 1.2 % of the device memory (96 / 8,192).
 - Rule: one `webglcontextlost` event or one unexplained tab reload in any device run halves the ceiling to 48 MiB (two
@@ -811,14 +824,14 @@ What is known and not known about the browser's own limits:
 3. Anything that changes continuously is geometry, not a canvas: gauge needles, dial marks, the flow gauge, the pressure
    band, progress marks. A number that changes more often than once per second comes from a glyph atlas.
 4. Size by angle, not by habit: canvas pixels per degree at the nearest reading distance = 1.2 to 2.5 times the eye
-   buffer's pixels per degree e. UI_RULES (UI-38) computes with e = 18.3 (R3's assumption); straight ahead the
-   measured eye buffer gives less (15.2 horizontally, 13.3 vertically: part C note 1), so every canvas sized by the
-   rule is, if anything, sharper than the eye buffer can show: none needs to grow. A 1 m panel at 1.25 m spans 43.6
-   degrees: 43.6 x 18.3 x 1.2 = 957, so 1024 px per metre of panel. NAMED EXCEPTION: the label strip, 2048 x 256 with
-   mipmaps (2.67 MiB) on 0.96 m at 1.25 m: 2.54 e at e = 18.3 (about 3.1 against the measured centre value). It is the
-   one agreed number (UI-38, ART D.14) and is not re-cut by the ratio: its text is the smallest that is read all lesson
-   long and it lies where foveation is coarsest. The shell's 2048 x 1024 launch panel is 2.3 times over (R4 Q9 item 9)
-   and costs 10.7 MiB with mips; it goes to 1024 x 512 unless DC-UI-01 shows 1024 is not sharp enough.
+   buffer's pixels per degree straight ahead, e_h = 15.2 (MEASURED: part C note 1, the constant `eye_px_per_deg_h` of
+   D.5; UI_RULES J.9 ruling 1 recomputed UI-38 with it, in place of R3's assumed 18.3). Ratios of the canvases UI-38
+   fixes (UI_RULES J.9): full panels 1.53, control bar 1.65, label strip 1.91 - all inside 1.2-2.5. There is NO
+   density exception any more: the label strip is 1280 x 128 with mipmaps (0.83 MiB) on 0.96 x 0.096 m, 29.1 texels per
+   degree (the withdrawn 2048 x 256 was 3.06 e_h, outside the range, and read mostly from its quarter-size mip level);
+   a strip redraw is 0.63 MiB, inside S_max of rule 7. DC-UI-02 compares the two strips on the headset. The shell's
+   2048 x 1024 launch panel is far over the range (R4 Q9 item 9) and costs 10.7 MiB with mips; it goes to 1024 x 512
+   unless DC-UI-01 shows 1024 is not sharp enough.
 5. Every canvas texture that is read has mipmaps, trilinear filtering and anisotropy 4 (R4 Q9 item 9).
 6. At most one upload per frame; never in the frame of a fade start, a governor step or a scan lock.
 7. Largest upload allowed while moving cells are visible: S_max = 8 MiB x 2 ms / D, where D = (the highest `maxMs`
@@ -854,7 +867,7 @@ automation on the audio thread, nothing allocated per frame.
 
 | Item of SND part D | Its figure | Decision | Condition / where it sits in this budget |
 |---|---|---|---|
-| Main thread per frame (D.6): one look-ahead comparison, nine listener writes while a 3D-panned source sounds | under 0.1 ms on average | accepted | no line of its own: inside "lesson logic and UI" of B.1 (0.5 ms at 90 Hz). Limit 0.1 ms per frame, p95 |
+| Main thread per frame (D.6): one look-ahead comparison, nine listener writes while a 3D-panned source sounds | under 0.1 ms on average | accepted | no line of its own: inside "lesson logic and UI" of B.1 (0.5 ms at 90 Hz). Limit 0.1 ms per frame, read as the MEAN of the audio engine's span over a report window (the browser timer steps 0.1 ms: `page.performanceNowStepMs`, G.0a, so one frame cannot show it); the p95 test is the differential one of DC-SND-06 (condition 6) |
 | Scheduling bursts (D.3): about 16 events per beat, sequences "written in one go" | - | accepted with condition 1 | p95 decides, not the average |
 | Graph: 88 nodes (79 + 2 `PannerNode` + 7 `StereoPannerNode`), built once; at most 8 voices sounding | count never changes | accepted as the limit (D.5 block: `audio_nodes 88`, `audio_panner_nodes 2`, `audio_voices_sounding 8`) | a node created after the build is a defect, as a program compiled in the session is |
 | Start-up (D.5, D.6): graph built right after the VR-button click, 10-20 ms | once | accepted with condition 2 | not in the 5.0 s of E.2 (it cannot run before the click) |
@@ -862,7 +875,8 @@ automation on the audio thread, nothing allocated per frame.
 | Memory: one 4 s mono buffer at 48 kHz | 192,000 x 4 B = 768 kB | accepted with condition 3 | inside the 64 MiB heap line of E.4 |
 | Bytes (D.7): 0 files; 8-12 kB of code | - | accepted | `audio_file_bytes 0`; inside the main-chunk limit of E.1 (today 612 kB of 1,000 kB) |
 | HRTF | dev-only `?hrtf=1` | accepted | never on the student path without a DC-SND-05 result AND a DC-SND-06 run with it on |
-| Watchdog at 4 Hz, listener follows the head | - | accepted | no allocation in either (condition 4) |
+| Listener follows the head | - | accepted | no allocation (condition 4) |
+| Watchdog at 4 Hz (the one session state of UI-96) | - | accepted; it belongs to `src/core` (UI_RULES UI-96, SND H.5), not to the audio engine | no allocation; its cost is xr-interaction-engineer's line (input and interaction, B.1) |
 
 Conditions:
 
@@ -887,8 +901,17 @@ Conditions:
    line of THIS file, replacing "average changes by less than 0.2 ms": the sound-on run HOLDS (B.2) whenever the
    sound-off run does, its `p95Ms` is at most 0.2 ms above it, and its `missed / frames` is not higher by more than
    0.002. DC-SND-13 (28 minutes) is the heat check: its later `fps` reports must not be worse than the first by more
-   than the drift line of G.4 line 9. If either fails, the order of cuts is SND's own: the two `PannerNode` become a
-   hand-computed stereo pan, then the pad and the far bed go; the governor of B.4 never touches sound.
+   than the drift line of G.4 line 9. If either fails, or crackle is heard: the cut order is SOUND_LIST D.6 "THE CUT
+   ORDER", which is BINDING and is quoted here, not restated (this file keeps no order of its own): (1) the two
+   `PannerNode` become `StereoPannerNode`; (2) voice pools 4 + 3 -> 3 + 2; (3) compressor -> soft clip, only after
+   QA-SND-1; (4) the bed's two modulators go; (5) the pad goes; (6) the far bed goes, LAST. One step at a time, each
+   re-checked; build or boot choices, never at run time; the machine-block maxima of D.5 hold after every step. The
+   governor of B.4 never touches sound.
+7. Still OWED before DC-SND-06 can run as written (SND H.5 item 4; T-003 read-out and the Phase 2 engine): `audioGraphMs`
+   and four audio lines in the read-out (context state, sample rate, `baseLatency`, `outputLatency`) plus the audio
+   engine's span as a window mean; the three dev switches of SND H.1; `cut=N` for `?audiostress=1` (N = 0 to 6, the
+   first N steps of the D.6 order); optional: one run with the context at a lower sample rate (a measurement asked of
+   this file, after step 6 fails).
 
 Not reviewed here: loudness, mix and content (SND parts A-C, E-G), which are not cost.
 
@@ -909,7 +932,7 @@ decided before release from the sweep.
 | 5 | Scene-specific cuts that SCENES already words honestly: S1-07 in its picture form instead of a shell form (the step itself is never dropped: BIO SH-01); cut-away only while the flow is hidden; LDL beads 1,500 -> 750 | design or covered moment | one state is the only one over | as described | S1-07 keeps its narration and label in either form; "blood flow hidden" note; the "enlarged" label is unchanged |
 | 6 | Frame rate 90 -> 72 (`updateTargetFrameRate( 72 )`) | boot (rule B.3) or the governor's last step, under a fade, once | the tier_min population does not hold 90 | slightly less smooth motion | nothing on screen (motion is in seconds); every ms line of part B switches column |
 | 7 | MSAA off (`antialias: false`; r165 has no 2x) | boot only (a context attribute) | NOT REACHABLE on OculusBrowser 157: its trigger was `msaa.path` = `blit`, and M1 reads in-tile. Kept for a browser update that brings `blit` back (then: remedy of part C note 2 first, then M7) | crawling edges on every cell and thread; alpha-to-coverage edges become hard | the flap edge and the cut-away wipe use ART's swap fallback; no label |
-| 8 | Resolution 1.0 -> 0.9: EITHER framebuffer scale 0.9 (boot only, before the session) OR viewport scale 0.9 through `XRView.requestViewportScale` (available: M1; set at a covered moment, held for the whole scene, undone at the next covered moment) - the second only if sweep stage C5 shows it takes effect with r165. M4 (G.0a.3 point 5): it DOES take effect (1344 x 1408 read back at 0.8), and the browser KEEPS the last scale: the undo is an explicit request of 1.0 on every view in every frame from then on (the sweep's fix S-1), verified by reading back the full viewport | boot, or covered moment | fragment-bound after step 1 | everything softer: straight ahead 15.2 -> 13.7 px per degree horizontally, 13.3 -> 12.0 vertically (part C note 1); fragments x 0.81 | UI_RULES text sizes re-checked (the 1.0 degree floor suffers first, R4 Q9); DC-UI-01 again. Never a per-frame dynamic resolution (part C row 21) |
+| 8 | Resolution 1.0 -> 0.9: EITHER framebuffer scale 0.9 (boot only, before the session) OR viewport scale 0.9 through `XRView.requestViewportScale` (available: M1; set at a covered moment, held for the whole scene, undone at the next covered moment) - the second only if sweep stage C5 shows it takes effect with r165. M4 (G.0a.3 point 5): it DOES take effect (1344 x 1408 read back at 0.8), and the browser KEEPS the last scale: the undo is an explicit request of 1.0 on every view in every frame from then on (the sweep's fix S-1), verified by reading back the full viewport | boot, or covered moment | fragment-bound after step 1; NEVER in Scene 0 (its 1.2-degree fit-check digits would fall to 10.1 px, under the threshold R4 placed the floor above: UI_RULES J.9); in any state with text in view ONLY after DC-UI-01 has passed at 0.9 (until then the step is limited to text-free moments, or skipped) | everything softer: straight ahead 15.2 -> 13.7 px per degree horizontally, 13.3 -> 12.0 vertically (part C note 1); fragments x 0.81 | UI_RULES text sizes re-checked at 13.7 / 12.0 (SMALL 1.2 and STRIP 1.4 suffer first); DC-UI-01 at 0.9. Never a per-frame dynamic resolution (part C row 21) |
 | 9 | Population below tier_min (to P25) | design | 72 Hz does not hold tier_min | a visibly emptier artery (R5 E1: "a clear tube with a few cells") | NOT a render decision: art and biomedical re-review; the main session is told that the realism bar's point 3 cannot be met at the approved look |
 
 Order explained: steps 1-3 cost looks only at the edge of view or in the haze; step 4 costs density but stays honest
@@ -1068,10 +1091,11 @@ themselves; the owner reads nothing aloud (D-008). M1 and M2 are DONE (G.0); the
 | M4 (= E-R3-02, E-R3-03) | `https://<IP>:8081/?dev=sweep`, then `https://<IP>:8081/?dev=sweep&run=2` | enter VR, look straight ahead; look at the floor mark when the panel says so (17 s, run 1 only). 3.7 min each | `bash tools/device-report.sh --kind sweep` | T_knee, the tier, c_draw, c_hero, vertex-bound or fragment-bound, the true-density moment: G.4 | DONE 2026-12-03 (DC-018, DC-019): c_draw and c_hero settled; 24 of 26 stages invalid by pose; judged in G.0a |
 | M4b (= DC-020; the re-run) | `https://<IP>:8081/?dev=sweep`, then, right after, `https://<IP>:8081/?dev=sweep&run=2` (same headset, same browser: run 2 reads run 1's k from the page's storage) | the owner instruction below. About 4.5 minutes each | `bash tools/device-report.sh --kind sweep --device` | the condition of D.1 (A7 valid and holding -> P100 default), the S1-07 form (F1, F2 at the full viewport), vertex- or fragment-bound (B at a real k, C looked at), which program compiles in the session (`newPrograms`, `scene.inSessionWarm`) | yes, after the sweep fixes of 2026-12-03 16:39 (G.2 "Changes after M4") |
 | M5 | `https://<IP>:8081/?dev=sweep&rate=72` | as M4 run 1 | same | T_knee( 72 ) for rule B.3 | NO |
-| M6 | `https://<IP>:8081/?dev=sweep&scale=1.1&only=tiers` | look ahead 51 s | same | whether scale 1.1 may be considered (part C note 3) | NO |
+| M6 | `https://<IP>:8081/?dev=sweep&scale=1.1&only=tiers` | look at the ring, about 1 minute | same | whether scale 1.1 may be considered (part C note 3). Now ALSO a legibility request: UI_RULES J.9 ruling 1 names scale 1.1 the FIRST remedy if DC-UI-01 fails - it lifts BODY capitals (1.6 degrees) from 14.9 to 16.4 px, over R4's comfort figure (scale 1.1: 16.7 / 14.6 px per degree, against 15.2 / 13.3) | yes (`scale` is read by the sweep; the run itself is pending) |
 | M7 | DROPPED: it was run only if M1 said `msaa.path` = `blit`; M1 says in-tile (G.0). It returns only if a later M1, after a browser update, reads `blit` | - | - | - | - |
 Order: M3 can run today (about 1 minute). M4 waits for T-003 step 4 (being built). M5 and M6 only if M4's result asks
-for them (M5 if tier( 90 ) < tier_min; M6 if DC-UI-01 asks for sharper text). M1 is repeated after every Quest Browser
+for them (M5 if tier( 90 ) < tier_min; M6 if DC-UI-01 asks for sharper text - and, since UI_RULES J.9, it is run with
+DC-UI-01 so that the answer is ready if DC-UI-01 fails at scale 1.0). M1 is repeated after every Quest Browser
 update (the MSAA path, the viewport-scale method and the rates belong to the browser).
 A run is thrown away and repeated if the report says `emulator: true`, the session left `visible`, or the headset
 showed a system dialog.
@@ -1363,8 +1387,8 @@ frame (E.3). Risk 5: 10 minutes of load showed no drift; 25 minutes are unmeasur
    P25. ART's figures (1 in 47, 175, 810, from R3 Q2 2d) are superseded (art review, finding 6). The wording, and
    whether N may differ between Scene 1 and Scenes 2-3, are biomedical-content-expert decisions.
 3. S1 (complete, parts A-J, under revision after the science review) meets this file's three conditions (D.3) and its
-   requests are taken up (platelets: D.2; stand-in vertex load: G.2). Still open: S1 and ART disagree on the eye's
-   height above the wall (1.2 m against about 1.6-1.85 m), which changes the scan-zone volume and N; whether the
+   requests are taken up (platelets: D.2; stand-in vertex load: G.2). The eye's height above the wall is SETTLED at
+   1.20 m (UI_RULES J.9 ruling 11, UI-15; the art bible follows); whether the
    "trains" of three cells per near lane (S1 G.2) are noticed is a screenshot and headset check of S1. If the revision
    changes S1's counts or its vertex chunk, D.2 and the `vs=full` list follow it.
 4. Controller models: about 20 draws per eye and 6.5-9 k triangles per eye (SHELL). The common allowance of 8 draws
@@ -1384,22 +1408,26 @@ frame (E.3). Risk 5: 10 minutes of load showed no drift; 25 minutes are unmeasur
 9. The GPU-memory limit of a Quest Browser tab is not published. The JS heap limit is now known (2.06 GB, M1); the
    texture and geometry ceilings of E.4 remain conservative guesses; the only detector is the context-lost counter.
 10. CLOSED: UI_RULES (380bd76) states E.5 and part C row 4 in UI-38, UI-39 and UI-45; this file took its J.6 requests
-    (E.4 UI rows 19.1 MiB, the label-strip exception of E.5 rule 4, "every calm state", ladder step 1 conditional on
-    DC-UI-02, the fade as a fog-code mix, alpha-to-coverage on the near cells, DC-005 -> DC-UI-01). A full render
-    review of UI_RULES was not made.
-11. Sound: the cost review is in E.7 (accepted with six conditions). Its figures wait for DC-SND-06 and DC-SND-13.
+    ("every calm state", ladder step 1 conditional on DC-UI-02, the fade as a fog-code mix, alpha-to-coverage on the
+    near cells, DC-005 -> DC-UI-01) and, after UI_RULES bda2cc1, its J.9 requests: E.4 UI canvases 17.2 MiB (strip
+    1280 x 128 with mips), total 85.5, margin 10.5 MiB; E.5 rule 4 without the strip exception (ratios 1.53 / 1.65 /
+    1.91); ladder step 8 never in Scene 0 and with text in view only after DC-UI-01 at 0.9; M6 as a legibility run;
+    the density constants in D.5. A full render review of UI_RULES was not made.
+11. Sound: the cost review is in E.7 (accepted with six conditions; the cut order is SOUND_LIST D.6's, quoted). Its
+    figures wait for DC-SND-06 and DC-SND-13; the read-out lines and dev switches they need are E.7 condition 7.
 12. Changes to `src/render/renderer.js` and `src/index.js` that part C implies, all after GATE 1: foveation 0.5 / 0 by
     scene (today 1.0), `CustomToneMapping` from boot (today `NoToneMapping`), `scene.background = null` with a black
     clear, the fog patch, camera far 60 (today 200), the frame-rate request (H-08), the governor.
 13. Scene 2's worst state is budgeted at 52 / 104 draws, over the design target of 100 per frame and inside the hard
-    ceiling of 140. It stays flagged until c_draw is measured.
+    ceiling of 140. c_draw is measured (D.4, M4): affordable; flagged only as over the target.
 14. The 0.70 margin, the 1 % missed-frame line and the 3 s governor window are this file's choices, not sourced
     values. They are the first things to revisit when the first real scene has run on the headset.
 15. Pixel density (part C note 1, MEASURED inputs): straight ahead the eye buffer gives about 15.2 px per degree
-    horizontally and 13.3 vertically, not R3's 18.3. Owners to recompute their px figures: xr-interaction-engineer
-    (UI_RULES: text sizes and canvas densities in px; the 1.0-degree floor is 15 x 13 rendered pixels straight
-    ahead); cell-lookdev-artist (ART: sizes in px, L-6 thread thickness, L-7 hand-over at 45-55 px). The render
-    review's 18.3-based figures are superseded by note 1. This argues for M6 (scale 1.1) after M4.
+    horizontally and 13.3 vertically, not R3's 18.3 (named constants `eye_px_per_deg_h` / `_v` in D.5). DONE for
+    UI_RULES (bda2cc1, J.9 ruling 1: SMALL 1.2 degrees, ray 4 mm, strip 1280 x 128, line width 0.15 degree). Still owed
+    by cell-lookdev-artist (ART: sizes in px, L-6 thread thickness, L-7 hand-over at 45-55 px; UI_RULES J.9 routes
+    it). The render review's 18.3-based figures are superseded by note 1. M6 (scale 1.1) is the first remedy if
+    DC-UI-01 fails (G.1).
 16. The headset model cannot be confirmed from a report (`page.userAgent` says "Quest 3"; the GPU string is shared).
     The eye buffer matches R3's 3S prediction. One line from the owner (the model in the headset's settings) closes it.
 17. Default tier after M4 (2026-12-03 16:39 +0800): P100 PROVISIONAL as the design target, P50 the guaranteed tier and
