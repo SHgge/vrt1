@@ -24,7 +24,7 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
 
 ## Steps
 
-- [ ] 1 Batch 1 launched: R1, R2, R6 (investigate) — commit: <hash>
+- [x] 1 Batch 1 launched 2026-12-03: R1, R2, R6 (investigate), three `realism-researcher` agents in the background — commit: 9215cf5 (task opened)
 - [ ] 2 R1 investigated; independent fact-check done — commit: <hash>
 - [ ] 3 R2 investigated; independent fact-check done — commit: <hash>
 - [ ] 4 R6 investigated; independent fact-check done — commit: <hash>
