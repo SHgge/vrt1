@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 14:07 +0800 | HEAD at update: bad52b2 (+ this commit) | Branch: dev
+Updated: 2026-12-03 14:10 +0800 | HEAD at update: 63edb1b (+ this commit) | Branch: dev
 
 ## Now
 
@@ -10,8 +10,8 @@ T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documen
 Research reports docs/research/R1..R7: all FACT-CHECKED. Defaults for the decisions they raise: BACKLOG Q-08..Q-46 (D-009).
 Delegated/background (no agent running + file half done = relaunch and tell it to CONTINUE the file):
 - hemodynamics-sim-engineer on T-004 step 7b: docs/research/S1-kinematic-flow-model.md (new; only that file).
-- realism-researcher (REFUTE) on the FACTS rows the expert researched itself (groups F, G, F-070..075, F-158..161)
-  and on the emergency number (103 versus a reported move to 112) -> docs/research/R9-facts-refute-check.md.
+- biomedical-content-expert: applies docs/research/R9-facts-refute-check.md (fact-checked: 32 confirmed, 6 imprecise,
+  2 unverifiable, 0 refuted; 103 confirmed on two official pages) and the sound fact needs FN-A1..A4 to docs/content/FACTS.md.
 - realism-researcher (second reader, REFUTE): re-reads the guideline pages behind docs/research/R8-moh-guideline-terms.md
   (R8 is INVESTIGATED: page images in the session scratchpad, see T-004 notes) and sets it to fact-checked.
 - xr-interaction-engineer on T-004 step 4: docs/agent/UI_RULES.md from R4 + SCENES (only that file).
@@ -31,7 +31,7 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
 1. DONE: SCENES.md (c0d6661), GLOSSARY.md (d84ecc9, 32 provisional terms), FACTS.md (f89ccee: 161 rows, 130 confirmed,
    8 disputed, 23 unverifiable; emergency number F-138 is a placeholder). Slow-motion factor near the seat: provisional
    5,000x, steady flow (F-151), settled on the headset (DC-R4-01).
-2. When R8 and R9 are back: biomedical-content-expert applies them to GLOSSARY and FACTS, then writes SCRIPT.md (step 2b).
+2. When R8 is fact-checked and FACTS has R9 applied: biomedical-content-expert applies R8 to GLOSSARY, then writes SCRIPT.md (2b).
    ART_BIBLE.md is DONE (9877cd3; reference images not looked at, all figures hypotheses; science review owed).
 3. When the T-003 fixes return: re-run check.sh, shot.sh xr xrinfo=1 and the crash request, commit, then tell the owner the
    one URL (DC-014..017 are queued in DEVICE_CHECKS.md). SOUND_LIST.md is DONE (63 cues, all synthesised; reviews owed).

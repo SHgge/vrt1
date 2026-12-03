@@ -33,7 +33,7 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
 
 - [x] 1 FACTS.md from R1 + R2 (biomedical-content-expert): 161 rows (130 confirmed, 8 disputed, 23 unverifiable), concept
       corrections for every sentence of CONCEPT section 2, per-scene scale / time lines, SCENES coverage FN-01..46
-      (34 covered, 7 in part, 5 limited). Self-researched rows get a REFUTE pass (R9, running) — commit: f89ccee
+      (34 covered, 7 in part, 5 limited). Self-researched rows: REFUTE pass R9 done (63edb1b: 32 confirmed, 6 imprecise, 2 unverifiable), being applied — commit: f89ccee
 - [ ] 2 2a DONE: GLOSSARY.md draft, 156 terms (96 textbook, 8 grade-11, 20 descriptive, 32 PROVISIONAL-human), commit
       d84ecc9. 2a-bis: R8 INVESTIGATED (all 110 pages read by eye: «сэтгүүр» / «катетер», «чиглүүлэгч», «баллон», «тэлэгч» = «стент», «товруу», «эндотелийн»; 103 is not printed); independent re-read RUNNING.
       2b TODO: SCRIPT.md after FACTS and R8 (biomedical-content-expert, wording proposals from lesson-designer) — commit: <hash>
