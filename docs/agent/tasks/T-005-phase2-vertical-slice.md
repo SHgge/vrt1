@@ -76,6 +76,15 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
     are drawn («1/1» in the hold); M-3 100x channel end disc; M-4 S0-06.fbr.1 "this red cell" needs a marked cell; M-6
     strip in calm / menu; M-7 NOTE.note.28 only when the picture differs by more than 25 %; M-8 regenerate strings.js;
     M-10 S1-08 tracer too thin; S1-09 gap as a baseline blank; minors in the review file.
+  - qa review 1a5bd55 (FAIL, 3 majors): M-1 = bio B-4 (shell over the UI); M-3 S0-05 feedback "next" overlaps the cards
+    (scene0.js:279); m-1 strip and caption uploaded in one frame; m-3 skip during a dial fade leaves a middle mark
+    (scene0.js:333); m-5 per-frame allocation after 60 s calm (stage.js:298); m-6 dim "Skip step" on the end panel;
+    m-11 heart pokes above panels (world0.js:30); m-12 hand-typed 'фагоцит' (scene1.js:406) and META newTerm for
+    S1-05.fbr.1; m-13 restart between steps lost (engine.js:410); m-14 calm presses counted; m-15 S1-07 picture ring
+    0.13 degree (pictures.js:310); m-16 skips of S1-06 / S1-08 log no prediction; m-17 S1-05 skip page names the
+    neutrophil; m-4 S1-01.cap.4 unreachable; m-8 S1-01 monitor note never shown; m-9 calm panel says real speed under a
+    paused monitor; qa: m-18 driver left-hand scan aim. Audit `audit.sh dev=play` must pass all ten assertions.
+  - xr (resumed for M-2 fog on the rest frame, m-10, m-6, m-2 caption button size ruling).
   - sim 25c3252: `flow.update(delta, camPos, camDir)` (gaze in the flow group's frame); `flow.assist.arm(true)` when the
     S1-04 caption opens, `arm(false)` on scan / skip / leave; optional `findCell('white')` prefers
     `flow.population.assist`. qa: add `auditWhiteAssist` to audit.sh. Lane checksum changed (P100 seed 324dfcf6).

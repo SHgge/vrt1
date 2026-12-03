@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 00:59 +0800 | HEAD at update: 01fc45a (+ this commit) | Branch: dev
+Updated: 2026-12-04 01:00 +0800 | HEAD at update: 1a5bd55 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -11,8 +11,8 @@ Delegated/background (all Opus). Wave 2B DONE 1985c44 (Scenes 0-1 in the student
 Wave 2C: DONE and committed - render probes 0c2ab5c + integration edits 3cb5fe9 (main chunk 227 kB gzip, PERF GREEN),
 core c1ff1c2 (aim-cone scan, dial setToLast, rod), sim white assist 25c3252, capture set 1b55c85, biomedical review
 8c5b721 (FAIL: 4 blockers, see T-005 Notes "EDITS QUEUED"). STILL RUNNING (if dead, relaunch with T-005 step 3 + CONTINUE):
-- qa-verifier: audits (src/dev/audit.js, audit-run.js), shot.sh, review docs/reviews/qa-2026-12-04-T-005-slice.md,
-  evidence/T-005/qa/.
+- qa DONE 1a5bd55 (audits via `audit.sh dev=play`, review FAIL 3 majors). xr-interaction-engineer resumed: M-2 rest frame
+  unfogged, m-10, m-6, m-2 ruling (src/core, UI_RULES).
 - cell-lookdev-artist: src/bio look items + B-4 shell clear of the UI (src/bio/shell.js mid-edit), M-5 nucleus, world0 notes.
 Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 2 prep.
 
