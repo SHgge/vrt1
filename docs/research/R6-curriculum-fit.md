@@ -347,11 +347,99 @@ Final answer for Q2:
 
 ### Q6 Where one 45-minute lesson fits
 
-PENDING
+- Answer: Grade 9 biology, chapter II «Амьд биеийн бүтэц, амьдралын үйл ажиллагаа», section 2.4 «Хүний биед бодис
+  зөөвөрлөгдөх ба зохицуулга», as the lesson for sub-section 2.4.2 «Зүрхний титэм судас нарийсах өвчний шалтгаан»
+  (objective Б9.2и), with strong support for 2.4.3 «Цусны зөөвөрлөх үүрэг» (Б9.2к: blood cells, clotting).
+  Best position: AFTER 2.4.1 (heart function, Б9.2з) and either right after 2.4.3 as the lesson that applies blood cells and
+  clotting to a disease, or - if the teacher keeps the textbook order - as the 2.4.2 lesson itself with a five-minute
+  preview of platelets and fibrin. In grade 8 the lesson has no objective of its own: it could only be an enrichment lesson
+  after 2.8 / 2.9 (vessel structure, circulation; Б8.2ж-з), and most of its content would be ahead of the programme.
+- Evidence:
+  - Unit and neighbours (Bio IX contents, read by eye): before - 2.2 nutrition, 2.3 aerobic respiration, 2.4.1 heart
+    function; after - 2.4.4 regulation and control, 2.4.5 skin, 2.4.6 glucagon and insulin (blood glucose; link to diabetes
+    as a risk factor).
+  - Prior knowledge the programme guarantees: grade 7 - blood cells under the microscope, pulse counting (Б7.2д-ж);
+    grade 8 - three-layer artery wall, lumen, artery / vein / capillary, pressure and speed differences, the two circuits,
+    heart chambers and coronary arteries drawn on the outside of the heart (Б8.2е-з and criterion Б level I, AB p. 35);
+    grade 9 before this lesson - cardiac cycle, systole / diastole, pulse at the wrist (Bio IX pp. 43-51).
+    Not guaranteed: µm-scale sizes, the words endothelium / macrophage / LDL, anything about treatment.
+  - Outcomes the lesson can honestly claim:
+    1. Б9.2и in full - causes of coronary narrowing and discussing prevention. The assessment criterion has four levels
+       (AB p. 45): I point to the coronary arteries and state their job; II explain with examples that lifestyle and heredity
+       cause the disease; III explain the consequences for the body and evaluate prevention; IV draw conclusions from data
+       and show them as a graph or table. Scenes 1-3 serve levels I-III; level IV needs the after-VR classroom task
+       (a small data table, for example the survey numbers in Q5) - the VR part alone does not reach it.
+    2. Б9.2к in part - the clotting and immune roles of blood cells (criterion А levels I-III: recognise the cells, describe
+       transport / clotting / immune roles, use the terms «цус бүлэгнэх», «фагоцитоз»). The lesson does NOT cover the
+       transport of gases and nutrients, blood-test reading or the composition pie chart, so it cannot claim Б9.2к fully.
+    3. Revision of Б8.2ж (vessel structure fits function) and Б7.2ж (blood cell shapes).
+    It should NOT claim: Б9.2з (cardiac cycle, exercise experiment), Б8.2з (circuits), any Health-subject code (not read).
+  - Lesson length: the 2019 study plan sets a standard lesson at 40 minutes (Q1, D1), not 45. The concept's 45-minute table
+    must be cut by 5 minutes or run as an 80-minute double period (the study plan allows blocks). Which applies in the target
+    school in January 2027 is unknown.
+  - Lesson-plan format: NO official template for a single-lesson plan («ээлжит хичээлийн төлөвлөлт») was found (one
+    Mongolian search returned nothing usable). The only official planning layout seen is the learning guide's five columns
+    «Код / Суралцахуйн зорилт / Сурах үйл ажиллагаа / Хэрэглэгдэхүүн / Багшийн санамж» (D3). A teacher hand-out that states
+    the code and objective, lists activities by minute, the resources, the success criteria copied from the assessment book
+    (levels I-IV) and teacher notes would mirror official usage; the exact form a school expects needs a teacher.
+  - Assessment form: a recommendation document that accompanies the regulation «Ерөнхий боловсролын сургуулийн суралцагчийн
+    болон сургалтын чанарын үнэлгээний журам» (in force from the 2018-2019 school year; order number not confirmed) names
+    three assessment types - «оношлох үнэлгээ», «явцын үнэлгээ», «үр дүнгийн үнэлгээ» - and grades outcome assessment in
+    eight levels I-VIII tied to percentage bands (https://www.slideshare.net/slideshow/unelgeenii-juram-zuvlumj/126094518 ,
+    first 100,000 characters read through the fetch tool; the regulation itself on legalinfo.mn was not opened, and whether
+    it has been replaced since the 2023 education laws is unknown). The lesson's debrief questions and worksheet are «явцын
+    үнэлгээ» (formative); mapping them to the four criterion levels of the assessment book is the natural form.
+  - What the teacher needs (opinion, derived from the above): a one-page plan with code Б9.2и and the criterion table;
+    the term list of Q4 with the textbook page for each term; a worksheet that includes one data-to-graph task (level IV);
+    the Variant B station sheet; a sensitivity note (Q7); the list of where the lesson deliberately goes beyond or corrects
+    the textbook (Q3) so the teacher is not surprised by a student's question.
+- Source: Bio IX https://econtent.edu.mn/pages/more.php?id=318 ; AB http://ebook.eec.mn/books/118/files/basic-html/page47.html ;
+  D1 https://pubhtml5.com/lkvkp/uxck/basic/ ; D3 https://pubhtml5.com/duxm/glhv/basic/ (all accessed 2026-12-03).
+- Claim type: documented (unit, objectives, criteria, 40 minutes); opinion (best position, teacher pack); not found
+  (lesson-plan template, current assessment regulation text).
 
 ### Q7 Sensitivity and school rules
 
-PENDING
+- Answer: No Mongolian guidance on teaching heart disease or death to students with affected relatives was found, and no
+  Mongolian rule on VR headsets, screen time or consent for health topics in schools was found (limited search: one query
+  each; the legal database could not be opened). What exists: (a) the Mongolian textbook itself treats the topic as normal
+  classroom content and even asks students to look into their own family; (b) general international guidance on teaching
+  about death and loss; (c) the headset maker's own age and break rules.
+- Evidence:
+  - The official materials already make it personal: the grade 9 textbook's prevention list includes «Удамшлын буюу хамаатан
+    саданд зүрхний шигдээсээр өвдсөн хүн байсан эсэхийг судлах» (Bio IX p. 56), tells students about sudden death («гэнэт нас
+    барах», p. 54) and criterion level II of Б9.2и names heredity (AB p. 45). So the topic needs no special permission as a
+    curriculum item, but a student with an affected relative will meet it regardless of this lesson; the teacher guide should
+    say so.
+  - Scale of the issue in a Mongolian class: roughly a third of all deaths are cardiovascular (Q5, H2), so in most classes
+    some student has lost a grandparent or parent this way. (Inference from H2; no Mongolian figure on bereaved students
+    was found.)
+  - International guidance (UK; opinion-level for Mongolia): University of Bristol Policy Report 85, April 2023 (Dawson,
+    Hare, Selman and others): "Sensitive grief education centres on generalised discussions rather than personal
+    experiences", bereaved pupils may opt out, religious and cultural differences are respected; about 1 in 29 UK school-age
+    children has lost a parent or sibling (https://www.bristol.ac.uk/policybristol/policy-briefings/grief-education-schools/ ,
+    opened through the fetch tool). A UK childhood-bereavement charity's guidance for PSHE lessons (search summary only,
+    PDF not opened: https://www.winstonswish.org/wp-content/uploads/2020/12/Teaching-and-Learning-about-Loss-and-Bereavement-in-PSHE-Education.pdf )
+    adds: agree ground rules, tell students that personal stories will not be asked for, and the teacher should know in
+    advance which students may need support. A teacher-press article (search summary only; the page returned 403) adds:
+    tell students beforehand what is coming, never press a bereaved student to answer, keep an alternative activity ready.
+  - What this means for the lesson (opinion): keep the patient fictional and third-person; announce the topic the lesson
+    before; a student may sit out Scene 3 without giving a reason and has a parallel task (the concept already lets the
+    teacher skip Scene 3); never ask "who in your family ...?" in class - if the textbook's family task is used, make it
+    private homework; end on what can be done (prevention, fast help), which matches the second half of Б9.2и; no
+    counters or sounds that dramatise death ("muscle lost" must stay schematic - see the no-gore rule in AGENTS.md).
+  - Headset age rules (maker's page, opened through the fetch tool): people aged 13 and over may use their own account
+    ("ages may vary by country"), ages 10-12 only through a parent-managed account, under 10 not at all; children should
+    take regular breaks and "Stop their VR experience if they feel uncomfortable"
+    (https://www.meta.com/quest/parent-info/). Grade 8-9 students are mostly 13-15 (the 2019 youth tobacco survey sampled
+    grades 7-9 to reach ages 13-15, Q5 H13), but a young grade 8 student could be 12. School or classroom-shared devices and
+    their account type are track R7's question; comfort limits are track R4's.
+  - Consent: no Mongolian requirement found. A parent information note (what the students will see, that a headset is
+    used, that a student may opt out) is cheap and matches the opt-out practice in the guidance above; whether the school
+    requires written consent must be asked of the school.
+- Source: as given inline (all accessed 2026-12-03).
+- Claim type: documented (textbook passages, Bristol report, maker's page); opinion (all recommendations for this lesson);
+  not found (any Mongolian guidance or rule).
 
 ## Claims table
 

@@ -25,7 +25,8 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
 ## Steps
 
 - [x] 1 Batch 1 launched 2026-12-03: R1, R2, R6 (investigate), three `realism-researcher` agents in the background — commit: 9215cf5 (task opened)
-- [ ] 2 R1 investigated; independent fact-check done — commit: <hash>
+- [ ] 2 R1 investigated (724bbf3: 50 claims, about two thirds from search extracts only because NCBI and several publishers
+      blocked the fetch tool); independent fact-check launched 2026-12-03, NOT done yet — commit: <hash>
 - [ ] 3 R2 investigated; independent fact-check done — commit: <hash>
 - [ ] 4 R6 investigated; independent fact-check done — commit: <hash>
 - [ ] 5 Batch 2: R3, R4, R5 investigated and fact-checked (launched 2026-12-03, earlier than planned: the owner wants speed,
@@ -34,6 +35,12 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
 - [ ] 7 Owner decisions raised by the reports copied to BACKLOG; summary for the owner; T-003 (Wave B) opened — commit: <hash>
 
 ## Evidence
+
+- R1 (investigated, 724bbf3): 1,053 lines, Q1-Q10 answered, 50 claims, 33 linked reference images, size table, 17 common
+  animation mistakes. Raises five design choices (density honesty, palette, white-cell "stain mode", contracted clot,
+  glycocalyx) - each has a recommended option, which is taken as the default (D-008) and shown to the owner at GATE 1.
+  It also says four statements of `docs/CONCEPT.md` section 2 need rewording (outward remodelling, white-then-red thrombus,
+  erosion share, red-cell motion): for `biomedical-content-expert` in Wave B, after the fact-check.
 
 <Per report: status line, number of claims, fact-check verdict counts.>
 
@@ -45,4 +52,7 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
 - Briefs given to the agents: the row of the track in `docs/agent/PLAN.md`, `docs/CONCEPT.md` sections 2 and 4, the template,
   the sibling report to start from where one exists (`../VRbioMicroscopeDev/docs/research/R2-quest-pbr-rendering.md` for R3,
   `R5-vr-interaction-comfort.md` for R4, `R6-curriculum-fit.md` for R6, `R7-build-delivery.md` for R7).
+- Fetch problem: PubMed / PMC / Bookshelf, Springer, Nature, AHA, RSC, MDPI, Thieme, J-STAGE and BioNumbers blocked the
+  agents' fetch tool. Fact-checkers are told to try Europe PMC (site and REST full text), Semantic Scholar, preprints,
+  repositories and the Wayback Machine, and to mark a claim Unverifiable instead of confirming it from a search snippet.
 - Web searches use generic topic words only: never the owner's name, e-mail, school or repository in a query.

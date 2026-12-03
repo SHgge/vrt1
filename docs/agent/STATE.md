@@ -1,15 +1,16 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 12:21 +0800 | HEAD at update: 4e57cd8 (+ this commit) | Branch: dev
+Updated: 2026-12-03 12:43 +0800 | HEAD at update: 724bbf3 (+ this commit) | Branch: dev
 
 ## Now
 
 Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A (research) is starting. See docs/agent/PLAN.md.
 Active tasks: T-002 -> docs/agent/tasks/T-002-phase1-research-wave-a.md
-Delegated/background: six realism-researcher agents (investigate), one report each, all under docs/research/:
-R1-blood-and-wall-appearance.md, R2-haemodynamics-numbers.md, R6-curriculum-fit.md (batch 1),
-R3-realtime-techniques-quest.md, R4-comfort-ui-adolescents.md, R5-comparable-products.md (batch 2). R7 is not launched yet.
-If a report is missing or still "Status: draft" and no agent is running, relaunch it (T-002 "Notes for the next agent").
+Delegated/background (all realism-researcher, one file each under docs/research/):
+- investigating: R2-haemodynamics-numbers.md, R6-curriculum-fit.md, R3-realtime-techniques-quest.md,
+  R4-comfort-ui-adolescents.md, R5-comparable-products.md. R7 is not launched yet.
+- fact-checking (independent, REFUTE): R1-blood-and-wall-appearance.md (investigated; verdict column being filled).
+A report still "Status: draft", or R1 without verdicts, with no agent running = relaunch it (T-002 notes).
 
 ## Uncommitted work expected
 

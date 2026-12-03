@@ -985,4 +985,47 @@ No assets or reference images are recommended by this report (numbers only).
 
 ## Appendix
 
-(pending)
+### A. Self-attack log (REFUTE pass by the investigating agent; not the independent fact-check)
+
+The verdict column of the claims table is intentionally empty. This log records what the investigating agent attacked and
+what changed in the text as a result.
+
+| Claim attacked | Attack | Outcome in the text |
+|---|---|---|
+| "Left coronary flow is mainly diastolic, the right is not" (CL-06 to CL-08) | Largest series (Seligman 2022, 482 measurements) finds the RCA also diastolic-dominant (1.53); Marcus is 8 volunteers | Kept for the left; the right is described as "far more even", not "systolic"; contradiction listed |
+| "80-90% of LAD flow is diastolic" (CL-12) | Derived from one small study with an inferred systolic time fraction; the taught value is 75% | Kept as derived with the caveat; on-screen wording limited to "about three quarters or more"; in Open questions |
+| "Mean velocity 13.9 cm/s" (CL-12) | MRI cross-section means are 6-8 cm/s; Doppler half-peak 13-16 cm/s; depends on the assumed 3 mm | Range 6-20 cm/s stated; contradiction listed |
+| "Parabolic profile is acceptable" (CL-13, CL-14) | Womersley 2.2 is not below 1; curvature and branches skew the profile; no opened primary source for the interpretation | Wording "close to, not exactly"; marked derived; open question |
+| "No cell-free layer worth drawing in a 3 mm artery" (CL-26) | Absence of measurement is not evidence of absence; the layer could be wider in large vessels | Text says "not measured", gives the 1-3 micrometre microvessel value as an extrapolation and limits the claim to "a wide clear band would be false" |
+| "Margination is weak or absent at 3 mm" (CL-29, CL-30) | Rests on an abstract-level scaling law and an unreviewed 2D conference model; an unattributed "1 cm" extract had been used | The unattributed figure was demoted to a parenthesis and the estimate redone with a conservative assumption; a thin local enrichment is kept as "plausible, unverified"; quotation marks removed from the conference paraphrase |
+| "Rolling does not happen on healthy artery wall" (CL-31, CL-32) | Eriksson 2001 reports capture as more prominent in arteries than in venules - but in cytokine-stimulated arteries and lesions | Text limits rolling to activated endothelium over a plaque and says there is no human coronary observation |
+| "A clot needs minutes, not 60 seconds" (CL-37 to CL-39) | Para 2011 used heparinised pig blood (slower than native); small-vessel laser injuries build thrombi within a minute or two | Kept as an order of magnitude for a millimetre-size stenosis; caveat added; human evidence (Rittersma, Ojio) carries the "hours to days" statement |
+| "About 20 minutes to the first cell death" (CL-41) | Original paper has no abstract; value read from a review extract; dog data | Marked "ext"; caveat on collaterals; in Open questions |
+| "Culprit lesions are severe at the time of the event" (CL-46) | Pathology uses area stenosis (75% area = 50% diameter), which inflates the contrast with angiography; Manoharan excluded patients in whom aspiration did not restore flow | Both points written into the reconciliation paragraph; the classic studies are presented as true for what they measured |
+| "Resting flow is maintained to 85%" (CL-44) | Quotation seen only in an extract; acute dog constrictions, not chronic human plaques | Marked "ext"; reserve threshold moved to Open questions |
+| Dodge dominance mapping (CL-02) | The abstract summary did not state which value belongs to which dominance | Mapping flagged as inferred, to be confirmed |
+| An unverified verbatim quotation of Asakura and Karino, and a "paraphrase" printed inside quotation marks (Reimer) | Not seen verbatim | Both rewritten as paraphrases without quotation marks |
+| Q12 numbers (CL-51, CL-52) | Manufacturer sheets, a wiki and extracts only | Confidence stated as lower; brand names kept out of lesson text |
+
+### B. Formulae used for derived values
+
+- Mean velocity V = Q / (pi D^2 / 4). Parabolic profile u(y) = (8V/D) y (1 - y/D), y = distance from the wall; centre-line
+  velocity 2V; wall shear rate 8V/D; wall shear stress = viscosity x 8V/D = 32 x viscosity x Q / (pi D^3).
+- Reynolds number = density x V x D / viscosity. Womersley number = (D/2) x sqrt(2 pi f x density / viscosity).
+- Laminar entrance length = 0.06 x Re x D.
+- Stenosis at constant flow: velocity x (D/d)^2, wall shear rate x (D/d)^3, Reynolds number x (D/d).
+- Cells in a volume = concentration x volume; mean spacing = (1 / concentration)^(1/3); line-of-sight mean free path =
+  1 / (concentration x mean projected area), mean projected area of a randomly oriented body taken as surface area / 4.
+- Scale: scene length = 20,000 x real length; scene speed = 20,000 x real speed / slow-motion factor; near the wall scene
+  speed = wall shear rate x scene distance / slow-motion factor (magnification cancels).
+- Two-layer (marginal zone) estimate of the resistance change by a plasma sleeve of width d: about 4 (d/R) x (viscosity ratio - 1).
+
+### C. Search and access notes
+
+- Queries used generic topic words only. Records were retrieved through
+  `https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi?db=pubmed&id=<PMID>&rettype=abstract&retmode=text`; the
+  citable address of each record is `https://pubmed.ncbi.nlm.nih.gov/<PMID>/` as listed.
+- Not reachable in this session: PubMed and PMC web pages (browser check), Europe PMC, several university repositories,
+  Springer (login redirect), AHA professional pages (HTTP 403). PDF full texts could not be parsed.
+- Records without an abstract in PubMed (need the full text): Gould 1974 (both), Falk 1995, Jennings 1960, Evans and Fung
+  1972, Turitto and Baumgartner 1975, TIMI 1985, Gijsen 2019.
