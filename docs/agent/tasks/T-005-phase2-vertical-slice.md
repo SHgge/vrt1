@@ -43,7 +43,7 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
       1a [x] DONE ab71b27 - lesson-designer: bundled OFL Cyrillic font (H-02, licence row) with measured metrics; `src/ui` canvas text and
          the C.2a layouts (panel, caption, label strip, control bar, figure page); strings generator; `?dev=text` = the
          text ladder of DC-UI-01 (first device check).
-      1b hemodynamics-sim-engineer: `src/sim` flow field, lanes, travel, thinning N, tiers, ridge lift; `?dev=flowcomfort`
+      1b [x] DONE a49beec (scene-flowcomfort.js waits for src/bio) - hemodynamics-sim-engineer: `src/sim` flow field, lanes, travel, thinning N, tiers, ridge lift; `?dev=flowcomfort`
          = DC-R4-01 (5,000x / 3,000x / 1,000x selectable) with placeholder or real cells.
       1c cell-lookdev-artist: `src/bio` red cell, platelet, white cells of Scene 1, wall/endothelium, haze, the full
          true-density shell and its picture form; `?dev=cells` lookdev with the reference sheet.
@@ -64,6 +64,12 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
 <filled as steps finish>
 
 ## Notes for the next agent
+
+- DC-R4-01 owner steps (from the 1b hand-back): `?dev=flowcomfort&factor=10000`, 5 min per row, rate sickness 0-20 every
+  minute, follow one red cell 2 s, look up in the last minute; A/X next row (10,000 / 5,000 / 3,000 / 1,000 / 5,000
+  shoulder), B/Y back, grip = stop; never go faster after a rating above 5; last run `&hull=off&factor=5000` (frozen
+  cells near the cockpit? which looked better?). Report per row: highest rating, felt moving, could follow, eye strain.
+  Desktop numbers (CPU copy of the chunk, hull on): 5,000x worst 4.4 deg/s, 3,000x 7.4, 1,000x 22.1 (fails).
 
 - 1e (src/render, tools/perf.sh, src/dev/scene-budget.js, render lines of src/index.js) is DONE but not committed:
   `src/render/fog.js` imports `HAZE` from `src/bio/haze.js` (artist, still writing). Commit render together with
