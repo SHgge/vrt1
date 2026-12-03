@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 19:54 +0800 | HEAD at update: 96540af (+ this commit) | Branch: dev
+Updated: 2026-12-03 19:57 +0800 | HEAD at update: 9f4eb59 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -19,11 +19,12 @@ with T-005 step 1x and tell it to CONTINUE from disk.
 - 1d xr-interaction-engineer: src/core cockpit, input, haptics, session state, calm, dial, control bar; ?dev=cockpit.
 - 1e quest-render-engineer: DONE (hand-back 19:4x), NOT committed: src/render/fog.js imports src/bio/haze.js (1c, still
   writing). Commit render + bio together after 1c. API in T-005 notes.
-- 1f sound-designer: src/audio engine per SOUND_LIST; ?dev=audio.
+- 1f sound-designer: DONE, committed db36b46 (engine, ?dev=audio). Wiring notes in T-005.
 
 ## Uncommitted work expected
 
-- Why uncommitted: four Wave 2A owners (bio, core, audio; render waits) are still writing src/ui, src/lesson, src/sim, src/bio, src/core, src/audio and
+- Why uncommitted: cell-lookdev-artist (src/bio, scene-cells) and xr-interaction-engineer (src/core, scene-cockpit) are
+  still writing; render (1e) and scene-flowcomfort wait on src/bio. Not yet committable: src/ui, src/lesson, src/sim, src/bio, src/core, src/audio and
   their src/dev/scene-*.js in parallel; 1e (src/render, src/index.js lines, tools/perf.sh, scene-budget.js) waits on
   src/bio/haze.js. Each owner's set is committed after its hand-back + green check.sh; never git add -A.
 - Safety snapshot of the whole working tree (no branch, working tree untouched): refs/wip/20261203-195101 (5dab1a3).
