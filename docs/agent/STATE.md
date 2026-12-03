@@ -1,11 +1,11 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 14:55 +0800 | HEAD at update: 4722da9 (+ this commit) | Branch: dev
+Updated: 2026-12-03 14:58 +0800 | HEAD at update: e4b1b6b (+ this commit) | Branch: dev
 
 ## Now
 
 Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A is DONE (R1-R7 all fact-checked, T-002 done), Wave B is running. See docs/agent/PLAN.md.
-Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (dev-only ?xrinfo=1 + report channel; QA review FAILED it, fixes running),
+Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (dev-only ?xrinfo=1 + report channel: fixed after QA; `?dev=sweep` being built),
 T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents).
 Research reports docs/research/R1..R9: all FACT-CHECKED. Defaults for the decisions they raise: BACKLOG Q-08..Q-46 (D-009).
 Delegated/background (no agent running + file half done = relaunch and tell it to CONTINUE the file):
@@ -17,7 +17,7 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
 - sound-designer: applies FACTS F-162..166 and SCENES part I.3 to docs/audio/SOUND_LIST.md.
 - realism-researcher (REFUTE): F-162..166 and the time-lapse factors -> docs/research/R10-sound-facts-refute-check.md.
 - xr-interaction-engineer: applies docs/reviews/lesson-2026-12-03-UI_RULES.md, PERF_BUDGET E.5, S1 table -> docs/agent/UI_RULES.md.
-- quest-render-engineer (fixes), T-003 step 2: QA defects in src/dev/*, webpack.config.cjs, tools/*; evidence in the task file.
+- quest-render-engineer, T-003 step 4: builds `?dev=sweep` (PERF_BUDGET G.2-G.4) in src/dev/*, tools/*; evidence in the task file.
 
 ## Uncommitted work expected
 
@@ -29,8 +29,8 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
 
 ## Next (ordered)
 
-1. T-003 fixes back: re-run check.sh, shot.sh xr xrinfo=1 and the crash request; commit; tell the owner the one URL
-   (DC-014..017 are queued in DEVICE_CHECKS.md). Then T-003 step 4: `?dev=sweep` per PERF_BUDGET G.2-G.4.
+1. T-003 step 2 fixes are DONE and committed (e4b1b6b, emulator-verified); the owner has the URL for DC-014..017
+   (https://192.168.2.15:8081/?xrinfo=1, then `bash tools/device-report.sh --device`). Sweep back: verify, commit.
 2. SCRIPT back: qa-verifier checks every number against FACTS and every term against GLOSSARY; science review of SCENES.
 3. When the nine document agents above are back: commit each; R10 results into FACTS (expert); one consistency pass
    by qa-verifier over FACTS / GLOSSARY / SCRIPT / SCENES / UI_RULES / ART_BIBLE / S1 / PERF_BUDGET / SOUND_LIST.

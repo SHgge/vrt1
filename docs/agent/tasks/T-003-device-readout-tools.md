@@ -40,8 +40,8 @@ must hand its numbers to the Mac by itself.
       `shot.sh xr xrinfo=1` OK (PNG read: "report 2 of 2 saved", settle 1.1 s, windows w1 / w2); `device-report.sh` prints
       sequence 2 of 2; `shot.sh plain` OK; `audit.sh xr=1` 7 of 7. Emulator only. Not re-reviewed by qa-verifier (the
       consistency pass before GATE 1 covers it) — commit: see `fix(dev): read-out`
-- [ ] 3 Device checks queued; owner told the one URL — commit: <hash>
-- [ ] 4 (after step 2) E-R3-02 instance sweep `?dev=sweep` with placeholder cell geometry, same report channel — commit: <hash>
+- [x] 3 Device checks DC-014..017 queued in DEVICE_CHECKS.md (plus the index of R7 / R4 / sound checks, H-17); owner told the URL on 2026-12-03 (results pending) — commit: bad52b2, e4b1b6b
+- [ ] 4 (RUNNING since 2026-12-03 14:58: quest-render-engineer builds it per PERF_BUDGET G.2-G.4, src/dev only) E-R3-02 instance sweep `?dev=sweep` with placeholder cell geometry, same report channel — commit: <hash>
 - [ ] 5 Results from the headset copied into PERF_BUDGET.md by quest-render-engineer — commit: <hash>
 
 ## Evidence
