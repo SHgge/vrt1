@@ -1567,6 +1567,14 @@ Art for all three forms:
 - Only what could be seen is built: three sight-path lengths deep (about 36 cm), from 0.75 m to 1.11 m; 95% of sight
   lines end on a cell `[F-147]`. True density: 625 cells per cubic metre `[F-146]`, platelets and white cells at the
   count ratio `[F-015]`.
+- ONE condition for every form (FACTS F-148): red cells at true density out to the sight distance of `[F-147]`, so
+  that the wall really disappears. The reduced shell (P50) covers the whole opening the cockpit shows (about 140 x
+  100 degrees) and leaves NO gap through to the wall, at its edges included: where the opening meets the sill, the
+  shoulders or the cheeks, the shell runs on behind them, never ending in view. The backdrop shell closes the rest.
+  Check (L-2, variant D): a mask capture from E and from eye heights 1.10 / 1.35 m and a head moved 0.15 m shows no
+  wall, haze or clear-colour pixel inside the opening while the button is held (the wall is not submitted then, so a
+  gap would show the clear colour, which is never allowed: PB C row 14). The picture form shows the same: no wall in the
+  band.
 - Each cell keeps the red-cell material, but the depth reddening is steep: the first layer is pale peach, the gaps
   between cells are already scarlet. This is the one picture of "red by overlap" in the lesson `[F-008]`. Behind the
   third layer an opaque backdrop shell (2 k triangles) painted with a packed-cell pattern in Blood Scarlet closes
