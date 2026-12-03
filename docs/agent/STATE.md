@@ -12,8 +12,7 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
 - hemodynamics-sim-engineer on T-004 step 7b: docs/research/S1-kinematic-flow-model.md (new; only that file).
 - realism-researcher (REFUTE) on the FACTS rows the expert researched itself (groups F, G, F-070..075, F-158..161)
   and on the emergency number (103 versus a reported move to 112) -> docs/research/R9-facts-refute-check.md.
-- realism-researcher: reads the Ministry of Health heart-attack guideline (110 scanned pages, rendered to
-  <session scratchpad>/moh-pages/p001..p110.jpg; source URL in T-004 notes) -> docs/research/R8-moh-guideline-terms.md.
+- realism-researcher: reads the Ministry of Health heart-attack guideline by eye (see T-004 notes) -> docs/research/R8-moh-guideline-terms.md.
 - xr-interaction-engineer on T-004 step 4: docs/agent/UI_RULES.md from R4 + SCENES (only that file).
 - sound-designer on T-004 step 7a: docs/audio/SOUND_LIST.md (new; only that file).
 - cell-lookdev-artist on T-004 step 5: docs/art/ART_BIBLE.md from R1, R3, R5 (only that file).
