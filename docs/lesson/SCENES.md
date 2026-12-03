@@ -1,7 +1,8 @@
 # SCENES - scene-by-scene step list, completion conditions and timing (owner: lesson-designer)
 
-Status of this file: DRAFT for GATE 1 (T-004 step 3). Parts done: conventions, A, B, C (all scenes and both calm pauses), D, E, F, G, H - complete, not yet reviewed (reviews owed: biomedical-content-expert, xr-interaction-engineer, qa-verifier).
-Written: 2026-12-03 (started 13:29 +0800). Nothing here is implemented; nothing in `src/` changes before GATE 1 (D-004).
+Status of this file: DRAFT for GATE 1 (T-004 step 3, revised in step 9). Parts done: conventions, A, B, C (all scenes and both calm pauses), D, E, F, G, H, I - complete. Reviews received and owed: part H.5.
+Revised 2026-12-03 after UI_RULES, SOUND_LIST and ART_BIBLE (14:29 +0800; what changed, by step id: part I.5; rulings on the other drafts: part I).
+Written: 2026-12-03 (started 13:29 +0800). Nothing here is implemented; nothing in `src/` changes before GATE 1 (D-004). Nothing here is verified on a headset or with a student: every second, size and angle is a design value.
 
 What this document is: the learning design of the lesson, step by step, with a reason for every step. Code and
 `docs/content/SCRIPT.md` will cite the step ids (`S1-03`). What it is not: the final student text (that is SCRIPT.md, Mongolian,
@@ -9,7 +10,10 @@ after biomedical review) and not a source of facts (that is `docs/content/FACTS.
 
 Inputs: `docs/CONCEPT.md` (written before the research), the design defaults Q-08..Q-34 in `docs/agent/BACKLOG.md`, and the
 fact-checked reports R1, R2, R4, R6. R5 and R7 are not fact-checked: ideas taken from them are marked "idea from R5 / R7"
-and are not facts.
+and are not facts. The revision also read three drafts written against this file: `docs/agent/UI_RULES.md` (binding for
+input, layout, text sizes and comfort; its rule ids `UI-xx` are cited below), `docs/audio/SOUND_LIST.md` and
+`docs/art/ART_BIBLE.md`; and research report R9 for the emergency number. The review of UI_RULES from the teaching side
+is `docs/reviews/lesson-2026-12-03-UI_RULES.md`; its findings are cited as `LD-xx`.
 
 ## Conventions used in every part
 
@@ -17,6 +21,9 @@ Placeholders (no medical number or Mongolian term is written in this document):
 
 - `[FACT: FN-xx short description]` = a number or claim that FACTS.md must supply. FN-xx is this document's need id; the
   full list is in part H ("Placeholder index"). The script writer binds each FN to a FACTS row (`F-xxx`).
+- `[CONFLICT UI-xx]` = this document keeps its own text against rule UI-xx of `UI_RULES.md` for a teaching reason that
+  is given on the spot. The five conflicts are listed in part G (G-21 to G-25) and are findings of the review. Until
+  the two owners settle one, the UI rule is the fallback and the text says what the fallback costs.
 - `[TERM: english term]` = a Mongolian term that GLOSSARY.md must supply. "(PROVISIONAL)" marks the five words that wait
   for the human reviewers (BACKLOG Q-31); "(extension)" marks a scientific name beyond the grade 9 textbook (Q-32).
 
@@ -40,48 +47,121 @@ waits idle. A student who is more than 90 s behind at a scene boundary gets the 
 are never dropped: the slowest student needs them most. The pace keeper never completes a step for the student: it only
 decides which steps are offered. What was not offered is written to the log as "not offered", never as "failed".
 
-Input vocabulary (all of it works with ONE controller in EITHER hand; RU-12: controller ray and trigger, no dwell, no
-hand tracking, no head ray):
+Wrap-up at the planned headset time `[CONFLICT UI-27]` (28 minutes; a preset that can only be lowered): at the next step
+boundary one still panel says that the lesson is ending (one press). Then, if the call of S3-06 has not been made, its
+last part is offered (one bridging line as in S3-90 and the question "what should the person beside him do?"); then
+the lesson goes to S5-04, the log. Steps that were not reached are logged "not reached". UI-27 instead writes "last
+scene" on the label strip for the rest of the lesson and only stops offering DEEPEN and EXTRA steps. This document
+keeps the notice and the wrap-up because (1) a standing "last scene" label is a countdown in all but name (part D: no
+timer on screen), (2) the strip is the place for the truth about the view, and (3) a student who is far behind should
+reach the life message and the log before the 30-minute stop, not be cut off in the middle of Scene 2 or 3.
+
+Input vocabulary (all of it works with ONE controller in EITHER hand, or with the mouse; RU-12, UI-60: controller ray
+and trigger; no dwell, no grab, no thumbstick, no hand tracking, no head ray). The numbers are those of `UI_RULES.md`
+part E; none is verified on a headset:
 
 | Word in the step tables | What the student physically does |
 |---|---|
-| aim + trigger | Points the ray at a target of 3 degrees or more (RU-11) and presses the trigger |
-| dial step | aim + trigger on the next mark of a cockpit dial; one press = one mark. Gripping and turning the dial is an equivalent alternative (open question G-03) |
-| hold | aim + trigger held down; releasing stops. A "tap instead of hold" option exists in the menu for students who cannot hold |
-| scan | aim + trigger on a cell; the nearest cell inside a small cone round the ray is outlined first, so the student does not have to track it exactly. The scanned cell appears as a STILL copy on the cockpit scan plate (RU-13: no text on moving objects) |
-| choose | aim + trigger on one answer button |
+| aim + trigger | Points the ray at a target of 3 degrees or more (RU-11) and presses the trigger. The press counts when the trigger is let go on the same target (UI-61) |
+| dial step | aim + trigger anywhere on the dial face, which is one target of 8 degrees or more; one press = one mark. The next mark is outlined on the dial and named in the caption before the press. There is no backward step and, in the first build, no grip-and-turn (UI-68; G-03 closed) |
+| hold | aim + trigger held down on a target of 4 degrees or more. Once the hold has begun the ray may wander; a slip shorter than 0.3 s is not a release; releasing stops. No step asks for one continuous hold longer than 5 s, and each hold row says what is kept after a release. "Tap instead of hold" (menu, teacher preset) turns every hold into press-to-start, press-to-stop (UI-67) |
+| scan | aim + trigger near a cell: the cell nearest to the ray inside a cone of 3 degrees half-angle is outlined, stays the candidate for at least 0.3 s, and the press takes it. Only cells between 0.75 m and 10 m away that move slower than 20 degrees per second are offered (UI-63). The scanned cell appears as a STILL copy on the scan plate (RU-13: no text on moving objects) |
+| choose | aim + trigger on one answer button or picture card. Answers are inert for 1.0 s after the panel appears (UI-61) |
+| calm toggle | Presses any face button (A, B, X, Y) of either controller, or the "Calm view" target on the control bar; the Space key on the desktop (UI-21; G-04 closed) |
 
-The dials and the scan plate sit in the middle of the cockpit console, so neither hand is favoured (this replaces the
-concept's "left hand dial, right hand scanner").
+Where things are (UI_RULES "Definitions" and part C). This replaces every "on the cockpit console" of the first draft:
+the near console is nearer to the eyes than a ray target or a text may be (UI-42), so nothing is pressed or read on it.
+Seen from the design eye, on a shell 1.25 m away:
+
+- World window: the task in the world. During a task step nothing to read or press is in it.
+- Reading panel, one at a time. In a TASK step (the action is in the world or on an instrument) it is a caption: 2 lines
+  of at most 45 characters and a third, reserved line for the hint. In a READ step (choose, predict, recap, a page of
+  explanation) it is a full panel in one of the layouts of UI-34: explain (title, 3 lines, a row of at most 2 buttons),
+  question (2 lines, at most 3 answers one under the other), card (2 lines, at most 4 picture cards).
+- Figure page `[CONFLICT UI-34]`: a full panel with one still picture, at most 2 lines and a row of at most 2 buttons.
+  UI-34 has no such layout and UI_RULES has no zone for the "cockpit screen" of the first draft. It is kept because
+  thirteen steps (list in G-22) show a diagram that must be read together with one sentence: the patient card, the
+  cross-section map at its reveals, the heart-muscle diagram, the drawings of S3-91, the cut through the mesh tube, the
+  medic's log. Fallback if the layout is refused: the picture is cut into picture cards, and the reveals of Scene 2
+  lose their side-by-side comparison.
+- Two instrument slots, left and right of the panel, one instrument each. The CONTROL slot is on the side of the
+  writing hand chosen in S0-02 (UI-60) and holds what the student presses or holds: a dial, a hold button. The READ-OUT
+  slot is on the other side and holds what the student reads: the scan plate, the small cross-section map, the small
+  heart-muscle diagram, the pressure gauge, a small screen for the real-speed streaks. Instruments carry drawn marks
+  and digits only; every word is in the reading panel (no text may sit more than 21 degrees to the side, UI-43).
+- The patient monitor `[CONFLICT UI-46]` (`Cockpit_Monitor`; ruling on SOUND_LIST SQ-19, part I.3): ONE read-only
+  instrument with two drawn readings, a needle that beats (the patient's heartbeat, always at real speed) and a bar for
+  the flow in this artery. It has a fixed place of its own from S0-04 to the end of the lesson (asked for in the
+  review: above the read-out slot), which makes it a third instrument where UI-46 allows two. Kept because (1) it is
+  the seen twin of the only continuous sound, and a sound may never carry something alone; (2) the observations "the
+  flow stops and the heart goes on" (S3-05) and "the flow is back" (S4-06) must be found without searching; (3) an
+  instrument that changes place or disappears has to be found again each time. Fallback if the rule stands: the
+  monitor takes the read-out slot in S0-04, S0-06, S1-01 (after the streaks), S3-05 and S4-06, and is absent elsewhere.
+- Label strip and control bar: fixed, below the panel (rule 9 below; F.1).
 
 Rules that hold for every step (so the step tables do not repeat them):
 
-1. A step completes only by the deliberate action in its "does" column. Nothing completes by looking, by waiting or by
-   being near something.
-2. Hint ladder: after 15 s without the action a text hint appears on the panel; after 30 s the target is outlined and
-   pulses (shape and sound, not colour alone). The numbers are starting values (open question G-12).
-3. "Skip step" and "Back to menu" are always visible and never cover the task. Skip marks the step `skipped` in the log,
-   puts the scene into the state the step would have produced, and still shows the step's takeaway line. The "skip"
-   column says what state that is.
-4. The calm view (RC-12) is one press away in every step, on the same control. It hides all moving content, lowers the
-   sound and keeps the lesson state. Leaving it returns to the start of the current step.
-5. Panel text budget (Q-26, RU-06): at most 3 lines of about 45 characters. A longer thought is split over pages; the
-   student turns the page with aim + trigger. One idea per panel (RU-15); at most one new term per panel.
+1. A step completes only by the deliberate action in its "does" column. Nothing completes by looking, hovering,
+   waiting or being near something (UI-77).
+2. Hint ladder (UI-86, UI-48; G-12 closed). The timers start when the reading allowance of the page has passed (2 s
+   plus 1 s for every 10 characters) and run only while the step is active. Hint 1, 15 s later: one line in the
+   reserved line of the caption or panel (in a question or card layout: one slow pulse of the answers). Hint 2, at
+   30 s: the target is outlined and pulses, with a sound (shape and sound, not colour alone). Hint 3, at 60 s: "Skip
+   step" is outlined once. Hints never complete a step. All numbers are starting values for the pilot; what they do to
+   the slack of the time plan is in H.3 and in review finding LD-09.
+3. "Back to menu", "Calm view" and "Skip step" are always visible on the control bar and never cover the task
+   (UI-50). Skip needs two presses on the same control: the first arms it, the second (0.5 s to 5 s later) skips
+   (UI-56). Skip marks the step `skipped` in the log, puts the scene into the state the step would have produced, and
+   still shows the step's takeaway line. The "skip" column says what state that is. "Back to menu" opens the menu with
+   one press, and opening it loses nothing (UI-51).
+4. The calm view (RC-12) is one press away in every step. The cockpit glass turns opaque by a fade (no shutter sweeps
+   across the view, UI-13), everything that moves is hidden, the sound goes down, and the lesson is PAUSED: leaving the
+   calm view resumes the step where it was (UI-22; this replaces "returns to the start of the current step" of the
+   first draft). One exception is kept `[CONFLICT UI-22]`: an authored animation that was running when the glass went
+   opaque (a time-lapse run, a replay stage, the tracer, the wire sliding back; none is longer than about 10 s) plays
+   again from its own start when the glass clears, and the tear of S3-03 always from its 2 s cue. Nothing the student
+   did is undone and no step restarts. Reason: half an animation seen after a pause of a minute is not an observation,
+   and RC-15 asks that the tear is announced. This is also the answer to UI_RULES J.7 item 9: every step type of this
+   document can resume in place (read steps, dial steps, scans, holds as a release with the progress its row names).
+   In every calm state (the calm view and both calm pauses) the monitor needle is still and the heartbeat is silent;
+   the room tone stays (proposed ruling on UI_RULES J.7 item 12; part I.3).
+5. Text budget (UI-34, RU-06, Q-26): caption 2 x 45 characters, full panel 3 x 45; a longer thought is split into at
+   most 3 pages turned by a press (UI-49); line breaks are written in the script. One idea per panel (RU-15); at most
+   one new term per panel (UI-47). No text changes on a timer (UI-48). The budgets of the short labels (control bar
+   10 characters, button in a row of two 12, stacked answer 26, title 28, card label line 8 or 11, callout 20, dial
+   mark 4) fail for many wordings of `docs/content/GLOSSARY.md` (counts in the review, section 3). Where an answer
+   cannot be said in 26 characters this document uses picture cards (P1, P2, P3, P4a); dial marks are drawn pictures
+   or digits and are named in the caption.
 6. Wrong answers: a prediction is never right or wrong when it is made; every choice completes the prediction step. In
-   a classification task the first choice is recorded; after a wrong choice the panel shows the feature to look for and
-   the student chooses again. After two wrong choices the wrong buttons are dimmed. There is no fail state.
+   a classification task the first choice is recorded; after a wrong choice the lines of the panel are replaced by the
+   feature to look for and the student chooses again. After two wrong choices the wrong buttons are dimmed. There is
+   no fail state, no red, no buzzer (UI-82).
 7. Predict-then-test protocol: (a) the question appears before the scene shows the answer; (b) the student commits by
-   choosing; (c) the choice is locked and written to the medic's log; (d) the student performs the test; (e) the panel
-   shows "You predicted ... / You saw ..." side by side, with no judgement word. Recorded: the option chosen, never a
-   response time.
+   choosing; (c) the choice is locked, the panel says "written to your log" (UI-83); (d) the student performs the
+   test; (e) the panel shows "You predicted ... / You saw ..." side by side, with no judgement word. Recorded: the
+   option chosen, never a response time.
 8. Recap protocol (RU-15; the one rule in R4 with evidence from this age group, CL-60): Scenes 1 to 4 each end with a
-   recap that the student triggers: a one-sentence takeaway with one gap, three words to choose from, then "save to
-   log". Scene 0 teaches controls and has nothing to recap; Scene 5 is the recap of the whole lesson.
-9. Label strip: a fixed strip on the cockpit always shows magnification, scale bar, time mode, cell thinning and any
-   exaggeration in force. Each scene section gives the strip's state.
+   recap that the student triggers: a takeaway sentence with one gap and three one-word answers (question layout: the
+   gap sentence fits 2 lines), then a page with the whole takeaway (at most 3 lines) and "save to log". Scene 0
+   teaches controls and has nothing to recap; Scene 5 is the recap of the whole lesson.
+9. Label strip (UI-52): four fields (magnification; scale bar; time mode and factor; thinning) and ONE note at a time.
+   It is shown in Scenes 1 to 4 and in Scene 0 from S0-06. When a value changes, its field is outlined and the new
+   value is line 1 of the caption, at the largest text size, until the next press. When more than one note is in
+   force, the order is: (a) what is hidden or speeded up, while a run plays ("blood flow hidden"); (b) the
+   exaggeration that is in view (enlarged, thickened, tinted, "measured in tubes"); (c) the standing note of the scene
+   (Scene 1: "the lamp is ours"; Scene 4: "different magnification"). A displaced note comes back when the higher one
+   ends, and every note is on the "what we simplified" pages of the log (S5-04). Each scene section gives the strip's
+   state; part I.4 places every row of the art bible's label register.
 10. No narration is assumed (Q-27: text first). If narration is added later it says the panel's idea and is silent
     while the student aims or scans.
 11. Feedback wording is encouraging and blames nobody: not the student for a wrong guess, not the patient for his life.
+12. The emergency number is ONE changeable string (`EMERGENCY_NUMBER`; the name is a proposal for the code owners),
+    written `[FACT: FN-35]` in this document. Today it is "103" (research report R9: the capital's ambulance service
+    and the regulator's numbering page, read 2026-12-03; a move to the single number 112 is decided but not in
+    service). It is checked again in the week before every release. No panel, picture, sound or worksheet line holds
+    the digits except through that string, and every layout that shows it must also fit "112".
+13. Nothing in the lesson, the teacher guide or the worksheet promises remote control of the headsets: the build has
+    no server (UI-90; G-01 closed).
 
 ## A. Learning outcomes
 
@@ -152,10 +232,10 @@ worksheet side A with the pre-questions Q1-Q6 (part E).
 | 2:00-3:00 | Class | The two controls (trigger, calm-view button), "take the headset off if you feel unwell", what will be seen (a deposit breaks, a clot forms, the patient is treated and lives). Headsets on | 0 |
 | 3:00-7:00 | VR, Scene 0 | Fit check (S0-01, includes putting the headset on), controls, calm-view rehearsal, find the artery on the heart, first prediction, magnification dial down to cell scale | 4 |
 | 7:00-12:00 | VR, Scene 1 | Healthy flow in the artery | 9 |
-| 12:00-13:00 | VR, calm pause 1 (C1-01) | Shutters closed, nothing moves; one thinking prompt | 10 |
+| 12:00-13:00 | VR, calm pause 1 (C1-01) | Cockpit glass opaque, nothing moves; one thinking prompt | 10 |
 | 13:00-19:00 | VR, Scene 2 | The deposit over decades | 16 |
 | 19:00-23:00 | VR, Scene 3 | From crack to clot | 20 |
-| 23:00-24:00 | VR, calm pause 2 (C2-01) | Shutters closed; the magnification changes behind them | 21 |
+| 23:00-24:00 | VR, calm pause 2 (C2-01) | Cockpit glass opaque; the magnification changes behind it | 21 |
 | 24:00-29:00 | VR, Scene 4 | Tube, balloon, mesh tube | 26 |
 | 29:00-31:00 | VR, Scene 5 | Debrief in the headset, medic's log | 28 |
 | 31:00-33:00 | Class | Headsets off. Two minutes of talk in pairs: what did you see, how did it feel (R4 Q11) | - |
@@ -163,9 +243,12 @@ worksheet side A with the pre-questions Q1-Q6 (part E).
 | 36:00-39:30 | Class, worksheet side B | Post-questions Q1-Q6 (the same concepts as side A) | - |
 | 39:30-40:00 | Class | Homework: the data-to-graph task (criterion level IV); worksheets collected | - |
 
-Hard stops built into the app (teacher can change them before the lesson): at 28 minutes of headset time the cockpit
-shows "last scene"; at 30 minutes the app goes to the calm view with the "take off your headset" panel and saves the
-state. This is a safety limit, not a step completion: unfinished steps are logged as "not reached".
+Hard stops built into the app (presets; the teacher can lower them before the lesson, never raise them - UI-28): at 28
+minutes of headset time the wrap-up of the pace keeper begins (conventions; `[CONFLICT UI-27]`); at 30 minutes the app
+goes to the calm view with the "take off your headset slowly" panel, which shows the log code and has no "continue",
+and saves the state. This is a safety limit, not a step completion: unfinished steps are logged as "not reached".
+Headset time counts whenever the picture is on the student's eyes, the calm view, the menu and a pause called by the
+teacher included (UI-26); it does not count while the headset is off.
 
 What does not fit into 40 minutes and where it went: the data-to-graph task (level IV) is homework; the "heart-friendly
 day" task of the concept is dropped from the core plan and returns in the 80-minute version; the pre-questions moved to
@@ -187,7 +270,7 @@ shows the whole four-picture story first, because the groups meet the stations i
 
 | Station | Who is there | What they do | Outcomes |
 |---|---|---|---|
-| A. Headset (short route: 9 min 35 s of steps, about 45 s to put the headset on, about 40 s to take it off and wipe it, 1 minute of slack) | one group, one headset each | SHORT steps only: Scene 0 (S0-01, S0-03, S0-06), Scene 1 (S1-01, S1-02, S1-03, S1-06, S1-09), a one-panel bridge "forty years later" (S2-90), Scene 3 (S3-01, S3-02, S3-03, S3-05, S3-06), Scene 4 (S4-03 with one fork, S4-04, S4-05, S4-06), then the log and its code (S5-04). No calm pauses (under 10 minutes on the head; flow on screen about 5) | LO2, LO4, LO6 |
+| A. Headset (short route: 9 min 30 s of steps, about 45 s to put the headset on and answer "new student", about 40 s to take it off and wipe it, 1 min 5 s of slack) | one group, one headset each | SHORT steps only: Scene 0 (S0-01, S0-03, S0-06), Scene 1 (S1-01, S1-02, S1-03, S1-06, S1-09), a one-panel bridge "forty years later" (S2-90), Scene 3 (S3-01, S3-02, S3-03, S3-05, S3-06), Scene 4 (S4-03 with one fork, S4-04, S4-05, S4-06), then the log (S5-04). The short route is a preset of the lesson link (`route=short`), not a menu item; on it the app asks "continue / new student" whenever the headset has been off for more than 30 s (F.3), so the next student of the round does not inherit a log. No calm pauses (under 10 minutes on the head; flow on screen about 5) | LO2, LO4, LO6 |
 | B. The deposit over forty years | one group at a laptop running the same build in desktop mode (mouse), or with printed picture cards if there is no laptop | One student drives Scene 2 with the mouse; the others commit the prediction P2 on paper before the dial is turned, then fill in the wall drawing on the worksheet. With cards: put five cross-sections (ages 15 to 52) in order and mark where the channel first narrows | LO3 |
 | C. The doctor's card | one group at their desks | Count the pulse at the wrist (the artery the tube will use in Scene 4); the risk-factor table of the worksheet (modelled on the textbook's own exercise, «Биологи IX» p. 53, not copied); the data-to-graph task with `[FACT: FN-43 Mongolian statistics for the worksheet]` | LO1, LO5 including level IV |
 
@@ -222,21 +305,22 @@ Headset time stays at most 30 minutes; the extra time goes to the class, not to 
 
 ### B.4 The 5-minute jury demo route
 
-Started from the menu as its own route ("Demo"), so a juror never sees a skipped step. No calm pauses (5 minutes). One
-presenter stands beside the juror; the headset is cast to a screen for the other jurors.
+Started by the lesson link with the demo preset (`route=demo`) or from the teacher page - routes are presets, not items
+of the student's menu (UI-91) - so a juror never sees a skipped step. No calm pauses (5 minutes). One presenter stands
+beside the juror; the headset is cast to a screen for the other jurors.
 
 What the juror must have experienced by second 60: (1) read one sharp line of text and confirmed it with one press - the
 lesson respects the user; (2) turned the magnification dial four times and gone, by the juror's own hand and without any
-flight, from a heart on the console to hanging cells inside the artery - the link to the school microscope; (3) turned
+flight, from a heart model in front of the cockpit to hanging cells inside the artery - the link to the school microscope; (3) turned
 the time dial and seen the still cells start to drift while the label strip states the magnification, the slow-motion
 factor and the thinning - honesty as a visible feature. By second 60 the juror has acted three times, has not read more
 than three short panels and has not been moved.
 
 | Seconds | Steps (in this order) | Why it is in the demo |
 |---|---|---|
-| 0-15 | S0-01 fit check (one press) | Comfort first; the calm-view control is shown as a single hint line instead of S0-03 |
+| 0-15 | S0-01 fit check (one press on the card with the matching number) | Comfort first; the calm-view control is shown as a single hint line instead of S0-03 |
 | 15-45 | S0-06 dial descent | The "why VR" answer: scale you cannot hold on a slide |
-| 45-65 | S1-01 time dial | Honest time; the artery comes alive by the juror's action |
+| 45-65 | S1-01 time dial (two presses; the real-speed streaks last at most 3 s) | Honest time; the artery comes alive by the juror's action, and the heartbeat stays on the monitor at real speed |
 | 65-110 | S1-03 scan and name a platelet; S1-07 true density (hold) | Mechanics = biology; the honesty moment no comparable product was found to have (idea from R5) |
 | 110-170 | S2-02 prediction P2; S2-04 white-cell task (three droplets); S2-05 dial to the last decade before narrowing | Predict-then-test and the lesson's main surprise: the helper becomes the problem, and the channel hardly changes |
 | 170-230 | S3-02 prediction P3; S3-03 the crack; S3-05 the blockage; S3-06 the call | The grounding from Scene 1 pays off; the life message is an action |
@@ -244,7 +328,9 @@ than three short panels and has not been moved.
 | 280-300 | S5-04 medic's log: the juror's predictions beside what happened, and the "what we simplified" card | Evidence of learning design in one screen |
 
 The demo uses shortened forms of its steps (three droplets instead of four, one mark of the muscle clock, no second
-pages) and preset states (the age dial starts with the fatty streak already there). The app text stays Mongolian (hard
+pages, a quiet of 3 s instead of 4 s in S3-05) and preset states (the age dial starts with the fatty streak already
+there). Re-added after the revision: 15 + 30 + 20 + 45 + 60 + 60 + 50 + 20 = 300 s. The four dial presses of S0-06 take
+at least 8 s by rule (UI-11), which fits its 30 s; nothing else in the revision lengthens a demo step. The app text stays Mongolian (hard
 rule). For a jury that does not read Mongolian the presenter hands over a one-page English gloss of the demo panels
 (open question G-14).
 
@@ -252,75 +338,91 @@ rule). For a jury that does not read Mongolian the presenter hands over a one-pa
 
 Column guide. "Sees" = what is in front of the student. "Does" = the deliberate action that completes the step.
 "Completes when" = the machine-checkable condition (event or state; names are proposals). "Panel says" = the intent in
-English, not final text; every panel must fit 3 lines of about 45 characters, "2 pages" means the thought is split.
-"Term" = the one new term the panel may introduce. "Facts" = what FACTS.md must supply. "s" = target seconds, including
-reading. "Skip" = what "Skip step" does. "Comfort" = the R4 rule that the step depends on.
+English, not final text: a caption (task step) must fit 2 lines of 45 characters, a full panel (read step) 3 lines;
+"pages" means the thought is split. "Term" = the one new term the panel may introduce. "Facts" = what FACTS.md must
+supply. "s" = target seconds, including reading at about 15 characters per second and 1.5 s per press (a design
+assumption, not measured; the hint timers use the slower allowance of rule 2). "Skip" = what "Skip step" does after its
+two presses. "Comfort" = the R4 or UI_RULES rule that the step depends on. Each scene has a "Layout" line: which steps
+are task steps and which are read steps, and what stands in the two instrument slots.
 
 The story frame (Q-04): the student is a "nano-medic" in a cockpit that never moves. The patient is fictional and in the
-third person; he is shown only as a diagram on a cockpit screen (RC-16); he survives.
+third person; he is shown only as a diagram (RC-16); he survives.
 
 ### Scene 0 - Lobby and fit check (budget 4:00)
 
-Purpose: make sure the picture is sharp and the student knows the three inputs and the calm view before anything moves,
+Purpose: make sure the picture is sharp and the student knows the trigger press and the calm view before anything moves,
 then answer "where am I?" by going from the whole heart to cell scale in four steps the student takes by hand.
 
-Label strip: magnification `[FACT: FN-02 magnification stops of the dial]` (changes at each dial step); time "real time";
-thinning "none"; nothing moves in this scene.
+Label strip: hidden until S0-06 (UI-52); from then on magnification `[FACT: FN-02 magnification stops of the dial]`
+(changes at each dial step), time "real time", thinning "none". Nothing moves in the world in this scene. From S0-04
+the needle of the patient monitor beats and the heartbeat is heard, at real speed (ruling on SQ-01, part I.3).
 
-Place: a still, softly lit room around the cockpit (no flow, no cells). A heart model the size of a football stands on
-the console.
+Place: a still, softly lit room around the cockpit (no flow, no cells). A heart model the size of a football stands in
+front of the cockpit, in the world window, 1.0 m or more from the eye (UI-42); it is a model and does not beat.
+
+Layout: read steps S0-01, S0-02, S0-05 and page 1 of S0-04; task steps S0-03, page 2 of S0-04, S0-06. Control slot:
+the magnification dial (S0-06). Patient monitor: from S0-04 (on routes without S0-04: from S0-06).
 
 | Step (tier) | Sees | Does | Completes when | Panel says (intent) | Term | Facts | s | Skip | Comfort |
 |---|---|---|---|---|---|---|---|---|---|
-| S0-01 (SHORT) | The launch panel with one line of text at the smallest size the lesson uses, and two buttons | Puts the headset on, adjusts it, then chooses "I can read it" or "It is blurred" | `select(UI_Fit_Yes)`. `UI_Fit_No` opens a help page (move the headset up or down, strap, lens position, raise your hand) and returns to the question | "Can you read this line easily?" Reason for the step: about a third to a half of students of this age are below the narrowest lens setting (R4); a blurred lesson teaches nothing | - | - | 90 | Logs `fit_unconfirmed`, continues | RC-14. Panel at 1.25-1.75 m, centre below the eye line (RU-07, RU-10). Device check DC-R4-06 |
-| S0-02 (MAIN) | Two large targets, left and right of the panel | Presses the trigger while aiming at the target on the side of the hand they write with | `select(UI_Hand_Left)` or `select(UI_Hand_Right)`; sets which side the scan plate read-out leans to | "Aim and press the trigger with your writing hand." Reason: teaches the one input of the lesson and makes left-handed use a first-class case, not a setting to find | - | - | 15 | Keeps the default (right) | RU-11 targets of 3 degrees or more; hover gives outline, sound and a short vibration (RU-12) |
-| S0-03 (SHORT) | The calm-view control lights up; the panel names it | Presses the calm-view control once, sees the shutters close, presses it again | `calm_entered && calm_left` | "This button makes everything quiet. Try it. Use it any time." Reason: the exit must be learned before there is anything to exit from (R4 recommendation 4; DC-R4-08 asks that every student finds it without help) | `[TERM: calm view]` | - | 20 | Shows the control once, highlighted, and continues | RC-12: stillness within 1 s, state kept |
-| S0-04 (MAIN) | The heart model with its coronary arteries drawn on the outside; the patient card on the cockpit screen (age, "chest pain", a diagram) | aim + trigger on the artery that runs down the front of the heart | `select(Cockpit_Heart_LAD)`. Another artery: its name is shown, the student tries again | "This heart feeds itself through these arteries. Find the one on the front wall." After the hit: its name and what it feeds. Reason: criterion level I asks the student to point at the coronary arteries and state their function; the student will have to find this artery again in Scene 4 | `[TERM: left anterior descending artery]` (extension) | `[FACT: FN-04 function of the coronary arteries; the LAD and the region it supplies]` | 30 | Highlights the artery, shows its name | Still model at 0.8-1.2 m; nothing moves |
-| S0-05 (MAIN) | Four grey outlines beside the heart: a grain of rice, a coin, a dinner plate, a table | choose one | `predict(P0)` | "You will be magnified `[FACT: FN-01 main magnification]`. How big will ONE red cell look?" Reason: commits the student to a scale idea before the dial shows it; it is the bridge to the grade 7 microscope lesson (Б7.2ж) | - | `[FACT: FN-03 red cell size and its size at the main magnification]` | 20 | Records "no prediction" | - |
-| S0-06 (SHORT) | The magnification dial with five marks. At each mark the view outside the cockpit is a STILL picture: the heart; the artery on its surface; the open channel of the artery; cells as dots, as under the school microscope; then hanging cells at full size, time stopped | dial step, four times | `dial(Cockpit_MagDial) == last mark` | One line per mark: what you see and the scale bar. At the last mark: "You predicted a ... . One red cell is as big as a ... here." Reason: each mark is a separate press, so the student performs the scale change instead of being flown through it | `[TERM: magnification]` (revision) | `[FACT: FN-02]`, `[FACT: FN-01]`, `[FACT: FN-03]` | 45 | Sets the dial to the last mark with one fade; shows the scale bar line | RC-01, RC-10: every dial step is a full fade of at most 0.5 s each way; no zoom of the whole view. Scene 1 begins with time stopped, so the first cell-scale view is still |
+| S0-01 (SHORT) | The launch panel (card layout): one line at the smallest text size of the lesson, straight ahead, that carries a three-digit number; three number cards and a card "I cannot read it" | Puts the headset on, adjusts it, then chooses the card with the same number | `select(UI_Fit_Card)` with the matching number. A wrong card or "I cannot read it" opens the help pages (move the headset up or down, the strap, ask the teacher about the lens setting; at most 3 figure pages) and then a NEW number. After a second failure the panel says "raise your hand", the log gets `fit_unconfirmed`, and the lesson goes on only by "Skip step" or the teacher (UI-95) | "Find the card with the same number." Reason for the step: about a third to a half of students of this age are below the narrowest lens setting (R4); a blurred lesson teaches nothing. Reason for the number instead of the first draft's "I can read it / It is blurred": a first-time user has never seen a sharp headset picture and says yes; digits do not test reading skill | - | - | 90 | Logs `fit_unconfirmed`, continues | RC-14, UI-95. The number line is at 1.0 degree, within 5 degrees of straight ahead. A wrong card gets the neutral press sound, not the "look again" sound: it is information, not a mistake. Device checks DC-R4-06, DC-UI-01. Review finding LD-22: how many students fail is not known |
+| S0-02 (MAIN) | A full panel with two buttons side by side: left hand, right hand | aim + trigger on the button for the hand they write with | `select(UI_Hand_Left)` or `select(UI_Hand_Right)`; it decides which instrument slot is the control slot, the dial side (UI-60) | "Aim and press the trigger with your writing hand." Reason: teaches the one input of the lesson and makes left-handed use a first-class case, not a setting to find | - | - | 15 | Keeps the default (control slot on the right) | RU-11 targets of 3 degrees or more; hover gives outline, sound and a short vibration (RU-12). Nothing else depends on the hand: every step works with either |
+| S0-03 (SHORT) | The "Calm view" target on the control bar is outlined; a figure page shows a drawing of the controller with its round thumb buttons | calm toggle (a thumb button or the bar target): the glass turns opaque and the calm panel appears; calm toggle again | `calm_entered && calm_left` | "The round button under your thumb makes everything quiet. Try it. Use it any time." Reason: the exit must be learned before there is anything to exit from (R4 recommendation 4; DC-R4-08 asks that every student finds it without help) | `[TERM: calm view]` | - | 20 | Outlines the control once and continues | RC-12, UI-20 to UI-22: stillness within 1 s; a pause, not a restart. The glass fades, no shutter moves (UI-13). DC-UI-06 asks how often a thumb button is pressed by accident |
+| S0-04 (MAIN) | Page 1 (figure page): the patient card (age, "chest pain", a body diagram); the patient monitor appears, its needle begins to beat and the heartbeat is heard. Page 2 (task): the heart model in the world window with its coronary arteries drawn on the outside | "next"; then aim + trigger on the artery that runs down the front of the heart | `select(Cockpit_Heart_LAD)`. Another artery: the caption names it, the student tries again | Page 1: who the patient is, in one sentence. Page 2: "This heart feeds itself through these arteries. Find the one on the front wall." After the hit: its name and what it feeds (in the caption: the name is too long for a callout). Reason: criterion level I asks the student to point at the coronary arteries and state their function; the student will have to find this artery again in Scene 4 | `[TERM: left anterior descending artery]` (extension) | `[FACT: FN-04 function of the coronary arteries; the LAD and the region it supplies]`, `[FACT: FN-45 heart rate used for sound and monitor]` | 35 | Highlights the artery, shows its name | Still model 1.0 m or more from the eye (UI-42). The monitor needle is the only thing that moves in Scene 0; the sound is anchored on the monitor, not on the model, which does not beat (SQ-01) |
+| S0-05 (MAIN) | A full panel (card layout) with four picture cards: a grain of rice, a coin, a dinner plate, a table | choose one | `predict(P0)` | "You will be magnified `[FACT: FN-01 main magnification]`. Guess: how big will ONE red cell look?" The word "guess" is there on purpose: this is the first prediction, and the panel says once, in words, that no answer is wrong (a pulsing hint cannot say it; review LD-10). Reason: commits the student to a scale idea before the dial shows it; it is the bridge to the grade 7 microscope lesson (Б7.2ж) | - | `[FACT: FN-03 red cell size and its size at the main magnification]` | 20 | Records "no prediction" | Card label lines of at most 8 characters with four cards (UI-34) |
+| S0-06 (SHORT) | The magnification dial in the control slot, with five marks drawn as pictures (heart, artery, channel, dots, cell). At each mark the world outside the glass is a STILL picture: the heart; the artery on its surface; the open channel of the artery; cells as dots, as under the school microscope, with one dot ringed; then hanging cells at full size, time stopped - the ringed dot is now a red cell in the same direction (the art bible's anchor through the fade). The label strip appears; at the last mark a 1 m scale rod (`Cockpit_ScaleRod`, without text) reaches out from the cockpit | dial step, four times | `dial(Cockpit_MagDial) == last mark` | Per mark, caption line 1: the new magnification at the largest text size; line 2: what you see. At the last mark: "The dot you saw is this red cell. You predicted a ... ." and the scale bar, shown by the rod. Reason: each mark is a separate press, so the student performs the scale change instead of being flown through it | `[TERM: magnification]` (revision) | `[FACT: FN-02]`, `[FACT: FN-01]`, `[FACT: FN-03]` | 45 | Sets the dial to the last mark with one fade; shows the scale bar line | RC-01, RC-10, UI-08, UI-11: each press is one fade of the world outside the glass (at most 0.5 s each way) while the cockpit and the panel stand still; the next press is locked for at least 1.0 s after the fade, so the four presses take at least 8 s; no zoom of the whole view. The heartbeat sounds more muffled at each mark and stops at the last (time stopped). Scene 1 begins with time stopped, so the first cell-scale view is still. DC-UI-05 |
 
 Predict-then-test in Scene 0: P0 (size of one red cell), committed in S0-05, tested in S0-06 by a still red cell hanging
-beside the chosen outline. Recorded: the outline chosen.
+beside a grey outline of the chosen object. Recorded: the card chosen.
 
-Scene 0 total: 220 s of 240 s (SHORT 155, MAIN 65).
+Scene 0 total: 225 s of 240 s (SHORT 155, MAIN 70).
 
 ### Scene 1 - Healthy flow in the artery (budget 5:00)
 
 Purpose: the student can tell the three cell types apart and say what each is for, has seen that real blood is crowded
 and that this view is thinned, and knows where platelets are - the fact Scene 3 will need.
 
-Label strip: magnification `[FACT: FN-01 main magnification and scale bar]`; time "stopped" on arrival, then
-`[FACT: FN-05 slow-motion factor near the seat (provisional) and what one heartbeat lasts at that factor]`; thinning
-`[FACT: FN-08 thinning factor: 1 of N red cells shown]`; note "platelet excess at the wall: measured in artery-size
-tubes" while S1-06 is active. The heartbeat is NOT in the cell motion: it is a sound and a needle on a cockpit gauge
-(Q-14) labelled with `[FACT: FN-07 the left coronary artery fills mainly while the heart relaxes]`.
+Label strip: magnification and scale bar `[FACT: FN-01 main magnification and scale bar]`; time "stopped" on arrival,
+then `[FACT: FN-05 slow-motion factor near the seat (provisional) and what one heartbeat lasts at that factor]`;
+thinning `[FACT: FN-08 thinning factor: 1 of N red cells shown]`. Notes, one at a time (rule 9): the standing note "the
+lamp is ours: it is dark inside an artery" (art bible X-01); while the slide card of S1-05 is shown "laboratory dye: not
+the real colour" (X-06); during the test of S1-06 "platelet excess at the wall: measured in artery-size tubes" (X-05).
+The heartbeat is NOT in the cell motion (Q-14): it is a sound and the needle of the patient monitor, both at real
+speed. The monitor's second reading is the flow in this artery; in the real-speed seconds of S1-01 the flow bar swells
+after each beat (`[FACT: FN-07 the left coronary artery fills mainly while the heart relaxes]`). No panel line says so:
+the sentence is teacher-guide text (ruling on SQ-18, part I.3).
 
 Place: the cockpit sits near the wall of the artery, facing across the stream (RC-09). The wall and a still haze are
 always visible behind the cells (RC-02).
 
+Layout: task steps S1-01 to S1-04, the first half of S1-05, the second half of S1-06, S1-07, S1-08; read steps: the
+name questions after each scan, the outline cards of S1-05, the prediction of S1-06, S1-09. Control slot: the time dial
+(S1-01), "show platelets" (S1-06), the hold button "all cells" (S1-07), the tracer button (S1-08). Read-out slot: a
+small screen for the real-speed streaks (S1-01), the scan plate (S1-02 to S1-05), the two bars (S1-06).
+
 | Step (tier) | Sees | Does | Completes when | Panel says (intent) | Term | Facts | s | Skip | Comfort |
 |---|---|---|---|---|---|---|---|---|---|
-| S1-01 (SHORT) | Cells hanging still. A time dial with three marks: stopped, real speed, slow motion | dial step to "real speed" (about 3 s: the real rhythm of the heartbeat is heard, the cockpit screen shows streaks, the far stream shimmers), then dial step to "slow motion" | `dial(Cockpit_TimeDial) == slow` | "Time is stopped. Start the blood." At real speed: "Too fast to see: `[FACT: FN-06]`." At slow motion: "Now you can follow a cell. One heartbeat would last `[FACT: FN-05]`." Reason: the student sets the time scale, so the slow motion is understood as a choice of the observer, not as how blood moves | `[TERM: slow motion]` | `[FACT: FN-06 real flow speed in the artery and what it becomes at this magnification]`, `[FACT: FN-05]`, `[FACT: FN-45 heart rate used for sound and gauge]` | 25 | Sets the dial to slow motion | Real speed is shown on the cockpit screen and in the hazed far stream only, never as un-hazed cells near the seat (RC-05, RC-06; open question G-02). Slow motion: steady flow, no pulse in the motion (RC-08). Device check DC-R4-01 decides the factor |
-| S1-02 (SHORT) | Drifting cells, mostly discs | scan any disc, then choose its name from three buttons | `scan(Cell_Red) && choose(UI_Name_Red)` | "Aim at a cell and press: the scanner holds it still." Then: its shape, that it has no nucleus, its one job. Reason: first use of the scanner on the commonest cell, so the first try succeeds | `[TERM: red blood cell]` (revision) | `[FACT: FN-10 red cell: shape, no nucleus, job; colour of one cell against the colour of blood]`, `[FACT: FN-09 count ratio red : platelet : white]` | 30 | Puts a red cell on the scan plate with its name | The scanned copy is still while it is read (RU-13). No narration while aiming |
+| S1-01 (SHORT) | Cells hanging still. The time dial in the control slot with three marks drawn as symbols: stopped, real speed, slow motion | dial step to "real speed": for at most 3 s a small screen in the read-out slot shows streaks, the heartbeat and the rush of flow are heard at their real rhythm, and the far stream may shimmer in the haze; then the screen holds a still streak picture. Then dial step to "slow motion" | `dial(Cockpit_TimeDial) == slow` | At arrival: "Time is stopped. Start the blood." At real speed: "Too fast to see: `[FACT: FN-06]`." At slow motion (2 lines): "Slowed `[FACT: FN-05]` times: now you can follow a cell. The monitor still beats at real speed." Reason: the student sets the time scale, so the slow motion is understood as a choice of the observer, not as how blood moves. The last caption is the honesty statement about the two clocks; the sound list asked for it on the label strip, whose fields hold 20 characters | `[TERM: slow motion]` | `[FACT: FN-06 real flow speed in the artery and what it becomes at this magnification]`, `[FACT: FN-05]`, `[FACT: FN-45 heart rate used for sound and monitor]`, `[FACT: FN-07]` (monitor only) | 25 | Sets the dial to slow motion | UI-05 (G-02 closed): real speed is shown on a screen no wider than 15 degrees; in the world at most a hazed shimmer without direction, beyond 5 m, never streaks or sharp cells; at most 3 s. The owner runs this moment as its own case in DC-R4-01; if it fails, the screen alone remains. Slow motion: steady flow, no pulse in the motion (RC-08, UI-06). The time dial does not fade the world. DC-R4-01 decides the factor |
+| S1-02 (SHORT) | Drifting cells, mostly discs; the empty scan plate in the read-out slot | scan any disc; then, on the question panel that replaces the caption, choose its name from three answers | `scan(Cell_Red) && choose(UI_Name_Red)` | Caption: "Aim at a cell and press: the scanner holds it still." After the name: its shape, that it has no nucleus, its one job. Reason: first use of the scanner on the commonest cell, so the first try succeeds | `[TERM: red blood cell]` (revision) | `[FACT: FN-10 red cell: shape, no nucleus, job; colour of one cell against the colour of blood]`, `[FACT: FN-09 count ratio red : platelet : white]` | 30 | Puts a red cell on the scan plate with its name on the panel | The scanned copy is still while it is read (RU-13). The scan plate carries no words: name and features are on the panel. No narration while aiming. If the red cells carry the fallback red tint (X-04), this panel says so. DC-UI-07 |
 | S1-03 (SHORT) | The same view; the panel asks for the small ones | scan a small lens-shaped body, choose its name | `scan(Cell_Platelet) && choose(UI_Name_Platelet)` | "Find something much smaller than a red cell." Then: a cell fragment; its job is to start a clot. Reason: the platelet is the hero and the villain of Scene 3; the student must have held one | `[TERM: platelet]` (revision) | `[FACT: FN-11 platelet: size, resting shape, job]` | 30 | Puts a platelet on the scan plate | Targets smaller than 3 degrees are helped by the aim cone (RU-11) |
-| S1-04 (MAIN) | Thousands of discs; somewhere one rounder, greyer cell. After 15 s an arrow on the scanner points towards the nearest one | scan the white cell, choose its name | `scan(Cell_White) && choose(UI_Name_White)` | "One kind is rare. Can you find it?" Then: "Only 1 in `[FACT: FN-09]`. It defends the body." Reason: the search is the lesson - rarity is felt, not told; the arrow guarantees an end | `[TERM: white blood cell]` (revision) | `[FACT: FN-09]`, `[FACT: FN-12 white cell: size and look when floating; job]` | 35 | Brings one white cell to the scan plate | The arrow keeps the search inside the forward cone (RU-09): no fast head turns. White cells are carried with the stream; none rolls on the healthy wall (Q-15) |
-| S1-05 (DEEPEN) | The white cell on the scan plate; a button "stain"; two outline cards | aim + trigger on "stain" (the nucleus appears, with the note that the colour is a laboratory dye), then choose the card with the matching nucleus | `select(UI_Stain) && choose(UI_Type_*)` | "From outside, white cells look alike. In the laboratory a dye shows the nucleus - as on your microscope slide." Then: this one is an eater of particles. Reason: honest about what can be seen; links to the stained slide of grade 7; introduces the "eater" that Scene 2 follows into the wall | `[TERM: phagocyte]` (textbook); second label `[TERM: neutrophil]` / `[TERM: monocyte]` (extension) | `[FACT: FN-13 stain mode: what a stain shows, nucleus shapes, share of each type; stain colour is not real colour]` | 35 | Shows the stained cell with its name | Still object on the scan plate |
-| S1-06 (SHORT) | A sketch of the artery cut across, with three answers: only at the wall; only in the middle; everywhere, a little more at the wall | choose (P1), then aim + trigger on "show platelets": every platelet in view gets an outline and a tick mark, and two bars appear (near the wall, further in) | `predict(P1) && select(UI_Show_Platelets)` | "Where are the platelets?" After the test: "You predicted ... . They are everywhere, and a little denser at the wall." Reason: this is the grounding for Scene 3's question "which cell is first at the crack?"; the weak, true form of the statement is used on purpose | - | `[FACT: FN-14 near-wall distribution: platelet excess, fewer red cells, no clear plasma band; "measured in artery-size tubes"]` | 40 | Shows the outlines and the bars | Outline and tick mark, not colour alone. The bars are still |
-| S1-07 (DEEPEN, only if the instance sweep shows headroom, Q-08) | A lever "all cells". While it is held, time stops and the window fills with cells until the wall disappears behind the first layer | hold the lever for at least 2 s, then release | `hold(Cockpit_DensityLever) >= 2 s && released` | "You see 1 cell in `[FACT: FN-08]`. Hold to see them all." While held: "Real blood: you would see only this far." Reason: the lesson states its biggest simplification and lets the student undo it for a moment | - | `[FACT: FN-08 thinning factor and sight distance in whole blood]` | 25 | Shows a still picture of true density on the cockpit screen for 3 s | Time is stopped while the lever is held, so the dense view never moves (R4: following dense flow is a route to discomfort). Self-limiting: releasing ends it. Fallback if there is no headroom: the still picture |
+| S1-04 (MAIN) | Thousands of discs; somewhere one rounder, greyer cell. Hint 1 of this step is a drawn arrow at the edge of the caption that points towards the nearest one | scan the white cell, choose its name | `scan(Cell_White) && choose(UI_Name_White)` | "One kind is rare. Can you find it?" Then: "Only 1 in `[FACT: FN-09]`. It defends the body." Reason: the search is the lesson - rarity is felt, not told; the arrow guarantees an end | `[TERM: white blood cell]` (revision) | `[FACT: FN-09]`, `[FACT: FN-12 white cell: size and look when floating; job]` | 35 | Brings one white cell to the scan plate | The arrow comes 15 s after the reading allowance (rule 2) and keeps the search inside the forward cone (RU-09, UI-86): no fast head turns. White cells are carried with the stream; none rolls on the healthy wall (Q-15). The number of white cells is not raised to shorten the search (art bible D.3) |
+| S1-05 (DEEPEN) | The white cell on the scan plate and a button "stain" beside it | aim + trigger on "stain": a slide card appears beside the floating cell - the same kind of cell as on a stained slide, flattened and dyed; the floating cell itself is not changed. Then, on a card panel, choose the outline card with the matching nucleus (two cards) | `select(UI_Stain) && choose(UI_Type_*)` | "From outside, white cells look alike. In the laboratory a dye shows the nucleus - as on your microscope slide." Then: this one is an eater of particles. Reason: honest about what can be seen; links to the stained slide of grade 7; introduces the "eater" that Scene 2 follows into the wall | `[TERM: phagocyte]` (textbook); second label `[TERM: neutrophil]` / `[TERM: monocyte]` (extension) | `[FACT: FN-13 stain mode: what a stain shows, nucleus shapes, share of each type; stain colour is not real colour]` | 35 | Shows the slide card with its name | Still objects on the scan plate. Strip note while the slide card is shown (X-06). The slide card instead of a nucleus appearing inside the cell is the art bible's proposal (D.3); it waits for the biomedical ruling (art bible J, question 3) |
+| S1-06 (SHORT) | A full panel (card layout) with three picture cards of the artery cut across: platelets only at the wall; only in the middle; everywhere, a little more at the wall | choose (P1); then, with the window free again, aim + trigger on "show platelets" (control slot): every platelet in view gets an outline and a tick mark, and two bars appear in the read-out slot (near the wall, further in) | `predict(P1) && select(UI_Show_Platelets)` | "Where are the platelets?" After the test: "You predicted ... . They are everywhere, and a little denser at the wall." Reason: this is the grounding for Scene 3's question "which cell is first at the crack?"; the weak, true form of the statement is used on purpose. Picture cards, because the true answer does not fit the 26 characters of an answer button | - | `[FACT: FN-14 near-wall distribution: platelet excess, fewer red cells, no clear plasma band; "measured in artery-size tubes"]` | 40 | Shows the outlines and the bars | Outline and tick mark, not colour alone. The bars are still and carry no words. Strip note during the test (X-05) |
+| S1-07 (DEEPEN, only if the instance sweep shows headroom, Q-08) | A hold button "all cells" in the control slot (the "lever" of the first draft). While it is held, time stops and the window fills with STILL cells until the wall disappears behind the first layer | hold for at least 2 s, then release | `hold(Cockpit_DensityLever) >= 2 s && released`. Released earlier: the view clears and the 2 s start again (there is nothing to keep) | "You see 1 cell in `[FACT: FN-08]`. Hold to see them all." While held: "Real blood: you would see only this far." Reason: the lesson states its biggest simplification and lets the student undo it for a moment | - | `[FACT: FN-08 thinning factor and sight distance in whole blood]` | 25 | Shows a still picture of true density as a figure page for 3 s | Time is stopped while the button is held, so the dense view never moves (R4: following dense flow is a route to discomfort); the heartbeat and the needle stop with it. Self-limiting: releasing ends it. Fallback if there is no headroom: the still picture |
 | S1-08 (EXTRA) | A tracer button; three answers: fastest at the wall; in the middle; the same everywhere | choose (P1x), then aim + trigger on "release": a straight line of tracer across the stream bends into a curve | `predict(P1x) && select(UI_Tracer)` | "Where does the blood move fastest?" Then the curve with its label. Reason: the velocity profile is the classic "inside the flow" observation; it is EXTRA because no later step depends on it | `[TERM: tracer]` | `[FACT: FN-15 velocity profile: centre against wall]` | 40 | Not offered | The tracer line is at least 5 m away and thin; it moves at the slow-motion rate |
 | S1-09 (SHORT) | The medic's log page for Scene 1: a sentence with one gap and three words | choose the word, then aim + trigger on "save to log" | `recap(S1) && select(UI_Log_Save)` | Takeaway: blood is crowded with red cells; platelets are everywhere; white cells are rare. Reason: RU-15 - a recap the student triggers | - | `[FACT: FN-09]` | 20 | Saves the full sentence to the log | Still panel; the flow dims behind it |
 
 Predict-then-test in Scene 1: P1 (where the platelets are), committed and tested in S1-06. Recorded: the option chosen.
 For students who are ahead: P1x (where the flow is fastest), S1-08.
 
-Scene 1 total: 240 s of 300 s (SHORT 145, MAIN 35, DEEPEN 60; EXTRA not counted). The 60 s of slack are deliberate: this is the first scene with the
+Scene 1 total: 240 s of 300 s (SHORT 145, MAIN 35, DEEPEN 60; EXTRA not counted; unchanged by the revision). The 60 s of slack are deliberate: this is the first scene with the
 scanner.
 
 ### Calm pause 1 (C1-01, budget 1:00)
 
 | Step (tier) | Sees | Does | Completes when | Panel says (intent) | Term | Facts | s | Skip | Comfort |
 |---|---|---|---|---|---|---|---|---|---|
-| C1-01 (MAIN) | The cockpit shutters close; a still panel; the heartbeat sound, quiet | Rests; may close the eyes. After 45 s a "continue" button appears; aim + trigger | `elapsed >= 45 s && select(UI_Continue)`, or skip | "Rest your eyes. Think: this artery is healthy. What could change it in forty years?" Reason: a segment boundary with a question that makes the student retrieve Scene 1 and open Scene 2 (segmenting improved transfer in grade 6-7 pupils, R4 CL-60). The comfort effect of short pauses is not shown by any source read (R4 CL-32): the pause is kept for learning and prudence | - | - | 60 | Ends the pause at once and logs `pause_skipped` ("Skip step" is always available; open question G-11). The teacher can set the length to 0 for a class | RC-13. Nothing moves; this is the calm view by design |
+| C1-01 (MAIN) | The cockpit glass turns opaque by a fade; one still panel; the room tone only (monitor needle still, heartbeat silent) | Rests; may close the eyes. After 45 s a "continue" button appears, with one soft note and a short pulse in the controller; aim + trigger | `elapsed >= 45 s && select(UI_Continue)`, or skip. A calm toggle during the pause changes nothing: the student is already in the calm state | "Rest your eyes. Think: this artery is healthy. What could change it in forty years?" Reason: a segment boundary with a question that makes the student retrieve Scene 1 and open Scene 2 (segmenting improved transfer in grade 6-7 pupils, R4 CL-60). The comfort effect of short pauses is not shown by any source read (R4 CL-32): the pause is kept for learning and prudence | - | - | 60 | Ends the pause at once and logs `pause_skipped` ("Skip step" is always available; UI-25; G-11 closed). The pause length is a preset: 60, 45 or 0 | RC-13, UI-13, UI-25. Nothing moves; this is the calm view with a thinking prompt |
 
 ### Scene 2 - The deposit over decades (budget 6:00)
 
@@ -328,15 +430,24 @@ Purpose: the student can explain that the deposit is inside the wall, how it get
 cells that come to clear it), that it grows for decades while the channel stays almost the same, and that habits and
 heredity change how fast it grows. This scene carries the first half of Б9.2и.
 
-Label strip: window on the wall at `[FACT: FN-01]`; the cross-section map on the console at
-`[FACT: FN-46 magnification of the cross-section map]`, labelled as a different magnification; time
-"time-lapse: `[FACT: FN-25 time-lapse factor: what one dial step covers]`" while the age dial runs, with the note "blood
-flow hidden during time-lapse"; exaggeration "fat particles drawn `[FACT: FN-18]` times larger so you can see them".
+Label strip: magnification `[FACT: FN-01]` (the window on the wall); time field "time-lapse:
+`[FACT: FN-25 time-lapse factor: what one dial step covers]`" while the age dial runs, the slow-motion factor while it
+rests. Notes, one at a time (rule 9): while a run plays "blood flow hidden"; while the enlarged fat particles are in
+view "fat particles drawn `[FACT: FN-18]` times larger and coloured" (X-07). At the cut-away one callout: "cut open;
+colours added" (X-09). The cross-section map carries its own magnification
+`[FACT: FN-46 magnification of the cross-section map]` as digits on its frame (X-10), and the caption of S2-01 calls
+it a different magnification.
 
 Place: the same seat. The piece of wall that will change is on the far side of the channel or to one side, never the
-wall beside the cockpit (RC-11). A "cross-section map" on the console shows the whole artery cut across, with a gauge
-for the width of the channel; it is the only place where the whole deposit can be seen, because at cell scale it is far
-larger than the view.
+wall beside the cockpit (RC-11). A "cross-section map" shows the whole artery cut across, with a bar for the width of
+the channel and, as a thin ring, the outline of the wall at age 15 (a dial has no backward step, UI-68, so the
+comparison is kept on the map). In task steps it is the small map in the read-out slot; at the reveals of S2-05 and
+S2-06 and in S2-07 it is the picture of a figure page. It is the only place where the whole deposit can be seen,
+because at cell scale it is far larger than the view.
+
+Layout: task steps S2-01, S2-03, S2-04 and the dial parts of S2-05 and S2-06; read steps S2-02, the reveals of S2-05
+and S2-06, S2-07, S2-08. Control slot: the age dial. Read-out slot: the small map. The age dial does not fade the
+world: while it runs the flow gives way to still haze (RC-11) and the heartbeat is silent.
 
 Wording note: until the human reviewers supply a one-word term, "plaque" is written with the textbook's own phrases
 (`[TERM: plaque]` PROVISIONAL; fallback `[TERM: hardening of the artery - atherosclerosis]` and
@@ -344,21 +455,22 @@ Wording note: until the human reviewers supply a one-word term, "plaque" is writ
 
 | Step (tier) | Sees | Does | Completes when | Panel says (intent) | Term | Facts | s | Skip | Comfort |
 |---|---|---|---|---|---|---|---|---|---|
-| S2-01 (MAIN) | The age dial at "15". The wall looks smooth and healthy | aim + trigger on the marked piece of wall: it becomes a cut-away, labelled as such, showing the layers | `select(Artery_Wall_ScanZone)` | "He is 15 - your age - and feels fine. Look inside the wall." Then: three layers; under the thin inner lining there are already a few yellow dots. Reason: the hook is personal without being about the student; it revises the three-layer wall of grade 8 (Б8.2ж) | `[TERM: inner layer of the artery wall]` (textbook); `[TERM: endothelium]` only if released (PROVISIONAL) | `[FACT: FN-16 wall layers and inner lining]`, `[FACT: FN-17 fatty streaks at teenage age]` | 25 | Opens the cut-away | The cut-away is a still change of material, not a motion |
-| S2-02 (MAIN) | The cross-section map with three answers: the channel narrows steadily from the start; the channel stays almost the same for years and the wall bulges outward; the channel gets wider | choose (P2) | `predict(P2)` | "Fat will build up in this wall for thirty years. What happens to the channel?" Reason: targets the commonest wrong picture (a lump growing into a pipe); the prediction must be made before the dial is touched | - | - | 15 | Records "no prediction" | - |
-| S2-03 (MAIN) | Age dial; enlarged fat particles in the blood near the wall | dial step to the next decade: time-lapse, particles gather under the lining and a flat yellow streak forms | `dial(Cockpit_AgeDial) == mark 2` | "Fat particles slip under the lining and stay." Reason: the cause comes first; the textbook says the same in simpler words | `[TERM: cholesterol]` (textbook); `[TERM: LDL]` (extension, second label) | `[FACT: FN-18 cholesterol-carrying particles enter and are retained in the wall; particle size; exaggeration factor]`, `[FACT: FN-20 stages of the deposit by decade]`, `[FACT: FN-25]` | 25 | Sets the dial to mark 2, shows the streak | RC-11: the flow is replaced by still haze while the dial runs; the growing surface moves at most 5 degrees per second and stays at least 1.5 m away. Device check DC-R4-03 |
-| S2-04 (MAIN) | Over the streak (and only there) a white cell sticks to the lining. Inside the cut-away: four fat droplets | aim + trigger on the white cell ("go in"); then aim + trigger on each droplet (the cell swallows it and grows; each swallow takes longer); then aim + trigger on "leave the wall" | `select(Cell_White_Adherent) && engulf_count == 4 && select(UI_Leave_Wall)` | Page 1: "You are this white cell. Clean up the fat." Page 2, after "leave": "Too full to move. It stays - and more follow." Reason: the mechanic is the pathology; the student's own helper becomes part of the deposit (the lesson's main "aha"). Details in part D | `[TERM: phagocytosis]` (textbook); `[TERM: macrophage]` (extension, second label) | `[FACT: FN-19 white cell enters the wall, swallows fat, becomes a fat-filled cell and stays; such cells also multiply inside the deposit; sticking happens over the lesion, not on healthy wall]` | 70 | Plays the four swallows in 6 s and shows page 2 | Droplets are still targets of 3 degrees or more inside the forward cone. No time limit. No "foam cell" word until GLOSSARY has one (`[TERM: foam cell]`: no Mongolian source found, R6) |
-| S2-05 (MAIN) | The map and the window | dial step twice (two decades). After each: the deposit is larger, a firm layer covers a soft core, the wall bulges OUTWARD; the channel gauge barely moves | `dial(Cockpit_AgeDial) == mark 4` | Mark 3: "A soft fatty core grows inside the wall." Mark 4: "A firm cap covers it. Look at the channel." Then: "You predicted ... . The channel is almost unchanged. He feels well." Reason: tests P2; replaces the concept's "mild narrowing" sentence with the R2 Q10 part B wording (Q-17), one sentence per panel | `[TERM: fibrous cap]` (extension; textbook phrase `[TERM: hard layer]`) | `[FACT: FN-20]`, `[FACT: FN-21 outward growth: channel preserved until the deposit fills a given share of the wall-bounded area; a person can feel well]`, `[FACT: FN-22 the cap: what makes it]` | 45 | Sets the dial to mark 4, shows the comparison line | RC-11 as in S2-03 |
-| S2-06 (MAIN) | The map: the channel now narrows; the cap is drawn at true thickness next to a row of red cells for scale | dial step to the last mark (the patient's age today) | `dial(Cockpit_AgeDial) == mark 5` | "Now the channel narrows too. The danger is not only how narrow, but what it is made of: a big soft core under a thin cap." Reason: the second and third sentences of the Q10 part B wording; sets up Scene 3 | - | `[FACT: FN-22 thin cap: thickness in red-cell diameters]`, `[FACT: FN-23 the agreed mild-narrowing wording, sentence by sentence]` | 20 | Sets the dial to mark 5 | RC-11 |
-| S2-07 (MAIN) | The map splits in two: "his path" and "another path". Four cards on the console (for example tobacco, salt and blood pressure, activity, heredity); the heredity card carries a lock | aim + trigger to switch at least one card, then aim + trigger on "run to today" | `cards_changed >= 1 && select(UI_Run_Path)` | "Change something in his life at 15 and run the clock again." After the run: the second deposit is smaller, its cap thicker; "Heredity cannot be switched - a reason to know your family and get checked." Reason: this is the second half of Б9.2и and criterion levels II-III (habits AND heredity; evaluating prevention). No blame: the cards are called "what raises the risk", not "what he did wrong". Details in part D | `[TERM: risk factor]` (textbook) | `[FACT: FN-24 risk factors: the list, which can be changed, the direction of each effect; the model's sizes are illustrative and labelled so]` | 70 | Runs the second path with one card switched | The second run is shown on the map only (a still diagram that redraws), 5 s |
+| S2-01 (MAIN) | The age dial at "15". The wall looks smooth and healthy | aim + trigger on the marked piece of wall: it becomes a cut-away, labelled as such, showing the layers | `select(Artery_Wall_ScanZone)` | "He is 15 - your age - and feels fine. Look inside the wall." Then: three layers; under the thin inner lining there are already a few yellow dots. Reason: the hook is personal without being about the student; it revises the three-layer wall of grade 8 (Б8.2ж) | `[TERM: inner layer of the artery wall]` (textbook); `[TERM: endothelium]` only if released (PROVISIONAL) | `[FACT: FN-16 wall layers and inner lining]`, `[FACT: FN-17 fatty streaks at teenage age]` | 25 | Opens the cut-away | The cut-away is a still change of material, not a motion. Callout on it: "cut open; colours added" (X-09) |
+| S2-02 (MAIN) | A full panel (card layout) with three picture cards of the artery cut across thirty years later: the channel narrowed steadily; the channel almost the same and the wall bulging outward; the channel wider | choose (P2) | `predict(P2)` | "Fat will build up in this wall for thirty years. What happens to the channel?" Reason: targets the commonest wrong picture (a lump growing into a pipe); the prediction must be made before the dial is touched. Picture cards: the key answer needs about 40 characters as text, and a drawing is clearer here than any sentence | - | - | 20 | Records "no prediction" | - |
+| S2-03 (MAIN) | Age dial; enlarged fat particles in the blood near the wall | dial step to the next decade: time-lapse, particles gather under the lining and a flat yellow streak forms | `dial(Cockpit_AgeDial) == mark 2` | "Fat particles slip under the lining and stay." Second line, at this first run only: "Time-lapse: the blood flow is hidden." Reason: the cause comes first; the textbook says the same in simpler words | `[TERM: cholesterol]` (textbook); `[TERM: LDL]` (extension, second label) | `[FACT: FN-18 cholesterol-carrying particles enter and are retained in the wall; particle size; exaggeration factor]`, `[FACT: FN-20 stages of the deposit by decade]`, `[FACT: FN-25]` | 25 | Sets the dial to mark 2, shows the streak | RC-11: the flow is replaced by still haze while the dial runs; the growing surface moves at most 5 degrees per second and stays at least 1.5 m away. Device check DC-R4-03 |
+| S2-04 (MAIN) | Over the streak (and only there) a white cell sticks to the lining. Inside the cut-away: four fat droplets | aim + trigger on the white cell ("go in"); then aim + trigger on each droplet (the cell swallows it and grows; each swallow takes longer); then aim + trigger on "leave the wall" | `select(Cell_White_Adherent) && engulf_count == 4 && select(UI_Leave_Wall)` | Page 1: "You are this white cell. Clean up the fat." Page 2, after "leave": "Too full to move. It stays - and more follow." Reason: the mechanic is the pathology; the student's own helper becomes part of the deposit (the lesson's main "aha"). Details in part D | `[TERM: phagocytosis]` (textbook); `[TERM: macrophage]` (extension, second label) | `[FACT: FN-19 white cell enters the wall, swallows fat, becomes a fat-filled cell and stays; such cells also multiply inside the deposit; sticking happens over the lesion, not on healthy wall]` | 65 | Plays the four swallows in 6 s and shows page 2 | Droplets are still targets of 3 degrees or more inside the forward cone. No time limit. No "foam cell" word until GLOSSARY has one (`[TERM: foam cell]`: no Mongolian source found, R6) |
+| S2-05 (MAIN) | The window and the small map | dial step twice (two decades). After each: the deposit is larger, a firm layer covers a soft core, the wall bulges OUTWARD; the channel bar of the map barely moves. Then "next": the map as a figure page, with the ring of age 15 | `dial(Cockpit_AgeDial) == mark 4 && select(UI_Next)` | Mark 3: "A soft fatty core grows inside the wall." Mark 4: "A firm cap covers it. Look at the channel." Figure page: "You predicted ... . The channel is almost unchanged. He feels well." Reason: tests P2; replaces the concept's "mild narrowing" sentence with the R2 Q10 part B wording (Q-17), one sentence per panel | `[TERM: fibrous cap]` (extension; textbook phrase `[TERM: hard layer]`) | `[FACT: FN-20]`, `[FACT: FN-21 outward growth: channel preserved until the deposit fills a given share of the wall-bounded area; a person can feel well]`, `[FACT: FN-22 the cap: what makes it]` | 45 | Sets the dial to mark 4, shows the figure page | RC-11 as in S2-03 |
+| S2-06 (MAIN) | The window and the small map; then two figure pages: the map with the channel now narrower, and an inset in which the cap is drawn at true thickness next to a row of red cells for scale | dial step to the last mark (the patient's age today); then "next" twice | `dial(Cockpit_AgeDial) == mark 5 && page == 2` | Caption: "Now the channel narrows too." Page 1: "The danger is not only how narrow it is." Page 2: "It is what the deposit is made of: a big soft core under a thin cap." Reason: the second and third sentences of the Q10 part B wording, one sentence per page; sets up Scene 3 | - | `[FACT: FN-22 thin cap: thickness in red-cell diameters]`, `[FACT: FN-23 the agreed mild-narrowing wording, sentence by sentence]` | 25 | Sets the dial to mark 5, shows page 2 | RC-11 |
+| S2-07 (MAIN) | Page 1 (card layout): four cards under the heading "what raises the risk" (for example tobacco, salt, exercise, heredity); the heredity card carries a drawn lock. Page 2 (figure page): two cross-sections side by side at his age today, "his path" and "another path". Page 3: one sentence | aim + trigger to switch at least one card, then "run to today" (the page turn); the second map redraws (5 s); "next" | `cards_changed >= 1 && select(UI_Run_Path) && select(UI_Next)` | Page 1: "Change something in his life at 15 and run the clock again." Page 2: the second deposit is smaller, its cap thicker; "model: the direction is real, the size is an illustration". Page 3: "Heredity cannot be switched - a reason to know your family and get checked." Reason: this is the second half of Б9.2и and criterion levels II-III (habits AND heredity; evaluating prevention). No blame: the cards are called "what raises the risk", not "what he did wrong". Details in part D | `[TERM: risk factor]` (textbook) | `[FACT: FN-24 risk factors: the list, which can be changed, the direction of each effect; the model's sizes are illustrative and labelled so]` | 65 | Runs the second path with one card switched | The run is a still diagram that redraws inside the panel, 5 s. The card layout of UI-34 has no button: "run to today" is its page turn (review LD-04). With four cards a label line holds 8 characters: several of the glossary's risk-factor names do not fit (review, section 3) |
 | S2-08 (MAIN) | The log page for Scene 2: sentence with one gap | choose the word, "save to log" | `recap(S2) && select(UI_Log_Save)` | Takeaway: the deposit grows inside the wall for decades before the channel narrows. | - | `[FACT: FN-21]` | 20 | Saves the sentence | Still panel |
-| S2-09 (EXTRA) | The map zooms out one step (on the console screen only) to a branching of the artery; three places marked | choose where the deposit will start (P2x), then aim + trigger on "release tracer" at the branch and watch where it slows and swirls | `predict(P2x) && select(UI_Tracer_Branch)` | "Where does a deposit start most easily?" Reason: links flow to disease; EXTRA because it needs the tracer idea of S1-08 | - | `[FACT: FN-26 slow, swirling flow at the outer wall of a branch as the place where deposits start]` | 45 | Not offered | RC-07: the swirl is a local feature at least 5 m away, at most 20 degrees wide; shown on the console screen |
+| S2-09 (EXTRA) | A figure page: the map one step further out, at a branching of the artery, with three places marked | choose where the deposit will start (P2x), then aim + trigger on "release tracer" at the branch and watch where it slows and swirls | `predict(P2x) && select(UI_Tracer_Branch)` | "Where does a deposit start most easily?" Reason: links flow to disease; EXTRA because it needs the tracer idea of S1-08 | - | `[FACT: FN-26 slow, swirling flow at the outer wall of a branch as the place where deposits start]` | 45 | Not offered | RC-07, UI-04: the swirl is shown only inside the figure page, as a picture no wider than 15 degrees |
 | S2-90 (short route only) | One still panel with the map at the patient's age today | aim + trigger on "continue" | `select(UI_Continue)` | "Forty years later: fat has built up inside the wall, under a thin cap." Reason: the bridge for station groups, who do Scene 2 at station B | - | `[FACT: FN-21]` | 15 | Continues | Still |
 
 Predict-then-test in Scene 2: P2 (what happens to the channel), committed in S2-02 before any change, tested in S2-05
-on the channel gauge. Recorded: the option chosen; in S2-07 also which cards were switched.
+on the channel bar of the map. Recorded: the option chosen; in S2-07 also which cards were switched.
 
-Scene 2 total: 290 s of 360 s (all MAIN; EXTRA and the bridge S2-90 not counted).
+Scene 2 total: 290 s of 360 s (all MAIN; EXTRA and the bridge S2-90 not counted). Changed inside the same total:
+S2-02 15 to 20 s, S2-06 20 to 25 s, S2-04 70 to 65 s, S2-07 70 to 65 s.
 
 ### Scene 3 - From crack to clot (budget 4:00)
 
@@ -372,35 +484,40 @@ dying for hours) and knows what to do in the first minutes.
 Label strip: magnification `[FACT: FN-01]`; time changes with the stage: "slow motion" for the first platelets
 (`[FACT: FN-28 capture of a platelet takes milliseconds]`), then "replay, speeded up:
 `[FACT: FN-31 real time spans of clot growth: laboratory model and patients]`" with the note "blood flow hidden during
-the replay"; exaggeration "fibrin threads drawn `[FACT: FN-29]` times thicker" if the art bible needs it; S3-06 runs on
-the cockpit screen with its own clock in minutes and hours.
+the replay"; exaggeration "fibrin threads drawn `[FACT: FN-29]` times thicker" if the art bible needs it (X-08); S3-06 has
+its own clock dial in minutes and hours and the heart-muscle diagram, with a drawn legend of its hatching (X-11).
+
+Layout: read steps S3-01, S3-02, the two questions of S3-06, S3-07; task steps S3-03, S3-04, S3-05, the clock part of
+S3-06, S3-08. Control slot: the time dial (S3-03 to S3-05, S3-08), the clock dial (S3-06). Read-out slot: the scan
+plate (S3-03, S3-04, S3-08), the heart-muscle diagram (S3-06). The patient monitor carries S3-05.
 
 Place: the same seat. The cap that will crack is at least 3 m away and seen from the side (RC-15).
 
 | Step (tier) | Sees | Does | Completes when | Panel says (intent) | Term | Facts | s | Skip | Comfort |
 |---|---|---|---|---|---|---|---|---|---|
-| S3-01 (SHORT) | A still panel with two buttons: "watch it here" and "watch it as a diagram" | choose | `select(UI_S3_Scene)` or `select(UI_S3_Diagram)`; the second leads to S3-91 | "Next: the cap cracks and a clot forms. It is a replay, not live. Nobody is hurt in front of you." Reason: the student is told what is coming and chooses how to see it, privately and without giving a reason (R4 Q11, R6 recommendation 8). The choice is not shown on the cast screen or in the teacher summary | - | - | 15 | Continues in the scene version | RC-15: announced at least 2 s before; RC-16 |
-| S3-02 (SHORT) | The thin cap in the distance; three cell pictures from the student's own scan plate | choose (P3) | `predict(P3)` | "If the cap cracks, which cell sticks to the crack first?" Reason: the student must use what Scene 1 gave them (platelets are everywhere, a little denser at the wall) | - | - | 20 | Records "no prediction" | - |
-| S3-03 (SHORT) | Time dial with a "replay" mark. After the press: a 2 s cue (the cap outlined, a soft tone), then the cap tears at its edge and the soft core meets the blood; platelets that touch it stay and change shape | dial step to "replay"; when the first platelets have stuck, scan one of them | `dial(Cockpit_TimeDial) == replay && scan(Cell_Platelet_Active)` | Before: "Start the replay." After the scan, the stuck platelet beside the smooth one from Scene 1: "It has changed shape and holds on. You predicted ... ." Reason: tests P3; the comparison on the scan plate turns "activated" from a word into a shape | `[TERM: activated platelet]` (textbook verb for "become active") | `[FACT: FN-27 where and how the cap tears; what is exposed]`, `[FACT: FN-28 platelet capture and shape change; time scale]` | 35 | Plays the crack, puts a spiky platelet on the scan plate | RC-15: side-on, at least 3 m away, unfolds over seconds, no sudden sound, nothing moves towards the face. Schematic materials, no gore |
+| S3-01 (SHORT) | A still panel with two buttons: "watch it here" and "watch it as a diagram" | choose | `select(UI_S3_Scene)` or `select(UI_S3_Diagram)`; the second leads to S3-91 | "Next: the cap cracks and a clot forms. It is a replay, not live. Nobody is hurt in front of you." Reason: the student is told what is coming and chooses how to see it, privately and without giving a reason (R4 Q11, R6 recommendation 8). The choice is not shown on the cast screen or in the teacher summary | - | - | 15 | Continues in the scene version | RC-15: announced at least 2 s before; RC-16. The two buttons give the same sound and the same pulse, so a neighbour cannot hear the choice (sound list H.5) |
+| S3-02 (SHORT) | A full panel (card layout) with three picture cards: the three cells the student scanned in Scene 1 | choose (P3) | `predict(P3)` | "If the cap cracks, which cell sticks to the crack first?" Reason: the student must use what Scene 1 gave them (platelets are everywhere, a little denser at the wall) | - | - | 20 | Records "no prediction" | - |
+| S3-03 (SHORT) | Time dial with a "replay" mark. After the press: a 2 s cue (the cap outlined, a soft tone), then the cap tears at its edge and the soft core meets the blood; platelets that touch it stay and change shape | dial step to "replay"; when the first platelets have stuck, scan one of them | `dial(Cockpit_TimeDial) == replay && scan(Cell_Platelet_Active)` | Before: "Start the replay." After the scan, the stuck platelet beside the smooth one from Scene 1: "It has changed shape and holds on. You predicted ... ." Reason: tests P3; the comparison on the scan plate turns "activated" from a word into a shape | `[TERM: activated platelet]` (textbook verb for "become active") | `[FACT: FN-27 where and how the cap tears; what is exposed]`, `[FACT: FN-28 platelet capture and shape change; time scale]` | 35 | Plays the crack, puts a spiky platelet on the scan plate | RC-15: side-on, at least 3 m away, unfolds over seconds, no sudden sound, nothing moves towards the face. Schematic materials, no gore. A calm view during the cue or the tear: when the glass clears, the replay starts again from its 2 s cue `[CONFLICT UI-22]`; during Scene 3 the calm panel also offers "continue as a diagram" (UI-24), which leads to S3-91 |
 | S3-04 (DEEPEN) | A pale mass of platelets on the crack | dial step ("minutes later"): fine threads grow through and around the mass; then scan one thread | `dial == stage 2 && scan(Artery_Fibrin)` | "The first clot is pale: it is made of platelets." After the scan: "Threads of fibrin tie it together." Reason: corrects the usual red-lump picture (the clot is platelet-rich and pale first); fibrin is the textbook's own word, taught there for wounds and transferred here | `[TERM: fibrin]` (textbook) | `[FACT: FN-28 the first clot is platelet-rich and pale]`, `[FACT: FN-29 fibrin threads: origin, thickness against a red cell, exaggeration factor]`, `[FACT: FN-31]` | 35 | Shows stage 2 with the thread named | Flow is still haze during the replay (same rule as RC-11): only the clot grows, slowly |
-| S3-05 (SHORT) | The clot with its threads; the flow gauge on the cockpit | dial step ("later"): red cells are caught where the blood has slowed, the clot turns red and fills the channel; the flow gauge falls to zero; the heartbeat sound stays, the flow sound stops for a few seconds | `dial == stage 3` | "Red cells are caught in the net. The channel is blocked." Second page: the real time spans, and that such a clot can break up and form again. Reason: the visible end of the cause chain; the honest time label is the correction of the old title | `[TERM: blood clot]` (textbook) | `[FACT: FN-30 red cells trapped where blood has slowed; the clot is red later]`, `[FACT: FN-31]` | 30 | Shows the blocked channel and the time spans | The quiet lasts a few seconds and is followed by an action (S3-06); no held alarm tone (R4 Q11) |
-| S3-06 (SHORT) | The cockpit screen: a heart diagram with the region this artery feeds marked; a clock dial in minutes and hours; then two buttons | choose (P3b: when does the muscle start to die - at once; after `[FACT: FN-33]`; after a day). dial step along the clock: the region stays unchanged at first, then greys from the inside outward over hours. Then choose "call `[FACT: FN-35]` now" or "wait and rest" | `predict(P3b) && dial(Cockpit_ClockDial) >= mark 3 && select(UI_Call)`. "Wait and rest" gives one kind line ("many people wait, because the pain is unclear", then the cost of delay from `[FACT: FN-34]`) and offers the call again | "The muscle beyond the clot gets no oxygen. When does it start to die?" After the clock: "Not at once. So fast help saves muscle." Then: "He has crushing chest pain and cold sweat. What should the person beside him do?" Reason: the life message is an action the student performs; the delay-then-hours timeline replaces both the concept's running counter and the textbook's 20-minute deadline. Recorded: P3b and the first choice | `[TERM: heart attack]` (textbook) | `[FACT: FN-33 muscle injury timeline: when death begins, how long it spreads, inner layer first]`, `[FACT: FN-34 warning signs; cost of delay]`, `[FACT: FN-35 emergency number]` | 45 | Shows the timeline at its last mark and the call made | RC-16: a diagram on a screen, no life-size or first-person suffering, no running counter; the student moves the clock |
+| S3-05 (SHORT) | The clot with its threads; the patient monitor | dial step ("later"): red cells are caught where the blood has slowed, the clot turns red and fills the channel; over about 4 s the flow bar of the monitor falls to zero while its needle goes on beating; the flow sound thins and stops, and for 4 s only the heartbeat is heard. Then "next" | `dial == stage 3 && select(UI_Next)`; "next" is dimmed until the quiet has passed (4 s; 3 s in the demo) | Caption: "Red cells are caught in the net. The channel is blocked." Second caption page: the real time spans, and that such a clot can break up and form again. Reason: the visible end of the cause chain; the honest time label is the correction of the old title. The heart beating on over a silent artery works against the wrong idea that a heart attack means the heart stops at once (paper Q4) | `[TERM: blood clot]` (textbook) | `[FACT: FN-30 red cells trapped where blood has slowed; the clot is red later]`, `[FACT: FN-31]`, `[FACT: FN-48 whether heart rate or rhythm change during the blockage; "the heart goes on beating"]` | 30 | Shows the blocked channel and the time spans | The quiet is kept (ruling on SQ-16): it lasts a few seconds, the hint timers wait for it, and it is followed by an action (S3-06); no held alarm tone (R4 Q11). The monitor is the seen twin of the quiet. A calm view during the fall: the stage plays again from its start `[CONFLICT UI-22]` |
+| S3-06 (SHORT) | Part 1 (question panel): three answers. Part 2 (task): the clock dial in the control slot and, in the read-out slot, a heart diagram with the region this artery feeds marked. Part 3 (question panel): two answers | choose (P3b: when does the muscle start to die - at once; after `[FACT: FN-33]`; after a day). dial step three times along the clock: the region stays unchanged at first, then is hatched as dead from the inside outward over hours. Then choose "call `[FACT: FN-35]` now" or "wait and rest" | `predict(P3b) && dial(Cockpit_ClockDial) >= mark 3 && select(UI_Call)`. "Wait and rest" gives one kind line ("many people wait, because the pain is unclear", then the cost of delay from `[FACT: FN-34]`) and offers the call again | "The muscle beyond the clot gets no oxygen. When does it start to die?" After the clock: "Not at once. So fast help saves muscle." Then: "He has crushing chest pain and cold sweat. What should the person beside him do?" Reason: the life message is an action the student performs; the delay-then-hours timeline replaces both the concept's running counter and the textbook's 20-minute deadline. Recorded: P3b and the first choice | `[TERM: heart attack]` (textbook) | `[FACT: FN-33 muscle injury timeline: when death begins, how long it spreads, inner layer first]`, `[FACT: FN-34 warning signs; cost of delay]`, `[FACT: FN-35 emergency number: the one string of rule 12]` | 50 | Shows the timeline at its last mark and the call made | RC-16: a diagram, no life-size or first-person suffering, no running counter; the student moves the clock. The answer "call ... now" must fit 26 characters with either number (the glossary's action line has 27). Both the call made at once and the call made at the second offer get the same warm sound; "wait" gets the neutral press sound |
 | S3-07 (MAIN) | The log page for Scene 3 | choose the word, "save to log". A "more" button opens one extra line | `recap(S3) && select(UI_Log_Save)` | Takeaway: platelets first, then fibrin and red cells; the blood stops; muscle dies over hours. Extra line (optional page): "Not every clot starts with a crack: `[FACT: FN-27 share of clots on an eroded surface, autopsy studies]`." Reason: the erosion fact keeps the lesson honest without a second scene; it is also a teacher-guide note | - | `[FACT: FN-27]` | 20 | Saves the sentence | Still panel |
 | S3-08 (EXTRA, only if biomedical review approves, Q-11) | The red clot on the scan plate | dial step ("much later"): the clot tightens and the trapped red cells are pressed into many-sided shapes; no duration is shown | `dial == stage 4` | "Later the clot pulls tight. The red cells are pressed out of shape." Reason: recent science that textbooks do not show; EXTRA because nothing depends on it | - | `[FACT: FN-32 contracted clot and many-sided red cells; no time course available]` | 25 | Not offered | Still object on the scan plate |
 | S3-90 (teacher skip of Scene 3) | One still panel | aim + trigger on "continue" | `select(UI_Continue)` | "A clot has blocked his artery. Someone called `[FACT: FN-35]`. He is on the way to hospital." Reason: Scene 4 must make sense for a class that skips Scene 3 | - | `[FACT: FN-35]` | 10 | Continues | Still |
-| S3-91 (diagram version, chosen in S3-01 or preset by the teacher) | Shutters closed; four still drawings on the cockpit screen, one at a time: crack, pale clot, red clot, blocked | aim + trigger on "next" three times; then S3-06 and S3-07 as above | `page == 4` | The same four takeaways as S3-03 to S3-05, one line each. Reason: the same learning content without the scene; the student is not marked as having done less | - | as S3-03 to S3-05 | 40 | Continues to S3-06 | Calm view state throughout |
+| S3-91 (diagram version: chosen in S3-01, preset by the teacher, or chosen on the calm panel during Scene 3, UI-24) | The glass is opaque; four still drawings, one per figure page: crack, pale clot, red clot, blocked | "next" three times; then S3-06 and S3-07 as above | `page == 4` | The same four takeaways as S3-03 to S3-05, one line each. Reason: the same learning content without the scene; the student is not marked as having done less | - | as S3-03 to S3-05 | 40 | Continues to S3-06 | Calm state throughout; none of the crack, platelet, thread or blockage sounds is played |
 
 Predict-then-test in Scene 3: P3 (which cell is first), committed in S3-02 before the replay, tested in S3-03. P3b
 (when the muscle starts to die), committed and tested in S3-06. Recorded: both options, and the first choice between
 calling and waiting.
 
-Scene 3 total: 200 s of 240 s (SHORT 145, MAIN 20, DEEPEN 35; EXTRA and the variants S3-90, S3-91 not counted).
+Scene 3 total: 205 s of 240 s (SHORT 150, MAIN 20, DEEPEN 35; EXTRA and the variants S3-90, S3-91 not counted).
+Changed: S3-06 45 to 50 s (three panels and three dial presses did not fit 45 s at the reading speed assumed).
 
 ### Calm pause 2 (C2-01, budget 1:00)
 
 | Step (tier) | Sees | Does | Completes when | Panel says (intent) | Term | Facts | s | Skip | Comfort |
 |---|---|---|---|---|---|---|---|---|---|
-| C2-01 (MAIN) | The shutters close. Behind them the scene changes to the hospital view and to a lower magnification | Rests. After 45 s "continue" appears; aim + trigger | `elapsed >= 45 s && select(UI_Continue)` | "The ambulance is on its way. Rest your eyes. Say to yourself in one sentence: why did the blood stop?" Then: "Next you will see the whole artery, as doctors do: a different magnification." Reason: a self-explanation prompt at a segment boundary; the scale change happens while nothing is visible, and is announced | - | - | 60 | As C1-01 | RC-13; RC-10: the scale change is hidden by the shutters, never shown as a zoom |
+| C2-01 (MAIN) | The cockpit glass turns opaque by a fade. Behind it the scene changes to the treatment room and to a lower magnification | Rests. After 45 s "continue" appears; aim + trigger | `elapsed >= 45 s && select(UI_Continue)` | "The ambulance is on its way. Rest your eyes. Say to yourself in one sentence: why did the blood stop?" Then: "Next you will see the whole artery, as doctors do: a different magnification." Reason: a self-explanation prompt at a segment boundary; the scale change happens while nothing is visible, and is announced | - | - | 60 | As C1-01 | RC-13; RC-10, UI-10, UI-13: the change of scale happens while the glass is fully opaque, never as a zoom, and without a sound of its own |
 
 ### Scene 4 - Tube, balloon, mesh tube (budget 5:00)
 
@@ -411,28 +528,34 @@ Label strip: magnification `[FACT: FN-36 magnification of Scene 4 and its scale 
 magnification from Scenes 1-3: single cells are too small to see here"; time "steps shown shortened:
 `[FACT: FN-39 real inflation time]`"; thinning "not applicable".
 
-Place: the same cockpit frame, now in a quiet treatment room. In front: an X-ray-style screen of the heart's arteries,
-and below it a still model of the blocked piece of artery cut lengthwise, in which the wire, balloon and mesh tube
-appear. Nothing flows around the student. The three instrument names are PROVISIONAL (Q-31): until the human reviewers
+Place: the same cockpit frame, now in a quiet treatment room. In the world window, side by side and both still: an
+X-ray-style screen of the heart's arteries (on a second shell 1.75 m from the eye, UI-41) and a model of the blocked
+piece of artery cut lengthwise, 1.0 m or more from the eye, in which the wire, balloon and mesh tube appear; the one in
+use is outlined (G-13, accepted by UI_RULES J.4). Nothing flows around the student.
+
+Layout: task steps S4-01, S4-03 to S4-06; read steps S4-02, S4-07, S4-08, the last page of S4-06. Control slot: the
+hold buttons "advance" and "inflate", the buttons "deflate", "withdraw", "contrast". Read-out slot: the pressure gauge
+(S4-04, S4-05). The patient monitor shows a beating needle and no flow until S4-06. The three instrument names are PROVISIONAL (Q-31): until the human reviewers
 decide, panels use descriptive phrases (`[TERM: thin flexible tube]`, `[TERM: small balloon]`,
 `[TERM: metal mesh tube]`).
 
 | Step (tier) | Sees | Does | Completes when | Panel says (intent) | Term | Facts | s | Skip | Comfort |
 |---|---|---|---|---|---|---|---|---|---|
-| S4-01 (MAIN) | The X-ray-style screen: the arteries of the heart filled with contrast; one of them stops short | aim + trigger on the place where the artery stops | `select(UI_Angio_Block)`. Another place: "the blood still gets through there", try again | "New magnification: `[FACT: FN-36]`. This is how doctors see the arteries. Where is the block?" Reason: says the scale change out loud; checks LO1 (the student finds the artery of Scene 0 again) | `[TERM: X-ray picture of the arteries]` | `[FACT: FN-36]`, `[FACT: FN-04]` | 25 | Marks the block | Still screen at 1.25-1.75 m |
-| S4-02 (DEEPEN) | A body outline with three marked places: chest, neck, wrist | choose (P4a) | `predict(P4a)` | "The tube must reach the heart. Where does it enter the body?" After the choice: "Through the artery at the wrist - where you count your pulse." Reason: a surprise that connects to something every student has done (pulse counting, Б7.2е; «Биологи IX» p. 50) | `[TERM: catheter]` (PROVISIONAL) | `[FACT: FN-37 entry at the wrist artery and the route to the heart]` | 25 | Shows the route | A route line on a diagram; no picture of a puncture (R4 Q11) |
-| S4-03 (SHORT) | The route on the body outline, then the X-ray screen with two forks | hold "advance" to move the wire along the route; at each fork aim + trigger on a branch (left or right opening; then front branch or side branch) | `wire_at(UI_Angio_Block)`. A wrong branch: the wire slides back to the fork with one line saying where that branch goes | "Push the wire to the block. Choose the branch." Reason: the student uses LO1 under their own control; a wrong turn costs nothing but shows more anatomy. Recorded: wrong turns (count), never the time | `[TERM: guide wire]` | `[FACT: FN-37 branch anatomy for the two choices]`, `[FACT: FN-38 wire and tube diameters against the artery]` | 60 | Puts the wire at the block | The wire moves at one fixed speed while the trigger is held: no reward for speed, no arm movement at all. Short route: one fork only (45 s) |
-| S4-04 (SHORT) | The model: the wire through the clot, a folded balloon on it; a pressure gauge with a marked band | hold "inflate" until the needle is in the band and keep it there for 3 s; then aim + trigger on "deflate" | `gauge_in_band >= 3 s && select(UI_Deflate)`. The gauge cannot pass the top of the band | "Inflate the balloon: `[FACT: FN-39 pressure range]`." While held: "For these seconds the artery is completely closed." Reason: force made visible: the deposit and clot are pressed into the wall, not removed | `[TERM: balloon]` (PROVISIONAL) | `[FACT: FN-39 balloon pressure, real inflation time, artery blocked during inflation]` | 40 | Shows the channel pressed open | Slow, small motion on a still model at arm's length or more |
-| S4-05 (SHORT) | A second balloon with the mesh tube folded on it, in place | hold "inflate" until the mesh tube is open against the wall; aim + trigger on "withdraw" | `stent_open && select(UI_Withdraw)` | "Now the mesh tube. It stays and holds the channel open." Reason: the student sees why a balloon alone is not the end. Whether this is one inflation or two is for biomedical review (open question G-09) | `[TERM: stent]` (PROVISIONAL) | `[FACT: FN-40 the stent: size, what it does, order of balloon and stent]` | 35 | Shows the mesh tube in place | As S4-04 |
-| S4-06 (SHORT) | The X-ray screen and the heart diagram | aim + trigger on "contrast": the artery fills to its tip; the flow sound returns; the diagram shows the muscle that was saved and the part that became scar | `select(UI_Contrast)` | "Blood reaches the tip again." Then: "Saved muscle. And scar: dead heart muscle does not grow back." Reason: the honest ending (he lives, with a scar). The scar is slightly larger if the student first chose "wait" in S3-06: the decision, not hand speed, carries "time is muscle" (open question G-07) | `[TERM: scar]` | `[FACT: FN-41 goal of treatment: prompt flow to the tip; flow in the small vessels is not guaranteed]`, `[FACT: FN-42 dead muscle becomes scar]` | 30 | Shows the reopened artery and the diagram | Diagram on a screen (RC-16) |
-| S4-07 (MAIN) | The model cut across at the mesh tube; three answers: yes, it was taken out; no, it is still in the wall; it dissolved | choose (P4b), then aim + trigger on "look": the cut shows the deposit pressed flat behind the mesh, still there; the map marks other places in his arteries | `predict(P4b) && select(UI_Look_Wall)` | "The channel is open. Is the deposit gone?" After: "It is still in the wall, and in other places too. What could have slowed it thirty years ago?" Reason: guards against "a stent cures it"; turns the student back to prevention, the second half of Б9.2и | - | `[FACT: FN-42 what the treatment does not do: the deposit stays; other deposits remain]` | 25 | Shows the cut and the closing question | Still model |
+| S4-01 (MAIN) | The X-ray-style screen: the arteries of the heart filled with contrast; one of them stops short | aim + trigger on the place where the artery stops | `select(UI_Angio_Block)`. Another place: "the blood still gets through there", try again | "New magnification: `[FACT: FN-36]`. This is how doctors see the arteries. Where is the block?" Reason: says the scale change out loud; checks LO1 (the student finds the artery of Scene 0 again) | `[TERM: X-ray picture of the arteries]` | `[FACT: FN-36]`, `[FACT: FN-04]` | 25 | Marks the block | Still screen on the second shell at 1.75 m (UI-41) |
+| S4-02 (DEEPEN) | A full panel (card layout) with three picture cards of a body outline, each with one place marked: chest, neck, wrist | choose (P4a) | `predict(P4a)` | "The tube must reach the heart. Where does it enter the body?" After the choice: "Through the artery at the wrist - where you count your pulse." Reason: a surprise that connects to something every student has done (pulse counting, Б7.2е; «Биологи IX» p. 50) | `[TERM: catheter]` (PROVISIONAL) | `[FACT: FN-37 entry at the wrist artery and the route to the heart]` | 25 | Shows the route | A route line on a diagram; no picture of a puncture (R4 Q11) |
+| S4-03 (SHORT) | The X-ray screen: first a small body outline with the route from the wrist, then the arteries of the heart with two forks | hold "advance" (control slot) to move the wire, in three stretches of at most 5 s each (to the heart, to the second fork, to the block); at each fork aim + trigger on a branch on the screen (left or right opening; then front branch or side branch) | `wire_at(UI_Angio_Block)`. Released: the wire stays where it is. A wrong branch: the wire slides back to the fork with one line saying where that branch goes | "Push the wire to the block. Choose the branch." Reason: the student uses LO1 under their own control; a wrong turn costs nothing but shows more anatomy. Recorded: wrong turns (count), never the time | `[TERM: guide wire]` | `[FACT: FN-37 branch anatomy for the two choices]`, `[FACT: FN-38 wire and tube diameters against the artery]` | 60 | Puts the wire at the block | The wire moves at one fixed speed while the trigger is held: no reward for speed, no arm movement; the ray may wander during the hold (UI-67). Short route: one fork only (45 s). The first-use sentence for the wire needs a page of its own before the task if it does not fit the 2-line caption (review, section 3) |
+| S4-04 (SHORT) | The model: the wire through the clot, a folded balloon on it; the pressure gauge in the read-out slot, with a marked band | hold "inflate" (control slot): the needle reaches the band within 2 s; keep it there for 3 s, counted by three drawn ticks; then aim + trigger on "deflate" | `gauge_in_band >= 3 s && select(UI_Deflate)`. The gauge cannot pass the top of the band. Released early: the needle falls back; the ticks already earned stay | "Inflate the balloon: `[FACT: FN-39 pressure range]`." While held: "For these seconds the artery is completely closed." Reason: force made visible: the deposit and clot are pressed into the wall, not removed | `[TERM: balloon]` (PROVISIONAL) | `[FACT: FN-39 balloon pressure, real inflation time, artery blocked during inflation]` | 35 | Shows the channel pressed open | Slow, small motion on a still model 1.0 m or more away. The longest hold of the lesson: 5 s (UI-67); DC-UI-09 asks whether that is tiring. No pressure value with a unit is shown until the glossary has the notation |
+| S4-05 (SHORT) | A second balloon with the mesh tube folded on it, in place | hold "inflate" (at most 4 s) until the mesh tube is open against the wall; aim + trigger on "withdraw" | `stent_open && select(UI_Withdraw)`. Released early: the mesh tube stays as far open as it is (behaviour for biomedical review) | "Now the mesh tube. It stays and holds the channel open." Reason: the student sees why a balloon alone is not the end. Whether this is one inflation or two is for biomedical review (open question G-09) | `[TERM: stent]` (PROVISIONAL) | `[FACT: FN-40 the stent: size, what it does, order of balloon and stent]` | 30 | Shows the mesh tube in place | As S4-04 |
+| S4-06 (SHORT) | The X-ray screen and the patient monitor; then a figure page with the heart diagram | aim + trigger on "contrast": the artery fills to its tip; the flow bar of the monitor rises and the flow sound returns over about 3 s. Then "next": the diagram shows the muscle that was saved and the part that became scar | `select(UI_Contrast) && select(UI_Next)` | Caption: "Blood reaches the tip again." Figure page: "Saved muscle. And scar: dead heart muscle does not grow back." Reason: the honest ending (he lives, with a scar). The scar is slightly larger if the student first chose "wait" in S3-06: the decision, not hand speed, carries "time is muscle" (open question G-07) | `[TERM: scar]` | `[FACT: FN-41 goal of treatment: prompt flow to the tip; flow in the small vessels is not guaranteed]`, `[FACT: FN-42 dead muscle becomes scar]` | 30 | Shows the reopened artery and the diagram | A diagram (RC-16), hatched with a legend (X-11). The loudest moment of the lesson is reached by a 3 s ramp, not by a hit; no fanfare, because the next page says "and scar" |
+| S4-07 (MAIN) | A question panel with three answers: yes, it was taken out; no, it is still in the wall; it dissolved. Then a figure page: the model cut across at the mesh tube | choose (P4b), then "look": the cut shows the deposit pressed flat behind the mesh, still there; the map marks other places in his arteries | `predict(P4b) && select(UI_Look_Wall)` | "The channel is open. Is the deposit gone?" After: "It is still in the wall, and in other places too. What could have slowed it thirty years ago?" Reason: guards against "a stent cures it"; turns the student back to prevention, the second half of Б9.2и | - | `[FACT: FN-42 what the treatment does not do: the deposit stays; other deposits remain]` | 25 | Shows the cut and the closing question | Still model |
 | S4-08 (MAIN) | The log page for Scene 4 | choose the word, "save to log" | `recap(S4) && select(UI_Log_Save)` | Takeaway: the balloon and mesh tube reopen the channel; they do not remove the deposit or bring back dead muscle. | - | `[FACT: FN-42]` | 20 | Saves the sentence | Still panel |
-| S4-09 (EXTRA) | An inset on the console: one strut of the mesh tube on the wall at the magnification of Scenes 1-3, with red cells beside it | aim + trigger on the inset to open it, again to close | `inset_opened && inset_closed` | "Back to cell scale for a moment: one wire of the mesh is as thick as `[FACT: FN-40]` red cells." Reason: reconnects the two magnifications | - | `[FACT: FN-40 strut thickness in red-cell diameters]` | 20 | Not offered | A still inset on a screen; no change of the whole view |
+| S4-09 (EXTRA) | A figure page: one strut of the mesh tube on the wall at the magnification of Scenes 1-3, with red cells beside it | aim + trigger on "look closer" to open it, "back" to close | `inset_opened && inset_closed` | "Back to cell scale for a moment: one wire of the mesh is as thick as `[FACT: FN-40]` red cells." Reason: reconnects the two magnifications | - | `[FACT: FN-40 strut thickness in red-cell diameters]` | 20 | Not offered | A still inset on a screen; no change of the whole view |
 
 Predict-then-test in Scene 4: P4a (where the tube enters), committed and tested in S4-02; P4b (is the deposit gone),
 committed and tested in S4-07. Recorded: both options and the number of wrong branches in S4-03.
 
-Scene 4 total: 260 s of 300 s (SHORT 165, MAIN 70, DEEPEN 25; EXTRA not counted).
+Scene 4 total: 250 s of 300 s (SHORT 155, MAIN 70, DEEPEN 25; EXTRA not counted). Changed: S4-04 40 to 35 s and
+S4-05 35 to 30 s (the holds are now at most 5 s and 4 s).
 
 ### Scene 5 - Debrief in the headset (budget 2:00)
 
@@ -446,7 +569,7 @@ Label strip: hidden; the treatment room is still.
 | S5-01 (MAIN) | Four picture cards in mixed order: fat inside the wall; soft core under a thin cap; crack with platelets; clot blocking the channel | aim + trigger on the cards in the order of the story (first, second, third, fourth) | `order_complete`. A wrong order: the two swapped cards are outlined, the student taps again | "Put the story in order." Reason: retrieval of the whole chain (LO3 + LO4) in under a minute. Recorded: the first order given | - | - | 40 | Shows the right order | Still cards, 3 degrees or more each |
 | S5-02 (MAIN) | A new case as one line of text and three answers | choose | `choose(UI_Case_*)` | "Another person, 50: crushing chest pain, cold sweat. What do you do first?" (call `[FACT: FN-35]`; give water and let them rest; wait an hour). Reason: transfer of LO5 to a case that is not the patient of the story. Recorded: the first choice | - | `[FACT: FN-34 warning signs]`, `[FACT: FN-35]` | 25 | Shows the answer | - |
 | S5-03 (MAIN) | Four risk factors as cards | choose (P5) | `predict(P5)` | "Which of these is most common among adults in Mongolia? Your worksheet has the real numbers." Reason: a prediction made in the headset and tested on paper, with real data: it carries the student from the story to criterion level IV. No statistic is shown in VR (Q-34) | - | `[FACT: FN-43 Mongolian statistics for the worksheet]` (worksheet only) | 20 | Records "no prediction" | - |
-| S5-04 (SHORT) | The medic's log: the four takeaway sentences (Scenes 1-4), the predictions "you predicted / you saw", the cells scanned, a "what we simplified" card (thinning, slow motion, enlarged fat particles, two magnifications), and a six-character log code | Writes the log code on the worksheet (after the headset is off, from the last screen, which stays up), then aim + trigger on "finish" | `select(UI_Finish)` | "Your log. Predictions are guesses - scientists check theirs the same way." Then: "Take off the headset slowly." Reason: the student sees progress (the log) and the limits of the model (the simplification card); the code links the anonymous log to the worksheet for the pilot (part E) | `[TERM: medic's log]` | - | 25 | Goes to the finish panel | Still panel; "finish" ends the session cleanly |
+| S5-04 (SHORT) | The medic's log. Page 1 (figure page): drawn marks for the four lines saved, the predictions made and the kinds of cell identified, and the log code - six digits in two groups of three. Further pages, optional ("next"): the four takeaway sentences; "you predicted / you saw" for each prediction; "what we simplified" (thinning, slow motion and time-lapse, enlarged fat particles and threads, two magnifications, the lamp, added colours, sizes the artist had to estimate, sounds made by the computer) | Reads page 1, then aim + trigger on "finish", which is on every page. Nothing is written or copied while the headset is on | `select(UI_Finish)` | "Your log. Predictions are guesses - scientists check theirs the same way." Then: "Take off the headset slowly." Reason: the student sees progress (the log) and the limits of the model (the simplification pages). The demo route and students who are ahead open the further pages; every simplification was also labelled where it was in view | `[TERM: medic's log]` | `[FACT: FN-51 the approved list of simplifications, one line each]` | 25 | Goes to the finish panel | Still panel. "Finish" ends the session cleanly: the sound fades before the headset comes off, and the next person who puts the headset on is asked "continue / new student" (F.3). The student does NOT copy the code: with the headset off nobody sees a screen (ruling on UI_RULES J.7 item 10; E.2) |
 
 Predict-then-test in Scene 5: P5 (the commonest risk factor), committed in S5-03, tested on the worksheet graph task.
 The log of S5-04 is the test of all earlier predictions shown together.
@@ -462,7 +585,7 @@ and arms; a score that can be failed leaves the slowest student stuck when the b
   and is never shown to the student or used in feedback.
 - The student's progress display is the medic's log: one line per scene saved (4 lines), predictions made (up to 8),
   cells identified (up to 4 kinds). It counts what was done, not how fast or how right.
-- Every task ends: by the student's action, by the hint ladder, or by "Skip step". None has a fail state.
+- Every task ends by the student's action; the hint ladder leads towards it and "Skip step" is always there. None has a fail state.
 - Mistakes are written neutrally ("first choice: ...") and are answered with what to look for, never with a penalty.
 
 ### D.1 The scanner and the classification task (S1-02 to S1-05, used again in S3-03 and S3-04)
@@ -472,7 +595,7 @@ and arms; a score that can be failed leaves the slowest student stuck when the b
 | Rules | Aim, press: the nearest cell in the aim cone becomes a still copy on the scan plate. Three name buttons appear (two outline cards in stain mode). Choose the name. |
 | Success | The right name is chosen for a red cell, a platelet and a white cell, and the stained white cell is matched to its nucleus outline (a DEEPEN step). |
 | Medic's log | Kinds identified (red cell, platelet, white cell, type of white cell); for each, the first name chosen; whether the search arrow was needed for the white cell. |
-| A struggling student | The aim cone forgives imprecise aiming; the hint ladder outlines a suitable cell after 30 s; the arrow ends the white-cell search; after two wrong names the wrong buttons dim. Worst case about 45 s per cell; "Skip step" puts the cell on the plate. |
+| A struggling student | The aim cone forgives imprecise aiming; hint 2 outlines a suitable cell; the arrow (hint 1) ends the white-cell search; after two wrong names the wrong buttons dim. Worst case about 75 s per cell now that the hints wait for the reading allowance (rule 2); "Skip step" (two presses) puts the cell on the plate. |
 | Why it teaches | Identification by shape and size is exactly the blood-cell criterion at level I, and the student does it on moving, life-like cells instead of a labelled drawing. The rare white cell makes the count ratio an experience. Stain mode states honestly that white-cell types cannot be told apart from outside, and ties the lesson to the stained slide of grade 7. Scanning returns in Scene 3, where the same tool shows what has changed (the platelet's shape), so the tool is an instrument of comparison, not a collecting game. |
 | What was cut from the concept and why | "Scan 5 red cells, 2 platelets, 1 white cell": repetition without new information; one of each is enough to learn the tool, and the ratio is taught by the search and the label instead. |
 
@@ -494,7 +617,7 @@ and arms; a score that can be failed leaves the slowest student stuck when the b
 | Rules | The student "is" one white cell that has stuck to the lining over the fatty streak. Press to go into the wall. Press on a fat droplet to swallow it; four droplets. Each swallow makes the cell larger and yellower and the next swallow slower (longer animation, lower sound). Then press "leave the wall": the cell does not move. New fat keeps arriving; more white cells follow. |
 | Success | Four droplets swallowed and "leave" tried. The task cannot be lost: being stuck is the intended ending. |
 | Medic's log | Droplets swallowed (0-4); that "leave" was tried; the takeaway line. |
-| A struggling student | Droplets are large still targets in front; after 15 s the next one is named, after 30 s it pulses. Worst case about 90 s; "Skip step" plays it in 6 s with the same ending. |
+| A struggling student | Droplets are large still targets in front; hint 1 names the next one, hint 2 makes it pulse (rule 2). Worst case about 2 minutes; "Skip step" (two presses) plays it in 6 s with the same ending. |
 | Why it teaches | The rule of the game is the rule of the disease: doing the helpful thing is what builds the deposit, and the slowing is felt in the controls. It answers the textbook's simpler sentence (a white cell follows the cholesterol into the wall) with a mechanism the student has performed, and it gives the word «фагоцитоз» of criterion level III an action. It removes blame: the body, not the patient, is doing this. |
 | Limits stated to the student | One cell stands for a very large number; the droplets are drawn larger than life (label); the scene does not say the white cell "causes" the deposit - fat in the wall comes first (S2-03). |
 
@@ -513,7 +636,7 @@ and arms; a score that can be failed leaves the slowest student stuck when the b
 
 | | |
 |---|---|
-| Rules | Hold to advance the wire at a fixed speed; choose a branch at two forks; hold to inflate into a marked pressure band; hold to open the mesh tube; press to inject contrast. |
+| Rules | Hold to advance the wire at a fixed speed; choose a branch at two forks; hold to inflate into a marked pressure band; hold to open the mesh tube; press to inject contrast. No hold is longer than 5 s; each step row says what a release keeps; "tap instead of hold" exists (UI-67). |
 | Success | The wire reaches the block, the balloon is held in the band for 3 s, the mesh tube is open, the artery fills to its tip. |
 | Medic's log | Wrong branches (count); the steps done; the takeaway line; the predictions P4a and P4b. |
 | A struggling student | A wrong branch slides the wire back to the fork and names where that branch leads; after two wrong tries the right branch is outlined. The gauge cannot overshoot. Worst case about 4 minutes for the whole scene; every step can be skipped. |
@@ -563,18 +686,33 @@ until "new student" is pressed on the launch panel or the teacher clears it.
 | Logged | Form | Used for |
 |---|---|---|
 | Route (full, short, demo, single scene), build id | text | Reading the other numbers correctly |
-| Per step: offered or not offered; completed, skipped or not reached; seconds from step start to completion; whether hint 1 and hint 2 were shown | one row per step id | Timing per scene against part H; finding the steps where students get stuck |
+| Per step: offered or not offered; completed, skipped or not reached; active seconds from step start to completion (calm view, menu and time off the head excluded, UI-88); which hints were shown | one row per step id | Timing per scene against part H; finding the steps where students get stuck |
 | Predictions P0, P1, P2, P3, P3b, P4a, P4b, P5 (and P1x, P2x if offered) | the option chosen | Formative: what the class believed before each scene |
 | Classification: first name chosen for each cell; search arrow used | per cell kind | Which cell is confused with which |
 | Scene 2: droplets swallowed; cards switched. Scene 3: first choice between calling and waiting. Scene 4: wrong branches | counts and options | Discussion after the lesson |
-| Comfort: fit check answer; number of calm-view uses and their total duration; headset-off pauses; the 28- and 30-minute limits reached | counts and seconds | The teacher sees who needed the calm view twice (R4: that student finishes on the cast screen); the pilot's comfort record |
+| Comfort: fit check answer; number of calm-view uses and their total duration; headset-off pauses; the 28- and 30-minute limits reached | counts and seconds | The app only counts (uses shorter than 3 s separately, as probable slips, UI-88) and never ends a lesson because of them; the teacher decides (F.4). The pilot's comfort record |
 | NOT logged or shown | - | Whether the diagram version of Scene 3 was chosen (kept only as session state, so the student's choice stays private); any free text; any voice; any wall-clock time; anything typed |
 
-How the teacher reads it: the medic's log screen at the end of Scene 5 (the student's view), and a "teacher summary"
-page opened from the launch panel by a long press on a small corner target (one screen: route, steps done, predictions,
-calm-view uses). For the pilot: the six-character log code on the medic's log encodes the predictions and the
-calm-view count; the student copies it onto the worksheet, so paper answers and headset choices can be matched without
-the app ever knowing who the student is (open question G-06).
+How the teacher reads it: the medic's log at the end of Scene 5 (the student's view), and the teacher page, opened in
+any scene by a 3 s press on the small mark at the left end of the control bar (UI-55, UI-92): route, steps done,
+predictions, calm-view uses, minutes of headset time, the presets.
+
+The log code. The first draft said that the student copies a six-character code "after the headset is off, from the
+last screen, which stays up". That cannot work: with the headset off nobody sees a screen, and the session is hidden.
+Ruling (UI_RULES J.7 item 10; G-06):
+
+- The code is six DIGITS in two groups of three (digits also keep the Cyrillic rule), shown on page 1 of the log and on
+  the 30-minute panel (UI-28). It encodes the predictions, the first choice between calling and waiting, and the number
+  of calm-view uses.
+- The STUDENT never copies it, neither with the headset on (writing blind, a controller in the hand) nor "lifted"
+  (the default UI_RULES took; thirty students peering under a headset is not a classroom procedure).
+- The link to the paper is made on paper: every headset carries a number sticker; after taking the headset off the
+  student writes that number, and in a station round the round (1, 2, 3), on the worksheet.
+- The teacher page keeps the codes of the last six students of that headset in order, through "new student". In the
+  pilot an adult copies them onto the sheets after the lesson (about 20 s per headset). Outside the pilot no link is
+  made: class-level numbers only.
+- The app still knows no name and no time of day. Asked of UI_RULES in the review (LD-20): the list of six codes on
+  the teacher page, kept through "new student" (UI-92, UI-97).
 
 ### E.3 How a pilot would show a learning gain
 
@@ -596,33 +734,66 @@ the app ever knowing who the student is (open question G-06).
 
 ## F. Teacher controls and safety
 
-### F.1 Always on screen
+### F.1 Always on screen (UI_RULES part D)
 
-- "Back to menu" and "Skip step" sit at one fixed place on the cockpit console in every scene and every step, with
-  targets at least 4 degrees high (RU-11), reachable by ray with either hand and with the mouse in desktop mode, never
-  over the task. "Back to menu" asks for one confirming press, so a slip does not end a scene. The menu offers
-  "continue where you were", "start this scene again", the list of scenes, the three routes (full, short, demo) and
-  "new student" (clears the log).
-- The calm-view control (RC-12) is at one fixed place and on one controller button, the same in every scene.
-- The label strip (magnification, time mode, thinning, exaggerations).
-- A "state line" at the edge of the console, for the cast screen: step id, minutes of headset time, calm-view uses
-  (for example `S2-04 | 14 min | calm 0`). The teacher who casts a headset sees at a glance where that student is.
+- The control bar, at one fixed place below the panel in every scene, step and state: "Back to menu", "Calm view",
+  "Skip step". Targets of 15 x 4.5 degrees, reachable by the ray of either hand and by the mouse, never covered. A
+  control without meaning in the current state is dimmed, not removed (UI-50).
+- "Back to menu": one press opens the menu and pauses the lesson; nothing is lost, and the first item is "continue
+  where you were". The student's menu holds: continue; start this scene again; the list of scenes; recentre; sound
+  (normal / quiet / off) and heartbeat (sound / monitor only) - the ruling on SQ-12; tap instead of hold. "Start this
+  scene again" and a jump to another scene ask for one confirming press (UI-51). The routes are presets, not menu
+  items (UI-91). "New student" is NOT in the student's menu `[CONFLICT UI-51]`: it is on the launch panel and on the
+  teacher page only. Reason: it erases the student's predictions and log, on which the "you predicted / you saw"
+  protocol and the formative record depend, and one confirming press does not stop a curious 14-year-old in the middle
+  of a lesson. Fallback: as UI-51, with the loss accepted.
+- "Skip step": two presses (rule 3).
+- The calm view: the bar target and any thumb button, the same in every scene (UI-21).
+- The label strip (rule 9) and, at its right end, drawn pips for the scenes and steps done: no digits, no clock, no
+  score (UI-53).
+- The state line for the cast screen: digits only, no minutes, no letters (UI-54). This removes the contradiction of
+  the first draft between "no timer on screen" (part D) and a state line with minutes. Format proposed: the scene
+  digit and two step digits, a space, the number of calm-view uses: `204 1` = step S2-04, one calm view. The calm
+  pauses are `199` (after Scene 1) and `399` (after Scene 3). Minutes of headset time are on the teacher page only.
+- The teacher mark: a small drawn square at the left end of the control bar; a 3 s press opens the teacher page in
+  any scene and on the launch panel (UI-55).
 
 ### F.2 What the teacher can do, and how
 
-This build has no server and makes no network request (weak school network; no personal data). A teacher therefore
-cannot press a button that reaches thirty headsets. The fixed rule "the teacher can skip remotely" (`UI_RULES.md`,
-concept section 6) cannot be met as written without a network relay; this is open question G-01. The design below
-gives the teacher the same powers by other means.
+This build has no server and makes no network request (weak school network; no personal data). A teacher cannot press
+a button that reaches thirty headsets, and nothing in the app, the teacher guide or the worksheet says so (UI-90; G-01
+closed: remote control is impossible without a server, and a relay would be a separate later decision, UI-94). The
+teacher has three means: presets before the lesson, spoken commands of at most three presses, and the teacher page on
+each headset.
 
-| Teacher wants to | Before the lesson (on each headset, "teacher summary" page of the launch panel) | During the lesson |
+Presets (UI-91) are set for a whole class by the lesson link itself (one QR code presets every headset) or on one
+headset on its teacher page. Parameter names proposed by this document (the answer to UI_RULES J.7 item 8; Latin
+letters, never shown on screen; a value outside its range is ignored, never raised; the names of the dev parameters
+stay reserved):
+
+| Parameter | Values | Default | Meaning |
+|---|---|---|---|
+| `route` | `full`, `short`, `demo` | `full` | B.1, B.2, B.4 |
+| `scene` | `0` to `5` | `0` | Start at this scene (the second lesson of a split; a single-scene visit) |
+| `s3` | `play`, `diagram`, `skip` | `play` | Scene 3 for everyone who opens this link. For ONE student the diagram is set on that headset's teacher page, never by a link |
+| `pause` | `60`, `45`, `0` | `60` | Length of the two calm pauses in seconds |
+| `last`, `stop` | minutes, at most 28 and 30 | `28`, `30` | The wrap-up mark and the hard stop; they can only be lowered (UI-28) |
+| `tap` | `1` | off | Tap instead of hold |
+| `sound` | `normal`, `quiet`, `off` | `normal` | SQ-12 |
+| `beat` | `sound`, `monitor` | `sound` | Heartbeat as a sound, or on the monitor only (SQ-12) |
+| `ask` | seconds | `600`; `30` on the short route | Time off the head after which the next wearer is asked "continue / new student" (F.3) |
+
+Two requests go with the presets (review LD-18): the launch panel shows the presets in force, so that a preset left
+over from yesterday's class is seen before the lesson starts; and a link without parameters means the defaults.
+
+| Teacher wants to | Before the lesson | During the lesson |
 |---|---|---|
-| Choose the route | Full / short / demo; pause length (60 s, 45 s, 0) | - |
-| Skip Scene 3 for the class | Set "Scene 3: skip" (the bridge panel S3-90 is shown instead) | Says "menu, Scene 4": two presses per student; Scene 4 opens with the bridge panel S3-90 |
-| Give ONE student the diagram version of Scene 3 without singling them out | Set "Scene 3: diagram" on that student's headset | Nothing: the student can also choose it alone in S3-01, and the choice is not shown on the cast screen |
-| Pause everyone | - | Says "calm view": every student presses the control rehearsed in S0-03; the step timers stop. To go on: "calm view off" |
-| Start a given scene | - | Says "menu, Scene N" |
-| Move a stuck student on | - | Says "press Skip step", or presses it with the student's controller |
+| Choose the route, the pause length, the limits | Preset by link or teacher page | - |
+| Skip Scene 3 for the class | `s3=skip` (the bridge panel S3-90 is shown instead) | Says "menu, Scene 4": three presses per student (menu, scene, confirm); Scene 4 opens with the bridge panel S3-90 |
+| Give ONE student the diagram version of Scene 3 without singling them out | Teacher page of that student's headset | Nothing: the student can also choose it alone in S3-01 or on the calm panel during Scene 3; the choice is not on the cast screen or in the log (UI-93) |
+| Pause everyone | - | Says "make your window dark": every student who still sees the artery presses a thumb button; progress is kept (rule 4). To go on: "open your window". The command names the state, not the button, because the button is a toggle: "press calm view" would open the window of a student who is already resting |
+| Start a given scene | `scene=N` | Says "menu, Scene N": three presses |
+| Move a stuck student on | - | Says "skip, twice", or does it with the student's controller |
 | See where a student is | - | Casts that headset: the state line shows the step |
 | Stop one student | - | The student takes the headset off; the app pauses by itself (F.3) |
 
@@ -633,18 +804,25 @@ gives the teacher the same powers by other means.
   counter and all motion, and saves the lesson state locally.
 - When the headset is put on again: a still "welcome back" panel in the calm view; one press on "continue" restarts
   the CURRENT step from its beginning (steps already completed stay completed; a prediction already made stays
-  locked). Nothing completes while the headset is off.
+  locked). Nothing completes while the headset is off (UI-96). This differs on purpose from the calm view, which
+  resumes in place: a headset that was off has usually been off for a while.
 - If the session ended, the launch panel shows "continue where you were" first and "new student" second.
-- After more than 10 minutes off, the launch panel asks which of the two is meant, so the next student in a station
-  round does not inherit a log.
-- Time with the headset off does not count towards the 30 minutes.
+- After more than the `ask` time off the head (10 minutes; 30 s on the short route, where the next student of a
+  station round puts the same headset on within a minute or two), after "finish", and after every page load, the panel
+  asks "continue where you were" or "new student" with neither pre-selected (UI-98), so the next student does not
+  inherit a log. The 10 minutes of the first draft alone would have handed every station student the log of the one
+  before.
+- Time with the headset off does not count towards the 30 minutes. Time in the calm view, in the menu and in a pause
+  called by the teacher does (UI-26).
 
 ### F.4 Comfort and health rules that the lesson design enforces
 
-- Seated, cockpit frame fixed (RC-01); every scale change is a fade or happens behind closed shutters (RC-10).
+- Seated, cockpit frame fixed (RC-01); every scale change is a fade of the world outside the glass or happens behind the opaque glass (RC-10, UI-08, UI-13); no vignette (UI-29).
 - Flow on screen for at most 10 minutes between calm pauses; headset time 28 minutes planned, 30 the hard limit (B.1).
-- The calm view is taught before any flow (S0-03). A student who used it twice, or who reports nausea, headache or
-  blurred sight, finishes on the cast screen; nobody is made to continue (R4 Q6).
+- The calm view is taught before any flow (S0-03). The app only counts its uses and never ends a lesson because of
+  them: it cannot tell a slip of the thumb or the teacher's class pause from a symptom (UI-24). The teacher decides: a
+  student who reports nausea, headache or blurred sight, or who goes to the calm view a second time on their own,
+  finishes on the cast screen; nobody is made to continue (R4 Q6).
 - The fit check comes first (S0-01); a student who cannot get a sharp picture follows on the cast screen (Q-24).
 - Nothing startles (RC-15); the patient is a diagram (RC-16).
 - Students under 13, or unfit on the day, follow on the cast screen or at station B (Q-23).
@@ -680,26 +858,34 @@ None of these is asked of the owner (D-008); each default stands until GATE 1 or
 
 | # | Question | Default taken in this document | Who or what settles it |
 |---|---|---|---|
-| G-01 | Remote teacher control (skip, pause, start a scene for all headsets) needs a network relay, which conflicts with "no network, no personal data, weak school Wi-Fi" | No remote control in the competition build: presets before the lesson, spoken commands, the calm view as "pause all" (F.2). `UI_RULES.md` should be reworded from "the teacher can skip remotely" to "the teacher can skip without touching the student's view" | main session and owner at GATE 1; R7 after its fact-check |
-| G-02 | How to show "real speed" in S1-01 without breaking the flow-speed limits | On the cockpit screen and in the hazed far stream only, about 3 s; never as sharp cells near the seat | device check DC-R4-01 |
-| G-03 | How a dial is turned | One press per mark (aim + trigger), because it works with one hand and is unmistakably deliberate; grip-and-turn as an equal alternative if `xr-interaction-engineer` finds it reliable | xr-interaction-engineer; device check |
-| G-04 | Where the calm-view control lives | A fixed cockpit button low in the centre AND one controller button, the same in every scene | xr-interaction-engineer; DC-R4-08 |
+| G-01 | Remote teacher control (skip, pause, start a scene for all headsets) | CLOSED (UI-90, UI-94): impossible without a server, not in this build, and no text may promise it. Presets by the lesson link or the teacher page, spoken commands of at most three presses, the calm view as "pause all" (F.2) | settled; a networked relay would be a separate later decision of the owner |
+| G-02 | How to show "real speed" in S1-01 without breaking the flow-speed limits | CLOSED by UI-05: on a screen no wider than 15 degrees, at most 3 s; in the world at most a hazed shimmer beyond 5 m, never streaks or sharp cells | device check DC-R4-01 decides whether the shimmer stays |
+| G-03 | How a dial is turned | CLOSED by UI-68: one press per mark anywhere on the dial face; no backward step; no grip-and-turn in the first build | device check DC-UI-05 |
+| G-04 | Where the calm-view control lives | CLOSED by UI-21: the middle target of the control bar and ANY face button of either controller, the same in every scene | DC-UI-06 (accidental presses), DC-UI-11 (whether the browser delivers the buttons) |
 | G-05 | When the pre-questions are answered | At the end of the lesson before (5 minutes), together with the content notice. Fallback: in the 80-minute version, minutes 0-10 | teacher, pilot |
-| G-06 | Linking the anonymous headset log to the paper worksheet | A six-character log code that the student copies; no names in the app. Fallback: no link, class-level numbers only | owner at GATE 1 (privacy); R7 |
+| G-06 | Linking the anonymous headset log to the paper worksheet | RULED (E.2; UI_RULES J.7 item 10): six digits; the student never copies the code; headset number and round are written on paper; the teacher page keeps the last six codes and an adult copies them in the pilot. Fallback: no link, class-level numbers only | owner at GATE 1 (privacy); xr-interaction-engineer for UI-92 and UI-97 (review LD-20) |
 | G-07 | Should the size of the scar in S4-06 depend on the student's choice in S3-06 (call or wait)? | Yes, two authored sizes, both with survival, one kind sentence, labelled as an illustration. Fallback if reviewers find it hurtful: one fixed ending | biomedical-content-expert and the human teacher (sensitivity) |
 | G-08 | The life-path model in S2-07 has no sourced size for any single risk factor | Directions only, labelled "the direction is real, the size is an illustration"; cards without a FACTS row for their direction are removed; heredity is a locked card | biomedical-content-expert (FACTS) |
 | G-09 | Balloon and mesh tube: one inflation or two? | Two steps (S4-04 opens the channel, S4-05 places the mesh tube), because each then carries one idea | biomedical-content-expert, physician reviewer |
 | G-10 | White-cell types in stain mode | Two outline cards with the textbook's words (the particle-eater and the lymphocyte); the scientific names appear only as second labels marked as extension (Q-32) | biomedical-content-expert; teacher review |
-| G-11 | Can a student skip a calm pause? | Yes: "Skip step" stays available (hard rule) and logs `pause_skipped`; "continue" appears after 45 s; the teacher asks the class to stay in the pause. The RC-13 value of 60 s is a target, not enforced | pilot (DC-R4-09) |
-| G-12 | Hint delays | Text hint after 15 s, outline and pulse after 30 s, in every step | lesson-designer in `UI_RULES.md`; pilot |
-| G-13 | The Scene 4 view | A still cut-open model of the artery below an X-ray-style screen, at one lower magnification stated on the label strip; one optional cell-scale inset (S4-09) | cell-lookdev-artist, xr-interaction-engineer; FACTS for the magnification |
+| G-11 | Can a student skip a calm pause? | CLOSED by UI-25: yes; "Skip step" stays available and logs `pause_skipped`; "continue" appears after 45 s; the pause length is a preset (60, 45, 0). A calm toggle during a pause changes nothing (review LD-14) | pilot (DC-R4-09) |
+| G-12 | Hint delays | CLOSED by UI-86 and UI-48: hints 15 s, 30 s and 60 s after a reading allowance of 2 s plus 1 s per 10 characters. Open: what that does to the slack (H.3; review LD-09) | pilot: the per-step seconds of the log replace the formula |
+| G-13 | The Scene 4 view | ACCEPTED by UI_RULES J.4: an X-ray-style screen on a second shell at 1.75 m beside a still cut-open model 1.0 m or more away, at one lower magnification stated on the label strip; one optional cell-scale figure page (S4-09) | cell-lookdev-artist; FACTS for the magnification |
 | G-14 | A jury that does not read Mongolian | The app stays Mongolian; a printed one-page English gloss of the demo route and English subtitles in the capture video | owner, when the competition is known |
-| G-15 | The true-density moment (S1-07) depends on rendering headroom | Kept as a DEEPEN step with time stopped; if the instance sweep shows no headroom, a still picture on the cockpit screen replaces it | device (instance sweep, Q-08) |
+| G-15 | The true-density moment (S1-07) depends on rendering headroom | Kept as a DEEPEN step with time stopped; if the instance sweep shows no headroom, a still picture on a figure page replaces it | device (instance sweep, Q-08) |
 | G-16 | The contracted clot (S3-08) | EXTRA, off until biomedical review approves it, shown without any duration | biomedical-content-expert (Q-11) |
 | G-17 | Names for things the Mongolian sources do not name: "foam cell", "fibrous cap", "plaque" as one word, the three instruments | Descriptive phrases from the textbooks until GLOSSARY releases a term (Scene 2 wording note; Scene 4 place note) | human reviewers (Q-31); GLOSSARY |
 | G-18 | Grade 8 classes | The same build; the teacher guide lists LO1 and LO2 as revision outcomes and the rest as enrichment, and claims no grade 8 code | teacher guide (Q-29) |
-| G-19 | Pace-keeper thresholds (30 s ahead for EXTRA, 90 s behind for dropping DEEPEN steps) and the 28- and 30-minute limits | As written; all are settings the teacher summary page can change | pilot |
+| G-19 | Pace-keeper thresholds (30 s ahead for EXTRA, 90 s behind for dropping DEEPEN steps) and the 28- and 30-minute marks | As written; all are presets. The two time marks can only be lowered (UI-28). What happens at the 28-minute mark is G-24 | pilot |
 | G-20 | The patient's name and age on the patient card | Kept from the concept (Q-04); the card shows no habit and no judgement | owner at GATE 1 |
+| G-21 | The patient monitor as a third, fixed, read-only instrument `[CONFLICT UI-46]` | Kept (conventions, "Where things are"). Fallback: it shares the read-out slot in S0-04, S0-06, S1-01, S3-05 and S4-06 and is absent elsewhere | xr-interaction-engineer with lesson-designer; cell-lookdev-artist for the look; review LD-02 |
+| G-22 | The figure page `[CONFLICT UI-34]`, used by S0-01 (help pages), S0-03, S0-04, S1-07 (fallback picture), S2-05, S2-06, S2-07, S2-09, S3-91, S4-06, S4-07, S4-09, S5-04 | Kept. Fallback: the picture is cut into picture cards | xr-interaction-engineer; review LD-01 |
+| G-23 | After a calm view, does an interrupted animation go on from the middle or play again? `[CONFLICT UI-22]` | It plays again from its start, the tear of S3-03 from its cue; everything else resumes in place (rule 4) | xr-interaction-engineer; review LD-13; DC-UI-06 |
+| G-24 | What happens at the 28-minute mark `[CONFLICT UI-27]` | A one-press notice and the wrap-up (the call question if it was not reached, then the log) instead of a standing "last scene" label | xr-interaction-engineer; review LD-16; pilot |
+| G-25 | Where "new student" lives `[CONFLICT UI-51]` | On the launch panel and the teacher page, not in the student's menu (F.1); asked by the app after `ask` seconds off the head and after "finish" (F.3) | xr-interaction-engineer; review LD-12, LD-19 |
+| G-26 | Names of the link presets (UI_RULES J.7 item 8) | The table in F.2 | xr-interaction-engineer; quest-render-engineer (the offline cache must serve the page whatever the query) |
+| G-27 | Mongolian wording against the character budgets of UI-34 | Picture cards where 26 characters are too few; dial marks as pictures or digits; short forms proposed in the review, section 3; a first-use sentence gets a page of its own where it does not fit a caption | biomedical-content-expert (SCRIPT; short forms in GLOSSARY); `audit:text-fits` on SCRIPT rows with the real font |
+| G-28 | Heartbeat and monitor in the calm states (UI_RULES J.7 item 12; SOUND_LIST C.9 keeps a quiet heartbeat) | Silent heartbeat and a still needle in the calm view and in both pauses; the room tone stays (rule 4) | sound-designer, xr-interaction-engineer |
 
 ## H. Step count and time check
 
@@ -710,22 +896,25 @@ readers, a second try, a hint. EXTRA steps, the bridge S2-90 and the variants S3
 
 | Scene | Steps counted (SHORT / MAIN / DEEPEN) | EXTRA steps | Target s | Budget s (time plan B.1) | Slack s | Over budget? |
 |---|---|---|---|---|---|---|
-| 0 Lobby and fit check | 6 (3 / 3 / 0) | 0 | 220 | 240 | 20 | no |
+| 0 Lobby and fit check | 6 (3 / 3 / 0) | 0 | 225 | 240 | 15 | no |
 | 1 Healthy flow | 8 (5 / 1 / 2) | 1 (40 s) | 240 | 300 | 60 | no |
 | Calm pause 1 | 1 (0 / 1 / 0) | 0 | 60 | 60 | 0 | no |
 | 2 The deposit over decades | 8 (0 / 8 / 0) | 1 (45 s) | 290 | 360 | 70 | no |
-| 3 From crack to clot | 7 (5 / 1 / 1) | 1 (25 s) | 200 | 240 | 40 | no |
+| 3 From crack to clot | 7 (5 / 1 / 1) | 1 (25 s) | 205 | 240 | 35 | no |
 | Calm pause 2 | 1 (0 / 1 / 0) | 0 | 60 | 60 | 0 | no |
-| 4 Tube, balloon, mesh tube | 8 (4 / 3 / 1) | 1 (20 s) | 260 | 300 | 40 | no |
+| 4 Tube, balloon, mesh tube | 8 (4 / 3 / 1) | 1 (20 s) | 250 | 300 | 50 | no |
 | 5 Debrief | 4 (1 / 3 / 0) | 0 | 110 | 120 | 10 | no |
 | Total | 43 (18 / 21 / 4) | 4 (130 s) | 1,440 = 24 min | 1,680 = 28 min | 240 = 4 min | no |
 
+- Re-added after the revision of 2026-12-03. Eight step targets changed (S0-04 +5, S2-02 +5, S2-04 -5, S2-06 +5,
+  S2-07 -5, S3-06 +5, S4-04 -5, S4-05 -5); the scene sums moved by +5, 0, 0, +5, -10; the total is again 1,440 s. No
+  step id was added, retired or renumbered.
 - Headset time: 28 minutes planned, 30 the limit: 2 minutes of margin on top of the 4 minutes of slack inside the
   scenes. With every EXTRA step (the 80-minute version) the targets come to 26 min 10 s.
 - Class time: 3 + 28 + 9 = 40 minutes. The class part after the headset is only 9 minutes; this is the tightest place
   of the plan (see H.3).
-- Short route: 575 s of SHORT steps = 9 min 35 s on the head (S0-01 counted at 30 s because the headset is already
-  adjusted, S4-03 at 45 s with one fork, plus S2-90), inside a 12-minute station round.
+- Short route: 570 s of SHORT steps = 9 min 30 s on the head (S0-01 counted at 30 s because the headset is already
+  adjusted, S4-03 at 45 s with one fork, plus S2-90): 95 + 145 + 15 + 150 + 140 + 25. Inside a 12-minute station round.
 - Jury demo: 300 s, 16 steps touched, most of them in a shortened form with preset states (B.4). The demo is the
   least certain timing in this document: it assumes a presenter at the juror's side. If a rehearsal runs over, S1-07 and
   S4-01 leave the demo first.
@@ -757,8 +946,15 @@ In this order; each line says what is lost.
 - Thirty students putting on headsets in one minute (inside S0-01's 90 s) assumes the headsets were adjusted and the
   page opened before the lesson (idea from R7, not fact-checked). Without that preparation the full route does not fit.
 - Scene 2 has no step the pace keeper may drop, by design; it has the largest slack (70 s) instead.
-- Reading speed for Mongolian text in the headset at this size is not known; every target includes reading time
-  estimated from the 45 x 3 budget, to be checked with real strings (device check DC-005 and the pilot).
+- Reading speed for Mongolian text in the headset at this size is not known. The targets assume about 15 characters
+  per second (a design assumption); the hint timers of UI-48 allow 10 per second. Both are to be checked with real
+  strings (device check DC-UI-01 and the pilot).
+- The hint ladder is now slow by design (rule 2): hint 1 comes 21 to 31 s after a panel appears, hint 2 at 36 to 46 s,
+  and "Skip step" is outlined at 66 to 76 s. In 21 of the 43 steps the whole target is 25 s or less, so the first hint
+  arrives after the time the step was given. A student who waits for the skip outline in four steps has used the
+  240 s of slack. The pace keeper absorbs part of this (120 s of DEEPEN steps); the rest is review finding LD-09.
+- The Mongolian wordings of the glossary do not fit several label budgets (rule 5; G-27). Until SCRIPT exists and is
+  measured with the real font, every "fits the panel" in part C is a claim about the English intent only.
 
 ### H.4 Placeholder index
 
@@ -772,8 +968,8 @@ Facts that FACTS.md must supply (FN = this document's need id; the steps that us
 | FN-04 | What the coronary arteries do; the named artery and the part of the heart it feeds | S0-04, S4-01, Q1 |
 | FN-05 | Slow-motion factor near the seat (provisional, Q-14) and how long one heartbeat lasts at that factor | S1-01, label strip |
 | FN-06 | Real flow speed in this artery and what it becomes at the main magnification | S1-01 |
-| FN-07 | The left coronary artery fills mainly while the heart relaxes (for the gauge and the sound) | Scene 1 label strip |
-| FN-08 | Thinning factor (1 of N red cells drawn) and how far one can see into whole blood | S1-07, label strip |
+| FN-07 | The left coronary artery fills mainly while the heart relaxes (for the flow bar of the monitor and the sound; the sentence itself is teacher-guide text) | S1-01 (monitor), teacher guide |
+| FN-08 | Thinning factor (1 of N red cells drawn) and how far one can see into whole blood. The art bible draws a different thinning at each distance (its question J.4): the label needs ONE number that is true wherever single cells can be told apart, or the approved wording if it differs | S1-07, label strip |
 | FN-09 | Count ratio red cells : platelets : white cells | S1-02, S1-04, S1-09, Q2 |
 | FN-10 | Red cell: shape, no nucleus, job; colour of one cell against the colour of blood (waits for the expert's ruling) | S1-02, Q2 |
 | FN-11 | Platelet: size, resting shape, job | S1-03, Q2 |
@@ -800,7 +996,7 @@ Facts that FACTS.md must supply (FN = this document's need id; the steps that us
 | FN-32 | Contracted clot and many-sided red cells (no time course) | S3-08 |
 | FN-33 | Heart-muscle injury timeline: when death begins, how long it spreads, inner layer first | LO4, S3-06, Q4 |
 | FN-34 | Warning signs of a heart attack; the cost of delay | S3-06, S5-02, Q5 |
-| FN-35 | The emergency number, with a source | S3-06, S3-90, S5-02, Q5, LO5 |
+| FN-35 | The emergency number, with a source. One changeable string (rule 12): "103" today per research report R9; re-checked in the week before every release | S3-06, S3-90, S5-02, the wrap-up, Q5, LO5 |
 | FN-36 | Magnification of Scene 4 and its scale bar | S4-01, label strip |
 | FN-37 | Entry at the wrist artery, the route to the heart, the branch anatomy for the two forks | S4-02, S4-03 |
 | FN-38 | Wire and tube diameters against the artery | S4-03 |
@@ -810,8 +1006,13 @@ Facts that FACTS.md must supply (FN = this document's need id; the steps that us
 | FN-42 | What treatment does not do: the deposit stays, other deposits remain, dead muscle becomes scar | S4-06, S4-07, S4-08, optional paper item |
 | FN-43 | Mongolian statistics with year and source (worksheet and teacher guide only) | S5-03 (worksheet), level IV task, F.5 |
 | FN-44 | Textbook statements the lesson does not repeat, each with its replacement (for the teacher guide) | F.4 |
-| FN-45 | Heart rate used for the sound and the gauge | S1-01 |
-| FN-46 | Magnification of the cross-section map in Scene 2 | Scene 2 label strip |
+| FN-45 | Heart rate used for the sound and the monitor needle; one value for the whole lesson | S0-04, S1-01, every step with the monitor |
+| FN-46 | Magnification of the cross-section map in Scene 2 | The map's frame (digits), S2-01 |
+| FN-47 | The two heart sounds: where each falls in the beat at the rate of FN-45, and which is longer, lower or louder (SOUND_LIST FN-A1) | Sound and monitor needle only; no student text |
+| FN-48 | Whether the patient's heart rate or rhythm changes during the blockage and after reopening, and whether "the heart goes on beating while the artery is blocked" may be shown and said (SOUND_LIST FN-A2) | S3-05, S3-06, S4-06 (monitor, sound); teacher guide |
+| FN-49 | Whether blood passing the narrowed channel makes a sound, and from what narrowing (SOUND_LIST FN-A3) | Sound only (Scene 2, Scene 3); default: no such sound |
+| FN-50 | The sentence "the sounds are made by the computer, not recorded in a body; nobody can hear blood from inside an artery" (SOUND_LIST FN-A4) | S5-04 (simplification pages), teacher guide |
+| FN-51 | The approved list of what the lesson enlarges, thins, slows, speeds up, tints, cuts open, estimates and leaves out, one line each (ART_BIBLE register X-01 to X-14; part I.4) | S5-04 (simplification pages), teacher guide |
 
 Terms that GLOSSARY.md must supply:
 
@@ -822,6 +1023,138 @@ Terms that GLOSSARY.md must supply:
 | PROVISIONAL until the human reviewers decide (Q-31) | plaque (one word); endothelium; catheter; stent; balloon |
 | No Mongolian source found | foam cell; guide wire; scar (of heart muscle); X-ray picture of the arteries; tracer |
 | Descriptive stand-ins for Scene 4 | thin flexible tube; small balloon; metal mesh tube |
-| Interface words | calm view; slow motion; medic's log; skip step; back to menu; continue; save to log; hint; prediction ("you predicted / you saw"); new student; finish; the names of the dial marks (stopped, real speed, replay) |
+| Interface words | calm view; slow motion; medic's log; skip step; back to menu; continue; save to log; hint; prediction ("you predicted / you saw"); new student; finish; next; back; the names of the dial marks (stopped, real speed, slow motion, replay), said in captions only |
+| Interface words added by the revision | short forms of the three control-bar names (10 characters at most); "press again" (the armed skip); "written to your log"; "a guess"; "raise your hand"; "welcome back"; the wrap-up notice; "continue as a diagram"; the teacher's two spoken commands ("make your window dark", "open your window"); the names of the menu settings (sound, heartbeat, tap instead of hold, recentre) |
+
+### H.5 Reviews received and owed
+
+| Reviewer | State | What |
+|---|---|---|
+| xr-interaction-engineer | RECEIVED (UI_RULES part J.4, 23 rows) and applied in this revision, part I.1 | OWED: a second look at this revision, above all the five `[CONFLICT ...]` items (G-21 to G-25) and the preset names (G-26) |
+| sound-designer | RECEIVED (SOUND_LIST H.5 and SQ-01, SQ-04, SQ-12, SQ-16, SQ-18, SQ-19), ruled in part I.3 | OWED: SOUND_LIST table B.3 against the changed steps (S0-01, S0-04, S0-06, S1-01, S1-07, C1-01, C2-01, S3-05, S4-06, the calm view, the menu, the two-press skip) |
+| cell-lookdev-artist | RECEIVED (ART_BIBLE register X-01 to X-14 and its four questions), ruled in part I.4 | OWED: ART_BIBLE D.14 (no shutters, nothing to read on the sill or console, the monitor, the scale rod without text) |
+| biomedical-content-expert | OWED | Every "panel says" intent; the binding of FN-01 to FN-51 to FACTS rows; G-07, G-08, G-09, G-10, G-16; the slide card of S1-05; what a released stent hold keeps (S4-05); FN-48 before any word about the heart beating on |
+| qa-verifier | OWED | That every completion condition is machine-checkable (six changed: S0-01, S2-05, S2-06, S2-07, S3-05, S4-06); the arithmetic of H.1; that no step id moved |
+| Human reviewers (teacher, physician) | OWED (Q-31) | The provisional terms; the short interface words of G-27; sensitivity of G-07 |
+
+## I. Rulings on the other drafts (revision of 2026-12-03)
+
+### I.1 UI_RULES part J.4, row by row
+
+"Accepted" = this document now says what the UI rule says.
+
+| J.4 row (first-draft line) | Ruling | Where |
+|---|---|---|
+| Dial: whole face, press only (49; G-03) | Accepted | Input vocabulary; G-03 |
+| Hold: ray free, 0.3 s grace, at most 5 s (50) | Accepted; each hold row now says what a release keeps | Input vocabulary; S1-07, S4-03, S4-04, S4-05 |
+| Scan cone numbers (51) | Accepted | Input vocabulary |
+| Nothing to read or press on the near console (54-55; 353; 601) | Accepted; "console" and "cockpit screen" replaced by the zones, the two slots and the figure page | "Where things are"; every scene's Layout line |
+| Hint timers after a reading allowance; third hint (61-62; G-12) | Accepted, with a finding on the slack (LD-09) | Rule 2; H.3 |
+| Skip: two presses. The menu is the confirmation (63-65; 603) | Accepted | Rule 3; F.1 |
+| Calm view resumes in place (66-67) | Accepted, with one exception `[CONFLICT UI-22]` | Rule 4; G-23 |
+| Captions: 2 lines and a hint line (68-69) | Accepted | Rule 5; column guide of part C |
+| Label strip: one note at a time (80-81) | Accepted; the order of notes is set here | Rule 9; I.4 |
+| Fit check by a three-digit number (275) | Accepted | S0-01 |
+| The writing hand decides the dial slot (276) | Accepted | S0-02 |
+| The glass fades to opaque; no shutters (277; 323; 403) | Accepted | Rule 4; S0-03, C1-01, C2-01, S3-91, B.1, F.4 |
+| Ray targets at 1.0 m or more (278; 425) | Accepted | S0-04, Scene 4 place, S4-04 |
+| The real-speed moment restricted (303; G-02) | Accepted | S1-01; G-02 |
+| The log code (449) | Ruled differently from the default UI_RULES took: digits yes, copying by the student no | E.2; S5-04; G-06 |
+| "No timer on screen" against the state line (461-462; 608-609) | Accepted: digits only, no minutes | F.1 |
+| Teacher long press in every scene (574) | Accepted | E.2; F.1 |
+| Routes are presets, not menu items (604-605) | Accepted, and extended to "new student" `[CONFLICT UI-51]` | F.1; F.2; B.4 |
+| All four face buttons for the calm view (606; G-04) | Accepted | Input vocabulary; S0-03 |
+| "Menu, Scene 4" is three presses (621) | Accepted | F.2 |
+| Calm-view uses are only logged (646-647) | Accepted | F.4; E.2 |
+| The time marks can only be lowered (166-168; G-19) | Accepted; the behaviour at 28 minutes is `[CONFLICT UI-27]` | B.1; pace keeper; G-19, G-24 |
+| The X-ray screen and the model (G-13) | Accepted as UI_RULES accepted it | Scene 4 place |
+
+### I.2 The three questions UI_RULES J.7 addresses to this document
+
+- Item 8 (preset names): the table in F.2. The offline cache must serve the page whatever the query (quest-render-engineer).
+- Item 9 (does "resume in place" hold for every step type?): yes for every step STATE - read steps, dial steps, scans,
+  holds (ended as a release, with the progress the row names). Not for an authored animation that was cut in the
+  middle: it plays again from its start, the tear from its cue (rule 4, `[CONFLICT UI-22]`). No step restarts.
+- Item 10 (the log code): E.2.
+
+### I.3 SOUND_LIST: the open questions and requests addressed here
+
+| Question | Ruling | Consequence for the sound list |
+|---|---|---|
+| SQ-01 heartbeat in the lobby from S0-04, although "nothing moves in Scene 0" | YES, from page 1 of S0-04, when the patient card and the patient monitor appear (on routes without S0-04: from S0-06). The sentence in Scene 0 now reads "nothing moves in the world; the monitor needle is the only moving thing". Reason: the student meets the beat at life size and real time, which makes the later two-clocks statement easy | The sound is anchored on the monitor, not on the heart model: the model is a still model and does not beat. S0-01 to S0-03 stay silent, so the calm view is rehearsed before any heartbeat |
+| SQ-04 heartbeat during time-lapse and replay | AGREED: silent while the age dial of Scene 2 runs; on, at real speed, during the replay of Scene 3 | No gauge tags in words: instruments carry no text (UI-43). The time field of the label strip names the mode; the monitor needle is still during a run and beats during the replay |
+| SQ-12 settings "sound: normal / quiet / off" and "heartbeat: sound / gauge only" | YES to both, in the student's menu (no reason asked, nothing logged) and as presets `sound`, `beat` (F.2). "Gauge only" is called "monitor only" | "New student" returns them to the presets |
+| SQ-16 the 4 s of quiet in S3-05 | KEPT: the quiet is the observation. "Next" is dimmed until it has passed; the hint timers wait; the step target stays 30 s (2 s press, 8 s fall and quiet, two caption pages) | 3 s in the demo, as proposed |
+| SQ-18 a line "Listen: the rush comes after the double beat" on the real-speed caption of S1-01 | NO. A 3 s event cannot carry a second sentence; one idea per caption (RU-15); "listen" fails with the sound off and in a room of open-ear headsets; FN-47 is not yet a fact | The statement lives in the flow bar of the monitor (it swells after each beat during the real-speed seconds) and in the teacher guide |
+| SQ-19 heartbeat gauge and flow gauge: one instrument or two? | ONE instrument, the patient monitor (`Cockpit_Monitor`), with two readings: a beating needle and a flow bar. `Cockpit_HeartGauge` and `Cockpit_FlowGauge` are its two parts. The channel bar of the Scene 2 map and the pressure gauge of Scene 4 are different things | Its fixed place is `[CONFLICT UI-46]`, G-21 |
+| H.5: the same press cue for both choices of S3-01 | AGREED | S3-01 |
+| H.5: the notes of A.3 | The two-clocks sentence is the slow-motion caption of S1-01 (not the label strip: 20 characters per field). The "sounds are made by the computer" line is on the simplification pages of S5-04 (FN-50). Gauge tags in words: none. The teacher-guide paragraph: teacher guide | - |
+| Fact needs FN-A1 to FN-A4 | Numbered FN-47 to FN-50 (H.4) | - |
+| Not asked, but changed by this revision | In every calm state the heartbeat is silent and the needle still (rule 4, G-28): proposed, for the sound-designer and xr-interaction-engineer to confirm. Leaving the calm view resumes in place (the cue text "back at the start of this step" no longer holds). "Back to menu" opens at once. Skip is two presses. A wrong fit-check card gets the neutral press cue. Hint 3 needs no sound | SOUND_LIST B.3, B.11, C.9 |
+
+### I.4 ART_BIBLE: the label register and the four questions
+
+Where each exaggeration of the register is stated. One note at a time on the strip (rule 9); nothing is stated in
+words on an instrument.
+
+| # | What | Stated where | Step |
+|---|---|---|---|
+| X-01 | The light is ours | Standing strip note of Scene 1 (lowest rank); simplification pages | from the last mark of S0-06; S5-04 |
+| X-02 | Thinned cell density | Strip field "thinning", Scenes 1-3; undone by hand in S1-07 | S1-07 |
+| X-03 | Slowed, time-lapse, replay | Strip field "time", Scenes 1-4; the two-clocks caption | S1-01, S2-03, S3-03 to S3-05 |
+| X-04 | Red tint of red cells (fallback palette only) | On the name panel of S1-02 and on the simplification pages; a strip note only when no other note is in force | S1-02 |
+| X-05 | Platelet excess measured in tubes | Strip note during the test | S1-06 |
+| X-06 | Stain colours, the flattened cell on the slide card | Strip note while the slide card is shown | S1-05 |
+| X-07 | Fat particles enlarged and coloured | Strip note while they are in view | S2-03 to S2-05 |
+| X-08 | Fibrin threads thicker than true | Strip note while they are in view | S3-04, S3-05 |
+| X-09 | Wall cut open, layers tinted | One callout on the cut-away ("cut open; colours added") | S2-01, S2-04 |
+| X-10 | Another magnification | Digits on the frame of the map and the caption of S2-01; in Scene 4 the strip field and the standing note | S2-01; Scene 4 |
+| X-11 | Heart-muscle states as a diagram | A drawn legend of the hatching, single words | S3-06, S4-06 |
+| X-12 | Sizes the artist had to estimate | One line on the simplification pages | S5-04 |
+| X-13 | Left out on purpose | Teacher guide (Q-12 and F.4 already send the glycocalyx line there); one summary line on the simplification pages | S5-04 |
+| X-14 | Contracted clot without a duration | Caption "much later", no number | S3-08 |
+
+The art bible's policy "the matching line is on the label strip while the object is in view" (B.5) cannot hold when two
+are in view; rule 9 gives the order, and FN-51 asks FACTS for the approved list.
+
+Its four questions to lesson-designer and xr-interaction-engineer (part J of the art bible), from the teaching side:
+
+1. The raised sill and a label strip along it: the label strip is a zone on the shell 1.25 m away, not a part of the
+   sill, which is too near to be read (UI-42). The engraved rule on the console edge may stay as a texture without
+   any text the student must read.
+2. The scale rod and the console rule as label hooks: the rod is kept as a still object without text (S0-06, last
+   mark); the strip's scale-bar field draws the same rod beside its value, so the picture links them. No plate on the
+   rod: it would be a second place for the same number.
+3. Shutters as the calm view: no. The glass fades to opaque (UI-13); nothing sweeps across the view. Shutters are no
+   longer part of the design in this document.
+4. The Scene 0 anchor through the fade: yes, with one change: the app does not know where the student looks, so the
+   anchor is a ringed dot at a fixed place in the still picture, which returns in the same direction as the hanging
+   red cell (S0-06).
+
+Also taken from the art bible: the slide card for stain mode (S1-05, waiting for the biomedical ruling); the white-cell
+count is not raised for the search (S1-04).
+
+### I.5 What changed in this revision, by step id
+
+- Conventions: input vocabulary rewritten; "Where things are" new; rules 2, 3, 4, 5, 6, 7, 8, 9 changed; rules 12
+  (emergency number) and 13 (no remote control) new; the wrap-up added to the pace keeper.
+- Scene 0: S0-01 (number match), S0-02 (control slot), S0-03 (glass, thumb button), S0-04 (two pages; monitor and
+  heartbeat start; 30 to 35 s), S0-05 (picture cards; "guess"), S0-06 (marks as pictures, ringed dot, scale rod, lock).
+- Scene 1: S1-01 (real speed restricted; two-clocks caption), S1-02, S1-04 (the arrow is hint 1), S1-05 (slide card),
+  S1-06 (picture cards), S1-07 (hold button). Unchanged: S1-03, S1-08, S1-09.
+- Pauses: C1-01, C2-01 (glass, silent heartbeat, the calm toggle does nothing).
+- Scene 2: S2-01 (callout), S2-02 (picture cards; 15 to 20 s), S2-03 (flow-hidden line), S2-04 (70 to 65 s), S2-05
+  (reveal as a figure page; ring of age 15; completion needs "next"), S2-06 (two pages; 20 to 25 s), S2-07 (cards in
+  the panel; 70 to 65 s), S2-09 (figure page). Unchanged: S2-08, S2-90.
+- Scene 3: S3-01 (same cue for both buttons), S3-02 (picture cards), S3-03 (calm view: replay from the cue; diagram
+  button), S3-05 (monitor; the quiet kept; completion needs "next"), S3-06 (three parts; 45 to 50 s; the number
+  string), S3-91 (third way in). Unchanged: S3-04, S3-07, S3-08, S3-90.
+- Scene 4: S4-01, S4-02 (picture cards), S4-03 (three stretches), S4-04 (hold defined; 40 to 35 s), S4-05 (35 to
+  30 s), S4-06 (figure page; completion needs "next"), S4-07, S4-09. Unchanged: S4-08.
+- Scene 5: S5-04 (pages; the code is not copied). Unchanged: S5-01, S5-02, S5-03.
+- Parts: B.1 (hard stops), B.2 (short route 9 min 30 s; hand-over), B.4 (demo by link; re-added), D (worst cases),
+  E.2 (log code), F.1 to F.4, G (G-01 to G-04, G-11, G-12 closed; G-06, G-13 ruled; G-21 to G-28 new), H.1, H.3, H.4
+  (FN-47 to FN-51), H.5 and part I new.
+- Step ids: none added, none retired, none renumbered.
 
 End of document.
