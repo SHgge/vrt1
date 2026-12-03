@@ -42,9 +42,12 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
       the still wall); flow-speed rules RC-05 / RC-06 are met at 10,000x and FAIL at 1,000x (slowest factor that passes:
       about 3,200x steady, about 7,800x with the diastolic peak) - this conflicts with R2's 1,000x and is new owner
       decision 9. R5 investigated (fa7304b); its fact-check was launched 2026-12-03, NOT done yet — commit: <hash>
-- [ ] 6 Batch 3: R7 investigated (54 claims, 9 from search extracts); independent fact-check launched 2026-12-03,
-      NOT done yet (it does not block Wave B) — commit: <hash>
-- [ ] 7 (R1-R4 and R6 decisions copied to BACKLOG Q-08..Q-34 with defaults, D-009; R5, R7 follow) Owner decisions raised by the reports copied to BACKLOG; summary for the owner; Wave B runs as T-004 (T-003 became the read-out tools task) — commit: <hash>
+- [x] 6 Batch 3: R7 investigated (e6da5c4) and FACT-CHECKED by an independent agent on 2026-12-03: 43 confirmed, 1 refuted
+      as worded (CL-21), 10 unverifiable (each covered by a device check; R7-DC-18..22 added, 22 rows in total). No
+      recommendation reversed. GitHub Pages headers measured on public sites (`max-age=600` on 200 responses). Presenter
+      view = primary jury picture; "works offline on the Quest" stays an inference until R7-DC-01 / 02 — commit: see
+      `docs(research): R7 fact-checked`
+- [ ] 7 (R1-R4 and R6 decisions copied to BACKLOG Q-08..Q-41 with defaults, D-009; R5 follows) Owner decisions raised by the reports copied to BACKLOG; summary for the owner; Wave B runs as T-004 (T-003 became the read-out tools task) — commit: <hash>
 
 ## Evidence
 

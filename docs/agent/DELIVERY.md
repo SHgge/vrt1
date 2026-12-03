@@ -38,7 +38,7 @@ it (`--allow-unrelated-histories`, keeping this project's `README.md`), so that 
 | 5 | On github.com: Settings -> Pages -> Source = "GitHub Actions". | owner | repository settings |
 | 6 | First release: the agent prepares `release/0-shell` from `dev` and pushes it; the owner creates `main` from it (github.com: branch selector -> type `main` -> "Create branch main from release/0-shell") and sets `main` as the default branch. Later releases: the owner merges `release/*` into `main`. | agent prepares, owner merges | `main` is owner-only |
 | 6b | Protect `main` on github.com: Settings -> Branches -> Add rule for `main` -> "Require a pull request before merging" and no force pushes. The local hook `guard-main.sh` only stops Claude Code; this rule stops every tool and person. | owner | repository settings |
-| 7 | Optional custom domain (for example a subdomain of octolearn.mn): one CNAME DNS record pointing to `<account>.github.io`, then the domain in Settings -> Pages. Never add a `CNAME` file before the DNS record resolves - that takes the site down. | owner + DNS admin | DNS access |
+| 7 | Optional custom domain (for example a subdomain of octolearn.mn): one CNAME DNS record pointing to `<account>.github.io`, then the domain in Settings -> Pages. With a GitHub Actions deployment a `CNAME` file in the repository is ignored and not needed (GitHub Docs, research R7 CL-24): the domain is set only in Settings -> Pages; HTTPS for a new domain can take up to an hour. Default (BACKLOG Q-36): no custom domain - changing the address later empties every headset's cache. | owner + DNS admin | DNS access |
 
 ## After the first release (agent work)
 

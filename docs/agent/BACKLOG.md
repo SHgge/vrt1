@@ -54,6 +54,13 @@ fact-checks return.
 | Q-32 | Cell names beyond the grade 9 textbook (R6-4) | Textbook word first, scientific name second and marked as an extension («нейтрофил», «моноцит», «макрофаг» from «Биологи XI») | teacher review |
 | Q-33 | Spelling (R6-5) | «ялтас» (with «тромбоцит» once), «холестерин», «артери», «хавхлаг» | teacher review |
 | Q-34 | Statistics for students and the parent note (R6-6, R6-7) | Statistics on the worksheet only, with year and source (the "safe to print" list of R6); parent note and Scene 3 opt-out recommended in the teacher guide | Phase 4 |
+| Q-35 | Offline layer (R7 D-a) | Yes: service worker with a Workbox precache, built in Phase 4 (touches src/, webpack, one build dependency); never called "offline-capable" before device checks R7-DC-01 / 02 pass | Phase 4; device |
+| Q-36 | Final address (R7 D-b) | Freeze `https://<account>.github.io/<repo>/`; no custom domain, no short link | first release (D-02) |
+| Q-37 | Developer Mode on one demo headset (R7 D-c) - needs the owner: an adult's verified Meta developer account on that headset, started weeks ahead | Recommended to the owner at GATE 1; the lesson works without it (it only enables the cable fallback and wired cast) | owner at GATE 1 |
+| Q-38 | Accounts on school headsets, demo network, filming permission (R7 D-d, D-h, D-i) | The school's / owner's matter; listed in the teacher guide and the demo checklist, no app work | Phase 4 |
+| Q-39 | Presenter mode (R7 D-e) | Yes: a desktop presenter view is the primary jury picture; any wireless cast is a rehearsed bonus | Phase 4 (plan), GATE 1 |
+| Q-40 | Medic's log for the teacher (R7 D-f) | On the headset and on paper only; no data leaves the device | - |
+| Q-41 | Controller model fallback (R7 D-g) | `generic-trigger` models and the dev chunk stay out of the headset precache | Phase 4 |
 
 ## Housekeeping and tooling
 
@@ -73,6 +80,8 @@ fact-checks return.
 | H-12 | P1 | Load the controller models before the session starts, so a network drop between page load and entering VR does not leave rays without models (QA T-001 observation) | xr-interaction-engineer | device (DC-013) | todo |
 | H-14 | P2 | Capture driver and service / shared workers (QA re-check N2): a page with a service worker never reaches `[SHOT_READY]`, a SharedWorker's request is not seen. Must be solved before D-04 (offline build) adds a service worker | qa-verifier | D-04 | todo |
 | H-15 | P1 | Session button edge cases (QA re-check observations): a refused session request shows the student nothing; a double click on exit starts a new session in the emulator | xr-interaction-engineer | phase:2 | todo |
+| H-16 | P0 | Shared origin with the sibling lesson on the same github.io account: never `localStorage.clear()`, "delete all caches" or "unregister all service workers"; prefix every storage key and cache name with the lesson id (R7 Q1.7b, fact-checked) | quest-render-engineer, lesson-designer | phase:2 | todo |
+| H-17 | P1 | Copy device checks R7-DC-01..22 and DC-R4-01 into DEVICE_CHECKS.md with the T-003 read-out steps | main session | none | todo |
 | H-13 | P2 | `guard-main.sh` only guards Claude Code and cannot resolve variables, aliases or scripts (8 documented cases); real protection is the GitHub branch rule (DELIVERY step 6b) | owner | user | todo |
 
 ## Delivery

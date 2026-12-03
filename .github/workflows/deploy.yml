@@ -12,9 +12,11 @@ permissions:
   pages: write
   id-token: write
 
+# One deployment at a time; a running deployment is never cancelled half way
+# (the same setting as GitHub's own Pages starter workflow; research R7, CL-25).
 concurrency:
   group: 'pages'
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:

@@ -39,7 +39,8 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
 - [ ] 5 ART_BIBLE.md (cell-lookdev-artist; needs FACTS) — commit: <hash>
 - [ ] 6 PERF_BUDGET.md per-scene allocations (quest-render-engineer; after T-003 step 1, values stay hypotheses until DC results) — commit: <hash>
 - [ ] 7 SOUND_LIST.md (sound-designer) and S1 flow-model note (hemodynamics-sim-engineer; needs FACTS) — commit: <hash>
-- [ ] 8 Main session: deploy.yml (`cancel-in-progress`, deploy-pages version) and DELIVERY step 7, after R7 is fact-checked — commit: <hash>
+- [x] 8 Main session: deploy.yml `cancel-in-progress: false` (the action versions v3 + v4 are a supported pair: no bump);
+      DELIVERY step 7 corrected (CNAME file is ignored with an Actions deployment) — commit: see `fix(delivery)`
 - [ ] 9 Wave C reviews (biomedical on art bible + sim note; render engineer on art bible cost; qa-verifier: every SCRIPT number
       has a FACTS row, every term a GLOSSARY row) — commit: <hash>
 - [ ] 10 CONCEPT.md section 2 corrected from the expert's list; BACKLOG / DECISIONS synced; GATE 1 summary; STOP — commit: <hash>

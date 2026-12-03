@@ -1,14 +1,14 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 13:28 +0800 | HEAD at update: cb7dd6a (+ this commit) | Branch: dev
+Updated: 2026-12-03 13:34 +0800 | HEAD at update: f7eda06 (+ this commit) | Branch: dev
 
 ## Now
 
 Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A is closing, Wave B has started. See docs/agent/PLAN.md.
 Active tasks (docs/agent/tasks/): T-002-phase1-research-wave-a.md (research, fact-checks), T-003-device-readout-tools.md
 (dev-only ?xrinfo=1 + report channel), T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents).
-Research reports (docs/research/): FACT-CHECKED: R1, R2, R3, R4, R6. Fact-check running (independent realism-researcher,
-REFUTE): R5-comparable-products.md, R7-classroom-delivery.md. Investigated, no verdicts, no agent running = relaunch.
+Research reports (docs/research/): FACT-CHECKED: R1, R2, R3, R4, R6, R7. Fact-check running (independent
+realism-researcher, REFUTE): R5-comparable-products.md. Investigated, no verdicts, no agent running = relaunch.
 Delegated/background, other:
 - biomedical-content-expert on T-004 step 1: writes docs/content/FACTS.md from R1 + R2 (only that file).
 - biomedical-content-expert (a second one) on T-004 step 2a: docs/content/GLOSSARY.md from R6 (only that file).
@@ -18,7 +18,7 @@ Delegated/background, other:
 
 ## Uncommitted work expected
 
-- docs/research/R5, R7, docs/content/*, docs/lesson/*, docs/reviews/qa-*-T-003.md while agents write. Commit documents with
+- docs/research/R5, docs/content/*, docs/lesson/*, docs/reviews/qa-*-T-003.md while agents write. Commit documents with
   `git add docs/research docs/agent docs/content docs/lesson docs/reviews`.
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
@@ -27,7 +27,7 @@ Delegated/background, other:
 1. As each fact-check returns: check the report's Status line, tick the T-002 step, commit. SCRIPT.md (T-004 step 2b)
    starts when FACTS, GLOSSARY and SCENES are all back; R4 is back, so UI_RULES (step 4) can start once the scene list exists; open conflict to settle in
    FACTS / SCENES: slow-motion factor near the seat (R2 says about 1,000x to follow a cell, R4 comfort rules need
-   about 3,200x or slower) - default until a headset test (DC-R4-01): 5,000x near the seat, steady flow; R7 unblocks the deploy.yml / DELIVERY fixes (step 8).
+   about 3,200x or slower) - default until a headset test (DC-R4-01): 5,000x near the seat, steady flow. Step 8 (deploy.yml, DELIVERY) is done.
 2. When FACTS.md is back: read it, commit, launch T-004 steps 3, 5, 7 in parallel (scene list, art bible, sound list, sim note).
 3. When the T-003 QA review returns: fix its findings, commit, add device-check rows to DEVICE_CHECKS.md, tell the owner
    the one URL to open on the Quest (https://<mac-ip>:8081/?xrinfo=1; then `bash tools/device-report.sh`).
