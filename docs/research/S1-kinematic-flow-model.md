@@ -785,9 +785,40 @@ The three forms (the budget's table; F1 and F2 are stages of its sweep):
 | Form | Shown when | What is drawn |
 |---|---|---|
 | Full shell | tier P100 (the default) - F1 held validly in DC-020 | the whole table round the seat: 1,238 red cells, 62 platelets, 2 white cells |
-| Reduced shell | tier P50 (the first fallback) - the planned form there since DC-020; also P100 if F1 ever fails | the part of the table inside the opening the cockpit shows (140 x 100 degrees = 3.21 steradians: 197 cells per steradian x 3.21 = 632 red cells, 32 platelets, 1 white cell) |
+| Reduced shell | tier P50 (the first fallback) - the planned form there since DC-020; also P100 if F1 ever fails | CHANGED for F-148 (below): the part of the table inside the cockpit opening PLUS a parallax margin of 12 degrees on every side (about 4.5 steradians: about 880 red cells, 44 platelets, 1 white cell). The first form, the opening alone (3.21 sr: 632 red cells, 32 platelets, 1 white cell), fails F-148 at its edges |
 | Picture | tier P25, and any tier whose shell stage fails. Since DC-020 (budget G.0b) the forms in force are: FULL shell at P100 (the default), REDUCED shell at P50, PICTURE at P25 | the FULL shell rendered once at boot to a texture and shown as a still picture in a figure page (UI_RULES UI-31, C.2a; up to 40 x 14.9 degrees), while the thinned working view stays where it is with time stopped. Its projection, field and scale foot: below |
 
+- Condition of FACTS F-148 (committed 2026-12-03) for every form: the red cells stand at TRUE density out to F-147's
+  sight distance, so that the wall really disappears; a reduced shell that leaves gaps to the wall fails. How each
+  form meets it, and what that needs:
+  - Depth (all forms). The table runs from 0.75 to 1.11 m from E: 0.36 m = 3.04 mean free paths (0.1185 m, F-147), so
+    1 - exp( -3.04 ) = 95% of sight lines end on a cell inside the shell - F-147's "essentially completely after about
+    36 cm". The other 5% do not reach the wall either: while a shell form shows, the wall and the flowing meshes are not
+    submitted, and those lines end on the dark red haze backdrop, which stands for more blood (F-147, "the haze stands
+    for the rest"). No sight line inside the shell's solid angle can show the wall.
+  - Full shell (P100). The whole half shell round the seat covers every direction into the lumen: met.
+  - Reduced shell (P50). As first specified - exactly the 140 x 100 degree opening - it FAILS at its edges: a head
+    that moves 0.15 m (the movement every UI audit allows) sees past the edge of the nearest layer by atan( 0.15 /
+    0.75 ) = 11.3 degrees, into directions with no cells, and the cell mass shows its own edge (read as "a clump", not
+    "blood all round"). It MEETS the condition with a parallax margin of 12 degrees on every side of the opening (164 x
+    124 degrees; about 4.5 sr by the same per-steradian count, 197 x 4.5 = about 880 red cells; at most the 1,238 of
+    the full shell). Cost by the budget's own scaling (85.2 k per eye for 632 cells): about 119 k per eye, so the step
+    is about 44.5 + 119 = 164 k per eye instead of 130 k. Simpler alternative for `quest-render-engineer`: the shell
+    step submits no flowing cells, so its cost does not depend on the tier, and the FULL shell (212 k per eye) fits the
+    P50 ceiling (215 k per eye): showing the full shell at P50 as well meets F-148 with no new subset. Either way the
+    first reduced form (632 cells) is withdrawn.
+  - Picture (P25). It is the full shell rendered from E (D.7 guarantee 5): every direction of its 140 x 52 degree field
+    runs through the full depth; its edges are the frame of a picture, not gaps. Met. (P25's ceiling, 150 k per eye,
+    holds neither shell with margin.)
+  - The near dissolve of UI_RULES UI-07 must NOT thin the shell. UI-07 fades cells between 1.0 and 0.75 m from the
+    live head; applied to the shell it would fade every cell from 0.75 to 1.0 m from E, two thirds of the depth, and
+    open gaps (1 - exp( -0.11 / 0.1185 ) = 60% blocked instead of 95%). The shell is STILL (time stopped), and RC-09 and
+    UI-07 concern cells that move towards the head. Default of this note, to be confirmed by `xr-interaction-engineer`
+    in UI-07 and judged in DC-R4-01 / L-2: in a shell form the dissolve acts only on cells nearer than 0.5 m to the
+    live head (a stereo comfort floor, design choice); a head that leans up to 0.25 m towards the shell then keeps the
+    full 0.36 m of depth.
+  - Audit A-17 checks it: from E and from E moved 0.15 m in six directions, the share of sight lines inside the
+    cockpit opening that end on a cell within 1.11 m is at least 0.93, and none ends on `Artery_Wall*`.
 - The shell forms are their OWN two instanced meshes (the full-detail and the medium red-cell geometry), filled at boot
   from the table and ordered near to far, so that the nearest cells are drawn first and hide the rest. This replaces
   two statements of the first draft: the re-use of the flowing instances (no population buffer is written after the
@@ -799,7 +830,8 @@ The three forms (the budget's table; F1 and F2 are stages of its sweep):
   2. Density: 625 red cells per m^3 of scene (F-014) inside the shell, platelets 1 per 20 red cells and white cells
      1 per 714 (F-015), sizes and shapes as D.6. It is never a "denser thinned view" (for example N = 20).
   3. Depth at least 0.36 m everywhere in the solid angle shown, so that the wall disappears behind the first layers
-     (F-147).
+     (F-147), for a head at E and for a head moved up to 0.15 m (the parallax margin of the reduced shell and the
+     dissolve rule above: F-148's condition).
   4. Nothing in it moves: time is stopped (dG = 0), the gauge needle and the heartbeat stop with it (SCENES S1-07).
      This holds in the PICTURE form too (SCENES fourth revision, I.8 C.6): while the picture is shown the thinned
      working view behind it is stopped (dG = 0) and the monitor shows its PAUSED drawing; time resumes only when the
@@ -1682,7 +1714,7 @@ are headset checks and stay "unverified" until a device result exists (AGENTS.md
 | A-14 | Scene 3 order, clocks and flow | order tear, capture, shape change, pale mass, threads, red cells, occlusion; exactly one clock label active at a time and it changes before the shape change; a capture stops within 2 ms x K; captured platelets never leave their lane before they stop; no clot before 1 min of clot time; closed share 0.30 at 7.6 min and 1 at 17 min; q = 1 until the diameter narrowing reaches 80% (clot time 13.8 min) and 0 at occlusion (17 min), a fall of 4.1 s shown +/- 0.3 s; at occlusion every free cell has speed 0; tear at least 3 m from the eye and cue at least 2 s before; the replay label equals the computed factor; S3-05: stage 12.0 s, "next" live 18 s after the press, and 4 s after a calm view left during the quiet; the tether label is on screen while a tether is drawn | F-101, F-103, F-107, F-154; RC-15 |
 | A-15 | Scene 4 | q = 0 while the balloon is up; flow indicator = "not measured yet" (not 0) from the first deflation to the contrast run; plaque area before and after the stent equal within 1%; lumen after = healthy area within 2%; flow indicator ends at grade 3; contrast front at 13.9 cm/s x q; the strip never shows "real time" | F-042, F-123, F-127, F-155 |
 | A-16 | Budget | instances per level at most the ceilings of the tier in force; CPU-moved instances at most 50 / 100 / 300 / 0; no write to a GPU population buffer after the build; `updateSim` p95 under its line (on the Mac a trend only); no heap growth over 60 s | `docs/agent/PERF_BUDGET.md` D.3 |
-| A-17 | True-density step (review SH-01) | in Scene 1 a true-density form exists at every tier and on every route (full shell, reduced shell or picture; never none) and is the form the budget's rule gives; in the shell 625 +/- 2% red cells per m^3, red : platelets = 20 +/- 1; depth at least 0.36 m over the solid angle shown; dG = 0 while it shows (also behind the picture form, monitor PAUSED); the picture is rendered from the same table in the angle-proportional projection of D.7 and carries the foot of UI-31 (scale bar and magnification computed by the build and consistent with each other); the label of F-011 is on screen | F-011, F-013, F-014, F-147; budget D.2 |
+| A-17 | True-density step (review SH-01) | in Scene 1 a true-density form exists at every tier and on every route (full shell, reduced shell or picture; never none) and is the form the budget's rule gives; in the shell 625 +/- 2% red cells per m^3, red : platelets = 20 +/- 1; depth at least 0.36 m over the solid angle shown; F-148's condition: from E and from E moved 0.15 m in six directions, at least 93% of sight lines inside the cockpit opening end on a cell within 1.11 m and none on `Artery_Wall*`; no shell cell dissolved farther than 0.5 m from the live head; dG = 0 while it shows (also behind the picture form, monitor PAUSED); the picture is rendered from the same table in the angle-proportional projection of D.7 and carries the foot of UI-31 (scale bar and magnification computed by the build and consistent with each other); the label of F-011 is on screen | F-011, F-013, F-014, F-147; budget D.2 |
 
 Note for `qa-verifier`: the assertion list in this agent's definition file ("cell-free layer present", "platelet share
 near the wall greater than in the core", "leukocyte-to-red-cell ratio", "profile speed ratio centre / wall") predates
@@ -1897,3 +1929,8 @@ Asks of other documents (for the main session to route; this file edits none of 
 - Follow-up after DC-020 (budget G.0b, 17:11 +0800): P100 is the DEFAULT tier (N about 310 / 520), P50 the first
   fallback (about 640 / 1,000), P25 the floor (about 1,200 / 2,200; computed 1,244 / 2,177). S1-07: full shell at
   P100, reduced shell at P50, picture form at P25 (D.7). Symbols, A.2, D.2, D.3, D.7, G.6, H.2, H.3, J.2, J.3, J.6.
+- FACTS F-148 condition for S1-07 (true density out to the sight distance; no gaps to the wall): the full shell and the
+  picture meet it; the reduced shell meets it only with a 12-degree parallax margin (about 880 red cells, about 164 k
+  per eye) or by showing the full shell at P50 too (212 k per eye fits the P50 ceiling of 215 k); the first reduced
+  form (632 cells) is withdrawn; the UI-07 dissolve must spare the still shell beyond 0.5 m from the head (ask to
+  UI_RULES); A-17 extended (D.7).
