@@ -16,8 +16,8 @@ Date: 2026-12-03   Agent: realism-researcher (R5 investigate session)   Fact-che
 How each product was seen is stated per row with one of these codes:
 P = the product itself was used; T = trailer, store page or maker's page; R = a third-party review; S = a paper or study about it.
 No product in this report was run on a headset by this agent (the agent has no headset and no video playback): code P never applies.
-Video content was not watched frame by frame; descriptions of how an animation looks come from the maker's page text,
-stills embedded in pages, published descriptions and reviews, and are labelled accordingly.
+No video was watched and no image was viewed. Descriptions of how a work looks come only from text: makers' pages, festival
+archive entries, interviews and reviews. They are labelled accordingly and must be confirmed by someone who can watch.
 
 ## Summary
 
@@ -25,7 +25,8 @@ stills embedded in pages, published descriptions and reviews, and are labelled a
   None was played or watched: this agent has no headset and no video playback, so every "how it looks" statement is
   second-hand and every look rule is a proposal to confirm by watching.
 - A direct competitor exists on the Quest store: "Understanding Heart Attack" (XR Anatomy Ltd) - a narrated, labelled model
-  of artery, plaque, clot and affected heart. By its own page it has no cells, no flow, no time-lapse and no treatment.
+  of artery, plaque, clot and affected heart. Its own page mentions no cells, no flow, no time-lapse and no treatment
+  (the app itself was not run; found only in the REFUTE pass).
 - Not found: any standalone-Quest or WebXR lesson that puts a school student inside a coronary artery at cell scale with
   flowing blood, plaque growth, thrombosis and a stent the student places. That combination is the gap.
 - The known "ride through the bloodstream" format is passive and, in the one controlled test of such a lesson, taught less
@@ -85,7 +86,7 @@ Per D-008 the owner is not asked planning questions; defaults are stated and tak
   motion-simulator pod (Artery Explorer), an iPad AR game (Coronary Quest), an art piece on Quest shown only in venues
   (Evolver) and university science-festival demos (Glasgow). "Not found" is a search result, not proof of absence: the
   Meta store cannot be searched exhaustively from here and its pages render only partly to this agent.
-- Claim type: documented (per row); the "no such title exists" statement is opinion based on the searches listed in the appendix.
+- Claim type: documented (per row); "the combination was not found" is a negative search result (searches in appendix B), not a proof.
 
 Seen-as codes: T = trailer / store page / maker's page, R = third-party review or news article, S = paper or study.
 Nothing was used on a headset by this agent.
@@ -122,8 +123,10 @@ Observations (opinion, from the table):
   disease model (21). The bloodstream rides (1, 7, 8, 9, 10) are passive films; the interactive pieces (4, 14, 15) are for
   clinicians and run on a PC.
 - Row 21 is the direct competitor on topic and device. On the evidence of its own page it is a model-and-labels explainer:
-  the artery is an object the user turns in the room, not a place the user is in; nothing flows; no cell is named; treatment
-  is absent. It should be bought and run by the owner before the competition entry is written (see Open questions).
+  the user rotates, zooms and turns the artery and selects labels; the page names no cell, no flow and no treatment. Its
+  first step is headed "inside the artery" and one store summary says "inside a diseased human heart", so whether the user
+  is ever placed inside the lumen is NOT clear from text. It should be run by the owner before the competition entry is
+  written (see Open questions).
 - The only school-age pieces about clotting or plaque with a "you are inside the vessel" view were made as marketing or
   outreach for drug companies (5, 9).
 - WebXR: one web-based example was found (11) and its platform has been shut down. No public WebXR artery lesson was found.
@@ -220,7 +223,7 @@ Published design principles that can be cited for look decisions (documented):
 | E2 | Platelets missing, or as large as red cells, or shown as balls or as small red cells; equal numbers of each cell type | [expected] most bloodstream rides and stock animation | Platelets are 2-3 micrometre smooth discs; R1 Q3 gives per microlitre about 5 million red cells, 150,000-400,000 platelets and 4,500-11,000 white cells, and derives about 20 red cells per platelet (range 11-36) and 1 white cell per 450-1,200 red cells; platelets concentrate near the wall | R1 Q2, R1 Q3; R2 Q7 |
 | E3 | Red cells as rigid, glossy, saturated-red "doughnuts", all face-on to the camera, never touching or deforming | [expected] almost universal; A1 is a partial exception by design intent (soft-body dynamics were used for smooth-muscle cells; red cells were particles) | Biconcave disc that deforms, tumbles and is seen at every angle; surface matte and featureless; R1 Q1 reports that a single red cell seen alone is pale yellow-orange and that the red colour comes from many cells in depth | R1 Q1; R1 Q8 |
 | E4 | Uniform plug flow: every cell at the same speed, no pulse, no slower layer at the wall | [text] The Body VR and the 360 rides describe "travel through the bloodstream", i.e. the viewer rides with the cells, which removes any visible velocity profile; [maker] A1 does make the scene pulse | Laminar, pulsatile, near-parabolic profile; a thin cell-free plasma layer at the wall | R2 Q3, R2 Q2, R2 Q6 |
-| E5 | Blue ("venous") and red ("arterial") cells or vessels presented as the real colours | [expected] school diagrams and atlas apps (items 17 in Q1 use the red / blue convention for vessels); blood misconceptions in future teachers are documented (Pelaez et al. 2005; a separate study reports the belief that blood is blue) | Deoxygenated blood is dark red; a coronary ARTERY carries oxygenated blood, so nothing in this lesson is blue | R1 Q8; Pelaez et al., Adv Physiol Educ 2005;29:172-181 (existence confirmed, text not opened) https://pubmed.ncbi.nlm.nih.gov/?term=Pelaez+blood+circulation+misconceptions (pointer) |
+| E5 | Blue ("venous") and red ("arterial") cells or vessels presented as the real colours | [expected] school diagrams and atlas apps, where red arteries and blue veins are the usual drawing convention (not checked in the apps of Q1 row 17); blood misconceptions in future teachers are documented (Pelaez et al. 2005; a separate study reports the belief that blood is blue) | Deoxygenated blood is dark red; a coronary ARTERY carries oxygenated blood, so nothing in this lesson is blue | R1 Q8; Pelaez et al., Adv Physiol Educ 2005;29:172-181 (existence confirmed, text not opened) https://pubmed.ncbi.nlm.nih.gov/?term=Pelaez+blood+circulation+misconceptions (pointer) |
 | E6 | Plaque drawn as a yellow lump sitting on the inner surface, inside the lumen, like scale in a pipe | [text] patient pages word it both ways: Harvard Health has plaque "on the inner walls" on one page and "inside artery walls" on another; the American Heart Association says the wall thickens; [expected] many animations | Plaque grows inside the intima, under the endothelium. The artery first enlarges outwards and the lumen stays nearly normal until the lesion fills about 40% of the area inside the internal elastic lamina (Glagov et al. 1987, 136 hearts) | R1 Q6; Glagov et al., N Engl J Med 1987;316:1371-1375, doi:10.1056/NEJM198705283162204 (via search summary 2026-12-03); https://www.health.harvard.edu/heart-health/our-evolving-understanding-of-the-problem-with-plaque |
 | E7 | "Cholesterol clogs the pipe": the artery narrows steadily until it closes, and that closing is the heart attack | [text] documented as the dominant lay model since the 1950s (Rothberg 2018) | An inflammatory disease of the wall; infarction often arises "at a site of insignificant stenosis"; a plaque with about 30% narrowing can rupture and occlude the vessel through thrombosis | Rothberg MB, Cleve Clin J Med 2018;85:105-121 https://www.ccjm.org/content/85/2/105 (2026-12-03); R2 Q10 (empty on 2026-12-03) |
 | E8 | Rupture is the only route to a clot | [text] A1 (SIGGRAPH description: the cap "eventually ruptures"), A6, BHF patient text ("if a plaque cracks"); also `docs/CONCEPT.md` section 2 | Superficial erosion (no tear) causes a substantial minority of coronary thromboses: pooled autopsy prevalence about 31% (Partida et al. 2018); an OCT series found erosion in 29.8% of STEMI and 47.9% of NSTE-ACS | Partida, Libby et al., Eur Heart J 2018 https://pmc.ncbi.nlm.nih.gov/articles/PMC5991215 ; Libby, Pasterkamp, Crea, Jang, Circ Res 2019;124:150-160 https://pmc.ncbi.nlm.nih.gov/articles/PMC6447371 (both via search summary 2026-12-03) |
@@ -376,7 +379,7 @@ What recurs across these lists, turned into a self-check for this project (opini
 
 - Answer: ten differentiators, D1-D10, in the "Differentiators" section below (kept in one place so other agents can link to
   it). The gap in one sentence: existing works either put the viewer inside the blood as a passive ride with sparse, wrong
-  blood (rows 1, 7, 8, 9), or teach the plaque story with a labelled model the viewer looks at from outside (row 21, the
+  blood (rows 1, 7, 8, 9), or teach the plaque story as a labelled model or a film to look at (row 21 by its page text; the
   animations A1, A2, A6), or let a clinician do a procedure on a PC (rows 14, 15); none found does all three for a school
   student on a standalone headset, and none found states its own simplifications on screen.
 - The strongest single differentiator is not visual. Q5 shows that the product most like this one lost to a slideshow, and
@@ -391,7 +394,7 @@ The full tables are in Q1 (24 rows), Q2 (7 rows) and Q3 (12 rows). This page ran
 
 | Rank | Work | Why it matters | Take | Avoid | Seen as |
 |---|---|---|---|---|---|
-| 1 | Understanding Heart Attack, XR Anatomy Ltd, Quest standalone (Q1 row 21) | The only title found on the same topic and device; what a jury member may already have tried | Clear five-step order ending at the affected heart muscle and the ECG; label selection with narration | Artery as an object held in the room; no cells, no flow, no time, no treatment; no named medical reviewer | T |
+| 1 | Understanding Heart Attack, XR Anatomy Ltd, Quest standalone (Q1 row 21) | The only title found on the same topic and device; what a jury member may already have tried | Clear five-step order ending at the affected heart muscle and the ECG; label selection with narration | By its page: a turn-and-label model with no cells, no flow, no time-lapse and no treatment mentioned; no named medical reviewer (all to be confirmed by running it) | T |
 | 2 | Cellverse, MIT (Q6) | The best-studied VR biology game for high-school students; 25-minute sessions; honest about what failed | Authentic density from a numbers database; sparse-then-dense start; nanobot scale step; explorer and navigator roles; a diagnosis as the frame | Free navigation that left 29 students lost; assuming that enjoyment means learning (no knowledge gain in 153 students) | S |
 | 3 | The Body VR: Journey Inside a Cell (Q1 row 1) with the experiments on body-tour VR lessons (Q5) | The archetype "ride the bloodstream"; a lesson of this kind lost to a slideshow, then improved with summarising pauses | Narration quality (praised in reviews); about 12 minutes per tour is enough | Passive ride; viewer travels with the cells; no agency | T, R, S |
 | 4 | "Atherosclerosis" and "Heart Attack Due to Atherosclerosis", Nucleus (Q3 A1, A2) | The mainstream animated telling that most viewers have seen | Inside-the-lumen viewpoint; scene pulses with the heartbeat; soft cells; one hero depth moment | "Plaque fragments lodge downstream" as the clot mechanism (E9); visible LDL balls without a scale note (E15) | T |

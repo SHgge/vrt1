@@ -6,6 +6,9 @@ Progress marker (write-ahead; a continuing agent reads this first):
 Q1 [x]  Q2 [x]  Q3 [x]  Q4 [x]  Q5 [x]  Q6 [x]  Q7 [x]  Q8 [x]  Q9 [x]  Q10 [x]  Q11 [x]  Q12 [x]
 Claims table [x] (52 claims, verdict column left empty for the independent fact-check)  Numbers table [x]
 Self-attack (REFUTE) [x] (log in the Appendix)  Summary and recommendations [x]
+Independent fact-check [in progress, started 2026-12-03]: verdicts are written into the claims table as they are reached;
+a claim with an empty verdict cell has not been checked yet. Calculations: Appendix D. Status stays `investigated` until
+every claim has a verdict.
 
 Reading note: most sources were read as PubMed abstracts (the PubMed and PMC web pages returned a browser check to the
 fetch tool, so the same records were retrieved through the NCBI E-utilities interface); some were read only as search-result

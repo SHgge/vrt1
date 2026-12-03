@@ -452,27 +452,121 @@ Final answer for Q2:
 
 ## Claims table
 
-PENDING
+Every number or factual statement the recommendations depend on. The verdict column is left EMPTY on purpose: a different
+agent does the independent fact-check. "How read" codes: EYE = page image or PDF read directly by this agent; TOOL = text
+returned by the fetch tool (quotations, not the raw file); SUM = search-result summary only (weakest). All accessed 2026-12-03.
+
+| id | claim | source | fact-check verdict |
+|---|---|---|---|
+| CL-01 | The biology assessment-criteria book «Суурь, бүрэн дунд боловсролын хичээл, сургалтын үр дүнг үнэлэх шалгуур. Биологи» is a first edition, Ulaanbaatar 2021, approved by the Minister of Education and Science's 2021 order А/180 «Шалгуур үзүүлэлт батлах тухай» | http://ebook.eec.mn/books/118/files/basic-html/page3.html and page8.html (TOOL, via reader proxy) | |
+| CL-02 | The programme in force for grades 6-9 is «Суурь боловсролын сургалтын хөтөлбөр. Сайжруулсан хоёр дахь хэвлэл», 2019; study plan = order А/491, programme = order А/492, both of 1 August 2019 | https://pubhtml5.com/lkvkp/uxck/basic/ (TOOL, via reader proxy; biology section not read) | |
+| CL-03 | The 2019 study plan sets a standard lesson at 40 minutes («Ээлжит хичээлийн үргэлжлэх хугацаа 40 минут байна.») and a 33-week school year | same as CL-02 (TOOL) | |
+| CL-04 | Grade 7 objectives Б7.2д, Б7.2е, Б7.2ж are worded as in the Q2 table (circulatory system position, pulse counting, blood cells under the microscope) | http://ebook.eec.mn/books/118/files/basic-html/page29.html (TOOL) | |
+| CL-05 | Grade 8 objectives Б8.2е, Б8.2ж, Б8.2з are worded as in the Q2 table (inner structure of heart and vessels; artery / vein / capillary structure fits function; systemic and pulmonary circulation) | .../page34.html (TOOL) | |
+| CL-06 | Grade 9 objective Б9.2и reads «Зүрхний титэм судас нарийсах өвчний шалтгааныг тодруулан ойлгож, түүнээс урьдчилан сэргийлэх боломжуудыг таамаглан хэлэлцэх» | .../page43.html (TOOL); key phrase matches the textbook heading in CL-09 (EYE) | |
+| CL-07 | Grade 9 objectives Б9.2з (heart structure fits function; exercise and circulation speed) and Б9.2к («Цусны зөөвөрлөх үүргийг нарийвчлан задлан шинжлэх») are worded as in the Q2 table | .../page43.html (TOOL) | |
+| CL-08 | The assessment criterion for Б9.2и has four levels; level IV requires drawing conclusions from numerical data on coronary narrowing and showing them as a graph or table; level II names lifestyle and heredity | .../page47.html, printed p. 45 (TOOL; level numbers inferred from column order) | |
+| CL-09 | «Биологи IX» (3rd ed., 2019) has section «2.4.2. Зүрхний титэм судас нарийсах өвчний шалтгаан» starting on p. 52, with key words including «артерийн судасны хатуурал-атеросклероз», «зүрхний шигдээс-инфаркт», «цусны бүлэн-тромб», «эмбол» | https://econtent.edu.mn/content/9rangi/biology/pages/biology-318-52.jpg (EYE) | |
+| CL-10 | Bio IX pp. 54-55 describe atherosclerosis as fat accumulating in the artery wall (figure with ages 10-50), a white cell following cholesterol into the wall, the deposit bursting, platelets forming a clot (thrombus) and fragments (emboli) | .../biology-318-54.jpg, -55.jpg (EYE) | |
+| CL-11 | Bio IX p. 53 lists as risk factors: cholesterol and fat in blood, salt intake, alcohol and tobacco, inactivity, obesity, stress, hereditary disease; and gives coronary arteries as about 3 mm wide | .../biology-318-53.jpg (EYE) | |
+| CL-12 | Bio IX pp. 62-63 teach clotting as fibrinogen (soluble) turning into fibrin (insoluble) threads whose mesh traps red cells and platelets | .../biology-318-62.jpg, -63.jpg (EYE) | |
+| CL-13 | «Биологи VIII» p. 42 teaches a three-layer artery wall («гадна / дунд / дотор давхраа»), «люмен», «гөлгөр булчин»; the word «эндотел» is not on that page | https://econtent.edu.mn/content/8rangi/biology/pages/biology-304-42.jpg (EYE) | |
+| CL-14 | The words нейтрофил, моноцит, макрофаг do not occur on Bio IX pp. 57-62, and no treatment term (catheter, stent, balloon) occurs on any textbook page read | .../biology-318-57.jpg to -62.jpg (EYE; absence claim limited to pages read) | |
+| CL-15 | The textbook's main word for platelet is «ялтас» (Bio IX pp. 58, 62); «тромбоцит» occurs on p. 55 | .../biology-318-58.jpg, -62.jpg, -55.jpg (EYE) | |
+| CL-16 | «Эрүүл мэнд IX» (2019) pp. 47-48 use «цус харвалт» (stroke), «артерийн даралт ихсэх» (raised blood pressure) and «холестерины бөөгнөрөл» (for the plaque) | https://econtent.edu.mn/content/9rangi/ermd/pages/ermd-410-47.jpg, -48.jpg (EYE) | |
+| CL-17 | Bio IX contains statements that differ from standard sources: rescue possible only within 20 minutes of clot formation (p. 56); salt to be cut to «1,5- 2 грамм» a day (p. 56); plasma 40-48 % and formed elements 52-60 % (p. 58) against 55 % plasma on p. 60 | .../biology-318-56.jpg, -58.jpg, -60.jpg (EYE) | |
+| CL-18 | The Health IX imprint page carries a notice that the textbook may not be copied in whole or in part without the Ministry's written permission | .../ermd-410-2.jpg (EYE) | |
+| CL-19 | In the Ministry's grade 9 tele-lessons of 2020-2021, «Аэроб амьсгал» aired on 2020-12-09 and «Зүрхний бүтэц, үйл ажиллагаа» on 2020-12-15 | https://econtent.edu.mn/lessons/EBS/9rangi/biology/2956 (TOOL) | |
+| CL-20 | Cardiovascular disease caused 34.4 % and cancer 24.6 % of deaths in Mongolia in 2018 | WHO feature story, 8 September 2020: https://www.who.int/news-room/feature-stories/detail/mongolia-essential-country-specific-tools-to-tackle-ncds (TOOL) | |
+| CL-21 | 18,113 deaths were registered in Mongolia in 2024 (17,533 in 2023), 63.5 % of them male | https://hdc.gov.mn/media/uploads/2025_01/3fff761ca693416eac608b5f5e22d874.pdf (EYE) | |
+| CL-22 | Cardiovascular disease is the first cause of death in Mongolia with about 5,500-6,000 deaths a year, over one third of about 18,000 | https://www.frontiersin.org/journals/public-health/articles/10.3389/fpubh.2025.1412262/full (TOOL; secondary to NSO 2024) | |
+| CL-23 | STEPS 2019, ages 15-69: current smokers 24.2 % (men 43.7 %, women 5.0 %); raised blood pressure or on medication 23.6 %; mean salt intake 10.5 g a day; BMI >= 25 49.4 %; raised cholesterol 27.8 %; raised glucose or on medication 8.3 %; three or more risk factors 30.8 % | https://cdn.who.int/media/docs/default-source/ncds/ncd-surveillance/data-reporting/mongolia/mongolia-steps-survey---2019_brief-summary_english.pdf (TOOL) | |
+| CL-24 | GYTS 2019, students aged 13-15: any current tobacco use 14.0 % (boys 21.0 %, girls 6.9 %); current cigarette smoking 4.8 %; exposed to smoke at home 42.9 %; taught about tobacco dangers at school in the past year 48.9 % | https://extranet.who.int/ncdsmicrodata/index.php/catalog/907/download/6396 (EYE) | |
+| CL-25 | WHO recommends less than 5 g of salt (2,000 mg sodium) a day for adults, less for children | https://www.who.int/news-room/fact-sheets/detail/salt-reduction (TOOL) | |
+| CL-26 | A Mongolian hospital patient leaflet writes stent as «стент буюу тэлэгч» and balloon as «баллон», and describes the catheter as «урт уян гуурс» without the word "catheter" | https://www.intermed.mn/1010930/ (TOOL; one private source) | |
+| CL-27 | Mongolian school assessment uses three types - «оношлох үнэлгээ», «явцын үнэлгээ», «үр дүнгийн үнэлгээ» - and eight outcome levels I-VIII tied to percentage bands, under a regulation in force from 2018-2019 | https://www.slideshare.net/slideshow/unelgeenii-juram-zuvlumj/126094518 (TOOL; recommendation document, first part only; regulation itself not opened; current validity unknown) | |
+| CL-28 | A 2023 University of Bristol policy report recommends that sensitive grief education use "generalised discussions rather than personal experiences" and allow bereaved pupils to opt out; about 1 in 29 UK school-age children has lost a parent or sibling | https://www.bristol.ac.uk/policybristol/policy-briefings/grief-education-schools/ (TOOL) | |
+| CL-29 | The headset maker allows own accounts from age 13 (may vary by country), parent-managed accounts for ages 10-12, and no use under 10 | https://www.meta.com/quest/parent-info/ (TOOL) | |
+| CL-30 | The 2026-2027 school year has four terms under order А/211 of 8 July 2026, with the third term starting on 18 January 2027 | news items https://ikon.mn/n/3q01 , https://ikon.mn/n/3p7a (SUM - not opened) | |
+| CL-31 | The 2019 learning guide for biology (grades VI-IX) uses the columns «Код / Суралцахуйн зорилт / Сурах үйл ажиллагаа / Хэрэглэгдэхүүн / Багшийн санамж» and lists «зүрхний титэм судас» among the grade IX key terms | https://pubhtml5.com/duxm/glhv/basic/ (TOOL, via reader proxy; pages 1-50 only) | |
+| CL-32 | Biology has 66 lesson hours a year in each of grades 7-9 (33 in grade 6) | sibling report `../VRbioMicroscopeDev/docs/research/R6-curriculum-fit.md` citing https://cdn.greensoft.mn/uploads/users/2649/files/Curriculum/EBS/Suuri.pdf (NOT opened by this agent; this agent's flipbook extraction disagreed - see Q1) | |
 
 ## Proposed experiments
 
-PENDING
+| E-id | Hypothesis in one line | Budget | URL flag |
+|---|---|---|---|
+| - | None. This track yields content inputs (codes, terms, numbers), not code experiments. The one test worth running is a paper one: show the Q4 term list and three draft labels to 2-3 grade 9 students and a biology teacher before the script is frozen (belongs to the pilot in CONCEPT.md section 6) | - | - |
+
+(Experiments are proposed only; they run after the owner chooses - D-004. Template: `experiments/_TEMPLATE.md`.)
 
 ## Proposed backlog items
 
-PENDING
+| Title | Owner | P | Gate |
+|---|---|---|---|
+| Fact-check R6: read the assessment-book pages as images; open `Suuri.pdf` (biology pp. 70-72, study plan) and the health yearbook (cause-of-death table); read the unread textbook pages listed in Q3 | realism-researcher (a different agent) | P0 | research:R6 |
+| Build `docs/content/GLOSSARY.md` from the Q4 table: 32 sourced terms with page references; keep the 8 flagged cells empty until a human supplies them | biomedical-content-expert | P0 | research:R6 |
+| Human review round: a Mongolian biology teacher and a physician confirm T-05, T-06, T-08, T-20, T-26, T-38, T-39, T-40, the two cholesterol spellings and the verb for "to smoke" | main session (owner names the reviewers) | P0 | user |
+| FACTS rows for the textbook statements the lesson will not repeat (20 minutes, 1.5-2 g salt, plasma percentage, «карбоксигемоглобин») with independent sources and a teacher-guide note | biomedical-content-expert | P0 | research:R1, R2, R6 |
+| Teacher sheet: code Б9.2и, the four criterion levels, minute plan for 40 minutes and for an 80-minute block, resources, notes, list of "beyond the textbook" items | lesson-designer | P1 | research:R6 |
+| Worksheet with a data-to-graph task (criterion level IV) using Q5 numbers with year and source | lesson-designer, reviewed by biomedical-content-expert | P1 | research:R6 |
+| Sensitivity note for the teacher guide and a one-paragraph parent information note; opt-out path for Scene 3 with a parallel task | lesson-designer | P1 | user (school rules) |
+| On-screen convention for beyond-curriculum names (textbook word first, scientific name second, marked as extension) | lesson-designer with biomedical-content-expert | P1 | research:R6 |
 
 ## Open questions / not found
 
-PENDING
+Needs a human Mongolian biology teacher (T) or physician (P):
+
+- T/P: Mongolian terms for neutrophil, monocyte, macrophage (T-05, T-06, T-08) - not found in any opened source. Likely
+  places to look, NOT checked: the grade 10-12 biology textbooks and university histology texts.
+- T/P: "endothelium" as a named layer (T-20). The grade 8 textbook only has «дотор давхраа» / «дотоод давхарга».
+- T/P: a one-word term for "plaque" (T-26). The textbooks describe it («өөхний хуримтлал бүхий үрэвсэл», «холестерины
+  бөөгнөрөл»). Whether clinicians' usual word is acceptable for grade 9 is a human decision.
+- P: catheter, stent, balloon (T-38-T-40). Only one private hospital leaflet was read; an official or professional-society
+  source was not found.
+- T: which spelling the class uses: «холестерин» or «холестрин»; «артери» or «артер»; «хавхлаг», «хавхлага» or «хавхалга».
+- T: the everyday verb phrase for "to smoke" as the textbooks print it; "foam cell", "fibrous cap", "lipid core", "LDL" -
+  not searched for as Mongolian terms beyond one query; none found.
+- T: which edition of «Биологи IX» / «Биологи VIII» the class uses in January 2027 and whether page numbers match the 2019
+  third edition read here.
+- T: when Б9.2з-к are actually taught in the target school (this report only infers mid-December to January), and whether
+  a lesson is 40 or 45 minutes there.
+- T: the lesson-plan form the school expects («ээлжит хичээлийн төлөвлөлт») - no official template found.
+- T: whether grade 8 students have met any of the grade 9 content informally (for the grade 8 enrichment variant).
+- T/P: how to handle, in front of students, the points where the lesson differs from the textbook (CL-17).
+
+Not found or not opened (for the fact-checker):
+
+- The biology section of the 2019 programme (PDF over the tool's size limit); the biology hours conflict 33 vs 66 (CL-32).
+- Page images of the assessment book: all codes are tool-returned text; spelling and punctuation need a by-eye check.
+- Grade IX rows of the 2019 learning guide for Б9.2з-к (activities, teacher notes).
+- The Health-subject programme codes for grades 8-9; the grade 8 Health textbook (id 409); Health IX chapter VI (first
+  aid, whether the emergency number 103 is taught).
+- Unread textbook pages: Bio IX 45, 47, 49, 51, 64-66 and 75-78 (diabetes wording); Bio VIII 35, 38, 39, 44-47.
+- An official cause-of-death table for 2024 (yearbook over the size limit); any opened primary figure for ischaemic heart
+  disease or infarction deaths (H3, H3b are search summaries); adolescent blood-pressure / salt / overweight data
+  (Global School-based Student Health Survey not searched).
+- The physical-activity conflict in STEPS 2019 (21.9 % vs 28.4 %, H9).
+- The current student-assessment regulation text and number (legal database unreachable); order А/211 of 2026 and whether
+  the 40-minute lesson still stands.
+- Any Mongolian guidance on teaching death or illness, and any Mongolian rule on VR headsets, screen time or consent in
+  schools: nothing found; the search was shallow (one query each), so "none exists" is NOT established.
+- The WHO claim printed in Health IX p. 48 (alcohol, "25 %") - not verified, not to be reused.
+- The 2015 order А/220 and the textbook bibliographic data for Bio VIII are taken from the sibling report, not re-checked.
 
 ## Assets and licences
 
-PENDING
+No asset is recommended for download or reuse by this report.
+
+| Asset | URL | Licence | Size / format | Intended use |
+|---|---|---|---|---|
+| «Биологи IX», «Биологи VIII», «Эрүүл мэнд IX» textbooks (text and figures) | https://econtent.edu.mn/pages/more.php?id=318 , id=304, id=410 | Ministry copyright; the Health IX imprint forbids copying in whole or in part without written permission (CL-18). The biology imprint pages were not read for a notice - assume the same | page JPGs | Reference only: quote terms and cite pages; do NOT copy figures, tables or passages into the app or worksheets |
+| Assessment-criteria book 2021; 2019 programme; 2019 learning guide | Q1, D1-D3 | Official documents; licence not stated on the pages read | flipbook | Reference only: cite codes and criteria |
+| WHO STEPS 2019 brief, GYTS 2019 fact sheet, WHO fact sheets and stories | Q5 | Licence not checked in this session | PDF / web | Cite numbers with year and source; do not reproduce charts |
+| HDC statistics bulletin 2024 | Q5, H1 | Government publication; licence not stated on the pages read | PDF | Cite numbers |
 
 ## Review notes (domain agent)
 
-PENDING
+Pending. No domain review and no independent fact-check has been done; the verdict column of the claims table is empty.
 
 ## Appendix
 

@@ -1,9 +1,11 @@
-# R4 Comfort and UI for ages 13-15: flow around a seated viewer, a long session, and reading   Status: draft
+# R4 Comfort and UI for ages 13-15: flow around a seated viewer, a long session, and reading   Status: investigated
 
-Date: 2026-12-03   Agent: realism-researcher / R4 investigate session   Fact-check: pending (a different agent)   Domain review: pending (xr-interaction-engineer, lesson-designer)
+Date: 2026-12-03   Agent: realism-researcher / R4 investigate session   Fact-check: pending (a different agent; verdict column left empty)   Domain review: pending (xr-interaction-engineer, lesson-designer)
 
-Progress marker (write-ahead; delete when done): Questions answered so far: Q1 Q2 Q3.
-Left to do: Q4 Q5 Q6 Q7 Q8 Q9 Q10 Q11, claims table, rules table, REFUTE pass, summary.
+Questions: Q1 vection with a stationary viewer; Q2 rest frames; Q3 flow presentation; Q4 time-lapse and scale change; Q5
+session length, age rules, eyes; Q6 susceptibility; Q7 text legibility; Q8 UI placement; Q9 seated classroom use; Q10 audio
+and narration; Q11 fear and distress. All eleven are answered below. The author's own REFUTE pass changed the text in six
+places (marked "REFUTE pass"); the independent fact-check has not been done.
 
 Conventions used below. Claim types: **measured** (a study measured it; sample and age given), **documented** (a manufacturer,
 standard or guideline states it), **folklore** (designer practice without a published measurement), **computed** (arithmetic by
@@ -14,15 +16,66 @@ fact-checker should open those pages in a browser.
 
 ## Summary
 
-(pending - written last)
+- No study measures comfort for "objects streaming past a seated viewer in a stationary world"; every threshold found comes
+  from whole-scene motion in adults. Adolescents are on average more susceptible than those adults.
+- The flowing-blood view is LOW to MODERATE risk and can be kept low by design: what decides whether flow reads as self-motion
+  is whether the BACKGROUND moves. A cockpit (foreground) alone does not protect; a visibly stationary artery wall and static
+  haze behind the cells does. The lesson's computed near-wall speeds (a few degrees per second) are far below the adult
+  anchors (60 deg/s rotation, 1.4 m/s walking reference).
+- Remaining routes to discomfort: eye strain from following dense flow, velocity changes (the pulse), 27 minutes of
+  exposure, and optics: the Quest 3S's narrowest lens spacing is 58 mm, about the MEAN interpupillary distance at age 13.
+- Text: 20 pixels per degree; body text 1.6 degrees (never under 1.4), nothing under 1.0, titles 2.4; contrast 7:1, light on
+  dark; panels at 1.0-2.0 m; about 45 characters per line, which is half the current text budget in `UI_RULES.md`.
+- UI: controller ray plus trigger, targets of 3 degrees or more, everything required within 20-30 degrees of straight ahead
+  and 0-15 degrees below the eye line; a one-press calm view in every scene.
+- Planning estimate for a class of 30: 0-2 students need to stop, 3-8 have mild symptoms. Not measured: the pilot must check.
+- Confidence: high for the platform figures, medium for the direction of every design rule, low for the exact limits (they
+  are starting values for the device checks). 65 claims, of which about 40 rest on abstracts or search summaries because the
+  publishers' pages refused automated access; the independent fact-check should open those.
 
 ## Recommendations
 
-(pending)
+Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and follows from the evidence.
+
+| # | Recommendation | Impact | Cost | Risk | Confidence | Based on |
+|---|---|---|---|---|---|---|
+| 1 | Make the artery wall and the haze stationary and always visible behind the flow; treat the cockpit as an occluder and fixation aid, not as the protection (RC-02, RC-03, RC-04). Correct the wording in CONCEPT section 4 ("the main protection") accordingly | H | L | L | M | Q1, Q2; CL-07, CL-13, CL-14, CL-17 |
+| 2 | Keep flow slow, single-axis and steady near the student; limit the pulse depth near the seat; seat the student across the stream (RC-05..RC-09) and verify with the flow-comfort dev scene before building scenes | H | M | L | M (direction), L (numbers) | Q1, Q3; CL-01..CL-05, CL-08, CL-20 |
+| 3 | Adopt the text size table and the 45-character line; cut the script to fit (RU-01..RU-06) and confirm with Mongolian text on the headset | H | M | L | M | Q7; CL-38, CL-40, CL-43, CL-48 |
+| 4 | Build the calm view and the launch fit check first, with the shell (RC-12, RC-14); they are the app's answer to both sickness and distress | H | M | L | M | Q6, Q11; CL-09, CL-25, CL-36 |
+| 5 | Measure the pilot students' IPD and record lens position, sharpness and symptoms; decide afterwards whether small-IPD students need an alternative (DC-R4-06) | H | L | M | M | Q5; CL-33..CL-36 |
+| 6 | Two calm pauses at scene boundaries instead of one rest; total headset time at most 30 minutes (RC-13) | M | L | L | L | Q5; CL-11, CL-12, CL-29, CL-63 |
+| 7 | Controllers only, ray plus trigger, targets of 3 degrees or more, required UI inside the forward cone (RU-08..RU-12) | M | L | L | H | Q8; CL-49, CL-53, CL-65 |
+| 8 | Text first, narration as a matching companion, a recap at the end of each scene (RU-15) | M | L | L | M | Q10; CL-58, CL-59, CL-60 |
+| 9 | Teacher guide: pre-lesson questions, content notice and opt-out, warning signs, cleaning; wipeable silicone face interfaces for shared headsets | M | L | L | M | Q6, Q9, Q11; CL-37, CL-55, CL-61, CL-62 |
+| 10 | Fades for every scale change; no continuous zoom of the whole view; the age clock never speeds the flow (RC-10, RC-11) | M | L | L | M | Q4; CL-21, CL-22 |
 
 ## Decisions needed from the owner
 
-(pending)
+1. **Age and accounts.** Meta requires a parent-managed account for ages 10-12 and lets 13+ use a standard account; a policy
+   for managed (organisation) accounts is reported to exclude under-16s. Are all students 13 or older on the lesson date, and
+   which account type is on the school's headsets? Options: (a) confirm 13+ and use standard accounts under the school's
+   responsibility; (b) include 12-year-olds only with a parent-managed account and consent; (c) under-age students follow on
+   the cast screen. Recommended: (a) with (c) as the fallback; track R7 confirms the account type.
+2. **Small interpupillary distances.** The Quest 3S starts at 58 mm; a sizeable share of 13-14-year-olds are below it.
+   Options: (a) fit check at launch plus the screen alternative for students who cannot get a sharp image; (b) also borrow a
+   Quest 3 (53-75 mm) for those students; (c) ignore. Recommended: (a), and measure in the pilot before deciding on (b).
+3. **Rest pattern.** One eyes-closed rest at class minute 15 (current concept: 10 then 19 minutes in VR) or two calm pauses
+   of about a minute at the scene 1/2 and 3/4 boundaries. Recommended: two pauses, headset time at most 30 minutes.
+4. **Text budget.** Legible Mongolian text allows about 45 characters per line and 3 lines per panel on a panel that fills
+   the comfortable field. Options: (a) shorten the script to that budget; (b) keep longer text and accept smaller letters
+   (not recommended); (c) page long text over several panels. Recommended: (a) with (c) where needed.
+5. **Narration.** Evidence favours on-panel text as the main channel. Options: (a) text only; (b) text plus short recorded
+   Mongolian narration that says the same thing; (c) narration-led. Recommended: (b) if a good voice recording is feasible
+   for the competition date, otherwise (a).
+6. **Shared-headset hygiene.** Buy wipeable silicone face interfaces and wipes for each headset (the fabric interface of
+   the 3S must not be cleaned with alcohol). Recommended: yes.
+7. **Content notice and opt-out.** Tell students (and, if the school requires it, parents) beforehand that the lesson shows
+   a heart attack, and offer a no-questions alternative (the cast screen). Recommended: yes; wording by the teacher.
+8. **The heartbeat on screen.** At 10,000 times slower one heartbeat would last almost three hours, so a visible once-a-second
+   surge is a second, symbolic time base. Options: (a) show the surge and label it honestly; (b) carry the heartbeat by
+   sound and a cockpit gauge only, with steady flow. Recommended: (b) near the student with a mild version of (a) in the
+   distant core; biomedical-content-expert words the label.
 
 ## Starting point: the sibling report
 
@@ -802,7 +855,7 @@ Text and panels
 
 | Rule id | Rule (checkable) | Value | Rests on | Confidence | Settled by |
 |---|---|---|---|---|---|
-| RU-01 | No text below the floor size (font size, em) | 1.0 degree (21.8 mm at 1.25 m; 34.9 mm at 2 m) | CL-39, CL-43 | M | DC-005 |
+| RU-01 | No text below the floor size (font size, em) | 1.0 degree (21.8 mm at 1.25 m; 34.9 mm at 2 m) | CL-38, CL-43 | M | DC-005 |
 | RU-02 | Body text (instructions, explanations) | 1.6 degrees recommended, never below 1.4 (34.9 / 30.5 mm at 1.25 m; 55.9 / 48.9 mm at 2 m) | CL-40, CL-43 | M | DC-005 |
 | RU-03 | Titles and button labels | >= 2.4 degrees (52.4 mm at 1.25 m; 83.8 mm at 2 m) | CL-40, CL-43 | M | DC-005 |
 | RU-04 | Weight and case: medium or heavier; no light or thin weights; sentence case | font weight >= 500 | CL-41, CL-42 | H | lint of UI styles |
@@ -815,7 +868,7 @@ Text and panels
 | RU-11 | Ray targets: hit area; always-present exits; gap between targets | >= 3 x 3 degrees; exits >= 4 degrees high; gap >= 1 degree | CL-49, CL-50 | M | audit + DC-R4-07 |
 | RU-12 | Selection by controller ray and trigger; hover and click give visual, sound and haptic feedback; no dwell, no head ray; hand tracking off | checklist | CL-53, CL-65 | H | audit |
 | RU-13 | Panels are world-locked or cockpit-locked; no text on moving objects (a cell's label appears while the cell is held still) | checklist | CL-64 | M | audit |
-| RU-14 | Panel textures are not minified without mipmaps | <= 1.5 canvas px per display px at the design distance, or mipmaps + trilinear on | CL-39, CL-48 | M | audit |
+| RU-14 | Panel textures are not minified without mipmaps | <= 1.5 canvas px per display px at the design distance, or mipmaps + trilinear on | CL-38, CL-48 | M | audit |
 | RU-15 | One idea per panel; narration, if any, says the panel's idea and never a different one; each scene ends with a recap the student triggers | checklist | CL-58, CL-59, CL-60 | M | script review |
 | RU-16 | Sound: no abrupt onsets; the teacher's voice stays audible at the lesson volume | numbers to be set by sound-designer; not sourced | CL-57 | L | DC-R4-11 |
 
@@ -993,8 +1046,28 @@ None. This report recommends no asset.
 
 ## Review notes (domain agent)
 
-(pending)
+Pending. Reviewers: xr-interaction-engineer (RC rules, RU-07..RU-12), lesson-designer (RU-01..RU-06, RU-15, the text budget),
+quest-render-engineer (RU-14), biomedical-content-expert (Q11 consequences, the heartbeat label, the teacher guide page).
 
 ## Appendix
 
-(pending)
+### A. What the author's REFUTE pass changed
+
+| Claim attacked | Attack | Outcome | Change made |
+|---|---|---|---|
+| "The static cockpit is the main protection against sickness" (project wording) | Vection studies: stationary FOREGROUND does not suppress vection; rest-frame trials are mixed; the virtual nose failed replication | Weakened | Q2 rewritten around the stationary background; recommendation 1 asks to correct the concept wording |
+| "No self-motion sensation means no sickness" | Fixation and eye-movement studies; the 2015 review's case of sickness without vection | Refuted as stated | Q1 item 13 added; calm view and fixation targets justified by it |
+| "A 1 Hz pulse is safely outside the bad frequency band" | A second group found no frequency effect, velocity dominating | Weakened | Q1 item 14 and Q3 item 2: limit depth as well as frequency; RC-08 confidence L |
+| "About half of 13-year-olds are below the 3S's 58 mm" | Derived by a preprint from a 2002 study measured at near fixation; lens tolerance unknown | Uncertain in size, direction stands | Q5 item 7 caveats; DC-R4-06 added; decision 2 made conditional on the pilot |
+| "27 minutes is within all limits" | Looked for a stricter rule (20 minutes); found a 30-minute lab rule and "about 15-minute breaks" from the AAP; the concept's single rest leaves a 19-minute stretch | Stands, with a change | Q5 item 3; RC-13 and decision 3 (two pauses) |
+| "Expect 0-2 students to stop and 3-6 with mild symptoms" | Teens more susceptible than the adult samples; 22 % soreness or tiredness in the only seated child study | Widened | Q6 answer: 3-8 with mild symptoms |
+
+### B. Formulas used
+
+- Height for a visual angle: h = 2 x d x tan(angle / 2). At 1.25 m, 1 degree = 21.8 mm; at 2 m, 34.9 mm.
+- dmm = millimetres of height per metre of distance: dmm = 2000 x tan(angle / 2).
+- Canvas pixels = h in mm x (canvas width in px / panel width in mm); for 2048 px on 1 m, x 2.048.
+- Display pixels = angle in degrees x 20 (Quest 3S, CL-38).
+- Angular speed of an object passing at speed v and perpendicular distance d: v / d radians per second (x 57.3 for deg/s).
+- Apparent speed in the lesson = real speed x magnification / time dilation = real speed x 20,000 / 10,000.
+- Poiseuille profile: v(r) / v(centre) = 1 - (r / R)^2, R = 35 m at 20,000x for a 3.5 mm lumen.
