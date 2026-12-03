@@ -444,9 +444,15 @@ front of the cockpit, in the world window, 1.0 m or more from the eye (UI-42); i
 Layout: read steps S0-01, S0-02, S0-05 and page 1 of S0-04; task steps S0-03, page 2 of S0-04, S0-06. Control slot:
 the magnification dial (S0-06). Patient monitor: from S0-04 (on routes without S0-04: from S0-06).
 
+Caption buttons (UI_RULES C.2a rule 7; SCRIPT marks the same in its glosses): a caption ends with "next" (`btn: next`) only where its page
+is turned or its step completed by a press on the panel. Scene 0: `next` - the name lines after the hit in S0-04
+(`S0-04.fbr.1`, `.fbr.2`) and the lines after the last mark in S0-06 (`S0-06.fbr.1`; the micrometre page and
+`S0-06.fbr.2` are full panels with their own button); `none` - the S0-04 search caption (`S0-04.cap.1`) and every dial
+caption of S0-06 (`S0-06.cap.1` to `.cap.5`). No hold in Scene 0, so no `tap`.
+
 | Step (tier) | Sees | Does | Completes when | Panel says (intent) | Term | Facts | s | Skip | Comfort |
 |---|---|---|---|---|---|---|---|---|---|
-| S0-01 (SHORT) | The launch panel (card layout): one line at the smallest text size of the lesson, straight ahead, that carries a three-digit number; three number cards and a card "I cannot read it" | Puts the headset on, adjusts it, then chooses the card with the same number | `select(UI_Fit_Card)` with the matching number. A wrong card or "I cannot read it" opens the help pages (move the headset up or down, the strap, ask the teacher about the lens setting; at most 3 figure pages) and then a NEW number. After a second failure the panel says "raise your hand" and offers a named button "go on"; the log gets `fit_unconfirmed` (UI-95, revised). "Skip step" is not taught as the way on in the first step a student ever does | "Find the card with the same number." Reason for the step: about a third to a half of students of this age are below the narrowest lens setting (R4); a blurred lesson teaches nothing. Reason for the number instead of the first draft's "I can read it / It is blurred": a first-time user has never seen a sharp headset picture and says yes; digits do not test reading skill | - | - | 90 | Logs `fit_unconfirmed`, continues | RC-14, UI-95. The number line is at 1.0 degree, within 5 degrees of straight ahead. A wrong card gets the neutral press sound, not the "look again" sound: it is information, not a mistake. Device checks DC-R4-06, DC-UI-01. Review finding LD-22: how many students fail is not known |
+| S0-01 (SHORT) | The launch panel (card layout): one test line at SMALL size (1.2 degrees, UI-95; the first drafts' 1.0 degree is under the pixel floor of the measured eye buffer), within 5 degrees of straight ahead, that carries a random three-digit number and the capitals Ө О Ү У (the test pairs Ө / О and Ү / У of UI_RULES C.4; SMALL carries no lowercase); three number cards and a card "I cannot read it" | Puts the headset on, adjusts it, then chooses the card with the same number | `select(UI_Fit_Card)` with the matching number. A wrong card or "I cannot read it" opens the help pages (move the headset up or down, the strap, ask the teacher about the lens setting; at most 3 figure pages) and then a NEW number. After a second failure the panel says "raise your hand" and offers a named button "go on"; the log gets `fit_unconfirmed` (UI-95, revised). "Skip step" is not taught as the way on in the first step a student ever does | "Find the card with the same number." Reason for the step: about a third to a half of students of this age are below the narrowest lens setting (R4); a blurred lesson teaches nothing. Reason for the number instead of the first draft's "I can read it / It is blurred": a first-time user has never seen a sharp headset picture and says yes; digits do not test reading skill | - | - | 90 | Logs `fit_unconfirmed`, continues | RC-14, UI-95. The test line is at 1.2 degrees (SMALL), within 5 degrees of straight ahead; the student matches the number, and the four capitals are there so that a student who cannot tell Ө from О or Ү from У presses "I cannot read it" (whether the lead-in `S0-01.pan.1` should say so is for SCRIPT). A wrong card gets the neutral press sound, not the "look again" sound: it is information, not a mistake. Device checks DC-R4-06, DC-UI-01. Review finding LD-22: how many students fail is not known |
 | S0-02 (MAIN) | A full panel with two buttons side by side: left hand, right hand | aim + trigger on the button for the hand they write with | `select(UI_Hand_Left)` or `select(UI_Hand_Right)`; it decides which instrument slot is the control slot, the dial side (UI-60) | "Aim and press the trigger with your writing hand." Reason: teaches the one input of the lesson and makes left-handed use a first-class case, not a setting to find | - | - | 15 | Keeps the default (control slot on the right) | RU-11 targets of 3 degrees or more; hover gives outline, sound and a short vibration (RU-12). Nothing else depends on the hand: every step works with either |
 | S0-03 (SHORT) | The "Calm view" target on the control bar is outlined; a figure page shows a drawing of the controller with its round thumb buttons | calm press (a thumb button or the bar target): the glass turns opaque and the calm panel appears; then aim + trigger on "continue" on the calm panel | `calm_entered && select(UI_Calm_Continue)` | "The round button under your thumb makes everything quiet. Try it now." On the calm panel, once: "Nothing moves. Press continue to go back." After: "You can use the calm view at any time." Reason: the way in must be learned before there is anything to leave, and so must the way out, which is now an aimed press (UI-21: the thumb buttons only enter) | `[TERM: calm view]` | - | 20 | Outlines the control once and continues | RC-12, UI-20 to UI-22: stillness within 1 s; a pause, not a restart. The glass fades, no shutter moves (UI-13). DC-UI-06 asks how often a thumb button is pressed by accident; UI_RULES J.7 item 5 asks whether students find the aimed way back out (pilot) |
 | S0-04 (MAIN) | Page 1 (figure page): the patient card (age, "chest pain", a body diagram); the patient monitor appears, its needle begins to beat and the heartbeat is heard. Page 2 (task): the heart model in the world window with its coronary arteries drawn on the outside | "next"; then aim + trigger on the artery that runs down the front of the heart | `select(Cockpit_Heart_LAD)`. Another artery: the caption names it, the student tries again | Page 1: who the patient is, in one sentence. Page 2: "This heart feeds itself through these arteries. Find the one that runs down the front." After the hit: its name, and that these arteries feed the heart muscle itself (in the caption: the name is too long for a callout). No region of the heart is marked, hatched or named as fed by this one artery: no source has been read for it (FACTS F-027; science review AB-08). Reason: criterion level I asks the student to point at the coronary arteries and state their function; the student will have to find this artery again in Scene 4 | `[TERM: left anterior descending artery]` (extension) | `[FACT: FN-04 function of the coronary arteries; name and course of the lesson's artery. OPEN and not used by any step: the region this artery supplies]`, `[FACT: FN-45 heart rate used for sound and monitor]` | 35 | Highlights the artery, shows its name | Still model 1.0 m or more from the eye (UI-42). The monitor needle is the only thing that moves in Scene 0; the sound is anchored on the monitor, not on the model, which does not beat (SQ-01) |
@@ -485,6 +491,12 @@ Layout: task steps S1-01 to S1-04, the first half of S1-05, the second half of S
 name questions after each scan, the figure page and the outline cards of S1-05, the prediction of S1-06, S1-09. Control slot: the time dial
 (S1-01), "show platelets" (S1-06), the hold button "real blood" (S1-07), the tracer button (S1-08). Read-out slot: a
 small screen for the real-speed streaks (S1-01), the scan plate (S1-02 to S1-05), the two bars (S1-06).
+
+Caption buttons (UI_RULES C.2a rule 7; SCRIPT marks the same in its glosses): Scene 1: `next` - `S1-01.cap.3` when the optional second
+page `S1-01.cap.4` follows, and `S1-01.cap.4`; `S1-07.cap.3` (after the release). `tap` - `S1-07.cap.1` and `.cap.2`
+(the hold). `none` - `S1-01.cap.1`, `.cap.2` (dial), `S1-02.cap.1`, `S1-03.cap.1`, `S1-04.cap.1` (scans and the
+search), `S1-05.cap.1` ("stain" is an instrument button), `S1-06.cap.1` ("show platelets", instrument), `S1-08.cap.1`
+(tracer, instrument). The name questions, the "you predicted" pages and the recap are full panels.
 
 | Step (tier) | Sees | Does | Completes when | Panel says (intent) | Term | Facts | s | Skip | Comfort |
 |---|---|---|---|---|---|---|---|---|---|
@@ -555,6 +567,14 @@ world: while it runs the flow gives way to still haze (RC-11), the heartbeat res
 S2-07 the heartbeat stays on during the 5 s redraw of the map: it is a diagram inside a panel, and the time mode of the
 window does not change (ruling asked by SOUND_LIST B.3: confirmed).
 
+Caption buttons (UI_RULES C.2a rule 7; SCRIPT marks the same in its glosses): Scene 2: `next` - the two lines after the window opens in
+S2-01 (`S2-01.fbr.1` with the map outlined, `.fbr.2`), the streak line of S2-03 at the window (`S2-03.cap.4`, the
+step's last page), the mark-4 caption of S2-05 (`S2-05.cap.3`, turned to the figure page; `.cap.4` when shown), the
+swallow lines of S2-04 after the last droplet (`S2-04.fbr.1`, `.fbr.2`). `none` - `S2-01.cap.1` (aim at the wall),
+`S2-03.cap.1`, `S2-05.cap.1` / `.cap.5`, `.cap.2`, `S2-06.cap.1` (dial), `S2-04.cap.0`, `.cap.3` (shown while the cell
+rolls), `.cap.1`, `.cap.2` (aim at the droplets), `S2-09.cap.1` (instrument). "Go in" and "leave the wall" are buttons
+of S2-04's panels, not caption buttons. No hold in Scene 2.
+
 Wording note (GLOSSARY at cdcbf98, G-067): the student word for "plaque" is a descriptive phrase, "fatty deposit"
 (short form "deposit"), with the clinicians' word once in brackets at first use; this document writes "deposit". Look
 rules from the science review that bind the steps: the soft core is yellow, never brown (AB-05); the cap is never shown
@@ -608,6 +628,14 @@ S3-05, the clock part of S3-06, S3-08. S3-03, S3-04 and S3-05 use the WALL-WORK 
 (S3-03 to S3-05, S3-08), the clock dial (S3-06). Read-out slot: the scan plate (S3-03, S3-04, S3-08), the small
 cross-section map (S3-05: the channel closing, at the map's own magnification), the heart-wall diagram (S3-06). The
 patient monitor in zone M carries the flow and the beat in S3-05.
+
+Caption buttons (UI_RULES C.2a rule 7; SCRIPT marks the same in its glosses): Scene 3: `next` - the activated-platelet line after the
+scan in S3-03 (`S3-03.fbr.1`), the fibrin line after the scan in S3-04 (`S3-04.fbr.1`), the three caption pages of
+S3-05 (`S3-05.cap.2`, its "next" dimmed until the quiet has passed; `.cap.3`; `.cap.4`), the last clock caption of S3-06
+(`S3-06.cap.3`, turned to the call question) and `S3-08.cap.1`. `none` - `S3-03.cap.1`, `S3-04.cap.1` with `.cap.2`
+(one caption before the dial), `S3-05.cap.1`, `S3-06.cap.1`, `.cap.2` (dial), `S3-03.cap.2`, `.cap.3` (the tear, then
+the scan; `.cap.3` replaces `.cap.2` when the first platelets have stuck, an event, not a timer), `S3-04.cap.3`
+(scan). No hold in Scene 3.
 
 Place: the same seat, at the upstream shoulder of the deposit (now 52 years old). The cap that will crack is seen from
 the side, at least 3 m away (RC-15). Preferred: nearer form (c) of UI-17 - the side slope of the deposit rises ahead of
@@ -672,6 +700,13 @@ hold buttons "advance" and "inflate", the buttons "deflate", "withdraw", "contra
 1.0 m or more. The patient monitor shows a beating needle and no flow until the first balloon has opened a channel; from then until the contrast run of S4-06 its flow bar is drawn hatched - the drawn sign for "not measured yet", not zero (science review FM-07). Instrument names after GLOSSARY at cdcbf98: the tube is `[TERM: flexible tube]` (G-096: a plain phrase, no clinical
 word on screen), the wire `[TERM: guide wire]` (G-097), then `[TERM: balloon]` (G-098) and `[TERM: stent]` (G-099, first
 use with its second name in brackets). The physician reviewer still reads them (Q-31).
+
+Caption buttons (UI_RULES C.2a rule 7; SCRIPT marks the same in its glosses): Scene 4: `next` - `S4-04.cap.0` (route variant, turned to the
+balloon page), `S4-04.cap.3` (after "deflate"), `S4-05.fbr.1`, `S4-03.fbr.1` (the wire at the block) and `S4-06.cap.1`
+(turned to page 1 of the diagram). `tap` - `S4-03.cap.1` (advance), `S4-04.cap.1`, `.cap.2` (inflate), `S4-05.cap.1`,
+`.cap.2` (the stent's balloon). `none` - `S4-01.cap.1` (aim at the screen) and `S4-06.cap.0` ("show the flow" is an
+instrument button). "Deflate" and "withdraw" are instrument buttons. Scene 5 has no captions: all its pages are full
+panels.
 
 | Step (tier) | Sees | Does | Completes when | Panel says (intent) | Term | Facts | s | Skip | Comfort |
 |---|---|---|---|---|---|---|---|---|---|
