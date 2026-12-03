@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 13:48 +0800 | HEAD at update: f89ccee (+ this commit) | Branch: dev
+Updated: 2026-12-03 13:57 +0800 | HEAD at update: 9877cd3 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -15,7 +15,7 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
 - realism-researcher: reads the Ministry of Health heart-attack guideline by eye (see T-004 notes) -> docs/research/R8-moh-guideline-terms.md.
 - xr-interaction-engineer on T-004 step 4: docs/agent/UI_RULES.md from R4 + SCENES (only that file).
 - sound-designer on T-004 step 7a: docs/audio/SOUND_LIST.md (new; only that file).
-- cell-lookdev-artist on T-004 step 5: docs/art/ART_BIBLE.md from R1, R3, R5 (only that file).
+- quest-render-engineer on T-004 step 6 + Wave C: docs/agent/PERF_BUDGET.md and docs/reviews/render-2026-12-03-ART_BIBLE.md.
 - qa-verifier on T-003 step 2: reviews commit cb7dd6a (read-out built, emulator-verified only), writes
   docs/reviews/qa-2026-12-03-T-003.md; it edits no source. Fixes are the main session's next job.
 
@@ -31,7 +31,7 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
    8 disputed, 23 unverifiable; emergency number F-138 is a placeholder). Slow-motion factor near the seat: provisional
    5,000x, steady flow (F-151), settled on the headset (DC-R4-01).
 2. When R8 and R9 are back: biomedical-content-expert applies them to GLOSSARY and FACTS, then writes SCRIPT.md (step 2b).
-   When ART_BIBLE is back: PERF_BUDGET per-scene allocations (step 6, quest-render-engineer).
+   ART_BIBLE.md is DONE (9877cd3; reference images not looked at, all figures hypotheses; science review owed).
 3. When the T-003 QA review returns: fix its findings, commit, add device-check rows to DEVICE_CHECKS.md, tell the owner
    the one URL to open on the Quest (https://<mac-ip>:8081/?xrinfo=1; then `bash tools/device-report.sh`).
 4. T-004 Wave C reviews, then GATE 1 (stop and present; R5 "What we may say to a jury" feeds the summary).

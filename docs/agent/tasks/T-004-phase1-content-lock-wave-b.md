@@ -41,8 +41,10 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
       28:00 headset budget, 40-minute plan, station and 80-minute variants, 5-minute jury route, pre / post design, fact
       needs FN-01..46; nothing measured; reviews owed (biomedical, xr-interaction, qa) — commit: c0d6661
 - [ ] 4 (launched 2026-12-03: xr-interaction-engineer writes, lesson-designer reviews in Wave C) UI_RULES.md — commit: <hash>
-- [ ] 5 (launched 2026-12-03 from R1 / R3 / R5; cites research claim IDs, bound to FACTS rows in Wave C) ART_BIBLE.md (cell-lookdev-artist) — commit: <hash>
-- [ ] 6 PERF_BUDGET.md per-scene allocations (quest-render-engineer; after T-003 step 1, values stay hypotheses until DC results) — commit: <hash>
+- [x] 5 ART_BIBLE.md (cell-lookdev-artist): look target, palette (contrast and colour-blind arithmetic), 14 structure sheets
+      with LOD tiers, per-scene cost rows, label register X-01..14, look-dev experiments L-1..12. Reference images were
+      NOT looked at; cites research claim ids (bind to FACTS rows in Wave C); reviews owed — commit: 9877cd3
+- [ ] 6 (launched 2026-12-03, together with the render-cost review of ART_BIBLE) PERF_BUDGET.md per-scene allocations (quest-render-engineer; values stay hypotheses until DC results) — commit: <hash>
 - [ ] 7 (7a SOUND_LIST and 7b sim note S1 launched 2026-12-03) SOUND_LIST.md (sound-designer) and S1 flow-model note (hemodynamics-sim-engineer; needs FACTS) — commit: <hash>
 - [x] 8 Main session: deploy.yml `cancel-in-progress: false` (the action versions v3 + v4 are a supported pair: no bump);
       DELIVERY step 7 corrected (CNAME file is ignored with an Actions deployment) — commit: see `fix(delivery)`
