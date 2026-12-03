@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 16:31 +0800 | HEAD at update: 1738f97 (+ this commit) | Branch: dev
+Updated: 2026-12-03 16:34 +0800 | HEAD at update: 0c9111b (+ this commit) | Branch: dev
 
 ## Now
 
@@ -25,9 +25,9 @@ override). If none is running: relaunch the owner agent (model opus) and tell it
 
 ## Next (ordered)
 
-1. Headset: DC-014 / 016 DONE (results in DEVICE_CHECKS "Results log"). NEXT for the owner: DC-018 / 019 (the sweep, about
-   4 + 4 min). When the sweep reports arrive (`bash tools/device-report.sh --kind sweep`): quest-render-engineer (opus)
-   enters them in PERF_BUDGET (tier, draw limit, true-density form) = T-003 step 5.
+1. Headset: DC-014 / 016 / 018 / 019 DONE (DEVICE_CHECKS "Results log"; 39 reports kept in device-reports-headset/).
+   quest-render-engineer (opus) is entering the sweep in PERF_BUDGET (T-003 step 5): tier, draw limit, S1-07 form, the
+   in-session compile, and whether a re-run (DC-020, stricter "look forward" instruction) is needed.
 2. QA re-check back: last small fixes in SCRIPT / SCENES / UI_RULES (opus agents), then step 10.
 3. All documents back: one consistency pass by qa-verifier over FACTS / GLOSSARY / SCRIPT / SCENES / UI_RULES / ART_BIBLE /
    S1 / PERF_BUDGET / SOUND_LIST; open cross-document points are in the T-004 task notes. SCENES (70d339e): 25:05 of 28:00.
