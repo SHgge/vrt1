@@ -74,3 +74,16 @@ questions Q-01, Q-02, Q-04..Q-07 of `docs/agent/BACKLOG.md`: Phase 1 works with 
 headset per student with a short route for station rotation; narrative kept; a teacher and a physician review before GATE 1
 closes) and asks the owner one at a time. Device checks DC-001..DC-013 stay pending and unverified.
 
+## D-007 Audience and date: grades 8-9, taught in January 2027
+
+Date: 2026-12-03
+Decision: The lesson is for grade 8 to grade 9 students and will be taught in January 2027 (owner's answer to BACKLOG Q-02:
+"8-aas 9-r angid, 1 sard zaana"). The exact day is not fixed yet.
+Why: Owner's answer during Phase 1.
+Consequences: Content must be readable by a grade 8 student and still serve grade 9 outcomes (R6 covers both grades). From
+2026-12-03 there are about 4 to 8 weeks to the class, and the pilot must happen at least one week before it
+(`docs/CONCEPT.md`, `docs/agent/DELIVERY.md`). The schedule is tight: Phase 1 is kept short (research batches, then the
+content lock), the owner's device checks and gate answers are on the critical path, and if time runs out the scope is cut by
+scene (the short route), never by lowering scientific accuracy or frame rate (D-002). The main session proposes dated
+milestones once the exact day is known.
+

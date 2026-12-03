@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 12:15 +0800 | HEAD at update: f0c54de (+ this commit) | Branch: dev
+Updated: 2026-12-03 12:18 +0800 | HEAD at update: 97dfed0 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -26,7 +26,8 @@ Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Waiting on user
 
-- Open questions Q-01, Q-02, Q-04..Q-07 in docs/agent/BACKLOG.md (asked one at a time; Phase 1 uses the recommended defaults).
+- Exact lesson day in January 2027 and the pilot day (D-007: grades 8-9, January 2027; schedule is tight, 4-8 weeks).
+- Open questions Q-01, Q-04..Q-07 in docs/agent/BACKLOG.md (asked one at a time; Phase 1 uses the recommended defaults).
 - GitHub: Pages source = GitHub Actions, protect main (docs/agent/DELIVERY.md steps 5-6b).
 - Device checks DC-001..DC-013 on the Quest 3S (docs/agent/DEVICE_CHECKS.md) - all pending, all unverified.
 
