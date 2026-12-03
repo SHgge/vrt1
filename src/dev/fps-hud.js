@@ -35,7 +35,11 @@ export function startFpsHud({ camera, renderer }, frameHooks) {
 	texture.generateMipmaps = false;
 	const mesh = new THREE.Mesh(
 		new THREE.PlaneGeometry(0.24, 0.06),
-		new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthTest: false }),
+		new THREE.MeshBasicMaterial({
+			map: texture,
+			transparent: true,
+			depthTest: false,
+		}),
 	);
 	mesh.name = 'Dev_FpsHud';
 	mesh.renderOrder = 10002;
@@ -58,8 +62,12 @@ export function startFpsHud({ camera, renderer }, frameHooks) {
 		const session = renderer.xr.getSession();
 		if (!session) return 'no XR session';
 		const layer = session.renderState && session.renderState.baseLayer;
-		const rates = session.supportedFrameRates ? Array.from(session.supportedFrameRates).join('/') : '?';
-		const size = layer ? `${layer.framebufferWidth}x${layer.framebufferHeight}` : '?';
+		const rates = session.supportedFrameRates
+			? Array.from(session.supportedFrameRates).join('/')
+			: '?';
+		const size = layer
+			? `${layer.framebufferWidth}x${layer.framebufferHeight}`
+			: '?';
 		return `rate ${session.frameRate || '?'} of ${rates} | fb ${size}`;
 	}
 

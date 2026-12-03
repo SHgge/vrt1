@@ -55,7 +55,11 @@ function isEffectivelyVisible(obj) {
 function meshTriangles(mesh) {
 	const g = mesh.geometry;
 	if (!g) return 0;
-	const count = g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0;
+	const count = g.index
+		? g.index.count
+		: g.attributes.position
+			? g.attributes.position.count
+			: 0;
 	const instances = mesh.isInstancedMesh ? mesh.count : 1;
 	return Math.floor(count / 3) * instances;
 }
@@ -91,13 +95,20 @@ function assertNamedObjects(scene) {
 	return {
 		id: 'named-objects',
 		pass: missing.length === 0,
-		detail: missing.length ? `missing: ${missing.join(', ')}` : `${REQUIRED_NAMES.length} names found`,
+		detail: missing.length
+			? `missing: ${missing.join(', ')}`
+			: `${REQUIRED_NAMES.length} names found`,
 	};
 }
 
 function assertControllersInRig(scene) {
 	const player = scene.getObjectByName('Player');
-	const names = ['Controller_Ray_0', 'Controller_Ray_1', 'Controller_Grip_0', 'Controller_Grip_1'];
+	const names = [
+		'Controller_Ray_0',
+		'Controller_Ray_1',
+		'Controller_Grip_0',
+		'Controller_Grip_1',
+	];
 	const bad = names.filter((name) => {
 		const obj = scene.getObjectByName(name);
 		return !obj || obj.parent !== player;
@@ -105,14 +116,21 @@ function assertControllersInRig(scene) {
 	return {
 		id: 'controllers-in-rig',
 		pass: !!player && bad.length === 0,
-		detail: bad.length ? `not a child of Player: ${bad.join(', ')}` : 'ray and grip spaces of both hands are in the rig',
+		detail: bad.length
+			? `not a child of Player: ${bad.join(', ')}`
+			: 'ray and grip spaces of both hands are in the rig',
 	};
 }
 
 function uiPanels(scene) {
 	const panels = [];
 	scene.traverse((obj) => {
-		if (obj.isMesh && obj.name.indexOf('UI_') === 0 && isEffectivelyVisible(obj)) panels.push(obj);
+		if (
+			obj.isMesh &&
+			obj.name.indexOf('UI_') === 0 &&
+			isEffectivelyVisible(obj)
+		)
+			panels.push(obj);
 	});
 	return panels;
 }
@@ -161,7 +179,9 @@ function assertUiUnobstructed(scene) {
 				raycaster.far = reach - 0.001;
 				const hits = raycaster.intersectObjects(blockers, false);
 				if (hits.length) {
-					problems.push(`${panel.name} point ${i} hidden by ${hits[0].object.name || hits[0].object.type} from eye ${height} m`);
+					problems.push(
+						`${panel.name} point ${i} hidden by ${hits[0].object.name || hits[0].object.type} from eye ${height} m`,
+					);
 				}
 			}
 		}
@@ -186,9 +206,15 @@ function assertUiWithinView(scene) {
 		panel.getWorldPosition(centre);
 		const distance = centre.distanceTo(eye);
 		const angle = (centre.clone().sub(eye).angleTo(forward) * 180) / Math.PI;
-		seen.push(`${panel.name} ${distance.toFixed(2)} m, ${angle.toFixed(1)} deg`);
-		if (angle > MAX_VIEW_ANGLE_DEG) problems.push(`${panel.name} is ${angle.toFixed(1)} deg off the forward axis`);
-		if (distance < 0.5 || distance > 3) problems.push(`${panel.name} is ${distance.toFixed(2)} m away`);
+		seen.push(
+			`${panel.name} ${distance.toFixed(2)} m, ${angle.toFixed(1)} deg`,
+		);
+		if (angle > MAX_VIEW_ANGLE_DEG)
+			problems.push(
+				`${panel.name} is ${angle.toFixed(1)} deg off the forward axis`,
+			);
+		if (distance < 0.5 || distance > 3)
+			problems.push(`${panel.name} is ${distance.toFixed(2)} m away`);
 	}
 	return {
 		id: 'ui-within-view',
@@ -205,7 +231,9 @@ function assertStrings() {
 	return {
 		id: 'no-emoji-in-strings',
 		pass: bad.length === 0,
-		detail: bad.length ? bad.join('; ') : `${Object.keys(STRINGS).length} strings: Cyrillic, digits and plain punctuation only`,
+		detail: bad.length
+			? bad.join('; ')
+			: `${Object.keys(STRINGS).length} strings: Cyrillic, digits and plain punctuation only`,
 	};
 }
 
@@ -223,10 +251,14 @@ export function runAudit(globals, context = {}) {
 	const inventory = [];
 	scene.traverse((obj) => {
 		if (!obj.name) return;
-		if (!INVENTORY_PREFIXES.some((prefix) => obj.name.indexOf(prefix) === 0)) return;
+		if (!INVENTORY_PREFIXES.some((prefix) => obj.name.indexOf(prefix) === 0))
+			return;
 		// Top level of each family only: skip objects whose parent is listed too.
 		const parentListed =
-			obj.parent && INVENTORY_PREFIXES.some((prefix) => obj.parent.name.indexOf(prefix) === 0);
+			obj.parent &&
+			INVENTORY_PREFIXES.some(
+				(prefix) => obj.parent.name.indexOf(prefix) === 0,
+			);
 		if (parentListed && obj.parent.name !== 'Cockpit_Root') return;
 		const stats = subtreeStats(obj);
 		inventory.push({ name: obj.name, ...stats, sizeMm: sizeMm(obj) });

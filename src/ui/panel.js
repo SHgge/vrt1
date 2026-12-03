@@ -113,10 +113,7 @@ export class Panel {
 	}
 
 	/** Filled rectangle background with a 2 px inset border. */
-	drawBackground(
-		color = 'rgba(20, 28, 40, 0.92)',
-		borderColor = '#5fa5d6',
-	) {
+	drawBackground(color = 'rgba(20, 28, 40, 0.92)', borderColor = '#5fa5d6') {
 		const ctx = this.ctx;
 		ctx.fillStyle = color;
 		ctx.fillRect(0, 0, this.canvasW, this.canvasH);

@@ -61,7 +61,12 @@ export function createCockpit() {
 	upperRing.position.y = FRAME_HEIGHT;
 	frame.add(lowerRing, upperRing);
 
-	const strutGeometry = new THREE.CylinderGeometry(0.02, 0.02, FRAME_HEIGHT, 10);
+	const strutGeometry = new THREE.CylinderGeometry(
+		0.02,
+		0.02,
+		FRAME_HEIGHT,
+		10,
+	);
 	const span = 2 * Math.PI - 2 * OPEN_HALF_ANGLE;
 	for (let i = 0; i < STRUT_COUNT; i++) {
 		// Angle 0 is straight ahead (-Z); struts are spread over the back arc.

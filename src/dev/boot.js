@@ -41,7 +41,8 @@ function waitFrames(scene, count) {
 function hideDomOverlays() {
 	const style = document.createElement('style');
 	style.id = 'dev-shot-style';
-	style.textContent = '#VRButton, #loading-overlay { display: none !important; }';
+	style.textContent =
+		'#VRButton, #loading-overlay { display: none !important; }';
 	document.head.appendChild(style);
 }
 
@@ -57,7 +58,10 @@ function round(n, digits = 3) {
  */
 async function enterEmulatedXR({ scene, renderer }) {
 	if (!window.xrdevice) {
-		return { presenting: false, error: 'no emulator (native WebXR needs a user gesture)' };
+		return {
+			presenting: false,
+			error: 'no emulator (native WebXR needs a user gesture)',
+		};
 	}
 	const start = performance.now();
 	let button = null;
@@ -67,13 +71,20 @@ async function enterEmulatedXR({ scene, renderer }) {
 		await waitFrames(scene, 1);
 	}
 	if (!button || !/ENTER VR/i.test(button.textContent)) {
-		return { presenting: false, error: `VR button not ready: "${button ? button.textContent : 'missing'}"` };
+		return {
+			presenting: false,
+			error: `VR button not ready: "${button ? button.textContent : 'missing'}"`,
+		};
 	}
 	button.click();
-	while (!renderer.xr.isPresenting && performance.now() - start < XR_ENTER_TIMEOUT_MS) {
+	while (
+		!renderer.xr.isPresenting &&
+		performance.now() - start < XR_ENTER_TIMEOUT_MS
+	) {
 		await new Promise((resolve) => setTimeout(resolve, 50));
 	}
-	if (!renderer.xr.isPresenting) return { presenting: false, error: 'session did not start' };
+	if (!renderer.xr.isPresenting)
+		return { presenting: false, error: 'session did not start' };
 	await waitFrames(scene, 5);
 	return { presenting: true };
 }
@@ -90,7 +101,8 @@ function describeXR({ camera, renderer, controllers }) {
 		hands.push({
 			hand,
 			visible: c.raySpace.visible && c.gripSpace.visible,
-			sameSourceOnRayAndGrip: !!source && source === c.gripSpace.userData.xrInputSource,
+			sameSourceOnRayAndGrip:
+				!!source && source === c.gripSpace.userData.xrInputSource,
 			profiles: source ? Array.from(source.profiles || []) : [],
 			hasGamepad: !!c.gamepad,
 		});
@@ -111,7 +123,9 @@ function buttonWorldPoint(panel, id) {
 	const u = (button.x + button.w / 2) / panel.canvasW;
 	const v = 1 - (button.y + button.h / 2) / panel.canvasH;
 	const { width, height } = panel.mesh.geometry.parameters;
-	return panel.mesh.localToWorld(new THREE.Vector3((u - 0.5) * width, (v - 0.5) * height, 0));
+	return panel.mesh.localToWorld(
+		new THREE.Vector3((u - 0.5) * width, (v - 0.5) * height, 0),
+	);
 }
 
 /**
@@ -119,10 +133,15 @@ function buttonWorldPoint(panel, id) {
  * by aiming the emulated controller (`hand=left|right`) and pulling its
  * trigger, on desktop by a real `click` event at the button's pixel.
  */
-async function pressLaunch({ scene, camera, renderer, controllers }, launch, params) {
+async function pressLaunch(
+	{ scene, camera, renderer, controllers },
+	launch,
+	params,
+) {
 	const result = { target: 'start', launched: false };
 	const point = buttonWorldPoint(launch.panel, 'start');
-	if (!point) return { ...result, error: 'start button not found on the panel' };
+	if (!point)
+		return { ...result, error: 'start button not found on the panel' };
 
 	if (renderer.xr.isPresenting) {
 		const hand = params.hand === 'left' ? 'left' : 'right';
@@ -154,7 +173,10 @@ async function pressLaunch({ scene, camera, renderer, controllers }, launch, par
 				},
 			};
 			try {
-				Object.defineProperty(gamepad, 'hapticActuators', { value: [actuator], configurable: true });
+				Object.defineProperty(gamepad, 'hapticActuators', {
+					value: [actuator],
+					configurable: true,
+				});
 			} catch {
 				actuator = null;
 			}
@@ -212,7 +234,8 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 	if (params.clay) report.clayMeshes = applyClay(scene);
 
 	if (params.xr) {
-		if (params.view || params.part) notes.push('view/part ignored with xr=1: the headset pose is the camera');
+		if (params.view || params.part)
+			notes.push('view/part ignored with xr=1: the headset pose is the camera');
 		const entered = await enterEmulatedXR(globals);
 		if (!entered.presenting) {
 			report.ok = false;
@@ -236,7 +259,9 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		}
 	}
 
-	const frames = Number.isFinite(params.frames) ? params.frames : DEFAULT_READY_FRAMES;
+	const frames = Number.isFinite(params.frames)
+		? params.frames
+		: DEFAULT_READY_FRAMES;
 	await waitFrames(scene, frames);
 
 	if (params.xr) report.xr = describeXR(globals);
@@ -257,7 +282,10 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		lines: info.render.lines,
 		points: info.render.points,
 	};
-	report.memory = { geometries: info.memory.geometries, textures: info.memory.textures };
+	report.memory = {
+		geometries: info.memory.geometries,
+		textures: info.memory.textures,
+	};
 	report.programs = info.programs ? info.programs.length : null;
 	report.canvas = [renderer.domElement.width, renderer.domElement.height];
 	if (notes.length) report.notes = notes;

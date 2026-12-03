@@ -28,11 +28,27 @@ export const VIEWS = {
 	'seat-low': { pos: [0, 1.1, 0], target: [0, 1.1, -1.25], fov: 80 },
 	'seat-high': { pos: [0, 1.35, 0], target: [0, 1.1, -1.25], fov: 80 },
 	// The cockpit from outside.
-	hero: { subjects: ['Cockpit_Root'], dir: [0.75, 0.42, 1], fov: 35, fill: 0.95 },
+	hero: {
+		subjects: ['Cockpit_Root'],
+		dir: [0.75, 0.42, 1],
+		fov: 35,
+		fill: 0.95,
+	},
 	front: { subjects: ['Cockpit_Root'], dir: [0, 0.1, -1], fov: 35, fill: 0.9 },
 	side: { subjects: ['Cockpit_Root'], dir: [1, 0.1, 0], fov: 35, fill: 0.9 },
-	top: { subjects: ['Cockpit_Root'], dir: [0, 1, 0], fov: 35, up: UP_NEG_Z, fill: 0.95 },
-	console: { subjects: ['Cockpit_Console'], dir: [0.5, 0.6, 1], fov: 35, fill: 0.7 },
+	top: {
+		subjects: ['Cockpit_Root'],
+		dir: [0, 1, 0],
+		fov: 35,
+		up: UP_NEG_Z,
+		fill: 0.95,
+	},
+	console: {
+		subjects: ['Cockpit_Console'],
+		dir: [0.5, 0.6, 1],
+		fov: 35,
+		fill: 0.7,
+	},
 };
 
 export const VIEW_SETS = {
@@ -99,7 +115,11 @@ function frameBox(box, dirArr, upArr, fovDeg, aspect, fill) {
 function dirFromAngles(azDeg, elDeg) {
 	const az = (azDeg * Math.PI) / 180;
 	const el = (elDeg * Math.PI) / 180;
-	return [Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)];
+	return [
+		Math.sin(az) * Math.cos(el),
+		Math.sin(el),
+		Math.cos(az) * Math.cos(el),
+	];
 }
 
 /**
@@ -118,12 +138,21 @@ export function applyDebugView(globals, params) {
 	let name;
 	if (params.part) {
 		name = `part:${params.part}`;
-		preset = { subjects: [params.part], dir: [0.7, 0.45, 1], fov: 30, fill: 0.8 };
+		preset = {
+			subjects: [params.part],
+			dir: [0.7, 0.45, 1],
+			fov: 30,
+			fill: 0.8,
+		};
 	} else {
 		name = params.view;
 		preset = VIEWS[params.view];
 		if (!preset) {
-			return { name, error: `unknown view "${params.view}"`, known: Object.keys(VIEWS) };
+			return {
+				name,
+				error: `unknown view "${params.view}"`,
+				known: Object.keys(VIEWS),
+			};
 		}
 	}
 
@@ -137,7 +166,10 @@ export function applyDebugView(globals, params) {
 		const found = boxOfNames(scene, preset.subjects);
 		missing = found.missing;
 		if (found.box.isEmpty()) {
-			return { name, error: `no object named ${preset.subjects.join(', ')} in the scene` };
+			return {
+				name,
+				error: `no object named ${preset.subjects.join(', ')} in the scene`,
+			};
 		}
 		let dir = preset.dir;
 		if (Number.isFinite(params.az) || Number.isFinite(params.el)) {
@@ -145,7 +177,14 @@ export function applyDebugView(globals, params) {
 			dir = dirFromAngles(Number.isFinite(params.az) ? params.az : 35, el);
 			up = Math.abs(el) > 85 ? UP_NEG_Z : UP_Y;
 		}
-		const framed = frameBox(found.box, dir, up, fov, camera.aspect, preset.fill || 0.86);
+		const framed = frameBox(
+			found.box,
+			dir,
+			up,
+			fov,
+			camera.aspect,
+			preset.fill || 0.86,
+		);
 		pos = framed.pos;
 		target = framed.target;
 	} else {
@@ -226,7 +265,10 @@ export function applyTone(renderer, params) {
 	if (params.tone !== undefined) {
 		const mapping = TONE_MAPPINGS[params.tone];
 		if (mapping === undefined) {
-			return { error: `unknown tone "${params.tone}"`, known: Object.keys(TONE_MAPPINGS) };
+			return {
+				error: `unknown tone "${params.tone}"`,
+				known: Object.keys(TONE_MAPPINGS),
+			};
 		}
 		renderer.toneMapping = mapping;
 		applied = { tone: params.tone };

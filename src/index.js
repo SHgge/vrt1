@@ -19,7 +19,11 @@ import {
 	setupControllers,
 	updateControllers,
 } from './core/xr.js';
-import { bindResize, createRenderer, createShellLights } from './render/renderer.js';
+import {
+	bindResize,
+	createRenderer,
+	createShellLights,
+} from './render/renderer.js';
 
 import { InteractionSystem } from './core/interactions.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
