@@ -1,6 +1,6 @@
 # T-002 Phase 1, Wave A: research reports R1-R7
 
-Status: in-progress   Owner: main session (orchestrates `realism-researcher`)   Priority: P0   Gate: phase:1 (feeds GATE 1)
+Status: done   Owner: main session (orchestrates `realism-researcher`)   Priority: P0   Gate: phase:1 (feeds GATE 1)
 
 ## Goal / acceptance criteria
 
@@ -36,18 +36,23 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
       1 unverifiable (CL-30). "Grade 9, objective Б9.2и, «Биологи IX» 2.4.2" stands; lesson = 40 minutes (order А/491);
       35 terms sourced (3 from the grade 11 textbook), 5 still need a human (catheter, endothelium, one-word plaque,
       «стенд»/«стент», «бортого»/«баллон») — commit: see `docs(research): R6 fact-checked`
-- [ ] 5 Batch 2: R3 FACT-CHECKED (30508f8: 35/36 confirmed, budget stays a hypothesis). R4 FACT-CHECKED 2026-12-03: 49
+- [x] 5 Batch 2: R3 FACT-CHECKED (30508f8: 35/36 confirmed, budget stays a hypothesis). R4 FACT-CHECKED 2026-12-03: 49
       confirmed (8 with a corrected number or wording), 8 mixed, 8 unverifiable, 7 claims added (CL-66..72); the
       foreground-versus-background conclusion holds for vection but was overstated for sickness (keep BOTH the cockpit and
       the still wall); flow-speed rules RC-05 / RC-06 are met at 10,000x and FAIL at 1,000x (slowest factor that passes:
       about 3,200x steady, about 7,800x with the diastolic peak) - this conflicts with R2's 1,000x and is new owner
-      decision 9. R5 investigated (fa7304b); its fact-check was launched 2026-12-03, NOT done yet — commit: <hash>
+      decision 9. R5 FACT-CHECKED 2026-12-03: 23 confirmed (11 with a correction), 7 partly, 2 unverifiable, 0 refuted in
+      full; near-wall judgements rewritten to the R2 position; "no comparable with teacher controls" refuted (ClassVR);
+      uniqueness holds only for the combination and only as "we found none"; list "What we may say to a jury" added;
+      nobody watched a competitor's video or ran its app — commits: 0f64ac1 (R4), `docs(research): R5 fact-checked`
 - [x] 6 Batch 3: R7 investigated (e6da5c4) and FACT-CHECKED by an independent agent on 2026-12-03: 43 confirmed, 1 refuted
       as worded (CL-21), 10 unverifiable (each covered by a device check; R7-DC-18..22 added, 22 rows in total). No
       recommendation reversed. GitHub Pages headers measured on public sites (`max-age=600` on 200 responses). Presenter
       view = primary jury picture; "works offline on the Quest" stays an inference until R7-DC-01 / 02 — commit: see
       `docs(research): R7 fact-checked`
-- [ ] 7 (R1-R4 and R6 decisions copied to BACKLOG Q-08..Q-41 with defaults, D-009; R5 follows) Owner decisions raised by the reports copied to BACKLOG; summary for the owner; Wave B runs as T-004 (T-003 became the read-out tools task) — commit: <hash>
+- [x] 7 Owner decisions raised by the reports copied to BACKLOG Q-08..Q-46 with the default taken for each (D-009);
+      Wave B runs as T-004 (T-003 became the read-out tools task); the owner gets the summary at GATE 1 — commit: see
+      `docs(research): R5 fact-checked`
 
 ## Evidence
 

@@ -22,8 +22,7 @@
 
 ## Design defaults taken from the research (D-008 / D-009: not asked; presented for approval at GATE 1)
 
-Source = the "Decisions needed from the owner" list of each fact-checked report. R5, R6, R7 rows are added when their
-fact-checks return.
+Source = the "Decisions needed from the owner" list of each fact-checked report (R1-R7, all fact-checked 2026-12-03).
 
 | ID | Question (report item) | Default taken | Settled by |
 |---|---|---|---|
@@ -61,6 +60,11 @@ fact-checks return.
 | Q-39 | Presenter mode (R7 D-e) | Yes: a desktop presenter view is the primary jury picture; any wireless cast is a rehearsed bonus | Phase 4 (plan), GATE 1 |
 | Q-40 | Medic's log for the teacher (R7 D-f) | On the headset and on paper only; no data leaves the device | - |
 | Q-41 | Controller model fallback (R7 D-g) | `generic-trigger` models and the dev chunk stay out of the headset precache | Phase 4 |
+| Q-42 | Which competition, deadline, criteria (R5) | Unknown and not chased (D-008); build against the generic self-check J1-J10 of R5 Q7 | when the owner names it |
+| Q-43 | Try the comparable titles on the headset (R5) | Optional owner task: "Understanding Heart Attack" (Meta Quest), The Body VR, Coronary Quest; until then the entry says only what their own pages state and "we found none that combines ..." - never "first" or "only" | owner, optional |
+| Q-44 | Pilot with pre / post questions (R5; the main differentiator once measured) | Yes: worksheet pre / post in SCENES part E; needs the owner or a teacher to run it; a null result is reported too | Phase 4 |
+| Q-45 | English for an international jury (R5) | Lesson stays Mongolian; English in the capture video subtitles and the entry sheet | when the competition is known |
+| Q-46 | Erosion sentence; stent claims limited to the acute case (R5, content) | biomedical-content-expert words it in FACTS / SCRIPT | biomedical review |
 
 ## Housekeeping and tooling
 
@@ -97,6 +101,6 @@ fact-checks return.
 
 | ID | P | Title | Owner | Gate | Status |
 |---|---|---|---|---|---|
-| P-01 | P0 | Phase 1 research tracks R1-R7 | realism-researcher | user (GATE 0) | in-progress T-002 |
-| P-02 | P0 | FACTS, GLOSSARY, SCRIPT | biomedical-content-expert | user (GATE 0) | todo |
+| P-01 | P0 | Phase 1 research tracks R1-R7 | realism-researcher | user (GATE 0) | done (T-002): all seven fact-checked 2026-12-03 |
+| P-02 | P0 | FACTS, GLOSSARY, SCRIPT | biomedical-content-expert | user (GATE 0) | in-progress T-004 |
 | P-03 | P0 | ART_BIBLE, PERF_BUDGET, UI_RULES, scene timing, sound list, sim design note | cell-lookdev-artist, quest-render-engineer, lesson-designer, xr-interaction-engineer, sound-designer, hemodynamics-sim-engineer | user (GATE 0) | todo |
