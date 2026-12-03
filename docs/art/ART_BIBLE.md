@@ -302,7 +302,7 @@ The form per step is SCENES' (its part I.8 B, c67724c); this document follows it
 | S2-01 | a few yellow dots under the lining | none: WT | A shallow true-depth WALL WINDOW cut in WT (0.77 m of depth is enough). The dots are GATHERINGS (clusters of droplets) at least about 4 cm across: 6 px or more at 6.1 m, never single 2 cm specks. Layers, bulge and channel only on the map (D.6) |
 | S2-03 | particles carried THROUGH the lining cells | A: two figure pages of one still drawing; the streak in the world | The still copy of A.4 (a): a few lining cells cut across at a higher magnification, with the foot; particles inside the cells and under them, the lining whole (moments side by side). In WT only the gold speckle and the flat yellow streak (S1 places the specks) |
 | S2-04 | the white cell rolls, stops, squeezes in; four swallows | none for the roll (WT); B for the swallows | WT: the cell 22 to 32 px rolls, stops and enters at a seam (D.8). Then, under a world fade, the CELL BLOCK at about 3 m with the flow hidden (X-23) for the four swallows |
-| S2-05, S2-06 | the cap over the core; the narrowing on the map | B (DEFAULT since T-004/10; SCENES I.8 B said none and is being changed) | In WT no sight line sees more than 0.77 m below the lining, and S1 F.2a puts only 5-10 micrometres of deposit there (no cap), so the 1.1 m cap over the top of the core cannot be shown in WT. The art draws the WINDOW BLOCK of (b) at 4 to 5 m under the age dial (the flow is hidden then anyway); alternative: the notch at 7 to 11 m in the standard layout (a red cell 12 to 19 px). The narrowing stays on the map |
+| S2-05, S2-06 | the cap over the core; the narrowing on the map | B (DEFAULT since T-004/10; SCENES placed it, cea69ba) | In WT no sight line sees more than 0.77 m below the lining, and S1 F.2a puts only 5-10 micrometres of deposit there (no cap), so the 1.1 m cap over the top of the core cannot be shown in WT. The art draws the WINDOW BLOCK of (b) at 4 to 5 m under the age dial (the flow is hidden then anyway); alternative: the notch at 7 to 11 m in the standard layout (a red cell 12 to 19 px). The narrowing stays on the map |
 | S3-03 | the crack; small bodies arrive and stay; their new shape | C preferred (WT fallback); A for the shape and the catching protein | Side slope (c) at 3 to 4 m; the scan plate holds the lens, the spiky ball and the catching thread (X-18). On routes WITHOUT S3-04 the plate also shows the still copy of the fibrin NET (D.11) |
 | S3-04 | the pale mass; threads | A: the scan-plate copy; the mass in the world | The fibrin NET as a still copy on the scan plate (D.11); the pale mass on the slope (or WT) |
 | S3-05 | red cells caught; the clot turns red; the channel closes | none (C if built) | The red part on the slope (or WT): a red cell 34 to 45 px (27 at 5 m); the channel on the map; threads in the world are at the line limit and are not the teaching point (the net was seen on the plate) |
@@ -400,7 +400,7 @@ stated in words on an instrument. Wording and numbers come from FACTS and SCRIPT
 below are the English working texts of the science review (its 5.1, 5.2 and rulings C-01 to C-22). An exaggeration
 without a label is a defect.
 
-| # | What departs from reality | Hook value | Label (English working text) | Stated where (SCENES I.4; "owed" = not yet placed there) | Row | Sheet |
+| # | What departs from reality | Hook value | Label (English working text) | Stated where (SCENES I.4 / I.8 placed X-01 to X-23; SCRIPT holds the strings, e.g. `NOTE.note.18` to `.20`, `.27`) | Row | Sheet |
 |---|---|---|---|---|---|---|
 | X-01 | The light itself | `declared-light` | "There is no light inside an artery. We added the lamp so that you can see." | standing strip note of Scene 1, from the last mark of S0-06; simplification pages | FACTS simplification 29 (amendment A-18, pending) | B.1 |
 | X-02 | Cell density thinned; haze stands for the cells not drawn | `thinned` | "Red cells thinned: about 1 of N shown near you, fewer farther away. The haze stands for the rest. In real blood you would see only about 10-40 cm ahead at this scale." N is a run-time value (E.1) | strip field "thinning", Scenes 1-3; undone by hand in S1-07 | F-011, F-147, F-148 | D.1, D.4, E |
@@ -412,19 +412,19 @@ without a label is a defect.
 | X-08 | Fibrin threads thicker than true | `enlarged` | "Fibrin threads drawn N times too thick", N = the factor used, capped (D.11) | strip note while they are in view, S3-04, S3-05 | F-109 | D.11 |
 | X-09 | Wall cut open; layers tinted; dark elastic line as a drawing convention | `cutaway`, `clarity-tint` | "cut open; colours added" | one callout on the wall window, S2-01, S2-04 | F-032, F-096 | D.6 |
 | X-10 | The cross-section map, the slide card (always reduced, on a figure page), the S1-07 picture, every still copy of A.4 (a) at another scale, and all of Scene 4 are at another magnification | `other-magnification` | the magnification of that view, as digits, with a scale bar | the foot of UI-31 on every picture (scale bar and magnification) and the strip note that the magnification differs (UI-52); digits on the frame of the map and the caption of S2-01; in Scene 4 the strip field and the standing note | F-155, F-156 | A.4, D.3, D.6, D.13, E.3 |
-| X-11 | Heart-muscle states as a diagram; times from animals | `diagram` | legend "gets blood" / "gets no oxygen - can still recover" / "dead muscle" / "scar (later)", and "Times measured in animal experiments; in people they vary" | a drawn legend, single words, S3-06, S4-06 (in S4-06 the "scar (later)" entry only from page 2); the animal-data line is owed | F-114, F-115, F-128 | D.12 |
+| X-11 | Heart-muscle states as a diagram; times from animals | `diagram` | legend "gets blood" / "gets no oxygen - can still recover" / "dead muscle" / "scar (later)", and "Times measured in animal experiments; in people they vary" | a drawn legend, single words, S3-06, S4-06 (in S4-06 the "scar (later)" entry only from page 2); the animal-data line where the clock of S3-06 is recalled | F-114, F-115, F-128 | D.12 |
 | X-12 | Sizes, numbers and speeds the artist had to estimate: nuclear bump of lining cells; number and length of platelet spikes; foam-cell size; crystal size and number; width and speed of the tear; rolling distance; the growth of the clot between the measured points. (The size of the activated platelet is no longer in this row: it is a derived model value, D.2) | `art-estimate` | no strip line; one line on the simplification pages | simplification pages, S5-04 | F-018, F-084, F-099, F-103 | D.2, D.5, D.8, D.9, D.10, D.11 |
 | X-13 | Left out on purpose: glycocalyx (F-036); new vessels and bleeding inside the plaque (F-083); the drug coating of the stent (F-124); the flat spread stage of platelets (F-018); vessel tightening (F-100); white cells in the clot; complications of treatment (F-127); heart attacks without a clot (text only). NOT in this row any more: "the wall does not pulse" (B.2: at this slow motion that is the truth, F-152) | `omitted` | one line each in the teacher guide; one summary line on the simplification pages | teacher guide; S5-04 | as named | D.2, D.5, D.9, D.11, D.13 |
 | X-14 | Contracted clot shown without a duration (an EXTRA, off in the default build until a physician agrees; FACTS ruling 4) | `time-scale` | "Later (time not known)". The first draft's "much later" is withdrawn: no source says much | caption of S3-08 (SCENES I.4 still prints "much later": to be corrected there) | F-111 | D.11 |
-| X-15 (new) | A monocyte rolling in a human artery; a borrowed speed | `animal-data` | "Seen in mice; this has never been filmed in a human coronary artery" and "Rolling speed taken from small veins of animals" | owed (while a cell rolls, S2-04) | F-062, F-063 | D.8 |
-| X-16 (new) | Colour change of LDL in the wall | `symbol` | "Colour change is a symbol for chemical change" | owed (S2-03) | F-072 | D.7 |
-| X-17 (new) | Close-up of one white cell: only the rolling is at real speed | `time-scale` | rolling: "Close-up at about real speed"; from the arrest on: "Shortened: in the body these steps take far longer - days to weeks in all" | owed (strip field "time" by state, S2-04) | F-153 | D.8 |
-| X-18 (new) | The "catching protein" drawn as a visible thread | `enlarged` | "Catching protein - drawn as a thread; the real one is far too thin to see" | owed (S3-03) | F-101 | D.2, D.11 |
+| X-15 (new) | A monocyte rolling in a human artery; a borrowed speed | `animal-data` | "Seen in mice; this has never been filmed in a human coronary artery" and "Rolling speed taken from small veins of animals" | placed (SCENES; while a cell rolls, S2-04) | F-062, F-063 | D.8 |
+| X-16 (new) | Colour change of LDL in the wall | `symbol` | "Colour change is a symbol for chemical change" | placed (SCENES; S2-03) | F-072 | D.7 |
+| X-17 (new) | Close-up of one white cell: only the rolling is at real speed | `time-scale` | rolling: "Close-up at about real speed"; from the arrest on: "Shortened: in the body these steps take far longer - days to weeks in all" | placed (SCENES; strip field "time" by state, S2-04) | F-153 | D.8 |
+| X-18 (new) | The "catching protein" drawn as a visible thread | `enlarged` | "Catching protein - drawn as a thread; the real one is far too thin to see" | placed (SCENES; S3-03) | F-101 | D.2, D.11 |
 | X-19 (reserved) | Cut-away depth shortened | - | NOT USED: option (a) of AB-03 is taken, the wall window is at true depth. If option (c) is ever taken: "Depth shortened N times" | - | F-080 | D.6 |
-| X-20 (new) | Stills of Scene 0 that show cells | `other-magnification`, `thinned` | the magnification line of that still; the thinning label wherever cells are drawn separately | owed (caption of each mark, S0-06) | F-011, F-156 | D.12, F |
-| X-21 (new) | One white cell steered past the window; platelet captures scheduled | `steered` | "We steered one white cell past your window. Among the cells drawn there is still about 1 white cell for every 700 red cells." and "Slow motion 5,000x - waiting between platelets cut out" | owed (panel after the find, S1-04; strip field "time", S3-03; simplification pages) | F-015, F-154 | D.3, D.11 |
-| X-22 (new) | The tear is an authored animation with no time claim | `model-animation` | "Model animation: how fast a real cap tears is not known" | owed (strip field "time" during the tear, S3-03) | F-099 | D.10 |
-| X-23 (new, T-004/10) | A piece of wall lifted out of its place and brought nearer (the lifted block of A.4 (b)); at the scene's magnification, true depth | `lifted` | "Lifted out of the wall and brought nearer; same magnification" (SCRIPT `NOTE.note.27`; "true size" is NOT used: it means "at the scene's magnification") | owed (one callout on the block, and a strip note while it is in view, in the steps that use it) | needs a FACTS simplification entry | A.4, D.6, D.7 |
+| X-20 (new) | Stills of Scene 0 that show cells | `other-magnification`, `thinned` | the magnification line of that still; the thinning label wherever cells are drawn separately | placed (SCENES; caption of each mark, S0-06) | F-011, F-156 | D.12, F |
+| X-21 (new) | One white cell steered past the window; platelet captures scheduled | `steered` | "We steered one white cell past your window. Among the cells drawn there is still about 1 white cell for every 700 red cells." and "Slow motion 5,000x - waiting between platelets cut out" | placed (SCENES; panel after the find, S1-04; strip field "time", S3-03; simplification pages) | F-015, F-154 | D.3, D.11 |
+| X-22 (new) | The tear is an authored animation with no time claim | `model-animation` | "Model animation: how fast a real cap tears is not known" | placed (SCENES; strip field "time" during the tear, S3-03) | F-099 | D.10 |
+| X-23 (new, T-004/10) | A piece of wall lifted out of its place and brought nearer (the lifted block of A.4 (b)); at the scene's magnification, true depth | `lifted` | "Lifted out of the wall and brought nearer; same magnification" (SCRIPT `NOTE.note.27`; "true size" is NOT used: it means "at the scene's magnification") | placed (SCENES; one callout on the block, and a strip note while it is in view, in the steps that use it) | needs a FACTS simplification entry | A.4, D.6, D.7 |
 
 ## C. Palette (rev. 2026-12-03, science / cost review)
 
@@ -1645,7 +1645,7 @@ scene. No scene has shutters: a world fade or the opaque glass covers every chan
   draws (30 + room 2, heart 2, backdrop 1 + 2 reserve); 0 cell instances; art textures about 35 MiB (stills 32,
   instrument atlas 2.7, heart detail 0.7) against the 40 MiB the budget grants this scene.
 
-### Scene 1 - Healthy flow in the artery
+### Scene 1 - Blood flow in the artery
 
 - Mood: wonder. This is Picture 1 (A.2).
 - Dominant colours: Wall Milk rising ahead and reddening with distance, Blood Haze above and to the sides, peach
@@ -1948,8 +1948,8 @@ Still open, and who closes it:
 2. CLOSED: S1 E.7 confirms the ridge; the drawn cockpit is checked inside it (D.14: far cheeks at 1.10-1.15 m).
    The mask of L-11 also checks that no drawn part pierces H.
 3. Cockpit cover measured, not counted (L-11, DC-R4-01), also for a standing eye.
-4. CLOSED: a picture's foot prints drawn size over real size at the picture centre, with "about" (UI-31 being
-   amended; A.4 (a), D.3, E.3).
+4. CLOSED: a picture's foot prints drawn size over real size at the picture centre, with "about" (UI-31 amended,
+   0555cf5; A.4 (a), D.3, E.3).
 
 For `biomedical-content-expert` (FACTS; rows this document waits for):
 
@@ -1969,40 +1969,17 @@ For `biomedical-content-expert` (FACTS; rows this document waits for):
 
 For other documents (this file edits none of them; for the main session to route):
 
-- SCENES (lesson-designer): its I.8 B table is followed (A.4) except S2-05 / S2-06: the window block at 4 to 5 m under
-  the age dial is now the default (accepted; WT shows at most 0.77 m of depth and, by S1 F.2a, no cap there); SCENES
-  writes it in, with X-23 on the block. Form (c) steps keep the standard caption place (A.4 (c)). The S2-04 cell block needs a world fade between the roll (WT, flow) and
-  the swallows (block, flow hidden). X-23 ("lifted") to be placed for the cell block; X-14 "much later" in SCENES I.4
-  (if still there) to become "Later (time not known)"; X-15 to X-22 still to be placed.
-- UI_RULES (xr-interaction-engineer): UI-31 is being amended as accepted: the foot prints drawn size over real size
-  at the picture centre, with "about" (S1-07, the slide card, every still copy), not the angular 5,700x.
+- SCENES: nothing open. It placed the S2-05 / S2-06 window block (cea69ba) and X-01 to X-23. The art still relies on
+  two of its rules: form (c) steps keep the standard caption place (A.4 (c)), and a world fade separates the S2-04
+  roll (WT, flow shown) from the cell block (flow hidden).
+- UI_RULES: nothing open. UI-31 is amended (0555cf5): the foot prints drawn size over real size at the picture
+  centre, with "about" (S1-07, the slide card, every still copy).
 - S1 (hemodynamics-sim-engineer): nothing new; its J.6 asks are applied (form (c) cross-section with the healthy arc,
   margin 2.5 m and slope 1.46, core and cap extended to the station: A.4 (c); the drawn hull inside the ridge: D.14;
   the S1-07 picture: E.3). H_dep and the drawn face must come from one plaque function (A.4 (c)).
 - PERF_BUDGET (quest-render-engineer): the S1-07 picture is an equirectangular band rendered from a cube at boot (E.3:
   a boot-time cube render and remap, no run-time cost), texture 1,024 x 381 (about 2.0 MiB with mipmaps, not the 2.67
   of 1,024 x 512 in E.4); a lifted block lives inside the window's 6 k / 1 draw.
-
-For `biomedical-content-expert` (FACTS; rows this document waits for):
-
-1. Stain colours of a blood smear (amendment A-11): until then one dye tint (C.2).
-2. The part of the heart the lesson's artery feeds (A-22): until then no territory is drawn (D.12).
-3. The time over which a scar forms (A-12): until then "Later".
-4. A claim with a source for "fat-laden cells stay in the wall" (A-15); the number behind "each dot stands for very
-   many" (A-18).
-5. Rows or simplification entries for the new register lines X-15 to X-22 and the lamp (A-18; SCENES need FN-51).
-6. No row exists for: calcium colour, fibrin colour, stent build, catheter size (`[OPEN-3]`, `[OPEN-4]`). They stay
-   pale, unnamed and unnumbered.
-7. This revision itself: the redrawn Picture 2 (D.6, D.9), the four-state diagram (D.12), Glass Calm and Core Paste
-   (C) have not been seen by the reviewer.
-
-For `quest-render-engineer` (PERF_BUDGET):
-
-1. D.2 clot term: 88.4 k at P100 with three-sided threads (was 100.4 k); the common part no longer has shutters.
-2. E.3 program list: wire and stent are a hand-written satin material, not a stock one; the "cut-away lid during the
-   wipe" program is needed only if the window opens by a wipe.
-3. The back hull (open point 5 there) is an L-11 variant, not adopted.
-4. The fog as the means of the world fade and the calm view (B.2 "The glass"): acceptable, or the veil?
 
 For the human reviewers named by the science review (its section 8):
 

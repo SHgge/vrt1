@@ -331,10 +331,11 @@ the red cells would break the count ratio that FACTS and ART E.1 promise (see th
 | Tier | k | Red cells, Scene 1 (near / mid / far) | Red cells, Scenes 2-3 while flow is shown | Clot (Scene 3 replay): activated platelets / fibrin segments / trapped cells / passing platelets |
 |---|---|---|---|---|
 | P100 | 1.0 | 250 / 1,200 / 4,000 | 150 / 700 / 2,500 | 600 / 3,000 / 400 / 250 |
-| P50 (default) | 0.5 | 125 / 600 / 2,000 | 75 / 350 / 1,250 | 300 / 1,500 / 200 / 125 |
+| P50 (first fallback) | 0.5 | 125 / 600 / 2,000 | 75 / 350 / 1,250 | 300 / 1,500 / 200 / 125 |
 | P25 | 0.25 | 63 / 300 / 1,000 | 38 / 175 / 625 | 150 / 750 / 100 / 63 |
 
-DECISION: the default population is P50 until the sweep (E-R3-02, run M4 of part G) reports. Reasons:
+HISTORY (the decision before the headset sweep; superseded by "DC-020 OUTCOME" below: P100 is the default). The
+default population was P50 until the sweep (E-R3-02, run M4 of part G) reported. Reasons:
 
 1. No measurement exists (CL-17). R3's own fact-check says the half-size table must be kept ready because the one web
    guidance figure may be per frame (CL-38). P100 in Scene 1 is 587 k triangles per frame: twice that figure's upper end.
@@ -433,7 +434,7 @@ Scene 3 row is unchanged at the rounding shown. The clot's own platelet counts (
 are cells that have gathered at the wound, not the flowing ratio, and are not touched by AB-01. The 2.1 k freed in
 Scene 1 is not given to anything: P100 now stands 6.5 k per eye under its ceiling.
 
-| State (step) | F | V at k = 1 | P100: per eye / per frame | P50 (default) | P25 | Note |
+| State (step) | F | V at k = 1 | P100 (default): per eye / per frame | P50 (first fallback) | P25 | Note |
 |---|---|---|---|---|---|---|
 | S0 lobby (S0-01 to S0-06) | 60.0 = 40 + room 6 + heart 12 + backdrop 2 | 0 | 60 k / 120 k | same | same | as ART F.7 (8e2c0c6) |
 | S1 working view (S1-01 to S1-06, S1-08) | 67.3 = 40 + 24.8 + scan plate 2.5 | 226.2 = 216.0 + 8.6 + 1.6 | 294 k / 587 k | 180 k / 361 k | 124 k / 248 k | as ART F.7 (8e2c0c6). 6.5 k under the P100 ceiling: still nothing of size can be added at P100 |
@@ -615,8 +616,8 @@ itself):
   nobody can turn it into milliseconds without the headset.
 - NOTED for the label: N is defined on the scan zone (S1 G.6 at 869c723, after the lane-hole fix: class-A area 20.90
   m^2 at 1.20 m): N = 78,375 / full-detail red instances = about 310 at P100 and about 640 at P50 in Scene 1, about 520
-  and about 1,000 in Scenes 2-3 (S1 H.3); at P25 about twice the P50 values, about 1,300 and 2,000 (ARITHMETIC here: half
-  the instances; S1 gives no P25 figure). The earlier 71,750 (290 / 580 / 1,100) is withdrawn. With P100 the default since DC-020, the label shows about 310 (Scene 1) and about 520 (Scenes 2-3) unless the governor steps down. At P50 the scan zone
+  and about 1,000 in Scenes 2-3 (S1 H.3); at P25 about 1,200 and 2,200 (S1: computed 1,244 and
+  2,177). The earlier 71,750 (290 / 580 / 1,100) is withdrawn. With P100 the default since DC-020, the label shows about 310 (Scene 1) and about 520 (Scenes 2-3) unless the governor steps down. At P50 the scan zone
   holds about one red cell per cubic metre. Whether that reads as blood is experiment L-2, and it is the reason
   tier_min exists in rule B.3.
 - SETTLED by BIO AB-01 (S1 I-14): 272 platelets for 5,450 red cells, 268 as S1's lanes realise them; D.2 is corrected.
@@ -1546,13 +1547,12 @@ frame (E.3). Risk 5: 10 minutes of load showed no drift; 25 minutes are unmeasur
 
 ## Open points (decided here by default; listed for the main session, not questions to the owner)
 
-1. The default tier P50 and tier_min = P50 are placeholders until run M4 (sweep) and ART experiment L-2. If L-2 rejects
-   P50 as too empty and the sweep does not allow P100, rule B.3 line 5 reports a failed realism point: that is a GATE
-   topic, not a render decision.
+1. The default tier is P100 since DC-020 (D.1, rule B.3). tier_min = P50 stays a placeholder until ART experiment L-2;
+   if L-2 rejects P50 as too empty, P50 is no fallback and the governor's step 4 ends at P100 (then 72 Hz, step 6):
+   a GATE topic, not a render decision.
 2. The label "1 of N" is a run-time formula of the submitted counts (S1 G.6 at 869c723: N = 78,375 / full-detail red
-   instances; FACTS FN-08, F-148, whose arithmetic still quotes 71,750: S1 J.6 asks the expert), because the tier and
-   the governor change N: in Scene 1 about 310 / 640 / 1,300 at P100 / P50 / P25, in Scenes 2-3 about 520 / 1,000 /
-   2,000 (the P25 figures are this file's doubling). ART's figures (1 in 47, 175, 810, from R3 Q2 2d) are superseded (art review, finding 6). The wording, and
+   instances; FACTS FN-08, F-148), because the tier and the governor change N: in Scene 1 about 310 / 640 / 1,200 at
+   P100 / P50 / P25, in Scenes 2-3 about 520 / 1,000 / 2,200 (S1: computed 1,244 and 2,177 at P25). ART's figures (1 in 47, 175, 810, from R3 Q2 2d) are superseded (art review, finding 6). The wording, and
    whether N may differ between Scene 1 and Scenes 2-3, are biomedical-content-expert decisions.
 3. S1 (complete, parts A-J, under revision after the science review) meets this file's three conditions (D.3) and its
    requests are taken up (platelets: D.2; stand-in vertex load: G.2). The eye's height above the wall is SETTLED at
@@ -1592,9 +1592,8 @@ frame (E.3). Risk 5: 10 minutes of load showed no drift; 25 minutes are unmeasur
     values. They are the first things to revisit when the first real scene has run on the headset.
 15. Pixel density (part C note 1, MEASURED inputs): straight ahead the eye buffer gives about 15.2 px per degree
     horizontally and 13.3 vertically, not R3's 18.3 (named constants `eye_px_per_deg_h` / `_v` in D.5). DONE for
-    UI_RULES (bda2cc1, J.9 ruling 1: SMALL 1.2 degrees, ray 4 mm, strip 1280 x 128, line width 0.15 degree). Still owed
-    by cell-lookdev-artist (ART: sizes in px, L-6 thread thickness, L-7 hand-over at 45-55 px; UI_RULES J.9 routes
-    it). The render review's 18.3-based figures are superseded by note 1. M6 (scale 1.1) is the first remedy if
+    UI_RULES (bda2cc1, J.9 ruling 1: SMALL 1.2 degrees, ray 4 mm, strip 1280 x 128, line width 0.15 degree) and for
+    ART_BIBLE (its pixel recompute is committed). CLOSED. The render review's 18.3-based figures are superseded by note 1. M6 (scale 1.1) is the first remedy if
     DC-UI-01 fails (G.1).
 16. The headset model cannot be confirmed from a report (`page.userAgent` says "Quest 3"; the GPU string is shared).
     The eye buffer matches R3's 3S prediction. One line from the owner (the model in the headset's settings) closes it.

@@ -635,7 +635,7 @@ to the student's own action; it comes with a visible change (the button appears)
 | UI-87 | A message from the system (no controller, tracking lost, sit back, could not start, the wrap-up notice, time limit, welcome back) is a still full panel in the panel zone with one sentence and at most one action; it obeys every rule of part C | - | DECISION | `driver` (each message forced once); `audit:text-fits` | - |
 | UI-88 | What the input and comfort layer logs, per student and without anything that identifies a person: per step, offered / completed / skipped / not reached, active seconds (time in the calm view, the menu or off the head excluded), hints shown, presses that hit no target; calm-view uses (count, total seconds, and separately those shorter than 3 s, which are probably slips), calm pauses skipped, forced calm views with their cause; headset-off pauses; the 28- and 30-minute marks and whether the wrap-up reached the log; the fit-check answer (`fit_unconfirmed` included); how often the teacher page was opened; the writing-hand choice; whether the eye height was outside 1.10-1.80 m; which input was used (controller or mouse). NOT logged: head or hand poses or paths, the eye height itself, any time of day, response times of predictions, which Scene 3 version was chosen (SCENES E.2) | 3 s EXTRAPOLATION | DECISION (extends SCENES E.2; BACKLOG Q-40: nothing leaves the device) | review; `audit:log-schema` (the stored object has only the listed keys) | - |
 | UI-89 | The log and the lesson state are written to local storage under the lesson id, at step boundaries and on pause, never per frame | every key starts with the lesson id; <= 100 kB per student | BACKLOG H-16 (R7 Q1.7b: the origin and its 5 MiB of local storage are shared with the sibling lesson); 100 kB EXTRAPOLATION | `audit:storage-prefix` (after a driver run every key of this lesson has the prefix; keys without it are untouched) | - |
-The hint ladder against the step targets of SCENES (commit 70d339e: 43 counted steps, 25 min 5 s, 17 steps with a target of
+The hint ladder against the step targets of SCENES (counted at commit 70d339e: 43 steps, 17 steps with a target of
 25 s or less). COMPUTED from UI-48 and UI-86. The character counts are ASSUMPTIONS, because `SCRIPT.md` is not written: each
 page is taken at the planned fill of its layout (40 characters a line, labels at their budgets). Times are seconds after the
 page appeared. "First draft" = the same page under the old rule (title and body only at 10 characters per second, then
@@ -659,8 +659,8 @@ Reading. (1) On a page with one line of text the first hint now comes inside a 1
 13.8 s at 12; a hint before that would change the page under the reader. A step with a 15 s target and a full page is a
 question for SCENES (J.6), not for the ladder. (2) In the five shortest steps hint 1 comes at 14.7 to 21.8 s where the first
 draft gave 23.5 to 31.5 s; the other twelve steps with a target of 25 s or less use the same layouts. (3) The skip outline comes 39 to 54 s after a page appears, not 66 to 77 s;
-a PRESS page of 120 characters waited out to the outline costs 42 s, so four such steps cost 168 s against the 175 s between
-the plan (25:05) and the headset budget (28:00); under the first draft they cost about 290 s. (4) Long steps are no longer one
+a PRESS page of 120 characters waited out to the outline costs 42 s, so four such steps cost 168 s against the 160 s between
+the main route's plan (25:20, SCENES fourth revision) and the headset budget (28:00), i.e. slightly more than the slack; under the first draft they cost about 290 s. (4) Long steps are no longer one
 timer: S2-04 and S4-03 give help 12 s after the last thing that worked. All of it is arithmetic on assumed counts; the
 pilot's per-step seconds (SCENES E.2) replace the waits.
 
