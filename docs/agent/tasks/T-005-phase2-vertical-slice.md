@@ -65,6 +65,17 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
 
 ## Notes for the next agent
 
+- 1e (src/render, tools/perf.sh, src/dev/scene-budget.js, render lines of src/index.js) is DONE but not committed:
+  `src/render/fog.js` imports `HAZE` from `src/bio/haze.js` (artist, still writing). Commit render together with
+  src/bio after the artist's hand-back. Its integration API (fog, cover, warm-up, governor, tier, perf presets) is in
+  the hand-back summary below, item "1e API".
+- 1e API (for wave 2B): `scene.fog = createSceneFog()` at boot (cockpit/UI materials `fog: false`); every object in the
+  graph, hidden, before `await warmUp(...)`; fade owner calls `setWorldMix` / `setCalmMix` (fog.js), `setViewCovered`
+  (cover.js), registers `setCoverRequester`, opens the first fade after `whenSessionWarm()`; scenes call
+  `requestFoveation`, `notifySceneStart`, `getStateBudget`; sim/bio build to `POPULATION_P100`, draw `tierCount(n)`,
+  react in `onTierChange`, `densityForm()`; CPU-moved meshes `userData.cpuDriven = true`; dev scenes may return
+  `perfStates` for `tools/perf.sh of=<scene>`. Controller models pinned to touch-plus, textures 512 (DC to queue).
+
 - Fable agents are out of quota until 2026-12-09: launch owner agents with model opus.
 - If an owner agent died mid-way: relaunch the same owner (opus) and tell it to CONTINUE from the files on disk and its
   dev scene; never two writers in one directory.
