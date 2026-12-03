@@ -39,13 +39,49 @@ Result values: `pending` | `pass` | `fail` | free text with numbers. IDs are `DC
 | DC-011 | `https://<IP>:8081/?fps=1` | Sweep one ray on and off the "ЭХЛЭХ" button ten times. | Does `max` jump when the button lights up or goes dark? | the highest `max` value seen | pending |
 | DC-012 | `https://<IP>:8081/` | Stand up, look at the panel and the floor disc, sit down again. | Is the panel still comfortable to read standing? Does the disc stay on the floor? | notes | pending |
 | DC-013 | same | Load the page, switch the Mac's Wi-Fi off, then tap "ВИРТУАЛ ОРЧИНД ОРОХ". | Rays must appear; do the controller models appear? (Expected: no - they are fetched after the session starts; backlog H-12.) | models yes/no | pending |
-| DC-014 | `https://<IP>:8081/?xrinfo=1`, controllers in hand, seated. (the T-003 step 2 fixes are in) | Accept the certificate warning. Before entering VR the page must say `Mac link OK`. Tap "ВИРТУАЛ ОРЧИНД ОРОХ". Keep the headset on and look straight ahead for about 20 s. | The second line of the dark panel: green `report 2 of 2 saved: hh:mm:ss UTC`, or red `report ... NOT saved: ...`. The first line must read `XR INFO - HEADSET`. | Only if red: that one line, word for word. Otherwise nothing - the Mac has the numbers (`bash tools/device-report.sh --device`; its first line must say `DEVICE` and the sender must be the headset's address). | pending |
-| DC-015 | same session as DC-014 | Read the panel top to bottom once. | Can you read the first letters of every line at the left edge without strain? Is any line cut off at the right? Does the picture ever freeze? | yes / no each | pending |
-| DC-016 | `https://<IP>:8081/?fps=1` | Enter VR, stay 45 s looking ahead. (Optional: 5 minutes.) | Nothing to read: reports go to the Mac by themselves (`bash tools/device-report.sh --kind fps`). | "done" | pending |
+| DC-014 | `https://<IP>:8081/?xrinfo=1`, controllers in hand, seated. (the T-003 step 2 fixes are in) | Accept the certificate warning. Before entering VR the page must say `Mac link OK`. Tap "ВИРТУАЛ ОРЧИНД ОРОХ". Keep the headset on and look straight ahead for about 20 s. | The second line of the dark panel: green `report 2 of 2 saved: hh:mm:ss UTC`, or red `report ... NOT saved: ...`. The first line must read `XR INFO - HEADSET`. | Only if red: that one line, word for word. Otherwise nothing - the Mac has the numbers (`bash tools/device-report.sh --device`; its first line must say `DEVICE` and the sender must be the headset's address). | PASS 2026-12-03 15:29 (owner: "tested successfully"; report 2 of 2 received from the headset, first line DEVICE). Numbers: results log below |
+| DC-015 | same session as DC-014 | Read the panel top to bottom once. | Can you read the first letters of every line at the left edge without strain? Is any line cut off at the right? Does the picture ever freeze? | yes / no each | pending (not reported; the report itself says panel text 1.5 degrees, 18 rows, fits) |
+| DC-016 | `https://<IP>:8081/?fps=1` | Enter VR, stay 45 s looking ahead. (Optional: 5 minutes.) | Nothing to read: reports go to the Mac by themselves (`bash tools/device-report.sh --kind fps`). | "done" | DONE 2026-12-03 15:31-15:33: six fps reports over 160 s received from the headset. Numbers: results log below |
 | DC-017 | OVR Metrics Tool overlay on (optional: needs the tool installed), `https://<IP>:8081/?xrinfo=1` in VR | Read the overlay. | "Eye buffer width / height". | the two numbers | pending |
 
 How the DC-014 report is judged against the twelve predictions of experiment E-R3-01: the table in
 `docs/reviews/qa-2026-12-03-T-003.md`, section "Device checks to queue". The results go into `docs/agent/PERF_BUDGET.md`.
+
+## Results log
+
+### 2026-12-03 15:29-15:34 +0800 - first headset run (DC-014, DC-016; owner on the headset, numbers sent by the page itself)
+
+Source: `.claude/state/device-reports/20261203-0729*-xrinfo.json`, `...-0731*..0733*-fps.json` (git-ignored; copies in
+`.claude/state/device-reports-headset/`). Read with `bash tools/device-report.sh --device`. The page was served from the
+working tree of that moment (commit e4b1b6b plus the uncommitted start of the sweep build), not from a commit.
+The headset model cannot be told from the report: the browser calls itself "Quest 3" and the GPU string is the same on
+both models. The scene is the Phase 0 shell only (cockpit, launch panel, two controller models): about 6-24 k triangles and
+22-56 draw calls per frame. Nothing here says anything about a lesson scene.
+
+| What | Measured |
+|---|---|
+| GPU | Adreno (TM) 740, WebGL 2, `highp` |
+| Browser | OculusBrowser 157 (Chrome 157) |
+| Layer | projection layer (WebXR Layers), 3360 x 1760; each eye 1680 x 1760 at scale 1.0, side by side |
+| Frame rate | 90 Hz granted, of 72 / 80 / 90 / 120 offered; `updateTargetFrameRate` present |
+| MSAA | x4, resolved in-tile (`WEBGL_multisampled_render_to_texture` present, `ignoreDepthValues` true, 0 warnings, agrees with three.js internals) |
+| Foveation | `layer.fixedFoveation` 1 applied (three.js asked for 1) |
+| Extensions | ASTC yes, ETC yes, `OCULUS_multiview` present, no parallel shader compile, no timer query; `XRView.requestViewportScale` IS present (predicted absent) |
+| Frame time, xrinfo window 1 (3 s, after both controller models + 1 s) | mean 11.12, p95 11.58, p99 13.15, max 14.85 ms; 0 of 270 frames missed |
+| Frame time, xrinfo window 2 (3 s, 14 s into the session) | mean 11.11, p95 11.56, p99 11.75, max 11.82 ms; 0 of 270 missed |
+| Frame time, `?fps=1`, six reports over 160 s | mean 11.11-11.14 ms, p95 11.57-11.71, p99 11.82-12.96; 5 of 14,269 frames missed (0.035 %); worst single frame 44.3 ms (once, between 10 and 40 s) |
+| CPU per frame (start of the frame callback to the return of `renderer.render`), `?fps=1` | mean 1.28-1.43 ms, p95 1.7-2.1 ms; one frame of 27.5 ms |
+| JS heap | 11.2 MB used, limit 2.06 GB; WebGL context lost 0 times |
+| Controller models | both loaded 0.3-0.4 s after the session started |
+| Read-out panel | text 1.5 degrees, 18 rows, fits (computed by the page; legibility by eye is DC-015, not reported) |
+
+E-R3-01 predictions: 1-10 PASS, 11 FAIL in the good direction (viewport scaling is available), 12 unread (needs the OVR
+Metrics overlay, DC-017). What this settles: the shell holds 90 Hz on the headset with a wide margin; the eye-buffer size,
+the frame-rate list, the in-tile MSAA path and `highp` are now measured, no longer predicted. What it does NOT settle: any
+budget number of a lesson scene (that is the instance sweep, T-003 step 4), comfort, legibility by eye, stereo scale.
+Also evidenced by these reports, although the owner was not asked to describe them: the session starts (part of DC-001),
+the fps lines of DC-002 read `FPS 90 | avg 11.1 | max 11.9-13.0 ms`, `rate 90 of 72/80/90/120`, `eye 1680x1760 x2 | layer
+3360x1760`, and both controller models load (part of DC-003). Those rows stay pending for the parts only eyes can judge.
 
 ## Checks defined in other documents (not runnable yet: each needs a later build)
 
