@@ -1,0 +1,254 @@
+/**
+ * @file Dev-only scene audit (owner: qa-verifier).
+ *
+ * Numbers and assertions read from the live scene graph; printed by
+ * `tools/audit.sh` (`[AUDIT] <json>`). Phase 0 covers the shell only.
+ * Lesson assertions (scale ratios red cell : platelet : leukocyte,
+ * cell-free layer, platelet margination, cell-type ratios, callout
+ * anchors, exit/skip visibility, step completion) are added with the
+ * scenes they test, each citing its docs/content/FACTS.md row.
+ *
+ * Assertions today:
+ *   named-objects        the names other modules look up exist
+ *   controllers-in-rig   both ray and grip spaces are children of Player
+ *   ui-unobstructed      every `UI_*` panel is visible from each seated
+ *                        eye height: no scene mesh lies between the eye
+ *                        and the panel's centre or corners (VR BioLab
+ *                        defect B-20: the microscope hid the menu from a
+ *                        child's eye height)
+ *   ui-within-view       every `UI_*` panel centre is within 35 degrees
+ *                        of straight ahead from the seat, and between
+ *                        0.5 m and 3 m away
+ *   no-emoji-in-strings  src/lesson/strings.js holds only Cyrillic
+ *                        letters, digits, spaces and plain punctuation
+ */
+
+import * as THREE from 'three';
+
+import { STRINGS } from '../lesson/strings.js';
+
+/** Seated eye heights a 13-15-year-old can have (AGENTS.md comfort rules). */
+const EYE_HEIGHTS = [1.1, 1.2, 1.35];
+const REQUIRED_NAMES = [
+	'Player',
+	'Camera',
+	'Cockpit_Root',
+	'Cockpit_Floor',
+	'Cockpit_Frame',
+	'Cockpit_Console',
+	'UI_LaunchPanel',
+];
+const INVENTORY_PREFIXES = ['Cockpit_', 'UI_', 'Artery_', 'Cell_'];
+const MAX_VIEW_ANGLE_DEG = 35;
+/** Student-facing text: Cyrillic block, digits, space, basic punctuation. */
+const ALLOWED_TEXT = /^[Ѐ-ӿ0-9 .,:;!?()%×·–—µ-]*$/;
+
+function mm(metres) {
+	return Math.round(metres * 1000);
+}
+
+function isEffectivelyVisible(obj) {
+	for (let o = obj; o; o = o.parent) if (!o.visible) return false;
+	return true;
+}
+
+function meshTriangles(mesh) {
+	const g = mesh.geometry;
+	if (!g) return 0;
+	const count = g.index ? g.index.count : g.attributes.position ? g.attributes.position.count : 0;
+	const instances = mesh.isInstancedMesh ? mesh.count : 1;
+	return Math.floor(count / 3) * instances;
+}
+
+function subtreeStats(root) {
+	let meshes = 0;
+	let triangles = 0;
+	const materials = new Set();
+	root.traverse((obj) => {
+		if (!obj.isMesh || !isEffectivelyVisible(obj)) return;
+		meshes++;
+		triangles += meshTriangles(obj);
+		const list = Array.isArray(obj.material) ? obj.material : [obj.material];
+		for (const m of list) if (m) materials.add(m.uuid);
+	});
+	return { meshes, triangles, materials: materials.size };
+}
+
+function sizeMm(obj) {
+	const box = new THREE.Box3().setFromObject(obj);
+	if (box.isEmpty()) return null;
+	const size = box.getSize(new THREE.Vector3());
+	return [mm(size.x), mm(size.y), mm(size.z)];
+}
+
+function isUnder(obj, ancestor) {
+	for (let o = obj; o; o = o.parent) if (o === ancestor) return true;
+	return false;
+}
+
+function assertNamedObjects(scene) {
+	const missing = REQUIRED_NAMES.filter((name) => !scene.getObjectByName(name));
+	return {
+		id: 'named-objects',
+		pass: missing.length === 0,
+		detail: missing.length ? `missing: ${missing.join(', ')}` : `${REQUIRED_NAMES.length} names found`,
+	};
+}
+
+function assertControllersInRig(scene) {
+	const player = scene.getObjectByName('Player');
+	const names = ['Controller_Ray_0', 'Controller_Ray_1', 'Controller_Grip_0', 'Controller_Grip_1'];
+	const bad = names.filter((name) => {
+		const obj = scene.getObjectByName(name);
+		return !obj || obj.parent !== player;
+	});
+	return {
+		id: 'controllers-in-rig',
+		pass: !!player && bad.length === 0,
+		detail: bad.length ? `not a child of Player: ${bad.join(', ')}` : 'ray and grip spaces of both hands are in the rig',
+	};
+}
+
+function uiPanels(scene) {
+	const panels = [];
+	scene.traverse((obj) => {
+		if (obj.isMesh && obj.name.indexOf('UI_') === 0 && isEffectivelyVisible(obj)) panels.push(obj);
+	});
+	return panels;
+}
+
+/** Centre and four inset corners of a plane mesh, in world space. */
+function panelSamplePoints(mesh) {
+	const g = mesh.geometry;
+	g.computeBoundingBox();
+	const b = g.boundingBox;
+	const cx = (b.min.x + b.max.x) / 2;
+	const cy = (b.min.y + b.max.y) / 2;
+	const hx = ((b.max.x - b.min.x) / 2) * 0.92;
+	const hy = ((b.max.y - b.min.y) / 2) * 0.92;
+	return [
+		[cx, cy],
+		[cx - hx, cy - hy],
+		[cx + hx, cy - hy],
+		[cx - hx, cy + hy],
+		[cx + hx, cy + hy],
+	].map(([x, y]) => mesh.localToWorld(new THREE.Vector3(x, y, 0)));
+}
+
+function assertUiUnobstructed(scene) {
+	const panels = uiPanels(scene);
+	const blockers = [];
+	scene.traverse((obj) => {
+		if (!obj.isMesh || !isEffectivelyVisible(obj)) return;
+		if (obj.name.indexOf('UI_') === 0) return;
+		// Controllers move with the hands; they are not part of the scene layout.
+		const player = scene.getObjectByName('Player');
+		if (player && isUnder(obj, player)) return;
+		blockers.push(obj);
+	});
+	const raycaster = new THREE.Raycaster();
+	const eye = new THREE.Vector3();
+	const dir = new THREE.Vector3();
+	const problems = [];
+	for (const panel of panels) {
+		const points = panelSamplePoints(panel);
+		for (const height of EYE_HEIGHTS) {
+			eye.set(0, height, 0);
+			for (let i = 0; i < points.length; i++) {
+				const reach = points[i].distanceTo(eye);
+				dir.copy(points[i]).sub(eye).normalize();
+				raycaster.set(eye, dir);
+				raycaster.far = reach - 0.001;
+				const hits = raycaster.intersectObjects(blockers, false);
+				if (hits.length) {
+					problems.push(`${panel.name} point ${i} hidden by ${hits[0].object.name || hits[0].object.type} from eye ${height} m`);
+				}
+			}
+		}
+	}
+	return {
+		id: 'ui-unobstructed',
+		pass: panels.length > 0 && problems.length === 0,
+		detail: problems.length
+			? problems.slice(0, 6).join('; ')
+			: `${panels.length} panel(s) clear from eye heights ${EYE_HEIGHTS.join(', ')} m`,
+	};
+}
+
+function assertUiWithinView(scene) {
+	const panels = uiPanels(scene);
+	const eye = new THREE.Vector3(0, 1.2, 0);
+	const forward = new THREE.Vector3(0, 0, -1);
+	const centre = new THREE.Vector3();
+	const problems = [];
+	const seen = [];
+	for (const panel of panels) {
+		panel.getWorldPosition(centre);
+		const distance = centre.distanceTo(eye);
+		const angle = (centre.clone().sub(eye).angleTo(forward) * 180) / Math.PI;
+		seen.push(`${panel.name} ${distance.toFixed(2)} m, ${angle.toFixed(1)} deg`);
+		if (angle > MAX_VIEW_ANGLE_DEG) problems.push(`${panel.name} is ${angle.toFixed(1)} deg off the forward axis`);
+		if (distance < 0.5 || distance > 3) problems.push(`${panel.name} is ${distance.toFixed(2)} m away`);
+	}
+	return {
+		id: 'ui-within-view',
+		pass: panels.length > 0 && problems.length === 0,
+		detail: problems.length ? problems.join('; ') : seen.join('; '),
+	};
+}
+
+function assertStrings() {
+	const bad = [];
+	for (const key of Object.keys(STRINGS)) {
+		if (!ALLOWED_TEXT.test(STRINGS[key])) bad.push(`${key}: "${STRINGS[key]}"`);
+	}
+	return {
+		id: 'no-emoji-in-strings',
+		pass: bad.length === 0,
+		detail: bad.length ? bad.join('; ') : `${Object.keys(STRINGS).length} strings: Cyrillic, digits and plain punctuation only`,
+	};
+}
+
+/**
+ * @param {{ scene: object, camera: object, renderer: object }} globals
+ * @param {{ view?: string|null, xr?: object|null }} [context]
+ * @returns {object} JSON-serialisable audit
+ */
+export function runAudit(globals, context = {}) {
+	const { scene, renderer } = globals;
+	scene.updateMatrixWorld(true);
+
+	const totals = subtreeStats(scene);
+	const info = renderer.info;
+	const inventory = [];
+	scene.traverse((obj) => {
+		if (!obj.name) return;
+		if (!INVENTORY_PREFIXES.some((prefix) => obj.name.indexOf(prefix) === 0)) return;
+		// Top level of each family only: skip objects whose parent is listed too.
+		const parentListed =
+			obj.parent && INVENTORY_PREFIXES.some((prefix) => obj.parent.name.indexOf(prefix) === 0);
+		if (parentListed && obj.parent.name !== 'Cockpit_Root') return;
+		const stats = subtreeStats(obj);
+		inventory.push({ name: obj.name, ...stats, sizeMm: sizeMm(obj) });
+	});
+
+	return {
+		state: { view: context.view || null, xr: context.xr || null },
+		totals: {
+			...totals,
+			drawCalls: info.render.calls,
+			renderedTriangles: info.render.triangles,
+			geometries: info.memory.geometries,
+			textures: info.memory.textures,
+			programs: info.programs ? info.programs.length : null,
+		},
+		inventory,
+		assertions: [
+			assertNamedObjects(scene),
+			assertControllersInRig(scene),
+			assertUiUnobstructed(scene),
+			assertUiWithinView(scene),
+			assertStrings(),
+		],
+	};
+}

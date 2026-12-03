@@ -1,0 +1,51 @@
+# DECISIONS (append-only ADR log)
+
+Rules: never edit or delete an entry. To change a decision, append a new one that says `Supersedes D-xxx`.
+Only the owner makes decisions; agents record them here (main session only) and cite the ID in task files and commits.
+Entry format: ID + title, Date, Decision, Why, Consequences. Keep each entry under ~10 lines.
+D-001..D-004 were made by the owner in `AGENTS.md` and `MASTER_PROMPT.md` before Phase 0 and are recorded here from those files.
+
+## D-001 Work on the local `dev` branch; the owner merges releases
+
+Date: 2026-12-03
+Decision: All work happens on the local `dev` branch in small commits. `main` is never committed to or pushed by an agent.
+A release is a `release/*` branch that the OWNER merges into `main`. Any `git push` needs the owner's OK.
+Why: `main` will auto-deploy to GitHub Pages, so any commit there goes live to students. Sessions end without warning, so small
+commits on `dev` are the only reliable save point.
+Consequences: `.claude/hooks/guard-main.sh` blocks commits on and pushes to `main`. The repository was created with `dev` as its
+first branch; `main` does not exist until the owner creates it with the first release. Until the owner asks for a push, the only
+copy of the work is this folder.
+
+## D-002 The realism bar
+
+Date: 2026-12-03
+Decision: A view counts as realistic only when all three hold: (1) scientifically true - shapes, size ratios, count ratios,
+positions and behaviours match `docs/content/FACTS.md`, every claim sourced and signed off by `biomedical-content-expert`,
+deliberate exaggerations labelled on screen, scale and time scaling always displayed; (2) looks like the real thing next to the
+reference images in `docs/art/ART_BIBLE.md`; (3) runs within `docs/agent/PERF_BUDGET.md` on a Quest 3S (90 fps goal, 72 floor)
+and is comfortable for a seated 13-15-year-old for the whole VR part.
+Why: A beautiful view that teaches something false fails; a correct view that drops frames fails.
+Consequences: If realism and frame rate conflict: keep the science, keep the frame rate, simplify the look, and tell the owner
+what was traded. Every deliverable is reviewed against the three points. `biomedical-content-expert` holds a veto on science.
+
+## D-003 Language rule
+
+Date: 2026-12-03
+Decision: Every student-facing string (app text, narration, worksheet) is Mongolian Cyrillic, uses terms from
+`docs/content/GLOSSARY.md`, comes from `docs/content/SCRIPT.md`, and contains no emoji. Everything else - code, comments, docs,
+agent files, commit messages - is English. Agents reply to the owner in the language the owner writes in.
+Why: Students read Mongolian; agents work most reliably from English instructions; emoji rendered as empty boxes on the Quest
+(VR BioLab DC-016).
+Consequences: The audit assertion `no-emoji-in-strings` checks `src/lesson/strings.js`. Unlike VR BioLab there are no mandatory
+`MN:` lines or `.mn.md` mirrors of agent documents; a Mongolian version of an owner-facing document (as `docs/CONCEPT.mn.md`)
+is written when the owner asks for it.
+
+## D-004 Scope gate
+
+Date: 2026-12-03
+Decision: Research, docs, tooling and agent work may be done autonomously. Implementing anything in `src/` beyond the Phase 0
+shell requires the owner's choice (a decision `D-xxx`) or an approved phase in `docs/agent/PLAN.md`. Agents stop at every GATE
+in `MASTER_PROMPT.md`, present in about 10 lines and wait.
+Why: The owner steers what students will see; quota should go to the work the owner values most.
+Consequences: Nothing of the lesson (artery, cells, steps) is built before Gate 1 approves facts, script, art direction and
+budget. Allowed in `src/` before that: the shell and dev-only helpers that are inert without URL parameters.

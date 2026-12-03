@@ -1,0 +1,42 @@
+#!/bin/bash
+# Stop hook: blocks the stop ONCE (stop_hook_active guards the loop) when uncommitted files under
+# src/, tools/, .claude/ or docs/ are newer than docs/agent/STATE.md, i.e. work was done but the
+# handoff state was not updated. Prints {"decision":"block","reason":...}; always exits 0.
+PATH="$PATH:/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin"
+ROOT="$(cd "$(dirname "$0")/../.." 2>/dev/null && pwd)"
+[ -n "$ROOT" ] && cd "$ROOT" 2>/dev/null || exit 0
+
+INPUT=""
+[ -t 0 ] || INPUT="$(cat 2>/dev/null)"
+if command -v jq >/dev/null 2>&1; then
+	active="$(printf '%s' "$INPUT" | jq -r '.stop_hook_active // false' 2>/dev/null)"
+else
+	active="$(printf '%s' "$INPUT" | tr '\n' ' ' | sed -n 's/.*"stop_hook_active"[[:space:]]*:[[:space:]]*\([a-z]*\).*/\1/p')"
+fi
+[ "$active" = true ] && exit 0
+
+STATE=docs/agent/STATE.md
+[ -f "$STATE" ] || exit 0
+git rev-parse --is-inside-work-tree >/dev/null 2>&1 || exit 0
+
+count=0; list=""; skip=""
+while IFS= read -r -d '' e; do
+	if [ -n "$skip" ]; then skip=""; continue; fi
+	f="${e:3}"
+	case "${e:0:2}" in R*|C*) skip=1 ;; esac  # with -z a rename/copy is followed by its old path
+	case "$f" in .claude/state/*|"$STATE") continue ;; esac
+	# Research reports, mirrors and agent notes are written continuously by background agents while
+	# the main session is idle; blocking on them would fire at every stop. The main session
+	# wip-commits them at its checkpoints (docs/agent/tasks/T-004-*.md "Commit rule").
+	case "$f" in docs/research/R[0-9]*.md|docs/agent/notes/*.md) continue ;; esac
+	[ -f "$f" ] && [ "$f" -nt "$STATE" ] || continue
+	count=$((count + 1))
+	[ "$count" -le 5 ] && list="${list:+$list, }$f"
+done < <(git status --porcelain -z -uall -- src tools .claude docs 2>/dev/null)
+[ "$count" -gt 0 ] || exit 0
+
+[ "$count" -gt 5 ] && list="$list (+$((count - 5)) more)"
+reason="$count uncommitted file(s) are newer than $STATE: $list. Before stopping: tick the step in the active task file under docs/agent/tasks/, then rewrite $STATE (write it last), and commit on dev if the step is coherent (run bash tools/check.sh first). If it cannot be committed yet, record why in STATE.md."
+reason="$(printf '%s' "$reason" | tr -d '\000-\037' | sed 's/\\/\\\\/g; s/"/\\"/g')"
+[ -n "$reason" ] && printf '{"decision":"block","reason":"%s"}\n' "$reason"
+exit 0

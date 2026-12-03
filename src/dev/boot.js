@@ -1,0 +1,265 @@
+/**
+ * @file Entry of the lazily loaded dev chunk (owner: qa-verifier).
+ *
+ * `src/index.js` imports this file with a dynamic `import()` ONLY when
+ * `getDevParams()` returned non-null, so none of it runs - or is even
+ * downloaded - for a normal visit.
+ *
+ * Order: hide DOM overlays (shot mode) -> frame-time read-out -> tone /
+ * clay -> desktop camera preset OR emulated XR session -> optional
+ * scripted press -> wait for rendered frames -> optional audit ->
+ * exactly one `[SHOT_READY] <json>` console line that `tools/shot.sh`
+ * waits for.
+ */
+
+import * as THREE from 'three';
+
+import { applyClay, applyDebugView, applyTone } from './debug-views.js';
+import { runAudit } from './audit.js';
+import { startFpsHud } from './fps-hud.js';
+
+const DEFAULT_READY_FRAMES = 30;
+const XR_ENTER_TIMEOUT_MS = 8000;
+
+/** Resolves after `count` renders of the main scene. Counting uses
+ *  `scene.onAfterRender`, which the app itself does not use. */
+function waitFrames(scene, count) {
+	return new Promise((resolve) => {
+		let left = Math.max(1, count | 0);
+		const previous = scene.onAfterRender;
+		scene.onAfterRender = function onAfterRender(...args) {
+			previous.apply(this, args);
+			left--;
+			if (left <= 0) {
+				scene.onAfterRender = previous;
+				resolve();
+			}
+		};
+	});
+}
+
+function hideDomOverlays() {
+	const style = document.createElement('style');
+	style.id = 'dev-shot-style';
+	style.textContent = '#VRButton, #loading-overlay { display: none !important; }';
+	document.head.appendChild(style);
+}
+
+function round(n, digits = 3) {
+	const f = Math.pow(10, digits);
+	return Math.round(n * f) / f;
+}
+
+/**
+ * Starts the immersive session through three.js's own ENTER VR button, so
+ * the same code path runs as for a student. Works only with the emulator:
+ * a real browser refuses a session request without a user gesture.
+ */
+async function enterEmulatedXR({ scene, renderer }) {
+	if (!window.xrdevice) {
+		return { presenting: false, error: 'no emulator (native WebXR needs a user gesture)' };
+	}
+	const start = performance.now();
+	let button = null;
+	while (performance.now() - start < XR_ENTER_TIMEOUT_MS) {
+		button = document.getElementById('VRButton');
+		if (button && /ENTER VR/i.test(button.textContent)) break;
+		await waitFrames(scene, 1);
+	}
+	if (!button || !/ENTER VR/i.test(button.textContent)) {
+		return { presenting: false, error: `VR button not ready: "${button ? button.textContent : 'missing'}"` };
+	}
+	button.click();
+	while (!renderer.xr.isPresenting && performance.now() - start < XR_ENTER_TIMEOUT_MS) {
+		await new Promise((resolve) => setTimeout(resolve, 50));
+	}
+	if (!renderer.xr.isPresenting) return { presenting: false, error: 'session did not start' };
+	await waitFrames(scene, 5);
+	return { presenting: true };
+}
+
+function describeXR({ camera, renderer, controllers }) {
+	const eye = new THREE.Vector3();
+	camera.getWorldPosition(eye);
+	const session = renderer.xr.getSession();
+	const hands = [];
+	for (const hand of ['left', 'right']) {
+		const c = controllers[hand];
+		if (!c) continue;
+		const source = c.raySpace.userData.xrInputSource;
+		hands.push({
+			hand,
+			visible: c.raySpace.visible && c.gripSpace.visible,
+			sameSourceOnRayAndGrip: !!source && source === c.gripSpace.userData.xrInputSource,
+			profiles: source ? Array.from(source.profiles || []) : [],
+			hasGamepad: !!c.gamepad,
+		});
+	}
+	return {
+		presenting: renderer.xr.isPresenting,
+		referenceSpace: 'local-floor',
+		eye: eye.toArray().map((n) => round(n)),
+		inputSources: session ? session.inputSources.length : 0,
+		hands,
+	};
+}
+
+/** World-space centre of a panel button (from its canvas rectangle). */
+function buttonWorldPoint(panel, id) {
+	const button = panel.buttons.find((b) => b.id === id);
+	if (!button) return null;
+	const u = (button.x + button.w / 2) / panel.canvasW;
+	const v = 1 - (button.y + button.h / 2) / panel.canvasH;
+	const { width, height } = panel.mesh.geometry.parameters;
+	return panel.mesh.localToWorld(new THREE.Vector3((u - 0.5) * width, (v - 0.5) * height, 0));
+}
+
+/**
+ * `press=start`: presses the launch button the way a student does - in XR
+ * by aiming the emulated controller (`hand=left|right`) and pulling its
+ * trigger, on desktop by a real `click` event at the button's pixel.
+ */
+async function pressLaunch({ scene, camera, renderer, controllers }, launch, params) {
+	const result = { target: 'start', launched: false };
+	const point = buttonWorldPoint(launch.panel, 'start');
+	if (!point) return { ...result, error: 'start button not found on the panel' };
+
+	if (renderer.xr.isPresenting) {
+		const hand = params.hand === 'left' ? 'left' : 'right';
+		result.hand = hand;
+		const device = window.xrdevice.controllers[hand];
+		const from = new THREE.Vector3(hand === 'left' ? -0.2 : 0.2, 1.0, -0.3);
+		const aim = new THREE.Quaternion().setFromRotationMatrix(
+			new THREE.Matrix4().lookAt(from, point, new THREE.Vector3(0, 1, 0)),
+		);
+		device.position.set(from.x, from.y, from.z);
+		device.quaternion.set(aim.x, aim.y, aim.z, aim.w);
+		await waitFrames(scene, 4);
+		result.hovered = launch.panel.hoveredButton === 'start';
+
+		// Count haptic requests on this hand's actuator.
+		let pulses = 0;
+		const c = controllers[hand];
+		const source = c && c.raySpace.userData.xrInputSource;
+		// The emulated gamepad has no haptic actuator: give it a counting
+		// stand-in, so the app's own pulse() path is exercised. Whether a
+		// real controller vibrates is a device check.
+		const gamepad = source && source.gamepad;
+		let actuator = null;
+		if (gamepad) {
+			actuator = {
+				pulse: () => {
+					pulses++;
+					return Promise.resolve(true);
+				},
+			};
+			try {
+				Object.defineProperty(gamepad, 'hapticActuators', { value: [actuator], configurable: true });
+			} catch {
+				actuator = null;
+			}
+		}
+		device.updateButtonValue('trigger', 1);
+		await waitFrames(scene, 3);
+		device.updateButtonValue('trigger', 0);
+		await waitFrames(scene, 4);
+		result.hapticPulses = actuator ? pulses : null;
+	} else {
+		result.hand = 'mouse';
+		const ndc = point.clone().project(camera);
+		const rect = renderer.domElement.getBoundingClientRect();
+		const init = {
+			bubbles: true,
+			clientX: rect.left + ((ndc.x + 1) / 2) * rect.width,
+			clientY: rect.top + ((1 - ndc.y) / 2) * rect.height,
+		};
+		renderer.domElement.dispatchEvent(new MouseEvent('mousemove', init));
+		await waitFrames(scene, 2);
+		result.hovered = launch.panel.hoveredButton === 'start';
+		renderer.domElement.dispatchEvent(new MouseEvent('click', init));
+		await waitFrames(scene, 2);
+	}
+	result.launched = launch.isLaunched();
+	return result;
+}
+
+/**
+ * @param {{
+ *   globals: { scene: object, camera: object, renderer: object, player: object,
+ *     controllers: object, controls?: object },
+ *   params: object,
+ *   frameHooks: Array<(delta: number) => void>,
+ *   launch: object,
+ * }} options
+ */
+export async function bootDev({ globals, params, frameHooks, launch }) {
+	const { scene, renderer } = globals;
+	const notes = [];
+	const report = { ok: true };
+
+	if (params.shot) hideDomOverlays();
+	if (params.fps) startFpsHud(globals, frameHooks);
+
+	// One rendered frame first, so everything starts from the state a
+	// student sees.
+	await waitFrames(scene, 1);
+
+	const tone = applyTone(renderer, params);
+	if (tone) {
+		report.tone = tone;
+		if (tone.error) report.ok = false;
+	}
+	if (params.clay) report.clayMeshes = applyClay(scene);
+
+	if (params.xr) {
+		if (params.view || params.part) notes.push('view/part ignored with xr=1: the headset pose is the camera');
+		const entered = await enterEmulatedXR(globals);
+		if (!entered.presenting) {
+			report.ok = false;
+			notes.push(`xr: ${entered.error}`);
+		}
+	} else {
+		const view = applyDebugView(globals, params);
+		if (view) {
+			report.view = view;
+			if (view.error) report.ok = false;
+		}
+	}
+
+	if (params.press) {
+		if (params.press !== 'start') {
+			notes.push(`unknown press target "${params.press}" (known: start)`);
+			report.ok = false;
+		} else {
+			report.press = await pressLaunch(globals, launch, params);
+			if (!report.press.launched) report.ok = false;
+		}
+	}
+
+	const frames = Number.isFinite(params.frames) ? params.frames : DEFAULT_READY_FRAMES;
+	await waitFrames(scene, frames);
+
+	if (params.xr) report.xr = describeXR(globals);
+
+	if (params.audit) {
+		const audit = runAudit(globals, {
+			view: report.view ? report.view.name : null,
+			xr: report.xr || null,
+		});
+		console.log(`[AUDIT] ${JSON.stringify(audit)}`);
+	}
+
+	const info = renderer.info;
+	report.frames = frames;
+	report.render = {
+		calls: info.render.calls,
+		triangles: info.render.triangles,
+		lines: info.render.lines,
+		points: info.render.points,
+	};
+	report.memory = { geometries: info.memory.geometries, textures: info.memory.textures };
+	report.programs = info.programs ? info.programs.length : null;
+	report.canvas = [renderer.domElement.width, renderer.domElement.height];
+	if (notes.length) report.notes = notes;
+	console.log(`[SHOT_READY] ${JSON.stringify(report)}`);
+}
