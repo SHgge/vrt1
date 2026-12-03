@@ -34,10 +34,11 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
 - [x] 1 FACTS.md from R1 + R2 (biomedical-content-expert): 161 rows (130 confirmed, 8 disputed, 23 unverifiable), concept
       corrections for every sentence of CONCEPT section 2, per-scene scale / time lines, SCENES coverage FN-01..46
       (34 covered, 7 in part, 5 limited). Self-researched rows: REFUTE pass R9 done (63edb1b: 32 confirmed, 6 imprecise, 2 unverifiable), being applied — commit: f89ccee
-- [ ] 2 2a DONE: GLOSSARY.md draft, 156 terms (96 textbook, 8 grade-11, 20 descriptive, 32 PROVISIONAL-human), commit
-      d84ecc9. 2a-bis: R8 INVESTIGATED (all 110 pages read by eye: «сэтгүүр» / «катетер», «чиглүүлэгч», «баллон», «тэлэгч» = «стент», «товруу», «эндотелийн»; 103 is not printed); second reader re-read 60 pages: fact-checked (459cf68), being applied to GLOSSARY.
-      R8 + R9 applied to FACTS (174 rows) and GLOSSARY (16 provisional left): cdcbf98. 2b RUNNING: SCRIPT.md
-      (biomedical-content-expert, launched 2026-12-03 14:45) — commit: <hash>
+- [x] 2 GLOSSARY.md (d84ecc9; R8 applied cdcbf98; now 168 rows, 28 PROVISIONAL-human) and SCRIPT.md (biomedical-content-
+      expert): 431 strings keyed to the 50 SCENES steps (sections 1-24), templates for every computed label ({N}, {F},
+      {Y}, {R}), `{EMERGENCY_NUMBER}` the only carrier of the number, 11 strings OVER budget with short forms, 90
+      PROVISIONAL. Character counts are hand counts; no line read by a native speaker, teacher or physician. FACTS now
+      176 rows with the science-review amendments A-1..A-22 and R10 applied — commit: see `docs(content): SCRIPT`
 - [x] 3 Scene step list and timing `docs/lesson/SCENES.md` (lesson-designer): 43 steps in four tiers, 24:00 target inside a
       28:00 headset budget, 40-minute plan, station and 80-minute variants, 5-minute jury route, pre / post design, fact
       needs FN-01..46; nothing measured; reviews owed (biomedical, xr-interaction, qa) — commit: c0d6661
@@ -67,7 +68,9 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
       RUNNING: UI_RULES revision (xr-interaction-engineer); science review of ART_BIBLE + S1 (biomedical, review only).
       TODO: artist applies both reviews to ART_BIBLE; sim engineer applies the science review to S1; science review of
       SCENES with SCRIPT; qa-verifier: every SCRIPT number has a FACTS row, every term a GLOSSARY row — commit: <hash>
-- [ ] 10 CONCEPT.md section 2 corrected from the expert's list; AGENTS.md comfort lines 114-116 and CONCEPT lines 78-79, 107, 121 brought in line with UI_RULES part J (fade only, no vignette, calm view, no remote teacher control), recorded as a decision for the owner; BACKLOG / DECISIONS synced; GATE 1 summary; STOP — commit: <hash>
+- [ ] 10 DONE: AGENTS.md comfort rules + D-010 (b88dca7); CONCEPT.md rewritten as version 2 from FACTS "Concept corrections"
+      and the Wave B documents (see `docs(concept)`). TODO: `docs/CONCEPT.mn.md` (Mongolian, lesson-designer with the
+      glossary); BACKLOG / DECISIONS sync; final consistency pass; GATE 1 summary; STOP — commit: <hash>
 
 ## Evidence
 
@@ -101,6 +104,14 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
     slide card at smear size (40 cm) does not fit the 17 x 20 cm read-out slot; SCENES S2-01 / S2-05 describe a cut-away
     that is now map-only; SCENES I.4 X-14 "much later"; X-15..X-22 need placing; PERF_BUDGET D.2 clot term 88.4 k not
     100.4 k and stale "ART says" notes; S1 B.2a still quotes the withdrawn hover; calm-view glass colour proposal.
+  - SCRIPT (first full draft) asks of SCENES: S3-06 "many people wait, because the pain is unclear" has no FACTS row
+    (scripted from F-135 instead); P5 (S5-03) has no key - only smoking has a confirmed Mongolian figure (F-140); S2-90
+    "37 years", not forty; the "LDL" label of S2-03 dropped; S4-06 adds the term contrast agent; eight first-use pages add
+    about 40-60 s; the second fork of S4-03 needs a FACTS row; shell strings go to sentence case. Of UI_RULES: time field
+    23-24 characters, control-bar short forms, two-line strip notes, glyph audit for the multiplication and equals signs,
+    a budget for two-card labels. FACTS itself: amendments A-5, A-6, A-8..A-10, A-13, A-14, A-16, A-20, A-21 are binding
+    only through its "Amendments applied" table (rows carry no pointer); F-164 names LOG.simp.7 where LOG.simp.10 is meant;
+    GLOSSARY "Row counts (156 rows)" paragraph is stale (168).
   - SCENES (70d339e) target is now 25 min 5 s of 28:00 (Scene 3 has 10 s of slack; the short route 40 s of slack in a
     12-minute round); every "24:00" in other documents is stale. P3b: the minutes left the prediction answers - the
     expert confirms or overrules (FACTS FN-33 coverage note). The lesson review's LD-09 count is 17 of 43, not 21.
