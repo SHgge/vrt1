@@ -20,6 +20,7 @@ Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 
 
 - Why uncommitted (at the time above): xr (src/core) and the artist (src/bio, ART_BIBLE, scene-cells) are mid-edit;
   each set is committed after its hand-back + green check.sh
+- Snapshots: refs/wip/20261204-003549 (2C), refs/wip/20261203-222127, refs/wip/20261203-195101.
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
