@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 14:05 +0800 | HEAD at update: 27d96c4 (+ this commit) | Branch: dev
+Updated: 2026-12-03 14:07 +0800 | HEAD at update: bad52b2 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -12,7 +12,8 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
 - hemodynamics-sim-engineer on T-004 step 7b: docs/research/S1-kinematic-flow-model.md (new; only that file).
 - realism-researcher (REFUTE) on the FACTS rows the expert researched itself (groups F, G, F-070..075, F-158..161)
   and on the emergency number (103 versus a reported move to 112) -> docs/research/R9-facts-refute-check.md.
-- realism-researcher: reads the Ministry of Health heart-attack guideline by eye (see T-004 notes) -> docs/research/R8-moh-guideline-terms.md.
+- realism-researcher (second reader, REFUTE): re-reads the guideline pages behind docs/research/R8-moh-guideline-terms.md
+  (R8 is INVESTIGATED: page images in the session scratchpad, see T-004 notes) and sets it to fact-checked.
 - xr-interaction-engineer on T-004 step 4: docs/agent/UI_RULES.md from R4 + SCENES (only that file).
 - quest-render-engineer on T-004 step 6 + Wave C: docs/agent/PERF_BUDGET.md and docs/reviews/render-2026-12-03-ART_BIBLE.md.
 - quest-render-engineer (second one) on T-003 step 2: fixes the 3 major + 8 minor defects of docs/reviews/qa-2026-12-03-T-003.md
@@ -56,5 +57,4 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
 - Dev server: bash tools/dev.sh start -> https://localhost:8081, headset address printed (Wi-Fi is en0 here: 192.168.2.15).
   Live reload is off: reload the page by hand to get a new build.
 - origin = https://github.com/SHgge/vrt1.git (public). No gh CLI; push works (osxkeychain). .shots/ is scratch; cited
-  evidence is published to docs/research/evidence/<T-id>/.
-- Custom subagents (.claude/agents/) load at session start; if not listed, brief a general-purpose agent with the agent file.
+  evidence is published to docs/research/evidence/<T-id>/. Custom subagents: .claude/agents/ (loaded at session start).
