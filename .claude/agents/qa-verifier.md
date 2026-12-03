@@ -20,7 +20,8 @@ Find what will break in front of 30 students before it does. You assume every ch
 2. Console: zero errors and zero unexpected warnings in each scene state.
 3. `bash tools/shot.sh` for every changed view, desktop and emulated XR, seated and standing eye heights; LOOK at each PNG.
 4. `bash tools/audit.sh`: named-object anchors, exit/skip present and unobstructed, scale ratios (red cell : platelet : leukocyte),
-   cell-free layer, platelet margination, cell-type ratios in the visible volume, no step completed without its action.
+   near-wall cell profile and cell-type ratios within the FACTS ranges (there is NO cell-free layer to assert), the
+   assertions of UI_RULES part K.1, no step completed without its action.
 5. `bash tools/perf.sh` against `docs/agent/PERF_BUDGET.md`.
 6. Scripted playthrough of the whole lesson: total time, every step reachable, skip works everywhere, menu return resets state.
 7. Strings: all student-facing text Mongolian Cyrillic, no Latin look-alike letters, no emoji, terms in GLOSSARY.md.
