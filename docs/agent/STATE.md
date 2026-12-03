@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 00:40 +0800 | HEAD at update: 4f5bf77 (+ this commit) | Branch: dev
+Updated: 2026-12-04 00:57 +0800 | HEAD at update: 7d1ff1a (+ this commit) | Branch: dev
 
 ## Now
 
@@ -8,18 +8,12 @@ Phase: 2 (vertical slice: Scene 0 + Scene 1) - APPROVED at GATE 1 (D-012, owner 
 Active task: docs/agent/tasks/T-005-phase2-vertical-slice.md (steps 0-1 DONE: Wave 2A all committed; step 2 = Wave 2B).
 Closed for review: T-003 (device read-out tools), T-004 (Phase 1 content lock); GATE 1 summary docs/agent/GATE1.md.
 Delegated/background (all Opus). Wave 2B DONE 1985c44 (Scenes 0-1 in the student build; ?dev=play ok:true, 15 steps).
-Wave 2C RUNNING (T-005 step 3), one owner per directory; if one died, relaunch it (opus) with T-005 step 3 + CONTINUE:
-- qa-verifier: capture set docs/research/evidence/T-005/pages/ FIRST, then audits in src/dev/audit.js, shot.sh commas,
-  review -> docs/reviews/qa-2026-12-04-T-005-slice.md. Capture set DONE 1b55c85 (55 frames + README).
-- biomedical-content-expert RUNNING: review of every frame + owed sign-offs -> docs/reviews/bio-2026-12-04-T-005-scenes01.md
-  and docs/content edits.
-- quest-render-engineer: main chunk gzip 290.6 of 280 kB, per-state probe counts, event uploads (src/render, webpack,
-  tools/perf.sh, PERF_BUDGET); edits for index.js / scenes come back as instructions.
-- xr-interaction-engineer: dial last-mark + world-fade option, scan / aim-cone target kind, scale rod at the right
-  cheek, veil open time (src/core).
-- sim white-cell assist DONE 25c3252 (wiring queued for lesson-designer in T-005 Notes).
-- cell-lookdev-artist: platelet highlight, near red cells overhead, white cell / wall / haze / shell look, world0 notes
-  (src/bio, ART_BIBLE).
+Wave 2C: DONE and committed - render probes 0c2ab5c + integration edits 3cb5fe9 (main chunk 227 kB gzip, PERF GREEN),
+core c1ff1c2 (aim-cone scan, dial setToLast, rod), sim white assist 25c3252, capture set 1b55c85, biomedical review
+8c5b721 (FAIL: 4 blockers, see T-005 Notes "EDITS QUEUED"). STILL RUNNING (if dead, relaunch with T-005 step 3 + CONTINUE):
+- qa-verifier: audits (src/dev/audit.js, audit-run.js), shot.sh, review docs/reviews/qa-2026-12-04-T-005-slice.md,
+  evidence/T-005/qa/.
+- cell-lookdev-artist: src/bio look items + B-4 shell clear of the UI, M-5 nucleus, world0 / dial-mark instructions.
 Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 2 prep.
 
 ## Uncommitted work expected
