@@ -32,7 +32,7 @@ Source = the "Decisions needed from the owner" list of each fact-checked report 
 | Q-11 | Contracted clot with polyhedral red cells (R1-4) | Include as one time-lapse step WITHOUT a duration, only if biomedical review agrees; else fresh clot only | biomedical review (FACTS) |
 | Q-12 | Glycocalyx (R1-5) | Omit from the scene; one line in the teacher guide | - |
 | Q-13 | Which artery (R2 D-a) | Left anterior descending (LAD), named on screen | GATE 1 |
-| Q-14 | Time presentation and the heartbeat (R2 D-b, R4-8, R4-9) | Time dial; near the seat steady (mean) flow at a provisional 5,000x slower; heartbeat carried by sound and the patient monitor only; the distant-core surge is REMOVED (science review C-06, 2026-12-03: it may never be switched on) | device DC-R4-01 at 10,000x / 3,000x / 1,000x |
+| Q-14 | Time presentation and the heartbeat (R2 D-b, R4-8, R4-9) | Time dial; near the seat steady (mean) flow at a provisional 5,000x slower; heartbeat carried by sound and the patient monitor only; the distant-core surge is REMOVED (science review C-06, 2026-12-03: it may never be switched on). On paper (UI_RULES A.3, S1 C.4): 5,000x passes in both viewing directions and at the upstream shoulder; 3,000x is marginal looking up and fails at the shoulder and with a 1.70 m eye | device DC-R4-01 at 10,000x / 3,000x / 1,000x |
 | Q-15 | Near-wall behaviours (R2 D-c) | No clear plasma band and no rolling on healthy wall; KEEP a mild labelled platelet excess near the wall (1.2-1.5x) and 10-30% fewer red cells there. Arteriole side-trip: not in the first build | GATE 1 |
 | Q-16 | Scene 3 title and clock (R2 D-e) | Rename from "The 60 seconds" to a neutral title ("From crack to clot", Mongolian wording in SCRIPT); labelled replay; muscle counter starts after about 20 minutes and runs for hours | GATE 1 |
 | Q-17 | Mild-stenosis sentence (R2 D-f) | Use the R2 Q10 part B wording with the two fact-check adjustments | biomedical review (FACTS) |
@@ -42,9 +42,9 @@ Source = the "Decisions needed from the owner" list of each fact-checked report 
 | Q-21 | Imported textures (R3) | 100% procedural, no KTX2 pipeline | revisit if look-dev shows a gap |
 | Q-22 | three.js version (R3) | Stay on r165; revisit only if CPU-bound after instancing | - |
 | Q-23 | Age and accounts (R4-1) | Lesson assumes students are 13+; younger or unfit students follow on the cast screen; account type is the school's matter (teacher guide) | teacher guide |
-| Q-24 | Small eye spacing (R4-2) | Fit check at launch plus the cast-screen alternative | pilot |
+| Q-24 | Small eye spacing (R4-2) | Fit check at launch (a number-matching task with a named "go on" button, UI-95) plus the cast-screen alternative | pilot |
 | Q-25 | Rest pattern (R4-3) | Two calm pauses of about a minute (after Scene 1/2 and Scene 3/4); headset time at most 30 minutes | GATE 1 |
-| Q-26 | Text budget (R4-4) | About 45 characters x 3 lines per panel; long text is paged | UI_RULES; device (legibility) |
+| Q-26 | Text budget (R4-4) | Measured budgets of UI_RULES C.2a: body line 43 fit / 40 planned, title 25, sentence answer 39, control bar one word 4 / 7 / 7, strip note 44; long text is paged | UI_RULES; device (legibility) |
 | Q-27 | Narration (R4-5) | Text is the main channel; recorded Mongolian narration is optional and added last | Phase 4 |
 | Q-28 | Hygiene, content notice and opt-out (R4-6, R4-7) | Recommended to the school in the teacher guide; no app work | teacher guide |
 | Q-29 | Target grade (R6-1) | Design for grade 9 (objective Б9.2и, «Биологи IX» 2.4.2); grade 8 = enrichment use of the same build | GATE 1 |
@@ -71,7 +71,7 @@ Source = the "Decisions needed from the owner" list of each fact-checked report 
 | ID | P | Title | Owner | Gate | Status |
 |---|---|---|---|---|---|
 | H-01 | P1 | `tools/perf.sh`: headless frame-cost and draw-call report against PERF_BUDGET.md (named in AGENTS.md, not built yet) | qa-verifier, quest-render-engineer | phase:1 (needs the budget) | todo |
-| H-02 | P1 | Bundled Cyrillic font for canvas panels, verified glyphs for all Mongolian letters; today panels use the system font | lesson-designer, quest-render-engineer | user (Q-06) | todo |
+| H-02 | P1 | Bundled Cyrillic font for canvas panels, verified glyphs for all Mongolian letters; today panels use the system font. The font decides every budget of UI_RULES C.2a: measure its advance first | lesson-designer, quest-render-engineer | user (Q-06) | todo |
 | H-03 | P1 | String check tool: every student-facing string is Cyrillic, no Latin look-alike letters, terms in GLOSSARY.md | qa-verifier | phase:1 | todo |
 | H-04 | P1 | `tools/check.sh --prod`: production build size report and a served-production XR smoke test (done by hand in T-001) | qa-verifier | none | todo |
 | H-05 | P2 | Migrate ESLint from the deprecated eslintrc format to flat config | quest-render-engineer | none | todo |
@@ -87,6 +87,10 @@ Source = the "Decisions needed from the owner" list of each fact-checked report 
 | H-16 | P0 | Shared origin with the sibling lesson on the same github.io account: never `localStorage.clear()`, "delete all caches" or "unregister all service workers"; prefix every storage key and cache name with the lesson id (R7 Q1.7b, fact-checked) | quest-render-engineer, lesson-designer | phase:2 | todo |
 | H-17 | P1 | Copy device checks R7-DC-01..22 and DC-R4-01 into DEVICE_CHECKS.md with the T-003 read-out steps | main session | none | done (index in DEVICE_CHECKS.md, DC-014..017 queued) |
 | H-13 | P2 | `guard-main.sh` only guards Claude Code and cannot resolve variables, aliases or scripts (8 documented cases); real protection is the GitHub branch rule (DELIVERY step 6b) | owner | user | todo |
+| H-18 | P0 | Phase 2: the wall-work layout of UI_RULES UI-17 (caption moves up, wall target zone, worked wall at 4.2-6.1 m) and a nearer form for beads and threads (still copy, lifted block or side slope; SCENES names it per step) | xr-interaction-engineer, lesson-designer, cell-lookdev-artist | GATE 1 | todo |
+| H-19 | P1 | Phase 2: the patient monitor `Cockpit_Monitor` in zone M with LIVE and PAUSED drawings, driven by the audio engine's beat clock (UI-44, SOUND_LIST B.2) | xr-interaction-engineer, sound-designer | GATE 1 | todo |
+| H-20 | P1 | Phase 2: one session-state source with a watchdog in `src/core` (UI-96) that the audio engine and the calm view read | xr-interaction-engineer | GATE 1 | todo |
+| H-21 | P1 | Phase 2: the per-page hint ladder (UI-86) and an audit that checks it against SCRIPT's character counts; run `audit:text-fits` on SCRIPT rows before any string goes into code (UI-37 character set) | lesson-designer, qa-verifier | H-02 | todo |
 
 ## Delivery
 
