@@ -56,7 +56,6 @@ import { startCore, updateCore } from './core/core.js';
 
 import { BIO_SHARED } from './bio/lighting.js';
 import { InteractionSystem } from './core/interactions.js';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { STRINGS } from './lesson/strings.js';
 import { createCockpit } from './core/cockpit.js';
 import { createLaunchPanel } from './ui/launch.js';
@@ -168,14 +167,21 @@ async function main() {
 	const player = createPlayerRig(scene, camera);
 	const controllers = setupControllers({ renderer, player });
 
-	// Desktop only: a drag orbits the camera around the launch panel (it
-	// leaves the seat). Has no effect in XR.
-	const controls = new OrbitControls(camera, renderer.domElement);
-	controls.target.set(0, eyeHeight - 0.08, -1.25);
-	controls.enablePan = false;
-	controls.update();
-	// After src/render/renderer.js has put the desktop camera back.
-	renderer.xr.addEventListener('sessionend', () => controls.update());
+	// Desktop only (no native WebXR, i.e. the emulator runs): a drag orbits
+	// the camera around the launch panel (it leaves the seat). Loaded with
+	// the emulator chunk, so the headset never downloads it (PERF_BUDGET E.1).
+	let controls = null;
+	if (emulated) {
+		const { OrbitControls } = await import(
+			/* webpackChunkName: "emulator" */ 'three/addons/controls/OrbitControls.js'
+		);
+		controls = new OrbitControls(camera, renderer.domElement);
+		controls.target.set(0, eyeHeight - 0.08, -1.25);
+		controls.enablePan = false;
+		controls.update();
+		// After src/render/renderer.js has put the desktop camera back.
+		renderer.xr.addEventListener('sessionend', () => controls.update());
+	}
 
 	scene.add(createShellLights());
 	const cockpit = createCockpit();

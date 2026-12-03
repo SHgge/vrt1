@@ -15,18 +15,31 @@ import { STRINGS, fill } from '../lesson/strings.js';
 import { createEngine } from '../lesson/engine.js';
 import { createLog } from '../lesson/log.js';
 import { createScene0 } from './scene0.js';
-import { createScene1 } from './scene1.js';
 import { createStage } from './stage.js';
 import { createWorld0 } from './world0.js';
-import { createWorld1 } from './world1.js';
 import { getTier } from '../render/tier.js';
 import { playCue } from '../audio/engine.js';
 import { routeFromLocation } from '../lesson/route.js';
 
 /**
+ * Scene 1 is a BOOT chunk (PERF_BUDGET E.1): its fetch starts when the main
+ * chunk runs this module, it downloads while the main chunk builds the shell,
+ * and createLessonApp awaits it before anything is built, i.e. before the
+ * warm-up and the VR button. Nothing is fetched after the session starts.
+ * The no-op catch only keeps an early failure from being reported twice;
+ * the await below still throws it (index.js shows the load failure).
+ */
+const scene1Chunk = Promise.all([
+	import(/* webpackChunkName: "boot-scene1" */ './world1.js'),
+	import(/* webpackChunkName: "boot-scene1" */ './scene1.js'),
+]);
+scene1Chunk.catch(() => {});
+
+/**
  * @param {{ renderer, scene, camera, cockpit, interactions }} o
  */
 export async function createLessonApp({ renderer, scene, camera, cockpit, interactions }) {
+	const [{ createWorld1 }, { createScene1 }] = await scene1Chunk;
 	const t0 = performance.now();
 	const route = routeFromLocation();
 	const log = createLog({ route });
