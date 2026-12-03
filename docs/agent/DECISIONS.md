@@ -131,3 +131,25 @@ Consequences: `docs/CONCEPT.md` and `docs/CONCEPT.mn.md` (scene 0 wording, "teac
 are brought in line in T-004 step 10. The agent files for the simulation, interaction, QA and biomedical roles were
 already updated (a140c24, 2feda4d). If the owner rejects any of this at GATE 1, UI_RULES and AGENTS.md change together.
 
+
+## D-011 Phase 1 closing defaults: measured headset density, calm states, monitor, strip, jury demo length
+
+Date: 2026-12-03
+By: main session under D-008 / D-009 (not an owner statement; presented at GATE 1).
+Decision: The last cross-document conflicts of Phase 1 were settled by these defaults, written into the owning documents:
+(1) the design eye stands 1.20 m above the wall (UI_RULES UI-17), the worked wall of Scenes 2-3 4.2-6.1 m away; S1,
+ART_BIBLE and SCENES follow. (2) Every pixel figure uses the headset's measured 15.2 px per degree horizontally and 13.3
+vertically (PERF_BUDGET G.0, DC-014), not R3's 18.3; UI_RULES raised the smallest text to 1.2 degrees, the ray to 4 mm and
+set a line width of at least 0.15 degree; body text stays 1.6 degrees with no margin until DC-UI-01 decides (fallback body
+1.8 or framebuffer scale 1.1). (3) Instruments carry no words; the "heartbeat at real speed" statement is a strip note.
+(4) Calm states (calm view, pauses, menu, teacher page, system panels) silence the heartbeat and draw the monitor PAUSED
+(pause mark, never a flat line); the diagram version S3-91 is not a calm state (heartbeat on, monitor LIVE). The monitor's
+moving reading is called the "needle". (5) The calm panel may hold 4 lines and, during Scene 3, two buttons. (6) Label
+strip 1,280 x 128 with mipmaps; row 1 fits 36 of 36 at worst-case values, enforced by a build-time `audit:strip-fit`.
+(7) The jury demo is about 6 minutes and includes the S3-01 warning; a 5-minute form (`route=demo5`) drops Scene 4.
+(8) Performance: P50 stays the guaranteed tier; P100 is the design target, confirmed if DC-020 stage A7 holds validly
+(PERF_BUDGET G.0a); the true-density step S1-07 uses its picture form until then.
+Why: each pair of documents disagreed and D-008 asks for defaults, not questions; each default follows the measured or
+fact-checked source (headset reports, FACTS, R4).
+Consequences: SCRIPT, GLOSSARY, FACTS, ART_BIBLE, S1 and PERF_BUDGET were updated by their owners in T-004 step 10. If
+the owner rejects one at GATE 1, the named owning document changes first and the others follow.

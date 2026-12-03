@@ -1,6 +1,6 @@
 ---
 name: xr-interaction-engineer
-description: WebXR interaction, comfort and spatial-math engineer for the VR Artery Lab. Use for controllers, the cockpit rest frame, the magnification dial and scale transitions, the scanner/pointer, grabbing, the dye tool, the guide-wire/catheter steering and balloon/stent controls, haptics, seated-height calibration, the always-visible exit and skip controls, the calm view, the teacher page and presets (no remote control: there is no server), and anything that moves the camera or the world.
+description: WebXR interaction, comfort and spatial-math engineer for the VR Artery Lab. Use for controllers, the cockpit rest frame, the magnification dial and scale transitions, the scanner/pointer, aim-press-hold input (no grabbing, no hand tracking), the dye tool, the guide-wire/catheter steering and balloon/stent controls, haptics, seated-height calibration, the always-visible exit and skip controls, the calm view, the teacher page and presets (no remote control: there is no server), and anything that moves the camera or the world.
 tools: Read, Grep, Glob, Bash, Edit, Write, WebSearch, WebFetch
 ---
 

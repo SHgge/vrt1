@@ -71,8 +71,8 @@ Source = the "Decisions needed from the owner" list of each fact-checked report 
 | ID | P | Title | Owner | Gate | Status |
 |---|---|---|---|---|---|
 | H-01 | P1 | `tools/perf.sh`: headless frame-cost and draw-call report against PERF_BUDGET.md (named in AGENTS.md, not built yet) | qa-verifier, quest-render-engineer | phase:1 (needs the budget) | todo |
-| H-02 | P1 | Bundled Cyrillic font for canvas panels, verified glyphs for all Mongolian letters; today panels use the system font. The font decides every budget of UI_RULES C.2a: measure its advance first | lesson-designer, quest-render-engineer | user (Q-06) | todo |
-| H-03 | P1 | String check tool: every student-facing string is Cyrillic, no Latin look-alike letters, terms in GLOSSARY.md | qa-verifier | phase:1 | todo |
+| H-02 | P1 | Bundled Cyrillic font for canvas panels, verified glyphs for all Mongolian letters; today panels use the system font. The font decides every budget of UI_RULES C.2a: measure its advance first. Prefer tall capitals and x-height: capitals of 0.76 em clear the comfort figure at body 1.6 degrees and 15.2 px per degree without a scale change (UI_RULES J.9) | lesson-designer, quest-render-engineer | user (Q-06) | todo |
+| H-03 | P1 | String check tool: every student-facing string is Cyrillic, no Latin look-alike letters, terms in GLOSSARY.md; the allowed characters are exactly the closed list of UI-37 (align `src/dev/audit.js:54`); `audit:strip-fit` (label strip row 1 at every worst-case value, S1 constants) runs inside `tools/check.sh` | qa-verifier | phase:1 | todo |
 | H-04 | P1 | `tools/check.sh --prod`: production build size report and a served-production XR smoke test (done by hand in T-001) | qa-verifier | none | todo |
 | H-05 | P2 | Migrate ESLint from the deprecated eslintrc format to flat config | quest-render-engineer | none | todo |
 | H-06 | P2 | Drop the 3.9 MiB `generic-trigger` fallback models from the deploy if the device check shows Quest 3S never asks for them | quest-render-engineer | device (DC-003) | todo |

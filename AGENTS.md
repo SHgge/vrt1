@@ -118,13 +118,15 @@ camera or the world) → main session commits.
   content appears only hazed or on a cockpit screen. No vignette. A one-press "Calm view" stops all motion in every scene.
 - Every scene always shows "Back to menu", "Calm view" and "Skip step"; every step completes only by a deliberate student
   action. There is no remote teacher control (no server): the teacher uses link presets, spoken commands and the teacher page.
-- Text: minimum angular size and contrast as defined in `docs/agent/UI_RULES.md`; legible for a seated child (eye height ~1.1–1.35 m).
+- Text: minimum angular size, line width and contrast as defined in `docs/agent/UI_RULES.md` (sizes in degrees, checked
+  against the measured 15.2 px per degree of the headset); legible for a seated child (eye height ~1.1–1.35 m). Legibility
+  itself is a device check (DC-UI-01), never assumed from a desktop screenshot.
 - No gore. The rupture and the clot are scientific, not frightening. Scene 3 can be skipped by the teacher.
 
 ## What desktop checks do NOT prove
 
 Headless Chrome proves build, console errors, composition, proportions, materials, counts and draw calls. Real frame time,
-stereo scale, comfort, text legibility, haptics and grab feel need the owner on the headset — queue them in
+stereo scale, comfort, text legibility, haptics and the feel of aim, press and hold need the owner on the headset — queue them in
 `docs/agent/DEVICE_CHECKS.md` and report them as unverified until a result arrives.
 
 ## Map of docs
