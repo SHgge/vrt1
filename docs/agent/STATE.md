@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 15:27 +0800 | HEAD at update: 8e2c0c6 (+ this commit) | Branch: dev
+Updated: 2026-12-03 15:30 +0800 | HEAD at update: 8f6eb28 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -10,12 +10,10 @@ T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documen
 Research reports docs/research/R1..R10: all FACT-CHECKED. Defaults for the decisions they raise: BACKLOG Q-08..Q-46 (D-009).
 Delegated/background. All six agents were cut off by the usage limit at 15:04 (wip commit 636b7f8) and RESUMED at 15:15
 with SendMessage. If none is running: relaunch the owner agent, tell it to CONTINUE the file (state at the cut-off below).
-- biomedical-content-expert: docs/content/SCRIPT.md has sections 1-8 (shell .. calm pause 1) of about 16; Scenes 2-5,
-  predictions, simplification pages, end sections are MISSING. Its header cites GLOSSARY rows G-157..G-167 that are NOT in
-  GLOSSARY.md yet. FACTS.md: science-review amendments A-1..A-5 applied, A-6..A-22 and R10 (F-162 still says 280 ms;
-  F-165, F-166, F-164) NOT yet. SCENES changed after it started (70d339e): rows listed in T-004 notes.
-- xr-interaction-engineer: docs/agent/UI_RULES.md revision barely begun (header names a part J.8 that does not exist yet):
-  apply docs/reviews/lesson-2026-12-03-UI_RULES.md (LD-01..26, five kept conflicts), PERF_BUDGET E.5, the S1 table.
+- qa-verifier: mechanical check of docs/content/SCRIPT.md (DONE 8f6eb28: 431 strings; FACTS 176 rows, GLOSSARY 168) against
+  FACTS / GLOSSARY / SCENES -> docs/reviews/qa-2026-12-03-SCRIPT.md (scratch in .claude/state/qa-T-004/).
+- xr-interaction-engineer: revising docs/agent/UI_RULES.md (lesson review LD-01..26, five kept conflicts, PERF_BUDGET E.5,
+  S1 table, the ART_BIBLE stage-distance problem). At the cut-off its header named a part J.8 that did not exist yet.
 - DONE since the resume: S1 note (de8c67a), SOUND_LIST (1460b3e), ART_BIBLE (8e2c0c6), all revised after their reviews.
   ART_BIBLE raises a zone problem (worked wall would stand 7-11 m away): sent to the UI_RULES agent; see T-004 notes.
 - quest-render-engineer, T-003 step 4: building `?dev=sweep` (PERF_BUDGET G.2-G.4) NOW: src/dev/* (new probes.js, edits to
@@ -33,7 +31,7 @@ with SendMessage. If none is running: relaunch the owner agent, tell it to CONTI
 
 1. T-003 steps 2-3 DONE (e4b1b6b, emulator-verified); the owner has the URL for DC-014..017
    (https://192.168.2.15:8081/?xrinfo=1, then `bash tools/device-report.sh --device`). Sweep back: verify, commit.
-2. SCRIPT back: qa-verifier checks every number against FACTS and every term against GLOSSARY.
+2. QA of SCRIPT back: expert fixes; UI_RULES back: lesson-designer final SCENES pass (points in the T-004 notes).
 3. All documents back: one consistency pass by qa-verifier over FACTS / GLOSSARY / SCRIPT / SCENES / UI_RULES / ART_BIBLE /
    S1 / PERF_BUDGET / SOUND_LIST; open cross-document points are in the T-004 task notes. SCENES (70d339e): 25:05 of 28:00.
 4. T-004 step 10: CONCEPT.md section 2 from FACTS "Concept corrections"; AGENTS.md comfort lines per UI_RULES part J;
