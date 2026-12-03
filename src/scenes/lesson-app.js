@@ -1,0 +1,128 @@
+/**
+ * @file The lesson as one object for src/index.js (owner: lesson-designer):
+ * the stage, the worlds of Scenes 0 and 1, the step engine, the route
+ * preset and the medic's log, all built at boot (everything in the scene
+ * graph, hidden, before the warm-up: PERF_BUDGET E.3).
+ *
+ *   const lesson = await createLessonApp({ renderer, scene, camera, cockpit, interactions });
+ *   lesson.start()            after the launch press (Scene 0, S0-01)
+ *   lesson.update(delta)      once per frame, after updateCore
+ *   lesson.report()           records, log, panels (dev driver, shots)
+ */
+import * as THREE from 'three';
+
+import { STRINGS, fill } from '../lesson/strings.js';
+import { createEngine } from '../lesson/engine.js';
+import { createLog } from '../lesson/log.js';
+import { createScene0 } from './scene0.js';
+import { createScene1 } from './scene1.js';
+import { createStage } from './stage.js';
+import { createWorld0 } from './world0.js';
+import { createWorld1 } from './world1.js';
+import { getTier } from '../render/tier.js';
+import { playCue } from '../audio/engine.js';
+import { routeFromLocation } from '../lesson/route.js';
+
+/**
+ * @param {{ renderer, scene, camera, cockpit, interactions }} o
+ */
+export async function createLessonApp({ renderer, scene, camera, cockpit, interactions }) {
+	const t0 = performance.now();
+	const route = routeFromLocation();
+	const log = createLog({ route });
+	const stage = createStage({ scene, interactions, cockpit });
+
+	const world1 = createWorld1({ renderer, scene, tier: getTier() });
+	scene.add(world1.root);
+	// The ringed dot of the microscope mark points at a red cell that hangs
+	// in the same direction at the last mark (ART anchor through the fade).
+	const eye = new THREE.Vector3(0, 1.2, 0);
+	let ringDir = new THREE.Vector3(0.1, -0.05, -1).normalize();
+	const anchor = world1.findCell('red');
+	if (anchor) ringDir = world1.positionOf(anchor, new THREE.Vector3()).sub(eye).normalize();
+	const world0 = createWorld0({ ringDir });
+	scene.add(world0.root);
+	world0.show(0);
+
+	// S1-07's picture form, rendered once now (outside any session).
+	let pictureMs = null;
+	try {
+		const pic = world1.renderPicture();
+		pictureMs = pic.ms;
+	} catch (err) {
+		console.error('[lesson] shell picture failed:', err);
+	}
+
+	const env = { stage, world0, world1, log, scene, camera, cockpit, interactions, route };
+	const scene0 = createScene0(env);
+	const scene1 = createScene1(env);
+
+	let ended = false;
+	const engine = createEngine({
+		scenes: [scene0, scene1],
+		route,
+		log,
+		hooks: {
+			skipHint: (on) => stage.bar.setHinted('skip', on),
+			hintCue: (level) => {
+				if (level === 1) playCue('SND-UI-HINT1');
+			},
+			onEnd: () => {
+				ended = true;
+				// End of the slice: the stop panel with the log code (LIM).
+				stage.show('system', {
+					title: STRINGS['LIM.ttl.1'],
+					body: fill('LIM.pan.1', { LOG_CODE: log.data.code }),
+					buttons: [],
+				});
+			},
+		},
+	});
+	stage.setEmitter((e) => {
+		if (e.type === 'skip') return engine.skip();
+		if (e.type === 'restart-scene') return engine.restartScene();
+		return engine.emit(e);
+	});
+
+	const buildMs = Math.round(performance.now() - t0);
+	let started = false;
+	return {
+		stage,
+		engine,
+		log,
+		world0,
+		world1,
+		scenes: { 0: scene0, 1: scene1 },
+		route,
+		get started() {
+			return started;
+		},
+		get ended() {
+			return ended;
+		},
+		start() {
+			if (started) return;
+			started = true;
+			engine.start().catch((err) => console.error('[PAGE_ERROR] lesson failed:', err));
+		},
+		update(delta) {
+			const t = performance.now() / 1000;
+			engine.update(delta);
+			stage.update(delta, t);
+			if (world1.root.visible) world1.update(delta, camera);
+			scene1.update(delta);
+		},
+		report() {
+			return {
+				route,
+				buildMs,
+				pictureMs,
+				state: engine.state(),
+				records: engine.records,
+				log: log.data,
+				ui: stage.report(),
+				labels: { N: world1.labels.N, Nlabel: world1.labels.Nlabel, tier: world1.labels.tier },
+			};
+		},
+	};
+}

@@ -35,6 +35,23 @@ const OUTLINE_DEG = 0.2;
 /** The outline stands this far in front of the panel face (metres). */
 const OUTLINE_LIFT = 0.002;
 
+/** Hint-2 outline (UI-86): thick (0.3 degree, UI-80) and pulsing at 0.5 Hz
+ *  (UI-84: <= 1 Hz) by the opacity of ONE shared material: no redraw. */
+const HINT_DEG = 0.3;
+const hintMaterial = new THREE.MeshBasicMaterial({
+	color: COLORS.cyan,
+	toneMapped: false,
+	fog: false,
+	transparent: true,
+	opacity: 1,
+});
+hintMaterial.name = 'UI_HintOutlineMaterial';
+
+/** Once per frame while a hint 2 is shown (no allocation). */
+export function updatePanelHints(seconds) {
+	hintMaterial.opacity = 0.55 + 0.45 * Math.cos(seconds * Math.PI);
+}
+
 export class Panel {
 	/**
 	 * @param {{
@@ -110,6 +127,9 @@ export class Panel {
 		/** Canvas draws and texture uploads since creation (UI-39 audits). */
 		this.drawCount = 0;
 		this._outlines = new Map();
+		/** Hint-2 outline mesh and the target it marks (UI-86). */
+		this._hint = null;
+		this.hintedButton = null;
 		this._outlineMaterial = new THREE.MeshBasicMaterial({
 			color: COLORS.cyan,
 			toneMapped: false,
@@ -152,8 +172,56 @@ export class Panel {
 		return true;
 	}
 
+	/**
+	 * Hint 2 of UI-86: a thick pulsing outline round one target (null
+	 * removes it). Geometry, not a redraw (UI-39).
+	 */
+	setHinted(id) {
+		this.hintedButton = id;
+		const b = id ? this.buttons.find((t) => t.id === id) : null;
+		if (!b) {
+			if (this._hint) this._hint.visible = false;
+			return;
+		}
+		if (this._hint) {
+			this._mesh.remove(this._hint);
+			this._hint.geometry.dispose();
+		}
+		const k = 1 / this.pxPerMetre;
+		const t = 2 * this.distance * Math.tan((HINT_DEG * Math.PI) / 360);
+		const gap = t * 0.6;
+		const hw = (b.w * k) / 2 + gap + t;
+		const hh = (b.h * k) / 2 + gap + t;
+		const shape = new THREE.Shape();
+		shape.moveTo(-hw, -hh);
+		shape.lineTo(hw, -hh);
+		shape.lineTo(hw, hh);
+		shape.lineTo(-hw, hh);
+		shape.closePath();
+		const hole = new THREE.Path();
+		hole.moveTo(-hw + t, -hh + t);
+		hole.lineTo(-hw + t, hh - t);
+		hole.lineTo(hw - t, hh - t);
+		hole.lineTo(hw - t, -hh + t);
+		hole.closePath();
+		shape.holes.push(hole);
+		const o = new THREE.Mesh(new THREE.ShapeGeometry(shape), hintMaterial);
+		o.name = `${this._mesh.name || 'UI_Panel'}_Hint_${id}`;
+		o.position.set(
+			(b.x + b.w / 2) * k - this.width / 2,
+			this.height / 2 - (b.y + b.h / 2) * k,
+			OUTLINE_LIFT * 1.5,
+		);
+		o.renderOrder = 12;
+		o.raycast = () => {};
+		this._mesh.add(o);
+		this._hint = o;
+	}
+
 	/** Wipe canvas + button list. Call before redrawing. */
 	clear() {
+		if (this._hint) this._hint.visible = false;
+		this.hintedButton = null;
 		this.buttons = [];
 		this.ctx.clearRect(0, 0, this.canvasW, this.canvasH);
 		for (const o of this._outlines.values()) o.visible = false;

@@ -1,0 +1,432 @@
+/**
+ * @file The step engine of the lesson (owner: lesson-designer; SCENES
+ * "Conventions" rules 1-3 and the pace keeper; UI_RULES UI-56, UI-77,
+ * UI-86).
+ *
+ * A scene is { id, budget, steps, enter(ctx), exit(ctx) }; a step is
+ * { id, tier, target, run(ctx), skip?(ctx) }. `run` is an async script
+ * that shows pages and AWAITS the student's actions:
+ *
+ *   ctx.page({ type, lines, hint })  a new page: the hint ladder restarts
+ *   ctx.again()                      an accepted action without a new page
+ *                                    (a dial mark): the waits run again
+ *                                    without the reading allowance
+ *   ctx.wait(predicate)              the next event that matches; events
+ *                                    come from the stage (`engine.emit`)
+ *   ctx.waitPress(...ids)            a press on one of the named targets
+ *   ctx.sleep(seconds)               lesson time (frozen in calm states)
+ *
+ * Rule 1 (UI-77): a step completes ONLY when its script returns after an
+ * awaited event that carries `action: true` (a press, a choice, a hold, a
+ * scan, a dial step). The engine counts the actions that resolved a wait
+ * of the step; a step that returns without one is recorded `noAction`
+ * (the playthrough driver fails on it). Nothing completes on a timer.
+ *
+ * Rule 2 (UI-86): the hint ladder runs PER PAGE. R = 2 s + 1 s per 12
+ * characters of everything new on the page (a "watch" page starts its
+ * timers when the action becomes possible: R = 0). PRESS and PREDICT pages:
+ * hints at R + 6, R + 16, R + 30 s; FIND pages: R + 12, R + 26, R + 45 s.
+ * Hint 1 and 2 are drawn by the page's own `hint(level)`; hint 3 outlines
+ * "Skip step" once (in a prediction it repeats the line of hint 1 and the
+ * skip is never outlined). Timers run only while the session runs.
+ *
+ * Rule 3 (UI-56): "Skip step" (two presses on the bar, src/core) aborts the
+ * step's script; the step's `skip(ctx)` puts the scene into the state the
+ * step would have produced and may show its takeaway on a page with a
+ * press. The step is logged `skipped`.
+ *
+ * Pace keeper: on route main, EXTRA steps are offered only when the
+ * student is >= 30 s ahead of the planned seconds of the scene so far;
+ * DEEPEN steps are dropped for a scene when the student is > 90 s behind
+ * at its start. What was not offered is logged "not offered".
+ */
+import { DEEPEN_BEHIND_S, EXTRA_AHEAD_S, onRoute } from './route.js';
+import { getSessionState } from '../core/session-state.js';
+
+/** UI-86 hint times after R, per page type. */
+export const HINT_TIMES = Object.freeze({
+	press: [6, 16, 30],
+	predict: [6, 16, 30],
+	find: [12, 26, 45],
+	watch: [6, 16, 30],
+});
+
+/** UI-86 reading allowance: 2 s + 1 s per 12 characters. */
+export function readingAllowance(chars) {
+	return 2 + chars / 12;
+}
+
+/** SCENES' "s" column model: 15 characters per second, 1.5 s per press. */
+export const READ_CHARS_PER_S = 15;
+export const SECONDS_PER_PRESS = 1.5;
+
+class Abort extends Error {
+	constructor(reason) {
+		super(`step aborted: ${reason}`);
+		this.reason = reason;
+	}
+}
+
+function countChars(lines) {
+	let n = 0;
+	for (const l of lines || []) if (typeof l === 'string') n += l.length;
+	return n;
+}
+
+/**
+ * @param {{
+ *   scenes: object[],
+ *   route: string,
+ *   log: ReturnType<import('./log.js').createLog>,
+ *   hooks?: {
+ *     skipHint?: (on: boolean) => void,      // hint 3: outline "Skip step"
+ *     hintCue?: (level: number) => void,     // sound of hint 1 / 2
+ *     onStep?: (record: object) => void,     // a step started
+ *     onRecord?: (record: object) => void,   // a step ended
+ *     onEnd?: () => void,
+ *   },
+ * }} options
+ */
+export function createEngine({ scenes, route, log, hooks = {} }) {
+	const records = [];
+	let waiters = [];
+	let sleepers = [];
+	let token = null;
+	let current = null; // { scene, step, record }
+	let page = null;
+	let running = false;
+	let ended = false;
+	let lessonActive = 0;
+	let sceneActive = 0;
+	let scenePlanned = 0;
+	let headsetSeconds = 0;
+	let restartRequested = false;
+	const listeners = [];
+
+	function newToken() {
+		token = { aborted: false, reason: null };
+		return token;
+	}
+
+	function abort(reason) {
+		if (!token || token.aborted) return false;
+		token.aborted = true;
+		token.reason = reason;
+		const err = new Abort(reason);
+		const w = waiters;
+		waiters = [];
+		for (const x of w) if (x.token === token) x.reject(err);
+		else waiters.push(x);
+		const s = sleepers;
+		sleepers = [];
+		for (const x of s) if (x.token === token) x.reject(err);
+		else sleepers.push(x);
+		return true;
+	}
+
+	function setHintLevel(level) {
+		if (!page) return;
+		const prev = page.level;
+		page.level = level;
+		if (current) current.record.hints = Math.max(current.record.hints, level);
+		if (level === 0) {
+			if (prev > 0 && page.hint) page.hint(0);
+			if (prev >= 3 && hooks.skipHint) hooks.skipHint(false);
+			return;
+		}
+		if (level === 3) {
+			if (page.type === 'predict') {
+				if (page.hint) page.hint(3);
+			} else if (hooks.skipHint) hooks.skipHint(true);
+		} else if (page.hint) page.hint(level);
+		if (hooks.hintCue && level < 3) hooks.hintCue(level);
+	}
+
+	function clearPage() {
+		if (page && page.level > 0) setHintLevel(0);
+		page = null;
+	}
+
+	/** Context handed to scripts; bound to the step's token. */
+	function makeCtx(scene, step, own) {
+		const ctx = {
+			route,
+			log,
+			scene,
+			step,
+			/** @param {{ type?: string, lines?: string[], chars?: number,
+			 *   hint?: (level: number) => void }} spec */
+			page(spec = {}) {
+				if (own.aborted) throw new Abort(own.reason);
+				clearPage();
+				const type = spec.type || 'press';
+				const chars = spec.chars !== undefined ? spec.chars : countChars(spec.lines);
+				page = {
+					type,
+					hint: spec.hint || null,
+					R: type === 'watch' ? 0 : readingAllowance(chars),
+					t: 0,
+					level: 0,
+				};
+				if (current) {
+					current.record.pages++;
+					current.record.chars += chars;
+				}
+			},
+			/** Waits run again without R (an accepted action, no new page). */
+			again() {
+				if (!page) return;
+				if (page.level > 0) setHintLevel(0);
+				page.t = page.R;
+			},
+			/** Next event matching `pred` (an event bus of the stage). */
+			wait(pred) {
+				if (own.aborted) return Promise.reject(new Abort(own.reason));
+				return new Promise((resolve, reject) => {
+					waiters.push({ pred, resolve, reject, token: own });
+				});
+			},
+			waitPress(...ids) {
+				return ctx.wait((e) => e.type === 'press' && ids.includes(e.id));
+			},
+			/** Lesson seconds (they stand still in a calm state). */
+			sleep(seconds) {
+				if (own.aborted) return Promise.reject(new Abort(own.reason));
+				return new Promise((resolve, reject) => {
+					sleepers.push({ left: seconds, resolve, reject, token: own });
+				});
+			},
+			/** Whether the step is aborted (scripts may check in loops). */
+			get aborted() {
+				return own.aborted;
+			},
+			/** Planned seconds ahead (+) or behind (-) in this scene. */
+			ahead() {
+				return scenePlanned - sceneActive;
+			},
+		};
+		return ctx;
+	}
+
+	function newRecord(scene, step, status = 'running') {
+		return {
+			id: step.id,
+			scene: scene.id,
+			tier: step.tier,
+			target: step.target,
+			status,
+			startedAt: performance.now() / 1000,
+			active: 0,
+			wall: 0,
+			pages: 0,
+			chars: 0,
+			presses: 0,
+			actions: 0,
+			hints: 0,
+			noAction: false,
+		};
+	}
+
+	function finish(record, status) {
+		clearPage();
+		if (hooks.skipHint) hooks.skipHint(false);
+		record.status = status;
+		record.wall = performance.now() / 1000 - record.startedAt;
+		record.active = Math.round(record.active * 100) / 100;
+		record.wall = Math.round(record.wall * 100) / 100;
+		// SCENES' model of a student: reading at 15 characters per second
+		// and 1.5 s per press, on top of the seconds the build itself takes
+		// (fades, lock-outs, holds, watched runs).
+		record.modelS = Math.round((record.active + record.chars / READ_CHARS_PER_S + record.presses * SECONDS_PER_PRESS) * 10) / 10;
+		if (status === 'done' && record.actions === 0) record.noAction = true;
+		records.push(record);
+		log.step({
+			id: record.id,
+			status,
+			seconds: Math.round(record.active),
+			hints: record.hints,
+			presses: record.presses,
+		});
+		if (hooks.onRecord) hooks.onRecord(record);
+		for (const fn of listeners) fn(record);
+	}
+
+	async function runStep(scene, step) {
+		const record = newRecord(scene, step);
+		current = { scene, step, record };
+		if (hooks.onStep) hooks.onStep(record);
+		const own = newToken();
+		const ctx = makeCtx(scene, step, own);
+		try {
+			await step.run(ctx);
+			finish(record, 'done');
+		} catch (err) {
+			if (!(err instanceof Abort)) {
+				console.error(`[lesson] step ${step.id} failed:`, err);
+				finish(record, 'failed');
+				return;
+			}
+			if (err.reason !== 'skip') throw err;
+			// The skip press is the action of a skipped step.
+			record.actions++;
+			clearPage();
+			const after = newToken();
+			if (step.skip) {
+				try {
+					await step.skip(makeCtx(scene, step, after));
+				} catch (e) {
+					if (!(e instanceof Abort)) console.error(`[lesson] skip of ${step.id} failed:`, e);
+					else if (e.reason !== 'skip') throw e;
+				}
+			}
+			finish(record, 'skipped');
+		} finally {
+			scenePlanned += step.target || 0;
+		}
+	}
+
+	function offered(scene, step, dropDeepen) {
+		if (!onRoute(step, route)) return false;
+		if (route !== 'main') return true;
+		if (step.tier === 'DEEPEN' && dropDeepen) return false;
+		if (step.tier === 'EXTRA') return scenePlanned - sceneActive >= EXTRA_AHEAD_S;
+		if (step.offered) return step.offered();
+		return true;
+	}
+
+	async function runScene(scene, plannedBefore) {
+		for (;;) {
+			sceneActive = 0;
+			scenePlanned = 0;
+			const behind = lessonActive - plannedBefore;
+			const dropDeepen = route === 'main' && behind > DEEPEN_BEHIND_S;
+			newToken();
+			if (scene.enter) await scene.enter(makeCtx(scene, null, token));
+			try {
+				for (const step of scene.steps) {
+					if (!offered(scene, step, dropDeepen)) {
+						if (onRoute(step, route) || route === 'main') {
+							const r = newRecord(scene, step, 'not offered');
+							r.startedAt = performance.now() / 1000;
+							finish(r, 'not offered');
+						}
+						continue;
+					}
+					await runStep(scene, step);
+				}
+				if (scene.exit) await scene.exit();
+				return;
+			} catch (err) {
+				if (err instanceof Abort && err.reason === 'restart') {
+					restartRequested = false;
+					if (current && current.record.status === 'running') finish(current.record, 'restarted');
+					if (scene.restart) await scene.restart();
+					continue;
+				}
+				throw err;
+			}
+		}
+	}
+
+	async function start() {
+		if (running) return;
+		running = true;
+		let planned = 0;
+		for (const scene of scenes) {
+			await runScene(scene, planned);
+			planned += scene.budget || 0;
+		}
+		current = null;
+		ended = true;
+		log.save();
+		if (hooks.onEnd) hooks.onEnd();
+	}
+
+	return {
+		start,
+		/** Once per frame: lesson clock, hint ladder, sleeps. */
+		update(delta) {
+			const s = getSessionState();
+			const dt = Math.min(Math.max(delta, 0), 0.1);
+			if (s.visibility === 'visible') headsetSeconds += dt;
+			if (!running || ended || !s.simRunning) return;
+			lessonActive += dt;
+			sceneActive += dt;
+			if (current && current.record.status === 'running') current.record.active += dt;
+			if (page) {
+				page.t += dt;
+				const times = HINT_TIMES[page.type] || HINT_TIMES.press;
+				const since = page.t - page.R;
+				let level = 0;
+				for (let i = 0; i < 3; i++) if (since >= times[i]) level = i + 1;
+				if (level > page.level) setHintLevel(level);
+			}
+			if (sleepers.length) {
+				const done = [];
+				for (const x of sleepers) {
+					x.left -= dt;
+					if (x.left <= 0) done.push(x);
+				}
+				if (done.length) {
+					sleepers = sleepers.filter((x) => x.left > 0);
+					for (const x of done) x.resolve();
+				}
+			}
+		},
+		/** An event from the stage: { type, id?, action?, ... }. */
+		emit(event) {
+			if (current && event.type === 'press' && event.action) current.record.presses++;
+			const matched = [];
+			const rest = [];
+			for (const w of waiters) {
+				let ok = false;
+				try {
+					ok = !!w.pred(event);
+				} catch {
+					ok = false;
+				}
+				(ok ? matched : rest).push(w);
+			}
+			if (!matched.length) return false;
+			waiters = rest;
+			if (current && event.action) current.record.actions++;
+			for (const w of matched) w.resolve(event);
+			return true;
+		},
+		/** "Skip step" (after its two presses on the bar). */
+		skip() {
+			if (!current || current.record.status !== 'running') return false;
+			return abort('skip');
+		},
+		/** Menu "start this scene again" (UI-51). */
+		restartScene() {
+			if (!current) return false;
+			restartRequested = true;
+			return abort('restart');
+		},
+		onRecord(fn) {
+			listeners.push(fn);
+		},
+		get records() {
+			return records;
+		},
+		get current() {
+			return current ? { scene: current.scene.id, step: current.step.id, record: current.record } : null;
+		},
+		get page() {
+			return page ? { type: page.type, R: page.R, t: page.t, level: page.level } : null;
+		},
+		state() {
+			return {
+				route,
+				running,
+				ended,
+				restartRequested,
+				lessonActive: Math.round(lessonActive * 10) / 10,
+				headsetSeconds: Math.round(headsetSeconds * 10) / 10,
+				step: current ? current.step.id : null,
+				page: this.page,
+			};
+		},
+	};
+}

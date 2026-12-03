@@ -8,12 +8,18 @@
  * lines. Nothing in this file allocates per frame; it runs only when a
  * canvas is redrawn (UI-39).
  */
+import {
+	EYE_Y,
+	SHELL_RADIUS as LAYOUT_SHELL_RADIUS,
+	placeOnShell as layoutPlaceOnShell,
+} from '../core/layout.js';
 import { WEIGHT_BOLD, WEIGHT_TEXT, fontCss } from './font.js';
 
-/** Radius of the UI shell round E (UI_RULES "Definitions"). */
-export const SHELL_RADIUS = 1.25;
-/** Design eye E in the seat frame (UI-02, `SEATED_EYE_HEIGHT`). */
-export const EYE_HEIGHT = 1.2;
+/** Radius of the UI shell round E: src/core/layout.js is the one source
+ *  (UI_RULES J.10 ruling 6); re-exported for the src/ui modules. */
+export const SHELL_RADIUS = LAYOUT_SHELL_RADIUS;
+/** Design eye E in the seat frame (UI-02): from src/core/layout.js. */
+export const EYE_HEIGHT = EYE_Y;
 
 /** The five text classes of UI-30, in degrees of em. */
 export const CLASS_DEG = Object.freeze({
@@ -93,24 +99,18 @@ export function metresPerDeg(distance = SHELL_RADIUS) {
 }
 
 /**
- * Places a flat panel on a shell round E and turns its +Z (front) to E.
- * Yaw: positive to the right of seat-forward; elevation: negative below
- * the eye line (UI_RULES "Definitions").
+ * Places a flat panel on a shell round E and turns its +Z (front) to E,
+ * through src/core/layout.js `placeOnShell` (the one placement of UI_RULES
+ * J.10 ruling 6). Yaw: positive to the right of seat-forward; elevation:
+ * negative below the eye line (UI_RULES "Definitions").
  * @param {import('three').Object3D} obj
- * @param {{ yaw?: number, elevation?: number, radius?: number, eyeHeight?: number }} where
+ * @param {{ yaw?: number, elevation?: number, radius?: number }} where
  */
 export function placeOnShell(
 	obj,
-	{ yaw = 0, elevation = 0, radius = SHELL_RADIUS, eyeHeight = EYE_HEIGHT },
+	{ yaw = 0, elevation = 0, radius = SHELL_RADIUS },
 ) {
-	const y = (yaw * Math.PI) / 180;
-	const e = (elevation * Math.PI) / 180;
-	obj.position.set(
-		radius * Math.cos(e) * Math.sin(y),
-		eyeHeight + radius * Math.sin(e),
-		-radius * Math.cos(e) * Math.cos(y),
-	);
-	obj.lookAt(0, eyeHeight, 0);
+	layoutPlaceOnShell(obj, yaw, elevation, radius);
 	obj.userData.shell = { yaw, elevation, radius };
 }
 

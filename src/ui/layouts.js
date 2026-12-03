@@ -54,22 +54,22 @@ export const ZONES = Object.freeze({
 });
 
 /** Reference canvases of UI-38 (metres, texels). */
-const SIZES = {
+export const SIZES = {
 	full: { width: 0.96, height: 0.48, canvasW: 1024, canvasH: 512 },
 	caption: { width: 0.96, height: 0.2, canvasW: 1024, canvasH: 212 },
 	strip: { width: 0.96, height: 0.096, canvasW: 1280, canvasH: 128 },
 	bar: { width: 1.11, height: 0.1, canvasW: 1280, canvasH: 128 },
 };
 /** Share of a text block a line may use (`audit:text-fits`). */
-const FIT_SHARE = 0.9;
+export const FIT_SHARE = 0.9;
 /** C.2a: margins 1 degree; a button at least 8 degrees wide; 1 degree of
  *  padding each side of a label; 1.5 degrees between two buttons. */
-const MARGIN = 1;
+export const MARGIN = 1;
 const BUTTON_MIN = 8;
 const BUTTON_PAD = 1;
 const BUTTON_GAP = 1.5;
 
-function whenFont(fn) {
+export function whenFont(fn) {
 	if (fontStatus().settled) fn();
 	else fontReady.then(fn);
 }
@@ -80,7 +80,7 @@ function keyOf(content) {
 	);
 }
 
-function makePanel(size, name, zone, options = {}) {
+export function makePanel(size, name, zone, options = {}) {
 	const panel = new Panel({ ...size, ...options });
 	panel.mesh.name = name;
 	if (zone) placeOnShell(panel.mesh, zone);
@@ -88,7 +88,7 @@ function makePanel(size, name, zone, options = {}) {
 }
 
 /** One fit record: measured width against 90 % of the block, both in mm. */
-function fitRecord(panel, id, text, width, block) {
+export function fitRecord(panel, id, text, width, block) {
 	const k = 1000 / panel.pxPerMetre;
 	return {
 		id,
@@ -101,7 +101,7 @@ function fitRecord(panel, id, text, width, block) {
 
 /** A drawn mark in the left margin of a hint line: the hint's shape cue
  *  (UI-33: colour is never the only cue). */
-function hintMark(panel, top, h) {
+export function hintMark(panel, top, h) {
 	const D = panel.degPx(1);
 	const ctx = panel.ctx;
 	ctx.fillStyle = COLORS.cyan;
@@ -113,7 +113,7 @@ function hintMark(panel, top, h) {
  * Each button is as wide as its label needs plus padding, at least 8
  * degrees; `side` 'right' (the default: next) or 'left' (back).
  */
-function drawButtonRow(panel, buttons, top, onPress, fit) {
+export function drawButtonRow(panel, buttons, top, onPress, fit) {
 	const D = panel.degPx(1);
 	const title = panel.font('TITLE');
 	const ctx = panel.ctx;
@@ -156,7 +156,7 @@ function drawButtonRow(panel, buttons, top, onPress, fit) {
 	}
 }
 
-function baseHandle(panel, render) {
+export function baseHandle(panel, render) {
 	let content = null;
 	let fit = [];
 	const handle = {
@@ -275,9 +275,39 @@ export function createCaption({
 		}
 		if (marked && c.button)
 			drawCaptionButton(p, c.button, D * MARGIN + pitch, 2 * pitch, onPress);
+		// S1-04 hint 1: a drawn arrow at the edge of the caption that points
+		// towards the target (angle in degrees: 0 right, 90 up).
+		if (typeof c.arrow === 'number') {
+			const s = D * 1.8;
+			const cx = p.canvasW - D * MARGIN - s / 2;
+			const cy = D * MARGIN + 2 * pitch + pitch / 2;
+			drawArrow(p.ctx, cx, cy, s, c.arrow, Math.max(3, p.degPx(0.3)));
+		}
 	});
 	if (scene) scene.add(panel.mesh);
 	return handle;
+}
+
+function drawArrow(ctx, cx, cy, s, angleDeg, lw) {
+	const a = (-angleDeg * Math.PI) / 180;
+	ctx.save();
+	ctx.translate(cx, cy);
+	ctx.rotate(a);
+	ctx.strokeStyle = COLORS.cyan;
+	ctx.fillStyle = COLORS.cyan;
+	ctx.lineWidth = lw;
+	ctx.lineCap = 'round';
+	ctx.beginPath();
+	ctx.moveTo(-s / 2, 0);
+	ctx.lineTo(s * 0.1, 0);
+	ctx.stroke();
+	ctx.beginPath();
+	ctx.moveTo(s / 2, 0);
+	ctx.lineTo(s * 0.05, -s * 0.3);
+	ctx.lineTo(s * 0.05, s * 0.3);
+	ctx.closePath();
+	ctx.fill();
+	ctx.restore();
 }
 
 function drawCaptionButton(p, button, top, h, onPress) {
@@ -484,11 +514,14 @@ function drawFoot(p, rect, foot, fit) {
 /* Label strip (UI-52, C.2a budgets 8 and 9)                                */
 /* ----------------------------------------------------------------------- */
 
-/** Budget 8: the four values together <= 608.4 mm (676.0 mm x 0.9). */
+/** Budget 8: the four values together <= 608.4 mm (676.0 mm x 0.9); in the
+ *  TIGHT layout of J.10 ruling 1 (gaps 0.5 degree) <= 638.0 mm. */
 const STRIP_ROW1_MM = 608.4;
+const STRIP_ROW1_TIGHT_MM = 638.0;
 const ICON_DEG = 1.5;
 const ICON_GAP_DEG = 0.5;
 const FIELD_GAP_DEG = 1;
+const FIELD_GAP_TIGHT_DEG = 0.5;
 const STRIP_ICONS = ['lens', 'ruler', 'clock', 'cells'];
 
 /**
@@ -505,6 +538,7 @@ export function createLabelStrip({
 	const panel = makePanel(SIZES.strip, name, zone);
 	const fieldRects = [];
 	let row1Mm = 0;
+	let tight = false;
 	const handle = baseHandle(panel, (p, c, fit) => {
 		const D = p.degPx(1);
 		const strip = p.font('STRIP');
@@ -513,6 +547,13 @@ export function createLabelStrip({
 		const rowH = D * 1.82;
 		const top1 = (p.canvasH - 2 * rowH) / 2;
 		const top2 = top1 + rowH;
+		// UI_RULES J.10 ruling 1: measure row 1 first; over 608.4 mm the
+		// gaps between the fields become 0.5 degree (the TIGHT layout).
+		let measured = 0;
+		for (let i = 0; i < 4; i++)
+			measured += measureLine(ctx, (c.values && c.values[i]) || '', strip);
+		tight = (measured / p.pxPerMetre) * 1000 > STRIP_ROW1_MM;
+		const gap = tight ? FIELD_GAP_TIGHT_DEG : FIELD_GAP_DEG;
 		let x = D * MARGIN;
 		let values = 0;
 		fieldRects.length = 0;
@@ -532,15 +573,17 @@ export function createLabelStrip({
 			values += w;
 			x += w;
 			fieldRects.push({ x: fx, y: top1, w: x - fx, h: rowH });
-			x += D * FIELD_GAP_DEG;
+			x += D * gap;
 		}
 		row1Mm = (values / p.pxPerMetre) * 1000;
+		const limitMm = tight ? STRIP_ROW1_TIGHT_MM : STRIP_ROW1_MM;
 		fit.push({
 			id: 'row1',
 			text: (c.values || []).join(' | '),
 			mm: Math.round(row1Mm * 10) / 10,
-			limitMm: STRIP_ROW1_MM,
-			fits: row1Mm <= STRIP_ROW1_MM,
+			limitMm,
+			layout: tight ? 'tight' : 'normal',
+			fits: row1Mm <= limitMm,
 		});
 		if (c.note) {
 			drawLine(ctx, c.note, D * MARGIN, baselineIn(top2, rowH, strip), strip);
@@ -559,6 +602,7 @@ export function createLabelStrip({
 	handle.report = () => ({
 		...report(),
 		row1Mm: Math.round(row1Mm * 10) / 10,
+		row1Layout: tight ? 'tight' : 'normal',
 		fieldRects: fieldRects.slice(),
 	});
 	/** Width of a row-1 combination in mm, measured with the bundled font
@@ -627,7 +671,14 @@ const BAR_TARGETS = [
 	{ id: 'skip', from: 7.5, to: 24, icon: 'skip', iconSide: 'right' },
 ];
 const BAR_ICON_DEG = 2.5;
+/** Padding at the icon end of a bar target (C.2a budget 10). */
 const BAR_PAD_DEG = 0.75;
+/** Padding at the free end of the word (T-005 2B): 0.35 degree, so that
+ *  «Алгасах» (216.2 mm measured) fits the 90 % share of the skip plate,
+ *  which is 16.0 degrees wide at its top edge (J.10 ruling 3), without a
+ *  change of the string, the class or the icon. The rim (0.15 degree) and
+ *  this gap still separate the word from the plate edge. */
+const BAR_END_PAD_DEG = 0.35;
 
 /**
  * Content: { words: { menu, calm, skip } } (BAR.btn.1-3). The states of
@@ -700,7 +751,7 @@ function drawBarLabel(ctx, rect, icon, word, title, D, pxPerMetre) {
 			: rect.x + rect.w - D * BAR_PAD_DEG - iconS;
 	drawBarIcon(ctx, icon, ix, iy, iconS, Math.max(2, D * 0.2));
 	const base = baselineIn(0, rect.h, title);
-	const room = rect.w - 2 * D * BAR_PAD_DEG - iconS - D * 0.5;
+	const room = rect.w - D * (BAR_PAD_DEG + BAR_END_PAD_DEG) - iconS - D * 0.5;
 	if (rect.iconSide === 'left')
 		drawLine(ctx, word, ix + iconS + D * 0.5, base, title);
 	else drawLine(ctx, word, ix - D * 0.5, base, title, { align: 'right' });

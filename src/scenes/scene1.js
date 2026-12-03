@@ -1,0 +1,684 @@
+/**
+ * @file Scene 1 - Blood flow (owner: lesson-designer; SCENES C "Scene 1",
+ * budget 5:00): S1-01 the time dial, S1-02 to S1-04 scan and name red
+ * cell, platelet and white cell, S1-05 the stain (DEEPEN), S1-06 P1 and
+ * "show platelets", S1-07 true density (fixed on every route and tier),
+ * S1-08 the tracer (EXTRA), S1-09 the recap.
+ *
+ * Completion conditions (SCENES; all by a deliberate action, rule 1):
+ *   S1-01  dial step to real speed, dial step to slow motion, "next"
+ *   S1-02  scan a red cell, choose its name ("Улаан эс"), "next"
+ *   S1-03  scan a platelet, choose its name, "next"
+ *   S1-04  scan a white cell, choose its name, "next" on both pages
+ *   S1-05  press "stain", "next" on the figure page, choose the matching
+ *          nucleus card, "next"
+ *   S1-06  choose one of three cards (P1), "next", press "show platelets",
+ *          "next" on "you predicted / you saw"
+ *   S1-07  hold "real blood" >= 2 s and release (or tap to start, tap to
+ *          stop after >= 2 s), then "next"
+ *   S1-08  choose (P1x), "next", press the tracer button, "next" after the
+ *          run
+ *   S1-09  choose the gap word, then "save to log"
+ * Text: SCRIPT section 7 through src/lesson/strings.js only.
+ */
+import * as THREE from 'three';
+
+import { NEXT, caption, cardText, nextButton, pressThrough, showPage, termOf } from './pages.js';
+import { STRINGS, fill, groupDigits, lines } from '../lesson/strings.js';
+import { SYMBOLS, createPlateletBars, createScanPlate, createStreakScreen, createSymbolButton, createTimeDial } from './instruments.js';
+import { crossSectionPicture, nucleusPicture, shellPicture, stainPicture } from '../ui/pictures.js';
+import { playCue, setDensityHold, setHeart, setTimeMode } from '../audio/engine.js';
+import { slowNote, stripContent } from './strip-values.js';
+import { K_DEFAULT } from '../sim/index.js';
+import { densityForm } from '../render/tier.js';
+import { isDemo } from '../lesson/route.js';
+import { notifySceneStart } from '../render/governor.js';
+import { requestFoveation } from '../render/foveation.js';
+import { setHeartbeatRest } from '../core/session-state.js';
+
+const DEG = Math.PI / 180;
+const MAG = 20000;
+const SCAN_EVERY_FRAMES = 3;
+/** Kinds answered by the name question (S1-02.ans.1-3). */
+const NAME_ANSWERS = [
+	{ id: 'name-red', kind: 'red', row: 'S1-02.ans.1' },
+	{ id: 'name-white', kind: 'white', row: 'S1-02.ans.2' },
+	{ id: 'name-platelet', kind: 'platelet', row: 'S1-02.ans.3' },
+];
+/** White-cell types the stain step can describe (S1-05 says "an eater"). */
+const STAIN_TYPES = ['neutrophil', 'monocyte'];
+
+function twoFigures(n) {
+	const p = Math.pow(10, Math.max(0, Math.floor(Math.log10(n)) - 1));
+	return Math.round(n / p) * p;
+}
+
+/**
+ * @param {{ stage, world1, log, scene, camera, interactions, route }} env
+ */
+export function createScene1(env) {
+	const { stage, world1, log, camera, interactions, route } = env;
+	const K = K_DEFAULT;
+
+	// Instruments (built once; shown by the steps).
+	const timeDial = createTimeDial({
+		interactions,
+		onStep: (index) => stage.emit({ type: 'timedial', index, action: true }),
+	});
+	stage.cockpit.add(timeDial.group);
+	stage.addSlotObject(timeDial, 'control');
+
+	const scanPlate = createScanPlate({ meshes: world1.scanMeshes });
+	stage.cockpit.add(scanPlate.group);
+	stage.addSlotObject(scanPlate, 'readout');
+
+	const streaks = createStreakScreen();
+	stage.cockpit.add(streaks.group);
+	stage.addSlotObject(streaks, 'readout');
+
+	const bars = createPlateletBars();
+	stage.cockpit.add(bars.group);
+	stage.addSlotObject(bars, 'readout');
+
+	const press = (name) => () => stage.emit({ type: 'press', id: name, action: true });
+	const stainBtn = createSymbolButton({ name: 'Cockpit_StainButton', symbol: SYMBOLS.stain, interactions, onPress: press('stain') });
+	const plateletBtn = createSymbolButton({ name: 'Cockpit_ShowPlatelets', symbol: SYMBOLS.platelets, interactions, onPress: press('show-platelets') });
+	const tracerBtn = createSymbolButton({ name: 'Cockpit_TracerButton', symbol: SYMBOLS.tracer, interactions, onPress: press('tracer') });
+	// S1-07: a hold with no end of its own (the release ends it, UI-67).
+	let holdStart = -1;
+	let tapMode = false;
+	const nowS = () => performance.now() / 1000;
+	const densityBtn = createSymbolButton({
+		name: 'Cockpit_DensityLever',
+		symbol: SYMBOLS.density,
+		interactions,
+		kind: 'hold',
+		holdSeconds: 600,
+		onHoldProgress: () => {
+			if (holdStart < 0) {
+				holdStart = nowS();
+				stage.emit({ type: 'hold-start' });
+			}
+			densityBtn.plate.setProgress('Cockpit_DensityLever', Math.min(1, (nowS() - holdStart) / 2));
+		},
+		onHoldEnd: () => {
+			if (holdStart < 0) return;
+			const seconds = nowS() - holdStart;
+			holdStart = -1;
+			densityBtn.plate.setProgress('Cockpit_DensityLever', 0);
+			stage.emit({ type: 'hold-end', seconds, action: true });
+		},
+		onPress: () => {
+			// "Tap instead of hold" (UI-67): press to start, press to stop.
+			if (!tapMode) return;
+			if (holdStart < 0) {
+				holdStart = nowS();
+				stage.emit({ type: 'hold-start', action: true });
+			} else {
+				const seconds = nowS() - holdStart;
+				holdStart = -1;
+				stage.emit({ type: 'hold-end', seconds, action: true });
+			}
+		},
+	});
+	for (const b of [stainBtn, plateletBtn, tracerBtn, densityBtn]) {
+		stage.cockpit.add(b.mesh);
+		stage.addSlotObject(b, 'control');
+	}
+	const instruments = [timeDial, scanPlate, streaks, bars, stainBtn, plateletBtn, tracerBtn, densityBtn];
+	function hideInstruments() {
+		for (const i of instruments) i.show(false);
+	}
+
+	// The scanner: a catch plate in the forward view; the aim cone picks.
+	const catchTarget = {
+		id: 'scan',
+		mesh: world1.catchMesh,
+		pressHaptic: true,
+		onPress: (source) => {
+			const c = candidateFor(source);
+			if (!c) {
+				stage.emit({ type: 'scan-miss' });
+				return;
+			}
+			playCue('SND-SCAN-LOCK');
+			stage.emit({ type: 'scan', kind: c.kind, level: c.level, cell: c, action: true });
+		},
+	};
+	interactions.registerTarget(catchTarget);
+
+	const origin = new THREE.Vector3();
+	const dir = new THREE.Vector3();
+	function pointerFor(source) {
+		if (!source) return null;
+		if (source.kind === 'mouse') return interactions.mouse;
+		return interactions.pointers.find((p) => p.source === source) || null;
+	}
+	function rayOf(p) {
+		if (p.kind === 'mouse') camera.getWorldPosition(origin);
+		else p.controller.getWorldPosition(origin);
+		dir.copy(p.hitPoint).sub(origin).normalize();
+	}
+	function candidateFor(source) {
+		const p = pointerFor(source);
+		if (!p || p.hover !== catchTarget) return world1.candidate;
+		rayOf(p);
+		return world1.scanCandidate(origin, dir) || world1.candidate;
+	}
+	let scanFrame = 0;
+	let scanning = false;
+	function setScanning(on) {
+		scanning = !!on;
+		world1.setScanning(scanning);
+	}
+
+	// Label strip of Scene 1 (rule 9): values from the build; standing
+	// notes take turns from step to step, never on a timer.
+	let timeMode = 'stopped';
+	let standing = 0;
+	function strip(note) {
+		stage.setStrip(stripContent({ mag: MAG, time: timeMode, K, N: world1.labels.Nlabel, note }));
+	}
+	function standingNote() {
+		standing++;
+		strip(standing % 2 ? STRINGS['NOTE.note.1'] : STRINGS['NOTE.note.25']);
+	}
+
+	function setTime(mode) {
+		timeMode = mode;
+		world1.setTime(mode, K);
+		setTimeMode(mode);
+		setHeartbeatRest('time-stopped', mode === 'stopped');
+		if (mode === 'real') setHeart('REAL');
+	}
+
+	/**
+	 * Scan one cell of `want`, then the name question (protocol rule 6).
+	 * A scan of another kind keeps the scanner open with a line on what to
+	 * look for.
+	 */
+	async function scanAndName(ctx, step, capId, want, hint) {
+		setScanning(true);
+		scanPlate.show(true);
+		scanPlate.setCell(null);
+		const cap = caption(capId);
+		const findHint = {
+			line: hint.line,
+			world: { on: () => world1.setHintCell(world1.findCell(want, hint.whiteTypes || null)), off: () => world1.setHintCell(null) },
+			onLevel: hint.onLevel,
+		};
+		showPage(ctx, stage, 'caption', cap, { type: 'find', hint: findHint });
+		let scanned = null;
+		try {
+			for (;;) {
+				const e = await ctx.wait((x) => x.type === 'scan');
+				if (e.kind === want) {
+					scanned = e;
+					break;
+				}
+				scanPlate.setCell(e.kind);
+				stage.show('caption', { ...cap, hint: hint.wrongScan });
+				ctx.again();
+			}
+		} finally {
+			setScanning(false);
+			world1.setHintCell(null);
+		}
+		scanPlate.setCell(want);
+		playCue('SND-SCAN-ID', { variant: want });
+		const answers = NAME_ANSWERS.map((a) => ({ id: a.id, label: STRINGS[a.row] }));
+		const right = NAME_ANSWERS.find((a) => a.kind === want).id;
+		let wrong = 0;
+		const dimmed = new Set();
+		const content = () => ({
+			lines: [STRINGS['S1-02.pan.1']],
+			answers: answers.map((a) => ({ ...a, state: dimmed.has(a.id) ? 'dimmed' : undefined })),
+		});
+		showPage(ctx, stage, 'question', content(), { hint: { line: hint.nameLine, button: right } });
+		for (;;) {
+			const e = await ctx.wait((x) => x.type === 'press' && /^name-/.test(x.id));
+			log.firstChoice(step, e.id);
+			if (e.id === right) break;
+			wrong++;
+			if (wrong >= 2) for (const a of answers) if (a.id !== right) dimmed.add(a.id);
+			stage.show('question', { ...content(), hint: hint.feature });
+			ctx.again();
+		}
+		playCue('SND-UI-DONE');
+		return scanned;
+	}
+
+	let scannedWhite = null;
+	let p1 = null;
+
+	const steps = [
+		{
+			id: 'S1-01',
+			tier: 'SHORT',
+			target: 25,
+			async run(ctx) {
+				timeDial.set(0);
+				timeDial.show(true);
+				streaks.show(true);
+				standingNote();
+				const hint = { line: STRINGS['S1-01.h1.1'], plate: timeDial };
+				showPage(ctx, stage, 'caption', caption('S1-01.cap.1'), { hint });
+				await ctx.wait((x) => x.type === 'timedial' && x.index === 1);
+				setTime('real');
+				streaks.play(3);
+				strip(STRINGS['NOTE.note.7']);
+				showPage(ctx, stage, 'caption', caption('S1-01.cap.2'), { hint });
+				await ctx.wait((x) => x.type === 'timedial' && x.index === 2);
+				streaks.stop();
+				setTime('slow');
+				strip(slowNote(K));
+				await pressThrough(ctx, stage, 'caption', caption('S1-01.cap.3', { values: { F: groupDigits(K) } }));
+				// The optional second page, for a student who is ahead.
+				if (route === 'main' && ctx.ahead() >= 30) {
+					const beat = Math.round((0.857 * K) / 60);
+					await pressThrough(ctx, stage, 'caption', caption('S1-01.cap.4', { values: { BEAT: beat } }));
+				}
+				timeDial.show(false);
+				streaks.show(false);
+			},
+			async skip(ctx) {
+				timeDial.set(2);
+				streaks.stop();
+				setTime('slow');
+				strip(slowNote(K));
+				await pressThrough(ctx, stage, 'caption', caption('S1-01.cap.3', { values: { F: groupDigits(K) } }));
+				timeDial.show(false);
+				streaks.show(false);
+			},
+		},
+		{
+			id: 'S1-02',
+			tier: 'SHORT',
+			target: 30,
+			async run(ctx) {
+				standingNote();
+				await scanAndName(ctx, 'S1-02', 'S1-02.cap.1', 'red', {
+					line: STRINGS['S1-02.h1.1'],
+					wrongScan: STRINGS['S1-02.h1.1'],
+					nameLine: STRINGS['S1-02.fbw.1'],
+					feature: STRINGS['S1-02.fbw.1'],
+				});
+				await pressThrough(ctx, stage, 'full', { body: lines('S1-02.fbr.1'), buttons: [nextButton()] });
+			},
+			async skip(ctx) {
+				scanPlate.show(true);
+				scanPlate.setCell('red');
+				await pressThrough(ctx, stage, 'full', { body: lines('S1-02.fbr.1'), buttons: [nextButton()] });
+			},
+		},
+		{
+			id: 'S1-03',
+			tier: 'SHORT',
+			target: 30,
+			async run(ctx) {
+				standingNote();
+				await scanAndName(ctx, 'S1-03', 'S1-03.cap.1', 'platelet', {
+					line: STRINGS['S1-03.h1.1'],
+					wrongScan: STRINGS['S1-03.fbw.1'],
+					nameLine: STRINGS['S1-03.fbw.1'],
+					feature: STRINGS['S1-03.fbw.1'],
+				});
+				await pressThrough(ctx, stage, 'full', { body: lines('S1-03.fbr.1'), buttons: [nextButton()] });
+				if (isDemo(route)) scanPlate.show(false);
+			},
+			async skip(ctx) {
+				scanPlate.show(true);
+				scanPlate.setCell('platelet');
+				await pressThrough(ctx, stage, 'full', { body: lines('S1-03.fbr.1'), buttons: [nextButton()] });
+			},
+		},
+		{
+			id: 'S1-04',
+			tier: 'MAIN',
+			target: 35,
+			async run(ctx) {
+				standingNote();
+				// Hint 1 is a drawn arrow towards the nearest white cell.
+				const arrow = (level) => {
+					if (level !== 1) return;
+					const c = world1.findCell('white');
+					if (!c) return;
+					const p = world1.positionOf(c, new THREE.Vector3());
+					const yaw = Math.atan2(p.x, -p.z) / DEG;
+					const elev = Math.atan2(p.y - 1.2, Math.hypot(p.x, p.z)) / DEG + 8;
+					const shown = stage.shown;
+					if (shown && shown.kind === 'caption')
+						stage.show('caption', { ...shown.content, arrow: (Math.atan2(elev, yaw) * 180) / Math.PI, hint: STRINGS['S1-04.h1.1'] });
+				};
+				const e = await scanAndName(ctx, 'S1-04', 'S1-04.cap.1', 'white', {
+					line: STRINGS['S1-04.h1.1'],
+					onLevel: arrow,
+					wrongScan: STRINGS['S1-04.fbw.1'],
+					nameLine: STRINGS['S1-04.fbw.1'],
+					feature: STRINGS['S1-04.fbw.1'],
+				});
+				scannedWhite = e.level;
+				log.set('scannedWhite', scannedWhite);
+				await pressThrough(ctx, stage, 'full', { body: lines('S1-04.fbr.1'), buttons: [nextButton()] });
+				await pressThrough(ctx, stage, 'full', { body: lines('S1-04.fbr.2'), buttons: [nextButton()] });
+			},
+			async skip(ctx) {
+				scanPlate.show(true);
+				scanPlate.setCell('white');
+				scannedWhite = 'neutrophil';
+				await pressThrough(ctx, stage, 'full', { body: lines('S1-04.fbr.1'), buttons: [nextButton()] });
+			},
+		},
+		{
+			id: 'S1-05',
+			tier: 'DEEPEN',
+			target: 35,
+			// "An eater" holds for the neutrophil and the monocyte only: a
+			// lymphocyte (or a rare type) on the plate skips this step.
+			offered: () => STAIN_TYPES.includes(scannedWhite),
+			async run(ctx) {
+				const type = scannedWhite;
+				stainBtn.show(true);
+				strip(STRINGS['NOTE.note.1']);
+				showPage(ctx, stage, 'caption', caption('S1-05.cap.1'), { hint: { plate: stainBtn } });
+				await ctx.waitPress('stain');
+				stainBtn.show(false);
+				playCue('SND-SCAN-STAIN', { variant: 'on' });
+				strip(STRINGS['NOTE.note.28']);
+				await pressThrough(ctx, stage, 'figure', stainFigure(type, lines('S1-05.fig.1'), [nextButton()]));
+				strip(STRINGS['NOTE.note.4']);
+				const right = type === 'monocyte' ? 'nuc-2' : 'nuc-1';
+				const cards = [
+					{ id: 'nuc-1', label: lines('S1-05.card.1'), picture: nucleusPicture('lobed') },
+					{ id: 'nuc-2', label: lines('S1-05.card.2'), picture: nucleusPicture('round') },
+				];
+				showPage(ctx, stage, 'cards', { lines: lines('S1-05.pan.1'), cards }, { hint: { button: right } });
+				for (;;) {
+					const e = await ctx.wait((x) => x.type === 'press' && /^nuc-/.test(x.id));
+					log.firstChoice('S1-05', e.id);
+					if (e.id === right) break;
+					stage.show('cards', { lines: [STRINGS['S1-05.fbw.1']], cards });
+					ctx.again();
+				}
+				const fb = lines('S1-05.fbr.1');
+				if (type === 'monocyte') fb[2] = STRINGS['S1-05.fbr.2'];
+				await pressThrough(ctx, stage, 'full', { body: fb, term: 'фагоцит', buttons: [nextButton()] });
+			},
+			async skip(ctx) {
+				stainBtn.show(false);
+				await pressThrough(ctx, stage, 'full', { body: lines('S1-05.fbr.1'), buttons: [nextButton()] });
+			},
+		},
+		{
+			id: 'S1-06',
+			tier: 'SHORT',
+			target: 40,
+			async run(ctx) {
+				scanPlate.show(false);
+				standingNote();
+				const ids = ['S1-06.card.1', 'S1-06.card.2', 'S1-06.card.3'];
+				const where = ['wall', 'centre', 'all'];
+				const cards = ids.map((id, i) => ({ id: `p1-${i + 1}`, label: lines(id), picture: crossSectionPicture(where[i]) }));
+				showPage(ctx, stage, 'cards', { lines: lines('S1-06.pan.1'), cards }, { type: 'predict', hint: { line: STRINGS['PRED.h1.1'], button: 'p1-1' } });
+				const e = await ctx.wait((x) => x.type === 'press' && /^p1-/.test(x.id));
+				const k = Number(e.id.slice(3)) - 1;
+				p1 = cardText(ids[k]);
+				log.predict('P1', p1);
+				playCue('SND-PRED-COMMIT');
+				await pressThrough(ctx, stage, 'cards', {
+					lines: [STRINGS['PRED.fbr.1']],
+					cards: cards.map((c, i) => ({ ...c, state: i === k ? 'chosen' : undefined })),
+					buttons: [nextButton()],
+				});
+				await showPlatelets(ctx);
+			},
+			async skip(ctx) {
+				p1 = STRINGS['PRED.fbr.2'];
+				await showPlatelets(ctx, true);
+			},
+		},
+		{
+			id: 'S1-07',
+			tier: 'SHORT',
+			target: 35,
+			async run(ctx) {
+				const form = densityForm();
+				log.set('densityForm', form);
+				densityBtn.show(true);
+				tapMode = false;
+				densityBtn.target.kind = 'hold';
+				standingNote();
+				const tapButton = { id: 'tap', label: STRINGS['MENU.menu.16'] };
+				const cap1 = caption('S1-07.cap.1');
+				const offerTap = (level) => {
+					if (level === 2 && !tapMode) stage.show('caption', { ...cap1, button: tapButton, hint: STRINGS['S1-07.h1.1'] });
+				};
+				const pageHint = { line: STRINGS['S1-07.h1.1'], plate: densityBtn, onLevel: offerTap };
+				showPage(ctx, stage, 'caption', cap1, { type: 'find', hint: pageHint });
+				try {
+					for (;;) {
+						const e = await ctx.wait((x) => x.type === 'hold-start' || (x.type === 'press' && x.id === 'tap'));
+						if (e.type === 'press') {
+							tapMode = true;
+							densityBtn.target.kind = 'press';
+							stage.show('caption', cap1);
+							ctx.again();
+							continue;
+						}
+						densityOn(form);
+						const end = await ctx.wait((x) => x.type === 'hold-end');
+						densityOff();
+						if (end.seconds >= 2) break;
+						// Released early: the view clears and the 2 s start again.
+						showPage(ctx, stage, 'caption', cap1, { type: 'find', hint: pageHint });
+					}
+				} finally {
+					densityOff();
+					densityBtn.show(false);
+					densityBtn.target.kind = 'hold';
+				}
+				standingNote();
+				await pressThrough(ctx, stage, 'caption', caption('S1-07.cap.3'));
+			},
+			async skip(ctx) {
+				// The still picture of true density with its two sentences.
+				densityBtn.show(false);
+				const form = 'picture';
+				densityOn(form);
+				await pressThrough(ctx, stage, 'figure', densityFigure(lines('S1-07.cap.2'), [nextButton()]));
+				densityOff();
+				await pressThrough(ctx, stage, 'caption', caption('S1-07.cap.3'));
+			},
+		},
+		{
+			id: 'S1-08',
+			tier: 'EXTRA',
+			target: 40,
+			async run(ctx) {
+				standingNote();
+				const answers = ['S1-08.ans.1', 'S1-08.ans.2', 'S1-08.ans.3'].map((r, i) => ({ id: `p1x-${i + 1}`, label: STRINGS[r] }));
+				showPage(ctx, stage, 'question', { lines: [STRINGS['S1-08.pan.1']], answers }, { type: 'predict', hint: { line: STRINGS['PRED.h1.1'], button: 'p1x-1' } });
+				const e = await ctx.wait((x) => x.type === 'press' && /^p1x-/.test(x.id));
+				const k = Number(e.id.slice(4)) - 1;
+				const p1x = answers[k].label;
+				log.predict('P1x', p1x);
+				playCue('SND-PRED-COMMIT');
+				await pressThrough(ctx, stage, 'full', { body: [STRINGS['PRED.fbr.1']], buttons: [nextButton()] });
+				tracerBtn.show(true);
+				showPage(ctx, stage, 'caption', { ...caption('S1-08.cap.1'), term: termOf('S1-08.cap.1') }, { hint: { plate: tracerBtn } });
+				await ctx.waitPress('tracer');
+				tracerBtn.show(false);
+				world1.startTracer();
+				playCue('SND-S1-TRACER');
+				stage.show(null);
+				ctx.page({ type: 'watch', chars: 0 });
+				await ctx.sleep(6);
+				await pressThrough(ctx, stage, 'full', { body: fill('S1-08.fbr.1', { P1x: p1x }), buttons: [nextButton()] });
+				world1.hideTracer();
+			},
+		},
+		{
+			id: 'S1-09',
+			tier: 'SHORT',
+			target: 20,
+			async run(ctx) {
+				const words = ['S1-09.ans.1', 'S1-09.ans.2', 'S1-09.ans.3'];
+				const answers = words.map((r, i) => ({ id: `gap-${i + 1}`, label: STRINGS[r] }));
+				const gapLines = fill('S1-09.pan.1', { GAP: '—' });
+				showPage(ctx, stage, 'question', { lines: gapLines, answers }, { hint: { button: 'gap-1' } });
+				for (;;) {
+					const e = await ctx.wait((x) => x.type === 'press' && /^gap-/.test(x.id));
+					log.firstChoice('S1-09', e.id);
+					if (e.id === 'gap-1') break;
+					stage.show('question', { lines: [STRINGS['S1-09.fbw.1']], answers });
+					ctx.again();
+				}
+				log.recap('S1', STRINGS['S1-09.ans.1']);
+				await pressThrough(ctx, stage, 'full', { body: lines('S1-09.log.1'), buttons: [{ id: 'save', label: STRINGS['NAV.btn.5'] }] }, 'save');
+				playCue('SND-LOG-SAVE');
+				log.save();
+			},
+			async skip(ctx) {
+				log.recap('S1', null);
+				await pressThrough(ctx, stage, 'full', { body: lines('S1-09.log.1'), buttons: [{ id: 'save', label: STRINGS['NAV.btn.5'] }] }, 'save');
+			},
+		},
+	];
+
+	async function showPlatelets(ctx, skipped = false) {
+		plateletBtn.show(true);
+		if (!skipped) {
+			showPage(ctx, stage, 'caption', caption('S1-06.cap.1'), { hint: { plate: plateletBtn } });
+			await ctx.waitPress('show-platelets');
+		}
+		plateletBtn.show(false);
+		playCue('SND-S1-PLATELETS');
+		world1.setPlateletHighlight(1);
+		const s = world1.plateletShares();
+		bars.set(s.nearWall, s.inner);
+		bars.show(true);
+		strip(STRINGS['NOTE.note.3']);
+		await pressThrough(ctx, stage, 'full', { body: fill('S1-06.fbr.1', { P1: p1 }), buttons: [nextButton()] });
+		world1.setPlateletHighlight(0);
+		bars.show(false);
+	}
+
+	/** S1-05 figure: both cells reduced by ONE factor, with the foot. */
+	function stainFigure(type, figLines, buttons) {
+		const panel = stage.handles.figure.panel;
+		const D = panel.degPx(1);
+		const widthDeg = 36;
+		const picW = Math.min(D * widthDeg, panel.canvasW - 2 * D);
+		const pxPerUm = (picW * 0.3) / 12;
+		const mag = twoFigures((pxPerUm / panel.pxPerMetre) * 1e6);
+		return {
+			picture: { ...stainPicture(type, pxPerUm), widthDeg },
+			foot: {
+				scale: fill('FOOT.fld.scale', { BAR: 10 })[0],
+				mag: fill('FOOT.fld.mag', { PMAG: groupDigits(mag) })[0],
+				barPx: 10 * pxPerUm,
+			},
+			lines: figLines,
+			buttons,
+		};
+	}
+
+	/** S1-07 picture form: the boot picture with its foot (UI-31, J.9 13). */
+	function densityFigure(figLines, buttons) {
+		const pic = world1.picture;
+		const panel = stage.handles.figure.panel;
+		const D = panel.degPx(1);
+		const picW = Math.min(D * 40, panel.canvasW - 2 * D);
+		const cellRad = 2 * Math.atan(0.078 / pic.foot.centreDepth);
+		const fieldRad = (pic.fieldDeg[0] * Math.PI) / 180;
+		const cellPx = (cellRad / fieldRad) * picW;
+		const magnification = cellPx / panel.pxPerMetre / 7.8e-6;
+		const mag = twoFigures(magnification);
+		return {
+			picture: { ...shellPicture(pic), widthDeg: 40 },
+			foot: {
+				scale: fill('FOOT.fld.scale', { BAR: 10 })[0],
+				mag: fill('FOOT.fld.mag', { PMAG: groupDigits(mag) })[0],
+				barPx: (10 / 7.8) * cellPx,
+			},
+			lines: figLines,
+			buttons,
+		};
+	}
+
+	function densityOn(form) {
+		setHeartbeatRest('density', true);
+		setDensityHold(true);
+		if (form === 'shell') {
+			world1.setDensity(true, 'shell');
+			stage.show('caption', caption('S1-07.cap.2'));
+		} else {
+			world1.setDensity(true, 'picture');
+			strip(STRINGS['NOTE.note.28']);
+			stage.show('figure', densityFigure(lines('S1-07.cap.2'), []));
+		}
+	}
+	function densityOff() {
+		world1.setDensity(false);
+		setDensityHold(false);
+		setHeartbeatRest('density', false);
+	}
+
+	// Per frame: the aim cone's candidate while scanning (every 3rd frame).
+	function update(delta) {
+		streaks.update(delta, true);
+		if (!scanning) return;
+		if (++scanFrame % SCAN_EVERY_FRAMES) return;
+		let p = null;
+		for (const q of interactions.pointers) if (q.active && q.hover === catchTarget) p = q;
+		if (!p && interactions.mouse.hover === catchTarget) p = interactions.mouse;
+		if (!p) {
+			world1.setCandidate(null);
+			return;
+		}
+		rayOf(p);
+		world1.setCandidate(world1.scanCandidate(origin, dir));
+	}
+
+	function resetScene() {
+		hideInstruments();
+		setScanning(false);
+		world1.setPlateletHighlight(0);
+		world1.setDensity(false);
+		world1.hideTracer();
+		timeDial.set(0);
+		setTime('stopped');
+		scannedWhite = null;
+		p1 = null;
+		standing = 0;
+	}
+
+	// The calm view: cells hidden and time stopped within a frame (RC-12);
+	// leaving puts the steps' state back (UI-22).
+	stage.onCalm((calm) => {
+		world1.setCalm(calm);
+		if (calm && streaks.playing) streaks.stop();
+	});
+
+	return {
+		id: 1,
+		budget: 300,
+		steps,
+		update,
+		async enter() {
+			notifySceneStart();
+			requestFoveation('artery');
+			world1.show(true);
+			resetScene();
+		},
+		async exit() {
+			hideInstruments();
+			stage.show(null);
+		},
+		async restart() {
+			resetScene();
+		},
+		NEXT,
+		streaks,
+	};
+}
