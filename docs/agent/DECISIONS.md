@@ -102,3 +102,14 @@ judging criteria; if the owner mentions them, record them here. Main-session rea
 polished, scientifically correct demo matters more than classroom logistics, so within Phase 1 research R5 (comparable
 products) gains weight and R7 (classroom delivery) loses some. D-002 (realism bar) is unchanged.
 
+## D-009 Design defaults from the research are taken without asking; the owner approves them at GATE 1
+
+Date: 2026-12-03
+By: main session under D-008 (not an owner statement).
+Decision: Every "decision needed from the owner" that a fact-checked research report raises is closed with its recommended
+option and listed in `docs/agent/BACKLOG.md` (Q-08 onward) with what finally settles it (GATE 1, a device check, the pilot).
+Wave B documents (FACTS, SCRIPT, art bible, UI rules, budget) are written against these defaults.
+Why: D-008 forbids non-blocking questions; Wave B cannot be written without a choice for each item.
+Consequences: None of these is an owner decision yet. GATE 1 presents the list; anything the owner changes there is a
+change request against the Wave B documents. Provisional values that only a headset can settle (slow-motion factor near the
+seat, density headroom, legibility) are marked provisional in the documents and queued in `docs/agent/DEVICE_CHECKS.md`.

@@ -20,6 +20,35 @@
 | Q-06 | Bundle an open-licence (SIL OFL) Cyrillic font, although the rule says "CC0 assets"? | Yes, one family, with a licence row | default taken (D-008) |
 | Q-07 | Mongolian mirrors / summary lines of agent documents, as in VR BioLab? | Only for owner-facing deliverables on request | default taken (D-008) |
 
+## Design defaults taken from the research (D-008 / D-009: not asked; presented for approval at GATE 1)
+
+Source = the "Decisions needed from the owner" list of each fact-checked report. R5, R6, R7 rows are added when their
+fact-checks return.
+
+| ID | Question (report item) | Default taken | Settled by |
+|---|---|---|---|
+| Q-08 | Cell density honesty: real blood blocks the view after about one cell (R1-1, R2 D-d, R3) | Thinned population with an on-screen label; ONE short "true density" moment if the instance sweep (E-R3-02) shows headroom | GATE 1; device (sweep) |
+| Q-09 | Palette (R1-2) | Real-colour palette (pale translucent cells, milky wall, yellow fat) with labelled clarity tints; fallback = labelled red tint if students do not read it as blood | experiment R1-a in Phase 2 |
+| Q-10 | White-cell identification in the scanner task (R1-3) | Labelled "stain mode" that reveals the nucleus | GATE 1 |
+| Q-11 | Contracted clot with polyhedral red cells (R1-4) | Include as one time-lapse step WITHOUT a duration, only if biomedical review agrees; else fresh clot only | biomedical review (FACTS) |
+| Q-12 | Glycocalyx (R1-5) | Omit from the scene; one line in the teacher guide | - |
+| Q-13 | Which artery (R2 D-a) | Left anterior descending (LAD), named on screen | GATE 1 |
+| Q-14 | Time presentation and the heartbeat (R2 D-b, R4-8, R4-9) | Time dial; near the seat steady (mean) flow at a provisional 5,000x slower; heartbeat carried by sound and a cockpit gauge, a mild labelled surge only in the distant core | device DC-R4-01 at 10,000x / 3,000x / 1,000x |
+| Q-15 | Near-wall behaviours (R2 D-c) | No clear plasma band and no rolling on healthy wall; KEEP a mild labelled platelet excess near the wall (1.2-1.5x) and 10-30% fewer red cells there. Arteriole side-trip: not in the first build | GATE 1 |
+| Q-16 | Scene 3 title and clock (R2 D-e) | Rename from "The 60 seconds" to a neutral title ("From crack to clot", Mongolian wording in SCRIPT); labelled replay; muscle counter starts after about 20 minutes and runs for hours | GATE 1 |
+| Q-17 | Mild-stenosis sentence (R2 D-f) | Use the R2 Q10 part B wording with the two fact-check adjustments | biomedical review (FACTS) |
+| Q-18 | Second research pass with full texts / a physician (R2 D-g, R1-6) | No second pass now; the open list goes to the human reviewers named at GATE 1; unverifiable numbers stay off screen | GATE 1 |
+| Q-19 | Dev-only experiment scaffolding before GATE 1 (R3) | Allowed: E-R3-01 (read-out) and E-R3-02 (instance sweep), dev-only and inert without URL parameters (T-003) | done by D-004 wording |
+| Q-20 | Frame-rate target (R3) | Request 90 Hz and measure; explicit 72 Hz fallback | device DC-002 |
+| Q-21 | Imported textures (R3) | 100% procedural, no KTX2 pipeline | revisit if look-dev shows a gap |
+| Q-22 | three.js version (R3) | Stay on r165; revisit only if CPU-bound after instancing | - |
+| Q-23 | Age and accounts (R4-1) | Lesson assumes students are 13+; younger or unfit students follow on the cast screen; account type is the school's matter (teacher guide) | teacher guide |
+| Q-24 | Small eye spacing (R4-2) | Fit check at launch plus the cast-screen alternative | pilot |
+| Q-25 | Rest pattern (R4-3) | Two calm pauses of about a minute (after Scene 1/2 and Scene 3/4); headset time at most 30 minutes | GATE 1 |
+| Q-26 | Text budget (R4-4) | About 45 characters x 3 lines per panel; long text is paged | UI_RULES; device (legibility) |
+| Q-27 | Narration (R4-5) | Text is the main channel; recorded Mongolian narration is optional and added last | Phase 4 |
+| Q-28 | Hygiene, content notice and opt-out (R4-6, R4-7) | Recommended to the school in the teacher guide; no app work | teacher guide |
+
 ## Housekeeping and tooling
 
 | ID | P | Title | Owner | Gate | Status |
