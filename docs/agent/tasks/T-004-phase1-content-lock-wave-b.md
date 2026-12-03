@@ -144,7 +144,7 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
   sound cut order (drop its own "pad and far bed" sentence); the 4 Hz watchdog row belongs to `src/core`; the 0.1 ms
   audio limit is a mean over the window (timer step 0.1 ms), DC-SND-06 on/off stays the p95 test; still owed: audio lines
   in the read-out, dev switches, `cut=N`. Main session: queue DC-SND-01..15 in DEVICE_CHECKS (05, 06, 10, 14 changed; 15
-  new). Decided 16:58: the monitor's moving reading is the "needle" everywhere (routed to UI_RULES, SCENES, ART_BIBLE,
+  new). Decided 17:00: the monitor's moving reading is the "needle" everywhere (routed to UI_RULES, SCENES, ART_BIBLE,
   FACTS owners).
 
 - Ministry of Health guideline «Зүрхний шигдээсийн оношилгоо, эмчилгээний заавар» (reported: order А/238, 2025-06-12):
