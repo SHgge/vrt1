@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 01:00 +0800 | HEAD at update: 1a5bd55 (+ this commit) | Branch: dev
+Updated: 2026-12-04 01:02 +0800 | HEAD at update: 460b460 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -18,8 +18,8 @@ Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 
 
 ## Uncommitted work expected
 
-- Why uncommitted (at the time above): the five Wave 2C agents are mid-edit in src/core, src/dev (audit.js, boot.js,
-  scene-cells.js), src/bio, src/sim, src/render, tools; each set is committed after its hand-back + green check.sh. Snapshots: refs/wip/20261204-003549 (2C), refs/wip/20261203-222127, refs/wip/20261203-195101.
+- Why uncommitted (at the time above): xr (src/core) and the artist (src/bio, ART_BIBLE, scene-cells) are mid-edit;
+  each set is committed after its hand-back + green check.sh
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
