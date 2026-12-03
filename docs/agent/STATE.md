@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 15:37 +0800 | HEAD at update: 380bd76 (+ this commit) | Branch: dev
+Updated: 2026-12-03 15:40 +0800 | HEAD at update: c35b8dc (+ this commit) | Branch: dev
 
 ## Now
 
@@ -8,12 +8,13 @@ Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A is 
 Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (dev-only ?xrinfo=1 + report channel: fixed after QA; `?dev=sweep` being built),
 T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents).
 Research reports docs/research/R1..R10: all FACT-CHECKED. Defaults for the decisions they raise: BACKLOG Q-08..Q-46 (D-009).
-Delegated/background. All six agents were cut off by the usage limit at 15:04 (wip commit 636b7f8) and RESUMED at 15:15
-with SendMessage. If none is running: relaunch the owner agent, tell it to CONTINUE the file (state at the cut-off below).
+Delegated/background. Usage-limit cut-offs at 15:04 and 15:39: the cut agents were RESUMED with SendMessage (15:41).
+If none is running: relaunch the owner agent and tell it to CONTINUE its file.
 - qa-verifier: mechanical check of docs/content/SCRIPT.md (DONE 8f6eb28: 431 strings; FACTS 176 rows, GLOSSARY 168) against
   FACTS / GLOSSARY / SCENES -> docs/reviews/qa-2026-12-03-SCRIPT.md (scratch in .claude/state/qa-T-004/).
 - lesson-designer: final pass on docs/lesson/SCENES.md (asks of SCRIPT, S1, ART_BIBLE, SOUND_LIST) and rewrites
   docs/CONCEPT.mn.md as the Mongolian of docs/CONCEPT.md version 2 (DONE 879f2a8).
+- quest-render-engineer (budget): enters headset results M1 / M2 and the UI_RULES / ART_BIBLE corrections in PERF_BUDGET.md.
 - DONE since the resume: S1 note (de8c67a), SOUND_LIST (1460b3e), ART_BIBLE (8e2c0c6), UI_RULES (380bd76:
   rulings in J.8; worked wall at 4.2-6.1 m, beads and threads are dots there - see T-004 notes), all revised after reviews.
 - quest-render-engineer, T-003 step 4: building `?dev=sweep` (PERF_BUDGET G.2-G.4) NOW: src/dev/* (new probes.js, edits to
