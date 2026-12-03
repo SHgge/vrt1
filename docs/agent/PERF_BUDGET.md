@@ -7,7 +7,7 @@ results M1 and M2 entered (part G.0, measurements log) [part A of this revision 
 requests [part B of this revision DONE 2026-12-03 15:50 +0800]. Revised 2026-12-03 16:39 +0800 (T-003 step 5): the
 headset sweep M4 entered and judged (part G.0a); its decisions carried into B.5, D.1, D.2, D.4, D.5, E.3, F, G.1, G.2,
 H, the open points and the measurements log. Revised 2026-12-03 (follow-up of UI_RULES bda2cc1 J.9 and SOUND_LIST
-e99b692 D.6 / H.5): E.4 (17.2 / 85.5 / 10.5 MiB), E.5 rule 4 (no strip exception), F step 8, M6, the density constants
+e99b692 D.6 / H.5): E.4 (17.2 / 85.5 / 10.5 MiB; then 84.8 / 11.2 with the S1-07 picture at 1,024 x 381), E.5 rule 4 (no strip exception), F step 8, M6, the density constants
 (part C note 1, D.5), E.7 (D.6 cut order quoted, watchdog in src/core, mean-over-window audio limit, what is owed), and
 the stale notes of D.2 / D.3 / open points 3, 10, 11, 13, 15.
 
@@ -422,10 +422,10 @@ Scene 1 is not given to anything: P100 now stands 6.5 k per eye under its ceilin
 | S0 lobby (S0-01 to S0-06) | 60.0 = 40 + room 6 + heart 12 + backdrop 2 | 0 | 60 k / 120 k | same | same | as ART F.7 (8e2c0c6) |
 | S1 working view (S1-01 to S1-06, S1-08) | 67.3 = 40 + 24.8 + scan plate 2.5 | 226.2 = 216.0 + 8.6 + 1.6 | 294 k / 587 k | 180 k / 361 k | 124 k / 248 k | as ART F.7 (8e2c0c6). 6.5 k under the P100 ceiling: still nothing of size can be added at P100 |
 | S1 true density, shell form (S1-07; FIXED step, BIO SH-01) | 44.5 = 40 + 2.5 + backdrop 2 | not scaled by k: full shell 167.3, reduced shell 85.2 | full shell 212 k / 424 k if F1 holds; else reduced shell 130 k / 259 k if F2 holds; else the picture form | reduced shell 130 k / 259 k if F2 holds; else the picture form (the full shell, 212 k, is above the working view of this tier: not allowed) | the picture form (the reduced shell, 130 k, is above the working view of this tier, 124 k) | as ART F.7 (8e2c0c6): wall and flowing meshes are not submitted while the lever is held |
-| S1 true density, picture form (S1-07; the form that always exists) | the working view of the tier, time stopped, plus one resident still on the cockpit screen | - | 294 k / 587 k | 180 k / 361 k | 124 k / 248 k | 0 extra triangles and draws; one texture of 1,024 x 512 (2.67 MiB with mips), rendered at boot from the same shell data (E.2) |
+| S1 true density, picture form (S1-07; the form that always exists) | the working view of the tier, time stopped, plus one resident still on the cockpit screen | - | 294 k / 587 k | 180 k / 361 k | 124 k / 248 k | 0 extra triangles and draws; one texture of 1,024 x 381 (1.98 MiB with mips; S1 E.7 at 869c723: 140 x 52 degrees, angle-proportional), rendered at boot from the same shell data (E.2) |
 | S1 calm view | 64.8 = 40 + 24.8 | 0 | 65 k / 130 k | same | same | all cell counts 0 |
 | S2 flow, cut-away closed | 94.2 = 40 + 24.8 + lumen patch 15 + LDL 14.4 | 138.2 = 129.2 + 8 + 1 | 232 k / 465 k | 163 k / 327 k | 129 k / 258 k | - |
-| S2 worst: flow shown, cut-away open (S2-04, end of S2-05 / S2-06) | 141.3 = 94.2 + block 6 + interior 30 + macrophage and foam-cell heroes 11.1 | 138.2 | 280 k / 559 k | 210 k / 421 k | NOT ALLOWED (176 k): at P25 the flow is not submitted while the cut-away is open | as ART F.7 (8e2c0c6). The interior is 22.4 k by ART's parts (8 + 4 + 3.6 + 2 + 4.8); 30 is kept as the allowance |
+| S2 worst: flow shown, cut-away open (S2-04, end of S2-05 / S2-06) | 141.3 = 94.2 + block 6 (also the allowance of the lifted block, nearer form b of ART 7f902e3: 6 k triangles and 1 draw per eye, inside the wall window's; nothing added) + interior 30 + macrophage and foam-cell heroes 11.1 | 138.2 | 280 k / 559 k | 210 k / 421 k | NOT ALLOWED (176 k): at P25 the flow is not submitted while the cut-away is open | as ART F.7 (8e2c0c6). The interior is 22.4 k by ART's parts (8 + 4 + 3.6 + 2 + 4.8); 30 is kept as the allowance |
 | S2 time-lapse (flow hidden) | 141.3 | 0 | 141 k / 283 k | same | same | as ART F.7 (8e2c0c6) |
 | S3 before the replay (S3-02) | 92.3 = 40 + 24.8 + ruptured patch 25 + scan plate 2.5 | 138.2 | 231 k / 461 k | 161 k / 323 k | 127 k / 254 k | as ART F.7 (8e2c0c6) |
 | S3 replay (S3-03 to S3-05) | 110.8 = 40 + 24.8 + 25 + scan plate 7 + mound 6 + dark mass 8 | 88.4 (clot) | 199 k / 398 k | 155 k / 310 k | 133 k / 266 k | as ART D.11 and F.7 (8e2c0c6): the clot is tiered and its threads are three-sided. Arithmetic: 110.8 + 88.4 = 199.2; 110.8 + 44.2 = 155.0; 110.8 + 22.1 = 132.9 |
@@ -486,7 +486,8 @@ The picture form is built at every tier regardless (it is the fallback and the g
   worst place to miss a frame, and the stage's stand-in shader is cheaper than the real one.
 - The picture form is built at EVERY tier, because it is the fallback of the shell and the form the governor steps
   down to. It is the full shell (1,238 cells, the same placement table and the same materials) rendered once at boot
-  to the canvas and copied to a 1,024 x 512 texture: a cockpit screen at most 40 degrees wide then shows 25.6 texels
+  to the canvas and copied to a 1,024 x 381 texture (S1 E.7: 140 x 52 degrees of the shell, angle-proportional, inside
+  the 1,024 x 512 first allowed; ART 7f902e3 builds it from a cube render at boot, E.2): a cockpit screen at most 40 degrees wide then shows 25.6 texels
   per degree, above the eye buffer's 15.2 (`eye_px_per_deg_h`; 1.68 times). It is therefore the same true-density picture, seen on a screen instead of
   round the seat; while it shows, time is stopped and the working view stays submitted (0 extra triangles).
 - The shell forms are their own two instanced meshes (the near and the middle cell geometry and programs, no new
@@ -532,7 +533,10 @@ Simulation allocation, and the conditions of this file on the flow model (S1). C
 reaches the vertex shader as a uniform array, not as a texture fetched per vertex (a fetch that moves a vertex is paid
 in the binning pass as well: CL-07), packed as `vec4[ 16 ]`: the headset offers 256 vertex uniform vectors
 (`webgl.limits.MAX_VERTEX_UNIFORM_VECTORS` 256, MEASURED, M1) and a `float[ 64 ]` may take 64 of them, beside three.js's
-own matrices, fog and light uniforms; (2) no instance stays in a mesh's `count` that the shader hides or collapses: a
+own matrices, fog and light uniforms. Scene 3 (and the deposit relief of Scenes 2-3, S1 at 869c723) adds the 16 x 16
+height array H_dep: packed as `vec4[ 64 ]` (64 vectors; a `float[ 256 ]` could take all 256 and fail to link), rebuilt
+only when the plaque state changes, never per frame, never a texture. Sum 16 + 64 = 80 of 256 vectors, with room for
+three.js's own (about 20-30, INFERENCE from the r165 chunks; the link of the real program on the headset is the proof); (2) no instance stays in a mesh's `count` that the shader hides or collapses: a
 hidden instance costs its full triangle count in vertex work; (3) instances submitted per mesh are at most the numbers
 of D.1, whatever the mechanism.
 
@@ -554,8 +558,10 @@ itself):
   C4 of run 2 measures what that load costs. S1 counts about 100 scalar operations per vertex on about 119,000
   vertices x 2 eyes x 2 passes = about 475,000 vertex-shader runs per frame at P100: this is failure 1 of part H, and
   nobody can turn it into milliseconds without the headset.
-- NOTED for the label: N is defined on the scan zone (S1 G.6): 71,750 / full-detail instances = about 290 at P100,
-  about 580 at P50, about 1,100 at P25 in Scene 1; about 480 / 960 / 2,000 in Scenes 2-3 (S1 H.3). At P50 the scan zone
+- NOTED for the label: N is defined on the scan zone (S1 G.6 at 869c723, after the lane-hole fix: class-A area 20.90
+  m^2 at 1.20 m): N = 78,375 / full-detail red instances = about 310 at P100 and about 640 at P50 in Scene 1, about 520
+  and about 1,000 in Scenes 2-3 (S1 H.3); at P25 about twice the P50 values, about 1,300 and 2,000 (ARITHMETIC here: half
+  the instances; S1 gives no P25 figure). The earlier 71,750 (290 / 580 / 1,100) is withdrawn. At P50 the scan zone
   holds about one red cell per cubic metre. Whether that reads as blood is experiment L-2, and it is the reason
   tier_min exists in rule B.3.
 - SETTLED by BIO AB-01 (S1 I-14): 272 platelets for 5,450 red cells, 268 as S1's lanes realise them; D.2 is corrected.
@@ -681,7 +687,7 @@ and `dev` (dev URL parameter).
 | Fetch (cached or on a good line), parse and run the main chunk | 1.0 s | `performance.mark` timeline, to be added to the device reports as a `boot` block |
 | Build all geometry of all scenes | 0.5 s | same |
 | Generate all textures (wall pattern 1024 x 1024 x 4 channels is the largest) and place the true-density shell from its shipped table (1,302 x 7 floats = 36 kB; not solved in the headset) | 1.5 s | same; if over, the generator moves to a shader rendered once into a target (R3 Q10 route 3) |
-| Bake the still pictures (Scene 0 dial pictures, strut inset, and the S1-07 true-density picture at every tier) | 0.5 s | same |
+| Bake the still pictures (Scene 0 dial pictures, strut inset, and the S1-07 true-density picture at every tier; the latter per ART 7f902e3 an equal-angle band of 1,024 x 381 resampled from a cube render of the shell: six face renders plus one resampling pass, all before the VR button, so no run-time cost; the cube target is disposed after the bake and its memory, about 6 MiB at 512 x 512 per face as an assumption, is transient and not in E.4) | 0.5 s | same |
 | Compile and link every program, upload every texture, one warm-up render | 1.5 s | same; E-R3-10 |
 | Total, navigation to enabled VR button | 5.0 s | same |
 
@@ -806,10 +812,11 @@ What is known and not known about the browser's own limits:
 - NOT known: any GPU-memory or texture-memory limit of a Quest Browser tab (R3 Q10: not found; the sibling project's
   "256 MB" is Unverifiable there); what the browser does under memory pressure (context loss, tab reload); whether OVR
   Metrics "Available memory" describes the tab. So the 96 MiB below is still a HYPOTHESIS.
-- Added with BIO SH-01: the S1-07 picture, 1,024 x 512 with mips = 2.67 MiB, resident from boot at every tier and
-  counted in Scene 1's 24 MiB. Planned total 82.8 + 2.7 = 85.5 MiB (was 87.3 with the 2048 x 256 strip; UI_RULES J.9).
-- The 96 MiB is therefore set by NEED plus about 10 % (96 / 85.5 = 1.12; the ceiling was set at 87.3 x 1.10 and is not
-  lowered), not by a known limit. Margin left: 10.5 MiB (was 8.7). Anything
+- Added with BIO SH-01: the S1-07 picture, resident from boot at every tier and counted in Scene 1's 24 MiB: 1,024 x 381
+  with mips (S1 E.7 at 869c723) = 1,024 x 381 x 4 B x 4/3 = 2,080,768 B = 1.98 MiB (was 1,024 x 512, 2.67). Planned total
+  82.8 + 2.0 = 84.8 MiB (85.5 with the 1,024 x 512 picture; 87.3 also with the 2048 x 256 strip, UI_RULES J.9).
+- The 96 MiB is therefore set by NEED plus about 10 % (96 / 84.8 = 1.13; the ceiling was set at 87.3 x 1.10 and is not
+  lowered), not by a known limit. Margin left: 11.2 MiB (was 10.5 after J.9, 8.7 before). Anything
   new must fit in it or release something; the largest lever is the four Scene 0 stills (32.0), which at 1536 x 768
   would be 18.0 but softer than the eye buffer straight ahead (140 degrees / 1536 = 11 texels per degree, under 15.2). It is 1.2 % of the device memory (96 / 8,192).
 - Rule: one `webglcontextlost` event or one unexplained tab reload in any device run halves the ceiling to 48 MiB (two
@@ -1141,7 +1148,8 @@ Added by the sweep, all created and compiled BEFORE the VR button is enabled:
 - Motion and vertex load (`vs=full`, the default): stateless, in the vertex shader, from ONE travel uniform (rec 2):
   travel along s with wrap inside the mesh's own region, a tumble about a per-instance axis, and the arithmetic S1 H.2
   lists for the real lane chunk: one `fract` and one `floor`, a three-round 32-bit integer mix, two sine-cosine pairs,
-  a rotation of position and normal, a bend term, one cosine (the hull height), and two reads of a 64-entry uniform table (packed `vec4[ 16 ]`, as D.3 asks) with an
+  a rotation of position and normal, a bend term, one cosine (the hull height; S1 at 869c723 adds one smoothstep for the
+  hull ridge, not in the stand-in: about one of S1's hundred operations, inside the 0.70 margin of G.4 line 3), and two reads of a 64-entry uniform table (packed `vec4[ 16 ]`, as D.3 asks) with an
   interpolation and one square root. Speed about 0.2 m/s at 3 m: slow, the sweep must not be a comfort test. One `vec4`
   attribute per instance beside the instance matrix. `highp` in the vertex shader. `vs=lite` (stage C4 only): the
   instance transform and the travel along s, nothing else. The NEAR stand-in material has `alphaToCoverage` true and
@@ -1382,9 +1390,10 @@ frame (E.3). Risk 5: 10 minutes of load showed no drift; 25 minutes are unmeasur
 1. The default tier P50 and tier_min = P50 are placeholders until run M4 (sweep) and ART experiment L-2. If L-2 rejects
    P50 as too empty and the sweep does not allow P100, rule B.3 line 5 reports a failed realism point: that is a GATE
    topic, not a render decision.
-2. The label "1 of N" is a run-time formula of the submitted counts (S1 G.6: 71,750 / full-detail red instances;
-   FACTS FN-08, F-148), because the tier and the governor change N: about 290 / 580 / 1,100 in Scene 1 at P100 / P50 /
-   P25. ART's figures (1 in 47, 175, 810, from R3 Q2 2d) are superseded (art review, finding 6). The wording, and
+2. The label "1 of N" is a run-time formula of the submitted counts (S1 G.6 at 869c723: N = 78,375 / full-detail red
+   instances; FACTS FN-08, F-148, whose arithmetic still quotes 71,750: S1 J.6 asks the expert), because the tier and
+   the governor change N: in Scene 1 about 310 / 640 / 1,300 at P100 / P50 / P25, in Scenes 2-3 about 520 / 1,000 /
+   2,000 (the P25 figures are this file's doubling). ART's figures (1 in 47, 175, 810, from R3 Q2 2d) are superseded (art review, finding 6). The wording, and
    whether N may differ between Scene 1 and Scenes 2-3, are biomedical-content-expert decisions.
 3. S1 (complete, parts A-J, under revision after the science review) meets this file's three conditions (D.3) and its
    requests are taken up (platelets: D.2; stand-in vertex load: G.2). The eye's height above the wall is SETTLED at
@@ -1410,7 +1419,7 @@ frame (E.3). Risk 5: 10 minutes of load showed no drift; 25 minutes are unmeasur
 10. CLOSED: UI_RULES (380bd76) states E.5 and part C row 4 in UI-38, UI-39 and UI-45; this file took its J.6 requests
     ("every calm state", ladder step 1 conditional on DC-UI-02, the fade as a fog-code mix, alpha-to-coverage on the
     near cells, DC-005 -> DC-UI-01) and, after UI_RULES bda2cc1, its J.9 requests: E.4 UI canvases 17.2 MiB (strip
-    1280 x 128 with mips), total 85.5, margin 10.5 MiB; E.5 rule 4 without the strip exception (ratios 1.53 / 1.65 /
+    1280 x 128 with mips), total 85.5 (84.8 with the 1,024 x 381 picture of S1), margin 10.5 (11.2) MiB; E.5 rule 4 without the strip exception (ratios 1.53 / 1.65 /
     1.91); ladder step 8 never in Scene 0 and with text in view only after DC-UI-01 at 0.9; M6 as a legibility run;
     the density constants in D.5. A full render review of UI_RULES was not made.
 11. Sound: the cost review is in E.7 (accepted with six conditions; the cut order is SOUND_LIST D.6's, quoted). Its
