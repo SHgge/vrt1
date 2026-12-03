@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 13:35 +0800 | HEAD at update: 4fe5f13 (+ this commit) | Branch: dev
+Updated: 2026-12-03 13:36 +0800 | HEAD at update: 20844ba (+ this commit) | Branch: dev
 
 ## Now
 
@@ -12,13 +12,14 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
 - biomedical-content-expert on T-004 step 1: writes docs/content/FACTS.md from R1 + R2 (only that file).
 - biomedical-content-expert (a second one) on T-004 step 2a: docs/content/GLOSSARY.md from R6 (only that file).
 - lesson-designer on T-004 step 3: docs/lesson/SCENES.md (scene step list, 40-minute timing; only that file).
+- cell-lookdev-artist on T-004 step 5: docs/art/ART_BIBLE.md from R1, R3, R5 (only that file).
 - qa-verifier on T-003 step 2: reviews commit cb7dd6a (read-out built, emulator-verified only), writes
   docs/reviews/qa-2026-12-03-T-003.md; it edits no source. Fixes are the main session's next job.
 
 ## Uncommitted work expected
 
-- docs/content/*, docs/lesson/*, docs/reviews/qa-*-T-003.md while agents write. Commit documents with
-  `git add docs/research docs/agent docs/content docs/lesson docs/reviews`.
+- docs/content/*, docs/lesson/*, docs/art/*, docs/reviews/qa-*-T-003.md while agents write. Commit documents with
+  `git add docs/research docs/agent docs/content docs/lesson docs/art docs/reviews`.
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)

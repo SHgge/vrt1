@@ -36,7 +36,7 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
       GLOSSARY.md + SCRIPT.md (biomedical-content-expert, wording proposals from lesson-designer) — commit: <hash>
 - [ ] 3 (launched 2026-12-03) Scene step list and timing `docs/lesson/SCENES.md` (lesson-designer; 40-minute lesson per R6, extension optional) — commit: <hash>
 - [ ] 4 UI_RULES.md (lesson-designer + xr-interaction-engineer; needs R4 fact-checked) — commit: <hash>
-- [ ] 5 ART_BIBLE.md (cell-lookdev-artist; needs FACTS) — commit: <hash>
+- [ ] 5 (launched 2026-12-03 from R1 / R3 / R5; cites research claim IDs, bound to FACTS rows in Wave C) ART_BIBLE.md (cell-lookdev-artist) — commit: <hash>
 - [ ] 6 PERF_BUDGET.md per-scene allocations (quest-render-engineer; after T-003 step 1, values stay hypotheses until DC results) — commit: <hash>
 - [ ] 7 SOUND_LIST.md (sound-designer) and S1 flow-model note (hemodynamics-sim-engineer; needs FACTS) — commit: <hash>
 - [x] 8 Main session: deploy.yml `cancel-in-progress: false` (the action versions v3 + v4 are a supported pair: no bump);
