@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 12:48 +0800 | HEAD at update: e3c0a05 (+ this commit) | Branch: dev
+Updated: 2026-12-03 13:02 +0800 | HEAD at update: 7d6ed50 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -9,7 +9,8 @@ Active tasks: T-002 -> docs/agent/tasks/T-002-phase1-research-wave-a.md
 Delegated/background (all realism-researcher, one file each under docs/research/):
 - investigating: R7-classroom-delivery.md.
 - fact-checking (independent, REFUTE; verdict column being filled): R1-blood-and-wall-appearance.md,
-  R2-haemodynamics-numbers.md, R3-realtime-techniques-quest.md, R4-comfort-ui-adolescents.md, R6-curriculum-fit.md.
+  R2-haemodynamics-numbers.md, R4-comfort-ui-adolescents.md, R6-curriculum-fit.md.
+- done: R3-realtime-techniques-quest.md is fact-checked (35 of 36 confirmed; budget is a hypothesis until headset tests).
 - waiting: R5-comparable-products.md is investigated; its fact-check starts when the R1 and R2 fact-checks are back.
 A report still "Status: draft", or an investigated one without verdicts, with no agent running = relaunch it (T-002 notes).
 

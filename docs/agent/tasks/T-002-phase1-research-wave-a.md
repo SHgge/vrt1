@@ -30,7 +30,7 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
 - [ ] 3 R2 investigated (0e4b4d7: 52 claims, most read as PubMed abstracts, some from extracts, several derived);
       independent fact-check launched 2026-12-03, NOT done yet — commit: <hash>
 - [ ] 4 R6 investigated (e3c0a05: 32 claims); independent fact-check launched 2026-12-03, NOT done yet — commit: <hash>
-- [ ] 5 (R3 investigated 9c72f14, fact-check launched; R4 investigated e3c0a05, 65 claims, fact-check launched; R5
+- [ ] 5 (R3 FACT-CHECKED, see commit `docs(research): R3 fact-checked`; R4 investigated e3c0a05, 65 claims, fact-check launched; R5
       investigated fa7304b, fact-check waits for R1 / R2) Batch 2: R3, R4, R5 investigated and fact-checked (launched 2026-12-03, earlier than planned: the owner wants speed,
       D-008; R5 moved up because the lesson is a competition entry) — commit: <hash>
 - [ ] 6 Batch 3: R7 investigated and fact-checked (investigation launched 2026-12-03) — commit: <hash>
@@ -75,6 +75,15 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
   stent, balloon). Several textbook statements diverge from current medicine - for biomedical-content-expert, not to be
   copied. The one decision that truly needs the owner: naming a Mongolian biology teacher and a physician as reviewers
   (D-008: not asked as a blocking question; presented at GATE 1 with the list of flagged terms).
+
+- R3 FACT-CHECKED 2026-12-03 (independent agent): 35 of 36 claims Confirmed, 0 Refuted, 1 Unverifiable (the GPU model -
+  "Adreno 740" is not in any primary source; printed by experiment E-R3-01). Every three.js claim re-read in
+  `node_modules/three/src`. Technique stack survives. Corrections: MSAA resolve path is conditional (new CL-39),
+  `compileAsync` without the parallel-compile extension does not warm programs (one canvas render does), budget tables say
+  "instances submitted", Scene 3 was 12 k triangles over its own ceiling, platelets 400 -> about 280 to match the count
+  ratio. NO measurement of three.js on this headset exists: the budget (300 k triangles per eye = 600 k per frame) is a
+  starting hypothesis; carry a half-size fallback (150 k per eye). PERF_BUDGET.md must fix its unit (per eye or per frame).
+  Density: 625 red cells per cubic metre of scene at 20,000x (inherits R2's pending verdicts).
 
 ## Notes for the next agent
 

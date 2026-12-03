@@ -34,41 +34,865 @@ the delivery questions it left open. It does not repeat its webpack findings.
 
 ## Findings per question
 
+Reading note for every section: Meta's consumer help pages (`www.meta.com/help/quest/...`) returned only their title to the
+fetch tool, and `web.archive.org` is blocked for this agent. Statements from those pages are therefore marked
+"search extract, page not readable" and must not be treated as read. Meta's developer pages
+(`developers.meta.com/horizon/...`) were readable and carry a "last updated" date, which is given with each claim.
+Several fetched Meta developer pages also contain a block of instructions addressed to AI agents (install a `metavr`
+command-line tool). That text is not part of the documentation content and was ignored.
+
 ### Q1 Offline behaviour of a WebXR page in the Quest Browser
 
-(pending)
+- Answer (short): Meta documents nothing about service workers, Cache Storage, quota or offline start for the Quest
+  Browser. The browser is Chromium-based and kept close to current Chromium (Browser 157.0 of 2026-11-18 is "Chromium
+  Milestone 157"), so the Chromium rules below are the best available evidence, but "the lesson starts with no network"
+  is an inference until the headset proves it (device checks R7-DC-01..04). Without a service worker the lesson is NOT
+  offline-capable: GitHub Pages serves everything with a 10-minute freshness lifetime (Q3), so a reload after ten
+  minutes needs the network.
+
+1. Service worker and Cache Storage support in the Quest Browser.
+   - Evidence: Meta's "Browser specs" page says only that the browser "uses the Chromium rendering engine" and gives
+     an example user agent (`OculusBrowser/39.2... Chrome/136...`, labelled an example, "not a feature contract").
+     It names no web API other than WebXR. The 2026 release notes (Browser 146.0, 2026-04-21, to 157.0, 2026-11-18)
+     follow Chromium milestones one to one and mention neither service workers nor offline use. An older entry
+     (Browser 34.1, 2024-07-09, as listed by Wikipedia's version table - a pointer, not a primary source) says the
+     Background Fetch API was enabled for downloading content "to be used while offline"; Background Fetch is an
+     extension of service workers, so that entry implies service workers were present by then.
+   - Not found: any Meta statement that service workers work, or do not work, in the Quest Browser; any report of a
+     measured airplane-mode start of an `immersive-vr` session. One open-source project README claims its Quest 2
+     WebXR app "runs offline" after the first load through a service worker (unverified, not cited as evidence).
+   - Source: https://developers.meta.com/horizon/documentation/web/browser-specs/ (updated 2026-07-21);
+     https://developers.meta.com/horizon/release-notes/web/ (read 2026-12-03);
+     https://en.wikipedia.org/wiki/Meta_Quest_Browser (pointer; all accessed 2026-12-03).
+   - Claim type: documented (Chromium base, milestone numbers); opinion/inference (service workers behave as in
+     Chrome for Android); to be measured (R7-DC-01).
+
+2. Storage quota and eviction for a site that is not installed (Chromium rules).
+   - Evidence: in Chromium-based browsers "an origin can store up to 60% of the total disk size" in both best-effort
+     and persistent modes; the figure is computed from total, not free, disk size. Under storage pressure the browser
+     deletes the data of the least recently used origin first, and an evicted origin loses everything at once
+     (Cache API and IndexedDB together). Origins that were granted persistence by `navigator.storage.persist()` are
+     skipped. Chromium grants or denies that request silently, without a prompt, from heuristics: site engagement,
+     whether the site "has been installed or bookmarked", and notification permission. web.dev adds that Chrome
+     rarely clears data automatically; users clearing browsing data by hand is the more common loss.
+   - What this means here: a lesson build of 1-20 MB is far below any quota. The realistic ways to lose the cache on
+     a school headset are (a) someone clears the Browser's data, (b) the page was opened in a private window, (c) the
+     headset is nearly full of games and Chromium evicts under storage pressure, (d) a factory reset. Mitigation:
+     call `navigator.storage.persist()` once, bookmark the page (one of the documented Chromium heuristics), and show
+     a visible "ready for offline use" state on the launch page so a teacher can see the cache is intact.
+   - Not found: the Quest Browser's own quota or eviction behaviour (Meta publishes nothing); whether its private mode
+     keeps a service worker (in Chrome it does not persist past the private session).
+   - Source: https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria
+     (last modified 2026-01-05); https://web.dev/articles/persistent-storage (undated; both accessed 2026-12-03).
+   - Claim type: documented (Chromium); inference (applies unchanged to the Quest Browser).
+
+3. Can an immersive session start with no network once everything is cached?
+   - Evidence: the WebXR Device API (W3C Candidate Recommendation Draft, 2026-11-09) requires a secure context and
+     transient user activation for `requestSession()` and lists consent requirements; in the part of the specification
+     that could be read (the first quarter of the text) nothing ties a session to network connectivity. A page served
+     by a service worker from Cache Storage keeps its `https://` origin and is a secure context. Nothing documented
+     says the Quest Browser needs a connection to start a session.
+   - Not found: a Meta statement or a measured report. Unknown and headset-only: whether the Quest Browser shows an
+     offline interstitial before the service worker answers, whether a headset with Wi-Fi off still restores tabs and
+     opens bookmarks normally, and whether the WebXR permission prompt for a new origin needs the network.
+   - Source: https://www.w3.org/TR/webxr/ (CRD 2026-11-09, accessed 2026-12-03; only characters 0-100,000 read).
+   - Claim type: documented (requirements of the specification); inference (offline start works); R7-DC-02.
+
+4. What happens to a running session when Wi-Fi drops?
+   - Evidence: none specific to the Quest. By the specification a session ends by `end()`, by a device change or by
+     the user agent shutting it down; a network change is not among the conditions read. JavaScript that is already
+     loaded keeps running. What fails is every later `fetch`: lazy chunks (`import()`), textures or audio loaded per
+     scene, and the controller models. In this code base the controller models are requested only after the session
+     starts (`XRControllerModelFactory` with `./assets/xr-profiles`, `src/core/xr.js`), which the existing device
+     check DC-013 already expects to fail without a network.
+   - Consequence: either a service worker precaches every file, or the launch page preloads every lazy file before
+     it enables the "enter VR" button. The service worker does both jobs and also covers a reload.
+   - Claim type: inference from the specification and the code (read 2026-12-03); R7-DC-03.
+
+5. What exactly must be cached. Everything `dist/` contains for the headset path (list from `webpack.config.cjs`,
+   read 2026-12-03):
+   - `index.html` (the navigation request; also cache the directory URL `./`, because students open `/repo/`, not
+     `/repo/index.html`);
+   - the entry bundle (today `index.bundle.js`) and every lazy chunk (`*.chunk.js`): scene chunks when they exist;
+     the `emulator` chunk is needed only on a desktop without WebXR (the spectator page of Q5) and is small enough to
+     precache everywhere (73 kB in the sibling measurement, `../VRbioMicroscopeDev/docs/research/R7-build-delivery.md` Q2);
+   - `assets/xr-profiles/profilesList.json`, and for `meta-quest-touch-plus` and `generic-trigger`: `profile.json`
+     and the `left.glb` / `right.glb` models;
+   - everything under `assets/` (fonts, audio, textures, KTX2 files and the Basis transcoder `.js` + `.wasm` if R3's
+     compressed textures are adopted - the transcoder is fetched at run time and is easy to forget);
+   - the web app manifest and icons, if Q2's manifest is added.
+   - Not to cache: nothing cross-origin exists in the production build (`docs/agent/DELIVERY.md`), which is what keeps
+     opaque responses out (pitfall c below).
+
+6. Caching strategy for a versioned static build.
+   - Recommendation: precache the whole build with a build-generated revision manifest (Workbox
+     `workbox-webpack-plugin`, `GenerateSW` or `InjectManifest`), served cache-first. Workbox documents exactly this
+     case: the manifest is a list of `url` + `revision`; URLs that already contain a content hash use `revision: null`;
+     HTML "cannot include revisioning information" in its URL and gets a build hash; new or changed files are fetched
+     in the new worker's `install` event; requests are answered cache-first; files that left the manifest are removed
+     on `activate`. Workbox itself says "Never hardcode revision info" into a hand-written manifest.
+   - Hand-written worker: possible in about 40 lines (cache name = build id, `cache.addAll(list)` in `install`, delete
+     other caches in `activate`, cache-first `fetch`), with no dependency. Its weak point is the file list: it must be
+     generated by the build anyway, and `cache.addAll` re-downloads every file on every release. A hand-written
+     worker is acceptable only with a build step that writes the list and the build id; otherwise a renamed chunk
+     silently drops out of the cache and the failure shows only offline, in class.
+   - Two Workbox defaults that bite a WebXR build: `maximumFileSizeToCacheInBytes` defaults to 2,097,152 bytes, so a
+     larger bundle, GLB or audio file is left out of the precache (with a build warning only); and `exclude`
+     defaults to `[/\.map$/, /^manifest.*\.js$/]`. Whether files emitted by `copy-webpack-plugin` (the controller
+     profiles) are picked up is not stated on the page - verify by reading the generated manifest in the build
+     (proposed experiment E-R7-01).
+   - Source: https://developer.chrome.com/docs/workbox/modules/workbox-precaching ;
+     https://developer.chrome.com/docs/workbox/modules/workbox-webpack-plugin (both undated, accessed 2026-12-03).
+   - Claim type: documented (Workbox behaviour and defaults); opinion (the choice).
+
+7. Pitfalls.
+   - (a) Stale version after a release. Documented life cycle: the browser checks the worker script on every
+     navigation to an in-scope page, and Chrome 68+ ignores HTTP caching headers for that check, so Pages' 10-minute
+     header does not delay it. A byte-different worker installs, then "will wait until the existing worker is
+     controlling zero clients". Result: the first load after a release still shows the OLD build, and a plain reload
+     does not fix it ("refreshing the page isn't enough to let the new version take over"); the new build appears
+     only after every tab of the lesson was closed or navigated away. Calling `skipWaiting()` removes the wait but means the
+     new worker may control a page loaded with old files - dangerous with fixed file names (today's `index.bundle.js`),
+     safe with content-hashed names. Recommended behaviour: content-hashed names; the launch page shows the running
+     build id and, when a new worker is waiting, a button "new version - update" that tells the waiting worker to
+     `skipWaiting()` and reloads once it has taken control (never an automatic reload, never during a VR session);
+     the teacher's preparation step is "open, press update if offered, check the build id" (Checklist A).
+     Also documented: the first visit is not controlled by the worker ("if your page loads without a service worker,
+     neither will its subresources"), so files fetched by that first page load are only in the HTTP cache; the
+     precache downloads its own copies during `install`. "Ready for offline use" must therefore be reported from the
+     worker (`navigator.serviceWorker.ready` plus a check of the precache), not assumed after the first paint.
+   - (b) Scope under a GitHub Pages sub-path. The default scope is the directory of the worker script, and a worker
+     "can't have a scope broader than its own location" unless the server sends `Service-Worker-Allowed`, which Pages
+     cannot be configured to send (Q3). So: emit `sw.js` at the root of `dist/` (served as `/<repo>/sw.js`), register
+     it with a RELATIVE URL (`navigator.serviceWorker.register('./sw.js')`), and keep every precache URL relative. A
+     worker registered as `/sw.js` would 404 on a project site; a worker placed in `assets/` would control only
+     `/repo/assets/`. One more consequence of the shared origin: `https://<account>.github.io` is ONE origin for all
+     of the account's project sites, so Cache Storage, `localStorage` and the storage quota are shared with the
+     sibling lesson. Cache names and storage keys need a project prefix, and a cache-cleanup routine must delete only
+     its own prefix.
+   - (c) Opaque responses. A cross-origin response fetched without CORS is opaque; it cannot be inspected, and Chrome
+     pads its quota cost to "around 7 megabytes" each. The production build has no cross-origin request; keep it so
+     (no CDN font, no CDN controller profile, no analytics script). A 404 page cached by mistake is the same family
+     of bug: Pages answers a missing file with an HTML 404, and a careless worker caches that HTML as the JavaScript
+     file. Precaching through a manifest (`install` fails when any file is not 200) avoids it.
+   - (d) Private windows and "clear browsing data" silently remove the worker and the cache (Chromium behaviour;
+     Quest Browser unverified).
+   - Source: https://web.dev/articles/service-worker-lifecycle (undated);
+     https://developer.mozilla.org/en-US/docs/Web/API/ServiceWorkerContainer/register ;
+     https://developer.chrome.com/docs/workbox/understanding-storage-quota (all accessed 2026-12-03).
+   - Claim type: documented (life cycle, scope, opaque padding); inference (shared-origin consequences, which follow
+     from the definition of an origin); opinion (the update UI).
 
 ### Q2 Installable web app on Quest
 
-(pending)
+- Answer (short): what Meta documents TODAY (developer pages updated 2026-07-22 to 2026-11-25) is one path only: package
+  the hosted site with the Meta Quest Bubblewrap CLI into an Android app (a Trusted Web Activity) and distribute it
+  through the Meta Horizon Store, or sideload the APK onto a developer-mode headset with `adb`. An in-browser "install"
+  button is not documented in any current page. For a class and a jury demo the realistic "icon" is a Browser bookmark
+  plus the tab that is already open; packaging is optional polish with real costs.
+
+1. Is there an "install" in the Quest Browser itself?
+   - Documented now: the PWA overview says packaging "is an optional way to distribute it through the Meta Horizon
+     Store" and that the web app "can remain available through its website without a PWA package". It describes no
+     install-from-Browser flow.
+   - Older sources: Browser 36.5 (download page updated 2025-01-14) lists under "Experimental features (not available
+     to all users)": "Install to Library: Web applications may now be installed to Library", promoted on frequently
+     visited hosts. The 37.0 and 37.1 pages (2025-02) and the 2026 release notes (146.0-157.0) do not mention it
+     again, in either direction. Google's web.dev article on Quest PWAs (undated, written after Meta Connect 2022)
+     states that the `beforeinstallprompt` event "will not fire" in the Oculus Browser. A forum thread from the
+     Quest 3 period reports no install button (pointer only).
+   - Conclusion: whether today's Browser offers "Install to Library" for a site with a manifest is unverifiable from
+     documents. It is a two-minute headset check (R7-DC-05). Do not plan the delivery around it.
+   - Source: https://developers.meta.com/horizon/documentation/web/pwa-overview/ (updated 2026-07-22);
+     https://developers.meta.com/horizon/downloads/package/browser/36.5/ (updated 2025-01-14);
+     https://developers.meta.com/horizon/downloads/package/browser/37.0/ ; https://web.dev/articles/pwas-on-oculus-2
+     (all accessed 2026-12-03).
+   - Claim type: documented.
+
+2. Manifest requirements (for packaging).
+   - A `manifest.webmanifest` following the W3C Web App Manifest, served with the app over HTTPS; "Keep `start_url`
+     within `scope`"; Bubblewrap reads `name`, `short_name`, `start_url`, `scope`, `icons`, `display`, `theme_color`,
+     `background_color` and a few more. App mode is `2D` (a window, also for screen-based 3D) or `immersive` ("only
+     when the packaged app launches into an immersive WebXR session"). On a Pages project site `start_url` and `scope`
+     must be relative (`./`) or carry the `/repo/` prefix. The older web.dev article lists `name`, `short_name` and
+     `display` (`standalone` or `minimal-ui`) as required and `start_url` as optional on Oculus, and says names
+     support left-to-right languages only - Mongolian Cyrillic is left-to-right, so that is not an obstacle.
+   - Source: https://developers.meta.com/horizon/documentation/web/pwa-overview-gs/ (updated 2026-09-23);
+     https://web.dev/articles/pwas-on-oculus-2 (accessed 2026-12-03).
+   - Claim type: documented.
+
+3. Does a packaged PWA support immersive WebXR?
+   - Yes, documented: an immersive PWA should launch "directly into immersive mode right after launch without a 2D
+     landing page" by calling `requestSession` when the page has loaded, and "clicking the PWA app icon is considered
+     user action" for that purpose. Meta's example detects the packaged context with `window.getDigitalGoodsService`.
+     This conflicts with two rules of this project unless handled: the lesson's launch page (version string, offline
+     state, language) would be skipped, and a session that starts by itself on launch is fine only for the packaged
+     variant.
+   - Offline start of a packaged PWA: not documented. The package is a thin shell around the hosted URL; the
+     packaging page says an immersive PWA "does not launch if this verification fails" (Digital Asset Links:
+     `/.well-known/assetlinks.json` must be reachable on the host). `/.well-known/` at the ORIGIN root of
+     `<account>.github.io` is not inside a project site (`/<repo>/`), so a project site cannot publish that file;
+     the account's user site (`<account>.github.io` repository) or a custom domain is needed. This is an inference
+     from the URL structure, not something Meta or GitHub states - it must be checked before anyone plans packaging.
+   - Known issue (pointer): Meta's public feedback tracker has a report titled "Oculus Browser Crashes on WebXR PWA
+     Launch" (intermittent infinite loading); status not read.
+   - Source: https://developers.meta.com/horizon/documentation/web/pwa-webxr/ (updated 2026-07-22);
+     https://developers.meta.com/horizon/documentation/web/pwa-packaging/ (updated 2026-11-25);
+     https://developers.meta.com/horizon/feedback/vr/investigations/1492297682953432/ (title only; accessed 2026-12-03).
+   - Claim type: documented (launch behaviour, verification); inference (the `/.well-known` problem on a project site).
+
+4. What packaging costs.
+   - Documented steps: create the app in the Developer Dashboard; Node 18+, JDK 17 and the Android command-line
+     tools (Bubblewrap 1.24.1 can download them); `bubblewrap init --manifest=<url> --metaquest`; a signing key
+     ("Every future update must use the same signing certificate"); `assetlinks.json` on the host; `bubblewrap
+     build`; then either Store submission or, for testing, a headset "with Developer Mode" and `adb install`, after
+     which the app appears under "Unknown Sources" in the library.
+   - For 15 school headsets sideloading means developer mode and a USB cable on each one, on every headset account;
+     Store distribution means Meta's review and a public listing. Neither is needed for the lesson to work.
+   - Source: https://developers.meta.com/horizon/documentation/web/pwa-packaging/ (updated 2026-11-25, accessed 2026-12-03).
+   - Claim type: documented; opinion (not worth it before the competition).
+
+5. Other ways to get to the lesson quickly on the headset.
+   - Bookmark in the Browser: Meta's help page "Use the Browser with Meta Quest" describes adding a bookmark by name
+     and URL and opening it from "Bookmarks" (search extract, page not readable). Bookmarking is also one of
+     Chromium's signals for granting persistent storage (Q1.2).
+   - Leave the lesson tab open: the Browser restores its windows; reported, not documented - R7-DC-06.
+   - Web Launch link: documented, see Q4.
+   - New-tab-page feature: Meta can feature WebXR sites on the Browser's new tab page after a review (submission
+     form, four weeks at the top, then ranking by traffic). Not a classroom tool, but a possible visibility bonus for
+     a competition entry; content rules include a direct link to one experience and a clear exit.
+   - Source: https://www.meta.com/help/quest/1095931284237787/ (search extract, not readable);
+     https://developers.meta.com/horizon/documentation/web/browser-new-tab/ (updated 2026-07-22; accessed 2026-12-03).
+   - Claim type: documented (new tab page), search extract (bookmarks), reported (tab restore).
 
 ### Q3 GitHub Pages for this build, and alternatives
 
-(pending)
+- Answer (short): GitHub Pages is sufficient for this build and nothing in its documented limits is close. Its real
+  constraints are that no response header can be configured (10-minute cache lifetime, no `Service-Worker-Allowed`,
+  no custom compression) and that it needs the internet at the venue. The fallback for a venue is not another cloud
+  host but a local one: a laptop serving the same `dist/` over a USB cable (`adb reverse`, one headset) or over a
+  private router with a real certificate (many headsets).
+
+1. Limits (documented, docs.github.com "GitHub Pages limits", accessed 2026-12-03).
+   - Published sites "may be no larger than 1 GB"; source repositories have a recommended limit of 1 GB; deployments
+     "will timeout if they take longer than 10 minutes"; a soft bandwidth limit of 100 GB per month; a soft limit of
+     10 builds per hour that "does not apply if you build and publish your site with a custom GitHub Actions
+     workflow" (this project's case); rate limiting with HTTP 429 "may apply".
+   - Arithmetic (derived): at 20 MB per full download, 100 GB is 5,000 downloads a month; a class of 30 is 0.6 GB.
+     Bandwidth is not a risk. A whole class behind one school IP address downloading at once could in principle meet
+     the unspecified rate limit; no number is published, so it is a reason to load the headsets before class, not
+     during the first minute of it.
+   - Claim type: documented; derived arithmetic.
+
+2. Caching headers.
+   - Pages sends `Cache-Control: max-age=600` on every response, and it cannot be changed. GitHub's documentation
+     does not state this anywhere that was found; the evidence is a GitHub community discussion open from
+     2022-02-22 to at least 2026-01-17 in which users report the header and ask for control over it, with no staff
+     answer and no setting offered, plus many consistent reports. Treat as reported (strong), not documented.
+   - Consequences: (a) without a service worker a returning headset revalidates every file after ten minutes
+     (cheap `304` answers when online, failure when offline); (b) after a release, a headset or the CDN edge may keep
+     the old `index.html` for up to ten minutes - with fixed file names it may then pair an old HTML with a new
+     bundle or the reverse; content-hashed file names (Q9) make every pairing consistent; (c) the service worker
+     script itself is exempt in Chrome 68+ (Q1.7a).
+   - Source: https://github.com/orgs/community/discussions/11884 (accessed 2026-12-03).
+   - Claim type: reported. Proposed measurement: E-R7-02 (`curl -sI` on the live URL).
+
+3. HTTPS. `github.io` sites created after 2016-06-15 "are served over HTTPS automatically"; "Enforce HTTPS" redirects
+   HTTP. WebXR and service workers both require a secure context, which `https://<account>.github.io/<repo>/` is.
+   The documentation does not mention HSTS. Source:
+   https://docs.github.com/en/pages/getting-started-with-github-pages/securing-your-github-pages-site-with-https
+   (accessed 2026-12-03). Claim type: documented.
+
+4. Compression. Not found in GitHub's documentation: which encodings (gzip, Brotli) Pages applies and to which file
+   types. Forum reports conflict (one from 2020 says `.glb` and `.wasm` are served Brotli-compressed, another says
+   glTF types are not compressed at all; an undated guide says gzip only). This matters for the size arithmetic of Q6:
+   a `.js` bundle shrinks to roughly 30 % under gzip (sibling report Q1: 1,131,584 B raw, 346,839 B gzip), while
+   `.glb` with already-compressed geometry, `.ktx2`, `.ogg` / `.mp3` and `.woff2` barely shrink whatever the server
+   does. It must be measured on the live site, per file type, once (E-R7-02). Until then Q6 computes with the raw
+   size as the worst case. Sources (pointers only): https://discourse.threejs.org/t/18113 and
+   https://discourse.threejs.org/t/24369 (accessed 2026-12-03). Claim type: not found / reported.
+
+5. Custom 404. A `404.html` (or `404.md`) file in the publishing source is served for missing paths; the article does
+   not say how this behaves for project sites. For this build: add a small `404.html` to `dist/` that links back to
+   `./` in Mongolian, so a mistyped URL on a headset is recoverable without a keyboard. On a project site the 404
+   page of a path OUTSIDE `/<repo>/` belongs to the account's user site, not to this repository (inference from the
+   URL structure). The documented causes of a Pages 404 worth checking after the first release: no `index.html`
+   "at the top level of your chosen publishing source", wrong letter case, publishing source not set. Source:
+   https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-custom-404-page-for-your-github-pages-site ;
+   https://docs.github.com/en/pages/getting-started-with-github-pages/troubleshooting-404-errors-for-github-pages-sites
+   (accessed 2026-12-03). Claim type: documented; inference (project-site scope).
+
+6. Deploy by GitHub Actions (the existing `.github/workflows/deploy.yml`).
+   - Documented requirements, all met by the workflow as written: the artifact is a gzip archive of one tar, under
+     10 GB, with no symbolic or hard links; the deploy job needs `pages: write` and `id-token: write`; an
+     environment (default `github-pages`) must exist. GitHub recommends "a deployment protection rule so that only
+     the default branch can deploy to this environment". Environments on GitHub Free are configurable for public
+     repositories only (this repository is public, D-005); required reviewers and a wait timer are available there.
+   - Two observations on the existing workflow (for `quest-render-engineer` / the main session, not changed here):
+     `concurrency: cancel-in-progress: true` cancels a running deployment when a second push arrives - GitHub's own
+     starter workflows use `false` so that a production deployment in progress completes; and the deploy has no
+     smoke test of the live URL afterwards (Q9).
+   - How long until a deploy is visible: no official figure was found for Actions-based publishing (the "up to 10
+     minutes" figure in circulation comes from older GitHub guides for branch publishing). The documented bounds are
+     the 10-minute deployment timeout and the 600-second cache lifetime. Plan on "build time + up to 10 minutes" and
+     measure it at the first release (E-R7-03). Never release inside the last hour before a class or a demo.
+   - Source: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages ;
+     https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site ;
+     https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-deployments/managing-environments-for-deployment
+     (accessed 2026-12-03).
+   - Claim type: documented; opinion (the two observations).
+
+7. Custom domain and CNAME pitfalls.
+   - Documented: when publishing "from a custom GitHub Actions workflow, any CNAME file is ignored and is not
+     required" - the domain is set only in Settings -> Pages. This corrects `docs/agent/DELIVERY.md` step 7, which
+     warns about a `CNAME` file: with this workflow a `CNAME` file does nothing at all. HTTPS for a new custom domain
+     "can take up to an hour"; a CAA record, if present, must allow `letsencrypt.org`; wildcard DNS records are
+     warned against because of domain takeover; the whole domain name must be under 64 characters for the certificate.
+   - Service-worker consequence (inference): a custom domain is a NEW ORIGIN. Every headset that cached the lesson
+     under `<account>.github.io` has nothing cached under the new domain, and Pages redirects the old URL to the new
+     one. Decide the final URL before the first headset is prepared, and never switch domains in the week of a demo.
+   - Recommendation: no custom domain for the competition. The `github.io` URL behind a QR code is enough, and it
+     removes DNS - the thing that failed last time - from the critical path.
+   - Source: https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/troubleshooting-custom-domains-and-github-pages
+     (accessed 2026-12-03). Claim type: documented; inference; opinion.
+
+8. Alternatives.
+
+| Option | What it adds | What it costs or risks | Verdict |
+|---|---|---|---|
+| Cloudflare Pages (free) | A `_headers` file (long-lived caching for hashed files, `Service-Worker-Allowed`), 500 builds a month, 20,000 files, 25 MiB per file (limits page modified 2026-11-28). No bandwidth figure is stated on the limits page | A second account, a second deploy pipeline and a second origin (separate caches on every headset) | Keep as a documented mirror only if `github.io` is unreachable at the venue; do not make it primary |
+| Netlify (free) | Custom headers as well | Limits not found on the page read; the legacy free tier documents that when a metered limit is reached "all sites on your account will be paused" | Not recommended for a live demo |
+| Laptop + USB cable + `adb reverse` (one headset) | No Wi-Fi at all. Meta documents `adb reverse tcp:8080 tcp:8080`, then opening `localhost:8080` in the Browser. `http://localhost` is a potentially trustworthy origin (MDN; Chromium FAQ: "http://localhost is also considered a secure origin"), so WebXR and service workers are allowed without any certificate | Developer Mode on that headset (a developer account), a data-capable USB cable, the student tethered to the laptop; origin `localhost:8080` is a different origin from the public site, with its own empty cache. Serve the production `dist/` over plain HTTP on the laptop for this (the project's dev server is HTTPS with a self-signed certificate, which on `https://localhost` is again a certificate error). Meta's page does not say that WebXR works on `http://localhost`; it follows from the secure-context rule, and one vendor guide mentions Browser flags for HTTP origins (probably meaning LAN addresses) | Best fallback for the jury demo, but an inference until rehearsed (R7-DC-07). The cable also charges the headset |
+| Laptop on a private router, real certificate (many headsets) | The whole class offline from the internet. A publicly trusted certificate can be issued for a name whose server is not public: Let's Encrypt's DNS-01 challenge can "validate domain names whose webservers aren't exposed to the public internet". The name then resolves to the laptop's LAN address | A domain with DNS control, certificate renewal, and name resolution inside the room (a public DNS record pointing at a private address needs internet DNS and is blocked by some routers' rebinding protection; a router with a local DNS entry works with no internet). Half a day of set-up and its own rehearsal | Only if the venue network is known to be unusable for a full class. For a class, "cache at school beforehand" (Q6) is far cheaper |
+| Laptop with a self-signed certificate (today's dev server, `https://<IP>:8081`) | Nothing to buy | A certificate warning on every headset. Reports say Chrome refuses to register a service worker over a connection with a certificate error even after the warning was clicked through, so the offline layer would be missing exactly when it is needed. Installing a private root certificate on a consumer Quest is not documented by Meta; forum threads describe a Wi-Fi-certificate path and unanswered requests | Development only. Not a delivery path |
+| Plain `http://<LAN IP>` | - | Not a secure context: no WebXR, no service worker | Does not work |
+
+   - Source: https://developers.cloudflare.com/pages/platform/limits/ ;
+     https://docs.netlify.com/manage/accounts-and-billing/billing/billing-for-legacy-plans/billing-faq-for-legacy-plans/
+     (updated 2026-10-03); https://developers.meta.com/horizon/documentation/web/browser-remote-debugging/ (updated
+     2026-07-22); https://developer.mozilla.org/en-US/docs/Web/Security/Secure_Contexts (modified 2026-09-14);
+     https://www.chromium.org/blink/serviceworker/service-worker-faq/ ; https://letsencrypt.org/docs/challenge-types/
+     (updated 2026-02-12); https://v1.mswjs.io/docs/recipes/using-local-https (pointer for the certificate-error
+     report); Meta community forum threads on installing certificates (pointers; all accessed 2026-12-03).
+   - Claim type: documented (limits, `adb reverse`, secure-context rules, DNS-01); reported (service worker refused
+     after a certificate warning; certificate installation on Quest); opinion (verdicts).
 
 ### Q4 Launching on many headsets
 
-(pending)
+- Answer (short): on unmanaged consumer headsets there is no documented way for a teacher to open one URL on fifteen
+  headsets at once. What is documented: typing the URL, a Browser bookmark, and Meta's "Web Launch" link that sends a
+  URL from a phone or computer to a headset of the same account. A headset-side QR scanner exists only in a test
+  release. The robust plan is therefore to do the launch work ONCE per headset before the lesson (type or send the
+  URL, bookmark it, let it cache, leave the tab open) so that on the day a student only puts the headset on and
+  presses the lesson's own button.
+
+1. Typing the URL. Always works; costs about a minute per headset on the virtual keyboard. Keep the address short:
+   `<account>.github.io/<repo>` with a short lower-case repository name, no path, no query. The Browser adds
+   `https://` (and Pages redirects HTTP when "Enforce HTTPS" is on, Q3.3). Claim type: opinion.
+
+2. QR codes - what a QR code can and cannot do here.
+   - Headset camera: Meta's long-standing position (community forum answer, pointer) was that the headset scans QR
+     codes only for Wi-Fi set-up. A built-in QR scanner for Quest 3 and 3S (opened from Quick controls, the Camera
+     app or search) appeared in the Public Test Channel build v2.9 in the week of 2026-09-28 (press article of
+     2026-10-05, which does not say what the scanner does with a web address). A search extract of Meta's own
+     release notes (page not readable) lists the scanner under software v2.10, "week of November 9, 2026", rolled
+     out gradually. So the scanner is probably arriving on ordinary Quest 3S headsets now, but a given school
+     headset may not have it yet, and whether a scanned URL opens in the Browser was not found - R7-DC-08. If it
+     does, the printed QR code becomes the fastest launch path and Checklist A step 4 gets shorter; the plan must
+     not depend on it.
+   - Web pages cannot scan for themselves in a useful way here: a page would need camera permission and the
+     passthrough camera, and the student is not yet on the page. Not pursued.
+   - Phone + Web Launch (documented, developer page updated 2026-07-22): a link of the form
+     `https://www.oculus.com/open_url/?url=<URL-encoded https address>` opens on a phone or computer, lets the person
+     choose one of their headsets ("a menu to select the Meta Quest device they want to use", 2022 announcement) and
+     "the current URL is sent to the headset and opened in the Meta Quest Browser". The current page states no
+     requirements; the flow implies the phone or computer is signed in to the Meta account of the target headset,
+     and both need the internet. So the lesson's printed QR code can encode the Web Launch link: the teacher scans it
+     with a phone signed in to the school's Meta account and picks a headset. With one account per headset this
+     means signing in fifteen times, which is slower than typing; with one account on several headsets it is fast
+     (accounts: Q7.6). Unverified on current software - R7-DC-09.
+   - What the QR code is certainly good for: the audience, the jury and the teacher open the same address on a phone
+     or laptop and get the desktop spectator view (Q5), and the worksheet links to it.
+   - Source: https://mixed-news.com/en/quest-3-3s-qr-code-scanner-voice-horizon-os-2-9-test-channel (2026-10-05);
+     https://developers.meta.com/horizon/documentation/web/web-launch/ (updated 2026-07-22);
+     https://developers.meta.com/horizon/blog/webxr-web-launch-mobile-matterport/ (2022-11-29; all accessed 2026-12-03).
+   - Claim type: documented (Web Launch endpoint); reported (QR scanner in the test channel); not found (scanner in
+     general release, account requirement in the current page).
+
+3. Bookmarks, home page, open tab.
+   - Bookmarks: Meta's help page describes adding a bookmark (name and URL) and opening it from "Bookmarks" (search
+     extract, page not readable).
+   - A configurable home page or start-up URL for the Browser: not found in any Meta page.
+   - The most practical "launcher" is the tab left open from the preparation: reported behaviour, not documented,
+     and a headset restart or a Browser update may close it - bookmark as well. R7-DC-06.
+   - Source: https://www.meta.com/help/quest/1095931284237787/ (search extract; accessed 2026-12-03).
+
+4. Short links. A redirect service adds a third party, a DNS lookup and a point of failure to the critical path, and
+   some school filters block link shorteners; the destination can also be changed later by whoever owns the account.
+   If a shorter address is wanted, the safer options are a short repository name, or a redirect page in the
+   account's own user site. Never demonstrate through a short link that was not tested on the venue network.
+   Claim type: opinion.
+
+5. Kiosk-style and managed options.
+
+| Option | What it gives | Cost and requirements (as documented 2026) | Realistic for a Mongolian school in January 2027? |
+|---|---|---|---|
+| Meta Horizon managed services (HMS) | Device enrolment, Shared Mode (many users, no personal accounts, consumer Store blocked) or Individual Mode; remote app install | Meta stopped selling HMS and commercial Quest models on 2026-02-20; licences are free since then; support "until January 4, 2030", in maintenance mode according to a vendor. Needs an organisation account (Meta work accounts), enrolment of each headset, and a factory reset to leave Shared Mode | Doubtful. Mongolia does not appear in Meta's supported-country lists (search extract of Meta's help pages, not readable), and whether the Browser and WebXR are usable in Shared Mode was not found. Not before the competition |
+| Meta for Education | Classroom management on top of HMS, announced generally available 2025-02 for "Quest for Business supported markets", learners 13+ | Status after the 2026-02 change: not found | No - not a supported market as far as could be found |
+| ArborXR | Single-app kiosk, multi-app launcher, "WebXR" deployment on every plan; casting from the "Classroom Pro" / "Essential" plans | Education: USD 4 (Classroom) or 6 (Classroom Pro) per device per month, billed annually; free trial, no card. For 15 headsets: 4 x 15 x 12 = USD 720 a year. Quest enrolment goes through HMS ("consumer Quest SKUs ... enrolled using HMS"). A vendor article is titled "Meta OS v2.9 update breaks ArborXR Home and Kiosk Mode" | Possible later for a school that owns a fleet; depends on HMS being available to it. Not for the competition |
+| ManageXR | Single-app kiosk mode on every plan; "Deploy WebXR links" only on Premium | Essential USD 7 (annual) / 8 (monthly); Premium USD 10 / 12 per device per month; education prices appear to be lower (page layout ambiguous); 30-day free trial. Premium for 15 headsets at the standard annual rate: 10 x 15 x 12 = USD 1,800 a year | As above |
+| Unmanaged consumer headsets | Typing, bookmark, Web Launch, open tab; the lesson page itself does the "kiosk" work (one big button, always-visible exit) | Free; about 3-5 minutes per headset once, plus a check before each class | Yes - this is the plan (Checklist A) |
+
+   - Source: https://www.meta.com/blog/an-update-on-meta-for-work/ (2026-01-15);
+     https://help.arborxr.com/en/articles/13401413-changes-to-meta-horizon-managed-services ;
+     https://help.arborxr.com/en/articles/10658598-shared-mode-and-individual-mode ; https://arborxr.com/pricing ;
+     https://www.managexr.com/pricing/ ; https://about.fb.com/news/2025/02/new-meta-education-offering-generally-available/
+     (search extract); https://www.meta.com/help/orders-and-returns/914401682626684/ (search extract, not readable;
+     all accessed 2026-12-03).
+   - Claim type: documented (Meta's announcement, vendor prices on the access date); search extract (supported
+     countries, Meta for Education); derived (the yearly sums); opinion (the last column).
+
+6. What the app itself must do so that an unmanaged headset behaves like a kiosk (requirements for `lesson-designer`
+   and `xr-interaction-engineer`, derived from the above):
+   - a launch page with ONE large Mongolian button that starts the session, readable from the Browser's default
+     window (Meta documents a default window of 1280 x 670 px, minimum 500 x 495);
+   - the build id and an "offline ready" indicator on that page (Q1, Q9);
+   - re-entry after the headset was taken off: when the session ends or is hidden, the launch page must show the
+     same button again and resume at the same lesson step (progress in memory or `localStorage`, Q8), because the
+     next action a student takes is to press that button again;
+   - no dependence on a URL parameter for the normal class path (parameters are lost when a student retypes the
+     address); optional parameters for the teacher (`?route=short` for Variant B) are encoded in a second QR code.
+   - Source for the window size: https://developers.meta.com/horizon/documentation/web/browser-specs/ (updated
+     2026-07-21, accessed 2026-12-03). Claim type: documented (window size); opinion (requirements).
+
+The step-by-step list for fifteen headsets is Checklist A below.
 
 ### Q5 Showing the headset view to others
 
-(pending)
+- Answer (short): three independent ways exist, and a jury demo should have two of them ready. (1) Wireless casting
+  to a phone or to a computer browser: easy, but it needs a friendly Wi-Fi network (and, for the browser route, very
+  probably the internet), and it costs headset performance by an amount Meta does not publish. (2) Wired capture
+  through Meta's developer tool over USB: no Wi-Fi, needs Developer Mode. (3) A desktop "presenter" view of the same
+  web app on the laptop: no load on the headset, full quality on the projector, but it is not the student's eyes.
+  Whether casting works at all during a WebXR session in the Browser is not documented either way - it must be
+  checked on the headset before anything is planned around it (R7-DC-10).
+
+1. Wireless casting (consumer feature).
+   - Meta's help pages "Cast to a screen with Meta Quest" and "Troubleshoot casting" could not be read (title only).
+     Search extracts of those pages and consistent third-party guides say: cast targets are the Meta Horizon phone
+     app, a computer browser, and Chromecast devices; the computer route is a casting web page (guides give
+     `oculus.com/casting`; a 2026 guide gives `horizon.meta.com/casting` - which is current was not confirmed) in
+     Chrome or Edge, signed in with the SAME Meta account as the headset; headset and viewer must be on the same
+     Wi-Fi network (and the same band on dual-band routers); "certain mesh networks and corporate or
+     certificate-based networks may not support casting". A Meta community reply says browser casting goes "via the
+     cloud", which would mean it needs the internet as well as the local network. Organisation-managed headsets can
+     cast to a browser with a URL and a code shown in the headset.
+   - Chromecast / TV: removed with software v60 at the end of 2023 and restored in early 2024 with Meta's note that
+     it "is not fully supported" and that casting to a phone or computer is recommended (press reports; current state
+     not found). Do not plan a demo on Chromecast. A TV is reached more safely by HDMI from the laptop that shows the
+     browser cast.
+   - Does casting show a WebXR session of the Quest Browser? Not found in any Meta page. Casting is a system
+     function and is not known to exclude the Browser, but private windows or protected video may be blanked - R7-DC-10.
+   - Cost on the headset: Meta publishes no figure for casting. Related documented facts: system video capture runs
+     "at half refresh rate" by default and at 1024 x 1024, 5 Mbit/s (Android system properties page); the developer
+     hub warns that a higher capture frame rate "could impact system performance"; a public bug report describes
+     casting WITH AUDIO degrading to about 15 fps and 2.5 s latency after a software update (single report, status
+     unknown). The frame-time cost for this lesson must be measured with the lesson's own `?fps=1` read-out while
+     casting (R7-DC-11). Until then assume casting costs frames and keep the 72 fps floor with casting ON as the
+     acceptance condition for the demo headset.
+   - What the jury sees: one eye's view, cropped to a 16:9 or square window, with a delay of a fraction of a second
+     to seconds, at reduced frame rate, shaking with every head movement of the wearer. Text that is comfortable in
+     the headset is small on the cast. It proves the lesson is live; it is a poor way to judge its beauty.
+   - Source: https://www.meta.com/help/quest/192719842695017/ and https://www.meta.com/help/quest/214966974548157/
+     (search extracts, pages not readable); https://www.androidcentral.com/gaming/virtual-reality/chromecasting-is-officially-back-on-meta-quest
+     and https://www.uploadvr.com/meta-removing-tv-casting-quest/ (search extracts);
+     https://developers.meta.com/horizon/documentation/native/android/ts-systemproperties/ ;
+     https://developers.meta.com/horizon/feedback/vr/investigations/890753777422306/ (search extract; all accessed
+     2026-12-03).
+   - Claim type: search extract / reported (everything about consumer casting); documented (capture defaults).
+
+2. Wired casting and recording with Meta's developer hub (documented, page updated 2026-11-05; the tool is now
+   called Meta VR Developer Hub, formerly Meta Quest Developer Hub).
+   - "Cast" gives "Quest-to-Desktop casting" to the computer with selectable aspect ratios (original 1:1, cropped
+     16:9, cinematic 16:9 - the last "may impact in-game performance"), over the ADB connection (USB, or ADB over
+     Wi-Fi on the same network). While casting it "turns off the proximity sensor automatically".
+   - Recording from the cast window: target bitrate, capture format (MAX = near-lossless, about 600 MB per minute of
+     VR), target frame rate ("could impact system performance"); application audio on or off; "Microphone audio is
+     not yet supported". Recording from Device Manager: MP4, limited to three minutes, default 1024p at 36 fps
+     (1:1), option 1080p at 36 fps (16:9), bitrate 5 Mbit/s (default) to 40 Mbit/s, single eye with audio or both
+     eyes without.
+   - Requires an ADB connection, hence Developer Mode on that headset. The same USB cable carries `adb reverse`
+     (Q3.8) and charge. Meta's capture guide notes the USB transfer step of the hub "is not compatible with Mac";
+     whether live casting in the hub works on the project's Mac must be tried (R7-DC-07).
+   - Source: https://developers.meta.com/horizon/documentation/unity/ts-mqdh-media/ (updated 2026-11-05);
+     https://developers.meta.com/horizon/resources/video-capture-mr-vr/ (updated 2025-06-27; accessed 2026-12-03).
+   - Claim type: documented.
+
+3. Recording inside the headset for the competition video (documented, Meta capture guide updated 2025-06-27 and
+   system properties page).
+   - In-headset recording through the Camera app: landscape 1920 x 1080 or portrait 1080 x 1920 at 36 fps (variable);
+     Meta's recommended settings for store videos are 20 Mbit/s and image stabilisation "Low". The headset's camera
+     settings offer aspect ratio, microphone audio, and under "More settings" frame rate, stabilisation and
+     compression quality (search extract of Meta's help page).
+   - Higher quality: the developer hub "for maximum quality" records 2160p at 60 fps (variable) and 40 Mbit/s, with
+     the warning that heavy apps "may see periodic frame drops" and should then use the in-headset settings.
+   - Low-level defaults behind this (settable with `adb shell setprop`, lost on reboot): capture at half the refresh
+     rate unless `debug.oculus.fullRateCapture` is 1; `debug.oculus.capture.width` / `height` 1024;
+     `debug.oculus.capture.bitrate` 5,000,000.
+   - Audio: in-headset recording includes application audio and optionally the microphone (search extract); the
+     hub's cast recording has application audio but no microphone. For a narrated submission video record the voice
+     separately and add it in editing.
+   - Practical rule (opinion): record the submission video from a headset that is NOT also casting, on a full
+     battery, one scene per clip; record the same scenes from the desktop presenter view as a clean second source
+     (stable camera, full resolution, no head shake); state in the video which shots are headset captures.
+   - Source: https://developers.meta.com/horizon/resources/video-capture-mr-vr/ ;
+     https://developers.meta.com/horizon/documentation/native/android/ts-systemproperties/ ;
+     https://www.meta.com/help/quest/2514032915451395/ (search extract; accessed 2026-12-03).
+   - Claim type: documented; search extract (menu names); opinion (the rule).
+
+4. A spectator view that does not load the headset.
+   - The app already runs on a desktop browser without WebXR (the emulator chunk loads only there). A "presenter"
+     mode of the same build - same scenes, mouse or keyboard to look and to step, a camera that is steadier and wider
+     than a head - shown from the laptop on the projector costs the headset nothing and works offline from the same
+     service-worker cache. It is not a mirror of the student's view: without a server there is no channel between
+     headset and laptop (a static site has none; WebRTC or WebSocket synchronisation would need signalling
+     infrastructure and is out of proportion for this project).
+   - Use in class (Variant B, station rotation): the teacher's screen shows the presenter view, stepped by the
+     teacher, while the group in headsets works; casting one student's headset is the optional extra.
+   - Use for the jury: presenter view on the projector for the explanation, the cast window next to it as proof of
+     the live headset, and the pre-recorded headset video ready in a browser tab if both live paths fail.
+   - Claim type: opinion (design), based on the code structure read 2026-12-03.
+
+5. Summary: what the jury sees in each case.
+
+| Method | Needs | Jury sees | Fails when |
+|---|---|---|---|
+| Cast to computer browser, HDMI to projector | Same Wi-Fi, same Meta account in Chrome/Edge, probably internet | One eye, live, delayed, lower frame rate | Client isolation, captive portal, account login prompt, no internet |
+| Cast to phone app | Same Wi-Fi, phone with the Meta Horizon app on the headset's account | The same, on a small screen (mirror the phone to a display by cable) | As above |
+| Developer hub cast over USB | Developer Mode, cable, the hub installed | One eye, live, good quality, selectable 16:9 | Cable pulled, tool not working on the laptop's OS |
+| Desktop presenter view | A laptop with the cached lesson | A steady, full-quality view of the same scenes, not the wearer's view | Almost never (no network, no headset involved) |
+| Pre-recorded headset video | A file on the laptop | The real headset view, edited | Never; but it is not live |
 
 ### Q6 A weak or hostile network
 
-(pending)
+- Answer (short): the first thing to break is not speed but access: a captive portal or a network that will not let
+  the headset on at all; then, for casting only, client isolation. Download time is a problem only when a whole
+  class downloads a large build at the same moment over a slow shared line. The shell build is small today (0.6 MB
+  of JavaScript, 154 kB compressed); the lesson must stay cached on the headsets so that the venue network is needed
+  for nothing.
+
+1. Download arithmetic. Time = size x 8 / line speed; no protocol overhead, no latency, the line used by nobody
+   else, and no compression assumed (worst case, see Q3.4). All figures are derived.
+
+| Build transferred | 1 Mbit/s, one headset | 5 Mbit/s, one headset | 5 Mbit/s shared by 15 headsets at once | 1 Mbit/s shared by 15 | 5 Mbit/s shared by 30 |
+|---|---|---|---|---|---|
+| 1 MB | 8 s | 1.6 s | 24 s | 2 min | 48 s |
+| 5 MB | 40 s | 8 s | 2 min | 10 min | 4 min |
+| 20 MB | 2 min 40 s | 32 s | 8 min | 40 min | 16 min |
+
+   Reading: a 20 MB build loaded by a class at the start of a 45-minute lesson on a weak line takes between a sixth
+   and nearly all of the lesson. Loaded the day before, it takes none of it.
+
+2. What the current build weighs (measured in this repository, `docs/reviews/qa-2026-12-03-T-001.md` and
+   `docs/agent/PERF_BUDGET.md`, production shell build of 2026-12-03): `index.bundle.js` 611,872 B (153,800 B gzip);
+   `emulator.chunk.js` 73,322 B (desktop only); controller models 4.28 MiB in total, of which the `generic-trigger`
+   fallback is 3.86 MiB and the Quest 3S profile (`meta-quest-touch-plus`) therefore about 0.42 MiB. A Quest 3S
+   today requests, in order: `/`, `index.bundle.js`, then after "enter VR" `profilesList.json`, `profile.json`,
+   `left.glb`, `right.glb` - about 1.05 MB uncompressed, about 0.6 MB if the JavaScript is gzip-compressed in
+   transit (derived: 153,800 B + about 0.44 MB of models, which do not compress much).
+   - Two consequences for the precache: (a) a naive "precache everything in `dist/`" quintuples the download to about
+     5.2 MB, almost all of it the `generic-trigger` models that a Quest 3S never requests - either exclude that
+     folder from the precache and let it be fetched on demand on other devices, or accept 3.86 MiB more; (b) those
+     GLB files may exceed Workbox's 2 MiB per-file default (Q1.6) and be skipped silently - set the limit knowingly.
+   - Lazy chunks: none on the headset path today. When scenes become lazy chunks, each is one more file the precache
+     must hold; their sizes are unknown until they exist. Budget suggestion (opinion): total headset precache at most
+     20 MB uncompressed, so that the worst cell of the table above stays under ten minutes on 5 Mbit/s.
+
+3. Captive portals. A school, hotel or conference network that shows a sign-in web page blocks every device until
+   someone completes the page on that device. On a headset that means doing it fifteen times in a virtual browser,
+   and sessions often expire. Meta's documentation of how the Quest handles captive portals was not found. A cached
+   lesson does not care; casting to a browser and Web Launch do. Claim type: opinion / general networking; not found
+   (Quest behaviour) - R7-DC-12.
+
+4. Client isolation (also "AP isolation", "guest mode"). Many guest networks forbid devices from talking to each
+   other. Effect: loading the lesson from the internet still works; casting to a phone or computer fails (Meta's
+   troubleshooting text says corporate networks "may not support casting", search extract), a laptop serving the
+   lesson on the LAN is unreachable, and ADB over Wi-Fi fails. USB is unaffected. Claim type: search extract +
+   general networking.
+
+5. Blocked ports and filters. The lesson needs only HTTPS on port 443 to `<account>.github.io`. A dev server on port
+   8081 may be blocked where 443 is not. School content filters may block `github.io` (it hosts arbitrary user
+   content) or link shorteners. Whether the school's network blocks `github.io` can only be found by opening the
+   URL there once - part of Checklist A. Claim type: opinion; to be measured on site.
+
+6. Mitigations, in order of value.
+
+| # | Mitigation | Removes | Cost | Still needs |
+|---|---|---|---|---|
+| 1 | Service-worker precache, loaded and verified on each headset before the day ("offline ready" + build id on the launch page) | All download time; the venue internet; captive portals; filters; Pages outages | One development task; minutes per headset once per release | The headset must still start a session offline (R7-DC-02) |
+| 2 | Own access point: a phone hotspot or a travel router carried to the venue | Unknown venue Wi-Fi, client isolation, captive portal (for casting and for a late update) | A phone with data, or a small router. For the jury demo the hotspot is enough: one headset and one laptop | Mobile data coverage in the room for the browser cast; a hotspot serves a class poorly (fifteen clients, data volume) |
+| 3 | USB cable: `adb reverse` + developer hub cast (one headset) | All wireless networking | Developer Mode, the cable, a rehearsal | The laptop |
+| 4 | Fully local server with a trusted certificate on a private router (Q3.8) | The internet for a whole class even on first load | A domain, certificates, router DNS, half a day | Rarely justified once #1 works |
+| 5 | Packaged app (Q2) | Nothing that #1 does not already remove; adds an icon | Packaging, signing, developer mode on every headset or a store review | Not recommended before the competition |
+
+   Claim type: opinion, built on Q1-Q5.
 
 ### Q7 Headset logistics for a session of 25-30 minutes
 
-(pending)
+- Answer (short): the documented battery life (about 2.5 hours) covers one lesson several times over, so the battery
+  is a scheduling question (how many classes per charge), not a per-lesson risk. The real interruptions are the
+  headset going to sleep when it is taken off, a boundary prompt at the first immersive session, a pending system
+  update, and controllers that have gone to sleep or have flat batteries. Almost everything here comes from Meta's
+  consumer help pages, which could not be read: treat each item as "search extract" and confirm it on a headset once.
+
+1. Battery.
+   - Documented: Meta's device comparison lists the Quest 3S at "~2.5 hours" (Quest 3: "~2 hours"); the store page's
+     disclaimer says battery life depends on settings, usage, battery age and wireless conditions (search extract).
+     Press reviews report about 2 to 2.5 hours in games. The 4,324 mAh capacity appears in third-party
+     specification tables only.
+   - Not found: any figure for a WebXR session in the Browser, for casting, or for the drain of a headset left awake
+     on a desk. Derived planning rule: if 2.5 hours held for this lesson, a 27-minute VR part would use roughly a
+     fifth of a charge (27 / 150 = 18 %), so four classes in a row would be the practical limit without charging
+     in between; with casting or recording assume fewer. Measure once: battery percentage before and after a full
+     run of the lesson (R7-DC-13).
+   - Source: https://developers.meta.com/horizon/essentials/compare-devices (page dated 2026-10-23);
+     https://www.meta.com/quest/quest-3s/ (search extract); https://www.androidcentral.com/gaming/virtual-reality/meta-quest-3s-battery-life-how-long
+     (search extract; accessed 2026-12-03).
+   - Claim type: documented (2.5 h); reported (reviews); derived (the planning rule).
+
+2. Charging while in use. No Meta statement was found (the health-and-safety page for the Quest 3S returned only its
+   title). In practice a USB-C cable to a charger or a battery pack is the ordinary way to extend a session, and the
+   jury-demo cable of Q3.8 charges the headset as a side effect. For a class of seated students a cable to every
+   chair is a trip hazard; charge between classes instead. Claim type: not found; opinion.
+
+3. Sleep and the proximity sensor.
+   - Reported (third-party guides and forum threads; Meta's page "Power off or put your Meta Quest to sleep" not
+     readable): the headset turns its display off and goes to sleep a short time after the proximity sensor between
+     the lenses stops detecting a face; the default delay is reported as 15 seconds, with longer choices in Settings
+     (sources disagree on the list: "15 seconds, 1, 2, 3 minutes" in one vendor guide, "up to 4 hours" in forum
+     posts). Device-management tools can disable sleep; Meta's developer hub turns the proximity sensor off while it
+     is casting (documented, Q5.2).
+   - Effect on a WebXR session: a Meta staff reply in the developer forum said the Browser would fire the session's
+     `visibilitychange` event when the headset is taken off; a developer in the same thread measured that the event
+     arrived only when the headset went to sleep, about 10 seconds later. Whether the session then survives
+     (`hidden`, then `visible` again) or ends, and after how long, is not documented. Other threads report sessions
+     that cannot be re-entered without restarting the Browser (three.js forum, pointer).
+   - What the app must do regardless (requirement for `xr-interaction-engineer`): treat `visibilitychange` to
+     `hidden` as a pause (stop simulation time, audio and timers; nothing may "complete" while hidden); treat `end`
+     as a normal event and show the launch button again with the lesson step preserved; never depend on the session
+     surviving a doff. The existing checks DC-007 and DC-008 cover the menu button; the doff case is new (R7-DC-14).
+   - Classroom rule that follows (opinion): tell students to keep the headset on during the short "eyes closed"
+     rest, or to lift it only briefly; set the sleep delay to the longest value on school headsets if the setting
+     exists; expect that a student who takes the headset off for a minute will have to press the lesson button again.
+   - Source: https://communityforums.atmeta.com/discussions/WebXRDevelopment/user-presence-detection/1248121
+     (search extract); https://help.managexr.com/en/articles/6647855-managing-sleep-settings (search extract);
+     https://developer.mozilla.org/en-US/docs/Web/API/XRSession/visibilitychange_event ;
+     https://discourse.threejs.org/t/83559 (pointer; all accessed 2026-12-03).
+   - Claim type: reported; opinion.
+
+4. System and app updates.
+   - Search extract of Meta's help page "How to update the software on your Meta Quest": the headset updates
+     "automatically when it's charged, turned on and connected to Wi-Fi", and a setting "Automatically power headset
+     to update" (Settings -> General or System -> Software Update) lets it wake itself to install. A vendor guide
+     states that a headset that is off or asleep does not update. No documented switch that forbids system updates on
+     a consumer headset was found.
+   - Risk: a headset that downloads or installs an update during class, or shows new first-run dialogs after one
+     (the Browser itself is updated as an app - 157.0 followed 156.0 by five days in November 2026).
+   - Practice (opinion, from the documented behaviour): update all headsets deliberately two or three days before
+     (charged, awake, on Wi-Fi, check "Software Update" by hand), then run the lesson once on each afterwards; do not
+     update in the last 24 hours; on the day keep the headsets off the internet if the lesson is cached (which also
+     prevents any update from starting).
+   - Source: https://www.meta.com/help/quest/540602136930952/ (search extract, not readable);
+     https://help.arborxr.com/en/articles/8888416-how-to-update-horizon-os-on-your-meta-quest (search extract);
+     https://developers.meta.com/horizon/release-notes/web/ (accessed 2026-12-03).
+
+5. Boundary. Search extract of Meta's help page "Set up your boundary": Stationary mode creates a default boundary of
+   "1 metre by 1 metre" centred on the user; the first time an immersive app starts the user is prompted to create a
+   boundary (Stationary or Roomscale); it can be changed from Quick controls -> Boundary. Reported problems: the
+   headset asking again after it was taken off, in a new room, or in poor light (forum threads). For a class: choose
+   Stationary on every headset in the actual classroom during preparation, seat students an arm's length apart, and
+   expect a re-prompt whenever a headset is used in a new room (the jury venue). Turning the boundary off entirely is
+   a Developer Mode option (reported, not confirmed here). Whether a WebXR session in the Browser triggers the prompt
+   in the same way as a native app: R7-DC-15.
+   Source: https://www.meta.com/help/quest/463504908043519/ (search extract, not readable; accessed 2026-12-03).
+
+6. Accounts and ages.
+   - Search extract of Meta's pages: "Everyone who uses a Meta Quest headset should have their own Meta Account
+     that's meant for their age"; ages 10-12 need a parent-managed account set up by a parent or guardian; 13+ use
+     their own account; the minimum age is 10 and "may vary by country"; Meta may ask a 13+ user to confirm age by
+     ID or card; "children's use of Meta Quest should always be supervised by an adult" (Quest 3S safety page).
+   - Each headset must be set up with a Meta account before first use (the set-up needs the Meta Horizon phone app).
+     Whether one teacher account may be used on fifteen headsets, and whether a headset may be shared by a class
+     under the owner's account, is a terms-of-use question that the pages found do not answer; several accounts per
+     headset are supported (reported), a per-account limit of headsets was not found.
+   - What matters for this lesson: the lesson is a web page; it asks for no Meta sign-in and no student account. The
+     students (13-15, grade 8-9) are above Meta's minimum age. A school-owned headset signed in to a school or
+     teacher account and used under adult supervision is the common classroom practice, but the owner should know it
+     is not the "one account per person" model Meta describes. This is flagged as an owner decision, not solved here.
+   - Source: https://www.meta.com/help/quest/734738691458324/ ; https://www.meta.com/quest/parent-info/ ;
+     https://www.meta.com/legal/quest/health-and-safety-warnings/quest-3s/ (all search extracts, pages not readable;
+     accessed 2026-12-03). Claim type: search extract.
+
+7. Controllers. The Quest 3S Touch Plus controllers take one AA battery each (general knowledge of the product, no
+   page read - treat as reported). Forum reports describe controllers going to sleep after short idle periods after
+   some software updates. Practice: spare AA batteries in the class box; a "controllers awake and tracked" check in
+   the lesson's first screen (both rays visible - DC-003 / DC-009 already test this); wrist straps on. Whether hand
+   tracking takes over when a controller is asleep is DC-009.
+
+8. Hygiene. Search extract of Meta's help and safety pages: clean the headset body and straps with "non-alcohol,
+   non-abrasive antibacterial wipes", excluding the front and the lenses; "Do not use alcohol"; lenses with a dry
+   microfibre cloth only (third-party guides). For shared class use: wipe the facial interface and straps between
+   students, let it dry, never spray; a student with an eye or skin infection does not share a headset (Meta's
+   safety text on contagious conditions could not be read - general practice). Disposable face covers are an option,
+   not documented by Meta.
+   Source: https://www.meta.com/help/quest/467048561217367/ ; https://www.meta.com/quest/safety-center/quest-3/
+   (search extracts, not readable; accessed 2026-12-03).
+
+9. Session length. Meta's safety pages advise regular breaks and adult monitoring of children's time in the headset;
+   the specific interval in the "Session Length and Breaks" section could not be read. The lesson's 27 minutes with
+   a rest near minute 15 is R4's subject; nothing found here contradicts it.
 
 ### Q8 Privacy and data
 
-(pending)
+- Answer (short): the simplest compliant design is also the best for a competition entry: the lesson collects
+  nothing. No accounts, no analytics, no third-party requests, no names; progress stays in the page's memory or in
+  `localStorage` on the school's headset and contains nothing that identifies a student. Then there is no personal
+  data to protect and nothing for a school to sign. Anything beyond that (names in a "medic's log", a teacher
+  dashboard, usage statistics) turns the project into a data controller under Mongolian law and should be an explicit
+  owner decision.
+
+1. What a static page can and cannot collect.
+   - By construction the production build makes no request outside its own folder (`docs/agent/DELIVERY.md`; QA
+     review of 2026-12-03 recorded zero external requests). A static site on GitHub Pages has no server-side code of
+     its own, so the application cannot store anything about a visitor on a server. It could still SEND data
+     elsewhere if someone added an analytics script, a font CDN or an error-reporting service: each of those is a
+     third-party request carrying the IP address and a user agent, and each would also break offline use and the
+     opaque-response rule of Q1.7c. Rule: no third-party request, enforced by the existing headless network check.
+   - What third parties see regardless of the app: GitHub, as the host, receives the usual web-server information for
+     each download (IP address, time, user agent) under its own privacy statement (not read for this report); Meta's
+     Browser collects "the domain name of each website visited", not the full URL, "disassociated from your
+     account", plus usage statistics and crash reports (Browser Privacy Notice, effective 2025-08-15). Neither is
+     under the project's control; both are properties of using a Quest and a public host, and a cached lesson with
+     the headset offline sends nothing at all during class.
+   - WebXR itself exposes head and controller poses to the page; the lesson uses them to render and must not record
+     or transmit them. The lesson requests no camera, microphone, hand-mesh, room-scan or location permission.
+   - Source: https://www.meta.com/legal/quest/browser-privacy-notice/ (effective 2025-08-15, accessed 2026-12-03).
+   - Claim type: documented (Meta's notice); measured in this repository (no external requests); opinion (the rule).
+
+2. Acceptable local storage (opinion, derived from the above).
+   - Acceptable: `localStorage` (5 MiB per origin by specification, per MDN) for the last completed step, chosen
+     route (A / short), comfort settings (vignette, seated height), and per-run counters shown in the debrief
+     (cells classified, prediction right or wrong, rescue time). No name, no class, no free text. Keys carry a
+     project prefix because the origin is shared with the sibling lesson (Q1.7b).
+   - Shared-headset rule: the next student must not inherit or see the previous student's results. "New student"
+     (clear progress) must be one press on the launch page, and the debrief data should expire by itself (for
+     example when a new run starts or after the lesson ends).
+   - The "medic's log visible to the teacher" in the concept (`docs/CONCEPT.md` section 4): without a server the
+     teacher can see it only on the headset or its cast. A design that sends results from fifteen headsets to a
+     teacher's screen needs a server and would process pupils' performance data: out of scope for a static site and a
+     privacy decision. Recommended: the log is shown in the headset at the end and copied by the student onto the
+     paper worksheet.
+   - Recording and casting: a cast or a recorded video of a student's headset view contains no image of the student,
+     but a classroom video for the competition does. Filming identifiable pupils needs the school's and parents'
+     permission under the school's own rules; this is outside the app but inside the project.
+
+3. Mongolian and general rules found.
+   - Mongolia: the Law on Personal Data Protection was adopted on 2021-12-17 and has been in force since 2022-05-01.
+     As summarised by a law-firm reference (page modified 2026-03-20): personal data includes "any other information
+     that can be used to directly or indirectly identify a natural person"; the "data owner" is the individual "or
+     his / her legal representative"; a controller "must obtain digital / electronic or written permission" from the
+     data owner; sensitive data (health, biometric, genetic and others) may be processed only in listed cases;
+     oversight is shared by the National Human Rights Commission and the ministry responsible for digital
+     development. The summary also mentions a requirement that processing servers be located in Mongolia in the
+     context of information-security requirements.
+   - Not found: the text of the provisions on children (who consents for a 13-15-year-old), read in the law itself.
+     The English translation on `legalinfo.mn` and an unofficial translation in PDF form were located but could not
+     be read by this agent's tools. Any rule of the Ministry of Education or of the school network on pupils' data or
+     on VR use in class: not searched in Mongolian, not found in English.
+   - General reference points (not binding in Mongolia, useful as a design standard): collect nothing by default;
+     no profiling or advertising identifiers for children; local-only storage; a one-paragraph plain-language
+     statement in the teacher guide of what the lesson stores and where.
+   - Consequence: a lesson that stores only anonymous progress on the headset processes no personal data in the
+     sense quoted above, so no consent form is triggered by the app itself. That reading is this agent's inference,
+     not legal advice; the owner should confirm it with the school if the entry is judged on compliance.
+   - Source: https://www.dlapiperdataprotection.com/index.html?c=MN&t=law (modified 2026-03-20);
+     https://legalinfo.mn/en/edtl/16532053734461 (located, content not read);
+     https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria (5 MiB Web
+     Storage limit; all accessed 2026-12-03).
+   - Claim type: documented by a secondary legal summary (the law's content); not found (children's provisions,
+     ministry rules); opinion (the consequence).
 
 ### Q9 Release hygiene
 
-(pending)
+- Answer (short): three small things make a release knowable and reversible. (1) A build id generated at build time
+  (date + short commit hash) that is shown on the launch page, readable in the cast, and written into a tiny
+  `version.json`. (2) Content-hashed file names for everything except `index.html`, `sw.js` and `version.json`.
+  (3) A smoke test that fetches the live `version.json` and loads the live page headlessly after every deploy.
+  Rollback is "merge the revert and let the same workflow deploy", or re-running the previous successful run.
+
+1. Knowing which build a headset runs.
+   - Today's file names are fixed (`index.bundle.js`, `[name].chunk.js`, `webpack.config.cjs` read 2026-12-03) and no
+     version is shown anywhere. With Pages' 10-minute cache lifetime (Q3.2) and a service worker in front (Q1.7a),
+     "I reloaded" does not prove "I run the new build".
+   - Build id: inject with the existing `DefinePlugin` (for example `__BUILD__ = '2026-12-03.1 fa7304b'`, from the
+     date and `git rev-parse --short HEAD` at build time) and render it small on the launch page and in the
+     in-headset menu, in digits and Latin letters that survive a blurry cast. Emit the same string as
+     `version.json`. The service worker cache name and the "offline ready" indicator use the same id, so a teacher
+     can compare fifteen headsets at a glance: same id, all "ready".
+   - Content hashes: webpack documents `[contenthash]` as "a unique hash based on the content of an asset"; the
+     sibling report recommends `'[name].[contenthash:8].js'` for production (its Q1). With hashed names an old
+     `index.html` always refers to files that match it, Workbox can treat hashed URLs as immutable (`revision: null`,
+     `dontCacheBustURLsMatching`), and a stale HTTP cache cannot mix two builds. Files that must keep stable names:
+     `index.html`, `sw.js`, `version.json`, `manifest.webmanifest`, `404.html`, and the controller-profile folder
+     (three.js builds those URLs itself from `profilesList.json`); the precache manifest gives each of those a
+     revision hash.
+   - One trap: dev tools and audits that refer to `index.bundle.js` by name (`tools/`, QA scripts) must read the name
+     from `index.html` or the webpack stats instead. Owner: `quest-render-engineer` with `qa-verifier`.
+   - Source: https://webpack.js.org/guides/caching/ (accessed 2026-12-03);
+     `../VRbioMicroscopeDev/docs/research/R7-build-delivery.md` Q1.
+   - Claim type: documented (webpack); opinion (the scheme).
+
+2. Rollback on Pages.
+   - Pages keeps no selectable history of deployments in its settings; the site is whatever the last successful
+     deployment published (inference from the deployment model; no "roll back" control is described in the pages
+     read).
+   - Two documented ways back: (a) revert on `main` (the owner merges a revert pull request) and let `deploy.yml`
+     build and publish the previous code - reproducible because `npm ci` installs from the lock file; (b) re-run the
+     last good workflow run from the Actions tab: a run can be re-run "up to 30 days after its initial run" and the
+     re-run uses "the same GITHUB_SHA ... and GITHUB_REF" as the original, so it rebuilds and redeploys that commit.
+     Whether the `github-pages` environment accepts a re-run of an older run when a newer deployment exists was not
+     found - try it once in a rehearsal (E-R7-04).
+   - What rollback does NOT undo: headsets that already cached the bad build keep it until they load the page again
+     online, twice (Q1.7a). So the rule is the reverse of the usual one: after the headsets are prepared and
+     verified, FREEZE. No release between "headsets prepared" and the end of the event, unless every headset is
+     prepared again.
+   - Tag every release (`v0.3.0` on the merge commit) so "the build the jury saw" can be rebuilt later.
+   - Source: https://docs.github.com/en/actions/managing-workflow-runs-and-deployments/managing-workflow-runs/re-running-workflows-and-jobs
+     (accessed 2026-12-03). Claim type: documented (re-run); inference (no history); opinion (freeze rule).
+
+3. Smoke test of the live URL (for `qa-verifier`; nothing here is built yet).
+   - After `deploy-pages`, a workflow step (or `tools/` script run by hand) that: fetches `version.json` with a
+     cache-busting query and compares it with the commit just built, retrying for up to ten minutes (the cache
+     lifetime); fetches `index.html`, every file the precache manifest lists, and `sw.js`, and requires HTTP 200 and
+     the expected content type for each (a 404 page served as JavaScript is the classic failure); then loads the
+     page in headless Chrome with the existing `tools/shot.sh` flow against the live URL and requires `[SHOT_READY]`,
+     zero console errors and zero requests to other origins (this already exists for the local build -
+     `docs/agent/DELIVERY.md`, "After the first release").
+   - The service worker itself can be exercised headlessly: load once, wait for `navigator.serviceWorker.ready`, set
+     the browser offline through the DevTools protocol, reload, require `[SHOT_READY]`. That proves the precache list
+     is complete on desktop Chrome; it does not prove the Quest Browser (R7-DC-01..03).
+   - Also record the response headers once per file type (E-R7-02) and the time from merge to visible (E-R7-03).
+   - Claim type: opinion (test design) on documented behaviour.
+
+4. Existing workflow, points to settle before the first real release (observations, not changes): `cancel-in-progress:
+   true` versus GitHub's starter workflow, which sets `false` with the comment "do NOT cancel in-progress runs as we
+   want to allow these production deployments to complete"; no environment protection rule yet (GitHub recommends
+   restricting the `github-pages` environment to the default branch); `actions/deploy-pages@v4` where the current
+   starter workflow uses `@v5`, and no `actions/configure-pages` step (the starter has one). Source:
+   https://raw.githubusercontent.com/actions/starter-workflows/main/pages/static.yml (accessed 2026-12-03).
+   Claim type: documented (the starter workflow); opinion (that they matter).
+
+The demo checklist is Checklist B below.
 
 ## Checklists
 
