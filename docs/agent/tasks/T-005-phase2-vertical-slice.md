@@ -65,6 +65,11 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
 
 ## Notes for the next agent
 
+- EDITS QUEUED FOR lesson-designer (apply after the 2C hand-backs; collect here):
+  - sim 25c3252: `flow.update(delta, camPos, camDir)` (gaze in the flow group's frame); `flow.assist.arm(true)` when the
+    S1-04 caption opens, `arm(false)` on scan / skip / leave; optional `findCell('white')` prefers
+    `flow.population.assist`. qa: add `auditWhiteAssist` to audit.sh. Lane checksum changed (P100 seed 324dfcf6).
+
 - PAUSED BY THE OWNER (2026-12-03 22:41 +0800). Step 2 is HALF DONE, committed as wip a0d9791 (check.sh GREEN; the scene code is not wired
   into src/index.js, so it is in no bundle and has never run). Resume with lesson-designer (opus), CONTINUE step 2:
   1. src/scenes/world0.js: move the heart behind the panel shell, to about (0, 1.34, -1.6) (at -1.15 it pokes through
