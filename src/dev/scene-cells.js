@@ -47,6 +47,8 @@ const VIEWS = ['lineup', 'wall', 'shell', 'picture'];
 const TIER_BY_K = { 1: 'p100', 0.5: 'p50', 0.25: 'p25' };
 const LINEUP_DISTANCE = 0.85;
 const PAGE_RADIUS = 1.25;
+/** World window W of UI_RULES (yaw, elevation in degrees). */
+const WINDOW_BAND = { yaw: 21, pitchMin: -3, pitchMax: 17 };
 
 function deg(d) {
 	return (d * Math.PI) / 180;
@@ -549,10 +551,25 @@ export function startDevScene(globals, frameHooks, options) {
 			`seat hole: ${seatHole.gaps} gap rays, ${seatHole.wallInsideCockpit} rays see the wall inside the cockpit`,
 		);
 	const sight = {
-		fromE: shellSightLines(shell.rows),
-		fromE_movedForward15cm: shellSightLines(shell.rows, [0, 0, -0.15]),
-		fromE_movedRight15cm: shellSightLines(shell.rows, [0.15, 0, 0]),
-		fromE_movedUp15cm: shellSightLines(shell.rows, [0, 0.15, 0]),
+		// A-17 in the world window (yaw +/-21, elevation -3 to +17), on the
+		// rows drawn in the world (outside the cockpit), from E and from E
+		// moved 0.15 m in six directions.
+		window: Object.fromEntries(
+			[
+				['E', [0, 0, 0]],
+				['right15', [0.15, 0, 0]],
+				['left15', [-0.15, 0, 0]],
+				['up15', [0, 0.15, 0]],
+				['down15', [0, -0.15, 0]],
+				['forward15', [0, 0, -0.15]],
+				['back15', [0, 0, 0.15]],
+			].map(([k, o]) => [
+				k,
+				shellSightLines(shell.drawnRows, o, WINDOW_BAND, [42, 20]),
+			]),
+		),
+		// The picture's band (140 x 52), all rows (the picture has no cockpit).
+		pictureBandAllRows: shellSightLines(shell.rows),
 	};
 	const textureList = [
 		...wall.textures,

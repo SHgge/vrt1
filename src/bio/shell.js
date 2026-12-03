@@ -30,6 +30,7 @@ import { proxyReach, proxySpheres } from './shell-layout.js';
 import { BIO_SHARED } from './lighting.js';
 import { createCellMaterial } from './cell-material.js';
 import { createCellMesh } from './cells.js';
+import { hiddenByCockpit } from '../core/cockpit-volume.js';
 import { seededRandom } from './noise.js';
 import table from './shell-table.json';
 
@@ -50,6 +51,16 @@ function tableRows() {
 		index: table.index[i],
 		kind: i < rbc ? 'rbc' : i < rbc + platelet ? 'platelet' : 'leuko',
 	}));
+	// Rows inside the cockpit (tub below the sill line, the deck wells beside
+	// the seat, touching the rim) are not drawn in the world: the cockpit
+	// stands there (src/core/cockpit-volume.js).
+	for (const r of rows)
+		r.hidden = hiddenByCockpit(
+			r.p[0],
+			r.p[1],
+			r.p[2],
+			proxyReach(r.kind, r.index),
+		);
 	return rows;
 }
 
@@ -106,10 +117,14 @@ function createPackedCellTexture(size = 256, seed = 3) {
 export function createTrueDensityShell(options) {
 	const t0 = performance.now();
 	const rows = tableRows();
-	const byKind = (k) => rows.filter((r) => r.kind === k);
-	const rbc = byKind('rbc');
-	const platelets = byKind('platelet');
-	const leukos = byKind('leuko');
+	// Per kind: the rows that are drawn (near to far), then the rows inside
+	// the cockpit. Each mesh's `count` covers the drawn rows only; the boot
+	// picture (no cockpit in it) draws them all (`setCockpitCut(false)`).
+	const visible = (k) => rows.filter((r) => r.kind === k && !r.hidden);
+	const hidden = (k) => rows.filter((r) => r.kind === k && r.hidden);
+	const rbcVisible = visible('rbc');
+	const platelets = [...visible('platelet'), ...hidden('platelet')];
+	const leukos = [...visible('leuko'), ...hidden('leuko')];
 	const group = new THREE.Group();
 	group.name = 'Cell_Shell';
 	group.userData.exaggeration = 'true-density'; // the one view NOT thinned
@@ -163,22 +178,45 @@ export function createTrueDensityShell(options) {
 			'Cell_Shell_RBC_Full',
 			'rbc',
 			'full',
-			rbc.slice(0, FRONT_FULL),
+			rbcVisible.slice(0, FRONT_FULL),
 			10,
 		),
 		rbcMedium: make(
 			'Cell_Shell_RBC_Medium',
 			'rbc',
 			'medium',
-			rbc.slice(FRONT_FULL),
+			[...rbcVisible.slice(FRONT_FULL), ...hidden('rbc')],
 			30,
 		),
 		platelet: make('Cell_Shell_Platelet', 'platelet', 'scan', platelets, 31),
-		leuko: make('Cell_Shell_Leuko', 'leuko', 'detailed', leukos, 32, [
-			'neutrophil',
-			'lymphocyte',
-		]),
+		leuko: make(
+			'Cell_Shell_Leuko',
+			'leuko',
+			'detailed',
+			leukos,
+			32,
+			// the type follows the generator index, as the collision proxy does
+			leukos.map((r) => (r.index % 2 ? 'lymphocyte' : 'neutrophil')),
+		),
 	};
+	const drawnCounts = {
+		rbcFull: meshes.rbcFull.count,
+		rbcMedium: rbcVisible.length - meshes.rbcFull.count,
+		platelet: visible('platelet').length,
+		leuko: visible('leuko').length,
+	};
+	const allCounts = {
+		rbcFull: meshes.rbcFull.count,
+		rbcMedium: meshes.rbcMedium.count,
+		platelet: platelets.length,
+		leuko: leukos.length,
+	};
+	/** true: only the rows outside the cockpit (the world); false: all. */
+	const setCockpitCut = (cut) => {
+		const c = cut ? drawnCounts : allCounts;
+		for (const key of Object.keys(c)) meshes[key].count = c[key];
+	};
+	setCockpitCut(true);
 	const backdropTexture = createPackedCellTexture();
 	const backdropMaterial = new THREE.MeshBasicMaterial({
 		name: 'Bio_ShellBackdrop',
@@ -207,13 +245,23 @@ export function createTrueDensityShell(options) {
 		group,
 		meshes,
 		rows,
+		/** The rows drawn in the world (outside the cockpit). */
+		drawnRows: rows.filter((r) => !r.hidden),
+		setCockpitCut,
 		textures: [backdropTexture],
 		stats: {
-			counts: {
-				...table.counts,
-				rbcFull: meshes.rbcFull.count,
-				rbcMedium: meshes.rbcMedium.count,
-			},
+			tableCounts: table.counts,
+			drawn: { ...drawnCounts },
+			hiddenByCockpit: rows.reduce(
+				(acc, r) => {
+					if (r.hidden) {
+						acc.total++;
+						acc[r.hidden] = (acc[r.hidden] || 0) + 1;
+					}
+					return acc;
+				},
+				{ total: 0 },
+			),
 			trianglesPerEye: triangles,
 			draws: 5,
 			layoutStats: table.stats,
@@ -225,8 +273,9 @@ export function createTrueDensityShell(options) {
 /**
  * Sight-line check of E.3 / audit A-17 on the collision proxies: from
  * `origin` (relative to E), the share of directions inside the band that
- * end on a cell within the shell. Returns { share, rays, meanFirstHit,
- * meanHitCellCentre }.
+ * end on a cell within the shell. `band` is { yaw, pitch } (symmetric)
+ * or { yaw, pitchMin, pitchMax } in degrees. Returns { share, rays,
+ * meanFirstHit, meanHitCellCentre }.
  */
 export function shellSightLines(
 	rows,
@@ -256,8 +305,9 @@ export function shellSightLines(
 	for (let j = 0; j < steps[1]; j++)
 		for (let i = 0; i < steps[0]; i++) {
 			const yaw = (((i + 0.5) / steps[0]) * 2 - 1) * band.yaw * (Math.PI / 180);
-			const pitch =
-				(((j + 0.5) / steps[1]) * 2 - 1) * band.pitch * (Math.PI / 180);
+			const p0 = band.pitchMin !== undefined ? band.pitchMin : -band.pitch;
+			const p1 = band.pitchMax !== undefined ? band.pitchMax : band.pitch;
+			const pitch = (p0 + ((j + 0.5) / steps[1]) * (p1 - p0)) * (Math.PI / 180);
 			const d = [
 				Math.sin(yaw) * Math.cos(pitch),
 				Math.sin(pitch),
@@ -378,6 +428,8 @@ export function renderShellPicture(renderer, shell, eye, o = {}) {
 	const wasVisible = shell.group.visible;
 	tmp.add(shell.group);
 	shell.group.visible = true;
+	// The picture has no cockpit in it: draw every row of the table.
+	if (shell.setCockpitCut) shell.setCockpitCut(false);
 	const head = BIO_SHARED.uHeadPos.value.clone();
 	BIO_SHARED.uHeadPos.value.copy(eye);
 
@@ -439,6 +491,7 @@ export function renderShellPicture(renderer, shell, eye, o = {}) {
 	if (parent) parent.add(shell.group);
 	else tmp.remove(shell.group);
 	shell.group.visible = wasVisible;
+	if (shell.setCockpitCut) shell.setCockpitCut(true);
 	BIO_SHARED.uHeadPos.value.copy(head);
 	cubeTarget.dispose();
 	target.dispose();
