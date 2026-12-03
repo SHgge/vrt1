@@ -1,16 +1,16 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 16:53 +0800 | HEAD at update: 66681ca (+ this commit) | Branch: dev
+Updated: 2026-12-03 16:56 +0800 | HEAD at update: 52064b5 (+ this commit) | Branch: dev
 
 ## Now
 
 Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Waves A, B and C DONE; last follow-up round running.
-Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (step 5: headset results into PERF_BUDGET),
+Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (steps 1-5 DONE; only DC-020 on the headset is left),
 T-004-phase1-content-lock-wave-b.md (step 9 DONE; step 10: follow-ups, consistency pass, GATE 1 summary, STOP).
+PERF_BUDGET G.0a (52064b5): P100 provisional, P50 the default until DC-020 stage A7 holds validly; draws 140 / 100;
+S1-07 picture form until DC-020; session warm-up E.3 step 7. Sweep fixes 341b1f0 (emulator-checked only).
 Delegated/background (all Opus: Fable agents are out of quota until 2026-12-09). If one is not running and its file is
 half done: relaunch the owner agent (model opus) and tell it to CONTINUE its file; the briefs' defaults are in T-004 step 9.
-- quest-render-engineer: PERF_BUDGET with the sweep (tier, draw limit, S1-07 form, in-session compile, re-run DC-020?);
-  may also touch src/dev/sweep.js (commit only after a green tools/check.sh).
 - biomedical-content-expert: SCRIPT / GLOSSARY / FACTS (QA re-check M-1, M-2, m-1..m-11, LA buttons, F-164).
 - xr-interaction-engineer: UI_RULES (15.2 px/deg, calm panel, caption button rule, glyph set, strip texture size).
 - lesson-designer: SCENES (m-9 "healthy", route variants, jury RC-15 warning, S5-02, stale times, nearer forms).
@@ -27,17 +27,17 @@ half done: relaunch the owner agent (model opus) and tell it to CONTINUE its fil
 ## Next (ordered)
 
 1. As each agent hands back: check its summary, commit its file, route its asks (to the consistency pass if small).
-2. PERF_BUDGET back: tick T-003 step 5; if DC-020 is needed, give the owner the exact instruction (Mongolian).
+2. DC-020 (owner, optional before GATE 1): when reports arrive, quest-render-engineer reads them and flips D.5 if A7 holds.
 3. All back: one consistency pass by qa-verifier over FACTS / GLOSSARY / SCRIPT / SCENES / UI_RULES / ART_BIBLE / S1 /
    PERF_BUDGET / SOUND_LIST, plus `src/dev/audit.js` allowed characters (UI-37) and the PERF E.7 cut order quote.
-4. T-004 step 10: BACKLOG / DECISIONS sync (the defaults above as D-011), CONCEPT.md/.mn.md numbers, GATE 1 summary
+4. T-004 step 10: BACKLOG / DECISIONS sync (today's defaults as D-011), CONCEPT.md/.mn.md numbers, GATE 1 summary
    (R5 "What we may say to a jury"); STOP and present GATE 1 to the owner.
 
 ## Waiting on user
 
 - Nothing blocks the work. D-008: do NOT ask the owner non-blocking questions - take the default, record it, continue.
   Ask only for: git push, main, discarding work, the gates.
-- Optional for the owner: Pages source + main protection (DELIVERY.md 5-6b); DC-015 / DC-017; maybe DC-020.
+- Owner told DC-020 (16:56). Optional: Pages source + main protection (DELIVERY.md 5-6b); DC-015 / DC-017.
 
 ## Do not
 

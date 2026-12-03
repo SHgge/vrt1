@@ -45,7 +45,7 @@ must hand its numbers to the Mac by itself.
 - [x] 5 Results from the headset copied into PERF_BUDGET.md by quest-render-engineer (G.0a: P100 provisional, P50 the
       default until DC-020; draws 140 / 100; c_hero 0.571 us; S1-07 picture form; E.3 step 7 session warm-up). Sweep
       defects S-1 (viewport not restored after C5) and S-2 (knee from an invalid stage) fixed in sweep.js; forward target
-      ring and pose wait added; device-report.sh treats invalid stages as neither hold nor fail. Main session 16:58:
+      ring and pose wait added; device-report.sh treats invalid stages as neither hold nor fail. Main session 16:54:
       check.sh GREEN; `shot.sh --timeout 120000 xr dev=sweep only=tiers` OK (A3/A5/A7 valid, HOLD, programs 16), PNG
       read. Emulator only; DC-020 queued for the headset — commit: see `feat(dev): sweep fixes`
 
