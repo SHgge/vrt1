@@ -29,17 +29,19 @@ import * as THREE from 'three';
 import {
 	checkWarmState,
 	getInputSourceLog,
+	getSessionStartedAt,
 	getWarmReport,
 	isSessionWarm,
 } from '../render/warmup.js';
 import { createCpuTimer, heapUsed } from './probes.js';
 import { getTier, setTier } from '../render/tier.js';
+import { measureResident, texturesByGlObject } from '../render/ledger.js';
 
 import { BUDGET } from '../render/budget.js';
 import { frameRateResult } from '../render/rate.js';
 import { getFoveation } from '../render/foveation.js';
 import { getGovernorState } from '../render/governor.js';
-import { measureResident } from '../render/ledger.js';
+import { worldFadePhase } from '../core/fade.js';
 
 const DEFAULT_SECS = 20;
 const DEFAULT_SETTLE_S = 3;
@@ -67,6 +69,32 @@ const totalCount = new Float64Array(5);
 const maxCount = new Float64Array(5);
 let counting = false;
 
+/** What the window's draws actually used (PERF_BUDGET D.3 "in use"):
+ *  every program passed to useProgram and every texture bound. Set.add of
+ *  an object already in the set allocates nothing. */
+const programsUsed = new Set();
+const texturesBound = new Set();
+/** Texture bound per unit (uploads go to the active unit's binding). */
+const MAX_UNITS = 64;
+const boundPerUnit = new Array(MAX_UNITS).fill(null);
+let activeUnit = 0;
+let unit0 = 0;
+
+/** Upload events of the window (UI-39 / E.5 rules 6-7): preallocated ring;
+ *  each event: frame index, ms into the window, bytes, the GL texture, and
+ *  whether the frame was a forbidden one (fade start, governor step). */
+const EVENT_MAX = 64;
+const eventFrame = new Float64Array(EVENT_MAX);
+const eventMs = new Float64Array(EVENT_MAX);
+const eventBytes = new Float64Array(EVENT_MAX);
+const eventForbidden = new Uint8Array(EVENT_MAX);
+const eventTexture = new Array(EVENT_MAX).fill(null);
+let eventCount = 0;
+/** Uploads pending in this frame (moved into the ring by rollFrame). */
+const pendingTexture = new Array(8).fill(null);
+const pendingBytes = new Float64Array(8);
+let pendingCount = 0;
+
 function bytesOfSource(source) {
 	if (!source) return 0;
 	const w = source.videoWidth || source.naturalWidth || source.width || 0;
@@ -75,16 +103,42 @@ function bytesOfSource(source) {
 }
 
 function wrapGl(gl) {
+	unit0 = gl.TEXTURE0;
 	const wrap = (name, slotCalls, slotBytes, bytes) => {
 		const original = gl[name];
 		if (typeof original !== 'function') return;
 		gl[name] = function wrappedGl(...args) {
 			if (counting) {
 				frameCount[slotCalls]++;
-				if (slotBytes >= 0) frameCount[slotBytes] += bytes(args);
+				if (slotBytes >= 0) {
+					const n = bytes(args);
+					frameCount[slotBytes] += n;
+					// A texture upload: remember which texture (event list).
+					if (slotCalls === 0 && pendingCount < pendingTexture.length) {
+						pendingTexture[pendingCount] = boundPerUnit[activeUnit];
+						pendingBytes[pendingCount] = n;
+						pendingCount++;
+					}
+				}
 			}
 			return original.apply(this, args);
 		};
+	};
+	const useProgram = gl.useProgram;
+	gl.useProgram = function wrappedUseProgram(program) {
+		if (counting && program) programsUsed.add(program);
+		return useProgram.call(this, program);
+	};
+	const activeTexture = gl.activeTexture;
+	gl.activeTexture = function wrappedActiveTexture(unit) {
+		activeUnit = Math.min(MAX_UNITS - 1, Math.max(0, unit - unit0));
+		return activeTexture.call(this, unit);
+	};
+	const bindTexture = gl.bindTexture;
+	gl.bindTexture = function wrappedBindTexture(target, texture) {
+		boundPerUnit[activeUnit] = texture;
+		if (counting && texture) texturesBound.add(texture);
+		return bindTexture.call(this, target, texture);
 	};
 	const texImage = (a) =>
 		a.length >= 9 ? (a[3] || 0) * (a[4] || 0) * 4 : bytesOfSource(a[5]);
@@ -114,12 +168,63 @@ function wrapGl(gl) {
 	});
 }
 
-function rollFrame() {
+/**
+ * @param {number} frame index of the frame whose render made the counts
+ * @param {number} ms time of that frame into the window
+ * @param {boolean} forbidden that frame started a fade or stepped the governor
+ */
+function rollFrame(frame, ms, forbidden) {
+	for (let i = 0; i < pendingCount; i++) {
+		if (eventCount < EVENT_MAX) {
+			eventFrame[eventCount] = frame;
+			eventMs[eventCount] = ms;
+			eventBytes[eventCount] = pendingBytes[i];
+			eventForbidden[eventCount] = forbidden ? 1 : 0;
+			eventTexture[eventCount] = pendingTexture[i];
+		}
+		eventCount++;
+		pendingTexture[i] = null;
+	}
+	pendingCount = 0;
 	for (let i = 0; i < 5; i++) {
 		totalCount[i] += frameCount[i];
 		if (frameCount[i] > maxCount[i]) maxCount[i] = frameCount[i];
 		frameCount[i] = 0;
 	}
+}
+
+/** Frames with at least one texture upload. */
+function countUploadFrames(events) {
+	const frames = new Set();
+	for (const e of events) frames.add(e.frame);
+	return frames.size;
+}
+
+/** The upload events of the window, with names (end of the window only). */
+function uploadEvents(byGl) {
+	const out = [];
+	const n = Math.min(eventCount, EVENT_MAX);
+	for (let i = 0; i < n; i++) {
+		const t = eventTexture[i] && byGl.get(eventTexture[i]);
+		out.push({
+			frame: eventFrame[i],
+			ms: Math.round(eventMs[i]),
+			bytes: eventBytes[i],
+			forbiddenFrame: eventForbidden[i] === 1,
+			texture: t
+				? `${t.name || '(unnamed)'} [${t.user ? `${t.user.object || '?'} / ${t.user.material || '?'}` : '?'}] ${t.size ? t.size.join('x') : '?'}`
+				: eventTexture[i]
+					? 'a texture outside the scene graph'
+					: 'unknown (no binding seen)',
+			owner: t ? t.owner : null,
+			sameAsPrevious:
+				i > 0 &&
+				eventTexture[i] !== null &&
+				eventTexture[i] === eventTexture[i - 1] &&
+				eventFrame[i] - eventFrame[i - 1] <= 1,
+		});
+	}
+	return out;
 }
 
 // ── Scene walk (end of the window only) ─────────────────────────────────
@@ -205,13 +310,37 @@ function walkScene(scene, camera) {
 					});
 			}
 		}
-		if (!object.isInstancedMesh) return;
-		const count = object.count;
+		// Instanced draws come in two forms: InstancedMesh (count, matrices)
+		// and a Mesh on an InstancedBufferGeometry whose vertex shader places
+		// each instance (the flowing cells of src/sim: instanceCount).
+		const geometry = object.geometry;
+		const shaderPlaced =
+			!object.isInstancedMesh &&
+			!!geometry &&
+			!!geometry.isInstancedBufferGeometry;
+		if (!object.isInstancedMesh && !shaderPlaced) return;
 		const name = object.name || '';
+		let capacity = 0;
+		if (shaderPlaced) {
+			for (const key in geometry.attributes) {
+				const a = geometry.attributes[key];
+				if (a.isInstancedBufferAttribute)
+					capacity = Math.max(capacity, a.count);
+			}
+		} else capacity = object.instanceMatrix.count;
+		const count = shaderPlaced
+			? Math.min(
+					Number.isFinite(geometry.instanceCount)
+						? geometry.instanceCount
+						: capacity,
+					capacity,
+				)
+			: object.count;
 		out.instancedMeshes.push({
 			name,
 			count,
-			capacity: object.instanceMatrix.count,
+			capacity,
+			placedBy: shaderPlaced ? 'shader' : 'matrices',
 		});
 		if (object.userData && object.userData.cpuDriven)
 			out.cpuDrivenInstances += count;
@@ -220,6 +349,7 @@ function walkScene(scene, camera) {
 			else if (RED.test(name)) out.flowing.red += count;
 			else if (WHITE.test(name)) out.flowing.white += count;
 		}
+		if (shaderPlaced) return; // no matrices to test (sim's own audits)
 		for (let i = 0; i < count; i++) {
 			object.getMatrixAt(i, m);
 			if (Math.abs(m.determinant()) < 1e-12) out.zeroScaleInstances++;
@@ -288,6 +418,13 @@ export async function startDevScene(globals, frameHooks, options) {
 	}
 
 	wrapGl(renderer.getContext());
+	// E.1: nothing may be fetched after the session starts. The default
+	// buffer (250 entries) could drop late entries: make room first.
+	try {
+		performance.setResourceTimingBufferSize(4000);
+	} catch {
+		notes.push('resource timing buffer could not be enlarged');
+	}
 	const targets = new Set();
 	const setRenderTarget = renderer.setRenderTarget;
 	renderer.setRenderTarget = function wrappedSetRenderTarget(target, ...rest) {
@@ -309,6 +446,13 @@ export async function startDevScene(globals, frameHooks, options) {
 	let heapStart = -1;
 	let windowStart = 0;
 	let measuredSessionWarm = false;
+	// Forbidden frames for uploads (UI-39 / E.5 rule 6): a frame in which a
+	// world fade started or the governor stepped. The counts a hook reads
+	// belong to the PREVIOUS frame's render, so the flag is carried one hook.
+	let lastFadePhase = 'idle';
+	let lastSteps = 0;
+	let prevForbidden = false;
+	const governorState = getGovernorState();
 	let resolveDone;
 	const done = new Promise((resolve) => (resolveDone = resolve));
 
@@ -330,6 +474,13 @@ export async function startDevScene(globals, frameHooks, options) {
 		frameCount.fill(0);
 		totalCount.fill(0);
 		maxCount.fill(0);
+		programsUsed.clear();
+		texturesBound.clear();
+		eventCount = 0;
+		pendingCount = 0;
+		lastFadePhase = worldFadePhase();
+		lastSteps = governorState.stepsTaken || 0;
+		prevForbidden = false;
 		counting = true;
 		cpu.start();
 	}
@@ -370,7 +521,14 @@ export async function startDevScene(globals, frameHooks, options) {
 		const p = info.programs.length;
 		if (p > programsMax) programsMax = p;
 		if (p < programsMin) programsMin = p;
-		rollFrame();
+		rollFrame(render[6] - 1, lastNow - windowStart, prevForbidden);
+		// Is THIS frame (whose render follows this hook) a forbidden one?
+		const fadePhase = worldFadePhase();
+		const steps = governorState.stepsTaken || 0;
+		prevForbidden =
+			(lastFadePhase === 'idle' && fadePhase !== 'idle') || steps !== lastSteps;
+		lastFadePhase = fadePhase;
+		lastSteps = steps;
 		if (lastNow >= 0 && render[7] < RING)
 			intervals[render[7]++] = now - lastNow;
 		lastNow = now;
@@ -391,8 +549,55 @@ export async function startDevScene(globals, frameHooks, options) {
 		const resident = measureResident(scene);
 		const walk = walkScene(scene, camera);
 		const frames = render[6] || 1;
+		// In use in the window (D.3): programs passed to useProgram, textures
+		// bound by the window's draws, summed with the ledger's bytes.
+		const byGl = texturesByGlObject(renderer, scene);
+		const used = { bytes: 0, count: 0, outsideGraph: 0, byOwner: {}, list: [] };
+		for (const glTexture of texturesBound) {
+			const t = byGl.get(glTexture);
+			if (!t) {
+				used.outsideGraph++;
+				continue;
+			}
+			used.bytes += t.bytes;
+			used.count++;
+			used.byOwner[t.owner] = (used.byOwner[t.owner] || 0) + t.bytes;
+			used.list.push({
+				name: t.name,
+				user: t.user
+					? `${t.user.object || '?'} / ${t.user.material || '?'}`
+					: '',
+				owner: t.owner,
+				size: t.size,
+				mib: round(t.bytes / 1048576),
+			});
+		}
+		used.list.sort((a, b) => b.mib - a.mib);
+		for (const owner in used.byOwner)
+			used.byOwner[owner] = round(used.byOwner[owner] / 1048576);
+		const usedPrograms = [];
+		for (const program of info.programs)
+			if (programsUsed.has(program.program))
+				usedPrograms.push(program.name || program.type || '?');
+		const events = uploadEvents(byGl);
+		// E.1: every resource whose fetch started after the session began
+		// (the dev report route excepted: it is the read-out channel itself).
+		const sessionAt = getSessionStartedAt();
+		const lateFetches = [];
+		if (sessionAt >= 0)
+			for (const entry of performance.getEntriesByType('resource'))
+				if (
+					entry.startTime >= sessionAt &&
+					!/__device-report/.test(entry.name) &&
+					!/^(data|blob):/.test(entry.name)
+				)
+					lateFetches.push({
+						url: entry.name.replace(location.origin, ''),
+						startMs: Math.round(entry.startTime - sessionAt),
+						bytes: entry.transferSize || entry.encodedBodySize || 0,
+					});
 		const report = {
-			schema: 1,
+			schema: 2,
 			page: location.search,
 			of: q.of || null,
 			state: stateId,
@@ -421,6 +626,20 @@ export async function startDevScene(globals, frameHooks, options) {
 				changed:
 					programsMin !== programsMax || programsStart !== info.programs.length,
 				names: info.programs.map((pr) => pr.name || pr.type || '?'),
+				usedInWindow: usedPrograms.length,
+				usedNames: usedPrograms,
+				usedOutsideList: programsUsed.size - usedPrograms.length,
+			},
+			texturesInUse: {
+				mib: round(used.bytes / 1048576),
+				count: used.count,
+				outsideGraph: used.outsideGraph,
+				byOwner: used.byOwner,
+				list: used.list.slice(0, 40),
+			},
+			network: {
+				sessionStartedAt: sessionAt >= 0 ? Math.round(sessionAt) : null,
+				fetchesAfterSessionStart: lateFetches,
 			},
 			counts: {
 				textures: [texturesStart, info.memory.textures],
@@ -442,6 +661,13 @@ export async function startDevScene(globals, frameHooks, options) {
 				bufferBytesPerFrameMax: maxCount[3],
 				bufferBytesPerFrameMean: round(totalCount[3] / frames, 1),
 				textureAllocations: totalCount[4],
+				textureEvents: events,
+				textureEventsDropped: Math.max(0, eventCount - EVENT_MAX),
+				textureUploadFrames: countUploadFrames(events),
+				textureInForbiddenFrames: events.filter((e) => e.forbiddenFrame).length,
+				textureSameTextureConsecutive: events.filter((e) => e.sameAsPrevious)
+					.length,
+				textureBytesLargest: events.reduce((m, e) => Math.max(m, e.bytes), 0),
 			},
 			renderTargetsInWindow: targets.size,
 			features: {

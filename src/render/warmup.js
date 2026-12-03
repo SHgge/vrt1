@@ -145,6 +145,77 @@ function withTimeout(promise, ms, what) {
 	]).finally(() => clearTimeout(timer));
 }
 
+// ── Controller profile files from memory (E.1: no fetch in a session) ─────
+
+/** Absolute URL -> the file's text, read before the session. */
+const profileFiles = new Map();
+let profileShimInstalled = false;
+let nativeFetch = null;
+
+function absoluteUrl(url) {
+	try {
+		return new URL(url, document.baseURI).href;
+	} catch {
+		return '';
+	}
+}
+
+/**
+ * Replaces `window.fetch` with a function that answers a plain GET of one
+ * of the kept profile files from memory and passes everything else to the
+ * browser's fetch unchanged. The controller-model factory (three.js
+ * XRControllerModelFactory -> motion-controllers `fetchProfile`) reads
+ * `profilesList.json` and the profile's `profile.json` on every controller
+ * connect; with this the session needs no network for them (DC-less proof:
+ * the budget probe's `network_fetches_in_session`).
+ */
+function installProfileFetchShim() {
+	if (profileShimInstalled || typeof window.fetch !== 'function') return;
+	profileShimInstalled = true;
+	nativeFetch = window.fetch;
+	window.fetch = function profileFileFetch(input, init) {
+		const method =
+			(init && init.method) ||
+			(input && typeof input === 'object' && input.method) ||
+			'GET';
+		if (String(method).toUpperCase() === 'GET' && profileFiles.size) {
+			const url =
+				typeof input === 'string'
+					? input
+					: input && (input.url || String(input));
+			const text = url ? profileFiles.get(absoluteUrl(url)) : undefined;
+			if (text !== undefined)
+				return Promise.resolve(
+					new Response(text, {
+						status: 200,
+						headers: { 'Content-Type': 'application/json' },
+					}),
+				);
+		}
+		return nativeFetch.call(this, input, init);
+	};
+}
+
+/** Reads one profile file now and keeps its text (see above). */
+async function keepProfileFile(url, out) {
+	installProfileFetchShim();
+	const abs = absoluteUrl(url);
+	if (!abs || profileFiles.has(abs)) return;
+	try {
+		const response = await withTimeout(
+			nativeFetch.call(window, abs),
+			MODEL_LOAD_MS,
+			url,
+		);
+		if (!response.ok) throw new Error(`HTTP ${response.status}`);
+		profileFiles.set(abs, await response.text());
+	} catch (err) {
+		out.notes.push(
+			`profile file ${url}: ${errorText(err)} (fetched in the session instead)`,
+		);
+	}
+}
+
 /** The cache key the factory computes (motion-controllers fetchProfile:
  *  `${path}/<profile>/profile.json` with the file name replaced). */
 function assetUrl(factory, profile, layout) {
@@ -205,19 +276,19 @@ export async function prepareControllerModels({
 			);
 			continue;
 		}
-		// The profile files the factory fetches on every connect: into the
-		// HTTP cache now, so a re-connect needs no network.
+		// The profile files the factory fetches on every connect (and so at
+		// every session start: E.1 forbids any fetch then, and an HTTP cache
+		// entry may need a round trip to revalidate): read now, served from
+		// memory from then on (`installProfileFetchShim`).
 		const profiles =
 			mode === 'pin'
 				? [PIN_PROFILE, 'generic-trigger']
 				: Object.keys(PROFILE_LAYOUTS);
-		for (const p of [
-			'profilesList.json',
-			...profiles.map((id) => `${id}/profile.json`),
-		])
-			fetch(`${f.path}/${p}`).catch(() =>
-				out.notes.push(`prefetch of ${p} failed`),
-			);
+		await Promise.all(
+			['profilesList.json', ...profiles.map((id) => `${id}/profile.json`)].map(
+				(p) => keepProfileFile(`${f.path}/${p}`, out),
+			),
+		);
 
 		for (const profile of Object.keys(PROFILE_LAYOUTS)) {
 			for (const layout of PROFILE_LAYOUTS[profile]) {
@@ -491,6 +562,7 @@ export function checkWarmState(renderer = warmRenderer) {
 const INPUT_LOG_MAX = 32;
 const inputLog = [];
 let sessionStartedAt = 0;
+let sessionStarted = false;
 
 function describeSources(sources) {
 	const out = [];
@@ -518,11 +590,19 @@ function logInput(kind, added, removed) {
 /** Called by src/render/renderer.js at session start. */
 export function recordInputSources(session) {
 	sessionStartedAt = performance.now();
+	sessionStarted = true;
 	inputLog.length = 0;
 	logInput('session start', session.inputSources, null);
 	session.addEventListener('inputsourceschange', (event) =>
 		logInput('inputsourceschange', event.added, event.removed),
 	);
+}
+
+/** @returns {number} performance.now() at the start of the current or last
+ *  session, -1 before the first one (read by the budget probe: E.1, no
+ *  fetch after the session starts) */
+export function getSessionStartedAt() {
+	return sessionStarted ? sessionStartedAt : -1;
 }
 
 /** @returns {object[]} a copy of this session's input-source changes */

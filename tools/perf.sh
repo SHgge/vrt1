@@ -16,8 +16,11 @@
 #               (the state rows are then INFO lines), as G.6 says.
 #   --seconds   measured seconds per state, after the settle and the in-session warm-up (default 20)
 #   --prod      also build production into .claude/state/perf-prod (dist/ is not touched) and check
-#               main_chunk_bytes, main_chunk_gzip_bytes, headset_path_bytes, lazy chunks reachable on the
-#               student path (0) and copies of three.js in the main chunk (1)
+#               main_chunk_bytes, main_chunk_gzip_bytes, student_js_bytes / student_js_gzip_bytes (main
+#               chunk + its BOOT chunks), headset_path_bytes, lazy chunks reachable on the student path
+#               that are not boot chunks (0) and copies of three.js in the main chunk (1). The chunk graph
+#               comes from webpack's stats (.shots/perf-prod-stats.json): the student path is every chunk
+#               reachable from the entry without entering an `emulator*` or `dev*` chunk (PERF_BUDGET E.1).
 #   --json      print only the JSON
 #   --save      also copy the JSON there
 #   --no-fail   print and exit 0
@@ -131,7 +134,8 @@ PROD_DIR=""
 if [ $PROD -eq 1 ]; then
 	PROD_DIR="$ROOT/.claude/state/perf-prod"
 	[ $JSON_ONLY -eq 1 ] || echo "building production into ${PROD_DIR#$ROOT/}" >&2
-	if ! NODE_NO_WARNINGS=1 node_modules/.bin/webpack --mode production --output-path "$PROD_DIR" --stats errors-only > "$SHOTS/perf-prod-build.log" 2>&1; then
+	rm -f "$SHOTS/perf-prod-stats.json"
+	if ! NODE_NO_WARNINGS=1 node_modules/.bin/webpack --mode production --output-path "$PROD_DIR" --json "$SHOTS/perf-prod-stats.json" > "$SHOTS/perf-prod-build.log" 2>&1; then
 		echo "perf.sh: production build failed (log .shots/perf-prod-build.log)"
 		exit 3
 	fi
@@ -269,8 +273,12 @@ for (const s of states) {
 	atMost(s, 'draws_per_frame', r.render.callsMax, row.draws, ref, soft);
 	atMost(s, 'draws_per_frame (hard)', r.render.callsMax, need('draws_hard'));
 	line(r.render.callsMax <= budget.draws_target ? 'PASS' : 'INFO', s, 'draws_per_frame (target)', r.render.callsMax, budget.draws_target);
-	atMost(s, 'programs', r.programs.end, row.programs, ref, soft);
-	atMost(s, 'programs (lesson total)', r.programs.end, need('programs_total'));
+	// D.3 "in use": the programs the window's draws used (useProgram), against the state row; the
+	// resident list (everything warmed at boot, E.3) against the lesson total.
+	if (r.programs.usedInWindow !== undefined)
+		atMost(s, 'programs (in use)', r.programs.usedInWindow, row.programs, `${ref}; resident ${r.programs.end}`, soft);
+	else line('FAIL', s, 'programs (in use)', 'not measured (old probe)');
+	atMost(s, 'programs (resident, lesson total)', r.programs.end, need('programs_total'));
 	line(r.programs.changed ? 'FAIL' : 'PASS', s, 'programs-constant-in-window', `${r.programs.start} -> ${r.programs.end} (min ${r.programs.min}, max ${r.programs.max})`);
 	const sw = r.warm && r.warm.session;
 	if (sw && sw.ok !== null && sw.ok !== undefined)
@@ -280,13 +288,36 @@ for (const s of states) {
 	if (boot && boot.controllers)
 		line(boot.controllers.factories > 0 && boot.controllers.loaded.length > 0 ? 'PASS' : 'FAIL', s, 'controller-models-warmed', `${boot.controllers.mode}: ${boot.controllers.loaded.join(', ') || 'none'}; pinned ${boot.controllers.pinned.length}`, undefined, boot.notes && boot.notes.length ? boot.notes.join('; ') : undefined);
 	else line('FAIL', s, 'controller-models-warmed', 'no boot warm-up report');
-	atMost(s, 'texture_mib', r.ledger.textureMiB, row.texture_mib, ref, soft);
-	atMost(s, 'texture_mib (resident)', r.ledger.textureMiB, need('texture_mib_resident'));
+	if (r.texturesInUse)
+		atMost(s, 'texture_mib (in use)', r.texturesInUse.mib, row.texture_mib, `${ref}; ${r.texturesInUse.count} textures bound in the window, by owner ${JSON.stringify(r.texturesInUse.byOwner)}`, soft);
+	else line('FAIL', s, 'texture_mib (in use)', 'not measured (old probe)');
+	atMost(s, 'texture_mib (resident)', r.ledger.textureMiB, need('texture_mib_resident'), r.ledger.textureMiBByOwner ? `by owner ${JSON.stringify(r.ledger.textureMiBByOwner)}` : undefined);
 	atMost(s, 'geometry_mib', r.ledger.geometryMiB, row.geometry_mib, ref, soft);
 	atMost(s, 'geometry_mib (resident)', r.ledger.geometryMiB, need('geometry_mib_resident'));
 	atMost(s, 'largest_texture_px', Math.max(...r.ledger.largestTexture), 2048, 'E.4');
 	atMost(s, 'cpu_instances', r.instances.cpuDriven, row.cpu_instances, ref, soft);
-	atMost(s, 'texture_uploads_per_frame', r.uploads.texturePerFrameMax, need('texture_uploads_per_frame'), `${r.uploads.textureTotal} in the window`);
+	// UI-39 / E.5: 0 uploads per frame in the STEADY state; an upload on a content change (step, page,
+	// hint, answer) is an EVENT: at most texture_uploads_event_per_frame in a frame, at most
+	// texture_upload_bytes_max bytes, never in a frame that starts a world fade or steps the governor
+	// (the scan-lock frame is the lesson's: audit:texture-uploads). Steady state = no texture uploaded
+	// in two consecutive frames and at most texture_upload_events_per_s upload frames per second.
+	const u = r.uploads;
+	if (u.textureEvents) {
+		const ev = u.textureEvents;
+		const perS = r.windowS > 0 ? u.textureUploadFrames / r.windowS : 0;
+		const steadyOk = u.textureSameTextureConsecutive === 0 && perS <= need('texture_upload_events_per_s');
+		need('texture_uploads_per_frame');
+		line(steadyOk ? 'PASS' : 'FAIL', s, 'texture_uploads_per_frame (steady state)', `${u.textureSameTextureConsecutive} texture(s) re-uploaded in the next frame, ${u.textureUploadFrames} upload frame(s) in ${r.windowS} s`, undefined, `steady state ${budget.texture_uploads_per_frame} = no re-upload in the next frame and <= ${budget.texture_upload_events_per_s} upload frame per s`);
+		atMost(s, 'texture_uploads_per_frame (event)', u.texturePerFrameMax, need('texture_uploads_event_per_frame'), ev.length ? ev.slice(0, 4).map((e) => `${(e.ms / 1000).toFixed(1)} s ${e.bytes} B ${e.texture}`).join('; ') + (ev.length > 4 ? `; +${ev.length - 4}` : '') : '0 in the window');
+		atMost(s, 'texture_upload_bytes (largest event)', u.textureBytesLargest, need('texture_upload_bytes_max'), 'S_max of E.5 rule 7 / UI-39');
+		atMost(s, 'texture_uploads_in_forbidden_frames', u.textureInForbiddenFrames, 0, 'fade-start or governor-step frame (E.5 rule 6)');
+		if (u.textureEventsDropped) line('INFO', s, 'texture_upload_events_not_listed', u.textureEventsDropped);
+	} else atMost(s, 'texture_uploads_per_frame', u.texturePerFrameMax, need('texture_uploads_per_frame'), `${u.textureTotal} in the window (old probe: no events)`);
+	if (r.network) {
+		const late = r.network.fetchesAfterSessionStart;
+		if (r.network.sessionStartedAt === null) line('FAIL', s, 'network_fetches_in_session', 'no session start recorded');
+		else atMost(s, 'network_fetches_in_session', late.length, need('network_fetches_in_session'), late.length ? late.slice(0, 4).map((f) => `${f.url} at +${f.startMs} ms`).join('; ') : 'E.1: nothing fetched after the session started');
+	} else line('FAIL', s, 'network_fetches_in_session', 'not measured (old probe)');
 	atMost(s, 'buffer_bytes_per_frame', r.uploads.bufferBytesPerFrameMax, 64 * row.cpu_instances, `64 B x cpu_instances; mean ${r.uploads.bufferBytesPerFrameMean}`, soft);
 	atMost(s, 'fullscreen_passes (render targets in the window)', r.renderTargetsInWindow, need('fullscreen_passes'));
 	atMost(s, 'blended_fullview_layers', r.features.transparentFullView.length, need('blended_fullview_layers'), r.features.transparentFullView.map((t) => `${t.name || '?'} ${t.deg} deg`).join(', ') || undefined);
@@ -329,6 +360,7 @@ if (prodDir) {
 		}
 	};
 	walk(prodDir);
+	const gz = (rel) => zlib.gzipSync(fs.readFileSync(path.join(prodDir, rel)), { level: 9 }).length;
 	const main = files.find((f) => f.rel === 'index.bundle.js');
 	if (!main) line('FAIL', 'prod', 'main_chunk_bytes', 'index.bundle.js not found');
 	else {
@@ -341,16 +373,53 @@ if (prodDir) {
 		const copies = buf.toString('utf8').split(marker).length - 1;
 		line(copies === 1 ? 'PASS' : 'FAIL', 'prod', 'three_copies_in_main_chunk', copies, undefined, 'must be 1');
 	}
+	// The chunk graph (E.1): the student path is every chunk reachable from the entry without entering
+	// an emulator* or dev* chunk (those load only without native WebXR or with a dev parameter).
+	// On it, every chunk but the entry must be a BOOT chunk (`boot-*`: fetched and awaited before the
+	// warm-up and the VR button; the probe's network_fetches_in_session proves none comes later).
+	let stats = null;
+	try {
+		stats = JSON.parse(fs.readFileSync(path.join(shots, 'perf-prod-stats.json'), 'utf8'));
+	} catch (err) {
+		line('FAIL', 'prod', 'webpack-stats', 'unreadable', undefined, err.message);
+	}
+	const offName = (names) => names.some((n) => /^(emulator|dev)/.test(n));
+	const reachable = new Map();
+	if (stats) {
+		const byId = new Map(stats.chunks.map((c) => [c.id, c]));
+		const queue = stats.chunks.filter((c) => c.entry || c.initial);
+		for (const c of queue) reachable.set(c.id, c);
+		while (queue.length) {
+			const c = queue.shift();
+			for (const id of c.children || []) {
+				const child = byId.get(id);
+				if (!child || reachable.has(id) || offName(child.names || [])) continue;
+				reachable.set(id, child);
+				queue.push(child);
+			}
+		}
+	}
+	const studentFiles = new Set();
+	const lazy = [];
+	for (const c of reachable.values()) {
+		for (const f of c.files || []) if (/\.js$/.test(f)) studentFiles.add(f);
+		if (!(c.entry || c.initial) && !(c.names || []).some((n) => /^boot-/.test(n))) lazy.push((c.files || [])[0] || `chunk ${c.id}`);
+	}
+	line(lazy.length === 0 ? 'PASS' : 'FAIL', 'prod', 'lazy_chunks_on_student_path (not boot-*)', lazy.length, 0, lazy.join(', ') || undefined);
+	const boot = [...studentFiles].filter((f) => f !== 'index.bundle.js');
+	prod.bootChunks = boot.map((f) => ({ file: f, bytes: fs.statSync(path.join(prodDir, f)).size, gzip: gz(f) }));
+	prod.studentJs = [...studentFiles].reduce((sum, f) => sum + fs.statSync(path.join(prodDir, f)).size, 0);
+	prod.studentJsGzip = [...studentFiles].reduce((sum, f) => sum + gz(f), 0);
+	atMost('prod', 'student_js_bytes', prod.studentJs, need('student_js_bytes'), `main + boot chunks: ${prod.bootChunks.map((b) => `${b.file} ${b.bytes}`).join(', ') || 'none'}`);
+	atMost('prod', 'student_js_gzip_bytes', prod.studentJsGzip, need('student_js_gzip_bytes'), `each file gzipped alone: ${prod.bootChunks.map((b) => `${b.file} ${b.gzip}`).join(', ') || 'none'}`);
 	const offPath = (rel) =>
 		/\.map$/.test(rel) ||
-		/(^|\/)(emulator|dev)[^/]*\.chunk\.js$/.test(rel) ||
+		(/\.chunk\.js$/.test(rel) && !studentFiles.has(rel)) ||
 		/^assets\/xr-profiles\/generic-trigger\/.*\.glb$/.test(rel);
 	const chunks = files.filter((f) => /\.chunk\.js$/.test(f.rel));
-	const student = chunks.filter((f) => !offPath(f.rel));
-	line(student.length === 0 ? 'PASS' : 'FAIL', 'prod', 'lazy_chunks_on_student_path', student.length, 0, student.map((f) => f.rel).join(', ') || undefined);
 	prod.headsetPath = files.filter((f) => !offPath(f.rel)).reduce((s, f) => s + f.bytes, 0);
-	atMost('prod', 'headset_path_bytes', prod.headsetPath, need('headset_path_bytes'), 'every file but source maps, dev / emulator chunks and the pinned generic-trigger models');
-	line('INFO', 'prod', 'chunks', chunks.map((f) => `${f.rel} ${f.bytes}`).join(', ') || 'none');
+	atMost('prod', 'headset_path_bytes', prod.headsetPath, need('headset_path_bytes'), 'every file but source maps, chunks off the student path and the pinned generic-trigger models');
+	line('INFO', 'prod', 'chunks', chunks.map((f) => `${f.rel} ${f.bytes}${studentFiles.has(f.rel) ? ' (student path)' : ''}`).join(', ') || 'none');
 }
 
 if (unreached) line('FAIL', '-', 'states', 'a state was not reached or produced no [PERF] line');

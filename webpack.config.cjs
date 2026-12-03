@@ -363,6 +363,16 @@ module.exports = (env, argv) => {
 			maxEntrypointSize: 1500000,
 			maxAssetSize: 1500000,
 		},
+		// Chunks (docs/agent/PERF_BUDGET.md E.1): the entry `index`; BOOT
+		// chunks `boot-*` (a scene's modules, imported by the lesson at boot
+		// and awaited before the warm-up and the VR button: on the student
+		// path, never fetched in a session); `emulator*` (no native WebXR)
+		// and `dev*` (dev URL parameter) off the student path. No automatic
+		// split: a module shared by a boot chunk and a dev chunk must not
+		// become an unnamed third chunk on the student path (each async
+		// chunk carries what the main chunk lacks; a module is still run
+		// once, whichever chunk brings it first).
+		optimization: { splitChunks: false },
 		devtool: production ? false : 'source-map',
 	};
 };

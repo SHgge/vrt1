@@ -65,6 +65,10 @@ export const BUDGET = Object.freeze({
 	texture_mib_resident: 96,
 	geometry_mib_resident: 16,
 	texture_uploads_per_frame: 0,
+	texture_uploads_event_per_frame: 1,
+	texture_upload_bytes_max: 2097152,
+	texture_upload_events_per_s: 1,
+	network_fetches_in_session: 0,
 	fullscreen_passes: 0,
 	blended_fullview_layers: 1,
 	heap_growth_kb_per_min: 100,
@@ -75,6 +79,8 @@ export const BUDGET = Object.freeze({
 	audio_file_bytes: 0,
 	main_chunk_bytes: 1000000,
 	main_chunk_gzip_bytes: 280000,
+	student_js_bytes: 1300000,
+	student_js_gzip_bytes: 380000,
 	headset_path_bytes: 2000000,
 });
 

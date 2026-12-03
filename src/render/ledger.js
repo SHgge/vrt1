@@ -71,18 +71,82 @@ export function textureBytes(texture) {
 	);
 }
 
-function addTextures(material, into) {
-	for (const key in material) {
-		const value = material[key];
-		if (value && value.isTexture) into.add(value);
-	}
+/**
+ * Adds the material's textures to `into` (a Set), and records in `users`
+ * (a Map, optional) the first object and material that hold each one.
+ */
+function addTextures(material, into, users, object) {
+	const add = (value) => {
+		if (!value || !value.isTexture) return;
+		into.add(value);
+		if (users && !users.has(value))
+			users.set(value, {
+				object: (object && object.name) || '',
+				material: material.name || material.type || '',
+			});
+	};
+	for (const key in material) add(material[key]);
 	if (material.uniforms)
 		for (const name in material.uniforms) {
 			const value = material.uniforms[name] && material.uniforms[name].value;
-			if (value && value.isTexture) into.add(value);
-			else if (Array.isArray(value))
-				for (const v of value) if (v && v.isTexture) into.add(v);
+			if (Array.isArray(value)) for (const v of value) add(v);
+			else add(value);
 		}
+}
+
+/**
+ * Who owns a texture, guessed from the names of the object and material
+ * that hold it (AGENTS.md naming: `UI_*`, `Cockpit_*`, `Bio_*` / `Cell_*` /
+ * `Artery_*`; controller models keep their glTF names). For the review
+ * lists of tools/perf.sh only.
+ */
+export function textureOwner(texture, user) {
+	const names = `${texture.name || ''} ${user ? `${user.object} ${user.material}` : ''}`;
+	if (/\bUI_/.test(names)) return 'ui';
+	if (/controller/i.test(names)) return 'controller-model';
+	if (/\bCockpit_/.test(names)) return 'core';
+	if (/\b(Bio_|Cell_|Tex_)/.test(names)) return 'bio';
+	if (/\bArtery_|World[01]_|Scene[0-9]_/.test(names)) return 'scenes';
+	if (/\bRender_/.test(names)) return 'render';
+	return 'unnamed';
+}
+
+/**
+ * The textures of the scene graph by their GL object, for the per-state
+ * "in use" sums of src/dev/scene-budget.js (PERF_BUDGET D.3: textures in
+ * use per state = textures bound by the state's draws). Allocates; call it
+ * once, outside the frame loop.
+ *
+ * @returns {Map<WebGLTexture, { bytes: number, name: string, user: object,
+ *   owner: string, size: number[]|null }>}
+ */
+export function texturesByGlObject(renderer, scene) {
+	const textures = new Set();
+	const users = new Map();
+	scene.traverse((object) => {
+		const material = object.material;
+		if (Array.isArray(material))
+			for (const m of material) addTextures(m, textures, users, object);
+		else if (material) addTextures(material, textures, users, object);
+	});
+	const out = new Map();
+	for (const texture of textures) {
+		const gl = renderer.properties.get(texture).__webglTexture;
+		if (!gl) continue;
+		const image = Array.isArray(texture.image)
+			? texture.image[0]
+			: texture.image;
+		const size = imageSize(image);
+		const user = users.get(texture);
+		out.set(gl, {
+			bytes: textureBytes(texture),
+			name: texture.name || '',
+			user,
+			owner: textureOwner(texture, user),
+			size: size ? [size.w, size.h] : null,
+		});
+	}
+	return out;
 }
 
 function attributeBytes(attribute, seen) {
@@ -105,14 +169,15 @@ function attributeBytes(attribute, seen) {
  */
 export function measureResident(scene) {
 	const textures = new Set();
+	const users = new Map();
 	const geometries = new Set();
 	const seenArrays = new Set();
 	let geometryBytes = 0;
 	scene.traverse((object) => {
 		const material = object.material;
 		if (Array.isArray(material))
-			for (const m of material) addTextures(m, textures);
-		else if (material) addTextures(material, textures);
+			for (const m of material) addTextures(m, textures, users, object);
+		else if (material) addTextures(material, textures, users, object);
 		if (object.isInstancedMesh) {
 			geometryBytes += attributeBytes(object.instanceMatrix, seenArrays);
 			geometryBytes += attributeBytes(object.instanceColor, seenArrays);
@@ -132,6 +197,7 @@ export function measureResident(scene) {
 	let textureTotal = 0;
 	let largest = [0, 0];
 	const list = [];
+	const byOwner = {};
 	for (const texture of textures) {
 		const bytes = textureBytes(texture);
 		textureTotal += bytes;
@@ -141,21 +207,29 @@ export function measureResident(scene) {
 		const size = imageSize(image);
 		if (size && Math.max(size.w, size.h) > Math.max(largest[0], largest[1]))
 			largest = [size.w, size.h];
+		const user = users.get(texture);
+		const owner = textureOwner(texture, user);
+		byOwner[owner] = (byOwner[owner] || 0) + bytes;
 		list.push({
 			name: texture.name || '',
+			user: user ? `${user.object || '?'} / ${user.material || '?'}` : '',
+			owner,
 			size: size ? [size.w, size.h] : null,
 			mib: Math.round((bytes / MIB) * 100) / 100,
 		});
 	}
 	list.sort((a, b) => b.mib - a.mib);
+	for (const owner in byOwner)
+		byOwner[owner] = Math.round((byOwner[owner] / MIB) * 100) / 100;
 	return {
 		textureBytes: textureTotal,
 		textureMiB: Math.round((textureTotal / MIB) * 100) / 100,
 		textureCount: textures.size,
 		largestTexture: largest,
+		textureMiBByOwner: byOwner,
 		geometryBytes,
 		geometryMiB: Math.round((geometryBytes / MIB) * 100) / 100,
 		geometryCount: geometries.size,
-		textures: list.slice(0, 12),
+		textures: list.slice(0, 40),
 	};
 }

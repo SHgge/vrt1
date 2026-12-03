@@ -579,8 +579,8 @@ and `render.*` of the `fps` report. Whether a count can be AFFORDED is decided o
 | Instances moved by the CPU per frame | 0 | 50 | 100 (plus 300 tracer dots at 30 Hz in S2-09 only: S1 C.6) | 300 | 0 (uniforms only) | 0 | rec 7; S1 | `userData.cpuDriven` meshes: `count` (perf.sh); cost: sweep group E |
 | Buffer bytes uploaded per frame, steady state | 0 | 3.2 kB | 6.4 kB | 19.2 kB | 0 | 0 | 64 B per CPU-moved instance (CL-04) | perf.sh upload counters |
 | Texture uploads per frame, steady state | 0 | 0 | 0 | 0 | 0 | 0 | AGENTS.md; R3 Q10 | perf.sh upload counters; DC-011 |
-| Shader programs in use | 10 | 22 | 28 | 28 | 14 | 10 | E.3 | `three.info.programs` |
-| Textures in use, MiB (art + UI) | 44 | 24 | 28 | 28 | 28 | 20 | E.4 | texture ledger (perf.sh); `three.info.textures` is a count only |
+| Shader programs in use | 10 | 22 | 28 | 28 | 14 | 10 | E.3 | perf.sh `programs (in use)`: programs the state's draws pass to `useProgram` over the window. NOT `three.info.programs`, which holds every program warmed at boot (E.3) and is checked against `programs_total` |
+| Textures in use, MiB (art + UI) | 44 | 24 | 28 | 28 | 28 | 20 | E.4 | perf.sh `texture_mib (in use)`: ledger bytes of the textures the state's draws bind over the window; the ledger of everything resident is checked against `texture_mib_resident`; `three.info.textures` is a count only |
 | Geometry in use, MiB | 4 | 4 | 6 | 6 | 4 | 4 | E.4 | geometry ledger (perf.sh); `three.info.geometries` is a count only |
 | Fill: opaque layers shaded per pixel, average | 1.3 | 1.5 (2.0 in the true-density moment) | 1.6 | 1.6 | 1.3 | 1.2 | front-to-back order (note 4 of part C); no measurement | cannot be read directly; sweep groups C and F |
 | Fill: blended layers that can cover the view | 0 (1 during a fade) | same | same | same | same | same | part C note 5 | perf.sh (transparent objects wider than 60 degrees) |
@@ -701,6 +701,10 @@ programs_total 40
 texture_mib_resident 96
 geometry_mib_resident 16
 texture_uploads_per_frame 0
+texture_uploads_event_per_frame 1
+texture_upload_bytes_max 2097152
+texture_upload_events_per_s 1
+network_fetches_in_session 0
 fullscreen_passes 0
 blended_fullview_layers 1
 heap_growth_kb_per_min 100
@@ -711,6 +715,8 @@ audio_voices_sounding 8
 audio_file_bytes 0
 main_chunk_bytes 1000000
 main_chunk_gzip_bytes 280000
+student_js_bytes 1300000
+student_js_gzip_bytes 380000
 headset_path_bytes 2000000
 ```
 <!-- perf-budget:end -->
@@ -719,20 +725,36 @@ headset_path_bytes 2000000
 
 ### E.1 Bundle and download
 
-Rule that shapes everything here: the lesson needs the network only until the VR button is enabled. No scene is a lazy
-chunk, no texture, model, font or sound is fetched after the session starts (a class on a weak line must not lose a
-scene in the middle: AGENTS.md, R7 Q6). Lazy chunks exist only off the student path: `emulator` (desktop without WebXR)
-and `dev` (dev URL parameter).
+Rule that shapes everything here: the lesson needs the network only until the VR button is enabled. No code, texture,
+model, font or sound is fetched after the session starts (a class on a weak line must not lose a scene in the middle:
+AGENTS.md, R7 Q6). Lazy chunks exist only off the student path: `emulator*` (desktop without native WebXR; also holds
+the desktop `OrbitControls`) and `dev*` (dev URL parameter).
+
+Restated 2026-12-04 (T-005 step 3): the student path may be cut into BOOT chunks, named `boot-<scene>`. A boot chunk is
+NOT lazy: the lesson module imports it when the main chunk runs (the fetch starts at once and overlaps the main chunk's
+own build work) and awaits it before it builds anything, i.e. before the warm-up of E.3 and before the VR button. So
+every boot chunk is fetched, run and its objects built, compiled and uploaded in every student visit before a session
+can start; E.3's warm-up covers its programs and textures exactly as before (they are in the scene graph, hidden, when
+`warmUp` runs). Proof, both automatic: `tools/perf.sh --prod` reads webpack's chunk graph and FAILs any chunk reachable
+from the entry (not through an `emulator*` / `dev*` chunk) that is not `boot-*` (`lazy_chunks_on_student_path`); the
+budget probe FAILs any resource whose fetch started after the session start (`network_fetches_in_session`, Resource
+Timing, every state). Splitting never buys size: the TOTAL is bounded by `student_js_bytes` / `student_js_gzip_bytes`
+and `headset_path_bytes`. What it buys: the main chunk (what must arrive before anything runs) stays inside its own
+limit, Scenes 2-5 each add a boot chunk instead of growing one file towards Workbox's 2 MiB per-file default, and the
+report shows each scene's code size. Automatic splitting is off (`optimization.splitChunks: false`): a module shared by
+a boot chunk and a dev chunk must not become an unnamed third chunk on the student path.
 
 | Item | Today (production build of 2026-12-03, Mac) | Limit | Working |
 |---|---|---|---|
-| Main chunk `index.bundle.js`, minified | 612,081 B (T-003; 611,872 B at T-001) | 1,000,000 B | three.js is most of today's size; 388 kB is the allowance for all lesson code, shaders and strings. Stays under Workbox's 2,097,152 B per-file default (R7 CL-08) |
-| Main chunk, gzip | 153,800 B | 280,000 B | today's ratio 153,800 / 611,872 = 0.251; 0.251 x 1,000,000 = 251 kB, plus margin |
-| Lazy chunks on the student path | 0 | 0 | rule above |
-| `emulator.chunk.js`, `dev.chunk.js` | 73,322 B; 42,198 B | not on the headset path; never precached (R7 Q6) | - |
+| Main chunk `index.bundle.js`, minified | 997,970 B at 1985c44 (Scenes 0-1 wired, one chunk); 822,858 B with the two integrator edits of T-005 step 3 (Scene 1 as `boot-scene1`, `OrbitControls` in the emulator chunk; measured on a scratch copy of HEAD 8b4d794 plus those edits and this step's render changes, 2026-12-04). Was 612,081 B (T-003) | 1,000,000 B | three.js and its addons are about 600 kB of it. The first plan put the WHOLE lesson here ("388 kB is the allowance for all lesson code"): Scenes 0-1 with the shared modules already use about 386 kB of minified code, so that plan is void and the lesson's code is bounded by the student-JS rows below. Stays under Workbox's 2,097,152 B per-file default (R7 CL-08) |
+| Main chunk, gzip | 290,636 B at 1985c44 (FAIL); 225,254 B with the step-3 edits | 280,000 B | kept as the limit of what must arrive before anything runs. Its working was "today's ratio 153,800 / 611,872 = 0.251; 0.251 x 1,000,000 = 251 kB, plus margin"; the ratio is now 0.291 (290,636 / 997,970): the shell placement table (`src/bio/shell-table.json`, 84,631 B minified, 32,945 B gzip, ratio 0.39: digits compress badly) and the Cyrillic strings (2 bytes per letter) |
+| Boot chunks (`boot-*`, rule above) | `boot-scene1.chunk.js` 164,573 B, 62,980 B gzip (Scene 1's worlds and steps, the wall, the shell and its table) with the step-3 edits | no own limit: inside the student-JS rows | one per scene from Scene 2 on |
+| Student JavaScript: main chunk + boot chunks (`student_js_bytes`, `student_js_gzip_bytes`) | 987,431 B; 288,234 B gzip (each file gzipped alone) with the step-3 edits (997,970 / 290,636 before: the step removes 13.3 kB of `OrbitControls` from the headset path; the rest only moves) | 1,300,000 B; 380,000 B gzip | the headset-path row below is what binds: 2,000,000 - 443,282 (touch-plus models) - 229,188 (the two bundled woff2 faces, MEASURED in the production build) - about 16,000 (HTML, profile lists, licence text) = 1,311,530 B, rounded down; gzip at today's ratio 0.29 x 1,300,000 = 377,000, rounded up. Scenes 0-1 use 76 % of it; 314 kB is left for Scenes 2-5, against an ESTIMATE of about 400 kB (Scene 1's chunk is 165 kB, of which 85 kB is the table; Scenes 2-3 are the larger ones; strings grow by about 60 kB). It WILL bind: open point 19 lists the levers |
+| Lazy chunks on the student path (not `boot-*`) | 0 | 0 | rule above; webpack's chunk graph (`tools/perf.sh --prod`) |
+| `emulator.chunk.js`, `dev.chunk.js` | 86,668 B (with `OrbitControls`); 97,326 B | not on the headset path; never precached (R7 Q6) | - |
 | Controller models, Quest 3S profile (`meta-quest-touch-plus`: profile + two GLB) | MEASURED (M1 `boot.resources`): `left.glb` 217,984 B, `right.glb` 213,868 B, `profile.json` 11,430 B decoded = 443,282 B (353 kB transferred); `profilesList.json` twice, 148 B | 450,000 B: met with 6.7 kB to spare. Loaded BEFORE the session (backlog H-12): NOT yet, M1 shows them fetched after the session started (models in the scene 0.3-0.4 s later: `timing.settle.modelsLoadedMs` 435 and 301) | R7 CL-52 |
 | Controller models, `generic-trigger` fallback | 3.86 MiB (three files, about 1.29 MiB each) | stays in `dist/` for other devices; never in the headset precache (Q-41). Dropped only if DC-003 shows the 3S never asks for it (H-06). DC-020 (G.0b, E.3) shows the 3S DID load `generic-trigger/right.glb` mid-session: unless the factory is pinned (E.3 point 5), these files are on the headset path, must be warmed and Q-41's precache exclusion must be revisited (they are 3.86 MiB against the 2,000,000 B headset-path limit: pinning is the cheaper answer). M1 is one piece of that evidence: `boot.resources` lists no `generic-trigger` file; the input profiles start with `meta-quest-touch-plus` | R7 Q6 |
-| Fonts (one open-licence Cyrillic family, Q-06 / H-02) | 0 (system font) | 200,000 B, subset to Mongolian Cyrillic, digits and punctuation | HYPOTHESIS; measured when the font is chosen |
+| Fonts (one open-licence Cyrillic family, Q-06 / H-02) | MEASURED 2026-12-04 (production build): two woff2 faces, 114,840 B + 114,348 B = 229,188 B: OVER this row by 29,188 B (open point 19 b) | 200,000 B, subset to Mongolian Cyrillic, digits and punctuation | HYPOTHESIS |
 | Textures, models, sounds downloaded | 0 | 0 (all procedural or synthesised: Q-21, SOUND_LIST). Recorded narration, if ever added, gets its own row | - |
 | HTML, CSS, manifest, service worker | under 10 kB | 100,000 B | - |
 | Whole headset path, uncompressed | about 1.05 MB (R7 Q6) | 2,000,000 B | 1,000 + 450 + 200 + 100 + reserve 250 = 2,000 kB |
@@ -871,6 +893,15 @@ After that the count never rises. Never changed after boot, because each is part
 fog type, tone mapping, number of lights, `instanceColor` or morph textures on an existing mesh, `transparent`,
 `alphaToCoverage`, `alphaHash`, `dithering`, `side`, the presence of a map on a material.
 
+MEASURED 2026-12-04 (T-005 step 3, emulated XR): N_boot = 30 resident programs with Scenes 0-1 built; IN USE per state
+7 (shell), 8 (S0), 14 (S1-work), 11 (S1-density), 8 (S1-calm), against 10 / 22 / 22 / 22. Five names appear twice in
+the resident list (the four shell materials `Bio_Cell_*_shell_*` / `Bio_ShellBackdrop` and one `MeshStandardMaterial`).
+INFERENCE from r165 `WebGLPrograms.getParameters` (tone mapping and output colour space are part of the key and differ
+for a non-XR render target): the boot bake of the S1-07 picture into its render targets compiles a second variant of each
+material drawn there; resident, never used in a session. They cost boot compile time only, but they use 5 of the 40 of
+`programs_total`. Return if needed: bake with clones of those materials and dispose the clones after the bake (the
+bake-only programs are then released; cell-lookdev-artist, `src/bio/shell.js`).
+
 Verified by: on the Mac `tools/perf.sh` (programs constant in every state, equal to N_boot); on the headset
 `render.programs` of successive `fps` reports and `three.info.programs` (E-R3-10: no frame interval above two periods
 within 2 s of a scene change).
@@ -907,6 +938,19 @@ What is known and not known about the browser's own limits:
   lowered), not by a known limit. Margin left: 11.2 MiB (was 10.5 after J.9, 8.7 before). Anything
   new must fit in it or release something; the largest lever is the four Scene 0 stills (32.0), which at 1536 x 768
   would be 18.0 but softer than the eye buffer straight ahead (140 degrees / 1536 = 11 texels per degree, under 15.2). It is 1.2 % of the device memory (96 / 8,192).
+- MEASURED 2026-12-04 (T-005 step 3; `tools/perf.sh of=play`, emulated XR; the ledger, not the GPU): with Scenes 0-1
+  built and everything warmed at boot (E.3), 26 textures, 37.5 MiB resident (36.2 in the run at 1985c44; this run's working tree holds
+  other owners' uncommitted bio changes), by owner: UI 24.1 (EIGHT 1024 x 512 panel canvases at 2.67 each = 21.3: launch, full, figure page,
+  question, card, system, calm, menu; caption 1.10; label strip and control bar 0.83 each; teacher mark 0.02); bio 8.4
+  (wall paving 1024 x 1024 5.33, the largest; two separate 512 x 512 `Tex_LeukoRuffle` textures, 1.33 each, one per white-cell
+  program; shell backdrop 0.33; wall grain 0.08); controller models 2.7 (two 512 x 512 base colours); core 2.3 (seven
+  256 x 256 instrument faces, 0.33 each). Nothing above 1024 on a side except the 1280 x 128 strips; no 2048 x 1024 still
+  exists in the build. IN USE per state (bound by the state's draws over 20 s): S0 4.6, S1-work 12.1, S1-density 7.5,
+  S1-calm 12.4 MiB, against 44 / 24 / 24 / 24. Verdict: right against this part: far under the 96 MiB ceiling and the
+  per-scene rows, because the four Scene 0 stills (32.0 planned) are not built as textures. One line is over its plan:
+  UI is 24.1 against 17.2, eight panel canvases where the plan has a pool of four; the margin covers it today. Returns
+  if ever needed: a pool of four panel canvases (or the launch panel released after the launch press, outside the
+  session's frames) 10.7 MiB (lesson-designer); one shared `Tex_LeukoRuffle` 1.33 MiB (cell-lookdev-artist).
 - Rule: one `webglcontextlost` event or one unexplained tab reload in any device run halves the ceiling to 48 MiB (two
   stills resident, scene textures created and released under the fades) until the cause is found. The context-lost
   counter and `performance.memory` are in the device reports since schema 2.
@@ -929,6 +973,15 @@ What is known and not known about the browser's own limits:
    unless DC-UI-01 shows 1024 is not sharp enough.
 5. Every canvas texture that is read has mipmaps, trilinear filtering and anisotropy 4 (R4 Q9 item 9).
 6. At most one upload per frame; never in the frame of a fade start, a governor step or a scan lock.
+   How `tools/perf.sh` reads rules 1, 6 and 7 (2026-12-04): `texture_uploads_per_frame 0` of D.5 is the STEADY state
+   (rule 1): FAIL when the same texture is uploaded in two consecutive frames or when more than
+   `texture_upload_events_per_s` frames per second carry an upload. An upload on a content change (step, page, hint,
+   answer, armed skip: UI-39) is an EVENT and is allowed: at most `texture_uploads_event_per_frame` (1) in a frame, at
+   most `texture_upload_bytes_max` (S_max, 2 MiB) bytes, and never in a frame that starts a world fade or steps the
+   governor (the probe sees both; the scan-lock frame is the lesson's and is `audit:texture-uploads`' job). Every
+   event is listed with its texture, owner and time. First seen (2026-12-04): one `UI_Caption` 1024 x 212 upload
+   (868,352 B) 15.7-17.0 s into the window in S0, S1-work and S1-density, not in a forbidden frame: an allowed event
+   (INFERENCE: the hint ladder's caption at hint 1; the probe names the texture, not the reason).
 7. Largest upload allowed while moving cells are visible: S_max = 8 MiB x 2 ms / D, where D = (the highest `maxMs`
    while sweeping the ray on and off the launch button, DC-011, which re-uploads 8 MiB) minus (the idle shell's
    frame time in M2: its `p99Ms`, 11.82-12.96 ms, not its `maxMs`, which reached 44.31 ms once). Until DC-011 reports:
@@ -1518,16 +1571,24 @@ Purpose: the gate every scene change passes on the Mac. It checks COUNTS against
   `bufferSubData`: calls and bytes); heap growth between two forced collections; render targets used other than the XR
   target; transparent objects wider than 60 degrees from the seat; the forbidden features of G.5; the per-instance
   submission rule (no instance inside `count` with zero scale); desktop frame milliseconds (trend only).
+  Added 2026-12-04 (T-005 step 3): programs and textures IN USE (every program passed to `useProgram` and every
+  texture bound over the window; bytes from the ledger, with the owner guessed from the object / material names) beside
+  the resident totals; every texture upload as an event (frame, time, bytes, texture, whether the frame started a world
+  fade or stepped the governor); every resource whose fetch started after the session start (Resource Timing); the
+  instanced draws of both kinds (`InstancedMesh` and a mesh on an `InstancedBufferGeometry` placed by its shader, the
+  flowing cells of `src/sim`), so the red : platelet ratio is checked on the real populations.
 - Output: one line per check, `PASS|FAIL|INFO|SKIP <state> <metric> <value> <= <limit>`; with `--prod` also
-  `main_chunk_bytes`, `main_chunk_gzip_bytes`, `headset_path_bytes`, lazy chunks reachable without a dev parameter (must
-  be 0), copies of three.js (must be 1). Last line: `PERF GREEN|RED (<n> fail) - counts only; frame time is NOT measured
+  `main_chunk_bytes`, `main_chunk_gzip_bytes`, `student_js_bytes` and `student_js_gzip_bytes` (main chunk + boot chunks,
+  each file gzipped alone), `headset_path_bytes`, lazy chunks on the student path that are not `boot-*` (must be 0; from
+  webpack's chunk graph, E.1), copies of three.js (must be 1). Last line: `PERF GREEN|RED (<n> fail) - counts only; frame time is NOT measured
   here`. JSON of the same in `.shots/perf.json` (`--save` copies it).
 - Pass / fail lines: triangles per frame <= `triangles_<default_tier>` of the state (`triangles_p100` since DC-020); with `--tier p100` or `--tier p25` the
   limit is `tier_ceiling_triangles` of that tier (the per-state rows of D.3 are then INFO lines); draws
-  per frame <= the state's `draws` (FAIL) and <= `draws_target` (INFO when over); programs <= the state's and
-  <= `programs_total`, change during the window = FAIL; texture and geometry MiB <= the state's and the resident
-  ceilings; `cpu_instances` <= the state's; texture uploads per frame = 0 and buffer bytes per frame <= 64 B x
-  `cpu_instances`; heap growth <= `heap_growth_kb_per_min` above the shell's own; `fullscreen_passes` 0;
+  per frame <= the state's `draws` (FAIL) and <= `draws_target` (INFO when over); programs IN USE <= the state's,
+  resident programs <= `programs_total`, change during the window = FAIL; textures IN USE <= the state's
+  `texture_mib`, resident texture and geometry MiB <= the resident ceilings; `cpu_instances` <= the state's; texture
+  uploads as E.5 reads rules 1, 6 and 7 (steady state 0, events <= 1 per frame and <= S_max, none in a forbidden frame);
+  `network_fetches_in_session` 0; buffer bytes per frame <= 64 B x `cpu_instances`; heap growth <= `heap_growth_kb_per_min` above the shell's own; `fullscreen_passes` 0;
   `blended_fullview_layers` <= 1; every forbidden feature absent.
 - Exit codes as `tools/audit.sh`: 0 green, 1 red, 2 usage, 3 the page did not reach the state. `--no-fail` prints and
   exits 0 (for reports).
@@ -1615,6 +1676,16 @@ frame (E.3). Risk 5: 10 minutes of load showed no drift; 25 minutes are unmeasur
     foveation's and the shader's shares at k 3 (nothing failed), the shell forms and the compile's cause are measured
     or identified; drift, heat, GPU headroom, real shaders, haze, art and casting remain HYPOTHESIS. MEASURED by M4 and no longer hypothesis: c_draw, c_hero, the CPU
     base under load, that triangles cost the main thread nothing measurable, that viewport scaling works and persists.
+19. Student JavaScript (E.1, 2026-12-04): Scenes 0-1 use 987 kB of the 1,300 kB that the 2,000,000 B headset path
+    leaves; Scenes 2-5 need about 400 kB (ESTIMATE). Levers, largest first, none taken yet (each needs its owner):
+    (a) the shell placement table as quantised 16-bit integers in place of 5-decimal JSON: 84,464 -> about 27,800 B
+    in the bundle (20,839 B gzip, from 32,752), position error at most 18 micrometres (steps of 1.2 m / 32,767) and
+    quaternion error at most 1.5e-5, far under a pixel (0.066 degrees per pixel) and under the placement's own
+    tolerance (front penetration 0.5 mm); owner cell-lookdev-artist (`src/bio/shell.js`, its generator);
+    (b) the fonts: 229,188 B for two woff2 faces, over E.1's own 200,000 B font row: subset or one face
+    (lesson-designer, H-02); (c) the controller models, 443,282 B: the procedural handle of open point 4
+    (xr-interaction-engineer); (d) `headset_path_bytes` itself is a download-time HYPOTHESIS (E.1 bullets), not a device
+    limit: raising it costs 8 s per MB per headset at 1 Mbit/s and needs the owner's view of the school network.
 
 ## Measurements log
 
@@ -1638,4 +1709,6 @@ device report exists (T-003 step 5).
 | 2026-12-03 17:04-17:09 +0800 | same | sweep run 2 (DC-020): R0, C1-C4, R1, D1, D2, E1, E2, F1, F2, C5 at k_ref 3 | HEADSET, same | MEASURED: all 13 valid; all hold except D2 (CPU p95 4.4 ms at 444 calls); c_draw 5.0 microseconds, c_hero 0.429; F1 (344,604) and F2 (180,572) hold strictly at the full buffer; C5 0.8 took effect and holds | `.claude/state/device-reports-headset/20261203-090857-sweep.json` |
 | 2026-12-03 19:49 +0800 | dev, working tree (T-005 step 1e: src/render tier, governor, warm-up, fog patch) | Phase 0 shell + Wave 2A modules, `bash tools/perf.sh` (state `shell`, emulated XR) | Mac, headless Chrome, IWER (EMULATOR: counts only) | 24 draws, 23,992 triangles per frame; 7 programs, constant over 20 s and unchanged since the in-session warm-up (textures 3, geometries 25); 0 texture uploads and 0 buffer bytes per frame; 0 render targets; texture ledger 45.33 MiB BEFORE the controller-texture cap (the two `meta-quest-touch-plus` base-colour maps are 2048 x 2048 = 21.33 MiB each with mips) and 5.33 MiB after it (512 x 512, E.4 note below); controller factory pinned (generic-trigger left / right / none -> touch-plus); 90 Hz request granted by the emulator | `.shots/perf.json` (scratch), T-005 |
 | 2026-12-03 19:49 +0800 | production, same working tree | bundle | Mac | main chunk 743,995 B (gzip -9 195,320 B); student-path lazy chunks 0; one three.js copy; headset path 1,413,612 B without the pinned generic-trigger models | `npm run build:prod`, `bash tools/perf.sh --prod` |
+| 2026-12-04 00:36 +0800 | dev, working tree of 2026-12-04 (other owners' uncommitted Wave 2C changes included) + T-005 step 3 render changes | Scenes 0-1, `bash tools/perf.sh --prod of=play`: shell, S0, S1-work, S1-density, S1-calm (emulated XR, P100) | Mac, headless Chrome, IWER (EMULATOR: counts only) | draws per frame 50 / 56 / 74 / 60 / 60; triangles 34,472 / 34,504 / 518,344 / 290,096 / 70,880; programs IN USE 7 / 8 / 14 / 11 / 8 of 30 resident; textures IN USE 6.2 / 4.6 / 12.1 / 7.5 / 12.4 MiB of 37.5 resident; one 1024 x 212 caption upload (868,352 B, an allowed event) in S0, S1-work, S1-density; 0 fetches in the session (4 profile-file fetches per session before the in-memory profile files of `src/render/warmup.js`); S1-work flowing red 5,448, platelets 268 (0.0492), white 8; all counts PASS. Production: main chunk 1,012,082 B / 296,044 B gzip, both FAIL (no split yet) | `.shots/perf.json` (scratch), T-005 step 3 |
+| 2026-12-04 00:42 +0800 | production and dev, scratch copy of HEAD 8b4d794 + the two integrator edits of T-005 step 3 (`boot-scene1`, `OrbitControls` in the emulator chunk) + the step's render changes | same five states and `--prod`; `bash tools/shot.sh --timeout 600000 dev=play` | Mac, headless Chrome, IWER | PERF GREEN (0 fail): main chunk 822,858 B / 225,254 B gzip; `boot-scene1.chunk.js` 164,573 B / 62,980 B; student JS 987,431 B / 288,234 B; headset path 1,668,791 B; lazy chunks on the student path 0; 0 fetches in the session in every state; playthrough `ok:true`, 15 steps, 50 presses | scratch copy (not in the repository); T-005 step 3 hand-back |
 | - | - | every lesson scene, M3, M5, M6 | Quest 3S | NOT MEASURED (M7 dropped) | - |
