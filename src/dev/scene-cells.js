@@ -1,0 +1,525 @@
+/**
+ * @file `?dev=cells` - look-dev scene of src/bio (owner: cell-lookdev-artist).
+ *
+ * Dev only (contract: src/dev/scene-blank.js). Options from the URL
+ * (`params.query`; tools/shot.sh accepts the keys `view` and `k`):
+ *   view=lineup   (default) a still line-up of each Scene 1 structure at
+ *                 TRUE relative size, all 0.85 m from the eye, with its LODs
+ *                 and the reference description of ART_BIBLE D.1-D.3; the
+ *                 wall and the haze behind
+ *   view=wall     the wall round the seat with the haze and a STATIC
+ *                 stand-in population at the tier's counts (Picture 1 of
+ *                 ART A.2 without motion; the real lanes are src/sim's)
+ *   view=shell    the full true-density shell of S1-07 (wall and flow not
+ *                 submitted)
+ *   view=picture  the working view with the picture form of S1-07 on a
+ *                 40 x 14.9 degree page at 1.25 m (its foot is src/ui's)
+ *   tier=p100|p50|p25, or k=1|0.5|0.25   population tier (default p100)
+ * The cockpit placeholder and the launch panel are hidden in this scene.
+ * Every view is built and compiled before `ready`; switching costs nothing.
+ * `report()` gives triangles, draws and textures per view (per eye and per
+ * frame, SUBMITTED, computed from the meshes), the profile assertion, the
+ * shell's packing and sight-line statistics and the picture's foot.
+ */
+import * as THREE from 'three';
+
+import { BIO_SHARED, lampDirection } from '../bio/lighting.js';
+import { PALETTE, SIZES } from '../bio/palette.js';
+import {
+	SCENE1_TIERS,
+	createCellMesh,
+	createCellTextures,
+	createScene1Populations,
+} from '../bio/cells.js';
+import { createHazeFog, installHazeChunks } from '../bio/haze.js';
+import {
+	createTrueDensityShell,
+	renderShellPicture,
+	shellSightLines,
+} from '../bio/shell.js';
+import { RBC_PROFILE } from '../bio/rbc-geometry.js';
+import { createCellMaterial } from '../bio/cell-material.js';
+import { createWall } from '../bio/wall.js';
+import { seededRandom } from '../bio/noise.js';
+
+const VIEWS = ['lineup', 'wall', 'shell', 'picture'];
+const TIER_BY_K = { 1: 'p100', 0.5: 'p50', 0.25: 'p25' };
+const LINEUP_DISTANCE = 0.85;
+const PAGE_RADIUS = 1.25;
+
+function deg(d) {
+	return (d * Math.PI) / 180;
+}
+
+/** Direction from the eye for yaw (right +) and elevation (up +). */
+function dirFrom(yawDeg, elevDeg, target = new THREE.Vector3()) {
+	const y = deg(yawDeg);
+	const e = deg(elevDeg);
+	return target.set(
+		Math.sin(y) * Math.cos(e),
+		Math.sin(e),
+		-Math.cos(y) * Math.cos(e),
+	);
+}
+
+/** Dev-only English text plate (canvas). */
+function makeLabel(lines, widthM, heightM, options = {}) {
+	const pxPerM = options.pxPerM || 1400;
+	const canvas = document.createElement('canvas');
+	canvas.width = Math.round(widthM * pxPerM);
+	canvas.height = Math.round(heightM * pxPerM);
+	const g = canvas.getContext('2d');
+	g.fillStyle = '#141a21';
+	g.fillRect(0, 0, canvas.width, canvas.height);
+	const size = Math.floor(canvas.height / (lines.length + 0.4));
+	g.font = `${Math.round(size * 0.78)}px sans-serif`;
+	g.textBaseline = 'middle';
+	g.textAlign = options.align || 'center';
+	lines.forEach((line, i) => {
+		g.fillStyle =
+			i === 0 && options.titleColor ? options.titleColor : '#f2efe6';
+		const x = g.textAlign === 'left' ? size * 0.3 : canvas.width / 2;
+		g.fillText(line, x, (i + 0.7) * size, canvas.width - size * 0.4);
+	});
+	const texture = new THREE.CanvasTexture(canvas);
+	texture.colorSpace = THREE.SRGBColorSpace;
+	texture.anisotropy = 4;
+	const material = new THREE.MeshBasicMaterial({
+		map: texture,
+		toneMapped: false,
+		fog: false,
+	});
+	const mesh = new THREE.Mesh(
+		new THREE.PlaneGeometry(widthM, heightM),
+		material,
+	);
+	mesh.name = 'Dev_CellsLabel';
+	mesh.userData.devTextureBytes = canvas.width * canvas.height * 4;
+	return mesh;
+}
+
+/** A plate that faces the eye at (yaw, elevation, distance). */
+function placeFacing(object, eye, yawDeg, elevDeg, distance) {
+	const d = dirFrom(yawDeg, elevDeg);
+	object.position.copy(eye).addScaledVector(d, distance);
+	object.lookAt(eye);
+}
+
+/** Uniform random rotation (Shoemake). */
+function randomQuaternion(random, q) {
+	const u1 = random();
+	const u2 = random() * Math.PI * 2;
+	const u3 = random() * Math.PI * 2;
+	const a = Math.sqrt(1 - u1);
+	const b = Math.sqrt(u1);
+	return q.set(
+		a * Math.sin(u2),
+		a * Math.cos(u2),
+		b * Math.sin(u3),
+		b * Math.cos(u3),
+	);
+}
+
+/**
+ * STATIC stand-in placement of the Scene 1 populations (look-dev only; the
+ * flowing lanes, windows and thinning profile are src/sim's, S1). Regions
+ * follow ART D.1-D.3 item 5 roughly: full mesh within 3 m of the eye line
+ * and 3 m along it; medium to 8 m; low to 20 m. Inside the 30 m tube, out of
+ * the ridge hull and the keep-out, ordered near to far.
+ */
+function placeStaticPopulation(pops, eye, wallY) {
+	const random = seededRandom(424242);
+	const axisY = wallY + SIZES.lumenRadius;
+	const p = new THREE.Vector3();
+	const q = new THREE.Quaternion();
+	const one = new THREE.Vector3(1, 1, 1);
+	const m = new THREE.Matrix4();
+	const valid = (v, wallGap) => {
+		const dy = v.y - axisY;
+		if (dy * dy + v.z * v.z > (SIZES.lumenRadius - wallGap) ** 2) return false;
+		if (v.distanceTo(eye) < 0.9) return false;
+		const hullTop = 1.95 - 0.5 * Math.max(0, Math.abs(v.x - eye.x) - 0.6);
+		if (Math.abs(v.z - eye.z) < 1.0 && v.y - wallY < hullTop) return false;
+		return true;
+	};
+	const lineDist = (v) => Math.hypot(v.y - eye.y, v.z - eye.z);
+	const sample = (region, wallGap) => {
+		for (let i = 0; i < 10000; i++) {
+			if (region.box) {
+				p.set(
+					eye.x + (random() * 2 - 1) * region.box,
+					eye.y + (random() * 2 - 1) * region.radius,
+					eye.z + (random() * 2 - 1) * region.radius,
+				);
+				if (lineDist(p) > region.radius) continue;
+			} else {
+				const r = Math.cbrt(
+					region.r0 ** 3 + random() * (region.r1 ** 3 - region.r0 ** 3),
+				);
+				dirFrom(
+					random() * 360,
+					Math.asin(random() * 2 - 1) * (180 / Math.PI),
+					p,
+				);
+				p.multiplyScalar(r).add(eye);
+				if (region.lineMin !== undefined && lineDist(p) < region.lineMin)
+					continue;
+				if (region.lineMax !== undefined && lineDist(p) > region.lineMax)
+					continue;
+				if (region.exclude && region.exclude(p)) continue;
+			}
+			if (valid(p, wallGap)) return p.clone();
+		}
+		return null;
+	};
+	const inFull = (v) => Math.abs(v.x - eye.x) <= 3 && lineDist(v) <= 3;
+	const regions = {
+		rbcFull: { box: 3, radius: 3 },
+		rbcMedium: { r0: 0.9, r1: 8, exclude: inFull },
+		rbcLow: { r0: 8, r1: 20 },
+		plateletDetailed: { r0: 0.9, r1: 20, lineMax: 3 },
+		plateletSimple: { r0: 0.9, r1: 20, lineMin: 3 },
+		leukoDetailed: { r0: 1.5, r1: 20, lineMax: 5 },
+		leukoSimple: { r0: 1.5, r1: 20, lineMin: 5 },
+	};
+	for (const [key, mesh] of Object.entries(pops.meshes)) {
+		const gap = key.startsWith('leuko') ? 0.4 : 0.1;
+		const points = [];
+		for (let i = 0; i < mesh.instanceMatrix.count; i++) {
+			const v = sample(regions[key], gap);
+			if (v) points.push(v);
+		}
+		points.sort((a, b) => a.distanceTo(eye) - b.distanceTo(eye));
+		points.forEach((v, i) => {
+			m.compose(v, randomQuaternion(random, q), one);
+			mesh.setMatrixAt(i, m);
+		});
+		mesh.instanceMatrix.needsUpdate = true;
+	}
+}
+
+/** The line-up of ART D.1-D.3 at true relative size. */
+function buildLineup(eye, textures) {
+	const group = new THREE.Group();
+	group.name = 'Dev_CellsLineup';
+	const toEye = new THREE.Vector3();
+	const up = new THREE.Vector3(0, 1, 0);
+	const tiltAxis = new THREE.Vector3();
+	const pose = (item, mode) => {
+		toEye.copy(eye).sub(item.position).normalize();
+		if (mode === 'edge') return item.quaternion.identity();
+		const q = new THREE.Quaternion().setFromUnitVectors(up, toEye);
+		if (mode === 'three-quarter') {
+			tiltAxis.crossVectors(toEye, up).normalize();
+			q.premultiply(
+				new THREE.Quaternion().setFromAxisAngle(tiltAxis, deg(-50)),
+			);
+		}
+		item.quaternion.copy(q);
+	};
+	const meshes = [];
+	const add = (kind, lod, mode, yaw, elev, label, types) => {
+		const material = createCellMaterial({
+			kind,
+			lod: lod === 'low' ? 'low' : 'lineup',
+			ruffle: textures.ruffle,
+		});
+		if (lod === 'low') material.name = 'Bio_Cell_rbc_low_lineup';
+		const mesh = createCellMesh({
+			kind,
+			lod,
+			capacity: 1,
+			material,
+			name: `Dev_Lineup_${kind}_${lod}_${mode}`,
+			types,
+		});
+		const holder = new THREE.Object3D();
+		holder.position
+			.copy(eye)
+			.addScaledVector(dirFrom(yaw, elev), LINEUP_DISTANCE);
+		pose(holder, mode);
+		holder.updateMatrix();
+		mesh.setMatrixAt(0, holder.matrix);
+		mesh.instanceMatrix.needsUpdate = true;
+		if (kind === 'rbc')
+			mesh.geometry.attributes.aBioVar.setXYZW(0, 1, 1, 0, 0.5);
+		if (kind === 'platelet')
+			mesh.geometry.attributes.aBioVar.setXYZW(0, 1, 1, 0, 0.5);
+		group.add(mesh);
+		meshes.push(mesh);
+		const plate = makeLabel([label], 0.15, 0.024);
+		placeFacing(plate, eye, yaw, elev - 7.2, LINEUP_DISTANCE);
+		group.add(plate);
+	};
+	const rowA = 5;
+	const rowB = -10.5;
+	const aYaw = (i) => -33 + i * 11;
+	add('rbc', 'full', 'face', aYaw(0), rowA, 'Red cell, face-on');
+	add('rbc', 'full', 'three-quarter', aYaw(1), rowA, 'Red cell, 3/4');
+	add('rbc', 'full', 'edge', aYaw(2), rowA, 'Red cell, edge-on');
+	add('platelet', 'detailed', 'three-quarter', aYaw(3), rowA, 'Platelet, 3/4');
+	add('platelet', 'detailed', 'edge', aYaw(4), rowA, 'Platelet, edge-on');
+	add('leuko', 'detailed', 'face', aYaw(5), rowA, 'White cell 8.3 um', [
+		'neutrophil',
+	]);
+	add('leuko', 'detailed', 'face', aYaw(6), rowA, 'White cell 6.5 um', [
+		'lymphocyte',
+	]);
+	const bYaw = (i) => -38.5 + i * 11;
+	add('rbc', 'scan', 'three-quarter', bYaw(0), rowB, 'RBC scan 960 tri');
+	add('rbc', 'full', 'three-quarter', bYaw(1), rowB, 'RBC full 288 tri');
+	add('rbc', 'medium', 'three-quarter', bYaw(2), rowB, 'RBC medium 80 tri');
+	add('rbc', 'low', 'three-quarter', bYaw(3), rowB, 'RBC low 12 tri');
+	add('platelet', 'scan', 'three-quarter', bYaw(4), rowB, 'Platelet 120 / 48');
+	add(
+		'platelet',
+		'simple',
+		'three-quarter',
+		bYaw(5),
+		rowB,
+		'Platelet simple 8',
+	);
+	add('leuko', 'scan', 'face', bYaw(6), rowB, 'White scan 1280', [
+		'neutrophil',
+	]);
+	add('leuko', 'simple', 'face', bYaw(7), rowB, 'White simple 80', [
+		'neutrophil',
+	]);
+	const header = makeLabel(
+		[
+			'Look-dev line-up: all at 0.85 m, true relative size (20,000x: 1 m = 50 um). Dev text, not student text.',
+			'RED CELL (ART D.1): biconcave, no nucleus; 7.8 um = 15.6 cm, rim 2.5 um, centre / rim 0.55 (F-002, F-003).',
+			'  Matte, smooth; pale peach with a lighter dimple, deeper rim (model colour, F-008). Board R1 A-02 (SEM), A-01, A-04.',
+			'PLATELET (D.2): smooth lens 3.6 x 1.0 um = 7.2 x 2 cm, half a red-cell width (F-017); pale grey. Board A-02, A-13.',
+			'WHITE CELL (D.3): rough folded sphere about as wide as a red cell (F-020): 8.3 / 6.5 um; no nucleus seen; pearl.',
+		],
+		1.3,
+		0.2,
+		{ align: 'left', pxPerM: 1500 },
+	);
+	placeFacing(header, eye, 0, 19, 1.7);
+	group.add(header);
+	return { group, meshes };
+}
+
+/** Triangles and draws of the visible meshes under `root` (per eye). */
+function countVisible(root) {
+	let triangles = 0;
+	let draws = 0;
+	const meshes = [];
+	root.traverseVisible((o) => {
+		if (!o.isMesh) return;
+		const g = o.geometry;
+		const tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
+		const instances = o.isInstancedMesh ? o.count : 1;
+		if (instances <= 0) return;
+		triangles += tris * instances;
+		draws += 1;
+		meshes.push({ name: o.name, instances, triangles: tris * instances });
+	});
+	return { triangles, draws, meshes };
+}
+
+export function startDevScene(globals, frameHooks, options) {
+	const started = performance.now();
+	const { scene, camera, renderer } = globals;
+	const params = options.params || {};
+	const query = params.query || {};
+	const view = VIEWS.includes(query.view) ? query.view : 'lineup';
+	let tierName = 'p100';
+	if (query.tier && SCENE1_TIERS[query.tier]) tierName = query.tier;
+	else if (Number.isFinite(params.k) && TIER_BY_K[params.k])
+		tierName = TIER_BY_K[params.k];
+	const notes = [];
+	if (query.view && !VIEWS.includes(query.view))
+		notes.push(`unknown view "${query.view}" (known: ${VIEWS.join(', ')})`);
+
+	// The haze patch (src/render owns the installed one; see bio/haze.js).
+	const installedHaze = installHazeChunks();
+	scene.fog = createHazeFog();
+	scene.background = new THREE.Color(PALETTE.bloodHaze);
+	for (const name of ['Cockpit_Root', 'UI_LaunchPanel']) {
+		const o = scene.getObjectByName(name);
+		if (o) o.visible = false;
+	}
+	// The controller rays cross the line-up: their drawn children are
+	// hidden every frame below (they are added when a controller connects).
+	const raySpaces = ['Controller_Ray_0', 'Controller_Ray_1']
+		.map((n) => scene.getObjectByName(n))
+		.filter(Boolean);
+	// Stock lights: point the key along the lamp (only the stock materials use it).
+	const key = scene.getObjectByName('Light_Key');
+	if (key) key.position.copy(lampDirection()).multiplyScalar(-3);
+
+	const eye = new THREE.Vector3(0, camera.position.y, 0);
+	const wallY = eye.y - SIZES.eyeAboveWall;
+	const root = new THREE.Group();
+	root.name = 'Dev_Cells';
+	scene.add(root);
+
+	const wall = createWall();
+	wall.group.position.set(eye.x, wallY, eye.z);
+	root.add(wall.group);
+
+	const textures = createCellTextures();
+	const pops = createScene1Populations({ tier: tierName, textures });
+	placeStaticPopulation(pops, eye, wallY);
+	root.add(pops.group);
+
+	const lineup = buildLineup(eye, textures);
+	root.add(lineup.group);
+
+	const shell = createTrueDensityShell({ textures });
+	shell.group.position.copy(eye);
+	root.add(shell.group);
+	root.updateMatrixWorld(true);
+
+	let picture = null;
+	let pictureError = null;
+	try {
+		picture = renderShellPicture(renderer, shell, eye, { fog: scene.fog });
+	} catch (err) {
+		pictureError = String(err && err.message ? err.message : err);
+		notes.push(`picture: ${pictureError}`);
+	}
+	const pictureGroup = new THREE.Group();
+	pictureGroup.name = 'Dev_ShellPicture';
+	if (picture) {
+		const w = 2 * PAGE_RADIUS * Math.tan(deg(20));
+		const h = 2 * PAGE_RADIUS * Math.tan(deg(14.9 / 2));
+		const texture = new THREE.CanvasTexture(picture.canvas);
+		texture.colorSpace = THREE.SRGBColorSpace;
+		texture.anisotropy = 4;
+		const quad = new THREE.Mesh(
+			new THREE.PlaneGeometry(w, h),
+			new THREE.MeshBasicMaterial({
+				map: texture,
+				toneMapped: false,
+				fog: false,
+			}),
+		);
+		quad.name = 'Dev_ShellPicture_Image';
+		placeFacing(quad, eye, 0, -1.5, PAGE_RADIUS);
+		const frame = new THREE.Mesh(
+			new THREE.PlaneGeometry(w + 0.04, h + 0.09),
+			new THREE.MeshBasicMaterial({
+				color: new THREE.Color(0x141a21),
+				toneMapped: false,
+				fog: false,
+			}),
+		);
+		frame.name = 'Dev_ShellPicture_Page';
+		placeFacing(frame, eye, 0, -1.5, PAGE_RADIUS + 0.005);
+		frame.position.y -= 0.02;
+		const foot = makeLabel(
+			[
+				`[foot is src/ui's] about ${picture.foot.magnification.toLocaleString('en-US')}x drawn/real at the centre; 10 um bar = ${(picture.foot.scaleBar10umM * 100).toFixed(1)} cm (${picture.foot.scaleBar10umDeg} deg)`,
+			],
+			w,
+			0.03,
+			{ pxPerM: 1400 },
+		);
+		placeFacing(foot, eye, 0, -1.5 - 14.9 / 2 - 1.0, PAGE_RADIUS - 0.002);
+		pictureGroup.add(frame, quad, foot);
+	}
+	root.add(pictureGroup);
+
+	const parts = {
+		wall: wall.group,
+		populations: pops.group,
+		lineup: lineup.group,
+		shell: shell.group,
+		picture: pictureGroup,
+	};
+	const VIEW_PARTS = {
+		lineup: ['wall', 'lineup'],
+		wall: ['wall', 'populations'],
+		shell: ['shell'],
+		picture: ['wall', 'populations', 'picture'],
+	};
+	const showView = (name) => {
+		for (const [part, object] of Object.entries(parts))
+			object.visible = VIEW_PARTS[name].includes(part);
+	};
+
+	// Compile every view now: nothing compiles in the session.
+	for (const object of Object.values(parts)) object.visible = true;
+	renderer.compile(scene, camera);
+	const perView = {};
+	for (const name of VIEWS) {
+		showView(name);
+		const c = countVisible(root);
+		perView[name] = {
+			perEye: { triangles: c.triangles, draws: c.draws },
+			perFrame: { triangles: 2 * c.triangles, draws: 2 * c.draws },
+			meshes: c.meshes,
+		};
+	}
+	showView(view);
+
+	// Per frame: only the head position for the near dissolve (UI-07).
+	const head = BIO_SHARED.uHeadPos.value;
+	frameHooks.push(() => {
+		camera.getWorldPosition(head);
+		for (let r = 0; r < raySpaces.length; r++) {
+			const children = raySpaces[r].children;
+			for (let i = 0; i < children.length; i++) children[i].visible = false;
+		}
+	});
+
+	const sight = {
+		fromE: shellSightLines(shell.rows),
+		fromE_movedForward15cm: shellSightLines(shell.rows, [0, 0, -0.15]),
+		fromE_movedRight15cm: shellSightLines(shell.rows, [0.15, 0, 0]),
+		fromE_movedUp15cm: shellSightLines(shell.rows, [0, 0.15, 0]),
+	};
+	const textureList = [
+		...wall.textures,
+		textures.ruffle,
+		...shell.textures,
+	].map((t) => ({
+		name: t.name,
+		size: t.image ? [t.image.width, t.image.height] : null,
+		mib: +((t.userData.bytes || 0) / 1048576).toFixed(2),
+	}));
+	if (picture)
+		textureList.push({
+			name: 'S1-07 picture (canvas for src/ui; resident as a texture)',
+			size: [picture.width, picture.height],
+			mib: +(picture.bytesResidentIfTexture / 1048576).toFixed(2),
+		});
+	const fullCount = pops.meshes.rbcFull.count;
+	const buildMs = Math.round(performance.now() - started);
+	return {
+		ready: Promise.resolve(true),
+		report: () => ({
+			name: 'cells',
+			view,
+			tier: tierName,
+			views: perView,
+			counts: Object.fromEntries(
+				Object.entries(pops.meshes).map(([k, m]) => [k, m.count]),
+			),
+			thinningN: fullCount ? Math.round(78375 / fullCount) : null,
+			rbcProfile: RBC_PROFILE.assertion,
+			wall: wall.stats,
+			shell: { ...shell.stats, sightLines: sight },
+			picture: picture
+				? {
+						size: [picture.width, picture.height],
+						fieldDeg: picture.fieldDeg,
+						projection: picture.projection,
+						foot: picture.foot,
+						ms: picture.ms,
+					}
+				: { error: pictureError },
+			textures: textureList,
+			texturesMiB: +textureList.reduce((a, t) => a + t.mib, 0).toFixed(2),
+			hazePatch: installedHaze
+				? 'installed by this scene (bio/haze.js proposal)'
+				: 'already installed',
+			buildMs,
+			notes,
+		}),
+	};
+}
