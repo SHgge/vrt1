@@ -140,6 +140,13 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
     12-minute round); every "24:00" in other documents is stale. P3b: the minutes left the prediction answers - the
     expert confirms or overrules (FACTS FN-33 coverage note). The lesson review's LD-09 count is 17 of 43, not 21.
 
+- For the consistency pass (from SOUND_LIST e99b692, H.5): PERF_BUDGET E.7 must quote SOUND_LIST D.6 as the binding
+  sound cut order (drop its own "pad and far bed" sentence); the 4 Hz watchdog row belongs to `src/core`; the 0.1 ms
+  audio limit is a mean over the window (timer step 0.1 ms), DC-SND-06 on/off stays the p95 test; still owed: audio lines
+  in the read-out, dev switches, `cut=N`. Main session: queue DC-SND-01..15 in DEVICE_CHECKS (05, 06, 10, 14 changed; 15
+  new). Decided 16:58: the monitor's moving reading is the "needle" everywhere (routed to UI_RULES, SCENES, ART_BIBLE,
+  FACTS owners).
+
 - Ministry of Health guideline «Зүрхний шигдээсийн оношилгоо, эмчилгээний заавар» (reported: order А/238, 2025-06-12):
   https://moh.gov.mn/uploads/files/34417ee9f0cca3469e215dcf97b0972068c40464.pdf - a scanned PDF without a text layer.
   This Mac has no poppler; pages were rendered with the built-in PDFKit through `osascript -l JavaScript` (PDFDocument ->
