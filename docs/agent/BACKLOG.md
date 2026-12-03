@@ -44,7 +44,7 @@
 
 | ID | P | Title | Owner | Gate | Status |
 |---|---|---|---|---|---|
-| D-01 | P0 | Create the GitHub repository and give this Mac push access (see `docs/agent/DELIVERY.md`) | owner | user (Q-03) | repository created (D-005), `origin` added; push access not tested (no push yet) |
+| D-01 | P0 | Create the GitHub repository and give this Mac push access (see `docs/agent/DELIVERY.md`) | owner | user (Q-03) | done: repository created (D-005), `dev` pushed at afe0c10, push access works |
 | D-02 | P0 | First release branch so that Pages serves the shell; verify the live URL and the offline behaviour | main session + owner merge | user | todo |
 | D-03 | P1 | QR code and short link for the lesson URL, printed in the teacher guide | lesson-designer | D-02 | todo |
 | D-04 | P1 | Offline / installable build (service worker) decision after R7 | quest-render-engineer | phase:1 (R7) | todo |

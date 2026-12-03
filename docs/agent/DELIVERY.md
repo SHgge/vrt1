@@ -19,7 +19,9 @@ Mac, a 404 on Pages and a domain that needed DNS - this plan exists so that does
 
 Steps 1 and 2 are done by the owner: `https://github.com/SHgge/vrt1`, public (D-005). `origin` is added and fetched. The
 repository was created with an initial commit, so `origin/main` exists (85c90c6, `README.md` only) with no history in common
-with `dev`; Pages is already on (source unknown). Nothing has been pushed. Next: step 3 / 4 (the owner's OK to push `dev`).
+with `dev`; Pages is already on (source unknown). Steps 3 and 4 are done too: with the owner's OK ("push hii") `dev` was pushed
+at afe0c10 and `git ls-remote origin` shows `refs/heads/dev` at that commit; push access from this Mac works (keychain).
+`main` on GitHub is untouched (85c90c6). Next: steps 5, 6, 6b.
 
 Because `main` already exists, step 6 changes: the agent prepares `release/0-shell` from `dev` and merges `origin/main` into
 it (`--allow-unrelated-histories`, keeping this project's `README.md`), so that the owner can open a pull request

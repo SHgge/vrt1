@@ -105,6 +105,12 @@ dev build; `plain`, `xr press=start hand=left` and `audit.sh xr=1` (7 of 7) OK o
 `audit.sh` desktop 6 of 6. Also from the review's observations: live reload and hot update are off in the dev server (a file
 save no longer ends a VR session); device checks DC-007..DC-013 queued.
 
+## GATE 0 answers so far
+
+- Repository: `https://github.com/SHgge/vrt1`, public (D-005). With the owner's OK `dev` was pushed on 2026-12-03 at afe0c10;
+  verified with `git ls-remote origin` (`refs/heads/dev` = afe0c10, `refs/heads/main` = 85c90c6, untouched).
+- Phase 1 approval and questions Q-01, Q-02, Q-04..Q-07: still open.
+
 ## Notes for the next agent
 
 - Sibling failures fixed structurally in the shell: controller models and every other asset are bundled and an offline guard
