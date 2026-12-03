@@ -27,13 +27,17 @@ access date. Mark each claim Confirmed / Disputed / Unverifiable.
 
 # Domain reference card (verify each item again before it ships)
 
+`docs/content/FACTS.md` (sourced, fact-checked rows) supersedes this card wherever the two differ - sizes of platelets and
+of white cells in flowing blood, and everything about the near-wall picture, differ. The card is a starting list only.
+
 Blood and flow
 - Red cell: biconcave disc, ~7.5–8 µm diameter, ~2–2.5 µm rim, ~1 µm centre; no nucleus; deforms; tumbles or tank-treads in shear.
 - Haematocrit ~40–45 %. White cells ~4,000–11,000 per µL vs ~4.5–5.5 million red cells per µL; platelets ~150,000–400,000 per µL.
 - Resting platelet: smooth disc ~2–3 µm. Activated: spherical with filopodia/pseudopods, releases granules.
 - Neutrophil ~10–12 µm, monocyte ~12–20 µm, lymphocyte ~7–10 µm; surfaces ruffled (microvilli).
-- Axial migration of red cells, cell-free layer at the wall, platelet and leukocyte margination; leukocyte rolling (selectins)
-  is much slower than the surrounding flow, then firm adhesion (integrins) and transmigration.
+- In a 3 mm coronary artery there is NO visible cell-free plasma band, platelets are everywhere and only mildly denser near
+  the wall (1.2-1.5x), and white cells do not roll on healthy wall (R1, R2 fact-checked). Rolling (selectins), firm adhesion
+  (integrins) and transmigration belong to activated lining over a plaque and to small vessels.
 - Laminar flow, roughly parabolic profile in a straight segment; disturbed, low and oscillating wall shear at bifurcations and
   inner curvature — where plaques prefer to form.
 - Left coronary flow is predominantly diastolic.
