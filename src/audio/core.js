@@ -132,6 +132,9 @@ export function createAudioCore(graph) {
 		padUntil: -Infinity,
 		// A heartbeat rest published by the session state (UI-44).
 		rest: false,
+		// `monitorLive` of the session state (UI_RULES J.10 ruling 8: the
+		// session state owns it); null = no such source, use the sound.
+		liveExt: null,
 	};
 
 	// Beat ring for the monitor: clock time and index of each beat.
@@ -286,7 +289,7 @@ export function createAudioCore(graph) {
 		writeFarSteady(d);
 		rampTo(g.heart.level.gain, heartLevel(), d);
 		rampTo(g.heart.chest.frequency, heartChest(), d);
-		if (s.heartEff !== 'OFF' && s.nextBeat !== Infinity && s.nextBeat < clock)
+		if (clockRuns() && s.nextBeat !== Infinity && s.nextBeat < clock)
 			s.nextBeat = clock + FIRST_BEAT_DELAY;
 	}
 
@@ -304,17 +307,19 @@ export function createAudioCore(graph) {
 		const lvl = g.heart.level.gain;
 		if (next === 'OFF') {
 			if (prev !== 'OFF') rampTo(lvl, 0, 0.3);
-			s.nextBeat = Infinity;
-			ringLen = 0;
+			syncBeatClock();
 			writeFarSteady(0.3);
 			s.realSince = Infinity;
 			return prev !== next;
 		}
 		const target = heartLevel();
 		const st = HEART_STATES[next];
-		if (prev === 'OFF' || how === 'half') {
-			// The beat clock (re)starts: first lub 0.25 s from now (D.3).
+		// The beat clock (re)starts: first lub 0.25 s from now (D.3); a
+		// clock that already runs for the monitor is kept, except at
+		// SND-TIME-START.
+		if (how === 'half' || s.nextBeat === Infinity)
 			s.nextBeat = clock + FIRST_BEAT_DELAY;
+		if (prev === 'OFF' || how === 'half') {
 			if (canWrite) {
 				holdParam(lvl, now());
 				if (how === 'half') {
@@ -350,7 +355,21 @@ export function createAudioCore(graph) {
 			s.realDropped = false;
 		}
 		if (next !== 'REAL') s.realSince = Infinity;
+		syncBeatClock();
 		return prev !== next;
+	}
+
+	/** The beat clock runs while the monitor is LIVE: the session state's
+	 *  `monitorLive` when it publishes one, else the heartbeat sound. */
+	function clockRuns() {
+		return s.liveExt === null ? s.heartEff !== 'OFF' : s.liveExt;
+	}
+
+	function syncBeatClock() {
+		if (!clockRuns()) {
+			s.nextBeat = Infinity;
+			ringLen = 0;
+		} else if (s.nextBeat === Infinity) s.nextBeat = clock + FIRST_BEAT_DELAY;
 	}
 
 	function setPlace(to, dur) {
@@ -587,7 +606,9 @@ export function createAudioCore(graph) {
 
 		// 1. The beat.
 		while (s.nextBeat - clock < LOOKAHEAD) {
-			if (canWrite) {
+			// The sound only while the heartbeat state is not OFF; the
+			// monitor's beats run whenever the clock does.
+			if (canWrite && s.heartEff !== 'OFF') {
 				if (events + 30 > budget) {
 					deferred = true;
 					break;
@@ -780,6 +801,16 @@ export function createAudioCore(graph) {
 			trigger('SND-MAG-STEP', m, 0, 1, 1);
 		},
 
+		/** The session state's `monitorLive` (true / false), or null when the
+		 *  source publishes none. Drives the beat clock and the LIVE flag. */
+		setLiveExt(v) {
+			const next = v === true || v === false ? v : null;
+			if (next === s.liveExt) return false;
+			s.liveExt = next;
+			syncBeatClock();
+			return true;
+		},
+
 		/** A heartbeat rest of the session state (UI-44): heart OFF, monitor
 		 *  PAUSED, nothing else changes (no calm mix). */
 		setRest(on) {
@@ -883,7 +914,7 @@ export function createAudioCore(graph) {
 
 		// ── Reading for the monitor and the engine ──────────────────
 		heartEffective: () => s.heartEff,
-		isLive: () => s.heartEff !== 'OFF',
+		isLive: clockRuns,
 		placeBlend,
 		ringTime,
 		ringIndex,

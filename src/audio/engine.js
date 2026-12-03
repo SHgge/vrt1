@@ -37,6 +37,7 @@ import {
 } from './mix.js';
 import {
 	createSessionStub,
+	liveOf,
 	normalizeSession,
 	readSource,
 	restOf,
@@ -232,8 +233,13 @@ function panTowards(e, x, y, z) {
 }
 
 // ── Monitor: beat events, LIVE flag, reading (D.3, UI-44) ──────────
-/** LIVE (true) or PAUSED (false): the heartbeat STATE is not OFF.
- *  Independent of volume, mute and "monitor only". */
+/** LIVE (true) or PAUSED (false). UI_RULES J.10 ruling 8: the session
+ *  state OWNS `monitorLive`; this export MIRRORS it (same value, so the
+ *  monitor can read either), and the beat clock and beat events run
+ *  exactly while it is true. Only with a source that publishes no flag
+ *  (the stub) does it fall back to "the heartbeat state is not OFF".
+ *  Never depends on volume, mute or "monitor only". The engine's own time
+ *  modes and heartbeat states decide the SOUND only. */
 export let monitorLive = false;
 const liveListeners = [];
 const beatListeners = [];
@@ -394,10 +400,17 @@ function onSession(value) {
 	// of a later publish inside it.
 	if (sessionKind === 'welcome' && kind === 'calm') kind = 'welcome';
 	const rest = restOf(raw);
-	if (kind === sessionKind && rest === core.state.rest) return;
+	const live = liveOf(raw);
+	if (
+		kind === sessionKind &&
+		rest === core.state.rest &&
+		live === core.state.liveExt
+	)
+		return;
 	const prev = sessionKind;
 	sessionKind = kind;
 	touch();
+	core.setLiveExt(live);
 	if (rest !== core.state.rest) core.setRest(rest);
 	core.setSession(kind);
 	afterChange();

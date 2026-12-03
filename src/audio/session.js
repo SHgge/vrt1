@@ -95,6 +95,15 @@ export function restOf(raw) {
 	return raw.monitorLive === false && normalizeSession(raw) === 'running';
 }
 
+/**
+ * The session state's own `monitorLive` (UI_RULES J.10 ruling 8: the
+ * session state owns the flag), or null if the source publishes none.
+ */
+export function liveOf(raw) {
+	if (!raw || typeof raw !== 'object') return null;
+	return typeof raw.monitorLive === 'boolean' ? raw.monitorLive : null;
+}
+
 function kindOf(name) {
 	const n = name.toLowerCase();
 	if (KINDS.includes(n)) return n;

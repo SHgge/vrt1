@@ -9,11 +9,14 @@ Revised a third time 2026-12-03 (16:49 +0800, T-004 step 10) after the SCENES ru
 watchdog UI-96), FACTS F-164 rulings 3 and 3b, SCRIPT (CALM.pan.3, NOTE.note.25, LOG.simp.10) and PERF_BUDGET E.7 and G.0
 (first headset runs): see the change log below.
 Status of this file: parts done: A, B, C, D, E, F, G, H - complete; the third revision is applied to every part; not
-yet reviewed. (Started 2026-12-03 13:45 +0800; revised the same day.)
+yet reviewed. (Started 2026-12-03 13:45 +0800; revised the same day.) Phase 2 (T-005 step 1f, 2026-12-03 20:02 +0800):
+the engine for Scenes 0-1 exists in `src/audio/*` (db36b46 and its follow-up); notes on what the build changed or
+measured are in the change log and in C.2, C.7, D.3, D.5, D.8 and H.1.
 
 What this document is: the complete sound design as a list, keyed to the step ids of `docs/lesson/SCENES.md` (third
-revision, 5528227 of 2026-12-03, not yet reviewed). Code in `src/audio/*` will cite the cue ids (`SND-...`). Nothing here is implemented;
-nothing in `src/` changes before GATE 1 (D-004). No audio file exists or is proposed: every sound is synthesised in code.
+revision, 5528227 of 2026-12-03, not yet reviewed). Code in `src/audio/*` cites the cue ids (`SND-...`). Implemented in
+Phase 2 (after GATE 1, D-012): the graph, the beat clock, the mix rules and the cues of Scenes 0-1 and the interface
+(29 ids); the cues of Scenes 2-5 are not built yet. No audio file exists or is proposed: every sound is synthesised in code.
 
 What it is not: a source of facts. No heart rate, duration of a real event or medical statement is set here. Where a
 sound depends on one, the text says `[FACT: FN-xx ...]` with the need ids of SCENES part H.4, or cites the FACTS row
@@ -44,6 +47,25 @@ LOG.simp.10, S1-01.cap.3; PERF_BUDGET E.7 and G.0 / G.0a (the runs M1, M2, M4).
 ## Change log
 
 Cue ids are stable; their number, 63, has not changed in any revision.
+
+Phase 2 build notes (2026-12-03 20:02 +0800, T-005 step 1f; sound-designer). What building and measuring the engine
+changed in this document; every figure is from the desktop (headless Chrome, 48 kHz, no audible output), none from the
+headset:
+
+- C.7: the compressor's own make-up gain is MEASURED (4.6 dB at these settings; Chromium's formula gives 4.56 dB) and
+  cancelled by the trim. The open point of C.7 is closed for the desktop.
+- C.2: the noise layers carry measured calibration trims (`CAL` in `src/audio/mix.js`); with them the bed at `flow` 1
+  renders at -33.0 dBFS RMS (= REF) and the room tone at -10.0 dB relative to REF.
+- D.3 and B.2: `monitorLive` is OWNED by the one session state of `src/core` (UI_RULES J.10 ruling 8). The engine
+  mirrors it under the same export name and runs the beat clock and the beat events exactly while it is true; its own
+  heartbeat states and time modes now decide the SOUND only. Heartbeat rests (S0-01 to S0-03 before the monitor, time
+  stopped, an age-dial run, the S1-07 hold) are set through the session state's `setHeartbeatRest(reason, on)`.
+- D.5: a context whose `resume()` is still pending takes parameter events; they sound once it runs, so the first
+  press is not lost. A new row says so.
+- H.1: the dev scene `?dev=audio` replaces the proposed `?soundboard=1`; `hrtf=1` is one of its options, and so is
+  `cut=N` (the cut order of D.6). `?audiostress=1` and the heartbeat variants A / B / C of DC-SND-02 are not built.
+- D.2 and D.6 hold as written: the built graph has 88 nodes (79 + 2 `PannerNode` + 7 `StereoPannerNode`) and the cut
+  steps give 88, 88, 76, 76, 72, 68, 66 nodes (counted from graphs built offline); no node is created after the build.
 
 Third revision (2026-12-03 16:49 +0800, T-004 step 10):
 
@@ -327,8 +349,9 @@ thump, nothing else: the monitor has no scale of "beats per window second". The 
 real-speed seconds of S1-01 it also swells after each beat, from the same clock, with SND-BED-FAR. With the setting
 "monitor only" the needle and the bar do exactly the same and the heartbeat bus is silent. LIVE or PAUSED (UI-44) is
 decided by the heartbeat STATE (OFF = PAUSED, any other state = LIVE), not by the gain of the heartbeat bus, so that
-"monitor only" and the app volume "off" keep the monitor LIVE; the audio engine exports that state with the beat phase
-(D.3). The change between the two drawings starts with the fade of the sound and is over within 0.3 s. Between the
+"monitor only" and the app volume "off" keep the monitor LIVE. Phase 2 (UI_RULES J.10 ruling 8): the flag
+`monitorLive` is owned by the one session state of `src/core`, which folds in the calm states, the visibility and the
+heartbeat rests; the audio engine mirrors it under the same name and exports the beat phase (D.3). The change between the two drawings starts with the fade of the sound and is over within 0.3 s. Between the
 first balloon of S4-04 and the press on "show the flow" in S4-06 the flow bar has its "not measured yet" form inside
 LIVE; the bed is silent then, as it is at zero flow (no reading, no flow sound).
 
@@ -582,7 +605,21 @@ Rules that make "no sudden peaks" checkable:
 - The same cue is never stacked on itself: a second trigger inside its length restarts or is dropped (C.5).
 
 How it is measured without a headset: an offline render (`OfflineAudioContext`) of the scripted cue sequence gives
-peak and RMS per cue and per scene. This is a tool proposal for qa-verifier (H.1, QA-SND-1), not something that exists.
+peak and RMS per cue and per scene. This is a tool proposal for qa-verifier (H.1, QA-SND-1). Its kernel exists since
+Phase 2: `?dev=audio` renders the main states of Scenes 0-1 offline and reports RMS, a 400 ms and a 100 ms maximum
+and the sample peak of each (`src/audio/offline.js`). A scripted full playthrough does not exist yet.
+
+Calibration (Phase 2, MEASURED on the desktop 2026-12-03): the gains of the noise layers were first set from a
+pink-noise band estimate, which proved wrong by several dB. Measured trims correct it: `CAL = { bedDb: -1.4, roomDb:
+0.5, farDb: 2.6 }` in `src/audio/mix.js`, applied after the make-up gain of C.7 was cancelled. With them, at cut 0:
+bed at `flow` 1 -33.0 dBFS RMS (REF); room tone in the rooms -10.0 dB relative to REF; the far layer alone at real
+speed peaks at about +4 dB relative to REF in its loudest 100 ms (B.1: +4). Scene 1 in slow motion integrates to about
+-32 dBFS RMS with a sample peak of -19 dBFS; the loudest state of Scene 1 ("real speed") peaks at -13.3 dBFS (target
+below -10); single cues peak at -33 dBFS or lower (target -14). The calm mix (room tone only) renders about 10.8 dB
+below Scene 1 in slow motion (UI-20: 10 dB or more). Oscillator cues and the heartbeat are set by formula (the
+sine's RMS at the envelope peak = the cue's level); a 100 ms window reads a 60 ms thump about 5 dB lower than that.
+The trims must be measured again after any change of a filter or of the noise table. None of this is the headset's
+loudness (C.4).
 
 ### C.3 Who sits where in the spectrum
 
@@ -674,11 +711,19 @@ followed by a fixed trim gain. It is a guard, not a loudness tool: the mix is de
 dev read-out shows the node's `reduction` value; the acceptance test is "0 dB over a scripted full playthrough"
 (QA-SND-1, desktop). A limiter that works in normal play is a mix bug to fix at the source.
 
-Two things about this node are not settled and are measured before it is trusted (search summaries only, pages not
-opened, 2026-12-03): Chromium's compressor has been reported to apply a make-up gain of its own, and it delays the
-signal by a short look-ahead (256 frames in old source). The offline render of QA-SND-1 measures the node's gain at
-these settings and the trim corrects it; the delay is added to the latency figure of D.4. If the node colours the
+Two things about this node were not settled before Phase 2 (search summaries only, pages not opened, 2026-12-03):
+Chromium's compressor has been reported to apply a make-up gain of its own, and it delays the signal by a short
+look-ahead (256 frames in old source). The delay is added to the latency figure of D.4. If the node colours the
 sound when idle, it is replaced by a `WaveShaperNode` soft clip that is linear below -6 dBFS.
+
+Make-up gain, MEASURED (2026-12-03, `?dev=audio` offline renders in headless Chrome): with the compressor (cut 0)
+every layer rendered 4.6 dB louder than with the soft clip (cut 6), far below the threshold. That agrees with
+Chromium's rule, make-up = 0.6 x the gain the curve takes off a 0 dBFS input = 0.6 x (8 - 8/20) dB = 4.56 dB. The trim
+is therefore set to -4.56 dB whenever the compressor is in the graph (1 with the soft clip), and the two then render
+the same steady levels (bed -33.0 dBFS RMS both). One leftover: in the first half second after a context starts, the
+compressor's gain is still settling, so a cue in that half second renders about 2 dB quieter with the compressor than
+with the soft clip; a running lesson is never in that state. Desktop only: the Quest Browser is Chromium, but the
+headset value is unmeasured (DC-SND-01 can read `getAudioStats().gains.trim`).
 
 ### C.8 Volume and mute for the teacher and the student
 
@@ -815,11 +860,17 @@ it starts. These figures are the limits of the performance budget's machine bloc
   exported value never runs backwards, is never more than one quantum ahead, and stands still while the context is
   suspended. Only drawing uses it: every sound is scheduled against `currentTime` itself, and no sound timing depends
   on a timer or on the frame rate.
-- Displayed time scaling: the clock runs at real rate whenever the heartbeat state is not OFF. It is frozen whenever it
-  is OFF (time stopped, the hold of S1-07, a time-lapse run, every calm state of C.9) and starts again with a first lub
-  0.25 s after the state returns. The engine exports, with the phase, one flag `monitorLive` = (state is not OFF); the
-  monitor draws LIVE or PAUSED from it (UI-44) and its audit compares the two. The flag does not depend on the volume,
-  on mute or on "monitor only". It does not exist for the near-seat cells at slow motion, which are steady (Q-14). It pauses by
+- Displayed time scaling: the clock runs at real rate whenever the monitor is LIVE. It is frozen whenever it is
+  PAUSED (time stopped, the hold of S1-07, a time-lapse run, every calm state of C.9) and starts again with a first lub
+  0.25 s after LIVE returns. Ownership of the flag (Phase 2, UI_RULES J.10 ruling 8): `monitorLive` belongs to the one
+  session state of `src/core`, which folds in the calm states, the visibility (hidden, ended) and the heartbeat rests
+  that the lesson sets with `setHeartbeatRest(reason, on)` (S0-01 to S0-03 before the monitor exists, time stopped,
+  an age-dial run, the S1-07 hold). The audio engine reads it through its session adapter and exports the same flag
+  under the same name, so the monitor may read either; the beat clock and the beat events run exactly while it is
+  true. The engine's own heartbeat states and time modes (B.2, B.4) decide the SOUND only: a LIVE monitor beside a
+  silent heartbeat is "monitor only", the volume "off", or a step whose heartbeat state is OFF; the lesson must set a
+  rest whenever it means "the heartbeat rests". Only a source that publishes no flag (the dev stub) makes the engine
+  fall back to "the heartbeat state is not OFF". The flag does not depend on the volume, on mute or on "monitor only". It does not exist for the near-seat cells at slow motion, which are steady (Q-14). It pauses by
   itself when the context is suspended (headset off), so no beat is "owed" on return.
 - Scheduling: once per rendered frame the engine checks whether the next beat is scheduled within a look-ahead of
   0.25 s and, if not, writes that beat's parameter events (about 16). Envelopes, glides, ramps and ducking are all
@@ -871,6 +922,7 @@ drawn late by the reported output latency, B.2; the value is read once per secon
 | Page load | Nothing that touches Web Audio. The noise samples are filled into a `Float32Array` (PERF_BUDGET E.7, condition 3). No `AudioContext` exists yet |
 | The click on the VR button (a real user gesture; the same click starts the session) | Creates the context inside the handler and calls `resume()`; the session request follows at once and is not delayed by graph building. The graph is built immediately after the request has been issued - in the same turn, not on a timer - so that it is finished before the first frame of the session is presented (PERF_BUDGET E.7, condition 2: the request takes far longer than the build). The build time is recorded as `audioGraphMs` for the `boot` block of the device reports. SND-SYS-START plays 0.3 s later |
 | First trigger press in VR | Calls `resume()` again if the state is still "suspended" (a fallback only) |
+| A `resume()` is pending (Phase 2) | Parameter events are written onto the suspended context, with audio time held at its `currentTime`; they sound as soon as it runs, so the first press after the unlock is not lost. When the context starts to run, the clock is anchored once and the steady state (levels, filters, buses) is written again with ramps of 0.4 s (C.2: sound after silence enters by a ramp of at least 0.4 s). While the sound is "off" or the context cannot run, the beat clock runs on the frame time, so a LIVE monitor beats on without sound |
 | The one session state of UI-96 becomes "blurred" (system menu, a browser dialog) | Calm-state mix without the settle sound (C.6, UI-111) |
 | The session state becomes "hidden" or "ended" | SND-SYS-OFF: 80 ms fade, then `suspend()` |
 | The session state becomes "visible" again | `resume()` is tried; the sound returns only with the press on "continue" of the "welcome back" panel (SND-SYS-RESUME), which is also a gesture if one is needed |
@@ -999,6 +1051,11 @@ human voice (part E); the lesson is complete without it. This agrees with the bu
 is fetched after the session has started; a recorded narration, if ever added, gets a budget row of its own).
 
 ### D.8 Notes on the shell's engine for the Phase 2 rewrite (finding; no edit made)
+
+DONE in Phase 2: `unlockAudio()` and `installAudioUnlock(document)` (bubble phase, so the VR button's session request
+runs first); no play function creates a context; `getAudioContext()` returns the context or null. `playUiConfirm`
+stays for `src/index.js`: it is called from a press handler, so it may unlock, and it plays SND-UI-DONE at the level
+of B.11 (about 11 dB quieter than the shell's click). The finding below is kept as written.
 
 `src/audio/engine.js` creates the context lazily inside `getAudioContext()`, which every play function calls. Today
 the only caller is a button press, so the first call is a gesture. The moment a hover sound or the room tone calls it
@@ -1200,15 +1257,18 @@ than the first heartbeat.
 ### H.1 Device checks to queue (proposals; the main session numbers and queues them)
 
 All unverified until a result arrives (every DC-SND item is a headset check; none has been run). "Needs" = what must exist first. Nearly all need the Phase 2 sound engine and
-three dev-only switches, inert without their URL parameter: a sound board (`?soundboard=1`: a panel that plays any cue
-or state by ray), `?hrtf=1`, and a stress mode (`?audiostress=1`); and four audio lines in the `?xrinfo=1` read-out
+three dev-only switches, inert without their URL parameter: a sound board, `?hrtf=1`, and a stress mode
+(`?audiostress=1`). Phase 2: the sound board is the dev scene `?dev=audio` (`src/dev/scene-audio.js`: a panel that
+plays every built cue and state by ray, a stand-in monitor and a status read-out; options `cut=0..6`, `hrtf=1`,
+`selftest=1`, `levels=0`), so `?soundboard=1` below means `?dev=audio` and `?hrtf=1` means `?dev=audio&hrtf=1`; the
+stress mode is not built; and four audio lines in the `?xrinfo=1` read-out
 (context state, sample rate, `baseLatency`, `outputLatency`) with `audioGraphMs` in its `boot` block (PERF_BUDGET
 E.7). Only the click of the existing DC-004 can be heard today.
 
 | Id | Setup | What to do | What to listen or look for; pass | Report back | Needs |
 |---|---|---|---|---|---|
 | DC-SND-01 | `?xrinfo=1`, volume at half | Enter VR | Two soft rising notes within about a second of entering? Read the four audio lines. Pass: heard; state "running" | yes / no; the four values | engine; read-out lines |
-| DC-SND-02 | `?soundboard=1` | Play heartbeat variants A (tone only), B (with octave partial), C (B with more skin) at a low, a middle and a high volume step. Play the room tone and the bed alone | Which variant is heard as two soft thumps? Any rattle or buzz of the speakers? Are room tone and bed audible at all at the middle step? Pass: one variant reads as a double beat without rattle, and the room tone is audible at the middle step (it is all that sounds in a calm state). If the physician reviewer listens: is the double beat acceptable as a stand-in (the unlock of F-163)? | variant per volume step; rattle yes / no | sound board |
+| DC-SND-02 | `?dev=audio` (variants A and C are not built yet: B, the recipe of B.2, is the only one) | Play heartbeat variants A (tone only), B (with octave partial), C (B with more skin) at a low, a middle and a high volume step. Play the room tone and the bed alone | Which variant is heard as two soft thumps? Any rattle or buzz of the speakers? Are room tone and bed audible at all at the middle step? Pass: one variant reads as a double beat without rattle, and the room tone is audible at the middle step (it is all that sounds in a calm state). If the physician reviewer listens: is the double beat acceptable as a stand-in (the unlock of F-163)? | variant per volume step; rattle yes / no | sound board |
 | DC-SND-03 (runs DC-R4-11) | Scene 1 at the "real speed" mark, or the sound board state "loudest" | A second person speaks normally from 2 m while you wear the headset. Find the highest volume step at which every word is understood; count the presses from silent | Pass: at that step the bed and the heartbeat are still clearly heard by the wearer. The number goes into the teacher guide | the number of presses; bed and heartbeat audible yes / no | engine |
 | DC-SND-04 | The volume step of DC-SND-03; headset on a desk with the sound kept on by the sound board | Listen at 0.5 m, 1 m and 2 m. With two headsets: both playing, side by side | Which of bed, heartbeat, hover tick, SND-UI-RETRY, SND-UI-DONE can be heard? Pass: at 1 m bed and heartbeat are not heard; at 0.5 m the retry cue cannot be told from the press cue | a line per distance | sound board |
 | DC-SND-05 | Scene 1 state on the sound board; once plain, once with `?hrtf=1`; `?fps=1` | Close your eyes and point at the heartbeat. Turn the head quickly left and right. Play hint pulse 2 from three places and point at each; then play the prediction form of hint pulse 2 | Do you point at the monitor? Any zipper or crackle while turning? Any pause at the first sound with `?hrtf=1`? Does the prediction pulse sound as if it came from one answer (it must not)? | per mode: pointing right yes / no; noise yes / no; the fps lines | sound board; switch |
@@ -1231,7 +1291,7 @@ Desktop checks proposed to qa-verifier (they prove numbers and counts, not how i
 | QA-SND-2 | Headless run including a hover before the first press: console lines that contain "AudioContext" | None |
 | QA-SND-3 | The scripted playthrough (BACKLOG H-07) with the sound "off"; every cue id of part B has a row in F.1 | Every step completes; the log is identical; no id without a twin |
 | QA-SND-4 | A dev counter of audio nodes after start-up and after a full playthrough; the highest number of parameter events scheduled in one frame; `audioGraphMs` | 88 both times: nothing is created per event or per frame. At most 64 events in a frame (PERF_BUDGET E.7, condition 1). The build is over before the first XR frame |
-| QA-SND-5 | Driver through every step and every calm state, also with the presets `beat=monitor` and `sound=off`: the monitor's drawing against the engine's `monitorLive` flag (D.3); the source position of every hint-2 pulse in a prediction; no cue on a thumb press in a calm state | LIVE exactly when the heartbeat state is not OFF, whatever the volume; PAUSED in every calm state and never in S3-91; prediction pulses at the panel centre; no sound on a thumb press while calm |
+| QA-SND-5 | Driver through every step and every calm state, also with the presets `beat=monitor` and `sound=off`: the monitor's drawing against the session state's `monitorLive` flag, which the engine mirrors (D.3; UI_RULES J.10 ruling 8); the source position of every hint-2 pulse in a prediction; no cue on a thumb press in a calm state | LIVE exactly when the heartbeat state is not OFF, whatever the volume; PAUSED in every calm state and never in S3-91; prediction pulses at the panel centre; no sound on a thumb press while calm |
 
 ### H.2 Open questions, each with the default taken
 
@@ -1325,7 +1385,8 @@ revision" is delivered (B.3). What is still asked:
   (5) SCENES H.5 can mark the sound-designer's review of the third revision as RECEIVED.
 - xr-interaction-engineer (UI_RULES): (1) UI-44 and `audit:monitor` say "LIVE if and only if the heartbeat GAIN is
   above 0"; with "monitor only" or the sound "off" that would draw PAUSED over a beating heart. The test should be the
-  heartbeat STATE: the engine exports `monitorLive` (D.3; QA-SND-5). UI-44 also still says "the pages of S3-91 by the
+  heartbeat STATE: the engine exports `monitorLive` (D.3; QA-SND-5). SETTLED in Phase 2 by UI_RULES J.10 ruling 8: the
+  session state owns `monitorLive` and never reads gain, mute or presets; the engine mirrors it. UI-44 also still says "the pages of S3-91 by the
   sound list's default" - S3-91 is LIVE since the ruling on SQ-21; UI_RULES part B's sentence "its default: it rests"
   is stale in the same way. (2) UI-96: the one session-state source should also fold in the document's visibility and
   `pagehide`, and publish the document's visibility in desktop mode (D.5); the audio engine keeps no watchdog. (3) The
