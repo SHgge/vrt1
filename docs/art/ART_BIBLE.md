@@ -102,7 +102,7 @@ Picture 1 - "First look" (Scene 1, step S1-01 just after the time dial reaches s
 
 Picture 2 - "Inside the wall" (Scene 2, step S2-05 at dial mark 4). Redrawn at an honest scale (AB-03, D.6, D.9).
 
-- In the world, at cell scale (T-004/10, PROPOSED against SCENES I.8 B: the window block of A.4 form (b), 4.0 to
+- In the world, at cell scale (T-004/10, the DEFAULT accepted by the coordinator and routed to SCENES: the window block of A.4 form (b), 4.0 to
   5.0 m ahead in the world window, standing still while the flow is hidden; the in-wall notch at 7 to 11 m is the
   alternative; a WT cut cannot show this depth): a clean-edged block of
   wall 2.5 m wide along the stream, lifted out and labelled as lifted. On top the intact milky lining, a line
@@ -258,7 +258,7 @@ window and labelled as lifted (X-23). It is not a picture and needs no foot.
   of true depth below the lining, tilted about 30 degrees towards E so that the lining and the cut face are both
   seen (28 x 19 degrees at 3 m): the macrophage about 41 to 47 px, its four Lipid Yellow droplets about 7 to 8 cm
   (about 23 px; art estimate, X-12), a red cell beside the cut 45 px.
-  WINDOW BLOCK (PROPOSED for S2-05 / S2-06, where SCENES I.8 B says "none": see the conflict in the table below),
+  WINDOW BLOCK (the DEFAULT for S2-05 / S2-06, accepted and routed to SCENES, whose I.8 B said "none"),
   4.0 to 5.0 m from E, 2.5 m along the stream, 1.5 m of TRUE depth (19 degrees high at 4.5 m: it fills the height of
   the world window), its cut face nearly square to the line of sight (a red cell beside it 27 to 34 px, a foam cell
   2 to 4 times that). A LINING BLOCK at about 2 m for one bead is NOT used: S2-03 shows the bead on figure pages.
@@ -270,12 +270,26 @@ window and labelled as lifted (X-23). It is not a picture and needs no foot.
   WT cut); the macrophage and its droplets are the CPU-moved hero instances of D.8 (no new draw).
 (c) SIDE SLOPE of the deposit (Scene 3): the seat stands beside the deposit, so that its slope rises ahead into the
 world window.
-- The surface that tears lies 3.0 to 4.0 m from E (RC-15 asks for 3 m or more), at elevation -3 to +8, and faces E at
-  30 degrees or more to the line of sight (not shortened to a third as WT is).
+- Cross-section (S1 F.2a, E.7): a HEALTHY ARC of wall round the seat; the deposit's lateral margin 2 to 3 m ahead
+  (2.5 m as drawn here); its side slope rises at most 1.46 (55 degrees); the core and its cap are EXTENDED along the
+  vessel to the seat's station (an authored extension of the 9 mm core of `[F-080]` into the upstream shoulder,
+  X-12), so that the face carries a real cap with the core under it; the tear sits on the cap's lateral shoulder on
+  that face. As F.2 first stood, the wall 4.2 to 6.1 m ahead was only 5 to 10 micrometres thick there (no cap): the
+  WT fallback therefore needs the same extension.
+- Geometry with the margin at 2.5 m (arithmetic of this revision): the face rises from the wall at 2.5 m to 0.9 m high
+  at 3.0 m, 1.8 m at 3.6 m, 2.5 m at 4.0 m out; seen from E it spans elevation -6 to +17 at 3.0 to 4.2 m of distance,
+  and the line of sight meets it at 38 to 62 degrees (seen nearly face-on, not shortened to a third as WT is). The
+  rest of the mound fills the far view.
+- Layout: form (c) steps keep the caption at its STANDARD place (-3.5 to -12.5), so the face is the world window
+  (-3 to +17): the tear and the capture lie 3.1 to 4.2 m away (RC-15 asks for 3 m or more). If a step keeps the
+  wall-work layout, its target sits ABOVE the upper caption: 3.5 to 4.2 m, elevation +5.5 to +16.
+- Lanes glide over the slope by S1's relief term (H_dep, E.7), driven by the SAME plaque function the drawn wall uses;
+  the drawn face may not depart from it by more than a red-cell width, or cells would sink into it or float above it.
 - The flap opens along the stream, across the view: the motion of every flap vertex is at least 60 degrees from the
   line to E. The clot grows on the slope at 5 degrees per second or less (RC-11).
-- Sizes there: a red cell 34 to 45 px, a platelet lens 16 to 21 px, an activated ball 10 to 14 px (spikes still read on
-  the scan plate), a thread at the 2 cm cap 4.4 to 5.8 px: a line. L-6 judges the thread here first.
+- Sizes there (3.1 to 4.2 m): a red cell 44 to 32 px, a platelet lens 20 to 15 px, an activated ball 13 to 10 px
+  (spikes still read on the scan plate), a thread at the 2 cm cap 5.6 to 4.1 px: a line. L-6 judges the thread here
+  first.
 - The seat station is S1's: a station inside a narrowing needs the slower factor of UI-16 (K of 14,150 or more inside
   the 29 % narrowing) for any step that shows flow; during the replay (S3-03 to S3-05) the flow is hidden anyway.
 
@@ -286,7 +300,7 @@ The form per step is SCENES' (its part I.8 B, c67724c); this document follows it
 | S2-01 | a few yellow dots under the lining | none: WT | A shallow true-depth WALL WINDOW cut in WT (0.77 m of depth is enough). The dots are GATHERINGS (clusters of droplets) at least about 4 cm across: 6 px or more at 6.1 m, never single 2 cm specks. Layers, bulge and channel only on the map (D.6) |
 | S2-03 | particles carried THROUGH the lining cells | A: two figure pages of one still drawing; the streak in the world | The still copy of A.4 (a): a few lining cells cut across at a higher magnification, with the foot; particles inside the cells and under them, the lining whole (moments side by side). In WT only the gold speckle and the flat yellow streak (S1 places the specks) |
 | S2-04 | the white cell rolls, stops, squeezes in; four swallows | none for the roll (WT); B for the swallows | WT: the cell 22 to 32 px rolls, stops and enters at a seam (D.8). Then, under a world fade, the CELL BLOCK at about 3 m with the flow hidden (X-23) for the four swallows |
-| S2-05, S2-06 | the cap over the core; the narrowing on the map | none | CONFLICT, for lesson-designer: in WT no sight line sees more than 0.77 m below the lining, so the 1.1 m cap over the top of the core cannot be shown there at true depth (A.4 item (2)). Proposed: the WINDOW BLOCK of (b) at 4 to 5 m under the age dial (the flow is hidden then anyway); alternative: the notch at 7 to 11 m in the standard layout (a red cell 12 to 19 px). The narrowing stays on the map |
+| S2-05, S2-06 | the cap over the core; the narrowing on the map | B (DEFAULT since T-004/10; SCENES I.8 B said none and is being changed) | In WT no sight line sees more than 0.77 m below the lining, and S1 F.2a puts only 5-10 micrometres of deposit there (no cap), so the 1.1 m cap over the top of the core cannot be shown in WT. The art draws the WINDOW BLOCK of (b) at 4 to 5 m under the age dial (the flow is hidden then anyway); alternative: the notch at 7 to 11 m in the standard layout (a red cell 12 to 19 px). The narrowing stays on the map |
 | S3-03 | the crack; small bodies arrive and stay; their new shape | C preferred (WT fallback); A for the shape and the catching protein | Side slope (c) at 3 to 4 m; the scan plate holds the lens, the spiky ball and the catching thread (X-18). On routes WITHOUT S3-04 the plate also shows the still copy of the fibrin NET (D.11) |
 | S3-04 | the pale mass; threads | A: the scan-plate copy; the mass in the world | The fibrin NET as a still copy on the scan plate (D.11); the pale mass on the slope (or WT) |
 | S3-05 | red cells caught; the clot turns red; the channel closes | none (C if built) | The red part on the slope (or WT): a red cell 34 to 45 px (27 at 5 m); the channel on the map; threads in the world are at the line limit and are not the teaching point (the net was seen on the plate) |
@@ -675,9 +689,9 @@ Conventions that every sheet relies on (so they are not repeated):
    first (render review 17). Fallback-ladder step 3 (PB F) shortens the full window to 2 m: the edge-on dumbbell check
    below is then repeated on the medium mesh. 0.75 m is the keep-out radius round the head (RC-09).
 6. Exaggerations and labels. (a) Thinning, X-02, always in the strip field. N is NOT a number of this document: the
-   label reads the run-time value of the simulation, N = 71,750 / (full-detail red instances submitted) (S1 G.6;
-   `[F-148]`), which changes with the scene, the tier and the governor: about 290 / 580 / 1,100 in Scene 1 at P100 /
-   P50 / P25 and about 480 / 960 / 2,000 in Scenes 2-3. No fixed N is drawn into a texture, a still or a sheet. The
+   label reads the run-time value of the simulation, N = 78,375 / (full-detail red instances submitted) (S1 G.6;
+   `[F-148]`), which changes with the scene, the tier and the governor: about 310 / 640 / 1,200 in Scene 1 at P100 /
+   P50 / P25 and about 520 / 1,000 / 2,200 in Scenes 2-3 (S1 D.2 as recomputed T-004/10, N = 78,375 / count). No fixed N is drawn into a texture, a still or a sheet. The
    first draft's "1 in 47 / 175 / 810" was wrong by about six times and is withdrawn (AB-02; E.1). (b) Time factor,
    X-03. (c) Only if the fallback palette is taken: X-04. (d) Not labelled, because it is technique and not content:
    the cell is drawn opaque and its translucency is shading.
@@ -926,8 +940,8 @@ Conventions that every sheet relies on (so they are not repeated):
    F-080, F-145]`): the picture was 5 to 10 times too thin and unlabelled (AB-03). Option (a) of the review is taken:
    TWO pictures, each honest at its own scale.
    (a) The wall window at cell scale (S2-01, S2-04 to S2-06): TRUE DEPTH ONLY. Where it stands (T-004/10; A.4):
-   - For S2-05 and S2-06 (cap, foam cells, top of the core), PROPOSED against SCENES I.8 B ("none"; conflict in the
-     A.4 table, for lesson-designer): the WINDOW BLOCK of A.4 (b), 4.0 to 5.0 m ahead in the
+   - For S2-05 and S2-06 (cap, foam cells, top of the core), the DEFAULT (accepted by the coordinator, routed to
+     SCENES, whose I.8 B said "none"): the WINDOW BLOCK of A.4 (b), 4.0 to 5.0 m ahead in the
      world window, 2.5 m along the stream, 1.5 m of true depth, its cut face nearly square to the line of sight
      (about 31 x 19 degrees at 4.5 m); a red cell beside it is about 30 px and the haze has taken almost nothing at
      that distance if it starts at 5 m (L-4, L-9). Shown with the flow hidden (it is, under the age dial).
@@ -1367,16 +1381,21 @@ Conventions that every sheet relies on (so they are not repeated):
 2. Shape recipe. An observation gondola that STANDS ON THE WALL: the flow hull is a ridge along the stream, closed down
    to the wall surface, and nothing flows beneath the seat (A.3; S1 B.2a, E.7, ruling C-07; UI_RULES A.2). Nothing
    hovers. The visible cockpit floor is on the tracked floor; the skirt below the sill takes up the difference to the
-   wall (-0.10 to +0.60 m) and is never in view (UI-15). Every drawn part of the cockpit lies inside the flow hull.
+   wall (-0.10 to +0.60 m) and is never in view (UI-15). Every drawn part of the cockpit lies INSIDE the ridge of
+   S1 E.7: H = 1.95 m x c(s) x r(a), top 1.95 m above the wall, slope at most 0.5 along the stream over 6.13 m each
+   way, falling to zero 2.1 m to the side (1.12 m high at 1.0 m, 0.83 m at 1.2 m). Checked for the parts below
+   (arithmetic of this revision): the near sill (top about 0.95 m above the wall, 0.54 m forward) is 0.76 m inside;
+   far cheeks whose outer face stands 1.25 m out would be only 1 cm inside at yaw 31, so they stand 1.10 to 1.15 m
+   out and are 12 cm or more inside.
    - Sill. Inside the forward 60 degrees its top stays below elevation -25 degrees (UI-43, final), under the control
      bar. Outside the forward 60 degrees two SHOULDERS rise to -10 degrees, the upper bound UI-43 allows, beside and
      below the instrument slots. Where they start is fixed by parallax (UI-43): a shoulder that is part of the near sill
      (about 0.6 m from the eye) shifts 7 degrees against the shell when the head moves 0.15 m sideways, so it starts at
-     yaw 37 or beyond; a shoulder that stands as far away as the shell (about 1.2-1.25 m from E, a raised cheek of the
-     hull beside the slots) does not shift against it and starts at yaw 31, 1 degree outside the slots and the flank.
-     PREFERRED: the far cheeks. Share of the default view (96 x 90 degrees), plain angle arithmetic: the sill 20 of 90
-     degrees across the full width = 22.2 %; far cheeks 2 x 17 x 15 degrees = 5.9 %: about 28 % against the 25 % of
-     RC-04. FALLBACK (near shoulders from yaw 37): 2 x 11 x 15 = 3.8 %, about 26 %, a margin of one point that a plain
+     yaw 37 or beyond; a FAR CHEEK, a raised side of the hull 1.10 to 1.15 m out (horizontally) from E, shifts only
+     0.6 degree against the shell (0.15 x (1 / 1.15 - 1 / 1.25) rad) and starts at yaw 32, 1 degree outside the slots
+     and the flank plus that shift; it stays inside the ridge (above). PREFERRED: the far cheeks. Share of the
+     default view (96 x 90 degrees), plain angle arithmetic: the sill 20 of 90 degrees across the full width = 22.2 %;
+     far cheeks 2 x 16 x 15 degrees = 5.6 %: about 28 % against the 25 % of RC-04. FALLBACK (near shoulders from yaw 37): 2 x 11 x 15 = 3.8 %, about 26 %, a margin of one point that a plain
      angle count cannot guarantee. Either way the cockpit is opaque across the whole lower edge and in both lower
      corners. Not a pixel count: L-11 measures it with a mask from E and from eye heights 1.10 / 1.35 m
      (`shot:view-coverage`), DC-R4-01 judges it; a standing eye is re-checked (UI_RULES J.7 item 7). Nothing on the
@@ -1466,13 +1485,13 @@ small by about six times and is WITHDRAWN (AB-02; render review 6).
 
 | | P100 | P50 (guaranteed) | P25 |
 |---|---|---|---|
-| Scene 1: N in the scan zone (the label's N) | about 290 | about 580 | about 1,100 |
+| Scene 1: N in the scan zone (the label's N; S1 D.2, T-004/10) | about 310 | about 640 | about 1,200 |
 | Scene 1: farther lanes (3-8 m; 8-20 m) | 1 of about 1,200; 1 of about 6,400 | twice as thin | four times as thin |
-| Scenes 2-3: N in the scan zone | about 480 | about 960 | about 2,000 |
-| Scan zone, Scene 1: drawn red cells per cubic metre; mean spacing | 2.2; 0.77 m | 1.1; 0.98 m | 0.5; 1.2 m |
-| Share of a sight line across the stream covered by cells, Scene 1 | 11% | 5.6% | 2.9% |
+| Scenes 2-3: N in the scan zone | about 520 | about 1,000 | about 2,200 |
+| Scan zone, Scene 1: mean spacing of drawn red cells (S1 D.2) | 0.80 m | 1.01 m | about 1.3 m |
+| Share of a sight line across the stream covered by cells, Scene 1 (S1 D.2) | 10.5% | 5.4% | about 2.7% |
 
-- N is not a number of this document. The label reads N = 71,750 / (full-detail red instances submitted) from the
+- N is not a number of this document. The label reads N = 78,375 / (full-detail red instances submitted) from the
   simulation at run time and changes in the same frame as the scene, the tier or a governor step `[F-148]`. The text
   is X-02: "about 1 of N shown near you, fewer farther away".
 - The first draft's preference, "thin evenly out to 8 m so that one N is true wherever cells can be told apart",
@@ -1559,20 +1578,21 @@ Art for all three forms:
   held. A shell form may never be the heaviest state of Scene 1.
 - Picture form (T-004/10; settled by UI-31 and UI_RULES J.4): a FIGURE PAGE without a button row, the picture at most
   40 x 14.9 degrees, drawn into the panel's canvas. Rendered ONCE at boot, behind the loading overlay, by the render
-  module, from the same placement table and materials; resident at every tier (PB E.4 counts 2.67 MiB for a
-  1,024 x 512 texture; if the render engineer keeps it as an image drawn into the page's canvas when the page opens,
-  that is a redraw on change, UI-39). The picture area needs at least about 970 x 360 texels (24 texels per degree,
-  above the 15.2 px per degree of the eye buffer).
+  module, from the same placement table and materials; resident at every tier as a texture of 1,024 x 381 (S1 D.7;
+  the 140 x 52 band at 7.3 texels per field degree, 25.6 texels per degree of the 40-degree picture, above the 15.2 px
+  per degree of the eye buffer; about 2.0 MiB with mipmaps against the 2.67 PB E.4 counts for 1,024 x 512).
   - Field: the band of the shell through the eye line, 140 degrees wide and 52 degrees high (14.9 x 140 / 40), so
     that one squeeze of about 3.5 holds in both directions.
-  - Projection: EQUAL-ANGLE (a cube render from E remapped to an equirectangular band, at boot). A single
+  - Projection: EQUIRECTANGULAR, 140 x 52 degrees (a cube render from E remapped at boot; S1 D.7). A single
     perspective render of 140 degrees is REFUSED: it squeezes the centre about 7.5 times and the edges about once, so
     cells at the edge would be drawn several times larger than cells in the middle, a false size cue. With the
     equal-angle band a cell's drawn size varies by about 10 % or less across the picture. A front-layer red cell is
     then 2.3 to 3.4 degrees, 35 to 52 px: a SHAPE (A.4).
-  - Foot (UI-31): 1.8 degrees high inside the picture; a scale bar drawn for the FRONT layer of cells (0.75 m from E,
-    the layer the eye compares) and the picture's own magnification, both computed by the build, never typed; the
-    strip's note says that the magnification differs (UI-52). X-10 and X-20 apply.
+  - Foot (UI-31 as amended): 1.8 degrees high inside the picture; a 10 micrometre scale bar and the magnification as
+    DRAWN SIZE OVER REAL SIZE at the picture centre, printed with "about" (the same reading as the slide card, D.3;
+    the angular 5,700x is not used). Both are computed by the build from the cells at the picture centre, never
+    typed (S1 D.7 gives about 8,800x; nearer front cells are drawn larger, which "about" covers). The strip's note
+    says that the magnification differs (UI-52). X-10 and X-20 apply.
   - Nothing in the picture moves; the monitor is PAUSED while the S1-07 button is held (D.14).
 - Time is stopped before anything appears, so a dense field never moves; the student holds the button and ends the
   view by letting go (SCENES S1-07).
@@ -1628,9 +1648,9 @@ scene. No scene has shutters: a world fade or the opaque glass covers every chan
 
   | Tier | Red cells (full / medium / low) | Platelets / white cells | Triangles per eye / per frame | Instances | Label N |
   |---|---|---|---|---|---|
-  | P100 | 250 / 1,200 / 4,000 | 272 / 8 | 294 k / 587 k | 5,730 | about 290 |
-  | P50 (guaranteed) | 125 / 600 / 2,000 | 136 / 4 | 180 k / 361 k | 2,865 | about 580 |
-  | P25 | 63 / 300 / 1,000 | 68 / 2 | 124 k / 248 k | 1,433 | about 1,100 |
+  | P100 | 250 / 1,200 / 4,000 | 272 / 8 | 294 k / 587 k | 5,730 | about 310 |
+  | P50 (guaranteed) | 125 / 600 / 2,000 | 136 / 4 | 180 k / 361 k | 2,865 | about 640 |
+  | P25 | 63 / 300 / 1,000 | 68 / 2 | 124 k / 248 k | 1,433 | about 1,200 |
 
   Draws 48 / 96 at every tier (30 common + red cells 3, platelets 2, white cells 2, CPU-moved cells 3, scan plate 2,
   wall 3, points 1 + 2 reserve). At most 50 instances moved by the CPU (the flow note needs about 11). True-density
@@ -1662,7 +1682,7 @@ scene. No scene has shutters: a world fade or the opaque glass covers every chan
   | WORST: flow shown, window open (S2-04, end of S2-05 / S2-06) | 280 k / 559 k | 210 k / 421 k | NOT ALLOWED (176 k / 352 k is over the 300 k ceiling): at P25 the flow is not submitted while the window is open, so the state is the time-lapse row |
   | Time-lapse, flow hidden | 141 k / 283 k | 141 k / 283 k | 141 k / 283 k |
   | Cell instances (red + platelets + white) | 3,350 + 168 + 4 | 1,675 + 84 + 2 | 838 + 42 + 1 |
-  | Label N | about 480 | about 960 | about 2,000 |
+  | Label N | about 520 | about 1,000 | about 2,200 |
 
   Draws 52 / 104 in the worst state (the shallow WT cut of S2-04 with the flow shown; the window block is shown only
   with the flow hidden and uses the window's draw and triangles): over the design target of 50 / 100, inside the hard
@@ -1751,7 +1771,7 @@ Stated plainly:
 1. Every state fits its tier's triangle ceiling ON PAPER. M4 held 90 Hz with stand-in cells up to 1.36 M triangles
    per frame, but no lesson scene has run: whether each real state holds is decided on the headset (PB G.4 line 12).
 2. The picture the first draft described is P100, now the design target. The guaranteed tier P50 shows HALF of every
-   cell class and of the clot, and the label says so (N about 580 in Scene 1, about 960 in Scenes 2-3). Experiment
+   cell class and of the clot, and the label says so (N about 640 in Scene 1, about 1,000 in Scenes 2-3). Experiment
    L-2 judges the P100 picture first, then P50 (it must pass too: falling back is a ladder step, not new art), then
    P25.
 3. Scene 2 is over the draw-call target in every state and needs all the listed merges; it stays flagged until PB
@@ -1837,7 +1857,7 @@ no experiment can settle on a false look. Priority: L-2, L-1, L-7 and L-4 decide
 | L-8 | Can a student sort three white-cell types with the slide card? | A (default): figure page, the floating cell and the three smear discs at ONE common factor (0.4 with a button row, 0.7 without) with the foot of UI-31, one dye tint (D.3). B: nucleus made visible inside the floating ball | Every nucleus shape legible at 15.2 pixels per degree (lobes about 15 px at 0.4); the foot's values equal the build's | Two or three students try it | B may be tried only WITHOUT dye colours and with the label "nucleus made visible - model": a dyed nucleus inside a floating cell exists in no preparation |
 | L-9 | Does a thin cap read as thin, and how is the wall window opened? | Cap-thickness tint on / off; still swap under a world fade / moving clip with an alpha-to-coverage edge | Side by side with `[R1 A-23, A-34]`; for look-dev only, a reviewer points at the thin place without a label | Alpha-to-coverage in the XR framebuffer (E-R3-07) | The lesson never asks a student to find the thin place by its colour, and no caption states "yellow = thin" `[F-095]`. No hashed alpha on a large surface |
 | L-10 | Does the clot read in the right order (pale, threads, red) and not as a red blob? | On the P100 and the P50 clot forms. A: instanced discs in front of a dark mass. B: dark mass alone with a packed-cell texture | Three captures in order shown to a reviewer who names the stages; threads visible in and round the red part; mesh openings smaller than a red cell `[F-108, F-110]` | Cost is covered by the sweep (triangles) | Three-sided threads. The many-sided mosaic only under FACTS ruling 4 (EXTRA, off) |
-| L-11 | Cockpit: does it cover 25% of the view with nothing above -25 degrees ahead, and where is the lamp? | Shoulders as far cheeks at the shell's distance from yaw 31 (preferred) / as near sill shoulders from yaw 37 (fallback), top at -10; glass strips on / off; lamp over the shoulder / centred; back hull on / off (render review 6) | Mask count of the default view from E and from eye heights 1.10 / 1.35 m: cockpit at least 25 % (plain angles give about 28 % / 26 %), the whole lower edge and both lower corners (RC-04); every zone of the UI shell unobstructed for a head moved 0.15 m sideways | DC-R4-01; reflections that distract | The back hull changes the population layout: only with the flow note and xr-interaction-engineer |
+| L-11 | Cockpit: does it cover 25% of the view with nothing above -25 degrees ahead, and where is the lamp? | Shoulders as far cheeks 1.10-1.15 m out from yaw 32 (preferred) / as near sill shoulders from yaw 37 (fallback), top at -10; glass strips on / off; lamp over the shoulder / centred; back hull on / off (render review 6) | Mask count of the default view from E and from eye heights 1.10 / 1.35 m: cockpit at least 25 % (plain angles give about 28 % / 26 %), the whole lower edge and both lower corners (RC-04); every zone of the UI shell unobstructed for a head moved 0.15 m sideways | DC-R4-01; reflections that distract | The back hull changes the population layout: only with the flow note and xr-interaction-engineer |
 | L-12 | Does the lit wall clip, and is a soft shoulder needed? | Identity times exposure / one soft-shoulder curve, both inside `CustomToneMapping` | Share of pixels at or above 250/255 in the Scene 1 capture | Brightness comfort | A desktop decision; the operator is on from boot either way (render review 12) |
 | L-13 (new) | Can pale platelets and pale white cells be FOUND against the pale wall without any tint? | A: as specified. B: stronger rim and wrap. C: a tint | Lightness difference and a reviewer's search time in a P50 capture without highlights | Pale on pale on the LCD | Asked for by the science review. If only C passes, the tint ships with "Coloured for clarity" `[F-025]` and Platelet Grey / Leuko Pearl change class to TINT |
 
@@ -1897,7 +1917,7 @@ All were answered on 2026-12-03; the answers are applied in the sheets. This par
 | Render 10, 11 | No sector culling assumed; foveation 0.5 / 0 | F.7, B.3 |
 | Render 12, 13, 14 | Stills at boot on the canvas; analytic reflection for metal; render order | F, D.13, D.0 |
 | Lesson 1-4 (SCENES I.4) | Strip is a shell zone; rod without text; no shutters; ringed dot at a fixed place | D.14, E.2, B.2, D.12, F |
-| UI_RULES J.6 / J.8 (T-004/10) | (1) zones final, WT, upper caption place, flank: A.3. (2) stage 4.2-6.1 m and sizes: A.4 (recomputed at 15.2 px per degree). (3) shoulders from yaw 37, or far cheeks from 31: D.14. (4) monitor PAUSED = frozen, dimmed, pause mark: D.14, C.3. (5) floor on the tracked floor, skirt: A.3, D.14. (6) Glass Calm accepted: C.3. (7) fades as a uniform fog-code mix: B.2, D.14. (8) near fade by alpha-to-coverage or shrink: D.0 item 10. (9) slide card and S1-07 picture as figure pages with a foot: D.3, E.3. (10) UI palette on opaque panels, a shape cue per state: C.3 | as named |
+| UI_RULES J.6 / J.8 (T-004/10) | (1) zones final, WT, upper caption place, flank: A.3. (2) stage 4.2-6.1 m and sizes: A.4 (recomputed at 15.2 px per degree). (3) shoulders from yaw 37, or far cheeks from 32 inside the S1 ridge: D.14. (4) monitor PAUSED = frozen, dimmed, pause mark: D.14, C.3. (5) floor on the tracked floor, skirt: A.3, D.14. (6) Glass Calm accepted: C.3. (7) fades as a uniform fog-code mix: B.2, D.14. (8) near fade by alpha-to-coverage or shrink: D.0 item 10. (9) slide card and S1-07 picture as figure pages with a foot: D.3, E.3. (10) UI palette on opaque panels, a shape cue per state: C.3 | as named |
 | PB C note 1, open point 15 (T-004/10) | Eye buffer 15.2 / 13.3 px per degree | A.3, A.4, D.0, D.1, D.6, D.7, D.11, E.3, F, H |
 | PB D.1, D.2, M4 outcome (T-004/10) | P100 provisional, P50 guaranteed; S1-07 picture form until DC-020; clot term 88.4 k; satin tools and the lid slot in the program list | D.0, E.3, F, F.7, H; D.11 |
 
@@ -1911,11 +1931,12 @@ tools, the lid program, the fade by the fog: PB D.2, E.3, part C row 15).
 Still open, and who closes it:
 
 1. Whether wall work at 4.2 to 6.1 m is large enough to teach from (A.4; the forms per step are SCENES I.8 B, with
-   the S2-05 / S2-06 conflict below): device check DC-UI-17 with L-6 (UI_RULES J.7 item 10).
-2. The ridge hull against S1's lift rule, and that it encloses every drawn cockpit part, the far cheeks included
-   (A.3, D.14): hemodynamics-sim-engineer (S1 O-05, E.7).
+   the S2-05 / S2-06 window block now the default): device check DC-UI-17 with L-6 (UI_RULES J.7 item 10).
+2. CLOSED: S1 E.7 confirms the ridge; the drawn cockpit is checked inside it (D.14: far cheeks at 1.10-1.15 m).
+   The mask of L-11 also checks that no drawn part pierces H.
 3. Cockpit cover measured, not counted (L-11, DC-R4-01), also for a standing eye.
-4. The physical meaning of a picture's magnification (A.4 (a), D.3, E.3): see the request to UI_RULES below.
+4. CLOSED: a picture's foot prints drawn size over real size at the picture centre, with "about" (UI-31 being
+   amended; A.4 (a), D.3, E.3).
 
 For `biomedical-content-expert` (FACTS; rows this document waits for):
 
@@ -1935,20 +1956,19 @@ For `biomedical-content-expert` (FACTS; rows this document waits for):
 
 For other documents (this file edits none of them; for the main session to route):
 
-- SCENES (lesson-designer): its I.8 B table is followed (A.4) with ONE conflict: S2-05 / S2-06 "none" cannot show the
-  1.1 m cap over the core in WT (0.77 m of depth at most); proposed the window block at 4 to 5 m under the age dial,
-  or the 7-11 m notch in the standard layout. The S2-04 cell block needs a world fade between the roll (WT, flow) and
+- SCENES (lesson-designer): its I.8 B table is followed (A.4) except S2-05 / S2-06: the window block at 4 to 5 m under
+  the age dial is now the default (accepted; WT shows at most 0.77 m of depth and, by S1 F.2a, no cap there); SCENES
+  writes it in, with X-23 on the block. Form (c) steps keep the standard caption place (A.4 (c)). The S2-04 cell block needs a world fade between the roll (WT, flow) and
   the swallows (block, flow hidden). X-23 ("lifted") to be placed for the cell block; X-14 "much later" in SCENES I.4
   (if still there) to become "Later (time not known)"; X-15 to X-22 still to be placed.
-- UI_RULES (xr-interaction-engineer): UI-31's formula (window magnification x picture width / field shown) is an
-  ANGULAR figure; it gives 5,700x for S1-07, while a front-layer cell is drawn at about 7,700-9,500 times its real
-  size on the panel. The scale bar is right in either reading; the rule should say which magnification the foot
-  prints (this document proposes drawn size over real size for the front layer, as for the slide card, D.3).
-- S1 (hemodynamics-sim-engineer): the ridge must enclose far cheeks up to about 1.1 m forward of E and 1.0 m above
-  the wall; a side-slope station for Scene 3 (A.4 (c)) and its slower factor (UI-16); no lanes needed round a lifted
-  block (the flow is hidden while it shows).
-- PERF_BUDGET (quest-render-engineer): the S1-07 picture is an equal-angle band rendered from a cube at boot (E.3: a
-  boot-time cube render and remap, no run-time cost); a lifted block lives inside the window's 6 k / 1 draw.
+- UI_RULES (xr-interaction-engineer): UI-31 is being amended as accepted: the foot prints drawn size over real size
+  at the picture centre, with "about" (S1-07, the slide card, every still copy), not the angular 5,700x.
+- S1 (hemodynamics-sim-engineer): nothing new; its J.6 asks are applied (form (c) cross-section with the healthy arc,
+  margin 2.5 m and slope 1.46, core and cap extended to the station: A.4 (c); the drawn hull inside the ridge: D.14;
+  the S1-07 picture: E.3). H_dep and the drawn face must come from one plaque function (A.4 (c)).
+- PERF_BUDGET (quest-render-engineer): the S1-07 picture is an equirectangular band rendered from a cube at boot (E.3:
+  a boot-time cube render and remap, no run-time cost), texture 1,024 x 381 (about 2.0 MiB with mipmaps, not the 2.67
+  of 1,024 x 512 in E.4); a lifted block lives inside the window's 6 k / 1 draw.
 
 For `biomedical-content-expert` (FACTS; rows this document waits for):
 
@@ -1973,7 +1993,7 @@ For `quest-render-engineer` (PERF_BUDGET):
 
 For the human reviewers named by the science review (its section 8):
 
-- Biology teacher: is a view with 1 red cell in 580 (or 960, or 2,000) still a lesson about blood, given the fixed
+- Biology teacher: is a view with 1 red cell in 640 (or 1,000, or 2,200) still a lesson about blood, given the fixed
   true-density step and the label; the label load after X-15 to X-22; the slide card beside the floating cell.
 - Physician: colour of one red cell, of platelets and of white cells in life; stain colours; the core colour and the
   calm picture of the tear; the cut through the stented artery; the muscle diagram and its animal data; the territory
