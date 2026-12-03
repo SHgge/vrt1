@@ -149,6 +149,10 @@ strip 1,280 x 128 with mipmaps; row 1 fits 36 of 36 at worst-case values, enforc
 (7) The jury demo is about 6 minutes and includes the S3-01 warning; a 5-minute form (`route=demo5`) drops Scene 4.
 (8) Performance: P50 stays the guaranteed tier; P100 is the design target, confirmed if DC-020 stage A7 holds validly
 (PERF_BUDGET G.0a); the true-density step S1-07 uses its picture form until then.
+Update 2026-12-03 17:18 (DC-020 on the headset, PERF_BUDGET G.0b): A7 held validly, so P100 is the default tier
+(P50 first fallback, P25 floor; N about 310 / 520); S1-07 shows the full true-density shell at P100 and P50 and the
+picture form at P25; the reduced shell is withdrawn (gaps at a 0.15 m head offset fail F-148); the picture's foot prints
+drawn size over real size (about 8,800x).
 Why: each pair of documents disagreed and D-008 asks for defaults, not questions; each default follows the measured or
 fact-checked source (headset reports, FACTS, R4).
 Consequences: SCRIPT, GLOSSARY, FACTS, ART_BIBLE, S1 and PERF_BUDGET were updated by their owners in T-004 step 10. If

@@ -1,6 +1,6 @@
 # T-003 Headset read-out tools: `?xrinfo=1` (E-R3-01) and a report channel to the Mac
 
-Status: in-progress   Owner: quest-render-engineer (build), qa-verifier (review); main session commits   Priority: P0   Gate: device
+Status: review   Owner: quest-render-engineer (build), qa-verifier (review); main session commits   Priority: P0   Gate: device
 
 ## Goal / acceptance criteria
 
@@ -48,6 +48,10 @@ must hand its numbers to the Mac by itself.
       ring and pose wait added; device-report.sh treats invalid stages as neither hold nor fail. Main session 16:54:
       check.sh GREEN; `shot.sh --timeout 120000 xr dev=sweep only=tiers` OK (A3/A5/A7 valid, HOLD, programs 16), PNG
       read. Emulator only; DC-020 queued for the headset — commit: see `feat(dev): sweep fixes`
+- [x] 6 DC-020 on the headset (owner, 2026-12-03 16:59-17:09): 24 of 26 stages valid at 100 % forward and full viewport;
+      A7 holds -> P100 default tier (PERF_BUDGET G.0b, 407e7de); full shell holds; compile source named (generic-trigger
+      fallback controller model, E.3 point 5); reduced shell withdrawn after S1 / F-148 (dc0e3a4). Reports copied to
+      device-reports-headset/ (67 files). Left for the consistency pass: device-report.sh drops its reduced-shell branch — commit: 2516baa, 407e7de
 
 ## Evidence
 
