@@ -1,14 +1,18 @@
 # S1 Kinematic flow and cell-behaviour model (design note; owner: hemodynamics-sim-engineer)
 
-Status: DRAFT for GATE 1 - written 2026-12-03; science review by biomedical-content-expert and cost review by quest-render-engineer pending
+Status: DRAFT for GATE 1 - written 2026-12-03. Revised 2026-12-03 after the science review (`docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md`: APPROVE WITH CHANGES; its changes are applied here). Then corrected after the refute check `docs/research/R10-sound-facts-refute-check.md` (second heart sound at 320 ms; run lengths of the two time-lapses). Cost review: `docs/agent/PERF_BUDGET.md` D.3 (conditions accepted). Human review pending
 
-Status of this file: ALL PARTS WRITTEN (A, B, C, D, E, F, G, H, I, J). Nothing in it is reviewed, built or measured.
+Status of this file: ALL PARTS WRITTEN (A, B, C, D, E, F, G, H, I, J) and revised after the science review (findings SH-01 to
+SH-05, FM-01 to FM-14, rulings C-01 to C-22; the list of what changed is J.5). Nothing in it is built or measured, and
+nothing has been read by a human reviewer.
 
 What this note is: the equations, parameters and cost estimate of the real-time blood-flow and cell-behaviour model for all
 scenes, for approval at GATE 1 (T-004 step 7b). No code exists; nothing in `src/` changes before GATE 1 (D-004).
 
 Rules this note follows
-- The only source of numbers is `docs/content/FACTS.md` (DRAFT of 2026-12-03, not approved). Every parameter cites a row
+- The only source of numbers is `docs/content/FACTS.md` (174 rows since commit cdcbf98; not approved by a human). Rows
+  F-162 to F-166 (sounds) and the 22 amendments of the science review came after the first draft; where an amendment
+  changes a row that this note cites, the row id is cited and the amended wording is used. Every parameter cites a row
   (`F-xxx`). A number without a row carries one of two marks: "design choice" (a value chosen by this note; needs sign-off)
   or "hypothesis" (a cost or capacity figure that only a headset measurement can settle).
 - A row marked Disputed or Unverifiable is used only as a labelled design choice, and the text says so.
@@ -18,6 +22,12 @@ Rules this note follows
   low confidence, to be tuned by device checks). Step ids `S1-03` are those of `docs/lesson/SCENES.md` (draft). Experiment
   ids `E-R3-xx` are those of `docs/research/R3-realtime-techniques-quest.md`. Defaults `Q-xx` are in `docs/agent/BACKLOG.md`.
 - Arithmetic is shown so that a reviewer can redo it. Rounding: three significant digits unless a row gives fewer.
+- Proposed label and card texts are English intent for `docs/content/SCRIPT.md`; the student strings are Mongolian and
+  belong to `lesson-designer` and `biomedical-content-expert`. No student string calls a platelet a "cell" (FACTS
+  Ruling P, F-158); internal object names such as `Cell_Platelet_Active` are not affected. Every definition of a heart
+  attack is limited to "the classic heart attack" (F-113).
+- "Review" below means `docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md`; its finding ids are SH-xx and FM-xx. Its FACTS
+  amendments are called "review amendment n" here, because A-01 to A-17 are this note's audit assertions.
 
 Symbols used throughout
 
@@ -29,13 +39,14 @@ Symbols used throughout
 | y | distance from the wall towards the axis (y = R - r) | - |
 | a | arc coordinate along the wall, across the flow, a = 0 at the cockpit | - |
 | V | mean velocity over the cross-section | 13.9 cm/s real (F-042) |
-| g_w | wall shear rate of the parabolic profile, g_w = 8 V / D | 370 per second time-mean; 900 diastolic peak; 110 systole (F-048) |
-| K | slow-motion factor: 1 second shown = 1 / K second real | 5,000 near the seat, PROVISIONAL (F-151, Unverifiable: a design choice until device check DC-R4-01) |
+| g_w | wall shear rate of the parabolic profile, g_w = 8 V / D | 370 per second over the beat (372 unrounded). Within the beat: systole 113 (mean) and 355 (peak), diastole 521 (mean) and 913 (peak) (F-048 with review amendment 5; the row's "110" and "900" are a systolic mean and a diastolic peak) |
+| K | slow-motion factor: 1 second shown = 1 / K second real | 5,000 near the seat, PROVISIONAL (F-151, Unverifiable: a design choice until device check DC-R4-01). The strip says "about 5,000x": every slow-motion figure is good to a factor of about two (C.1, ruling C-22) |
 | tau | shown time (what the student's clock measures), seconds | - |
 | w | heartbeat waveform, flow divided by its time-mean (part C.5) | built from F-040, F-041, F-044 |
 | q | flow as a fraction of resting flow (1 healthy, 0 occluded) (part C.7) | F-065 for the plateau; the fall-off is a design choice |
 | G | accumulated wall shear strain in shown time: dG / dtau = g_w x w x q / K | dimensionless; 0.074 per second at K = 5,000, w = q = 1 |
-| N | thinning factor: 1 of N cells is drawn (part D) | design choice, read by the label from the same constant (F-148) |
+| N | thinning factor: 1 of N red cells is drawn in the scan zone (part D) | computed from the build: about 580 in Scene 1 and about 960 in Scenes 2-3 at the default tier P50 (H.3); read by the label from the same constant (F-148) |
+| y_eye | distance of the design eye from the wall | 1.20 m, binding (B.2) |
 
 ## A. Scope and honesty statement
 
@@ -48,23 +59,23 @@ the student is told.
 |---|---|---|---|
 | 1. Simulated (kinematic) | Position and rotation of a cell follow in closed form from a prescribed velocity field and sourced parameters. Nothing is authored per cell | Advection of red cells, platelets and white cells in the straight segment (C.1-C.3); rotation of cells from the local shear (E.2); the tracer line (S1-08); speed-up through a narrowing by continuity (C.7); flow stop at occlusion and return after the stent | The field is a formula with rows (F-042, F-048, F-049, F-064); the audit recomputes speeds from positions (part I) |
 | 2. Authored animation of a sourced behaviour | The behaviour and its order have rows; the rates, paths and counts are written by hand as curves over a scene clock | LDL entry and retention (F-070 to F-072); monocyte arrest, entry, foam cell (F-062, F-073, F-074); plaque geometry over the age clock (F-078, F-085, F-086, F-088, F-159); the tear (F-099); platelet capture and shape change (F-018, F-101); fibrin growth (F-106, F-109); red-cell trapping and occlusion (F-107); balloon and stent (F-123, F-161); muscle loss on the cockpit screen (F-114, F-115) | The order and direction have rows; each rate is marked "authored" in part F; every clock has a label (F-153, F-154) |
-| 3. Labelled illustration | A departure from a row, or something with no row, shown because the lesson needs it; always with an on-screen label | Thinned cells (F-148); slow motion (F-151); steady flow near the seat with the heartbeat as sound and gauge (F-152); the optional surge in the distant core (Q-14); the mild platelet excess (F-056, tube measurement); enlarged LDL (F-071); thickened fibrin (F-109); rolling monocytes with a borrowed speed (F-062, F-063); the effect of the life cards (F-097); the white-cell search assist (D.5); the back-eddy diagram at a branch (C.6) | The label; the list in FACTS "Deliberate simplifications and exaggerations" (rows 1-25) plus the additions proposed in part J |
+| 3. Labelled illustration | A departure from a row, or something with no row, shown because the lesson needs it; always with an on-screen label | Thinned cells (F-148); slow motion (F-151); steady flow near the seat with the heartbeat as sound and gauge (F-152); the mild platelet excess (F-056, tube measurement); enlarged LDL (F-071); thickened fibrin (F-109); rolling monocytes with a borrowed speed (F-062, F-063); the effect of the life cards (F-097); the white-cell search assist (D.5); the back-eddy diagram at a branch (C.6) | The label; the list in FACTS "Deliberate simplifications and exaggerations" (rows 1-28) plus the additions of review amendment 18 (one white cell steered past the window; each LDL dot stands for very many; the flow follows a simple rule; the "catching protein" drawn as a thread; the cockpit treated as part of the wall) |
 
 ### A.2 What the model deliberately does not do
 
 | The model does not ... | What is done instead | Consequence a specialist would notice | What the student is told |
 |---|---|---|---|
-| solve the fluid equations (no Navier-Stokes solver, no pressure field, no turbulence, no flow separation behind a narrowing) | A prescribed profile: a parabola in every cross-section, rescaled by continuity where the lumen changes (C.1, C.7) | No jet and no separated zone behind a narrowing; no entrance effect (F-049 says the real profile is never fully developed); no secondary flow in bends | Nothing on screen (FACTS simplification 9: teacher guide). Proposed line for the "what we simplified" card of S5-04: "The flow pattern is a formula, not a calculation of real blood" (part J, C-17) |
+| solve the fluid equations (no Navier-Stokes solver, no pressure field, no turbulence, no flow separation behind a narrowing) | A prescribed profile: a parabola in every cross-section, rescaled by continuity where the lumen changes (C.1, C.7) | No jet and no separated zone behind a narrowing; no entrance effect (F-049 says the real profile is never fully developed); no secondary flow in bends | Nothing on screen (FACTS simplification 9: teacher guide). Line for the "what we simplified" card of S5-04, in the wording of the review: "The flow here follows a simple rule - fast in the middle, slow at the wall. It is not a full calculation of real blood." (part J, C-17) |
 | compute cell-to-cell collisions or cell-to-cell forces | Cells ride fixed lanes laid out with a minimum distance, so they never overlap; no per-frame collision work (E.6) | Cells do not jostle or change their distance from the wall | Nothing (not visible as an error; teacher guide) |
 | simulate margination (the physics that moves platelets outward and red cells inward) | The measured end state is sampled: platelets 1.2-1.5 times denser and red cells 10-30% scarcer in the outer 0.4-1 m (F-053, F-056); no cell drifts towards or away from the wall | The excess does not develop along the vessel; it is simply there | "Platelets are everywhere in the stream, and a little more frequent near the wall", with "Measured in artery-size tubes; not measured in a living coronary artery" when the excess is pointed out (F-056) |
 | draw a cell-free plasma band at the wall, or roll white cells on healthy wall | Red cells reach the wall (F-053); white cells are carried with the stream (F-060) | Differs from the textbook picture, on purpose (F-054, F-055, F-057) | Teacher guide (F-054). Scene 2 shows rolling only over the plaque, with the labels of F-062 and F-063 |
 | pulse the cells with the heartbeat near the seat | Steady time-mean flow near the seat; the waveform drives the cockpit gauge, the sound and the real-speed glimpse (C.5) | At K = 5,000 one heartbeat lasts 71 min 26 s (F-152), so a visible beat would be false | "Heartbeat at real speed. The cells are slowed 5,000 times: one heartbeat would take 71 minutes here." (F-152) |
-| draw blood at its true density, except in the still true-density moment S1-07 | 1 of N cells drawn, the same share for all three cell types (D.2) | The view is open; real blood blocks it after about 12 cm (F-147) | "Red cells thinned: 1 of N shown. In real blood you would see only about 10-40 cm ahead at this scale." (F-011, F-148) |
+| draw blood at its true density, except in the still true-density step S1-07 | 1 of N red cells drawn in the scan zone (about 580 in Scene 1, about 960 in Scenes 2-3 at the default tier), the same share for platelets and white cells (D.2, H.3). The thinned view is approved ONLY together with the true-density step as a fixed part of Scene 1 at every tier (review SH-01; D.7) | The view is open; real blood blocks it after about 12 cm (F-147). Without S1-07 the take-away would be "a clear liquid with a few cells" | "Red cells thinned: about 1 of N shown near you, fewer farther away. The haze stands for the rest. In real blood you would see only about 10-40 cm ahead at this scale." (F-011, F-147, F-148; ruling C-01), and in S1-07 the narration of F-013 ("almost half of your blood is red cells") and of F-008 |
 | model deformation mechanics of red cells | A bend and a crease applied in the vertex shader, with an amplitude set from the local shear rate (E.2) | The shape mix of F-005 is not reproduced | Nothing ("they tumble and bend" is the permitted narration, F-005) |
 | take a position on tank-treading (F-006, Disputed) | Cells rotate as whole bodies and bend; no membrane motion is drawn and no text says that cells do or do not tank-tread (E.2) | - | Nothing, in either direction (F-006) |
-| model clotting chemistry, platelet signalling or the strength of bonds | A state machine with authored timing between the anchors of F-103 (F.3) | Growth is the same in every run | The replay label of F-154 |
-| model wall mechanics (pulsation of the wall, stress in the cap, why the cap tears) | The wall is rigid; the tear is an authored event at the shoulder (F-099) | - | Nothing; "The thin cap tears" (F-099) |
-| model flow in the small vessels beyond the artery, or no-reflow | Flow returns fully after the stent (F.4) | A real result is graded and can be incomplete (F-127; F-129 is Unverifiable) | Only "Blood reaches the tip again" (S4-06). Nothing about the small vessels may be said yet (F-129); FACTS simplification 24 covers "no complications" |
+| model clotting chemistry, platelet signalling or the strength of bonds | A state machine with authored timing between the anchors of F-103 (F.3) | Growth is the same in every run | The replay label of F-154; card line "between the measured points the growth is drawn by us" (review, M-09) |
+| model wall mechanics (pulsation of the wall, stress in the cap, why the cap tears) | The wall is rigid; the tear is an authored event at the shoulder (F-099) | - | "The thin cap tears" (F-099); while it opens: "Model animation: how fast a real cap tears is not known" (review FM-09) |
+| model flow in the small vessels beyond the artery, or no-reflow | Flow returns fully after the stent (F.4) | A real result is graded and can be incomplete (F-127; F-129 is Unverifiable) | "Blood reaches the tip again" (S4-06), and on the card of S5-04: "In this story the treatment works completely. In real life it does not always." (F-127; ruling C-10). No general sentence says that a stent always restores flow; nothing about the small vessels may be said yet (F-129) |
 | predict one person's plaque from risk factors | The life cards change the growth clock in direction only (F.2) | - | "Illustration: nobody can calculate one person's plaque. Each of these raises or lowers the risk on average." (F-097) |
 
 ### A.3 What "honest" means for this model
@@ -103,8 +114,10 @@ map of Scene 2 and the 100x model of Scene 4 without a second simulation.
 - Cylindrical coordinates (s, r, theta): s along the axis, positive downstream; r from the axis; theta round it.
 - Wall coordinates used by every formula: y = R - r (distance from the wall, 0 at the wall, 30 m on the axis) and
   a = R x theta (arc length along the wall across the flow).
-- The cockpit anchor is at s = 0, a = 0. The student's eye is taken at y_eye = 1.2 m (the assumption behind F-150 and R4
-  Appendix C5; it equals a seated eye height of 1.10-1.35 m if the wall is the floor of the cockpit).
+- The cockpit anchor is at s = 0, a = 0. BINDING VALUE: the design eye is y_eye = 1.20 m from the wall. This is the
+  design eye E = ( 0, 1.20 m, 0 ) of `docs/agent/UI_RULES.md` with the floor of the seat frame ON the wall surface, and
+  it is the assumption behind F-150, R4 Appendix C5 and UI_RULES A.3 ("the eye is 1.2 m from the wall"). Every number of
+  parts B, C and D is computed for it. y_eye is one constant of `params.js`; table B.2a says what moves if it changes.
 - Seat-forward is perpendicular to the axis (RC-09 allows 60-120 degrees from the flow axis). Two compositions satisfy
   this and the model works unchanged in both: "wall behind" (the student looks along +y, into the lumen; R4 C5 computed
   this case) and "wall as floor" (the student looks along the arc coordinate a; straight ahead the line of sight meets the
@@ -113,6 +126,29 @@ map of Scene 2 and the 100x model of Scene 4 without a second simulation.
   because it is the less favourable one.
 - Keep-out: no cell centre comes nearer than 0.75 m to the head (RC-09). The cockpit hull is treated as a solid bump on the
   wall (E.7).
+
+Table B.2a - what changes if the eye sits higher. The art bible (E.1) lets the cockpit floor hover about 0.5 m above the
+wall, which puts the eye 1.70 m from the wall (1.60 to 1.85 m for eye heights of 1.10 to 1.35 m). Same formulas as B.3,
+C.4 and G.6, recomputed (area of class A = overlap of a disc of radius 3 m with the lumen, less the keep-out disc):
+
+| y_eye | Class A / B area, slab area (m^2) | True red cells in the scan window | N at P50: Scene 1 / Scenes 2-3 | N at P100 | deg/s at 0.75 / 1 / 2 / 5 m, K = 5,000 | Slowest K for RC-05 (median / maximum) |
+|---|---|---|---|---|---|---|
+| 1.20 m (binding) | 19.13 / 93.08, 582.3 | 71,750 | 583 / 957 | 288 / 478 | 10.7 / 9.0 / 6.4 / 4.7 | 3,210 / 2,670 |
+| 1.60 m | 21.30 / 97.30, 597.6 | 79,890 | 650 / 1,065 | 321 / 533 | 12.8 / 10.5 / 7.2 / 5.0 | 3,590 / 3,190 |
+| 1.70 m | 21.82 / 98.38, 601.5 | 81,820 | 665 / 1,091 | 329 / 545 | 13.3 / 10.9 / 7.4 / 5.0 | 3,680 / 3,320 |
+| 1.85 m | 22.57 / 100.03, 607.3 | 84,620 | 688 / 1,128 | 340 / 564 | 14.1 / 11.5 / 7.6 / 5.1 | 3,820 / 3,520 |
+
+Arithmetic for one cell: at y_eye = 1.70 m a cell 2 m in front of the eye is at y = 3.7 m and moves at
+370 x 3.7 x ( 1 - 3.7 / 60 ) / 5,000 = 0.257 m/s, 0.128 rad/s = 7.4 deg/s; N = 625 x 21.82 x 6 / 123 = 665.
+
+- Reading: a higher eye puts the student into faster blood and enlarges the scan zone. With the same instances N rises
+  by 11-18% (the label reads the formula, so it stays true) and near speeds rise by 15-30%. K = 5,000 still meets
+  RC-05 and RC-06 at every height in the table; K = 3,000 no longer does (12.3 deg/s for the typical cell at 1.70 m).
+  The fastest cell within 5 m moves at 0.44 m/s instead of 0.41 m/s (RC-06 allows 1.4).
+- The hull of E.7 grows with the eye: its top is y_eye + 0.75 m (1.95 m at the binding value, 2.45 m at 1.70 m).
+- A floor that "hovers" with blood passing beneath the seat is not compatible with the hull rule, which the review
+  approved (ruling C-07): the hull is closed down to the wall whatever its visible shape. If the art bible keeps the
+  0.5 m, it is a taller hull, y_eye becomes 1.70 m, and this table gives the new numbers (part J, O-01).
 
 ### B.3 The simulated slab (the "conveyor")
 
@@ -159,18 +195,21 @@ time with a clamped step (G.4).
 
 | Scene / step | Clock | Factor | One second shown is | Row and status |
 |---|---|---|---|---|
-| 0 | none (nothing moves); heartbeat sound at 70 per minute | real time | 1 s | F-040 |
+| 0 | none (nothing moves); heartbeat sound at 70 per minute, one steady rate through the whole lesson (F-164, simplification 26) | real time | 1 s | F-040, F-162, F-164 |
 | 1, dial stop "stopped" (arrival, S1-01) | flow | dG / dtau = 0 | - | SCENES S1-01 |
 | 1, dial stop "real speed" (about 3 s, S1-01) | flow | K = 1; no sharp cells near the seat, see C.5 | 1 s | F-149; SCENES G-02 |
-| 1, dial stop "slow motion" (rest of Scene 1) | flow | K = 5,000, steady flow (w = 1) | 0.2 ms real | F-151 (Unverifiable: provisional design default) |
+| 1, dial stop "slow motion" (rest of Scene 1) | flow | K = 5,000, steady flow (w = 1) | 0.2 ms real | F-151 (Unverifiable: provisional design default); strip text "Time about 5,000x slower" (ruling C-22) |
 | 1, candidates for device check DC-R4-01 | flow | K = 10,000 / 3,000 / 1,000 | 0.1 / 0.33 / 1 ms | F-150, F-151 |
 | 2, between dial steps | flow | K as in Scene 1 (RC-11: the flow does not speed up with the age clock) | 0.2 ms | F-151 |
-| 2, while the age dial runs (S2-03, S2-05, S2-06) | age clock; flow hidden behind still haze | A = (years covered by the step) / (seconds the step lasts); for 10 years in 6 s (design choice) A = 10 x 365.25 x 86,400 / 6 = 5.26 x 10^7, "1 second = 1.67 years" | 1.67 years | F-153 gives 3.9 x 10^6 for 37 years in 300 s; SCENES uses dial steps, so the value must be recomputed (part J, I-02) |
-| 2, cell close-ups (S2-04) | close-up clock; flow hidden | about real time (K = 1) | 1 s | F-153; labels of F-062, F-063 |
-| 3, first platelets (S3-03) | flow and capture | K = 5,000 | 0.2 ms; one capture of under 2 ms lasts up to 10 s | F-101, F-154 |
-| 3, clot growth (S3-04, S3-05) | replay clock; flow hidden | A = 17 if 17 min are shown in 60 s (F-154); with the step lengths of SCENES it comes out near 30-35 and must be recomputed (F.3, part J I-03) | 17 s (or the recomputed value) | F-103, F-154 |
-| 3, muscle clock (S3-06) | turned by hand on the cockpit screen | no automatic rate | - | F-114, F-115 |
-| 4, vessel model and X-ray screen | real time; the hold of S4-04 is shorter than a real inflation and labelled so | 1 s | 1 s | F-123, F-155 |
+| 2, while the age dial runs (S2-03, S2-05, S2-06) | age clock; flow hidden behind still haze | ONE factor for all four runs: A = years covered x 31,557,600 / seconds of the run = 5.26 x 10^7. RUN LENGTHS (decided): 6.0 s for each of the three 10-year steps; 4.2 s for the last step of 7 years (45 to 52), so that the same label holds | 1.67 years = 20 months | F-153 (its "3.9 million times, 1 second = 45 days" holds only for 37 years in one run of 300 s; the row is to carry the formula: R10, review amendment 2). Label: "Time-lapse about 50 million times FASTER: 1 second = 20 months". Fit with SCENES: S2-03 25 s, S2-05 45 s for two runs, S2-06 25 s |
+| 2, second life path (S2-07) | none: a diagram inside a panel that redraws in 5 s (SCENES S2-07) | no time-lapse label (R10: the redraw is a diagram and does not carry the scene's label; 37 years in 5 s would be 2.34 x 10^8) | - | the fixed label of F-097 |
+| 2, white-cell close-up (S2-04), state ROLLING | close-up clock; flow hidden | real time (K = 1) | 1 s | F-153; label "Close-up at about real speed" with the two labels of F-062 and F-063 |
+| 2, white-cell close-up (S2-04), from ARRESTED on | authored, shortened; no factor is claimed | not real time: crossing the lining and filling with fat take far longer in the body | - | F-153; label "Shortened: in the body these steps take far longer - days to weeks in all" (review FM-01, amendment 2) |
+| 3, first platelets (S3-03, capture only) | flow and capture | K = 5,000 | 0.2 ms; one capture of under 2 ms lasts up to 10 s | F-101, F-154; label "Slow motion 5,000x - waiting between platelets cut out" |
+| 3, tear (S3-03) | authored opening, 3 s | no factor is claimed | - | F-099; label "Model animation: how fast a real cap tears is not known" (review FM-09) |
+| 3, shape change and clot growth (S3-03 after the capture, S3-04, S3-05) | replay clock; flow hidden | ONE factor for the whole replay: A = laboratory minutes covered x 60 / seconds of animation = 47. RUN LENGTHS (decided, F.3): 1.3 s (0 to 1 min), 2.6 s (1 to 3 min), 5.9 s (3 to 7.6 min), 12.0 s (7.6 to 17 min): the pale stage 8.4 s in all, the red stage 12.0 s, both at 47 | 47 s | F-103, F-154 (its "17" holds for 17 min shown in 60 s; the row is to carry the formula: R10, review amendment 3). Label: "Replay, about 47x FASTER ..." |
+| 3, muscle clock (S3-06) | turned by hand on the cockpit screen | no factor, no automatic rate (R10: the "360x" of F-154 matches no step) | - | F-114, F-115 |
+| 4, vessel model and X-ray screen | steps shortened: the wire travels from wrist to heart in seconds, the balloon is held 3 s against a real 15-30 s; only the contrast run (0.6 s for 80 mm) is at real speed | no single factor; never labelled "real time" | - | F-123, F-155 (review FM-03, amendment 4): strip "Magnification 100x - 1 m here = 1 cm - steps shortened"; on the balloon step "A real balloon stays pumped up for 15-30 seconds." |
 
 One heartbeat (0.857 s, F-040) lasts 0.857 x K seconds shown: 14 min 17 s at 1,000x, 42 min 51 s at 3,000x, 71 min 26 s at
 5,000x, 2 h 22 min 51 s at 10,000x (F-152 for three of the four; the 3,000x value is this note's arithmetic,
@@ -196,8 +235,14 @@ The field has one component, along the axis, and depends only on the distance fr
   towards the outer wall. The model keeps the parabola everywhere in the straight segment (FACTS simplification 9, teacher
   guide). The blunting would change the picture only in the distant core, which is in haze. Related: the measured wall
   shear stress (0.68 Pa, F-050) corresponds to 0.68 / 0.0035 = 194 per second with the viscosity of F-047, about half of
-  the 370 per second used here; FACTS instructs the simulation to use the parabola values (F-043), which are the faster
-  and, for comfort, the safer ones (part J, I-05).
+  the 370 per second used here. The cause is mostly the choice of diameter, not a failure of the parabola (review W-1):
+  the same flow in a 3.7 mm lumen (the first part of the LAD, F-028) has a mean velocity of 0.985 / ( pi x 0.185^2 ) =
+  9.16 cm/s and a wall shear rate of 8 x 9.16 / 0.37 = 198 per second, almost exactly the measured 194; shear goes with
+  1 / D^3 at fixed flow, and ( 3.7 / 3.0 )^3 = 1.88. The lesson artery (3.0 mm with the flow of a proximal LAD) is the
+  fast end. FACTS instructs the simulation to use the parabola values at 3.0 mm (F-043); they are the faster and, for
+  comfort, the safer ones. Consequence (ruling C-22): the true value for this artery may be nearer 200 per second, so
+  every slow-motion figure is good to a factor of about two, the strip says "Time about 5,000x slower", and the teacher
+  guide says why (part J, I-05).
 - For later use, the profile is coded as the one-parameter family u = V_s x ( ( n + 2 ) / n ) x ( 1 - ( r / R )^n ), which
   carries the same flow for every n (mean of 1 - rho^n over a disc = n / ( n + 2 )) and has the wall shear rate
   ( n + 2 ) V_s / R. n = 2 is the parabola of F-049 and is the only value used; n may change only with a FACTS row.
@@ -287,8 +332,8 @@ Table C.4c - verdict against the comfort rules (all four rules are low-confidenc
 
 - Slowest factor that still meets each rule for steady mean flow (this note's arithmetic, same as R4 C5): RC-05 median
   K >= 3,210; RC-05 maximum K >= 2,670; RC-06 angular K >= 1,780; RC-06 linear K >= 1,470.
-- At the diastolic peak every speed is 900 / 370 = 2.43 times higher (F-048): at K = 5,000 the typical cell would move at
-  15.6 deg/s and the nearest at 25.9 deg/s, above RC-05. This is one more reason why the near view shows the time-mean
+- At the diastolic peak every speed is 913 / 372 = 2.45 times higher (F-048): at K = 5,000 the typical cell would move at
+  15.7 deg/s and the nearest at 26.2 deg/s, above RC-05. This is one more reason why the near view shows the time-mean
   flow only (C.5).
 - Two things in this note change the table. (1) A narrowing at the viewing station multiplies every entry by the local
   shear factor of C.7. (2) The cockpit hull rule of E.7 (speed = shear rate x distance from the nearest solid surface)
@@ -305,17 +350,28 @@ Table C.4c - verdict against the comfort rules (all four rules are low-confidenc
 
 ### C.5 The heartbeat waveform of the left coronary artery
 
-Sourced inputs: period 0.857 s at 70 per minute (F-040); time-mean flow 59.1 ml/min = 0.985 ml/s (F-041); mean flow 0.30 ml/s
-in systole and 1.38 ml/s in diastole; peaks 0.94 and 2.42 ml/s (F-044).
+Sourced inputs: period 0.857 s at 70 per minute (F-040), one steady rate through the whole lesson (F-164); time-mean flow
+59.1 ml/min = 0.985 ml/s (F-041); mean flow 0.30 ml/s in systole and 1.38 ml/s in diastole; peaks 0.94 and 2.42 ml/s
+(F-044); the second heart sound 320 ms after the first at 70 per minute (allowed 280-340 ms: F-162 as corrected by the
+refute check R10, which found the 280 ms of the first ruling at the short edge of normal).
 
-Derived (arithmetic on those rows; the same as R2 Appendix D.1):
-- Systolic fraction of the beat f_s from 0.985 = 0.30 f_s + 1.38 ( 1 - f_s ): f_s = ( 1.38 - 0.985 ) / ( 1.38 - 0.30 ) = 0.366.
-- Levels as multiples of the mean: w_s = 0.30 / 0.985 = 0.305 and w_d = 1.38 / 0.985 = 1.401. Check: 0.366 x 0.305 +
-  0.634 x 1.401 = 1.000.
-- Diastolic share of the flow: 0.634 x 1.401 = 0.89, inside the 80-90% of F-045 (diastolic dominance).
+Derived:
+- The step from the low to the high level is tied to the second heart sound, so that gauge and sound agree with the
+  approved line "the rush comes after the double beat" (F-162; review FM-06): f_s = 320 / 857 = 0.373. The time at the
+  high level is 537 ms, 1.7 times the 320 ms before it.
+- Levels as multiples of the mean, with the ratio of F-044 kept and the mean held at 1: w_d = 1 / ( 0.373 x 0.30 / 1.38
+  + 0.627 ) = 1.413 and w_s = 1.413 x 0.30 / 1.38 = 0.307. Check: 0.373 x 0.307 + 0.627 x 1.413 = 1.000.
+- Consistency: the two flows of F-044 with f_s = 0.373 imply a mean of 0.373 x 0.30 + 0.627 x 1.38 = 0.977 ml/s, within
+  1% of the 0.985 ml/s of F-041. (History: the first draft derived f_s = 0.366, 314 ms, from the two rows alone; the
+  science review asked for 280 ms; R10 corrected the sound to 320 ms, which agrees with the derived value within 6 ms.)
+- Diastolic share of the flow: 0.627 x 1.413 = 0.89, inside the 80-90% of F-045.
+- The flow never stops during contraction: the low level is 0.31 of the mean, not zero (about a ninth of the flow of a
+  beat passes then: 0.373 x 0.307 = 0.11; F-045 allows up to a fifth). The gauge needle falls to a lower, continuing
+  level, and the far-stream sound swells from a lower continuing level, never from silence (R10, F-162 point 3; a
+  consequence for `sound-designer`, not a change of the model).
 
-The waveform (F-044 lesson use: "a smooth two-level curve"), as a function of the phase phi in [0, 1), phi = 0 at the start
-of systole:
+The waveform (F-044 lesson use: "a smooth two-level curve"), as a function of the phase phi in [0, 1), phi = 0 at the
+first heart sound:
 
     w( phi ) = w_s + ( w_d - w_s ) x [ S( ( phi - f_s ) / e + 1/2 ) - S( ( phi - 1 ) / e + 1/2 ) - S( phi / e + 1/2 ) + 1 ]
 
@@ -326,9 +382,12 @@ beat) centred on phi = f_s and on phi = 0. Because each ramp is symmetric about 
 e = 0.08 (design choice: about 70 ms). There is no reversal of flow (RC-07; whether the LAD reverses briefly in early
 systole has no row, part J M-06).
 
-- What the curve does NOT reproduce: the two peaks (0.94 / 0.985 = 0.95 in systole, 2.42 / 0.985 = 2.46 in diastole). They
-  appear as two fixed marks on the cockpit gauge and as the worst-case factor 2.43 in the comfort audit. A shaped curve
-  through all four values needs a shape that no row gives (part J, M-06).
+- What the curve does NOT reproduce: the two peaks (0.94 and 2.42 ml/s: 0.96 and 2.48 times the mean on this gauge).
+  They appear as two fixed marks on the cockpit gauge. The comfort audit uses the worst case of F-048: 913 / 372 = 2.45
+  times the mean speed. A shaped curve through all four values needs a shape that no row gives (part J, M-06).
+- Shear levels of the curve at the wall of the healthy artery: 0.307 x 370 = 114 and 1.413 x 370 = 523 per second,
+  the row values within rounding (113 and 521: F-048 as amended). Wherever a shear rate decides a SHAPE (E.2), the row
+  values are used.
 - Travel under the waveform: G advances by ( g_w / K ) x w( phi ) per second, with phi = fractional part of ( t / 0.857 ).
   The integral of w over a beat is tabulated once (64 entries) so that G is exact and repeatable.
 
@@ -336,13 +395,16 @@ Where the waveform is used, and only there:
 
 | Use | Time scale | What moves with w | Label |
 |---|---|---|---|
-| Cockpit gauge "position in the heartbeat" and the heartbeat sound (Scenes 0-3) | real time, 70 per minute | a needle and a sound; no cell | "Heartbeat at real speed. The cells are slowed 5,000 times: one heartbeat would take 71 minutes here." (F-152); gauge text from F-045 ("flows mostly while the heart relaxes", not "fills") |
-| Real-speed glimpse (dial stop "real speed", about 3 s, S1-01) | real time, K = 1 | No cell geometry: at real speed a cell 8 m from the wall moves 370 x 8 x ( 1 - 8/60 ) = 2,565 m/s, 28.5 m per frame at 90 Hz, which cannot be drawn as motion. Classes A and B are hidden by a fade of at most 0.5 s; the haze of class C carries an authored shimmer whose strength follows w; the cockpit screen shows streaks. Authored (kind 3) | "Real speed" with the number of F-149 ("hundreds of metres per second") |
-| Optional surge in the distant core (Q-14) | cells at K, surge at the real heart rate | Class C lanes only (p > 8 m): their travel is G + al( p ) x G_osc, where G_osc is the zero-mean, periodic part of the integral of w, and al rises from 0 at p = 8 m to al_max at p = 12 m. Speed changes by at most al_max = 0.15 of the mean (RC-08 allows 0.20) at 1.17 Hz (RC-08 requires at least 0.8 Hz) | None exists yet. The surge mixes two time scales (cells slowed 5,000 times, pulse at real speed), so it is an illustration, not physics, and it breaks continuity between class B and class C. DEFAULT OF THIS NOTE: implemented, switched OFF (al_max = 0) until biomedical-content-expert approves a label and adds it to the simplifications list (part J, C-06) |
+| Cockpit gauge "position in the heartbeat" and the heartbeat sound (Scenes 0-3) | real time, 70 per minute | a needle and a sound; no cell. The needle steps to its high level at the second heart sound (320 ms) and falls back to the low level, not to zero, at the first | "Heartbeat at real speed. The cells are slowed 5,000 times: one heartbeat would take 71 minutes here." (F-152); gauge tag "Heartbeat: real speed" (F-164); gauge text from F-045 ("flows mostly while the heart relaxes", not "fills"); teacher guide: the curve is simplified |
+| Real-speed glimpse (dial stop "real speed", at most 3 s, S1-01) | real time, K = 1 | No cell geometry: at real speed a cell 8 m from the wall moves 370 x 8 x ( 1 - 8/60 ) = 2,565 m/s, 28.5 m per frame at 90 Hz, which cannot be drawn as motion. Classes A and B are hidden by a fade of at most 0.5 s; the streaks are shown on the small cockpit screen; in the world at most a hazed shimmer without direction beyond 5 m, whose strength follows w (SCENES S1-01, UI-05). Authored (kind 3) | "Real speed" with the number of F-149 ("hundreds of metres per second") |
 
-The rule that keeps periodic change out of the near view: for every lane of class A or B (p <= 8 m, more than the 5 m of
-RC-08) and every K above 1, w is replaced by 1. The audit (A-08) checks that the speed of every cell within 8 m divided by
-its profile speed is constant in time.
+REMOVED after the review (ruling C-06): the surge in the distant core. Cells slowed 5,000 times that swell at the real
+heart rate are the very picture that F-152 rules out, and no label makes it true. The first draft kept it as an option
+switched off; it is no longer an option, the model has no parameter for it, and BACKLOG Q-14 should lose it (for the
+main session).
+
+The rule that keeps periodic change out of the view: for every lane and every K above 1, w is replaced by 1. The audit
+(A-08) checks that the speed of every drawn cell divided by its profile speed is constant in time.
 
 ### C.6 The branch and the bend: slow, direction-changing flow on the outer wall
 
@@ -364,8 +426,13 @@ its profile speed is constant in time.
 - "Keeps changing direction" (F-051) is carried by the panel text. The eddy in the diagram is steady: animating its growth
   and collapse over a heartbeat would again mix time scales (at a speed at which tracer dots can be followed on a 100x map,
   about 0.25 m/s, K is about 13.9 / 0.25 = 56 and one beat lasts 48 s). Design choice, part J C-15.
-- Label (proposal; no row yet): "Diagram of the flow at a branch - drawn after measurements in artery casts, not
-  calculated" (F-052 is the measurement: five transparent post-mortem coronary trees).
+- Label, in the wording of the review (FM-05; the first draft said "artery casts", which is wrong: F-052 is five
+  TRANSPARENT post-mortem coronary trees): "Diagram of the flow at a branch, drawn after studies of human heart arteries
+  made transparent after death - a drawing, not a calculation". The panel says in words that the slow flow there
+  "keeps changing direction" (F-051).
+- The same map carries the answer to the prediction "where will the plaque grow?": it shows the lesson plaque just
+  beyond a branch, on the wall opposite the dividing edge, and marks where the cockpit stands, so that the 20,000x
+  window is honestly "a piece of that wall" (review SH-02; F-052, F-030). No change to the model.
 - Tracer: at most 300 dots moved on the CPU at 30 Hz through the table, only while S2-09 is active.
 
 ### C.7 Flow through and beyond a narrowing (Scenes 2-4)
@@ -416,7 +483,8 @@ choice; default: not drawn (part J, C-14).
 
 At reperfusion (Scene 4): while the balloon is inflated the lumen is closed (q = 0, F-123). After the stent the lumen
 radius at the lesion is the stent radius (3.0 mm diameter, F-123), sg = 0, and q rises from 0 to 1 over an authored ramp
-of 2 s (design choice; F-127 defines the grades of flow, not their timing: part J M-17). Scene 4 has no cell-scale view,
+of 3 s (design choice, the length SCENES S4-06 gives the flow bar and the flow sound; F-127 defines the grades of flow,
+not their timing: part J M-17). Scene 4 has no cell-scale view,
 so q drives only the gauge, the sound and the contrast front on the X-ray screen (F.4).
 
 What the student can see of this at 20,000x. The plaque is far longer than the view (core about 9 mm = 180 m, F-080;
@@ -446,6 +514,24 @@ Check against F-146: a cube of 3 m holds 27 x 625 = 16,875 red cells, 844 platel
 
 ### D.2 The thinned working view and the thinning factor N
 
+RESULT FIRST, for the default tier of `docs/agent/PERF_BUDGET.md` (P50: half the population that the derivation below
+uses; the tier in force until the device sweep reports):
+
+| | Scene 1 | Scenes 2-3 (the plaque takes triangles from the cells) |
+|---|---|---|
+| N in the scan zone at P50 (default) | 583: label "about 580" | 957: label "about 960" |
+| N at P100 (only after a sweep that holds it) | 288: "about 290" | 478: "about 480" |
+| N at P25 (floor) | 1,139: "about 1,100" | 1,993: "about 2,000" |
+| Mean spacing of drawn red cells in the scan zone at P50 | 0.98 m | 1.15 m |
+| Share of the view across the stream covered by cells at P50 | 5.6% | 3.4% |
+
+N = 625 x 19.13 x 6 / (full-detail red instances submitted) = 71,750 / count (G.6; rows and arithmetic in H.3). The
+approval of this thinned view is conditional (review SH-01, FM-02): at 1 of 290 to 2,000 a label alone does not undo
+the picture of "a clear liquid with a few cells". The true-density step S1-07 is therefore a FIXED part of Scene 1 at
+every tier; what the model guarantees for it is D.7.
+
+The derivation, at the hypothesis population (P100):
+
 Instance budget. The only capacity figure available is the HYPOTHESIS of R3 (Q2 2d, to be settled by E-R3-02): three
 red-cell meshes with 250 instances at full detail (cells within 3 m), 1,200 at medium detail (3-8 m) and 4,000 at low
 detail (8-20 m) = 5,450 red cells submitted. This note takes it as given and derives the density it allows.
@@ -465,16 +551,16 @@ by the full-detail mesh for |s| <= 3 m, by the medium mesh for 3 < |s| <= 8 m an
 | B, 3-8 m | ( 1,200 - 417 ) / 1,489 = 0.526 | 1 of 1,190 | 1.24 m | 1,958 |
 | C, 8-20 m | ( 4,000 - 1,000 - 1,175 ) / 18,802 = 0.097 | 1 of 6,440 | 2.18 m | 1,825 |
 
-PROPOSAL: N = 290 (rounded from 287) is the thinning factor of the label at the hypothesis population (at the default
-tier of `docs/agent/PERF_BUDGET.md`, half that population, the same formula gives about 580: H.3). It is the factor in the scan zone, where the
-student works; farther lanes are thinner still, and the haze stands for what is not drawn (F-147). N is one constant in
-`src/sim/params.js`; the label reads it (F-148); if the device sweep changes the instance counts, N changes with them:
+N is the factor in the scan zone, where the student works: 287 from this continuous derivation, 288 from the whole-lane
+layout of G.2, "about 290" on the label at P100 and "about 580" at the default tier. Farther lanes are thinner still,
+and the haze stands for what is not drawn (F-147). N is never typed into a string: the label reads the formula (F-148
+with review amendment 1), so it follows the tier, the scene and the governor:
 
-| Device result (E-R3-02) | Red cells submitted | N in the scan zone | Label |
+| Tier | Red cells submitted, Scene 1 | N in the scan zone | Label |
 |---|---|---|---|
-| half of the hypothesis (the fallback row of R3) | 2,725 | 574 | "1 of about 570" |
-| the hypothesis | 5,450 | 287 | "1 of about 290" |
-| twice the hypothesis | 10,900 | 144 | "1 of about 140" |
+| P50 (default) | 2,720 | 583 | "about 1 of 580" |
+| P100 | 5,448 | 288 | "about 1 of 290" |
+| P25 | 1,360 | 1,139 | "about 1 of 1,100" |
 
 Why N is not the "about 20" of the worked example in F-148 (part J, I-01):
 - Instances: the scan window alone (19.13 x 6 = 114.8 m^3) truly holds 114.8 x 625 = 71,750 red cells. N = 20 would need
@@ -487,16 +573,23 @@ Why N is not the "about 20" of the worked example in F-148 (part J, I-01):
   8.7 per m^2; x 0.0135 = 0.117; coverage 11%. Looking along the stream (to the far left or right): 0.0135 x 2.18 x 19.25
   = 0.57, 43% before the fog removes the distant cells. About 350 red cells per steradian, about 760 in one eye's view.
 - Room to move: RC-03 would be reached across the stream at about 4.4 times this density (N about 66). Between N = 66
-  and N = 574 the choice is made by the device sweep, not by this note.
+  and N = 1,100 the choice is made by the device sweep and by look-dev experiment L-2, not by this note. L-2 carries the
+  extra pass line of the review: "a reviewer who is shown the working view AND the true-density picture describes blood
+  as crowded". Where the floor lies (one red cell per 3 m^3 in the scan zone at P25 in Scenes 2-3) is a teacher's
+  judgement (review, section 8).
 
-Label text proposed to biomedical-content-expert (it adds two clauses to the text of F-011): "Red cells thinned: about 1 of
-N shown near you, fewer farther away. The haze stands for the rest. In real blood you would see only about 10-40 cm ahead
-at this scale." (part J, C-01)
+Label text, APPROVED by the review with this wording (ruling C-01; it adds two clauses to the text of F-011): "Red cells
+thinned: about 1 of N shown near you, fewer farther away. The haze stands for the rest. In real blood you would see only
+about 10-40 cm ahead at this scale." N computed, two figures at most. Condition: SH-01 (D.7).
 
 ### D.3 Counts per class: true against shown
 
 Platelets and white cells are thinned by the same factor as red cells in every lane class, so the ratio of F-015 holds in
-every zone (F-148).
+every zone (F-148). The table is the hypothesis population (P100); at the default tier P50 every count is half: 2,725
+red cells, 136 platelets, 4 white cells, about 125 red cells and 6 platelets in the scan window (realised: H.3). The
+near-wall excess of platelets is sampled INSIDE these totals; no platelet is added for it (F-015, F-056; review AB-01;
+the budget now uses 272 and 136 as well). If the far platelets are ever dropped for cost, the ratio assertion A-01 and
+the two bars of S1-06 are computed inside 12 m (review SH-05).
 
 | | True number in the slab | Shown (hypothesis population) | By lane class A / B / C | In the scan window at one moment |
 |---|---|---|---|---|
@@ -552,11 +645,15 @@ S( x ) is the smoothstep of C.5.
      (s = - 3 - 0.143 x 12 = - 4.7 m for a lane at y = 2 m). The new position must also be outside the field of view; if
      the student is looking that way, the move waits (checked twice a second). The cell never appears or vanishes in view.
   3. Never more than one white cell inside the scan window.
+  3a. Conditions of the review (ruling C-02): the steered cell rides its lane at the speed of the field like every
+     other cell, at least 0.3 m from the wall, and its lane is never the one nearest to the glass.
   4. After 15 s the arrow of S1-04 points to the nearest white cell wherever it is; "Skip step" puts one on the scan plate.
 - What it costs in truth: while the assisted cell passes (about 40 s), the scan window holds 1 white cell among 250 red
-  cells instead of 0.35. Proposed label, on the panel after the find and on the "what we simplified" card: "We steered
-  one white cell past your window. Among the cells drawn they are still about 1 in 700." The assisted cell is a
-  neutrophil, the commonest type (F-016).
+  cells instead of 0.35 (at the default tier: 1 among about 125 instead of 0.17). A white cell is in the window 28% of
+  the time anyway, so this is an ordinary moment, only timed. Label, on the panel after the find and on the "what we
+  simplified" card, in the wording of the review (FM-10): "We steered one white cell past your window. Among the cells
+  drawn there is still about 1 white cell for every 700 red cells." The assisted cell is a neutrophil, the commonest
+  type (F-016); a monocyte card in stain mode must not suggest that the scanned cell was a monocyte (ruling C-05).
 
 ### D.6 Per-instance variation
 
@@ -572,26 +669,53 @@ S( x ) is the smoothstep of C.5.
 All of these are an integer hash of (lane number, running index of the cell on its lane), evaluated identically in the
 vertex shader and in JavaScript, so a picked or scanned cell has exactly the size and pose that was drawn.
 
-### D.7 The true-density moment (S1-07)
+### D.7 The true-density step (S1-07): a fixed part of Scene 1 at every tier
 
-- Time is stopped while the lever is held (dG = 0), so nothing dense ever moves (SCENES S1-07).
-- A shell on the lumen side of the cockpit, from the keep-out radius 0.75 m to 1.11 m from the head, is filled at TRUE
-  density (N = 1). Volume of the half shell ( 2 pi / 3 ) x ( 1.11^3 - 0.75^3 ) = 2.094 x 0.946 = 1.98 m^3: 1,238 red
-  cells, 62 platelets, 2 white cells (1.7 expected).
+Status after the review (SH-01, FM-02) and the corrected budget (`docs/agent/PERF_BUDGET.md` D.2, stamped 2026-12-03
+14:54): the step is never dropped; only its FORM is chosen, by the budget's rule. SCENES still lists S1-07 as a DEEPEN
+step "only if the instance sweep shows headroom"; that line has to change (for `lesson-designer`, part J O-08).
+
+What the true-density content is, in every form:
+- One placement table, built offline from the seed by this agent and shipped (1,302 rows of 7 numbers, 36 kB; nothing
+  is solved in the headset): a half shell on the lumen side of the cockpit from the keep-out radius 0.75 m to 1.11 m
+  from the design eye, filled at TRUE density (N = 1). Volume ( 2 pi / 3 ) x ( 1.11^3 - 0.75^3 ) = 2.094 x 0.946 =
+  1.98 m^3: 1,238 red cells, 62 platelets (1,238 / 20), 2 white cells (1.7 expected).
 - Depth 0.36 m = 3.0 times the mean free path of 0.1185 m (1 / ( 625 x 0.0135 ); F-147 gives 12 cm): 1 - exp( - 3.04 ) =
   95% of sight lines are blocked, which is F-147's "essentially completely after about 36 cm". The remaining gaps show
   dark red haze.
-- The instances of the full-detail and medium meshes are re-used for the shell and the low-detail mesh is switched off, so
-  the moment submits FEWER triangles than the working view of the same tier, as `docs/agent/PERF_BUDGET.md` D.2 requires.
-  At the hypothesis population (250 + 1,200 = 1,450 instances) the whole half shell fits (1,238). At the default tier of
-  the budget (half: 125 + 600 = 725 instances) the shell is limited to the solid angle that the cockpit opening shows:
-  197 cells per steradian ( 1.98 m^3 x 625 / 2 pi ), so 725 instances cover 3.7 steradians; the budget's example opening
-  of 3.21 steradians needs 632 red cells, 32 platelets and 1 white cell. What the moment adds is fill: opaque cells
-  cover the view about three layers deep, in no particular order. That cost is a hypothesis until measured (sweep group
-  F of the budget); the fallback is the still picture of SCENES G-15.
-- At 45% of the volume (F-013) rigid discs cannot be placed without overlap. The front layer is arranged without overlap;
-  cells behind it may intersect each other where they cannot be seen. Design choice for `cell-lookdev-artist` to judge.
-- Label: the text of F-011.
+- At 45% of the volume (F-013) rigid discs cannot be placed without overlap. The front layer is arranged without
+  overlap; cells behind it may intersect each other where they cannot be seen; none may be visible (ruling C-20;
+  judged in experiment L-2).
+
+The three forms (the budget's table; F1 and F2 are stages of its sweep):
+
+| Form | Shown when | What is drawn |
+|---|---|---|
+| Full shell | tier P100 and stage F1 holds | the whole table round the seat: 1,238 red cells, 62 platelets, 2 white cells |
+| Reduced shell | tier P100 with F1 failing, or tier P50 (default), and stage F2 holds | the part of the table inside the opening the cockpit shows (140 x 100 degrees = 3.21 steradians: 197 cells per steradian x 3.21 = 632 red cells, 32 platelets, 1 white cell) |
+| Picture | every other case: tier P25, any failed stage, and any tier before the sweep has run | the FULL shell rendered once at boot to a texture of 1,024 x 512 and shown on a cockpit screen, while the thinned working view stays where it is with time stopped |
+
+- The shell forms are their OWN two instanced meshes (the full-detail and the medium red-cell geometry), filled at boot
+  from the table and ordered near to far, so that the nearest cells are drawn first and hide the rest. This replaces
+  two statements of the first draft: the re-use of the flowing instances (no population buffer is written after the
+  build, audit A-16) and "in no particular order". While a shell form shows, the flowing meshes and the wall are not
+  submitted.
+- What the model GUARANTEES in every form (audit A-17):
+  1. A true-density form exists in Scene 1 at every tier and on every route; the function that reports it never
+     answers "none". The form is one of the three above, chosen by the budget's rule, never by time pressure.
+  2. Density: 625 red cells per m^3 of scene (F-014) inside the shell, platelets 1 per 20 red cells and white cells
+     1 per 714 (F-015), sizes and shapes as D.6. It is never a "denser thinned view" (for example N = 20).
+  3. Depth at least 0.36 m everywhere in the solid angle shown, so that the wall disappears behind the first layers
+     (F-147).
+  4. Nothing in it moves: time is stopped (dG = 0), the gauge needle and the heartbeat stop with it (SCENES S1-07).
+  5. The picture form is the same table and the same materials as the shell, not a separate drawing. It is seen on a
+     screen at most 40 degrees wide and not round the seat: a view about 140 degrees wide is then shown 140 / 40 = 3.5
+     times smaller, so it carries its own scale mark (one red cell = 16 cm) and the magnification line (part J, O-11).
+  6. Label in every form: the text of F-011; narration of F-013 ("almost half of your blood is red cells") and of
+     F-008 (review SH-01).
+  7. It is deterministic: the same table for every student and every screenshot.
+- Cost: the budget's D.2 (full shell 167.3 k triangles per eye, reduced 85.2 k; the picture adds no triangle and one
+  texture of 2.67 MiB). Fill of a wall of opaque discs at arm's length is the open risk; sweep stages F1 and F2 decide.
 
 ## E. Cell motion per class
 
@@ -617,8 +741,11 @@ Rotation (kind 1, simulated).
   so rotation needs no extra input: it follows from the same G as the position.
 - Rows: the behaviour ("in shear flow red cells tumble and roll", "never rigid coins") is F-005. The RATE has no row.
   "Half the shear rate" is the rotation rate of the fluid itself, which a freely suspended rigid particle follows on
-  average; it is textbook fluid mechanics, not a FACTS value: design choice, part J M-01. Measured red cells also linger
-  flat and flip quickly; that unevenness is not modelled (no row).
+  average; it is textbook fluid mechanics, not a FACTS value: design choice, part J M-01 (approved, ruling C-18).
+  A disc that flips end over end really lingers flat and then flips quickly, and is somewhat slower on average (the
+  review says so from "reviewer's knowledge, unsourced"). That uneven form is not the default (no row), but it is kept
+  ready as an option, because it is still a closed formula of G and may help if the near stream looks frozen in device
+  check DC-R4-01. No number of this kind is ever shown.
 - Tumbling and rolling from one formula: each cell has a fixed angle be between its axis of symmetry and the vorticity
   axis (from its hash). be = 90 degrees gives a disc that flips end over end (tumbling); be = 0 gives a wheel that rolls
   along the stream (rolling); values between give a wobbling disc. The mix is uniform over directions (design choice: F-005
@@ -627,18 +754,31 @@ Rotation (kind 1, simulated).
   Those cells lie flat against the wall and slide without flipping. This concerns one or two drawn cells at a time.
 - Values: C.4 (2.1 degrees per second at K = 5,000 near the wall, less farther in).
 
-Bending and creasing (kind 2, authored on a sourced rule).
-- Local real shear rate g_loc = g_w x ( 1 - 2 y0 / D ) x ( local narrowing factor of C.7 ). It does not depend on K.
-- Bend: a shallow cup or bend applied in the vertex shader; amplitude = ( hash weight ) x min( 1, g_loc / 400 ) x 12% of
-  the diameter. The 12% is a design choice (F-005 gives no amplitude); the 400 per second is F-005's "above about 400 per
-  second".
-- Crease (a fold across the disc): share of cells creased = 0.5 x clamp( ( g_loc - 400 ) / ( 900 - 400 ), 0, 1 ): none
-  below 400 per second, half at 900 per second and above - a straight line between the two anchors of F-005 (the line is
-  a design choice, part J M-02; the anchors were measured in dilute or laboratory suspensions, not in an artery).
-- Consequence to be signed off (part J, C-03): in Scene 1 the wall shear rate is 370 per second, below the threshold, so
-  the healthy stream shows soft, slightly bent discs and NO creased cells. Creased cells appear only where the lumen is
-  narrowed (507 per second at the viewing station of Scene 3 gives 11%; the 29% throat, 1,047 per second, gives the full
-  half). The exact shape mix of F-005 is not reproduced (F-005: simplification).
+Bending and creasing (kind 2, authored on a sourced rule). CHANGED after the review (FM-04, ruling C-03).
+- Shape is a property of REAL time, not of K. The first draft drove the shape mix with the time-mean wall shear rate
+  (370 per second, below the 400 of F-005) and so drew no creased cell at all in the healthy artery and 11% beside the
+  plaque: a visible rule "creased cells = diseased artery" that no source supports. In the real artery the wall shear
+  rate passes 400 per second in every beat (diastolic mean 521, peak 913: F-048 as amended).
+- Beat-resolved local shear rate, at wall distance y0, with the two levels of the heartbeat curve (C.5):
+  g_sys = 113 x ( 1 - 2 y0 / D ) x c and g_dia = 521 x ( 1 - 2 y0 / D ) x c, c = local narrowing factor of C.7 (1 in
+  the healthy artery). Neither depends on K.
+- Crease (a fold across the disc). Share at a given shear rate: sh( g ) = 0.5 x clamp( ( g - 400 ) / ( 900 - 400 ), 0, 1 ):
+  none below 400 per second, half at 900 per second and above - a straight line between the two anchors of F-005 (the
+  line is a design choice, part J M-02; the anchors were measured in dilute or laboratory suspensions, not in an artery).
+  Share of creased cells drawn = the average over the beat: 0.373 x sh( g_sys ) + 0.627 x sh( g_dia ). A cell's hash
+  decides whether it is one of them; the share is fixed while the cell is watched (at K = 5,000 the whole of Scene 1
+  lasts less than a tenth of one beat, F-152, so a mix that changed with the beat could not be shown anyway).
+- Values. Healthy artery, at the wall: sh( 521 ) = 0.5 x 121 / 500 = 12.1% for 62.7% of the beat and none in systole:
+  7.6%, "about 8%". It falls in a straight line to zero where 521 x ( 1 - y0 / 30 ) = 400, that is 7.0 m from the
+  wall (6.5% at 1 m, 5.4% at 2 m, 4.3% at 3 m, 2.1% at 5 m). So Scene 1 shows a few creased cells near the wall among
+  soft discs, as the animation rule of F-005 asks ("tumble, roll, bend and crease"). At the viewing station of Scenes
+  2-3 (c = 1.37): sh( 714 ) = 31% in diastole, 20% over the beat. In the 29% throat (c = 2.83): sh( 1,474 ) = 50%,
+  31% over the beat.
+- Nothing on screen links creasing to the plaque: no label, callout or narration mentions it, and the healthy artery
+  shows creased cells too.
+- Bend: a shallow cup or bend applied in the vertex shader; amplitude = ( hash weight ) x min( 1, g_dia / 400 ) x 12% of
+  the diameter. The 12% is a design choice (F-005 gives no amplitude); the 400 per second is F-005's "above about 400
+  per second". The exact shape mix of F-005 is not reproduced (F-005: simplification).
 
 Tank-treading (F-006, Disputed). The model stays neutral in three ways: (1) no membrane or texture motion around a
 steady cell is ever drawn; (2) no population of steadily inclined, non-rotating cells is drawn; (3) no label, card or
@@ -749,26 +889,28 @@ For the scripted playthrough the simulation offers "the candidate of type X near
 | S1-01 time dial | "stopped": dG = 0, the population is drawn still. "real speed": C.5 (no cell geometry moves). "slow motion": dG / dtau = g_w / K, K ramped in over 1 s (design choice: no jump in speed) | F-149, F-151, F-152 |
 | S1-04 white cell | Search assist D.5; the arrow reads the position of the nearest white cell | F-015, F-060 |
 | S1-06 show platelets | One uniform switches outline and tick on every platelet instance; the two bars are read from the lane table (D.4) and do not move | F-056, F-053 |
-| S1-07 all cells | D.7 | F-011, F-146, F-147 |
+| S1-07 all cells (FIXED step, review SH-01) | D.7: full shell, reduced shell or picture, by the budget's rule; time stopped in every form | F-008, F-011, F-013, F-146, F-147 |
 | S1-08 tracer (EXTRA) | A line of marked plasma is released across the stream at s_r, at least 5 m from the seat, from y = 0.03 m to 20 m. Each point moves with the field: s( y ) = s_r + y ( 1 - y / D ) x ( G - G_r ). The straight line bends into the parabola of F-049; after 10 s at K = 5,000 its points at y = 1 / 5 / 10 / 20 m have moved 0.73 / 3.4 / 6.2 / 9.9 m. One ribbon of 64 segments, positions computed in the vertex shader. It does not spread (an ideal marker) and is removed after 20 s. Deterministic given the moment of release | F-049 |
 
 ### F.2 Scene 2 - the deposit over decades
 
 Clocks: the age clock A (years), which runs only while the student's dial step plays and hides the flow behind still haze
-(RC-11; label "blood flow hidden during time-lapse"); the close-up clock of S2-04 (about real time, flow hidden because
-free cells would move at hundreds of metres per second, F-149). Between dial steps the stream runs at K as in Scene 1.
+(RC-11; label "blood flow hidden during time-lapse"; one time-lapse label for all four runs, "1 second = 20 months":
+three runs of 6.0 s for ten years each and a last run of 4.2 s for seven years, B.4);
+the close-up of S2-04, whose clock label FOLLOWS THE STATE (only the rolling is at real speed; flow hidden because free
+cells would move at hundreds of metres per second, F-149). Between dial steps the stream runs at K as in Scene 1.
 
 Plaque state as functions of the age clock. Marks of the dial (design choice; SCENES gives five marks without ages):
 15, 25, 35, 45, 52 years, with the required label "Typical ages; in each person it goes faster or slower" (F-159).
 
 | Variable | 15 | 25 | 35 | 45 | 52 | Row / status |
 |---|---|---|---|---|---|---|
-| Stage shown | a few yellow dots under the lining | fatty streak | fat pool, soft core | core with a firm cap | large soft core under a thin cap | F-077, F-078, F-159 (the ages 35 and 45 are authored: FACTS coverage FN-20) |
+| Stage shown (student names: fatty streak - fat pool - core with a cap - large soft core under a thin cap; review FM-08) | a few yellow dots under the lining | fatty streak | fat pool, soft core | core with a cap | large soft core under a thin cap | F-077, F-078, F-159 (the ages 35 and 45 are authored: FACTS coverage FN-20) |
 | Plaque burden b = plaque area / area inside the inner elastic sheet | 0.12 | 0.20 | 0.30 | 0.40 | 0.70 | 0.40 is the threshold of F-085; 0.70 follows F-091 ("plaque filling 70% or more of the vessel" at plaques that looked mild); the rest is authored |
 | Lumen area / healthy area | 1 | 1 | 1 | 1 | 0.50 | F-085, formula below |
 | Diameter narrowing | 0 | 0 | 0 | 0 | 29% | derived; compare F-091 (32% at such plaques), F-089 (most thin-cap plaques under 50%) |
 | Radius of the inner elastic sheet | 1.60 mm | 1.68 mm | 1.79 mm | 1.94 mm | 1.94 mm | formula below |
-| Cap thickness (his path) | - | - | - | 55 um | 55 um | F-086 default. The cap is NOT shown getting thinner: "whether a thin cap was once thick is not known" (F-079). Part J, C-16 |
+| Cap thickness (his path) | - | - | - | 55 um | 55 um | F-086 default. The cap has ONE thickness from the moment it exists; it is never shown getting thinner and no line says it "became" thin: "whether a thin cap was once thick is not known" (F-079). The stage of age 45 is not called "firm": 55 um is already the rupture-prone value, and the thinness is stated by measurement (the inset of S2-06 beside a row of red cells), not by a story. Part J, C-16 |
 | Core share of the plaque area | 0 | 0 | 0.10 | 0.20 | 0.30 | F-080 (more than 10% in three quarters of thin-cap plaques); values authored |
 | Foam cells drawn | 0 | 8 | 16 | 24 | 30 | F-073, F-076 (more arrivals as the plaque grows; mouse); counts authored |
 | Calcium specks, cholesterol crystals | - | - | - | a few | some | F-081, F-082; authored |
@@ -786,16 +928,21 @@ Geometry rule (F-085), with A_0 the healthy lumen area, R_0 = 1.5 mm:
 - Growth is uneven (F-088): b( A ) is piecewise linear between the marks with two jumps, + 0.03 at age 41 and + 0.15 at
   age 49 ("it cracks a little, heals, and is thicker afterwards"; the second jump also carries the last sentence of F-092).
 - Comfort (RC-11): the growing surface must stay at least 1.5 m away and move at most 5 deg/s. A dial step of T seconds
-  may move a surface at distance d by at most 0.0873 x d x T metres (1.6 m for d = 3 m and T = 6 s). The audit measures it
-  (A-13). The outward bulge cannot be seen from inside the lumen at all; it exists only on the cross-section map.
+  may move a surface at distance d by at most 0.0873 x d x T metres (1.6 m for d = 3 m and T = 6 s; for the last run,
+  T = 4.2 s, 1.1 m at 3 m and 7.3 m at the edge of the haze). The last run is the shortest and carries the largest change
+  (the lumen narrows), so it is the one the audit must pass (A-13); if it does not, all four runs are lengthened in
+  proportion (for example 8.6 s and 6.0 s: "1 second = 14 months") and the one label follows. The outward bulge cannot be seen from inside the lumen at all; it exists only on the cross-section map.
 - Composition note for `lesson-designer` (part J, O-02): a plaque on the far wall is 60 m away, beyond the 20 m fog. In
   the 20,000x window only the near edge or the upstream shoulder of the plaque can be visible.
 
 Life cards (S2-07). The plaque follows a progress variable P with dP / dA = r( A ) x (product of the card factors); b and
 the other curves are functions of P. Each card switched to the favourable side multiplies the rate by 0.85 (design choice:
 only the DIRECTION has rows, F-130 to F-134; the size is an illustration with the fixed label of F-097). The heredity card
-has no factor (locked, F-132). On the second path the cap is 100 um (above the 84 um of stable plaques, F-086): a different
-plaque, not a cap that thinned. The second run is drawn on the map only.
+has no factor (locked, F-132). On the second path the cap is drawn thicker (model value 100 um, above the 84 um of stable
+plaques, F-086): a different plaque, not a cap that thinned. That favourable circumstances give a thicker cap has no row;
+it is an illustration under the fixed label of F-097, and NO cap thickness is printed for the second path (review FM-12).
+The second run is drawn on the map only, as a still diagram that redraws in 5 s (SCENES S2-07); being a diagram inside a
+panel, it does not carry the scene's time-lapse label (R10).
 
 LDL particles (S2-03), per drawn particle:
 
@@ -817,13 +964,17 @@ Monocyte to foam cell (S2-04), one scripted cell on the CPU, then three follower
 
     FLOWING -> ROLLING -> ARRESTED -> [press "go in"] ENTERING -> MACROPHAGE -> [press droplet 1..4] ENGULFING -> [press "leave"] STUCK (foam cell)
 
-| State | Rule and rate | Row and label |
-|---|---|---|
-| ROLLING | Only over the lesion footprint; 10 um/s = 0.2 m/s of scene in real time; at 3 m that is 3.8 deg/s | F-062 with "Seen in mice; this has never been filmed in a human coronary artery". The speed is inside the 5-50 um/s of F-063, which is Unverifiable: a labelled design choice with "Rolling speed taken from small veins of animals" |
-| ARRESTED | After 1.5 m of rolling (authored) the cell stops and flattens slightly | F-062, F-073 |
-| ENTERING | Squeezes between lining cells in 3 s (authored) | F-158, F-073 |
-| ENGULFING | Each droplet takes longer (1.5, 2.2, 3.2, 4.5 s: authored with `lesson-designer`); the cell grows from 8 um towards about three red-cell widths and turns yellow | F-073, F-094; size per F-084 (Unverifiable: an art estimate, no number shown); label "Close-up at about real speed; in the body this takes days to weeks" (F-153) |
-| STUCK | "Leave" does nothing: the cell stays; three more monocytes arrive and one macrophage divides | F-074; F-076 with "known from mice" |
+| State | Rule and rate | Clock label while the state shows (review FM-01) | Row and other labels |
+|---|---|---|---|
+| ROLLING | Only over the lesion footprint; 10 um/s = 0.2 m/s of scene in real time; at 3 m that is 3.8 deg/s | "Close-up at about real speed" - true for this state only | F-062 with "Seen in mice; this has never been filmed in a human coronary artery". The speed is inside the 5-50 um/s of F-063, which is Unverifiable: a labelled design choice with "Rolling speed taken from small veins of animals". Both labels are on screen while a cell rolls |
+| ARRESTED | After 1.5 m of rolling (authored) the cell stops and flattens slightly | from here on: "Shortened: in the body these steps take far longer - days to weeks in all" | F-062, F-073 |
+| ENTERING | Squeezes between lining cells in 3 s of shown time. NOT real time: no row gives the crossing time (the review: to its knowledge minutes, unsourced) | "Shortened: ..." | F-158, F-073 |
+| ENGULFING | Each droplet takes longer (1.5, 2.2, 3.2, 4.5 s of shown time: authored with `lesson-designer`); the cell grows from 8 um towards about three red-cell widths and turns yellow. NOT real time: the path to a foam cell takes days to weeks (F-153) | "Shortened: ..." | F-073, F-094; size per F-084 (Unverifiable: an art estimate, no number shown) |
+| STUCK | "Leave" does nothing: the cell stays; three more monocytes arrive and one macrophage divides. Wording as F-074 allows: "more fat keeps arriving than they can carry away; they stay" - never "cannot move" or "trapped for ever" (review SH-04: "a foam cell cannot leave" is in no claim that was read) | "Shortened: ..." | F-074; F-076 with "known from mice" |
+
+The simulation exposes the state, and the label strip reads the clock label from it: the label cannot lag behind the
+state (audit A-11). The first draft put "Close-up at about real speed" over all five states, which was a false statement
+of time for four of them.
 
 Deterministic: every path and duration. Interactive: only the moments of the student's presses; "Skip step" plays the
 same sequence in 6 s.
@@ -834,46 +985,74 @@ Three clocks, never two at once (F-154):
 
 | Clock | Steps | Factor | Simulation parameters it scales | Label |
 |---|---|---|---|---|
-| 1 Slow motion | S3-02, S3-03 up to the first stuck platelets | K = 5,000 | G (all free cells) and the stopping of a caught platelet | "Slow motion 5,000x" |
-| 2 Replay | S3-03 shape change, S3-04, S3-05 | A = (laboratory seconds covered) / (seconds shown); 17 if 17 min are shown in 60 s | The clot time T (minutes of the laboratory model, F-103), which drives every clot variable below; the stream is hidden (dG = 0, still haze) | "Replay, about 17x FASTER: about a quarter of an hour in a laboratory model; hours to days in a patient" with the factor actually used (F-103, F-104) |
+| 1 Slow motion | S3-02, S3-03 up to the first stuck platelets (capture ONLY) | K = 5,000 | G (all free cells) and the stopping of a caught platelet | "Slow motion 5,000x - waiting between platelets cut out" (ruling C-09) |
+| - (no clock) | the tear in S3-03 | none claimed | the authored opening of the cap | "Model animation: how fast a real cap tears is not known" (review FM-09) |
+| 2 Replay | S3-03 from the shape change on, S3-04, S3-05 | ONE factor for the whole replay, A = (laboratory seconds covered) / (seconds shown) = 47 with the lengths below | The clot time T (minutes of the laboratory model, F-103), which drives every clot variable below; the stream is hidden (dG = 0, still haze) | "Replay, about 47x FASTER: about a quarter of an hour in a laboratory model; hours to days in a patient" - the number is the computed one (F-103, F-104, F-154) |
 | 3 Muscle | S3-06 | none: the student turns it | Only the muscle-loss function on the cockpit diagram; its zero is the moment of occlusion | "Time-lapse: hours. Times measured in animal experiments; in people they vary" (F-114) |
+
+Shown lengths of the replay (authored; chosen so that ONE factor holds and the flow falls over about 4 s, as SCENES
+S3-05 asks). All at A = 47: 1 s shown = 47 s of the laboratory model.
+
+| Stretch of clot time | Laboratory time | Shown | Where |
+|---|---|---|---|
+| 0 to 1 min: the caught platelets change shape; nothing else | 60 s | 1.3 s | S3-03, before the scan (the replay waits for the scan at 1 min) |
+| 1 to 3 min: a pale mass begins | 120 s | 2.6 s | S3-03, after the scan (S3-04 opens on "a pale mass of platelets") |
+| 3 to 7.6 min: threads; the mass closes 30% of the channel | 276 s | 5.9 s | S3-04 ("minutes later") |
+| 7.6 to 17 min: red cells; the channel closes | 564 s | 12.0 s (the flow falls during the last 4.1 s) | S3-05 ("later") |
+
+Check: 60 / 1.3 = 46, 120 / 2.6 = 46, 276 / 5.9 = 47, 564 / 12 = 47; the pale stage as a whole (1 to 7.6 min) lasts
+2.6 + 5.9 = 8.4 s, 396 / 8.4 = 47. The first draft had two factors (33 and 37.6, for 12 s and 15 s) under one label
+"about 35x"; the review asked for one (FM-09), and R10 confirmed that one label is honest only if the factors match
+within about 10%. R10's example, 12 s and 17 s at 33, was not taken: a red stage of 17 s with the press and the quiet
+is 23 s of the 30 s of S3-05, and the flow would fall over 5.8 s instead of the "about 4 s" of SCENES. 8.4 s and 12 s
+at 47 match to 2%. On the short route S3-04 is not offered: its stretch
+(5.9 s) then plays at the start of S3-05's dial step or at the end of S3-03 - lesson logic decides - at the same factor.
 
 Sequence of states (all deterministic; the student only chooses when to advance and what to scan):
 
 | Stage | Step | Clot time T | What the simulation does | Rows |
 |---|---|---|---|---|
 | READY | S3-02 | - | Plaque of age 52 (F.2); stream at K; cockpit at the upstream shoulder (C.7); the cap at least 3 m away, seen from the side (RC-15) | F-086 |
-| TEAR | S3-03 | 0 | After a 2 s cue the cap opens at its shoulder over about 3 s; a flap about 0.5 m thick (23 um) lifts; a patch of core is exposed. The opening is an authored animation with NO time claim: no row says how fast a cap tears (part J, M-11), so the label shows "Replay" without a factor during it | F-099; F-087 (art guidance) |
-| CAPTURE | S3-03 | 0 | Six platelets (authored) arrive on lanes that pass within one platelet width of the patch. Each is FREE, then TETHERED: it stops within 1 ms of real time = 5 s shown (inside "under 2 ms", F-101), a fine thread drawn to the surface ("catching protein"). It is still a smooth disc. Capture is the only event of the scene shown under clock 1 | F-101, F-102, F-154 |
-| ACTIVATE | S3-03 | 0 to 1 min | Clock 2 starts. The tethered platelets become spiky spheres (1 s shown; "within seconds", F-018) and then begin to flatten on the wound (minutes, F-018). The scan target `Cell_Platelet_Active` exists from here | F-018 |
-| PLUG | S3-04 | 1 to 7.6 min | No build-up before minute 1 (F-103). Then a pale grey-white mass of platelets grows on the patch (F-107) until it closes 30% of the remaining channel at 7.6 min ("sizeable clot", F-103; the 30% is authored, part J M-09) | F-103, F-107 |
+| TEAR | S3-03 | 0 | After a 2 s cue the cap opens at its shoulder over about 3 s; a flap about 0.5 m thick (23 um) lifts; a patch of core is exposed. The opening is an authored animation with NO time claim: no row says how fast a cap tears (part J, M-11). While it opens the strip shows "Model animation: how fast a real cap tears is not known", not "Replay" (which suggests a recorded event; review FM-09) | F-099; F-087 (art guidance) |
+| CAPTURE | S3-03 | 0 | Six platelets (authored) arrive on lanes that pass within one platelet width of the patch; they ride their lanes like every platelet and never steer to the wound (ruling C-09). Each is FREE, then TETHERED: it stops within 1 ms of real time = 5 s shown (inside "under 2 ms", F-101), a fine thread drawn to the surface. The thread is an exaggeration - the real molecule is far too thin to see at this magnification - and carries the label "Catching protein - drawn as a thread; the real one is far too thin to see" while S3-03 runs (review FM-11). The platelet is still a smooth disc. Capture is the only event of the scene shown under clock 1 | F-101, F-102, F-154 |
+| ACTIVATE | S3-03 | 0 to 1 min | Clock 2 starts (the label changes BEFORE the shape does). The tethered platelets become spiky balls over about 1 s shown ("within seconds", first spikes about 10 s after contact, F-018; a ball of the same volume is about 2.4 um, 4.7-5 cm of scene: review W-12, a model value). Two states are required: smooth lens and spiky ball. The flat stage of F-018 is dish data without flow: it is left out, or shown only as a slight settling of the balls into the mound, and is never a scan target in the first build (review SH-03). The scan target `Cell_Platelet_Active` exists from here | F-018 |
+| PLUG | S3-03 (after the scan), S3-04 | 1 to 7.6 min | No build-up before minute 1 (F-103). Then a pale grey-white mass of platelets grows on the patch (F-107): the open diameter of the channel shrinks at a constant rate from 1 to 0.837, so that the mass closes 30% of the channel area at 7.6 min ("sizeable clot", F-103; the 30% is authored, part J M-09; no number on screen) | F-103, F-107 |
 | FIBRIN | S3-04 | from 3 min (authored; the time of first fibrin is Unverifiable, F-105) | Threads grow first where the clot meets the wall, then through and round the mass (F-106); three-way junctions; drawn thicker than the true 2-4 mm with the label of F-109 | F-106, F-109 |
-| RED | S3-05 | 7.6 to 17 min | The closed share o rises from 0.30 to 1 with o = 0.30 + 0.70 x^1.5, x = ( T - 7.6 ) / 9.4 (authored; it grows faster as the channel narrows, in the sense of F-102). Red cells are caught in the threads where the blood has slowed: a few in the sheltered pocket behind the mass from 12 min, the bulk when the flow collapses; the clot turns dark red | F-102, F-107, F-108 |
+| RED | S3-05 | 7.6 to 17 min | The open diameter shrinks at a constant rate from 0.837 to 0: d = 0.837 x ( 1 - x ), x = ( T - 7.6 ) / 9.4, closed share o = 1 - d^2 (authored). The rate is 0.837 / 9.4 = 0.089 per minute against ( 1 - 0.837 ) / 6.6 = 0.025 per minute in the pale stage: 3.6 times faster in the narrowed, fast channel, inside the "2-4 times" of F-102. Red cells are caught in the threads where the blood has slowed: a few in the sheltered pocket behind the mass from 12 min, the bulk when the flow collapses; the clot turns dark red | F-102, F-107, F-108 |
 | OCCLUDED | S3-05 | 17 min | o = 1, q = 0: gauge at zero, flow sound off, all free cells stopped (C.7) | F-103 |
 | TIGHTENED (EXTRA, off) | S3-08 | "later (time not known)" | Still object on the scan plate: red cells pressed into many-sided blocks | F-111; FACTS ruling 4 |
 
 Flow during the replay. The channel left open is 0.5 x ( 1 - o ) of the healthy area (0.5 from the plaque), a diameter
-narrowing of 1 - sqrt( 0.5 ( 1 - o ) ): 41% at o = 0.30, 68% at o = 0.80, 80% at o = 0.92. By C.7 the flow q stays at 1
-until o = 0.92 and falls to 0 only in the last step to o = 1. The gauge therefore stands still for most of the replay and
-drops at the end; in the remaining channel the wall shear rate has by then passed 370 x ( 1 / 0.32 )^3 = 11,700 per second
-(o = 0.80), far above the 600-900 per second up to which platelets can attach directly (F-102).
+narrowing of 1 - 0.707 x d: 41% at 7.6 min (o = 0.30), 68% at 12 min (o = 0.80), 80% when d = 0.283 (o = 0.92), which
+is x = 1 - 0.283 / 0.837 = 0.662, clot time 13.8 min. By C.7 the flow q stays at 1 until then and falls to 0 between
+13.8 and 17 min: 3.2 min of the laboratory model, 191 s / 47 = 4.1 s shown. The flow bar of the monitor therefore
+stands still for 8 s and falls during the last 4 s of the stage; the flow sound thins with it (SCENES S3-05). In the
+remaining channel the wall shear rate has by 12 min passed 370 x ( 1 / 0.32 )^3 = 11,700 per second, far above the
+600-900 per second up to which platelets can attach directly (F-102). The first draft used o = 0.30 + 0.70 x^1.5, with
+which the flow fell only in the last 8% of the stage (under 1 s); both curves are authored between the same two anchors.
 
-Three points where the steps of SCENES and the rows do not fit, and the default taken (part J, C-09, I-03, I-04):
+Points where the steps of SCENES and the rows do not fit, and what the model does (part J, C-09, I-03, I-04):
 - Arrivals. At TRUE density one platelet passes within one platelet width (0.072 m) of a tear 1 m wide about every two
   minutes of shown time at K = 5,000: 31.25 x 1.35 = 42.2 platelets per m^3 (F-014, F-056) x mean speed in that layer
   370 x 0.036 / 5,000 = 0.00266 m/s x cross-section 0.072 m^2 = 0.0081 per second. Six captures in a few seconds are
-  therefore scheduled, and the waiting between them is cut out. Proposed addition to the label: "waiting times cut".
+  therefore scheduled, and the waiting between them is cut out; the clock label says so (approved, ruling C-09).
 - Shape change. Capture takes thousandths of a second (F-101) and the shape change takes seconds (F-018): 5,000 times
-  apart. S3-03 shows both in one step under "slow motion". The model switches the label to the replay clock before the
-  shape changes.
-- Replay factor. With lag, PLUG and RED at exactly 17x the animation alone lasts 3.5 + 23.3 + 33.2 = 60 s, more than the
-  35 s and 30 s that S3-04 and S3-05 have including reading. With 12 s and 15 s of animation the factors are
-  6.6 x 60 / 12 = 33 and 9.4 x 60 / 15 = 38: the label would read "about 35x faster". The factor is computed from the
-  authored lengths and is never typed into a string.
+  apart. S3-03 shows both in one step. The model switches the label to the replay clock before the shape changes
+  (approved: capture under the slow-motion clock, shape change under the replay clock).
+- Replay factor. Computed from the authored lengths, never typed into a string: 47 with the lengths above. F-154's "17"
+  holds for 17 min shown in 60 s; the review's "about 35x" held for the step lengths of the first draft.
+- Step length of S3-05. The dial step needs 2 s (press) + 12 s (stage, with the fall in it) + 4 s (the quiet) = 18 s
+  before "next" is live; SCENES allows "2 s press, 8 s fall and quiet" within 30 s. The 12 s fit only if the first
+  caption ("Red cells are caught in the net. The channel is blocked.") is read while the stage plays. If the stage must
+  be 4 s, the factor is 141 and the flow falls within 1.4 s. For `lesson-designer` (part J, O-09); default: 12 s.
+- Not allowed in any label or caption: "60 seconds" as a real span (F-112).
 
 Muscle loss on the cockpit screen (S3-06): L( t ) = 0 for t <= 20 min (F-114); then through 0.38 at 40 min, 0.57 at 3 h,
 0.71 at 6 h and 0.85 at 24 h (F-115), joined by straight lines in the logarithm of t (authored interpolation), spreading
-from the inside of the wall outward. Sim only: the screen shows a bar without numbers (F-115). No counter runs by itself.
+from the inside of the wall outward. Sim only: the screen shows a bar without numbers (F-115) under the label "Times
+measured in animal experiments; in people they vary"; no sentence may sound like "20 safe minutes" (F-114). The bar
+belongs to the OUTLINED region of the heart wall that this artery feeds, never to the whole heart: a bar at 0.85 must
+not be read as "85% of his heart" (review FM-14, AB-18). No counter runs by itself.
 
 Erosion (F-098). The exposed surface is a mask on the wall. A tear and a patch of missing lining cells differ only in that
 mask and in the absence of a flap, so an erosion variant is a change of data. The lesson shows the tear and states the
@@ -881,8 +1060,10 @@ erosion in one line (F-098); the variant is not built in the first version.
 
 ### F.4 Scene 4 - tube, balloon, mesh tube
 
-The view is the 100x model and the life-size X-ray screen (B.1). No blood moves in the model, and the reason is arithmetic,
-not a shortcut: at 100x in real time the blood crosses the 1.8 m model of the stented piece in 18 mm / 139 mm/s = 0.13 s
+The view is the 100x model and the life-size X-ray screen (B.1). Scene 4 is never labelled "real time" (review FM-03):
+the wire travels from wrist to heart in seconds, the balloon is held 3 s against a real 15-30 s (F-123), and only the
+contrast run is at real speed. Strip: "Magnification 100x - 1 m here = 1 cm - steps shortened". No blood moves in the
+model, and the reason is arithmetic, not a shortcut: at 100x in real time the blood crosses the 1.8 m model of the stented piece in 18 mm / 139 mm/s = 0.13 s
 (F-042, F-123), and a red cell is 0.78 mm across (F-155).
 
     BLOCKED -> WIRE_ADVANCING -> WIRE_ACROSS -> BALLOON_UP -> BALLOON_DOWN -> STENT_UP -> STENT_IN -> CONTRAST -> DONE
@@ -891,16 +1072,18 @@ not a shortcut: at 100x in real time the blood crosses the 1.8 m model of the st
 |---|---|---|---|
 | BLOCKED | S4-01 | The state at the end of Scene 3: o = 1, q = 0; on the X-ray screen the artery stops at the block | F-127 (grade 0) |
 | WIRE_ADVANCING, WIRE_ACROSS | S4-03 | Position of the wire tip along the route, at one fixed speed while the trigger is held (lesson logic owns the forks). Wire 0.36 mm = 3.6 cm in the model, 12% of the lumen | F-125, F-160 |
-| BALLOON_UP | S4-04 | Balloon radius follows the gauge; while it is up the lumen is closed: q = 0 ("for these seconds the artery is completely closed"). Plaque and clot are pressed outward | F-123, F-161 |
-| BALLOON_DOWN | S4-04 | A channel is open. The flow after the first balloon is not shown and not claimed (no row) | F-161 |
+| BALLOON_UP | S4-04 | Balloon radius follows the gauge; while it is up the lumen is closed: q = 0 ("for these seconds the artery is completely closed"). Plaque and clot are pressed outward. Label on this step: "A real balloon stays pumped up for 15-30 seconds." (the hold is 3 s in the band, SCENES S4-04) | F-123, F-161 |
+| BALLOON_DOWN | S4-04 | A channel is open. The flow through it is not computed and not claimed (no row, M-18). From here until the contrast run the flow indicator shows "not measured yet", NOT zero: a gauge at 0 over an open channel would be a claim, and in practice flow is judged on the contrast picture (review FM-07; F-127). The simulation holds a third value for q, "unknown", besides the numbers | F-127, F-161 |
 | STENT_UP, STENT_IN | S4-05 | The stent (3.0 x 18 mm = 30 cm x 1.8 m in the model; struts 60-81 um) opens to the full lumen. The plaque is not removed: its area is kept and the wall moves outward. With the plaque area of age 52 ( 0.7 / 0.6 = 1.17 A_0 ) and a lumen of A_0, the area inside the inner elastic sheet becomes 2.17 A_0, radius 1.5 x sqrt( 2.17 ) = 2.21 mm instead of 1.94 mm (+ 14%). This is what the cut of S4-07 shows ("pressed flat behind the mesh, still there"). What becomes of the clot under the balloon has no row (part J, M-16) | F-123, F-124 |
-| CONTRAST | S4-06 | q rises from 0 to 1 over 2 s (authored); the flow indicator steps through the four grades of F-127 to "as prompt as normal"; the contrast front runs down the artery at the mean velocity, 13.9 cm/s: the 80 mm beyond the block fill in about 0.6 s at life size and real time | F-042, F-068, F-127 |
-| DONE | S4-06, S4-07 | Saved against scarred muscle from the muscle-loss function at the authored time of reopening (two authored values, following the call-or-wait choice; FACTS ruling 3) | F-114, F-115, F-116, F-128 |
+| CONTRAST | S4-06 | q rises from 0 to 1 over 3 s (authored; the length SCENES S4-06 gives the flow bar and the flow sound); the flow indicator leaves "not measured yet" and steps through the grades of F-127 to "as prompt as normal"; the contrast front runs down the artery at the mean velocity, 13.9 cm/s: the 80 mm beyond the block fill in about 0.6 s at life size and real speed | F-042, F-068, F-127 |
+| DONE | S4-06, S4-07 | Saved against scarred muscle from the muscle-loss function at the authored time of reopening (two authored values, following the call-or-wait choice; FACTS ruling 3), shown in the outlined region only (FM-14); the scar picture carries "Later" (review AB-18) | F-114, F-115, F-116, F-128 |
 
-- The hold of S4-04 (3 s) is shorter than a real inflation (15-30 s, F-123); the label says "steps shown shortened" (SCENES).
-- No-reflow and every other complication are not simulated: the artery always reaches the best grade. What the student
-  is told: "Blood reaches the tip again" (S4-06) and nothing about the small vessels, because F-129 is Unverifiable.
-  FACTS simplification 24 ("no complications") covers it for the teacher guide.
+- The hold of S4-04 (3 s) is shorter than a real inflation (15-30 s, F-123); the strip says "steps shortened" and the
+  step names the real 15-30 s (above). A real hold of 20 s would also be acceptable to the review; SCENES keeps 3 s.
+- No-reflow and every other complication are not simulated: for the invented patient the artery always reaches the
+  best grade. This is acceptable only with one line on the card of S5-04 (ruling C-10): "In this story the treatment
+  works completely. In real life it does not always." (F-127: the best grade in 86% of one series.) No general sentence
+  may say that a stent always restores flow; nothing is said about the small vessels, because F-129 is Unverifiable.
 - Deterministic: every shape as a function of the state and of the gauge value. Interactive: how long the student holds,
   and the branch choices.
 
@@ -1007,6 +1190,7 @@ under 2%.
 | Wall deformation of the plaque from the burden parameters (shader of `src/bio`; the simulation supplies the parameters) | Scan-plate copies: 1 to 3, still |
 | Clot: stuck platelets, fibrin segments and trapped red cells are built once with a BIRTH TIME each, sorted by it; the mesh `count` is the number born at the clot time T, so nothing hidden is submitted | Scene 2: the monocyte, its followers, macrophages and foam cells that move (at most 30), 12 droplets |
 | Tracer ribbon of S1-08 (64 segments from one formula) | Scene 3: the six captured platelets while they stop |
+| True-density shell of S1-07 (shell forms): two static instanced meshes filled at boot from the shipped placement table, ordered near to far; no per-frame input at all | - |
 | Outline of the aimed cell and the "show platelets" marks (uniforms) | Tracer dots at the branch (S2-09, EXTRA): 300, one third of them updated per frame |
 | | Picking, 30 times per second (F.1); counters in dev mode only |
 
@@ -1055,11 +1239,13 @@ string (A.3):
 | Label value | Formula | Row |
 |---|---|---|
 | Magnification | 20,000 (100 in Scene 4) | F-143, F-155 |
-| Slow-motion factor | K | F-151 |
+| Slow-motion factor | K, shown as "Time about K x slower" (ruling C-22) | F-151 |
 | Length of one heartbeat at this factor | 0.857 x K seconds | F-040, F-152 |
-| Thinning N | 625 x 19.13 x 6 / (full-detail red instances submitted) = 71,750 / that count, rounded to two figures | F-148 |
-| Age-clock rate | years per second of the running dial step | F-153 |
-| Replay factor | laboratory seconds per shown second of the running stage | F-154 |
+| Thinning N | 625 x (area of lane class A for the y_eye in force: 19.13 m^2 at 1.20 m) x 6 / (full-detail red instances submitted) = 71,750 / that count, rounded to two figures: about 580 in Scene 1 and about 960 in Scenes 2-3 at the default tier | F-148 |
+| Age-clock rate | years covered x 31,557,600 / seconds of the run, one value for the four dial runs (5.26 x 10^7; "1 second = 20 months"); none for the redraw of S2-07 | F-153 |
+| Replay factor | laboratory minutes covered x 60 / seconds of animation, one value for the whole replay (47); none for the hand-turned muscle clock | F-154 |
+| Clock label of the running state | a key, not a number: which of the fixed label texts applies now (slow motion with waits cut; model animation of the tear; replay; close-up at real speed; shortened; steps shortened; flow "not measured yet") | F-153, F-154, F-155, F-127 |
+| True-density form | full shell, reduced shell or picture (never "none") | F-011 |
 | Draw factors of LDL and fibrin | constants of `src/bio`, passed through | F-071, F-109 |
 
 Events in (from the lesson or the cockpit controls): time-dial stop, density lever held or released, aim ray and
@@ -1125,8 +1311,11 @@ ruled out by the budget's condition 1.
   array look-up per vertex), otherwise the sweep measures a cheaper scene than the one that will be built.
 - Fill: at 11% coverage across the stream (D.2) the cells add little overdraw; the budget's figure is 1.5 opaque layers
   per pixel. Cells are opaque and fogged; the simulation needs no transparency.
-- Returned to the budget: platelets 268 instead of the 340 allowed (83 x 48 + 185 x 8 = 5,464 triangles per eye instead
-  of 10,720).
+- Platelets: the budget now allows 272 in Scene 1 and 168 in Scenes 2-3 at P100 (136 and 84 at the default tier), one
+  per 20 red cells (corrected after the review, AB-01). The lane layout realises 268 and 165 (134 and 82 at P50):
+  83 x 48 + 185 x 8 = 5,464 triangles per eye at P100 against a ceiling of 8,600.
+- The sweep's `vs=full` shader carries this load plus one cosine for the hull height (budget G.2), so the sweep
+  measures the scene that will be built.
 - Memory: 5,448 x 32 bytes = 174 kB of instance attributes; lane table 2,024 lanes x 16 bytes = 32 kB; uploaded once.
   Steady uploads per frame: the instance matrices of the CPU-moved cells only (Scene 1: 8 x 64 = 512 bytes against
   3.2 kB allowed; Scene 2: 45 x 64 = 2.9 kB against 6.4 kB, plus 100 tracer dots x 16 bytes; Scene 3: 9 x 64 = 576 bytes
@@ -1137,15 +1326,15 @@ ruled out by the budget's condition 1.
 ### H.3 Population tiers of the budget and what they do to the label
 
 The budget makes HALF the hypothesis population the default until the sweep reports (tier P50), keeps the full one for
-after a good sweep (P100), and requires the build to stay correct at a quarter (P25). The same layout rule gives:
+after a good sweep (P100), and requires the build to stay correct at a quarter (P25). The default tier is stated first:
 
 | Scene, tier | Ceilings full / medium / low | Lanes A / B / C | Submitted | Red cells in the slab | N (label) | Platelets / white cells | Coverage across the stream |
 |---|---|---|---|---|---|---|---|
+| 1, P50 (DEFAULT) | 125 / 600 / 2,000 | 41 / 98 / 879 | 123 / 597 / 2,000 | 2,679 | 583, "about 580" | 134 / 4 | 5.6% |
+| 2 and 3, P50 (DEFAULT) | 75 / 350 / 1,250 | 25 / 56 / 589 | 75 / 349 / 1,250 | 1,649 | 957, "about 960" | 82 / 2 | 3.4% |
 | 1, P100 | 250 / 1,200 / 4,000 | 83 / 196 / 1,745 | 249 / 1,199 / 4,000 | 5,365 | 288, "about 290" | 268 / 8 | 11% |
-| 1, P50 (default) | 125 / 600 / 2,000 | 41 / 98 / 879 | 123 / 597 / 2,000 | 2,679 | 583, "about 580" | 134 / 4 | 5.6% |
-| 1, P25 | 63 / 300 / 1,000 | 21 / 48 / 439 | 63 / 297 / 1,000 | 1,339 | 1,139, "about 1,100" | 67 / 2 | 2.9% |
 | 2 and 3, P100 | 150 / 700 / 2,500 | 50 / 112 / 1,178 | 150 / 698 / 2,500 | 3,298 | 478, "about 480" | 165 / 5 | 6.8% |
-| 2 and 3, P50 (default) | 75 / 350 / 1,250 | 25 / 56 / 589 | 75 / 349 / 1,250 | 1,649 | 957, "about 960" | 82 / 2 | 3.4% |
+| 1, P25 | 63 / 300 / 1,000 | 21 / 48 / 439 | 63 / 297 / 1,000 | 1,339 | 1,139, "about 1,100" | 67 / 2 | 2.9% |
 | 2 and 3, P25 | 38 / 175 / 625 | 12 / 28 / 301 | 36 / 172 / 625 | 821 | 1,993, "about 2,000" | 41 / 1 | 1.7% |
 
 Arithmetic for one row (Scene 1, P50): lanes A = 125 / 3 = 41; medium from A = 205, so lanes B = ( 600 - 205 ) / 4 =
@@ -1154,8 +1343,10 @@ Arithmetic for one row (Scene 1, P50): lanes A = 125 / 3 = 41; medium from A = 2
 
 Consequences the reviewers should see:
 - At the default tier the scan zone holds one red cell per cubic metre (mean spacing 0.98 m); in Scenes 2 and 3 at the
-  default tier, one per 1.5 m^3. Whether that still reads as blood is the budget's look-dev question (its rule B.3,
-  line 4), not a simulation question; the label states the N that is drawn in every case.
+  default tier, one per 1.5 m^3. The review's ruling (SH-01, FM-02): a label alone does not undo that picture, so the
+  thinned view is approved only together with the fixed true-density step (D.7), and experiment L-2 must show that a
+  reviewer who sees both describes blood as crowded. Where the floor lies is a teacher's judgement (review, section 8).
+- If the eye sits higher than 1.20 m, N grows with the scan zone (table B.2a): 665 and 1,091 at 1.70 m.
 - N differs between Scene 1 and Scenes 2-3, because the plaque takes triangles from the cells. The label reads the
   formula of G.6, so it changes with the scene and with the tier (the budget's ladder, step 4).
 - At P25 two white cells remain in Scene 1 and one in Scenes 2-3: the ratio still holds (1 per 670 to 820), and the
@@ -1171,8 +1362,8 @@ The ladder itself is part F of `docs/agent/PERF_BUDGET.md`; this note adds no se
 |---|---|
 | 2 trim the far level inside the haze; haze end 20 m -> 16 m -> 12 m | Buffer order by p (G.2) makes the trim remove whole outer lanes. The fog limit F is one parameter of B.3: the slab, the windows and the lane classes are rebuilt for the new F under a fade. N is defined on the scan zone, so the label does not change |
 | 3 full-detail radius 3 m -> 2 m | The full window of class A becomes [ -2, 2 ) = 2 slots: instances per lane 2 / 6 / 13. A covered moment only |
-| 4 population tier | H.3; platelets, white cells and the clot scale with the same factor; `labels` gives the new N in the same frame |
-| 5 S1-07 as a still picture; cut-away only while the flow is hidden | D.7; counts to 0 and dG = 0 as in the calm view |
+| 4 population tier | H.3; platelets, white cells and the clot scale with the same factor; `labels` gives the new N in the same frame; the true-density form steps full shell -> reduced shell -> picture |
+| 5 S1-07 in its picture form instead of a shell form (the step itself is never dropped); cut-away only while the flow is hidden | D.7: the form is reported in `labels`; for the cut-away, counts to 0 and dG = 0 as in the calm view |
 | 6 72 Hz | Nothing: all motion is in seconds (G.4) |
 
 Never done by the simulation to save time: changing a count ratio, the near-wall profiles, K, or any labelled factor
@@ -1196,22 +1387,23 @@ are headset checks and stay "unverified" until a device result exists (AGENTS.md
 
 | ID | Asserts | Pass line | Row or rule |
 |---|---|---|---|
-| A-01 | Count ratio in the slab, every scene state with flow | red : platelets = 20 +/- 1; red : white between 400 and 1,400, and 714 +/- 20% whenever at least 4 white cells are drawn; white-cell types as D.3; the search assist leaves every count unchanged | F-015, F-016 |
+| A-01 | Count ratio among the flowing cells, every scene state with flow | red : platelets = 20 +/- 1 (the near-wall excess is sampled inside the total; none is added); red : white between 400 and 1,400, and 714 +/- 20% whenever at least 4 white cells are drawn; white-cell types as D.3; the search assist leaves every count unchanged. If far platelets are dropped for cost, the ratio and the bars of S1-06 are taken inside 12 m (review SH-05) | F-015, F-016 |
 | A-02 | Red cells are scarcer at the wall, not absent | density in the outer 0.4 m and in the outer 1.0 m, each divided by the density between 2 m and 6 m: inside 0.68-0.90 (targets 0.80 and 0.86), per lane class | F-053 |
 | A-03 | No plasma band | red-cell density between 0.03 m and 0.2 m from the wall at least 0.68 of the bulk; lowest lane at 0.03 m | F-053, F-054, F-055 |
 | A-04 | Platelets a little more frequent at the wall, present everywhere | density within 1 m of the wall divided by the density between 1 m and 6 m: inside 1.2-1.5 (target 1.245); the two bars of S1-06 show these two numbers; platelet density beyond 6 m not below 0.9 of the 1-6 m value | F-056 |
 | A-05 | No white cell rolls on healthy wall | every white cell at least 0.3 m from healthy wall; speed of each = field speed at its place; at most one in the scan window while the assist is active. Scene 2: rolling and arrest only inside the plaque footprint | F-060, F-062 |
 | A-06 | Profile | speed at 3 m / speed at 1 m = 3 x ( 1 - 3/60 ) / ( 1 x ( 1 - 1/60 ) ) = 2.898 +/- 0.5%; centre-line value of the field / mean = 2.00; speed at the wall 0; speed at 1 m x K = 363.8 m/s; rotation rate = half the local shear rate | F-048, F-049 |
-| A-07 | Comfort speeds, every scene state with flow, sampled over 100 values of G | central 30 degrees: median at most 10 deg/s, none above 20; any un-hazed cell at most 30 deg/s; any cell within 5 m at most 1.4 m/s; share of the default view covered by moving cells at most 40% | RC-03, RC-05, RC-06 (extrapolations of R4: the assertion tests the design against the rule, not the rule) |
-| A-08 | Steady flow near the seat; one direction | for lanes within 8 m of the eye line and any K above 1: speed / profile speed constant to 0.1% over a heartbeat; no cell ever moves upstream; if the surge is switched on: only beyond 8 m, depth at most 20%, at least 0.8 Hz | RC-07, RC-08; F-152 |
+| A-07 | Comfort speeds, every scene state with flow, sampled over 100 values of G, from the design eye (1.20 m) and from eye heights 1.10 m and 1.35 m (`docs/agent/UI_RULES.md`) | central 30 degrees: median at most 10 deg/s, none above 20; any un-hazed cell at most 30 deg/s; any cell within 5 m at most 1.4 m/s; share of the default view covered by moving cells at most 40% | RC-03, RC-05, RC-06 (extrapolations of R4: the assertion tests the design against the rule, not the rule) |
+| A-08 | Steady flow; one direction | for EVERY lane and any K above 1: speed / profile speed constant to 0.1% over a heartbeat; no cell ever moves upstream; the model has no surge parameter (ruling C-06) | RC-07, RC-08; F-152 |
 | A-09 | Keep-out and no overlap, sampled over 1,000 values of G | no cell centre within 0.75 m of the head; smallest distance between two cell centres in the scan window at least 0.174 m | RC-09; F-002 |
 | A-10 | Recycling and hand-over | stepping G by one frame: every running index of every lane is drawn by exactly one instance; no cell moves more than (its speed x dt) + 0.1 mm; cells appear and disappear only 20 m or more from the eye; submitted instances = drawn cells | B.3, G.2; budget D.3 |
-| A-11 | Labels equal the simulation | N x (full-detail red instances) = 71,750 within rounding; the K on the strip is the K in dG; heartbeat length = 0.857 x K; replay and age factors = clock seconds covered / shown seconds, measured over the stage | F-148, F-151 to F-154 |
+| A-11 | Labels equal the simulation | N x (full-detail red instances) = 625 x (class-A area for the y_eye in force) x 6 within rounding (71,750 at 1.20 m); the K on the strip is the K in dG; heartbeat length = 0.857 x K; replay and age factors = clock seconds covered / shown seconds, measured over the stage; one replay factor for the whole replay; the clock-label key equals the running state in every frame (rolling: real speed; from arrest on: shortened; tear: model animation; Scene 4: never "real time") | F-148, F-151 to F-155 |
 | A-12 | Determinism | same seed, tier and clocks: identical lane tables (checksum) and identical counters in two runs; another seed: different tables, all assertions still pass | G.5 |
 | A-13 | Scene 2 geometry and comfort | lumen area within 2% of healthy while the burden is at most 0.40; at the last mark 0.50 +/- 0.02 (diameter narrowing 29%); cap thickness never decreases once the cap exists; no growing surface nearer than 1.5 m or faster than 5 deg/s during a dial step; cell counts 0 while the age clock runs; heredity card changes nothing; favourable cards never increase the burden | F-079, F-085, F-097, F-132; RC-11 |
-| A-14 | Scene 3 order, clocks and flow | order tear, capture, shape change, pale mass, threads, red cells, occlusion; exactly one clock label active at a time; a capture stops within 2 ms x K; no clot before 1 min of clot time; closed share 0.30 at 7.6 min and 1 at 17 min; at occlusion q = 0 and every free cell has speed 0; tear at least 3 m from the eye and cue at least 2 s before; the replay label equals the computed factor | F-101, F-103, F-107, F-154; RC-15 |
-| A-15 | Scene 4 | q = 0 while the balloon is up; plaque area before and after the stent equal within 1%; lumen after = healthy area within 2%; flow indicator ends at grade 3; contrast front at 13.9 cm/s x q | F-042, F-123, F-127 |
+| A-14 | Scene 3 order, clocks and flow | order tear, capture, shape change, pale mass, threads, red cells, occlusion; exactly one clock label active at a time and it changes before the shape change; a capture stops within 2 ms x K; captured platelets never leave their lane before they stop; no clot before 1 min of clot time; closed share 0.30 at 7.6 min and 1 at 17 min; q = 1 until the diameter narrowing reaches 80% and 0 at occlusion, where every free cell has speed 0; tear at least 3 m from the eye and cue at least 2 s before; the replay label equals the computed factor; the tether label is on screen while a tether is drawn | F-101, F-103, F-107, F-154; RC-15 |
+| A-15 | Scene 4 | q = 0 while the balloon is up; flow indicator = "not measured yet" (not 0) from the first deflation to the contrast run; plaque area before and after the stent equal within 1%; lumen after = healthy area within 2%; flow indicator ends at grade 3; contrast front at 13.9 cm/s x q; the strip never shows "real time" | F-042, F-123, F-127, F-155 |
 | A-16 | Budget | instances per level at most the ceilings of the tier in force; CPU-moved instances at most 50 / 100 / 300 / 0; no write to a GPU population buffer after the build; `updateSim` p95 under its line (on the Mac a trend only); no heap growth over 60 s | `docs/agent/PERF_BUDGET.md` D.3 |
+| A-17 | True-density step (review SH-01) | in Scene 1 a true-density form exists at every tier and on every route (full shell, reduced shell or picture; never none) and is the form the budget's rule gives; in the shell 625 +/- 2% red cells per m^3, red : platelets = 20 +/- 1; depth at least 0.36 m over the solid angle shown; dG = 0 while it shows; the picture is rendered from the same table; the label of F-011 is on screen | F-011, F-013, F-014, F-147; budget D.2 |
 
 Note for `qa-verifier`: the assertion list in this agent's definition file ("cell-free layer present", "platelet share
 near the wall greater than in the core", "leukocyte-to-red-cell ratio", "profile speed ratio centre / wall") predates
@@ -1226,11 +1418,12 @@ A-06 the fourth (the wall speed is zero, so the ratio is taken between 3 m and 1
 | Scene 1, two frames one frame apart, at ten values of G with hand-overs in view | the same cells in both; no cell doubled or missing; no visible change of outline at 3 m (E-R3-04 judges the meshes) |
 | Scene 1 looking up- and downstream | no cell appearing or vanishing short of the haze; no empty corridor through the cockpit |
 | Scene 1 "show platelets" | platelets visible everywhere, a little more near the wall; bars equal A-04 |
-| Scene 1 true-density moment | view closed by the first layers; no see-through gap wider than a cell |
+| Scene 1 true-density step, each of the three forms | view closed by the first layers; no see-through gap wider than a cell; no visible intersection of cells; in the picture form: scale mark and magnification line present |
 | Scene 2 at the five marks, map and window | lumen unchanged to mark 4; cap of constant thickness; plaque on one side |
-| Scene 2 white-cell task, each state | rolling only over the plaque; labels of F-062 and F-063 present |
+| Scene 2 white-cell task, each state | rolling only over the plaque; labels of F-062 and F-063 present while it rolls; "Close-up at about real speed" only while it rolls, "Shortened: ..." from the arrest on |
 | Scene 3 at clot time 0 / 1 / 4 / 7.6 / 12 / 17 min | pale before red; threads from the wall outward; stream gone at 17 min |
-| Scene 4 before and after the stent, cut view | plaque still there behind the mesh; lumen back to full width |
+| Scene 4 before and after the stent, cut view | plaque still there behind the mesh; lumen back to full width; strip says "steps shortened"; flow indicator "not measured yet" between first balloon and contrast |
+| Scene 1 near the wall, any G | a few creased cells among the discs near the healthy wall (about 8% at the wall, none beyond 7 m); nothing that singles out the plaque by cell shape in Scenes 2-3 |
 | Any scene, calm view | no moving object |
 
 A capture of 20 s per scene from the scripted playthrough goes to `biomedical-content-expert` for the science review
@@ -1245,99 +1438,138 @@ A capture of 20 s per scene from the scripted playthrough goes to `biomedical-co
 | CPU cost of the CPU-moved cells | E-R3-03 | the unit cost of H.1 |
 | Fog distance, detail distances, pops at hand-over and at the slab ends | E-R3-04 | F, the windows of G.2 |
 | Time-lapse of the plaque | DC-R4-03 | the step lengths of F.2 |
-| The surge in the far core | DC-R4-04 | only if a row and a label make it possible (C-06) |
-| True-density moment: fill cost and comfort of a wall of cells at 0.75 m | sweep group F of the budget | D.7 or the still picture |
+| True-density step: fill cost and comfort of a wall of cells at 0.75 m | sweep stages F1 and F2 of the budget | which of the three forms of D.7 is shown |
+| Does a reviewer who sees the working view AND the true-density picture describe blood as crowded | look-dev experiment L-2 (extra pass line of the review) | the approval of the thinned view (SH-01) |
 | "Trains" of cells on a lane; the look at tier P50 and P25 | look-dev experiment L-2 of the art bible | L and the offsets of G.2 |
 | Stereo scale: does a 16 cm cell at 0.8 m read as a cell | DC list (scale) | keep-out radius, hull height |
 
 ## J. Missing facts, inconsistencies, open questions, design choices
 
-Nothing below was asked of the owner. Each item has the default this note takes, so work can continue; each is for the
-reviewer named.
+Nothing below was asked of the owner. Each item has the default this note takes, so work can continue. After the science
+review of 2026-12-03 (`docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md`, "the review") every item carries its ruling:
+CLOSED = answered, with the place in the review; OPEN = still waiting, with for whom. A ruling by the review is not a
+human reading: the review lists what a biology teacher and a physician must still see (its section 8).
 
-### J.1 Missing facts (no FACTS row; for `biomedical-content-expert`, with `realism-researcher` where a source is needed)
+### J.1 Missing facts (no FACTS row)
 
-| ID | What is missing | Used in | Default taken (marked "design choice" in the text) |
-|---|---|---|---|
-| M-01 | How fast a red cell turns in whole blood at arterial shear rates | E.2 | half the local shear rate, the rotation rate of the fluid itself |
-| M-02 | Share of creased or folded red cells as a function of shear rate between 400 and 900 per second, in whole blood | E.2 | a straight line from none at 400 to half at 900 |
-| M-03 | How a resting platelet turns and lies in the flow | E.3 | the same rule as M-01 |
-| M-04 | Where white cells travel across an artery | D.4, E.4 | uniform; none within 0.3 m of healthy wall |
-| M-05 | Sideways jostling of cells in whole blood (how far a cell wanders across the stream) | E.6, E.8 | none: every cell keeps its distance from the wall |
-| M-06 | Shape of the LAD flow curve in time (length of the ramps, when the peaks fall), a sourced systolic fraction, whether the flow reverses briefly in early systole | C.5 | two smooth levels, systolic fraction 0.366 derived from F-041 and F-044, ramps of 70 ms, no reversal |
-| M-07 | At a branch: the split of the flow, the size and place of the slow zone, how its direction changes during a beat | C.6 | a steady diagram with a label |
-| M-08 | Flow through an artery against the lumen left open while a clot grows within minutes | C.7, F.3 | unchanged up to 80% diameter narrowing (F-065, measured for long-standing narrowings), then a smooth fall to zero |
-| M-09 | Size of the clot against time between the anchors of F-103; what "sizeable" means; when fibrin first appears (F-105 is Unverifiable); when red cells are first caught | F.3 | 30% of the channel at 7.6 min, then 0.30 + 0.70 x^1.5; threads from 3 min; red cells from 12 min |
-| M-10 | From how far, and with what chance per pass, a platelet is caught at a tear | F.3 | within one platelet width; the six captures are scheduled |
-| M-11 | How fast and how wide a cap tears; size of the flap | F.3 | an authored opening of 3 s with no time claim; flap 0.5 m thick (F-087, art guidance) |
-| M-12 | LDL: number in blood (for the dot count), rate of entry, how long it is held, how long the chemical change takes, its thermal motion | E.5, E.8, F.2 | 2,000 dots, not to scale; all timing authored on the age clock; no jitter |
-| M-13 | A monocyte over a plaque: distance and pattern of rolling, time to stop and to cross the lining, time to become a foam cell, size of a foam cell (F-084 is Unverifiable) | F.2 | 10 um/s, 1.5 m, 3 s, four droplets; about three red-cell widths, no number shown |
-| M-14 | The plaque of the typical patient through life: wall thickness at 15, burden against age, burden at the time of rupture, length of the shoulders, core share of the plaque | F.2 | burden 0.12 / 0.20 / 0.30 / 0.40 / 0.70 at 15 / 25 / 35 / 45 / 52; shoulders 2 mm; core 0 to 30% |
-| M-15 | What the lumen does once the burden passes 40%, and whether the vessel keeps enlarging | F.2 | outward growth stops; lumen area = healthy area x ( 1 - b ) / 0.6 |
-| M-16 | What balloon and stent do with clot and plaque: where the material goes, how far the vessel is stretched | F.4 | plaque area kept, vessel 14% wider; the clot is pressed flat with it |
-| M-17 | How quickly flow returns when the stent opens | C.7, F.4 | a rise from 0 to full flow over 2 s |
-| M-18 | Flow after the first balloon, before the stent | F.4 | not shown, not claimed |
-| M-19 | How the contrast fills the reopened artery on the X-ray picture (front speed, fading) | F.4 | a front at the mean velocity, 13.9 cm/s |
-| M-20 | Shares of tumbling, rolling and wobbling red cells in arterial flow | E.2 | orientations uniform over all directions |
-| M-21 | Shape of the size distributions (red-cell diameter inside 7.5-8.7 um; platelet spread) | D.6 | triangular about 7.8 um; platelets +/- 10% |
-| M-22 | The heart rate of a patient during the attack | sound and gauge of Scene 3 | the resting 70 per minute of F-040 |
+Ruling column: the review's section 4.3. "stay" = remains a labelled or unlabelled design choice; "pass" = worth a short
+research pass by `realism-researcher`; "person" = for the physician reviewer.
 
-### J.2 FACTS rows found insufficient or inconsistent (for `biomedical-content-expert`)
+| ID | What is missing | Used in | Default taken (marked "design choice" in the text) | Review ruling |
+|---|---|---|---|---|
+| M-01 | How fast a red cell turns in whole blood at arterial shear rates | E.2 | half the local shear rate, the rotation rate of the fluid itself | CLOSED: default accepted; stay; no number shown |
+| M-02 | Share of creased or folded red cells as a function of shear rate between 400 and 900 per second, in whole blood | E.2 | a straight line from none at 400 to half at 900, applied to the beat-resolved shear (FM-04) | CLOSED: accepted with the change of FM-04 (applied); stay |
+| M-03 | How a resting platelet turns and lies in the flow | E.3 | the same rule as M-01 | CLOSED: accepted; stay |
+| M-04 | Where white cells travel across an artery | D.4, E.4 | uniform; none within 0.3 m of healthy wall | CLOSED: accepted; teacher guide "not known for arteries" |
+| M-05 | Sideways jostling of cells in whole blood | E.6, E.8 | none: every cell keeps its distance from the wall | CLOSED: accepted; covered by the thinning label; teacher guide |
+| M-06 | Shape of the LAD flow curve in time, a sourced systolic fraction, early-systolic reversal | C.5 | two smooth levels, the step at the second heart sound (320 ms, f_s = 0.373: F-162 as corrected by R10), ramps of 70 ms, no reversal, never zero | CLOSED with FM-06 (applied). OPEN only if the gauge ever draws a curve instead of a needle: pass |
+| M-07 | At a branch: the split of the flow, the size and place of the slow zone, how its direction changes during a beat | C.6 | a steady diagram with the label of FM-05 | CLOSED for the diagram. OPEN if the EXTRA step S2-09 is built: pass (the figures of the study of F-052) |
+| M-08 | Flow through an artery against the lumen left open while a clot grows within minutes | C.7, F.3 | unchanged up to 80% diameter narrowing (F-065), then a smooth fall to zero | CLOSED: accepted (agrees in direction with F-065); gauge only |
+| M-09 | Size of the clot against time between the anchors of F-103; what "sizeable" means; first fibrin; first red cells | F.3 | 30% of the channel at 7.6 min; open diameter shrinking at a constant rate in each stage; threads from 3 min; red cells from 12 min | CLOSED: accepted as authored, no number on screen, card line "between the measured points the growth is drawn by us". The curve between 7.6 and 17 min was changed in this revision (F.3): OPEN for a second look by `biomedical-content-expert` |
+| M-10 | From how far, and with what chance per pass, a platelet is caught at a tear | F.3 | within one platelet width; the six captures are scheduled | CLOSED: accepted with the label "waiting between platelets cut out" |
+| M-11 | How fast and how wide a cap tears; size of the flap | F.3 | an authored opening of 3 s with no time claim; flap 0.5 m thick (F-087, art guidance) | CLOSED with the label "Model animation: how fast a real cap tears is not known". OPEN: person |
+| M-12 | LDL: number in blood, rate of entry, how long it is held, how long the chemical change takes, thermal motion | E.5, E.8, F.2 | dots not to scale; all timing authored on the age clock; no jitter | CLOSED with the label of C-12. OPEN: pass, small (one row for the number of LDL particles in blood; review amendment 18) |
+| M-13 | A monocyte over a plaque: distance and pattern of rolling, time to stop and to cross the lining, time to become a foam cell, size of a foam cell | F.2 | 10 um/s, 1.5 m, 3 s, four droplets; about three red-cell widths, no number shown | CLOSED with FM-01 (state-dependent clock label, applied). OPEN: pass (time to cross the lining; foam-cell size, F-084) |
+| M-14 | The plaque of the typical patient through life | F.2 | burden 0.12 / 0.20 / 0.30 / 0.40 / 0.70 at 15 / 25 / 35 / 45 / 52; shoulders 2 mm; core 0 to 30% | CLOSED as authored, with "Typical ages; in each person it goes faster or slower" and no burden number on screen. OPEN: person |
+| M-15 | What the lumen does once the burden passes 40% | F.2 | outward growth stops; lumen area = healthy area x ( 1 - b ) / 0.6 | CLOSED: accepted (no number shown). OPEN: pass, low priority (full text of the study of F-085) |
+| M-16 | What balloon and stent do with clot and plaque | F.4 | plaque area kept, vessel 14% wider; the clot is pressed flat with it | CLOSED: accepted, agrees with F-123. OPEN: person (the cut of S4-07) |
+| M-17 | How quickly flow returns when the stent opens | C.7, F.4 | a rise from 0 to full flow over 3 s (the length of SCENES S4-06; the first draft had 2 s) | CLOSED: accepted; stay |
+| M-18 | Flow after the first balloon, before the stent | F.4 | not computed; the indicator shows "not measured yet" | CLOSED with FM-07 (applied) |
+| M-19 | How the contrast fills the reopened artery on the X-ray picture | F.4 | a front at the mean velocity, 13.9 cm/s | CLOSED: right order by the reviewer's knowledge (unsourced); no number. OPEN: person |
+| M-20 | Shares of tumbling, rolling and wobbling red cells in arterial flow | E.2 | orientations uniform over all directions | CLOSED: accepted; stay |
+| M-21 | Shape of the size distributions | D.6 | triangular about 7.8 um; platelets +/- 10% | CLOSED: accepted; stay |
+| M-22 | The heart rate of a patient during the attack | sound and gauge of Scene 3 | one steady 70 per minute | CLOSED by a row: F-164 (simplification 26; gauge tag "Heartbeat: real speed") |
 
-| ID | Rows | Finding | Default taken |
-|---|---|---|---|
-| I-01 | F-148 | Its worked example ("1 of about 20") cannot be the label. The scan window alone would need 3,590 full-detail cells (fourteen times the hypothesis), and 65-88% of the view would be covered by moving cells (RC-03 allows 40%). N also differs by scene and by tier: 290 / 580 / 1,100 in Scene 1, 480 / 960 / 2,000 in Scenes 2-3 (H.3) | the row should carry the formula; the label reads N from the counts (G.6) |
-| I-02 | F-153 | "3.9 million times, 1 second = 45 days" assumes 37 years in one run of 5 minutes. SCENES uses dial steps; ten years in a 6 s step is 5.3 x 10^7 ("1 second = 1.7 years") | the label shows the rate of the running step, computed |
-| I-03 | F-154 | "17 times faster if shown in 60 s". The steps of SCENES leave about 12 s and 15 s for the two stages, which gives 33 and 38 | the label shows the computed factor ("about 35x") |
-| I-04 | F-018, F-101, F-154 | Capture takes under 2 ms and the shape change takes seconds: 5,000 times apart, yet S3-03 shows both in one step under "slow motion" | the label switches to the replay clock before the shape changes (F.3) |
-| I-05 | F-048, F-050 | The parabola gives a wall shear rate of 370 per second; the measured wall stress of 0.68 Pa corresponds to 0.68 / 0.0035 = 194 per second. Every speed near the seat may be up to twice too high | the parabola, as F-043 instructs; it is the cautious side for comfort; stated on the teacher card |
-| I-06 | F-048, F-044 | The three shear rates of F-048 mix kinds: 110 per second is the systolic MEAN ( 0.30 / 0.985 x 370 = 113 ), 900 per second is the diastolic PEAK ( 2.42 / 0.985 x 370 = 909 ); the diastolic mean would be 1.38 / 0.985 x 370 = 518 per second. A two-level curve never reaches 900 | curve levels 113 and 518 per second; 900 only as a mark on the gauge and as the worst case in the comfort audit |
-| I-07 | F-085 | Gives the 40% threshold only, from the left main artery; nothing on what follows (M-15). The lesson plaque (burden 0.70, narrowing 29%) is this note's construction, chosen to agree with F-089 and F-091 | F.2 |
-| I-08 | F-103 | "Sizeable clot" at 7.6 min has no size (M-09) | 30% of the channel |
-| I-09 | F-079 | "Whether a thin cap was once thick is not known": so no time-lapse may show the cap thinning | the cap has one thickness per life path (C-16) |
-| I-10 | F-151, F-157, F-063, F-021, F-084, F-105 | Unverifiable rows the model leans on: K = 5,000; the two comfort assumptions; rolling speed; white-cell and foam-cell sizes; first fibrin | each is a labelled design choice in the text; none is shown as a number without its label |
-| I-11 | F-129 | No-reflow is Unverifiable, so the reopened artery always reaches the best grade and nothing is said about the small vessels | F.4 |
-| I-12 | Q-14 (no row) | The surge in the far core has no FACTS row and no label text | switched off (C-06) |
-| I-13 | F-155, F-123 | Scene 4 is labelled "real time", but the balloon is held 3 s against 15-30 s in reality | the label "steps shown shortened" of SCENES must stay on screen during S4-04 |
-| I-14 | F-015 against the budget | `docs/agent/PERF_BUDGET.md` D.2 (from the art bible) allows 340 platelets for 5,450 red cells: 1 per 16. The ratio gives 268-272; the near-wall excess moves platelets, it does not add 25% | 268 (H.2); for `quest-render-engineer` and `cell-lookdev-artist` |
-| I-15 | F-150 | Its 5,000x column, marked "not yet re-checked", was recomputed here independently and agrees (C.4) | none needed |
-| I-16 | Agent definition `.claude/agents/hemodynamics-sim-engineer.md` | It still prescribes a cell-free layer, red cells drifting to the axis, platelets drifting to the wall, white cells rolling along the wall, 10,000x and soft separation forces: contradicted by F-053 to F-057, F-060 and F-151, and replaced by E.6 | for the main session: update the file after GATE 1; this note follows FACTS |
+### J.2 FACTS rows found insufficient or inconsistent
+
+The review confirmed all 16 (its section 4.2) and wrote the amendments for the owner of `docs/content/FACTS.md`; they are
+cited here by row. An item is CLOSED for this note when the model already does what the ruling says; the row text itself
+changes when the facts owner applies the amendment.
+
+| ID | Rows | Finding | What the model does | Review ruling |
+|---|---|---|---|---|
+| I-01 | F-148 | Its worked example ("1 of about 20") cannot be the label: right arithmetic for a volume nobody builds | the label reads N = 71,750 / (full-detail instances): about 580 / 960 at the default tier | CLOSED: right; F-148 carries the formula (review amendment 1); label of C-01 |
+| I-02 | F-153 | "3.9 million times, 1 second = 45 days" assumes 37 years in one run of 5 minutes | one label for the four dial runs, "1 second = 20 months" (5.26 x 10^7; runs of 6.0 / 6.0 / 6.0 / 4.2 s) | CLOSED: right (amendment 2); confirmed by R10, which asks that F-153 carry the formula |
+| I-03 | F-154 | "17 times faster if shown in 60 s" does not fit the step lengths | one computed factor for the whole replay: 47 with the lengths of F.3 | CLOSED: right (amendment 3; FM-09); confirmed by R10, which asks that F-154 carry the formula. The number 47 (runs of 8.4 s and 12.0 s) replaces the "about 35" of the first draft and of the amendment's wording |
+| I-04 | F-018, F-101, F-154 | Capture (under 2 ms) and shape change (seconds) are 5,000 times apart, yet S3-03 shows both under "slow motion" | capture under the slow-motion clock, shape change under the replay clock | CLOSED: right (amendment 3) |
+| I-05 | F-048, F-050 | The parabola gives 370 per second; the measured wall stress corresponds to 194. CORRECTED explanation: the factor of two is mostly the diameter. The same flow in a 3.7 mm lumen gives 198 per second by the parabola, against 194 measured; shear goes with 1 / D^3 and ( 3.7 / 3.0 )^3 = 1.88. It is not a failure of the parabola | 370 per second stays (F-043 instructs it; the cautious side for comfort); the strip says "about 5,000x" (C.1, C-22) | CLOSED: right, cause named (review W-1; amendment 5) |
+| I-06 | F-048, F-044 | The three shear rates of F-048 mix kinds: "110" is a systolic mean, "900" a diastolic peak | values used: over the beat 372; systole 113 (mean), 355 (peak); diastole 521 (mean), 913 (peak) | CLOSED: right (review W-1; amendment 5) |
+| I-07 | F-085 | Gives the 40% threshold only, from the left main artery; what follows is this note's construction | F.2; consistent with F-091 (burden 0.70 gives 29% narrowing) | CLOSED: right; the row is to say that the rule beyond 40% is authored (amendment 20) |
+| I-08 | F-103 | "Sizeable clot" at 7.6 min has no size | 30% of the channel, authored, no number on screen | CLOSED: right (note in amendment 3) |
+| I-09 | F-079 | "Whether a thin cap was once thick is not known": no time-lapse may show the cap thinning | one thickness per life path; stage names of FM-08 | CLOSED: right (amendment 14) |
+| I-10 | F-151, F-157, F-063, F-021, F-084, F-105 | Unverifiable rows the model leans on | each only as a labelled design choice or without a number | CLOSED: accepted |
+| I-11 | F-129 | No-reflow is Unverifiable, so the reopened artery always reaches the best grade | the card line of C-10 | CLOSED: right (amendment 4) |
+| I-12 | Q-14 (no row) | The surge in the far core has no row and no label | REMOVED from the model (C.5) | CLOSED: off, and never to be switched on (ruling C-06) |
+| I-13 | F-155, F-123 | Scene 4 is labelled "real time", but the balloon is held 3 s against 15-30 s | Scene 4 never shows "real time": "steps shortened", and the balloon step names the real 15-30 s (B.4, F.4) | CLOSED: right (FM-03; amendment 4) |
+| I-14 | F-015 against the budget | 340 platelets for 5,450 red cells is 1 per 16 | 272 by the ratio (268 realised by the lanes); the near-wall excess is sampled inside the total | CLOSED: right (review AB-01, amendment 6); `docs/agent/PERF_BUDGET.md` now has 272 / 168 (136 / 84 at P50) |
+| I-15 | F-150 | Its 5,000x column, marked "not yet re-checked", agrees with this note's independent arithmetic | none needed | CLOSED: re-checked a second time by the review (W-8; amendment 19) |
+| I-16 | Agent definition `.claude/agents/hemodynamics-sim-engineer.md` | It still prescribes a cell-free layer, red cells drifting to the axis, platelets drifting to the wall, white cells rolling along the wall, 10,000x and soft separation forces | this note follows FACTS | OPEN for the main session: update the file after GATE 1 (the review says the same of the reference card in its own agent file) |
 
 ### J.3 Open questions for other owners
 
-| ID | Question | For | Default taken |
-|---|---|---|---|
-| O-01 | Cockpit composition: "wall behind" (the student looks into the lumen) or "wall as floor" | `lesson-designer`, `xr-interaction-engineer` | the model works in both; the tables use "wall behind", the less favourable case (B.2) |
-| O-02 | Where the plaque is in the window: the far wall is 60 m away, behind the haze; the outward bulge cannot be seen from inside at all | `lesson-designer`, `cell-lookdev-artist` | plaque on the near side, cockpit at its upstream shoulder; the bulge only on the map (F.2) |
-| O-03 | Where the lane shader chunk lives and who may change it (it must be the same text in every cell material) | `cell-lookdev-artist`, main session | written by this agent, exported from `src/sim`, included by the materials of `src/bio` |
-| O-04 | The sweep's stand-in shader should carry the vertex load of H.2 | `quest-render-engineer` | the tier of the budget (P50) until measured |
-| O-05 | The hull shape H( s, a ) and the keep-out radius | `xr-interaction-engineer` | a smooth hill 1.95 m high with slopes of at most 0.5 (E.7) |
-| O-06 | The default tier gives one red cell per cubic metre in the scan zone (N about 580), and N about 960 in Scenes 2-3. Is that still "blood"? | `cell-lookdev-artist` (experiment L-2), `biomedical-content-expert` | accept the budget's default; the label states N |
-| O-07 | Limit of 64 pick candidates: met by picking lanes first (F.1) | `xr-interaction-engineer` | two-stage pick |
+| ID | Question | For | Default taken | State |
+|---|---|---|---|---|
+| O-01 | Cockpit composition ("wall behind" or "wall as floor") and the height of the eye above the wall. This note and `docs/agent/UI_RULES.md` use 1.20 m; the art bible lets the floor hover about 0.5 m above the wall (eye at 1.60-1.85 m) | `lesson-designer`, `xr-interaction-engineer`, `cell-lookdev-artist` | BINDING: y_eye = 1.20 m (B.2). Table B.2a gives N and the comfort speeds at 1.60, 1.70 and 1.85 m; a floor with blood beneath it is not compatible with the approved hull rule (C-07) | OPEN (open point 3 of the budget) |
+| O-02 | Where the plaque is in the window: the far wall is 60 m away, behind the haze; the outward bulge cannot be seen from inside | `lesson-designer`, `cell-lookdev-artist` | plaque on the near side, cockpit at its upstream shoulder; the bulge only on the map | CLOSED by the review (SH-02): the map shows the lesson plaque just beyond a branch, on the wall opposite the dividing edge, and marks the cockpit; no change to the model |
+| O-03 | Where the lane shader chunk lives and who may change it | `cell-lookdev-artist`, main session | written by this agent, exported from `src/sim`, included by the materials of `src/bio` | OPEN |
+| O-04 | The sweep's stand-in shader should carry the vertex load of H.2 | `quest-render-engineer` | - | CLOSED: taken into the sweep (`vs=full`, with one cosine for the hull height) |
+| O-05 | The hull shape H( s, a ) and the keep-out radius | `xr-interaction-engineer` | a smooth hill y_eye + 0.75 m high with slopes of at most 0.5 (E.7) | OPEN |
+| O-06 | Is one red cell per cubic metre in the scan zone (N about 580; about 960 in Scenes 2-3) still "blood"? | `cell-lookdev-artist` (experiment L-2), human biology teacher | accept the budget's default tier; the label states N | RULED by the review (SH-01): only together with the fixed true-density step (D.7) and the extra pass line of L-2. OPEN: the floor (P25 in Scenes 2-3) is a teacher's judgement |
+| O-07 | Limit of 64 pick candidates | `xr-interaction-engineer` | two-stage pick (F.1) | OPEN (no objection received) |
+| O-08 | SCENES still lists S1-07 as DEEPEN, "only if the instance sweep shows headroom". The review and the budget make it a fixed step whose form is chosen by tier | `lesson-designer` | the model always provides a form (D.7, audit A-17) | OPEN: SCENES must change |
+| O-09 | S3-05: one replay factor with a 4 s fall of the flow needs a stage of 12 s; SCENES counts "2 s press, 8 s fall and quiet" in a step of 30 s. On the short route the stretch of S3-04 (5.9 s) must play somewhere | `lesson-designer` | stage 12 s, first caption read while it plays; factor 47 (F.3). Alternative: stage 4 s, factor 141, fall in 1.4 s | OPEN |
+| O-10 | BACKLOG Q-14 still offers the far-core surge as an option | main session | removed from the model | OPEN: remove the option (ruling C-06) |
+| O-11 | The picture form of S1-07 shows a view about 140 degrees wide on a screen at most 40 degrees wide: the cells look about 3.5 times smaller than in the shell | `quest-render-engineer`, `lesson-designer`, `biomedical-content-expert` | the picture carries its own scale mark (one red cell = 16 cm) and the magnification line (D.7, guarantee 5) | OPEN |
 
-### J.4 Design choices that need biomedical sign-off
+### J.4 Design choices: rulings of the science review
 
-| ID | Choice | Where | Why it needs a signature |
+Nine approved as written, thirteen approved with a label or a change, none rejected; two parts inside approved choices
+are rejected (the surge as an option; the label text "artery casts"). Every change is applied in the part named.
+
+| ID | Choice as it now stands | Where | Review ruling |
 |---|---|---|---|
-| C-01 | Label "Red cells thinned: about 1 of N shown near you, fewer farther away. The haze stands for the rest. In real blood you would see only about 10-40 cm ahead at this scale", with N computed (I-01) | D.2 | adds two clauses to F-011; thinning is stronger in the distance |
-| C-02 | Search assist: one white cell is steered past the window during S1-04; counts never change. Label "We steered one white cell past your window. Among the cells drawn they are still about 1 in 700" | D.5 | for about 40 s the window holds 1 white cell among 250 red cells |
-| C-03 | No creased red cells in the healthy artery (370 per second is below the 400 of F-005); creased cells only in a narrowing, rising to half at 900 per second | E.2 | the healthy stream shows soft, slightly bent discs only |
-| C-04 | No cell changes its distance from the wall while watched: no drift, no jostling, no jitter | E.1, E.6, E.8 | the near-wall excess is a sampled end state (F-056), not a process on screen |
-| C-05 | White cells spread evenly across the stream, none within 0.3 m of healthy wall; among 8 cells 5 neutrophils and 3 lymphocytes | D.3, D.4 | M-04; F-016 rounded |
-| C-06 | Surge in the far core: off | C.5 | no row, no label (I-12) |
-| C-07 | The cockpit hull obeys the no-slip rule: cells glide over it, the nearest are the slowest (7 mm/s at 0.1 m) | E.7 | a cockpit does not exist in an artery; this is how its presence is made consistent with F-049 |
-| C-08 | In Scenes 2 and 3 the cockpit stands at the upstream shoulder (local narrowing at most 10%); a station inside the throat needs a larger K, shown on the label | C.7 | the student does not sit where the flow is fastest |
-| C-09 | Scene 3: six scheduled captures with the waiting cut out (proposed label addition "waiting times cut"); the clock label switches before the shape change; closed share 30% at 7.6 min; threads from 3 min; red cells from 12 min; replay factor computed; the tear is an authored opening with no time claim | F.3 | every rate between the anchors of F-103 is authored |
-| C-10 | Scene 4: no moving blood in the 100x model; plaque area kept and vessel stretched by 14%; flow returns over 2 s and always reaches the best grade | F.4 | M-16, M-17; I-11 |
-| C-11 | Near-wall profiles: platelets 1.35 times the bulk in the outer 0.4 m (1.245 averaged over the outer 1 m), red cells 0.80 (0.86), both back to 1 at 1 m. Counts are normalised so that every lane class holds 20 red cells per platelet; the alternative (bulk at 20 : 1, excess on top) would put about 90 instead of 83 platelets on the class-A lanes | D.3, D.4 | values chosen inside the ranges of F-053 and F-056 |
-| C-12 | LDL: about 2,000 enlarged dots, number not to scale, proposed label addition "each dot stands for very many"; no thermal motion drawn | E.5, F.2 | M-12 |
-| C-13 | Monocyte rolls at 10 um/s over the plaque only, with the labels "Seen in mice; this has never been filmed in a human coronary artery" and "Rolling speed taken from small veins of animals"; stops after 1.5 m; crosses in 3 s | F.2 | F-063 is Unverifiable |
-| C-14 | Never drawn in the artery: stacks of red cells, parachute and slipper shapes | E.2 | F-007 |
-| C-15 | The branch eddy is a steady diagram labelled "Diagram of the flow at a branch - drawn after measurements in artery casts, not calculated" | C.6 | "keeps changing direction" (F-051) is carried by text only |
-| C-16 | The plaque: marks at 15 / 25 / 35 / 45 / 52 years; burden 0.12 to 0.70 with two jumps (ages 41 and 49); the lumen rule beyond 40%; the cap is never shown thinning (55 um on his path, 100 um on the second path); a favourable card slows growth by the factor 0.85; heredity has none | F.2 | M-14, M-15, I-09; F-097 allows direction only |
-| C-17 | One line for the "what we simplified" card of S5-04: "The flow pattern is a formula, not a calculation of real blood" | A.2 | the kinematic model must be disclosed somewhere a student can read it |
-| C-18 | All cells turn at half the local shear rate; orientations uniform | E.2 to E.4 | M-01, M-03, M-20 |
-| C-19 | The heartbeat curve has two smooth levels and drives only the gauge, the sound and the real-speed glimpse; the glimpse shows no cell geometry | C.5 | M-06, I-06 |
-| C-20 | True-density moment: a shell 36 cm deep; cells behind the front layer may intersect each other where they cannot be seen | D.7 | rigid discs cannot be packed to 45% without overlap |
-| C-21 | Muscle-loss curve: zero until 20 min, then straight lines in the logarithm of time through the four values of F-115; a bar without numbers | F.3 | the interpolation is authored |
-| C-22 | Speeds follow the parabola (370 per second), not the measured wall stress | C.1 | I-05 |
+| C-01 | Label "Red cells thinned: about 1 of N shown near you, fewer farther away. The haze stands for the rest. In real blood you would see only about 10-40 cm ahead at this scale", N computed, two figures at most | D.2, G.6 | APPROVED WITH THIS LABEL. Condition SH-01: the true-density step is a fixed part of Scene 1 (D.7) |
+| C-02 | Search assist: one white cell is steered past the window during S1-04; counts never change; it rides its lane at field speed, at least 0.3 m from the wall, never on the lane nearest the glass. Label: "We steered one white cell past your window. Among the cells drawn there is still about 1 white cell for every 700 red cells." | D.5 | APPROVED WITH A LABEL (wording of FM-10, applied) |
+| C-03 | Creased red cells follow the beat-resolved shear: about 8% at the healthy wall, falling to none 7 m out; 20% at the station of Scenes 2-3; nothing on screen links creasing to the plaque | E.2 | APPROVED WITH A CHANGE (FM-04, applied; the first draft drew none in the healthy artery) |
+| C-04 | No cell changes its distance from the wall while watched: no drift, no jostling, no jitter | E.1, E.6, E.8 | APPROVED. Teacher guide only |
+| C-05 | White cells spread evenly across the stream, none within 0.3 m of healthy wall; among 8 cells 5 neutrophils and 3 lymphocytes; a monocyte card in stain mode never suggests that the scanned cell was a monocyte | D.3, D.4, D.5 | APPROVED |
+| C-06 | No surge anywhere: the option is removed from the model | C.5 | APPROVED (off); the surge itself REJECTED for good |
+| C-07 | The cockpit hull obeys the no-slip rule: cells glide over it, the nearest are the slowest | E.7 | APPROVED. One line in the teacher guide (simplification 34 of review amendment 18) |
+| C-08 | In Scenes 2 and 3 the cockpit stands at the upstream shoulder (local narrowing at most 10%); a station inside the throat needs a larger K, and the label changes in the same frame | C.7 | APPROVED |
+| C-09 | Scene 3: six scheduled captures on lanes, never steered, under "Slow motion 5,000x - waiting between platelets cut out"; the label switches before the shape change; 30% closed at 7.6 min, threads from 3 min, red cells from 12 min, no number on screen; ONE replay factor (47); the tear under "Model animation: how fast a real cap tears is not known"; the tether under "Catching protein - drawn as a thread; the real one is far too thin to see" | F.3 | APPROVED WITH LABELS AND TWO CHANGES (FM-09, FM-11: applied) |
+| C-10 | Scene 4: no moving blood in the 100x model; plaque area kept and vessel stretched by 14%; flow returns over 3 s and reaches the best grade for the invented patient; card line "In this story the treatment works completely. In real life it does not always."; flow indicator "not measured yet" between first balloon and contrast | F.4 | APPROVED WITH A LABEL (card line and FM-07: applied) |
+| C-11 | Near-wall profiles: platelets 1.35 times the bulk in the outer 0.4 m (1.245 over the outer 1 m), red cells 0.80 (0.86); every lane class holds 20 red cells per platelet | D.3, D.4 | APPROVED: the excess is taken from the stream, not added |
+| C-12 | LDL dots, number not to scale. Label: "LDL particles are drawn about 50 times too large and coloured; a real one is 350 times smaller than a red cell. Each dot stands for very many." No number for "very many"; no thermal motion drawn | E.5, F.2 | APPROVED WITH A LABEL (this text) |
+| C-13 | Monocyte rolls at 10 um/s over the plaque only, with both labels of F-062 and F-063 while it rolls; the clock label follows the state | F.2 | APPROVED WITH LABELS AND A CHANGE (FM-01: applied) |
+| C-14 | Never drawn in the artery: stacks of red cells (also not behind the finished clot), parachute and slipper shapes | E.2 | APPROVED |
+| C-15 | The branch eddy is a steady diagram. Label: "Diagram of the flow at a branch, drawn after studies of human heart arteries made transparent after death - a drawing, not a calculation"; the panel says the slow flow there "keeps changing direction" | C.6 | APPROVED WITH A LABEL; the first draft's label text ("artery casts") REJECTED and replaced |
+| C-16 | The plaque: marks at 15 / 25 / 35 / 45 / 52 years under "Typical ages; in each person it goes faster or slower"; burden 0.12 to 0.70 with two jumps; the lumen rule beyond 40%; one cap thickness per path, never shown thinning; stage names "core with a cap" and "large soft core under a thin cap"; no cap thickness printed for the second path; a favourable card slows growth by 0.85 (direction only, label of F-097); heredity has none | F.2 | APPROVED WITH A CHANGE (FM-08, FM-12: applied) |
+| C-17 | Card line: "The flow here follows a simple rule - fast in the middle, slow at the wall. It is not a full calculation of real blood." | A.2 | APPROVED WITH A LABEL (this wording, for SCRIPT) |
+| C-18 | All cells turn at half the local shear rate; orientations uniform. The uneven flipping of a disc is kept ready as an option, not the default | E.2 to E.4 | APPROVED; the uneven form is optional |
+| C-19 | The heartbeat curve has two smooth levels (0.307 and 1.413 of the mean; never zero), steps up at the second heart sound (320 ms) and drives only the gauge, the sound and the real-speed glimpse; the glimpse shows no cell geometry | C.5 | APPROVED WITH A CHANGE (FM-06: the step is tied to the second heart sound). The review's 280 ms was corrected to 320 ms by R10 (F-162); applied |
+| C-20 | True-density content: a shell 36 cm deep at true density; cells behind the front layer may intersect each other where they cannot be seen, none visibly | D.7 | APPROVED (1,238 / 62 / 2 checked) |
+| C-21 | Muscle-loss curve: zero until 20 min, then straight lines in the logarithm of time through the four values of F-115; a hand-turned bar without numbers, tied to the outlined region, under "Times measured in animal experiments; in people they vary" | F.3 | APPROVED WITH A LABEL (and FM-14: applied) |
+| C-22 | Speeds follow the parabola at 370 per second, not the measured wall stress; the strip says "Time about 5,000x slower"; the teacher guide says why | C.1, G.6 | APPROVED WITH A LABEL (applied) |
+
+### J.5 What changed in the revision of 2026-12-03 (after the science review, the final budget and the revised SCENES)
+
+| Source | Change | Part |
+|---|---|---|
+| SH-01, FM-02; budget D.2 | The true-density step is fixed at every tier. Three forms (full shell, reduced shell, picture) from one shipped placement table; shell forms are their own meshes ordered near to far; seven guarantees; audit A-17 | A.2, D.2, D.7, G.3, G.6, H.4, I |
+| FM-01 | The clock label of the white-cell close-up follows the state: real speed only while rolling, "Shortened: ..." from the arrest on | B.4, F.2, G.6, A-11 |
+| FM-03 | Scene 4 never says "real time": "steps shortened", the real 15-30 s named | B.4, F.4, A-15 |
+| FM-04 (C-03) | Shape mix from the beat-resolved shear: about 8% creased cells at the healthy wall | E.2 |
+| FM-05 (C-15) | Branch label reworded; "artery casts" removed; the map carries the plaque beyond a branch (SH-02) | C.6 |
+| FM-06 (C-19), then R10 | The gauge steps at the second heart sound: 320 ms (R10 corrected the review's 280 ms), f_s = 0.373, levels 0.307 and 1.413; the low level is never zero | C.5, E.2 |
+| R10 (time-lapses) | Run lengths decided: age dial 6.0 / 6.0 / 6.0 / 4.2 s under one label "1 second = 20 months"; clot replay 8.4 s and 12.0 s at one factor 47; no factor for the S2-07 redraw or the muscle clock | B.4, F.2, F.3, G.6 |
+| FM-07 | Flow indicator "not measured yet" between the first balloon and the contrast run | F.4, A-15 |
+| FM-08, FM-12 (C-16) | Stage names; no cap thickness printed for the second path | F.2 |
+| FM-09 (C-09) | One replay factor; tear label. To give the 4 s fall of SCENES S3-05 at one factor, the authored closure curve between 7.6 and 17 min is now "open diameter shrinking at a constant rate"; factor 47 | B.4, F.3 |
+| FM-10, FM-11, FM-14, SH-03, SH-04, SH-05 | Label wordings; two platelet states; "they stay"; counts inside 12 m if far platelets are dropped; muscle bar tied to the region | D.3, D.5, F.2, F.3, A-01 |
+| C-06 | The far-core surge is removed, not merely off | C.5, A-08, I.3 |
+| C-10, C-12, C-17, C-22 | Card and label texts in the review's wording; strip "about 5,000x" | A.2, F.4, G.6 |
+| I-05 | Explanation corrected: the factor of two is mostly the 3.0 mm diameter | C.1, J.2 |
+| FM-13 | References to the 174-row FACTS: F-162, F-164, simplifications 26-28, Ruling P, F-113; M-22 closed | rules, B.4, C.5, J.1 |
+| Budget (final) | P50 first: N about 580 (Scene 1) and about 960 (Scenes 2-3); platelets 272 / 168 as ceilings; sweep shader carries the load | D.2, D.3, H.2, H.3 |
+| SCENES (revised) | Clock factors recomputed against the new step lengths (see the R10 line); flow return 3 s; S4-04 hold 3 s | B.4, F.2, F.3, F.4 |
+| UI_RULES | Binding eye 1.20 m from the wall; table of what changes at 1.60-1.85 m | B.2 |

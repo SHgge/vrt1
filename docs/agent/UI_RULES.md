@@ -1,7 +1,8 @@
 # UI RULES - what the student reads, aims at, presses, holds and is moved by (owners: xr-interaction-engineer and lesson-designer)
 
-Status of this file: DRAFT for GATE 1 (T-004 step 4), written 2026-12-03 by xr-interaction-engineer. Parts done: definitions, A, B, C, D, E, F, G, H, I, J, K (all). Parts pending: none. Reviews owed: lesson-designer (C, D, F, G), quest-render-engineer (C canvas rules, H), qa-verifier (K), biomedical-content-expert (nothing here is medical content; the fit check wording only).
-Nothing in this file is verified on a headset. Every headset fact is a device check (part K) and is UNVERIFIED until it has a result.
+Status of this file: DRAFT for GATE 1 (T-004 step 4), written 2026-12-03 by xr-interaction-engineer. Parts done: definitions, A, B, C, D, E, F, G, H, I, J, K (all). Parts pending: none.
+Revised 2026-12-03 after the lesson review, PERF_BUDGET and S1 (T-004 step 9): `docs/reviews/lesson-2026-12-03-UI_RULES.md` (findings LD-01..LD-26 and the five `[CONFLICT UI-xx]` items of SCENES: every ruling is in J.8), `docs/agent/PERF_BUDGET.md` part C row 4 and part E.5 (canvas and foveation rules: C.5 here), `docs/research/S1-kinematic-flow-model.md` parts B.2, C.4, C.7, E.7 (comfort table and design eye: A.3 here), `docs/audio/SOUND_LIST.md` part H.5 (J.6 and K.2 here). Reviews owed after this revision: lesson-designer (a second look at J.8 and the layouts of C.2a), quest-render-engineer (C.5, H), qa-verifier (K), sound-designer (UI-20, the haptic table), hemodynamics-sim-engineer (UI-15, UI-16, the second table of A.3), biomedical-content-expert (nothing here is medical content; the fit-check wording and the short forms of J.6 only).
+Nothing in this file is verified on a headset. Every headset fact is a device check (part K) and is UNVERIFIED until it has a result. The character counts of C.2a were measured on a desktop with stand-in fonts, not with the font the lesson will bundle (none is chosen), and not in a headset.
 
 What this document is: the binding rule set for every build. An engineer builds against it; `tools/audit.sh`, `tools/shot.sh` and the
 device checks test against it. What it is not: the lesson design (`docs/lesson/SCENES.md`), the student text
@@ -16,7 +17,9 @@ when it cannot be met.
 - Ids. `RC-xx` and `RU-xx` are rules of `docs/research/R4-comfort-ui-adolescents.md` (fact-checked 2026-12-03) taken over
   UNCHANGED; the row says "R4, unchanged". `UI-xx` are rules of this document: new rules, or an R4 rule made stricter or more
   specific (the row names the R4 rule it rests on). Ids are stable; gaps in the UI numbering are reserved (A: 01-19, B: 20-29,
-  C: 30-49, D: 50-59, E: 60-79, F: 80-89, G: 90-99, H: 100-104, I: 105-119).
+  C: 30-49, D: 50-59, E: 60-79, F: 80-89, G: 90-99, H: 100-104, I: 105-119). A rule is never renumbered; a withdrawn rule
+  keeps its id and says where its content went. Ids added by the revision of 2026-12-03: UI-15, UI-16 (part A), UI-31,
+  UI-44 (part C). No rule was withdrawn; the rules whose content changed are listed in J.8.
 - Evidence grades (the direction and the number are graded separately where they differ):
   - ADOLESCENTS / CHILDREN / ADULTS = measured in that group (R4 claim id given). No comfort rule here is measured in adolescents.
   - MAKER = manufacturer or standards guidance without published data (R4 claim id, or the page named).
@@ -34,33 +37,41 @@ when it cannot be met.
 
 ## At a glance: the ten rules that shape the build most
 
-1. The seat frame never moves; the student is placed once, under a full fade, at the design eye (RC-01, UI-01, UI-02).
+1. The seat frame never moves; the student is placed once, under a full fade, at the design eye, which is 1.20 m above the
+   cockpit floor and 1.20 m above the artery wall the cockpit rests on (RC-01, UI-01, UI-02, UI-15).
 2. Near the student the flow is steady and slow: in the central view no cell above 20 deg/s and a median of 10 deg/s or less;
    nothing un-hazed above 30 deg/s or 1.4 m/s within 5 m; nothing moving within 0.75 m of the head. The slow-motion factor is
-   whatever DC-R4-01 passes; 5,000x is the planning value (RC-05, RC-06, RC-09, part A.3).
+   whatever DC-R4-01 passes; 5,000x is the planning value, and the seat never stands inside a narrowing without a slower
+   factor (RC-05, RC-06, RC-09, UI-16, part A.3).
 3. A stationary wall and a static haze are always visible behind the cells; the cockpit covers at least 25 % of the view and
    moving content at most 40 % (RC-02, RC-03, RC-04).
 4. Every change of scale or scene is a fade of the world outside the cockpit of at most 0.5 s each way, with the cockpit and
    the panel standing still; the magnification dial is four presses and four fades, never a flight (RC-10, UI-08, UI-11).
 5. The calm view is one press away in every state (any thumb button, or the bar target), still within 1 s, and it pauses
-   without losing progress; headset time stops the lesson at 30 minutes (RC-12, UI-21, UI-22, RC-13, UI-28).
-6. Text: body 1.6 degrees, titles and button labels 2.4, nothing under 1.0; at most 45 characters per line and 3 lines; light
-   on an opaque dark panel at 7:1 or more; one bundled Cyrillic font at weight 500 or more (RU-01..RU-06, UI-32, UI-36).
+   without losing progress; a thumb button only ever makes things calm, it never ends a calm state. Headset time starts the
+   wrap-up at 28 minutes and stops the lesson at 30 (RC-12, UI-21, UI-22, RC-13, UI-27, UI-28).
+6. Text: body 1.6 degrees, titles and button labels 2.4, nothing under 1.0; lines are planned at 40 characters (45 at most)
+   and 3 lines; every budget is a measured width, not a count; light on an opaque dark panel at 7:1 or more; one bundled
+   Cyrillic font at weight 500 or more (RU-01..RU-06, UI-32, UI-34, UI-36, C.2a).
 7. Everything to read or press sits in fixed zones on a shell 1.25 m from the eye, inside 30 degrees of straight ahead, and
-   nothing at all on the near console; nothing is head-locked (RU-07..RU-10, UI-12, UI-41..UI-43).
+   nothing at all on the near console; words only in the reading panel and on the label strip, drawn marks and digits on
+   instruments; nothing is head-locked (RU-07..RU-10, UI-12, UI-41..UI-43).
 8. The whole lesson is played with ONE controller in EITHER hand, or the mouse: aim, press, hold. Targets of 3 degrees or more,
    4 for the always-present controls; no dwell, no grab, no thumbstick, no hand tracking (RU-11, RU-12, UI-60, UI-74, UI-77).
 9. "Back to menu", "Calm view" and "Skip step" are always in the same place and never covered; the label strip always states
-   magnification, time factor and thinning from the simulation's own values (UI-50, UI-52).
-10. No canvas upload on hover and none per frame; reading canvases at 1.3 to 1.5 canvas pixels per display pixel; no network
-    request, no remote control, and nothing completes while the headset is off (UI-38, UI-39, UI-90, UI-96).
+   magnification, scale, time factor and thinning from the simulation's own values, and one note (UI-50, UI-52).
+10. No canvas upload on hover and none per frame; canvases at 1.2 to 2.5 times the eye buffer's pixels per degree, with
+    mipmaps, inside the texture ceiling of `PERF_BUDGET.md`; foveation 0.5 in the artery scenes and 0 in the still scenes
+    and every calm state; no network request, no remote control, and nothing completes while the headset is off (UI-38,
+    UI-39, UI-45, UI-90, UI-96).
 
 ## Definitions and constants
 
 | Term | Meaning | Number | Source |
 |---|---|---|---|
 | Seat frame | The fixed XR rig (`Player`) with the cockpit rest frame (`Cockpit_Root`) and everything attached to it | - | AGENTS.md; R4 |
-| Design eye E | The point the cockpit and all UI are laid out around; after placement (UI-02) every student's eyes are at E, plus their own head movement | E = (0, 1.20 m, 0) in the seat frame | DECISION (`src/core/xr.js:27` `SEATED_EYE_HEIGHT`) |
+| Design eye E | The point the cockpit and all UI are laid out around; after placement (UI-02) every student's eyes are at E, plus their own head movement. In the artery scenes the floor of the seat frame lies ON the wall surface, so E is also 1.20 m from the artery wall (UI-15) | E = (0, 1.20 m, 0) in the seat frame; y_eye = 1.20 m in the artery frame of S1 | DECISION (`src/core/xr.js:27` `SEATED_EYE_HEIGHT`; S1 B.2 takes the same value as binding) |
+| Eye-buffer density e | Pixels per degree of the image the browser renders for one eye; the unit `PERF_BUDGET.md` sizes canvases in | e = 18.3 px per degree (ASSUMED: 20 x 1680 / 1832; replaced by the read-out value `views.list[0].viewport`) | `PERF_BUDGET.md` part C note 1; R3 Q1 (an inference there) |
 | Seat-forward | The -Z axis of the seat frame through E | - | - |
 | Elevation, yaw | Angles seen from E. Elevation: 0 = horizontal, negative = below the eye line. Yaw: 0 = seat-forward | degrees | - |
 | Default view | Looking along seat-forward from E with the headset's field of view | 96 x 90 degrees | MAKER (R4 CL-38) |
@@ -79,14 +90,19 @@ where no R4 rule fixes a bound it is EXTRAPOLATION, to be confirmed by DC-UI-03.
 
 | Zone | Yaw | Elevation | Holds | Centre height / horizontal distance from E |
 |---|---|---|---|---|
-| W world window | at least -21 to +21 degrees | -3 to +17 degrees | The task in the world. No panel, label or control here during a task step | - |
-| P panel zone, caption (task step) | -21 to +21 | -3.5 to -12.5 (9 degrees high; centre -8) | One caption panel, 0.96 x 0.20 m | 1.03 m / 1.24 m |
-| P panel zone, full panel (read step) | -21 to +21 | +9.5 to -12.5 (22 degrees high; centre -1.5; bottom edge where the caption's is) | One full reading panel, 0.96 x 0.49 m | 1.17 m / 1.25 m |
-| S instrument slots, left and right | 22 to 30 on each side | -3.5 to -12.5 | At most one instrument per slot: dial, scan plate, gauge (8 x 9 degrees) | 1.03 m / 1.24 m |
-| L label strip | -21 to +21 | -13.5 to -18 (4.5 degrees high) | Label strip and progress pips (part D) | 0.86 m / 1.20 m |
+| W world window | at least -21 to +21 degrees | -3 to +17 degrees | The task in the world; at most 2 callouts (UI-46). No panel and no control here during a task step | - |
+| P panel zone, caption (task step) | -21 to +21 | -3.5 to -12.5 (9 degrees high; centre -8) | One caption panel, 0.96 x 0.20 m (9.15 degrees) | 1.03 m / 1.24 m |
+| P panel zone, full panel (read step) | -21 to +21 | +9.5 to -12.5 (22 degrees high; centre -1.5; bottom edge where the caption's is) | One full reading panel, 0.96 x 0.48 m (21.7 degrees: the 1024 x 512 canvas of UI-38), in one of the layouts of C.2a | 1.17 m / 1.25 m |
+| S instrument slots, left and right | 22 to 30 on each side | -3.5 to -12.5 | At most one instrument per slot (8 x 9 degrees). CONTROL slot, on the side of the writing hand (UI-60): what is pressed or held (a dial, a hold button). READ-OUT slot, on the other side: what is looked at (scan plate, small map, gauge, a small screen of UI-31). Drawn marks and digits only, no words (UI-43) | 1.03 m / 1.24 m |
+| M monitor (added 2026-12-03) | 22 to 30, on the side of the read-out slot | +6 to -2.5 (8.5 degrees high; centre +1.75) | The patient monitor and nothing else (UI-44). Never a target; no words, no digits | 1.24 m / 1.25 m |
+| L label strip | -21 to +21 | -13.5 to -18 (4.5 degrees high) | The label strip: one row of four values, one row for one note (UI-52) | 0.86 m / 1.20 m |
+| F progress flank (added 2026-12-03) | 22 to 30, on the right for every student | -13.5 to -18 | Progress pips and the state line (UI-53, UI-54). Never a target; digits only. The same area on the left stays empty | 0.86 m / 1.20 m |
 | C control bar | -24 to +24; the teacher mark at -28.5 to -25.5 | -19.25 to -23.75 (4.5 degrees high) | "Back to menu", "Calm view", "Skip step"; the teacher mark (part D) | 0.74 m / 1.16 m |
 
 Heights are 1.20 + 1.25 sin(elevation); they move with E (UI-02). Gaps between zones are 1 degree or more (RU-11).
+Why the flank and the monitor zone exist: the arithmetic of C.2a showed that four values, a note AND the pips do not fit the
+42 x 4.5 degrees of zone L at a legible size (the pips moved out), and the lesson needs one instrument that never changes
+place (J.8, `[CONFLICT UI-46]`). Both lie beyond 21 degrees of yaw, where text is not allowed (UI-43): they carry none.
 
 ---
 
@@ -119,12 +135,14 @@ front of a stationary wall and a static haze. Nothing ever moves, turns or scale
 | UI-08 | World fade (dial steps, scale changes, scene changes inside the lesson): the world outside the glass ramps to the haze colour, the swap happens, the world ramps back. The cockpit, the reading panel, the label strip and the control bar stay visible and still throughout; a calm-view press during the fade is obeyed at once | out 0.25-0.5 s; hold at full haze 0.1-1.0 s (as long as the swap needs); in 0.25-0.5 s; no cut | 0.5 s: RC-10. Lower bound and hold: EXTRAPOLATION (a ramp, not a step, keeps UI-84) | `audit:fade-timing` (ramp lengths from the fade uniform); `audit:fade-rest-frame` (`Cockpit_*` and `UI_*` matrices and visibility unchanged during the fade); DC-UI-05 | A hold longer than 1.0 s shows a still "one moment" line on the panel; never a frozen frame |
 | UI-09 | Full fade (session start, recentre, system `reset`, tracking loss): everything goes to the haze colour; this is the only time the seat frame may be placed (UI-01, UI-02) | out <= 0.5 s (0 on `reset` and tracking loss: the veil is put up in one frame); in 0.25-0.5 s | DECISION; numbers as UI-08 | `audit:fade-timing`; `audit:rig-static` | - |
 | UI-10 | A change of world scale, of the scene root, or of which scene is visible happens only in frames where the world fade (or the calm-view glass, UI-13) is complete | fade = 1 in the frame of the swap | DECISION (makes RC-10 checkable) | `audit:swap-under-fade` | Does not ship |
-| UI-11 | The magnification dial descent (SCENES S0-06): five marks, four presses, never a flight. Each press is one world fade (UI-08) to a STILL, world-locked picture; nothing outside moves at any mark; the next press is locked until the fade has finished and the picture has been seen. Any zoom animation between marks plays on the dial's own face or a cockpit screen | 4 fades; lock-out after fade-in >= 1.0 s (so four presses take >= 8 s); zoom animation area <= 15 degrees wide; big scale read-out (UI-52) shown >= 2 s; nothing nearer than 0.75 m; a flat backdrop, if used, >= 5 m away | DECISION on RC-01 / RC-10. Lock-out, 2 s, 5 m: EXTRAPOLATION | `audit:dial-lockout` (driver presses the dial 10 times in 1 s: exactly one step is taken); `audit:swap-under-fade`; `audit:background-static` at every mark; DC-UI-05 | Fewer marks; never a faster or animated descent |
+| UI-11 | The magnification dial descent (SCENES S0-06): five marks, four presses, never a flight. Each press is one world fade (UI-08) to a STILL, world-locked picture; nothing outside moves at any mark; the next press is locked until the fade has finished and the picture has been seen. Any zoom animation between marks plays on the dial's own face or a cockpit screen | 4 fades; lock-out after fade-in >= 1.0 s (so four presses take >= 8 s); zoom animation area <= 15 degrees wide (UI-31); the new scale is line 1 of the caption at BIG size and stays until the next press (UI-52; no text leaves on a timer, UI-48); nothing nearer than 0.75 m; a flat backdrop, if used, >= 5 m away | DECISION on RC-01 / RC-10. Lock-out, 2 s, 5 m: EXTRAPOLATION | `audit:dial-lockout` (driver presses the dial 10 times in 1 s: exactly one step is taken); `audit:swap-under-fade`; `audit:background-static` at every mark; DC-UI-05 | Fewer marks; never a faster or animated descent |
 | UI-12 | The camera is never rotated, rolled, shaken or offset by the app; nothing with content is attached to the head (no HUD, no head-locked status strip, no head-locked vignette). The only head-attached object is the featureless veil of the full fade; dev read-outs exist only behind a dev URL parameter | 0 head-locked objects with content | ADULTS for the direction (CL-10); MAKER (CL-46 discourages head-locked HUDs); DECISION for "no status strip" (the cockpit-locked label strip does that job, and the view edge is where foveation is coarsest, R3 CL-27) | `audit:no-head-locked` (no visible descendant of the XR camera other than the veil, without dev parameters) | Does not ship |
 | RC-11 | R4, unchanged. During the age clock the flow does not speed up with the clock; a growing surface moves slowly and keeps its distance | flow rate unchanged (SCENES: flow replaced by still haze); surface <= 5 deg/s; never nearer than 1.5 m | EXTRAPOLATION (no study of time-lapse surroundings exists) | `audit:surface-speed` (lesion vertices sampled through the time-lapse, angular speed from eye heights 1.10 / 1.20 / 1.35 m); DC-R4-03 | The growth is shown on the cross-section map only |
 | RC-15 | R4, unchanged. Nothing startles: no object moves fast towards the face, no sudden loud sound; the rupture is side-on, at a distance, announced | rupture >= 3 m away; cue >= 2 s before | MAKER and child-safety guidance (CL-25, CL-61); numbers EXTRAPOLATION | `audit:rupture-distance` (distance and bearing of `Artery_*` cap from E; cue-to-event time in the driver log); review; pilot | The diagram version (SCENES S3-91) |
 | UI-13 | The calm view and the calm pauses "close the shutters" by making the cockpit glass opaque with a fade. No slat, door or wipe sweeps across the view | fade <= 0.5 s; 0 moving edges | DECISION; reason: an edge sweeping the whole view is large-field motion (direction: CL-06, CL-70, ADULTS). EXTRAPOLATION | `audit:calm-stillness` (part B) | - |
 | UI-14 | Panels, instruments, callouts and highlights appear and disappear in place by an opacity fade; they never slide, fly in, grow from a point, or follow the head | fade 0.15-0.3 s | DECISION (RC-01 applied to UI); numbers EXTRAPOLATION | `audit:ui-static` (matrix of every `UI_*` object constant while visible) | - |
+| UI-15 | Added 2026-12-03. Station of the seat in the artery (settles S1 O-01 and the difference between S1 and the art bible). Composition "wall as floor": the floor of the seat frame lies ON the wall surface and nothing flows beneath the seat; E is therefore 1.20 m from the wall for every student (UI-02 puts the eyes at E whatever the real eye height); seat-forward runs along the wall, across the stream; the stream crosses the view in one direction, the same in every artery scene. The stationary wall fills the lower view and rises ahead, behind the cells | y_eye = 1.20 m (tolerance +0.10 m, -0); seat-forward 90 degrees from the flow axis (RC-09 allows 60-120); the forward line of sight meets the wall 8.4 m ahead (sqrt(30^2 - 28.8^2), COMPUTED; S1 B.2 gives 8.5 from the approximation sqrt(2 x 30 x 1.2)) | DECISION. Reasons: (1) the wall is in view below and ahead, which is what RC-02 and RC-03 ask for; with the wall behind the seat only the haze would stand behind the cells; (2) lower speeds in the central view (A.3, Table 2); (3) a higher eye puts the student into faster blood: at 1.70 m the near angular speeds are 15 to 40 % higher and the slowest factor that meets RC-05 looking up rises from 3,210 to 3,680 (S1 table B.2a; A.3, Table 3) | `audit:seat-station` (distance from E to the nearest point of `Artery_Wall*` between 1.20 and 1.30 m in every artery scene state; seat-forward 85-95 degrees from the flow axis; the sign of the flow the same in all scenes); `audit:flow-angular-speed`; DC-R4-01 | The eye may sit higher than 1.30 m only after A.3 has been recomputed for that height and DC-R4-01 has been run at it |
+| UI-16 | Added 2026-12-03. A narrowing at the station. Near-wall speeds at the seat are multiplied by the local shear factor (R0 / R_local)^3 (S1 C.7). In Scenes 2 and 3 the seat stands at the upstream shoulder of the deposit. A step that needs a station inside a narrowing slows the flow for that step by at least the same factor, changes it only under a world fade, and the label strip shows the factor in force (UI-52) | local diameter reduction at the station <= 10 % (factor <= 1.37); inside the lesson's 29 % narrowing the factor is 2.83; K for such a step >= 5,000 x 2.83 = 14,150 | COMPUTED from S1 C.7 (its design rule C-08, taken over here as binding); the limits it protects are RC-05 and RC-06 (EXTRAPOLATION) | `audit:seat-station` (lumen radius at the station >= 0.90 R0, or the K of the step raised by the factor); `audit:flow-angular-speed` in every scene state with flow (it measures, so it needs no factor); DC-R4-01, row "shoulder" | The view of that step moves to the cross-section map or a figure page (UI-31) |
 
 ### A.2 What may move in the view, and how fast
 
@@ -146,6 +164,21 @@ AGENTS.md says "fast-moving content stays in the periphery or behind the cockpit
 fast anywhere; between 20 and 30 deg/s only outside the central view; anything faster only hazed or on a cockpit screen. The
 periphery is also where fixed foveation is coarsest (R3 CL-27), so fine, bright, moving detail there will shimmer: keep
 peripheral content low in contrast.
+
+The flow hull (answer to S1 O-05; a working assumption until the cockpit is designed, J.7). S1 E.7 treats the cockpit as a
+solid bump on the wall on which the blood stands still, so that cells glide over the seat and the nearest cells are the
+slowest. This document accepts the rule and sets what the hull must do; its formula stays with S1.
+
+- It is closed down to the wall: nothing flows beneath the seat (UI-15; S1 ruling C-07).
+- It encloses the keep-out sphere of RC-09: its top is 1.95 m above the wall (1.20 + 0.75). The fade of UI-07 stays as the
+  backstop for a head that moves.
+- Along the stream its slope is at most 0.5 (S1), so no cell's path tilts by more than 27 degrees.
+- ACROSS the stream it is narrow: a ridge along the flow, not a round hill. At eye height it ends within 1.0 m of the eye
+  line, so that cells pass at eye level in the world window from 1.0 m outwards. A round hill with a slope of 0.5 on every
+  side (the default of S1 E.7) is 1.20 m high as far as 2.6 to 3.5 m from its centre (COMPUTED for the two cosine shapes its
+  one-line formula allows), so it would lift every lane ahead of the seat above eye level out to that distance and empty
+  the middle of the world window, where the scan tasks are. Whether the lift rule of S1 accepts a ridge is S1's to confirm.
+- It is a rule of the flow, not a drawn object. No verdict of A.3 counts its benefit.
 
 ### A.3 The slow-motion factor: predicted speeds and the table DC-R4-01 fills in
 

@@ -1,8 +1,9 @@
 # SOUND LIST - every sound of the lesson, how it is made, when it plays (owner: sound-designer)
 
-Status: DRAFT for GATE 1 - written 2026-12-03; Revised 2026-12-03 after FACTS F-162..166 and SCENES part I; reviews
-pending (qa-verifier; biomedical-content-expert for everything a student hears; quest-render-engineer for cost;
-xr-interaction-engineer for comfort; lesson-designer for the step keys).
+Status: DRAFT for GATE 1 - written 2026-12-03; Revised 2026-12-03 after FACTS F-162..166 and SCENES part I; revised
+again the same day after the refute check R10 (B.2 timing, three sentences of A.3); reviews pending (qa-verifier;
+biomedical-content-expert for everything a student hears; quest-render-engineer for cost; xr-interaction-engineer for
+comfort; lesson-designer for the step keys).
 Status of this file: parts done: A, B, C, D, E, F, G, H - complete; the revision after the rulings is applied to every
 part; not yet reviewed. (Started 2026-12-03 13:45 +0800; revised the same day.)
 
@@ -14,7 +15,10 @@ What it is not: a source of facts. No heart rate, duration of a real event or me
 sound depends on one, the text says `[FACT: FN-xx ...]` with the need ids of SCENES part H.4, or cites the FACTS row
 (`F-xxx`) whose ruling it applies. The four needs this document raised as FN-A1 to FN-A4 are FN-47 to FN-50 in SCENES
 H.4 and are answered by FACTS rows F-162 to F-166 (part H.3). Those rows are the expert's own research without a second
-check; the refute check `docs/research/R10-sound-facts-refute-check.md` was not finished when this revision was written.
+check; the refute check `docs/research/R10-sound-facts-refute-check.md` (d134dab, fact-checked; its own limit: pages
+read through a fetch tool, not by a person) corrected one number and three sentences, and those corrections are applied
+here. The final student wording of the honesty line is the facts owner's and is cited as
+`[FACT: F-166, wording per FACTS]`, not written out.
 
 Status of every number in this document: a design starting value chosen by the sound-designer, unmeasured. Frequencies,
 envelope times and levels are tuned by ear on the headset (part H.1). Nothing here is verified.
@@ -34,9 +38,10 @@ What the revision changed, in short (cue ids and their number, 63, are unchanged
   worded gauge tag of the first draft is withdrawn (A.3).
 - The heartbeat is silent, and the needle still, in every calm state (SCENES rule 4, G-28). State QUIET is retired
   (B.2, C.9, with the sound-designer's position and one reservation).
-- The double beat has a sourced spacing (second sound 280 ms after the first, F-162); its timbre stays a design choice
+- The double beat has a sourced spacing (second sound 320 ms after the first, F-162 as corrected by R10); its timbre
+  stays a design choice
   about which nothing is said (F-163). One steady rate is a labelled simplification (F-164). No murmur; the bed follows
-  the channel bar only on three conditions (F-165). The honesty sentence has the approved wording of F-166.
+  the channel bar only on three conditions (F-165). The honesty sentence is the one FACTS words under F-166.
 - The step map B.3 follows the revised steps; C.8 follows the menu and the presets `sound` and `beat`; D.6 is compared
   with the performance budget; the closed questions of H.2 are marked closed and five new ones are added.
 
@@ -73,7 +78,7 @@ the sound off.
 4. Sound never suggests that the student moves. No Doppler-like glide, no source that sweeps past the head, no
    whoosh during a scale change (RC-01, RC-10: a fade is a fade in sound too).
 5. No water-surface sounds. An artery holds no air and no free surface: no bubbling, dripping, splashing or gurgling.
-   No one can listen from inside an artery (F-166); the bed is a designed stand-in, the flow bar of the monitor made
+   The student sits where no person can listen (F-166); the bed is a designed stand-in, the flow bar of the monitor made
    audible, and is declared as such (A.3). For the same reason a narrowing makes no sound of its own (F-165, B.12).
 
 ### A.3 Honesty statement: what the heartbeat sound stands for
@@ -93,7 +98,7 @@ What the sound is not (FACTS rulings, applied throughout this document):
   Simplification 27). The timbre of the two thumps is the designer's choice; no text says which of the two real heart
   sounds is longer, lower or louder (F-163: unverifiable).
 - Not a statement about patients. One steady rate through the blockage, the treatment and the reopening is a labelled
-  simplification of the lesson (F-164, Simplification 26): in a real heart attack the pulse can be fast or uneven.
+  simplification of the lesson (F-164, Simplification 26): in a real heart attack the pulse can be fast, slow or uneven.
 
 How the design makes that audible and visible, not only written:
 
@@ -123,7 +128,7 @@ biomedical review; each text must fit the budget of SCENES rule 5):
 | Slow-motion caption of S1-01 (2 lines; the text of SCENES S1-01) | "Slowed `[FACT: FN-05]` times: now you can follow a cell. The monitor still beats at real speed." | From the "slow motion" mark of S1-01 | SCENES I.3: this caption is the two-clocks statement (the label strip's fields hold 20 characters) |
 | Time field of the label strip | The name of the time mode: stopped, real speed, slow motion and its factor, time-lapse, replay | Scenes 1 to 4, and Scene 0 from S0-06 | SCENES rule 9; it takes the place of every worded gauge tag |
 | The monitor, without words | The needle beats when the heartbeat sounds and is still when it is silent. The flow bar swells after each beat during the real-speed seconds of S1-01: the unworded form of "the rush comes after the double beat" | S0-04 to the end | Rulings on SQ-18 and SQ-19 |
-| Simplification pages of the medic's log (S5-04) | "No one can listen from inside an artery. Every sound here is made by the computer; none was recorded in a body." | S5-04 | F-166, Simplification 27; SCENES FN-50 |
+| Simplification pages of the medic's log (S5-04) | `[FACT: F-166, wording per FACTS]`: the honesty line. Its content: no person can listen from where the student sits; every sound here is made by the computer and none was recorded in a body. The first sentence must be true of a person and not of instruments (R10: sound has been recorded inside the heart and the largest arteries); the facts owner chooses the final words | S5-04 | F-166 after R10, Simplification 27; SCENES FN-50 |
 | The distant-core surge, if it is kept (Q-14) | "Far stream: pulse shown as a symbol, not at the slowed speed" can no longer be a tag; it needs a caption or a strip note | Only with that surge | Open: SQ-05 |
 | Teacher guide, sound paragraph | The sentences listed below | Printed | F-162, F-164, F-165, F-166 |
 
@@ -138,9 +143,17 @@ Teacher guide, sound paragraph. Approved sentences, word for word from the FACTS
   seconds of S1-01. The words "in this artery" are required. This is the line that SQ-18 keeps off the caption.)
 - "During a heart attack the heart usually keeps beating. Part of its muscle is getting no oxygen." (F-164; "usually"
   is required in this general sentence.)
-- "In a real heart attack the pulse can be fast or uneven and dangerous rhythm problems can occur; the lesson keeps one
-  steady beat." (F-164, Simplification 26)
-- "Narrowed heart arteries are not heard with a stethoscope." (F-165)
+- "In a real heart attack the pulse can be fast, slow or uneven and dangerous rhythm problems can occur; the lesson
+  keeps one steady beat." (F-164 with the word "slow" added by R10; Simplification 26)
+- "As a rule a narrowed heart artery cannot be heard with a stethoscope; a murmur from one is a rarity and not a sign
+  doctors rely on." (F-165 as corrected by R10: the absolute "are not heard" of the first ruling is false)
+- "Doctors have recorded sounds inside the heart and the largest arteries with microphones on catheters; the sounds of
+  this lesson are not such recordings." (F-166 as corrected by R10; none was found inside a coronary artery, and that is
+  not turned into "none exists")
+
+R10 also asks for two refinements of the first sentence of this list ("smoothly flowing" for "freely flowing"; the list
+of what a doctor hears with a stethoscope is incomplete). They are the facts owner's to word: the guide takes that
+sentence from FACTS as it then stands.
 
 Sentences of the sound-designer for the same paragraph (about the lesson, not about the body; they still pass the
 biomedical review like every text): "The heartbeat is the sound of the patient monitor and plays at real speed. In
@@ -157,8 +170,8 @@ Never said or shown, anywhere (panel, caption, narration, teacher guide, present
 | Which heart sound is louder, longer or lower | F-163 |
 | "the heart always keeps beating"; "the heart stops" as a description of a heart attack; that the rate "is unchanged", as if it had been measured | F-164 |
 | That the heartbeat after the reopening (state BACK, B.2) is a change in the heart: it is sound design and is described in no text | F-164, ruling 5 |
-| "you can hear the narrowing", in any form | F-165 |
-| "nobody can hear blood" without "from inside an artery"; "no such recording exists" | F-166 |
+| "you can hear the narrowing", in any form; and, the other way, "narrowed heart arteries are not heard" as an absolute (it is "as a rule") | F-165, R10 |
+| "nobody can hear blood" without "from inside an artery"; "no such recording exists"; that no sound was ever recorded inside a body (it has been, with catheter microphones, in the heart and the largest arteries) | F-166, R10 |
 
 One disagreement between two owners, reported and not settled here (SQ-23): FACTS Simplification 26 and ruling 3 of
 F-164 name an on-screen gauge tag, "Heartbeat: real speed", as the label of the steady-rate simplification; SCENES I.3
@@ -204,7 +217,7 @@ watching (the concept's Scene 1 sentence; R2 Q11 and FACTS mark it as not true a
 | SND-AMB-ROOM | [0 1 2 3 4 5 C] every step; the main layer in Scene 0, the calm pauses, the calm view, Scenes 4 and 5 | Starts 0.3 s after the VR-button gesture with a 1.5 s fade-in; runs while the session is visible; stops with SND-SYS-OFF | bed | noise -> low-pass 350 Hz (12 dB per octave) -> gain. No tone, no modulation | HL, two decorrelated channels | -10 in the rooms and the calm view; -20 under the artery bed | continuous | "The sound is on and the cockpit is a quiet place." Makes a designed silence read as silence, not as a broken headset. In the calm states, where the heartbeat rests (G-28), it is the only sustained sound | Must be inaudible from a headset lying on a desk (DC-SND-04). If the small speakers do not reproduce it, raise the cut-off towards 500 Hz, not the level | S J |
 | SND-HRT-BEAT | [0 1 2 3 4 5] from page 1 of S0-04 (or from the start of S0-06 on routes without S0-04) to "finish" in S5-04; silent in every calm state (G-28); states in B.2 | The beat clock (D.3). Starts with a fade-in over three beats when the patient monitor appears; stops only by a state change of B.2, each with a fade of at least 0.3 s; comes back from a calm state with the same three-beat fade-in | loop | Double thump per beat, recipe in B.2 | CK(`Cockpit_Monitor`) in every state but one: HL during the "real speed" seconds of S1-01 (B.2). Never on the heart model, which is still and does not beat (ruling on SQ-01) | -12 to +2 by state (B.2); never ducked by cues; ducked -6 by narration | one double thump per beat at `[FACT: FN-45]` (F-040) | The sound of the monitor needle: the patient is alive and his heart keeps beating; in Scene 3 it beats on over a silent artery. That it keeps ONE steady rate through the whole lesson is a labelled simplification of the lesson, not a statement about patients (F-164, Simplification 26). It is the lesson's second, real-speed time base (A.3) | Low and soft; no tempo change, no irregular beat, no stop, no flat line (B.2; F-164). A student can switch the heartbeat sound off and keep the monitor: "monitor only" (C.8). The calm view is free of it (C.9) | S J |
 | SND-BED-NEAR | [1 2 3 4] from the "real speed" mark of S1-01; every step where blood flows past the seat; again from S4-06 | Driven by four parameters set by the step state (B.3): `flow` 0-1 (= the flow bar of the monitor), `lumen` 1-0.3 (= the channel bar of the Scene 2 map; allowed only on the three conditions of F-165, below this table), `muffle` 0 or 1, `warm` 0 or 1. Every change is a ramp of at least 0.4 s | bed | noise (pink-weighted) -> low-pass, cut-off 140 Hz at `flow` 0.1 rising to 420 Hz at `flow` 1, Q 0.7 -> high-pass 40 Hz, rising to 120 Hz as `lumen` falls (the band narrows with the channel bar; no resonance, no tone, and the level does not rise) -> gain = `flow` to the power 1.5. Two slow modulators (0.11 Hz and 0.27 Hz, +/-8 % of the cut-off) give liquid movement without a rhythm. `muffle` multiplies the cut-off by 0.6. `warm` adds a pad: two sines a major third apart near 200 and 250 Hz, low-passed, 2 s attack, held 8 s, then faded | HL in Scenes 1-3 (the seat is inside the stream). WA(`Artery_Model_S4`, about 1 m) in Scene 4 (the seat is in a room) | 0 = REF at `flow` 1. Reading duck -6 while a prediction or recap panel is up. Narration duck -9 | continuous | The flow bar of the monitor in sound: steady = steady supply, thinner = less, silent = blocked, back = reopened. A stand-in made by the computer, not the sound of blood (F-166). It makes no statement about a narrowing (F-165) | The slow modulators are sound only; nothing that is seen moves with them (RC-08 is about what is seen; no study of slow sound swells was found, R4 Q10 item 3, so the depth is kept small) | S J |
-| SND-BED-FAR | [1] the "real speed" seconds of S1-01 (at most 3 s at full level). Optional in the slow-motion steps of Scenes 1 and 3, only if the visible distant-core surge of Q-14 is kept after DC-R4-04 | The beat clock: one swell per beat, beginning after the second heart sound. The second sound starts 280 ms into the beat (F-162); the swell starts about 350 ms into it (a design value inside that ruling) and has fallen to its floor before the next beat. Depth parameter `pulse` 0-1 | bed (pulsed) | noise -> band-pass centred 450 Hz, Q 0.8 -> gain envelope per beat: A 120 ms, then falling to its floor over the relaxation part of the beat. The envelope shape is taken from the flow waveform of `src/sim` when it exists | HL and wide at real speed. If kept at slow motion: fixed front-centre, low-passed at 500 Hz, so it is heard as far away | Real speed: swell peak +4, floor -6. Slow motion: off by default; if kept, -10 with a swell of at most 2 dB | at most 3 s at full level, then 6 dB lower until the dial moves on (B.4, SND-TIME-START) | In this artery the rush comes while the heart relaxes, after the double beat (F-162, F-045): the one moment where the small screen, the monitor and the sound share one time base. Its seen twin is the flow bar of the monitor, which swells after each beat in these seconds; no caption says it (ruling on SQ-18), the teacher guide does (A.3) | Enters over 0.4 s, never as a burst. It ends when the dial goes on to "slow motion" | S J |
+| SND-BED-FAR | [1] the "real speed" seconds of S1-01 (at most 3 s at full level). Optional in the slow-motion steps of Scenes 1 and 3, only if the visible distant-core surge of Q-14 is kept after DC-R4-04 | The beat clock: one swell per beat, beginning after the second heart sound. The second sound starts 320 ms into the beat (F-162 as corrected by R10); the swell starts about 390 ms into it, when the second thump has ended (a design value inside that ruling), and is back at its floor before the next beat. It rises from a lower, continuing level and never from silence: flow in this artery does not stop while the heart contracts (F-045; R10). Depth parameter `pulse` 0-1 | bed (pulsed) | noise -> band-pass centred 450 Hz, Q 0.8 -> gain envelope per beat: A 120 ms, then falling to its floor over the relaxation part of the beat. The envelope shape is taken from the flow waveform of `src/sim` when it exists | HL and wide at real speed. If kept at slow motion: fixed front-centre, low-passed at 500 Hz, so it is heard as far away | Real speed: swell peak +4, floor -6; the floor is audible for the whole of the real-speed seconds, and SND-BED-NEAR at `flow` 1 sounds under it. Slow motion: off by default; if kept, -10 with a swell of at most 2 dB | at most 3 s at full level, then 6 dB lower until the dial moves on (B.4, SND-TIME-START) | In this artery the rush comes while the heart relaxes, after the double beat (F-162, F-045): the one moment where the small screen, the monitor and the sound share one time base. Its seen twin is the flow bar of the monitor, which swells after each beat in these seconds, from a lower level and never from empty; no caption says it (ruling on SQ-18), the teacher guide does (A.3) | Enters over 0.4 s, never as a burst. It ends when the dial goes on to "slow motion" | S J |
 
 The three conditions on `lumen` (F-165; this closes SQ-06). The bed may follow the channel bar of the map only while
 all three hold:
@@ -231,11 +244,14 @@ Recipe (the first heart sound is called "lub" here, the second "dub"):
 - Skin: noise -> band-pass (240 Hz for lub, 320 Hz for dub, Q 1.2), same envelope, 8 dB below the tone. It takes the
   electronic edge off the sines.
 - Sum -> "chest" low-pass (240-400 Hz by state) -> level -> place.
-- Timing inside the beat (F-162, a ruling inside the sourced timing): the lub starts at 0 ms, the dub at 280 ms
-  (allowed 270-300 ms), then nothing until the end of the beat (857 ms at the rate of F-040). The first draft left the
-  spacing open; 280 ms is now the value. The lub has ended by about 110 ms and the dub by about 350 ms, so the two are
-  heard as two sounds and the pause after them is about twice as long as the gap between them.
-- Character (F-163): which of the two real heart sounds is longer, lower or louder is unverifiable in FACTS. The
+- Timing inside the beat (F-162 as corrected by the refute check R10): the lub starts at 0 ms, the dub at 320 ms
+  (allowed 280-340 ms), then nothing until the end of the beat (857 ms at the rate of F-040). The first ruling gave
+  280 ms, which was the textbook length of the contraction and not a measured gap between the sounds; R10 reports a
+  measured mean of 313 to 327 ms at this rate in 1,969 healthy adults. The lub has ended by about 110 ms and the dub by
+  about 390 ms, so the two are heard as two sounds, and the pause after the second (537 ms) is one and a half to two
+  times as long as the gap between them.
+- Character (F-163; R10 confirms the classification: the sources read disagree): which of the two real heart sounds
+  is longer, lower or louder is unverifiable in FACTS. The
   timbre above (second thump shorter, slightly higher, 4 dB quieter) stays as a design choice that makes a
   recognisable double beat and claims nothing; no panel, narration or teacher-guide sentence describes it. A statement
   becomes possible only by the unlock of F-163 (a textbook read by a person, or the physician reviewer listening to
@@ -244,7 +260,7 @@ Recipe (the first heart sound is called "lub" here, the second "dub"):
 - Cost: about 16 parameter events per beat, written one to two beats ahead; no node is created per beat (D.3).
 
 How the beat maps to the monitor: the needle and the sound read the same beat clock (D.3). The needle makes one
-excursion per beat with the same two-part shape (0 ms and 280 ms); it is drawn at the time the sound actually leaves
+excursion per beat with the same two-part shape (0 ms and 320 ms); it is drawn at the time the sound actually leaves
 the speaker (clock time plus the output latency of the audio context, D.4). One beat on the monitor = one double
 thump, nothing else: the monitor has no scale of "beats per window second". The flow bar reads `flow`; during the
 real-speed seconds of S1-01 it also swells after each beat, from the same clock, with SND-BED-FAR. With the setting
@@ -436,11 +452,11 @@ where the step was. Rows follow the step table of SCENES revision 09930f1.
 |---|---|
 | Background music | Leaks from fifteen headsets, masks the teacher, tells the student what to feel, and would be the first downloaded file |
 | Alarm, monitor beep, flat-line tone, siren, ambulance | R4 Q11 and SCENES F.5 item 6: no alarm tone, no flat line. The call is an action, not an emergency sound effect |
-| A heartbeat that speeds up, stumbles or stops | The horror convention, and ruled out by F-164: each would be an unsourced claim about the patient and a fright cue. That a real pulse can be fast or uneven is said in the teacher guide only (A.3) |
+| A heartbeat that speeds up, stumbles or stops | The horror convention, and ruled out by F-164: each would be an unsourced claim about the patient and a fright cue. That a real pulse can be fast, slow or uneven is said in the teacher guide only (A.3) |
 | A whoosh or fly-through sound for the scale changes | The student is never flown (RC-01, RC-10); sound must not say otherwise |
 | Bubbles, drips, splashes, gurgles | No air and no free surface in an artery (A.2 rule 5) |
 | Wet or tearing sounds for the crack; a "gulp" for the swallow | No gore (AGENTS.md). Dry grains and a sine instead |
-| A murmur, whistle or hiss in the narrowed artery | Ruled out by F-165 at every degree of narrowing: a narrowed heart artery is not something a doctor hears in an ordinary examination, and a murmur would teach that narrowing announces itself. The bed only follows the channel bar, on the three conditions of B.1 |
+| A murmur, whistle or hiss in the narrowed artery | Ruled out by F-165 at every degree of narrowing: as a rule a narrowed heart artery is not heard in an ordinary examination (a murmur from one is a rarity and not a sign doctors rely on: R10), and a murmur would teach that narrowing announces itself. The bed only follows the channel bar, on the three conditions of B.1 |
 | A ticking clock or countdown for the muscle clock | SCENES F.5 item 6: no counter. The student turns the clock |
 | A continuous sound per cell | Thousands of cells: a busy soundscape, forbidden by the sound-designer brief |
 | Fanfare, applause, score sounds | The lesson has no points (SCENES part D) |
@@ -700,7 +716,7 @@ it starts. These figures are the limits of the performance budget's machine bloc
 - One clock for the heartbeat sound, the monitor needle, the swell of the flow bar at real speed and, later, the flow
   waveform of `src/sim/*` (R3 3b: one `uTravel` uniform accumulated on the CPU "stays in sync with the audio"). The
   clock is the audio context's own time: beat n starts at t0 + n x T, with T from `[FACT: FN-45]` (F-040), and inside
-  the beat the second sound is at 280 ms (F-162). The audio engine owns it and exports the phase; the monitor and the
+  the beat the second sound is at 320 ms (F-162 after R10). The audio engine owns it and exports the phase; the monitor and the
   simulation read it. Reason: sound cannot be re-timed without a glitch, a needle or a uniform can.
 - The phase used for drawing is extrapolated (PERF_BUDGET E.7, condition 5). `currentTime` advances in steps of one
   render quantum (128 samples, 2.7 ms at 48 kHz), so a needle drawn from it directly would stutter. Each frame the
@@ -1040,7 +1056,8 @@ than the first heartbeat.
 All unverified until a result arrives. "Needs" = what must exist first. Nearly all need the Phase 2 sound engine and
 three dev-only switches, inert without their URL parameter: a sound board (`?soundboard=1`: a panel that plays any cue
 or state by ray), `?hrtf=1`, and a stress mode (`?audiostress=1`); and four audio lines in the `?xrinfo=1` read-out
-(context state, sample rate, `baseLatency`, `outputLatency`) with `audioGraphMs` in its `boot` block (PERF_BUDGET E.7). Only the click of the existing DC-004 can be heard today.
+(context state, sample rate, `baseLatency`, `outputLatency`) with `audioGraphMs` in its `boot` block (PERF_BUDGET
+E.7). Only the click of the existing DC-004 can be heard today.
 
 | Id | Setup | What to do | What to listen or look for; pass | Report back | Needs |
 |---|---|---|---|---|---|
@@ -1076,7 +1093,7 @@ None is asked of the owner (D-008). Each default stands until GATE 1 or the name
 |---|---|---|---|---|
 | SQ-01 | Does the heartbeat already sound in the lobby? | Yes, from S0-04 | lesson-designer | CLOSED - SCENES I.3: yes, from page 1 of S0-04 (S0-06 on routes without it), anchored on the monitor and not on the heart model; S0-01 to S0-03 silent. Applied: A.3, B.1, B.2 (LIFE), B.3 |
 | SQ-02 | Does the heart rate or rhythm change during the blockage or after reopening? | No change anywhere | biomedical-content-expert | CLOSED - F-164: one steady rate as a labelled simplification (Simplification 26); no faster, slower, uneven or stopping beat. Applied: B.1, B.2, B.12 |
-| SQ-03 | Spacing and character of the two heart sounds | A placeholder | biomedical-content-expert | CLOSED for the design - F-162: second sound 280 ms after the first (270-300). F-163: the character is unverifiable, the timbre stays a design choice and is described nowhere. Applied: B.2. The unlock of F-163 stays with the expert |
+| SQ-03 | Spacing and character of the two heart sounds | A placeholder | biomedical-content-expert | CLOSED for the design - F-162 as corrected by R10: second sound 320 ms after the first (280-340). F-163: the character is unverifiable, the timbre stays a design choice and is described nowhere. Applied: B.2. The unlock of F-163 stays with the expert |
 | SQ-04 | The heartbeat during time-lapse and replay | Off during the age-dial runs, on during the replay, each with a gauge tag | lesson-designer, biomedical-content-expert | CLOSED - SCENES I.3: agreed, but without tags in words; the time field of the label strip names the mode. Applied: A.3, B.2, B.3. What is left is SQ-23 |
 | SQ-05 | A faint pulse in the far layer at slow motion | Off. It follows the decision on the visible distant-core surge (Q-14); its "symbol" statement can no longer be a gauge tag and needs a caption or a strip note | device DC-R4-04; lesson-designer for the place of the note | open |
 | SQ-06 | Should the narrowed channel be heard? | A slight narrowing of the bed with the channel gauge; no murmur | biomedical-content-expert | CLOSED - F-165: no murmur, whistle or hiss at any narrowing; `lumen` allowed on three conditions, else fixed at 1. Applied: B.1 (the three conditions), B.3, B.12, DC-SND-10 |
@@ -1096,8 +1113,8 @@ None is asked of the owner (D-008). Each default stands until GATE 1 or the name
 | SQ-20 | The slow-down glide of SND-TIME-SLOW is the one pitch glide tied to a change of the view | Keep; replace by a plain crossfade if it reads as falling | device DC-SND-10 | open |
 | SQ-21 | NEW. The heartbeat in the diagram version S3-91 and under the open menu. SCENES calls S3-91 "calm state throughout", but rule 4 and G-28 name only the calm view and the two pauses | Both are calm states for the sound: heartbeat silent, needle still; the heartbeat enters at S3-06 | lesson-designer | open |
 | SQ-22 | NEW. If the fallback of G-21 is taken (the monitor only in S0-04, S0-06, S1-01, S3-05 and S4-06), the heartbeat has no twin in every other step | By the rule of part F the heartbeat would then sound only in those five steps, and the thread of the lesson would be gone. A sound reason to keep the monitor at its fixed place. Second-best: a small beating mark that stays on the cockpit when the monitor is away | xr-interaction-engineer with lesson-designer (G-21) | open |
-| SQ-23 | NEW. FACTS Simplification 26 and ruling 3 of F-164 name a gauge tag "Heartbeat: real speed"; SCENES I.3 rules that instruments carry no words | No words on the monitor. "Real speed" is said by the slow-motion caption of S1-01, "the lesson keeps one steady beat" by the teacher guide; a line on the simplification pages of S5-04 if the expert asks for one | biomedical-content-expert with lesson-designer; the main session, because two files disagree | open |
-| SQ-24 | NEW. After the blockage (a calm view between S3-05 and S4-05, the pause C2-01, the diagram S3-91) a silent heartbeat and a still needle can be read as "his heart has stopped" | G-28 is kept. The pause is made unmistakable: the settle of SND-CALM-IN, the heartbeat fading with the picture, and a monitor drawn as paused, not as a live monitor with a flat needle (C.9) | lesson-designer, cell-lookdev-artist, xr-interaction-engineer; device DC-SND-14; pilot | open |
+| SQ-23 | NEW. FACTS Simplification 26 and ruling 3 of F-164 name a gauge tag "Heartbeat: real speed"; SCENES I.3 rules that instruments carry no words | No words on the monitor. "Real speed" is said by the slow-motion caption of S1-01, "the lesson keeps one steady beat" by the teacher guide; a line on the simplification pages of S5-04 if the expert asks for one | biomedical-content-expert with lesson-designer; the main session, because two files disagree | open - the facts owner rules on it with the R10 corrections; the ruling will stand in FACTS (F-164, Simplification 26) |
+| SQ-24 | NEW. After the blockage (a calm view between S3-05 and S4-05, the pause C2-01, the diagram S3-91) a silent heartbeat and a still needle can be read as "his heart has stopped" | G-28 is kept. The pause is made unmistakable: the settle of SND-CALM-IN, the heartbeat fading with the picture, and a monitor drawn as paused, not as a live monitor with a flat needle (C.9) | lesson-designer, cell-lookdev-artist, xr-interaction-engineer; device DC-SND-14; pilot | open - the facts owner rules on it; the ruling will stand in FACTS (F-164) |
 | SQ-25 | NEW. What sounds between the end of the 3 s of streaks in S1-01 and the dial step to "slow motion", if the student waits | Heartbeat and far layer keep their rhythm 6 dB lower; the flow bar goes on swelling after each beat; the small screen holds its still picture | lesson-designer (does the monitor go on beating there?); device DC-SND-10 | open |
 
 ### H.3 Fact needs
@@ -1126,15 +1143,16 @@ From SCENES part H.4, used by a sound:
 
 Needs raised by the sound design. They were FN-A1 to FN-A4 in the first draft; SCENES H.4 numbers them FN-47 to FN-50
 and FACTS answers them. Status of all five rows in FACTS: the expert's own research, no second check, human review
-pending; the refute check R10 was unfinished when this was written. If R10 changes a row, what follows here is the
-280 ms of B.2 or a sentence of A.3, nothing else.
+pending. The refute check R10 (fact-checked) found F-164 confirmed, F-162, F-165 and F-166 imprecise and F-163
+rightly unverifiable; its corrections are in the table below. FACTS itself is being updated by its owner: where this
+table and a later FACTS row differ, the FACTS row holds.
 
 | Need | FACTS rows | Ruling, as applied here | Applied in |
 |---|---|---|---|
-| FN-47 (was FN-A1): the two heart sounds, where each falls in the beat, and their character | F-162 (confirmed), F-163 (unverifiable) | First sound at 0 ms, second at 280 ms (270-300), then nothing to the end of the beat (857 ms at the rate of F-040); the rush of this artery comes after the second sound. Which sound is longer, lower or louder: not known, so the timbre is a design choice and nothing is said about it. "The sound of the blood" and "the sound of the heart muscle" are not allowed | B.2; SND-BED-FAR; A.3; D.3 |
-| FN-48 (was FN-A2): rate and rhythm during the blockage and after reopening; "the heart goes on beating" | F-164 (confirmed) | One steady rate throughout, as a labelled simplification (Simplification 26). "During a heart attack the heart usually keeps beating" may be said, with "usually"; "his heart keeps beating" about the invented patient needs none. Never: "always keeps beating", "the heart stops" as a description of a heart attack, a rate called "unchanged". State BACK is sound design and is described nowhere | B.1, B.2, B.8 (SND-S3-OCCLUDE), B.12, A.3, part G |
-| FN-49 (was FN-A3): does the narrowed channel make a sound | F-165 (confirmed) | No murmur, whistle or hiss at any degree of narrowing. `lumen` only on three conditions: a gauge made audible; noise-like, no tone; no text says or implies that the narrowing is heard. Otherwise `lumen` = 1 | B.1 (the three conditions), B.3 (S2-05, S2-06), B.12, DC-SND-10 |
-| FN-50 (was FN-A4): the honesty sentence for sound | F-166 (confirmed) | "No one can listen from inside an artery. Every sound here is made by the computer; none was recorded in a body." Never "nobody can hear blood" without "from inside an artery"; "no such recording exists" is not claimed. The guide may name stethoscope, blood-pressure cuff and ultrasound (Doppler) (Simplification 27) | A.2 rule 5, A.3 |
+| FN-47 (was FN-A1): the two heart sounds, where each falls in the beat, and their character | F-162 (imprecise per R10: corrected here), F-163 (unverifiable) | First sound at 0 ms, second at 320 ms (280-340; R10), then nothing to the end of the beat (857 ms at the rate of F-040): a pause one and a half to two times the gap. The rush of this artery comes after the second sound and rises from a lower, continuing flow, not from none. Which sound is longer, lower or louder: not known, so the timbre is a design choice and nothing is said about it. "The sound of the blood" and "the sound of the heart muscle" are not allowed | B.2; SND-BED-FAR; A.3; D.3 |
+| FN-48 (was FN-A2): rate and rhythm during the blockage and after reopening; "the heart goes on beating" | F-164 (confirmed) | One steady rate throughout, as a labelled simplification (Simplification 26). "During a heart attack the heart usually keeps beating" may be said, with "usually"; "his heart keeps beating" about the invented patient needs none. Never: "always keeps beating", "the heart stops" as a description of a heart attack, a rate called "unchanged". Teacher guide: the pulse "can be fast, slow or uneven" (R10). State BACK is sound design and is described nowhere | B.1, B.2, B.8 (SND-S3-OCCLUDE), B.12, A.3, part G |
+| FN-49 (was FN-A3): does the narrowed channel make a sound | F-165 (imprecise per R10: guide sentence corrected) | No murmur, whistle or hiss at any degree of narrowing. `lumen` only on three conditions: a gauge made audible; noise-like, no tone; no text says or implies that the narrowing is heard. Otherwise `lumen` = 1. Teacher guide: "As a rule a narrowed heart artery cannot be heard with a stethoscope; a murmur from one is a rarity and not a sign doctors rely on" (R10) | B.1 (the three conditions), B.3 (S2-05, S2-06), B.12, DC-SND-10 |
+| FN-50 (was FN-A4): the honesty sentence for sound | F-166 (imprecise per R10; being reworded) | `[FACT: F-166, wording per FACTS]` for the student line: every sound is made by the computer and none was recorded in a body, and its first sentence is true of a person, not of instruments. Never "nobody can hear blood" without "from inside an artery"; never "no such recording exists". Teacher guide adds the catheter-microphone sentence; it may name stethoscope, blood-pressure cuff and ultrasound (Doppler) (Simplification 27) | A.2 rule 5, A.3 |
 
 ### H.4 Sources and licences
 
@@ -1159,11 +1177,13 @@ No audio file is downloaded, bundled or proposed.
   paragraph in A.3; the review of every "teaches or signals" sentence in part B, since those are what a student is
   meant to understand from a sound.
 - hemodynamics-sim-engineer: the beat clock (D.3, SQ-11); the flow-bar value as the `flow` parameter; the waveform
-  shape for SND-BED-FAR, whose swell starts about 350 ms into the beat, after the second sound at 280 ms (F-162).
+  shape for SND-BED-FAR, whose swell starts about 390 ms into the beat, after the second sound at 320 ms, and rises
+  from a lower, continuing level (F-162 after R10; F-045).
 - xr-interaction-engineer: G-28 confirmed, with the two conditions and the reservation of C.9; SQ-22; the visibility
   events and the frame watchdog (D.5); the haptic twins proposed in F.1; SQ-17.
 - cell-lookdev-artist: the monitor's paused look (SQ-24): needle and flow bar at rest together, dimmed, the same in a
-  time-lapse run, when time is stopped and in a calm state; the swell of the flow bar after each beat at real speed.
+  time-lapse run, when time is stopped and in a calm state; the swell of the flow bar after each beat at real speed,
+  from a lower level and never from empty (R10).
 - quest-render-engineer: the six conditions of PERF_BUDGET E.7 are taken (D.6). Still asked: the order of cuts in E.7
   to follow D.6; `audioGraphMs` and four audio lines (context state, sample rate, `baseLatency`, `outputLatency`) in
   the read-out; the three dev switches of H.1.
