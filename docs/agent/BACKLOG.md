@@ -91,6 +91,7 @@ Source = the "Decisions needed from the owner" list of each fact-checked report 
 | H-19 | P1 | Phase 2: the patient monitor `Cockpit_Monitor` in zone M with LIVE and PAUSED drawings, driven by the audio engine's beat clock (UI-44, SOUND_LIST B.2) | xr-interaction-engineer, sound-designer | GATE 1 | todo |
 | H-20 | P1 | Phase 2: one session-state source with a watchdog in `src/core` (UI-96) that the audio engine and the calm view read | xr-interaction-engineer | GATE 1 | todo |
 | H-21 | P1 | Phase 2: the per-page hint ladder (UI-86) and an audit that checks it against SCRIPT's character counts; run `audit:text-fits` on SCRIPT rows before any string goes into code (UI-37 character set) | lesson-designer, qa-verifier | H-02 | todo |
+| H-22 | P1 | Owner request 2026-12-04 00:28 ("not now"): the Scene 0 heart looks fake; make it a realistic 3D heart - anatomical shape (ventricles, atria, great vessels, the left coronary artery and its front branch on the surface, fat along the grooves), wet muscle material per ART_BIBLE, readable at its 1.6 m distance, inside PERF_BUDGET. Options: (a) procedural high-detail mesh in src/bio built from reference anatomy, (b) a CC0 / openly licensed anatomical model with a licence row in docs/art/ASSETS.md and a biomedical check of its anatomy. Do after GATE 2 unless the owner says otherwise | cell-lookdev-artist, biomedical-content-expert | user (owner said later) | todo |
 
 ## Delivery
 
