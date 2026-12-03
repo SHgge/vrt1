@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 15:11 +0800 | HEAD at update: 636b7f8 (+ this commit) | Branch: dev
+Updated: 2026-12-03 15:12 +0800 | HEAD at update: de8c67a (+ this commit) | Branch: dev
 
 ## Now
 
@@ -18,8 +18,7 @@ with SendMessage. If none is running: relaunch the owner agent, tell it to CONTI
   apply docs/reviews/lesson-2026-12-03-UI_RULES.md (LD-01..26, five kept conflicts), PERF_BUDGET E.5, the S1 table.
 - cell-lookdev-artist: docs/art/ART_BIBLE.md NOT touched yet: apply docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md and
   docs/reviews/render-2026-12-03-ART_BIBLE.md.
-- hemodynamics-sim-engineer: S1 note revised (science review + R10 320 ms in); only its final check / hand-back is missing.
-- sound-designer: SOUND_LIST.md has R10 in; only its final check / hand-back is missing.
+- DONE since the resume: S1 note (de8c67a) and SOUND_LIST (1460b3e), both revised after the science review and R10.
 - quest-render-engineer, T-003 step 4: `?dev=sweep` (PERF_BUDGET G.2-G.4) NOT started on disk (src/dev/*, tools/*).
 
 ## Uncommitted work expected
