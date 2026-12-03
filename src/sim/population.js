@@ -58,6 +58,11 @@ import {
 import { FLOW_DIR, hullHeight, smooth01 } from './flow.js';
 import { HASH_GLSL, cellIdentity, unit } from './hash.js';
 import { KIND, buildLanes } from './lanes.js';
+import {
+	UI_KEEPOUT_GLSL,
+	uiKeepoutScale,
+	uiKeepoutUniformValues,
+} from './ui-keepout.js';
 
 const LEVELS = ['full', 'medium', 'low'];
 
@@ -217,7 +222,23 @@ export const flowUniforms = {
 	/** Hidden (0) or shown (1): calm view and fades set 0 by count, this
 	 *  only scales (kept for the scan copy). */
 	flowShow: { value: 1 },
+	/** UI keep-out cone (ui-keepout.js): sines of its bounds, on (1/0). */
+	flowUi: { value: new THREE.Vector4() },
+	/** UI keep-out radii (hidden, full), sine margin, design eye height. */
+	flowUi2: { value: new THREE.Vector4() },
 };
+/** CPU copies of the two UI keep-out uniforms (cellAt, audits). */
+const uiA = [0, 0, 0, 0];
+const uiB = [0, 0, 0, 0];
+{
+	const ui = uiKeepoutUniformValues();
+	for (let k = 0; k < 4; k++) {
+		uiA[k] = ui.a[k];
+		uiB[k] = ui.b[k];
+	}
+	flowUniforms.flowUi.value.fromArray(uiA);
+	flowUniforms.flowUi2.value.fromArray(uiB);
+}
 
 /**
  * Per-frame update: no allocation. `head` is the live head position in the
@@ -234,7 +255,17 @@ export function updateFlowUniforms(G, head) {
 }
 
 /** Build-time settings that every flow material reads from the uniforms. */
-export function configureFlow({ seed, hull, nearFade, shoulder } = {}) {
+export function configureFlow({
+	seed,
+	hull,
+	nearFade,
+	shoulder,
+	uiKeepout,
+} = {}) {
+	if (uiKeepout !== undefined) {
+		uiA[3] = uiKeepout ? 1 : 0;
+		flowUniforms.flowUi.value.w = uiA[3];
+	}
 	if (seed !== undefined) flowUniforms.flowLumen.value.w = seed & SEED_MASK;
 	if (hull !== undefined) flowUniforms.flowHull.value.z = hull ? 1 : 0;
 	if (nearFade !== undefined) flowUniforms.flowHead.value.w = nearFade ? 1 : 0;
@@ -252,6 +283,8 @@ uniform vec4 flowHull2;
 uniform vec4 flowLumen;
 uniform vec4 flowHead;
 uniform float flowShow;
+uniform vec4 flowUi;
+uniform vec4 flowUi2;
 attribute vec4 flowLane;
 attribute vec4 flowSlot;
 ${HASH_GLSL}
@@ -263,6 +296,7 @@ float flowRidge( float s, float a ) {
 	float a1 = flowHull.w + flowHull2.x * flowSmooth( absS / flowHull2.y );
 	return flowHull.x * along * ( 1.0 - flowSmooth( ( abs( a ) - a1 ) / flowHull2.z ) );
 }
+${UI_KEEPOUT_GLSL}
 float flowCreaseShare( float g ) {
 	return 0.5 * clamp( ( g - ${CREASE_SHEAR_START.toFixed(1)} ) / ${(CREASE_SHEAR_HALF - CREASE_SHEAR_START).toFixed(1)}, 0.0, 1.0 );
 }
@@ -274,6 +308,7 @@ export const FLOW_VERTEX_MAIN = /* glsl */ `
 	float flowScale;
 	float flowBend = 0.0;
 	float flowCreased = 0.0;
+	float flowUiFade = 1.0;
 	uint flowId;
 	{
 		float R = flowLumen.x;
@@ -372,7 +407,9 @@ export const FLOW_VERTEX_MAIN = /* glsl */ `
 			flowScale *= flowSmooth( ( dh - ${NEAR_FADE_END.toFixed(3)} ) / ${(NEAR_FADE_START - NEAR_FADE_END).toFixed(3)} );
 		}
 		#endif
-		flowScale *= flowShow;
+		// No cell in front of or through the UI plates (J.10 ruling 7).
+		flowUiFade = flowUiScale( flowPos, flowUi2.w );
+		flowScale *= flowUiFade * flowShow;
 	}
 `;
 
@@ -544,6 +581,7 @@ export function cellAt(group, i, G, settings, out, head) {
 	out.id = id;
 	out.j = j;
 	out.lane = ld[4 * i + 3];
+	out.ui = uiKeepoutScale(pos[0], pos[1], pos[2], uiB[3], uiA, uiB);
 	out.scale = 1;
 	if (head) {
 		const dx = pos[0] - head[0];
@@ -554,12 +592,23 @@ export function cellAt(group, i, G, settings, out, head) {
 			(dh - NEAR_FADE_END) / (NEAR_FADE_START - NEAR_FADE_END),
 		);
 	}
+	out.scale *= out.ui;
 	return out;
 }
 
 /** A reusable output record for cellAt. */
 export function createCellRecord() {
-	return { pos: [0, 0, 0], s: 0, y0: 0, a0: 0, id: 0, j: 0, lane: 0, scale: 1 };
+	return {
+		pos: [0, 0, 0],
+		s: 0,
+		y0: 0,
+		a0: 0,
+		id: 0,
+		j: 0,
+		lane: 0,
+		scale: 1,
+		ui: 1,
+	};
 }
 
 /** Labels that depend on the clock (S1 G.6). */

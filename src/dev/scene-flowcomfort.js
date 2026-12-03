@@ -56,6 +56,7 @@ import {
 	createFlowClock,
 	createFlowMesh,
 	createFlowPopulation,
+	createScene1Flow,
 	flowUniforms,
 	laneChecksum,
 	updateFlowUniforms,
@@ -212,33 +213,12 @@ function placeholderWall() {
 /* ---------------- src/bio look ---------------- */
 
 async function loadBio() {
-	const [cell, rbc, small, haze, lighting, wall] = await Promise.all([
-		import('../bio/cell-material.js'),
-		import('../bio/rbc-geometry.js'),
-		import('../bio/small-cells.js'),
+	const [haze, lighting, wall] = await Promise.all([
 		import('../bio/haze.js'),
 		import('../bio/lighting.js'),
 		import('../bio/wall.js'),
 	]);
-	return { cell, rbc, small, haze, lighting, wall };
-}
-
-function bioGeometry(bio, group) {
-	if (group.kind === 'red') return bio.rbc.createRbcGeometry(group.level);
-	if (group.kind === 'platelet')
-		return bio.small.createPlateletGeometry(group.level);
-	return bio.small.createLeukoGeometry('detailed');
-}
-
-function bioMaterial(bio, group, ruffle) {
-	const kind =
-		group.kind === 'red'
-			? 'rbc'
-			: group.kind === 'white'
-				? 'leuko'
-				: 'platelet';
-	const lod = group.kind === 'white' ? 'detailed' : group.level;
-	return bio.cell.createCellMaterial({ kind, lod, nearFade: true, ruffle });
+	return { haze, lighting, wall };
 }
 
 /* ---------------- tester panel ---------------- */
@@ -320,15 +300,10 @@ export async function startDevScene(globals, frameHooks, options) {
 	if (q.shoulder === '1') rowIndex = ROWS.length - 1;
 	const shotMode = !!(options.params && options.params.shot);
 
-	// Population and clock (src/sim).
-	const pop = createFlowPopulation({ tier, scene: 1, seed, hull });
-	configureFlow({
-		seed: pop.seed,
-		hull,
-		nearFade: true,
-		shoulder: ROWS[rowIndex].c,
-	});
-	const clock = createFlowClock({ K: ROWS[rowIndex].K / ROWS[rowIndex].c });
+	// Population and clock (src/sim): built below, with the look.
+	const startK = ROWS[rowIndex].K / ROWS[rowIndex].c;
+	let pop;
+	let clock;
 
 	// Hide what does not belong in this check (dev only, nothing removed).
 	const launchPanel = scene.getObjectByName('UI_LaunchPanel');
@@ -355,24 +330,19 @@ export async function startDevScene(globals, frameHooks, options) {
 		if (bio.haze.installHazeChunks) bio.haze.installHazeChunks();
 		scene.fog = bio.haze.createHazeFog();
 		scene.background = scene.fog.color.clone();
-		const ruffle = bio.small.createLeukoRuffleTexture();
 		const wall = bio.wall.createWall();
 		root.add(wall.group);
 		wallStats = wall.stats;
-		for (const group of pop.groups) {
-			const material = bioMaterial(bio, group, ruffle);
-			const size =
-				group.kind === 'white' ? bio.small.LEUKO_SIZE[group.level] || 1 : 1;
-			applyFlowMotion(material, { kind: group.kind, size, deform: false });
-			const mesh = createFlowMesh(
-				buildFlowGeometry(bioGeometry(bio, group), group),
-				material,
-				group,
-			);
-			root.add(mesh);
-			meshes.push(mesh);
-		}
+		// The same helper the lesson's Scene 1 uses (src/sim/scene1-flow.js).
+		const flow = createScene1Flow({ tier, seed, hull, K: startK });
+		pop = flow.population;
+		clock = flow.clock;
+		root.add(flow.group);
+		meshes.push(...flow.meshes);
 	} else {
+		pop = createFlowPopulation({ tier, scene: 1, seed, hull });
+		configureFlow({ seed: pop.seed, hull, nearFade: true, uiKeepout: true });
+		clock = createFlowClock({ K: startK });
 		scene.fog = new THREE.Fog(HAZE_FALLBACK, FOG_START, FOG_END);
 		scene.background = new THREE.Color(HAZE_FALLBACK);
 		notes.push(
@@ -392,6 +362,7 @@ export async function startDevScene(globals, frameHooks, options) {
 			meshes.push(mesh);
 		}
 	}
+	configureFlow({ shoulder: ROWS[rowIndex].c });
 	const bioShared = bio && bio.lighting.BIO_SHARED;
 
 	// Tester panel.

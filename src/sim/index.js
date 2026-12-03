@@ -54,4 +54,12 @@ export {
 	auditHeadKeepout,
 	auditPopulation,
 } from './audits.js';
+export {
+	UI_MARGIN_DEG,
+	UI_R_FULL,
+	UI_R_HIDDEN,
+	uiConeFromZones,
+	uiKeepoutScale,
+} from './ui-keepout.js';
 export { cellIdentity, hash32, unit } from './hash.js';
+export { createScene1Flow } from './scene1-flow.js';

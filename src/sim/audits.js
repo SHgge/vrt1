@@ -37,6 +37,11 @@ import {
 import { FLOW_DIR, createFlowClock, hullHeight, profileSpeed } from './flow.js';
 import { cellAt, createCellRecord } from './population.js';
 import { bandArea } from './lanes.js';
+import { uiConeFromZones } from './ui-keepout.js';
+
+/** Farthest point of a UI plate from E: a 42-degree flat quad on the 1.25 m
+ *  shell reaches 1.25 / cos 21 = 1.34 m (UI_RULES J.10 ruling 7). */
+const UI_PLATE_FAR = 1.34;
 
 const DEG = 180 / Math.PI;
 
@@ -57,8 +62,9 @@ function settingsOf(pop) {
 	return { seed: pop.seed, hull: pop.hull };
 }
 
-/** Positions of every instance at G (flat array x, y, z per instance). */
-function snapshot(pop, G, out) {
+/** Positions of every instance at G (flat array x, y, z per instance);
+ *  `scales` (optional) receives the drawn size factor of the UI keep-out. */
+function snapshot(pop, G, out, scales) {
 	const rec = createCellRecord();
 	const settings = settingsOf(pop);
 	let n = 0;
@@ -68,6 +74,7 @@ function snapshot(pop, G, out) {
 			out[3 * n] = rec.pos[0];
 			out[3 * n + 1] = rec.pos[1];
 			out[3 * n + 2] = rec.pos[2];
+			if (scales) scales[n] = rec.ui;
 			n++;
 		}
 	return n;
@@ -99,6 +106,7 @@ export function auditFlowAngularSpeed(pop, o) {
 	const n = totalCount(pop);
 	const p0 = new Float64Array(3 * n);
 	const p1 = new Float64Array(3 * n);
+	const shown = new Float64Array(n);
 	const looks = { up: [0, 1, 0], forward: [0, 0, -1] };
 	const cosCentral = Math.cos(COMFORT.centralHalfAngleDeg / DEG);
 	const central = {};
@@ -111,9 +119,11 @@ export function auditFlowAngularSpeed(pop, o) {
 	const G0 = o.G0 || 0;
 	for (let k = 0; k < samples; k++) {
 		const G = G0 + (rate * seconds * k) / Math.max(1, samples - 1);
-		snapshot(pop, G, p0);
+		snapshot(pop, G, p0, shown);
 		snapshot(pop, G + rate * dtv, p1);
 		for (let i = 0; i < n; i++) {
+			// Not drawn in front of the UI plates (ui-keepout.js).
+			if (shown[i] <= 0.01) continue;
 			const vx = (p1[3 * i] - p0[3 * i]) / dtv;
 			const vy = (p1[3 * i + 1] - p0[3 * i + 1]) / dtv;
 			const vz = (p1[3 * i + 2] - p0[3 * i + 2]) / dtv;
@@ -318,6 +328,11 @@ export function auditHeadKeepout(pop, o = {}) {
 		minVisible[k] = Infinity;
 		fading[k] = 0;
 	}
+	// UI plates (J.10 ruling 7): inside the UI cone, the nearest visible
+	// surface of a cell must stay beyond the plates' farthest corner.
+	const cone = uiConeFromZones();
+	let uiNearest = Infinity;
+	let uiNearestAt = null;
 	// Scan-window cells for the pair check.
 	const win = [];
 	let pairMinRatio = Infinity;
@@ -332,6 +347,28 @@ export function auditHeadKeepout(pop, o = {}) {
 				const x = rec.pos[0];
 				const y = rec.pos[1];
 				const z = rec.pos[2];
+				if (rec.ui > 0 && z < 0) {
+					const hz = Math.sqrt(x * x + z * z);
+					const dyE = y - Y_EYE;
+					const yaw = Math.atan2(Math.abs(x), -z) * DEG;
+					const el = Math.atan2(dyE, hz) * DEG;
+					if (
+						yaw <= cone.yawMax + 1 &&
+						el >= cone.elevMin - 1 &&
+						el <= cone.elevMax + 1
+					) {
+						const surf =
+							Math.sqrt(hz * hz + dyE * dyE) - SWEEP_RADIUS[g.kind] * rec.ui;
+						if (surf < uiNearest) {
+							uiNearest = surf;
+							uiNearestAt = {
+								yaw: round(yaw, 1),
+								elev: round(el, 1),
+								scale: round(rec.ui, 3),
+							};
+						}
+					}
+				}
 				for (const [name, h] of Object.entries(heads)) {
 					const dx = x - h[0];
 					const dy = y - h[1];
@@ -387,6 +424,7 @@ export function auditHeadKeepout(pop, o = {}) {
 		(pop.hull ? minDist.E >= KEEP_OUT_RADIUS : true) &&
 		minVisible.E >= KEEP_OUT_RADIUS &&
 		pairMinRatio >= 1 &&
+		uiNearest >= UI_PLATE_FAR &&
 		(!pop.hull || (hullMargin >= 0.01 && lanesInCut > 0));
 	const r = (x) => round(x, 3);
 	return {
@@ -414,10 +452,14 @@ export function auditHeadKeepout(pop, o = {}) {
 		scanWindowPairMinRatio: r(pairMinRatio),
 		scanWindowPairWorst: pairWorst,
 		scanWindowRedRedMin: r(pairMinRedRed),
+		uiConeNearestCellSurface: r(uiNearest),
+		uiConeNearestAt: uiNearestAt,
+		uiCone: cone,
 		limits: {
 			keepOut: KEEP_OUT_RADIUS,
 			hullMargin: 0.01,
 			redRed: 2 * SWEEP_RADIUS.red,
+			uiPlateFar: UI_PLATE_FAR,
 		},
 		note: 'Cells between 0.75 and 1.0 m of a moved head are shrunk by the near dissolve of UI-07 (vertex chunk); with the head at E the ridge keeps them out.',
 	};
