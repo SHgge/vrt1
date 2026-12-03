@@ -31,7 +31,11 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
       7 on full text, 7 recomputed), 2 refuted in part (CL-26, CL-38), 2 unverifiable (CL-30, CL-44); 4 claims added
       (CL-53..56). "Platelet margination is microvessel-only" FELL: a mild near-wall platelet excess (1.2-1.5x) is measured
       in 3 mm tubes; recommendation 3 and decision D-c rewritten — commit: eef5ae3 (the edits were swept into the R1 commit)
-- [ ] 4 R6 investigated (e3c0a05: 32 claims); independent fact-check launched 2026-12-03, NOT done yet — commit: <hash>
+- [x] 4 R6 investigated (e3c0a05) and FACT-CHECKED by an independent agent on 2026-12-03: 30 confirmed (most by eye on
+      page images of the programme, the assessment book and the textbooks), 1 refuted (CL-31, nothing depends on it),
+      1 unverifiable (CL-30). "Grade 9, objective Б9.2и, «Биологи IX» 2.4.2" stands; lesson = 40 minutes (order А/491);
+      35 terms sourced (3 from the grade 11 textbook), 5 still need a human (catheter, endothelium, one-word plaque,
+      «стенд»/«стент», «бортого»/«баллон») — commit: see `docs(research): R6 fact-checked`
 - [ ] 5 Batch 2: R3 FACT-CHECKED (30508f8: 35/36 confirmed, budget stays a hypothesis). R4 FACT-CHECKED 2026-12-03: 49
       confirmed (8 with a corrected number or wording), 8 mixed, 8 unverifiable, 7 claims added (CL-66..72); the
       foreground-versus-background conclusion holds for vection but was overstated for sickness (keep BOTH the cockpit and
@@ -40,7 +44,7 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
       decision 9. R5 investigated (fa7304b); its fact-check was launched 2026-12-03, NOT done yet — commit: <hash>
 - [ ] 6 Batch 3: R7 investigated (54 claims, 9 from search extracts); independent fact-check launched 2026-12-03,
       NOT done yet (it does not block Wave B) — commit: <hash>
-- [ ] 7 (R1-R4 decisions copied to BACKLOG Q-08..Q-28 with defaults, D-009; R5-R7 follow) Owner decisions raised by the reports copied to BACKLOG; summary for the owner; Wave B runs as T-004 (T-003 became the read-out tools task) — commit: <hash>
+- [ ] 7 (R1-R4 and R6 decisions copied to BACKLOG Q-08..Q-34 with defaults, D-009; R5, R7 follow) Owner decisions raised by the reports copied to BACKLOG; summary for the owner; Wave B runs as T-004 (T-003 became the read-out tools task) — commit: <hash>
 
 ## Evidence
 

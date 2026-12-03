@@ -48,6 +48,12 @@ fact-checks return.
 | Q-26 | Text budget (R4-4) | About 45 characters x 3 lines per panel; long text is paged | UI_RULES; device (legibility) |
 | Q-27 | Narration (R4-5) | Text is the main channel; recorded Mongolian narration is optional and added last | Phase 4 |
 | Q-28 | Hygiene, content notice and opt-out (R4-6, R4-7) | Recommended to the school in the teacher guide; no app work | teacher guide |
+| Q-29 | Target grade (R6-1) | Design for grade 9 (objective Б9.2и, «Биологи IX» 2.4.2); grade 8 = enrichment use of the same build | GATE 1 |
+| Q-30 | Lesson length (R6-2) | 40-minute core plan (order А/491) plus an optional extension; CONCEPT's 45 minutes is corrected | GATE 1 |
+| Q-31 | Human reviewers (R6-3) - the ONE item that needs the owner in person | Asked at GATE 1: a biology teacher and a physician for 5 words (catheter, endothelium, one-word "plaque", «стенд»/«стент», «бортого»/«баллон»). Until then these words are marked PROVISIONAL in GLOSSARY / SCRIPT | owner at GATE 1 |
+| Q-32 | Cell names beyond the grade 9 textbook (R6-4) | Textbook word first, scientific name second and marked as an extension («нейтрофил», «моноцит», «макрофаг» from «Биологи XI») | teacher review |
+| Q-33 | Spelling (R6-5) | «ялтас» (with «тромбоцит» once), «холестерин», «артери», «хавхлаг» | teacher review |
+| Q-34 | Statistics for students and the parent note (R6-6, R6-7) | Statistics on the worksheet only, with year and source (the "safe to print" list of R6); parent note and Scene 3 opt-out recommended in the teacher guide | Phase 4 |
 
 ## Housekeeping and tooling
 

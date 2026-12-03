@@ -32,8 +32,9 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
 ## Steps
 
 - [ ] 1 FACTS.md from R1 + R2 (biomedical-content-expert, launched 2026-12-03) — commit: <hash>
-- [ ] 2 GLOSSARY.md + SCRIPT.md after R6 is fact-checked (biomedical-content-expert, wording proposals from lesson-designer) — commit: <hash>
-- [ ] 3 Scene step list and timing `docs/lesson/SCENES.md` (lesson-designer; 40-minute lesson per R6, 45 as the long form) — commit: <hash>
+- [ ] 2 (2a GLOSSARY.md from fact-checked R6: launched 2026-12-03; 2b SCRIPT.md: after FACTS, GLOSSARY and SCENES exist)
+      GLOSSARY.md + SCRIPT.md (biomedical-content-expert, wording proposals from lesson-designer) — commit: <hash>
+- [ ] 3 (launched 2026-12-03) Scene step list and timing `docs/lesson/SCENES.md` (lesson-designer; 40-minute lesson per R6, extension optional) — commit: <hash>
 - [ ] 4 UI_RULES.md (lesson-designer + xr-interaction-engineer; needs R4 fact-checked) — commit: <hash>
 - [ ] 5 ART_BIBLE.md (cell-lookdev-artist; needs FACTS) — commit: <hash>
 - [ ] 6 PERF_BUDGET.md per-scene allocations (quest-render-engineer; after T-003 step 1, values stay hypotheses until DC results) — commit: <hash>

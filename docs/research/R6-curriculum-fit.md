@@ -260,6 +260,8 @@ Final answer for Q2:
   grades VII-VIII, and the grade 9 textbook's section title «2.4.2. Зүрхний титэм судас нарийсах өвчний шалтгаан», which was
   read by eye and matches Б9.2и word for word in its key phrase). MEDIUM on the exact spelling and punctuation of each code
   line (tool-returned text, not page images). LOW-MEDIUM on the timing.
+  Updated by fact-check 2026-12-03 (was MEDIUM on spelling): HIGH on spelling and punctuation too - every line was read
+  by eye in the assessment book and in the 2019 programme. The learning guide is a witness for grades VI-VIII only.
 
 ### Q3 What the textbooks cover; in / extends / beyond the curriculum
 
@@ -311,10 +313,10 @@ Final answer for Q2:
 | Coronary arteries fill mainly in diastole | EXTENDS | Systole / diastole are taught (Bio IX p. 48); the coronary filling point is not in the pages read |
 | Magnification dial and honest scale (µm) | EXTENDS | Microscopy is Б7.2ж; scale ratios are a science-skills extension |
 | Endothelium as a named cell layer; LDL and oxidised LDL | BEYOND | Not in the pages read |
-| Monocyte -> macrophage -> foam cell | BEYOND (names); the event itself is IN | Textbook says «цагаан эс» and «фагоцит» only |
+| Monocyte -> macrophage -> foam cell | BEYOND (names); the event itself is IN | Textbook says «цагаан эс» and «фагоцит» only. Fact-check 2026-12-03: monocyte -> tissue macrophage is taught by name in grade 11 (Bio XI p. 117: «Эдийн макрофаг нь цусны моноцит эсээс үүсч хөгждөг.»); "foam cell" was not seen anywhere |
 | Fibrous cap, lipid core, vulnerable plaque, calcification | BEYOND | Textbook says the inflammation has a «хатуу давхарга» and bursts |
 | Platelet shape change, von Willebrand factor, collagen | BEYOND | Textbook: platelets «идэвхижнэ» and stick (figure 2.4.3.7) |
-| Catheter through the wrist, balloon, stent; aspirin; clot-dissolving drugs | BEYOND | No treatment in the pages read |
+| Catheter through the wrist, balloon, stent; aspirin; clot-dissolving drugs | BEYOND grade 9 (fact-check 2026-12-03: stent and balloon treatment is IN the grade 11 textbook) | No treatment in the grade 8-9 pages read. Bio XI p. 86 teaches medicine (blood-pressure, blood-thinning, anti-clotting drugs in general words), bypass («титэм судас шилжүүлэх хагалгаа») and the stent with its inflated «бортого» («судас сэлбэх ажилбар»); the wrist route and a catheter are not mentioned there |
 | Scar instead of regrown muscle; "time is muscle" | BEYOND, and in tension with the textbook's «20 минутын дотор» sentence (Bio IX p. 56) | Needs biomedical review |
 | Call 103 | NOT FOUND in the pages read | Health IX chapter VI (first aid, p. 79 on) was not read |
 
@@ -591,8 +593,8 @@ Final answer for Q2:
 
 ## Claims table
 
-Every number or factual statement the recommendations depend on. The verdict column is left EMPTY on purpose: a different
-agent does the independent fact-check. "How read" codes: EYE = page image or PDF read directly by this agent; TOOL = text
+Every number or factual statement the recommendations depend on. The verdict column was filled on 2026-12-03 by a
+different agent (independent fact-check, REFUTE mode); the summary of verdicts is at the top of "Review notes". "How read" codes: EYE = page image or PDF read directly by this agent; TOOL = text
 returned by the fetch tool (quotations, not the raw file); SUM = search-result summary only (weakest). All accessed 2026-12-03.
 
 | id | claim | source | fact-check verdict |
@@ -728,7 +730,99 @@ No asset is recommended for download or reuse by this report.
 
 ## Review notes (domain agent)
 
-Pending. No domain review and no independent fact-check has been done; the verdict column of the claims table is empty.
+### Independent fact-check, 2026-12-03 (realism-researcher, REFUTE mode; a different agent from the investigator)
+
+Verdicts for CL-01..CL-32: **30 Confirmed, 1 Refuted, 1 Unverifiable.**
+
+- Refuted: CL-31 (the learning guide has three columns, not five, and the key-term list with the coronary artery belongs
+  to grade VIII, not grade IX). Nothing depends on it.
+- Unverifiable: CL-30 as worded (order number А/211 of 8 July 2026 - search summaries only); its two useful facts (four
+  terms; third term from 18 January 2027) are confirmed at news level.
+- Confirmed, but only as "the named secondary source says so": CL-20 (WHO story, 2018 data), CL-22 (2025 article, no data
+  year), CL-27 (recommendation document; regulation not opened).
+- Confirmed from a text layer, not by eye: CL-21 (2024 bulletin). Confirmed from HTML pages (no page image exists):
+  CL-19, CL-25, CL-26, CL-28, CL-29.
+- Everything else (CL-01 to CL-18, CL-23, CL-24, CL-32) was confirmed by eye on page images or by reading the PDF itself.
+
+Judgement on the main conclusion: "grade 9, objective Б9.2и, «Биологи IX» (3rd edition, 2019) chapter II, section 2.4.2,
+pp. 52-56" is correct and was seen by eye in three independent official documents - the 2019 programme (printed p. 72),
+the 2021 assessment-criteria book (printed pp. 41, 44-45) and the textbook itself (title page, contents, pp. 52-56).
+
+Corrections made in the text (each marked "corrected by fact-check 2026-12-03" where it stands):
+
+| Where | Was | Now |
+|---|---|---|
+| Q2, grade VIII unit name | «Хүний биеийн тогтолцооны загвар бүтэц, амьдралын үйл ажиллагаа» | «Хүний биеийн бүтэц, амьдралын үйл ажиллагаа» (assessment book p. 32, by eye) |
+| Q2, wording of Б7.2д, Б7.2ж, Б8.2ж | one wording (assessment book) | both official wordings shown; the 2019 programme differs slightly in these three lines |
+| Q2, criterion levels | "level numbers inferred from column order" | levels I-IV are printed in the table header (p. 44) |
+| Q2 and Q6, learning guide layout; CL-31 | five columns «Код / ... / Багшийн санамж»; coronary artery among grade IX key terms | three columns «Суралцахуйн зорилт / Суралцахуйн үйл ажиллагаа / Хэрэглэгдэхүүн», notes «Багшийн анхаарах зүйл:»; the term list is the grade VIII one |
+| Q1, D1 | flipbook "stops before the biology section" | flipbook is complete (171 pages); biology on printed pp. 70-72 |
+| Q1, hours conflict; CL-32 | 33 or 66, "not confirmed by eye" | 66 hours a year in each of grades 7-9, 33 in grade 6, total 231; Health 33 a year |
+| Q1, D8 | 2015 order "А/220" | not supported; the 2019 order repeals 2015 order А/302 |
+| Q1, D9 | news pages "not opened" | opened; no order number printed on them |
+| Q4, T-05, T-06, T-08 | NOT FOUND | «нейтрофил», «моноцит», «макрофаг» (Bio XI pp. 116-117; higher-grade terms) |
+| Q4, T-39, T-40 | clinical usage only («стент буюу тэлэгч», «баллон») | plus the grade 11 textbook's «стенд» and «бортого» - conflict, still flagged |
+| Q4, T-35 | verb "not recorded" | «тамхи татах» |
+| Q4, T-37 | sourced from the statistics bulletin only | Bio IX p. 75 |
+| Q4, spelling variants | "a teacher must choose" | counts added: «холестерин», «артери», «хавхлаг» are the majority forms |
+| Q5 | no opened figure for ischaemic heart disease | H3c added: 2024 counts by single cause (text layer; to be checked by eye) |
+| Q5, H9 | 21.9 % vs 28.4 % "unresolved" | definition difference |
+| Assets | biology imprint "assume the same" | Bio IX imprint read: same prohibition |
+
+SAFE to use as they stand:
+
+- Codes and wording: Б9.2з, Б9.2и, Б9.2к, Б9.2л, Б9.2н, Б9.2о, Б7.2е, Б8.2е, Б8.2з (identical in the programme and the
+  assessment book). Б7.2д, Б7.2ж, Б8.2ж: safe when the sheet names the document quoted (table in Q2).
+- The Б9.2и criterion with its four levels as in the Q2 table; the two grade outcomes quoted in Q2.
+- Textbook location: «Биологи IX», 3rd edition 2019, section 2.4.2 pp. 52-56 (2.4.1 p. 43, 2.4.3 p. 57); «Биологи VIII»,
+  3rd edition 2019, section 2.8 from p. 40; «Эрүүл мэнд IX» 2019, sections 1.2 (p. 8) and 4.1 (p. 47).
+- Lesson length 40 minutes, 33 teaching weeks, 66 biology lessons a year in grades 7-9 (2019 study plan).
+- Terms (spelled as printed, seen by eye): «цус», «сийвэн», «цусны улаан эс», «цусны цагаан эс», «лимфоцит», «фагоцит»,
+  «фагоцитоз», «ялтас» (with «тромбоцит»), «гемоглобин», «хүчилтөрөгч», «артери», «вен», «хялгасан судас», «зүрхний титэм
+  судас», «титэм судас», «зүрх», «зүрхний булчин», «аорт», «гол судас», «судасны хана», «дотор давхраа», «люмен», «гөлгөр
+  булчин», «цусны урсгал», «цусны даралт», «судасны цохилт», «зүрхний цохилт», «холестерин», «өөх тос»,
+  «судасны хатуурал-атеросклероз», «үрэвсэл», «цусны бүлэн», «тромб», «эмбол», «цус бүлэгнэх», «фибриноген», «фибрин»,
+  «зүрхний шигдээс», «үхжил», «бах», «зүрхний дутагдал», «цус харвалт», «эрсдэлт хүчин зүйл», «тамхи татах», «тамхины
+  хэрэглээ», «артерийн даралт ихсэх», «чихрийн шижин», «халдварт бус өвчин», «систол», «диастол», «ховдол», «тосгуур»,
+  «хавхлаг», «титэм судасны нарийсал», «титэм судасны бөглөрөл», «цусны их, бага эргэлт».
+- Grade 11 terms, safe in spelling but beyond grade 9: «нейтрофил», «моноцит», «макрофаг», «эритроцит», «лейкоцит»,
+  «залгиур эс».
+- Statistics, with year and source: 34.4 % of deaths from cardiovascular disease in 2018 (WHO, 2020 story); 18,113
+  deaths registered in 2024 (Center for Health Development, preliminary); STEPS 2019 (ages 15-69): 24.2 % smoke (men
+  43.7 %, women 5.0 %), 23.6 % raised blood pressure, 10.5 g salt a day, 49.4 % BMI >= 25, 27.8 % raised cholesterol,
+  8.3 % raised glucose, 30.8 % three or more risk factors, 21.9 % insufficient activity; GYTS 2019 (ages 13-15): 14.0 %
+  any tobacco (boys 21.0 %, girls 6.9 %), 4.8 % cigarettes, 42.9 % smoke exposure at home, 48.9 % taught about tobacco;
+  WHO: less than 5 g of salt a day for adults.
+
+Must NOT be used until a human confirms:
+
+- Any Mongolian word for catheter, for "endothelium" as a named layer and for "plaque" as one word - none was seen in an
+  authoritative source («катетер», «эндотел», «товруу», «бөмбөлөг» were never seen and must not be typed from memory).
+- Stent and balloon: «стенд» (textbook) or «стент» (clinics); «бортого» (textbook) or «баллон» (clinics) - a physician
+  and a teacher choose.
+- The spellings «холестрин», «артер», «хавхалга» (minority variants).
+- Order numbers А/211 (2026), А/95 (2025), А/425 (assessment regulation) and "А/220" (2015): none was seen in an order
+  text.
+- The numbers in H3 (16.91 per 10,000; 5,789 deaths) and H3b (3,885; 2,773): search summaries only. The 2024 counts in
+  H3c until someone has looked at the table. "About 5,500-6,000 cardiovascular deaths a year" only as a rounded
+  statement with its source. Any percentage for ischaemic heart disease (none is printed in an official source found).
+- The textbook's own numbers flagged in CL-17 (20 minutes, 1.5-2 g of salt, plasma 40-48 %, «карбоксигемоглобин» for
+  carbon dioxide) and the "25 %" claim in Health IX p. 48: confirmed as printed, medicine not judged here - they go to
+  biomedical-content-expert.
+- The time of year when Б9.2и is taught (inference from a 2020 broadcast list) and whether the target school runs 40- or
+  45-minute lessons: the school's biology teacher.
+
+Access routes that worked (for whoever checks again): assessment book page images through
+`https://images.weserv.nl/?url=ebook.eec.mn/books/118/files/mobile/<printed page + 2>.jpg`; 2019 programme through
+`https://images.weserv.nl/?url=online.pubhtml5.com/lkvkp/uxck/files/large/<printed page + 1>.webp&output=jpg`; learning
+guide through the same pattern with `duxm/glhv`; textbooks at
+`https://econtent.edu.mn/content/<9rangi|8rangi|11rangi>/<biology|ermd>/pages/<biology-318|biology-304|biology-417|ermd-410>-<printed page>.jpg`;
+PDF text layers through `https://r.jina.ai/<pdf URL>`. Routes that failed: legalinfo.mn (certificate error), `Suuri.pdf`
+(over 10 MB), page-range reading of PDFs (no rasteriser), search.bvsalud.org (403).
+
+### Domain review
+
+Pending (biomedical-content-expert).
 
 ## Appendix
 

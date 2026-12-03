@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 13:18 +0800 | HEAD at update: 0f64ac1 (+ this commit) | Branch: dev
+Updated: 2026-12-03 13:19 +0800 | HEAD at update: 6113d5c (+ this commit) | Branch: dev
 
 ## Now
 
@@ -8,23 +8,25 @@ Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A is 
 Active tasks: T-002 -> docs/agent/tasks/T-002-phase1-research-wave-a.md (research, fact-checks)
 T-003 -> docs/agent/tasks/T-003-device-readout-tools.md (dev-only ?xrinfo=1 + report channel; quest-render-engineer building)
 T-004 -> docs/agent/tasks/T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents)
-Research reports (docs/research/): FACT-CHECKED: R1, R2, R3, R4. Fact-check running (independent realism-researcher,
-REFUTE, verdict column being filled): R5-comparable-products.md, R6-curriculum-fit.md, R7-classroom-delivery.md. An investigated report without verdicts and with no agent running = relaunch its fact-check.
+Research reports (docs/research/): FACT-CHECKED: R1, R2, R3, R4, R6. Fact-check running (independent realism-researcher,
+REFUTE, verdict column being filled): R5-comparable-products.md, R7-classroom-delivery.md. An investigated report without verdicts and with no agent running = relaunch its fact-check.
 Delegated/background, other:
 - biomedical-content-expert on T-004 step 1: writes docs/content/FACTS.md from R1 + R2 (only that file).
+- biomedical-content-expert (a second one) on T-004 step 2a: docs/content/GLOSSARY.md from R6 (only that file).
+- lesson-designer on T-004 step 3: docs/lesson/SCENES.md (scene step list, 40-minute timing; only that file).
 - quest-render-engineer on T-003 step 1 (src/dev/xr-info.js, boot.js, params.js, fps-hud.js, webpack.config.cjs,
   tools/device-report.sh, tools/shot.sh). It does not commit; qa-verifier reviews next.
 
 ## Uncommitted work expected
 
-docs/research/R4..R7 and docs/content/FACTS.md while agents write; for T-003: src/dev/*, webpack.config.cjs,
-tools/device-report.sh, tools/shot.sh. Commit documents with `git add docs/research docs/agent docs/content` (never
+docs/research/R5, R7, docs/content/*, docs/lesson/* while agents write; for T-003: src/dev/*, webpack.config.cjs,
+tools/device-report.sh, tools/shot.sh. Commit documents with `git add docs/research docs/agent docs/content docs/lesson` (never
 `git add -A` while the T-003 agent is working). Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
 
-1. As each fact-check returns: check the report's Status line, tick the T-002 step, commit. R6 unblocks GLOSSARY + SCRIPT
-   (T-004 step 2); R4 is back, so UI_RULES (step 4) can start once the scene list exists; open conflict to settle in
+1. As each fact-check returns: check the report's Status line, tick the T-002 step, commit. SCRIPT.md (T-004 step 2b)
+   starts when FACTS, GLOSSARY and SCENES are all back; R4 is back, so UI_RULES (step 4) can start once the scene list exists; open conflict to settle in
    FACTS / SCENES: slow-motion factor near the seat (R2 says about 1,000x to follow a cell, R4 comfort rules need
    about 3,200x or slower) - default until a headset test (DC-R4-01): 5,000x near the seat, steady flow; R7 unblocks the deploy.yml / DELIVERY fixes (step 8).
 2. When FACTS.md is back: read it, commit, launch T-004 steps 3, 5, 7 in parallel (scene list, art bible, sound list, sim note).
