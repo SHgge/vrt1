@@ -379,6 +379,9 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		notes.push(`dev=${params.dev}: the scene could not be built`);
 	}
 	if (devScene && devScene.report) report.devScene = devScene.report();
+	// Built (or failed): the session button may show now (src/dev/params.js).
+	const devHold = document.getElementById('dev-scene-hold');
+	if (devHold) devHold.remove();
 
 	if (params.xr) {
 		if (params.view || params.part)

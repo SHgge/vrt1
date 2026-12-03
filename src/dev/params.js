@@ -94,6 +94,17 @@ function holdForSweep() {
 	document.head.appendChild(hold);
 }
 
+/**
+ * Any other `?dev=<name>`: the session button stays invisible until
+ * src/dev/boot.js has built the dev scene (`ready`), then boot removes it.
+ */
+function holdForDevScene() {
+	const hold = document.createElement('style');
+	hold.id = 'dev-scene-hold';
+	hold.textContent = '#VRButton{visibility:hidden!important}';
+	document.head.appendChild(hold);
+}
+
 let _parsed;
 
 /**
@@ -130,6 +141,10 @@ export function getDevParams() {
 	}
 	if (!found) return _parsed;
 	if (out.dev === 'sweep') holdForSweep();
+	else if (out.dev !== undefined) holdForDevScene();
+	// A dev scene reads its own extra parameters from here (all as
+	// strings), so that a new scene needs no change in this file.
+	if (out.dev !== undefined) out.query = Object.fromEntries(query.entries());
 
 	_parsed = out;
 	return _parsed;

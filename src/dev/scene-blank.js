@@ -10,10 +10,13 @@
  *   startDevScene(globals, frameHooks, { params, hello })
  *     globals     { scene, camera, renderer, ... } from src/index.js
  *     frameHooks  array; push (delta) => void to run every frame
- *     params      the parsed dev URL parameters (src/dev/params.js)
+ *     params      the parsed dev URL parameters (src/dev/params.js);
+ *                 `params.query` holds every URL parameter as a string,
+ *                 for the scene's own options (no change to params.js)
  *     hello       promise of the Mac channel check, or null
  *   returns (or resolves to) an object, all fields optional:
- *     ready       Promise<boolean>: resolves when the scene is built
+ *     ready       Promise<boolean>: resolves when the scene is built; the
+ *                 session button stays hidden until then (no compile in VR)
  *     report      () => object: added to the shot report as `devScene`
  *
  * `?dev=blank` shows that the loader works: it adds nothing to the scene.
