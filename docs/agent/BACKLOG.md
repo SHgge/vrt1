@@ -53,6 +53,6 @@
 
 | ID | P | Title | Owner | Gate | Status |
 |---|---|---|---|---|---|
-| P-01 | P0 | Phase 1 research tracks R1-R7 | realism-researcher | user (GATE 0) | todo |
+| P-01 | P0 | Phase 1 research tracks R1-R7 | realism-researcher | user (GATE 0) | in-progress T-002 |
 | P-02 | P0 | FACTS, GLOSSARY, SCRIPT | biomedical-content-expert | user (GATE 0) | todo |
 | P-03 | P0 | ART_BIBLE, PERF_BUDGET, UI_RULES, scene timing, sound list, sim design note | cell-lookdev-artist, quest-render-engineer, lesson-designer, xr-interaction-engineer, sound-designer, hemodynamics-sim-engineer | user (GATE 0) | todo |

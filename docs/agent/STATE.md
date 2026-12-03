@@ -1,33 +1,32 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 12:13 +0800 | HEAD at update: afe0c10 (+ this commit) | Branch: dev
+Updated: 2026-12-03 12:15 +0800 | HEAD at update: f0c54de (+ this commit) | Branch: dev
 
 ## Now
 
-Phase: 0 (bootstrap) - DONE and reviewed (PASS-WITH-DEVICE-CHECK). GATE 0 PRESENTED. Answered so far: the repository
-(D-005: https://github.com/SHgge/vrt1, public, origin) and one push of dev (origin/dev = afe0c10). Phase 1 is NOT yet approved.
-Active tasks: T-001 -> docs/agent/tasks/T-001-phase0-bootstrap.md (steps 1-7 done; step 8 = record the owner's GATE 0 answers)
-Delegated/background: none.
+Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A (research) is starting. See docs/agent/PLAN.md.
+Active tasks: T-002 -> docs/agent/tasks/T-002-phase1-research-wave-a.md (batch 1 = R1, R2, R6)
+Delegated/background: three realism-researcher agents, launched right after this commit, one report each:
+docs/research/R1-blood-and-wall-appearance.md, R2-haemodynamics-numbers.md, R6-curriculum-fit.md.
+If a report is missing or still "Status: draft" and no agent is running, relaunch it (T-002 "Notes for the next agent").
 
 ## Uncommitted work expected
 
-None. Local dev is ahead of origin/dev by the commit that saved this file (not pushed: every push needs the owner's OK).
+docs/research/R1-*.md, R2-*.md, R6-*.md while their agents write (the main session wip-commits them).
+Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
 
-1. Owner's GATE 0 decision on Phase 1 (asked 2026-12-03 12:13). Record every answer as D-006+ in DECISIONS.md, tick T-001 step 8,
-   set T-001 to done.
-2. Only after the owner approves Phase 1: open T-002 (research wave A, docs/agent/PLAN.md: R1, R2, R6 first) and launch
-   realism-researcher per track; nothing in src/ beyond the shell.
-3. If the owner reports device-check results: copy them into DEVICE_CHECKS.md and T-001; fix what fails.
-4. Release (when the owner wants the shell live): docs/agent/DELIVERY.md "Status" - release/0-shell with origin/main merged
-   in, owner merges the pull request. Never push or merge main.
+1. T-002 steps 1-4: as each of R1, R2, R6 returns - read it, wip-commit, start its independent REFUTE fact-check
+   (a different realism-researcher agent), commit the result.
+2. T-002 steps 5-6: batch 2 (R3, R4), batch 3 (R5, R7), same pipeline.
+3. T-002 step 7: copy the owner decisions the reports raise into BACKLOG; open T-003 (Wave B: FACTS / GLOSSARY / SCRIPT, art
+   bible, budget, UI rules, sound list, sim note). Then Wave C review and GATE 1 (stop and present).
+4. If the owner reports device-check results: copy them into DEVICE_CHECKS.md; fix what fails.
 
 ## Waiting on user
 
-- GATE 0 decision: approve Phase 1 (research and content lock).
-- Open questions Q-01, Q-02, Q-04..Q-07 in docs/agent/BACKLOG.md (headsets per class, grade and dates, narrative, medical
-  reviewers, bundled OFL font, Mongolian mirrors).
+- Open questions Q-01, Q-02, Q-04..Q-07 in docs/agent/BACKLOG.md (asked one at a time; Phase 1 uses the recommended defaults).
 - GitHub: Pages source = GitHub Actions, protect main (docs/agent/DELIVERY.md steps 5-6b).
 - Device checks DC-001..DC-013 on the Quest 3S (docs/agent/DEVICE_CHECKS.md) - all pending, all unverified.
 

@@ -62,3 +62,15 @@ created it WITH an initial commit, so `origin/main` already exists (85c90c6, onl
 is already switched on (source not yet checked). A push still needs the owner's OK each time until the owner says otherwise
 (D-001). The Pages sub-path will be `/vrt1/`.
 
+## D-006 GATE 0 passed: Phase 1 approved
+
+Date: 2026-12-03
+Decision: The owner approved Phase 1 ("phase 1 ehlvvl"): research tracks R1-R7, then the content lock (FACTS, GLOSSARY,
+SCRIPT, art bible, performance budget, UI rules, scene timing, sound list, simulation design note), then review and GATE 1,
+as planned in `docs/agent/PLAN.md`.
+Why: GATE 0 of `MASTER_PROMPT.md`; the Phase 0 shell passed its independent review (PASS-WITH-DEVICE-CHECK).
+Consequences: Phase 1 produces documents only; nothing in `src/` changes before GATE 1 (D-004). The approval does not answer
+questions Q-01, Q-02, Q-04..Q-07 of `docs/agent/BACKLOG.md`: Phase 1 works with their recommended defaults (design for one
+headset per student with a short route for station rotation; narrative kept; a teacher and a physician review before GATE 1
+closes) and asks the owner one at a time. Device checks DC-001..DC-013 stay pending and unverified.
+

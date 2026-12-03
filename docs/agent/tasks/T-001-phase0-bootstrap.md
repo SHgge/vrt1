@@ -1,6 +1,6 @@
 # T-001 Phase 0: bootstrap, continuity system and app shell
 
-Status: review   Owner: main session   Priority: P0   Gate: user (GATE 0)
+Status: done   Owner: main session   Priority: P0   Gate: user (GATE 0)
 
 ## Goal / acceptance criteria
 
@@ -40,7 +40,8 @@ Phase 0 of `MASTER_PROMPT.md`: the repository, the continuity system and an empt
 - [x] 7 Independent review of the shell by `qa-verifier` (report `docs/reviews/qa-2026-12-03-T-001.md`): verdict FAIL with
       0 blocker, 3 major (all in test tooling), 12 minor. Fixes below ("QA review: what was done") — commit: see `git log`
       (`fix(shell): QA review fixes [T-001]`)
-- [ ] 8 GATE 0 presented (2026-12-03, waiting for the owner); owner decisions recorded as D-005+
+- [x] 8 GATE 0 presented (2026-12-03); owner decisions recorded: D-005 (repository), D-006 (Phase 1 approved) — commit: see
+      `git log` (`docs(agent): GATE 0 passed`)
 
 ## Evidence
 
@@ -109,7 +110,8 @@ save no longer ends a VR session); device checks DC-007..DC-013 queued.
 
 - Repository: `https://github.com/SHgge/vrt1`, public (D-005). With the owner's OK `dev` was pushed on 2026-12-03 at afe0c10;
   verified with `git ls-remote origin` (`refs/heads/dev` = afe0c10, `refs/heads/main` = 85c90c6, untouched).
-- Phase 1 approval and questions Q-01, Q-02, Q-04..Q-07: still open.
+- Phase 1 approved on 2026-12-03 (D-006). Questions Q-01, Q-02, Q-04..Q-07 are still open and are asked one at a time
+  during Phase 1. Device checks DC-001..DC-013 were not run; they stay in `docs/agent/DEVICE_CHECKS.md`.
 
 ## Notes for the next agent
 

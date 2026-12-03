@@ -5,13 +5,13 @@ A phase is approved only when the owner says so at its gate (recorded in `DECISI
 
 | Phase | Content | Gate | Status |
 |---|---|---|---|
-| 0 | Bootstrap, continuity system, app shell, delivery preparation | GATE 0 | done, waiting for the owner (T-001) |
-| 1 | Research R1-R7, FACTS / GLOSSARY / SCRIPT, art bible, budget, UI rules, scene timing | GATE 1 | planned below, not started |
+| 0 | Bootstrap, continuity system, app shell, delivery preparation | GATE 0 | done (T-001); GATE 0 passed 2026-12-03 (D-006) |
+| 1 | Research R1-R7, FACTS / GLOSSARY / SCRIPT, art bible, budget, UI rules, scene timing | GATE 1 | approved (D-006); Wave A in progress (T-002) |
 | 2 | Vertical slice: Scene 0 + Scene 1 at final quality | GATE 2 (headset) | not approved |
 | 3 | Scenes 2, 3, 4 and debrief, one task file per scene | GATE 3 per scene if the bar changes | not approved |
 | 4 | Teacher guide, worksheet, teacher controls, release, pilot | GATE 4 | not approved |
 
-## Phase 1 plan (proposed at GATE 0)
+## Phase 1 plan (approved at GATE 0, D-006)
 
 Nothing in `src/` changes in Phase 1. Outputs are documents; every agent writes only the files it owns (`AGENTS.md` table).
 

@@ -1,0 +1,47 @@
+# T-002 Phase 1, Wave A: research reports R1-R7
+
+Status: in-progress   Owner: main session (orchestrates `realism-researcher`)   Priority: P0   Gate: phase:1 (feeds GATE 1)
+
+## Goal / acceptance criteria
+
+Backlog P-01. Seven research reports exist under `docs/research/`, each following `docs/research/_TEMPLATE.md`, answering the
+questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim sourced (URL + access date) and a claims table.
+- Each report reaches `Status: fact-checked`: investigated by one `realism-researcher` agent, then its claims table attacked in
+  REFUTE mode by a DIFFERENT `realism-researcher` agent, which fills the verdict column and corrects the text.
+- R1, R2 and R6 are fact-checked first: they block Wave B (FACTS, GLOSSARY, SCRIPT).
+- No file outside `docs/research/` is written by a research agent. Nothing in `src/` changes.
+
+## Intent (write BEFORE editing)
+
+- Files to touch: `docs/research/R1-blood-and-wall-appearance.md`, `R2-haemodynamics-numbers.md`,
+  `R3-realtime-techniques-quest.md`, `R4-comfort-ui-adolescents.md`, `R5-comparable-products.md`, `R6-curriculum-fit.md`,
+  `R7-classroom-delivery.md` (one writer each: the agent of that track); this file, STATE.md and the journal (main session).
+- Approach: batches, to keep the token burst moderate (PLAN "Order and cost control"): batch 1 = R1, R2, R6 in parallel; as
+  each returns, its independent fact-check starts; batch 2 = R3, R4; batch 3 = R5, R7. Agents write section by section
+  (write-ahead) and never commit; the main session wip-commits the drafts at each checkpoint.
+- Done when: seven reports with `Status: fact-checked`, the owner decisions they raise copied into BACKLOG (`Q-xx`), and Wave B
+  opened as T-003.
+
+## Steps
+
+- [ ] 1 Batch 1 launched: R1, R2, R6 (investigate) — commit: <hash>
+- [ ] 2 R1 investigated; independent fact-check done — commit: <hash>
+- [ ] 3 R2 investigated; independent fact-check done — commit: <hash>
+- [ ] 4 R6 investigated; independent fact-check done — commit: <hash>
+- [ ] 5 Batch 2: R3, R4 investigated and fact-checked — commit: <hash>
+- [ ] 6 Batch 3: R5, R7 investigated and fact-checked — commit: <hash>
+- [ ] 7 Owner decisions raised by the reports copied to BACKLOG; summary for the owner; T-003 (Wave B) opened — commit: <hash>
+
+## Evidence
+
+<Per report: status line, number of claims, fact-check verdict counts.>
+
+## Notes for the next agent
+
+- A report file that exists with `Status: draft` and no running agent means its agent died with the session: start a new
+  `realism-researcher` with the same brief and tell it to CONTINUE the existing file (the question list at the top says what
+  is left), not to start over.
+- Briefs given to the agents: the row of the track in `docs/agent/PLAN.md`, `docs/CONCEPT.md` sections 2 and 4, the template,
+  the sibling report to start from where one exists (`../VRbioMicroscopeDev/docs/research/R2-quest-pbr-rendering.md` for R3,
+  `R5-vr-interaction-comfort.md` for R4, `R6-curriculum-fit.md` for R6, `R7-build-delivery.md` for R7).
+- Web searches use generic topic words only: never the owner's name, e-mail, school or repository in a query.
