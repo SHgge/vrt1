@@ -76,7 +76,7 @@ Placeholders (Latin letters in braces are never shown; the build replaces them)
 | Placeholder | Filled from | Example used for the counts |
 |---|---|---|
 | `{EMERGENCY_NUMBER}` | the ONE string of FACTS F-138 / GLOSSARY G-152 | `103` (3 characters; `112` must fit the same layouts) |
-| `{N}` | thinning constant of the simulation (F-148: 78,375 / full-detail red instances), rounded to two figures as S1 part G.6 says: Scene 1 about 310 (P100) / 640 (P50), Scenes 2-3 about 520 / 1,000, P25 up to about 2,200 - always four digits or fewer | `310` (three digits; the worst case of section 5 is any four-digit N) |
+| `{N}` | thinning constant of the simulation (F-148: 78,375 / full-detail red instances), rounded to two figures as S1 part G.6 says. DEFAULT tier P100 (device check DC-020): Scene 1 about 310, Scenes 2-3 about 520; P50 fallback 640 / 1,000; P25 up to about 2,200 - always four digits or fewer | `310` in Scene 1, `520` in Scenes 2-3 (the default; the worst case of section 5 is any four-digit N, i.e. a fallback tier) |
 | `{F}` | slow-motion factor of the simulation (F-151) | `5 000` |
 | `{BEAT}` | minutes one heartbeat lasts at `{F}` (F-152) | `71` |
 | `{K}`, `{KF}` | enlargement of the cholesterol particles / of the fibrin threads actually drawn | `100`, `10` |
@@ -1162,7 +1162,7 @@ Later in the same pass (coordinator messages after SCENES c67724c, UI_RULES J.9,
 | UI_RULES J.9 ruling 7, SCENES "Caption buttons" | Section 18 table of `btn:` marks for every caption-layout string; lines 2-3 of `next` / `tap` captions within 33: S0-06.fbr.1, S1-07.cap.1-3, S3-04.fbr.1, S3-08.cap.1, S4-04.cap.1, S4-05.cap.2 (and earlier S2-03.cap.4, S3-06.cap.3, S4-04.cap.0); hint lines S4-03.h1.1 (31), S4-04.h1.1 (29) |
 | UI_RULES J.9 ruling 1, UI-95; coordinator default | S0-01.fld.1 «{FIT} Ө О Ү У» (digits and capitals only at SMALL); S0-01.pan.1 «Ижил тоотой картыг сонгоорой. Тоо, эсвэл / Ө/О, Ү/У ялгагдахгүй бол «Бүдэг» дараарай.» (40 / 42) |
 | SCENES c67724c (I.8) | S0-06.pan.1 between the third and fourth press (demo: open point); S3-05.cap.0 a reserve row; Scene 3 route forms (demo with S3-01, S3-05.cap.2 only; skip form beside the diagram in the read-out slot); `route=demo5` in R-9 and the route names («богино үзүүлэх», LA.tmpl.1, TCH.tmpl.1) |
-| S1 J.6 | `{N}` example 310 and the ranges of F-148 (78,375 / count; Scene 1 about 310 / 640, Scenes 2-3 about 520 / 1,000); FACTS F-148, Simplification 1, the Numbers list and A-1 recomputed |
+| S1 J.6; PERF_BUDGET after DC-020 | `{N}` examples 310 (Scene 1) and 520 (Scenes 2-3) at the DEFAULT tier P100; P50 fallback 640 / 1,000 (F-148: 78,375 / count); FACTS F-148, Simplification 1, the Numbers list and A-1 recomputed. S1-07 strings checked against its three forms (full shell P100, reduced shell P50, still picture P25): they hold for all three (no number, no form-specific wording) |
 | ART_BIBLE X-23 | NOTE.note.27, NOTE.call.6, LOG.simp.18 (new); FACTS Simplification 35 |
 | ART_BIBLE X-12, form (c) | LOG.simp.7 and FACTS F-084 cover the authored length of the Scene 3 deposit |
 | UI-37 closed list | No SCRIPT string uses a character outside it (QA check 6 found only «×», «=», «/», «»», all now listed; the new strings use letters, digits, space, «. , ; : / ×» and guillemets) |
