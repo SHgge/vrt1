@@ -1,16 +1,18 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 09:50 +0800 | HEAD at update: 08691ca | Branch: dev
+Updated: 2026-12-03 09:55 +0800 | HEAD at update: baa831a | Branch: dev
 
 ## Now
 
 Phase: 0 (bootstrap) - built, in review; GATE 0 not yet presented. See docs/agent/PLAN.md.
 Active tasks: T-001 -> docs/agent/tasks/T-001-phase0-bootstrap.md (steps 1-6 done; step 7 = qa-verifier review; step 8 = GATE 0)
-Delegated/background: none.
+Delegated/background: qa-verifier review of the shell (T-001 step 7), launched 09:54 as a general-purpose agent briefed with
+.claude/agents/qa-verifier.md. Output: docs/reviews/qa-2026-12-03-T-001.md (scratch in .claude/state/qa-T-001/). If that file is
+missing or has no verdict, the review died with its session: launch it again with the same brief (T-001 step 7).
 
 ## Uncommitted work expected
 
-None after this commit.
+None after this commit, except docs/reviews/qa-2026-12-03-T-001.md while the review is being written.
 
 ## Next (ordered)
 
