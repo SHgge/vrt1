@@ -40,7 +40,7 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
 - [x] 0 Main session: generic dev-scene loader (`?dev=<name>` -> `src/dev/scene-<name>.js`), scene options through
       `params.query`, session button held until the scene is built — commit: 6168935, 8e76f13
 - [ ] 1 Wave 2A, in parallel (one owner per directory, each with a dev scene and its audits, emulator-verified):
-      1a lesson-designer: bundled OFL Cyrillic font (H-02, licence row) with measured metrics; `src/ui` canvas text and
+      1a [x] DONE ab71b27 - lesson-designer: bundled OFL Cyrillic font (H-02, licence row) with measured metrics; `src/ui` canvas text and
          the C.2a layouts (panel, caption, label strip, control bar, figure page); strings generator; `?dev=text` = the
          text ladder of DC-UI-01 (first device check).
       1b hemodynamics-sim-engineer: `src/sim` flow field, lanes, travel, thinning N, tiers, ridge lift; `?dev=flowcomfort`

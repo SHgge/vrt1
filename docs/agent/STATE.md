@@ -11,7 +11,8 @@ Delegated/background (all Opus; Fable out of quota until 2026-12-09) - Wave 2A, 
 own dev scene src/dev/scene-<name>.js; nobody edits src/dev/boot.js or params.js; only quest-render-engineer may touch
 src/index.js (renderer set-up, warm-up). If one is not running and its files are half done: relaunch that owner (opus)
 with T-005 step 1x and tell it to CONTINUE from disk.
-- 1a lesson-designer: font (H-02), src/ui canvas text + C.2a layouts, strings generator, ?dev=text (DC-UI-01).
+- 1a lesson-designer: DONE, committed ab71b27 (Inter 4.1 OFL, src/ui layouts, strings from SCRIPT, ?dev=text = DC-021).
+  Open: label-strip row 1 is 622.7 of 608.4 mm with a four-digit N (P25 only) - routed to xr (UI_RULES owner).
 - 1b hemodynamics-sim-engineer: src/sim flow, lanes, N, tiers, ridge; ?dev=flowcomfort (DC-R4-01).
 - 1c cell-lookdev-artist: src/bio cells, wall, haze, true-density shell + picture; ?dev=cells.
 - 1d xr-interaction-engineer: src/core cockpit, input, haptics, session state, calm, dial, control bar; ?dev=cockpit.
@@ -49,7 +50,7 @@ with T-005 step 1x and tell it to CONTINUE from disk.
 ## Environment notes
 
 - Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (not on PATH; tools/*.sh source tools/env.sh). Dev server: bash tools/dev.sh
-  start -> https://localhost:8081, headset https://192.168.2.15:8081/ (en0). Live reload is off: reload by hand.
+  start -> https://localhost:8081, headset https://192.168.0.15:8081/ (en0; was 192.168.2.15 earlier on 2026-12-03 - use the address `bash tools/dev.sh status` prints). Live reload is off: reload by hand.
 - origin = https://github.com/SHgge/vrt1.git (public). No gh CLI; push works (osxkeychain). .shots/ is scratch; cited
   evidence is published to docs/research/evidence/<T-id>/. Custom subagents: .claude/agents/ (loaded at session start).
 - Headset reports: .claude/state/device-reports/ (never delete headset files); copies in device-reports-headset/ (67).
