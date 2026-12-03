@@ -39,9 +39,9 @@ What the revision changed, in short (cue ids and their number, 63, are unchanged
 - The heartbeat is silent, and the needle still, in every calm state (SCENES rule 4, G-28). State QUIET is retired
   (B.2, C.9, with the sound-designer's position and one reservation).
 - The double beat has a sourced spacing (second sound 320 ms after the first, F-162 as corrected by R10); its timbre
-  stays a design choice
-  about which nothing is said (F-163). One steady rate is a labelled simplification (F-164). No murmur; the bed follows
-  the channel bar only on three conditions (F-165). The honesty sentence is the one FACTS words under F-166.
+  stays a design choice about which nothing is said (F-163). One steady rate is a labelled simplification (F-164). No
+  murmur; the bed follows the channel bar only on three conditions (F-165). The honesty sentence is the one FACTS
+  words under F-166, cited as `[FACT: F-166, wording per FACTS]`.
 - The step map B.3 follows the revised steps; C.8 follows the menu and the presets `sound` and `beat`; D.6 is compared
   with the performance budget; the closed questions of H.2 are marked closed and five new ones are added.
 
