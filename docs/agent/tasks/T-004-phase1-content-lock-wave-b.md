@@ -93,6 +93,14 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
   - S1 versus ART_BIBLE: blood passing beneath a hovering seat is not compatible with the approved hull rule (C-07); a
     "hover" can only be a taller hull. With the eye at 1.70 m, 3,000x no longer meets RC-05 (5,000x still does).
   - The picture form of S1-07 compresses about 140 degrees onto a 40-degree screen: it needs a scale mark (S1 O-11).
+  - ART_BIBLE (revised) "stage distance": with the eye 1.20 m above the wall, wall nearer than 7 m lies behind the caption,
+    strip and control bar, so the Scene 2-3 wall window and the tear stand 7-11 m away (an LDL bead or fibrin thread is
+    about 2.6 px there, a platelet 9 px). Only the UI zone owners can ease it (lower caption, or a wall target below
+    the world window in those steps): UI_RULES + lesson-designer + artist must settle it. Also: cockpit cover about 22 %
+    against RC-04's 25 % unless the sill shoulders rise; label strip 2,048 x 256 (budget) versus 1,280 x 128 (UI-38);
+    slide card at smear size (40 cm) does not fit the 17 x 20 cm read-out slot; SCENES S2-01 / S2-05 describe a cut-away
+    that is now map-only; SCENES I.4 X-14 "much later"; X-15..X-22 need placing; PERF_BUDGET D.2 clot term 88.4 k not
+    100.4 k and stale "ART says" notes; S1 B.2a still quotes the withdrawn hover; calm-view glass colour proposal.
   - SCENES (70d339e) target is now 25 min 5 s of 28:00 (Scene 3 has 10 s of slack; the short route 40 s of slack in a
     12-minute round); every "24:00" in other documents is stale. P3b: the minutes left the prediction answers - the
     expert confirms or overrules (FACTS FN-33 coverage note). The lesson review's LD-09 count is 17 of 43, not 21.

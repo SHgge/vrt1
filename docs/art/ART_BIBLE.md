@@ -1,135 +1,249 @@
 # ART BIBLE (owner: cell-lookdev-artist)
 
-Status: DRAFT for GATE 1 - written 2026-12-03; science review by biomedical-content-expert and cost review by quest-render-engineer pending.
-Status of this file: parts done: A, B, C, D (all 14 sheets), E, F, G, H, I, J - the draft is complete. Nothing in it is reviewed.
+Status: DRAFT for GATE 1 - written 2026-12-03; science review by biomedical-content-expert and cost review by quest-render-engineer received, both APPROVE WITH CHANGES.
+Revised 2026-12-03 after the science review and the render-cost review
+Status of this file: parts A-J revised. The reviews judged text and numbers only; no look in it is approved, no figure is measured, and the revision itself has not been re-reviewed.
+
+Reviews applied: `docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md` (findings SH-01 to SH-05, AB-01 to AB-23, its answers 5.1 to
+5.4) and `docs/reviews/render-2026-12-03-ART_BIBLE.md` (findings 1 to 17), with `docs/agent/PERF_BUDGET.md` (binding),
+`docs/research/S1-kinematic-flow-model.md` (lanes, windows, the thinning formula), `docs/lesson/SCENES.md` part I.4 and
+`docs/reviews/lesson-2026-12-03-UI_RULES.md` LD-26. A sheet or part marked "rev. 2026-12-03 (science / cost review)" was
+changed by them. Section and sheet ids are unchanged; A.3, X-15 to X-22, L-13 and the palette rows marked "new" are additions.
 
 No look in this document is approved and none is proven. Desktop screenshots (`bash tools/shot.sh`) and the headset decide
-later. Shapes and sizes come from `docs/content/FACTS.md` and are not the artist's to change: where a size or ratio is used
-here it carries the research claim id (for example `[R1 CL-15]`) so that Wave C can bind it to a FACTS row. Triangle
-counts, instance counts, distances, hex values and texture sizes are design figures of this document; every one of them is
-a HYPOTHESIS until a device check, and is marked "(hyp.)" where it stands alone.
+later. Shapes and sizes come from `docs/content/FACTS.md` and are not the artist's to change. Triangle counts, instance
+counts, distances, angles, hex values and texture sizes are design figures of this document; every one of them is a
+HYPOTHESIS until a device check, and is marked "(hyp.)" where it stands alone. Nothing here was measured on a headset.
 
-How to read the citations: `[R1 CL-xx]` = claim of `docs/research/R1-blood-and-wall-appearance.md` (fact-checked);
-`[R1 A-xx]` = reference image row of R1 (link only, licence stated with it); `[R2 CL-xx]` = haemodynamics numbers;
-`[R3 rec n]`, `[R3 CL-xx]`, `[R3 Qn]` = real-time technique that pays for a look rule; `[R4 RC-xx]`, `[R4 RU-xx]` =
-comfort and text rules; `[R5 Lx]`, `[R5 Ex]` = look rule and accuracy error from the comparable-products report;
-`Q-xx` = design default in `docs/agent/BACKLOG.md`; `Sx-yy` = step in `docs/lesson/SCENES.md`.
+How to read the citations (rev. 2026-12-03):
 
-Limit of this draft that must not be hidden: the writer could read the reference pages as text only and did NOT look at
-the pixels of any reference image. "What it really looks like" below is taken from R1 and its fact-check. The first time
-pictures meet pictures is the side-by-side sheet of each structure in Phase 2.
+- `[F-xxx]` = row of `docs/content/FACTS.md` (174 rows when this was written). The science review bound every research
+  claim this document used to a row (its section 5.4). Only the row id is cited: the wording of a row may still move
+  (the review's amendments A-1 to A-22 were being applied by the owner of FACTS). Where this document repeats a number,
+  the row wins.
+- `[OPEN-n]` = a statement the first draft took from a research report and for which NO FACTS row exists (list below).
+  It may guide look-dev; it may not reach a student as a fact, a number or a label until a row exists.
+- `[R1 A-xx]` = reference image row of `docs/research/R1-blood-and-wall-appearance.md` (link only, licence with it).
+- `[R3 rec n]`, `[R3 CL-xx]`, `[R3 Qn]` = real-time technique; `RC-xx`, `RU-xx`, `UI-xx` = rules of
+  `docs/agent/UI_RULES.md`; `[R5 Lx]` = a look rule of the comparable-products report (not a fact); `PB x.y` = part of
+  `docs/agent/PERF_BUDGET.md`; `S1 x.y` = part of the flow-model note; `Q-xx` = design default in
+  `docs/agent/BACKLOG.md`; `Sx-yy` = step in `docs/lesson/SCENES.md`.
+- Triangles and draw calls are written `per eye / per frame` (per frame = 2 x per eye). The per-frame number binds (PB A).
+
+The 11 citations with no FACTS row (science review 5.4), all OPEN:
+
+| Tag | Statement | Used in | Status |
+|---|---|---|---|
+| OPEN-1 | In scanning electron microscopy a red cell is smooth, featureless and matte | B.2, D.1 | look guidance only |
+| OPEN-2 | In a clot the platelets are fused into lumpy masses | D.2, D.11 | look guidance only |
+| OPEN-3 | Colour key of R1: fibrin colour; calcium "white to cream"; the stain colours; "X-ray pictures are greyscale shadows"; platelets and white cells "colourless to greyish" (only F-025, Unverifiable) | C.1, C.2, D.2, D.3, D.11, D.13 | pale and unlabelled only; stain colours withdrawn (AB-06) |
+| OPEN-4 | Stent build (laser-cut tube, crowns, links, flat struts), stent alloy; guide catheter "about 2 mm" (only F-126, Unverifiable) | C.3, D.13 | no number on screen |
+| OPEN-5 | Core "often old blood" and the core's exact colour; foam cells "bright red with a fat stain" | D.8, D.9 | old blood NOT shown (AB-05); the rest not used |
+| OPEN-6 | Borders of lining cells are seams, not gaps (agrees with F-071) | D.5 | look guidance only |
+| OPEN-7 | "Contacts are chance, not a hunt": holds for cells carried in the blood only; inside the wall a macrophage does crawl toward what it takes up (F-073) | D.7, D.8 | applied to the blood only |
+| OPEN-8 | "Most particles touch the wall and leave, a few stay": authored, in line with F-072 | D.7, D.11 | authored |
+| OPEN-9 | The lymphocyte's round nucleus "nearly fills the cell" (F-022 says "round nucleus" only) | D.3 | drawn as "round"; the share of the cell is an art estimate |
+| OPEN-10 | The region of heart muscle fed by the lesson's artery (FACTS coverage FN-04) | D.12 | NOT drawn (AB-08) |
+| OPEN-11 | A scar forms "later" (no duration in F-128) | D.12 | label "Later", no duration |
+
+Limit of this draft that must not be hidden: the writer of the first draft and the writer of this revision could read the
+reference pages as text only and did NOT look at the pixels of any reference image; neither did the science reviewer.
+"What it really looks like" below is taken from FACTS and R1. The first time pictures meet pictures is the side-by-side
+sheet of each structure in Phase 2.
 
 Direction: "intravital microscopy meets high-end medical animation" - film quality, not cartoon. There is no light inside
 the body, so the light is a declared artistic choice, the same in every scene (part B).
 
-## A. Look target
+## A. Look target (rev. 2026-12-03, science / cost review)
 
 ### A.1 In one paragraph
 
 The student sits in a dark, still observation cockpit just above the inner wall of a coronary artery, magnified until one
-red cell is about 15 cm across, the size of a small plate `[R1 CL-02]`. The wall is the ground: a pale, wet, milky-white pavement of long
-spindle-shaped cells that all point along the flow `[R1 CL-25, CL-40]`. The stream is the sky `[R5 L1]`: pale, soft,
-translucent discs tumble past at every angle, small grey lenses and a rare pearl-coloured ruffled ball among them, and
-with distance they redden and dissolve into a still, dark-red haze that stands for the cells the lesson removed so that
-the student can see `[R1 CL-13, R2 CL-23]`. Nothing is blue, green or purple unless a labelled laboratory dye is switched
-on. Yellow appears only where there is fat; grey-white then dark red appear only where there is a clot `[R1 Q8]`. One
-lamp, carried by the cockpit, lights everything; the picture never claims to be a photograph and says so once on screen.
+red cell is about 15 cm across, the size of a small plate `[F-143, F-144]`. The wall is the ground: a pale, wet,
+milky-white pavement of long spindle-shaped cells that all point along the flow `[F-035, F-037]`. It curves up ahead like
+the floor of a wide valley and dissolves into haze. The stream is the sky `[R5 L1]`: pale, soft discs tumble past at
+every angle, small grey lenses and a rare pearl-coloured ruffled ball among them, and with distance they redden and
+dissolve into a still red haze that stands for the cells the lesson removed so that the student can see
+`[F-011, F-147, F-148]`. Once in the scene the student sees what was removed: the true-density step is a fixed part of
+Scene 1 at every tier (E.3). Nothing is blue, green or purple unless a labelled laboratory dye is switched on. Yellow appears only
+where there is fat `[F-094]`; grey-white and then dark red appear only where there is a clot `[F-107]`. One lamp, carried
+by the cockpit, lights everything; the picture never claims to be a photograph and says so on screen.
 
-### A.2 The three pictures the jury should remember
+### A.2 The pictures the jury should remember
+
+Distances and angles in this part follow from A.3 and are hypotheses until a capture exists.
 
 Picture 1 - "First look" (Scene 1, step S1-01 just after the time dial reaches slow motion; the first 60 seconds).
 
-- Foreground (0.6-1.5 m): the dark graphite sill and console of the cockpit across the whole lower edge of the view
-  `[R4 RC-04]`, the label strip glowing on it; one red cell about 1.2 m away, three-quarter view, pale apricot with a
-  lighter dimple and a deeper rim, a soft bright edge where the lamp grazes it.
-- Mid-ground (1.5-8 m): some dozens of discs at every orientation, a few bent or creased, crossing the view from one side
-  to the other at a pace the eye can follow `[R4 RC-05]`; among them small grey lens-shaped platelets, about one per
-  twenty discs `[R1 CL-24]`; one pearl-grey ruffled sphere about as wide as a disc `[R1 CL-19]`. Below them the wall
-  pavement, its low nuclear bumps catching the lamp, runs away in perspective along the flow.
-- Far (8-20 m): discs only as small flecks that take on the red of the haze; beyond about 20 m nothing but still,
-  dark-red haze `[R3 rec 6]`. No far wall is visible: the opposite wall is about 60 m away `[R2 CL-01]`.
+- Foreground: the dark graphite sill of the cockpit across the whole lower edge of the view and its two raised shoulders
+  in the lower corners (RC-04). Nothing is written on it. The caption, the label strip and the control bar stand on the
+  UI shell above the sill (UI_RULES zones); they are not part of this document's picture.
+- Near (0.75-3 m): one red cell about 1.2 m away, three-quarter view, pale peach with a lighter dimple and a deeper rim,
+  a soft bright edge where the lamp grazes it; a few more at every orientation, one bent, one creased.
+- Mid-ground (3-8 m): some dozens of discs crossing the view from one side to the other at a pace the eye can follow
+  (RC-05); among them small grey lens-shaped platelets, one for every twenty discs `[F-015]`; perhaps one pearl-grey
+  ruffled sphere about as wide as a disc `[F-020]`. Behind them, straight ahead, the wall pavement rises: it is 7 m away
+  at the lower edge of the world window and 8.4 m away at eye level, its low nuclear bumps catching the lamp.
+- Far (8-20 m): the wall goes on rising and loses itself in haze about 17 degrees above eye level; discs are small
+  flecks that take on the red of the haze. Above that, and to both sides along the stream, there is only still red
+  haze `[R3 rec 6]`. No far wall is visible: the opposite wall is 60 m away `[F-145]`.
 - Light: one lamp from above and behind the student's right shoulder, pointing forward and down; soft fill from below
   (the pale wall throws the lamp light back up) and a dim red glow from the stream side.
-- Dominant colours: milky ivory in the lower third, deep warm red in the upper two thirds, apricot cells between;
-  instrument cyan only on the cockpit.
+- Dominant colours: milky ivory low in the window, turning rose and then red with distance; deep red above; peach
+  cells between. Instrument cyan only on the UI.
+- At P50, the default tier, this picture has HALF the cells of the first draft: about 380 discs of all sizes in one
+  eye's view (S1 D.2, halved), some thirty of them at full detail (a rough share of the 123 round the seat, hyp.).
+  Whether that still reads as blood is experiment L-2 and is not known.
 
-Picture 2 - "Inside the wall" (Scene 2, step S2-05 at dial mark 4, the cut-away open).
+Picture 2 - "Inside the wall" (Scene 2, step S2-05 at dial mark 4). Redrawn at an honest scale (AB-03, D.6, D.9).
 
-- Foreground: the cockpit and the cross-section map on the console.
-- Mid-ground (3-6 m, to one side of the seat, never under it `[R4 RC-11]`): a clean cut through the wall. On top the
-  intact milky lining, hardly raised. Under it an ivory fibrous layer; under that a broad lens of yellow: bubbly
-  butter-yellow foam cells at its edges, a darker ochre paste in the middle with glassy needle and plate crystals
-  `[R1 CL-36]`; under the yellow the rose band of the muscle layer, pushed OUTWARD, away from the channel `[R1 CL-34]`.
+- In the world, at cell scale (7 to 11 m, straight ahead on the rising wall, never under the seat, RC-11): the wall
+  window. A clean-edged opening 3 m wide. On top the intact milky lining, a line thinner than a platelet. Under it the ivory
+  fibrous cap at its TRUE thickness, about 1.1 m `[F-086]`. At its foot the first yellow of the core: a dull yellow
+  paste with glassy needle and plate crystals `[F-080, F-081]`; bubbly butter-yellow foam cells at the shoulder end
+  `[F-075]`. The lower edge of the window is drawn as a broken line with a tick ladder: the plaque goes on below it,
+  about 16 m further at this mark (S1 F.2; science review W-11). No muscle is in this picture: it lies far below.
+- On the map (read-out slot, and as the figure page of the reveal), at its own magnification with the digits on its
+  frame (X-10): the whole artery cut across, three layers, the whole yellow lens of the plaque, the rose band of the
+  muscle layer pushed OUTWARD, away from the channel `[F-085]`, and a small cyan frame that marks how little of it the
+  wall window shows.
 - Far: still haze (the flow is hidden while the age dial runs).
-- Light: the same lamp; the cut face is lit flat like a specimen, the yellow has a soft inner glow (thickness tint).
-- Dominant colours: ivory and milk above, yellow and ochre in the cut, rose below, dark red haze behind.
+- Light: the same lamp; the cut face is lit flat like a specimen, the yellow has a soft thickness tint.
+- Dominant colours: ivory and milk above, yellow at the foot of the window; on the map ivory, yellow, rose and linen.
 
 Picture 3 - "From crack to clot" (Scene 3, steps S3-04 to S3-05).
 
-- Foreground: the cockpit; the scan plate holds a smooth lens and a spiky ball side by side.
-- Mid-ground (at least 3 m away, seen from the side `[R4 RC-15]`): the shoulder of the plaque rises like a low pale hill
-  with yellow showing through where the cap is thin. At the shoulder a tear: a thin torn flap, ochre paste with crystal
-  glints behind it. On the tear a lumpy grey-white mound of fused platelets `[R1 CL-38, CL-39]`; fine white threads run
-  through and around it; downstream of it the mass turns dark red where discs are caught in the threads.
-- Far: still dark-red haze.
+- Mid-ground (7-9 m, at least 3 m away as RC-15 asks, seen from the side): the shoulder of the plaque rises like a low
+  pale hill with yellow showing through where the cap is thin. At the shoulder a tear: a thin torn flap, pale yellow
+  paste with crystal glints behind it `[F-099]`. On the tear a lumpy grey-white mound of platelets `[F-107]`; fine pale
+  threads run through and round it; downstream of it the mass turns dark red where discs are caught in the threads.
+- In the read-out slot: the scan plate with a smooth lens and a spiky ball side by side.
+- Far: still red haze.
 - Light: the same lamp; the pale mound is the brightest thing in the picture, the red clot the darkest.
 - Dominant colours: ivory, a little yellow, grey-white, dark red.
 
-A fourth picture exists only if the device allows it (Q-08): the "true density" moment of step S1-07 (part E.3).
+Picture 4 - "All of them" (Scene 1, step S1-07; a FIXED part of Scene 1 at every tier, SH-01; part E.3). Either the
+still shell of red cells that closes the view within arm's length while the student holds the button, or, where the
+device does not allow the shell, the still picture of the same thing beside the working view. One of the two always
+runs. This is the only picture in which red comes from overlap `[F-008]`.
 
-## B. Declared lighting and colour model
+### A.3 What every composition in this document assumes (new, rev. 2026-12-03)
+
+The reviews found that the first draft and the flow note disagreed on where the eye is. That is settled:
+
+| What | Value | Source | Status |
+|---|---|---|---|
+| Design eye E | (0, 1.20 m, 0) in the seat frame; every student's eyes are placed there | UI_RULES, Definitions | BINDING |
+| Eye above the wall | y_eye = 1.20 m: the floor of the seat frame lies ON the wall surface | S1 B.2 and table B.2a; F-150 | BINDING |
+| Hull | Closed down to the wall whatever its visible shape; no blood passes beneath the seat | S1 B.2a, E.7 (ruling C-07) | BINDING |
+| UI shell | Radius 1.25 m round E; everything read or pressed is on it | UI_RULES, Definitions | BINDING |
+| Sill and console | Nothing to read and nothing to press on them | UI-42; SCENES I.4; review LD-26 | BINDING |
+| Zone bounds on the shell | World window: yaw at least -21 to +21 degrees, elevation -3 to +17. Caption -3.5 to -12.5; label strip -13.5 to -18; control bar -19.25 to -23.75; instrument slots at yaw 22-30, elevation -3.5 to -12.5; monitor zone above the read-out slot, +6 to -2.5; no cockpit structure above elevation -25 inside the forward 60 degrees (UI-43) | working copy of UI_RULES read 2026-12-03 15:12, under revision | OPEN-UI: used below as working values; if they move, items 3 and 4 are recomputed |
+
+The first draft's "cockpit floor about half a metre above the wall" (an eye 1.6 to 1.85 m above the wall) is WITHDRAWN.
+It contradicted S1, F-150 and the scan-zone volume behind the thinning label, and a floor that hovers with blood passing
+beneath the seat is not compatible with the hull rule. What this document assumes (each a hypothesis for the composition
+owners where it goes beyond the binding rows):
+
+1. The wall is the floor the cockpit stands on ("wall as floor" of S1 B.2; the working copy of UI_RULES settles
+   it the same way in its new rule UI-15, with the same 8.4 m at eye level). OPEN-UI: how the hull meets the
+   tracked floor for a STANDING student (UI-02 moves E with the student; the wall must stay 1.20 m below E, so only
+   a taller hull skirt is possible, never a hover).
+2. Seat-forward is across the stream (RC-09); the flow crosses the view from one side to the other (RC-07).
+3. The tube has a radius of 30 m `[F-145]`, so the wall curves up ahead. Derived for a sight line from E at yaw 0
+   (circle of radius 30 m whose lowest point is 1.2 m under the eye; arithmetic of this revision, not checked by a
+   second person; S1 B.2 gives the same 8.5 m at eye level):
+
+   | Elevation of the sight line | It meets the wall at | What is there on the UI shell (OPEN-UI) |
+   |---|---|---|
+   | -25 degrees | 2.6 m | top of the forward sill |
+   | -12.5 degrees | 4.2 m | lower edge of the caption |
+   | -3 degrees | 7.0 m | lower edge of the world window |
+   | 0 degrees | 8.4 m | - |
+   | +8 degrees | 13.3 m | - |
+   | +16.6 degrees | 20 m (haze complete) | upper edge of the world window is +17 |
+
+   Along the stream (yaw 90 degrees to either side) the wall is flat and reaches the haze limit 3.4 degrees below eye
+   level.
+4. Consequences, stated plainly. (a) Straight ahead, almost the whole world window has WALL behind it, hazed more and
+   more with distance; pure haze begins about 17 degrees above eye level and at the sides. The first draft's "milky
+   ivory in the lower third, red in the upper two thirds" and "cells are mostly seen against the dark haze" do not
+   hold for the central view. (b) In a task step, wall nearer than 7 m lies behind the caption, the strip and the
+   control bar. A task target on the wall (the wall window of Scene 2, the tear of Scene 3) therefore stands 7 to 9 m
+   away, not 3 to 6 m as the first draft said. (c) A face cut into the wall is seen through its own opening: with
+   the opening's near edge at 7 m, a face 11 m away shows 1.5 m of depth and a face 10 m away only 1.1 m (D.6).
+   (d) Apparent sizes at 8 m, at 18.3 pixels per degree (hyp.): a red cell 1.1 degrees, 20 pixels; a platelet 9
+   pixels; an activated platelet 6 or 7 pixels, its spikes not resolved; a 2 cm LDL bead 2.6 pixels (3 at 7 m); a
+   fibrin thread at the 2 cm cap 2.6 pixels; a true fibrin thread a quarter to half of a pixel. (e) So everything
+   that happens ON the wall in Scenes 2 and 3 is seen as a small event at 7 m or more, and the shapes are read on
+   the scan plate. This is the largest unresolved composition problem of this revision: it follows from E, the tube
+   and the OPEN-UI zone bounds, not from a choice of the art, and only the owners of the zones can ease it (J.2).
+5. This document is written for "wall as floor" only. With the wall behind the seat Picture 1 would lose the
+   pavement and the stages of Scenes 2 and 3 would have no place in the window.
+
+## B. Declared lighting and colour model (rev. 2026-12-03, science / cost review)
 
 ### B.1 The fiction, stated honestly
 
 There is no light inside an artery, and no camera has ever looked across flowing blood at this magnification. The lesson
 pretends this: the cockpit carries the white lamp of an angioscope (the white-light fibre camera that doctors have put
 into coronary arteries, with the blood flushed away; the only real-colour evidence from inside a living coronary artery
-`[R1 Q8, CL-39, CL-40]`), and instead of flushing the blood away the lesson thins it. Everything the student sees is lit
+`[F-037, F-094, F-107]`), and instead of flushing the blood away the lesson thins it. Everything the student sees is lit
 by that one lamp, by its reflection from the pale wall, and by a dim red glow that stands for light scattered in the
-blood beyond `[R1 CL-12, CL-14]`.
+blood beyond `[F-008, F-012]`.
 
-On-screen statement (intent only; wording and Mongolian text belong to SCRIPT after biomedical review), shown once in
-Scene 1 and kept on the "what we simplified" card of S5-04: "There is no light inside an artery. The lamp is ours."
+On-screen statement (English working text approved by the science review, answer 14; the Mongolian text belongs to
+SCRIPT): "There is no light inside an artery. We added the lamp so that you can see." It is the standing strip note of
+Scene 1 from the last mark of S0-06 and is kept on the "what we simplified" pages of S5-04 (SCENES I.4).
 Code hook: `Cockpit_Lamp.userData.exaggeration = 'declared-light'`.
 
 ### B.2 The light rig (one key, one fill, haze; the same in every scene)
 
 | Element | What it is | Where it comes from | Colour (part C) | Technique that pays for it |
 |---|---|---|---|---|
-| Key: the lamp | One directional light, fixed to the cockpit (the world), never to the head, never animated | From above and behind the student's right shoulder, pointing forward and about 25 degrees down (hyp.) | Lamp White | One light, no shadow map, no loop over lights; hand-written cell material evaluates it once `[R3 Q5 route 2]` |
-| Fill: wall bounce and blood glow | One hemisphere term. "Ground" side = the wall, bright and warm; "sky" side = the stream, dim and red | Ground direction is the wall normal at the seat; constant | Wall Milk (ground), Blood Haze (sky) | A few instructions per fragment; no second light `[R3 Q5]` |
-| Through-light | Light that seems to pass through thin cells: wrap diffuse, thickness tint, back-light term, soft rim | Uses the lamp and the fixed ground direction; no extra light | per material | Four single-pass terms on OPAQUE materials `[R3 rec 4, CL-21, CL-22]`; cost and look judged in E-R3-05 |
-| Haze | Linear fog measured as radial distance from the eye; it starts a few metres out and is complete at about 20 m (hyp.). The fog colour shifts from pale amber near the wall to dark red toward the stream | Stationary in the seat frame: a colour, never drifting particles `[R4 RC-02]` | Plasma Amber to Blood Haze | r165 fog is one `mix` per fragment; one global fog-chunk patch adds the radial distance and the tint `[R3 rec 6, CL-19]`; cost in E-R3-06 |
-| Contact cue | No shadows. A cell that touches the wall gets a soft dark patch drawn by the wall shader (hero cells only, a few uniforms) | - | - | Analytic term in the wall material; no shadow pass |
+| Key: the lamp | One directional light, fixed to the cockpit (the world), never to the head, never animated | From above and behind the student's right shoulder, pointing forward and about 25 degrees down (hyp.) | Lamp White | One light, no shadow map, no loop over lights; the hand-written cell material evaluates it once `[R3 Q5 route 2]` |
+| Fill: wall bounce and blood glow | One hemisphere term. "Ground" side = the wall, bright and warm; "sky" side = the stream, dim and red. This is LIGHTING: it changes brightness on a surface, never the hue of the haze | Ground direction is the wall normal at the seat; constant | Wall Milk (ground), Blood Haze (sky) | A few instructions per fragment; no second light `[R3 Q5]`. Exactly one directional and one hemisphere light exist for the stock materials; the number never changes (PB C row 16) |
+| Through-light | Light that seems to pass through thin cells: wrap diffuse, thickness tint, back-light term, soft rim | Uses the lamp and the fixed ground direction; no extra light; no emissive term on anything living (L-3) | per material | Four single-pass terms on OPAQUE materials `[R3 rec 4, CL-21, CL-22]`; cost inside sweep stage C3 |
+| Haze | Linear fog on the radial distance from the EYE, computed per fragment. It starts about 5 m out (hyp.; L-4 tries 3, 5 and 8 m; with 5 m a stage 8 m away keeps 80% of its own colour and the window face at 11 m keeps 60%) and is complete at 20 m. The tint depends on that distance and on nothing else: thin and plasma-tinted near, red far. It NEVER depends on the distance from the wall (AB-04): the haze stands for cells that are nearly as dense at the wall as anywhere `[F-053, F-054, F-055]` | Stationary in the seat frame: a colour, never drifting particles (RC-02) | Plasma Amber (near, thin) to Blood Haze (far) | ONE `THREE.Fog` object from boot to exit and one patch of the fog chunk, owned and installed by the render module before the first compile: one `length`, one `smoothstep`, one or two `mix` per fragment, no dot product with the wall normal (render review 11; PB C row 15). "Cells redden a little faster than the fog" is the same function with a strength uniform per material family, not a second code path. The 20 m end is shared with S1 B.3: cells are born and removed there, so it may not move without S1 |
+| Contact cue | No shadows. A hero cell that touches the wall gets a soft dark patch | - | - | Up to 8 small decal quads in ONE instanced draw (render review 17); no loop over hero positions in the wall shader, no shadow pass |
+| The glass | The cockpit "glass" does not exist as a surface over the view. A world fade and the calm view (UI-08, UI-13) are made with the fog: its start and end are pulled to zero so that everything outside the cockpit takes the fog colour, then the populations are switched off. Cockpit and UI materials are not fogged | - | Blood Haze for a world fade; Glass Calm for the calm view and the calm pauses (C.3) | No shutter geometry and no extra blended layer. If the render engineer prefers the fade veil for it, that veil is the ONE full-view blended layer the budget allows (PB C note 5) |
 
 Rules that follow:
 
-- No environment map, no reflections of a room, no god rays, no caustics, no bubbles, no lens flare `[R5 L9, E16]`.
-- No shine like plastic: cells are matte (SEM shows smooth, matte discs `[R1 Q1]`); only the wet wall, crystals and
-  metal tools carry a visible highlight, and it is broad.
-- The lamp does not pulse with the heartbeat near the seat (Q-14: the heartbeat is a sound and a gauge). `[R5 L2]` is
-  therefore applied only to sound and to the cockpit gauge, not to light or wall motion; see part J, question 9.
+- No environment map on the scene, no reflections of a room, no god rays, no caustics, no bubbles, no lens flare
+  `[R5 L9; F-026]`.
+- No shine like plastic: cells are matte `[OPEN-1]`; only the wet wall, crystals and metal tools carry a visible
+  highlight, and it is broad.
+- Nothing pulses with the heartbeat in Scenes 1-3: not the lamp, not the wall, not the cells. This is not an omission
+  but the truth at this slow motion: one beat lasts about 71 minutes of shown time `[F-152]`. `[R5 L2]` ("let wall,
+  light and flow breathe with the pulse") is REJECTED for Scenes 1-3 on scientific grounds (science review, answer 9):
+  it would mix two time scales. The heartbeat is a sound and the needle of the patient monitor, at real speed (UI-06).
 - Darkest tone anywhere in a scene: not below 13/255 sRGB, because the headset's LCD cannot separate darker levels
-  `[R3 CL-35]`. `dithering` on for the wall, the haze-covered surfaces and every large gradient `[R3 rec 6]`.
-- Nothing is alpha-blended in the blood or the wall. Soft edges, fades and cut-aways use fog first, then alpha-to-coverage
-  or hashed alpha `[R3 rec 4, rec 12, CL-24]` (behaviour in the headset: E-R3-07). Blended layers are limited to instrument
-  glows, additive specks and UI corners, at most two layers that can cover the whole view `[R3 rec 9]`.
+  `[R3 CL-35]`. `dithering` on for the wall, the haze-covered surfaces and every large gradient `[R3 rec 6]`; it is
+  set at build time and never changed (it is part of the program key, PB E.3).
+- Nothing is alpha-blended in the blood or the wall. Soft edges use fog first, then `alphaTest` with
+  alpha-to-coverage; hashed alpha is not used on large surfaces (its noise crawls in stereo; render review 16).
+  Blended layers: instrument glows, additive specks and halos, UI corners; at most ONE layer that can cover the whole
+  view, the fade veil while it fades (render review 17; PB C note 5).
+- No full-screen pass, no post-process outline, no stencil (render review 9; D.0).
 
 ### B.3 Tone mapping, exposure, colour space
 
 - Today (`src/render/renderer.js`, read only): sRGB output, `NoToneMapping`, 4x MSAA, no shadows, no environment map.
-  The art bible is written for that pipeline and does not need a full-screen pass `[R3 rec 5]`.
-- Request to quest-render-engineer (their decision, part J question 12): keep `NoToneMapping` if the lit wall does not
-  clip in look-dev; otherwise one fixed soft-shoulder curve through `CustomToneMapping`, set before the first compile and
-  never changed afterwards `[R3 CL-20, rec 14]`. UI materials stay `toneMapped: false` (UI_RULES).
-- Exposure: one constant per scene, changed only under a full fade. No automatic exposure, no flicker, no bloom pass.
-  Glow is an additive halo quad or a rim term, never post-processing `[R3 rec 5]`.
+- Decided by the render review (finding 12; PB C row 5): `CustomToneMapping` is on from boot, with a body that is the
+  colour times the exposure until L-12 decides whether a soft shoulder is added in the same place. With
+  `NoToneMapping` r165 compiles no exposure code at all, so "one exposure constant per scene" would have had nothing
+  to act on. The operator is never changed at run time. UI materials stay `toneMapped: false` (UI-33).
+- Exposure: one constant per scene, changed only under a fade. No automatic exposure, no flicker, no bloom pass. Glow
+  is an additive halo quad or a rim term, never post-processing `[R3 rec 5]`.
 - Colour space: palette values in part C are sRGB hex and describe the LIT side of a surface under the lamp at the
   scene's exposure (display-referred targets). Material base colours are back-solved from them in look-dev. Colour
-  canvases are sRGB textures; normal, height and mask data textures are linear data.
+  canvases are sRGB textures; normal, height and mask data textures are linear data, single- or two-channel wherever
+  the content allows (PB E.4).
 - Picture level: the artery scenes are dim to medium, not bright. The lit wall near the cockpit is the brightest large
-  area; the haze is the largest area and is dark. Whether the pale wall glares in the headset is a device question
-  (part H, L-5).
+  area. Whether the pale wall glares in the headset is a device question (L-5).
+- Fixed foveation is the render engineer's setting: 0.5 in the artery scenes, 0 in the still scenes and the calm view,
+  changed only under a fade (PB C row 4). Whether pale cells and the paving shimmer at 0.5 is E-R3-08, headset only.
 
 ### B.4 Which colours are real
 
@@ -137,885 +251,1306 @@ Every colour in part C carries one class. The class decides whether a label is n
 
 | Class | Meaning | Label needed on screen |
 |---|---|---|
-| REAL | Colour seen by the eye or a white-light camera in living arteries or fresh tissue, read in a source | None |
-| REAL-WEAK | A real-colour claim whose source is weak, old, or holds only for light shining THROUGH the object | None while the claim stands; the weakness is listed in part J for the reviewers |
-| TINT | A colour added so that the student can tell things apart or find them. Not real | "Coloured for clarity" on the label strip while it is in view; hook `userData.exaggeration = 'clarity-tint'` |
-| STAIN | A laboratory dye convention. Appears only on the scan plate or a console screen, never on anything in the stream `[R5 L10]` | "Laboratory dye: not the real colour" on the scan plate; hook `'stain'` |
+| REAL | Colour seen by the eye or a white-light camera in living arteries or fresh tissue, with a FACTS row | None |
+| REAL-WEAK | A real-colour claim whose row is weak or partial | None while the row stands; listed in part J for the human reviewers |
+| MODEL (new) | A colour computed from a measured property, not observed. Used for the single red cell: absorption arithmetic of `[F-008]` | None, on the four conditions of the science review (C.1 note 1) |
+| UNSOURCED-PALE (new) | No row gives the colour; the row that exists allows it only pale and neutral (`[F-025]`, Unverifiable) | None while it stays pale grey; if a tint is ever added for findability: "Coloured for clarity" (L-13) |
+| TINT | A colour added so that the student can tell things apart or find them. Not real | "Coloured for clarity" / "layers tinted" while it is in view; hook `userData.exaggeration = 'clarity-tint'` |
+| STAIN | A laboratory dye. Appears only on the slide card, never on anything in the stream `[R5 L10]` | The label of X-06; hook `'stain'` |
 | MATERIAL | A manufactured object (cockpit, tools) | None |
 | UI | Interface only. Cyan is reserved for it: anything cyan is an instrument, never biology | None |
 
 Declared light is itself an exaggeration (B.1). False colour from electron microscopes is never used anywhere
-`[R1 CL-44, R5 E16]`.
+`[F-026]`.
 
-### B.5 Exaggeration policy and register
+### B.5 Exaggeration policy and register (rev. 2026-12-03: AB-07, SCENES I.4)
 
-Policy: anything enlarged, thinned, slowed, speeded up, recoloured, cut open or estimated by the artist carries
-`userData.exaggeration` on its root object, and the UI shows the matching line on the label strip while the object is
-in view; all of them are listed again on the "what we simplified" card (S5-04). Wording and numbers come from FACTS and
-SCRIPT, never from this document. An exaggeration without a label is a defect.
+Policy: anything enlarged, thinned, slowed, speeded up, recoloured, cut open, steered or estimated by the artist carries
+`userData.exaggeration` on its root object, and every row below is stated to the student where the "Stated where"
+column says. The first draft's rule "the matching line is on the label strip while the object is in view" cannot hold
+when two are in view: SCENES rule 9 gives the order (what is hidden or speeded up; then the exaggeration in view; then
+the standing note), a displaced note comes back, and every row is on the "what we simplified" pages (S5-04). Nothing is
+stated in words on an instrument. Wording and numbers come from FACTS and SCRIPT, never from this document: the texts
+below are the English working texts of the science review (its 5.1, 5.2 and rulings C-01 to C-22). An exaggeration
+without a label is a defect.
 
-| # | What departs from reality | Hook value | Label intent (English; not final text) | Where | Sheet |
-|---|---|---|---|---|---|
-| X-01 | The light itself | `declared-light` | "There is no light inside an artery. The lamp is ours." | once in Scene 1; card | B.1 |
-| X-02 | Cell density thinned; haze stands for the cells not drawn | `thinned` | "1 of N red cells shown" | strip, Scenes 1-3 | D.1, D.4, E |
-| X-03 | Time slowed, time-lapse, replay | `time-scale` | the time mode and what one heartbeat or one dial step lasts | strip, Scenes 1-4 | D.1, D.9, D.11 |
-| X-04 | Red-cell red tint (only if the fallback palette is taken) | `clarity-tint` | "red cells tinted so you can see them" | strip | D.1 |
-| X-05 | Mild platelet excess at the wall | `measured-in-tubes` | "measured in artery-size tubes" | strip during S1-06 | D.2 |
-| X-06 | Dye colours and the flattened cell on the slide card | `stain` | "laboratory dye: not the real colour" | scan plate | D.3 |
-| X-07 | LDL beads enlarged and coloured | `enlarged` | "fat particles drawn N times larger and coloured" | strip, Scene 2 | D.7 |
-| X-08 | Fibrin threads thicker than true | `enlarged` | "fibrin threads drawn N times thicker" | strip, Scene 3 | D.11 |
-| X-09 | Wall cut open; layers tinted; dark elastic line | `cutaway`, `clarity-tint` | "cut open for you; layers tinted" | at the cut-away and the map | D.6 |
-| X-10 | The cross-section map and all of Scene 4 are at another magnification | `other-magnification` | the magnification of that view | map; strip in Scene 4 | D.6, D.13 |
-| X-11 | Heart-muscle states as a diagram | `diagram` | legend of the hatching | cockpit screen | D.12 |
-| X-12 | Sizes and numbers the artist had to estimate because no source was found: nuclear bump of lining cells, platelet spikes and activated size, foam-cell size, crystal size and number, width of the tear | `art-estimate` | no strip line; one line on the "what we simplified" card | card | D.2, D.5, D.8, D.9, D.10 |
-| X-13 | Left out on purpose: glycocalyx, pulsing of the wall, new vessels and bleeding inside the plaque, the drug coating of the stent, the flat spread stage of platelets | `omitted` | one line each on the card or in the teacher guide | card, teacher guide | D.5, D.9, D.13, D.2 |
-| X-14 | Contracted clot shown without a duration (only if approved, Q-11) | `time-scale` | "much later" with no number | scan plate | D.11 |
+| # | What departs from reality | Hook value | Label (English working text) | Stated where (SCENES I.4; "owed" = not yet placed there) | Row | Sheet |
+|---|---|---|---|---|---|---|
+| X-01 | The light itself | `declared-light` | "There is no light inside an artery. We added the lamp so that you can see." | standing strip note of Scene 1, from the last mark of S0-06; simplification pages | FACTS simplification 29 (amendment A-18, pending) | B.1 |
+| X-02 | Cell density thinned; haze stands for the cells not drawn | `thinned` | "Red cells thinned: about 1 of N shown near you, fewer farther away. The haze stands for the rest. In real blood you would see only about 10-40 cm ahead at this scale." N is a run-time value (E.1) | strip field "thinning", Scenes 1-3; undone by hand in S1-07 | F-011, F-147, F-148 | D.1, D.4, E |
+| X-03 | Time slowed, time-lapse, replay | `time-scale` | the clock of the running step: "Time about 5,000x slower" (F-151); years per second of the running dial step (F-153); one computed replay factor (F-154); Scene 4 "steps shortened", never "real time" (F-155) | strip field "time", Scenes 1-4; the two-clocks caption | F-151 to F-155 | D.1, D.9, D.11, D.13 |
+| X-04 | Red-cell red tint (only if the fallback palette is taken) | `clarity-tint` | "Colour strengthened so you can see the cells" (FACTS simplification 4) | name panel of S1-02; simplification pages; a strip note only when no other is in force | F-008 | D.1 |
+| X-05 | Mild platelet excess at the wall | `measured-in-tubes` | "Measured in artery-size tubes; not measured in a living coronary artery" (both halves) | strip note during S1-06 | F-056 | D.2 |
+| X-06 | Dye and the flattened cell on the slide card | `stain` | "As on a stained microscope slide: the cells are flattened and dyed. In flowing blood they are smaller, and the dye colours are not there." (F-022 as amended by A-7, pending) | strip note while the slide card is shown, S1-05 | F-020, F-022 | D.3 |
+| X-07 | LDL particles enlarged and coloured; each dot stands for many | `enlarged` | "LDL particles are drawn about N times too large and coloured; a real one is 350 times smaller than a red cell. Each dot stands for very many." N = the factor used (about 50, hyp.) | strip note while they are in view, S2-03 to S2-05 | F-071 | D.7 |
+| X-08 | Fibrin threads thicker than true | `enlarged` | "Fibrin threads drawn N times too thick", N = the factor used, capped (D.11) | strip note while they are in view, S3-04, S3-05 | F-109 | D.11 |
+| X-09 | Wall cut open; layers tinted; dark elastic line as a drawing convention | `cutaway`, `clarity-tint` | "cut open; colours added" | one callout on the wall window, S2-01, S2-04 | F-032, F-096 | D.6 |
+| X-10 | The cross-section map, the slide card (if it is drawn reduced) and all of Scene 4 are at another magnification | `other-magnification` | the magnification of that view, as digits | digits on the frame of the map and the caption of S2-01; in Scene 4 the strip field and the standing note | F-155, F-156 | D.3, D.6, D.13 |
+| X-11 | Heart-muscle states as a diagram; times from animals | `diagram` | legend "gets blood" / "gets no oxygen - can still recover" / "dead muscle" / "scar (later)", and "Times measured in animal experiments; in people they vary" | a drawn legend, single words, S3-06, S4-06; the animal-data line is owed | F-114, F-115, F-128 | D.12 |
+| X-12 | Sizes, numbers and speeds the artist had to estimate: nuclear bump of lining cells; number and length of platelet spikes; foam-cell size; crystal size and number; width and speed of the tear; rolling distance; the growth of the clot between the measured points. (The size of the activated platelet is no longer in this row: it is a derived model value, D.2) | `art-estimate` | no strip line; one line on the simplification pages | simplification pages, S5-04 | F-018, F-084, F-099, F-103 | D.2, D.5, D.8, D.9, D.10, D.11 |
+| X-13 | Left out on purpose: glycocalyx (F-036); new vessels and bleeding inside the plaque (F-083); the drug coating of the stent (F-124); the flat spread stage of platelets (F-018); vessel tightening (F-100); white cells in the clot; complications of treatment (F-127); heart attacks without a clot (text only). NOT in this row any more: "the wall does not pulse" (B.2: at this slow motion that is the truth, F-152) | `omitted` | one line each in the teacher guide; one summary line on the simplification pages | teacher guide; S5-04 | as named | D.2, D.5, D.9, D.11, D.13 |
+| X-14 | Contracted clot shown without a duration (an EXTRA, off in the default build until a physician agrees; FACTS ruling 4) | `time-scale` | "Later (time not known)". The first draft's "much later" is withdrawn: no source says much | caption of S3-08 (SCENES I.4 still prints "much later": to be corrected there) | F-111 | D.11 |
+| X-15 (new) | A monocyte rolling in a human artery; a borrowed speed | `animal-data` | "Seen in mice; this has never been filmed in a human coronary artery" and "Rolling speed taken from small veins of animals" | owed (while a cell rolls, S2-04) | F-062, F-063 | D.8 |
+| X-16 (new) | Colour change of LDL in the wall | `symbol` | "Colour change is a symbol for chemical change" | owed (S2-03) | F-072 | D.7 |
+| X-17 (new) | Close-up of one white cell: only the rolling is at real speed | `time-scale` | rolling: "Close-up at about real speed"; from the arrest on: "Shortened: in the body these steps take far longer - days to weeks in all" | owed (strip field "time" by state, S2-04) | F-153 | D.8 |
+| X-18 (new) | The "catching protein" drawn as a visible thread | `enlarged` | "Catching protein - drawn as a thread; the real one is far too thin to see" | owed (S3-03) | F-101 | D.2, D.11 |
+| X-19 (reserved) | Cut-away depth shortened | - | NOT USED: option (a) of AB-03 is taken, the wall window is at true depth. If option (c) is ever taken: "Depth shortened N times" | - | F-080 | D.6 |
+| X-20 (new) | Stills of Scene 0 that show cells | `other-magnification`, `thinned` | the magnification line of that still; the thinning label wherever cells are drawn separately | owed (caption of each mark, S0-06) | F-011, F-156 | D.12, F |
+| X-21 (new) | One white cell steered past the window; platelet captures scheduled | `steered` | "We steered one white cell past your window. Among the cells drawn there is still about 1 white cell for every 700 red cells." and "Slow motion 5,000x - waiting between platelets cut out" | owed (panel after the find, S1-04; strip field "time", S3-03; simplification pages) | F-015, F-154 | D.3, D.11 |
+| X-22 (new) | The tear is an authored animation with no time claim | `model-animation` | "Model animation: how fast a real cap tears is not known" | owed (strip field "time" during the tear, S3-03) | F-099 | D.10 |
 
-## C. Palette
+## C. Palette (rev. 2026-12-03, science / cost review)
 
 All values are starting points for look-dev (hyp.). "Second cue" answers the red-green colour-blindness rule: no two
-categories may differ by hue alone (UI_RULES: colour is never the only cue).
+categories may differ by hue alone (UI_RULES: colour is never the only cue). Changed by the science review: RBC Thin
+(AB-10), the core colour (AB-05), Blood Haze (AB-20), the stain colours (AB-06), five classes (AB-09), the platelet cue
+(AB-12), the heart-muscle states (AB-18). New: Glass Calm, Muscle Dead, Stain Dye, Slide Pale.
 
 ### C.1 Scene colours
 
-| Name | sRGB hex | Used for | Class | Source claim | Second cue besides hue |
+| Name | sRGB hex | Used for | Class | Row | Second cue besides hue |
 |---|---|---|---|---|---|
 | Lamp White | `#FFF4E6` | The lamp | declared light | B.1 | - |
-| Wall Milk | `#EDE6DA` | Healthy inner wall, lit | REAL | `[R1 CL-40]` (normal segment "milky-white and smooth-surfaced") | Ground plane; paving pattern |
-| Wall Shade | `#A99C8E` | The same wall in its own shading and between cells | REAL (shading of Wall Milk) | as above | - |
-| Plasma Amber | `#E3C894` | Near haze tint, fill tint close to the wall | REAL | `[R1 CL-14]` ("light, amber-colored liquid"; the amount of tint is an art choice) | Not an object |
-| Blood Haze | `#7A241C` | Far haze toward the stream; "sky" fill | REAL hue, declared brightness | `[R1 CL-12]` (a layer of 0.1 mm or more looks saturated red); 0.1 mm is 2 m of scene, derived | Not an object |
-| Blood Scarlet | `#A8201A` | Packed cells in the true-density moment; contrast-filled artery on the map | REAL | `[R1 Q8]` colour key (arterial blood in bulk, bright scarlet) | Mass, not single cells |
-| RBC Thin | `#F0D6B4` | Red cell where the light path is short (dimple, face-on) | REAL-WEAK | `[R1 CL-09, CL-11]` (pale yellow to pale orange, observed in TRANSMITTED light; reflected light not documented) | Disc with dimple; the commonest object |
-| RBC Thick | `#D4805A` | Red cell where the path is long (rim, edge-on) | REAL-WEAK | `[R1 CL-11]` fact-check note: edge-on a cell is clearly coloured | as above |
-| RBC Tint Thin / Thick | `#E39A84` / `#B03A2E` | FALLBACK red cell, only if experiment L-1 shows that pale cells are not read as blood (Q-09) | TINT | Q-09; R1 decision 2 caveat ("a labelled red tint is a defensible fallback") | as above |
-| Platelet Grey | `#BDB9B0` | Platelets, resting and activated | REAL | `[R1 Q8]` colour key (colourless to greyish) | Small lens (resting) or spiky ball (activated); a third of a disc wide `[R1 CL-15]`; darker than the wall |
-| Leuko Pearl | `#DAD9D2` | White cells, unstained | REAL | `[R1 Q8]` colour key (colourless, translucent; partly from memory in R1) | Sphere, not disc; ruffled surface; rare `[R1 CL-24]` |
-| Lipid Yellow | `#E0AE38` | Fat seen through a thin cap; fatty streak under the lining | REAL | `[R1 CL-40]` (plaque white or yellow; white turns yellow "by accumulating lipids") | Only inside or under the wall |
-| Foam Butter | `#E9CC78` | Foam cells | REAL-WEAK | `[R1 Q6]` (fresh colour inferred from angioscopy), FACTS F-075 | Bubbly texture; inside the wall |
-| Core Ochre | `#8F6A2C` | Necrotic core paste | REAL-WEAK | `[R1 Q6]` (paste of debris, cholesterol, often old blood; exact colour not sourced) | Darker than Lipid Yellow; crystal glints; only in the cut or at the tear |
-| Cap Ivory | `#E4DAC6` | Fibrous cap, collagen | REAL | `[R1 Q8]` colour key (collagen white), `[R1 CL-40]` | Fibrous streaks across the flow direction |
-| Crystal Glass | `#E8ECEA` | Cholesterol crystals | REAL | `[R1 CL-36]`, `[R1 Q8]` (colourless, glassy) | Flat plates and needles; the only sharp highlight in the wall |
-| Calcium Chalk | `#F3EFE4` | Calcium deposits | REAL-WEAK | `[R1 Q8]` colour key ("white to cream", from memory in R1, not sourced) | Matte, grainy, angular; no highlight |
-| Thrombus Pale | `#C6C1B6` | Platelet-rich (white) thrombus | REAL | `[R1 CL-38, CL-39]` (greyish-white) | Lumpy mound; same grey as single platelets on purpose |
-| Thrombus Dark | `#64140F` | Red thrombus | REAL | `[R1 CL-39]` (reddish thrombi), `[R1 Q8]` (dark red) | Dark mass with pale threads; darkest thing in view |
-| Fibrin Thread | `#EEE8DC` | Fibrin strands | REAL as a mass; single fibres are below what any eye resolves | `[R1 Q8]` colour key, `[R1 CL-42]` | Thin branching strands |
-| LDL Gold | `#F4CB4E` | LDL particles (enlarged) | TINT | size FACTS F-071, `[R5 E15]`; colour chosen to match fat | Tiny uniform beads with a soft glow; label "enlarged, coloured" |
-| Media Rose | `#C98C86` | Muscle layer in the cut-away and on the map | TINT | real colour not seen from the lumen `[R1 Q8]`; layer exists `[R1 Q5]` | Fine stripes running round the vessel |
-| Elastic Line | `#3A2E2E` | Internal elastic lamina in the cut-away and on the map | STAIN convention (black in elastic stains) | `[R1 CL-29]` | A wavy dark line |
-| Adventitia Linen | `#D6CBB6` | Outer layer in the cut-away and on the map | TINT | `[R1 Q5]` (collagen-rich; collagen white) | Loose woven texture; small vessel dots |
-| Muscle Rose / Muscle Dusk / Scar Grey | `#B4564C` / `#6E5560` / `#B8B3AB` | Heart-muscle DIAGRAM on the cockpit screen: supplied / without oxygen / dead, later scar | TINT (diagram) | states and timeline `[R2 CL-41]`; colours are schematic | No hatching / single hatching / cross-hatching, plus the legend |
+| Wall Milk | `#EDE6DA` | Healthy inner wall, lit | REAL | `[F-037]` | Ground plane; paving pattern |
+| Wall Shade | `#A99C8E` | The same wall in its own shading and between cells | REAL (shading of Wall Milk) | `[F-037]` | - |
+| Plasma Amber | `#E3C894` | Tint of the thin near haze; fill tint. Never a band along the wall (AB-04) | REAL | `[F-012]` (the amount of tint is an art choice) | Not an object |
+| Blood Haze | `#831914` (was `#7A241C`) | Far haze; "sky" fill. The hue of Blood Scarlet at a lower value: dark only as unlit distance, never brown, maroon or venous (AB-20) | REAL hue, declared brightness | `[F-008, F-010]`; a tenth of a millimetre of blood is 2 m of scene (derived) | Not an object |
+| Blood Scarlet | `#A8201A` | Lit packed cells: the true-density step; the channel on the map | REAL | `[F-010]` | Mass, not single cells |
+| RBC Thin | `#F0D8C5` (was `#F0D6B4`) | Red cell where the light path is short (dimple, face-on) | MODEL (note 1) | `[F-008]`; not `[F-009]`, which is Disputed and may not carry a colour | Disc with dimple; the commonest object |
+| RBC Thick | `#D4805A` | Red cell where the path is long (rim, edge-on) | MODEL (note 1) | `[F-008]` | as above |
+| RBC Tint Thin / Thick | `#E39A84` / `#B03A2E` | FALLBACK red cell, only if experiment L-1 shows that pale cells cannot be seen and scanned (Q-09) | TINT | `[F-008]`; label X-04 | as above |
+| Platelet Grey | `#BDB9B0` | Platelets, resting and activated | UNSOURCED-PALE | `[F-025]` (Unverifiable) `[OPEN-3]` | Small lens (resting) or spiky ball (activated); about half as wide as a red cell `[F-017]`; darker than the wall |
+| Leuko Pearl | `#DAD9D2` | White cells, unstained | UNSOURCED-PALE | `[F-025]` (Unverifiable) `[OPEN-3]` | Sphere, not disc; ruffled surface; rare `[F-015]` |
+| Lipid Yellow | `#E0AE38` | Fat seen through a thin cap; fatty streak under the lining | REAL | `[F-094]` (the unread part is `[F-095]`) | Only inside or under the wall |
+| Foam Butter | `#E9CC78` | Foam cells | REAL-WEAK | `[F-075]` | Bubbly texture; inside the wall |
+| Core Paste | `#D0AD52` (was Core Ochre `#8F6A2C`) | Necrotic core paste: a duller, slightly deeper yellow than Lipid Yellow, clearly yellow, NEVER brown; no old blood (AB-05) | REAL-WEAK | `[F-080, F-094, F-099]`; bleeding inside the plaque is not shown `[F-083]` | Paste texture with crystal glints; separated from foam cells by texture, not by darkness; only in the wall window or at the tear |
+| Cap Ivory | `#E4DAC6` | Fibrous cap, collagen; inner-layer matrix in the wall window | REAL | `[F-094]` | Fibrous streaks across the flow direction |
+| Crystal Glass | `#E8ECEA` | Cholesterol crystals | REAL | `[F-081]` | Flat plates and needles; the only sharp highlight in the wall |
+| Calcium Chalk | `#F3EFE4` | Calcium deposits | no row for the colour; kept pale and matte, consistent with `[F-082]` ("small pale specks") `[OPEN-3]` | `[F-082]` | Matte, grainy, angular; no highlight |
+| Thrombus Pale | `#C6C1B6` | Platelet-rich (white) thrombus | REAL | `[F-107]` | Lumpy mound; the same grey as single platelets on purpose |
+| Thrombus Dark | `#64140F` | Red thrombus | REAL | `[F-107]` | Dark mass with pale threads; darkest thing in view (lowest channel 15/255) |
+| Fibrin Thread | `#EEE8DC` | Fibrin strands | no row for the colour; kept pale, consistent with `[F-107]` `[OPEN-3]`; single fibres are below what any eye resolves | `[F-109]` | Thin branching strands |
+| LDL Gold | `#F4CB4E` | LDL particles (enlarged) | TINT | size `[F-071]`; colour chosen in the family of fat | Tiny uniform beads with a soft halo; label X-07 |
+| Media Rose | `#C98C86` | Muscle layer on the map | TINT | layer exists `[F-032]` | Fine stripes running round the vessel |
+| Elastic Line | `#3A2E2E` | Internal elastic lamina on the map | TINT (a drawing convention under "layers tinted"; no longer classed as a stain, AB-09) | `[F-096]` | A wavy dark line |
+| Adventitia Linen | `#D6CBB6` | Outer layer on the map | TINT | `[F-032]` | Loose woven texture; small vessel dots |
+| Muscle Rose / Muscle Dusk / Muscle Dead (new) / Scar Grey | `#B4564C` / `#6E5560` / `#4A4650` / `#B8B3AB` | Heart-muscle DIAGRAM: gets blood / gets no oxygen, can still recover / dead muscle / scar (later). Four states, not three: dead muscle and scar are two states (AB-18) | TINT (diagram) | states `[F-114, F-115, F-128]`; colours are schematic | No hatching / single hatching / cross-hatching / stipple, plus the legend |
 
-### C.2 Stain colours (scan plate only)
+Note 1 (science review, answer 2). The pale red cell needs no label on four conditions: (a) it is classed as a model
+from the absorption arithmetic of `[F-008]`, not as an observation; (b) its pale end sits on the peach / pink side: hue
+angle at or below about 30 degrees, low saturation (RBC Thin as written here: hue 26.5 degrees, saturation 18%; the
+review's own crude arithmetic gives about 26 degrees and 16%); (c) the narration of `[F-008]` is given in Scene 1;
+(d) no text names a hue. Reddening with distance stands in for reddening by overlap; overlap itself is shown only in the
+true-density step, which is one reason that step is fixed (E.3).
 
-| Name | sRGB hex | Used for | Class | Source claim | Second cue |
+### C.2 Slide-card colours (the slide card only) (rev. 2026-12-03: AB-06)
+
+The first draft's purple nucleus, pink cytoplasm and pale-blue cytoplasm have no FACTS row (`[F-022]` gives shapes and
+sizes only). They are WITHDRAWN until the row asked for in amendment A-11 exists. Until then the slide card is drawn
+with ONE dye tint and one neutral pale tone; nucleus shape is the teaching point anyway.
+
+| Name | sRGB hex | Used for | Class | Row | Second cue |
 |---|---|---|---|---|---|
-| Stain Nucleus | `#5A3A8A` | Nucleus of a stained white cell | STAIN | `[R1 Q8]` colour key (nucleus purple), `[R1 CL-20]` | Nucleus SHAPE is the teaching point: lobes, kidney, round |
-| Stain Cyto Pink | `#E2A6BC` | Cytoplasm of the stained neutrophil | STAIN | `[R1 Q8]` colour key | Much darker than the blue; nucleus shape |
-| Stain Cyto Blue | `#CBD6EE` | Cytoplasm of the stained lymphocyte and monocyte | STAIN | `[R1 Q8]` colour key | Lighter; nucleus shape |
+| Stain Dye (new) | `#5A3A8A` | Every nucleus on the slide card, all three cell types alike | STAIN (one tint; its hue is not a sourced claim `[OPEN-3]`) | `[F-022]` for the shapes | Nucleus SHAPE: lobes, kidney, round |
+| Slide Pale (new) | `#E6E2DA` | The flattened cell body on the slide card, all three types alike | STAIN (neutral) | - | Outline and size of the disc |
+| Stain Cyto Pink, Stain Cyto Blue | withdrawn | type-specific cytoplasm colours | - | none: amendment A-11 | - |
 
-The pale blue exists only on the scan plate next to the words for "laboratory dye". `[R5 E5]` ("nothing blue") is
-about cells in the stream and is kept there without exception.
+The dye tint exists only on the slide card, under the label of X-06. Nothing blue appears anywhere `[F-010]`.
 
 ### C.3 Cockpit, tools and interface
 
 | Name | sRGB hex | Used for | Class | Note |
 |---|---|---|---|---|
-| Cockpit Graphite | `#2B3138` | Sill, hull, floor | MATERIAL | Matte; the rest frame must not compete with the scene |
-| Cockpit Steel | `#59636E` | Frame, console (today's shell colour) | MATERIAL | - |
-| Tool Steel | `#AEB4B8` | Guide wire | MATERIAL | `[R1 CL-47]` |
-| Stent Alloy | `#C6C9CB` | Stent | MATERIAL | Cobalt- or platinum-chromium alloy `[R1 Q9]`; references `[R1 A-31, A-32]` |
+| Cockpit Graphite | `#2B3138` | Sill, shoulders, hull, floor | MATERIAL | Matte; the rest frame must not compete with the scene |
+| Cockpit Steel | `#59636E` | Frame, instrument housings (today's shell colour) | MATERIAL | - |
+| Glass Calm (new) | `#2C2A2E` | The opaque "glass" of the calm view and the calm pauses (UI-13, UI-20) | MATERIAL | A neutral dark tone, not red: a student who feels unwell is not left in a red field. Lowest channel 42/255. A world fade between dial steps goes to Blood Haze as UI_RULES defines it; whether the calm view may use another colour is for xr-interaction-engineer (part J) |
+| Tool Steel | `#AEB4B8` | Guide wire | MATERIAL | `[F-125]` |
+| Stent Alloy | `#C6C9CB` | Stent | MATERIAL | alloy `[OPEN-4]`; references `[R1 A-31, A-32]` |
 | Balloon Frost | `#D4DCDD` | Balloon | MATERIAL | Drawn opaque with a rim, not transparent `[R3 rec 4]` |
-| Catheter Slate | `#6C7780` | Catheter shaft | MATERIAL | Real colours vary by maker; this one is a free choice |
-| Panel Ink | `#141A21` | Panel background in all scenes | UI | Lowest channel 20/255, above the 13/255 floor `[R4 RU-05]` |
+| Catheter Slate | `#6C7780` | Catheter shaft | MATERIAL | Real colours vary by maker; a free choice |
+| Panel Ink | `#141A21` | Panel background in all scenes | UI | Lowest channel 20/255, above the 13/255 floor (RU-05) |
 | Panel Raised | `#232B34` | Buttons, cards, raised areas on a panel | UI | - |
-| Panel Text | `#F2EFE6` | Body text, titles | UI | - |
+| Panel Text | `#F2EFE6` | Body text, titles | UI | Off-white, never pure white (UI-32) |
 | Panel Text Dim | `#B9C1C9` | Secondary text, units | UI | - |
-| UI Cyan | `#62D6E8` | Outlines, scan highlight, callout lines, active dial mark, button fill | UI | The only saturated cool colour in the lesson |
+| UI Cyan | `#62D6E8` | Outlines, scan highlight, callout lines, tick marks, active dial mark, button fill | UI | The only saturated cool colour in the lesson |
 
-Contrast, computed with the WCAG relative-luminance formula from the hex values above (rule: at least 7:1,
-light text on a dark panel, `[R4 RU-05]`):
+Contrast, computed with the WCAG relative-luminance formula from the hex values above and recomputed for this revision
+(rule: at least 7:1, light text on an OPAQUE dark panel, RU-05, UI-32):
 
 | Text on background | Ratio | Passes 7:1 |
 |---|---|---|
 | Panel Text on Panel Ink | 15.2 | yes |
 | Panel Text Dim on Panel Ink | 9.6 | yes |
 | UI Cyan on Panel Ink | 10.3 | yes |
-| Panel Text on Panel Raised | 12.4 | yes |
+| Panel Text on Panel Raised | 12.5 | yes |
 | Panel Text Dim on Panel Raised | 7.9 | yes |
 | UI Cyan on Panel Raised | 8.4 | yes |
 | Panel Ink on UI Cyan (filled button) | 10.3 | yes |
-| Panel Text on Cockpit Graphite (engraved console labels) | 11.4 | yes |
 
-Rules: text never sits directly on the scene, the wall or the haze, always on a Panel Ink plate `[R4 RU-13]`. No red or
-green is used to mean wrong or right: a tick mark, an outline and a sound carry it (UI_RULES). Text sizes, distances and
-line lengths are owned by UI_RULES (`[R4 RU-01..RU-07]`), not by this document.
+The first draft's row "Panel Text on Cockpit Graphite (engraved console labels)" is removed: nothing is read on the
+cockpit (UI-42; SCENES I.4).
 
-### C.4 Colour-blindness check
+Rules: text never sits directly on the scene, the wall or the haze, always on an opaque Panel Ink plate (RU-13, UI-32).
+No red or green is used to mean wrong or right: a tick mark, an outline and a sound carry it (UI-80, UI-82). Every UI
+state also changes a shape (UI-33). Text sizes, distances, zones and canvas sizes are owned by UI_RULES, not by this
+document.
+
+### C.4 Colour-blindness check (recomputed 2026-12-03 for the changed values)
 
 Method: each pair of categories that can be on screen together was compared after a simulation of the two common
-red-green deficiencies (Machado 2009 matrices, full severity) as a colour difference in CIE Lab, together with the plain
-lightness difference. This is arithmetic on the hex values; it is not a test with colour-blind students (part H, L-1
-asks for one viewer if available). Pairs that come out close, and the cue that separates them:
+red-green deficiencies (Machado 2009 matrices, full severity, applied in linear RGB) as a colour difference in CIE Lab
+(dE, 1976 formula), together with the plain lightness difference (dL). This is arithmetic on the hex values by a script
+of this revision; it is not a test with colour-blind students (L-1 asks for one viewer if available). Pairs that come
+out close, and the cue that separates them:
 
-| Pair | Why they are close | Second cue that carries the difference |
+| Pair | dE normal / red-weak / green-weak; dL | Second cue that carries the difference |
 |---|---|---|
-| RBC Thin - Wall Milk | Both pale; lightness differs by under 5 L* for every viewer | Disc shape with a shaded rim; cells are mostly seen against the dark haze, not the wall (part E). The largest readability risk of the real-colour palette: experiment L-1 |
-| RBC Thin - Leuko Pearl | Same lightness | Disc against ruffled sphere; rarity; the scanner arrow (S1-04) |
-| Leuko Pearl - Wall Milk, Fibrin Thread - Wall Milk | All are truly whitish | Shape: sphere; thin strands |
-| Thrombus Pale - Platelet Grey | Identical on purpose (the pale clot IS platelets) | - |
-| Thrombus Dark - Blood Haze | Both dark red on purpose (the red clot is trapped blood) | The clot is lit, textured and crossed by pale threads; the haze is flat |
-| Core Ochre - RBC Tint Thick, Core Ochre - Blood Scarlet | Nearly identical for a green-weak viewer | Place (inside the wall, in the cut or at the tear), paste texture with crystal glints, lightness against the dark clot. Applies in full only if the red-tint fallback is taken |
-| Lipid Yellow - LDL Gold | Same family on purpose (LDL carries the fat) | Beads in the blood against a mass in the wall; the "enlarged" label |
-| Media Rose - RBC Thick | Similar lightness and hue | Striped band inside the wall against discs in the stream |
-| Muscle Rose - Muscle Dusk (diagram) | Close for a red-weak viewer | Hatching and the legend |
-| Stain Cyto Pink - Stain Cyto Blue | Close for both deficiencies | Lightness (11 L* apart) and, above all, nucleus shape |
+| RBC Thin - Wall Milk | 8 / 7 / 7; dL 4 | Disc shape with a shaded rim. By A.3 the hazed wall IS the background of most of the central view, so this pair is the largest readability risk of the real-colour palette: L-1 tests it against the wall AND against the haze, with a stronger-rim variant |
+| RBC Thin - Cap Ivory | 5 / 1 / 2; dL 1 | Place: discs in the stream, the cap inside the wall window; fibre streaks on the cap |
+| RBC Thin - Leuko Pearl | 11 / 8 / 10; dL 1 | Disc against ruffled sphere; rarity; the scanner arrow (S1-04) |
+| Leuko Pearl - Wall Milk | 6 / 6 / 6; dL 5 | Shape: sphere. Whether a pale white cell can be FOUND against the pale wall without a tint is experiment L-13 |
+| Fibrin Thread - Wall Milk | 1 / 1 / 1; dL 1 | Thin strands; they lie on the grey mound and the dark mass, not on healthy wall |
+| Thrombus Pale - Platelet Grey | 3 / 3 / 3; dL 3 | Close on purpose (the pale clot IS platelets) |
+| Thrombus Dark - Blood Haze | 13 / 8 / 11; dL 7 | Both dark red on purpose (the red clot is trapped blood). The clot is lit, textured and crossed by pale threads; the haze is flat |
+| Core Paste - Foam Butter | 12 / 12 / 12; dL 11 | Close on purpose (the core is dead foam cells); bubbles against paste with crystal glints |
+| Core Paste - Lipid Yellow | 14 / 15 / 13; dL 2 | Same family on purpose; the core is seen only in the window or at the tear |
+| Lipid Yellow - LDL Gold | 11 / 10 / 9; dL 9 | Same family on purpose (LDL carries the fat); beads in the blood against a mass in the wall; label X-07 |
+| Media Rose - RBC Thick | 23 / 21 / 22; dL 2 | Striped band on the map against discs in the stream; they are never in one picture at one scale |
+| Muscle Rose - Muscle Dusk (diagram) | 37 / 22 / 31; dL 9 | Hatching and the legend |
+| Muscle Dusk - Muscle Dead (diagram) | 12 / 8 / 10; dL 9 | Single hatching against cross-hatching |
+
+Resolved by the science review's correction of the core colour: the first draft's Core Ochre was "nearly identical" to
+blood for a green-weak viewer (dE 8.5 against Blood Scarlet). Core Paste against Blood Scarlet is now 67 / 51 / 37 and
+against the fallback RBC Tint Thick 57 / 45 / 30. The stain pair of the first draft no longer exists (C.2).
 
 No category in the lesson is identified by hue alone.
 
 ## D. Structure sheets
 
-### D.0 Index and conventions
+### D.0 Index and conventions (rev. 2026-12-03, science / cost review)
 
-The review columns are empty on purpose: nothing has been reviewed. "Sheet" = the side-by-side image (render next to the
-reference images) that `bash tools/shot.sh` must produce in Phase 2; none exists yet.
+"Sheet" = the side-by-side image (render next to the reference images) that `bash tools/shot.sh` must produce in
+Phase 2; none exists yet. Review columns: both reviews of 2026-12-03 judged TEXT AND NUMBERS only and approved with
+changes; this revision applies the changes and has not been re-reviewed. No look is judged until a sheet exists.
 
-| Structure | Sheet in this document | Reference board (R1 image ids) | Budget | Side-by-side sheet | Bio review | Cost review |
+| Structure | Sheet in this document | Reference board (R1 image ids) | Budget | Side-by-side sheet | Bio review (paper) | Cost review (paper) |
 |---|---|---|---|---|---|---|
-| Red blood cell | D.1 | A-02, A-01, A-04 | D.1 item 5 | not made | pending | pending |
-| Platelet, resting and activated | D.2 | A-02, A-13, A-01, A-12, A-14 | D.2 item 5 | not made | pending | pending |
-| White cells, unstained and stain mode | D.3 | A-02, A-15, A-16, A-30 | D.3 item 5 | not made | pending | pending |
-| Plasma and haze | D.4 | none exists | D.4 item 5 | not made | pending | pending |
-| Endothelium, healthy and disordered | D.5 | A-34, A-17, A-18 | D.5 item 5 | not made | pending | pending |
-| Wall layers in section | D.6 | A-20, A-23 | D.6 item 5 | not made | pending | pending |
-| LDL particle (enlarged) | D.7 | none exists | D.7 item 5 | not made | pending | pending |
-| Monocyte entering, macrophage, foam cell | D.8 | A-22, A-23 | D.8 item 5 | not made | pending | pending |
-| Plaque: core, crystals, cap, calcium | D.9 | A-23, A-21, A-22, A-34, A-28, A-29 | D.9 item 5 | not made | pending | pending |
-| Rupture site and erosion site | D.10 | A-23, A-18 | D.10 item 5 | not made | pending | pending |
-| Thrombus: pale, fibrin, red, contracted | D.11 | A-05, A-06, A-10, A-11, A-08, A-09 | D.11 item 5 | not made | pending | pending |
-| Heart muscle downstream (display) | D.12 | none (diagram) | D.12 item 5 | not made | pending | pending |
-| Guide wire, catheter, balloon, stent | D.13 | A-31, A-32, A-33, A-25, A-26 | D.13 item 5 | not made | pending | pending |
-| Cockpit and instruments | D.14 | none (design) | D.14 item 5 | not made | pending | pending |
+| Red blood cell | D.1 | A-02, A-01, A-04 | D.1 item 5 | not made | changes applied: AB-10, AB-11, answers 1, 2 | changes applied: 1, 2, 3, 6 |
+| Platelet, resting and activated | D.2 | A-02, A-13, A-01, A-12, A-14 | D.2 item 5 | not made | AB-01, AB-12, SH-03, SH-05, answer 5 | 1, 2, 8, 9 |
+| White cells, unstained and slide card | D.3 | A-02, A-15, A-16, A-30 | D.3 item 5 | not made | AB-06, AB-19, answer 3 | 1, 8 |
+| Plasma and haze | D.4 | none exists | D.4 item 5 | not made | AB-04, AB-20 | 11, 17 |
+| Endothelium, healthy and disordered | D.5 | A-34, A-17, A-18 | D.5 item 5 | not made | AB-14, SH-02 | 13 |
+| Wall layers in section | D.6 | A-20, A-23 | D.6 item 5 | not made | AB-03, AB-09c, answer 6 | 8, 16 |
+| LDL particle (enlarged) | D.7 | none exists | D.7 item 5 | not made | AB-13, answer 12 | 8, 17 |
+| Monocyte entering, macrophage, foam cell | D.8 | A-22, A-23 | D.8 item 5 | not made | SH-04, FM-01, answer 13 | 8 |
+| Plaque: core, crystals, cap, calcium | D.9 | A-23, A-21, A-22, A-34, A-28, A-29 | D.9 item 5 | not made | AB-03, AB-05, AB-15, answers 7, 8 | 8, 13, 14 |
+| Rupture site and erosion site | D.10 | A-23, A-18 | D.10 item 5 | not made | AB-05, AB-14, AB-16 | 9, 14, 16 |
+| Thrombus: pale, fibrin, red, contracted | D.11 | A-05, A-06, A-10, A-11, A-08, A-09 | D.11 item 5 | not made | AB-17, answers 10, 11 | 4 |
+| Heart muscle downstream (display) | D.12 | none (diagram) | D.12 item 5 | not made | AB-08, AB-18, AB-21 | 10 |
+| Guide wire, catheter, balloon, stent | D.13 | A-31, A-32, A-33, A-25, A-26 | D.13 item 5 | not made | AB-22, FM-03 | 15 |
+| Cockpit and instruments | D.14 | none (design) | D.14 item 5 | not made | - | 7, 9, 10 |
 
 Licence classes of the reference rows (from R1's licence check; "look only" = link and look, never copy into the
 repository): A-01, A-02, A-05, A-15, A-31 public domain; A-12, A-21, A-22, A-34 CC BY; A-06, A-20, A-25, A-26, A-32
 CC BY-SA; A-13, A-23 CC BY-NC-ND (look only); A-14 CC BY-NC-SA (look only for this project); A-04, A-33 arXiv
 distribution licence (look only); A-08, A-09, A-10, A-11, A-16, A-17, A-18, A-28, A-29, A-30 licence not confirmed (look
-only). A-03 is not used (origin warning). Scale used in every sheet unless it says otherwise: 20,000x, 1 m of scene =
-50 micrometres `[R2 Q11]`.
+only). A-03 is not used (origin warning). None of these images has been looked at. Scale used in every sheet unless it
+says otherwise: 20,000x, 1 m of scene = 50 micrometres `[F-143]`.
 
 Conventions that every sheet relies on (so they are not repeated):
 
-- Cell material family: ONE hand-written opaque shader family for everything living in the blood: the lamp, the
-  hemisphere fill, wrap diffuse, thickness tint, back-light, a soft rim, fog with the depth tint `[R3 rec 4, Q5 route 2]`.
-  Variants differ by constants and by which vertex code they include, so the program count stays small `[R3 rec 14]`.
-- Populations move on the GPU: static per-instance attributes (lane, phase, tumble axis, size, tint jitter, deform
-  weights), position and deformation computed in the vertex shader from a travel uniform; nothing is uploaded per frame
-  `[R3 rec 2]`. Only "hero" instances (scanned, sticking, trapped, the player's white cell) are moved by the CPU, a few
-  hundred at most `[R3 rec 7]`.
-- Level of detail is static: an instance belongs to a tier by the distance of its lane from the seat; the tier borders
-  and the wrap-around of the population lie where the haze already hides them `[R3 Q4 4c, rec 6]` (judged in E-R3-04).
-- Budgets are triangles PER EYE and instances SUBMITTED `[R3 rec 3]`; all are hypotheses until E-R3-01 and E-R3-02.
-- "Scan plate" = the still copy of a scanned object on the cockpit console (SCENES conventions); it uses the highest
-  tier of each mesh, one instance.
+1. Cell material family. ONE hand-written opaque shader source for everything living in the blood: the lamp, the
+   hemisphere fill, wrap diffuse, thickness tint, back-light, a soft rim, the shared fog chunk with its reddening
+   strength, a rim-colour uniform for highlights (item 7). Variants differ by defines; the target is 8 cell programs
+   inside 40 for the whole lesson (PB E.3). Nothing that is part of a program key changes after boot.
+2. Populations move on the GPU: static per-instance attributes, position and pose computed in the vertex shader from
+   one travel uniform; nothing is uploaded per frame (S1 G.3). No texture is read in a vertex shader. Only hero
+   instances (scanned, sticking, captured, the player's white cell) are moved by the CPU: at most 50 / 100 / 300 in
+   Scenes 1 / 2 / 3 (PB D.3; S1 needs about 11 / 45 / 9).
+3. Level of detail is by WINDOWS ALONG THE LANE, as S1 G.2 defines it (render review 3). The first draft's "an
+   instance belongs to a tier by the distance of its lane" is withdrawn: it spent 212 of 250 near meshes on cells 3 to
+   20 m away. Now each mesh owns a window of its lane; a cell is handed from one mesh to the next in the same frame
+   with identical position and pose; every submitted instance draws exactly one cell; no instance inside a mesh's
+   `count` is hidden or collapsed (PB D.3 condition 2).
+4. Consequence for look-dev, stated plainly: the hand-over from the full mesh to the medium mesh happens at about 3
+   to 4.2 m from the eye, IN CLEAR VIEW, not "where the haze already hides it" as the first draft said. A
+   288-triangle disc becomes an 80-triangle ten-sided one while it is about 45 to 55 pixels across. That is the highest
+   look risk of the scheme (L-7; pops in motion can be judged only on the headset). Remedy if it shows: a longer
+   full-detail window (S1 G.2 keeps an 8 m variant), paid for from the low mesh; never a cross-fade. Only birth and
+   removal lie in complete haze, at 20 m.
+5. Tiers. One multiplier k scales EVERY cell class and the clot: red cells, platelets, white cells, activated
+   platelets, fibrin segments, trapped cells (render reviews 1, 2; PB D.1). P100 (k = 1) is the population the first
+   draft drew; P50 (k = 0.5) is the DEFAULT until the headset sweep; P25 (k = 0.25) is the floor and must still be a
+   correct, labelled picture. P100 is switched on by the sweep result and by nothing else. Every "wrong if" list must
+   hold at P50 and at P25. Buffers are built for P100 and ordered by lane distance, so a tier or a governor trim only
+   lowers `count`.
+6. Units. Triangles and draw calls are written `per eye / per frame`; instances are SUBMITTED counts. The per-frame
+   figure binds: tier ceilings 600 k / 430 k / 300 k triangles per frame; draw target 100 per frame, hard ceiling 140
+   (PB A, D.4). All are hypotheses until the sweep (run M4).
+7. Highlights, outlines and marks (render review 9). No post-process outline, no stencil, no extra pass.
+   (a) A whole population is highlighted by the rim-colour uniform of the cell family: 0 extra draws and triangles; the
+   cells brighten in UI Cyan at their silhouette. (b) Tick marks and hint markers are ONE instanced quad mesh: 1 draw,
+   2 triangles each, unlit, fogged. (c) A single object (the scan candidate, the 2 s cue on the cap, a hint target)
+   gets an inverted hull of that one object: 1 draw, at most 1.3 k triangles, cyan, unlit, fogged. (d) Outlines of UI
+   elements are drawn into their canvas. Cost: inside "lesson overlays" of the common part, 6 draws and 6 k triangles
+   per eye (PB D.2, D.4).
+8. "Scan plate" = the still copy of a scanned object in the read-out slot on the UI shell (not on the console:
+   UI-42). It uses the highest mesh of each object as an `InstancedMesh` with `count` 1, so that it shares the cell
+   programs (render review 17).
+9. Render order (PB C note 4): cockpit and scan plate first, then near and CPU-moved cells, set pieces, medium meshes
+   with platelets and white cells, low mesh, wall, closing shell; blended items after; inside each instanced mesh the
+   buffer is ordered near to far once, at build time.
+10. Keep-out. No cell centre comes within 0.75 m of the head (RC-09); the hull lifts lanes over the cockpit (S1 E.7).
+    OPEN-UI: UI-07 asks that a cell fades out between 1.0 and 0.75 m of the LIVE head. Cells are opaque, so the art
+    technique would be a dissolve by alpha-to-coverage or a shrink, driven by one head-position uniform, never
+    blending; cost and look for the render engineer (part J).
 
-### D.1 Red blood cell
+### D.1 Red blood cell (rev. 2026-12-03, science / cost review)
 
-1. Real appearance. A biconcave disc with no nucleus; diameter 7.8 micrometres (accepted range 7.5-8.7), thickest at the
-   rim (about 2.6), thinnest at the centre: about one third of the rim in the classic model shape, about one half
-   measured in plasma `[R1 CL-02, CL-03]`; volume and surface `[R1 CL-01]`. In scanning electron microscopy the surface
-   is smooth, featureless and matte; the only relief is the dimple on each face `[R1 Q1]`. Seen singly in transmitted
-   white light a cell is pale yellow to pale orange and nearly transparent; the red of blood appears only where cells
-   overlap `[R1 CL-09, CL-11, CL-12]`. In flow near a wall the cells tumble, roll, bend and crease `[R1 CL-04, CL-05]`.
-   Board: `[R1 A-02]` (public domain, greyscale SEM, the primary board), `[R1 A-01]` (public domain, FALSE colour: for
-   size comparison only), `[R1 A-04]` (look only: shapes under shear).
+1. Real appearance. A biconcave disc with no nucleus `[F-001]`; diameter 7.8 micrometres (range 7.5-8.7), thickest at
+   the rim; in its own plasma the centre is about half as thick as the rim (ratio 0.55) `[F-002, F-003]`; volume and
+   surface `[F-004]`. In scanning electron microscopy the surface is smooth, featureless and matte; the only relief is
+   the dimple on each face `[OPEN-1]`. One cell alone is faintly coloured; the red of blood appears where cells
+   overlap `[F-008]` (that a single cell looks "yellow" is Disputed, `[F-009]`, and is not used). In flow the cells
+   tumble, roll, bend and crease `[F-005]`; they do not stack and do not take parachute shapes in a 3 mm artery
+   `[F-007]`. Board: `[R1 A-02]` (public domain, greyscale SEM, the primary board), `[R1 A-01]` (public domain, FALSE
+   colour: for size comparison only), `[R1 A-04]` (look only: shapes under shear).
 2. Shape recipe. A lathe of the published profile `z(r) = +/- D0 sqrt(1 - 4 r^2 / D0^2) (a0 + a1 r^2 / D0^2 + a2 r^4 / D0^4)`
-   `[R3 CL-18]`, evaluated in JavaScript at load, normals from its derivative. One parameter, `dimpleRatio` (centre
-   thickness over rim thickness), is set from the FACTS row that settles `[R1 CL-02]` (0.31 model, 0.55 in plasma): it
-   changes `a0` and rescales the polynomial; a load-time assertion checks diameter, rim thickness and volume against
-   `[R1 CL-01, CL-03]`. Scene size: 15.6 cm across, about 5 cm at the rim, 1.6-2.8 cm at the centre (R1 size table). Each
-   vertex stores the local thickness for the tint term. Per instance: diameter inside the accepted range `[R1 CL-03]`,
-   a small flattening, a colour jitter.
+   `[R3 CL-18]`, evaluated in JavaScript at load, normals from its derivative. The parameter `dimpleRatio` (centre
+   thickness over rim thickness) is 0.55, decided by the science review (answer 1): the 0.31 shape is a model measured
+   in salt solution and is not used. It changes `a0` and rescales the polynomial. Scene size: 15.6 cm across, 5 cm at
+   the rim, 2.6-2.8 cm at the centre `[F-144]`. Load-time assertion: diameter, rim thickness, ratio 0.55 and a volume
+   of 94 +/- 14 cubic micrometres `[F-004]` (the shallower dimple adds a few cubic micrometres to the model shape).
+   Each vertex stores the local thickness for the tint term. Per instance: diameter inside 7.5-8.7 micrometres
+   `[F-002]`, a small flattening, a colour jitter.
 3. Material recipe. Cell material family. Base colour runs from RBC Thin to RBC Thick with the local light path
    (`exp( -thickness * k )`, `[R3 CL-21]`), so the dimple is paler and the rim deeper without any texture. Wrap about
    one half; back-light from the wall side so that a thin dimple glows when the pale wall is behind it; a soft, narrow
-   rim. Matte: no visible highlight. With distance the colour moves toward Blood Haze a little faster than the fog
-   alone: this stands in for "red by overlap", which opaque cells cannot produce `[R3 Q6]`. Emissive: none.
-4. Motion that sells it. Travel along the lane at the scene's time factor (Q-14); a tumble about a per-instance axis
-   whose rate follows the local shear (rate from FACTS and the flow model, not from this document); some instances roll
-   like a wheel; a cup bend and a crease fold with per-instance weights that breathe slowly, normals corrected
-   analytically `[R3 Q4 4b]`. All of it in the vertex shader. No two neighbours share a phase; every orientation is
-   present in every frame. Hero cells (the scanned copy, cells caught in fibrin) are CPU instances.
-5. Level of detail and budget (hyp.).
+   rim. Matte: no visible highlight. No emissive term: with the lamp off nothing is visible (L-3). With distance the
+   colour moves toward Blood Haze a little faster than the fog alone (the fog chunk's strength uniform, B.2): this
+   stands in for "red by overlap", which opaque cells cannot produce, and which is shown for real only in the
+   true-density step (C.1 note 1; E.3).
+4. Motion that sells it. All of it comes from the flow note and runs in the vertex shader: travel along the lane at
+   the scene's slow-motion factor; a tumble about a per-instance axis at half the local shear rate; some instances
+   roll like a wheel; a cup bend and a crease with per-instance weights, normals corrected analytically (S1 E.2). The
+   deformers run on the full mesh only. A few creased cells appear near the HEALTHY wall too (the shape mix follows the
+   beat-resolved shear, science review FM-04): nothing on screen may link creasing to the plaque. No two neighbours
+   share a phase; every orientation is present in every frame. Nothing swells or surges with the heartbeat (B.2).
+   Hero cells (the scanned copy, cells caught in fibrin) are CPU instances.
+5. Level of detail and budget (hyp.). Windows along the lane (D.0 item 3; S1 G.2); ceilings per tier (PB D.1).
 
-   | Tier | Distance | Mesh | Triangles | Instances, Scene 1 | Instances, Scenes 2-3 while flow is shown |
+   | Mesh | Draws a cell while it is | Geometry | Triangles | Scene 1: P100 / P50 / P25 | Scenes 2-3, flow shown: P100 / P50 / P25 |
    |---|---|---|---|---|---|
-   | Scan plate | on the console | lathe 24 x 22 | 960 | 1 | 1 |
-   | Near | 0.75-3 m | lathe 16 x 11, deformers on | 288 | 250 | 150 |
-   | Mid | 3-8 m | lathe 10 x 6, tumble only | 80 | 1,200 | 700 |
-   | Far | 8-20 m | double-sided hexagon disc, dimple shaded in the fragment shader | 12 | 4,000 | 2,500 |
-   | Beyond | over 20 m | haze only | 0 | - | - |
+   | Scan plate | in the read-out slot | lathe 24 x 22 | 960 | 1 | 1 |
+   | Full | on a lane within 3 m of the eye line AND within 3 m along it: 0.75 to about 4.2 m from the eye | lathe 16 x 11, deformers on | 288 | 250 / 125 / 63 | 150 / 75 / 38 |
+   | Medium | on those lanes 3-7 m downstream and 3-9 m upstream; on lanes 3-8 m away, within 8 m along them | lathe 10 x 6, tumble only | 80 | 1,200 / 600 / 300 | 700 / 350 / 175 |
+   | Low | everywhere else out to 20 m | double-sided hexagon disc, dimple shaded in the fragment shader; real geometry, never a billboard | 12 | 4,000 / 2,000 / 1,000 | 2,500 / 1,250 / 625 |
+   | Beyond 20 m | - | haze only | 0 | - | - |
+   | Triangles per eye / per frame | | | | 216 k / 432 k; 108 k / 216 k; 54 k / 108 k | 129 k / 258 k; 65 k / 129 k; 32 k / 65 k |
 
-   Scene 1 total 5,450 cells, about 216 k triangles per eye `[R3 rec 3, Appendix C]`; the half-size table (125 / 600 /
-   2,000, about 108 k) is the prepared fallback. 0.75 m is the keep-out radius round the head `[R4 RC-09]`.
-6. Exaggerations and labels. (a) Thinning: "1 of N red cells shown; the haze stands for the rest" - always on the label
-   strip (Q-08; N from FACTS). (b) Time factor - always on the strip (Q-14). (c) Only if the fallback palette is
-   taken: "red cells tinted so you can see them" (Q-09). (d) Not labelled, because it is technique and not content:
+   3 draws per eye. The lane layout realises up to 3 instances fewer than each ceiling (S1 G.2: 249 / 1,199 / 4,000;
+   5,365 red cells in the slab at P100, 2,679 at P50). The low disc is 8 pixels wide at 20 m and 20 at 8 m: small
+   triangles are the most expensive kind under MSAA, and they are the first thing the governor trims, most hazed
+   first (render review 17). Fallback-ladder step 3 (PB F) shortens the full window to 2 m: the edge-on dumbbell check
+   below is then repeated on the medium mesh. 0.75 m is the keep-out radius round the head (RC-09).
+6. Exaggerations and labels. (a) Thinning, X-02, always in the strip field. N is NOT a number of this document: the
+   label reads the run-time value of the simulation, N = 71,750 / (full-detail red instances submitted) (S1 G.6;
+   `[F-148]`), which changes with the scene, the tier and the governor: about 290 / 580 / 1,100 in Scene 1 at P100 /
+   P50 / P25 and about 480 / 960 / 2,000 in Scenes 2-3. No fixed N is drawn into a texture, a still or a sheet. The
+   first draft's "1 in 47 / 175 / 810" was wrong by about six times and is withdrawn (AB-02; E.1). (b) Time factor,
+   X-03. (c) Only if the fallback palette is taken: X-04. (d) Not labelled, because it is technique and not content:
    the cell is drawn opaque and its translucency is shading.
-7. Wrong if (tick on a screenshot):
+7. Wrong if (tick on a screenshot; at P100, P50 and P25):
    - [ ] Any cell reads as a squashed ball or a flat coin: in an edge-on view the outline must be a dumbbell, rim
-     thicker than centre `[R1 CL-02; R5 E3]`.
+     thicker than centre, centre about half the rim `[F-001, F-003]`.
    - [ ] The cells are glossy, or saturated opaque red without the tint label, or all face the same way, or move as a
-     rigid parade `[R5 E3; R1 common mistakes 2, 3]`.
+     rigid parade `[F-005, F-008]`.
    - [ ] A parachute or bullet shape, a coin stack, a spiked cell, or anything blue appears in the flowing artery
-     `[R1 CL-50, CL-06, CL-08; R5 E5]`.
+     `[F-007, F-010]`.
+   - [ ] Creased cells appear only beside the plaque, or the cells pulse with the heartbeat `[F-005, F-152]`.
 
-### D.2 Platelet (resting; activated)
+### D.2 Platelet (resting; activated) (rev. 2026-12-03, science / cost review)
 
-1. Real appearance. Resting: a smooth biconvex disc, a lens, with no nucleus; 2-4 micrometres wide, best model about
-   3.6 x 1.0 micrometres, an oblate spheroid `[R1 CL-15]`. Activated: within seconds it rounds up into a compact,
-   slightly smaller ball and throws out thin spikes `[R1 CL-18]`; on a surface it then spreads flat over minutes
-   (spikes first, then a thin skirt; static laboratory data) `[R1 CL-17]`; in a clot the platelets are fused into lumpy
-   masses in which single ones can hardly be told apart `[R1 Q2]`. Colourless to greyish `[R1 Q8]`. NOT found: diameter
-   of the activated ball, number and length of spikes `[R1 Open questions]`. Board: resting `[R1 A-02]` (public domain),
-   `[R1 A-13]` (look only); activated `[R1 A-01]` (public domain, false colour), `[R1 A-12]` (CC BY), `[R1 A-14]` (look
-   only).
-2. Shape recipe. Resting: a lathe of an oblate spheroid, 7.2 x 2 cm in the scene (R1 size table: 4-8 cm wide, 2-3 cm
-   thick), per-instance width inside 2-4 micrometres `[R1 CL-15]`. No pits, no bumps. Activated: one mesh with the
-   topology of a small sphere whose spike vertices exist from the start and lie collapsed on the surface; one
-   per-instance weight moves it from lens to ball and pushes the spikes out. Ball "slightly smaller" than the lens is
-   wide; 5 to 9 spikes about as long as the ball is wide: ART ESTIMATES, no number on screen. Spread ("fried egg")
-   stage: not built in the first version; the fused mound of D.11 covers it.
+1. Real appearance. Resting: a smooth lens-shaped disc with no nucleus; 2-4 micrometres wide, lesson model 3.6 x 1.0
+   micrometres, about half as wide as a red cell `[F-017]`. Activated: it rounds up into a compact ball and throws
+   out thin spikes "within seconds" `[F-018]` (the number of seconds was read by nobody, `[F-019]`); the flat spread
+   stage is dish data without flow `[F-018]`; in a clot the platelets are fused into lumpy masses `[OPEN-2]`. Real
+   colour of one platelet: no confirmed row (`[F-025]`, Unverifiable); drawn pale grey, unlabelled (C.1). NOT found:
+   number and length of spikes. Board: resting `[R1 A-02]` (public domain), `[R1 A-13]` (look only); activated
+   `[R1 A-01]` (public domain, false colour), `[R1 A-12]` (CC BY), `[R1 A-14]` (look only).
+2. Shape recipe. Resting: a lathe of an oblate spheroid, 7.2 x 2 cm in the scene `[F-144]`, per-instance width inside
+   2-4 micrometres `[F-017]` (the flow note uses +/- 10%). No pits, no bumps. Activated: one mesh with the topology of
+   a small sphere whose spike vertices exist from the start and lie collapsed on the surface; one per-instance weight
+   moves it from lens to ball and pushes the spikes out. The ball is about 2.4 micrometres across, 4.7-5 cm of scene,
+   two thirds of the lens width: a DERIVED MODEL VALUE (a sphere of the same volume as the lens; science review W-12,
+   answer 5), not a measurement and not shown as a number. 5 to 9 spikes about as long as the ball is wide: ART
+   ESTIMATES, no number on screen (X-12). Two states are required and built: smooth lens, spiky ball. The flat stage
+   is left out (SH-03): at most a slight settling of the balls into the mound of D.11; it is never a scan target.
 3. Material recipe. Cell material family, Platelet Grey, weak thickness tint, wrap, soft rim, matte. The activated
-   platelet keeps the same colour: nothing in the sources says it changes. Findability comes from the cyan outline of
-   S1-06, not from a tint.
-4. Motion that sells it. Resting platelets are carried and flip freely; they are everywhere in the stream, with the mild
-   labelled excess near the wall of Q-15 `[R2 CL-53]`. Activation on a hero instance: touch, stay, round up, spikes,
-   driven by one activation-time attribute; the on-screen wording is "within seconds", never a number of seconds
-   `[R1 CL-16]`.
-5. Level of detail and budget (hyp.).
+   platelet keeps the same colour: no row says it changes. Findability in S1-06 comes from the rim-colour uniform of
+   the cell family (the whole platelet population brightens in UI Cyan at the silhouette; 0 extra draws) and from tick
+   marks in one instanced quad mesh (1 draw, 2 triangles per platelet; D.0 item 7), not from a tint. Whether a pale
+   platelet can be found against the pale wall with no highlight at all is experiment L-13.
+4. Motion that sells it. Resting platelets are carried and flip freely; they are EVERYWHERE in the stream. Near the
+   wall they are mildly denser (X-05): the excess is a redistribution inside the total, made by where lanes are
+   sampled (S1 D.4: factor 1.35 in the outer 0.4 m, 1.245 over the outer 1 m, inside the lesson range of `[F-056]`);
+   no platelet is added for it, and they never steer toward the wall or a wound. Capture on a hero instance (Scene 3,
+   S1 F.3): it arrives on its lane, is caught on a fine thread to the surface (X-18: "Catching protein - drawn as a
+   thread; the real one is far too thin to see", `[F-101]`), stops, and only then, under the replay clock, rounds up
+   and puts out spikes. The on-screen wording for the shape change is "within seconds", never a number `[F-018]`.
+5. Level of detail and budget (hyp.). One platelet per 20 red cells at every tier `[F-015]` (AB-01): 272 for 5,450
+   red cells, NOT the first draft's 340 (1 per 16). Platelets are few, so each has its own lane and no windows (S1
+   G.2): a detailed mesh on the lanes within 3 m of the eye line, a simple mesh on the others, out to the haze limit.
+   The first draft's "not drawn beyond 12 m" is withdrawn (SH-05): the count ratio then holds in every zone and audit
+   A-01 needs no special case.
 
-   | Tier | Distance | Mesh | Triangles | Instances |
-   |---|---|---|---|---|
-   | Scan plate, resting / activated | console | lathe 12 x 7 / spiked ball | 120 / about 300 | 1 each |
-   | Resting, near | 0.75-5 m | lathe 8 x 5 | 48 | Scene 1: about 200 |
-   | Resting, far | 5-12 m | flattened octahedron | 8 | Scene 1: about 140 |
-   | Beyond 12 m | - | not drawn (under a third of a degree, hazed) | 0 | - |
-   | Activated, on the wound | 3 m and more | 20-sided ball with 4 spikes | 44 | Scene 3: up to 600, on the mound surface only |
+   | Mesh | Where | Geometry | Triangles | Scene 1: P100 / P50 / P25 | Scenes 2-3, flow shown: P100 / P50 / P25 |
+   |---|---|---|---|---|---|
+   | Scan plate, resting / activated | read-out slot | lathe 12 x 7 / spiked ball | 120 / about 300 | 1 each | 1 each |
+   | Resting, detailed | lanes within 3 m of the eye line | lathe 8 x 5 | 48 | ceiling 160 / 80 / 40 (the lane layout uses about 83 / 41 / 21) | ONE mesh for all lanes: 168 / 84 / 42 |
+   | Resting, simple | all other lanes, to 20 m | flattened octahedron | 8 | ceiling 112 / 56 / 28 (the layout uses about 185 / 93 / 46) | - (render review 8: no near and far variants in Scenes 2-3) |
+   | Total platelets | | | | 272 / 136 / 68 | 168 / 84 / 42 |
+   | Triangles per eye / per frame (ceiling) | | | | 8.6 k / 17 k; 4.3 k / 8.6 k; 2.1 k / 4.3 k | 8.1 k / 16 k; 4.0 k / 8.1 k; 2.0 k / 4.0 k |
+   | Activated, on the wound (Scene 3) | 7 m and more (A.3) | 20-sided ball with 4 spikes | 44 | - | 600 / 300 / 150, on the mound surface only, drawn by `count` over birth-sorted instances |
 
-   Scene 1 total about 340 = about 280 from the count ratio for 5,450 red cells `[R1 CL-24]` plus the near-wall excess
-   (Q-15); about 11 k triangles per eye. R3's first table had 400, which its fact-check called 1.4 times the ratio.
-6. Exaggerations and labels. (a) "Platelets a little denser at the wall: measured in artery-size tubes" while S1-06 is
-   active `[R2 CL-53]`. (b) Spike number and length are an artist's estimate: `userData.exaggeration = 'art-estimate'`,
-   listed on the "what we simplified" card. (c) Activation shown at the label's time factor.
-7. Wrong if:
-   - [ ] A resting platelet is a ball, is spiky, or is as big as a red cell: it must be a smooth lens between a quarter
-     and a half of a red-cell diameter wide `[R1 CL-15; R5 E2; audit ratio 0.26-0.5]`.
-   - [ ] Platelets are seen only at the wall, or visibly line it `[R5 E2; R5 "must not be said": "platelets travel
-     along the wall"]`.
-   - [ ] A spiky platelet drifts in the stream before the crack, or the activated platelet has another colour
-     `[R1 common mistake 6]`.
+   2 draws per eye in Scene 1, 1 in Scenes 2-3. The lane layout realises 268 platelets for its 5,365 red cells and
+   needs about 5.5 k triangles; the cost rows of part F carry the ceiling. The activated and passing platelets of the
+   clot are platelets that have gathered at the wound, not the flowing ratio (PB D.2).
+6. Exaggerations and labels. (a) X-05 while S1-06 is active, both halves: "Measured in artery-size tubes; not
+   measured in a living coronary artery". (b) Spike number and length: `userData.exaggeration = 'art-estimate'`, on
+   the simplification pages (X-12). (c) Capture under the slow-motion clock with "waiting between platelets cut out"
+   (X-21); the shape change under the replay clock (X-03). (d) The thread of X-18. (e) Wording note for SCRIPT, not
+   art: a platelet is never called a "cell" in a student string (FACTS ruling P); internal names such as
+   `Cell_Platelet_Active` are not affected.
+7. Wrong if (at P100, P50 and P25):
+   - [ ] A resting platelet is a ball, is spiky, or is as big as a red cell: it must be a smooth lens about half as
+     wide as a red cell (audit ratio 0.26-0.52: 2-4 micrometres against 7.8) `[F-017]`.
+   - [ ] The count is not one platelet per 20 red cells among the flowing cells (audit: 20 +/- 1), or platelets are
+     seen only at the wall, or visibly line it, or the middle of the stream is empty of them `[F-015, F-056]`.
+   - [ ] A spiky platelet drifts in the stream before the tear, or a platelet steers toward the wound, or the
+     activated platelet has another colour `[F-018, F-101]`.
 
-### D.3 White cells (unstained; stain mode: neutrophil, monocyte, lymphocyte)
+### D.3 White cells (unstained; slide card: neutrophil, monocyte, lymphocyte) (rev. 2026-12-03, science / cost review)
 
-1. Real appearance. Floating in blood: rough spheres of about 6-8 micrometres, about as wide as a red cell, NOT two or
-   three times wider (those sizes are from cells flattened on a slide); the neutrophil is about 8 micrometres, lymphocytes
-   are the smallest `[R1 CL-19, CL-20]`. The surface is folded, with short finger-like projections about 0.3 micrometres
-   long `[R1 CL-21]`. From outside the three types cannot reliably be told apart `[R1 CL-49]`; the nucleus is not
-   visible. Colourless, translucent `[R1 Q8]`. Rare: about one per 700 red cells; of them 50-70% neutrophils, 20-30%
-   lymphocytes, 2-8% monocytes `[R1 CL-23, CL-24]`. Stained and flattened on a slide: neutrophil with a nucleus of
-   2-5 lobes, monocyte with an indented or horseshoe nucleus, lymphocyte with a round nucleus that nearly fills the
-   cell; nucleus purple, cytoplasm pink or pale blue `[R1 CL-20, Q8]`. Board: `[R1 A-02]` (public domain), `[R1 A-15]`
-   (public domain, false colour added), `[R1 A-16]`, `[R1 A-30]` (look only). No reference image of a stained smear is
-   in R1's list (part J, question 3).
-2. Shape recipe. Unstained: a subdivided icosahedron, 12-16 cm in the scene `[R1 CL-19]`, with a very small lumpiness
-   baked into the vertices at load; the folds and projections (6 mm at this scale, `[R1 CL-21]`) are a tiling normal
-   texture generated at load, not geometry `[R3 CL-07]`. Two size classes only, inside the 6-8 micrometre range: larger
-   (neutrophil, monocyte) and smaller (lymphocyte); this is the weak form of "monocytes are bigger than lymphocytes"
-   that the evidence allows. Types are assigned by the differential `[R1 CL-23]` but look alike from outside, on purpose.
-   Stain mode (Q-10, step S1-05): the floating cell stays as it is on the scan plate; beside it a "slide card" appears:
-   the same cell as a flat, round, dyed disc with its nucleus, drawn from three small shape masks. This is what a stain
-   is: a flattened, dyed cell on glass, as on the grade 7 slide.
+1. Real appearance. Floating in blood: rough spheres about as wide as a red cell, NOT two or three times wider (those
+   sizes are from cells flattened on a slide) `[F-020]`; sizes of monocytes and lymphocytes in flow were read by
+   nobody `[F-021]`. The surface is folded, with short finger-like projections about 0.3 micrometres long `[F-023]`.
+   From outside the types cannot reliably be told apart (`[F-024]`, Unverifiable; used as a design choice); the
+   nucleus is not visible. Real colour of one cell: no confirmed row (`[F-025]`); drawn pale, unlabelled. Rare: about
+   one per 700 red cells `[F-015]`; mix of types `[F-016]`. Stained and flattened on a slide: neutrophil 10-12
+   micrometres with a nucleus of 2-5 lobes, monocyte 12-20 with an indented or horseshoe nucleus, lymphocyte 6-9 with a
+   round nucleus `[F-022]` (that it "nearly fills the cell" is `[OPEN-9]`). The colours of the stain have no row
+   (C.2; amendment A-11). Board: `[R1 A-02]` (public domain), `[R1 A-15]` (public domain, false colour added),
+   `[R1 A-16]`, `[R1 A-30]` (look only). No reference image of a stained smear is in R1's list.
+2. Shape recipe. Unstained: a subdivided icosahedron, 12-17 cm in the scene `[F-144]` (neutrophil 16.6 cm), with a
+   very small lumpiness baked into the vertices at load; the folds and projections (6 mm at this scale, `[F-023]`) are
+   a tiling normal texture generated at load, not geometry. Two size classes only: larger (neutrophil, monocyte) and
+   smaller (lymphocyte): the weak form of "monocytes are bigger than lymphocytes" that the evidence allows. Types are
+   assigned by the mix of `[F-016]` (8 cells: 5 neutrophils, 3 lymphocytes; S1 D.3) but look alike from outside, on
+   purpose.
+   Slide card (Q-10, step S1-05; approved by the science review, answer 3): the floating cell stays as it is on the
+   scan plate; beside it a "slide card" shows what a stain is: a flattened, dyed cell on glass. The card is drawn at
+   SMEAR SIZE at the same magnification, so that "smaller in flowing blood" can be seen (AB-19): neutrophil disc
+   20-24 cm, monocyte 24-40 cm, lymphocyte 12-18 cm `[F-022]`, beside the 12-17 cm floating cell. One nucleus mask per
+   type (lobes, kidney, round), all in ONE dye tint on one neutral pale body (C.2, AB-06). OPEN-UI: the read-out slot
+   is 8 x 9 degrees, about 17 x 20 cm at 1.25 m; a 40 cm monocyte disc beside the cell does not fit it. Either the
+   card and the cell are shown together reduced by one stated factor (digits on the card's frame, X-10; the ratio
+   between them is what teaches), or the card is a figure page. For the owners of the zones (part J).
 3. Material recipe. Unstained: cell material family, Leuko Pearl, wrap and rim stronger than on red cells (pearly), no
-   thickness tint, the normal texture, matte with a faint broad sheen. Slide card: flat, unlit, colours of C.2, with the
-   dye label under it.
+   thickness tint, the normal texture, matte with a faint broad sheen. Slide card: flat, unlit, Stain Dye on Slide
+   Pale, with the label of X-06.
 4. Motion that sells it. Carried with the stream, turning slowly (the texture shows the turn). No rolling and no
-   sticking on healthy wall (Q-15) `[R2 CL-31, CL-32]`. Over the plaque only, one hero monocyte rolls and sticks (D.8).
-5. Level of detail and budget (hyp.).
+   sticking on healthy wall, and none nearer than 0.3 m to it `[F-060]` (S1 D.4). Over the plaque only, one hero
+   monocyte rolls and sticks (D.8). The search assist of S1-04 (S1 D.5; X-21): the COUNT is never raised; at most one
+   white cell that is hidden at that moment is put on a lane that carries it through the scan window; it never
+   appears or vanishes in view, and the steered cell is never the nearest cell to the glass.
+5. Level of detail and budget (hyp.). One white cell per about 700 red cells at every tier `[F-015]`. Each has its own
+   lane; all are moved by the CPU (8 at most).
 
-   | Tier | Distance | Mesh | Triangles | Instances |
-   |---|---|---|---|---|
-   | Scan plate | console | icosphere, 3 subdivisions | 1,280 | 1 |
-   | Near | 0.75-5 m | icosphere, 2 subdivisions | 320 | Scene 1: 4 |
-   | Far | 5-20 m | icosphere, 1 subdivision | 80 | Scene 1: 4 |
+   | Mesh | Where | Geometry | Triangles | Scene 1: P100 / P50 / P25 | Scenes 2-3: P100 / P50 / P25 |
+   |---|---|---|---|---|---|
+   | Scan plate | read-out slot | icosphere, 3 subdivisions | 1,280 | 1 | 1 |
+   | Detailed | lanes within 5 m of the eye line | icosphere, 2 subdivisions | 320 | 4 / 2 / 1 | ONE mesh: 4 / 2 / 1 (render review 8) |
+   | Simple | other lanes, to 20 m | icosphere, 1 subdivision | 80 | 4 / 2 / 1 | - |
+   | Triangles per eye | | | | 1.6 k / 0.8 k / 0.4 k | allowance 1.0 k / 0.5 k / 0.3 k |
 
-   Scene 1 total 8 cells for 5,450 red cells `[R1 CL-24]`, under 2 k triangles. Slide card: 2 triangles, three masks of
-   256 pixels.
-6. Exaggerations and labels. (a) Slide card: "Laboratory dye: not the real colour" and "flattened on glass". (b) The
-   count is NOT raised to make the search of S1-04 easier; the scanner arrow ends the search instead.
-7. Wrong if:
-   - [ ] A floating white cell is clearly wider than a red cell (audit ratio 0.75-1.1) `[R1 CL-19; common mistake 9]`.
+   2 draws per eye in Scene 1, 1 in Scenes 2-3. Slide card: 2 triangles; three nucleus masks of 256 x 256, one channel.
+6. Exaggerations and labels. (a) Slide card: X-06, full text, with "flattened". (b) The count is NOT raised to make
+   the search of S1-04 easier; the timing of one cell is steered and that is disclosed (X-21). (c) A monocyte on the
+   slide card must not suggest that the scanned cell WAS a monocyte: none is expected among 8 white cells (S1 D.3).
+7. Wrong if (at P100, P50 and P25):
+   - [ ] A floating white cell is clearly wider than a red cell (audit ratio 0.75-1.1) `[F-020]`.
    - [ ] A nucleus, lobes, granules or any dye colour is visible on a floating cell, or a dye colour appears anywhere
-     but the scan plate `[R1 common mistake 8; R5 L10, E16]`.
-   - [ ] More than about one white cell per several hundred red cells is in view, or a white cell rolls or sticks on
-     healthy wall `[R1 CL-24; R5 E4]`.
+     but the slide card, or the card shows a type-specific cytoplasm colour before a FACTS row exists
+     `[F-022, F-026]`.
+   - [ ] More than about one white cell per several hundred red cells is in view (8 / 4 / 2 in Scene 1), or a white
+     cell rolls or sticks on healthy wall `[F-015, F-060]`.
+   - [ ] The slide card is not larger than the floating cell beside it `[F-020, F-022]`.
 
-### D.4 Plasma and haze
+### D.4 Plasma and haze (rev. 2026-12-03, science / cost review)
 
-1. Real appearance. Plasma is a clear, light amber liquid `[R1 CL-14]`. Whole blood is not see-through at all at this
-   scale: a line of sight meets a red cell after about 6 micrometres, 12 cm of scene (10-40 cm) `[R1 CL-13; R2 CL-23]`,
-   and a layer of a tenth of a millimetre (2 m of scene) is already saturated red `[R1 CL-12]`. No image of this view
-   exists: no camera has looked across flowing blood at this magnification. The haze is therefore a declared stand-in.
-2. Shape recipe. No geometry. The haze is fog (B.2) with four parameters: where it starts, where it is complete
-   (about 20 m, hyp.), the near tint (Plasma Amber) and the far tint (Blood Haze), plus one term that makes the stream
-   side redder and darker than the wall side. The far end of the view is closed by fogged wall geometry, never by a
-   transparent volume `[R3 Q6]`.
-3. Material recipe. One patch of the global fog code, compiled once `[R3 rec 6]`. Optional and unproven: at most 2,000
-   additive points beyond 8 m whose brightness (never hue) follows speed, used only for the few seconds of "real speed"
-   in S1-01 `[R5 L5]`; an experiment, not a promise.
-4. Motion. None. The haze has zero velocity in the seat frame and is never particles drifting near the seat
-   `[R4 RC-02]`. In the calm view only haze, wall and cockpit remain `[R4 RC-12]`.
-5. Budget (hyp.). 0 triangles; one `mix` and a few instructions per fragment `[R3 CL-19]`; the optional points are one
-   draw per eye.
+1. Real appearance. Plasma is a clear, light amber liquid `[F-012]`. Whole blood is not see-through at all at this
+   scale: a line of sight meets a red cell after about 12 cm of scene (10-40 cm) and is blocked essentially completely
+   after about 36 cm `[F-011, F-147]`; a layer of a tenth of a millimetre (2 m of scene) is already saturated red
+   `[F-008]`. Arterial blood is bright red and is never drawn dark `[F-010]`. No image of this view exists: no camera
+   has looked across flowing blood at this magnification. The haze is therefore a declared stand-in.
+2. Shape recipe. No geometry. The haze is the fog of B.2 with four parameters: where it starts (about 5 m, hyp.),
+   where it is complete (20 m, shared with S1 B.3), the near tint (Plasma Amber, thin) and the far tint (Blood Haze).
+   The tint is a function of the distance from the EYE only. The first draft's "term that makes the stream side
+   redder and darker than the wall side" is DELETED (AB-04): the haze stands for the cells not drawn, those cells are
+   nearly as dense at the wall as anywhere (0.8 of the bulk in the outer 0.4 m, `[F-053]`), and a pale amber zone
+   along the wall would be a drawn plasma sleeve, the cell-free layer that `[F-054, F-055]` exclude for a 3 mm
+   artery. The wall side of the picture may be BRIGHTER than the stream side: that is the lamp on a pale surface
+   seen through the same haze, lighting and not haze hue. The far end of the view is closed by fogged wall geometry
+   and a closing shell, never by a transparent volume; the clear colour is never seen (PB C row 14).
+3. Material recipe. One patch of the global fog code, compiled once, owned by the render module; this document owns
+   the constants (two colours, two distances, the reddening strength per material family). Optional and unproven: at
+   most 2,000 additive points beyond 8 m whose brightness (never hue) flickers without direction, only for the at
+   most 3 seconds of "real speed" in S1-01 (UI-05: beyond 5 m and at least 70% hazed; the streaks themselves are on a
+   small screen). It never pulses with the heartbeat and is not the far-core surge, which is removed for good
+   (science review C-06). An experiment, not a promise.
+4. Motion. None. The haze has zero velocity in the seat frame and is never particles drifting near the seat (RC-02).
+   In the calm view the world outside the cockpit is Glass Calm (B.2, C.3).
+5. Budget (hyp.). 0 triangles; one `length`, one `smoothstep`, one or two `mix` per fragment, hypothesis under 0.3 ms
+   per frame over the whole view, bounded by sweep stage C3 (render review 11). The optional points: one draw per
+   eye, point size inside the device's range (render review 17).
 6. Exaggerations and labels. The haze is the largest simplification of the lesson: it replaces the cells that are not
-   drawn. It is covered by the thinning label (D.1 item 6a) and the true-density moment (part E.3).
+   drawn. It is covered by the thinning label (X-02) and undone once by the fixed true-density step (E.3).
 7. Wrong if:
-   - [ ] The distance is clear, black or blue space, or the opposite wall can be seen `[R5 E1; R2 CL-01]`.
-   - [ ] The haze drifts, swirls, carries light shafts or caustics `[R4 RC-02; R5 L9]`.
+   - [ ] The distance is clear, black or blue space, or the opposite wall can be seen `[F-011, F-145]`.
+   - [ ] A pale band without red lies along the wall, or the haze is paler near the wall than at the same distance
+     from the eye in the stream `[F-053, F-054, F-055]`.
+   - [ ] The haze reads as dark, venous, maroon or brown blood: its hue must stay on the scarlet side `[F-010]`.
+   - [ ] The haze drifts, swirls, pulses, carries light shafts or caustics (RC-02).
    - [ ] Banding steps are visible in the gradient, or any tone falls below 13/255 `[R3 CL-35]`.
 
-### D.5 Endothelium (cell outline, alignment with flow, nuclear bulge; disordered over the plaque)
+### D.5 Endothelium (cell outline, alignment with flow, nuclear bulge; disordered over the plaque) (rev. 2026-12-03, science / cost review)
 
 1. Real appearance. A continuous pavement of very flat, spindle-shaped cells that all point along the flow, each with
    one gentle bump where the nucleus sits; about 30-50 micrometres long and 10-30 wide, under 1 micrometre thick at the
-   edges (generic artery values from reviews, NOT measured in human coronary arteries) `[R1 CL-25]`. Borders are fine
-   seams, not gaps (R1's reading of the images). At branches and inner curves, where plaques start, the cells lose
-   their alignment and become rounder polygons `[R1 CL-25, Q4]`. Over an established plaque: irregular cells, white
-   cells stuck to the surface, small bald patches carpeted with platelets `[R1 CL-27]`. Real colour of the healthy
-   wall: milky-white, smooth-surfaced `[R1 CL-40]`. The sugar coat (glycocalyx) is invisible and is left out (Q-12)
-   `[R1 CL-26]`. Height of the nuclear bump: NOT found. Board: `[R1 A-34]` (CC BY, real-colour angioscopy of a normal
-   segment), `[R1 A-17]` (look only; mouse aorta, false-colour fluorescence: paving pattern, aligned against
-   cobblestone), `[R1 A-18]` (look only; SEM of human coronary endothelium over plaques). No openly licensed en-face
-   SEM of arterial endothelium was found by R1.
-2. Shape recipe. The wall is the ground: a floor that curves up very gently to both sides (radius of half the lumen,
-   30 m of scene, `[R2 CL-01]`). The paving is one tiling pattern generated at load: cells grown from seeds on a
-   staggered lattice stretched along the flow, so that tiles come out 0.6-1.0 m long and 0.2-0.6 m wide with pointed
-   ends `[R1 CL-25]`. The generator writes four channels: surface slope (two), height (a slightly raised seam and one
-   low, elongated dome per cell) and a cell number for a small per-cell brightness jitter. One parameter, `disorder`,
-   runs from 0 (aligned spindles) to 1 (polygons with no preferred direction); a mask blends the disordered pattern in
-   over the plaque-prone patch. A second mask, `bald`, removes the cell layer in patches (Scene 3 and the erosion card)
-   and shows a matte fibrous under-layer. Within about 4 m of the seat the same height function displaces real geometry;
-   beyond that it is a normal texture only `[R3 rec 10]` (E-R3-09 decides whether the near patch is needed). The bump
-   is "low": an art estimate, visible mainly in grazing light, never a number on screen.
+   edges (generic artery values from reviews, NOT measured in human coronary arteries) `[F-035]`. Borders are fine
+   seams, not gaps `[OPEN-6]`. At branches and inner curves, where plaques start `[F-052]`, the cells lose their
+   alignment and become rounder polygons `[F-035]`. Over an established plaque: irregular cells, white cells stuck to
+   the surface, small bare patches with platelets on them `[F-038]` (a continuous carpet is not required and not
+   drawn, AB-14). Real colour of the healthy wall: milky-white, smooth-surfaced `[F-037]`. The sugar coat (glycocalyx)
+   is invisible and is left out (Q-12; `[F-036]`, Disputed, used only to leave it out). Height of the nuclear bump:
+   NOT found. Board: `[R1 A-34]` (CC BY, real-colour angioscopy of a normal segment), `[R1 A-17]` (look only; mouse
+   aorta, false-colour fluorescence), `[R1 A-18]` (look only; SEM of human coronary endothelium over plaques). No
+   openly licensed en-face SEM of arterial endothelium was found by R1.
+2. Shape recipe. The wall is the floor the cockpit stands on and the ground of the picture (A.3): a surface of radius
+   30 m `[F-145]` that curves up ahead and to the back and runs flat along the stream. The paving is one tiling
+   pattern generated at load: cells grown from seeds on a staggered lattice stretched along the flow, so that tiles
+   come out 0.6-1.0 m long and 0.2-0.6 m wide with pointed ends `[F-144]`. The generator writes four channels: surface
+   slope (two), height (a slightly raised seam and one low, elongated dome per cell) and a cell number for a small
+   per-cell brightness jitter. One parameter, `disorder`, runs from 0 (aligned spindles) to 1 (polygons with no
+   preferred direction); a mask blends the disordered pattern in over the plaque footprint. A second mask, `bald`,
+   removes the cell layer in patches (Scene 3 and the erosion card) and shows a matte fibrous under-layer. The relief
+   near the seat is BAKED into vertex positions and normals once, at load (render review 13): no formula and no
+   texture fetch per vertex per frame. The wall near the seat never moves; the plaque footprint is a separate patch
+   (D.9). The bump is "low": an art estimate (X-12), visible mainly in grazing light, never a number on screen.
+   What "a piece of that wall" means (SH-02): the 20,000x window has no branch in it (the straight piece is 360 m
+   long, `[F-030]`); the map of D.6 shows that the lesson's piece of wall lies just beyond a branch, on the wall
+   opposite the dividing edge, where plaques form `[F-052]`.
 3. Material recipe. Wall Milk with Wall Shade in the seams and round the bumps (baked into the colour channel); a wet,
    broad highlight broken up by the height pattern, so the wall glistens without looking like plastic; small wrap;
-   `dithering` on; anisotropic filtering 2-4 because the wall is always seen at a grazing angle `[R3 rec 10, Q10]`. The
-   agent brief's "faint glycocalyx sheen" is superseded by Q-12: the highlight belongs to the wet cell surface.
-4. Motion. None near the seat in the first build: the wall does not pulse (Q-14; large moving surfaces are a comfort
-   risk, `[R4 RC-02]`). Plaque growth moves the surface slowly and far from the seat `[R4 RC-11]`.
-5. Level of detail and budget (hyp.). Near relief patch about 8 x 8 m on a 10 cm grid: about 13 k triangles; middle
-   ring to 12 m: 8 k; far ring to 20 m with the closing geometry: 4 k. About 24 k triangles and 3 draws per eye.
-   Textures: aligned pattern 1024 x 1024, four channels, with mipmaps (about 5.3 MiB); disordered pattern 512 x 512
-   (about 1.3 MiB); a 256 x 256 one-channel grain `[R3 Q10]`.
-6. Exaggerations and labels. Bump height: art estimate. Glycocalyx omitted: one line in the teacher guide and on the
-   "what we simplified" card (Q-12). Tile sizes are generic artery values and are not printed on screen `[R1 CL-25]`.
+   `dithering` on; anisotropic filtering 4 on the wall pattern if the device offers it, else 2 (render review 13). The
+   agent brief's "faint glycocalyx sheen" is superseded by Q-12: the highlight belongs to the wet cell surface. Texel
+   density (render review 13): a 1,024-pixel pattern over 8 m would give soft cell borders inside 3 m. Starting
+   choice for L-5: the pattern repeats every 4 m (256 texels per metre; the repeat must then pass "not findable"), and
+   inside 4 m the borders come from the baked relief and its normals.
+4. Motion. None. The wall does not pulse, breathe or scroll (UI-03). At this slow motion that is the truth, not an
+   omission: one heartbeat lasts about 71 minutes of shown time `[F-152]`. Plaque growth moves a surface slowly and at
+   least 1.5 m from the seat (RC-11), only under the age dial with the flow hidden.
+5. Level of detail and budget (hyp.). Near relief patch 8 x 8 m on a 10 cm grid: 12.8 k triangles; middle ring to
+   12 m: 8 k; far ring to 20 m with the closing shell merged into it: 4 k. Sum 24.8 k / 49.6 k triangles, 3 draws per
+   eye, one wall program. By A.3 the forward sill hides the wall nearer than 2.6 m and the panels cover it out to 7 m
+   in task steps, so the relief patch is seen mostly to the sides and in read steps: whether it is needed at all is
+   L-5 with E-R3-09. Textures: aligned pattern 1024 x 1024, four channels, with mipmaps (5.33 MiB); disordered pattern
+   512 x 512 (1.33 MiB); a 256 x 256 one-channel grain (0.09 MiB): 6.75 MiB.
+6. Exaggerations and labels. Bump height: art estimate (X-12). Glycocalyx omitted: teacher guide and one summary line
+   on the simplification pages (X-13). Tile sizes are generic artery values and are not printed on screen `[F-035]`.
 7. Wrong if:
-   - [ ] The wall is a smooth, featureless or pink tube: it must be milky white and paved `[R1 common mistake 11]`.
+   - [ ] The wall is a smooth, featureless or pink tube: it must be milky white and paved `[F-035, F-037]`.
    - [ ] The paving of healthy wall runs across the flow, shows gaps or holes between cells, or is cobblestone; or the
-     plaque-prone patch is as orderly as healthy wall `[R1 CL-25]`.
+     plaque footprint is as orderly as healthy wall `[F-035]`.
+   - [ ] The wall pulses or its texture scrolls (UI-03) `[F-152]`.
    - [ ] The tile repeat can be seen along the vessel, or (headset) the wall reads as flat wallpaper within arm's
      reach (E-R3-09).
 
-### D.6 Wall layers in section (intima, media, adventitia), as far as the lesson shows them
+### D.6 Wall layers in section (intima, media, adventitia), as far as the lesson shows them (rev. 2026-12-03, science / cost review)
 
-1. Real appearance. From the channel outwards: intima (the lining and a layer under it that is NOT thin in human
-   coronary arteries and thickens from childhood); internal elastic lamina (one sheet of elastin, wavy in sections, a
-   crisp black line with an elastic stain); media (smooth muscle arranged round the vessel); a fainter outer elastic
-   sheet; adventitia (collagen-rich tissue with small vessels and nerves) `[R1 Q5]`. Shares of the wall thickness in
-   OLD, non-narrowed arteries: adventitia 0.40, media 0.36, intima 0.27 `[R1 CL-28]`; whole wall about 0.75 mm
-   `[R2 CL-04]`, which is 15 m of scene. Absolute thicknesses for a young wall: not found. All colours in published
-   sections are dyes `[R1 CL-29]`; the unstained wall is pale. Board: `[R1 A-20]` (CC BY-SA; Masson trichrome, whole
-   wall with thick intima), `[R1 A-23]` (look only; Movat and other stains, human coronary).
-2. What the lesson shows, and the shape recipe. (a) The cut-away window at cell scale (S2-01): a clean rectangular
-   notch in the wall some 3 m wide and 2-3 m deep (hyp.). At this scale it can hold only the lining, the intima and
-   the wavy elastic line, with the top of the muscle layer at its floor: the whole wall would be 15 m deep
-   `[R2 CL-04]`. (b) The cross-section map on the console: a flat drawing of the whole artery cut across, at its own
-   labelled magnification (FACTS decides it), with all three layers, the deposit and the channel gauge; redrawn only
-   when the state changes `[R3 Q10]`. Layers are stacked slabs with thickness parameters from FACTS; the elastic
-   lamina is a wavy ribbon.
-3. Material recipe. Specimen lighting: the cut faces are lit flat, with no rim. Colours: Cap Ivory matrix for the
-   intima, Elastic Line, Media Rose, Adventitia Linen (C.1). Pattern carries the difference: fine stripes running round
-   the vessel for muscle, a loose weave with small vessel dots for the outer layer. A thin bright bevel marks the cut
-   edge as a deliberate cut. The lid is removed by a hashed-alpha or alpha-to-coverage wipe `[R3 rec 12]`; fallback: a
-   swap under a short dim.
-4. Motion. Only the reveal and the slow growth under the age dial `[R4 RC-11]`.
-5. Budget (hyp.). Cut block about 6 k triangles, 3 draws. Map: one 1024 x 1024 canvas (about 4 MiB), no per-frame
-   redraw.
-6. Exaggerations and labels. "Cut open for you"; "layers tinted for clarity"; the dark elastic line follows a stain
-   convention; the map carries its own magnification; proportions on the map come from old arteries `[R1 CL-28]`.
+1. Real appearance. From the channel outwards: the inner layer (the lining and a layer under it that is NOT thin in
+   human coronary arteries and thickens from childhood, `[F-034]`); a sheet of elastic tissue, wavy in sections; the
+   middle layer (smooth muscle arranged round the vessel); the outer layer (collagen-rich tissue with small vessels)
+   `[F-032]`. Shares of the wall thickness in OLD, non-narrowed arteries: outer 0.40, middle 0.36, inner 0.27
+   `[F-033]`; whole wall about 0.75 mm `[F-031]`, which is 15 m of scene `[F-145]`. No source for a young wall exists
+   in FACTS: at 15 the inner layer is drawn thinner, without a number `[F-033, F-034]`. All colours in published
+   sections are dyes `[F-096]`; the unstained wall is pale. Board: `[R1 A-20]` (CC BY-SA; Masson trichrome, whole wall
+   with thick intima), `[R1 A-23]` (look only; Movat and other stains, human coronary).
+2. What the lesson shows, and the shape recipe. The first draft put the lining, the cap, the whole core and the muscle
+   band into one cut "3 m wide and 2-3 m deep". At 20,000x the plaque is 17.5 m thick at dial mark 4 and 35 m at age
+   52, the core is 180 m long, and even the unaffected aged inner layer is 4 m (science review W-11; S1 F.2; `[F-033,
+   F-080, F-145]`): the picture was 5 to 10 times too thin and unlabelled (AB-03). Option (a) of the review is taken:
+   TWO pictures, each honest at its own scale.
+   (a) The wall window at cell scale (S2-01, S2-04 to S2-06): TRUE DEPTH ONLY. A clean-edged notch in the rising wall
+   7 to 11 m ahead (A.3), 3 m wide along the stream, its floor a ramp that goes down from the near edge at 7 m to a
+   far face 1.5 m deep at 11 m (hyp.; a shorter notch would show less: 1.1 m with the face at 10 m). The far face is
+   what the student reads, nearly face-on, about 15 x 7 degrees, inside the world window; at that distance a red
+   cell beside it is 15 pixels across and the haze has taken 40% of its colour if the haze starts at 5 m (25% if it
+   starts at 8 m: L-4, L-9). It shows, top to bottom, what is
+   really within 1.5 m of the surface: at age 15 the lining (a line thinner than a platelet, `[F-144]`) and the pale
+   inner layer with a few yellow dots `[F-077]`; later the lining, the fibrous cap at its true 1.1 m `[F-086]`, foam
+   cells, and the TOP of the core. Neither the elastic sheet nor the muscle is ever in this window: they lie metres
+   below. The lower edge of the face is a broken edge with a ladder of tick marks one red-cell width apart (drawn
+   marks, no text) that runs out of the picture: "it goes on". The window is cut where the plaque's upstream shoulder
+   lies (S1 F.2, O-02), at least 1.5 m from the seat (RC-11).
+   (b) The cross-section map, at its own magnification (100x is the flow note's choice inside `[F-156]`; the label
+   states the value used, X-10): the whole artery cut across, drawn from the same plaque state as the window (S1
+   B.1): three layers in the proportions of `[F-033]` for the 52-year-old wall, the wavy elastic line, the whole
+   plaque with core and cap, the channel, the wall pushed OUTWARD while the channel keeps its size `[F-085]`, the ring
+   of age 15 for comparison (S2-05). A small cyan frame on the map marks the part the wall window shows: at mark 4
+   about a twelfth of the plaque's thickness. A second small drawing on the same page shows the artery along its
+   length with a branch, the plaque just beyond it on the wall opposite the dividing edge, and a mark where the
+   cockpit stands (SH-02; `[F-052, F-030]`). The map is the small map of the read-out slot in task steps and a figure
+   page at the reveals (SCENES; the figure page is `[CONFLICT UI-34]` there: OPEN-UI).
+3. Material recipe. Specimen lighting: the cut faces are lit flat, with no rim. Window: Cap Ivory matrix, Lipid Yellow
+   dots, Foam Butter, Core Paste; no tint is needed here, these are the real colours of part C. Map: Cap Ivory, the
+   Elastic Line as a drawing convention (TINT, not a stain: AB-09), Media Rose with fine stripes running round the
+   vessel, Adventitia Linen with a loose weave and small vessel dots, Blood Scarlet channel; unlit. A thin bright bevel
+   marks the edge of the window as a deliberate cut. Opening the window: by default a still swap of the lid under a
+   world fade, as SCENES words it ("a still change of material, not a motion"). If look-dev wants a reveal: a moving
+   clip position with a one-pixel alpha-to-coverage edge; not an opacity fade (4x MSAA gives five coverage levels and
+   would band) and not hashed alpha on a surface this large (render review 16; E-R3-07 on the device).
+4. Motion. Only the reveal and the slow growth under the age dial (RC-11). Because the layers of the map change
+   continuously under the dial they are GEOMETRY driven by uniforms (ring and lens meshes), not a canvas that is
+   redrawn (PB E.5 rule 3); only the frame, the digits and the patterns are a canvas, drawn once at boot.
+5. Budget (hyp.). Window: ONE merged mesh for all faces, at most 6 k triangles, 1 draw (render review 8: not three
+   slabs). Map: about 2 k triangles, 2 draws, inside the allowance for UI plates and screens; one 1024 x 1024 canvas
+   with mipmaps (5.33 MiB) for frame, digits and patterns, 0 redraws per frame.
+6. Exaggerations and labels. X-09 "cut open; colours added" as one callout on the window; X-10 digits on the frame of
+   the map; proportions on the map come from old arteries `[F-033]`. The window carries NO depth exaggeration, so the
+   reserved row X-19 is not used.
 7. Wrong if:
-   - [ ] All three layers fit into a view a few metres deep at cell scale without a magnification label
-     `[R2 CL-04; R1 Q5]`.
-   - [ ] Dye colours (purple, blue-green, bright red) appear on the cut without the dye label, or the muscle is drawn
-     running along the vessel instead of round it `[R1 Q5, CL-29]`.
-   - [ ] The lining itself is drawn thick: it is thinner than a platelet `[R1 CL-25]`.
+   - [ ] The wall window shows the elastic line, the muscle layer or the whole core: nothing deeper than its true
+     1.5 m may be in it `[F-031, F-033, F-080]`.
+   - [ ] The cap next to a red cell is not about 7 to 8 red-cell widths thick at the rupture-prone stage `[F-086]`,
+     or the map and the window disagree about the plaque state.
+   - [ ] All three layers appear in any view without that view's magnification on its frame `[F-156]`.
+   - [ ] Dye colours (purple, blue-green, bright red) appear on a cut, or the muscle is drawn running along the vessel
+     instead of round it `[F-032, F-096]`.
+   - [ ] The lining itself is drawn thick: it is thinner than a platelet `[F-144]`.
 
-### D.7 LDL particles (enlarged - labelled)
+### D.7 LDL particles (enlarged - labelled) (rev. 2026-12-03, science / cost review)
 
-1. Real appearance. About 18-23 nanometres across, about 1/350 of a red-cell width (FACTS F-071; `[R5 E15]` gives
-   18-28 by subclass and method). At 20,000x that is under half a millimetre: invisible, and smaller than the wavelength
-   of light, so a particle has no "look"; any picture of it is a model `[R5 E16]`. It crosses a healthy-looking lining
-   inside the cells; no hole or wound is needed (F-071). No reference image exists.
-2. Shape recipe. A plain bead (icosahedron), all beads the same size, drawn N times too large; N comes from FACTS
-   (SCENES need FN-18). Art request for N (hyp.): the bead must stay clearly smaller than a platelet and clearly
-   larger than a fibrin thread, so that nobody takes it for a cell; a bead of about 2 cm would be about 50 times too
-   large (derived from F-071).
+1. Real appearance. About 18-23 nanometres across, about 1/350 of a red-cell width `[F-071]`. At 20,000x that is
+   0.4 mm `[F-144]`: invisible, and smaller than the wavelength of light, so a particle has no "look"; any picture of
+   it is a model `[F-026]`. It is carried through the cells of an unbroken lining; no hole or wound is needed
+   `[F-070, F-071]` (the first draft's "healthy-looking lining" is withdrawn, AB-13). Held under the lining, the
+   particles change chemically and clump `[F-072]`. No reference image exists.
+2. Shape recipe. A plain bead (icosahedron), all beads the same size, drawn about 50 times too large: about 2 cm
+   (factor approved by the science review, answer 12; the label states the factor actually used). The bead stays
+   clearly smaller than a platelet and clearly larger than a fibrin thread, so that nobody takes it for a cell.
 3. Material recipe. Deliberately not biological: LDL Gold, almost unlit, with a small soft additive halo on the near
-   tier only. A marker, not a body.
-4. Motion. Beads drift with the plasma; most touch the wall and leave, a few sink into the lining and stay
-   `[R5 L8]`; they sink THROUGH the surface (the bead shrinks into it), with no gap drawn. Under the lining they gather,
-   clump and darken toward Lipid Yellow (FACTS F-072).
-5. Level of detail and budget (hyp.). Near, to 4 m: 20 triangles x 200. Far, 4-10 m: 8 triangles x 1,300. About 14 k
-   triangles, 2 draws per eye, Scene 2 steps S2-03 to S2-05 only. (R3's first table had 2,000 x 20 = 40 k.)
-6. Exaggerations and labels. "Fat particles drawn N times larger and coloured so you can see them" on the label strip
-   whenever a bead is in view; `userData.exaggeration = 'enlarged'`.
+   beads only (200 quads of about 15 x 15 pixels, about 1.5% of one eye buffer, one instanced draw; render review 17).
+   A marker, not a body. Gold is a declared tint in the family of fat.
+4. Motion. Beads ride lanes with the plasma, without jitter (S1 E.5); they never swarm or aim at the wall `[OPEN-7]`.
+   Most pass; only inside the footprint of the future plaque do a few enter `[OPEN-8]`: a bead sinks through the BODY
+   of a lining cell (it shrinks into the surface), never at a seam between two cells and never through a hole. No
+   vesicle is drawn: it could not be drawn at one consistent scale. The monocyte of D.8 uses the seam: the two must
+   not look alike. By A.3 the crossing happens 7 m or more from the eye, where a 2 cm bead is about 3 pixels: the
+   student sees gold specks gather on and under the lining, not the story of one bead; a single bead entering a
+   lining cell can be read only on the scan plate or with a nearer stage (J.2). Under the lining the beads gather,
+   clump and change tint toward Lipid Yellow: the colour change is
+   a SYMBOL for chemical change and carries the label of X-16 `[F-072]`. States and timing are the flow note's (S1
+   F.2); in the wall each bead compares its entry age with the age clock, and beads are drawn by `count` over
+   birth-sorted instances, so nothing unborn is submitted.
+5. Level of detail and budget (hyp.). Near, to 4 m: 20 triangles x 200. Far, 4-10 m: 8 triangles x 1,300. 14.4 k /
+   28.8 k triangles, 2 draws per eye plus 1 for the halos, Scene 2 steps S2-03 to S2-05 only. Not scaled by the tier
+   multiplier (a fixed part of PB D.2); fallback-ladder step 5 halves it to 750 beads, the label unchanged.
+6. Exaggerations and labels. X-07 on the label strip whenever a bead is in view: "LDL particles are drawn about N
+   times too large and coloured; a real one is 350 times smaller than a red cell. Each dot stands for very many."
+   ("LDL particles", not "fat particles", which suggests droplets from food; no number for "very many" until a row
+   exists.) X-16 while the tint changes. `userData.exaggeration = 'enlarged'`.
 7. Wrong if:
-   - [ ] A bead is in view and the "enlarged" label is not `[R5 E15]`.
+   - [ ] A bead is in view and the label of X-07 is neither on the strip nor displaced by a higher note of SCENES rule 9
+     `[F-071]`.
    - [ ] A bead is as large as a platelet, or has a surface that makes it look like a cell.
-   - [ ] Beads enter through a visible hole or wound, or move as a swarm that aims at the wall `[R5 E14]`; F-071.
+   - [ ] Beads enter through a visible hole, wound or seam, or move as a swarm that aims at the wall, or enter outside
+     the plaque footprint `[F-070, F-071, F-072]`.
 
-### D.8 Monocyte entering, macrophage, foam cell
+### D.8 Monocyte entering, macrophage, foam cell (rev. 2026-12-03, science / cost review)
 
-1. Real appearance. Over lesions, and not on healthy wall, monocytes stick to the lining and move through it
-   `[R1 CL-27; R2 CL-31, CL-32]`. In the wall they become macrophages, take up the changed fat and fill with small
-   droplets: foam cells (FACTS F-073). On routine slides foam cells look pale and bubbly because the fat was dissolved
-   out; with a fat stain they are bright red; fresh and unstained they are yellowish `[R1 Q6]`. Size of a human foam
-   cell: NOT found; FACTS F-084 allows an art estimate without a number. Board: `[R1 A-22]` (CC BY; H&E and one
-   immunostain; an artery of the brain, not coronary), `[R1 A-23]` (look only).
+1. Real appearance. Over early plaques, and not on healthy wall, monocytes roll and attach `[F-060, F-062]` (seen in
+   mice; never filmed in a human coronary artery). White cells leave the blood by squeezing between the cells of a
+   vessel wall `[F-158]`. In the wall the monocytes become macrophages, take up the changed fat and fill with
+   droplets: foam cells `[F-073]`; the inflammation does not resolve, and more cells keep arriving `[F-074, F-076]`.
+   Foam cells are swollen cells packed with pale yellow droplets `[F-075, F-094]`. Size of a human foam cell: NOT
+   found; an art estimate without a number is allowed `[F-084]`. Board: `[R1 A-22]` (CC BY; H&E and one immunostain;
+   an artery of the brain, not coronary), `[R1 A-23]` (look only).
 2. Shape recipe. Monocyte: the larger white cell of D.3. Entering (hero, CPU): it flattens against the lining, a blunt
-   foot leads, it passes at a SEAM between two lining cells and rounds up below; seen in the cut-away. Macrophage: the
-   same ball with three or four slow, broad lobes. Foam cell: the lobed ball swollen (art estimate), a surface texture
-   of packed bubbles, paler round droplets showing under the surface. The player's own cell (S2-04) grows by a step with
-   each of the four droplets it takes in; the droplets are plain Lipid Yellow balls large enough to aim at
-   `[R4 RU-11]`.
+   foot leads, it passes at a SEAM between two lining cells, the seam closes behind it and no hole remains (approved
+   with `[F-158]`, science review answer 13); it rounds up below. Seen in the wall window of D.6, which is deep
+   enough for it. Macrophage: the same ball with three or four slow, broad lobes. Foam cell: the lobed ball swollen
+   to 2-4 red-cell widths (art estimate, no number on screen, `[F-084]`), a surface texture of packed bubbles, paler
+   round droplets showing under the surface. The player's own cell (S2-04) grows by a step with each of the four
+   droplets it takes in; the droplets are plain Lipid Yellow balls large enough to aim at (RU-11).
 3. Material recipe. Monocyte: Leuko Pearl. Macrophage: pearl with a breath of yellow. Foam cell: Foam Butter, bubble
-   normal texture, high wrap and a strong thickness tint, so it looks like butter full of bubbles. Dead foam cells
-   lose their outline into Core Ochre.
-4. Motion. Sticking over the streak; crawling through; swallowing (the droplet is drawn in, the cell bulges); slower
-   after each droplet, until it cannot leave. Others arrive after it `[R5 L13]`. Contacts are chance contacts, not a
-   hunt `[R5 E14]`. If rolling is shown, its speed is an extrapolation from small animal vessels `[R2 CL-31]` and
-   FACTS decides whether a label says so.
-5. Level of detail and budget (hyp.). Hero 1,280 triangles; other cells 320, up to 30 instances; 12 droplets x 20
-   triangles; all CPU-driven, under 100 instances `[R3 rec 7]`.
-6. Exaggerations and labels. Foam-cell size: art estimate (F-084). The story of one cell takes days to weeks and is
-   shown under the time-lapse label.
+   normal texture, high wrap and a strong thickness tint, so it looks like butter full of bubbles; no emissive term.
+   Dead foam cells lose their outline into Core Paste. No fat-stain red anywhere `[OPEN-5]`.
+4. Motion (states and times are the flow note's, S1 F.2). ROLLING only inside the plaque footprint, at about real
+   speed, with BOTH labels of X-15 on screen. ARRESTED, ENTERING, ENGULFING: authored and shortened; from the arrest
+   on the clock label changes to X-17 ("Shortened: in the body these steps take far longer - days to weeks in all").
+   The cell is slower after each droplet. At the end it STAYS: the wording allowed is "more fat keeps arriving than
+   they can carry away; they stay" `[F-074]`, never "cannot move" or "trapped for ever" (SH-04; that fat-laden cells
+   stay has no claim with a source yet). Others arrive after it `[F-076]`. In the blood, contacts are chance contacts
+   and nothing hunts; inside the wall the macrophage does move toward what it takes up `[F-073]` `[OPEN-7]`.
+5. Level of detail and budget (hyp.). Hero 1,280 triangles; other moving cells 320, up to 30 instances; 12 droplets x
+   20 triangles: 11.1 k / 22.2 k, all CPU-moved (under 100 instances), inside the 3 CPU-moved draws of Scene 2. The
+   still foam cells of the plaque interior are ONE instanced mesh (60 x 80, render review 8; counted in D.9). Not
+   scaled by the tier multiplier.
+6. Exaggerations and labels. X-15 (two labels) while a cell rolls; X-17 by state; foam-cell size and rolling distance:
+   art estimates (X-12).
 7. Wrong if:
-   - [ ] A white cell rolls, sticks or enters anywhere but over the fatty streak `[R5 E4, L13 note]`.
-   - [ ] The cell goes in through a hole or tears the lining, or foam cells lie in the blood or on top of the wall
-     instead of under the lining `[R5 E6]`.
-   - [ ] The foam cell is a smooth yellow ball without bubbles, or carries a dye colour without the dye label, or the
-     cells appear to hunt `[R1 Q6; R5 E14]`.
+   - [ ] A white cell rolls, sticks or enters anywhere but over the plaque footprint, or rolls without both labels of
+     X-15 `[F-060, F-062, F-063]`.
+   - [ ] The label "about real speed" stays up after the cell has stopped rolling `[F-153]`.
+   - [ ] The cell goes in through a hole or tears the lining, or the seam stays open, or foam cells lie in the blood
+     or on top of the wall instead of under the lining `[F-158, F-073]`.
+   - [ ] The foam cell is a smooth yellow ball without bubbles, or glows, or carries a dye colour `[F-075]`.
 
-### D.9 Plaque: lipid core, cholesterol crystals, fibrous cap, calcification
+### D.9 Plaque: lipid core, cholesterol crystals, fibrous cap, calcification (rev. 2026-12-03, science / cost review)
 
 1. Real appearance. The plaque is INSIDE the wall, under the lining. The artery first enlarges outwards; the channel
-   stays near normal until the plaque fills about 40% of the area inside the internal elastic lamina (left main
-   arteries at autopsy; "may be delayed") `[R1 CL-34]`. Stages: flat yellow streaks under an intact surface; then a
-   bulge with a firm pale cap over a soft yellow core; in the vulnerable form a glistening yellow bulge whose cap is a
-   film `[R1 Q6]`. The cap of the vulnerable form is under 65 micrometres; at tears it measured about 23 on average
-   (fixed autopsy tissue, read in a review) `[R1 CL-30]`. The core is a paste of dead foam cells, free cholesterol,
-   crystals and often old blood: not a liquid-filled bubble, not a solid lump; mean length 9 mm `[R1 CL-32]`, 180 m of
-   scene, far larger than any view. Crystals: thin flat four-sided plates and rods or needles, colourless and glassy;
-   slides show only the empty slits they leave `[R1 CL-36]`. Their size in human plaque was NOT found, and "crystals
-   pierce the cap" is NOT confirmed. Calcium: grains from 0.5 micrometres, typically under 15, then larger spots
-   `[R1 CL-33]`; white to cream (from memory in R1). Angioscopy: plaques are white or yellow `[R1 CL-40]`; "yellow
-   means thin cap" was not read in a full text and is not used as a rule on screen. Board: `[R1 A-23]` (look only; the
-   best coronary reference), `[R1 A-21, A-22]` (CC BY; brain arteries), `[R1 A-34]` (CC BY; real colour), `[R1 A-28,
-   A-29]` (look only; real colour).
-2. Shape recipe. (a) Seen from the channel: one smooth analytic bump of the lumen radius, the SAME function that
-   steers the cells round it `[R3 rec 10]`. For most of the age dial it does not rise at all: the plaque grows away
-   from the student and is seen only in the cut-away and on the map. Late, it is a broad low slope; at cell scale the
-   student sees its shoulder, never a whole hill `[R1 CL-32]`. (b) Inside (the cut-away block): a cap slab with one
-   parameter, `capThickness`, in scene metres: under 1.3 m in the vulnerable state, about 0.5 m at the place that will
-   tear `[R1 CL-30; R2 CL-48]`, "about three red cells". A lens-shaped core with a lumpy paste surface. Crystals as
-   instances: thin four-sided plates and stretched prisms at random angles (size and number: art estimate). Foam cells
-   at the shoulders and under the cap. Calcium as clusters of small angular grains, 1-30 cm of scene `[R1 CL-33]`,
-   mostly deep. Small new vessels and bleeding inside the plaque are not shown in the first build.
+   stays near normal until the plaque fills about 40% of the area inside the elastic sheet `[F-085]`. It starts in
+   youth `[F-077]` and grows over decades, in jumps `[F-088]`. Student stages `[F-078, F-159]`: fatty streak - fat
+   pool - core with a cap - large soft core under a thin cap. The cap of a rupture-prone plaque is under 65
+   micrometres `[F-086]`; whether a thin cap was once thick is not known `[F-079]`. The core is a paste of cell debris
+   and free cholesterol: not a liquid, not a solid lump; about 9 mm long `[F-080]`, 180 m of scene `[F-145]`, far
+   larger than any view. Its colour: yellow paste, pale to deeper yellow, never brown `[F-094, F-099]`; bleeding
+   inside the plaque is not shown `[F-083]`. Crystals: thin four-sided plates and rods or needles, colourless and
+   glassy; slides show only the empty slits they leave `[F-081]`. Their size in human plaque was NOT found, and
+   "crystals pierce the cap" is NOT confirmed `[F-084]`. Calcium: specks of 0.5-15 micrometres, later larger pieces
+   `[F-082]`. Plaques seen from inside are white or yellow `[F-094]`; "yellow means thin cap" is not a rule
+   `[F-095]`. Board: `[R1 A-23]` (look only; the best coronary reference), `[R1 A-21, A-22]` (CC BY; brain arteries),
+   `[R1 A-34]` (CC BY; real colour), `[R1 A-28, A-29]` (look only; real colour).
+2. Shape recipe. The plaque state (burden, lumen, cap thickness, core share by age) is the flow note's (S1 F.2) and
+   feeds the window, the map and Scene 4 from one set of numbers.
+   (a) Seen from the channel: one smooth analytic bump of the lumen radius, the SAME function that steers the cells
+   round it. For the first four dial marks it does not rise at all: the plaque grows away from the student and is
+   seen only in the wall window and on the map. At the last mark the channel narrows by about 29% in diameter (S1
+   F.2): at cell scale the student sees the upstream shoulder as a broad slope, never a whole hill; the wall beside
+   the cockpit never moves (RC-02, RC-11).
+   (b) Inside, at TRUE scale, in the wall window of D.6 only (AB-03): the cap as a slab with the parameter
+   `capThickness` in scene metres. On the patient's path it is 1.1 m (55 micrometres) at both late marks: no picture
+   and no dial step shows a cap becoming thinner `[F-079]`; "thin" is stated by measurement, the stage names are those
+   of item 1. At the place that will tear the slab is about 0.5 m `[F-087]` (art guidance only; not a student
+   number). Below the cap the TOP of the core: a lumpy paste surface that runs out of the window. Crystals as
+   instances: thin four-sided plates and stretched prisms at random angles, in a spread of sizes from below one
+   red-cell width to several, never uniform, none through the cap (art estimate, no number; science review answer 7).
+   Foam cells at the shoulder and under the cap. Calcium: a few small pale angular specks, 1-30 cm `[F-144]`; larger
+   plates only on the map. New vessels and bleeding inside the plaque are not shown.
+   (c) Whole, on the map and in Scene 4, at those views' own magnification: the lens of the plaque with core and cap,
+   the wall pushed outward `[F-085]`.
 3. Material recipe. Cap: Cap Ivory, a streaked fibre normal texture, matte to satin; where it is thin the base colour
-   moves toward Lipid Yellow with `exp( -capThickness * k )` and the highlight grows a little, so the thin place
-   glistens yellow. Core: Core Ochre mottled with Lipid Yellow and darker flecks, wet and matte. Crystals: Crystal
-   Glass, low roughness, a small sharp highlight; opaque, no refraction `[R3 rec 4]`. Calcium: Calcium Chalk, fully
-   matte, grainy.
+   moves toward Lipid Yellow with `exp( -capThickness * k )` and the highlight grows a little. The picture may show
+   yellow through a thin cap; no caption, task or hint may state it or use it as a rule, and the lesson never asks a
+   student to find the thin place by its colour `[F-095]`. Core: Core Paste mottled with Lipid Yellow, wet-matte,
+   clearly yellow, separated from the foam cells by texture and crystal glints, not by darkness (AB-05). Crystals:
+   Crystal Glass, low roughness, a small sharp highlight; opaque, no refraction. Calcium: Calcium Chalk, fully matte,
+   grainy.
 4. Motion. Growth only under the age dial, in steps, slowly, at least 1.5 m from the seat, with the flow hidden
-   `[R4 RC-11]`. Nothing pulses.
-5. Level of detail and budget (hyp.). Lumen-side patch about 15 k triangles. Cut-away interior: core 8 k, cap 4 k,
-   crystals 300 x 12, calcium 100 x 20, foam cells 60 x 80: about 30 k together, about 7 draws per eye (matches R3's
-   first allowance). Textures: cap fibres 512 x 512 two-channel, core 512 x 512 four-channel. Morph targets only on the
-   hero cap, 2-3 `[R3 CL-30]`.
-6. Exaggerations and labels. Time-lapse label; cut-away label; crystal size and number: art estimate; the cap is
-   drawn at TRUE thickness and the panel may say so; the stretch shown is a small part of a much longer plaque (the
-   map shows the whole).
+   (RC-11). Nothing pulses.
+5. Level of detail and budget (hyp.). Lumen-side patch 15 k triangles, 1 draw (its own program with the analytic
+   bump). Interior by its parts: core 8 k, cap 4 k, crystals 300 x 12 = 3.6 k, calcium 100 x 20 = 2 k, foam cells 60 x
+   80 = 4.8 k: 22.4 k (the first draft wrote "about 30 k"; the budget keeps 30 k as the allowance, and the true-depth
+   window needs less of the core than the first draft's lens). Draws, with the merges the budget assumes (render
+   review 8): core 1, cap 1, crystals and calcium ONE instanced mesh, foam cells ONE instanced mesh. Textures: cap
+   fibres 512 x 512 two-channel (0.67 MiB), core 512 x 512 four-channel (1.33 MiB), bubble normal 512 x 512
+   two-channel (0.67 MiB). Morph targets only on the hero cap of Scene 3 (D.10). Not scaled by the tier multiplier.
+6. Exaggerations and labels. The age clock (X-03: years per second of the running dial step) with "Typical ages; in
+   each person it goes faster or slower" `[F-159]`; X-09 on the window; crystal size and number: art estimate (X-12).
+   The cap is drawn at TRUE thickness and the panel may say only the line of `[F-086]`: "thinner than 0.065 mm -
+   about 8 red cells" (the 23 micrometres at the tear is not a student number, AB-15). The stretch shown is a small
+   part of a much longer and deeper plaque: the map says so with its frame.
 7. Wrong if:
-   - [ ] The plaque sits ON the inner surface, or bulges into the channel from the first decade: the lining must run
-     unbroken over it and the channel gauge must hardly move before the last dial marks `[R5 E6; R1 CL-34]`.
-   - [ ] The core looks like a liquid-filled bubble or a hard lump, or crystals pierce the cap `[R1 common mistake 13;
-     R1 CL-36]`.
-   - [ ] The vulnerable cap is drawn thicker than about 8 red cells, or any picture shows a pipe silting up
-     `[R1 CL-30; R5 E7]`.
+   - [ ] The plaque sits ON the inner surface, or bulges into the channel before the last dial mark: the lining must
+     run unbroken over it and the channel bar must hardly move before then `[F-085]`.
+   - [ ] The core is brown, dark or bloody, looks like a liquid-filled bubble or a hard lump, or crystals pierce the
+     cap `[F-080, F-083, F-084, F-094]`.
+   - [ ] A cap is seen getting thinner, or the vulnerable cap is drawn thicker than about 8 red cells, or any picture
+     shows a pipe silting up `[F-079, F-086, F-092]`.
+   - [ ] A caption, hint or task uses "yellow = thin" `[F-095]`.
 
-### D.10 Rupture site and erosion site
+### D.10 Rupture site and erosion site (rev. 2026-12-03, science / cost review)
 
-1. Real appearance. Rupture: a tear in the thin cap that opens the soft core to the blood; at rest usually at the
-   "shoulder", where the cap joins normal wall; the torn edge is a thin flap; behind it lies core paste with crystals
-   `[R1 Q7]`. Erosion: a clot on a plaque with NO tear, where the lining cells are missing; in autopsy studies about
-   one coronary clot in three `[R1 CL-31]` (student wording belongs to FACTS; "31%" and "one heart attack in three"
-   must not be said). Under the electron microscope eroded surface is bald patches carpeted with platelets
-   `[R1 CL-27]`. Board: `[R1 A-23]` (look only), `[R1 A-18]` (look only). No real-colour image of a rupture is in R1's
-   list.
-2. Shape recipe. Rupture: the hero cap (D.9) with 2-3 morph targets: intact; a split along the shoulder; the flap
-   lifted a little. The width of the opening is an art estimate (not sourced). The flap is as thin as `capThickness`.
-   Erosion is not staged as a scene: if the optional line of S3-07 gets a picture, it is a still card showing the
-   `bald` patch of D.5 with a platelet carpet.
-3. Material recipe. Flap: Cap Ivory with a frayed fibre edge cut out by alpha-to-coverage `[R3 rec 12]`. Exposed paste:
-   Core Ochre with Crystal Glass glints. Nothing red comes out of the wall: the core is yellow-brown paste, and the
-   blood is already outside it, in the channel.
-4. Motion. A cue of at least 2 s (cyan outline, soft tone), then the tear opens over seconds, side-on, at least 3 m
-   away, with nothing moving toward the face `[R4 RC-15]`. Morph weights are uniforms `[R3 CL-30]`. No burst, no
-   spray, no fragments carried off; the clot grows in place `[R5 E9, E12]`.
-5. Budget (hyp.). Ruptured patch about 25 k triangles including the hero cap of about 6 k with three morph targets.
-6. Exaggerations and labels. Replay time label; opening width: art estimate; erosion shown as a card only.
+1. Real appearance. Rupture: a tear in the thin cap, usually at the "shoulder" where the cap joins normal wall, that
+   lets the blood meet the soft core: pale yellow paste `[F-099]`. At tears the cap measured about 23 micrometres
+   (fixed tissue, art guidance only) `[F-087]`. How fast a cap tears: no source. Erosion: a clot on a plaque with NO
+   tear, where the lining has worn away `[F-098]`; platelets lie on the bare patch `[F-038]`. Board: `[R1 A-23]`
+   (look only), `[R1 A-18]` (look only). No real-colour image of a rupture is in R1's list.
+2. Shape recipe. Rupture: the hero cap, at most 6 k triangles, with TWO morph targets: a split along the shoulder; the
+   flap lifted a little. "Intact" is the base mesh (render review 14). The targets are created before the first render
+   and morph normals are on, or the flap shades flat. The width of the opening is an art estimate (X-12). The flap is
+   about 0.5 m thick. Erosion is not staged as a scene: if the optional line of S3-07 gets a picture, it is a still
+   card showing the `bald` patch of D.5 with platelets on it (not a carpet, AB-14).
+3. Material recipe. Flap: Cap Ivory with a frayed fibre edge cut out by `alphaTest` with alpha-to-coverage, on an
+   opaque, depth-written material (render review 16); fallback if the headset does not resolve coverage (E-R3-07): a
+   plain geometric edge. Exposed paste: Core Paste with Crystal Glass glints: pale yellow, never brown, nothing that
+   reads as rot. Nothing red comes out of the wall: the blood is already outside it, in the channel.
+4. Motion. A cue of at least 2 s: a cyan inverted hull of the hero cap (D.0 item 7c) and a soft tone. Then the tear
+   opens over seconds, side-on, 7 to 9 m away (A.3; RC-15 asks for at least 3 m), with nothing moving toward the
+   face. Morph weights are uniforms. No burst, no spray, no fragments carried off; the clot grows in place `[F-099]`.
+   The tear is an authored animation; after a calm view it plays again from its cue (SCENES rule 4).
+5. Budget (hyp.). Ruptured patch 25 k / 50 k triangles including the hero cap; 2 draws; the cue hull 1 draw and at
+   most 1.3 k triangles from the lesson overlays. The morph variant is its own program and is on the warm-up list (PB
+   E.3). Morph data is a texture read per vertex: about 48,000 reads per frame, negligible (render review 14).
+6. Exaggerations and labels. During the tear the time field reads X-22, "Model animation: how fast a real cap tears
+   is not known", not "replay" (AB-16). Opening width and speed: art estimates (X-12). Erosion card, the line of
+   `[F-098]` unchanged: "Not every heart attack starts with a tear. In autopsy studies about one clot in three formed
+   where the plaque's lining had worn away without a tear."
 7. Wrong if:
    - [ ] The rupture is a burst, or throws fragments into the stream, or debris floats off to "become" the clot
-     `[R5 E12, E9]`.
+     `[F-099]`.
    - [ ] The tear sits in the middle of a thick cap: it must be at the shoulder and the cap must be thin there
-     `[R1 Q7, CL-30]`.
-   - [ ] Anything reads as a bleeding wound: red liquid leaving the wall (part G).
+     `[F-086, F-099]`.
+   - [ ] The exposed core is brown or dark, or anything reads as a bleeding wound: red liquid leaving the wall
+     `[F-099]`; part G.
+   - [ ] A time factor or the word "replay" is on screen while the cap tears.
 
-### D.11 Thrombus: platelet aggregate (pale), fibrin mesh, red thrombus; contracted clot (optional)
+### D.11 Thrombus: platelet aggregate (pale), fibrin mesh, red thrombus; contracted clot (optional) (rev. 2026-12-03, science / cost review)
 
-1. Real appearance. One clot, laid down in order. First, directly on the tear and in fast flow, a platelet-rich mass:
-   greyish-white. Later, upstream and downstream where the blood has slowed, red cells caught in fibrin: dark red
-   `[R1 CL-38, CL-39]`. Clots sucked out of coronary arteries are mostly fibrin on their imaged surface, then
-   platelets, with fewer red cells and some cholesterol crystals `[R1 CL-41]` (surface shares, not volume: no
-   percentage on screen). Fibrin fibres are about 0.1-0.2 micrometres thick, one fortieth to one ninetieth of a red
-   cell, and branch mostly in threes into a dense three-dimensional net, not a flat web `[R1 CL-42, Q7]`. In a clot
-   that has pulled tight the red cells are pressed into close-packed many-sided blocks, with fibrin and platelets on
-   the OUTSIDE `[R1 CL-43]` (abstracts only; no time course). Board: `[R1 A-05]` (public domain), `[R1 A-06]`
-   (CC BY-SA), `[R1 A-10]`, `[R1 A-11]` (look only), `[R1 A-08, A-09]` (look only; many-sided red cells).
-2. Shape recipe. (a) Pale mound: one lumpy mesh that grows with a uniform; activated platelets (D.2) are instanced
-   only on its surface, the inside is never drawn. (b) Fibrin: instanced five-sided cylinders without end caps, joined
-   into a branching three-dimensional graph with three threads at most junctions, each thread with a slight sag
-   computed at build time; a per-instance birth time lets one uniform weave the net `[R3 rec 11]`. True thickness is
-   2-4 mm of scene `[R1 CL-42]`: about one pixel wide at 3 m in the headset (0.8-1.5, derived from 20 pixels per
-   degree, `[R3 CL-10]`), which shimmers or vanishes. In the scene the threads are therefore drawn N times thicker (N from experiment
-   L-6 and FACTS); on the scan plate ONE thread is shown at true thickness beside a red cell. (c) Red part: trapped
-   red cells are mid-tier discs with a capture time, in front of a dark mass mesh whose normal texture is a pattern of
-   packed cells, so there is never a see-through gap. (d) Contracted clot (optional, Q-11, step S3-08, scan plate
-   only): one compact mesh whose surface is a mosaic of many-sided cells with almost no gaps (a cell pattern generated
-   at load, faceted shading), threads and platelet lumps on the outside.
-3. Material recipe. Mound: Thrombus Pale, matte, soft wrap. Threads: Fibrin Thread, matte. Red mass: Thrombus Dark.
-   Trapped discs: the red-cell material, pulled toward Thrombus Dark as their capture ages (packed cells are red by
-   overlap `[R1 CL-12]`). Pale where platelets dominate, dark where red cells are trapped; never glossy.
-4. Motion. Growth only; the flow is hidden during the replay (still haze). From a small local population most
-   platelets pass and some stay `[R5 L8]`; threads grow outward from the mound; discs are caught where the stream has
-   slowed; then stillness. Coin stacks of red cells would be true only in the stagnant blood behind the clot
-   `[R1 CL-06]`; they are left out unless FACTS adds a row.
-5. Level of detail and budget (hyp.). Mound 6 k; 600 activated platelets x 44 (26 k); fibrin 3,000 segments x 10
-   (30 k, one draw); 400 trapped discs x 80 (32 k); dark mass 8 k; 250 passing platelets x 48 (12 k): about 114 k
-   triangles per eye. Contracted clot on the scan plate: 4 k. CPU moves only the instances that are being captured at
-   that moment (under 300, `[R3 rec 7]`); everything else is driven by birth time on the GPU.
-6. Exaggerations and labels. "Fibrin threads drawn N times thicker" while the net is in view; replay time label with
-   the real spans; far fewer threads than in a real clot; the contracted clot is shown without a duration (Q-11).
-7. Wrong if:
+1. Real appearance. Clotting is wound-sealing in the wrong place `[F-100]`. One clot, laid down in order. Platelets
+   are caught on the exposed surface within thousandths of a second `[F-101, F-102]`. First, directly on the tear and
+   in fast flow, a platelet-rich mass: greyish-white. Later, upstream and downstream where the blood has slowed, red
+   cells caught in fibrin: dark red `[F-107]`. Clots sucked out of coronary arteries are mostly fibrin on their imaged
+   surface, then platelets, with fewer red cells (surface shares, not volume: no percentage on screen) `[F-108]`.
+   Fibrin fibres are about 0.1-0.2 micrometres thick, one fortieth to one ninetieth of a red cell, and branch mostly
+   in threes into a three-dimensional net `[F-106, F-109]`; pore sizes were read by nobody `[F-110]`. In a clot that
+   has pulled tight the red cells are pressed into close-packed many-sided blocks; how long that takes is not known
+   `[F-111]`. A laboratory model gives the only timing `[F-103]`; "60 seconds" is not a real span `[F-112]`. Board:
+   `[R1 A-05]` (public domain), `[R1 A-06]` (CC BY-SA), `[R1 A-10]`, `[R1 A-11]` (look only), `[R1 A-08, A-09]` (look
+   only; many-sided red cells).
+2. Shape recipe. The stages and their clock are the flow note's (S1 F.3).
+   (a) Capture: six platelets arrive on their lanes; each is held by a fine thread to the surface (X-18) and stops,
+   still a smooth lens. (b) Pale mound: one lumpy mesh that grows with a uniform `[OPEN-2]`; activated platelets (D.2)
+   are instanced only on its surface, the inside is never drawn. (c) Fibrin: instanced prisms without end caps, joined
+   into a branching three-dimensional graph with three threads at most junctions, each with a slight sag computed at
+   build time. In the scene every thread is a THREE-sided prism, 6 triangles (render review 4: at 3 to 5 pixels
+   across five sides cannot be told from three); the five-sided form exists only on the scan plate. Instances are
+   sorted by birth time and the net is woven by raising `count`: no unborn segment is ever submitted at zero length.
+   (d) Red part: trapped red cells are medium-mesh discs with a capture time, in front of a dark mass mesh whose
+   normal texture is a pattern of packed cells, so there is never a see-through gap. Threads stay visible in and
+   round the red part, and where a cell is shown caught the mesh openings are drawn smaller than a red cell
+   `[F-110]`. (e) Contracted clot: an EXTRA (S3-08), OFF in the default build until a physician agrees (FACTS ruling
+   4; science review answer 11): one compact mesh on the scan plate whose surface is a mosaic of many-sided cells.
+   Coin stacks of red cells behind the clot are left out (answer 10; `[F-007]`). White cells in the clot are left
+   out (X-13).
+   Thread width, stated honestly. A true thread is 2-4 mm of scene `[F-144]`. One pixel of the eye buffer (18.3 pixels
+   per degree, itself a hypothesis until run M1) is 2.9 mm at 3 m, so a true thread is 0.7 to 1.4 pixels wide there
+   and a quarter to half a pixel at the 8 m where the clot stands (A.3): it would shimmer or vanish. A thread
+   survives 4x MSAA as a continuous line from about 3 pixels: 8.6 mm at 3 m, 14 mm at 5 m, 23 mm at 8 m. The science
+   review caps the drawn width: a thread stays thinner than a platelet is thick, 2 cm, about 10 times true or less;
+   "if that is not legible, raise contrast, not width" (AB-17). At 8 m a 2 cm thread is 2.6 pixels: AT THE LIMIT.
+   Starting value for L-6: 2 cm (5 to 10 times true; the label carries the factor used), pale threads on the dark
+   mass and against the grey mound's shadow side for contrast. If L-6 fails on the headset, the remedy is contrast or
+   a nearer stage (a composition question for the owners of the zones), never a rope. On the scan plate ONE thread
+   is shown at true thickness beside a red cell.
+3. Material recipe. Mound: Thrombus Pale, matte, soft wrap. Threads: Fibrin Thread, matte, unlit enough to hold their
+   contrast. Red mass: Thrombus Dark. Trapped discs: the red-cell material, pulled toward Thrombus Dark as their
+   capture ages (packed cells are red by overlap `[F-008]`). Pale where platelets dominate, dark where red cells are
+   trapped; never glossy, no wet highlight on anything red (part G).
+4. Motion. Growth only; the flow is hidden during the replay (still haze) and the monitor needle goes on beating.
+   Passing platelets ride lanes; most pass and some stay `[OPEN-8]`; none steers to the wound. Threads grow first
+   where the clot meets the wall, then through and round the mass `[F-106]`; discs are caught where the stream has
+   slowed; then stillness.
+5. Level of detail and budget (hyp.). The clot has a form for every tier (render review 4; PB D.1); L-10 judges the
+   reading order "pale, threads, red" on the P50 form first.
+
+   | Part | Triangles each | P100 | P50 (default) | P25 |
+   |---|---|---|---|---|
+   | Activated platelets on the mound surface | 44 | 600 | 300 | 150 |
+   | Fibrin segments, three-sided | 6 | 3,000 | 1,500 | 750 |
+   | Trapped red cells (medium mesh) | 80 | 400 | 200 | 100 |
+   | Passing platelets (on lanes) | 48 | 250 | 125 | 63 |
+   | Scaled part, k triangles per eye | | 26.4 + 18.0 + 32.0 + 12.0 = 88.4 | 44.2 | 22.1 |
+   | Mound 6 k and dark mass 8 k (not scaled) | | 14.0 | 14.0 | 14.0 |
+   | Clot, per eye / per frame | | 102 k / 205 k | 58 k / 116 k | 36 k / 72 k |
+
+   The first draft had 114 k per eye at every tier with five-sided threads (30 k); the three-sided threads return
+   12 k per eye at P100 to the budget, whose ceilings (PB D.2: 100.4 k scaled) are not raised. 6 draws per eye.
+   Contracted clot on the scan plate: 4 k. The CPU moves only the instances being captured at that moment (S1 needs
+   9; the budget allows 300); everything else is driven by birth time on the GPU.
+6. Exaggerations and labels. X-08 "Fibrin threads drawn N times too thick" while the net is in view, N passed to the
+   label from the constant that draws it (S1 G.6); X-18 for the catching thread; the clocks of X-03: capture under
+   "Slow motion 5,000x - waiting between platelets cut out" (X-21), then ONE computed replay factor for the whole
+   replay (about 35x at today's step lengths) with "a laboratory model; hours to days in a patient" `[F-103, F-104,
+   F-154]`; far fewer threads than in a real clot and the growth between the measured points drawn by us (X-12); the
+   contracted clot, if ever shown: "Later (time not known)" (X-14).
+7. Wrong if (at P100, P50 and P25):
    - [ ] The clot is red from the first moment, or is a loose ball of whole discs: the order must be pale platelets,
-     then threads, then trapped red cells `[R5 E10; R1 common mistakes 15, 16]`.
-   - [ ] Fibrin is rope-thick or a flat spider web: on the scan plate one thread must be one fortieth to one ninetieth
-     of a red cell wide, and in the scene the thickness label must be up `[R1 CL-42; common mistake 14]`.
-   - [ ] The clot is made of plaque debris or drifts in from elsewhere, or it looks wet and gory
-     `[R5 E9]`; part G.
+     then threads, then trapped red cells, with threads visible in and round the red part `[F-107, F-108]`.
+   - [ ] Fibrin is rope-thick or a flat spider web: in the scene no thread is as thick as a platelet (2 cm) and the
+     label of X-08 is up; on the scan plate one thread is one fortieth to one ninetieth of a red cell wide `[F-109]`.
+   - [ ] A red cell is shown caught in an opening wider than itself `[F-110]`.
+   - [ ] The clot is made of plaque debris or drifts in from elsewhere, a platelet steers to the wound, or the clot
+     looks wet and gory `[F-099, F-101]`; part G.
+   - [ ] A real span of seconds is given for the clot `[F-112]`.
 
-### D.12 Heart muscle downstream (how its state is shown without gore)
+### D.12 Heart muscle downstream (how its state is shown without gore) (rev. 2026-12-03, science / cost review)
 
-1. What has to be conveyed. Beyond the clot the muscle gets no oxygen; at first the damage can be undone; cells begin
-   to die after about 15-20 minutes and the dead zone spreads from the inner layer outward over hours (dog data)
-   `[R2 CL-41]`; dead muscle becomes scar (FACTS, section F). There is deliberately no reference board: the state is
-   shown as a DIAGRAM on a cockpit screen `[R4 RC-16]`.
-2. Shape recipe. A flat drawing: the heart's outline with the artery of the lesson and the region it feeds, and beside
-   it a wedge of heart wall from inner to outer layer. Three states, drawn by hatching: supplied (none), without oxygen
-   (single), dead (crossed). It changes only when the student moves the clock dial (S3-06); in Scene 4 it shows saved
-   muscle and scar. Scene 0 heart: a football-sized "classroom anatomical model" on the console: a painted-plaster
-   look, arteries as raised tubes, one of them selectable. It is a model of a heart, on purpose.
-3. Material recipe. Diagram: unlit canvas in the diagram colours of C.1 with a legend. Lobby model: matte, slightly
-   desaturated Muscle Rose; arteries by shape and label; no blue vessels `[R5 E5]`.
-4. Motion. None by itself; the lobby model does not beat (S0-04 is a still scene).
-5. Budget (hyp.). Diagram: one 512 x 512 canvas, redrawn on a state change only. Lobby model: about 12 k triangles,
-   2 draws.
-6. Exaggerations and labels. "Diagram" legend; the timeline carries the label FACTS gives it (animal data).
+1. What has to be conveyed. A heart attack: part of the heart muscle gets no blood `[F-113]`. At first the damage can
+   be undone; cells begin to die after about 15-20 minutes in the innermost layer and the dead zone spreads outward
+   over hours (dog experiments) `[F-114, F-115]`; dead muscle heals into scar `[F-128]`, with no duration in the row
+   `[OPEN-11]`. Which part of the heart the lesson's artery feeds is in NO row `[OPEN-10]`. There is deliberately no
+   reference board: the state is a DIAGRAM (RC-16).
+2. Shape recipe. No region of the heart is marked as fed by the lesson's artery until FACTS has the row (AB-08;
+   amendment A-22). The diagram is therefore NOT a heart with a coloured territory. It is a wedge of heart wall, from
+   inner to outer layer, with a bracket that marks it as ONE PART of the heart wall, and above it a schematic artery
+   with the blocked place; the rest of the wall is drawn running on to both sides, unhatched, so that a full wedge is
+   never read as "the whole heart" (AB-18, FM-14). Four states, drawn by pattern: gets blood (none); gets no oxygen,
+   can still recover (single hatching); dead muscle (cross-hatching); scar, later (stipple). The front moves only
+   when the student turns the clock dial (S3-06): nothing for the first 20 minutes, then from the innermost layer
+   outward (S1 F.3); no number, no counter that runs by itself, nothing that reads as "20 safe minutes" `[F-114]`. In
+   Scene 4 the same wedge shows saved muscle and, as a separate picture marked "Later", the scar: never a scar minutes
+   after the stent.
+   Scene 0 heart: a football-sized "classroom anatomical model" beyond the UI shell (UI-42): a painted-plaster look,
+   arteries as raised tubes, the lesson's artery selectable and named `[F-027]`; no territory is painted on it. It is
+   a model of a heart, on purpose, and it does not beat: the heartbeat is the needle of the patient monitor (D.14).
+   Scene 0 stills (AB-21, X-20): each of the four pictures behind the dial carries its own magnification line
+   `[F-156]`; a still that shows separate cells in a vessel shows thinned blood and carries the thinning label. The
+   "cells as dots" still has ONE ringed dot at a fixed place, which returns in the same direction as the hanging red
+   cell of Scene 1 (SCENES I.4: the app does not know where the student looks). That this still matches what students
+   saw under the school microscope is unchecked `[F-156]` and is not claimed by the art.
+3. Material recipe. Diagram: unlit, the diagram colours of C.1 with a drawn legend of single words. Lobby model:
+   matte, slightly desaturated Muscle Rose; arteries by shape; no blue vessels `[F-010]`.
+4. Motion. None by itself.
+5. Budget (hyp.). Diagram: a small unlit mesh whose strips take their state from a static pattern atlas, changed only
+   when the student moves the dial; one 512 x 512 canvas with mipmaps (1.33 MiB) for legend and patterns, drawn at
+   boot; under 1 k triangles, 1-2 draws inside the UI allowance. Lobby model: 12 k / 24 k triangles, 2 draws. Stills:
+   part F, Scene 0.
+6. Exaggerations and labels. X-11: the legend "gets blood" / "gets no oxygen - can still recover" / "dead muscle" /
+   "scar (later)" and "Times measured in animal experiments; in people they vary". X-20 on the stills.
 7. Wrong if:
+   - [ ] Any part of a heart outline is marked as the region this artery feeds, before a FACTS row exists `[OPEN-10]`.
    - [ ] Heart or muscle appears as realistic flesh, as bleeding or dying tissue, or life-size round the student
-     `[R4 RC-16]`.
-   - [ ] The region changes at once, or by a counter that runs by itself: it must start after a delay, spread from the
-     inner layer, and move only with the student's dial (Q-16) `[R2 CL-41]`.
-   - [ ] The three states differ by colour alone, or veins are drawn blue.
+     (RC-16).
+   - [ ] The wedge changes at once, or by a counter that runs by itself, or shows a number: it must start after a
+     delay, spread from the inner layer, and move only with the student's dial `[F-114, F-115]`.
+   - [ ] Dead muscle and scar share one pattern, or a scar appears without "Later" `[F-128]`.
+   - [ ] The states differ by colour alone, or veins are drawn blue.
 
-### D.13 Guide wire, catheter, balloon, stent (strut scale)
+### D.13 Guide wire, catheter, balloon, stent (strut scale) (rev. 2026-12-03, science / cost review)
 
-1. Real appearance. Guide wire 0.36 mm `[R1 CL-47]`. The guide catheter, about 2 mm, stays at the mouth of the artery
-   `[R1 Q9]`. Stent: a laser-cut metal tube; struts 60-81 micrometres thick with a rectangular cross-section; zig-zag
-   rings ("crowns") joined by a few short links; mostly open cells: the wall is covered by a sparse lattice, not by a
-   sieve `[R1 CL-46, Q9]`. A strut is 8-10 red cells thick and the wire 46: cells and tools cannot share one
-   magnification `[R1 Q9]`. The balloon and stent press the plaque into the wall; they do not remove it `[R5 E13]`.
-   Board: `[R1 A-32]` (CC BY-SA; modern alloy stent), `[R1 A-31]` (public domain; an old thick-strut design),
-   `[R1 A-33]` (look only; six designs), `[R1 A-25, A-26]` (CC BY-SA; ultrasound and light-echo pictures for the
-   imaging screen). No angiogram image is in R1's list.
-2. Shape recipe. Scene 4 has its own magnification, set by FACTS (R1 recommends 10x-100x). At 100x, for example, the
-   3 mm artery is 0.3 m wide, a strut 6-8 mm, the wire 3.6 cm (derived from `[R1 CL-45, CL-46, CL-47]`). The stage is a
-   still model of the artery cut lengthwise. Wire: a swept tube with a soft coiled tip. Balloon: a pleated fold that
-   opens into a cylinder with tapered ends by one radius uniform. Stent: rings of crowns built from instanced
-   rectangular-section segments, links between some crowns only, opened ring by ring by a radius uniform `[R5 L14]`;
-   the pattern follows the class of modern designs and copies no product. The X-ray screen is a greyscale canvas:
-   dark, contrast-filled branches on grey, as such pictures are shadows, not colour `[R1 Q8]`. The single-strut inset
-   of S4-09 (a beam 1.2-1.6 m thick at 20,000x beside red cells, `[R1 CL-46]`) is a still picture rendered once, not
-   a live view `[R3 rec 5]`.
-3. Material recipe. Manufactured objects: the stock standard material is acceptable `[R3 Q5 5b]`. Wire: Tool Steel,
-   satin. Stent: Stent Alloy, satin, lit by the lamp and the fill (no environment map). Balloon: Balloon Frost, opaque,
-   with a rim. Catheter: Catheter Slate.
+1. Real appearance. Guide wire 0.36 mm `[F-125]`. Catheter sizes were read by nobody (`[F-126]`, Unverifiable): no
+   number on screen `[OPEN-4]`. The route is from the wrist `[F-122, F-160]`; the balloon comes first, then the mesh
+   tube `[F-161]`. Stent struts are 60-81 micrometres thick `[F-124]`; the build (a lattice of zig-zag rings joined
+   by links, flat struts) has no row `[OPEN-4]`. A strut is 8-10 red cells thick and the wire 46: cells and tools
+   cannot share one magnification `[F-145]`. Balloon and stent press plaque and clot against the wall; they do not
+   remove them `[F-123]`. Board: `[R1 A-32]` (CC BY-SA; modern alloy stent), `[R1 A-31]` (public domain; an old
+   thick-strut design), `[R1 A-33]` (look only; six designs), `[R1 A-25, A-26]` (CC BY-SA; ultrasound and light-echo
+   pictures). No angiogram image is in R1's list.
+2. Shape recipe. Scene 4 is at 100x (the flow note's choice inside `[F-155]`; the label states the value used): the
+   3 mm artery is 30 cm wide, a strut 6-8 mm, the wire 3.6 cm. The stage is a still model of the artery cut
+   lengthwise, beyond the UI shell. No blood moves in it (S1 F.4). Wire: a swept tube with a soft coiled tip.
+   Balloon: a pleated fold that opens into a cylinder with tapered ends by one radius uniform. Stent: rings of
+   crowns built from instanced rectangular-section segments, links between some crowns only, opened ring by ring by a
+   radius uniform; the pattern follows the class of modern designs and copies no product. After the stent the plaque
+   and the clot are still there, pressed flat, and the vessel is about 14% wider inside its elastic sheet (S1 F.4).
+   The X-ray screen is a greyscale canvas on the second shell at 1.75 m (UI-41): dark contrast-filled branches on
+   grey `[OPEN-3]`. The single-strut inset of S4-09 (a beam 1.2-1.6 m thick at 20,000x beside red cells, `[F-124]`)
+   is a still picture rendered once at boot, with its own magnification line and, because it shows separate cells,
+   the thinning label.
+3. Material recipe. A metallic stock material with no environment map would be black except for the lamp's highlight
+   (render review 15). Wire and stent therefore use ONE hand-written satin material with an analytic two-colour
+   reflection: the fill's two colours looked up along the reflected view direction, about ten instructions, no
+   texture. Plan B, only if look-dev rejects that: one small static reflection texture on the tool materials
+   (`material.envMap`), never `scene.environment`. Wire: Tool Steel. Stent: Stent Alloy. Balloon: Balloon Frost,
+   opaque, with a rim. Catheter: Catheter Slate.
 4. Motion. The wire advances at one fixed speed while the trigger is held (S4-03); the balloon opens slowly; the stent
-   opens ring by ring; plaque and clot are pressed flat into the wall, which gives way outward. Small, slow motions on
-   a still model at arm's length or more.
-5. Budget (hyp.). Artery model 20 k triangles; wire, catheter and balloon 5 k; stent 2,000 segments x 8 (16 k, one
-   draw); X-ray canvas 1024 x 1024; inset still 1024 x 512.
-6. Exaggerations and labels. Standing note "different magnification from Scenes 1-3: single cells are too small to see
-   here"; "steps shown shortened"; the inset carries its own magnification; the drug coating is not shown.
+   opens ring by ring; plaque and clot are pressed into the wall, which gives way outward. Small, slow motions on a
+   still model. The steps are SHORTENED: the wire travels from wrist to heart in seconds and the balloon is held for
+   seconds; Scene 4 never claims "real time" (FM-03). Between the first balloon and the contrast run the flow bar of
+   the monitor shows a drawn "not measured yet" state, not zero (FM-07).
+5. Budget (hyp.). Artery model 20 k; wire, catheter and balloon 5 k; stent 2,000 segments x 8 = 16 k, one draw; room
+   8 k: with the common part 89 k / 178 k triangles, 42 / 84 draws. X-ray canvas 1024 x 1024 with mipmaps (5.33 MiB);
+   inset still 1024 x 512 (2.67 MiB with mipmaps).
+6. Exaggerations and labels. Strip (X-03, X-10): "Magnification 100x - 1 m here = 1 cm - steps shortened"; standing
+   note "different magnification: single cells are too small to see here"; on the balloon step "A real balloon stays
+   pumped up for 15-30 seconds" `[F-123]`; the inset carries its own magnification; the drug coating is not shown
+   (X-13). For SCRIPT, on the simplification pages: "In this story the treatment works completely. In real life it
+   does not always." `[F-127]`.
 7. Wrong if:
    - [ ] Cells are visible beside the whole stent or wire in one view without a second magnification label
-     `[R1 common mistake 17]`.
-   - [ ] The stent is a fine sieve or a round-wire spring instead of a sparse lattice of flat struts with crowns and
-     links `[R1 CL-46]`.
-   - [ ] The plaque vanishes when the channel opens, or the X-ray screen is in colour `[R5 E13]`.
+     `[F-145, F-155]`.
+   - [ ] The stent is a fine sieve or a coil spring instead of a sparse lattice of crowns and links `[OPEN-4]`
+     (the first draft's "round-wire" is dropped from this line: AB-22).
+   - [ ] The plaque or the clot vanishes when the channel opens `[F-123]`, or the X-ray screen is in colour.
+   - [ ] "Real time" is on the strip, or the flow bar reads zero while a channel is open `[F-127, F-155]`.
 
-### D.14 Cockpit and instruments
+### D.14 Cockpit and instruments (rev. 2026-12-03, science / cost review; SCENES I.4; LD-26)
 
-1. What it is. Nothing real: the frame of the fiction. Its jobs are comfort (rest frame, occluder, fixation aid,
-   `[R4 RC-01, RC-04]`) and scale (part E). The shell placeholder (`src/core/cockpit.js`, read only) has a floor disc,
-   an open frame whose struts leave the forward 120 degrees free, and a console; the names `Cockpit_Root`,
-   `Cockpit_Floor`, `Cockpit_Frame`, `Cockpit_Console` are a contract.
-2. Shape recipe. An observation gondola. A dark sill rises to about console height round the front and the sides, so
-   that opaque, world-fixed cockpit covers the whole lower edge and both lower corners of the default view
-   `[R4 RC-04]` (the share is an extrapolated starting value; device check DC-R4-01). A slender frame over the back arc
-   and an upper ring that carries the lamp (`Cockpit_Lamp`). On the console, in the middle so that neither hand is
-   favoured: the magnification dial, the time dial (age dial and clock dial in later scenes), the scan plate, the
-   calm-view control, one screen for diagrams. Along the top of the sill: the label strip. Engraved on the console edge:
-   a rule in real centimetres with the scene's scale under it (part E). Shutters for the calm view: opaque segments
-   that close the forward opening within a second `[R4 RC-12]`. Glass: no layer over the whole view; narrow additive
-   reflection strips along the frame suggest it `[R3 rec 9]`.
+1. What it is. Nothing real: the frame of the fiction. Its jobs are comfort (rest frame, occluder, fixation aid; RC-01,
+   RC-04) and scale (part E). It is NOT a place for text or controls: nothing is read and nothing is pressed on the
+   sill or the console (UI-42; SCENES I.4; LD-26). The shell placeholder (`src/core/cockpit.js`, read only) has a floor
+   disc, an open frame and a console; the names `Cockpit_Root`, `Cockpit_Floor`, `Cockpit_Frame`, `Cockpit_Console`
+   are a contract. Names this document adds or uses: `Cockpit_Lamp`, `Cockpit_ScaleRod`, `Cockpit_Monitor` (with its
+   parts `Cockpit_HeartGauge` and `Cockpit_FlowGauge`), `Cockpit_MagDial`, `Cockpit_AgeDial`, `Cockpit_DensityLever`.
+2. Shape recipe. An observation gondola that STANDS ON THE WALL: the hull is closed down to the wall surface and
+   nothing flows beneath the seat (A.3; S1 B.2a, E.7).
+   - Sill. Inside the forward 60 degrees its top stays below elevation -25 degrees (OPEN-UI: UI-43), under the control
+     bar. Outside the forward 60 degrees two shoulders rise to about -10 degrees (hyp.), beside and below the
+     instrument slots. So the cockpit is opaque across the whole lower edge and in both lower corners of the default
+     view. Share of the default view (96 x 90 degrees), as plain angle arithmetic of this revision: the sill 20 of 90
+     degrees across the full width = 22%; the two shoulders 2 x 18 x 15 degrees = 6%: about 28% against the 25% that
+     RC-04 asks for (LD-26). That is not a pixel count: L-11 measures it with a mask, and DC-R4-01 judges it.
+   - Back. A slender frame over the back arc and an upper ring that carries the lamp (`Cockpit_Lamp`). Variant for
+     L-11, proposed by the render review (finding 6) and NOT assumed in any cost row: an opaque back hull, so that
+     nothing behind the seat can be seen and the population is built only for the forward 200 degrees (the same
+     instances then give 1.8 times the density). It needs the flow note and xr-interaction-engineer.
+   - Instruments are quads on the UI shell 1.25 m from E, in the zones of UI_RULES (OPEN-UI for their bounds), not on
+     the console. CONTROL slot: one of the dials or the hold button. READ-OUT slot: the scan plate, the small map,
+     the small heart-muscle diagram, the pressure gauge, the small screen for the real-speed streaks. Monitor zone:
+     `Cockpit_Monitor`, the ONE heartbeat instrument of the lesson: a needle that beats at real speed and a bar for
+     the flow in this artery; never a target; no words, no digits. In every calm state it is drawn as PAUSED (needle
+     at rest, a drawn pause mark), not as a stopped heart; between the first balloon and the contrast run its flow bar
+     shows a drawn "not measured yet" state (D.13). Every reading that changes continuously is geometry (needle, bar,
+     dial mark), never a canvas redraw (PB E.5).
+   - Label strip: a zone of the UI shell, owned by UI_RULES; it is no longer "along the top of the sill".
+   - Scale rod (`Cockpit_ScaleRod`): a thin graduated rod fixed to the cockpit that reaches 1 m out over the wall,
+     WITHOUT any text or plate (SCENES I.4); the scale-bar field of the strip draws the same rod beside its value, so
+     the picture links them. The engraved rule of the first draft stays only as a pattern without characters.
+   - No shutters. The calm view and the calm pauses make the "glass" opaque by a fade (UI-13); nothing sweeps across
+     the view. There is no glass surface: the fade is done with the fog (B.2). Narrow additive reflection strips along
+     the frame suggest glass; they are never a layer over the view.
 3. Material recipe. Stock standard material: Cockpit Graphite, matte; Cockpit Steel, satin. No mirror finish. The only
-   lights on it are instrument marks in UI Cyan and text on Panel Ink plates; engraved labels in Panel Text.
-4. Motion. The frame never moves `[R4 RC-01]`. Dials move in steps; shutters close and open; the scan plate holds
-   still copies.
-5. Budget (hyp.). Cockpit about 12 k triangles and under 10 draws; with controllers and panels the "common" part is
-   about 40 k triangles and 25 draws per eye `[R3 Appendix A]`. Two 512 x 512 instrument canvases, one 1024 x 128
-   label-strip canvas, none redrawn per frame.
-6. Exaggerations and labels. The cockpit and the "nano-medic" are the story frame (Q-04); the lamp is declared (B.1).
+   lights on it are instrument marks in UI Cyan. Instrument faces: Panel Ink, opaque, unlit, not tone-mapped (UI-33).
+4. Motion. The frame never moves (RC-01). Dials move in steps; the needle beats; the scan plate holds still copies;
+   instruments appear and disappear in place by a short opacity change inside their own material (UI-14), which makes
+   them UI corners, not full-view layers.
+5. Budget (hyp.) (render review 7). The "common" part of every scene is 40 k / 80 k triangles and 30 / 60 draws:
+   - Draws per eye: cockpit 8 (all static parts MERGED per material: graphite, steel, cyan marks, rod, lamp housing);
+     UI plates and screens 6 (the instruments share ONE texture atlas on one or two meshes; the label strip is one
+     mesh; the reading panel; the control bar); controllers and rays 8 (models merged after loading, or a simple
+     procedural handle: xr-interaction-engineer, PB open point 4; today's models alone are about 20 draws per eye);
+     lesson overlays 6 (D.0 item 7); glass strips and veil 2.
+   - Triangles per eye: cockpit 12.0, scale rod 0.2, controllers 9.0, panels and screens 2.0, overlays 6.0, reserve
+     10.8 (the 1.0 k the budget kept for shutters returns to the reserve).
+   - Textures: one instrument atlas 1024 x 512 with mipmaps (2.67 MiB) in place of the first draft's two 512 x 512
+     canvases; none redrawn per frame. The label strip is a UI canvas: the render review asks for 2,048 x 256 with
+     mipmaps (2.67 MiB; the first draft's 1,024 x 128 gave 13.4 texels per degree, under the eye buffer's 18.3, for
+     the smallest text in the lesson). OPEN-UI: UI-38 in the working copy says 1,280 x 128 without mipmaps; the two
+     owners must settle it, and its legibility at foveation 0.5 is a device check.
+6. Exaggerations and labels. The cockpit and the "nano-medic" are the story frame (Q-04); the lamp is declared (X-01).
+   For the teacher guide only: the hull is treated as part of the wall by the flow (FACTS simplification 34, pending).
 7. Wrong if:
-   - [ ] Any part of the cockpit moves against the seat frame, or a strut or the console hides a panel from any eye
-     height of 1.10-1.35 m `[R4 RC-01]`; UI_RULES.
-   - [ ] The flow reaches the lower corners of the view, or the cockpit is so bright, glossy or detailed that it draws
-     the eye from the biology `[R4 RC-04]`.
-   - [ ] An instrument glows in a colour that biology uses (yellow, red) instead of UI Cyan, or text sits directly on
-     the scene `[R4 RU-13]`.
+   - [ ] Any part of the cockpit moves against the seat frame, or hides a panel, a slot, the strip or the control bar
+     from E (RC-01; `audit:ui-unobstructed`).
+   - [ ] A character, a number or a control is on the sill, the console or the scale rod (UI-42).
+   - [ ] Blood passes beneath the seat, or the flow reaches the lower corners of the view, or the cockpit covers less
+     than 25% of the default view (RC-04; S1 B.2a).
+   - [ ] The cockpit is so bright, glossy or detailed that it draws the eye from the biology, or an instrument glows
+     in a colour that biology uses (yellow, red) instead of UI Cyan.
+   - [ ] A shutter, slat or wipe crosses the view, or the monitor shows a flat line in a calm state (UI-13).
 
-## E. Density and depth
+## E. Density and depth (rev. 2026-12-03, science / cost review)
 
 ### E.1 The thinned working view
 
-What is true: at real density a cubic metre of scene holds about 625 red cells and the view ends after about 12 cm
-(10-40 cm) `[R2 CL-21, CL-23; R3 Q2 2d]`. What is drawn (hyp.): 5,450 red cells in three tiers, which R3 works out as
-about 1 real cell in 47 in the near tier, 1 in 175 in the middle tier and 1 in 810 in the far tier `[R3 Q2 2d]`. The
-thinning is therefore NOT one number; part J, question 4 asks how the label should say it (art preference: thin evenly
-out to 8 m if the instance sweep allows, so that one N is true wherever single cells can be told apart, and let the far
-tier count as texture of the haze).
+What is true: at real density a cubic metre of scene holds about 625 red cells, 31 platelets and 0.9 white cells
+`[F-146]`, and the view ends after about 12 cm (10-40 cm) `[F-147]`. What is drawn: a population that surrounds the
+seat in a slab 40 m long and out to 20 m (S1 B.3), in three tiers by one multiplier (D.0 item 5).
 
-The view is composed in zones round the seat. The seat faces across the stream `[R4 RC-09]`; the flow crosses the view
-in one direction only `[R4 RC-07]`; the cockpit floor hovers about half a metre above the wall (hyp.), so the nearest
-wall the student can see is a few metres ahead and is seen at a grazing angle.
+The thinning, from the flow note's formula (S1 D.2, G.6, H.3; arithmetic re-done by the science review, W-4). The first
+draft's "1 real cell in 47 / 175 / 810" came from a layout in which all cells sat inside one viewing cone; it was too
+small by about six times and is WITHDRAWN (AB-02; render review 6).
+
+| | P100 | P50 (default) | P25 |
+|---|---|---|---|
+| Scene 1: N in the scan zone (the label's N) | about 290 | about 580 | about 1,100 |
+| Scene 1: farther lanes (3-8 m; 8-20 m) | 1 of about 1,200; 1 of about 6,400 | twice as thin | four times as thin |
+| Scenes 2-3: N in the scan zone | about 480 | about 960 | about 2,000 |
+| Scan zone, Scene 1: drawn red cells per cubic metre; mean spacing | 2.2; 0.77 m | 1.1; 0.98 m | 0.5; 1.2 m |
+| Share of a sight line across the stream covered by cells, Scene 1 | 11% | 5.6% | 2.9% |
+
+- N is not a number of this document. The label reads N = 71,750 / (full-detail red instances submitted) from the
+  simulation at run time and changes in the same frame as the scene, the tier or a governor step `[F-148]`. The text
+  is X-02: "about 1 of N shown near you, fewer farther away".
+- The first draft's preference, "thin evenly out to 8 m so that one N is true wherever cells can be told apart",
+  cannot be bought: it needs about 3,660 medium-mesh instances, three times the 1,200 allowed (render review 6). The
+  science review would welcome it if a sweep ever allows it; the label rule would not change.
+- What this means for the picture, stated plainly (SH-01): at the default tier the scan zone holds about ONE red cell
+  per cubic metre, and one per 1.5 cubic metres in Scenes 2-3. A label does not undo that picture: the take-away
+  would be "blood is a clear liquid with a few cells". The thinned view is approved only together with the fixed
+  true-density step (E.3). Whether P50 still reads as blood is experiment L-2; where the floor lies (one red cell per
+  3 cubic metres at P25 in Scenes 2-3) is a question the science review puts to a human biology teacher.
+
+The view is composed in zones round the seat (A.3: the eye is 1.20 m above the wall; the seat faces across the stream;
+the flow crosses the view in one direction only, RC-07, RC-09).
 
 | Zone | Distance from the eye | What is in it | What it is for |
 |---|---|---|---|
-| Keep-out | under 0.75 m | Nothing ever `[R4 RC-09]` | Comfort |
-| Portrait | 0.75-3 m | Few near-tier cells, crisp, every detail of D.1-D.3; the scale rod | The scanner tasks; the "it is real" moment |
-| Crowd | 3-8 m | Most of the cells that can still be told apart; platelets to 12 m | Count ratio, rarity of white cells, variety of orientation |
-| Fleck | 8-20 m | Small discs losing contrast and turning red | Depth, the sense of a multitude |
+| Keep-out | under 0.75 m | Nothing ever (RC-09) | Comfort |
+| Portrait | 0.75 to about 4.2 m | The full-detail cells (the scan window: lanes within 3 m, within 3 m along them), crisp, every detail of D.1-D.3; the scale rod | The scanner tasks; the "it is real" moment |
+| Crowd | to 8 m | Medium-mesh cells; the hand-over from the full mesh happens HERE, in clear view (D.0 item 4) | Count ratio, rarity of white cells, variety of orientation |
+| Fleck | 8-20 m | Low-mesh discs losing contrast and turning red; platelets and white cells on their simple meshes | Depth, the sense of a multitude |
 | Haze | beyond 20 m | Colour only | Stands for every cell not drawn |
 
 Rules:
 
-- The count ratio red : platelet : white holds among the drawn cells `[R1 CL-24]` out to 12 m; beyond that only red
-  cells are drawn. In the outer 0.4-1 m next to the wall there are 10-30% fewer red cells and the labelled platelet
-  excess `[R2 CL-53]`; red cells still reach the wall and no clear plasma band is drawn (Q-15, `[R5 E4]`).
-- The stationary wall or the stationary haze is visible behind every moving cell, and moving content stays under
-  about 40% of the default view `[R4 RC-02, RC-03]` (the share is an extrapolated starting value; DC-R4-01).
-- In the central 30 degrees cells drift slowly `[R4 RC-05, RC-06]`; the slow-motion factor is decided by DC-R4-01
-  (Q-14), not by this document. No high-contrast streaming pattern in the centre: far cells are hazed to low contrast,
-  near cells are few, and the paving of the wall, the one strong pattern, does not move.
-- The picture must never read as "a clear tube with a few cells" `[R5 E1]`: the fleck zone and the haze are what
-  prevent it, together with the label.
+- The count ratio holds among the drawn cells in EVERY zone and at every tier: one platelet per 20 red cells, about one
+  white cell per 700 `[F-015]` (SH-05: the first draft's "beyond 12 m only red cells" is withdrawn).
+- Next to the wall: in the outer 0.4 to 1 m there are 10-30% fewer red cells `[F-053]` and platelets are mildly
+  denser by redistribution `[F-056]`; red cells still reach the wall; no clear plasma band is drawn, neither with
+  cells nor with haze `[F-054, F-055]`. The profiles are sampled by the flow note (S1 D.4), not painted.
+- The stationary wall or the stationary haze is visible behind every moving cell, and moving content stays under about
+  40% of the default view (RC-02, RC-03; DC-R4-01).
+- In the central view cells drift slowly (RC-05, RC-06); the slow-motion factor (5,000x as the planning value, shown
+  as "Time about 5,000x slower", `[F-151]`) is decided by DC-R4-01, not by this document. No high-contrast streaming
+  pattern in the centre: far cells are hazed to low contrast, near cells are few, and the paving of the wall, the one
+  strong pattern, does not move.
+- The picture must never read as "a clear tube with a few cells" `[F-011]`: the fleck zone, the haze, the label and
+  the fixed true-density step are what prevent it. At P50 and P25 this is unproven.
 
 ### E.2 How the student reads depth and scale
 
 | Cue | How it is given | Cost |
 |---|---|---|
 | A thing of known real size | The cockpit is built in real metres and never changes size; the student's own controllers are in view | none |
-| A scale object in the scene | A thin graduated rod fixed to the cockpit reaches 1 m out over the wall, with a plate "1 m = 50 micrometres" (wording and number from FACTS); the console edge carries a rule in real centimetres. `Cockpit_ScaleRod` | under 200 triangles |
-| Size constancy | Red cells are all nearly the same size `[R1 CL-03]`, so a smaller disc is a farther disc; per-instance size variation stays inside the accepted range for exactly this reason | none |
-| Ground plane | The paving of the wall: tiles of one size shrinking with distance and all pointing one way `[R1 CL-25]` | the wall texture |
-| Haze | Contrast falls and colour turns red with distance; near cells crisp, far cells dissolved `[R5 L4]` | fog |
-| Occlusion | Everything is opaque and writes depth, so nearer cells hide farther ones correctly `[R3 rec 4]` | none |
-| Stereo and head movement | Real geometry even in the far tier (a disc of 12 triangles, never a billboard) `[R3 Q4 4c]` | far tier |
-| Contact | A soft dark patch under a cell that touches the wall (hero cells) | wall shader |
+| A scale object in the scene | A thin graduated rod fixed to the cockpit reaches 1 m out over the wall (`Cockpit_ScaleRod`), with NO text on it; the scale-bar field of the label strip draws the same rod beside its value (SCENES I.4; `[F-143]`) | under 200 triangles |
+| Size constancy | Red cells are all nearly the same size `[F-002]`, so a smaller disc is a farther disc; per-instance size variation stays inside the accepted range for exactly this reason | none |
+| Ground plane | The paving of the wall: tiles of one size shrinking with distance and all pointing one way `[F-035]`, rising ahead as the tube curves (A.3) | the wall texture |
+| Haze | Contrast falls and colour turns red with distance from the eye; near cells crisp, far cells dissolved | fog |
+| Occlusion | Everything is opaque and writes depth, so nearer cells hide farther ones correctly | none |
+| Stereo and head movement | Real geometry even on the low mesh (a disc of 12 triangles, never a billboard) | low mesh |
+| Contact | A soft dark patch under a hero cell that touches the wall | up to 8 decal quads, one draw |
 
-No depth-of-field blur: it would need a full-screen pass and it fights the eyes' own focus in a headset
-`[R5 L4; R3 rec 5]`. The label strip keeps magnification, scale bar, time factor and thinning on screen in every artery
-scene `[R5 L11]`.
+No depth-of-field blur: it would need a full-screen pass and it fights the eyes' own focus in a headset. The label
+strip keeps magnification, scale bar, time factor and thinning on screen in every artery scene (UI-52).
 
-### E.3 The one true-density moment (step S1-07; only if the instance sweep shows headroom, Q-08)
+### E.3 The true-density step (S1-07): a FIXED part of Scene 1 at every tier (rev. 2026-12-03: SH-01)
 
-Time is stopped before anything appears, so a dense field never moves `[R4 Summary]`. While the student holds the
-lever, the flowing tiers are switched off and a STILL shell of red cells fills the forward half of the view from the
-keep-out radius outward, until the wall and the haze are gone behind the first layers.
+The first draft made this "a fourth picture only if the device allows". The science review rules that the thinned
+view teaches something false without it. The step is therefore never dropped; only its FORM is chosen, by the rule of
+PB D.2 and never by taste. It always comes with the narration of `[F-013]` (almost half of blood is red cells) and
+`[F-008]`, and the label of `[F-011]`; the wording belongs to SCRIPT.
 
-- Only what could be seen is built: three sight-path lengths deep (about 36 cm, `[R2 CL-23]`), from 0.75 m to about
-  1.1 m. At 625 cells per cubic metre `[R3 Q2 2d]` the forward half of that shell holds about 1,240 cells (derived:
-  shell volume times density). Hyp.: about 310 in the first layer at the near tier (288 triangles) and about 930 behind
-  them at the middle tier (80): about 165 k triangles per eye, in place of the 216 k of the flowing tiers.
-- Behind the third layer an opaque shell painted with a packed-cell pattern in Blood Scarlet closes every gap; no
-  transparent volume `[R3 rec 4]`.
-- Each cell keeps the red-cell material, but the depth reddening is steep: the first layer is pale apricot, the gaps
-  between cells are already scarlet. This is the picture of "red by overlap" `[R1 CL-12]`.
-- Platelets and white cells are in the shell at the count ratio `[R1 CL-24]`: about 60 platelets and one or two white
-  cells (derived).
-- Open look-dev problem: discs packed to 45% of the volume `[R2 CL-21]` at random angles intersect each other; the
-  layout has to be computed at load with neighbours partly aligned (experiment L-2).
-- Label while held (intent): "Real blood: you would see only this far." Fallback without headroom: a still picture
-  on the cockpit screen (S1-07 skip state).
+| Form | What the student sees | Cells | Triangles, state per eye / per frame | Shown when (PB D.2) |
+|---|---|---|---|---|
+| Full shell | Time stops; a STILL shell of cells fills the forward half of the view from the keep-out radius outward until wall and haze are gone behind the first layers | 1,238 red cells (310 full, 928 medium), 62 platelets, 2 white cells | 212 k / 424 k | only at P100 and only if sweep stage F1 holds |
+| Reduced shell | The same, limited to the opening the cockpit shows, about 140 x 100 degrees | 632 red cells (158 full, 474 medium), 32 platelets, 1 white cell | 130 k / 259 k | at P100 if F1 fails, and at P50, if sweep stage F2 holds |
+| Picture form | Time stops; the working view stays; a still PICTURE of the full shell appears on a screen at most 40 degrees wide, with a scale mark and its magnification line on it | the picture shows all 1,238 | the working view of the tier (294 k / 587 k; 180 k / 361 k; 124 k / 248 k); 0 extra triangles and draws | in every other case: at P25, whenever a stage fails, and at every tier until the sweep has run |
 
-## F. Per-scene look
+Art for all three forms:
 
-Cost rows are PER EYE, submitted, and are hypotheses until E-R3-01 and E-R3-02. "Common" = cockpit, controllers,
-panels: about 40 k triangles and 25 draws `[R3 Appendix A]`. "Art textures" = textures this document asks for
-(generated at load, uncompressed, Q-21); UI panels are not included. The lamp, the palette and the exposure rule (B)
-are the same in every scene.
+- Only what could be seen is built: three sight-path lengths deep (about 36 cm), from 0.75 m to 1.11 m; 95% of sight
+  lines end on a cell `[F-147]`. True density: 625 cells per cubic metre `[F-146]`, platelets and white cells at the
+  count ratio `[F-015]`.
+- Each cell keeps the red-cell material, but the depth reddening is steep: the first layer is pale peach, the gaps
+  between cells are already scarlet. This is the one picture of "red by overlap" in the lesson `[F-008]`. Behind the
+  third layer an opaque backdrop shell (2 k triangles) painted with a packed-cell pattern in Blood Scarlet closes
+  every gap; no transparent volume.
+- Layout. Discs packed to 45% of the volume `[F-013]` at random angles intersect. The placement (front layer without
+  overlap, neighbours partly aligned; cells behind may intersect only where they cannot be seen) is computed OFFLINE
+  from a seed and shipped as a table (1,302 x 7 floats, 36 kB), not solved in the headset (render review 5). No
+  visible intersection: L-2, variant D.
+- Shell forms: their own two instanced meshes with the full and the medium cell geometry and the existing programs,
+  filled at boot, ordered near to far (first layer, then the rest, then the backdrop), so that about 1.0 to 1.5
+  layers are shaded per pixel instead of up to 4. The wall and every flowing mesh are NOT submitted while the button is
+  held. A shell form may never be the heaviest state of Scene 1.
+- Picture form: the full shell rendered ONCE at boot to the canvas, behind the loading overlay, by the render module,
+  and copied to a 1,024 x 512 texture (2.67 MiB with mipmaps), resident at every tier: at 40 degrees wide it shows
+  25.6 texels per degree, above the eye buffer's 18.3. Because it is a picture at its own size it carries a scale
+  mark and a magnification line (X-20 applies to it). OPEN-UI: where a 40-degree picture stands (a figure page; SCENES
+  `[CONFLICT UI-34]`).
+- Time is stopped before anything appears, so a dense field never moves; the student holds the button and ends the
+  view by letting go (SCENES S1-07).
+- Extra pass line for L-2 (science review): a reviewer who is shown the working view AND the true-density picture
+  describes blood as crowded.
+
+## F. Per-scene look (rev. 2026-12-03, science / cost review)
+
+Every cost row was recomputed for this revision and names its tier. Rows are `per eye / per frame`, SUBMITTED, and are
+hypotheses until the headset sweep (run M4); the per-frame figure binds (PB A). P50 is the DEFAULT tier until the sweep
+reports; P100 is allowed only after the sweep passes it; P25 is the floor. "Common" = cockpit, controllers, panels,
+overlays: 40 k / 80 k triangles and 30 / 60 draws (D.14). "Art textures" = textures this document asks for, generated
+at load, uncompressed, all resident from boot (nothing is uploaded during the session; PB E.3, E.5); the budget's
+per-scene texture rows add the UI canvases. The lamp, the palette and the exposure rule (B) are the same in every
+scene. No scene has shutters: a world fade or the opaque glass covers every change (B.2).
 
 ### Scene 0 - Lobby and fit check
 
-- Mood: calm, a laboratory at night. Nothing moves.
-- Dominant colours: graphite and steel, a pool of lamp light on the console, the muted rose of the plaster heart model,
-  cyan instrument marks. No blood red yet.
-- What changes: at each of the first four marks of the magnification dial the opening of the cockpit shows a STILL
-  picture (heart; artery on its surface; open channel; cells as dots, as under the school microscope). These are four
-  images made before the session `[R3 rec 5]`, shown on one curved backdrop, two resident at a time.
-- Transition to Scene 1: the last dial step, a full fade of at most half a second each way `[R4 RC-10]`. Anchor
-  `[R5 L12]`: the dot the student was looking at in the "cells as dots" picture comes back, in the same direction, as
-  the hanging red cell of Scene 1, with time stopped.
-- Cost: about 60 k triangles (common 40, room 6, heart model 12, backdrop 2); about 31 draws; 0 cell instances; art
-  textures about 20 MiB (two stills of 2048 x 1024).
+- Mood: calm, a laboratory at night. Nothing moves in the world; from S0-04 the needle of the patient monitor is the
+  only moving thing (SCENES I.3).
+- Dominant colours: graphite and steel, a pool of lamp light, the muted rose of the plaster heart model, cyan
+  instrument marks. No blood red yet.
+- What changes: at each of the first four marks of the magnification dial the world outside the cockpit is a STILL
+  picture (heart; artery on its surface; open channel; cells as dots with one ringed dot). Each still carries its
+  magnification line, and the last one the thinning label (X-20, D.12). The four pictures are rendered at boot to the
+  canvas (the same output transform as the headset frame, so it doubles as shader warm-up) by the render module from
+  scenes this document's code builds, and copied into four textures of 2,048 x 1,024. All four stay RESIDENT: 4 x 8 =
+  32 MiB without mipmaps. Mipmaps are not needed: on a backdrop 140 degrees wide the picture shows 14.6 texels per
+  degree, under the eye buffer's 18.3, so it is always magnified (render review 10). The first draft's "two resident
+  at a time" would have uploaded 8 MiB at a dial press, a visible hitch.
+- Transition to Scene 1: the last dial step, a world fade of at most half a second each way (RC-10). Anchor: the
+  ringed dot, at its fixed place, comes back in the same direction as the hanging red cell of Scene 1, with time
+  stopped (SCENES I.4).
+- Cost (the same at every tier): 60 k / 120 k triangles (common 40, room 6, heart model 12, backdrop 2); 37 / 74
+  draws (30 + room 2, heart 2, backdrop 1 + 2 reserve); 0 cell instances; art textures about 35 MiB (stills 32,
+  instrument atlas 2.7, heart detail 0.7) against the 40 MiB the budget grants this scene.
 
 ### Scene 1 - Healthy flow in the artery
 
 - Mood: wonder. This is Picture 1 (A.2).
-- Dominant colours: Wall Milk below, Blood Haze above and beyond, apricot discs, grey lenses, one pearl ball.
+- Dominant colours: Wall Milk rising ahead and reddening with distance, Blood Haze above and to the sides, peach
+  discs, grey lenses, one pearl ball.
 - What changes from Scene 0: the room is gone; the world outside the cockpit is the artery at 20,000x. First still
-  (time stopped), then for about three seconds the "real speed" impression (streaks on the cockpit screen and a shimmer
-  in the far haze only, D.4), then the steady slow-motion flow.
-- States: working view; true-density moment (E.3); calm view (haze, wall, cockpit only).
-- Transition out: the shutters close for calm pause 1.
-- Cost, working view: red cells 216 k (250 / 1,200 / 4,000), platelets 11 k (about 340), white cells 2 k (8), scan
-  plate 2 k, wall 24 k, common 40 k: about 295 k triangles; about 42 draws; about 5,800 instances, at most 50 moved by
-  the CPU; art textures about 12 MiB. True-density state: about 232 k. Half-size fallback: about 187 k.
+  (time stopped), then for at most three seconds the "real speed" impression (streaks on a small screen in the
+  read-out slot and, optionally, a directionless shimmer in the far haze, D.4), then the steady slow-motion flow.
+- States: working view; the true-density step in one of its three forms (E.3; a fixed step); calm view (wall, cockpit
+  and opaque glass only).
+- Transition out: the glass fades to opaque for calm pause 1.
+- Cost, working view (fixed 67.3 k = common 40 + wall 24.8 + scan plate 2.5; scaled at P100: red cells 216.0,
+  platelets 8.6, white cells 1.6):
+
+  | Tier | Red cells (full / medium / low) | Platelets / white cells | Triangles per eye / per frame | Instances | Label N |
+  |---|---|---|---|---|---|
+  | P100 | 250 / 1,200 / 4,000 | 272 / 8 | 294 k / 587 k | 5,730 | about 290 |
+  | P50 (default) | 125 / 600 / 2,000 | 136 / 4 | 180 k / 361 k | 2,865 | about 580 |
+  | P25 | 63 / 300 / 1,000 | 68 / 2 | 124 k / 248 k | 1,433 | about 1,100 |
+
+  Draws 48 / 96 at every tier (30 common + red cells 3, platelets 2, white cells 2, CPU-moved cells 3, scan plate 2,
+  wall 3, points 1 + 2 reserve). At most 50 instances moved by the CPU (the flow note needs about 11). True-density
+  step: full shell 212 k / 424 k, reduced shell 130 k / 259 k, 38 / 76 draws; picture form = the working view. Calm
+  view 65 k / 130 k. Art textures about 13 MiB (wall 6.75, white-cell normal 0.67, slide masks 0.26, the S1-07
+  picture 2.67, instrument atlas 2.67). The first draft's "half-size fallback" (187 k per eye) halved only the red
+  cells and left 340 platelets for 2,725 red cells, 1 to 8: it is replaced by the P50 row, every class halved (render
+  review 2).
 
 ### Scene 2 - The deposit over decades
 
 - Mood: slow unease in a world that still looks healthy from outside. Picture 2 (A.2).
-- Dominant colours: as Scene 1, plus yellow creeping in UNDER the milk-white wall: first dots, then a streak, then
-  the yellow lens in the cut-away. The paving over the patch loses its order (D.5).
-- What changes from Scene 1: one piece of wall, to one side and at least 1.5 m away `[R4 RC-11]`, becomes the stage;
-  the cut-away and the cross-section map appear; gold LDL beads appear with their label; while the age dial runs the
-  flow is replaced by still haze and the label says so. The lamp does not change with the decades.
-- Transition in: the shutters open on the same seat. Out: a still panel; the same place becomes Scene 3.
-- Cost, worst case (flow shown again after the last dial step, cut-away fully open): red cells 129 k (150 / 700 /
-  2,500), platelets 8 k, white cells 1 k, LDL 14 k, wall 24 k, plaque from the channel side 15 k, cut-away block 6 k,
-  plaque interior 30 k, macrophages and foam-cell heroes 11 k, common 40 k: about 278 k triangles. Typical (during the
-  time-lapse, flow off): about 150 k. Draws: about 51 as listed in part D, about 48 after merging the cut-away slabs
-  into one mesh and crystals with calcium into one instanced mesh. Instances: about 3,600 cells, 1,500 beads, about
-  500 plaque parts, at most 100 moved by the CPU. Art textures about 16 MiB.
+- Dominant colours: as Scene 1, plus yellow UNDER the milk-white wall: first dots, then a streak, in the wall window;
+  the whole yellow lens only on the map. The paving over the footprint loses its order (D.5).
+- What changes from Scene 1: one piece of the rising wall, 7 to 11 m ahead (A.3; at least 1.5 m away, RC-11), becomes
+  the stage; the wall window (true depth) and the cross-section map (its own magnification) appear; gold LDL beads
+  appear with their label; while the age dial runs the flow is replaced by still haze and the strip says so. The lamp
+  does not change with the decades.
+- Transition in: the glass clears on the same seat. Out: a still panel; the same place becomes Scene 3.
+- Cost (fixed with the window closed 94.2 k = common 40 + wall 24.8 + lumen patch 15 + LDL 14.4; window open + 47.1 k
+  = window 6 + plaque interior allowance 30 + moving macrophages and droplets 11.1; scaled at P100: red cells 129.2,
+  platelets 8.1, white cells 1.0):
+
+  | State | P100 | P50 (default) | P25 |
+  |---|---|---|---|
+  | Flow shown, window closed | 232 k / 465 k | 163 k / 327 k | 129 k / 258 k |
+  | WORST: flow shown, window open (S2-04, end of S2-05 / S2-06) | 280 k / 559 k | 210 k / 421 k | NOT ALLOWED (176 k / 352 k is over the 300 k ceiling): at P25 the flow is not submitted while the window is open, so the state is the time-lapse row |
+  | Time-lapse, flow hidden | 141 k / 283 k | 141 k / 283 k | 141 k / 283 k |
+  | Cell instances (red + platelets + white) | 3,350 + 168 + 4 | 1,675 + 84 + 2 | 838 + 42 + 1 |
+  | Label N | about 480 | about 960 | about 2,000 |
+
+  Draws 52 / 104 in the worst state: over the design target of 50 / 100, inside the hard ceiling of 70 / 140, a
+  flagged exception in the budget until the cost of a draw is measured (render review 8). The 52 hold ONLY with these
+  merges, each written into its sheet: the wall window one mesh; core 1; cap 1; crystals and calcium one instanced
+  mesh; foam cells one instanced mesh; platelets one mesh and white cells one mesh (no near and far variants); the
+  far wall ring and the closing shell one draw; LDL halos one instanced draw. Content: red cells 3, platelets 1, white
+  cells 1, CPU-moved 3, LDL 2, halos 1, wall 3, lumen patch 1, window 1, core 1, cap 1, crystals with calcium 1, foam
+  cells 1 = 20; + 30 common + 2 reserve. Other instances: 1,500 beads, 400 crystals and calcium grains, 60 foam cells,
+  at most 100 moved by the CPU. Art textures about 18 MiB (wall 6.75, plaque 2.67, white-cell normal 0.67, map canvas
+  5.33, atlas 2.67).
 
 ### Scene 3 - From crack to clot
 
 - Mood: tension without horror (part G). Picture 3 (A.2).
-- Dominant colours: Cap Ivory with yellow showing through; then Thrombus Pale; then white threads; then Thrombus Dark.
+- Dominant colours: Cap Ivory with yellow showing through; then Thrombus Pale; then pale threads; then Thrombus Dark.
   The haze does not darken and the lamp does not dim for drama.
-- What changes from Scene 2: the cut-away is closed; the thin place on the plaque shoulder is at least 3 m away and
-  seen from the side `[R4 RC-15]`; during the replay the flow is still haze and only the clot grows; at the end the
-  flow gauge is at zero and nothing moves.
-- Transition in: a still panel that says what is coming (S3-01). Out: the shutters close for calm pause 2.
-- Cost: before the replay (flow shown) about 229 k triangles (red cells 129 k, platelets 8 k, white cells 1 k, wall
-  24 k, plaque patch 25 k, scan plate 2 k, common 40 k). During the replay (flow switched off) about 210 k (clot
-  114 k, plaque patch 25 k, wall 24 k, scan plate 7 k, common 40 k). About 45 draws in either state. Instances in the
-  replay about 4,250, at most 300 moved by the CPU. Art textures about 16 MiB. R3's first table put this scene at
-  312 k because it kept the flowing cells and the clot together; this allocation never submits both.
+- What changes from Scene 2: the wall window is closed; the thin place on the plaque shoulder is 7 to 9 m away and
+  seen from the side (RC-15 asks for at least 3 m); during the replay the flow is still haze and only the clot
+  grows; at the end the flow bar of the monitor is at zero, the needle goes on beating and nothing else moves.
+- Transition in: a still panel that says what is coming (S3-01). Out: the glass fades to opaque for calm pause 2.
+- Cost (before the replay: fixed 92.3 k = common 40 + wall 24.8 + ruptured patch 25 + scan plate 2.5, scaled as
+  Scene 2; replay: fixed 110.8 k = common 40 + wall 24.8 + patch 25 + scan plate 7 + mound 6 + dark mass 8, scaled
+  clot 88.4 k at P100 with three-sided threads):
+
+  | State | P100 | P50 (default) | P25 |
+  |---|---|---|---|
+  | Before the replay, flow shown (S3-02) | 231 k / 461 k | 161 k / 323 k | 127 k / 254 k |
+  | Replay, flow not submitted (S3-03 to S3-05) | 199 k / 398 k | 155 k / 310 k | 133 k / 266 k |
+  | Clot instances (activated / threads / trapped / passing) | 600 / 3,000 / 400 / 250 | 300 / 1,500 / 200 / 125 | 150 / 750 / 100 / 63 |
+
+  The budget's replay ceilings (211 k / 161 k / 136 k per eye) were computed with five-sided threads and stand
+  unchanged; this document now asks for less. Draws 47 / 94 (30 common + mound, activated platelets, fibrin, trapped
+  cells, dark mass, passing platelets 6 + CPU-moved 2 + wall 3 + patch and hero cap 2 + scan plate 2 + 2 reserve). At
+  most 300 instances moved by the CPU (the flow note needs 9). Flowing cells and the clot are never submitted
+  together. Art textures about 15 MiB (wall 6.75, plaque 2.67, clot 1.33, white-cell normal 0.67, diagram 1.33, atlas
+  2.67).
 
 ### Scene 4 - Tube, balloon, mesh tube
 
 - Mood: relief, clinical calm.
 - Dominant colours: a dim neutral room, the grey X-ray screen, steel and alloy; on the cut model the SAME colours as
-  in Scenes 2-3 for wall, fat, cap and clot `[R5 L16]`. No cell populations: at this magnification single cells are
-  too small to see, and the label says so.
-- What changes from Scene 3: the magnification (set by FACTS) and the place. The change happens behind closed shutters
-  during calm pause 2 and is announced; it is never shown as a zoom `[R4 RC-10]`.
+  in Scenes 2-3 for wall, fat, cap and clot. No cell populations: at this magnification single cells are too small to
+  see, and the standing note says so.
+- What changes from Scene 3: the magnification (100x) and the place. The change happens behind the opaque glass during
+  calm pause 2 and is announced; it is never shown as a zoom (RC-10). The strip reads "steps shortened", never "real
+  time" (D.13).
 - Transition out: none; Scene 5 is the same room.
-- Cost: about 89 k triangles (room 8 k, artery model 20 k, tools 5 k, stent 16 k, common 40 k); about 39 draws; 2,000
-  stent segments in one instanced mesh; art textures about 17 MiB.
+- Cost (the same at every tier): 89 k / 178 k triangles (room 8, artery model 20, tools 5, stent 16, common 40);
+  42 / 84 draws; 2,000 stent segments in one instanced mesh; art textures about 15 MiB (X-ray canvas 5.33, strut inset
+  2.67, plaque textures 2.67, diagram 1.33, atlas 2.67).
 
 ### Scene 5 - Debrief
 
 - Mood: quiet. The same room; cards and the medic's log on Panel Ink plates.
 - What changes: nothing in the world; the label strip is hidden.
-- Cost: about 50 k triangles, about 30 draws, art textures about 8 MiB.
+- Cost (the same at every tier): 50 k / 100 k triangles, 36 / 72 draws, art textures about 3 MiB (the instrument
+  atlas; the cards are UI canvases).
 
-### F.7 The cost rows against `docs/agent/PERF_BUDGET.md`
+### F.7 The cost rows against `docs/agent/PERF_BUDGET.md` (recomputed 2026-12-03)
 
-PERF_BUDGET today (a skeleton): at most about 100 draw calls per frame for both eyes together; at most about
-300-500 k visible triangles, unit not yet decided; no texture-memory limit yet; 0 full-screen passes; 0 per-frame
-uploads.
+Budget in force (PB A, D, E): triangles per frame at most 600 k (P100) / 430 k (P50) / 300 k (P25); draws 100 per
+frame as the design target and 140 as the hard ceiling; 96 MiB of textures resident for the whole lesson, 24 MiB of
+art textures per scene (Scene 0: 40); no texture side above 2,048; 40 shader programs; 0 full-screen passes; 0
+texture uploads per frame; at most one blended layer that can cover the view.
 
-| Scene | Triangles per eye | Triangles per frame (x 2, as `renderer.info` counts) | Draws per eye / per frame | Instances | Art textures | Fits? |
+| Scene, state | P50 (DEFAULT): triangles per eye / per frame | P100 (after the sweep only) | P25 (floor) | Draws per eye / per frame | Art textures | Inside the tier's ceiling? |
 |---|---|---|---|---|---|---|
-| 0 | 60 k | 120 k | 31 / 62 | 0 | 20 MiB | yes |
-| 1 working view | 295 k | 590 k | 42 / 84 | 5,800 | 12 MiB | Triangles: only if the budget is read per eye; per frame it is OVER 500 k. Draws: yes |
-| 1 true density | 232 k | 464 k | 40 / 80 | 1,300 | 12 MiB | Per frame: inside 500 k, over 300 k |
-| 1 half-size fallback | 187 k | 374 k | 42 / 84 | 3,100 | 12 MiB | yes at 500 k |
-| 2 worst case | 278 k | 556 k | 48-51 / 96-102 | 5,700 | 16 MiB | Triangles: OVER 500 k per frame. Draws: at the limit; over it without the two merges |
-| 2 during time-lapse | 150 k | 300 k | 44 / 88 | 2,100 | 16 MiB | yes |
-| 3 | 229 k | 458 k | 45 / 90 | 4,250 | 16 MiB | Per frame: inside 500 k, over 300 k |
-| 4 | 89 k | 178 k | 39 / 78 | 2,000 | 17 MiB | yes |
-| 5 | 50 k | 100 k | 30 / 60 | 0 | 8 MiB | yes |
+| 0 lobby | 60 k / 120 k | same | same | 37 / 74 | 35 MiB (limit 40) | yes |
+| 1 working view | 180 k / 361 k | 294 k / 587 k | 124 k / 248 k | 48 / 96 | 13 MiB | yes; P100 stands 13 k per frame under its ceiling: nothing of size can be added there |
+| 1 true density, reduced shell (if F2 holds) | 130 k / 259 k | 130 k / 259 k (or the full shell 212 k / 424 k if F1 holds) | not built: picture form | 38 / 76 | 13 MiB | yes; never above the working view |
+| 1 true density, picture form (always exists) | 180 k / 361 k | 294 k / 587 k | 124 k / 248 k | 48 / 96 | 13 MiB | yes |
+| 1 calm view | 65 k / 130 k | same | same | 36 / 72 | 13 MiB | yes |
+| 2 flow, window closed | 163 k / 327 k | 232 k / 465 k | 129 k / 258 k | 52 / 104 | 18 MiB | yes |
+| 2 WORST: flow and open window | 210 k / 421 k | 280 k / 559 k | not allowed; flow hidden: 141 k / 283 k | 52 / 104 | 18 MiB | triangles yes (P50: 9 k per frame under 430 k). Draws: OVER the target of 100, inside 140; only with the merges of Scene 2 |
+| 2 time-lapse | 141 k / 283 k | same | same | 52 / 104 | 18 MiB | yes |
+| 3 before the replay | 161 k / 323 k | 231 k / 461 k | 127 k / 254 k | 47 / 94 | 15 MiB | yes |
+| 3 replay | 155 k / 310 k | 199 k / 398 k | 133 k / 266 k | 47 / 94 | 15 MiB | yes |
+| 4 | 89 k / 178 k | same | same | 42 / 84 | 15 MiB | yes |
+| 5 | 50 k / 100 k | same | same | 36 / 72 | 3 MiB | yes |
 
-Where it does not fit, stated plainly:
+Stated plainly:
 
-1. Scene 1 and the worst case of Scene 2 fit only under R3's reading of the budget (300 k triangles per eye, a
-   hypothesis). Read per frame, both are over 500 k. The half-size population is the prepared fallback `[R3 rec 3]`.
-2. Scene 1 sits 5 k under R3's 300 k ceiling: there is no room for anything else in that view. If the cockpit or the
-   wall needs more, the middle red-cell tier shrinks first `[R3 Q2 2d]`.
-3. Scene 2's worst case is at the draw-call limit and needs the two merges named above.
-4. Texture memory cannot be checked: PERF_BUDGET has no limit. This document asks for at most about 24 MiB of resident
-   art textures per scene (hyp.) and never more than two full-view stills at once.
-5. All cell counts are SUBMITTED counts; cells outside the view still cost vertex work unless the tiers are split into
-   culled sectors `[R3 Q2 2d note 1]`.
-6. Full-screen passes: 0. Per-frame texture or buffer uploads asked for by the art: 0.
+1. Every state fits its tier's triangle ceiling ON PAPER. No frame time has been measured: whether any tier holds 72
+   or 90 Hz is decided by the sweep, not by this table.
+2. The picture the first draft described is P100. The default build shows HALF of every cell class and of the clot,
+   and the label says so (N about 580 in Scene 1, about 960 in Scenes 2-3). Experiment L-2 judges the P50 picture
+   first, and a P25 picture too.
+3. Scene 2 is over the draw-call target in every state and needs all the listed merges; it stays flagged.
+4. Textures: all art textures together are about 64 MiB resident (32 of them the four Scene 0 stills); with the UI
+   canvases, the label strip and the controller models the budget counts about 84 of its 96 MiB (PB E.4). The 96 MiB
+   is itself a guess: the memory limit of a browser tab on this headset is not published.
+5. All cell counts are SUBMITTED counts; nothing is culled inside an instanced mesh. Front and back lane groups are
+   only a reserve of the render engineer (render review, answer 10), and the back-hull variant of D.14 is not assumed.
+6. Programs asked for by this document, against the budget's list (PB E.3): the cell family 8; wall, lumen patch,
+   hero cap with morph targets, core, crystals with calcium, window, flap edge; LDL bead, mound, dark mass, fibrin,
+   far points; satin tools (hand-written, D.13: the budget lists the stent as a stock material - to be changed
+   there); overlay marks and the single-object hull. No "cut-away lid during the wipe" program is needed if the
+   window opens by a still swap (D.6).
+7. Full-screen passes: 0. Per-frame texture or buffer uploads asked for by the art: 0. Blended layers that can cover
+   the view: 0 from the art (the fog makes the fades); 1 if the render engineer uses the veil.
 
-## G. "No gore" rules
+## G. "No gore" rules (rev. 2026-12-03, science / cost review)
 
-The rupture and the clot are science, not horror (AGENTS.md comfort rules; `[R4 RC-15, RC-16]`).
+The rupture and the clot are science, not horror (AGENTS.md comfort rules; RC-15, RC-16).
 
 Never shown, in any scene, on any screen:
 
@@ -1024,130 +1559,164 @@ Never shown, in any scene, on any screen:
   cells in haze.
 - A bleeding wound: nothing red comes out of the wall. A puncture of skin, a cut, an operation, a needle.
 - The heart or its muscle as realistic flesh; tissue changing colour as if rotting; anything twitching or struggling.
+  The exposed core is pale yellow paste, never brown or dark (AB-05): a dark core at the tear would read as rot.
 - A burst, an explosion, fragments flying, anything that moves fast toward the face.
 - Fear lighting: no red alarm flashes, no flicker, no blackout, no dimming of the lamp for effect, no sudden cut.
+- A stopped heart: the monitor needle keeps one steady beat through the blockage `[F-164]`; in a calm state it is
+  drawn as paused, not as a flat line (D.14).
 
 Scene 3:
 
 - Announced on a still panel before it starts; the student may choose the diagram version (four still drawings in the
   same palette) and the teacher may skip the scene.
-- The tear is at least 3 m away, seen from the side, after a cue of at least 2 s, and unfolds over seconds
-  `[R4 RC-15]`.
+- The tear is at least 3 m away (7 to 9 m by A.3), seen from the side, after a cue of at least 2 s, and unfolds over
+  seconds (RC-15).
 - Materials are matte and mineral: paste, threads, pale lumps, dark mass. No wet highlight on anything red. "Geology,
   not butchery."
-- The palette is the four real colours of D.11 and nothing else; the darkest red stays above the 13/255 floor.
+- The palette is the real colours of D.11 and nothing else; the darkest red stays above the 13/255 floor.
 - The flow is hidden during the replay; only the clot grows, slowly; when the channel is blocked the picture is simply
   still. The quiet is short and is followed by an action of the student (S3-06).
-- The true-density moment of Scene 1 is the only time red fills the view: it is still, the student holds it and ends it
-  by letting go.
+
+Scene 1, the true-density step: in its shell forms it is the only time red fills the view. It is still, the student
+holds it and ends it by letting go; the first layer is pale cells, not a red wall. In its picture form red fills only
+a screen.
+
+The calm view is never red: the glass goes to the neutral Glass Calm (C.3).
 
 Heart muscle:
 
-- A flat diagram with hatching and a legend (D.12): supplied, without oxygen, dead, later scar. It changes only when the
-  student moves the clock. Greys and muted rose; no flesh texture.
-- The ending is shown honestly and calmly: saved muscle and a scar; he lives.
+- A flat diagram with patterns and a legend (D.12): gets blood; gets no oxygen, can still recover; dead muscle; scar
+  (later). It changes only when the student moves the clock. Greys and muted rose; no flesh texture; a wedge marked
+  as one part of the heart wall, never the whole heart.
+- The ending is shown honestly and calmly: saved muscle and, marked "Later", a scar; he lives. The line "In this story
+  the treatment works completely. In real life it does not always." belongs on the simplification pages `[F-127]`.
 
-Scene 4: the way into the body is a route line on a plain body outline; no skin, no puncture, no blood.
+Scene 4: the way into the body is a route line on a plain body outline `[F-160]`; no skin, no puncture, no blood.
 
-## H. Look-dev experiments needed before the vertical slice
+## H. Look-dev experiments needed before the vertical slice (rev. 2026-12-03, science / cost review)
 
-Proposed only; each needs the owner's choice (D-004) and runs behind a dev URL flag owned by qa-verifier. "Screenshots"
-= what `bash tools/shot.sh` can decide on the desktop; "headset" = what cannot be judged without the device. Priority
-order: L-1 to L-5 decide the first 60 seconds.
+Proposed only; each needs the owner's choice (D-004) and runs behind a dev URL flag owned by qa-verifier. "Desktop" =
+what `bash tools/shot.sh` captures can decide; "headset" = what cannot be closed without the Quest 3S. Captures are
+scaled to 18.3 pixels per degree (the eye-buffer hypothesis of PB C note 1; run M1 replaces it), not to the panel's
+20. The "condition" column is binding: it comes from the science review (section 5.3) or the render review, so that
+no experiment can settle on a false look. Priority: L-2, L-1, L-7 and L-4 decide the first 60 seconds.
 
-| # | Question | A and B | Judged from screenshots by | Needs the headset for |
-|---|---|---|---|---|
-| L-1 (= R1-a) | Do pale, translucent red cells whose redness comes with depth read as "blood", and can they be seen against the pale wall? | A: real-colour cell (RBC Thin / Thick, depth reddening). B: labelled red tint (RBC Tint). Three views each: one cell at 1.2 m against the haze; the same against the wall; the crowd at 3-8 m | Side by side with `[R1 A-02]` (shape) and the R1 colour key; measured lightness difference between cell and background in the capture; five people shown the capture without labels answer "what is this?"; if available one red-green colour-blind viewer | Pale on pale on the LCD; stereo |
-| L-2 (= R1-b, with E-R3-02) | Which thinning keeps the wall and three cell classes readable, what N goes on the label, and can the true-density shell be built without visible intersections? | A: tiers 250 / 1,200 / 4,000. B: half. C: even thinning out to 8 m. D: the still shell of E.3 | Share of the view covered by moving cells (mask count) against `[R4 RC-03]`; N computed from the counts; a reviewer finds wall, platelet and white cell in one capture | Frame time (E-R3-02); comfort of the flow (DC-R4-01) |
-| L-3 (= E-R3-05) | Do the four through-light terms make a cell look soft and lit from within rather than plastic? | Each term on and off; wrap 0.3 / 0.5 / 0.7 | Two reviewers answer yes or no to "closer to the reference board than the all-off render" | Cost of the terms; look in stereo |
-| L-4 (with E-R3-06) | Which haze sells depth and hides the tier borders without banding? | A: one dark-red fog colour. B: depth tint from Plasma Amber to Blood Haze with the stream side darker | Tier borders and wrap-around not findable in a capture; darkest pixel at or above 13/255; no visible steps in the gradient | Banding and black level on the LCD; cost |
-| L-5 (with E-R3-09) | Does the wall read as a wet living pavement, and is it too bright? | A: normal texture only. B: displaced near patch. Each at two wall brightnesses | Grazing views from eye heights 1.10 and 1.35 m; tile repeat not findable; side by side with `[R1 A-34]` for colour | Flatness in stereo within arm's reach; glare |
-| L-6 (= R1-d) | How much thicker than true must fibrin be drawn to survive the headset's resolution at 3-5 m? | True thickness; two labelled exaggerations (values chosen in the experiment) | Captures scaled to 20 pixels per degree: is a thread continuous? | Shimmer under 4x MSAA and foveation |
-| L-7 (= E-R3-04) | Are tier switches and the 12-triangle far disc invisible? | far disc / coarse lathe; deformers on / off | Frame-by-frame captures across a border | Pops in motion, in stereo |
-| L-8 (= R1-c) | Can a student sort three white-cell types with the slide card? | A: slide card beside the cell (D.3). B: nucleus revealed inside the 3D cell | Card legible at scan-plate distance at 20 pixels per degree | Two or three students try it |
-| L-9 (with E-R3-07) | Does yellow showing through a thin cap read as "thin, fragile", and how is the cut-away opened? | cap-thickness tint on / off; hashed-alpha wipe / swap under a dim | Side by side with `[R1 A-23, A-34]`; a reviewer points at the thin place without a label | Hashed alpha and alpha-to-coverage in the headset |
-| L-10 | Does the clot read in the right order (pale, threads, red) and not as a red blob? | A: instanced discs in front of a dark mass. B: dark mass alone with a packed-cell texture. Optional: the many-sided mosaic against `[R1 A-08]` | Three captures in order shown to a reviewer who names the stages | Cost of 3,000 thread segments |
-| L-11 | Cockpit: how much of the view, glass strips or none, where is the lamp? | sill height two values; strips on / off; lamp over the shoulder / centred | Share of the default view covered by cockpit (mask count) against `[R4 RC-04]`; panels unobstructed from both eye heights | DC-R4-01; reflections that distract |
-| L-12 | Does the lit wall clip, and is a tone curve needed? | `NoToneMapping` / one soft-shoulder curve | Share of pixels at or above 250/255 in the Scene 1 capture | Brightness comfort |
+| # | Question | Variants | Desktop decides, and the pass line | Headset needed for | Condition from the reviews |
+|---|---|---|---|---|---|
+| L-1 | Can a pale red cell whose redness comes with depth be seen and scanned, against the hazed wall (the usual background, A.3) and against the haze? | A: model-colour cell (RBC Thin / Thick, depth reddening). B: labelled red tint (RBC Tint). C: the pale cell with stronger rim shading. Each: one cell at 1.2 m; the crowd at 3-8 m against the rising wall; the same against haze | The pass line is LEGIBILITY: measured lightness difference between cell and background, and a reviewer can point at and follow single cells. It is NOT "five people say it is blood": recognition rewards the cliche of saturated red. One red-green colour-blind viewer if available | Pale on pale on the LCD; stereo | If B wins it ships only with the label of X-04 and the narration of `[F-008]`, and the true-density picture still shows pale cells in front |
+| L-2 | Does the default population still read as blood, with wall and three cell classes readable; and can the shell be built without visible intersections? | P50 FIRST, then P100, then P25 (a quarter); D: the reduced shell and the full shell of E.3; E: the picture form | Share of the view covered by moving cells against RC-03; N computed from the counts, never chosen; a reviewer finds wall, platelet and white cell in one P50 capture; no visible intersection in the shell. Extra pass line (SH-01): a reviewer who is shown the working view AND the true-density picture describes blood as crowded | Which tier runs (the sweep, M4); comfort of the flow (DC-R4-01) | This IS the budget's tier decision (`tier_min`, PB B.3). "Even thinning to 8 m" is no longer a variant: it cannot be bought (E.1) |
+| L-3 | Do the four through-light terms make a cell look soft and lit rather than plastic? | Each term on and off; wrap 0.3 / 0.5 / 0.7; and one capture with the lamp OFF | Two reviewers answer yes or no to "closer to the reference board than the all-off render". Lamp off: nothing biological is visible | Look in stereo; cost is inside sweep stage C3, no separate run | No emissive term on anything living: "lit from within" must not drift into glowing cells or glowing fat. The board is greyscale SEM and says nothing about light passing through |
+| L-4 | Which haze sells depth and hides birth and removal at 20 m without banding? | A: one red fog colour. B: tint by distance from the EYE, Plasma Amber (near, thin) to Blood Haze. Start at 3 / 5 / 8 m. NO variant with a term for the distance from the wall (AB-04) | Birth, removal and wrap-around not findable in a capture; NO pale band without red along the wall; the haze does not read as dark, venous or brown; darkest pixel at or above 13/255; no visible steps | Banding and black level on the LCD; cost bounded by C3 | The hand-over between meshes is NOT hidden by the haze (it is at 3-4.2 m): that is L-7 |
+| L-5 | Does the wall read as a wet living pavement, and is it too bright? | A: normal texture only. B: relief BAKED into the near patch. Pattern repeat 4 m / 8 m. Two wall brightnesses | Views from E and from 0.1 m above and below it; tile repeat not findable; cell borders sharp inside 3 m; side by side with `[R1 A-34]` for colour | Flatness in stereo within arm's reach; glare | Baked relief only: no per-frame formula or vertex texture fetch (render review 13) |
+| L-6 | Can a fibrin thread survive the headset's resolution at the 8 m where the clot stands, inside the science cap? | True thickness (2-4 mm); 1 cm; 2 cm (the cap: never as thick as a platelet); contrast of thread against mound and dark mass in two strengths | At 18.3 pixels per degree: is a thread a continuous line? | Shimmer under MSAA and foveation: cannot be seen in a capture | The width never exceeds 2 cm; if it is not legible, raise contrast or ask for a nearer stage, not a thicker thread (AB-17). The factor used goes to the label of X-08 |
+| L-7 | Is the hand-over from the full mesh to the medium mesh visible? It happens at 3-4.2 m in clear view, a disc about 45-55 pixels across (D.0 item 4) | Full window 6 m (3 slots) / 8 m (S1 G.2's variant); deformers on / off across the hand-over; the 12-triangle low disc against a coarse lathe at 8 m | Frame-by-frame captures across the hand-over: silhouette and shading step | Pops in motion and in stereo: DEVICE. The highest look risk of the scheme | Remedy is a longer full window paid for from the low mesh, never a cross-fade (render review 3) |
+| L-8 | Can a student sort three white-cell types with the slide card? | A (default): slide card at smear size beside the floating cell, one dye tint. B: nucleus made visible inside the floating ball | Card and cell legible in the read-out slot at 18.3 pixels per degree; does the pair fit the slot or need a figure page (D.3) | Two or three students try it | B may be tried only WITHOUT dye colours and with the label "nucleus made visible - model": a dyed nucleus inside a floating cell exists in no preparation |
+| L-9 | Does a thin cap read as thin, and how is the wall window opened? | Cap-thickness tint on / off; still swap under a world fade / moving clip with an alpha-to-coverage edge | Side by side with `[R1 A-23, A-34]`; for look-dev only, a reviewer points at the thin place without a label | Alpha-to-coverage in the XR framebuffer (E-R3-07) | The lesson never asks a student to find the thin place by its colour, and no caption states "yellow = thin" `[F-095]`. No hashed alpha on a large surface |
+| L-10 | Does the clot read in the right order (pale, threads, red) and not as a red blob? | On the P50 clot form first. A: instanced discs in front of a dark mass. B: dark mass alone with a packed-cell texture | Three captures in order shown to a reviewer who names the stages; threads visible in and round the red part; mesh openings smaller than a red cell `[F-108, F-110]` | Cost is covered by the sweep (triangles) | Three-sided threads. The many-sided mosaic only under FACTS ruling 4 (EXTRA, off) |
+| L-11 | Cockpit: does it cover 25% of the view with nothing above -25 degrees ahead, and where is the lamp? | Shoulder height two values; glass strips on / off; lamp over the shoulder / centred; back hull on / off (render review 6) | Mask count of the default view from E: cockpit at least 25%, the whole lower edge and both lower corners (RC-04); every zone of the UI shell unobstructed | DC-R4-01; reflections that distract | The back hull changes the population layout: only with the flow note and xr-interaction-engineer |
+| L-12 | Does the lit wall clip, and is a soft shoulder needed? | Identity times exposure / one soft-shoulder curve, both inside `CustomToneMapping` | Share of pixels at or above 250/255 in the Scene 1 capture | Brightness comfort | A desktop decision; the operator is on from boot either way (render review 12) |
+| L-13 (new) | Can pale platelets and pale white cells be FOUND against the pale wall without any tint? | A: as specified. B: stronger rim and wrap. C: a tint | Lightness difference and a reviewer's search time in a P50 capture without highlights | Pale on pale on the LCD | Asked for by the science review. If only C passes, the tint ships with "Coloured for clarity" `[F-025]` and Platelet Grey / Leuko Pearl change class to TINT |
 
-## I. Asset and licence table
+Device runs the art needs before the vertical slice, in the render review's order: M1 (`?xrinfo=1`: the eye-buffer
+size replaces 18.3 pixels per degree), M4 (the sweep: the tier and the form of S1-07), then L-7, L-6, L-9, L-5, L-1 on
+a slice build.
+
+## I. Asset and licence table (rev. 2026-12-03)
 
 Everything visual is procedural code and textures generated at load (Q-21). This document asks for NO downloaded asset.
 
 | Item | Source | Licence | Size / format | Use | Status |
 |---|---|---|---|---|---|
 | All meshes, materials, textures of parts D-F | this project's code (`src/bio/*`, after GATE 1) | project | generated at load | everything | not built |
-| Reference images `[R1 A-01]` to `[R1 A-34]` | URLs in R1 "Assets and licences" | per row; see D.0 | links only | boards and side-by-side sheets | nothing copied into the repository. If the owner agrees, only public-domain and CC BY rows (A-02, A-05, A-34 first) may be reproduced under `docs/art/boards/` with credit |
+| Placement table of the true-density shell (1,302 cells x 7 numbers) | computed offline by this project's code from a seed, shipped as data | project | 36 kB | E.3, all three forms | not built |
+| Still pictures: four Scene 0 dial pictures, the S1-07 picture, the strut inset | rendered at boot to the canvas by the render module from scenes this document's code builds | project | 4 x 2,048 x 1,024; 1,024 x 512; 1,024 x 512 | Scenes 0, 1, 4 | not built |
+| Reference images `[R1 A-01]` to `[R1 A-34]` | URLs in R1 "Assets and licences" | per row; see D.0 | links only | boards and side-by-side sheets | none looked at; nothing copied into the repository. If the owner agrees, only public-domain and CC BY rows (A-02, A-05, A-34 first) may be reproduced under `docs/art/boards/` with credit |
 | three.js r165 example shaders (subsurface approximation) | already installed | MIT | JS | reference to adapt for the through-light terms `[R3 CL-22]` | dependency already present |
-| OPTIONAL: an anatomical heart model for the Scene 0 lobby | none identified | would have to be CC0 with a licence row | - | only if the procedural plaster model of D.12 fails review | not requested; realism-researcher would have to find and licence-check it |
+| OPTIONAL: an anatomical heart model for the Scene 0 lobby | none identified | would have to be CC0 with a licence row | - | only if the procedural plaster model of D.12 fails review | not requested |
 
-Not this document's assets: the Cyrillic font (Q-06) and the controller models (PERF_BUDGET).
+Not this document's assets: the Cyrillic font (Q-06) and the controller models (the render review asks for merged
+models or a simple procedural handle; xr-interaction-engineer decides).
 
 Missing reference images (for realism-researcher; none blocks GATE 1): a stained blood smear with the three white-cell
-types; a coronary angiogram; an openly licensed en-face SEM of arterial endothelium; an openly licensed SEM of
-activated platelets and of a monocyte and a neutrophil; a real-colour picture of a ruptured plaque or a coronary clot
-(R1 Q10 lists the same gaps).
+types (also needed for the FACTS row of amendment A-11); a coronary angiogram; an openly licensed en-face SEM of
+arterial endothelium; an openly licensed SEM of activated platelets and of a monocyte and a neutrophil; a real-colour
+picture of a ruptured plaque or a coronary clot.
 
-## J. Open questions for the reviewers
+## J. Reviews received, and what is still open (rev. 2026-12-03)
 
-For biomedical-content-expert (science; a veto applies):
+The first draft ended with 14 questions to the science reviewer, 14 to the render engineer and 4 to the lesson side.
+All were answered on 2026-12-03; the answers are applied in the sheets. This part records where, and what remains.
 
-1. Red-cell dimple: 0.31 (the model shape) or 0.55 (measured in plasma) `[R1 CL-02]`? The mesh parameter waits for the
-   FACTS row.
-2. Single red-cell colour: the pale palette rests on two old textbooks and arithmetic for light shining THROUGH a cell
-   `[R1 CL-09, CL-11]`. Is "pale apricot, redder with depth" acceptable as REAL-WEAK without a label? Is reddening by
-   distance an acceptable stand-in for reddening by overlap? Wording of the tint label if the fallback is taken.
-3. Stain mode as a "slide card" (the cell flattened and dyed beside the floating cell) instead of a nucleus appearing
-   inside the floating cell: acceptable? Should the card be drawn wider than the floating cell, as on a real slide
-   `[R1 CL-19, CL-20]`?
-4. Thinning label: the drawn thinning differs by distance (about 1 in 47, 175, 810 `[R3 Q2 2d]`). One number, the
-   near number with "fewer further away", or even thinning to 8 m?
-5. Platelets: about 340 in view against about 280 by ratio (near-wall excess, Q-15) - approved with the label? Spike
-   number and length, and the size of the activated ball, are art estimates `[R1 Open questions]`: acceptable?
-   Leaving out the flat "fried egg" stage?
-6. Wall section: tints for muscle and outer layer, a dark elastic line after a stain convention, proportions known only
-   for old arteries `[R1 CL-28]`. Acceptable under "tinted for clarity"? Is there a source for a younger wall?
-7. Weakly sourced looks that the plaque needs: foam-cell size (F-084), crystal size, calcium colour ("white to cream"
-   is from memory in R1), core colour (ochre to brown), whether old blood in the core is shown.
-8. Yellow showing through a thin cap: the picture implies "yellow = thin cap", which R1 could not confirm in a full
-   text `[R1 CL-40]`. May the picture show it if no caption states it as a rule?
-9. Heartbeat: `[R5 L2]` wants wall, light and flow to breathe with the pulse; Q-14 and R4 want steady flow near the
-   seat. This document keeps wall and lamp steady and leaves the pulse to sound and a gauge. Is a wall that never
-   pulses an acceptable omission for the "what we simplified" card?
-10. Coin stacks of red cells in the stagnant blood behind the clot `[R1 CL-06]`: include (needs a FACTS row) or leave
-    out?
-11. Contracted clot with many-sided red cells (Q-11): approve or drop; the look rests on abstracts `[R1 CL-43]`.
-12. LDL: the enlargement factor and its label; gold colour; shown sinking through the lining without the vesicles of
-    F-071 - acceptable?
-13. Monocyte entry: drawn passing at a seam BETWEEN two lining cells. No source read in R1 or R2 states the route:
-    this is an unsourced art choice and needs a ruling or a source.
-14. Declared-light sentence (B.1), the erosion card (D.10), the hatching legend of the heart diagram (D.12): wording.
+### J.1 Where each answer went
 
-For quest-render-engineer (cost; decides renderer settings):
+| From | Answer | Applied in |
+|---|---|---|
+| Science 1 | Dimple ratio 0.55; volume check 94 +/- 14 | D.1 |
+| Science 2 | Pale red cell as a MODEL from `[F-008]`, peach / pink side, no label on four conditions | C.1 note 1, B.4, D.1 |
+| Science 3 | Slide card approved, at smear size; one dye tint until a row exists | C.2, D.3 |
+| Science 4 | Thinning label: near N with "fewer farther away"; N from the flow note's formula | B.5 X-02, D.1, E.1 |
+| Science 5 | 272 platelets, not 340; activated ball about 2.4 micrometres; flat stage may be left out | D.2 |
+| Science 6 | Tints under "layers tinted"; elastic line a drawing convention; cut at an honest scale | C.1, D.6 |
+| Science 7 | Foam cell 2-4 red-cell widths; crystals in a spread of sizes; calcium pale; core yellow; no old blood | C.1, D.8, D.9 |
+| Science 8 | Yellow through a thin cap may be shown, never stated or used as a rule | D.9, L-9 |
+| Science 9 | A wall that does not pulse is the truth at this slow motion; `[R5 L2]` rejected | B.2, D.5, B.5 X-13 |
+| Science 10, 11 | No coin stacks; contracted clot an EXTRA, off, "Later (time not known)" | D.11, B.5 X-14 |
+| Science 12, 13 | LDL factor about 50, through the body of a cell; monocyte at a seam `[F-158]` | D.7, D.8 |
+| Science 14 | Wording of the lamp line, the erosion card, the hatching legend | B.1, D.10, D.12 |
+| Render 1, 2 | Per frame binds; three tiers, P50 default; one multiplier; draws 100 target / 140 ceiling | D.0, F, F.7 |
+| Render 3 | 96 MiB resident, 24 per scene (Scene 0: 40), no side above 2,048 | F, F.7 |
+| Render 4, 5 | Fog and tone-mapping chunks owned by the render module; 8 cell programs of 40 | B.2, B.3, D.0 |
+| Render 6 | Alpha-to-coverage for flap and wipe edge; no hashed alpha on large surfaces | B.2, D.6, D.10 |
+| Render 7 | True-density shell reduced, ordered, wall off, offline layout; else the picture | E.3 |
+| Render 8, 9 | Wall relief baked at load; two morph targets; growth by `count` | D.5, D.9, D.10, D.11 |
+| Render 10, 11 | No sector culling assumed; foveation 0.5 / 0 | F.7, B.3 |
+| Render 12, 13, 14 | Stills at boot on the canvas; analytic reflection for metal; render order | F, D.13, D.0 |
+| Lesson 1-4 (SCENES I.4) | Strip is a shell zone; rod without text; no shutters; ringed dot at a fixed place | D.14, E.2, B.2, D.12, F |
 
-1. Unit of the triangle budget. At 300 k per eye Scene 1 (295 k) and Scene 2's worst case (278 k) fit; at 500 k per
-   frame they do not (F.7). Which is it, and is the half-size table the default until E-R3-02?
-2. Draw calls: Scene 2 is at 48-51 per eye. Is "about 100 per frame" firm?
-3. A texture-memory ceiling. This document assumes about 24 MiB of art textures per scene, uncompressed.
-4. The fog patch (radial distance, depth tint, stream-side term) and `CustomToneMapping`: both must be set before the
-   first compile `[R3 rec 14]`. Who owns the chunk, and is one soft-shoulder curve acceptable?
-5. One hand-written shader family for all cells `[R3 Q5 route 2]`: target number of programs, and the warm-up list.
-6. Alpha-to-coverage or hashed alpha for the cut-away wipe, the frayed flap edge and shutter edges (E-R3-07).
-7. The true-density shell: about 165 k static triangles at 0.75-1.1 m covering the forward view, instances ordered
-   front to back. Is the fill cost acceptable for a few seconds?
-8. Wall: a displaced near patch of about 13 k triangles; height from a formula or from a vertex-stage texture fetch?
-   Anisotropy 2-4.
-9. Three morph targets on the hero cap `[R3 CL-30]`; birth-time growth for 3,000 fibrin segments.
-10. Sector culling of the cell tiers against `frustumCulled = false` `[R3 Q2 2d note 1]`.
-11. Foveation is 1.0 in the shell renderer: do pale cells and the wall pattern shimmer in the periphery (E-R3-08)?
-12. Stills made before the session (Scene 0 dial pictures, the strut inset): when are they rendered, and by whom?
-13. Satin metal without an environment map (stent, wire): is the lamp plus the hemisphere fill enough, or is one tiny
-    static reflection texture allowed?
-14. The render order of `[R3 rec 9]` (cockpit, near, middle, far, wall last) is compatible with every sheet here.
+### J.2 Still open
 
-For lesson-designer and xr-interaction-engineer (shared composition of `src/scenes/*` and the cockpit):
+For the owners of `docs/agent/UI_RULES.md` (everything tagged OPEN-UI; that file was under revision while this was
+written, and only its design eye, its shell radius and "nothing to read on the sill or console" were taken as binding):
 
-1. The raised sill and the label strip along it (D.14) against panel placement and the audit `ui-unobstructed`.
-2. The scale rod (`Cockpit_ScaleRod`) and the console rule as extra label hooks.
-3. Shutters as the calm view: a large near surface that closes within a second - comfortable?
-4. The Scene 0 anchor through the fade (the dot that becomes the hanging cell).
+1. The zone bounds used in A.3 and D.14 (world window, caption, strip, control bar, slots, monitor zone, the -25
+   degrees of UI-43). If they move, the stage distances of Scenes 2 and 3 (7 to 11 m) and the sill move with them.
+2. May the shoulders of the sill rise to about -10 degrees outside the forward 60 degrees? Without them the cockpit
+   covers about 22% of the view, under the 25% of RC-04 (D.14; LD-26).
+3. Label strip canvas: 2,048 x 256 with mipmaps (render review 10) against 1,280 x 128 without (UI-38).
+4. The colour of the opaque glass in the calm view: this document proposes a neutral Glass Calm, not the red haze.
+5. UI-07's fade of a cell between 1.0 and 0.75 m of the live head, for opaque cells (D.0 item 10).
+6. Where a 40-degree picture (S1-07 picture form) and a slide card at smear size stand: figure page or slot (D.3, E.3).
+7. How the closed hull meets the tracked floor for a standing student (A.3 item 1).
+8. The stage of Scenes 2 and 3 is 7 to 11 m away, because nearer wall lies behind the caption, the strip and the
+   control bar (A.3 item 4). There a fibrin thread at the science cap of 2 cm and an LDL bead are under 3 pixels and
+   a platelet is 9 (D.7, D.11, L-6). A nearer stage needs a wall target below the world window, or a lower caption in
+   those steps: a decision of the zone owners with lesson-designer.
+
+For `biomedical-content-expert` (FACTS; rows this document waits for):
+
+1. Stain colours of a blood smear (amendment A-11): until then one dye tint (C.2).
+2. The part of the heart the lesson's artery feeds (A-22): until then no territory is drawn (D.12).
+3. The time over which a scar forms (A-12): until then "Later".
+4. A claim with a source for "fat-laden cells stay in the wall" (A-15); the number behind "each dot stands for very
+   many" (A-18).
+5. Rows or simplification entries for the new register lines X-15 to X-22 and the lamp (A-18; SCENES need FN-51).
+6. No row exists for: calcium colour, fibrin colour, stent build, catheter size (`[OPEN-3]`, `[OPEN-4]`). They stay
+   pale, unnamed and unnumbered.
+7. This revision itself: the redrawn Picture 2 (D.6, D.9), the four-state diagram (D.12), Glass Calm and Core Paste
+   (C) have not been seen by the reviewer.
+
+For `quest-render-engineer` (PERF_BUDGET):
+
+1. D.2 clot term: 88.4 k at P100 with three-sided threads (was 100.4 k); the common part no longer has shutters.
+2. E.3 program list: wire and stent are a hand-written satin material, not a stock one; the "cut-away lid during the
+   wipe" program is needed only if the window opens by a wipe.
+3. The back hull (open point 5 there) is an L-11 variant, not adopted.
+4. The fog as the means of the world fade and the calm view (B.2 "The glass"): acceptable, or the veil?
+
+For the human reviewers named by the science review (its section 8):
+
+- Biology teacher: is a view with 1 red cell in 580 (or 960, or 2,000) still a lesson about blood, given the fixed
+  true-density step and the label; the label load after X-15 to X-22; the slide card beside the floating cell.
+- Physician: colour of one red cell, of platelets and of white cells in life; stain colours; the core colour and the
+  calm picture of the tear; the cut through the stented artery; the muscle diagram and its animal data; the territory
+  of the artery; scar timing; whether foam cells "stay".
