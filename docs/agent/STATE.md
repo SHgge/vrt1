@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 14:35 +0800 | HEAD at update: a140c24 (+ this commit) | Branch: dev
+Updated: 2026-12-03 14:41 +0800 | HEAD at update: 09930f1 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -13,7 +13,8 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
   docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md. It edits no other file.
 - biomedical-content-expert: applies R9 (fact-checked; 103 confirmed on two official pages) and the sound fact needs
   FN-A1..A4 to docs/content/FACTS.md, then R8 (fact-checked 459cf68: guideline terms) to docs/content/GLOSSARY.md.
-- lesson-designer (Wave C): reviews docs/agent/UI_RULES.md (DONE, 130 rules) -> docs/reviews/lesson-2026-12-03-UI_RULES.md, and revises docs/lesson/SCENES.md.
+- xr-interaction-engineer (Wave C): applies docs/reviews/lesson-2026-12-03-UI_RULES.md (26 findings, 5 kept conflicts),
+  PERF_BUDGET E.5 and the S1 comfort table to docs/agent/UI_RULES.md. SCENES.md is REVISED (09930f1; 24:00 of 28:00).
 - quest-render-engineer (second one) on T-003 step 2: fixes the 3 major + 8 minor defects of docs/reviews/qa-2026-12-03-T-003.md
   in src/dev/*, webpack.config.cjs, tools/device-report.sh, tools/cdp-shot.js, tools/shot.sh; appends evidence to the task file.
 

@@ -62,8 +62,10 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
       biomedical review - commit: see `docs(research): S1`
 - [x] 8 Main session: deploy.yml `cancel-in-progress: false` (the action versions v3 + v4 are a supported pair: no bump);
       DELIVERY step 7 corrected (CNAME file is ignored with an Actions deployment) — commit: see `fix(delivery)`
-- [ ] 9 Wave C reviews (biomedical on art bible + sim note; render engineer on art bible cost; qa-verifier: every SCRIPT number
-      has a FACTS row, every term a GLOSSARY row) — commit: <hash>
+- [ ] 9 Wave C reviews. DONE: render cost of ART_BIBLE (929e3e6); lesson review of UI_RULES + SCENES revised (09930f1).
+      RUNNING: UI_RULES revision (xr-interaction-engineer); science review of ART_BIBLE + S1 (biomedical, review only).
+      TODO: artist applies both reviews to ART_BIBLE; sim engineer applies the science review to S1; science review of
+      SCENES with SCRIPT; qa-verifier: every SCRIPT number has a FACTS row, every term a GLOSSARY row — commit: <hash>
 - [ ] 10 CONCEPT.md section 2 corrected from the expert's list; AGENTS.md comfort lines 114-116 and CONCEPT lines 78-79, 107, 121 brought in line with UI_RULES part J (fade only, no vignette, calm view, no remote teacher control), recorded as a decision for the owner; BACKLOG / DECISIONS synced; GATE 1 summary; STOP — commit: <hash>
 
 ## Evidence
