@@ -121,6 +121,24 @@ has expired and this agent's fetch tool forces HTTPS, so the pages were read thr
 raw file, so every code below is "as returned by the tool on 2026-12-03"; a by-eye check of the page images is still owed
 (Open questions).
 
+Fact-check 2026-12-03 (independent): the by-eye check is DONE. The page images of the assessment book were read through
+the image proxy `https://images.weserv.nl/?url=ebook.eec.mn/books/118/files/mobile/<N>.jpg` (N = printed page + 2), and
+the biology pages of the 2019 programme itself through
+`https://images.weserv.nl/?url=online.pubhtml5.com/lkvkp/uxck/files/large/<N>.webp&output=jpg` (N = printed page + 1;
+biology objectives on printed pp. 70-72). Every code and wording in the three tables below matches the assessment book
+character by character. The two official documents differ in three lines:
+
+| Code | 2019 programme (order А/492), printed pp. 70-71 | 2021 assessment book, printed pp. 27 and 32 |
+|---|---|---|
+| Б7.2д | «... зүрх судасны байрлал, гадаад бүтцийг ялган таних» (no comma between «зүрх» and «судасны») | «... зүрх, судасны байрлал, гадаад бүтцийг ялган таних» |
+| Б7.2ж | «... микроскопоор харж, цусны эсүүдийн хэлбэр, онцлог, үүргийг ялган таних» | «... микроскопоор харж эсүүдийн хэлбэр, онцлог, үүргийг ялган таних» |
+| Б8.2ж | «Артери, вен, хялгасан судас нь гүйцэтгэх үүрэгтэйгээ зохилдсон болохыг ялган таних» | «Артери, вен, хялгасан судасны бүтэц нь гүйцэтгэх үүрэгтэйгээ зохицсон болохыг ялган таних» |
+
+Б7.2е, Б8.2е, Б8.2з and all six grade IX lines (Б9.2з, и, к, л, н, о) are identical in both documents. A teacher sheet
+that quotes Б7.2д, Б7.2ж or Б8.2ж must say which document it follows; the programme (the legal text) is the safer choice.
+The unit heading in the programme for all three grades is «Амьд биеийн бүтэц, амьдралын үйл ажиллагаа» (Б7.2, Б8.2,
+Б9.2); the assessment book prints «Хүний биеийн бүтэц, амьдралын үйл ажиллагаа» over its grade VIII and IX tables.
+
 Grade VII (assessment book printed p. 27, HTML page29), unit «Амьд биеийн бүтэц, амьдралын үйл ажиллагаа»:
 
 | Code | Mongolian wording as printed | English gloss |
@@ -129,8 +147,9 @@ Grade VII (assessment book printed p. 27, HTML page29), unit «Амьд биеи
 | Б7.2е | «Хүний зүрх цусыг шахдаг, судас нь цусыг дамжуулдаг болохыг зүрх, судасны цохилт тоолох туршилтаар тодорхойлох» | Show by counting heartbeat and pulse that the heart pumps blood and the vessels carry it |
 | Б7.2ж | «Цусны эсийн зураг болон байнгын бэлдмэлийг микроскопоор харж эсүүдийн хэлбэр, онцлог, үүргийг ялган таних» | View pictures and permanent slides of blood cells under the microscope; identify their shape, features and function |
 
-Grade VIII (printed p. 32, HTML page34), unit «Хүний биеийн тогтолцооны загвар бүтэц, амьдралын үйл ажиллагаа»
-(the criteria section on printed p. 34 titles the same unit «Хүний биеийн бүтэц, амьдралын үйл ажиллагаа»):
+Grade VIII (printed p. 32, HTML page34), unit «Хүний биеийн бүтэц, амьдралын үйл ажиллагаа»
+(corrected by fact-check 2026-12-03: was «Хүний биеийн тогтолцооны загвар бүтэц, амьдралын үйл ажиллагаа» - a text-layer
+artefact; the page image of p. 32 prints «Хүний биеийн бүтэц, амьдралын үйл ажиллагаа», the same as p. 34):
 
 | Code | Mongolian wording as printed | English gloss |
 |---|---|---|
@@ -138,7 +157,8 @@ Grade VIII (printed p. 32, HTML page34), unit «Хүний биеийн тогт
 | Б8.2ж | «Артери, вен, хялгасан судасны бүтэц нь гүйцэтгэх үүрэгтэйгээ зохицсон болохыг ялган таних» | Recognise that the structure of arteries, veins and capillaries is adapted to their function |
 | Б8.2з | «Хүний цусны их, бага эргэлтийг загварчлан тайлбарлах» | Model and explain the systemic and pulmonary circulation |
 
-Grade VIII outcome (printed p. 34): «зүрх судасны бүтцийн онцлогийг гүйцэтгэх үүрэгтэй нь холбон дүрсэлж» ... «цусны их бага
+Grade VIII outcome (printed p. 34; fact-check 2026-12-03: also printed under the objectives table on p. 32, read by
+eye; the criteria and levels on pp. 35-36 quoted below were NOT re-read by the fact-checker): «зүрх судасны бүтцийн онцлогийг гүйцэтгэх үүрэгтэй нь холбон дүрсэлж» ... «цусны их бага
 эргэлтийн энгийн загвар бүтээж чаддаг болно». Criteria and levels (printed pp. 35-36): А «Зүрхний бүтэц, судасны төрлийг
 ялган таньж, үүргийг тодорхойлдог» (level I «Зүрхний ховдол, тосгуур, хавхалга болон артери, вен, хялгасан судсыг ялган
 таньдаг»; level III «... судасны ханын зузаан, уян хатан чанарыг үүрэгтэй нь холбон тайлбарладаг»; level IV «... артери, вен,
@@ -160,7 +180,9 @@ Grade IX (printed p. 41, HTML page43), unit «Хүний биеийн бүтэц
 | Б9.2о | «Глюкагон ба инсулин нь цусанд агуулагдах глюкозын хэмжээг зохицуулахад оролцдог болохыг учирлан тайлбарлах» | Glucagon and insulin regulate blood glucose |
 
 Grade IX outcome (printed p. 44, HTML page46): «Сурагч цусны найрлага, цусны эсүүдийн үүргийг тодорхойлж, зүрхний мөчлөгт
-үйл явцыг тайлбарлаж чаддаг болно». Criteria and levels (printed p. 45, HTML page47; level numbers inferred from column order):
+үйл явцыг тайлбарлаж чаддаг болно». Criteria and levels (printed pp. 44-45, HTML page46-47; corrected by fact-check
+2026-12-03: was "level numbers inferred from column order" - the header «Гүйцэтгэлийн түвшин I / II / III / IV» is printed
+on p. 44, and the table below matches the page images character by character):
 
 | Criterion | Level I | Level II | Level III | Level IV |
 |---|---|---|---|---|
@@ -182,11 +204,20 @@ Final answer for Q2:
   There is no coded objective on stroke, on treatment (catheter, stent) or on calling an ambulance in the biology programme;
   stroke and first aid belong to the separate subject «Эрүүл мэнд» (Health), whose programme codes were NOT read.
 - Evidence, cross-check with the 2019 learning guide (D3; flipbook pages 1-50 only): the guide uses the same code scheme
-  (it lists Б8.2а-л, Б8.3а-и, Б8.4а-б for grade VIII) and its columns are «Код / Суралцахуйн зорилт / Сурах үйл ажиллагаа /
-  Хэрэглэгдэхүүн / Багшийн санамж». Grade VII teacher note: «Зүрхний дотоод бүтцийг дараагийн ангид судлах тул нарийвчлан
+  (it lists Б8.2а-л, Б8.3а-и, Б8.4а-б for grade VIII) and its table has THREE columns, «Суралцахуйн зорилт /
+  Суралцахуйн үйл ажиллагаа / Хэрэглэгдэхүүн»; the code stands inside the objective cell, teacher notes are paragraphs
+  headed «Багшийн анхаарах зүйл:» inside the activity column, and each chapter opens with a term list headed
+  «Бүлгийн нэр томьёо:» (corrected by fact-check 2026-12-03: was "its columns are «Код / Суралцахуйн зорилт / Сурах үйл
+  ажиллагаа / Хэрэглэгдэхүүн / Багшийн санамж»" - guide page images 10-12 read by eye, CL-31). Grade VII teacher note: «Зүрхний дотоод бүтцийг дараагийн ангид судлах тул нарийвчлан
   задлах шаардлагагүй.» Grade VIII: dissect an animal heart, and «Артерийн судсаар өндөр даралт бүхий цус, венийн судсаар
   бага даралттай цус урсдаг болохыг» ... Grade IX (first lines only): key terms «зүрхний булчинлаг хана, зүрхний тасалгаа,
   хавхлага, зүрхний титэм судас». The guide's rows for Б9.2и and Б9.2к were not retrievable.
+  Fact-check 2026-12-03: the grade IX term list could NOT be reproduced. In the text layer returned to the fact-checker
+  the only term list with the coronary artery is the one of chapter Б8.2 (grade VIII): «зүрх, артери, венийн ба хялгасан
+  судас, цусны их бага эргэлт, зүрхний артерийн титэм судас, ...», with the grade VIII note «Зүрхний артерийн титэм
+  судасны үүрэг бол зүрхний булчингуудыг хүчилтөрөгчөөр хангах явдал»; grade IX appears only as the objective line Б9.2и
+  in the overview. Treat "grade IX key terms" as unverified; what is supported is that the coronary artery and its
+  function are already named in the GRADE VIII guide (tool-read text, not a page image).
 - When in the year (inference, medium-low confidence): no official yearly plan with dates was found. Two indirect signs:
   (a) the grade 9 textbook order is 2.1 cell size and meiosis, 2.2 nutrition, 2.3 aerobic respiration, 2.4.1 heart function
   (p. 43), 2.4.2 coronary disease (p. 52), 2.4.3 blood transport (p. 57), then regulation, skin, blood glucose, plants -
@@ -531,7 +562,7 @@ returned by the fetch tool (quotations, not the raw file); SUM = search-result s
 | CL-28 | A 2023 University of Bristol policy report recommends that sensitive grief education use "generalised discussions rather than personal experiences" and allow bereaved pupils to opt out; about 1 in 29 UK school-age children has lost a parent or sibling | https://www.bristol.ac.uk/policybristol/policy-briefings/grief-education-schools/ (TOOL) | Confirmed (HTML page, text returned by the fetch tool 2026-12-03): PolicyBristol Policy Report 85, April 2023, "Let's talk about death: All children in England should receive grief education at school"; "Sensitive grief education centres on generalised discussions rather than personal experiences", "allows bereaved pupils to opt out"; "Approximately 1 in 29 school-age children has been bereaved of a parent or sibling" (the page attributes the figure to the Childhood Bereavement Network). It is UK guidance on grief education, used here by analogy; it is not Mongolian and not about heart disease lessons |
 | CL-29 | The headset maker allows own accounts from age 13 (may vary by country), parent-managed accounts for ages 10-12, and no use under 10 | https://www.meta.com/quest/parent-info/ (TOOL) | Confirmed (HTML page, text returned by the fetch tool 2026-12-03): "Users aged 13+ (ages may differ by country) can use Meta Quest through our Meta accounts"; "A parent or guardian must create and manage a Meta account for a child between the ages of 10 and 12"; "children under 10 cannot use Meta Quest 2 and 3". Precision: the under-10 sentence names "Meta Quest 2 and 3"; the 3S is not named on the line quoted. Whether Mongolia has a different age was not found |
 | CL-30 | The 2026-2027 school year has four terms under order А/211 of 8 July 2026, with the third term starting on 18 January 2027 | news items https://ikon.mn/n/3q01 , https://ikon.mn/n/3p7a (SUM - not opened) | |
-| CL-31 | The 2019 learning guide for biology (grades VI-IX) uses the columns «Код / Суралцахуйн зорилт / Сурах үйл ажиллагаа / Хэрэглэгдэхүүн / Багшийн санамж» and lists «зүрхний титэм судас» among the grade IX key terms | https://pubhtml5.com/duxm/glhv/basic/ (TOOL, via reader proxy; pages 1-50 only) | |
+| CL-31 | The 2019 learning guide for biology (grades VI-IX) uses the columns «Код / Суралцахуйн зорилт / Сурах үйл ажиллагаа / Хэрэглэгдэхүүн / Багшийн санамж» and lists «зүрхний титэм судас» among the grade IX key terms | https://pubhtml5.com/duxm/glhv/basic/ (TOOL, via reader proxy; pages 1-50 only) | Refuted in both parts (2026-12-03). (1) Columns: guide page images 10, 11, 12 read by eye (route `https://images.weserv.nl/?url=online.pubhtml5.com/duxm/glhv/files/large/<N>.webp&output=jpg`): the table header is three columns, «Суралцахуйн зорилт / Суралцахуйн үйл ажиллагаа / Хэрэглэгдэхүүн»; there is no «Код» column (the code, e.g. «Б6.2а.», opens the objective cell) and no «Багшийн санамж» column (teacher notes are headed «Багшийн анхаарах зүйл:» inside the activity column); term lists are headed «Бүлгийн нэр томьёо:». (2) Key terms: in the text layer (reader proxy) the list that contains the coronary artery is the chapter Б8.2 list, grade VIII, and the wording is «зүрхний артерийн титэм судас»; a grade IX key-term list with «зүрхний титэм судас» was not found (tool-read, not by eye). Q2 and Q6 corrected. The claim does not carry any recommendation: Б9.2и itself is confirmed by two official documents (CL-06) |
 | CL-32 | Biology has 66 lesson hours a year in each of grades 7-9 (33 in grade 6) | sibling report `../VRbioMicroscopeDev/docs/research/R6-curriculum-fit.md` citing https://cdn.greensoft.mn/uploads/users/2649/files/Curriculum/EBS/Suuri.pdf (NOT opened by this agent; this agent's flipbook extraction disagreed - see Q1) | Confirmed - the conflict is settled by the page image of the study plan (flipbook image 6, printed p. 5, read by eye 2026-12-03). Row «Биологи»: VI 33, VII 66, VIII 66, IX 66, total 231 (same for «Физик» and «Хими»); «Эрүүл мэнд» 33 in every grade (total 132); weekly load 29 / 35 / 35 / 35 lessons. 66 hours over 33 weeks = 2 biology lessons a week in grades 7-9. The "33 33 33 33" of the investigation was a garbled text layer (it is the row of another subject) |
 
 ## Proposed experiments

@@ -1,14 +1,14 @@
-# R2 Haemodynamics numbers for a mid-size coronary artery   Status: investigated
+# R2 Haemodynamics numbers for a mid-size coronary artery   Status: fact-checked
 
-Date: 2026-12-03   Agent: realism-researcher (investigation session)   Fact-check: pending (a different agent)   Domain review: pending (biomedical-content-expert)
+Date: 2026-12-03   Agent: realism-researcher (investigation session)   Fact-check: realism-researcher (independent), 2026-12-03   Domain review: pending (biomedical-content-expert)
 
 Progress marker (write-ahead; a continuing agent reads this first):
 Q1 [x]  Q2 [x]  Q3 [x]  Q4 [x]  Q5 [x]  Q6 [x]  Q7 [x]  Q8 [x]  Q9 [x]  Q10 [x]  Q11 [x]  Q12 [x]
 Claims table [x] (52 claims, verdict column left empty for the independent fact-check)  Numbers table [x]
 Self-attack (REFUTE) [x] (log in the Appendix)  Summary and recommendations [x]
-Independent fact-check [in progress, started 2026-12-03]: verdicts are written into the claims table as they are reached;
-a claim with an empty verdict cell has not been checked yet. Calculations: Appendix D. Status stays `investigated` until
-every claim has a verdict.
+Independent fact-check [x] 2026-12-03: all 52 claims have a verdict; four claims were added (CL-53 to CL-56). Result and
+the list of numbers that must not go on screen: "Review notes". Calculations: Appendix D. Access routes: Appendix C.
+Text changed by the fact-check is marked "corrected by fact-check 2026-12-03".
 
 Reading note: most sources were read as PubMed abstracts (the PubMed and PMC web pages returned a browser check to the
 fetch tool, so the same records were retrieved through the NCBI E-utilities interface); some were read only as search-result
@@ -37,17 +37,24 @@ The independent fact-check should prioritise the claims marked "ext".
 - Verify item 1 is confirmed with a qualifier: LEFT coronary flow is mainly diastolic (systolic flow about a fifth of
   diastolic); the right coronary is much more even. Put the lesson in the LAD.
 - Verify item 2 must be re-worded: culprit plaques look mild on angiograms taken months or years earlier, but they are large
-  (hidden by outward remodelling) and usually severely narrowed by the time of the infarction.
-- Three things in the concept are true only in microvessels and would be false as drawn in a 3 mm artery: a visible
-  cell-free plasma layer, platelets gathered along the wall (margination), and white cells rolling on a healthy artery wall.
+  (hidden by outward remodelling) and usually narrowed by more than half the diameter (on average about two thirds) by the
+  time of the infarction. (corrected by fact-check 2026-12-03: was "usually severely narrowed"; two of the three sources
+  report area, not diameter, stenosis - CL-46.)
+- Two things in the concept are true only in microvessels and would be false as drawn in a 3 mm artery: a visible
+  cell-free plasma layer, and white cells rolling on a healthy artery wall. The third, platelets gathered along the wall
+  (margination), is true in a weak form only: in 3 mm tubes platelets are 1.5-2 times more concentrated in the outer
+  20-50 micrometres and the centre keeps 93-97% of its platelets (CL-53). (corrected by fact-check 2026-12-03: was "Three
+  things ... true only in microvessels", with margination listed as unmeasured above 0.2 mm.)
 - A clot does not block a coronary artery in 60 seconds: lag of a minute or more, about 15-20 minutes to occlusion in a
   laboratory stenosis, hours to days in patients. Muscle death starts after about 20 minutes and spreads over 3-6 hours.
 - At 20,000x the right slow-motion factor depends on where the student looks: about 1,000x near the wall, about 10,000x in
   mid-stream. At either factor one heartbeat lasts 14 minutes to 2.4 hours, so a heartbeat cannot honestly drive followable
   cells. Red cells must be thinned (true sight distance in blood is about 12 cm at this scale) and the thinning labelled.
 - Confidence: high for anatomy, flow, shear and blood counts (primary measurements); medium for time scales of thrombosis
-  (animal and in-vitro data); low and explicitly extrapolated for the cell-free layer and margination in a large artery.
-  All of it awaits the independent fact-check and biomedical review.
+  (animal and in-vitro data); medium for near-wall platelet excess in an artery-size tube (measured in vitro, CL-53); low
+  and explicitly extrapolated for a cell-free gap at the wall of a living coronary artery.
+  Independent fact-check done 2026-12-03 (48 confirmed, 2 refuted in part, 2 unverifiable; see Review notes); biomedical
+  review still pending. (corrected by fact-check 2026-12-03: was "low ... for the cell-free layer and margination".)
 
 ## Recommendations
 
@@ -57,14 +64,14 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
 |---|---|---|---|---|---|---|
 | 1 | Set the lesson in the proximal-mid LAD, 3.0 mm, and state "the LEFT coronary artery fills mainly while the heart relaxes" (not "coronary arteries") | H | L | L | H | Q1, Q2; CL-01, CL-05 to CL-08, CL-11 |
 | 2 | Replace the fixed "time 10,000x slower" with a time dial or beat scrubber (Q11 options A/B): 1,000x near the wall, 10,000x mid-stream, and print what one heartbeat lasts at that factor | H | M | M (more UI) | M (arithmetic H, followability assumption A1 unverified) | Q11; CL-12, CL-14, CL-49 |
-| 3 | Do not draw a clear plasma band, wall-hugging platelets, or rolling white cells in the healthy 3 mm artery; show red cells filling the lumen, platelets and white cells mixed in at true ratios, and at most a 2-6 cm red-cell-poor gap at the wall labelled "extrapolated from small vessels" | H | L | M (removes a planned teaching hook: "platelets seen at the wall in Scene 1") | M | Q6, Q7, Q8; CL-24 to CL-32 |
+| 3 | Do not draw a clear plasma band or rolling white cells in the healthy 3 mm artery. Show red cells filling the lumen right up to the wall, 10-30% scarcer in the outer 0.4-1 m of scene (20-50 micrometres); platelets and white cells mixed in at true ratios everywhere, with platelets 1.2-1.5 times denser in that outer zone, labelled "measured in artery-size tubes"; at most a 2-6 cm flickering gap directly at the wall labelled "extrapolated from small vessels". (corrected by fact-check 2026-12-03: was "do not draw ... wall-hugging platelets", which removed the Scene 1 hook; a mild platelet excess is measured, CL-53.) | H | L | L (the teaching hook "platelets are a little denser at the wall" stays, in a weaker and true form) | M | Q6, Q7, Q8; CL-24 to CL-29, CL-31, CL-32, CL-53 (not CL-30: Unverifiable) |
 | 4 | Label cell density: draw 1 of every N red cells (N about 20 for 2,000 instances in a 5 x 5 x 2.5 m region), keep the 700 : 36 : 1 ratio among drawn cells, and represent the rest by red haze; consider a short "true density" moment | H | L | L | H (arithmetic), M (pedagogy) | Q5; CL-21 to CL-23 |
 | 5 | Re-word the mild-stenosis statement as proposed in Q10 part B and show outward remodelling in Scene 2 (lumen preserved until the plaque fills about 40% of the wall-bounded area) | H | L | L | H | Q10; CL-36, CL-40, CL-45 to CL-48 |
 | 6 | Re-label Scene 3 as a compressed replay with the real spans (milliseconds for a platelet, minutes for the clot, hours to days in patients); start the "muscle lost" counter only after about 20 minutes of occlusion and run it over hours | H | M | L | M | Q9; CL-37 to CL-42 |
-| 7 | Show rolling monocytes only over the plaque (activated endothelium), at 5-50 micrometres/s, which is watchable in real time at this magnification; say that plaque macrophages also multiply inside the plaque | M | L | L | M (mouse data) | Q8; CL-31 to CL-33 |
+| 7 | Show rolling monocytes only over the plaque (activated endothelium), at 5-50 micrometres/s, which is watchable in real time at this magnification; say that plaque macrophages also multiply inside the plaque | M | L | L | L-M (rolling on lesions is shown in mice with perfused cell lines; the speeds are venule measurements, mostly granulocytes - corrected by fact-check 2026-12-03: was "M (mouse data)") | Q8; CL-31 to CL-33 |
 | 8 | Use the two shear stories separately: low, oscillating shear where plaques start (outer wall of a branch, inner wall of a curve); very high shear in a narrowed throat where platelets are caught through von Willebrand factor | M | L | L | H | Q3, Q4, Q10; CL-15 to CL-20, CL-38, CL-50 |
 | 9 | Give Scene 4 its own magnification and label (wire 0.36 mm, catheter 2 mm, stent about 3 x 18 mm at 11-12 atm for 15-30 s; TIMI grade 3 as the goal) | M | L | L | M (manufacturer-grade sources) | Q12; CL-51, CL-52 |
-| 10 | Before any number reaches a student, close the "ext" claims and the Open questions that the script uses (total coronary flow, reserve threshold, fibrin timing, current guideline targets) | M | M | L | - | Open questions |
+| 10 | Before any number reaches a student, close the "ext" claims and the Open questions that the script uses (total coronary flow, reserve threshold, fibrin timing, current guideline targets). Fact-check 2026-12-03: all "ext" claims now have a verdict; the reserve threshold is closed with human data (CL-54) and the onset of cell death with a readable abstract (CL-41); still open: total coronary flow, fibrin timing, the guideline text itself. Keep the 12 numbers listed in "Review notes" off the screen until then | M | M | L | - | Open questions; Review notes |
 
 ## Decisions needed from the owner
 
@@ -73,18 +80,26 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
 - D-b Time presentation (Q11): Option A time dial (recommended), Option B beat scrubber (can be combined with A), or Option C
   one fixed 10,000x with a corrected label. This also decides whether "heartbeat audio pushes the flow" stays: at a followable
   time scale it cannot be literally true.
-- D-c What to do with the three microvessel-only behaviours (cell-free layer, margination, rolling on healthy wall):
-  (1) remove them from the 3 mm artery (recommended), or (2) keep them and add a short labelled side-trip into an arteriole
-  or venule (20-50 micrometres) where they are real and measured - scientifically attractive, costs one more scene state.
-  The Scene 3 prediction question "Which cell arrives first? (platelets, seen at the wall in Scene 1)" must be re-grounded
-  either way.
+- D-c What to do with the near-wall behaviours (cell-free layer, margination, rolling on healthy wall).
+  (corrected by fact-check 2026-12-03: was "three microvessel-only behaviours ... (1) remove them from the 3 mm artery
+  (recommended)". Margination is not microvessel-only: a mild near-wall platelet excess is measured in 3 mm tubes, CL-53.)
+  Options now: (1) recommended - remove the clear plasma band and the rolling on healthy wall, and KEEP a mild, labelled
+  platelet excess near the wall (1.2-1.5 times, outer 0.4-1 m of scene) together with a 10-30% thinning of red cells
+  there; (2) as (1), plus a short labelled side-trip into an arteriole or venule (20-50 micrometres), where the plasma
+  layer, strong margination and rolling are all real and measured - scientifically attractive, costs one more scene
+  state; (3) remove all three (the investigating agent's original recommendation; now stricter than the evidence requires).
+  The Scene 3 prediction question "Which cell arrives first? (platelets, seen at the wall in Scene 1)" can keep its
+  grounding under (1) and (2) if Scene 1 says "platelets are everywhere, and a little denser at the wall".
 - D-d Cell density: accept a labelled thinning (1 of N red cells shown) and decide whether to include the "true density"
   moment (a wall of red cells 12 cm in front of the cockpit).
 - D-e Scene 3 name and clock: keep the title "The 60 seconds" as a labelled replay, or rename it (for example "From crack to
   clot"); accept that the muscle counter starts after about 20 minutes and runs for hours.
-- D-f The mild-stenosis sentence: accept the re-wording in Q10 part B (subject to biomedical review).
+- D-f The mild-stenosis sentence: accept the re-wording in Q10 part B (subject to biomedical review). The fact-check
+  (2026-12-03) supports it with two adjustments, already written into Q10 part B.
 - D-g Whether a second research pass (full texts through a library login the owner may have, or a physician reviewer) should
-  close the Open questions before Wave B locks FACTS.
+  close the Open questions before Wave B locks FACTS. Narrowed by the fact-check (2026-12-03): what still needs a full
+  text or a physician is listed under "Review notes" (Gould 1974, Dodge 1992, Aarts 1988, the 2025 ACC/AHA guideline
+  text, fibrin timing, treatment-time goals valid in Mongolia).
 
 ## Findings per question
 
@@ -98,10 +113,10 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
 |---|---|---|
 | Left main | 4.5 +/- 0.5 | Dodge 1992 (men, normal hearts) |
 | Proximal LAD | 3.7 +/- 0.4 | Dodge 1992 |
-| Mid LAD | 2.67 +/- 0.49 (one QCA series); 2.3-2.5 in another | Nepal QCA series (pointer-grade; see note) |
+| Mid LAD | 2.67 +/- 0.49 (one QCA series, 100 normal angiograms) | Sharma 2023, JIOM Nepal 45(3):31-35, full text read (corrected by fact-check 2026-12-03: was "2.67 +/- 0.49 (one QCA series); 2.3-2.5 in another", the second series had no source; the first is now confirmed in full text) |
 | Distal LAD | 1.9 +/- 0.4 | Dodge 1992 |
-| Proximal RCA | 3.9 +/- 0.6 (right-dominant), 2.8 +/- 0.5 (left-dominant) | Dodge 1992 |
-| Proximal LCx | 3.4 +/- 0.5 (right-dominant), 4.2 +/- 0.6 (left-dominant) | Dodge 1992 |
+| Proximal RCA | 3.9 +/- 0.6 (right-dominant), 2.8 +/- 0.5 (left-dominant) - the pairing with dominance is inferred, not stated in the abstract (fact-check 2026-12-03: Unverifiable, CL-02) | Dodge 1992 |
+| Proximal LCx | 3.4 +/- 0.5 (right-dominant), 4.2 +/- 0.6 (left-dominant) - same caveat | Dodge 1992 |
 | Women versus men | about 9% smaller in women | Dodge 1992 |
 
 - Evidence: Dodge et al. measured 96 points in 32 segments on 83 arteriograms chosen from 9,160 studies (60 men and 10 women
@@ -169,6 +184,10 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
   - Share of LAD flow volume delivered in diastole: about 80-90% (derived: with Marcus' means, cycle mean 0.985 ml/s =
     0.30 s + 1.38 (1 - s) gives systolic time fraction s = 0.37 and diastolic share 1.38 x 0.63 / 0.985 = 0.89; the usual
     teaching figure is "about 75%", for which no primary source was opened). Use "about three quarters or more" on screen.
+    Fact-check 2026-12-03: arithmetic reproduced (Appendix D.1); a textbook-grade review read in full gives "about 80%" of
+    left-ventricular flow in diastole and says right-ventricular coronary flow is not significantly reduced during
+    contraction (Goodwill 2017, Compr Physiol, PMC5966026; CL-55). "About 80%" may be used on screen for the LEFT
+    coronary artery.
   - Total coronary flow at rest: the commonly taught figure is about 225-250 ml/min, 4-5% of cardiac output. Not verified in
     a primary source in this session (textbook pages were not reachable); the two-artery sum from Marcus (LAD 59 + RCA 38
     ml/min, circumflex not measured) is consistent with a total of roughly 150-250 ml/min. See Open questions.
@@ -221,7 +240,7 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
     0.003 / 0.0035 = 306. Range for D 2.5-4 mm and the velocity range of Q2: about 60-250 (mean), 200-450 (peak).
     Laminar pipe flow becomes turbulent above roughly 2,000, so a healthy coronary artery is an order of magnitude below it.
   - Womersley number alpha = (D/2) x sqrt(2 pi f x density / viscosity) = 0.0015 x sqrt(2 pi x 1.17 x 1050 / 0.0035) = 2.2
-    (2.1 at 60/min, 2.6 at 100/min). For alpha at or below 1 the pulsatile profile is indistinguishable from a parabola; for
+    (2.1 at 60/min, 2.7 at 100/min - corrected by fact-check 2026-12-03: was 2.6; the value is 2.66). For alpha at or below 1 the pulsatile profile is indistinguishable from a parabola; for
     alpha of 10 or more (aorta) it is a flat "plug". At 2-3 the profile stays near-parabolic through the beat, slightly
     flattened and slightly lagging the pressure. For a real-time kinematic model a parabola whose amplitude follows the Q2
     waveform is an honest approximation.
@@ -230,7 +249,9 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
   - Entrance length for steady laminar flow, standard pipe-flow estimate L = 0.06 x Re x D = 0.06 x 125 x 3 mm = 23 mm (about
     7 diameters). Major coronary branches are closer together than that, so the profile is repeatedly reset: just after a
     branch it is blunter than a parabola with thinner boundary layers. (Formula from general fluid mechanics; no coronary-
-    specific primary source opened - see Open questions.)
+    specific primary source opened - see Open questions.) Fact-check 2026-12-03: the branch spacing now has a source -
+    proximal and mid LAD segments (ostium to first diagonal, first to second diagonal) measure 17.9 +/- 6.1 and 18.3 +/-
+    6.8 mm on normal angiograms (CL-56), shorter than the 23 mm entrance length.
   - Curvature: coronary arteries curve over the heart surface, which drives a pair of counter-rotating secondary (Dean)
     vortices and shifts the fastest fluid toward the outer wall of the curve. Dean number = Re x sqrt(D / 2Rc); no measured
     coronary Dean number was found in this session.
@@ -278,7 +299,7 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
 | Atheroprone ("low") | below 4 dyn/cm^2 (0.4 Pa) | Malek 1999 |
 | Low WSS segments in patients: plaque area and necrotic-core progression, constrictive remodelling | categories low / intermediate / high (cut-offs differ between studies; commonly low = below 1 Pa) | Samady 2011; Stone PH 2012 |
 | High WSS segments: necrotic core and calcium grow, fibrous tissue regresses (a more rupture-prone make-up) | - | Samady 2011 |
-| High WSS at the upstream part of a lesion predicts later infarction | hazard ratio 1.234 per unit, p = 0.002 (441 patients, 3 years) | Kumar 2018 |
+| High WSS at the upstream part of a lesion predicts later infarction | hazard ratio 1.234 per unit, p = 0.002 (29 infarction patients matched to 29 controls, drawn from 441 patients followed for 3 years - corrected by fact-check 2026-12-03: was "(441 patients, 3 years)") | Kumar 2018 |
 | Throat of a severe stenosis (idealised, 75% diameter or more, CFD) | wall shear rate above 250,000 per second (about 9,500 dyn/cm^2 = 950 Pa); 425,000 per second at 98% | Bark and Ku 2010 |
 
 - Evidence: see table. Doriot's mean (0.68 Pa) is, in the authors' words as summarised, half the level predicted by optimality (Murray-type) arguments, which is
@@ -333,7 +354,9 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
   - Red cells: 7.07 x 5.0 million = 35 million (range 30-44 million).
   - Platelets: 7.07 x 250,000 = 1.8 million (range 1.1-2.8 million; 3.2 million at 450,000).
   - White cells: 7.07 x 7,000 = 49,500 (range 32,000-78,000): about 27,000 neutrophils, 15,000 lymphocytes, 2,500 monocytes,
-    1,200 eosinophils, 400 basophils.
+    1,200 eosinophils, 400 basophils. (Fact-check 2026-12-03: these five add up to 46,100 because the "typical"
+    percentages sum to 93.25%; for code, renormalise - for example 59 / 32 / 5.5 / 2.7 / 0.8% - or carry an explicit
+    "other / band forms" remainder.)
   - Check: 5.0 million per microlitre x 90 fl = 0.45, the haematocrit.
 - Mean centre-to-centre distance = (volume per cell)^(1/3) (derived):
   - Red cells: 1 mm^3 / 5.0 million = 200 cubic micrometres per cell, spacing 5.8 micrometres (11.7 cm at 20,000x, for discs
@@ -372,6 +395,13 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
   drawn along the wall of a 3 mm artery, visible from the middle of the vessel, would be FALSE. What is honest at 20,000x is
   much smaller: within a few micrometres of the wall (4-10 cm at that magnification, less than one red-cell diameter of
   15-16 cm) red cells are scarcer, and that gap flickers. It must be labelled as extrapolated from small vessels.
+- Corrected by fact-check 2026-12-03 (was: "In a 3 mm artery nobody has measured it (not found)"): a truly cell-FREE
+  layer has indeed not been found measured above 0.2 mm, but red-cell DEPLETION near the wall has been measured in
+  artery-size tubes. In 3 mm tubes perfused with whole pig blood, blood drawn from the outer 20-50 micrometres had a
+  haematocrit of 0.68-0.90 of the bulk value (Xu and Wootton 2004, CL-53), and with red-cell ghosts in tube flow the local
+  haematocrit falls steadily from the axis to the wall (Aarts 1988). So the honest picture has two parts: (a) measured in
+  tubes - red cells 10-30% scarcer in the outer 20-50 micrometres (0.4-1 m of scene); (b) extrapolated from
+  microvessels - a flickering gap of 1-3 micrometres (2-6 cm) directly at the wall. Neither is a clear plasma band.
 - Evidence:
   - Measured width: in rat cremaster arterioles of 10-50 micrometres inner diameter the mean cell-free layer width increased
     from 0.8 to 3.1 micrometres with vessel size, and it fluctuates in time by 30-70% of its mean; the widths on opposite
@@ -408,14 +438,24 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
 - Correction to the concept: "Red cells concentrate in the centre of the stream ... a thin cell-free plasma layer forms next to
   the wall" describes arterioles. For the coronary artery write: "Red cells fill the whole artery; only in the last few
   thousandths of a millimetre next to the wall are they slightly scarcer."
+  (Fact-check 2026-12-03: with CL-53 the wording can be "Red cells fill the whole artery; in the last few hundredths of a
+  millimetre next to the wall they are somewhat scarcer" - 20-50 micrometres is 0.02-0.05 mm. For biomedical review.)
 
 ### Q7 Platelet and leukocyte margination
 
-- Answer, stated plainly: margination of platelets (a several-fold excess next to the wall) is real and measured, but only
-  in vessels and tubes 15-220 micrometres wide. In a 3 mm artery it has not been measured (not found); the physics says the
-  redistribution across the whole lumen cannot develop in the available length, and one recent model predicts a uniform
-  platelet distribution above 2 mm. The lesson may say that red cells keep knocking platelets sideways so platelets reach the
-  wall quickly; it should NOT show a coronary artery with platelets visibly gathered along the wall and absent from the centre.
+- Answer, corrected by fact-check 2026-12-03 (was: "real and measured, but only in vessels and tubes 15-220 micrometres
+  wide. In a 3 mm artery it has not been measured (not found) ... one recent model predicts a uniform platelet
+  distribution above 2 mm" - Refuted): margination of platelets is strong (a several-fold excess next to the wall) in
+  vessels and tubes 15-220 micrometres wide, and it has ALSO been measured, in a weaker form, in artery-size tubes. In
+  3 mm tubes perfused with whole pig blood the platelet concentration in the outer 20-50 micrometres was 1.2-2.5 times
+  the bulk value: about 2 times after 50 cm of straight tube, about 1.5 times after 10 cm, under steady and under
+  pulsatile flow (Xu and Wootton 2004, which verifies earlier laser-Doppler work in 3 mm tubes at 500 per second -
+  probably Aarts 1988; CL-53).
+  What the physics rules out is only the complete redistribution across the lumen: the centre of a 3 mm artery keeps
+  93-97% of its platelets (Appendix D.9). In a living coronary artery (short, curved, branching every 2 cm or so) the
+  excess has never been measured; the 10 cm tube value (1.5 times) is the upper end of what is honest to show.
+  The lesson may say that red cells keep knocking platelets sideways so that platelets are a little denser near the wall
+  and reach an injury quickly; it should NOT show platelets gathered along the wall and absent from the centre.
 - Mechanism (documented): deformable red cells migrate away from the wall; their collisions and tumbling make platelets
   random-walk sideways far faster than Brownian motion; platelets that reach the red-cell-depleted layer at the wall are not
   knocked back out, so they accumulate there. The process is diffusion-like ("shear-induced" or "RBC-enhanced" diffusion):
@@ -430,9 +470,17 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
 | Glass channels, 2.38 micrometre beads as platelet stand-ins | 50 and 100 micrometres | haematocrit 15-45%, wall shear rate 1,630 per second | near-wall excess more than 5 times the central concentration, in a zone 5-8 micrometres thick; needs more than 7% red cells and, at 15% haematocrit, 430 per second or more | Tilles and Eckstein 1987 |
 | Channels and tubes | 50 micrometre channels, 200 micrometre tubes | haematocrit above 10%, wall shear rate above 400 per second | substantial near-wall excess | Eckstein 1987 |
 | Tube, 2.5 micrometre beads | 219 micrometres, 40-50 cm long | haematocrit 0, 15, 40%; 250-1,220 per second | near-wall excess with red cells present, strongest at 40% | Yeh and Eckstein 1994 |
-| Tubes, real platelets with red-cell ghosts, laser-Doppler | small tubes (diameter not in the abstract) | - | platelets concentrated near the wall, red cells in the centre; wall concentration rises with haematocrit and shear rate | Aarts 1988 |
+| Tubes, real platelets with red-cell ghosts, laser-Doppler | probably a 3 mm tube with 50 cm development length: Xu and Wootton's abstract describes the "published laser Doppler" ghost-cell measurements it set out to verify in these terms without naming the paper, and the fact-checker identifies them with Aarts 1988 by method; shear range 240-1,200 per second as quoted by Mehrabadi 2016. Aarts' own abstract gives no diameter; its full text was not reachable - corrected by fact-check 2026-12-03: was "small tubes (diameter not in the abstract)" | - | platelets concentrated near the wall, red cells in the centre; wall concentration rises with haematocrit and shear rate | Aarts 1988 |
+| Artery-size tubes, whole pig blood (EDTA), near-wall sampling of the outer 20 or 50 micrometres (row added by fact-check 2026-12-03) | 3 mm (diameter read in Mehrabadi 2016), 10 and 50 cm long | normal arterial wall shear rate (the abstract names 500 per second for the earlier work it verifies); steady and pulsatile (63.8 beats/min) | near-wall platelet concentration 1.21-2.48 times bulk (about 2 times at 50 cm, about 1.5 times at 10 cm); near-wall haematocrit 0.68-0.90 of bulk; pulsatility and sample thickness made no significant difference | Xu and Wootton 2004 |
+| Square channels (row added by fact-check 2026-12-03; figure as quoted in the Mehrabadi 2016 full text, original not opened) | 100 micrometres, 2.5 mm from the inlet | haematocrit 40% | near-wall excess 7-9 times | Zhao, Kameneva, Antaki 2007 |
 | Platelet size and orientation in vivo | arterioles | - | diameter 3.15 +/- 0.72 micrometres (rabbit), aligned parallel to the wall | Teirlinck 1984 |
 
+- Fact-check note 2026-12-03 on the three bullets below: the scaling-law argument is right for COMPLETE redistribution
+  (with the paper's own anchor - about 25 mm to level off in a 40 micrometre channel, read from its Fig. 5a - the 3 mm
+  figure is of the order of 10 km, not 27 m; Appendix D.9), but the same paper reports the measured near-wall excess in
+  3 mm tubes, so the law must not be read as "no excess". The conference abstract (second bullet) could not be read and
+  is Unverifiable (CL-30). The "residual local effect" (third bullet) is no longer "plausible, unverified": it is
+  measured in tubes (CL-53) and unmeasured only in vivo.
 - Does it hold in a large artery? Evidence against a strong effect:
   - Scaling law (direct numerical simulation plus theory): the channel length needed for margination to develop grows with
     the CUBE of the channel height and does not depend on shear rate (Mehrabadi, Ku and Aidun 2016). Derived consequence: from
@@ -464,11 +512,15 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
   - Revisiting the relevance of platelet margination in arteries: a computational investigation. APS Division of Fluid Dynamics meeting 2024, abstract T06.2. https://archive.aps.org/dfd/2024/t06/2 (search-result extract; conference abstract)
   - Goldsmith HL, Spain S. Margination of leukocytes in blood flow through small tubes. Microvasc Res 1984. https://pubmed.ncbi.nlm.nih.gov/6708830/
 - Claim type: documented for small vessels; "weak or absent in a 3 mm artery" is an inference from a documented scaling law
-  plus one opinion-grade abstract.
+  plus one opinion-grade abstract. (Fact-check 2026-12-03: "weak" is now documented by tube measurement, CL-53; "absent"
+  is refuted for tubes and untested in vivo.)
 - Correction to the concept: replace "Platelets ... are pushed to the wall by the red cells (margination), so they reach an
   injury first" with a two-part statement: (1) "Red cells jostle the small platelets sideways, so platelets keep being thrown
   against the wall" (true at any size; this is the enhanced-diffusion part); (2) "In the smallest vessels this piles platelets
-  up along the wall" (true, measured, but outside this lesson's artery). Why platelets "arrive first" at a rupture is then
+  up along the wall" (true, measured, but outside this lesson's artery).
+  Corrected by fact-check 2026-12-03 (was: part (2) "outside this lesson's artery"): add (3) "In an artery of this size
+  platelets are found everywhere in the stream, and somewhat more of them (up to about one and a half times) close to the
+  wall" - measured in artery-size tubes, not in a living coronary artery; for biomedical review. Why platelets "arrive first" at a rupture is then
   mostly Q9: they are the only cells that can grab von Willebrand factor at high shear, and there are 36 of them for every
   white cell.
 
@@ -489,7 +541,7 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
 | Slow rolling on cytokine-activated endothelium (E-selectin) | 3-7 micrometres/s (about 5) | mouse cremaster venules after TNF-alpha | Kunkel 1996 |
 | Rolling cells as a share of white-cell flux | falls from 30% to 5% as wall shear rate rises from 50 to 800 per second | rat mesenteric venules | Firrell and Lipowsky 1989 |
 | Rolling velocity proportional to blood velocity up to about 1 mm/s, then plateaus | - | venules 30-200 micrometres, hamster and mouse | Atherton and Born 1973 |
-| Rolling and attachment of mononuclear cells on early lesions | present in ApoE-deficient mice on a Western diet, at low shear near the carotid bifurcation; absent in normal mice; depends on P-selectin, stabilised by VCAM-1 | perfused mouse carotid arteries | Ramos 1999 |
+| Rolling and attachment of mononuclear cells on early lesions | present in ApoE-deficient mice AND in wild-type C57BL/6 mice after 4-5 weeks of Western diet, in the low-shear zone near the carotid bifurcation; absent in chow-fed wild-type mice; depends on P-selectin, stabilised by VCAM-1; the cells were perfused monocytic cell lines (human U937, mouse P388D1); no rolling speed in the abstract (corrected by fact-check 2026-12-03: was "present in ApoE-deficient mice ...; absent in normal mice") | isolated perfused mouse carotid arteries | Ramos 1999 |
 | Capture on arterial wall and on atherosclerotic lesions | observed by intravital microscopy; secondary capture (cell on cell) is 20-50% of all capture | mouse arteries and aorta | Eriksson 2001 |
 | Monocytes found in the aorta 5 days after transfer of labelled cells | 87 +/- 22 (normal mouse) vs 223 +/- 3 (ApoE-deficient, 10 weeks) and up to 648 +/- 81 (50 weeks, high-cholesterol diet) cells per aorta | mouse | Swirski 2006 |
 | Macrophage turnover inside established plaque | complete within about 4 weeks; in established lesions maintained mainly by local proliferation, not by new monocytes | mouse | Robbins 2013 |
@@ -532,19 +584,19 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
 | Stepwise growth by healed ruptures | healed ruptures in 61% of 142 hearts (sudden coronary death); narrowing grows with the number of healed layers; healed disruption in 16% of plaques below 20% stenosis, 19% of those at 21-50% and 73% of those at 51% or more | autopsy | Burke 2001; Mann 1999 |
 | Lumen preserved by outward remodelling | lumen area does not shrink until the plaque fills about 40% of the area inside the internal elastic lamina | autopsy, 136 hearts | Glagov 1987 |
 | Capture of a single platelet on exposed collagen / von Willebrand factor at very high shear | milliseconds (exposure times under 2 ms; bonds must form in microseconds) | in vitro stenosis; CFD | Para 2011; Bark and Ku 2010 |
-| Platelet adhesion mechanism by shear rate | below 600-900 per second direct arrest on fibrinogen works; above about 6,000 per second only GPIb on von Willebrand factor can tether platelets, which then arrest via activated integrin | flow chamber | Savage 1996 |
+| Platelet adhesion mechanism by shear rate | direct arrest on fibrinogen is fully efficient only below 600-900 per second; above that, platelets must first be tethered by GPIb on von Willebrand factor, a bond that keeps working even beyond 6,000 per second, and then arrest via activated integrin (corrected by fact-check 2026-12-03: was "above about 6,000 per second only GPIb on von Willebrand factor can tether platelets" - the abstract puts the change at 600-900 per second and names 6,000 only as a rate the bond still withstands) | flow chamber | Savage 1996 |
 | Lag before platelets pile up | no accumulation in the first minute; shorter at higher shear | in vitro stenosis | Bark 2012 |
-| First visible platelet accumulation after a laser injury of a small arteriole | about 30 s | mouse intravital microscopy (search extract, paper not opened) | Cho, Furie et al. (see sources) |
+| First visible platelet accumulation after a laser injury of a small arteriole | about 30 s (fact-check 2026-12-03: not checked against any source text - Unverifiable, not a numbered claim; do not show) | mouse intravital microscopy (search extract, paper not opened) | Cho, Furie et al. (see sources) |
 | Significant thrombus volume | after 7.6 +/- 3.6 min of flow | 1.5 mm collagen-coated stenosis, pig blood, lightly heparinised | Para 2011 |
 | Total occlusion | 17 +/- 2.6 min (n = 6) | same model | Para 2011 |
 | Fastest thrombus growth | at a wall shear rate of about 6,000 per second; 2-4 times faster than at normal arterial shear (below 400 per second) | in vitro stenosis | Bark 2012 |
-| Fibrin formation | simultaneous with platelet accumulation, not a later separate stage; tissue factor first at the wall-thrombus interface, later inside the thrombus | mouse intravital microscopy; review | Falati 2002; Furie and Furie (review) |
+| Fibrin formation | simultaneous with platelet accumulation, not a later separate stage; tissue factor first at the wall-thrombus interface, later inside the thrombus (fact-check 2026-12-03: the Falati abstract confirms the tissue-factor sequence and that platelets, tissue factor and fibrin were imaged in one growing thrombus; it does NOT state that fibrin and platelets appear simultaneously - that part is Unverifiable at abstract level) | mouse intravital microscopy; review | Falati 2002; Furie and Furie (review) |
 | Age of the thrombus aspirated from patients within 6 h of symptom onset | fresh (under 1 day) in 49%; 1-5 days old in 35%; over 5 days in 9%; mixed 7% (199 thrombi) | human, primary PCI | Rittersma 2005 |
 | Angiogram 3 +/- 3 days before infarction | culprit site already narrowed over 50% in 95% (mean 71 +/- 12%), irregular in 60-70% | human, 20 patients | Ojio 2000 |
-| Start of irreversible heart-muscle injury after complete occlusion | about 20 min of severe ischaemia (inner layer first) | dog; reviews | Jennings 1960; review (see sources) |
+| Start of irreversible heart-muscle injury after complete occlusion | about 20 min of severe ischaemia (inner layer first); fact-check 2026-12-03: confirmed as "still reversible after 15 min; the wavefront of cell death begins at 15 to 20 minutes and continues for 3 to 6 hours" | dog; reviews | Jennings 1960 (no abstract, not read); Reimer, Jennings and Tatum 1983, Am J Cardiol, https://pubmed.ncbi.nlm.nih.gov/6869259/ (abstract read) |
 | Wavefront of necrosis, share of the wall (transmural extent) dead | 38 +/- 4% at 40 min, 57 +/- 7% at 3 h, 71 +/- 7% at 6 h, 85 +/- 2% at 24 h; the authors conclude that salvageable outer-layer muscle remains for at least 3 and perhaps 6 hours | dog, circumflex occlusion then reperfusion | Reimer 1977 |
 | Cost of delay | each 30 min of delay raises 1-year mortality by a relative 7.5% (RR 1.075, 95% CI 1.008-1.15) | 1,791 patients, primary angioplasty | De Luca 2004 |
-| System targets | first medical contact to device (balloon) 90 min or less; 120 min or less when the patient must be transferred; fibrinolysis within 30 min of arrival if PCI cannot be reached in time | ACCF/AHA 2013 STEMI guideline (as summarised by the AHA; guideline text not opened) | O'Gara 2013 |
+| System targets | first medical contact to device (balloon) 90 min or less; 120 min or less when the patient must be transferred; fibrinolysis within 30 min of arrival if PCI cannot be reached in time. Fact-check 2026-12-03: 90 and 120 min are still the goals in 2025 (read in secondary texts; in practice met in only 60% and 50% of US patients); the 30-minute fibrinolysis figure was not found in any readable text - Unverifiable, do not show | ACCF/AHA 2013 STEMI guideline (as summarised by the AHA; guideline text not opened); now superseded by the 2025 ACC/AHA/ACEP/NAEMSP/SCAI acute coronary syndromes guideline (text not readable either) | O'Gara 2013; ACC journal scan 2025-06-17 and Cureus 2026;18:e101290 (PMC12889976) for the current goals |
 
 - Caveats that matter for teaching:
   - The dog has few collaterals of its own kind and the experiments used complete occlusion. In people, collateral flow,
@@ -590,6 +642,13 @@ Part A - narrowing versus flow
   experiment), because the small vessels downstream dilate to compensate. What is lost much earlier is the RESERVE - the
   ability to raise flow 3-fold or more during exercise (normal reserve 2.8-3.0, Q2). That is why a person can have a large
   plaque and no symptoms at rest.
+- Corrected by fact-check 2026-12-03 (was: "about 85% of the diameter in the classic dog experiment", with the reserve
+  threshold left open): the 85% figure could not be read in any source (Gould 1974 has no abstract; one open article that
+  cites it says resting flow falls "above 80%" and maximal flow from 50%). Use the human measurement instead: in 35
+  patients studied with PET, resting myocardial flow was the same across diameter stenoses of 17-87%, while the flow
+  reserve began to fall at about 40% stenosis and was gone (ratio near 1) at 80% or more (Uren 1994, N Engl J Med; CL-54).
+  Lesson wording: "at rest the heart muscle still gets enough blood until the artery is about four fifths closed; the
+  extra flow needed for exercise starts to shrink when it is less than half closed".
 - Evidence: Gould, Lipscomb and Hamilton narrowed dog coronary arteries step by step: "resting flow measurements did not
   decrease until there was 85 percent stenosis" (abstract wording as shown in the search extract), while the hyperaemic
   response fell earlier and is the sensitive measure. The diameter at which reserve starts to fall (commonly taught as about
@@ -622,7 +681,8 @@ Part B - "Many heart attacks start from plaques that did not narrow the artery m
   the infarction, the future culprit site usually looked mild (under 50%). What is not true: that the plaque was small or that
   the artery was only mildly narrowed when the infarction happened. Culprit plaques are large; they are hidden because the
   artery wall bulges outward (remodelling), and they typically progress to a severe narrowing in the days to months before the
-  event.
+  event. (Fact-check 2026-12-03: read "severe" as "more than half the diameter, on average about two thirds"; the autopsy
+  figures are area stenosis - 75% area is 50% diameter.)
 - The classic angiographic studies (retrospective, patients who happened to have an earlier angiogram):
 
 | Study | Patients | Interval between first angiogram and infarction | Finding |
@@ -636,10 +696,10 @@ Part B - "Many heart attacks start from plaques that did not narrow the artery m
 
 | Evidence | Finding | Source |
 |---|---|---|
-| Angiogram within 1 week before infarction (3 +/- 3 days), 20 patients | culprit site over 50% narrowed in 95%, mean 71 +/- 12%; the same segments 6-18 months earlier (controls): under 50% in 95%, mean 30 +/- 18% | Ojio 2000 |
+| Angiogram within 1 week before infarction (3 +/- 3 days), 20 patients | culprit site over 50% narrowed in 95%, mean 71 +/- 12%; in a SEPARATE group of 20 patients imaged 6-18 months before their infarction: under 50% in 95%, mean 30 +/- 18% (corrected by fact-check 2026-12-03: was "the same segments 6-18 months earlier (controls)" - they are different patients) | Ojio 2000 |
 | Culprit lesion measured after thrombus aspiration, 102 STEMI patients (only patients in whom aspiration restored normal flow were included - a selection that may favour some lesion types) | mean diameter stenosis 66 +/- 12%; only 11% under 50% | Manoharan 2009 |
 | Autopsy, 295 plaques in sudden death | over 75% cross-sectional area narrowing in 70% of ruptured plaques and 40% of thin-cap fibroatheromas; under 50% in only 5% of ruptures | Narula 2013 |
-| Autopsy, 142 men, sudden coronary death | underlying narrowing 79 +/- 15% at acute ruptures; healed ruptures in 61% of hearts | Burke 2001 |
+| Autopsy, 142 men, sudden coronary death | underlying AREA narrowing 79 +/- 15% at acute ruptures (equal to about 54% of the diameter) and 66 +/- 14% at healed ruptures; healed ruptures in 61% of hearts (corrected by fact-check 2026-12-03: was "underlying narrowing 79 +/- 15%" without saying that it is cross-sectional area) | Burke 2001 |
 | Prospective three-vessel imaging, 697 patients, 3.4 years (PROSPECT) | non-culprit lesions that later caused events were angiographically mild at baseline (mean diameter stenosis 32.3 +/- 20.6%) but had plaque burden 70% or more (HR 5.03), minimal lumen area 4.0 mm^2 or less (HR 3.21) or thin-cap fibroatheroma (HR 3.35) | Stone GW 2011 |
 | Remodelling | lumen area is preserved until the plaque occupies about 40% of the area inside the internal elastic lamina, so angiography underestimates plaque | Glagov 1987 |
 | Review of the question | calls the belief that most events arise from mildly stenotic plaques a misperception; plaques progress rapidly before infarction | Ahmadi 2015 |
@@ -653,6 +713,16 @@ Part B - "Many heart attacks start from plaques that did not narrow the artery m
   still leave the channel almost normal for years, because the artery wall bulges outward. So a person can feel well. What
   makes a plaque dangerous is not only how much it narrows the artery but what it is made of: a big soft fatty core under a
   thin cap. Shortly before a heart attack such plaques often grow quickly." Avoid: "most heart attacks come from small plaques".
+- Fact-check 2026-12-03 on this wording, sentence by sentence: sentence 1 follows from CL-36 (lumen kept until the plaque
+  fills 40% of the vessel area; left main artery, autopsy) and CL-47 (future culprits 32% narrowed with a plaque burden of
+  70% or more); sentence 2 from CL-54 (resting flow unchanged up to 87% stenosis); sentence 3 from CL-47 and CL-48 (thin
+  cap under 55 micrometres, hazard ratio 3.35 for thin-cap fibroatheroma); sentence 4 from CL-40 and CL-39, with one
+  adjustment: Ojio compared two different groups of 20 patients, and what narrows the channel in the last days is plaque
+  plus layered clot (thrombus days old in half of patients, CL-39), so write "Shortly before a heart attack the channel at
+  such a plaque often narrows quickly, as the plaque cracks and small clots build up on it." Also avoid the opposite
+  overstatement "the artery is always severely narrowed when the heart attack comes": after the clot was sucked out the
+  mean narrowing was 66% of the diameter and 11% of culprits were under 50% (CL-46). The classic series are small (23,
+  29 and 92 patients, CL-45). With these two adjustments the proposed wording follows from the evidence.
 - Sources (accessed 2026-12-03, abstracts):
   - Ambrose JA et al. J Am Coll Cardiol 1988. https://pubmed.ncbi.nlm.nih.gov/3379219/
   - Little WC et al. Circulation 1988. https://pubmed.ncbi.nlm.nih.gov/3180375/
@@ -683,6 +753,7 @@ Everything in this section is derived from the sourced inputs of Q1-Q9; formulae
 | Normal wall thickness | 0.75 mm (0.55-1.0) | 15 m (11-20 m) | Q1 |
 | Fibrous cap that ruptures | under 55 micrometres | under 1.1 m | Q10, Narula 2013 |
 | Layer next to the wall where red cells are scarcer | 1-3 micrometres (extrapolated) | 2-6 cm | Q6 |
+| Outer zone with 10-30% fewer red cells and 1.2-1.5 times more platelets (row added by fact-check 2026-12-03) | 20-50 micrometres (measured in 3 mm tubes) | 0.4-1 m | Q6, Q7, CL-53 |
 | Mean spacing of red cells / platelets / white cells | 5.8 / 15.9 / 52 micrometres | 12 cm / 32 cm / 1.05 m | Q5 |
 | 1 mm of artery length | 1 mm | 20 m | - |
 | Blood travelled in one heartbeat (mean 13.9 cm/s x 0.857 s) | 12 cm | 2.4 km | Q2 |
@@ -759,7 +830,7 @@ Everything in this section is derived from the sourced inputs of Q1-Q9; formulae
 | Coronary guide wire | 0.014 inch (0.36 mm) is the standard calibre; at 20,000x: 7.1 m thick (derived) | wikidoc PCI equipment page (pointer) and manufacturer catalogues; see note |
 | Guide catheter | 5-8 French in use, 6 French typical; 1 French = 0.33 mm, so 6 French = 2.0 mm outer diameter | same |
 | Stent diameters and lengths (examples of current drug-eluting stents) | 2.25-4.00 mm x 8-38 mm (Promus Elite, Synergy); 2.00-5.00 mm (Resolute Onyx) | manufacturer specification sheets; FDA summary |
-| Stent deployment pressure | nominal 11-12 atm; rated burst pressure 16-18 atm (1 atm = 101 kPa = 760 mmHg, so 12 atm is about 9,100 mmHg, some 75 times a blood pressure of 120 mmHg - derived) | same |
+| Stent deployment pressure | nominal 11-12 atm; rated burst pressure 16-18 atm (1 atm = 101 kPa = 760 mmHg, so 12 atm is about 9,100 mmHg, some 75 times a blood pressure of 120 mmHg - derived). Fact-check 2026-12-03: confirmed for the two product sheets read (nominal 11 and 12 atm; burst 16 or 18 atm depending on diameter); other stents have nominal pressures of 8-11 atm, and operators often go above nominal (a trial protocol uses 16 atm) - for a label write "about 10-16 atmospheres" | same |
 | Balloon types | semi-compliant balloons grow 7-16% in diameter from about 6 to 12 atm, non-compliant 2-7%; high-pressure non-compliant balloons are rated to 20 atm or more | patent literature (pointer-grade) |
 | Inflation duration | most operators inflate for 15-30 s; studies comparing 10, 30 and 60 s find better stent expansion with 30 s or longer | trial protocol NCT01952873; PMC6739786 |
 | During inflation | the artery is completely blocked by the balloon for those seconds (consequence, not a quoted number) | - |
@@ -793,6 +864,13 @@ Everything in this section is derived from the sourced inputs of Q1-Q9; formulae
 "Typical" is the value to code as the default; "range" is what a slider or a randomiser may use. Derived values carry the
 claim id of the derivation. Scene units assume 20,000x (1 m = 50 micrometres).
 
+Checked row by row against the verdicts by the independent fact-check, 2026-12-03. Rows changed are marked in the row.
+Rows that rest wholly or partly on an Unverifiable claim or clause: "Resting flow maintained until" (now re-based on
+CL-54), "Guide wire / guide catheter" (the French range), "White-cell rolling speed at a plaque" (venule data applied
+to an artery), "Red-cell-poor layer, part 2" (extrapolation), "Blood viscosity / density" (density source). No row
+rests on CL-30 any more. All other rows rest on Confirmed claims; rows from CL-12, CL-13, CL-14, CL-22, CL-23, CL-49
+and CL-50 were recomputed (Appendix D).
+
 | Parameter | Typical | Range | Claim |
 |---|---|---|---|
 | Lumen diameter of the lesson artery (proximal-mid LAD) | 3.0 mm (60 m) | 2.5-4.0 mm (50-80 m) | CL-01, CL-03 |
@@ -801,30 +879,31 @@ claim id of the derivation. Scene units assume 20,000x (1 m = 50 micrometres).
 | Mean volume flow, LAD, rest | 59 ml/min (0.985 ml/s) | 44-74 ml/min (mean +/- SD) | CL-05 |
 | Mean velocity over the cross-section | 13.9 cm/s | 6-20 cm/s | CL-10, CL-12 |
 | Centre-line velocity, time-mean | 27.8 cm/s (2 x mean, parabola) | 12-40 cm/s | CL-09, CL-12 |
-| Centre-line velocity, diastolic peak | 55 cm/s | 35-65 cm/s | CL-07, CL-09 |
+| Centre-line velocity, diastolic peak | 55 cm/s measured by Doppler wire (left main); 68 cm/s is what the coded parabola gives for 2.42 ml/s in 3 mm (2 x 34 cm/s) - use the parabola value in code so that it agrees with the 900 per second row (corrected by fact-check 2026-12-03: was "55 cm/s" alone, inconsistent with the shear-rate row) | 35-70 cm/s | CL-07, CL-09, CL-12 |
 | Waveform, LAD: systolic / diastolic mean flow | 0.30 / 1.38 ml/s (ratio 0.22) | ratio 0.1-0.4 | CL-06 |
 | Waveform, LAD: systolic / diastolic peak flow | 0.94 / 2.42 ml/s (ratio 0.37) | - | CL-06 |
 | Waveform, RCA (only if a right coronary is ever shown) | systolic / diastolic mean ratio 0.85 | 0.5-1.2 | CL-06, CL-07, CL-08 |
 | Velocity profile | parabola u(y) = shear rate x y x (1 - y/D), amplitude follows the waveform | skew toward the outer wall in curves | CL-13, CL-14 |
 | Reynolds number, mean / peak | 125 / 306 | 60-250 / 200-450 | CL-13 |
-| Womersley number | 2.2 | 2.1-2.6 | CL-13 |
-| Wall shear rate, mean / diastolic peak / systole | 370 / 900 / 110 per second | 200-1,000 per second | CL-14 |
-| Wall shear stress, normal | 1.3 Pa derived for 3 mm; 0.68 Pa measured mean | 0.3-1.5 Pa | CL-17, CL-14 |
+| Womersley number | 2.2 | 2.1-2.7 (corrected by fact-check 2026-12-03: was 2.1-2.6) | CL-13 |
+| Wall shear rate, mean / diastolic peak / systole | 370 / 900 / 110 per second | 100-1,000 per second (corrected by fact-check 2026-12-03: was 200-1,000, which excluded the systolic value) | CL-14 |
+| Wall shear stress, normal | 1.3 Pa derived for 3 mm; 0.68 Pa measured mean; on a label "about 1 Pa" | 0.3-1.5 Pa | CL-17, CL-14 |
 | Wall shear stress, atheroprone / protective | below 0.4 Pa / above 1.5 Pa | - | CL-18 |
 | Where plaque grows | outer wall of a bifurcation, inner wall of a curve (low, oscillating shear) | - | CL-15, CL-16 |
-| Blood viscosity / density | 3.5 mPa.s / 1,050 kg/m^3 | 3-4 mPa.s | CL-13 |
-| Haematocrit | 45% | 36-53% | CL-21 |
+| Blood viscosity / density | 3.5 mPa.s / 1,050 kg/m^3 (density: standard value, its cited source was not readable; simulation input only) | 3-4 mPa.s | CL-13 |
+| Haematocrit | 45% | 36-55% (MedlinePlus: men 40-55%, women 36-48%; corrected by fact-check 2026-12-03: was 36-53%) | CL-21 |
 | Red cells / platelets / white cells per microlitre | 5.0 million / 250,000 / 7,000 | 4.2-6.2 million / 150,000-400,000 / 4,500-11,000 | CL-21 |
 | Count ratio red : platelet : white | 700 : 36 : 1 | white 1 per 380-1,400 red | CL-22 |
-| White-cell mix | neutrophil 55%, lymphocyte 30%, monocyte 5%, eosinophil 2.5%, basophil under 1% | see Q5 | CL-21 |
+| White-cell mix | neutrophil 55%, lymphocyte 30%, monocyte 5%, eosinophil 2.5%, basophil under 1% (sums to 93%: renormalise in code, e.g. 59 / 32 / 5.5 / 2.7 / 0.8% - fact-check 2026-12-03) | neutrophil 40-60, lymphocyte 20-40, monocyte 2-8, eosinophil 1-4, basophil 0.5-1% | CL-21 |
 | True cells per 1 mm of 3 mm artery | 35 million red, 1.8 million platelets, 49,500 white | 30-44 million red | CL-22 |
 | True centre-to-centre spacing red / platelet / white | 5.8 / 15.9 / 52 micrometres (12 cm / 32 cm / 1.05 m) | - | CL-23 |
 | True red cells in a 3 m scene cube | 16,900 (840 platelets, 24 white cells) | - | CL-22 |
-| Sight distance into true blood | about 6 micrometres (12 cm) | - | CL-23 |
-| Red-cell-poor layer at the wall | 1-3 micrometres (2-6 cm), flickering by 30-70%; extrapolated, label it | 0-3 micrometres | CL-24, CL-26 |
-| Platelet near-wall enrichment in a 3 mm artery | none to slight (code as uniform, or at most a mild excess within 5-8 micrometres of the wall, labelled "as in small vessels") | 1-1.25x | CL-28, CL-29, CL-30 |
+| Sight distance into true blood | about 6 micrometres (12 cm) for one mean free path; nothing visible beyond about 3 paths (36 cm) | 10-40 cm of scene | CL-23 |
+| Red-cell-poor layer at the wall, part 1: thinning zone (row added by fact-check 2026-12-03) | red cells at 0.8 of the bulk concentration in the outer 20-50 micrometres (0.4-1 m); measured in 3 mm tubes, label "measured in artery-size tubes" | 0.68-0.90 of bulk | CL-53 |
+| Red-cell-poor layer at the wall, part 2: gap directly at the wall | 1-3 micrometres (2-6 cm), flickering by 30-70%; extrapolated from arterioles, label it | 0-3 micrometres | CL-24, CL-26 (the extrapolation is not a measurement) |
+| Platelet near-wall enrichment in a 3 mm artery | 1.2-1.5 times the bulk concentration in the outer 20-50 micrometres (0.4-1 m of scene), uniform elsewhere (centre at 0.93-0.97 of the mean), label "measured in artery-size tubes" (corrected by fact-check 2026-12-03: was "none to slight (code as uniform, or at most a mild excess within 5-8 micrometres of the wall)", range 1-1.25x, resting on CL-30, which is Unverifiable) | 1.2-2.5x measured in tubes (2x needs 50 cm of straight tube) | CL-53, CL-28, CL-29 |
 | White-cell behaviour, healthy artery | carried with the flow, no rolling | - | CL-31, CL-32 |
-| White-cell rolling speed at a plaque | 5-50 micrometres/s (0.1-1 m/s in the scene in real time) | 3-50 micrometres/s | CL-31 |
+| White-cell rolling speed at a plaque | 5-50 micrometres/s (0.1-1 m/s in the scene in real time) - venule values from rat and mouse, mostly granulocytes; no speed measured on a plaque was read (fact-check 2026-12-03: extrapolation, say so on screen) | 3-50 micrometres/s | CL-31 |
 | Scene speed of a cell, real time | shear rate x scene distance from wall: 364 m/s at 1 m (mean) | 110-900 m/s per metre over the beat | CL-49 |
 | Slow motion for the near-wall view | 1,000x (0.36 m/s at 1 m, 1.05 m/s at 3 m) | 500-3,000x | CL-49 |
 | Slow motion for the mid-stream view | 10,000x (0.56 m/s mean, 1.0-1.35 m/s peak on the centre line) | 5,000-20,000x | CL-49 |
@@ -833,12 +912,15 @@ claim id of the derivation. Scene units assume 20,000x (1 m = 50 micrometres).
 | Lumen preserved until plaque fills | 40% of the area inside the internal elastic lamina | - | CL-36 |
 | Throat of a 50% / 70% diameter stenosis: velocity x, shear x | 4x, 8x / 11x, 37x | - | CL-50 |
 | Throat wall shear rate, severe stenosis | above 250,000 per second | 100,000-425,000 per second | CL-20 |
-| Platelet adhesion regime | above about 6,000 per second only von Willebrand factor tethers | - | CL-38 |
+| Platelet adhesion regime | direct arrest on fibrinogen only below about 600-900 per second; above that, tethering by von Willebrand factor is required and still works beyond 6,000 per second (corrected by fact-check 2026-12-03: was "above about 6,000 per second only von Willebrand factor tethers") | - | CL-38 |
 | Lag before platelet build-up / visible thrombus / occlusion (laboratory stenosis) | 1 min or more / 7.6 min / 17 min | patients: hours to days | CL-37, CL-38, CL-39 |
-| Start of muscle death after occlusion | about 20 min | - | CL-41 |
-| Wall thickness dead at 40 min / 3 h / 6 h / 24 h | 38% / 57% / 71% / 85% | dog data | CL-41 |
-| Resting flow maintained until | about 85% diameter stenosis | - | CL-44 |
-| Guide wire / guide catheter | 0.36 mm / 2.0 mm (6 French) | 5-8 French | CL-51 |
+| Start of muscle death after occlusion | about 20 min (reversible at 15 min; cell death begins at 15-20 min) | dog data | CL-41 |
+| Wall thickness dead at 40 min / 3 h / 6 h / 24 h | 38% / 57% / 71% / 85% (the abstract calls these "transmural necrosis"; that they are percent of wall thickness is the report's reading) | dog data | CL-41 |
+| Resting flow maintained until | about 80% diameter stenosis (human PET: unchanged from 17% to 87%) - corrected by fact-check 2026-12-03: was "about 85% diameter stenosis" from Gould 1974, which is Unverifiable | 80-87% | CL-54 (CL-44 Unverifiable) |
+| Flow reserve (extra flow for exercise) starts to fall at / is gone at (row added by fact-check 2026-12-03) | about 40% / about 80% diameter stenosis; normal reserve about 2.8-3.0 | - | CL-54, CL-44 (Kern part) |
+| Share of left coronary flow delivered in diastole (row added by fact-check 2026-12-03) | about 80% | 80-90% | CL-12, CL-55 |
+| LAD length; spacing of major branches (row added by fact-check 2026-12-03) | about 104 mm (proximal 18 + mid 18 + distal 68); about 18 mm between the first branches; mean transit time 0.75 s | segment SD 6-16 mm | CL-56 |
+| Guide wire / guide catheter | 0.36 mm / 2.0 mm (6 French) | 5-8 French (this range and "6 French typical" rest on a wiki pointer: Unverifiable; a 5 French guide is confirmed compatible with one stent system) | CL-51 |
 | Stent | 3.0 x 18 mm at 11-12 atm for 15-30 s | 2.0-5.0 mm x 8-38 mm; burst rating 16-18 atm | CL-51 |
 
 ## Claims table
@@ -895,12 +977,12 @@ the investigating agent on purpose). "abs" = read as PubMed abstract; "ext" = re
 | CL-44 | Resting coronary flow does not fall until about 85% diameter stenosis (dog); flow reserve behind a stenosis over 50% is 1.8 +/- 0.6 vs 2.80 +/- 0.6 normally | Gould 1974, https://pubmed.ncbi.nlm.nih.gov/4808557/ (ext); Kern 1996, https://pubmed.ncbi.nlm.nih.gov/8890809/ (abs) | Unverifiable for the Gould figure; Kern part Confirmed. Gould 1974 (PMIDs 4808557, 4835753) has no abstract in PubMed and no full text was reachable; the one open article read in full that cites it gives a different threshold ("resting flow decrease above 80% stenosis", maximal flow falling from 50%: Adjedj 2018, Anatol J Cardiol 20:182, PMC6237939, 2026-12-03). Do not print "85%". Use the human measurement instead (CL-54). Kern abstract (efetch, PMID 8890809): reserve 2.80 +/- 0.6 in 85 patients with normal arteries, 1.8 +/- 0.6 behind stenoses over 50% |
 | CL-45 | On angiograms months to years before infarction the later culprit site was usually under 50% narrowed: median 48% (Ambrose); under 50% in 66% and under 70% in 97% (Little); 78% not significantly stenosed (Giroud) | https://pubmed.ncbi.nlm.nih.gov/3379219/ ; https://pubmed.ncbi.nlm.nih.gov/3180375/ ; https://pubmed.ncbi.nlm.nih.gov/1546645/ (abs) | Confirmed - abstracts (efetch, PMIDs 3379219, 3180375, 1546645, 2026-12-03): Ambrose, 23 infarction patients, median 48%, 5 of 23 (22%) above 70%; Little, 19 of 29 (66%) under 50%, 28 of 29 (97%) under 70%, severity did not predict time to infarction (r^2 = 0.0005); Giroud, 92 patients, median 26 months (1-144), 72 culprit segments (78%) "not significantly stenosed", most severe stenosis the culprit in 32%. Small retrospective series (23, 29, 92 patients) |
 | CL-46 | At the time of the event culprit lesions are mostly severe: 66 +/- 12% diameter stenosis after thrombus aspiration, only 11% under 50%; over 75% area narrowing in 70% of ruptured plaques at autopsy, under 50% in 5%; 79 +/- 15% at acute ruptures | Manoharan 2009, https://pubmed.ncbi.nlm.nih.gov/19406256/ ; Narula 2013, https://pubmed.ncbi.nlm.nih.gov/23473409/ ; Burke 2001 (abs) | Confirmed for every figure, but "mostly severe" is too strong in diameter terms - abstracts (efetch, PMIDs 19406256, 23473409, 11181466, 2026-12-03): Manoharan 66 +/- 12% diameter stenosis after aspiration in 102 STEMI patients, 11% under 50%; Narula over 75% cross-sectional AREA stenosis in 70% of 102 ruptured plaques, under 50% in 5%; Burke 79 +/- 15% AREA narrowing at acute ruptures. 75% area = 50% diameter and 79% area = 54% diameter (Appendix D.10), so the three sources agree on "usually more than half the diameter, on average about two thirds" - moderate to severe, not uniformly severe (70% or more). Wording corrected in the Summary and Q10 |
-| CL-47 | Non-culprit lesions that later caused events were angiographically mild (32.3 +/- 20.6%) but had plaque burden 70% or more (HR 5.03), lumen area 4.0 mm^2 or less (HR 3.21) or thin-cap fibroatheroma (HR 3.35) | Stone GW 2011, https://pubmed.ncbi.nlm.nih.gov/21247313/ (abs) | Confirmed - abstract (efetch, PMID 21247313, 2026-12-03): 697 patients, median 3.4 years; non-culprit lesions causing events had baseline diameter stenosis 32.3 +/- 20.6%; HR 5.03 (plaque burden 70% or more), 3.21 (minimal luminal area 4.0 mm^2 or less), 3.35 (thin-cap fibroatheroma). Most of those events were rehospitalisation for angina, not infarction (full text; not in the abstract - Unverifiable here) |
+| CL-47 | Non-culprit lesions that later caused events were angiographically mild (32.3 +/- 20.6%) but had plaque burden 70% or more (HR 5.03), lumen area 4.0 mm^2 or less (HR 3.21) or thin-cap fibroatheroma (HR 3.35) | Stone GW 2011, https://pubmed.ncbi.nlm.nih.gov/21247313/ (abs) | Confirmed - abstract (efetch, PMID 21247313, 2026-12-03): 697 patients, median 3.4 years; non-culprit lesions causing events had baseline diameter stenosis 32.3 +/- 20.6%; HR 5.03 (plaque burden 70% or more), 3.21 (minimal luminal area 4.0 mm^2 or less), 3.35 (thin-cap fibroatheroma). Caution for the script: the abstract does not say what kind of events these were; the fact-checker recalls, without a readable source, that most were rehospitalisations for angina and few were infarctions - check the full text before writing "caused heart attacks" |
 | CL-48 | Ruptured plaques have fibrous caps under 55 micrometres; stable fibroatheromas over 84 micrometres | Narula 2013 (abs) | Confirmed - abstract (efetch, PMID 23473409, 2026-12-03): cap under 55 micrometres in ruptured plaques, over 84 micrometres in all stable fibroatheromas, thin-cap fibroatheromas mostly 54-84 micrometres; 295 plaques, sudden death |
 | CL-49 | Derived: at 20,000x a cell's scene speed in real time is shear rate x scene distance from the wall (364 m/s at 1 m, mean); 1,000x slow motion suits the near-wall view, 10,000x the centre line; one heartbeat lasts 14 min 17 s or 2 h 23 min at these factors | derived from CL-12, CL-14; assumption A1 (followable speed about 1 m/s) | Confirmed - recomputed (Appendix D.7 and D.8): 364 m/s at 1 m (370 /s x 1 m x (1 - 1/60)); every cell of the speed table reproduced; 857 s = 14 min 17 s and 8,571 s = 2 h 22 min 51 s. The choice of 1,000x and 10,000x rests on assumption A1, which is not sourced (R4 / device check) |
 | CL-50 | Derived: at constant flow a 50% diameter stenosis multiplies throat velocity by 4 and wall shear rate by 8; 70% by 11 and 37; 90% by 100 and 1,000 | derived (continuity; parabolic profile) | Confirmed - recomputed (Appendix D.10): 4 and 8; 11.1 and 37.0; 100 and 1,000. Valid only while the flow is unchanged (not true beyond roughly 80% diameter stenosis) and for a developed parabola (not true in a short throat): order of magnitude only, as the report says |
 | CL-51 | Coronary guide wire 0.014 inch; guide catheters 5-8 French (6 French = 2 mm); stents 2.0-5.0 mm x 8-38 mm, nominal 11-12 atm, rated burst 16-18 atm; usual inflation 15-30 s | manufacturer sheets, FDA document, NCT01952873, wikidoc (all ext; URLs in Q12) | Confirmed except the guide-catheter range. Read 2026-12-03: Promus Elite specification sheet (PDF): guide wire 0.014 inch, stents 2.25-4.00 mm x 8-38 mm, nominal 11 atm, rated burst 18 atm (2.25-2.75 mm) or 16 atm (3.00-4.00 mm), compatible with a 5 French guide catheter; Resolute Onyx page: 2.00-5.00 mm x 8-38 mm, nominal 12 atm, rated burst 18 or 16 atm; ClinicalTrials.gov record NCT01952873 (API): "Most clinical interventional cardiologists inflate for a relatively short period (15-30 sec)", both trial arms at 16 atm. "Guide catheters 5-8 French, 6 French typical" was not read in any primary source: Unverifiable (wiki pointer); 6 French = 2.0 mm is arithmetic. Note: nominal pressure differs by product (8-11 atm for most stents in a bench study, PMC6739786) and operators often deploy above nominal |
-| CL-52 | TIMI flow grades 0-3 (no flow / penetration without filling / slow complete filling / normal flow); grade 3 in 86% in one series | TIMI Study Group 1985, https://pubmed.ncbi.nlm.nih.gov/4038784/ ; definitions via https://pmc.ncbi.nlm.nih.gov/articles/PMC5650587/table/tbl0025 (ext) | Confirmed - grade definitions read in the appendix of Raja 2017, Indian Heart J 69:573 (efetch db=pmc, PMC5650587, 2026-12-03): 0 "No contrast flow through the stenosis"; 1 a small amount passes but fails to opacify the artery beyond; 2 the terminal segment opacifies, more slowly; 3 flow as prompt as in an uninvolved segment. The TIMI 1985 record itself has no abstract. Series: Kammler 2008, Clin Res Cardiol, https://pubmed.ncbi.nlm.nih.gov/18975020/ (abstract): grade 3 in 430 of 500 (86%); in-hospital mortality 6.4% vs 32.9% with grade 2 or less. One centre |
+| CL-52 | TIMI flow grades 0-3 (no flow / penetration without filling / slow complete filling / normal flow); grade 3 in 86% in one series | TIMI Study Group 1985, https://pubmed.ncbi.nlm.nih.gov/4038784/ ; definitions via https://pmc.ncbi.nlm.nih.gov/articles/PMC5650587/table/tbl0025 (ext) | Confirmed - grade definitions read in the appendix of Raja 2017, Indian Heart J 69:573 (efetch db=pmc, PMC5650587, 2026-12-03): 0 "No contrast flow through the stenosis"; 1 a small amount passes but fails to opacify the artery beyond; 2 the terminal segment opacifies, more slowly; 3 flow through the stenosis "as prompt as" normal antegrade flow. The TIMI 1985 record itself has no abstract. Series: Kammler 2008, Clin Res Cardiol, https://pubmed.ncbi.nlm.nih.gov/18975020/ (abstract): grade 3 in 430 of 500 (86%); in-hospital mortality 6.4% vs 32.9% with grade 2 or less. One centre |
 | CL-53 | (added by the fact-check) Near-wall platelet enrichment HAS been measured in artery-sized tubes: in 3 mm tubes perfused with whole pig blood the platelet concentration in a near-wall sample 20-50 micrometres thick was 1.21-2.48 times the bulk value (about 2-fold after 50 cm of tube, about 1.5-fold after 10 cm), under steady and pulsatile flow (63.8 beats/min), and the near-wall haematocrit was 0.68-0.90 of bulk; earlier laser-Doppler work with red-cell ghosts in 3 mm tubes at 500 /s showed the same after 50 cm | Xu C, Wootton DM. Platelet near-wall excess in porcine whole blood in artery-sized tubes under steady and pulsatile flow conditions. Biorheology 2004;41:113-125. https://pubmed.ncbi.nlm.nih.gov/15090680/ ; quantified also in the full text of Mehrabadi 2016 (accepted manuscript, section IV.B); Aarts 1988, https://pubmed.ncbi.nlm.nih.gov/3196226/ | Confirmed - Xu and Wootton abstract (efetch, PMID 15090680, 2026-12-03) for the ratios, the sample thickness, pulsatility and the reduction at 10 cm; the tube diameter of 3 mm and the 2-fold / 1.5-fold figures read in the Mehrabadi full text. Tubes are straight and rigid, blood is porcine and anticoagulated (EDTA): the value in a living, branching, curved coronary artery is not measured |
 | CL-54 | (added by the fact-check) In patients, resting myocardial flow is unchanged across diameter stenoses of 17-87%; flow reserve begins to fall at about 40% and approaches 1 (no reserve) at 80% or more | Uren NG et al. Relation between myocardial blood flow and the severity of coronary-artery stenosis. N Engl J Med 1994;330:1782-1788. https://pubmed.ncbi.nlm.nih.gov/8190154/ | Confirmed - abstract (efetch, PMID 8190154, 2026-12-03): 35 patients with single-vessel disease and 21 controls, PET; basal flow 1.14 +/- 0.42 vs 1.13 +/- 0.26 ml/min/g; hyperaemic 2.10 +/- 1.16 vs 3.37 +/- 1.25 |
 | CL-55 | (added by the fact-check) Textbook-grade statement of the phasic pattern: the left ventricle receives about 80% of its coronary flow in diastole; right-ventricular coronary flow is not significantly reduced during contraction (thin wall, little compression); resting left coronary flow about 0.5-1.0 ml/min per gram | Goodwill AG, Dick GM, Kiel AM, Tune JD. Regulation of coronary blood flow. Compr Physiol 2017;7:321-382. PMC5966026 | Confirmed - full text read through efetch db=pmc (first 100,000 characters, 2026-12-03) |
@@ -933,6 +1015,21 @@ Ids are placeholders; the main session assigns `E-xxx` numbers. Nothing runs bef
 | Second-pass research on the items in "Open questions / not found" that the lesson ends up using | realism-researcher | P1 | none |
 
 ## Open questions / not found
+
+Status after the independent fact-check (2026-12-03) - the author's list below is kept unchanged:
+- Closed: the "about 75%" diastolic share (about 80%, CL-55); LAD length (about 104 mm, CL-56); the reserve threshold
+  (about 40%, human data, CL-54); the "20 minutes" (15-20 min, readable abstract, CL-41); the margination prefactor
+  (Mehrabadi eq. 2, Appendix D.9); platelet distribution in a millimetre-size tube (measured, CL-53); mid-LAD value
+  (full text, CL-03); TIMI definitions and stent pressures (CL-51, CL-52).
+- Partly closed: guideline time goals (90 and 120 min confirmed at secondary level for 2025; guideline text and the
+  30-minute fibrinolysis figure not read); resting left coronary flow per gram (0.5-1.0 ml/min/g, CL-55) but not the
+  whole-heart total in ml/min.
+- Still open: everything else below, and in addition: Aarts 1988 full text (tube diameter, numerical wall excess);
+  Phibbs 1966 and Phibbs and Dong 1970 (cell and microsphere distribution across real medium-size arteries; no abstracts);
+  any in-vivo measurement of platelet or red-cell distribution in an artery above 0.2 mm; Dodge 1992 full text
+  (dominance mapping, mid-LAD); Gould 1974 full text; the Fahraeus-effect diameter range in a readable source; a
+  readable source for blood density and red-cell surface area; reference ranges and treatment-time goals valid in
+  Mongolia.
 
 Not found, or found only as an unverified extract (do not use as fact until closed):
 
@@ -987,6 +1084,89 @@ Contradictions between sources:
 No assets or reference images are recommended by this report (numbers only).
 
 ## Review notes (domain agent)
+
+### Independent fact-check, realism-researcher (REFUTE mode), 2026-12-03
+
+Verdict counts for CL-01 to CL-52:
+- Confirmed: 48 (CL-01 to CL-25, CL-27 to CL-29, CL-31 to CL-37, CL-39 to CL-43, CL-45 to CL-52). Ten of these carry a
+  correction or an unverifiable clause that is written in the verdict cell: CL-02 (dominance mapping), CL-13 (Womersley
+  2.7 at 100/min; density source), CL-19 (sample size), CL-23 (surface-area source), CL-25 (Fahraeus clause), CL-29 (law
+  confirmed, the inference drawn from it refuted), CL-32 (which mice), CL-43 (30-minute clause), CL-46 (area versus
+  diameter), CL-51 (guide-catheter range).
+- Refuted (in part): 2. CL-26 ("no measurement" of red-cell depletion in a millimetre-size vessel: there is one, in 3 mm
+  tubes) and CL-38 (the von Willebrand factor threshold: dependence begins near 600-900 per second, not at 6,000).
+- Unverifiable: 2. CL-30 (conference abstract, text not readable) and CL-44 for the Gould figure of 85% (no abstract, no
+  full text; a secondary source says "above 80%").
+- Added: CL-53 to CL-56, all Confirmed (near-wall platelet excess in 3 mm tubes; human stenosis-flow relation; textbook-
+  grade phasic-flow statement; LAD segment lengths).
+- Evidence level reached for the 48 confirmed claims: 34 at abstract level; 7 from a full text or a full page (CL-03,
+  CL-11 in part, CL-21, CL-25, CL-29, CL-51, CL-52); 7 by recomputation (CL-12, CL-13, CL-14, CL-22, CL-23, CL-49,
+  CL-50). An abstract confirms only what it states; where the lesson needs more, the full text is still needed.
+
+The statement that did not survive: "platelet margination has been measured only in vessels and tubes 15-220
+micrometres wide; in a 3 mm artery it has not been measured" (Q7 answer, Summary bullet 4, recommendation 3, decision
+D-c). Near-wall platelet enrichment was measured in 3 mm tubes (CL-53): about 1.5 times the bulk concentration after
+10 cm, about 2 times after 50 cm, in the outer 20-50 micrometres, with 10-30% fewer red cells there. The other two
+"microvessel only" conclusions survived the attack: no source was found for a visible cell-free plasma band in a
+millimetre-size vessel, and none for white cells rolling on healthy (unstimulated) arterial endothelium.
+
+What a 3 mm artery may honestly show near the wall (replaces the absolute wording):
+- Red cells reach the wall. No clear plasma band. In the outer 20-50 micrometres (0.4-1 m at 20,000x) red cells are
+  10-30% scarcer (measured in 3 mm tubes); a flickering gap of 1-3 micrometres (2-6 cm) directly at the wall is an
+  extrapolation from microvessels and must be labelled as such.
+- Platelets are somewhat more frequent in that same outer zone: code 1.2-1.5 times the bulk concentration (the 10 cm
+  tube value and below; a coronary artery branches every 2 cm or so and curves), never more than 2-2.5 times. The
+  centre of the stream keeps 93-97% of its platelets (Appendix D.9): platelets are everywhere, a little denser at the
+  edge. Label: "measured in artery-size tubes; not measured in a living coronary artery".
+- White cells: carried with the stream; no rolling on healthy wall; rolling only over the plaque (mouse evidence).
+
+Numbers that must NOT appear on screen until a readable source or a human expert confirms them:
+1. "Resting flow holds until 85% narrowing" (Gould 1974, CL-44). Use "about 80%" with CL-54 (human PET data) or no number.
+2. "Fibrinolysis within 30 minutes of arrival" (CL-43, third clause). The 90- and 120-minute goals are confirmed only
+   through secondary texts; if a time goal is shown, a cardiologist should confirm it against the 2025 ACC/AHA guideline
+   (and the guideline in force in Mongolia, which was not searched).
+3. "Above 6,000 per second only von Willebrand factor can catch platelets" (CL-38 as originally worded). Refuted.
+4. "Uniform platelet distribution above 2 mm" and "margination negligible in coronary arteries" (CL-30). Unverifiable
+   and contradicted by CL-53.
+5. Right-dominant and left-dominant diameters of the right coronary and circumflex arteries as a sourced pairing (CL-02).
+6. "Guide catheters 5-8 French, 6 French typical" (CL-51 clause; wiki pointer only).
+7. "First platelets after about 30 seconds" (Q9 table, Cho and Furie; search extract only, never opened) and "fibrin
+   forms simultaneously with the platelet mass" (the Falati abstract does not state the timing).
+8. Total coronary flow "225-250 ml/min, 4-5% of cardiac output" (Open questions; still no readable source. CL-55 gives
+   0.5-1.0 ml/min per gram for the left coronary bed instead).
+9. "Monocytes roll at 5-50 micrometres per second over a plaque": the speeds are venule measurements in rat and mouse,
+   mostly granulocytes (CL-31); Ramos 1999 gives no speed in its abstract. Show it only with the words "as measured in
+   small veins of animals".
+10. "Culprit plaques are severely narrowed at the time of the infarction" as a blanket statement: the data say "usually
+    more than half the diameter, on average about two thirds" (CL-46); 11% were under 50% even after the clot was removed.
+11. Any coronary wall shear stress to two digits (1.3 Pa derived for 3 mm versus 0.68 Pa measured): show "about 1 Pa".
+12. The exact red-cell surface area (135 square micrometres) and blood density source: inputs only, never labels.
+
+The two "(verify)" items of the concept:
+- Diastolic dominance: Confirmed for the LEFT coronary artery (systolic-to-diastolic mean flow 0.22 in the LAD; about
+  80% of left-ventricular flow in diastole, CL-06, CL-07, CL-08, CL-55); the right coronary is far more even (ratio about
+  1.0 proximally in healthy subjects, mildly diastolic in patients), so the sentence needs the word "left" or the lesson
+  must be set in the LAD.
+- Mild stenosis: the concept's sentence is a half-truth and the report's re-wording in Q10 part B follows from the
+  evidence (CL-36, CL-40, CL-45 to CL-48, CL-54), with two adjustments made by the fact-check: say "the channel often
+  narrows quickly" (the narrowing seen days before an infarction is plaque plus layered clot, CL-39) and do not claim
+  that culprit plaques are always severely narrowed.
+
+Effect on the recommendations and the owner decisions:
+- Recommendation 3 and decision D-c CHANGED: do not remove the platelet-at-the-wall idea altogether. Remove the clear
+  plasma band and white-cell rolling on healthy wall; KEEP a mild, labelled platelet excess near the wall (1.2-1.5
+  times). The Scene 3 prediction question can keep its Scene 1 grounding in the weakened form "platelets are everywhere
+  and a little denser at the wall". The arteriole side-trip (old option 2) is no longer needed to make this honest; it
+  remains an optional extra.
+- Recommendation 7: confidence lowered to L-M (speeds are venule data); wording must carry that caveat.
+- Recommendation 10 and decision D-g: partly closed by this pass (20-minute onset, reserve threshold in humans, LAD
+  length, guideline goals at secondary level, TIMI definitions, stent pressures). Still open: Gould 1974 and Dodge 1992
+  full texts, the 2025 guideline text, fibrin timing, Phibbs 1966 / 1970 (cell distribution across real arteries),
+  Aarts 1988 full text. A physician reviewer is still recommended for anything about treatment times.
+- D-a, D-b, D-d, D-e, D-f: unchanged. D-b rests on arithmetic that was reproduced in full and on assumption A1, which
+  remains unsourced. D-f: accept the re-wording with the two adjustments above.
+
+### Domain review (biomedical-content-expert)
 
 (empty until reviewed)
 

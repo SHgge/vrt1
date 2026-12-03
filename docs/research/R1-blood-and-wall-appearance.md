@@ -1,12 +1,14 @@
-# R1 Blood and wall appearance   Status: investigated
+# R1 Blood and wall appearance   Status: fact-checked
 
-Date: 2026-12-03   Agent: realism-researcher (investigation session)   Fact-check: <pending - a different agent>   Domain review: <pending - biomedical-content-expert>
+Date: 2026-12-03   Agent: realism-researcher (investigation session)   Fact-check: realism-researcher (independent), 2026-12-03   Domain review: <pending - biomedical-content-expert>
 
 Progress: Q1-Q10, size table, common-mistakes list, claims table (CL-01 to CL-50), assets table (A-01 to A-33), self-attack
 and open questions are all written. Next step: independent fact-check (fill the verdict column), starting with the `[S]` claims.
 
-Fact-check progress (independent agent, 2026-12-03): IN PROGRESS - verdicts are being entered row by row; a row with an
-empty verdict cell has not been checked yet. Status stays `investigated` until every row has a verdict.
+Fact-check (independent agent, 2026-12-03): DONE - all 50 claims have a verdict; corrections are marked in place with
+"corrected by fact-check 2026-12-03: was ..."; the summary of the fact-check is at the top of "Review notes"; the
+re-done arithmetic is in the Appendix under "Fact-check calculations". "Fact-checked" does not mean "every number
+confirmed": 14 claims are unverified or wrong in whole or in part. Next step: biomedical-content-expert review.
 
 ## Summary
 
@@ -20,6 +22,12 @@ slide is not real colour; (3) floating white cells are about one red cell wide a
 stain; (4) plaque sits inside the wall and grows outwards first; the failing cap is about 3 red cells thick; the first clot
 is white; an established clot is mostly fibrin with red cells pressed into polyhedra; (5) a stent strut is 8-10 red cells
 thick and the wire 46, so tools and cells need different magnifications. Not found: see "Open questions / not found".
+
+After the fact-check (2026-12-03): the five points above stand. Changed: the red-cell dimple is shallower in plasma than
+the classic model (centre about half the rim, not one third); the platelet model is about 3.6 x 1.0 µm, not 3 x 0.5-1.0;
+only the neutrophil's floating size is confirmed (white cells: "about 6-8 µm"); "more than half of ruptured plaques were
+mild narrowings" is contradicted by a second autopsy series and was removed; "no tank-treading" is true only for dilute
+samples; several numbers are search extracts nobody has read and must not reach students (list in "Review notes").
 
 ## Recommendations
 
@@ -57,6 +65,26 @@ Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and fol
    (b) only if the render budget allows (R3); it is not needed for the main story.
 6. Not an owner decision but needs a named human: several wording changes to CONCEPT.md section 2 (see Proposed backlog
    items) require the biomedical-content-expert and, ideally, the physician reviewer of open question Q-05.
+
+Effect of the fact-check on these decisions (2026-12-03) - no recommended option changes; three need a caveat:
+
+- Decision 1 (density): unchanged and strengthened. CL-13 was re-derived independently and holds; allowing for crowding the
+  view ends even sooner (about 3-5 µm). Recommended option stays (b).
+- Decision 2 (colour): recommended option stays (a), but its evidence is uneven. Confirmed by readable sources: wall
+  milky-white and smooth, lipid yellow, thrombus greyish-white or red. Weakest element: the "pale yellow-orange" single red
+  cell rests on two nineteenth-century textbooks plus arithmetic for TRANSMITTED light; how a cell looks in reflected light
+  inside a vessel is not documented. If experiment R1-a shows pale cells are not read as blood, a labelled red tint is a
+  defensible fallback and does not contradict any source.
+- Decision 3 (white cells): recommended option stays (b). The premise is softer than written: "cannot RELIABLY be told
+  apart by surface" (the NCI caption of image A-02 does name cell types in an SEM field).
+- Decision 4 (contracted clot): recommended option stays "(a) if the reviewers agree". Confirmed from abstracts only;
+  polyhedrocytes are documented in "human arterial thrombi" (the coronary series was not readable) and no time course was
+  found, so the time-lapse step cannot carry a duration.
+- Decision 5 (glycocalyx): recommended option unchanged. If shown, the depth must be labelled uncertain: the 2-3 µm and
+  4.5 µm values are animal intravital data (4.5 µm = mouse carotid) and other methods in the same review give 0.02-0.4 µm.
+- New item for the physician reviewer (not an owner decision): CONCEPT.md's "Many heart attacks start from plaques that
+  did not narrow the artery much" - the two autopsy series read disagree (43% versus 70% of ruptured plaques were severe
+  narrowings). See Q6 and "Review notes".
 
 ## Size table at one glance
 
@@ -311,6 +339,9 @@ How to read the source tags in this report (important for the fact-checker):
   - Sources: https://pmc.ncbi.nlm.nih.gov/articles/PMC347326 `[S]` (ADP transient kinetics; authors and year to be confirmed by
     the fact-checker); Diagouraga 2014 `[F]`; rounding "spherical and slightly smaller": PMC3376087 `[S]`
   - Claim type: documented (measured by the sources)
+  - Fact-check 2026-12-03: PMC347326 is Deranleau, Dubler, Rothen and Luescher, PNAS 1982;79:7297-7301. Its abstract
+    confirms the two-step sequence but contains no times; the "2-3 s" and "7-8 s" values were not read by anyone (search
+    extract only). "Within seconds" is confirmed (Diagouraga 2014). Keep the three-stage design; do not print the numbers.
 - Evidence (on a surface): platelets extend filopodia within a few seconds of reaching a fibrinogen or collagen IV surface
   (ventral filopodia about 10 s after contact); the filopodial phase lasts under a minute on fibrinogen and about 2-3 minutes
   on collagen IV, then lamellipodia spread; full spreading takes of the order of 10-30 minutes in vitro.
@@ -468,6 +499,9 @@ How to read the source tags in this report (important for the fact-checker):
     N Engl J Med 1997;336:1276-1282, https://www.qxmd.com/r/9113930 `[S]`
   - Claim type: documented; item (2), adherent white cells in the 1988 paper, could not be confirmed from the extract and is
     marked unverified.
+  - Fact-check 2026-12-03: item (2) is now confirmed - the Davies 1988 abstract (PMID 3066389, read) describes "monocyte
+    adhesion and migration", loss of single endothelial cells, larger denuded areas and platelets adhering to the exposed
+    tissue. The 18-of-59 erosion count is confirmed in the Burke 1997 abstract (men only).
 
 ### Q5 Wall layers of a mid-size coronary artery
 
@@ -510,6 +544,12 @@ How to read the source tags in this report (important for the fact-checker):
   https://en.wikipedia.org/wiki/Verhoeff%27s_stain `[S]`; H&E column and "lipid = empty holes" are standard histology knowledge
   written from this agent's memory and are NOT sourced here (opinion until the fact-checker adds a textbook reference).
 - Claim type: documented for Movat and Verhoeff; opinion for the H&E column.
+- Fact-check 2026-12-03: the H&E column was checked against a pointer source only (Wikipedia "H&E stain", read; it cites
+  Chan 2014 and Bancroft and Stevens): haematoxylin "stains cell nuclei a purplish blue", eosin stains "extracellular
+  matrix and cytoplasm pink"; fat-rich structures "remain clear" and red cells stain "intensely red" (both marked
+  "citation needed" there). "Bright pink fibrin" and "pale, glassy elastin" were not checked. The Movat row matches the
+  pointer source (black nuclei and elastic fibres, yellow collagen, blue ground substance, bright red fibrin, red muscle).
+  Good enough for an art-bible colour key; a histology textbook citation is still owed before any of it reaches FACTS.md.
 - For the artists: a Movat-coloured wall (black elastic lines, red muscle, yellow collagen, blue-green matrix) is the most
   readable reference and is what pathologists publish, but its colours must never be presented as the real colour of tissue.
   The real, unstained artery wall is pale: see Q8.
@@ -621,6 +661,10 @@ from Otsuka 2016. Claim type: documented.
 - Sources: Glagov S, et al. Compensatory enlargement of human atherosclerotic coronary arteries. N Engl J Med
   1987;316:1371-1375, https://scilit.com/publications/e6b01ecd3da08b9179ef095588f64e32 `[S]`; Otsuka 2016 `[F]`
 - Claim type: documented
+- Fact-check 2026-12-03 (cholesterol crystals, section above): the plate and rod habits and the "clefts are extraction
+  artefacts" statement are confirmed (Varsano 2018 abstract; Baumer 2019 full text, mouse plaque). NOT confirmed: the
+  "200 nm" plate size and "crystals are reported to perforate the fibrous cap" - neither was found in a readable text;
+  do not animate crystals piercing the cap as an established mechanism.
 - For Scene 2 (opinion): the plaque should first push the wall OUT, away from the student, with the lumen hardly changing,
   and bulge inwards only late. A plaque drawn as a lump growing straight into the channel from the first year is wrong.
 
@@ -647,6 +691,12 @@ from Otsuka 2016. Claim type: documented.
   https://onlinelibrary.wiley.com/doi/10.1002/cce2.27 `[S]`
 - Claim type: documented; "sepia or gold false-colour map" and "calcium bright with a shadow" in IVUS are from this agent's
   memory (opinion until sourced).
+- Fact-check 2026-12-03 (Barus et al., J Clin Med 2022, PMC9324054, full text read): OCT axial 10-20 µm, lateral 20-90 µm
+  (not 20-40), penetration 1-2.5 mm; IVUS axial 100-150 µm and lateral 150-300 µm at 40 MHz (40-60 µm axial with newer
+  60 MHz catheters), penetration 5-6 mm; calcium on OCT = signal-poor with sharp borders; on IVUS calcium reflects almost
+  all the ultrasound so nothing behind it can be assessed (this supports "shadow"). OCT of thrombus (Wang 2022,
+  PMC8855506, read): red thrombus = strong backscatter with shadowing; white thrombus = low backscatter, homogeneous - this
+  answers the open question below. Not confirmed: the 19% predictive value and the "sepia or gold" display convention.
 
 ### Q7 Rupture and thrombus
 
@@ -657,6 +707,10 @@ from Otsuka 2016. Claim type: documented.
   with cholesterol crystals; the torn cap edge is a thin flap infiltrated by macrophages. Rupture accounts for 55-65% of
   coronary thrombi in sudden coronary death; erosion (no tear, endothelium missing) for 30-35%; a calcified nodule for 2-7%.
   So about one heart attack in three has NO rupture to show; the lesson shows the commonest mechanism, and should say so.
+  (Fact-check 2026-12-03: the percentages are confirmed in Otsuka 2016 and, for men, in the Burke 1997 abstract - 41
+  ruptures and 18 erosions among 59 thrombi. They describe thrombi found at autopsy after sudden coronary death, so the
+  student-facing sentence should read "in autopsy studies about one clot in three ..." rather than "one heart attack in
+  three". The shoulder versus mid-cap statement is confirmed in Otsuka 2016.)
 - Source: Otsuka 2016 `[F]` (URL in Q6); Bentzon JF, Otsuka F, Virmani R, Falk E. Mechanisms of plaque formation and rupture.
   Circ Res 2014;114:1852-1866, https://pubmed.ncbi.nlm.nih.gov/24902970/ `[S]`
 - Claim type: documented
@@ -893,17 +947,17 @@ https://eng.ed.ac.uk/node/11231 `[S]`).
 | 1 | A few dozen red cells drifting in a clear tunnel | 40-50% of the volume is red cells; about 5 million per microlitre; a line of sight ends after about one cell diameter | Q1, Q3 |
 | 2 | Every red cell saturated red and opaque | One cell is pale yellow-orange and translucent; red comes from overlap | Q1, Q8 |
 | 3 | Red cells as rigid coins, all face-on, all at one speed | They tumble, roll, bend and crease; speed and shear vary across the vessel (speed profile: R2) | Q1 |
-| 4 | Parachute or bullet-shaped cells in a large artery | Those shapes belong to capillaries of about 3-13 µm | Q1 |
-| 5 | Coin stacks (rouleaux) in flowing arterial blood | Rouleaux break up above a few tens per second of shear; arteries run at 100-1,000 per second | Q1 |
+| 4 | Parachute or bullet-shaped cells in a large artery | Those shapes belong to capillaries and channels about 8-12 µm wide (corrected by fact-check 2026-12-03: was "about 3-13 µm") | Q1 |
+| 5 | Coin stacks (rouleaux) in flowing arterial blood | Rouleaux break up above a few tens per second of shear; arterial wall shear rates are hundreds per second (corrected by fact-check 2026-12-03: was "100-1,000 per second", an unread extract) | Q1 |
 | 6 | Platelets as small spheres, or as big as red cells, or already spiky while circulating | Resting platelets are smooth lens-shaped discs 2-4 µm wide; spikes appear only on activation, within seconds | Q2 |
-| 7 | One white cell for every handful of red cells | About 1 per 700 red cells (range 450-1,200); about 35 platelets per white cell | Q3 |
+| 7 | One white cell for every handful of red cells | About 1 per 700 red cells (range about 500-1,100); about 35 platelets per white cell | Q3 |
 | 8 | White cells shown with a visible lobed nucleus and coloured granules while floating in blood | The nucleus is invisible from outside; those features are seen only in stained, flattened cells | Q3 |
-| 9 | White cells two to three times wider than red cells | Floating neutrophils and monocytes are about 8 µm, about one red-cell diameter; the larger textbook sizes are from flattened smears | Q3 |
+| 9 | White cells two to three times wider than red cells | Floating white cells are about 6-8 µm, about one red-cell diameter; the larger textbook sizes are from flattened smears | Q3 |
 | 10 | Blue, green or purple cells presented as their real colour | Those colours are SEM false colour or stain | Q8 |
 | 11 | A smooth, featureless pink tube wall | A pavement of flow-aligned spindle cells with nuclear bumps; the real colour is glistening white | Q4, Q8 |
 | 12 | Plaque as a yellow lump stuck onto the inner surface, growing into the channel from the start | Plaque is INSIDE the wall under the endothelium; the artery first enlarges outwards and the lumen is preserved up to about 40% plaque area | Q6 |
 | 13 | The lipid core as a liquid-filled bubble; rupture as a burst | The core is a paste of debris and crystals under a cap 23 µm thick on average at the tear; the tear is usually at the shoulder | Q6, Q7 |
-| 14 | Fibrin as thick ropes or a flat spider web | Fibres are about 0.1 µm thick (one eightieth of a red cell) in a dense three-dimensional net | Q7 |
+| 14 | Fibrin as thick ropes or a flat spider web | Fibres are about 0.1-0.2 µm thick (one fortieth to one ninetieth of a red cell; corrected by fact-check 2026-12-03: was "one eightieth") in a dense three-dimensional net | Q7 |
 | 15 | A clot as a loose ball of whole red discs | Coronary thrombi are mostly fibrin (about 56% in one SEM series); in a contracted clot the red cells are squeezed into polyhedra | Q7 |
 | 16 | The clot red from the first second | Platelet-rich white thrombus forms first at the tear; red thrombus follows where the flow has slowed | Q7 |
 | 17 | The stent as a fine mesh tube next to cell-sized objects, with cells and stent in one shot | A strut is 60-81 µm (8-10 red cells) thick; the wire is 0.36 mm (46 red cells); cells and tools need different magnifications | Q9 |
@@ -991,6 +1045,9 @@ question"; all sources accessed 2026-12-03. Type: doc = documented, der = derive
 | Audit assertions: platelet : red-cell diameter ratio 0.26-0.5; white-cell : red-cell diameter 0.8-1.1; fibrin fibre : red-cell ratio (or its labelled exaggeration); count ratios inside the CL-24 ranges or labelled | qa-verifier | P1 | research:R1 fact-checked |
 | Find and licence-check two open images each for: activated platelets (SEM), monocyte / neutrophil (SEM), arterial endothelium en face (SEM), coronary angioscopy | realism-researcher | P1 | none |
 | Scene 4 scale plan: tools at 10x-100x, one 20,000x strut close-up | lesson-designer | P2 | research:R1, R2 |
+| (fact-check) A person with a browser and a PDF reader opens the "snippet only" sources listed in Review notes (JCI 1968, Ng 2017, Deranleau 1982, BioNumbers 100508/100510, Burke 1997, Tearney 2012, the two J Nippon Med Sch PDFs, B. Braun catalogue, Evans and Fung 1972) and records the numbers | owner or human reviewer | P1 | user |
+| (fact-check) Physician ruling on "plaques that did not narrow the artery much" (43% versus 70% severe narrowing among ruptures) and on the red-cell dimple depth and single-cell colour for FACTS.md | biomedical-content-expert with the Q-05 reviewer | P0 | user |
+| (fact-check) Audit assertion values to update: platelet thickness 0.9-1.5 µm, platelet : red-cell diameter 0.26-0.5, white-cell : red-cell diameter 0.75-1.1, red-cell centre : rim thickness 0.3-0.6 | qa-verifier | P1 | research:R1 domain review |
 
 ## Open questions / not found
 
@@ -1024,7 +1081,31 @@ Not found (searched, no source that this agent could read):
 - Plasma viscosity (needed for the tank-treading argument) - R2 should source it.
 - Any published audit of how accurate blood animations are (the "common mistakes" list is therefore opinion in its first column).
 
+Changed by the fact-check (2026-12-03) - items above that are now answered, and new ones:
+
+- Answered: haemoglobin concentration inside the red cell (about 350 g/L, Bosschaart 2014; 300-360 g/L, Saiko 2025); plasma
+  viscosity (about 1.2 cP at 37 degrees C, Lanotte 2016); "1 French = 1/3 mm" (pointer source only: Wikipedia); stent
+  coating thickness (2-15 µm; Orsiro 7.5 / 3.5 µm); OCT look of red versus white thrombus (Wang 2022); "three fibres per
+  branch point" (Weisel and Litvinov 2017); an openly licensed angioscopy source (row A-34, CC BY); the authors of
+  PMC347326 (Deranleau et al. 1982) and of PMC6971324 (Pokrovskaya et al. 2020).
+- Still open, now sharper: the 0.81 and 2.58 µm values are reproduced from the model formula, but the 1972 paper is unread
+  and a 2022 measurement in plasma gives a much shallower dimple (ratio 0.55) - which shape goes into FACTS.md?
+- New: platelet thickness - 0.5 µm is incompatible with a 7 fL volume; primary data give 0.9 +/- 0.3 µm and 1.47 µm.
+- New: share of ruptured plaques that were severe narrowings - 43% (Kolodgie 2004 via Otsuka) versus 70% (Narula 2013).
+- New: the Edinburgh note behind CL-48 is now behind a login; the J Nippon Med Sch PDFs, the JCI 1968 PDF and the B. Braun
+  catalogue need a human with a PDF reader.
+- New: no source read gives the colour of a single red cell in reflected light (only transmitted-light observations).
+
 Contradictions between sources (recorded, not resolved):
+
+- (fact-check) Red-cell centre-to-rim thickness ratio: 0.314 (Evans and Fung model) versus 0.550 in plasma (Fischer 2022).
+- (fact-check) Ruptured plaques with over 75% area stenosis: 43% versus 70% (two series from one laboratory).
+- (fact-check) Tank-treading: absent in dilute samples (Lanotte 2016) versus forced at volume fraction 0.41 in simulation
+  and reported at 28-575 per second in experiments quoted by Takeishi et al.
+- (fact-check) Glycocalyx of mouse carotid: 4.5 µm by two-photon microscopy versus 0.4 µm from flow profiles (both in
+  Reitsma 2007).
+- (fact-check) The line "Coronary thrombus composition ... platelets 23% / red cells 43% / fibrin 24%" below is WRONG: the
+  second series reports 70% fibrin / 15% platelets / 3% red cells; the two series agree that fibrin dominates.
 
 - OpenStax A&P 2e gives platelets as 150,000-160,000 per microlitre; clinical references give 150,000-400,000 or 450,000.
 - OpenStax says red cells stack into rouleaux "in wider vessels"; shear-rate data say rouleaux break up at arterial shear
@@ -1069,45 +1150,134 @@ share-alike; CC BY-NC-ND and unknown = look, do not copy.
 
 | id | What it shows | URL | Licence | Author / source | Colour | Size / format | Intended use | Read |
 |---|---|---|---|---|---|---|---|---|
-| A-01 | Red cell, activated platelet and lymphocyte side by side (SEM) | https://commons.wikimedia.org/wiki/File:Red_White_Blood_cells.jpg | Public domain (US government, NCI-Frederick) | Electron Microscopy Facility, NCI-Frederick; colourised by a Commons editor | FALSE colour (red, yellow, blue added) | JPEG 500 x 326 | Size comparison of the three cell classes; example of false colour | `[F]` |
-| A-02 | Normal circulating human blood: many red cells, disc-shaped platelets, lymphocytes, a monocyte, a neutrophil (SEM) | https://commons.wikimedia.org/wiki/File:SEM_blood_cells.jpg | Public domain (US government, NCI Visuals Online ID 2129) | Bruce Wetzel and Harry Schaefer, NCI, 1982 | Greyscale | JPEG 1,800 x 2,239 | PRIMARY board for red cell surface, resting platelets, white-cell surface texture and relative sizes | `[F]` |
-| A-03 | Red blood cells, small micrograph | https://commons.wikimedia.org/wiki/File:Redbloodcells.jpg | Public domain (NIH; the page asks editors to confirm origin) | Noguchi, Rodgers, Schechter (NIDDK) | Not stated; artificial hue removed in 2014 | JPEG 144 x 166 | Low value (tiny); backup only | `[F]` |
+| A-01 | Red cell, activated platelet and lymphocyte side by side (SEM) | https://commons.wikimedia.org/wiki/File:Red_White_Blood_cells.jpg | Public domain (US government, NCI-Frederick) | Electron Microscopy Facility, NCI-Frederick; colourised by a Commons editor | FALSE colour (red, yellow, blue added) | JPEG 500 x 326 | Size comparison of the three cell classes; example of false colour | `[F]`; licence confirmed 2026-12-03 (public domain, US government; PD Mark 1.0; colourised 3 June 2016 by Jakob Suckale) |
+| A-02 | Normal circulating human blood: many red cells, disc-shaped platelets, lymphocytes, a monocyte, a neutrophil (SEM) | https://commons.wikimedia.org/wiki/File:SEM_blood_cells.jpg | Public domain (US government, NCI Visuals Online ID 2129) | Bruce Wetzel and Harry Schaefer, NCI, 1982 | Greyscale | JPEG 1,800 x 2,239 | PRIMARY board for red cell surface, resting platelets, white-cell surface texture and relative sizes | `[F]`; licence confirmed 2026-12-03 (public domain, work of a US federal employee; February 1982; 1,800 x 2,239) |
+| A-03 | Red blood cells, small micrograph | https://commons.wikimedia.org/wiki/File:Redbloodcells.jpg | Public domain (NIH; the page asks editors to confirm origin) | Noguchi, Rodgers, Schechter (NIDDK) | Not stated; artificial hue removed in 2014 | JPEG 144 x 166 | Low value (tiny); backup only | `[F]`; licence confirmed 2026-12-03 with a flag: tagged public domain (NIH) but the page carries the warning "Please ensure that this image was actually created by the US Federal government", and its description still says "An artificial hue was added" although the 2014 revision says the colouring was removed. Do not use |
 | A-04 | Red-cell shapes under shear: stomatocytes, trilobes, hexalobes (microscopy and simulation) | https://ar5iv.arxiv.org/html/1608.03730 | arXiv non-exclusive distribution licence (view only); PNAS copy licence not confirmed | Lanotte et al. 2016 | Greyscale micrographs; simulation renders are artificial colour | web figures | Reference for how red cells deform in fast flow | `[F]` |
-| A-05 | Red cells trapped in fibrin on a catheter surface (SEM, 2858x) | https://commons.wikimedia.org/wiki/File:Blood_clot_in_scanning_electron_microscopy.jpg | Public domain (released by author; CDC PHIL) | Janice Carr, CDC, 2005 | Not stated on the page - check when viewing | JPEG | Fresh red clot: discs in a fibrin net | `[F]` |
-| A-06 | Red cells in a fibrin network (SEM, 5000x) | https://commons.wikimedia.org/wiki/File:Red_Blood_Cells_In_Clot.png | CC BY-SA 4.0 | Commons user Fuzis, 2010 | Not stated on the page - check when viewing | PNG | Fibrin thickness relative to a red cell | `[F]` |
+| A-05 | Red cells trapped in fibrin on a catheter surface (SEM, 2858x) | https://commons.wikimedia.org/wiki/File:Blood_clot_in_scanning_electron_microscopy.jpg | Public domain (released by author; CDC PHIL) | Janice Carr, CDC, 2005 | Not stated on the page - check when viewing | JPEG 700 x 475 | Fresh red clot: discs in a fibrin net | `[F]`; licence confirmed 2026-12-03 ("released into the public domain by its author"; Janice Carr, CDC, 2005; 2858x) |
+| A-06 | Red cells in a fibrin network (SEM, 5000x) | https://commons.wikimedia.org/wiki/File:Red_Blood_Cells_In_Clot.png | CC BY-SA 4.0 | Commons user Fuzis, 2010 | Not stated on the page - check when viewing | PNG 1,023 x 696 | Fibrin thickness relative to a red cell | `[F]`; licence confirmed 2026-12-03 (CC BY-SA 4.0; Fuzis, own work, 19 November 2010) |
 | A-07 | Blood clot: red cells, platelets, fibrin mesh (SEM) | https://fibroblast.crbs.ucsd.edu/images/39057 (Cell Image Library CIL:39057) | CC BY-NC-ND (per search extract) | Cell Image Library | FALSE colour | web image | View only | `[S]` |
-| A-08 | Polyhedrocytes: red cells compressed into polyhedra in contracted clots (SEM) | https://www.nature.com/articles/s41598-018-35849-8 | CC BY 4.0 by journal policy (Scientific Reports); not confirmed on the page | Tutwiler et al. 2018 | Greyscale (to confirm) | article figures | Board for the contracted clot (Scene 3, stage 2) | `[S]` |
+| A-08 | Polyhedrocytes: red cells compressed into polyhedra in contracted clots (SEM) | https://www.nature.com/articles/s41598-018-35849-8 | CC BY 4.0 by journal policy (Scientific Reports); not confirmed on the page | Tutwiler et al. 2018 | Greyscale (to confirm) | article figures | Board for the contracted clot (Scene 3, stage 2) | `[S]`; LICENCE NOT READ 2026-12-03 - nature.com redirected to a login/cookie page; treat as view-only until someone opens the article in a browser |
 | A-09 | First description of polyhedrocytes; clot interior versus exterior (SEM) | https://pmc.ncbi.nlm.nih.gov/articles/PMC3945867 | Not confirmed (Blood, author manuscript) | Cines et al. 2014 | Greyscale (to confirm) | article figures | View only | `[S]` |
-| A-10 | Fibrin network of plasma clots (SEM), with fibre-diameter analysis | https://mdpi.com/2218-273X/11/10/1536/htm | CC BY 4.0 by journal policy (MDPI); not confirmed on the page | Biomolecules 2021;11:1536 | Greyscale | article figures | Fibrin mesh geometry, branching | `[S]` |
+| A-10 | Fibrin network of plasma clots (SEM), with fibre-diameter analysis | https://mdpi.com/2218-273X/11/10/1536/htm | CC BY 4.0 by journal policy (MDPI); not confirmed on the page | Biomolecules 2021;11:1536 | Greyscale | article figures | Fibrin mesh geometry, branching | `[S]`; article opened 2026-12-03 (Daraei et al. 2021) but the licence line was NOT in the text returned (only an "Open Access" marker); treat as view-only until the licence line is read in a browser |
 | A-11 | SEM of thrombi aspirated from coronary arteries in infarction | https://pmc.ncbi.nlm.nih.gov/articles/PMC3071619 | Not confirmed (JACC, author manuscript) | Silvain et al. 2011 | Greyscale (to confirm) | article figures | What a real coronary thrombus surface looks like; view only | `[S]` |
-| A-12 | Platelets extending filopodia and lamellipodia while spreading (time-lapse and electron microscopy) | https://f1000research.com/articles/9-449/v2 | CC BY 4.0 | Horev et al. 2020 | Greyscale / fluorescence false colour (per figure) | article figures | Activation stages: filopodia then lamellipodia | `[F]` |
-| A-13 | Resting human platelets in 3D (serial block-face SEM): discs, granules | https://pmc.ncbi.nlm.nih.gov/articles/PMC6971324 | Not confirmed (Res Pract Thromb Haemost 2020) | Pokrovskaya et al. (authors to confirm) | Greyscale; 3D renders are artificial colour | article figures | True resting shape (few pseudopods) | `[S]` |
-| A-14 | Marginal band (microtubule ring) coiling as the platelet rounds up | https://rupress.org/jcb/article/204/2/177/37420/ | CC BY-NC-SA 3.0 (after six months) | Diagouraga et al. 2014 | Fluorescence FALSE colour | article figures and videos | Disc-to-sphere mechanism; non-commercial use only | `[F]` |
-| A-15 | Single human lymphocyte (electron micrograph) | https://commons.wikimedia.org/wiki/File:SEM_Lymphocyte.jpg | Public domain (US government, NCI, Dr. Triche, 1976) | NCI; false colour added by a Commons uploader | FALSE colour (original was black and white) | JPEG 1,946 x 1,788 | White-cell surface microvilli | `[F]` |
+| A-12 | Platelets extending filopodia and lamellipodia while spreading (time-lapse and electron microscopy) | https://f1000research.com/articles/9-449/v2 | CC BY 4.0 | Horev et al. 2020 | Greyscale / fluorescence false colour (per figure) | article figures | Activation stages: filopodia then lamellipodia | `[F]`; licence confirmed 2026-12-03 ("Creative Commons Attribution License" on the article page) |
+| A-13 | Resting human platelets in 3D (serial block-face SEM): discs, granules | https://pmc.ncbi.nlm.nih.gov/articles/PMC6971324 | CC BY-NC-ND 4.0 (corrected by fact-check 2026-12-03: was "Not confirmed") | Pokrovskaya, Yadav, Rao, et al., Res Pract Thromb Haemost 2020;4(1) (authors confirmed) | Greyscale; 3D renders are artificial colour | article figures | True resting shape (few pseudopods); link and look only (no derivatives) | licence confirmed 2026-12-03 in the full text read through the NCBI BioC API |
+| A-14 | Marginal band (microtubule ring) coiling as the platelet rounds up | https://rupress.org/jcb/article/204/2/177/37420/ | CC BY-NC-SA 3.0 (after six months) | Diagouraga et al. 2014 | Fluorescence FALSE colour | article figures and videos | Disc-to-sphere mechanism; non-commercial use only | `[F]`; licence confirmed 2026-12-03 (Attribution-Noncommercial-Share Alike 3.0 Unported after the first six months) |
+| A-15 | Single human lymphocyte (electron micrograph) | https://commons.wikimedia.org/wiki/File:SEM_Lymphocyte.jpg | Public domain (US government, NCI, Dr. Triche, 1976) | NCI; false colour added by a Commons uploader | FALSE colour (original was black and white) | JPEG 1,946 x 1,788 | White-cell surface microvilli | `[F]`; licence confirmed 2026-12-03 (public domain, US; NCI, Dr. Triche, 20 September 1976; false colour by Commons user DO11.10). Note: the page calls it an "electron microscopic image ... with basic stain", it does not say SEM |
 | A-16 | SEM atlas of normal and malignant leukocytes (review of the atlas) | https://www.ncbi.nlm.nih.gov/pmc/articles/PMC1969420/ | Not confirmed | Polliack (atlas); review in PMC | Greyscale | pointer | Pointer to monocyte and neutrophil SEM; view only | `[S]` |
 | A-17 | En-face endothelium of mouse aorta: spindle cells aligned with flow versus polygonal cells at the inner curve | https://pmc.ncbi.nlm.nih.gov/articles/PMC2944312/figure/F2 | Not confirmed (Am J Physiol Cell Physiol 2010) | see article | Immunofluorescence FALSE colour | figure | Paving pattern, aligned versus cobblestone; view only | `[S]` |
 | A-18 | SEM of human coronary endothelium over plaques: irregular cells, bald patches with platelets | https://pmc.ncbi.nlm.nih.gov/articles/PMC1224883 | Not confirmed (Br Heart J 1988) | Davies, Woolf, Rowles, Pepper | Greyscale | scanned article | Dysfunctional endothelium over plaque; view only | `[S]` |
 | A-19 | Glycocalyx visualisation methods and images | https://pmc.ncbi.nlm.nih.gov/articles/PMC1915585 | Not confirmed (Pflugers Arch 2007, open choice) | Reitsma et al. | Stain / fluorescence false colour | article figures | Evidence that the coat exists and how thick; view only | `[S]` |
-| A-20 | Distal right coronary artery with complex atherosclerosis, lumen 25-35% of original (low magnification) | https://commons.wikimedia.org/wiki/File:RCA_atherosclerosis.jpg | CC BY-SA 3.0 or GFDL 1.2+ | Commons user Nephron, 2009 | STAIN: Masson trichrome (collagen green, muscle red) | JPEG | Whole-wall cross-section with layers and thick intima | `[F]` |
-| A-21 | Fibrous-cap atheroma with necrotic core and thick cap | https://commons.wikimedia.org/wiki/File:Histopathology_of_progressive_atherosclerotic_lesion_with_fibrous_cap_and_necrotic_core.jpg | CC BY 4.0 | Yang et al., Front Neurol 2017, doi 10.3389/fneur.2017.00488 | STAIN: H&E | JPEG 892 x 339 | Core and cap layout. Caveat: intracranial artery, not coronary | `[F]` |
-| A-22 | Plaque components: neovessels, intraplaque haemorrhage, calcification, luminal thrombus, macrophages | https://commons.wikimedia.org/wiki/File:Histopathology_of_plaque_components_in_atherosclerosis.jpg | CC BY 4.0 | Yang et al., Front Neurol 2017 | STAIN: H&E; panel E CD68 immunostain | JPEG 965 x 690 | Component board. Caveat: intracranial artery | `[F]` |
-| A-23 | Human CORONARY lesions of every stage, rupture, erosion, calcified nodule, thrombus | https://cdt.amegroups.org/article/view/10916/html | CC BY-NC-ND 4.0 | Otsuka et al., Cardiovasc Diagn Ther 2016 | STAIN: Movat pentachrome, H&E, von Kossa, CD68, Sirius red | article figures | BEST coronary pathology reference; link and look only (no derivatives) | `[F]` |
+| A-20 | Distal right coronary artery with complex atherosclerosis, lumen 25-35% of original (low magnification) | https://commons.wikimedia.org/wiki/File:RCA_atherosclerosis.jpg | CC BY-SA 3.0 or GFDL 1.2+ | Commons user Nephron, 2009 | STAIN: Masson trichrome (collagen green, muscle red) | JPEG 2,840 x 2,404 | Whole-wall cross-section with layers and thick intima | `[F]`; licence confirmed 2026-12-03 (CC BY-SA 3.0 Unported and GFDL 1.2 or later; Nephron, own work, 2009; Masson's trichrome) |
+| A-21 | Fibrous-cap atheroma with necrotic core and thick cap | https://commons.wikimedia.org/wiki/File:Histopathology_of_progressive_atherosclerotic_lesion_with_fibrous_cap_and_necrotic_core.jpg | CC BY 4.0 | Yang et al., Front Neurol 2017, doi 10.3389/fneur.2017.00488 | STAIN: H&E | JPEG 892 x 339 | Core and cap layout. Caveat: intracranial artery, not coronary | `[F]`; licence confirmed 2026-12-03 (CC BY 4.0; Yang et al., Front Neurol 2017) |
+| A-22 | Plaque components: neovessels, intraplaque haemorrhage, calcification, luminal thrombus, macrophages | https://commons.wikimedia.org/wiki/File:Histopathology_of_plaque_components_in_atherosclerosis.jpg | CC BY 4.0 | Yang et al., Front Neurol 2017 | STAIN: H&E; panel E CD68 immunostain | JPEG 965 x 690 | Component board. Caveat: intracranial artery | `[F]`; licence confirmed 2026-12-03 (CC BY 4.0; Yang et al., Front Neurol 2017) |
+| A-23 | Human CORONARY lesions of every stage, rupture, erosion, calcified nodule, thrombus | https://cdt.amegroups.org/article/view/10916/html | CC BY-NC-ND 4.0 | Otsuka et al., Cardiovasc Diagn Ther 2016 | STAIN: Movat pentachrome, H&E, von Kossa, CD68, Sirius red | article figures | BEST coronary pathology reference; link and look only (no derivatives) | `[F]`; licence confirmed 2026-12-03 (the article page links to CC BY-NC-ND 4.0) |
 | A-24 | Series "Atherosclerosis, HE 1" to "HE 10" | https://commons.wikimedia.org/wiki/Category:Histopathology_of_atherosclerosis | Not confirmed (file pages not opened) | various | STAIN: H&E | JPEG | Candidates; check licence per file | `[S]` |
-| A-25 | Intravascular ultrasound cross-section of a coronary artery with plaque | https://commons.wikimedia.org/wiki/File:IVUS_of_CAD.png | CC BY-SA 2.5 | Ksheka (English Wikipedia), 2006 | Greyscale echo; coloured overlay is an annotation (lumen yellow, outer membrane blue, plaque green) | PNG | Cockpit "imaging screen" reference; plaque burden with preserved lumen | `[F]` |
-| A-26 | OCT and IVUS of a coronary artery side by side | https://commons.wikimedia.org/wiki/File:Ivus%26oct.png | CC BY-SA 4.0 | Commons user Vumedgr, 2019 (from OCTRnD and Ksheka) | False-colour map (OCT) and greyscale (IVUS) | PNG 1,985 x 1,016 | Shows the resolution difference between the two | `[F]` |
+| A-25 | Intravascular ultrasound cross-section of a coronary artery with plaque | https://commons.wikimedia.org/wiki/File:IVUS_of_CAD.png | CC BY-SA 2.5 | Ksheka (English Wikipedia), 2006 | Greyscale echo; coloured overlay is an annotation (lumen yellow, outer membrane blue, plaque green) | PNG 1,218 x 598 | Cockpit "imaging screen" reference; plaque burden with preserved lumen | `[F]`; licence confirmed 2026-12-03 (CC BY-SA 2.5 Generic; original uploader Ksheka, 16 December 2006) |
+| A-26 | OCT and IVUS of a coronary artery side by side | https://commons.wikimedia.org/wiki/File:Ivus%26oct.png | CC BY-SA 4.0 | Commons user Vumedgr, 2019 (from OCTRnD and Ksheka) | False-colour map (OCT) and greyscale (IVUS) | PNG 1,985 x 1,016 | Shows the resolution difference between the two | `[F]`; licence confirmed 2026-12-03 (CC BY-SA 4.0; Vumedgr, 15 November 2019; built from an OCTRnD image, CC BY-SA 4.0, and the Ksheka IVUS image, CC BY-SA 2.5) |
 | A-27 | OCT appearance of fibrous, lipid and calcified plaque, thin cap, thrombus | https://www.pubmed.gov/22421299/ | Not open (J Am Coll Cardiol 2012) | Tearney et al., consensus document | False-colour map | article figures | View only | `[S]` |
 | A-28 | Coronary angioscopy: yellow and white plaques, thrombus | https://www.jstage.jst.go.jp/article/angioscopy/3/1/3_re.17.0017/_article | Not confirmed (page did not load) | journal Angioscopy, 2017 | REAL colour (white-light endoscope) | article figures | The only real-colour evidence from inside a living coronary artery | `[S]` |
 | A-29 | Coronary angioscopy review with colour plates | https://www.nms.ac.jp/sh/jnms/1999/06601007e.pdf | Not confirmed | J Nippon Med Sch 1999 | REAL colour | PDF | As A-28; view only | `[S]` |
 | A-30 | Chilled SEM of leukocytes: monocyte ruffles versus other white cells | https://www.nms.ac.jp/sh/jnms/2009/076050230.pdf | Not confirmed | J Nippon Med Sch 2009 | Greyscale | PDF | Monocyte surface; view only | `[S]` |
-| A-31 | Drug-eluting stent (Taxus, first generation, 2004) | https://commons.wikimedia.org/wiki/File:Taxus_stent_FDA.jpg | Public domain (US government, FDA) | FDA | Real colour photograph | JPEG 370 x 271 | Stent lattice. Caveat: old design with thick struts | `[F]` |
-| A-32 | Expanded cobalt-chromium coronary stent | https://commons.wikimedia.org/wiki/File:Cobalt_Chromium_Coronary_Stent_Picture_2.jpg | CC BY-SA 4.0 | Commons user Xiris.kong, 2016 | Real colour photograph | JPEG | Crown-and-connector pattern of a modern metal stent | `[F]` |
-| A-33 | Six contemporary stent designs compared (ring, crown, connector layouts) | https://arxiv.org/pdf/2309.08092v1 | arXiv non-exclusive distribution licence (view only) | Kapoor et al. 2023 | Drawings | PDF figure | Cell-pattern reference; view only | `[F]` (abstract page) |
+| A-31 | Drug-eluting stent (Taxus, first generation, 2004) | https://commons.wikimedia.org/wiki/File:Taxus_stent_FDA.jpg | Public domain (US government, FDA) | FDA | Real colour photograph | JPEG 370 x 271 | Stent lattice. Caveat: old design with thick struts | `[F]`; licence confirmed 2026-12-03 (public domain, US federal government work; FDA, 9 September 2004) |
+| A-32 | Expanded cobalt-chromium coronary stent | https://commons.wikimedia.org/wiki/File:Cobalt_Chromium_Coronary_Stent_Picture_2.jpg | CC BY-SA 4.0 | Commons user Xiris.kong, 2016 | Real colour photograph | JPEG 4,128 x 2,322 | Crown-and-connector pattern of a modern metal stent | `[F]`; licence confirmed 2026-12-03 (CC BY-SA 4.0; Xiris.kong, own work, 21 February 2016) |
+| A-33 | Six contemporary stent designs compared (ring, crown, connector layouts) | https://arxiv.org/pdf/2309.08092v1 | arXiv non-exclusive distribution licence (view only) | Kapoor et al. 2023 | Drawings | PDF figure | Cell-pattern reference; view only | `[F]` (abstract page); licence confirmed 2026-12-03 (arXiv non-exclusive distribution licence 1.0 - no reuse right) |
+| A-34 | Coronary angioscopy, white-light views of a normal segment, white plaques and a yellow plaque (panel a of Figures 3, 4, 6, 7), next to fluorescence microscopy (added by fact-check 2026-12-03; fills the "open angioscopy image" gap) | https://pmc.ncbi.nlm.nih.gov/articles/PMC3564947 (PLoS ONE 2013;8(2); "Localization of oxidized low-density lipoprotein and its relation to plaque morphology in human coronary artery") | CC BY (Creative Commons Attribution License) | Uchida Y, Maezawa Y, Uchida Y, Hiruta N, Shimoyama E, Kawai S, Lipinski M | REAL colour for the white-light angioscopy panels; fluorescence panels are false colour | article figures | Real-colour reference for normal wall (milky-white), white and yellow plaque; reusable with credit | licence confirmed 2026-12-03 in the full text read through the NCBI BioC API; the image pixels were NOT viewed by the fact-checker (captions only) |
 
 Note on OpenStax (used for numbers, not images): the page read on 2026-12-03 states CC BY-NC-SA and a restriction on use
 in generative-AI products; this differs from the CC BY licence OpenStax books usually carry and should be re-read before
 any OpenStax figure is used.
 
+Licence check by the fact-checker (2026-12-03): 18 of the 34 rows were opened and their licence line read - A-01, A-02,
+A-03, A-05, A-06, A-12, A-13, A-14, A-15, A-20, A-21, A-22, A-23, A-25, A-26, A-31, A-32, A-33 (plus the new A-34). All
+matched the author's entry except A-13 (now known: CC BY-NC-ND 4.0, view only) and A-03 (public-domain tag carries an
+unresolved origin warning - do not use). Licence could NOT be read for A-08 (nature.com login redirect) and A-10 (licence
+line absent from the returned text); A-04, A-07, A-09, A-11, A-16 to A-19, A-24 and A-27 to A-30 were not checked and stay
+"view only". The OpenStax statement was re-read on section 18.3: "Creative Commons Attribution-NonCommercial-ShareAlike
+License" and "This book may not be used in the training of large language models" - confirmed.
+
 ## Review notes (domain agent)
+
+### Fact-check summary (realism-researcher, independent, REFUTE mode, 2026-12-03)
+
+Verdict counts (50 claims):
+
+- Confirmed: 36 (CL-01 to CL-06, CL-09 to CL-14, CL-17, CL-18, CL-20, CL-23 to CL-36, CL-38, CL-39, CL-43 to CL-46, CL-50).
+  Several carry a correction or scope note - read the row. Six of them (CL-27, CL-28, CL-34, CL-39, CL-43, CL-45) and the
+  Burke part of CL-31 were confirmed from the original paper's abstract, not its full text; CL-29 only against a pointer
+  source; CL-30, CL-32, CL-33 and CL-35 from one review (Otsuka 2016), not from the original series.
+- Partly confirmed, with an Unverifiable or Refuted part: 11 (CL-08, CL-15, CL-19, CL-21, CL-22, CL-37, CL-40, CL-41,
+  CL-42, CL-47, CL-48).
+- Unverifiable: 3 (CL-07 arterial shear range, CL-16 platelet shape-change times, CL-49 opinion on telling white cells apart).
+- Refuted in full: 0. Refuted or materially wrong STATEMENTS (all corrected in place):
+  1. "Fibrin content roughly doubles per hour of ischaemia" (CL-41, Q7) - an odds ratio was misread as a doubling; measured
+     content rose from 48% to 67% between under 3 h and over 6 h (Silvain 2011, full text).
+  2. Second thrombus series "23% platelets, 43% red cells, 24% fibrin" (Q7) - the cited article reports SEM medians of 70%
+     fibrin, 15% platelets, 3% red cells (Pedrini 2025, full text).
+  3. "More than half of ruptured plaques narrowed the channel by less than half its diameter" (Q6, derived from CL-35) -
+     contradicted by Narula 2013 (70% of ruptures over 75% area stenosis, only 5% under 50%).
+  4. Red-cell centre "one third as thick as the rim" presented as the real shape (Q1, CL-02) - true of the classic model
+     only; 0.55 measured in plasma (Fischer 2022).
+  5. Platelet model "3 x 0.8-1.0 µm" with "7 fL" (Q2, recommendation 3) - geometrically inconsistent; primary measurements
+     give about 3.6 x 0.9 µm and 3.8 x 1.5 µm.
+  6. Smaller slips: smear neutrophil "10-15 µm" (source: 10-12); "ultrathin = 70 µm or less" (sources: under 70);
+     PMC3376087 cited as a platelet-dimension review (it is Bearer 2002, "Actin dynamics in platelets", abstract only);
+     parachute range "3-13 µm" (not found anywhere readable; read sources give 8-12 µm channels).
+  7. Scope error rather than a wrong number: "no tank-treading" (CL-04) holds for dilute samples only; at whole-blood
+     density simulations show tank-treading or swinging (Takeishi et al., read).
+
+Do NOT show to students until a human expert or a readable source confirms (numbers nobody in this project has read, or
+that are contested):
+
+- Rouleaux break-up at exactly "46 per second"; arterial shear "100-1,000 per second" (CL-06, CL-07).
+- Parachute shapes "in vessels of 3-13 µm" (CL-08).
+- Platelet shape change "2-3 s" and "7-8 s" (CL-16); platelet thickness "0.5 µm" and "mean diameter 3.1 µm" (CL-15).
+- Floating monocyte "8.1 µm" and lymphocyte "6.1 µm"; microvilli range "0.05-1.9 µm" (CL-19, CL-21).
+- Red-cell centre thickness "0.81 µm" or "one third of the rim" as a fact about cells in blood (CL-02).
+- White-cell count "4,500-11,000" (use the read 5,000-10,000) (CL-22).
+- Fibrin means "91, 108, 99, 110 nm" (CL-42); fibrin "doubles per hour"; thrombus "23 / 43 / 24%" (Q7).
+- "43% of ruptures had more than 75% narrowing" on its own, and any sentence built on it (CL-35): contested by a 70% figure.
+- "One heart attack in three" for erosion - say "in autopsy studies about one clot in three" (CL-31).
+- Cap "23 +/- 19 µm" as a precise number: read only in a review, measured on fixed autopsy tissue (CL-30); "under about
+  65 µm" is safe with that caveat.
+- IVUS predictive value "19%"; OCT lateral resolution "20-40 µm" (read: 20-90) (CL-37).
+- Balloon "6 atm / 14 atm", entry profile "0.016 inch", crossing profile "0.6-0.9 mm" (CL-47); "74-90 µm industry
+  standard" (CL-46).
+- Cholesterol plates "200 nm"; crystals "perforate the cap" (Q6, CL-36).
+- Glycocalyx "4.5 µm" or "2-3 µm" as a human coronary value (CL-26); endothelial cell "30-50 x 10-30 µm" as a coronary
+  measurement (CL-25) - both are generic or animal values.
+- Red light "travels 5 mm" in blood (CL-12, absorption only).
+- Any statement that red cells "do not tank-tread" (CL-04); "yellow plaque = thin cap" as a measured rule (CL-40).
+- The single red cell "is pale yellow, not red" as an on-screen fact, until the biomedical expert rules (CL-09, CL-11).
+
+Statements of docs/CONCEPT.md section 2 that the evidence contradicts or does not support as written:
+
+1. "Many heart attacks start from plaques that did not narrow the artery much. (verify)" - not supported by the autopsy
+   data read: 43% (one series) to 70% (another) of ruptured plaques were over 75% area-stenosed and only 5% were under 50%
+   in the second series. What IS supported: about 80% of unruptured thin-cap plaques narrow the channel by less than half
+   its diameter, and the lumen stays near normal until plaque fills about 40% of the vessel area (Glagov). Keep "(verify)".
+2. "The cap ruptures" as the only route to a heart attack - incomplete: in autopsy series 30-35% of coronary thrombi lie on
+   eroded plaques with no rupture.
+3. "The student stays near the wall; the centre disappears into haze" - at true cell density the view ends within about
+   one red-cell diameter, not in a distant haze; any deep view is thinned and must be labelled.
+4. "Platelets (~2-3 µm ...)" - low: sources read give 2-4 µm with measured means of 3.6-3.8 µm.
+5. "Fibrin threads weave a mesh that traps red cells -> a red thrombus blocks the artery" - not contradicted, but
+   incomplete: the thrombus at the tear is platelet-rich and greyish-white first; aspirated thrombi are mostly fibrin.
+6. Not contradicted: red cell 7.5-8 µm and about 2 µm at the rim; "tumble" (add roll, bend, crease); white cells about 1
+   per 600-700 red cells; lumen about 3.5 mm = 70 m at 20,000x; disc to spiky platelet.
+
+Access routes that worked for the fact-check: NCBI E-utilities efetch (db=pmc gives full text only where the publisher
+allows XML, otherwise the abstract; db=pubmed with rettype=abstract gives abstracts; at most 3 requests at a time) and
+the NCBI BioC API for open-access articles; ar5iv / arXiv HTML; publisher HTML at amegroups, MDPI, F1000, Rockefeller
+University Press, Frontiers, touchCARDIO; OpenStax; Wikimedia Commons; MedlinePlus and NHLBI. Did not work: Europe PMC
+(REST timed out, site 403), pmc/pubmed web pages (bot check), Wayback Machine (tool refuses), Semantic Scholar API (429),
+Springer and Nature (login redirect), Wiley, IOS Press, StatPearls, UCL repository (403), BioNumbers 100508/100510
+(timeouts; 101712 loaded), White Rose and J-STAGE (timeouts), and every PDF (JCI 1968, B. Braun catalogue, J Nippon Med
+Sch, arXiv PDFs) - PDFs download but cannot be parsed on this machine (no poppler). A human with a browser can settle
+most of the "snippet only" items in under an hour.
+
+### Domain review
 
 <pending - biomedical-content-expert: reviewer, date, verdict, changes made.>
 
@@ -1129,3 +1299,84 @@ any OpenStax figure is used.
 - 0.014 inch x 25.4 = 0.356 mm. 0.023-0.037 inch = 0.58-0.94 mm.
 - Lesson scale: 20,000x means 1 µm -> 2 cm, 50 µm -> 1 m, 1 mm -> 20 m.
 - Area to diameter stenosis: 75% area loss leaves 25% of the area; sqrt(0.25) = 0.5 of the diameter.
+
+**Fact-check calculations (independent fact-checker, 2026-12-03; done by hand, no code was run - re-run before quoting)**
+
+Inputs are values the fact-checker read in a source on 2026-12-03; the source is named at each step. Formulas marked
+"from memory" are standard results that were not looked up and need the biomedical or physics reviewer's nod.
+
+FC-1 Red-cell centre and rim thickness from the published shape function (checks the from-memory 0.81 and 2.58 µm of CL-02)
+- Input: shape function z = +/- D0 x sqrt(1 - 4r^2/D0^2) x [a0 + a1 (r/D0)^2 + a2 (r/D0)^4], D0 = 7.82 µm, a0 = 0.05179,
+  a1 = 2.002558, a2 = -4.491048 (Fedosov et al., https://ar5iv.labs.arxiv.org/html/0905.0042; the same numbers appear in
+  https://ar5iv.labs.arxiv.org/html/2307.14029). Thickness = 2 x |z|.
+- Centre (r = 0): 2 x 7.82 x 0.05179 = 0.810 µm. Matches 0.81 µm.
+- Maximum (found by trying values; at (r/D0)^2 = 0.1225, r = 2.74 µm): bracket = 0.05179 + 0.24531 - 0.06739 = 0.22971;
+  sqrt(1 - 0.49) = 0.71414; thickness = 2 x 7.82 x 0.71414 x 0.22971 = 2.566 µm. The quoted 2.58 µm is 0.6% higher
+  (measured mean versus fitted curve).
+- Ratio 0.810 / 2.566 = 0.316; quoted 0.314 = 0.81 / 2.58. Consistent.
+- Result: the from-memory values are reproduced. They describe the classic model shape; Fischer 2022 measured 0.55 in plasma.
+
+FC-2 Colour of one red cell and of a blood layer (checks CL-11 and CL-12)
+- Inputs: Prahl table (https://omlc.org/spectra/hemoglobin/summary.html): HbO2 extinction 524,280 (414 nm), 480,360 (420),
+  246,072 (430), 102,580 (440), 62,816 (450), 44,480 (460), 26,629 (480), 20,933 (500), 24,202 (520), 53,292 (542),
+  32,613 (560), 55,540 (576), 3,200 (600), 368 (650) cm^-1 per mol/L; mu_a = 2.303 x e x c / 64,500. Concentration inside
+  the cell: 330 g/L (author) - inside the read ranges "±350 g/L" (Bosschaart 2014) and "300-360 g/L" (Saiko 2025).
+- c = 330 g/L: factor 2.303 x 330 / 64,500 = 0.011783 per cm per unit e. Transmission through 2 µm, exp(-mu_a x 2 µm):
+  414 nm 0.29; 420 nm 0.32; 430 nm 0.56; 440 nm 0.79; 450 nm 0.86; 460 nm 0.90; 480 nm 0.94; 500 nm 0.95; 520 nm 0.95;
+  542 nm 0.88; 560 nm 0.93; 576 nm 0.88; 600 nm 0.992; 650 nm 0.999. Same as the author's at the five wavelengths used.
+- c = 350 g/L: 414 nm 0.27; 542 nm 0.875; 576 nm 0.87. No material change.
+- Edge-on (7.8 µm path, 330 g/L): 450 nm 0.56; 480 nm 0.78; 542 nm 0.61; 576 nm 0.60; 600 nm 0.97. Ten overlapping cells
+  face-on (20 µm): 450 nm 0.23; 542 nm 0.28; 600 nm 0.93.
+- Reading: one face-on cell removes most violet (to which the eye is weakly sensitive), 5-20% of blue and 5-12% of green,
+  almost no red: a very faint warm tint. Edge-on, or a stack of a few cells, the tint is strong. The arithmetic supports
+  "pale, nearly colourless, warm-tinted" but cannot by itself choose between "yellow", "orange" and "pink" - that needs a
+  proper colour calculation over the whole spectrum (not done) or the textbook observation (CL-09).
+- Whole blood, c = 150 g/L (read in the Prahl page; Bosschaart: 140-155 g/L): factor 0.0053558. mu_a = 285 per cm (542 nm),
+  297 (576), 17.1 (600), 1.97 (650). 1/e absorption depths: 35 µm, 34 µm, 0.58 mm, 5.1 mm. Green through 0.1 mm:
+  exp(-2.85) = 0.058. Same as the author's.
+- Added: with reduced scattering 13 per cm (Saiko 2025, read) the diffusion estimate of the effective penetration depth,
+  1 / sqrt(3 x mu_a x (mu_a + mu_s')) (formula from memory), is 1.1 mm at 650 nm and about 0.25 mm at 600 nm. The 5 mm
+  figure is an absorption length, not a visibility distance.
+
+FC-3 Line of sight in whole blood (checks CL-13)
+- Inputs: 4.8-5.4 million red cells per µL (OpenStax 18.3, read) = 4.8-5.4 x 10^-3 per µm^3; surface 135 µm^2 and volume
+  94 µm^3 (CL-01); diameter 7.82 µm.
+- Mean projected area of a randomly oriented convex body = surface / 4 (Cauchy's formula, from memory). A red cell is not
+  convex, so the right surface is that of its convex hull: 135 µm^2 minus the extra area of the two dimples (about
+  2 x 1.2 µm^2, estimated from a cone of radius 2.74 µm and depth 0.88 µm) = about 133 µm^2, giving 33 µm^2. Lower bound,
+  an infinitely thin disc: pi x 3.91^2 / 2 = 24 µm^2.
+- Dilute-gas formula, free path = 1 / (n x area): 33 µm^2 gives 5.6-6.3 µm; 24 µm^2 gives 7.7-8.7 µm. The author's
+  "roughly 6-8 µm" is reproduced.
+- Correction for crowding (from memory: for any isotropic random two-phase structure the mean chord in one phase is
+  4 x volume fraction / surface per unit volume, which equals the dilute result times the plasma fraction): cell volume
+  fraction = n x 94 µm^3 = 0.45-0.51 (close to the read haematocrit of 40-45%); free path in plasma = 2.8-3.5 µm
+  (33 µm^2) to 3.8-4.8 µm (24 µm^2).
+- Result: the claim holds and is conservative - a random line of sight in bulk blood ends on a cell after about 3-8 µm,
+  i.e. within one red-cell diameter (6-16 cm at lesson scale). Not valid in the cell-poor layer at the wall (R2), and cells
+  in shear flow are not randomly oriented.
+
+FC-4 White-cell sphere size and volume ratio (checks CL-19)
+- Input: neutrophil volume 299 +/- 32 µm^3 (Ting-Beall 1993 abstract, read). d = (6 x 299 / pi)^(1/3) = (571.0)^(1/3) =
+  8.30 µm; with +/- 32 µm^3: 8.0-8.6 µm. The 1980 value said to be 55% smaller: 299 / 1.55 = 193 µm^3, d = 7.2 µm.
+- Volume ratio neutrophil : red cell = 299 / 94 = 3.2 (author: "about three times"). Reproduced.
+
+FC-5 Platelet dimensions against platelet volume (new check; changes the recommended model)
+- Oblate-spheroid volume = (pi / 6) x d^2 x t (the model Frojmovic and Panjwani found best).
+- 3.0 x 0.5 µm: 2.4 fL. 3.0 x 0.8-1.0 µm (author's recommendation): 3.8-4.7 fL. 3.1 x 1.0 µm: 5.0 fL.
+  3.6 x 0.9 µm (Frojmovic 1976, read): 6.1 fL. 3.6 x 1.0 µm: 6.8 fL. To hold 7 fL at d = 3.0 µm the thickness must be 1.5 µm.
+- Serial block-face SEM (Pokrovskaya 2020, read): 3.82 x 1.47 µm and 7.7 µm^3 measured directly (a spheroid of those axes
+  would hold 11 fL, so the real shape is flatter-edged than a spheroid).
+- Result: "0.5 µm thick" and "7 fL" are mutually inconsistent for a 2-4 µm disc. Model the platelet at about 3.6 x 1.0 µm
+  (or 3 x 1.5 µm); volume ratio to a red cell 7 / 94 = 1/13.4 (author: one fourteenth - reproduced).
+
+FC-6 Count ratios (checks CL-24)
+- 5,000,000 / 7,000 = 714; 250,000 / 7,000 = 35.7; 5,000,000 / 250,000 = 20. Reproduced.
+- From ranges read in sources (red 4.8-5.4 million; white 5,000-10,000; platelets 150,000-450,000): red per white
+  480-1,080; red per platelet 10.7-36; platelets per white 15-90. Monocytes at 2-8% of white cells: 1 per 8,900-35,700
+  red cells; lymphocytes at 20-30%: 1 per 2,400-3,600. Reproduced (the author's 450-1,200 uses an unread white-cell range).
+
+FC-7 Size-table spot checks (ratio to 7.8 µm; lesson scale 1 µm = 2 cm)
+- Cap 23 µm: 2.9 cells, 0.46 m. Cap 65 µm: 8.3, 1.3 m. Strut 60-81 µm: 7.7-10.4, 1.2-1.6 m. Wire 0.356 mm: 45.6, 7.1 m.
+  Lumen 1.9 / 3.0 / 3.7 / 4.5 mm: 244 / 385 / 474 / 577 cells; 38 / 60 / 74 / 90 m. Core length 9 mm: 1,154, 180 m.
+  Fibrin 0.085-0.2 µm: 1/92 to 1/39, 1.7-4 mm. Endothelial cell 30-50 µm: 0.6-1.0 m. 6 French = 2.0 mm = 256 cells, 40 m.
+  All rows of the author's table reproduce; the erosion share 18 / 59 = 30.5% and 0.014 inch = 0.356 mm also reproduce.
