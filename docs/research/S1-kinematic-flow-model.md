@@ -3,10 +3,10 @@
 Status: DRAFT for GATE 1 - written 2026-12-03. Revised 2026-12-03 after the science review (`docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md`: APPROVE WITH CHANGES; its changes are applied here). Then corrected after the refute check `docs/research/R10-sound-facts-refute-check.md` (second heart sound at 320 ms; run lengths of the two time-lapses). Cost review: `docs/agent/PERF_BUDGET.md` D.3 (conditions accepted). Human review pending
 Revised 2026-12-03 16:54 +0800 (T-004 step 10, last follow-ups before GATE 1; list in J.6): the seat of UI_RULES UI-15
 ("wall as floor", eye 1.20 m above the wall, no hover); the hull as a RIDGE with the full lift rule (E.7) - which fills
-the former keep-out hole of the lane table and so raises N by 9% (label about 640, not about 580, at P50 in Scene 1);
+the former keep-out hole of the lane table and so raises N by 9% (label about 310 at the default tier P100 in Scene 1);
 the forward view and the worked wall at 4.2-6.1 m (C.4d-f, F.2a); S3-05 stage and replay factor stated for signature
-(F.3); the picture form of S1-07 with its scale foot (D.7); the M4 tier decision of the budget (P100 design target,
-P50 guaranteed).
+(F.3); the picture form of S1-07 with its scale foot (D.7); the tier decision of the budget after DC-020 (P100 the
+default tier, P50 the first fallback, P25 the floor; S1-07 full shell at P100, reduced at P50, picture at P25).
 
 Status of this file: ALL PARTS WRITTEN (A, B, C, D, E, F, G, H, I, J) and revised after the science review (findings SH-01 to
 SH-05, FM-01 to FM-14, rulings C-01 to C-22; the list of what changed is J.5), then brought in line with UI_RULES, SCENES (fourth revision) and the M4 budget (J.6). Nothing in it is built or measured, and
@@ -51,7 +51,7 @@ Symbols used throughout
 | w | heartbeat waveform, flow divided by its time-mean (part C.5) | built from F-040, F-041, F-044 |
 | q | flow as a fraction of resting flow (1 healthy, 0 occluded) (part C.7) | F-065 for the plateau; the fall-off is a design choice |
 | G | accumulated wall shear strain in shown time: dG / dtau = g_w x w x q / K | dimensionless; 0.074 per second at K = 5,000, w = q = 1 |
-| N | thinning factor: 1 of N red cells is drawn in the scan zone (part D) | computed from the build: N = 78,375 / (full-detail red instances). Guaranteed tier P50 (the machine default): about 640 in Scene 1, about 1,000 in Scenes 2-3; design target P100: about 310 and about 520 (H.3); read by the label from the same constant (F-148) |
+| N | thinning factor: 1 of N red cells is drawn in the scan zone (part D) | computed from the build: N = 78,375 / (full-detail red instances). Default tier P100 (since DC-020, budget G.0b): about 310 in Scene 1, about 520 in Scenes 2-3; first fallback P50: about 640 and about 1,000; floor P25: about 1,200 and about 2,200 (computed 1,244 and 2,177) (H.3); read by the label from the same constant (F-148) |
 | y_eye | distance of the design eye from the wall | 1.20 m, binding for every student (B.2; UI_RULES UI-15: tolerance +0.10 m, -0) |
 
 ## A. Scope and honesty statement
@@ -76,7 +76,7 @@ the student is told.
 | simulate margination (the physics that moves platelets outward and red cells inward) | The measured end state is sampled: platelets 1.2-1.5 times denser and red cells 10-30% scarcer in the outer 0.4-1 m (F-053, F-056); no cell drifts towards or away from the wall | The excess does not develop along the vessel; it is simply there | "Platelets are everywhere in the stream, and a little more frequent near the wall", with "Measured in artery-size tubes; not measured in a living coronary artery" when the excess is pointed out (F-056) |
 | draw a cell-free plasma band at the wall, or roll white cells on healthy wall | Red cells reach the wall (F-053); white cells are carried with the stream (F-060) | Differs from the textbook picture, on purpose (F-054, F-055, F-057) | Teacher guide (F-054). Scene 2 shows rolling only over the plaque, with the labels of F-062 and F-063 |
 | pulse the cells with the heartbeat near the seat | Steady time-mean flow near the seat; the waveform drives the cockpit gauge, the sound and the real-speed glimpse (C.5) | At K = 5,000 one heartbeat lasts 71 min 26 s (F-152), so a visible beat would be false | "Heartbeat at real speed. The cells are slowed 5,000 times: one heartbeat would take 71 minutes here." (F-152) |
-| draw blood at its true density, except in the still true-density step S1-07 | 1 of N red cells drawn in the scan zone (about 640 in Scene 1, about 1,000 in Scenes 2-3 at the guaranteed tier P50; about 310 and 520 at the design target P100), the same share for platelets and white cells (D.2, H.3). The thinned view is approved ONLY together with the true-density step as a fixed part of Scene 1 at every tier (review SH-01; D.7) | The view is open; real blood blocks it after about 12 cm (F-147). Without S1-07 the take-away would be "a clear liquid with a few cells" | "Red cells thinned: about 1 of N shown near you, fewer farther away. The haze stands for the rest. In real blood you would see only about 10-40 cm ahead at this scale." (F-011, F-147, F-148; ruling C-01), and in S1-07 the narration of F-013 ("almost half of your blood is red cells") and of F-008 |
+| draw blood at its true density, except in the still true-density step S1-07 | 1 of N red cells drawn in the scan zone (about 310 in Scene 1, about 520 in Scenes 2-3 at the default tier P100; about 640 and 1,000 at the first fallback P50; about 1,200 and 2,200 at P25), the same share for platelets and white cells (D.2, H.3). The thinned view is approved ONLY together with the true-density step as a fixed part of Scene 1 at every tier (review SH-01; D.7) | The view is open; real blood blocks it after about 12 cm (F-147). Without S1-07 the take-away would be "a clear liquid with a few cells" | "Red cells thinned: about 1 of N shown near you, fewer farther away. The haze stands for the rest. In real blood you would see only about 10-40 cm ahead at this scale." (F-011, F-147, F-148; ruling C-01), and in S1-07 the narration of F-013 ("almost half of your blood is red cells") and of F-008 |
 | model deformation mechanics of red cells | A bend and a crease applied in the vertex shader, with an amplitude set from the local shear rate (E.2) | The shape mix of F-005 is not reproduced | Nothing ("they tumble and bend" is the permitted narration, F-005) |
 | take a position on tank-treading (F-006, Disputed) | Cells rotate as whole bodies and bend; no membrane motion is drawn and no text says that cells do or do not tank-tread (E.2) | - | Nothing, in either direction (F-006) |
 | model clotting chemistry, platelet signalling or the strength of bonds | A state machine with authored timing between the anchors of F-103 (F.3) | Growth is the same in every run | The replay label of F-154; card line "between the measured points the growth is drawn by us" (review, M-09) |
@@ -603,19 +603,19 @@ Check against F-146: a cube of 3 m holds 27 x 625 = 16,875 red cells, 844 platel
 
 ### D.2 The thinned working view and the thinning factor N
 
-RESULT FIRST, for the tiers of `docs/agent/PERF_BUDGET.md` D.1 after the headset sweep M4: P50 (half the population
-that the derivation below uses) is the GUARANTEED tier and the machine default until device check DC-020 passes; P100
-is the PROVISIONAL design target on which look-dev and composition are worked out. Recomputed 2026-12-03 (T-004 step
+RESULT FIRST, for the tiers of `docs/agent/PERF_BUDGET.md` D.1 after the headset re-run DC-020 (G.0b, 2026-12-03 17:11
++0800): P100 (the population of the derivation below) is the DEFAULT tier at 90 Hz; P50 (half of it) is the first
+fallback (ladder step 4, governor) and stays the lowest tier until L-2; P25 is the floor the build must stay correct at. Recomputed 2026-12-03 (T-004 step
 10) with the class-A area of 20.90 m^2 (B.3: the lane table now fills the former keep-out hole; the first draft's
 583 / 957 / 288 / 478 used 19.13 m^2):
 
 | | Scene 1 | Scenes 2-3 (the plaque takes triangles from the cells) |
 |---|---|---|
-| N in the scan zone at P50 (guaranteed, machine default) | 637: label "about 640" | 1,045: label "about 1,000" |
-| N at P100 (design target; the default only after DC-020) | 315: "about 310" | 523: "about 520" |
+| N in the scan zone at P100 (DEFAULT since DC-020) | 315: label "about 310" | 523: label "about 520" |
+| N at P50 (first fallback) | 637: "about 640" | 1,045: "about 1,000" |
 | N at P25 (floor) | 1,244: "about 1,200" | 2,177: "about 2,200" |
-| Mean spacing of drawn red cells in the scan zone at P50 / P100 | 1.01 m / 0.80 m | 1.19 m / 0.94 m |
-| Share of the view across the stream covered by cells at P50 / P100 | 5.4% / 10.5% | 3.3% / 6.5% |
+| Mean spacing of drawn red cells in the scan zone at P100 / P50 | 0.80 m / 1.01 m | 0.94 m / 1.19 m |
+| Share of the view across the stream covered by cells at P100 / P50 | 10.5% / 5.4% | 6.5% / 3.3% |
 
 N = 625 x 20.90 x 6 / (full-detail red instances submitted) = 78,375 / count (G.6; rows and arithmetic in H.3). Labels
 are rounded to two figures (ruling C-01). The approval of this thinned view is conditional (review SH-01, FM-02): at
@@ -644,14 +644,14 @@ by the full-detail mesh for |s| <= 3 m, by the medium mesh for 3 < |s| <= 8 m an
 | C, 8-20 m | ( 4,000 - 1,000 - 1,175 ) / 18,802 = 0.097 | 1 of 6,440 | 2.18 m | 1,825 |
 
 N is the factor in the scan zone, where the student works: 314 from this continuous derivation, 315 from the whole-lane
-layout of G.2, "about 310" on the label at P100 and "about 640" at P50. Farther lanes are thinner still, and the haze
+layout of G.2, "about 310" on the label at the default tier P100 and "about 640" at the fallback P50. Farther lanes are thinner still, and the haze
 stands for what is not drawn (F-147). N is never typed into a string: the label reads the formula (F-148 with review
 amendment 1), so it follows the tier, the scene and the governor:
 
 | Tier | Red cells submitted, Scene 1 | N in the scan zone | Label |
 |---|---|---|---|
-| P50 (guaranteed, machine default until DC-020) | 2,720 | 637 | "about 1 of 640" |
-| P100 (design target) | 5,448 | 315 | "about 1 of 310" |
+| P100 (DEFAULT since DC-020) | 5,448 | 315 | "about 1 of 310" |
+| P50 (first fallback) | 2,720 | 637 | "about 1 of 640" |
 | P25 | 1,360 | 1,244 | "about 1 of 1,200" |
 
 Why N is not the "about 20" of the worked example in F-148 (part J, I-01):
@@ -677,7 +677,7 @@ about 10-40 cm ahead at this scale." N computed, two figures at most. Condition:
 ### D.3 Counts per class: true against shown
 
 Platelets and white cells are thinned by the same factor as red cells in every lane class, so the ratio of F-015 holds in
-every zone (F-148). The table is the hypothesis population (P100); at the default tier P50 every count is half: 2,725
+every zone (F-148). The table is the hypothesis population (P100); at the fallback tier P50 every count is half: 2,725
 red cells, 136 platelets, 4 white cells, about 125 red cells and 6 platelets in the scan window (realised: H.3). The
 near-wall excess of platelets is sampled INSIDE these totals; no platelet is added for it (F-015, F-056; review AB-01;
 the budget now uses 272 and 136 as well). If the far platelets are ever dropped for cost, the ratio assertion A-01 and
@@ -741,7 +741,7 @@ S( x ) is the smoothstep of C.5.
      other cell, at least 0.3 m from the wall, and its lane is never the one nearest to the glass.
   4. After 15 s the arrow of S1-04 points to the nearest white cell wherever it is; "Skip step" puts one on the scan plate.
 - What it costs in truth: while the assisted cell passes (about 40 s), the scan window holds 1 white cell among 250 red
-  cells instead of 0.35 (at the default tier: 1 among about 125 instead of 0.17). A white cell is in the window 28% of
+  cells instead of 0.35 at the default tier P100 (at the fallback P50: 1 among about 125 instead of 0.17). A white cell is in the window 28% of
   the time anyway, so this is an ordinary moment, only timed. Label, on the panel after the find and on the "what we
   simplified" card, in the wording of the review (FM-10): "We steered one white cell past your window. Among the cells
   drawn there is still about 1 white cell for every 700 red cells." The assisted cell is a neutrophil, the commonest
@@ -784,9 +784,9 @@ The three forms (the budget's table; F1 and F2 are stages of its sweep):
 
 | Form | Shown when | What is drawn |
 |---|---|---|
-| Full shell | tier P100 and stage F1 holds | the whole table round the seat: 1,238 red cells, 62 platelets, 2 white cells |
-| Reduced shell | tier P100 with F1 failing, or tier P50 (default), and stage F2 holds | the part of the table inside the opening the cockpit shows (140 x 100 degrees = 3.21 steradians: 197 cells per steradian x 3.21 = 632 red cells, 32 platelets, 1 white cell) |
-| Picture | every other case: tier P25, any failed stage, and any tier before a valid sweep. IN FORCE NOW: the budget (M4, its D.2) keeps the picture form until DC-020 runs validly; after that the reduced shell is the planned form at P100 and at P50 | the FULL shell rendered once at boot to a texture and shown as a still picture in a figure page (UI_RULES UI-31, C.2a; up to 40 x 14.9 degrees), while the thinned working view stays where it is with time stopped. Its projection, field and scale foot: below |
+| Full shell | tier P100 (the default) - F1 held validly in DC-020 | the whole table round the seat: 1,238 red cells, 62 platelets, 2 white cells |
+| Reduced shell | tier P50 (the first fallback) - the planned form there since DC-020; also P100 if F1 ever fails | the part of the table inside the opening the cockpit shows (140 x 100 degrees = 3.21 steradians: 197 cells per steradian x 3.21 = 632 red cells, 32 platelets, 1 white cell) |
+| Picture | tier P25, and any tier whose shell stage fails. Since DC-020 (budget G.0b) the forms in force are: FULL shell at P100 (the default), REDUCED shell at P50, PICTURE at P25 | the FULL shell rendered once at boot to a texture and shown as a still picture in a figure page (UI_RULES UI-31, C.2a; up to 40 x 14.9 degrees), while the thinned working view stays where it is with time stopped. Its projection, field and scale foot: below |
 
 - The shell forms are their OWN two instanced meshes (the full-detail and the medium red-cell geometry), filled at boot
   from the table and ordered near to far, so that the nearest cells are drawn first and hide the rest. This replaces
@@ -835,7 +835,8 @@ The three forms (the budget's table; F1 and F2 are stages of its sweep):
   7. It is deterministic: the same table for every student and every screenshot.
 - Cost: the budget's D.2 (full shell 167.3 k triangles per eye, reduced 85.2 k; the picture adds no triangle and one
   texture of at most 2.67 MiB). Fill of a wall of opaque discs at arm's length is the open risk; the M4 stages F1 and F2
-  were invalid (pose) and ran at 0.64 of the fragments, so the re-run DC-020 decides (budget D.2, G.0a).
+  were invalid (pose); the valid re-run DC-020 (budget G.0b) settled the forms: full shell at P100, reduced shell at
+  P50, picture at P25 (headset-measured with the stand-in shader, not with the built scene).
 
 ## E. Cell motion per class
 
@@ -1493,7 +1494,7 @@ string (A.3):
 | Magnification | 20,000 (100 in Scene 4) | F-143, F-155 |
 | Slow-motion factor | K, shown as "Time about K x slower" (ruling C-22) | F-151 |
 | Length of one heartbeat at this factor | 0.857 x K seconds | F-040, F-152 |
-| Thinning N | 625 x (area of lane class A for the y_eye in force: 20.90 m^2 at 1.20 m, no keep-out hole: B.3) x 6 / (full-detail red instances submitted) = 78,375 / that count, rounded to two figures: about 640 in Scene 1 and about 1,000 in Scenes 2-3 at the guaranteed tier P50; about 310 and 520 at the design target P100 | F-148 (its arithmetic still quotes 19.13 m^2 and 71,750: ask in J.6) |
+| Thinning N | 625 x (area of lane class A for the y_eye in force: 20.90 m^2 at 1.20 m, no keep-out hole: B.3) x 6 / (full-detail red instances submitted) = 78,375 / that count, rounded to two figures: about 310 in Scene 1 and about 520 in Scenes 2-3 at the default tier P100; about 640 and 1,000 at the fallback P50; about 1,200 and 2,200 at P25 | F-148 (its arithmetic still quotes 19.13 m^2 and 71,750: ask in J.6) |
 | Picture of S1-07 | magnification = drawn size over real size at the picture centre = 20,000 x ( 40 / 140 ) x d_page / d_ref, about 8,800x (page 1.20 m) to 9,200x (1.25 m) with d_ref 0.78 m; scale bar 10 um at d_ref (D.7, guarantee 5; UI-31 as ruled in UI_RULES J.9) | F-143, F-011 |
 | Age-clock rate | years covered x 31,557,600 / seconds of the run, one value for the four dial runs (5.26 x 10^7; "1 second = 20 months"); none for the redraw of S2-07 | F-153 |
 | Replay factor | laboratory minutes covered x 60 / seconds of animation, one value for the whole replay (47); none for the hand-turned muscle clock | F-154 |
@@ -1581,8 +1582,8 @@ ruled out by the budget's condition 1.
   array look-up per vertex), otherwise the sweep measures a cheaper scene than the one that will be built.
 - Fill: at 11% coverage across the stream (D.2) the cells add little overdraw; the budget's figure is 1.5 opaque layers
   per pixel. Cells are opaque and fogged; the simulation needs no transparency.
-- Platelets: the budget now allows 272 in Scene 1 and 168 in Scenes 2-3 at P100 (136 and 84 at the default tier), one
-  per 20 red cells (corrected after the review, AB-01). The lane layout realises 268 and 165 (134 and 82 at P50):
+- Platelets: the budget now allows 272 in Scene 1 and 168 in Scenes 2-3 at P100, the default tier (136 and 84 at the fallback P50), one
+  per 20 red cells (corrected after the review, AB-01). The lane layout realises 268 and 165 at the default P100 (134 and 82 at P50):
   83 x 48 + 185 x 8 = 5,464 triangles per eye at P100 against a ceiling of 8,600.
 - The sweep's `vs=full` shader carries this load plus one cosine for the hull height (budget G.2), so the sweep
   measures the scene that will be built.
@@ -1595,20 +1596,20 @@ ruled out by the budget's condition 1.
 
 ### H.3 Population tiers of the budget and what they do to the label
 
-The budget (D.1, after the headset sweep M4 of 2026-12-03) keeps HALF the hypothesis population as the GUARANTEED tier
-and the machine default (P50) until the re-run DC-020 passes validly, makes the full one (P100) the PROVISIONAL design
-target on which look-dev, composition and these lanes are worked out (every buffer is built for P100 anyway), and
-requires the build to stay correct at a quarter (P25). N recomputed with the class-A area 20.90 m^2 (B.3); the first
+The budget (D.1, after the valid headset re-run DC-020 of 2026-12-03, G.0b) makes the full hypothesis population (P100)
+the DEFAULT tier at 90 Hz (D.5 `default_tier p100`), keeps half of it (P50) as the first fallback (ladder step 4 and
+the governor; the lowest tier until L-2), and requires the build to stay correct at a quarter (P25). Every buffer is
+built for P100; a fallback only lowers `count`. N recomputed with the class-A area 20.90 m^2 (B.3); the first
 draft's values (19.13 m^2) are in brackets:
 
 | Scene, tier | Ceilings full / medium / low | Lanes A / B / C | Submitted | Red cells in the slab | N (label) | Platelets / white cells | Coverage across the stream |
 |---|---|---|---|---|---|---|---|
-| 1, P50 (GUARANTEED, machine default) | 125 / 600 / 2,000 | 41 / 98 / 879 | 123 / 597 / 2,000 | 2,679 | 637, "about 640" (583) | 134 / 4 | 5.4% |
-| 2 and 3, P50 (GUARANTEED, machine default) | 75 / 350 / 1,250 | 25 / 56 / 589 | 75 / 349 / 1,250 | 1,649 | 1,045, "about 1,000" (957) | 82 / 2 | 3.3% |
-| 1, P100 (design target) | 250 / 1,200 / 4,000 | 83 / 196 / 1,745 | 249 / 1,199 / 4,000 | 5,365 | 315, "about 310" (288) | 268 / 8 | 10.5% |
-| 2 and 3, P100 (design target) | 150 / 700 / 2,500 | 50 / 112 / 1,178 | 150 / 698 / 2,500 | 3,298 | 523, "about 520" (478) | 165 / 5 | 6.5% |
-| 1, P25 | 63 / 300 / 1,000 | 21 / 48 / 439 | 63 / 297 / 1,000 | 1,339 | 1,244, "about 1,200" (1,139) | 67 / 2 | 2.7% |
-| 2 and 3, P25 | 38 / 175 / 625 | 12 / 28 / 301 | 36 / 172 / 625 | 821 | 2,177, "about 2,200" (1,993) | 41 / 1 | 1.6% |
+| 1, P50 (first fallback) | 125 / 600 / 2,000 | 41 / 98 / 879 | 123 / 597 / 2,000 | 2,679 | 637, "about 640" (583) | 134 / 4 | 5.4% |
+| 2 and 3, P50 (first fallback) | 75 / 350 / 1,250 | 25 / 56 / 589 | 75 / 349 / 1,250 | 1,649 | 1,045, "about 1,000" (957) | 82 / 2 | 3.3% |
+| 1, P100 (DEFAULT) | 250 / 1,200 / 4,000 | 83 / 196 / 1,745 | 249 / 1,199 / 4,000 | 5,365 | 315, "about 310" (288) | 268 / 8 | 10.5% |
+| 2 and 3, P100 (DEFAULT) | 150 / 700 / 2,500 | 50 / 112 / 1,178 | 150 / 698 / 2,500 | 3,298 | 523, "about 520" (478) | 165 / 5 | 6.5% |
+| 1, P25 (floor) | 63 / 300 / 1,000 | 21 / 48 / 439 | 63 / 297 / 1,000 | 1,339 | 1,244, "about 1,200" (1,139) | 67 / 2 | 2.7% |
+| 2 and 3, P25 (floor) | 38 / 175 / 625 | 12 / 28 / 301 | 36 / 172 / 625 | 821 | 2,177, "about 2,200" (1,993) | 41 / 1 | 1.6% |
 
 Arithmetic for one row (Scene 1, P50): lanes A = 125 / 3 = 41; medium from A = 205, so lanes B = ( 600 - 205 ) / 4 =
 98; low from A and B = 533 + 588 = 1,121, so lanes C = 879; N = 78,375 / 123 = 637; red cells in the slab = 41 x 20 +
@@ -1617,8 +1618,8 @@ Arithmetic for one row (Scene 1, P50): lanes A = 125 / 3 = 41; medium from A = 2
 0.263 x 5 + 0.0467 x 12 ) ) = 5.4%.
 
 Consequences the reviewers should see:
-- At P50 the scan zone holds one red cell per cubic metre (mean spacing 1.01 m); in Scenes 2 and 3, one per 1.7 m^3.
-  At P100, one per 0.5 m^3 (0.80 m) and one per 0.84 m^3. The review's ruling (SH-01, FM-02): a label alone does not
+- At the default P100 the scan zone holds one red cell per 0.5 m^3 (mean spacing 0.80 m); in Scenes 2 and 3, one per
+  0.84 m^3. At the fallback P50, one per cubic metre (1.01 m) and one per 1.7 m^3. The review's ruling (SH-01, FM-02): a label alone does not
   undo that picture, so the thinned view is approved only together with the fixed true-density step (D.7), and
   experiment L-2 must show that a reviewer who sees both describes blood as crowded. Where the floor lies is a teacher's
   judgement (review, section 8).
@@ -1768,7 +1769,7 @@ changes when the facts owner applies the amendment.
 
 | ID | Rows | Finding | What the model does | Review ruling |
 |---|---|---|---|---|
-| I-01 | F-148 | Its worked example ("1 of about 20") cannot be the label: right arithmetic for a volume nobody builds | the label reads N = 78,375 / (full-detail instances): about 640 / 1,000 at P50, about 310 / 520 at P100 (class-A area 20.90 m^2 since T-004 step 10, B.3) | CLOSED: right; F-148 carries the formula (review amendment 1); label of C-01. OPEN for the facts owner: the row's arithmetic still says 19.13 m^2, 71,750, "about 290" and "about 580" (J.6) |
+| I-01 | F-148 | Its worked example ("1 of about 20") cannot be the label: right arithmetic for a volume nobody builds | the label reads N = 78,375 / (full-detail instances): about 310 / 520 at the default P100, about 640 / 1,000 at the fallback P50 (class-A area 20.90 m^2 since T-004 step 10, B.3) | CLOSED: right; F-148 carries the formula (review amendment 1); label of C-01. OPEN for the facts owner: the row's arithmetic still says 19.13 m^2, 71,750, "about 290" and "about 580" (J.6) |
 | I-02 | F-153 | "3.9 million times, 1 second = 45 days" assumes 37 years in one run of 5 minutes | one label for the four dial runs, "1 second = 20 months" (5.26 x 10^7; runs of 6.0 / 6.0 / 6.0 / 4.2 s) | CLOSED: right (amendment 2); confirmed by R10, which asks that F-153 carry the formula |
 | I-03 | F-154 | "17 times faster if shown in 60 s" does not fit the step lengths | one computed factor for the whole replay: 47 with the lengths of F.3 | CLOSED: right (amendment 3; FM-09); confirmed by R10, which asks that F-154 carry the formula. The number 47 (runs of 8.4 s and 12.0 s) replaces the "about 35" of the first draft and of the amendment's wording |
 | I-04 | F-018, F-101, F-154 | Capture (under 2 ms) and shape change (seconds) are 5,000 times apart, yet S3-03 shows both under "slow motion" | capture under the slow-motion clock, shape change under the replay clock | CLOSED: right (amendment 3) |
@@ -1794,7 +1795,7 @@ changes when the facts owner applies the amendment.
 | O-03 | Where the lane shader chunk lives and who may change it | `cell-lookdev-artist`, main session | written by this agent, exported from `src/sim`, included by the materials of `src/bio` | OPEN |
 | O-04 | The sweep's stand-in shader should carry the vertex load of H.2 | `quest-render-engineer` | - | CLOSED: taken into the sweep (`vs=full`, with one cosine for the hull height) |
 | O-05 | The hull shape H( s, a ) and the keep-out radius | `xr-interaction-engineer` | the RIDGE of E.7: 1.95 m high, slope 0.5 along the stream (6.13 m each way), below eye height 1.0 m to the side, steepest flank 1.46 | CLOSED for the formula: UI_RULES A.2 asked for a ridge; the lift rule accepts it at the cost of a larger lane distance (d_min 0.35 m, E.6) and fills the former keep-out hole (B.3). OPEN for `xr-interaction-engineer`: the drawn hull, sill and skirt must lie inside H |
-| O-06 | Is one red cell per cubic metre in the scan zone (N about 640; about 1,000 in Scenes 2-3, at P50) still "blood"? | `cell-lookdev-artist` (experiment L-2), human biology teacher | accept the budget's tiers (P100 design target, P50 guaranteed); the label states N | RULED by the review (SH-01): only together with the fixed true-density step (D.7) and the extra pass line of L-2. OPEN: the floor (P25 in Scenes 2-3, N about 2,200) is a teacher's judgement |
+| O-06 | Is one red cell per 0.5 m^3 in the scan zone (N about 310; about 520 in Scenes 2-3, at the default P100; one per m^3 at the fallback P50) still "blood"? | `cell-lookdev-artist` (experiment L-2), human biology teacher | accept the budget's tiers (P100 default, P50 first fallback); the label states N | RULED by the review (SH-01): only together with the fixed true-density step (D.7) and the extra pass line of L-2. OPEN: the floor (P25 in Scenes 2-3, N about 2,200) is a teacher's judgement |
 | O-07 | Limit of 64 pick candidates | `xr-interaction-engineer` | two-stage pick (F.1) | OPEN (no objection received) |
 | O-08 | SCENES listed S1-07 as DEEPEN, "only if the instance sweep shows headroom" | `lesson-designer` | the model always provides a form (D.7, audit A-17) | CLOSED: SCENES (commit 70d339e) makes S1-07 a SHORT step of every route and tier |
 | O-09 | S3-05: one replay factor with a 4 s fall of the flow needs a stage of 12 s. On the short route the stretch of S3-04 (5.9 s) must play somewhere | `lesson-designer` | stage 12.0 s, "next" live after 18 s, first caption read while it plays; factor 47 (F.3) | CLOSED: decided default of the main session (T-004 step 10), taken over by SCENES (fourth revision, c67724c, I.8 C.5 and SQ-16). The calm-view re-hold of the quiet is in G.4 |
@@ -1861,7 +1862,7 @@ are rejected (the surge as an option; the label text "artery casts"). Every chan
 | UI_RULES UI-15; SCENES I.8 C.1 | "Wall as floor" settled; E 1.20 m above the wall for every student (tolerance +0.10 m); the withdrawn hovering floor removed; 8.4 m exact; table B.2a reduced to 1.20 (binding), 1.30 (tolerance) and 1.70 m (comparison only); O-01 closed | B.2, B.2a, J.3 |
 | UI_RULES A.2, J.6 item 4, J.7 item 9 | The hull is a RIDGE: H = 1.95 x c( s ) x r( a ), slope 0.5 along the stream, below eye height 1.0 m to the side, encloses the keep-out sphere (margin 1.8 cm); the lift rule confirmed; cost: d_min 0.26 -> 0.35 m (steepest flank 1.46), no headroom above P100; deposit relief H_dep under the same rule for form (c); O-05 closed for the formula | E.6, E.7, C.4, H.2 |
 | Consequence of the ridge (found in this pass) | The lane table no longer cuts the keep-out disc (it left a cell-free tube along the eye line wherever the hull is low). Class-A area 19.13 -> 20.90 m^2, slab 582.3 -> 584.0 m^2. N rises 9% with the same instances: P50 583 -> 637 ("about 640"), Scenes 2-3 957 -> 1,045 ("about 1,000"); P100 288 -> 315 ("about 310"), 478 -> 523 ("about 520"); P25 1,244 / 2,177. Formula 78,375 / count | B.3, D.1, D.2, G.2, G.6, H.3, A-11, J.2 |
-| PERF_BUDGET D.1 after M4 | P100 the provisional design target, P50 the guaranteed tier and machine default until DC-020; S1-07 in the picture form until DC-020 | Symbols, D.2, D.7, H.3 |
+| PERF_BUDGET D.1 after M4 (superseded by DC-020: last follow-up line below) | P100 the provisional design target, P50 the guaranteed tier and machine default until DC-020; S1-07 in the picture form until DC-020 | Symbols, D.2, D.7, H.3 |
 | UI_RULES J.6 item 2 | Forward table C.4d (agrees with UI_RULES A.3 Table 2); worked wall C.4e (speeds at 4.2-6.1 m: at most 1.4 deg/s at 5,000x, 6.8 at 1,000x); sizes C.4f at 15.2 / 13.3 px per degree (PERF_BUDGET C note 1) | C.4 |
 | UI_RULES UI-16, UI-17; SCENES I.8 table B | C-08 is UI-16 (K >= 14,150 inside the 29% narrowing; b <= 0.51 at the seat); F.2a: what the geometry puts 4.2-6.1 m ahead (a 5-10 um rise: no cap there) and what each nearer form needs; S3-03 on the side slope (form (c), 3-4 m) preferred; the capture is read from the tether, not from a stop | C.7, F.2, F.2a, F.3 |
 | Main-session default; SCENES I.8 C.5 | S3-05 decided: 12.0 s stage, "next" live after 18 s, factor 47 read by the label; the Scene 3 items for signature listed at the end of F.3; the F-102 "2-4 times" comparison marked as loose; O-09 closed | F.3, J.1, J.3 |
@@ -1872,7 +1873,8 @@ are rejected (the surge as an option; the label text "artery casts"). Every chan
 
 Asks of other documents (for the main session to route; this file edits none of them):
 - FACTS F-148 (biomedical-content-expert): the arithmetic quotes 19.13 m^2, 71,750, "about 290" and "about 580"; with
-  the lift rule it is 20.90 m^2 and 78,375 / count (about 310 at P100, about 640 at P50; Scenes 2-3 about 520 / 1,000).
+  the lift rule it is 20.90 m^2 and 78,375 / count (about 310 at the default P100, about 640 at the fallback P50;
+  Scenes 2-3 about 520 / 1,000).
   The row's statement (computed at run time, never typed) is unchanged. Review the Scene 3 list at the end of F.3.
 - UI_RULES (xr-interaction-engineer): A.3 Table 3 last row can now count the ridge for information (C.4d); A.2
   "whether the lift rule accepts a ridge" is answered (yes, d_min 0.35 m, with the flat top widened beside the seat for
@@ -1892,3 +1894,6 @@ Asks of other documents (for the main session to route; this file edits none of 
   at or below H (A-09). F.2a: the Scene 3 station beside the side slope stated (b = 0.51, K 5,000; at the full lesion
   K 14,150). D.7: the S1-07 foot prints drawn size over real size at the picture centre, about 8,800-9,200x (UI-31 as
   ruled); the angular 5,700x withdrawn.
+- Follow-up after DC-020 (budget G.0b, 17:11 +0800): P100 is the DEFAULT tier (N about 310 / 520), P50 the first
+  fallback (about 640 / 1,000), P25 the floor (about 1,200 / 2,200; computed 1,244 / 2,177). S1-07: full shell at
+  P100, reduced shell at P50, picture form at P25 (D.7). Symbols, A.2, D.2, D.3, D.7, G.6, H.2, H.3, J.2, J.3, J.6.
