@@ -113,6 +113,10 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
     PAUSED monitor, shoulders from yaw 37, hull as a ridge), S1 (hull lift rule, stage 4.2-6.1 m, forward table),
     SOUND_LIST (calm triggers, hint cue times, one watchdog), SCRIPT / GLOSSARY (one-word bar names, short forms, budgets
     of C.2a), DEVICE_CHECKS (DC-UI-01..17), BACKLOG (J.6).
+  - PERF_BUDGET (33de51a, first headset results): the eye buffer gives about 15.2 px per degree horizontally and 13.3
+    vertically straight ahead, not the 18.3 that R3 assumed: every pixel figure in UI_RULES and ART_BIBLE based on 18.3 is
+    20-38 % too generous (fibrin needs 10.3 mm at 3 m, 17.2 mm at 5 m). Budget open point 15 lists the figures for their
+    owners. Texture margin is 8.7 MiB of 96.
   - SCRIPT (first full draft) asks of SCENES: S3-06 "many people wait, because the pain is unclear" has no FACTS row
     (scripted from F-135 instead); P5 (S5-03) has no key - only smoking has a confirmed Mongolian figure (F-140); S2-90
     "37 years", not forty; the "LDL" label of S2-03 dropped; S4-06 adds the term contrast agent; eight first-use pages add

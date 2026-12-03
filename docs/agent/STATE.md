@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 15:49 +0800 | HEAD at update: 358b123 (+ this commit) | Branch: dev
+Updated: 2026-12-03 15:50 +0800 | HEAD at update: 33de51a (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,9 +14,8 @@ If none is running: relaunch the owner agent and tell it to CONTINUE its file.
   FACTS / GLOSSARY / SCENES -> docs/reviews/qa-2026-12-03-SCRIPT.md (scratch in .claude/state/qa-T-004/).
 - lesson-designer: final pass on docs/lesson/SCENES.md (asks of SCRIPT, S1, ART_BIBLE, SOUND_LIST) and rewrites
   docs/CONCEPT.mn.md as the Mongolian of docs/CONCEPT.md version 2 (DONE 879f2a8).
-- quest-render-engineer (budget): enters headset results M1 / M2 and the UI_RULES / ART_BIBLE corrections in PERF_BUDGET.md.
-- DONE since the resume: S1 note (de8c67a), SOUND_LIST (1460b3e), ART_BIBLE (8e2c0c6), UI_RULES (380bd76:
-  rulings in J.8; worked wall at 4.2-6.1 m, beads and threads are dots there - see T-004 notes), all revised after reviews.
+- DONE since the resume: S1 note (de8c67a), SOUND_LIST (1460b3e), ART_BIBLE (8e2c0c6), UI_RULES (380bd76: rulings in J.8;
+  PERF_BUDGET with the headset results 33de51a: 15 px per degree, not 18.3; worked wall at 4.2-6.1 m, beads and threads are dots there - see T-004 notes), all revised after reviews.
 - quest-render-engineer, T-003 step 4: building `?dev=sweep` (PERF_BUDGET G.2-G.4) NOW: src/dev/* (new probes.js, edits to
   params.js, xr-info.js, sweep.js ...) and tools/* stay uncommitted until its hand-back + green check.sh + my re-run
   (deliberate: the stop hook flags them while the agent writes). The owner
