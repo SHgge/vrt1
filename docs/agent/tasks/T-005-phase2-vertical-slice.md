@@ -66,6 +66,16 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
 ## Notes for the next agent
 
 - EDITS QUEUED FOR lesson-designer (apply after the 2C hand-backs; collect here):
+  - core c1ff1c2: apply `docs/agent/tasks/T-005-scan-scenes.patch` (world1 drum removed, scene1 uses
+    `interactions.registerScan`); S0-06 skip: `stage.setMagStep((i) => applyMark(i)); await stage.magDial.setToLast();`;
+    optional time dial via `createMagDial({ fade: false, markAngles: [-80, 0, 80] })`. qa: scene-play.js `scanFrom = from`,
+    `onScan(p)` per the xr hand-back. Queue DC-023..026 (aim cone, scale rod, opening, dial) in DEVICE_CHECKS.
+  - bio review 8c5b721 (FAIL): B-1 dial marks at true magnification; B-2 heart size / proportions per F-177 (2x with «2×»
+    and STRIP.fld.scale.6, or true size); B-3 S1-05 cards (card.2 retired, card.3 kidney-shaped nucleus, fbr.2 monocyte
+    page); B-4 shell clear of the UI (with art); M-1 «Загвар» time value on marks 0-3; M-2 thinning never «—» while cells
+    are drawn («1/1» in the hold); M-3 100x channel end disc; M-4 S0-06.fbr.1 "this red cell" needs a marked cell; M-6
+    strip in calm / menu; M-7 NOTE.note.28 only when the picture differs by more than 25 %; M-8 regenerate strings.js;
+    M-10 S1-08 tracer too thin; S1-09 gap as a baseline blank; minors in the review file.
   - sim 25c3252: `flow.update(delta, camPos, camDir)` (gaze in the flow group's frame); `flow.assist.arm(true)` when the
     S1-04 caption opens, `arm(false)` on scan / skip / leave; optional `findCell('white')` prefers
     `flow.population.assist`. qa: add `auditWhiteAssist` to audit.sh. Lane checksum changed (P100 seed 324dfcf6).
