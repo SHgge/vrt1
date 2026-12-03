@@ -27,15 +27,20 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
 - [x] 1 Batch 1 launched 2026-12-03: R1, R2, R6 (investigate), three `realism-researcher` agents in the background — commit: 9215cf5 (task opened)
 - [x] 2 R1 investigated (724bbf3) and FACT-CHECKED by an independent agent on 2026-12-03: 36 confirmed, 11 partly, 3
       unverifiable, 0 refuted in full; seven statements corrected in place — commit: see `docs(research): R1 fact-checked`
-- [ ] 3 R2 investigated (0e4b4d7: 52 claims, most read as PubMed abstracts, some from extracts, several derived);
-      independent fact-check launched 2026-12-03, NOT done yet — commit: <hash>
+- [x] 3 R2 investigated (0e4b4d7) and FACT-CHECKED by an independent agent on 2026-12-03: 48 confirmed (34 on abstracts,
+      7 on full text, 7 recomputed), 2 refuted in part (CL-26, CL-38), 2 unverifiable (CL-30, CL-44); 4 claims added
+      (CL-53..56). "Platelet margination is microvessel-only" FELL: a mild near-wall platelet excess (1.2-1.5x) is measured
+      in 3 mm tubes; recommendation 3 and decision D-c rewritten — commit: eef5ae3 (the edits were swept into the R1 commit)
 - [ ] 4 R6 investigated (e3c0a05: 32 claims); independent fact-check launched 2026-12-03, NOT done yet — commit: <hash>
-- [ ] 5 (R3 FACT-CHECKED, see commit `docs(research): R3 fact-checked`; R4 investigated e3c0a05, 65 claims, fact-check launched; R5
-      investigated fa7304b, fact-check waits for R1 / R2) Batch 2: R3, R4, R5 investigated and fact-checked (launched 2026-12-03, earlier than planned: the owner wants speed,
-      D-008; R5 moved up because the lesson is a competition entry) — commit: <hash>
-- [ ] 6 Batch 3: R7 investigated (54 claims, 9 from search extracts); its fact-check is QUEUED behind R1 / R2 / R4 / R6
-      (it does not block Wave B) — commit: <hash>
-- [ ] 7 Owner decisions raised by the reports copied to BACKLOG; summary for the owner; T-003 (Wave B) opened — commit: <hash>
+- [ ] 5 Batch 2: R3 FACT-CHECKED (30508f8: 35/36 confirmed, budget stays a hypothesis). R4 FACT-CHECKED 2026-12-03: 49
+      confirmed (8 with a corrected number or wording), 8 mixed, 8 unverifiable, 7 claims added (CL-66..72); the
+      foreground-versus-background conclusion holds for vection but was overstated for sickness (keep BOTH the cockpit and
+      the still wall); flow-speed rules RC-05 / RC-06 are met at 10,000x and FAIL at 1,000x (slowest factor that passes:
+      about 3,200x steady, about 7,800x with the diastolic peak) - this conflicts with R2's 1,000x and is new owner
+      decision 9. R5 investigated (fa7304b); its fact-check was launched 2026-12-03 13:21, NOT done yet — commit: <hash>
+- [ ] 6 Batch 3: R7 investigated (54 claims, 9 from search extracts); independent fact-check launched 2026-12-03 13:10,
+      NOT done yet (it does not block Wave B) — commit: <hash>
+- [ ] 7 Owner decisions raised by the reports copied to BACKLOG; summary for the owner; Wave B runs as T-004 (T-003 became the read-out tools task) — commit: <hash>
 
 ## Evidence
 

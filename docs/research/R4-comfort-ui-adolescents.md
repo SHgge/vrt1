@@ -11,7 +11,8 @@ motion; at the 1,000x that R2 proposes for the near-wall view the flow is ten ti
 Questions: Q1 vection with a stationary viewer; Q2 rest frames; Q3 flow presentation; Q4 time-lapse and scale change; Q5
 session length, age rules, eyes; Q6 susceptibility; Q7 text legibility; Q8 UI placement; Q9 seated classroom use; Q10 audio
 and narration; Q11 fear and distress. All eleven are answered below. The author's own REFUTE pass changed the text in six
-places (marked "REFUTE pass"); the independent fact-check has not been done.
+places (marked "REFUTE pass"); the independent fact-check was done on 2026-12-03 (verdict column, evidence-grade table,
+"Review notes", Appendix C).
 
 Conventions used below. Claim types: **measured** (a study measured it; sample and age given), **documented** (a manufacturer,
 standard or guideline states it), **folklore** (designer practice without a published measurement), **computed** (arithmetic by
@@ -723,10 +724,11 @@ The shell's launch panel (title 3.4, button 2.4, small line 1.6 degrees at 1.25 
 Fact-check 2026-12-03: the table was recomputed (Appendix C). Two cells were 72 and are 71 (71.5 before rounding: 1.0
 degree at 2 m and 1.6 degrees at 1.25 m); everything else is unchanged. "Display px" assumes the panel's 20 pixels per
 degree; if the browser renders the eye buffer below panel resolution (R3), the effective figure is lower and the floor
-size is the first to suffer. A 1 m panel holds about 45 characters of 1.6 degree text at 1.25 m but only 29 at 2 m; a
-45-character line needs a panel about 44 degrees wide at any distance (1.0 m wide at 1.25 m, 1.4 m at 1.75 m, 1.6 m at
-2 m), which is slightly more than the 41 degree comfort field. RU-06 and RU-07 are compatible only up to about 1.5 m
-unless the line is shortened to about 40 characters.
+size is the first to suffer. A 1 m panel holds about 46 characters of 1.6 degree text at 1.25 m but only 29 at 2 m; a
+45-character line needs a panel about 42 degrees wide at any distance (0.96 m wide at 1.25 m, 1.34 m at 1.75 m, 1.54 m
+at 2 m), which is just over the 41 degree comfort field (that field holds 43 characters). So "45 characters" is a
+property of the angle, not of a 1 m panel: beyond 1.3 m either the panel grows with distance or the line gets shorter.
+RU-06 was reworded accordingly.
 
 - Claim type: documented (platform figures), measured (ADULT studies, mostly second hand), computed (the table), opinion (the
   choice of 1.6 degrees for Cyrillic).
@@ -958,20 +960,20 @@ Flow, world and session
 | Rule id | Rule (checkable) | Value | Rests on | Confidence | Settled by |
 |---|---|---|---|---|---|
 | RC-01 | The app never translates, rotates or scales the seat frame while the view is visible | 0 m/s, 0 deg/s; scale changes only under a full fade | CL-03, CL-10, CL-18, AGENTS.md | H | audit |
-| RC-02 | Stationary background: artery wall, plaque base, cockpit and haze have zero velocity in the seat frame; the haze is a fog colour, not drifting particles | velocity 0 | CL-07, CL-13, CL-14, CL-17 | M | audit + DC-R4-02 |
-| RC-03 | Wherever moving cells are visible, stationary wall or cockpit is visible beyond or beside them; moving content covers at most this share of the default view | <= 40 % of view area | CL-06, CL-07 | L | DC-R4-01, DC-R4-02 |
-| RC-04 | Opaque, world-locked cockpit structure covers at least this share of the default view, including the whole lower edge and both lower corners | >= 25 % of view area | CL-15, CL-17 | L | DC-R4-01 |
-| RC-05 | Angular speed of cells inside the central 30 degrees of the default view | median <= 10 deg/s, none > 20 deg/s | CL-02, CL-20 | L | audit + DC-R4-01 |
-| RC-06 | Angular speed of any un-hazed cell anywhere in view; linear speed of any cell within 5 m | <= 30 deg/s; <= 1.4 m/s | CL-01, CL-02, CL-18, CL-20 | L | audit + DC-R4-01 |
-| RC-07 | One flow direction per scene, constant in the seat frame; no reversal; swirl at a branch is a local feature | swirl >= 5 m away and <= 20 degrees wide | CL-03, CL-10 | M | audit |
-| RC-08 | Heartbeat modulation of flow speed: frequency and depth near the student (within 5 m) | steady, or >= 0.8 Hz; never 0.1-0.6 Hz; depth <= 20 % of mean | CL-03, CL-04, CL-05 | L | DC-R4-04 |
-| RC-09 | Seat faces across or obliquely down the stream; no cell enters a keep-out sphere round the head; none approaches the head on a collision course | seat-forward 60-120 degrees from the flow axis; keep-out radius 0.75 m | CL-08, CL-46 | M | audit |
-| RC-10 | Scale and scene changes use a fade; a zoom is shown only on a cockpit screen, never as the whole view | fade <= 0.5 s each way (existing rule) | CL-21, CL-22 | M | audit |
-| RC-11 | During the age clock the flow does not speed up with the clock; a growing surface moves slowly and keeps its distance | flow rate unchanged; surface <= 5 deg/s; never nearer than 1.5 m | CL-03, CL-07 | L | DC-R4-03 |
-| RC-12 | Calm view: one press on the same control in every scene hides all moving content and lowers sound; lesson state is kept | reached in <= 1 s; 0 moving objects | CL-09, CL-11, CL-25, CL-27 | M | audit + DC-R4-08 |
-| RC-13 | Flow scenes are interrupted by a calm pause; total headset time is bounded | <= 15 min of flow without a pause of >= 60 s; total <= 30 min | CL-11, CL-12, CL-27, CL-29, CL-63 | L | pilot (DC-R4-09) |
-| RC-14 | Launch screen includes a fit check: one line of text at the floor size; the student confirms it is sharp or calls the teacher | line at 1.0 degree | CL-33, CL-34, CL-36 | M | DC-R4-06 |
-| RC-15 | Nothing startles: no object moves fast towards the face, no sudden loud sound; the rupture is side-on, at a distance, announced | rupture >= 3 m away; cue >= 2 s before | CL-25, CL-61, CL-62 | L | review + pilot |
+| RC-02 | Stationary background: artery wall, plaque base, cockpit and haze have zero velocity in the seat frame; the haze is a fog colour, not drifting particles | velocity 0 | CL-07, CL-13, CL-14, CL-17, CL-69 | M | audit + DC-R4-02 |
+| RC-03 | Wherever moving cells are visible, stationary wall or cockpit is visible beyond or beside them; moving content covers at most this share of the default view | <= 40 % of view area (EXTRAPOLATION: no source gives a share) | CL-06, CL-07, CL-70 | L | DC-R4-01, DC-R4-02 |
+| RC-04 | Opaque, world-locked cockpit structure covers at least this share of the default view, including the whole lower edge and both lower corners | >= 25 % of view area (EXTRAPOLATION: the one dose test found no effect of frame density or opacity, CL-71) | CL-15, CL-17, CL-70, CL-71 | L | DC-R4-01 |
+| RC-05 | Angular speed of cells inside the central 30 degrees of the default view | median <= 10 deg/s, none > 20 deg/s (EXTRAPOLATION; met at 10,000x, at about 3,000x for steady mean flow, NOT at 1,000x: decision 9) | CL-20, CL-66, CL-67, CL-68 (corrected by fact-check 2026-12-03: was CL-02, CL-20; 60 deg/s is not a limit) | L | audit + DC-R4-01 |
+| RC-06 | Angular speed of any un-hazed cell anywhere in view; linear speed of any cell within 5 m | <= 30 deg/s; <= 1.4 m/s (EXTRAPOLATION: 1.4 m/s is Meta's walking-speed reference for the user's own travel, CL-18, not a limit for objects; met at 10,000x, not at 1,000x) | CL-01, CL-18, CL-20, CL-67, CL-68 | L | audit + DC-R4-01 |
+| RC-07 | One flow direction per scene, constant in the seat frame; no reversal; swirl at a branch is a local feature | swirl >= 5 m away and <= 20 degrees wide (the two numbers are EXTRAPOLATION) | CL-03, CL-10 | M (direction), L (numbers) | audit |
+| RC-08 | Heartbeat modulation of flow speed: frequency and depth near the student (within 5 m) | steady, or >= 0.8 Hz; no periodic speed change slower than 0.8 Hz; depth <= 20 % of mean (corrected by fact-check 2026-12-03: was "never 0.1-0.6 Hz" - the low edge is not established, one study found most sickness near 0.06 Hz; the 20 % depth is EXTRAPOLATION) | CL-03, CL-04, CL-68, CL-72; CL-05 unread | L | DC-R4-04 |
+| RC-09 | Seat faces across or obliquely down the stream; no cell enters a keep-out sphere round the head; none approaches the head on a collision course | seat-forward 60-120 degrees from the flow axis; keep-out radius 0.75 m (the angles and the radius are EXTRAPOLATION; only "expanding is worse than contracting" is measured, in 16 adults) | CL-08, CL-46 | M (direction), L (numbers) | audit |
+| RC-10 | Scale and scene changes use a fade; a zoom is shown only on a cockpit screen, never as the whole view | fade <= 0.5 s each way (existing rule; practice - no read source measured comfort of transitions, and the 0.5 s was not found, CL-21) | CL-21, CL-22 | M | audit |
+| RC-11 | During the age clock the flow does not speed up with the clock; a growing surface moves slowly and keeps its distance | flow rate unchanged; surface <= 5 deg/s; never nearer than 1.5 m (EXTRAPOLATION: no study of time-lapse surroundings exists) | CL-03, CL-07 | L | DC-R4-03 |
+| RC-12 | Calm view: one press on the same control in every scene hides all moving content and lowers sound; lesson state is kept | reached in <= 1 s; 0 moving objects (design inference: no study of a calm view; the 1 s is EXTRAPOLATION) | CL-09, CL-11, CL-25, CL-27, CL-70 | M | audit + DC-R4-08 |
+| RC-13 | Flow scenes are interrupted by a calm pause; total headset time is bounded | <= 15 min of flow without a pause of >= 60 s; total <= 30 min (15 min and 60 s are EXTRAPOLATION and no read source shows that short pauses reduce symptoms, CL-32; 30 min equals the stretch before the break in the one seated child study, ages 10-12, CL-29) | CL-11, CL-12, CL-27, CL-29, CL-32, CL-60, CL-63 | L | pilot (DC-R4-09) |
+| RC-14 | Launch screen includes a fit check: one line of text at the floor size; the student confirms it is sharp or calls the teacher | line at 1.0 degree (design inference; Meta's parent page says only to adjust "until ... the text is clear") | CL-25, CL-34, CL-36; CL-33 unread | M | DC-R4-06 |
+| RC-15 | Nothing startles: no object moves fast towards the face, no sudden loud sound; the rupture is side-on, at a distance, announced | rupture >= 3 m away; cue >= 2 s before (both numbers are EXTRAPOLATION; the direction is published guidance) | CL-25, CL-61, CL-62 | L | review + pilot |
 | RC-16 | The patient's danger is shown as a diagram on a cockpit screen; no life-size or first-person suffering; Scene 3 skippable by teacher, and by the student through the calm view | checklist | CL-61, CL-62 | M | bio review |
 
 Text and panels
@@ -979,25 +981,63 @@ Text and panels
 | Rule id | Rule (checkable) | Value | Rests on | Confidence | Settled by |
 |---|---|---|---|---|---|
 | RU-01 | No text below the floor size (font size, em) | 1.0 degree (21.8 mm at 1.25 m; 34.9 mm at 2 m) | CL-38, CL-43 | M | DC-005 |
-| RU-02 | Body text (instructions, explanations) | 1.6 degrees recommended, never below 1.4 (34.9 / 30.5 mm at 1.25 m; 55.9 / 48.9 mm at 2 m) | CL-40, CL-43 | M | DC-005 |
+| RU-02 | Body text (instructions, explanations) | 1.6 degrees recommended, never below 1.4 (34.9 / 30.5 mm at 1.25 m; 55.9 / 48.9 mm at 2 m). The step above the 1.2-1.4 degree values of the sources, for Cyrillic and young readers, is EXTRAPOLATION | CL-38, CL-40, CL-43 | M | DC-005 |
 | RU-03 | Titles and button labels | >= 2.4 degrees (52.4 mm at 1.25 m; 83.8 mm at 2 m) | CL-40, CL-43 | M | DC-005 |
-| RU-04 | Weight and case: medium or heavier; no light or thin weights; sentence case | font weight >= 500 | CL-41, CL-42 | H | lint of UI styles |
-| RU-05 | Contrast of text against its panel; light text on a dark panel in the artery scenes; panel not pure black | ratio >= 7:1; panel background >= 13/255 sRGB | CL-44, CL-45, CL-46 | M | audit (computed from colours) |
-| RU-06 | Line length and amount per panel | <= 45 characters per line; <= 3 lines of body text | CL-40, CL-48 | L | DC-005 |
-| RU-07 | Reading panels: distance from the eye | 1.0-2.0 m (preferred 1.25-1.75); nothing to read nearer than 0.75 m | CL-46, CL-47 | M | audit |
+| RU-04 | Weight and case: medium or heavier; no light or thin weights; sentence case | font weight >= 500 (direction is manufacturer guidance; the sources say "normal or higher" and "avoid light", so 500 is EXTRAPOLATION) | CL-40, CL-41, CL-42 | H (direction) | lint of UI styles |
+| RU-05 | Contrast of text against its panel; light text on a dark panel in the artery scenes; panel not pure black | ratio >= 7:1; panel background >= 13/255 sRGB (7:1 is the WCAG AAA flat-screen value; the VR study said to support it was not read, CL-44) | CL-44, CL-45, CL-46 | M | audit (computed from colours) |
+| RU-06 | Line length and amount per panel | <= 45 characters per line on a panel 42 degrees wide (43 inside the 41 degree field; a 1 m panel holds 46 at 1.25 m and only 29 at 2 m); <= 3 lines of body text. Corrected by fact-check 2026-12-03: was "<= 45 characters per line" without the panel width. The 0.55 em advance and the 3 lines are EXTRAPOLATION | CL-40, CL-48 | L | DC-005 |
+| RU-07 | Reading panels: distance from the eye | 1.0-2.0 m (preferred 1.25-1.75); nothing to read nearer than 0.75 m (0.75 m is EXTRAPOLATION: Meta's figure is 0.5 m; the focal distance of the 3S is not known, CL-47 unread) | CL-40, CL-46; CL-47 unread | M | audit |
 | RU-08 | No ray-operated UI in the "reach and miss" zone; touch props close | no ray UI at 0.5-0.8 m; touch props <= 0.45 m | CL-49 | M | audit |
-| RU-09 | Primary panels (what must be read or clicked to continue) | centre within 20 degrees of seat-forward; no required target beyond 30 degrees | CL-40, CL-52 | M | audit |
-| RU-10 | Panel centre relative to the eye line for every eye height 1.10-1.35 m | 0-15 degrees below (centre 1.02-1.10 m high at 1.25 m; 0.81-1.10 m at 2 m) | CL-51 | M | audit |
-| RU-11 | Ray targets: hit area; always-present exits; gap between targets | >= 3 x 3 degrees; exits >= 4 degrees high; gap >= 1 degree | CL-49, CL-50 | M | audit + DC-R4-07 |
-| RU-12 | Selection by controller ray and trigger; hover and click give visual, sound and haptic feedback; no dwell, no head ray; hand tracking off | checklist | CL-53, CL-65 | H | audit |
+| RU-09 | Primary panels (what must be read or clicked to continue) | centre within 20 degrees of seat-forward; no required target beyond 30 degrees (20 degrees is half of Android XR's 41 degree field; 30 degrees is EXTRAPOLATION from unverified folklore, CL-52) | CL-40, CL-52 | M | audit |
+| RU-10 | Panel centre relative to the eye line for every eye height 1.10-1.35 m | 0-15 degrees below (centre 1.02-1.10 m high at 1.25 m; 0.81-1.10 m at 2 m; arithmetic checked). EXTRAPOLATION from a desk-monitor study of 12 adults to a headset | CL-51 | M | audit |
+| RU-11 | Ray targets: hit area; always-present exits; gap between targets | >= 3 x 3 degrees; exits >= 4 degrees high; gap >= 1 degree (3 degrees and 1 degree are Meta guidance for adults; 4 degrees is EXTRAPOLATION) | CL-49, CL-50 | M | audit + DC-R4-07 |
+| RU-12 | Selection by controller ray and trigger; hover and click give visual, sound and haptic feedback; no dwell, no head ray; hand tracking off | checklist (corrected by fact-check 2026-12-03: "dwell is less efficient" is refuted, CL-53; "no dwell" rests on the deliberate-action rule and Meta's trigger convention) | CL-53, CL-65 | H | audit |
 | RU-13 | Panels are world-locked or cockpit-locked; no text on moving objects (a cell's label appears while the cell is held still) | checklist | CL-64 | M | audit |
-| RU-14 | Panel textures are not minified without mipmaps | <= 1.5 canvas px per display px at the design distance, or mipmaps + trilinear on | CL-38, CL-48 | M | audit |
+| RU-14 | Panel textures are not minified without mipmaps | <= 1.5 canvas px per display px at the design distance, or mipmaps + trilinear on (engineering rule; the 1.5 is EXTRAPOLATION, to be confirmed by R3) | CL-38, CL-48 | M | audit |
 | RU-15 | One idea per panel; narration, if any, says the panel's idea and never a different one; each scene ends with a recap the student triggers | checklist | CL-58, CL-59, CL-60 | M | script review |
 | RU-16 | Sound: no abrupt onsets; the teacher's voice stays audible at the lesson volume | numbers to be set by sound-designer; not sourced | CL-57 | L | DC-R4-11 |
 
 Conflicts with the current `docs/agent/UI_RULES.md` (for its owners; this report does not edit it): "about 12 words per line"
 exceeds RU-06 at any legible size; "0.5-3 m" is wider than RU-07 and includes the zone RU-08 excludes; "35 degrees off-axis"
 is wider than RU-09.
+
+Evidence grade per rule (added by the fact-check, 2026-12-03). Grades: ADOLESCENTS = measured in adolescents; CHILDREN =
+measured in children of 10-12; ADULTS = measured in adults; MAKER = manufacturer or standards guidance without published
+data; EXTRAPOLATION = the author's (or this fact-check's) inference or chosen starting value. A rule can have a measured
+direction and an extrapolated number; both are given. No comfort rule in this report is measured in adolescents.
+
+| Rule | Direction of the rule | The number in the rule | Fact-check view |
+|---|---|---|---|
+| RC-01 seat frame never moves | ADULTS (camera motion and its changes cause sickness: CL-01, CL-03, CL-10) + MAKER | project rule | well supported |
+| RC-02 stationary background | ADULTS: strong for vection (11 studies, CL-07, CL-69), modest for sickness (CL-13, CL-14); extrapolated to object flow | "velocity 0" needs no number | well supported as a direction; not proven sufficient |
+| RC-03 moving content <= 40 % | ADULTS (less moving field, less sickness: CL-06, CL-70) | EXTRAPOLATION | weak: direction yes, 40 % invented |
+| RC-04 cockpit >= 25 % | ADULTS (rest frame and restricted view reduce sickness in camera travel: CL-15, CL-70, CL-71) + MAKER (CL-17) | EXTRAPOLATION (the one dose test was null, CL-71) | weak: direction yes, 25 % invented |
+| RC-05 central angular speed | ADULTS (sickness rises with speed from 2 to 34 deg/s even with fixation, CL-66; tracking at 27 deg/s sickens, CL-67) | EXTRAPOLATION | weak number, cautious side; decides the slow-motion factor |
+| RC-06 30 deg/s, 1.4 m/s | ADULTS (speed raises sickness: CL-01, CL-02, CL-68) + MAKER (1.4 m/s is a walking-speed reference for self-motion, CL-18) | EXTRAPOLATION | weak; 1.4 m/s is borrowed from a different situation |
+| RC-07 one direction, no reversal | ADULTS (direction changes and extra axes are worse: CL-03, CL-10, CL-68) | EXTRAPOLATION (5 m, 20 degrees) | direction well supported |
+| RC-08 pulse frequency and depth | ADULTS, one study for the visual band (CL-04), physical motion agrees (CL-72), two sources disagree (CL-05 unread; Duh 2004) | EXTRAPOLATION (0.8 Hz margin, 20 % depth) | weak; prefer steady flow near the seat |
+| RC-09 seat across the stream, keep-out | ADULTS (expanding worse than contracting, n = 16, CL-08) | EXTRAPOLATION | direction plausible, numbers invented |
+| RC-10 fades for scale change | practice; the read sources did not measure comfort (CL-21, CL-22) | project rule | unsupported by measurement, harmless |
+| RC-11 age clock | none (no study of time-lapse) | EXTRAPOLATION | unsupported; device check decides |
+| RC-12 calm view | ADULTS for its ingredients (fixation and restricted view reduce symptoms, CL-09, CL-70; stopping the stimulus, CL-27) | EXTRAPOLATION (1 s) | reasonable design inference |
+| RC-13 pauses, 30 min total | CHILDREN 10-12 for 30 min seated without problems (CL-29, industry-funded); ADULTS for "longer is worse" (CL-11, CL-12); MAKER and paediatric guidance give no number for 13-15 | EXTRAPOLATION (15 min, 60 s); no evidence that short pauses reduce symptoms (CL-32) | 30 min: moderately supported; pause pattern: unsupported, keep it for learning (CL-60) |
+| RC-14 fit check | ADULTS (IPD misfit predicts sickness, CL-36) + MAKER | design choice | reasonable; lens-position facts unread (CL-33) |
+| RC-15 no startle | MAKER and child-safety guidance (CL-25, CL-61) | EXTRAPOLATION (3 m, 2 s) | direction supported by guidance only |
+| RC-16 patient as a diagram | guidance (CL-61); phobia prevalence measured in children to 14 (CL-62) | checklist | supported by guidance only |
+| RU-01..RU-03 text sizes | ADULTS, second hand (CL-43) + MAKER (CL-40, CL-41, CL-42); display resolution confirmed (CL-38) | 1.0 / 1.6 / 2.4 degrees: within or above every cited value; the Cyrillic margin is EXTRAPOLATION | moderately supported; errs large |
+| RU-04 weight | MAKER (three platforms agree) | EXTRAPOLATION (500) | well supported |
+| RU-05 contrast, polarity | ADULTS for light-on-dark in dim scenes (CL-45); MAKER for 13/255 (CL-46); 7:1 from a flat-screen standard | 7:1 not measured in VR (CL-44) | moderately supported |
+| RU-06 line length | MAKER ("limit line length", 41 degree field) | computed from assumptions | weak number; check with Mongolian text |
+| RU-07 panel distance | MAKER (>= 0.5 m; about 1 m; 1.75 m) | EXTRAPOLATION (0.75 m); focal distance unknown | moderately supported |
+| RU-08 no ray UI at 0.5-0.8 m | MAKER (CL-49), adult arms | as published | well supported for adults |
+| RU-09 forward cone | MAKER (41 degree field) | EXTRAPOLATION (30 degrees) | moderately supported |
+| RU-10 panel height | ADULTS at desk monitors (CL-51) | EXTRAPOLATION to a headset | weak |
+| RU-11 target sizes | MAKER (2.5-3 degrees; 1 degree gap) | EXTRAPOLATION (4 degrees) | well supported for adults; novices unmeasured |
+| RU-12 ray and trigger | MAKER (CL-53) + project rule | - | well supported; the efficiency argument against dwell is refuted |
+| RU-13 no text on moving objects | MAKER (CL-64) | - | supported by guidance |
+| RU-14 mipmaps | engineering | EXTRAPOLATION (1.5) | for R3 to confirm |
+| RU-15 one idea, recap | ADOLESCENTS (grade 6-7: segmenting or summarising improves transfer, CL-60) + ADULTS (reading beats listening, CL-58) | - | the best-supported rule for this age; it is about learning, not comfort |
+| RU-16 sound | MAKER / WHO for weekly dose (CL-57), not constraining | not sourced | unsupported numbers by design |
 
 ## Claims table
 
@@ -1092,7 +1132,7 @@ once a minute (Keshavarz and Hecht; used in CL-14 and CL-16).
 
 | Id | Question | Method | Pass |
 |---|---|---|---|
-| DC-R4-01 | Is the planned flow comfortable for 5 minutes? | Seated in the cockpit; sparse / planned / dense cell field, 5 min each, rating every minute; owner first, then students | No rating above 5; no report of "I am moving" |
+| DC-R4-01 | Is the planned flow comfortable for 5 minutes? | Seated in the cockpit; sparse / planned / dense cell field, 5 min each, rating every minute; owner first, then students. Added by fact-check 2026-12-03: repeat the planned density at slow-motion factors 10,000x, 3,000x and 1,000x (decision 9), steady flow, and note whether cells can still be followed and scanned | No rating above 5; no report of "I am moving" |
 | DC-R4-02 | Does the stationary wall matter? | Same view with the wall and static haze visible, then with the wall hidden behind dense cells | Wall-visible version rated no worse; note any drifting sensation |
 | DC-R4-03 | Is the 60-second plaque time-lapse comfortable? | Run the age clock at the planned rate; plaque across the lumen and to the side | No rating above 5; no flinch or lean-back |
 | DC-R4-04 | Is the heartbeat surge comfortable? | Steady flow; 1 Hz surge at 20 % depth; 1 Hz at 50 % depth; 3 minutes each | Chosen variant rated no worse than steady |
@@ -1129,6 +1169,15 @@ once a minute (Keshavarz and Hecht; used in CL-14 and CL-16).
 | Dev scenes for E-R4-01..03 | qa-verifier | P1 | user |
 
 ## Open questions / not found
+
+Status after the fact-check of 2026-12-03: the list below is the author's. Of it, these were READ since (abstract or
+page): So 2001, Diels and Howarth 2013, Hu 1989, Ohmi 1987, Howard and Howard 1994, Cao 2018 (abstract, no numbers), the
+2025 rest-frame paper, the managed-solutions policy, MacLachlan and Howland 2002 (abstract: distance IPD), Wischmann
+2025 (abstract: no percentage), Dingler 2018 (abstract: no size), Southgate 2017 (abstract: a conceptual ethics paper,
+no distress protocol), Makransky 2019 (abstract: narration-versus-text contrast not reported). Still unread: see the
+end of the fact-check in "Review notes". New open items from the fact-check: the slow-motion factor near the student
+(decision 9); the resolution at which the browser renders the eye buffer (R3), which sets the true pixels per degree;
+a smooth-pursuit or dynamic-acuity limit for the scan task (still not searched).
 
 Sources that could not be opened (the fact-checker should open them in a browser and replace the "SS" entries):
 
@@ -1170,9 +1219,15 @@ Not found at all (searched 2026-12-03):
 Contradictions between sources, left visible:
 
 - Frequency peak at 0.2-0.4 Hz (CL-04) against "frequency does not matter, velocity does" (CL-05).
-- Rest frames help (CL-13, CL-14, CL-15) against null results (CL-16 and the 2025 paper not opened).
+- Rest frames help (CL-13, CL-14, CL-15, CL-71) against null results (CL-16; the fixation cross and camera-fixed line in
+  CL-14). Corrected by fact-check 2026-12-03: the 2025 paper is NOT a null result (CL-71).
 - Dingler 2018 quoted as 1.8 degrees and as 41 dmm (2.3 degrees).
-- Meta education age 13 (press) against managed accounts 16 (policy summary).
+- Meta education age 13 (press) against managed accounts 16 (policy summary). Resolved by fact-check 2026-12-03: the
+  policy sets 16 for personal managed accounts and 13 for shared mode (CL-24).
+- Added by fact-check: R2's assumption A1 (cells are followable at about 1 m/s at 2-3 m, 20-30 deg/s, hence 1,000x near
+  the wall) against RC-05 (median 10, maximum 20 deg/s). Neither is measured; decision 9 and DC-R4-01 settle it.
+- Added by fact-check: where slow visual oscillation is worst - 0.2-0.4 Hz (CL-04), near 0.06 Hz (Duh 2004), or
+  frequency irrelevant (CL-05, unread).
 - Sex effect present (Golding 2021 introduction; Hemmerich 2020 r = 0.506) against absent (CL-12) against "it is IPD fit" (CL-36).
 
 ## Assets and licences
@@ -1180,6 +1235,76 @@ Contradictions between sources, left visible:
 None. This report recommends no asset.
 
 ## Review notes (domain agent)
+
+### Fact-check (realism-researcher, independent, REFUTE mode), 2026-12-03
+
+Counts for CL-01..CL-65: **49 Confirmed** (8 of them with a corrected wording or number: CL-02, CL-18, CL-20, CL-28,
+CL-32, CL-42, CL-46, CL-48); **8 mixed** (one part confirmed, one part not read: CL-07, CL-19, CL-21, CL-22, CL-24,
+CL-44, CL-63; one part confirmed, one part REFUTED: CL-53); **8 Unverifiable** (CL-05, CL-26, CL-33, CL-47, CL-52,
+CL-54, CL-55, CL-56). Seven claims were added (CL-66..CL-72), all confirmed from abstracts. "Confirmed" means the
+statement was read in an abstract, a full text or the cited page through the fetch tool, which returns a model's
+reading of the page, not the raw text; a human spot-check of the ten claims behind RC-02, RC-05 and RU-02 is still
+worth an hour. Most confirmations are of abstracts, which confirm only what an abstract states.
+
+Refuted or corrected statements:
+
+1. CL-53, second half: "dwell (400 ms) was less efficient than click" - the study's abstract says 300 ms and that dwell
+   was FASTER than click. RU-12 keeps "no dwell" on other grounds.
+2. Q2 item 5 (not a numbered claim): the 2025 rest-frame paper was reported as a null result for cockpit-style frames;
+   its abstract says the frame REDUCED sickness against no frame and that density and opacity made no difference (CL-71).
+3. Summary and Q3: "computed near-wall speeds (a few deg/s) are far below the adult anchors". True only at 10,000x; at
+   R2's 1,000x the speeds are 24-129 deg/s. And the anchors were misread: 60 deg/s is the worst drum speed (CL-02), not
+   a limit; 1.4 m/s is a walking-speed reference for self-motion (CL-18); adults show symptoms at 14-34 deg/s (CL-66..68).
+4. Q5 item 6: "postural sway returning to baseline within 10-40 minutes" - the study read shows sway still changed at 40
+   minutes, in the condition with rest breaks (CL-32).
+5. Q5 item 7 caveat (a): removed; the IPD data are distance values (CL-34).
+6. Recommendation 1 and Q2: "the cockpit is not the protection" softened to "one of two protections" (balance in Q2).
+7. Two cells of the text table (72 -> 71) and the scope of the 45-character line (RU-06).
+
+Rule changes made by the fact-check: RC-08 ("never 0.1-0.6 Hz" -> "no periodic speed change slower than 0.8 Hz");
+RU-06 (panel width added to the 45-character line); RC-05 and RC-06 (values unchanged, basis corrected, dependency on the
+slow-motion factor written into the rule); RU-12 (basis). Every extrapolated number now says EXTRAPOLATION in the rules
+tables, and an evidence-grade table follows them. Owner decisions: decision 9 (slow-motion factor near the student) is
+NEW; decision 1 gains a fact (shared mode allows 13+ on managed devices); decision 2 loses its "near IPD" caveat;
+decision 3 loses part of its basis (no evidence that short pauses reduce symptoms). Decisions 4-8 are unchanged.
+
+Rules by strength of support (details in the evidence-grade table):
+
+- Well supported: RC-01 (seat frame never moves), RC-02 (stationary background, as a direction), RC-07 (one direction,
+  no reversal), RU-04 (weight), RU-08 (no ray UI at 0.5-0.8 m), RU-11 (3 degree targets), RU-12 (ray and trigger),
+  RU-15 (one idea per panel, recap - the only rule with data from the target age group).
+- Moderately supported: RU-01..RU-03 (text sizes: adult and platform figures, erring large), RU-05, RU-07, RU-09,
+  RC-12 (calm view), RC-14 (fit check), and the 30-minute total in RC-13.
+- Weakly supported (direction measured in adults, number invented): RC-03, RC-04, RC-05, RC-06, RC-08, RC-09, RU-06, RU-10.
+- Unsupported by any measurement (practice or pure starting values): RC-10, RC-11, the pause pattern in RC-13, the
+  distances in RC-15, RU-14's ratio, RU-16.
+
+How risky is the flowing-blood view after the check? At 10,000x slow motion, with steady flow and a visible stationary
+wall, it remains the mildest configuration the literature describes, and the estimate "low to moderate" stands; nothing
+read contradicts it, but nothing read tests it either (no study has a resting camera with objects streaming past, and
+none is in 13-15-year-olds, who are more susceptible than the adult samples). At the 1,000x that R2 proposes for the
+near-wall view the picture changes: cells within 1-2 m cross at 32-45 deg/s on average, which is the range in which
+adults developed symptoms within minutes when they tracked moving patterns (CL-66, CL-67), and a stationary background
+does not protect against that eye-movement route. The three design choices that matter most are therefore: (1) the
+slow-motion factor near the seat, together with steady rather than pulsing flow (decision 9; RC-05, RC-06, RC-08);
+(2) a stationary wall and static haze that stay visible behind sparse near-seat flow in every view, with the cockpit
+kept as the second protection (RC-02, RC-03, RC-04); (3) what the eyes are asked to do and for how long - a scanned
+cell is held still while it is read, there is always a still panel to look at, the calm view is one press away, and
+the headset time stays at 30 minutes (RC-12, RC-13, RU-13). The largest risk that is not about flow is optical: about
+a third to a half of 13-15-year-olds, mostly girls, are below the narrowest lens position (CL-34, CL-35).
+
+Sources that stayed unread (verdict Unverifiable, or the unread half of a mixed verdict): Chen et al. 2012 (server
+down); Brandt, Wist and Dichgans 1975 and Brandt, Dichgans and Koenig 1973 (no abstract anywhere, Springer login);
+Teixeira and Palmisano 2021; Men et al. 2017; the 0.5 s GulliVR transition; Meta's Quest 3S health and safety text,
+lens-spacing, boundary, cleaning and casting help pages (title only); the TechCrunch report; Kojic 2020 full text
+(7:1); the CDC-hosted paper on focal distance; the head-turn folklore; the Stanford "30-minute rule" (HTTP 403); the
+Wischmann 2025 percentage. Access routes that worked: NCBI E-utilities (esearch, efetch) for PubMed abstracts; the
+OpenAlex API for abstracts of IEEE, ACM, MIT Press and Wiley papers; Semantic Scholar for one Elsevier abstract;
+Frontiers, MDPI, arXiv, W3C, WHO, AAP, Android, Microsoft and developers.meta.com pages directly. Routes that failed:
+Europe PMC (no answer), the Wayback Machine (blocked for the tool), Springer (login redirect), meta.com help and legal
+pages (title only), ieda.ust.hk, sreal.ucf.edu, yorku.ca (no answer), weforum.org and aao.org (HTTP 403).
+
+### Domain review
 
 Pending. Reviewers: xr-interaction-engineer (RC rules, RU-07..RU-12), lesson-designer (RU-01..RU-06, RU-15, the text budget),
 quest-render-engineer (RU-14), biomedical-content-expert (Q11 consequences, the heartbeat label, the teacher guide page).
@@ -1206,3 +1331,81 @@ quest-render-engineer (RU-14), biomedical-content-expert (Q11 consequences, the 
 - Angular speed of an object passing at speed v and perpendicular distance d: v / d radians per second (x 57.3 for deg/s).
 - Apparent speed in the lesson = real speed x magnification / time dilation = real speed x 20,000 / 10,000.
 - Poiseuille profile: v(r) / v(centre) = 1 - (r / R)^2, R = 35 m at 20,000x for a 3.5 mm lumen.
+
+### C. Fact-check calculations (2026-12-03)
+
+C1. Text sizes. h = 2 x d x tan(angle / 2); canvas px = h (mm) x 2.048 (a 1 m wide panel drawn 2048 px wide); display px =
+degrees x 20 (CL-38). tan(0.5 deg) = 0.0087269, tan(0.8 deg) = 0.0139635, tan(1.2 deg) = 0.0209470.
+
+| Font size (em) | dmm | At 1.25 m: mm | canvas px | At 2 m: mm | canvas px | Em, display px | Lowercase (0.53 em), display px | Capitals (0.70 em), display px |
+|---|---|---|---|---|---|---|---|---|
+| 1.0 degree | 17.45 | 21.82 | 44.7 (45) | 34.91 | 71.5 (71) | 20 | 10.6 | 14.0 |
+| 1.6 degrees | 27.93 | 34.91 | 71.5 (71) | 55.85 | 114.4 (114) | 32 | 17.0 | 22.4 |
+| 2.4 degrees | 41.89 | 52.37 | 107.2 (107) | 83.79 | 171.6 (172) | 48 | 25.4 | 33.6 |
+
+The other rows of the Q7 table were recomputed the same way and agree (1.4: 30.54 / 62.6 and 48.87 / 100.1; 1.8: 39.27 /
+80.4 and 62.84 / 128.7; 3.0: 65.46 / 134.1 and 104.74 / 214.5). The only differences from the author's table are the two
+cells shown as 72, which are 71.5. The 0.53 and 0.70 ratios are assumptions until read from the bundled font.
+
+C2. Panel and line length. A 1 m panel spans 2 x atan(0.5 / 1.25) = 43.60 degrees at 1.25 m (872 display px; a 2048 px
+canvas is minified 2.35 times) and 2 x atan(0.5 / 2) = 28.07 degrees at 2 m (561 px; 3.65 times). At 1.6 degrees the em is
+34.91 mm at 1.25 m; with an average advance of 0.55 em (assumption) one character is 19.2 mm; a 1 m panel with 5 % margins
+holds 900 / 19.2 = 46.9 characters (45.0 if counted by angle, 39.6 / 0.88). At 2 m the em is 55.85 mm and the same panel
+holds 900 / 30.7 = 29.3. For 45 characters at any distance d the panel must be 45 x 0.55 x 0.027927 x d / 0.9 = 0.768 d
+wide (42.0 degrees): 0.96 m at 1.25 m, 1.34 m at 1.75 m, 1.54 m at 2 m. The 41 degree field (0.748 d) holds 43.8.
+
+C3. Other sizes checked. 3 degrees = 65.5 mm at 1.25 m and 104.7 mm at 2 m; 4 degrees = 87.3 and 139.7 mm; 12 mm at 0.44 m
+= 1.56 degrees; Android XR 56 dp = 48.6 dmm = 2.78 degrees, 14 dp = 12.2 dmm = 0.70 degree. Hoffmann (as cited): 45 and
+70.2 arc minutes x 13.8 / 60 = 10.35 and 16.15 pixels; at 20 pixels per degree 0.52 and 0.81 degree. Panel centre 1.05 m
+at 1.25 m: atan(0.05 / 1.25) = 2.3 degrees below a 1.10 m eye, atan(0.30 / 1.25) = 13.5 degrees below a 1.35 m eye.
+RU-10: a centre between 1.35 - 1.25 x tan(15 deg) = 1.02 m and 1.10 m at 1.25 m; between 1.35 - 2 x tan(15 deg) = 0.81 m
+and 1.10 m at 2 m. All agree with the report.
+
+C4. IPD (CL-35). SD from the preprint's mean and 10th percentile at 13: (58.3 - 53.5) / 1.2816 = 3.75 mm (at 14:
+(59.8 - 55.0) / 1.2816 = 3.75). Share below 58 mm: z = (58 - 58.3) / 3.75 = -0.08 -> 47 % at 13; z = -0.48 -> 32 % at 14.
+Below 56 mm: z = -0.61 -> 27 %; z = -1.01 -> 16 %. Regression in the abstract of MacLachlan and Howland 2002 (boys 43.36 +
+1.663 a - 0.034 a^2; girls 41.76 + 1.891 a - 0.052 a^2): age 13 boys 59.23, girls 57.56 (average 58.4); age 14 59.98 and
+58.04 (59.0); age 15 60.66 and 58.43 (59.5). With SD 3.75: below 58 mm 46 / 39 / 34 %, below 56 mm 26 / 21 / 17 % at
+13 / 14 / 15. In a class of 30 that is 10 to 14 students below 58 mm and 5 to 8 below 56 mm.
+
+C5. Apparent speed of cells for both slow-motion factors (CL-20). Model and inputs are R2's (Q11, read 2026-12-03, under
+fact-check): scene speed = wall shear rate x y x (1 - y / D) / factor, y = distance from the wall in the scene, D = 60 m
+(3 mm lumen at 20,000x; magnification cancels); wall shear rate 110 per second (LAD systole), 370 (time-mean), 900
+(diastolic peak). If R2's shear rates change, every number below scales in proportion.
+
+Linear speed in m/s:
+
+| Distance from the wall | 10,000x: systole / mean / peak | 1,000x: systole / mean / peak |
+|---|---|---|
+| 1 m | 0.011 / 0.036 / 0.089 | 0.11 / 0.36 / 0.89 |
+| 2 m | 0.021 / 0.072 / 0.17 | 0.21 / 0.72 / 1.7 |
+| 3 m | 0.031 / 0.105 / 0.26 | 0.31 / 1.05 / 2.6 |
+| 5 m | 0.050 / 0.17 / 0.41 | 0.50 / 1.7 / 4.1 |
+| 30 m (centre line) | 0.17 / 0.56 / 1.35 | 1.7 / 5.6 / 13.5 |
+
+Angular speed seen from the seat, in deg/s. Assumption of this fact-check: the eye is 1.2 m from the wall and the cell
+passes at closest distance d on the lumen side (y = 1.2 + d); angular speed = v / d. For large d this tends to (shear
+rate / factor) radians per second: 2.1 and 5.2 deg/s (mean, peak) at 10,000x; 21 and 52 deg/s at 1,000x.
+
+| Closest distance from the eye | 10,000x: systole / mean / peak | 1,000x: systole / mean / peak |
+|---|---|---|
+| 0.75 m (keep-out radius, RC-09) | 1.6 / 5.3 / 12.9 | 16 / 53 / 129 |
+| 1 m | 1.3 / 4.5 / 10.9 | 13 / 45 / 109 |
+| 2 m | 1.0 / 3.2 / 7.8 | 10 / 32 / 78 |
+| 5 m | 0.7 / 2.4 / 5.7 | 7 / 24 / 57 |
+
+The author's "0.05-0.3 m/s within 2-5 m of the wall, 3-17 deg/s from 1-2 m" agrees with the 10,000x columns. Which rule
+bites at which factor (same assumptions):
+
+| Rule | 10,000x | 1,000x | Slowest factor that still meets the rule |
+|---|---|---|---|
+| RC-05 median <= 10 deg/s in the central 30 degrees (cell at 2 m taken as typical) | met (3.2 mean, 7.8 peak) | fails (32 mean, 78 peak) | about 3,200x for steady mean flow; about 7,800x if the diastolic peak is shown |
+| RC-05 none > 20 deg/s (cell at 0.75 m) | met (5.3 mean, 12.9 peak) | fails (53, 129) | about 2,700x mean; about 6,500x peak |
+| RC-06 <= 30 deg/s anywhere (cell at 0.75 m) | met | fails (53, 129) | about 1,800x mean; about 4,300x peak |
+| RC-06 <= 1.4 m/s within 5 m of the eye (y = 6.2 m: 0.21 m/s mean, 0.50 m/s peak at 10,000x) | met | fails (2.1, 5.0 m/s) | about 1,500x mean; about 3,600x peak |
+| RC-08 no periodic change slower than 0.8 Hz | met only if flow is steady: a real beat lasts 2 h 23 min | met only if steady: a real beat lasts 14 min 17 s | at any factor that shows single cells, a visible "pulse" is symbolic (decision 8) |
+
+Reading: the author's flow rules are consistent with about 3,000x or slower for steady mean flow and about 6,500-8,000x
+if the diastolic peak speed is shown; R2's 1,000x exceeds RC-05 three to five times over. R2's own assumption (cells
+followable at 20-30 deg/s) and RC-05 (10-20 deg/s) cannot both hold; neither is measured, and the adult data that exist
+(symptoms within minutes at 14-34 deg/s with whole-field or tracked patterns: CL-66, CL-67, CL-68) sit between them.

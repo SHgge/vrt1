@@ -1,33 +1,37 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 13:12 +0800 | HEAD at update: e6da5c4 (+ this commit) | Branch: dev
+Updated: 2026-12-03 13:24 +0800 | HEAD at update: eef5ae3 (+ this commit) | Branch: dev
 
 ## Now
 
-Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A (research) is starting. See docs/agent/PLAN.md.
+Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A is closing, Wave B has started. See docs/agent/PLAN.md.
 Active tasks: T-002 -> docs/agent/tasks/T-002-phase1-research-wave-a.md (research, fact-checks)
 T-003 -> docs/agent/tasks/T-003-device-readout-tools.md (dev-only ?xrinfo=1 + report channel; quest-render-engineer building)
-Delegated/background (one file each under docs/research/ unless said otherwise):
-- fact-checking (independent realism-researcher, REFUTE; verdict column being filled): R2-haemodynamics-numbers.md,
-  R4-comfort-ui-adolescents.md, R6-curriculum-fit.md, R7-classroom-delivery.md.
-- building: quest-render-engineer on T-003 step 1 (src/dev/xr-info.js, boot.js, params.js, fps-hud.js, webpack.config.cjs,
+T-004 -> docs/agent/tasks/T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents)
+Research reports (docs/research/): FACT-CHECKED: R1, R2, R3, R4. Fact-check running (independent realism-researcher,
+REFUTE, verdict column being filled): R5-comparable-products.md, R6-curriculum-fit.md, R7-classroom-delivery.md. An investigated report without verdicts and with no agent running = relaunch its fact-check.
+Delegated/background, other:
+- biomedical-content-expert on T-004 step 1: writes docs/content/FACTS.md from R1 + R2 (only that file).
+- quest-render-engineer on T-003 step 1 (src/dev/xr-info.js, boot.js, params.js, fps-hud.js, webpack.config.cjs,
   tools/device-report.sh, tools/shot.sh). It does not commit; qa-verifier reviews next.
-- done: R1 and R3 fact-checked. Queued fact-check: R5 (starts when R2 is back).
-An investigated report without verdicts and with no agent running = relaunch its fact-check (T-002 notes).
 
 ## Uncommitted work expected
 
-docs/research/R*.md while agents write; for T-003: src/dev/*, webpack.config.cjs, tools/device-report.sh, tools/shot.sh.
-Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
+docs/research/R4..R7 and docs/content/FACTS.md while agents write; for T-003: src/dev/*, webpack.config.cjs,
+tools/device-report.sh, tools/shot.sh. Commit documents with `git add docs/research docs/agent docs/content` (never
+`git add -A` while the T-003 agent is working). Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
 
-1. As each report returns with Status: investigated - read it, wip-commit, start its independent REFUTE fact-check
-   (a different realism-researcher agent), commit the result. R1, R2, R6 first (they block Wave B).
-2. Launch R7 (classroom delivery) when a slot frees up.
-3. T-002 step 7: open T-003 (Wave B: FACTS / GLOSSARY / SCRIPT, art bible, budget, UI rules, sound list, sim note).
-   Then Wave C review and GATE 1 (stop and present).
-4. If the owner reports device-check results: copy them into DEVICE_CHECKS.md; fix what fails.
+1. As each fact-check returns: check the report's Status line, tick the T-002 step, commit. R6 unblocks GLOSSARY + SCRIPT
+   (T-004 step 2); R4 is back, so UI_RULES (step 4) can start once the scene list exists; open conflict to settle in
+   FACTS / SCENES: slow-motion factor near the seat (R2 says about 1,000x to follow a cell, R4 comfort rules need
+   about 3,200x or slower) - default until a headset test (DC-R4-01): 5,000x near the seat, steady flow; R7 unblocks the deploy.yml / DELIVERY fixes (step 8).
+2. When FACTS.md is back: read it, commit, launch T-004 steps 3, 5, 7 in parallel (scene list, art bible, sound list, sim note).
+3. When the T-003 agent returns: verify its evidence (check.sh, shot.sh xr xrinfo=1, device-report.sh), qa-verifier review,
+   fix, commit, add device-check rows, tell the owner the one URL to open on the Quest.
+4. T-002 step 7 (owner decisions -> BACKLOG with defaults), then T-004 Wave C reviews and GATE 1 (stop and present).
+5. If the owner reports device-check results: copy them into DEVICE_CHECKS.md; fix what fails.
 
 ## Waiting on user
 

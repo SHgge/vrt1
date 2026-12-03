@@ -1,0 +1,61 @@
+# T-004 Phase 1 Wave B - content lock (facts, glossary, script, art bible, budget, UI rules, sound list, sim note)
+
+Status: in-progress   Owner: main session (orchestrates; each document has one owner agent)   Priority: P0   Gate: phase:1 (GATE 1)
+
+## Goal / acceptance criteria
+
+Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Documents only; nothing in `src/` changes (D-004).
+
+- `docs/content/FACTS.md`: one row per claim, number, shape and behaviour the lesson shows, says or simulates; every row has a
+  source that a fact-checked research report confirmed, a confidence, a lesson use. The "(verify)" items of
+  `docs/CONCEPT.md` section 2 are resolved, and every sentence of that section that the research overturned is listed with
+  its replacement.
+- `docs/content/GLOSSARY.md`: every term of the script, with the textbook term where R6 found one and a flag where it did not.
+- `docs/content/SCRIPT.md`: every student-facing string and narration line in Mongolian Cyrillic with an English gloss;
+  each number cites a FACTS row, each term a GLOSSARY row.
+- `docs/art/ART_BIBLE.md`, `docs/agent/PERF_BUDGET.md` (per-scene allocations), `docs/agent/UI_RULES.md`,
+  `docs/audio/SOUND_LIST.md`, `docs/research/S1-kinematic-flow-model.md`, the scene step list with timing.
+- Wave C reviews written under `docs/reviews/`; then GATE 1: stop and present to the owner.
+
+## Intent (write BEFORE editing)
+
+- Files to touch: `docs/content/*` (biomedical-content-expert), `docs/lesson/SCENES.md` and proposals into SCRIPT
+  (lesson-designer), `docs/agent/UI_RULES.md` (lesson-designer with xr-interaction-engineer), `docs/art/ART_BIBLE.md`
+  (cell-lookdev-artist), `docs/agent/PERF_BUDGET.md` (quest-render-engineer), `docs/audio/SOUND_LIST.md` (sound-designer),
+  `docs/research/S1-kinematic-flow-model.md` (hemodynamics-sim-engineer), `docs/reviews/*`; main session:
+  `.github/workflows/deploy.yml`, `docs/agent/DELIVERY.md`, `docs/CONCEPT.md` (after the expert's list), BACKLOG, DECISIONS, STATE.
+- Approach: FACTS first (it is the source every other document cites), from the fact-checked R1 and R2 only. GLOSSARY and
+  SCRIPT start when R6 is fact-checked. The other documents start when FACTS exists, in parallel, one writer per file.
+  Reports that are only "investigated" may be read for orientation but nothing from them is locked.
+- Done when: every acceptance bullet holds, Wave C reviews have no open blocker, `bash tools/check.sh` is green.
+
+## Steps
+
+- [ ] 1 FACTS.md from R1 + R2 (biomedical-content-expert, launched 2026-12-03) — commit: <hash>
+- [ ] 2 GLOSSARY.md + SCRIPT.md after R6 is fact-checked (biomedical-content-expert, wording proposals from lesson-designer) — commit: <hash>
+- [ ] 3 Scene step list and timing `docs/lesson/SCENES.md` (lesson-designer; 40-minute lesson per R6, 45 as the long form) — commit: <hash>
+- [ ] 4 UI_RULES.md (lesson-designer + xr-interaction-engineer; needs R4 fact-checked) — commit: <hash>
+- [ ] 5 ART_BIBLE.md (cell-lookdev-artist; needs FACTS) — commit: <hash>
+- [ ] 6 PERF_BUDGET.md per-scene allocations (quest-render-engineer; after T-003 step 1, values stay hypotheses until DC results) — commit: <hash>
+- [ ] 7 SOUND_LIST.md (sound-designer) and S1 flow-model note (hemodynamics-sim-engineer; needs FACTS) — commit: <hash>
+- [ ] 8 Main session: deploy.yml (`cancel-in-progress`, deploy-pages version) and DELIVERY step 7, after R7 is fact-checked — commit: <hash>
+- [ ] 9 Wave C reviews (biomedical on art bible + sim note; render engineer on art bible cost; qa-verifier: every SCRIPT number
+      has a FACTS row, every term a GLOSSARY row) — commit: <hash>
+- [ ] 10 CONCEPT.md section 2 corrected from the expert's list; BACKLOG / DECISIONS synced; GATE 1 summary; STOP — commit: <hash>
+
+## Evidence
+
+<filled as steps finish>
+
+## Notes for the next agent
+
+- Research results that overturn the concept (R1, R2 fact-checked): blood is opaque at true density (sight ends within about
+  one cell) so density is thinned and labelled; no visible cell-free plasma band and no white-cell rolling on a healthy wall
+  in a 3 mm artery; platelets are everywhere and only 1.2-1.5x denser near the wall (measured in artery-size tubes, not in a
+  living coronary artery); diastolic dominance holds for the LEFT coronary artery (set the lesson in the LAD); "mild stenosis"
+  is a half-truth and has an agreed rewording (R2 Q10 part B); a clot does not form in 60 real seconds; the near-wall view
+  needs about 1,000x slow motion, not 10,000x.
+- A FACTS / GLOSSARY / SCRIPT file that is half written with no agent running: relaunch `biomedical-content-expert` and tell
+  it to CONTINUE the file (its own "Open items" list at the end says what is left).
+- Owner decisions the reports raise are NOT asked (D-008): the recommended default is taken, recorded in BACKLOG / DECISIONS
+  and presented at GATE 1.
