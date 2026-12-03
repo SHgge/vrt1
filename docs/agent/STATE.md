@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 15:54 +0800 | HEAD at update: 5528227 (+ this commit) | Branch: dev
+Updated: 2026-12-03 16:20 +0800 | HEAD at update: 3b8eae8 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -12,10 +12,7 @@ Delegated/background. Fable-model agents are out of quota until 2026-12-09; from
 override). If none is running: relaunch the owner agent (model opus) and tell it to CONTINUE its file.
 - biomedical-content-expert (opus): fixes docs/content/SCRIPT.md (+ FACTS / GLOSSARY) per docs/reviews/qa-2026-12-03-SCRIPT.md
   (committed f641199: 10 major findings) and SCENES part I.7 (SCENES third pass committed 5528227: 25:15 of 28:00).
-- quest-render-engineer (opus), T-003 step 4: FINISHES `?dev=sweep` from the cut-off instance's files on disk (src/dev/sweep.js,
-  probes.js, edits in src/dev/*, tools/*): uncommitted until its hand-back + green check.sh + my re-run (deliberate: the stop
-  hook flags them while it writes). 12 real headset reports in .claude/state/device-reports-headset/: never delete.
-- DONE: S1 (de8c67a), SOUND_LIST (1460b3e), ART_BIBLE (8e2c0c6), UI_RULES (380bd76), PERF_BUDGET with the headset results
+- DONE: sweep `?dev=sweep` (3b8eae8, emulator-verified; owner runs DC-018 / 019 = M4). S1 (de8c67a), SOUND_LIST (1460b3e), ART_BIBLE (8e2c0c6), UI_RULES (380bd76), PERF_BUDGET with the headset results
   (33de51a: 15 px per degree, not 18.3), SCENES + CONCEPT.mn.md (5528227), QA of SCRIPT (f641199). Open cross-document
   points: T-004 task notes.
 
@@ -28,9 +25,9 @@ override). If none is running: relaunch the owner agent (model opus) and tell it
 
 ## Next (ordered)
 
-1. FIRST HEADSET RUN DONE 2026-12-03 15:29 (DC-014, DC-016: DEVICE_CHECKS.md "Results log", 0bde163): shell holds 90 Hz,
-   eye 1680x1760, in-tile MSAA, 10 of 12 predictions pass. quest-render-engineer (budget instance) is entering it in
-   PERF_BUDGET.md. Sweep build back: verify, commit (with the T-003 task file), then give the owner the sweep URLs.
+1. Headset: DC-014 / 016 DONE (results in DEVICE_CHECKS "Results log"). NEXT for the owner: DC-018 / 019 (the sweep, about
+   4 + 4 min). When the sweep reports arrive (`bash tools/device-report.sh --kind sweep`): quest-render-engineer (opus)
+   enters them in PERF_BUDGET (tier, draw limit, true-density form) = T-003 step 5.
 2. SCRIPT fixed: re-run the QA scripts in .claude/state/qa-T-004/ myself; commit.
 3. All documents back: one consistency pass by qa-verifier over FACTS / GLOSSARY / SCRIPT / SCENES / UI_RULES / ART_BIBLE /
    S1 / PERF_BUDGET / SOUND_LIST; open cross-document points are in the T-004 task notes. SCENES (70d339e): 25:05 of 28:00.
