@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 22:37 +0800 | HEAD at update: cbb92bc (+ this commit) | Branch: dev
+Updated: 2026-12-03 22:40 +0800 | HEAD at update: 52171be (+ this commit) | Branch: dev
 
 ## Now
 
@@ -19,6 +19,8 @@ done: relaunch that owner (opus) with the T-005 step and tell it to CONTINUE fro
 
 ## Uncommitted work expected
 
+- OWNER PAUSED THE WORK ("tvr zogsoogood heseg hugatsaani daraa vrgeljvvl"); the 2B agent was asked to finish its
+  current edit and hand back. On resume: read its hand-back (or relaunch lesson-designer opus with T-005 step 2, CONTINUE).
 - Why uncommitted (checked at the time above; 2B integration is mid-edit and check.sh is red until it finishes): src/core, src/bio, src/sim, src/lesson, src/scenes, src/ui, src/index.js
   and their dev scenes are mid-edit by lesson-designer (2B; check.sh may be red meanwhile); each set is committed after its hand-back + green check.sh.
 - Safety snapshot of the whole working tree (no branch, working tree untouched): refs/wip/20261203-195101 (5dab1a3).
