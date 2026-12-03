@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 01:02 +0800 | HEAD at update: 460b460 (+ this commit) | Branch: dev
+Updated: 2026-12-04 01:08 +0800 | HEAD at update: 06507b2 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -10,16 +10,15 @@ Closed for review: T-003 (device read-out tools), T-004 (Phase 1 content lock); 
 Delegated/background (all Opus). Wave 2B DONE 1985c44 (Scenes 0-1 in the student build; ?dev=play ok:true, 15 steps).
 Wave 2C: DONE and committed - render probes 0c2ab5c + integration edits 3cb5fe9 (main chunk 227 kB gzip, PERF GREEN),
 core c1ff1c2 (aim-cone scan, dial setToLast, rod), sim white assist 25c3252, capture set 1b55c85, biomedical review
-8c5b721 (FAIL: 4 blockers, see T-005 Notes "EDITS QUEUED"). STILL RUNNING (if dead, relaunch with T-005 step 3 + CONTINUE):
-- qa DONE 1a5bd55 (audits via `audit.sh dev=play`, review FAIL 3 majors). xr-interaction-engineer resumed: M-2 rest frame
-  unfogged, m-10, m-6, m-2 ruling (src/core, UI_RULES).
-- cell-lookdev-artist: src/bio look items + B-4 shell clear of the UI (src/bio/shell.js mid-edit), M-5 nucleus, world0 notes.
+8c5b721 (FAIL 4 blockers) + F-148 ruling 06507b2, qa audits + review 1a5bd55 (FAIL 3 majors), art pass 3826ca4, core fog
+fixes db54e74 + ba163fd (rest-frame-not-mixed PASSES). RUNNING: lesson-designer FIX ROUND (all queued items: T-005 Notes
+"EDITS QUEUED", T-005-art-notes-for-scenes.md, T-005-scan-scenes.patch); edits src/scenes, src/ui, src/lesson,
+src/index.js, src/dev/scene-play.js. Done when `audit.sh dev=play` passes ALL assertions. If it died: relaunch the same.
 Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 2 prep.
 
 ## Uncommitted work expected
 
-- Why uncommitted (at the time above): xr (src/core) and the artist (src/bio, ART_BIBLE, scene-cells) are mid-edit;
-  each set is committed after its hand-back + green check.sh
+- Why uncommitted (at the time above): the lesson-designer fix round is mid-edit.
 - Snapshots: refs/wip/20261204-003549 (2C), refs/wip/20261203-222127, refs/wip/20261203-195101.
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
