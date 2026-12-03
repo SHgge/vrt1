@@ -45,11 +45,11 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
          text ladder of DC-UI-01 (first device check).
       1b [x] DONE a49beec (scene-flowcomfort.js waits for src/bio) - hemodynamics-sim-engineer: `src/sim` flow field, lanes, travel, thinning N, tiers, ridge lift; `?dev=flowcomfort`
          = DC-R4-01 (5,000x / 3,000x / 1,000x selectable) with placeholder or real cells.
-      1c cell-lookdev-artist: `src/bio` red cell, platelet, white cells of Scene 1, wall/endothelium, haze, the full
+      1c [x] DONE e07755b - cell-lookdev-artist: `src/bio` red cell, platelet, white cells of Scene 1, wall/endothelium, haze, the full
          true-density shell and its picture form; `?dev=cells` lookdev with the reference sheet.
       1d xr-interaction-engineer: `src/core` cockpit to ART_BIBLE D.14 / UI_RULES zones, aim-press-hold input, haptics,
          session state + calm view, magnification dial (UI-11), control bar behaviour; `?dev=cockpit`.
-      1e quest-render-engineer: `src/render` renderer per PERF_BUDGET, tier + governor, session warm-up (E.3),
+      1e [x] DONE 40eb38b - quest-render-engineer: `src/render` renderer per PERF_BUDGET, tier + governor, session warm-up (E.3),
          `tools/perf.sh`; budget audits.
       1f [x] DONE (see commit feat(audio)) - sound-designer: `src/audio` engine per SOUND_LIST (heartbeat, monitor sync, flow bed, UI cues, calm), `?dev=audio`.
 - [ ] 2 Wave 2B: lesson-designer: step engine (completion, hint ladder UI-86, medic's log), `src/scenes/scene0.js` and
@@ -78,10 +78,13 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
   cells near the cockpit? which looked better?). Report per row: highest rating, felt moving, could follow, eye strain.
   Desktop numbers (CPU copy of the chunk, hull on): 5,000x worst 4.4 deg/s, 3,000x 7.4, 1,000x 22.1 (fails).
 
-- 1e (src/render, tools/perf.sh, src/dev/scene-budget.js, render lines of src/index.js) is DONE but not committed:
-  `src/render/fog.js` imports `HAZE` from `src/bio/haze.js` (artist, still writing). Commit render together with
-  src/bio after the artist's hand-back. Its integration API (fog, cover, warm-up, governor, tier, perf presets) is in
-  the hand-back summary below, item "1e API".
+- 1c / 1e committed together (e07755b, 40eb38b; scene-flowcomfort b258d1d) after a worktree build of HEAD + both.
+- 1c notes for 2B: flowing meshes = sim `createFlowPopulation` groups + bio `createRbcGeometry` / `createPlateletGeometry`
+  / `createLeukoGeometry` + `createCellMaterial({kind, lod, nearFade})`, drop bio's placeholder `createScene1Populations`
+  layout but keep `Cell_*` names; frame loop writes the live head into `BIO_SHARED.uHeadPos`; `renderShellPicture` runs at
+  boot outside the session; the cell shader's own `uRedden` depth term departs from ART B.2 "one code path" (render to
+  judge); HAZE tintReach 0.6 and per-kind strength changed; the placeholder console at 0.78 m sits inside the shell
+  (starts 0.75 m) - xr to check; white cell and wall look are first pass (L-4, L-7, L-13 experiments owed).
 - 1e API (for wave 2B): `scene.fog = createSceneFog()` at boot (cockpit/UI materials `fog: false`); every object in the
   graph, hidden, before `await warmUp(...)`; fade owner calls `setWorldMix` / `setCalmMix` (fog.js), `setViewCovered`
   (cover.js), registers `setCoverRequester`, opens the first fade after `whenSessionWarm()`; scenes call
