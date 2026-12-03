@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 14:51 +0800 | HEAD at update: 2feda4d (+ this commit) | Branch: dev
+Updated: 2026-12-03 14:55 +0800 | HEAD at update: 4722da9 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,7 +14,6 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
 - lesson-designer: expert's wording conflicts + science review (S1-07 becomes a fixed step) -> docs/lesson/SCENES.md.
 - cell-lookdev-artist: applies the science review and docs/reviews/render-2026-12-03-ART_BIBLE.md to docs/art/ART_BIBLE.md.
 - hemodynamics-sim-engineer: applies the science review to docs/research/S1-kinematic-flow-model.md.
-- quest-render-engineer (budget): 272 platelets, fixed true-density step, sound cost review -> docs/agent/PERF_BUDGET.md.
 - sound-designer: applies FACTS F-162..166 and SCENES part I.3 to docs/audio/SOUND_LIST.md.
 - realism-researcher (REFUTE): F-162..166 and the time-lapse factors -> docs/research/R10-sound-facts-refute-check.md.
 - xr-interaction-engineer: applies docs/reviews/lesson-2026-12-03-UI_RULES.md, PERF_BUDGET E.5, S1 table -> docs/agent/UI_RULES.md.
@@ -22,7 +21,8 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
 
 ## Uncommitted work expected
 
-- SOURCE files of T-003 (src/dev/*, webpack.config.cjs, tools/*) while the fix agent works: never `git add -A`; commit them
+- SOURCE files of T-003 (src/dev/*, webpack.config.cjs, tools/*) and the Evidence section of the T-003 task file, which the
+  fix agent is still writing (not committable before its hand-back): never `git add -A`; commit them
   only after its hand-back and a green `bash tools/check.sh`. Documents the agents above are writing. Commit documents with
   `git add docs/research docs/agent docs/content docs/lesson docs/art docs/audio docs/reviews`.
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
