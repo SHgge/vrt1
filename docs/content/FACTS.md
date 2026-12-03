@@ -204,7 +204,7 @@ recommendation tables are images and were NOT read. No Mongolian clinical standa
 | F-127 | Grading the result | Doctors grade the flow after treatment on the angiogram from 0 to 3 (TIMI flow grade): 0 no flow past the blockage; 1 a little contrast passes but does not fill the artery beyond; 2 the artery fills, but more slowly than normal; 3 flow as prompt as normal. In one series of 500 patients grade 3 was reached in 86% | Definitions as reproduced in Raja 2017, Indian Heart J 69:573, PMC5650587 (full text); Kammler et al. 2008, https://pubmed.ncbi.nlm.nih.gov/18975020/ (abstract, one centre); acc. 2026-12-03 [R2 CL-52] | Confirmed (full text; abstract) | Scene 4 angiography screen: "flow restored" indicator in four steps. The grade names are teacher-guide vocabulary. The 86% is not for student-facing content (one centre) | biomedical-content-expert, 2026-12-03; human review pending |
 | F-128 | Dead muscle becomes scar | The sudden loss of many heart-muscle cells overwhelms the heart's very limited ability to make new ones; the dead region heals in stages (inflammation, then fibre-building cells, then cross-linked collagen) into a collagen-based scar. Adult human heart-muscle cells are renewed at only about 1% per year at age 25 and 0.45% at age 75; fewer than half are replaced in a lifetime. Poorly controlled healing can lead to heart failure | Prabhu and Frangogiannis 2016, Circ Res 119:91-112, https://pubmed.ncbi.nlm.nih.gov/27340270/ ; Bergmann et al. 2009, Science 324:98-102, https://pubmed.ncbi.nlm.nih.gov/19342590/ (abstracts, read by this reviewer); acc. 2026-12-03 | Confirmed (abstract) | Scene 4 ending and Scene 5: saved against scarred muscle, shown honestly (grey-white patch, no gore). Narration: "Heart muscle that has died is not rebuilt. The body closes the gap with scar tissue - tough fibres, not muscle." Replaces the concept's absolute "does not regrow" with "is not rebuilt" (renewal exists but is far too slow). That a scar cannot contract is an inference from its composition, not a quoted statement | biomedical-content-expert, 2026-12-03; human review pending |
 | F-129 | Flow in the small vessels after reopening | "Reopening the large artery does not guarantee flow in the small vessels beyond it (no-reflow)" | Stated in R2 Q12 without a source | Unverifiable | Not for student-facing content. The "saved against scarred" ending rests on F-114 to F-116 and does not need it. Unlock: a cardiology review read by a person | biomedical-content-expert, 2026-12-03; human review pending |
-| F-160 | The route from the wrist to the heart (row added for SCENES need FN-37) | Arteries of the arm, from the heart outward: the aorta rises from the left ventricle (the two coronary arteries are its first branches, just above the aortic valve), arches and gives off the artery to the arm (on the right through a short common trunk); this subclavian artery becomes the axillary artery, then the brachial artery of the upper arm, which divides near the elbow into the radial and ulnar arteries that run to the wrist. A catheter entering the radial artery at the wrist therefore travels this path backwards, against the blood stream, to the openings of the coronary arteries | OpenStax A and P 2e, 20.5 Circulatory Pathways, https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways (read by this reviewer, acc. 2026-12-03); F-122 for the choice of the wrist | Confirmed (full text for the anatomy; that the catheter follows it is anatomical inference) | Scene 4 route line on the body outline: wrist - forearm - upper arm - shoulder - aortic arch - down to the root of the aorta - left opening - front branch (LAD, F-027). Forks: left or right coronary opening; then front branch or side (circumflex) branch. The phrase "where you count your pulse" (SCENES S4-02) is not in the source read: teacher or physician to confirm, or cite the school textbook | biomedical-content-expert, 2026-12-03; human review pending |
+| F-160 | The route from the wrist to the heart (row added for SCENES need FN-37) | Arteries of the arm, from the heart outward: the aorta rises from the left ventricle (the two coronary arteries are its first branches, just above the aortic valve), arches and gives off the arteries to the arms (the arch has three branches; that the right arm is reached through the first of them is standard anatomy not quoted in the text returned); the subclavian artery becomes the axillary artery, then the brachial artery of the upper arm, which divides near the elbow into the radial and ulnar arteries that run to the wrist. A catheter entering the radial artery at the wrist therefore travels this path backwards, against the blood stream, to the openings of the coronary arteries | OpenStax A and P 2e, 20.5 Circulatory Pathways, https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways (read by this reviewer, acc. 2026-12-03); F-122 for the choice of the wrist | Confirmed (full text for the anatomy; that the catheter follows it is anatomical inference) | Scene 4 route line on the body outline: wrist - forearm - upper arm - shoulder - aortic arch - down to the root of the aorta - left opening - front branch (LAD, F-027). Forks: left or right coronary opening; then front branch or side (circumflex) branch. The phrase "where you count your pulse" (SCENES S4-02) is not in the source read: teacher or physician to confirm, or cite the school textbook | biomedical-content-expert, 2026-12-03; human review pending |
 | F-161 | Balloon first, then the mesh tube (row added for SCENES need FN-40 and question G-09) | Textbook sequence: the blocked place is widened mechanically with a balloon; "a stent consisting of a specialized mesh is typically inserted at the site". The stent is delivered folded on a balloon of its own and is opened by inflating that balloon (the pressures of F-123 are those of such stent systems). Whether a separate first balloon is used in every case, and at what pressure, was not read in any source | OpenStax 19.1 (as F-027, read by this reviewer); manufacturers' sheets as in F-123 [R2 CL-51] | Confirmed (full text; manufacturer documents) for the sequence as typical; the frequency of a separate first balloon is Unverifiable | Scene 4: two steps are approved (see "Rulings" below) - a first balloon opens a channel, then the mesh tube is opened by its own balloon and stays. Wording "usually" or "often", never "always". The pressure number of F-123 is shown on the stent step; the first-balloon gauge shows a band without a number until a cardiologist confirms a typical value (F-126) | biomedical-content-expert, 2026-12-03; human review pending |
 
 ### G. Risk factors and the life message (emergency number, symptoms)
@@ -444,8 +444,9 @@ F-131 and F-134 (the "90%" figures), F-136 (22-64%), F-140 (smoking figure).
 Method limits that apply to the whole file
 - No row has been read by a human. Every source was read through a fetch tool that returns a model's reading of the page.
 - Most journal sources were read as abstracts; an abstract confirms only what it states.
-- Rows researched by this reviewer alone (group D first block, groups F and G) have not had an independent fact-check; they
-  should go through the same REFUTE pass as R1 and R2 before GATE 1, or be checked by the physician.
+- Rows researched by this reviewer alone (group D first block, groups F and G, and the added rows F-158 to F-161) have not had
+  an independent fact-check; they should go through the same REFUTE pass as R1 and R2 before GATE 1, or be checked by the
+  physician.
 - R6 (curriculum fit) and R7 are not fact-checked; nothing here depends on them. R4 is cited for F-150, F-151 and F-157 only.
 
 ## Numbers the simulation and art may use
@@ -505,9 +506,112 @@ Time and motion
 - F-151 slow-motion factor: 5,000x, steady flow - PROVISIONAL design default, one shared constant for sim and label; not a fact.
 - F-152 one heartbeat = 14 min 17 s / 71 min 26 s / 2 h 23 min at 1,000x / 5,000x / 10,000x.
 - F-156 dial: lumen 3 mm, 3 cm, 30 cm, 3 m, 60 m at 1x, 10x, 100x, 1,000x, 20,000x.
+- F-159 age anchors for the Scene 2 clock: fatty streak in the teens; intermediate stage in young adults; fibrous-capped and
+  complicated plaques from about age 30 (ages between are authored and labelled "typical").
 
-Open items (working list, kept current)
-- F-009 hue of one red cell: needs a modern source or a haematologist.
-- F-019, F-021: numbers read only as search extracts.
-- F-024, F-025: opinion or memory, no source.
-- Adolescent and Mongolian reference ranges for blood counts were not searched (adult international ranges used).
+## Coverage of SCENES fact needs
+
+Need ids FN-01 to FN-46 from `docs/lesson/SCENES.md` part H.4 (read 2026-12-03). "Covered" = at least one Confirmed row
+supplies what the step needs. "Covered but Unverifiable" = the row exists but may not be used in student-facing content yet.
+"NOT covered" = no row; what is missing is stated. No row was invented to close a gap.
+
+| FN | Need (short) | FACTS rows | Status |
+|---|---|---|---|
+| FN-01 | Main magnification of Scenes 1-3 and scale bar | F-143 | covered |
+| FN-02 | Dial stops and what is visible at each, artery width | F-156 | covered (stops are a design choice; the sizes at each stop are derived) |
+| FN-03 | Red cell size and apparent size | F-002, F-144 | covered |
+| FN-04 | What coronary arteries do; named artery; part of the heart it feeds | F-027 | covered in part: function, naming and course of the LAD are sourced; the LAD's own territory (front wall of the left ventricle, front of the dividing wall) is NOT in the source read - needs an anatomy text or the physician before S0-04 marks a region |
+| FN-05 | Slow-motion factor near the seat; one heartbeat at that factor | F-151, F-152 | covered but Unverifiable for the factor (provisional 5,000x, headset test pending); the heartbeat durations are Confirmed for 1,000x, 5,000x and 10,000x |
+| FN-06 | Real flow speed and its scene equivalent | F-042, F-043, F-149 | covered |
+| FN-07 | Left coronary flow is mainly diastolic | F-045, F-046 | covered (wording: not "fills") |
+| FN-08 | Thinning factor; sight distance in whole blood | F-011, F-147, F-148 | covered (N is the build's value) |
+| FN-09 | Count ratio | F-015 | covered |
+| FN-10 | Red cell: shape, no nucleus, job; colour of one cell | F-001, F-010, F-008, F-009 | covered; the hue word stays Disputed (ruling 1 below) |
+| FN-11 | Platelet: size, resting shape, job | F-017, F-158, F-100 | covered |
+| FN-12 | White cell: size and look when floating, job | F-020, F-158 | covered |
+| FN-13 | Stain mode: nucleus shapes, share of each type, stain colour is not real colour | F-022, F-016, F-026 | covered (which dye gives which colour is not sourced: F-096 restricts stain colours) |
+| FN-14 | Near the wall: platelets, red cells, no plasma band, no rolling; the tube label | F-053, F-054, F-056, F-060 | covered |
+| FN-15 | Velocity profile | F-049 | covered |
+| FN-16 | Wall layers and inner lining | F-032, F-035 | covered |
+| FN-17 | Fatty streaks in teenagers | F-077, F-159 | covered |
+| FN-18 | Particles enter and stay; particle size; enlargement factor | F-070, F-071, F-072 | covered (the factor is the build's value and goes on the label) |
+| FN-19 | White cell sticks over the lesion, enters, swallows fat, stays; such cells multiply in the deposit | F-062, F-073, F-074, F-076 | covered, with the labels "seen in mice" (F-062, F-076); the rolling speed is Unverifiable (F-063) |
+| FN-20 | Stages by decade; growth is uneven | F-078, F-088, F-159 | covered in part: sequence, unevenness and three age anchors (children, young adults, from about 30); NOT covered: an age for the first fatty core and for the thin cap - those clock positions are authored and need the label of F-159 |
+| FN-21 | Outward growth; share of the wall-bounded area; the person can feel well | F-085, F-065 | covered |
+| FN-22 | The cap: what makes it; thickness in red-cell diameters | F-079, F-086 | covered ("about 7-8 red cells" for 55-65 µm) |
+| FN-23 | Agreed wording on narrowing | F-092 | covered (physician to read it first) |
+| FN-24 | Risk factors: list, which can change, direction; sizes illustrative | F-130, F-131, F-132, F-133, F-097 | covered for the list and directions; the SIZE of any effect is Unverifiable by design (F-097). Cards with a row for their direction: tobacco, salt (through blood pressure), little activity, unhealthy diet, alcohol, raised blood pressure, raised blood sugar / diabetes, raised blood fats, overweight, air pollution, stress, age, family history. "Sex" has no row |
+| FN-25 | Time-lapse factor of Scene 2 | F-153 | covered (recompute for the authored step length) |
+| FN-26 | Slow flow at a branch where deposits start | F-051, F-052 | covered (word it "slow, turning back on itself", not "swirling"; the site is the outer wall, not the dividing edge) |
+| FN-27 | Where and how the cap tears; what is exposed; share of clots without a tear | F-098, F-099 | covered |
+| FN-28 | Platelet capture and shape change with time scale; first clot pale | F-018, F-101, F-102, F-107 | covered |
+| FN-29 | Fibrin: origin, thickness against a red cell, enlargement | F-106, F-109 | covered |
+| FN-30 | Red cells trapped where blood has slowed; clot red later | F-107, F-108 | covered |
+| FN-31 | Real time spans of clot growth; may break up and re-form; replay label | F-103, F-104, F-154 | covered |
+| FN-32 | Contracted clot, many-sided red cells, no time course | F-111 | covered (abstract level; ruling 4 below) |
+| FN-33 | Muscle-injury timeline | F-114, F-115 | covered (dog data; the label "times from animal experiments" is required; P3b answer "after about 20 minutes") |
+| FN-34 | Warning signs; cost of delay | F-135, F-116 | covered (no mortality number on screen) |
+| FN-35 | Emergency number with a source | F-138 | covered but Unverifiable - BLOCKER; S3-06, S3-90 and S5-02 must read the number from one string |
+| FN-36 | Magnification of Scene 4 and scale bar | F-155 | covered (100x recommended; label states the value used) |
+| FN-37 | Entry at the wrist, route, branch anatomy for two forks | F-122, F-160, F-027 | covered ("where you count your pulse" is not in a source read) |
+| FN-38 | Wire and tube diameters against the artery | F-125, F-126 | covered for the wire (0.36 mm, 12% of the lumen); the guide-tube diameter is Unverifiable (2.0 mm is a model value) |
+| FN-39 | Balloon: pressure range, real inflation time, artery closed during inflation | F-123, F-161, F-126 | covered in part: 15-30 s and "about 10-16 atmospheres" are sourced for the stent's own balloon; a pressure for a separate first balloon is Unverifiable |
+| FN-40 | Stent: size, what it does, order, strut thickness in red-cell diameters | F-123, F-124, F-161 | covered (order as "usually"; strut 8-10 red cells) |
+| FN-41 | Goal of treatment; flow in small vessels not guaranteed | F-127, F-129 | covered for the goal (prompt flow to the tip); the second half is Unverifiable and must not be said to students yet |
+| FN-42 | What treatment does not do: deposit stays, other deposits remain, dead muscle becomes scar | F-123, F-128, F-091 | covered for "the deposit is pressed aside, not removed" and for the scar; "other deposits remain" is supported only indirectly (plaques at other sites later cause events, F-091) - acceptable as worded in S4-07, to be confirmed by the physician |
+| FN-43 | Mongolian statistics with year and source | F-139, F-140, F-141 | covered in part: 2018 shares of deaths (WHO pages); smoking read in part; diet and salt figures Unverifiable; latest national figures NOT covered |
+| FN-44 | Textbook statements the lesson does not repeat, with replacements | F-054, F-057, F-060, F-107, F-113, F-114, F-118 and the Concept corrections table | covered for the replacements; NOT covered: what the Mongolian textbooks actually state (R6 is not fact-checked, and this reviewer has not read the textbooks) |
+| FN-45 | Heart rate for sound and gauge | F-040 | covered (70 per minute is a design choice inside 60-100) |
+| FN-46 | Magnification of the Scene 2 cross-section map | F-156 | covered (100x-1,000x; label states the value used; at 100x the wall is 7.5 cm and the lumen 30 cm) |
+
+Rulings on the items SCENES left to this reviewer (opinion of the biomedical-content-expert; human review pending as for every row)
+
+1. Colour of a single red cell (FN-10). Students are told: "One red cell alone is only faintly coloured; blood looks red
+   because billions of them overlap" (F-008, Confirmed by recomputation). They are NOT told that a red cell is yellow, orange
+   or colourless (F-009, Disputed). The scanner card and question Q2 do not ask for the colour of one cell. Art: a translucent
+   pale warm red that deepens where cells overlap; if the art bible needs a stronger red, the label "Colour strengthened so you
+   can see the cells" is shown.
+2. One inflation or two (G-09). Two steps are approved (F-161): first a balloon opens a channel, then the mesh tube, folded
+   on a balloon of its own, is opened and stays. This matches the textbook sequence and the way stents are delivered, and each
+   step carries one idea. Conditions: say "usually" (the stent is sometimes placed without a separate first balloon - not
+   sourced, physician to confirm); the sentence "for these seconds the artery is completely closed" stays; the pressure number
+   appears on the stent step only (F-123), the first gauge shows a band without a number (F-126).
+3. Scar size following the call-or-wait choice (G-07). Approved as an illustration. The direction is supported (earlier
+   reopening saves more muscle: F-114, F-115, F-116); the two sizes are authored. Conditions: both endings are survival; the
+   difference is moderate; no number or percentage for the scar; fixed label "Illustration: how much muscle is saved differs
+   from person to person. On average, earlier help saves more."; the "wait" branch keeps its kind line and never suggests
+   fault; the question is about the invented patient's bystander only. Because a student may have a relative for whom help
+   came late, the teacher preset for one fixed ending must exist, and the human teacher decides the default after the pilot.
+4. The contracted clot (G-16, S3-08). Approved as an EXTRA step under the stated limits (F-111): no duration, label "Later
+   (time not known)", wording "In clots that had pulled tight, red cells were found pressed into many-sided shapes." The
+   evidence is abstract-level and from clots taken from patients' arteries (coronary arteries not specified), so the step
+   stays off in the default build until the physician reviewer has agreed. Nothing else in the lesson depends on it.
+
+Notes for the lesson-designer from reading SCENES.md against the rows (no edit made there)
+- S3-06 panel "He has crushing chest pain and cold sweat": use the wording of F-135 ("pain or pressure in the middle of his
+  chest and a cold sweat"); "crushing" teaches students to overlook milder discomfort.
+- S3-02 reason "platelets are everywhere, a little denser at the wall": the feedback line should follow F-059 (they are the
+  cells built to stick to a wound), not the small near-wall excess.
+- FN-07 and the Scene 1 gauge: "flows mostly while the heart relaxes", not "fills" (F-045).
+- S2-07 label "the direction is real, the size is an illustration" agrees with F-097; keep it.
+- S3-06 P3b: the correct option is "after about 20 minutes" with the animal-data label (F-114); the clock must show that
+  salvage continues for hours, so that "20 minutes" is not read as a deadline.
+
+## Open items (state of this file on 2026-12-03, for the next agent)
+
+The file is complete as a draft: all eight row groups, the five closing sections and the SCENES coverage table are written.
+Nothing in it is approved. What remains open, most urgent first:
+- F-138: the emergency number (103, or the single number 112 reported as planned) has no official source read. Blocks the
+  life message (FN-35).
+- No independent fact-check yet for the rows researched by this reviewer alone: F-070 to F-075, F-113, F-116 to F-120, F-122,
+  F-128, F-130 to F-137, F-139, F-140, F-142, F-158 to F-161.
+- F-151: the slow-motion factor is a provisional design default (5,000x, steady flow) until headset test DC-R4-01.
+- Gaps named in the coverage table: territory of the LAD (FN-04); ages for the middle plaque stages (FN-20); pressure of a
+  separate first balloon and the guide-tube size (FN-38, FN-39); flow in the small vessels after reopening (FN-41); latest
+  Mongolian statistics and all Mongolian risk-factor figures (FN-43); what the Mongolian textbooks state (FN-44).
+- Sex as a risk factor, and adolescent or Mongolian reference ranges for blood counts, have no row (adult international
+  ranges are used).
+- The ESC guideline's recommendation tables are images and were not read; only its running text was.
+- GLOSSARY.md and SCRIPT.md do not exist as content yet; every label text here is English working text.
+- When a row changes: update the row, the row count line under group H, the "Numbers the simulation and art may use" list
+  and the coverage table together.
