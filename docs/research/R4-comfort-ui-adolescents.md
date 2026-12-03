@@ -16,22 +16,17 @@ fact-checker should open those pages in a browser.
 
 ## Summary
 
-- No study measures comfort for "objects streaming past a seated viewer in a stationary world"; every threshold found comes
-  from whole-scene motion in adults. Adolescents are on average more susceptible than those adults.
-- The flowing-blood view is LOW to MODERATE risk and can be kept low by design: what decides whether flow reads as self-motion
-  is whether the BACKGROUND moves. A cockpit (foreground) alone does not protect; a visibly stationary artery wall and static
-  haze behind the cells does. The lesson's computed near-wall speeds (a few degrees per second) are far below the adult
-  anchors (60 deg/s rotation, 1.4 m/s walking reference).
-- Remaining routes to discomfort: eye strain from following dense flow, velocity changes (the pulse), 27 minutes of
-  exposure, and optics: the Quest 3S's narrowest lens spacing is 58 mm, about the MEAN interpupillary distance at age 13.
-- Text: 20 pixels per degree; body text 1.6 degrees (never under 1.4), nothing under 1.0, titles 2.4; contrast 7:1, light on
-  dark; panels at 1.0-2.0 m; about 45 characters per line, which is half the current text budget in `UI_RULES.md`.
-- UI: controller ray plus trigger, targets of 3 degrees or more, everything required within 20-30 degrees of straight ahead
-  and 0-15 degrees below the eye line; a one-press calm view in every scene.
-- Planning estimate for a class of 30: 0-2 students need to stop, 3-8 have mild symptoms. Not measured: the pilot must check.
-- Confidence: high for the platform figures, medium for the direction of every design rule, low for the exact limits (they
-  are starting values for the device checks). 65 claims, of which about 40 rest on abstracts or search summaries because the
-  publishers' pages refused automated access; the independent fact-check should open those.
+- No study measures comfort for objects streaming past a seated viewer in a stationary world; all thresholds found are for
+  whole-scene motion in adults, and 13-15-year-olds are on average more susceptible than those adults.
+- The flowing-blood view is low-to-moderate risk. What makes flow read as self-motion is a moving BACKGROUND: the cockpit
+  (foreground) alone does not protect; a visibly stationary artery wall and static haze behind the cells do. Computed
+  near-wall speeds (a few deg/s) are far below the adult anchors (60 deg/s; 1.4 m/s walking reference).
+- Other routes to discomfort: eyes following dense flow, speed changes (the pulse), 27 minutes of exposure, and optics:
+  the Quest 3S's narrowest lens spacing, 58 mm, is about the mean interpupillary distance at age 13.
+- Text at 20 pixels per degree: body 1.6 degrees (floor 1.4), nothing under 1.0, titles 2.4; contrast 7:1, light on dark;
+  panels at 1.0-2.0 m; about 45 characters per line, half the current budget in `UI_RULES.md`. UI: controller ray and
+  trigger, targets of 3 degrees or more, inside the forward cone; a one-press calm view. Planning estimate for 30 students:
+  0-2 stop, 3-8 mild symptoms. Limits are starting values for device checks; about 35 of 65 claims rest on abstracts only.
 
 ## Recommendations
 
@@ -355,12 +350,13 @@ Evidence:
 
 ### Q5 Session length and breaks for ages 13-15; manufacturer and paediatric guidance
 
-- Answer: a 27-minute seated session with one rest in the middle is inside every published limit that was found, and the
-  account rules allow ages 13-15 to use a Quest with their own account. The points that need action are (1) grade 8 can
-  include 12-year-olds, who need a parent-managed account; (2) the Quest 3S has only three lens spacings, the narrowest
-  58 mm, and about half of 13-year-olds have a smaller interpupillary distance (IPD); (3) sickness grows with time on task, so
-  the rest at about minute 15 should be kept and should be headset-off or eyes-closed; (4) no source sets a numeric session
-  limit specifically for 13-15-year-olds.
+- Answer: a 27-minute seated session with a rest is inside every published limit that was found (the strictest rule of
+  thumb found is 30 minutes), and the account rules allow ages 13-15 to use a Quest with their own account. The points that
+  need action are (1) grade 8 can include 12-year-olds, who need a parent-managed account; (2) the Quest 3S has only three
+  lens spacings, the narrowest 58 mm, and roughly a third to a half of 13-year-olds have a smaller interpupillary distance
+  (IPD); (3) sickness grows with time on task, and the concept's single rest at class minute 15 leaves a 19-minute stretch
+  afterwards: two calm pauses at scene boundaries divide the time better; (4) no source sets a numeric session limit
+  specifically for 13-15-year-olds.
 
 Evidence:
 
@@ -413,8 +409,8 @@ Evidence:
      fetch tool; accessed 2026-12-03). The fact-checker should extract it: it is the closest classroom figure for this age.
 5. **Exposure time and onset (ADULTS).** Sickness rises about linearly with time in session and falls over repeated sessions
    (Kennedy 2000, Q1 item 12). Pooled SSQ in the 2020 meta-analysis: 23.47 under 10 minutes versus 33.42 at 10 minutes or
-   more; the authors note the scores for 20 minutes or more were lower than for 10 minutes or more, probably because long
-   studies use milder content (Q1 item 12). In So 2001 speed changed the ONSET time of nausea, not its growth rate (Q1 item
+   more; the authors note the scores for 20 minutes or more were lower than for 10 minutes or more (Q1 item 12; this
+   report's guess, not the authors': long studies tend to use milder content). In So 2001 speed changed the ONSET time of nausea, not its growth rate (Q1 item
    2). A minute-by-minute onset curve for seated, camera-still content was not found.
 6. **After-effects (ADULTS).** Most after-effects fade within about 10 to 60 minutes (postural sway returning to baseline
    within 10-40 minutes in one study; recovery "within one hour" in another); a minority report symptoms for hours. Stanney,
@@ -497,7 +493,7 @@ What the teacher and the app should do (rules in the table below):
 - Always in the app: one button, reachable in every scene without looking for it, that switches to a calm view: flow hidden
   (opaque canopy or the cath-lab room), sound lowered, a still panel that says in Mongolian to close the eyes, breathe, and
   take the headset off if it does not pass; the lesson state is kept so the student can return.
-- The mid-lesson rest (about minute 15) is a calm view by design: nothing moves.
+- The pauses between scenes (RC-13) are calm views by design: nothing moves.
 - A student who used the calm view twice, or who reports nausea, finishes on the cast screen. Nobody is made to continue.
 
 - Claim type: opinion (the protocol), resting on the measured and documented items above.

@@ -32,7 +32,7 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
 - [ ] 4 R6 investigated; independent fact-check done — commit: <hash>
 - [ ] 5 (R3 investigated 9c72f14, 36 claims, fact-check launched; R4, R5 still investigating) Batch 2: R3, R4, R5 investigated and fact-checked (launched 2026-12-03, earlier than planned: the owner wants speed,
       D-008; R5 moved up because the lesson is a competition entry) — commit: <hash>
-- [ ] 6 Batch 3: R7 investigated and fact-checked (not launched yet) — commit: <hash>
+- [ ] 6 Batch 3: R7 investigated and fact-checked (investigation launched 2026-12-03) — commit: <hash>
 - [ ] 7 Owner decisions raised by the reports copied to BACKLOG; summary for the owner; T-003 (Wave B) opened — commit: <hash>
 
 ## Evidence
@@ -54,6 +54,13 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
   LOD tiers, about 300 k triangles per eye) is a low-to-medium confidence inference; only headset experiments E-R3-01
   (device read-out) and E-R3-02 (capacity) can settle it. Both are dev-only code inert without URL parameters, which D-004
   already allows before GATE 1: build them in Wave B with `quest-render-engineer` + `qa-verifier` and queue the device checks.
+
+- R5 (investigated, fa7304b): Q1-Q8, 32 claims, products table, look rules L1-L16, accuracy checklist E1-E16,
+  differentiators D1-D10, jury self-check J1-J10. Limit: nothing was watched or played; evidence is page text and summaries.
+  Direct competitor found: "Understanding Heart Attack" (XR Anatomy, Quest, mixed reality) - the owner could try it.
+  Strongest differentiator is not visual: measured learning design (pre-training, segments, summaries, predict-then-witness,
+  pre/post pilot). ITS FACT-CHECK WAITS for the R1 and R2 fact-checks: R5 calls "platelets at the wall" and a "cell-poor wall
+  layer" correct, which R2 disputes for a 3 mm artery - the R5 checker must reconcile against fact-checked R2.
 
 ## Notes for the next agent
 

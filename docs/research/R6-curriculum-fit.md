@@ -1,31 +1,74 @@
-# R6 Curriculum fit: circulation, heart and cardiovascular health in Mongolian grade 8-9 biology   Status: draft
+# R6 Curriculum fit: circulation, heart and cardiovascular health in Mongolian grade 8-9 biology   Status: investigated
 
 Date: 2026-12-03   Agent: realism-researcher (investigate mode, track R6)   Fact-check: pending (a different agent)   Domain review: pending
 
-WRITE-AHEAD NOTE: this file is being filled one question at a time. A section that still says "PENDING" has not been
-investigated yet. If the session died, continue from the first PENDING section; do not start over.
-
 ## Question list
 
-- Q1 Which official documents define grade 8 and grade 9 biology today, and where can each be read - PENDING
-- Q2 Learning outcomes on circulation, blood, heart, vessels and health / disease prevention, with codes; grade and term - PENDING
-- Q3 What the textbooks cover; which lesson ideas are in / extend / beyond the curriculum - PENDING
-- Q4 Term list (Mongolian Cyrillic, sourced or flagged) - PENDING
-- Q5 Mongolian health context (CVD mortality, IHD burden, risk-factor prevalence) - PENDING
-- Q6 Where one 45-minute lesson fits; prior knowledge; what the teacher needs - PENDING
-- Q7 Sensitivity guidance; Mongolian rules on VR / screen use / consent - PENDING
+- Q1 Which official documents define grade 8 and grade 9 biology today, and where can each be read - answered
+- Q2 Learning outcomes on circulation, blood, heart, vessels and health / disease prevention, with codes; grade and term - answered (timing is an inference)
+- Q3 What the textbooks cover; which lesson ideas are in / extend / beyond the curriculum - answered (limited to the pages read)
+- Q4 Term list (Mongolian Cyrillic, sourced or flagged) - answered: 32 sourced, 8 flagged
+- Q5 Mongolian health context (CVD mortality, IHD burden, risk-factor prevalence) - answered in part (no opened primary figure for IHD or for 2024 causes)
+- Q6 Where one 45-minute lesson fits; prior knowledge; what the teacher needs - answered (lesson-plan template not found)
+- Q7 Sensitivity guidance; Mongolian rules on VR / screen use / consent - answered with international guidance; nothing Mongolian found
 
 ## Summary
 
-PENDING
+- The lesson has an exact home: grade 9 biology objective Б9.2и, «Зүрхний титэм судас нарийсах өвчний шалтгааныг ...
+  урьдчилан сэргийлэх боломжуудыг ... хэлэлцэх» (causes and prevention of coronary-artery narrowing), textbook «Биологи IX»
+  section 2.4.2 (pp. 52-56), next to 2.4.3 blood cells and clotting (Б9.2к) and after 2.4.1 heart function (Б9.2з).
+  Grade 8 (Б8.2е-з) only supplies the prior knowledge (vessel wall, circulation); there the lesson would be enrichment.
+- The grade 9 textbook already tells most of the story (fat in the wall over the ages 10-50, a white cell, rupture, platelets,
+  clot, infarction, risk factors, fibrin mesh). Flow physics extends it; endothelium, macrophage / foam cell, fibrous cap and
+  all treatment (catheter, balloon, stent) are beyond it.
+- Terms: 32 of 40 requested terms are sourced from official textbooks or documents; 8 are flagged for a Mongolian teacher or
+  physician (neutrophil, monocyte, macrophage, endothelium, a one-word "plaque", catheter, stent, balloon).
+- The textbook contains several statements the lesson must not copy (20-minute rescue window, 1.5-2 g of salt, a plasma
+  percentage that contradicts its own next table). These need biomedical review and a teacher note.
+- Official lesson length in the 2019 study plan is 40 minutes, not the 45 the concept assumes (current status unconfirmed).
+- Health context: cardiovascular disease is the first cause of death, about a third of deaths (34.4 % in 2018, WHO);
+  adults: 24 % smoke (44 % of men), 24 % raised blood pressure, 10.5 g salt a day (2019); students 13-15: 14 % use tobacco
+  (2019). No opened primary figure for ischaemic heart disease alone.
+- Confidence: high on the grade and unit; medium on exact code spelling (text layer, not page images) and on the adult
+  survey numbers (tool-read); low on the time of year and on anything marked "search summary". Nothing here is fact-checked.
 
 ## Recommendations
 
-PENDING
+Ranked, best first. Impact, cost and risk are H/M/L; confidence is H/M/L and follows from the evidence.
+
+| # | Recommendation | Impact | Cost | Risk | Confidence | Based on |
+|---|---|---|---|---|---|---|
+| 1 | Anchor the lesson to grade 9 objective Б9.2и and say so on the teacher sheet; claim Б9.2к only in part (clotting and immune roles) and Б8.2ж / Б7.2ж as revision; claim nothing else | H | L | L | H | Q2, Q6; CL-06, CL-07, CL-08, CL-09 |
+| 2 | Use the textbook's words as the primary labels («ялтас», «цусны бүлэн», «зүрхний шигдээс», «судасны хатуурал-атеросклероз», «зүрхний титэм судас», «цагаан эс» / «фагоцит», «фибрин»); show a scientific name beyond the textbook only as a second label marked as extension, and only after a human supplies it | H | L | M | H | Q3, Q4; CL-10, CL-12, CL-14, CL-15 |
+| 3 | Before the script is written, have a Mongolian biology teacher and a physician resolve the 8 flagged terms, the spelling variants and the textbook divergences | H | M | L | H | Q4; CL-14, CL-17, CL-26 |
+| 4 | Do not copy the flagged textbook numbers; give each an independent source in FACTS and tell the teacher where and why the lesson differs from the book | H | L | M | H | Q3, Q5; CL-17, CL-25 |
+| 5 | Never reuse textbook figures, tables or passages in the app or worksheets; cite pages only | H | L | L | H | CL-18 |
+| 6 | Plan the class for 40 minutes with a version for an 80-minute double period, and confirm the length with the school | H | M | L | M | Q1, Q6; CL-03, CL-30 |
+| 7 | Add an after-VR task that turns a small table of real numbers into a graph, so the lesson reaches criterion level IV of Б9.2и | M | L | L | M | Q6; CL-08, CL-23, CL-24 |
+| 8 | Sensitivity: fictional third-person patient, topic announced the lesson before, opt-out from Scene 3 with a parallel task, no personal questions in class, end on prevention and fast help; a short parent information note | M | L | L | M | Q7; CL-28, CL-29 |
+| 9 | Link the lesson in the teacher guide to «Эрүүл мэнд IX» sections 1.2, 2.1, 2.4 and 4.1 (risk factors, salt and fat, tobacco and the heart) without claiming Health codes | M | L | L | M | Q3; CL-16 |
+| 10 | Show a national statistic to students only with year and source, and only after the fact-check has opened the primary table; until then use "about one third (2018, WHO)" | M | L | M | M | Q5; CL-20, CL-21, CL-22 |
 
 ## Decisions needed from the owner
 
-PENDING
+Per D-008 the recommended default is taken unless the owner says otherwise; only item 3 needs the owner in person.
+
+1. Grade. Options: grade 9 as the target (objective Б9.2и exists), grade 8 as the target (no objective of its own), or both
+   with one script. Recommended default: design for grade 9; offer grade 8 as an enrichment use with the same build and a
+   shorter list of claimed outcomes.
+2. Lesson length. Options: keep 45 minutes, cut to 40, or offer 40 plus an 80-minute block version. Recommended default:
+   40-minute core plan plus optional extension; the school confirms.
+3. Human reviewers (needs the owner): name a Mongolian biology teacher and a physician who will fill the 8 flagged terms and
+   judge the textbook divergences. Without them the flagged words cannot appear in the lesson.
+4. Cell names beyond the textbook (macrophage, monocyte, foam cell, endothelium). Options: leave them out and use the
+   textbook's «цагаан эс» / «фагоцит» / «дотор давхраа» only; or show them as marked extension labels. Recommended default:
+   textbook word first, scientific name second and marked, once item 3 has supplied it.
+5. Spelling and synonyms: «ялтас» (with «тромбоцит» mentioned once), «холестерин», «артери». Recommended default as listed;
+   the teacher in item 3 may overrule.
+6. Statistics for students. Options: none, classroom worksheet only, or also inside VR. Recommended default: worksheet only,
+   with year and source.
+7. Parent information note and opt-out for Scene 3. Recommended default: yes to both; the school decides whether written
+   consent is needed.
 
 ## Findings per question
 
@@ -58,7 +101,7 @@ PENDING
 - Claim type: documented for D2, D4-D7 (opened); documented-but-partly-read for D1, D3; unverified for D9.
 - REFUTE check on "no newer programme" (2026-12-03, search summaries only, pages not opened): news items report that the
   curriculum renewal so far reaches only pre-school and grade 1 (new grade 1 programme and textbooks in the 2026-2027
-  school year; https://ikon.mn/n/3pzv , https://ikon.mn/n/3cgv ), and that the school year 2026-2027 runs in FOUR terms under
+  school year; ikon.mn and gogo.mn items in the search results, the exact item was not identified), and that the school year 2026-2027 runs in FOUR terms under
   order А/211 of 8 July 2026, the third term starting on 18 January 2027 (https://ikon.mn/n/3q01 , https://ikon.mn/n/3p7a ).
   Nothing found says grade 8-9 biology changed after 2019. The claim survives but rests on news summaries; whether the
   40-minute rule of 2019 still stands under the 2026 order was not found.
@@ -768,3 +811,22 @@ Health IX p. 48 (eye): «Судасны дотор хананд үүссэн х�
 бөглөрөл», «Зүрхний эдийн үхжил». Also a claim attributed to WHO («ДЭМБ-ийн мэдээгээр ... 25% нь архи их хэрэглэсэнтэй
 холбоотой») - TEXTBOOK CLAIM, not verified here, do not reuse.
 Health IX pages NOT read: everything except 2, 3, 4, 8, 21, 47, 48. The grade 8 Health textbook (econtent id 409) was not opened.
+
+### B. Self-check in REFUTE mode (by the investigating agent, 2026-12-03; NOT the independent fact-check)
+
+Each top claim was attacked; the report text above already carries the corrections.
+
+| Claim attacked | Attack | Outcome | Text changed |
+|---|---|---|---|
+| Б9.2и exists and names coronary disease (CL-06) | The code text came from a tool summary of a text layer and could be garbled or invented | Survives: the grade 9 textbook heading on p. 52, read by eye, carries the same key phrase; the learning guide lists «зүрхний титэм судас» for grade IX. Exact punctuation still unproven | Q2 "How sure" split into high (existence) and medium (spelling) |
+| Grade 9 is the right grade (rec. 1) | Grade 8 has the heart-and-vessels unit; the project decision covers grades 8-9 | Survives: no grade 8 objective mentions disease, clotting or blood cells; grade 8 is prior knowledge | Q6 states grade 8 = enrichment only |
+| "The textbook does not contain endothelium / macrophage / treatment" (CL-13, CL-14) | Only part of each book was read | Weakened: true for the pages read only | Q3, Q4 and the claims say "pages read"; unread pages listed |
+| A lesson is 40 minutes (CL-03) | Source is the 2019 study plan through a flipbook text layer; the school-year structure was re-ordered in 2025 and 2026 | Weakened: documented for 2019, current status unknown | Summary, Q6 and rec. 6 say "confirm with the school" |
+| No newer grade 8-9 programme exists | A curriculum renewal is under way | Survives on news summaries only: renewal reported for pre-school and grade 1 | Q1 REFUTE note added; CL-30 marked SUM |
+| Cardiovascular disease = about a third of deaths | First draft rested on a secondary paper and on unopened yearbook numbers | Strengthened: WHO feature story gives 34.4 % for 2018 (opened); the 2024 share (32 %) remains own arithmetic on an unverified count | H2b added; Q5 answer names year and source; H3 marked "do not show" |
+| WHO salt limit 5 g | Was cited from memory in the first draft | Fixed: WHO fact sheet opened through the tool | H7 note rewritten, CL-25 added |
+| Circulation unit is taught in mid-December to January | Based on one COVID-year broadcast list and the textbook order | Weak: kept as an inference with low-medium confidence | Q2 "When in the year" lists the caveats |
+| Biology = 66 hours a year (CL-32) | This agent's own extraction showed 33 | Unresolved conflict | Q1 "Conflict to resolve"; Open questions |
+| Stent / balloon terms (CL-26) | One private hospital page, tool-returned text; a tool-returned phrase was first "tidied" by this agent | Corrected: the phrase is now given as returned (sic) and the terms stay flagged | T-26, T-38-T-40 |
+| The textbook plasma table is "reversed" (CL-17) | This agent is not the biomedical reviewer | Restated as an internal contradiction between pp. 58 and 60, for biomedical-content-expert to judge | Q3 last bullet, Appendix A |
+| Students in grades 8-9 are 13 or older | Derived from a survey's sampling design, not from enrolment rules | Weak: a young grade 8 student may be 12 | Q7 says so and hands the account question to R7 |
