@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 15:31 +0800 | HEAD at update: 879f2a8 (+ this commit) | Branch: dev
+Updated: 2026-12-03 15:35 +0800 | HEAD at update: 0bde163 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -31,8 +31,9 @@ with SendMessage. If none is running: relaunch the owner agent, tell it to CONTI
 
 ## Next (ordered)
 
-1. T-003 steps 2-3 DONE (e4b1b6b, emulator-verified); the owner has the URL for DC-014..017
-   (https://192.168.2.15:8081/?xrinfo=1, then `bash tools/device-report.sh --device`). Sweep back: verify, commit.
+1. FIRST HEADSET RUN DONE 2026-12-03 15:29 (DC-014, DC-016: DEVICE_CHECKS.md "Results log", 0bde163): shell holds 90 Hz,
+   eye 1680x1760, in-tile MSAA, 10 of 12 predictions pass. quest-render-engineer (budget instance) is entering it in
+   PERF_BUDGET.md. Sweep build back: verify, commit (with the T-003 task file), then give the owner the sweep URLs.
 2. QA of SCRIPT back: expert fixes; UI_RULES back: lesson-designer final SCENES pass (points in the T-004 notes).
 3. All documents back: one consistency pass by qa-verifier over FACTS / GLOSSARY / SCRIPT / SCENES / UI_RULES / ART_BIBLE /
    S1 / PERF_BUDGET / SOUND_LIST; open cross-document points are in the T-004 task notes. SCENES (70d339e): 25:05 of 28:00.
@@ -42,7 +43,7 @@ with SendMessage. If none is running: relaunch the owner agent, tell it to CONTI
 
 - Nothing blocks the work. D-008: the lesson is a competition entry; do NOT ask the owner planning or other non-blocking
   questions - take the recommended default, record it, continue. Ask only for: git push, main, discarding work, the gates.
-- Optional for the owner: Pages source + main protection (DELIVERY.md 5-6b); device checks DC-001..DC-017 (all pending).
+- Optional for the owner: Pages source + main protection (DELIVERY.md 5-6b); device checks: DC-014 / 016 done, the rest pending.
 
 ## Do not
 
