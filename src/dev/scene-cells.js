@@ -14,6 +14,14 @@
  *                 submitted)
  *   view=picture  the working view with the picture form of S1-07 on a
  *                 40 x 14.9 degree page at 1.25 m (its foot is src/ui's)
+ *   view=marks    view=wall with the S1-06 platelet highlight on (rim and
+ *                 find-marks, bio/marks.js)
+ *   view=flow     the wall with the REAL Scene 1 lanes of src/sim (time
+ *                 stopped), marks on if `marks=1`; the student-path look
+ *   look=<view>   the same as view= (shot.sh also gives `view` to the
+ *                 desktop camera presets, which then report an error)
+ *   near=1        report `nearCells`: near red cells of the real lanes by
+ *                 distance band from E, ridge on and off
  *   tier=p100|p50|p25, or k=1|0.5|0.25   population tier (default p100)
  * The cockpit placeholder and the launch panel are hidden in this scene.
  * Every view is built and compiled before `ready`; switching costs nothing.
@@ -31,6 +39,8 @@ import {
 	createCellTextures,
 	createScene1Populations,
 } from '../bio/cells.js';
+import { cellAt, createCellRecord, createFlowPopulation } from '../sim/population.js';
+import { createCellMaterial, setCellHighlight } from '../bio/cell-material.js';
 import { createHazeFog, installHazeChunks } from '../bio/haze.js';
 import {
 	createTrueDensityShell,
@@ -38,12 +48,14 @@ import {
 	shellSightLines,
 } from '../bio/shell.js';
 import { RBC_PROFILE } from '../bio/rbc-geometry.js';
-import { createCellMaterial } from '../bio/cell-material.js';
+import { ZONES } from '../core/layout.js';
+import { createCellMarks } from '../bio/marks.js';
+import { createScene1Flow } from '../sim/scene1-flow.js';
 import { createWall } from '../bio/wall.js';
 import { seededRandom } from '../bio/noise.js';
 import { setFloorHeight } from '../core/cockpit.js';
 
-const VIEWS = ['lineup', 'wall', 'shell', 'picture'];
+const VIEWS = ['lineup', 'wall', 'shell', 'picture', 'marks', 'flow'];
 const TIER_BY_K = { 1: 'p100', 0.5: 'p50', 0.25: 'p25' };
 const LINEUP_DISTANCE = 0.85;
 const PAGE_RADIUS = 1.25;
@@ -375,6 +387,99 @@ function checkSeatHole(cockpit, wallGroup, eye) {
 	return out;
 }
 
+/**
+ * Near red cells of the REAL Scene 1 lanes (src/sim, P100), seen from E:
+ * how many lie in each distance band, how many of them above +30 degrees,
+ * and their angular size, with the hull ridge on and off. Sampled at
+ * `samples` values of the travel G. For the "large cells overhead" look
+ * question (T-005 step 3): the dissolve of UI-07 covers 0.75-1.0 m only.
+ */
+function probeNearCells(samples = 24) {
+	const eye = [0, SIZES.eyeAboveWall, 0];
+	const bands = [0.75, 1.0, 1.25, 1.5, 2.0, 3.0];
+	const run = (hull) => {
+		const pop = createFlowPopulation({ tier: 'p100', scene: 1, hull });
+		const settings = { seed: pop.seed, hull: pop.hull };
+		const rec = createCellRecord();
+		const counts = bands.slice(1).map(() => ({ all: 0, overhead: 0 }));
+		let inside = 0;
+		for (let k = 0; k < samples; k++) {
+			const G = k * 37.3;
+			for (const g of pop.groups) {
+				if (g.kind !== 'red') continue;
+				for (let i = 0; i < g.count; i++) {
+					cellAt(g, i, G, settings, rec, null);
+					if (rec.ui <= 0.01) continue;
+					const dx = rec.pos[0] - eye[0];
+					const dy = rec.pos[1] - eye[1];
+					const dz = rec.pos[2] - eye[2];
+					const d = Math.hypot(dx, dy, dz);
+					if (d < bands[0]) {
+						inside++;
+						continue;
+					}
+					const b = bands.findIndex((v, n) => n > 0 && d < v) - 1;
+					if (b < 0) continue;
+					counts[b].all++;
+					if (Math.asin(dy / d) > deg(30)) counts[b].overhead++;
+				}
+			}
+		}
+		return {
+			hull: pop.hull,
+			insideKeepOut: +(inside / samples).toFixed(2),
+			perFrame: counts.map((c, n) => ({
+				band: `${bands[n]}-${bands[n + 1]} m`,
+				cells: +(c.all / samples).toFixed(2),
+				above30deg: +(c.overhead / samples).toFixed(2),
+				angularDiameterDeg: +(
+					2 *
+					Math.atan(SIZES.rbcDiameter / 2 / bands[n]) *
+					(180 / Math.PI)
+				).toFixed(1),
+			})),
+		};
+	};
+	return { samples, ridgeOn: run(true), ridgeOff: run(false) };
+}
+
+/**
+ * Dev overlay of the view `shell`: the outlines of the UI zones the shell
+ * keeps free (bio/shell.js, bio review B-4), drawn on the UI shell (1.25 m
+ * round E) as cyan lines, both sides for the mirrored zones.
+ */
+function buildZoneOutlines(eye) {
+	const group = new THREE.Group();
+	group.name = 'Dev_ShellUiZones';
+	const material = new THREE.LineBasicMaterial({
+		color: PALETTE.uiCyan,
+		toneMapped: false,
+		fog: false,
+		depthTest: false,
+	});
+	for (const key of ['P_CAPTION', 'S', 'M', 'L', 'F', 'C', 'C_TEACHER']) {
+		const z = ZONES[key];
+		const sides = z.mirror ? [1, -1] : [1];
+		for (const side of sides) {
+			const y0 = side > 0 ? z.yaw[0] : -z.yaw[1];
+			const y1 = side > 0 ? z.yaw[1] : -z.yaw[0];
+			const pts = [];
+			const n = 24;
+			for (let i = 0; i <= n; i++) pts.push([y0 + ((y1 - y0) * i) / n, z.elev[0]]);
+			for (let i = 0; i <= n; i++) pts.push([y1, z.elev[0] + ((z.elev[1] - z.elev[0]) * i) / n]);
+			for (let i = 0; i <= n; i++) pts.push([y1 - ((y1 - y0) * i) / n, z.elev[1]]);
+			for (let i = 0; i <= n; i++) pts.push([y0, z.elev[1] - ((z.elev[1] - z.elev[0]) * i) / n]);
+			const geometry = new THREE.BufferGeometry().setFromPoints(
+				pts.map(([yw, el]) => dirFrom(yw, el).multiplyScalar(1.25).add(eye)),
+			);
+			const line = new THREE.Line(geometry, material);
+			line.renderOrder = 999;
+			group.add(line);
+		}
+	}
+	return group;
+}
+
 /** Triangles and draws of the visible meshes under `root` (per eye). */
 function countVisible(root) {
 	let triangles = 0;
@@ -397,7 +502,10 @@ export function startDevScene(globals, frameHooks, options) {
 	const started = performance.now();
 	const { scene, camera, renderer } = globals;
 	const params = options.params || {};
-	const query = params.query || {};
+	const query = Object.assign({}, params.query || {});
+	// `look=` is an alias of `view=`: tools/shot.sh also gives `view` to the
+	// desktop camera presets (debug-views.js), which then report an error.
+	if (query.look && !query.view) query.view = query.look;
 	const view = VIEWS.includes(query.view) ? query.view : 'lineup';
 	let tierName = 'p100';
 	if (query.tier && SCENE1_TIERS[query.tier]) tierName = query.tier;
@@ -443,6 +551,20 @@ export function startDevScene(globals, frameHooks, options) {
 	const pops = createScene1Populations({ tier: tierName, textures });
 	placeStaticPopulation(pops, eye, wallY);
 	root.add(pops.group);
+
+	const marks = createCellMarks([
+		pops.meshes.plateletDetailed,
+		pops.meshes.plateletSimple,
+	]);
+
+	// The real lanes (src/sim) with their own marks, time stopped.
+	const flow = createScene1Flow({ tier: tierName });
+	flow.clock.setRunning(false);
+	const flowPlatelets = flow.meshes.filter(
+		(m) => m.userData.flow && m.userData.flow.kind === 'platelet',
+	);
+	const flowMarks = createCellMarks(flowPlatelets);
+	root.add(flow.group);
 
 	const lineup = buildLineup(eye, textures);
 	root.add(lineup.group);
@@ -508,21 +630,38 @@ export function startDevScene(globals, frameHooks, options) {
 		lineup: lineup.group,
 		shell: shell.group,
 		picture: pictureGroup,
+		flow: flow.group,
+		zones: buildZoneOutlines(eye),
 	};
+	root.add(parts.zones);
 	const VIEW_PARTS = {
 		lineup: ['wall', 'lineup'],
 		wall: ['wall', 'populations'],
-		shell: ['shell'],
+		shell: ['shell', 'zones'],
 		picture: ['wall', 'populations', 'picture'],
+		marks: ['wall', 'populations'],
+		flow: ['wall', 'flow'],
+	};
+	const highlight = (amount, list) => {
+		for (const m of list) setCellHighlight(m.material, amount);
 	};
 	const showView = (name) => {
 		for (const [part, object] of Object.entries(parts))
 			object.visible = VIEW_PARTS[name].includes(part);
+		highlight(name === 'marks' ? 1 : 0, [
+			pops.meshes.plateletDetailed,
+			pops.meshes.plateletSimple,
+		]);
+		highlight(name === 'flow' && query.marks ? 1 : 0, flowPlatelets);
 	};
 
 	// Compile every view now: nothing compiles in the session.
 	for (const object of Object.values(parts)) object.visible = true;
+	marks.setAmount(1);
+	flowMarks.setAmount(1);
 	renderer.compile(scene, camera);
+	marks.setAmount(0);
+	flowMarks.setAmount(0);
 	const perView = {};
 	for (const name of VIEWS) {
 		showView(name);
@@ -537,8 +676,9 @@ export function startDevScene(globals, frameHooks, options) {
 
 	// Per frame: only the head position for the near dissolve (UI-07).
 	const head = BIO_SHARED.uHeadPos.value;
-	frameHooks.push(() => {
+	frameHooks.push((delta) => {
 		camera.getWorldPosition(head);
+		if (flow.group.visible) flow.update(delta || 0, head);
 		for (let r = 0; r < raySpaces.length; r++) {
 			const children = raySpaces[r].children;
 			for (let i = 0; i < children.length; i++) children[i].visible = false;
@@ -587,6 +727,7 @@ export function startDevScene(globals, frameHooks, options) {
 			mib: +(picture.bytesResidentIfTexture / 1048576).toFixed(2),
 		});
 	const fullCount = pops.meshes.rbcFull.count;
+	const nearCells = query.near ? probeNearCells() : null;
 	const buildMs = Math.round(performance.now() - started);
 	return {
 		ready: Promise.resolve(true),
@@ -617,6 +758,8 @@ export function startDevScene(globals, frameHooks, options) {
 			hazePatch: installedHaze
 				? 'installed by this scene (bio/haze.js proposal)'
 				: 'already installed',
+			nearCells,
+			marks: { static: marks.stats, flow: flowMarks.stats },
 			buildMs,
 			notes,
 		}),

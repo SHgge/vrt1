@@ -28,6 +28,7 @@ import * as THREE from 'three';
 import { PALETTE, linearColor } from './palette.js';
 import { proxyReach, proxySpheres } from './shell-layout.js';
 import { BIO_SHARED } from './lighting.js';
+import { ZONES } from '../core/layout.js';
 import { createCellMaterial } from './cell-material.js';
 import { createCellMesh } from './cells.js';
 import { hiddenByCockpit } from '../core/cockpit-volume.js';
@@ -40,7 +41,65 @@ const FRONT_FULL = 310;
 const SHELL_REDDEN = [0.78, 0.9, 0.92];
 /** Near dissolve of the still shell: only inside 0.5 m of the head. */
 const SHELL_NEAR_FADE = [0.5, 0.35];
-const BACKDROP_RADIUS = 1.22;
+/** Behind the UI plates (shell 1.25 m; a flat 42-degree plate's corners
+ *  reach 1.34 m), so the backdrop never covers a panel, the strip, the bar
+ *  or the monitor (bio review B-4). */
+const BACKDROP_RADIUS = 1.45;
+
+/**
+ * UI zones whose sight cone the shell must leave free during the S1-07
+ * hold (bio review B-4: the caption S1-07.cap.2, the label strip, the
+ * control bar, the monitor, the slots and the flank). Every zone of
+ * src/core/layout.js except the world window W, the wall target WT and the
+ * two panel places that lie over the world window (P_FULL, P_UPPER: no
+ * full panel and no upper caption stand during the hold). Mirrored zones
+ * on BOTH sides (the writing hand is chosen at run time).
+ */
+const SHELL_UI_ZONES = ['P_CAPTION', 'S', 'M', 'L', 'F', 'C', 'C_TEACHER'];
+/** A row is not drawn when its centre is nearer to a zone than this share
+ *  of its own angular radius plus the margin (degrees). Taking the whole
+ *  radius plus the 3 degrees a head moved 0.15 m needs emptied the lower
+ *  world window (A-17 from E 0.58); with these values a cell at the edge
+ *  may still lap about a degree over a plate's padding, which the draw
+ *  order of the UI (plates over the shell during the hold) covers. */
+const SHELL_UI_REACH_SHARE = 0.5;
+const SHELL_UI_MARGIN_DEG = 1.5;
+const RAD = 180 / Math.PI;
+
+/** Angular rectangles (degrees) of the zones the shell keeps free. */
+function shellUiRects() {
+	const rects = [];
+	for (const key of SHELL_UI_ZONES) {
+		const z = ZONES[key];
+		rects.push({ key, yaw: z.yaw, elev: z.elev });
+		if (z.mirror) rects.push({ key, yaw: [-z.yaw[1], -z.yaw[0]], elev: z.elev });
+	}
+	return rects;
+}
+
+/**
+ * Is a shell row (centre p relative to E, bounding reach r) seen inside a
+ * UI zone's sight cone from E (with the margin)? Returns the zone key or
+ * null. Every shell cell is nearer than the plates (0.75-1.25 m), so any
+ * cell in the cone would stand between the eye and the plate.
+ */
+export function hiddenByUi(p, reach, rects = shellUiRects()) {
+	const h = Math.hypot(p[0], p[2]);
+	const d = Math.hypot(h, p[1]);
+	if (d < 1e-6) return null;
+	const yaw = Math.atan2(p[0], -p[2]) * RAD;
+	const elev = Math.atan2(p[1], h) * RAD;
+	const ang =
+		SHELL_UI_REACH_SHARE * Math.asin(Math.min(1, reach / d)) * RAD +
+		SHELL_UI_MARGIN_DEG;
+	const c = Math.cos(elev / RAD);
+	for (const r of rects) {
+		const dy = Math.max(0, r.yaw[0] - yaw, yaw - r.yaw[1]) * c;
+		const de = Math.max(0, r.elev[0] - elev, elev - r.elev[1]);
+		if (Math.hypot(dy, de) < ang) return r.key;
+	}
+	return null;
+}
 
 /** The placement table: rows by kind (generator order: rbc, platelet, leuko). */
 function tableRows() {
@@ -54,13 +113,16 @@ function tableRows() {
 	// Rows inside the cockpit (tub below the sill line, the deck wells beside
 	// the seat, touching the rim) are not drawn in the world: the cockpit
 	// stands there (src/core/cockpit-volume.js).
-	for (const r of rows)
-		r.hidden = hiddenByCockpit(
-			r.p[0],
-			r.p[1],
-			r.p[2],
-			proxyReach(r.kind, r.index),
-		);
+	// Rows in the sight cone of a UI zone are not drawn in the world
+	// either (bio review B-4): the caption, strip, bar and monitor stay
+	// readable during the hold. The boot picture has neither, so it draws
+	// every row (`setCockpitCut(false)`).
+	const rects = shellUiRects();
+	for (const r of rows) {
+		const reach = proxyReach(r.kind, r.index);
+		r.hidden = hiddenByCockpit(r.p[0], r.p[1], r.p[2], reach);
+		if (!r.hidden && hiddenByUi(r.p, reach, rects)) r.hidden = 'ui';
+	}
 	return rows;
 }
 

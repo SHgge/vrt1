@@ -26,7 +26,7 @@ import { PALETTE, linearColor } from './palette.js';
 
 export const HAZE = Object.freeze({
 	/** Fog starts (hyp.; L-4). */
-	near: 5,
+	near: 3,
 	/** Fog complete; shared with S1 B.3 (birth and removal of cells). */
 	far: 20,
 	/** Thin near tint. */
@@ -34,7 +34,7 @@ export const HAZE = Object.freeze({
 	/** Far tint (THREE.Fog colour). */
 	farColor: PALETTE.bloodHaze,
 	/** The tint is fully Blood Haze at this share of the fog range (hyp.). */
-	tintReach: 0.6,
+	tintReach: 0.75,
 	/** Reddening strength per material family (B.2; hyp., L-4). */
 	strength: { rbc: 1.6, platelet: 1.4, leuko: 1.4, wall: 1.0 },
 });

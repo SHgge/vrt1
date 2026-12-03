@@ -125,7 +125,9 @@ ${BIO_LIGHT_PARS}
 uniform vec3 uThin;
 uniform vec3 uThick;
 uniform float uThickK;
-uniform float uWrap;
+uniform vec3 uWrap;
+uniform float uSat;
+uniform vec3 uDeepTint;
 uniform float uBack;
 uniform float uRim;
 uniform vec3 uRimColor;
@@ -145,6 +147,7 @@ varying float vFade;
 	uniform sampler2D uRuffle;
 	uniform float uRuffleScale;
 	uniform float uRuffleDepth;
+	uniform float uCavity;
 	varying vec3 vObjPos;
 	varying vec3 vObjNormal;
 	varying vec3 vObjToWorld0;
@@ -183,9 +186,14 @@ void main() {
 		w = w * w * w;
 		w /= ( w.x + w.y + w.z );
 		vec3 p = vObjPos * uRuffleScale;
-		vec2 gx = texture2D( uRuffle, p.yz ).rg * 2.0 - 1.0;
-		vec2 gy = texture2D( uRuffle, p.zx ).rg * 2.0 - 1.0;
-		vec2 gz = texture2D( uRuffle, p.xy ).rg * 2.0 - 1.0;
+		vec3 tx = texture2D( uRuffle, p.yz ).rgb;
+		vec3 ty = texture2D( uRuffle, p.zx ).rgb;
+		vec3 tz = texture2D( uRuffle, p.xy ).rgb;
+		vec2 gx = tx.rg * 2.0 - 1.0;
+		vec2 gy = ty.rg * 2.0 - 1.0;
+		vec2 gz = tz.rg * 2.0 - 1.0;
+		// Blue: how deep this point lies in a fold (baked cavity, 0-1).
+		float cavity = w.x * tx.b + w.y * ty.b + w.z * tz.b;
 		vec3 grad = w.x * vec3( 0.0, gx.x, gx.y ) + w.y * vec3( gy.y, 0.0, gy.x ) + w.z * vec3( gz.x, gz.y, 0.0 );
 		// Sign chosen on the line-up capture: projections read raised.
 		vec3 nObj = normalize( normalize( vObjNormal ) + uRuffleDepth * grad );
@@ -206,10 +214,19 @@ void main() {
 	float tr = clamp( exp( - uThickK * ( path - 0.55 ) ), 0.0, 1.0 );
 	vec3 albedo = mix( uThick, uThin, tr );
 	albedo *= 1.0 + uJitterAmount * vJitter;
+	float occl = 1.0;
+	#ifdef BIO_LEUKO
+		// Folds: deeper is darker and sees less of the fill.
+		albedo *= 1.0 - uCavity * cavity;
+		occl = 1.0 - 0.6 * cavity;
+	#endif
 
-	// Lamp with wrap diffuse; hemisphere fill (ground = wall, sky = stream).
+	// Lamp with wrap diffuse, wider in red than in blue: light that enters
+	// a cell comes out redder on its shadow side (the cheap stand-in for
+	// scattering under the surface, R3 CL-22). Hemisphere fill (ground =
+	// wall, sky = stream).
 	float ndl = dot( N, uLampDir );
-	float wrap = max( ( ndl + uWrap ) / ( 1.0 + uWrap ), 0.0 );
+	vec3 wrap = max( ( vec3( ndl ) + uWrap ) / ( 1.0 + uWrap ), 0.0 );
 	float up = dot( N, uUpDir );
 	vec3 fill = mix( uSkyColor, uGroundColor, 0.5 - 0.5 * up );
 	// Back-light: thin parts let light through (lamp from behind; the pale
@@ -220,7 +237,12 @@ void main() {
 	float fres = 1.0 - ndv;
 	float rim = fres * fres * fres;
 
-	vec3 colour = albedo * ( uLampColor * wrap + fill + back ) + uRim * rim * ( fill + 0.25 * uLampColor ) * albedo;
+	// Light that only reaches the eye after scattering inside the cell
+	// (fill, back-light) has crossed more of it and is deeper in colour
+	// than the lit surface: a red cell's shadow side reads rose, never
+	// grey-brown (uDeepTint, per kind).
+	vec3 deep = albedo * mix( vec3( 1.0 ), uDeepTint, uSat );
+	vec3 colour = albedo * uLampColor * wrap + deep * ( fill * occl + back ) + uRim * rim * ( fill + 0.25 * uLampColor ) * deep;
 	colour += uRimColor * fres * fres;
 
 	// Depth reddening (B.2 / E.3): cells move towards a red with distance
@@ -242,8 +264,10 @@ const LOOK = {
 		thin: PALETTE.rbcThin,
 		thick: PALETTE.rbcThick,
 		thickK: 1.3,
-		wrap: 0.5,
-		back: 0.45,
+		wrap: [0.75, 0.5, 0.4],
+		deep: [0.95, 0.42, 0.4],
+		sat: 0.8,
+		back: 0.6,
 		rim: 0.35,
 		jitter: 0.05,
 	},
@@ -251,7 +275,9 @@ const LOOK = {
 		thin: PALETTE.plateletGrey,
 		thick: PALETTE.plateletGrey,
 		thickK: 0.0,
-		wrap: 0.45,
+		wrap: [0.5, 0.45, 0.42],
+		deep: [0.85, 0.84, 0.82],
+		sat: 0.3,
 		back: 0.0,
 		rim: 0.4,
 		jitter: 0.05,
@@ -259,11 +285,14 @@ const LOOK = {
 	leuko: {
 		thin: PALETTE.leukoPearl,
 		thick: PALETTE.leukoPearl,
-		gain: 0.88,
+		gain: 0.84,
 		thickK: 0.0,
-		wrap: 0.5,
+		wrap: [0.6, 0.55, 0.5],
+		deep: [0.9, 0.87, 0.83],
+		sat: 0.35,
+		cavity: 0.4,
 		back: 0.0,
-		rim: 0.3,
+		rim: 0.45,
 		jitter: 0.03,
 	},
 };
@@ -300,7 +329,9 @@ export function createCellMaterial(options) {
 			uThin: { value: litAlbedo(look.thin).multiplyScalar(look.gain || 1) },
 			uThick: { value: litAlbedo(look.thick).multiplyScalar(look.gain || 1) },
 			uThickK: { value: look.thickK },
-			uWrap: { value: look.wrap },
+			uWrap: { value: new THREE.Vector3(...look.wrap) },
+			uSat: { value: look.sat },
+			uDeepTint: { value: new THREE.Vector3(...look.deep) },
 			uBack: { value: look.back },
 			uRim: { value: look.rim },
 			uRimColor: { value: new THREE.Color(0, 0, 0) },
@@ -309,8 +340,9 @@ export function createCellMaterial(options) {
 			uRedden: { value: new THREE.Vector3(...redden) },
 			uNearFade: { value: new THREE.Vector2(fade[0], fade[1]) },
 			uHazeStrength: { value: HAZE.strength[kind] },
-			uRuffleScale: { value: 6.5 },
-			uRuffleDepth: { value: 1.3 },
+			uRuffleScale: { value: 5.0 },
+			uRuffleDepth: { value: 1.0 },
+			uCavity: { value: look.cavity || 0 },
 		},
 	]);
 	// Shared rig and head position: by reference, not cloned.
@@ -334,9 +366,17 @@ export function createCellMaterial(options) {
 /**
  * Highlight a whole population (ART D.0 item 7a): the silhouette brightens
  * in UI Cyan; 0 extra draws, no recompile. `amount` 0 switches it off.
+ * Where `createCellMarks` (marks.js) gave the mesh its find-marks, they
+ * follow the same amount (D.0 item 7b; S1-06).
  */
 export function setCellHighlight(material, amount) {
 	material.uniforms.uRimColor.value
 		.copy(linearColor(PALETTE.uiCyan))
 		.multiplyScalar(amount);
+	// The find-marks of marks.js, if this material's mesh has them.
+	const marks = material.userData.bioMarkAmount;
+	if (marks) {
+		marks.value = amount;
+		if (marks.onChange) marks.onChange(amount);
+	}
 }

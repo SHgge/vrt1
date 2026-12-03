@@ -131,10 +131,14 @@ export function createPavingTexture(size = 1024, seed = 5) {
 			const ndx = -s1dx / stretch - s1.nx;
 			const ndy = -s1dy - s1.ny;
 			const dome =
-				0.011 * s1.dome * Math.exp(-((ndx / s1.len) ** 2 + (ndy / 0.055) ** 2));
-			const body = 0.004 * Math.min(1, edge / 0.05);
-			const seamMask = Math.exp(-((edge / 0.007) ** 2));
-			const ridge = 0.001 * seamMask;
+				0.012 * s1.dome * Math.exp(-((ndx / s1.len) ** 2 + (ndy / 0.06) ** 2));
+			// A pillow, not a tile: the cell rises gently from its border over
+			// its whole width (very flat at the edges, F-035), so the border
+			// reads as a soft furrow with a fine raised seam in it, not grout.
+			const e = Math.min(1, edge / 0.11);
+			const body = 0.0065 * e * e * (3 - 2 * e);
+			const seamMask = Math.exp(-((edge / 0.0045) ** 2));
+			const ridge = 0.0011 * seamMask;
 			const k = py * size + px;
 			height[k] = dome + body + ridge;
 			aChan[k] = s1.jitter * 0.75 * (1 - seamMask) + seamMask;
@@ -252,6 +256,7 @@ uniform float uWrap;
 uniform float uSpec;
 uniform float uGloss;
 uniform float uGain;
+uniform float uSheen;
 varying vec2 vUv;
 varying vec2 vGrainUv;
 varying vec3 vWorldPos;
@@ -270,9 +275,12 @@ void main() {
 	vec3 N = normalize( Ng - slope.x * T - slope.y * B );
 	vec3 V = normalize( cameraPosition - vWorldPos );
 
-	// Wall Milk on the cells, Wall Shade in the seams and round the bumps.
-	vec3 albedo = mix( uMilk, uShade, clamp( seam * 0.35 + ( 0.2 - h ) * 0.4, 0.0, 1.0 ) );
-	albedo *= uGain * ( 1.0 + ( cellJitter - 0.5 ) * 0.08 + ( grain - 0.5 ) * 0.07 );
+	// Wall Milk on the cells; a little Wall Shade low in the furrows at the
+	// borders (a soft shading, not a dark grout line); the raised seam in
+	// the furrow catches light by its own normal.
+	float furrow = 1.0 - smoothstep( 0.05, 0.3, h );
+	vec3 albedo = mix( uMilk, uShade, clamp( furrow * 0.18 + seam * 0.05, 0.0, 1.0 ) );
+	albedo *= uGain * ( 1.0 + ( cellJitter - 0.5 ) * 0.1 + ( grain - 0.5 ) * 0.06 );
 
 	float ndl = dot( N, uLampDir );
 	float wrap = max( ( ndl + uWrap ) / ( 1.0 + uWrap ), 0.0 );
@@ -283,7 +291,13 @@ void main() {
 	float wet = ( 0.55 + 0.45 * smoothstep( 0.2, 0.8, h ) ) * ( 0.75 + 0.5 * grain );
 	float spec = pow( max( dot( N, H ), 0.0 ), uGloss ) * uSpec * wet * step( 0.0, ndl );
 
-	vec3 colour = albedo * ( uLampColor * wrap + fill ) + uLampColor * spec;
+	// Wet sheen: a thin film of plasma over the cells reflects the lit
+	// stream at grazing angles; the relief breaks it into glints on the
+	// cell domes, flat in the furrows (Schlick, water F0 0.02).
+	float ndv = clamp( dot( N, V ), 0.0, 1.0 );
+	float fres = 0.02 + 0.98 * pow( 1.0 - ndv, 5.0 );
+	float sheen = uSheen * fres * wet * smoothstep( 0.1, 0.6, h );
+	vec3 colour = albedo * ( uLampColor * wrap + fill ) + uLampColor * spec + ( uLampColor * 0.35 + fill ) * sheen;
 	gl_FragColor = vec4( colour, 1.0 );
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
@@ -303,11 +317,12 @@ export function createWallMaterial(paving, grain) {
 			uFlowDir: { value: new THREE.Vector3(1, 0, 0) },
 			uRelief: { value: 2.2 },
 			uWrap: { value: 0.35 },
-			uSpec: { value: 0.3 },
-			uGloss: { value: 22 },
+			uSpec: { value: 0.35 },
+			uGloss: { value: 14 },
+			uSheen: { value: 0.55 },
 			// The lamp grazes the floor wall: a wall-only gain back-solves its
 			// lit side to Wall Milk (ART B.3; L-5, L-12 decide the level).
-			uGain: { value: 1.3 },
+			uGain: { value: 1.24 },
 			uPaveRepeat: { value: PAVE_REPEAT_M },
 			uGrainRepeat: { value: GRAIN_REPEAT_M },
 			uHazeStrength: { value: HAZE.strength.wall },
