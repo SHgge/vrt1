@@ -92,6 +92,13 @@ export function createPlayerRig(scene, camera) {
 export function setupControllers({ renderer, player }) {
 	const factory = new XRControllerModelFactory();
 	factory.setPath(XR_PROFILES_PATH);
+	// The controllers belong to the rest frame: never fogged, so the world
+	// fade and the calm glass do not mix them away (ART_BIBLE B.2, UI-20).
+	// The warm-up (src/render/warmup.js) clears the flag on the cached
+	// models BEFORE it compiles them; this hook only catches a model that
+	// was not warmed (it changes nothing on a warmed one, so no program is
+	// compiled in the session, PERF_BUDGET E.3).
+	factory.onLoad = (scene) => unfogModel(scene);
 	const controllers = { left: null, right: null };
 
 	for (let i = 0; i < 2; i++) {
@@ -132,6 +139,18 @@ export function setupControllers({ renderer, player }) {
 		});
 	}
 	return controllers;
+}
+
+/** `fog = false` on every material of a loaded controller model. */
+export function unfogModel(root) {
+	root.traverse((object) => {
+		const list = Array.isArray(object.material) ? object.material : object.material ? [object.material] : [];
+		for (const m of list) {
+			if (m.fog === false) continue;
+			m.fog = false;
+			m.needsUpdate = true;
+		}
+	});
 }
 
 /** Call once per frame before the lesson reads any button. */

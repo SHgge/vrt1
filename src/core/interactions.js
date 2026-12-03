@@ -171,6 +171,7 @@ function isEnabled(target) {
 function makeRayMaterial() {
 	return new THREE.ShaderMaterial({
 		name: 'UI_RayMaterial',
+		fog: false,
 		transparent: true,
 		depthTest: true,
 		depthWrite: false,
@@ -401,7 +402,7 @@ export class InteractionSystem {
 		controller.add(ray);
 		const cursor = new THREE.Mesh(
 			new THREE.CircleGeometry(Math.tan((CURSOR_DEG * DEG) / 2), 20),
-			new THREE.MeshBasicMaterial({ color: 0xf2efe6, toneMapped: false }),
+			new THREE.MeshBasicMaterial({ color: 0xf2efe6, toneMapped: false, fog: false }),
 		);
 		cursor.name = `Pointer_Cursor_${i}`;
 		cursor.visible = false;

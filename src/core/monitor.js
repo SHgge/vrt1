@@ -73,9 +73,14 @@ function outline(w, h, x, y, z) {
 	];
 }
 
-/** Dashed outline: dash and gap >= 0.5 degree (UI-80). */
+/**
+ * Dashed outline: dash and gap >= 0.5 degree (UI-80). Each side is split
+ * into an ODD number of equal slots (dash, gap, ..., dash) no shorter than
+ * 0.55 degree, so both ends of a side carry a whole dash and no sliver is
+ * left over (QA m-10: the last dash was cut to the remainder, 0.007 deg).
+ */
 function dashedOutline(w, h, x, y, z) {
-	const dash = spanMetres(0.55, SHELL_RADIUS);
+	const minDash = spanMetres(0.55, SHELL_RADIUS);
 	const parts = [];
 	for (const [len, horiz, cx, cy] of [
 		[w, true, x, y + h / 2 - LINE / 2],
@@ -83,10 +88,13 @@ function dashedOutline(w, h, x, y, z) {
 		[h, false, x - w / 2 + LINE / 2, y],
 		[h, false, x + w / 2 - LINE / 2, y],
 	]) {
-		for (let t = -len / 2; t < len / 2; t += 2 * dash) {
-			const l = Math.min(dash, len / 2 - t);
-			const c = t + l / 2;
-			parts.push(horiz ? bar(l, LINE, cx + c, cy, z) : bar(LINE, l, cx, cy + c, z));
+		let n = Math.floor(len / minDash);
+		if (n % 2 === 0) n -= 1;
+		n = Math.max(1, n);
+		const slot = len / n;
+		for (let i = 0; i < n; i += 2) {
+			const c = -len / 2 + slot * (i + 0.5);
+			parts.push(horiz ? bar(slot, LINE, cx + c, cy, z) : bar(LINE, slot, cx, cy + c, z));
 		}
 	}
 	return parts;

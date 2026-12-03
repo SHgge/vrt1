@@ -175,23 +175,31 @@ function cheekTop(yawAbs) {
 	return top;
 }
 
+/**
+ * The rest frame is never fogged and never mixed (ART_BIBLE B.2; UI-08:
+ * the world fade leaves the cockpit; UI-20: the calm glass leaves it): the
+ * world fade and the calm glass live in the fog code, so every cockpit
+ * material carries `fog: false` (audit `rest-frame-not-mixed`).
+ */
 function makeMaterials() {
 	const graphite = new THREE.MeshStandardMaterial({
 		color: COCKPIT_COLORS.graphite,
 		roughness: 0.88,
 		metalness: 0.05,
+		fog: false,
 	});
 	graphite.name = 'Cockpit_GraphiteMaterial';
 	const steel = new THREE.MeshStandardMaterial({
 		color: COCKPIT_COLORS.steel,
 		roughness: 0.45,
 		metalness: 0.35,
+		fog: false,
 	});
 	steel.name = 'Cockpit_SteelMaterial';
-	const cyan = new THREE.MeshBasicMaterial({ color: COCKPIT_COLORS.cyan });
+	const cyan = new THREE.MeshBasicMaterial({ color: COCKPIT_COLORS.cyan, fog: false });
 	cyan.name = 'Cockpit_CyanMaterial';
 	cyan.toneMapped = false;
-	const lamp = new THREE.MeshBasicMaterial({ color: 0xf2efe6 });
+	const lamp = new THREE.MeshBasicMaterial({ color: 0xf2efe6, fog: false });
 	lamp.name = 'Cockpit_LampMaterial';
 	return { graphite, steel, cyan, lamp };
 }

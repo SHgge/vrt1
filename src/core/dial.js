@@ -163,7 +163,7 @@ export function createMagDial({
 	placeOnShell(group, c.yaw, c.elev, SHELL_RADIUS);
 	group.add(plate.mesh);
 
-	const cyan = new THREE.MeshBasicMaterial({ color: 0x62d6e8, toneMapped: false });
+	const cyan = new THREE.MeshBasicMaterial({ color: 0x62d6e8, toneMapped: false, fog: false });
 	cyan.name = `${name}_MarkMaterial`;
 	// Pointer: a bar from the centre to the mark radius, 4 mm wide
 	// (UI-80: >= 0.15 degree = 3.3 mm at 1.25 m).
