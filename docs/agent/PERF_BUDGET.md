@@ -1,26 +1,36 @@
 # PERF BUDGET (owner: quest-render-engineer)
 
 Status: DRAFT for GATE 1 - written 2026-12-03 14:33 +0800; every figure is a hypothesis until the device reports named beside it.
-Status of this file: ALL PARTS WRITTEN (A-H, open points, measurements log). Revised 2026-12-03 14:54 +0800 after the science review
-(platelet count AB-01, fixed true-density step SH-01), the completed flow note and the sound list (new part E.7). No headset value in it is measured.
+Status of this file: ALL PARTS WRITTEN (A-H, open points, measurements log). Revised 2026-12-03 14:54 +0800 after the
+science review (AB-01, SH-01), the completed flow note and the sound list (part E.7). Revised 2026-12-03 15:46 +0800: first headset
+results M1 and M2 entered (part G.0, measurements log) [part A of this revision DONE]; UI_RULES J.6 and ART 8e2c0c6
+requests [part B of this revision DONE 2026-12-03 15:50 +0800].
 
-NOTHING in this file has been measured on a headset. The read-out tools exist (`?xrinfo=1`, `?fps=1`,
-`bash tools/device-report.sh`, task T-003) but no report from a Quest 3S exists yet. Every number below is therefore one of
-three things, and says which: ARITHMETIC (derived from other numbers here, working shown), HYPOTHESIS (a starting value
-with the run that confirms or replaces it), or SHELL (counted on the Mac in headless Chrome on the Phase 0 shell: a count,
-never a speed). When a device report arrives, the numbers are recomputed with the formulas of part G, not re-argued.
+FIRST HEADSET RESULTS EXIST, AND THEY ARE SMALL. On 2026-12-03 15:29-15:34 +0800 the owner ran M1 (`?xrinfo=1`) and M2
+(`?fps=1`) on the headset (part G.0). They settle the device's PROPERTIES (eye buffer, frame rates, MSAA path, precision,
+extensions, the JS heap limit) and the frame and CPU time of the Phase 0 SHELL (6-24 k triangles, 22-56 draws per
+frame). They settle NO budget number of a lesson scene: every triangle tier, draw limit, texture ceiling, fill figure,
+shader cost and the behaviour over a 25-minute lesson below is still a HYPOTHESIS, and only the sweep (M4) settles the
+tier. Every number below is one of four things, and says which: MEASURED (read on the headset from a named field of a
+named report file in `.claude/state/device-reports-headset/`), ARITHMETIC (derived from other numbers here, working
+shown), HYPOTHESIS (a starting value with the run that confirms or replaces it), or SHELL (counted on the Mac in headless
+Chrome on the Phase 0 shell: a count, never a speed). When a device report arrives, the numbers are recomputed with the
+formulas of part G, not re-argued.
 
 Target device: Meta Quest 3S, Quest Browser, immersive-vr, three.js r165 `WebGLRenderer` (WebGL2). Goal 90 fps
-(11.11 ms per frame); floor 72 fps (13.89 ms).
+(11.11 ms per frame); floor 72 fps (13.89 ms). The report cannot name the model: the browser calls itself "Quest 3"
+(`page.userAgent`) and the GPU string is the same on both models (`webgl.unmaskedRenderer` "Adreno (TM) 740"); the eye
+buffer read (1680 x 1760) is the one R3 predicted for the 3S.
 
 Sources: R3 = `docs/research/R3-realtime-techniques-quest.md` (fact-checked; `CL-xx`, `rec n`, `E-R3-xx` are its claim,
 recommendation and experiment ids). R3's own review notes list what a render engineer must treat as hypothesis: this file
 does. R4 = comfort and text rules; R7 = delivery; S1 = `docs/research/S1-kinematic-flow-model.md` (complete draft, parts
 A-J, committed in 2699670 and under revision after the science review; it supersedes the art bible's thinning figures);
 BIO = `docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md` (science review; AB-01 and SH-01 are its finding ids); SND =
-`docs/audio/SOUND_LIST.md` (part D is its cost part); ART = `docs/art/ART_BIBLE.md` (draft); SCENES = `docs/lesson/SCENES.md` (draft).
-Report field names (`timing.xrFrameTime.p95Ms`, `msaa.path`, ...) are the JSON paths written by `src/dev/xr-info.js`
-(kind `xrinfo`) and `src/dev/fps-hud.js` (kind `fps`).
+`docs/audio/SOUND_LIST.md` (part D is its cost part); UI = `docs/agent/UI_RULES.md` (revised 380bd76); ART =
+`docs/art/ART_BIBLE.md` (revised 8e2c0c6); SCENES = `docs/lesson/SCENES.md` (draft); DC = `docs/agent/DEVICE_CHECKS.md`
+("Results log"). Report field names (`timing.xrFrameTime.p95Ms`, `msaa.path`, ...) are the JSON paths written by
+`src/dev/xr-info.js` (kind `xrinfo`) and `src/dev/fps-hud.js` (kind `fps`), schema 2.
 
 ## A. Units (stated once, used everywhere)
 
@@ -56,16 +66,16 @@ file therefore defines three population tiers with three ceilings (part D.1) and
 
 | Item | Share of P | 90 Hz (P = 11.11 ms) | 72 Hz (P = 13.89 ms) | Hypothesis source | Measured by |
 |---|---|---|---|---|---|
-| CPU, main thread, from the start of the animation-frame callback to the return of `renderer.render`, p95: target | 0.36 | 4.0 ms | 5.0 ms | agent brief; R3 Q3 3c (Meta: logic over 2 ms deserves optimisation) | `cpu.p95Ms` of the sweep report (part G.3); not in today's reports |
+| CPU, main thread, from the start of the animation-frame callback to the return of `renderer.render`, p95: target | 0.36 | 4.0 ms | 5.0 ms | agent brief; R3 Q3 3c (Meta: logic over 2 ms deserves optimisation) | `cpu.p95Ms` (in the `fps` reports since schema 2, and in the sweep). MEASURED, SHELL only: mean 1.28-1.43 ms, p95 1.7-2.1 ms at 22-36 draws per frame (M2; B.5) |
 | - simulation: travel variable, hero instances, captures (S1) | 0.09 | 1.0 | 1.25 | R3 Appendix A (opinion) | in-page timers around `updateSim` (to be added with the scenes) |
 | - lesson logic and UI (step machine; no canvas redraw in steady state) | 0.045 | 0.5 | 0.6 | same | same |
 | - input and interaction (controllers, ray, picking of at most 64 candidates) | 0.045 | 0.5 | 0.65 | same | same |
 | - three.js: scene walk, sort, uniform updates, draw submission for both eyes | 0.18 | 2.0 | 2.5 | same | sweep stage group D |
 | CPU limit (above it a step is a defect even if no frame is missed) | 0.50 | 5.6 ms | 6.9 ms | this file | same |
-| GPU, total: target (15 % headroom) | 0.85 | 9.4 ms | 11.8 ms | agent brief; E-R3-02 uses the same line | OVR Metrics "App GPU time", ONLY if E-R3-01 line 12 passes; otherwise missed frames alone decide |
+| GPU, total: target (15 % headroom) | 0.85 | 9.4 ms | 11.8 ms | agent brief; E-R3-02 uses the same line | OVR Metrics "App GPU time", ONLY if E-R3-01 line 12 passes (still UNREAD: M1b). The page cannot time the GPU: `webgl.extensions.EXT_disjoint_timer_query_webgl2` false (MEASURED). So missed frames and the sweep's knee decide |
 | - binning and vertex work | 0.30 | 3.3 | 4.1 | indicative only | `ovrgpuprofiler` vertex / fragment share (needs Developer Mode, Q-37); else the A / B stages of the sweep |
 | - fragment work (fill) | 0.42 | 4.7 | 5.9 | indicative only | same |
-| - MSAA resolve, clear, tile store | 0.13 | 1.4 | 1.8 | Meta's native 0.5-1.5 ms (CL-26), valid for the in-tile path only | `msaa.path`; A / B run with `aa=0` |
+| - MSAA resolve, clear, tile store | 0.13 | 1.4 | 1.8 | Meta's native 0.5-1.5 ms (CL-26), valid for the in-tile path only; the path IS in-tile here (MEASURED, M1: `msaa.path`) | its share cannot be separated on this browser without a timer; no run planned (M7 dropped: G.1) |
 | GPU headroom | 0.15 | 1.7 ms | 2.1 ms | agent brief | - |
 
 Arithmetic: 1.0 + 0.5 + 0.5 + 2.0 = 4.0 ms; 1.25 + 0.6 + 0.65 + 2.5 = 5.0 ms; 3.3 + 4.7 + 1.4 = 9.4 ms = 0.85 x 11.11;
@@ -95,9 +105,17 @@ Calibration rule: line 2 assumes that the timestamps of an idle session sit with
 everywhere. If the shell run itself misses 1 % of its frames, stop: no budget can be derived until that is explained
 (part H, risks 4 and 5).
 
+CALIBRATION DONE (M2, MEASURED): over 160 s the shell missed 5 of 14,269 frames = 0.035 % (sum of `timing.xrFrameTime.missed`
+and `.frames` of the six `fps` reports), and `timing.xrFrameTime.p95Ms` was 11.57-11.71 ms, under 1.10 x 11.11 =
+12.22 ms. Line 2 therefore stays at 1.10 x P; no replacement. (The `callback` series, which B.2 does not use, has p95
+11.9-12.1 ms.) The shell's frame time is the period itself (mean 11.11-11.14 ms): it shows that the shell is not late,
+not how much GPU time is left.
+
 ### B.3 Choosing 90 Hz or 72 Hz (rule; no opinion needed once the reports exist)
 
-1. Rates on offer: if `session.updateTargetFrameRate` is false, or `session.supportedFrameRates` is unavailable, the rate
+1. Rates on offer (MEASURED, M1: `session.supportedFrameRates` 72 / 80 / 90 / 120; `session.frameRate` 90 without any
+   request, so 90 is the default; `session.updateTargetFrameRate` true). General rule kept for other browsers: if
+   `session.updateTargetFrameRate` is false, or `session.supportedFrameRates` is unavailable, the rate
    is `session.frameRate`, it cannot be chosen, and every millisecond in this file is rescaled by P. Otherwise the
    candidates are 90 and 72 if listed (80 is not used: nothing in the plan needs it).
 2. For each candidate rate R the sweep gives T_knee(R) = the per-frame triangle count of the last stage of group A that
@@ -123,18 +141,59 @@ not lie about. It replaces dynamic resolution, which is not available (part C).
 - Trigger: `missed / frames` > 0.02 in two consecutive windows, or > 0.10 in one window.
 - Action: one step down the run-time steps of the fallback ladder (part F).
 - When a step may be applied - the rule that prevents popping in the central view:
-  1. While the view is covered: a full fade, closed shutters (calm view, calm pauses), a scene change. Any step.
+  1. While the view is covered: a world or full fade at its complete point, the opaque glass of a calm state (UI part B),
+     a scene change. Any step.
   2. While the scene is visible: ONLY a step whose removed instances are already hidden by the haze (fog factor >= 0.85
      at their nearest point). Instance buffers are ordered near to far, so lowering `count` removes the most hazed
      instances first. At most one such step per window.
   3. Everything else waits for the next covered moment. If `missed / frames` > 0.25 for two windows, the governor makes
-     its own covered moment: one dip of the fade veil (0.3 s down, 0.3 s up), at most once per 30 s.
+     its own covered moment: one world fade (UI-08: the fog-code mix of row 15 of part C; 0.3 s out, 0.3 s in), at most
+     once per 30 s.
 - Never: a change of LOD distance, foveation, fog distance or near / mid counts in a visible scene; a step up inside a
   scene (steps up happen only at a scene start after 60 s without a trigger); a change of the frame rate except as the
   last step, under a fade, once per session.
 - Honesty: the governor writes the instance counts it leaves into the same constants the label strip reads, so
   "1 of N" always states the N that is drawn (part F).
 - Measurement runs switch the governor off (`governor=off`), so that a report describes the scene and not its rescue.
+
+### B.5 What the shell's CPU time implies for draw calls (EXTRAPOLATION from one shell scene; no limit moves on it)
+
+MEASURED (M2, six `fps` reports, field `cpu` = start of the XR frame callback to the return of `renderer.render`):
+
+| Report (`sequence`) | `render.calls` per frame | `cpu.meanMs` | `cpu.p95Ms` | `cpu.maxMs` |
+|---|---|---|---|---|
+| 1 | 22 | 1.431 | 2.1 | 3.5 |
+| 2 | 36 | 1.429 | 1.9 | 27.5 |
+| 3 | 28 | 1.308 | 1.8 | 3.8 |
+| 4 | 30 | 1.280 | 1.7 | 3.8 |
+| 5 | 30 | 1.331 | 1.7 | 3.5 |
+| 6 | 34 | 1.373 | 1.8 | 3.2 |
+
+(`render.calls` is the value in the report's last frame, not a window mean, and `page.performanceNowStepMs` is 0.1 ms,
+so single frames are quantised; the means over 778-2,699 frames are not.)
+
+What it says:
+
+1. The shell, with no lesson logic and no simulation, already takes 1.3-1.4 ms mean and 1.7-2.1 ms p95 of the 4.0 ms CPU
+   target at 90 Hz: about a third at the mean, about half at p95. What that time is made of (controller update and
+   rays, the panel's hit test, the fps sampler, two eye passes of 22-36 draws) is not separated by the report.
+2. The draw count does not show in the CPU time: 22 and 36 draws give the same mean (1.431 / 1.429 ms); a straight-line
+   fit over the six reports has a slope of about 0.00002 ms per draw, inside the scatter of about +/- 0.08 ms. So the
+   data give only an UPPER bound: 14 more draws would have shown above about 0.15 ms of scatter, hence c_draw is below
+   about 0.15 / 14 = 0.011 ms per draw (per frame, both eye passes counted). Weak: one scene, small range, windows of
+   different content.
+3. If c_draw were AT that bound, the rule of D.4 with the whole of "three.js + input" (2.0 + 0.5 = 2.5 ms at 90 Hz)
+   gives 36 + floor( ( 2.5 - 1.43 ) / 0.011 ) = 36 + 97 = 133 draws per frame: close to the hard ceiling of 140, above
+   the design target of 100. With only the three.js share (2.0 ms) it gives 36 + 51 = 87. Read: the hard ceiling is
+   not contradicted, the target of 100 is not confirmed. Neither limit moves; sweep group D (D1, D2) measures c_draw
+   with 200 and 400 extra draws, which the scatter cannot hide.
+4. The CPU p95 figure to watch is the base, not the draws: 1.7-2.1 ms before any lesson code leaves about 2 ms of
+   p95 for simulation (1.0), lesson and UI (0.5) and everything the real scenes add to input. That fits, without
+   margin to spare. Two shell items are known to cost main-thread time and are not lesson work: per-frame allocations
+   (H-11) and the in-session program compile seen in report 2 (`cpu.maxMs` 27.5 ms; E.3).
+5. Multiview: `webgl.extensions.OCULUS_multiview` and `OVR_multiview2` are present (MEASURED), but r165 cannot use them
+   (CL-12). With the draw cost this low, R3 rec 15 (stay on r165) stands; revisit only if group D shows c_draw above
+   0.02 ms.
 
 ## C. Renderer configuration
 
@@ -144,53 +203,67 @@ after GATE 1. "Verified by" names the field of the `xrinfo` report (or the deskt
 
 | # | Setting | Today | Decision | Reason (R3 id) | Cost, if anything is known | Verified by |
 |---|---|---|---|---|---|---|
-| 1 | Context `antialias` (MSAA samples) | true | true: r165 then asks for 4 samples on the projection-layer path; there is no 2x (CL-25) | Cell rims, fibrin and the wall seams are fine moving edges; alpha-to-coverage needs MSAA (CL-24) | Meta, native apps, in-tile resolve only: 0.5-1.5 ms per frame (CL-26). Not a browser figure | `msaa.inputs.contextAntialias`, `three.xrRenderTarget.samples`, `three.xrRenderTarget.effectiveSamples`, `msaa.inputs.boundFramebufferSamples` |
-| 2 | MSAA resolve path | not chosen by the page | wanted: `in-tile`. If the report says `blit`: run the A / B of part G (M7) and try the prepared remedy (note 2 below) before anything else | Which path the Quest Browser gives r165 is unread (CL-39) | Unknown for `blit`: a full-size multisampled colour and depth buffer written out and resolved every frame | `msaa.path`, `msaa.reason`, `msaa.agreesWithThreeInternals`, `layer.ignoreDepthValues`, `msaa.warningSeen`, `msaa.inputs.disabledWarningCount` |
-| 3 | `renderer.xr.setFramebufferScaleFactor` | not set (1.0) | 1.0. 1.1 only by the rule of note 3 | Must be set before the session (R3 Q1); each step costs fragments quadratically (R3 Q8) | 1.1 = x 1.21 fragments, 1.2 = x 1.44 (ARITHMETIC) | `views.list[i].viewport`, `layer.textureWidth`, `layer.textureHeight`, `three.xrRenderTarget.width / height`, `layer.nativeProjectionScaleFactor`, `layer.nativeFramebufferScaleFactor` |
-| 4 | Fixed foveation (`renderer.xr.setFoveation`) | 1.0 | 0.5 in the artery scenes (1, 2, 3); 0 in the still, text-heavy scenes (0, 4, 5) and in the calm view. Changed only under a fade or closed shutters | rec 8; text and fine moving detail sit off-axis in this lesson (R3 Q8); run-time change is allowed (CL-09) | Fragment work only. Meta's native example gains 6.5 / 11.5 / 21 % (CL-27) are not transferable. The 0-1 mapping is unpublished | `three.foveation`, `layer.fixedFoveation`; effect: sweep group C |
+| 1 | Context `antialias` (MSAA samples) | true | true: r165 then asks for 4 samples on the projection-layer path; there is no 2x (CL-25) | Cell rims, fibrin and the wall seams are fine moving edges; alpha-to-coverage needs MSAA (CL-24) | Meta, native apps, in-tile resolve only: 0.5-1.5 ms per frame (CL-26). Not a browser figure | MEASURED (M1): `three.xrRenderTarget.samples` 4, `effectiveSamples` 4, `msaa.inputs.boundFramebufferSamples` 4, `webgl.limits.MAX_SAMPLES` 4 |
+| 2 | MSAA resolve path | not chosen by the page | `in-tile`: MEASURED (M1, OculusBrowser 157): `msaa.path` in-tile, `layer.ignoreDepthValues` true, `msaa.inputs.disabledWarningCount` 0, `msaa.warningSeen` false, `msaa.agreesWithThreeInternals` true; E-R3-01 prediction 7 PASS. Nothing to do. The path depends on the BROWSER, so M1 is repeated after every browser update; the remedy of note 2 and run M7 are shelved | CL-39 settled for this browser | the in-tile resolve is the cheap kind (CL-26: 0.5-1.5 ms in native apps; not timed here) | `msaa.path`, `layer.ignoreDepthValues`, `msaa.inputs.disabledWarningCount` |
+| 3 | `renderer.xr.setFramebufferScaleFactor` | not set (1.0) | 1.0 (MEASURED: scale 1.0 = native, `layer.nativeProjectionScaleFactor` 1 and `nativeFramebufferScaleFactor` 1; layer 3360 x 1760). 1.1 only by the rule of note 3 | Must be set before the session (R3 Q1); each step costs fragments quadratically (R3 Q8) | 1.1 = x 1.21 fragments, 1.2 = x 1.44 (ARITHMETIC) | `views.list[i].viewport`, `layer.textureWidth`, `layer.textureHeight`, `three.xrRenderTarget.width / height`, `layer.nativeProjectionScaleFactor`, `layer.nativeFramebufferScaleFactor` |
+| 4 | Fixed foveation (`renderer.xr.setFoveation`) | 1.0 | 0.5 in the artery scenes (1, 2, 3); 0 in the still, text-heavy scenes (0, 4, 5) and in every calm state (UI part B: calm view, calm pauses, the menu, the teacher page, the system panels). Changed only in a frame in which a world fade or the calm glass is complete (UI-45). Never above 0.5 without a pass of DC-UI-02 at the higher value | rec 8; text and fine moving detail sit off-axis in this lesson (R3 Q8); run-time change is allowed (CL-09) | Fragment work only. Meta's native example gains 6.5 / 11.5 / 21 % (CL-27) are not transferable. The 0-1 mapping is unpublished | MEASURED (M1): the layer takes and reports the value (`three.foveation` 1, `layer.fixedFoveation` 1): the setting can be verified per stage. M1 and M2 ran at 1.0 (today's code), the CHEAPEST fragment setting: the shell baseline says nothing about 0.5 or 0. Effect: sweep group C |
 | 5 | `renderer.toneMapping` | `NoToneMapping` (0) | `CustomToneMapping` (5) from boot, with a project body in `ShaderChunk.tonemapping_pars_fragment`: identity times `toneMappingExposure` until L-12 decides the curve. Never changed at run time | CL-20, rec 14. With `NoToneMapping` r165 compiles no tone-mapping code at all, so ART's "one exposure constant per scene" would have no uniform to act on | a few instructions per fragment (inferred from the code, unmeasured) | `three.toneMapping` = 5; desktop: `renderer.info.programs.length` constant |
 | 6 | `renderer.outputColorSpace` | sRGB | sRGB | fog colour and palette are display-referred (CL-19) | none | `three.outputColorSpace`, `webgl.drawingBufferColorSpace` |
-| 7 | Shader precision | three default (`highp`) | `highp`, no override | the travel variable of the flow needs it (R3 Q3 3b; S1 C.2: 6 x 10^-5 m resolution at 592 m) | - | `webgl.threeCapabilities.precision`, `webgl.precision.vertexHighFloat`, `webgl.precision.fragmentHighFloat` |
-| 8 | Depth buffer | true (r165 default), camera near 0.05 m, far 200 m | true, 24 bit; near 0.05 m, far 60 m (the haze is complete at 20 m; the rooms of Scenes 0, 4, 5 are smaller) | r165 asks the layer for `DEPTH_COMPONENT24` when depth is on and stencil is off (`WebXRManager.js` 312-322) | - | `three.xrRenderTarget.depthBuffer`, `session.renderState.depthNear`, `session.renderState.depthFar` |
+| 7 | Shader precision | three default (`highp`) | `highp`, no override | the travel variable of the flow needs it (R3 Q3 3b; S1 C.2: 6 x 10^-5 m resolution at 592 m) | - | MEASURED (M1): `webgl.threeCapabilities.precision` highp; `vertexHighFloat` and `fragmentHighFloat` 23-bit mantissa; NOTE `fragmentMediumFloat` is 10-bit (true half precision): no fragment shader of this project declares `mediump` for positions, distances or the fog (E-R3-01 prediction 6 PASS) |
+| 8 | Depth buffer | true (r165 default), camera near 0.05 m, far 200 m | true, 24 bit; near 0.05 m, far 60 m (the haze is complete at 20 m; the rooms of Scenes 0, 4, 5 are smaller) | r165 asks the layer for `DEPTH_COMPONENT24` when depth is on and stencil is off (`WebXRManager.js` 312-322) | - | MEASURED (M1): `three.xrRenderTarget.depthBuffer` true, `stencilBuffer` false; `session.renderState.depthNear` 0.05, `depthFar` 200 (today's camera) |
 | 9 | Stencil buffer | false (r165 default) | false | no technique in ART needs it; with stencil r165 asks for `DEPTH24_STENCIL8` | - | `webgl.contextAttributes.stencil`, `three.xrRenderTarget.stencilBuffer` |
 | 10 | `logarithmicDepthBuffer` | false | false, never | r165 then writes `gl_FragDepth` in every fragment shader (`logdepthbuf_fragment`), which works against the front-to-back plan (rec 9); the depth range here does not need it | - | `webgl.threeCapabilities.logarithmicDepthBuffer` |
 | 11 | Shadow map | off | off, no light casts a shadow, ever | a shadow map is one more render-target pass every frame (rec 5); ART B.2 asks for none | - | `tools/perf.sh` assertion (`renderer.shadowMap.enabled` false, 0 casting lights) |
 | 12 | `powerPreference` | `high-performance` | keep | a hint; its effect in the Quest Browser is unknown | - | `webgl.contextAttributes.powerPreference` |
-| 13 | XR layer path | whatever r165 takes | projection layer (`XRWebGLBinding.createProjectionLayer`); no quad, cylinder or media layers in the first build | r165 takes it when `session.renderState.layers` is defined (R3 Q1); r165 has no API for more layers | - | `layer.path` = `projection`, `layer.class`, `session.renderState.layers` |
+| 13 | XR layer path | whatever r165 takes | projection layer (`XRWebGLBinding.createProjectionLayer`); no quad, cylinder or media layers in the first build | r165 takes it when `session.renderState.layers` is defined (R3 Q1); r165 has no API for more layers | - | MEASURED (M1): `layer.path` projection, `layer.class` XRProjectionLayer, `layer.layout` stereo-left-right (prediction 3 PASS) |
 | 14 | Background and clear | `scene.background` = colour `#0B1016` | `scene.background = null`, clear colour black: every pixel is covered by opaque, fogged geometry (the tube and its closing shell; the rooms) | CL-28 (the fast clear is documented for Quest 1 and 2 only: an assumption on this chip, free to adopt) | - | `tools/perf.sh`: no pixel of a capture below 13 / 255 (CL-35) |
-| 15 | Fog | none | ONE `THREE.Fog` (linear) object from boot to exit; only its colour, near and far change. One patch of the fog chunks, made before the first material exists: distance = `length` of the view-space position, computed per fragment; two-colour tint | rec 6, CL-19; the fog type is in the program key (never switch it) | one `smoothstep`, one or two `mix`, one `length` per fragment: HYPOTHESIS under 0.3 ms (E-R3-06 a) | `tools/perf.sh`: fog type and program count constant |
-| 16 | Lights | 1 hemisphere + 1 directional | exactly these two, for the stock materials (cockpit, tools); the cell shader family evaluates the same lamp and fill itself. The number of lights never changes | rec 4, rec 14 (light count is in the program key) | - | `tools/perf.sh` |
-| 17 | Environment map | none | none on the scene (`scene.environment` stays null). One exception is decided in the art review (finding on metal tools) | ART B.2; an environment on the scene adds texture fetches to every stock material | - | `tools/perf.sh` |
+| 15 | Fog, and the world fade | none | ONE `THREE.Fog` (linear) object from boot to exit; its colour, near and far change only per scene or by ladder step 2, at covered moments. The world fade (UI-08) and the calm glass (UI-13) are made INSIDE the same fog code: one uniform amount `uFade` (0-1) and one fade colour; the last line of the fog code of every world material is `mix( colour, fadeColour, uFade )`, the SAME amount for every fragment at every distance, so at 1 every world pixel has exactly the fade colour. Never by pulling the fog near / far in (UI-08 refuses it: a moving front of haze; ART B.2 "The glass" is corrected by this row). No new program, no blended layer; cockpit and UI materials are not fogged and stay visible. One patch of the fog chunks, made before the first material exists: distance = `length` of the view-space position, computed per fragment; two-colour tint | rec 6, CL-19; the fog type is in the program key (never switch it) | one `smoothstep`, one or two `mix`, one `length` per fragment: HYPOTHESIS under 0.3 ms (E-R3-06 a) | `tools/perf.sh`: fog type and program count constant |
+| 16 | Lights | 1 hemisphere + 1 directional | exactly these two, for the stock materials (cockpit; tools are hand-written, row 17); the cell shader family evaluates the same lamp and fill itself. The number of lights never changes | rec 4, rec 14 (light count is in the program key) | - | `tools/perf.sh` |
+| 17 | Environment map | none | none on the scene (`scene.environment` stays null). Wire, catheter, balloon and stent use ONE hand-written satin material with an analytic two-colour reflection (render review finding 15; ART D.13 revised): no environment map anywhere | ART B.2; an environment on the scene adds texture fetches to every stock material | - | `tools/perf.sh` |
 | 18 | Transmission, post-processing, render targets during the session | none | none. 0 full-screen passes, 0 render-target switches inside a frame. Everything rendered to a texture is made before the VR button is enabled | rec 4, rec 5; CL-08, CL-09, CL-23, CL-36 | one full-screen pass = 5.9 million fragments per frame at the assumed eye buffer, plus a resolve (R3 Q9, ARITHMETIC) | `tools/perf.sh` (0 non-XR render targets bound while presenting; 0 materials with `transmission`) |
 | 19 | Draw order | three default | `renderer.sortObjects` true and an explicit `renderOrder` on every named group (table below) | opaque items are sorted by `renderOrder`, then material id, then depth (CL-03, rec 9) | - | `tools/perf.sh` order assertion |
-| 20 | Anisotropic filtering | 1 | 4 on the wall pattern and on reading panels, 1 elsewhere; mipmaps and trilinear filtering on every tiling or minified texture | R3 Q10; R4 Q9 item 9 (a minified canvas shimmers without mipmaps) | more texture taps at grazing angles: unknown | `webgl.threeCapabilities.maxAnisotropy` >= 4 |
-| 21 | Dynamic resolution | none | not used | `XRView.requestViewportScale` support is unread and r165 never calls it (R3 Q8) | - | `session.globals.requestViewportScale`, `views.list[i].recommendedViewportScale` |
-| 22 | Frame rate | not requested | request 90 after the session starts; 72 by rule B.3 (backlog H-08, Q-20) | the default rate on a 3S is unread (R3 Q1) | - | `session.frameRate`, `session.supportedFrameRates`, `session.updateTargetFrameRate` |
+| 20 | Anisotropic filtering | 1 | 4 on the wall pattern and on reading panels, 1 elsewhere; mipmaps and trilinear filtering on every tiling or minified texture | R3 Q10; R4 Q9 item 9 (a minified canvas shimmers without mipmaps) | more texture taps at grazing angles: unknown | MEASURED (M1): `webgl.threeCapabilities.maxAnisotropy` 16, so 4 is available |
+| 21 | Dynamic resolution (`XRView.requestViewportScale`) | none | NOT used as a per-frame dynamic resolution. Kept as ONE option of fallback step 8 (a lower viewport scale set at a covered moment and held for the scene), only after sweep stage C5 shows it works with r165 and what it buys | MEASURED (M1): E-R3-01 prediction 11 FAILED in the good direction: `session.globals.requestViewportScale` true and `views.list[i].requestViewportScale` true; but `views.list[i].recommendedViewportScale` is unavailable (null), so the browser gives no hint. r165 never calls the method: `WebXRManager.js` 716 asks `getViewSubImage` for each view with no scale request, so using it needs a wrapper that calls `view.requestViewportScale( s )` before that call (an r165-specific hook, like note 2). Reasons not to use it per frame: it softens EVERYTHING, text included, where the eye buffer is already coarser than assumed (note 1); a sharpness that pumps with load is visible; it relieves fragment work only, not the vertex load of risk 1 | fragments x s^2 (0.9: x 0.81) (ARITHMETIC) | read-back: the sub-image viewport per view (`views.list[i].subImage.viewport`) |
+| 22 | Frame rate | not requested | request 90 after the session starts (it is already the default: an explicit request protects against a browser change); 72 by rule B.3 (backlog H-08, Q-20) | MEASURED (M1): 90 granted unrequested, 72 / 80 / 90 / 120 offered, `updateTargetFrameRate` present (predictions 1, 2 PASS) | - | `session.frameRate`, `session.supportedFrameRates`, `session.updateTargetFrameRate` |
 | 23 | Reference space | `local-floor` | keep | the cockpit is built in real metres | - | `session.referenceSpace` |
 | 24 | Desktop pixel-ratio cap | 1.5 | keep; it has no effect in a session (r165 sets 1) | - | - | `three.pixelRatio` |
 
 Notes to the table.
 
-1. What follows from the eye-buffer size (HYPOTHESIS 1680 x 1760, an inference in R3 Q1). Fragments per frame =
-   2 x w x h = 2 x 1680 x 1760 = 5.91 million. Pixels per degree in the eye buffer = 20 x w / 1832 = 18.3 (20 is the
-   panel, CL-10). When `views.list[0].viewport` is read, put its w and h into both formulas; every "px" figure in this
-   file and in the art review scales with 18.3.
-2. Prepared remedy if `msaa.path` is `blit` (NOT a documented API, r165 only, to be tried in a dev build first): r165
-   leaves the in-tile path only because the layer hands it a depth texture (CL-39). Passing `undefined` for the depth
-   texture to `renderer.setRenderTargetTextures` for the XR target keeps `WEBGL_multisampled_render_to_texture` on and
-   lets three.js allocate its own depth. The compositor then receives no depth; whether that changes reprojection in the
-   Quest Browser is unknown. T-003 also read from source (not measured) that on the `blit` path r165 logs a
-   `console.warn` every frame; `msaa.inputs.disabledWarningCount` shows it.
+1. Eye buffer, MEASURED (M1): each view 1680 x 1760 (`views.list[i].viewport`), side by side in one 3360 x 1760 layer
+   (`layer.textureWidth`, `textureHeight`); E-R3-01 prediction 4 PASS. Fragments per frame = 2 x 1680 x 1760 = 5.91
+   million (ARITHMETIC), as assumed. Pixels per degree are NOT what R3 assumed. R3's 18.3 was the display's 20 px per
+   degree scaled by 1680 / 1832. The rendered image is a flat (tangent) projection over the field of view the browser
+   reports (`views.list[i].fov`: left -43 / -45, right 45 / 43, up 48, down -50 degrees), so its density is lowest
+   straight ahead and grows towards the edges:
+   - straight ahead, horizontally: `views.list[i].fov.pixelsPerDegreeCentre` = 15.2 (= 1680 / ( tan 43 + tan 45 ) /
+     57.30; MEASURED inputs, derived value);
+   - straight ahead, vertically: 1760 / ( tan 48 + tan 50 ) / 57.30 = 1760 / 2.302 / 57.30 = 13.3 (ARITHMETIC on the
+     same fields);
+   - averaged over the width: `pixelsPerDegreeMean` 19.1; at 20 degrees off-axis horizontally 15.2 / cos^2 20 = 17.2.
+   So at the centre of view, where text is read, one degree is about 15 rendered pixels wide and 13 high, not 18.3.
+   Every "px" figure in this file and in the render review that used 18.3 is about 20 % too generous horizontally and
+   about 38 % vertically for an object straight ahead (18.3 / 15.2 = 1.20; 18.3 / 13.3 = 1.38). Recomputed here:
+   fibrin at 3 px wide needs 3 x 3 m x tan( 1 / 15.2 degree ) = 10.3 mm at 3 m and 17.2 mm at 5 m (was 8.6 and 14.3;
+   L-6 decides). Text sizes and canvas densities are UI_RULES' and are listed in open point 15. Whether the display or
+   the lenses blur further is not in any report: legibility stays a device check (DC-UI-01).
+2. Prepared remedy if `msaa.path` is `blit` - SHELVED: M1 reports in-tile on OculusBrowser 157 (row 2). Kept here for
+   the day a browser update changes it (NOT a documented API, r165 only): passing `undefined` for the depth texture to
+   `renderer.setRenderTargetTextures` for the XR target keeps `WEBGL_multisampled_render_to_texture` on and lets
+   three.js allocate its own depth; the compositor then receives no depth.
 3. Framebuffer scale 1.1 is taken only if all three hold: the chosen tier HOLDS the chosen rate with scale 1.1 in run M6;
-   sweep group C shows the scene is not fragment-bound; device check DC-005 (text legibility) asks for it. Otherwise 1.0.
+   sweep group C shows the scene is not fragment-bound; device check DC-UI-01 (text legibility; it replaces DC-005) asks for it.
+   Otherwise 1.0. Note 1 makes this more likely than R3 thought: 1.1 gives 16.7 px per degree straight ahead.
    0.9 is the last-but-one step of the fallback ladder (part F).
 4. `renderOrder` plan (smaller draws first): 0 cockpit, console, scan plate, controllers; 5 opaque UI plates; 10 near-tier
    cells and CPU-moved cells; 20 set pieces 3-6 m away (cut-away block, plaque interior, clot, tools); 30 middle tier,
    platelets, white cells; 40 far tier; 50 wall, near patch first; 60 closing shell; then the blended layers,
    `depthWrite` off: 100 additive halos and points; 110 glass strips; 120 UI corners; 200 fade veil. Inside each
    `InstancedMesh` the instance buffer is ordered near to far once, at build time.
-5. Blended layers that can cover the whole view: at most ONE at a time (the fade veil while it fades). ART B.2 allows
-   two; no sheet of ART needs a second one, so the budget does not grant it.
+5. Blended layers that can cover the whole view: at most ONE at a time, and only for the FULL fade (UI-09: session
+   start, recentre, system reset, tracking loss), where the cockpit fades too and no fog code reaches it: the veil.
+   World fades, dial steps, scene changes inside the lesson and the calm glass use the fog-code mix of row 15:
+   0 blended layers. ART's question (its J, render 4: fog or veil?) is answered by this split.
 
 ## D. Per-scene budget
 
@@ -229,8 +302,8 @@ Building blocks (from ART part D; corrections are marked):
 
 - Common = 40.0: cockpit 12.0 (ART D.14) + scale rod 0.2 + two controller models 9.0 (SHELL: 19-24 k per frame with
   models minus 2 x 3.0 k of cockpit and panel = 13-18 k per frame = 6.5-9.0 k per eye) + panels and screens 2.0 +
-  shutters 1.0 + lesson overlays 6.0 (outlines, tick marks, tracer, arrows, droplets: part of no ART sheet) + reserve
-  9.8. Sum 40.0.
+  lesson overlays 6.0 (outlines, tick marks, tracer, arrows, droplets: part of no ART sheet) + reserve
+  10.8 (ART 8e2c0c6 has no shutters: their 1.0 k went to the reserve). Sum 40.0.
 - Wall = 24.8: near patch 80 x 80 cells x 2 = 12.8, middle ring 8, far ring with the closing shell 4 (ART D.5 says
   "about 24 k"; its own parts add to 24.8).
 - Red cells at k = 1: Scene 1: 250 x 288 + 1,200 x 80 + 4,000 x 12 = 72.0 + 96.0 + 48.0 = 216.0. Scenes 2-3:
@@ -242,8 +315,10 @@ Building blocks (from ART part D; corrections are marked):
   allowance was 8.0). S1's lane layout realises 268 and 165 and needs fewer triangles (83 x 48 + 185 x 8 = 5.5): the
   figures here are ceilings.
 - White cells at k = 1: Scene 1: 4 x 320 + 4 x 80 = 1.6. Scenes 2-3: 1.0.
-- Clot at k = 1 (ART D.11): activated platelets 600 x 44 = 26.4; fibrin 3,000 x 10 = 30.0; trapped cells 400 x 80 =
-  32.0; passing platelets 250 x 48 = 12.0; sum 100.4. Not scaled: mound 6.0, dark mass 8.0.
+- Clot at k = 1 (ART D.11, revised 8e2c0c6): activated platelets 600 x 44 = 26.4; fibrin 3,000 three-sided segments
+  x 6 = 18.0 (was five-sided x 10 = 30.0: render review finding 4); trapped cells 400 x 80 = 32.0; passing platelets
+  250 x 48 = 12.0; sum 88.4 (was 100.4). Not scaled: mound 6.0, dark mass 8.0. The tier ceilings are NOT lowered: the
+  12 k per eye returned at P100 stays unallocated.
 - True-density shell at full size (ART E.3, S1 D.7): 310 x 288 + 930 x 80 = 89.3 + 74.4 = 163.7; platelets 62 x 48 =
   3.0 (1,238 / 20); white cells 2 x 320 = 0.6; sum 167.3. Backdrop shell 2.0. Check of the cell count: half shell from
   0.75 m to 1.11 m = ( 2 pi / 3 ) x ( 1.11^3 - 0.75^3 ) = 2.094 x 0.946 = 1.98 m^3; x 625 = 1,238 cells.
@@ -259,22 +334,37 @@ Scene 1 is not given to anything: P100 now stands 6.5 k per eye under its ceilin
 
 | State (step) | F | V at k = 1 | P100: per eye / per frame | P50 (default) | P25 | Note |
 |---|---|---|---|---|---|---|
-| S0 lobby (S0-01 to S0-06) | 60.0 = 40 + room 6 + heart 12 + backdrop 2 | 0 | 60 k / 120 k | same | same | accept ART |
-| S1 working view (S1-01 to S1-06, S1-08) | 67.3 = 40 + 24.8 + scan plate 2.5 | 226.2 = 216.0 + 8.6 + 1.6 | 294 k / 587 k | 180 k / 361 k | 124 k / 248 k | ART says 295 k with 340 platelets; 293.5 with 272 (AB-01). 6.5 k under the P100 ceiling: still nothing of size can be added at P100 |
-| S1 true density, shell form (S1-07; FIXED step, BIO SH-01) | 44.5 = 40 + 2.5 + backdrop 2 | not scaled by k: full shell 167.3, reduced shell 85.2 | full shell 212 k / 424 k if F1 holds; else reduced shell 130 k / 259 k if F2 holds; else the picture form | reduced shell 130 k / 259 k if F2 holds; else the picture form (the full shell, 212 k, is above the working view of this tier: not allowed) | the picture form (the reduced shell, 130 k, is above the working view of this tier, 124 k) | ART says 232 k because it keeps the wall (24.8) submitted: CUT, wall and flowing meshes are not submitted while the lever is held |
+| S0 lobby (S0-01 to S0-06) | 60.0 = 40 + room 6 + heart 12 + backdrop 2 | 0 | 60 k / 120 k | same | same | as ART F.7 (8e2c0c6) |
+| S1 working view (S1-01 to S1-06, S1-08) | 67.3 = 40 + 24.8 + scan plate 2.5 | 226.2 = 216.0 + 8.6 + 1.6 | 294 k / 587 k | 180 k / 361 k | 124 k / 248 k | as ART F.7 (8e2c0c6). 6.5 k under the P100 ceiling: still nothing of size can be added at P100 |
+| S1 true density, shell form (S1-07; FIXED step, BIO SH-01) | 44.5 = 40 + 2.5 + backdrop 2 | not scaled by k: full shell 167.3, reduced shell 85.2 | full shell 212 k / 424 k if F1 holds; else reduced shell 130 k / 259 k if F2 holds; else the picture form | reduced shell 130 k / 259 k if F2 holds; else the picture form (the full shell, 212 k, is above the working view of this tier: not allowed) | the picture form (the reduced shell, 130 k, is above the working view of this tier, 124 k) | as ART F.7 (8e2c0c6): wall and flowing meshes are not submitted while the lever is held |
 | S1 true density, picture form (S1-07; the form that always exists) | the working view of the tier, time stopped, plus one resident still on the cockpit screen | - | 294 k / 587 k | 180 k / 361 k | 124 k / 248 k | 0 extra triangles and draws; one texture of 1,024 x 512 (2.67 MiB with mips), rendered at boot from the same shell data (E.2) |
 | S1 calm view | 64.8 = 40 + 24.8 | 0 | 65 k / 130 k | same | same | all cell counts 0 |
 | S2 flow, cut-away closed | 94.2 = 40 + 24.8 + lumen patch 15 + LDL 14.4 | 138.2 = 129.2 + 8 + 1 | 232 k / 465 k | 163 k / 327 k | 129 k / 258 k | - |
-| S2 worst: flow shown, cut-away open (S2-04, end of S2-05 / S2-06) | 141.3 = 94.2 + block 6 + interior 30 + macrophage and foam-cell heroes 11.1 | 138.2 | 280 k / 559 k | 210 k / 421 k | NOT ALLOWED (176 k): at P25 the flow is not submitted while the cut-away is open | ART says 278 k: accept. ART's interior is 22.4 k by its own parts (8 + 4 + 3.6 + 2 + 4.8); 30 is kept as the allowance |
-| S2 time-lapse (flow hidden) | 141.3 | 0 | 141 k / 283 k | same | same | ART says 150 k: accept |
-| S3 before the replay (S3-02) | 92.3 = 40 + 24.8 + ruptured patch 25 + scan plate 2.5 | 138.2 | 231 k / 461 k | 161 k / 323 k | 127 k / 254 k | ART says 229 k: accept |
-| S3 replay (S3-03 to S3-05) | 110.8 = 40 + 24.8 + 25 + scan plate 7 + mound 6 + dark mass 8 | 100.4 (clot) | 211 k / 422 k | 161 k / 322 k | 136 k / 272 k | ART says 210 k and gives no smaller clot: FLAG, the clot must have P50 and P25 forms (art review, finding 4) |
-| S4 treatment room | 89.0 = 40 + room 8 + artery model 20 + tools 5 + stent 2,000 x 8 = 16 | 0 | 89 k / 178 k | same | same | accept ART |
-| S5 debrief | 50.0 = 40 + room 8 + cards 2 | 0 | 50 k / 100 k | same | same | accept ART |
+| S2 worst: flow shown, cut-away open (S2-04, end of S2-05 / S2-06) | 141.3 = 94.2 + block 6 + interior 30 + macrophage and foam-cell heroes 11.1 | 138.2 | 280 k / 559 k | 210 k / 421 k | NOT ALLOWED (176 k): at P25 the flow is not submitted while the cut-away is open | as ART F.7 (8e2c0c6). The interior is 22.4 k by ART's parts (8 + 4 + 3.6 + 2 + 4.8); 30 is kept as the allowance |
+| S2 time-lapse (flow hidden) | 141.3 | 0 | 141 k / 283 k | same | same | as ART F.7 (8e2c0c6) |
+| S3 before the replay (S3-02) | 92.3 = 40 + 24.8 + ruptured patch 25 + scan plate 2.5 | 138.2 | 231 k / 461 k | 161 k / 323 k | 127 k / 254 k | as ART F.7 (8e2c0c6) |
+| S3 replay (S3-03 to S3-05) | 110.8 = 40 + 24.8 + 25 + scan plate 7 + mound 6 + dark mass 8 | 88.4 (clot) | 199 k / 398 k | 155 k / 310 k | 133 k / 266 k | as ART D.11 and F.7 (8e2c0c6): the clot is tiered and its threads are three-sided. Arithmetic: 110.8 + 88.4 = 199.2; 110.8 + 44.2 = 155.0; 110.8 + 22.1 = 132.9 |
+| S4 treatment room | 89.0 = 40 + room 8 + artery model 20 + tools 5 + stent 2,000 x 8 = 16 | 0 | 89 k / 178 k | same | same | as ART F.7 (8e2c0c6) |
+| S5 debrief | 50.0 = 40 + room 8 + cards 2 | 0 | 50 k / 100 k | same | same | as ART F.7 (8e2c0c6) |
 
 Every state is inside its tier's ceiling: P100 max 294 k per eye (ceiling 300); P50 max 210 k (ceiling 215); P25 max
 141 k (ceiling 150). The P50 ceiling is set by Scene 2's worst state: 2 x ( 141.3 + 0.5 x 138.3 ) = 421 k per frame,
 rounded up to 430 k.
+
+Worked wall of Scenes 2 and 3 at 4.2-6.1 m (UI-17; the first ART draft had 7-11 m). Checked; no number of this table
+changes:
+- Triangles and draws: the lumen-side plaque patch (15 k), the cut-away block and interior and the ruptured patch
+  (25 k) are fixed meshes already in F; nearer does not make them more. Cells passing over the worked wall are 4 m or
+  more from the eye, i.e. on the middle mesh (the full-detail window ends at about 4.2 m), as the tiers assume.
+- Relief: the wall's displaced near patch (about 8 x 8 m round the seat) ends about 4 m out horizontally; the worked
+  wall lies 4.0-6.0 m out ( sqrt( 4.2^2 - 1.2^2 ) = 4.0; sqrt( 6.1^2 - 1.2^2 ) = 6.0 ). So the plaque patches carry
+  their own relief and REPLACE the wall over their area (the wall mesh leaves that area out, or the patch is drawn
+  first with `renderOrder` 20 against the wall's 50 and without coplanar faces). No extra triangles.
+- Fill: the cut-away window is nearer, so it covers more of the view: at the middle distances ( 9 / 5.15 )^2 = 3.1
+  times the solid angle the first draft implied, with the plaque interior shaded behind it. Scene 2's 1.6 opaque
+  layers (D.3) stays a HYPOTHESIS; the sweep has no stand-in for the plaque, so the first real Scene 2 run with
+  `?fps=1` (G.4 line 12) decides it. The tear in Scene 3 stays 3 m or more away (UI-17), so the clot and fibrin
+  figures (three-sided threads beyond 3 m) are unchanged.
 
 Rule for the true-density step S1-07 (Q-08; CHANGED by BIO SH-01). The step is a FIXED part of Scene 1 at every tier:
 the thinned working view is approved only together with it. It is never dropped to save frame time; only its FORM is
@@ -319,7 +409,7 @@ and `render.*` of the `fps` report. Whether a count can be AFFORDED is decided o
 |---|---|---|---|---|---|---|---|---|
 | Triangles, default tier P50 | 60 k / 120 k | 180 k / 361 k | 210 k / 421 k | 161 k / 323 k | 89 k / 178 k | 50 k / 100 k | D.2 | `three.info.triangles`, `render.triangles` (per frame) |
 | Triangles, P100 (after the sweep only) | 60 k / 120 k | 294 k / 587 k | 280 k / 559 k | 231 k / 461 k | 89 k / 178 k | 50 k / 100 k | D.2 | same |
-| Triangles, P25 | 60 k / 120 k | 124 k / 248 k | 141 k / 283 k | 136 k / 272 k | 89 k / 178 k | 50 k / 100 k | D.2 | same |
+| Triangles, P25 | 60 k / 120 k | 124 k / 248 k | 141 k / 283 k | 133 k / 266 k | 89 k / 178 k | 50 k / 100 k | D.2 | same |
 | Draw calls | 37 / 74 | 48 / 96 | 52 / 104 | 47 / 94 | 42 / 84 | 36 / 72 | D.4 | `three.info.calls`, `render.calls` (per frame) |
 | Red-cell instances at P50 (P100) | 0 | 2,725 (5,450) | 1,675 (3,350) | 1,675 (3,350) before the replay; 200 (400) trapped in it | 0 | 0 | D.1 | named `Cell_*` meshes: `count` (audit) |
 | Platelet instances at P50 (P100) | 0 | 136 (272); 68 at P25 | 84 (168); 42 at P25 | 84 (168) before; 300 + 125 (600 + 250) gathered in the replay | 0 | 0 | one per 20 red cells (F-015; BIO AB-01); the near-wall excess only moves them | same; audit: red : platelets = 20 +/- 1 among the flowing cells |
@@ -342,7 +432,9 @@ update range). Simulation time at 72 Hz is the 90 Hz value x 1.25.
 
 Simulation allocation, and the conditions of this file on the flow model (S1). Conditions: (1) the 64-entry table
 reaches the vertex shader as a uniform array, not as a texture fetched per vertex (a fetch that moves a vertex is paid
-in the binning pass as well: CL-07); (2) no instance stays in a mesh's `count` that the shader hides or collapses: a
+in the binning pass as well: CL-07), packed as `vec4[ 16 ]`: the headset offers 256 vertex uniform vectors
+(`webgl.limits.MAX_VERTEX_UNIFORM_VECTORS` 256, MEASURED, M1) and a `float[ 64 ]` may take 64 of them, beside three.js's
+own matrices, fog and light uniforms; (2) no instance stays in a mesh's `count` that the shader hides or collapses: a
 hidden instance costs its full triangle count in vertex work; (3) instances submitted per mesh are at most the numbers
 of D.1, whatever the mechanism.
 
@@ -415,7 +507,7 @@ state S2-flow triangles_p50 327000 draws 104 programs 28 texture_mib 28 geometry
 state S2-cut triangles_p50 421000 draws 104 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 100
 state S2-lapse triangles_p50 283000 draws 104 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 100
 state S3-pre triangles_p50 323000 draws 94 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 300
-state S3-replay triangles_p50 322000 draws 94 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 300
+state S3-replay triangles_p50 310000 draws 94 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 300
 state S4 triangles_p50 178000 draws 84 programs 14 texture_mib 28 geometry_mib 4 cpu_instances 0
 state S5 triangles_p50 100000 draws 72 programs 10 texture_mib 20 geometry_mib 4 cpu_instances 0
 programs_total 40
@@ -451,8 +543,8 @@ and `dev` (dev URL parameter).
 | Main chunk, gzip | 153,800 B | 280,000 B | today's ratio 153,800 / 611,872 = 0.251; 0.251 x 1,000,000 = 251 kB, plus margin |
 | Lazy chunks on the student path | 0 | 0 | rule above |
 | `emulator.chunk.js`, `dev.chunk.js` | 73,322 B; 42,198 B | not on the headset path; never precached (R7 Q6) | - |
-| Controller models, Quest 3S profile (`meta-quest-touch-plus`: profile + two GLB) | about 0.42 MiB | 450,000 B; loaded BEFORE the session (backlog H-12) | R7 CL-52 |
-| Controller models, `generic-trigger` fallback | 3.86 MiB (three files, about 1.29 MiB each) | stays in `dist/` for other devices; never in the headset precache (Q-41). Dropped only if DC-003 shows the 3S never asks for it (H-06) | R7 Q6 |
+| Controller models, Quest 3S profile (`meta-quest-touch-plus`: profile + two GLB) | MEASURED (M1 `boot.resources`): `left.glb` 217,984 B, `right.glb` 213,868 B, `profile.json` 11,430 B decoded = 443,282 B (353 kB transferred); `profilesList.json` twice, 148 B | 450,000 B: met with 6.7 kB to spare. Loaded BEFORE the session (backlog H-12): NOT yet, M1 shows them fetched after the session started (models in the scene 0.3-0.4 s later: `timing.settle.modelsLoadedMs` 435 and 301) | R7 CL-52 |
+| Controller models, `generic-trigger` fallback | 3.86 MiB (three files, about 1.29 MiB each) | stays in `dist/` for other devices; never in the headset precache (Q-41). Dropped only if DC-003 shows the 3S never asks for it (H-06). M1 is one piece of that evidence: `boot.resources` lists no `generic-trigger` file; the input profiles start with `meta-quest-touch-plus` | R7 Q6 |
 | Fonts (one open-licence Cyrillic family, Q-06 / H-02) | 0 (system font) | 200,000 B, subset to Mongolian Cyrillic, digits and punctuation | HYPOTHESIS; measured when the font is chosen |
 | Textures, models, sounds downloaded | 0 | 0 (all procedural or synthesised: Q-21, SOUND_LIST). Recorded narration, if ever added, gets its own row | - |
 | HTML, CSS, manifest, service worker | under 10 kB | 100,000 B | - |
@@ -483,6 +575,11 @@ and `dev` (dev URL parameter).
 The work is cut into tasks with an `await` between assets so that the overlay keeps animating. On a weak network the
 download of E.1 comes on top; the day-before precache (R7) removes it.
 
+First `boot` block (M1, MEASURED, but NOT a figure for this table): the DEV build over the home LAN, main bundle
+383,594 B transferred (1,807,674 B decoded: unminified dev code), first paint at 160 ms, the dev boot mark at 474 ms after
+navigation. It shows only that the shell parses fast on this chip; the targets above are for the production build with
+the whole lesson built at boot, on a school network, and stay HYPOTHESES.
+
 ### E.3 Shader programs and the warm-up plan
 
 Limit: 40 programs for the whole lesson; per scene as in D.3. A "program" is one entry of `renderer.info.programs`.
@@ -491,10 +588,20 @@ Limit: 40 programs for the whole lesson; per scene as in D.3. A "program" is one
 |---|---|---|
 | Common | cockpit stock material, plain; cockpit stock material with a map or emissive marks; UI plate (unlit, map, `toneMapped: false`); additive strip and halo; controller ray; controller model; fade veil; overlay marks (instanced, unlit); single-object outline (back faces, unlit) | 9 |
 | Cell family (one hand-written source, variants by define) | red cell near (deformers); red cell middle (tumble only); red cell far (disc, dimple in the fragment shader); platelet; activated platelet (spike weight); white cell (normal texture); CPU-moved variant with thickness tint (red cells, platelets, droplets, scan-plate copies); CPU-moved variant with a normal texture (white cells, macrophages, foam cells, scan-plate copies) | 8 |
-| Wall and plaque | wall (near patch, rings and closing shell share one); lumen patch with the analytic bump; hero cap with morph targets; core; crystals and calcium (instanced); cut-away slabs; cut-away lid during the wipe; flap edge (alpha-to-coverage) | 8 |
+| Wall and plaque | wall (near patch, rings and closing shell share one); lumen patch with the analytic bump; hero cap with morph targets; core; crystals and calcium (instanced); cut-away slabs; cut-away lid during the wipe (ONLY if the window opens by a wipe; ART D.6 prefers a still swap, and then this slot returns to the reserve); flap edge (alpha-to-coverage) | 8 |
 | Scenes 2-3 extras | LDL bead; thrombus mound; dark mass; fibrin; far points; tracer | 6 |
-| Scenes 0, 4, 5 | stent (instanced stock material); metal tools; artery cut model; two in reserve | 5 |
+| Scenes 0, 4, 5 | satin tools, instanced (stent); satin tools, plain (wire, catheter, balloon) - one hand-written source, ART D.13; artery cut model; two in reserve | 5 |
 | Reserve | - | 4 |
+
+Alpha-to-coverage on the near cells (UI-07, accepted): cells dissolve between 1.0 m and 0.75 m from the LIVE head by
+alpha-to-coverage, driven by one head-position uniform. `alphaToCoverage` is part of the program key in r165
+(`WebGLPrograms.js` 202: it adds `#define ALPHA_TO_COVERAGE`), so it is set FROM BOOT on every cell program that can
+draw a cell within 1.0 m of the head: red cell near, platelet (detailed), white cell, and the two CPU-moved variants.
+The middle and far programs never draw a cell within 3 m and stay without it. No program is added. Cost: alpha output is
+1 everywhere except inside 1.0 m, so the picture is unchanged elsewhere; but a material whose coverage depends on its
+shader output may lose part of the GPU's early depth rejection for that draw (INFERENCE, not measured). Bounded: the
+near meshes are about 125 red cells and 70 platelets at P50; measured: the sweep's stand-in near tier carries it
+(G.2). This supersedes the render review's "never on a cell material" (its R3-cautions list).
 
 Sum 9 + 8 + 8 + 6 + 5 + 4 = 40. Scan-plate copies are `InstancedMesh` objects with `count` 1 so that they reuse the
 CPU-moved programs instead of adding non-instanced variants.
@@ -511,6 +618,16 @@ Warm-up, in this order, all before the VR button is enabled:
    should match; E-R3-10 is the proof, not this sentence.
 6. Record `renderer.info.programs.length` as N_boot; hide the holding group; enable the button.
 
+MEASURED (M1): `webgl.extensions.KHR_parallel_shader_compile` false (prediction 9 PASS). Step 5 is therefore required,
+not a precaution: `compileAsync` cannot compile in the background on this browser.
+
+What happens without the warm-up, seen once (M2, MEASURED; the cause is an INFERENCE): between `fps` report 1 (10 s)
+and report 2 (40 s) of one session `render.programs` went 5 -> 6, `render.textures` 5 -> 11 and `render.lines` 0 -> 4
+(the controller rays began to be drawn), and report 2 holds the run's worst frame (`timing.xrFrameTime.maxMs` 44.31 ms,
+4 periods) and its worst CPU frame (`cpu.maxMs` 27.5 ms). A program compiled and textures uploaded inside the session is
+the likely cause; 30 s aggregates cannot prove it. The warm-up must therefore include the ray and controller-model
+materials (step 3, H-12).
+
 After that the count never rises. Never changed after boot, because each is part of a program key (R3 Q10, rec 14):
 fog type, tone mapping, number of lights, `instanceColor` or morph textures on an existing mesh, `transparent`,
 `alphaToCoverage`, `alphaHash`, `dithering`, `side`, the presence of a map on a material.
@@ -523,12 +640,12 @@ within 2 s of a scene change).
 
 | Pool | Ceiling | Planned use and working | Measured by |
 |---|---|---|---|
-| GPU textures created by the page, resident at any time | 96 MiB | about 82 MiB with everything resident: four Scene 0 stills 4 x 2048 x 1024 x 4 B = 32.0 (no mips: they are viewed near one to one); wall patterns 5.33 + 1.33 + 0.09 = 6.75; cell and plaque detail textures 6.0; cockpit instruments and label strip 5.3; console screens and maps 5.33 + 1.33 + 5.33 + 2.67 = 14.7; four UI panels of 1024 x 512 with mips 4 x 2.67 = 10.7; controller models and spare 6.0. Sum 81.5 | a byte ledger kept by the render module (width x height x bytes per texel x 4/3 with mips), printed by `tools/perf.sh`; `three.info.textures` gives the count |
+| GPU textures created by the page, resident at any time | 96 MiB | about 82 MiB with everything resident: four Scene 0 stills 4 x 2048 x 1024 x 4 B = 32.0 (no mips: they are viewed near one to one); wall patterns 5.33 + 1.33 + 0.09 = 6.75; cell and plaque detail textures 6.0; UI canvases as UI-38 fixes them 19.1 (four full panels 1024 x 512, 4 x 2.67 = 10.7; two captions 1024 x 212, 2 x 1.10 = 2.2; label strip 2048 x 256, 2.67; control bar 1280 x 128, 0.83; instrument atlases 2.67; all with mips: width x height x 4 B x 4/3) in place of the first count of 16.0 (instruments and label strip 5.3 + panels 10.7); console screens and maps 5.33 + 1.33 + 5.33 + 2.67 = 14.7; controller models and spare 6.0. Sum 32.0 + 6.75 + 6.0 + 19.1 + 14.7 + 6.0 = 84.6 | a byte ledger kept by the render module (width x height x bytes per texel x 4/3 with mips), printed by `tools/perf.sh`; `three.info.textures` gives the count |
 | - of which art textures in use by one scene | 24 MiB (ART's own request: accepted); Scene 0: 40 MiB because all four stills stay resident (no upload during the dial steps) | D.3 row | same |
-| - largest single texture | 2048 x 2048; nothing above 2048 on a side | R3 Q10 (rule of thumb) | `webgl.limits.MAX_TEXTURE_SIZE` (must be >= 2048) |
+| - largest single texture | 2048 x 2048; nothing above 2048 on a side (a choice: the device allows 8192) | R3 Q10 (rule of thumb) | MEASURED (M1): `webgl.limits.MAX_TEXTURE_SIZE` 8192 |
 | Geometry (vertex, index and instance buffers), resident | 16 MiB | about 8 MiB: 201 k unique triangles x 32 B = 6.4 MB; instance buffers at P100 about 16,000 x 112 B = 1.8 MB; morph data 0.2 MB. 32 B per triangle = 0.55 vertices x 36 B + 3 indices x 4 B | geometry ledger (sum of attribute `byteLength`); `three.info.geometries` gives the count |
 | 2D canvas backing stores | 24 MiB | one canvas per LIVE panel or screen; static cards are drawn through one shared scratch canvas and uploaded with `initTexture` at once | ledger |
-| JS heap in use after boot | 64 MiB (HYPOTHESIS: the shell's own figure has not been read) | typed arrays of static attributes and data textures are released after upload where three.js allows it | `performance.memory.usedJSHeapSize` where the browser exposes it (to be added to the reports); Mac: `Runtime.getHeapUsage` |
+| JS heap in use after boot | 64 MiB (this project's own ceiling, not the browser's limit) | typed arrays of static attributes and data textures are released after upload where three.js allows it. MEASURED (M1, M2): the dev-build shell uses 11.2 MB (`memory.usedJSHeapSize`) of a 2.06 GB limit (`memory.jsHeapSizeLimit`); the value did not change in six `fps` reports over 160 s. It is reported in steps of 100 kB (every value ends in 00000), so on the headset it can show only growth above that step; the per-minute growth check stays on the Mac (E.6) | `memory.usedJSHeapSize` in the `xrinfo` and `fps` reports; Mac: `Runtime.getHeapUsage` |
 
 Texture formats: single- or two-channel data textures wherever the content allows (R3 Q10: 1024 x 1024 with mips is
 5.33 MiB as RGBA8, 2.67 as RG8, 1.33 as R8). No KTX2 pipeline (Q-21).
@@ -536,15 +653,22 @@ Texture formats: single- or two-channel data textures wherever the content allow
 What is known and not known about the browser's own limits:
 
 - Known (documented): the headset has 8 GB of memory (CL-10). WebGL2 guarantees a texture size of at least 2048.
+- MEASURED (M1): `page.deviceMemory` 8 (the browser's capped value); the tab's JS heap limit is 2.06 GB
+  (`memory.jsHeapSizeLimit`); `webgl.limits.MAX_TEXTURE_SIZE` 8192; 0 context losses in M1 and M2
+  (`contextLost.lost`). ASTC and ETC compressed formats are present (`webgl.extensions`, prediction 5 PASS): if a
+  texture ever had to be compressed it could be, but that needs an encoder pipeline (Q-21 keeps textures generated at
+  load).
 - NOT known: any GPU-memory or texture-memory limit of a Quest Browser tab (R3 Q10: not found; the sibling project's
-  "256 MB" is Unverifiable there); the JS heap limit; what the browser does under memory pressure (context loss, tab
-  reload); whether OVR Metrics "Available memory" describes the tab.
+  "256 MB" is Unverifiable there); what the browser does under memory pressure (context loss, tab reload); whether OVR
+  Metrics "Available memory" describes the tab. So the 96 MiB below is still a HYPOTHESIS.
 - Added with BIO SH-01: the S1-07 picture, 1,024 x 512 with mips = 2.67 MiB, resident from boot at every tier and
-  counted in Scene 1's 24 MiB. Planned total about 82 + 2.7 = about 84 MiB.
-- The 96 MiB is therefore set by NEED plus 14 %, not by a known limit. It is 1.2 % of the device memory (96 / 8,192).
+  counted in Scene 1's 24 MiB. Planned total 84.6 + 2.7 = 87.3 MiB.
+- The 96 MiB is therefore set by NEED plus 10 % (96 / 87.3 = 1.10), not by a known limit. Margin left: 8.7 MiB. Anything
+  new must fit in it or release something; the largest lever is the four Scene 0 stills (32.0), which at 1536 x 768
+  would be 18.0 but softer than the eye buffer straight ahead (140 degrees / 1536 = 11 texels per degree, under 15.2). It is 1.2 % of the device memory (96 / 8,192).
 - Rule: one `webglcontextlost` event or one unexplained tab reload in any device run halves the ceiling to 48 MiB (two
-  stills resident, scene textures created and released under the fades) until the cause is found. A context-lost
-  counter and `performance.memory` are to be added to the device reports (open point 7).
+  stills resident, scene textures created and released under the fades) until the cause is found. The context-lost
+  counter and `performance.memory` are in the device reports since schema 2.
 
 ### E.5 Canvas and `CanvasTexture` rules (UI panels, screens, label strip)
 
@@ -554,15 +678,21 @@ What is known and not known about the browser's own limits:
 3. Anything that changes continuously is geometry, not a canvas: gauge needles, dial marks, the flow gauge, the pressure
    band, progress marks. A number that changes more often than once per second comes from a glyph atlas.
 4. Size by angle, not by habit: canvas pixels per degree at the nearest reading distance = 1.2 to 2.5 times the eye
-   buffer's pixels per degree (18.3 assumed, part C note 1). A 1 m panel at 1.25 m spans 43.6 degrees: 43.6 x 18.3 x
-   1.2 = 957, so 1024 px per metre of panel. The shell's 2048 x 1024 launch panel is 2.3 times over (R4 Q9 item 9) and
-   costs 10.7 MiB with mips; it goes to 1024 x 512 unless DC-005 shows 1024 is not sharp enough.
+   buffer's pixels per degree e. UI_RULES (UI-38) computes with e = 18.3 (R3's assumption); straight ahead the
+   measured eye buffer gives less (15.2 horizontally, 13.3 vertically: part C note 1), so every canvas sized by the
+   rule is, if anything, sharper than the eye buffer can show: none needs to grow. A 1 m panel at 1.25 m spans 43.6
+   degrees: 43.6 x 18.3 x 1.2 = 957, so 1024 px per metre of panel. NAMED EXCEPTION: the label strip, 2048 x 256 with
+   mipmaps (2.67 MiB) on 0.96 m at 1.25 m: 2.54 e at e = 18.3 (about 3.1 against the measured centre value). It is the
+   one agreed number (UI-38, ART D.14) and is not re-cut by the ratio: its text is the smallest that is read all lesson
+   long and it lies where foveation is coarsest. The shell's 2048 x 1024 launch panel is 2.3 times over (R4 Q9 item 9)
+   and costs 10.7 MiB with mips; it goes to 1024 x 512 unless DC-UI-01 shows 1024 is not sharp enough.
 5. Every canvas texture that is read has mipmaps, trilinear filtering and anisotropy 4 (R4 Q9 item 9).
 6. At most one upload per frame; never in the frame of a fade start, a governor step or a scan lock.
 7. Largest upload allowed while moving cells are visible: S_max = 8 MiB x 2 ms / D, where D = (the highest `maxMs`
-   while sweeping the ray on and off the launch button, DC-011, which re-uploads 8 MiB) minus (`maxMs` of the idle
-   shell run M2). Until DC-011 reports: S_max = 2 MiB (one 1024 x 512 panel), a HYPOTHESIS. Larger redraws wait for a
-   still panel, a fade or closed shutters.
+   while sweeping the ray on and off the launch button, DC-011, which re-uploads 8 MiB) minus (the idle shell's
+   frame time in M2: its `p99Ms`, 11.82-12.96 ms, not its `maxMs`, which reached 44.31 ms once). Until DC-011 reports:
+   S_max = 2 MiB (one 1024 x 512 panel), a HYPOTHESIS. Larger redraws wait for a still panel, a fade or the opaque glass
+   of a calm state.
 8. Every canvas whose content is known at boot is drawn and uploaded at boot (E.3 step 4).
 
 ### E.6 Garbage-collection rules
@@ -639,14 +769,14 @@ decided before release from the sweep.
 | # | Step | Kind | Taken when | What the student sees | What must change with it |
 |---|---|---|---|---|---|
 | 0 | No reduction: check that the scene is the budgeted one (program count constant, 0 uploads, counts as D.3). Then the measures nobody sees: the MSAA remedy if `msaa.path` is `blit` (part C note 2); merged draws; front / back lane-group culling if sweep group B shows vertex-bound | design | always first | nothing | nothing |
-| 1 | Foveation 0.5 -> 0.75 -> 1.0 | run-time, at covered moments only | fragment-bound (sweep group C) | softer periphery; instruments and the label strip at the edge of view lose sharpness | DC-005 legibility re-checked at the new value; no label |
+| 1 | Foveation 0.5 -> 0.75 -> 1.0 | run-time, at covered moments only | fragment-bound (sweep group C), AND only at a value at which DC-UI-02 has passed; if DC-UI-02 fails at 0.75, this step is skipped (UI-45) | softer periphery; instruments and the label strip at the edge of view lose sharpness | no label |
 | 2 | Far tier: trim inside the haze (count down, most hazed first), then haze end 20 m -> 16 m -> 12 m with the far tier's outer limit and the flow slab (S1 B.3) following | run-time (trim), covered moments (haze distance) | vertex-bound | the haze stands closer; fewer far flecks | none IF the label's N is defined on the near and middle tiers (ART E.1's preference); otherwise N is recomputed. Audit: no instance outside the haze range |
 | 3 | Near-tier radius 3 m -> 2 m: cells 2-3 m away use the 80-triangle mesh | design, or a covered moment | vertex-bound | a ten-sided outline on cells 2-3 m away (0.156 m at 2 m = 4.5 degrees, about 80 px) | ART D.1 "wrong if" (edge-on dumbbell) re-checked on that mesh; E-R3-04. Saves at P50, with the full-detail window of S1 shortened from 3 to 2 slots per near lane (S1 H.4): 41 of 123 near cells x ( 288 - 80 ) = 8.5 k per eye; small, so it is taken only together with step 2 |
 | 4 | Population tier P100 -> P50 -> tier_min: every cell class and the clot by the same k | run-time, at covered moments | still missing frames | fewer cells of every kind; white cells 8 -> 4 -> 2 in Scene 1 (the scanner arrow ends the search) | "1 of N" doubles with each halving, computed from the counts actually submitted (FACTS FN-08 must be a formula). True-density moment: full shell -> reduced shell -> still picture. Audit: count ratio unchanged |
 | 5 | Scene-specific cuts that SCENES already words honestly: S1-07 in its picture form instead of a shell form (the step itself is never dropped: BIO SH-01); cut-away only while the flow is hidden; LDL beads 1,500 -> 750 | design or covered moment | one state is the only one over | as described | S1-07 keeps its narration and label in either form; "blood flow hidden" note; the "enlarged" label is unchanged |
 | 6 | Frame rate 90 -> 72 (`updateTargetFrameRate( 72 )`) | boot (rule B.3) or the governor's last step, under a fade, once | the tier_min population does not hold 90 | slightly less smooth motion | nothing on screen (motion is in seconds); every ms line of part B switches column |
-| 7 | MSAA off (`antialias: false`; r165 has no 2x) | boot only (a context attribute) | `msaa.path` is `blit`, the remedy failed, and run M7 shows the tier holds only without MSAA | crawling edges on every cell and thread; alpha-to-coverage edges become hard | the flap edge and the cut-away wipe use ART's swap fallback; no label |
-| 8 | Framebuffer scale 1.0 -> 0.9 | boot only | fragment-bound after step 1 | everything softer: 18.3 -> 16.5 px per degree; fragments x 0.81 | UI_RULES text sizes re-checked (the 1.0 degree floor suffers first, R4 Q9); DC-005 again |
+| 7 | MSAA off (`antialias: false`; r165 has no 2x) | boot only (a context attribute) | NOT REACHABLE on OculusBrowser 157: its trigger was `msaa.path` = `blit`, and M1 reads in-tile. Kept for a browser update that brings `blit` back (then: remedy of part C note 2 first, then M7) | crawling edges on every cell and thread; alpha-to-coverage edges become hard | the flap edge and the cut-away wipe use ART's swap fallback; no label |
+| 8 | Resolution 1.0 -> 0.9: EITHER framebuffer scale 0.9 (boot only, before the session) OR viewport scale 0.9 through `XRView.requestViewportScale` (available: M1; set at a covered moment, held for the whole scene, undone at the next covered moment) - the second only if sweep stage C5 shows it takes effect with r165 | boot, or covered moment | fragment-bound after step 1 | everything softer: straight ahead 15.2 -> 13.7 px per degree horizontally, 13.3 -> 12.0 vertically (part C note 1); fragments x 0.81 | UI_RULES text sizes re-checked (the 1.0 degree floor suffers first, R4 Q9); DC-UI-01 again. Never a per-frame dynamic resolution (part C row 21) |
 | 9 | Population below tier_min (to P25) | design | 72 Hz does not hold tier_min | a visibly emptier artery (R5 E1: "a clear tube with a few cells") | NOT a render decision: art and biomedical re-review; the main session is told that the realism bar's point 3 cannot be met at the approved look |
 
 Order explained: steps 1-3 cost looks only at the edge of view or in the haze; step 4 costs density but stays honest
@@ -656,25 +786,36 @@ the picture claims.
 
 ## G. Measurement plan
 
+### G.0 Runs done so far (MEASURED on the headset; source files in `.claude/state/device-reports-headset/`)
+
+| Run | When | Files | Scene and build | Result in one line |
+|---|---|---|---|---|
+| M1 (E-R3-01, DC-014) | 2026-12-03 15:29 +0800 | `20261203-072931-xrinfo.json` (window 1), `20261203-072944-xrinfo.json` (window 2), `20261203-072901-hello.json` | Phase 0 shell (cockpit, launch panel, two controller models; 13-24 k triangles, 32-56 draws per frame), DEV build of the working tree at e4b1b6b plus the uncommitted start of the sweep, foveation 1.0 | Adreno 740, OculusBrowser 157; projection layer 3360 x 1760, each eye 1680 x 1760; 90 Hz granted of 72 / 80 / 90 / 120; MSAA x4 in-tile, 0 warnings; highp; ASTC and ETC; multiview extensions present; no parallel compile, no timer query; `requestViewportScale` present; predictions 1-10 PASS, 11 FAIL (good direction), 12 UNREAD; both windows 0 of 270 frames missed, p95 11.58 / 11.56 ms |
+| M2 (DC-016) | 2026-12-03 15:31-15:34 +0800 | `20261203-073125-fps.json` to `20261203-073355-fps.json` (six, `sequence` 1-6, 10 s to 160 s), `20261203-073110-hello.json` | same shell, same build, foveation 1.0 | 5 of 14,269 frames missed (0.035 %); `p95Ms` 11.57-11.71; worst frame 44.3 ms once (report 2); CPU mean 1.28-1.43 ms, p95 1.7-2.1 ms at 22-36 draws; heap 11.2 MB of 2.06 GB; 0 context losses |
+
+Read with `bash tools/device-report.sh --device` (and `--kind fps`, `--json`). What these runs settle and what they do
+not: header of this file; B.2 (calibration), B.3 (rates), B.5 (CPU), C rows 1-4, 7, 8, 13, 20-22 and notes 1-2, E.1, E.3,
+E.4, part H. They settle no number of part D.
+
 ### G.1 The owner's runs on the Quest 3S (each: one URL, then one command on the Mac)
 
 Before any run: `bash tools/dev.sh start` on the Mac (it prints the headset address `https://<IP>:8081`); headset on the
 same Wi-Fi, charged above 50 %, not charging, not casting, controllers in hand, seated. The reports reach the Mac by
-themselves; the owner reads nothing aloud (D-008). Every run is PENDING; none has been done.
+themselves; the owner reads nothing aloud (D-008). M1 and M2 are DONE (G.0); the others are pending.
 
 | Run | URL on the headset | What the owner does | Command on the Mac | What it decides here | Exists today |
 |---|---|---|---|---|---|
-| M1 (= E-R3-01, DC-014) | `https://<IP>:8081/?xrinfo=1` | enter VR, look straight ahead 20 s | `bash tools/device-report.sh --kind xrinfo` | eye-buffer size, rates on offer, MSAA resolve path, precision, extensions, texture limits: part C column "verify", risks 2, 3, 5 | yes (T-003 step 1; its QA fixes are being applied) |
+| M1 (= E-R3-01, DC-014) | `https://<IP>:8081/?xrinfo=1` | enter VR, look straight ahead 20 s | `bash tools/device-report.sh --kind xrinfo` | DONE 2026-12-03 (G.0). Eye-buffer size, rates on offer, MSAA resolve path, precision, extensions, texture limits: part C column "verify", risks 2, 3, 5 | yes (T-003 step 1; its QA fixes are being applied) |
 | M1b (= DC-017, optional) | same, OVR Metrics overlay on | read two numbers | - | prediction 12 of E-R3-01: only if the overlay's eye-buffer size equals `views.list[].viewport` may "App GPU time" be used (B.2 line 4) | needs the tool installed |
-| M2 (= DC-016) | `https://<IP>:8081/?fps=1` | enter VR, look ahead 45 s; then, optional, 5 minutes | `bash tools/device-report.sh --kind fps` | the shell baseline: calibration of B.2 line 2; `render.calls` with real controller models; `maxMs` against `p95Ms` (risk 4) | yes |
+| M2 (= DC-016) | `https://<IP>:8081/?fps=1` | enter VR, look ahead 45 s; then, optional, 5 minutes | `bash tools/device-report.sh --kind fps` | DONE 2026-12-03 (G.0). The shell baseline: calibration of B.2 line 2; `render.calls` with real controller models; `maxMs` against `p95Ms` (risk 4) | yes |
 | M3 (= DC-011) | `https://<IP>:8081/?fps=1` | sweep one ray on and off the button ten times | same | D = the frame-time jump of one 1024 x 512 canvas upload: sets S_max of E.5 | yes |
-| M4 (= E-R3-02, E-R3-03) | `https://<IP>:8081/?dev=sweep`, then `https://<IP>:8081/?dev=sweep&run=2` | enter VR, look straight ahead; look at the floor mark when the panel says so (17 s, run 1 only). 3.7 min and 3.4 min | `bash tools/device-report.sh --kind sweep` | T_knee, the tier, c_draw, c_hero, vertex-bound or fragment-bound, the true-density moment: G.4 | NO: T-003 step 4, specified in G.2 |
+| M4 (= E-R3-02, E-R3-03) | `https://<IP>:8081/?dev=sweep`, then `https://<IP>:8081/?dev=sweep&run=2` | enter VR, look straight ahead; look at the floor mark when the panel says so (17 s, run 1 only). 3.7 min each | `bash tools/device-report.sh --kind sweep` | T_knee, the tier, c_draw, c_hero, vertex-bound or fragment-bound, the true-density moment: G.4 | NO: T-003 step 4, specified in G.2 |
 | M5 | `https://<IP>:8081/?dev=sweep&rate=72` | as M4 run 1 | same | T_knee( 72 ) for rule B.3 | NO |
 | M6 | `https://<IP>:8081/?dev=sweep&scale=1.1&only=tiers` | look ahead 51 s | same | whether scale 1.1 may be considered (part C note 3) | NO |
-| M7 (only if M1 says `msaa.path` = `blit`) | `https://<IP>:8081/?dev=sweep&aa=0&only=tiers` | look ahead 51 s | same | the price of the blit resolve: fallback step 7 | NO |
-
-Order: M1, M2, M3 can run today in one sitting of about 3 minutes. M4 waits for T-003 step 4. M5-M7 only if M4's result
-asks for them (M5 if tier( 90 ) < tier_min; M6 if DC-005 asks for sharper text; M7 if `msaa.path` is `blit`).
+| M7 | DROPPED: it was run only if M1 said `msaa.path` = `blit`; M1 says in-tile (G.0). It returns only if a later M1, after a browser update, reads `blit` | - | - | - | - |
+Order: M3 can run today (about 1 minute). M4 waits for T-003 step 4 (being built). M5 and M6 only if M4's result asks
+for them (M5 if tier( 90 ) < tier_min; M6 if DC-UI-01 asks for sharper text). M1 is repeated after every Quest Browser
+update (the MSAA path, the viewport-scale method and the rates belong to the browser).
 A run is thrown away and repeated if the report says `emulator: true`, the session left `visible`, or the headset
 showed a system dialog.
 
@@ -701,10 +842,11 @@ Added by the sweep, all created and compiled BEFORE the VR button is enabled:
 - Motion and vertex load (`vs=full`, the default): stateless, in the vertex shader, from ONE travel uniform (rec 2):
   travel along s with wrap inside the mesh's own region, a tumble about a per-instance axis, and the arithmetic S1 H.2
   lists for the real lane chunk: one `fract` and one `floor`, a three-round 32-bit integer mix, two sine-cosine pairs,
-  a rotation of position and normal, a bend term, one cosine (the hull height), and two reads of a 64-entry uniform float array with an
+  a rotation of position and normal, a bend term, one cosine (the hull height), and two reads of a 64-entry uniform table (packed `vec4[ 16 ]`, as D.3 asks) with an
   interpolation and one square root. Speed about 0.2 m/s at 3 m: slow, the sweep must not be a comfort test. One `vec4`
   attribute per instance beside the instance matrix. `highp` in the vertex shader. `vs=lite` (stage C4 only): the
-  instance transform and the travel along s, nothing else. CHECKED against S1 H.2 and its request O-04 (two
+  instance transform and the travel along s, nothing else. The NEAR stand-in material has `alphaToCoverage` true and
+  outputs alpha = smoothstep( 0.75, 1.0, distance to the live head ) (UI-07), so its cost is inside every A stage. CHECKED against S1 H.2 and its request O-04 (two
   sine-cosine pairs, a three-round integer mix, a 64-entry uniform-array look-up per vertex): `vs=full` contains each
   of them and the rest of S1's list; the two documents agree. If S1's chunk changes in revision, this list follows it.
 - Material `shade=full`: one opaque `ShaderMaterial` doing the work the real cell shader will do, as far as it is known:
@@ -752,7 +894,7 @@ of group A is skipped (the headset must not be made to judder for a minute). k_f
 (`sweep.kFail`) for run 2. B2 starts when the camera pitch has been within 10 degrees of the mark for 1 s; a stage whose
 pose left the tolerance for more than 10 % of its frames is marked invalid.
 
-Run 2 (`?dev=sweep&run=2`), 12 stages x 17 s = 204 s = 3.4 min. k_ref = `k` from the URL, else `sweep.kFail`, else 1.5:
+Run 2 (`?dev=sweep&run=2`), 13 stages x 17 s = 221 s = 3.7 min. k_ref = `k` from the URL, else `sweep.kFail`, else 1.5:
 
 | Stage | k | Change against its reference | Purpose |
 |---|---|---|---|
@@ -761,6 +903,7 @@ Run 2 (`?dev=sweep&run=2`), 12 stages x 17 s = 204 s = 3.4 min. k_ref = `k` from
 | C2 | k_ref | foveation 1.0 | what fallback step 1 can buy (CL-27 measured it elsewhere, not here) |
 | C3 | k_ref | `shade=flat` | the share of the fragment shader; upper bound for what a cheaper cell shader could buy |
 | C4 | k_ref | `vs=lite` | the share of the lane chunk in the vertex shader (S1 H.2); upper bound for what a simpler far-tier vertex path could buy |
+| C5 | k_ref | viewport scale 0.8: `view.requestViewportScale( 0.8 )` on both views in every frame, BEFORE three.js asks for the sub-images (a wrapper of `XRWebGLBinding.prototype.getViewSubImage` inside the sweep); skipped with a note if `session.globals.requestViewportScale` is false | does the request take effect with r165 (read back `subImage.viewport`: expected 1344 x 1408 = 0.8 x 1680, 0.8 x 1760), and what 0.64 of the fragments buys; decides whether fallback step 8 may use it |
 | R1 | 0.5 | none | reference for groups D and E |
 | D1 | 0.5 | + 100 separate opaque meshes of 12 triangles, one shared geometry and material, in the far band (+ 200 draws per frame) | c_draw |
 | D2 | 0.5 | + 200 such meshes (+ 400 draws per frame) | c_draw |
@@ -771,8 +914,13 @@ Run 2 (`?dev=sweep&run=2`), 12 stages x 17 s = 204 s = 3.4 min. k_ref = `k` from
 
 Options: `rate=72` requests `updateTargetFrameRate( 72 )` before the first stage (and the report shows whether it was
 honoured); `only=tiers` runs A3, A5, A7 alone (51 s); `scale=<s>` sets the framebuffer scale before the session is
-requested; `aa=0` creates the renderer with `antialias: false`. The last two act at renderer creation, so they need a
-dev read of the URL in `src/render/renderer.js` (open point 7).
+requested, so it needs a dev read of the URL where the renderer is created (`src/render/renderer.js`, open point 7).
+`aa=0` is DROPPED with M7.
+
+Foveation in every stage is set by the sweep and read back from the layer each stage (`foveationApplied` =
+`layer.fixedFoveation` equals the value set; M1 shows the layer reports it). This matters more after M1: the shell
+baseline (M1, M2) ran at foveation 1.0, while group A runs at 0.5, so A0 (k = 0) is the first shell figure at the
+lesson's own setting, and C1 (0) the first at the still scenes' setting.
 
 ### G.3 The sweep report (kind `sweep`, same channel and folder as the other reports)
 
@@ -802,7 +950,7 @@ One cumulative report is POSTed after every stage (a run that dies keeps what it
 3. T_budget( R ) = 0.70 x T_knee( R ). The 0.30 margin covers three things nobody has measured: the real shaders against
    the stand-in, heat over a 25-minute lesson (stage G covers 3.5 minutes), and head poses other than "forward".
 4. Tier: rule B.3 lines 3-6. Equivalent form per state: k_max = ( T_budget / 2 - F ) / V with F and V from D.2 (S1
-   working 67.3 / 226.2; S2 worst 141.3 / 138.3; S3 before the replay 92.3 / 138.3; S3 replay 110.8 / 100.4); the
+   working 67.3 / 226.2; S2 worst 141.3 / 138.3; S3 before the replay 92.3 / 138.3; S3 replay 110.8 / 88.4); the
    lesson's k is the largest of 1, 0.5, 0.25 that is <= the smallest k_max. Worked example (invented input, to show the
    rule): A5 holds and A6 does not -> T_knee = 614 k -> T_budget = 430 k -> k_max = ( 215 - 141.3 ) / 138.3 = 0.53 for
    S2 worst, ( 215 - 67.3 ) / 226.2 = 0.65 for S1 -> tier P50.
@@ -832,9 +980,8 @@ One cumulative report is POSTed after every stage (a run that dies keeps what it
 9. Drift: if stage G has `missed / frames` more than 0.01 above A4, or `p95Ms` more than 0.5 ms above A4, the report is
    flagged `drift`: the 5-minute M2 run becomes mandatory and the factor of line 3 is 0.60 until a long run of a real
    scene exists.
-10. MSAA: if `msaa.path` is `blit`, the remedy of part C note 2 is built first, M1 is repeated (the path must read
-    `in-tile` and `msaa.warningSeen` false), then M4 run 1. The price of the resolve itself = the difference between M7
-    and the same three stages of M4.
+10. MSAA: SETTLED for OculusBrowser 157: in-tile (M1). Nothing to derive. If a later M1 reads `blit`: the remedy of
+    part C note 2 first, M1 again, then M4 run 1, and M7 returns to the plan.
 11. Scale 1.1: part C note 3, with M6.
 12. When a real scene exists it replaces the stand-in: every state of D.5 is opened on the headset with `?fps=1` for
     60 s and must HOLD (B.2) with `missed / frames` < 0.005; one whole-lesson run of 25 minutes before release (with the
@@ -854,7 +1001,7 @@ One cumulative report is POSTed after every stage (a run that dies keeps what it
 | Render order, forbidden features (transmission, shadow maps, `scene.environment`, post-processing targets, a third light, a texture above 2,048 px, more than one full-view blended layer) | YES, as assertions | - |
 | Frame time, missed frames, GPU time, CPU time per frame | NO | the Mac's GPU is a different class of machine and headless frame pacing is not the headset compositor's. Desktop milliseconds are printed as a TREND against the previous run of the same Mac, never against the budget |
 | MSAA resolve path, sample count actually used, fixed foveation, eye-buffer size, offered frame rates | NO | the emulator has no WebXR Layers and no tile-based GPU (`unavailable` list of the emulator report) |
-| Shimmer of thin threads, alpha-to-coverage look, banding on the panel, LCD black level, text legibility | NO | device checks (E-R3-07, E-R3-08, DC-005, ART L-1, L-6, L-9) |
+| Shimmer of thin threads, alpha-to-coverage look, banding on the panel, LCD black level, text legibility | NO | device checks (E-R3-07, E-R3-08, DC-UI-01, DC-UI-02, ART L-1, L-6, L-9) |
 | Heat and drift over a lesson, casting cost, Wi-Fi load time on the headset | NO | M2 long run, DC-R4-10, the `boot` block of E.2 |
 
 ### G.6 `tools/perf.sh` (backlog H-01; built by qa-verifier with the first scene; this is its specification)
@@ -896,10 +1043,10 @@ None of these has been observed: they are ranked by what R3's sources and the r1
 | # | Failure | Why it is likely here | Early-warning sign (report field) | First response |
 |---|---|---|---|---|
 | 1 | Vertex and binning overload from instances that are submitted but not seen | the population surrounds the seat; an `InstancedMesh` is culled only as a whole; a tile-based GPU runs the vertex shader for binning and again for shading (CL-07); un-culled instancing cost a Quest 2 a third of its rate (CL-14); no multiview (CL-01), so everything is submitted twice | sweep: group A stops holding at k <= 1.25 (`render.triangles` about 600 k per frame or less); B1 and B2 recover; C1 / C2 change little. In `fps` reports of a real scene: `render.triangles` at the limit and `p95Ms` near 2 x P while `cpu` is small | P50 stays; ladder steps 2-4; lane groups; nothing is added to the vertex shader (no per-vertex texture fetch, no formula relief) |
-| 2 | MSAA resolved by a full-buffer blit every frame, with a console warning each frame | r165 keeps the in-tile path only when the layer's depth is ignored (CL-39); nobody has read that value on this browser | M1: `msaa.path` = `blit`; `layer.ignoreDepthValues` false; `msaa.warningSeen` true and `msaa.inputs.disabledWarningCount` rising about once per frame (`msaa.agreesWithThreeInternals` false means the derivation itself is in doubt). Possible second sign: the shell run M2 with `p95Ms` above P although it submits only about 24 k triangles per frame | part C note 2 (remedy), then M1 again; M7 gives the price; ladder step 7 only as the last of these |
-| 3 | Fill: more pixels than assumed, or shaded more than once | the eye buffer may be larger than 1,680 x 1,760 (the default scale is unpublished for the browser); foveation may not be applied; the true-density shell is a wall of discs at arm's length; 4x MSAA multiplies edge pixels of many small triangles | M1: `views.list[].viewport` above 1,680 x 1,760 or `three.xrRenderTarget` larger; `layer.fixedFoveation` unavailable or not the value set (`foveationApplied` false); sweep: C2 or C3 recover, F1 fails while A at the same triangle count holds | ladder step 1; shell reduced or the still picture; near-to-far order checked; step 8 last |
-| 4 | Main thread over budget: steadily (draw submissions, both eyes) or in spikes (garbage collection, a canvas upload, a program compiled inside the session) | every draw is issued twice; the two controller models alone are about 40 draws per frame (SHELL) and load after the session starts (H-12); the shell allocates per frame today (H-11); a panel redraw is a texture upload of megabytes (the launch panel canvas is 2,048 x 1,024 = 8 MiB) | `maxMs` far above `p95Ms` (spikes) with `callback` p99 far above its p50; `render.programs` rising between `fps` reports of one session (`sequence` 1, 2, 3); `render.calls` above the D.3 limit; sweep `cpu.p95Ms` > 0.36 x P; M3's `maxMs` jump | merge draws (D.4); warm-up before the VR button (E.3); the canvas rules (E.5); fix H-11 and H-12 before the first scene |
-| 5 | The session does not run at the assumed rate, or performance sinks during the lesson | the browser may not offer or honour 90 Hz; a headset 20 minutes into a lesson, or casting to the teacher's screen, has less to give; every figure here comes from runs of a few minutes | M1: `session.frameRate` not 90, `session.supportedFrameRates` without 90 or 72, `session.updateTargetFrameRate` false; `timing.periodMs` not matching the rate; sweep stage G worse than A4 (`drift`); the 5-minute M2: later `sequence` reports worse than the first | rule B.3 with the rate actually offered; the governor (B.4); factor 0.60 (G.4 line 9); a casting run before the pilot (DC-R4-10) |
+| 2 | MSAA resolved by a full-buffer blit every frame, with a console warning each frame | RETIRED for OculusBrowser 157 by M1 (`msaa.path` in-tile, `layer.ignoreDepthValues` true, 0 warnings). A watch item only: the path is the browser's choice and may change with an update, so M1 is repeated after each one. Original reason: r165 keeps the in-tile path only when the layer's depth is ignored (CL-39) | M1: `msaa.path` = `blit`; `layer.ignoreDepthValues` false; `msaa.warningSeen` true and `msaa.inputs.disabledWarningCount` rising about once per frame (`msaa.agreesWithThreeInternals` false means the derivation itself is in doubt). Possible second sign: the shell run M2 with `p95Ms` above P although it submits only about 24 k triangles per frame | part C note 2 (remedy), then M1 again; M7 gives the price; ladder step 7 only as the last of these |
+| 3 | Fill: more pixels than assumed, or shaded more than once | the eye buffer is NOT larger than assumed and foveation IS applied (M1: 1680 x 1760, `layer.fixedFoveation` reads back); M1 and M2 ran at foveation 1.0, the cheapest setting, so nothing is known about fill at the planned 0.5 and 0; the true-density shell is a wall of discs at arm's length; 4x MSAA multiplies edge pixels of many small triangles | M1: `views.list[].viewport` above 1,680 x 1,760 or `three.xrRenderTarget` larger; `layer.fixedFoveation` unavailable or not the value set (`foveationApplied` false); sweep: C2 or C3 recover, F1 fails while A at the same triangle count holds | ladder step 1; shell reduced or the still picture; near-to-far order checked; step 8 last |
+| 4 | Main thread over budget: steadily (draw submissions, both eyes) or in spikes (garbage collection, a canvas upload, a program compiled inside the session) | every draw is issued twice; the two controller models alone are about 40 draws per frame (SHELL) and load after the session starts (H-12); the shell allocates per frame today (H-11); a panel redraw is a texture upload of megabytes (the launch panel canvas is 2,048 x 1,024 = 8 MiB) | SEEN ONCE in M2 on the shell (E.3): `render.programs` 5 -> 6 between reports 1 and 2 with `maxMs` 44.3 ms and `cpu.maxMs` 27.5 ms in report 2. Signs in general: `maxMs` far above `p95Ms` (spikes) with `callback` p99 far above its p50; `render.programs` rising between `fps` reports of one session (`sequence` 1, 2, 3); `render.calls` above the D.3 limit; sweep `cpu.p95Ms` > 0.36 x P; M3's `maxMs` jump | merge draws (D.4); warm-up before the VR button (E.3); the canvas rules (E.5); fix H-11 and H-12 before the first scene |
+| 5 | The session does not run at the assumed rate, or performance sinks during the lesson | 90 Hz is offered and is the default (M1), so the first half is RETIRED; the second half is untouched: 160 s of shell (M2: means 11.11-11.14 ms in all six reports, no trend) says nothing about a headset 20 minutes into a lesson, or casting to the teacher's screen, has less to give; every figure here comes from runs of a few minutes | M1: `session.frameRate` not 90, `session.supportedFrameRates` without 90 or 72, `session.updateTargetFrameRate` false; `timing.periodMs` not matching the rate; sweep stage G worse than A4 (`drift`); the 5-minute M2: later `sequence` reports worse than the first | rule B.3 with the rate actually offered; the governor (B.4); factor 0.60 (G.4 line 9); a casting run before the pilot (DC-R4-10) |
 
 ## Open points (decided here by default; listed for the main session, not questions to the owner)
 
@@ -919,19 +1066,22 @@ None of these has been observed: they are ranked by what R3's sources and the r1
    needs merged meshes or a procedural handle (xr-interaction-engineer), and the models must be loaded before the
    session (H-12), or their programs compile in the headset.
 5. An opaque back hull for the cockpit would bound the population to the forward 200 degrees (same density with 44 %
-   fewer instances, or 1.8 times the density). Art and interaction decision; not assumed in any number here.
-6. The MSAA remedy (part C note 2) relies on undocumented r165 behaviour. It is built only if M1 reports `blit`, and is
-   then proved by M1 itself.
-7. Read-out additions this file needs (T-003 step 4 and later, qa-verifier and render engineer): report kind `sweep`;
-   a `cpu` block; a `boot` block (E.2); `performance.memory` when present; a context-lost counter; ring capacity 4,096;
-   the dev parameters `scale`, `aa`, `rate` read where the renderer is created (`src/render/renderer.js`,
-   `src/index.js`): dev-only, inert without the parameter, allowed before GATE 1 under D-004 as T-003 was.
+   fewer instances, or 1.8 times the density). ART 8e2c0c6 makes it an L-11 variant, not adopted; not assumed in any
+   number here.
+6. CLOSED by M1: the MSAA path is in-tile on OculusBrowser 157, so the undocumented remedy of part C note 2 is not
+   built and M7 is dropped. Re-opened only if a later M1 reads `blit`.
+7. Read-out additions: the `cpu`, `boot`, `memory` and `contextLost` blocks exist since schema 2 and the sampler ring
+   holds 4,096 intervals (`SAMPLER_CAPACITY` in `src/dev/xr-info.js`): DONE. Still needed for M4 (T-003 step 4): report
+   kind `sweep`, `bash tools/device-report.sh --kind sweep`, the dev parameters `scale` and `rate` (`aa` is dropped),
+   and the C5 wrapper (G.2).
 8. OVR Metrics "App GPU time" is usable only if E-R3-01 prediction 12 passes (M1b); vertex / fragment split needs
    Developer Mode and a cable (Q-37). Neither is required by any rule here: missed frames decide.
-9. The memory limit of a Quest Browser tab is not published. The ceilings of E.4 are conservative guesses; the only
-   detector is the context-lost counter.
-10. `docs/agent/UI_RULES.md` part C (canvas rules) should adopt E.5 (one writer: xr-interaction-engineer); the render
-    review of UI_RULES is owed.
+9. The GPU-memory limit of a Quest Browser tab is not published. The JS heap limit is now known (2.06 GB, M1); the
+   texture and geometry ceilings of E.4 remain conservative guesses; the only detector is the context-lost counter.
+10. CLOSED: UI_RULES (380bd76) states E.5 and part C row 4 in UI-38, UI-39 and UI-45; this file took its J.6 requests
+    (E.4 UI rows 19.1 MiB, the label-strip exception of E.5 rule 4, "every calm state", ladder step 1 conditional on
+    DC-UI-02, the fade as a fog-code mix, alpha-to-coverage on the near cells, DC-005 -> DC-UI-01). A full render
+    review of UI_RULES was not made.
 11. Sound: the cost review is in E.7 (accepted with six conditions). Its figures wait for DC-SND-06 and DC-SND-13.
 12. Changes to `src/render/renderer.js` and `src/index.js` that part C implies, all after GATE 1: foveation 0.5 / 0 by
     scene (today 1.0), `CustomToneMapping` from boot (today `NoToneMapping`), `scene.background = null` with a black
@@ -940,6 +1090,16 @@ None of these has been observed: they are ranked by what R3's sources and the r1
     ceiling of 140. It stays flagged until c_draw is measured.
 14. The 0.70 margin, the 1 % missed-frame line and the 3 s governor window are this file's choices, not sourced
     values. They are the first things to revisit when the first real scene has run on the headset.
+15. Pixel density (part C note 1, MEASURED inputs): straight ahead the eye buffer gives about 15.2 px per degree
+    horizontally and 13.3 vertically, not R3's 18.3. Owners to recompute their px figures: xr-interaction-engineer
+    (UI_RULES: text sizes and canvas densities in px; the 1.0-degree floor is 15 x 13 rendered pixels straight
+    ahead); cell-lookdev-artist (ART: sizes in px, L-6 thread thickness, L-7 hand-over at 45-55 px). The render
+    review's 18.3-based figures are superseded by note 1. This argues for M6 (scale 1.1) after M4.
+16. The headset model cannot be confirmed from a report (`page.userAgent` says "Quest 3"; the GPU string is shared).
+    The eye buffer matches R3's 3S prediction. One line from the owner (the model in the headset's settings) closes it.
+17. Default tier: STAYS P50. M1 and M2 measured a shell of at most 24 k triangles per frame at foveation 1.0 with no
+    GPU timer: they say nothing about 300-600 k triangles of instanced cells, which is what decides the tier. The one
+    tier-relevant figure they give is the CPU base (B.5), and it argues for caution, not for more. Only M4 moves it.
 
 ## Measurements log
 
@@ -954,4 +1114,6 @@ with the report file name.
 | 2026-12-03 | production, shell | bundle | Mac | main chunk 611,872 B (597 KiB; 154 KiB gzip); emulator chunk 72 KiB; dev chunk 15 KiB; controller models 4.28 MiB, of which `generic-trigger` 3.86 MiB | T-001, same review |
 | 2026-12-03 | production, shell, with the read-out tools | bundle | Mac | main chunk 612,081 B; dev chunk 42,198 B; emulator chunk 73,322 B | T-003 step 1 |
 | 2026-12-03 | dev, shell | per-frame allocation | Mac | NOT 0: known defect (QA T-001 defect 6, backlog H-11) | `docs/reviews/qa-2026-12-03-T-001.md` |
-| - | - | every headset figure | Quest 3S | NOT MEASURED: runs M1-M7 of G.1 pending | - |
+| 2026-12-03 15:29 +0800 | dev, working tree at e4b1b6b + start of the sweep | Phase 0 shell, `?xrinfo=1` (M1) | HEADSET (browser says "Quest 3"; OculusBrowser 157) | MEASURED: eye 1680 x 1760, layer 3360 x 1760; 90 Hz of 72 / 80 / 90 / 120; MSAA x4 in-tile, 0 warnings; highp; foveation 1 applied; `requestViewportScale` present; 56 / 32 draws, 23,924 / 12,732 triangles per frame; 0 of 270 + 0 of 270 frames missed, p95 11.58 / 11.56 ms | `.claude/state/device-reports-headset/20261203-072931-xrinfo.json`, `20261203-072944-xrinfo.json` |
+| 2026-12-03 15:31-15:34 +0800 | same | Phase 0 shell, `?fps=1` (M2), 160 s | HEADSET, same | MEASURED: 5 of 14,269 frames missed; p95 11.57-11.71 ms; max 44.3 ms once; CPU mean 1.28-1.43 ms, p95 1.7-2.1 ms; 22-36 draws, 5,804-20,280 triangles per frame; programs 5 -> 6 inside the session; heap 11.2 MB; 0 context losses | `.claude/state/device-reports-headset/20261203-073125-fps.json` to `20261203-073355-fps.json` |
+| - | - | every lesson scene, the sweep, M3, M5, M6 | Quest 3S | NOT MEASURED (M7 dropped) | - |
