@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 15:22 +0800 | HEAD at update: 4f9105e (+ this commit) | Branch: dev
+Updated: 2026-12-03 15:27 +0800 | HEAD at update: 8e2c0c6 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -16,9 +16,8 @@ with SendMessage. If none is running: relaunch the owner agent, tell it to CONTI
   F-165, F-166, F-164) NOT yet. SCENES changed after it started (70d339e): rows listed in T-004 notes.
 - xr-interaction-engineer: docs/agent/UI_RULES.md revision barely begun (header names a part J.8 that does not exist yet):
   apply docs/reviews/lesson-2026-12-03-UI_RULES.md (LD-01..26, five kept conflicts), PERF_BUDGET E.5, the S1 table.
-- cell-lookdev-artist: docs/art/ART_BIBLE.md NOT touched yet: apply docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md and
-  docs/reviews/render-2026-12-03-ART_BIBLE.md.
-- DONE since the resume: S1 note (de8c67a) and SOUND_LIST (1460b3e), both revised after the science review and R10.
+- DONE since the resume: S1 note (de8c67a), SOUND_LIST (1460b3e), ART_BIBLE (8e2c0c6), all revised after their reviews.
+  ART_BIBLE raises a zone problem (worked wall would stand 7-11 m away): sent to the UI_RULES agent; see T-004 notes.
 - quest-render-engineer, T-003 step 4: building `?dev=sweep` (PERF_BUDGET G.2-G.4) NOW: src/dev/* (new probes.js, edits to
   params.js, xr-info.js ...) and tools/* are uncommitted until its hand-back + a green check.sh + my own re-run. The owner
   may open ?xrinfo=1 on the Quest meanwhile: the agent was told to keep every saved state compiling and working.
