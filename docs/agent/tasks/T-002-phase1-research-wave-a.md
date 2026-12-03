@@ -29,8 +29,9 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
       blocked the fetch tool); independent fact-check launched 2026-12-03, NOT done yet — commit: <hash>
 - [ ] 3 R2 investigated (0e4b4d7: 52 claims, most read as PubMed abstracts, some from extracts, several derived);
       independent fact-check launched 2026-12-03, NOT done yet — commit: <hash>
-- [ ] 4 R6 investigated; independent fact-check done — commit: <hash>
-- [ ] 5 (R3 investigated 9c72f14, 36 claims, fact-check launched; R4, R5 still investigating) Batch 2: R3, R4, R5 investigated and fact-checked (launched 2026-12-03, earlier than planned: the owner wants speed,
+- [ ] 4 R6 investigated (e3c0a05: 32 claims); independent fact-check launched 2026-12-03, NOT done yet — commit: <hash>
+- [ ] 5 (R3 investigated 9c72f14, fact-check launched; R4 investigated e3c0a05, 65 claims, fact-check launched; R5
+      investigated fa7304b, fact-check waits for R1 / R2) Batch 2: R3, R4, R5 investigated and fact-checked (launched 2026-12-03, earlier than planned: the owner wants speed,
       D-008; R5 moved up because the lesson is a competition entry) — commit: <hash>
 - [ ] 6 Batch 3: R7 investigated and fact-checked (investigation launched 2026-12-03) — commit: <hash>
 - [ ] 7 Owner decisions raised by the reports copied to BACKLOG; summary for the owner; T-003 (Wave B) opened — commit: <hash>
@@ -61,6 +62,19 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
   Strongest differentiator is not visual: measured learning design (pre-training, segments, summaries, predict-then-witness,
   pre/post pilot). ITS FACT-CHECK WAITS for the R1 and R2 fact-checks: R5 calls "platelets at the wall" and a "cell-poor wall
   layer" correct, which R2 disputes for a 3 mm artery - the R5 checker must reconcile against fact-checked R2.
+
+- R4 (investigated, e3c0a05): Q1-Q11, 65 claims (about 35 from abstracts / summaries), rules RC-01.. and RU-01.., 11 device
+  checks, 3 dev-scene experiments. Key point under test: a still cockpit (foreground) is NOT the protection against sickness;
+  a still artery wall and static haze (background) is. All flow-speed limits are the author's starting values from adult data.
+  Conflicts with the current UI_RULES.md skeleton (words per line, panel distance range, off-axis angle) - resolve in Wave B.
+  Raises 8 owner decisions (accounts and age, small IPDs, rest pattern, text budget, narration, hygiene, content notice,
+  heartbeat time base): recommended options taken as defaults (D-008), shown at GATE 1.
+- R6 (investigated, e3c0a05): Q1-Q7, 32 claims. Fit: grade 9 biology objective Б9.2и, textbook «Биологи IX» section 2.4.2
+  (pp. 52-56); grade 8 only supplies prior knowledge. Standard lesson is 40 minutes in the 2019 study plan (CONCEPT says 45).
+  32 of 40 terms sourced; 8 flagged, no translation offered (neutrophil, monocyte, macrophage, catheter, endothelium, plaque,
+  stent, balloon). Several textbook statements diverge from current medicine - for biomedical-content-expert, not to be
+  copied. The one decision that truly needs the owner: naming a Mongolian biology teacher and a physician as reviewers
+  (D-008: not asked as a blocking question; presented at GATE 1 with the list of flagged terms).
 
 ## Notes for the next agent
 
