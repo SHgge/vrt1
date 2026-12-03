@@ -36,8 +36,9 @@ Honest limits of this draft
 - String id: `<step id>.<kind code>.<n>`; the step id is the part before the first dot (`S1-02`, `C1-01`). Strings that
   belong to no step use a group code: `SH` shell page, `LA` launch panel, `SYS` system panels, `CALM`, `LIM`, `WRAP`,
   `BAR` control bar, `MENU`, `TCH` teacher page, `NAV` shared buttons, `PRED` prediction protocol, `STRIP` label-strip
-  fields, `NOTE` strip notes, `LIFE` the life-message pages, `LOG` the log and the "what we simplified" pages, `TAG`
-  reserve gauge tags.
+  fields, `NOTE` strip notes, `LIFE` the life-message pages, `LOG` the log and the "what we simplified" pages, `FOOT`
+  the foot of a picture at another magnification (UI-31), `TAG` retired gauge tags (St `retired`: never copied, not
+  counted).
 - Kind codes: `ttl` title, `pan` line(s) of a full panel, `cap` caption of a task step, `btn` button or target label,
   `ans` answer, `fbr` feedback after the right choice or after the test, `fbw` feedback after a wrong choice (what to
   look for), `h1` hint 1 (hints 2 and 3 are an outline and a sound: no text, UI-86), `fld` label-strip field, `note`
@@ -83,6 +84,8 @@ Placeholders (Latin letters in braces are never shown; the build replaces them)
 | `{MAG}` | magnification of the view | `20 000` |
 | `{MO}` | months of the patient's life that pass in one second of the running age-dial step (F-153 formula; SCENES I.7 B: one label "1 second = 20 months" for all runs) | `20` |
 | `{Y}` | the same in whole years; used (template STRIP.fld.time.9) only when whole years are within about 5 % of the computed value (QA 3.3: 1.7 years shown as «2» would be 18 % too high) | `2` |
+| `{PMAG}` | a picture's own magnification for its FOOT (UI-31): drawn size on the panel over real size at the picture centre, two significant figures, computed by the build | `8 800` (S1-07 picture, S1 D.7) |
+| `{BAR}` | length of a picture's drawn scale bar, in the unit written after it | `10` |
 | `{R}` | replay factor of the clot, computed from the authored animation lengths (F-154 formula), two significant figures | `47` |
 | `{FIT}`, `{n1}` to `{n3}` | random three-digit numbers of the fit check: `{FIT}` on the test line, `{n1}` to `{n3}` on the three number cards (one of them equals `{FIT}`) | `482` |
 | `{P}` | the label of the option the student chose, in the shared template PRED.tmpl.1 | - |
@@ -120,9 +123,10 @@ platelets and white cells are thinned by the same share, or the label must say s
 
 R-4 The magnification sign and the equals sign. The strip uses «×» (U+00D7) after the number and «=» in the scale
 bar, as GLOSSARY section 2 says; in the strip value the «=» has no spaces around it («1 м=50 мкм», QA re-check M-1).
-UI-37 does not list «×» at all and allows «=» only after `audit:font-glyphs`. If either is refused, the fallbacks are in
-the rows `STRIP.fld.mag` and `STRIP.fld.scale` (words only) - but both fallbacks are longer and break the 36 of row 1 in
-the worst case (section 5), so with this budget the two glyphs are in effect REQUIRED.
+UI-37 (second revision, a closed list) allows both: «×» only after a number, «=» for the scale value; what remains is
+`audit:font-glyphs` with the bundled font. If the font lacks either glyph, the fallbacks are in the rows `STRIP.fld.mag`
+and `STRIP.fld.scale` (words only) - but both are longer and break the 36 of row 1 in the worst case (section 5), so
+with this budget the font MUST carry the two glyphs.
 
 R-5 Numbers. Digits; thousands with a non-breaking space («20 000», «5 000»; «1000» without a space, as on a
 microscope; and, in the strip value `STRIP.fld.thin.1` only, N without a space: «1/1100», QA re-check M-1 - the build
@@ -337,7 +341,7 @@ is also on a "what we simplified" page of the log (section 14).
 | NOTE.note.5 | note | Холестерины хэсгийг {K} дахин томруулав. | 40 | X-07: the cholesterol particles are drawn K times larger. The first draft's longer form with "colour added" (46) was over the plan of 44; the colour is said by NOTE.note.9, which follows it in turn | F-071 | G-066, G-125 | final |
 | NOTE.note.6 | note | Фибриний утаслагийг {KF} дахин бүдүүн зурав. | 42 | X-08: fibrin threads drawn KF times thicker | F-109 | G-089 | final |
 | NOTE.note.7 | note | Цусны урсгалыг нуусан. | 22 | Blood flow hidden (while a time-lapse or the replay runs) | - | G-051 | final |
-| NOTE.note.8 | note | Өөр өсгөлт: эс, ялтас энд дэндүү жижиг. | 39 | X-10, Scene 4 standing note: another magnification: cells and platelets are too small here (a group with platelets is written out, Ruling P point 4; QA 7.2) | F-155 | G-124 | final |
+| NOTE.note.8 | note | Өөр өсгөлт: эс, ялтас энд дэндүү жижиг. | 39 | X-10, Scene 4 standing note ONLY: another magnification: cells and platelets are too small here (a group with platelets is written out, Ruling P point 4; QA 7.2). Never with a picture in which cells are the subject (S1-05, S1-07, form (a) copies): there the note is NOTE.note.28 (consistency review S-5) | F-155 | G-124 | final |
 | NOTE.note.9 | note | Өнгийг ялгахад зориулж нэмсэн. | 30 | Colours added to tell things apart (FACTS simplification 5; the label F-025 prescribes) | F-025(label) | - | final |
 | NOTE.note.11 | note | Амьтны туршилтаар хэмжсэн; хүнд янз бүр. | 40 | Measured in animal experiments; in people it varies (the muscle clock of S3-06) | F-114 | - | final |
 | NOTE.call.1 | call | Зүсэж,<br>өнгө нэмсэн | 6 / 11 | X-09 callout on the cut-away: cut open; colours added (two lines of at most 17, C.2a budget 6) | - | - | final |
@@ -349,16 +353,28 @@ is also on a "what we simplified" page of the log (section 14).
 | NOTE.note.24 | note | Ойр: {N} улаан эсээс 1-ийг зурсан. | 34 | Sentence form of the thinning value: near you, 1 of N red cells is drawn (ruling R-3). With «1 100»: 36. Note of S1-07 before the hold, and of the first step of Scenes 2 and 3 in which N changes | F-148 | G-131, G-005 | final |
 | NOTE.note.25 | note | Зүрхний цохилт: бодит хурд | 26 | The MONITOR NOTE of UI-52 (d): heartbeat: real speed. A note of the label strip, not a word on the instrument (UI-43, FACTS F-164 as amended; SCENES I.7 D, ruling on SQ-23). Always the note of S1-01 (after NOTE.note.23 at the change to slow motion, QA re-check m-6), S3-05 and S4-06 unless a note of class (a) is in force; otherwise a standing note that takes turns. Never "unchanged". Same words as the reserve tag TAG.tag.1. (Missing as a shown string in the first draft, QA finding 10) | F-164, F-152 | G-045 | final |
 | NOTE.note.26 | note | Хурдасгасан: {R} орчим дахин хурдан. | 35 | Sentence form of the replay value: sped up about R times. With R = 140: 36. Note of S3-03 at the switch to the replay (the clock switches BEFORE the platelets change shape, F-154), unless NOTE.note.7 is in force | F-154 | G-130* | PROV |
+| NOTE.note.28 | note | Энэ зураг өөр өсгөлттэй. | 24 | "This picture has a different magnification." The note of SCENES rule 9 / UI-31 / UI-52 WHILE a picture at another magnification than the strip's is shown: the S1-07 still picture (P25 and the governor's fallback), the S1-05 slide card, the still copies of SCENES form (a) (S2-03 mechanism pages, the scan-plate copies), the cross-section map as a figure page. Its own value is the picture's FOOT (FOOT.fld.mag, FOOT.fld.scale). Added after the consistency review S-5; replaces NOTE.note.8 in every such place (NOTE.note.8's "cells and platelets are too small here" is false where cells are the subject) | F-143 | G-124 | final |
 
-Gauge tags of SOUND_LIST A.3: RESERVE ONLY. SCENES I.3 rules that instruments carry no words (UI-43), so none of these
-is shown in the default build; they are written so that the wording exists if that ruling changes. Decided default of
-the QA re-check (SOUND_LIST SQ-23): instruments carry NO words; the real-speed statement is NOTE.note.25 (strip),
-S1-01.cap.3 (caption) and LOG.simp.10 (log). Showing any TAG string would first need FACTS F-164 ruling 3 re-opened.
+Picture FOOT (UI-31; consistency review S-5). Every picture that shows the scene at another magnification than the label
+strip, or a squeezed field (the S1-07 picture), carries a foot inside its height: a drawn scale bar with its length and,
+beside it, the picture's own magnification = drawn size on the panel over real size at the picture centre, computed by
+the build, two significant figures, with «орчим» (S1 D.7: about 8,800x for a front-layer cell of S1-07; ART_BIBLE E.3
+7,700-9,500x). Both are values at STRIP size, never typed.
 
 | Id | Kind | Mongolian | Len | English gloss | F | G | St |
 |---|---|---|---|---|---|---|---|
-| TAG.tag.1 | tag | Зүрхний цохилт: бодит хурд | 26 | Heartbeat: real speed (never "unchanged") | F-164 | G-045 | final |
-| TAG.tag.2 | tag | Хурдасгасан үед цохилт сонсогдохгүй | 35 | During time-lapse the heartbeat is not played | F-153 | G-130* | PROV |
+| FOOT.fld.mag | fld | {PMAG}× орчим | 12 OVER (+4) | About PMAG times (the picture's own magnification; with «8 800»: 12; with «1 000»: 12). Word order as «{F} орчим дахин»: the number, then «орчим». OVER the 8 that UI-31 gives the magnification: «орчим» plus a four-digit value cannot fit 8; the foot's two values together are 12 + 6 = 18 of UI-31's 12 + 8 = 20, so the UI owner moves the split (magnification 12, scale value 8) or drops «орчим» from the value - not allowed by UI-31's "with about" | F-143, F-155 | G-124 | final |
+| FOOT.fld.scale | fld | {BAR} мкм | 6 | The length of the drawn scale bar (S1 D.7: «10 мкм»; the build chooses a round length that is 10 to 30 % of the picture width). With «10»: 6; with a millimetre bar (the map) «{BAR} мм» 4-5. Within UI-31's 12 | F-143 | G-128* | PROV |
+
+Gauge tags of SOUND_LIST A.3: RETIRED (consistency review C-8, 2026-12-03; FACTS F-164 ruling 3: no tag on any
+instrument, "not even a reserve one in the shipped build"). TAG.tag.1 to .3 stay below as RETIRED rows (St `retired`;
+ids never reused); the string copier must skip them and they are not counted. The real-speed statement is NOTE.note.25
+(strip), S1-01.cap.3 (caption) and LOG.simp.10 (log).
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| TAG.tag.1 | tag | Зүрхний цохилт: бодит хурд | 26 | RETIRED (consistency review C-8, 2026-12-03): never copied to the build. Heartbeat: real speed - shown instead as the strip note NOTE.note.25 | F-164 | G-045 | retired |
+| TAG.tag.2 | tag | Хурдасгасан үед цохилт сонсогдохгүй | 35 | RETIRED (C-8): never copied to the build. During time-lapse the heartbeat is not played | F-153 | G-130* | retired |
 
 ---
 
@@ -397,7 +413,7 @@ S1-01.cap.3 (caption) and LOG.simp.10 (log). Showing any TAG string would first 
 | S0-05.card.3 | card | Таваг | 5 | A plate | - | - | final |
 | S0-05.card.4 | card | Ширээ | 5 | A table | - | - | final |
 | S0-05.fbr.1 | fbr | Тэмдэглэлд бичигдлээ.<br>Таамаглалд буруу хариулт гэж байхгүй. | 21 / 37 | Written to your log. A guess has no wrong answer. (the only prediction that says so in words, review LD-10) | - | G-142, G-158* | PROV |
-| S0-06.pan.1 | pan | 1 мкм (микрометр) нь 1 мм-ийн мянганы нэг. | 42 | NEW TERM «мкм». 1 micrometre is one thousandth of 1 mm. The unit is the one F-143 states the scale in. MOVED (QA re-check m-4; ruling R-7; SCENES c67724c): a full panel of its own BETWEEN THE THIRD AND THE FOURTH PRESS of the dial, i.e. before the unit is first shown at the last mark (S0-06.cap.5 and the strip value STRIP.fld.scale.1). The first draft put it after the last mark. OPEN for the jury demo: SCENES B.4 shows "no micrometre page on the demo", so there «мкм» appears in S0-06.cap.5 and on the strip without its first use - the demo should show this page too (42 characters, about 4 s with its press), or the presenter says it aloud (lesson-designer decides; R-7's exception would then be recorded here) | F-143 | G-128* | PROV |
+| S0-06.pan.1 | pan | 1 мкм (микрометр) нь 1 мм-ийн мянганы нэг. | 42 | NEW TERM «мкм». 1 micrometre is one thousandth of 1 mm. The unit is the one F-143 states the scale in. MOVED (QA re-check m-4; ruling R-7; SCENES c67724c): a full panel of its own BETWEEN THE THIRD AND THE FOURTH PRESS of the dial, i.e. before the unit is first shown at the last mark (S0-06.cap.5 and the strip value STRIP.fld.scale.1). The first draft put it after the last mark. The jury demo shows it too (SCENES B.4 since 72683e7; was "no micrometre page on the demo"), so «мкм» has its first use on every route | F-143 | G-128* | PROV |
 | S0-06.cap.1 | cap | Өсгөлтийн тохируулгыг дарж, дотогш ороорой.<br>Дарах бүрд зураг томорно. | 43 / 25 | Press the magnification dial and go inward. With every press the picture grows. | - | G-124, G-139 | final |
 | S0-06.cap.2 | cap | Өсгөлт 10×<br>Зүрхний гадаргуу дээрх артери. | 10 / 30 | Magnification 10×. The artery on the surface of the heart. | F-156 | G-022, G-124 | final |
 | S0-06.cap.3 | cap | Өсгөлт 100×<br>Артерийн люмен. Өргөн нь 30 см болов. | 11 / 37 | Magnification 100×. The lumen of the artery. It is now 30 cm wide. | F-156, F-029 | G-037 | final |
@@ -596,7 +612,7 @@ DIAGRAM = S3-91.pan.1 to .pan.4, then S3-06 and S3-07.
 | S3-04.cap.1 | cap | Эхний бүлэн цайвар: ялтаснаас тогтсон. | 38 | DEEPEN. The first clot is pale: it is made of platelets. | F-107 | G-091 | final |
 | S3-04.cap.2 | cap | Тохируулгыг дарж, хэдэн минут урагшлаарай. | 42 | Press the dial and go a few minutes forward. | F-103 | G-139 | final |
 | S3-04.cap.3 | cap | Нэг утаслаг руу чиглүүлээд дараарай. | 36 | Aim at one thread and press. | - | G-089 | final |
-| S3-04.fbr.1 | fbr | Фибриний утаслаг бүлэнг бэхэлнэ. Цусны нэг<br>уураг нарийн утаслаг болдог. | 42 / 28 | `btn: next` (shown as a caption, SCENES c67724c; break moved, was 32 / 38). | NEW TERM «фибрин». Threads of fibrin fasten the clot. A protein of the blood turns into fine threads. | F-106, F-109 | G-089, G-086 | final |
+| S3-04.fbr.1 | fbr | Фибриний утаслаг бүлэнг бэхэлнэ. Цусны нэг<br>уураг нарийн утаслаг болдог. | 42 / 28 | `btn: next` (shown as a caption, SCENES c67724c; break moved, was 32 / 38). NEW TERM «фибрин». Threads of fibrin fasten the clot. A protein of the blood turns into fine threads. | F-106, F-109 | G-089, G-086 | final |
 | S3-05.cap.1 | cap | Тохируулгыг дахин дарж, урагшлаарай. | 36 | Press the dial again and go forward. | - | G-139 | final |
 | S3-05.cap.0 | cap | Цусны бүлэн (тромб) люменийг бөглөлөө.<br>Улаан эсүүд торонд баригдсан. | 38 / 29 | RESERVE ROW, shown on no route since SCENES' fourth revision (c67724c: the demo now shows S3-01, which gives the clot its first use, and S3-05.cap.2 as its one caption page); kept, not withdrawn, in case the demo drops S3-01 again. Former use: ROUTE VARIANT, jury demo only (ruling R-9; QA finding 3), replacing S3-05.cap.2 so that the clot got its first-use form there: a blood clot (thrombus) has blocked the lumen. Red cells are caught in the net. CARRIES THE CAPTION'S BUTTON (QA re-check m-7): the demo has no second pages, so this one page ends with «Дараах» (SCENES S3-05 completes on a page turn) and line 2 holds 33 - the two sentences swapped and «утаслаг» dropped (the demo has no S3-04, where the threads are introduced; was 37 / 38) | F-107, F-108, F-113 | G-090, G-086, G-062 | final |
 | S3-05.cap.2 | cap | Улаан эсүүд утаслаг торонд баригдлаа.<br>Люмен бөглөрлөө. | 37 / 16 | Red cells are caught in the net of threads. The lumen is blocked. (the heart attack is not named here). On the jury demo this is S3-05's only caption page (SCENES c67724c; the net was seen on the scan plate in S3-03). `btn: next` (dimmed until the quiet has passed) | F-107, F-108 | G-090, G-062, G-092 | final |
@@ -626,10 +642,10 @@ DIAGRAM = S3-91.pan.1 to .pan.4, then S3-06 and S3-07.
 | S3-07.log.1 | log | Хагаралд эхлээд ялтас, дараа нь фибрин,<br>улаан эс наалдана. Цус зогсоно.<br>Булчин олон цагийн турш үхжинэ. | 39 / 31 / 31 | Takeaway of Scene 3: first platelets, then fibrin and red cells stick to the crack. The blood stops. The muscle dies over many hours. | F-101, F-107, F-114 | G-007, G-089, G-080 | final |
 | S3-07.btn.1 | btn | Нэмэлт | 6 | More | - | - | final |
 | S3-07.pan.2 | pan | Шигдээс бүр хагарлаас эхэлдэггүй.<br>Задлан шинжилгээгээр 3 бүлэнгийн 1 орчим<br>хагаралгүй гадаргуугийн гэмтэлд үүссэн. | 33 / 40 / 39 | "More" page (optional): not every heart attack starts with a rupture. In autopsy studies about 1 clot in 3 formed on a surface injury without a rupture. Second pass: the scope word "autopsy" restored (FACTS: dropping it makes F-098 an unsupported statement; QA 3.6), "about" restored (QA 3.2), and the glossary wording of erosion «гадаргуугийн гэмтэл» (G-075) instead of «элэгдсэн давхраа» (QA finding 7). «задлан шинжилгээ» is a new provisional glossary row (G-169); the teacher guide prepares students who have lost a relative. Never "one heart attack in three" | F-098 | G-075, G-079, G-169* | PROV |
-| S3-08.cap.1 | cap | Агшсан бүлэнд улаан эсүүд олон талт<br>хэлбэртэй болтол шахагджээ. | 35 / 27 | `btn: next` (SCENES c67724c; line 2 within 33, was 35: «болтлоо шахагдсан байжээ» became «болтол шахагджээ», the same reported past). | EXTRA, OFF by default until the physician agrees. In contracted clots, red cells were found pressed into many-sided shapes. («Агшсан бүлэн», the glossary form G-093, instead of «Чангарсан», QA finding 7) | F-111 | G-093 | final |
+| S3-08.cap.1 | cap | Агшсан бүлэнд улаан эсүүд олон талт<br>хэлбэртэй болтол шахагджээ. | 35 / 27 | `btn: next` (SCENES c67724c; line 2 within 33, was 35: «болтлоо шахагдсан байжээ» became «болтол шахагджээ», the same reported past). EXTRA, OFF by default until the physician agrees. In contracted clots, red cells were found pressed into many-sided shapes. («Агшсан бүлэн», the glossary form G-093, instead of «Чангарсан», QA finding 7) | F-111 | G-093 | final |
 | S3-08.note.1 | note | Хожим (хугацаа тодорхойгүй) | 27 | X-14: later (time not known); never "much later" | F-111 | - | final |
 | S3-90.pan.1 | pan | Цусны бүлэн (тромб) Доржийн артерийг<br>бөглөлөө. Хэн нэгэн түргэн тусламж<br>дуудсан: {EMERGENCY_NUMBER} | 36 / 34 / 12 with «103» | Teacher-skip bridge, page 1 (ROUTE VARIANT, ruling R-9; QA finding 3: the clot had no first-use form on this route): a blood clot (thrombus) has blocked Dorj's artery. Someone called the ambulance: 103. (the number last, after the colon, on its own line end; 12 with «112» too) | F-113, F-138, F-137 | G-086, G-022, G-153 | final |
-| S3-90.pan.2 | pan | Доржид зүрхний шигдээс (инфаркт) болов.<br>Шигдээс ийм бүлэнгүйгээр ч болж болно.<br>Дорж эмнэлэг рүү явж байна. | 38 / 38 / 26 | Page 2 (ROUTE VARIANT): Dorj has had a heart attack (infarction) - the first use of the term on this route, which never reaches S3-06. A heart attack can also happen without such a clot (F-113: said once on every route that names the heart attack). Dorj is on the way to hospital. Line 1 is a sentence about the invented patient, so "classic" is not needed there | F-113, F-167 | G-079 | final |
+| S3-90.pan.2 | pan | Доржид зүрхний шигдээс (инфаркт) болов.<br>Шигдээс ийм бүлэнгүйгээр ч болж болно.<br>Дорж эмнэлэг рүү явж байна. | 39 / 38 / 27 | Page 2 (ROUTE VARIANT): Dorj has had a heart attack (infarction) - the first use of the term on this route, which never reaches S3-06. A heart attack can also happen without such a clot (F-113: said once on every route that names the heart attack). Dorj is on the way to hospital. Line 1 is a sentence about the invented patient, so "classic" is not needed there | F-113, F-167 | G-079 | final |
 | S3-91.pan.1 | pan | Бүрхүүл ирмэгээрээ хагарлаа. | 28 | Diagram version, page 1: the cap cracked at its edge. | F-099 | G-071* | PROV |
 | S3-91.pan.2 | pan | Ялтас наалдаж, цайвар бүлэн үүслээ. | 35 | Page 2: platelets stuck and a pale clot formed. | F-101, F-107 | G-007, G-091 | final |
 | S3-91.pan.3 | pan | Фибрин, улаан эс нэмэгдэж, бүлэн улайлаа. | 41 | Page 3: fibrin and red cells were added and the clot turned red. | F-107, F-108 | G-089, G-092 | final |
@@ -779,7 +795,7 @@ Every simplification below was also labelled where it was in view. Title on each
 | Id | Kind | Mongolian | Len | English gloss | F | G | St |
 |---|---|---|---|---|---|---|---|
 | CALM.pan.3 | pan | Дэлгэц түр зогссон.<br>Доржийн зүрх цохилсоор байна. | 19 / 29 | SQ-24, as SCENES I.7 D rules it: ALWAYS on every calm panel from S3-05 to the end of S4-06 - the calm view (below CALM.pan.1's two lines) and the calm pause C2-01 (below C2-01.pan.1); the 4 text lines this makes are the decided default of the QA re-check m-5 - not only if a pilot shows a misreading: the monitor is paused. Dorj's heart goes on beating. Not in the diagram route S3-91, whose monitor stays LIVE (page 4 says line 2 itself). The monitor is drawn with a pause mark and a frozen, dimmed needle (UI-44's word; "trace" withdrawn, F-164 3b); a flat line is drawn nowhere | F-164 | - | final |
-| TAG.tag.3 | tag | Урсгалыг хараахан хэмжээгүй | 27 | RESERVE (instruments carry no words): flow not measured yet - the state of the flow indicator between the first balloon and the contrast run; drawn as an empty, dashed bar, never as zero | F-127 | G-051 | final |
+| TAG.tag.3 | tag | Урсгалыг хараахан хэмжээгүй | 27 | RETIRED (consistency review C-8): never copied to the build. Was a reserve (instruments carry no words): flow not measured yet - the state of the flow indicator between the first balloon and the contrast run; drawn as an empty, dashed bar, never as zero | F-127 | G-051 | retired |
 | S1-05.fig.1 | fig | Бэлдмэл дээр эс хавтгайрч, будагдсан.<br>Урсаж буй цусанд арай жижиг, будаггүй. | 37 / 38 | X-06, the two lines under the stain FIGURE page of S1-05 (F-022 as amended, A-7; was S1-05.note.1 in three lines, QA 5a): on the slide the cell is flattened and dyed. In flowing blood it is somewhat smaller and has no dye. (NOTE.note.4 is its strip short form) | F-022, F-020 | G-135, G-136 | final |
 | S1-04.fbr.2 | fbr | Энд зурсанд ч 700 орчим улаан эсэд<br>1 цагаан эс ногдоно. | 34 / 20 | Card line after the find (simplification 30, review FM-10): among what is drawn here, too, there is 1 white cell for about 700 red cells. ("about" restored, QA 3.2; "the cells drawn" became "what is drawn": the drawn group includes platelets, Ruling P point 4, QA 7.2) | F-015 | G-005, G-006 | final |
 | NOTE.note.22 | note | Гэрэл биднийх: артери дотор гэрэл байхгүй. | 42 | X-01 in the reviewed wording ("There is no light inside an artery. We added the lamp."): replaces NOTE.note.1 if «харанхуй» ("dark") is judged frightening | - | G-022 | final |
@@ -817,6 +833,11 @@ QA re-check pass (section 25, part 2) - SUPERSEDES the figures above: 449 string
 NOTE.call.6, LOG.simp.18; none withdrawn; S3-05.cap.0 is a reserve row, still counted). By kind: pan 77, cap 59, card 35,
 btn 34, fbr 34, ans 29, note 27, log 22, h1 20, fld 19, menu 15, fbw 15, tch 14, ttl 13, call 13, sys 10, fig 6, tmpl 4,
 tag 3. PROVISIONAL-human 90 (S2-03.cap.1 PROV -> final: its G-130 word left with the line it was in); final 359.
+Consistency-review fixes (docs/reviews/qa-2026-12-03-consistency.md) - SUPERSEDE the line above: 449 LIVE strings plus 3
+RETIRED rows (TAG.tag.1 to .3, St `retired`, not counted, never copied). Added: FOOT.fld.mag, FOOT.fld.scale,
+NOTE.note.28. By kind (live): pan 77, cap 59, card 35, btn 34, fbr 34, ans 29, note 28, log 22, h1 20, fld 21, menu 15,
+fbw 15, tch 14, ttl 13, call 13, sys 10, fig 6, tmpl 4 (tag 0). PROVISIONAL-human 90 (TAG.tag.2 left, FOOT.fld.scale
+with «мкм» came in); final 359. OVER: 1 (FOOT.fld.mag, section 18).
 
 Withdrawn ids (never reused; the numbering gaps are deliberate): BAR.btn.4 (now the hint BAR.h1.1), MENU.menu.15 (now
 the switch of MENU.menu.14), NOTE.note.10 (now the caption S2-04.cap.3), NOTE.note.16 (one note at a time; FACTS F-153
@@ -826,7 +847,9 @@ S5-03.card.4 (S5-03 redesigned).
 
 ## 18. Strings OVER budget (the interaction engineer settles these)
 
-After the second pass NO row is over its UI_RULES C.2a budget and no row is marked OVER. How each first-draft OVER row
+ONE row is marked OVER since the consistency review (S-5): FOOT.fld.mag «{PMAG}× орчим» 12 of UI-31's 8 for the
+picture magnification ("with about" and a four-digit value cannot fit 8; the foot's two values together are 18 of 20:
+the UI owner moves the split to 12 / 8). After the second pass no other row is over its budget. How each first-draft OVER row
 was settled (no table of ids here, so that the QA structure check finds none):
 - The three control-bar names are now the one-word strings themselves («Цэс» 3, «Тайван» 6, «Алгасах» 7; C.2a budget
   10); the armed skip is a drawn mark and its words are the hint BAR.h1.1.
@@ -904,8 +927,8 @@ counts - check these first with `audit:text-fits`):
 | G-071 | «бүрхүүл» (cap) | S2-05.cap.3, .cap.4, S2-06.pan.2, .cap.2, S2-90.pan.2, S3-01.pan.1, S3-02.pan.1, S3-03.cap.2, S3-91.pan.1, S5-01.card.2, NOTE.note.19, LOG.simp.16 |
 | G-073 | «нимгэн бүрхүүл» | S2-06.pan.2 (through G-071) |
 | G-081 | «сорви» | S4-06.pan.1, S4-06.call.1, NOTE.call.5, TCH.tch.4 |
-| G-128 | «мкм» | STRIP.fld.scale.1, S0-06.cap.5, .pan.1, .fbr.1, S2-06.cap.2 |
-| G-129, G-130 | «удаан / удаашруулсан», «хурдасгасан / хурдан» | STRIP.fld.time.3, .5, .6, NOTE.note.23, .26, S1-01.cap.3, LOG.simp.3, TAG.tag.2 (S2-03.cap.1 left the list in the QA re-check: its value line has no G-129 / G-130 word) |
+| G-128 | «мкм» | STRIP.fld.scale.1, S0-06.cap.5, .pan.1, .fbr.1, S2-06.cap.2, FOOT.fld.scale |
+| G-129, G-130 | «удаан / удаашруулсан», «хурдасгасан / хурдан» | STRIP.fld.time.3, .5, .6, NOTE.note.23, .26, S1-01.cap.3, LOG.simp.3 (TAG.tag.2 retired; S2-03.cap.1 left the list in the QA re-check: its value line has no G-129 / G-130 word) |
 | G-169 | «задлан шинжилгээ» (autopsy; added in the second pass) | S3-07.pan.2 |
 | G-138 | «таних багаж» | S1-02.cap.1 |
 | G-144, G-145, G-147, G-148 | menu, rest, start / continue / exit, virtual environment | SH.*, BAR.btn.1, NAV.btn.3, MENU.ttl.1, MENU.menu.1, C1-01.ttl.1, TCH.tmpl.2 |
@@ -986,7 +1009,9 @@ counts - check these first with `audit:text-fits`):
 All 50 step rows of SCENES have strings (second pass, hand tally): 295 step strings, 22 on the LIFE and LOG pages, 129
 shared (shell and launch 17, controls and protocol 15, calm / system / limits 15, menu 17, teacher page 15, strip values
 18, strip notes and legend 29, reserve tags 3) = 446. QA re-check pass: 295 step strings, 23 on the LIFE and LOG pages
-(LOG.simp.18), 131 shared (strip notes and legend 31: NOTE.note.27, NOTE.call.6) = 449. Steps also use the shared buttons NAV.* and the templates PRED.*.
+(LOG.simp.18), 131 shared (strip notes and legend 31: NOTE.note.27, NOTE.call.6) = 449. Consistency fixes: 295 + 23 +
+131 shared (strip values and foot 20: + FOOT.fld.mag, .scale; strip notes and legend 32: + NOTE.note.28; tags 0: three
+retired) = 449 live. Steps also use the shared buttons NAV.* and the templates PRED.*.
 Route variants counted with their steps: S2-04.cap.0, S2-05.cap.5, S3-05.cap.0 (jury demo), S2-90.pan.1, .pan.2 (short
 route), S3-90.pan.1, .pan.2 (teacher skip), S4-04.cap.0 (short route and demo), S3-06.pan.4 (skip form).
 
@@ -1035,15 +1060,16 @@ and the strings follow; the list is kept so the history can be read.
 
 QA re-check pass (2026-12-03; supersedes the second pass's points where they differ):
 - SCENES (lesson-designer): (1) S0-06: the micrometre page S0-06.pan.1 stands between the third and the fourth press
-  (DONE in c67724c); OPEN: the demo omits it, so «мкм» is shown there without its first use - show it (about 4 s) or
-  record the exception. (2) S4-06: page 1 draws no scar and has no scar legend
+  (DONE in c67724c); the demo now shows it too (CLOSED: SCENES B.4, 72683e7), so «мкм» has its first use on every
+  route. (2) S4-06: page 1 draws no scar and has no scar legend
   entry; the scar and «Сорви (хожим)» appear on page 2 with S4-06.pan.1. (3) S1-01 at slow motion: the strip note is
   NOTE.note.23 (the factor with «орчим») at the change, then the monitor note; the caption is a value caption whose BODY
   line is the heart sentence ("follow a cell" dropped). (4) S2-03: the caption before the press is a value caption (the
   age-clock value as BIG line); "the blood flow is hidden" is the strip note NOTE.note.7 of the run. (5) S4-04 on the short
   route and the demo: BIG line «Өсгөлт 100×» + the wire sentence; "cells and platelets cannot be seen" is NOTE.note.8.
   (6) Caption buttons as listed in section 18: if a step not listed there gets a page turn, tell this file's owner.
-  (7) The "healthy" wording of C1-01 and the Scene 1 title (QA re-check m-9) is still open in SCENES.
+  (7) The "healthy" wording of C1-01 and the Scene 1 title (QA re-check m-9): CLOSED in SCENES (Scene 1 "Blood flow",
+  as MENU.menu.5 «Цусны урсгал»).
 - UI_RULES (xr-interaction-engineer): (1) record the calm-panel default of m-5 (4 text lines from the blockage on and in
   C2-01; two buttons in Scene 3). (2) Confirm the BIG value line in the title place of the explain layout (S4-01.pan.1).
   (3) Strip row 1: worst case now 36 of 36; «×» and «=» become required glyphs (the word fallbacks of R-4 no longer fit);
@@ -1162,11 +1188,18 @@ Later in the same pass (coordinator messages after SCENES c67724c, UI_RULES J.9,
 | UI_RULES J.9 ruling 7, SCENES "Caption buttons" | Section 18 table of `btn:` marks for every caption-layout string; lines 2-3 of `next` / `tap` captions within 33: S0-06.fbr.1, S1-07.cap.1-3, S3-04.fbr.1, S3-08.cap.1, S4-04.cap.1, S4-05.cap.2 (and earlier S2-03.cap.4, S3-06.cap.3, S4-04.cap.0); hint lines S4-03.h1.1 (31), S4-04.h1.1 (29) |
 | UI_RULES J.9 ruling 1, UI-95; coordinator default | S0-01.fld.1 «{FIT} Ө О Ү У» (digits and capitals only at SMALL); S0-01.pan.1 «Ижил тоотой картыг сонгоорой. Тоо, эсвэл / Ө/О, Ү/У ялгагдахгүй бол «Бүдэг» дараарай.» (40 / 42) |
 | SCENES c67724c (I.8) | S0-06.pan.1 between the third and fourth press (demo: open point); S3-05.cap.0 a reserve row; Scene 3 route forms (demo with S3-01, S3-05.cap.2 only; skip form beside the diagram in the read-out slot); `route=demo5` in R-9 and the route names («богино үзүүлэх», LA.tmpl.1, TCH.tmpl.1) |
-| S1 J.6; PERF_BUDGET after DC-020 | `{N}` examples 310 (Scene 1) and 520 (Scenes 2-3) at the DEFAULT tier P100; P50 fallback 640 / 1,000 (F-148: 78,375 / count); FACTS F-148, Simplification 1, the Numbers list and A-1 recomputed. S1-07 strings checked against its three forms (full shell P100, reduced shell P50, still picture P25): they hold for all three (no number, no form-specific wording) |
+| S1 J.6; PERF_BUDGET after DC-020 | `{N}` examples 310 (Scene 1) and 520 (Scenes 2-3) at the DEFAULT tier P100; P50 fallback 640 / 1,000 (F-148: 78,375 / count); FACTS F-148, Simplification 1, the Numbers list and A-1 recomputed. S1-07 strings checked against its two forms (full shell at P100 and P50, still picture at P25; the reduced shell is withdrawn): they hold for both (no number, no form-specific wording) |
 | ART_BIBLE X-23 | NOTE.note.27, NOTE.call.6, LOG.simp.18 (new); FACTS Simplification 35 |
 | ART_BIBLE X-12, form (c) | LOG.simp.7 and FACTS F-084 cover the authored length of the Scene 3 deposit |
 | UI-37 closed list | No SCRIPT string uses a character outside it (QA check 6 found only «×», «=», «/», «»», all now listed; the new strings use letters, digits, space, «. , ; : / ×» and guillemets) |
 
 Counts after this pass: 449 strings (3 added, none withdrawn; S3-05.cap.0 reserve), PROV 90 / final 359, section 22
 295 + 23 + 131.
+
+Consistency review (docs/reviews/qa-2026-12-03-consistency.md), fixes in this file: S-1 stray pipes in S3-04.fbr.1 and
+S3-08.cap.1 removed (8 cells again); S-2 ruling R-4 reworded (UI-37 lists «×» and «=»; only the font-glyph check
+remains); S-3 S3-90.pan.2 Len 39 / 38 / 27; S-4 section 24 items (micrometre page on the demo, "healthy") marked closed,
+and the S0-06.pan.1 gloss; S-5 FOOT.fld.mag (OVER +4 against UI-31's 8), FOOT.fld.scale, NOTE.note.28 added, NOTE.note.8
+restricted to Scene 4; C-8 TAG.tag.1 to .3 retired. Counts: 449 live + 3 retired rows; note 28, fld 21, tag 0; PROV 90 /
+final 359; OVER 1.
 
