@@ -1,41 +1,47 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 17:34 +0800 | HEAD at update: 99d0704 (+ this commit) | Branch: dev
+Updated: 2026-12-03 19:29 +0800 | HEAD at update: 8e76f13 (+ this commit) | Branch: dev
 
 ## Now
 
-Phase: 1 (research and content lock) - DONE. **GATE 1 is presented to the owner; work STOPS until the owner answers.**
-Summary for the owner: docs/agent/GATE1.md (English) - presented in Mongolian in the conversation on 2026-12-03 17:34 +0800.
-Task files: T-003-device-readout-tools.md (review; DC-014/016/018/019/020 done), T-004-phase1-content-lock-wave-b.md
-(review: steps 1-10 done). Last reviews: docs/reviews/qa-2026-12-03-SCRIPT-recheck.md, qa-2026-12-03-consistency.md
-(all findings fixed). tools/check.sh GREEN; audit.sh xr=1 7 of 7 (52af61e).
-Key settled values: P100 default tier (measured, DC-020), N about 310 / 520; eye 1.20 m above the wall; 15.2 px per
-degree; main route 25:20 of 28:00, short 10:05, jury 6:00 (demo5 5:00); 449 student strings (90 PROVISIONAL).
-Delegated/background: none running.
+Phase: 2 (vertical slice: Scene 0 + Scene 1) - APPROVED at GATE 1 (D-012, owner "continue" on 2026-12-03).
+Active task: docs/agent/tasks/T-005-phase2-vertical-slice.md (step 0 done: generic dev-scene loader; step 1 = Wave 2A).
+Closed for review: T-003 (device read-out tools), T-004 (Phase 1 content lock); GATE 1 summary docs/agent/GATE1.md.
+Delegated/background (all Opus; Fable out of quota until 2026-12-09) - Wave 2A, one owner per directory, each with its
+own dev scene src/dev/scene-<name>.js; nobody edits src/dev/boot.js or params.js; only quest-render-engineer may touch
+src/index.js (renderer set-up, warm-up). If one is not running and its files are half done: relaunch that owner (opus)
+with T-005 step 1x and tell it to CONTINUE from disk.
+- 1a lesson-designer: font (H-02), src/ui canvas text + C.2a layouts, strings generator, ?dev=text (DC-UI-01).
+- 1b hemodynamics-sim-engineer: src/sim flow, lanes, N, tiers, ridge; ?dev=flowcomfort (DC-R4-01).
+- 1c cell-lookdev-artist: src/bio cells, wall, haze, true-density shell + picture; ?dev=cells.
+- 1d xr-interaction-engineer: src/core cockpit, input, haptics, session state, calm, dial, control bar; ?dev=cockpit.
+- 1e quest-render-engineer: src/render renderer, tier + governor, warm-up, tools/perf.sh.
+- 1f sound-designer: src/audio engine per SOUND_LIST; ?dev=audio.
 
 ## Uncommitted work expected
 
-- None. Local dev is about 150 commits ahead of origin/dev (not pushed: every push needs the owner's OK).
+- The Wave 2A agents' files (src/ui, src/lesson, src/sim, src/bio, src/core, src/render, src/audio, src/dev/scene-*.js,
+  tools/perf.sh, fonts). Commit each owner's set after its hand-back and a green `bash tools/check.sh`; never git add -A.
+- Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
 
-1. Wait for the owner's GATE 1 answer (approve facts, script, art direction, budget; defaults D-009 / D-010 / D-011;
-   FACTS over MASTER_PROMPT Phase 2 wording; teacher + physician readers; jury slot length; push of dev).
-2. If changes are asked: route each to its owner agent (model opus; Fable out of quota until 2026-12-09), re-run QA.
-3. After approval: record it as a decision (D-012), mark Phase 1 approved in PLAN.md, open Phase 2 (Scene 0 + Scene 1
-   vertical slice) with a task file; first jobs: bundled font (H-02), session warm-up incl. fallback controller models
-   (PERF_BUDGET E.3), the text ladder dev scene for DC-UI-01, the flow-comfort dev scene for DC-R4-01.
+1. Each 2A hand-back: re-run check.sh and its dev scene (`bash tools/shot.sh --timeout 120000 xr dev=<name>`), look at
+   the PNG, commit; route interface notes to the other owners.
+2. As soon as ?dev=text and ?dev=flowcomfort exist: give the owner DC-UI-01 and DC-R4-01 (Mongolian, exact steps).
+3. Wave 2B (T-005 step 2): lesson-designer step engine + src/scenes/scene0.js, scene1.js; main session wires index.js.
+4. Wave 2C reviews, device checks, GATE 2.
 
 ## Waiting on user
 
-- GATE 1 (blocking). Optional: push of dev; Pages source + main protection (DELIVERY.md 5-6b); DC-015 / DC-017.
+- Nothing blocking. Optional: push of dev; Pages source + main protection (DELIVERY.md 5-6b); DC-015 / DC-017.
 - D-008: apart from the gates, push, main and discarding work, take defaults without asking.
 
 ## Do not
 
 - Never commit on or push to main; no push at all without the owner's OK (D-001). No local main exists - do not create it.
-  Nothing in src/ beyond the shell and dev-only tools before GATE 1 is approved (D-004). No student-facing medical text or
-  number without a FACTS row and biomedical-content-expert review. Never call a headset-only fact verified.
+  No student-facing medical text or number without a FACTS row and biomedical-content-expert review; strings come from
+  SCRIPT only. Never call a headset-only fact verified.
 
 ## Environment notes
 

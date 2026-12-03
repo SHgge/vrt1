@@ -157,3 +157,16 @@ Why: each pair of documents disagreed and D-008 asks for defaults, not questions
 fact-checked source (headset reports, FACTS, R4).
 Consequences: SCRIPT, GLOSSARY, FACTS, ART_BIBLE, S1 and PERF_BUDGET were updated by their owners in T-004 step 10. If
 the owner rejects one at GATE 1, the named owning document changes first and the others follow.
+
+## D-012 GATE 1 passed: Phase 1 approved, Phase 2 (vertical slice) opened
+
+Date: 2026-12-03 (owner's reply after the GATE 1 presentation: "urgeljilj baina uu zogsson uu / continue").
+By: owner. The main session read "continue" as approval of GATE 1 as presented in `docs/agent/GATE1.md`, and said so
+in its reply; the owner may still change any item.
+Decision: facts, script, art direction and budget are approved; the defaults D-009, D-010 and D-011 stand; FACTS
+overrides the MASTER_PROMPT Phase 2 wording (no cell-free band, no rolling on a wall without a deposit, mild near-wall
+platelet excess, steady flow near the seat, heartbeat on the monitor). Not decided by the owner, so the defaults hold:
+agent review of the Mongolian text until a teacher and a physician are named (a teacher read before the pilot remains
+recommended); jury demo 6 minutes (`demo5` kept); no push of `dev` (each push still needs its own OK).
+Consequences: D-004's limit ends; Phase 2 builds Scene 0 + Scene 1 in `src/` (task T-005) to the approved documents,
+then GATE 2 on the headset.

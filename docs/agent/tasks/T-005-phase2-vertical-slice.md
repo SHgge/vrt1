@@ -1,0 +1,70 @@
+# T-005 Phase 2 vertical slice: Scene 0 + Scene 1 at final quality
+
+Status: in-progress   Owner: main session (orchestrates and integrates; each module has one owner agent)   Priority: P0   Gate: user (GATE 2, headset)
+
+## Goal / acceptance criteria
+
+BACKLOG P-04; MASTER_PROMPT Phase 2 as amended by D-012. Scene 0 (fit check, controls, patient and monitor, the dial
+descent in four fades) and Scene 1 (blood flow: identify cells, predict and test wall vs centre speed, true density) run
+in the student build, built to the approved documents: FACTS / GLOSSARY / SCRIPT (strings), SCENES (steps, times,
+completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), S1 (motion, N), PERF_BUDGET (P100 at
+90 Hz on the headset; draws <= 140), SOUND_LIST (sound). Checkable:
+- `bash tools/check.sh` GREEN; `bash tools/audit.sh` and `audit.sh xr=1` green, with the new audits of UI_RULES / S1 /
+  PERF_BUDGET that apply to Scenes 0-1 (strip-fit, text-fits, line-width, flow-angular-speed, controls-always-present,
+  label-strip, head-keepout, texture-uploads, monitor ...).
+- A scripted playthrough of Scenes 0-1 completes every step by the dev driver, with timings within SCENES targets.
+- Production build: student path has no dev code; main chunk size reported.
+- Device checks queued with exact owner instructions (DC-UI-01 first, DC-R4-01, DC-UI-xx, DC-SND-xx, perf run); GATE 2.
+
+## Intent (write BEFORE editing)
+
+- Module layout (AGENTS.md ownership): `src/render/*` quest-render-engineer; `src/core/*` xr-interaction-engineer;
+  `src/sim/*` hemodynamics-sim-engineer; `src/bio/*` cell-lookdev-artist; `src/ui/*`, `src/lesson/*`, `src/scenes/*`
+  lesson-designer (logic) with the artist for look; `src/audio/*` sound-designer; `src/dev/*`, `tools/*` qa-verifier.
+- Every owner builds and proves its part in its own dev scene `src/dev/scene-<name>.js` (`?dev=<name>`, contract in
+  `src/dev/scene-blank.js`, options from `params.query`): no owner edits `src/dev/boot.js` or `src/dev/params.js`.
+  `src/index.js` is edited only by the main session (integration, wave 2B) and by quest-render-engineer for renderer
+  set-up and the session warm-up.
+- Interfaces between owners (owners may refine; record any change in Notes):
+  - sim -> bio: `src/sim/population.js` gives per-kind instance attributes (lane radius, angle, phase, spin, kind) and a
+    vertex chunk + uniforms (`uTravel`, ridge lift) via `applyFlowMotion(material)`; bio geometry/materials accept it.
+  - core -> all: `src/core/session-state.js` publishes the one session state (UI-96: running / calm / menu / teacher /
+    hidden ...) and `monitorLive`; audio, ui, sim read it; nobody keeps its own timer for it.
+  - render: `src/render/tier.js` (default P100, fallback ladder, budgets from PERF_BUDGET D.5), `src/render/warmup.js`
+    (E.3 incl. every controller model the factory can load).
+  - lesson: `src/lesson/strings.js` generated from SCRIPT rows of Scenes 0-1 by a script (no hand-typed student text).
+- Done when: the acceptance criteria above hold and GATE 2 is presented.
+
+## Steps
+
+- [x] 0 Main session: generic dev-scene loader (`?dev=<name>` -> `src/dev/scene-<name>.js`), scene options through
+      `params.query`, session button held until the scene is built — commit: 6168935, 8e76f13
+- [ ] 1 Wave 2A, in parallel (one owner per directory, each with a dev scene and its audits, emulator-verified):
+      1a lesson-designer: bundled OFL Cyrillic font (H-02, licence row) with measured metrics; `src/ui` canvas text and
+         the C.2a layouts (panel, caption, label strip, control bar, figure page); strings generator; `?dev=text` = the
+         text ladder of DC-UI-01 (first device check).
+      1b hemodynamics-sim-engineer: `src/sim` flow field, lanes, travel, thinning N, tiers, ridge lift; `?dev=flowcomfort`
+         = DC-R4-01 (5,000x / 3,000x / 1,000x selectable) with placeholder or real cells.
+      1c cell-lookdev-artist: `src/bio` red cell, platelet, white cells of Scene 1, wall/endothelium, haze, the full
+         true-density shell and its picture form; `?dev=cells` lookdev with the reference sheet.
+      1d xr-interaction-engineer: `src/core` cockpit to ART_BIBLE D.14 / UI_RULES zones, aim-press-hold input, haptics,
+         session state + calm view, magnification dial (UI-11), control bar behaviour; `?dev=cockpit`.
+      1e quest-render-engineer: `src/render` renderer per PERF_BUDGET, tier + governor, session warm-up (E.3),
+         `tools/perf.sh`; budget audits.
+      1f sound-designer: `src/audio` engine per SOUND_LIST (heartbeat, monitor sync, flow bed, UI cues, calm), `?dev=audio`.
+- [ ] 2 Wave 2B: lesson-designer: step engine (completion, hint ladder UI-86, medic's log), `src/scenes/scene0.js` and
+      `scene1.js` composed from the 2A modules; main session wires `src/index.js`.
+- [ ] 3 Wave 2C: qa-verifier full review + playthrough + new audits; biomedical-content-expert review of what a student
+      sees and reads (screenshots); quest-render-engineer perf review; fixes.
+- [ ] 4 Device checks for the owner (DC-UI-01 text ladder and DC-R4-01 flow comfort as soon as 1a / 1b exist), then the
+      slice on the headset; GATE 2 summary; STOP.
+
+## Evidence
+
+<filled as steps finish>
+
+## Notes for the next agent
+
+- Fable agents are out of quota until 2026-12-09: launch owner agents with model opus.
+- If an owner agent died mid-way: relaunch the same owner (opus) and tell it to CONTINUE from the files on disk and its
+  dev scene; never two writers in one directory.

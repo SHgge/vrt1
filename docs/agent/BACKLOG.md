@@ -106,5 +106,6 @@ Source = the "Decisions needed from the owner" list of each fact-checked report 
 | ID | P | Title | Owner | Gate | Status |
 |---|---|---|---|---|---|
 | P-01 | P0 | Phase 1 research tracks R1-R7 | realism-researcher | user (GATE 0) | done (T-002): all seven fact-checked 2026-12-03 |
-| P-02 | P0 | FACTS, GLOSSARY, SCRIPT | biomedical-content-expert | user (GATE 0) | in-progress T-004 |
-| P-03 | P0 | ART_BIBLE, PERF_BUDGET, UI_RULES, scene timing, sound list, sim design note | cell-lookdev-artist, quest-render-engineer, lesson-designer, xr-interaction-engineer, sound-designer, hemodynamics-sim-engineer | user (GATE 0) | todo |
+| P-02 | P0 | FACTS, GLOSSARY, SCRIPT | biomedical-content-expert | user (GATE 0) | done (T-004); approved at GATE 1 (D-012) |
+| P-03 | P0 | ART_BIBLE, PERF_BUDGET, UI_RULES, scene timing, sound list, sim design note | cell-lookdev-artist, quest-render-engineer, lesson-designer, xr-interaction-engineer, sound-designer, hemodynamics-sim-engineer | user (GATE 0) | done (T-004); approved at GATE 1 (D-012) |
+| P-04 | P0 | Phase 2 vertical slice: Scene 0 + Scene 1 at final quality (foundations per owner with dev scenes, then integration, QA, device checks) | all owners; main session integrates | user (GATE 2) | in-progress T-005 |
