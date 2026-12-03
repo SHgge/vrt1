@@ -17,6 +17,9 @@
  */
 import * as THREE from 'three';
 
+import { HULL } from '../sim/params.js';
+import { hullHeight } from '../sim/flow.js';
+
 /** Design eye height above the seat-frame floor and above the wall (UI-15). */
 export const EYE_Y = 1.2;
 /** Radius of the UI shell round E (Definitions). */
@@ -153,27 +156,14 @@ export function rectInZone(r, zone, side = 1, tolerance = 0.25) {
 // ── Flow hull ridge (S1 E.7) ────────────────────────────────────────────
 
 /** Top of the ridge above the wall: y_eye + keep-out radius 0.75 m. */
-export const RIDGE_H0 = 1.95;
-const RIDGE_LS = (Math.PI * RIDGE_H0) / (2 * 0.5);
-
-function smoothstep01(x) {
-	const t = x < 0 ? 0 : x > 1 ? 1 : x;
-	return t * t * (3 - 2 * t);
-}
+export const RIDGE_H0 = HULL.h0;
 
 /**
- * Ridge height H(s, a) above the wall (S1 E.7). s = distance along the
- * stream (seat frame X), a = distance across it (seat frame Z); the ridge
- * is symmetric in both.
+ * Ridge height H(s, a) above the wall (S1 E.7): THE one function,
+ * `hullHeight` of src/sim/flow.js. s = distance along the stream (seat
+ * frame X), a = distance across it (seat frame Z).
  */
-export function ridgeHeight(s, a) {
-	const as = Math.abs(s);
-	if (as >= RIDGE_LS) return 0;
-	const c = (1 + Math.cos((Math.PI * as) / RIDGE_LS)) / 2;
-	const a1 = 0.1 + 0.2 * smoothstep01(as / 1.2);
-	const r = 1 - smoothstep01((Math.abs(a) - a1) / 2.0);
-	return RIDGE_H0 * c * r;
-}
+export const ridgeHeight = hullHeight;
 
 /**
  * Ridge check (assertion A-09 of S1 E.7): every vertex of every visible

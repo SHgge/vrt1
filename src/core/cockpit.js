@@ -42,6 +42,7 @@
 import * as THREE from 'three';
 
 import { EYE_Y, ridgeHeight } from './layout.js';
+import { COCKPIT_DIMENSIONS as DIM } from './cockpit-volume.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const DEG = Math.PI / 180;
@@ -53,25 +54,21 @@ export const COCKPIT_COLORS = {
 	cyan: 0x62d6e8,
 };
 
-/** Lowest point of every hull wall: 0.60 m under the wall plane (UI-15). */
-const SKIRT_BOTTOM = -0.6;
-
-/** Sill: inner face radius, rim tube, rim centre height. The rim top
+/** Dimensions: one source, src/core/cockpit-volume.js (pure JS, so the
+ *  shell generator of src/bio can use the same numbers). The sill rim top
  *  (0.865 m) is at elevation -27.8 degrees from E, and still under the
  *  control bar's lower edge from an eye that has sunk 0.10 m after
- *  placement (-20.3 against -19.4 degrees): a slouching student keeps the
- *  bar in view. */
-const SILL_INNER_R = 0.61;
-const SILL_RIM_R = 0.635;
-const SILL_RIM_TUBE = 0.025;
-const SILL_RIM_Y = 0.84;
-const SILL_OUTER_FOOT_R = 0.95;
-
-/** Far cheeks (ART_BIBLE D.14: 1.10 to 1.15 m out, from yaw 32). */
-const CHEEK_INNER_R = 1.1;
-const CHEEK_OUTER_R = 1.15;
-const CHEEK_YAW_START = 32;
-const CHEEK_TOP = 0.99;
+ *  placement (UI_RULES J.10 ruling 4). */
+const SKIRT_BOTTOM = DIM.skirtBottom;
+const SILL_INNER_R = DIM.sillInnerR;
+const SILL_RIM_R = DIM.sillRimR;
+const SILL_RIM_TUBE = DIM.sillRimTube;
+const SILL_RIM_Y = DIM.sillRimY;
+const SILL_OUTER_FOOT_R = DIM.sillOuterFootR;
+const CHEEK_INNER_R = DIM.cheekInnerR;
+const CHEEK_OUTER_R = DIM.cheekOuterR;
+const CHEEK_YAW_START = DIM.cheekYawStart;
+const CHEEK_TOP = DIM.cheekTop;
 /** Margin kept under the ridge where the ridge limits the cheek top. */
 const RIDGE_MARGIN = 0.06;
 
@@ -80,7 +77,7 @@ const HOOP_Z = 0.35;
 const HOOP_PEAK_Y = 1.8;
 const HOOP_TUBE = 0.015;
 
-const FLOOR_RADIUS = 1.15;
+const FLOOR_RADIUS = DIM.floorRadius;
 
 /** Point at (yaw, r) in the seat frame, horizontally round the eye axis. */
 function xz(yawDeg, r) {

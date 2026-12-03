@@ -55,9 +55,13 @@ import { startCore, updateCore } from '../core/core.js';
 import { STRINGS } from '../lesson/strings.js';
 import { createBarLabelDrawer } from '../ui/layouts.js';
 import { createMagDial } from '../core/dial.js';
+import { createMonitor } from '../core/monitor.js';
 import { fontReady } from '../ui/font.js';
 import { getHapticCounts } from '../core/haptics.js';
 import { getPlacement } from '../core/placement.js';
+import { hiddenByCockpit } from '../core/cockpit-volume.js';
+import { proxyReach } from '../bio/shell-layout.js';
+import shellTable from '../bio/shell-table.json';
 
 const DEG = Math.PI / 180;
 
@@ -169,50 +173,6 @@ function createCalmPanel(interactions) {
 		plate.mesh.visible = show;
 	});
 	return { plate, target, btn };
-}
-
-/** Fake monitor slot in zone M: follows `monitorLive` (UI-44 drawings). */
-function createMonitorSlot(side) {
-	const group = new THREE.Group();
-	group.name = 'Dev_MonitorSlot';
-	group.userData.uiShell = true;
-	const c = zoneCentre(ZONES.M, -side);
-	placeOnShell(group, c.yaw, c.elev);
-	const w = spanMetres(8);
-	const h = spanMetres(8.5);
-	const ink = new THREE.MeshBasicMaterial({ color: 0x141a21, toneMapped: false });
-	const face = new THREE.Mesh(new THREE.PlaneGeometry(w, h), ink);
-	face.name = 'Dev_MonitorSlot_Face';
-	const reading = new THREE.MeshBasicMaterial({ color: 0x62d6e8, toneMapped: false });
-	const needle = new THREE.Mesh(new THREE.PlaneGeometry(0.005, 0.05), reading);
-	needle.position.set(-0.03, 0.02, 0.002);
-	const bar = new THREE.Mesh(new THREE.PlaneGeometry(0.09, 0.012), reading);
-	bar.position.set(0.0, -0.06, 0.002);
-	const text = new THREE.MeshBasicMaterial({ color: 0xf2efe6, toneMapped: false });
-	const pause = new THREE.Group();
-	const barH = spanMetres(2.5);
-	const barW = spanMetres(0.5);
-	for (const dx of [-barW, barW]) {
-		const b = new THREE.Mesh(new THREE.PlaneGeometry(barW, barH), text);
-		b.position.set(dx, 0, 0.004);
-		pause.add(b);
-	}
-	pause.visible = false;
-	group.add(face, needle, bar, pause);
-	let phase = 0;
-	return {
-		group,
-		update(delta) {
-			const live = getSessionState().monitorLive;
-			pause.visible = !live;
-			reading.color.setHex(live ? 0x62d6e8 : 0x3b7884);
-			if (live) {
-				phase += delta * 1.2; // 72 per minute
-				const beat = Math.exp(-((phase % 1) * 12));
-				needle.position.y = 0.02 + 0.012 * beat;
-			}
-		},
-	};
 }
 
 /** Zone overlay: one translucent patch of the shell per zone. */
@@ -475,6 +435,59 @@ function unobstructed(cockpit, items) {
 	return { pass: problems.length === 0, samples, problems: problems.slice(0, 8) };
 }
 
+/**
+ * The S1-07 shell against the cockpit: which shell cells `hiddenByCockpit`
+ * drops, and whether any kept cell comes within its bounding radius of a
+ * hull vertex (it would cut the hull).
+ */
+function shellAgainstCockpit(cockpit) {
+	const { rbc, platelet } = shellTable.counts;
+	const reasons = { kept: 0, tub: 0, well: 0, rim: 0 };
+	const kept = [];
+	shellTable.rows.forEach((r, i) => {
+		const kind = i < rbc ? 'rbc' : i < rbc + platelet ? 'platelet' : 'leuko';
+		const reach = proxyReach(kind, shellTable.index[i]);
+		const why = hiddenByCockpit(r[0], r[1], r[2], reach);
+		if (why) reasons[why]++;
+		else {
+			reasons.kept++;
+			kept.push([r[0], r[1] + EYE_Y, r[2], reach]);
+		}
+	});
+	const v = new THREE.Vector3();
+	let cuts = 0;
+	let worst = Infinity;
+	const byMesh = {};
+	const example = {};
+	cockpit.updateWorldMatrix(true, true);
+	cockpit.traverse((o) => {
+		if (!o.isMesh) return;
+		for (let p = o; p; p = p.parent) if (!p.visible || (p.userData && p.userData.uiShell)) return;
+		const pos = o.geometry.attributes.position;
+		for (let j = 0; j < pos.count; j++) {
+			v.fromBufferAttribute(pos, j).applyMatrix4(o.matrixWorld);
+			for (const [x, y, z, reach] of kept) {
+				const d = Math.hypot(v.x - x, v.y - y, v.z - z) - reach;
+				if (d < worst) worst = d;
+				if (d < 0) {
+					cuts++;
+					byMesh[o.name] = (byMesh[o.name] || 0) + 1;
+					if (!example[o.name])
+						example[o.name] = [v.x, v.y, v.z].map((n) => Math.round(n * 100) / 100);
+				}
+			}
+		}
+	});
+	return {
+		rows: shellTable.rows.length,
+		...reasons,
+		keptCellsCuttingHull: cuts,
+		cutsByMesh: byMesh,
+		cutExample: example,
+		nearestKeptCellToHullM: Math.round(worst * 1000) / 1000,
+	};
+}
+
 function round1(n) {
 	return Math.round(n * 10) / 10;
 }
@@ -503,7 +516,7 @@ function seconds(s) {
 	return new Promise((resolve) => setTimeout(resolve, s * 1000));
 }
 
-function makeDemo({ renderer, camera, player, controllers, bar, dial, calmPanel, interactions, endCalm }) {
+function makeDemo({ renderer, camera, player, controllers, bar, dial, calmPanel, interactions, endCalm, monitor }) {
 	const results = [];
 	let status = 'waiting';
 	const pulses = { left: 0, right: 0 };
@@ -582,7 +595,10 @@ function makeDemo({ renderer, camera, player, controllers, bar, dial, calmPanel,
 		await pressAt('right', bar.plate.meshOf('calm'), barRect('calm'));
 		check('bar calm target enters calm (right)', getSessionState().mode === 'calm');
 		await seconds(0.6);
-		check('monitor PAUSED in calm', getSessionState().monitorLive === false);
+		check(
+			'monitor PAUSED in calm (pause mark, readings frozen)',
+			getSessionState().monitorLive === false && monitor.status().drawing === 'PAUSED' && monitor.status().pauseMark,
+		);
 		const ignoredBefore = interactions.getStats().ignoredCalmPresses;
 		await face('right', 'a-button');
 		check('A in calm changes nothing', getSessionState().mode === 'calm' && interactions.getStats().ignoredCalmPresses === ignoredBefore + 1);
@@ -788,7 +804,7 @@ export function startDevScene(globals, frameHooks, options) {
 	const calmPanel = createCalmPanel(interactions);
 	scene.add(calmPanel.plate.mesh);
 
-	const monitor = createMonitorSlot(opts.side);
+	const monitor = createMonitor({ side: -opts.side });
 	cockpit.add(monitor.group);
 
 	if (opts.zones) scene.add(createZoneOverlay(opts.side));
@@ -818,6 +834,7 @@ export function startDevScene(globals, frameHooks, options) {
 				calmPanel,
 				interactions,
 				endCalm: opts.endCalm,
+				monitor,
 			})
 		: null;
 	if (demo) {
@@ -840,6 +857,7 @@ export function startDevScene(globals, frameHooks, options) {
 	const coverage = [1.1, 1.2, 1.35].map((y) => measureCoverage(renderer, scene, y, false));
 	const coverageWithUi = measureCoverage(renderer, scene, 1.2, true);
 	const ridge = checkRidge(cockpit, 0);
+	const shell = shellAgainstCockpit(cockpit);
 	const barRects = bar.rects();
 	const zoneOf = { menu: 'C', calm: 'C', skip: 'C', teacher: 'C_TEACHER' };
 	const zones = [];
@@ -847,15 +865,15 @@ export function startDevScene(globals, frameHooks, options) {
 		zones.push({ id: `UI_ControlBar:${id}`, zone: zoneOf[id], ...rectReport(barRects[id]), inside: rectInZone(barRects[id], ZONES[zoneOf[id]]) });
 	const dialRect = dial.rect();
 	zones.push({ id: 'Cockpit_MagDial', zone: `S${opts.side > 0 ? '_R' : '_L'}`, ...rectReport(dialRect), inside: rectInZone(dialRect, ZONES.S, opts.side) });
-	const monRect = angularRect(monitor.group.children[0]);
-	zones.push({ id: 'Dev_MonitorSlot', zone: `M${opts.side > 0 ? '_L' : '_R'}`, ...rectReport(monRect), inside: rectInZone(monRect, ZONES.M, -opts.side) });
+	const monRect = angularRect(monitor.group.getObjectByName('Cockpit_Monitor_Face'));
+	zones.push({ id: 'Cockpit_Monitor', zone: `M${opts.side > 0 ? '_L' : '_R'}`, ...rectReport(monRect), inside: rectInZone(monRect, ZONES.M, -opts.side) });
 	const calmRect = angularRect(calmPanel.plate.mesh);
 	zones.push({ id: 'UI_CalmPanel', zone: 'P_FULL', ...rectReport(calmRect), inside: rectInZone(calmRect, ZONES.P_FULL) });
 	const unobstructedReport = unobstructed(cockpit, [
 		...bar.targets.filter((t) => t.rect).map((t) => ({ id: t.id, mesh: t.mesh, rect: t.rect })),
 		{ id: 'teacher', mesh: bar.teacher.mesh, rect: { x: 0, y: 0, w: spanMetres(3), h: spanMetres(3) } },
 		{ id: 'dial', mesh: dial.plate.mesh, rect: { x: 0, y: 0, w: spanMetres(8), h: spanMetres(8) } },
-		{ id: 'monitor', mesh: monitor.group.children[0], rect: { x: 0, y: 0, w: spanMetres(8), h: spanMetres(8.5) } },
+		{ id: 'monitor', mesh: monitor.group.getObjectByName('Cockpit_Monitor_Face'), rect: { x: 0, y: 0, w: spanMetres(8), h: spanMetres(8.5) } },
 	]);
 	const cockpitDraws = [];
 	cockpit.traverse((o) => {
@@ -893,6 +911,7 @@ export function startDevScene(globals, frameHooks, options) {
 			fallbackPass: coverage.every((c) => c.percent >= 25 && c.lowerCornersCovered && c.bottomEdgeCovered === 100),
 		},
 		ridge,
+		shell,
 		zones: { pass: zones.every((z) => z.inside), list: zones },
 		unobstructed: unobstructedReport,
 		cockpitMeshes: { count: cockpitDraws.length, names: cockpitDraws },
@@ -907,6 +926,7 @@ export function startDevScene(globals, frameHooks, options) {
 		dial: { enumerable: true, get: () => ({ index: dial.index, locked: dial.locked, log: dial.log }) },
 		bar: { enumerable: true, get: () => ({ log: bar.log, skips: skipEvents.length, labelFit, quad: barLabelQuad() }) },
 		placement: { enumerable: true, get: () => getPlacement() },
+		monitor: { enumerable: true, get: () => monitor.status() },
 		input: {
 			enumerable: true,
 			get: () => ({ ...interactions.getStats(), tracked: interactions.trackedControllerCount() }),
