@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 19:29 +0800 | HEAD at update: 8e76f13 (+ this commit) | Branch: dev
+Updated: 2026-12-03 19:51 +0800 | HEAD at update: 20814fc (+ this commit) | Branch: dev
 
 ## Now
 
@@ -15,13 +15,16 @@ with T-005 step 1x and tell it to CONTINUE from disk.
 - 1b hemodynamics-sim-engineer: src/sim flow, lanes, N, tiers, ridge; ?dev=flowcomfort (DC-R4-01).
 - 1c cell-lookdev-artist: src/bio cells, wall, haze, true-density shell + picture; ?dev=cells.
 - 1d xr-interaction-engineer: src/core cockpit, input, haptics, session state, calm, dial, control bar; ?dev=cockpit.
-- 1e quest-render-engineer: src/render renderer, tier + governor, warm-up, tools/perf.sh.
+- 1e quest-render-engineer: DONE (hand-back 19:4x), NOT committed: src/render/fog.js imports src/bio/haze.js (1c, still
+  writing). Commit render + bio together after 1c. API in T-005 notes.
 - 1f sound-designer: src/audio engine per SOUND_LIST; ?dev=audio.
 
 ## Uncommitted work expected
 
-- The Wave 2A agents' files (src/ui, src/lesson, src/sim, src/bio, src/core, src/render, src/audio, src/dev/scene-*.js,
-  tools/perf.sh, fonts). Commit each owner's set after its hand-back and a green `bash tools/check.sh`; never git add -A.
+- Why uncommitted: five Wave 2A owners are still writing src/ui, src/lesson, src/sim, src/bio, src/core, src/audio and
+  their src/dev/scene-*.js in parallel; 1e (src/render, src/index.js lines, tools/perf.sh, scene-budget.js) waits on
+  src/bio/haze.js. Each owner's set is committed after its hand-back + green check.sh; never git add -A.
+- Safety snapshot of the whole working tree (no branch, working tree untouched): refs/wip/20261203-195101 (5dab1a3).
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
