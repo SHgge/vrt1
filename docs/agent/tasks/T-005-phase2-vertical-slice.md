@@ -65,6 +65,27 @@ completion), UI_RULES (comfort, zones, text sizes, controls), ART_BIBLE (look), 
 
 ## Notes for the next agent
 
+- PAUSED BY THE OWNER (2026-12-03 22:41 +0800). Step 2 is HALF DONE, committed as wip a0d9791 (check.sh GREEN; the scene code is not wired
+  into src/index.js, so it is in no bundle and has never run). Resume with lesson-designer (opus), CONTINUE step 2:
+  1. src/scenes/world0.js: move the heart behind the panel shell, to about (0, 1.34, -1.6) (at -1.15 it pokes through
+     every full panel).
+  2. Wire src/index.js: boot `scene.fog = createSceneFog()`; `startCore({ renderer, scene, camera, player, cockpit })`,
+     `registerPanel(launch)` on `core.interactions`; `addWorldMixSink((wf, wc, cg, cc) => { setWorldMix(wf, wc);
+     setCalmMix(cg, cc); setViewCovered(wf >= 1 || cg >= 1) })`; `setCoverRequester(() => startWorldFade({ holdS: 0.1 }))`;
+     audio prepare / unlock / `bindSessionState(...)` / `setListener(camera)`, `startAudioSession` on sessionstart;
+     `lesson = await createLessonApp(...)` BEFORE `await warmUp(...)`; frame loop `updateCore(delta)`,
+     `lesson.update(delta)`, `BIO_SHARED.uHeadPos`, `updateAudio()`, `setMonitorAnchor(stage.monitor.group)` +
+     `stage.monitor.update(delta)`, hooks, `updateRenderFrame`, render; launch -> hide launch panel, `lesson.start()` after
+     `whenSessionWarm()`; `lesson` into `globals`; keep the render lines.
+  3. check.sh, `shot.sh xr press=start`, look at the PNGs; then src/dev/scene-play.js (`?dev=play` driver, fails on
+     `noAction`, per-step `active` / `modelS` vs SCENES); audits, perf.sh, production size.
+  Sign-offs owed (from the 2B hand-back): S0-06 micrometre page after the 3rd press and a "next" on S0-06.cap.5 (SCRIPT
+  owner); S1-05 offered only for neutrophil / monocyte, monocyte matched to «Бөөрөнхий бөөм» (biomedical); S1-05.btn.1 and
+  S1-07.btn.1 drawn as symbols, the captions name them (SCRIPT owner); S1-09 gap drawn as «—»; teacher page not built.
+  Gaps for xr: dial "set to last mark" for skip, world-fade option for dials, a scan / aim-cone target kind. Art: tick
+  marks on highlighted platelets (S1-06), P0 grey outline, review of world0 and the pictures. Shell look after the
+  cockpit cut (57e3354) not yet seen.
+
 - Decided (UI_RULES J.10 ruling 8): the SESSION STATE owns `monitorLive`; heartbeat rests go through
   `setHeartbeatRest(reason, on)`; the audio engine mirrors it (supersedes the 1f note that the monitor reads the engine).
 - 1d open points routed: cells cut through the UI shell at 1.16-1.25 m (sim keep-out), wall shows under the hull when
