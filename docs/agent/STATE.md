@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 15:12 +0800 | HEAD at update: de8c67a (+ this commit) | Branch: dev
+Updated: 2026-12-03 15:22 +0800 | HEAD at update: 4f9105e (+ this commit) | Branch: dev
 
 ## Now
 
@@ -19,7 +19,9 @@ with SendMessage. If none is running: relaunch the owner agent, tell it to CONTI
 - cell-lookdev-artist: docs/art/ART_BIBLE.md NOT touched yet: apply docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md and
   docs/reviews/render-2026-12-03-ART_BIBLE.md.
 - DONE since the resume: S1 note (de8c67a) and SOUND_LIST (1460b3e), both revised after the science review and R10.
-- quest-render-engineer, T-003 step 4: `?dev=sweep` (PERF_BUDGET G.2-G.4) NOT started on disk (src/dev/*, tools/*).
+- quest-render-engineer, T-003 step 4: building `?dev=sweep` (PERF_BUDGET G.2-G.4) NOW: src/dev/* (new probes.js, edits to
+  params.js, xr-info.js ...) and tools/* are uncommitted until its hand-back + a green check.sh + my own re-run. The owner
+  may open ?xrinfo=1 on the Quest meanwhile: the agent was told to keep every saved state compiling and working.
 
 ## Uncommitted work expected
 
