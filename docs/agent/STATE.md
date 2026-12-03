@@ -1,11 +1,11 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 13:57 +0800 | HEAD at update: 9877cd3 (+ this commit) | Branch: dev
+Updated: 2026-12-03 14:05 +0800 | HEAD at update: 27d96c4 (+ this commit) | Branch: dev
 
 ## Now
 
 Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A is DONE (R1-R7 all fact-checked, T-002 done), Wave B is running. See docs/agent/PLAN.md.
-Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (dev-only ?xrinfo=1 + report channel; QA review running),
+Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (dev-only ?xrinfo=1 + report channel; QA review FAILED it, fixes running),
 T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents).
 Research reports docs/research/R1..R7: all FACT-CHECKED. Defaults for the decisions they raise: BACKLOG Q-08..Q-46 (D-009).
 Delegated/background (no agent running + file half done = relaunch and tell it to CONTINUE the file):
@@ -14,14 +14,14 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
   and on the emergency number (103 versus a reported move to 112) -> docs/research/R9-facts-refute-check.md.
 - realism-researcher: reads the Ministry of Health heart-attack guideline by eye (see T-004 notes) -> docs/research/R8-moh-guideline-terms.md.
 - xr-interaction-engineer on T-004 step 4: docs/agent/UI_RULES.md from R4 + SCENES (only that file).
-- sound-designer on T-004 step 7a: docs/audio/SOUND_LIST.md (new; only that file).
 - quest-render-engineer on T-004 step 6 + Wave C: docs/agent/PERF_BUDGET.md and docs/reviews/render-2026-12-03-ART_BIBLE.md.
-- qa-verifier on T-003 step 2: reviews commit cb7dd6a (read-out built, emulator-verified only), writes
-  docs/reviews/qa-2026-12-03-T-003.md; it edits no source. Fixes are the main session's next job.
+- quest-render-engineer (second one) on T-003 step 2: fixes the 3 major + 8 minor defects of docs/reviews/qa-2026-12-03-T-003.md
+  in src/dev/*, webpack.config.cjs, tools/device-report.sh, tools/cdp-shot.js, tools/shot.sh; appends evidence to the task file.
 
 ## Uncommitted work expected
 
-- docs/content/*, docs/art/*, docs/audio/*, docs/agent/UI_RULES.md, docs/reviews/qa-*-T-003.md while agents write. Commit documents with
+- SOURCE files of T-003 (src/dev/*, webpack.config.cjs, tools/*) while the fix agent works: never `git add -A`; commit them
+  only after its hand-back and a green `bash tools/check.sh`. Documents the agents above are writing. Commit documents with
   `git add docs/research docs/agent docs/content docs/lesson docs/art docs/audio docs/reviews`.
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
@@ -32,8 +32,8 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
    5,000x, steady flow (F-151), settled on the headset (DC-R4-01).
 2. When R8 and R9 are back: biomedical-content-expert applies them to GLOSSARY and FACTS, then writes SCRIPT.md (step 2b).
    ART_BIBLE.md is DONE (9877cd3; reference images not looked at, all figures hypotheses; science review owed).
-3. When the T-003 QA review returns: fix its findings, commit, add device-check rows to DEVICE_CHECKS.md, tell the owner
-   the one URL to open on the Quest (https://<mac-ip>:8081/?xrinfo=1; then `bash tools/device-report.sh`).
+3. When the T-003 fixes return: re-run check.sh, shot.sh xr xrinfo=1 and the crash request, commit, then tell the owner the
+   one URL (DC-014..017 are queued in DEVICE_CHECKS.md). SOUND_LIST.md is DONE (63 cues, all synthesised; reviews owed).
 4. T-004 Wave C reviews, then GATE 1 (stop and present; R5 "What we may say to a jury" feeds the summary).
    Device-check results from the owner at any time: copy them into DEVICE_CHECKS.md; fix what fails.
 

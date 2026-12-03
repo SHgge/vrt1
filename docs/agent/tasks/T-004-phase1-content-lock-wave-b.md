@@ -45,7 +45,10 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
       with LOD tiers, per-scene cost rows, label register X-01..14, look-dev experiments L-1..12. Reference images were
       NOT looked at; cites research claim ids (bind to FACTS rows in Wave C); reviews owed — commit: 9877cd3
 - [ ] 6 (launched 2026-12-03, together with the render-cost review of ART_BIBLE) PERF_BUDGET.md per-scene allocations (quest-render-engineer; values stay hypotheses until DC results) — commit: <hash>
-- [ ] 7 (7a SOUND_LIST and 7b sim note S1 launched 2026-12-03) SOUND_LIST.md (sound-designer) and S1 flow-model note (hemodynamics-sim-engineer; needs FACTS) — commit: <hash>
+- [ ] 7 7a DONE: SOUND_LIST.md draft (sound-designer): 63 cue ids from 9 synthesis programs, no sample files, heartbeat as
+      a real-time monitor reading (never pulses with slow motion), 88-node graph built once, device checks DC-SND-01..14,
+      open questions SQ-01..20 with defaults, new fact needs FN-A1..A4 - commit: see `docs(audio)`.
+      7b RUNNING: sim note S1 (hemodynamics-sim-engineer) — commit: <hash>
 - [x] 8 Main session: deploy.yml `cancel-in-progress: false` (the action versions v3 + v4 are a supported pair: no bump);
       DELIVERY step 7 corrected (CNAME file is ignored with an Actions deployment) — commit: see `fix(delivery)`
 - [ ] 9 Wave C reviews (biomedical on art bible + sim note; render engineer on art bible cost; qa-verifier: every SCRIPT number

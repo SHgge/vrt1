@@ -85,7 +85,7 @@ Source = the "Decisions needed from the owner" list of each fact-checked report 
 | H-14 | P2 | Capture driver and service / shared workers (QA re-check N2): a page with a service worker never reaches `[SHOT_READY]`, a SharedWorker's request is not seen. Must be solved before D-04 (offline build) adds a service worker | qa-verifier | D-04 | todo |
 | H-15 | P1 | Session button edge cases (QA re-check observations): a refused session request shows the student nothing; a double click on exit starts a new session in the emulator | xr-interaction-engineer | phase:2 | todo |
 | H-16 | P0 | Shared origin with the sibling lesson on the same github.io account: never `localStorage.clear()`, "delete all caches" or "unregister all service workers"; prefix every storage key and cache name with the lesson id (R7 Q1.7b, fact-checked) | quest-render-engineer, lesson-designer | phase:2 | todo |
-| H-17 | P1 | Copy device checks R7-DC-01..22 and DC-R4-01 into DEVICE_CHECKS.md with the T-003 read-out steps | main session | none | todo |
+| H-17 | P1 | Copy device checks R7-DC-01..22 and DC-R4-01 into DEVICE_CHECKS.md with the T-003 read-out steps | main session | none | done (index in DEVICE_CHECKS.md, DC-014..017 queued) |
 | H-13 | P2 | `guard-main.sh` only guards Claude Code and cannot resolve variables, aliases or scripts (8 documented cases); real protection is the GitHub branch rule (DELIVERY step 6b) | owner | user | todo |
 
 ## Delivery

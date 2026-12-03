@@ -34,7 +34,9 @@ must hand its numbers to the Mac by itself.
 ## Steps
 
 - [x] 1 `?xrinfo=1` read-out, report channel, `tools/device-report.sh` (quest-render-engineer; main session re-ran check.sh, `shot.sh xr xrinfo=1`, read the PNG and the saved report: emulator only) — commit: cb7dd6a
-- [ ] 2 (review launched 2026-12-03; suspicion to resolve: report prints "right 0 x 800 at 640,0" for the right eye) qa-verifier review `docs/reviews/qa-<date>-T-003.md`; fixes — commit: <hash>
+- [ ] 2 Review DONE: `docs/reviews/qa-2026-12-03-T-003.md` = FAIL (3 major, 8 minor; no blocker; the "right 0 x 800" line is
+      correct, IWER is mono by default). Fixes RUNNING (quest-render-engineer, launched 2026-12-03 14:05): defects 1-11 and
+      the cdp-shot time-out; it appends "Step 2 fixes" evidence below. Then main session re-runs the checks — commit: <hash>
 - [ ] 3 Device checks queued; owner told the one URL — commit: <hash>
 - [ ] 4 (after step 2) E-R3-02 instance sweep `?dev=sweep` with placeholder cell geometry, same report channel — commit: <hash>
 - [ ] 5 Results from the headset copied into PERF_BUDGET.md by quest-render-engineer — commit: <hash>

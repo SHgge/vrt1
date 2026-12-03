@@ -39,3 +39,30 @@ Result values: `pending` | `pass` | `fail` | free text with numbers. IDs are `DC
 | DC-011 | `https://<IP>:8081/?fps=1` | Sweep one ray on and off the "ЭХЛЭХ" button ten times. | Does `max` jump when the button lights up or goes dark? | the highest `max` value seen | pending |
 | DC-012 | `https://<IP>:8081/` | Stand up, look at the panel and the floor disc, sit down again. | Is the panel still comfortable to read standing? Does the disc stay on the floor? | notes | pending |
 | DC-013 | same | Load the page, switch the Mac's Wi-Fi off, then tap "ВИРТУАЛ ОРЧИНД ОРОХ". | Rays must appear; do the controller models appear? (Expected: no - they are fetched after the session starts; backlog H-12.) | models yes/no | pending |
+| DC-014 | `https://<IP>:8081/?xrinfo=1`, controllers in hand, seated. ONLY after the T-003 step 2 fixes are committed (see STATE.md) | Accept the certificate warning. Tap "ВИРТУАЛ ОРЧИНД ОРОХ". Keep the headset on and look straight ahead for 20 s. | The second line of the dark panel: green `report saved: hh:mm:ss UTC`, or red `report NOT saved: ...`. The first line must read `XR INFO - HEADSET`. | Only if red: that one line, word for word. Otherwise nothing - the Mac has the numbers (`bash tools/device-report.sh --kind xrinfo`; its first line must say `DEVICE` and the sender must be the headset's address). | pending |
+| DC-015 | same session as DC-014 | Read the panel top to bottom once. | Can you read the first letters of every line at the left edge without strain? Is any line cut off at the right? Does the picture ever freeze? | yes / no each | pending |
+| DC-016 | `https://<IP>:8081/?fps=1` | Enter VR, stay 45 s looking ahead. (Optional: 5 minutes.) | Nothing to read: reports go to the Mac by themselves (`bash tools/device-report.sh --kind fps`). | "done" | pending |
+| DC-017 | OVR Metrics Tool overlay on (optional: needs the tool installed), `https://<IP>:8081/?xrinfo=1` in VR | Read the overlay. | "Eye buffer width / height". | the two numbers | pending |
+
+How the DC-014 report is judged against the twelve predictions of experiment E-R3-01: the table in
+`docs/reviews/qa-2026-12-03-T-003.md`, section "Device checks to queue". The results go into `docs/agent/PERF_BUDGET.md`.
+
+## Checks defined in other documents (not runnable yet: each needs a later build)
+
+They keep the id their document gave them; the full row (what to do, what to look for, what to report) is in that document.
+When the build a check needs exists, the main session copies the row into the queue above with a `DC-0xx` number.
+All of them are UNVERIFIED.
+
+| Ids | Defined in | About | Needs first |
+|---|---|---|---|
+| R7-DC-01..04, 16, 20 | `docs/research/R7-delivery-classroom-jury.md`, device-check table | Offline start: service worker in the Quest Browser, Wi-Fi off, two days later, update button, dev build | the service worker (Phase 4) |
+| R7-DC-05, 06, 08, 09, 15, 19 | same | Install entry in the Browser menu, tab after sleep and restart, QR scanner, Web Launch link, boundary prompt, sleep / update settings | nothing: can be run on the shell today |
+| R7-DC-07, 22 | same | Jury kit: Developer Mode, USB cable, `adb reverse`, cast in the developer hub, proximity sensor off | Developer Mode on the demo headset (BACKLOG Q-37) |
+| R7-DC-10, 11, 12, 17 | same | Casting and recording: does the cast show the VR scene, frame cost, a network without internet | 10, 12, 17: the shell today; 11: a busy scene |
+| R7-DC-13, 14 | same | Battery per lesson; headset taken off for 10 s / 60 s / 5 min | 14: the shell today; 13: the full lesson |
+| R7-DC-18 | same | No headset: a person opens Meta's help pages (agents get only a title) | nothing |
+| R7-DC-21 | same | Two headsets on one Meta account | only if that account model is chosen |
+| DC-R4-01 (10,000x / 3,000x / 1,000x), 02, 04 | `docs/research/R4-comfort-ui-adolescents.md`, device-check table | Is the planned flow comfortable for 5 minutes; does the still wall matter; heartbeat surge. DC-R4-01 settles the slow-motion factor (FACTS F-151, provisional 5,000x) | the dev scene `?dev=flowcomfort` (Phase 2) |
+| DC-R4-03, 07, 08 (and the text-size ladder that R4 adds to the existing DC-005) | same | Time-lapse comfort, ray target size, calm view, smallest comfortable Mongolian text | the scenes (Phase 2-3) |
+| DC-R4-06, 09, 10, 11 | same | Students: lens position and IPD, whole-lesson pilot, casting during the lesson, classroom sound level | the full lesson and the pilot students |
+| DC-SND-01..14 | `docs/audio/SOUND_LIST.md`, part H.1 | Start tone, heartbeat variants, classroom volume and bleed, HRTF, frame cost of sound, latency, headset off, cast with sound, 28-minute run | the Phase 2 sound engine and its dev switches |
