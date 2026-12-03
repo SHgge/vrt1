@@ -49,3 +49,16 @@ in `MASTER_PROMPT.md`, present in about 10 lines and wait.
 Why: The owner steers what students will see; quota should go to the work the owner values most.
 Consequences: Nothing of the lesson (artery, cells, steps) is built before Gate 1 approves facts, script, art direction and
 budget. Allowed in `src/` before that: the shell and dev-only helpers that are inert without URL parameters.
+
+## D-005 GitHub repository
+
+Date: 2026-12-03
+Decision: The lesson's repository is `https://github.com/SHgge/vrt1` (created by the owner; public; account `SHgge`). It is
+the `origin` remote of this working copy.
+Why: Owner's answer to BACKLOG Q-03 at GATE 0 ("repo created").
+Consequences: The repository is public: everything pushed (code, docs, commit author e-mail) is readable by anyone. The owner
+created it WITH an initial commit, so `origin/main` already exists (85c90c6, only `README.md`) and shares no history with
+`dev`; the first release therefore cannot be "create main from release/0-shell" - see `docs/agent/DELIVERY.md` step 6. Pages
+is already switched on (source not yet checked). A push still needs the owner's OK each time until the owner says otherwise
+(D-001). The Pages sub-path will be `/vrt1/`.
+

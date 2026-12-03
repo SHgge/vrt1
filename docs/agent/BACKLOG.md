@@ -14,7 +14,7 @@
 |---|---|---|---|
 | Q-01 | Headsets per class: Variant A (one each) or B (station rotation)? | Design for A, keep the short route for B | open |
 | Q-02 | Grade (8 or 9) and the lesson date; pilot date at least one week earlier | - | open |
-| Q-03 | New GitHub repository (name, public or private, account) for this lesson | New public repository `VRArteryLab` under the account that owns VRBioLab | open |
+| Q-03 | New GitHub repository (name, public or private, account) for this lesson | New public repository `VRArteryLab` under the account that owns VRBioLab | answered: `SHgge/vrt1`, public (D-005) |
 | Q-04 | Narrative: keep "nano-medic saves Dorj, 52"? | Keep | open |
 | Q-05 | Who reviews the medical content: a biology teacher, a physician? | Both, before Gate 1 closes | open |
 | Q-06 | Bundle an open-licence (SIL OFL) Cyrillic font, although the rule says "CC0 assets"? | Yes, one family, with a licence row | open |
@@ -44,7 +44,7 @@
 
 | ID | P | Title | Owner | Gate | Status |
 |---|---|---|---|---|---|
-| D-01 | P0 | Create the GitHub repository and give this Mac push access (see `docs/agent/DELIVERY.md`) | owner | user (Q-03) | todo |
+| D-01 | P0 | Create the GitHub repository and give this Mac push access (see `docs/agent/DELIVERY.md`) | owner | user (Q-03) | repository created (D-005), `origin` added; push access not tested (no push yet) |
 | D-02 | P0 | First release branch so that Pages serves the shell; verify the live URL and the offline behaviour | main session + owner merge | user | todo |
 | D-03 | P1 | QR code and short link for the lesson URL, printed in the teacher guide | lesson-designer | D-02 | todo |
 | D-04 | P1 | Offline / installable build (service worker) decision after R7 | quest-render-engineer | phase:1 (R7) | todo |

@@ -15,6 +15,16 @@ Mac, a 404 on Pages and a domain that needed DNS - this plan exists so that does
   `tools/shot.sh` and `tools/audit.sh` on the Mac, not by the workflow: run both on the production build before every
   release branch (backlog H-04).
 
+## Status (2026-12-03)
+
+Steps 1 and 2 are done by the owner: `https://github.com/SHgge/vrt1`, public (D-005). `origin` is added and fetched. The
+repository was created with an initial commit, so `origin/main` exists (85c90c6, `README.md` only) with no history in common
+with `dev`; Pages is already on (source unknown). Nothing has been pushed. Next: step 3 / 4 (the owner's OK to push `dev`).
+
+Because `main` already exists, step 6 changes: the agent prepares `release/0-shell` from `dev` and merges `origin/main` into
+it (`--allow-unrelated-histories`, keeping this project's `README.md`), so that the owner can open a pull request
+`release/0-shell` -> `main` on github.com and merge it. The agent never pushes or merges `main` itself.
+
 ## What needs the owner (credentials or decisions)
 
 | # | Action | Who | Why an agent cannot |
