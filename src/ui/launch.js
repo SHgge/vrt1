@@ -1,29 +1,36 @@
 /**
  * @file Launch panel - Phase 0 shell (owner: lesson-designer).
  *
- * One panel in front of the seat with the lesson title and one button.
- * Pulling the trigger on it (either hand) or clicking it with the mouse
- * is the first user gesture: it unlocks audio and proves ray input.
- * The real menu, the always-visible "back to menu" / "skip step" strip
- * and the scale/time indicator are built after Gate 1.
+ * One full reading panel in its zone (UI_RULES zone P, 0.96 x 0.48 m,
+ * 1024 x 512, centre 1.5 degrees below the eye line at 1.25 m) with the
+ * lesson title and one button. Pulling the trigger on it (either hand) or
+ * clicking it with the mouse is the first user gesture: it unlocks audio
+ * and proves ray input. The real launch panel (LA rows of SCRIPT: "go on /
+ * new student", the fit check) is built in T-005 wave 2B.
+ *
+ * Text waits for the bundled font (UI-36): until `fontReady` settles the
+ * panel shows its empty opaque body and has no target.
  *
  * Scene name: UI_LaunchPanel.
  */
 import { Panel } from './panel.js';
 import { STRINGS } from '../lesson/strings.js';
+import { fontReady } from './font.js';
+import { placeOnShell } from './text.js';
 
-/** Panel size in metres and canvas size in logical pixels (2:1). */
-const WIDTH = 0.9;
-const HEIGHT = 0.45;
+/** Full panel of UI_RULES zone P (UI-38 reference canvas). */
+const WIDTH = 0.96;
+const HEIGHT = 0.48;
 const CANVAS_W = 1024;
 const CANVAS_H = 512;
-/** In front of the seat, above the console, below a seated eye line. */
-const POSITION = [0, 1.12, -1.25];
+/** Zone P, full panel: yaw 0, elevation -1.5 degrees, on the 1.25 m shell. */
+const ELEVATION = -1.5;
 
 /**
  * @param {{ scene: object, onLaunch: (controller: object|null) => void }} options
  * @returns {{ panel: Panel, setHover: (id: string|null) => void,
- *   setLaunched: () => void, isLaunched: () => boolean, dispose: () => void }}
+ *   setLaunched: () => void, isLaunched: () => boolean, dispose: () => void,
+ *   ready: Promise<void> }}
  */
 export function createLaunchPanel({ scene, onLaunch }) {
 	const panel = new Panel({
@@ -31,44 +38,57 @@ export function createLaunchPanel({ scene, onLaunch }) {
 		height: HEIGHT,
 		canvasW: CANVAS_W,
 		canvasH: CANVAS_H,
-		pixelScale: 2,
 	});
 	panel.mesh.name = 'UI_LaunchPanel';
-	panel.mesh.position.fromArray(POSITION);
+	placeOnShell(panel.mesh, { elevation: ELEVATION });
 	let launched = false;
+	let fontSettled = false;
 
-	function render() {
-		panel.clear();
-		panel.drawBackground('rgba(14, 22, 32, 0.94)', '#5fa5d6');
-		panel.drawText(STRINGS.title, CANVAS_W / 2, 120, {
-			font: 'bold 84px sans-serif',
+	function draw(p) {
+		const D = p.degPx(1);
+		const ctx = p.ctx;
+		p.drawBackground();
+		const big = p.font('BIG');
+		const body = p.font('BODY');
+		const title = p.font('TITLE');
+		p.drawText(STRINGS.title, p.canvasW / 2, D * (1 + 3.9 / 2), {
+			font: big.css,
 		});
-		panel.drawText(STRINGS.shellNote, CANVAS_W / 2, 215, {
-			font: '40px sans-serif',
-			color: '#a9c4d8',
+		p.drawText(STRINGS.shellNote, p.canvasW / 2, D * (5.5 + 2.24 / 2), {
+			font: body.css,
 		});
+		const rowTop = p.canvasH - D * (1 + 4.5);
 		if (launched) {
-			panel.drawText(STRINGS.ready, CANVAS_W / 2, 370, {
-				font: 'bold 56px sans-serif',
-				color: '#8fe0c0',
+			p.drawText(STRINGS.ready, p.canvasW / 2, rowTop + D * 2.25, {
+				font: title.css,
 			});
-		} else {
-			panel.drawButton({
-				id: 'start',
-				label: STRINGS.start,
-				x: 312,
-				y: 300,
-				w: 400,
-				h: 140,
-				font: 'bold 60px sans-serif',
-				onClick: (controller) => onLaunch(controller),
-			});
+			return;
 		}
-		panel.update();
+		ctx.font = title.css;
+		const w = Math.max(D * 8, ctx.measureText(STRINGS.start).width + D * 2);
+		p.drawButton({
+			id: 'start',
+			label: STRINGS.start,
+			x: (p.canvasW - w) / 2,
+			y: rowTop,
+			w,
+			h: D * 4.5,
+			font: title.css,
+			onClick: (controller) => onLaunch(controller),
+		});
 	}
 
-	panel.onHoverChange = render;
-	render();
+	function render() {
+		if (!fontSettled) return;
+		panel.redraw(launched ? 'launched' : 'idle', draw);
+	}
+
+	// The opaque body is there from the first frame; the words follow the font.
+	panel.redraw('empty', (p) => p.drawBackground());
+	const ready = fontReady.then(() => {
+		fontSettled = true;
+		render();
+	});
 	scene.add(panel.mesh);
 
 	return {
@@ -80,5 +100,6 @@ export function createLaunchPanel({ scene, onLaunch }) {
 		},
 		isLaunched: () => launched,
 		dispose: () => panel.dispose(),
+		ready,
 	};
 }

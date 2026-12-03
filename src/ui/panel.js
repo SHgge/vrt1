@@ -1,51 +1,51 @@
 /**
- * @file Reusable canvas-textured 3D panel for VR floating UI.
+ * @file Canvas-textured panel for the VR UI (owner: lesson-designer).
  *
- * A Panel wraps a CanvasTexture mapped onto a PlaneGeometry. Buttons
- * are drawn into the canvas and stored as rectangular hit-test regions.
- * The interaction system raycasts against the panel's mesh, reads the
- * UV of the hit, and calls panel.hitTest(u, v) to find which button
- * was struck.
+ * A Panel wraps a canvas texture on a plane. Buttons are drawn into the
+ * canvas and kept as rectangles for the hit test: the interaction system
+ * (src/core/interactions.js) raycasts the panel's mesh, reads the UV of
+ * the hit and calls panel.hitTest(u, v).
  *
- * Usage:
- *   const panel = new Panel({ width: 0.8, height: 0.4 });
- *   panel.onHoverChange = render;
- *   function render() {
- *     panel.clear();
- *     panel.drawBackground();
- *     panel.drawText('Title', 512, 60, { font: 'bold 38px Georgia' });
- *     panel.drawButton({ id: 'a', label: 'Action', x: 100, y: 200, w: 800, h: 80, onClick: ... });
- *     panel.update();
- *   }
- *   render();
- *   scene.add(panel.mesh);
+ * Rules this class carries (UI_RULES):
+ *   - UI-39: the canvas is drawn and uploaded only when its CONTENT
+ *     changes (`redraw(key, draw)` skips an unchanged key). Hover is NOT a
+ *     redraw: it is an outline mesh in front of the button (UI-80), one per
+ *     button, built when the button is drawn and only shown or hidden.
+ *   - UI-38: mipmaps, trilinear filtering, anisotropy 4.
+ *   - UI-32 / UI-33: the panel body is opaque, unlit, not tone-mapped, not
+ *     fogged, and writes depth.
+ *   - UI-36: text uses the bundled font (src/ui/font.js); callers await
+ *     `fontReady` before the first draw.
+ * Drawing uses LOGICAL canvas px with the same scale on both axes:
+ * `pxPerMetre` = canvasW / width. When the texture's aspect differs from the
+ * plane's (the control bar of UI-38: 1280 x 128 on 1.11 x 0.10 m) the
+ * vertical axis is stretched by ctx.scale, so letters keep their shape.
  *
- * Text is drawn with the system sans-serif stack. Mongolian Cyrillic
- * (including the letters U+04E8/U+04E9 and U+04AE/U+04AF) rendered
- * correctly this way in VR BioLab on the Quest Browser; emoji and symbol
- * glyphs did not (DC-016), so panels carry letters, digits and plain
- * punctuation only. A bundled font is an open decision (BACKLOG H-02).
- *
- * Owner: lesson-designer; carried over from VR BioLab.
+ * Owner: lesson-designer; carried over from VR BioLab and rebuilt in T-005.
  */
 import * as THREE from 'three';
+import { COLORS, SHELL_RADIUS, classFont, roundRectPath } from './text.js';
+import { fontCss } from './font.js';
 
-/** Default panel canvas resolution — 1024×512 reads sharply at typical
- *  VR viewing distance (0.5–1.5 m) without ballooning texture memory. */
+/** Default canvas: a full reading panel (UI-38, 1024 x 512 on 0.96 x 0.48 m). */
 const DEFAULT_CANVAS_W = 1024;
 const DEFAULT_CANVAS_H = 512;
+/** Outline width of a hovered target: 0.2 degree (UI-80: >= 0.15). */
+const OUTLINE_DEG = 0.2;
+/** The outline stands this far in front of the panel face (metres). */
+const OUTLINE_LIFT = 0.002;
 
 export class Panel {
 	/**
 	 * @param {{
 	 *   width: number,           // world-space width in metres
 	 *   height: number,          // world-space height in metres
-	 *   canvasW?: number,        // canvas LOGICAL pixel width (default 1024)
-	 *   canvasH?: number,        // canvas LOGICAL pixel height (default 512)
-	 *   pixelScale?: number,     // physical/logical pixel ratio (default 1).
-	 *                            // Set to 2 for retina-style sharpness on
-	 *                            // text-heavy panels — physical canvas grows
-	 *                            // 2× while draw coords stay logical.
+	 *   canvasW?: number,        // texture width in texels (default 1024)
+	 *   canvasH?: number,        // texture height in texels (default 512)
+	 *   pixelScale?: number,     // texels per logical px (default 1)
+	 *   distance?: number,       // reading distance from E (default 1.25)
+	 *   mipmaps?: boolean,       // default true (UI-38)
+	 *   opaque?: boolean,        // default true (UI-32)
 	 * }} options
 	 */
 	constructor({
@@ -54,41 +54,48 @@ export class Panel {
 		canvasW = DEFAULT_CANVAS_W,
 		canvasH = DEFAULT_CANVAS_H,
 		pixelScale = 1,
+		distance = SHELL_RADIUS,
+		mipmaps = true,
+		opaque = true,
 	}) {
+		this.width = width;
+		this.height = height;
+		this.distance = distance;
+		/** Logical px per metre, the same on both axes. */
+		this.pxPerMetre = canvasW / width;
 		this.canvasW = canvasW;
-		this.canvasH = canvasH;
+		/** Logical height: equals canvasH unless the texels are not square. */
+		this.canvasH = height * this.pxPerMetre;
 		this.canvas = document.createElement('canvas');
-		this.canvas.width = canvasW * pixelScale;
-		this.canvas.height = canvasH * pixelScale;
+		this.canvas.width = Math.round(canvasW * pixelScale);
+		this.canvas.height = Math.round(canvasH * pixelScale);
 		this.ctx = this.canvas.getContext('2d');
-		if (pixelScale !== 1) {
-			// All drawing uses logical coordinates; ctx.scale upscales them
-			// to the physical canvas. drawButton/drawText callers don't need
-			// to know the scale.
-			this.ctx.scale(pixelScale, pixelScale);
-		}
+		this.ctx.scale(pixelScale, (pixelScale * canvasH) / this.canvasH);
 
 		this.texture = new THREE.CanvasTexture(this.canvas);
 		this.texture.colorSpace = THREE.SRGBColorSpace;
-		this.texture.anisotropy = 8;
-		// Disable mipmaps — text and crisp UI suffer from the blurry
-		// pre-filtered mip levels when the panel is far from the camera.
-		this.texture.minFilter = THREE.LinearFilter;
+		this.texture.anisotropy = 4;
 		this.texture.magFilter = THREE.LinearFilter;
-		this.texture.generateMipmaps = false;
+		this.texture.minFilter = mipmaps
+			? THREE.LinearMipmapLinearFilter
+			: THREE.LinearFilter;
+		this.texture.generateMipmaps = mipmaps;
 
 		this.material = new THREE.MeshBasicMaterial({
 			map: this.texture,
-			transparent: true,
-			depthWrite: false,
-			side: THREE.DoubleSide,
+			transparent: !opaque,
+			depthWrite: true,
+			toneMapped: false,
+			fog: false,
+			side: THREE.FrontSide,
 		});
+		this.opaque = opaque;
 
 		this._mesh = new THREE.Mesh(
 			new THREE.PlaneGeometry(width, height),
 			this.material,
 		);
-		this._mesh.renderOrder = 10; // draw on top of opaque scene
+		this._mesh.renderOrder = 10;
 
 		/** Buttons registered for hit-test. Reset by clear(). */
 		this.buttons = [];
@@ -96,24 +103,64 @@ export class Panel {
 		this.hoveredButton = null;
 		/** Suppresses hit-test during fade-out etc. */
 		this.disabled = false;
-		/** Optional callback invoked on hover-change so the menu factory
-		 *  can rerender. The Panel itself does not auto-render. */
+		/** Optional callback on hover change (no redraw is needed for hover). */
 		this.onHoverChange = null;
+		/** Key of the content now on the canvas (see redraw). */
+		this.contentKey = null;
+		/** Canvas draws and texture uploads since creation (UI-39 audits). */
+		this.drawCount = 0;
+		this._outlines = new Map();
+		this._outlineMaterial = new THREE.MeshBasicMaterial({
+			color: COLORS.cyan,
+			toneMapped: false,
+			fog: false,
+		});
 	}
 
-	/** The underlying THREE.Mesh — add this to the scene. */
+	/** The underlying THREE.Mesh: add this to the scene. */
 	get mesh() {
 		return this._mesh;
+	}
+
+	/**
+	 * Font of a text class on this panel (src/ui/text.js classFont).
+	 * @param {string} cls BIG | TITLE | BODY | STRIP | SMALL
+	 * @param {number} [weight]
+	 */
+	font(cls, weight) {
+		return classFont(cls, this, weight);
+	}
+
+	/** Logical px of an angle at this panel's distance, at its centre. */
+	degPx(deg) {
+		return (
+			2 * this.distance * Math.tan((deg * Math.PI) / 360) * this.pxPerMetre
+		);
+	}
+
+	/**
+	 * Redraws only when `key` differs from the content on the canvas
+	 * (UI-39). `draw(panel)` paints the whole canvas; the upload follows.
+	 * @returns {boolean} whether it drew
+	 */
+	redraw(key, draw) {
+		if (key !== null && key === this.contentKey) return false;
+		this.clear();
+		draw(this);
+		this.contentKey = key;
+		this.update();
+		return true;
 	}
 
 	/** Wipe canvas + button list. Call before redrawing. */
 	clear() {
 		this.buttons = [];
 		this.ctx.clearRect(0, 0, this.canvasW, this.canvasH);
+		for (const o of this._outlines.values()) o.visible = false;
 	}
 
-	/** Filled rectangle background with a 2 px inset border. */
-	drawBackground(color = 'rgba(20, 28, 40, 0.92)', borderColor = '#5fa5d6') {
+	/** Opaque body with an inset border (UI-32: alpha 1 under text). */
+	drawBackground(color = COLORS.ink, borderColor = null) {
 		const ctx = this.ctx;
 		ctx.fillStyle = color;
 		ctx.fillRect(0, 0, this.canvasW, this.canvasH);
@@ -124,11 +171,11 @@ export class Panel {
 		}
 	}
 
-	/** Single line of text. */
+	/** Single line of text (bundled font unless `font` is given). */
 	drawText(text, x, y, options = {}) {
 		const {
-			font = '28px sans-serif',
-			color = '#ffffff',
+			font = fontCss(28),
+			color = COLORS.text,
 			align = 'center',
 			baseline = 'middle',
 		} = options;
@@ -141,8 +188,8 @@ export class Panel {
 	}
 
 	/**
-	 * Rounded button with hover state. Adds the rectangle to the hit-test
-	 * list. Call drawButton in your render() before update().
+	 * A target: raised body, cyan rim, centred label. Its hover look is an
+	 * outline mesh (UI-80), not a redraw. Adds the rectangle to the hit test.
 	 *
 	 * @param {{ id: string, label: string, sublabel?: string,
 	 *   x: number, y: number, w: number, h: number, font?: string,
@@ -150,52 +197,98 @@ export class Panel {
 	 */
 	drawButton({ id, label, sublabel, x, y, w, h, font, onClick }) {
 		const ctx = this.ctx;
-		const isHover = this.hoveredButton === id;
-
-		// Rounded-rect background
-		const r = 10;
-		ctx.beginPath();
-		ctx.moveTo(x + r, y);
-		ctx.lineTo(x + w - r, y);
-		ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-		ctx.lineTo(x + w, y + h - r);
-		ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-		ctx.lineTo(x + r, y + h);
-		ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-		ctx.lineTo(x, y + r);
-		ctx.quadraticCurveTo(x, y, x + r, y);
-		ctx.closePath();
-
-		ctx.fillStyle = isHover ? '#5fa5d6' : '#2a4258';
+		roundRectPath(ctx, x, y, w, h, Math.min(12, h / 6));
+		ctx.fillStyle = COLORS.raised;
 		ctx.fill();
-		ctx.strokeStyle = isHover ? '#cfeaff' : '#4a87b3';
-		ctx.lineWidth = 2;
+		ctx.strokeStyle = COLORS.cyan;
+		ctx.lineWidth = Math.max(2, this.degPx(0.15));
 		ctx.stroke();
 
-		// Labels
-		const textColor = isHover ? '#0a1a28' : '#ffffff';
-		const subColor = isHover ? '#1a3a52' : '#a0bdd0';
-		ctx.fillStyle = textColor;
-		ctx.font = font || '28px sans-serif';
+		ctx.fillStyle = COLORS.text;
+		ctx.font = font || this.font('TITLE').css;
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'middle';
 		if (sublabel) {
-			ctx.fillText(label, x + w / 2, y + h / 2 - 12);
-			ctx.font = '18px sans-serif';
-			ctx.fillStyle = subColor;
-			ctx.fillText(sublabel, x + w / 2, y + h / 2 + 16);
+			ctx.fillText(label, x + w / 2, y + h / 2 - h * 0.15);
+			ctx.font = this.font('BODY').css;
+			ctx.fillStyle = COLORS.dim;
+			ctx.fillText(sublabel, x + w / 2, y + h / 2 + h * 0.22);
 		} else {
 			ctx.fillText(label, x + w / 2, y + h / 2);
 		}
+		this.addTarget({ id, x, y, w, h, onClick });
+	}
 
+	/** Registers a hit rectangle (logical px) and prepares its hover outline. */
+	addTarget({ id, x, y, w, h, onClick }) {
 		this.buttons.push({ id, x, y, w, h, onClick });
+		this._outlineFor(id, x, y, w, h);
+		if (this.hoveredButton === id) this._showOutline(id);
+	}
+
+	/** Rectangle of a target in the panel's local metres (centre, size), for
+	 *  geometry other owners put on a target (armed mark, pulse). */
+	targetRectMetres(id) {
+		const b = this.buttons.find((t) => t.id === id);
+		if (!b) return null;
+		const k = 1 / this.pxPerMetre;
+		return {
+			x: (b.x + b.w / 2) * k - this.width / 2,
+			y: this.height / 2 - (b.y + b.h / 2) * k,
+			w: b.w * k,
+			h: b.h * k,
+		};
+	}
+
+	_outlineFor(id, x, y, w, h) {
+		const key = `${id}:${x},${y},${w},${h}`;
+		let o = this._outlines.get(id);
+		if (o && o.userData.key === key) return o;
+		if (o) {
+			this._mesh.remove(o);
+			o.geometry.dispose();
+		}
+		const k = 1 / this.pxPerMetre;
+		const t = 2 * this.distance * Math.tan((OUTLINE_DEG * Math.PI) / 360);
+		const hw = (w * k) / 2 + t;
+		const hh = (h * k) / 2 + t;
+		const shape = new THREE.Shape();
+		shape.moveTo(-hw, -hh);
+		shape.lineTo(hw, -hh);
+		shape.lineTo(hw, hh);
+		shape.lineTo(-hw, hh);
+		shape.closePath();
+		const hole = new THREE.Path();
+		hole.moveTo(-hw + t, -hh + t);
+		hole.lineTo(-hw + t, hh - t);
+		hole.lineTo(hw - t, hh - t);
+		hole.lineTo(hw - t, -hh + t);
+		hole.closePath();
+		shape.holes.push(hole);
+		o = new THREE.Mesh(new THREE.ShapeGeometry(shape), this._outlineMaterial);
+		o.name = `${this._mesh.name || 'UI_Panel'}_Hover_${id}`;
+		o.position.set(
+			(x + w / 2) * k - this.width / 2,
+			this.height / 2 - (y + h / 2) * k,
+			OUTLINE_LIFT,
+		);
+		o.visible = false;
+		o.renderOrder = 11;
+		// Not hit-testable: the interaction system raycasts the panel only.
+		o.raycast = () => {};
+		o.userData.key = key;
+		this._mesh.add(o);
+		this._outlines.set(id, o);
+		return o;
+	}
+
+	_showOutline(id) {
+		for (const [oid, o] of this._outlines) o.visible = oid === id;
 	}
 
 	/**
-	 * Find the button under a UV coordinate (0..1). Three.js raycaster
-	 * returns UV with V increasing upward; the canvas Y-axis goes the
-	 * other way, so we flip V here.
-	 *
+	 * Find the button under a UV coordinate (0..1). V grows upward in
+	 * three.js and downward on the canvas, so V is flipped here.
 	 * @returns {{ id, x, y, w, h, onClick } | null}
 	 */
 	hitTest(u, v) {
@@ -209,21 +302,29 @@ export class Panel {
 		);
 	}
 
-	/** Update the hovered button id; fires onHoverChange when it changes. */
+	/** Update the hovered button id: shows its outline (no canvas upload). */
 	setHover(id) {
-		if (this.hoveredButton !== id) {
-			this.hoveredButton = id;
-			if (this.onHoverChange) this.onHoverChange(id);
+		if (this.hoveredButton === id) return;
+		this.hoveredButton = id;
+		const known = id !== null && this.buttons.some((b) => b.id === id);
+		this._showOutline(known ? id : null);
+		if (this.onHoverChange) this.onHoverChange(id);
+	}
+
+	/** 0..1 material alpha for fades; the body is opaque again at 1. */
+	setOpacity(opacity) {
+		const a = Math.max(0, Math.min(1, opacity));
+		this.material.opacity = a;
+		const transparent = !this.opaque || a < 1;
+		if (this.material.transparent !== transparent) {
+			this.material.transparent = transparent;
+			this.material.needsUpdate = true;
 		}
 	}
 
-	/** 0..1 — drives the material's alpha (used for fade transitions). */
-	setOpacity(opacity) {
-		this.material.opacity = Math.max(0, Math.min(1, opacity));
-	}
-
-	/** Push the canvas pixels onto the GPU texture. Call once per render. */
+	/** Push the canvas pixels onto the GPU texture (once per content change). */
 	update() {
+		this.drawCount++;
 		this.texture.needsUpdate = true;
 	}
 
@@ -232,6 +333,9 @@ export class Panel {
 		this.buttons = [];
 		this.onHoverChange = null;
 		if (this._mesh.parent) this._mesh.parent.remove(this._mesh);
+		for (const o of this._outlines.values()) o.geometry.dispose();
+		this._outlines.clear();
+		this._outlineMaterial.dispose();
 		this._mesh.geometry.dispose();
 		this.material.dispose();
 		this.texture.dispose();

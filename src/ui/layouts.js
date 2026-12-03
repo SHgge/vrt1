@@ -1,0 +1,788 @@
+/**
+ * @file The reading layouts of UI_RULES C.2a and the two fixed strips of
+ * part D (owner: lesson-designer; T-005 step 1a).
+ *
+ *   createCaption      caption of a task step (2 BODY lines + the reserved
+ *                      hint line; the caption-button rule; a caption with a
+ *                      value: a BIG line and one BODY line)
+ *   createFullPanel    full reading panel, explain layout (title or BIG
+ *                      value line, up to 3 BODY lines, the spare hint line,
+ *                      a row of up to 2 buttons)
+ *   createFigurePage   one still picture (up to 40 degrees) with its FOOT
+ *                      (UI-31), up to 2 BODY lines, a row of up to 2 buttons
+ *   createLabelStrip   zone L, 1280 x 128 with mipmaps: row 1 the four values
+ *                      behind drawn icons, row 2 one note (UI-52)
+ *   createControlBar   zone C: "menu", "calm", "skip", each one target with a
+ *                      drawn icon and ONE word at TITLE size (UI-50); a
+ *                      standalone bar for dev scenes
+ *   createBarLabelDrawer the words and icons for the lesson's bar, which
+ *                      src/core/control-bar.js builds (its drawLabels hook)
+ *
+ * Every handle: { panel, mesh, setContent(content), setHover(id), report() }
+ * and fits src/core/interactions.js registerPanel(). Content is plain data;
+ * the canvas is redrawn and uploaded only when it changes (UI-39); hover is
+ * an outline mesh (src/ui/panel.js). Nothing is drawn before the bundled
+ * font has settled (UI-36). Lines come from SCRIPT as they are (UI-35): a
+ * line that does not fit is NOT shrunk or wrapped; report() lists it
+ * (`fit`: width against 90 % of its block, the rule of `audit:text-fits`).
+ *
+ * All vertical measures are the C.2a numbers in degrees at the panel centre
+ * (1 degree = 21.82 mm at 1.25 m). Placement on the shell: text.js
+ * placeOnShell with the zone of UI_RULES "Definitions".
+ */
+import {
+	COLORS,
+	SHELL_RADIUS,
+	baselineIn,
+	classFont,
+	degToMetres,
+	drawLine,
+	measureLine,
+	placeOnShell,
+	roundRectPath,
+} from './text.js';
+import { fontReady, fontStatus } from './font.js';
+import { Panel } from './panel.js';
+
+/** Zones of UI_RULES "Definitions" (centre elevation in degrees). */
+export const ZONES = Object.freeze({
+	fullPanel: { yaw: 0, elevation: -1.5 },
+	caption: { yaw: 0, elevation: -8 },
+	captionWallWork: { yaw: 0, elevation: 0 },
+	labelStrip: { yaw: 0, elevation: -15.75 },
+	controlBar: { yaw: 0, elevation: -21.5 },
+});
+
+/** Reference canvases of UI-38 (metres, texels). */
+const SIZES = {
+	full: { width: 0.96, height: 0.48, canvasW: 1024, canvasH: 512 },
+	caption: { width: 0.96, height: 0.2, canvasW: 1024, canvasH: 212 },
+	strip: { width: 0.96, height: 0.096, canvasW: 1280, canvasH: 128 },
+	bar: { width: 1.11, height: 0.1, canvasW: 1280, canvasH: 128 },
+};
+/** Share of a text block a line may use (`audit:text-fits`). */
+const FIT_SHARE = 0.9;
+/** C.2a: margins 1 degree; a button at least 8 degrees wide; 1 degree of
+ *  padding each side of a label; 1.5 degrees between two buttons. */
+const MARGIN = 1;
+const BUTTON_MIN = 8;
+const BUTTON_PAD = 1;
+const BUTTON_GAP = 1.5;
+
+function whenFont(fn) {
+	if (fontStatus().settled) fn();
+	else fontReady.then(fn);
+}
+
+function keyOf(content) {
+	return JSON.stringify(content, (_k, v) =>
+		typeof v === 'function' ? undefined : v,
+	);
+}
+
+function makePanel(size, name, zone, options = {}) {
+	const panel = new Panel({ ...size, ...options });
+	panel.mesh.name = name;
+	if (zone) placeOnShell(panel.mesh, zone);
+	return panel;
+}
+
+/** One fit record: measured width against 90 % of the block, both in mm. */
+function fitRecord(panel, id, text, width, block) {
+	const k = 1000 / panel.pxPerMetre;
+	return {
+		id,
+		text,
+		mm: Math.round(width * k * 10) / 10,
+		limitMm: Math.round(block * FIT_SHARE * k * 10) / 10,
+		fits: width <= block * FIT_SHARE,
+	};
+}
+
+/** A drawn mark in the left margin of a hint line: the hint's shape cue
+ *  (UI-33: colour is never the only cue). */
+function hintMark(panel, top, h) {
+	const D = panel.degPx(1);
+	const ctx = panel.ctx;
+	ctx.fillStyle = COLORS.cyan;
+	ctx.fillRect(D * 0.35, top + h * 0.2, D * 0.3, h * 0.6);
+}
+
+/**
+ * A row of up to two buttons (C.2a budget 3), bottom of a panel.
+ * Each button is as wide as its label needs plus padding, at least 8
+ * degrees; `side` 'right' (the default: next) or 'left' (back).
+ */
+function drawButtonRow(panel, buttons, top, onPress, fit) {
+	const D = panel.degPx(1);
+	const title = panel.font('TITLE');
+	const ctx = panel.ctx;
+	const blockL = D * MARGIN;
+	const blockR = panel.canvasW - D * MARGIN;
+	let labels = 0;
+	for (const b of buttons) {
+		const lw = measureLine(ctx, b.label, title);
+		labels += lw;
+		const w = Math.max(D * BUTTON_MIN, lw + 2 * D * BUTTON_PAD);
+		const x = b.side === 'left' ? blockL : blockR - w;
+		panel.drawButton({
+			id: b.id,
+			label: b.label,
+			x,
+			y: top,
+			w,
+			h: D * 4.5,
+			font: title.css,
+			onClick: (controller) => onPress && onPress(b.id, controller),
+		});
+	}
+	if (buttons.length) {
+		// Budget 3: labels together within 90 % of the block less the gap
+		// and the padding of each button.
+		const block =
+			blockR -
+			blockL -
+			(buttons.length - 1) * D * BUTTON_GAP -
+			buttons.length * 2 * D * BUTTON_PAD;
+		fit.push(
+			fitRecord(
+				panel,
+				'buttons',
+				buttons.map((b) => b.label).join(' + '),
+				labels,
+				block,
+			),
+		);
+	}
+}
+
+function baseHandle(panel, render) {
+	let content = null;
+	let fit = [];
+	const handle = {
+		panel,
+		mesh: panel.mesh,
+		setHover: (id) => panel.setHover(id),
+		/** @param {object|null} c plain data; null hides the panel */
+		setContent(c) {
+			content = c;
+			panel.mesh.visible = !!c;
+			if (!c) return;
+			whenFont(() => {
+				if (content !== c) return;
+				panel.redraw(keyOf(c), (p) => {
+					fit = [];
+					render(p, c, fit);
+				});
+			});
+		},
+		report() {
+			return {
+				name: panel.mesh.name,
+				draws: panel.drawCount,
+				pxPerMetre: Math.round(panel.pxPerMetre * 10) / 10,
+				texelsPerDegree: Math.round(panel.degPx(1) * 10) / 10,
+				fit: fit.slice(),
+				overflow: fit.filter((f) => !f.fits).map((f) => f.id),
+			};
+		},
+	};
+	panel.mesh.visible = false;
+	return handle;
+}
+
+/**
+ * Caption of a task step (C.2a "Caption", "Caption with a value", the
+ * caption-button rule). Content:
+ *   { lines: string[] (1-2 BODY lines), value?: string (BIG line; then
+ *     only lines[0] is shown), hint?: string (replaces the reserved third
+ *     line, or the BODY line of a value caption), mark?: 'next'|'tap'|'none'
+ *     (SCRIPT section 18), button?: { id, label } (shown when the mark
+ *     allows it; for 'tap' only after hint 2 offers it), term?: string }
+ * @param {{ scene?: object, name?: string, zone?: object, onPress?: Function }} [options]
+ */
+export function createCaption({
+	scene,
+	name = 'UI_Caption',
+	zone = ZONES.caption,
+	onPress,
+} = {}) {
+	const panel = makePanel(SIZES.caption, name, zone);
+	const handle = baseHandle(panel, (p, c, fit) => {
+		const D = p.degPx(1);
+		const body = p.font('BODY');
+		p.drawBackground();
+		const marked = c.mark === 'next' || c.mark === 'tap';
+		const blockL = D * MARGIN;
+		const full = p.canvasW - 2 * D * MARGIN;
+		// Lines 2-3 beside the button: (916.1 - 174.6 - 21.8) mm.
+		const short = full - D * (BUTTON_MIN + 1);
+		const pitch = D * 2.24;
+		if (c.value) {
+			const big = p.font('BIG');
+			const bigTop = D * MARGIN;
+			drawLine(p.ctx, c.value, blockL, baselineIn(bigTop, D * 3.9, big), big);
+			fit.push(
+				fitRecord(p, 'value', c.value, measureLine(p.ctx, c.value, big), full),
+			);
+			const top = bigTop + D * 3.9;
+			const text = c.hint || c.lines[0];
+			if (c.hint) hintMark(p, top, pitch);
+			drawLine(p.ctx, text, blockL, baselineIn(top, pitch, body), body, {
+				term: c.hint ? null : c.term,
+				color: c.hint ? COLORS.dim : COLORS.text,
+			});
+			fit.push(
+				fitRecord(
+					p,
+					c.hint ? 'hint' : 'line1',
+					text,
+					measureLine(p.ctx, text, body),
+					marked ? short : full,
+				),
+			);
+			if (marked && c.button)
+				drawCaptionButton(
+					p,
+					c.button,
+					top + pitch / 2 - D * 1.6,
+					D * 3.2,
+					onPress,
+				);
+			return;
+		}
+		const rows = c.lines.slice(0, 2);
+		if (c.hint) rows[2] = c.hint;
+		for (let i = 0; i < rows.length; i++) {
+			if (!rows[i]) continue;
+			const top = D * MARGIN + i * pitch;
+			const isHint = i === 2;
+			if (isHint) hintMark(p, top, pitch);
+			drawLine(p.ctx, rows[i], blockL, baselineIn(top, pitch, body), body, {
+				term: isHint ? null : c.term,
+				color: isHint ? COLORS.dim : COLORS.text,
+			});
+			const block = marked && i > 0 ? short : full;
+			fit.push(
+				fitRecord(
+					p,
+					isHint ? 'hint' : `line${i + 1}`,
+					rows[i],
+					measureLine(p.ctx, rows[i], body, c.term),
+					block,
+				),
+			);
+		}
+		if (marked && c.button)
+			drawCaptionButton(p, c.button, D * MARGIN + pitch, 2 * pitch, onPress);
+	});
+	if (scene) scene.add(panel.mesh);
+	return handle;
+}
+
+function drawCaptionButton(p, button, top, h, onPress) {
+	const D = p.degPx(1);
+	const title = p.font('TITLE');
+	const w = Math.max(
+		D * BUTTON_MIN,
+		measureLine(p.ctx, button.label, title) + 2 * D * BUTTON_PAD,
+	);
+	p.drawButton({
+		id: button.id,
+		label: button.label,
+		x: p.canvasW - D * MARGIN - w,
+		y: top,
+		w,
+		h,
+		font: title.css,
+		onClick: (controller) => onPress && onPress(button.id, controller),
+	});
+}
+
+/**
+ * Full reading panel, explain layout (C.2a "Explain", "Full panel with a
+ * value", "System"). Content:
+ *   { title?: string[] (1 or 2 TITLE lines), value?: string (BIG line in
+ *     the title's place), body: string[] (up to 3 BODY lines; 2 with two
+ *     title lines), hint?: string (the spare line above the buttons),
+ *     buttons?: [{ id, label, side?: 'left'|'right' }], term?: string }
+ */
+export function createFullPanel({
+	scene,
+	name = 'UI_FullPanel',
+	zone = ZONES.fullPanel,
+	onPress,
+} = {}) {
+	const panel = makePanel(SIZES.full, name, zone);
+	const handle = baseHandle(panel, (p, c, fit) => {
+		const D = p.degPx(1);
+		const body = p.font('BODY');
+		const full = p.canvasW - 2 * D * MARGIN;
+		const blockL = D * MARGIN;
+		p.drawBackground();
+		let top = D * MARGIN;
+		if (c.value) {
+			const big = p.font('BIG');
+			drawLine(p.ctx, c.value, blockL, baselineIn(top, D * 3.9, big), big);
+			fit.push(
+				fitRecord(p, 'value', c.value, measureLine(p.ctx, c.value, big), full),
+			);
+			top += D * 3.9;
+		} else if (c.title) {
+			const title = p.font('TITLE');
+			c.title.forEach((t, i) => {
+				drawLine(
+					p.ctx,
+					t,
+					p.canvasW / 2,
+					baselineIn(top, D * 3.12, title),
+					title,
+					{ align: 'center' },
+				);
+				fit.push(
+					fitRecord(p, `title${i + 1}`, t, measureLine(p.ctx, t, title), full),
+				);
+				top += D * 3.12;
+			});
+		}
+		top += D * 0.6;
+		const pitch = D * 2.24;
+		(c.body || []).forEach((line, i) => {
+			drawLine(p.ctx, line, blockL, baselineIn(top, pitch, body), body, {
+				term: c.term,
+			});
+			fit.push(
+				fitRecord(
+					p,
+					`body${i + 1}`,
+					line,
+					measureLine(p.ctx, line, body, c.term),
+					full,
+				),
+			);
+			top += pitch;
+		});
+		const rowTop = p.canvasH - D * (MARGIN + 4.5);
+		if (c.hint) {
+			const hTop = rowTop - D * 0.6 - pitch;
+			hintMark(p, hTop, pitch);
+			drawLine(p.ctx, c.hint, blockL, baselineIn(hTop, pitch, body), body, {
+				color: COLORS.dim,
+			});
+			fit.push(
+				fitRecord(p, 'hint', c.hint, measureLine(p.ctx, c.hint, body), full),
+			);
+		}
+		drawButtonRow(p, c.buttons || [], rowTop, onPress, fit);
+	});
+	if (scene) scene.add(panel.mesh);
+	return handle;
+}
+
+/**
+ * Figure page (C.2a "Figure", UI-31). Content:
+ *   { picture: { key: string, widthDeg?: number (<= 40), draw(ctx, rect) },
+ *     foot?: { scale: string (FOOT.fld.scale), mag: string (FOOT.fld.mag),
+ *              barPx: number (scale bar length, canvas px, computed by the
+ *              caller from the picture's projection) },
+ *     lines: string[] (up to 2 BODY lines), buttons?: [...], term?: string }
+ * Picture height: with a button row 9.6 degrees (2 lines) / 11.9 (1 line);
+ * without: 14.9 / 17.1. The foot takes 1.8 degrees of it.
+ */
+export function createFigurePage({
+	scene,
+	name = 'UI_FigurePage',
+	zone = ZONES.fullPanel,
+	onPress,
+} = {}) {
+	const panel = makePanel(SIZES.full, name, zone);
+	const handle = baseHandle(panel, (p, c, fit) => {
+		const D = p.degPx(1);
+		const body = p.font('BODY');
+		const full = p.canvasW - 2 * D * MARGIN;
+		p.drawBackground();
+		const n = Math.min(2, (c.lines || []).length);
+		const hasButtons = !!(c.buttons && c.buttons.length);
+		// 21.7 = 0.75 + picture + 0.6 + lines + [0.75 + 4.5] + 1 (C.2a "Figure").
+		const picDeg = (hasButtons ? 14.1 : 19.35) - 2.24 * n;
+		const picH = D * picDeg;
+		const picW = Math.min(D * Math.min(40, c.picture.widthDeg || 40), full);
+		const rect = { x: (p.canvasW - picW) / 2, y: D * 0.75, w: picW, h: picH };
+		const ctx = p.ctx;
+		ctx.save();
+		ctx.beginPath();
+		ctx.rect(rect.x, rect.y, rect.w, rect.h);
+		ctx.clip();
+		c.picture.draw(ctx, rect);
+		ctx.restore();
+		if (c.foot) drawFoot(p, rect, c.foot, fit);
+		let top = rect.y + rect.h + D * 0.6;
+		const pitch = D * 2.24;
+		for (let i = 0; i < n; i++) {
+			drawLine(
+				ctx,
+				c.lines[i],
+				D * MARGIN,
+				baselineIn(top, pitch, body),
+				body,
+				{ term: c.term },
+			);
+			fit.push(
+				fitRecord(
+					p,
+					`line${i + 1}`,
+					c.lines[i],
+					measureLine(ctx, c.lines[i], body, c.term),
+					full,
+				),
+			);
+			top += pitch;
+		}
+		if (hasButtons)
+			drawButtonRow(p, c.buttons, p.canvasH - D * (MARGIN + 4.5), onPress, fit);
+	});
+	if (scene) scene.add(panel.mesh);
+	return handle;
+}
+
+/** The foot of UI-31: a band of 1.8 degrees at the bottom of the picture,
+ *  opaque, with a drawn scale bar and its length, and the picture's own
+ *  magnification at the right, both at STRIP size. */
+function drawFoot(p, rect, foot, fit) {
+	const D = p.degPx(1);
+	const ctx = p.ctx;
+	const strip = p.font('STRIP');
+	const h = D * 1.8;
+	const top = rect.y + rect.h - h;
+	ctx.fillStyle = COLORS.ink;
+	ctx.fillRect(rect.x, top, rect.w, h);
+	const lw = Math.max(2, p.degPx(0.15));
+	const x0 = rect.x + D * 0.5;
+	const y = top + h / 2;
+	ctx.strokeStyle = COLORS.text;
+	ctx.lineWidth = lw;
+	ctx.beginPath();
+	ctx.moveTo(x0, y);
+	ctx.lineTo(x0 + foot.barPx, y);
+	ctx.moveTo(x0 + lw / 2, y - D * 0.35);
+	ctx.lineTo(x0 + lw / 2, y + D * 0.35);
+	ctx.moveTo(x0 + foot.barPx - lw / 2, y - D * 0.35);
+	ctx.lineTo(x0 + foot.barPx - lw / 2, y + D * 0.35);
+	ctx.stroke();
+	const base = baselineIn(top, h, strip);
+	const sw = drawLine(ctx, foot.scale, x0 + foot.barPx + D * 0.5, base, strip);
+	const mw = drawLine(ctx, foot.mag, rect.x + rect.w - D * 0.5, base, strip, {
+		align: 'right',
+	});
+	// UI-31: magnification <= 12 and scale value <= 8 characters, i.e. 20
+	// characters at STRIP size: 20 x 0.55 em x 30.5 mm = 335.5 mm.
+	const limit = (20 * 0.55 * strip.px) / FIT_SHARE;
+	fit.push(fitRecord(p, 'foot', `${foot.scale} | ${foot.mag}`, sw + mw, limit));
+}
+
+/* ----------------------------------------------------------------------- */
+/* Label strip (UI-52, C.2a budgets 8 and 9)                                */
+/* ----------------------------------------------------------------------- */
+
+/** Budget 8: the four values together <= 608.4 mm (676.0 mm x 0.9). */
+const STRIP_ROW1_MM = 608.4;
+const ICON_DEG = 1.5;
+const ICON_GAP_DEG = 0.5;
+const FIELD_GAP_DEG = 1;
+const STRIP_ICONS = ['lens', 'ruler', 'clock', 'cells'];
+
+/**
+ * Content: { values: [mag, scale, time, thin] (strings from STRIP.fld.*),
+ *   note: string (one NOTE row) }.
+ * report().row1Mm is the measured width of the four values together;
+ * fieldRects (canvas px) are where a field outline (UI-52, 2 s) goes.
+ */
+export function createLabelStrip({
+	scene,
+	name = 'UI_LabelStrip',
+	zone = ZONES.labelStrip,
+} = {}) {
+	const panel = makePanel(SIZES.strip, name, zone);
+	const fieldRects = [];
+	let row1Mm = 0;
+	const handle = baseHandle(panel, (p, c, fit) => {
+		const D = p.degPx(1);
+		const strip = p.font('STRIP');
+		const ctx = p.ctx;
+		p.drawBackground();
+		const rowH = D * 1.82;
+		const top1 = (p.canvasH - 2 * rowH) / 2;
+		const top2 = top1 + rowH;
+		let x = D * MARGIN;
+		let values = 0;
+		fieldRects.length = 0;
+		for (let i = 0; i < 4; i++) {
+			const v = (c.values && c.values[i]) || '';
+			const fx = x;
+			drawIcon(
+				ctx,
+				STRIP_ICONS[i],
+				x,
+				top1 + (rowH - D * ICON_DEG) / 2,
+				D * ICON_DEG,
+				p.degPx(0.15),
+			);
+			x += D * (ICON_DEG + ICON_GAP_DEG);
+			const w = drawLine(ctx, v, x, baselineIn(top1, rowH, strip), strip);
+			values += w;
+			x += w;
+			fieldRects.push({ x: fx, y: top1, w: x - fx, h: rowH });
+			x += D * FIELD_GAP_DEG;
+		}
+		row1Mm = (values / p.pxPerMetre) * 1000;
+		fit.push({
+			id: 'row1',
+			text: (c.values || []).join(' | '),
+			mm: Math.round(row1Mm * 10) / 10,
+			limitMm: STRIP_ROW1_MM,
+			fits: row1Mm <= STRIP_ROW1_MM,
+		});
+		if (c.note) {
+			drawLine(ctx, c.note, D * MARGIN, baselineIn(top2, rowH, strip), strip);
+			fit.push(
+				fitRecord(
+					p,
+					'note',
+					c.note,
+					measureLine(ctx, c.note, strip),
+					p.canvasW - 2 * D * MARGIN,
+				),
+			);
+		}
+	});
+	const report = handle.report;
+	handle.report = () => ({
+		...report(),
+		row1Mm: Math.round(row1Mm * 10) / 10,
+		fieldRects: fieldRects.slice(),
+	});
+	/** Width of a row-1 combination in mm, measured with the bundled font
+	 *  (for `audit:strip-fit`, UI-52 / J.9 ruling 4). */
+	handle.measureRow1 = (values) => {
+		const strip = panel.font('STRIP');
+		let w = 0;
+		for (const v of values) w += measureLine(panel.ctx, v, strip);
+		return Math.round((w / panel.pxPerMetre) * 10000) / 10;
+	};
+	if (scene) scene.add(panel.mesh);
+	return handle;
+}
+
+/** The four drawn icons of the strip (no glyphs, UI-37), line width >= 0.15
+ *  degree (UI-80). */
+function drawIcon(ctx, kind, x, y, s, lw) {
+	ctx.save();
+	ctx.strokeStyle = COLORS.cyan;
+	ctx.fillStyle = COLORS.cyan;
+	ctx.lineWidth = lw;
+	ctx.lineCap = 'round';
+	ctx.beginPath();
+	if (kind === 'lens') {
+		ctx.arc(x + s * 0.4, y + s * 0.4, s * 0.28, 0, Math.PI * 2);
+		ctx.moveTo(x + s * 0.6, y + s * 0.6);
+		ctx.lineTo(x + s * 0.92, y + s * 0.92);
+		ctx.stroke();
+	} else if (kind === 'ruler') {
+		ctx.rect(x + s * 0.05, y + s * 0.32, s * 0.9, s * 0.36);
+		for (let i = 1; i < 4; i++) {
+			ctx.moveTo(x + s * (0.05 + 0.225 * i), y + s * 0.32);
+			ctx.lineTo(x + s * (0.05 + 0.225 * i), y + s * (i === 2 ? 0.55 : 0.47));
+		}
+		ctx.stroke();
+	} else if (kind === 'clock') {
+		ctx.arc(x + s / 2, y + s / 2, s * 0.42, 0, Math.PI * 2);
+		ctx.moveTo(x + s / 2, y + s / 2);
+		ctx.lineTo(x + s / 2, y + s * 0.22);
+		ctx.moveTo(x + s / 2, y + s / 2);
+		ctx.lineTo(x + s * 0.72, y + s / 2);
+		ctx.stroke();
+	} else {
+		for (const [cx, cy] of [
+			[0.3, 0.35],
+			[0.7, 0.35],
+			[0.5, 0.72],
+		]) {
+			ctx.moveTo(x + s * cx + s * 0.18, y + s * cy);
+			ctx.arc(x + s * cx, y + s * cy, s * 0.18, 0, Math.PI * 2);
+		}
+		ctx.stroke();
+	}
+	ctx.restore();
+}
+
+/* ----------------------------------------------------------------------- */
+/* Control bar (UI-50, C.2a budget 10)                                     */
+/* ----------------------------------------------------------------------- */
+
+/** Targets left to right in degrees of yaw (UI-50: 12 / 16.5 / 16.5 with
+ *  gaps of 1.5; the bar spans -24 to +24). The icon stands at the outer end. */
+const BAR_TARGETS = [
+	{ id: 'menu', from: -24, to: -12, icon: 'list', iconSide: 'left' },
+	{ id: 'calm', from: -10.5, to: 6, icon: 'pause', iconSide: 'left' },
+	{ id: 'skip', from: 7.5, to: 24, icon: 'skip', iconSide: 'right' },
+];
+const BAR_ICON_DEG = 2.5;
+const BAR_PAD_DEG = 0.75;
+
+/**
+ * Content: { words: { menu, calm, skip } } (BAR.btn.1-3). The states of
+ * UI-80 (hover, pressed, chosen, dimmed, the armed skip of UI-56) are
+ * geometry on the targets (targetRectMetres), never a redraw.
+ */
+export function createControlBar({
+	scene,
+	name = 'UI_ControlBar',
+	zone = ZONES.controlBar,
+	onPress,
+} = {}) {
+	const panel = makePanel(SIZES.bar, name, zone);
+	const handle = baseHandle(panel, (p, c, fit) => {
+		const ctx = p.ctx;
+		const title = p.font('TITLE');
+		const D = p.degPx(1);
+		// Target edges on the flat bar: x = d tan(yaw), so each target keeps
+		// its angle seen from E.
+		const toX = (yaw) =>
+			p.canvasW / 2 +
+			p.distance * Math.tan((yaw * Math.PI) / 180) * p.pxPerMetre;
+		const lw = Math.max(2, p.degPx(0.15));
+		for (const t of BAR_TARGETS) {
+			// The rim is drawn inside the bar (the outer ends of +-24 degrees
+			// lie 1.6 mm beyond the 1.11 m quad of UI-38).
+			const x0 = Math.max(lw / 2, toX(t.from));
+			const x1 = Math.min(p.canvasW - lw / 2, toX(t.to));
+			const w = x1 - x0;
+			const word = c.words[t.id];
+			roundRectPath(ctx, x0, lw / 2, w, p.canvasH - lw, D * 0.5);
+			ctx.fillStyle = COLORS.ink;
+			ctx.fill();
+			ctx.strokeStyle = COLORS.cyan;
+			ctx.lineWidth = lw;
+			ctx.stroke();
+			fit.push(
+				drawBarLabel(
+					ctx,
+					{ x: x0, w, h: p.canvasH, iconSide: t.iconSide },
+					t.icon,
+					word,
+					title,
+					D,
+					p.pxPerMetre,
+				),
+			);
+			p.addTarget({
+				id: t.id,
+				x: x0,
+				y: 0,
+				w,
+				h: p.canvasH,
+				onClick: (controller) => onPress && onPress(t.id, controller),
+			});
+		}
+	});
+	if (scene) scene.add(panel.mesh);
+	return handle;
+}
+
+/** Icon and word of one bar target inside { x, w, h } (canvas px, square
+ *  px with D px per degree). Returns its fit record (C.2a budget 10). */
+function drawBarLabel(ctx, rect, icon, word, title, D, pxPerMetre) {
+	const iconS = D * BAR_ICON_DEG;
+	const iy = (rect.h - iconS) / 2;
+	const ix =
+		rect.iconSide === 'left'
+			? rect.x + D * BAR_PAD_DEG
+			: rect.x + rect.w - D * BAR_PAD_DEG - iconS;
+	drawBarIcon(ctx, icon, ix, iy, iconS, Math.max(2, D * 0.2));
+	const base = baselineIn(0, rect.h, title);
+	const room = rect.w - 2 * D * BAR_PAD_DEG - iconS - D * 0.5;
+	if (rect.iconSide === 'left')
+		drawLine(ctx, word, ix + iconS + D * 0.5, base, title);
+	else drawLine(ctx, word, ix - D * 0.5, base, title, { align: 'right' });
+	const k = 1000 / pxPerMetre;
+	const width = measureLine(ctx, word, title);
+	return {
+		id: word,
+		text: word,
+		mm: Math.round(width * k * 10) / 10,
+		limitMm: Math.round(room * FIT_SHARE * k * 10) / 10,
+		fits: width <= room * FIT_SHARE,
+	};
+}
+
+/**
+ * The label drawer for src/core/control-bar.js (`drawLabels(ctx, layout)`;
+ * its contract: a 1280 x 128 canvas over the whole bar quad, transparent,
+ * each word at TITLE size with its icon at `iconSide`, in Panel Text). The
+ * bar quad is 2 d tan 24 degrees wide and 4.5 degrees high at d = 1.25 m,
+ * so its texels are not square: the vertical axis is scaled here so that
+ * letters keep their shape. Call after `fontReady` (UI-36).
+ * @param {{ menu: string, calm: string, skip: string }} words BAR.btn.1-3
+ * @param {{ widthM?: number, heightM?: number, distance?: number }} [quad]
+ * @returns {(ctx: CanvasRenderingContext2D, layout: object) => object[]} fit records
+ */
+export function createBarLabelDrawer(words, quad = {}) {
+	const distance = quad.distance || SHELL_RADIUS;
+	const widthM = quad.widthM || 2 * distance * Math.tan((24 * Math.PI) / 180);
+	const heightM = quad.heightM || degToMetres(4.5, distance);
+	const icons = { menu: 'list', calm: 'pause', skip: 'skip' };
+	return (ctx, layout) => {
+		const pxPerMetre = layout.width / widthM;
+		const sy = layout.height / heightM / pxPerMetre;
+		const surface = { pxPerMetre, distance };
+		const title = classFont('TITLE', surface);
+		const D = degToMetres(1, distance) * pxPerMetre;
+		const h = layout.height / sy;
+		const fit = [];
+		ctx.save();
+		ctx.scale(1, sy);
+		for (const t of layout.targets) {
+			fit.push(
+				drawBarLabel(
+					ctx,
+					{ x: t.x, w: t.w, h, iconSide: t.iconSide },
+					icons[t.id],
+					words[t.id],
+					title,
+					D,
+					pxPerMetre,
+				),
+			);
+		}
+		ctx.restore();
+		return fit;
+	};
+}
+
+function drawBarIcon(ctx, kind, x, y, s, lw) {
+	ctx.save();
+	ctx.strokeStyle = COLORS.text;
+	ctx.fillStyle = COLORS.text;
+	ctx.lineWidth = lw;
+	ctx.lineCap = 'round';
+	if (kind === 'list') {
+		ctx.beginPath();
+		for (const f of [0.28, 0.5, 0.72]) {
+			ctx.moveTo(x + s * 0.18, y + s * f);
+			ctx.lineTo(x + s * 0.82, y + s * f);
+		}
+		ctx.stroke();
+	} else if (kind === 'pause') {
+		ctx.fillRect(x + s * 0.24, y + s * 0.18, s * 0.17, s * 0.64);
+		ctx.fillRect(x + s * 0.59, y + s * 0.18, s * 0.17, s * 0.64);
+	} else {
+		ctx.beginPath();
+		ctx.moveTo(x + s * 0.2, y + s * 0.2);
+		ctx.lineTo(x + s * 0.62, y + s * 0.5);
+		ctx.lineTo(x + s * 0.2, y + s * 0.8);
+		ctx.closePath();
+		ctx.fill();
+		ctx.fillRect(x + s * 0.66, y + s * 0.2, s * 0.14, s * 0.6);
+	}
+	ctx.restore();
+}
