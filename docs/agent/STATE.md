@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 20:11 +0800 | HEAD at update: 57e3354 (+ this commit) | Branch: dev
+Updated: 2026-12-03 22:35 +0800 | HEAD at update: fb9d89d (+ this commit) | Branch: dev
 
 ## Now
 
@@ -11,7 +11,8 @@ Delegated/background (all Opus; Fable out of quota until 2026-12-09). If one is 
 done: relaunch that owner (opus) with the T-005 step and tell it to CONTINUE from disk.
 - Wave 2A DONE and committed: ui ab71b27, sim a49beec + flowcomfort b258d1d, bio e07755b, render 40eb38b, audio db36b46,
   core 480a7e7, UI_RULES J.10 9a6e1ad. Dev scenes: ?dev=text (DC-021), flowcomfort (DC-022), cells, cockpit, audio, budget.
-- Wave 2B RUNNING: lesson-designer - step engine, src/scenes/scene0.js + scene1.js, src/index.js wiring, ?dev=play
+- Wave 2B RUNNING (resumed 22:2x after the Mac slept and cut it off; snapshot refs/wip/20261203-222127): lesson-designer -
+  step engine, src/scenes/scene0.js + scene1.js, src/index.js wiring, ?dev=play
   (edits src/lesson, src/scenes, src/ui, src/index.js, src/dev/scene-play.js).
 - Follow-ups DONE: monitor + cockpit volume 1f8efd2, sim UI keep-out + createScene1Flow a227534, wall hole 9a3e0ae,
   shell cockpit cut 57e3354 (its look after the cut is NOT yet seen: main tree was red from 2B mid-edit), audio b82287b.
