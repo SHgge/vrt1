@@ -3,9 +3,17 @@
  *
  * A small canvas panel fixed to the camera (bottom centre of the view, so
  * it is readable inside the headset) plus the same text in a DOM corner
- * on the desktop page. Used by the device checks: the owner reads the
- * numbers out loud. The canvas is redrawn twice per second, never per
- * frame, and nothing is allocated in the per-frame hook.
+ * on the desktop page. Used by the device checks. The canvas is redrawn
+ * twice per second, never per frame, and nothing is allocated in the
+ * per-frame hook.
+ *
+ * The owner does not have to read the numbers out loud: when an XR
+ * session has run for 10 s, and then every 30 s (at most 10 times per
+ * page load), the three lines and the frame-interval statistics since
+ * the previous report are sent to the Mac through the report channel of
+ * src/dev/xr-info.js (kind `fps`; `bash tools/device-report.sh --kind fps`).
+ * Only a page served by tools/dev.sh has that channel; elsewhere nothing
+ * is sent.
  *
  * Line 1: `FPS 90 | avg 11.1 | max 13.4 ms` over the last half second.
  * Line 2 (in an XR session): `rate 90 of 72/80/90/120` - the session's
@@ -22,7 +30,15 @@
  */
 import * as THREE from 'three';
 
+import { createFrameSampler, postDeviceReport } from './xr-info.js';
+
 const SAMPLE_SECONDS = 0.5;
+/** Reports to the Mac: seconds into the XR session, period, cap. */
+const REPORT_FIRST_S = 10;
+const REPORT_EVERY_S = 30;
+const REPORT_MAX = 10;
+/** Frame intervals kept between two reports (30 s at 120 Hz = 3600). */
+const SAMPLER_CAPACITY = 4096;
 const CANVAS_W = 1024;
 const CANVAS_H = 256;
 const MARGIN = 24;
@@ -65,8 +81,64 @@ export function startFpsHud({ camera, renderer }, frameHooks) {
 	let accTime = 0;
 	let accFrames = 0;
 	let maxDelta = 0;
-	/** What was drawn last; `tools/shot.sh` reports it in `[SHOT_READY]`. */
+	/** What was drawn last; `tools/shot.sh` reports it in `[SHOT_READY]`.
+	 *  `reports` appears once a report to the Mac has been attempted. */
 	const state = { lines: ['', '', ''], fits: true };
+
+	const sampler = createFrameSampler(renderer, frameHooks, SAMPLER_CAPACITY);
+	/** Seconds: [time in the XR session, time of the next report]. In a
+	 *  typed array, so that the per-frame update allocates nothing. */
+	const clock = new Float64Array([0, REPORT_FIRST_S]);
+	const SESSION = 0;
+	const NEXT = 1;
+	let reportsSent = 0;
+	let reportsSaved = 0;
+
+	/** Runs at most REPORT_MAX times per page load, never per frame. */
+	function sendReport() {
+		const session = renderer.xr.getSession();
+		const rate = session && session.frameRate > 0 ? session.frameRate : 0;
+		const info = renderer.info;
+		reportsSent++;
+		const payload = {
+			kind: 'fps',
+			schema: 1,
+			// An emulator report describes desktop Chrome, not a headset.
+			emulator: !!window.xrdevice,
+			source: window.xrdevice
+				? 'EMULATOR (IWER) - not a headset'
+				: 'native WebXR (no emulator)',
+			collectedAt: new Date().toISOString(),
+			sequence: reportsSent,
+			sessionSeconds: Math.round(clock[SESSION] * 10) / 10,
+			lines: state.lines.slice(),
+			timing: {
+				frameRate: rate || 'unavailable: session.frameRate is not exposed',
+				...sampler.summary(rate ? 1000 / rate : 0),
+			},
+			render: {
+				calls: info.render.calls,
+				triangles: info.render.triangles,
+				lines: info.render.lines,
+				points: info.render.points,
+				geometries: info.memory.geometries,
+				textures: info.memory.textures,
+				programs: info.programs ? info.programs.length : null,
+			},
+			userAgent: navigator.userAgent,
+			url: location.href,
+			devBuild: __DEV__,
+		};
+		sampler.reset();
+		postDeviceReport(payload).then((result) => {
+			if (result.saved) reportsSaved++;
+			state.reports = {
+				sent: reportsSent,
+				saved: reportsSaved,
+				last: result.saved ? result.file : `NOT saved: ${result.reason}`,
+			};
+		});
+	}
 
 	/** Session facts; rebuilt only when the read-out is redrawn (2 Hz). */
 	function sessionLines() {
@@ -120,13 +192,29 @@ export function startFpsHud({ camera, renderer }, frameHooks) {
 			ctx.fillText(lines[i], CANVAS_W / 2, LINE_Y[i]);
 		}
 		texture.needsUpdate = true;
-		dom.textContent = lines.filter((line) => line).join(' || ');
+		dom.textContent =
+			lines.filter((line) => line).join(' || ') +
+			(state.reports
+				? ` || reports ${state.reports.saved}/${state.reports.sent} saved`
+				: '');
 		state.lines = lines;
 		state.fits = fits;
 	}
 	draw('FPS --', '#7fe0c0');
 
 	frameHooks.push((delta) => {
+		if (renderer.xr.isPresenting) {
+			if (clock[SESSION] === 0) sampler.reset();
+			clock[SESSION] += delta;
+			if (clock[SESSION] >= clock[NEXT] && reportsSent < REPORT_MAX) {
+				clock[NEXT] += REPORT_EVERY_S;
+				sendReport();
+			}
+		} else if (clock[SESSION] !== 0) {
+			// The session ended: the next one starts its own 10 s.
+			clock[SESSION] = 0;
+			clock[NEXT] = REPORT_FIRST_S;
+		}
 		accTime += delta;
 		accFrames++;
 		if (delta > maxDelta) maxDelta = delta;

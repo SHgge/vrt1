@@ -33,7 +33,7 @@ must hand its numbers to the Mac by itself.
 
 ## Steps
 
-- [ ] 1 `?xrinfo=1` read-out, report channel, `tools/device-report.sh` (quest-render-engineer) — commit: <hash>
+- [x] 1 `?xrinfo=1` read-out, report channel, `tools/device-report.sh` (quest-render-engineer) — commit: <hash>
 - [ ] 2 qa-verifier review `docs/reviews/qa-<date>-T-003.md`; fixes — commit: <hash>
 - [ ] 3 Device checks queued; owner told the one URL — commit: <hash>
 - [ ] 4 (after step 2) E-R3-02 instance sweep `?dev=sweep` with placeholder cell geometry, same report channel — commit: <hash>
@@ -41,9 +41,105 @@ must hand its numbers to the Mac by itself.
 
 ## Evidence
 
-<Shots, report files, check results.>
+Step 1 (quest-render-engineer, 2026-12-03 13:26 +0800). Everything below ran on the Mac in headless Chrome with the IWER
+emulator. NOTHING here was run on a Quest: every headset value is still unread.
+
+- `bash tools/check.sh` -> `PASS lint (0 warnings)`, `PASS build`, `GREEN in 2 s`. `prettier --check src/dev/*.js` clean.
+- `bash tools/shot.sh xr xrinfo=1` -> `OK .shots/cur-xr-xrinfo_1.png (5 s)`; `[SHOT_READY]` has
+  `"xrinfo":{"collected":true,"emulator":true,"saved":true,"file":"20261203-052506-xrinfo.json","gpu":"ANGLE (Apple, ANGLE
+  Metal Renderer: Apple M2 Pro, Unspecified Version)","layer":"XRWebGLLayer 1280x800","eye":"1280x800","views":2,
+  "rate":"90 of 72/80/90/120","msaa":"x4 resolved by the browser","frame":{"source":"xrFrameTime","frames":181,
+  "meanMs":16.66,"p50Ms":16.6,"p95Ms":17.9,"maxMs":19.2,"missed":87},"unavailable":8,"predictions":"1:PASS 2:PASS 3:FAIL
+  4:FAIL 5:PASS 6:PASS 7:FAIL 8:FAIL 9:FAIL 10:FAIL 11:FAIL 12:UNREAD","panel":{"fits":true,"rows":17,"textDeg":1.4,
+  "smallestRowDeg":1.4}}`. PNG read: the panel sits in the centre of the headset frame over the launch panel, 17 rows,
+  amber title "XR INFO - EMULATOR, not a headset", green "report saved: 05:25:06 UTC", then GPU (2 rows), rate, layer, eye,
+  depth tex, MSAA, foveation, ASTC..., multiview, msaaRTT, timerQuery, frame, frames / missed / calls, E-R3-01; every row
+  ends inside the panel, nothing is clipped. The full report is in the `<pre>` at the left of the page. (.shots/ is
+  scratch and not published: publishing under docs/research/evidence/ is outside this step's file list - main session:
+  `bash tools/shot.sh --publish .shots/cur-xr-xrinfo_1.png docs/research/evidence/T-003/xrinfo-emulator.jpg`.)
+- Text size: the emulator panel came out at 1.4 degrees, not 1.6, because of two emulator-only long lines (the 70-character
+  ANGLE GPU string and 7 failed predictions). With the GPU string replaced by `Adreno (TM) 740` for ONE capture (temporary
+  edit, put back; `grep -c TEMP-LAYOUT-TEST src/dev/xr-info.js` = 0) the same code reported
+  `"panel":{"fits":true,"rows":17,"textDeg":1.61}` and the PNG (`.shots/tmp16-xr-xrinfo_1.png`, read) shows all 17 rows
+  inside the panel. What a Quest's own monospace font does to the layout is unread; the report carries `panel.textDeg`.
+- Report file: `.claude/state/device-reports/20261203-052506-xrinfo.json` (10,676 bytes received from 127.0.0.1).
+  `bash tools/device-report.sh` prints it; first line `XRINFO report - EMULATOR (IWER) - desktop Chrome, NOT a headset`;
+  headline rows GPU, layer path and size, eye viewports, frame rate, MSAA resolve path (derived) and its inputs, frame
+  timing, then the twelve predictions, the `unavailable` list and every other value. `--all` lists 9 files (5 xrinfo,
+  4 fps, all EMULATOR, all from 127.0.0.1), `--json` prints the raw newest file, `--kind xrinfo|fps` filters; exit 1 with
+  an empty folder, exit 2 on a bad option (both run).
+- `unavailable` in the emulator (8, all because IWER has no WebXR Layers): `session.renderState.layers`,
+  `layer.fixedFoveation`, `views.list[0|1].recommendedViewportScale`, `views.list[0|1].subImage`,
+  `msaa.inputs.depthStencilTextureSupplied`, and prediction 12 (OVR Metrics is not readable from a page).
+- `bash tools/shot.sh xr fps=1` -> OK, `"fps":{"lines":["FPS 60 | avg 16.7 | max 18.3 ms","rate 90 of 72/80/90/120",
+  "eye 1280x800 | layer 1280x800"],"fits":true}` - the same fields as before (PNG read: three lines under the launch
+  panel). The 10-second report was tested with a longer capture, no code change:
+  `bash tools/shot.sh --timeout 90000 --label long xr fps=1 frames=780` -> OK, `"reports":{"sent":1,"saved":1,
+  "last":"20261203-052520-fps.json"}`; and `frames=2520` (44 s) -> `"reports":{"sent":2,"saved":2,...}` with files at
+  05:21:45 and 05:22:15 UTC (30 s apart). The cap of 10 per page load was NOT run to the end (it needs 280 s).
+- Both read-outs together: `bash tools/shot.sh --label both xr fps=1 xrinfo=1` -> OK; PNG read: the panel ends just above
+  the fps read-out, no overlap.
+- Unchanged for a student: `bash tools/shot.sh plain` OK; `bash tools/shot.sh seat` OK (13 calls, 3,020 triangles, as
+  before); `bash tools/audit.sh xr=1` -> `all 7 assertions pass`, exit 0.
+- Production build (`node_modules/.bin/webpack --mode production --output-path .claude/state/prod-dist`), bytes:
+  | chunk | before (HEAD ad41bb2, built into .claude/state/prod-dist-before) | after |
+  |---|---|---|
+  | index.bundle.js | 612,062 | 612,081 (+19: the `xrinfo` flag name in src/dev/params.js) |
+  | dev.chunk.js | 15,435 | 42,198 (dev parameter only) |
+  | emulator.chunk.js | 73,322 | 73,322 |
+  (The brief quoted 611,872 for the main chunk; HEAD measured 612,062 before any edit of this step.)
+  `grep -c "__device-report"` = 0 in all three production chunks: with `__DEVICE_REPORT__` false the POST is compiled out
+  of the dev chunk as well. In the dev-server bundle the string is in dev.chunk.js only (2) and not in index.bundle.js (0).
+- Production build served offline (`node .claude/state/qa-T-001/serve.js .claude/state/prod-dist 8099`, stopped
+  afterwards): `DEV_PORT=8099 bash tools/shot.sh --label prod xr xrinfo=1` -> OK, `"saved":false,"reason":"no report
+  endpoint in this build (only tools/dev.sh has one)"`; PNG read: red line "report NOT saved: no report endpoint in this
+  build (only tools/dev.sh has one)" (2 rows), panel complete; the static server logged 0 requests for the route. Also
+  OK there: `shot.sh plain`, `shot.sh xr fps=1`, `audit.sh xr=1` (exit 0). No report file was written by these runs.
+- A POST that fails: a development build made with `--env WEBPACK_SERVE` and served by the static server (so the page
+  does POST and gets a 404) reported `"saved":false,"reason":"HTTP 404"` with `"ok":true`, and `shot.sh` FAILED the
+  capture on `http 404 https://localhost:8098/__device-report`, as the capture guard should. (Scratch build removed.)
+- Malformed requests to `https://localhost:8081/__device-report` (curl -k), none wrote a file: GET -> 405 `POST only`;
+  POST `text/plain` -> 415; POST JSON type with body `{not json` -> 400 `body is not JSON`; POST `[1,2]` -> 400 `body
+  must be a JSON object`; POST 300 KB with Content-Length -> 413; the same chunked -> 413; POST with `Origin:
+  https://example.com` -> 403 `same origin only`; POST with `Host: evil.example:8081` -> 403 (dev server's own host
+  check, which runs first); PUT -> 405; POST to `/__device-report/../../etc` -> 404. A valid curl POST with
+  `"kind":"../../Etc/PASSWD curl-test"` was stored as `...-etcpasswdcurltes.json` inside the folder (sanitised name;
+  that one test file was removed again).
 
 ## Notes for the next agent
 
 - Reports under `.claude/state/device-reports/` are local scratch; copy the numbers that matter into PERF_BUDGET.md and
   DEVICE_CHECKS.md. They may contain the headset's GPU string and user-agent: do not publish them elsewhere.
+- When the page POSTs (step 1 decision): only when the build-time constant `__DEVICE_REPORT__` is true, and
+  webpack.config.cjs sets it from `env.WEBPACK_SERVE`, which webpack-cli defines only for `webpack serve` (tools/dev.sh).
+  So exactly the bundles compiled by the server that owns the route contain the POST; the production build and the
+  check build have it compiled out and say "report NOT saved: no report endpoint in this build". `__DEV__` was not used
+  because a development build served statically (check-dist, a static copy of dist/) is `__DEV__` true and has no
+  route: its 404 would fail `tools/shot.sh`. A run-time probe was not used because the probe itself would be the 404.
+  Side effect worth knowing: `webpack serve --mode production` also has the route and the POST (a production-mode bundle
+  can be measured on the headset from the dev server); nothing released is built that way.
+- The page-side code is all in the dev chunk (src/dev/xr-info.js: `postDeviceReport`, `createFrameSampler`,
+  `startXrInfo`); fps-hud.js imports the first two. The URL is relative (`__device-report`), checked to be same-origin,
+  `redirect: 'error'`, 5 s timeout. The server refuses a foreign `Origin` and anything but `application/json`.
+- The server never deletes reports; at 500 files it answers 507 and the panel says so. Clear the folder by hand.
+- The read-out reads three.js r165 private render-target properties (`__useRenderToTexture`,
+  `__webglMultisampledFramebuffer`, ...) as a cross-check of the derived MSAA path (`msaa.agreesWithThreeInternals`).
+  A three.js upgrade must re-read WebGLRenderer.setRenderTargetTextures and WebGLTextures.useMultisampledRTT.
+- Read from r165 source while building this, NOT measured: `setRenderTargetTextures` runs every XR frame
+  (WebXRManager.js 722-725), so if the Quest hands three.js a depth texture, the "Render-to-texture extension was
+  disabled" `console.warn` fires every frame, not once. `msaa.inputs.disabledWarningCount` will show it (about one per
+  frame since the session started); that would be a per-frame cost of its own to remove.
+- Not implemented from E-R3-01: prediction 12 (OVR Metrics overlay: eye-buffer size and "App GPU time" - the owner reads
+  the overlay or exports its CSV; the report gives the numbers to compare with); the maximum framebuffer size and the
+  tab's texture-memory ceiling (R3 open questions) - reading them needs allocations or a changed session, and this
+  read-out changes nothing; GPU time (only the presence of the timer-query extension is reported).
+- Known limits of the panel: at the app's foveation of 1.0 its edges (17 degrees off axis) may be soft on the headset -
+  the file is the result, the panel is the backup; with `audit=1` the panel is not a blocker (it is under `Player`).
+- `window.xrdevice` present = emulator. An emulator report says 60 Hz frames against a nominal 90 Hz session, so its
+  `missed` count is large and meaningless.
+- URL for the owner (dev server running, same Wi-Fi): `https://192.168.2.15:8081/?xrinfo=1` (address from
+  `bash tools/dev.sh status`), accept the certificate warning, press the VR button, wait about 5 s until the panel
+  shows "report saved". Then on the Mac: `bash tools/device-report.sh`. For the frame-time lines over a longer run:
+  `https://192.168.2.15:8081/?fps=1`, stay in VR for 45 s (reports at 10 s and 40 s), `bash tools/device-report.sh
+  --kind fps`. Use the two separately: the fps read-out uploads its canvas twice per second, which would sit inside the
+  3-second window of the xrinfo timing.

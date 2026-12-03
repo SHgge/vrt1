@@ -24,13 +24,22 @@
  *   audit=1           run the scene audit, log `[AUDIT] <json>`
  *   frames=<n>        rendered frames to wait before `[SHOT_READY]` (30)
  *   fps=1             frame-time read-out (in the headset view and on the
- *                     page); used by the device checks
+ *                     page); used by the device checks. In an XR session
+ *                     served by tools/dev.sh it also sends its lines and
+ *                     frame-interval statistics to the Mac after 10 s and
+ *                     then every 30 s (`bash tools/device-report.sh`)
+ *   xrinfo=1          headset read-out (src/dev/xr-info.js, experiment
+ *                     E-R3-01): once the XR session runs it measures 3 s,
+ *                     reads GPU, WebGL limits and extensions, the XR
+ *                     session, layer, views and the MSAA resolve path,
+ *                     shows them on a panel in the headset and sends the
+ *                     full report to the Mac (`tools/device-report.sh`)
  *   press=start       dev driver: press the launch button like a student
  *   hand=left|right   which emulated controller presses (default right)
  */
 
 const NUMERIC = ['eye', 'exposure', 'az', 'el', 'fov', 'frames'];
-const FLAGS = ['shot', 'xr', 'clay', 'audit', 'fps'];
+const FLAGS = ['shot', 'xr', 'clay', 'audit', 'fps', 'xrinfo'];
 const STRINGS = ['view', 'part', 'tone', 'press', 'hand'];
 
 let _parsed;

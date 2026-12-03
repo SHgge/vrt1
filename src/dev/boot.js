@@ -5,11 +5,12 @@
  * `getDevParams()` returned non-null, so none of it runs - or is even
  * downloaded - for a normal visit.
  *
- * Order: hide DOM overlays (shot mode) -> frame-time read-out -> tone /
- * clay -> desktop camera preset OR emulated XR session -> optional
- * scripted press -> wait for rendered frames -> optional audit ->
- * exactly one `[SHOT_READY] <json>` console line that `tools/shot.sh`
- * waits for.
+ * Order: hide DOM overlays (shot mode) -> frame-time read-out and
+ * headset read-out (`xrinfo=1`, src/dev/xr-info.js) -> tone / clay ->
+ * desktop camera preset OR emulated XR session -> optional scripted
+ * press -> wait for rendered frames -> wait for the headset read-out ->
+ * optional audit -> exactly one `[SHOT_READY] <json>` console line that
+ * `tools/shot.sh` waits for.
  */
 
 import * as THREE from 'three';
@@ -17,10 +18,13 @@ import * as THREE from 'three';
 import { applyClay, applyDebugView, applyTone } from './debug-views.js';
 import { runAudit } from './audit.js';
 import { startFpsHud } from './fps-hud.js';
+import { startXrInfo } from './xr-info.js';
 
 const DEFAULT_READY_FRAMES = 30;
 const XR_ENTER_TIMEOUT_MS = 8000;
 const CONTROLLER_MODEL_TIMEOUT_MS = 6000;
+/** The headset read-out needs 10 frames + 3 s + one POST (5 s at most). */
+const XRINFO_TIMEOUT_MS = 12000;
 
 /** Reference-space types the session granted, in order (measured by
  *  wrapping `XRSession.requestReferenceSpace`, not assumed). */
@@ -268,6 +272,16 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 
 	if (params.shot) hideDomOverlays();
 	const fpsHud = params.fps ? startFpsHud(globals, frameHooks) : null;
+	let xrInfo = null;
+	if (params.xrinfo) {
+		// Before the session exists, so that the granted reference space
+		// and three.js's session-start warnings are seen on a headset too.
+		watchReferenceSpaces();
+		xrInfo = startXrInfo(globals, frameHooks, {
+			params,
+			referenceSpaces: grantedReferenceSpaces,
+		});
+	}
 	if (params.invalid && params.invalid.length) {
 		report.ok = false;
 		notes.push(`not a number: ${params.invalid.join(', ')}`);
@@ -327,9 +341,37 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		// the session lines are the ones reported and captured.
 		await new Promise((resolve) => setTimeout(resolve, 700));
 		report.fps = { lines: fpsHud.lines, fits: fpsHud.fits };
+		// Present only after a report to the Mac was attempted (10 s into
+		// the session): a normal capture is over before that.
+		if (fpsHud.reports) report.fps.reports = fpsHud.reports;
 		if (!fpsHud.fits) {
 			report.ok = false;
 			notes.push('fps read-out does not fit its canvas');
+		}
+	}
+
+	if (xrInfo) {
+		if (renderer.xr.isPresenting) {
+			if (!(await xrInfo.whenDone(XRINFO_TIMEOUT_MS))) {
+				report.ok = false;
+				notes.push(
+					`xrinfo: the read-out did not finish within ${XRINFO_TIMEOUT_MS} ms`,
+				);
+			}
+			// Two more frames, so the panel with the "report saved" line is
+			// the one that is captured.
+			await waitFrames(scene, 2);
+		} else {
+			notes.push('xrinfo: needs an XR session (add xr=1, or enter VR)');
+		}
+		report.xrinfo = xrInfo.headline();
+		if (report.xrinfo.error) {
+			report.ok = false;
+			notes.push(`xrinfo: collection failed: ${report.xrinfo.error}`);
+		}
+		if (report.xrinfo.panel && !report.xrinfo.panel.fits) {
+			report.ok = false;
+			notes.push('xrinfo panel does not fit its canvas');
 		}
 	}
 

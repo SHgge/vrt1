@@ -49,6 +49,7 @@ Files: `.shots/<label>-<view>[-key_value...].png` plus `.log` (`<kind><TAB><text
 | `frames=<n>` | rendered frames to wait before the capture (default 30) |
 | `audit=1` | also log the audit JSON (what `tools/audit.sh` uses) |
 | `fps=1` | frame-time and XR-session read-out (for device checks; meaningless in headless Chrome) |
+| `xrinfo=1` | headset read-out E-R3-01 (use with `xr`): GPU, limits, extensions, XR layer and views, MSAA resolve path, 3 s of frame intervals on a panel; the full report is POSTed to the dev server and printed by `bash tools/device-report.sh` (`[SHOT_READY]` gets `xrinfo` with `saved`; in headless Chrome it says `emulator: true` - not a headset) |
 
 Examples:
 

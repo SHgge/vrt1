@@ -47,7 +47,8 @@ SET_SEAT="seat seat-low seat-high"
 SET_COCKPIT="hero front side top console"
 OTHER_VIEWS="xr"
 # Keep in step with src/dev/params.js: an unknown key would be ignored silently by the page.
-KNOWN_KEYS=" view part az el fov eye xr press hand clay tone exposure audit frames fps "
+# (xrinfo=1 = headset read-out, src/dev/xr-info.js; use it with the xr view.)
+KNOWN_KEYS=" view part az el fov eye xr press hand clay tone exposure audit frames fps xrinfo "
 
 SHOTS="$ROOT/.shots"
 LOCK="$ROOT/.claude/state/shot.lock"
