@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 15:02 +0800 | HEAD at update: d134dab (+ this commit) | Branch: dev
+Updated: 2026-12-03 15:03 +0800 | HEAD at update: 70d339e (+ this commit) | Branch: dev
 
 ## Now
 
@@ -11,9 +11,8 @@ Research reports docs/research/R1..R10: all FACT-CHECKED. Defaults for the decis
 Delegated/background (no agent running + file half done = relaunch and tell it to CONTINUE the file):
 - biomedical-content-expert: writes docs/content/SCRIPT.md (step 2b) and applies R10 + the 22 FACTS amendments (A-1..A-22) of
   docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md (DONE c1c214a: both approve with changes) to docs/content/FACTS.md.
-- lesson-designer: expert's wording conflicts + science review (S1-07 becomes a fixed step) -> docs/lesson/SCENES.md.
 - cell-lookdev-artist: applies the science review and docs/reviews/render-2026-12-03-ART_BIBLE.md to docs/art/ART_BIBLE.md.
-- hemodynamics-sim-engineer: applies the science review to docs/research/S1-kinematic-flow-model.md.
+- hemodynamics-sim-engineer: science review applied to docs/research/S1-kinematic-flow-model.md; now adding R10 (320 ms).
 - sound-designer: applies R10 (fact-checked d134dab: second heart sound at 320 ms, three sentences) to docs/audio/SOUND_LIST.md.
 - xr-interaction-engineer: applies docs/reviews/lesson-2026-12-03-UI_RULES.md, PERF_BUDGET E.5, S1 table -> docs/agent/UI_RULES.md.
 - quest-render-engineer, T-003 step 4: builds `?dev=sweep` (PERF_BUDGET G.2-G.4) in src/dev/*, tools/*; evidence in the task file.
@@ -32,7 +31,8 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
    (https://192.168.2.15:8081/?xrinfo=1, then `bash tools/device-report.sh --device`). Sweep back: verify, commit.
 2. SCRIPT back: qa-verifier checks every number against FACTS and every term against GLOSSARY; science review of SCENES.
 3. When the nine document agents above are back: commit each; R10 results into FACTS (expert); one consistency pass
-   by qa-verifier over FACTS / GLOSSARY / SCRIPT / SCENES / UI_RULES / ART_BIBLE / S1 / PERF_BUDGET / SOUND_LIST.
+   by qa-verifier over FACTS / GLOSSARY / SCRIPT / SCENES / UI_RULES / ART_BIBLE / S1 / PERF_BUDGET / SOUND_LIST; the open
+   cross-document points are listed in the T-004 task notes. SCENES is at 70d339e: 25:05 of 28:00.
 4. T-004 step 10: CONCEPT.md section 2 from FACTS "Concept corrections"; AGENTS.md comfort lines per UI_RULES part J;
    BACKLOG / DECISIONS sync; GATE 1 summary (R5 "What we may say to a jury"); STOP and present.
    Device-check results from the owner at any time: copy them into DEVICE_CHECKS.md; fix what fails.

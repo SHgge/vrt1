@@ -93,6 +93,9 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
   - S1 versus ART_BIBLE: blood passing beneath a hovering seat is not compatible with the approved hull rule (C-07); a
     "hover" can only be a taller hull. With the eye at 1.70 m, 3,000x no longer meets RC-05 (5,000x still does).
   - The picture form of S1-07 compresses about 140 degrees onto a 40-degree screen: it needs a scale mark (S1 O-11).
+  - SCENES (70d339e) target is now 25 min 5 s of 28:00 (Scene 3 has 10 s of slack; the short route 40 s of slack in a
+    12-minute round); every "24:00" in other documents is stale. P3b: the minutes left the prediction answers - the
+    expert confirms or overrules (FACTS FN-33 coverage note). The lesson review's LD-09 count is 17 of 43, not 21.
 
 - Ministry of Health guideline «Зүрхний шигдээсийн оношилгоо, эмчилгээний заавар» (reported: order А/238, 2025-06-12):
   https://moh.gov.mn/uploads/files/34417ee9f0cca3469e215dcf97b0972068c40464.pdf - a scanned PDF without a text layer.
