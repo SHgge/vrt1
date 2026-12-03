@@ -8,6 +8,9 @@ the forward view and the worked wall at 4.2-6.1 m (C.4d-f, F.2a); S3-05 stage an
 (F.3); the picture form of S1-07 with its scale foot (D.7); the tier decision of the budget after DC-020 (P100 the
 default tier, P50 the first fallback, P25 the floor; S1-07 full shell at P100, reduced at P50, picture at P25).
 
+Revised 2026-12-04 (T-005 step 3; list in J.7): the white-cell search assist of D.5 as built - one white lane of the
+scan zone placed in front of the seat at build, moves along that lane only while unseen, measured waiting times.
+
 Status of this file: ALL PARTS WRITTEN (A, B, C, D, E, F, G, H, I, J) and revised after the science review (findings SH-01 to
 SH-05, FM-01 to FM-14, rulings C-01 to C-22; the list of what changed is J.5), then brought in line with UI_RULES, SCENES (fourth revision) and the M4 budget (J.6). Nothing in it is built or measured, and
 nothing has been read by a human reviewer.
@@ -725,26 +728,74 @@ S( x ) is the smoothstep of C.5.
 
 ### D.5 White cells at small counts: the search assist (labelled)
 
-- What the ratio gives: 0.35 white cells in the scan window on average. The two white cells on class-A lanes need
-  40 m / 0.143 m/s = 280 s for one circuit at y = 2 m and K = 5,000, and each is inside the 6 m window 15% of the time;
-  the chance that one is there at a given moment is 1 - 0.85^2 = 28%. Without help a student would wait up to minutes;
-  S1-04 has 35 s and an arrow after 15 s.
-- The rule (design choice, part J C-02). It changes WHEN a white cell passes, never HOW MANY there are:
-  1. The number of white cells in the slab is fixed by the ratio (8 for 5,450; audit A-01). The assist never adds one.
-  2. When S1-04 starts and no white cell is due in the scan window within 12 s (design choice: before the 15 s hint), ONE
-     white cell that is at that moment hidden (in complete fog, or more than 15 degrees outside the field of view) is put
-     on a class-A lane upstream, at the point from which the stream carries it into the window in 12 s
-     (s = - 3 - 0.143 x 12 = - 4.7 m for a lane at y = 2 m). The new position must also be outside the field of view; if
-     the student is looking that way, the move waits (checked twice a second). The cell never appears or vanishes in view.
-  3. Never more than one white cell inside the scan window.
-  3a. Conditions of the review (ruling C-02): the steered cell rides its lane at the speed of the field like every
-     other cell, at least 0.3 m from the wall, and its lane is never the one nearest to the glass.
-  4. After 15 s the arrow of S1-04 points to the nearest white cell wherever it is; "Skip step" puts one on the scan plate.
-- What it costs in truth: while the assisted cell passes (about 40 s), the scan window holds 1 white cell among 250 red
-  cells instead of 0.35 at the default tier P100 (at the fallback P50: 1 among about 125 instead of 0.17). A white cell is in the window 28% of
-  the time anyway, so this is an ordinary moment, only timed. Label, on the panel after the find and on the "what we
-  simplified" card, in the wording of the review (FM-10): "We steered one white cell past your window. Among the cells
-  drawn there is still about 1 white cell for every 700 red cells." The assisted cell is a neutrophil, the commonest
+Revised 2026-12-04 (T-005 step 3; built in `src/sim/white-assist.js`; the first form of this part is quoted in J.7).
+
+- What the ratio gives: 0.35 white cells in the scan window on average. A white cell on a class-A lane at y = 1.4-2 m
+  needs 40 m / 0.10-0.14 m/s = 280-400 s for one circuit at K = 5,000. Measured on the built lane table at the default
+  seed before the assist existed: at P100 not one of the 8 white cells ever crossed the forward view (yaw within 25
+  degrees, elevation -12 to +15, 1.5-8 m: the "ahead" region of the lesson's hint); they pass above, beside and behind
+  the seat. A student who keeps looking ahead would wait minutes; S1-04 has 35 s and an arrow after 15 s.
+- The rule (design choice, part J C-02). It changes WHEN a white cell passes, never HOW MANY there are, and no cell
+  leaves its lane:
+  1. The number of white cells in the slab is fixed by the ratio (8 at P100, 4 at P50, 2 at P25; audit A-01). The
+     assist never adds one. The per-class counts of D.3 do not change.
+  2. Build: ONE white lane of the scan zone - class A, or class B when the tier leaves class A without a white cell
+     (P25: 0 / 1 / 1) - is placed in front of the seat, 2.2 m (class A; 3.4 m in class B) horizontally ahead of E and
+     7 degrees above eye level: the centre of the world window W (elevation -3 to 17; `src/core/layout.js`). It is
+     placed before the red lanes fill the cross-section round it, so it lies exactly there (P100 and P50: y0 = 1.385 m,
+     a0 = 2.309 m, 2.22 m from the eye line; P25: y0 = 1.415 m, 3.43 m from the eye line), and it is a neutrophil
+     (F-016). This is a stratified choice of one point of the uniform white density beyond 0.3 m (D.4, M-04): about 0.6
+     white lanes are expected in the forward band at P100, the build puts exactly 1 there. It spends no random draw,
+     so every other lane is drawn by the same sequence as before.
+  3. Run, only while the lesson arms the assist (the search of S1-04, from the caption until a white cell is scanned):
+     twice a second the assist looks. If a white cell is on offer - inside the student's field of view (the field the
+     browser reported on the Quest 3S, PERF_BUDGET M1: 45 degrees to each side, 48 up, 50 down) and 1.5-9 m from the
+     head - it does nothing. If the assisted cell is coming or passing (between the nominal hidden start and the end of
+     the forward view), it does nothing. Otherwise it moves the assisted cell ALONG ITS OWN LANE to the nearest point
+     upstream of the forward view that the student cannot see; the cell then rides its lane at field speed into view.
+     This repeats for as long as the search is armed: one cell, steered past again if the student misses it, never a
+     second one.
+  4. "Cannot see" (hidden): at least 15 degrees outside the field of view for the live head and gaze (no roll assumed),
+     or in complete fog (20 m or more from the head). The old place and the new place must both be hidden at the moment
+     of the move; if either is not, the move waits for the next look. The cell never appears or vanishes in view.
+  5. Never two white cells in the scan window: if another class-A white cell is in the window, or due there while the
+     moved cell would pass, the move goes farther upstream (still hidden) so that the two pass one after the other; if
+     no such hidden point exists, the move waits.
+  6. Conditions of the review (ruling C-02) hold by construction: the moved cell rides its lane at the speed of the
+     field like every other cell, at least 0.3 m from the wall (its lane is at 1.39-1.42 m), and its lane is not the one
+     nearest to the glass (2.2 m from the eye line; the glass is within 1 m of E).
+  7. After 15 s the arrow of S1-04 points to the nearest white cell wherever it is; "Skip step" puts one on the scan
+     plate (lesson; unchanged).
+- How it is built: the move is one uniform of the white-cell materials (`flowAssist`: lane number, shift along the lane
+  in [0, 40) m); the vertex chunk adds the shift to the phase of that one lane and `cellAt` mirrors it exactly. No
+  instance buffer is written after the build (A-16). Cost: 8 cell evaluations and at most 400 point tests twice a
+  second, only while armed. The assist needs the gaze (the camera's forward vector) in the frame update; without it,
+  it never moves a cell.
+- What it gives (`auditWhiteAssist`, 40 searches of 600 s from spread clock values, K = 5,000, the student at E looking
+  straight ahead; looking 8 degrees down at the caption changes the figures by 3 s at most):
+
+| Tier | First white cell in the field of view: median / p90 / max | First in the forward cone: median / p90 / max | Longest wait between two passes through the cone (in 600 s): median / max | Time a white cell is in the field of view, with (without) the assist |
+|---|---|---|---|---|
+| P100 | 7 / 44 / 79 s | 29 / 103 / 140 s | 109 / 140 s | 66% (41%) |
+| P50 | 17 / 17 / 30 s | 28 / 49 / 65 s | 77 / 102 s | 63% (31%) |
+| P25 | 25 / 25 / 44 s | 43 / 59 / 80 s | 85 / 85 s | 56% (17%) |
+
+  The free-running cycle (nothing on offer, nothing in the window) at K = 5,000: hidden start to the edge of the field
+  of view 17 s, to the forward cone 29 s, 19 s inside the cone, the next move 77 s after the last (P25, class B: 25 /
+  43 / 30 / 116 s). At 10,000x every time doubles; at 3,000x it is 0.6 of these, at 1,000x 0.2. At P100 the long tail
+  comes from rule 5: the second class-A white cell (a lymphocyte on a lane behind and above the seat) is in the window
+  for about 30 s of every 200 s, and the slow assisted cell needs 60 s to cross the window, so about half of the moves
+  go farther upstream. In those moments the other white cell is within about 4 m of the eye, and it is the arrow's
+  target. Without the assist (lane placement of rule 2 kept) the first pass through the forward cone takes a median of
+  88 s at P100 and 192 s at P50.
+- What it costs in truth: while the assisted cell passes (about 60 s through the 6 m window, 19 s in the forward cone),
+  the scan window holds 1 white cell among 250 red cells instead of 0.35 at the default tier P100 (at the fallback P50:
+  1 among about 125 instead of 0.17). A white cell is in the window 28% of the time anyway, so this is an ordinary
+  moment, only timed; with the assist running throughout, a white cell is in the forward cone about 26% of the time.
+  Label, on the panel after the find and on the "what we simplified" card, in the wording of the review (FM-10; SCRIPT
+  S1-04.fbr.2 and LOG.simp.9; FACTS simplification 30): "We steered one white cell past your window. Among the cells
+  drawn there is still about 1 white cell for every 700 red cells." The label is true whether or not a move happened,
+  because the lane itself was placed in front of the seat (rule 2). The assisted cell is a neutrophil, the commonest
   type (F-016); a monocyte card in stain mode must not suggest that the scanned cell was a monocyte (ruling C-05).
 
 ### D.6 Per-instance variation
@@ -1094,7 +1145,7 @@ For the scripted playthrough the simulation offers "the candidate of type X near
 | Step | What the simulation does | Rows |
 |---|---|---|
 | S1-01 time dial | "stopped": dG = 0, the population is drawn still. "real speed": C.5 (no cell geometry moves). "slow motion": dG / dtau = g_w / K, K ramped in over 1 s (design choice: no jump in speed) | F-149, F-151, F-152 |
-| S1-04 white cell | Search assist D.5; the arrow reads the position of the nearest white cell | F-015, F-060 |
+| S1-04 white cell | Search assist D.5 (armed by the lesson from the caption until a white cell is scanned; needs the live gaze); the arrow reads the position of the nearest white cell | F-015, F-060 |
 | S1-06 show platelets | One uniform switches outline and tick on every platelet instance; the two bars are read from the lane table (D.4) and do not move | F-056, F-053 |
 | S1-07 "real blood" hold (FIXED step, review SH-01) | D.7: full shell (P100, P50) or picture (P25), by the budget's rule; time stopped in every form | F-008, F-011, F-013, F-146, F-147 |
 | S1-08 tracer (EXTRA) | A line of marked plasma is released across the stream at s_r, at least 5 m from the seat, from y = 0.03 m to 20 m. Each point moves with the field: s( y ) = s_r + y ( 1 - y / D ) x ( G - G_r ). The straight line bends into the parabola of F-049; after 10 s at K = 5,000 its points at y = 1 / 5 / 10 / 20 m have moved 0.73 / 3.4 / 6.2 / 9.9 m. One ribbon of 64 segments, positions computed in the vertex shader. It does not spread (an ideal marker) and is removed after 20 s. Deterministic given the moment of release | F-049 |
@@ -1480,7 +1531,8 @@ under 2%.
 Per-frame inputs of the population shaders: `uG` (float), `uQ` and the lumen parameters (changed only when the plaque
 or the clot changes), `uPhInv[ 64 ]` (a uniform array, not a texture: the budget's condition 1), the aimed cell
 (two integers), flags. No texture is read in a vertex shader. No instance buffer of a GPU population is written after
-the scene is built; the search assist of D.5 rewrites the lane of ONE white cell on the CPU side.
+the scene is built; the search assist of D.5 moves ONE white cell along its own lane through one uniform of the
+white-cell materials (`flowAssist`), which `cellAt` mirrors.
 
 Per-instance data of a GPU cell: two 4-component attributes (y0, a0, phase, lane number; rank, slot length, offset
 span, class) = 32 bytes, against 64 bytes for an instance matrix. The matrix is composed in the shader.
@@ -1936,3 +1988,25 @@ Asks of other documents (for the main session to route; this file edits none of 
   UI_RULES); A-17 extended (D.7).
 - Consistency pass (docs/reviews/qa-2026-12-03-consistency.md): C-1 the reduced shell removed everywhere (full shell at
   P100 and P50, picture at P25); C-7 "gauge tag" replaced by the strip note `NOTE.note.25` (C.5, M-22).
+
+### J.7 What changed in the revision of 2026-12-04 (T-005 step 3: the white-cell search assist as built)
+
+| Source | Change | Part |
+|---|---|---|
+| Wiring of Scene 1 (commit 1985c44): at P100 no white cell crossed the forward view at the default seed | D.5 rewritten as built: the assisted cell is ONE white lane of the scan zone placed in front of the seat at build (class A; class B at P25), 2.2 m ahead and 7 degrees up, a neutrophil; at run time it moves only along its own lane and only while both places are hidden; it repeats while the search is armed; rule 5 (never two white cells in the window) moves it farther upstream instead of waiting; waiting times measured per tier | D.5, G.3, F.1 |
+| First form of D.5 (2026-12-03), superseded | "When S1-04 starts and no white cell is due in the scan window within 12 s, ONE white cell that is at that moment hidden is put on a class-A lane upstream, at the point from which the stream carries it into the window in 12 s (s = -4.7 m for a lane at y = 2 m)." Why it changed: (a) a cell put on another lane needs a free point among the red lanes, and class A is full at P100 (no free point within 0.6 m of a forward target at the spacing of E.6); (b) 12 s is too short from a hidden start: at 5,000x a lane 2.2 m ahead needs 17 s from 15 degrees outside the field of view to its edge and 29 s to the forward cone, because the angular speeds that keep the view comfortable (RC-05) are only 1.6-2.6 deg/s there; (c) a lane change would move a white cell between lane classes, which the per-class counts of D.3 would have to absorb | D.5 |
+| New design choices (for sign-off with C-02) | The forward lane 2.2 m (class B: 3.4 m) ahead at +7 degrees; field of view 45 / 48 / 50 degrees from PERF_BUDGET M1; a look every 0.5 s; "on offer" = in the field of view at 1.5-9 m; the move repeats while armed (one cell, never a second one) | D.5; `WHITE_ASSIST` in `src/sim/params.js` |
+| Audit | `auditWhiteAssist` (part of A-01 and A-05): every move made while the old and the new place were hidden; never two white cells in the scan window after a move; lanes and counts unchanged; reports the waiting times of D.5. The lane tables change (new checksums: P100 324dfcf6 at the default seed); N is unchanged (314.8 / 637.3 / 1,244.2 at P100 / P50 / P25) and A-01 to A-11 pass at every tier, hull on and off | I.1 |
+
+Asks of other owners (for the main session to route; this file edits none of them):
+- lesson-designer (`src/scenes/world1.js`, `src/scenes/scene1.js`): pass the gaze to the flow update
+  (`flow.update(delta, camPos, camDir)`, with `camera.getWorldDirection(camDir)` brought into the flow group's frame);
+  call `flow.assist.arm(true)` when the S1-04 caption opens and `flow.assist.arm(false)` when a white cell is scanned or
+  the step is skipped or left (the calm view needs nothing: the assist looks only while the clock runs). Optional: in
+  `findCell('white')` prefer the assisted cell (`flow.population.assist`) while it is in view. `?dev=play` can then run
+  without `white=any`.
+- biomedical-content-expert: confirm that ruling C-02 and the label (simplification 30, LOG.simp.9, S1-04.fbr.2) cover
+  the repeat (the one cell steered past again if the student misses it) and the build-time placement of one white lane
+  in front of the seat.
+- qa-verifier: add `auditWhiteAssist` to `tools/audit.sh` (it already runs in the flowcomfort report under
+  `audits.whiteAssist`).

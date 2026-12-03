@@ -8,7 +8,9 @@
  *   src/bio      createFlowPopulation, buildFlowGeometry, applyFlowMotion,
  *                createFlowMesh, flowUniforms (contract: population.js)
  *   src/scenes   createFlowClock, updateFlowUniforms, configureFlow,
- *                population.labels (N, magnification) and clockLabels(K)
+ *                population.labels (N, magnification) and clockLabels(K);
+ *                createScene1Flow(...).assist = the white-cell search
+ *                assist of S1-04 (white-assist.js, S1 D.5)
  *   src/ui       the STRIP_* constants of params.js (strip-fit audit)
  *   src/dev      the audits (audits.js) and cellAt for picking and checks
  */
@@ -53,6 +55,7 @@ export {
 	auditFlowSteady,
 	auditHeadKeepout,
 	auditPopulation,
+	auditWhiteAssist,
 } from './audits.js';
 export {
 	UI_MARGIN_DEG,
@@ -63,3 +66,4 @@ export {
 } from './ui-keepout.js';
 export { cellIdentity, hash32, unit } from './hash.js';
 export { createScene1Flow } from './scene1-flow.js';
+export { createWhiteAssist, viewClass } from './white-assist.js';

@@ -11,7 +11,11 @@
  *
  *   const flow = createScene1Flow({ tier: getTier() });
  *   artery.add(flow.group);        // the frame with the wall at y = 0 under E
- *   each frame: flow.update(delta, headInGroupFrame);
+ *   each frame: flow.update(delta, headInGroupFrame, gazeInGroupFrame);
+ *   white-cell search of S1-04: flow.assist.arm(true) when the search
+ *     starts, flow.assist.arm(false) when a white cell is scanned or the
+ *     step is left (S1 D.5; needs the gaze, the camera's forward vector,
+ *     in the update); flow.assist.state.hops > 0 = a cell was steered
  *   labels: flow.labels.N / Nlabel, flow.clock.state.K
  *   calm view: flow.setCalm(true / false); time dial: flow.setK(K)
  *   tier change (under a fade only): flow.dispose(), then a new one
@@ -41,6 +45,7 @@ import {
 import { createCellMaterial } from '../bio/cell-material.js';
 import { createFlowClock } from './flow.js';
 import { createRbcGeometry } from '../bio/rbc-geometry.js';
+import { createWhiteAssist } from './white-assist.js';
 
 function geometryFor(group) {
 	if (group.kind === 'red') return createRbcGeometry(group.level);
@@ -87,17 +92,25 @@ export function createScene1Flow(options = {}) {
 		meshes.push(mesh);
 		owned.push(material, geometry, base);
 	}
+	const assist = createWhiteAssist(population, clock);
 	let calm = false;
 	return {
 		group,
 		meshes,
 		population,
 		clock,
+		/** White-cell search assist of S1-04 (S1 D.5; white-assist.js). */
+		assist,
 		labels: population.labels,
-		/** Per frame: advance G, write the two uniforms. No allocation. */
-		update(delta, head) {
+		/**
+		 * Per frame: advance G, write the uniforms, let the search assist
+		 * look (twice a second, only while armed). `head` and `gaze` (unit
+		 * forward vector of the camera) in the group's frame. No allocation.
+		 */
+		update(delta, head, gaze) {
 			const G = clock.update(delta);
 			updateFlowUniforms(G, head || null);
+			assist.update(delta, head, gaze);
 			return G;
 		},
 		/** Time dial (ramped over 1 s, S1 G.4). */
@@ -111,6 +124,7 @@ export function createScene1Flow(options = {}) {
 			for (const m of meshes) m.visible = !calm;
 		},
 		dispose() {
+			assist.dispose();
 			group.removeFromParent();
 			for (const o of owned) o.dispose();
 		},

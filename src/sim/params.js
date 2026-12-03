@@ -122,6 +122,48 @@ export const WALL_RAMP_START = 0.4;
 export const WALL_RAMP_WIDTH = 0.6;
 export const WHITE_MIN_Y = 0.3;
 
+/** White-cell search assist of S1-04 (S1 D.5, ruling C-02; labelled:
+ *  FACTS simplification 30, SCRIPT S1-04.fbr.2 and LOG.simp.9). It changes
+ *  WHEN a white cell passes in front of the seat, never how many there are
+ *  (F-015) or how they move (F-060: carried at field speed, at least
+ *  WHITE_MIN_Y from the wall).
+ *  - lane: where the build places ONE of the white lanes of the scan zone
+ *    (class A; class B when the tier leaves class A without a white cell):
+ *    horizontally `distance` m in front of E, `elevDeg` above eye level, so
+ *    that it crosses the world window W of src/core/layout.js (elevation
+ *    -3 to 17, centre 7) and stays outside the UI keep-out (1.65 m) and
+ *    off the cockpit glass. Design choice.
+ *  - cone: the forward view the assist serves = the "ahead" search region
+ *    of the lesson's hint (src/scenes/world1.js findCell): yaw within 25,
+ *    elevation -12 to +15 degrees, 1.5-8 m from E. Read, not owned.
+ *  - fov: the headset's field of view as the browser reported it on the
+ *    Quest 3S (PERF_BUDGET M1: left 43-45, right 43-45, up 48, down 50
+ *    degrees); a point is HIDDEN when it lies at least `hideMarginDeg`
+ *    outside it (S1 D.5 rule 2: "more than 15 degrees outside the field of
+ *    view") or in complete fog. Both the cell's old and its new place must
+ *    be hidden, or the move waits.
+ *  - checkSeconds: the assist looks twice a second (S1 D.5). */
+export const WHITE_ASSIST = Object.freeze({
+	distance: Object.freeze({ A: 2.2, B: 3.4 }),
+	elevDeg: 7,
+	searchRadius: 0.6,
+	cone: Object.freeze({
+		yawDeg: 25,
+		elevMinDeg: -12,
+		elevMaxDeg: 15,
+		minDist: 1.5,
+		maxDist: 8,
+	}),
+	fov: Object.freeze({ sideDeg: 45, upDeg: 48, downDeg: 50 }),
+	hideMarginDeg: 15,
+	checkSeconds: 0.5,
+	/** A white cell this far inside the student's view counts as "on
+	 *  offer" (the student can see and scan it): inside the field of view,
+	 *  1.5-9 m from the head (the lesson's search range). */
+	offerMinDist: 1.5,
+	offerMaxDist: 9,
+});
+
 /** Rotation: half the local shear rate (S1 E.2; design choice M-01). Shape:
  *  crease share from none at 400 / s to half at 900 / s (F-005; the line
  *  is a design choice, M-02), averaged over the beat with the systolic and

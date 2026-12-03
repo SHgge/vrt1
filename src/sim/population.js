@@ -170,12 +170,22 @@ export function createFlowPopulation(options = {}) {
 	});
 	const byName = {};
 	for (const g of groups) byName[g.name] = g;
+	// The white cell of the search assist (S1 D.5): its group and index.
+	let assist = null;
+	const al = table.assistLane;
+	if (al)
+		for (const g of groups) {
+			if (g.kind !== 'white') continue;
+			const index = g.laneIndex.indexOf(al.id);
+			if (index >= 0) assist = { laneId: al.id, lane: al, group: g, index };
+		}
 	const redFull = byName.Cell_Red_Full.count;
 	return {
 		table,
 		lanes,
 		groups,
 		byName,
+		assist,
 		seed: table.seed,
 		hull: table.hull,
 		buildMs: performance.now() - t0,
@@ -226,6 +236,11 @@ export const flowUniforms = {
 	flowUi: { value: new THREE.Vector4() },
 	/** UI keep-out radii (hidden, full), sine margin, design eye height. */
 	flowUi2: { value: new THREE.Vector4() },
+	/** Search assist of S1 D.5 (white materials only): x = lane number of
+	 *  the steered white cell (-1 = none), y = its phase shift in metres
+	 *  along the lane, in [0, 40). Written by src/sim/white-assist.js only
+	 *  while that cell is hidden; one uniform, no buffer write (A-16). */
+	flowAssist: { value: new THREE.Vector2(-1, 0) },
 };
 /** CPU copies of the two UI keep-out uniforms (cellAt, audits). */
 const uiA = [0, 0, 0, 0];
@@ -285,6 +300,9 @@ uniform vec4 flowHead;
 uniform float flowShow;
 uniform vec4 flowUi;
 uniform vec4 flowUi2;
+#ifdef FLOW_KIND_WHITE
+uniform vec2 flowAssist;
+#endif
 attribute vec4 flowLane;
 attribute vec4 flowSlot;
 ${HASH_GLSL}
@@ -318,7 +336,12 @@ export const FLOW_VERTEX_MAIN = /* glsl */ `
 		float L = flowSlot.y;
 		float e = flowSlot.z;
 		// Slot of this instance (S1 G.2): x0 in [e, e + L), running index j.
-		float t = flowLane.z + y0 * ( 1.0 - y0 / D ) * flowG - e;
+		float ph = flowLane.z;
+		#ifdef FLOW_KIND_WHITE
+		// The search assist moves ONE white cell along its own lane (D.5).
+		if ( abs( flowLane.w - flowAssist.x ) < 0.5 ) ph += flowAssist.y;
+		#endif
+		float t = ph + y0 * ( 1.0 - y0 / D ) * flowG - e;
 		float m = floor( t / L );
 		float xs = t - m * L + e + flowSlot.x * L;
 		int j = int( flowSlot.x - m );
@@ -562,7 +585,12 @@ export function cellAt(group, i, G, settings, out, head) {
 	const a0 = ld[4 * i + 1];
 	const L = sd[4 * i + 1];
 	const e = sd[4 * i + 2];
-	const t = ld[4 * i + 2] + y0 * (1 - y0 / LUMEN_D) * G - e;
+	let ph = ld[4 * i + 2];
+	if (group.kindCode === KIND.white) {
+		const as = flowUniforms.flowAssist.value;
+		if (Math.abs(ld[4 * i + 3] - as.x) < 0.5) ph += as.y;
+	}
+	const t = ph + y0 * (1 - y0 / LUMEN_D) * G - e;
 	const m = Math.floor(t / L);
 	const xs = t - m * L + e + sd[4 * i] * L;
 	const j = sd[4 * i] - m;

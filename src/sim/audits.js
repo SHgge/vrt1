@@ -7,6 +7,7 @@
  *   auditHeadKeepout       = S1 A-09 = UI_RULES `head-keepout`
  *   auditPopulation        = S1 A-01 .. A-04, A-06, A-11 (from the lane table)
  *   auditCockpitUnderHull  = the cockpit part of A-09 (vertices at or below H)
+ *   auditWhiteAssist       = the search assist part of A-01 and A-05 (S1 D.5)
  *
  * Each takes a population from createFlowPopulation (src/sim/population.js)
  * and plain numbers, returns plain JSON with `pass` and the measured
@@ -21,6 +22,8 @@ import {
 	HAZED_FOG_SHARE,
 	HULL,
 	KEEP_OUT_RADIUS,
+	K_CANDIDATES,
+	K_DEFAULT,
 	LANE_CLASSES,
 	LOWEST_LANE_Y,
 	LUMEN_D,
@@ -31,11 +34,13 @@ import {
 	SCAN_WINDOW_LENGTH,
 	SWEEP_RADIUS,
 	WALL_SHEAR_RATE,
+	WHITE_ASSIST,
 	WHITE_MIN_Y,
 	Y_EYE,
 } from './params.js';
 import { FLOW_DIR, createFlowClock, hullHeight, profileSpeed } from './flow.js';
-import { cellAt, createCellRecord } from './population.js';
+import { cellAt, createCellRecord, flowUniforms } from './population.js';
+import { createWhiteAssist, viewClass } from './white-assist.js';
 import { bandArea } from './lanes.js';
 import { uiConeFromZones } from './ui-keepout.js';
 
@@ -680,5 +685,181 @@ export function auditCockpitUnderHull(parts) {
 		limit: 0.005,
 		h0: HULL.h0,
 		lumenD: LUMEN_D,
+	};
+}
+
+/**
+ * The white-cell search assist (S1 D.5; A-01 "the assist leaves every count
+ * unchanged", A-05 "at most one in the scan window while the assist is
+ * active"). Plays `runs` searches of `seconds` each from spread values of
+ * G, armed from the start, the student at E looking straight ahead (or
+ * along `gaze`), and measures what a student would get: when the first
+ * white cell is in the field of view and in the forward cone, the longest
+ * wait between two passes through the cone, and the moves. Pass: every
+ * move made while both the old and the new place were hidden; never two
+ * white cells in the scan window after a move; lanes and counts unchanged.
+ * Restores the shared uniform afterwards (safe in a live scene).
+ */
+export function auditWhiteAssist(pop, o = {}) {
+	const K = o.K || K_DEFAULT;
+	const runs = o.runs || 12;
+	const armed = o.armed !== false;
+	const seconds = o.seconds || 600;
+	const dt = 0.1; // the clock clamps a step to MAX_STEP_SECONDS (0.1)
+	const gaze = o.gaze || [0, 0, -1];
+	const head = [0, Y_EYE, 0];
+	const saved = flowUniforms.flowAssist.value.clone();
+	const settings = settingsOf(pop);
+	const rec = createCellRecord();
+	const whites = pop.groups.filter((g) => g.kind === 'white');
+	const whiteCount = whites.reduce((n, g) => n + g.count, 0);
+	const lanesBefore = pop.lanes.map((l) => `${l.y0},${l.a0}`).join(';');
+	const clock = createFlowClock({ K });
+	const assist = createWhiteAssist(pop, clock);
+	const info = pop.assist;
+	const c = WHITE_ASSIST.cone;
+	const firstFov = [];
+	const firstCone = [];
+	const maxGap = [];
+	let hops = 0;
+	let visibleHops = 0;
+	let maxWindowAfterHop = 0;
+	let coneTime = 0;
+	let fovTime = 0;
+	if (assist.state.available)
+		for (let r = 0; r < runs; r++) {
+			clock.setG(r * 1.37);
+			flowUniforms.flowAssist.value.y = 0;
+			assist.arm(armed);
+			let fov = null;
+			let cone = null;
+			let inCone = false;
+			let lastEnd = 0;
+			let gap = 0;
+			let hopped = false;
+			for (let t = 0; t < seconds; t += dt) {
+				clock.update(dt);
+				const G = clock.state.G;
+				cellAt(info.group, info.index, G, settings, rec, head);
+				const before = viewClass(
+					rec.pos[0],
+					rec.pos[1],
+					rec.pos[2],
+					head,
+					gaze,
+				);
+				const h0 = assist.state.hops;
+				assist.update(dt, head, gaze);
+				if (assist.state.hops > h0) {
+					hops++;
+					hopped = true;
+					cellAt(info.group, info.index, G, settings, rec, head);
+					const after = viewClass(
+						rec.pos[0],
+						rec.pos[1],
+						rec.pos[2],
+						head,
+						gaze,
+					);
+					if (before !== 2 || after !== 2) visibleHops++;
+				}
+				let inFov = false;
+				let nowCone = false;
+				let inWindow = 0;
+				for (const g of whites)
+					for (let i = 0; i < g.count; i++) {
+						cellAt(g, i, G, settings, rec, head);
+						if (
+							Math.abs(rec.s) <= SCAN_WINDOW_LENGTH / 2 &&
+							pop.lanes[rec.lane].cls === 0
+						)
+							inWindow++;
+						if (rec.scale < 0.6) continue;
+						const x = rec.pos[0];
+						const dy = rec.pos[1] - Y_EYE;
+						const z = rec.pos[2];
+						const hz = Math.sqrt(x * x + z * z);
+						const dist = Math.sqrt(hz * hz + dy * dy);
+						if (
+							viewClass(x, rec.pos[1], z, head, gaze) === 1 &&
+							dist >= 1.5 &&
+							dist <= 9
+						)
+							inFov = true;
+						const yaw = Math.atan2(Math.abs(x), -z) * DEG;
+						const el = Math.atan2(dy, hz) * DEG;
+						if (
+							z < 0 &&
+							dist >= c.minDist &&
+							dist <= c.maxDist &&
+							yaw <= c.yawDeg &&
+							el >= c.elevMinDeg &&
+							el <= c.elevMaxDeg
+						)
+							nowCone = true;
+					}
+				if (hopped && inWindow > maxWindowAfterHop)
+					maxWindowAfterHop = inWindow;
+				if (inFov) {
+					fovTime += dt;
+					if (fov === null) fov = t;
+				}
+				if (nowCone) {
+					coneTime += dt;
+					if (cone === null) cone = t;
+					if (!inCone) gap = Math.max(gap, t - lastEnd);
+				} else if (inCone) lastEnd = t;
+				inCone = nowCone;
+			}
+			if (!inCone) gap = Math.max(gap, seconds - lastEnd);
+			firstFov.push(fov === null ? seconds : fov);
+			firstCone.push(cone === null ? seconds : cone);
+			maxGap.push(gap);
+		}
+	assist.dispose();
+	flowUniforms.flowAssist.value.copy(saved);
+	const stats = (a) => {
+		if (!a.length) return null;
+		const b = Float64Array.from(a).sort();
+		return {
+			median: round(median(a), 1),
+			p90: round(b[Math.min(b.length - 1, Math.floor(0.9 * b.length))], 1),
+			max: round(b[b.length - 1], 1),
+		};
+	};
+	const countsSame =
+		whites.reduce((n, g) => n + g.count, 0) === whiteCount &&
+		pop.lanes.map((l) => `${l.y0},${l.a0}`).join(';') === lanesBefore;
+	return {
+		name: 'white-assist',
+		pass:
+			assist.state.available &&
+			visibleHops === 0 &&
+			maxWindowAfterHop <= 1 &&
+			countsSame,
+		available: assist.state.available,
+		lane: info
+			? {
+					cls: LANE_CLASSES[info.lane.cls].id,
+					y0: round(info.lane.y0, 3),
+					a0: round(info.lane.a0, 3),
+					p: round(info.lane.p, 3),
+					type: info.group.level,
+				}
+			: null,
+		K,
+		runs,
+		seconds,
+		gaze,
+		hops,
+		visibleHops,
+		maxWhitesInScanWindowAfterMove: maxWindowAfterHop,
+		countsAndLanesUnchanged: countsSame,
+		firstInFieldOfViewS: stats(firstFov),
+		firstInForwardConeS: stats(firstCone),
+		longestWaitBetweenConePassesS: stats(maxGap),
+		shareOfTimeInCone: round(coneTime / Math.max(1, runs * seconds), 3),
+		shareOfTimeInFieldOfView: round(fovTime / Math.max(1, runs * seconds), 3),
+		timetable: K_CANDIDATES.map((k) => assist.timetable(k)),
 	};
 }

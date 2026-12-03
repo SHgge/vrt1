@@ -34,6 +34,7 @@ import {
 	TIERS,
 	WALL_RAMP_START,
 	WALL_RAMP_WIDTH,
+	WHITE_ASSIST,
 	WHITE_MIN_Y,
 	WHITE_TYPES,
 	Y_EYE,
@@ -287,15 +288,13 @@ export function buildLanes(options) {
 		}
 	}
 
-	// Red cells first (largest), then white cells, then platelets.
-	for (const band of bands) place('red', band, counts.red[band.index]);
+	// White-cell types, interleaved over the lanes, commonest first.
 	const whiteTotal = counts.whites.reduce((a, b) => a + b, 0);
 	const typeCounts = largestRemainder(
 		WHITE_TYPES.map((t) => t.share),
 		whiteTotal,
 	);
 	const typeList = [];
-	// Interleave the types over the lanes, commonest first.
 	const left = typeCounts.slice();
 	while (typeList.length < whiteTotal) {
 		for (let t = 0; t < left.length; t++)
@@ -304,11 +303,81 @@ export function buildLanes(options) {
 				left[t]--;
 			}
 	}
+	// The search assist's lane (S1 D.5) comes first: ONE white lane of the
+	// scan zone (class A; class B if the tier leaves A without a white
+	// cell) is put in front of the seat, crossing the world window, before
+	// the red lanes fill the cross-section round it. It is a neutrophil
+	// (D.5, F-016) and spends no rng draw, so every other lane is drawn by
+	// the same sequence as without it; the rest of its class is stratified
+	// as usual.
+	const assistBand = counts.whites[0] > 0 ? 0 : counts.whites[1] > 0 ? 1 : -1;
+	let assistLane = null;
+	let assistAt = -1;
+	if (assistBand >= 0) {
+		assistAt = assistBand === 0 ? 0 : counts.whites[0];
+		const first = typeList.indexOf(0, assistAt);
+		if (first > assistAt) {
+			typeList[first] = typeList[assistAt];
+			typeList[assistAt] = 0;
+		}
+		assistLane = placeAssist(bands[assistBand], typeList[assistAt]);
+	}
+
+	// Red cells (largest), then white cells, then platelets.
+	for (const band of bands) place('red', band, counts.red[band.index]);
 	let wi = 0;
 	for (const band of bands) {
-		const n = counts.whites[band.index];
+		let n = counts.whites[band.index];
+		if (assistLane && band.index === assistBand) {
+			// The assist lane holds the first type of this class.
+			wi++;
+			n--;
+		}
 		place('white', band, n, typeList.slice(wi, wi + n));
 		wi += n;
+	}
+
+	function placeAssist(band, whiteType) {
+		const d = WHITE_ASSIST.distance[band.index === 0 ? 'A' : 'B'];
+		const Y0 = yEye + d * Math.tan((WHITE_ASSIST.elevDeg * Math.PI) / 180);
+		const Z0 = -d;
+		const radius = SWEEP_RADIUS.white;
+		// Spiral search round the target for a point free of the red lanes.
+		const step = 0.03;
+		for (let k = 0; k * step <= WHITE_ASSIST.searchRadius; k++) {
+			const ring = k === 0 ? 1 : Math.ceil((2 * Math.PI * k) / 1.5);
+			for (let q = 0; q < ring; q++) {
+				const ang = (2 * Math.PI * q) / ring;
+				const Y = Y0 + k * step * Math.sin(ang);
+				const Z = Z0 + k * step * Math.cos(ang);
+				const dy = Y - yEye;
+				const p = Math.sqrt(dy * dy + Z * Z);
+				if (p <= band.pMin || p > band.pMax) continue;
+				const r = Math.sqrt((LUMEN_R - Y) * (LUMEN_R - Y) + Z * Z);
+				const y = LUMEN_R - r;
+				if (y < WHITE_MIN_Y) continue;
+				if (!grid.free(Y, Z, radius, LIFT_MIN_STRETCH)) continue;
+				const th = Math.atan2(-Z, LUMEN_R - Y);
+				const placed = {
+					kind: 'white',
+					cls: band.index,
+					y0: y,
+					a0: th * LUMEN_R,
+					Y,
+					Z,
+					p,
+					radius,
+					stretch: LIFT_MIN_STRETCH,
+					whiteType,
+					assist: true,
+				};
+				grid.add(placed);
+				lanes.push(placed);
+				return placed;
+			}
+		}
+		stats.failed++;
+		return null;
 	}
 	for (const band of bands)
 		place('platelet', band, counts.platelets[band.index]);
@@ -343,6 +412,8 @@ export function buildLanes(options) {
 		N,
 		Nlabel: twoFigures(N),
 		whiteTypeCounts: typeCounts,
+		/** The lane of the search assist (S1 D.5) or null. */
+		assistLane,
 		stats,
 	};
 }

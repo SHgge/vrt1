@@ -32,6 +32,11 @@
  *   seed=<n>                      lane-table seed (24 bits)
  *   audits=1                      run the flow audits into report() also
  *                                 outside shot mode
+ *   assist=1                      arm the white-cell search assist of
+ *                                 S1-04 (S1 D.5) from the start: one white
+ *                                 cell is moved along its own lane, only
+ *                                 while unseen, so that it passes in front
+ *                                 of the seat; the panel counts the moves
  */
 import * as THREE from 'three';
 
@@ -51,12 +56,14 @@ import {
 	auditFlowSteady,
 	auditHeadKeepout,
 	auditPopulation,
+	auditWhiteAssist,
 	buildFlowGeometry,
 	configureFlow,
 	createFlowClock,
 	createFlowMesh,
 	createFlowPopulation,
 	createScene1Flow,
+	createWhiteAssist,
 	flowUniforms,
 	laneChecksum,
 	updateFlowUniforms,
@@ -304,6 +311,7 @@ export async function startDevScene(globals, frameHooks, options) {
 	const startK = ROWS[rowIndex].K / ROWS[rowIndex].c;
 	let pop;
 	let clock;
+	let assist;
 
 	// Hide what does not belong in this check (dev only, nothing removed).
 	const launchPanel = scene.getObjectByName('UI_LaunchPanel');
@@ -337,12 +345,14 @@ export async function startDevScene(globals, frameHooks, options) {
 		const flow = createScene1Flow({ tier, seed, hull, K: startK });
 		pop = flow.population;
 		clock = flow.clock;
+		assist = flow.assist;
 		root.add(flow.group);
 		meshes.push(...flow.meshes);
 	} else {
 		pop = createFlowPopulation({ tier, scene: 1, seed, hull });
 		configureFlow({ seed: pop.seed, hull, nearFade: true, uiKeepout: true });
 		clock = createFlowClock({ K: startK });
+		assist = createWhiteAssist(pop, clock);
 		scene.fog = new THREE.Fog(HAZE_FALLBACK, FOG_START, FOG_END);
 		scene.background = new THREE.Color(HAZE_FALLBACK);
 		notes.push(
@@ -381,7 +391,9 @@ export async function startDevScene(globals, frameHooks, options) {
 			paused
 				? 'PAUSED - press grip to continue'
 				: 'A/X next row   B/Y back   grip pause',
-			'Last minute of each row: look UP.',
+			q.assist === '1'
+				? `White-cell assist ON: ${assist.state.hops} moves (${assist.state.last})`
+				: 'Last minute of each row: look UP.',
 		]);
 	}
 	function setRow(i) {
@@ -400,6 +412,7 @@ export async function startDevScene(globals, frameHooks, options) {
 		for (const m of meshes) m.visible = !on;
 		redraw();
 	}
+	if (q.assist === '1') assist.arm(true);
 	redraw();
 
 	// Desktop keys (dev convenience).
@@ -420,6 +433,8 @@ export async function startDevScene(globals, frameHooks, options) {
 	// Per-frame work: clock, two uniforms, input; no allocation.
 	const head = new THREE.Vector3();
 	const headLocal = new THREE.Vector3();
+	const gaze = new THREE.Vector3();
+	let assistHops = 0;
 	const times = new Float32Array(256);
 	let timeCount = 0;
 	let presentFrames = 0;
@@ -447,6 +462,14 @@ export async function startDevScene(globals, frameHooks, options) {
 		camera.getWorldPosition(head);
 		headLocal.copy(head).sub(root.position);
 		updateFlowUniforms(G, headLocal);
+		if (assist.state.armed) {
+			camera.getWorldDirection(gaze);
+			assist.update(delta, headLocal, gaze);
+			if (assist.state.hops !== assistHops) {
+				assistHops = assist.state.hops;
+				redraw();
+			}
+		}
 		if (bioShared) bioShared.uHeadPos.value.copy(head);
 		if (pressed('left', XR_BUTTON_A) || pressed('right', XR_BUTTON_A))
 			setRow(rowIndex + 1);
@@ -558,6 +581,16 @@ export async function startDevScene(globals, frameHooks, options) {
 				wall: wallStats,
 				placedOffset,
 				simUpdate: timing(),
+				whiteAssist: {
+					armed: assist.state.armed,
+					hops: assist.state.hops,
+					last: assist.state.last,
+					laneId: assist.state.laneId,
+					sIn: assist.state.sIn,
+					sOut: assist.state.sOut,
+					sNominal: assist.state.sNominal,
+					timetable: assist.timetable(row.K / row.c),
+				},
 				uniformsHead: flowUniforms.flowHead.value
 					.toArray()
 					.map((x) => Math.round(x * 1000) / 1000),
@@ -573,6 +606,7 @@ export async function startDevScene(globals, frameHooks, options) {
 					flowSteady: auditFlowSteady(pop, { K: row.K, c: row.c }),
 					headKeepout: auditHeadKeepout(pop, {}),
 					cockpitUnderHull: auditCockpitUnderHull(cockpitParts()),
+					whiteAssist: auditWhiteAssist(pop, { K: row.K / row.c }),
 				};
 				out.auditMs = Math.round(performance.now() - t);
 			}
