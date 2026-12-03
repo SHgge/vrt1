@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 13:19 +0800 | HEAD at update: 6113d5c (+ this commit) | Branch: dev
+Updated: 2026-12-03 13:21 +0800 | HEAD at update: f9b793b (+ this commit) | Branch: dev
 
 ## Now
 
@@ -19,9 +19,12 @@ Delegated/background, other:
 
 ## Uncommitted work expected
 
-docs/research/R5, R7, docs/content/*, docs/lesson/* while agents write; for T-003: src/dev/*, webpack.config.cjs,
-tools/device-report.sh, tools/shot.sh. Commit documents with `git add docs/research docs/agent docs/content docs/lesson` (never
-`git add -A` while the T-003 agent is working). Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
+- T-003 files (src/dev/xr-info.js, boot.js, params.js, fps-hud.js, webpack.config.cjs, tools/device-report.sh,
+  tools/shot.sh, .claude/skills/shots/SKILL.md): NOT committed on purpose - the quest-render-engineer agent is still
+  writing them; they are committed only after it hands back and the main session has verified them.
+- docs/research/R5, R7, docs/content/*, docs/lesson/* while agents write. Commit documents with
+  `git add docs/research docs/agent docs/content docs/lesson` (never `git add -A` while the T-003 agent is working).
+- Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
 
