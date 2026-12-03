@@ -19,9 +19,10 @@
  *   ui-within-view       every `UI_*` panel centre is within 35 degrees
  *                        of straight ahead from the seat, and between
  *                        0.5 m and 3 m away
- *   no-emoji-in-strings  src/lesson/strings.js holds only Cyrillic
- *                        letters, digits, spaces and plain punctuation,
- *                        and no entry is empty
+ *   no-emoji-in-strings  src/lesson/strings.js holds only the closed
+ *                        character list of UI_RULES UI-37 («×» only
+ *                        after a number, never a letter as «×»), and
+ *                        no entry is empty
  *   page-text-from-strings  the page's own text (title, session button,
  *                        loading label) is a string of that table
  *   controller-models-loaded  (XR only) both hands are connected and each
@@ -50,8 +51,20 @@ const REQUIRED_NAMES = [
 ];
 const INVENTORY_PREFIXES = ['Cockpit_', 'UI_', 'Artery_', 'Cell_'];
 const MAX_VIEW_ANGLE_DEG = 35;
-/** Student-facing text: Cyrillic block, digits, space, basic punctuation. */
-const ALLOWED_TEXT = /^[Ѐ-ӿ0-9 .,:;!?()%–—-]+$/;
+/**
+ * Student-facing text: exactly the closed list of docs/agent/UI_RULES.md
+ * UI-37 (second revision, 2026-12-03). The 35 Mongolian Cyrillic letters in
+ * both cases (А-Я, Ё, Ө, Ү), the digits, the space U+0020 and the no-break
+ * space U+00A0, and 17 signs: . , : ; ! ? ( ) % - (U+002D) – (U+2013)
+ * — (U+2014) / (U+002F) × (U+00D7) = (U+003D) « » (U+00AB, U+00BB).
+ * Written with escapes so that no look-alike can hide in the source.
+ */
+const ALLOWED_TEXT =
+	/^[\u0410-\u044F\u0401\u0451\u04E8\u04E9\u04AE\u04AF0-9 \u00A0.,:;!?()%\-\u2013\u2014/\u00D7=\u00AB\u00BB]+$/;
+/** UI-37: «×» only after a number (a digit, or a digit and a no-break space). */
+const TIMES_NOT_AFTER_NUMBER = /(?:^|[^0-9\u00A0])\u00D7|(?:^|[^0-9])\u00A0\u00D7/;
+/** UI-37: a letter «х» / «x» is never a multiplication sign (between or right after digits). */
+const LETTER_AS_TIMES = /[0-9]\u00A0?[\u0445\u0425xX](?![\u0400-\u04FF])|[0-9][\u0445\u0425xX][0-9]/;
 
 function mm(metres) {
 	return Math.round(metres * 1000);
@@ -239,13 +252,17 @@ function assertStrings() {
 		const value = STRINGS[key];
 		if (typeof value !== 'string') bad.push(`${key}: not a string`);
 		else if (!ALLOWED_TEXT.test(value)) bad.push(`${key}: "${value}"`);
+		else if (TIMES_NOT_AFTER_NUMBER.test(value))
+			bad.push(`${key}: "×" not after a number: "${value}"`);
+		else if (LETTER_AS_TIMES.test(value))
+			bad.push(`${key}: a letter used as "×": "${value}"`);
 	}
 	return {
 		id: 'no-emoji-in-strings',
 		pass: bad.length === 0,
 		detail: bad.length
 			? bad.join('; ')
-			: `${Object.keys(STRINGS).length} strings: Cyrillic, digits and plain punctuation only`,
+			: `${Object.keys(STRINGS).length} strings: only the characters of UI_RULES UI-37`,
 	};
 }
 

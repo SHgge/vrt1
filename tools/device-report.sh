@@ -492,7 +492,7 @@ if (shown.kind === 'sweep') {
 		['MSAA resolve path (derived)', `${scalar(pick('msaa.path'))}; context antialias ${scalar(pick('webgl.contextAttributes.antialias'))}`],
 		['frame rate', `${scalar(pick('session.frameRate'))} Hz of ${scalar(pick('session.supportedFrameRates'))}; rate request: ${isObj(report.rateRequest) && report.rateRequest.asked !== null ? `asked ${scalar(report.rateRequest.asked)}, ${scalar(report.rateRequest.result)}, frameRate ${scalar(report.rateRequest.frameRateBefore)} -> ${scalar(report.rateRequest.frameRateAfter)}` : 'none'}`],
 		['performance.now() step', `${scalar(pick('page.performanceNowStepMs'))} ms (cpu figures below use ${cpuName(report)})`],
-		['scene (arithmetic)', isObj(report.scene) ? `discs ${scalar(report.scene.discTriangles)} triangles (${scalar(report.scene.discVertices)} vertices), buffers ${scalar(report.scene.bufferInstances)} instances, wall ${scalar(report.scene.wallTriangles)} triangles, shells ${scalar(get(report, 'scene.shellTriangles.full'))} / ${scalar(get(report, 'scene.shellTriangles.reduced'))} triangles per eye, programs when ready ${scalar(report.scene.programsAtReady)}, at the first stage ${scalar(report.scene.programsAtFirstStage)}${typeof report.scene.programsAtFirstStage === 'number' && report.scene.programsAtFirstStage > report.scene.programsAtReady ? ' (MORE: something compiled in the session)' : ''}` : pick('scene')],
+		['scene (arithmetic)', isObj(report.scene) ? `discs ${scalar(report.scene.discTriangles)} triangles (${scalar(report.scene.discVertices)} vertices), buffers ${scalar(report.scene.bufferInstances)} instances, wall ${scalar(report.scene.wallTriangles)} triangles, shells ${scalar(get(report, 'scene.shellTriangles.full'))} (full) / ${scalar(get(report, 'scene.shellTriangles.reduced'))} (F2 reference, withdrawn form) triangles per eye, programs when ready ${scalar(report.scene.programsAtReady)}, at the first stage ${scalar(report.scene.programsAtFirstStage)}${typeof report.scene.programsAtFirstStage === 'number' && report.scene.programsAtFirstStage > report.scene.programsAtReady ? ' (MORE: something compiled in the session)' : ''}` : pick('scene')],
 		['controller warm-up', isObj(report.scene) && isObj(report.scene.controllerWarmup) ? `models ${scalar(report.scene.controllerWarmup.models)}, rays ${scalar(report.scene.controllerWarmup.rays)}${Array.isArray(report.scene.controllerWarmup.notes) && report.scene.controllerWarmup.notes.length ? `; ${scalar(report.scene.controllerWarmup.notes)}` : ''}` : isObj(report.scene) ? scalar(report.scene.controllerWarmup) : missing],
 		['settle before the first stage', settleShort(report.settle)],
 		['boot (ms since navigation)', isObj(report.boot) ? `response end ${scalar(get(report, 'boot.navigation.responseEnd'))}, DOM ready ${scalar(get(report, 'boot.navigation.domContentLoadedEventEnd'))}; marks: ${isObj(report.boot.marks) ? Object.keys(report.boot.marks).map((key) => `${key} ${scalar(report.boot.marks[key])}`).join(', ') : '?'}` : pick('boot')],
@@ -579,16 +579,18 @@ if (shown.kind === 'sweep') {
 		}
 	}
 
+	// S1-07 form by the decided table of PERF_BUDGET D.2 (2026-12-03): the FULL shell at P100 and P50 when F1 holds by
+	// the strict line, the picture form otherwise and always at P25. The reduced shell is withdrawn (S1, F-148); F2 is
+	// printed as a measured reference only and decides nothing.
 	const formRow = (f1, f2) => {
 		const strict = (s) => holdsOf(s) && missOf(s) < 0.005;
 		const text = (name, s) => (s ? `${name} ${strict(s) ? 'HOLDS' : 'fails'} (missed share ${num(missOf(s), 4)}, limit 0.005${holdsOf(s) ? '' : `; ${scalar(get(s, 'holds.failed'))}`})` : `${name} not run`);
 		let form;
-		if (!f1 && !f2) form = 'picture form until run 2 has measured F1 and F2';
-		else if (!tier) form = 'picture form until run 1 gives the tier (full shell needs P100 and F1; reduced shell needs P100 or P50 and F2)';
-		else if (tier === 'P100' && f1 && strict(f1)) form = 'FULL shell';
-		else if ((tier === 'P100' || tier === 'P50') && f2 && strict(f2)) form = 'REDUCED shell';
+		if (!f1) form = 'picture form until run 2 has measured F1';
+		else if (!tier) form = 'picture form until run 1 gives the tier (the full shell needs P100 or P50 and F1)';
+		else if ((tier === 'P100' || tier === 'P50') && strict(f1)) form = 'FULL shell';
 		else form = 'PICTURE form';
-		return ['7 true-density step S1-07', `${form}${tier ? ` at tier ${tier}` : ''}; ${text('F1', f1)}; ${text('F2', f2)}`];
+		return ['7 true-density step S1-07', `${form}${tier ? ` at tier ${tier}` : ''}; ${text('F1', f1)}; ${f2 ? `${text('F2', f2)} - a measured reference only (no reduced shell: PERF_BUDGET D.2)` : 'F2 not run (a reference only)'}`];
 	};
 
 	if (run2) {
