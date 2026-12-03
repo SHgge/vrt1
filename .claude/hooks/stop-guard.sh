@@ -29,6 +29,12 @@ while IFS= read -r -d '' e; do
 	# session is idle; blocking on them would fire at every stop. The main session commits them
 	# at its checkpoints (AGENTS.md: subagents do not commit).
 	case "$f" in docs/research/R[0-9]*.md|docs/reviews/*.md) continue ;; esac
+	# The same holds for the design documents each owner agent drafts in the background
+	# (Phase 1 Wave B and later): STATE.md lists who is writing which file.
+	case "$f" in
+		docs/content/*.md|docs/art/*.md|docs/audio/*.md|docs/lesson/*.md|docs/research/S[0-9]*.md) continue ;;
+		docs/agent/UI_RULES.md|docs/agent/PERF_BUDGET.md) continue ;;
+	esac
 	[ -f "$f" ] && [ "$f" -nt "$STATE" ] || continue
 	count=$((count + 1))
 	[ "$count" -le 5 ] && list="${list:+$list, }$f"
