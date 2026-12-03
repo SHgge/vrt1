@@ -104,6 +104,15 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
     slide card at smear size (40 cm) does not fit the 17 x 20 cm read-out slot; SCENES S2-01 / S2-05 describe a cut-away
     that is now map-only; SCENES I.4 X-14 "much later"; X-15..X-22 need placing; PERF_BUDGET D.2 clot term 88.4 k not
     100.4 k and stale "ART says" notes; S1 B.2a still quotes the withdrawn hover; calm-view glass colour proposal.
+  - UI_RULES (revised 380bd76, rulings in J.8): the worked wall of Scenes 2-3 stands 4.2-6.1 m away in a new wall-work
+    layout (UI-17); there a red cell is about 33 px and a platelet 14 px, but an LDL bead or fibrin thread is a DOT at
+    every distance the layout allows - the nearer form (still copy on a figure page, lifted cut-away block, side slope of
+    the deposit) is being chosen per step by the lesson-designer; the artist and S1 must follow. Three rulings beyond the
+    review, for GATE 1: the thumb button only ENTERS a calm state; sentence answers are BODY text in a full-size target;
+    the caption moves up in wall-work steps. Small follow-ups owed (lists in UI_RULES J.3-J.6): ART_BIBLE (zones final,
+    PAUSED monitor, shoulders from yaw 37, hull as a ridge), S1 (hull lift rule, stage 4.2-6.1 m, forward table),
+    SOUND_LIST (calm triggers, hint cue times, one watchdog), SCRIPT / GLOSSARY (one-word bar names, short forms, budgets
+    of C.2a), DEVICE_CHECKS (DC-UI-01..17), BACKLOG (J.6).
   - SCRIPT (first full draft) asks of SCENES: S3-06 "many people wait, because the pain is unclear" has no FACTS row
     (scripted from F-135 instead); P5 (S5-03) has no key - only smoking has a confirmed Mongolian figure (F-140); S2-90
     "37 years", not forty; the "LDL" label of S2-03 dropped; S4-06 adds the term contrast agent; eight first-use pages add

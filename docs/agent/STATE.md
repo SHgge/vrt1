@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 15:35 +0800 | HEAD at update: 0bde163 (+ this commit) | Branch: dev
+Updated: 2026-12-03 15:37 +0800 | HEAD at update: 380bd76 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,10 +14,8 @@ with SendMessage. If none is running: relaunch the owner agent, tell it to CONTI
   FACTS / GLOSSARY / SCENES -> docs/reviews/qa-2026-12-03-SCRIPT.md (scratch in .claude/state/qa-T-004/).
 - lesson-designer: final pass on docs/lesson/SCENES.md (asks of SCRIPT, S1, ART_BIBLE, SOUND_LIST) and rewrites
   docs/CONCEPT.mn.md as the Mongolian of docs/CONCEPT.md version 2 (DONE 879f2a8).
-- xr-interaction-engineer: revising docs/agent/UI_RULES.md (lesson review LD-01..26, five kept conflicts, PERF_BUDGET E.5,
-  S1 table, the ART_BIBLE stage-distance problem). At the cut-off its header named a part J.8 that did not exist yet.
-- DONE since the resume: S1 note (de8c67a), SOUND_LIST (1460b3e), ART_BIBLE (8e2c0c6), all revised after their reviews.
-  ART_BIBLE raises a zone problem (worked wall would stand 7-11 m away): sent to the UI_RULES agent; see T-004 notes.
+- DONE since the resume: S1 note (de8c67a), SOUND_LIST (1460b3e), ART_BIBLE (8e2c0c6), UI_RULES (380bd76:
+  rulings in J.8; worked wall at 4.2-6.1 m, beads and threads are dots there - see T-004 notes), all revised after reviews.
 - quest-render-engineer, T-003 step 4: building `?dev=sweep` (PERF_BUDGET G.2-G.4) NOW: src/dev/* (new probes.js, edits to
   params.js, xr-info.js ...) and tools/* are uncommitted until its hand-back + a green check.sh + my own re-run. The owner
   may open ?xrinfo=1 on the Quest meanwhile: the agent was told to keep every saved state compiling and working.
