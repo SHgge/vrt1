@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 20:04 +0800 | HEAD at update: 9a3e0ae (+ this commit) | Branch: dev
+Updated: 2026-12-03 20:11 +0800 | HEAD at update: 57e3354 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -13,13 +13,13 @@ done: relaunch that owner (opus) with the T-005 step and tell it to CONTINUE fro
   core 480a7e7, UI_RULES J.10 9a6e1ad. Dev scenes: ?dev=text (DC-021), flowcomfort (DC-022), cells, cockpit, audio, budget.
 - Wave 2B RUNNING: lesson-designer - step engine, src/scenes/scene0.js + scene1.js, src/index.js wiring, ?dev=play
   (edits src/lesson, src/scenes, src/ui, src/index.js, src/dev/scene-play.js).
-- Small follow-ups RUNNING (own dirs only): xr Cockpit_Monitor + shell/console + hullHeight import (src/core); sim UI
-  keep-out + createScene1Flow (src/sim); Sound DONE b82287b; wall hole DONE 9a3e0ae.
+- Follow-ups DONE: monitor + cockpit volume 1f8efd2, sim UI keep-out + createScene1Flow a227534, wall hole 9a3e0ae,
+  shell cockpit cut 57e3354 (its look after the cut is NOT yet seen: main tree was red from 2B mid-edit), audio b82287b.
 
 ## Uncommitted work expected
 
 - Why uncommitted (checked at the time above): src/core, src/bio, src/sim, src/lesson, src/scenes, src/ui, src/index.js
-  and their dev scenes are mid-edit by the three running agents (xr, sim, lesson-designer); each set is committed after its hand-back + green check.sh.
+  and their dev scenes are mid-edit by lesson-designer (2B; check.sh may be red meanwhile); each set is committed after its hand-back + green check.sh.
 - Safety snapshot of the whole working tree (no branch, working tree untouched): refs/wip/20261203-195101 (5dab1a3).
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
