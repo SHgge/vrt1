@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 00:35 +0800 | HEAD at update: 89fbcdf (+ this commit) | Branch: dev
+Updated: 2026-12-04 00:39 +0800 | HEAD at update: 1b55c85 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -10,8 +10,9 @@ Closed for review: T-003 (device read-out tools), T-004 (Phase 1 content lock); 
 Delegated/background (all Opus). Wave 2B DONE 1985c44 (Scenes 0-1 in the student build; ?dev=play ok:true, 15 steps).
 Wave 2C RUNNING (T-005 step 3), one owner per directory; if one died, relaunch it (opus) with T-005 step 3 + CONTINUE:
 - qa-verifier: capture set docs/research/evidence/T-005/pages/ FIRST, then audits in src/dev/audit.js, shot.sh commas,
-  review -> docs/reviews/qa-2026-12-04-T-005-slice.md. When the capture set lands: launch biomedical-content-expert
-  (screens review + sign-offs listed in T-005 Notes) -> docs/reviews/bio-*.md, SCRIPT edits.
+  review -> docs/reviews/qa-2026-12-04-T-005-slice.md. Capture set DONE 1b55c85 (55 frames + README).
+- biomedical-content-expert RUNNING: review of every frame + owed sign-offs -> docs/reviews/bio-2026-12-04-T-005-scenes01.md
+  and docs/content edits.
 - quest-render-engineer: main chunk gzip 290.6 of 280 kB, per-state probe counts, event uploads (src/render, webpack,
   tools/perf.sh, PERF_BUDGET); edits for index.js / scenes come back as instructions.
 - xr-interaction-engineer: dial last-mark + world-fade option, scan / aim-cone target kind, scale rod at the right
