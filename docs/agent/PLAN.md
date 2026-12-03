@@ -6,8 +6,8 @@ A phase is approved only when the owner says so at its gate (recorded in `DECISI
 | Phase | Content | Gate | Status |
 |---|---|---|---|
 | 0 | Bootstrap, continuity system, app shell, delivery preparation | GATE 0 | done (T-001); GATE 0 passed 2026-12-03 (D-006) |
-| 1 | Research R1-R7, FACTS / GLOSSARY / SCRIPT, art bible, budget, UI rules, scene timing | GATE 1 | approved (D-006); Wave A in progress (T-002) |
-| 2 | Vertical slice: Scene 0 + Scene 1 at final quality | GATE 2 (headset) | not approved |
+| 1 | Research R1-R10, FACTS / GLOSSARY / SCRIPT, art bible, budget, UI rules, scene timing | GATE 1 | approved (D-006); Waves A and B done, Wave C finishing (T-004); first headset read-out done (T-003) |
+| 2 | Vertical slice: Scene 0 + Scene 1 at final quality | GATE 2 (headset) | not approved. NOTE for GATE 1: the MASTER_PROMPT wording of this phase ("axial migration, cell-free layer, margination, rolling, pulsatile flow") is overturned by the fact-checked research; the slice is built to FACTS / S1 / UI_RULES instead (no plasma band, mild platelet excess, no rolling on healthy wall, steady flow near the seat, heartbeat on the monitor). The owner confirms at GATE 1 |
 | 3 | Scenes 2, 3, 4 and debrief, one task file per scene | GATE 3 per scene if the bar changes | not approved |
 | 4 | Teacher guide, worksheet, teacher controls, release, pilot | GATE 4 | not approved |
 
