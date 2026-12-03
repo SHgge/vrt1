@@ -28,8 +28,9 @@ questions of its row in `docs/agent/PLAN.md` ("Wave A"), with every claim source
 - [ ] 2 R1 investigated; independent fact-check done — commit: <hash>
 - [ ] 3 R2 investigated; independent fact-check done — commit: <hash>
 - [ ] 4 R6 investigated; independent fact-check done — commit: <hash>
-- [ ] 5 Batch 2: R3, R4 investigated and fact-checked — commit: <hash>
-- [ ] 6 Batch 3: R5, R7 investigated and fact-checked — commit: <hash>
+- [ ] 5 Batch 2: R3, R4, R5 investigated and fact-checked (launched 2026-12-03, earlier than planned: the owner wants speed,
+      D-008; R5 moved up because the lesson is a competition entry) — commit: <hash>
+- [ ] 6 Batch 3: R7 investigated and fact-checked (not launched yet) — commit: <hash>
 - [ ] 7 Owner decisions raised by the reports copied to BACKLOG; summary for the owner; T-003 (Wave B) opened — commit: <hash>
 
 ## Evidence

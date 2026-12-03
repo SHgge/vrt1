@@ -1,27 +1,28 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 12:19 +0800 | HEAD at update: 5bc4b84 (+ this commit) | Branch: dev
+Updated: 2026-12-03 12:21 +0800 | HEAD at update: 4e57cd8 (+ this commit) | Branch: dev
 
 ## Now
 
 Phase: 1 (research and content lock) - APPROVED by the owner (D-006). Wave A (research) is starting. See docs/agent/PLAN.md.
-Active tasks: T-002 -> docs/agent/tasks/T-002-phase1-research-wave-a.md (batch 1 = R1, R2, R6)
-Delegated/background: three realism-researcher agents, launched right after this commit, one report each:
-docs/research/R1-blood-and-wall-appearance.md, R2-haemodynamics-numbers.md, R6-curriculum-fit.md.
+Active tasks: T-002 -> docs/agent/tasks/T-002-phase1-research-wave-a.md
+Delegated/background: six realism-researcher agents (investigate), one report each, all under docs/research/:
+R1-blood-and-wall-appearance.md, R2-haemodynamics-numbers.md, R6-curriculum-fit.md (batch 1),
+R3-realtime-techniques-quest.md, R4-comfort-ui-adolescents.md, R5-comparable-products.md (batch 2). R7 is not launched yet.
 If a report is missing or still "Status: draft" and no agent is running, relaunch it (T-002 "Notes for the next agent").
 
 ## Uncommitted work expected
 
-docs/research/R1-*.md, R2-*.md, R6-*.md while their agents write (the main session wip-commits them).
+docs/research/R1..R6 drafts while their agents write (the main session wip-commits them).
 Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
 ## Next (ordered)
 
-1. T-002 steps 1-4: as each of R1, R2, R6 returns - read it, wip-commit, start its independent REFUTE fact-check
-   (a different realism-researcher agent), commit the result.
-2. T-002 steps 5-6: batch 2 (R3, R4), batch 3 (R5, R7), same pipeline.
-3. T-002 step 7: copy the owner decisions the reports raise into BACKLOG; open T-003 (Wave B: FACTS / GLOSSARY / SCRIPT, art
-   bible, budget, UI rules, sound list, sim note). Then Wave C review and GATE 1 (stop and present).
+1. As each report returns with Status: investigated - read it, wip-commit, start its independent REFUTE fact-check
+   (a different realism-researcher agent), commit the result. R1, R2, R6 first (they block Wave B).
+2. Launch R7 (classroom delivery) when a slot frees up.
+3. T-002 step 7: open T-003 (Wave B: FACTS / GLOSSARY / SCRIPT, art bible, budget, UI rules, sound list, sim note).
+   Then Wave C review and GATE 1 (stop and present).
 4. If the owner reports device-check results: copy them into DEVICE_CHECKS.md; fix what fails.
 
 ## Waiting on user
