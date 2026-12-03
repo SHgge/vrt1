@@ -77,7 +77,7 @@ Honest scale and time (always on screen, read from the simulation's own constant
 ## 3. The 40-minute lesson
 
 Variant A (one headset per student): 3 minutes introduction (patient story: "Dorj, 52, chest pain at work"), 28 minutes
-headset budget, 9 minutes class discussion and worksheet. The headset part is planned at 25 minutes (design target, not
+headset budget, 9 minutes class discussion and worksheet. The headset part is planned at 25 minutes 15 seconds (design target, not
 measured), with two calm pauses of 60 seconds, a notice at 28 minutes and a hard stop at 30.
 
 | Part | Target | What |
@@ -85,7 +85,7 @@ measured), with two calm pauses of 60 seconds, a notice at 28 minutes and a hard
 | Scene 0 | 3 min 45 s | Fit check, controls, the patient and his monitor, the dial descent in four fades |
 | Scene 1 | 4 min 10 s | Healthy flow: identify cells, predict and test speed at wall and centre, true density |
 | Pause 1 | 1 min | Calm view |
-| Scene 2 | 5 min | Plaque from age 15 to 52: where it starts, the clean-up cell, the age dial, two life paths |
+| Scene 2 | 5 min 10 s | Plaque from age 15 to 52: where it starts, the clean-up cell, the age dial, two life paths |
 | Scene 3 | 3 min 50 s | From crack to clot: predict what sticks first, the clot, the muscle clock, the call |
 | Pause 2 | 1 min | Calm view |
 | Scene 4 | 4 min 25 s | Guide wire, balloon, stent; flow returns; what the stent does not cure |
