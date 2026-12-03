@@ -35,7 +35,7 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
       corrections for every sentence of CONCEPT section 2, per-scene scale / time lines, SCENES coverage FN-01..46
       (34 covered, 7 in part, 5 limited). Self-researched rows: REFUTE pass R9 done (63edb1b: 32 confirmed, 6 imprecise, 2 unverifiable), being applied — commit: f89ccee
 - [ ] 2 2a DONE: GLOSSARY.md draft, 156 terms (96 textbook, 8 grade-11, 20 descriptive, 32 PROVISIONAL-human), commit
-      d84ecc9. 2a-bis: R8 INVESTIGATED (all 110 pages read by eye: «сэтгүүр» / «катетер», «чиглүүлэгч», «баллон», «тэлэгч» = «стент», «товруу», «эндотелийн»; 103 is not printed); independent re-read RUNNING.
+      d84ecc9. 2a-bis: R8 INVESTIGATED (all 110 pages read by eye: «сэтгүүр» / «катетер», «чиглүүлэгч», «баллон», «тэлэгч» = «стент», «товруу», «эндотелийн»; 103 is not printed); second reader re-read 60 pages: fact-checked (459cf68), being applied to GLOSSARY.
       2b TODO: SCRIPT.md after FACTS and R8 (biomedical-content-expert, wording proposals from lesson-designer) — commit: <hash>
 - [x] 3 Scene step list and timing `docs/lesson/SCENES.md` (lesson-designer): 43 steps in four tiers, 24:00 target inside a
       28:00 headset budget, 40-minute plan, station and 80-minute variants, 5-minute jury route, pre / post design, fact
