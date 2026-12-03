@@ -36,7 +36,7 @@ Delegated/background, other:
 3. When the T-003 agent returns: verify its evidence (check.sh, shot.sh xr xrinfo=1, device-report.sh), qa-verifier review,
    fix, commit, add device-check rows, tell the owner the one URL to open on the Quest.
 4. T-002 step 7 (owner decisions -> BACKLOG with defaults), then T-004 Wave C reviews and GATE 1 (stop and present).
-5. If the owner reports device-check results: copy them into DEVICE_CHECKS.md; fix what fails.
+   Device-check results from the owner at any time: copy them into DEVICE_CHECKS.md; fix what fails.
 
 ## Waiting on user
 
@@ -56,6 +56,6 @@ Delegated/background, other:
 - Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (not on PATH; tools/*.sh source tools/env.sh).
 - Dev server: bash tools/dev.sh start -> https://localhost:8081, headset address printed (Wi-Fi is en0 here: 192.168.2.15).
   Live reload is off: reload the page by hand to get a new build.
-- origin = https://github.com/SHgge/vrt1.git (public). No gh CLI; push works (credential.helper osxkeychain).
-- .shots/ is scratch (240 files kept); cited evidence is published to docs/research/evidence/<T-id>/.
+- origin = https://github.com/SHgge/vrt1.git (public). No gh CLI; push works (osxkeychain). .shots/ is scratch; cited
+  evidence is published to docs/research/evidence/<T-id>/.
 - Custom subagents (.claude/agents/) load at session start; if not listed, brief a general-purpose agent with the agent file.
