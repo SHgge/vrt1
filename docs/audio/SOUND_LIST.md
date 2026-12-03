@@ -1,16 +1,20 @@
 # SOUND LIST - every sound of the lesson, how it is made, when it plays (owner: sound-designer)
 
-Status: DRAFT for GATE 1 - written 2026-12-03; reviews pending (qa-verifier; biomedical-content-expert for everything a
-student hears; quest-render-engineer for cost; xr-interaction-engineer for comfort; lesson-designer for the step keys).
-Status of this file: parts done: A, B, C, D, E, F, G, H - complete, not yet reviewed. (Started 2026-12-03 13:45 +0800.)
+Status: DRAFT for GATE 1 - written 2026-12-03; Revised 2026-12-03 after FACTS F-162..166 and SCENES part I; reviews
+pending (qa-verifier; biomedical-content-expert for everything a student hears; quest-render-engineer for cost;
+xr-interaction-engineer for comfort; lesson-designer for the step keys).
+Status of this file: parts done: A, B, C, D, E, F, G, H - complete; the revision after the rulings is applied to every
+part; not yet reviewed. (Started 2026-12-03 13:45 +0800; revised the same day.)
 
-What this document is: the complete sound design as a list, keyed to the step ids of `docs/lesson/SCENES.md` (draft of
-2026-12-03, not yet reviewed). Code in `src/audio/*` will cite the cue ids (`SND-...`). Nothing here is implemented;
+What this document is: the complete sound design as a list, keyed to the step ids of `docs/lesson/SCENES.md` (revision
+09930f1 of 2026-12-03, not yet reviewed). Code in `src/audio/*` will cite the cue ids (`SND-...`). Nothing here is implemented;
 nothing in `src/` changes before GATE 1 (D-004). No audio file exists or is proposed: every sound is synthesised in code.
 
 What it is not: a source of facts. No heart rate, duration of a real event or medical statement is set here. Where a
-sound depends on one, the text says `[FACT: FN-xx ...]` with the need ids of SCENES part H.4. Four needs are new and are
-written `[FACT: FN-A1 ...]` to `[FACT: FN-A4 ...]` (list in part H.3) until the lesson-designer numbers them.
+sound depends on one, the text says `[FACT: FN-xx ...]` with the need ids of SCENES part H.4, or cites the FACTS row
+(`F-xxx`) whose ruling it applies. The four needs this document raised as FN-A1 to FN-A4 are FN-47 to FN-50 in SCENES
+H.4 and are answered by FACTS rows F-162 to F-166 (part H.3). Those rows are the expert's own research without a second
+check; the refute check `docs/research/R10-sound-facts-refute-check.md` was not finished when this revision was written.
 
 Status of every number in this document: a design starting value chosen by the sound-designer, unmeasured. Frequencies,
 envelope times and levels are tuned by ear on the headset (part H.1). Nothing here is verified.
@@ -19,16 +23,33 @@ Inputs read: `.claude/agents/sound-designer.md`, `AGENTS.md`, SCENES (all parts)
 RC-13, RC-15, RC-16, RU-12, RU-15, RU-16, DC-R4-04, DC-R4-11), R2 (Q2, Q11, Appendix D rows on one heartbeat), R7 (Q1.6,
 Q5, Q6, Q7.3), R3 (3b, 3c), BACKLOG Q-14 and Q-27, `PERF_BUDGET.md`, `DEVICE_CHECKS.md`, and the working copy of
 `docs/content/FACTS.md` (in progress, not reviewed: its simplification 3 and need table were read for agreement only).
+Read for the revision: FACTS rows F-162 to F-166, Simplifications 26 and 27 and the expert's note to this file (cdcbf98);
+SCENES conventions, rules 2 to 4 and 9, the changed step rows, F.1 to F.3, G-21, G-28 and part I.3 (09930f1);
+`PERF_BUDGET.md` part B.1, the per-scene table and its note 11 (929e3e6).
+
+What the revision changed, in short (cue ids and their number, 63, are unchanged):
+
+- One instrument: the heartbeat is the sound of the beating needle of the patient monitor (`Cockpit_Monitor`), and the
+  flow bed is the sound of its flow bar. The heartbeat is never on the heart model. No instrument carries words: every
+  worded gauge tag of the first draft is withdrawn (A.3).
+- The heartbeat is silent, and the needle still, in every calm state (SCENES rule 4, G-28). State QUIET is retired
+  (B.2, C.9, with the sound-designer's position and one reservation).
+- The double beat has a sourced spacing (second sound 280 ms after the first, F-162); its timbre stays a design choice
+  about which nothing is said (F-163). One steady rate is a labelled simplification (F-164). No murmur; the bed follows
+  the channel bar only on three conditions (F-165). The honesty sentence has the approved wording of F-166.
+- The step map B.3 follows the revised steps; C.8 follows the menu and the presets `sound` and `beat`; D.6 is compared
+  with the performance budget; the closed questions of H.2 are marked closed and five new ones are added.
 
 ## A. Sound concept and the honesty statement
 
 ### A.1 The concept in one paragraph
 
 The lesson has one continuous thread of sound and one sound that can be taken away. The thread is the patient's
-heartbeat: a soft double thump at a fixed rate, heard as an instrument reading on the cockpit, never faster, never
-louder, never irregular, from the moment the patient card appears until the student takes the headset off. The sound
-that can be taken away is the flow bed: a low, muffled, steady wash that stands for the reading of the cockpit flow
-gauge. Everything the student does to the artery is heard as a change in that bed: it starts when the student starts
+heartbeat: a soft double thump at a fixed rate, heard as the reading of the patient monitor on the cockpit, never
+faster, never louder, never irregular, from the moment the patient card appears until the end of the lesson; it rests
+only when time is stopped, while a time-lapse runs and in the calm states. The sound that can be taken away is the flow
+bed: a low, muffled, steady wash that stands for the reading of the monitor's flow bar. Everything the student does
+to the artery is heard as a change in that bed: it starts when the student starts
 time, it is steady while the cells are slowed, it thins and stops when the clot closes the channel, and it comes back,
 a little warmer, when the student's own hands reopen the artery. Between those two layers there are only short, soft,
 dry cues that confirm an action or point at a place, and there is silence, which is used on purpose three times (time
@@ -52,46 +73,99 @@ the sound off.
 4. Sound never suggests that the student moves. No Doppler-like glide, no source that sweeps past the head, no
    whoosh during a scale change (RC-01, RC-10: a fade is a fade in sound too).
 5. No water-surface sounds. An artery holds no air and no free surface: no bubbling, dripping, splashing or gurgling.
-   Nobody has heard blood from inside an artery; the bed is a designed stand-in and is declared as such (A.3).
+   No one can listen from inside an artery (F-166); the bed is a designed stand-in, the flow bar of the monitor made
+   audible, and is declared as such (A.3). For the same reason a narrowing makes no sound of its own (F-165, B.12).
 
 ### A.3 Honesty statement: what the heartbeat sound stands for
 
-What the sound is: the patient's heart at REAL speed, `[FACT: FN-45 heart rate used for sound and gauge]`, like a
-monitor on the cockpit. It runs on its own clock. It is not slowed with the window, it is not speeded up with a
-time-lapse or a replay, and it is not in step with anything the student sees through the glass, except during the
-"real speed" seconds of S1-01, when window, gauge and sound share one time base and the rush of flow is heard where
-it belongs in the beat (`[FACT: FN-07 the left coronary artery receives most of its flow while the heart relaxes]`).
+What the sound is: the patient's heart at REAL speed, `[FACT: FN-45 heart rate used for sound and monitor]` (F-040), as
+the sound of the beating needle of the patient monitor (`Cockpit_Monitor`; SCENES conventions, ruling on SQ-19). It
+runs on its own clock. It is not slowed with the window, it is not speeded up with a time-lapse or a replay, and it is
+not in step with anything the student sees through the glass, except during the "real speed" seconds of S1-01, when the
+small screen, the monitor and the sound share one time base and the rush of flow is heard where it belongs in the beat:
+after the second sound, while the heart relaxes (F-162; `[FACT: FN-07 the left coronary artery receives most of its
+flow while the heart relaxes]`, F-045).
+
+What the sound is not (FACTS rulings, applied throughout this document):
+
+- Not a recording, not "the sound of the blood" and not "the sound of the heart muscle" (F-162: neither phrase is
+  allowed). The double thump is the beat clock made audible, the bed is the flow bar made audible (F-166,
+  Simplification 27). The timbre of the two thumps is the designer's choice; no text says which of the two real heart
+  sounds is longer, lower or louder (F-163: unverifiable).
+- Not a statement about patients. One steady rate through the blockage, the treatment and the reopening is a labelled
+  simplification of the lesson (F-164, Simplification 26): in a real heart attack the pulse can be fast or uneven.
 
 How the design makes that audible and visible, not only written:
 
-- Place. At the "real speed" mark the heartbeat and the rush fill the whole sound field. The moment the dial goes to
-  "slow motion", the rush stretches into the steady bed and the heartbeat shrinks to one point: the heartbeat gauge on
-  the console (`Cockpit_HeartGauge`, name proposed). From then on the student hears it coming from an instrument, not
-  from the blood.
-- Rate. One fixed rate for the whole lesson (FN-45). It does not follow tension, progress or the student's actions.
-  It changes only if FACTS says the patient's heart rate changes (`[FACT: FN-A2 whether the heart rate or rhythm
-  changes during the blockage and after the artery is reopened; default taken: unchanged]`).
-- Silence. When time is stopped (last mark of S0-06, start of S1-01, the lever of S1-07) the heartbeat stops with it
-  and the gauge needle freezes. While the age dial of Scene 2 runs (decades in seconds,
-  `[FACT: FN-25 time-lapse factor]`) the heartbeat fades out and the gauge shows a "time-lapse" tag: a real-speed
-  monitor has no meaning there. It returns when the dial rests.
-- The replay of Scene 3. The heartbeat stays on the gauge during the speeded-up replay (SCENES S3-05 asks for it, and
-  it carries a true statement: the heart goes on beating when the channel is blocked - to be confirmed under FN-A2).
-  The gauge tag says so.
+- Place. From page 1 of S0-04 the heartbeat comes from one point on the cockpit, the monitor, where its needle beats.
+  It is never placed on the heart model, which is a still model and does not beat (ruling on SQ-01). At the "real
+  speed" mark of S1-01 the heartbeat and the rush fill the whole sound field for at most 3 s; the moment the dial goes
+  to "slow motion", the rush stretches into the steady bed and the heartbeat goes back to the monitor. The student
+  hears it coming from an instrument, not from the blood.
+- Rate. One fixed rate for the whole lesson (FN-45, F-040). It does not follow tension, progress or the student's
+  actions, and it does not change at the blockage or after the reopening (F-164).
+- One rule for silence: the needle is still whenever the heartbeat is silent, and the other way round. That is the
+  case when time is stopped (last mark of S0-06, start of S1-01, the hold button of S1-07); while the age dial of
+  Scene 2 runs (decades in seconds, `[FACT: FN-25 time-lapse factor]`: a real-speed monitor has no meaning there); and
+  in every calm state (the calm view, the two calm pauses; SCENES rule 4, G-28; C.9). Which of the three it is, is
+  said by the time field of the label strip or by the opaque glass, not by the monitor.
+- The replay of Scene 3. The heartbeat stays, at real speed, and the needle beats, while the flow bar falls to zero
+  (S3-05). What it carries is a sentence about the invented patient - his heart keeps beating - which needs no
+  qualifier; the general sentence needs "usually" (F-164).
 
-The exact notes this needs (English intent; Mongolian wording is written in `docs/content/SCRIPT.md` after biomedical
-review; each must fit the panel budget of SCENES rule 5):
+No words on instruments. SCENES rules that instruments carry drawn marks and digits only (UI-43; ruling on SQ-04), so
+the gauge tags of the first draft are withdrawn, and so is the added line on the real-speed caption (ruling on SQ-18).
+Where the statement is written and shown instead (Mongolian wording is written in `docs/content/SCRIPT.md` after
+biomedical review; each text must fit the budget of SCENES rule 5):
 
-| Where | Note (English intent) | Shown when |
-|---|---|---|
-| Tag on the heartbeat gauge (2 short lines, always next to the needle) | "Heartbeat: real speed. Not slowed like the window." | Scenes 1 and 3 in slow motion; calm pauses |
-| Label strip, time line, Scene 1 (agrees with FACTS simplification 3, working copy) | "You hear the heart at real speed. The cells are slowed `[FACT: FN-05]` times: one heartbeat would take `[FACT: FN-05]` here." | From the "slow motion" mark of S1-01 |
-| Panel of S1-01 at the "real speed" mark (one line added to the existing panel) | "Listen: the rush comes after the double beat, while the heart relaxes." (`[FACT: FN-07]`; needs `[FACT: FN-A1 timing and character of the two heart sounds within one beat]`) | The 3 s at "real speed" |
-| Gauge tag while the age dial runs | "Time-lapse: heartbeat not played." | S2-03, S2-05, S2-06, S2-07 runs |
-| Gauge tag during the replay of Scene 3 | "Heartbeat: real speed. The replay is speeded up." | S3-04, S3-05 |
-| Gauge tag if the distant-core surge is kept (Q-14) | "Far stream: pulse shown as a symbol, not at the slowed speed." | Only with that surge |
-| "What we simplified" card of the medic's log (S5-04), one line added | "Sounds are made by the computer, not recorded in a body. The heartbeat played at real speed while the picture was slowed." | S5-04 |
-| Teacher guide, sound paragraph | "All sounds are synthesised; none is a recording from a body, and nobody can hear blood from inside an artery (`[FACT: FN-A4 that statement, and what real instruments make flow audible, if the guide names one]`). The heartbeat is a real-speed signal, `[FACT: FN-45]`, and never changes speed. In Scene 1 the picture is slowed `[FACT: FN-05]` times, so the cells you see do not move in step with the beat you hear; in the real artery they do. The flow sound stands for the flow gauge: it stops when the artery is blocked and returns when it is reopened. The heartbeat continues during the blockage (`[FACT: FN-A2]`, `[FACT: FN-33 muscle injury timeline]`). The lesson works with the sound off: every sound has a visual twin." | Printed |
+| Where | Note (approved wording, or English intent) | Shown when | Ruling |
+|---|---|---|---|
+| Slow-motion caption of S1-01 (2 lines; the text of SCENES S1-01) | "Slowed `[FACT: FN-05]` times: now you can follow a cell. The monitor still beats at real speed." | From the "slow motion" mark of S1-01 | SCENES I.3: this caption is the two-clocks statement (the label strip's fields hold 20 characters) |
+| Time field of the label strip | The name of the time mode: stopped, real speed, slow motion and its factor, time-lapse, replay | Scenes 1 to 4, and Scene 0 from S0-06 | SCENES rule 9; it takes the place of every worded gauge tag |
+| The monitor, without words | The needle beats when the heartbeat sounds and is still when it is silent. The flow bar swells after each beat during the real-speed seconds of S1-01: the unworded form of "the rush comes after the double beat" | S0-04 to the end | Rulings on SQ-18 and SQ-19 |
+| Simplification pages of the medic's log (S5-04) | "No one can listen from inside an artery. Every sound here is made by the computer; none was recorded in a body." | S5-04 | F-166, Simplification 27; SCENES FN-50 |
+| The distant-core surge, if it is kept (Q-14) | "Far stream: pulse shown as a symbol, not at the slowed speed" can no longer be a tag; it needs a caption or a strip note | Only with that surge | Open: SQ-05 |
+| Teacher guide, sound paragraph | The sentences listed below | Printed | F-162, F-164, F-165, F-166 |
+
+Teacher guide, sound paragraph. Approved sentences, word for word from the FACTS rulings:
+
+- "All sounds are synthesised. With a stethoscope a doctor hears the heart valves closing and, when measuring blood
+  pressure, the flow in a squeezed arm artery; freely flowing blood is silent to the stethoscope. The 'whoosh' of an
+  ultrasound (Doppler) device is made by the machine from echoes off moving red cells." (F-166)
+- "The two sounds are heart valves closing - the first as the heart starts to squeeze, the second as it starts to
+  relax." (F-162)
+- "Listen: in this artery the rush comes after the double beat, while the heart relaxes." (F-162; for the real-speed
+  seconds of S1-01. The words "in this artery" are required. This is the line that SQ-18 keeps off the caption.)
+- "During a heart attack the heart usually keeps beating. Part of its muscle is getting no oxygen." (F-164; "usually"
+  is required in this general sentence.)
+- "In a real heart attack the pulse can be fast or uneven and dangerous rhythm problems can occur; the lesson keeps one
+  steady beat." (F-164, Simplification 26)
+- "Narrowed heart arteries are not heard with a stethoscope." (F-165)
+
+Sentences of the sound-designer for the same paragraph (about the lesson, not about the body; they still pass the
+biomedical review like every text): "The heartbeat is the sound of the patient monitor and plays at real speed. In
+Scene 1 the picture is slowed `[FACT: FN-05]` times, so the cells you see do not move in step with the beat you hear.
+The flow sound stands for the flow bar of the monitor: it stops when the artery is blocked and returns when it is
+reopened. In the calm view and the pauses the heartbeat rests with the needle; the patient's heart has not stopped. The
+lesson works with the sound off: every sound has a visual twin."
+
+Never said or shown, anywhere (panel, caption, narration, teacher guide, presenter's lines):
+
+| Not said | Row |
+|---|---|
+| "the sound of the blood", "the sound of the heart muscle" | F-162 |
+| Which heart sound is louder, longer or lower | F-163 |
+| "the heart always keeps beating"; "the heart stops" as a description of a heart attack; that the rate "is unchanged", as if it had been measured | F-164 |
+| That the heartbeat after the reopening (state BACK, B.2) is a change in the heart: it is sound design and is described in no text | F-164, ruling 5 |
+| "you can hear the narrowing", in any form | F-165 |
+| "nobody can hear blood" without "from inside an artery"; "no such recording exists" | F-166 |
+
+One disagreement between two owners, reported and not settled here (SQ-23): FACTS Simplification 26 and ruling 3 of
+F-164 name an on-screen gauge tag, "Heartbeat: real speed", as the label of the steady-rate simplification; SCENES I.3
+rules that instruments carry no words. This document follows SCENES for the place (nothing is written on the monitor)
+and FACTS for the words: "real speed" is said by the S1-01 slow-motion caption, and "the lesson keeps one steady beat"
+by the teacher guide. Whether Simplification 26 also needs a line on the simplification pages of S5-04 is for the
+biomedical-content-expert and the lesson-designer.
 
 A note that is NOT made: the lesson never says or implies that the heartbeat "pushes" the cells the student is
 watching (the concept's Scene 1 sentence; R2 Q11 and FACTS mark it as not true at single-cell slow motion).
@@ -111,6 +185,9 @@ watching (the concept's Scene 1 sentence; R2 Q11 and FACTS mark it as not true a
   anchored on a world object. A CK or WA one-shot shorter than 0.5 s gets its left-right position once, at the moment
   it starts, from the direction of the object relative to the head (a stereo pan, no 3D panner); only sustained CK or
   WA sources use a real `PannerNode` (part D.2). Object names are proposals for the code owners.
+- "The monitor" = the patient monitor of SCENES, `Cockpit_Monitor`: one read-only instrument at a fixed place from
+  S0-04 to the end, with a beating needle (`Cockpit_HeartGauge`) and a flow bar (`Cockpit_FlowGauge`) as its two
+  parts. The channel bar of the Scene 2 map and the pressure gauge of Scene 4 are other instruments.
 - "Level": dB relative to REF. REF = the loudness of the Scene 1 flow bed at `flow` = 1 (SND-BED-NEAR). For a
   sustained sound the figure is its steady loudness, for a one-shot its loudest moment. Ducking rules are in C.4.
 - "noise" in a recipe = the one shared noise source of the graph (part D.1). A = attack, D = decay time.
@@ -124,10 +201,24 @@ watching (the concept's Scene 1 sentence; R2 Q11 and FACTS mark it as not true a
 
 | Id | Scenes; steps | Trigger (start; stop) | Type | How it is made | Where | Level, ducking | Length | Teaches or signals | Comfort | Routes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| SND-AMB-ROOM | [0 1 2 3 4 5 C] every step; the main layer in Scene 0, the calm pauses, the calm view, Scenes 4 and 5 | Starts 0.3 s after the VR-button gesture with a 1.5 s fade-in; runs while the session is visible; stops with SND-SYS-OFF | bed | noise -> low-pass 350 Hz (12 dB per octave) -> gain. No tone, no modulation | HL, two decorrelated channels | -10 in the rooms and the calm view; -20 under the artery bed | continuous | "The sound is on and the cockpit is a quiet place." Makes a designed silence read as silence, not as a broken headset | Must be inaudible from a headset lying on a desk (DC-SND-04). If the small speakers do not reproduce it, raise the cut-off towards 500 Hz, not the level | S J |
-| SND-HRT-BEAT | [0 1 2 3 4 5 C] from S0-04 (or from the start of S0-06 on routes without S0-04) to "finish" in S5-04; states in B.2 | The beat clock (D.3). Starts with a fade-in over three beats; stops only by a state change of B.2, each with a fade of at least 0.4 s | loop | Double thump per beat, recipe in B.2 | By state (B.2): WA(`Cockpit_Heart`), HL, or CK(`Cockpit_HeartGauge`) | -14 to +2 by state (B.2); never ducked by cues; ducked -6 by narration | one double thump per beat at `[FACT: FN-45]` | The patient is alive and his heart keeps one steady rate; in Scene 3 it goes on beating over a silent artery (`[FACT: FN-A2]`). It is the lesson's second, real-speed time base (A.3) | Low and soft; no tempo change, no irregular beat, no flat line (B.2). A student or teacher can switch the heartbeat sound off and keep the gauge (C.5) | S J |
-| SND-BED-NEAR | [1 2 3 4] from the "real speed" mark of S1-01; every step where blood flows past the seat; again from S4-06 | Driven by four parameters set by the step state (B.3): `flow` 0-1 (= the cockpit flow gauge), `lumen` 1-0.3 (= the channel gauge of the Scene 2 map), `muffle` 0 or 1, `warm` 0 or 1. Every change is a ramp of at least 0.4 s | bed | noise (pink-weighted) -> low-pass, cut-off 140 Hz at `flow` 0.1 rising to 420 Hz at `flow` 1, Q 0.7 -> high-pass 40 Hz, rising to 120 Hz as `lumen` falls (the band narrows with the channel) -> gain = `flow` to the power 1.5. Two slow modulators (0.11 Hz and 0.27 Hz, +/-8 % of the cut-off) give liquid movement without a rhythm. `muffle` multiplies the cut-off by 0.6. `warm` adds a pad: two sines a major third apart near 200 and 250 Hz, low-passed, 2 s attack, held 8 s, then faded | HL in Scenes 1-3 (the seat is inside the stream). WA(`Artery_Model_S4`, about 1 m) in Scene 4 (the seat is in a room) | 0 = REF at `flow` 1. Reading duck -6 while a prediction or recap panel is up. Narration duck -9 | continuous | The flow gauge in sound: steady = steady supply, thinner = less, silent = blocked, back = reopened | The slow modulators are sound only; nothing that is seen moves with them (RC-08 is about what is seen; no study of slow sound swells was found, R4 Q10 item 3, so the depth is kept small) | S J |
-| SND-BED-FAR | [1] the "real speed" seconds of S1-01. Optional in the slow-motion steps of Scenes 1 and 3, only if the visible distant-core surge of Q-14 is kept after DC-R4-04 | The beat clock: one swell per beat, placed after the second heart sound (`[FACT: FN-07]`, `[FACT: FN-A1]`). Depth parameter `pulse` 0-1 | bed (pulsed) | noise -> band-pass centred 450 Hz, Q 0.8 -> gain envelope per beat: A 120 ms, then falling to its floor over the relaxation part of the beat. The envelope shape is taken from the flow waveform of `src/sim` when it exists | HL and wide at real speed. If kept at slow motion: fixed front-centre, low-passed at 500 Hz, so it is heard as far away | Real speed: swell peak +4, floor -6. Slow motion: off by default; if kept, -10 with a swell of at most 2 dB | 3 s at real speed | In this artery the rush comes while the heart relaxes, after the double beat: the one moment where the student hears window, gauge and sound on the same time base | Enters over 0.4 s, never as a burst. It ends when the dial goes on to "slow motion" | S J |
+| SND-AMB-ROOM | [0 1 2 3 4 5 C] every step; the main layer in Scene 0, the calm pauses, the calm view, Scenes 4 and 5 | Starts 0.3 s after the VR-button gesture with a 1.5 s fade-in; runs while the session is visible; stops with SND-SYS-OFF | bed | noise -> low-pass 350 Hz (12 dB per octave) -> gain. No tone, no modulation | HL, two decorrelated channels | -10 in the rooms and the calm view; -20 under the artery bed | continuous | "The sound is on and the cockpit is a quiet place." Makes a designed silence read as silence, not as a broken headset. In the calm states, where the heartbeat rests (G-28), it is the only sustained sound | Must be inaudible from a headset lying on a desk (DC-SND-04). If the small speakers do not reproduce it, raise the cut-off towards 500 Hz, not the level | S J |
+| SND-HRT-BEAT | [0 1 2 3 4 5] from page 1 of S0-04 (or from the start of S0-06 on routes without S0-04) to "finish" in S5-04; silent in every calm state (G-28); states in B.2 | The beat clock (D.3). Starts with a fade-in over three beats when the patient monitor appears; stops only by a state change of B.2, each with a fade of at least 0.3 s; comes back from a calm state with the same three-beat fade-in | loop | Double thump per beat, recipe in B.2 | CK(`Cockpit_Monitor`) in every state but one: HL during the "real speed" seconds of S1-01 (B.2). Never on the heart model, which is still and does not beat (ruling on SQ-01) | -12 to +2 by state (B.2); never ducked by cues; ducked -6 by narration | one double thump per beat at `[FACT: FN-45]` (F-040) | The sound of the monitor needle: the patient is alive and his heart keeps beating; in Scene 3 it beats on over a silent artery. That it keeps ONE steady rate through the whole lesson is a labelled simplification of the lesson, not a statement about patients (F-164, Simplification 26). It is the lesson's second, real-speed time base (A.3) | Low and soft; no tempo change, no irregular beat, no stop, no flat line (B.2; F-164). A student can switch the heartbeat sound off and keep the monitor: "monitor only" (C.8). The calm view is free of it (C.9) | S J |
+| SND-BED-NEAR | [1 2 3 4] from the "real speed" mark of S1-01; every step where blood flows past the seat; again from S4-06 | Driven by four parameters set by the step state (B.3): `flow` 0-1 (= the flow bar of the monitor), `lumen` 1-0.3 (= the channel bar of the Scene 2 map; allowed only on the three conditions of F-165, below this table), `muffle` 0 or 1, `warm` 0 or 1. Every change is a ramp of at least 0.4 s | bed | noise (pink-weighted) -> low-pass, cut-off 140 Hz at `flow` 0.1 rising to 420 Hz at `flow` 1, Q 0.7 -> high-pass 40 Hz, rising to 120 Hz as `lumen` falls (the band narrows with the channel bar; no resonance, no tone, and the level does not rise) -> gain = `flow` to the power 1.5. Two slow modulators (0.11 Hz and 0.27 Hz, +/-8 % of the cut-off) give liquid movement without a rhythm. `muffle` multiplies the cut-off by 0.6. `warm` adds a pad: two sines a major third apart near 200 and 250 Hz, low-passed, 2 s attack, held 8 s, then faded | HL in Scenes 1-3 (the seat is inside the stream). WA(`Artery_Model_S4`, about 1 m) in Scene 4 (the seat is in a room) | 0 = REF at `flow` 1. Reading duck -6 while a prediction or recap panel is up. Narration duck -9 | continuous | The flow bar of the monitor in sound: steady = steady supply, thinner = less, silent = blocked, back = reopened. A stand-in made by the computer, not the sound of blood (F-166). It makes no statement about a narrowing (F-165) | The slow modulators are sound only; nothing that is seen moves with them (RC-08 is about what is seen; no study of slow sound swells was found, R4 Q10 item 3, so the depth is kept small) | S J |
+| SND-BED-FAR | [1] the "real speed" seconds of S1-01 (at most 3 s at full level). Optional in the slow-motion steps of Scenes 1 and 3, only if the visible distant-core surge of Q-14 is kept after DC-R4-04 | The beat clock: one swell per beat, beginning after the second heart sound. The second sound starts 280 ms into the beat (F-162); the swell starts about 350 ms into it (a design value inside that ruling) and has fallen to its floor before the next beat. Depth parameter `pulse` 0-1 | bed (pulsed) | noise -> band-pass centred 450 Hz, Q 0.8 -> gain envelope per beat: A 120 ms, then falling to its floor over the relaxation part of the beat. The envelope shape is taken from the flow waveform of `src/sim` when it exists | HL and wide at real speed. If kept at slow motion: fixed front-centre, low-passed at 500 Hz, so it is heard as far away | Real speed: swell peak +4, floor -6. Slow motion: off by default; if kept, -10 with a swell of at most 2 dB | at most 3 s at full level, then 6 dB lower until the dial moves on (B.4, SND-TIME-START) | In this artery the rush comes while the heart relaxes, after the double beat (F-162, F-045): the one moment where the small screen, the monitor and the sound share one time base. Its seen twin is the flow bar of the monitor, which swells after each beat in these seconds; no caption says it (ruling on SQ-18), the teacher guide does (A.3) | Enters over 0.4 s, never as a burst. It ends when the dial goes on to "slow motion" | S J |
+
+The three conditions on `lumen` (F-165; this closes SQ-06). The bed may follow the channel bar of the map only while
+all three hold:
+
+1. It is the reading of a gauge made audible, like the whole bed (F-166): `lumen` reads the channel bar and nothing
+   else. It is not driven by the look of the wall, by the degree of narrowing as a number, or by the step.
+2. It stays noise-like. Only the lower edge of the band moves (high-pass 40 -> 120 Hz). No filter Q above 0.7, no
+   band-pass, no oscillator, no whistle, no hiss, no rise in level as the channel narrows.
+3. No panel, caption, narration or teacher-guide text says or implies that the narrowing can be heard. This binds this
+   document as well: no "teaches or signals" cell claims it.
+
+If one of the three cannot be kept - in the code, in the script, or on the headset, where a listener who calls the
+narrowed bed "a whistle" or "a tone" breaks condition 2 (DC-SND-10) - `lumen` is fixed at 1 and the bed sounds the same
+at every age of the patient. Nothing else in the design depends on `lumen`.
 
 ### B.2 The heartbeat (SND-HRT-BEAT) in detail
 
@@ -140,92 +231,105 @@ Recipe (the first heart sound is called "lub" here, the second "dub"):
 - Skin: noise -> band-pass (240 Hz for lub, 320 Hz for dub, Q 1.2), same envelope, 8 dB below the tone. It takes the
   electronic edge off the sines.
 - Sum -> "chest" low-pass (240-400 Hz by state) -> level -> place.
-- Spacing of lub and dub inside the beat, and which of the two is longer, lower or louder: `[FACT: FN-A1]`. The
-  values above are the designer's placeholder (second sound shorter and slightly higher) and are not a medical claim.
-- Rate: `[FACT: FN-45]`, one value for the whole lesson.
+- Timing inside the beat (F-162, a ruling inside the sourced timing): the lub starts at 0 ms, the dub at 280 ms
+  (allowed 270-300 ms), then nothing until the end of the beat (857 ms at the rate of F-040). The first draft left the
+  spacing open; 280 ms is now the value. The lub has ended by about 110 ms and the dub by about 350 ms, so the two are
+  heard as two sounds and the pause after them is about twice as long as the gap between them.
+- Character (F-163): which of the two real heart sounds is longer, lower or louder is unverifiable in FACTS. The
+  timbre above (second thump shorter, slightly higher, 4 dB quieter) stays as a design choice that makes a
+  recognisable double beat and claims nothing; no panel, narration or teacher-guide sentence describes it. A statement
+  becomes possible only by the unlock of F-163 (a textbook read by a person, or the physician reviewer listening to
+  the cue on the headset: DC-SND-02 can carry that listening).
+- Rate: `[FACT: FN-45]` (F-040), one value for the whole lesson, as a labelled simplification (F-164).
 - Cost: about 16 parameter events per beat, written one to two beats ahead; no node is created per beat (D.3).
 
-How the rate maps to the gauge: the gauge needle and the sound read the same beat clock (D.3). The needle makes one
-excursion per beat with the same two-part shape; it is drawn at the time the sound actually leaves the speaker (clock
-time plus the output latency of the audio context, D.4). One beat on the gauge = one double thump, nothing else: the
-gauge has no scale of "beats per window second".
+How the beat maps to the monitor: the needle and the sound read the same beat clock (D.3). The needle makes one
+excursion per beat with the same two-part shape (0 ms and 280 ms); it is drawn at the time the sound actually leaves
+the speaker (clock time plus the output latency of the audio context, D.4). One beat on the monitor = one double
+thump, nothing else: the monitor has no scale of "beats per window second". The flow bar reads `flow`; during the
+real-speed seconds of S1-01 it also swells after each beat, from the same clock, with SND-BED-FAR. With the setting
+"monitor only" the needle and the bar do exactly the same and the heartbeat bus is silent.
 
-States:
+States (the names are those of the first draft; GAUGE now means "at the monitor, in slow motion"):
 
 | State | Steps | Where | Level | Chest low-pass | What the student should notice |
 |---|---|---|---|---|---|
-| OFF | S0-01 to S0-03; whenever time is stopped (last mark of S0-06, start of S1-01, lever of S1-07); while the age dial of Scene 2 runs; after "finish" | - | silent | - | Time stopped means everything stopped. The needle is frozen or carries the "time-lapse" tag |
-| LIFE | S0-04, S0-05, S0-06 marks 1-4 | WA(`Cockpit_Heart`, 0.8-1.2 m) | -6 | 400 Hz, closing one step per dial mark (400, 340, 290, 250) | Life size, real time: here the sound needs no caveat. It gets more muffled as the student goes inside |
-| REAL | S1-01, "real speed" mark | HL, wide | +2 | 400 Hz | Double beat, then the rush (SND-BED-FAR) |
-| GAUGE | Scene 1 from the "slow motion" mark; Scene 2 while the dial rests; Scene 3 to the blockage | CK(`Cockpit_HeartGauge`) | -4 | 300 Hz | The beat now comes from an instrument, not from the blood |
-| ALONE | S3-05 from the moment the flow gauge reads zero; S3-06 to S3-08; S3-90 | as GAUGE | -4 (unchanged) | 260 Hz | Nothing is added. The bed is gone, so the same quiet beat is all that is left |
-| QUIET | the calm view; C1-01, C2-01; S3-91 | HL, centre | -14 | 260 Hz | Rest. Still there, far away |
-| ROOM | S4-01 to S4-05 | WA(`UI_Angio_Screen`) | -8 | 280 Hz | A monitor in a treatment room |
-| BACK | S4-06 to S4-09 | as ROOM | -6 | opens 280 -> 400 Hz over 3 s | The same rate, a little warmer and clearer. Not louder than in Scene 1 |
+| OFF | S0-01 to S0-03 (no monitor yet); whenever time is stopped (last mark of S0-06, start of S1-01, the hold button of S1-07); while the age dial of Scene 2 runs; every calm state: the calm view, C1-01, C2-01, the 30-minute stop (SCENES rule 4, G-28) and, by this document's default, the diagram S3-91 and the open menu (SQ-21); after "finish" | - | silent | - | The needle is still whenever the sound is silent: one rule without an exception. The time field of the label strip, or the opaque glass, says why |
+| LIFE | S0-04 from page 1, S0-05, S0-06 marks 1-4 | CK(`Cockpit_Monitor`) | -6 | 400 Hz, closing one step per dial mark (400, 340, 290, 250) | Life size, real time: here the sound needs no caveat. It gets more muffled as the student goes inside (SCENES S0-06); the room tone does the same |
+| REAL | S1-01, "real speed" mark: full level while the small screen shows streaks (at most 3 s); if the dial has not moved on, 6 dB lower from then, rhythm unchanged | HL, wide | +2, then -4 | 400 Hz | Double beat, then the rush (SND-BED-FAR), as the flow bar swells after each beat |
+| GAUGE | Scene 1 from the "slow motion" mark; Scene 2 while the dial rests; Scene 3 to the blockage | CK(`Cockpit_Monitor`) | -4 | 300 Hz | The beat comes from the monitor again, not from the blood, and it has not slowed |
+| ALONE | S3-05 from the moment the flow bar reads zero; S3-06 to S3-08; S3-90 | as GAUGE | -4 (unchanged) | 260 Hz | Nothing is added. The bed is gone, so the same quiet beat is all that is left: the needle beats over an empty flow bar |
+| QUIET | retired. It was the quiet heartbeat of the calm view, the calm pauses and S3-91; those are OFF now (G-28) | - | - | - | - |
+| ROOM | S4-01 to S4-05 | CK(`Cockpit_Monitor`) | -8 | 280 Hz | The monitor in a treatment room: needle beating, flow bar at zero |
+| BACK | S4-06 to S4-09 | as ROOM | -6 | opens 280 -> 400 Hz over 3 s | The same rate, a little warmer and clearer; not louder than in Scene 1. Sound design only: described in no panel, caption, narration, guide or presenter text, and never as a change in the heart (F-164, ruling 5). If listeners in DC-SND-10 report "his heart got stronger", BACK is replaced by ROOM |
 | END | Scene 5 | as ROOM | -12, fading to OFF over 4 s at "finish" | 300 Hz | The lesson lets go of the sound before the headset comes off |
 
-What the heartbeat never does (this is how Scene 3 stays sober): no faster or slower tempo, no skipped or irregular
-beat, no stop, no flat-line tone, no pitch drop, no added echo or room, no level above the Scene 1 value, no
-sub-bass. If FACTS decides under `[FACT: FN-A2]` that a rate change is true and should be heard, it is one slow ramp
-of the rate over at least 10 s, never a jump, and the gauge tag states the new rate.
+What the heartbeat never does (this is how Scene 3 stays sober, and it is the ruling of F-164): no faster or slower
+tempo, no skipped or irregular beat, no stop that reads as an event of the story, no flat-line tone, no pitch drop, no
+added echo or room, no level above the Scene 1 value, no sub-bass. Each of the first three would be an unsourced claim
+about the patient and a fright cue. When the heartbeat does go silent (time stopped, a time-lapse run, a calm state) it
+goes by a fade together with everything else that is fading, never last, never alone and never by slowing down; when
+it returns it returns at the unchanged rate.
 
 ### B.3 State of the bed and the heartbeat per step
 
 "Bed" = SND-BED-NEAR (`flow`) unless "room" (SND-AMB-ROOM at -10, bed off) is written. The global cues (UI, hints,
-skip, menu, calm view, system) can fire in every step and are not repeated.
+skip, menu, calm view, system) can fire in every step and are not repeated. The calm view and the menu override the row
+of any step while they are open: bed off, room tone only, heartbeat OFF (C.9); on leaving, the row holds again from
+where the step was. Rows follow the step table of SCENES revision 09930f1.
 
 | Step | Bed | Heartbeat | Cues of this step |
 |---|---|---|---|
-| S0-01 | room | OFF | SND-SYS-START on entering VR; SND-UI-DONE ("I can read it"); SND-UI-PRESS ("It is blurred") |
+| S0-01 | room | OFF | SND-SYS-START on entering VR; SND-UI-DONE (the card with the matching number); SND-UI-PRESS (a wrong card or "I cannot read it": information, not a mistake, so not the retry cue - SCENES S0-01); SND-UI-PAGE (the help pages) |
 | S0-02 | room | OFF | SND-UI-DONE |
-| S0-03 | room | OFF | SND-CALM-IN, SND-CALM-OUT, SND-UI-DONE |
-| S0-04 | room | LIFE starts when the patient card appears | SND-UI-RETRY (another artery), SND-UI-DONE |
+| S0-03 | room | OFF (no monitor yet: the calm view is rehearsed before there is any heartbeat) | SND-CALM-IN, SND-CALM-OUT (the calm toggle: a thumb button or the bar target), SND-UI-DONE |
+| S0-04 | room | LIFE starts on page 1, when the patient card and the monitor appear (fade-in over three beats) | SND-UI-PAGE ("next" to page 2), SND-UI-RETRY (another artery), SND-UI-DONE |
 | S0-05 | room | LIFE | SND-PRED-COMMIT (P0) |
-| S0-06 | room; its low-pass closes one step per mark | LIFE (starts here on routes without S0-04), OFF at the last mark | SND-DIAL-DETENT x4, SND-MAG-STEP x4, SND-TIME-STOP at the last mark, SND-PRED-REVEAL (P0) |
-| S1-01 | `flow` 0 (stopped) -> 1 with `pulse` 1 (real speed) -> 1 steady, `pulse` 0 (slow motion) | OFF -> REAL -> GAUGE | SND-DIAL-DETENT x2, SND-TIME-START, SND-TIME-SLOW |
+| S0-06 | room; its low-pass closes one step per mark | LIFE, one step more muffled per mark (starts here on routes without S0-04); OFF at the last mark, needle still | SND-DIAL-DETENT x4, SND-MAG-STEP x4, SND-TIME-STOP at the last mark, SND-PRED-REVEAL (P0) |
+| S1-01 | `flow` 0 (stopped) -> 1 with `pulse` 1 (real speed: full level while the small screen shows streaks, at most 3 s; 6 dB lower if the dial has not moved on) -> 1 steady, `pulse` 0 (slow motion) | OFF -> REAL -> GAUGE | SND-DIAL-DETENT x2, SND-TIME-START, SND-TIME-SLOW |
 | S1-02 | `flow` 1 | GAUGE | SND-SCAN-AIM, SND-SCAN-LOCK, SND-SCAN-ID (red cell), SND-UI-RETRY, SND-CELL-PASS |
 | S1-03 | `flow` 1 | GAUGE | as S1-02 with SND-SCAN-ID (platelet) |
 | S1-04 | `flow` 1 | GAUGE | as S1-02 with SND-SCAN-ID (white cell); the search arrow at 15 s is hint 1 |
-| S1-05 | `flow` 1 | GAUGE | SND-SCAN-STAIN (on, off), SND-UI-RETRY, SND-UI-DONE |
+| S1-05 | `flow` 1 | GAUGE | SND-SCAN-STAIN (the slide card appears; again when it is put away), SND-UI-RETRY, SND-UI-DONE |
 | S1-06 | `flow` 1 | GAUGE | SND-PRED-COMMIT (P1), SND-S1-PLATELETS, SND-PRED-REVEAL |
-| S1-07 | `flow` 1 -> 0 while the lever is held -> 1 on release (0.6 s ramps) | GAUGE -> OFF -> GAUGE | SND-TIME-STOP, SND-S1-DENSITY (fill, clear) |
+| S1-07 | `flow` 1 -> 0 while the hold button "all cells" is held -> 1 on release (0.6 s ramps) | GAUGE -> OFF (needle still) -> GAUGE | SND-TIME-STOP, SND-S1-DENSITY (fill, clear). Released before the 2 s: the clear half plays and the hold starts again; no retry cue |
 | S1-08 | `flow` 1 | GAUGE | SND-PRED-COMMIT (P1x), SND-S1-TRACER, SND-PRED-REVEAL |
 | S1-09 | `flow` 1, reading duck | GAUGE | SND-UI-RETRY, SND-LOG-SAVE |
-| C1-01 | off; room | QUIET | SND-CALM-IN (shutters), SND-CALM-READY at 45 s, SND-CALM-OUT on "continue" |
+| C1-01 | off; room tone only | OFF, needle still (G-28) | SND-CALM-IN (with the fade of the glass), SND-CALM-READY at 45 s with a short pulse in the controller (adopted by SCENES C1-01), SND-CALM-OUT on "continue". A calm toggle during the pause changes nothing and has no sound |
 | S2-01 | `flow` 1 | GAUGE | SND-UI-REVEAL (cut-away) |
 | S2-02 | `flow` 1, reading duck | GAUGE | SND-PRED-COMMIT (P2) |
-| S2-03 | `flow` 1 -> 0 while the dial runs -> 1 | GAUGE -> OFF during the run -> GAUGE | SND-DIAL-DETENT, SND-LAPSE |
+| S2-03 | `flow` 1 -> 0 while the dial runs -> 1 | GAUGE -> OFF during the run (needle still; the time field of the label strip says time-lapse) -> GAUGE | SND-DIAL-DETENT, SND-LAPSE |
 | S2-04 | `flow` 1; after "go in": `muffle` 1 and -6 (the student is inside the wall) | GAUGE | SND-S2-ADHERE, SND-S2-ENTER, SND-S2-ENGULF x4, SND-S2-STUCK |
-| S2-05 | as S2-03, twice. After mark 4 the bed is exactly as before (`lumen` 1): the unchanged bed is the audible form of "the channel is almost unchanged" | as S2-03 | SND-DIAL-DETENT x2, SND-LAPSE x2, SND-PRED-REVEAL (P2) |
-| S2-06 | as S2-03; after the run `lumen` falls to the value of the map's channel gauge (the bed gets a little narrower) | as S2-03 | SND-DIAL-DETENT, SND-LAPSE |
-| S2-07 | `flow` 1, `lumen` as S2-06, reading duck | GAUGE; OFF during the 5 s run | SND-UI-TOGGLE (cards; the locked card), SND-LAPSE (map preset, 5 s), SND-UI-DONE |
+| S2-05 | as S2-03, twice. After mark 4 `lumen` is still 1: the bed is unchanged, as the channel bar is. Reading duck on the figure page | as S2-03 | SND-DIAL-DETENT x2, SND-LAPSE x2, SND-UI-PAGE ("next"), SND-PRED-REVEAL (P2, on the figure page) |
+| S2-06 | as S2-03; after the run `lumen` follows the channel bar of the map: the lower edge of the bed's band rises a little (only on the three conditions of B.1). Reading duck on the two figure pages | as S2-03 | SND-DIAL-DETENT, SND-LAPSE, SND-UI-PAGE x2 ("next" twice) |
+| S2-07 | `flow` 1, `lumen` as S2-06, reading duck | GAUGE throughout. Changed from the first draft: the 5 s redraw is a diagram inside the panel, the time mode of the window does not change, so the needle and the heartbeat go on | SND-UI-TOGGLE (cards; the locked card), SND-UI-PAGE ("run to today" is the page turn), SND-LAPSE (map preset, 5 s, at the panel), SND-UI-PAGE ("next"), SND-UI-DONE |
 | S2-08 | reading duck | GAUGE | SND-UI-RETRY, SND-LOG-SAVE |
 | S2-09 | `flow` 1 | GAUGE | SND-PRED-COMMIT (P2x), SND-S1-TRACER, SND-PRED-REVEAL |
 | S2-90 | `flow` 1, `lumen` at today's value, reading duck | GAUGE | SND-UI-PRESS |
 | S3-01 | `flow` 1, `lumen` at today's value | GAUGE | SND-UI-PRESS - the same cue for "watch it here" and "watch it as a diagram", so a neighbour cannot hear which was chosen (SCENES S3-01: the choice is private) |
 | S3-02 | reading duck | GAUGE | SND-PRED-COMMIT (P3) |
-| S3-03 | `flow` 1 | GAUGE | SND-DIAL-DETENT, SND-S3-CUE (2 s), SND-S3-CRACK, SND-S3-PLATELET, SND-SCAN-AIM, SND-SCAN-LOCK, SND-SCAN-ID (activated platelet), SND-PRED-REVEAL (P3) |
-| S3-04 | `flow` 1 -> 0.7 across the stage (follows the flow gauge) | GAUGE | SND-DIAL-DETENT, SND-LAPSE (replay preset), SND-S3-FIBRIN, SND-SCAN-LOCK, SND-SCAN-ID (fibrin) |
-| S3-05 | SND-S3-OCCLUDE: `flow` -> 0 (from 0.7, or from 1 when S3-04 was not played), then the silence hold | GAUGE -> ALONE | SND-DIAL-DETENT, SND-LAPSE (replay preset; it ends before the bed does), SND-S3-OCCLUDE, SND-UI-PAGE |
-| S3-06 | `flow` 0 | ALONE | SND-PRED-COMMIT (P3b), SND-DIAL-DETENT and SND-S3-CLOCK per mark, SND-PRED-REVEAL, then SND-S3-CALL - or SND-UI-PRESS ("wait and rest"), the kind line, and SND-S3-CALL when the call is made |
+| S3-03 | `flow` 1 | GAUGE | SND-DIAL-DETENT, SND-S3-CUE (2 s), SND-S3-CRACK, SND-S3-PLATELET, SND-SCAN-AIM, SND-SCAN-LOCK, SND-SCAN-ID (activated platelet), SND-PRED-REVEAL (P3). After a calm view during the cue or the tear the replay starts again from SND-S3-CUE (SCENES rule 4) |
+| S3-04 | `flow` 1 -> 0.7 across the stage (follows the flow bar of the monitor) | GAUGE | SND-DIAL-DETENT, SND-LAPSE (replay preset), SND-S3-FIBRIN, SND-SCAN-LOCK, SND-SCAN-ID (fibrin) |
+| S3-05 | SND-S3-OCCLUDE: `flow` -> 0 over about 4 s, with the flow bar (from 0.7, or from 1 when S3-04 was not played); then the quiet of 4 s (3 s in the demo) | GAUGE -> ALONE: the needle beats on over the empty flow bar | SND-DIAL-DETENT, SND-LAPSE (replay preset; it ends before the bed does), SND-S3-OCCLUDE; then SND-UI-PAGE on "next", which is dimmed and silent until the quiet has passed |
+| S3-06 | `flow` 0 | ALONE | Part 1: SND-PRED-COMMIT (P3b). Part 2: SND-DIAL-DETENT and SND-S3-CLOCK at each of the three steps of the clock dial, then SND-PRED-REVEAL. Part 3: SND-S3-CALL - or SND-UI-PRESS ("wait and rest"), the kind line, and SND-S3-CALL when the call is made |
 | S3-07 | `flow` 0 | ALONE | SND-UI-RETRY, SND-LOG-SAVE, SND-UI-PAGE ("more") |
 | S3-08 | `flow` 0 | ALONE | SND-DIAL-DETENT, SND-UI-REVEAL. No sound of its own (EXTRA, off by default) |
 | S3-90 | `flow` 0 | ALONE | SND-UI-PRESS |
-| S3-91 | off; room (shutters closed) | QUIET | SND-UI-PAGE x3. No crack, platelet, fibrin or blockage cue: the diagram version is also the quiet version. Then S3-06 and S3-07 as above |
-| C2-01 | off; room | QUIET | SND-CALM-IN, SND-CALM-READY, SND-CALM-OUT. No sound for the scale change behind the shutters |
-| S4-01 | room; `flow` 0 | ROOM | SND-UI-RETRY (another place), SND-UI-DONE |
+| S3-91 | off; room tone only (the glass is opaque: "calm state throughout", SCENES S3-91) | OFF, needle still (default of this document: SQ-21); ALONE from S3-06 on, entering with the three-beat fade-in | SND-UI-PAGE x3. No crack, platelet, fibrin or blockage cue: the diagram version is also the quiet version. Reached from the calm panel ("continue as a diagram"): SND-UI-PRESS. Then S3-06 and S3-07 as above |
+| C2-01 | off; room tone only | OFF, needle still (G-28; reservation in C.9, SQ-24) | SND-CALM-IN, SND-CALM-READY, SND-CALM-OUT. No sound for the scale change behind the opaque glass |
+| S4-01 | room; `flow` 0 | ROOM (needle beating, flow bar at zero until S4-06) | SND-UI-RETRY (another place), SND-UI-DONE |
 | S4-02 | room | ROOM | SND-PRED-COMMIT (P4a), SND-PRED-REVEAL |
-| S4-03 | room | ROOM | SND-S4-WIRE while "advance" is held, SND-UI-PRESS (branch chosen), SND-S4-SLIDEBACK (wrong branch), SND-S4-CONTACT (at the block) |
-| S4-04 | room | ROOM | SND-S4-INFLATE while "inflate" is held, SND-S4-DEFLATE |
-| S4-05 | room | ROOM | SND-S4-STENT while "inflate" is held, SND-S4-WITHDRAW |
-| S4-06 | SND-S4-RETURN: `flow` 0 -> 1 with `warm` 1, anchored on the model | ROOM -> BACK | SND-S4-RETURN |
+| S4-03 | room | ROOM | SND-S4-WIRE while "advance" is held (three stretches of at most 5 s each; on release the loop stops and the wire stays), SND-UI-PRESS (branch chosen), SND-S4-SLIDEBACK (wrong branch), SND-S4-CONTACT (at the block) |
+| S4-04 | room | ROOM | SND-S4-INFLATE while "inflate" is held (three count ticks, one with each drawn tick; released early: the pitch falls back with the needle, earned ticks stay and are not sounded again), SND-S4-DEFLATE |
+| S4-05 | room | ROOM | SND-S4-STENT while "inflate" is held (at most 4 s; released early: the loop stops, the mesh stays as far open as it is and the next hold goes on from there), SND-S4-WITHDRAW |
+| S4-06 | SND-S4-RETURN: `flow` 0 -> 1 over about 3 s with `warm` 1, as the flow bar rises; anchored on the model | ROOM -> BACK | SND-S4-RETURN; then SND-UI-PAGE ("next": the heart diagram) |
 | S4-07 | `flow` 1 at -6 | BACK | SND-PRED-COMMIT (P4b), SND-UI-REVEAL ("look"), SND-PRED-REVEAL |
 | S4-08 | reading duck | BACK | SND-UI-RETRY, SND-LOG-SAVE |
 | S4-09 | `flow` 1 at -6 | BACK | SND-UI-REVEAL (open, close) |
 | S5-01 | the bed fades out over 3 s on entering Scene 5; room | END | SND-S5-ORDER x4, SND-UI-RETRY |
 | S5-02 | room | END | SND-UI-RETRY or SND-UI-DONE |
 | S5-03 | room | END | SND-PRED-COMMIT (P5) |
-| S5-04 | room | END -> OFF | SND-S5-LOG (the log opens), SND-S5-FINISH |
+| S5-04 | room | END -> OFF | SND-S5-LOG (the log opens on page 1), SND-UI-PAGE (the further pages, optional), SND-S5-FINISH ("finish" is on every page) |
 
 ### B.4 Dials and time
 
@@ -233,10 +337,10 @@ skip, menu, calm view, system) can fire in every step and are not repeated.
 |---|---|---|---|---|---|---|---|---|---|---|
 | SND-DIAL-DETENT | [0 1 2 3] S0-06 (magnification dial); S1-01, S3-03, S3-04, S3-05, S3-08 (time dial); S2-03, S2-05, S2-06 (age dial); S3-06 (clock dial) | A dial moves by one mark | UI | tick: noise -> band-pass 900 Hz, Q 3, A 8 ms, D 35 ms, plus a 30 ms sine at a pitch per dial (magnification 330 Hz, time 392 Hz, age 294 Hz, clock 262 Hz), so each dial has its own voice | CK(the dial) | -3 | 60 ms | "One press = one mark." Which dial it was can be told by ear | Band-limited below 1.5 kHz so it leaks little | S J |
 | SND-MAG-STEP | [0] S0-06, each of the four dial steps; once when the step is skipped | Starts with the fade-out of the view, ends with the fade-in (at most 0.5 s each way) | one-shot (transition) | No sweep. Room tone and heartbeat dip by 6 dB for the dark part of the fade and return with the low-pass one step lower (B.2, LIFE). On arrival a soft two-note step: two sines 40 ms apart, the pair a whole tone lower at each mark (392/330, 349/294, 311/262, 277/233 Hz) | HL | -4 | up to 1.0 s | "You went one step smaller by your own press, and the world outside sounds more muffled." The arrival is marked, not the journey | No glide, no pan, no rising or falling noise: nothing that sounds like flying (RC-01, RC-10) | S J |
-| SND-TIME-STOP | [0 1] the last mark of S0-06 (time stopped at cell scale); S1-07 while the lever is held | Time mode becomes "stopped" | one-shot (transition) | No new source. Bed, far layer and heartbeat fade out in 0.3 s while the bed low-pass closes to 120 Hz; the room tone stays at -14 | HL | to silence | 0.3 s, then silence for as long as time is stopped | "Time is stopped." The first designed silence: the cells hang still and nothing sounds | Silence is entered by a fade, never by a cut; the room tone stays, so the headset does not seem dead | S J |
-| SND-TIME-START | [1] S1-01, dial step to "real speed" | Time mode becomes "real" | one-shot (transition) | No new source. SND-BED-NEAR (`flow` 0 -> 1 in 0.4 s), SND-BED-FAR (`pulse` 1) and SND-HRT-BEAT (REAL, first beat at half level) enter together. The beat clock is restarted so that the first lub falls 0.25 s after the press | HL | bed 0, far layer peaks +4, heartbeat +2 | 0.4 s entry, then about 3 s | "You started the blood. This is its real rhythm: too fast to follow by eye, easy to hear" (`[FACT: FN-06 real flow speed]`, `[FACT: FN-45]`) | The largest rise of level after a silence in the lesson: it is a 0.4 s ramp, it stays under the limits of C.2, and the student's own press causes it | S J |
-| SND-TIME-SLOW | [1] S1-01, dial step to "slow motion" | Time mode becomes "slow" | one-shot (transition) | "Slow-down" gesture, 1.5 s: `pulse` -> 0; the band-pass of the far layer and the low-pass of the bed glide down by about an octave and settle at the slow-motion values, as when a recording is slowed. The heartbeat does NOT slow: at unchanged rate it crossfades from HL to CK(`Cockpit_HeartGauge`) (REAL -> GAUGE) | HL, heartbeat to CK | ends at REF | 1.5 s | The honesty statement in sound: the flow is slowed, the heartbeat is not - it moves to the gauge (A.3) | The glide is in the flow sound only, short, downward, not panned. If it reads as "falling" on the headset it is replaced by a plain 1.5 s crossfade (DC-SND-10) | S J |
-| SND-LAPSE | [2 3] S2-03, S2-05, S2-06 (age dial runs); S2-07 (the map, 5 s); S3-04, S3-05 (speeded-up replay) | While the time-lapse or replay animation runs; 0.3 s fade-in; ends with the animation | loop | Soft even ticks at a constant 8 per second (decades preset) or 4 per second (replay preset): noise -> band-pass 1.2 kHz, D 20 ms, over a quiet noise wash (band-pass 600 Hz, Q 0.5). Constant rate and constant pitch: no acceleration, no rising tone | CK(the dial that was pressed) | -4 (each tick -8) | as long as the run (design: 4-6 s per dial step). The real spans are `[FACT: FN-25]` and `[FACT: FN-31 real time spans of clot growth]`; they are on the label strip, not in the sound | "Time is running fast now; the blood flow is hidden." It fills the seconds in which bed and heartbeat are faded out, so the change of time mode is heard as deliberate | A steady rate cannot build tension. No alternating "tick-tock", so it is not a countdown | S J |
+| SND-TIME-STOP | [0 1] the last mark of S0-06 (time stopped at cell scale); S1-07 while the hold button "all cells" is held | Time mode becomes "stopped" | one-shot (transition) | No new source. Bed, far layer and heartbeat fade out in 0.3 s while the bed low-pass closes to 120 Hz; the room tone stays at -14 | HL | to silence | 0.3 s, then silence for as long as time is stopped | "Time is stopped." The first designed silence: the cells hang still, the monitor needle is still and nothing sounds | Silence is entered by a fade, never by a cut; the room tone stays, so the headset does not seem dead | S J |
+| SND-TIME-START | [1] S1-01, dial step to "real speed" | Time mode becomes "real" | one-shot (transition) | No new source. SND-BED-NEAR (`flow` 0 -> 1 in 0.4 s), SND-BED-FAR (`pulse` 1) and SND-HRT-BEAT (REAL, first beat at half level) enter together. The beat clock is restarted so that the first lub falls 0.25 s after the press. Full level lasts as long as the streaks on the small screen (at most 3 s, SCENES S1-01); if the dial has not moved on by then, heartbeat and far layer fall by 6 dB over 1 s and keep their rhythm, so the loudest state of Scene 1 never lasts longer than 3 s | HL | bed 0, far layer peaks +4, heartbeat +2 | 0.4 s entry, then at most 3 s at full level | "You started the blood. This is its real rhythm: too fast to follow by eye, easy to hear" (`[FACT: FN-06 real flow speed]`, `[FACT: FN-45]`) | The largest rise of level after a silence in the lesson: it is a 0.4 s ramp, it stays under the limits of C.2, and the student's own press causes it | S J |
+| SND-TIME-SLOW | [1] S1-01, dial step to "slow motion" | Time mode becomes "slow" | one-shot (transition) | "Slow-down" gesture, 1.5 s: `pulse` -> 0; the band-pass of the far layer and the low-pass of the bed glide down by about an octave and settle at the slow-motion values, as when a recording is slowed. The heartbeat does NOT slow: at unchanged rate it crossfades from HL back to CK(`Cockpit_Monitor`) (REAL -> GAUGE) | HL, heartbeat to CK | ends at REF | 1.5 s | The honesty statement in sound: the flow is slowed, the heartbeat is not - it goes back to the monitor (A.3). The caption of this moment says the same in words: "The monitor still beats at real speed" (SCENES S1-01) | The glide is in the flow sound only, short, downward, not panned. If it reads as "falling" on the headset it is replaced by a plain 1.5 s crossfade (DC-SND-10) | S J |
+| SND-LAPSE | [2 3] S2-03, S2-05, S2-06 (age dial runs); S2-07 (the map, 5 s); S3-04, S3-05 (speeded-up replay) | While the time-lapse or replay animation runs; 0.3 s fade-in; ends with the animation | loop | Soft even ticks at a constant 8 per second (decades preset) or 4 per second (replay preset): noise -> band-pass 1.2 kHz, D 20 ms, over a quiet noise wash (band-pass 600 Hz, Q 0.5). Constant rate and constant pitch: no acceleration, no rising tone | CK(the dial that was pressed); CK(the panel) in S2-07 | -4 (each tick -8) | as long as the run (design: 4-6 s per dial step). The real spans are `[FACT: FN-25]` and `[FACT: FN-31 real time spans of clot growth]`; they are on the label strip, not in the sound | "Time is running fast now; the blood flow is hidden." It fills the seconds in which bed and heartbeat are faded out, so the change of time mode is heard as deliberate. In S2-07 it marks the redraw of the diagram only: bed and heartbeat stay. When a run is played again after a calm view (SCENES rule 4) this cue starts again with it | A steady rate cannot build tension. No alternating "tick-tock", so it is not a countdown | S J |
 
 ### B.5 The cell scanner
 
@@ -245,14 +349,14 @@ skip, menu, calm view, system) can fire in every step and are not repeated.
 | SND-SCAN-AIM | [1 3] S1-02 to S1-05, S3-03, S3-04 | A cell becomes the outlined candidate of the aim cone and stays so for 120 ms; at most 3 per second | UI | tick: sine 660 Hz, A 8 ms, D 25 ms | WA(candidate cell) | -12 | 35 ms | "This is the cell the scanner would take." Twin of the outline | So soft and so rate-limited that sweeping across many cells is not a rattle; off while narration plays | S J |
 | SND-SCAN-LOCK | [1 3] the same steps | `scan(...)`: trigger pressed on a candidate | one-shot | Two parts: a soft "hold" (sine 520 Hz, 40 ms) at the cell; then, as the still copy appears on the scan plate, a 150 ms tone rising a fourth (440 -> 587 Hz) at the plate | WA(cell), then CK(`Cockpit_ScanPlate`) | -3 | 0.25 s | "Caught: the copy is on the plate, look down." Leads the eyes from the stream to the plate | - | S J |
 | SND-SCAN-ID | [1 3] S1-02, S1-03, S1-04, S1-05 (type card), S3-03, S3-04 | The right name is chosen | one-shot | partial tone, two notes rising a fifth, 90 ms each. The register follows the size ORDER of what was identified, smaller = higher: platelet highest, red cell in the middle, white cell lowest (`[FACT: FN-03]`, `[FACT: FN-11]`, `[FACT: FN-12]`: only the order is used). Activated platelet = platelet register with a brighter second note; fibrin = one thin high note | CK(`Cockpit_ScanPlate`) | 0 | 0.2 s | "Identified." The register is a second, redundant code for size | Never the only carrier: name and picture are on the plate. Cut-first feature: if it confuses, every kind uses the middle register (H.2, SQ-07) | S J |
-| SND-SCAN-STAIN | [1] S1-05 | `select(UI_Stain)` (on); the plate is cleared (off) | one-shot | noise sweep: band-pass gliding 500 -> 1500 Hz in 250 ms for on, reversed for off | CK(`Cockpit_ScanPlate`) | -4 | 0.25 s | "The view of the plate changed: a laboratory dye, not a new cell" | A glide on a console object, short and not panned | - - |
+| SND-SCAN-STAIN | [1] S1-05 | `select(UI_Stain)`: the slide card appears beside the floating cell (on); the slide card is put away (off) | one-shot | noise sweep: band-pass gliding 500 -> 1500 Hz in 250 ms for on, reversed for off | CK(`Cockpit_ScanPlate`) | -4 | 0.25 s | "A slide card has appeared beside the cell: a laboratory dye, not a new cell." The floating cell itself is not changed, and neither is its sound | A glide on a console object, short and not panned | - - |
 
 ### B.6 Scene 1 - healthy flow
 
 | Id | Scenes; steps | Trigger (start; stop) | Type | How it is made | Where | Level, ducking | Length | Teaches or signals | Comfort | Routes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | SND-S1-PLATELETS | [1] S1-06 | `select(UI_Show_Platelets)` | one-shot | grain cluster: 8 soft ticks (sine 1.1-1.5 kHz, D 20 ms) over 0.6 s, each placed in the direction of one outlined platelet (up to 8 taken from the view, left to right) | WA(platelets) | -6 | 0.6 s | "Many, and all across the view": the spread of the ticks is the audible form of "everywhere". The small excess near the wall is NOT put into the sound: it is too small to hear honestly, the two bars carry it (`[FACT: FN-14]`) | Band-limited, low | S - |
-| SND-S1-DENSITY | [1] S1-07 | Lever held (fill); lever released (clear) | one-shot (two halves) | Fill: noise -> low-pass closing from 400 to 150 Hz over 0.8 s, with a swell of 4 dB that ends lower than it began (things close in, then quiet); the room tone's low-pass drops to 200 Hz while the lever is held. Clear: the reverse in 0.6 s, then the bed returns | HL | -4 | 0.8 s and 0.6 s, silence between | "Real blood is this crowded: you would see nothing through it" (`[FACT: FN-08]`) | Time is stopped while the lever is held, so the dense view is silent, not loud: closeness is given by muffling, never by volume. Self-limiting | - J |
+| SND-S1-DENSITY | [1] S1-07 | The hold button "all cells" held (fill); released (clear). Released before the 2 s: the clear half plays and the hold starts again | one-shot (two halves) | Fill: noise -> low-pass closing from 400 to 150 Hz over 0.8 s, with a swell of 4 dB that ends lower than it began (things close in, then quiet); the room tone's low-pass drops to 200 Hz while the button is held. Clear: the reverse in 0.6 s, then the bed returns | HL | -4 | 0.8 s and 0.6 s, silence between | "Real blood is this crowded: you would see nothing through it" (`[FACT: FN-08]`) | Time is stopped while the button is held, so the dense view is silent and the needle is still, not loud: closeness is given by muffling, never by volume. Self-limiting | - J |
 | SND-S1-TRACER | [1 2] S1-08, S2-09 (both EXTRA) | `select(UI_Tracer)`, `select(UI_Tracer_Branch)` | one-shot | soft puff: noise -> band-pass 700 Hz, A 20 ms, D 180 ms | WA(release point); CK(console screen) in S2-09 | -6 | 0.2 s | "Released: now watch the line" | - | - - |
 | SND-CELL-PASS | [1 2 3] slow-motion steps with visible flow | A cell passes within about 1.5 m of the cockpit glass inside the forward cone; at most one every 5 s; never while a panel is being read or another cue or narration plays | one-shot | very soft low swell: noise -> band-pass 250 Hz, Q 1, A 250 ms, D 400 ms. Its place is fixed when it starts: it does not travel with the cell | WA(cell) | -10 | 0.65 s | Presence and scale: a red cell is a large, soft body close to the window. The cue with the weakest purpose: first to be cut (H.2, SQ-08) | It does not move across the head (rule 4 of A.2) and so does not invite head turns; forward cone only (RU-09) | S J |
 
@@ -269,26 +373,26 @@ skip, menu, calm view, system) can fire in every step and are not repeated.
 
 | Id | Scenes; steps | Trigger (start; stop) | Type | How it is made | Where | Level, ducking | Length | Teaches or signals | Comfort | Routes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| SND-S3-CUE | [3] S3-03 | Dial step to "replay"; it plays for the 2 s before the cap moves | one-shot | one soft sustained tone: sine 392 Hz with the fifth above at -10 dB, A 300 ms, held, D 600 ms; steady, no vibrato | WA(`Artery_Cap`, at least 3 m) | -6 | 2 s | "Look there; the replay starts now." The announcement that RC-15 and SCENES S3-03 require | A neutral interval, no rising pitch | S J |
+| SND-S3-CUE | [3] S3-03 | Dial step to "replay"; it plays for the 2 s before the cap moves. It plays again whenever the replay starts again after a calm view (SCENES rule 4) | one-shot | one soft sustained tone: sine 392 Hz with the fifth above at -10 dB, A 300 ms, held, D 600 ms; steady, no vibrato | WA(`Artery_Cap`, at least 3 m) | -6 | 2 s | "Look there; the replay starts now." The announcement that RC-15 and SCENES S3-03 require | A neutral interval, no rising pitch | S J |
 | SND-S3-CRACK | [3] S3-03 | The cap starts to tear; ends when the tear stops growing | one-shot (texture) | grain cluster: dry, sparse ticks (noise grains of 3-6 ms through a band-pass at 1-2.5 kHz, then a low-pass at 3 kHz for distance). The density rises from 2 to 12 per second and falls back over about 1.5 s; every grain has its own 8 ms attack; the cluster as a whole has A 200 ms. No tone, no pitch drop, no low thump | WA(`Artery_Cap`, at least 3 m), low-passed for distance | -2, never above 0 | about 1.5 s (follows the animation, which "unfolds over seconds") | "A thin, stiff layer has given way at its edge" (`[FACT: FN-27 where and how the cap tears]`). A material sound, like a dry mat of fibres parting far away | How it stays scientific and not frightening: (1) dry - no wet, flesh or squelch quality; (2) no impact, boom or sub-bass; (3) quieter than the bed it sits in; (4) announced 2 s before by SND-S3-CUE; (5) far away, to the side, not moving; (6) no voice-like or scream-like sweep; (7) followed by small quiet ticks (platelets), not by an alarm. An erosion without a tear (the extra line of S3-07) has no sound: it is text only | S J |
 | SND-S3-PLATELET | [3] S3-03; thins out during S3-04 | Each platelet that sticks; at most 4 per second and 20 in all, then it stops | one-shot (pooled) | tick: sine 1.3 kHz with a noise tick, A 8 ms, D 30 ms; the pitch varies by +/-6 % so it does not sound like a machine | WA(the crack) | -9 each | 40 ms each, over about 6 s | "They stick one by one" (`[FACT: FN-28 platelet capture; time scale]`). The stage is in slow motion: the ticks are slow-motion events, and their rate is not a real rate | Sparse | S J |
 | SND-S3-FIBRIN | [3] S3-04 | While the threads grow | loop | soft "thread" strokes: noise -> band-pass gliding 800 -> 1200 Hz in 300 ms, 2 per second, alternating between two close band centres | WA(the clot) | -8 | as long as the growth animation (a few seconds; the real span is `[FACT: FN-31]`) | "Something new is being added: threads, not more platelets" - a different timbre from the ticks (`[FACT: FN-29]`) | Thin and quiet. No string-like or eerie tonal glide | - - |
-| SND-S3-OCCLUDE | [3] S3-05 | The dial step ("later"); it follows the flow gauge to zero | bed (transition and silence) | No new source. `flow` falls to 0 over the animation (design 4 s): the bed's low-pass closes while its level falls, so the bed gets thinner and farther, not just quieter. The last second is a fade to nothing. Then a silence hold of 4 s (3 s in the jury demo) in which only SND-HRT-BEAT (ALONE) and the room tone at -20 are heard. The second panel page and the hint timers wait for the end of the hold | HL | 0 to silence | 4 s fall, 4 s hold | "The blood has stopped." The second designed silence: the absence is the message. The heart beating on over it is the second message (`[FACT: FN-A2]`, `[FACT: FN-30]`) | "The quiet lasts a few seconds and is followed by an action" (SCENES S3-05; R4 Q11). No stinger, no drone, no held tone; the heartbeat is not raised | S J |
-| SND-S3-CLOCK | [3] S3-06 | Each mark of the clock dial (together with SND-DIAL-DETENT) | one-shot | partial tone: a soft low note (196 Hz) with three upper partials. Where the diagram is still unchanged the note is unchanged; at each later mark it has one partial fewer and a slightly lower low-pass, so it gets plainer as the diagram greys (`[FACT: FN-33 when death begins, how long it spreads]` decides at which marks) | CK(`Cockpit_Screen`) | -6 | 0.5 s per mark | "Nothing is lost at first; then, mark by mark, more." The student turns the clock by hand: there is no running clock in the sound | No ticking, no countdown, no alarm, no falling pitch (SCENES F.5 item 6) | S J |
+| SND-S3-OCCLUDE | [3] S3-05 | The dial step ("later"); it follows the flow bar of the monitor to zero | bed (transition and silence) | No new source. `flow` falls to 0 over the animation (design 4 s): the bed's low-pass closes while its level falls, so the bed gets thinner and farther, not just quieter. The last second is a fade to nothing. Then a silence hold of 4 s (3 s in the jury demo) in which only SND-HRT-BEAT (ALONE) and the room tone at -20 are heard. "Next" is dimmed and the hint timers wait until the hold has passed (ruling on SQ-16: the quiet is kept). After a calm view during the fall the stage and this cue play again from their start | HL | 0 to silence | 4 s fall, 4 s hold | "The blood has stopped." The second designed silence: the absence is the message. The needle beating on over the empty flow bar is the second message: his heart keeps beating (F-164: a sentence about the invented patient; the general sentence is "During a heart attack the heart usually keeps beating"; `[FACT: FN-30]`) | "The quiet lasts a few seconds and is followed by an action" (SCENES S3-05; R4 Q11). No stinger, no drone, no held tone; the heartbeat is not raised | S J |
+| SND-S3-CLOCK | [3] S3-06 | Each of the three steps of the clock dial (together with SND-DIAL-DETENT) | one-shot | partial tone: a soft low note (196 Hz) with three upper partials. Where the diagram is still unchanged the note is unchanged; at each later mark it has one partial fewer and a slightly lower low-pass, so it gets plainer as more of the region is hatched as dead (`[FACT: FN-33 when death begins, how long it spreads]` decides at which marks) | CK(`Cockpit_Screen`) | -6 | 0.5 s per mark | "Nothing is lost at first; then, mark by mark, more." The student turns the clock by hand: there is no running clock in the sound | No ticking, no countdown, no alarm, no falling pitch (SCENES F.5 item 6) | S J |
 | SND-S3-CALL | [3] S3-06 | `select(UI_Call)`, at the first or at the second offer | stinger | two-note: two soft rising dyads of sines (330 + 415 Hz, then 392 + 494 Hz), 200 ms each, 60 ms apart, A 15 ms. Generic: it imitates no telephone network tone and no digit of `[FACT: FN-35 emergency number]` | CK(the call button) | 0 | 0.5 s | "You did the thing that helps." The one warm sound of Scene 3, tied to an action | "Wait and rest" gets the plain SND-UI-PRESS, never a negative sound; then the kind line; the call is offered again and gets the same SND-S3-CALL - calling second is not rewarded less. No siren follows | S J |
 
 ### B.9 Scene 4 - wire, balloon, mesh tube
 
 | Id | Scenes; steps | Trigger (start; stop) | Type | How it is made | Where | Level, ducking | Length | Teaches or signals | Comfort | Routes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| SND-S4-WIRE | [4] S4-03 | While "advance" is held and the wire moves; stops within 80 ms on release, at a fork and at the block | loop | noise -> band-pass 500 Hz, Q 2 -> gain, steady (the wire has one fixed speed, so the sound has one fixed pitch); a soft tick at each route mark passed | WA(`UI_Angio_Screen`) | -8 | while held | "The wire moves because you hold, and stops when you let go" | Steady: the sound gives no reward for speed | S - |
+| SND-S4-WIRE | [4] S4-03 | While "advance" is held and the wire moves (three stretches of at most 5 s each); stops within 80 ms on release (the wire stays where it is), at a fork and at the block | loop | noise -> band-pass 500 Hz, Q 2 -> gain, steady (the wire has one fixed speed, so the sound has one fixed pitch); a soft tick at each route mark passed | WA(`UI_Angio_Screen`) | -8 | while held | "The wire moves because you hold, and stops when you let go" | Steady: the sound gives no reward for speed | S - |
 | SND-S4-SLIDEBACK | [4] S4-03 | A wrong branch was chosen and the wire slides back to the fork | one-shot | the band-pass of SND-S4-WIRE gliding down a third over 0.5 s | WA(`UI_Angio_Screen`) | -6 | 0.5 s | "That branch leads somewhere else; you are back at the fork." Information, not a penalty: it takes the place of SND-UI-RETRY here | No buzz | S - |
 | SND-S4-CONTACT | [4] S4-03 | `wire_at(UI_Angio_Block)` | one-shot | soft thump at 180 Hz, D 80 ms; then SND-UI-DONE | WA(`UI_Angio_Screen`) | -4 | 0.1 s | "The wire has reached the block" | - | S - |
-| SND-S4-INFLATE | [4] S4-04 | While "inflate" is held; stops on release | loop | noise -> band-pass -> gain ("pressure"), plus a sine whose pitch follows the gauge needle (220 Hz at rest to 330 Hz at the top of the band; the needle cannot pass the top, so neither can the pitch). While the needle is inside the band a second sine a fifth above joins softly, and one soft tick per second counts the 3 s that must be held | WA(`Artery_Model_S4`) | -6, rising to -3 inside the band | while held (the step asks for 3 s inside the band; the real inflation time is `[FACT: FN-39]` and is on the label strip, not in the sound) | Pressure as pitch: the student hears the needle without looking away from the balloon. The bed stays silent: "for these seconds the artery is completely closed" | Small pitch range (a fifth). No strain, squeak or rubber sound | S J |
+| SND-S4-INFLATE | [4] S4-04 | While "inflate" is held; stops on release | loop | noise -> band-pass -> gain ("pressure"), plus a sine whose pitch follows the gauge needle (220 Hz at rest to 330 Hz at the top of the band; the needle cannot pass the top, so neither can the pitch). While the needle is inside the band a second sine a fifth above joins softly, and one soft tick sounds with each of the three drawn ticks that count the 3 s inside the band. Released early: the pitch falls back with the needle in 0.3 s; ticks already earned stay drawn and are not sounded again | WA(`Artery_Model_S4`) | -6, rising to -3 inside the band | while held (the needle reaches the band within 2 s, then 3 s inside it: at most 5 s, the longest hold of the lesson; the real inflation time is `[FACT: FN-39]` and is on the label strip, not in the sound) | Pressure as pitch: the student hears the needle without looking away from the balloon. The bed stays silent: "for these seconds the artery is completely closed" | Small pitch range (a fifth). No strain, squeak or rubber sound | S J |
 | SND-S4-DEFLATE | [4] S4-04 | `select(UI_Deflate)` | one-shot | the tone of SND-S4-INFLATE gliding back to rest in 0.6 s with a soft noise release | WA(`Artery_Model_S4`) | -5 | 0.6 s | "Pressure released; the channel stays pressed open" | No hiss above 3 kHz | S J |
-| SND-S4-STENT | [4] S4-05 | While "inflate" is held, until `stent_open` | loop with an end mark | as SND-S4-INFLATE, plus fine soft ticks (grain cluster at 1.5 kHz, 6 per second) while the mesh opens; at `stent_open` a soft two-note "seated" mark | WA(`Artery_Model_S4`) | -5 | while held, about 3 s | "This time something stays: the mesh has opened and holds" (`[FACT: FN-40]`) | No metal clang, ring or scrape | S - |
+| SND-S4-STENT | [4] S4-05 | While "inflate" is held, until `stent_open` | loop with an end mark | as SND-S4-INFLATE, plus fine soft ticks (grain cluster at 1.5 kHz, 6 per second) while the mesh opens; at `stent_open` a soft two-note "seated" mark. Released early: the loop stops, the mesh stays as far open as it is and the next hold goes on from there | WA(`Artery_Model_S4`) | -5 | while held, at most 4 s | "This time something stays: the mesh has opened and holds" (`[FACT: FN-40]`) | No metal clang, ring or scrape | S - |
 | SND-S4-WITHDRAW | [4] S4-05 | `select(UI_Withdraw)` | one-shot | the texture of SND-S4-WIRE for 0.6 s, fading | WA(`Artery_Model_S4`) | -8 | 0.6 s | "Balloon and wire are out; the mesh tube stays alone" | - | S - |
-| SND-S4-RETURN | [4] S4-06 | `select(UI_Contrast)` | stinger with a bed transition | `flow` 0 -> 1 over 3 s with `warm` 1: the bed opens from a thin low-passed thread to its full width while the artery on the X-ray screen fills to its tip. The pad of B.1 enters with a 2 s attack and leaves after 8 s. The heartbeat goes from ROOM to BACK | WA(`Artery_Model_S4`) for the bed; HL for the pad | reaches +3 after 3 s (the loudest designed moment of the lesson), settles at 0, then -6 from S4-07 | 3 s rise, 8 s pad | Relief: "Blood reaches the tip again" - by the student's own hands. The third silence ends | The loudest moment is reached by a 3 s ramp, not by a hit. It does not overclaim: no fanfare, because the next panel says "and scar" (`[FACT: FN-41]`, `[FACT: FN-42]`); the pad has gone before that panel is read | S J |
+| SND-S4-RETURN | [4] S4-06 | `select(UI_Contrast)` | stinger with a bed transition | `flow` 0 -> 1 over 3 s with `warm` 1: the bed opens from a thin low-passed thread to its full width while the artery on the X-ray screen fills to its tip. The pad of B.1 enters with a 2 s attack and leaves after 8 s. The flow bar of the monitor rises with it. The heartbeat goes from ROOM to BACK, which is sound design and is described in no text as a change in the heart (F-164) | WA(`Artery_Model_S4`) for the bed; HL for the pad | reaches +3 after 3 s (the loudest designed moment of the lesson), settles at 0, then -6 from S4-07 | 3 s rise, 8 s pad | Relief: "Blood reaches the tip again" - by the student's own hands. The third silence ends | The loudest moment is reached by a 3 s ramp, not by a hit. It does not overclaim: no fanfare, because the next panel says "and scar" (`[FACT: FN-41]`, `[FACT: FN-42]`); the pad has gone before that panel is read | S J |
 
 ### B.10 Predictions, the log and the debrief
 
@@ -306,24 +410,24 @@ skip, menu, calm view, system) can fire in every step and are not repeated.
 | Id | Scenes; steps | Trigger (start; stop) | Type | How it is made | Where | Level, ducking | Length | Teaches or signals | Comfort | Routes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | SND-UI-HOVER | [0 1 2 3 4 5 C] every ray target | The ray enters a target; at most 6 per second | UI | tick: sine 880 Hz, A 8 ms, D 18 ms | CK(the target) | -14 | 30 ms | "This can be pressed." With the outline and a haptic tick (RU-12) | The quietest cue, because it is the most frequent one and would leak most in a classroom | S J |
-| SND-UI-PRESS | [0 1 2 3 4 5 C] every press that does not complete a step | Trigger pressed on a target | UI | soft click: noise tick with a sine at 520 Hz, D 40 ms. No pitch direction | CK(the target) | -6 | 50 ms | "Pressed." Neutral on purpose: it is also the answer to "It is blurred", "wait and rest" and both choices of S3-01 | - | S J |
-| SND-UI-DONE | [0 1 2 3 4 5] every step | The completion condition of a step becomes true; once per step | UI | two rising notes, 520 -> 780 Hz, 60 ms each (the `playUiConfirm` of the shell, softened) | CK(the panel) | -2 | 0.13 s | "This step is done." Also the fit-check confirmation of S0-01 | - | S J |
+| SND-UI-PRESS | [0 1 2 3 4 5 C] every press that does not complete a step | Trigger pressed on a target | UI | soft click: noise tick with a sine at 520 Hz, D 40 ms. No pitch direction | CK(the target) | -6 | 50 ms | "Pressed." Neutral on purpose: it is also the answer to a wrong card and to "I cannot read it" in S0-01, to "wait and rest", to both choices of S3-01 and to the first, arming press of "Skip step" | - | S J |
+| SND-UI-DONE | [0 1 2 3 4 5] every step | The completion condition of a step becomes true; once per step | UI | two rising notes, 520 -> 780 Hz, 60 ms each (the `playUiConfirm` of the shell, softened) | CK(the panel) | -2 | 0.13 s | "This step is done." Also the matching number card of the fit check S0-01 | - | S J |
 | SND-UI-RETRY | [0 1 2 3 4 5] S0-04, S1-02 to S1-05, the recaps S1-09, S2-08, S3-07, S4-08, S4-01, S5-01, S5-02 | A choice that is not the expected one in a classification, recap or find task | UI | one soft sine stepping down a whole tone (392 -> 349 Hz), A 15 ms, D 150 ms. No buzz, no dissonance | CK(the panel) | -5 | 0.18 s | "Not this one: look at the feature the panel shows, then choose again" | The wrong answer without punishment: softer than DONE, never repeated or stacked. After two wrong choices the wrong buttons are dimmed and this cue no longer plays. Never used for a prediction | S J |
-| SND-UI-HINT1 | [0 1 2 3 4 5] every step | Hint ladder, first step (15 s): the text hint appears; also the search arrow of S1-04 | UI | one soft bell-like note: sine 660 Hz with 1320 Hz at -12 dB, A 10 ms, D 400 ms | CK(the panel) | -5 | 0.4 s | "There is help on the panel" | Once per hint | S J |
-| SND-UI-HINT2 | [0 1 2 3 4 5] every step | Hint ladder, second step (30 s): the target is outlined and pulses. One soft pulse with each of the first three visual pulses; then silent while the outline goes on pulsing | UI | soft blip at 440 Hz, A 20 ms, D 200 ms | WA(the target) | -7 | 3 x 0.2 s within about 6 s | "It is over there": the direction of the sound helps to find the target (SCENES rule 2: "shape and sound, not colour alone") | Three times only: a hint must not nag a slow student or tell the neighbours | S J |
-| SND-UI-SKIP | [0 1 2 3 4 5 C] | "Skip step" | UI | SND-UI-PRESS followed by SND-UI-PAGE | CK(the console) | -6 | 0.15 s | "Skipped; the takeaway is still shown." Neither the DONE cue nor the RETRY cue | - | S J |
-| SND-UI-MENU | [0 1 2 3 4 5 C] | "Back to menu": the first press (which asks for confirmation) is SND-UI-PRESS; the confirming press is this cue | UI | two notes falling a fourth (523 -> 392 Hz), soft; bed and heartbeat of the scene fade out in 0.5 s | CK(the console) | -5 | 0.2 s | "You have left the scene; nothing is lost" | - | S J |
+| SND-UI-HINT1 | [0 1 2 3 4 5] every step | Hint 1 (15 s after the reading allowance of the page, SCENES rule 2): the hint line appears, or the answers pulse once; in S1-04 it is the search arrow | UI | one soft bell-like note: sine 660 Hz with 1320 Hz at -12 dB, A 10 ms, D 400 ms | CK(the panel) | -5 | 0.4 s | "There is help on the panel" | Once per hint | S J |
+| SND-UI-HINT2 | [0 1 2 3 4 5] every step | Hint 2 (30 s): the target is outlined and pulses. One soft pulse with each of the first three visual pulses; then silent while the outline goes on pulsing | UI | soft blip at 440 Hz, A 20 ms, D 200 ms | WA(the target) | -7 | 3 x 0.2 s within about 6 s | "It is over there": the direction of the sound helps to find the target (SCENES rule 2: "shape and sound, not colour alone") | Three times only: a hint must not nag a slow student or tell the neighbours. Hint 3 (60 s: "Skip step" is outlined once) has no sound (SCENES I.3). All hint timers are paused in a calm state and during the quiet of S3-05 | S J |
+| SND-UI-SKIP | [0 1 2 3 4 5 C] | The second press on "Skip step", 0.5 s to 5 s after the first (SCENES rule 3). The first press arms the control and gets SND-UI-PRESS; an armed skip that runs out makes no sound | UI | SND-UI-PRESS followed by SND-UI-PAGE | CK(the console) | -6 | 0.15 s | "Skipped; the takeaway is still shown." Neither the DONE cue nor the RETRY cue | - | S J |
+| SND-UI-MENU | [0 1 2 3 4 5 C] | "Back to menu": one press opens the menu at once and pauses the lesson (SCENES rule 3; no confirming press). "Continue where you were" brings the step back as SND-CALM-OUT does; "start this scene again" and a jump to another scene ask for one confirming press, each SND-UI-PRESS | UI | two notes falling a fourth (523 -> 392 Hz), soft; bed and heartbeat of the scene fade out in 0.5 s and the needle stops (the open menu is a calm state for the sound: room tone only) | CK(the console) | -5 | 0.2 s | "The menu is open and the lesson waits; nothing is lost" | - | S J |
 | SND-UI-PAGE | [0 1 2 3 4 5] | A panel page is turned; "next"; "more" | UI | short soft noise swish: band-pass 1 kHz, A 15 ms, D 70 ms | CK(the panel) | -9 | 90 ms | "New page" | - | S J |
-| SND-UI-TOGGLE | [0 2] the cards of S2-07; the menu options (volume, heartbeat sound, "tap instead of hold") | A switch changes | UI | blip up a third when switched on, down a third when switched off (392 and 494 Hz). The locked heredity card answers with one dull tick without pitch | CK(the card) | -6 | 60 ms | "Switched." The locked card: "this one cannot be switched" - a fact, not an error | The locked tick is not the RETRY cue: heredity is nobody's mistake | - - |
+| SND-UI-TOGGLE | [0 2] the cards of S2-07; the menu settings (sound: normal / quiet / off; heartbeat: sound / monitor only; tap instead of hold) | A switch changes | UI | blip up a third when switched on, down a third when switched off (392 and 494 Hz). The locked heredity card answers with one dull tick without pitch | CK(the card) | -6 | 60 ms | "Switched." The locked card: "this one cannot be switched" - a fact, not an error | The locked tick is not the RETRY cue: heredity is nobody's mistake | - - |
 | SND-UI-REVEAL | [2 3 4] S2-01 (cut-away), S3-08, S4-07 ("look"), S4-09 (inset) | A view opens by the student's press | UI | soft upward noise sweep, band-pass 400 -> 900 Hz in 200 ms | WA(the object) or CK(the screen) | -5 | 0.2 s | "The scene has opened something for you to look at" | Short, not panned | - - |
-| SND-CALM-IN | [0 1 2 3 4 5 C] | The calm-view control is pressed; the start of C1-01 and C2-01; the 30-minute limit | one-shot (transition) | Within 0.3 s: world bus and bed to silence, heartbeat to QUIET, room tone to -10. A soft low "shutter" sound: noise -> low-pass 300 Hz, A 50 ms, D 350 ms | HL | -6; the whole mix falls by 10 dB or more | 0.4 s | "Everything is quiet now. Nothing was lost" (RC-12: stillness within 1 s; the sound is still sooner than the picture) | The calm view is the quietest state of the lesson short of mute | S J |
-| SND-CALM-OUT | [0 1 2 3 4 5 C] | The calm view is left; "continue" in a pause | one-shot (transition) | the reverse: the shutter sound, then the state of the step (B.3) fades in over 1.0 s | HL | -6 | 1.0 s | "Back at the start of this step" | The return is slower than the exit | S J |
-| SND-CALM-READY | [C] C1-01, C2-01 | The "continue" button appears after 45 s | UI | one soft note (as SND-UI-HINT1, a third lower), once, with a short haptic pulse | HL | -6 | 0.4 s | "You may go on when you are ready" - for a student resting with closed eyes | The twins are the button and the haptic pulse. Missing the sound costs nothing: the button stays | - - |
+| SND-CALM-IN | [0 1 2 3 4 5 C] | The calm toggle (a thumb button or the bar target); the start of C1-01 and C2-01; the 30-minute limit | one-shot (transition) | Within 0.3 s: world bus and bed to silence, heartbeat to silence in the same fade (the needle stops: G-28), room tone to -10. A soft low settle with the fade of the glass: noise -> low-pass 300 Hz, A 50 ms, D 350 ms. (The first draft called it a "shutter" sound; the glass turns opaque by a fade, no shutter moves - UI-13 - and the sound suggests no movement across the view) | HL | -6; the whole mix falls by 10 dB or more | 0.4 s | "Everything is quiet now and the lesson waits. Nothing was lost" (RC-12: stillness within 1 s; the sound is still sooner than the picture). Learned in S0-03, before there is any heartbeat, so that later it is known as the sound of a pause | The calm states are the quietest states of the lesson short of mute: room tone only | S J |
+| SND-CALM-OUT | [0 1 2 3 4 5 C] | The calm view is left; "continue" in a pause | one-shot (transition) | the reverse: the settle, then the state of the step (B.3) fades in over 1.0 s; the heartbeat comes back with its three-beat fade-in at the unchanged rate. An authored animation that was cut plays again from its start with its own cue (SND-LAPSE, SND-S1-TRACER, SND-S4-SLIDEBACK; the tear of S3-03 from SND-S3-CUE) | HL | -6 | 1.0 s | "You are back where you were": the lesson was paused and resumes in place (SCENES rule 4; the "start of this step" of the first draft no longer holds) | The return is slower than the exit, and never a burst | S J |
+| SND-CALM-READY | [C] C1-01, C2-01 | The "continue" button appears after 45 s (SCENES C1-01 adopts it: "one soft note and a short pulse in the controller") | UI | one soft note (as SND-UI-HINT1, a third lower), once, with a short haptic pulse | HL | -6 | 0.4 s | "You may go on when you are ready" - for a student resting with closed eyes | The twins are the button and the haptic pulse. Missing the sound costs nothing: the button stays | - - |
 | SND-SYS-START | [0] entering VR | 0.3 s after the VR-button gesture, with the room tone | stinger | two soft rising notes (392 -> 494 Hz), A 20 ms, D 300 ms | HL | -4 | 0.5 s | "The sound works": the audio check of the lesson, for the student and for a teacher walking past | Once per session start, not after a resume | S J |
-| SND-SYS-28MIN | [G] | Headset time reaches the "last scene" notice (28 minutes, a teacher setting) | UI | two notes at the SND-UI-HINT1 pitches, falling a third, once | HL | -3 | 0.6 s | "Read the notice: this is your last scene" | Once; it waits for a running cue to end | - - |
-| SND-SYS-30MIN | [G] | The hard limit (30 minutes): calm view and the "take off your headset" panel | UI | SND-CALM-IN, then three soft falling notes, once | HL | -2 | 1 s | "The lesson has stopped for you; your state is saved" | No alarm. Not repeated: the panel stays | - - |
+| SND-SYS-28MIN | [G] | Headset time has reached the wrap-up mark (preset `last`: 28 minutes or lower) and the wrap-up notice appears at the next step boundary (SCENES conventions, G-24) | UI | two notes at the SND-UI-HINT1 pitches, falling a third, once | HL | -3 | 0.6 s | "Read the notice: the lesson is ending" (one press; then the wrap-up) | Once; it waits for a running cue to end | - - |
+| SND-SYS-30MIN | [G] | The hard limit (preset `stop`: 30 minutes or lower): calm view and the "take off your headset slowly" panel, which has no "continue" | UI | SND-CALM-IN, then three soft falling notes, once | HL | -2 | 1 s | "The lesson has stopped for you; your state is saved" | No alarm. Not repeated: the panel stays | - - |
 | SND-SYS-OFF | [G] | The XR session becomes hidden or ends, the page is hidden, or no XR frame has arrived for 0.5 s (D.5) | system behaviour, no sound | The master fades to silence in 80 ms; then the audio context is suspended | - | silence | 80 ms | A headset lying on a desk is silent | Protects the classroom from an empty headset that goes on playing | S J |
-| SND-SYS-RESUME | [G] | The session is visible again and "continue" is pressed on the "welcome back" panel (SCENES F.3) | system behaviour | The context is resumed; the state of the current step (B.3) fades in over 1.5 s; no confirmation cue | HL | fade | 1.5 s | "You are back where you were" | Never a burst of sound when the headset goes on | S J |
+| SND-SYS-RESUME | [G] | The session is visible again and "continue" is pressed on the "welcome back" panel (SCENES F.3) | system behaviour | The context is resumed; the current step starts again from its beginning (SCENES F.3: on purpose not as the calm view, which resumes in place) and its state (B.3) fades in over 1.5 s; no confirmation cue | HL | fade | 1.5 s | "Welcome back: this step starts again" | Never a burst of sound when the headset goes on | S J |
 | SND-VO-LINE | [0 1 2 3 4 5 C] optional; NOT in the first build | Part E | voice | A recorded Mongolian voice (part E). The only cue that would need a downloaded file | HL, centre | +8, with the bed ducked -9 and the world cues -6 | at most 8 s per line | Says the panel's idea in the panel's words (RU-15) | Silent while the student aims or scans (SCENES rule 10) | - - |
 
 ### B.12 What was cut, and why
@@ -332,25 +436,29 @@ skip, menu, calm view, system) can fire in every step and are not repeated.
 |---|---|
 | Background music | Leaks from fifteen headsets, masks the teacher, tells the student what to feel, and would be the first downloaded file |
 | Alarm, monitor beep, flat-line tone, siren, ambulance | R4 Q11 and SCENES F.5 item 6: no alarm tone, no flat line. The call is an action, not an emergency sound effect |
-| A heartbeat that speeds up, stumbles or stops | The horror convention. It would also be a medical statement nobody has supplied (`[FACT: FN-A2]`) |
+| A heartbeat that speeds up, stumbles or stops | The horror convention, and ruled out by F-164: each would be an unsourced claim about the patient and a fright cue. That a real pulse can be fast or uneven is said in the teacher guide only (A.3) |
 | A whoosh or fly-through sound for the scale changes | The student is never flown (RC-01, RC-10); sound must not say otherwise |
 | Bubbles, drips, splashes, gurgles | No air and no free surface in an artery (A.2 rule 5) |
 | Wet or tearing sounds for the crack; a "gulp" for the swallow | No gore (AGENTS.md). Dry grains and a sine instead |
-| A murmur or whistle in the narrowed artery | No FACTS row says that this narrowing makes a sound (`[FACT: FN-A3 whether flow through the narrowed channel is noisy, and from what degree of narrowing]`). Until one does, the bed only gets slightly narrower with the channel gauge |
+| A murmur, whistle or hiss in the narrowed artery | Ruled out by F-165 at every degree of narrowing: a narrowed heart artery is not something a doctor hears in an ordinary examination, and a murmur would teach that narrowing announces itself. The bed only follows the channel bar, on the three conditions of B.1 |
 | A ticking clock or countdown for the muscle clock | SCENES F.5 item 6: no counter. The student turns the clock |
 | A continuous sound per cell | Thousands of cells: a busy soundscape, forbidden by the sound-designer brief |
 | Fanfare, applause, score sounds | The lesson has no points (SCENES part D) |
-| A sound for the scale change behind the shutters (C2-01) | Nothing is seen, so nothing is heard; the panel announces it |
+| A sound for the scale change behind the opaque glass (C2-01) | Nothing is seen, so nothing is heard; the panel announces it |
 | A separate sound for fat particles gathering (S2-03) | SND-LAPSE already covers those seconds; a second layer would have no purpose |
 | A recorded real heartbeat | It would need a download and a licence row, and its rate and character could not follow FACTS |
+| A quiet heartbeat in the calm view and the calm pauses (state QUIET of the first draft) | SCENES rule 4 and G-28: in every calm state the heartbeat is silent and the needle still. Accepted (C.9) |
+| Words on the monitor (the gauge tags of the first draft) | Instruments carry no words (UI-43; ruling on SQ-04). The time field of the label strip and the slow-motion caption of S1-01 say it (A.3) |
+| A caption line "Listen: the rush comes after the double beat" at real speed | Ruling on SQ-18: a 3 s event cannot carry a second sentence, and "listen" fails with the sound off. The flow bar shows it; the teacher guide says it, with "in this artery" (F-162) |
+| The heartbeat on the heart model of Scene 0 | The model is still and does not beat (ruling on SQ-01); the heartbeat belongs to the monitor |
 
 ### B.13 Count (generated from the tables above)
 
 63 cue ids. By type: UI 19; one-shot 26 (of which 7 are transitions that add no new source); loop 6; bed 4; stinger 5;
 system behaviour 2; voice 1 (optional, off). By where they can sound: Scene 0: 21; Scene 1: 31; Scene 2: 28; Scene 3:
-32; Scene 4: 27; Scene 5: 18; calm pauses: 10; global system cues: 4. Cues that belong to one scene only: Scene 0: 2;
-Scene 1: 6; Scene 2: 4; Scene 3: 7; Scene 4: 8; Scene 5: 3; calm pauses: 1. Short route: 48 of the 63 can sound;
-jury demo: 46.
+32; Scene 4: 27; Scene 5: 18; calm pauses: 9 (one fewer than in the first draft: the heartbeat is silent there);
+global system cues: 4. Cues that belong to one scene only: Scene 0: 2; Scene 1: 6; Scene 2: 4; Scene 3: 7; Scene 4: 8;
+Scene 5: 3; calm pauses: 1. Short route: 48 of the 63 can sound; jury demo: 46.
 
 ## C. Mix and loudness
 
@@ -377,8 +485,8 @@ pass criteria that only the headset and a room can prove (C.4).
 Rules that make "no sudden peaks" checkable:
 
 - No one-shot is louder than REF. Only three things rise above REF, each by a ramp and each started by the student's
-  own action: the heartbeat at "real speed" (+2), the peaks of the far layer in the same 3 s (+4), the return of the
-  flow (+3 after 3 s).
+  own action: the heartbeat at "real speed" (+2), the peaks of the far layer in the same seconds (+4) - both for 3 s
+  at most, then 6 dB lower (B.4) - and the return of the flow (+3 after 3 s).
 - Sound after silence enters with a ramp of at least 0.4 s. Every one-shot has an attack of at least 8 ms.
 - Every change of a bus level is a ramp of at least 50 ms; mute and volume changes ramp over 100 ms.
 - The same cue is never stacked on itself: a second trigger inside its length restarts or is dropped (C.5).
@@ -434,8 +542,11 @@ finds N. Until then no volume instruction can be printed.
 
 Buses: BED (room tone, both bed layers, the pad), HEART (so it can be switched off alone and is exempt from cue
 ducking), WORLD (every WA and CK cue of the story), UI (interface, hints, calm and system cues), VOICE (narration,
-unused in the first build). BED, HEART and WORLD pass through one "scene" stage (a gain and a low-pass) that the calm
-view and the pauses close. Everything then passes the master: app volume and mute, high-pass, limiter, trim.
+unused in the first build). BED, HEART and WORLD pass through one "scene" stage (a gain and a low-pass) that every
+calm state closes completely. The room tone is the one member of BED that goes past that stage, from its own gain
+straight to the master, so that it is what remains when the stage is closed (a routing detail; the node count of D.2 is
+unchanged). Everything then passes the master: app volume and mute, high-pass, limiter, trim. "Monitor only" sets the
+HEART bus to zero and nothing else.
 
 Voices:
 
@@ -458,9 +569,9 @@ and SND-CELL-PASS.
 | When | BED | HEART | WORLD | UI | In; out |
 |---|---|---|---|---|---|
 | Reading duck: a prediction or recap panel is up (S0-05, S1-06, S1-09, S2-02, S2-07, S2-08, S2-90, S3-02, S4-08 and the like) | -6 | 0 | 0 | 0 | 0.5 s; 1 s |
-| Silence hold of S3-05 | off (it is the cue) | ALONE | off | hints and page 2 wait | - |
-| Calm view, calm pauses, the 30-minute stop | bed layers off, room tone -10 | QUIET (-14) | off | -3 | 0.3 s; 1 s |
-| System menu over the scene (session `visible-blurred`) | as calm view, without the shutter sound | QUIET | off | off | 0.3 s; 1 s |
+| Quiet of S3-05 (4 s; 3 s in the demo) | off (it is the cue) | ALONE | off | hint timers wait; "next" is dimmed and silent | - |
+| Calm view, calm pauses, the 30-minute stop, the diagram S3-91 | bed layers off, room tone -10 | off: silent, needle still (G-28) | off | -3 | 0.3 s; 1 s, the heartbeat over three beats |
+| The student's menu; the system menu over the scene (session `visible-blurred`) | as calm view, without the settle sound | off | off | -3 in the student's menu; off under the system menu | 0.3 s; 1 s |
 | Narration line (only if part E is ever built) | -9 | -6 | -6; SND-SCAN-AIM and SND-CELL-PASS off | -3; SND-UI-HOVER stays | 150 ms; 600 ms |
 | Any interface cue | nothing is ducked: the cues are too short to need it | | | | |
 
@@ -480,23 +591,63 @@ sound when idle, it is replaced by a `WaveShaperNode` soft clip that is linear b
 ### C.8 Volume and mute for the teacher and the student
 
 - System volume: the headset's buttons. The teacher sets the classroom step before the lesson (C.4).
-- App, in the menu: "sound" normal / quiet (-8 dB) / off, and "heartbeat sound" on / gauge only. Both are reached by
-  ray like every other control. "Gauge only" exists for a student who finds a continuous heartbeat hard to bear; no
-  reason is asked and nothing is logged about it.
-- Teacher presets (the "teacher summary" page of SCENES F.2): the same two settings as defaults for that headset, plus
-  "narration" on / off if narration ever exists. "New student" resets the menu settings to the teacher's presets.
+- App, in the student's menu (SCENES F.1; ruling on SQ-12): "sound" normal / quiet (-8 dB) / off, and "heartbeat"
+  sound / monitor only. Both are reached by ray like every other control. "Monitor only" (the "gauge only" of the first
+  draft) exists for a student who finds a continuous heartbeat hard to bear; no reason is asked and nothing is logged
+  about it. Each change answers with SND-UI-TOGGLE, played at the new level, so the student hears what was chosen.
+- Presets by link (SCENES F.2): `sound` = `normal` (default), `quiet` or `off`; `beat` = `sound` (default) or
+  `monitor`. The launch panel shows the presets in force. "New student" (on the launch panel and the teacher page; it
+  is not in the student's menu) returns both settings to the presets. A "narration" preset would be added only if
+  narration ever exists; SCENES F.2 has none.
 - Stored locally under the lesson's own key prefix (BACKLOG H-16); nothing leaves the headset.
 - "Off" suspends the audio context: no sound and no audio cost. Haptics and every visual twin stay (part F).
 
-### C.9 The calm view and the calm pauses
+### C.9 The calm states: the calm view, the calm pauses, the open menu (revised after SCENES rule 4 and G-28)
 
-Entering (SND-CALM-IN): within 0.3 s the bed layers and every world cue are silent, the heartbeat is in the QUIET state
-(or silent with "gauge only"), the room tone is at -10, interface cues play 3 dB lower. SND-CELL-PASS, SND-SCAN-AIM and
-the hint sounds do not fire. A running narration line stops. The sound is quiet sooner than RC-12 asks of the picture
-(1 s). Leaving (SND-CALM-OUT): the state of the current step fades in over 1.0 s; the step starts again from its
-beginning (SCENES rule 4), so a narration line would start again too. Calm pauses C1-01 and C2-01 are the same state,
-entered by the lesson; after 45 s SND-CALM-READY sounds once. The heartbeat stays, quiet, as SCENES C1-01 asks: it is
-the thread that tells the resting student that the lesson is still there.
+The ruling: in every calm state the heartbeat is silent and the monitor needle is still; the room tone stays; the lesson
+is paused; leaving the calm view resumes the step where it was.
+
+Entering (SND-CALM-IN): within 0.3 s the bed layers, the heartbeat and every world cue are silent, the room tone is at
+-10, interface cues play 3 dB lower. SND-CELL-PASS, SND-SCAN-AIM and the hint sounds do not fire (their timers are
+paused). A running narration line stops. The sound is quiet sooner than RC-12 asks of the picture (1 s). The heartbeat
+leaves in the same fade as everything else: never last, never alone, never by slowing down.
+
+Leaving (SND-CALM-OUT): the state of the current step fades in over 1.0 s and the heartbeat over three beats, at the
+unchanged rate. The beat clock was frozen (D.3), so no beat is "owed". The step goes on where it was; an authored
+animation that was cut plays again from its start, with its cue. A narration line that was cut off is not said again
+(E.1). Calm pauses C1-01 and C2-01 are the same state, entered by the lesson; after 45 s SND-CALM-READY sounds once,
+with a pulse in the controller.
+
+Position of the sound-designer on G-28: no objection. The first draft kept a quiet heartbeat in the calm states as "the
+thread that tells the resting student that the lesson is still there". The ruling is the better sound design, for
+three reasons that are this document's own rules:
+
+1. No sound without a twin (part F). A heartbeat over a still needle would be a sound that nothing shows; a beating
+   needle in a view in which "everything that moves is hidden" would break the calm view.
+2. The calm view is also the refuge of a student for whom the heartbeat is the hard part. It has to be free of it with
+   one press, without a visit to the menu.
+3. One rule is easier to learn than two: wherever the lesson's time is not running (time stopped, a time-lapse, a
+   pause) the heartbeat rests.
+
+The thread is carried by the room tone and by SND-CALM-READY instead. Two conditions go with the agreement:
+
+- The room tone must be audible at the classroom volume step. If it is not, a calm state sounds like a headset that
+  has switched off (DC-SND-02, DC-SND-14). The remedy is the cut-off of the room tone (B.1), never a heartbeat.
+- The heartbeat comes back by its fade-in, never at full level on the first beat.
+
+One reservation, about meaning and not about loudness (SQ-24). After the blockage - a calm view between S3-05 and
+S4-05, the pause C2-01, the diagram S3-91 - the heartbeat is the only sustained sound left and the needle the only
+moving thing. If both stop there, a student can understand "his heart has stopped": the wrong idea that S3-05 is built
+to correct, and a description of a heart attack that F-164 does not allow. Keeping a heartbeat in those calm states is
+NOT the remedy proposed. The remedy is that a pause is unmistakably a pause of the lesson and not an event of the
+story:
+
+- in sound: the settle of SND-CALM-IN, which the student has known since S0-03 as the sound of a pause, and the
+  heartbeat fading with the picture, in the same 0.3 s;
+- in the picture (a request, H.5): the monitor is drawn as paused - both readings dimmed or at rest together, the same
+  look as during a time-lapse run - and not as a live monitor whose needle lies flat;
+- on the headset: DC-SND-14 asks the question after the blockage. If the pilot shows the misreading, the calm panel
+  of those steps gets one line saying that the lesson is paused (a text for SCRIPT.md, not a sound).
 
 ## D. Web Audio graph and cost
 
@@ -506,7 +657,8 @@ cost figure below is a hypothesis until a device check.
 ### D.1 The graph in words
 
 1. Sources that never stop: two looping noise players that read ONE noise buffer (4 s, mono, generated in code at page
-   load, pink-weighted) at different speeds and offsets, merged to a decorrelated stereo pair. Every noise-based sound
+   load into a `Float32Array` and copied once into the `AudioBuffer` when the graph is built, pink-weighted) at
+   different speeds and offsets, merged to a decorrelated stereo pair. Every noise-based sound
    of the lesson is this source through a filter and a gain. A handful of oscillators that run for the whole session
    behind gains at zero: the heartbeat tone and its octave partial, the two slow modulators of the bed, the two pad
    sines, the two tool-loop sines, and one oscillator per pool voice.
@@ -538,27 +690,45 @@ cost figure below is a hypothesis until a device check.
 
 88 nodes in all (79 and 9 panners), built once; the count does not change during the lesson. "Peak" is therefore a statement about
 activity, not about the number of nodes: at most 8 voices sound at once (C.5), typically 3 to 5. Two true 3D panners,
-because only two kinds of source last long enough for the head to turn while they sound: the heartbeat on its gauge
+because only two kinds of source last long enough for the head to turn while they sound: the heartbeat at the monitor
 and the tool loop (which also carries the returning bed in S4-06). Every shorter cue gets a stereo position once, when
-it starts.
+it starts. These figures are the limits of the performance budget's machine block (`audio_nodes 88`,
+`audio_panner_nodes 2`, `audio_voices_sounding 8`): a node created after the build is a defect (PERF_BUDGET E.7).
 
 ### D.3 The beat clock and scheduling
 
-- One clock for the heartbeat sound, the gauge needle and, later, the flow waveform of `src/sim/*` (R3 3b: one `uTravel`
-  uniform accumulated on the CPU "stays in sync with the audio"). The clock is the audio context's own time: beat n
-  starts at t0 + n x T, with T from `[FACT: FN-45]`. The audio engine owns it and exports the phase; the gauge and the
+- One clock for the heartbeat sound, the monitor needle, the swell of the flow bar at real speed and, later, the flow
+  waveform of `src/sim/*` (R3 3b: one `uTravel` uniform accumulated on the CPU "stays in sync with the audio"). The
+  clock is the audio context's own time: beat n starts at t0 + n x T, with T from `[FACT: FN-45]` (F-040), and inside
+  the beat the second sound is at 280 ms (F-162). The audio engine owns it and exports the phase; the monitor and the
   simulation read it. Reason: sound cannot be re-timed without a glitch, a needle or a uniform can.
-- Displayed time scaling: the clock runs at real rate whenever time is not "stopped"; it is frozen when time is
-  stopped; it does not exist for the near-seat cells at slow motion, which are steady (Q-14). It pauses by itself when
-  the context is suspended (headset off), so no beat is "owed" on return.
+- The phase used for drawing is extrapolated (PERF_BUDGET E.7, condition 5). `currentTime` advances in steps of one
+  render quantum (128 samples, 2.7 ms at 48 kHz), so a needle drawn from it directly would stutter. Each frame the
+  engine notes the frame time at which `currentTime` last changed and adds the frame time that has passed since. The
+  exported value never runs backwards, is never more than one quantum ahead, and stands still while the context is
+  suspended. Only drawing uses it: every sound is scheduled against `currentTime` itself, and no sound timing depends
+  on a timer or on the frame rate.
+- Displayed time scaling: the clock runs at real rate whenever the heartbeat state is not OFF. It is frozen whenever it
+  is OFF (time stopped, a time-lapse run, a calm state, the open menu) and starts again with a first lub 0.25 s after
+  the state returns. It does not exist for the near-seat cells at slow motion, which are steady (Q-14). It pauses by
+  itself when the context is suspended (headset off), so no beat is "owed" on return.
 - Scheduling: once per rendered frame the engine checks whether the next beat is scheduled within a look-ahead of
   0.25 s and, if not, writes that beat's parameter events (about 16). Envelopes, glides, ramps and ducking are all
   parameter automation on the audio thread; no JavaScript runs per audio sample or per frame to shape a sound.
-- Sequences inside a cue (the 8 ticks of SND-S1-PLATELETS, the grains of SND-S3-CRACK, the ticks of SND-LAPSE) are
-  written in one go, a second ahead at most, from tables that are filled at start-up. No timers (`setTimeout`,
-  `setInterval`) carry sound timing.
+- Event budget (PERF_BUDGET E.7, condition 1): at most 64 parameter events are scheduled in one frame; the engine
+  counts them. Order inside a frame: the beat; state and ducking ramps; newly triggered one-shots (a dozen events each
+  at most); then slices of running sequences. The sequences inside a cue (the 8 ticks of SND-S1-PLATELETS, the grains
+  of SND-S3-CRACK, the ticks of SND-LAPSE, the count ticks of the balloon) are no longer written in one go as in the
+  first draft, where a crack cluster of about 50 events and a beat could have met in one frame: each frame writes only
+  the events that fall due inside the 0.25 s look-ahead, from tables that are filled at start-up, and what does not
+  fit into the 64 waits for the next frame, still far ahead of its time. No timers (`setTimeout`, `setInterval`) carry
+  sound timing.
+- Cue triggers that arrive from input events outside the frame callback are queued and written at the start of that
+  frame's callback, so their cost lies inside the span the budget measures; the delay is less than one frame.
 - Per frame, the engine allocates nothing: voices are picked from fixed arrays, positions are read into scratch
-  vectors that exist from start-up, random values come from a table.
+  vectors that exist from start-up, random values come from a small typed table. `currentTime` is the only clock read
+  per frame. `getOutputTimestamp()`, which returns a new object on every call, is not used in the frame loop;
+  `outputLatency` is read once per second at most (condition 4).
 
 ### D.4 Spatialisation: equal-power or HRTF; latency
 
@@ -582,17 +752,17 @@ distance gain, smoothed on the audio thread.
 Unknown and needing the headset: the cost of HRTF and of equal-power panners there; whether the first use of an HRTF
 panner causes a pause while its data loads; the output latency (`baseLatency`, `outputLatency`) and the sample rate of
 the Quest Browser's context. Latency matters twice: a click that arrives late after a trigger press (the haptic pulse
-is the instant confirmation; the click is its echo), and a gauge needle that runs ahead of the thump (the needle is
-drawn late by the reported output latency, B.2).
+is the instant confirmation; the click is its echo), and a monitor needle that runs ahead of the thump (the needle is
+drawn late by the reported output latency, B.2; the value is read once per second at most and kept).
 
 ### D.5 Life cycle of the audio context
 
 | Event | What the engine does |
 |---|---|
-| Page load | Nothing that touches Web Audio. The noise table is filled as a plain array. No `AudioContext` exists yet |
-| The click on the VR button (a real user gesture; the same click starts the session) | Creates the context inside the handler and calls `resume()`; the session request follows at once and is not delayed by graph building. The graph is built right after, outside the handler. SND-SYS-START plays 0.3 s later |
+| Page load | Nothing that touches Web Audio. The noise samples are filled into a `Float32Array` (PERF_BUDGET E.7, condition 3). No `AudioContext` exists yet |
+| The click on the VR button (a real user gesture; the same click starts the session) | Creates the context inside the handler and calls `resume()`; the session request follows at once and is not delayed by graph building. The graph is built immediately after the request has been issued - in the same turn, not on a timer - so that it is finished before the first frame of the session is presented (PERF_BUDGET E.7, condition 2: the request takes far longer than the build). The build time is recorded as `audioGraphMs` for the `boot` block of the device reports. SND-SYS-START plays 0.3 s later |
 | First trigger press in VR | Calls `resume()` again if the state is still "suspended" (a fallback only) |
-| Session `visibilitychange` to `visible-blurred` (system menu) | Calm-view mix without the shutter sound (C.6) |
+| Session `visibilitychange` to `visible-blurred` (system menu) | Calm-state mix without the settle sound (C.6) |
 | Session `visibilitychange` to `hidden`; session `end`; document hidden; `pagehide` | SND-SYS-OFF: 80 ms fade, then `suspend()` |
 | No XR frame for 0.5 s while the session is thought visible | The same. A watchdog timer at 4 Hz compares the time of the last XR frame. This is the answer to R7 Q7.3: the `hidden` event has been reported to arrive only when the headset falls asleep, and audio is exactly the thing that keeps running when the frame loop stops |
 | Session visible again | `resume()` is tried; the sound returns only with the press on "continue" of the "welcome back" panel (SND-SYS-RESUME), which is also a gesture if one is needed |
@@ -612,21 +782,54 @@ part that could be read); whether `resume()` after the engine's own `suspend()` 
 needs neither: the context is started by the VR-button click and resumed by the "continue" press. DC-SND-01 and
 DC-SND-08 report what the headset really does.
 
-### D.6 Cost (hypothesis until device check)
+### D.6 Cost (hypothesis until device check) and the cost review of PERF_BUDGET E.7
 
-- Main thread: per frame one look-ahead comparison and, while a 3D-panned source sounds, nine listener writes; per
-  beat about 16 scheduled events; per cue a few dozen at most. Hypothesis: under 0.1 ms per frame on average, with no
-  allocation, inside the "about 4 ms" of main-thread budget (`PERF_BUDGET.md`) without needing a line of its own.
+`PERF_BUDGET.md` part E.7 (4722da9) reviewed this part: accepted, with six conditions. All six are taken below; none is
+refused. The limits in the budget's machine block are this document's own figures: 88 nodes, 2 `PannerNode`, 8
+sounding voices, 0 bytes of audio files, 0.1 ms of main thread per frame. The budget's first version (929e3e6) differed
+from the first draft in three points, all settled by E.7: the measure is the p95 of the frame callback, not an average;
+the sound has no line of its own and is counted inside "lesson logic and UI" (0.5 ms at 90 Hz); the DC-SND-06 pass line
+is the budget's.
+
+- Main thread: per frame one look-ahead comparison, one clock read and, while a 3D-panned source sounds, nine listener
+  writes; per beat about 16 scheduled events; per one-shot a dozen; never more than 64 in one frame (D.3). Hypothesis:
+  under 0.1 ms per frame at p95, with no allocation. A beat is written in about one frame in 77 at 90 Hz (one in 62 at
+  72 Hz), so the p95 frame is a steady frame; a frame with the full 64 events is the worst case, and that such a frame
+  stays under 0.1 ms is the budget's own hypothesis.
 - Audio thread (not the main thread, so it does not take frame time directly): 88 nodes, of which about 20 process
   non-silent signal in a busy moment; 2 equal-power panners; 1 compressor. Hypothesis: a few per cent of one core and
   no audible drop-outs while the scene renders at 90 Hz. Unknown on this chip; the risk is not frame time but crackle
-  when the processor is busy, and heat over 28 minutes.
-- Start-up: filling 4 s of noise (192,000 samples) and building 88 nodes. Hypothesis: 10-20 ms, once, before the first
-  XR frame matters.
-- Memory: one 4 s mono buffer at 48 kHz, about 0.8 MB; nothing else of size.
-- How it is measured: `?fps=1` with the sound off and on, and with a dev-only stress mode that fires every pool at its
-  rate limit (DC-SND-06); listening for crackle; the dev read-out lines of DC-SND-01. Proposed line for
-  `PERF_BUDGET.md` "audio voices" per scene: at most 8 sounding, 13 built, 2 `PannerNode`.
+  when the processor is busy, and heat over 28 minutes (DC-SND-13).
+- Start-up: the 192,000 noise samples are filled at page load. Building the 88 nodes after the click: hypothesis
+  10-20 ms, once, over before the first frame of the session, reported as `audioGraphMs`.
+- Memory: the `Float32Array` of 4 s at 48 kHz is 768 kB; it is copied once into the `AudioBuffer` (another 768 kB,
+  held by the audio engine) and the table is then released. A small typed table of random values stays.
+- How it is measured: DC-SND-06 and DC-SND-13 (H.1); listening for crackle; the dev read-out lines of DC-SND-01; the
+  heap-growth check of `tools/perf.sh`, run with the sound unlocked and playing.
+
+| # | Condition of PERF_BUDGET E.7 | Taken in | Note |
+|---|---|---|---|
+| 1 | At most 64 parameter events scheduled per frame; longer sequences are written over several frames inside their look-ahead | D.3, event budget | A real change: the first draft wrote sequences in one go |
+| 2 | The graph build is over before the first XR frame; `audioGraphMs` goes into the `boot` block of the read-out | D.5 | In desktop mode the graph is built on the first click, with the same record |
+| 3 | The noise table is a `Float32Array`, copied once into the `AudioBuffer` | D.1, D.5, memory line above | - |
+| 4 | Only `currentTime` is read per frame; no `getOutputTimestamp()` in the frame loop; `outputLatency` once per second at most; positions by direct value writes; the heap check runs with the sound playing | D.3, D.4 | - |
+| 5 | The beat phase is extrapolated between the 2.7 ms steps of the clock; no sound timing on a timer or on the frame rate | D.3 | DC-SND-07 and DC-SND-13 look at the needle against the thump |
+| 6 | DC-SND-06 takes the budget's pass line; DC-SND-13 is the heat check | H.1 | - |
+
+Order of cuts if DC-SND-06 or DC-SND-13 fails. E.7 leaves the order to this document. It is set by what the lesson
+loses least and by what runs for the whole lesson and not for seconds (a hypothesis: the cost of no single node has
+been measured):
+
+1. The two `PannerNode` become a hand-computed stereo pan with a distance gain (D.4). Nothing that is taught is lost.
+2. The pools shrink from 4 + 3 voices to 3 + 2: 10 nodes fewer, 2 of them oscillators that run all the time; at most 7
+   voices sound.
+3. The two slow modulators of the bed go (4 nodes that run all the time). The bed is then a plain steady wash.
+4. The pad goes (the `warm` layer of S4-06 and SND-S5-LOG).
+5. The far bed goes last. It sounds for about 3 s in the whole lesson, so removing it saves next to nothing, and it is
+   the only carrier in sound of "the rush comes after the double beat" (F-162).
+
+E.7 names the pad and the far bed directly after the panners; steps 2 and 3 above come first, and the sentence in E.7
+should follow this list (request to quest-render-engineer, H.5). The governor of the renderer never touches sound.
 
 ### D.7 Bytes
 
@@ -634,7 +837,8 @@ Downloaded audio in the first build: zero files, zero bytes. The engine is code:
 main bundle (an estimate; the shell's engine is under 1 kB today). Nothing is added to the precache, nothing comes
 near Workbox's 2 MiB per-file limit (R7 Q1.6), and nothing is fetched after the page has loaded (R7 Q1.3: later
 fetches are what fail on a weak network). No sample is proposed. The only cue that could not be synthesised is a
-human voice (part E); the lesson is complete without it.
+human voice (part E); the lesson is complete without it. This agrees with the budget (`audio_file_bytes 0`; nothing
+is fetched after the session has started; a recorded narration, if ever added, gets a budget row of its own).
 
 ### D.8 Notes on the shell's engine for the Phase 2 rewrite (finding; no edit made)
 
@@ -675,7 +879,9 @@ headset given to a student who reads with difficulty. Those are the cases it wou
 Rule: at most one line per step, the line that opens the step, in the exact words of its panel; plus the takeaway
 sentence of each recap after "save to log". Never narrated: answer options, "You predicted / You saw", hint texts,
 name buttons, the label strip, second pages, anything while the student aims, scans or holds a control (SCENES rule
-10: a line fades out in 150 ms at the first press or the first scan candidate). Narration never advances a step.
+10: a line fades out in 150 ms at the first press or the first scan candidate). Narration never advances a step. A
+line that a calm view cuts off is not said again when the step resumes in place (SCENES rule 4): the text is on the
+panel.
 
 Length cap per line, from the step targets of SCENES: 5 s for steps with a target of 20 s or less, 7 s for 25-35 s,
 8 s for 40 s or more, 10 s in the calm pauses. A line that cannot be spoken calmly inside its cap is fixed by
@@ -685,7 +891,7 @@ takes in spoken Mongolian is not known to the sound-designer; every line is time
 | Line | Step (target s) | Cap | Why this line |
 |---|---|---|---|
 | 1 | S0-03 (20) | 5 s | The calm view: the one control every student must know |
-| 2 | S0-04 (30) | 7 s | The task and the patient |
+| 2 | S0-04 (35), page 1 | 7 s | Who the patient is (the task of page 2 is read, not spoken) |
 | 3 | S0-05 (20) | 5 s | The first prediction question |
 | 4 | S0-06 (45), first mark only | 8 s | What the dial does |
 | 5 | S1-01 (25), first line | 7 s | "Time is stopped. Start the blood." |
@@ -694,19 +900,20 @@ takes in spoken Mongolian is not known to the sound-designer; every line is time
 | 10 | S1-09 (20), after saving | 5 s | Takeaway 1 |
 | 11 | C1-01 (60) | 10 s | The thinking prompt, for closed eyes |
 | 12 | S2-01 (25) | 7 s | "He is 15 - your age" |
-| 13 | S2-02 (15) | 5 s | The question of P2 |
-| 14-15 | S2-04 (70), page 1 and page 2 | 8 s each | The task; "Too full to move. It stays" |
+| 13 | S2-02 (20) | 5 s | The question of P2 |
+| 14-15 | S2-04 (65), page 1 and page 2 | 8 s each | The task; "Too full to move. It stays" |
 | 16 | S2-08 (20), after saving | 5 s | Takeaway 2 |
 | 17 | S3-01 (15) | 5 s | "It is a replay. Nobody is hurt in front of you" - a calm human voice is worth most here |
 | 18 | S3-02 (20) | 5 s | The question of P3 |
-| 19 | S3-06 (45), the question to the bystander | 8 s | The life message |
+| 19 | S3-06 (50), part 3: the question to the bystander | 8 s | The life message |
 | 20 | S3-07 (20), after saving | 5 s | Takeaway 3 |
 | 21 | C2-01 (60) | 10 s | The self-explanation prompt, for closed eyes |
 | 22 | S4-06 (30), first page | 7 s | "Blood reaches the tip again" - spoken after the pad has gone |
 | 23 | S4-08 (20), after saving | 5 s | Takeaway 4 |
 | 24 | S5-04 (25) | 7 s | "Take off the headset slowly" |
 
-24 lines, at most 161 s of voice if every line used its whole cap.
+24 lines, at most 161 s of voice if every line used its whole cap (the step targets are those of SCENES revision
+09930f1; the four that changed stay inside their cap bands).
 
 ### E.2 File budget
 
@@ -718,7 +925,7 @@ takes in spoken Mongolian is not known to the sound-designer; every line is time
 - Files: one per scene (six), each with an offset table in code, not one per line: every file is one more request
   that can fail on a weak network and one more entry the precache must hold (R7 Q1.3, Q6).
 - Memory: decoded sound is uncompressed, 192 kB per second of mono at 48 kHz. All 161 s at once would be about 31 MB;
-  so one scene's file is decoded at the scene boundary (behind the fade or the shutters) and the previous one is
+  so one scene's file is decoded at the scene boundary (behind the fade or the opaque glass) and the previous one is
   released: about 6 MB at a time. Hypothesis until measured on the headset.
 - Licence row before any file is added (AGENTS.md): the speaker's name or role, the date, written permission to
   distribute the recording with the lesson (a parent's as well if the speaker is a minor), recorded by the team. A
@@ -752,20 +959,20 @@ log (QA-SND-3).
 | Cue class | Cues | Twin that is seen | Twin that is felt |
 |---|---|---|---|
 | Room tone | SND-AMB-ROOM | none needed: it carries no information | - |
-| Heartbeat | SND-HRT-BEAT | The needle of the heartbeat gauge and its tag (A.3) | none (H.2, SQ-17) |
-| Flow bed and its states | SND-BED-NEAR, SND-BED-FAR, SND-S3-OCCLUDE, SND-S4-RETURN | The cockpit flow gauge; the cells or the still haze; the channel gauge of the map; the artery filling on the X-ray screen | - |
-| Time modes | SND-TIME-STOP, SND-TIME-START, SND-TIME-SLOW, SND-LAPSE | The dial mark; the time line of the label strip; cells hanging, streaking, drifting; the age or stage shown on the dial | - |
+| Heartbeat | SND-HRT-BEAT | The beating needle of the patient monitor (`Cockpit_Monitor`); it is still whenever the sound is silent (A.3) | none (H.2, SQ-17) |
+| Flow bed and its states | SND-BED-NEAR, SND-BED-FAR, SND-S3-OCCLUDE, SND-S4-RETURN | The flow bar of the patient monitor (it swells after each beat in the real-speed seconds of S1-01, falls to zero in S3-05, rises in S4-06); the cells or the still haze; the streaks on the small screen; the channel bar of the map; the artery filling on the X-ray screen | - |
+| Time modes | SND-TIME-STOP, SND-TIME-START, SND-TIME-SLOW, SND-LAPSE | The dial mark; the time field of the label strip; cells hanging, streaks on the small screen, cells drifting; the still needle; the age or stage shown on the dial | - |
 | Dials | SND-DIAL-DETENT, SND-MAG-STEP | The dial pointer on its mark; the fade and the new view; the scale bar | Haptic tick on the press |
-| Scanner | SND-SCAN-AIM, SND-SCAN-LOCK, SND-SCAN-ID, SND-SCAN-STAIN | The outline on the candidate; the still copy on the scan plate; the name and the feature text; the stain label | Haptic tick on lock |
-| Scene 1 | SND-S1-PLATELETS, SND-S1-DENSITY, SND-S1-TRACER, SND-CELL-PASS | Outlines, tick marks and the two bars; the window filling and its label; the tracer line; the cell itself | - |
+| Scanner | SND-SCAN-AIM, SND-SCAN-LOCK, SND-SCAN-ID, SND-SCAN-STAIN | The outline on the candidate; the still copy on the scan plate; the name and the feature text; the slide card and its strip note | Haptic tick on lock |
+| Scene 1 | SND-S1-PLATELETS, SND-S1-DENSITY, SND-S1-TRACER, SND-CELL-PASS | Outlines, tick marks and the two bars; the window filling while the button is held, and its caption; the tracer line; the cell itself | - |
 | Scene 2 | SND-S2-ADHERE, SND-S2-ENTER, SND-S2-ENGULF, SND-S2-STUCK | The stuck cell with its outline; the cut-away view; the droplet vanishing while the cell grows and yellows, each swallow a longer animation; the cell that does not move, and page 2 | Haptic tick per swallow (proposal) |
-| Scene 3 | SND-S3-CUE, SND-S3-CRACK, SND-S3-PLATELET, SND-S3-FIBRIN, SND-S3-CLOCK, SND-S3-CALL | The cap outlined for 2 s; the tear; platelets staying and changing shape; the threads; the diagram region greying mark by mark; the pressed call button and the panel line | Haptic tick on the call |
-| Scene 4 | SND-S4-WIRE, SND-S4-SLIDEBACK, SND-S4-CONTACT, SND-S4-INFLATE, SND-S4-DEFLATE, SND-S4-STENT, SND-S4-WITHDRAW | The wire tip moving on the route; the wire sliding back and the line that names the branch; the needle of the pressure gauge, its band and a 3 s progress ring; the mesh opening against the wall | A steady light haptic while a hold control is held (proposal) |
+| Scene 3 | SND-S3-CUE, SND-S3-CRACK, SND-S3-PLATELET, SND-S3-FIBRIN, SND-S3-CLOCK, SND-S3-CALL | The cap outlined for 2 s; the tear; platelets staying and changing shape; the threads; the region of the heart diagram hatched step by step; the pressed call button and the panel line | Haptic tick on the call |
+| Scene 4 | SND-S4-WIRE, SND-S4-SLIDEBACK, SND-S4-CONTACT, SND-S4-INFLATE, SND-S4-DEFLATE, SND-S4-STENT, SND-S4-WITHDRAW | The wire tip moving on the route; the wire sliding back and the line that names the branch; the needle of the pressure gauge, its band and the three drawn ticks; the mesh opening against the wall | A steady light haptic while a hold control is held (proposal) |
 | Predictions and log | SND-PRED-COMMIT, SND-PRED-REVEAL, SND-LOG-SAVE, SND-S5-ORDER, SND-S5-LOG, SND-S5-FINISH | The chosen option locked; the two lines side by side; the log line appearing; the card's place number; the log page; the finish panel | Haptic tick on the press |
-| Interface | SND-UI-HOVER, SND-UI-PRESS, SND-UI-DONE, SND-UI-RETRY, SND-UI-SKIP, SND-UI-MENU, SND-UI-PAGE, SND-UI-TOGGLE, SND-UI-REVEAL | Outline on hover; pressed state; the next panel; the feature text after a wrong choice; the switch position; the lock on the heredity card | Haptic tick on hover and press (RU-12) |
-| Hints | SND-UI-HINT1, SND-UI-HINT2 | The hint text; the outlined, pulsing target; the search arrow | - |
-| Calm view and pauses | SND-CALM-IN, SND-CALM-OUT, SND-CALM-READY | The shutters; the still panel; the "continue" button | A short haptic pulse with SND-CALM-READY (proposal: the student may have the eyes closed) |
-| System | SND-SYS-START, SND-SYS-28MIN, SND-SYS-30MIN, SND-SYS-OFF, SND-SYS-RESUME | The launch panel; the "last scene" notice; the "take off your headset" panel; the "welcome back" panel | - |
+| Interface | SND-UI-HOVER, SND-UI-PRESS, SND-UI-DONE, SND-UI-RETRY, SND-UI-SKIP, SND-UI-MENU, SND-UI-PAGE, SND-UI-TOGGLE, SND-UI-REVEAL | Outline on hover; pressed state; the armed state of "Skip step"; the open menu; the next panel; the feature text after a wrong choice; the switch position; the lock on the heredity card | Haptic tick on hover and press (RU-12) |
+| Hints | SND-UI-HINT1, SND-UI-HINT2 | The hint line, or the answers pulsing once; the outlined, pulsing target; the search arrow. Hint 3 is seen only: "Skip step" outlined once | - |
+| Calm view and pauses | SND-CALM-IN, SND-CALM-OUT, SND-CALM-READY | The glass turning opaque by a fade; the still panel; the still needle; the "continue" button | A short haptic pulse with SND-CALM-READY (adopted by SCENES C1-01: the student may have the eyes closed) |
+| System | SND-SYS-START, SND-SYS-28MIN, SND-SYS-30MIN, SND-SYS-OFF, SND-SYS-RESUME | The launch panel; the wrap-up notice; the "take off your headset slowly" panel; the "welcome back" panel | - |
 | Narration | SND-VO-LINE | The panel text, identical (E.3) | - |
 
 Two cues give something the picture cannot, and neither is needed to finish: the direction of SND-UI-HINT2 (the target
@@ -775,9 +982,10 @@ controller pulses).
 ### F.2 Students who hear little, with one ear, or nothing
 
 - The whole lesson is available with the sound off; nothing in the log shows that it was.
-- The heartbeat honesty statement does not depend on sound: with the sound off it is the gauge and its tag.
-- The three designed silences are shown as well as heard: frozen needle and hanging cells; the flow gauge at zero and
-  the "blocked" panel; the finish panel.
+- The heartbeat honesty statement does not depend on sound: with the sound off, or with "monitor only", it is the
+  beating needle and the slow-motion caption of S1-01.
+- The three designed silences are shown as well as heard: the still needle and the hanging cells; the flow bar at
+  zero under a needle that goes on beating, and the caption "The channel is blocked"; the finish panel.
 - One ear: no cue needs left-right hearing (every direction is also outlined or pointed at), and the mix survives
   summing to mono (C.3).
 - Hearing aids together with the open-ear speakers of the headset: not examined by any report read; the teacher
@@ -785,8 +993,9 @@ controller pulses).
 
 ### F.3 Students who are sensitive to sound, or to this sound
 
-- "Quiet" and "off" are in the menu; "heartbeat: gauge only" removes the one continuous body sound (C.8). A student
-  with a sick relative may not want a heartbeat in the ears for twenty minutes; no reason is asked.
+- "Quiet" and "off" are in the menu; "heartbeat: monitor only" removes the one continuous body sound (C.8). A student
+  with a sick relative may not want a heartbeat in the ears for twenty minutes; no reason is asked. The calm view has
+  no heartbeat at all (G-28): a break from it is one press away in every step.
 - Nothing is sudden (C.2); the calm view is quieter than any scene (C.9); Scene 3 as a diagram (S3-91) has no crack,
   platelet, thread or blockage sound at all.
 
@@ -809,10 +1018,16 @@ the last column is what the presenter says at that moment.
 | # | Seconds | Step | What the juror hears | Why it stays in the memory | The presenter's line for the room |
 |---|---|---|---|---|---|
 | 1 | about 40-45 | S0-06, last dial step | With each of the four presses the room and the patient's heartbeat have sounded more muffled. At the last press everything stops: silence, cells hanging still | The juror's own hand took them from a heart on a console to cell scale, and the sound said "inside" and then "time is stopped" without a single whoosh | "No flight, no zoom sound: four presses, and now time is stopped." |
-| 2 | about 48-58 | S1-01, "real speed" then "slow motion" | The juror starts the blood: a double beat and, after it, the rush, three or four times. Then the rush sinks and stretches into a steady low wash, while the heartbeat does not slow at all - it shrinks onto the gauge on the console | The lesson's honesty about time, made audible: the flow is slowed, the heart is not | "The heartbeat stays at real speed, on that gauge. The cells are slowed; one beat would take `[FACT: FN-05]` here." |
+| 2 | about 48-58 | S1-01, "real speed" then "slow motion" | The juror starts the blood: a double beat and, after it, the rush, three or four times. Then the rush sinks and stretches into a steady low wash, while the heartbeat does not slow at all - it goes back to the monitor on the cockpit, where its needle beats | The lesson's honesty about time, made audible: the flow is slowed, the heart is not | "The heartbeat stays at real speed, on that monitor. The cells are slowed; one beat would take `[FACT: FN-05]` here." |
 | 3 | about 135-155 | S2-04, the white-cell task | Three swallows, each lower and slower than the one before; then the cell tries to leave, the tone rises a little and sinks back | The "aha" of the lesson is felt in the hand and heard: doing the helpful thing is what builds the deposit | "Each droplet makes the cell heavier - listen. It cannot leave." |
-| 4 | about 200-230 | S3-05 into S3-06 | The flow wash gets thin and far, and is gone. Three seconds with nothing but the same quiet heartbeat. Then the juror makes the call: two soft rising notes, the one warm sound of the scene | A heart attack without an alarm, a scream or a drone: the absence is the event, and the relief is tied to the right action | "No alarm. The blood has stopped; the heart still beats. What helps is the call." |
-| 5 | about 265-280 | S4-06, "contrast" | Over three seconds the flow comes back at the model in front of the juror, a little warmer than before; the heartbeat is a little clearer, at exactly the same rate | The juror's own hands ended the silence that began at moment 4 | "That is the flow coming back - and the next panel is honest about the scar." |
+| 4 | about 200-230 | S3-05 into S3-06 | The flow wash gets thin and far, and is gone. Three seconds with nothing but the same quiet heartbeat. Then the juror makes the call: two soft rising notes, the one warm sound of the scene | A heart attack without an alarm, a scream or a drone: the absence is the event, and the relief is tied to the right action | "No alarm. The blood has stopped; his heart keeps beating. What helps is the call." |
+| 5 | about 265-280 | S4-06, "contrast" | Over three seconds the flow comes back at the model in front of the juror, a little warmer than before; the heartbeat is a little clearer, at exactly the same rate (sound design: the presenter says nothing about it) | The juror's own hands ended the silence that began at moment 4 | "That is the flow coming back - and the next panel is honest about the scar." |
+
+Rules for the presenter's lines (FACTS rulings): moment 2 may add the approved sentence "In this artery the rush comes
+after the double beat, while the heart relaxes" (F-162; never without "in this artery"). Moment 4 speaks about the
+invented patient ("his heart keeps beating"); if the presenter generalises, the sentence is "During a heart attack the
+heart usually keeps beating" - with "usually" (F-164). In moment 5 the clearer heartbeat is not described as a change
+in the heart (F-164, ruling 5). In moment 1 the heartbeat comes from the monitor, not from the heart model.
 
 After moment 5 the medic's log opens with the closing pad (SND-S5-LOG, about second 285) and the sound fades out
 before the headset comes off. What the juror never hears in five minutes: music, an alarm, a voice, a sound louder
@@ -825,24 +1040,24 @@ than the first heartbeat.
 All unverified until a result arrives. "Needs" = what must exist first. Nearly all need the Phase 2 sound engine and
 three dev-only switches, inert without their URL parameter: a sound board (`?soundboard=1`: a panel that plays any cue
 or state by ray), `?hrtf=1`, and a stress mode (`?audiostress=1`); and four audio lines in the `?xrinfo=1` read-out
-(context state, sample rate, `baseLatency`, `outputLatency`). Only the click of the existing DC-004 can be heard today.
+(context state, sample rate, `baseLatency`, `outputLatency`) with `audioGraphMs` in its `boot` block (PERF_BUDGET E.7). Only the click of the existing DC-004 can be heard today.
 
 | Id | Setup | What to do | What to listen or look for; pass | Report back | Needs |
 |---|---|---|---|---|---|
 | DC-SND-01 | `?xrinfo=1`, volume at half | Enter VR | Two soft rising notes within about a second of entering? Read the four audio lines. Pass: heard; state "running" | yes / no; the four values | engine; read-out lines |
-| DC-SND-02 | `?soundboard=1` | Play heartbeat variants A (tone only), B (with octave partial), C (B with more skin) at a low, a middle and a high volume step. Play the room tone and the bed alone | Which variant is heard as two soft thumps? Any rattle or buzz of the speakers? Are room tone and bed audible at all at the middle step? Pass: one variant reads as a double beat without rattle | variant per volume step; rattle yes / no | sound board |
+| DC-SND-02 | `?soundboard=1` | Play heartbeat variants A (tone only), B (with octave partial), C (B with more skin) at a low, a middle and a high volume step. Play the room tone and the bed alone | Which variant is heard as two soft thumps? Any rattle or buzz of the speakers? Are room tone and bed audible at all at the middle step? Pass: one variant reads as a double beat without rattle, and the room tone is audible at the middle step (it is all that sounds in a calm state). If the physician reviewer listens: is the double beat acceptable as a stand-in (the unlock of F-163)? | variant per volume step; rattle yes / no | sound board |
 | DC-SND-03 (runs DC-R4-11) | Scene 1 at the "real speed" mark, or the sound board state "loudest" | A second person speaks normally from 2 m while you wear the headset. Find the highest volume step at which every word is understood; count the presses from silent | Pass: at that step the bed and the heartbeat are still clearly heard by the wearer. The number goes into the teacher guide | the number of presses; bed and heartbeat audible yes / no | engine |
 | DC-SND-04 | The volume step of DC-SND-03; headset on a desk with the sound kept on by the sound board | Listen at 0.5 m, 1 m and 2 m. With two headsets: both playing, side by side | Which of bed, heartbeat, hover tick, SND-UI-RETRY, SND-UI-DONE can be heard? Pass: at 1 m bed and heartbeat are not heard; at 0.5 m the retry cue cannot be told from the press cue | a line per distance | sound board |
-| DC-SND-05 | Scene 1 state on the sound board; once plain, once with `?hrtf=1`; `?fps=1` | Close your eyes and point at the heartbeat. Turn the head quickly left and right. Play hint pulse 2 from three places and point at each | Do you point at the gauge? Any zipper or crackle while turning? Any pause at the first sound with `?hrtf=1`? | per mode: pointing right yes / no; noise yes / no; the fps lines | sound board; switch |
-| DC-SND-06 | `?fps=1`, a busy scene | Three runs of one minute: sound off; sound on; `?audiostress=1` | Pass: average frame time changes by less than 0.2 ms, the worst frame is no worse, no crackle | the three fps lines per run; crackle yes / no | engine; a busy scene |
-| DC-SND-07 | Any panel with a button; `?xrinfo=1` | Press a button ten times. Then watch the heartbeat gauge | Does the click come with the vibration or after it? Do needle and thump agree? | with / after; agree yes / no; `outputLatency` | engine; gauge |
+| DC-SND-05 | Scene 1 state on the sound board; once plain, once with `?hrtf=1`; `?fps=1` | Close your eyes and point at the heartbeat. Turn the head quickly left and right. Play hint pulse 2 from three places and point at each | Do you point at the monitor? Any zipper or crackle while turning? Any pause at the first sound with `?hrtf=1`? | per mode: pointing right yes / no; noise yes / no; the fps lines | sound board; switch |
+| DC-SND-06 | `?fps=1`, a busy scene | Three runs of one minute: sound off; sound on; `?audiostress=1` | Pass line of PERF_BUDGET E.7 (condition 6): the sound-on run holds the rate (its B.2) whenever the sound-off run does, its `p95Ms` is at most 0.2 ms above that of the sound-off run, and its `missed / frames` is not higher by more than 0.002. The stress run is reported, with no pass line. In all three: no crackle | the three `fps` reports; crackle yes / no | engine; a busy scene |
+| DC-SND-07 | Any panel with a button; `?xrinfo=1` | Press a button ten times. Then watch the needle of the patient monitor | Does the click come with the vibration or after it? Do needle and thump agree, and does the needle move smoothly (the extrapolated phase of D.3)? | with / after; agree yes / no; `outputLatency` | engine; monitor |
 | DC-SND-08 (extends R7-DC-14) | In a scene with bed and heartbeat | Take the headset off for 10 s, then for 60 s; hold the speaker to your ear | Does the sound stop within about a second each time? Back on: quiet until "continue", then a fade-in with no burst? | seconds until silent; burst yes / no | engine |
 | DC-SND-09 | In a scene | Press the Meta button (menu over the scene), wait 5 s, close it | Does the sound drop to the calm level and return within a second? | yes / no | engine |
-| DC-SND-10 | The five moments of part G, then the whole lesson in the pilot (with DC-R4-09) | Owner first, then the pilot students, without being told what to expect. Afterwards ask: "Was any sound unpleasant or frightening? Did you notice when the flow sound stopped?" | Any flinch at SND-S3-CRACK, SND-TIME-START or SND-S4-RETURN? Does the slow-down glide of SND-TIME-SLOW feel like falling? Pass: no flinch; nobody names a frightening sound; everybody noticed the silence | notes per moment | scenes |
+| DC-SND-10 | The five moments of part G, then the whole lesson in the pilot (with DC-R4-09) | Owner first, then the pilot students, without being told what to expect. Afterwards ask: "Was any sound unpleasant or frightening? Did you notice when the flow sound stopped?" | Any flinch at SND-S3-CRACK, SND-TIME-START or SND-S4-RETURN? Does the slow-down glide of SND-TIME-SLOW feel like falling? Does the bed after S2-06 sound like a whistle or a tone (if yes: `lumen` stays 1, F-165)? Did anybody hear the heart "get stronger" after S4-06 (if yes: BACK becomes ROOM, F-164)? Pass: no flinch; nobody names a frightening sound; everybody noticed the silence | notes per moment | scenes |
 | DC-SND-11 (extends R7-DC-11) | `?fps=1`, casting to the computer | Cast with the cast's sound on, then off | Is the lesson's sound in the cast? The fps lines in both cases | yes / no; fps lines | engine; a working cast |
 | DC-SND-12 | Only if narration is recorded | Play one clip; then three headsets playing different clips in one room | Does the format decode? Can a wearer follow the own voice? Is a teacher at 2 m still understood? | yes / no each | narration |
-| DC-SND-13 | The whole lesson, 28 minutes (with DC-R4-09) | Watch the gauge in the last scene | Do needle and thump still agree? Any drop-out or crackle in 28 minutes? | yes / no; when | scenes |
-| DC-SND-14 (with DC-R4-08) | Any scene with flow | Press the calm-view control | Is it quiet within a second, with the heartbeat still faintly there? | yes / no | engine |
+| DC-SND-13 | The whole lesson, 28 minutes (with DC-R4-09), `?fps=1` | Send an `fps` report in the first scene and one in each later scene; watch the monitor in the last scene | The heat check of PERF_BUDGET E.7: the later reports must not be worse than the first by more than the budget's drift line (its G.4, line 9: `missed / frames` more than 0.01 higher, or `p95Ms` more than 0.5 ms higher). Do needle and thump still agree? Any drop-out or crackle in 28 minutes? | the `fps` reports; yes / no; when | scenes |
+| DC-SND-14 (with DC-R4-08) | A scene with flow; then S3-06 (after the blockage) | Press the calm toggle, wait 10 s, press it again | Quiet within a second: heartbeat silent, needle still, room tone still audible so that the headset does not seem switched off? On leaving: the step goes on where it was and the heartbeat fades in over about three beats, with no burst? After the blockage: does anything suggest that the patient's heart has stopped (SQ-24)? | yes / no for each | engine; monitor |
 
 Desktop checks proposed to qa-verifier (they prove numbers and counts, not how it sounds):
 
@@ -851,34 +1066,39 @@ Desktop checks proposed to qa-verifier (they prove numbers and counts, not how i
 | QA-SND-1 | Offline render of every cue and of a scripted playthrough: peak and RMS per cue and per scene against C.2; the limiter's gain reduction | Inside C.2; reduction 0 dB |
 | QA-SND-2 | Headless run including a hover before the first press: console lines that contain "AudioContext" | None |
 | QA-SND-3 | The scripted playthrough (BACKLOG H-07) with the sound "off"; every cue id of part B has a row in F.1 | Every step completes; the log is identical; no id without a twin |
-| QA-SND-4 | A dev counter of audio nodes after start-up and after a full playthrough | Equal: nothing is created per event or per frame |
+| QA-SND-4 | A dev counter of audio nodes after start-up and after a full playthrough; the highest number of parameter events scheduled in one frame; `audioGraphMs` | 88 both times: nothing is created per event or per frame. At most 64 events in a frame (PERF_BUDGET E.7, condition 1). The build is over before the first XR frame |
 
 ### H.2 Open questions, each with the default taken
 
 None is asked of the owner (D-008). Each default stands until GATE 1 or the named reviewer or check changes it.
 
-| # | Question | Default taken | Who or what settles it |
-|---|---|---|---|
-| SQ-01 | Does the heartbeat already sound in the lobby? SCENES says nothing moves in Scene 0; the working copy of FACTS lists "heartbeat sound at real rate" for Scene 0 | Yes, from S0-04 (the patient card), as a monitor at life size and real time; the gauge needle is then the one moving thing in the lobby. It makes the later honesty statement easy: the student met the beat in real time first | lesson-designer |
-| SQ-02 | Does the heart rate or rhythm change during the blockage or after reopening? | No change anywhere (`[FACT: FN-A2]`) | biomedical-content-expert |
-| SQ-03 | Spacing and character of the two heart sounds | The placeholder of B.2 until `[FACT: FN-A1]` | biomedical-content-expert |
-| SQ-04 | The heartbeat during time-lapse and replay | Off while the age dial of Scene 2 runs (gauge tag "time-lapse"); on, with its tag, during the replay of Scene 3, because SCENES S3-05 needs it | lesson-designer, biomedical-content-expert (tags) |
-| SQ-05 | A faint pulse in the far layer at slow motion | Off. It follows the decision on the visible distant-core surge (Q-14) and carries the same "symbol" tag | device DC-R4-04 |
-| SQ-06 | Should the narrowed channel be heard? | A slight narrowing of the bed that follows the channel gauge, nothing else; no murmur without `[FACT: FN-A3]`. If the reviewer finds even that an unsupported claim, `lumen` stays at 1 | biomedical-content-expert |
-| SQ-07 | Size-ordered register of SND-SCAN-ID | On; cut first if it confuses | pilot |
-| SQ-08 | SND-CELL-PASS | On, at most one per 5 s; the first cue to be cut if the scene sounds busy or heads turn | device DC-SND-10 |
-| SQ-09 | Two music-like elements (the `warm` pad of S4-06, the closing pad of S5-04) in a lesson without music | Keep both, short (8 s and 3.5 s) and quiet | owner at GATE 1 (taste) |
-| SQ-10 | HRTF or equal-power | Equal-power; HRTF only as a dev switch | device DC-SND-05, DC-SND-06 |
-| SQ-11 | Who owns the beat clock | The audio engine; the gauge and `src/sim` read its phase (D.3) | hemodynamics-sim-engineer, quest-render-engineer |
-| SQ-12 | App settings "sound: normal / quiet / off" and "heartbeat: sound / gauge only", with teacher presets | As C.8: two rows in the menu, two on the teacher summary page | lesson-designer, xr-interaction-engineer |
-| SQ-13 | Narration | None in the first build. If recorded: the 24 lines of E.1; default off for a full class | Phase 4 (Q-27) |
-| SQ-14 | Sound in desktop mode (station B laptop, presenter view) | The same engine, started by the first click, at the "quiet" preset; presenter view on a jury projector silent unless rehearsed | lesson-designer; demo rehearsal |
-| SQ-15 | A start tone as the audio check (SND-SYS-START) | Yes, once per session start | - |
-| SQ-16 | The silence hold of S3-05 delays page 2 and the hint timers by 4 s (3 s in the demo); the step target is 30 s | Keep the hold; it is the reason the step exists in sound | lesson-designer |
-| SQ-17 | A haptic heartbeat in the controller | No: a continuous vibration is tiring, and haptics are kept for the student's own actions | xr-interaction-engineer |
-| SQ-18 | One added line on the S1-01 panel at "real speed": "Listen: the rush comes after the double beat, while the heart relaxes" | Add it, if the panel budget and FN-07 / FN-A1 allow | lesson-designer, biomedical-content-expert |
-| SQ-19 | Is the heartbeat gauge the same instrument as the flow gauge? SCENES names "a needle on a cockpit gauge" for the heartbeat and "the flow gauge on the cockpit" for the flow | Two readings, side by side: a needle that beats and a flow reading that the bed follows. The design needs both twins | lesson-designer, cell-lookdev-artist |
-| SQ-20 | The slow-down glide of SND-TIME-SLOW is the one pitch glide tied to a change of the view | Keep; replace by a plain crossfade if it reads as falling | device DC-SND-10 |
+| # | Question | Default taken in the first draft | Who or what settles it | Status after the revision |
+|---|---|---|---|---|
+| SQ-01 | Does the heartbeat already sound in the lobby? | Yes, from S0-04 | lesson-designer | CLOSED - SCENES I.3: yes, from page 1 of S0-04 (S0-06 on routes without it), anchored on the monitor and not on the heart model; S0-01 to S0-03 silent. Applied: A.3, B.1, B.2 (LIFE), B.3 |
+| SQ-02 | Does the heart rate or rhythm change during the blockage or after reopening? | No change anywhere | biomedical-content-expert | CLOSED - F-164: one steady rate as a labelled simplification (Simplification 26); no faster, slower, uneven or stopping beat. Applied: B.1, B.2, B.12 |
+| SQ-03 | Spacing and character of the two heart sounds | A placeholder | biomedical-content-expert | CLOSED for the design - F-162: second sound 280 ms after the first (270-300). F-163: the character is unverifiable, the timbre stays a design choice and is described nowhere. Applied: B.2. The unlock of F-163 stays with the expert |
+| SQ-04 | The heartbeat during time-lapse and replay | Off during the age-dial runs, on during the replay, each with a gauge tag | lesson-designer, biomedical-content-expert | CLOSED - SCENES I.3: agreed, but without tags in words; the time field of the label strip names the mode. Applied: A.3, B.2, B.3. What is left is SQ-23 |
+| SQ-05 | A faint pulse in the far layer at slow motion | Off. It follows the decision on the visible distant-core surge (Q-14); its "symbol" statement can no longer be a gauge tag and needs a caption or a strip note | device DC-R4-04; lesson-designer for the place of the note | open |
+| SQ-06 | Should the narrowed channel be heard? | A slight narrowing of the bed with the channel gauge; no murmur | biomedical-content-expert | CLOSED - F-165: no murmur, whistle or hiss at any narrowing; `lumen` allowed on three conditions, else fixed at 1. Applied: B.1 (the three conditions), B.3, B.12, DC-SND-10 |
+| SQ-07 | Size-ordered register of SND-SCAN-ID | On; cut first if it confuses | pilot | open |
+| SQ-08 | SND-CELL-PASS | On, at most one per 5 s; the first cue to be cut if the scene sounds busy or heads turn | device DC-SND-10 | open |
+| SQ-09 | Two music-like elements (the `warm` pad of S4-06, the closing pad of S5-04) in a lesson without music | Keep both, short (8 s and 3.5 s) and quiet | owner at GATE 1 (taste) | open |
+| SQ-10 | HRTF or equal-power | Equal-power; HRTF only as a dev switch | device DC-SND-05, DC-SND-06 | open (PERF_BUDGET E.7: never on the student path without both results) |
+| SQ-11 | Who owns the beat clock | The audio engine; the monitor and `src/sim` read its phase (D.3) | hemodynamics-sim-engineer, quest-render-engineer | open for the simulation; accepted by PERF_BUDGET E.7 (condition 5) |
+| SQ-12 | App settings for sound and heartbeat, with presets | Two rows in the menu, two presets | lesson-designer, xr-interaction-engineer | CLOSED - SCENES I.3, F.1, F.2: yes to both; "gauge only" is called "monitor only"; presets `sound` and `beat`; "New student" returns them to the presets. Applied: C.8 |
+| SQ-13 | Narration | None in the first build. If recorded: the 24 lines of E.1; default off for a full class | Phase 4 (Q-27) | open |
+| SQ-14 | Sound in desktop mode (station B laptop, presenter view) | The same engine, started by the first click, at the "quiet" preset; presenter view on a jury projector silent unless rehearsed | lesson-designer; demo rehearsal | open |
+| SQ-15 | A start tone as the audio check (SND-SYS-START) | Yes, once per session start | - | open (nobody has objected) |
+| SQ-16 | The quiet of S3-05 delays the next page and the hint timers by 4 s (3 s in the demo) | Keep it | lesson-designer | CLOSED - SCENES I.3: kept; "next" is dimmed until it has passed, the hint timers wait, the step target stays 30 s. Applied: B.3, B.8 |
+| SQ-17 | A haptic heartbeat in the controller | No: a continuous vibration is tiring, and haptics are kept for the student's own actions | xr-interaction-engineer | open |
+| SQ-18 | A line "Listen: the rush comes after the double beat" on the real-speed caption of S1-01 | Add it | lesson-designer, biomedical-content-expert | CLOSED - SCENES I.3: no. The flow bar of the monitor shows it and the teacher guide says it, with "in this artery" (F-162). Applied: A.3, B.1 (SND-BED-FAR) |
+| SQ-19 | Is the heartbeat gauge the same instrument as the flow gauge? | Two readings side by side | lesson-designer, cell-lookdev-artist | CLOSED - SCENES I.3: one instrument, the patient monitor `Cockpit_Monitor`, with a beating needle and a flow bar. Applied throughout. Its fixed place is G-21 (see SQ-22) |
+| SQ-20 | The slow-down glide of SND-TIME-SLOW is the one pitch glide tied to a change of the view | Keep; replace by a plain crossfade if it reads as falling | device DC-SND-10 | open |
+| SQ-21 | NEW. The heartbeat in the diagram version S3-91 and under the open menu. SCENES calls S3-91 "calm state throughout", but rule 4 and G-28 name only the calm view and the two pauses | Both are calm states for the sound: heartbeat silent, needle still; the heartbeat enters at S3-06 | lesson-designer | open |
+| SQ-22 | NEW. If the fallback of G-21 is taken (the monitor only in S0-04, S0-06, S1-01, S3-05 and S4-06), the heartbeat has no twin in every other step | By the rule of part F the heartbeat would then sound only in those five steps, and the thread of the lesson would be gone. A sound reason to keep the monitor at its fixed place. Second-best: a small beating mark that stays on the cockpit when the monitor is away | xr-interaction-engineer with lesson-designer (G-21) | open |
+| SQ-23 | NEW. FACTS Simplification 26 and ruling 3 of F-164 name a gauge tag "Heartbeat: real speed"; SCENES I.3 rules that instruments carry no words | No words on the monitor. "Real speed" is said by the slow-motion caption of S1-01, "the lesson keeps one steady beat" by the teacher guide; a line on the simplification pages of S5-04 if the expert asks for one | biomedical-content-expert with lesson-designer; the main session, because two files disagree | open |
+| SQ-24 | NEW. After the blockage (a calm view between S3-05 and S4-05, the pause C2-01, the diagram S3-91) a silent heartbeat and a still needle can be read as "his heart has stopped" | G-28 is kept. The pause is made unmistakable: the settle of SND-CALM-IN, the heartbeat fading with the picture, and a monitor drawn as paused, not as a live monitor with a flat needle (C.9) | lesson-designer, cell-lookdev-artist, xr-interaction-engineer; device DC-SND-14; pilot | open |
+| SQ-25 | NEW. What sounds between the end of the 3 s of streaks in S1-01 and the dial step to "slow motion", if the student waits | Heartbeat and far layer keep their rhythm 6 dB lower; the flow bar goes on swelling after each beat; the small screen holds its still picture | lesson-designer (does the monitor go on beating there?); device DC-SND-10 | open |
 
 ### H.3 Fact needs
 
@@ -886,32 +1106,35 @@ From SCENES part H.4, used by a sound:
 
 | Need | Used for |
 |---|---|
-| FN-45 heart rate used for sound and gauge | The rate of SND-HRT-BEAT and of the beat clock; the only tempo in the lesson |
-| FN-07 left coronary flow comes mainly while the heart relaxes | Where the swell of SND-BED-FAR sits in the beat; the S1-01 line; the gauge label |
+| FN-45 heart rate used for sound and monitor (F-040) | The rate of SND-HRT-BEAT and of the beat clock; the only tempo in the lesson |
+| FN-07 left coronary flow comes mainly while the heart relaxes (F-045) | Where the swell of SND-BED-FAR and of the flow bar sits in the beat; the teacher-guide sentence of F-162 |
 | FN-05 slow-motion factor and what one heartbeat lasts at it | The honesty notes of A.3 |
 | FN-06 real flow speed | The panel at "real speed" that SND-TIME-START accompanies |
 | FN-25 time-lapse factor | The label that stands for what SND-LAPSE does not say |
-| FN-03, FN-11, FN-12 sizes of the three cells | Only their order, for the register of SND-SCAN-ID |
+| FN-03, FN-11, FN-12 sizes of red cell, platelet and white cell | Only their order, for the register of SND-SCAN-ID |
 | FN-08 thinning and sight distance | SND-S1-DENSITY |
 | FN-14 near-wall distribution | The decision NOT to put the wall excess into SND-S1-PLATELETS |
 | FN-19 white cells stick over the lesion only | SND-S2-ADHERE never sounds in Scene 1 |
 | FN-27 where and how the cap tears | The character of SND-S3-CRACK; no sound for erosion |
 | FN-28 platelet capture and its time scale | SND-S3-PLATELET (slow-motion events) |
 | FN-29, FN-30, FN-31 fibrin, trapped red cells, real time spans | SND-S3-FIBRIN, SND-S3-OCCLUDE, SND-LAPSE (replay preset) |
-| FN-33 muscle injury timeline | At which clock marks SND-S3-CLOCK starts to change; "the heart goes on beating" |
+| FN-33 muscle injury timeline | At which clock marks SND-S3-CLOCK starts to change |
 | FN-35 emergency number | SND-S3-CALL imitates no tone or digit of it |
 | FN-39 balloon pressure, real inflation time | SND-S4-INFLATE follows the gauge; the real time is on the label, not in the sound |
 | FN-40 the stent | SND-S4-STENT |
 | FN-41, FN-42 goal of treatment; what it does not do | SND-S4-RETURN is relief without a fanfare |
 
-New needs raised by the sound design (proposed for SCENES H.4; not numbered there yet):
+Needs raised by the sound design. They were FN-A1 to FN-A4 in the first draft; SCENES H.4 numbers them FN-47 to FN-50
+and FACTS answers them. Status of all five rows in FACTS: the expert's own research, no second check, human review
+pending; the refute check R10 was unfinished when this was written. If R10 changes a row, what follows here is the
+280 ms of B.2 or a sentence of A.3, nothing else.
 
-| Need | What FACTS must supply | Default until then |
-|---|---|---|
-| FN-A1 | The two heart sounds: where each falls in the beat at the rate of FN-45, and which is longer, lower or louder | Designer's placeholder in B.2; no student-facing statement |
-| FN-A2 | Whether the patient's heart rate or rhythm changes during the blockage and after the artery is reopened; and whether "the heart goes on beating while the artery is blocked" may be said to students | Unchanged rate; the sentence appears only in the teacher guide draft and waits for review |
-| FN-A3 | Whether blood flowing through the narrowed channel of this artery makes a sound (a murmur), and from what degree of narrowing | No such sound |
-| FN-A4 | The sentence "nobody can hear blood from inside an artery; the sounds are designed", and the name of any real instrument that makes flow audible, if the teacher guide mentions one | The guide says only "the sounds are synthesised, not recorded" |
+| Need | FACTS rows | Ruling, as applied here | Applied in |
+|---|---|---|---|
+| FN-47 (was FN-A1): the two heart sounds, where each falls in the beat, and their character | F-162 (confirmed), F-163 (unverifiable) | First sound at 0 ms, second at 280 ms (270-300), then nothing to the end of the beat (857 ms at the rate of F-040); the rush of this artery comes after the second sound. Which sound is longer, lower or louder: not known, so the timbre is a design choice and nothing is said about it. "The sound of the blood" and "the sound of the heart muscle" are not allowed | B.2; SND-BED-FAR; A.3; D.3 |
+| FN-48 (was FN-A2): rate and rhythm during the blockage and after reopening; "the heart goes on beating" | F-164 (confirmed) | One steady rate throughout, as a labelled simplification (Simplification 26). "During a heart attack the heart usually keeps beating" may be said, with "usually"; "his heart keeps beating" about the invented patient needs none. Never: "always keeps beating", "the heart stops" as a description of a heart attack, a rate called "unchanged". State BACK is sound design and is described nowhere | B.1, B.2, B.8 (SND-S3-OCCLUDE), B.12, A.3, part G |
+| FN-49 (was FN-A3): does the narrowed channel make a sound | F-165 (confirmed) | No murmur, whistle or hiss at any degree of narrowing. `lumen` only on three conditions: a gauge made audible; noise-like, no tone; no text says or implies that the narrowing is heard. Otherwise `lumen` = 1 | B.1 (the three conditions), B.3 (S2-05, S2-06), B.12, DC-SND-10 |
+| FN-50 (was FN-A4): the honesty sentence for sound | F-166 (confirmed) | "No one can listen from inside an artery. Every sound here is made by the computer; none was recorded in a body." Never "nobody can hear blood" without "from inside an artery"; "no such recording exists" is not claimed. The guide may name stethoscope, blood-pressure cuff and ultrasound (Doppler) (Simplification 27) | A.2 rule 5, A.3 |
 
 ### H.4 Sources and licences
 
@@ -926,17 +1149,26 @@ No audio file is downloaded, bundled or proposed.
 
 ### H.5 What this document asks of other owners (no edit was made to their files)
 
-- lesson-designer: the notes of A.3 (gauge tags, the label-strip line, the S1-01 line, the line on the "what we
-  simplified" card) into the SCRIPT pipeline; SQ-01, SQ-04, SQ-12, SQ-16, SQ-18, SQ-19; the same press cue for both
-  choices of S3-01.
-- biomedical-content-expert: FN-A1 to FN-A4; the review of every "teaches or signals" sentence in part B, since those
-  are what a student is meant to understand from a sound.
-- hemodynamics-sim-engineer: the beat clock (D.3, SQ-11); the flow-gauge value as the `flow` parameter; the waveform
-  shape for SND-BED-FAR.
-- xr-interaction-engineer: the visibility events and the frame watchdog (D.5); haptic twins proposed in F.1; SQ-17.
-- quest-render-engineer: the "audio voices" row of `PERF_BUDGET.md` (D.6); four audio lines in the `?xrinfo=1`
-  read-out; the three dev switches of H.1.
-- qa-verifier: QA-SND-1 to QA-SND-4.
-- main session: queue DC-SND-01 to DC-SND-14 in `DEVICE_CHECKS.md` when their prerequisites exist.
+- lesson-designer: the rulings of SCENES I.3 on SQ-01, SQ-04, SQ-12, SQ-16, SQ-18 and SQ-19 are applied; G-28 is
+  confirmed from the sound side (C.9). Still asked: SQ-21 (S3-91 and the open menu as calm states), SQ-22 (the monitor
+  at its fixed place), SQ-24 (a pause that cannot be read as "his heart has stopped"), SQ-25 (the seconds after the
+  streaks in S1-01), SQ-05 (where the "symbol" note of the far surge would stand). One change made here without being
+  asked: in S2-07 the heartbeat stays on during the 5 s redraw of the map (B.3).
+- biomedical-content-expert: F-162 to F-166 are applied as listed in the expert's note. Still asked: SQ-23 (the label
+  of Simplification 26, now that no instrument carries words); the five designer's sentences of the teacher-guide
+  paragraph in A.3; the review of every "teaches or signals" sentence in part B, since those are what a student is
+  meant to understand from a sound.
+- hemodynamics-sim-engineer: the beat clock (D.3, SQ-11); the flow-bar value as the `flow` parameter; the waveform
+  shape for SND-BED-FAR, whose swell starts about 350 ms into the beat, after the second sound at 280 ms (F-162).
+- xr-interaction-engineer: G-28 confirmed, with the two conditions and the reservation of C.9; SQ-22; the visibility
+  events and the frame watchdog (D.5); the haptic twins proposed in F.1; SQ-17.
+- cell-lookdev-artist: the monitor's paused look (SQ-24): needle and flow bar at rest together, dimmed, the same in a
+  time-lapse run, when time is stopped and in a calm state; the swell of the flow bar after each beat at real speed.
+- quest-render-engineer: the six conditions of PERF_BUDGET E.7 are taken (D.6). Still asked: the order of cuts in E.7
+  to follow D.6; `audioGraphMs` and four audio lines (context state, sample rate, `baseLatency`, `outputLatency`) in
+  the read-out; the three dev switches of H.1.
+- qa-verifier: QA-SND-1 to QA-SND-4; the heap-growth check of `tools/perf.sh` with the sound playing.
+- main session: `DEVICE_CHECKS.md` queues DC-SND-01 to DC-SND-14 by pointing at H.1, where the text of DC-SND-02, 05,
+  06, 07, 10, 13 and 14 has changed; SQ-23 needs FACTS (Simplification 26) or SCENES (I.3) to change.
 
 End of document.

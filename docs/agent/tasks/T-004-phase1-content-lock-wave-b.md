@@ -75,6 +75,18 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
 
 ## Notes for the next agent
 
+- Cross-document points still open after the Wave C revisions (settle in the consistency pass before GATE 1; each names
+  the two documents that disagree):
+  - SOUND_LIST SQ-23: FACTS (F-164 ruling 3, Simplification 26) names an on-screen gauge tag "Heartbeat: real speed";
+    SCENES I.3 rules that instruments carry no words. One of the two changes (expert + lesson-designer).
+  - SOUND_LIST SQ-24: a silent heartbeat over a still needle in a calm state AFTER the blockage can read as "his heart has
+    stopped" (F-164 forbids that picture): the monitor must be drawn as paused (lesson-designer, artist, UI_RULES).
+  - SOUND_LIST SQ-21 / SQ-22: are S3-91 and the open menu calm states for the heartbeat; the monitor must stay a fixed
+    instrument (UI_RULES conflict UI-46 / SCENES G-21) or the heartbeat has no visible twin.
+  - PERF_BUDGET E.7 cut order versus SOUND_LIST D.6 (pools and modulators first, the far bed last).
+  - Eye height above the wall: S1 1.2 m, ART_BIBLE about 1.6-1.85 m, UI_RULES design eye 1.20 m (changes the label N).
+  - Render review finding 2 still quotes 340 platelets; superseded by the science review (272).
+
 - Ministry of Health guideline «Зүрхний шигдээсийн оношилгоо, эмчилгээний заавар» (reported: order А/238, 2025-06-12):
   https://moh.gov.mn/uploads/files/34417ee9f0cca3469e215dcf97b0972068c40464.pdf - a scanned PDF without a text layer.
   This Mac has no poppler; pages were rendered with the built-in PDFKit through `osascript -l JavaScript` (PDFDocument ->
