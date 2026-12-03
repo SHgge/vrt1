@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-03 13:44 +0800 | HEAD at update: c2d4d50 (+ this commit) | Branch: dev
+Updated: 2026-12-03 13:48 +0800 | HEAD at update: f89ccee (+ this commit) | Branch: dev
 
 ## Now
 
@@ -9,7 +9,9 @@ Active tasks (docs/agent/tasks/): T-003-device-readout-tools.md (dev-only ?xrinf
 T-004-phase1-content-lock-wave-b.md (Wave B: FACTS first, then the other documents).
 Research reports docs/research/R1..R7: all FACT-CHECKED. Defaults for the decisions they raise: BACKLOG Q-08..Q-46 (D-009).
 Delegated/background (no agent running + file half done = relaunch and tell it to CONTINUE the file):
-- biomedical-content-expert on T-004 step 1: writes docs/content/FACTS.md from R1 + R2 (only that file).
+- hemodynamics-sim-engineer on T-004 step 7b: docs/research/S1-kinematic-flow-model.md (new; only that file).
+- realism-researcher (REFUTE) on the FACTS rows the expert researched itself (groups F, G, F-070..075, F-158..161)
+  and on the emergency number (103 versus a reported move to 112) -> docs/research/R9-facts-refute-check.md.
 - realism-researcher: reads the Ministry of Health heart-attack guideline (110 scanned pages, rendered to
   <session scratchpad>/moh-pages/p001..p110.jpg; source URL in T-004 notes) -> docs/research/R8-moh-guideline-terms.md.
 - xr-interaction-engineer on T-004 step 4: docs/agent/UI_RULES.md from R4 + SCENES (only that file).
@@ -26,11 +28,11 @@ Delegated/background (no agent running + file half done = relaunch and tell it t
 
 ## Next (ordered)
 
-1. SCENES.md (c0d6661) and GLOSSARY.md (d84ecc9, 156 terms, 32 provisional) are DONE. SCRIPT.md (T-004 step 2b) starts
-   when FACTS and R8 are back (R8 may settle the five provisional words: update GLOSSARY first). Open conflict: slow-motion factor near the seat (R2 about 1,000x, R4 comfort
-   rules about 3,200x or slower) - provisional 5,000x, steady flow, settled on the headset (DC-R4-01).
-2. When FACTS.md is back: read it, commit, launch the sim note S1 (step 7b) and SCRIPT (2b, with GLOSSARY); then
-   PERF_BUDGET per-scene allocations (step 6) once ART_BIBLE is back.
+1. DONE: SCENES.md (c0d6661), GLOSSARY.md (d84ecc9, 32 provisional terms), FACTS.md (f89ccee: 161 rows, 130 confirmed,
+   8 disputed, 23 unverifiable; emergency number F-138 is a placeholder). Slow-motion factor near the seat: provisional
+   5,000x, steady flow (F-151), settled on the headset (DC-R4-01).
+2. When R8 and R9 are back: biomedical-content-expert applies them to GLOSSARY and FACTS, then writes SCRIPT.md (step 2b).
+   When ART_BIBLE is back: PERF_BUDGET per-scene allocations (step 6, quest-render-engineer).
 3. When the T-003 QA review returns: fix its findings, commit, add device-check rows to DEVICE_CHECKS.md, tell the owner
    the one URL to open on the Quest (https://<mac-ip>:8081/?xrinfo=1; then `bash tools/device-report.sh`).
 4. T-004 Wave C reviews, then GATE 1 (stop and present; R5 "What we may say to a jury" feeds the summary).

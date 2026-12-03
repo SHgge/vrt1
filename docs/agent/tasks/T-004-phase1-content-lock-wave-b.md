@@ -31,7 +31,9 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
 
 ## Steps
 
-- [ ] 1 FACTS.md from R1 + R2 (biomedical-content-expert, launched 2026-12-03) — commit: <hash>
+- [x] 1 FACTS.md from R1 + R2 (biomedical-content-expert): 161 rows (130 confirmed, 8 disputed, 23 unverifiable), concept
+      corrections for every sentence of CONCEPT section 2, per-scene scale / time lines, SCENES coverage FN-01..46
+      (34 covered, 7 in part, 5 limited). Self-researched rows get a REFUTE pass (R9, running) — commit: f89ccee
 - [ ] 2 2a DONE: GLOSSARY.md draft, 156 terms (96 textbook, 8 grade-11, 20 descriptive, 32 PROVISIONAL-human), commit
       d84ecc9. 2a-bis RUNNING: R8 (Ministry of Health guideline read by eye) to settle the provisional clinical words.
       2b TODO: SCRIPT.md after FACTS and R8 (biomedical-content-expert, wording proposals from lesson-designer) — commit: <hash>
@@ -41,7 +43,7 @@ Phase 1 plan, Wave B and Wave C of `docs/agent/PLAN.md` (approved, D-006). Docum
 - [ ] 4 (launched 2026-12-03: xr-interaction-engineer writes, lesson-designer reviews in Wave C) UI_RULES.md — commit: <hash>
 - [ ] 5 (launched 2026-12-03 from R1 / R3 / R5; cites research claim IDs, bound to FACTS rows in Wave C) ART_BIBLE.md (cell-lookdev-artist) — commit: <hash>
 - [ ] 6 PERF_BUDGET.md per-scene allocations (quest-render-engineer; after T-003 step 1, values stay hypotheses until DC results) — commit: <hash>
-- [ ] 7 (7a SOUND_LIST launched 2026-12-03; 7b sim note waits for FACTS) SOUND_LIST.md (sound-designer) and S1 flow-model note (hemodynamics-sim-engineer; needs FACTS) — commit: <hash>
+- [ ] 7 (7a SOUND_LIST and 7b sim note S1 launched 2026-12-03) SOUND_LIST.md (sound-designer) and S1 flow-model note (hemodynamics-sim-engineer; needs FACTS) — commit: <hash>
 - [x] 8 Main session: deploy.yml `cancel-in-progress: false` (the action versions v3 + v4 are a supported pair: no bump);
       DELIVERY step 7 corrected (CNAME file is ignored with an Actions deployment) — commit: see `fix(delivery)`
 - [ ] 9 Wave C reviews (biomedical on art bible + sim note; render engineer on art bible cost; qa-verifier: every SCRIPT number
