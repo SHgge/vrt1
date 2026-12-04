@@ -24,7 +24,7 @@ biomedical review of every page; device checks queued. The published demo (`main
 
 ## Steps
 
-- [ ] 1 Wave 3A in parallel (each with a dev scene, emulator-verified, hand-back with its API):
+- [x] 1 Wave 3A in parallel (DONE: audio aeadf82, lesson 43185f5, sim dff04f2, core 52247c9, bio 330b7f1 + 803b4ef, content 1781cad; render warm-up running) (each with a dev scene, emulator-verified, hand-back with its API):
       sim (plaque growth time-lapse per age, LDL / monocyte behaviour over a deposit, rupture, platelet capture, fibrin
       net, red-cell trapping, occlusion and flow fall, catheter flow return - S1 parts D-F);
       bio (deposit / plaque layers, foam cells, lipid core, fibrous cap, tear, activated platelets, fibrin, clot, wall

@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 10:16 +0800 | HEAD at update: 330b7f1 (+ this commit) | Branch: dev
+Updated: 2026-12-04 10:42 +0800 | HEAD at update: 551c5aa (+ this commit) | Branch: dev
 
 ## Now
 
@@ -12,7 +12,9 @@ checks. Closed: T-003, T-004.
 Delegated/background - Wave 3A RUNNING (all Opus), one owner per directory; if one died, relaunch it with T-006 step 1 +
 CONTINUE from disk:
 - sim 3A DONE dff04f2 (?dev=sim3).
-- bio Scene 2-3 DONE 330b7f1 (?dev=plaque-look). RUNNING: artist Scene 4 devices, scar, map, angio picture (src/bio).
+- bio Scenes 2-4 DONE 330b7f1 + 803b4ef (?dev=plaque-look). Wave 3A complete; all APIs in T-006-api-notes.md.
+- RUNNING: quest-render-engineer (warm-up for Scene 2-4 programs, state budgets; src/render, perf.sh, PERF_BUDGET);
+  biomedical (review of the Scene 2-4 visuals and authored values -> docs/reviews/bio-2026-12-04-T-006-visuals.md).
 - core 3A DONE 52247c9 (?dev=controls3).
 - RUNNING 3B: lesson-designer wires Scenes 2-3 as a PREVIEW behind ?preview=1 (src/scenes, src/ui, src/lesson,
   src/index.js, scene-play.js), hand-back by about 13:00.
