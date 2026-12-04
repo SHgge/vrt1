@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 11:44 +0800 | HEAD at update: ea6de01 (+ this commit) | Branch: dev
+Updated: 2026-12-04 11:47 +0800 | HEAD at update: d2c7736 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -18,7 +18,8 @@ CONTINUE from disk:
   depositHeight DONE 7c5c630; B-3 flow hidden in the roll + P-0 notes -> 3B lesson-designer; then sim must read bio TEAR_PATCH).
 - core 3A DONE 52247c9 (?dev=controls3).
 - 3B Scenes 2-3 PREVIEW DONE ea6de01 (dev=play main ok:true, preview ok:true, PERF GREEN). Owner said yes (11:4x):
-  dev + release/2026-12-04-preview pushed; OWNER merges PR -> main; then https://shgge.github.io/vrt1/?preview=1 .
+  dev + release/2026-12-04-preview pushed; owner merged PR #2 (bda9048); deploy OK; live: main page fetches no preview
+  chunk, ?preview=1 fetches boot-preview (headless check, no errors). Headset test by the owner pending.
   Preview open items: Scene 3 caption covers the clot (UI-17 caption place), 52 programs vs 40 (sim placeholders),
   calm pause 1 not a calm mode, P-4 tap button, nextLive / replay restart, S5-01.fbw.1 text-fits.
 - sound DONE aeadf82 (Scenes 2-5 cues; API in docs/agent/tasks/T-006-api-notes.md).
