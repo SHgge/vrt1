@@ -7,6 +7,10 @@
  * geometry as the byte length of every attribute, index and instance
  * buffer. Read by tools/perf.sh (through src/dev/scene-budget.js) and by
  * audits. NOT for per-frame use: it walks the scene and allocates.
+ * Resident (`measureResident`: every scene, built at boot) is checked
+ * against the E.4 ceilings; IN USE (`texturesByGlObject` for bound
+ * textures, `measureGeometryInUse` for drawn geometry; D-016) against the
+ * per-state rows of D.5.
  */
 
 const MIB = 1048576;
@@ -159,6 +163,61 @@ function attributeBytes(attribute, seen) {
 	return array.byteLength;
 }
 
+/** Attribute, morph and index bytes of one geometry (arrays counted once). */
+function geometryBytes(geometry, seen) {
+	let sum = 0;
+	for (const name in geometry.attributes)
+		sum += attributeBytes(geometry.attributes[name], seen);
+	for (const name in geometry.morphAttributes)
+		for (const a of geometry.morphAttributes[name])
+			sum += attributeBytes(a, seen);
+	sum += attributeBytes(geometry.index, seen);
+	return sum;
+}
+
+/**
+ * Geometry IN USE (PERF_BUDGET D.3 / D.5 row "Geometry in use", D-016): the
+ * bytes of the geometries the window's draws used plus the instance
+ * buffers of the drawn instanced meshes, each array counted once. The
+ * caller records the draws (src/dev/scene-budget.js wraps
+ * `renderer.renderBufferDirect`). Allocates; call once, after the window.
+ *
+ * @param {Map<THREE.BufferGeometry, THREE.Object3D>} drawn geometry -> the
+ *   first object drawn with it
+ * @returns {{ bytes: number, mib: number, count: number, instanced: number,
+ *   list: { geometry: string, object: string, mib: number }[] }}
+ */
+export function measureGeometryInUse(drawn) {
+	const seen = new Set();
+	const list = [];
+	let bytes = 0;
+	let instanced = 0;
+	const instancedSeen = new Set();
+	for (const [geometry, object] of drawn) {
+		let b = geometryBytes(geometry, seen);
+		if (object && object.isInstancedMesh && !instancedSeen.has(object)) {
+			instancedSeen.add(object);
+			instanced++;
+			b += attributeBytes(object.instanceMatrix, seen);
+			b += attributeBytes(object.instanceColor, seen);
+		}
+		bytes += b;
+		list.push({
+			geometry: geometry.name || geometry.type || '',
+			object: (object && object.name) || (object && object.type) || '',
+			mib: Math.round((b / MIB) * 1000) / 1000,
+		});
+	}
+	list.sort((a, b) => b.mib - a.mib);
+	return {
+		bytes,
+		mib: Math.round((bytes / MIB) * 100) / 100,
+		count: drawn.size,
+		instanced,
+		list: list.slice(0, 20),
+	};
+}
+
 /**
  * Walks the scene (visible or not: resident is resident) and sums texture
  * and geometry bytes.
@@ -172,25 +231,20 @@ export function measureResident(scene) {
 	const users = new Map();
 	const geometries = new Set();
 	const seenArrays = new Set();
-	let geometryBytes = 0;
+	let residentGeometryBytes = 0;
 	scene.traverse((object) => {
 		const material = object.material;
 		if (Array.isArray(material))
 			for (const m of material) addTextures(m, textures, users, object);
 		else if (material) addTextures(material, textures, users, object);
 		if (object.isInstancedMesh) {
-			geometryBytes += attributeBytes(object.instanceMatrix, seenArrays);
-			geometryBytes += attributeBytes(object.instanceColor, seenArrays);
+			residentGeometryBytes += attributeBytes(object.instanceMatrix, seenArrays);
+			residentGeometryBytes += attributeBytes(object.instanceColor, seenArrays);
 		}
 		const geometry = object.geometry;
 		if (!geometry || geometries.has(geometry)) return;
 		geometries.add(geometry);
-		for (const name in geometry.attributes)
-			geometryBytes += attributeBytes(geometry.attributes[name], seenArrays);
-		for (const name in geometry.morphAttributes)
-			for (const a of geometry.morphAttributes[name])
-				geometryBytes += attributeBytes(a, seenArrays);
-		geometryBytes += attributeBytes(geometry.index, seenArrays);
+		residentGeometryBytes += geometryBytes(geometry, seenArrays);
 	});
 	if (scene.background && scene.background.isTexture)
 		textures.add(scene.background);
@@ -227,8 +281,8 @@ export function measureResident(scene) {
 		textureCount: textures.size,
 		largestTexture: largest,
 		textureMiBByOwner: byOwner,
-		geometryBytes,
-		geometryMiB: Math.round((geometryBytes / MIB) * 100) / 100,
+		geometryBytes: residentGeometryBytes,
+		geometryMiB: Math.round((residentGeometryBytes / MIB) * 100) / 100,
 		geometryCount: geometries.size,
 		textures: list.slice(0, 40),
 	};

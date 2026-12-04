@@ -65,6 +65,7 @@ import * as THREE from 'three';
 
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
+import { ensureFogAmount } from './fog.js';
 
 /** Frames drawn un-culled at the start of every session (E.3 step 7). */
 export const WARM_FRAMES = 3;
@@ -498,10 +499,21 @@ async function warmPass({ renderer, scene, camera, extraRoots = [], report }) {
 	report.detachedRoots = tops.size;
 
 	const textures = new Set();
+	// Fog amount (src/render/fog.js): a fogged ShaderMaterial without its
+	// own uFogAmount would read GL's default 0 (unfogged, never faded).
+	let fogAmountAdded = 0;
+	const visitMaterial = (m) => {
+		collectTextures(m, textures);
+		if (ensureFogAmount(m)) {
+			fogAmountAdded++;
+			// same program key; only rebuilds the uniform list if it was drawn
+			m.needsUpdate = true;
+		}
+	};
 	const collect = (object) => {
-		for (const m of materialsOf(object)) collectTextures(m, textures);
+		for (const m of materialsOf(object)) visitMaterial(m);
 		const alts = object.userData && object.userData.warmMaterials;
-		if (Array.isArray(alts)) for (const m of alts) if (m) collectTextures(m, textures);
+		if (Array.isArray(alts)) for (const m of alts) if (m) visitMaterial(m);
 	};
 	stage(holder, scene, tops);
 	let compiled;
@@ -516,6 +528,7 @@ async function warmPass({ renderer, scene, camera, extraRoots = [], report }) {
 	if (scene.background && scene.background.isTexture)
 		textures.add(scene.background);
 	report.textures = textures.size;
+	report.fogAmountAdded = fogAmountAdded;
 	try {
 		await compiled;
 	} catch (err) {

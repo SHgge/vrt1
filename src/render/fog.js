@@ -32,6 +32,44 @@
  * every ShaderMaterial built with `UniformsLib.fog` uploads (once per
  * material per frame, as three.js does for fog). Write them with
  * `setWorldMix` / `setCalmMix` (the fade owner, every frame of a fade).
+ *
+ * FOG AMOUNT (per material; T-006 R-1, D-016). `uFogAmount` (float,
+ * default 1) scales the fog factor AND both mixes of every fogged
+ * ShaderMaterial:
+ *     fogFactor *= uFogAmount;
+ *     colour = mix( colour, uWorldMix.rgb, uWorldMix.a * uFogAmount );
+ *     colour = mix( colour, uCalmMix.rgb,  uCalmMix.a  * uFogAmount );
+ * At 0 the colour is exactly the unfogged colour (mix( c, x, 0.0 ) = c),
+ * so a rest-frame object (scan plate copy, cockpit exhibit) can keep
+ * `fog: true` and the program of its fogged world twin instead of the
+ * separate `fog: false` program. The amount is a UNIFORM, not a define:
+ * it is not in the program key, changing it never compiles anything and
+ * it may be written every frame (no allocation).
+ *   API:
+ *     setFogAmount(material, amount)  0-1; ShaderMaterial with `fog: true`
+ *                                     built with `UniformsLib.fog` (cloned
+ *                                     by UniformsUtils.merge: per material)
+ *     getFogAmount(material)          the EFFECTIVE amount: 0 when
+ *                                     `material.fog !== true`, else the
+ *                                     uniform (1 when absent / stock)
+ *     ensureFogAmount(material)       gives a fogged ShaderMaterial its own
+ *                                     uFogAmount = 1 if it has none
+ *   How a material opts out of fog without a new program:
+ *     const m = createCellMaterial(...);  // fog: true, UniformsLib.fog
+ *     setFogAmount(m, 0);                 // NOT `m.fog = false`
+ *   Stock materials (MeshBasic / MeshStandard ...) get their uniforms
+ *   cloned inside the renderer at compile: their amount is always 1 and
+ *   cannot be set; a stock rest-frame material keeps `fog: false`.
+ *   Warm-up (src/render/warmup.js warmPass): the amount is outside the
+ *   program key, so a fogged material compiled at any amount covers every
+ *   amount; the pass calls `ensureFogAmount` on every material (and every
+ *   `userData.warmMaterials` entry) before it compiles, because a
+ *   ShaderMaterial built without the uniform would read GL's default 0
+ *   (unfogged and never faded): such materials get 1 and are counted in
+ *   the warm report (`fogAmountAdded`). Never toggle `material.fog` after
+ *   the warm-up (USE_FOG is in the key: a compile in the session).
+ *   Audits: `getFogAmount(m) === 0` is "not mixed" (rest frame); a value
+ *   between 0 and 1 is a partial mix and counts as mixed.
  */
 import * as THREE from 'three';
 
@@ -74,11 +112,58 @@ export function setCalmMix(amount, color) {
 	writeMix(CALM_MIX, amount, color);
 }
 
+/** The library's fog amount: 1, frozen. UniformsUtils.merge / clone give
+ *  every material its OWN copy; nothing ever writes this object. */
+const LIB_FOG_AMOUNT = Object.freeze({ value: 1 });
+
 /** Uniform entries, added once to UniformsLib.fog and the ShaderLib. */
 const MIX_UNIFORMS = {
 	uWorldMix: { value: WORLD_MIX },
 	uCalmMix: { value: CALM_MIX },
+	uFogAmount: LIB_FOG_AMOUNT,
 };
+
+/**
+ * Gives a fogged ShaderMaterial its own `uFogAmount` (value 1) when it has
+ * none, or when it holds the library's object by reference (a spread of
+ * `UniformsLib.fog` instead of a merge). Stock materials: nothing to do.
+ * @returns {boolean} whether a uniform was added or replaced
+ */
+export function ensureFogAmount(material) {
+	if (!material || material.fog !== true || !material.uniforms) return false;
+	const u = material.uniforms.uFogAmount;
+	if (u && u !== LIB_FOG_AMOUNT) return false;
+	material.uniforms.uFogAmount = { value: 1 };
+	return true;
+}
+
+/**
+ * Per-material fog amount (see the file header). 1 = fogged and mixed as
+ * the world, 0 = exactly as unfogged (rest frame). No compile, no
+ * allocation after the first call on a material.
+ * @param {THREE.ShaderMaterial} material with `fog: true`, built with
+ *   `UniformsLib.fog`
+ * @param {number} amount 0-1
+ * @returns {boolean} false when the material cannot carry an amount (stock
+ *   material, or `fog` not true: it is unfogged anyway)
+ */
+export function setFogAmount(material, amount) {
+	if (!material || !material.uniforms || material.fog !== true) return false;
+	ensureFogAmount(material);
+	material.uniforms.uFogAmount.value = amount < 0 ? 0 : amount > 1 ? 1 : amount;
+	return true;
+}
+
+/**
+ * Effective fog amount of a material: 0 when `fog` is not true; else its
+ * `uFogAmount` (1 when it has none: stock materials, or a ShaderMaterial
+ * the warm-up repairs to 1).
+ */
+export function getFogAmount(material) {
+	if (!material || material.fog !== true) return 0;
+	const u = material.uniforms && material.uniforms.uFogAmount;
+	return u && typeof u.value === 'number' ? u.value : 1;
+}
 
 let installed = false;
 
@@ -118,6 +203,7 @@ export function installFogChunks() {
 	uniform vec3 fogColor;
 	uniform vec4 uWorldMix;
 	uniform vec4 uCalmMix;
+	uniform float uFogAmount;
 	varying vec3 vFogPosition;
 	#ifdef FOG_EXP2
 		uniform float fogDensity;
@@ -143,10 +229,11 @@ export function installFogChunks() {
 	#ifdef BIO_HAZE
 		fogFactor = 1.0 - pow( 1.0 - fogFactor, uHazeStrength );
 	#endif
+	fogFactor *= uFogAmount;
 	vec3 hazeNear = linearToOutputTexel( vec4( ${v(near.r)}, ${v(near.g)}, ${v(near.b)}, 1.0 ) ).rgb;
 	gl_FragColor.rgb = mix( gl_FragColor.rgb, mix( hazeNear, fogColor, fogTint ), fogFactor );
-	gl_FragColor.rgb = mix( gl_FragColor.rgb, uWorldMix.rgb, uWorldMix.a );
-	gl_FragColor.rgb = mix( gl_FragColor.rgb, uCalmMix.rgb, uCalmMix.a );
+	gl_FragColor.rgb = mix( gl_FragColor.rgb, uWorldMix.rgb, uWorldMix.a * uFogAmount );
+	gl_FragColor.rgb = mix( gl_FragColor.rgb, uCalmMix.rgb, uCalmMix.a * uFogAmount );
 #endif
 `;
 	Object.assign(THREE.UniformsLib.fog, MIX_UNIFORMS);
