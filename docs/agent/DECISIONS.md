@@ -206,3 +206,14 @@ Decision: (1) The S2-07 tobacco card shows SCRIPT row S2-07.card.1 on one line (
 C1-01; 0 -> at once). (3) strip-fit reads the strip's own row limits (normal / tight / tightest, 0.25 degree icon gap);
 UI_RULES J.10 ruling 1 gets that line at the next UI rules edit.
 Why: layout-only choices, no new text and no science change.
+
+## D-016 Program and geometry budget (render review 2026-12-05)
+
+Date: 2026-12-05 02:10 +0800
+By: main session under D-008.
+Decision: keep `programs_total` 40 and reach it with the render review's plan (L-1..L-4 by the lesson-designer, the
+fog-amount uniform R-1 / R-2 by quest-render-engineer then cell-lookdev-artist); no budget raise unless the plan fails.
+The per-state geometry row of PERF_BUDGET D.5 becomes "geometry in use in that state" (the resident total keeps its
+16 MiB ceiling); quest-render-engineer edits PERF_BUDGET and perf.sh accordingly. Texture sharing (one wall paving
+per kind, smear 1024, angio overlay POT) is approved, the look signed off by cell-lookdev-artist.
+Why: frame cost is unaffected; the plan reaches the budget without raising it; the geometry row measured the wrong thing.
