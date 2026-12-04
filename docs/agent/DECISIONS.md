@@ -217,3 +217,12 @@ The per-state geometry row of PERF_BUDGET D.5 becomes "geometry in use in that s
 16 MiB ceiling); quest-render-engineer edits PERF_BUDGET and perf.sh accordingly. Texture sharing (one wall paving
 per kind, smear 1024, angio overlay POT) is approved, the look signed off by cell-lookdev-artist.
 Why: frame cost is unaffected; the plan reaches the budget without raising it; the geometry row measured the wrong thing.
+
+## D-017 Timing overruns after the fix rounds (QA recheck m-11, n-4)
+
+Date: 2026-12-05 03:08 +0800
+By: main session under D-008.
+Decision: Scene 3 at 242.3 s for 240, S2-04 at 72.9 s for 70 and C2-01 at 77.9 s for 60 (model seconds of the
+scripted driver) are accepted for now; nothing is cut. The class stopwatch run on the headset (DC-T6-11) decides
+whether a cut is needed. Main route total 1,367 model s (22.8 min) stays inside the 25-minute headset budget.
+Why: the overruns are 1-30 % of single blocks, the lesson total fits, and cutting would change student text.
