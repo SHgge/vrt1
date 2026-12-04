@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 02:11 +0800 | HEAD at update: f169763 (+ this commit) | Branch: dev
+Updated: 2026-12-05 02:21 +0800 | HEAD at update: 925671b (+ this commit) | Branch: dev
 
 ## Now
 
@@ -28,9 +28,9 @@ Then: one fix round by the owners; owner's headset feedback first when it arrive
 
 ## Uncommitted work expected
 
-- Why uncommitted: qa-verifier (src/dev, tools, DEVICE_CHECKS), lesson (src/scenes), render (src/render, perf.sh) editing. MASTER_PROMPT.md: only a trailing newline
+- Why uncommitted: qa-verifier (src/dev, tools, DEVICE_CHECKS), lesson (src/scenes), render (src/render, perf.sh) editing (checked 02:21) MASTER_PROMPT.md: only a trailing newline
   dropped by someone else, left alone. st1/st2.txt = scratch, not ours.
-- Snapshots: refs/wip/20261205-001942 (lesson round 2, tracked files), refs/wip/20261204-172800, refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
+- Snapshots: refs/wip/20261205-022149 (QA recheck + round 3 mid-edit), refs/wip/20261204-172800, refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
 ## Next (ordered)
 
