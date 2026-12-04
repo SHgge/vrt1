@@ -91,7 +91,7 @@ measured), with two calm pauses of 60 seconds, a notice at 28 minutes and a hard
 | Scene 4 | 4 min 30 s | Guide wire, balloon, stent; flow returns; what the stent does not cure |
 | Scene 5 | 1 min 55 s | Life message, questions, the medic's log, "what we simplified" |
 
-Variant B (few headsets, stations): a short route of about 10 minutes per student. Jury route: about 6 minutes by a link preset (`route=demo`), or a 5-minute form without Scene 4 (`route=demo5`); neither rehearsed.
+Variant B (few headsets, stations): a short route of about 10 minutes per student. Jury route: about 7 minutes by a link preset (`route=demo`, 6:53 measured by the scripted driver, D-014); `route=demo5` (without Scene 4, about 6 minutes measured) stays as a route but is no longer promised as a 5-minute form; neither rehearsed.
 Scene 3 can be skipped by the teacher (a student may have lost a relative to a heart attack; the teacher guide says so).
 
 ## 4. How it is experienced

@@ -149,12 +149,6 @@ export function buildScanNet(seed = 20261204) {
 	// a point on the cut edge of the piece, at depth z
 	const edge = (ang, z) => [Math.cos(ang) * PIECE_R, Math.sin(ang) * PIECE_R, z];
 	const depth = () => (random() * 2 - 1) * SLAB;
-	// a point inside a fibre (not its ends): a junction of three threads
-	function pointOn(fibre) {
-		const i = 1 + Math.floor(random() * (fibre.length - 2));
-		return { p: fibre[i].slice(), i };
-	}
-
 	// 1. Long threads across the whole piece (edge to edge), at every depth;
 	//    the first ones pass over / behind the red cells so they are HELD.
 	const through = [
