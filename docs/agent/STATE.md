@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 02:54 +0800 | HEAD at update: 5536ff2 (+ this commit) | Branch: dev
+Updated: 2026-12-05 03:08 +0800 | HEAD at update: 797217e (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,9 +14,9 @@ button, nextLive / replay restart, S5-01.fbw.1 text-fits.
 QA review DONE 5ace60f: FAIL, 8 major / 21 minor (docs/reviews/qa-2026-12-04-T-006-preview.md). D-014 defaults (M-3, M-6).
 Fix round 1 DONE: bio 687a35f, sim f97c4c4, lesson 46e060f (all 8 QA majors; audits: 4 FAIL = QA minors, as at HEAD).
 Fix round 2 DONE: sim bb363ec, lesson 2ee2e29 (audits main + demo: only strip-fit FAIL, an audit limit -> qa), D-015.
-RUNNING (Opus; relaunch with the same brief + CONTINUE if one died):
-- qa-verifier: strip-fit reads row1Limits; scene-sim3 mono=enter|leave + mid-entry captures; re-run of all old checks
-  and audits; DC-T6 rows into DEVICE_CHECKS -> docs/reviews/qa-2026-12-05-T-006-recheck.md, evidence/T-006/qa2/.
+QA recheck DONE 026f7e3: PASS-WITH-DEVICE-CHECK (7 majors fixed + M-6 by D-014; 23/23 audits on main/demo/short/demo5;
+  open m-1 callouts, m-11 timing -> D-017, m-20 programs; new minors n-1..n-4). DC-023..039 queued in DEVICE_CHECKS.
+RUNNING round 4 (Opus): lesson-designer m-1 callouts + n-2 S5-01 card (evidence/T-006/fix4/); sim n-1 flattened hold.
 - render review DONE 978fb58 (APPROVE; plan 47 -> 39 programs) + D-016. Round 3 lesson DONE 0eb1154 (47 -> 44 programs, textures
   93.5 -> 63.1 MiB) + catheter fog 3d34651 (-> 43). render R-1 fog amount + geometry in use DONE 5536ff2
   (its scene-budget.js / perf.sh hunks wait with the QA hand-back).
@@ -29,7 +29,7 @@ Then: one fix round by the owners; owner's headset feedback first when it arrive
 
 ## Uncommitted work expected
 
-- Why uncommitted: qa-verifier (src/dev, tools, DEVICE_CHECKS), render (src/render, perf.sh) editing (checked 02:21) MASTER_PROMPT.md: only a trailing newline
+- Why uncommitted: artist (src/bio), lesson (src/scenes, src/ui), sim (src/sim) editing (checked 03:08).
   dropped by someone else, left alone. st1/st2.txt = scratch, not ours.
 - Snapshots: refs/wip/20261205-022149 (QA recheck + round 3 mid-edit), refs/wip/20261204-172800, refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
