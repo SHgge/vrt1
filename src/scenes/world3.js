@@ -26,10 +26,11 @@ import * as THREE from 'three';
 
 import { DEPOSIT, depositSurface } from '../bio/deposit-shape.js';
 import { DEPOSIT_CUTOUT, FIBRIN, createClot, createDepositSlope } from '../bio/clot.js';
+import { PLAQUE_STATES_S1, heartWallPicture, mapPicture, mapScale } from '../ui/story-pictures.js';
 import { configureFlow, setDepositRelief } from '../sim/population.js';
 import { createClockDial, createReplayDial } from '../core/time-dials.js';
-import { enterAudioScene, playCue, setBed, startLapse, startReplayStage } from '../audio/engine.js';
-import { setCalmOffer, setGlassClosed } from '../core/session-state.js';
+import { enterAudioScene, getReplayStatus, playCue, setBed, startLapse, startReplayStage } from '../audio/engine.js';
+import { getSessionState, setCalmOffer, setGlassClosed } from '../core/session-state.js';
 import { createCellMaterial } from '../bio/cell-material.js';
 import { createDisorderedPavingTexture } from '../bio/plaque.js';
 import { createPictureSlot } from './picture-slot.js';
@@ -40,7 +41,6 @@ import { createSpikyPlateletGeometry } from '../sim/lesion-meshes.js';
 import { createWall } from '../bio/wall.js';
 import { fadeSwap } from './world2.js';
 import { getTissueTextures } from '../bio/tissue-textures.js';
-import { heartWallPicture } from '../ui/story-pictures.js';
 
 /** Clot time (laboratory minutes) after replay-dial stage i (skip paths). */
 const STAGE_T = [0, 3, 7.6, 17];
@@ -98,11 +98,12 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 	// the cap where it will tear (shape cue, UI-33; SND-S3-CUE with it).
 	const cueMat = new THREE.MeshBasicMaterial({ color: 0x62d6e8, toneMapped: false, fog: false, transparent: true, depthTest: false });
 	cueMat.name = 'Artery_TearCueMaterial';
-	const cueRing = new THREE.Mesh(new THREE.RingGeometry(0.42, 0.5, 48), cueMat);
+	const cueRing = new THREE.Mesh(new THREE.RingGeometry(0.36, 0.42, 48), cueMat);
 	cueRing.name = 'Artery_TearCue';
 	cueRing.renderOrder = 56;
 	cueRing.visible = false;
-	cueRing.position.copy(clotTop);
+	// ON the tear (UI J.12 ruling 1): 3 cm off the surface along its normal.
+	cueRing.position.set(tmpP[0] + tmpN[0] * 0.03, tmpP[1] + tmpN[1] * 0.03, tmpP[2] + tmpN[2] * 0.03);
 	cueRing.lookAt(0, 1.2, 0);
 	root.add(cueRing);
 
@@ -121,9 +122,24 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 			}
 			if (i === 3) {
 				redRun = true;
-				startReplayStage({ object: dial.group, demo });
+				fallStarted = false;
+				quietSent = false;
+				replayAudio = startReplayStage({ object: dial.group, demo });
+				mapClot(0.5);
 			}
 			stage.emit({ type: 'replaydial', index: i, action: true });
+		},
+		// UI-22: a calm state put the red stage back to its first frame: the
+		// flow bar goes back with it (the fall is armed again).
+		onRunRestart: (i) => {
+			if (i !== 3) return;
+			if (fallStarted) {
+				fallStarted = false;
+				stage.monitor.setFlowStoryZero(false);
+				stage.monitor.setFlowStory(null);
+				mapClot(0.5);
+			}
+			restartAudio = replayAudio;
 		},
 		onRunEnd: (i, { skipped }) => {
 			if (i === 3) redRun = false;
@@ -174,22 +190,59 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 		group: plate.group,
 	};
 
-	// Monitor: S3-05's fall comes in the last 4 s of the red stage.
+	// Monitor: S3-05's fall comes in the last 4 s of the red stage (and
+	// again after a calm restart of the stage); the promise resolves when
+	// the bar has really reached the story's zero.
+	let fallResolve = null;
+	let fallStarted = false;
+	let fallOpts = null;
+	function startFall() {
+		fallStarted = true;
+		mapClot(0.8);
+		stage.monitor.setFlowStoryZero(true);
+		stage.monitor.setFlowStory(0, FALL_S, fallOpts || undefined).then((ok) => {
+			if (!ok || !fallResolve) return;
+			mapClot(1);
+			const r = fallResolve;
+			fallResolve = null;
+			r(true);
+		});
+	}
 	const monitor = {
 		setFlowStory(value, seconds, opts) {
 			if (value === 0 && seconds === FALL_S && redRun) {
+				fallOpts = opts;
 				return new Promise((resolve) => {
-					fallWait = () => {
-						stage.monitor.setFlowStoryZero(true);
-						stage.monitor.setFlowStory(0, FALL_S, opts).then(resolve);
-					};
+					fallResolve = resolve;
 				});
 			}
-			if (value === 0) stage.monitor.setFlowStoryZero(true);
+			if (value === 0) {
+				stage.monitor.setFlowStoryZero(true);
+				mapClot(1);
+			}
 			return stage.monitor.setFlowStory(value, seconds, opts);
 		},
 	};
-	let fallWait = null;
+	// S3-05: the quiet after the stage ends when src/audio says "next" may
+	// light (`nextLive`); `replayAudio` false (sound off) -> the lesson's
+	// own clock (scene3.js).
+	let replayAudio = false;
+	let restartAudio = false;
+	let quietSent = false;
+	const replayStatus = { phase: 'idle', elapsed: 0, falling: false, quietLeft: 0, nextLive: false };
+
+	// The cross-section map in the read-out slot through Scene 3 (preview
+	// review M-2): the channel closes with the red stage, fully closed when
+	// the flow bar has reached zero (S3-05.cap.2 "the channel is blocked").
+	const mapSlotObj = createPictureSlot({ name: 'Cockpit_MapSlot3' });
+	stage.cockpit.add(mapSlotObj.mesh);
+	stage.addSlotObject(mapSlotObj, 'readout');
+	const MAP_RECT = { x: 0, y: 0, w: 464, h: 464 };
+	function mapClot(c) {
+		mapSlotObj.setPicture(mapPicture({ state: { ...PLAQUE_STATES_S1[4], clot: c }, pxPerMm: mapScale(MAP_RECT, 0) }));
+	}
+	mapClot(0);
+	const mapSlot = { show: (on) => mapSlotObj.show(on), setClot: (c) => mapClot(c) };
 
 	const session = { setCalmOffer, setGlassClosed };
 
@@ -210,10 +263,16 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 	let wasTear = false;
 	const head = new THREE.Vector3();
 
+	let lastN = -1;
+	let nListener = null;
 	const world3 = {
+		/** fn(N) when the thinning value of what is drawn changes. */
+		onNlabel(fn) {
+			nListener = fn;
+		},
 		root,
 		/** Cockpit objects of Scene 3 (the warm-up registry). */
-		deviceObjects: [dial.group, clock.group, plate.group, wallSlotObj.mesh],
+		deviceObjects: [dial.group, clock.group, plate.group, wallSlotObj.mesh, mapSlotObj.mesh],
 		s3,
 		clot,
 		deposit,
@@ -252,10 +311,16 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 			} else scan.arm(null);
 		},
 		setStage(i) {
-			s3.setClotTime(STAGE_T[Math.max(0, Math.min(3, i))]);
+			const k = Math.max(0, Math.min(3, i));
+			s3.setClotTime(STAGE_T[k]);
+			mapClot([0, 0.15, 0.35, 1][k]);
 			pendingNext = 0;
 		},
-		closeChannel() {},
+		closeChannel() {
+			mapSlotObj.show(true);
+		},
+		/** Whether the S3-05 quiet is timed by src/audio (`quiet-end`). */
+		replayAudio: () => replayAudio,
 		/** 0 («—») while no flowing cells are drawn (the replay). */
 		Nlabel: () => (st.flowHidden || calm ? 0 : s3.labels.Nlabel),
 		KF: () => FIBRIN.factor,
@@ -275,6 +340,13 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 				pendingNext--;
 			}
 			s3.update(delta, head);
+			// The thinning field follows what is drawn (preview review m-1):
+			// «1/N» while thinned red cells are drawn, «—» while none are.
+			const nNow = this.Nlabel();
+			if (nNow !== lastN) {
+				lastN = nNow;
+				if (nListener) nListener(nNow);
+			}
 			if (st.T !== lastT) {
 				lastT = st.T;
 				clot.setTime(st.T);
@@ -291,14 +363,19 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 				stage.emit({ type: 'tear-end' });
 			}
 			wasTear = inTear;
-			if (fallWait && redRun && dial.runT >= RED_S - FALL_S) {
-				const f = fallWait;
-				fallWait = null;
-				f();
-			} else if (fallWait && !redRun) {
-				const f = fallWait;
-				fallWait = null;
-				f();
+			if (fallResolve && !fallStarted && (!redRun || dial.runT >= RED_S - FALL_S)) startFall();
+			if (replayAudio) {
+				getReplayStatus(replayStatus);
+				// A calm state cut the audio stage: it plays again from its
+				// start in the frame the dial's run starts again (UI-22).
+				if (restartAudio && replayStatus.phase === 'interrupted' && !getSessionState().animationsHeld) {
+					restartAudio = false;
+					startReplayStage({ object: dial.group, demo });
+				}
+				if (!quietSent && replayStatus.nextLive) {
+					quietSent = true;
+					stage.emit({ type: 'quiet-end' });
+				}
 			}
 			// The caught platelets are offered to the scanner only once the
 			// replay holds at 1 min (the shape change has happened, F-018):
@@ -313,6 +390,6 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 		},
 	};
 
-	const devices3 = { replayDial, clockDial: clock, scanPlate, wallSlot, session, monitor };
+	const devices3 = { replayDial, clockDial: clock, scanPlate, wallSlot, session, monitor, mapSlot };
 	return { world3, devices3 };
 }

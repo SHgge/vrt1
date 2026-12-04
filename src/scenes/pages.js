@@ -45,6 +45,7 @@ export function caption(id, { values = null, withNext = false, extra = {} } = {}
  * prediction = the line again (the engine outlines "Skip step" otherwise).
  * @param {object} stage
  * @param {{ line?: string, button?: string, plate?: { setHinted(on) },
+ *   tab?: { setHinted(on) }, tabLine?: string,
  *   world?: { on(), off() }, onLevel?: (level) => void }} o
  */
 export function hinter(stage, o = {}) {
@@ -54,11 +55,18 @@ export function hinter(stage, o = {}) {
 			stage.setHint(null);
 			stage.pulse(null);
 			if (o.plate) o.plate.setHinted(false);
+			if (o.tab) o.tab.setHinted(false);
 			if (o.world) o.world.off();
 			return;
 		}
 		if ((level === 1 || level === 3) && o.line) stage.setHint(o.line);
 		if (level === 2) {
+			// A hold step: the tap tab is offered (UI J.12 ruling 2) and the
+			// hint line names it.
+			if (o.tab) {
+				o.tab.setHinted(true);
+				if (o.tabLine) stage.setHint(o.tabLine);
+			}
 			if (o.button) stage.pulse(o.button);
 			if (o.plate) {
 				o.plate.setHinted(true);

@@ -56,17 +56,16 @@ import {
 import { STRINGS, fill, lines } from '../lesson/strings.js';
 import { charsOf, hinter, withStubs } from './pages.js';
 import { isDemo, scene3PresetFromLocation } from '../lesson/route.js';
+import { playCue, setBed, setHeart } from '../audio/engine.js';
 import { replayFactor, replayNote, slowNote, stripContent } from './strip-values.js';
 import { emergencyValues } from '../lesson/emergency.js';
-import { playCue } from '../audio/engine.js';
 
 const MAG = 20000;
 /**
- * PREVIEW composition (T-006 3B): the tear and the clot stand about 0 to
- * +6 degrees above the eye line on the deposit face (src/bio, form (c)),
- * which is where the UPPER caption of the wall-work layout stands, so the
- * captions of S3-03..S3-05 use the standard (lower) place for now. To be
- * settled with xr-interaction-engineer (UI-17) and the art (tear height).
+ * Caption place of S3-03..S3-05: the STANDARD caption (UI_RULES J.12 ruling
+ * 1, the slope stage: the tear and the caught platelets stand above it,
+ * elevation -2.5 to +10, the art moves the tear up the deposit face; the
+ * upper wall-work caption would cover them).
  */
 const WALL_WORK = false;
 /** S3-05: 4 s of heartbeat only (3 s on the demo); sim QUIET_SECONDS. */
@@ -96,6 +95,7 @@ const WORLD3_HOOKS = {
 	scanTarget: undefined,
 	setStage: undefined,
 	closeChannel: undefined,
+	replayAudio: () => false,
 	Nlabel: () => 520,
 	KF: () => 10,
 };
@@ -122,6 +122,7 @@ export function createScene3(env) {
 	const wallSlot = withStubs(dev.wallSlot, 'wallSlot', { setMark: undefined, show: undefined });
 	const session = withStubs(dev.session, 'session', { setCalmOffer: undefined, setGlassClosed: undefined });
 	const monitor = withStubs(dev.monitor, 'monitor', { setFlowStory: () => Promise.resolve() });
+	const mapSlot = withStubs(dev.mapSlot, 'mapSlot', { show: undefined, setClot: undefined });
 	const demo = isDemo(route);
 	const K = env.K || 5000;
 	// TODO(core/sim): REPLAY_STAGE_SECONDS (core time-dials) and the
@@ -224,7 +225,11 @@ export function createScene3(env) {
 				stage.show('figure', diagramPage(4).content);
 				ctx.page({ type: 'watch', chars: 0, hints: false });
 				playCue('SND-S3-OCCLUDE');
+				// The bed falls to nothing with the bar; the heartbeat goes on
+				// ALONE (SOUND_LIST B.8; the reading duck stays with the page).
+				setBed({ flow: 0, space: 'artery', muffle: 1 }, 4);
 				await monitor.setFlowStory(0, 4);
+				setHeart('ALONE');
 				await through(ctx, diagramPage(4));
 				session.setGlassClosed('diagram', false);
 			},
@@ -263,6 +268,9 @@ export function createScene3(env) {
 				// One stage per step: the dial cannot run ahead of the script.
 				replay.setLimit(1);
 				replay.show(true);
+				// The read-out slot holds one instrument (UI-46): the scan
+				// plate replaces the map for the scans of S3-03 / S3-04.
+				mapSlot.show(false);
 				plate.show(true);
 				plate.setCell(null);
 				show(ctx, cap('S3-03.cap.1', { wallWork: WALL_WORK }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
@@ -302,6 +310,7 @@ export function createScene3(env) {
 			async skip(ctx) {
 				await replay.skipTo(routeHasS304() ? 1 : 2);
 				W.setStage(routeHasS304() ? 1 : 2);
+				mapSlot.show(false);
 				plate.show(true);
 				plate.setCell(routeHasS304() ? 'platelet-active' : 'net');
 				await through(ctx, full('S3-03.fbr.2', [BUTTONS.NEXT], { values: { P3: p3 || STRINGS['PRED.fbr.2'] } }));
@@ -343,6 +352,9 @@ export function createScene3(env) {
 			offered: playing,
 			async run(ctx) {
 				replay.setLimit(3);
+				// The map takes the read-out slot back: the channel closes there.
+				plate.show(false);
+				W.closeChannel();
 				show(ctx, cap('S3-05.cap.1', { wallWork: WALL_WORK }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
 				await ctx.wait((x) => x.type === 'replaydial' && x.index === 3);
 				strip('replay', [NOTE('NOTE.note.7'), fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.21'), NOTE('NOTE.note.20')]);
@@ -350,7 +362,6 @@ export function createScene3(env) {
 				const c2 = cap('S3-05.cap.2', { wallWork: WALL_WORK });
 				stage.show('caption', { ...c2.content, button: { ...c2.content.button, dimmed: true } });
 				ctx.page({ type: 'watch', chars: charsOf(c2.content), hints: false });
-				W.closeChannel();
 				const fall = monitor.setFlowStory(0, 4);
 				await ctx.wait((x) => x.type === 'replay-end' && x.index === 3);
 				await fall;
@@ -359,7 +370,12 @@ export function createScene3(env) {
 				// the monitor is paused and the heart goes on (CALM.pan.3).
 				session.setCalmOffer({ monitorLines: true });
 				strip('replay', [NOTE('NOTE.note.25'), fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.21')]);
-				await ctx.sleep(demo ? QUIET_DEMO_S : QUIET_S);
+				// The quiet: "next" lights when src/audio's quiet has passed
+				// (`nextLive`, which also holds the full quiet again after a
+				// calm state); the lesson's clock is the fallback (sound off).
+				const quiet = demo ? QUIET_DEMO_S : QUIET_S;
+				if (W.replayAudio()) await Promise.race([ctx.wait((x) => x.type === 'quiet-end'), ctx.sleep(quiet + 2)]);
+				else await ctx.sleep(quiet);
 				await through(ctx, c2);
 				if (demo) return;
 				await through(ctx, cap('S3-05.cap.3', { wallWork: WALL_WORK }));
@@ -368,6 +384,7 @@ export function createScene3(env) {
 			async skip(ctx) {
 				await replay.skipTo(3);
 				W.setStage(3);
+				plate.show(false);
 				W.closeChannel();
 				await monitor.setFlowStory(0, 0);
 				session.setCalmOffer({ monitorLines: true });
@@ -382,6 +399,7 @@ export function createScene3(env) {
 			async run(ctx) {
 				replay.show(false);
 				plate.show(false);
+				mapSlot.show(false);
 				// Never carried into S3-06 (a divert that did not reach S3-91).
 				session.setGlassClosed('diagram', false);
 				session.setCalmOffer({ diagram: false, monitorLines: true });
@@ -419,6 +437,7 @@ export function createScene3(env) {
 			},
 			async skip(ctx) {
 				clock.show(false);
+				mapSlot.show(false);
 				wallSlot.setMark(3);
 				wallSlot.show(true);
 				// The skip form: the clock's three captions on one page; then
@@ -516,6 +535,10 @@ export function createScene3(env) {
 		clock.show(false);
 		plate.show(false);
 		wallSlot.show(false);
+		// The section map in the read-out slot from the scene's start
+		// (preview review M-2).
+		mapSlot.setClot(0);
+		mapSlot.show(true);
 		const preset = env.scene3Preset || scene3PresetFromLocation();
 		version = preset;
 		p3 = null;
@@ -538,6 +561,7 @@ export function createScene3(env) {
 		}
 	});
 	let active = false;
+	if (env.world3 && env.world3.onNlabel) env.world3.onNlabel(() => active && strip());
 
 	return {
 		id: 3,
@@ -554,6 +578,9 @@ export function createScene3(env) {
 			session.setCalmOffer({ diagram: false });
 			replay.show(false);
 			clock.show(false);
+			mapSlot.show(false);
+			wallSlot.show(false);
+			plate.show(false);
 			stage.show(null);
 		},
 		async restart() {
@@ -571,6 +598,7 @@ export function createScene3(env) {
 			wallSlot: [...wallSlot.todo],
 			session: [...session.todo],
 			monitor: [...monitor.todo],
+			mapSlot: [...mapSlot.todo],
 		}),
 		/** For the S3-90 bridge's call line (the one string). */
 		emergency: emergencyValues(),

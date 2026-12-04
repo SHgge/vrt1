@@ -44,8 +44,8 @@
  */
 import * as THREE from 'three';
 
+import { WORLD_MIX_UNIFORMS, isWorldFadeRunning, veilAmount } from '../core/fade.js';
 import { getSessionState, requestCalm } from '../core/session-state.js';
-import { isWorldFadeRunning, veilAmount } from '../core/fade.js';
 import { getPlacement } from '../core/placement.js';
 
 const XR_ENTER_MS = 10000;
@@ -66,7 +66,6 @@ const CHOICE = {
 	'S1-08': ['p1x-1'],
 	'S1-09': ['gap-1'],
 	// Preview (T-006, `preview=1`): calm pause 1, Scenes 2-3.
-	'C1-01': ['continue'],
 	'S2-02': ['p2-1'],
 	'S2-04': ['leave'],
 	'S2-08': ['gap-1'],
@@ -77,7 +76,19 @@ const CHOICE = {
 	'S3-06': ['p3b-1', 'call-1'],
 	'S3-07': ['gap-1'],
 	'S3-90': ['continue'],
+	// Preview: Scenes 4-5.
+	'S4-02': ['p4a-3'],
+	'S4-07': ['p4b-2', 'look'],
+	'S4-08': ['gap-1'],
+	'S4-09': ['closer', 'back'],
+	'S5-02': ['case-1'],
+	'S5-03': ['r5-3'],
 };
+/** Scene 4: the catheter button's hold per mode (ms; UI-67 <= 5 s of
+ *  holding: the controls end each hold themselves). */
+const CATHETER_HOLD_MS = { advance: 5300, inflate: 5600, stent: 4600 };
+const CATHETER_ID = 'Cockpit_CatheterButton';
+const SCREEN_ID = 'Device_AngioScreen';
 /** World / slot targets per step, when the panel offers no button. */
 const WORLD = {
 	'S0-04': { target: 'heart-LAD' },
@@ -237,7 +248,7 @@ export function startDevScene(globals, frameHooks, options) {
 	const holdStop = !!q.holdstop && q.holdstop !== '0';
 	const skips = new Set(String(q.skips || '').split(/[,:]/).filter(Boolean));
 	const skipped = new Set();
-	const driver = { s207: false, goInTried: false, diverted: false, calmAsked: false };
+	const driver = { s207: false, goInTried: false, diverted: false, calmAsked: false, s501: 0, wrongTried: {} };
 	const { stage, engine, world1 } = lesson;
 	const interactions = stage.interactions;
 	const result = {
@@ -351,7 +362,7 @@ export function startDevScene(globals, frameHooks, options) {
 		return interactions.targets.find((t) => t.id === id) || null;
 	}
 	function targetPoint(t) {
-		return t.mesh.localToWorld(new THREE.Vector3(t.rect.x, t.rect.y, 0));
+		return t.mesh.localToWorld(t.rect ? new THREE.Vector3(t.rect.x, t.rect.y, 0) : new THREE.Vector3());
 	}
 	function pressTarget(id, opts = {}) {
 		const t = targetById(id);
@@ -556,6 +567,13 @@ export function startDevScene(globals, frameHooks, options) {
 			if (stage.calmPanel.mesh.visible && buttonsOf(stage, 'calm').includes('calm-continue')) return pressButton('calm', 'calm-continue');
 			return null;
 		}
+		// A calm pause (UI-25): "continue" once it has appeared.
+		if (s.mode === 'pause') {
+			const ids = buttonsOf(stage, 'calm');
+			if (stage.calmPanel.panel.disabled) return null;
+			for (const k of ['pause-next', 'calm-continue']) if (ids.includes(k)) return pressButton('calm', k);
+			return null;
+		}
 		if (s.mode !== 'running') return null;
 		if (!cur || isWorldFadeRunning()) return null;
 		const step = cur.step;
@@ -565,6 +583,9 @@ export function startDevScene(globals, frameHooks, options) {
 		// A dimmed button (S3-05's "next" during the red stage and its quiet)
 		// is not pressed: a student waits for it to light.
 		const dimmed = shown && shown.content.button && shown.content.button.dimmed ? shown.content.button.id : null;
+		// S5-04: "finish" on the log page (the further pages are optional;
+		// `s5more=1` reads them all).
+		if (step === 'S5-04' && ids.includes('finish') && !q.s5more) return pressButton(shown.kind, 'finish');
 		for (const k of ['next', 'save', 'fit-go-on']) if (ids.includes(k) && k !== dimmed) return pressButton(shown.kind, k);
 		if (dimmed) return null;
 		if (step === 'S0-01' && shown && shown.content.testLine) {
@@ -600,7 +621,21 @@ export function startDevScene(globals, frameHooks, options) {
 			}
 			return pressButton(shown.kind, 'go-in');
 		}
+		if (step === 'S5-01' && shown && shown.kind === 'cards') {
+			// The story order: the first card of the story not yet tapped.
+			const order = ['story-1', 'story-2', 'story-3', 'story-4'];
+			const k = driver.s501 || 0;
+			if (ids.includes(order[k])) {
+				driver.s501 = (k + 1) % 4;
+				return pressButton(shown.kind, order[k]);
+			}
+		}
 		for (const id of CHOICE[step] || []) if (ids.includes(id)) return pressButton(shown.kind, id);
+		const sc4 = lesson.preview && lesson.preview.world4;
+		if (sc4 && /^S4-0[1-6]$/.test(step)) {
+			const job = scene4Job(sc4, step);
+			if (job) return job;
+		}
 		if (step === 'S0-03' && !s.calm) return pressTarget('calm');
 		const w = WORLD[step];
 		if (!w) return null;
@@ -616,6 +651,31 @@ export function startDevScene(globals, frameHooks, options) {
 		for (let o = t.mesh; o; o = o.parent) if (!o.visible) parentsVisible = false;
 		if (!parentsVisible) return null;
 		return pressTarget(w.target, { holdMs: w.holdMs || 0 });
+	}
+
+	/** Scene 4: the picture's targets and the catheter button. */
+	function scene4Job(w4, step) {
+		const cath = w4.catheter;
+		const usable = (id) => {
+			const t = targetById(id);
+			return !!t && interactions._usableNow(t);
+		};
+		if (step === 'S4-01' && usable(`${SCREEN_ID}:angio-block`)) return pressTarget(`${SCREEN_ID}:angio-block`);
+		if (step === 'S4-03' && cath.wire.phase === 'choose') {
+			// `wrong=1`: the wrong branch first (the slide back and its line).
+			const f = w4.forks[cath.wire.fork];
+			if (!f) return null;
+			const wrongId = f.branches.find((id) => id !== f.correct);
+			const want = q.wrong && !driver.wrongTried[cath.wire.fork] ? wrongId : f.correct;
+			if (usable(`${SCREEN_ID}:${want}`)) {
+				if (want === wrongId) driver.wrongTried[cath.wire.fork] = true;
+				return pressTarget(`${SCREEN_ID}:${want}`);
+			}
+			return null;
+		}
+		const mode = cath.mode;
+		if (!mode || !cath.button.mesh.visible || !usable(CATHETER_ID)) return null;
+		return pressTarget(CATHETER_ID, { holdMs: CATHETER_HOLD_MS[mode] || 0 });
 	}
 
 	async function skipStep(why) {
@@ -654,6 +714,19 @@ export function startDevScene(globals, frameHooks, options) {
 				await sleep(1500);
 				result.phase = `stopped at ${stopAt}`;
 				return;
+			}
+			// The world's mix and fog per step (diagnosis of a tint left on).
+			if (cur && cur.step !== driver.lastStep) {
+				driver.lastStep = cur.step;
+				const sc = stage.scene;
+				(result.mix = result.mix || []).push({
+					step: cur.step,
+					fade: round1(WORLD_MIX_UNIFORMS.uWorldFade.value),
+					glass: round1(WORLD_MIX_UNIFORMS.uCalmGlass.value),
+					fog: sc.fog ? `#${sc.fog.color.getHexString()} ${round1(sc.fog.near)}-${round1(sc.fog.far)}` : null,
+					bg: sc.background && sc.background.isColor ? `#${sc.background.getHexString()}` : null,
+					glassReasons: getSessionState().glassReasons,
+				});
 			}
 			const before = snapshot();
 			changed(before);
@@ -742,6 +815,9 @@ export function startDevScene(globals, frameHooks, options) {
 			budget[2] = lesson.preview.scene2.budget;
 			budget[3] = lesson.preview.scene3.budget;
 			budget.C1 = lesson.preview.calmPause1.budget;
+			budget.C2 = lesson.preview.calmPause2.budget;
+			budget[4] = lesson.preview.scene4.budget;
+			budget[5] = lesson.preview.scene5.budget;
 			result.todo = lesson.report().todo;
 		}
 		for (const k of Object.keys(scenes)) scenes[k].budget = budget[k];

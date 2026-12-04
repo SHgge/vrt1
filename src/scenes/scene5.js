@@ -19,7 +19,6 @@
  */
 import { STRINGS, fill } from '../lesson/strings.js';
 import {
-
 	casePage,
 	finishPage,
 	lifeMessagePage,
@@ -32,7 +31,7 @@ import {
 	takeawayPage,
 } from '../ui/story-pages-45.js';
 import { charsOf, hinter } from './pages.js';
-import { playCue } from '../audio/engine.js';
+import { enterAudioScene, finishAudio, playCue } from '../audio/engine.js';
 
 /** The story order of S5-01 (fat, thin cap, crack, clot). */
 const RIGHT_ORDER = ['story-1', 'story-2', 'story-3', 'story-4'];
@@ -88,6 +87,8 @@ export function createScene5(env) {
 					const e = await ctx.wait((x) => x.type === 'press' && /^story-/.test(x.id));
 					if (order.includes(e.id)) continue;
 					order.push(e.id);
+					// One rising note per card tapped (SOUND_LIST S5: variant 1-4).
+					playCue('SND-S5-ORDER', { variant: order.length });
 					if (order.length < 4) {
 						stage.show('cards', orderPage({ order, outlined: [] }).content);
 						ctx.again();
@@ -102,7 +103,6 @@ export function createScene5(env) {
 					stage.show('cards', orderPage({ wrong: true, outlined }).content);
 					ctx.again();
 				}
-				playCue('SND-S5-ORDER');
 				stage.show('cards', { ...orderPage({ order: RIGHT_ORDER }).content, buttons: [{ id: 'next', label: STRINGS['NAV.btn.1'] }] });
 				ctx.page({ type: 'press', chars: 0, hint: hinter(stage, { button: 'next' }) });
 				await ctx.waitPress('next');
@@ -145,6 +145,7 @@ export function createScene5(env) {
 			tier: 'SHORT',
 			target: 25,
 			async run(ctx) {
+				playCue('SND-S5-LOG');
 				const finished = (await orFinish(ctx, logIntroPage())) || (await orFinish(ctx, logPage(log.summary())));
 				if (!finished && route !== 'demo5') await furtherPages(ctx);
 				await finish(ctx);
@@ -183,7 +184,7 @@ export function createScene5(env) {
 	}
 
 	async function finish(ctx) {
-		playCue('SND-S5-FINISH');
+		finishAudio();
 		log.save();
 		stage.show('system', finishPage().content);
 		ctx.page({ type: 'watch', chars: 0, hints: false });
@@ -194,6 +195,9 @@ export function createScene5(env) {
 		budget: 120,
 		steps,
 		async enter() {
+			// The treatment room stays, still; the bed fades, the heartbeat
+			// ends (SOUND_LIST B.10).
+			enterAudioScene(5);
 			stage.setStrip(null);
 		},
 		async exit() {},

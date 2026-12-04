@@ -11,7 +11,7 @@
  */
 import * as THREE from 'three';
 
-import { STRINGS, fill } from '../lesson/strings.js';
+import { STRINGS, fill, groupDigits } from '../lesson/strings.js';
 import { isDemo, previewFromLocation, routeFromLocation } from '../lesson/route.js';
 import { createEngine } from '../lesson/engine.js';
 import { createLog } from '../lesson/log.js';
@@ -22,6 +22,7 @@ import { createWorld0 } from './world0.js';
 import { getTier } from '../render/tier.js';
 import { playCue } from '../audio/engine.js';
 import { registerWarmObjects } from '../render/warmup.js';
+import { setTapMode } from '../core/tap-tab.js';
 
 /**
  * Scene 1 is a BOOT chunk (PERF_BUDGET E.1): its fetch starts when the main
@@ -38,7 +39,7 @@ const scene1Chunk = Promise.all([
 scene1Chunk.catch(() => {});
 
 /**
- * PREVIEW of Scenes 2-3 (T-006, `?preview=1` on the link): one more BOOT
+ * PREVIEW of Scenes 2-5 (T-006, `?preview=1` on the link): one more BOOT
  * chunk, fetched only when the link asks for it and awaited before
  * anything is built (so before the warm-up). Without the flag nothing of
  * it is fetched and the scene list is the published Scenes 0-1.
@@ -50,6 +51,9 @@ const previewChunk = preview
 			import(/* webpackChunkName: "boot-preview" */ './world3.js'),
 			import(/* webpackChunkName: "boot-preview" */ './scene2.js'),
 			import(/* webpackChunkName: "boot-preview" */ './scene3.js'),
+			import(/* webpackChunkName: "boot-preview" */ './world4.js'),
+			import(/* webpackChunkName: "boot-preview" */ './scene4.js'),
+			import(/* webpackChunkName: "boot-preview" */ './scene5.js'),
 		])
 	: null;
 if (previewChunk) previewChunk.catch(() => {});
@@ -61,6 +65,8 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 	const [{ createWorld1 }, { createScene1 }] = await scene1Chunk;
 	const t0 = performance.now();
 	const route = routeFromLocation();
+	// Teacher preset `tap=1`: "tap instead of hold" from the start (UI-67).
+	if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('tap') === '1') setTapMode(true, 'preset');
 	const log = createLog({ route });
 	const stage = createStage({ scene, interactions, cockpit });
 
@@ -97,19 +103,22 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 	const scenes = [scene0, scene1];
 	const extra = {};
 	if (previewChunk) {
-		const [w2mod, w3mod, s2mod, s3mod] = await previewChunk;
+		const [w2mod, w3mod, s2mod, s3mod, w4mod, s4mod, s5mod] = await previewChunk;
 		const tier = getTier();
 		const { world2, devices2 } = w2mod.createWorld2({ stage, interactions, world1, tier });
 		const { world3, devices3 } = w3mod.createWorld3({ stage, interactions, world1, tier, demo: isDemo(route) });
-		scene.add(world2.root, world3.root);
+		const { world4, devices4 } = w4mod.createWorld4({ stage, interactions, world1 });
+		scene.add(world2.root, world3.root, world4.root);
 		// Hidden roots and the preview's cockpit devices: warmed before the
 		// session (PERF_BUDGET E.3, src/render/warmup.js registry).
-		registerWarmObjects([world2.root, world3.root, ...world2.deviceObjects, ...world3.deviceObjects]);
+		registerWarmObjects([world2.root, world3.root, world4.root, ...world2.deviceObjects, ...world3.deviceObjects, ...world4.deviceObjects]);
 		w2mod.restoreScene1Flow(world1);
 		const { scene2, calmPause1 } = s2mod.createScene2({ ...env, world2, devices2, K: world1.K });
 		const scene3 = s3mod.createScene3({ ...env, world3, devices3, K: world1.K });
-		scenes.push(calmPause1, scene2, scene3);
-		Object.assign(extra, { world2, world3, devices2, devices3, scene2, scene3, calmPause1 });
+		const { scene4, calmPause2 } = s4mod.createScene4({ ...env, world4, devices4, waitedFirst: () => scene3.waitedFirst });
+		const scene5 = s5mod.createScene5({ ...env, labels: { N: world1.labels.Nlabel, F: groupDigits(world1.K) } });
+		scenes.push(calmPause1, scene2, scene3, calmPause2, scene4, scene5);
+		Object.assign(extra, { world2, world3, world4, devices2, devices3, devices4, scene2, scene3, scene4, scene5, calmPause1, calmPause2 });
 	}
 
 	let ended = false;
@@ -124,6 +133,11 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 			},
 			onEnd: () => {
 				ended = true;
+				// Scene 5 ends on its own finish panel (S5-04).
+				if (extra.scene5) {
+					stage.bar.setEnabled('skip', false);
+					return;
+				}
 				// "Skip step" has no meaning on the end panel: dimmed, not
 				// removed (UI-50; QA m-6).
 				stage.bar.setEnabled('skip', false);
@@ -151,7 +165,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		log,
 		world0,
 		world1,
-		scenes: { 0: scene0, 1: scene1, 2: extra.scene2, 3: extra.scene3 },
+		scenes: { 0: scene0, 1: scene1, 2: extra.scene2, 3: extra.scene3, 4: extra.scene4, 5: extra.scene5 },
 		preview: previewChunk ? extra : null,
 		route,
 		get started() {
@@ -175,6 +189,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 			if (extra.world2) {
 				extra.world2.update(delta, camera);
 				extra.world3.update(delta, camera);
+				extra.world4.update(delta, camera, t);
 			}
 			stage.endFrame();
 		},
@@ -184,8 +199,8 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 				buildMs,
 				pictureMs,
 				state: engine.state(),
-				todo: extra.scene2 ? { scene2: extra.scene2.todo(), scene3: extra.scene3.todo() } : undefined,
-				world: extra.world2 ? { 2: extra.world2.state, 3: extra.world3.state } : undefined,
+				todo: extra.scene2 ? { scene2: extra.scene2.todo(), scene3: extra.scene3.todo(), scene4: extra.scene4.todo() } : undefined,
+				world: extra.world2 ? { 2: extra.world2.state, 3: extra.world3.state, 4: extra.world4.state } : undefined,
 				records: engine.records,
 				log: log.data,
 				ui: stage.report(),

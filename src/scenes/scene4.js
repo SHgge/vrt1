@@ -51,8 +51,10 @@ import {
 } from '../ui/story-pages-45.js';
 import { STRINGS, lines } from '../lesson/strings.js';
 import { charsOf, hinter, withStubs } from './pages.js';
+import { flowReturn, playCue } from '../audio/engine.js';
+import { createCalmPause } from './calm-pause.js';
 import { isDemo } from '../lesson/route.js';
-import { playCue } from '../audio/engine.js';
+import { setCalmOffer } from '../core/session-state.js';
 import { stripContent } from './strip-values.js';
 
 const MODEL_MAG = 100;
@@ -63,55 +65,92 @@ const DEAD_SHARE = 0.4;
 const DEAD_SHARE_WAITED = 0.5;
 
 /**
- * Parts (Wave 3B; names of the owners' APIs as built in Wave 3A):
- *   world4.show(on), setCalm(calm)       bio: the treatment room, the
- *                                        cut model (wire, balloon, stent
- *                                        states from the catheter values)
- *   world4.screenPmag()                  bio: the screen picture's own
- *                                        magnification (P-1), computed
+ * Parts (src/scenes/world4.js from the owners' Wave 3A APIs):
+ *   world4.show(on) -> Promise           the treatment room (under a fade)
+ *   world4.focus('screen'|'model')       ONE exhibit in front (world fade)
+ *   world4.setCalm(calm)                 the contrast run holds still
+ *   world4.screenPmag()                  the picture's own magnification
+ *                                        (P-1), computed
  *   world4.setModel(stage)               bio: 'blocked' | 'wire' |
- *                                        'balloon' | 'stent' (skip path)
+ *                                        'balloon' | 'stent'
  *   world4.fillContrast() -> Promise     bio: the liquid fills the picture
  *   devices4.catheter                    core createCatheterControls:
- *     setMode('advance'|'inflate'|'deflate'|'stent'|'withdraw'|'contrast'),
- *     show(on), setHinted(on); emits { type: 'wire-fork', fork },
- *     { type: 'wire-wrong', branch }, { type: 'wire-at-block' },
- *     { type: 'balloon-full' } (3 ticks), { type: 'stent-open' },
- *     { type: 'press', id: 'deflate' | 'withdraw' | 'contrast', action }
+ *     setMode(m), show(on), setHinted(on), skip(part), reset(); the world
+ *     emits { type: 'wire-fork', fork }, { type: 'wire-branch', correct,
+ *     branch: 'lcx' | 'rca', action: true }, { type: 'wire-back' },
+ *     { type: 'wire-at-block' }, { type: 'balloon-full' },
+ *     { type: 'stent-open' }, { type: 'press', id: 'deflate' | 'withdraw' |
+ *     'contrast', action: true }
  *   devices4.screen                      core createScreenTargets on the
- *     artery-picture screen: setTargets('block' | 'forks' | null); emits
- *     { type: 'press', id: 'angio-block' | 'angio-other' | 'branch-<id>' }
+ *     picture: setTargets('block' | 'forks' | null), setHinted(on); emits
+ *     { type: 'press', id: 'angio-block' | 'angio-other', action: true }
  *   devices4.gauge                       core createPressureGauge: show(on)
  *   devices4.monitor                     core monitor: setFlowNoReading(on),
- *     setFlowStory(level, seconds, { from }) -> Promise
- *   devices4.pause(on)                   core session-state 'pause' mode
+ *     setFlowStory(level, seconds, { from }) -> Promise, zero()
  */
 export function createScene4(env) {
 	const { stage, log, route } = env;
 	const W = withStubs(env.world4, 'world4', {
-		show: undefined,
+		show: () => Promise.resolve(),
+		focus: () => Promise.resolve(),
 		setCalm: undefined,
-		screenPmag: () => 3,
+		screenPmag: () => 4,
 		setModel: undefined,
 		fillContrast: () => Promise.resolve(),
 	});
 	const dev = env.devices4 || {};
-	const cath = withStubs(dev.catheter, 'catheter', { setMode: undefined, show: undefined, setHinted: undefined });
-	const screen = withStubs(dev.screen, 'screen', { setTargets: undefined });
+	const cath = withStubs(dev.catheter, 'catheter', { setMode: undefined, show: undefined, setHinted: undefined, skip: undefined, reset: undefined });
+	const screen = withStubs(dev.screen, 'screen', { setTargets: undefined, setHinted: undefined });
 	const gauge = withStubs(dev.gauge, 'gauge', { show: undefined });
-	const monitor = withStubs(dev.monitor, 'monitor', { setFlowNoReading: undefined, setFlowStory: () => Promise.resolve() });
-	const D = withStubs(dev, 'devices4', { pause: undefined });
+	// "Tap instead of hold": the stage's ONE tap tab (UI J.12 ruling 2);
+	// hint 2 of a hold step offers it and the hint line names it.
+	const tap = stage.tapTab;
+	const holdHint = (line) => ({ line, plate: cath, tab: tap, tabLine: STRINGS['MENU.menu.16'] });
+	const monitor = withStubs(dev.monitor, 'monitor', { setFlowNoReading: undefined, setFlowStory: () => Promise.resolve(), zero: undefined });
 	const demo = isDemo(route);
 	const figPanel = () => stage.handles.figure.panel;
 
-	let note = '';
-	function strip(n = note, mag = MODEL_MAG) {
-		note = n;
-		stage.setStrip(stripContent({ mag, time: 'shortened', scene4: true, note }));
+	// Label strip (rule 9): the model's 100x, "steps shortened", thinning
+	// "not applicable"; the notes take turns per page (UI-52, P-6): the
+	// standing NOTE.note.8, and NOTE.note.28 while the picture (another
+	// magnification, with its own FOOT) is the exhibit; the monitor note
+	// NOTE.note.25 first while the flow returns (S4-06).
+	let turns = [''];
+	let turn = 0;
+	let fresh = true;
+	const NOTE = (id) => STRINGS[id];
+	function pushStrip() {
+		stage.setStrip(stripContent({ mag: MODEL_MAG, time: 'shortened', scene4: true, note: turns[turn % turns.length] }));
 	}
+	function strip(list) {
+		const l = Array.isArray(list) ? list : [list];
+		if (l.join('|') !== turns.join('|')) {
+			turns = l;
+			turn = 0;
+			fresh = true;
+		}
+		pushStrip();
+	}
+	function nextTurn() {
+		if (fresh) {
+			fresh = false;
+			return;
+		}
+		if (turns.length < 2) return;
+		turn++;
+		pushStrip();
+	}
+	const screenNotes = () => [NOTE('NOTE.note.8'), NOTE('NOTE.note.28')];
+	const modelNotes = () => [NOTE('NOTE.note.8')];
+	async function focus(which) {
+		await W.focus(which);
+		strip(which === 'screen' ? screenNotes() : modelNotes());
+	}
+
 	function show(ctx, page, { type = 'press', hint = {} } = {}) {
 		stage.show(page.kind, page.content);
 		ctx.page({ type, chars: charsOf(page.content), hint: hinter(stage, hint) });
+		nextTurn();
 	}
 	async function through(ctx, page, id = 'next') {
 		show(ctx, page, { hint: { button: id } });
@@ -121,29 +160,38 @@ export function createScene4(env) {
 	async function hold(ctx, page, mode, until, hintLine) {
 		cath.setMode(mode);
 		cath.show(true);
-		// P-4: "tap instead of hold" needs its own place (not the caption's
-		// button place): Wave 3B with xr-interaction-engineer.
-		show(ctx, page, { type: 'find', hint: { line: hintLine, plate: cath } });
+		// P-4: "tap instead of hold" is the tap tab (its own place), never
+		// the caption's button place.
+		tap.show(true);
+		show(ctx, page, { type: 'find', hint: holdHint(hintLine) });
 		await ctx.wait((e) => e.type === until);
+		tap.show(false);
+	}
+	/** Routes without S4-03 (or after its skip): the wire through the clot. */
+	function wireInPlace() {
+		cath.skip('wire');
+		W.setModel('wire');
 	}
 
+	// C2-01: a proper calm state; the treatment room is built behind the
+	// opaque glass (SCENES: the scale change happens while nothing is
+	// visible); page 1's "continue" (after 45 s) turns to page 2.
+	const calmP2 = createCalmPause({
+		stage,
+		log,
+		id: 'C2-01',
+		logKey: 'pause2',
+		pages: [(wc) => pause2Page(1, wc), (wc) => pause2Page(2, wc)],
+		seconds: () => (env.pauseSeconds !== undefined ? env.pauseSeconds : PAUSE_S),
+		onCovered: () => W.show(true),
+	});
 	const pause2 = {
 		id: 'C2-01',
 		tier: 'MAIN',
 		target: 60,
 		routes: ['main'],
-		async run(ctx) {
-			D.pause(true);
-			show(ctx, pause2Page(1, false), { type: 'watch' });
-			await ctx.sleep(env.pauseSeconds !== undefined ? env.pauseSeconds : PAUSE_S);
-			playCue('SND-UI-HINT1');
-			await through(ctx, pause2Page(1, true), 'continue');
-			await through(ctx, pause2Page(2, true), 'continue');
-			D.pause(false);
-		},
-		async skip() {
-			D.pause(false);
-		},
+		run: (ctx) => calmP2.run(ctx),
+		skip: () => calmP2.skip(),
 	};
 
 	let p4a = null;
@@ -155,10 +203,10 @@ export function createScene4(env) {
 			tier: 'MAIN',
 			target: 25,
 			async run(ctx) {
-				strip(STRINGS['NOTE.note.8'], 1);
+				await focus('screen');
 				await through(ctx, anglePage(W.screenPmag()));
 				screen.setTargets('block');
-				show(ctx, cap('S4-01.cap.1'), { type: 'find', hint: { line: STRINGS['S4-01.h1.1'] } });
+				show(ctx, cap('S4-01.cap.1'), { type: 'find', hint: { line: STRINGS['S4-01.h1.1'], plate: screen } });
 				for (;;) {
 					const e = await ctx.wait((x) => x.type === 'press' && /^angio-/.test(x.id));
 					log.firstChoice('S4-01', e.id);
@@ -168,10 +216,10 @@ export function createScene4(env) {
 				}
 				screen.setTargets(null);
 				await through(ctx, full('S4-01.fbr.1'));
-				strip(STRINGS['NOTE.note.8']);
 			},
 			async skip(ctx) {
 				screen.setTargets(null);
+				await focus('screen');
 				await through(ctx, full('S4-01.fbr.1'));
 			},
 		},
@@ -199,29 +247,47 @@ export function createScene4(env) {
 			tier: 'MAIN',
 			target: 60,
 			async run(ctx) {
+				await focus('screen');
 				await through(ctx, full('S4-03.pan.1'));
-				playCue('SND-S4-WIRE');
+				W.setModel('wire');
+				const c1 = cap('S4-03.cap.1');
 				for (;;) {
-					await hold(ctx, cap('S4-03.cap.1'), 'advance', 'wire-fork', STRINGS['S4-03.h1.1']);
-					screen.setTargets('forks');
-					const e = await ctx.wait((x) => x.type === 'wire-wrong' || x.type === 'wire-at-block' || x.type === 'wire-on');
-					screen.setTargets(null);
+					// Hold "advance": the stretch ends at a fork or at the block.
+					cath.setMode('advance');
+					cath.show(true);
+					tap.show(true);
+					show(ctx, c1, { type: 'find', hint: holdHint(STRINGS['S4-03.h1.1']) });
+					const e = await ctx.wait((x) => x.type === 'wire-fork' || x.type === 'wire-at-block');
+					tap.show(false);
 					if (e.type === 'wire-at-block') break;
-					if (e.type === 'wire-wrong') {
+					// At the fork: a branch on the picture.
+					screen.setTargets('forks');
+					show(ctx, c1, { type: 'find', hint: { line: STRINGS['S4-03.cap.1'], plate: screen } });
+					for (;;) {
+						const b = await ctx.wait((x) => x.type === 'wire-branch');
+						if (b.correct) break;
 						playCue('SND-S4-SLIDEBACK');
 						log.set('wrongBranches', (log.data.wrongBranches || 0) + 1);
-						const row = e.branch === 'rca' ? 'S4-03.fbw.1' : 'S4-03.fbw.2';
-						stage.show('caption', { ...cap('S4-03.cap.1').content, hint: STRINGS[row] });
+						screen.setTargets(null);
+						stage.show('caption', { ...c1.content, hint: STRINGS[b.branch === 'rca' ? 'S4-03.fbw.1' : 'S4-03.fbw.2'] });
 						ctx.again();
+						await ctx.wait((x) => x.type === 'wire-back');
+						screen.setTargets('forks');
 					}
+					screen.setTargets(null);
 				}
-				cath.show(false);
+				cath.setMode(null);
 				playCue('SND-S4-CONTACT');
+				// The wire in the cut model, through the clot.
+				await focus('model');
 				await through(ctx, cap('S4-03.fbr.1', { next: true }));
 			},
 			async skip(ctx) {
-				W.setModel('wire');
-				cath.show(false);
+				screen.setTargets(null);
+				cath.setMode(null);
+				tap.show(false);
+				wireInPlace();
+				await focus('model');
 				await through(ctx, cap('S4-03.fbr.1', { next: true }));
 			},
 		},
@@ -232,13 +298,13 @@ export function createScene4(env) {
 			async run(ctx) {
 				// Route variant (R-9): routes without S4-01 and S4-03.
 				if (route !== 'main') {
-					W.setModel('wire');
-					strip(STRINGS['NOTE.note.8']);
+					wireInPlace();
+					await focus('model');
 					await through(ctx, cap40());
-				}
+				} else await focus('model');
 				await through(ctx, full('S4-04.pan.1'));
+				W.setModel('balloon');
 				gauge.show(true);
-				playCue('SND-S4-INFLATE');
 				await hold(ctx, cap('S4-04.cap.1'), 'inflate', 'balloon-full', STRINGS['S4-04.h1.1']);
 				// After the first balloon the flow is "not measured yet".
 				monitor.setFlowNoReading(true);
@@ -246,14 +312,20 @@ export function createScene4(env) {
 				show(ctx, cap('S4-04.cap.2'), { hint: { plate: cath } });
 				await ctx.waitPress('deflate');
 				playCue('SND-S4-DEFLATE');
+				cath.setMode(null);
 				gauge.show(false);
 				await through(ctx, full('S4-04.fbr.1'));
 				await through(ctx, cap('S4-04.cap.3'));
 			},
 			async skip(ctx) {
+				if (route !== 'main') wireInPlace();
 				W.setModel('balloon');
+				cath.skip('balloon');
+				cath.setMode(null);
+				tap.show(false);
 				gauge.show(false);
 				monitor.setFlowNoReading(true);
+				await focus('model');
 				await through(ctx, full('S4-04.fbr.1'));
 			},
 		},
@@ -262,22 +334,27 @@ export function createScene4(env) {
 			tier: 'SHORT',
 			target: 30,
 			async run(ctx) {
+				await focus('model');
 				await through(ctx, full('S4-05.pan.1'));
+				W.setModel('stent');
 				gauge.show(true);
 				await hold(ctx, cap('S4-05.cap.1'), 'stent', 'stent-open', STRINGS['S4-05.cap.1']);
-				playCue('SND-S4-STENT');
 				cath.setMode('withdraw');
 				show(ctx, cap('S4-05.cap.2'), { hint: { plate: cath } });
 				await ctx.waitPress('withdraw');
 				playCue('SND-S4-WITHDRAW');
+				cath.setMode(null);
 				gauge.show(false);
-				await through(ctx, cap('S4-05.fbr.1'));
+				await through(ctx, cap('S4-05.fbr.1', { next: true }));
 			},
 			async skip(ctx) {
 				W.setModel('stent');
+				cath.skip('stent');
+				cath.setMode(null);
+				tap.show(false);
 				gauge.show(false);
-				cath.show(false);
-				await through(ctx, cap('S4-05.fbr.1'));
+				await focus('model');
+				await through(ctx, cap('S4-05.fbr.1', { next: true }));
 			},
 		},
 		{
@@ -285,21 +362,25 @@ export function createScene4(env) {
 			tier: 'SHORT',
 			target: 40,
 			async run(ctx) {
+				await W.focus('screen');
+				strip([NOTE('NOTE.note.25'), ...screenNotes()]);
 				cath.setMode('contrast');
 				cath.show(true);
-				strip(STRINGS['NOTE.note.25']);
 				show(ctx, cap('S4-06.cap.0'), { hint: { plate: cath } });
 				await ctx.waitPress('contrast');
-				cath.show(false);
+				cath.setMode(null);
 				ctx.page({ type: 'watch', chars: 0, hints: false });
-				playCue('SND-S4-RETURN');
+				flowReturn();
 				monitor.setFlowNoReading(false);
 				await Promise.all([W.fillContrast(), monitor.setFlowStory(0.8, 3, { from: 0 })]);
 				await flowPages(ctx);
 			},
 			async skip(ctx) {
 				W.setModel('stent');
+				cath.setMode(null);
+				await W.focus('screen');
 				monitor.setFlowNoReading(false);
+				W.fillContrast();
 				await monitor.setFlowStory(0.8, 0, { from: 0.8 });
 				await flowPages(ctx);
 			},
@@ -309,6 +390,9 @@ export function createScene4(env) {
 			tier: 'MAIN',
 			target: 35,
 			async run(ctx) {
+				// "Is the deposit gone?" is asked about the model: it is the
+				// exhibit from here to the end of the lesson (Scene 5 keeps it).
+				await focus('model');
 				const q = p4bPage();
 				show(ctx, q, { type: 'predict', hint: { line: STRINGS['PRED.h1.1'], button: 'p4b-1' } });
 				const e = await ctx.wait((x) => x.type === 'press' && /^p4b-/.test(x.id));
@@ -319,6 +403,7 @@ export function createScene4(env) {
 				await afterLook(ctx);
 			},
 			async skip(ctx) {
+				await focus('model');
 				log.predict('P4b', null);
 				p4b = STRINGS['PRED.fbr.2'];
 				await afterLook(ctx);
@@ -362,12 +447,15 @@ export function createScene4(env) {
 	];
 
 	async function flowPages(ctx) {
-		await through(ctx, cap('S4-06.cap.1'));
+		await through(ctx, cap('S4-06.cap.1', { next: true }));
+		// "Every calm panel until the end of S4-06 carries CALM.pan.3."
 		const share = env.waitedFirst && env.waitedFirst() ? DEAD_SHARE_WAITED : DEAD_SHARE;
 		await through(ctx, wallPage(1, env.oneEnding ? DEAD_SHARE : share));
-		if (demo) return;
-		await through(ctx, wallPage(2, env.oneEnding ? DEAD_SHARE : share));
-		await through(ctx, full('S4-06.pan.2'));
+		if (!demo) {
+			await through(ctx, wallPage(2, env.oneEnding ? DEAD_SHARE : share));
+			await through(ctx, full('S4-06.pan.2'));
+		}
+		setCalmOffer({ monitorLines: false });
 	}
 
 	async function afterLook(ctx) {
@@ -378,12 +466,15 @@ export function createScene4(env) {
 	}
 
 	function reset() {
-		cath.show(false);
+		cath.reset();
+		tap.show(false);
 		gauge.show(false);
 		screen.setTargets(null);
 		p4a = null;
 		p4b = null;
-		note = '';
+		turns = [''];
+		turn = 0;
+		fresh = true;
 	}
 
 	stage.onCalm((calm) => W.setCalm(calm));
@@ -393,20 +484,41 @@ export function createScene4(env) {
 		budget: 300,
 		steps,
 		async enter() {
-			W.show(true);
+			await W.show(true);
 			reset();
-			strip(STRINGS['NOTE.note.8']);
+			W.setModel('blocked');
+			// From the blockage: no flow on the monitor until the first
+			// balloon; the calm panels say the monitor is paused.
+			monitor.zero();
+			setCalmOffer({ diagram: false, monitorLines: true });
+			strip(screenNotes());
 		},
 		async exit() {
-			cath.show(false);
+			cath.setMode(null);
+			tap.show(false);
 			gauge.show(false);
+			screen.setTargets(null);
 			stage.show(null);
 		},
 		async restart() {
 			reset();
+			W.setModel('blocked');
+			monitor.zero();
+			await focus('screen');
 		},
-		todo: () => ({ world4: [...W.todo], catheter: [...cath.todo], screen: [...screen.todo], gauge: [...gauge.todo], monitor: [...monitor.todo], devices4: [...D.todo] }),
+		todo: () => ({ world4: [...W.todo], catheter: [...cath.todo], screen: [...screen.todo], gauge: [...gauge.todo], monitor: [...monitor.todo] }),
 	};
-	const calmPause2 = { id: 'C2', budget: 60, steps: [pause2], async enter() {}, async exit() { stage.show(null); } };
+	const calmPause2 = {
+		id: 'C2',
+		budget: 60,
+		steps: [pause2],
+		async enter() {},
+		async exit() {
+			stage.show(null);
+		},
+		async restart() {
+			calmP2.reset();
+		},
+	};
 	return { scene4, calmPause2 };
 }

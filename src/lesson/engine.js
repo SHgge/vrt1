@@ -130,6 +130,22 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 		return true;
 	}
 
+	/** Lesson sleeps tick while the simulation runs; rest sleeps (a calm
+	 *  pause's own wait) only in the pause. */
+	function tickSleepers(dt, inPause) {
+		const running = getSessionState().simRunning;
+		let any = false;
+		for (const x of sleepers) {
+			if (x.rest ? !inPause : !running) continue;
+			x.left -= dt;
+			if (x.left <= 0) any = true;
+		}
+		if (!any) return;
+		const done = sleepers.filter((x) => x.left <= 0);
+		sleepers = sleepers.filter((x) => x.left > 0);
+		for (const x of done) x.resolve();
+	}
+
 	function setHintLevel(level) {
 		if (!page) return;
 		const prev = page.level;
@@ -202,7 +218,19 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 			sleep(seconds) {
 				if (own.aborted) return Promise.reject(new Abort(own.reason));
 				return new Promise((resolve, reject) => {
-					sleepers.push({ left: seconds, resolve, reject, token: own });
+					sleepers.push({ left: seconds, resolve, reject, token: own, rest: false });
+				});
+			},
+			/**
+			 * Seconds of a calm PAUSE (UI-25, src/scenes/calm-pause.js): they
+			 * run only while the session is visible and in mode 'pause' (the
+			 * pause's own calm state), never in the calm view, the menu or
+			 * while hidden. The pause counts as lesson time.
+			 */
+			restSleep(seconds) {
+				if (own.aborted) return Promise.reject(new Abort(own.reason));
+				return new Promise((resolve, reject) => {
+					sleepers.push({ left: seconds, resolve, reject, token: own, rest: true });
 				});
 			},
 			/** Whether the step is aborted (scripts may check in loops). */
@@ -397,7 +425,17 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 			const s = getSessionState();
 			const dt = Math.min(Math.max(delta, 0), 0.1);
 			if (s.visibility === 'visible') headsetSeconds += dt;
-			if (!running || ended || !s.simRunning) return;
+			if (!running || ended) return;
+			// A calm pause is planned lesson time: its clock (restSleep) and
+			// the lesson's run while the student rests in it.
+			const inPause = s.mode === 'pause' && s.visibility === 'visible';
+			if (inPause) {
+				lessonActive += dt;
+				sceneActive += dt;
+				if (current && current.record.status === 'running') current.record.active += dt;
+			}
+			if (sleepers.length) tickSleepers(dt, inPause);
+			if (!s.simRunning) return;
 			lessonActive += dt;
 			sceneActive += dt;
 			if (current && current.record.status === 'running') current.record.active += dt;
@@ -408,17 +446,6 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 				let level = 0;
 				for (let i = 0; i < 3; i++) if (since >= times[i]) level = i + 1;
 				if (level > page.level) setHintLevel(level);
-			}
-			if (sleepers.length) {
-				const done = [];
-				for (const x of sleepers) {
-					x.left -= dt;
-					if (x.left <= 0) done.push(x);
-				}
-				if (done.length) {
-					sleepers = sleepers.filter((x) => x.left > 0);
-					for (const x of done) x.resolve();
-				}
 			}
 		},
 		/** An event from the stage: { type, id?, action?, ... }. */
