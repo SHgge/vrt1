@@ -545,7 +545,8 @@ const LINING_AT = 0.4;
  * monocyte.js BLOCK_FACE_Z = bio's cut face). One macrophage material for
  * the hero in the world and in the block (never both shown), a second
  * for the followers: both share ONE program (same key, same source); the
- * droplets are bio's lipid droplets.
+ * droplets are bio's lipid droplets. update(task) each frame;
+ * setCalm(on): while on, the block frame stays hidden (calmHidden).
  * @param {{ textures: object, paving: THREE.Texture,
  *   pavingDisordered: THREE.Texture, ruffle?: THREE.Texture }} look
  */
@@ -600,6 +601,9 @@ export function createMonocyteMeshes(look) {
 	const p = [0, 0, 0];
 	const dp = [0, 0, 0, 0];
 	const look1 = { foam: 0, lobes: 0, squeeze: 0 }; // reused (no allocation)
+	/** Hidden by a calm view (setCalm); update() keeps the block hidden. */
+	let calmHidden = false;
+	let lastInBlock = false;
 	/** Centre of a cell of radius r sitting on the cut face at (x, y). */
 	function onFace(x, y, r, scale) {
 		m.compose(v.set(x, y, BLOCK_FACE_Z - BEHIND_FACE * r), qI, sv.set(scale, scale, scale));
@@ -613,12 +617,23 @@ export function createMonocyteMeshes(look) {
 		block,
 		blockFrame,
 		meshes: [world, hero, followers, droplets, block.faces],
+		/** Calm view: while on, the lifted block stays hidden (update()
+		 *  does not show it); off shows it again if the task is in it. */
+		setCalm(on) {
+			calmHidden = !!on;
+			blockFrame.visible = lastInBlock && !calmHidden;
+		},
+		/** Whether a calm view hides the block now. */
+		get calmHidden() {
+			return calmHidden;
+		},
 		/** Writes the matrices from the task state (1 + 1 + 4 + 12). */
 		update(task) {
 			const st = task.state;
 			const inBlock = IN_BLOCK.has(st.state);
 			world.visible = !inBlock && st.state !== 'FLOWING' && st.state !== 'DONE';
-			blockFrame.visible = inBlock;
+			lastInBlock = inBlock;
+			blockFrame.visible = inBlock && !calmHidden;
 			if (world.visible) {
 				// The round monocyte; flattened on arrest (bio's squeeze is the
 				// same thickness scale: 1 - 0.45 squeeze = flatten).
@@ -642,10 +657,15 @@ export function createMonocyteMeshes(look) {
 			let heroY = task.heroAt[1];
 			if (st.state === 'ENTERING') {
 				// From resting flattened ON the lining (the top face, y = 0) at
-				// the cut edge, through it, down to its place in the wall.
+				// the cut edge, through it, down to its place in the wall. The
+				// centre is ON the lining exactly where the squeeze is greatest
+				// (LINING_AT; bio review fix1 m-1): above it before, inside after.
 				const f = st.enterF;
 				const top = r * st.flatten;
-				heroY = top + (task.heroAt[1] - top) * f;
+				heroY =
+					f < LINING_AT
+						? top * (1 - f / LINING_AT)
+						: task.heroAt[1] * ((f - LINING_AT) / (1 - LINING_AT));
 				const sq0 = (1 - st.flatten) / 0.45;
 				look1.squeeze =
 					f < LINING_AT
@@ -656,18 +676,31 @@ export function createMonocyteMeshes(look) {
 			hero.setMatrixAt(0, onFace(task.heroAt[0], heroY, r, 1));
 			hero.instanceMatrix.needsUpdate = true;
 			let n = 0;
+			// Called-in monocytes come FROM THE BLOOD through the lining
+			// (F-073 ruling; bio review fix1 M-1): each enters at the top face,
+			// already half through it (f from 0.1, never hanging above the
+			// block), and settles down to its place - the hero's path.
+			const fTop = R_MONO * MONOCYTE.flatten;
+			// Division (F-076): two similar daughters, not a bud (m-2) - the
+			// parent shrinks as the daughter grows out of it, both to 0.8 of
+			// the diameter (half the volume) while they part, then grow back.
+			const dv = st.division;
+			const kDiv = dv <= 0 ? 1 : dv < 0.4 ? 1 - 0.2 * (dv / 0.4) : 0.8 + 0.2 * ((dv - 0.4) / 0.6);
 			for (let i = 0; i < st.followers.length; i++) {
 				const f = st.followers[i];
 				if (f <= 0) continue;
 				const at = task.followerAt[i];
-				// Arrives from below the face (the deeper wall) into place.
-				followers.setMatrixAt(n++, onFace(at[0], at[1] - 0.3 * (1 - f), R_MONO, 1));
+				const g = 0.1 + 0.9 * f;
+				const k = i === 0 ? kDiv : 1;
+				followers.setMatrixAt(n++, onFace(at[0], fTop + (at[1] - fTop) * g, R_MONO * k, k));
 			}
-			if (st.division > 0) {
-				// One macrophage divides: a daughter beside the first follower.
+			if (dv > 0) {
+				// The second daughter: from inside the first, moving off.
+				// 3 mm behind it, so the two never z-fight while they overlap.
 				const at = task.followerAt[0];
-				const k = 0.7 + 0.3 * st.division;
-				followers.setMatrixAt(n++, onFace(at[0], at[1] - 0.19 * st.division, R_MONO * k, k));
+				onFace(at[0], at[1] - 0.19 * dv, R_MONO * kDiv, kDiv);
+				m.elements[14] -= 0.003;
+				followers.setMatrixAt(n++, m);
 			}
 			followers.count = n;
 			followers.instanceMatrix.needsUpdate = true;

@@ -425,6 +425,10 @@ export const MONOCYTE = Object.freeze({
 	rollSpeed: 10e-6 * MAGNIFICATION, // 0.2 m/s
 	rollLength: 1.5,
 	enterSeconds: 3,
+	/** Still ON the lining after the swap into the block, before the
+	 *  passage: the world fade-in has cleared (bio review fix1 m-1). Real
+	 *  seconds, not shortened by a skip. Authored. */
+	enterHoldSeconds: 0.6,
 	engulfSeconds: Object.freeze([1.5, 2.2, 3.2, 4.5]),
 	diameterUm: 8, // F-016 monocyte; S1 F.2
 	foamDiameterUm: 3 * RED_DIAMETER_UM.mode, // "about three red-cell widths" (F-084, art estimate, no number shown)

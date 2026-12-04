@@ -17,8 +17,11 @@
  *          front about 3 m from the eye): origin at the centre of its top
  *          (the lining), x along the stream, y up, z towards the student;
  *          the cut face at z = BLOCK_FACE_Z.
- *          ENTERING (the cell squeezes in through the lining at the top
- *          edge of the cut face and sinks to its place: QA M-2, the block
+ *          ENTERING (held MONOCYTE.enterHoldSeconds flattened on the
+ *          lining while the fade-in clears, then the cell squeezes in
+ *          through it at the top edge of the cut face, centre on the
+ *          lining at the greatest squeeze, and sinks to its place: QA M-2,
+ *          bio fix1 m-1; the block
  *          is drawn from the very call of goIn() / skip(), so the lesson's
  *          world fade swaps it in), MACROPHAGE, ENGULFING, STUCK_WAIT,
  *          STUCK; the droplets and the followers.
@@ -190,7 +193,8 @@ export function createMonocyteTask(options = {}) {
 				state.flatten = 1 - (1 - MONOCYTE.flatten) * smooth01(t / 0.6);
 				break;
 			case 'ENTERING': {
-				const f = smooth01(t / (MONOCYTE.enterSeconds * skipScale));
+				// Held flattened on the lining while the fade-in clears (m-1).
+				const f = smooth01((t - MONOCYTE.enterHoldSeconds) / (MONOCYTE.enterSeconds * skipScale));
 				state.enterF = f;
 				state.y = R_START * MONOCYTE.flatten * (1 - f) - 0.25 * f;
 				if (f >= 1) enter('MACROPHAGE');

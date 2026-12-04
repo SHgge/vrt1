@@ -11,16 +11,24 @@
  *               when the flow is shown again)
  *   S2-04:      s2.monocyte.start() / goIn() / swallow(i) / leave() / skip();
  *               s2.monocyteMeshes.blockFrame = the lifted cell block (move it)
- *   labels:     s2.labels (numbers; clockKey = which time label is true now)
+ *   labels:     s2.labels (numbers; clockKey = which time label is true now:
+ *               'ageLapse' | 'realSpeed' | 'shortened' | 'slowMotion' |
+ *               'still' = nothing moves, strip «Зогссон», STRIP.fld.time.1)
  *
  *   const s3 = createScene3Flow({ tier });   artery.add(s3.group);
  *   each frame: s3.update(delta, head, gaze);
  *   S3-03:      s3.stages.press()  cue 2 s, tear 3 s, six captures, shape
  *               change; the replay then holds at 1 min for the scan
  *   S3-03 scan, S3-04, S3-05: s3.stages.next() plays the next stretch
- *   read:       s3.stages.state (stage, T, q, labelKey, nextLive, ...)
+ *   read:       s3.stages.state (stage, T, q, labelKey, nextLive, ...);
+ *               s3.labels.clockKey = labelKey, or 'still' while no flow is
+ *               drawn and no clock runs (replay held, flow hidden at READY)
+ *   replay:     s3.stages.reset() (also clears the six capture lanes)
  *
  * Both: setCalm(on), setFlowHidden(on) (lesson-forced hide: fades, block),
+ * setStillExhibit(on) (clockKey 'still' while no run plays; never for
+ * Scene 0), (Scene 2: setCalm(on, { keepBlock: true }) leaves the cell
+ * block shown),
  * dispose(). Frame: the flow group of Scene 1 (seat frame, wall at y = 0
  * under E). The wall itself is src/bio's (createWall). Every drawn part is
  * src/bio's (lesion-meshes.js): LDL beads, macrophage hero, cell block,
@@ -221,6 +229,7 @@ export function createScene2Flow(options = {}) {
 
 	let calm = false;
 	let forcedHidden = false;
+	let stillExhibit = false;
 	let flowShown = true;
 	const labels = Object.assign({}, population.labels, ageLabels(), {
 		ldlDrawFactor: ldlDrawFactor(),
@@ -265,7 +274,9 @@ export function createScene2Flow(options = {}) {
 			const G = clock.update(delta);
 			updateFlowUniforms(G, head || null);
 			labels.K = clock.state.K;
-			labels.clockKey = age.state.labelKey || monocyte.state.labelKey || (flowShown ? 'slowMotion' : 'flowHidden');
+			// STILL (bio fix1 m-4): no run playing and no flowing cell drawn
+			// (or the lesson marks a still exhibit): the strip says «Зогссон».
+			labels.clockKey = age.state.labelKey || monocyte.state.labelKey || (flowShown && !stillExhibit ? 'slowMotion' : 'still');
 			return G;
 		},
 		setK(K) {
@@ -274,10 +285,18 @@ export function createScene2Flow(options = {}) {
 		setFlowHidden(on) {
 			forcedHidden = !!on;
 		},
-		setCalm(on) {
+		/** The lesson marks the world a still exhibit (e.g. the window block
+		 *  between and after the age runs): clockKey 'still' while no run
+		 *  plays, even if the flow is drawn. */
+		setStillExhibit(on) {
+			stillExhibit = !!on;
+		},
+		/** Calm view. The lifted cell block is hidden while calm (it stays
+		 *  hidden through update()); `{ keepBlock: true }` leaves it shown. */
+		setCalm(on, opts) {
 			calm = !!on;
 			ldl.wall.visible = !calm;
-			monocyteMeshes.blockFrame.visible = !calm && monocyteMeshes.blockFrame.visible;
+			monocyteMeshes.setCalm(calm && !(opts && opts.keepBlock));
 		},
 		dispose() {
 			group.removeFromParent();
@@ -338,7 +357,8 @@ export function createScene3Flow(options = {}) {
 	});
 	setDepositRelief(T);
 	const clock = createFlowClock({ K, c: plaque.stationFactor });
-	const stages = createClotStages({ K, calmResume: options.calmResume });
+	// reset() (the replay) also clears the six capture lanes below.
+	const stages = createClotStages({ K, calmResume: options.calmResume, onReset: resetLanes });
 	const group = new THREE.Group();
 	group.name = 'Flow_Scene3';
 	for (const m of meshes) group.add(m);
@@ -390,6 +410,14 @@ export function createScene3Flow(options = {}) {
 	const lane = [];
 	for (let i = 0; i < n; i++)
 		lane.push({ a: anchors[i].a, x: anchors[i].x, sCatch: 0, caught: false, s: 0, sink: 0 });
+	function resetLanes() {
+		for (const L of lane) {
+			L.caught = false;
+			L.sCatch = 0;
+			L.s = 0;
+			L.sink = 0;
+		}
+	}
 	const G0 = 0;
 	const m4 = new THREE.Matrix4();
 	const rot = new THREE.Matrix4();
@@ -455,6 +483,7 @@ export function createScene3Flow(options = {}) {
 
 	let calm = false;
 	let forcedHidden = false;
+	let stillExhibit = false;
 	let flowShown = true;
 	const labels = Object.assign({}, population.labels, clotLabels(K), {
 		K,
@@ -497,11 +526,22 @@ export function createScene3Flow(options = {}) {
 			updateHeroes(G);
 			clot.update(curves, CLOT_MOUND.along, CLOT_MOUND.out, CLOT_MOUND.across, CLOT_MOUND.redAlong);
 			if (deposit) deposit.setTearOpen(st.tear);
-			labels.clockKey = st.labelKey;
+			// STILL (bio fix1 m-4): no flowing cell drawn and no clock running
+			// - before the tear with the flow hidden, a replay stretch held
+			// (the scan at 1 min, between stretches, after the occlusion,
+			// setClotTime for the diagram / skip routes) - or the lesson
+			// marks a still exhibit. stages.state.labelKey is unchanged (A-14).
+			const running = st.stretch >= 0 ? !st.holding : st.stage !== 'READY';
+			labels.clockKey = stillExhibit || (!flowShown && !running) ? 'still' : st.labelKey;
 			return G;
 		},
 		setFlowHidden(on) {
 			forcedHidden = !!on;
+		},
+		/** The lesson marks the world a still exhibit (S3-06 after the
+		 *  diagram route, S3-07 after the clock dial): clockKey 'still'. */
+		setStillExhibit(on) {
+			stillExhibit = !!on;
 		},
 		setCalm(on) {
 			calm = !!on;
