@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 16:42 +0800 | HEAD at update: 667fe43 (+ this commit) | Branch: dev
+Updated: 2026-12-04 16:53 +0800 | HEAD at update: f97c4c4 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,7 +14,8 @@ button, nextLive / replay restart, S5-01.fbw.1 text-fits.
 QA review DONE 5ace60f: FAIL, 8 major / 21 minor (docs/reviews/qa-2026-12-04-T-006-preview.md). D-014 defaults (M-3, M-6).
 RUNNING fix round 1 (all Opus; if one died, relaunch with the brief in T-006 step 3 + CONTINUE):
 - lesson-designer: M-1, M-3, M-5, M-7, M-8 (world2), m-15, m-18, SCENES B.4 re-time -> evidence/T-006/fix1/.
-- hemodynamics-sim-engineer (src/sim only): M-2, M-8 sim side (finish() idempotent), m-9, m-10.
+- sim DONE f97c4c4 (M-2, M-8 sim side, m-9 via core re-export); m-10 followers + calm freeze routed to lesson-designer.
+  Owed: bio + render review of the new squeeze-in, DC-T6-01 re-run.
 - cell-lookdev-artist M-4 net copy DONE 687a35f (createScanPlateNet); wiring + m-4 fog sent to the lesson-designer.
   Owed for the net: biomedical review, render cost check, device legibility check.
 - biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
@@ -24,7 +25,7 @@ Then: one fix round by the owners; owner's headset feedback first when it arrive
 
 ## Uncommitted work expected
 
-- Why uncommitted: fix-round-1 agents are still editing src/scenes, src/sim, src/bio and writing evidence/T-006/fix1 (checked 16:42; lesson-designer now wiring the net in world3.js); commit after each hand-back. st1/st2.txt = scratch, not ours to commit.
+- Why uncommitted: fix-round-1 agents are still editing src/scenes, src/sim, src/bio and writing evidence/T-006/fix1 (checked 16:53; lesson-designer finishing M-1/3/5/7/8, net wiring, m-10); commit after each hand-back. st1/st2.txt = scratch, not ours to commit.
 - Snapshots: refs/wip/20261204-163640 (fix round 1 mid-edit), refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
 ## Next (ordered)
