@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 02:48 +0800 | HEAD at update: 3d34651 (+ this commit) | Branch: dev
+Updated: 2026-12-05 02:54 +0800 | HEAD at update: 5536ff2 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -18,8 +18,9 @@ RUNNING (Opus; relaunch with the same brief + CONTINUE if one died):
 - qa-verifier: strip-fit reads row1Limits; scene-sim3 mono=enter|leave + mid-entry captures; re-run of all old checks
   and audits; DC-T6 rows into DEVICE_CHECKS -> docs/reviews/qa-2026-12-05-T-006-recheck.md, evidence/T-006/qa2/.
 - render review DONE 978fb58 (APPROVE; plan 47 -> 39 programs) + D-016. Round 3 lesson DONE 0eb1154 (47 -> 44 programs, textures
-  93.5 -> 63.1 MiB) + catheter fog 3d34651 (-> 43). RUNNING: render fog-amount R-1 + geometry row in perf.sh.
-  Then artist R-1/R-2 + wall.js texture cache + look sign-off smear 1024 / overlay 512. Device check DC-T6-R1 (boot time, programs) owed.
+  93.5 -> 63.1 MiB) + catheter fog 3d34651 (-> 43). render R-1 fog amount + geometry in use DONE 5536ff2
+  (its scene-budget.js / perf.sh hunks wait with the QA hand-back).
+  RUNNING artist R-1/R-2 + wall.js cache + look sign-off (then world3 restFrame line, main session). Device check DC-T6-R1 (boot time, programs) owed.
 Bio fix-1 review DONE 1445c49 (all its fixes in bb363ec / 2ee2e29); bio still to confirm the S2-07 one-line card (D-015).
 - biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
 - Teacher text (Mongolian, scene by scene): owner wants only a PDF -> exported to ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf
