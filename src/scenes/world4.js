@@ -81,6 +81,12 @@ const ROOM_BACKGROUND = 0x1e2226;
 const ROOM_FOG = { near: 60, far: 120 };
 /** Height of the cut model's axis at 3.1 m (see createWorld4). */
 const MODEL_Y = 1.4;
+/** The model's callout: centre 13.5 degrees above E, so its drawn plate
+ *  (about 5 degrees tall) starts about 1.5 degrees above zone P's top edge
+ *  (+9.5, P_FULL): the question and full pages of S4-07..S4-09 never meet
+ *  it and it stays in view with the model (QA m-1; bio P-0). */
+const MODEL_CALLOUT_ELEV = 13.5;
+const MODEL_CALLOUT_X = 0.75;
 
 /**
  * The forks the student chooses at (M-2). Each: the two screen targets of
@@ -374,8 +380,17 @@ export function createWorld4({ stage, interactions, world1 }) {
 
 	// The cut model is cut open and its layers tinted (X-09): its callout
 	// NOTE.call.1 «Зүсэж, / өнгө нэмсэн» stands above its right half while
-	// it is in view (bio review P-0: every exaggeration in view labelled).
-	const modelCallout = createCallout({ name: 'Device_ModelCallout', lines: lines('NOTE.call.1'), at: new THREE.Vector3(0.75, MODEL_Y + 0.45, pose[2] + 0.05) });
+	// it is in view (bio review P-0: every exaggeration in view labelled),
+	// above zone P (MODEL_CALLOUT_ELEV), so it does not yield to panels.
+	const calloutZ = pose[2] + 0.05;
+	const calloutY = EYE_Y + Math.hypot(MODEL_CALLOUT_X, calloutZ) * Math.tan(MODEL_CALLOUT_ELEV * DEG);
+	const modelCallout = createCallout({
+		name: 'Device_ModelCallout',
+		lines: lines('NOTE.call.1'),
+		at: new THREE.Vector3(MODEL_CALLOUT_X, calloutY, calloutZ),
+		eye: new THREE.Vector3(0, EYE_Y, 0),
+		yields: false,
+	});
 	root.add(modelCallout.mesh);
 
 	// ── Exhibit in front (file header) ───────────────────────────────────

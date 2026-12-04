@@ -8,6 +8,15 @@
  *
  *   const c = createCallout({ name, lines, at, eye });  parent.add(c.mesh)
  *   c.show(on)
+ *   holdCallouts(on)   (stage) every callout yields to a tall panel
+ *
+ * A world callout stands in front of zone P from some seats; while a panel
+ * taller than a caption (full page, figure page, question, cards, system,
+ * calm or menu panel) is shown, every callout is held hidden (QA m-1,
+ * recheck 2026-12-05). The scene's own wish (`show`) is kept, so the
+ * callout comes back by itself when only a caption is shown again. A
+ * callout placed clear of zone P (above its top edge, +9.5 degrees) is
+ * built with `yields: false` and is never held.
  */
 import * as THREE from 'three';
 
@@ -19,11 +28,22 @@ const PLATE_DEG = { w: 20, h: 5.6 };
 const BODY_DEG = 1.6;
 const PX_PER_DEG = 48;
 
+/** Every callout built, and whether a tall panel holds them hidden. */
+const all = [];
+let held = false;
+
+/** Stage: a panel taller than a caption is shown (true) or not (false). */
+export function holdCallouts(on) {
+	if (held === !!on) return;
+	held = !!on;
+	for (const c of all) if (c.yields) c.mesh.visible = c.wanted && !held;
+}
+
 /**
  * @param {{ name: string, lines: string[], at: THREE.Vector3,
- *   eye?: THREE.Vector3 }} o
+ *   eye?: THREE.Vector3, yields?: boolean }} o
  */
-export function createCallout({ name, lines, at, eye = new THREE.Vector3(0, 1.2, 0) }) {
+export function createCallout({ name, lines, at, eye = new THREE.Vector3(0, 1.2, 0), yields = true }) {
 	const canvas = document.createElement('canvas');
 	canvas.width = Math.round(PLATE_DEG.w * PX_PER_DEG);
 	canvas.height = Math.round(PLATE_DEG.h * PX_PER_DEG);
@@ -72,10 +92,13 @@ export function createCallout({ name, lines, at, eye = new THREE.Vector3(0, 1.2,
 	}
 	draw();
 	fontReady.then(draw, draw);
+	const entry = { mesh, wanted: false, yields };
+	all.push(entry);
 	return {
 		mesh,
 		show(on) {
-			mesh.visible = !!on;
+			entry.wanted = !!on;
+			mesh.visible = entry.wanted && !(held && yields);
 		},
 	};
 }

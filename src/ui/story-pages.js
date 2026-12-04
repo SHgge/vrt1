@@ -103,7 +103,23 @@ export function recorded(buttons = [NEXT]) {
 	return fullLines([STRINGS['PRED.fbr.1']], buttons);
 }
 
-/** A card page from rows: `cards` [{ id, row, picture, state? }]. */
+/** A card's label lines: the row's, or joined (`oneLine`, `groups`). */
+function cardLabel(k) {
+	const l = lines(k.row);
+	if (k.oneLine) return [l.join(' ')];
+	if (!k.groups) return l;
+	const out = [];
+	let i = 0;
+	for (const n of k.groups) {
+		out.push(l.slice(i, i + n).join(' '));
+		i += n;
+	}
+	if (i < l.length) out.push(l.slice(i).join(' '));
+	return out;
+}
+
+/** A card page from rows: `cards` [{ id, row, picture, state?, oneLine?,
+ *  groups? }]. */
 export function cardPage(lineIds, cards, buttons) {
 	return {
 		kind: 'cards',
@@ -111,7 +127,9 @@ export function cardPage(lineIds, cards, buttons) {
 			lines: lineIds.flatMap((id) => lines(id)),
 			// `oneLine`: the row's words on one label line, in a card made as
 			// wide as the line needs (QA m-5; the words are SCRIPT's).
-			cards: cards.map((k) => ({ id: k.id, label: k.oneLine ? [lines(k.row).join(' ')] : lines(k.row), picture: k.picture, state: k.state, badge: k.badge })),
+			// `groups`: the row's lines joined in runs of these counts (S5-01
+			// [2, 1]: two label lines, QA n-2; words and order are SCRIPT's).
+			cards: cards.map((k) => ({ id: k.id, label: cardLabel(k), picture: k.picture, state: k.state, badge: k.badge })),
 			buttons,
 		},
 	};

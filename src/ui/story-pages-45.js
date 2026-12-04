@@ -102,7 +102,8 @@ export const S4_RECAP = Object.freeze(['S4-08.ans.1', 'S4-08.ans.2', 'S4-08.ans.
  *  `outlined` the two swapped ones after a wrong order. */
 export const STORY_CARDS = Object.freeze([
 	{ id: 'story-3', row: 'S5-01.card.3', n: 3 },
-	{ id: 'story-1', row: 'S5-01.card.1', n: 1 },
+	// «Ханан дахь / өөх»: two label lines, not three (QA n-2).
+	{ id: 'story-1', row: 'S5-01.card.1', n: 1, groups: [2, 1] },
 	{ id: 'story-4', row: 'S5-01.card.4', n: 4 },
 	{ id: 'story-2', row: 'S5-01.card.2', n: 2 },
 ]);

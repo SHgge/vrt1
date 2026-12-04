@@ -40,6 +40,7 @@ import { calmStrip } from './strip-values.js';
 import { createMagDial } from '../core/dial.js';
 import { createMonitor } from '../core/monitor.js';
 import { haptic } from '../core/haptics.js';
+import { holdCallouts } from '../ui/callout.js';
 import { updatePanelHints } from '../ui/panel.js';
 
 /** UI-61: answers are inert for 1.0 s after their panel appears; other
@@ -248,7 +249,15 @@ export function createStage({ scene, interactions, cockpit }) {
 		};
 	}
 
+	/** QA m-1: world callouts yield while a panel taller than a caption
+	 *  (any reading panel but the caption, the calm panel, the menu) stands
+	 *  in zone P; they come back with a caption alone (src/ui/callout.js). */
+	function applyCalloutHold() {
+		holdCallouts(getSessionState().mode !== 'running' || (!!shown && shown.kind !== 'caption'));
+	}
+
 	function applyMode(s) {
+		applyCalloutHold();
 		if (s.mode === 'running') {
 			commit(calmPanel, null);
 			commit(menuPanel, null);
@@ -314,6 +323,7 @@ export function createStage({ scene, interactions, cockpit }) {
 		show(kind, content) {
 			shown = kind ? { kind, content } : null;
 			hint = null;
+			applyCalloutHold();
 			for (const k of READING) handles[k].panel.setHinted(null);
 			if (getSessionState().calm) return;
 			applyShown();
