@@ -27,12 +27,28 @@
  * fade the world": `onStep` runs at the press, the lock-out counts from the
  * press), or a function `(index) => boolean` deciding per mark.
  *
+ * A step that RUNS (`waitStep: true`; the age dial of Scene 2, the replay
+ * dial of Scene 3): `onStep` returns a promise (an authored animation,
+ * src/core/run-clock.js) and the dial stays locked until it has resolved,
+ * then for `lockS` more (UI-68: "locked briefly after any step").
+ *
+ * The lesson's lock-out (`setLimit(n)`): presses are taken only while the
+ * pointer is below mark n (SCENES S2-03 stops the age dial at mark 2,
+ * S2-05 at mark 4); the next-mark ring is hidden while the dial is at its
+ * limit, so the face never outlines a mark the step does not offer.
+ *
  * API:
  *   createMagDial({ interactions, side, marks, markAngles, id, name, fade,
- *                   holdS, lockS, onStep, onSettled, drawFace })
+ *                   holdS, lockS, onStep, onSettled, drawFace, waitStep,
+ *                   ringRadius, pointerScale, limit })
  *   dial.group (`Cockpit_MagDial`, userData.uiShell = true)
  *   dial.update(deltaSeconds)       once per frame (pointer travel, lock)
  *   dial.index, dial.locked, dial.marks, dial.log, dial.rect()
+ *   dial.limit, dial.setLimit(n)    the lesson's lock-out (see above)
+ *   dial.stepping                   true while a waited step runs
+ *   dial.redrawFace(drawFace?)      draws the face canvas again ONCE (e.g.
+ *                                   when the bundled font has loaded; never
+ *                                   per frame, UI-39)
  *   dial.setToLast({ fade }) -> Promise<boolean>
  *                                   the "skip step" path: ONE step straight
  *                                   to the last mark (the marks between are
@@ -117,6 +133,10 @@ export function createMagDial({
 	onStep = () => {},
 	onSettled = () => {},
 	drawFace = defaultFace,
+	waitStep = false,
+	ringRadius = 0.011,
+	pointerScale = 0.86,
+	limit: initialLimit = Infinity,
 }) {
 	const size = spanMetres(FACE_DEG, SHELL_RADIUS);
 	const markAngles = [];
@@ -143,6 +163,7 @@ export function createMagDial({
 			y: centre - markRadius * Math.cos(a * DEG),
 		})),
 	};
+	let faceDrawer = drawFace;
 	drawFace(canvas.getContext('2d'), layout);
 	const texture = new THREE.CanvasTexture(canvas);
 	texture.colorSpace = THREE.SRGBColorSpace;
@@ -168,19 +189,21 @@ export function createMagDial({
 	// Pointer: a bar from the centre to the mark radius, 4 mm wide
 	// (UI-80: >= 0.15 degree = 3.3 mm at 1.25 m).
 	const metresPerPx = size / CANVAS;
-	const pointerLen = markRadius * metresPerPx * 0.86;
+	const pointerLen = markRadius * metresPerPx * pointerScale;
 	const pointerGeo = new THREE.PlaneGeometry(0.0045, pointerLen);
 	pointerGeo.translate(0, pointerLen / 2, 0.002);
 	const pointer = new THREE.Mesh(pointerGeo, cyan);
 	pointer.name = `${name}_Pointer`;
 	group.add(pointer);
 	// Next-mark ring (line 0.18 degree = 3.9 mm).
-	const ringR = 0.011;
+	const ringR = ringRadius;
 	const ring = new THREE.Mesh(new THREE.RingGeometry(ringR, ringR + 0.0039, 28), cyan);
 	ring.name = `${name}_NextMark`;
 	group.add(ring);
 
 	let index = 0;
+	let limit = Math.min(marks - 1, initialLimit);
+	let stepping = false;
 	let locked = false;
 	let lockUntil = 0;
 	let pointerFrom = markAngles[0];
@@ -191,7 +214,7 @@ export function createMagDial({
 
 	function placeRing() {
 		const next = index + 1;
-		ring.visible = next < marks;
+		ring.visible = next < marks && next <= limit;
 		if (!ring.visible) return;
 		const m = layout.marks[next];
 		ring.position.set((m.x - centre) * metresPerPx, (centre - m.y) * metresPerPx, 0.002);
@@ -238,8 +261,20 @@ export function createMagDial({
 		} catch (err) {
 			console.error('[PAGE_ERROR] dial step failed:', err);
 		}
-		lockUntil = now() + lockS;
 		log.push({ t: stamp(), event: 'stepped', at: next });
+		if (waitStep && result && typeof result.then === 'function') {
+			// Locked until the run has ended, then lockS more (lockUntil 0 =
+			// no unlock time yet).
+			stepping = true;
+			const end = () => {
+				stepping = false;
+				lockUntil = now() + lockS;
+				log.push({ t: stamp(), event: 'run-ended', at: next });
+				return true;
+			};
+			return result.then(end, end);
+		}
+		lockUntil = now() + lockS;
 		return Promise.resolve(result).then(
 			() => true,
 			() => true,
@@ -250,13 +285,13 @@ export function createMagDial({
 		id,
 		mesh: plate.mesh,
 		pressHaptic: false,
-		enabled: () => !locked && index < marks - 1 && !(fadeAt(index + 1) && isWorldFadeRunning()),
+		enabled: () => !locked && index < limit && !(fadeAt(index + 1) && isWorldFadeRunning()),
 		view: {
 			setHover: (on) => plate.setHover(id, on),
 			setPressed: (on) => plate.setPressed(id, on),
 		},
 		onPress: (source) => {
-			if (locked || index >= marks - 1) return;
+			if (locked || index >= limit) return;
 			if (fadeAt(index + 1) && isWorldFadeRunning()) return;
 			if (source.controller) haptic('detent', source.controller);
 			runStep(index + 1, source);
@@ -288,6 +323,24 @@ export function createMagDial({
 		},
 		get marks() {
 			return marks;
+		},
+		get limit() {
+			return limit;
+		},
+		get stepping() {
+			return stepping;
+		},
+		/** The lesson's lock-out: presses only while the pointer is below n. */
+		setLimit(n) {
+			limit = Math.max(0, Math.min(marks - 1, Number.isFinite(n) ? Math.round(n) : marks - 1));
+			placeRing();
+		},
+		redrawFace(draw) {
+			if (draw) faceDrawer = draw;
+			const ctx = canvas.getContext('2d');
+			ctx.clearRect(0, 0, CANVAS, CANVAS);
+			faceDrawer(ctx, layout);
+			texture.needsUpdate = true;
 		},
 		update(delta) {
 			if (pointerT < 1) {

@@ -83,6 +83,10 @@
  *   onPress?: (source: object) => void,
  *   onHoldProgress?: (progress: number, source: object) => void,
  *   onHoldEnd?: (completed: boolean, source: object) => void,
+ *   holdHapticLevel?: (progress: number) => number, // 0..1 for the "hold
+ *                                        // running" ramp (default: the hold's
+ *                                        // own progress); a hold-to-fill gives
+ *                                        // its fill level (Scene 4 balloon)
  *   view?: { setHover?: (on: boolean) => void, setPressed?: (on: boolean) => void,
  *            setProgress?: (p: number) => void },
  * }} Target
@@ -317,6 +321,32 @@ export class InteractionSystem {
 		for (const p of this._allPointers) if (p.hover === target) this._setHover(p, null);
 		if (this.active && this.active.target === target) this._cancelActive('unregistered');
 		this.targets.splice(i, 1);
+	}
+
+	/**
+	 * Ends the running hold on `target` as COMPLETED (a hold-to-run whose
+	 * own model has finished before `holdSeconds`: a wire at the fork, a
+	 * balloon with its three ticks). Same effects as a hold that ran out:
+	 * the press look ends, the double pulse "hold complete" (haptic table),
+	 * `onHoldEnd(true)`. The trigger is still down: nothing else is pressed
+	 * until a new trigger-down. Returns false if `target` is not holding.
+	 */
+	completeHold(target) {
+		if (this._forward) return this._forward.completeHold(target);
+		const a = this.active;
+		if (!a || a.kind !== 'hold' || a.target !== target) return false;
+		this.active = null;
+		this.stats.holdsCompleted++;
+		if (target.view && target.view.setPressed) target.view.setPressed(false);
+		if (a.pointer.kind === 'controller') haptic('complete', a.pointer.controller);
+		if (target.onHoldEnd) target.onHoldEnd(true, a.pointer.source);
+		return true;
+	}
+
+	/** True while `target` holds (the trigger down or inside the grace). */
+	isHolding(target) {
+		if (this._forward) return this._forward.isHolding(target);
+		return !!(this.active && this.active.kind === 'hold' && this.active.target === target);
 	}
 
 	/** UI-61: a target that just appeared is inert for a moment. */
@@ -866,7 +896,8 @@ export class InteractionSystem {
 		a.progress = Math.min(1, a.progress + dt / holdS);
 		if (a.target.view && a.target.view.setProgress) a.target.view.setProgress(a.progress);
 		if (a.target.onHoldProgress) a.target.onHoldProgress(a.progress, a.pointer.source);
-		if (a.pointer.kind === 'controller') haptic('hold', a.pointer.controller, a.progress);
+		if (a.pointer.kind === 'controller')
+			haptic('hold', a.pointer.controller, a.target.holdHapticLevel ? a.target.holdHapticLevel(a.progress) : a.progress);
 		if (a.progress >= 1) {
 			this.active = null;
 			this.stats.holdsCompleted++;

@@ -35,7 +35,20 @@
  *                  reason is set (`setHeartbeatRest`: time stopped, an
  *                  age-dial run, the S1-07 hold). It does NOT depend on
  *                  volume, mute, `sound=off` or `beat=monitor`
- *   glass          0..1 target of the calm glass (1 in a calm state)
+ *   glass          0..1 target of the calm glass: 1 in a calm state, and
+ *                  1 while the glass is CLOSED for a reason that is not a
+ *                  calm state (`setGlassClosed`: the diagram version of
+ *                  Scene 3, SCENES S3-91, "glass closed throughout")
+ *   glassClosed    the glass is closed outside a calm state (S3-91): NOT
+ *                  calm, timers and hints run, the heartbeat plays and the
+ *                  monitor stays LIVE (UI_RULES part B, ruling on SQ-21)
+ *   glassReasons   the reasons it is closed for (e.g. ['diagram'])
+ *   calmOffer      what the calm panel offers besides "continue" (UI-24):
+ *                  { diagram: the second button "continue as a diagram"
+ *                    (Scene 3 only; shown in the calm VIEW, not in a calm
+ *                    pause), monitorLines: the two lines "the monitor is
+ *                    paused; his heart goes on beating" (S3-05 to the end
+ *                    of S4-06 and the calm pause C2-01) }
  *   cause          what caused the last change (for logs and the panel)
  *
  * Input rules (UI-21): `requestCalm` (any face button, Space, the bar
@@ -53,6 +66,29 @@
  *   setMode(mode, cause)              lesson / UI: 'pause', 'menu',
  *                                     'teacher', 'system', 'running'
  *   setHeartbeatRest(reason, on)      lesson: heartbeat OFF for a reason
+ *   setGlassClosed(reason, on)        lesson: glass closed outside a calm
+ *                                     state (S3-91); not a calm state
+ *   setCalmOffer({ diagram, monitorLines })  lesson: what the calm panel
+ *                                     offers (UI-24); merged, published
+ *   getCalmPanelSpec()                the calm panel's buttons and extra
+ *                                     lines for src/ui / src/scenes:
+ *                                     { buttons: ['calm-continue'
+ *                                     (, 'calm-diagram')], row: [{ id,
+ *                                     side: 'right' | 'left' }] (continue
+ *                                     right, diagram left: drawButtonRow
+ *                                     needs the side), monitorLines }
+ *   pressCalmButton(id, cause?)       the calm panel's buttons: 'calm-
+ *                                     continue' = leaveCalm; 'calm-diagram'
+ *                                     = chooseDiagramVersion
+ *   chooseDiagramVersion(cause?)      from the calm VIEW with the diagram
+ *                                     offered: closes the glass for
+ *                                     'diagram' (it stays opaque, no ramp
+ *                                     out and in) and goes back to running
+ *                                     with cause 'calm-diagram': the lesson
+ *                                     listens for that cause and opens
+ *                                     S3-91 (SCENES; UI-24; RC-16)
+ *   CALM_BUTTON                       { continue: 'calm-continue',
+ *                                       diagram: 'calm-diagram' }
  *   isCalmMode(mode)
  *   getTransitionLog()                last 200 changes (dev and the log)
  *   noteVisibility(source, value)     the listeners' entry; drivers use it
@@ -87,6 +123,8 @@ let noPoseS = 0;
 /** Visibility from each source; the effective one is the worst of them. */
 const sources = { xr: 'visible', document: 'visible', watchdog: 'visible' };
 const rests = new Set();
+const glassReasons = new Set();
+let calmOffer = Object.freeze({ diagram: false, monitorLines: false });
 const listeners = new Set();
 const log = [];
 let leftCalmAtS = -Infinity;
@@ -120,7 +158,10 @@ function freeze(base) {
 		simRunning: !paused,
 		animationsHeld: paused || nowS < holdUntil,
 		monitorLive: !paused && rests.size === 0,
-		glass: calm ? 1 : 0,
+		glass: calm || glassReasons.size > 0 ? 1 : 0,
+		glassClosed: glassReasons.size > 0,
+		glassReasons: [...glassReasons],
+		calmOffer,
 		heartbeatRests: [...rests],
 	});
 }
@@ -138,7 +179,9 @@ function publish(next, cause) {
 		prev.mode === state.mode &&
 		prev.visibility === state.visibility &&
 		prev.monitorLive === state.monitorLive &&
-		prev.animationsHeld === state.animationsHeld
+		prev.animationsHeld === state.animationsHeld &&
+		prev.glassClosed === state.glassClosed &&
+		prev.calmOffer === state.calmOffer
 	)
 		return;
 	log.push({
@@ -148,6 +191,7 @@ function publish(next, cause) {
 		cause,
 		monitorLive: state.monitorLive,
 		animationsHeld: state.animationsHeld,
+		glassClosed: state.glassClosed,
 	});
 	if (log.length > LOG_LIMIT) log.shift();
 	for (const fn of listeners) {
@@ -358,6 +402,77 @@ export function setHeartbeatRest(reason, on) {
 	else if (!on && had) rests.delete(reason);
 	else return;
 	publish(state, `heartbeat-rest:${reason}:${on ? 'on' : 'off'}`);
+}
+
+/** The calm panel's button ids (src/ui draws the words from SCRIPT). */
+export const CALM_BUTTON = Object.freeze({ continue: 'calm-continue', diagram: 'calm-diagram' });
+
+/**
+ * The glass is closed outside a calm state (SCENES S3-91, "glass closed
+ * throughout"). Not a calm state: `calm`, `paused` and `monitorLive` do
+ * not change; only `glass` (the calm glass uniform) goes to 1.
+ */
+export function setGlassClosed(reason, on) {
+	const had = glassReasons.has(reason);
+	if (on && !had) glassReasons.add(reason);
+	else if (!on && had) glassReasons.delete(reason);
+	else return;
+	publish(state, `glass-closed:${reason}:${on ? 'on' : 'off'}`);
+}
+
+/**
+ * What the calm panel offers (UI-24), merged into the current offer:
+ * `diagram` (Scene 3: the second button) and `monitorLines` (from the
+ * blockage to the end of S4-06, and the calm pause C2-01).
+ */
+export function setCalmOffer({ diagram, monitorLines } = {}) {
+	const next = Object.freeze({
+		diagram: diagram === undefined ? calmOffer.diagram : !!diagram,
+		monitorLines: monitorLines === undefined ? calmOffer.monitorLines : !!monitorLines,
+	});
+	if (next.diagram === calmOffer.diagram && next.monitorLines === calmOffer.monitorLines) return;
+	calmOffer = next;
+	publish(state, `calm-offer:${next.diagram ? 'diagram' : '-'}:${next.monitorLines ? 'monitor' : '-'}`);
+}
+
+/**
+ * The calm panel's buttons and extra lines for the state now. "Continue"
+ * in the calm view and in a calm pause; "continue as a diagram" only in
+ * the calm VIEW (not a calm pause, not the menu) and only while offered.
+ * The lesson's pause timer decides when "continue" of a pause appears
+ * (UI-25); the 60 s line of UI-24 is the lesson's too.
+ */
+export function getCalmPanelSpec() {
+	const s = state;
+	const buttons = [];
+	if (s.mode === 'calm' || s.mode === 'pause') buttons.push(CALM_BUTTON.continue);
+	if (s.mode === 'calm' && calmOffer.diagram) buttons.push(CALM_BUTTON.diagram);
+	// The button row (C.2a system layout): "continue" keeps its place at
+	// the right end; the diagram button stands at the left end.
+	const row = buttons.map((id) => ({ id, side: id === CALM_BUTTON.diagram ? 'left' : 'right' }));
+	return { buttons, row, monitorLines: calmOffer.monitorLines && s.calm };
+}
+
+/**
+ * Leave the calm VIEW into the diagram version of Scene 3: the glass stays
+ * closed (reason 'diagram'), the mode goes back to running with cause
+ * 'calm-diagram'. Only while the diagram is offered and the mode is
+ * 'calm'. The lesson opens S3-91 on that cause and later calls
+ * `setGlassClosed('diagram', false)`.
+ */
+export function chooseDiagramVersion(cause = 'calm-diagram') {
+	if (state.mode !== 'calm' || !calmOffer.diagram) return false;
+	glassReasons.add('diagram');
+	leftCalmAtS = nowS || clockNow();
+	publish({ mode: 'running', visibility: state.visibility }, cause);
+	return true;
+}
+
+/** The calm panel's buttons (ids of CALM_BUTTON). */
+export function pressCalmButton(id, cause) {
+	if (id === CALM_BUTTON.continue) return leaveCalm(cause || 'continue');
+	if (id === CALM_BUTTON.diagram) return chooseDiagramVersion(cause || 'calm-diagram');
+	return false;
 }
 
 export function getTransitionLog() {
