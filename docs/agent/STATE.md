@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 13:18 +0800 | HEAD at update: 5450e88 (+ this commit) | Branch: dev
+Updated: 2026-12-04 13:31 +0800 | HEAD at update: becf809 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -17,7 +17,8 @@ asks. RUNNING now (all Opus), one owner per directory; if one died, relaunch it 
   src/lesson, src/index.js, scene-play.js, docs/lesson/SCENES.md).
 - core J.12 DONE 30dbf11 (slope-stage caption, tap tab zone ST); edits owed by art / scenes in T-006-api-notes.md.
 - sim placeholder swap DONE 5fd65ae (programs 52 -> 47; world2 edits routed to the lesson-designer).
-- cell-lookdev-artist: programs (S1-07 bake clones, variant merge), angiogram forks M-2, minors (src/bio, ART_BIBLE).
+- bio pass DONE becf809 (programs now 46 with Scenes 0-5 preview vs 40; ~19 left are stock cockpit / UI / core
+  materials - for render + core / ui owners; angiogram forks fixed; tear at a 3.8).
 - biomedical preview review DONE e66fc38 (nothing false; M-1 grey haze S2-07..09 -> artist, M-2 local clot vs
   «Люмен бөглөрлөө» -> lesson-designer; presenter sentences given to the owner). Overflow lines shortened.
 
