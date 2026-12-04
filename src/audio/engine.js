@@ -1,5 +1,5 @@
 /**
- * @file Web Audio engine of the lesson, Scenes 0-1 (owner: sound-designer).
+ * @file Web Audio engine of the lesson, Scenes 0-5 (owner: sound-designer).
  *
  * Implements docs/audio/SOUND_LIST.md parts B (cues of Scenes 0-1 and the
  * global interface), C (buses, ducking, calm states, volume, limiter) and
@@ -77,7 +77,18 @@ function createSilentGraph() {
 		far: null,
 		pad: null,
 		heart: { level: node, chest: node },
+		tool: {
+			bp: { type: 'bandpass', frequency: param, Q: param },
+			noiseGain: node,
+			osc1: node,
+			gain1: node,
+			osc2: node,
+			gain2: node,
+			out: node,
+			place: null,
+		},
 		pools: { world: [], ui: [] },
+		waves: {},
 	};
 }
 let core = createAudioCore(createSilentGraph());
@@ -177,8 +188,12 @@ export function setMonitorAnchor(object3D) {
 
 function writePlaces() {
 	if (!graph || !listenerObject || !isRunning()) return;
-	if (core.heartEffective() === 'OFF') return;
+	const heartOn = core.heartEffective() !== 'OFF';
+	const tool = core.state.tool;
+	if (!heartOn && tool === 'off') return;
 	const e = listenerObject.matrixWorld.elements;
+	if (tool !== 'off') writeToolPlace(e, tool === 'bed' ? bedAnchor : toolAnchor);
+	if (!heartOn) return;
 	const hx = e[12];
 	const hy = e[13];
 	const hz = e[14];
@@ -219,6 +234,54 @@ function writePlaces() {
 	} else {
 		place.node.pan.value = panTowards(e, sx, sy, sz);
 	}
+}
+
+/** The tool chain's place: the lapse dial, the tool's screen or model,
+ *  the model in Scene 4 for the bed (D.2). */
+let toolAnchor = null;
+let bedAnchor = null;
+const TOOL_FALLBACK = { x: 0, y: 1.05, z: -1.1 };
+
+/** Where SND-LAPSE's wash and the Scene 4 tool loops sound (an Object3D:
+ *  the dial pressed, `UI_Angio_Screen`, `Artery_Model_S4`). playCue's
+ *  `object` option of a loop sets it too. */
+export function setToolAnchor(object3D) {
+	toolAnchor = object3D || null;
+}
+
+/** Where the bed sounds in Scene 4 (`Artery_Model_S4`, B.1). */
+export function setBedAnchor(object3D) {
+	bedAnchor = object3D || null;
+}
+
+function writeToolPlace(e, anchor) {
+	let x = TOOL_FALLBACK.x;
+	let y = TOOL_FALLBACK.y;
+	let z = TOOL_FALLBACK.z;
+	if (anchor) {
+		const m = anchor.matrixWorld.elements;
+		x = m[12];
+		y = m[13];
+		z = m[14];
+	}
+	const place = graph.tool.place;
+	if (place.kind === '3d') {
+		const l = ctx.listener;
+		if (l.positionX) {
+			l.positionX.value = e[12];
+			l.positionY.value = e[13];
+			l.positionZ.value = e[14];
+			l.forwardX.value = -e[8];
+			l.forwardY.value = -e[9];
+			l.forwardZ.value = -e[10];
+			l.upX.value = e[4];
+			l.upY.value = e[5];
+			l.upZ.value = e[6];
+			place.node.positionX.value = x;
+			place.node.positionY.value = y;
+			place.node.positionZ.value = z;
+		}
+	} else place.node.pan.value = panTowards(e, x, y, z);
 }
 
 /** Left-right pan of a world point seen from the head (-1..1). */
@@ -606,8 +669,10 @@ export function setMuted(muted) {
 	else tryResume();
 }
 
+const PANS = new Float32Array(8);
+
 /**
- * Plays a cue by its SOUND_LIST id. options:
+ * Plays a cue by its SOUND_LIST id (Scenes 0-5). options:
  *   variant   'mag' | 'time' ... (SND-DIAL-DETENT), 'on' | 'off' | 'locked'
  *             (SND-UI-TOGGLE), 'red' | 'platelet' | 'white' | 'activated' |
  *             'fibrin' (SND-SCAN-ID), 'fill' | 'clear', 'on' | 'off' (STAIN)
@@ -615,8 +680,16 @@ export function setMuted(muted) {
  *   position  {x, y, z} world point / object  an Object3D: the pan is taken
  *             once, when the cue starts (B.0)
  *   count     SND-UI-HINT2: pulses 1..3, one per second
- * Returns false if the cue was not played (unknown, rate-limited, calm,
- * no context yet). Never creates a context.
+ *   positions array of up to 6 Object3D / {x,y,z}: one pan per arriving
+ *             droplet tick (SND-S2-ENGULF, variant = their number)
+ *   duration  seconds of a loop: SND-LAPSE (variant 'decades' | 'map' |
+ *             'replay'), SND-S3-FIBRIN
+ * Loops and states by the same call (CUE_KIND in cues.js): SND-LAPSE,
+ * SND-S3-FIBRIN, SND-S4-WIRE / -INFLATE / -STENT without a variant (the
+ * hold loop; stopCue ends it), SND-S3-OCCLUDE, SND-S4-RETURN, SND-S5-LOG,
+ * SND-S5-FINISH. Returns false if the cue was not played (unknown,
+ * rate-limited, count used up, calm, no context yet). Never creates a
+ * context.
  */
 export function playCue(id, options) {
 	const o = options || EMPTY;
@@ -624,15 +697,166 @@ export function playCue(id, options) {
 	let pan = o.pan || 0;
 	if (listenerObject && (o.position || o.object)) {
 		const e = listenerObject.matrixWorld.elements;
-		if (o.object) {
-			const m = o.object.matrixWorld.elements;
-			pan = panTowards(e, m[12], m[13], m[14]);
-		} else pan = panTowards(e, o.position.x, o.position.y, o.position.z);
+		pan = o.object ? panOfObject(e, o.object) : panOfPoint(e, o.position);
+	}
+	if (o.object && LOOP_KINDS[id]) toolAnchor = o.object;
+	let n = 0;
+	if (o.positions && listenerObject) {
+		const e = listenerObject.matrixWorld.elements;
+		n = Math.min(PANS.length, o.positions.length);
+		for (let i = 0; i < n; i++) {
+			const p = o.positions[i];
+			PANS[i] = p && p.matrixWorld ? panOfObject(e, p) : p ? panOfPoint(e, p) : pan;
+		}
 	}
 	if (!graph) return false;
-	const ok = core.trigger(id, o.variant, pan, o.count, o.amp);
+	const ok = core.trigger(id, o.variant, pan, o.count, o.amp, PANS, n, o.duration);
+	afterChange();
 	pumpIfIdle();
 	return ok;
+}
+const LOOP_KINDS = {
+	'SND-LAPSE': 1,
+	'SND-S3-FIBRIN': 1,
+	'SND-S4-WIRE': 1,
+	'SND-S4-INFLATE': 1,
+	'SND-S4-STENT': 1,
+};
+
+function panOfObject(e, obj) {
+	const m = obj.matrixWorld.elements;
+	return panTowards(e, m[12], m[13], m[14]);
+}
+function panOfPoint(e, p) {
+	return panTowards(e, p.x, p.y, p.z);
+}
+
+/** Stops a loop early: SND-LAPSE, SND-S3-FIBRIN, the Scene 4 tools
+ *  (release of the hold). */
+export function stopCue(id) {
+	touch();
+	core.stopCue(id);
+	pumpIfIdle();
+}
+
+// ── Scenes 2-5 (SOUND_LIST B.3 - B.10) ─────────────────────────────
+/**
+ * Scene defaults on entering scene n (0-5), B.3: 2 and 3 = bed flow 1
+ * (Scene 2 also lumen 1), heartbeat GAUGE, room tone kept at -20 inside
+ * the artery; 4 = bed placed on the model at flow 0, heartbeat ROOM; 5 =
+ * bed out over 3 s, heartbeat END. Stops every loop, resets the replay
+ * and the per-replay cue counts. `opts.heart === false` keeps the
+ * heartbeat state; `opts.flow` (Scene 3) the starting flow.
+ */
+export function enterAudioScene(n, opts) {
+	touch();
+	core.enterScene(n, opts);
+	afterChange();
+	pumpIfIdle();
+}
+
+/**
+ * An age-dial / map / replay run with SND-LAPSE (B.4): preset 'decades'
+ * (age dial: the bed follows the flow bar to 0 for the run and back),
+ * 'map' (S2-07 at the panel), 'replay' (S3-04). `object` = the dial or
+ * panel. The heartbeat rest of an age-dial run is set by the lesson on
+ * the session state (setHeartbeatRest). Ends by itself after `seconds`.
+ */
+export function startLapse(preset, seconds, opts) {
+	const o = opts || EMPTY;
+	touch();
+	let pan = o.pan || 0;
+	if (o.object) {
+		toolAnchor = o.object;
+		if (listenerObject) pan = panOfObject(listenerObject.matrixWorld.elements, o.object);
+	}
+	if (!graph) return false;
+	const ok = core.startLapse(preset, seconds, pan, o.bedOff);
+	pumpIfIdle();
+	return ok;
+}
+
+/**
+ * S3-05: the red stage (B.3, B.8). Plays SND-LAPSE (replay preset) for
+ * `stage` s at the dial, holds the bed at `from`, takes the bed and the
+ * flow bar to 0 over the last `fall` s (SND-S3-OCCLUDE), then the
+ * heartbeat goes on ALONE through a quiet of `quiet` s. Defaults 12 / 4
+ * / 4 / 0.7; `demo: true` = 3 s of quiet. `getReplayStatus().nextLive`
+ * turns true when the quiet has passed ("next" and the hint timers wait
+ * for it). A calm state during the stage cuts it (phase 'interrupted':
+ * call again after the 1.0 s still first frame); a calm state during the
+ * quiet holds the full quiet again after the glass has cleared.
+ */
+export function startReplayStage(opts) {
+	touch();
+	const o = opts || EMPTY;
+	if (o.object) toolAnchor = o.object;
+	let pan = o.pan || 0;
+	if (listenerObject && o.object) pan = panOfObject(listenerObject.matrixWorld.elements, o.object);
+	const ok = core.startReplayStage({ ...o, pan });
+	afterChange();
+	pumpIfIdle();
+	return ok;
+}
+
+/** Ends the replay state (idle). */
+export function stopReplay() {
+	touch();
+	core.stopReplay();
+}
+
+const replayOut = { phase: 'idle', elapsed: 0, falling: false, quietLeft: 0, nextLive: false };
+/** { phase: 'idle'|'stage'|'quiet'|'done'|'interrupted', elapsed,
+ *  falling, quietLeft, nextLive }. Fills `out` (no allocation). */
+export function getReplayStatus(out = replayOut) {
+	return core.replayStatus(out);
+}
+
+/** S2-04 "go in" (on: SND-S2-ENTER and the bed heard through the wall,
+ *  `muffle` 1 and -6) / "leave" (off: the reverse, no swell). */
+export function setInsideWall(on) {
+	touch();
+	core.setInsideWall(!!on);
+	pumpIfIdle();
+}
+
+/** Scene 4 hold loops: 'wire' | 'inflate' | 'stent' (SND-S4-WIRE /
+ *  -INFLATE / -STENT). `object` = where it sounds. stopTool() on release. */
+export function startTool(kind, opts) {
+	const id = { wire: 'SND-S4-WIRE', inflate: 'SND-S4-INFLATE', stent: 'SND-S4-STENT' }[kind];
+	return id ? playCue(id, opts) : false;
+}
+
+export function stopTool() {
+	touch();
+	core.stopTool();
+	pumpIfIdle();
+}
+
+/** The balloon / mesh-tube gauge: needle 0..1 (pitch 220 -> 330 Hz) and
+ *  whether it is inside the band (the fifth joins, -3 dB). */
+export function setToolGauge(needle, inBand) {
+	touch();
+	core.setToolGauge(needle, inBand);
+}
+
+/** S4-06 SND-S4-RETURN: flow 0 -> 1 over 3 s at the model with the warm
+ *  pad, +3 dB at the top settling to 0, heartbeat ROOM -> BACK. */
+export function flowReturn(opts) {
+	touch();
+	const ok = core.flowReturn(opts || {});
+	afterChange();
+	pumpIfIdle();
+	return ok;
+}
+
+/** S5-04 SND-S5-FINISH: SND-UI-DONE, all to the room tone over 4 s, the
+ *  room tone to silence over 2 s more. enterAudioScene() undoes it. */
+export function finishAudio() {
+	touch();
+	core.finish();
+	afterChange();
+	pumpIfIdle();
 }
 const EMPTY = {};
 
@@ -703,6 +927,7 @@ function countVoices() {
 	if (!muted && s.pulse > 0 && graph.far) n++;
 	if (core.heartEffective() !== 'OFF') n++;
 	if (s.warm && graph.pad) n++;
+	if (s.tool !== 'off' && s.tool !== 'bed') n++;
 	const w = graph.pools.world;
 	const u = graph.pools.ui;
 	for (let i = 0; i < w.length; i++) if (w[i].busyUntil > ct) n++;
@@ -759,6 +984,20 @@ export function getAudioStats() {
 			stolen: st.voicesStolen,
 		},
 		voices: { now: voicesNow, max: voicesMax },
+		// Scenes 2-5 state (SOUND_LIST B.3 - B.10).
+		scene: {
+			tool: core.state.tool,
+			replay: core.state.replay,
+			lapse: core.state.lapseEnd !== Infinity,
+			muffle: core.state.muffle,
+			lumen: core.state.lumen,
+			space: core.state.space,
+			bedPlace: core.state.bedPlace,
+			bedLevelDb: core.state.bedLevelDb,
+			flowTarget: core.state.flow,
+			finished: core.state.finished,
+			fibrin: core.tickerActive('SND-S3-FIBRIN'),
+		},
 		limiterReductionMinDb: round3(limiterMinDb),
 		masterDb: graph ? round3(gainToDb(graph.master.appVolume.gain.value)) : null,
 		// Current values of the gains the calm and session rules move
@@ -773,6 +1012,9 @@ export function getAudioStats() {
 					appVolume: round3(graph.master.appVolume.gain.value),
 					room: round4(graph.room.gain.gain.value),
 					bed: round4(graph.bed.gain.gain.value),
+					bedLp: Math.round(graph.bed.lp.frequency.value),
+					toolNoise: round4(graph.tool.noiseGain.gain.value),
+					toolSine: round4(graph.tool.gain1.gain.value),
 				}
 			: null,
 	};

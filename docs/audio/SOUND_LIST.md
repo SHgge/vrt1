@@ -11,12 +11,14 @@ watchdog UI-96), FACTS F-164 rulings 3 and 3b, SCRIPT (CALM.pan.3, NOTE.note.25,
 Status of this file: parts done: A, B, C, D, E, F, G, H - complete; the third revision is applied to every part; not
 yet reviewed. (Started 2026-12-03 13:45 +0800; revised the same day.) Phase 2 (T-005 step 1f, 2026-12-03 20:02 +0800):
 the engine for Scenes 0-1 exists in `src/audio/*` (db36b46 and its follow-up); notes on what the build changed or
-measured are in the change log and in C.2, C.7, D.3, D.5, D.8 and H.1.
+measured are in the change log and in C.2, C.7, D.3, D.5, D.8 and H.1. Phase 3 (T-006 step 1, 2026-12-04): every cue of
+Scenes 2-5 is built in the same graph (no new node); notes in the change log ("Phase 3 build notes") and C.2.
 
 What this document is: the complete sound design as a list, keyed to the step ids of `docs/lesson/SCENES.md` (third
 revision, 5528227 of 2026-12-03, not yet reviewed). Code in `src/audio/*` cites the cue ids (`SND-...`). Implemented in
 Phase 2 (after GATE 1, D-012): the graph, the beat clock, the mix rules and the cues of Scenes 0-1 and the interface
-(29 ids); the cues of Scenes 2-5 are not built yet. No audio file exists or is proposed: every sound is synthesised in code.
+(29 ids). Phase 3 (D-013, T-006): the cues and states of Scenes 2-5; 62 of the 63 ids are built (SND-VO-LINE is not:
+part E). No audio file exists or is proposed: every sound is synthesised in code.
 
 What it is not: a source of facts. No heart rate, duration of a real event or medical statement is set here. Where a
 sound depends on one, the text says `[FACT: FN-xx ...]` with the need ids of SCENES part H.4, or cites the FACTS row
@@ -47,6 +49,42 @@ LOG.simp.10, S1-01.cap.3; PERF_BUDGET E.7 and G.0 / G.0a (the runs M1, M2, M4).
 ## Change log
 
 Cue ids are stable; their number, 63, has not changed in any revision.
+
+Phase 3 build notes (2026-12-04, T-006 step 1; sound-designer). Every figure is from the desktop (headless Chrome,
+48 kHz, no audible output), none from the headset:
+
+- All cues of B.4 and B.7 to B.10 are built as data in `src/audio/cues.js` or as mix states in `src/audio/core.js`;
+  `CUE_KIND` in cues.js says which id is a voice cue, a loop or a state. The graph is unchanged: 88 nodes (79 + 2
+  `PannerNode` + 7 `StereoPannerNode`), cut steps 88 / 88 / 76 / 76 / 72 / 68 / 66, and the dev scene counts 0 nodes
+  created after the build through the whole Scene 2-5 selftest (QA-SND-4). D.2 holds as written.
+- How the graph carries the new sounds without new nodes (D.1, D.2): (1) the tool chain carries, one at a time, the
+  wash of SND-LAPSE (Scenes 2-3, placed at the dial), the three Scene 4 tools, and from S4-06 the flow bed placed on
+  the model (its filter switched to a low-pass: "the tool loop also carries the returning bed", D.2); (2) the pad
+  chain plays SND-S5-LOG (one sine plus a two-harmonic wave for the upper two notes), so D.6 step 5 removes it as
+  written (the log then plays SND-UI-DONE); (3) dyads and partial tones are single oscillators with a `PeriodicWave`
+  (a table built once, not a node): SND-S3-CUE (392 + its fifth), SND-S3-CALL (two dyads), SND-S2-STUCK (with its
+  octave), SND-S3-CLOCK (three, two, one, no upper partials); (4) long even sequences (the ticks of SND-LAPSE,
+  SND-S3-FIBRIN, the mesh-tube grains) are "tickers": one pool voice, hits written per frame inside the 0.25 s
+  look-ahead and the 64-event budget (D.3). At most 3 tickers; a ticker's voice is never stolen.
+- S3-05 is one engine call (`startReplayStage`): SND-LAPSE replay preset for the 12.0 s stage, the bed held at 0.7 and
+  taken to 0 over the last 4 s with its low-pass closing (three segments of the `flow`^1.5 curve, then the last second
+  to nothing), heartbeat GAUGE -> ALONE when the flow bar reads zero, then the quiet (4 s; 3 s with `demo`). Its
+  status (`getReplayStatus().nextLive`) is what "next" and the hint timers wait for. A calm state during the stage
+  cuts it (status `interrupted`: the lesson plays it again after the 1.0 s still first frame, UI-22) and puts the bed
+  back at 0.7; a calm state during the quiet holds the FULL quiet again from the moment the glass has cleared (the
+  default of B.3). The "blurred" system menu does not cut anything.
+- The room tone has a `space` rule now: inside the artery (Scenes 2-3) it stays at -20 also at `flow` 0, so the quiet
+  after the blockage and an age-dial run do not raise it to -10 (B.8: "room tone at -20"); in the rooms (Scenes 4-5)
+  it is -10; Scenes 0-1 keep the old rule.
+- A calm state now also stops every running loop (lapse, fibrin, a held tool: "a hold ends as a release", UI-67), so a
+  run cut by the calm view can be played again with its own cue (UI-22). Before, only the stage gain closed.
+- Fixed: the rate limits of a cue (C.2 "never stacked on itself", the per-replay count of SND-S3-PLATELET) were kept on
+  the shared cue table, so the offline level renders of `?dev=audio` (whose clocks run to about 45 s) blocked the
+  realtime cues for that long. They are per core now.
+- Fixed in the dev scene: `src/index.js` binds the engine to the session state of `src/core`, so the dev scene's stub
+  no longer reached it and the Phase 2 selftest's session checks could not pass; the dev scene binds its stub again.
+- Measured trims (C.2): SND-S3-CALL level -1 (the dyad wave rendered +1.1 dB above its 0), `CAL.logPadDb` -1,
+  `CAL.modelBedDb` +0.5.
 
 Phase 2 build notes (2026-12-03 20:02 +0800, T-005 step 1f; sound-designer). What building and measuring the engine
 changed in this document; every figure is from the desktop (headless Chrome, 48 kHz, no audible output), none from the
@@ -608,6 +646,18 @@ How it is measured without a headset: an offline render (`OfflineAudioContext`) 
 peak and RMS per cue and per scene. This is a tool proposal for qa-verifier (H.1, QA-SND-1). Its kernel exists since
 Phase 2: `?dev=audio` renders the main states of Scenes 0-1 offline and reports RMS, a 400 ms and a 100 ms maximum
 and the sample peak of each (`src/audio/offline.js`). A scripted full playthrough does not exist yet.
+
+Phase 3 levels (MEASURED 2026-12-04, offline, cut 0; loudest 100 ms relative to REF / sample peak in dBFS; before the
+three trims above): one-shots of Scenes 2-5 from -23.6 (wire mark) to +1.1 (SND-S3-CALL, now trimmed by 1 dB), every
+other one at -3.3 or lower; SND-S3-CRACK -13.2, i.e. well under the bed it sits in (B.8: "quieter than the bed"); every
+peak -26.7 dBFS or lower (target -14). States: age-dial run (bed off, room -20, ticks and wash) RMS -4.1, loudest 100
+ms +0.1; S3-05 stage RMS -4.7, first half of the fall -7.1, last second -11.5, the quiet -15.7 (heartbeat ALONE and
+the room tone only), peak -21.8 dBFS; bed on the model at `flow` 1 -0.5 (trimmed to 0); SND-S4-RETURN RMS +4.2 in its
+loudest 0.8 s (bed +3, pad, heartbeat BACK, room tone), short-term maximum -28.5 dBFS (target about -26 LUFS), peak
+-16.0 dBFS, settling to +2.6 while the pad holds; wire -10.2 (B.9: -8); balloon inside the band loudest 100 ms -3.0
+(B.9: -3); mesh tube -2.0 (B.9: -5 plus its grains); SND-S5-LOG +1.1 (trimmed to 0); 5.6 s after SND-S5-FINISH -39 rel.
+REF (-72 dBFS short-term). The loudest sum of the lesson is still "real speed" of S1-01 (peak -13.3 dBFS, target below
+-10). Events per frame: at most 43 in any Phase 3 render at the 64 budget; at most 53 in the realtime selftest.
 
 Calibration (Phase 2, MEASURED on the desktop 2026-12-03): the gains of the noise layers were first set from a
 pink-noise band estimate, which proved wrong by several dB. Measured trims correct it: `CAL = { bedDb: -1.4, roomDb:
@@ -1281,6 +1331,7 @@ E.7). Only the click of the existing DC-004 can be heard today.
 | DC-SND-12 | Only if narration is recorded | Play one clip; then three headsets playing different clips in one room | Does the format decode? Can a wearer follow the own voice? Is a teacher at 2 m still understood? | yes / no each | narration |
 | DC-SND-13 | The whole lesson, 28 minutes (with DC-R4-09), `?fps=1` | Send an `fps` report in the first scene and one in each later scene; watch the monitor in the last scene | The heat check of PERF_BUDGET E.7: the later reports must not be worse than the first by more than the budget's drift line (its G.4, line 9: `missed / frames` more than 0.01 higher, or `p95Ms` more than 0.5 ms higher). Do needle and thump still agree? Any drop-out or crackle in 28 minutes? | the `fps` reports; yes / no; when | scenes |
 | DC-SND-14 (with DC-R4-08, DC-UI-06 and DC-UI-15 in one sitting) | A scene with flow; then a time-lapse run of Scene 2; then S3-06 (after the blockage); then the menu | Press a thumb button, wait 10 s, press a thumb button again, then aim at "continue". Repeat during the age-dial run. Open the menu, wait, "continue where you were" | Quiet within a second: heartbeat silent, monitor PAUSED with its pause mark, room tone still audible so that the headset does not seem switched off? Does the second thumb press do nothing and make no sound? On the aimed "continue": the step goes on where it was, the heartbeat fades in over about three beats with no burst, and after the run's still second it plays again with its tick? The menu: same calm mix? After the blockage, with the line "The monitor is paused. Dorj's heart goes on beating.": does anything suggest that the patient's heart has stopped? | yes / no for each | engine; monitor; calm panel |
+| DC-SND-16 (Phase 3) | `?dev=audio&page=2` on the headset, volume step of DC-SND-03 | Play "Age run 6 s", "S3-05 stage" (wait for the quiet), "Crack", "Platelet" x5, "Fibrin", "Call", "Inflate hold" (hold until the fifth joins), "Return", "Log", "Finish" | Is the S3-05 quiet heard as quiet but not as a dead headset (heartbeat and room tone audible)? Is the bed's fall "thinner and farther", not just quieter? Is the crack dry and far, never a bang? Is the return's +3 dB a relief and not a jolt? Is any tick or tone harsh at the neighbour's seat (with DC-SND-04)? Does the wash of an age run sound like "time running fast", not like wind or a countdown? Pass: no flinch, quiet heard as intended, nothing harsh | a line per item | sound board page 2 |
 | DC-SND-15 (new; with DC-R4-09) | The diagram version S3-91, chosen in S3-01 and, once, from the calm panel ("continue as a diagram"); students who chose it themselves if possible | Read the four pages; afterwards ask "What happened to the blood, and to Dorj's heart?" and "Was anything unpleasant?" | Is the muffled bed heard under the closed glass? Does its soft end on page 4 read as "the blood stopped" while the needle beats on? Does the heartbeat bother the student who chose the quiet version? From the calm panel: does the sound come back without a burst? | Pass: every student answers "the blood stopped, the heart went on"; nobody names the bed or the heartbeat as unpleasant. If the heartbeat bothers: the student's menu setting "monitor only" is pointed out in the teacher guide, and the ruling stays | engine; S3-91; monitor |
 
 Desktop checks proposed to qa-verifier (they prove numbers and counts, not how it sounds):
@@ -1291,6 +1342,7 @@ Desktop checks proposed to qa-verifier (they prove numbers and counts, not how i
 | QA-SND-2 | Headless run including a hover before the first press: console lines that contain "AudioContext" | None |
 | QA-SND-3 | The scripted playthrough (BACKLOG H-07) with the sound "off"; every cue id of part B has a row in F.1 | Every step completes; the log is identical; no id without a twin |
 | QA-SND-4 | A dev counter of audio nodes after start-up and after a full playthrough; the highest number of parameter events scheduled in one frame; `audioGraphMs` | 88 both times: nothing is created per event or per frame. At most 64 events in a frame (PERF_BUDGET E.7, condition 1). The build is over before the first XR frame |
+| QA-SND-6 (Phase 3) | `?dev=audio&selftest=1` (with `xr`): the Scene 2-5 states - age-dial run, S3-05 stage / fall / quiet with a calm view in the quiet and one in the stage, inside the wall, fibrin loop, balloon hold and release, the return, finish and a new scene | All checks pass (a failed check is a console error, so the shot fails); no node created; at most 64 events per frame |
 | QA-SND-5 | Driver through every step and every calm state, also with the presets `beat=monitor` and `sound=off`: the monitor's drawing against the session state's `monitorLive` flag, which the engine mirrors (D.3; UI_RULES J.10 ruling 8); the source position of every hint-2 pulse in a prediction; no cue on a thumb press in a calm state | LIVE exactly when the heartbeat state is not OFF, whatever the volume; PAUSED in every calm state and never in S3-91; prediction pulses at the panel centre; no sound on a thumb press while calm |
 
 ### H.2 Open questions, each with the default taken

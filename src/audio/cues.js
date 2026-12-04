@@ -1,8 +1,8 @@
 /**
  * @file Cue table and the voice player (owner: sound-designer).
  *
- * Every one-shot of SOUND_LIST part B that Scenes 0-1 and the global
- * interface need, as DATA: a cue is a list of hits, and a hit is one
+ * Every one-shot of SOUND_LIST part B (Scenes 0-5 and the global
+ * interface), as DATA: a cue is a list of hits, and a hit is one
  * envelope on the oscillator and / or one on the filtered noise of a pool
  * voice (the synthesis programs of B.0: tick, blip, two-note, noise sweep,
  * thump, partial tone, grain cluster). No node is created to play a cue:
@@ -11,10 +11,14 @@
  *
  * Levels are dB relative to REF (C.2), at the loudest moment of the cue.
  * Cue ids are the stable ids of SOUND_LIST; the transitions of B.4
- * (SND-TIME-STOP / START / SLOW, SND-MAG-STEP) are state changes of
- * src/audio/core.js, not cues here.
+ * (SND-TIME-STOP / START / SLOW), the bed transitions SND-S3-OCCLUDE and
+ * SND-S4-RETURN, the closing SND-S5-LOG / SND-S5-FINISH and the loops of
+ * the tool chain (SND-LAPSE wash, SND-S4-WIRE / -INFLATE / -STENT) are
+ * state changes of src/audio/core.js; their one-shot parts (ticks, marks)
+ * are variants here. `CUE_KIND` says which is which.
  */
 import {
+	PLATELET_MAX,
 	REF,
 	SINE_PEAK_FOR_RMS,
 	bandPassRms,
@@ -353,7 +357,320 @@ const TABLE = {
 		minGap: 5,
 		hits: [at(0, noiseHit('bandpass', 250, 1, 0.25, 0.4))],
 	},
+	'SND-SYS-30MIN': {
+		bus: 'ui',
+		level: -2,
+		prio: P_SCENE,
+		// SND-CALM-IN, then three soft falling notes, once (B.11).
+		hits: [
+			at(0, noiseHit('lowpass', 300, 0.7, 0.05, 0.35, { db: -4 })),
+			at(0.45, tone(494, 0.01, 0.18)),
+			at(0.68, tone(440, 0.01, 0.18)),
+			at(0.91, tone(392, 0.01, 0.26)),
+		],
+	},
+
+	// ── B.7 Scene 2 - the white-cell task ─────────────────────────
+	'SND-S2-ADHERE': {
+		bus: 'world',
+		level: -6,
+		prio: P_SCENE,
+		// Soft "tack": sine 300 Hz, A 10 ms, D 60 ms, with a noise tick.
+		hits: [
+			at(
+				0,
+				both(
+					tone(300, 0.01, 0.06),
+					noiseHit('bandpass', 1200, 1.5, 0.008, 0.02, { db: -8 }),
+				),
+			),
+		],
+	},
+	'SND-S2-ENTER': {
+		bus: 'world',
+		level: -3,
+		prio: P_SCENE,
+		// The short low swell inside the world fade of "go in"; the bed's
+		// muffle is the state change (core.setInsideWall). The reverse has
+		// no swell.
+		hits: [at(0, noiseHit('bandpass', 200, 1, 0.2, 0.3))],
+	},
+	'SND-S2-ENGULF': {
+		bus: 'world',
+		level: -2,
+		prio: P_SCENE,
+		// Variant = how many new droplets arrive (0-6): the swallow, the
+		// SAME at every swallow (F-074, SH-04), then one soft tick per
+		// arriving droplet, each placed at its droplet (option `positions`).
+		variants: engulfVariants(),
+		hits: null,
+	},
+	'SND-S2-STUCK': {
+		bus: 'world',
+		level: -4,
+		prio: P_SCENE,
+		// A low settling tone, 150 Hz with its octave, A 200 ms, held 0.3 s,
+		// D 0.5 s, one steady pitch ("it stays", never "trapped").
+		hits: [at(0, tone(150, 0.2, 0.5, { wave: 'octave', h: 0.3 }))],
+	},
+
+	// ── B.8 Scene 3 - from crack to clot ──────────────────────────
+	'SND-S3-CUE': {
+		bus: 'world',
+		level: -6,
+		prio: P_SCENE,
+		// 392 Hz with the fifth above at -10 dB (wave `fifth` at 196 Hz),
+		// A 300 ms, held, D 600 ms: 2 s, steady, no vibrato.
+		hits: [at(0, tone(196, 0.3, 0.6, { wave: 'fifth', h: 1.1 }))],
+	},
+	'SND-S3-CRACK': {
+		bus: 'world',
+		level: -2,
+		prio: P_SCENE,
+		// Dry sparse grains, density 2 -> 12 -> 2 per second over 1.5 s,
+		// band-pass 1-2.5 kHz; the cluster rises over 200 ms. No tone, no
+		// thump, no pitch drop.
+		hits: crackGrains(),
+	},
+	'SND-S3-PLATELET': {
+		bus: 'world',
+		level: -9,
+		prio: P_SCENE,
+		minGap: 0.25,
+		maxCount: PLATELET_MAX,
+		jitter: 0.06,
+		// Sine 1.3 kHz with a noise tick, A 8 ms, D 30 ms; pitch +/- 6 %.
+		hits: [
+			at(
+				0,
+				both(
+					tone(1300, 0.008, 0.03),
+					noiseHit('bandpass', 2000, 2, 0.008, 0.01, { db: -8 }),
+				),
+			),
+		],
+	},
+	'SND-S3-FIBRIN': {
+		bus: 'world',
+		level: -8,
+		prio: P_SCENE,
+		// A loop (ticker): soft "thread" strokes 2 per second, band-pass
+		// gliding 800 -> 1200 Hz in 300 ms, alternating two close centres.
+		ticker: { rate: 2 },
+		hits: [
+			at(0, noiseHit('bandpass', 800, 3, 0.06, 0.24, { f1: 1200, sweep: 0.3 })),
+			at(0, noiseHit('bandpass', 860, 3, 0.06, 0.24, { f1: 1290, sweep: 0.3 })),
+		],
+	},
+	'SND-S3-CLOCK': {
+		bus: 'world',
+		level: -6,
+		prio: P_SCENE,
+		// Variant = upper partials left (3, 2, 1, 0): where the diagram is
+		// unchanged the note is unchanged; at each later mark one partial
+		// fewer (FN-33 decides the marks: the lesson passes the variant).
+		variants: {
+			3: [at(0, tone(196, 0.02, 0.45, { wave: 'clock3' }))],
+			2: [at(0, tone(196, 0.02, 0.45, { wave: 'clock2' }))],
+			1: [at(0, tone(196, 0.02, 0.45, { wave: 'clock1' }))],
+			0: [at(0, tone(196, 0.02, 0.45))],
+		},
+		hits: null,
+	},
+	'SND-S3-CALL': {
+		bus: 'world',
+		// 0 in B.8; -1 here: the dyad wave measured +1.1 dB (offline, C.2).
+		level: -1,
+		prio: P_SCENE,
+		// Two soft rising dyads of sines (330 + 412 Hz, then 392 + 490 Hz),
+		// 200 ms each, 60 ms apart, A 15 ms. Generic: no telephone tone.
+		hits: [
+			at(0, tone(82.5, 0.015, 0.12, { wave: 'third', h: 0.07 })),
+			at(0.26, tone(98, 0.015, 0.16, { wave: 'third', h: 0.07 })),
+		],
+	},
+
+	// ── B.9 Scene 4 - wire, balloon, mesh tube ────────────────────
+	// The loops themselves run on the tool chain (core.startTool); these
+	// entries hold their one-shot parts as variants.
+	'SND-S4-WIRE': {
+		bus: 'world',
+		level: -12,
+		prio: P_SCENE,
+		// `mark`: the soft tick at each route mark passed.
+		variants: { mark: [at(0, tone(700, 0.008, 0.025))] },
+		hits: null,
+	},
+	'SND-S4-SLIDEBACK': {
+		bus: 'world',
+		level: -6,
+		prio: P_SCENE,
+		// The wire's band-pass gliding down a third over 0.5 s.
+		hits: [at(0, noiseHit('bandpass', 500, 2, 0.05, 0.35, { f1: 400, sweep: 0.5 }))],
+	},
+	'SND-S4-CONTACT': {
+		bus: 'world',
+		level: -4,
+		prio: P_SCENE,
+		// Soft thump at 180 Hz, D 80 ms (the lesson plays SND-UI-DONE).
+		hits: [at(0, tone(180, 0.01, 0.08, { f1: 160, glide: 0.08 }))],
+	},
+	'SND-S4-INFLATE': {
+		bus: 'world',
+		level: -6,
+		prio: P_SCENE,
+		// `tick`: one soft tick with each of the three drawn count ticks.
+		variants: { tick: [at(0, tone(880, 0.008, 0.035))] },
+		hits: null,
+	},
+	'SND-S4-DEFLATE': {
+		bus: 'world',
+		level: -5,
+		prio: P_SCENE,
+		// The balloon's tone gliding back to rest in 0.6 s, with a soft
+		// noise release below 3 kHz.
+		hits: [
+			at(
+				0,
+				both(
+					tone(300, 0.02, 0.3, { f1: 220, glide: 0.6, h: 0.3 }),
+					noiseHit('lowpass', 1500, 0.7, 0.05, 0.4, { f1: 400, sweep: 0.6, db: -8 }),
+				),
+			),
+		],
+	},
+	'SND-S4-STENT': {
+		bus: 'world',
+		level: -5,
+		prio: P_SCENE,
+		// `grain`: the fine ticks while the mesh opens (a ticker at 6 per
+		// second, run by core.startTool('stent')); `seated`: the soft
+		// two-note mark at stent_open. No clang, ring or scrape.
+		variants: {
+			grain: [at(0, tone(1500, 0.008, 0.015, { db: -9 }))],
+			seated: [at(0, tone(330, 0.01, 0.1)), at(0.12, tone(440, 0.01, 0.18))],
+		},
+		hits: null,
+	},
+	'SND-S4-WITHDRAW': {
+		bus: 'world',
+		level: -8,
+		prio: P_SCENE,
+		// The texture of SND-S4-WIRE for 0.6 s, fading.
+		hits: [at(0, noiseHit('bandpass', 500, 2, 0.05, 0.4, { h: 0.1 }))],
+	},
+
+	// ── B.4 SND-LAPSE: its ticks (the wash is on the tool chain) ─────
+	'SND-LAPSE': {
+		bus: 'world',
+		level: -8,
+		prio: P_SCENE,
+		variants: { tick: [at(0, noiseHit('bandpass', 1200, 2, 0.008, 0.02))] },
+		hits: null,
+	},
+
+	// ── B.10 the debrief ──────────────────────────────────────────
+	'SND-S5-ORDER': {
+		bus: 'ui',
+		level: -4,
+		prio: P_UI,
+		// One step higher per place: "first, second, third, fourth".
+		variants: {
+			1: [at(0, tone(330, 0.01, 0.07))],
+			2: [at(0, tone(370, 0.01, 0.07))],
+			3: [at(0, tone(415, 0.01, 0.07))],
+			4: [at(0, tone(494, 0.01, 0.07))],
+		},
+		hits: null,
+	},
 };
+
+/**
+ * How each id of SOUND_LIST part B is played (63 ids). `cue` = a voice
+ * cue of TABLE (with variants); `ticker` = a loop of one voice written per
+ * frame; `lapse`, `tool` = a loop on the tool chain plus ticks; `state` =
+ * a change of the mix (core.js); `layer` = a persistent layer; `none` =
+ * not built (SND-VO-LINE: no narration in the first build, part E).
+ */
+export const CUE_KIND = {
+	'SND-AMB-ROOM': 'layer',
+	'SND-HRT-BEAT': 'layer',
+	'SND-BED-NEAR': 'layer',
+	'SND-BED-FAR': 'layer',
+	'SND-TIME-STOP': 'state',
+	'SND-TIME-START': 'state',
+	'SND-TIME-SLOW': 'state',
+	'SND-LAPSE': 'lapse',
+	'SND-S3-FIBRIN': 'ticker',
+	'SND-S3-OCCLUDE': 'state',
+	'SND-S4-WIRE': 'tool',
+	'SND-S4-INFLATE': 'tool',
+	'SND-S4-STENT': 'tool',
+	'SND-S4-RETURN': 'state',
+	'SND-S5-LOG': 'state',
+	'SND-S5-FINISH': 'state',
+	'SND-SYS-OFF': 'state',
+	'SND-SYS-RESUME': 'state',
+	'SND-VO-LINE': 'none',
+};
+
+function engulfVariants() {
+	const out = {};
+	// Arrival tick pitches: 1.0 kHz +/- 6 %, fixed per slot (no rising
+	// pitch: not a score).
+	const detune = [0, 0.05, -0.04, 0.03, -0.06, 0.02];
+	for (let n = 0; n <= 6; n++) {
+		const hits = [
+			at(
+				0,
+				both(
+					tone(420, 0.012, 0.12, { f1: 315, glide: 0.12 }),
+					noiseHit('lowpass', 500, 0.7, 0.012, 0.1, { db: -10 }),
+				),
+			),
+		];
+		for (let i = 0; i < n; i++) {
+			const h = at(
+				0.3 + (0.4 * i) / Math.max(1, n),
+				tone(1000 * (1 + detune[i]), 0.008, 0.02, { db: -7 }),
+				// Default spread when the caller gives no positions.
+				n > 1 ? -0.4 + (0.8 * i) / (n - 1) : 0,
+			);
+			h.slot = i;
+			hits.push(h);
+		}
+		out[n] = hits;
+	}
+	return out;
+}
+
+function crackGrains() {
+	// Density 2 -> 12 -> 2 per second over 1.5 s: rate(t) = 2 + 10 sin(pi t
+	// / 1.5); grain k sits where the integral of the rate reaches k + 0.5.
+	const hits = [];
+	const span = 1.5;
+	const centres = [1500, 2100, 1200, 1800, 2400, 1350, 1950, 1100, 2250, 1650, 1250, 2000, 1450];
+	let acc = 0;
+	let k = 0;
+	const dt = 0.002;
+	for (let t = 0; t < span && k < 13; t += dt) {
+		acc += (2 + 10 * Math.sin((Math.PI * t) / span)) * dt;
+		if (acc >= k + 0.5) {
+			// The cluster as a whole rises over 200 ms.
+			const rise = Math.min(1, (t + 0.04) / 0.2);
+			const db = 20 * Math.log10(rise) - (k % 3 === 1 ? 3 : 0);
+			hits.push(
+				at(
+					t,
+					noiseHit('bandpass', centres[k], 1.6, 0.008, 0.01, { db }),
+					((k * 7) % 5) * 0.06 - 0.12,
+				),
+			);
+			k++;
+		}
+	}
+	return hits;
+}
 
 function magPair(i) {
 	const [a, b] = MAG_STEP_PAIRS[i];
@@ -379,10 +696,18 @@ function compile() {
 			prio: def.prio,
 			minGap: def.minGap || 0,
 			repeatGap: def.repeatGap || 0,
+			// At most this many plays until resetCueCounts() (0 = no limit).
+			maxCount: def.maxCount || 0,
+			played: 0,
+			// Pitch spread per play, +/- (a random table, no allocation).
+			jitter: def.jitter || 0,
+			// A loop of one voice written per frame (core.startTicker).
+			ticker: def.ticker || null,
 			variants,
 			defaultVariant: firstKey,
-			lastStart: -Infinity,
-			lastEnd: -Infinity,
+			// Index into each core's own rate-limit arrays (core.js): the
+			// realtime core and the offline renders must not share them.
+			index: Object.keys(out).length,
 		};
 	}
 	return out;
@@ -396,7 +721,14 @@ function compileHits(list, level) {
 	let usesNoise = false;
 	let noiseType = 'bandpass';
 	for (const h of list) {
-		const hit = { t: h.t, pan: h.pan || 0, osc: null, noise: null };
+		const hit = {
+			t: h.t,
+			pan: h.pan || 0,
+			// Index into the per-play pans of the caller (`positions`), or -1.
+			slot: Number.isInteger(h.slot) ? h.slot : -1,
+			osc: null,
+			noise: null,
+		};
 		if (h.osc) {
 			usesOsc = true;
 			wave = h.osc.wave || 'sine';
@@ -405,10 +737,14 @@ function compileHits(list, level) {
 				f1: h.osc.f1 || 0,
 				glide: h.osc.glide || 0,
 				a: Math.max(0.008, h.osc.a),
+				h: h.osc.h || 0,
 				d: h.osc.d,
 				amp: REF * dbToGain(level + (h.osc.db || 0)) * SINE_PEAK_FOR_RMS,
 			};
-			length = Math.max(length, h.t + hit.osc.a + 1.5 * hit.osc.d);
+			length = Math.max(
+				length,
+				h.t + hit.osc.a + hit.osc.h + 1.5 * hit.osc.d,
+			);
 		}
 		if (h.noise) {
 			usesNoise = true;
@@ -424,10 +760,14 @@ function compileHits(list, level) {
 				sweep: h.noise.sweep || 0,
 				q: h.noise.q,
 				a: Math.max(0.008, h.noise.a),
+				h: h.noise.h || 0,
 				d: h.noise.d,
 				amp: (REF * dbToGain(level + (h.noise.db || 0))) / rms,
 			};
-			length = Math.max(length, h.t + hit.noise.a + 1.5 * hit.noise.d);
+			length = Math.max(
+				length,
+				h.t + hit.noise.a + hit.noise.h + 1.5 * hit.noise.d,
+			);
 		}
 		hits.push(hit);
 	}
@@ -448,8 +788,10 @@ export function holdParam(param, t) {
 }
 
 /**
- * Writes one hit onto a voice at audio time t. Returns the number of
- * parameter events written (PERF_BUDGET E.7 condition 1 counts them).
+ * Writes one hit onto a voice at audio time t. `pan` is the final pan of
+ * this hit (the caller adds the hit's own offset, or takes a per-play
+ * slot pan). Returns the number of parameter events written (PERF_BUDGET
+ * E.7 condition 1 counts them).
  */
 export function writeHit(voice, hit, t, amp, pitch, pan) {
 	let n = 0;
@@ -465,7 +807,11 @@ export function writeHit(voice, hit, t, amp, pitch, pan) {
 		const e = voice.oscEnv.gain;
 		e.setValueAtTime(0, t);
 		e.linearRampToValueAtTime(o.amp * amp, t + o.a);
-		e.setTargetAtTime(0, t + o.a, o.d / 3);
+		if (o.h > 0) {
+			e.setValueAtTime(o.amp * amp, t + o.a + o.h);
+			n++;
+		}
+		e.setTargetAtTime(0, t + o.a + o.h, o.d / 3);
 		n += 3;
 	}
 	const z = hit.noise;
@@ -481,12 +827,27 @@ export function writeHit(voice, hit, t, amp, pitch, pan) {
 		const e = voice.noiseEnv.gain;
 		e.setValueAtTime(0, t);
 		e.linearRampToValueAtTime(z.amp * amp, t + z.a);
-		e.setTargetAtTime(0, t + z.a, z.d / 3);
+		if (z.h > 0) {
+			e.setValueAtTime(z.amp * amp, t + z.a + z.h);
+			n++;
+		}
+		e.setTargetAtTime(0, t + z.a + z.h, z.d / 3);
 		n += 3;
 	}
-	voice.pan.pan.setValueAtTime(Math.max(-1, Math.min(1, pan + hit.pan)), t);
+	voice.pan.pan.setValueAtTime(Math.max(-1, Math.min(1, pan)), t);
 	return n + 1;
 }
 
 /** Upper bound of the events of one hit (for the frame budget). */
-export const MAX_EVENTS_PER_HIT = 13;
+export const MAX_EVENTS_PER_HIT = 15;
+
+/** A small table of random values in [-1, 1] (pitch jitter; no allocation
+ *  and no Math.random per play). Deterministic. */
+export const RANDOM = new Float32Array(64);
+{
+	let x = 12345;
+	for (let i = 0; i < RANDOM.length; i++) {
+		x = (x * 1103515245 + 12345) & 0x7fffffff;
+		RANDOM[i] = (x / 0x7fffffff) * 2 - 1;
+	}
+}
