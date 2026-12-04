@@ -881,15 +881,46 @@ export function heartWallPicture({ state, deadShare = 0.45, legend = null }) {
 			// The wall running on both sides.
 			ctx.fillStyle = C.muscleRose;
 			ctx.fillRect(rect.x, wallTop, rect.w, wallBot - wallTop);
-			// The artery above, blocked at the cyan cross.
-			ctx.strokeStyle = C.bloodScarlet;
-			ctx.lineWidth = lw * 3;
-			ctx.beginPath();
-			ctx.moveTo(rect.x + rect.w * 0.05, artY);
-			ctx.lineTo(rect.x + rect.w * 0.95, artY);
-			ctx.stroke();
+			// The artery above: it ends over the far edge of the marked part
+			// (that part is its territory) with a branch down to it. While
+			// blocked (bio visuals review B-2) blood fills it only up to the
+			// plug; past the plug the vessel is drawn EMPTY (outline only).
 			const bx = rect.x + rect.w * 0.26;
 			const blocked = state !== 0 && state !== 'saved' && state !== 'scar';
+			const ax0 = rect.x + rect.w * 0.05;
+			const ax1 = partR;
+			const vessel = (x0, x1, full) => {
+				ctx.lineCap = 'butt';
+				if (full) {
+					ctx.strokeStyle = C.bloodScarlet;
+					ctx.lineWidth = lw * 3;
+					ctx.beginPath();
+					ctx.moveTo(x0, artY);
+					ctx.lineTo(x1, artY);
+					ctx.stroke();
+					return;
+				}
+				ctx.strokeStyle = C.bloodScarlet;
+				ctx.lineWidth = lw * 0.6;
+				for (const dy of [-1.2, 1.2]) {
+					ctx.beginPath();
+					ctx.moveTo(x0, artY + dy * lw);
+					ctx.lineTo(x1, artY + dy * lw);
+					ctx.stroke();
+				}
+			};
+			const branchX = (partL + partR) / 2;
+			if (blocked) {
+				vessel(ax0, bx, true);
+				vessel(bx, ax1, false);
+			} else vessel(ax0, ax1, true);
+			// The branch into the marked part (same fill rule).
+			ctx.strokeStyle = C.bloodScarlet;
+			ctx.lineWidth = blocked ? lw * 0.6 : lw * 2;
+			ctx.beginPath();
+			ctx.moveTo(branchX, artY);
+			ctx.lineTo(branchX, wallTop - lw * 7);
+			ctx.stroke();
 			if (blocked) {
 				ctx.strokeStyle = C.thrombusDark;
 				ctx.lineWidth = lw * 4;

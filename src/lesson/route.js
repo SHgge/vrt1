@@ -36,6 +36,9 @@ const DEMO_STEPS = new Set([
 	'S3-02',
 	'S3-03',
 	'S3-05',
+	// The diagram version of S3-02..S3-05 (UI-93 preset or the calm
+	// panel's "as a diagram"): it replaces demo steps, so it is a demo step.
+	'S3-91',
 	'S3-06',
 	'S4-04',
 	'S4-06',

@@ -26,12 +26,12 @@
  */
 import * as THREE from 'three';
 
+import { CALM_BUTTON, getCalmPanelSpec, getSessionState, pressCalmButton, setMode, subscribeSessionState } from '../core/session-state.js';
 import { ZONES as LAYOUT_ZONES, placeOnShell, zoneCentre } from '../core/layout.js';
 import { STRINGS, lines } from '../lesson/strings.js';
 import { barLabelQuad, createControlBar } from '../core/control-bar.js';
 import { createBarLabelDrawer, createCaption, createFigurePage, createFullPanel, createLabelStrip } from '../ui/layouts.js';
 import { createCardPanel, createListPanel, createQuestionPanel, createSystemPanel } from '../ui/read-layouts.js';
-import { getSessionState, leaveCalm, setMode, subscribeSessionState } from '../core/session-state.js';
 import { playCue, setReadingDuck } from '../audio/engine.js';
 import { calmStrip } from './strip-values.js';
 import { createMagDial } from '../core/dial.js';
@@ -76,9 +76,11 @@ export function createStage({ scene, interactions, cockpit }) {
 		scene,
 		name: 'UI_CalmPanel',
 		onPress: (id, controller) => {
-			if (id !== 'calm-continue') return;
+			if (id !== CALM_BUTTON.continue && id !== CALM_BUTTON.diagram) return;
 			if (controller) haptic('calm', controller);
-			const left = leaveCalm('continue');
+			// "continue" = leaveCalm; "as a diagram" (Scene 3) = leave into the
+			// diagram version with the glass kept closed (session-state).
+			const left = pressCalmButton(id, id === CALM_BUTTON.continue ? 'continue' : 'calm-diagram');
 			emit({ type: 'press', id, panel: 'calm', action: true, left });
 		},
 	});
@@ -211,15 +213,24 @@ export function createStage({ scene, interactions, cockpit }) {
 		applyShown();
 	}
 
+	/** The calm panel: its buttons from src/core's spec, each with its
+	 *  `side` (two side-less buttons would be drawn on top of each other);
+	 *  from the blockage on, the monitor lines CALM.pan.3 (UI-24). */
+	const CALM_LABEL = { [CALM_BUTTON.continue]: 'NAV.btn.3', [CALM_BUTTON.diagram]: 'CALM.btn.1' };
 	function calmContent() {
-		const s = getSessionState();
-		const body = calmOverride ? calmOverride.slice() : lines('CALM.pan.1');
-		if (!calmOverride && calmLong) body[1] = STRINGS['CALM.pan.2'];
+		const spec = getCalmPanelSpec();
+		let body;
+		if (calmOverride) body = calmOverride.slice();
+		else if (spec.monitorLines) body = lines('CALM.pan.3');
+		else {
+			body = lines('CALM.pan.1');
+			if (calmLong) body[1] = STRINGS['CALM.pan.2'];
+		}
 		return {
 			title: STRINGS['CALM.ttl.1'],
 			pause: true,
 			body,
-			buttons: s.mode === 'calm' || s.mode === 'pause' ? [{ id: 'calm-continue', label: STRINGS['NAV.btn.3'] }] : [],
+			buttons: spec.row.map((b) => ({ id: b.id, side: b.side, label: STRINGS[CALM_LABEL[b.id]] })),
 		};
 	}
 
@@ -251,6 +262,8 @@ export function createStage({ scene, interactions, cockpit }) {
 
 	subscribeSessionState((s, prev) => {
 		if (s.mode !== prev.mode || s.monitorLive !== prev.monitorLive) applyStrip();
+		// The offer changed while the calm panel is up: redraw it.
+		if (s.mode === prev.mode && s.calm && s.calmOffer !== prev.calmOffer) commit(calmPanel, calmContent());
 		if (s.mode !== prev.mode) {
 			applyMode(s);
 			const pressed = /press|bar-calm|face-button|space/.test(s.cause || '');

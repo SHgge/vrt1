@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 
 import { STRINGS, fill } from '../lesson/strings.js';
+import { isDemo, previewFromLocation, routeFromLocation } from '../lesson/route.js';
 import { createEngine } from '../lesson/engine.js';
 import { createLog } from '../lesson/log.js';
 import { createP0Outlines } from './p0-outline.js';
@@ -20,7 +21,7 @@ import { createStage } from './stage.js';
 import { createWorld0 } from './world0.js';
 import { getTier } from '../render/tier.js';
 import { playCue } from '../audio/engine.js';
-import { routeFromLocation } from '../lesson/route.js';
+import { registerWarmObjects } from '../render/warmup.js';
 
 /**
  * Scene 1 is a BOOT chunk (PERF_BUDGET E.1): its fetch starts when the main
@@ -35,6 +36,23 @@ const scene1Chunk = Promise.all([
 	import(/* webpackChunkName: "boot-scene1" */ './scene1.js'),
 ]);
 scene1Chunk.catch(() => {});
+
+/**
+ * PREVIEW of Scenes 2-3 (T-006, `?preview=1` on the link): one more BOOT
+ * chunk, fetched only when the link asks for it and awaited before
+ * anything is built (so before the warm-up). Without the flag nothing of
+ * it is fetched and the scene list is the published Scenes 0-1.
+ */
+const preview = previewFromLocation();
+const previewChunk = preview
+	? Promise.all([
+			import(/* webpackChunkName: "boot-preview" */ './world2.js'),
+			import(/* webpackChunkName: "boot-preview" */ './world3.js'),
+			import(/* webpackChunkName: "boot-preview" */ './scene2.js'),
+			import(/* webpackChunkName: "boot-preview" */ './scene3.js'),
+		])
+	: null;
+if (previewChunk) previewChunk.catch(() => {});
 
 /**
  * @param {{ renderer, scene, camera, cockpit, interactions }} o
@@ -69,14 +87,34 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		console.error('[lesson] shell picture failed:', err);
 	}
 
-	const env = { stage, world0, world1, p0Outlines, log, scene, camera, cockpit, interactions, route };
+	let engineRef = null;
+	const env = { stage, world0, world1, p0Outlines, log, scene, camera, cockpit, interactions, route, divert: (id) => engineRef && engineRef.divert(id) };
 	const scene0 = createScene0(env);
 	const scene1 = createScene1(env);
 	scene0.boot();
 
+	// The preview's worlds and scripts (everything in the graph, hidden).
+	const scenes = [scene0, scene1];
+	const extra = {};
+	if (previewChunk) {
+		const [w2mod, w3mod, s2mod, s3mod] = await previewChunk;
+		const tier = getTier();
+		const { world2, devices2 } = w2mod.createWorld2({ stage, interactions, world1, tier });
+		const { world3, devices3 } = w3mod.createWorld3({ stage, interactions, world1, tier, demo: isDemo(route) });
+		scene.add(world2.root, world3.root);
+		// Hidden roots and the preview's cockpit devices: warmed before the
+		// session (PERF_BUDGET E.3, src/render/warmup.js registry).
+		registerWarmObjects([world2.root, world3.root, ...world2.deviceObjects, ...world3.deviceObjects]);
+		w2mod.restoreScene1Flow(world1);
+		const { scene2, calmPause1 } = s2mod.createScene2({ ...env, world2, devices2, K: world1.K });
+		const scene3 = s3mod.createScene3({ ...env, world3, devices3, K: world1.K });
+		scenes.push(calmPause1, scene2, scene3);
+		Object.assign(extra, { world2, world3, devices2, devices3, scene2, scene3, calmPause1 });
+	}
+
 	let ended = false;
 	const engine = createEngine({
-		scenes: [scene0, scene1],
+		scenes,
 		route,
 		log,
 		hooks: {
@@ -98,6 +136,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 			},
 		},
 	});
+	engineRef = engine;
 	stage.setEmitter((e) => {
 		if (e.type === 'skip') return engine.skip();
 		if (e.type === 'restart-scene') return engine.restartScene();
@@ -112,7 +151,8 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		log,
 		world0,
 		world1,
-		scenes: { 0: scene0, 1: scene1 },
+		scenes: { 0: scene0, 1: scene1, 2: extra.scene2, 3: extra.scene3 },
+		preview: previewChunk ? extra : null,
 		route,
 		get started() {
 			return started;
@@ -132,6 +172,10 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 			stage.update(delta, t);
 			if (world1.root.visible) world1.update(delta, camera);
 			scene1.update(delta);
+			if (extra.world2) {
+				extra.world2.update(delta, camera);
+				extra.world3.update(delta, camera);
+			}
 			stage.endFrame();
 		},
 		report() {
@@ -140,6 +184,8 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 				buildMs,
 				pictureMs,
 				state: engine.state(),
+				todo: extra.scene2 ? { scene2: extra.scene2.todo(), scene3: extra.scene3.todo() } : undefined,
+				world: extra.world2 ? { 2: extra.world2.state, 3: extra.world3.state } : undefined,
 				records: engine.records,
 				log: log.data,
 				ui: stage.report(),

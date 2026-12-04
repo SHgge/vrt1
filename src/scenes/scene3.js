@@ -61,6 +61,14 @@ import { emergencyValues } from '../lesson/emergency.js';
 import { playCue } from '../audio/engine.js';
 
 const MAG = 20000;
+/**
+ * PREVIEW composition (T-006 3B): the tear and the clot stand about 0 to
+ * +6 degrees above the eye line on the deposit face (src/bio, form (c)),
+ * which is where the UPPER caption of the wall-work layout stands, so the
+ * captions of S3-03..S3-05 use the standard (lower) place for now. To be
+ * settled with xr-interaction-engineer (UI-17) and the art (tear height).
+ */
+const WALL_WORK = false;
 /** S3-05: 4 s of heartbeat only (3 s on the demo); sim QUIET_SECONDS. */
 const QUIET_S = 4;
 const QUIET_DEMO_S = 3;
@@ -108,7 +116,7 @@ export function createScene3(env) {
 	const { stage, log, route } = env;
 	const W = withStubs(env.world3, 'world3', WORLD3_HOOKS);
 	const dev = env.devices3 || {};
-	const replay = withStubs(dev.replayDial, 'replayDial', { set: undefined, show: undefined, setHinted: undefined, runTail: () => Promise.resolve(), skipTo: () => Promise.resolve() });
+	const replay = withStubs(dev.replayDial, 'replayDial', { set: undefined, setLimit: undefined, show: undefined, setHinted: undefined, runTail: () => Promise.resolve(), skipTo: () => Promise.resolve() });
 	const clock = withStubs(dev.clockDial, 'clockDial', { set: undefined, show: undefined, setHinted: undefined });
 	const plate = withStubs(dev.scanPlate, 'scanPlate', { setCell: undefined, show: undefined, setHinted: undefined });
 	const wallSlot = withStubs(dev.wallSlot, 'wallSlot', { setMark: undefined, show: undefined });
@@ -139,15 +147,22 @@ export function createScene3(env) {
 	let time = 'slow';
 	let turns = [''];
 	let turn = 0;
+	let fresh = true;
 	function strip(t = time, notes = turns) {
 		time = t;
 		if (notes !== turns) {
 			turns = notes;
 			turn = 0;
+			fresh = true;
 		}
 		stage.setStrip(stripContent({ mag: MAG, time, K, N: W.Nlabel(), R, note: turns[turn % turns.length] }));
 	}
 	function nextTurn() {
+		// The first note of a new list is shown first (P-6).
+		if (fresh) {
+			fresh = false;
+			return;
+		}
 		if (turns.length < 2) return;
 		turn++;
 		strip();
@@ -198,6 +213,10 @@ export function createScene3(env) {
 				// P3 is not asked here; "no prediction" as after a skip, so
 				// the log does not tell the versions apart (UI-93).
 				log.predict('P3', null);
+				// Reached by a divert from a played step: nothing stays armed.
+				W.scanTarget(null);
+				replay.show(false);
+				plate.show(false);
 				session.setGlassClosed('diagram', true);
 				for (let n = 1; n <= 3; n++) await through(ctx, diagramPage(n));
 				// Page 4: the flow bar falls while the needle beats on; the
@@ -241,24 +260,26 @@ export function createScene3(env) {
 			offered: playing,
 			async run(ctx) {
 				replay.set(0);
+				// One stage per step: the dial cannot run ahead of the script.
+				replay.setLimit(1);
 				replay.show(true);
 				plate.show(true);
 				plate.setCell(null);
-				show(ctx, cap('S3-03.cap.1', { wallWork: true }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
+				show(ctx, cap('S3-03.cap.1', { wallWork: WALL_WORK }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
 				await ctx.wait((x) => x.type === 'replaydial' && x.index === 1);
 				// RC-15: 2 s cue (cap outlined, soft tone), then the tear, side-on.
 				W.cueCap();
 				playCue('SND-S3-CUE');
 				strip('model', [NOTE('NOTE.note.19')]);
-				show(ctx, cap('S3-03.cap.2', { wallWork: true }), { type: 'watch' });
+				show(ctx, cap('S3-03.cap.2', { wallWork: WALL_WORK }), { type: 'watch' });
 				await ctx.wait((x) => x.type === 'tear-end');
 				playCue('SND-S3-CRACK');
 				// The capture: slow motion, waiting cut out (F-154 clock 1). P-5
-				// (b): capture read from the change of outline; the catching
-				// protein only on the scan plate with NOTE.note.20.
-				strip('slow', [slowNote(K), NOTE('NOTE.note.13')]);
+				// (a): the catching protein drawn in the world (tethers), so
+				// NOTE.note.20 takes turns with NOTE.note.13.
+				strip('slow', [slowNote(K), NOTE('NOTE.note.13'), NOTE('NOTE.note.20')]);
 				W.scanTarget('platelet-active');
-				show(ctx, cap('S3-03.cap.3', { wallWork: true }), { type: 'find', hint: { line: STRINGS['S3-03.cap.3'], plate } });
+				show(ctx, cap('S3-03.cap.3', { wallWork: WALL_WORK }), { type: 'find', hint: { line: STRINGS['S3-03.cap.3'], plate } });
 				await ctx.wait((x) => x.type === 'scan' && x.kind === 'platelet-active');
 				W.scanTarget(null);
 				playCue('SND-S3-PLATELET');
@@ -266,14 +287,16 @@ export function createScene3(env) {
 				// The replay switches BEFORE the shape changes (F-154).
 				strip('replay', [replayNote(R), NOTE('NOTE.note.20'), NOTE('NOTE.note.21')]);
 				replay.runTail(2.6);
-				await through(ctx, cap('S3-03.fbr.1', { wallWork: true }));
+				await through(ctx, cap('S3-03.fbr.1', { wallWork: WALL_WORK }));
 				const tail = routeHasS304() ? null : replay.runTail(5.9);
 				await through(ctx, full('S3-03.fbr.2', [BUTTONS.NEXT], { values: { P3: p3 || STRINGS['PRED.fbr.2'] } }));
 				if (tail) {
 					await tail;
+					// The tail played stage 2: the pointer stands at its mark.
+					replay.set(2);
 					// Routes without S3-04: the net is seen on the plate here.
 					plate.setCell('net');
-					strip('replay', [fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.7')]);
+					strip('replay', [fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.7'), NOTE('NOTE.note.21'), NOTE('NOTE.note.20')]);
 				}
 			},
 			async skip(ctx) {
@@ -291,24 +314,25 @@ export function createScene3(env) {
 			private: true,
 			offered: playing,
 			async run(ctx) {
-				show(ctx, cap2('S3-04.cap.1', 'S3-04.cap.2', { wallWork: true }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
+				replay.setLimit(2);
+				show(ctx, cap2('S3-04.cap.1', 'S3-04.cap.2', { wallWork: WALL_WORK }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
 				await ctx.wait((x) => x.type === 'replaydial' && x.index === 2);
-				strip('replay', [NOTE('NOTE.note.7'), fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.21')]);
+				strip('replay', [NOTE('NOTE.note.7'), fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.21'), NOTE('NOTE.note.20')]);
 				playCue('SND-S3-FIBRIN');
 				ctx.page({ type: 'watch', chars: 0, hints: false });
 				await ctx.wait((x) => x.type === 'replay-end' && x.index === 2);
 				W.scanTarget('fibrin');
-				show(ctx, cap('S3-04.cap.3', { wallWork: true }), { type: 'find', hint: { line: STRINGS['S3-04.cap.3'], plate } });
+				show(ctx, cap('S3-04.cap.3', { wallWork: WALL_WORK }), { type: 'find', hint: { line: STRINGS['S3-04.cap.3'], plate } });
 				await ctx.wait((x) => x.type === 'scan' && x.kind === 'fibrin');
 				W.scanTarget(null);
 				plate.setCell('net');
-				await through(ctx, cap('S3-04.fbr.1', { wallWork: true }));
+				await through(ctx, cap('S3-04.fbr.1', { wallWork: WALL_WORK }));
 			},
 			async skip(ctx) {
 				await replay.skipTo(2);
 				W.setStage(2);
 				plate.setCell('net');
-				await through(ctx, cap('S3-04.fbr.1', { wallWork: true }));
+				await through(ctx, cap('S3-04.fbr.1', { wallWork: WALL_WORK }));
 			},
 		},
 		{
@@ -318,11 +342,12 @@ export function createScene3(env) {
 			private: true,
 			offered: playing,
 			async run(ctx) {
-				show(ctx, cap('S3-05.cap.1', { wallWork: true }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
+				replay.setLimit(3);
+				show(ctx, cap('S3-05.cap.1', { wallWork: WALL_WORK }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
 				await ctx.wait((x) => x.type === 'replaydial' && x.index === 3);
-				strip('replay', [NOTE('NOTE.note.7'), NOTE('NOTE.note.21')]);
+				strip('replay', [NOTE('NOTE.note.7'), fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.21'), NOTE('NOTE.note.20')]);
 				// The red stage, 12 s: read while it plays; "next" dimmed.
-				const c2 = cap('S3-05.cap.2', { wallWork: true });
+				const c2 = cap('S3-05.cap.2', { wallWork: WALL_WORK });
 				stage.show('caption', { ...c2.content, button: { ...c2.content.button, dimmed: true } });
 				ctx.page({ type: 'watch', chars: charsOf(c2.content), hints: false });
 				W.closeChannel();
@@ -333,12 +358,12 @@ export function createScene3(env) {
 				// From the blockage to the end of S4-06 every calm panel says
 				// the monitor is paused and the heart goes on (CALM.pan.3).
 				session.setCalmOffer({ monitorLines: true });
-				strip('replay', [NOTE('NOTE.note.25')]);
+				strip('replay', [NOTE('NOTE.note.25'), fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.21')]);
 				await ctx.sleep(demo ? QUIET_DEMO_S : QUIET_S);
 				await through(ctx, c2);
 				if (demo) return;
-				await through(ctx, cap('S3-05.cap.3', { wallWork: true }));
-				await through(ctx, cap('S3-05.cap.4', { wallWork: true }));
+				await through(ctx, cap('S3-05.cap.3', { wallWork: WALL_WORK }));
+				await through(ctx, cap('S3-05.cap.4', { wallWork: WALL_WORK }));
 			},
 			async skip(ctx) {
 				await replay.skipTo(3);
@@ -346,7 +371,7 @@ export function createScene3(env) {
 				W.closeChannel();
 				await monitor.setFlowStory(0, 0);
 				session.setCalmOffer({ monitorLines: true });
-				await through(ctx, cap('S3-05.cap.2', { wallWork: true }));
+				await through(ctx, cap('S3-05.cap.2', { wallWork: WALL_WORK }));
 			},
 		},
 		{
@@ -357,6 +382,8 @@ export function createScene3(env) {
 			async run(ctx) {
 				replay.show(false);
 				plate.show(false);
+				// Never carried into S3-06 (a divert that did not reach S3-91).
+				session.setGlassClosed('diagram', false);
 				session.setCalmOffer({ diagram: false, monitorLines: true });
 				await through(ctx, full('S3-06.pan.1'));
 				if (!demo) {
@@ -496,21 +523,34 @@ export function createScene3(env) {
 		waited = false;
 		turns = [''];
 		turn = 0;
+		fresh = true;
 		session.setCalmOffer({ diagram: version === 'play', monitorLines: false });
 	}
 
-	stage.onCalm((calm) => W.setCalm(calm));
+	stage.onCalm((calm, s) => {
+		W.setCalm(calm);
+		// The calm panel's "as a diagram" (UI-24, RC-16): the glass stays
+		// closed (session-state) and the scene goes on at S3-91.
+		if (!calm && s && s.cause === 'calm-diagram' && active && playing()) {
+			version = 'diagram';
+			session.setCalmOffer({ diagram: false });
+			if (env.divert) env.divert('S3-91');
+		}
+	});
+	let active = false;
 
 	return {
 		id: 3,
 		budget: 240,
 		steps,
 		async enter() {
+			active = true;
 			W.show(true);
 			reset();
 			strip('slow', [slowNote(K)]);
 		},
 		async exit() {
+			active = false;
 			session.setCalmOffer({ diagram: false });
 			replay.show(false);
 			clock.show(false);

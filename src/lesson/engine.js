@@ -106,6 +106,7 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 	let plannedBeforeScene = 0;
 	let headsetSeconds = 0;
 	let restartRequested = false;
+	let divertTo = null;
 	const listeners = [];
 
 	function newToken() {
@@ -335,7 +336,8 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 			newToken();
 			if (scene.enter) await scene.enter(makeCtx(scene, null, token));
 			try {
-				for (const step of scene.steps) {
+				for (let i = 0; i < scene.steps.length; i++) {
+					const step = scene.steps[i];
 					checkRestart();
 					if (!offered(step, dropDeepen)) {
 						if (onRoute(step, route) || route === 'main') {
@@ -345,7 +347,19 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 						}
 						continue;
 					}
-					await runStep(scene, step);
+					try {
+						await runStep(scene, step);
+					} catch (err) {
+						// A divert (Scene 3's calm panel "as a diagram", UI-24):
+						// the running step ends 'diverted' and the scene goes
+						// on at the named step of the same scene.
+						if (!(err instanceof Abort) || err.reason !== 'divert') throw err;
+						if (current && current.record.status === 'running') finish(current.record, 'diverted');
+						const k = scene.steps.findIndex((x) => x.id === divertTo);
+						divertTo = null;
+						if (k >= 0) i = k - 1;
+						continue;
+					}
 					checkRestart();
 				}
 				if (scene.exit) await scene.exit();
@@ -434,6 +448,14 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 		skip() {
 			if (!current || current.record.status !== 'running') return false;
 			return abort('skip');
+		},
+		/** Leave the running step for step `stepId` of the same scene
+		 *  (Scene 3: the calm panel's "as a diagram" opens S3-91). */
+		divert(stepId) {
+			if (!current || current.record.status !== 'running') return false;
+			if (!current.scene.steps.some((x) => x.id === stepId)) return false;
+			divertTo = stepId;
+			return abort('divert');
 		},
 		/** Menu "start this scene again" (UI-51). */
 		restartScene() {
