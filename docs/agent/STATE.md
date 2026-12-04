@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 03:28 +0800 | HEAD at update: 5525415 (+ this commit) | Branch: dev
+Updated: 2026-12-05 03:46 +0800 | HEAD at update: e953e20 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -9,26 +9,18 @@ https://shgge.github.io/vrt1/?preview=1 = Scenes 0-5 preview (29a28e1). Owner's 
 headset test pending; GATE 2 owed. Phase 3 in parallel (D-013): docs/agent/tasks/T-006-phase3-scenes-2-5.md;
 Wave 3A DONE (all APIs: docs/agent/tasks/T-006-api-notes.md); 3B Scenes 2-3 preview DONE. Reviews: bio visuals ace7a7c
 (blockers fixed 34bbe53 / 7c5c630). T-005 in review (device checks). Closed: T-003, T-004.
-QA review DONE 5ace60f: FAIL, 8 major / 21 minor (docs/reviews/qa-2026-12-04-T-006-preview.md). D-014 defaults (M-3, M-6).
-Fix round 1 DONE: bio 687a35f, sim f97c4c4, lesson 46e060f (all 8 QA majors; audits: 4 FAIL = QA minors, as at HEAD).
-Fix round 2 DONE: sim bb363ec, lesson 2ee2e29 (audits main + demo: only strip-fit FAIL, an audit limit -> qa), D-015.
-QA recheck DONE 026f7e3: PASS-WITH-DEVICE-CHECK (7 majors fixed + M-6 by D-014; 23/23 audits on main/demo/short/demo5;
-  open m-1 callouts, m-11 timing -> D-017, m-20 programs; new minors n-1..n-4). DC-023..039 queued in DEVICE_CHECKS.
-RUNNING round 4 (Opus): lesson-designer m-1 callouts + n-2 S5-01 card (evidence/T-006/fix4/); sim n-1 DONE 5f1887d (flatten 0.8 kept; DC-037 /
-  bio decide if it must look flatter).
-- render review DONE 978fb58 (APPROVE; plan 47 -> 39 programs) + D-016. Round 3 lesson DONE 0eb1154 (47 -> 44 programs, textures
-  93.5 -> 63.1 MiB) + catheter fog 3d34651 (-> 43). render R-1 fog amount + geometry in use DONE 5536ff2
-  (its scene-budget.js / perf.sh hunks wait with the QA hand-back).
-  Artist R-1/R-2 DONE 32d4883 (programs 40 = budget; smear/overlay signed off) + world3 restFrame 5525415
-  (expect 39, to measure). Open: perf S4 preset 'not reached' seen with round-4 WIP in the tree - recheck. Device check DC-T6-R1 (boot time, programs) owed.
-Bio fix-1 review DONE 1445c49 (all its fixes in bb363ec / 2ee2e29); bio still to confirm the S2-07 one-line card (D-015).
+T-006 step 3 (Wave 3C) DONE: QA 5ace60f -> fix rounds 1-4 (last e953e20) -> QA recheck 026f7e3 PASS-WITH-DEVICE-CHECK.
+  On e953e20 (clean tree): check GREEN; audit preview main 23/23, student main 17/17; perf of=play preview=1 GREEN,
+  39/40 programs, every state reached. Decisions D-014..D-017. Device checks DC-023..039 queued.
+  Small owed: bio to note S2-07 one-line card (D-015) and S5-01 2-line label; flatten 0.8 ruling with DC-037.
+NEXT: step 4 = release for the owner (needs the owner's OK to push) + device checks + GATE 3 summary.
 - biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
 - Teacher text (Mongolian, scene by scene): owner wants only a PDF -> exported to ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf
   (8 pages, checked). The Claude Doc was deleted at the owner's request (15:1x); the PDF is the only copy.
 
 ## Uncommitted work expected
 
-- Why uncommitted: lesson (src/scenes, src/ui), editing (checked 03:28).
+- Why uncommitted: nothing of ours. MASTER_PROMPT.md trailing newline and st1/st2.txt are not ours.
   dropped by someone else, left alone. st1/st2.txt = scratch, not ours.
 - Snapshots: refs/wip/20261205-031044 (artist round 3 + round 4 mid-edit), refs/wip/20261204-172800, refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 

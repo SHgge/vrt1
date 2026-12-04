@@ -34,7 +34,9 @@ biomedical review of every page; device checks queued. The published demo (`main
       biomedical (the text-fits lines S0-04.fbr.1, S1-07.cap.3, S1-01.cap.3, the S1-05.fbr.1 term mark, review of the
       new heart / marks / P0 outline captures).
 - [x] 2 Wave 3B: lesson-designer integrates Scene 2, then 3, then 4, then 5 (each: dev=play extended, captures). DONE 29a28e1.
-- [ ] 3 Wave 3C: qa-verifier review + audits; biomedical review of every new page; perf; fixes.
+- [x] 3 Wave 3C: qa-verifier review + audits; biomedical review of every new page; perf; fixes. DONE 2026-12-05 03:46:
+      QA recheck 026f7e3 PASS-WITH-DEVICE-CHECK; fix rounds 1-4 (last e953e20); perf GREEN, 39/40 programs; audits
+      main preview 23/23, main student 17/17; decisions D-014..D-017.
       Reviews DONE: bio e03b0e9 / ace7a7c, QA 5ace60f (FAIL, 8 major). Fix round 1 (D-014), in parallel, no file overlap:
       lesson-designer (src/scenes, src/ui, src/lesson, docs/lesson/SCENES.md): M-1, M-3 caption, M-5, M-7, M-8 (world2 side),
       m-15, m-18, SCENES B.4 re-time (M-6); sim (src/sim): M-2 (ENTERING drawn in the block), M-8 sim side, m-9, m-10;
