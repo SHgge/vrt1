@@ -468,7 +468,9 @@ void main() {
  * Renders the picture form ONCE (boot, outside the XR session): a cube
  * render of the shell at E, remapped to an equal-angle band of 140 x 52
  * degrees, 1,024 x 381, read back into a 2D canvas. The shell group is
- * re-parented into a temporary scene for the render and put back.
+ * re-parented into a temporary scene for the render and put back; it is
+ * drawn with disposable clones of its materials, so the bake-only
+ * programs (render-target keys) are released afterwards.
  *
  * @param {THREE.WebGLRenderer} renderer
  * @param {object} shell  result of createTrueDensityShell
@@ -494,6 +496,21 @@ export function renderShellPicture(renderer, shell, eye, o = {}) {
 	if (shell.setCockpitCut) shell.setCockpitCut(false);
 	const head = BIO_SHARED.uHeadPos.value.clone();
 	BIO_SHARED.uHeadPos.value.copy(eye);
+	// Bake-only materials: a render target compiles another program per
+	// material (no tone mapping in the key), so the bake draws CLONES and
+	// disposes them afterwards - their programs are released and never
+	// count against the lesson's 40 (PB E.3; T-006 program pass). Clones
+	// share the uniform objects (same values, shared rig, shared textures).
+	const swapped = [];
+	shell.group.traverse((o) => {
+		if (!o.isMesh || !o.material) return;
+		const original = o.material;
+		const bake = original.clone();
+		if (original.uniforms) bake.uniforms = original.uniforms;
+		bake.name = `${original.name}_bake`;
+		o.material = bake;
+		swapped.push([o, original, bake]);
+	});
 
 	const cubeTarget = new THREE.WebGLCubeRenderTarget(cubeSize, {
 		generateMipmaps: true,
@@ -555,6 +572,10 @@ export function renderShellPicture(renderer, shell, eye, o = {}) {
 	shell.group.visible = wasVisible;
 	if (shell.setCockpitCut) shell.setCockpitCut(true);
 	BIO_SHARED.uHeadPos.value.copy(head);
+	for (const [o, original, bake] of swapped) {
+		o.material = original;
+		bake.dispose();
+	}
 	cubeTarget.dispose();
 	target.dispose();
 	quad.geometry.dispose();

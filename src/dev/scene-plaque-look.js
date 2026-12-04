@@ -15,6 +15,8 @@
  *   look=clotclose the clot from 1.5 m (sheet view), `t=`
  *   look=platelets the captured platelet morph lens -> spiky ball and the
  *                  mound-surface activated platelet at 0.6 m
+ *   look=angiowire wrong=0|1  the wire in the wrong branch at fork 0 / 1
+ *   look=angio* targets=1     outline the picture's press targets
  *   yaw=, pitch=   turn the desktop camera from the look's default
  * The wall, the haze and the lamp of Scene 1 stay; flow is not submitted
  * (Scene 2 blocks are shown with the flow hidden: A.4 (b)).
@@ -311,6 +313,25 @@ function startScene4Look(globals, frameHooks, { look, query, notes, started, roo
 		world.setModel('wire');
 		world.showBlocked();
 		cath.wire.s = Number.isFinite(q) ? q : 0.8;
+		// wrong=0 / 1: the wire gone into the wrong branch at fork 0 / 1
+		const wrong = Number(query.wrong);
+		if (wrong === 0 || wrong === 1) {
+			cath.wire.s = (wrong + 1) / 3;
+			cath.wire.fork = wrong;
+			cath.wire.wrongBranch = wrong === 0 ? 'right' : 'side';
+			cath.wire.wrongDepth = 0.9;
+		}
+	}
+	// targets=1: outline every press target of the picture (look-dev only)
+	if (look.startsWith('angio') && query.targets === '1') {
+		const t = world.angio.targets;
+		const all = [t.block, ...t.forks.flat()];
+		for (const box of all) {
+			const geo = new THREE.EdgesGeometry(new THREE.PlaneGeometry(box.w, box.h));
+			const line = new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: box.correct === false ? 0xff6040 : 0x40e0ff }));
+			line.position.set(box.x, box.y, 0.002);
+			screen.add(line);
+		}
 	}
 	let filling = null;
 	if (look === 'angiofill') {

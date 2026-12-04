@@ -32,6 +32,7 @@ import { R_LUMEN, wallNormal, wallPoint } from './deposit-shape.js';
 import { createTissueMaterial, setSectionState } from './tissue-material.js';
 import { hash01, seededRandom } from './noise.js';
 import { SIZES } from './palette.js';
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 
 /** Red-cell width: the tick spacing of the ladder (D.6). */
 const TICK = SIZES.rbcDiameter;
@@ -259,16 +260,35 @@ function instancedOn(geometry, material, capacity, name) {
 
 /** A foam cell (D.8): a lumpy ball, 320 triangles, radius 1. */
 function foamGeometry(seed = 5) {
-	const g = new THREE.IcosahedronGeometry(1, 2);
-	g.deleteAttribute('uv');
+	const ico = new THREE.IcosahedronGeometry(1, 3);
+	ico.deleteAttribute('uv');
+	ico.deleteAttribute('normal');
+	// indexed: smooth lumps, the contact faces flat by their own geometry
+	const g = mergeVertices(ico);
+	ico.dispose();
 	const pos = g.attributes.position;
 	const v = new THREE.Vector3();
+	// Packed, irregular outlines (review m-3, F-075): broad lumps plus
+	// flat contact faces where the neighbours press (a foam cell in a
+	// plaque is crowded, never a free sphere).
+	const contacts = [
+		[0.9, 0.2, 0.38, 0.8],
+		[-0.5, 0.7, -0.5, 0.84],
+		[-0.3, -0.85, 0.42, 0.76],
+		[0.2, -0.1, -0.97, 0.86],
+		[-0.95, -0.25, 0.2, 0.9],
+	].map(([x, y, z, d]) => [new THREE.Vector3(x, y, z).normalize(), d]);
 	for (let i = 0; i < pos.count; i++) {
 		v.fromBufferAttribute(pos, i).normalize();
-		const k =
+		let k =
 			1 +
-			0.07 * Math.sin(3.1 * v.x + seed) * Math.cos(2.7 * v.y + 1.3) +
-			0.05 * Math.sin(5.3 * v.z + 2 * seed);
+			0.1 * Math.sin(3.1 * v.x + seed) * Math.cos(2.7 * v.y + 1.3) +
+			0.06 * Math.sin(5.3 * v.z + 2 * seed) +
+			0.04 * Math.sin(7.7 * v.y + 3.1 * v.x + seed);
+		for (const [n, d] of contacts) {
+			const c = v.dot(n);
+			if (c > 0.2) k = Math.min(k, d / c);
+		}
 		pos.setXYZ(i, v.x * k, v.y * k, v.z * k);
 	}
 	g.computeVertexNormals();
@@ -394,7 +414,9 @@ export function createLiftedBlock(o) {
 			const r = (0.5 + random()) * SIZES.rbcDiameter * 1.4 * 0.5; // radius
 			const x = hw - 0.25 - Math.pow(random(), 1.6) * (dims.width - 0.5);
 			// Towards the shoulder (+X) foam cells reach up into the cap's foot.
-			const top = capBottom + r * 0.6 - Math.max(0, x) * 0.35;
+			// Never above the lining (preview review m-4: a foam cell stays
+			// inside the wall, under the lining, whatever the cap).
+			const top = Math.max(0.015 + r * 1.1, capBottom + r * 0.6 - Math.max(0, x) * 0.35);
 			const bot = Math.min(coreTop(x) + r * 0.3, dims.depth - 0.1);
 			const d = top + random() * Math.max(0.05, bot - top);
 			p.set(x, -d, zf - r * 0.35);

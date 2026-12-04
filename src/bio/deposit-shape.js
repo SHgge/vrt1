@@ -62,7 +62,7 @@ export const DEPOSIT = Object.freeze({
 	/** Rise of the plateau per metre downstream: none inside the slab. */
 	crestRise: 0,
 	/** The tear's place on the face: x along the stream, a across (m). */
-	tear: Object.freeze({ x: 0, a: 3.6 }),
+	tear: Object.freeze({ x: 0, a: 3.8 }), // UI_RULES J.12: 0.2 m up the face (caption)
 	/**
 	 * Where the cap is thin over the extended core (S1 F.2a form c: "the
 	 * core and its cap EXTENDED along the vessel to the seat's station";
@@ -81,7 +81,7 @@ function smin(a, b, k) {
  * across the stream at x, from a0 to a1; its edges part along the stream
  * (-0.12 / +0.20 m at the middle when fully open).
  */
-export const CRACK = Object.freeze({ x: 0, a0: 3.3, a1: 3.9 });
+export const CRACK = Object.freeze({ x: 0, a0: 3.5, a1: 4.1 });
 
 /**
  * THE tear patch: ONE definition, read by src/bio (capture places, the
@@ -95,12 +95,12 @@ export const CRACK = Object.freeze({ x: 0, a0: 3.3, a1: 3.9 });
  */
 export const TEAR_PATCH = Object.freeze({
 	x: CRACK.x,
-	a: 3.6,
+	a: 3.8,
 	length: 0.3,
 	width: 0.6,
 	anchors: Object.freeze(
 		[0, 1, 2, 3, 4, 5].map((i) =>
-			Object.freeze({ x: CRACK.x + (i - 2.5) * 0.04, a: 3.42 + 0.072 * i }),
+			Object.freeze({ x: CRACK.x + (i - 2.5) * 0.04, a: 3.62 + 0.072 * i }),
 		),
 	),
 });

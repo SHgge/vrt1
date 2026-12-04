@@ -2137,3 +2137,54 @@ Asks:
 - quest-render-engineer: add the 6 + 2 programs to the warm-up list; the angiogram texture (5.33 MiB) is Scene 4's.
 - biomedical-content-expert: the stented section (plaque area kept, sheet 2.21 mm, clot pressed 0.12 mm), the
   angiogram's anatomy (placeholder), the muscle wedge's states and its "dead from the inner layer" spread.
+
+### J.6 Program pass and review fixes (T-006, 2026-12-04; reviews bio-...-T-006-visuals and bio-...-T-006-preview)
+
+Measured on the desktop with a shader-link probe (every `linkProgram` and its `SHADER_NAME`) on `?shot=1&preview=1`:
+`renderer.info.programs` 52 -> 44 at boot with the bio changes below (sim placeholders still in; Scene 4 not in that
+route). Nothing judged on the headset.
+
+| Change | Programs | Look |
+|---|---|---|
+| S1-07 picture baked with CLONES of the shell materials, disposed after the bake (`shell.js` `renderShellPicture`): a render target keys a program without tone mapping, so the 4 bake-only programs (rbc, platelet, white cell, backdrop; the remap quad was already freed) are released | -4 | none |
+| Near cell LODs (`full`, `detailed`, `shell`) always compile with `BIO_NEAR_FADE` + alpha-to-coverage; without `nearFade` the range uniform is inert (`[-1, -2]`), so CPU-moved heroes and spiky copies share the population's program (PB E.3 already lists alpha-to-coverage for them) | -2 (`Bio_Cell_leuko_detailed` and `Bio_Cell_platelet_detailed` heroes) | none |
+| One clot platelet hook `bio-platelet-clot` (activation lens -> ball AND birth on the clock) for the mound's activated platelets and the six captured heroes | -1 | none |
+| Tethers on the fibrin net's program (`TISSUE_BIRTH` + `GROW_LENGTH`, born at -1e9) | -1 (`Bio_Tissue_fibrin` x2) | none |
+| Lipid droplets share the foam program (`TISSUE_FOAM`, look by `uFoamMix` 0 / 1) | -1 when the droplets are drawn | none |
+| Scene 4: wire, guide tube and balloons ONE program (`TOOL_PLAIN`, shape by `uToolKind`); the stent the second (PB E.3 "satin tools": 2) | -2 when Scene 4 is in | none |
+
+Not merged here (owners): `FLOW_SIZE_FACTOR` is a define in `src/sim/population.js` (one more `Bio_Cell_leuko_detailed`;
+a uniform or `aBioVar.x` would remove it); the scan-plate copies stay unfogged (audit `rest-frame-not-mixed`), so their
+3 programs remain; the LDL bead and halo are 2 by design.
+
+Review fixes:
+- Artery picture (visuals M-2, F-160): frontal view; the guide tube ends at the root of the aorta where BOTH coronary
+  arteries leave. Fork 0 = left opening (left main, about 0.9 cm) or the right coronary artery (drawn from its own
+  opening, C-shaped down the right border with a posterior branch); fork 1 = LAD (front branch, blocked just after the
+  first diagonal) or circumflex (side branch along the left border, one marginal). Diagonals, septals and twigs are
+  never a choice. Target ids: `angio-block`; fork 0 `branch-left` (correct, core choice `left`) / `branch-rca`
+  (`right`, wrong line S4-03.fbw.1); fork 1 `branch-lad` (correct, `front`) / `branch-lcx` (`side`, S4-03.fbw.2). The
+  arc channel is split at the block, so the blocked picture fills every branch but the LAD beyond the block. LAD about
+  10 cm at the computed 5.0x. Still schematic: NOTE.call.8.
+- Blood haze (preview M-1): from S2-07 the deposit's face (the relief at age 52, plateau 5.74 m, 2.5 m ahead) fills the
+  forward view at 3-8 m, where the haze is only its thin near tint (Plasma Amber): the student saw a beige-grey "blood".
+  Fog uniforms were checked over Scenes 0-1 (near 3 / far 20 / Blood Haze kept; no state left over). Fix: a blood veil
+  in the tissue material (`uBloodVeil` start / end / amount, Blood Haze), ON for tissue standing in the flowing blood
+  (`LUMEN_VEIL` 2 / 7.5 m / 0.8: the deposit slope, the hero cap, the clot), OFF for the lifted blocks, the wall window
+  and the sections (their layer colours are read). The pale head at the tear (about 4 m from E) takes about 20 %; the
+  face beyond 6 m about 60-80 %. Desktop judgement only; the headset decides the amount (owner device check).
+- Window-block foam cells never above the lining (preview m-4); foam cells packed and irregular (contact faces, broad
+  lumps; visuals m-3).
+- Clot (visuals m-2 / m-7, preview m-9): fibrin threads draped through the masses (six segments, sag and sideways
+  wander, ends on a junction or sunk 3 cm inside the mass; new threads start mostly in the red parts); the red parts
+  domed masses (0.55 / 0.45 m) instead of flat sheets.
+- Stent and balloon open along their length within moments, the ends slightly ahead (visuals m-4; was ring by ring from
+  the middle). Guide tube tip 30 mm upstream of the 100x model, outside its frame; only the wire enters the cut end
+  (visuals m-5).
+- Section map: the wall window is a locator (dot on the lining, arrowhead in the channel), not a box (visuals m-6).
+
+- Tear moved 0.2 m up the deposit face for the standard caption (UI_RULES J.12): `DEPOSIT.tear.a` 3.8, `CRACK` a 3.5-4.1,
+  `TEAR_PATCH.a` 3.8 with anchors at a = 3.62 + 0.072 i, `HERO_RECT` a 3.3-4.3; `thinBand` unchanged.
+
+Open: the tear as a fissure ALONG the stream at the lateral shoulder (visuals m-1; changes TEAR_PATCH, which the sim
+reads - one patch, both sides together); the monocyte hero's folds at 1.4 m (visuals m-3; the sim's material).
