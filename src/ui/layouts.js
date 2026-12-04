@@ -176,6 +176,13 @@ export function baseHandle(panel, render) {
 				});
 			});
 		},
+		/** Whether `c` would redraw (and upload) the canvas: the stage
+		 *  spreads uploads over frames with it (UI-39, QA m-1). */
+		wouldRedraw(c) {
+			if (!c) return false;
+			if (!fontStatus().settled) return true;
+			return panel.contentKey !== keyOf(c);
+		},
 		report() {
 			return {
 				name: panel.mesh.name,
@@ -215,8 +222,12 @@ export function createCaption({
 		const marked = c.mark === 'next' || c.mark === 'tap';
 		const blockL = D * MARGIN;
 		const full = p.canvasW - 2 * D * MARGIN;
-		// Lines 2-3 beside the button: (916.1 - 174.6 - 21.8) mm.
-		const short = full - D * (BUTTON_MIN + 1);
+		// Lines 2-3 beside the button: measured against the ACTUAL button
+		// width less a 1-degree gap (UI_RULES C.2a, J.10 ruling 9). A marked
+		// caption whose button is not shown yet (a 'tap' before hint 2) is
+		// measured against the planning width of 12.5 degrees.
+		const buttonW = c.button ? captionButtonWidth(p, c.button) : D * PLAN_BUTTON_DEG;
+		const short = full - buttonW - D;
 		const pitch = D * 2.24;
 		if (c.value) {
 			const big = p.font('BIG');
@@ -310,13 +321,21 @@ function drawArrow(ctx, cx, cy, s, angleDeg, lw) {
 	ctx.restore();
 }
 
+/** J.10 ruling 9: the planning width of a caption button (any page-turn
+ *  word of up to 7 letters). */
+const PLAN_BUTTON_DEG = 12.5;
+
+/** Width of a caption button: its TITLE label plus padding, >= 8 degrees. */
+function captionButtonWidth(p, button) {
+	const D = p.degPx(1);
+	const title = p.font('TITLE');
+	return Math.max(D * BUTTON_MIN, measureLine(p.ctx, button.label, title) + 2 * D * BUTTON_PAD);
+}
+
 function drawCaptionButton(p, button, top, h, onPress) {
 	const D = p.degPx(1);
 	const title = p.font('TITLE');
-	const w = Math.max(
-		D * BUTTON_MIN,
-		measureLine(p.ctx, button.label, title) + 2 * D * BUTTON_PAD,
-	);
+	const w = captionButtonWidth(p, button);
 	p.drawButton({
 		id: button.id,
 		label: button.label,

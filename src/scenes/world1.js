@@ -21,8 +21,19 @@
  *                                     not submitted; 'picture' = nothing in
  *                                     the world changes (the figure page
  *                                     shows the boot picture)
- *   scanCandidate(origin, dir)        the cell the aim cone offers (UI-63)
+ *   scanCandidate(origin, dir)        the cell the aim cone offers (UI-63);
+ *                                     the `pick` of src/core's scan
  *   findCell(kind)                    a scannable cell (driver, hints)
+ *   anchor / setAnchorRing(on)        the red cell of the last dial mark
+ *                                     (S0-06, bio review M-4): above the
+ *                                     panels in zone W, ringed from
+ *                                     S0-06.cap.5 to S0-06.fbr.2
+ *   labels.Nlabel                     the thinning of what is DRAWN now:
+ *                                     the sim's N while the flow cells are
+ *                                     drawn, 1 in the true-density shell
+ *                                     (SCRIPT STRIP.fld.thin.1), 0 while
+ *                                     no cells are drawn (real speed: the
+ *                                     cells are hidden, bio review m-8)
  */
 import * as THREE from 'three';
 
@@ -31,6 +42,7 @@ import { createCellTextures, createScanPlateMeshes } from '../bio/cells.js';
 import { createTrueDensityShell, renderShellPicture } from '../bio/shell.js';
 import { EYE_Y } from '../core/layout.js';
 import { K_DEFAULT } from '../sim/params.js';
+import { createCellMarks } from '../bio/marks.js';
 import { createScene1Flow } from '../sim/scene1-flow.js';
 import { createWall } from '../bio/wall.js';
 import { kindDensity } from '../sim/lanes.js';
@@ -42,10 +54,15 @@ const CONE_DEG = 3;
 const SCAN_MIN_M = 0.75;
 const SCAN_MAX_M = 10;
 const SCAN_MAX_DEG_S = 20;
-/** S1-08: tracer line 6 m ahead, from near the wall upwards. */
+/** S1-08: tracer 6 m ahead, from near the wall upwards: a ribbon of
+ *  0.3 degree (a few cm of scene; bio review M-10, UI-80 >= 0.15). */
 const TRACER_Z = -6;
 const TRACER_POINTS = 48;
 const TRACER_TOP = 9;
+const TRACER_HALF_W = Math.abs(TRACER_Z) * Math.tan(0.15 * DEG);
+/** M-4: the anchor cell of the last dial mark: above the full panel (top
+ *  +9.5) inside zone W (up to +17), near the middle, 1.8-5 m away. */
+const ANCHOR = { elev: [11, 16], yaw: 12, dist: [1.8, 3.6] };
 
 /**
  * @param {{ renderer: THREE.WebGLRenderer, scene: THREE.Scene, tier: string }} o
@@ -60,6 +77,9 @@ export function createWorld1({ renderer, scene, tier }) {
 	root.add(flow.group);
 	const pop = flow.population;
 	const settings = { seed: pop.seed, hull: pop.hull };
+	// S1-06: the find-marks of the platelets (src/bio/marks.js), in the
+	// graph before the warm-up; setCellHighlight drives rim and rings.
+	const plateletMarks = createCellMarks(flow.meshes.filter((m) => m.userData.flow && m.userData.flow.kind === 'platelet'));
 
 	// Scan copies and the true-density shell (src/bio).
 	const textures = createCellTextures();
@@ -84,13 +104,23 @@ export function createWorld1({ renderer, scene, tier }) {
 	hintRing.userData.cpuDriven = true;
 	root.add(hintRing);
 
-	// Tracer of S1-08: a thin line across the stream, moved on the CPU.
-	const tracerPos = new Float32Array(TRACER_POINTS * 3);
+	// Tracer of S1-08: a ribbon across the stream (two vertices per point,
+	// offset sideways from the line in the plane facing E), moved on the
+	// CPU into preallocated arrays.
+	const tracerPos = new Float32Array(TRACER_POINTS * 2 * 3);
 	const tracerGeo = new THREE.BufferGeometry();
 	tracerGeo.setAttribute('position', new THREE.BufferAttribute(tracerPos, 3));
-	const tracerMat = new THREE.LineBasicMaterial({ color: 0x62d6e8 });
+	const tracerIndex = [];
+	for (let i = 0; i < TRACER_POINTS - 1; i++) {
+		const a = 2 * i;
+		tracerIndex.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+	}
+	tracerGeo.setIndex(tracerIndex);
+	const tracerMat = new THREE.MeshBasicMaterial({ color: 0x62d6e8, toneMapped: false, side: THREE.DoubleSide });
 	tracerMat.name = 'Artery_TracerMaterial';
-	const tracer = new THREE.Line(tracerGeo, tracerMat);
+	const tracerX = new Float32Array(TRACER_POINTS);
+	const tracerY = new Float32Array(TRACER_POINTS);
+	const tracer = new THREE.Mesh(tracerGeo, tracerMat);
 	tracer.name = 'Artery_Tracer';
 	tracer.visible = false;
 	tracer.frustumCulled = false;
@@ -98,39 +128,10 @@ export function createWorld1({ renderer, scene, tier }) {
 	root.add(tracer);
 	let tracerG0 = 0;
 
-	// The invisible catch of the scanner: a press in ANY direction the
-	// student turns to (a white cell may hang beside or above the seat;
-	// the interaction system hits flat targets only, so the catch is an
-	// open hexagonal drum of six walls at 3.2 m and a lid). The cell is
-	// chosen by the aim cone, not by these plates. Panels and the bar are
-	// nearer, so they still take a ray that crosses them.
-	const catchMeshes = [];
-	const catchGroup = new THREE.Group();
-	catchGroup.name = 'Artery_ScanCatch';
-	catchGroup.visible = false;
-	const catchMat = new THREE.MeshBasicMaterial({ visible: false });
-	const CATCH_R = 3.2;
-	const wallW = 2 * CATCH_R * Math.tan(Math.PI / 6) + 0.05;
-	for (let i = 0; i < 6; i++) {
-		const a = (i * Math.PI) / 3;
-		const plate = new THREE.Mesh(new THREE.PlaneGeometry(wallW, 12), catchMat);
-		plate.name = `Artery_ScanCatch_${i}`;
-		plate.position.set(-Math.sin(a) * CATCH_R, EYE_Y + 4, -Math.cos(a) * CATCH_R);
-		plate.rotation.y = a;
-		catchGroup.add(plate);
-		catchMeshes.push(plate);
-	}
-	const lid = new THREE.Mesh(new THREE.PlaneGeometry(2 * CATCH_R + 0.2, 2 * CATCH_R + 0.2), catchMat);
-	lid.name = 'Artery_ScanCatch_Lid';
-	lid.position.set(0, EYE_Y + 6, 0);
-	lid.rotation.x = Math.PI / 2;
-	catchGroup.add(lid);
-	catchMeshes.push(lid);
-	scene.add(catchGroup);
-
 	let timeMode = 'stopped';
 	let calm = false;
 	let density = false;
+	let anchorOn = false;
 	flow.clock.setRunning(false);
 
 	function applyRunning() {
@@ -140,8 +141,28 @@ export function createWorld1({ renderer, scene, tier }) {
 		const show = !calm && timeMode !== 'real' && !(density && densityForm === 'shell');
 		for (const m of flow.meshes) m.visible = show;
 		wall.group.visible = !(density && densityForm === 'shell');
+		anchorRing.visible = anchorOn && !calm && show;
 	}
 	let densityForm = 'shell';
+
+	/** The thinning of what is drawn now (see the file header). */
+	const labels = {
+		get N() {
+			return flow.labels.N;
+		},
+		get Nlabel() {
+			if (density && densityForm === 'shell') return 1;
+			if (timeMode === 'real') return 0;
+			return flow.labels.Nlabel;
+		},
+		/** The sim's own value, whatever is drawn. */
+		get simNlabel() {
+			return flow.labels.Nlabel;
+		},
+		get tier() {
+			return flow.labels.tier;
+		},
+	};
 
 	const rec = createCellRecord();
 	const tmp = new THREE.Vector3();
@@ -195,7 +216,51 @@ export function createWorld1({ renderer, scene, tier }) {
 	 * cells of `whiteTypes` only if given.
 	 */
 	function findCell(kind, whiteTypes = null) {
+		// S1-04: the cell the search assist steers comes first when it is
+		// in reach (src/sim white-assist, S1 D.5).
+		if (kind === 'white' && pop.assist) {
+			const a = pop.assist;
+			if (!whiteTypes || whiteTypes.includes(a.group.level)) {
+				const c = { group: a.group, index: a.index, kind: 'white', level: a.group.level, dist: 0 };
+				cellAt(a.group, a.index, flow.clock.state.G, settings, rec, head);
+				const d = Math.hypot(rec.pos[0], rec.pos[1] - EYE_Y, rec.pos[2]);
+				const yaw = Math.atan2(rec.pos[0], -rec.pos[2]) / DEG;
+				const elev = Math.atan2(rec.pos[1] - EYE_Y, Math.hypot(rec.pos[0], rec.pos[2])) / DEG;
+				if (rec.scale >= 0.6 && d >= 1.5 && d <= 8 && Math.abs(yaw) <= 25 && elev >= -12 && elev <= 15) {
+					c.dist = d;
+					return c;
+				}
+			}
+		}
 		return findCellIn(kind, whiteTypes, true) || findCellIn(kind, whiteTypes, false);
+	}
+
+	/** M-4: a red cell in zone W above the panels (see ANCHOR), the one
+	 *  nearest to (yaw 0, elevation 13), at the clock of boot (time is
+	 *  stopped until S1-01, so it hangs there through S0-06). */
+	function findAnchor() {
+		let best = null;
+		let score = Infinity;
+		eachCell(
+			(g, i, r) => {
+				const dx = r.pos[0];
+				const dy = r.pos[1] - EYE_Y;
+				const dz = r.pos[2];
+				const dist = Math.hypot(dx, dy, dz);
+				if (dist < ANCHOR.dist[0] || dist > ANCHOR.dist[1]) return;
+				const yaw = Math.atan2(dx, -dz) / DEG;
+				const elev = Math.atan2(dy, Math.hypot(dx, dz)) / DEG;
+				if (Math.abs(yaw) > ANCHOR.yaw || elev < ANCHOR.elev[0] || elev > ANCHOR.elev[1]) return;
+				// Near enough to compare with the outline beside it.
+				const s = Math.abs(yaw) + Math.abs(elev - 13) + 4 * dist;
+				if (s < score) {
+					score = s;
+					best = { group: g, index: i, kind: g.kind, level: g.level, dist };
+				}
+			},
+			['red'],
+		);
+		return best || findCell('red');
 	}
 
 	/** `ahead`: the forward view only; else any direction the student can
@@ -230,6 +295,30 @@ export function createWorld1({ renderer, scene, tier }) {
 	let candidate = null;
 	let hintCell = null;
 	const camPos = new THREE.Vector3();
+	const camDir = new THREE.Vector3();
+	const camQuat = new THREE.Quaternion();
+	const tracerSide = new THREE.Vector3();
+
+	// M-4: the anchor cell and its ring (the 1000x ring style: cyan, stroke
+	// 0.25 degree, 0.5 degree clear of the cell's edge). Built once here:
+	// the cell does not move while time is stopped.
+	const anchor = findAnchor();
+	const anchorPos = new THREE.Vector3();
+	let anchorRing;
+	{
+		if (anchor) positionOf(anchor, anchorPos);
+		else anchorPos.set(0, EYE_Y + 0.6, -3);
+		const d = anchorPos.distanceTo(eye);
+		const cellDeg = Math.atan(0.078 / d) / DEG;
+		const rIn = d * Math.tan((cellDeg + 0.5) * DEG);
+		const rOut = d * Math.tan((cellDeg + 0.75) * DEG);
+		anchorRing = new THREE.Mesh(new THREE.RingGeometry(rIn, rOut, 48), ringMat);
+		anchorRing.name = 'Artery_AnchorRing';
+		anchorRing.position.copy(anchorPos);
+		anchorRing.lookAt(eye);
+		anchorRing.visible = false;
+		root.add(anchorRing);
+	}
 
 	return {
 		root,
@@ -238,8 +327,10 @@ export function createWorld1({ renderer, scene, tier }) {
 		pop,
 		shell,
 		scanMeshes,
-		catchMeshes,
-		labels: flow.labels,
+		labels,
+		plateletMarks,
+		anchor,
+		anchorPos,
 		picture: null,
 		/** The picture form of S1-07, rendered once at boot (S1 D.7). */
 		renderPicture() {
@@ -280,8 +371,9 @@ export function createWorld1({ renderer, scene, tier }) {
 		plateletShares() {
 			return { nearWall: kindDensity('platelet', 0.15), inner: kindDensity('platelet', 3) };
 		},
+		/** The aim cone itself is src/core's scan (scene1.js); this only
+		 *  clears the candidate ring when scanning stops. */
 		setScanning(on) {
-			catchGroup.visible = !!on;
 			if (!on) {
 				ring.visible = false;
 				candidate = null;
@@ -301,6 +393,11 @@ export function createWorld1({ renderer, scene, tier }) {
 			hintCell = c;
 			hintRing.visible = !!c;
 		},
+		/** M-4: the ring round the anchor cell (S0-06.cap.5 to .fbr.2). */
+		setAnchorRing(on) {
+			anchorOn = !!on;
+			applyRunning();
+		},
 		startTracer() {
 			tracerG0 = flow.clock.state.G;
 			tracer.visible = true;
@@ -311,10 +408,14 @@ export function createWorld1({ renderer, scene, tier }) {
 		/** Per frame: clock, uniforms, rings, tracer. No allocation. */
 		update(delta, camera) {
 			camera.getWorldPosition(camPos);
+			camera.getWorldQuaternion(camQuat);
+			camDir.set(0, 0, -1).applyQuaternion(camQuat);
 			head[0] = camPos.x;
 			head[1] = camPos.y;
 			head[2] = camPos.z;
-			flow.update(delta, camPos);
+			// The flow group is the seat frame (root and group untransformed),
+			// so head and gaze go in as world vectors (sim 25c3252).
+			flow.update(delta, camPos, camDir);
 			if (ring.visible && candidate) {
 				positionOf(candidate, ring.position);
 				const d = ring.position.distanceTo(camPos);
@@ -332,9 +433,21 @@ export function createWorld1({ renderer, scene, tier }) {
 				const dG = flow.clock.state.G - tracerG0;
 				for (let i = 0; i < TRACER_POINTS; i++) {
 					const y = 0.08 + ((TRACER_TOP - 0.08) * i) / (TRACER_POINTS - 1);
-					tracerPos[3 * i] = -1.5 + y * (1 - y / 60) * dG;
-					tracerPos[3 * i + 1] = y;
-					tracerPos[3 * i + 2] = TRACER_Z;
+					tracerX[i] = -1.5 + y * (1 - y / 60) * dG;
+					tracerY[i] = y;
+				}
+				for (let i = 0; i < TRACER_POINTS; i++) {
+					// Sideways in the plane z = TRACER_Z: the line's normal.
+					const a = i > 0 ? i - 1 : i;
+					const b = i < TRACER_POINTS - 1 ? i + 1 : i;
+					tracerSide.set(tracerY[b] - tracerY[a], -(tracerX[b] - tracerX[a]), 0).normalize();
+					const k = 6 * i;
+					tracerPos[k] = tracerX[i] - tracerSide.x * TRACER_HALF_W;
+					tracerPos[k + 1] = tracerY[i] - tracerSide.y * TRACER_HALF_W;
+					tracerPos[k + 2] = TRACER_Z;
+					tracerPos[k + 3] = tracerX[i] + tracerSide.x * TRACER_HALF_W;
+					tracerPos[k + 4] = tracerY[i] + tracerSide.y * TRACER_HALF_W;
+					tracerPos[k + 5] = TRACER_Z;
 				}
 				tracerGeo.attributes.position.needsUpdate = true;
 			}

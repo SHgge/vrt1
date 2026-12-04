@@ -14,6 +14,7 @@ import * as THREE from 'three';
 import { STRINGS, fill } from '../lesson/strings.js';
 import { createEngine } from '../lesson/engine.js';
 import { createLog } from '../lesson/log.js';
+import { createP0Outlines } from './p0-outline.js';
 import { createScene0 } from './scene0.js';
 import { createStage } from './stage.js';
 import { createWorld0 } from './world0.js';
@@ -47,13 +48,15 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 
 	const world1 = createWorld1({ renderer, scene, tier: getTier() });
 	scene.add(world1.root);
-	// The ringed dot of the microscope mark points at a red cell that hangs
-	// in the same direction at the last mark (ART anchor through the fade).
+	// The ringed dot of the microscope mark points at the red cell that
+	// hangs in the same direction at the last mark (ART anchor through the
+	// fade), above the panels in zone W (bio review M-4).
 	const eye = new THREE.Vector3(0, 1.2, 0);
-	let ringDir = new THREE.Vector3(0.1, -0.05, -1).normalize();
-	const anchor = world1.findCell('red');
-	if (anchor) ringDir = world1.positionOf(anchor, new THREE.Vector3()).sub(eye).normalize();
+	const ringDir = world1.anchorPos.clone().sub(eye).normalize();
 	const world0 = createWorld0({ ringDir });
+	// S0-06.fbr.2: the predicted object at real size beside that cell.
+	const p0Outlines = createP0Outlines({ cellPos: world1.anchorPos, eye });
+	world1.root.add(p0Outlines.group);
 	scene.add(world0.root);
 	world0.show(0);
 
@@ -66,7 +69,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		console.error('[lesson] shell picture failed:', err);
 	}
 
-	const env = { stage, world0, world1, log, scene, camera, cockpit, interactions, route };
+	const env = { stage, world0, world1, p0Outlines, log, scene, camera, cockpit, interactions, route };
 	const scene0 = createScene0(env);
 	const scene1 = createScene1(env);
 	scene0.boot();
@@ -83,6 +86,9 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 			},
 			onEnd: () => {
 				ended = true;
+				// "Skip step" has no meaning on the end panel: dimmed, not
+				// removed (UI-50; QA m-6).
+				stage.bar.setEnabled('skip', false);
 				// End of the slice: the stop panel with the log code (LIM).
 				stage.show('system', {
 					title: STRINGS['LIM.ttl.1'],
@@ -117,6 +123,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		start() {
 			if (started) return;
 			started = true;
+			stage.bar.setEnabled('skip', true);
 			engine.start().catch((err) => console.error('[PAGE_ERROR] lesson failed:', err));
 		},
 		update(delta) {
@@ -125,6 +132,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 			stage.update(delta, t);
 			if (world1.root.visible) world1.update(delta, camera);
 			scene1.update(delta);
+			stage.endFrame();
 		},
 		report() {
 			return {
@@ -135,7 +143,8 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 				records: engine.records,
 				log: log.data,
 				ui: stage.report(),
-				labels: { N: world1.labels.N, Nlabel: world1.labels.Nlabel, tier: world1.labels.tier },
+				labels: { N: world1.labels.N, Nlabel: world1.labels.Nlabel, simNlabel: world1.labels.simNlabel, tier: world1.labels.tier },
+				world0: world0.placement,
 			};
 		},
 	};

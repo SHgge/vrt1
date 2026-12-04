@@ -11,9 +11,14 @@
  *   S0-03  calm view entered by a press, then "continue" on the calm panel
  *   S0-04  "next" on the patient page, press on Cockpit_Heart_LAD, "next"
  *          on both name captions
- *   S0-05  press on one of the four cards, then "next"
+ *   S0-05  press on one of the four cards, then "next" on the feedback
+ *          page (a full panel: the card page has no room for its two
+ *          lines, the cards and a button row; QA M-3)
  *   S0-06  four presses on the dial (the micrometre page with "next" after
- *          the third), then "next" on the last-mark captions
+ *          the third), then "next" on the last-mark captions; the red cell
+ *          of the last mark is ringed from S0-06.cap.5 to S0-06.fbr.2, and
+ *          on S0-06.fbr.2 the predicted object stands beside it as a grey
+ *          outline at real size
  * Text: SCRIPT section 6 through src/lesson/strings.js only.
  */
 import { MAG_MARKS, stripContent, thinNote } from './strip-values.js';
@@ -21,12 +26,12 @@ import { NEXT, caption, cardText, nextButton, pressThrough, showPage, termOf } f
 import { STRINGS, fill, lines } from '../lesson/strings.js';
 import { blurPicture, controllerPicture, numberPicture, objectPicture, patientPicture } from '../ui/pictures.js';
 import { magStep, playCue, setHeart, setTimeMode } from '../audio/engine.js';
+import { startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
 import { HAZE } from '../bio/haze.js';
 import { notifySceneStart } from '../render/governor.js';
 import { requestFoveation } from '../render/foveation.js';
 import { setHeartbeatRest } from '../core/session-state.js';
 import { setScaleRodVisible } from '../core/cockpit.js';
-import { startWorldFade } from '../core/fade.js';
 
 /** Scene 0's own fog: the room is still and clear (the haze starts at the
  *  last dial mark, under its fade). */
@@ -53,9 +58,10 @@ function randomFit() {
  *   scene: THREE.Scene, cockpit: THREE.Object3D, isOffered: (id) => boolean }} env
  */
 export function createScene0(env) {
-	const { stage, world0, world1, log, scene, cockpit, interactions } = env;
+	const { stage, world0, world1, p0Outlines, log, scene, cockpit, interactions } = env;
 	let heartArmed = false;
 	let p0 = null;
+	let p0Kind = null;
 	// The room's backdrop; the last dial mark turns it to the haze colour.
 	const roomBackground = scene.background && scene.background.isColor ? scene.background.clone() : null;
 	let monitorShown = false;
@@ -79,16 +85,28 @@ export function createScene0(env) {
 		setHeart('LIFE', 0);
 	}
 
+	/**
+	 * Strip of dial mark `mark`. Marks 0-3 are still MODEL pictures: time
+	 * value «Загвар» (bio review M-1); thinning «—» where no cells are
+	 * drawn (marks 0-2) and «1/1» for the smear of mark 3, drawn as a thin
+	 * layer at true density (Simplification 36, M-2). The last mark is the
+	 * artery with time stopped.
+	 */
 	function stripAt(mark) {
 		const mag = MAG_MARKS[mark];
 		const last = mark === MAG_MARKS.length - 1;
-		const N = last ? world1.labels.Nlabel : 0;
+		const N = last ? world1.labels.Nlabel : mark === 3 ? 1 : 0;
 		return stripContent({
 			mag,
-			time: last ? 'stopped' : 'real',
+			time: last ? 'stopped' : 'model',
 			N,
 			note: last ? thinNote(N) : STRINGS['NOTE.note.25'],
 		});
+	}
+
+	function setAnchorMarks(ring, kind = null) {
+		world1.setAnchorRing(ring);
+		p0Outlines.show(kind);
 	}
 
 	/** World swap of dial mark `index` (in the frame the fade is complete,
@@ -127,6 +145,7 @@ export function createScene0(env) {
 		setScaleRodVisible(cockpit, false);
 		stage.setStrip(null);
 		setHeartbeatRest('time-stopped', false);
+		setAnchorMarks(false);
 	}
 
 	const steps = [
@@ -273,13 +292,17 @@ export function createScene0(env) {
 				const e = await ctx.wait((x) => x.type === 'press' && /^p0-/.test(x.id));
 				const k = Number(e.id.slice(3)) - 1;
 				p0 = cardText(ids[k]);
+				p0Kind = kinds[k];
 				log.predict('P0', p0);
 				playCue('SND-PRED-COMMIT');
-				const locked = cards.map((c, i) => ({ ...c, state: i === k ? 'chosen' : undefined }));
-				await pressThrough(ctx, stage, 'cards', { lines: lines('S0-05.fbr.1'), cards: locked, buttons: [nextButton()] });
+				// QA M-3: the two feedback lines on a full panel of their own
+				// (cards with 2-line labels, 2 lines and a button row do not
+				// fit the card layout: 515 of 480 mm).
+				await pressThrough(ctx, stage, 'full', { body: lines('S0-05.fbr.1'), buttons: [nextButton()] });
 			},
 			async skip() {
 				p0 = STRINGS['PRED.fbr.2'];
+				p0Kind = null;
 				log.predict('P0', null);
 			},
 		},
@@ -321,19 +344,33 @@ export function createScene0(env) {
 					}
 				}
 				dial.group.visible = false;
-				// The last mark: its value caption carries "next" here (the
-				// one way to turn to S0-06.fbr.1 by a press; SCRIPT marks it
-				// `none`, raised with the hand-back).
-				await pressThrough(ctx, stage, 'caption', caption('S0-06.cap.5', { withNext: true }));
-				await pressThrough(ctx, stage, 'caption', caption('S0-06.fbr.1'));
-				if (p0 !== null) {
-					await pressThrough(ctx, stage, 'full', { body: fill('S0-06.fbr.2', { P0: p0 }), buttons: [nextButton()] });
+				// The last mark: its value caption carries "next" (SCRIPT
+				// S0-06.cap.5 `btn: next`, bio ruling 2026-12-04). The cell
+				// "you saw" is ringed (bio review M-4).
+				setAnchorMarks(true);
+				try {
+					await pressThrough(ctx, stage, 'caption', caption('S0-06.cap.5', { withNext: true }));
+					await pressThrough(ctx, stage, 'caption', caption('S0-06.fbr.1'));
+					if (p0 !== null) {
+						setAnchorMarks(true, p0Kind);
+						await pressThrough(ctx, stage, 'full', { body: fill('S0-06.fbr.2', { P0: p0 }), buttons: [nextButton()] });
+					}
+				} finally {
+					setAnchorMarks(false);
 				}
 			},
 			async skip(ctx) {
+				// QA m-3: the dial's own path to its last mark: it waits for a
+				// running fade, then ONE world fade to the last mark.
+				stage.setMagStep((index) => applyMark(index));
 				stage.magDial.group.visible = false;
-				await startWorldFade({ onSwap: () => applyMark(MAG_MARKS.length - 1) });
-				await pressThrough(ctx, stage, 'caption', caption('S0-06.cap.5', { withNext: true }));
+				await stage.magDial.setToLast();
+				setAnchorMarks(true);
+				try {
+					await pressThrough(ctx, stage, 'caption', caption('S0-06.cap.5', { withNext: true }));
+				} finally {
+					setAnchorMarks(false);
+				}
 			},
 		},
 	];
@@ -351,12 +388,15 @@ export function createScene0(env) {
 			setHeartbeatRest('scene0-intro', true);
 			setHeart('OFF');
 			p0 = null;
+			p0Kind = null;
 		},
 		async exit() {
 			stage.show(null);
 			stage.setMagStep(() => {});
 		},
 		async restart() {
+			// The swap under a fade (UI-10): wait for a running one first.
+			await whenWorldFadeIdle();
 			await startWorldFade({ onSwap: () => resetWorld() });
 		},
 		/** At boot, before the warm-up: the still room of S0-01. */

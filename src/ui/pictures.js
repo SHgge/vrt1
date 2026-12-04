@@ -132,34 +132,87 @@ export function crossSectionPicture(where) {
 	};
 }
 
-/** S1-05 cards: a nucleus outline, 'lobed' (segmented) or 'round'. */
+/**
+ * ONE segmented nucleus (F-022 as amended; bio review M-5, art notes): three
+ * lobes joined by thin bridges 1-2 and 2-3. Pass 1 strokes lobes and
+ * bridges together in the outline colour at twice the line width; pass 2
+ * fills the same shapes, so the outline runs round the whole nucleus and
+ * never round each lobe (which would read as three nuclei).
+ * `s` is the size the lobes are measured against (lobe radii 0.085s x
+ * 0.07s; bridges 0.03s wide with round caps): short bridges stay visible
+ * between the lobes, so it reads as one nucleus in three parts.
+ */
+function lobedNucleus(ctx, cx, cy, s, lineW, outline, fill) {
+	const lobes = [
+		[-0.17, 0.05, 0.2],
+		[0, -0.08, -0.3],
+		[0.17, 0.04, 0.4],
+	];
+	const shape = () => {
+		ctx.beginPath();
+		for (const [dx, dy, rot] of lobes) {
+			ctx.moveTo(cx + dx * s + 0.085 * Math.cos(rot) * s, cy + dy * s + 0.085 * Math.sin(rot) * s);
+			ctx.ellipse(cx + dx * s, cy + dy * s, 0.085 * s, 0.07 * s, rot, 0, Math.PI * 2);
+		}
+	};
+	const bridges = () => {
+		ctx.beginPath();
+		for (let i = 0; i < 2; i++) {
+			ctx.moveTo(cx + lobes[i][0] * s, cy + lobes[i][1] * s);
+			ctx.lineTo(cx + lobes[i + 1][0] * s, cy + lobes[i + 1][1] * s);
+		}
+	};
+	ctx.save();
+	ctx.lineCap = 'round';
+	ctx.strokeStyle = outline;
+	ctx.lineWidth = 2 * lineW;
+	shape();
+	ctx.stroke();
+	ctx.lineWidth = 0.03 * s + 2 * lineW;
+	bridges();
+	ctx.stroke();
+	ctx.fillStyle = fill;
+	shape();
+	ctx.fill();
+	ctx.strokeStyle = fill;
+	ctx.lineWidth = 0.03 * s;
+	bridges();
+	ctx.stroke();
+	ctx.restore();
+}
+
+/** A kidney-shaped (indented) nucleus, the notch at the top (F-022:
+ *  the monocyte's nucleus; SCRIPT S1-05.card.3). */
+function kidneyPath(ctx, cx, cy, s) {
+	ctx.beginPath();
+	ctx.moveTo(cx - 0.24 * s, cy);
+	ctx.bezierCurveTo(cx - 0.24 * s, cy + 0.27 * s, cx + 0.24 * s, cy + 0.27 * s, cx + 0.24 * s, cy);
+	ctx.bezierCurveTo(cx + 0.24 * s, cy - 0.2 * s, cx + 0.09 * s, cy - 0.21 * s, cx, cy - 0.06 * s);
+	ctx.bezierCurveTo(cx - 0.09 * s, cy - 0.21 * s, cx - 0.24 * s, cy - 0.2 * s, cx - 0.24 * s, cy);
+	ctx.closePath();
+}
+
+/** S1-05 cards: a nucleus in its cell outline, 'lobed' (segmented, one
+ *  nucleus) or 'kidney' (indented). */
 export function nucleusPicture(shape) {
 	return {
 		key: `nuc-${shape}`,
-		draw(ctx, rect) {
+		draw(ctx, rect, panel) {
 			const { cx, cy, s } = centreOf(rect);
-			ctx.lineWidth = Math.max(3, s * 0.035);
+			const lw = Math.max(3, panel ? panel.degPx(0.15) : 3, s * 0.03);
+			ctx.lineWidth = lw;
 			ctx.strokeStyle = COLORS.dim;
 			ctx.beginPath();
 			ctx.arc(cx, cy, s * 0.42, 0, Math.PI * 2);
 			ctx.stroke();
-			ctx.fillStyle = '#6f5aa8';
-			ctx.strokeStyle = COLORS.text;
 			if (shape === 'lobed') {
-				for (const [dx, dy] of [
-					[-0.17, 0.05],
-					[0, -0.1],
-					[0.17, 0.04],
-				]) {
-					ctx.beginPath();
-					ctx.arc(cx + dx * s, cy + dy * s, s * 0.1, 0, Math.PI * 2);
-					ctx.fill();
-					ctx.stroke();
-				}
+				lobedNucleus(ctx, cx, cy, s, lw, COLORS.text, '#6f5aa8');
 			} else {
-				ctx.beginPath();
-				ctx.arc(cx, cy, s * 0.22, 0, Math.PI * 2);
+				kidneyPath(ctx, cx, cy, s);
+				ctx.fillStyle = '#6f5aa8';
 				ctx.fill();
+				ctx.strokeStyle = COLORS.text;
+				ctx.lineWidth = lw;
 				ctx.stroke();
 			}
 		},
@@ -222,10 +275,11 @@ export function patientPicture(labels) {
 			ctx.lineTo(bx - s * 0.13, top + s * 0.62);
 			ctx.lineTo(bx - s * 0.08, top + s * 0.88);
 			ctx.stroke();
+			// The pain in the centre of the chest (F-135; bio review m-6).
 			ctx.strokeStyle = COLORS.cyan;
 			ctx.lineWidth = Math.max(4, s * 0.025);
 			ctx.beginPath();
-			ctx.arc(bx - s * 0.03, top + s * 0.34, s * 0.06, 0, Math.PI * 2);
+			ctx.arc(bx, top + s * 0.34, s * 0.06, 0, Math.PI * 2);
 			ctx.stroke();
 			const body = panel.font('BODY');
 			ctx.font = body.css;
@@ -240,13 +294,15 @@ export function patientPicture(labels) {
 /**
  * S1-05 figure: the scanned white cell (no stain) and the same kind on a
  * stained slide (flattened, larger, dyed), side by side, reduced by ONE
- * common factor `pxPerUm`. type: 'neutrophil' | 'monocyte'.
+ * common factor `pxPerUm`, centred in the picture above its foot band
+ * (`footPx`), so neither cell is cut by the frame (bio review m-2).
+ * type: 'neutrophil' | 'monocyte'.
  */
-export function stainPicture(type, pxPerUm) {
+export function stainPicture(type, pxPerUm, footPx = 0) {
 	return {
-		key: `stain-${type}-${pxPerUm.toFixed(3)}`,
-		draw(ctx, rect) {
-			const cy = rect.y + rect.h * 0.45;
+		key: `stain-${type}-${pxPerUm.toFixed(3)}-${Math.round(footPx)}`,
+		draw(ctx, rect, panel) {
+			const cy = rect.y + (rect.h - footPx) / 2;
 			const left = rect.x + rect.w * 0.3;
 			const right = rect.x + rect.w * 0.7;
 			// Floating: about 8 um, unstained, pale with a rough rim.
@@ -278,15 +334,9 @@ export function stainPicture(type, pxPerUm) {
 				ctx.arc(right + r2 * 0.35, cy - r2 * 0.05, r2 * 0.18, 0, Math.PI * 2);
 				ctx.fill();
 			} else {
-				for (const [dx, dy] of [
-					[-0.38, 0.1],
-					[-0.05, -0.22],
-					[0.32, 0.08],
-				]) {
-					ctx.beginPath();
-					ctx.arc(right + dx * r2, cy + dy * r2, r2 * 0.22, 0, Math.PI * 2);
-					ctx.fill();
-				}
+				// ONE nucleus of three joined lobes (bio review M-5).
+				const lw = Math.max(2, panel ? panel.degPx(0.15) : 2);
+				lobedNucleus(ctx, right, cy, r2 * 2.0, lw / 2, '#3d2763', '#5b3f86');
 			}
 		},
 	};
@@ -300,16 +350,18 @@ export function stainPicture(type, pxPerUm) {
 export function shellPicture(picture) {
 	return {
 		key: 'shell-picture',
-		draw(ctx, rect) {
+		draw(ctx, rect, panel) {
 			ctx.drawImage(picture.canvas, rect.x, rect.y, rect.w, rect.h);
 			const d = picture.foot.centreDepth;
 			const cellRad = 2 * Math.atan(0.078 / d);
 			const fieldRad = (picture.fieldDeg[0] * Math.PI) / 180;
 			const ring = (cellRad / fieldRad) * rect.w;
+			// UI-80: every drawn line >= 0.15 degree (QA m-15).
+			const lw = Math.max(3, panel ? panel.degPx(0.2) : 5);
 			ctx.strokeStyle = COLORS.cyan;
-			ctx.lineWidth = 3;
+			ctx.lineWidth = lw;
 			ctx.beginPath();
-			ctx.arc(rect.x + rect.w / 2, rect.y + rect.h / 2, ring / 2 + 3, 0, Math.PI * 2);
+			ctx.arc(rect.x + rect.w / 2, rect.y + rect.h / 2, ring / 2 + lw, 0, Math.PI * 2);
 			ctx.stroke();
 		},
 	};

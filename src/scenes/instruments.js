@@ -27,6 +27,7 @@ import * as THREE from 'three';
 import { SHELL_RADIUS, ZONES, placeOnShell, spanMetres, zoneCentre } from '../core/layout.js';
 import { TARGET_STATE, createTargetPlate } from '../core/target-plate.js';
 import { COLORS } from '../ui/text.js';
+import { crossSectionPicture } from '../ui/pictures.js';
 
 const DEG = Math.PI / 180;
 const FACE_DEG = 8;
@@ -431,7 +432,11 @@ export function createStreakScreen(o = {}) {
 	};
 }
 
-/** S1-06: two still bars, near the wall and further in (no words). */
+/**
+ * S1-06: two still bars, near the wall and further in (no words). Under
+ * each bar the pictogram of its P1 card (the artery cut across: platelets
+ * at the wall / in the middle), drawn once at boot (bio review m-5).
+ */
 export function createPlateletBars(o = {}) {
 	const group = new THREE.Group();
 	group.name = 'Cockpit_PlateletBars';
@@ -442,24 +447,34 @@ export function createPlateletBars(o = {}) {
 	const mat = new THREE.MeshBasicMaterial({ color: 0xd9d2c4, toneMapped: false, fog: false });
 	const edge = new THREE.MeshBasicMaterial({ color: 0x62d6e8, toneMapped: false, fog: false });
 	const bars = [];
-	const maxH = size * 0.7;
+	const maxH = size * 0.5;
 	const w = size * 0.22;
+	const picS = size * 0.34;
+	const base = -size * 0.08;
 	for (const [i, x] of [
-		[0, -size * 0.18],
-		[1, size * 0.18],
+		[0, -size * 0.2],
+		[1, size * 0.2],
 	]) {
 		const g = new THREE.PlaneGeometry(w, 1);
 		g.translate(0, 0.5, 0.002);
 		const bar = new THREE.Mesh(g, mat);
 		bar.name = `Cockpit_PlateletBars_${i === 0 ? 'Wall' : 'Inner'}`;
-		bar.position.set(x, -size * 0.38, 0);
+		bar.position.set(x, base, 0);
 		group.add(bar);
 		bars.push(bar);
+		const pic = crossSectionPicture(i === 0 ? 'wall' : 'centre');
+		const tex = canvasTexture((ctx, cw, ch) => pic.draw(ctx, { x: 0, y: 0, w: cw, h: ch }));
+		const pm = new THREE.MeshBasicMaterial({ map: tex, transparent: true, toneMapped: false, fog: false });
+		pm.name = `Cockpit_PlateletBars_Picto${i}_Material`;
+		const picto = new THREE.Mesh(new THREE.PlaneGeometry(picS, picS), pm);
+		picto.name = `Cockpit_PlateletBars_${i === 0 ? 'WallPicto' : 'InnerPicto'}`;
+		picto.position.set(x, base - picS / 2 - size * 0.03, 0.003);
+		group.add(picto);
 	}
-	// The wall side is marked by a drawn wall line under the left bar.
-	const wall = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.3, spanMetres(0.3)), edge);
-	wall.position.set(-size * 0.18, -size * 0.41, 0.003);
-	wall.name = 'Cockpit_PlateletBars_WallMark';
+	// The bars' common base line.
+	const wall = new THREE.Mesh(new THREE.PlaneGeometry(size * 0.72, spanMetres(0.2)), edge);
+	wall.position.set(0, base - spanMetres(0.1), 0.003);
+	wall.name = 'Cockpit_PlateletBars_BaseLine';
 	group.add(wall);
 	placeInSlot(group, o.side || -1);
 	return {

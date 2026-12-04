@@ -56,6 +56,34 @@ function dimmedBox(p, x, y, w, h) {
 	ctx.restore();
 }
 
+/** The gap of a recap sentence (SCRIPT `{GAP}`). */
+const GAP_MARK = '{GAP}';
+
+/**
+ * A recap line with its gap drawn as a BASELINE BLANK (SCRIPT `{GAP}`, bio
+ * review m-1): a rule 0.2 degree thick on the baseline, as wide as the
+ * longest answer in the line's font plus 0.5 degree. Never the dash «—»,
+ * which the strip uses for "none". Returns the drawn width.
+ */
+function drawGapLine(p, c, line, x, baseline, font) {
+	const D = p.degPx(1);
+	const ctx = p.ctx;
+	const at = line.indexOf(GAP_MARK);
+	const before = line.slice(0, at);
+	const after = line.slice(at + GAP_MARK.length);
+	let gapW = 0;
+	for (const a of c.answers || []) gapW = Math.max(gapW, measureLine(ctx, a.label, font));
+	gapW += D * 0.5;
+	let cx = x;
+	cx += drawLine(ctx, before, cx, baseline, font);
+	const lw = Math.max(2, p.degPx(0.2));
+	ctx.fillStyle = COLORS.text;
+	ctx.fillRect(cx + D * 0.15, baseline - lw / 2, gapW - D * 0.3, lw);
+	cx += gapW;
+	cx += drawLine(ctx, after, cx, baseline, font);
+	return cx - x;
+}
+
 /** The question lines, or the hint / feedback line that REPLACES them
  *  (C.2a "Question": they never add a line). Returns the next top. */
 function drawLinesOrHint(p, c, fit, top) {
@@ -75,7 +103,10 @@ function drawLinesOrHint(p, c, fit, top) {
 	const rows = (c.lines || []).slice(0, 2);
 	for (let i = 0; i < 2; i++) {
 		const line = rows[i];
-		if (line) {
+		if (line && c.gap && line.includes(GAP_MARK)) {
+			const w = drawGapLine(p, c, line, blockL, baselineIn(top, pitch, body), body);
+			fit.push(fitRecord(p, `line${i + 1}`, line, w, full));
+		} else if (line) {
 			drawLine(p.ctx, line, blockL, baselineIn(top, pitch, body), body, {
 				term: c.term,
 			});

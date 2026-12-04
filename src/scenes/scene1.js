@@ -38,7 +38,13 @@ import { setHeartbeatRest } from '../core/session-state.js';
 
 const DEG = Math.PI / 180;
 const MAG = 20000;
-const SCAN_EVERY_FRAMES = 3;
+/** SCRIPT NOTE.note.28: a picture "at another magnification" only when its
+ *  computed PMAG differs from the strip's by more than a quarter (bio T-005
+ *  review M-7). */
+const OTHER_MAG_SHARE = 0.25;
+/** Scale bar of a figure foot: 5 um keeps the foot inside its 20 characters
+ *  (UI-31; QA text-fits 337 of 336 mm with «10 мкм»). */
+const FOOT_BAR_UM = 5;
 /** Kinds answered by the name question (S1-02.ans.1-3). */
 const NAME_ANSWERS = [
 	{ id: 'name-red', kind: 'red', row: 'S1-02.ans.1' },
@@ -57,7 +63,7 @@ function twoFigures(n) {
  * @param {{ stage, world1, log, scene, camera, interactions, route }} env
  */
 export function createScene1(env) {
-	const { stage, world1, log, camera, interactions, route } = env;
+	const { stage, world1, log, interactions, route } = env;
 	const K = K_DEFAULT;
 
 	// Instruments (built once; shown by the steps).
@@ -130,55 +136,41 @@ export function createScene1(env) {
 		for (const i of instruments) i.show(false);
 	}
 
-	// The scanner: the catch plates of world1 round the seat; the aim cone
-	// picks the cell.
-	const catchTargets = new Set();
-	const onCatchPress = (source) => {
-		const c = candidateFor(source);
-		if (!c) {
-			stage.emit({ type: 'scan-miss' });
-			return;
-		}
-		playCue('SND-SCAN-LOCK');
-		stage.emit({ type: 'scan', kind: c.kind, level: c.level, cell: c, action: true });
-	};
-	world1.catchMeshes.forEach((mesh, i) => {
-		const t = { id: i ? `scan-${i}` : 'scan', mesh, pressHaptic: true, onPress: onCatchPress };
-		catchTargets.add(t);
-		interactions.registerTarget(t);
-	});
-
-	const origin = new THREE.Vector3();
-	const dir = new THREE.Vector3();
-	function pointerFor(source) {
-		if (!source) return null;
-		if (source.kind === 'mouse') return interactions.mouse;
-		return interactions.pointers.find((p) => p.source === source) || null;
-	}
-	function rayOf(p) {
-		if (p.kind === 'mouse') camera.getWorldPosition(origin);
-		else p.controller.getWorldPosition(origin);
-		dir.copy(p.hitPoint).sub(origin).normalize();
-	}
-	function candidateFor(source) {
-		const p = pointerFor(source);
-		if (!p || !catchTargets.has(p.hover)) return world1.candidate;
-		rayOf(p);
-		return world1.scanCandidate(origin, dir) || world1.candidate;
-	}
-	let scanFrame = 0;
+	// The scanner (UI-63): src/core's aim-cone scan. While scanning, a ray
+	// that hits no instrument and no panel button is on the scan in every
+	// direction (no catch geometry); a caption without a button does not
+	// stop it; world1's cone picks the cell and draws its ring.
 	let scanning = false;
+	interactions.registerScan({
+		id: 'scan',
+		enabled: () => scanning,
+		pick: (origin, dir) => world1.scanCandidate(origin, dir),
+		onCandidate: (c) => world1.setCandidate(c),
+		onPress: (c) => {
+			playCue('SND-SCAN-LOCK');
+			stage.emit({ type: 'scan', kind: c.kind, level: c.level, cell: c, action: true });
+		},
+		onMiss: () => stage.emit({ type: 'scan-miss' }),
+	});
 	function setScanning(on) {
 		scanning = !!on;
 		world1.setScanning(scanning);
 	}
 
 	// Label strip of Scene 1 (rule 9): values from the build; standing
-	// notes take turns from step to step, never on a timer.
+	// notes take turns from step to step, never on a timer. The thinning is
+	// world1's value of what is DRAWN (1/1 in the true-density shell, «—»
+	// while the cells are hidden at real speed).
 	let timeMode = 'stopped';
 	let standing = 0;
-	function strip(note) {
+	let lastNote = '';
+	function strip(note = lastNote) {
+		lastNote = note;
 		stage.setStrip(stripContent({ mag: MAG, time: timeMode, K, N: world1.labels.Nlabel, note }));
+	}
+	/** NOTE.note.28 if a figure's PMAG differs by more than a quarter. */
+	function figureNote(pmag, otherwise) {
+		return Math.abs(pmag - MAG) / MAG > OTHER_MAG_SHARE ? STRINGS['NOTE.note.28'] : otherwise;
 	}
 	function standingNote() {
 		standing++;
@@ -199,6 +191,9 @@ export function createScene1(env) {
 	 * look for.
 	 */
 	async function scanAndName(ctx, step, capId, want, hint) {
+		// S1-04: the sim's white-cell search assist runs only during the
+		// search (S1 D.5, sim 25c3252).
+		if (want === 'white') world1.flow.assist.arm(true);
 		setScanning(true);
 		scanPlate.show(true);
 		scanPlate.setCell(null);
@@ -224,6 +219,7 @@ export function createScene1(env) {
 		} finally {
 			setScanning(false);
 			world1.setHintCell(null);
+			if (want === 'white') world1.flow.assist.arm(false);
 		}
 		scanPlate.setCell(want);
 		playCue('SND-SCAN-ID', { variant: want });
@@ -260,21 +256,31 @@ export function createScene1(env) {
 			async run(ctx) {
 				timeDial.set(0);
 				timeDial.show(true);
-				streaks.show(true);
+				// The real-speed screen shows only while time runs at real
+				// speed (bio review m-7: which clock otherwise?).
+				streaks.show(false);
 				standingNote();
 				const hint = { line: STRINGS['S1-01.h1.1'], plate: timeDial };
 				showPage(ctx, stage, 'caption', caption('S1-01.cap.1'), { hint });
 				await ctx.wait((x) => x.type === 'timedial' && x.index === 1);
 				setTime('real');
+				streaks.show(true);
 				streaks.play(3);
 				strip(STRINGS['NOTE.note.7']);
 				showPage(ctx, stage, 'caption', caption('S1-01.cap.2'), { hint });
 				await ctx.wait((x) => x.type === 'timedial' && x.index === 2);
 				streaks.stop();
+				streaks.show(false);
 				setTime('slow');
 				strip(slowNote(K));
 				await pressThrough(ctx, stage, 'caption', caption('S1-01.cap.3', { values: { F: groupDigits(K) } }));
-				// The optional second page, for a student who is ahead.
+				// UI-52 (d): the monitor note takes over after the factor's
+				// sentence (SCRIPT NOTE.note.23 gloss; QA m-8). The next
+				// standing note starts the turns again with NOTE.note.1.
+				strip(STRINGS['NOTE.note.25']);
+				standing = 0;
+				// The optional second page, for a student who is ahead of the
+				// lesson plan (engine ctx.ahead(); QA m-4).
 				if (route === 'main' && ctx.ahead() >= 30) {
 					const beat = Math.round((0.857 * K) / 60);
 					await pressThrough(ctx, stage, 'caption', caption('S1-01.cap.4', { values: { BEAT: beat } }));
@@ -285,6 +291,7 @@ export function createScene1(env) {
 			async skip(ctx) {
 				timeDial.set(2);
 				streaks.stop();
+				streaks.show(false);
 				setTime('slow');
 				strip(slowNote(K));
 				await pressThrough(ctx, stage, 'caption', caption('S1-01.cap.3', { values: { F: groupDigits(K) } }));
@@ -366,6 +373,7 @@ export function createScene1(env) {
 			async skip(ctx) {
 				scanPlate.show(true);
 				scanPlate.setCell('white');
+				world1.flow.assist.arm(false);
 				scannedWhite = 'neutrophil';
 				await pressThrough(ctx, stage, 'full', { body: lines('S1-04.fbr.1'), buttons: [nextButton()] });
 			},
@@ -385,13 +393,16 @@ export function createScene1(env) {
 				await ctx.waitPress('stain');
 				stainBtn.show(false);
 				playCue('SND-SCAN-STAIN', { variant: 'on' });
-				strip(STRINGS['NOTE.note.28']);
-				await pressThrough(ctx, stage, 'figure', stainFigure(type, lines('S1-05.fig.1'), [nextButton()]));
+				const fig = stainFigure(type, lines('S1-05.fig.1'), [nextButton()]);
+				strip(figureNote(fig.pmag, STRINGS['NOTE.note.4']));
+				await pressThrough(ctx, stage, 'figure', fig);
 				strip(STRINGS['NOTE.note.4']);
+				// B-3: the neutrophil's segmented nucleus against the
+				// monocyte's kidney-shaped one (F-022; S1-05.card.3).
 				const right = type === 'monocyte' ? 'nuc-2' : 'nuc-1';
 				const cards = [
 					{ id: 'nuc-1', label: lines('S1-05.card.1'), picture: nucleusPicture('lobed') },
-					{ id: 'nuc-2', label: lines('S1-05.card.2'), picture: nucleusPicture('round') },
+					{ id: 'nuc-2', label: lines('S1-05.card.3'), picture: nucleusPicture('kidney') },
 				];
 				showPage(ctx, stage, 'cards', { lines: lines('S1-05.pan.1'), cards }, { hint: { button: right } });
 				for (;;) {
@@ -401,13 +412,12 @@ export function createScene1(env) {
 					stage.show('cards', { lines: [STRINGS['S1-05.fbw.1']], cards });
 					ctx.again();
 				}
-				const fb = lines('S1-05.fbr.1');
-				if (type === 'monocyte') fb[2] = STRINGS['S1-05.fbr.2'];
-				await pressThrough(ctx, stage, 'full', { body: fb, term: 'фагоцит', buttons: [nextButton()] });
+				await pressThrough(ctx, stage, 'full', stainFeedback(type));
 			},
 			async skip(ctx) {
 				stainBtn.show(false);
-				await pressThrough(ctx, stage, 'full', { body: lines('S1-05.fbr.1'), buttons: [nextButton()] });
+				// QA m-17: the page of the white cell that was scanned.
+				await pressThrough(ctx, stage, 'full', stainFeedback(scannedWhite));
 			},
 		},
 		{
@@ -435,6 +445,8 @@ export function createScene1(env) {
 			},
 			async skip(ctx) {
 				p1 = STRINGS['PRED.fbr.2'];
+				// "No prediction" in the log (SCENES; QA m-16).
+				log.predict('P1', null);
 				await showPlatelets(ctx, true);
 			},
 		},
@@ -517,6 +529,12 @@ export function createScene1(env) {
 				await pressThrough(ctx, stage, 'full', { body: fill('S1-08.fbr.1', { P1x: p1x }), buttons: [nextButton()] });
 				world1.hideTracer();
 			},
+			async skip() {
+				tracerBtn.show(false);
+				world1.hideTracer();
+				// "No prediction" in the log (QA m-16).
+				log.predict('P1x', null);
+			},
 		},
 		{
 			id: 'S1-09',
@@ -525,8 +543,11 @@ export function createScene1(env) {
 			async run(ctx) {
 				const words = ['S1-09.ans.1', 'S1-09.ans.2', 'S1-09.ans.3'];
 				const answers = words.map((r, i) => ({ id: `gap-${i + 1}`, label: STRINGS[r] }));
-				const gapLines = fill('S1-09.pan.1', { GAP: '—' });
-				showPage(ctx, stage, 'question', { lines: gapLines, answers }, { hint: { button: 'gap-1' } });
+				// The gap is a drawn baseline blank as wide as the longest
+				// answer, never «—» (SCRIPT {GAP}; bio review m-1).
+				// The layout draws the blank where the template's mark stands.
+				const gapLines = fill('S1-09.pan.1', { GAP: '{GAP}' });
+				showPage(ctx, stage, 'question', { lines: gapLines, gap: true, answers }, { hint: { button: 'gap-1' } });
 				for (;;) {
 					const e = await ctx.wait((x) => x.type === 'press' && /^gap-/.test(x.id));
 					log.firstChoice('S1-09', e.id);
@@ -541,6 +562,7 @@ export function createScene1(env) {
 			},
 			async skip(ctx) {
 				log.recap('S1', null);
+				log.firstChoice('S1-09', null);
 				await pressThrough(ctx, stage, 'full', { body: lines('S1-09.log.1'), buttons: [{ id: 'save', label: STRINGS['NAV.btn.5'] }] }, 'save');
 			},
 		},
@@ -564,21 +586,38 @@ export function createScene1(env) {
 		bars.show(false);
 	}
 
-	/** S1-05 figure: both cells reduced by ONE factor, with the foot. */
+	/** S1-05 feedback page by white-cell type (bio review B-3): the
+	 *  neutrophil's page with its new term (META, QA m-12), or the
+	 *  monocyte's own page S1-05.fbr.2. */
+	function stainFeedback(type) {
+		const id = type === 'monocyte' ? 'S1-05.fbr.2' : 'S1-05.fbr.1';
+		return { body: lines(id), term: termOf(id), buttons: [nextButton()] };
+	}
+
+	/**
+	 * S1-05 figure: both cells reduced by ONE factor (A-7), the slide cell
+	 * (12 um) as high as the picture above its foot allows less 0.8 degree
+	 * (bio review m-2: never cut by the frame), with the foot.
+	 */
 	function stainFigure(type, figLines, buttons) {
 		const panel = stage.handles.figure.panel;
 		const D = panel.degPx(1);
 		const widthDeg = 36;
 		const picW = Math.min(D * widthDeg, panel.canvasW - 2 * D);
-		const pxPerUm = (picW * 0.3) / 12;
+		// Picture height of a figure page with a button row and two lines
+		// (src/ui/layouts.js createFigurePage) less the foot band.
+		const picH = D * (14.1 - 2.24 * Math.min(2, figLines.length));
+		const footPx = D * 1.8;
+		const pxPerUm = Math.min((picW * 0.3) / 12, (picH - footPx - D * 0.8) / 12);
 		const mag = twoFigures((pxPerUm / panel.pxPerMetre) * 1e6);
 		return {
-			picture: { ...stainPicture(type, pxPerUm), widthDeg },
+			picture: { ...stainPicture(type, pxPerUm, footPx), widthDeg },
 			foot: {
-				scale: fill('FOOT.fld.scale', { BAR: 10 })[0],
+				scale: fill('FOOT.fld.scale', { BAR: FOOT_BAR_UM })[0],
 				mag: fill('FOOT.fld.mag', { PMAG: groupDigits(mag) })[0],
-				barPx: 10 * pxPerUm,
+				barPx: FOOT_BAR_UM * pxPerUm,
 			},
+			pmag: mag,
 			lines: figLines,
 			buttons,
 		};
@@ -602,48 +641,53 @@ export function createScene1(env) {
 				mag: fill('FOOT.fld.mag', { PMAG: groupDigits(mag) })[0],
 				barPx: (10 / 7.8) * cellPx,
 			},
+			pmag: mag,
 			lines: figLines,
 			buttons,
 		};
 	}
 
+	let noteBeforeHold = null;
 	function densityOn(form) {
 		setHeartbeatRest('density', true);
 		setDensityHold(true);
+		noteBeforeHold = lastNote;
 		if (form === 'shell') {
 			world1.setDensity(true, 'shell');
+			// B-4: the caption and the strip are drawn over the shell, and the
+			// strip's thinning reads «1/1» (SCRIPT STRIP.fld.thin.1).
+			stage.setOverShell(true);
+			strip(lastNote);
 			stage.show('caption', caption('S1-07.cap.2'));
 		} else {
 			world1.setDensity(true, 'picture');
-			strip(STRINGS['NOTE.note.28']);
-			stage.show('figure', densityFigure(lines('S1-07.cap.2'), []));
+			const fig = densityFigure(lines('S1-07.cap.2'), []);
+			strip(figureNote(fig.pmag, lastNote));
+			stage.show('figure', fig);
 		}
 	}
 	function densityOff() {
+		const was = world1.labels.Nlabel;
 		world1.setDensity(false);
 		setDensityHold(false);
 		setHeartbeatRest('density', false);
+		stage.setOverShell(false);
+		if (noteBeforeHold !== null) {
+			const note = noteBeforeHold;
+			noteBeforeHold = null;
+			strip(note);
+		} else if (was !== world1.labels.Nlabel) strip();
 	}
 
-	// Per frame: the aim cone's candidate while scanning (every 3rd frame).
+	// Per frame: the real-speed screen (the scan's cone runs in src/core).
 	function update(delta) {
 		streaks.update(delta, true);
-		if (!scanning) return;
-		if (++scanFrame % SCAN_EVERY_FRAMES) return;
-		let p = null;
-		for (const q of interactions.pointers) if (q.active && catchTargets.has(q.hover)) p = q;
-		if (!p && catchTargets.has(interactions.mouse.hover)) p = interactions.mouse;
-		if (!p) {
-			world1.setCandidate(null);
-			return;
-		}
-		rayOf(p);
-		world1.setCandidate(world1.scanCandidate(origin, dir));
 	}
 
 	function resetScene() {
 		hideInstruments();
 		setScanning(false);
+		world1.flow.assist.arm(false);
 		world1.setPlateletHighlight(0);
 		world1.setDensity(false);
 		world1.hideTracer();
@@ -652,6 +696,7 @@ export function createScene1(env) {
 		scannedWhite = null;
 		p1 = null;
 		standing = 0;
+		lastNote = '';
 	}
 
 	// The calm view: cells hidden and time stopped within a frame (RC-12);

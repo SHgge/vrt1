@@ -21,7 +21,9 @@
  *
  * Options (URL): hand=left|right, limit=<s> (default 480), stop=<step id>
  * (stop acting when that step shows its first page, or page=<n>, for a
- * capture of it), skips=<id>:<id> (leave those steps by "Skip step"),
+ * capture of it; with holdstop=1 and a hold step, e.g. stop=S1-07, it
+ * starts the hold and stops acting WHILE holding, for a capture of the
+ * held view), skips=<id>:<id> (leave those steps by "Skip step"),
  * white=any (scan the first white cell found; default: an
  * "eater" first, so that S1-05 is offered),
  * route=<route> (the lesson's own preset). Run with
@@ -162,6 +164,7 @@ export function startDevScene(globals, frameHooks, options) {
 	const limitS = Number.isFinite(Number(q.limit)) && Number(q.limit) > 0 ? Number(q.limit) : 480;
 	const stopAt = q.stop || null;
 	const stopPage = Number.isFinite(Number(q.page)) ? Number(q.page) : 1;
+	const holdStop = !!q.holdstop && q.holdstop !== '0';
 	const skips = new Set(String(q.skips || '').split(/[,:]/).filter(Boolean));
 	const skipped = new Set();
 	const { stage, engine, world1 } = lesson;
@@ -191,9 +194,9 @@ export function startDevScene(globals, frameHooks, options) {
 	// ── Aim and press ───────────────────────────────────────────────────
 	const local = new THREE.Vector3();
 	const from = new THREE.Vector3(hand === 'left' ? -0.2 : 0.2, 1.0, -0.3);
-	// Scanning: the arm raised to eye height, so the ray passes over the
-	// caption (a ray from 1.0 m to a cell straight ahead crosses it).
-	const scanFrom = new THREE.Vector3(hand === 'left' ? -0.2 : 0.2, 1.17, -0.35);
+	// Scanning from the same arm at 1.0 m: the ray to a cell straight ahead
+	// crosses the caption, which no longer stops a scan (src/core UI-63).
+	const scanFrom = from;
 	const up = new THREE.Vector3(0, 1, 0);
 	const m = new THREE.Matrix4();
 	const quat = new THREE.Quaternion();
@@ -224,7 +227,7 @@ export function startDevScene(globals, frameHooks, options) {
 	 * Aims at `getPoint()` every frame until `hovered()` holds, then a
 	 * trigger press (down, 3 frames or `holdMs`, up).
 	 */
-	async function press(getPoint, hovered, { holdMs = 0, label = '', origin = from } = {}) {
+	async function press(getPoint, hovered, { holdMs = 0, label = '', origin = from, release = true } = {}) {
 		const d = device();
 		if (!d) return { ok: false, why: 'no emulated controller' };
 		let on = false;
@@ -261,6 +264,10 @@ export function startDevScene(globals, frameHooks, options) {
 				await frames(1);
 			}
 		} else await frames(3);
+		if (!release) {
+			result.presses++;
+			return { ok: true, held: true };
+		}
 		const p = getPoint();
 		if (p) aimAt(p, origin);
 		d.updateButtonValue('trigger', 0);
@@ -302,7 +309,7 @@ export function startDevScene(globals, frameHooks, options) {
 	const org = new THREE.Vector3();
 	const dirv = new THREE.Vector3();
 	const DEG = Math.PI / 180;
-	const isCatch = (t) => !!t && (t.id === 'scan' || /^scan-\d+$/.test(t.id));
+	const onScan = (p) => !!p && !!p.scan && p.scan.id === 'scan';
 	/**
 	 * A cell of `kind` that the aim cone offers from the raised controller:
 	 * the cell the lesson's hint would ring first, else the cells of the
@@ -376,7 +383,7 @@ export function startDevScene(globals, frameHooks, options) {
 			() => {
 				const p = pointer();
 				const c = world1.candidate;
-				return !!p && isCatch(p.hover) && !!c && c.kind === kind;
+				return onScan(p) && !!c && c.kind === kind;
 			},
 			{ label: `scan:${kind}`, origin: scanFrom },
 		);
@@ -506,6 +513,22 @@ export function startDevScene(globals, frameHooks, options) {
 		const waited = (result.scanWaitS = {});
 		while (!lesson.ended && performance.now() < deadline) {
 			const cur = engine.current;
+			if (holdStop && stopAt && cur && cur.step === stopAt && WORLD[stopAt] && WORLD[stopAt].holdMs && stage.shown && !isWorldFadeRunning()) {
+				const w = WORLD[stopAt];
+				const t = targetById(w.target);
+				if (!t || !t.mesh.visible || !interactions._usableNow(t)) {
+					await frames(3);
+					continue;
+				}
+				const r = await pressTarget(w.target, { holdMs: 1500, release: false });
+				if (r.held) {
+					await sleep(1500);
+					result.phase = `stopped at ${stopAt} while holding`;
+					return;
+				}
+				await frames(3);
+				continue;
+			}
 			if (stopAt && cur && cur.step === stopAt && stage.shown && cur.record.pages >= stopPage && !isWorldFadeRunning()) {
 				await sleep(1500);
 				result.phase = `stopped at ${stopAt}`;

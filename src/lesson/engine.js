@@ -100,6 +100,8 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 	let lessonActive = 0;
 	let sceneActive = 0;
 	let scenePlanned = 0;
+	/** Planned seconds of the scenes before the current one. */
+	let plannedBeforeScene = 0;
 	let headsetSeconds = 0;
 	let restartRequested = false;
 	const listeners = [];
@@ -204,9 +206,14 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 			get aborted() {
 				return own.aborted;
 			},
-			/** Planned seconds ahead (+) or behind (-) in this scene. */
+			/**
+			 * Seconds ahead (+) or behind (-) of the LESSON plan, counting
+			 * the current step's own target as planned (QA m-4: on the
+			 * scene's plan alone the first step of a scene is always
+			 * behind, so S1-01.cap.4 could never be offered).
+			 */
 			ahead() {
-				return scenePlanned - sceneActive;
+				return plannedBeforeScene + scenePlanned + (step ? step.target || 0 : 0) - lessonActive;
 			},
 		};
 		return ctx;
@@ -300,7 +307,13 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 		return true;
 	}
 
+	/** QA m-13: a restart asked for between two steps (no step waits). */
+	function checkRestart() {
+		if (restartRequested) throw new Abort('restart');
+	}
+
 	async function runScene(scene, plannedBefore) {
+		plannedBeforeScene = plannedBefore;
 		for (;;) {
 			sceneActive = 0;
 			scenePlanned = 0;
@@ -310,6 +323,7 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 			if (scene.enter) await scene.enter(makeCtx(scene, null, token));
 			try {
 				for (const step of scene.steps) {
+					checkRestart();
 					if (!offered(step, dropDeepen)) {
 						if (onRoute(step, route) || route === 'main') {
 							const r = newRecord(scene, step, 'not offered');
@@ -319,6 +333,7 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 						continue;
 					}
 					await runStep(scene, step);
+					checkRestart();
 				}
 				if (scene.exit) await scene.exit();
 				return;
@@ -381,9 +396,6 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 		},
 		/** An event from the stage: { type, id?, action?, ... }. */
 		emit(event) {
-			// Every deliberate action is a press of the SCENES model (dial
-			// steps, scans, holds and calm presses as well as buttons).
-			if (current && event.action) current.record.presses++;
 			const matched = [];
 			const rest = [];
 			for (const w of waiters) {
@@ -395,6 +407,10 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 				}
 				(ok ? matched : rest).push(w);
 			}
+			// Every deliberate action is a press of the SCENES model (dial
+			// steps, scans, holds and button presses, also wrong ones); a
+			// calm-view press that no step waits for is not (QA m-14).
+			if (current && event.action && (matched.length || event.type !== 'mode')) current.record.presses++;
 			if (!matched.length) return false;
 			waiters = rest;
 			if (current && event.action) current.record.actions++;
@@ -408,9 +424,12 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 		},
 		/** Menu "start this scene again" (UI-51). */
 		restartScene() {
-			if (!current) return false;
+			if (!current || ended) return false;
 			restartRequested = true;
-			return abort('restart');
+			// Between two steps no script waits on the token: the scene
+			// loop picks the request up before the next step (QA m-13).
+			abort('restart');
+			return true;
 		},
 		onRecord(fn) {
 			listeners.push(fn);

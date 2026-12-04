@@ -13,6 +13,16 @@
  * Every press on a panel button becomes an engine event
  * { type: 'press', id, action: true }; plate targets of the scenes emit
  * their own events through `stage.emit`.
+ *
+ * Uploads (UI-39, QA m-1): at most ONE panel canvas is redrawn and
+ * uploaded per frame. A content change that would redraw while the frame's
+ * upload is spent waits for the next frame (reading panels first, the
+ * label strip last); `endFrame()` (lesson-app, after every update of the
+ * frame) opens the next frame's upload.
+ *
+ * Label strip in a calm state (bio review M-6, QA m-9): the time value is
+ * «Зогссон» and the note row is empty; the monitor note NOTE.note.25 is
+ * never shown while the monitor is paused (`monitorLive` false).
  */
 import * as THREE from 'three';
 
@@ -23,6 +33,7 @@ import { createBarLabelDrawer, createCaption, createFigurePage, createFullPanel,
 import { createCardPanel, createListPanel, createQuestionPanel, createSystemPanel } from '../ui/read-layouts.js';
 import { getSessionState, leaveCalm, setMode, subscribeSessionState } from '../core/session-state.js';
 import { playCue, setReadingDuck } from '../audio/engine.js';
+import { calmStrip } from './strip-values.js';
 import { createMagDial } from '../core/dial.js';
 import { createMonitor } from '../core/monitor.js';
 import { haptic } from '../core/haptics.js';
@@ -128,7 +139,50 @@ export function createStage({ scene, interactions, cockpit }) {
 	let hint = null; // hint line text in force on the shown page
 	let inertUntil = 0;
 	let calmSince = -1;
+	let calmLong = false;
 	let calmOverride = null;
+	let stripContentNow = null;
+
+	// One upload per frame (see the file header).
+	let uploadBudget = 1;
+	const queued = new Map(); // handle -> content
+	const ORDER = [...READING.map((k) => handles[k]), calmPanel, menuPanel, strip];
+	function commit(h, c) {
+		if (!c || !h.wouldRedraw(c)) {
+			queued.delete(h);
+			h.setContent(c);
+			return;
+		}
+		if (uploadBudget > 0) {
+			uploadBudget--;
+			queued.delete(h);
+			h.setContent(c);
+			return;
+		}
+		queued.set(h, c);
+	}
+	function drainUploads() {
+		if (!queued.size) return;
+		for (const h of ORDER) {
+			if (!queued.has(h)) continue;
+			const c = queued.get(h);
+			if (h.wouldRedraw(c)) {
+				if (uploadBudget <= 0) return;
+				uploadBudget--;
+			}
+			queued.delete(h);
+			h.setContent(c);
+		}
+	}
+
+	/** The strip as shown now: the scene's content, or its calm form. */
+	function applyStrip() {
+		const s = getSessionState();
+		let c = stripContentNow;
+		if (c && s.calm) c = calmStrip(c);
+		else if (c && !s.monitorLive && c.note === STRINGS['NOTE.note.25']) c = { values: c.values, note: '' };
+		commit(strip, c);
+	}
 	const slotObjects = []; // { obj, role: 'control'|'readout', place(side) }
 
 	function emit(e) {
@@ -136,22 +190,22 @@ export function createStage({ scene, interactions, cockpit }) {
 		return emitFn(e);
 	}
 
-	function hideReading() {
-		for (const k of READING) handles[k].setContent(null);
+	function hideReading(except = null) {
+		for (const k of READING) if (k !== except) commit(handles[k], null);
 	}
 
 	function applyShown() {
-		hideReading();
+		hideReading(shown ? shown.kind : null);
 		if (!shown) return;
 		const c = hint !== null ? { ...shown.content, hint } : shown.content;
-		handles[shown.kind].setContent(c);
+		commit(handles[shown.kind], c);
 	}
 
 	function refreshHintLine() {
 		if (!shown || getSessionState().calm) return;
 		// UI-56: the armed skip says "press again" in the hint line.
 		if (skipArmed) {
-			handles[shown.kind].setContent({ ...shown.content, hint: STRINGS['BAR.h1.1'] });
+			commit(handles[shown.kind], { ...shown.content, hint: STRINGS['BAR.h1.1'] });
 			return;
 		}
 		applyShown();
@@ -160,7 +214,7 @@ export function createStage({ scene, interactions, cockpit }) {
 	function calmContent() {
 		const s = getSessionState();
 		const body = calmOverride ? calmOverride.slice() : lines('CALM.pan.1');
-		if (!calmOverride && calmSince >= 0 && now() - calmSince >= CALM_LONG_S) body[1] = STRINGS['CALM.pan.2'];
+		if (!calmOverride && calmLong) body[1] = STRINGS['CALM.pan.2'];
 		return {
 			title: STRINGS['CALM.ttl.1'],
 			pause: true,
@@ -171,30 +225,32 @@ export function createStage({ scene, interactions, cockpit }) {
 
 	function applyMode(s) {
 		if (s.mode === 'running') {
-			calmPanel.setContent(null);
-			menuPanel.setContent(null);
+			commit(calmPanel, null);
+			commit(menuPanel, null);
 			calmSince = -1;
+			calmLong = false;
 			applyShown();
 			return;
 		}
 		hideReading();
 		if (s.mode === 'menu' || s.mode === 'teacher') {
-			calmPanel.setContent(null);
+			commit(calmPanel, null);
 			const rows = [{ id: 'menu-continue', label: STRINGS['MENU.menu.1'] }];
 			if (s.mode === 'menu') rows.push({ id: 'menu-restart', label: STRINGS['MENU.menu.2'] });
-			menuPanel.setContent({ rows });
+			commit(menuPanel, { rows });
 			menuPanel.panel.disabled = true;
 			inertUntil = now() + INERT_BUTTONS_S;
 		} else {
-			menuPanel.setContent(null);
+			commit(menuPanel, null);
 			if (calmSince < 0) calmSince = now();
-			calmPanel.setContent(calmContent());
+			commit(calmPanel, calmContent());
 			calmPanel.panel.disabled = true;
 			inertUntil = now() + INERT_BUTTONS_S;
 		}
 	}
 
 	subscribeSessionState((s, prev) => {
+		if (s.mode !== prev.mode || s.monitorLive !== prev.monitorLive) applyStrip();
 		if (s.mode !== prev.mode) {
 			applyMode(s);
 			const pressed = /press|bar-calm|face-button|space/.test(s.cause || '');
@@ -257,11 +313,28 @@ export function createStage({ scene, interactions, cockpit }) {
 		/** The calm panel's lines in a step that replaces them (S0-03). */
 		setCalmLines(l) {
 			calmOverride = l;
-			if (getSessionState().calm) calmPanel.setContent(calmContent());
+			if (getSessionState().calm) commit(calmPanel, calmContent());
 		},
 		/** Label strip: { values: [4], note } or null. */
 		setStrip(content) {
-			strip.setContent(content);
+			stripContentNow = content;
+			applyStrip();
+		},
+		/** The scene's strip content (not its calm form). */
+		get stripContent() {
+			return stripContentNow;
+		},
+		/**
+		 * B-4 (S1-07 hold): the caption and the label strip drawn over the
+		 * true-density shell (no depth test, after the shell), so a cell at
+		 * a zone edge never covers their padding. Neither has a child mesh
+		 * while it is shown in the hold (no button, no hint outline).
+		 */
+		setOverShell(on) {
+			for (const h of [handles.caption, strip]) {
+				h.panel.material.depthTest = !on;
+				h.mesh.renderOrder = on ? 90 : 10;
+			}
 		},
 		setMagStep(fn) {
 			magStepFn = fn;
@@ -295,10 +368,17 @@ export function createStage({ scene, interactions, cockpit }) {
 			bar.update(t);
 			magDial.update(delta);
 			magDial.plate.setTime(t);
-			if (calmSince >= 0 && !calmOverride && now() - calmSince >= CALM_LONG_S) {
-				const c = calmContent();
-				calmPanel.setContent(c);
+			// UI-24: the second line changes ONCE after 60 s (QA m-5: no
+			// per-frame content object).
+			if (calmSince >= 0 && !calmLong && !calmOverride && now() - calmSince >= CALM_LONG_S) {
+				calmLong = true;
+				commit(calmPanel, calmContent());
 			}
+			drainUploads();
+		},
+		/** End of the lesson's part of a frame: the next upload may go. */
+		endFrame() {
+			uploadBudget = 1;
 		},
 		/** World point of a pressable target, for the playthrough driver. */
 		targetPoint(id) {
