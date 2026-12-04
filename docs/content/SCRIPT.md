@@ -506,7 +506,7 @@ two-line note, which the one-line note row of UI-52 cannot show; QA check 8.) Th
 | S2-01.fbr.1 | fbr | Артерийн хана гурван давхраатай:<br>гадна, дунд, дотор давхраа. | 32 / 27 | The wall of an artery has three layers: outer, middle, inner. (revision of grade 8). Said while the cross-section MAP is outlined, at the map's own magnification (SCENES I.7 C): the wall window shows only the lining and the top of the inner layer | F-032 | G-031, G-032, G-033 | final |
 | S2-01.fbr.2 | fbr | Дотор давхрааны эсийн доор аль хэдийн<br>хэдэн шар цэг байна: өөх. | 37 / 25 | NEW TERM «дотор давхрааны эс». Under the cells of the inner layer there are already a few yellow dots: fat. | F-035, F-077 | G-034, G-065 | final |
 | S2-01.h1.1 | h1 | Ханын тэмдэглэсэн хэсэг рүү чиглүүлээрэй. | 41 | Aim at the marked part of the wall. | - | G-030 | final |
-| S2-02.pan.1 | pan | Энэ ханад 30 жилийн турш өөх хуримтлагдана.<br>Судасны люмен яаж өөрчлөгдөх вэ? | 43 / 32 | P2. Fat will build up in this wall for 30 years. How will the lumen of the vessel change? (30 years: design span of the story, inside the stage ages of F-159) | F-078, F-159 | G-037, G-065 | final |
+| S2-02.pan.1 | pan | Энэ ханад 30 жилд өөх хуримтлагдана.<br>Судасны люмен яаж өөрчлөгдөх вэ? | 36 / 32 | P2. Fat will build up in this wall over 30 years. How will the lumen of the vessel change? (30 years: design span of the story, inside the stage ages of F-159.) Line 1 shortened 2026-12-04 (was «...30 жилийн турш...», 43: overflowed the built panel by up to 2.6 mm with the real font, T-006 API notes); same meaning | F-078, F-159 | G-037, G-065 | final |
 | S2-02.card.1 | card | Жигд<br>нарийсна | 4 / 8 | It narrows steadily | - | G-061 | final |
 | S2-02.card.2 | card | Бараг<br>хэвээр | 5 / 6 | Almost the same (the picture shows the wall bulging outward) | F-085 | - | final |
 | S2-02.card.3 | card | Өргөснө | 7 | It widens | - | - | final |
@@ -557,7 +557,7 @@ two-line note, which the one-line note row of UI-52 cannot show; QA check 8.) Th
 | S2-08.ans.3 | ans | шууд | 4 | at once | - | - | final |
 | S2-08.fbw.1 | fbw | Зүсэлтийн зураг дээрх люменийг санаарай. | 40 | Remember the lumen on the cross-section picture. | F-085 | G-037 | final |
 | S2-08.log.1 | log | Өөхний хуримтлал олон арван жил ханан<br>дотор томордог. Люмен хожуу нарийсдаг.<br>Хүн юу ч мэдрэхгүй байж болно. | 37 / 38 / 30 | Takeaway of Scene 2: a fat deposit grows inside the wall for decades. The lumen narrows late. A person may feel nothing. | F-085, F-065 | G-067, G-037 | final |
-| S2-09.pan.1 | pan | Хуримтлал хаана хамгийн амархан эхэлдэг вэ? | 43 | P2x (EXTRA). Where does a deposit start most easily? | F-052 | G-067 | final |
+| S2-09.pan.1 | pan | Хуримтлал хаана ихэвчлэн эхэлдэг вэ? | 36 | P2x (EXTRA). Where does a deposit usually start? Changed 2026-12-04 (was «...хамгийн амархан...», "most easily", 43: overflowed the built panel, T-006 API notes): "usually" is F-052's "mainly" and the word of the feedback S2-09.fbr.1 («Тэнд ихэвчлэн эхэлдэг.») | F-052 | G-067 | final |
 | S2-09.ans.1 | ans | Шулуун хэсэгт | 13 | In a straight part | - | - | final |
 | S2-09.ans.2 | ans | Салааны гадна ханад | 19 | At the outer wall of a branch | F-052 | G-039 | final |
 | S2-09.ans.3 | ans | Салааны заагт | 13 | At the dividing edge of the branch | - | G-039 | final |
@@ -629,7 +629,7 @@ DIAGRAM = S3-91.pan.1 to .pan.4, then S3-06 and S3-07.
 | S3-06.card.3 | card | Хоногийн<br>дараа | 8 / 5 | Only after a day | - | - | final |
 | S3-06.cap.1 | cap | Амьтны туршилтад булчин эхний 20 орчим<br>минутад сэргэх боломжтой байсан. | 38 / 32 | Part 3, mark 1: in animal experiments the muscle could still recover during about the first 20 minutes. (the only place the number stands; never without the next two captions) | F-114 | G-042 | final |
 | S3-06.cap.2 | cap | Түүний дараа эсүүд үхжинэ: ханын дотор<br>талаас гадагш, цаг цагаар. | 38 / 26 | Mark 2: after that, cells die - from the inner side of the wall outward, hour after hour. | F-114, F-115 | G-080 | final |
-| S3-06.cap.3 | cap | Энэ цаг хэзээ эхэлснийг мэдрэхгүй. Эхлээд<br>түргэн тусламж дуудаарай. | 41 / 25 | Mark 3: you cannot feel when this clock started. Call the ambulance first. Changed 2026-12-04 (T-006 preflight, UI_RULES J.10 ruling 9: line 2 beside the built button about 29; it was 32): «хэн ч» dropped (the subject is the generic "you / one", which also covers Dorj), «Эхлээд» moved to the end of line 1, so the glossary's call line «түргэн тусламж дуудаарай» (G-154) stands whole on line 2 and the sentence still says "first". (the call sentence in the glossary's action form G-154, instead of the first draft's «дуудлага хийнэ», QA 2c). CARRIES THE CAPTION'S BUTTON (QA re-check m-7): «Дараах» NAV.btn.1 leads to the P3b feedback page S3-06.fbr.1, so line 2 holds 33 - «Тиймээс» dropped (was 40); the call sentence keeps "first" | F-114, F-137 | G-154 | final |
+| S3-06.cap.3 | cap | Үлдсэн хугацааг хэн ч мэдэхгүй. Эхлээд<br>түргэн тусламж дуудаарай. | 38 / 25 | Mark 3: nobody knows how much time is left. Call the ambulance first. Changed 2026-12-04 (review bio-2026-12-04-T-006-preview M-3): line 1 was «Энэ цаг хэзээ эхэлснийг мэдрэхгүй.» "you cannot feel when this clock started", which a student can read as "a heart attack is not felt" - against LIFE.pan.3 and S3-06.pan.3 (chest pain or pressure is the most common sign, F-135) and against the call message; the true point is that the time a person's muscle can wait is not known (animal figure, "varies in humans" on the strip, F-114). Line 2 and its button unchanged. Earlier history: changed 2026-12-04 (T-006 preflight, UI_RULES J.10 ruling 9: line 2 beside the built button about 29; it was 32): «хэн ч» dropped (the subject is the generic "you / one", which also covers Dorj), «Эхлээд» moved to the end of line 1, so the glossary's call line «түргэн тусламж дуудаарай» (G-154) stands whole on line 2 and the sentence still says "first". (the call sentence in the glossary's action form G-154, instead of the first draft's «дуудлага хийнэ», QA 2c). CARRIES THE CAPTION'S BUTTON (QA re-check m-7): «Дараах» NAV.btn.1 leads to the P3b feedback page S3-06.fbr.1, so line 2 holds 33 - «Тиймээс» dropped (was 40); the call sentence keeps "first" | F-114, F-137 | G-154 | final |
 | S3-06.fbr.1 | fbr | Чиний таамаглал: {P3b}<br>Амьтны туршилтад булчин шууд үхжээгүй.<br>Тиймээс эхлээд түргэн тусламж дуудаарай. | 17 + option / 38 / 40 | P3b "you predicted / you saw": You predicted: ... In animal experiments the muscle did not die at once. So call the ambulance first. Second pass, QA finding 1: the FACTS ruling on P3b requires that this feedback keeps "in animal experiments" and ENDS in the call sentence; it does both, and it is shown only after the three clock captions S3-06.cap.1 to .cap.3 (step order). The first draft's "so fast help saves muscle" (F-116) now stands in S3-06.fbw.1 and S4-06.fig.1. No minutes | F-114, F-137 | G-042, G-080, G-154 | final |
 | S3-06.pan.4 | pan | Амьтны туршилтад зүрхний булчин 20 орчим<br>минутад сэргэх боломжтой, дараа нь үхжинэ.<br>Эхлээд түргэн тусламж дуудаарай. | 40 / 42 / 32 | QA re-check m-8: full form «зүрхний булчин» (a student who skips at part 1 on the short route meets «булчин» here first); «эхний» and «Тиймээс» dropped to make room (114 of the 120 planned). SKIP FORM of the clock part (SCENES S3-06 "Skip": the timeline at its last mark with its three captions on ONE page; QA check 8 found no string for it): in animal experiments the muscle could recover during about the first 20 minutes, then it dies. So call the ambulance first. A full panel (explain layout, 3 BODY lines) shown beside the heart-wall diagram, which stands in the read-out slot at its last mark (not inside the panel; SCENES c67724c), which shows "from the inside outward, over hours". Keeps both conditions of F-114: "in animal experiments" and the call sentence in the same panel | F-114, F-115, F-137 | G-042, G-080, G-154 | final |
 | S3-06.pan.3 | pan | Доржийн цээж өвдөж эсвэл дараад байна.<br>Хүйтэн хөлс гарлаа. Хажууд чи юу хийх вэ? | 38 / 41 | Part 4, the call question: Dorj's chest hurts or feels pressed. A cold sweat has come. Beside him, what do you do? Second pass, QA finding 2: two BODY lines, as the question layout holds (C.2a; UI-34); "pain or pressure" kept (F-135: a mild pressure counts too); "in the middle of the chest" is on the LIFE pages. The two answers are SENTENCE answers (C.2a budget 4: 39) | F-135 | G-156*, G-078 | PROV |
@@ -746,7 +746,7 @@ FOOT.fld.scale in «мм»; S4-01.pan.1's BIG line). Every calm panel until the 
 | S5-01.card.2 | card | Нимгэн<br>бүрхүүл | 6 / 7 | Thin cap (over a soft part) | F-086 | G-071* | PROV |
 | S5-01.card.3 | card | Хагарал | 7 | Rupture (with platelets) | F-099 | G-074 | final |
 | S5-01.card.4 | card | Бүлэн | 5 | Clot (blocking the lumen) | F-107 | G-086 | final |
-| S5-01.fbw.1 | fbw | Хүрээлсэн хоёр картын байрыг сольж үзээрэй. | 43 | Try swapping the two outlined cards. | - | - | final |
+| S5-01.fbw.1 | fbw | Хүрээлсэн хоёр картыг сольж үзээрэй. | 36 | Try swapping the two outlined cards. (2026-12-04: «картын байрыг» "the places of the cards" became «картыг», 43 -> 36: overflowed the built panel, T-006 API notes) | - | - | final |
 | S5-02.pan.1 | pan | 50 настай хүний цээж өвдөж эсвэл дараад,<br>хүйтэн хөлс гарлаа. Чи эхлээд юу хийх вэ? | 40 / 41 | A 50-year-old's chest hurts or feels pressed, and a cold sweat has come. What do you do first? Second pass, QA finding 2: two BODY lines, as the question layout holds (C.2a; SCENES asks for "one line of text", which cannot hold the case). "Another person" is said by the age (Dorj is 52); 50 is a design value. The answers are SENTENCE answers (39) | F-135, F-159 | G-156*, G-078 | PROV |
 | S5-02.ans.1 | ans | Түргэн тусламж дуудах: {EMERGENCY_NUMBER} | 26 with «103» | Call the ambulance: 103 (same string as S3-06.ans.1; the three answers of S5-02 are SENTENCE answers, C.2a budget 4: 39) | F-137, F-138 | G-152, G-153, G-154 | final |
 | S5-02.ans.2 | ans | Ус өгөөд амраах | 15 | Give water and let them rest | - | - | final |
@@ -755,7 +755,7 @@ FOOT.fld.scale in «мм»; S4-01.pan.1's BIG line). Every calm panel until the 
 | LIFE.ttl.1 | ttl | Шигдээсийн шинж тэмдэг | 22 | Optional "more" pages: signs of a heart attack | F-135 | G-079 | final |
 | LIFE.pan.1 | pan | Цээжээр өвдөх, эсвэл дараад, шахаад<br>байх мэт мэдрэмж.<br>Өвдөлт гар, мөр, эрүү, нуруу руу дамжих. | 35 / 17 / 40 | Page 1: pain in the chest, or a feeling of pressing or squeezing. Pain spreading to arm, shoulder, jaw or back. | F-135, F-174 | G-156* | PROV |
 | LIFE.pan.2 | pan | Амьсгаадах, хүйтэн хөлс гарах,<br>дотор муухайрах.<br>Хүн бүрд бүх шинж илэрдэггүй. | 30 / 16 / 29 | Page 2: short of breath, cold sweat, feeling sick. Not everyone has all of the signs. | F-135 | G-156* | PROV |
-| LIFE.pan.3 | pan | Зарим хүн цээжний өвдөлтгүй шигдээс болдог:<br>эмэгтэйчүүд арай олонтой. Гэхдээ хэнд ч<br>цээжээр өвдөх, дарах нь хамгийн түгээмэл. | 43 / 39 / 41 | Page 3: some people have a heart attack without chest pain: women somewhat more often. But in everyone chest pain or pressure is the most common. | F-135, F-136 | G-156*, G-078 | PROV |
+| LIFE.pan.3 | pan | Зарим хүн цээжээр өвдөлгүй шигдээс болдог:<br>эмэгтэйчүүд арай олонтой. Гэхдээ хэнд ч<br>цээжээр өвдөх, дарах нь хамгийн түгээмэл. | 42 / 39 / 41 | Page 3: some people have a heart attack without chest pain: women somewhat more often. But in everyone chest pain or pressure is the most common. Line 1 changed 2026-12-04 (was «цээжний өвдөлтгүй», 43: overflowed the built panel, T-006 API notes): the verb form of G-078 «цээжээр өвдөх» in its "without" form «цээжээр өвдөлгүй», the same verb as line 3. If `audit:text-fits` still fails it: «Зарим хүнд шигдээс цээж өвдөлгүй болдог:» (40). The Mongolian biology teacher reads the form (section 20) | F-135, F-136 | G-156*, G-078 | PROV |
 | S5-03.pan.1 | pan | Хүн алийг нь өөрчилж чадахгүй вэ? | 33 | REDESIGNED (SCENES I.7 A item 2; P5 retired): which of these can a person NOT change? A question with a key, not a prediction: the first draft's "most common among adults in Mongolia" had no answer key (F-140 is teacher-guide only, F-141 Unverifiable). Card layout with three cards (11 a line) | F-130, F-132 | - | final |
 | S5-03.card.1 | card | Тамхи<br>татах | 5 / 5 | Smoking (a habit, F-130) | F-130 | G-107 | final |
 | S5-03.card.2 | card | Давсны<br>хэрэглээ их | 6 / 11 | Much salt (the glossary form «давсны хэрэглээ», G-116; three-card label) | F-130, F-133 | G-116 | final |
@@ -904,7 +904,7 @@ too. Lines changed for these marks in this pass: S0-06.fbr.1, S1-07.cap.1 to .ca
 S3-08.cap.1, S4-04.cap.1, S4-05.cap.2, S4-03.h1.1, S4-04.h1.1 (each says so in its gloss).
 
 Planned totals (QA re-check m-10; C.2a budget 1: caption 80, full panel 120 planned, each line 43 fit): S1-01.cap.3 is now
-43 and S2-03.cap.1 58 (value captions). LIFE.pan.3 stays 123 of 120 (43 / 39 / 41), JUSTIFIED: the 120 is a planning
+43 and S2-03.cap.1 58 (value captions). LIFE.pan.3 stays 122 of 120 (42 / 39 / 41 since section 29; was 123), JUSTIFIED: the 120 is a planning
 figure derived from the 40-character line plan, which allows for automatic word breaks filling a line to about nine
 tenths; every line here is broken by hand (UI-35: no automatic wrapping) and each fits the 43 of budget 1, which is what
 `audit:text-fits` tests. It is an optional "more" page with a title, read without a task. If the audit fails it, line 2
@@ -913,8 +913,9 @@ drops «Гэхдээ» and line 3 becomes «Гэхдээ хэнд ч цээжэ�
 Lines at the edge (within 2 characters of their C.2a budget; BODY 43 fit / plan 40, caption line 2 with a button 33; hand
 counts - check these first with `audit:text-fits`):
 - BODY lines of 43: S0-06.fbr.1, S1-07.cap.1, SH.sys.4, S0-04.pan.1, S0-04.h1.1, S0-05.pan.1, S0-06.cap.1, S1-09.pan.1, S2-01.cap.1,
-  S2-02.pan.1, S2-03.cap.1, S2-04.h1.1, S2-09.pan.1, S3-03.cap.3, S3-07.pan.1, S4-01.cap.1, S4-06.pan.2, S5-01.fbw.1,
-  C2-01.pan.1, LIFE.pan.3, LOG.simp.4, LOG.simp.12, LOG.simp.17.
+  S2-03.cap.1, S2-04.h1.1, S3-03.cap.3, S3-07.pan.1, S4-01.cap.1, S4-06.pan.2,
+  C2-01.pan.1, LOG.simp.4, LOG.simp.12, LOG.simp.17. (S2-02.pan.1, S2-09.pan.1, S5-01.fbw.1 and LIFE.pan.3 left this list
+  on 2026-12-04, section 29: measured overflow with the real font; LIFE.pan.3 line 1 is now 42.)
 - BODY lines of 42: S0-01.pan.1, S3-04.fbr.1, CALM.pan.2, LA.pan.2, S0-06.cap.4, S0-06.pan.1, S1-04.h1.1, S1-05.cap.1, S2-05.cap.3, S3-04.cap.2,
   S3-06.pan.2, S3-06.pan.4, S4-05.pan.1, S4-07.pan.3, S4-09.pan.1, S5-04.pan.1, LOG.simp.15; with the longest option:
   S4-07.pan.2 line 1 (42, «Үгүй, хананд хэвээр байна»).
@@ -995,6 +996,12 @@ counts - check these first with `audit:text-fits`):
   arteries: is "simplified drawing" the natural way to say it («Хялбарчилсан зураг» or «Хялбаршуулсан зураг»)? And
   S2-04.cap.1 «өөхний дусал» ("droplet of fat") for what the white cell swallows: acceptable as a school simplification
   of "clumps of changed fat particles"?
+- T-25 (bio T-006 preview review, 2026-12-04, section 29) natural? LIFE.pan.3 line 1 «Зарим хүн цээжээр өвдөлгүй шигдээс
+  болдог:» ("without chest pain", the converb of G-078's verb); S2-02.pan.1 «Энэ ханад 30 жилд өөх хуримтлагдана.»;
+  S2-09.pan.1 «Хуримтлал хаана ихэвчлэн эхэлдэг вэ?»; S5-01.fbw.1 «Хүрээлсэн хоёр картыг сольж үзээрэй.»; S3-06.cap.3
+  «Үлдсэн хугацааг хэн ч мэдэхгүй.» ("nobody knows how much time is left"). And the proposed S2-04.fbr.1 line 2
+  «Нэмэлт: энэ эсийг макрофаг гэдэг.» against the current «Нэмэлт нэр: макрофаг.»: which reads clearly as "this cell
+  is called a macrophage"?
 
 ## 21. Strings a physician must read
 
@@ -1297,4 +1304,24 @@ Not done in this pass (routed here by T-006 API notes, not part of this review):
 overflow by 0.5-2.6 mm (S2-02.pan.1, S2-09.pan.1, S5-01.fbw.1, LIFE.pan.3).
 
 Counts: 453 live rows (call 15) + 4 retired; OVER 0. `src/lesson/strings.js` must be regenerated again.
+
+## 29. Sixth pass, 2026-12-04: four overflowing lines; review of the Scenes 2-3 preview as built
+
+Inputs: T-006 API notes (four 43-character lines overflow the built panel by 0.5-2.6 mm with the real font; measured
+budget 42) and `docs/reviews/bio-2026-12-04-T-006-preview.md`. Hand counts, letter by letter; `audit:text-fits` is
+binding. No row added or retired; no number added or changed; no digits 103 / 112 touched.
+
+| Row | What was done |
+|---|---|
+| S2-02.pan.1 | Line 1 «Энэ ханад 30 жилд өөх хуримтлагдана.» (36; was 43): «30 жилийн турш» -> «30 жилд», same meaning |
+| S2-09.pan.1 | «Хуримтлал хаана ихэвчлэн эхэлдэг вэ?» (36; was 43): "usually" replaces "most easily" - F-052's "mainly", the word of S2-09.fbr.1 |
+| S5-01.fbw.1 | «Хүрээлсэн хоёр картыг сольж үзээрэй.» (36; was 43) |
+| LIFE.pan.3 | Line 1 «Зарим хүн цээжээр өвдөлгүй шигдээс болдог:» (42; was 43): G-078's verb in its "without" form; fallback (40) in the gloss. Page total 122 of 120, still justified (section 18) |
+| S3-06.cap.3 | Line 1 «Үлдсэн хугацааг хэн ч мэдэхгүй. Эхлээд» (38; was 41): preview review M-3 - the old line could be read as "a heart attack is not felt" |
+
+Proposed, NOT applied (minor; the lesson owner decides whether it rides with this regeneration): S2-04.fbr.1 line 2
+«Нэмэлт нэр: макрофаг.» -> «Нэмэлт: энэ эсийг макрофаг гэдэг.» (33) - after the phagocytosis sentence "additional name"
+can be read as a second name for the swallowing (preview review m-6).
+
+Counts: 453 live rows + 4 retired; OVER 0. `src/lesson/strings.js` must be regenerated (`node tools/strings-from-script.mjs`).
 
