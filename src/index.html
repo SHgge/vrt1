@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="mn">
+	<head>
+		<title>Судасны дотор</title>
+		<meta charset="utf-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0, user-scalable=no"
+		/>
+		<!-- No external requests: models and scripts are bundled, text uses
+		     the system font. The title and the loading label are static
+		     copies of src/lesson/strings.js (title, loading). -->
+		<link rel="icon" href="data:," />
+		<style>
+			body {
+				margin: 0;
+				background: #000;
+				overflow: hidden;
+				font-family: system-ui, 'Segoe UI', sans-serif;
+			}
+
+			/* Loading overlay: covers the canvas until the first frame has
+			   rendered, then fades out. */
+			#loading-overlay {
+				position: fixed;
+				inset: 0;
+				z-index: 2000;
+				background: #0b1016;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				justify-content: center;
+				gap: 20px;
+				color: #cfd8e6;
+				transition: opacity 0.6s ease;
+				pointer-events: none;
+			}
+			#loading-overlay.hidden {
+				opacity: 0;
+			}
+			#loading-overlay .label {
+				font-size: 18px;
+				letter-spacing: 0.6px;
+			}
+			#loading-overlay .spinner {
+				width: 38px;
+				height: 38px;
+				border: 3px solid rgba(95, 165, 214, 0.25);
+				border-top-color: #5fa5d6;
+				border-radius: 50%;
+				animation: spin 0.9s linear infinite;
+			}
+			#loading-overlay.failed .spinner {
+				display: none;
+			}
+			@keyframes spin {
+				to {
+					transform: rotate(360deg);
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<div id="loading-overlay">
+			<div class="spinner"></div>
+			<div class="label">Ачаалж байна</div>
+		</div>
+	</body>
+</html>

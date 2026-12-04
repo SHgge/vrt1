@@ -1,0 +1,462 @@
+/**
+ * @file The stage of the lesson: every reading panel, the label strip, the
+ * control bar, the magnification dial and the patient monitor, built ONCE
+ * at boot (hidden), and the event bus between them and the step engine
+ * (owner: lesson-designer for the logic of src/scenes).
+ *
+ * One reading panel at a time (UI_RULES zones: 1 panel): `show(kind,
+ * content)` hides every other. In a calm state (src/core/session-state.js)
+ * the reading panel is put away and the calm panel (system layout, UI-20)
+ * or the menu (list layout, UI-51) stands in its place; leaving restores
+ * the page exactly (UI-22: nothing is undone).
+ *
+ * Every press on a panel button becomes an engine event
+ * { type: 'press', id, action: true }; plate targets of the scenes emit
+ * their own events through `stage.emit`.
+ *
+ * Uploads (UI-39, QA m-1): at most ONE panel canvas is redrawn and
+ * uploaded per frame. A content change that would redraw while the frame's
+ * upload is spent waits for the next frame (reading panels first, the
+ * label strip last); `endFrame()` (lesson-app, after every update of the
+ * frame) opens the next frame's upload.
+ *
+ * Label strip in a calm state (bio review M-6, QA m-9): the time value is
+ * «Зогссон» and the note row is empty; the monitor note NOTE.note.25 is
+ * never shown while the monitor is paused (`monitorLive` false).
+ */
+import * as THREE from 'three';
+
+import { ZONES as LAYOUT_ZONES, placeOnShell, zoneCentre } from '../core/layout.js';
+import { STRINGS, lines } from '../lesson/strings.js';
+import { barLabelQuad, createControlBar } from '../core/control-bar.js';
+import { createBarLabelDrawer, createCaption, createFigurePage, createFullPanel, createLabelStrip } from '../ui/layouts.js';
+import { createCardPanel, createListPanel, createQuestionPanel, createSystemPanel } from '../ui/read-layouts.js';
+import { getSessionState, leaveCalm, setMode, subscribeSessionState } from '../core/session-state.js';
+import { playCue, setReadingDuck } from '../audio/engine.js';
+import { calmStrip } from './strip-values.js';
+import { createMagDial } from '../core/dial.js';
+import { createMonitor } from '../core/monitor.js';
+import { haptic } from '../core/haptics.js';
+import { updatePanelHints } from '../ui/panel.js';
+
+/** UI-61: answers are inert for 1.0 s after their panel appears; other
+ *  panel buttons for 0.5 s. */
+const INERT_ANSWERS_S = 1.0;
+const INERT_BUTTONS_S = 0.5;
+/** UI-24: after 60 s in the calm view its second line changes. */
+const CALM_LONG_S = 60;
+
+const READING = ['caption', 'full', 'figure', 'question', 'cards', 'system'];
+
+/**
+ * @param {{ scene: THREE.Scene, interactions: object, cockpit: THREE.Object3D }} o
+ */
+export function createStage({ scene, interactions, cockpit }) {
+	let emitFn = () => false;
+	const listeners = { calm: [], press: [] };
+	const now = () => performance.now() / 1000;
+
+	function onPanelPress(kind) {
+		return (id, controller) => {
+			if (controller) haptic('press', controller);
+			playCue('SND-UI-PRESS');
+			emit({ type: 'press', id, panel: kind, action: true });
+		};
+	}
+
+	const handles = {
+		caption: createCaption({ scene, onPress: onPanelPress('caption') }),
+		full: createFullPanel({ scene, onPress: onPanelPress('full') }),
+		figure: createFigurePage({ scene, onPress: onPanelPress('figure') }),
+		question: createQuestionPanel({ scene, onPress: onPanelPress('question') }),
+		cards: createCardPanel({ scene, onPress: onPanelPress('cards') }),
+		system: createSystemPanel({ scene, onPress: onPanelPress('system') }),
+	};
+	const calmPanel = createSystemPanel({
+		scene,
+		name: 'UI_CalmPanel',
+		onPress: (id, controller) => {
+			if (id !== 'calm-continue') return;
+			if (controller) haptic('calm', controller);
+			const left = leaveCalm('continue');
+			emit({ type: 'press', id, panel: 'calm', action: true, left });
+		},
+	});
+	const menuPanel = createListPanel({
+		scene,
+		onPress: (id, controller) => {
+			if (controller) haptic('press', controller);
+			playCue('SND-UI-PRESS');
+			if (id === 'menu-continue') setMode('running', 'menu-continue');
+			else if (id === 'menu-restart') {
+				setMode('running', 'menu-restart');
+				emit({ type: 'restart-scene', action: true });
+			}
+		},
+	});
+	for (const h of [...Object.values(handles), calmPanel, menuPanel]) interactions.registerPanel(h);
+
+	const strip = createLabelStrip({ scene });
+
+	// Control bar (src/core) with src/ui's words and icons.
+	const drawer = createBarLabelDrawer(
+		{ menu: STRINGS['BAR.btn.1'], calm: STRINGS['BAR.btn.2'], skip: STRINGS['BAR.btn.3'] },
+		barLabelQuad(),
+	);
+	let barFit = null;
+	let skipArmed = false;
+	const bar = createControlBar({
+		interactions,
+		drawLabels: (ctx, layout) => {
+			barFit = drawer(ctx, layout);
+		},
+		onSkip: () => emit({ type: 'skip', action: true }),
+		onSkipArmed: (armed) => {
+			skipArmed = armed;
+			refreshHintLine();
+		},
+	});
+	scene.add(bar.group);
+
+	// Magnification dial (src/core): its world swap is the scene's.
+	let magStepFn = () => {};
+	const magDial = createMagDial({
+		interactions,
+		side: 1,
+		onStep: (index, source) => magStepFn(index, source),
+		drawFace: drawMagFace,
+	});
+	magDial.group.visible = false;
+	cockpit.add(magDial.group);
+
+	// Patient monitor (src/core): read-out side, hidden until S0-04.
+	const monitor = createMonitor({ side: -1 });
+	monitor.group.visible = false;
+	cockpit.add(monitor.group);
+
+	let controlSide = 1;
+	let shown = null; // { kind, content }
+	let hint = null; // hint line text in force on the shown page
+	let inertUntil = 0;
+	let calmSince = -1;
+	let calmLong = false;
+	let calmOverride = null;
+	let stripContentNow = null;
+
+	// One upload per frame (see the file header).
+	let uploadBudget = 1;
+	const queued = new Map(); // handle -> content
+	const ORDER = [...READING.map((k) => handles[k]), calmPanel, menuPanel, strip];
+	function commit(h, c) {
+		if (!c || !h.wouldRedraw(c)) {
+			queued.delete(h);
+			h.setContent(c);
+			return;
+		}
+		if (uploadBudget > 0) {
+			uploadBudget--;
+			queued.delete(h);
+			h.setContent(c);
+			return;
+		}
+		queued.set(h, c);
+	}
+	function drainUploads() {
+		if (!queued.size) return;
+		for (const h of ORDER) {
+			if (!queued.has(h)) continue;
+			const c = queued.get(h);
+			if (h.wouldRedraw(c)) {
+				if (uploadBudget <= 0) return;
+				uploadBudget--;
+			}
+			queued.delete(h);
+			h.setContent(c);
+		}
+	}
+
+	/** The strip as shown now: the scene's content, or its calm form. */
+	function applyStrip() {
+		const s = getSessionState();
+		let c = stripContentNow;
+		if (c && s.calm) c = calmStrip(c);
+		else if (c && !s.monitorLive && c.note === STRINGS['NOTE.note.25']) c = { values: c.values, note: '' };
+		commit(strip, c);
+	}
+	const slotObjects = []; // { obj, role: 'control'|'readout', place(side) }
+
+	function emit(e) {
+		if (e.type === 'press') for (const fn of listeners.press) fn(e);
+		return emitFn(e);
+	}
+
+	function hideReading(except = null) {
+		for (const k of READING) if (k !== except) commit(handles[k], null);
+	}
+
+	function applyShown() {
+		hideReading(shown ? shown.kind : null);
+		if (!shown) return;
+		const c = hint !== null ? { ...shown.content, hint } : shown.content;
+		commit(handles[shown.kind], c);
+	}
+
+	function refreshHintLine() {
+		if (!shown || getSessionState().calm) return;
+		// UI-56: the armed skip says "press again" in the hint line.
+		if (skipArmed) {
+			commit(handles[shown.kind], { ...shown.content, hint: STRINGS['BAR.h1.1'] });
+			return;
+		}
+		applyShown();
+	}
+
+	function calmContent() {
+		const s = getSessionState();
+		const body = calmOverride ? calmOverride.slice() : lines('CALM.pan.1');
+		if (!calmOverride && calmLong) body[1] = STRINGS['CALM.pan.2'];
+		return {
+			title: STRINGS['CALM.ttl.1'],
+			pause: true,
+			body,
+			buttons: s.mode === 'calm' || s.mode === 'pause' ? [{ id: 'calm-continue', label: STRINGS['NAV.btn.3'] }] : [],
+		};
+	}
+
+	function applyMode(s) {
+		if (s.mode === 'running') {
+			commit(calmPanel, null);
+			commit(menuPanel, null);
+			calmSince = -1;
+			calmLong = false;
+			applyShown();
+			return;
+		}
+		hideReading();
+		if (s.mode === 'menu' || s.mode === 'teacher') {
+			commit(calmPanel, null);
+			const rows = [{ id: 'menu-continue', label: STRINGS['MENU.menu.1'] }];
+			if (s.mode === 'menu') rows.push({ id: 'menu-restart', label: STRINGS['MENU.menu.2'] });
+			commit(menuPanel, { rows });
+			menuPanel.panel.disabled = true;
+			inertUntil = now() + INERT_BUTTONS_S;
+		} else {
+			commit(menuPanel, null);
+			if (calmSince < 0) calmSince = now();
+			commit(calmPanel, calmContent());
+			calmPanel.panel.disabled = true;
+			inertUntil = now() + INERT_BUTTONS_S;
+		}
+	}
+
+	subscribeSessionState((s, prev) => {
+		if (s.mode !== prev.mode || s.monitorLive !== prev.monitorLive) applyStrip();
+		if (s.mode !== prev.mode) {
+			applyMode(s);
+			const pressed = /press|bar-calm|face-button|space/.test(s.cause || '');
+			emit({ type: 'mode', mode: s.mode, prev: prev.mode, cause: s.cause, action: s.mode === 'calm' && pressed });
+			for (const fn of listeners.calm) fn(s.calm, s, prev);
+		}
+	});
+
+	const stage = {
+		handles,
+		calmPanel,
+		menuPanel,
+		strip,
+		bar,
+		magDial,
+		monitor,
+		scene,
+		interactions,
+		cockpit,
+		/** Engine hook: where events go. */
+		setEmitter(fn) {
+			emitFn = fn;
+		},
+		emit,
+		onPress(fn) {
+			listeners.press.push(fn);
+		},
+		/** fn(calm: boolean, state, prev) on every mode change. */
+		onCalm(fn) {
+			listeners.calm.push(fn);
+		},
+		/** Shows one reading panel (null hides all). */
+		show(kind, content) {
+			shown = kind ? { kind, content } : null;
+			hint = null;
+			for (const k of READING) handles[k].panel.setHinted(null);
+			if (getSessionState().calm) return;
+			applyShown();
+			if (kind) {
+				const answers = kind === 'question' || kind === 'cards';
+				handles[kind].panel.disabled = true;
+				inertUntil = now() + (answers ? INERT_ANSWERS_S : INERT_BUTTONS_S);
+				setReadingDuck(answers);
+			}
+		},
+		/** The hint line of the shown page (null removes it). */
+		setHint(text) {
+			hint = text;
+			if (!getSessionState().calm) refreshHintLine();
+		},
+		/** Hint 2 on a panel button (null removes it). */
+		pulse(id) {
+			if (!shown) return;
+			handles[shown.kind].panel.setHinted(id);
+			if (id) playCue('SND-UI-HINT2', { count: 1 });
+		},
+		get shown() {
+			return shown;
+		},
+		/** The calm panel's lines in a step that replaces them (S0-03). */
+		setCalmLines(l) {
+			calmOverride = l;
+			if (getSessionState().calm) commit(calmPanel, calmContent());
+		},
+		/** Label strip: { values: [4], note } or null. */
+		setStrip(content) {
+			stripContentNow = content;
+			applyStrip();
+		},
+		/** The scene's strip content (not its calm form). */
+		get stripContent() {
+			return stripContentNow;
+		},
+		/**
+		 * B-4 (S1-07 hold): the caption and the label strip drawn over the
+		 * true-density shell (no depth test, after the shell), so a cell at
+		 * a zone edge never covers their padding. Neither has a child mesh
+		 * while it is shown in the hold (no button, no hint outline).
+		 */
+		setOverShell(on) {
+			for (const h of [handles.caption, strip]) {
+				h.panel.material.depthTest = !on;
+				h.mesh.renderOrder = on ? 90 : 10;
+			}
+		},
+		setMagStep(fn) {
+			magStepFn = fn;
+		},
+		/** Registers an instrument so that it follows the writing hand. */
+		addSlotObject(obj, role) {
+			slotObjects.push({ obj, role });
+			obj.place(role === 'control' ? controlSide : -controlSide);
+		},
+		get controlSide() {
+			return controlSide;
+		},
+		/** S0-02: the control slot goes to the writing hand (UI-60). */
+		setControlSide(side) {
+			controlSide = side >= 0 ? 1 : -1;
+			const c = zoneCentre(LAYOUT_ZONES.S, controlSide);
+			placeOnShell(magDial.group, c.yaw, c.elev);
+			const m = zoneCentre(LAYOUT_ZONES.M, -controlSide);
+			placeOnShell(monitor.group, m.yaw, m.elev);
+			for (const s of slotObjects) s.obj.place(s.role === 'control' ? controlSide : -controlSide);
+		},
+		/** Once per frame (after updateCore). */
+		update(delta, t) {
+			if (inertUntil > 0 && t >= inertUntil) {
+				inertUntil = 0;
+				for (const k of READING) handles[k].panel.disabled = false;
+				calmPanel.panel.disabled = false;
+				menuPanel.panel.disabled = false;
+			}
+			updatePanelHints(t);
+			bar.update(t);
+			magDial.update(delta);
+			magDial.plate.setTime(t);
+			// UI-24: the second line changes ONCE after 60 s (QA m-5: no
+			// per-frame content object).
+			if (calmSince >= 0 && !calmLong && !calmOverride && now() - calmSince >= CALM_LONG_S) {
+				calmLong = true;
+				commit(calmPanel, calmContent());
+			}
+			drainUploads();
+		},
+		/** End of the lesson's part of a frame: the next upload may go. */
+		endFrame() {
+			uploadBudget = 1;
+		},
+		/** World point of a pressable target, for the playthrough driver. */
+		targetPoint(id) {
+			for (const h of [...READING.map((k) => handles[k]), calmPanel, menuPanel]) {
+				if (!h.mesh.visible) continue;
+				const b = h.panel.buttons.find((x) => x.id === id);
+				if (!b) continue;
+				const p = h.panel;
+				const k = 1 / p.pxPerMetre;
+				return h.mesh.localToWorld(new THREE.Vector3((b.x + b.w / 2) * k - p.width / 2, p.height / 2 - (b.y + b.h / 2) * k, 0));
+			}
+			if (id === 'bar-calm' || id === 'bar-skip' || id === 'bar-menu') {
+				const t = id.slice(4);
+				const r = bar.plate.targets.get(t);
+				return bar.plate.meshOf(t).localToWorld(new THREE.Vector3(r.x, r.y, 0));
+			}
+			if (id === 'magdial') return magDial.plate.mesh.localToWorld(new THREE.Vector3());
+			return null;
+		},
+		report() {
+			const out = { panels: {}, bar: { fit: barFit }, strip: strip.report() };
+			for (const k of READING) if (handles[k].mesh.visible) out.panels[k] = handles[k].report();
+			if (calmPanel.mesh.visible) out.panels.calm = calmPanel.report();
+			if (menuPanel.mesh.visible) out.panels.menu = menuPanel.report();
+			return out;
+		},
+	};
+	return stage;
+}
+
+/** Magnification dial face: five drawn marks (heart, artery, channel,
+ *  dots, cell), no words (UI-43). */
+function drawMagFace(ctx, layout) {
+	const { centre, radius, marks } = layout;
+	ctx.strokeStyle = '#B9C1C9';
+	ctx.lineWidth = 6;
+	ctx.beginPath();
+	ctx.arc(centre, centre, radius, 0, Math.PI * 2);
+	ctx.stroke();
+	ctx.strokeStyle = '#F0EDE4';
+	ctx.fillStyle = '#F0EDE4';
+	ctx.lineWidth = 4;
+	for (const m of marks) {
+		const { x, y } = m;
+		ctx.beginPath();
+		if (m.index === 0) {
+			// heart
+			ctx.moveTo(x, y + 9);
+			ctx.bezierCurveTo(x - 14, y - 2, x - 8, y - 13, x, y - 5);
+			ctx.bezierCurveTo(x + 8, y - 13, x + 14, y - 2, x, y + 9);
+			ctx.fill();
+		} else if (m.index === 1) {
+			// artery: a curved tube
+			ctx.moveTo(x - 11, y + 8);
+			ctx.quadraticCurveTo(x, y - 12, x + 11, y + 8);
+			ctx.stroke();
+		} else if (m.index === 2) {
+			// channel: a ring
+			ctx.arc(x, y, 10, 0, Math.PI * 2);
+			ctx.stroke();
+		} else if (m.index === 3) {
+			// dots
+			for (const [dx, dy] of [
+				[-6, -5],
+				[6, -4],
+				[0, 6],
+			]) {
+				ctx.moveTo(x + dx + 3, y + dy);
+				ctx.arc(x + dx, y + dy, 3, 0, Math.PI * 2);
+			}
+			ctx.fill();
+		} else {
+			// one cell: a disc with its dimple
+			ctx.ellipse(x, y, 12, 8, 0, 0, Math.PI * 2);
+			ctx.stroke();
+			ctx.beginPath();
+			ctx.ellipse(x, y, 5, 3, 0, 0, Math.PI * 2);
+			ctx.stroke();
+		}
+	}
+}

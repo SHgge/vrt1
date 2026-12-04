@@ -1,0 +1,188 @@
+{
+ "ok": true,
+ "notes": null,
+ "play": {
+  "name": "play",
+  "hand": "right",
+  "route": "short",
+  "ok": true,
+  "phase": "ended",
+  "errors": [],
+  "stuck": [],
+  "presses": 30,
+  "wrongScans": 0,
+  "steps": [
+   {
+    "id": "S0-01",
+    "status": "done",
+    "active": 1.13,
+    "modelS": 9.5,
+    "target": 90,
+    "ratio": 0.11,
+    "pages": 1,
+    "chars": 103,
+    "presses": 1,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-03",
+    "status": "done",
+    "active": 1.23,
+    "modelS": 13.5,
+    "target": 20,
+    "ratio": 0.68,
+    "pages": 2,
+    "chars": 116,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-06",
+    "status": "done",
+    "active": 8.58,
+    "modelS": 45.7,
+    "target": 45,
+    "ratio": 1.02,
+    "pages": 7,
+    "chars": 400,
+    "presses": 7,
+    "actions": 7,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-01",
+    "status": "done",
+    "active": 2.55,
+    "modelS": 17.7,
+    "target": 25,
+    "ratio": 0.71,
+    "pages": 3,
+    "chars": 159,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-02",
+    "status": "done",
+    "active": 2.35,
+    "modelS": 20.5,
+    "target": 30,
+    "ratio": 0.68,
+    "pages": 3,
+    "chars": 204,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-03",
+    "status": "done",
+    "active": 2.38,
+    "modelS": 16.5,
+    "target": 30,
+    "ratio": 0.55,
+    "pages": 3,
+    "chars": 145,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-06",
+    "status": "done",
+    "active": 3.47,
+    "modelS": 29.3,
+    "target": 40,
+    "ratio": 0.73,
+    "pages": 4,
+    "chars": 297,
+    "presses": 4,
+    "actions": 4,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-07",
+    "status": "done",
+    "active": 6.81,
+    "modelS": 18.9,
+    "target": 35,
+    "ratio": 0.54,
+    "pages": 2,
+    "chars": 137,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-09",
+    "status": "done",
+    "active": 1.73,
+    "modelS": 16.7,
+    "target": 20,
+    "ratio": 0.84,
+    "pages": 2,
+    "chars": 180,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   }
+  ],
+  "scenes": {
+   "0": {
+    "active": 10.9,
+    "modelS": 68.7,
+    "target": 155,
+    "steps": 3,
+    "budget": 240
+   },
+   "1": {
+    "active": 19.4,
+    "modelS": 119.6,
+    "target": 180,
+    "steps": 6,
+    "budget": 300
+   }
+  },
+  "ended": true,
+  "wallS": 32,
+  "diag": [],
+  "census": {},
+  "scanWaitS": {},
+  "engine": {
+   "route": "short",
+   "running": true,
+   "ended": true,
+   "restartRequested": false,
+   "lessonActive": 30.2,
+   "headsetSeconds": 32.1,
+   "step": null,
+   "page": null
+  },
+  "log": {
+   "code": "955 600",
+   "fit": "ok",
+   "hand": null,
+   "predictions": {
+    "P1": "Зөвхөн хананд"
+   }
+  }
+ },
+ "render": {
+  "calls": 76,
+  "triangles": 519802,
+  "lines": 0,
+  "points": 0
+ }
+}

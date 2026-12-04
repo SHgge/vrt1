@@ -1,0 +1,648 @@
+/**
+ * @file `?dev=play`: the scripted playthrough of the lesson (owner:
+ * lesson-designer; dev only, inert without the URL parameter).
+ *
+ * Plays Scenes 0-1 through the STUDENT'S input paths: it enters the
+ * emulated XR session through the page's own session button, aims the
+ * emulated right controller (`hand=left` for the left) at named targets
+ * and pulls its trigger - the launch button, panel buttons, the control
+ * bar, the heart's arteries, the dials, the slot buttons, the hold lever -
+ * and scans cells by aiming the ray at a cell of world1 and pressing. No
+ * engine event is faked: every step completes only by what the
+ * interaction system delivers.
+ *
+ * It fails on any step record with `noAction` (SCENES rule 1), on a step
+ * that ended `failed`, on a step the driver could not complete (it then
+ * skips it with two presses on "Skip step", so the run goes on), and on a
+ * lesson that did not reach its end within `limit` seconds. It reports per
+ * step: status, active lesson seconds, modelS (active + 15 characters per
+ * second + 1.5 s per press, the SCENES "s" column model) against the step
+ * target, and per scene the sums against the scene budget.
+ *
+ * Options (URL): hand=left|right, limit=<s> (default 480), stop=<step id>
+ * (stop acting when that step shows its first page, or page=<n>, for a
+ * capture of it; with holdstop=1 and a hold step, e.g. stop=S1-07, it
+ * starts the hold and stops acting WHILE holding, for a capture of the
+ * held view), skips=<id>:<id> (leave those steps by "Skip step"),
+ * white=any (scan the first white cell found; default: an
+ * "eater" first, so that S1-05 is offered),
+ * route=<route> (the lesson's own preset). Run with
+ *   bash tools/shot.sh --timeout 600000 dev=play
+ * (NOT with xr=1: the driver enters the session itself, before
+ * [SHOT_READY]).
+ *
+ * Under `dev=budget&of=play` it drives nothing and offers the budget
+ * states of the lesson as `perfStates` (S0, S1-work, S1-density, S1-calm),
+ * reached by the lesson's own skip path.
+ */
+import * as THREE from 'three';
+
+import { getSessionState, requestCalm } from '../core/session-state.js';
+import { isWorldFadeRunning, veilAmount } from '../core/fade.js';
+import { getPlacement } from '../core/placement.js';
+
+const XR_ENTER_MS = 10000;
+const HOVER_FRAMES = 45;
+const PROGRESS_MS = 5000;
+const MAX_TRIES = 3;
+const DENSITY_HOLD_MS = 2600;
+/** Longest wait for a cell of the wanted kind to drift into reach. */
+const SCAN_WAIT_S = 40;
+
+/** Panel buttons the driver chooses, per step (after next / save). */
+const CHOICE = {
+	'S0-05': ['p0-2'],
+	'S1-02': ['name-red'],
+	'S1-03': ['name-platelet'],
+	'S1-04': ['name-white'],
+	'S1-06': ['p1-1'],
+	'S1-08': ['p1x-1'],
+	'S1-09': ['gap-1'],
+};
+/** World / slot targets per step, when the panel offers no button. */
+const WORLD = {
+	'S0-04': { target: 'heart-LAD' },
+	'S0-06': { target: 'dial' },
+	'S1-01': { target: 'timedial' },
+	'S1-02': { scan: 'red' },
+	'S1-03': { scan: 'platelet' },
+	'S1-04': { scan: 'white' },
+	'S1-05': { target: 'Cockpit_StainButton' },
+	'S1-06': { target: 'Cockpit_ShowPlatelets' },
+	'S1-07': { target: 'Cockpit_DensityLever', holdMs: DENSITY_HOLD_MS },
+	'S1-08': { target: 'Cockpit_TracerButton' },
+};
+
+const round1 = (n) => Math.round(n * 10) / 10;
+
+function makeFrames(frameHooks) {
+	const waiting = [];
+	frameHooks.push(() => {
+		for (let i = waiting.length - 1; i >= 0; i--) {
+			if (--waiting[i].left <= 0) {
+				waiting[i].resolve();
+				waiting.splice(i, 1);
+			}
+		}
+	});
+	return (n = 1) => new Promise((resolve) => waiting.push({ left: Math.max(1, n | 0), resolve }));
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** The lesson's budget states, reached by its own skip path. */
+function makePerfStates(globals, frames) {
+	const { lesson } = globals;
+	const { stage, engine } = lesson;
+	async function until(stepId, pageReady = () => true) {
+		if (!lesson.started) {
+			if (globals.launch) globals.launch.panel.mesh.visible = false;
+			lesson.start();
+		}
+		for (let i = 0; i < 400; i++) {
+			await frames(2);
+			const cur = engine.current;
+			if (cur && cur.step === stepId && stage.shown && pageReady()) return true;
+			if (isWorldFadeRunning()) continue;
+			const shown = stage.shown;
+			const ids = shown ? buttonsOf(stage, shown.kind) : [];
+			for (const k of ['next', 'save', 'fit-go-on']) {
+				if (ids.includes(k)) {
+					stage.emit({ type: 'press', id: k, action: true });
+					break;
+				}
+			}
+			if (cur && cur.step !== stepId && !ids.some((k) => ['next', 'save', 'fit-go-on'].includes(k))) stage.emit({ type: 'skip', action: true });
+			await sleep(120);
+		}
+		return false;
+	}
+	return {
+		S0: () => until('S0-04', () => stage.shown.kind === 'caption'),
+		'S1-work': () => until('S1-02'),
+		'S1-density': async () => {
+			if (!(await until('S1-07'))) return false;
+			stage.emit({ type: 'hold-start' });
+			await frames(10);
+			return true;
+		},
+		'S1-calm': async () => {
+			if (!(await until('S1-02'))) return false;
+			requestCalm('press');
+			await frames(30);
+			return getSessionState().calm;
+		},
+	};
+}
+
+function buttonsOf(stage, kind) {
+	const h = kind === 'calm' ? stage.calmPanel : stage.handles[kind];
+	if (!h || !h.mesh.visible) return [];
+	return h.panel.buttons.map((b) => b.id);
+}
+
+/**
+ * @param {object} globals
+ * @param {Array<(delta: number) => void>} frameHooks
+ * @param {{ params: object }} options
+ */
+export function startDevScene(globals, frameHooks, options) {
+	const { lesson, renderer, player } = globals;
+	const q = (options.params && options.params.query) || {};
+	const frames = makeFrames(frameHooks);
+	if (!lesson) {
+		return {
+			ready: Promise.resolve(false),
+			report: () => ({ name: 'play', error: 'no lesson on this page (src/index.js lessonOn)' }),
+		};
+	}
+	if (options.params.dev === 'budget') {
+		return { ready: Promise.resolve(true), perfStates: makePerfStates(globals, frames), report: () => ({ name: 'play', mode: 'perf' }) };
+	}
+
+	const hand = q.hand === 'left' ? 'left' : 'right';
+	const limitS = Number.isFinite(Number(q.limit)) && Number(q.limit) > 0 ? Number(q.limit) : 480;
+	const stopAt = q.stop || null;
+	const stopPage = Number.isFinite(Number(q.page)) ? Number(q.page) : 1;
+	const holdStop = !!q.holdstop && q.holdstop !== '0';
+	const skips = new Set(String(q.skips || '').split(/[,:]/).filter(Boolean));
+	const skipped = new Set();
+	const { stage, engine, world1 } = lesson;
+	const interactions = stage.interactions;
+	const result = {
+		name: 'play',
+		hand,
+		route: lesson.route,
+		ok: false,
+		phase: 'start',
+		errors: [],
+		stuck: [],
+		presses: 0,
+		wrongScans: 0,
+		steps: [],
+		scenes: {},
+		ended: false,
+		wallS: 0,
+		diag: [],
+		census: {},
+	};
+	const t0 = performance.now();
+	const fail = (msg) => {
+		result.errors.push(msg);
+	};
+
+	// ── Aim and press ───────────────────────────────────────────────────
+	const local = new THREE.Vector3();
+	const from = new THREE.Vector3(hand === 'left' ? -0.2 : 0.2, 1.0, -0.3);
+	// Scanning from the same arm at 1.0 m: the ray to a cell straight ahead
+	// crosses the caption, which no longer stops a scan (src/core UI-63).
+	const scanFrom = from;
+	const up = new THREE.Vector3(0, 1, 0);
+	const m = new THREE.Matrix4();
+	const quat = new THREE.Quaternion();
+
+	function device() {
+		return window.xrdevice && window.xrdevice.controllers[hand];
+	}
+	function pointer() {
+		return (
+			interactions.pointers.find((p) => {
+				const s = p.controller.userData.xrInputSource;
+				return s && s.handedness === hand;
+			}) || null
+		);
+	}
+	function aimAt(world, origin = from) {
+		const d = device();
+		local.copy(world);
+		player.updateMatrixWorld(true);
+		player.worldToLocal(local);
+		m.lookAt(origin, local, up);
+		quat.setFromRotationMatrix(m);
+		d.position.set(origin.x, origin.y, origin.z);
+		d.quaternion.set(quat.x, quat.y, quat.z, quat.w);
+	}
+
+	/**
+	 * Aims at `getPoint()` every frame until `hovered()` holds, then a
+	 * trigger press (down, 3 frames or `holdMs`, up).
+	 */
+	async function press(getPoint, hovered, { holdMs = 0, label = '', origin = from, release = true } = {}) {
+		const d = device();
+		if (!d) return { ok: false, why: 'no emulated controller' };
+		let on = false;
+		for (let i = 0; i < HOVER_FRAMES; i++) {
+			const p = getPoint();
+			if (!p) return { ok: false, why: `${label}: no point` };
+			aimAt(p, origin);
+			await frames(1);
+			if (hovered()) {
+				on = true;
+				break;
+			}
+		}
+		if (!on) {
+			const p = pointer();
+			const c = world1.candidate;
+			const pt = getPoint();
+			result.diag.push({
+				label,
+				hover: p && p.hover ? p.hover.id : null,
+				panel: p && p.hoverPanel ? p.hoverPanel.panel.mesh.name : null,
+				hitDist: p ? round1(p.hitDist) : null,
+				candidate: c ? { kind: c.kind, dist: round1(c.dist) } : null,
+				point: pt ? pt.toArray().map(round1) : null,
+			});
+			return { ok: false, why: `${label}: never hovered` };
+		}
+		d.updateButtonValue('trigger', 1);
+		if (holdMs) {
+			const s = performance.now();
+			while (performance.now() - s < holdMs) {
+				const p = getPoint();
+				if (p) aimAt(p, origin);
+				await frames(1);
+			}
+		} else await frames(3);
+		if (!release) {
+			result.presses++;
+			return { ok: true, held: true };
+		}
+		const p = getPoint();
+		if (p) aimAt(p, origin);
+		d.updateButtonValue('trigger', 0);
+		await frames(4);
+		result.presses++;
+		return { ok: true };
+	}
+
+	function targetById(id) {
+		return interactions.targets.find((t) => t.id === id) || null;
+	}
+	function targetPoint(t) {
+		return t.mesh.localToWorld(new THREE.Vector3(t.rect.x, t.rect.y, 0));
+	}
+	function pressTarget(id, opts = {}) {
+		const t = targetById(id);
+		if (!t) return Promise.resolve({ ok: false, why: `${id}: no target` });
+		return press(
+			() => targetPoint(t),
+			() => {
+				const p = pointer();
+				return !!p && p.hover === t && interactions._usableNow(t);
+			},
+			{ ...opts, label: id },
+		);
+	}
+	function pressButton(kind, id) {
+		const h = kind === 'calm' ? stage.calmPanel : kind === 'menu' ? stage.menuPanel : stage.handles[kind];
+		return press(
+			() => stage.targetPoint(id),
+			() => {
+				const p = pointer();
+				return !!p && p.hoverPanel === h && p.hoverPanelId === id && !h.panel.disabled;
+			},
+			{ label: `${kind}:${id}` },
+		);
+	}
+
+	const org = new THREE.Vector3();
+	const dirv = new THREE.Vector3();
+	const DEG = Math.PI / 180;
+	const onScan = (p) => !!p && !!p.scan && p.scan.id === 'scan';
+	/**
+	 * A cell of `kind` that the aim cone offers from the raised controller:
+	 * the cell the lesson's hint would ring first, else the cells of the
+	 * kind one by one, nearest to straight ahead first (as a student turns
+	 * to look for one).
+	 */
+	function findScannable(kind) {
+		player.updateMatrixWorld(true);
+		player.localToWorld(org.copy(scanFrom));
+		const offered = (c) => {
+			world1.positionOf(c, dirv);
+			const dist = dirv.distanceTo(org);
+			if (dist < 0.8 || dist > 9.5) return null;
+			dirv.sub(org).normalize();
+			const got = world1.scanCandidate(org, dirv);
+			return got && got.kind === kind && got.group === c.group && got.index === c.index ? got : null;
+		};
+		const first = kind === 'white' && q.white !== 'any' ? world1.findCell(kind, ['neutrophil', 'monocyte']) : world1.findCell(kind);
+		if (first && offered(first)) return first;
+		const list = [];
+		for (const g of world1.pop.groups) {
+			if (g.kind !== kind) continue;
+			for (let i = 0; i < g.count && list.length < 400; i++) {
+				const c = { group: g, index: i, kind, level: g.level };
+				world1.positionOf(c, dirv);
+				list.push({ c, yaw: Math.abs(Math.atan2(dirv.x, -dirv.z)) });
+			}
+		}
+		// White cells: an "eater" (neutrophil, monocyte) first, so that the
+		// DEEPEN step S1-05 is played too (white=any: the nearest of all).
+		const eater = (c) => (kind === 'white' && q.white !== 'any' && !['neutrophil', 'monocyte'].includes(c.level) ? 1000 : 0);
+		list.sort((x, y) => x.yaw + eater(x.c) - (y.yaw + eater(y.c)));
+		for (const { c } of list) if (offered(c)) return c;
+		return null;
+	}
+
+	/** Where the cells of `kind` are (diagnosis of a scan that cannot start). */
+	function census(kind) {
+		const out = { groups: 0, count: 0, near: [] };
+		for (const g of world1.pop.groups) {
+			if (g.kind !== kind) continue;
+			out.groups++;
+			out.count += g.count;
+			for (let i = 0; i < g.count; i++) {
+				const v = world1.positionOf({ group: g, index: i }, new THREE.Vector3());
+				const dy = v.y - 1.2;
+				out.near.push({
+					level: g.level,
+					pos: v.toArray().map(round1),
+					dist: round1(Math.hypot(v.x, dy, v.z)),
+					yaw: round1(Math.atan2(v.x, -v.z) / DEG),
+					elev: round1(Math.atan2(dy, Math.hypot(v.x, v.z)) / DEG),
+				});
+			}
+		}
+		const probe = world1.findCell(kind);
+		out.findCell = probe ? round1(probe.dist) : null;
+		return out;
+	}
+
+	/** Scans one cell of `kind`: aim at it, press when the cone offers it. */
+	const cellPos = new THREE.Vector3();
+	async function scan(kind) {
+		const cell = findScannable(kind);
+		if (!cell) {
+			if (!result.census[kind]) result.census[kind] = census(kind);
+			return { ok: false, wait: true, why: `scan ${kind}: no cell in reach` };
+		}
+		return press(
+			() => world1.positionOf(cell, cellPos),
+			() => {
+				const p = pointer();
+				const c = world1.candidate;
+				return onScan(p) && !!c && c.kind === kind;
+			},
+			{ label: `scan:${kind}`, origin: scanFrom },
+		);
+	}
+
+	// ── Session ─────────────────────────────────────────────────────────
+	async function enterXR() {
+		const start = performance.now();
+		let button = null;
+		while (performance.now() - start < XR_ENTER_MS) {
+			button = document.getElementById('VRButton');
+			if (button && button.dataset.state === 'enter') break;
+			await sleep(50);
+		}
+		if (!button || button.dataset.state !== 'enter') throw new Error('session button not ready');
+		button.click();
+		while (!renderer.xr.isPresenting && performance.now() - start < XR_ENTER_MS) await sleep(50);
+		if (!renderer.xr.isPresenting) throw new Error('session did not start');
+		// Controllers tracked, the seat placed, the veil open.
+		while (performance.now() - start < XR_ENTER_MS * 2) {
+			await frames(2);
+			const pl = getPlacement();
+			if (pointer() && pointer().active && pl.placed && pl.phase === 'idle' && veilAmount() === 0) return;
+		}
+		throw new Error('controllers / placement not ready');
+	}
+
+	async function launch() {
+		const l = globals.launch;
+		const b = l.panel.buttons.find((x) => x.id === 'start');
+		const pt = () => {
+			const u = (b.x + b.w / 2) / l.panel.canvasW;
+			const v = 1 - (b.y + b.h / 2) / l.panel.canvasH;
+			const { width, height } = l.panel.mesh.geometry.parameters;
+			return l.panel.mesh.localToWorld(new THREE.Vector3((u - 0.5) * width, (v - 0.5) * height, 0));
+		};
+		const r = await press(
+			pt,
+			() => {
+				const p = pointer();
+				return !!p && p.hoverPanelId === 'start';
+			},
+			{ label: 'launch' },
+		);
+		if (!r.ok || !l.isLaunched()) throw new Error(`launch press failed: ${r.why || 'not launched'}`);
+		for (let i = 0; i < 600 && !engine.current; i++) await frames(1);
+		if (!engine.current) throw new Error('the lesson did not start after the launch');
+	}
+
+	// ── One decision ────────────────────────────────────────────────────
+	function snapshot() {
+		const cur = engine.current;
+		const shown = stage.shown;
+		return [
+			cur ? cur.step : '-',
+			cur ? cur.record.pages : 0,
+			cur ? cur.record.actions : 0,
+			shown ? shown.kind : '-',
+			getSessionState().mode,
+			engine.records.length,
+		].join('|');
+	}
+	let lastContent = null;
+	function changed(before) {
+		const shown = stage.shown;
+		const c = shown ? shown.content : null;
+		if (c !== lastContent) {
+			lastContent = c;
+			return true;
+		}
+		return snapshot() !== before;
+	}
+
+	/** Returns a promise of a press result, or null to wait. */
+	function decide() {
+		const cur = engine.current;
+		const s = getSessionState();
+		if (s.mode === 'calm') {
+			if (stage.calmPanel.mesh.visible && buttonsOf(stage, 'calm').includes('calm-continue')) return pressButton('calm', 'calm-continue');
+			return null;
+		}
+		if (s.mode !== 'running') return null;
+		if (!cur || isWorldFadeRunning()) return null;
+		const step = cur.step;
+		const shown = stage.shown;
+		const ids = shown ? buttonsOf(stage, shown.kind) : [];
+		if (shown && stage.handles[shown.kind].panel.disabled) return null;
+		for (const k of ['next', 'save', 'fit-go-on']) if (ids.includes(k)) return pressButton(shown.kind, k);
+		if (step === 'S0-01' && shown && shown.content.testLine) {
+			const n = /\d+/.exec(shown.content.testLine);
+			if (n && ids.includes(`fit-${n[0]}`)) return pressButton(shown.kind, `fit-${n[0]}`);
+		}
+		if (step === 'S0-02') {
+			const id = hand === 'left' ? 'hand-left' : 'hand-right';
+			if (ids.includes(id)) return pressButton(shown.kind, id);
+		}
+		if (step === 'S1-05') {
+			const want = lesson.log.data.scannedWhite === 'monocyte' ? 'nuc-2' : 'nuc-1';
+			if (ids.includes(want)) return pressButton(shown.kind, want);
+		}
+		for (const id of CHOICE[step] || []) if (ids.includes(id)) return pressButton(shown.kind, id);
+		if (step === 'S0-03' && !s.calm) return pressTarget('calm');
+		const w = WORLD[step];
+		if (!w) return null;
+		if (w.scan) return scan(w.scan);
+		const t = targetById(w.target);
+		if (!t || !t.mesh.visible || !interactions._usableNow(t)) return null;
+		let parentsVisible = true;
+		for (let o = t.mesh; o; o = o.parent) if (!o.visible) parentsVisible = false;
+		if (!parentsVisible) return null;
+		return pressTarget(w.target, { holdMs: w.holdMs || 0 });
+	}
+
+	async function skipStep(why) {
+		const cur = engine.current;
+		result.stuck.push({ step: cur ? cur.step : null, why });
+		await pressTarget('skip');
+		await sleep(800);
+		await pressTarget('skip');
+		await frames(10);
+	}
+
+	async function play() {
+		const deadline = performance.now() + limitS * 1000;
+		let tries = 0;
+		let lastSnap = '';
+		const waited = (result.scanWaitS = {});
+		while (!lesson.ended && performance.now() < deadline) {
+			const cur = engine.current;
+			if (holdStop && stopAt && cur && cur.step === stopAt && WORLD[stopAt] && WORLD[stopAt].holdMs && stage.shown && !isWorldFadeRunning()) {
+				const w = WORLD[stopAt];
+				const t = targetById(w.target);
+				if (!t || !t.mesh.visible || !interactions._usableNow(t)) {
+					await frames(3);
+					continue;
+				}
+				const r = await pressTarget(w.target, { holdMs: 1500, release: false });
+				if (r.held) {
+					await sleep(1500);
+					result.phase = `stopped at ${stopAt} while holding`;
+					return;
+				}
+				await frames(3);
+				continue;
+			}
+			if (stopAt && cur && cur.step === stopAt && stage.shown && cur.record.pages >= stopPage && !isWorldFadeRunning()) {
+				await sleep(1500);
+				result.phase = `stopped at ${stopAt}`;
+				return;
+			}
+			const before = snapshot();
+			changed(before);
+			// `skips=<id>:<id>`: those steps are left by "Skip step" (two
+			// presses on the bar), to play the skip paths.
+			if (cur && skips.has(cur.step) && !skipped.has(cur.step) && stage.shown && !isWorldFadeRunning() && getSessionState().mode === 'running') {
+				skipped.add(cur.step);
+				await pressTarget('skip');
+				await sleep(800);
+				await pressTarget('skip');
+				await frames(10);
+				continue;
+			}
+			const job = decide();
+			if (!job) {
+				await frames(3);
+				continue;
+			}
+			const r = await job;
+			if (!r.ok && r.wait) {
+				// No cell of the kind in reach: wait as a student would.
+				const step = engine.current ? engine.current.step : '-';
+				waited[step] = (waited[step] || 0) + 0.5;
+				await sleep(500);
+				if (waited[step] < SCAN_WAIT_S) continue;
+				tries = MAX_TRIES;
+			} else if (!r.ok) {
+				if (/scan/.test(r.why || '')) result.wrongScans++;
+				tries++;
+			} else {
+				// Wait for the lesson to answer the press.
+				const s = performance.now();
+				let moved = false;
+				while (performance.now() - s < PROGRESS_MS) {
+					await frames(2);
+					if (changed(before)) {
+						moved = true;
+						break;
+					}
+				}
+				if (!moved) {
+					// A scan of another kind or a locked dial: same page.
+					if (before === lastSnap) tries++;
+					else tries = 1;
+				} else tries = 0;
+			}
+			lastSnap = before;
+			if (tries >= MAX_TRIES) {
+				tries = 0;
+				await skipStep(r.ok ? 'no progress after 3 presses' : r.why);
+			}
+		}
+		if (!lesson.ended) fail(`the lesson did not end within ${limitS} s (step ${engine.current ? engine.current.step : '-'})`);
+	}
+
+	function summarise() {
+		const recs = engine.records;
+		const scenes = {};
+		for (const r of recs) {
+			result.steps.push({
+				id: r.id,
+				status: r.status,
+				active: r.active,
+				modelS: r.modelS,
+				target: r.target,
+				ratio: r.target && r.modelS !== undefined ? Math.round((r.modelS / r.target) * 100) / 100 : null,
+				pages: r.pages,
+				chars: r.chars,
+				presses: r.presses,
+				actions: r.actions,
+				hints: r.hints,
+				noAction: r.noAction,
+			});
+			if (r.status === 'not offered') continue;
+			const sc = (scenes[r.scene] = scenes[r.scene] || { active: 0, modelS: 0, target: 0, steps: 0 });
+			sc.active = round1(sc.active + r.active);
+			sc.modelS = round1(sc.modelS + (r.modelS || 0));
+			sc.target += r.target || 0;
+			sc.steps++;
+			if (r.noAction) fail(`${r.id}: completed without an action (noAction)`);
+			if (r.status === 'failed') fail(`${r.id}: failed`);
+			if (skips.has(r.id) && r.status !== 'skipped') fail(`${r.id}: asked to skip, ended ${r.status}`);
+		}
+		const budget = { 0: lesson.scenes[0].budget, 1: lesson.scenes[1].budget };
+		for (const k of Object.keys(scenes)) scenes[k].budget = budget[k];
+		result.scenes = scenes;
+		for (const st of result.stuck) fail(`${st.step}: the driver could not complete it (${st.why}); skipped`);
+		result.ended = lesson.ended;
+		result.engine = engine.state();
+		result.log = { code: lesson.log.data.code, fit: lesson.log.data.fit, hand: lesson.log.data.hand, predictions: lesson.log.data.predictions };
+		result.wallS = round1((performance.now() - t0) / 1000);
+		result.ok = result.errors.length === 0 && (lesson.ended || !!stopAt);
+		console.log(`[PLAY] ${JSON.stringify({ ok: result.ok, errors: result.errors, scenes: result.scenes, steps: result.steps.map((x) => `${x.id} ${x.status} a${x.active} m${x.modelS}/${x.target}`) })}`);
+	}
+
+	const ready = (async () => {
+		try {
+			result.phase = 'enter-xr';
+			await enterXR();
+			result.phase = 'launch';
+			await launch();
+			result.phase = 'play';
+			await play();
+			if (result.phase === 'play') result.phase = lesson.ended ? 'ended' : 'timeout';
+		} catch (err) {
+			fail(`${result.phase}: ${err && err.message ? err.message : err}`);
+		}
+		summarise();
+		return result.ok;
+	})();
+
+	return { ready, report: () => result };
+}

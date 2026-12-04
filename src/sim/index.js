@@ -1,0 +1,69 @@
+/**
+ * @file Public face of the flow model (owner: hemodynamics-sim-engineer).
+ *
+ * Kinematic blood flow after docs/research/S1-kinematic-flow-model.md:
+ * a prescribed parabola, one travel scalar G, cells on fixed lanes moved
+ * by a vertex chunk. What other owners use:
+ *
+ *   src/bio      createFlowPopulation, buildFlowGeometry, applyFlowMotion,
+ *                createFlowMesh, flowUniforms (contract: population.js)
+ *   src/scenes   createFlowClock, updateFlowUniforms, configureFlow,
+ *                population.labels (N, magnification) and clockLabels(K);
+ *                createScene1Flow(...).assist = the white-cell search
+ *                assist of S1-04 (white-assist.js, S1 D.5)
+ *   src/ui       the STRIP_* constants of params.js (strip-fit audit)
+ *   src/dev      the audits (audits.js) and cellAt for picking and checks
+ */
+export * from './params.js';
+export {
+	FLOW_DIR,
+	arteryToSeat,
+	createFlowClock,
+	hullHeight,
+	laneTravel,
+	localShear,
+	profileSpeed,
+	smooth01,
+} from './flow.js';
+export {
+	FLOW_VERTEX_MAIN,
+	FLOW_VERTEX_PARS,
+	applyFlowMotion,
+	buildFlowGeometry,
+	cellAt,
+	clockLabels,
+	configureFlow,
+	createCellRecord,
+	createFlowMesh,
+	createFlowPopulation,
+	flowUniforms,
+	laneChecksum,
+	updateFlowUniforms,
+} from './population.js';
+export {
+	KIND,
+	bandArea,
+	buildLanes,
+	kindDensity,
+	laneCounts,
+	thinningN,
+	twoFigures,
+} from './lanes.js';
+export {
+	auditCockpitUnderHull,
+	auditFlowAngularSpeed,
+	auditFlowSteady,
+	auditHeadKeepout,
+	auditPopulation,
+	auditWhiteAssist,
+} from './audits.js';
+export {
+	UI_MARGIN_DEG,
+	UI_R_FULL,
+	UI_R_HIDDEN,
+	uiConeFromZones,
+	uiKeepoutScale,
+} from './ui-keepout.js';
+export { cellIdentity, hash32, unit } from './hash.js';
+export { createScene1Flow } from './scene1-flow.js';
+export { createWhiteAssist, viewClass } from './white-assist.js';

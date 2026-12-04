@@ -1,0 +1,172 @@
+# DECISIONS (append-only ADR log)
+
+Rules: never edit or delete an entry. To change a decision, append a new one that says `Supersedes D-xxx`.
+Only the owner makes decisions; agents record them here (main session only) and cite the ID in task files and commits.
+Entry format: ID + title, Date, Decision, Why, Consequences. Keep each entry under ~10 lines.
+D-001..D-004 were made by the owner in `AGENTS.md` and `MASTER_PROMPT.md` before Phase 0 and are recorded here from those files.
+
+## D-001 Work on the local `dev` branch; the owner merges releases
+
+Date: 2026-12-03
+Decision: All work happens on the local `dev` branch in small commits. `main` is never committed to or pushed by an agent.
+A release is a `release/*` branch that the OWNER merges into `main`. Any `git push` needs the owner's OK.
+Why: `main` will auto-deploy to GitHub Pages, so any commit there goes live to students. Sessions end without warning, so small
+commits on `dev` are the only reliable save point.
+Consequences: `.claude/hooks/guard-main.sh` blocks commits on and pushes to `main`. The repository was created with `dev` as its
+first branch; `main` does not exist until the owner creates it with the first release. Until the owner asks for a push, the only
+copy of the work is this folder.
+
+## D-002 The realism bar
+
+Date: 2026-12-03
+Decision: A view counts as realistic only when all three hold: (1) scientifically true - shapes, size ratios, count ratios,
+positions and behaviours match `docs/content/FACTS.md`, every claim sourced and signed off by `biomedical-content-expert`,
+deliberate exaggerations labelled on screen, scale and time scaling always displayed; (2) looks like the real thing next to the
+reference images in `docs/art/ART_BIBLE.md`; (3) runs within `docs/agent/PERF_BUDGET.md` on a Quest 3S (90 fps goal, 72 floor)
+and is comfortable for a seated 13-15-year-old for the whole VR part.
+Why: A beautiful view that teaches something false fails; a correct view that drops frames fails.
+Consequences: If realism and frame rate conflict: keep the science, keep the frame rate, simplify the look, and tell the owner
+what was traded. Every deliverable is reviewed against the three points. `biomedical-content-expert` holds a veto on science.
+
+## D-003 Language rule
+
+Date: 2026-12-03
+Decision: Every student-facing string (app text, narration, worksheet) is Mongolian Cyrillic, uses terms from
+`docs/content/GLOSSARY.md`, comes from `docs/content/SCRIPT.md`, and contains no emoji. Everything else - code, comments, docs,
+agent files, commit messages - is English. Agents reply to the owner in the language the owner writes in.
+Why: Students read Mongolian; agents work most reliably from English instructions; emoji rendered as empty boxes on the Quest
+(VR BioLab DC-016).
+Consequences: The audit assertion `no-emoji-in-strings` checks `src/lesson/strings.js`. Unlike VR BioLab there are no mandatory
+`MN:` lines or `.mn.md` mirrors of agent documents; a Mongolian version of an owner-facing document (as `docs/CONCEPT.mn.md`)
+is written when the owner asks for it.
+
+## D-004 Scope gate
+
+Date: 2026-12-03
+Decision: Research, docs, tooling and agent work may be done autonomously. Implementing anything in `src/` beyond the Phase 0
+shell requires the owner's choice (a decision `D-xxx`) or an approved phase in `docs/agent/PLAN.md`. Agents stop at every GATE
+in `MASTER_PROMPT.md`, present in about 10 lines and wait.
+Why: The owner steers what students will see; quota should go to the work the owner values most.
+Consequences: Nothing of the lesson (artery, cells, steps) is built before Gate 1 approves facts, script, art direction and
+budget. Allowed in `src/` before that: the shell and dev-only helpers that are inert without URL parameters.
+
+## D-005 GitHub repository
+
+Date: 2026-12-03
+Decision: The lesson's repository is `https://github.com/SHgge/vrt1` (created by the owner; public; account `SHgge`). It is
+the `origin` remote of this working copy.
+Why: Owner's answer to BACKLOG Q-03 at GATE 0 ("repo created").
+Consequences: The repository is public: everything pushed (code, docs, commit author e-mail) is readable by anyone. The owner
+created it WITH an initial commit, so `origin/main` already exists (85c90c6, only `README.md`) and shares no history with
+`dev`; the first release therefore cannot be "create main from release/0-shell" - see `docs/agent/DELIVERY.md` step 6. Pages
+is already switched on (source not yet checked). A push still needs the owner's OK each time until the owner says otherwise
+(D-001). The Pages sub-path will be `/vrt1/`.
+
+## D-006 GATE 0 passed: Phase 1 approved
+
+Date: 2026-12-03
+Decision: The owner approved Phase 1 ("phase 1 ehlvvl"): research tracks R1-R7, then the content lock (FACTS, GLOSSARY,
+SCRIPT, art bible, performance budget, UI rules, scene timing, sound list, simulation design note), then review and GATE 1,
+as planned in `docs/agent/PLAN.md`.
+Why: GATE 0 of `MASTER_PROMPT.md`; the Phase 0 shell passed its independent review (PASS-WITH-DEVICE-CHECK).
+Consequences: Phase 1 produces documents only; nothing in `src/` changes before GATE 1 (D-004). The approval does not answer
+questions Q-01, Q-02, Q-04..Q-07 of `docs/agent/BACKLOG.md`: Phase 1 works with their recommended defaults (design for one
+headset per student with a short route for station rotation; narrative kept; a teacher and a physician review before GATE 1
+closes) and asks the owner one at a time. Device checks DC-001..DC-013 stay pending and unverified.
+
+## D-007 Audience and date: grades 8-9, taught in January 2027
+
+Date: 2026-12-03
+Decision: The lesson is for grade 8 to grade 9 students and will be taught in January 2027 (owner's answer to BACKLOG Q-02:
+"8-aas 9-r angid, 1 sard zaana"). The exact day is not fixed yet.
+Why: Owner's answer during Phase 1.
+Consequences: Content must be readable by a grade 8 student and still serve grade 9 outcomes (R6 covers both grades). From
+2026-12-03 there are about 4 to 8 weeks to the class, and the pilot must happen at least one week before it
+(`docs/CONCEPT.md`, `docs/agent/DELIVERY.md`). The schedule is tight: Phase 1 is kept short (research batches, then the
+content lock), the owner's device checks and gate answers are on the critical path, and if time runs out the scope is cut by
+scene (the short route), never by lowering scientific accuracy or frame rate (D-002). The main session proposes dated
+milestones once the exact day is known.
+
+## D-008 Purpose: a competition entry; agents take defaults instead of asking
+
+Date: 2026-12-03
+Decision: The lesson is being built to enter a competition (owner: "we just need to build it, we are going to enter a
+competition"). The exact class day does not matter to the owner and is not asked again. Agents do not ask the owner planning
+or scheduling questions, or any question that does not block the work: they take the recommended default, record it, and
+continue.
+Why: Owner's answer when asked for the exact day in January (after D-007).
+Consequences: Open questions Q-01, Q-04, Q-05, Q-06, Q-07 are closed with their recommended defaults (BACKLOG) unless the
+owner says otherwise. The owner is still asked for: every `git push`, anything touching `main`, discarding work, and the gates
+of `MASTER_PROMPT.md` (GATE 1 next) - those are the owner's own rules. Unknown and not chased: the competition's deadline and
+judging criteria; if the owner mentions them, record them here. Main-session reading (not stated by the owner): a convincing,
+polished, scientifically correct demo matters more than classroom logistics, so within Phase 1 research R5 (comparable
+products) gains weight and R7 (classroom delivery) loses some. D-002 (realism bar) is unchanged.
+
+## D-009 Design defaults from the research are taken without asking; the owner approves them at GATE 1
+
+Date: 2026-12-03
+By: main session under D-008 (not an owner statement).
+Decision: Every "decision needed from the owner" that a fact-checked research report raises is closed with its recommended
+option and listed in `docs/agent/BACKLOG.md` (Q-08 onward) with what finally settles it (GATE 1, a device check, the pilot).
+Wave B documents (FACTS, SCRIPT, art bible, UI rules, budget) are written against these defaults.
+Why: D-008 forbids non-blocking questions; Wave B cannot be written without a choice for each item.
+Consequences: None of these is an owner decision yet. GATE 1 presents the list; anything the owner changes there is a
+change request against the Wave B documents. Provisional values that only a headset can settle (slow-motion factor near the
+seat, density headroom, legibility) are marked provisional in the documents and queued in `docs/agent/DEVICE_CHECKS.md`.
+
+## D-010 Comfort rules of AGENTS.md follow the fact-checked research (fade only, no vignette, calm view, no remote teacher control)
+
+Date: 2026-12-03
+By: main session under D-008 / D-009 (not an owner statement; presented at GATE 1).
+Decision: The "Comfort and classroom rules" of `AGENTS.md` were reworded to agree with `docs/agent/UI_RULES.md` (from R4,
+fact-checked): scale and scene changes are world fades only (the old text allowed "a scale transition", which reads as a
+visible zoom); moving cells are slow and sparse in front of a stationary wall instead of "fast content in the periphery";
+no comfort vignette; "Calm view" joins the always-present controls; remote teacher control is not promised (there is no
+server): link presets, spoken commands and a long-press teacher page replace it. The lesson length in "What this is" is 40
+minutes (ministry order A/491, R6), at most 30 in the headset; the curriculum objective is grade 9.
+Why: R4 found the still cockpit AND the still wall both matter, found no support for peripheral fast motion, and R7 / the
+scene list showed remote control needs a server the project does not have. Agents read AGENTS.md first, so a stale rule
+there would be built.
+Consequences: `docs/CONCEPT.md` and `docs/CONCEPT.mn.md` (scene 0 wording, "teacher can skip remotely", the vignette line)
+are brought in line in T-004 step 10. The agent files for the simulation, interaction, QA and biomedical roles were
+already updated (a140c24, 2feda4d). If the owner rejects any of this at GATE 1, UI_RULES and AGENTS.md change together.
+
+
+## D-011 Phase 1 closing defaults: measured headset density, calm states, monitor, strip, jury demo length
+
+Date: 2026-12-03
+By: main session under D-008 / D-009 (not an owner statement; presented at GATE 1).
+Decision: The last cross-document conflicts of Phase 1 were settled by these defaults, written into the owning documents:
+(1) the design eye stands 1.20 m above the wall (UI_RULES UI-17), the worked wall of Scenes 2-3 4.2-6.1 m away; S1,
+ART_BIBLE and SCENES follow. (2) Every pixel figure uses the headset's measured 15.2 px per degree horizontally and 13.3
+vertically (PERF_BUDGET G.0, DC-014), not R3's 18.3; UI_RULES raised the smallest text to 1.2 degrees, the ray to 4 mm and
+set a line width of at least 0.15 degree; body text stays 1.6 degrees with no margin until DC-UI-01 decides (fallback body
+1.8 or framebuffer scale 1.1). (3) Instruments carry no words; the "heartbeat at real speed" statement is a strip note.
+(4) Calm states (calm view, pauses, menu, teacher page, system panels) silence the heartbeat and draw the monitor PAUSED
+(pause mark, never a flat line); the diagram version S3-91 is not a calm state (heartbeat on, monitor LIVE). The monitor's
+moving reading is called the "needle". (5) The calm panel may hold 4 lines and, during Scene 3, two buttons. (6) Label
+strip 1,280 x 128 with mipmaps; row 1 fits 36 of 36 at worst-case values, enforced by a build-time `audit:strip-fit`.
+(7) The jury demo is about 6 minutes and includes the S3-01 warning; a 5-minute form (`route=demo5`) drops Scene 4.
+(8) Performance: P50 stays the guaranteed tier; P100 is the design target, confirmed if DC-020 stage A7 holds validly
+(PERF_BUDGET G.0a); the true-density step S1-07 uses its picture form until then.
+Update 2026-12-03 17:18 (DC-020 on the headset, PERF_BUDGET G.0b): A7 held validly, so P100 is the default tier
+(P50 first fallback, P25 floor; N about 310 / 520); S1-07 shows the full true-density shell at P100 and P50 and the
+picture form at P25; the reduced shell is withdrawn (gaps at a 0.15 m head offset fail F-148); the picture's foot prints
+drawn size over real size (about 8,800x).
+Why: each pair of documents disagreed and D-008 asks for defaults, not questions; each default follows the measured or
+fact-checked source (headset reports, FACTS, R4).
+Consequences: SCRIPT, GLOSSARY, FACTS, ART_BIBLE, S1 and PERF_BUDGET were updated by their owners in T-004 step 10. If
+the owner rejects one at GATE 1, the named owning document changes first and the others follow.
+
+## D-012 GATE 1 passed: Phase 1 approved, Phase 2 (vertical slice) opened
+
+Date: 2026-12-03 (owner's reply after the GATE 1 presentation: "urgeljilj baina uu zogsson uu / continue").
+By: owner. The main session read "continue" as approval of GATE 1 as presented in `docs/agent/GATE1.md`, and said so
+in its reply; the owner may still change any item.
+Decision: facts, script, art direction and budget are approved; the defaults D-009, D-010 and D-011 stand; FACTS
+overrides the MASTER_PROMPT Phase 2 wording (no cell-free band, no rolling on a wall without a deposit, mild near-wall
+platelet excess, steady flow near the seat, heartbeat on the monitor). Not decided by the owner, so the defaults hold:
+agent review of the Mongolian text until a teacher and a physician are named (a teacher read before the pilot remains
+recommended); jury demo 6 minutes (`demo5` kept); no push of `dev` (each push still needs its own OK).
+Consequences: D-004's limit ends; Phase 2 builds Scene 0 + Scene 1 in `src/` (task T-005) to the approved documents,
+then GATE 2 on the headset.

@@ -1,0 +1,88 @@
+/**
+ * @file The budget numbers, one module (owner: quest-render-engineer).
+ *
+ * A MIRROR of the machine block of docs/agent/PERF_BUDGET.md part D.5
+ * (between the `perf-budget:begin` / `perf-budget:end` markers). Change
+ * both together: `bash tools/perf.sh` compares this module with the block
+ * key by key and fails on any difference (check `budget-module-mirrors-D.5`).
+ *
+ * Units: per frame (both eye passes added; PERF_BUDGET part A), MiB =
+ * 1,048,576 bytes, bytes for the bundle sizes.
+ *
+ * Nothing here is read per frame in a way that allocates: every object is
+ * frozen at load.
+ */
+
+/** Measured pixels per degree straight ahead at framebuffer scale 1.0
+ *  (PERF_BUDGET part C note 1; M1). Scale s multiplies both by s. */
+export const EYE_PX_PER_DEG_H = 15.2;
+export const EYE_PX_PER_DEG_V = 13.3;
+
+/** One state row of D.5. */
+function state(t50, t100, draws, programs, textureMib, geometryMib, cpu) {
+	return Object.freeze({
+		triangles_p50: t50,
+		triangles_p100: t100,
+		draws,
+		programs,
+		texture_mib: textureMib,
+		geometry_mib: geometryMib,
+		cpu_instances: cpu,
+	});
+}
+
+/**
+ * The D.5 block, key for key (same names, same values). `state` holds the
+ * per-state rows; `tier_ceiling_triangles` the three tier ceilings.
+ */
+export const BUDGET = Object.freeze({
+	unit: 'per_frame',
+	eye_px_per_deg_h: EYE_PX_PER_DEG_H,
+	eye_px_per_deg_v: EYE_PX_PER_DEG_V,
+	default_tier: 'p100',
+	tier_ceiling_triangles: Object.freeze({
+		p100: 600000,
+		p50: 430000,
+		p25: 300000,
+	}),
+	draws_target: 100,
+	draws_hard: 140,
+	state: Object.freeze({
+		S0: state(120000, 120000, 74, 10, 44, 4, 0),
+		'S1-work': state(361000, 587000, 96, 22, 24, 4, 50),
+		'S1-density': state(424000, 424000, 76, 22, 24, 4, 0),
+		'S1-density-still': state(361000, 587000, 96, 22, 24, 4, 0),
+		'S1-calm': state(130000, 130000, 72, 22, 24, 4, 0),
+		'S2-flow': state(327000, 465000, 104, 28, 28, 6, 100),
+		'S2-cut': state(421000, 559000, 104, 28, 28, 6, 100),
+		'S2-lapse': state(283000, 283000, 104, 28, 28, 6, 100),
+		'S3-pre': state(323000, 461000, 94, 28, 28, 6, 300),
+		'S3-replay': state(310000, 398000, 94, 28, 28, 6, 300),
+		S4: state(178000, 178000, 84, 14, 28, 4, 0),
+		S5: state(100000, 100000, 72, 10, 20, 4, 0),
+	}),
+	programs_total: 40,
+	texture_mib_resident: 96,
+	geometry_mib_resident: 16,
+	texture_uploads_per_frame: 0,
+	texture_uploads_event_per_frame: 1,
+	texture_upload_bytes_max: 2097152,
+	texture_upload_events_per_s: 1,
+	network_fetches_in_session: 0,
+	fullscreen_passes: 0,
+	blended_fullview_layers: 1,
+	heap_growth_kb_per_min: 100,
+	platelets_per_red: 0.05,
+	audio_nodes: 88,
+	audio_panner_nodes: 2,
+	audio_voices_sounding: 8,
+	audio_file_bytes: 0,
+	main_chunk_bytes: 1000000,
+	main_chunk_gzip_bytes: 280000,
+	student_js_bytes: 1300000,
+	student_js_gzip_bytes: 380000,
+	headset_path_bytes: 2000000,
+});
+
+/** State ids in the order of D.5 (perf presets use these names). */
+export const STATE_IDS = Object.freeze(Object.keys(BUDGET.state));

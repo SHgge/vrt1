@@ -1,0 +1,440 @@
+#!/bin/bash
+# Budget report: COUNTS against docs/agent/PERF_BUDGET.md D.5 (owner: quest-render-engineer, thresholds
+# with qa-verifier; specification PERF_BUDGET G.6). It never claims a speed: frame time, GPU time and
+# missed frames need the headset (`?fps=1`, the sweep, DEVICE_CHECKS).
+#
+# Usage:
+#   bash tools/perf.sh [--state <id> | all] [--tier p25|p50|p100] [--seconds 20] [--settle 3]
+#                      [--prod] [--json] [--save <file>] [--no-fail] [key=value ...]
+#
+#   --state     a D.5 state id (S0, S1-work, ...) or `shell` (the page as loaded; INFO for the per-state
+#               limits). `all` (default) = shell plus every state the page offers a preset for.
+#               A preset comes from the dev scene named by of=<scene>: its startDevScene result may hold
+#               `perfStates: { '<id>': async () => boolean }` (src/dev/scene-budget.js).
+#   --tier      population tier for the run (default: D.5 `default_tier`). The default tier is checked
+#               against each state's `triangles_<tier>`; another tier against `tier_ceiling_triangles`
+#               (the state rows are then INFO lines), as G.6 says.
+#   --seconds   measured seconds per state, after the settle and the in-session warm-up (default 20)
+#   --prod      also build production into .claude/state/perf-prod (dist/ is not touched) and check
+#               main_chunk_bytes, main_chunk_gzip_bytes, student_js_bytes / student_js_gzip_bytes (main
+#               chunk + its BOOT chunks), headset_path_bytes, lazy chunks reachable on the student path
+#               that are not boot chunks (0) and copies of three.js in the main chunk (1). The chunk graph
+#               comes from webpack's stats (.shots/perf-prod-stats.json): the student path is every chunk
+#               reachable from the entry without entering an `emulator*` or `dev*` chunk (PERF_BUDGET E.1).
+#   --json      print only the JSON
+#   --save      also copy the JSON there
+#   --no-fail   print and exit 0
+#   key=value   extra URL parameters for the page, e.g. of=cells (the dev scene to measure)
+#
+# The page is loaded in emulated XR: ?shot=1&xr=1&dev=budget&state=..&secs=..[&tier=..][&key=value]
+# (src/dev/scene-budget.js prints one `[PERF] <json>` line), one Chrome per state, through
+# tools/cdp-shot.js, under the same lock as tools/shot.sh.
+#
+# Output: one line per check: PASS|FAIL|INFO|SKIP <state> <metric> <value> [<= <limit>] [- note]
+#         last line: PERF GREEN|RED (<n> fail) - counts only; frame time is NOT measured here
+#         JSON: .shots/perf.json; per state .shots/perf-<state>.json and .log; screenshot .shots/perf-<state>.png
+# Exit:   0 green (or --no-fail) | 1 red | 2 usage | 3 the page did not reach a state / produced no [PERF]
+
+. "$(CDPATH= cd -- "$(dirname "$0")" > /dev/null 2>&1 && pwd)/env.sh" || exit 3
+[ -f "$ROOT/package.json" ] || { echo "perf.sh: repo root not found (ROOT='$ROOT')"; exit 3; }
+cd "$ROOT" || exit 3
+
+STATE="all"
+TIER=""
+SECS=20
+SETTLE=3
+PROD=0
+JSON_ONLY=0
+SAVE=""
+NO_FAIL=0
+EXTRA=""
+usage() { sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'; }
+while [ $# -gt 0 ]; do
+	case "$1" in
+		--state) STATE="$2"; [ -n "$STATE" ] || { usage; exit 2; }; shift 2 ;;
+		--tier)
+			case "$2" in p25 | p50 | p100) TIER="$2" ;; *) echo "--tier must be p25, p50 or p100"; exit 2 ;; esac
+			shift 2 ;;
+		--seconds)
+			case "$2" in '' | *[!0-9]*) echo "--seconds needs a whole number"; exit 2 ;; esac
+			SECS="$2"; shift 2 ;;
+		--settle)
+			case "$2" in '' | *[!0-9]*) echo "--settle needs a whole number"; exit 2 ;; esac
+			SETTLE="$2"; shift 2 ;;
+		--prod) PROD=1; shift ;;
+		--json) JSON_ONLY=1; shift ;;
+		--save) SAVE="$2"; [ -n "$SAVE" ] || { echo "--save needs a file"; exit 2; }; shift 2 ;;
+		--no-fail) NO_FAIL=1; shift ;;
+		-h | --help) usage; exit 0 ;;
+		*=*)
+			case "$1" in
+				*[!A-Za-z0-9._:=-]*) echo "parameter '$1' has characters outside A-Za-z0-9._:-"; exit 2 ;;
+				shot=* | xr=* | dev=* | state=* | secs=* | tier=* | settle=*) echo "'$1' is set by perf.sh itself"; exit 2 ;;
+			esac
+			EXTRA="$EXTRA&$1"; shift ;;
+		*) echo "unknown argument '$1'"; usage; exit 2 ;;
+	esac
+done
+case "$STATE" in *[!A-Za-z0-9-]*) echo "--state: letters, digits and '-' only"; exit 2 ;; esac
+
+SHOTS="$ROOT/.shots"
+LOCK="$ROOT/.claude/state/shot.lock"
+BUDGET_DOC="$ROOT/docs/agent/PERF_BUDGET.md"
+TAB="$(printf '\t')"
+mkdir -p "$SHOTS" || exit 3
+[ -x "$CHROME" ] || { echo "perf.sh: Chrome not found at $CHROME"; exit 3; }
+
+# ── Lock (shared with tools/shot.sh: one headless Chrome at a time) ──────
+HAVE_LOCK=0
+TMP_PROFILE=""
+cleanup() {
+	[ -n "$TMP_PROFILE" ] && [ -d "$TMP_PROFILE" ] && rm -rf "$TMP_PROFILE"
+	[ $HAVE_LOCK -eq 1 ] && rm -rf "$LOCK"
+}
+trap cleanup EXIT
+trap 'cleanup; exit 130' INT TERM
+acquire_lock() {
+	local waited=0 owner
+	while ! mkdir "$LOCK" 2>/dev/null; do
+		owner="$(cat "$LOCK/pid" 2>/dev/null)"
+		if [ -n "$owner" ] && ! kill -0 "$owner" 2>/dev/null; then rm -rf "$LOCK"; continue; fi
+		[ $waited -ge 300 ] && { echo "perf.sh: another capture (pid ${owner:-?}) has held the lock for 5 minutes"; return 1; }
+		sleep 2
+		waited=$((waited + 2))
+	done
+	echo $$ > "$LOCK/pid"
+	HAVE_LOCK=1
+}
+
+# run_state <id> -> writes .shots/perf-<id>.json; returns 0 if a [PERF] line came
+run_state() {
+	local id="$1" query json log png rc
+	query="shot=1&xr=1&dev=budget&state=$id&secs=$SECS&settle=$SETTLE${TIER:+&tier=$TIER}$EXTRA"
+	json="$SHOTS/perf-$id.json"
+	log="$SHOTS/perf-$id.log"
+	png="$SHOTS/perf-$id.png"
+	rm -f "$json" "$log" "$png"
+	TMP_PROFILE="$(mktemp -d "${TMPDIR:-/tmp}/vrarterylab-perf.XXXXXX")" || return 1
+	[ $JSON_ONLY -eq 1 ] || echo "running state $id ($SECS s + settle; $DEV_URL/?$query)" >&2
+	node "$ROOT/tools/cdp-shot.js" --chrome "$CHROME" --profile "$TMP_PROFILE" --url "$DEV_URL/?$query" \
+		--png "$png" --log "$log" --wait-for '[PERF]' --timeout $(( (SECS + SETTLE) * 1000 + 60000 )) --seed 1 --offline 1
+	rc=$?
+	rm -rf "$TMP_PROFILE"
+	TMP_PROFILE=""
+	[ -f "$log" ] || : > "$log"
+	grep -a -m 1 "^log${TAB}\[PERF\] " "$log" | sed 's/^.*\[PERF\] //' > "$json"
+	# Console errors and missing files of the run go into the JSON's side file for the evaluator.
+	grep -a -E "^(error|exception|http|failed|external)${TAB}" "$log" | cut -c1-300 > "$SHOTS/perf-$id.errors"
+	[ -s "$json" ] || { echo "perf.sh: state $id produced no [PERF] line (driver exit $rc; log ${log#$ROOT/})" >&2; rm -f "$json"; return 1; }
+	return 0
+}
+
+# ── Production build (optional) ───────────────────────────────────────────
+PROD_DIR=""
+if [ $PROD -eq 1 ]; then
+	PROD_DIR="$ROOT/.claude/state/perf-prod"
+	[ $JSON_ONLY -eq 1 ] || echo "building production into ${PROD_DIR#$ROOT/}" >&2
+	rm -f "$SHOTS/perf-prod-stats.json"
+	if ! NODE_NO_WARNINGS=1 node_modules/.bin/webpack --mode production --output-path "$PROD_DIR" --json "$SHOTS/perf-prod-stats.json" > "$SHOTS/perf-prod-build.log" 2>&1; then
+		echo "perf.sh: production build failed (log .shots/perf-prod-build.log)"
+		exit 3
+	fi
+fi
+
+bash "$ROOT/tools/dev.sh" status > /dev/null 2>&1 || bash "$ROOT/tools/dev.sh" start >&2 || { echo "perf.sh: dev server is not answering"; exit 3; }
+acquire_lock || exit 3
+
+STATES_RUN=""
+UNREACHED=0
+if [ "$STATE" = "all" ]; then
+	if run_state shell; then
+		STATES_RUN="shell"
+		offered="$(node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));console.log((r.statesOffered||[]).filter(s=>s!=="shell").join(" "))' "$SHOTS/perf-shell.json")"
+		for s in $offered; do
+			case "$s" in *[!A-Za-z0-9-]*) continue ;; esac
+			if run_state "$s"; then STATES_RUN="$STATES_RUN $s"; else UNREACHED=1; fi
+		done
+	else
+		UNREACHED=1
+	fi
+else
+	if run_state "$STATE"; then STATES_RUN="$STATE"; else UNREACHED=1; fi
+fi
+rm -rf "$LOCK"; HAVE_LOCK=0
+
+# ── Evaluation (node) ───────────────────────────────────────────────────
+node - "$BUDGET_DOC" "$SHOTS" "$PROD_DIR" "${TIER:-}" "$JSON_ONLY" "$UNREACHED" $STATES_RUN <<'NODE'
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+const [docPath, shots, prodDir, tierArg, jsonOnlyArg, unreachedArg, ...states] = process.argv.slice(2);
+const jsonOnly = jsonOnlyArg === '1';
+const lines = [];
+const checks = [];
+let fails = 0;
+let unreached = unreachedArg === '1';
+
+function line(status, state, metric, value, limit, note) {
+	if (status === 'FAIL') fails++;
+	checks.push({ status, state, metric, value, limit: limit === undefined ? null : limit, note: note || null });
+	let text = `${status} ${state} ${metric} ${typeof value === 'object' ? JSON.stringify(value) : value}`;
+	if (limit !== undefined && limit !== null) text += ` <= ${limit}`;
+	if (note) text += ` - ${note}`;
+	lines.push(text);
+}
+const atMost = (state, metric, value, limit, note, soft) =>
+	line(value <= limit ? 'PASS' : soft ? 'INFO' : 'FAIL', state, metric, value, limit, note);
+
+// D.5 block: a missing key is a FAIL, never a default.
+const doc = fs.readFileSync(docPath, 'utf8');
+const m = doc.match(/<!-- perf-budget:begin -->\s*```\n([\s\S]*?)```\s*<!-- perf-budget:end -->/);
+const budget = { state: {}, tier_ceiling_triangles: {} };
+if (!m) line('FAIL', '-', 'D.5-block', 'not found', undefined, docPath);
+else
+	for (const raw of m[1].split('\n')) {
+		const parts = raw.trim().split(/\s+/);
+		if (!parts[0]) continue;
+		const value = (v) => (v !== undefined && /^-?[0-9.]+$/.test(v) ? Number(v) : v);
+		if (parts[0] === 'state') {
+			const row = {};
+			for (let i = 2; i + 1 < parts.length; i += 2) row[parts[i]] = value(parts[i + 1]);
+			budget.state[parts[1]] = row;
+		} else if (parts[0] === 'tier_ceiling_triangles') budget.tier_ceiling_triangles[parts[1]] = value(parts[2]);
+		else budget[parts[0]] = value(parts[1]);
+	}
+const need = (key) => {
+	if (budget[key] === undefined) {
+		line('FAIL', '-', `D.5 key ${key}`, 'missing');
+		return NaN;
+	}
+	return budget[key];
+};
+const tier = tierArg || budget.default_tier;
+
+// One report per state.
+const reports = {};
+for (const s of states) {
+	try {
+		reports[s] = JSON.parse(fs.readFileSync(path.join(shots, `perf-${s}.json`), 'utf8'));
+	} catch (err) {
+		line('FAIL', s, 'report', 'unreadable', undefined, err.message);
+	}
+}
+
+// The render module mirrors the block (src/render/budget.js).
+const first = reports[states[0]];
+if (first && first.budgetModule) {
+	const diffs = [];
+	const cmp = (a, b, at) => {
+		if (typeof a === 'object' && a && typeof b === 'object' && b) {
+			for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) cmp(a[k], b[k], `${at}.${k}`);
+		} else if (a !== b) diffs.push(`${at}: doc ${a} / module ${b}`);
+	};
+	cmp(budget, first.budgetModule, 'D.5');
+	line(diffs.length ? 'FAIL' : 'PASS', '-', 'budget-module-mirrors-D.5', diffs.length ? diffs.slice(0, 6).join('; ') : 'identical');
+}
+
+for (const s of states) {
+	const r = reports[s];
+	if (!r) continue;
+	if (!r.stateReached) {
+		unreached = true;
+		line('FAIL', s, 'state-reached', false, undefined, r.stateNote);
+		continue;
+	}
+	const isShell = s === 'shell';
+	const row = isShell ? budget.state.S0 : budget.state[s];
+	if (!row) {
+		line('FAIL', s, 'state-in-D.5', 'missing');
+		continue;
+	}
+	const ref = isShell ? 'S0 row, shell = INFO' : `state ${s}`;
+	const soft = isShell;
+	let errs = '';
+	try {
+		errs = fs.readFileSync(path.join(shots, `perf-${s}.errors`), 'utf8').trim();
+	} catch (_e) {
+		// no side file
+	}
+	line(errs ? 'FAIL' : 'PASS', s, 'console-errors-and-missing-files', errs ? errs.split('\n').length : 0, 0, errs ? errs.split('\n')[0] : undefined);
+	line(r.presenting && r.sessionWarmBeforeWindow ? 'PASS' : 'FAIL', s, 'in-emulated-session-after-warmup', !!(r.presenting && r.sessionWarmBeforeWindow));
+	line('INFO', s, 'tier', r.tier, undefined, `window ${r.windowS} s, ${r.frames} frames`);
+
+	// Triangles: the default tier against the state row, another tier against its ceiling (G.6).
+	const tri = r.render.trianglesMax;
+	const own = row[`triangles_${tier}`];
+	if (tier === budget.default_tier) {
+		atMost(s, 'triangles_per_frame', tri, own, ref, soft);
+	} else {
+		atMost(s, 'triangles_per_frame', tri, budget.tier_ceiling_triangles[tier], `tier ceiling ${tier}`, soft);
+		if (own !== undefined) atMost(s, `triangles_per_frame (row ${tier})`, tri, own, ref, true);
+	}
+	atMost(s, 'draws_per_frame', r.render.callsMax, row.draws, ref, soft);
+	atMost(s, 'draws_per_frame (hard)', r.render.callsMax, need('draws_hard'));
+	line(r.render.callsMax <= budget.draws_target ? 'PASS' : 'INFO', s, 'draws_per_frame (target)', r.render.callsMax, budget.draws_target);
+	// D.3 "in use": the programs the window's draws used (useProgram), against the state row; the
+	// resident list (everything warmed at boot, E.3) against the lesson total.
+	if (r.programs.usedInWindow !== undefined)
+		atMost(s, 'programs (in use)', r.programs.usedInWindow, row.programs, `${ref}; resident ${r.programs.end}`, soft);
+	else line('FAIL', s, 'programs (in use)', 'not measured (old probe)');
+	atMost(s, 'programs (resident, lesson total)', r.programs.end, need('programs_total'));
+	line(r.programs.changed ? 'FAIL' : 'PASS', s, 'programs-constant-in-window', `${r.programs.start} -> ${r.programs.end} (min ${r.programs.min}, max ${r.programs.max})`);
+	const sw = r.warm && r.warm.session;
+	if (sw && sw.ok !== null && sw.ok !== undefined)
+		line(sw.ok ? 'PASS' : 'FAIL', s, 'warm-counts-unchanged-since-session-warmup', `programs ${sw.programs.join('->')}, textures ${sw.textures.join('->')}, geometries ${sw.geometries.join('->')}`, undefined, sw.newPrograms && sw.newPrograms.length ? `new: ${sw.newPrograms.map((p) => p.name || p.type).join(', ')}` : undefined);
+	else line('FAIL', s, 'warm-counts-unchanged-since-session-warmup', 'no session baseline', undefined, sw && sw.reason);
+	const boot = r.warm && r.warm.boot;
+	if (boot && boot.controllers)
+		line(boot.controllers.factories > 0 && boot.controllers.loaded.length > 0 ? 'PASS' : 'FAIL', s, 'controller-models-warmed', `${boot.controllers.mode}: ${boot.controllers.loaded.join(', ') || 'none'}; pinned ${boot.controllers.pinned.length}`, undefined, boot.notes && boot.notes.length ? boot.notes.join('; ') : undefined);
+	else line('FAIL', s, 'controller-models-warmed', 'no boot warm-up report');
+	if (r.texturesInUse)
+		atMost(s, 'texture_mib (in use)', r.texturesInUse.mib, row.texture_mib, `${ref}; ${r.texturesInUse.count} textures bound in the window, by owner ${JSON.stringify(r.texturesInUse.byOwner)}`, soft);
+	else line('FAIL', s, 'texture_mib (in use)', 'not measured (old probe)');
+	atMost(s, 'texture_mib (resident)', r.ledger.textureMiB, need('texture_mib_resident'), r.ledger.textureMiBByOwner ? `by owner ${JSON.stringify(r.ledger.textureMiBByOwner)}` : undefined);
+	atMost(s, 'geometry_mib', r.ledger.geometryMiB, row.geometry_mib, ref, soft);
+	atMost(s, 'geometry_mib (resident)', r.ledger.geometryMiB, need('geometry_mib_resident'));
+	atMost(s, 'largest_texture_px', Math.max(...r.ledger.largestTexture), 2048, 'E.4');
+	atMost(s, 'cpu_instances', r.instances.cpuDriven, row.cpu_instances, ref, soft);
+	// UI-39 / E.5: 0 uploads per frame in the STEADY state; an upload on a content change (step, page,
+	// hint, answer) is an EVENT: at most texture_uploads_event_per_frame in a frame, at most
+	// texture_upload_bytes_max bytes, never in a frame that starts a world fade or steps the governor
+	// (the scan-lock frame is the lesson's: audit:texture-uploads). Steady state = no texture uploaded
+	// in two consecutive frames and at most texture_upload_events_per_s upload frames per second.
+	const u = r.uploads;
+	if (u.textureEvents) {
+		const ev = u.textureEvents;
+		const perS = r.windowS > 0 ? u.textureUploadFrames / r.windowS : 0;
+		const steadyOk = u.textureSameTextureConsecutive === 0 && perS <= need('texture_upload_events_per_s');
+		need('texture_uploads_per_frame');
+		line(steadyOk ? 'PASS' : 'FAIL', s, 'texture_uploads_per_frame (steady state)', `${u.textureSameTextureConsecutive} texture(s) re-uploaded in the next frame, ${u.textureUploadFrames} upload frame(s) in ${r.windowS} s`, undefined, `steady state ${budget.texture_uploads_per_frame} = no re-upload in the next frame and <= ${budget.texture_upload_events_per_s} upload frame per s`);
+		atMost(s, 'texture_uploads_per_frame (event)', u.texturePerFrameMax, need('texture_uploads_event_per_frame'), ev.length ? ev.slice(0, 4).map((e) => `${(e.ms / 1000).toFixed(1)} s ${e.bytes} B ${e.texture}`).join('; ') + (ev.length > 4 ? `; +${ev.length - 4}` : '') : '0 in the window');
+		atMost(s, 'texture_upload_bytes (largest event)', u.textureBytesLargest, need('texture_upload_bytes_max'), 'S_max of E.5 rule 7 / UI-39');
+		atMost(s, 'texture_uploads_in_forbidden_frames', u.textureInForbiddenFrames, 0, 'fade-start or governor-step frame (E.5 rule 6)');
+		if (u.textureEventsDropped) line('INFO', s, 'texture_upload_events_not_listed', u.textureEventsDropped);
+	} else atMost(s, 'texture_uploads_per_frame', u.texturePerFrameMax, need('texture_uploads_per_frame'), `${u.textureTotal} in the window (old probe: no events)`);
+	if (r.network) {
+		const late = r.network.fetchesAfterSessionStart;
+		if (r.network.sessionStartedAt === null) line('FAIL', s, 'network_fetches_in_session', 'no session start recorded');
+		else atMost(s, 'network_fetches_in_session', late.length, need('network_fetches_in_session'), late.length ? late.slice(0, 4).map((f) => `${f.url} at +${f.startMs} ms`).join('; ') : 'E.1: nothing fetched after the session started');
+	} else line('FAIL', s, 'network_fetches_in_session', 'not measured (old probe)');
+	atMost(s, 'buffer_bytes_per_frame', r.uploads.bufferBytesPerFrameMax, 64 * row.cpu_instances, `64 B x cpu_instances; mean ${r.uploads.bufferBytesPerFrameMean}`, soft);
+	atMost(s, 'fullscreen_passes (render targets in the window)', r.renderTargetsInWindow, need('fullscreen_passes'));
+	atMost(s, 'blended_fullview_layers', r.features.transparentFullView.length, need('blended_fullview_layers'), r.features.transparentFullView.map((t) => `${t.name || '?'} ${t.deg} deg`).join(', ') || undefined);
+	const f = r.features;
+	line(!f.shadowMapEnabled && f.shadowCasters === 0 ? 'PASS' : 'FAIL', s, 'no-shadow-map', `enabled ${f.shadowMapEnabled}, casters ${f.shadowCasters}`);
+	line(!f.environment ? 'PASS' : 'FAIL', s, 'no-scene-environment', f.environment);
+	line(f.transmissionMaterials === 0 ? 'PASS' : 'FAIL', s, 'no-transmission', f.transmissionMaterials);
+	line(!f.logarithmicDepthBuffer ? 'PASS' : 'FAIL', s, 'no-logarithmic-depth', f.logarithmicDepthBuffer);
+	const lightTypes = f.lights.map((l) => l.type).sort().join('+');
+	line(lightTypes === 'DirectionalLight+HemisphereLight' ? 'PASS' : 'FAIL', s, 'lights-exactly-key-and-hemisphere', lightTypes || 'none', undefined, 'part C row 16');
+	line(f.toneMapping === 5 ? 'PASS' : 'FAIL', s, 'tone-mapping-custom', f.toneMapping, undefined, 'part C row 5 (5 = CustomToneMapping)');
+	line(f.outputColorSpace === 'srgb' ? 'PASS' : 'FAIL', s, 'output-srgb', f.outputColorSpace);
+	line('INFO', s, 'fog', f.fog || 'none', undefined, 'part C row 15: one THREE.Fog from boot (src/render/fog.js createSceneFog; set by the integration)');
+	line('INFO', s, 'foveation-requested', f.foveation, undefined, 'the emulator has no layer: value set, effect unverified');
+	line('INFO', s, 'frame-rate-request', `${f.frameRate.requested} -> ${f.frameRate.outcome}`);
+	line(r.instances.zeroScaleInsideCount === 0 ? 'PASS' : 'FAIL', s, 'no-zero-scale-instance-inside-count', r.instances.zeroScaleInsideCount);
+	const fl = r.instances.flowing;
+	if (fl.red > 0) {
+		const ratio = fl.platelets / fl.red;
+		const ok = Math.abs(ratio - budget.platelets_per_red) <= 0.05 * budget.platelets_per_red;
+		line(ok ? 'PASS' : 'FAIL', s, 'platelets_per_red', Math.round(ratio * 10000) / 10000, `${budget.platelets_per_red} +/- 5 %`);
+	} else line('SKIP', s, 'platelets_per_red', 'no flowing Cell_* red instances');
+	line('INFO', s, 'instances', `red ${fl.red}, platelets ${fl.platelets}, white ${fl.white}, cpu-driven ${r.instances.cpuDriven}, instanced meshes ${r.instances.meshes.length}`);
+	const h = r.heap;
+	line('SKIP', s, 'heap_growth_kb_per_min', h.growthKbPerMin === null ? 'unavailable' : h.growthKbPerMin, budget.heap_growth_kb_per_min, 'no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test');
+	const t = r.desktopTrend;
+	line('INFO', s, 'desktop-frame-ms (trend only)', `mean ${t.intervalMeanMs}, p95 ${t.intervalP95Ms}, max ${t.intervalMaxMs}; cpu p95 ${t.cpu && t.cpu.p95Ms}`, undefined, 'NOT the headset: frame time needs ?fps=1 on the Quest');
+	line('INFO', s, 'governor', r.governor.enabled ? `on, ${r.governor.stepsTaken} steps` : 'off');
+}
+
+// Production build.
+const prod = {};
+if (prodDir) {
+	const files = [];
+	const walk = (dir) => {
+		for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+			const p = path.join(dir, e.name);
+			if (e.isDirectory()) walk(p);
+			else files.push({ rel: path.relative(prodDir, p), bytes: fs.statSync(p).size });
+		}
+	};
+	walk(prodDir);
+	const gz = (rel) => zlib.gzipSync(fs.readFileSync(path.join(prodDir, rel)), { level: 9 }).length;
+	const main = files.find((f) => f.rel === 'index.bundle.js');
+	if (!main) line('FAIL', 'prod', 'main_chunk_bytes', 'index.bundle.js not found');
+	else {
+		const buf = fs.readFileSync(path.join(prodDir, main.rel));
+		prod.main = main.bytes;
+		prod.mainGzip = zlib.gzipSync(buf, { level: 9 }).length;
+		atMost('prod', 'main_chunk_bytes', prod.main, need('main_chunk_bytes'));
+		atMost('prod', 'main_chunk_gzip_bytes', prod.mainGzip, need('main_chunk_gzip_bytes'));
+		const marker = 'THREE.WebGLRenderer: Context Lost.';
+		const copies = buf.toString('utf8').split(marker).length - 1;
+		line(copies === 1 ? 'PASS' : 'FAIL', 'prod', 'three_copies_in_main_chunk', copies, undefined, 'must be 1');
+	}
+	// The chunk graph (E.1): the student path is every chunk reachable from the entry without entering
+	// an emulator* or dev* chunk (those load only without native WebXR or with a dev parameter).
+	// On it, every chunk but the entry must be a BOOT chunk (`boot-*`: fetched and awaited before the
+	// warm-up and the VR button; the probe's network_fetches_in_session proves none comes later).
+	let stats = null;
+	try {
+		stats = JSON.parse(fs.readFileSync(path.join(shots, 'perf-prod-stats.json'), 'utf8'));
+	} catch (err) {
+		line('FAIL', 'prod', 'webpack-stats', 'unreadable', undefined, err.message);
+	}
+	const offName = (names) => names.some((n) => /^(emulator|dev)/.test(n));
+	const reachable = new Map();
+	if (stats) {
+		const byId = new Map(stats.chunks.map((c) => [c.id, c]));
+		const queue = stats.chunks.filter((c) => c.entry || c.initial);
+		for (const c of queue) reachable.set(c.id, c);
+		while (queue.length) {
+			const c = queue.shift();
+			for (const id of c.children || []) {
+				const child = byId.get(id);
+				if (!child || reachable.has(id) || offName(child.names || [])) continue;
+				reachable.set(id, child);
+				queue.push(child);
+			}
+		}
+	}
+	const studentFiles = new Set();
+	const lazy = [];
+	for (const c of reachable.values()) {
+		for (const f of c.files || []) if (/\.js$/.test(f)) studentFiles.add(f);
+		if (!(c.entry || c.initial) && !(c.names || []).some((n) => /^boot-/.test(n))) lazy.push((c.files || [])[0] || `chunk ${c.id}`);
+	}
+	line(lazy.length === 0 ? 'PASS' : 'FAIL', 'prod', 'lazy_chunks_on_student_path (not boot-*)', lazy.length, 0, lazy.join(', ') || undefined);
+	const boot = [...studentFiles].filter((f) => f !== 'index.bundle.js');
+	prod.bootChunks = boot.map((f) => ({ file: f, bytes: fs.statSync(path.join(prodDir, f)).size, gzip: gz(f) }));
+	prod.studentJs = [...studentFiles].reduce((sum, f) => sum + fs.statSync(path.join(prodDir, f)).size, 0);
+	prod.studentJsGzip = [...studentFiles].reduce((sum, f) => sum + gz(f), 0);
+	atMost('prod', 'student_js_bytes', prod.studentJs, need('student_js_bytes'), `main + boot chunks: ${prod.bootChunks.map((b) => `${b.file} ${b.bytes}`).join(', ') || 'none'}`);
+	atMost('prod', 'student_js_gzip_bytes', prod.studentJsGzip, need('student_js_gzip_bytes'), `each file gzipped alone: ${prod.bootChunks.map((b) => `${b.file} ${b.gzip}`).join(', ') || 'none'}`);
+	const offPath = (rel) =>
+		/\.map$/.test(rel) ||
+		(/\.chunk\.js$/.test(rel) && !studentFiles.has(rel)) ||
+		/^assets\/xr-profiles\/generic-trigger\/.*\.glb$/.test(rel);
+	const chunks = files.filter((f) => /\.chunk\.js$/.test(f.rel));
+	prod.headsetPath = files.filter((f) => !offPath(f.rel)).reduce((s, f) => s + f.bytes, 0);
+	atMost('prod', 'headset_path_bytes', prod.headsetPath, need('headset_path_bytes'), 'every file but source maps, chunks off the student path and the pinned generic-trigger models');
+	line('INFO', 'prod', 'chunks', chunks.map((f) => `${f.rel} ${f.bytes}${studentFiles.has(f.rel) ? ' (student path)' : ''}`).join(', ') || 'none');
+}
+
+if (unreached) line('FAIL', '-', 'states', 'a state was not reached or produced no [PERF] line');
+const summary = `PERF ${fails ? 'RED' : 'GREEN'} (${fails} fail) - counts only; frame time is NOT measured here`;
+const out = { tier, states, checks, prod, reports, summary };
+fs.writeFileSync(path.join(shots, 'perf.json'), JSON.stringify(out, null, '\t'));
+if (jsonOnly) console.log(JSON.stringify(out, null, '\t'));
+else {
+	for (const l of lines) console.log(l);
+	console.log(summary);
+}
+process.exit(unreached ? 3 : fails ? 1 : 0);
+NODE
+rc=$?
+[ -n "$SAVE" ] && { mkdir -p "$(dirname "$SAVE")" && cp "$SHOTS/perf.json" "$SAVE" || { echo "perf.sh: could not write $SAVE"; exit 3; }; }
+[ $JSON_ONLY -eq 1 ] || echo "json: .shots/perf.json${SAVE:+  (saved: $SAVE)}"
+[ $NO_FAIL -eq 1 ] && exit 0
+exit $rc
