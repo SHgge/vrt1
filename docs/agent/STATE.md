@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 17:19 +0800 | HEAD at update: 5e9cf52 (+ this commit) | Branch: dev
+Updated: 2026-12-04 17:27 +0800 | HEAD at update: 1445c49 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -17,8 +17,8 @@ RUNNING fix round 2 (Opus; relaunch with the T-006 step 3 brief + CONTINUE if on
 - lesson-designer: m-2, m-3, m-5 (layout only), m-7, m-8, m-9, m-12, m-17, m-21, caption dimmed state; goal both audits
   PASS -> evidence/T-006/fix2/.
 - sim (src/sim only): stages.reset() in clot.js; calm flag for the cell block.
-- biomedical: review of fix 1 visuals (net copy, squeeze-in, followers, M-7) + SCRIPT notes for the re-timed demo
-  -> docs/reviews/bio-2026-12-04-T-006-fix1.md.
+- bio review of fix 1 DONE 1445c49 (PASS-WITH-FIXES: followers must enter from the blood M-1 -> sim; STILL clock key
+  «Зогссон» over still exhibits -> sim + lesson). strings.js regenerated from SCRIPT in 1445c49.
 Then: qa-verifier re-run of its defect checks; render cost check of the net + squeeze-in; DC-T6 rows into DEVICE_CHECKS.
 - biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
 - Teacher text (Mongolian, scene by scene): owner wants only a PDF -> exported to ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf
