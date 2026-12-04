@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 03:21 +0800 | HEAD at update: 5f1887d (+ this commit) | Branch: dev
+Updated: 2026-12-05 03:28 +0800 | HEAD at update: 5525415 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -21,7 +21,8 @@ RUNNING round 4 (Opus): lesson-designer m-1 callouts + n-2 S5-01 card (evidence/
 - render review DONE 978fb58 (APPROVE; plan 47 -> 39 programs) + D-016. Round 3 lesson DONE 0eb1154 (47 -> 44 programs, textures
   93.5 -> 63.1 MiB) + catheter fog 3d34651 (-> 43). render R-1 fog amount + geometry in use DONE 5536ff2
   (its scene-budget.js / perf.sh hunks wait with the QA hand-back).
-  RUNNING artist R-1/R-2 + wall.js cache + look sign-off (then world3 restFrame line, main session). Device check DC-T6-R1 (boot time, programs) owed.
+  Artist R-1/R-2 DONE 32d4883 (programs 40 = budget; smear/overlay signed off) + world3 restFrame 5525415
+  (expect 39, to measure). Open: perf S4 preset 'not reached' seen with round-4 WIP in the tree - recheck. Device check DC-T6-R1 (boot time, programs) owed.
 Bio fix-1 review DONE 1445c49 (all its fixes in bb363ec / 2ee2e29); bio still to confirm the S2-07 one-line card (D-015).
 - biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
 - Teacher text (Mongolian, scene by scene): owner wants only a PDF -> exported to ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf
@@ -29,7 +30,7 @@ Bio fix-1 review DONE 1445c49 (all its fixes in bb363ec / 2ee2e29); bio still to
 
 ## Uncommitted work expected
 
-- Why uncommitted: artist (src/bio), lesson (src/scenes, src/ui), editing (checked 03:21).
+- Why uncommitted: lesson (src/scenes, src/ui), editing (checked 03:28).
   dropped by someone else, left alone. st1/st2.txt = scratch, not ours.
 - Snapshots: refs/wip/20261205-031044 (artist round 3 + round 4 mid-edit), refs/wip/20261204-172800, refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
