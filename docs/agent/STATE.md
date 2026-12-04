@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 09:46 +0800 | HEAD at update: a2e9efc (+ this commit) | Branch: dev
+Updated: 2026-12-04 09:54 +0800 | HEAD at update: 1781cad (+ this commit) | Branch: dev
 
 ## Now
 
@@ -17,7 +17,7 @@ CONTINUE from disk:
 - sound-designer: Scenes 2-5 cues (src/audio, SOUND_LIST).
 - lesson-designer: strings for Scenes 2-5, layouts and pictures, step-script skeletons scene2..5 (src/lesson, src/ui,
   src/scenes/pages.js, strip-values.js, new scene2-5.js only).
-- biomedical-content-expert: text-fits lines, slice capture review, Scene 2-5 preflight (docs/content, docs/reviews).
+- biomedical DONE 1781cad (slice blockers closed, text-fits lines shortened, Phase 3 preflight review).
 PRIORITY (owner asked for more at 16:00): Scenes 2-3 first in every owner (sent 09:4x); a rough PREVIEW behind
 `?preview=1` may be offered at 14:00 if stable; the main route stays the published demo. Told the owner: 2-3 preview
 about 50-60 %, 4-5 about 20 %, full quality not today.
@@ -27,7 +27,7 @@ Then Wave 3B: lesson-designer integrates Scene 2, 3, 4, 5 (worlds, lesson-app, i
 
 - Why uncommitted: the six Wave 3A agents are mid-edit in their own directories; each set is committed after its
   hand-back + a worktree build of HEAD + that set (check.sh) + dev=play ok:true.
-- Snapshots: refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
+- Snapshots: refs/wip/20261204-095435 (3A), refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
 ## Next (ordered)
 
