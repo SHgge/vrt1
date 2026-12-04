@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 10:06 +0800 | HEAD at update: c94585a (+ this commit) | Branch: dev
+Updated: 2026-12-04 10:10 +0800 | HEAD at update: e8a5547 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,7 +14,7 @@ CONTINUE from disk:
 - hemodynamics-sim-engineer: Scenes 2-4 sim (src/sim, dev scene plaque/clot).
 - cell-lookdev-artist: Scenes 2-4 structures and devices (src/bio, ART_BIBLE).
 - xr-interaction-engineer: age / replay dials, Scene 3 calm panel, wall-work layout, catheter controls (src/core).
-- sound-designer: Scenes 2-5 cues (src/audio, SOUND_LIST).
+- sound DONE aeadf82 (Scenes 2-5 cues; API in docs/agent/tasks/T-006-api-notes.md).
 - lesson-designer: strings for Scenes 2-5, layouts and pictures, step-script skeletons scene2..5 (src/lesson, src/ui,
   src/scenes/pages.js, strip-values.js, new scene2-5.js only).
 - biomedical DONE 1781cad (slice blockers closed, text-fits lines shortened, Phase 3 preflight review).
