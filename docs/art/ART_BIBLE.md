@@ -2026,3 +2026,54 @@ Open, for other owners (from this pass):
   `setMatrixAt`) with its normal material: nothing new is needed from src/bio.
 - Scene 0 stills (`src/scenes/world0.js`): instructions in the T-005 step 3 hand-back (heart framing and position, mark
   sizes against F-156, the mark 3 field edge).
+
+### J.4 Scenes 2-3 structures built (T-006 step 1, Wave 3A, 2026-12-04): what exists in `src/bio`, and what is open
+
+Desktop captures only (`?dev=plaque-look`, `look=` block / blockclose / cellblock / window / ldl / macro / slope / tear /
+clot / clotclose / platelets; `age=`, `t=` clot minutes, `open=` tear 0-1, `tier=`). Nothing here is judged on the headset;
+no side-by-side sheet against the reference images exists yet. Evidence: `docs/research/evidence/T-006/bio-*.jpg`.
+
+What was built (one relief function, uniforms and `count` for every change, no rebuild and no allocation per frame):
+
+| Sheet | Module, object names | How it follows the sheet | Cost per eye, as built (P100) |
+|---|---|---|---|
+| A.4 (c), S1 E.7 / F.2a | `deposit-shape.js` `depositHeight(s, a)`: THE one relief function (pure JS, no three.js, importable by src/sim); `sampleDepositGrid` gives S1's 16 x 16 uniform grid; `depositSelfCheck` | margin 2.5 m (authored wave +/- 0.12 m), rounded toe 0.5 m, face slope 1.45, smooth crest 20 m (S1: 17-23 m); largest gradient 1.453 (limit 1.46); heights 0.25 / 1.1 / 1.7 m at 3.0 / 3.6 / 4.0 m ahead; the tear at x 0, a 3.6 m: 3.46 m from E, elevation +1.9 degrees (RC-15: 3 m or more) | - |
+| D.5, D.6 (a), D.9 | `tissue-material.js` (ONE source, defines `section`, `mineral`, `lipid`, `foam`, `mound`, `dark`, `fibrin`; vertex options TISSUE_GROW_MESH, TISSUE_MORPH2, TISSUE_BIRTH); `tissue-textures.js` (4 shared baked textures, 2.33 MiB) | cut faces choose their layer by depth against uniforms (`setSectionState`: cap thickness, core top, dots, streak, lining disorder, thin-cap tint): growth under the age dial is a uniform change; specimen lighting (part flat), thin bright bevel, tick ladder one red-cell width apart down the left edge (no text) | - |
+| A.4 (b), D.6, D.8, D.9 | `plaque.js` `createLiftedBlock({ kind: 'window' })` = `Artery_WindowBlock` (`_Faces`, `_Foam`, `_Minerals`); `kind: 'cell'` = `Artery_CellBlock`; `placeLiftedBlock` (pose of A.4 b in `userData.suggestedPose`) | window block 2.5 m along x 1.5 m true depth x 1.0 m, lining on top (disordered), cap at TRUE 1.1 m, the TOP of the core (Core Paste, glints), foam cells (2-4 red-cell widths, art estimate) under the cap and towards the shoulder, crystals (plates and needles, sizes 0.3-2.5 red cells, none through the cap) and a few calcium specks in one instanced mesh, jagged lower edge; cell block 1.5 x 1.0 x 0.8 m, lining tilted 30 degrees towards E, fatty streak and droplet gatherings, no cap | window block 3.8 k faces + 3.2 k foam (18 x 180) + 1.1 k minerals (90 x 12) = 8.1 k, 3 draws (allowance: block 6 k / 1 draw + interior 30 k); cell block 1.8 k, 1 draw |
+| A.4 table, D.6 (a) | `plaque.js` `createWallWindow` = `Artery_WallWindow` (`_Cut`, `_Lid`); the wall needs `createWall({ cutouts: [WALL_WINDOW_RECT] })` (new `cutouts` option of wall.js) | WT pit at TRUE depth 0.77 m, x -1.2..1.2, 4.4-6.0 m ahead; the lid is drawn with the WALL material (closed = the wall itself); `setOpen()` is a still swap under a world fade | cut 1.4 k, 1 draw; lid 48 triangles with the wall program |
+| D.5 | `plaque.js` `createDisorderedPavingTexture()` (512, 1.33 MiB): polygons with no preferred direction, same channels as the aligned paving | used on the slope, the block tops and the hero cap (mixed with the aligned pattern by uniform) | - |
+| D.8 | `plaque.js` `createMacrophageHero({ textures, ruffle })` = `Cell_Macrophage_Hero` (1,280 triangles) and `Cell_Macrophage_Droplets` (16 x 80); `setState({ foam, lobes, squeeze, droplets })`, `setDroplet(i, p, d)` | one CPU-moved mesh from monocyte (8 um, Leuko Pearl, folded surface) through macrophage (broad lobes, a breath of yellow) to foam cell (about 3 red-cell widths, Foam Butter, packed bubbles with paler droplets); `squeeze` flattens it at the seam; droplets plain Lipid Yellow 7.5 cm (aim targets, RU-11) | 1.3 k + 1.3 k (16 droplets), 2 draws |
+| D.7, X-07, X-16 | `ldl.js` `createLdlBeads()` = `Cell_LDL` (`_Near` 200 x 20, `_Far` 1,300 x 8, `_Halo` additive child sharing the near beads' data and hook); `LDL.factor` = 49 (2 cm against 0.41 mm) | bead almost unlit, LDL Gold; `bioVar.z` = chemical change, tint to Lipid Yellow (X-16); halo 0.8 degree | 14.8 k, 3 draws at full capacity |
+| A.4 (c), D.9, D.10 | `clot.js` `createDepositSlope()` = `Artery_Deposit` (`Artery_DepositSlope`, `Artery_HeroCap`); wall `cutouts: [DEPOSIT_CUTOUT]`; `setTearOpen(0..1)` | slope built from `depositHeight`, yellow through the thin cap where `capThinness` says (a tint, never stated, F-095); hero cap with two morph targets as vertex attributes (split, flap lift; weights in a uniform): a crack ACROSS the stream at the cap's shoulder, its edges retreat along the stream (across the view), the lift at most half the sideways motion (RC-15); torn walls of Cap Ivory 0.5 m thick; pale yellow paste floor with crystal glints; skirt round the patch | slope 7.8 k + hero cap 2.5 k, 2 draws |
+| D.2, D.11, X-18 | `clot.js` `createClot()` = `Clot_Root`: `Cell_Platelet_Captured` (6 heroes, lens -> spiky ball by per-instance `aActivate`, 101 triangles), `Cell_Platelet_Tether` (catching thread, 1.6 cm), `Cell_Platelet_Active` (600 / 300 / 150, 32 triangles), `Clot_Mound`, `Clot_Fibrin` (three-sided threads 2 cm, `FIBRIN.factor` 7), `Clot_TrappedRBC` (400 / 200 / 100, medium disc, BIO_TRAP darkening), `Clot_DarkMass`; `setTime(T minutes)` | ONE clock (S1 F.3 anchors: mound 1-7.6 min, threads from 3, red part 7.6-17, pocket from 12); every instanced part birth-sorted, `count` = born; threads are draped strands with branch junctions, first low on the mound then over the red part; trapped discs half sunk in the dark mass | at 17 min: mound 1.1 k, dark 2.2 k, active 19.2 k, fibrin 15.1 k (2,524 of 2,640), trapped 32.0 k, heroes 0.6 k; whole replay state with wall, slope and cap 96.8 k / 193.6 k per frame, 12 draws (PB D.2 replay ceiling 199 k per eye) |
+
+Honest look judgement (desktop, 2026-12-04): the window block reads as a specimen block (ivory cap at true thickness,
+yellow core paste with glints, foam cells, tick ladder), but the foam cells are too uniformly round and the crystals
+still a little paper-like; the cap's lamellae are subtle. The slope reads as a pale paved hill rising ahead, the thin-cap
+yellow is faint (by design, F-095). The tear reads as a tear (ivory torn walls, pale yellow paste, no red, no burst).
+The clot reads in the right order (pale mound, threads, dark red part with caught discs); close up it looks like medical
+animation; from E the masses are seen nearly face-on, so their height does not read (form (c) geometry, not a bug).
+
+Open (look):
+1. A faint dotted line where the hero cap meets the slope's top edge (a = 4.1 m) in some captures: a T-junction or a
+   depth artefact; the skirt did not remove it. Next pass.
+2. The flap has no underside: a frayed edge by coverage would show the empty space under it, so the fray is shading only.
+   Needs an underside strip, then the alpha-to-coverage fray (E-R3-07).
+3. The mound's bubble texture reads as polka dots close up; the red masses have a hard outline on the slope. A
+   gathering not yet revealed can leave a faint ring of drops at its region's edge (mip edge of the rank channel).
+4. Not built in this pass: the cross-section MAP (D.6 b), the Scene 4 devices (D.13) and the muscle diagram with the
+   scar (D.12). The macrophage hero's ruffles are weak and its lobes subtle at 1.4 m. The disordered wall over the flat Scene 2 footprint (wall.js) is not built: the blocks and the slope carry it.
+
+Asks of other owners:
+- hemodynamics-sim-engineer: import `depositHeight` (or pass your own `heightAt` to `createDepositSlope` and
+  `createClot`, never both); build H_dep from `sampleDepositGrid`; drive the six captures with `clot.setCaptured(i, p, n,
+  activation, tether)` and the clot with `clot.setTime(T)`; give the plaque state objects of `setSectionState` /
+  `block.setState` from S1 F.2; LDL beads take your motion hook (`createLdlBeads({ hookMaterial })`), `bioVar.z` = change.
+- lesson-designer: Scenes 2-3 build the wall with `cutouts` (WALL_WINDOW_RECT or DEPOSIT_CUTOUT); blocks appear and
+  leave only under a world fade with the flow hidden (X-23 note); `setTearOpen` under the X-22 strip; X-07 and X-08
+  read `LDL.factor` and `FIBRIN.factor`.
+- quest-render-engineer: new programs (section, section + morph, foam, mineral, mound, dark, fibrin + birth, platelet +
+  activation hook, platelet + birth hook, red cell + birth + trap, LDL bead, LDL halo) for the warm-up list; the halo is a
+  blended additive layer (not view-covering).
+- biomedical-content-expert: the tear geometry (crack across the stream at the shoulder, edges retreating along the
+  stream), the clot's draped threads and the authored clot curve as drawn, the foam-cell and crystal sizes.

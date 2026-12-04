@@ -28,6 +28,12 @@
  *   mat4 bioInstance  object -> mesh transform of this instance (rotation
  *                     and translation, NO scale), default = instanceMatrix.
  *                     Set it from lane radius / angle / phase / spin.
+ *   float bioTrap     (cell material only) 0-1, how far a trapped red cell
+ *                     is pulled towards Thrombus Dark (read with BIO_TRAP;
+ *                     clot.js sets it from the capture time)
+ * Set pieces of tissue-material.js (plaque, clot, fibrin) and the clot's
+ * cell meshes honour the same include points; their per-instance birth
+ * times are read in clot.js's own hooks (`aBirth`, uniform `uClock`).
  * After the hook the material applies bioVar (size, flattening) to bioPos /
  * bioNormal, then bioInstance, then modelMatrix: a bend or crease written
  * in the hook works on the nominal shape. Do not touch `aThick` (the local
