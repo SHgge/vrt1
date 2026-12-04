@@ -195,3 +195,14 @@ SCENES B.4 is re-timed to the measured driver times (route=demo about 7 min) and
 withdrawn as a promise; it stays available as a route. The other decisions of the review (m-5, m-6, m-10, m-11, m-20)
 wait for the next fix round.
 Why: both choices change no science and no student text, and they are the smallest safe changes before GATE 3.
+
+## D-015 Defaults for fix round 2 (S2-07 card line form, pause preset)
+
+Date: 2026-12-05 01:20 +0800
+By: main session under D-008.
+Decision: (1) The S2-07 tobacco card shows SCRIPT row S2-07.card.1 on one line («Тамхи татах»), same words, for the
+3-line card limit; biomedical-content-expert confirms the line form at its next review. (2) The link preset
+`pause=60|45|0` (default 60) sets the calm-pause length; "continue" appears at length minus 15 s (60 -> 45 s as in
+C1-01; 0 -> at once). (3) strip-fit reads the strip's own row limits (normal / tight / tightest, 0.25 degree icon gap);
+UI_RULES J.10 ruling 1 gets that line at the next UI rules edit.
+Why: layout-only choices, no new text and no science change.
