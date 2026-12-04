@@ -14,7 +14,15 @@
  *   - the monitor's story flow (to the story zero and back);
  *   - the CATHETER CONTROLS of Scene 4 (control slot), the pressure gauge
  *     (read-out slot) and a stand-in artery-picture screen on the second
- *     shell (1.75 m) with its branch targets.
+ *     shell (1.75 m) with its branch targets;
+ *   - the TAP TAB of J.12 ruling 2 (zone ST, above the control slot): the
+ *     offer at hint 2, a press turns the session option on, the catheter
+ *     then runs press-to-start / press-to-stop, a second press on the tab
+ *     turns it off;
+ *   - the SLOPE STAGE of J.12 ruling 1 (report `slopeStage`): the tear,
+ *     the caught platelets, the fibrin point and the cue ring of Scene 3
+ *     from E against SLOPE_STAGE, for the art's current tear place and for
+ *     the ruled one (3.8 m), with the caption at its standard place.
  *
  * Options (URL; `only=` is the key tools/shot.sh accepts):
  *   only=demo           scripted run of every control: desktop = mouse
@@ -26,6 +34,8 @@
  *   only=s3             start with the Scene 3 instruments shown
  *   only=s4             start with the Scene 4 instruments shown
  *   only=gauge          Scene 4 at the balloon: needle in the band, 2 ticks
+ *   only=tap            Scene 4 at hint 2 of the wire: the hold control and
+ *                       the offered tap tab pulsing (J.12 ruling 2)
  *   only=calm           end in the calm view with both calm buttons
  *   only=diagram        end in the closed glass of the diagram version
  *   side=left           writing hand left (control slot on the left)
@@ -33,7 +43,8 @@
  *
  * Report (`devScene`): demo results, dial / run-clock / catheter states,
  * session transitions, monitor status, the layout and stage checks, the
- * zones of every instrument, screen-target sizes, haptic counts.
+ * zones of every instrument, screen-target sizes, haptic counts, the tap
+ * tab, the slope stage.
  */
 import * as THREE from 'three';
 
@@ -47,10 +58,12 @@ import {
 	setGlassClosed,
 	setMode,
 } from '../core/session-state.js';
+import { CRACK, DEPOSIT, TEAR_FLOOR_DEPTH, TEAR_PATCH, depositSurface } from '../bio/deposit-shape.js';
 import {
 	EYE_Y,
 	NEARER_FORMS,
 	SHELL_RADIUS_FAR,
+	SLOPE_STAGE,
 	TASK_LAYOUT,
 	ZONES,
 	angleOf,
@@ -62,6 +75,7 @@ import {
 	placeOnShell,
 	rectInZone,
 	setTaskLayout,
+	slopeStageCheck,
 	spanMetres,
 	stageCheck,
 	wallDistance,
@@ -71,6 +85,7 @@ import {
 import { WORLD_MIX_UNIFORMS, applyWorldMix } from '../core/fade.js';
 import { createAgeDial, createClockDial, createReplayDial } from '../core/time-dials.js';
 import { createCatheterControls, createScreenTargets } from '../core/catheter.js';
+import { createTapTab, getTapMode, getTapModeLog, setTapMode } from '../core/tap-tab.js';
 import { startCore, updateCore } from '../core/core.js';
 import { STRINGS } from '../lesson/strings.js';
 import { createCaption } from '../ui/layouts.js';
@@ -88,8 +103,9 @@ function parseOptions(query) {
 		demo: only.includes('demo') || only.includes('core'),
 		coreOnly: only.includes('core'),
 		s3: only.includes('s3'),
-		s4: only.includes('s4') || only.includes('gauge'),
+		s4: only.includes('s4') || only.includes('gauge') || only.includes('tap'),
 		gauge: only.includes('gauge'),
+		tap: only.includes('tap'),
 		endCalm: only.includes('calm'),
 		endDiagram: only.includes('diagram'),
 		side: query.side === 'left' ? -1 : 1,
@@ -226,6 +242,64 @@ function createScreenStandIn() {
 		tip.position.set(q.x, q.y, 0.004);
 	}
 	return { mesh, rects, setWire, sizeDeg };
+}
+
+// ── Slope stage of Scene 3 (J.12 ruling 1) ─────────────────────────────
+
+/**
+ * The Scene 3 points seen from E for a tear `tearA` metres up the face
+ * (src/bio deposit-shape.js; the whole tear moved along the face by
+ * tearA - DEPOSIT.tear.a): the six caught platelets on the paste floor
+ * (clot.js capturePlaces: TEAR_FLOOR_DEPTH less half a platelet's
+ * thickness and 4 mm), the fibrin point (tear + 0.3 m along the normal,
+ * world3.js), the crack's two ends, and the cue ring of the ruling
+ * (centred on the tear, outer radius 0.42 m, facing E).
+ */
+function slopeStagePoints(tearA) {
+	const da = tearA - DEPOSIT.tear.a;
+	const P = [0, 0, 0];
+	const N = [0, 0, 0];
+	const at = (x, a, off = 0) => {
+		depositSurface(x, a, P, N);
+		return new THREE.Vector3(P[0] + N[0] * off, P[1] + N[1] * off, P[2] + N[2] * off);
+	};
+	const a0 = CRACK.a0 + da;
+	const a1 = CRACK.a1 + da;
+	const depth = TEAR_FLOOR_DEPTH - 0.005 - 0.004;
+	const targets = TEAR_PATCH.anchors.map((an, i) => {
+		const a = an.a + da;
+		const w = a > a0 && a < a1 ? Math.pow(Math.sin((Math.PI * (a - a0)) / (a1 - a0)), 0.7) : 0;
+		const x = Math.min(CRACK.x + 0.2 * w - 0.03, Math.max(CRACK.x - 0.12 * w + 0.03, an.x));
+		return { id: `captured-${i}`, point: at(x, a, -depth) };
+	});
+	targets.push({ id: 'fibrin-point', point: at(0, tearA, 0.3) });
+	const centre = at(CRACK.x, tearA, 0.03);
+	const eye = new THREE.Vector3(0, EYE_Y, 0);
+	const dir = centre.clone().sub(eye).normalize();
+	const up = new THREE.Vector3(0, 1, 0).addScaledVector(dir, -dir.y).normalize();
+	const right = new THREE.Vector3().crossVectors(dir, up).normalize();
+	const r = 0.42;
+	const parts = [
+		{ id: 'crack-low', point: at(CRACK.x, a0) },
+		{ id: 'crack-high', point: at(CRACK.x, a1) },
+		{ id: 'tear', point: at(CRACK.x, tearA) },
+		{ id: 'cue-ring-low', point: centre.clone().addScaledVector(up, -r) },
+		{ id: 'cue-ring-high', point: centre.clone().addScaledVector(up, r) },
+		{ id: 'cue-ring-left', point: centre.clone().addScaledVector(right, -r) },
+		{ id: 'cue-ring-right', point: centre.clone().addScaledVector(right, r) },
+	];
+	return { targets, parts };
+}
+
+function slopeStageReport() {
+	const current = slopeStageCheck(slopeStagePoints(DEPOSIT.tear.a));
+	const ruled = slopeStageCheck(slopeStagePoints(SLOPE_STAGE.tearA));
+	return {
+		band: SLOPE_STAGE,
+		current: { tearA: DEPOSIT.tear.a, ...current },
+		ruled: { tearA: SLOPE_STAGE.tearA, ...ruled },
+		artPending: Math.abs(DEPOSIT.tear.a - SLOPE_STAGE.tearA) > 1e-6,
+	};
 }
 
 // ── Demo driver ─────────────────────────────────────────────────────────
@@ -432,12 +506,21 @@ export function startDevScene(globals, frameHooks, options) {
 		targets: Object.entries(screen.rects).map(([id, r]) => ({ id, ...r })),
 		onPress: (id, source) => catheter.wire.choose(id, source),
 	});
+	// The tap tab (J.12 ruling 2): above the control slot, control side.
+	const tapEvents = [];
+	const tapTab = createTapTab({
+		interactions,
+		side,
+		onChange: (on, source) => tapEvents.push(`${on ? 'on' : 'off'}:${source && source.hand ? source.hand : source && source.kind}`),
+	});
+	cockpit.add(tapTab.mesh);
 
 	function showScene(n) {
 		ageDial.show(n === 2);
 		replayDial.show(n === 3);
 		clockDial.show(false);
 		catheter.setMode(n === 4 ? 'advance' : null);
+		tapTab.show(n === 4);
 		screen.mesh.visible = n === 4;
 		world.root.visible = n !== 4;
 		setTaskLayout(n === 4 ? TASK_LAYOUT.standard : TASK_LAYOUT.wallWork, `dev:scene${n}`);
@@ -454,6 +537,11 @@ export function startDevScene(globals, frameHooks, options) {
 		catheter.balloon.pressure = 0.7;
 		catheter.balloon.ticks = 2;
 		catheter.balloon.phase = 'full'; // preview only: holds the needle still
+	}
+	// only=tap: hint 2 of a hold step (the offer).
+	if (opts.tap) {
+		tapTab.setHinted(true);
+		catheter.button.setHinted(true);
 	}
 
 	// Desktop: look ahead, a little down (instruments and caption in view).
@@ -569,6 +657,22 @@ export function startDevScene(globals, frameHooks, options) {
 
 	async function runScene3() {
 		showScene(3);
+		// The slope stage (J.12 ruling 1): standard caption place, the tear
+		// and its targets above it.
+		captionShown = false;
+		captionMesh.visible = false;
+		setTaskLayout(TASK_LAYOUT.slopeStage, 'dev:slope-stage');
+		check('slope stage: the caption is placed at the standard place (hidden while moved)', placeCaption(captionMesh) === true);
+		captionShown = true;
+		captionMesh.visible = true;
+		const capC3 = angleOf(captionMesh.getWorldPosition(new THREE.Vector3()));
+		const capR3 = angularRect(captionMesh);
+		// A flat quad below the eye line: its top corners stand 0.2 degree
+		// higher than its top edge at yaw 0 (-3.4); the stage band starts at -2.5.
+		check('slope stage: caption centre at elevation -8, top edge (corners included) under the stage band', Math.abs(capC3.elev + 8) < 0.05 && capR3.elev[1] < SLOPE_STAGE.targets.elev[0] - 0.5, JSON.stringify({ centre: capC3, top: round(capR3.elev[1], 100) }));
+		const ss = slopeStageReport();
+		check('slope stage: with the tear at 3.8 m every target and tear part lies above the caption, <= +10 / +17, >= 3 m', ss.ruled.pass, JSON.stringify(ss.ruled.failed));
+		check('slope stage: the lowest target clears the caption top by >= 1 degree', Math.min(...ss.ruled.rows.filter((r) => r.kind === 'target').map((r) => r.elev)) >= -2.5, JSON.stringify(ss.ruled.rows.filter((r) => r.kind === 'target').map((r) => r.elev)));
 		await seconds(0.4);
 		const dialPt = centre(replayDial.plate.mesh);
 		await input.press(H.a, dialPt);
@@ -674,8 +778,18 @@ export function startDevScene(globals, frameHooks, options) {
 		await input.press(H.b, btn(), 3.3);
 		check('wire: second stretch to fork 2', catheter.wire.phase === 'choose' && catheter.wire.fork === 1);
 		await input.press(H.b, branchPt('front'));
-		// Tap instead of hold for the last stretch.
-		catheter.setTapMode(true);
+		// Tap instead of hold for the last stretch, through the TAP TAB.
+		check('tap tab: hidden in a hold step before hint 2 (option off)', !tapTab.visible && !getTapMode(), JSON.stringify(tapTab.status()));
+		tapTab.setHinted(true);
+		catheter.button.setHinted(true);
+		await seconds(0.6);
+		check('tap tab: hint 2 offers it (shown, pulsing with the hold control)', tapTab.visible && tapTab.status().hinted, JSON.stringify(tapTab.status()));
+		const tabPt = centre(tapTab.mesh);
+		await input.press(H.b, tabPt);
+		await frames(3);
+		check('tap tab: one press turns the session option on; the catheter follows', getTapMode() && catheter.tapMode && catheter.button.target.kind === 'press', JSON.stringify({ tab: tapTab.status(), log: getTapModeLog() }));
+		check('tap tab: chosen state drawn, the pulse stopped', tapTab.plate.getState('Cockpit_TapTab') === 1 && !tapTab.status().hinted);
+		catheter.button.setHinted(false);
 		await input.press(H.a, btn());
 		await seconds(1.0);
 		check('tap mode: a press starts the run', catheter.status().tapRunning && catheter.wire.local > 0.15);
@@ -686,6 +800,15 @@ export function startDevScene(globals, frameHooks, options) {
 		await input.press(H.a, btn());
 		await until(() => catheter.wire.phase === 'arrived', 5);
 		check('wire: at the block (tap mode)', catheter.wire.phase === 'arrived' && catheter.wire.s === 1);
+		await input.press(H.a, tabPt);
+		await frames(3);
+		check('tap tab: a second press turns the option off; holds are holds again', !getTapMode() && !catheter.tapMode && tapEvents.length === 2, tapEvents.join(','));
+		tapTab.show(false);
+		tapTab.show(true);
+		check('tap tab: the next hold step starts without it (option off, no offer)', !tapTab.visible);
+		setTapMode(true, 'dev:preset');
+		check('tap tab: with the option on (menu or preset) it shows in the chosen state from the step start', tapTab.visible && tapTab.plate.getState('Cockpit_TapTab') === 1 && catheter.tapMode);
+		setTapMode(false, 'dev:preset');
 		catheter.setTapMode(false);
 
 		// Balloon: release early, then the full hold.
@@ -796,6 +919,7 @@ export function startDevScene(globals, frameHooks, options) {
 	zoneRow('Cockpit_TimeDial', replayDial.plate.mesh, ZONES.S, side);
 	zoneRow('Cockpit_ClockDial', clockDial.plate.mesh, ZONES.S, side);
 	zoneRow('Cockpit_CatheterButton', catheter.button.mesh, ZONES.S, side);
+	zoneRow('Cockpit_TapTab', tapTab.mesh, ZONES.ST, side);
 	zoneRow('Cockpit_PressureGauge', catheter.gauge.mesh, ZONES.S, -side);
 	zoneRow('Cockpit_Monitor', monitor.group.getObjectByName('Cockpit_Monitor_Face'), ZONES.M, -side);
 	zoneRow('UI_Caption(wall-work)', captionMesh, ZONES.P_UPPER, 1);
@@ -815,7 +939,21 @@ export function startDevScene(globals, frameHooks, options) {
 		return true;
 	})();
 
-	const report = { name: 'controls3', options: opts, zones: { pass: zones.every((z) => z.inside), list: zones }, stage };
+	// Tap tab against its neighbour (RU-11: >= 3 x 3, gap >= 1 degree) and
+	// UI-43 (a required target within yaw 30 and elevation +10).
+	const tabR = angularRect(tapTab.mesh);
+	const btnR = angularRect(catheter.button.mesh);
+	const tapTabGeometry = {
+		sizeDeg: { yaw: round(tabR.yaw[1] - tabR.yaw[0], 100), elev: round(tabR.elev[1] - tabR.elev[0], 100) },
+		gapToHoldControlDeg: round(tabR.elev[0] - btnR.elev[1], 100),
+		maxYaw: round(Math.max(Math.abs(tabR.yaw[0]), Math.abs(tabR.yaw[1])), 100),
+		maxElev: round(tabR.elev[1], 100),
+		monitorOtherSide: Math.sign(angleOf(monitor.group.getWorldPosition(new THREE.Vector3())).yaw) !== Math.sign(angleOf(tapTab.mesh.getWorldPosition(new THREE.Vector3())).yaw),
+	};
+	tapTabGeometry.pass =
+		tapTabGeometry.sizeDeg.yaw >= 3 && tapTabGeometry.sizeDeg.elev >= 3 && tapTabGeometry.gapToHoldControlDeg >= 1 && tapTabGeometry.maxYaw <= 30 && tapTabGeometry.maxElev <= 10 && tapTabGeometry.monitorOtherSide;
+	const slopeStage = slopeStageReport();
+	const report = { name: 'controls3', options: opts, zones: { pass: zones.every((z) => z.inside), list: zones }, stage, tapTabGeometry, slopeStage };
 	Object.defineProperties(report, {
 		sinceStartMs: { enumerable: true, get: () => Math.round(performance.now() - started) },
 		state: { enumerable: true, get: () => getSessionState() },
@@ -835,6 +973,7 @@ export function startDevScene(globals, frameHooks, options) {
 		monitor: { enumerable: true, get: () => monitor.status() },
 		catheter: { enumerable: true, get: () => ({ ...catheter.status(), events: catheterEvents.slice(-60), log: catheter.log.slice(-20).map((e) => e.type || e.event) }) },
 		screenTargets: { enumerable: true, get: () => screenTargets.report() },
+		tapTab: { enumerable: true, get: () => ({ ...tapTab.status(), events: tapEvents.slice(), log: getTapModeLog() }) },
 		input: { enumerable: true, get: () => ({ ...interactions.getStats(), tracked: interactions.trackedControllerCount() }) },
 		haptics: { enumerable: true, get: () => ({ requested: getHapticCounts(), received: input.pulses }) },
 		demo: {

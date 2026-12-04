@@ -47,6 +47,10 @@ export const ZONES = {
 	F: { name: 'progress flank', yaw: [22, 30], elev: [-18, -13.5] },
 	C: { name: 'control bar', yaw: [-24, 24], elev: [-23.75, -19.25] },
 	C_TEACHER: { name: 'teacher mark', yaw: [-28.5, -25.5], elev: [-23, -20] },
+	// J.12 ruling 2: the TAP TAB of a hold step, on the CONTROL side above
+	// the control slot (1 degree gap). On that side zone M is empty (the
+	// monitor stands on the read-out side), so the tab never meets it.
+	ST: { name: 'tap tab', yaw: [22, 30], elev: [-2.5, 1.5], mirror: true },
 };
 
 /** Zone yaw range on one side: side = +1 (right) or -1 (left). */
@@ -220,22 +224,36 @@ export function placeInSlotSide(object, side = 1) {
 	return placeOnShell(object, c.yaw, c.elev, SHELL_RADIUS);
 }
 
+/** The tap tab in zone ST on the CONTROL side (J.12 ruling 2), facing E. */
+export function placeInTabSide(object, side = 1) {
+	const c = zoneCentre(ZONES.ST, side >= 0 ? 1 : -1);
+	return placeOnShell(object, c.yaw, c.elev, SHELL_RADIUS);
+}
+
 // ── Task layouts: standard and WALL-WORK (UI_RULES UI-17) ───────────────
 //
-// A task step whose target is ON the wall uses the wall-work layout: the
-// caption stands at the UPPER caption place (zone P_UPPER, centre elevation
-// 0) and the wall target zone WT below it (elevation -5.5 to -12.5, the
-// floor wall 4.2 to 6.1 m away) is free of every UI object. The label
-// strip, the control bar, the slots and the monitor never move (UI-50).
-// Steps (SCENES): wall-work in S2-01, S2-03, the roll of S2-04, S3-03,
-// S3-04, S3-05; standard everywhere else (the lifted blocks of S2-04 /
-// S2-05 / S2-06 stand where the upper caption would cover them).
+// A task step whose target is ON the floor wall uses the wall-work layout:
+// the caption stands at the UPPER caption place (zone P_UPPER, centre
+// elevation 0) and the wall target zone WT below it (elevation -5.5 to
+// -12.5, the floor wall 4.2 to 6.1 m away) is free of every UI object. The
+// label strip, the control bar, the slots and the monitor never move
+// (UI-50). Steps (SCENES): wall-work in S2-01, S2-03, the roll of S2-04;
+// standard everywhere else (the lifted blocks of S2-04 / S2-05 / S2-06
+// stand where the upper caption would cover them).
+//
+// SLOPE STAGE (J.12 ruling 1; S3-03, S3-04, S3-05): the side slope of the
+// deposit (form c) rises INTO the world window, so the tear, the caught
+// platelets and the clot are seen ABOVE the standard caption. The caption
+// keeps its standard place; `slopeStageCheck` is the audit of the stage
+// (every task target of the step in SLOPE_STAGE.targets, every visible
+// part of the tear in SLOPE_STAGE.parts, all >= MIN_TEAR_M from E).
 //
 // The layout is ONE value here; src/ui / src/scenes put their caption at
 // `captionCentre()` (`placeCaption`), and only while the caption is HIDDEN
 // (UI-14: a panel never moves while visible). Listeners hear every change.
 
-export const TASK_LAYOUT = Object.freeze({ standard: 'standard', wallWork: 'wall-work' });
+export const TASK_LAYOUT = Object.freeze({ standard: 'standard', wallWork: 'wall-work', slopeStage: 'slope-stage' });
+const LAYOUT_NAMES = Object.values(TASK_LAYOUT);
 let taskLayout = TASK_LAYOUT.standard;
 const layoutListeners = new Set();
 const layoutLog = [];
@@ -244,9 +262,9 @@ export function getTaskLayout() {
 	return taskLayout;
 }
 
-/** 'standard' | 'wall-work'. Returns true if it changed. */
+/** 'standard' | 'wall-work' | 'slope-stage'. Returns true if it changed. */
 export function setTaskLayout(name, cause = 'lesson') {
-	if (name !== TASK_LAYOUT.standard && name !== TASK_LAYOUT.wallWork) throw new Error(`unknown task layout ${name}`);
+	if (!LAYOUT_NAMES.includes(name)) throw new Error(`unknown task layout ${name}`);
 	if (name === taskLayout) return false;
 	const prev = taskLayout;
 	taskLayout = name;
@@ -272,7 +290,8 @@ export function getTaskLayoutLog() {
 	return layoutLog.slice();
 }
 
-/** The caption's zone in a layout (default: the one in force). */
+/** The caption's zone in a layout (default: the one in force). The slope
+ *  stage keeps the STANDARD caption place (J.12 ruling 1). */
 export function captionZone(layout = taskLayout) {
 	return layout === TASK_LAYOUT.wallWork ? ZONES.P_UPPER : ZONES.P_CAPTION;
 }
@@ -395,6 +414,63 @@ export function stageCheck(point, form = null) {
 		fits,
 		pass: form ? fits.includes(form) && d >= MIN_GROWTH_M : d >= MIN_GROWTH_M,
 	};
+}
+
+// ── The slope stage of Scene 3 (J.12 ruling 1) ─────────────────────────
+//
+// Seen from E, with the caption at its STANDARD place (top edge -3.5):
+//   targets  what the student aims at or presses in the world (the caught
+//            platelets of S3-03, the fibrin point of S3-04): yaw within
+//            the world window, elevation from 1 degree above the caption
+//            (-2.5, RU-11's gap) to +10 (UI-43: required targets);
+//   parts    what must be SEEN of the tear (the crack from end to end, the
+//            cue ring of RC-15): the same lower bound, up to the top of the
+//            world window (+17);
+//   both     >= 3 m from E (RC-15, MIN_TEAR_M).
+// The clot's body (mound, red lobes) may pass behind the caption, the
+// slots and the monitor: it is background, never a target (UI-46).
+// The art geometry that meets it: the tear 3.8 m ahead on the side slope
+// (src/bio deposit-shape.js DEPOSIT.tear.a, CRACK, TEAR_PATCH, HERO_RECT
+// 0.20 m further up the face than the first build's 3.6 m).
+
+export const SLOPE_STAGE = Object.freeze({
+	targets: Object.freeze({ yaw: Object.freeze([-21, 21]), elev: Object.freeze([-2.5, 10]) }),
+	parts: Object.freeze({ yaw: Object.freeze([-21, 21]), elev: Object.freeze([-2.5, 17]) }),
+	minDistanceM: MIN_TEAR_M,
+	/** The tear's place on the face (metres of arc ahead of the seat). */
+	tearA: 3.8,
+});
+
+/**
+ * `audit:slope-stage` (J.12 ruling 1): `targets` and `parts` are
+ * [{ id, point }] with seat-frame points (Vector3 or [x, y, z]). Returns
+ * { pass, failed: [{ id, kind, yaw, elev, distanceM, why }], rows }.
+ * Set-up and audits only (allocates).
+ */
+export function slopeStageCheck({ targets = [], parts = [] } = {}) {
+	const rows = [];
+	const failed = [];
+	const v = new THREE.Vector3();
+	const r2 = (n) => Math.round(n * 100) / 100;
+	for (const [kind, list] of [['target', targets], ['part', parts]]) {
+		const band = kind === 'target' ? SLOPE_STAGE.targets : SLOPE_STAGE.parts;
+		for (const it of list) {
+			const p = it.point;
+			if (Array.isArray(p)) v.set(p[0], p[1], p[2]);
+			else v.copy(p);
+			const a = angleOf(v);
+			const d = Math.hypot(v.x, v.y - EYE_Y, v.z);
+			const why = [];
+			if (a.yaw < band.yaw[0] || a.yaw > band.yaw[1]) why.push('yaw');
+			if (a.elev < band.elev[0]) why.push('under-caption');
+			if (a.elev > band.elev[1]) why.push(kind === 'target' ? 'too-high-for-a-target' : 'above-window');
+			if (d < SLOPE_STAGE.minDistanceM) why.push('nearer-than-3m');
+			const row = { id: it.id, kind, yaw: r2(a.yaw), elev: r2(a.elev), distanceM: r2(d), pass: why.length === 0 };
+			rows.push(row);
+			if (why.length) failed.push({ ...row, why: why.join(',') });
+		}
+	}
+	return { pass: failed.length === 0 && rows.length > 0, failed, rows };
 }
 
 /**
