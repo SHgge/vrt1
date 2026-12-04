@@ -184,3 +184,14 @@ Why: the owner asked for speed; the Phase 2 pattern (owners in parallel, each wi
 worked.
 Risk accepted: the slice's quality and comfort bar is not yet confirmed on the headset (DC-021, DC-022, GATE 2); a
 finding there may require changes in Phase 3 work too.
+
+## D-014 Defaults for the open decisions of the QA preview review (M-3, M-6)
+
+Date: 2026-12-04 16:29 +0800
+By: main session under D-008 (competition entry: take defaults, do not ask non-blocking questions).
+Decision: (1) M-3: `S2-04.fbr.2` is shown as a caption with its button instead of a full page, so the cell it names stays
+visible; the text is unchanged (no content change, no new review needed). (2) M-6: the jury demo is not cut further now;
+SCENES B.4 is re-timed to the measured driver times (route=demo about 7 min) and the strict 5-minute form (demo5) is
+withdrawn as a promise; it stays available as a route. The other decisions of the review (m-5, m-6, m-10, m-11, m-20)
+wait for the next fix round.
+Why: both choices change no science and no student text, and they are the smallest safe changes before GATE 3.
