@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 01:24 +0800 | HEAD at update: 38d9280 (+ this commit) | Branch: dev
+Updated: 2026-12-05 02:11 +0800 | HEAD at update: f169763 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -17,8 +17,9 @@ Fix round 2 DONE: sim bb363ec, lesson 2ee2e29 (audits main + demo: only strip-fi
 RUNNING (Opus; relaunch with the same brief + CONTINUE if one died):
 - qa-verifier: strip-fit reads row1Limits; scene-sim3 mono=enter|leave + mid-entry captures; re-run of all old checks
   and audits; DC-T6 rows into DEVICE_CHECKS -> docs/reviews/qa-2026-12-05-T-006-recheck.md, evidence/T-006/qa2/.
-- quest-render-engineer: cost of the fixes + plan for m-20 (46 programs vs 40, geometry 5.5 vs 4 MiB)
-  -> docs/reviews/render-2026-12-05-T-006-fixes.md.
+- render review DONE 978fb58 (APPROVE; plan 47 -> 39 programs) + D-016. Fix round 3 RUNNING: lesson-designer L-1..L-4 +
+  texture sharing (evidence/T-006/fix3/); quest-render-engineer fog-amount uniform R-1 + geometry row in perf.sh.
+  Then artist R-1/R-2 (scan copies, net threads on shared programs). Device check DC-T6-R1 (boot time, programs) owed.
 Bio fix-1 review DONE 1445c49 (all its fixes in bb363ec / 2ee2e29); bio still to confirm the S2-07 one-line card (D-015).
 - biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
 - Teacher text (Mongolian, scene by scene): owner wants only a PDF -> exported to ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf
@@ -27,7 +28,7 @@ Then: one fix round by the owners; owner's headset feedback first when it arrive
 
 ## Uncommitted work expected
 
-- Why uncommitted: qa-verifier is editing src/dev (audit-run.js, scene-sim3.js), tools, DEVICE_CHECKS (checked 01:24). MASTER_PROMPT.md: only a trailing newline
+- Why uncommitted: qa-verifier (src/dev, tools, DEVICE_CHECKS), lesson (src/scenes), render (src/render, perf.sh) editing. MASTER_PROMPT.md: only a trailing newline
   dropped by someone else, left alone. st1/st2.txt = scratch, not ours.
 - Snapshots: refs/wip/20261205-001942 (lesson round 2, tracked files), refs/wip/20261204-172800, refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
