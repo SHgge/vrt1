@@ -34,8 +34,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCRIPT = path.join(ROOT, 'docs/content/SCRIPT.md');
 const OUT = path.join(ROOT, 'src/lesson/strings.js');
 
-/** Which rows are copied: Scenes 0-1 and the shared groups (T-005 step 1a).
- *  TCH (teacher page) and TAG (retired) are not copied yet. */
+/** Which rows are copied: every scene (Scenes 0-1 since T-005 step 1a;
+ *  Scenes 2-5, the calm pauses, the life pages and the log pages since
+ *  T-006 step 1) and the shared groups. TCH (teacher page) is not copied
+ *  yet; TAG rows are retired and never copied. */
 const GROUPS = [
 	'SH',
 	'LA',
@@ -50,8 +52,10 @@ const GROUPS = [
 	'STRIP',
 	'NOTE',
 	'FOOT',
+	'LIFE',
+	'LOG',
 ];
-const STEP_PREFIXES = ['S0-', 'S1-'];
+const STEP_PREFIXES = ['S0-', 'S1-', 'C1-', 'S2-', 'S3-', 'C2-', 'S4-', 'S5-'];
 
 /** Keys the shell already uses (src/index.js, src/ui/launch.js): alias -> row. */
 const ALIASES = {

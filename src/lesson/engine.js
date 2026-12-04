@@ -4,7 +4,9 @@
  * UI-86).
  *
  * A scene is { id, budget, steps, enter(ctx), exit(ctx) }; a step is
- * { id, tier, target, run(ctx), skip?(ctx) }. `run` is an async script
+ * { id, tier, target, run(ctx), skip?(ctx), routes?, offered?(), private? }
+ * (`routes`: the routes that offer it, route.js; `offered`: its own
+ * condition, on every route; `private`: never written to the log, UI-93). `run` is an async script
  * that shows pages and AWAITS the student's actions:
  *
  *   ctx.page({ type, lines, hint })  a new page: the hint ladder restarts
@@ -235,6 +237,7 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 			actions: 0,
 			hints: 0,
 			noAction: false,
+			private: !!step.private,
 		};
 	}
 
@@ -251,6 +254,14 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 		record.modelS = Math.round((record.active + record.chars / READ_CHARS_PER_S + record.presses * SECONDS_PER_PRESS) * 10) / 10;
 		if (status === 'done' && record.actions === 0) record.noAction = true;
 		records.push(record);
+		// UI-93: how Scene 3 was seen (played, as a diagram, skipped by the
+		// teacher) is not in the log: `private` steps stay out of it (the
+		// engine's records keep them for the dev driver only).
+		if (record.private) {
+			if (hooks.onRecord) hooks.onRecord(record);
+			for (const fn of listeners) fn(record);
+			return;
+		}
 		log.step({
 			id: record.id,
 			status,
@@ -300,10 +311,12 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 
 	function offered(step, dropDeepen) {
 		if (!onRoute(step, route)) return false;
+		// A step's own condition holds on every route (Scene 3's version:
+		// played, diagram or teacher skip, UI-93; S1-05's white-cell type).
+		if (step.offered && !step.offered()) return false;
 		if (route !== 'main') return true;
 		if (step.tier === 'DEEPEN' && dropDeepen) return false;
 		if (step.tier === 'EXTRA') return scenePlanned - sceneActive >= EXTRA_AHEAD_S;
-		if (step.offered) return step.offered();
 		return true;
 	}
 

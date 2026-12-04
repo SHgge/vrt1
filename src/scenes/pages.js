@@ -109,3 +109,32 @@ export async function pressThrough(ctx, stage, kind, content, id = NEXT) {
 	showPage(ctx, stage, kind, content, { hint: { button: id } });
 	await ctx.waitPress(id);
 }
+
+/**
+ * The parts a scene script needs from the other owners, with a no-op stub
+ * for every method that is not there yet (T-006 Wave 3A: the scripts of
+ * Scenes 2-5 are written before src/sim, src/bio, src/core and src/audio
+ * finish; Wave 3B wires the real objects). A stubbed call is recorded in
+ * `obj.todo` (the dev driver and `report()` list them), never silently
+ * hidden: a playthrough with a stub is not evidence of the world.
+ * @param {object|null|undefined} real the part as built (or nothing)
+ * @param {string} name for the record
+ * @param {Object<string, any>} methods method name -> value the stub
+ *   returns (a Promise is returned as is, so an awaited hook resolves)
+ */
+export function withStubs(real, name, methods) {
+	const part = real || {};
+	const todo = new Set();
+	const out = Object.create(part);
+	for (const [m, ret] of Object.entries(methods)) {
+		if (typeof part[m] === 'function') out[m] = part[m].bind(part);
+		else
+			out[m] = () => {
+				todo.add(m);
+				return typeof ret === 'function' ? ret() : ret;
+			};
+	}
+	out.todo = todo;
+	out.partName = name;
+	return out;
+}

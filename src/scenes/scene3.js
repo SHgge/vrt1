@@ -1,0 +1,538 @@
+/**
+ * @file Scene 3 - from crack to clot (owner: lesson-designer; SCENES C
+ * "Scene 3", budget 4:00; T-006 step 1c: the STEP SCRIPTS, written against
+ * the engine API; the world, sim, device and sound parts are hooks with
+ * stubs until Wave 3B).
+ *
+ * Completion conditions (SCENES; every one by a deliberate action, rule 1):
+ *   S3-01  choose "watch it here" or "watch it as a diagram" (one button
+ *          "continue" when the per-headset preset is the diagram)
+ *   S3-91  (diagram version) "next" on 4 figure pages (glass closed: NOT a
+ *          calm state; monitor LIVE; page 4's hints start after the flow
+ *          bar has fallen)
+ *   S3-02  choose one of three cards (P3), "next"
+ *   S3-03  replay-dial step; scan a stuck platelet; "next" on the shape
+ *          caption and on "you predicted / you saw"
+ *   S3-04  (DEEPEN) replay-dial step ("minutes later", 5.9 s); scan the
+ *          clot (a thread); "next" on the fibrin caption
+ *   S3-05  replay-dial step ("later", 12.0 s, then 4 s of quiet); "next"
+ *          on 3 caption pages (demo: the first only), the first "next"
+ *          dimmed until the quiet has passed
+ *   S3-06  "next"; choose P3b; clock-dial step x3 with a caption each
+ *          ("next" on the third); "next" on the P3b feedback; choose the
+ *          call ("wait": the kind line, then the call again); "next".
+ *          Demo form: part 1 and the call only. Skip form: S3-06.pan.4
+ *          and the call counts as made
+ *   S3-07  choose the gap word, "save to log"; "more" / "next"
+ *   S3-08  (EXTRA, OFF by default until the physician agrees: Q-11)
+ *   S3-90  (teacher preset `s3=skip`) "next", "continue"
+ * Versions (UI-93): `s3=diagram` / `s3=skip` link presets, the student's
+ * choice in S3-01, or the calm panel's "as a diagram" (Wave 3B: needs an
+ * engine divert of the running step, see the hand-back). The version is
+ * NEVER written to the log: every step whose presence would reveal it is
+ * `private` (engine).
+ *
+ * Text: SCRIPT section 10 through src/lesson/strings.js and the page
+ * builders of src/ui/story-pages.js only.
+ */
+import {
+	BUTTONS,
+	P3B_CARDS,
+	P3_CARDS,
+	S3_RECAP,
+	announcePage,
+	bridge3Page,
+	callPage,
+	cap,
+	cap2,
+	clockSkipPage,
+	diagramPage,
+	full,
+	fullLines,
+	p3Page,
+	p3bPage,
+	recapPage,
+} from '../ui/story-pages.js';
+import { STRINGS, fill, lines } from '../lesson/strings.js';
+import { charsOf, hinter, withStubs } from './pages.js';
+import { isDemo, scene3PresetFromLocation } from '../lesson/route.js';
+import { replayFactor, replayNote, slowNote, stripContent } from './strip-values.js';
+import { emergencyValues } from '../lesson/emergency.js';
+import { playCue } from '../audio/engine.js';
+
+const MAG = 20000;
+/** S3-05: 4 s of heartbeat only (3 s on the demo); sim QUIET_SECONDS. */
+const QUIET_S = 4;
+const QUIET_DEMO_S = 3;
+
+/**
+ * The world of Scene 3 as the script sees it (Wave 3B: src/scenes/world3.js
+ * from the owners' parts; until then stubs, listed by `todo()`):
+ *   show(on), setCalm(calm)     composition; hide moving things (RC-12)
+ *   cueCap()                    bio: the cap outlined for the 2 s cue (RC-15);
+ *                               after cue + tear (core replay dial / sim
+ *                               TEAR) the world emits { type: 'tear-end' }
+ *   scanTarget(kind)            core aim cone over sim's clot schedule:
+ *                               'platelet-active' | 'fibrin' | null; a take
+ *                               emits { type: 'scan', kind, action: true }
+ *   setStage(i)                 sim createClotStages + bio clot: jump to the
+ *                               state after stage i (skip path, S3-90)
+ *   closeChannel()              lesson map slot: the channel closes (FOOT)
+ *   Nlabel()                    sim/bio thinning N (~520)
+ *   KF()                        bio: the fibrin enlargement drawn (P-7)
+ */
+const WORLD3_HOOKS = {
+	show: undefined,
+	setCalm: undefined,
+	cueCap: undefined,
+	scanTarget: undefined,
+	setStage: undefined,
+	closeChannel: undefined,
+	Nlabel: () => 520,
+	KF: () => 10,
+};
+
+/**
+ * @param {{ stage, log, route, world3?, devices3?, replayStages?, K? }} env
+ * devices3: replayDial (core createReplayDial: set, show, setHinted,
+ *   runTail(s), skipTo(i); emits { type: 'replaydial', index, action } at a
+ *   press and { type: 'replay-end', index } at the end of its stage),
+ *   clockDial (core createClockDial; emits { type: 'clockdial', index,
+ *   action }), scanPlate (instruments createScanPlate: setCell(kind) with
+ *   'platelet-active' and 'net' copies from bio), wallSlot (lesson, Wave
+ *   3B: the heart-wall diagram in the read-out slot, setMark(i), show),
+ *   session (core session-state: setCalmOffer, setGlassClosed),
+ *   monitor (core: setFlowStory(level, seconds) -> Promise)
+ */
+export function createScene3(env) {
+	const { stage, log, route } = env;
+	const W = withStubs(env.world3, 'world3', WORLD3_HOOKS);
+	const dev = env.devices3 || {};
+	const replay = withStubs(dev.replayDial, 'replayDial', { set: undefined, show: undefined, setHinted: undefined, runTail: () => Promise.resolve(), skipTo: () => Promise.resolve() });
+	const clock = withStubs(dev.clockDial, 'clockDial', { set: undefined, show: undefined, setHinted: undefined });
+	const plate = withStubs(dev.scanPlate, 'scanPlate', { setCell: undefined, show: undefined, setHinted: undefined });
+	const wallSlot = withStubs(dev.wallSlot, 'wallSlot', { setMark: undefined, show: undefined });
+	const session = withStubs(dev.session, 'session', { setCalmOffer: undefined, setGlassClosed: undefined });
+	const monitor = withStubs(dev.monitor, 'monitor', { setFlowStory: () => Promise.resolve() });
+	const demo = isDemo(route);
+	const K = env.K || 5000;
+	// TODO(core/sim): REPLAY_STAGE_SECONDS (core time-dials) and the
+	// laboratory minutes of each stage (sim clot.js REPLAY); S1 F.3 values
+	// until Wave 3B passes them. R = 47 (F-154), never typed into a string.
+	const R = replayFactor(
+		env.replayStages || [
+			{ fromMin: 0, toMin: 1, seconds: 1.3 },
+			{ fromMin: 1, toMin: 3, seconds: 2.6 },
+			{ fromMin: 3, toMin: 7.6, seconds: 5.9 },
+			{ fromMin: 7.6, toMin: 17, seconds: 12.0 },
+		],
+	).R;
+
+	/** 'play' | 'diagram' | 'skip' (UI-93); preset first, then S3-01. */
+	let version = 'play';
+	let p3 = null;
+	let p3b = null;
+	let waited = false;
+
+	// Label strip: one clock at a time (F-154); notes take turns per page
+	// change, never on a timer (UI-48; bio preflight P-6).
+	let time = 'slow';
+	let turns = [''];
+	let turn = 0;
+	function strip(t = time, notes = turns) {
+		time = t;
+		if (notes !== turns) {
+			turns = notes;
+			turn = 0;
+		}
+		stage.setStrip(stripContent({ mag: MAG, time, K, N: W.Nlabel(), R, note: turns[turn % turns.length] }));
+	}
+	function nextTurn() {
+		if (turns.length < 2) return;
+		turn++;
+		strip();
+	}
+	const NOTE = (id) => STRINGS[id];
+
+	function show(ctx, page, { type = 'press', hint = {} } = {}) {
+		stage.show(page.kind, page.content);
+		ctx.page({ type, chars: charsOf(page.content), hint: hinter(stage, hint) });
+		nextTurn();
+	}
+	async function through(ctx, page, id = 'next') {
+		show(ctx, page, { hint: { button: id } });
+		await ctx.waitPress(id);
+	}
+	const playing = () => version === 'play';
+
+	const steps = [
+		{
+			id: 'S3-01',
+			tier: 'SHORT',
+			target: 20,
+			offered: () => version !== 'skip',
+			async run(ctx) {
+				if (version === 'diagram') {
+					// The per-headset preset: the page says what is coming; one
+					// button (no choice is offered that would not be honoured).
+					const p = announcePage();
+					p.content.buttons = [BUTTONS.CONTINUE];
+					await through(ctx, p, 'continue');
+					return;
+				}
+				show(ctx, announcePage(), { hint: { button: 's3-scene' } });
+				const e = await ctx.waitPress('s3-scene', 's3-diagram');
+				// Same sound, same pulse for both (SOUND_LIST H.5): the stage's
+				// press cue; nothing else that a neighbour could hear.
+				version = e.id === 's3-diagram' ? 'diagram' : 'play';
+				if (playing()) session.setCalmOffer({ diagram: true });
+			},
+		},
+		{
+			id: 'S3-91',
+			tier: 'SHORT',
+			target: 40,
+			private: true,
+			offered: () => version === 'diagram',
+			async run(ctx) {
+				// P3 is not asked here; "no prediction" as after a skip, so
+				// the log does not tell the versions apart (UI-93).
+				log.predict('P3', null);
+				session.setGlassClosed('diagram', true);
+				for (let n = 1; n <= 3; n++) await through(ctx, diagramPage(n));
+				// Page 4: the flow bar falls while the needle beats on; the
+				// hints start only after the fall (rule 2: watched first).
+				stage.show('figure', diagramPage(4).content);
+				ctx.page({ type: 'watch', chars: 0, hints: false });
+				playCue('SND-S3-OCCLUDE');
+				await monitor.setFlowStory(0, 4);
+				await through(ctx, diagramPage(4));
+				session.setGlassClosed('diagram', false);
+			},
+			async skip() {
+				session.setGlassClosed('diagram', false);
+			},
+		},
+		{
+			id: 'S3-02',
+			tier: 'SHORT',
+			target: 15,
+			private: true,
+			offered: playing,
+			async run(ctx) {
+				strip('slow', [NOTE('NOTE.note.25')]);
+				show(ctx, p3Page(), { type: 'predict', hint: { line: STRINGS['PRED.h1.1'], button: 'p3-1' } });
+				const e = await ctx.wait((x) => x.type === 'press' && /^p3-/.test(x.id));
+				p3 = lines(P3_CARDS.find((c) => c.id === e.id).row).join(' ');
+				log.predict('P3', p3);
+				playCue('SND-PRED-COMMIT');
+				await through(ctx, p3Page(e.id, [BUTTONS.NEXT]));
+			},
+			async skip() {
+				p3 = STRINGS['PRED.fbr.2'];
+				log.predict('P3', null);
+			},
+		},
+		{
+			id: 'S3-03',
+			tier: 'SHORT',
+			target: 40,
+			private: true,
+			offered: playing,
+			async run(ctx) {
+				replay.set(0);
+				replay.show(true);
+				plate.show(true);
+				plate.setCell(null);
+				show(ctx, cap('S3-03.cap.1', { wallWork: true }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
+				await ctx.wait((x) => x.type === 'replaydial' && x.index === 1);
+				// RC-15: 2 s cue (cap outlined, soft tone), then the tear, side-on.
+				W.cueCap();
+				playCue('SND-S3-CUE');
+				strip('model', [NOTE('NOTE.note.19')]);
+				show(ctx, cap('S3-03.cap.2', { wallWork: true }), { type: 'watch' });
+				await ctx.wait((x) => x.type === 'tear-end');
+				playCue('SND-S3-CRACK');
+				// The capture: slow motion, waiting cut out (F-154 clock 1). P-5
+				// (b): capture read from the change of outline; the catching
+				// protein only on the scan plate with NOTE.note.20.
+				strip('slow', [slowNote(K), NOTE('NOTE.note.13')]);
+				W.scanTarget('platelet-active');
+				show(ctx, cap('S3-03.cap.3', { wallWork: true }), { type: 'find', hint: { line: STRINGS['S3-03.cap.3'], plate } });
+				await ctx.wait((x) => x.type === 'scan' && x.kind === 'platelet-active');
+				W.scanTarget(null);
+				playCue('SND-S3-PLATELET');
+				plate.setCell('platelet-active');
+				// The replay switches BEFORE the shape changes (F-154).
+				strip('replay', [replayNote(R), NOTE('NOTE.note.20'), NOTE('NOTE.note.21')]);
+				replay.runTail(2.6);
+				await through(ctx, cap('S3-03.fbr.1', { wallWork: true }));
+				const tail = routeHasS304() ? null : replay.runTail(5.9);
+				await through(ctx, full('S3-03.fbr.2', [BUTTONS.NEXT], { values: { P3: p3 || STRINGS['PRED.fbr.2'] } }));
+				if (tail) {
+					await tail;
+					// Routes without S3-04: the net is seen on the plate here.
+					plate.setCell('net');
+					strip('replay', [fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.7')]);
+				}
+			},
+			async skip(ctx) {
+				await replay.skipTo(routeHasS304() ? 1 : 2);
+				W.setStage(routeHasS304() ? 1 : 2);
+				plate.show(true);
+				plate.setCell(routeHasS304() ? 'platelet-active' : 'net');
+				await through(ctx, full('S3-03.fbr.2', [BUTTONS.NEXT], { values: { P3: p3 || STRINGS['PRED.fbr.2'] } }));
+			},
+		},
+		{
+			id: 'S3-04',
+			tier: 'DEEPEN',
+			target: 30,
+			private: true,
+			offered: playing,
+			async run(ctx) {
+				show(ctx, cap2('S3-04.cap.1', 'S3-04.cap.2', { wallWork: true }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
+				await ctx.wait((x) => x.type === 'replaydial' && x.index === 2);
+				strip('replay', [NOTE('NOTE.note.7'), fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.21')]);
+				playCue('SND-S3-FIBRIN');
+				ctx.page({ type: 'watch', chars: 0, hints: false });
+				await ctx.wait((x) => x.type === 'replay-end' && x.index === 2);
+				W.scanTarget('fibrin');
+				show(ctx, cap('S3-04.cap.3', { wallWork: true }), { type: 'find', hint: { line: STRINGS['S3-04.cap.3'], plate } });
+				await ctx.wait((x) => x.type === 'scan' && x.kind === 'fibrin');
+				W.scanTarget(null);
+				plate.setCell('net');
+				await through(ctx, cap('S3-04.fbr.1', { wallWork: true }));
+			},
+			async skip(ctx) {
+				await replay.skipTo(2);
+				W.setStage(2);
+				plate.setCell('net');
+				await through(ctx, cap('S3-04.fbr.1', { wallWork: true }));
+			},
+		},
+		{
+			id: 'S3-05',
+			tier: 'SHORT',
+			target: 35,
+			private: true,
+			offered: playing,
+			async run(ctx) {
+				show(ctx, cap('S3-05.cap.1', { wallWork: true }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
+				await ctx.wait((x) => x.type === 'replaydial' && x.index === 3);
+				strip('replay', [NOTE('NOTE.note.7'), NOTE('NOTE.note.21')]);
+				// The red stage, 12 s: read while it plays; "next" dimmed.
+				const c2 = cap('S3-05.cap.2', { wallWork: true });
+				stage.show('caption', { ...c2.content, button: { ...c2.content.button, dimmed: true } });
+				ctx.page({ type: 'watch', chars: charsOf(c2.content), hints: false });
+				W.closeChannel();
+				const fall = monitor.setFlowStory(0, 4);
+				await ctx.wait((x) => x.type === 'replay-end' && x.index === 3);
+				await fall;
+				playCue('SND-S3-OCCLUDE');
+				// From the blockage to the end of S4-06 every calm panel says
+				// the monitor is paused and the heart goes on (CALM.pan.3).
+				session.setCalmOffer({ monitorLines: true });
+				strip('replay', [NOTE('NOTE.note.25')]);
+				await ctx.sleep(demo ? QUIET_DEMO_S : QUIET_S);
+				await through(ctx, c2);
+				if (demo) return;
+				await through(ctx, cap('S3-05.cap.3', { wallWork: true }));
+				await through(ctx, cap('S3-05.cap.4', { wallWork: true }));
+			},
+			async skip(ctx) {
+				await replay.skipTo(3);
+				W.setStage(3);
+				W.closeChannel();
+				await monitor.setFlowStory(0, 0);
+				session.setCalmOffer({ monitorLines: true });
+				await through(ctx, cap('S3-05.cap.2', { wallWork: true }));
+			},
+		},
+		{
+			id: 'S3-06',
+			tier: 'SHORT',
+			target: 70,
+			offered: () => version !== 'skip',
+			async run(ctx) {
+				replay.show(false);
+				plate.show(false);
+				session.setCalmOffer({ diagram: false, monitorLines: true });
+				await through(ctx, full('S3-06.pan.1'));
+				if (!demo) {
+					show(ctx, p3bPage(), { type: 'predict', hint: { line: STRINGS['PRED.h1.1'], button: 'p3b-1' } });
+					const e = await ctx.wait((x) => x.type === 'press' && /^p3b-/.test(x.id));
+					p3b = lines(P3B_CARDS.find((c) => c.id === e.id).row).join(' ');
+					log.predict('P3b', p3b);
+					playCue('SND-PRED-COMMIT');
+					await through(ctx, p3bPage(e.id, [BUTTONS.NEXT]));
+					// The muscle clock: turned by hand, no factor (F-154 clock 3).
+					strip('sped', [NOTE('NOTE.note.11')]);
+					clock.set(0);
+					clock.show(true);
+					wallSlot.setMark(0);
+					wallSlot.show(true);
+					// Before the first press the instruction is the hint row
+					// itself (SCRIPT has no caption for it; hand-back note).
+					const clockHint = { line: STRINGS['S3-06.h1.1'], plate: clock };
+					show(ctx, { kind: 'caption', content: { mark: 'none', lines: [STRINGS['S3-06.h1.1']] } }, { hint: clockHint });
+					for (let m = 1; m <= 3; m++) {
+						await ctx.wait((x) => x.type === 'clockdial' && x.index === m);
+						playCue('SND-S3-CLOCK');
+						wallSlot.setMark(m);
+						// Mark 1 holds the minutes "in animal experiments"; the
+						// step cannot be left before the mark-3 call sentence.
+						if (m < 3) show(ctx, cap(`S3-06.cap.${m}`), { hint: clockHint });
+						else await through(ctx, cap('S3-06.cap.3'));
+					}
+					clock.show(false);
+					await through(ctx, full('S3-06.fbr.1', [BUTTONS.NEXT], { values: { P3b: p3b } }));
+				}
+				await theCall(ctx);
+			},
+			async skip(ctx) {
+				clock.show(false);
+				wallSlot.setMark(3);
+				wallSlot.show(true);
+				// The skip form: the clock's three captions on one page; then
+				// the call counts as made (SCENES S3-06 "Skip").
+				await through(ctx, clockSkipPage());
+				log.firstChoice('S3-06', 'skipped');
+			},
+		},
+		{
+			id: 'S3-07',
+			tier: 'MAIN',
+			target: 20,
+			offered: () => version !== 'skip',
+			async run(ctx) {
+				wallSlot.show(false);
+				const q = recapPage('S3-07.pan.1', S3_RECAP);
+				show(ctx, q, { hint: { button: 'gap-1' } });
+				for (;;) {
+					const e = await ctx.wait((x) => x.type === 'press' && /^gap-/.test(x.id));
+					log.firstChoice('S3-07', e.id);
+					if (e.id === 'gap-1') break;
+					stage.show('question', { ...q.content, lines: lines('S3-07.fbw.1'), gap: false });
+					ctx.again();
+				}
+				log.recap('S3', STRINGS[S3_RECAP[0]]);
+				await through(ctx, full('S3-07.log.1', [BUTTONS.SAVE]), 'save');
+				playCue('SND-LOG-SAVE');
+				log.save();
+				// "Save" (19) and "more" (6) do not fit one row (22).
+				show(ctx, fullLines([STRINGS['NAV.fbr.1']], [{ id: 'more', label: STRINGS['S3-07.btn.1'], side: 'left' }, BUTTONS.NEXT]), { hint: { button: 'next' } });
+				const e = await ctx.waitPress('more', 'next');
+				if (e.id === 'more') await through(ctx, full('S3-07.pan.2'));
+			},
+			async skip(ctx) {
+				log.recap('S3', null);
+				await through(ctx, full('S3-07.log.1', [BUTTONS.SAVE]), 'save');
+			},
+		},
+		{
+			id: 'S3-08',
+			tier: 'EXTRA',
+			target: 25,
+			private: true,
+			// OFF in the default build until the physician agrees (Q-11).
+			offered: () => playing() && env.s308 === true,
+			async run(ctx) {
+				show(ctx, cap('S3-08.cap.1'), { hint: { plate: replay } });
+				await ctx.wait((x) => x.type === 'replaydial' && x.index === 4);
+				strip('model', [NOTE('S3-08.note.1')]);
+				await through(ctx, cap('S3-08.cap.1'));
+			},
+		},
+		{
+			id: 'S3-90',
+			tier: 'SHORT',
+			target: 20,
+			private: true,
+			offered: () => version === 'skip',
+			async run(ctx) {
+				W.setStage(3);
+				session.setCalmOffer({ monitorLines: true });
+				await through(ctx, bridge3Page(1));
+				await through(ctx, bridge3Page(2), 'continue');
+			},
+		},
+	];
+
+	/** S3-06 part 4: the call. "Wait" gives the kind line and offers the
+	 *  call again; both calls get the same warm sound (SND-S3-CALL). */
+	async function theCall(ctx) {
+		show(ctx, callPage(), { hint: { button: 'call-1' } });
+		for (;;) {
+			const e = await ctx.wait((x) => x.type === 'press' && /^call-/.test(x.id));
+			log.firstChoice('S3-06', e.id === 'call-1' ? 'call' : 'wait');
+			if (e.id === 'call-1') break;
+			waited = true;
+			stage.show('question', callPage({ replace: lines('S3-06.fbw.1'), chosen: 'call-2' }).content);
+			ctx.again();
+		}
+		playCue('SND-S3-CALL');
+		log.set('waitedFirst', waited);
+		await through(ctx, full('S3-06.fbr.2'));
+	}
+
+	/** Whether S3-04 will run on this route (DEEPEN: main only; the pace
+	 *  keeper may still drop it - Wave 3B reads the engine's decision). */
+	function routeHasS304() {
+		return route === 'main';
+	}
+
+	function reset() {
+		replay.set(0);
+		replay.show(false);
+		clock.set(0);
+		clock.show(false);
+		plate.show(false);
+		wallSlot.show(false);
+		const preset = env.scene3Preset || scene3PresetFromLocation();
+		version = preset;
+		p3 = null;
+		p3b = null;
+		waited = false;
+		turns = [''];
+		turn = 0;
+		session.setCalmOffer({ diagram: version === 'play', monitorLines: false });
+	}
+
+	stage.onCalm((calm) => W.setCalm(calm));
+
+	return {
+		id: 3,
+		budget: 240,
+		steps,
+		async enter() {
+			W.show(true);
+			reset();
+			strip('slow', [slowNote(K)]);
+		},
+		async exit() {
+			session.setCalmOffer({ diagram: false });
+			replay.show(false);
+			clock.show(false);
+			stage.show(null);
+		},
+		async restart() {
+			reset();
+		},
+		/** The "wait" choice of S3-06 sizes the dead part in S4-06 (G-07). */
+		get waitedFirst() {
+			return waited;
+		},
+		todo: () => ({
+			world3: [...W.todo],
+			replayDial: [...replay.todo],
+			clockDial: [...clock.todo],
+			scanPlate: [...plate.todo],
+			wallSlot: [...wallSlot.todo],
+			session: [...session.todo],
+			monitor: [...monitor.todo],
+		}),
+		/** For the S3-90 bridge's call line (the one string). */
+		emergency: emergencyValues(),
+	};
+}

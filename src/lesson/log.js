@@ -72,6 +72,29 @@ export function createLog({ route }) {
 			data.steps.push(result);
 			save();
 		},
+		/**
+		 * Page 1 of the medic's log (S5-04; SCENES E.2): the recap lines
+		 * saved, the predictions made (a skip records "no prediction",
+		 * null) and the kinds identified by a scan and a name (S1-02 red
+		 * cell, S1-03 platelet, S1-04 white cell, each only when its step
+		 * was done, not skipped; Ruling P: "things identified").
+		 */
+		summary() {
+			const done = new Set(data.steps.filter((s) => s.status === 'done').map((s) => s.id));
+			const kinds = [
+				['red', 'S1-02'],
+				['platelet', 'S1-03'],
+				['white', 'S1-04'],
+			];
+			return {
+				saved: Object.values(data.recaps).filter((w) => w !== null && w !== undefined).length,
+				recapScenes: Object.keys(data.recaps),
+				predicted: Object.values(data.predictions).filter((p) => p !== null && p !== undefined).length,
+				asked: Object.keys(data.predictions).length,
+				identified: kinds.filter(([, id]) => done.has(id)).map(([k]) => k),
+				code: data.code,
+			};
+		},
 		save,
 	};
 }

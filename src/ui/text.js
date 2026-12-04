@@ -150,17 +150,18 @@ export function drawLine(ctx, text, x, baseline, font, options = {}) {
 	ctx.fillStyle = color;
 	ctx.textBaseline = 'alphabetic';
 	ctx.textAlign = 'left';
-	const at = termAt(text, term);
-	if (at < 0) {
+	const span = termSpan(text, term);
+	if (!span) {
 		ctx.font = font.css;
 		const w = ctx.measureText(text).width;
 		ctx.fillText(text, startX(x, w, align), baseline);
 		return w;
 	}
+	const { at, len } = span;
 	const parts = [
 		[text.slice(0, at), font.css],
-		[text.slice(at, at + term.length), font.boldCss],
-		[text.slice(at + term.length), font.css],
+		[text.slice(at, at + len), font.boldCss],
+		[text.slice(at + len), font.css],
 	];
 	let w = 0;
 	for (const [s, css] of parts) {
@@ -185,17 +186,16 @@ function startX(x, w, align) {
 
 /** Width of a line in a font, in canvas px (the term in 700 if given). */
 export function measureLine(ctx, text, font, term = null) {
-	const at = termAt(text, term);
-	if (at < 0) {
+	const span = termSpan(text, term);
+	if (!span) {
 		ctx.font = font.css;
 		return ctx.measureText(text).width;
 	}
+	const { at, len } = span;
 	ctx.font = font.css;
-	let w = ctx.measureText(
-		text.slice(0, at) + text.slice(at + term.length),
-	).width;
+	let w = ctx.measureText(text.slice(0, at) + text.slice(at + len)).width;
 	ctx.font = font.boldCss;
-	w += ctx.measureText(text.slice(at, at + term.length)).width;
+	w += ctx.measureText(text.slice(at, at + len)).width;
 	return w;
 }
 
@@ -214,9 +214,48 @@ export function roundRectPath(ctx, x, y, w, h, r) {
 	ctx.closePath();
 }
 
-/** Where a new term starts in a line, ignoring case (a term written in
- *  lowercase in SCRIPT's gloss may open the sentence), or -1. */
-function termAt(text, term) {
-	if (!term) return -1;
-	return text.toLowerCase().indexOf(term.toLowerCase());
+/**
+ * Where a new term stands in a line: { at, len } or null (T-006, bio
+ * preflight P-9). Case-blind (a term written in lowercase in SCRIPT's gloss
+ * may open the sentence). Word by word, a line word matches a term word
+ * when it STARTS with it, so a case ending is bolded with its word
+ * («шигдээсийг» for «шигдээс»); a stem change is not found («хэсгүүд» for
+ * «хэсэг»). A term that SCRIPT breaks across two lines is found in both:
+ * the line's END holds the term's first words, or its START its last.
+ */
+function termSpan(text, term) {
+	if (!term) return null;
+	const t = text.toLowerCase();
+	const exact = t.indexOf(term.toLowerCase());
+	if (exact >= 0) return { at: exact, len: term.length };
+	const tw = term.toLowerCase().split(' ');
+	const words = [];
+	const re = /\S+/g;
+	let m;
+	while ((m = re.exec(t))) words.push({ at: m.index, w: m[0] });
+	const strip = (w) => w.replace(/[.,:;!?]+$/, '');
+	const hit = (lw, k) => strip(lw.w).startsWith(tw[k]);
+	const span = (i, n) => {
+		const last = words[i + n - 1];
+		return { at: words[i].at, len: last.at + strip(last.w).length - words[i].at };
+	};
+	for (let i = 0; i + tw.length <= words.length; i++) {
+		let ok = true;
+		for (let k = 0; k < tw.length && ok; k++) ok = hit(words[i + k], k);
+		if (ok) return span(i, tw.length);
+	}
+	for (let n = tw.length - 1; n >= 1; n--) {
+		const i = words.length - n;
+		if (i >= 0) {
+			let ok = true;
+			for (let k = 0; k < n && ok; k++) ok = hit(words[i + k], k);
+			if (ok) return span(i, n);
+		}
+		if (n <= words.length) {
+			let ok = true;
+			for (let k = 0; k < n && ok; k++) ok = hit(words[k], tw.length - n + k);
+			if (ok) return span(0, n);
+		}
+	}
+	return null;
 }
