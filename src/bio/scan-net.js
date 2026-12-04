@@ -42,6 +42,7 @@ import { createCellMaterial } from './cell-material.js';
 import { createCellMesh } from './cells.js';
 import { createTissueMaterial } from './tissue-material.js';
 import { seededRandom } from './noise.js';
+import { setFogAmount } from '../render/fog.js';
 
 /** Radius of the piece of net, scene metres (D.11: 0.4-0.5 m across). */
 const PIECE_R = 0.23;
@@ -343,8 +344,19 @@ export function createScanPlateNet(o) {
 	for (const f of net.fibres)
 		for (let i = 0; i < f.length - 1; i++) rows.push([f[i], f[i + 1]]);
 	const geo = prismGeometry(THREAD_R);
-	const mat = createTissueMaterial({ kind: 'fibrin', textures: o.textures, doubleSide: true, name: 'Bio_Tissue_fibrin_scan' });
-	mat.fog = false;
+	// The program of the clot's fibrin and tethers (TISSUE_BIRTH +
+	// GROW_LENGTH, instance colour, double-sided, fogged): every thread is
+	// born long ago (birth -1e9, span 1 = fully grown at any clock), and the
+	// rest frame is fog amount 0, not `fog = false` (T-006 R-1, D-016).
+	geo.setAttribute('aBirth', new THREE.InstancedBufferAttribute(new Float32Array(rows.length * 2).map((_, k) => (k % 2 ? 1 : -1e9)), 2));
+	const mat = createTissueMaterial({
+		kind: 'fibrin',
+		textures: o.textures,
+		defines: { TISSUE_BIRTH: '', TISSUE_GROW_LENGTH: '' },
+		doubleSide: true,
+		name: 'Bio_Tissue_fibrin_scan',
+	});
+	setFogAmount(mat, 0);
 	const threads = new THREE.InstancedMesh(geo, mat, rows.length);
 	threads.name = 'Cell_FibrinNet_Scan_Threads';
 	threads.frustumCulled = false;
@@ -375,9 +387,9 @@ export function createScanPlateNet(o) {
 	threads.userData.exaggerationFactor = FIBRIN.factor;
 	threads.userData.trianglesPerInstance = SIDES * 2;
 
-	// Red cells held in the net: the plate's red-cell program (scan LOD).
-	const cellMat = createCellMaterial({ kind: 'rbc', lod: 'scan' });
-	cellMat.fog = false;
+	// Red cells held in the net: the plate's red-cell program (scan LOD,
+	// rest frame).
+	const cellMat = createCellMaterial({ kind: 'rbc', lod: 'scan', restFrame: true });
 	const cells = createCellMesh({ kind: 'rbc', lod: 'scan', capacity: CELLS.length, material: cellMat, name: 'Cell_FibrinNet_Scan_RBC', salt: 41 });
 	const bv = cells.geometry.getAttribute('aBioVar');
 	net.cells.forEach((fr, i) => {

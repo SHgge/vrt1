@@ -36,6 +36,7 @@ import {
 import { PALETTE, linearColor, litAlbedo } from './palette.js';
 import { HAZE } from './haze.js';
 import { RBC_PROFILE } from './rbc-geometry.js';
+import { setFogAmount } from '../render/fog.js';
 
 const VERTEX = /* glsl */ `
 #include <common>
@@ -334,6 +335,12 @@ const REDDEN_WORKING = [4, 16, 0.45];
  * @param {[number, number]} [options.nearFadeRange]  [start, end] in metres
  * @param {[number, number, number]} [options.redden] [start, end, amount]
  * @param {boolean} [options.trap]  BIO_TRAP (trapped red cells, D.11 d)
+ * @param {boolean} [options.restFrame]  a rest-frame copy (scan plate,
+ *   cockpit exhibit): the SAME program as the near / shell cells
+ *   (BIO_NEAR_FADE + alpha-to-coverage, with the near fade made inert by
+ *   NEAR_FADE_OFF) and fog amount 0 (src/render/fog.js setFogAmount): never
+ *   hazed, faded or calmed, without the separate `fog: false` program
+ *   (T-006 R-1, D-016). Never set `material.fog = false` on it.
  * @param {THREE.Texture} [options.ruffle]  slope texture (leuko)
  * @returns {THREE.ShaderMaterial}
  */
@@ -351,7 +358,8 @@ export function createCellMaterial(options) {
 	// by the uniform, so a hero or a CPU-moved copy shares the program of
 	// the fading population instead of adding one (PB E.3: one program per
 	// object type; T-006 program pass).
-	const nearProgram = !!options.nearFade || NEAR_LODS.includes(lod);
+	const nearProgram =
+		!!options.nearFade || !!options.restFrame || NEAR_LODS.includes(lod);
 	if (nearProgram) defines.BIO_NEAR_FADE = '';
 	if (options.trap) defines.BIO_TRAP = '';
 	defines.BIO_HAZE = '';
@@ -397,6 +405,7 @@ export function createCellMaterial(options) {
 	});
 	material.alphaToCoverage = nearProgram;
 	material.userData.bio = { kind, lod };
+	if (options.restFrame) setFogAmount(material, 0);
 	return material;
 }
 

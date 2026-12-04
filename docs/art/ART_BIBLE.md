@@ -2153,10 +2153,13 @@ route). Nothing judged on the headset.
 | Tethers on the fibrin net's program (`TISSUE_BIRTH` + `GROW_LENGTH`, born at -1e9) | -1 (`Bio_Tissue_fibrin` x2) | none |
 | Lipid droplets share the foam program (`TISSUE_FOAM`, look by `uFoamMix` 0 / 1) | -1 when the droplets are drawn | none |
 | Scene 4: wire, guide tube and balloons ONE program (`TOOL_PLAIN`, shape by `uToolKind`); the stent the second (PB E.3 "satin tools": 2) | -2 when Scene 4 is in | none |
+| Fix round 3 (T-006 R-1 / R-2, D-016): rest-frame copies keep `fog: true` with fog amount 0 (`src/render/fog.js` `setFogAmount`; `createCellMaterial({ restFrame: true })` also takes the near program with the fade inert). Scan-plate cells (`Cell_RBC_Scan`, `Cell_Platelet_Scan`, `Cell_Leuko_Scan`, `Cell_FibrinNet_Scan_RBC`) share the near / shell cell programs; the plate's net threads share the clot fibrin + tethers (`TISSUE_BIRTH` + `GROW_LENGTH`, all born, white instance colour on `Clot_Fibrin` / `Cell_Platelet_Tether`) | -3 measured (preview 43 -> 40; -4 expected, not yet measured, with world3's `Cockpit_ScanPlate3_Active` on `restFrame`) | none (before / after frames `docs/research/evidence/T-006/fix3/bio-*`) |
 
 Not merged here (owners): `FLOW_SIZE_FACTOR` is a define in `src/sim/population.js` (one more `Bio_Cell_leuko_detailed`;
-a uniform or `aBioVar.x` would remove it); the scan-plate copies stay unfogged (audit `rest-frame-not-mixed`), so their
-3 programs remain; the LDL bead and halo are 2 by design.
+a uniform or `aBioVar.x` would remove it); the LDL bead and halo are 2 by design. The scan-plate copies are no longer
+`fog: false` (fix round 3 above); a rest-frame copy passes `rest-frame-not-mixed` by its fog amount 0, never by
+`material.fog = false` on a material that should share a fogged program. The wall's paving and grain are built once
+per page (`wall.js` module cache): never dispose one wall's `textures` while another wall draws.
 
 Review fixes:
 - Artery picture (visuals M-2, F-160): frontal view; the guide tube ends at the root of the aorta where BOTH coronary

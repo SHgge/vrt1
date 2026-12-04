@@ -778,6 +778,9 @@ export function createClot(o) {
 			fibBirth[i * 2 + 1] = 0.25;
 		});
 	}
+	// All-white instance colour (tint x 1): the program of the scan plate's
+	// net (USE_INSTANCING_COLOR), no look change (T-006 R-2).
+	fibrin.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, fibCap) * 3).fill(1), 3);
 	fibrin.userData.births = Float32Array.from(fibRows.map((r) => r.birth));
 	fibrin.renderOrder = 44;
 
@@ -825,6 +828,7 @@ export function createClot(o) {
 	const tetherGeo = threadGeometry(0.008);
 	tetherGeo.setAttribute('aBirth', new THREE.InstancedBufferAttribute(new Float32Array(6 * 2).map((_, k) => (k % 2 ? 1 : -1e9)), 2));
 	const tether = new THREE.InstancedMesh(tetherGeo, tetherMat, 6);
+	tether.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(6 * 3).fill(1), 3); // white: the net's program
 	tether.name = 'Cell_Platelet_Tether';
 	tether.frustumCulled = false;
 	tether.userData.exaggeration = 'enlarged'; // X-18 catching protein drawn as a thread
