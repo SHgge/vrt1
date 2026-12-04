@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 16:40 +0800 | HEAD at update: cbf3a3e (+ this commit) | Branch: dev
+Updated: 2026-12-04 16:41 +0800 | HEAD at update: 687a35f (+ this commit) | Branch: dev
 
 ## Now
 
@@ -15,7 +15,8 @@ QA review DONE 5ace60f: FAIL, 8 major / 21 minor (docs/reviews/qa-2026-12-04-T-0
 RUNNING fix round 1 (all Opus; if one died, relaunch with the brief in T-006 step 3 + CONTINUE):
 - lesson-designer: M-1, M-3, M-5, M-7, M-8 (world2), m-15, m-18, SCENES B.4 re-time -> evidence/T-006/fix1/.
 - hemodynamics-sim-engineer (src/sim only): M-2, M-8 sim side (finish() idempotent), m-9, m-10.
-- cell-lookdev-artist (src/bio only): M-4 fibrin-net still copy for the scan plate; lesson wires world3.js after.
+- cell-lookdev-artist M-4 net copy DONE 687a35f (createScanPlateNet); wiring + m-4 fog sent to the lesson-designer.
+  Owed for the net: biomedical review, render cost check, device legibility check.
 - biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
 - Teacher text (Mongolian, scene by scene): owner wants only a PDF -> exported to ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf
   (8 pages, checked). The Claude Doc was deleted at the owner's request (15:1x); the PDF is the only copy.
