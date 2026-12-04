@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 02:21 +0800 | HEAD at update: 925671b (+ this commit) | Branch: dev
+Updated: 2026-12-05 02:48 +0800 | HEAD at update: 3d34651 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -17,9 +17,9 @@ Fix round 2 DONE: sim bb363ec, lesson 2ee2e29 (audits main + demo: only strip-fi
 RUNNING (Opus; relaunch with the same brief + CONTINUE if one died):
 - qa-verifier: strip-fit reads row1Limits; scene-sim3 mono=enter|leave + mid-entry captures; re-run of all old checks
   and audits; DC-T6 rows into DEVICE_CHECKS -> docs/reviews/qa-2026-12-05-T-006-recheck.md, evidence/T-006/qa2/.
-- render review DONE 978fb58 (APPROVE; plan 47 -> 39 programs) + D-016. Fix round 3 RUNNING: lesson-designer L-1..L-4 +
-  texture sharing (evidence/T-006/fix3/); quest-render-engineer fog-amount uniform R-1 + geometry row in perf.sh.
-  Then artist R-1/R-2 (scan copies, net threads on shared programs). Device check DC-T6-R1 (boot time, programs) owed.
+- render review DONE 978fb58 (APPROVE; plan 47 -> 39 programs) + D-016. Round 3 lesson DONE 0eb1154 (47 -> 44 programs, textures
+  93.5 -> 63.1 MiB) + catheter fog 3d34651 (-> 43). RUNNING: render fog-amount R-1 + geometry row in perf.sh.
+  Then artist R-1/R-2 + wall.js texture cache + look sign-off smear 1024 / overlay 512. Device check DC-T6-R1 (boot time, programs) owed.
 Bio fix-1 review DONE 1445c49 (all its fixes in bb363ec / 2ee2e29); bio still to confirm the S2-07 one-line card (D-015).
 - biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
 - Teacher text (Mongolian, scene by scene): owner wants only a PDF -> exported to ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf
@@ -28,7 +28,7 @@ Then: one fix round by the owners; owner's headset feedback first when it arrive
 
 ## Uncommitted work expected
 
-- Why uncommitted: qa-verifier (src/dev, tools, DEVICE_CHECKS), lesson (src/scenes), render (src/render, perf.sh) editing (checked 02:21) MASTER_PROMPT.md: only a trailing newline
+- Why uncommitted: qa-verifier (src/dev, tools, DEVICE_CHECKS), render (src/render, perf.sh) editing (checked 02:21) MASTER_PROMPT.md: only a trailing newline
   dropped by someone else, left alone. st1/st2.txt = scratch, not ours.
 - Snapshots: refs/wip/20261205-022149 (QA recheck + round 3 mid-edit), refs/wip/20261204-172800, refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
