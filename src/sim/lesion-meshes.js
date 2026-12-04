@@ -530,7 +530,13 @@ const DROPLET_D = 0.075;
 /** A cell on the cut face shows this share of its radius in front of it
  *  (bio plaque.js places its foam cells so: "protruding a third"). */
 const BEHIND_FACE = 0.35;
-const IN_BLOCK = new Set(['MACROPHAGE', 'ENGULFING', 'STUCK_WAIT', 'STUCK']);
+/** States drawn in the block frame. ENTERING is one of them (QA M-2): the
+ *  block is there from the call of goIn() / skip(), i.e. inside the world
+ *  fade's swap, and the cell squeezes in at the top edge of its cut face. */
+const IN_BLOCK = new Set(['ENTERING', 'MACROPHAGE', 'ENGULFING', 'STUCK_WAIT', 'STUCK']);
+/** ENTERING in the block: share of the passage at which the cell is
+ *  halfway through the lining (squeeze greatest; authored). */
+const LINING_AT = 0.4;
 
 /**
  * The hero in the world, and the lifted cell block (src/bio
@@ -633,8 +639,21 @@ export function createMonocyteMeshes(look) {
 			look1.foam = foam;
 			look1.lobes = 0.7 * (1 - 0.5 * foam);
 			look1.squeeze = 0;
+			let heroY = task.heroAt[1];
+			if (st.state === 'ENTERING') {
+				// From resting flattened ON the lining (the top face, y = 0) at
+				// the cut edge, through it, down to its place in the wall.
+				const f = st.enterF;
+				const top = r * st.flatten;
+				heroY = top + (task.heroAt[1] - top) * f;
+				const sq0 = (1 - st.flatten) / 0.45;
+				look1.squeeze =
+					f < LINING_AT
+						? sq0 + (1 - sq0) * (f / LINING_AT)
+						: 1 - (f - LINING_AT) / (1 - LINING_AT);
+			}
 			heroLook.setState(look1);
-			hero.setMatrixAt(0, onFace(task.heroAt[0], task.heroAt[1], r, 1));
+			hero.setMatrixAt(0, onFace(task.heroAt[0], heroY, r, 1));
 			hero.instanceMatrix.needsUpdate = true;
 			let n = 0;
 			for (let i = 0; i < st.followers.length; i++) {

@@ -52,15 +52,15 @@
  *   seconds, dt), onRunRestart(i) (the still first frame after a pause),
  *   onRunEnd(i, { skipped }), onSettled(i) (the lock-out has ended).
  */
+import { AGE_MARKS, AGE_RUN_SECONDS } from '../sim/params.js';
 import { FONT_STACK, fontReady } from '../ui/font.js';
 import { createMagDial } from './dial.js';
 import { createRunClock } from './run-clock.js';
 import { setHeartbeatRest } from './session-state.js';
 
-/** SCENES S2-01..S2-06: the ages on the dial (the patient is 52 "today"). */
-export const AGE_MARKS = Object.freeze([15, 25, 35, 45, 52]);
-/** S1 F.2 (decided): 6.0 s per ten years, 4.2 s for the last seven. */
-export const AGE_RUN_SECONDS = Object.freeze([6.0, 6.0, 6.0, 4.2]);
+/** The ages on the dial and the run lengths have one source, src/sim/params.js
+ *  (QA m-9); re-exported here for the callers that import them from core. */
+export { AGE_MARKS, AGE_RUN_SECONDS };
 /** S1 F.3 (decided) at the one replay factor 47: the pale stage 1.3 s
  *  before the scan of S3-03 and 2.6 s after it (`runTail`), 5.9 s for
  *  S3-04, 12.0 s for S3-05. The cue (2 s, RC-15) and the tear are the
