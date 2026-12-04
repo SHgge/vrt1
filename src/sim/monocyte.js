@@ -1,0 +1,355 @@
+/**
+ * @file The white-cell task of S2-04: one scripted monocyte rolls over the
+ * streak, stops, squeezes in, swallows four droplets, stays; three more
+ * arrive and one macrophage divides (owner: hemodynamics-sim-engineer;
+ * S1 F.2 "Monocyte to foam cell"; F-062, F-063, F-073, F-074, F-076,
+ * F-084, F-153).
+ *
+ * CPU, a handful of instances (PERF_BUDGET D.3: at most 100 CPU-moved in
+ * Scene 2). Kind 2 of S1 A.1: order from the rows, every duration
+ * authored (params MONOCYTE). The clock label FOLLOWS THE STATE (A-11):
+ * only ROLLING is at real speed; from ARRESTED on, "shortened".
+ *
+ * Two frames:
+ *   world  the artery frame of the flow group (s along the stream, y above
+ *          the lining, a ahead): ROLLING, ARRESTED, ENTERING
+ *   block  the lifted cell block (form (b) of UI-17; placed by the lesson,
+ *          front about 3 m from the eye): origin at the centre of its top
+ *          (the lining), x along the stream, y up, z towards the student.
+ *          MACROPHAGE, ENGULFING, STUCK; the droplets and the followers.
+ */
+import { MAX_STEP_SECONDS, MONOCYTE, SCENE_M_PER_UM, STREAK } from './params.js';
+import { smooth01 } from './flow.js';
+
+export const MONOCYTE_STATES = Object.freeze([
+	'FLOWING',
+	'ROLLING',
+	'ARRESTED',
+	'ENTERING',
+	'MACROPHAGE',
+	'ENGULFING',
+	'STUCK_WAIT',
+	'STUCK',
+	'DONE',
+]);
+
+const LABEL_OF = {
+	FLOWING: null,
+	ROLLING: 'realSpeed',
+	ARRESTED: 'shortened',
+	ENTERING: 'shortened',
+	MACROPHAGE: 'shortened',
+	ENGULFING: 'shortened',
+	STUCK_WAIT: 'shortened',
+	STUCK: 'shortened',
+	DONE: null,
+};
+
+const R_START = (MONOCYTE.diameterUm * SCENE_M_PER_UM) / 2; // 0.08 m
+const R_FOAM = (MONOCYTE.foamDiameterUm * SCENE_M_PER_UM) / 2; // 0.234 m
+const DROPLET_TOTAL = MONOCYTE.droplets.reduce((a, b) => a + b, 0); // 12
+/** Where the hero sits in the block, and where the droplets wait (block
+ *  frame, m; authored). */
+const HERO_AT = [0, -0.35, 0];
+const FOLLOWER_AT = [
+	[-0.45, -0.3, 0.15],
+	[0.45, -0.32, -0.1],
+	[0.1, -0.55, 0.3],
+];
+
+/** Droplet places round the hero (block frame), deterministic. */
+function dropletPlace(i, out, k) {
+	const t = i * 2.399963; // golden angle
+	const r = 0.42 + 0.08 * ((i * 7) % 3);
+	out[k] = HERO_AT[0] + r * Math.cos(t);
+	out[k + 1] = HERO_AT[1] + 0.12 * Math.sin(1.7 * t);
+	out[k + 2] = HERO_AT[2] + r * 0.6 * Math.sin(t);
+}
+
+/**
+ * @param {{ s0?: number, a?: number }} [options] start of the roll along
+ *   the stream (m) and its arc ahead of the seat (default: over the
+ *   streak, params STREAK)
+ */
+export function createMonocyteTask(options = {}) {
+	const s0 = options.s0 !== undefined ? options.s0 : -0.9;
+	const a = options.a !== undefined ? options.a : STREAK.a;
+	const drop = new Float32Array(3 * DROPLET_TOTAL);
+	for (let i = 0; i < DROPLET_TOTAL; i++) dropletPlace(i, drop, 3 * i);
+	const state = {
+		state: 'FLOWING',
+		stateT: 0,
+		labelKey: null,
+		/** Flow must be hidden: the close-up at real speed and the block
+		 *  (S1 B.4: free cells would move at hundreds of m/s; F-149). */
+		flowHidden: false,
+		/** Hero in the world frame: s, height of its centre above the
+		 *  lining (negative = inside the wall), a; flattening 1 = round. */
+		s: s0,
+		y: R_START,
+		a,
+		flatten: 1,
+		/** Hero in the block frame. */
+		block: Float32Array.from(HERO_AT),
+		radius: R_START,
+		yellow: 0,
+		swallowed: 0,
+		/** Droplets: arrived (visible) count, and progress of the one being
+		 *  swallowed (index, 0..1). */
+		dropletsArrived: MONOCYTE.droplets[0],
+		dropletPos: drop,
+		dropletEaten: new Uint8Array(DROPLET_TOTAL),
+		engulfIndex: -1,
+		engulfProgress: 0,
+		/** Followers (STUCK): how far each has come in 0..1; division 0..1. */
+		followers: new Float32Array(MONOCYTE.followers),
+		division: 0,
+		skipping: false,
+		log: [],
+		time: 0,
+	};
+	let acc = 0;
+	let skipScale = 1;
+
+	function enter(name) {
+		state.state = name;
+		state.stateT = 0;
+		state.labelKey = LABEL_OF[name];
+		state.flowHidden = name !== 'FLOWING';
+		state.log.push({ state: name, t: state.time });
+	}
+
+	function tick(h) {
+		state.time += h;
+		state.stateT += h;
+		const t = state.stateT;
+		switch (state.state) {
+			case 'ROLLING': {
+				const len = MONOCYTE.rollLength;
+				state.s = s0 + Math.min(len, MONOCYTE.rollSpeed * t);
+				if (MONOCYTE.rollSpeed * t >= len) enter('ARRESTED');
+				break;
+			}
+			case 'ARRESTED':
+				state.flatten = 1 - (1 - MONOCYTE.flatten) * smooth01(t / 0.6);
+				if (state.skipping && t > 0.2 * skipScale) machine.goIn();
+				break;
+			case 'ENTERING': {
+				const f = smooth01(t / (MONOCYTE.enterSeconds * skipScale));
+				state.y = R_START * MONOCYTE.flatten * (1 - f) - 0.25 * f;
+				if (f >= 1) enter('MACROPHAGE');
+				break;
+			}
+			case 'MACROPHAGE':
+				if (state.skipping) machine.swallow(state.swallowed);
+				break;
+			case 'ENGULFING': {
+				const k = state.swallowed;
+				const d = MONOCYTE.engulfSeconds[k] * skipScale;
+				const f = smooth01(t / d);
+				state.engulfProgress = f;
+				const r0 = R_START + ((R_FOAM - R_START) * k) / 4;
+				const r1 = R_START + ((R_FOAM - R_START) * (k + 1)) / 4;
+				state.radius = r0 + (r1 - r0) * f;
+				state.yellow = (k + f) / 4;
+				if (f >= 1) {
+					state.dropletEaten[state.engulfIndex] = 1;
+					state.swallowed = k + 1;
+					state.engulfIndex = -1;
+					state.engulfProgress = 0;
+					// More droplets have arrived than before (SCENES S2-04).
+					state.dropletsArrived = Math.min(
+						DROPLET_TOTAL,
+						state.dropletsArrived + MONOCYTE.droplets[k + 1],
+					);
+					enter(state.swallowed >= 4 ? 'STUCK_WAIT' : 'MACROPHAGE');
+				}
+				break;
+			}
+			case 'STUCK_WAIT':
+				if (state.skipping) machine.leave();
+				break;
+			case 'STUCK': {
+				const step = 1.0 * skipScale;
+				for (let i = 0; i < state.followers.length; i++)
+					state.followers[i] = smooth01((t - i * step) / (1.5 * skipScale));
+				state.division = smooth01((t - 4 * step) / (1.5 * skipScale));
+				if (state.skipping && state.division >= 1) state.skipping = false;
+				break;
+			}
+			default:
+				break;
+		}
+	}
+
+	const machine = {
+		state,
+		/** Followers' resting places and the division (block frame). */
+		followerAt: FOLLOWER_AT,
+		heroAt: HERO_AT,
+		dropletTotal: DROPLET_TOTAL,
+		/** Start the roll (after the world fade into the close-up). */
+		start() {
+			if (state.state !== 'FLOWING') return false;
+			enter('ROLLING');
+			return true;
+		},
+		/** The press "go in" on the arrested cell. */
+		goIn() {
+			if (state.state !== 'ARRESTED') return false;
+			enter('ENTERING');
+			return true;
+		},
+		/** The press on droplet i (any arrived, uneaten droplet). */
+		swallow(i) {
+			if (state.state !== 'MACROPHAGE') return false;
+			let k = i;
+			if (k < 0 || k >= state.dropletsArrived || state.dropletEaten[k])
+				for (k = 0; k < state.dropletsArrived; k++) if (!state.dropletEaten[k]) break;
+			if (k >= state.dropletsArrived) return false;
+			state.engulfIndex = k;
+			enter('ENGULFING');
+			return true;
+		},
+		/** The press "leave the wall": nothing leaves; the cell stays and
+		 *  the followers arrive (F-074 wording; review SH-04). */
+		leave() {
+			if (state.state !== 'STUCK_WAIT') return false;
+			enter('STUCK');
+			return true;
+		},
+		/** Droplet position i at its current progress (block frame). */
+		dropletAt(i, out) {
+			const k = 3 * i;
+			let f = 0;
+			if (i === state.engulfIndex) f = state.engulfProgress;
+			if (state.dropletEaten[i]) f = 1;
+			out[0] = drop[k] + (HERO_AT[0] - drop[k]) * f;
+			out[1] = drop[k + 1] + (HERO_AT[1] - drop[k + 1]) * f;
+			out[2] = drop[k + 2] + (HERO_AT[2] - drop[k + 2]) * f;
+			out[3] = state.dropletEaten[i] || i >= state.dropletsArrived ? 0 : 1 - 0.6 * f;
+			return out;
+		},
+		/** "Skip step": the same sequence in about 6 s (S1 F.2). */
+		skip() {
+			skipScale = 0.3;
+			state.skipping = true;
+			if (state.state === 'FLOWING') enter('ROLLING');
+			if (state.state === 'ROLLING') {
+				state.s = s0 + MONOCYTE.rollLength;
+				enter('ARRESTED');
+			}
+		},
+		update(dt) {
+			if (!(dt > 0) || state.state === 'FLOWING' || state.state === 'DONE') return;
+			acc += dt > MAX_STEP_SECONDS ? MAX_STEP_SECONDS : dt;
+			const h = 1 / 90;
+			let n = 0;
+			while (acc >= h && n < 9) {
+				tick(h);
+				acc -= h;
+				n++;
+			}
+		},
+		/** The block leaves under a world fade after S2-04: the task ends,
+		 *  its cells are no longer drawn and the flow may show again. */
+		finish() {
+			state.state = 'DONE';
+			state.labelKey = null;
+			state.flowHidden = false;
+			state.log.push({ state: 'DONE', t: state.time });
+		},
+		/** Is the roll inside the streak footprint (A-05, Scene 2)? */
+		insideFootprint() {
+			return (
+				Math.abs(state.s) <= STREAK.halfS + 1e-6 &&
+				Math.abs(state.a - STREAK.a) <= STREAK.halfA + 1e-6
+			);
+		},
+	};
+	return machine;
+}
+
+/**
+ * LDL particles of S2-03 (S1 F.2, E.5; F-070 to F-072): schedule built
+ * once from the seed. Wall beads carry an entry age and a target place
+ * under the lining inside the streak footprint (sorted by entry age, so
+ * the drawn `count` = the number entered by the age clock); blood beads
+ * ride near-wall lanes over the worked wall (drawn while the flow shows).
+ * The age clock decides each wall bead's state in the shader:
+ *   CROSSING (through a lining cell, never a seam or a hole) -> HELD ->
+ *   CHANGED (tint; label "colour change is a symbol") -> CLUMPED.
+ * EATEN is shown on the lifted block (S2-04 droplets), not here.
+ */
+export function buildLdlSchedule(options = {}) {
+	const rng = mulberry(((options.seed || 0) ^ 0x1d1) >>> 0);
+	const nw = options.wall || 1000;
+	const nb = options.blood || 500;
+	const clusters = new Float32Array(2 * STREAK.clusters);
+	for (let c = 0; c < STREAK.clusters; c++) {
+		const t = c * 2.399963;
+		const r = Math.sqrt((c + 0.5) / STREAK.clusters);
+		clusters[2 * c] = r * Math.cos(t) * STREAK.halfS * 0.8;
+		clusters[2 * c + 1] = STREAK.a + r * Math.sin(t) * STREAK.halfA * 0.8;
+	}
+	const entry = new Float32Array(nw);
+	const place = new Float32Array(4 * nw); // s, a, depth, cluster
+	for (let i = 0; i < nw; i++) {
+		const u = (i + rng()) / nw;
+		// 5 % before 15 (the "few yellow dots"), 70 % from 15 to 25, the
+		// rest to 52 (authored; no row gives a rate).
+		entry[i] = u < 0.05 ? 13 + 40 * u : u < 0.75 ? 15 + ((u - 0.05) / 0.7) * 10 : 25 + ((u - 0.75) / 0.25) * 27;
+		const c = Math.floor(rng() * STREAK.clusters);
+		// Inside the elliptic footprint, denser near the clusters.
+		const rr = Math.sqrt(rng());
+		const tt = 2 * Math.PI * rng();
+		place[4 * i] = rr * Math.cos(tt) * STREAK.halfS;
+		place[4 * i + 1] = STREAK.a + rr * Math.sin(tt) * STREAK.halfA;
+		place[4 * i + 2] = STREAK.depthMin + (STREAK.depthMax - STREAK.depthMin) * rng();
+		place[4 * i + 3] = c;
+	}
+	// Sort by entry age.
+	const order = Array.from({ length: nw }, (_, i) => i).sort((x, y) => entry[x] - entry[y]);
+	const e2 = new Float32Array(nw);
+	const p2 = new Float32Array(4 * nw);
+	order.forEach((j, i) => {
+		e2[i] = entry[j];
+		for (let k = 0; k < 4; k++) p2[4 * i + k] = place[4 * j + k];
+	});
+	// Blood beads: one per lane (y0 above the lining, a ahead), phase.
+	const blood = new Float32Array(4 * nb);
+	for (let i = 0; i < nb; i++) {
+		blood[4 * i] = 0.05 + 1.2 * Math.pow(rng(), 1.5);
+		blood[4 * i + 1] = 2.2 + 6 * rng();
+		blood[4 * i + 2] = 40 * rng();
+		blood[4 * i + 3] = i;
+	}
+	return {
+		wall: { count: nw, entry: e2, place: p2 },
+		blood: { count: nb, lanes: blood },
+		clusters,
+		/** Wall beads entered by `age` (the drawn count). */
+		entered(age) {
+			let lo = 0;
+			let hi = nw;
+			while (lo < hi) {
+				const mid = (lo + hi) >> 1;
+				if (e2[mid] <= age) lo = mid + 1;
+				else hi = mid;
+			}
+			return lo;
+		},
+	};
+}
+
+/** Build-time generator (mulberry32). */
+function mulberry(seed) {
+	let s = seed || 1;
+	return () => {
+		s = (s + 0x6d2b79f5) >>> 0;
+		let t = s;
+		t = Math.imul(t ^ (t >>> 15), t | 1);
+		t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+	};
+}

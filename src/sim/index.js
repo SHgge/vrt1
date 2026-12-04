@@ -67,3 +67,28 @@ export {
 export { cellIdentity, hash32, unit } from './hash.js';
 export { createScene1Flow } from './scene1-flow.js';
 export { createWhiteAssist, viewClass } from './white-assist.js';
+export * from './plaque.js';
+export * from './clot.js';
+export * from './monocyte.js';
+export * from './lesion-meshes.js';
+export {
+	createScene2Flow,
+	createScene3Flow,
+	ldlDrawFactor,
+} from './scene23-flow.js';
+export { setDepositRelief } from './population.js';
+export {
+	auditFactors,
+	auditLesion,
+	auditMonocyte,
+	auditScene2Model,
+	auditScene3Model,
+} from './audits-lesion.js';
+export {
+	PLAQUE_AREA_SHARE,
+	TREATMENT_STATES,
+	auditTreatment,
+	createScene4Flow,
+	createTreatment,
+	flowGrade,
+} from './treatment.js';
