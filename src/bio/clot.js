@@ -28,7 +28,10 @@
 import * as THREE from 'three';
 
 import {
+	CRACK,
 	DEPOSIT,
+	TEAR_FLOOR_DEPTH,
+	TEAR_PATCH,
 	capThinness,
 	depositHeight,
 	depositSurface,
@@ -47,10 +50,8 @@ import { seededRandom } from './noise.js';
 export const DEPOSIT_CUTOUT = Object.freeze({ x0: -21.6, x1: 21.6, s0: 2.4, s1: 24.8 });
 /** The hero cap's rectangle on the face (x along, a across, metres). */
 export const HERO_RECT = Object.freeze({ x0: -1.05, x1: 1.05, a0: 3.1, a1: 4.1 });
-/** The crack across the stream at the shoulder (a range, x of the line). */
-const CRACK = Object.freeze({ x: 0, a0: 3.3, a1: 3.9 });
 /** Cap thickness at the tear: about 0.5 m (F-087: 23 um; art guidance). */
-const FLAP_THICK = 0.5;
+const FLAP_THICK = TEAR_FLOOR_DEPTH - 0.01;
 
 /** Fibrin as drawn (D.11, AB-17): width capped at 2 cm, true 0.1-0.2 um
  *  = 2-4 mm of scene; the label of X-08 reads `factor`. */
@@ -800,7 +801,8 @@ export function createClot(o) {
 		// thread from the underside to the surface, trailing upstream
 		const r = LENS_B + (BALL_R - LENS_B) * activation;
 		const p0 = [p[0] - n[0] * r * 0.8, p[1] - n[1] * r * 0.8, p[2] - n[2] * r * 0.8];
-		const p1 = [p[0] - 0.07 - n[0] * (r + 0.025), p[1] - n[1] * (r + 0.025), p[2] - n[2] * (r + 0.025)];
+		// along the paste floor, trailing upstream (X-18: drawn as a thread)
+		const p1 = [p[0] - 0.07 - n[0] * r * 0.95, p[1] - n[1] * r * 0.95, p[2] - n[2] * r * 0.95];
 		segmentMatrix(p0, p1, heroM, heroQ, heroV, heroS);
 		if (!tetherOn) heroM.makeScale(0, 0, 0);
 		tether.setMatrixAt(i, heroM);
@@ -809,17 +811,23 @@ export function createClot(o) {
 		tether.instanceMatrix.needsUpdate = true;
 		actAttr.needsUpdate = true;
 	}
-	const capturePlaces = [];
-	for (let i = 0; i < 6; i++) {
-		const x = tear.x + (i - 2.5) * 0.17 + (random() - 0.5) * 0.05;
-		const a = tear.a + (random() - 0.5) * 0.4;
-		depositSurface(x, a, tmpP, tmpN, heightAt);
-		const lift = LENS_B + 0.03;
-		capturePlaces.push({
-			p: [tmpP[0] + tmpN[0] * lift, tmpP[1] + tmpN[1] * lift, tmpP[2] + tmpN[2] * lift],
+	// The six caught platelets: on THE tear patch (deposit-shape.js
+	// TEAR_PATCH, read by src/sim too), each on the exposed paste inside
+	// the drawn opening, or at its torn rim: never on intact lining or the
+	// flap's top (review B-1; F-101). The opening at full split spans
+	// x - 0.12 w .. x + 0.20 w (w the crack profile at that a): an anchor
+	// outside it is moved to 3 cm inside the rim.
+	const capturePlaces = TEAR_PATCH.anchors.map((an) => {
+		const w = an.a > CRACK.a0 && an.a < CRACK.a1 ? Math.pow(Math.sin((Math.PI * (an.a - CRACK.a0)) / (CRACK.a1 - CRACK.a0)), 0.7) : 0;
+		const x = Math.min(CRACK.x + 0.2 * w - 0.03, Math.max(CRACK.x - 0.12 * w + 0.03, an.x));
+		depositSurface(x, an.a, tmpP, tmpN, heightAt);
+		const d = TEAR_FLOOR_DEPTH - LENS_B - 0.004;
+		return {
+			p: [tmpP[0] - tmpN[0] * d, tmpP[1] - tmpN[1] * d, tmpP[2] - tmpN[2] * d],
 			n: [...tmpN],
-		});
-	}
+			anchor: { x, a: an.a },
+		};
+	});
 
 	const countBorn = (births, T) => {
 		let lo = 0;

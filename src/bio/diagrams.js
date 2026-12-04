@@ -139,10 +139,18 @@ void main() {
 	// Schematic artery on the outer surface, the blocked place upstream of
 	// the wedge (left), its branch into the wedge.
 	float ra = outer + 0.03;
-	float tube = aa( abs( r - ra ) - 0.011 ) * step( -1.3, ang ) * step( ang, 1.3 );
-	col = mix( col, uArtery, tube );
-	col = mix( col, uLine, aa( abs( abs( r - ra ) - 0.011 ) - 0.0012 ) * step( -1.3, ang ) * step( ang, 1.3 ) );
+	// The artery ends over the wedge's far edge: the wedge is its
+	// territory (review B-2). While blocked, the part beyond the plug is
+	// an EMPTY vessel (background inside, outline kept); reopened, the
+	// whole tube is artery colour again.
 	float plugA = -halfW - 0.12;
+	float inRange = step( -1.3, ang ) * step( ang, halfW + 0.03 );
+	float inTube = aa( abs( r - ra ) - 0.011 ) * inRange;
+	vec3 tubeCol = ( uState.w > 0.5 && ang > plugA ) ? uInk : uArtery;
+	col = mix( col, tubeCol, inTube );
+	float wall = aa( abs( abs( r - ra ) - 0.011 ) - 0.0012 ) * inRange;
+	float endCap = aa( abs( ( ang - halfW - 0.03 ) * r ) - 0.0012 ) * aa( abs( r - ra ) - 0.0122 );
+	col = mix( col, uLine, max( wall, endCap ) );
 	float plug = aa( abs( ang - plugA ) * r - 0.012 ) * aa( abs( r - ra ) - 0.011 ) * uState.w;
 	col = mix( col, uPlug, plug );
 	// Legend swatches (words: src/ui), top right, 3 or 4.

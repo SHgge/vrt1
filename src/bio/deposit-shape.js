@@ -27,11 +27,15 @@
  *     with d = a - a_m; about 0.4 m high 3.0 m out, 1.6 m at 3.6 m, 2.2 m
  *     at 4.0 m
  *     ("at most 0.7 m at 3 m and 2.2 m at 4 m", S1 F.2a);
- *   - a smooth crest at H_c = 20 m (b = 0.45-0.51 gives 17-23 m of
- *     deposit, S1 F.2a), rounded by a polynomial smooth minimum of width
- *     6 m, so the mound fills the far view and dissolves in the haze;
- *   - along the stream the crest rises by 6 % per 20 m downstream (the
- *     station is on the upstream shoulder, S1 C.7): an authored slope.
+ *   - a plateau at H_c = 5.74 m: the height into the CHANNEL, area-matched
+ *     to the lumen lost at the station (b = 0.51, lumen 0.817 A0: 518 m^2
+ *     over half the circumference; FACTS F-085 ruling; the sim's
+ *     `depositPlateau`). The 17-23 m of S1 F.2a is the deposit's THICKNESS
+ *     from the inner elastic sheet, most of it the outward bulge (review
+ *     bio-2026-12-04-T-006-visuals M-1). Rounded by a polynomial smooth
+ *     minimum of width 1.5 m, so the tear's place keeps its height;
+ *   - along the stream the section is the station's (no rise inside the
+ *     slab, M-1).
  * The largest slope anywhere is 1.46 (checked by `depositSelfCheck`).
  */
 
@@ -50,12 +54,13 @@ export const DEPOSIT = Object.freeze({
 	 *  the whole gradient; 1.45 leaves room for the margin wave (gradient
 	 *  about 1.453, checked by depositSelfCheck). */
 	slope: 1.45,
-	/** Crest height above the healthy wall (m): 17-23 m in S1 F.2a. */
-	crest: 20,
-	/** Width of the smooth minimum that rounds the crest (m). */
-	crestRound: 6,
-	/** Authored rise of the crest per metre downstream (share of crest). */
-	crestRise: 0.003,
+	/** Plateau height above the healthy wall (m): area-matched to the lumen
+	 *  lost at the station (F-085 ruling; sim depositPlateau). */
+	crest: 5.74,
+	/** Width of the smooth minimum that rounds the plateau edge (m). */
+	crestRound: 1.5,
+	/** Rise of the plateau per metre downstream: none inside the slab. */
+	crestRise: 0,
 	/** The tear's place on the face: x along the stream, a across (m). */
 	tear: Object.freeze({ x: 0, a: 3.6 }),
 	/**
@@ -70,6 +75,37 @@ function smin(a, b, k) {
 	const h = Math.max(k - Math.abs(a - b), 0) / k;
 	return Math.min(a, b) - (h * h * k) / 4;
 }
+
+/**
+ * The crack of the tear on the cap's lateral shoulder (clot.js draws it):
+ * across the stream at x, from a0 to a1; its edges part along the stream
+ * (-0.12 / +0.20 m at the middle when fully open).
+ */
+export const CRACK = Object.freeze({ x: 0, a0: 3.3, a1: 3.9 });
+
+/**
+ * THE tear patch: ONE definition, read by src/bio (capture places, the
+ * clot) and src/sim (TEAR_SITE, the captures) - never two (review
+ * bio-2026-12-04-T-006-visuals B-1). x along the stream, a across (arc
+ * ahead of the seat), length along the stream, width across, in scene m.
+ * The six anchors of the caught platelets lie inside the drawn opening:
+ * on the exposed core paste or at the torn rim, never on the flap's top
+ * (F-101: platelets stick to the wound). Depth of the paste floor below
+ * the face: TEAR_FLOOR_DEPTH.
+ */
+export const TEAR_PATCH = Object.freeze({
+	x: CRACK.x,
+	a: 3.6,
+	length: 0.3,
+	width: 0.6,
+	anchors: Object.freeze(
+		[0, 1, 2, 3, 4, 5].map((i) =>
+			Object.freeze({ x: CRACK.x + (i - 2.5) * 0.04, a: 3.42 + 0.072 * i }),
+		),
+	),
+});
+/** Depth of the exposed paste below the face at the tear (flap 0.5 m). */
+export const TEAR_FLOOR_DEPTH = 0.51;
 
 /** Lateral margin at position x along the stream (m ahead of the seat). */
 export function depositMargin(x, p = DEPOSIT) {
