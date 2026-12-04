@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 03:15 +0800 | HEAD at update: fbd498d (+ this commit) | Branch: dev
+Updated: 2026-12-05 03:21 +0800 | HEAD at update: 5f1887d (+ this commit) | Branch: dev
 
 ## Now
 
@@ -16,7 +16,8 @@ Fix round 1 DONE: bio 687a35f, sim f97c4c4, lesson 46e060f (all 8 QA majors; aud
 Fix round 2 DONE: sim bb363ec, lesson 2ee2e29 (audits main + demo: only strip-fit FAIL, an audit limit -> qa), D-015.
 QA recheck DONE 026f7e3: PASS-WITH-DEVICE-CHECK (7 majors fixed + M-6 by D-014; 23/23 audits on main/demo/short/demo5;
   open m-1 callouts, m-11 timing -> D-017, m-20 programs; new minors n-1..n-4). DC-023..039 queued in DEVICE_CHECKS.
-RUNNING round 4 (Opus): lesson-designer m-1 callouts + n-2 S5-01 card (evidence/T-006/fix4/); sim n-1 flattened hold.
+RUNNING round 4 (Opus): lesson-designer m-1 callouts + n-2 S5-01 card (evidence/T-006/fix4/); sim n-1 DONE 5f1887d (flatten 0.8 kept; DC-037 /
+  bio decide if it must look flatter).
 - render review DONE 978fb58 (APPROVE; plan 47 -> 39 programs) + D-016. Round 3 lesson DONE 0eb1154 (47 -> 44 programs, textures
   93.5 -> 63.1 MiB) + catheter fog 3d34651 (-> 43). render R-1 fog amount + geometry in use DONE 5536ff2
   (its scene-budget.js / perf.sh hunks wait with the QA hand-back).
@@ -29,7 +30,7 @@ Then: one fix round by the owners; owner's headset feedback first when it arrive
 
 ## Uncommitted work expected
 
-- Why uncommitted: artist (src/bio), lesson (src/scenes, src/ui), sim (src/sim) editing (checked 03:15).
+- Why uncommitted: artist (src/bio), lesson (src/scenes, src/ui), editing (checked 03:21).
   dropped by someone else, left alone. st1/st2.txt = scratch, not ours.
 - Snapshots: refs/wip/20261205-031044 (artist round 3 + round 4 mid-edit), refs/wip/20261204-172800, refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
