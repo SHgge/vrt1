@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 17:48 +0800 | HEAD at update: bb363ec (+ this commit) | Branch: dev
+Updated: 2026-12-04 17:48 +0800 | HEAD at update: ded9556 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -28,7 +28,7 @@ Then: one fix round by the owners; owner's headset feedback first when it arrive
 
 ## Uncommitted work expected
 
-- Why uncommitted: lesson-designer round 2 still editing src/scenes, src/ui, src/lesson (checked 17:48). st1/st2.txt = scratch, not ours.
+- Why uncommitted: lesson-designer round 2 still editing src/scenes, src/ui, src/lesson; now wiring the sim STILL key (checked 17:48). st1/st2.txt = scratch, not ours.
 - Snapshots: refs/wip/20261204-172800 (fix round 2 mid-edit), refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
 ## Next (ordered)
