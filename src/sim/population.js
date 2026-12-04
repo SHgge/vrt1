@@ -316,6 +316,10 @@ uniform vec4 flowHead;
 uniform float flowShow;
 uniform vec4 flowUi;
 uniform vec4 flowUi2;
+// Extra size of one group (a lymphocyte drawn with a neutrophil geometry):
+// a per-material UNIFORM, so groups that differ only by it share ONE
+// program (PERF_BUDGET E.3).
+uniform float flowSizeFactor;
 #ifdef FLOW_KIND_WHITE
 uniform vec2 flowAssist;
 #endif
@@ -450,9 +454,7 @@ export const FLOW_VERTEX_MAIN = /* glsl */ `
 		#else
 		flowScale = 1.0;
 		#endif
-		#ifdef FLOW_SIZE_FACTOR
-		flowScale *= FLOW_SIZE_FACTOR;
-		#endif
+		flowScale *= flowSizeFactor;
 		// Near dissolve from the LIVE head (UI-07, fallback form: shrink).
 		// Off where the material dissolves by alpha-to-coverage itself.
 		#ifndef FLOW_NO_SHRINK
@@ -523,12 +525,15 @@ export function applyFlowMotion(
 		[KIND_DEFINES[code]]: '',
 	});
 	if (deform) material.defines.FLOW_DEFORM = '';
-	if (size !== 1) material.defines.FLOW_SIZE_FACTOR = size.toFixed(5);
+	// Per material (onBeforeCompile runs per material even when the
+	// program is shared; the size is NOT part of the program key).
+	const sizeUniform = { value: size };
 	const previous = material.onBeforeCompile;
 	material.onBeforeCompile = function onBeforeCompile(shader, renderer) {
 		if (previous) previous.call(this, shader, renderer);
 		for (const key of Object.keys(flowUniforms))
 			shader.uniforms[key] = flowUniforms[key];
+		shader.uniforms.flowSizeFactor = sizeUniform;
 		let vs = shader.vertexShader;
 		if (vs.includes(BIO_MAIN_INCLUDE) && vs.includes(BIO_PARS_INCLUDE)) {
 			vs = vs.replace(
@@ -557,7 +562,7 @@ export function applyFlowMotion(
 	};
 	const previousKey = material.customProgramCacheKey;
 	material.customProgramCacheKey = function customProgramCacheKey() {
-		return `${previousKey ? previousKey.call(this) : ''}|flow-${kind}-${deform ? 1 : 0}-${size}`;
+		return `${previousKey ? previousKey.call(this) : ''}|flow-${kind}-${deform ? 1 : 0}`;
 	};
 	material.userData.flow = { kind, size, deform };
 	material.needsUpdate = true;
