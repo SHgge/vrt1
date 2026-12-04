@@ -160,9 +160,11 @@ and demo). The platelet's bracket moved into its answer label S1-02.ans.3, the f
 The stent is not named on the demo route (LOG.simp.14 no longer names it). The menu is the one place where a scene
 name may precede a first use (MENU.menu.6 to .8: list rows of 24 characters cannot hold brackets); the catheter is
 written «уян гуурс» there too.
-Routes (SCENES fourth revision c67724c, B.4): `route=full` (main), `route=short`, `route=demo` (jury demo, about 6:00,
-now WITH S3-01 - so S3-05.cap.0 is a reserve row) and `route=demo5` (its 5-minute form WITHOUT the Scene 4 block; S5-04
-page 1 only; the story ends at the call). demo5 meets no term of Scene 4; every first use it needs is the demo's.
+Routes (SCENES fourth revision c67724c, B.4; re-timed in the fifth revision, D-014): `route=full` (main), `route=short`,
+`route=demo` (jury demo, about 7 minutes - 6 min 53 s measured by the driver for page 1 of S5-04 - now WITH S3-01, so
+S3-05.cap.0 is a reserve row) and `route=demo5` (its shorter form WITHOUT the Scene 4 block, about 6 minutes - 5 min 52 s
+measured; no longer promised as a 5-minute form, D-014; S5-04 page 1 only; the story ends at the call). demo5 meets no
+term of Scene 4; every first use it needs is the demo's.
 
 ---
 
@@ -186,7 +188,7 @@ page 1 only; the story ends at the call). demo5 meets no term of Scene 4; every 
 | LA.pan.2 | pan | Өмнөх тэмдэглэл устана. Итгэлтэй байна уу? | 42 | The earlier log will be erased. Are you sure? | - | G-158* | PROV |
 | LA.btn.3 | btn | Тийм | 4 | Yes | - | - | final |
 | LA.btn.4 | btn | Үгүй | 4 | No | - | - | final |
-| LA.tmpl.1 | tmpl | Тохиргоо: {ROUTE}, амралт {PAUSE} секунд | 26 + value | Presets in force: route, pause length (review LD-18). Route names: «бүтэн» full, «богино» short, «үзүүлэх» demo (`route=demo`, about 6:00), «богино үзүүлэх» the 5-minute demo without Scene 4 (`route=demo5`, SCENES c67724c B.4; with it and a pause of 60: 42) | - | G-145* | PROV |
+| LA.tmpl.1 | tmpl | Тохиргоо: {ROUTE}, амралт {PAUSE} секунд | 26 + value | Presets in force: route, pause length (review LD-18). Route names: «бүтэн» full, «богино» short, «үзүүлэх» demo (`route=demo`, about 7 minutes, D-014), «богино үзүүлэх» the shorter demo without Scene 4 (`route=demo5`, about 6 minutes; no longer promised as a 5-minute form, D-014; SCENES B.4; with it and a pause of 60: 42). «богино үзүүлэх» ("short demo") names no duration and stays true: no change to the string | - | G-145* | PROV |
 
 Existing strings in `src/lesson/strings.js` (read 2026-12-03; no source edit made)
 
@@ -266,7 +268,7 @@ New keys the shell needs from this section: SH.sys.6, LA.*.
 | MENU.menu.16 | menu | Барихгүй дарах | 14 | Tap instead of hold: a setting with a drawn switch (18). The first draft's «Барихын оронд дарах» (19) was one over | - | G-167* | PROV |
 | MENU.pan.1 | pan | Энэ үзэгдэл эхнээсээ эхэлнэ. | 28 | This scene will start from its beginning. (confirmation; buttons LA.btn.3, LA.btn.4) | - | G-163* | PROV |
 | TCH.ttl.1 | ttl | Багшийн хуудас | 14 | Teacher page | - | G-164* | PROV |
-| TCH.tmpl.1 | tch | Хувилбар: {ROUTE} | 10 + value | Route: full / short / demo / 5-minute demo («бүтэн», «богино», «үзүүлэх», «богино үзүүлэх»; the last makes the row 24 of 24) | - | - | final |
+| TCH.tmpl.1 | tch | Хувилбар: {ROUTE} | 10 + value | Route: full / short / demo / shorter demo without Scene 4 («бүтэн», «богино», «үзүүлэх», «богино үзүүлэх»; the last makes the row 24 of 24; `route=demo5` is about 6 minutes and no longer promised as a 5-minute form, D-014 - the Mongolian name states no duration and is unchanged) | - | - | final |
 | TCH.tch.1 | tch | 3-р үзэгдэл: үзэх | 17 | Scene 3: play | - | G-163* | PROV |
 | TCH.tch.2 | tch | 3-р үзэгдэл: зургаар | 20 | Scene 3: as a diagram | - | G-163* | PROV |
 | TCH.tch.3 | tch | 3-р үзэгдэл: алгасах | 20 | Scene 3: skip | - | G-163* | PROV |
@@ -597,7 +599,8 @@ calm view, C2-01) carries CALM.pan.3 (SCENES I.7 D, ruling on SQ-24); the monito
 unless NOTE.note.7 is in force.
 
 Route forms of Scene 3 (ruling R-9; SCENES B.4 and S3-06 "Skip"; updated to SCENES' fourth revision c67724c, I.8):
-JURY DEMO (`route=demo`, and `route=demo5`, its 5-minute form without Scene 4) = S3-01 (the announcement page, which
+JURY DEMO (`route=demo`, and `route=demo5`, its shorter form without Scene 4 - about 6 minutes, no longer a 5-minute
+promise, D-014) = S3-01 (the announcement page, which
 also gives the clot its first use), S3-02, S3-03, S3-05 with its FIRST caption page S3-05.cap.2 only (`page == 1`;
 S3-05.cap.0 is now a reserve row), then S3-06 in its two-page form - S3-06.pan.1 and the call question S3-06.pan.3 with
 its answers and feedback; no P3b, no clock (the 20-minute caption never stands without the call sentence, so none of the
