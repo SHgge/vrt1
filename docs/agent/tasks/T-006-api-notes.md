@@ -97,3 +97,21 @@ The lesson-designer wires these in src/scenes/scene2..5.js and the worlds. Each 
   `createScreenTargets({ interactions, mesh, distance, targets, background, onPress })` (branch targets 3.6 deg).
   Fork ids are placeholders until FN-37 anatomy. `src/core/gauge.js`: `createPressureGauge({ side, band, ticks })`.
 - Device checks proposed (DC-UI-05/06/09/17/04 extended, gauge legibility) - queue at release time.
+
+## Bio (Scenes 2-3: 330b7f1, ART_BIBLE J.4; Scene 4 + diagrams: see feat(bio): Scene 4, ART_BIBLE J.5)
+
+- Scene 2: plaque.js `createLiftedBlock({kind:'window'|'cell', ...})` + `placeLiftedBlock`, state via
+  `setSectionState`; `createWallWindow` (wall with `createWall({ cutouts: [WALL_WINDOW_RECT] })`);
+  `createMacrophageHero` (setState, setDroplet); ldl.js `createLdlBeads({ hookMaterial })`, `LDL.factor` 49.
+- Scene 3: clot.js `createDepositSlope` (setTearOpen; wall `cutouts: [DEPOSIT_CUTOUT]`), `createClot` (setTime(T min),
+  setCaptured(i, p, n, activation, tetherOn), capturePlaces), `FIBRIN.factor` 7; deposit-shape.js `depositHeight`
+  (the one relief function; sim uses its own analytic relief - unify later: sim should import depositHeight).
+- Scene 4: treatment.js `createTreatmentWorld({ angio })` -> group Device_Scene4 (suggestedPose (0, 1.15, -3.1)),
+  angio { mesh Device_AngioScreen at 1.75 m, targets (angio-block, branch-*), pmag }, `screenPmag()` 5.0,
+  `setModel('blocked'|'wire'|'balloon'|'stent')`, `update(dt, catheter)` reads catheter state objects,
+  `showBlocked()`, `fillContrast(s)` -> Promise, `setCalm(on)`.
+- diagrams.js: `createMuscleDiagram({ widthM, heightM })` setState({ dead, atRisk, scar, legend, blocked }), words in
+  `userData.slots` for src/ui; `createSectionMap({ widthM, fieldMM })` setState({ burden, coreShare, capUm, age15, frame }).
+- Render: add the new programs (14 for Scenes 2-3, 8 for Scene 4) to the warm-up; tools compile only when visible.
+- Biomedical to review: tear geometry, fibrin drape, foam / crystal sizes, clot curve as drawn, stented numbers,
+  placeholder angiogram anatomy, muscle wedge spread.
