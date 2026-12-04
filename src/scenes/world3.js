@@ -31,8 +31,8 @@ import { configureFlow, setDepositRelief } from '../sim/population.js';
 import { createClockDial, createReplayDial } from '../core/time-dials.js';
 import { enterAudioScene, getReplayStatus, playCue, setBed, startLapse, startReplayStage } from '../audio/engine.js';
 import { getSessionState, setCalmOffer, setGlassClosed } from '../core/session-state.js';
+import { shareWallTextures, sharedDisorderedPaving } from './shared-textures.js';
 import { createCellMaterial } from '../bio/cell-material.js';
-import { createDisorderedPavingTexture } from '../bio/plaque.js';
 import { createPictureSlot } from './picture-slot.js';
 import { createPointScan } from './point-scan.js';
 import { createScanPlate } from './instruments.js';
@@ -58,10 +58,10 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 	root.name = 'Artery_Root3';
 	root.visible = false;
 
-	const wall = createWall({ cutouts: [DEPOSIT_CUTOUT] });
+	const wall = shareWallTextures(createWall({ cutouts: [DEPOSIT_CUTOUT] }));
 	root.add(wall.group);
 	const textures = getTissueTextures();
-	const deposit = createDepositSlope({ textures, paving: wall.textures[0], pavingDisordered: createDisorderedPavingTexture() });
+	const deposit = createDepositSlope({ textures, paving: wall.textures[0], pavingDisordered: sharedDisorderedPaving() });
 	root.add(deposit.group);
 	const clot = createClot({ textures, tier: tier === 'p50' || tier === 'p25' ? tier : 'p100' });
 	root.add(clot.group);
@@ -183,15 +183,9 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 	spikyMat.fog = false;
 	const spiky = new THREE.InstancedMesh(spikyGeo, spikyMat, 1);
 	spiky.name = 'Cockpit_ScanPlate3_Active';
-	const emptyMat = new THREE.MeshBasicMaterial({ fog: false });
-	emptyMat.name = 'Cockpit_ScanPlate3_EmptyMaterial';
-	const emptyGeo = new THREE.BoxGeometry(0.001, 0.001, 0.001);
-	const empty = (name) => {
-		const m = new THREE.InstancedMesh(emptyGeo, emptyMat, 1);
-		m.name = name;
-		return m;
-	};
-	const plate = createScanPlate({ meshes: { rbc: empty('Cockpit_ScanPlate3_EmptyRbc'), platelet: spiky, leuko: empty('Cockpit_ScanPlate3_EmptyLeuko') } });
+	// Only the platelet slot: red and white are empty slots (render review
+	// L-1: the former 1 mm stand-in boxes cost a program of their own).
+	const plate = createScanPlate({ meshes: { platelet: spiky } });
 	plate.group.name = 'Cockpit_ScanPlate3';
 	const net = createScanPlateNet({ textures, size: plate.group.getObjectByName('Cockpit_ScanPlate_Face').geometry.parameters.width });
 	plate.group.add(net.group);

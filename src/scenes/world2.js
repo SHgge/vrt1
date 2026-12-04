@@ -24,10 +24,11 @@ import * as THREE from 'three';
 
 import { AGE_RUN_SECONDS, createAgeDial } from '../core/time-dials.js';
 import { SYMBOLS, createSymbolButton } from './instruments.js';
-import { WALL_WINDOW_RECT, createDisorderedPavingTexture, createLiftedBlock, createWallWindow, placeLiftedBlock } from '../bio/plaque.js';
+import { WALL_WINDOW_RECT, createLiftedBlock, createWallWindow, placeLiftedBlock } from '../bio/plaque.js';
 import { configureFlow, setDepositRelief } from '../sim/population.js';
 import { enterAudioScene, playCue, setInsideWall, startLapse } from '../audio/engine.js';
 import { mapPicture, mapScale } from '../ui/story-pictures.js';
+import { shareWallTextures, sharedDisorderedPaving } from './shared-textures.js';
 import { startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
 import { AGE_MARKS } from '../sim/params.js';
 import { LDL } from '../bio/ldl.js';
@@ -81,11 +82,11 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 	root.name = 'Artery_Root2';
 	root.visible = false;
 
-	const wall = createWall({ cutouts: [WALL_WINDOW_RECT] });
+	const wall = shareWallTextures(createWall({ cutouts: [WALL_WINDOW_RECT] }));
 	root.add(wall.group);
 	const textures = getTissueTextures();
 	const paving = wall.textures[0];
-	const pavingDisordered = createDisorderedPavingTexture();
+	const pavingDisordered = sharedDisorderedPaving();
 	const wallWindow = createWallWindow({ textures, paving, pavingDisordered, wallMaterial: wall.material });
 	wallWindow.setOpen(false);
 	wallWindow.setState(SECTION_STATES[0]);
@@ -132,7 +133,9 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 	outline.add(bar(zw, t, 0, zh / 2), bar(zw, t, 0, -zh / 2), bar(t, zh, -zw / 2, 0), bar(t, zh, zw / 2, 0));
 	outline.visible = false;
 	zone.add(outline);
-	const zoneMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+	// Writes nothing; fog off so its program is Cockpit_LampMaterial's (a
+	// hidden or colourless material still gets a program; render review L-4).
+	const zoneMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, fog: false });
 	zoneMat.name = 'Artery_ScanZoneTarget';
 	const zoneMesh = new THREE.Mesh(new THREE.PlaneGeometry(zw, zh), zoneMat);
 	zoneMesh.name = 'Artery_Wall_ScanZone_Target';

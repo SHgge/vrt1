@@ -61,8 +61,14 @@ const DEG = Math.PI / 180;
 const ANGIO_WIDTH_M = 0.64;
 const ANGIO_FIELD_M = 0.16;
 const ANGIO_ELEV = 7;
-/** Overlay canvas (callout and foot): px per degree at 1.75 m. */
-const OVERLAY_PX = 1024;
+/** Overlay canvas (callout and foot): pixels across the picture's 20.7
+ *  degrees, 24.7 px per degree = 1.6 times the headset's 15.2 (PERF_BUDGET
+ *  E.5 rule 4; 1024 was 3.3 times). */
+const OVERLAY_PX = 512;
+/** The canvas is a power of two (1024 x 512, with mipmaps: 2.67 MiB, was
+ *  1720 x 1024 = 8.96 MiB; render review 2026-12-05 section 4): the
+ *  drawing is laid out in OVERLAY_PX units and stretched across. */
+const OVERLAY_CANVAS_W = 1024;
 const FOOT_DEG = 1.8;
 /** Margin right of the picture for the callout, as a share of its width
  *  (0.68 x 20.7 = 14 degrees: the gap, the patch of «Хялбарчилсан» about
@@ -147,7 +153,7 @@ function createAngioOverlay({ widthM, pmag, fieldM }) {
 	const extraM = widthM * CALLOUT_SHARE;
 	const W_PX = Math.round(OVERLAY_PX * (1 + CALLOUT_SHARE));
 	const canvas = document.createElement('canvas');
-	canvas.width = W_PX;
+	canvas.width = OVERLAY_CANVAS_W;
 	canvas.height = OVERLAY_PX;
 	const ctx = canvas.getContext('2d');
 	const tex = new THREE.CanvasTexture(canvas);
@@ -174,6 +180,7 @@ function createAngioOverlay({ widthM, pmag, fieldM }) {
 	const fit = { foot: '', callout: '' };
 
 	function draw() {
+		ctx.setTransform(OVERLAY_CANVAS_W / W_PX, 0, 0, 1, 0, 0);
 		ctx.clearRect(0, 0, W_PX, OVERLAY_PX);
 		// Callout (BODY on a plain patch, beside the picture's top right).
 		const bodyPx = Math.round(BODY_DEG * pxPerDeg);
