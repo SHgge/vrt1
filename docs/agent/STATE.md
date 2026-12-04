@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 13:13 +0800 | HEAD at update: 5fd65ae (+ this commit) | Branch: dev
+Updated: 2026-12-04 13:18 +0800 | HEAD at update: 5450e88 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -15,7 +15,7 @@ Owner said "continue" (after the preview went live): NO new release before the 1
 asks. RUNNING now (all Opus), one owner per directory; if one died, relaunch it with the same brief + CONTINUE:
 - lesson-designer: Scenes 4-5 into the preview + preview open items + SCENES S2-04 wording (src/scenes, src/ui,
   src/lesson, src/index.js, scene-play.js, docs/lesson/SCENES.md).
-- xr-interaction-engineer: Scene 3 caption place ruling (UI-17) + P-4 tap button place (src/core, UI_RULES).
+- core J.12 DONE 30dbf11 (slope-stage caption, tap tab zone ST); edits owed by art / scenes in T-006-api-notes.md.
 - sim placeholder swap DONE 5fd65ae (programs 52 -> 47; world2 edits routed to the lesson-designer).
 - cell-lookdev-artist: programs (S1-07 bake clones, variant merge), angiogram forks M-2, minors (src/bio, ART_BIBLE).
 - biomedical preview review DONE e66fc38 (nothing false; M-1 grey haze S2-07..09 -> artist, M-2 local clot vs
