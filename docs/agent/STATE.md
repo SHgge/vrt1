@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 17:28 +0800 | HEAD at update: 22cb8b3 (+ this commit) | Branch: dev
+Updated: 2026-12-04 17:48 +0800 | HEAD at update: bb363ec (+ this commit) | Branch: dev
 
 ## Now
 
@@ -16,7 +16,8 @@ Fix round 1 DONE: bio 687a35f, sim f97c4c4, lesson 46e060f (all 8 QA majors; aud
 RUNNING fix round 2 (Opus; relaunch with the T-006 step 3 brief + CONTINUE if one died):
 - lesson-designer: m-2, m-3, m-5 (layout only), m-7, m-8, m-9, m-12, m-17, m-21, caption dimmed state; goal both audits
   PASS -> evidence/T-006/fix2/.
-- sim (src/sim only): stages.reset() in clot.js; calm flag for the cell block.
+- sim round 2 DONE bb363ec (stages.reset, calm hides block, bio M-1/m-1/m-2, STILL key 'still'); still key routed to lesson.
+  Owed: qa-verifier adds dev-only mono=enter|leave to scene-sim3 for mid-entry captures (sim was not allowed in src/dev).
 - bio review of fix 1 DONE 1445c49 (PASS-WITH-FIXES: followers must enter from the blood M-1 -> sim; STILL clock key
   «Зогссон» over still exhibits -> sim + lesson). strings.js regenerated from SCRIPT in 1445c49.
 Then: qa-verifier re-run of its defect checks; render cost check of the net + squeeze-in; DC-T6 rows into DEVICE_CHECKS.
@@ -27,7 +28,7 @@ Then: one fix round by the owners; owner's headset feedback first when it arrive
 
 ## Uncommitted work expected
 
-- Why uncommitted: fix-round-2 agents (lesson, sim) still editing src/scenes, src/ui, src/sim (checked 17:28). st1/st2.txt = scratch, not ours.
+- Why uncommitted: lesson-designer round 2 still editing src/scenes, src/ui, src/lesson (checked 17:48). st1/st2.txt = scratch, not ours.
 - Snapshots: refs/wip/20261204-172800 (fix round 2 mid-edit), refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
 ## Next (ordered)
