@@ -40,6 +40,7 @@ import {
 	MAGNIFICATION,
 	TEAR_SITE,
 } from './params.js';
+import { CRACK, TEAR_FLOOR_DEPTH, TEAR_PATCH } from '../bio/deposit-shape.js';
 import {
 	LEUKO_SIZE,
 	createLeukoGeometry,
@@ -263,6 +264,24 @@ export function createScene2Flow(options = {}) {
 /* Scene 3                                                             */
 /* ------------------------------------------------------------------ */
 
+/**
+ * The six capture anchors on THE tear patch, as src/bio/clot.js places
+ * its `capturePlaces[i].anchor` (TEAR_PATCH anchors moved inside the
+ * opening at full split; review B-1). A MIRROR of that formula until
+ * src/bio exports it as a pure function; pass `captureAnchors` (bio's
+ * capturePlaces.map((c) => c.anchor)) to createScene3Flow to use bio's own.
+ */
+export function captureAnchorsFromPatch() {
+	return TEAR_PATCH.anchors.map((an) => {
+		const w =
+			an.a > CRACK.a0 && an.a < CRACK.a1
+				? Math.pow(Math.sin((Math.PI * (an.a - CRACK.a0)) / (CRACK.a1 - CRACK.a0)), 0.7)
+				: 0;
+		const x = Math.min(CRACK.x + 0.2 * w - 0.03, Math.max(CRACK.x - 0.12 * w + 0.03, an.x));
+		return { x, a: an.a };
+	});
+}
+
 /** Smoothstep integral: distance share covered while stopping (F(1) = 0.5). */
 function stopIntegral(x) {
 	return x - x * x * x + (x * x * x * x) / 2;
@@ -336,21 +355,15 @@ export function createScene3Flow(options = {}) {
 	for (const m of heroes.meshes) group.add(m);
 	owned.push(lensGeo, lensMat);
 	const n = CAPTURE.count;
-	const lane = [];
-	for (let i = 0; i < n; i++) {
-		const a = TEAR_SITE.a + (i / (n - 1) - 0.5) * TEAR_SITE.width * 0.6;
-		lane.push({
-			a,
-			y: depositHeight(a, T) + CAPTURE.laneY,
-			s0: TEAR_SITE.s - TEAR_SITE.length * 0.35 + (TEAR_SITE.length * 0.4 * i) / (n - 1),
-			sCatch: 0,
-			v: 0,
-			caught: false,
-			s: 0,
-		});
-	}
+	const anchors = options.captureAnchors || captureAnchorsFromPatch();
 	const U = laneTravel(CAPTURE.laneY);
-	const gMax = (TEAR_SITE.length * 0.5) / U;
+	const tau = stages.stopShown;
+	// Nominal stop distance at the station (1 ms real, F-101; ~1 cm).
+	const dStop = U * clock.state.rate * tau * 0.5 || U * ((370 * plaque.stationFactor) / K) * tau * 0.5;
+	const CREEP = 0.02;
+	const lane = [];
+	for (let i = 0; i < n; i++)
+		lane.push({ a: anchors[i].a, x: anchors[i].x, sCatch: 0, caught: false, s: 0, sink: 0 });
 	const G0 = 0;
 	const m4 = new THREE.Matrix4();
 	const rot = new THREE.Matrix4();
@@ -358,12 +371,14 @@ export function createScene3Flow(options = {}) {
 	const pv = new THREE.Vector3();
 	const sv = new THREE.Vector3();
 	const anchor = new THREE.Vector3();
+	const nrm = new THREE.Vector3();
 	const up = new THREE.Vector3(0, 1, 0);
 	const pa = [0, 0, 0];
+	/** Depth of the paste floor below the face, less a lens half-thickness. */
+	const FLOOR = TEAR_FLOOR_DEPTH - 0.014;
 
 	function updateHeroes(G) {
 		const st = stages.state;
-		const tau = stages.stopShown;
 		const showLens = st.activation < 0.5;
 		heroes.lens.count = showLens ? n : 0;
 		heroes.active.count = showLens ? 0 : n;
@@ -371,28 +386,36 @@ export function createScene3Flow(options = {}) {
 		for (let i = 0; i < n; i++) {
 			const L = lane[i];
 			if (!L.caught) {
-				L.s = L.s0 + U * Math.min(G - G0, gMax);
+				// On its lane, creeping at the field speed towards the crack;
+				// it stays at the crack's edge if the student waits long.
+				L.s = L.x - dStop - CREEP + Math.min(U * (G - G0), CREEP);
 				if (st.stage !== 'READY' && st.stage !== 'CUE' && st.stage !== 'TEAR' && st.captureT >= stages.catchTime(i)) {
 					L.caught = true;
 					L.sCatch = L.s;
-					L.v = U * clock.state.rate;
 				}
+				L.sink = 0;
 			} else {
-				const x = Math.min(1, (st.captureT - stages.catchTime(i)) / tau);
-				L.s = L.sCatch + L.v * tau * stopIntegral(Math.max(0, x));
+				// Stops within 1 ms real (tau shown) AT its anchor on the paste.
+				const x = Math.max(0, Math.min(1, (st.captureT - stages.catchTime(i)) / tau));
+				const f = stopIntegral(x) / 0.5;
+				L.s = L.sCatch + (L.x - L.sCatch) * f;
+				L.sink = f;
 			}
 			surfaceFrame(L.s, L.a, T, rot);
-			arteryToSeat(L.s, L.y, L.a, false, pa);
+			nrm.setFromMatrixColumn(rot, 1);
+			arteryToSeat(L.s, depositHeight(L.s, L.a, T) + CAPTURE.laneY, L.a, false, pa);
+			pv.set(pa[0], pa[1], pa[2]).addScaledVector(nrm, -(FLOOR + CAPTURE.laneY) * L.sink * st.tear);
 			qv.setFromRotationMatrix(rot);
 			const k = showLens ? 1 - 0.3 * Math.min(1, st.activation * 2) : 0.7 + 0.3 * Math.min(1, (st.activation - 0.5) * 2);
-			m4.compose(pv.set(pa[0], pa[1], pa[2]), qv, sv.set(k, k, k));
+			m4.compose(pv, qv, sv.set(k, k, k));
 			(showLens ? heroes.lens : heroes.active).setMatrixAt(i, m4);
 			if (L.caught) {
-				// The catching protein drawn as a thread (label X-18, FM-11).
-				arteryToSeat(L.sCatch - 0.012, depositHeight(L.a, T), L.a, false, pa);
-				anchor.set(pa[0], pa[1], pa[2]);
+				// The catching protein drawn as a thread (label X-18, FM-11),
+				// from the paste floor a little upstream.
+				arteryToSeat(L.x - 0.07, depositHeight(L.x - 0.07, L.a, T), L.a, false, pa);
+				anchor.set(pa[0], pa[1], pa[2]).addScaledVector(nrm, -FLOOR - 0.008);
 				sv.subVectors(pv, anchor);
-				const len = sv.length();
+				const len = Math.max(1e-4, sv.length());
 				qv.setFromUnitVectors(up, sv.normalize());
 				m4.compose(anchor, qv, sv.set(0.004, len, 0.004));
 				heroes.tether.setMatrixAt(tethers++, m4);
@@ -431,6 +454,9 @@ export function createScene3Flow(options = {}) {
 		heroes,
 		frame,
 		labels,
+		/** Capture lanes (anchor x, a; current s; caught) for audits. */
+		captureLanes: lane,
+		captureAnchors: anchors,
 		placeholders: { deposit, tear },
 		update(delta, head) {
 			stages.update(delta);
@@ -457,11 +483,11 @@ export function createScene3Flow(options = {}) {
 		/** Screenshots, audits, Skip: put the clot at clot time T (min). */
 		setClotTime(Tmin) {
 			stages.setT(Tmin);
-			for (const L of lane) if (!L.caught) {
-				L.caught = true;
-				L.sCatch = L.s0;
-				L.v = 0;
-			}
+			for (const L of lane)
+				if (!L.caught) {
+					L.caught = true;
+					L.sCatch = L.x;
+				}
 		},
 		dispose() {
 			group.removeFromParent();

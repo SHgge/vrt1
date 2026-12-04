@@ -11,6 +11,8 @@
  * Frozen objects only: nothing here changes at run time.
  */
 
+import { TEAR_PATCH } from '../bio/deposit-shape.js';
+
 /** Magnification of the cell view, Scenes 1-3 (F-143). */
 export const MAGNIFICATION = 20000;
 /** One metre of scene in micrometres at MAGNIFICATION (F-143: 50 um). */
@@ -456,12 +458,18 @@ export const FLOW_PLATEAU_NARROWING = 0.8;
 /** The cue before the tear (RC-15: at least 2 s) and the authored opening
  *  of the cap (no time claim, M-11; FM-09). */
 export const TEAR = Object.freeze({ cueSeconds: 2, openSeconds: 3, flapThickness: 0.5 });
-/** Where the cap tears in the world: on the cap's lateral shoulder on the
- *  face of the deposit rising ahead (S1 F.2a form (c); F-099 shoulder):
- *  centre s along the stream, a ahead, m; patch length along the stream
- *  and width up the face (authored). At least 3 m from E (RC-15): the
- *  audit `rupture-distance` measures it. */
-export const TEAR_SITE = Object.freeze({ s: 0.8, a: 3.6, length: 1.6, width: 0.8 });
+/** Where the cap tears in the world: THE tear patch of src/bio
+ *  (deposit-shape.js TEAR_PATCH, one definition; review B-1): on the
+ *  cap's lateral shoulder on the face of the deposit rising ahead (S1 F.2a
+ *  form (c); F-099): s = the crack's place along the stream, a ahead, m;
+ *  length along the stream and width up the face. At least 3 m from E
+ *  (RC-15): the audit `rupture-distance` measures it. */
+export const TEAR_SITE = Object.freeze({
+	s: TEAR_PATCH.x,
+	a: TEAR_PATCH.a,
+	length: TEAR_PATCH.length,
+	width: TEAR_PATCH.width,
+});
 /** Captures (S1 F.3 CAPTURE): six platelets on lanes that touch the patch
  *  (authored count); each stops within 1 ms real (inside F-101's "under
  *  2 ms"), i.e. 1e-3 x K seconds shown; the catches are spread over

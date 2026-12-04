@@ -27,6 +27,7 @@ import { startAuditRun } from './audit-run.js';
 import { startFpsHud } from './fps-hud.js';
 import { startPageCapture } from './page-capture.js';
 import { startSweep } from './sweep.js';
+import { warmObjects } from '../render/warmup.js';
 
 const DEFAULT_READY_FRAMES = 30;
 const XR_ENTER_TIMEOUT_MS = 8000;
@@ -399,6 +400,9 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		report.ok = false;
 		notes.push(`dev=${params.dev}: the scene could not be built`);
 	}
+	// Everything the dev scene built after the boot warm-up compiles now,
+	// before the session (PERF_BUDGET E.3; src/render/warmup.js).
+	if (devScene) await warmObjects();
 	if (pageCapture) {
 		await pageCapture.idle();
 		report.pages = pageCapture.report();

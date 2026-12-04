@@ -81,8 +81,8 @@ export function surfaceFrame(s, a, T, matrix = new THREE.Matrix4()) {
 	const p = [0, 0, 0];
 	const q = [0, 0, 0];
 	const e = 0.01;
-	seat(s, depositHeight(a, T), a, p);
-	seat(s, depositHeight(a + e, T), a + e, q);
+	seat(s, depositHeight(s, a, T), a, p);
+	seat(s, depositHeight(s, a + e, T), a + e, q);
 	const z = new THREE.Vector3(q[0] - p[0], q[1] - p[1], q[2] - p[2]).normalize();
 	const x = new THREE.Vector3(FLOW_DIR, 0, 0);
 	const y = new THREE.Vector3().crossVectors(z, x).normalize();
@@ -119,7 +119,7 @@ export function createDepositPlaceholder() {
 			for (let i = 0; i <= ns; i++) {
 				const s = s0 + ((s1 - s0) * i) / ns;
 				const a = a0 + ((a1 - a0) * j) / na;
-				seat(s, Math.max(0.004, depositHeight(a, T)), a, p);
+				seat(s, Math.max(0.004, depositHeight(s, a, T)), a, p);
 				pos.setXYZ(j * (ns + 1) + i, p[0], p[1], p[2]);
 			}
 		pos.needsUpdate = true;
@@ -182,19 +182,25 @@ export function createLdlMeshes(schedule, o = {}) {
 	mb.onBeforeCompile = (shader) => {
 		shader.uniforms.flowG = flowUniforms.flowG;
 		shader.uniforms.flowDep = flowUniforms.flowDep;
+		shader.uniforms.flowDep2 = flowUniforms.flowDep2;
 		shader.vertexShader = shader.vertexShader
 			.replace(
 				'void main() {',
 				`uniform float flowG;
 uniform vec4 flowDep;
 attribute vec4 ldlLane;
-float ldlDep( float a ) {
-	float T = flowDep.x; float x = a - flowDep.y;
-	if ( T <= 0.0 || x <= 0.0 ) return 0.0;
-	float g = flowDep.z; float k = flowDep.w;
-	float rr = x < k ? g * x * x / ( 2.0 * k ) : g * ( x - 0.5 * k );
-	float w = g * k; float h = max( w - abs( rr - T ), 0.0 ) / w;
-	return max( 0.0, min( rr, T ) - h * h * w * 0.25 );
+uniform vec2 flowDep2;
+float ldlDep( float s, float a ) {
+	float T = flowDep.x;
+	if ( T <= 0.0 ) return 0.0;
+	float m = flowDep.y + flowDep2.x * ( 0.6 * sin( s * 0.31 + 0.7 ) + 0.4 * sin( s * 0.83 + 2.1 ) );
+	float d = a - m;
+	if ( d <= 0.0 ) return 0.0;
+	float w = flowDep.w;
+	float lin = d < 2.0 * w ? flowDep.z * d * d / ( 4.0 * w ) : flowDep.z * ( d - w );
+	float k = flowDep2.y;
+	float h = max( k - abs( lin - T ), 0.0 ) / k;
+	return min( lin, T ) - h * h * k * 0.25;
 }
 void main() {`,
 			)
@@ -205,13 +211,13 @@ void main() {`,
 		float y0 = ldlLane.x;
 		float a = ldlLane.y;
 		float s = -20.0 + mod( ldlLane.z + y0 * ( 1.0 - y0 / ${LUMEN_D.toFixed(1)} ) * flowG + 20.0, 40.0 );
-		float rr = ${LUMEN_R.toFixed(1)} - y0 - ldlDep( a );
+		float rr = ${LUMEN_R.toFixed(1)} - y0 - ldlDep( s, a );
 		float th = a / ${LUMEN_R.toFixed(1)};
 		transformed += vec3( ${FLOW_DIR.toFixed(1)} * s, ${LUMEN_R.toFixed(1)} - rr * cos( th ), -rr * sin( th ) );
 	}`,
 			);
 	};
-	mb.customProgramCacheKey = () => 'ldl-blood';
+	mb.customProgramCacheKey = () => 'ldl-blood-2';
 	const blood = placeholder(new THREE.Mesh(gb, mb));
 	blood.name = 'Lesion_LDL_Blood';
 	blood.frustumCulled = false;

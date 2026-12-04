@@ -12,11 +12,12 @@
  *
  *   plaqueAt(age, cards?, out?)   the whole state at one age (no alloc with out)
  *   createAgeClock()              the age dial: runs of 6.0 / 6.0 / 6.0 / 4.2 s
- *   depositHeight(a, T)           relief height ahead of the seat (CPU mirror
+ *   depositHeight(s, a, T)        relief height ahead of the seat (src/bio's
  *                                 of DEPOSIT_GLSL in population.js)
  *   crossSection(b)               lumen / inner elastic sheet for a burden
  *   burdenAlong(xMm, bMax)        the plaque along the vessel (for the map)
  */
+import * as depositShape from '../bio/deposit-shape.js';
 import {
 	AGE_MARKS,
 	AGE_RUN_SECONDS,
@@ -180,31 +181,33 @@ export function depositPlateau(lumenShare) {
 	return disc > 0 ? (g * L - Math.sqrt(disc)) / 2 : (g * L) / 2;
 }
 
+/** The ONE relief function (review M-1): src/bio/deposit-shape.js
+ *  `depositHeight(s, a, p)` with its own margin wave, toe, slope 1.45 and
+ *  rounded plateau; the sim only sets the plateau height T for the age
+ *  (`depositPlateau`, area-matched; 5.74 m at the station at age 52). */
+const reliefParams = Object.assign({}, depositShape.DEPOSIT);
+
 /**
- * Height of the deposit surface above the healthy wall at arc a ahead of
- * the seat (S1 E.7: H_dep), for the plateau T: zero up to the lateral
- * margin, then a face of slope DEPOSIT.slope with rounded foot and top.
- * Constant along the stream inside the slab (params DEPOSIT). The GLSL
- * twin is `flowDeposit` in population.js; keep both the same.
+ * Height of the deposit surface above the healthy wall at (s along the
+ * stream, a ahead of the seat) for the plateau T (S1 E.7: H_dep). The
+ * GLSL twin is `flowDeposit` in population.js; keep both the same.
  */
-export function depositHeight(a, T) {
+export function depositHeight(s, a, T) {
 	if (!(T > 0)) return 0;
-	const x = a - DEPOSIT.margin;
-	if (x <= 0 || x >= DEPOSIT.arc) return 0;
-	const g = DEPOSIT.slope;
-	const k = DEPOSIT.knee;
-	const r = x < k ? (g * x * x) / (2 * k) : g * (x - k / 2);
-	// Polynomial smooth minimum with T (rounded top, slope never above g).
-	const w = g * k;
-	const h = Math.max(w - Math.abs(r - T), 0) / w;
-	return Math.max(0, Math.min(r, T) - (h * h * w) / 4);
+	reliefParams.crest = T;
+	return depositShape.depositHeight(s, a, reliefParams);
 }
 
-/** Slope of the relief along a (finite difference; for audits). */
-export function depositSlope(a, T) {
+/** Largest slope of the relief at (s, a) (finite differences; audits). */
+export function depositSlope(s, a, T) {
 	const e = 1e-3;
-	return (depositHeight(a + e, T) - depositHeight(a - e, T)) / (2 * e);
+	const ga = (depositHeight(s, a + e, T) - depositHeight(s, a - e, T)) / (2 * e);
+	const gs = (depositHeight(s + e, a, T) - depositHeight(s - e, a, T)) / (2 * e);
+	return Math.sqrt(ga * ga + gs * gs);
 }
+
+/** Parameters of the shared relief for the GLSL twin (population.js). */
+export const RELIEF = depositShape.DEPOSIT;
 
 const tmp = {};
 

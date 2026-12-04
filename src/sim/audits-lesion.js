@@ -42,7 +42,9 @@ import {
 	auditHeadKeepout,
 	auditPopulation,
 } from './audits.js';
+import { CRACK } from '../bio/deposit-shape.js';
 import { arteryToSeat } from './flow.js';
+import { captureAnchorsFromPatch } from './scene23-flow.js';
 import { createMonocyteTask } from './monocyte.js';
 import { surfaceFrame } from './lesion-meshes.js';
 
@@ -120,8 +122,8 @@ export function auditScene2Model() {
 			if (T !== Tprev)
 				for (let a = 2.5; a <= 20; a += 0.25)
 					for (let s = -12; s <= 12; s += 3) {
-						arteryToSeat(s, depositHeight(a, Tprev), a, false, pPrev);
-						arteryToSeat(s, depositHeight(a, T), a, false, pNow);
+						arteryToSeat(s, depositHeight(s, a, Tprev), a, false, pPrev);
+						arteryToSeat(s, depositHeight(s, a, T), a, false, pNow);
 						const d = distE(pNow);
 						const mv = Math.hypot(pNow[0] - pPrev[0], pNow[1] - pPrev[1], pNow[2] - pPrev[2]);
 						if (mv > 0) {
@@ -133,7 +135,7 @@ export function auditScene2Model() {
 		}
 	}
 	let slopeMax = 0;
-	for (let a = 2.5; a < 30; a += 0.05) slopeMax = Math.max(slopeMax, Math.abs(depositSlope(a, o.depositT)));
+	for (let a = 2.5; a < 30; a += 0.05) slopeMax = Math.max(slopeMax, Math.abs(depositSlope(0, a, o.depositT)));
 	return {
 		pass: fails.length === 0 && stationOk && hiddenOk && slopeMax <= 1.461,
 		fails: fails.slice(0, 8),
@@ -307,6 +309,46 @@ export function auditScene3Model() {
 }
 
 /**
+ * `capture-on-patch` (review B-1; F-101): every caught platelet's anchor
+ * lies inside the drawn opening at full split (CRACK: a0..a1 across, the
+ * split -0.12 w .. +0.20 w along the stream) and inside TEAR_SITE; in a
+ * live Scene 3, every platelet whose stop is over sits at its anchor.
+ */
+export function auditCaptureOnPatch(sim) {
+	const anchors = (sim && sim.captureAnchors) || captureAnchorsFromPatch();
+	const rows = anchors.map((an) => {
+		const w =
+			an.a > CRACK.a0 && an.a < CRACK.a1
+				? Math.pow(Math.sin((Math.PI * (an.a - CRACK.a0)) / (CRACK.a1 - CRACK.a0)), 0.7)
+				: 0;
+		const inOpening =
+			w > 0 && an.x >= CRACK.x - 0.12 * w - 1e-9 && an.x <= CRACK.x + 0.2 * w + 1e-9;
+		const inSite =
+			Math.abs(an.x - TEAR_SITE.s) <= TEAR_SITE.length / 2 + 1e-9 &&
+			Math.abs(an.a - TEAR_SITE.a) <= TEAR_SITE.width / 2 + 1e-9;
+		return { x: round(an.x), a: round(an.a), inOpening, inSite };
+	});
+	let liveOk = true;
+	let live = null;
+	if (sim && sim.captureLanes && sim.stages) {
+		const st = sim.stages.state;
+		live = sim.captureLanes.map((L, i) => {
+			const done = L.caught && st.captureT >= sim.stages.catchTime(i) + sim.stages.stopShown - 1e-6;
+			const off = done ? Math.abs(L.s - L.x) : null;
+			if (done && off > 0.001) liveOk = false;
+			return { caught: L.caught, stopped: done, offsetM: off === null ? null : round(off, 4) };
+		});
+	}
+	return {
+		name: 'capture-on-patch',
+		pass: rows.every((r) => r.inOpening && r.inSite) && liveOk,
+		anchors: rows,
+		live,
+		source: sim && sim.captureAnchors ? 'scene' : 'mirror of src/bio capturePlaces',
+	};
+}
+
+/**
  * Everything for one live scene of the dev scene or the playthrough:
  * the model audits plus the flow audits on its population (A-01..A-04,
  * A-06, A-11 from the lane table; A-07 comfort with the station factor;
@@ -318,7 +360,10 @@ export function auditLesion({ scene, sim }) {
 		out.scene2 = auditScene2Model();
 		out.monocyte = auditMonocyte();
 	}
-	if (scene === 3) out.scene3 = auditScene3Model();
+	if (scene === 3) {
+		out.scene3 = auditScene3Model();
+		out.captureOnPatch = auditCaptureOnPatch(sim);
+	}
 	if (sim && sim.population) {
 		const c = sim.plaque ? sim.plaque.stationFactor : 1;
 		const K = sim.labels && sim.labels.K ? sim.labels.K : 5000;

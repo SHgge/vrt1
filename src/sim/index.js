@@ -72,12 +72,14 @@ export * from './clot.js';
 export * from './monocyte.js';
 export * from './lesion-meshes.js';
 export {
+	captureAnchorsFromPatch,
 	createScene2Flow,
 	createScene3Flow,
 	ldlDrawFactor,
 } from './scene23-flow.js';
 export { setDepositRelief } from './population.js';
 export {
+	auditCaptureOnPatch,
 	auditFactors,
 	auditLesion,
 	auditMonocyte,

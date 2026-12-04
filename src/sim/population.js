@@ -38,7 +38,6 @@ import {
 	CREASE_SHEAR_START,
 	DEFAULT_SEED,
 	DEFAULT_TIER,
-	DEPOSIT,
 	FLAT_LANE_Y,
 	HULL,
 	K_DEFAULT,
@@ -59,12 +58,12 @@ import {
 import { FLOW_DIR, hullHeight, smooth01 } from './flow.js';
 import { HASH_GLSL, cellIdentity, unit } from './hash.js';
 import { KIND, buildLanes } from './lanes.js';
+import { RELIEF, depositHeight } from './plaque.js';
 import {
 	UI_KEEPOUT_GLSL,
 	uiKeepoutScale,
 	uiKeepoutUniformValues,
 } from './ui-keepout.js';
-import { depositHeight } from './plaque.js';
 
 const LEVELS = ['full', 'medium', 'low'];
 
@@ -248,8 +247,10 @@ export const flowUniforms = {
 	 *  w knee. Changed only when the plaque state changes (under a fade or
 	 *  while the flow is hidden), never per frame. */
 	flowDep: {
-		value: new THREE.Vector4(0, DEPOSIT.margin, DEPOSIT.slope, DEPOSIT.knee),
+		value: new THREE.Vector4(0, RELIEF.margin, RELIEF.slope, RELIEF.toe),
 	},
+	/** Margin wave amplitude and plateau rounding of the shared relief. */
+	flowDep2: { value: new THREE.Vector2(RELIEF.marginWave, RELIEF.crestRound) },
 };
 /** CPU copies of the two UI keep-out uniforms (cellAt, audits). */
 const uiA = [0, 0, 0, 0];
@@ -331,16 +332,19 @@ float flowRidge( float s, float a ) {
 }
 ${UI_KEEPOUT_GLSL}
 uniform vec4 flowDep;
-float flowDeposit( float a ) {
+uniform vec2 flowDep2;
+// Twin of src/bio/deposit-shape.js depositHeight (review M-1: one relief).
+float flowDeposit( float s, float a ) {
 	float T = flowDep.x;
-	float x = a - flowDep.y;
-	if ( T <= 0.0 || x <= 0.0 || x >= ${DEPOSIT.arc.toFixed(3)} ) return 0.0;
-	float g = flowDep.z;
-	float k = flowDep.w;
-	float r = x < k ? g * x * x / ( 2.0 * k ) : g * ( x - 0.5 * k );
-	float w = g * k;
-	float h = max( w - abs( r - T ), 0.0 ) / w;
-	return max( 0.0, min( r, T ) - h * h * w * 0.25 );
+	if ( T <= 0.0 ) return 0.0;
+	float m = flowDep.y + flowDep2.x * ( 0.6 * sin( s * 0.31 + 0.7 ) + 0.4 * sin( s * 0.83 + 2.1 ) );
+	float d = a - m;
+	if ( d <= 0.0 ) return 0.0;
+	float w = flowDep.w;
+	float lin = d < 2.0 * w ? flowDep.z * d * d / ( 4.0 * w ) : flowDep.z * ( d - w );
+	float k = flowDep2.y;
+	float h = max( k - abs( lin - T ), 0.0 ) / k;
+	return min( lin, T ) - h * h * k * 0.25;
 }
 float flowCreaseShare( float g ) {
 	return 0.5 * clamp( ( g - ${CREASE_SHEAR_START.toFixed(1)} ) / ${(CREASE_SHEAR_HALF - CREASE_SHEAR_START).toFixed(1)}, 0.0, 1.0 );
@@ -376,7 +380,7 @@ export const FLOW_VERTEX_MAIN = /* glsl */ `
 		flowId = id;
 		float s = xs + ( 2.0 * flowUnit( id, 0u ) - 1.0 ) * flowSlot.w;
 		// Lift over the hull ridge (S1 E.7); speed and rotation follow y0.
-		float yl = y0 + flowRidge( s, flowLane.y ) + flowDeposit( flowLane.y );
+		float yl = y0 + flowRidge( s, flowLane.y ) + flowDeposit( s, flowLane.y );
 		float r = R - yl;
 		float ct = cos( th );
 		float st = sin( th );
@@ -625,7 +629,7 @@ export function cellAt(group, i, G, settings, out, head) {
 	const s = xs + (2 * unit(id, 0) - 1) * sd[4 * i + 3];
 	const y =
 		(settings.hull ? y0 + hullHeight(s, a0) : y0) +
-		depositHeight(a0, flowUniforms.flowDep.value.x);
+		depositHeight(s, a0, flowUniforms.flowDep.value.x);
 	const r = LUMEN_R - y;
 	const th = a0 / LUMEN_R;
 	const pos = out.pos;
