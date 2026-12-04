@@ -73,3 +73,27 @@ The lesson-designer wires these in src/scenes/scene2..5.js and the worlds. Each 
   (SCENES says about 5 s); S2-04 roll hides the flow (S1 B.4) vs SCENES (flow shown); deposit face 2.5 m ahead fills
   the forward view at 52 (composition: lesson-designer + art); authored values for biomedical (reopening 120/360 min
   -> 0.52/0.71 muscle lost, flow-grade thresholds, LDL timings, droplet counts, 85 % pale platelets).
+
+## Core (see the commit feat(core): age / replay / clock dials; ?dev=controls3 only=core|demo|s3|s4)
+
+- `src/core/time-dials.js`: `createAgeDial({ interactions, side, ages, runSeconds, onRunStart, onRunFrame,
+  onRunRestart, onRunEnd, onSettled, drawFace })` (Cockpit_AgeDial; runs 6/6/6/4.2 s; heartbeat rests during a run;
+  `timeLapse.monthsPerSecond` 20); `createReplayDial({ ..., extra, stageSeconds })` (Cockpit_TimeDial; stages 0, 6.3,
+  5.9, 12.0; `runTail(2.6)`); `createClockDial(...)` (Cockpit_ClockDial). All: index, locked, set, reset, show, place,
+  setHinted, tick, rect, setLimit(n), running, runT, skipTo(i) (wrap in a world fade), update(delta) per frame.
+- `src/core/run-clock.js`: `createRunClock({ seconds, name, onFrame, onRestart, onDone })` - UI-22 freeze / restart in
+  calm; core ticks it. Use for the S3-05 quiet, tracer runs.
+- `src/core/session-state.js`: `setCalmOffer({ diagram, monitorLines })`, `getCalmPanelSpec()` -> { buttons, row:
+  [{ id, side }], monitorLines }, `pressCalmButton(id)`, `CALM_BUTTON`, `chooseDiagramVersion()` (cause
+  'calm-diagram' -> open S3-91), `setGlassClosed(reason, on)`. BUG to fix in 3B: stage must pass each button's `side`
+  to `drawButtonRow` (src/ui/layouts.js puts side-less buttons on top of each other).
+- `src/core/monitor.js`: `setFlowStory(value, seconds, { from })` -> Promise (S3-05 `setFlowStory(0, 4)`; S4-06
+  `setFlowNoReading(false)` then `setFlowStory(0.8, 3, { from: 0 })`); `setFlowStory(null)` returns to the engine.
+- `src/core/layout.js`: `setTaskLayout('wall-work'|'standard')`, `placeCaption`, `wallDistance`, `NEARER_FORMS`,
+  `placeExhibit(obj, { frontM, yawDeg })`, `stageCheck`, `MIN_GROWTH_M`, `MIN_TEAR_M`, `placeInSlotSide`.
+- `src/core/catheter.js`: `createCatheterControls({ interactions, side, gauge, onEvent, stretchSeconds, forks })`
+  (Cockpit_CatheterButton; setMode advance|inflate|deflate|stent|withdraw|contrast|null, setTapMode, skip(part),
+  status; events fork, branch, wire-back, arrived, tick, balloon-full, deflated, stent-open, withdrawn, contrast);
+  `createScreenTargets({ interactions, mesh, distance, targets, background, onPress })` (branch targets 3.6 deg).
+  Fork ids are placeholders until FN-37 anatomy. `src/core/gauge.js`: `createPressureGauge({ side, band, ticks })`.
+- Device checks proposed (DC-UI-05/06/09/17/04 extended, gauge legibility) - queue at release time.
