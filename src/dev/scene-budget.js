@@ -43,7 +43,11 @@ import {
 } from '../render/warmup.js';
 import { createCpuTimer, heapUsed } from './probes.js';
 import { getTier, setTier } from '../render/tier.js';
-import { measureResident, texturesByGlObject } from '../render/ledger.js';
+import {
+	measureGeometryInUse,
+	measureResident,
+	texturesByGlObject,
+} from '../render/ledger.js';
 
 import { BUDGET } from '../render/budget.js';
 import { frameRateResult } from '../render/rate.js';
@@ -82,6 +86,35 @@ let counting = false;
  *  an object already in the set allocates nothing. */
 const programsUsed = new Set();
 const texturesBound = new Set();
+/** Geometry drawn in the window (D.5 "geometry in use", D-016): each
+ *  geometry with the first object that drew it. Map.has before set: no
+ *  allocation once a geometry is known. */
+const geometriesDrawn = new Map();
+
+/** Records the geometry of every draw the renderer issues while counting.
+ *  An instanced mesh with count 0 or an empty draw range issues no draw. */
+function wrapRenderer(renderer) {
+	const direct = renderer.renderBufferDirect;
+	renderer.renderBufferDirect = function wrappedRenderBufferDirect(
+		camera,
+		scene,
+		geometry,
+		material,
+		object,
+		group,
+	) {
+		if (
+			counting &&
+			geometry &&
+			!geometriesDrawn.has(geometry) &&
+			!(object && object.isInstancedMesh && object.count === 0) &&
+			geometry.drawRange.count !== 0
+		)
+			geometriesDrawn.set(geometry, object);
+		return direct.call(this, camera, scene, geometry, material, object, group);
+	};
+}
+
 /** Texture bound per unit (uploads go to the active unit's binding). */
 const MAX_UNITS = 64;
 const boundPerUnit = new Array(MAX_UNITS).fill(null);
@@ -376,8 +409,8 @@ function walkScene(scene, camera) {
 export async function startDevScene(globals, frameHooks, options) {
 	const { renderer, scene, camera } = globals;
 	const q = options.params.query || {};
-	const secs = num(q.secs, DEFAULT_SECS);
-	const settleMs = num(q.settle, DEFAULT_SETTLE_S) * 1000;
+	let secs = num(q.secs, DEFAULT_SECS);
+	let settleMs = num(q.settle, DEFAULT_SETTLE_S) * 1000;
 	const stateId = q.state || 'shell';
 	const notes = [];
 	if (q.tier) {
@@ -441,8 +474,19 @@ export async function startDevScene(globals, frameHooks, options) {
 			stateNote = `no preset "${stateId}" (offered: ${states.join(', ')})`;
 		else {
 			try {
-				stateReached = !!(await preset());
+				// A preset returns true / false, or { ok, window: { settle,
+				// secs }, note } for a state that lasts only a few seconds
+				// (QA m-19: S2-lapse is a 6 s age run): the window is then
+				// clamped so that it lies inside the state.
+				const res = await preset();
+				stateReached = !!(res && typeof res === 'object' ? res.ok : res);
 				stateNote = stateReached ? 'preset applied' : 'preset returned false';
+				if (stateReached && res && typeof res === 'object' && res.window) {
+					const w = res.window;
+					if (Number.isFinite(w.settle)) settleMs = Math.min(settleMs, w.settle * 1000);
+					if (Number.isFinite(w.secs)) secs = Math.min(secs, w.secs);
+					stateNote += `; window held inside the state: settle ${settleMs / 1000} s, ${secs} s measured${res.note ? ` (${res.note})` : ''}`;
+				}
 			} catch (err) {
 				stateNote = `preset failed: ${err && err.message ? err.message : err}`;
 			}
@@ -450,6 +494,7 @@ export async function startDevScene(globals, frameHooks, options) {
 	}
 
 	wrapGl(renderer.getContext());
+	wrapRenderer(renderer);
 	// E.1: nothing may be fetched after the session starts. The default
 	// buffer (250 entries) could drop late entries: make room first.
 	try {
@@ -508,6 +553,7 @@ export async function startDevScene(globals, frameHooks, options) {
 		maxCount.fill(0);
 		programsUsed.clear();
 		texturesBound.clear();
+		geometriesDrawn.clear();
 		eventCount = 0;
 		pendingCount = 0;
 		lastFadePhase = worldFadePhase();
@@ -607,6 +653,7 @@ export async function startDevScene(globals, frameHooks, options) {
 		used.list.sort((a, b) => b.mib - a.mib);
 		for (const owner in used.byOwner)
 			used.byOwner[owner] = round(used.byOwner[owner] / 1048576);
+		const geometryInUse = measureGeometryInUse(geometriesDrawn);
 		const usedPrograms = [];
 		for (const program of info.programs)
 			if (programsUsed.has(program.program))
@@ -675,6 +722,7 @@ export async function startDevScene(globals, frameHooks, options) {
 				byOwner: used.byOwner,
 				list: used.list.slice(0, 40),
 			},
+			geometryInUse,
 			network: {
 				sessionStartedAt: sessionAt >= 0 ? Math.round(sessionAt) : null,
 				fetchesAfterSessionStart: lateFetches,

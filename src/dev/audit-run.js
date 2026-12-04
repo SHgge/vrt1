@@ -40,7 +40,8 @@
  *   head-keepout, flow-angular-speed  src/sim/audits.js on the lesson's own
  *       population (S1 A-09, A-07)
  *   rest-frame-not-mixed  every mesh of Cockpit_Root, UI_* and the Player rig
- *       (controller models) has `fog: false`: the world fade and the calm
+ *       (controller models) has `fog: false` or a fog amount of 0
+ *       (src/render/fog.js getFogAmount, uFogAmount): the world fade and the calm
  *       glass are mixed in the fog code (ART_BIBLE B.2, UI-08, UI-20)
  *
  * Preview (`preview=1`, Scenes 2-5; T-006 Wave 3C):
@@ -83,6 +84,7 @@ import { ZONES, angularRect, rectInZone, slopeStageCheck } from '../core/layout.
 import { auditCaptureOnPatch, auditLesion } from '../sim/audits-lesion.js';
 import { auditFlowAngularSpeed, auditHeadKeepout } from '../sim/audits.js';
 import { isWorldFadeRunning, veilAmount } from '../core/fade.js';
+import { getFogAmount } from '../render/fog.js';
 import { getSessionState } from '../core/session-state.js';
 import { measureLine } from '../ui/text.js';
 
@@ -459,7 +461,7 @@ export function startAuditRun(globals, frameHooks) {
 		} else pstripPending = null;
 	}
 	// slope stage and capture-on-patch: sampled while Scene 3 runs.
-	const slope = { targets: new Map(), checked: 0 };
+	const slope = { targets: new Map(), checked: 0, played: false };
 	const capture = { samples: 0, fails: [], last: null };
 	// tap-tab (J.12 ruling 2): while shown, in zone ST on the control side, >= 3 x 3 degrees.
 	const tab = { frames: 0, steps: new Set(), out: [], small: [] };
@@ -756,17 +758,27 @@ export function startAuditRun(globals, frameHooks) {
 
 		const Ns = [0, STRIP_N_MIN, 999, 1000, STRIP_N_MAX];
 		const thins = Ns.map((N) => (N ? fill('STRIP.fld.thin.1', { N: String(N) })[0] : STRINGS['STRIP.fld.thin.2']));
+		// D-015: the strip's own row-1 limits per layout (normal / tight /
+		// tightest); the fixed constants are the fallback for a strip that
+		// does not report them.
+		const lim = st.row1Limits || {};
+		const normalLimit = lim.normal || ROW1_MM;
+		const tightLimit = lim.tight || ROW1_TIGHT_MM;
+		const tightestLimit = lim.tightest || tightLimit;
+		const layoutOf = (mm) => (mm <= normalLimit ? 'normal' : mm <= tightLimit ? 'tight' : 'tightest');
 		let worst = { mm: 0 };
 		let combos = 0;
 		const fails = [];
 		const tight = [];
+		const tightest = [];
 		for (const [m, s] of pairs)
 			for (const t of times)
 				for (const n of thins) {
 					combos++;
 					const mm = st.measureRow1([m, s, t, n]);
-					const layout = mm <= ROW1_MM ? 'normal' : 'tight';
-					if (mm > ROW1_TIGHT_MM) fails.push({ values: [m, s, t, n], mm });
+					const layout = layoutOf(mm);
+					if (mm > tightestLimit) fails.push({ values: [m, s, t, n], mm });
+					else if (layout === 'tightest' && tightest.length < 6) tightest.push({ values: [m, s, t, n], mm });
 					else if (layout === 'tight' && tight.length < 6) tight.push({ values: [m, s, t, n], mm });
 					if (mm > worst.mm) worst = { values: [m, s, t, n], mm, layout };
 				}
@@ -777,7 +789,7 @@ export function startAuditRun(globals, frameHooks) {
 		// sims, each with the thinning of that scene (1/N of the Scene 2 / 3
 		// populations, or the dash when no cells are drawn); 100x with steps
 		// shortened and the Scene 4 dash.
-		const preview = { combos: 0, worst: { mm: 0 }, fails: [], tight: [] };
+		const preview = { combos: 0, worst: { mm: 0 }, fails: [], tight: [], tightest: [] };
 		if (pv) {
 			const lapse = ageClock(AGE_RUN_SECONDS.map((seconds, i) => ({ years: AGE_MARKS[i + 1] - AGE_MARKS[i], seconds })));
 			const pTimes = [
@@ -798,9 +810,11 @@ export function startAuditRun(globals, frameHooks) {
 			for (const v of rows) {
 				preview.combos++;
 				const mm = st.measureRow1(v);
-				if (mm > ROW1_TIGHT_MM) preview.fails.push({ values: v, mm });
-				else if (mm > ROW1_MM && preview.tight.length < 6) preview.tight.push({ values: v, mm });
-				if (mm > preview.worst.mm) preview.worst = { values: v, mm };
+				const layout = layoutOf(mm);
+				if (mm > tightestLimit) preview.fails.push({ values: v, mm });
+				else if (layout === 'tightest' && preview.tightest.length < 6) preview.tightest.push({ values: v, mm });
+				else if (layout === 'tight' && preview.tight.length < 6) preview.tight.push({ values: v, mm });
+				if (mm > preview.worst.mm) preview.worst = { values: v, mm, layout };
 			}
 		}
 		// The four-digit N and the age / replay forms of Scenes 2-3 are not in
@@ -828,7 +842,7 @@ export function startAuditRun(globals, frameHooks) {
 			if (mm > noteWorst.mm) noteWorst = { row: k, mm, chars: v.length };
 			if (mm > ROW2_MM) noteFails.push({ row: k, mm });
 		}
-		return { combos, worst, fails, tight, notInSlice, noteWorst, noteFails, notes: notes.length, preview };
+		return { combos, worst, fails, tight, tightest, limits: { normal: normalLimit, tight: tightLimit, tightest: tightestLimit }, notInSlice, noteWorst, noteFails, notes: notes.length, preview };
 	}
 
 	function finish() {
@@ -923,13 +937,14 @@ export function startAuditRun(globals, frameHooks) {
 			id: 'strip-fit',
 			pass: !sf.fails.length && !sf.noteFails.length && !sf.preview.fails.length,
 			detail:
-				`${sf.combos} row-1 combinations (each magnification with its own scale value; every declared time factor and N): widest ${r1(sf.worst.mm)} mm (${sf.worst.layout}; ${JSON.stringify(sf.worst.values)}); limit ${ROW1_MM} / ${ROW1_TIGHT_MM} mm tight` +
+				`${sf.combos} row-1 combinations (each magnification with its own scale value; every declared time factor and N): widest ${r1(sf.worst.mm)} mm (${sf.worst.layout}; ${JSON.stringify(sf.worst.values)}); limits ${sf.limits.normal} / ${sf.limits.tight} / ${sf.limits.tightest} mm (normal / tight / tightest, the strip's own row1Limits, D-015)` +
 				(sf.tight.length ? `; ${sf.tight.length} need the tight layout, e.g. ${JSON.stringify(sf.tight[0])}` : '') +
+				(sf.tightest.length ? `; ${sf.tightest.length} need the tightest layout, e.g. ${JSON.stringify(sf.tightest[0])}` : '') +
 				`; not in this slice: ${sf.notInSlice.join(', ')}` +
 				`; widest of ${sf.notes} notes ${sf.noteWorst.mm} mm (${sf.noteWorst.row}), limit ${ROW2_MM}` +
 				(sf.fails.length ? `; OVER: ${JSON.stringify(sf.fails.slice(0, 4))}` : '') +
 				(sf.noteFails.length ? `; notes over: ${JSON.stringify(sf.noteFails)}` : '') +
-				(sf.preview.combos ? `; Scenes 2-4: ${sf.preview.combos} combinations, widest ${r1(sf.preview.worst.mm)} mm (${JSON.stringify(sf.preview.worst.values)})` + (sf.preview.tight.length ? `, ${sf.preview.tight.length} need the tight layout (e.g. ${JSON.stringify(sf.preview.tight[0])})` : '') + (sf.preview.fails.length ? `, OVER: ${JSON.stringify(sf.preview.fails.slice(0, 4))}` : '') : ''),
+				(sf.preview.combos ? `; Scenes 2-4: ${sf.preview.combos} combinations, widest ${r1(sf.preview.worst.mm)} mm (${JSON.stringify(sf.preview.worst.values)})` + (sf.preview.tight.length ? `, ${sf.preview.tight.length} need the tight layout (e.g. ${JSON.stringify(sf.preview.tight[0])})` : '') + (sf.preview.tightest.length ? `, ${sf.preview.tightest.length} need the tightest layout (${JSON.stringify(sf.preview.tightest)})` : '') + (sf.preview.fails.length ? `, OVER: ${JSON.stringify(sf.preview.fails.slice(0, 4))}` : '') : ''),
 			data: sf,
 		});
 		// rest frame: ART_BIBLE B.2 "Cockpit and UI materials are not fogged
@@ -950,7 +965,7 @@ export function startAuditRun(globals, frameHooks) {
 			if (!rest) return;
 			restMeshes++;
 			const ms = Array.isArray(o.material) ? o.material : [o.material];
-			if (ms.some((m) => m && m.fog === true)) {
+			if (ms.some((m) => m && getFogAmount(m) > 0)) {
 				const where = player && isUnder(o, player) ? 'Player' : cockpitRoot && isUnder(o, cockpitRoot) ? 'Cockpit_Root' : 'UI';
 				mixed.push(`${o.name || o.type} (${where})`);
 			}
@@ -959,7 +974,7 @@ export function startAuditRun(globals, frameHooks) {
 			id: 'rest-frame-not-mixed',
 			pass: mixed.length === 0,
 			detail: mixed.length
-				? `${mixed.length} of ${restMeshes} cockpit / UI / controller meshes have fog: true, so the world fade and the calm glass mix them away: ${[...new Set(mixed)].slice(0, 25).join(', ')}`
+				? `${mixed.length} of ${restMeshes} cockpit / UI / controller meshes have a fog amount above 0, so the world fade and the calm glass mix them away: ${[...new Set(mixed)].slice(0, 25).join(', ')}`
 				: `${restMeshes} cockpit / UI / controller meshes, none fogged`,
 		});
 		// sim audits on the lesson's own population
@@ -1014,6 +1029,10 @@ export function startAuditRun(globals, frameHooks) {
 			detail: `placed ${JSON.stringify(tab.placed || null)}; ${tab.frames} samples while the tap tab was shown (steps ${[...tab.steps].join(', ') || 'none'}; it shows only when offered by hint 2 or in tap mode)` + (tab.out.length ? `; outside zone ST: ${JSON.stringify(tab.out.slice(0, 4))}` : '') + (tab.small.length ? `; under 3 x 3 degrees: ${JSON.stringify(tab.small.slice(0, 4))}` : ''),
 		});
 		const targets = [...slope.targets.values()];
+		// Scan points are expected only if the played S3-03 was completed by
+		// the student (not on s3=diagram / s3=skip, nor after a skip of
+		// S3-03 or the calm panel's divert out of it).
+		slope.played = engine.records.some((r) => r.id === 'S3-03' && r.status === 'done');
 		let ss = null;
 		try {
 			ss = slopeStageCheck({ targets, parts: slopeParts() });
@@ -1022,8 +1041,8 @@ export function startAuditRun(globals, frameHooks) {
 		}
 		list.push({
 			id: 'slope-stage',
-			pass: targets.length > 0 && !!ss.pass,
-			detail: `${targets.length} scan points offered in Scene 3, ${ss.rows.length - targets.length} tear parts` + (ss.failed.length ? `; FAILED: ${JSON.stringify(ss.failed.slice(0, 8))}` : '; all inside the slope stage and >= 3 m') + `; rows: ${JSON.stringify(ss.rows.map((r) => [r.id, r.yaw, r.elev, r.distanceM]))}`,
+			pass: (targets.length > 0 || !slope.played) && !!ss.pass,
+			detail: `${targets.length} scan points offered in Scene 3${slope.played ? '' : ' (the played S3-03 did not complete on this route: scan points not applicable)'}, ${ss.rows.length - targets.length} tear parts` + (ss.failed.length ? `; FAILED: ${JSON.stringify(ss.failed.slice(0, 8))}` : '; all inside the slope stage and >= 3 m') + `; rows: ${JSON.stringify(ss.rows.map((r) => [r.id, r.yaw, r.elev, r.distanceM]))}`,
 			data: ss,
 		});
 		list.push({

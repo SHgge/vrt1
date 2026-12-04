@@ -447,13 +447,14 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 		return 0;
 	}
 
-	/** `qa=pausemenu`: in C1-01, once "continue" has appeared, "Back to
+	/** `qa=pausemenu`: in C1-01 (and on C2-01's first page), once "continue" has appeared, "Back to
 	 *  menu" -> "continue": the pause and its "continue" must still be
 	 *  there (a calm pause ends only by its own "continue" or the skip). */
-	async function pauseMenuTest(st) {
-		restartsDone.add('pausemenu');
+	async function pauseMenuTest(st, want = 'calm-continue') {
+		const id = st.step === 'C1-01' ? 'pausemenu' : `pausemenu-${st.step}`;
+		restartsDone.add(id);
 		const { stage } = lesson;
-		const check = { id: 'pausemenu', from: st.step, pass: false, problems: [] };
+		const check = { id, from: st.step, want, pass: false, problems: [] };
 		checks.push(check);
 		if (!(await barPress('menu'))) return check.problems.push('menu press failed');
 		await settle();
@@ -466,13 +467,13 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 		const cur = lesson.engine.current;
 		check.after = { step: cur ? cur.step : null, mode: s.mode, calmPanelVisible: cp.mesh.visible, buttons: ids, shown: stage.shown ? stage.shown.kind : null };
 		if (s.mode !== 'pause') check.problems.push(`session mode ${s.mode} after the menu's continue (want pause)`);
-		if (!ids.includes('calm-continue')) check.problems.push('no "continue" on screen: the step waits for a press the student cannot make (only "Skip step" leaves)');
+		if (!ids.includes(want)) check.problems.push(`no "${want}" on screen: the step waits for a press the student cannot make (only "Skip step" leaves)`);
 		check.pass = check.problems.length === 0;
 		console.log(`[QA_CHECK] ${JSON.stringify(check)}`);
 		lastKey = keyOf(state());
 		if (capture) await take('pausemenu');
 		// Recovery so the run goes on: the student's only way out is "Skip step".
-		if (!check.pass && s.mode === 'running' && !ids.includes('calm-continue')) {
+		if (!check.pass && s.mode === 'running' && !ids.includes(want)) {
 			await barPress('skip');
 			await sleep(800);
 			await barPress('skip');
@@ -558,6 +559,9 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 		}
 		if (qa.has('pauseskip') && (st.step === 'C1-01' || st.step === 'C2-01') && st.mode === 'pause' && !restartsDone.has(`pauseskip-${st.step}`)) await pauseSkipTest(st);
 		if (qa.has('pausemenu') && !restartsDone.has('pausemenu') && st.step === 'C1-01' && st.mode === 'pause' && pauseButtons('pause').includes('calm-continue')) await pauseMenuTest(st);
+		// C2-01 (two pages): the same test on its first page, whose button
+		// turns the page ('pause-next'; QA M-1 named the same code path).
+		if (qa.has('pausemenu') && !restartsDone.has('pausemenu-C2-01') && st.step === 'C2-01' && st.mode === 'pause' && pauseButtons('pause').includes('pause-next')) await pauseMenuTest(st, 'pause-next');
 		if (capture && lesson.preview && st.mode === 'running' && st.pages === 1 && ['S2-01', 'S3-03', 'S4-04'].includes(st.step) && !previewExtras.has(st.step)) await sceneExtras(st);
 		if (st.mode === 'running' && st.pages === 1) {
 			for (const [which, r] of Object.entries(RESTARTS)) if (qa.has(which) && !restartsDone.has(which) && st.step === r.at) await restartTest(which);

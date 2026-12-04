@@ -19,6 +19,12 @@
  *   run=1               start a dial run at once (auto-steps through marks
  *                       with auto=1)
  *   mono=roll|arrest|block|stuck   put the S2-04 task in that state
+ *   mono=enter|leave    (qa-verifier) stop right after goIn() (the squeeze
+ *                       through the lining) or leave() (the followers and
+ *                       the division); with ff=<seconds> the capture shows
+ *                       that moment: the sim is FROZEN after the fast-
+ *                       forward (freeze=0 lets it run on; key f toggles).
+ *                       The panel and the report give enterF / followers.
  *   see=1               wall beads drawn over the wall (DEV stand-in for
  *                       src/bio's wall window)
  * Scene 3:
@@ -27,7 +33,7 @@
  *   auto=1              plays the whole sequence (press, then next() at
  *                       every hold)
  * Keys: space = dial step / press; n = next stretch; g = go in; d = swallow;
- * l = leave; k = skip; c = calm. Headset: A/X = the next action.
+ * l = leave; k = skip; c = calm; f = freeze on / off. Headset: A/X = the next action.
  */
 import * as THREE from 'three';
 
@@ -156,9 +162,17 @@ export async function startDevScene(globals, frameHooks, options) {
 			};
 			if (q.mono === 'roll') for (let i = 0; i < 300; i++) mono.update(1 / 90);
 			if (q.mono !== 'roll') until('ARRESTED');
-			if (q.mono === 'block' || q.mono === 'stuck') {
+			if (q.mono === 'enter') mono.goIn();
+			if (q.mono === 'block' || q.mono === 'stuck' || q.mono === 'leave') {
 				mono.goIn();
 				until('MACROPHAGE');
+			}
+			if (q.mono === 'leave') {
+				for (let k = 0; k < 4; k++) {
+					mono.swallow(k);
+					until(k < 3 ? 'MACROPHAGE' : 'STUCK_WAIT');
+				}
+				mono.leave();
 			}
 			if (q.mono === 'block') {
 				mono.swallow(0);
@@ -180,6 +194,20 @@ export async function startDevScene(globals, frameHooks, options) {
 	// ff=<seconds>: fast-forward the scene's clocks (screenshots of moments).
 	const ff = Number(q.ff) || 0;
 	for (let i = 0; i < Math.min(ff, 120) * 90; i++) sim.update(1 / 90, null);
+	// mono=enter|leave: hold the moment for the capture (qa-verifier).
+	let frozen = which === 2 && (q.mono === 'enter' || q.mono === 'leave') && q.freeze !== '0';
+	if (frozen) sim.update(1e-4, null);
+	const monoMoment = () => {
+		const st = sim.monocyte.state;
+		return {
+			state: st.state,
+			enterF: Math.round(st.enterF * 1000) / 1000,
+			followers: Array.from(st.followers, (v) => Math.round(v * 1000) / 1000),
+			division: Math.round(st.division * 1000) / 1000,
+			inBlock: sim.monocyte.inBlock ? sim.monocyte.inBlock() : null,
+			frozen,
+		};
+	};
 
 	const dev = window.xrdevice;
 	const looks = {
@@ -205,7 +233,7 @@ export async function startDevScene(globals, frameHooks, options) {
 				`Scene 2 sim (dev)  age ${p.age.toFixed(1)}  stage ${p.stage}`,
 				`burden ${p.burden.toFixed(2)} lumen ${p.lumenShare.toFixed(2)} station x${p.stationFactor.toFixed(2)}`,
 				`time label: ${L.clockKey}  (1 s = ${L.monthsPerSecond.toFixed(0)} months while the dial runs)`,
-				`monocyte: ${sim.monocyte.state.state}  swallowed ${sim.monocyte.state.swallowed}`,
+				`monocyte: ${sim.monocyte.state.state}  swallowed ${sim.monocyte.state.swallowed}  enterF ${sim.monocyte.state.enterF.toFixed(2)}  div ${sim.monocyte.state.division.toFixed(2)}${frozen ? '  FROZEN' : ''}`,
 				`red cells 1 of about ${L.Nlabel}; LDL drawn ${L.ldlDrawFactor.toFixed(0)}x`,
 				'space dial  g go-in  d swallow  l leave  k skip',
 			];
@@ -240,6 +268,7 @@ export async function startDevScene(globals, frameHooks, options) {
 		else if (k === 'd' && which === 2) sim.monocyte.swallow(-1);
 		else if (k === 'l' && which === 2) sim.monocyte.leave();
 		else if (k === 'k' && which === 2) sim.monocyte.skip();
+		else if (k === 'f') frozen = !frozen;
 		else if (k === 'c') {
 			calm = !calm;
 			sim.setCalm(calm);
@@ -261,7 +290,7 @@ export async function startDevScene(globals, frameHooks, options) {
 			if (which === 3 && sim.stages.waiting) sim.stages.next();
 			if (which === 2 && !sim.age.state.running && sim.age.state.mark < AGE_MARKS.length - 1) sim.age.step();
 		}
-		sim.update(delta, headLocal);
+		if (!frozen) sim.update(delta, headLocal);
 		if (bioShared) bioShared.uHeadPos.value.copy(head);
 		const c = controllers && (controllers.right || controllers.left);
 		const a = !!(c && c.gamepad && c.gamepad.getButtonClickByIndex && c.gamepad.getButtonClickByIndex(XR_BUTTON_A));
@@ -318,6 +347,7 @@ export async function startDevScene(globals, frameHooks, options) {
 			if (which === 2) {
 				out.plaque = Object.assign({}, sim.plaque);
 				out.monocyte = sim.monocyte.state.state;
+				out.monoMoment = monoMoment();
 				out.ldlEntered = sim.ldlSchedule.entered(sim.age.state.age);
 			} else {
 				const st = sim.stages.state;
