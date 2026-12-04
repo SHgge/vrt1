@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 14:45 +0800 | HEAD at update: 09aab99 (+ this commit) | Branch: dev
+Updated: 2026-12-04 15:01 +0800 | HEAD at update: e03b0e9 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,12 +14,14 @@ button, nextLive / replay restart, S5-01.fbw.1 text-fits.
 RUNNING (Wave 3C, all Opus; if one died, relaunch with the same brief + CONTINUE):
 - qa-verifier: capture set of Scenes 2-5 (evidence/T-006/pages), audits on every preview route, perf per Scene 2-4
   state, code review -> docs/reviews/qa-2026-12-04-T-006-preview.md.
-- biomedical: Scenes 4-5 + C2 + S3 map review and open SCRIPT asks -> docs/reviews/bio-2026-12-04-T-006-scenes45.md.
+- biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
+- Owner asked (14:4x) for a scene-by-scene text for a biology teacher: written as a Claude Doc (Mongolian),
+  https://claude.ai/artifact/B1sN7YZJnkXu6CshsWJz5b (private to the owner; teacher feedback may come as comments).
 Then: one fix round by the owners; owner's headset feedback first when it arrives. Earlier done items: see git log.
 
 ## Uncommitted work expected
 
-- Why uncommitted: the two review agents write reviews / capture files; committed after their hand-backs.
+- Why uncommitted: qa-verifier is still writing its capture set (evidence/T-006/pages) and src/dev audit files.
 - Snapshots: refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
 ## Next (ordered)
