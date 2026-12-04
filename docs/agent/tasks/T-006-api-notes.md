@@ -115,3 +115,15 @@ The lesson-designer wires these in src/scenes/scene2..5.js and the worlds. Each 
 - Render: add the new programs (14 for Scenes 2-3, 8 for Scene 4) to the warm-up; tools compile only when visible.
 - Biomedical to review: tear geometry, fibrin drape, foam / crystal sizes, clot curve as drawn, stented numbers,
   placeholder angiogram anatomy, muscle wedge spread.
+
+## J.12 (core, see feat(core): J.12) - edits owed by others
+
+- Art (src/bio): DEPOSIT.tear a 3.6 -> 3.8; CRACK a0/a1 3.3/3.9 -> 3.5/4.1; TEAR_PATCH.a 3.8, anchors a = 3.62 + 0.072 i;
+  clot.js HERO_RECT a0/a1 -> 3.3/4.3. Then re-run the sim TEAR_SITE audit; `?dev=controls3` slopeStage.current.pass.
+- Scenes: world3 cue ring ON the tear (depositSurface(tear) + 3 cm normal, RingGeometry(0.36, 0.42)); scene3 comment
+  and optional setTaskLayout(TASK_LAYOUT.slopeStage) S3-03..05; stage.js `createTapTab({ interactions, side: 1 })` added to
+  the cockpit + `stage.tapTab` + addSlotObject 'control'; pages.js hinter accepts `tab` / `tabLine` (hint 2 pulses the
+  tab and shows the line); scene1 S1-07 uses getTapMode / onTapMode and stage.tapTab (delete the old tap button);
+  scene4 holds show / hide stage.tapTab and pass `tab` in hints. Lesson: MENU.menu.16 and preset `tap=1` call
+  setTapMode(on, 'menu'|'preset'). SCRIPT: a hint-2 line for holds naming the tab (biomedical); until then MENU.menu.16.
+- DEVICE_CHECKS: copy DC-UI-20 (slope stage) and DC-UI-21 (tap tab) from UI_RULES K.2.
