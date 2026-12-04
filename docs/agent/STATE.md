@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 12:38 +0800 | HEAD at update: 94648d0 (+ this commit) | Branch: dev
+Updated: 2026-12-04 12:50 +0800 | HEAD at update: e66fc38 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -18,7 +18,8 @@ asks. RUNNING now (all Opus), one owner per directory; if one died, relaunch it 
 - xr-interaction-engineer: Scene 3 caption place ruling (UI-17) + P-4 tap button place (src/core, UI_RULES).
 - hemodynamics-sim-engineer: swap sim placeholders for bio meshes inside src/sim (programs 52 -> <= 40).
 - cell-lookdev-artist: programs (S1-07 bake clones, variant merge), angiogram forks M-2, minors (src/bio, ART_BIBLE).
-- biomedical: 4 overflow lines + science review of the preview captures -> docs/reviews/bio-2026-12-04-T-006-preview.md.
+- biomedical preview review DONE e66fc38 (nothing false; M-1 grey haze S2-07..09 -> artist, M-2 local clot vs
+  «Люмен бөглөрлөө» -> lesson-designer; presenter sentences given to the owner). Overflow lines shortened.
 
 ## Uncommitted work expected
 
