@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 14:10 +0800 | HEAD at update: 29a28e1 (+ this commit) | Branch: dev
+Updated: 2026-12-04 14:35 +0800 | HEAD at update: (merge of origin/main) | Branch: dev
 
 ## Now
 
@@ -14,7 +14,8 @@ button, nextLive / replay restart, S5-01.fbw.1 text-fits.
 Owner said "continue" (after the preview went live): NO new release before the 16:00 presentation unless the owner
 asks. RUNNING now (all Opus), one owner per directory; if one died, relaunch it with the same brief + CONTINUE:
 - Scenes 0-5 PREVIEW DONE 29a28e1: main dev=play ok:true; preview 0-5 dev=play ok:true (352 s, re-run on the commit);
-  audit.sh dev=play 17/17; PERF GREEN. Not released (owner asked about a release at 14:10). Open: S4-04 full page hides
+  audit.sh dev=play 17/17; PERF GREEN. Owner said release (14:3x): dev + release/2026-12-04-full-preview
+  pushed (dev joined main's PR #2 merge first, src unchanged); OWNER merges PR #3 -> Pages. Open: S4-04 full page hides
   the model, Scene 4 one exhibit at a time (owner / art decision), 46 programs vs 40, st1.txt / st2.txt agent scratch
   in the repo root (not committed).
 - core J.12 DONE 30dbf11 (slope-stage caption, tap tab zone ST); edits owed by art / scenes in T-006-api-notes.md.
