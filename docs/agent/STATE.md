@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 01:08 +0800 | HEAD at update: 06507b2 (+ this commit) | Branch: dev
+Updated: 2026-12-04 08:23 +0800 | HEAD at update: 6382532 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -13,12 +13,13 @@ core c1ff1c2 (aim-cone scan, dial setToLast, rod), sim white assist 25c3252, cap
 8c5b721 (FAIL 4 blockers) + F-148 ruling 06507b2, qa audits + review 1a5bd55 (FAIL 3 majors), art pass 3826ca4, core fog
 fixes db54e74 + ba163fd (rest-frame-not-mixed PASSES). RUNNING: lesson-designer FIX ROUND (all queued items: T-005 Notes
 "EDITS QUEUED", T-005-art-notes-for-scenes.md, T-005-scan-scenes.patch); edits src/scenes, src/ui, src/lesson,
-src/index.js, src/dev/scene-play.js. Done when `audit.sh dev=play` passes ALL assertions. If it died: relaunch the same.
+src/index.js, src/dev/scene-play.js. Done when `audit.sh dev=play` passes ALL assertions. Cut off once by a network error (08:2x), resumed;
+snapshot refs/wip/20261204-082302. If it died again: relaunch the same and tell it to CONTINUE.
 Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 2 prep.
 
 ## Uncommitted work expected
 
-- Why uncommitted (at the time above): the lesson-designer fix round is mid-edit.
+- Why uncommitted (at the time above): the lesson-designer fix round is mid-edit (check.sh red until it finishes).
 - Snapshots: refs/wip/20261204-003549 (2C), refs/wip/20261203-222127, refs/wip/20261203-195101.
 - Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
 
@@ -27,7 +28,7 @@ Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 
 1. Each 2C hand-back: verify (check.sh, dev=play ok:true, look at PNGs), commit, route edits to lesson-designer.
 2. Then device checks for the owner (student path on the headset, DC-021, DC-022) and GATE 2.
 3. Owner device checks waiting whenever convenient: DC-021 (?dev=text) and DC-022 (?dev=flowcomfort), address from
-   `bash tools/dev.sh status` (now 172.20.10.4).
+   `bash tools/dev.sh status` (now 192.168.2.15).
 
 ## Waiting on user
 
@@ -44,7 +45,7 @@ Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 
 ## Environment notes
 
 - Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (not on PATH; tools/*.sh source tools/env.sh). Dev server: bash tools/dev.sh
-  start -> https://localhost:8081, headset https://172.20.10.4:8081/ (changes with the network: earlier 192.168.2.15, 192.168.0.15 - use the address `bash tools/dev.sh status` prints). Live reload is off: reload by hand.
+  start -> https://localhost:8081, headset https://192.168.2.15:8081/ (changes with the network: also seen 192.168.0.15, 172.20.10.4 - use the address `bash tools/dev.sh status` prints). Live reload is off: reload by hand.
 - origin = https://github.com/SHgge/vrt1.git (public). No gh CLI; push works (osxkeychain). .shots/ is scratch; cited
   evidence is published to docs/research/evidence/<T-id>/. Custom subagents: .claude/agents/ (loaded at session start).
 - Headset reports: .claude/state/device-reports/ (never delete headset files); copies in device-reports-headset/ (67).
