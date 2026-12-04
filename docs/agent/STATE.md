@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 10:10 +0800 | HEAD at update: e8a5547 (+ this commit) | Branch: dev
+Updated: 2026-12-04 10:14 +0800 | HEAD at update: 73db3e8 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -15,8 +15,7 @@ CONTINUE from disk:
 - cell-lookdev-artist: Scenes 2-4 structures and devices (src/bio, ART_BIBLE).
 - xr-interaction-engineer: age / replay dials, Scene 3 calm panel, wall-work layout, catheter controls (src/core).
 - sound DONE aeadf82 (Scenes 2-5 cues; API in docs/agent/tasks/T-006-api-notes.md).
-- lesson-designer: strings for Scenes 2-5, layouts and pictures, step-script skeletons scene2..5 (src/lesson, src/ui,
-  src/scenes/pages.js, strip-values.js, new scene2-5.js only).
+- lesson-designer 3A DONE 43185f5 (strings, 118 pages, skeletons, preview flag); hooks per scene in T-006-api-notes.md.
 - biomedical DONE 1781cad (slice blockers closed, text-fits lines shortened, Phase 3 preflight review).
 PRIORITY (owner asked for more at 16:00): Scenes 2-3 first in every owner (sent 09:4x); a rough PREVIEW behind
 `?preview=1` may be offered at 14:00 if stable; the main route stays the published demo. Told the owner: 2-3 preview
