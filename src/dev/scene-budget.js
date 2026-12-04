@@ -15,6 +15,12 @@
  *   tier    sets the population tier before the scene is built.
  *   secs    measured seconds (default 20), after `settle` seconds (3) and,
  *           in a session, after the in-session warm-up (E.3 step 7).
+ *   warmtest=1  self-test of the warm-up registry (src/render/warmup.js):
+ *           registers every top-level child of the scene and one DETACHED
+ *           hidden mesh `Render_WarmTest` (a Lambert material, swapped to a
+ *           Phong one by `userData.warmMaterials`) before the late pass;
+ *           the report then shows both programs compiled before the
+ *           session and the registered roots drawn in the warm frames.
  *
  * Prints ONE console line `[PERF] <json>` when the window ends: the
  * counts of PERF_BUDGET G.6 (per frame: the values renderer.info holds
@@ -32,6 +38,8 @@ import {
 	getSessionStartedAt,
 	getWarmReport,
 	isSessionWarm,
+	registerWarmObjects,
+	warmObjects,
 } from '../render/warmup.js';
 import { createCpuTimer, heapUsed } from './probes.js';
 import { getTier, setTier } from '../render/tier.js';
@@ -397,6 +405,30 @@ export async function startDevScene(globals, frameHooks, options) {
 			}
 		}
 	}
+	// A dev scene is built AFTER the boot warm-up (src/index.js): warm it
+	// now, before the session, as the student path warms every scene at
+	// boot (PERF_BUDGET E.3; src/render/warmup.js `warmObjects`). For the
+	// lesson itself (`of=play` or no `of`) this pass finds nothing new.
+	let lateWarm = null;
+	if (q.warmtest === '1') {
+		const test = new THREE.Mesh(
+			new THREE.BoxGeometry(0.1, 0.1, 0.1),
+			new THREE.MeshLambertMaterial({ color: 0x808080 }),
+		);
+		test.name = 'Render_WarmTest';
+		test.visible = false;
+		test.userData.warmMaterials = [new THREE.MeshPhongMaterial({ color: 0x808080 })];
+		registerWarmObjects(
+			scene.children.filter((o) => !o.isCamera && o.name !== 'Player'),
+		);
+		registerWarmObjects(test);
+		notes.push('warmtest: scene children and Render_WarmTest registered');
+	}
+	try {
+		lateWarm = await warmObjects(null, { renderer, scene, camera });
+	} catch (err) {
+		notes.push(`late warm pass failed: ${err && err.message ? err.message : err}`);
+	}
 	const states = ['shell'];
 	if (inner && inner.perfStates)
 		for (const id of Object.keys(inner.perfStates)) states.push(id);
@@ -596,6 +628,12 @@ export async function startDevScene(globals, frameHooks, options) {
 						startMs: Math.round(entry.startTime - sessionAt),
 						bytes: entry.transferSize || entry.encodedBodySize || 0,
 					});
+		// Every script chunk the page fetched (E.1: the preview chunk must
+		// stay off the student path; tools/perf.sh names it).
+		const chunksFetched = [];
+		for (const entry of performance.getEntriesByType('resource'))
+			if (/\.js(\?|$)/.test(entry.name))
+				chunksFetched.push(entry.name.replace(location.origin, '').replace(/^.*\//, ''));
 		const report = {
 			schema: 2,
 			page: location.search,
@@ -645,7 +683,12 @@ export async function startDevScene(globals, frameHooks, options) {
 				textures: [texturesStart, info.memory.textures],
 				geometries: [geometriesStart, info.memory.geometries],
 			},
-			warm: { boot: getWarmReport(), session: checkWarmState(renderer) },
+			warm: {
+				boot: getWarmReport(),
+				late: lateWarm,
+				session: checkWarmState(renderer),
+			},
+			chunksFetched,
 			ledger: resident,
 			instances: {
 				meshes: walk.instancedMeshes,

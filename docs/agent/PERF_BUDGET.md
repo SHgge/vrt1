@@ -451,8 +451,10 @@ Scene 1 is not given to anything: P100 now stands 6.5 k per eye under its ceilin
 | S2 worst: flow shown, cut-away open (S2-04, end of S2-05 / S2-06) | 141.3 = 94.2 + block 6 (also the allowance of the lifted block, nearer form b of ART 7f902e3: 6 k triangles and 1 draw per eye, inside the wall window's; nothing added) + interior 30 + macrophage and foam-cell heroes 11.1 | 138.2 | 280 k / 559 k | 210 k / 421 k | NOT ALLOWED (176 k): at P25 the flow is not submitted while the cut-away is open | as ART F.7 (8e2c0c6). The interior is 22.4 k by ART's parts (8 + 4 + 3.6 + 2 + 4.8); 30 is kept as the allowance |
 | S2 time-lapse (flow hidden) | 141.3 | 0 | 141 k / 283 k | same | same | as ART F.7 (8e2c0c6) |
 | S3 before the replay (S3-02) | 92.3 = 40 + 24.8 + ruptured patch 25 + scan plate 2.5 | 138.2 | 231 k / 461 k | 161 k / 323 k | 127 k / 254 k | as ART F.7 (8e2c0c6) |
-| S3 replay (S3-03 to S3-05) | 110.8 = 40 + 24.8 + 25 + scan plate 7 + mound 6 + dark mass 8 | 88.4 (clot) | 199 k / 398 k | 155 k / 310 k | 133 k / 266 k | as ART D.11 and F.7 (8e2c0c6): the clot is tiered and its threads are three-sided. Arithmetic: 110.8 + 88.4 = 199.2; 110.8 + 44.2 = 155.0; 110.8 + 22.1 = 132.9 |
-| S4 treatment room | 89.0 = 40 + room 8 + artery model 20 + tools 5 + stent 2,000 x 8 = 16 | 0 | 89 k / 178 k | same | same | as ART F.7 (8e2c0c6) |
+| S3 replay (S3-03 to S3-05) | 47.0 = 40 + scan plate 7, plus AS BUILT (ART J.4, T-006) at 17 min: wall with the deposit cut-out, slope 7.8, hero cap 2.5, mound 1.1, dark mass 2.2, heroes 0.6 = 30.5 | 66.3 (clot as built at 17 min: active platelets 19.2 + fibrin 15.1 + trapped red cells 32.0; tiered 600 / 300 / 150, 3,000 / 1,500 / 750, 400 / 200 / 100) | 144 k / 288 k | 111 k / 222 k | 94 k / 188 k | REVISED T-006 (2026-12-04) from ART J.4's built count "whole replay state with wall, slope and cap 96.8 k / 193.6 k per frame" plus the common 40 and the scan plate 7: 2 x ( 47.0 + 96.8 ) = 287.6 k per frame; P50 2 x ( 47.0 + 96.8 - 33.15 ) = 221.3 k; P25 2 x ( 47.0 + 96.8 - 49.7 ) = 188.2 k. The flow is hidden during the replay (src/sim/clot.js `flowHidden`), so no red-cell term. Was 199 k / 398 k, 155 k / 310 k, 133 k / 266 k (allowances: patch 25, mound 6, dark 8, clot 88.4 with 250 passing platelets that are not built) |
+| S2 calm view | 126.9 = S2 worst fixed part 141.3 - LDL 14.4 | 0 | 127 k / 254 k | same | same | ADDED T-006: every cell and bead hidden (as S1 calm); the open cut-away and the heroes stay |
+| S3 calm view | as the replay row at the clot's time (the clot is not hidden by calm) | as the replay row | 144 k / 288 k | 111 k / 222 k | 94 k / 188 k | ADDED T-006: before the replay the calm view is lighter (92.3 - 25 + 10.3 = 77.6 k per eye) |
+| S4 treatment room | 67.2 = 40 + room 8 (allowance: not built yet) + AS BUILT (ART J.5, T-006) worst state 19.2 (model 10.0, wire 2.4, catheter 0.2, one balloon 2.4, stent 4.2) + angiogram screen and two diagrams 0.006 | 0 | 67 k / 135 k | same | same | REVISED T-006 (2026-12-04): 2 x 67.2 = 134.4 k per frame. Was 89 k / 178 k (allowances: model 20, tools 5, stent 2,000 x 8 = 16; the built stent is 522 x 8 = 4.2 k) |
 | S5 debrief | 50.0 = 40 + room 8 + cards 2 | 0 | 50 k / 100 k | same | same | as ART F.7 (8e2c0c6) |
 
 Every state is inside its tier's ceiling: P100 max 294 k per eye (ceiling 300); P50 max 212 k (ceiling 215: the full
@@ -568,9 +570,9 @@ and `render.*` of the `fps` report. Whether a count can be AFFORDED is decided o
 
 | Limit | S0 | S1 | S2 | S3 | S4 | S5 | Hypothesis source | Measured by |
 |---|---|---|---|---|---|---|---|---|
-| Triangles, P50 (first fallback) | 60 k / 120 k | 180 k / 361 k | 210 k / 421 k | 161 k / 323 k | 89 k / 178 k | 50 k / 100 k | D.2 | `three.info.triangles`, `render.triangles` (per frame) |
-| Triangles, P100 (DEFAULT since DC-020) | 60 k / 120 k | 294 k / 587 k | 280 k / 559 k | 231 k / 461 k | 89 k / 178 k | 50 k / 100 k | D.2 | same |
-| Triangles, P25 | 60 k / 120 k | 124 k / 248 k | 141 k / 283 k | 133 k / 266 k | 89 k / 178 k | 50 k / 100 k | D.2 | same |
+| Triangles, P50 (first fallback) | 60 k / 120 k | 180 k / 361 k | 210 k / 421 k | 161 k / 323 k | 67 k / 135 k | 50 k / 100 k | D.2 | `three.info.triangles`, `render.triangles` (per frame) |
+| Triangles, P100 (DEFAULT since DC-020) | 60 k / 120 k | 294 k / 587 k | 280 k / 559 k | 231 k / 461 k | 67 k / 135 k | 50 k / 100 k | D.2 | same |
+| Triangles, P25 | 60 k / 120 k | 124 k / 248 k | 141 k / 283 k | 127 k / 254 k | 67 k / 135 k | 50 k / 100 k | D.2 | same |
 | Draw calls | 37 / 74 | 48 / 96 | 52 / 104 | 47 / 94 | 42 / 84 | 36 / 72 | D.4 | `three.info.calls`, `render.calls` (per frame) |
 | Red-cell instances at P50 (P100) | 0 | 2,725 (5,450) | 1,675 (3,350) | 1,675 (3,350) before the replay; 200 (400) trapped in it | 0 | 0 | D.1 | named `Cell_*` meshes: `count` (audit) |
 | Platelet instances at P50 (P100) | 0 | 136 (272); 68 at P25 | 84 (168); 42 at P25 | 84 (168) before; 300 + 125 (600 + 250) gathered in the replay | 0 | 0 | one per 20 red cells (F-015; BIO AB-01); the near-wall excess only moves them | same; audit: red : platelets = 20 +/- 1 among the flowing cells |
@@ -579,7 +581,7 @@ and `render.*` of the `fps` report. Whether a count can be AFFORDED is decided o
 | Instances moved by the CPU per frame | 0 | 50 | 100 (plus 300 tracer dots at 30 Hz in S2-09 only: S1 C.6) | 300 | 0 (uniforms only) | 0 | rec 7; S1 | `userData.cpuDriven` meshes: `count` (perf.sh); cost: sweep group E |
 | Buffer bytes uploaded per frame, steady state | 0 | 3.2 kB | 6.4 kB | 19.2 kB | 0 | 0 | 64 B per CPU-moved instance (CL-04) | perf.sh upload counters |
 | Texture uploads per frame, steady state | 0 | 0 | 0 | 0 | 0 | 0 | AGENTS.md; R3 Q10 | perf.sh upload counters; DC-011 |
-| Shader programs in use | 10 | 22 | 28 | 28 | 14 | 10 | E.3 | perf.sh `programs (in use)`: programs the state's draws pass to `useProgram` over the window. NOT `three.info.programs`, which holds every program warmed at boot (E.3) and is checked against `programs_total` |
+| Shader programs in use | 10 | 22 | 28 | 28 | 16 (T-006: the built Scene 4 has 6 device programs + 2 diagrams beside the common ones; S0's 8 in use measured) | 10 | E.3 | perf.sh `programs (in use)`: programs the state's draws pass to `useProgram` over the window. NOT `three.info.programs`, which holds every program warmed at boot (E.3) and is checked against `programs_total` |
 | Textures in use, MiB (art + UI) | 44 | 24 | 28 | 28 | 28 | 20 | E.4 | perf.sh `texture_mib (in use)`: ledger bytes of the textures the state's draws bind over the window; the ledger of everything resident is checked against `texture_mib_resident`; `three.info.textures` is a count only |
 | Geometry in use, MiB | 4 | 4 | 6 | 6 | 4 | 4 | E.4 | geometry ledger (perf.sh); `three.info.geometries` is a count only |
 | Fill: opaque layers shaded per pixel, average | 1.3 | 1.5 (2.0 in the true-density moment) | 1.6 | 1.6 | 1.3 | 1.2 | front-to-back order (note 4 of part C); no measurement | cannot be read directly; sweep groups C and F |
@@ -669,7 +671,9 @@ The old line of this file, "about 100 draw calls", came from third-party guidanc
 
 ### D.5 Machine-readable limits (read by `tools/perf.sh`; change them only together with the tables above)
 
-`eye_px_per_deg_h` / `eye_px_per_deg_v` are the measured densities of part C note 1 (read by `audit:canvas-density`
+T-006 (2026-12-04): rows `S3-replay` and `S4` revised from the BUILT counts (ART J.4, J.5; D.2 rows "REVISED"), rows
+`S2-calm` and `S3-calm` added (D.2); every Scene 2-4 state a scene offers as a `perfStates` preset must use one of these
+ids (or get its row here first). `eye_px_per_deg_h` / `eye_px_per_deg_v` are the measured densities of part C note 1 (read by `audit:canvas-density`
 and every px check; UI_RULES J.9). DC-020 (D.1 "DC-020 outcome"): `default_tier p100`, and every state line carries
 `triangles_p100` beside `triangles_p50` (the rows of D.3). Before DC-020: after M4 (D.1, D.4) `default_tier` stayed `p50` (the guaranteed tier) until DC-020 meets the condition of D.1; then
 this one key becomes `p100`. `draws_hard` 140 and `draws_target` 100 are unchanged and now rest on c_draw (D.4).
@@ -694,8 +698,10 @@ state S2-flow triangles_p50 327000 triangles_p100 465000 draws 104 programs 28 t
 state S2-cut triangles_p50 421000 triangles_p100 559000 draws 104 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 100
 state S2-lapse triangles_p50 283000 triangles_p100 283000 draws 104 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 100
 state S3-pre triangles_p50 323000 triangles_p100 461000 draws 94 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 300
-state S3-replay triangles_p50 310000 triangles_p100 398000 draws 94 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 300
-state S4 triangles_p50 178000 triangles_p100 178000 draws 84 programs 14 texture_mib 28 geometry_mib 4 cpu_instances 0
+state S3-replay triangles_p50 222000 triangles_p100 288000 draws 94 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 300
+state S2-calm triangles_p50 254000 triangles_p100 254000 draws 104 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 0
+state S3-calm triangles_p50 222000 triangles_p100 288000 draws 94 programs 28 texture_mib 28 geometry_mib 6 cpu_instances 0
+state S4 triangles_p50 135000 triangles_p100 135000 draws 84 programs 16 texture_mib 28 geometry_mib 4 cpu_instances 0
 state S5 triangles_p50 100000 triangles_p100 100000 draws 72 programs 10 texture_mib 20 geometry_mib 4 cpu_instances 0
 programs_total 40
 texture_mib_resident 96
@@ -751,6 +757,7 @@ a boot chunk and a dev chunk must not become an unnamed third chunk on the stude
 | Boot chunks (`boot-*`, rule above) | `boot-scene1.chunk.js` 164,573 B, 62,980 B gzip (Scene 1's worlds and steps, the wall, the shell and its table) with the step-3 edits | no own limit: inside the student-JS rows | one per scene from Scene 2 on |
 | Student JavaScript: main chunk + boot chunks (`student_js_bytes`, `student_js_gzip_bytes`) | 987,431 B; 288,234 B gzip (each file gzipped alone) with the step-3 edits (997,970 / 290,636 before: the step removes 13.3 kB of `OrbitControls` from the headset path; the rest only moves) | 1,300,000 B; 380,000 B gzip | the headset-path row below is what binds: 2,000,000 - 443,282 (touch-plus models) - 229,188 (the two bundled woff2 faces, MEASURED in the production build) - about 16,000 (HTML, profile lists, licence text) = 1,311,530 B, rounded down; gzip at today's ratio 0.29 x 1,300,000 = 377,000, rounded up. Scenes 0-1 use 76 % of it; 314 kB is left for Scenes 2-5, against an ESTIMATE of about 400 kB (Scene 1's chunk is 165 kB, of which 85 kB is the table; Scenes 2-3 are the larger ones; strings grow by about 60 kB). It WILL bind: open point 19 lists the levers |
 | Lazy chunks on the student path (not `boot-*`) | 0 | 0 | rule above; webpack's chunk graph (`tools/perf.sh --prod`) |
+| Preview chunk `boot-preview` (T-006: Scenes 2-3 behind `?preview=1`; awaited before the warm-up when the link asks for it) | 211,476 B (production build of 2026-12-04, working tree) | OFF the student path: not in the student-JS sums; `tools/perf.sh --prod` FAILs `preview_chunk_off_student_path` if it is initial, reachable as a student chunk, or if its entry modules (world2, world3, scene2, scene3: read from the chunk's import origins) are in any student chunk; every state run FAILs it if a page without `preview=1` fetched it (Resource Timing) | it duplicates the bio and sim modules it shares with `boot-scene1` (no shared chunk: `splitChunks: false`). When Scenes 2-3 move to the student path as `boot-scene2` / `boot-scene3`, the shared modules must live in ONE place (the main chunk or a `boot-shared` chunk), or the student-JS rows will bind early |
 | `emulator.chunk.js`, `dev.chunk.js` | 86,668 B (with `OrbitControls`); 97,326 B | not on the headset path; never precached (R7 Q6) | - |
 | Controller models, Quest 3S profile (`meta-quest-touch-plus`: profile + two GLB) | MEASURED (M1 `boot.resources`): `left.glb` 217,984 B, `right.glb` 213,868 B, `profile.json` 11,430 B decoded = 443,282 B (353 kB transferred); `profilesList.json` twice, 148 B | 450,000 B: met with 6.7 kB to spare. Loaded BEFORE the session (backlog H-12): NOT yet, M1 shows them fetched after the session started (models in the scene 0.3-0.4 s later: `timing.settle.modelsLoadedMs` 435 and 301) | R7 CL-52 |
 | Controller models, `generic-trigger` fallback | 3.86 MiB (three files, about 1.29 MiB each) | stays in `dist/` for other devices; never in the headset precache (Q-41). Dropped only if DC-003 shows the 3S never asks for it (H-06). DC-020 (G.0b, E.3) shows the 3S DID load `generic-trigger/right.glb` mid-session: unless the factory is pinned (E.3 point 5), these files are on the headset path, must be warmed and Q-41's precache exclusion must be revisited (they are 3.86 MiB against the 2,000,000 B headset-path limit: pinning is the cheaper answer). M1 is one piece of that evidence: `boot.resources` lists no `generic-trigger` file; the input profiles start with `meta-quest-touch-plus` | R7 Q6 |
@@ -901,6 +908,40 @@ for a non-XR render target): the boot bake of the S1-07 picture into its render 
 material drawn there; resident, never used in a session. They cost boot compile time only, but they use 5 of the 40 of
 `programs_total`. Return if needed: bake with clones of those materials and dispose the clones after the bake (the
 bake-only programs are then released; cell-lookdev-artist, `src/bio/shell.js`).
+
+THE REGISTRY (T-006, 2026-12-04; `src/render/warmup.js`). The generic way for Scenes 2-5 (and the preview) to be
+covered without another render change:
+
+- `registerWarmObjects(rootOrList)`: each registered root is warmed with its whole subtree (a) by `warmUp` before the
+  session button, (b) by every later `await warmObjects()` (anything built after the boot warm-up, e.g. a dev scene or a
+  part a scene adds later) and (c) in each of the WARM_FRAMES frames of every session (step 7): its hidden parts are
+  drawn in one EXTRA render of that XR frame, which the frame's own render then overwrites (never presented), so a
+  texture or buffer marked for upload after the boot pass is uploaded there, under the veil, not in a scene. A root
+  need not be in the scene graph: it is attached to a holder for the pass and taken off again.
+- `mesh.userData.warmMaterials = [material, ...]`: materials a mesh is SWAPPED to later (another program key: a define,
+  `transparent`, a map). The boot and late passes draw the mesh once with each.
+- The boot and late passes now draw INSIDE one animation-loop frame, just before that frame's own render
+  (`runPendingWarmJob`, called by `updateRenderFrame`): flags are set and put back in one synchronous span, so no
+  per-frame code sees them (a world's `update` can no longer re-hide a part between `compileAsync` and the draw) and the
+  flat page never shows the warm draw.
+- Read-outs: `getWarmReport()` (boot pass, `late` passes, `registered` names); `checkWarmState().warmFrames` (what the
+  session's warm frames still had to compile or upload: 0 when the boot / late passes were complete). `tools/perf.sh`
+  prints both (`nothing-compiled-or-uploaded-in-session-warm-frames`, PASS at 0, else INFO with the program names;
+  `late-warm-pass`). The budget probe runs one late pass after its dev scene is built (`of=<scene>`), as the student
+  path warms every scene at boot; `warmtest=1` self-tests the registry.
+
+MEASURED 2026-12-04 (T-006 step 1, emulated XR, `?preview=1`, Scenes 0-3 built): 52 programs resident (30 without the
+preview), 44 textures, 185 geometries after the boot pass (190 ms on the Mac); the late pass and the session warm
+frames added nothing; programs constant in the window. 52 is OVER `programs_total` 40, and Scene 4 adds about 8 more
+(ART J.5: 6 device programs + 2 diagrams). The levers, in order of cost (owners in brackets): (1) the five bake-only
+duplicates of the S1-07 picture (`Bio_Cell_*_shell_*` x 3, `Bio_ShellBackdrop`, one `MeshStandardMaterial`; bake with
+clones and dispose them: cell-lookdev-artist); (2) the five sim placeholders still resident in the preview
+(`Placeholder_LDL_Blood`, `Placeholder_LDL_Wall`, `Placeholder_CellBlock`, `Placeholder_Droplet`,
+`Placeholder_Deposit`): replaced by bio's meshes, which mostly reuse existing programs (lesson-designer wiring,
+hemodynamics-sim-engineer); (3) variants of one material by object type (`Bio_Cell_leuko_detailed` x 3,
+`Bio_Cell_platelet_detailed` x 2, `Bio_Tissue_fibrin` x 2: instanced vs CPU-moved vs morph; cell-lookdev-artist).
+(1) + (2) give 42 for Scenes 0-3 if the replacements reuse existing programs. `programs_total` stays 40 until the boot block of a headset run (E.2: compile and
+link 1.5 s) says what a program costs there; the preview is not on the student path and is not held to it.
 
 Verified by: on the Mac `tools/perf.sh` (programs constant in every state, equal to N_boot); on the headset
 `render.programs` of successive `fps` reports and `three.info.programs` (E-R3-10: no frame interval above two periods
@@ -1711,4 +1752,5 @@ device report exists (T-003 step 5).
 | 2026-12-03 19:49 +0800 | production, same working tree | bundle | Mac | main chunk 743,995 B (gzip -9 195,320 B); student-path lazy chunks 0; one three.js copy; headset path 1,413,612 B without the pinned generic-trigger models | `npm run build:prod`, `bash tools/perf.sh --prod` |
 | 2026-12-04 00:36 +0800 | dev, working tree of 2026-12-04 (other owners' uncommitted Wave 2C changes included) + T-005 step 3 render changes | Scenes 0-1, `bash tools/perf.sh --prod of=play`: shell, S0, S1-work, S1-density, S1-calm (emulated XR, P100) | Mac, headless Chrome, IWER (EMULATOR: counts only) | draws per frame 50 / 56 / 74 / 60 / 60; triangles 34,472 / 34,504 / 518,344 / 290,096 / 70,880; programs IN USE 7 / 8 / 14 / 11 / 8 of 30 resident; textures IN USE 6.2 / 4.6 / 12.1 / 7.5 / 12.4 MiB of 37.5 resident; one 1024 x 212 caption upload (868,352 B, an allowed event) in S0, S1-work, S1-density; 0 fetches in the session (4 profile-file fetches per session before the in-memory profile files of `src/render/warmup.js`); S1-work flowing red 5,448, platelets 268 (0.0492), white 8; all counts PASS. Production: main chunk 1,012,082 B / 296,044 B gzip, both FAIL (no split yet) | `.shots/perf.json` (scratch), T-005 step 3 |
 | 2026-12-04 00:42 +0800 | production and dev, scratch copy of HEAD 8b4d794 + the two integrator edits of T-005 step 3 (`boot-scene1`, `OrbitControls` in the emulator chunk) + the step's render changes | same five states and `--prod`; `bash tools/shot.sh --timeout 600000 dev=play` | Mac, headless Chrome, IWER | PERF GREEN (0 fail): main chunk 822,858 B / 225,254 B gzip; `boot-scene1.chunk.js` 164,573 B / 62,980 B; student JS 987,431 B / 288,234 B; headset path 1,668,791 B; lazy chunks on the student path 0; 0 fetches in the session in every state; playthrough `ok:true`, 15 steps, 50 presses | scratch copy (not in the repository); T-005 step 3 hand-back |
+| 2026-12-04 10:50-11:20 +0800 | dev, working tree (T-006 step 1: warm-up registry, in-loop warm draw, D.5 rows of Scenes 2-4, preview checks; other owners' Wave 3 changes uncommitted beside it) | `?preview=1` shell; `warmtest=1`; `of=plaque-look look=stent`, `of=sim3 scene=3`, `of=controls3`; `--prod of=play` (shell, S0, S1-work, S1-density, S1-calm) | Mac, headless Chrome, IWER (EMULATOR: counts only) | preview (Scenes 0-3 built): 52 programs resident (FAIL against 40, E.3 levers), 44 textures, 185 geometries, boot pass 190 ms, nothing added by the late pass or the session warm frames. Registry self-test: a DETACHED hidden mesh and its swap material compiled by the late pass (programs 34 -> 36), registered roots drawn in 3 session warm frames, 0 added in or after them. Dev scenes, late pass before the session (what they would otherwise compile in the session): plaque-look stent 6 programs, 1 texture, 7 geometries; sim3 2 geometries; controls3 5 textures, 54 geometries; then 0 changes in every window. Student path: 34 programs resident, in use 8 / 8 / 13 / 10 / 7; triangles 54,024 / 54,016 / 518,264 / 273,776 / 70,880; draws 64 / 68 / 70 / 60 / 60; `boot-preview` never fetched. Production (final run 11:09-11:20, PERF GREEN 0 fail): main 918,929 B / 252,441 B gzip; `boot-scene1` 184,774 B; student JS 1,103,703 B / 322,868 B gzip; `boot-preview` 212,974 B / 74,486 B gzip, off the student path (1,316,677 B with it: over 1,300,000, INFO); headset path 1,785,063 B. `shot.sh --timeout 600000 dev=play`: ok:true, 51 presses | `.shots/perf.json` (scratch), T-006 step 1 render hand-back |
 | - | - | every lesson scene, M3, M5, M6 | Quest 3S | NOT MEASURED (M7 dropped) | - |
