@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 08:57 +0800 | HEAD at update: 50b98df (+ this commit) | Branch: dev
+Updated: 2026-12-04 09:31 +0800 | HEAD at update: (merge of origin/main) | Branch: dev
 
 ## Now
 
@@ -31,9 +31,9 @@ Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 
 ## Waiting on user
 
 - OWNER PRESENTS TODAY 2026-12-04 16:00 (answer: no slides, show the VR work; demo by GitHub Pages). With that OK,
-  dev pushed (afe0c10..50b98df) and release/2026-12-04-demo pushed. OWNER: Settings -> Pages -> Source = GitHub
-  Actions; open the PR release/2026-12-04-demo -> main and merge it; the deploy workflow publishes
-  https://shgge.github.io/vrt1/ . Agents never merge or push main.
+  dev pushed (afe0c10..50b98df) and release/2026-12-04-demo pushed. Owner merged PR #1 (3b7bc7b) and set Pages to
+  GitHub Actions; deploy run succeeded 01:29Z; https://shgge.github.io/vrt1/ loads (headless: launch panel, all files
+  200). release/2026-12-04-demo had to join main's GitHub-made README commit (f353ddf). Agents never push main.
 - Earlier plan: Told (08:45): not everything can be finished; target = Scenes 0-1 demo working
   and committed by about 12:00, owner headset test 12:00-13:30, freeze 14:00, Mongolian slides. Asked: what the
   presentation needs (slides / headset demo / both, audience) and where the demo runs (Mac dev server on the same
