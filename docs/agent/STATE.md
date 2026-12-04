@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 10:15 +0800 | HEAD at update: 4d3bf56 (+ this commit) | Branch: dev
+Updated: 2026-12-04 10:16 +0800 | HEAD at update: 330b7f1 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -12,7 +12,7 @@ checks. Closed: T-003, T-004.
 Delegated/background - Wave 3A RUNNING (all Opus), one owner per directory; if one died, relaunch it with T-006 step 1 +
 CONTINUE from disk:
 - sim 3A DONE dff04f2 (?dev=sim3).
-- cell-lookdev-artist: Scenes 2-4 structures and devices (src/bio, ART_BIBLE).
+- bio Scene 2-3 DONE 330b7f1 (?dev=plaque-look). RUNNING: artist Scene 4 devices, scar, map, angio picture (src/bio).
 - core 3A DONE 52247c9 (?dev=controls3).
 - RUNNING 3B: lesson-designer wires Scenes 2-3 as a PREVIEW behind ?preview=1 (src/scenes, src/ui, src/lesson,
   src/index.js, scene-play.js), hand-back by about 13:00.
