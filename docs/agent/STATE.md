@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 17:27 +0800 | HEAD at update: 1445c49 (+ this commit) | Branch: dev
+Updated: 2026-12-04 17:28 +0800 | HEAD at update: 22cb8b3 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -27,8 +27,8 @@ Then: one fix round by the owners; owner's headset feedback first when it arrive
 
 ## Uncommitted work expected
 
-- Why uncommitted: fix-round-2 agents are editing src/scenes, src/ui, src/sim, docs/content. st1/st2.txt = scratch, not ours.
-- Snapshots: refs/wip/20261204-163640 (fix round 1 mid-edit), refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
+- Why uncommitted: fix-round-2 agents (lesson, sim) still editing src/scenes, src/ui, src/sim (checked 17:28). st1/st2.txt = scratch, not ours.
+- Snapshots: refs/wip/20261204-172800 (fix round 2 mid-edit), refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
 ## Next (ordered)
 
