@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 08:46 +0800 | HEAD at update: b6abf68 (+ this commit) | Branch: dev
+Updated: 2026-12-04 08:57 +0800 | HEAD at update: 50b98df (+ this commit) | Branch: dev
 
 ## Now
 
@@ -11,10 +11,8 @@ Delegated/background (all Opus). Wave 2B DONE 1985c44 (Scenes 0-1 in the student
 Wave 2C: DONE and committed - render probes 0c2ab5c + integration edits 3cb5fe9 (main chunk 227 kB gzip, PERF GREEN),
 core c1ff1c2 (aim-cone scan, dial setToLast, rod), sim white assist 25c3252, capture set 1b55c85, biomedical review
 8c5b721 (FAIL 4 blockers) + F-148 ruling 06507b2, qa audits + review 1a5bd55 (FAIL 3 majors), art pass 3826ca4, core fog
-fixes db54e74 + ba163fd (rest-frame-not-mixed PASSES). RUNNING: lesson-designer FIX ROUND (all queued items: T-005 Notes
-"EDITS QUEUED", T-005-art-notes-for-scenes.md, T-005-scan-scenes.patch); edits src/scenes, src/ui, src/lesson,
-src/index.js, src/dev/scene-play.js. Done when `audit.sh dev=play` passes ALL assertions. Cut off once by a network error (08:2x), resumed;
-snapshot refs/wip/20261204-082302. If it died again: relaunch the same and tell it to CONTINUE.
+fixes db54e74 + ba163fd (rest-frame-not-mixed PASSES). Fix round DONE 50b98df (dev=play ok:true, 17 of 18 audits, PERF GREEN;
+left: text-fits on 3 SCRIPT lines + S1-05.fbr.1 term mark -> biomedical; perf of=play fine).
 Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 2 prep.
 
 ## Uncommitted work expected
@@ -32,7 +30,11 @@ Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 
 
 ## Waiting on user
 
-- OWNER PRESENTS TODAY 2026-12-04 16:00. Told (08:45): not everything can be finished; target = Scenes 0-1 demo working
+- OWNER PRESENTS TODAY 2026-12-04 16:00 (answer: no slides, show the VR work; demo by GitHub Pages). With that OK,
+  dev pushed (afe0c10..50b98df) and release/2026-12-04-demo pushed. OWNER: Settings -> Pages -> Source = GitHub
+  Actions; open the PR release/2026-12-04-demo -> main and merge it; the deploy workflow publishes
+  https://shgge.github.io/vrt1/ . Agents never merge or push main.
+- Earlier plan: Told (08:45): not everything can be finished; target = Scenes 0-1 demo working
   and committed by about 12:00, owner headset test 12:00-13:30, freeze 14:00, Mongolian slides. Asked: what the
   presentation needs (slides / headset demo / both, audience) and where the demo runs (Mac dev server on the same
   Wi-Fi, or GitHub Pages - needs the owner's OK for push and main).
