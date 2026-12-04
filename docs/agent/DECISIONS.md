@@ -170,3 +170,17 @@ agent review of the Mongolian text until a teacher and a physician are named (a 
 recommended); jury demo 6 minutes (`demo5` kept); no push of `dev` (each push still needs its own OK).
 Consequences: D-004's limit ends; Phase 2 builds Scene 0 + Scene 1 in `src/` (task T-005) to the approved documents,
 then GATE 2 on the headset.
+
+## D-013 Phase 3 starts in parallel before GATE 2, at the owner's request
+
+Date: 2026-12-04 09:34 +0800
+By: owner ("bvten ajiliig hurdasgah ... ajliig zeregtsee yvuulj hurdasgah heregtei baina": speed the whole work up
+by running it in parallel).
+Decision: Phase 3 (Scenes 2-5 and the debrief) starts now on `dev`, alongside the owner's headset test of the Phase 2
+slice, instead of after GATE 2. Work is split by owner directory across all four scenes (task T-006), then integrated
+scene by scene. The published demo (GitHub Pages from `main`, PR #1) is not touched: nothing reaches `main` until the
+owner merges a new release.
+Why: the owner asked for speed; the Phase 2 pattern (owners in parallel, each with a dev scene, then integration)
+worked.
+Risk accepted: the slice's quality and comfort bar is not yet confirmed on the headset (DC-021, DC-022, GATE 2); a
+finding there may require changes in Phase 3 work too.

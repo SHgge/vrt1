@@ -8,7 +8,7 @@ A phase is approved only when the owner says so at its gate (recorded in `DECISI
 | 0 | Bootstrap, continuity system, app shell, delivery preparation | GATE 0 | done (T-001); GATE 0 passed 2026-12-03 (D-006) |
 | 1 | Research R1-R10, FACTS / GLOSSARY / SCRIPT, art bible, budget, UI rules, scene timing | GATE 1 | done (T-002, T-003, T-004); GATE 1 passed 2026-12-03 (D-012); summary `docs/agent/GATE1.md` |
 | 2 | Vertical slice: Scene 0 + Scene 1 at final quality, built to FACTS / S1 / UI_RULES / ART_BIBLE / PERF_BUDGET / SOUND_LIST (the MASTER_PROMPT wording "axial migration, cell-free layer, margination, rolling" is replaced, D-012) | GATE 2 (headset) | approved (D-012); in progress (T-005) |
-| 3 | Scenes 2, 3, 4 and debrief, one task file per scene | GATE 3 per scene if the bar changes | not approved |
+| 3 | Scenes 2, 3, 4 and debrief, one task file per scene | GATE 3 per scene if the bar changes | started 2026-12-04 in parallel before GATE 2 at the owner's request (D-013); task T-006 |
 | 4 | Teacher guide, worksheet, teacher controls, release, pilot | GATE 4 | not approved |
 
 ## Phase 1 plan (approved at GATE 0, D-006)
