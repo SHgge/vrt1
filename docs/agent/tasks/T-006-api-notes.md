@@ -27,3 +27,28 @@ The lesson-designer wires these in src/scenes/scene2..5.js and the worlds. Each 
 - Scene 5: `playCue('SND-S5-ORDER', {variant 1..4})`, `'SND-S5-LOG'`, `finishAudio()`. Also SND-SYS-30MIN.
 - `stopCue(id)`; a calm state stops every loop (a held tool ends as a release). Device check DC-SND-16 queued in
   SOUND_LIST.
+
+## Lesson skeletons (43185f5): hooks each scene calls (stubbed until wired; `scene.todo()` lists stubs called)
+
+- Preview gate: lesson-app `previewFromLocation()`; with `preview=1` import world2/3 + scene2/scene3 as a `boot-preview`
+  chunk awaited before warm-up and run `[scene0, scene1, calmPause1, scene2, scene3]`; without it the main route is the
+  published 0-1. `?preview=1&route=demo` shows 2-3 alone.
+- Scene 2 world adapter (world2.js, lesson-designer in 3B): bio `markWallZone`, `openWindow` (createWallWindow),
+  `liftBlock('cell'|'window', on)` (createLiftedBlock, under core `startWorldFade`), `setMark(i)` (setSectionState),
+  `particleK()` (about 50); sim `plaqueState(i)` (plaqueAt -> {age, ri, rl, core, capUm, foam}), `setParticles`
+  (buildLdlSchedule), monocyte task (createMonocyteTask: startRoll, armDroplets(n), finishWhiteCell, showFollowers,
+  otherPath; emits `cell-stuck`, `droplet`), `Nlabel()`; core `wallZoneTarget` (press `wall-zone`), `cellTarget`
+  (`cell-select`), droplet aim cone, `createAgeDial` (set, setLimit, skipTo, show, setHinted; emits `agedial {index}`,
+  `agerun-end {index}`), `pause(on)` via session mode 'pause'.
+- Scene 3: world `cueCap` (emits `tear-end`), `scanTarget('platelet-active'|'fibrin')` (emits `scan {kind}`),
+  `setStage(i)` (createClotStages), `closeChannel`, `Nlabel`, `KF()` (5-10); core `createReplayDial` (set, show,
+  setHinted, runTail(s), skipTo; emits `replaydial`, `replay-end`), `createClockDial` (`clockdial`), session
+  `setCalmOffer({diagram, monitorLines})`, `setGlassClosed('diagram')`, monitor `setFlowStory(level, s)` -> Promise.
+- Scene 4: bio `screenPmag()`, `setModel(stage)`, `fillContrast()` -> Promise; core `createCatheterControls` (setMode
+  advance / inflate / deflate / stent / withdraw / contrast; emits `wire-fork`, `wire-wrong {branch}`, `wire-at-block`,
+  `balloon-full`, `stent-open`, presses `deflate`, `withdraw`, `contrast`), `createScreenTargets` (setTargets
+  'block'|'forks'|null; presses `angio-block`, `angio-other`, `branch-*`), `createPressureGauge.show`, monitor
+  `setFlowNoReading`, `setFlowStory(level, s, {from})`.
+- 3B lesson items: P-4 «Барихгүй дарах» own place (with xr); P-6 Scene 2 note rotation; engine "divert" to S3-91 from
+  the calm panel; stage calm panel via `getCalmPanelSpec()`; dimmed caption button for S3-05; slice M-11, M-12, M-13.
+  Four 43-char SCRIPT lines overflow by 0.5-2.6 mm (S2-02.pan.1, S2-09.pan.1, S5-01.fbw.1, LIFE.pan.3) -> biomedical.
