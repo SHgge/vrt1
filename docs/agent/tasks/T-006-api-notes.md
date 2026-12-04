@@ -52,3 +52,24 @@ The lesson-designer wires these in src/scenes/scene2..5.js and the worlds. Each 
 - 3B lesson items: P-4 «Барихгүй дарах» own place (with xr); P-6 Scene 2 note rotation; engine "divert" to S3-91 from
   the calm panel; stage calm panel via `getCalmPanelSpec()`; dimmed caption button for S3-05; slice M-11, M-12, M-13.
   Four 43-char SCRIPT lines overflow by 0.5-2.6 mm (S2-02.pan.1, S2-09.pan.1, S5-01.fbw.1, LIFE.pan.3) -> biomedical.
+
+## Sim (see the commit feat(sim): Scenes 2-4; ?dev=sim3 scene=2|3 ...)
+
+- `createScene2Flow({ tier, seed, K, mark, placeholders, ldlSeeThrough })` -> group, meshes, clock, age (step(): runs
+  6.0/6.0/6.0/4.2 s, flow hidden while running, labelKey 'ageLapse'; setMark, setAge, onRunStart/onRunEnd), plaque,
+  ldl, monocyte (start / goIn / swallow(i) / leave / skip / finish; labelKey 'realSpeed' while rolling, 'shortened'
+  after), monocyteMeshes.blockFrame (Lesion_CellBlock_Frame), labels (Nlabel 520, monthsPerSecond 20, ldlDrawFactor
+  about 50), `commitRelief()` under a world fade (end of S2-06).
+- `createScene3Flow({ tier, seed, K, placeholders, calmResume })` -> stages (press(): cue 2 s, tear 3 s, six captures,
+  ACTIVATE, hold at 1 min for the scan; next(): 1-3, 3-7.6, 7.6-17 min; state.stage / labelKey / nextLive), clot,
+  heroes, labels (replayFactor 46.8 -> 47, fibrinDrawFactor 6.7, stationFactor 1.355), setClotTime(min).
+- `createScene4Flow({ ending })` -> treatment (holdAdvance, forkResolved, setGauge, inflate, deflate, loadStent,
+  withdraw, contrast, update; state.indicator, labelKey 'stepsShortened'). No meshes yet.
+- Both: update(delta, headInGroupFrame), setCalm, setFlowHidden, dispose. Placeholders (`userData.placeholder`) await
+  bio: Artery_Deposit, Lesion_Streak, Artery_TearSite / TearPatch / CapFlap, Clot_Mass, Lesion_CellBlock, LDL,
+  fibrin, tethers, droplets, activated platelet ball.
+- Open for decisions: S1 "17-23 m" plateau wording (deposit thickness vs height into the lumen: 5.74 m); relief
+  committed only under a fade (live jump at age 49 would fail RC-11); mound growth linear 1-3 min; capture about 7 s
+  (SCENES says about 5 s); S2-04 roll hides the flow (S1 B.4) vs SCENES (flow shown); deposit face 2.5 m ahead fills
+  the forward view at 52 (composition: lesson-designer + art); authored values for biomedical (reopening 120/360 min
+  -> 0.52/0.71 muscle lost, flow-grade thresholds, LDL timings, droplet counts, 85 % pale platelets).
