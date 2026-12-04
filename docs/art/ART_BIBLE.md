@@ -2061,8 +2061,8 @@ Open (look):
    Needs an underside strip, then the alpha-to-coverage fray (E-R3-07).
 3. The mound's bubble texture reads as polka dots close up; the red masses have a hard outline on the slope. A
    gathering not yet revealed can leave a faint ring of drops at its region's edge (mip edge of the rank channel).
-4. Not built in this pass: the cross-section MAP (D.6 b), the Scene 4 devices (D.13) and the muscle diagram with the
-   scar (D.12). The macrophage hero's ruffles are weak and its lobes subtle at 1.4 m. The disordered wall over the flat Scene 2 footprint (wall.js) is not built: the blocks and the slope carry it.
+4. Built after this pass (J.5): the cross-section MAP (D.6 b), the Scene 4 devices (D.13), the angiogram picture and
+   the muscle diagram with the scar (D.12). The macrophage hero's ruffles are weak and its lobes subtle at 1.4 m. The disordered wall over the flat Scene 2 footprint (wall.js) is not built: the blocks and the slope carry it.
 
 Asks of other owners:
 - hemodynamics-sim-engineer: import `depositHeight` (or pass your own `heightAt` to `createDepositSlope` and
@@ -2077,3 +2077,63 @@ Asks of other owners:
   blended additive layer (not view-covering).
 - biomedical-content-expert: the tear geometry (crack across the stream at the shoulder, edges retreating along the
   stream), the clot's draped threads and the authored clot curve as drawn, the foam-cell and crystal sizes.
+
+### J.5 Scene 4 devices, the angiogram picture and the two diagrams (T-006 step 1, 2026-12-04)
+
+Desktop captures only (`?dev=plaque-look`, `look=` model / balloon / stentmid / stent / tools / angio / angiowire /
+angiofill / musclerisk / muscle / muscle4 / map / map15; `v=` a value for the look). Evidence:
+`docs/research/evidence/T-006/bio-s4-*.jpg`. Nothing judged on the headset.
+
+| Sheet | Module, names | How it follows the sheet | Cost per eye |
+|---|---|---|---|
+| D.13, S1 F.4, F-155 | `treatment.js` `createTreatmentWorld()` = `Device_Scene4`: `Artery_Model`, `Device_Wire`, `Device_Catheter`, `Device_Balloon`, `Device_StentBalloon`, `Device_Stent`; pose in `userData.suggestedPose` (model centre 3.1 m ahead: 2.4 m spans about 42 degrees, the world window) | 100x: lumen 30 cm, wall 7.5 cm, wire 3.6 cm, struts 7 x 9 mm (F-124), stent 1.8 m; the model is the FAR half of the artery cut lengthwise, every layer a band of one mesh (cut faces: clot, cap 5.5 mm, core, plaque base, elastic line, media, adventitia; lumen surface; outer surface); TWO states in the vertex data (blocked as Scene 3 left it; stented: plaque area kept, elastic sheet 1.94 -> 2.21 mm, clot pressed to 1.2 cm) mixed by one uniform: the plaque and the clot never vanish (F-123). Balloon: three pleated wings -> cylinder with tapered ends, opaque frost with a rim. Stent: 15 rings of 8 crowns + 3 links per gap, opened ring by ring from the middle, the struts foreshorten as they open; its balloon withdraws. Wire: follows the lumen centre, the tip advances, a soft coiled bent tip. ONE satin tool program family with an analytic two-colour room reflection (render review 15) | see the table below |
+| D.13, UI-41, F-155, F-177 | `treatment.js` `createAngioPicture({ widthM, fieldM })` (also `world.angio`) = `Device_AngioScreen`; `angio.targets` (block, forks) in the picture's local metres | greyscale only (OPEN-3): contrast-filled branches dark on grey, a soft heart shadow, faint ribs, the guide catheter; contrast stops at the block before reopening; the wire drawn as it advances, a wrong branch drawn by its depth; `fillContrast()` runs the fill along the tree. ONE texture made at boot (1,024 x 1,024 RGBA: vessel, arc along the tree, wire path, background; 5.33 MiB with mipmaps, ART F row "X-ray canvas"), never redrawn: every change is a uniform. Own magnification computed: `screenPmag()` = widthM / fieldM = 0.8 / 0.16 = 5.0 by default (P-1; not "life size", F-155) | 2 triangles, 1 draw |
+| D.12, G | `diagrams.js` `createMuscleDiagram()` = `Diagram_Muscle`; `setState({ dead, atRisk, scar, legend, blocked })`; word places in `userData.slots` | a band of heart wall as an arc, inner layer towards the chamber; the WEDGE marked by a bracket as one part, the rest unhatched; the schematic artery on the outer surface with the blocked place; states by pattern AND colour: none / single hatch (Muscle Dusk) / cross-hatch (Muscle Dead) / stipple (Scar Grey); dead spreads from the inner layer by `dead` (S1 F.3 loss); page 1 of S4-06 has 3 swatches and no stipple, page 2 adds the scar (`scar: 1, legend: 4`). No number, no territory of a heart (OPEN-10), no words (src/ui) | 2 triangles, 1 draw, 0 textures |
+| D.6 (b), A.2 Picture 2 | `diagrams.js` `createSectionMap({ widthM, fieldMM })` = `Diagram_SectionMap`; `setState({ burden, coreShare, capUm, age15, frame })`; `map.magnification` (0.56 m / 5.6 mm = 100x) | analytic rings of S1 F.2 (`sectionGeometry(b)`): adventitia (weave, vessel dots), media (stripes ROUND the vessel), wavy elastic line, plaque ivory with the core over 150 degrees under the cap, channel Blood Scarlet touching the healthy side; the wall pushed outward while the channel keeps its size up to b = 0.4 (F-085); dashed outlines of age 15; the cyan frame of the wall window (drawn larger than true: the window is 0.075 x 0.125 mm at this scale, a speck) | 2 triangles, 1 draw, 0 textures |
+
+Hooks for `src/scenes/scene4.js` (world4): `screenPmag()`, `setModel('blocked' | 'wire' | 'balloon' | 'stent')`,
+`fillContrast(seconds = 1.5)` -> Promise (holds in a calm state: `setCalm(on)`), `showBlocked()`, and
+`update(dt, catheter)` once per frame with `createCatheterControls()`'s object: it reads `wire.s` (thirds: to the heart,
+to the second fork, through the block), `wire.fork / wrongBranch / wrongDepth`, `balloon.open / phase` ('full' leaves the
+vessel at 0.7 open after deflation), `stent.open / phase / withdrawT` ('withdrawing', 'withdrawn' slide the stent
+balloon out), within the stage `setModel` set. No allocation per frame; no texture or buffer upload.
+
+Cost as built (per eye; Scene 4 is the same at every tier; budget PB D.2 "S4": artery model 20 k, tools 5 k, stent 16 k):
+
+| Part | Triangles | Draws | Note |
+|---|---|---|---|
+| `Artery_Model` | 9,984 | 1 | both states in one buffer (positions and normals twice) |
+| `Device_Wire` | 2,400 | 1 | 150 x 8 sides |
+| `Device_Catheter` | 216 | 1 | |
+| `Device_Balloon` / `Device_StentBalloon` | 2,400 each | 1 each, one program | only one is shown at a time in the lesson |
+| `Device_Stent` | 4,176 (522 segments x 8) | 1 | ART asked up to 2,000 x 8 = 16 k: a sparser lattice reads better at 3 m |
+| `Device_AngioScreen` | 2 | 1 | texture 5.33 MiB |
+| `Diagram_Muscle`, `Diagram_SectionMap` | 2 each | 1 each | 0 textures |
+| Scene 4, worst state (wire, balloon or stent with its balloon, model, catheter) | about 19.2 k | 5 + 1 screen | under the 41 k of the budget; programs 6 (model, wire, catheter, balloon, stent, picture) + 2 diagrams |
+
+Look judgement (desktop): the cut model reads as a cut-open artery (layers, plaque with its yellow core under a thin cap,
+the clot dark with a pale part at the tear); with the stent it reads like medical animation (zig-zag crowns, links, the
+wire through it, the plaque and the pressed clot still there). The opaque frost balloon reads as a balloon. The
+angiogram picture is clean but schematic (a stick tree with twigs; no motion blur, no vessel overlap): it reads as "an
+X-ray picture of the arteries" only with its caption. The muscle wedge and the map read as diagrams in the palette.
+
+Open (look, Scene 4 and diagrams):
+1. The angiogram tree is authored (placeholder until FN-37 anatomy, as core's fork ids); it would gain from overlapping
+   vessels, a softer edge and contrast density by vessel width.
+2. The pale part of the clot in the cut model is a flat grey with a sine pattern; the media stripes and the adventitia
+   weave are drawing conventions, not texture.
+3. The tools compile only when visible: the warm-up must render them once (a stent at open 0.5 and both balloons).
+4. Shared lighting: the Scene 4 materials use their own dim neutral ROOM fill (treatment.js), the lamp direction of B.2;
+   BIO_SHARED's red stream fill is not used there.
+
+Asks:
+- lesson-designer (world4): place `group` with `userData.suggestedPose`, put `angio.mesh` on the second shell and give
+  `createScreenTargets` the rects of `angio.targets` (block; forks [0] and [1], each `{ id, x, y, w, h, correct }`, in the
+  picture's local metres, 3.3 degrees at 1.75 m, `overlapFree` checked); call `world.update(dt, catheter)` each frame,
+  `showBlocked()` for S4-01, `fillContrast()` for S4-06; the strip's 100x and the picture's `screenPmag()` (5.0 by
+  default) are different numbers on purpose (X-10).
+- xr-interaction-engineer: the catheter's event names are matched by reading its state objects (wire, balloon, stent),
+  not by events; the wire's `s` thirds map to the route (catheter, left main to fork 1, through the block).
+- quest-render-engineer: add the 6 + 2 programs to the warm-up list; the angiogram texture (5.33 MiB) is Scene 4's.
+- biomedical-content-expert: the stented section (plaque area kept, sheet 2.21 mm, clot pressed 0.12 mm), the
+  angiogram's anatomy (placeholder), the muscle wedge's states and its "dead from the inner layer" spread.

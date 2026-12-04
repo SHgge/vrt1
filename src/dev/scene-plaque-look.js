@@ -33,10 +33,12 @@ import {
 	placeLiftedBlock,
 } from '../bio/plaque.js';
 import { createHazeFog, installHazeChunks } from '../bio/haze.js';
+import { createMuscleDiagram, createSectionMap } from '../bio/diagrams.js';
 import { getTissueTextures, tissueTextureList } from '../bio/tissue-textures.js';
 import { PALETTE } from '../bio/palette.js';
 import { createLdlBeads } from '../bio/ldl.js';
 import { createLeukoRuffleTexture } from '../bio/small-cells.js';
+import { createTreatmentWorld } from '../bio/treatment.js';
 import { createWall } from '../bio/wall.js';
 import { depositSelfCheck } from '../bio/deposit-shape.js';
 
@@ -50,7 +52,9 @@ export const LOOK_STATES = {
 
 const LOOKS2 = ['block', 'blockclose', 'cellblock', 'window', 'ldl', 'macro'];
 const LOOKS3 = ['slope', 'tear', 'clot', 'clotclose', 'platelets'];
-const LOOKS = [...LOOKS2, ...LOOKS3];
+const LOOKS4 = ['model', 'balloon', 'stentmid', 'stent', 'tools', 'angio', 'angiowire', 'angiofill'];
+const LOOKS5 = ['musclerisk', 'muscle', 'muscle4', 'map', 'map15'];
+const LOOKS = [...LOOKS2, ...LOOKS3, ...LOOKS4, ...LOOKS5];
 
 function deg(d) {
 	return (d * Math.PI) / 180;
@@ -96,6 +100,8 @@ export function startDevScene(globals, frameHooks, options) {
 	root.name = 'Dev_PlaqueLook';
 	scene.add(root);
 
+	if (LOOKS5.includes(look)) return startDiagramLook(globals, { look, notes, started, root, eye });
+	if (LOOKS4.includes(look)) return startScene4Look(globals, frameHooks, { look, query, notes, started, root, eye });
 	const scene3 = LOOKS3.includes(look);
 	const wall = createWall({ cutouts: [scene3 ? DEPOSIT_CUTOUT : WALL_WINDOW_RECT] });
 	root.add(wall.group);
@@ -262,5 +268,128 @@ export function startDevScene(globals, frameHooks, options) {
 			buildMs: Math.round(performance.now() - started),
 			notes,
 		}),
+	};
+}
+
+/** Scene 4 looks: the 100x model and the angiogram picture (no wall, no
+ *  haze: the treatment room is dim and neutral, ART F Scene 4). */
+function startScene4Look(globals, frameHooks, { look, query, notes, started, root, eye }) {
+	const { scene, camera, controls } = globals;
+	scene.fog = null;
+	scene.background = new THREE.Color(0x1e2226);
+	const world = createTreatmentWorld();
+	world.group.position.fromArray(world.group.userData.suggestedPose.position);
+	root.add(world.group);
+	const screen = world.angio.mesh;
+	screen.position.set(0, 1.25, -1.75);
+	screen.lookAt(eye);
+	root.add(screen);
+	// Catheter values as src/core/catheter.js holds them (stand-ins).
+	const cath = {
+		wire: { s: 0, fork: -1, wrongBranch: null, wrongDepth: 0 },
+		balloon: { pressure: 0, open: 0, phase: 'empty' },
+		stent: { open: 0, phase: 'folded', withdrawT: 0 },
+	};
+	const q = Number(query.v);
+	if (look === 'model') world.setModel('blocked');
+	if (look === 'balloon') {
+		world.setModel('balloon');
+		cath.wire.s = 1;
+		cath.balloon.open = Number.isFinite(q) ? q : 1;
+		cath.balloon.phase = 'full';
+	}
+	if (look === 'stentmid' || look === 'stent' || look === 'tools') {
+		world.setModel('wire');
+		world.setModel('stent');
+		cath.wire.s = 1;
+		cath.stent.open = look === 'stentmid' ? (Number.isFinite(q) ? q : 0.45) : 1;
+		cath.stent.phase = look === 'stentmid' ? 'opening' : 'withdrawn';
+		cath.stent.withdrawT = look === 'stentmid' ? 0 : 1;
+	}
+	if (look === 'angio') world.showBlocked();
+	if (look === 'angiowire') {
+		world.setModel('wire');
+		world.showBlocked();
+		cath.wire.s = Number.isFinite(q) ? q : 0.8;
+	}
+	let filling = null;
+	if (look === 'angiofill') {
+		world.setModel('stent');
+		filling = world.fillContrast(1.5);
+	}
+	world.update(0, cath);
+	if (look === 'angiofill') world.update(Number.isFinite(q) ? q * 1.5 : 0.75, null);
+	const views = {
+		model: { pos: [0, 1.2, 0], target: [0, 1.15, -3.1], fov: 60 },
+		balloon: { pos: [0, 1.2, 0], target: [0, 1.15, -3.1], fov: 60 },
+		stentmid: { pos: [0.2, 1.3, -1.6], target: [0, 1.15, -3.1], fov: 50 },
+		stent: { pos: [0, 1.2, 0], target: [0, 1.15, -3.1], fov: 60 },
+		tools: { pos: [0.5, 1.45, -1.9], target: [-0.2, 1.15, -3.1], fov: 40 },
+		angio: { pos: [0, 1.2, 0], target: [0, 1.25, -1.75], fov: 40 },
+		angiowire: { pos: [0, 1.2, 0], target: [0, 1.25, -1.75], fov: 40 },
+		angiofill: { pos: [0, 1.2, 0], target: [0, 1.25, -1.75], fov: 40 },
+	};
+	const v = views[look];
+	world.group.visible = !look.startsWith('angio');
+	screen.visible = look.startsWith('angio');
+	camera.position.fromArray(v.pos);
+	camera.fov = v.fov;
+	camera.near = 0.02;
+	camera.updateProjectionMatrix();
+	const target = new THREE.Vector3().fromArray(v.target);
+	camera.lookAt(target);
+	if (controls && controls.target) {
+		controls.target.copy(target);
+		controls.update();
+	}
+	frameHooks.push(() => {});
+	const c = countVisible(root);
+	return {
+		ready: Promise.resolve(true),
+		report: () => ({
+			name: 'plaque-look',
+			look,
+			perEye: { triangles: c.triangles, draws: c.draws },
+			perFrame: { triangles: 2 * c.triangles, draws: 2 * c.draws },
+			meshes: c.meshes,
+			treatment: world.stats(),
+			targets: world.angio.targets,
+			filling: !!filling,
+			buildMs: Math.round(performance.now() - started),
+			notes,
+		}),
+	};
+}
+
+/** Diagram looks: the muscle wedge (S3-06, S4-06 pages 1 and 2) and the
+ *  cross-section map (S2-05 / S2-06) on a page 1.25 m from E. */
+function startDiagramLook(globals, { look, notes, started, root, eye }) {
+	const { scene, camera, controls } = globals;
+	scene.fog = null;
+	scene.background = new THREE.Color(0x1e2226);
+	let d;
+	if (look.startsWith('muscle')) {
+		d = createMuscleDiagram();
+		if (look === 'musclerisk') d.setState({ dead: 0.3, atRisk: 1, scar: 0, legend: 3, blocked: 1 });
+		if (look === 'muscle') d.setState({ dead: 0.4, atRisk: 0, scar: 0, legend: 3, blocked: 0 });
+		if (look === 'muscle4') d.setState({ dead: 0.4, atRisk: 0, scar: 1, legend: 4, blocked: 0 });
+	} else {
+		d = createSectionMap();
+		d.setState(look === 'map15' ? { burden: 0.12, coreShare: 0, capUm: 0, age15: false } : { burden: 0.7, coreShare: 0.3, capUm: 55 });
+	}
+	d.mesh.position.set(0, 1.2, -1.25);
+	d.mesh.lookAt(eye);
+	root.add(d.mesh);
+	camera.position.copy(eye);
+	camera.fov = 30;
+	camera.updateProjectionMatrix();
+	camera.lookAt(d.mesh.position);
+	if (controls && controls.target) {
+		controls.target.copy(d.mesh.position);
+		controls.update();
+	}
+	return {
+		ready: Promise.resolve(true),
+		report: () => ({ name: 'plaque-look', look, diagram: d.stats(), slots: d.mesh.userData.slots || null, buildMs: Math.round(performance.now() - started), notes }),
 	};
 }
