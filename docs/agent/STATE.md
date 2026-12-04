@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 14:38 +0800 | HEAD at update: (merge of origin/main PR #3) | Branch: dev
+Updated: 2026-12-04 14:45 +0800 | HEAD at update: 09aab99 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -11,24 +11,15 @@ Wave 3A DONE (all APIs: docs/agent/tasks/T-006-api-notes.md); 3B Scenes 2-3 prev
 (blockers fixed 34bbe53 / 7c5c630). T-005 in review (device checks). Closed: T-003, T-004.
 Preview open items: Scene 3 caption covers the clot (UI-17), 52 programs vs 40, calm pause 1 not a calm mode, P-4 tap
 button, nextLive / replay restart, S5-01.fbw.1 text-fits.
-Owner said "continue" (after the preview went live): NO new release before the 16:00 presentation unless the owner
-asks. RUNNING now (all Opus), one owner per directory; if one died, relaunch it with the same brief + CONTINUE:
-- Scenes 0-5 PREVIEW DONE 29a28e1: main dev=play ok:true; preview 0-5 dev=play ok:true (352 s, re-run on the commit);
-  audit.sh dev=play 17/17; PERF GREEN. Owner said release (14:3x): dev + release/2026-12-04-full-preview
-  pushed (dev joined main's PR #2 merge first, src unchanged); owner merged PR #3 (903831f); deploy OK;
-  live: main fetches no preview chunk; ?preview=1 = Scenes 0-5. Owner's headset test pending (presentation 16:00). Open: S4-04 full page hides
-  the model, Scene 4 one exhibit at a time (owner / art decision), 46 programs vs 40, st1.txt / st2.txt agent scratch
-  in the repo root (not committed).
-- core J.12 DONE 30dbf11 (slope-stage caption, tap tab zone ST); edits owed by art / scenes in T-006-api-notes.md.
-- sim placeholder swap DONE 5fd65ae (programs 52 -> 47; world2 edits routed to the lesson-designer).
-- bio pass DONE becf809 (programs now 46 with Scenes 0-5 preview vs 40; ~19 left are stock cockpit / UI / core
-  materials - for render + core / ui owners; angiogram forks fixed; tear at a 3.8).
-- biomedical preview review DONE e66fc38 (nothing false; M-1 grey haze S2-07..09 -> artist, M-2 local clot vs
-  «Люмен бөглөрлөө» -> lesson-designer; presenter sentences given to the owner). Overflow lines shortened.
+RUNNING (Wave 3C, all Opus; if one died, relaunch with the same brief + CONTINUE):
+- qa-verifier: capture set of Scenes 2-5 (evidence/T-006/pages), audits on every preview route, perf per Scene 2-4
+  state, code review -> docs/reviews/qa-2026-12-04-T-006-preview.md.
+- biomedical: Scenes 4-5 + C2 + S3 map review and open SCRIPT asks -> docs/reviews/bio-2026-12-04-T-006-scenes45.md.
+Then: one fix round by the owners; owner's headset feedback first when it arrives. Earlier done items: see git log.
 
 ## Uncommitted work expected
 
-- Why uncommitted: the five running agents are mid-edit; each set committed after its hand-back + a worktree build.
+- Why uncommitted: the two review agents write reviews / capture files; committed after their hand-backs.
 - Snapshots: refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
 ## Next (ordered)
