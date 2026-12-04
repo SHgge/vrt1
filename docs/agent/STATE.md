@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 09:36 +0800 | HEAD at update: 66fb74c (+ this commit) | Branch: dev
+Updated: 2026-12-04 09:46 +0800 | HEAD at update: a2e9efc (+ this commit) | Branch: dev
 
 ## Now
 
@@ -18,6 +18,9 @@ CONTINUE from disk:
 - lesson-designer: strings for Scenes 2-5, layouts and pictures, step-script skeletons scene2..5 (src/lesson, src/ui,
   src/scenes/pages.js, strip-values.js, new scene2-5.js only).
 - biomedical-content-expert: text-fits lines, slice capture review, Scene 2-5 preflight (docs/content, docs/reviews).
+PRIORITY (owner asked for more at 16:00): Scenes 2-3 first in every owner (sent 09:4x); a rough PREVIEW behind
+`?preview=1` may be offered at 14:00 if stable; the main route stays the published demo. Told the owner: 2-3 preview
+about 50-60 %, 4-5 about 20 %, full quality not today.
 Then Wave 3B: lesson-designer integrates Scene 2, 3, 4, 5 (worlds, lesson-app, index.js, dev=play), Wave 3C reviews.
 
 ## Uncommitted work expected
