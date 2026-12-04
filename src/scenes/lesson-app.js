@@ -116,7 +116,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		const { scene2, calmPause1 } = s2mod.createScene2({ ...env, world2, devices2, K: world1.K });
 		const scene3 = s3mod.createScene3({ ...env, world3, devices3, K: world1.K });
 		const { scene4, calmPause2 } = s4mod.createScene4({ ...env, world4, devices4, waitedFirst: () => scene3.waitedFirst });
-		const scene5 = s5mod.createScene5({ ...env, labels: { N: world1.labels.Nlabel, F: groupDigits(world1.K) } });
+		const scene5 = s5mod.createScene5({ ...env, world4, labels: { N: world1.labels.Nlabel, F: groupDigits(world1.K) } });
 		scenes.push(calmPause1, scene2, scene3, calmPause2, scene4, scene5);
 		Object.assign(extra, { world2, world3, world4, devices2, devices3, devices4, scene2, scene3, scene4, scene5, calmPause1, calmPause2 });
 	}

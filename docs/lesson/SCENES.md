@@ -364,9 +364,9 @@ Headset time stays at most 30 minutes; the extra time goes to the class, not to 
 | 66-74 | The "heart-friendly day" task from the concept |
 | 74-80 | Post-questions Q1-Q6; collect |
 
-### B.4 The jury demo route (6 minutes; a 5-minute form for a strict slot)
+### B.4 The jury demo route (about 7 minutes, measured; the 5-minute form withdrawn)
 
-Started by the lesson link with the demo preset (`route=demo`, or `route=demo5` for the 5-minute form) or from the
+Started by the lesson link with the demo preset (`route=demo`, or `route=demo5` for the shorter form without Scene 4) or from the
 teacher page - routes are presets, not items of the student's menu (UI-91) - so a juror never sees a skipped step. No
 calm pauses. One presenter stands beside the juror; the headset is cast to a screen for the other jurors.
 
@@ -377,43 +377,63 @@ reading of most feedback pages. The demo also lacked S3-01, so the juror met the
 asks for ("this is a model animation; nobody is in pain in front of you"); S3-01 is now in the demo, which also makes
 the route variant `S3-05.cap.0` unnecessary (S3-01 gives the clot its first use). Default taken (D-008; the slot is
 not known, G-14): the demo is 6 minutes; for a slot of 5 minutes the presenter uses the 5-minute form at the end of
-this part.
+this part. (Superseded by the fifth revision below.)
 
-What the juror must have experienced by about second 67: (1) read one sharp line of text and confirmed it with one
+Fifth revision (T-006 fix round 1, decision D-014; QA review `docs/reviews/qa-2026-12-04-T-006-preview.md` M-6):
+re-timed to the MEASURED driver run of the built demo instead of the arithmetic. The playthrough driver (`audit.sh
+dev=play preview=1 route=demo`, unpaused; per step: active seconds of animation and lock-out + characters / 15 + 1.5 s
+per press) gives 413.0 s = 6 min 53 s for page 1 of S5-04, about 7 minutes with its simplification page. The arithmetic
+of the fourth revision left out the active time of S3-03 (the cue, the tear and the captures: 20.6 s before a word is
+read) and of S3-05 (12 s stage, 3 s quiet and the press: 18.2 s), which the replay factor fixes, and the block fades of
+S2-04. The jury demo is therefore NOT cut further now; it is about 7 minutes, and the driver reads nothing twice, never
+searches and hears no presenter, so a juror with a presenter is slower still (device check DC-T6-11, a stopwatch run).
+The 5-minute form is WITHDRAWN as a promise: `route=demo5` stays available as a route (the demo without the Scene 4
+block), but it measures 352.5 s = 5 min 52 s and does not fit a strict 5-minute slot. No step, page or string changed
+in this revision. The table below gives the measured seconds; the arithmetic of the fourth revision is kept in
+brackets for comparison.
+
+What the juror must have experienced by about second 73 (measured; 67 by the arithmetic): (1) read one sharp line of text and confirmed it with one
 press - the lesson respects the user; (2) turned the magnification dial four times and gone, by the juror's own hand
 and without any flight, from a heart model in front of the cockpit to hanging cells inside the artery - the link to
 the school microscope; (3) turned the time dial and seen the still cells start to drift while the label strip states
 the magnification, the slow-motion factor and the thinning - honesty as a visible feature. By then the juror has
 acted three times, has not read more than three short panels and has not been moved.
 
-| Seconds | Steps (in this order) | Sum by the arithmetic | Why it is in the demo |
+| Seconds (measured) | Steps (in this order) | Measured s per step (fourth revision's arithmetic) | Why it is in the demo |
 |---|---|---|---|
-| 0-12 | S0-01 fit check (one press on the card with the matching number) | 11 s | Comfort first; the calm-view control is shown as a single hint line instead of S0-03 |
-| 12-47 | S0-06 dial descent (four presses; no P0 on the demo; the micrometre page between the third and the fourth press, as on every route, so that «мкм» has its first use - fifth revision default) | 34 s | The "why VR" answer: scale you cannot hold on a slide |
-| 47-67 | S1-01 time dial (two presses; the real-speed streaks last at most 3 s; "next" after the slow-motion caption) | 19 s | Honest time; the artery comes alive by the juror's action, and the heartbeat stays on the monitor at real speed |
-| 67-105 | S1-03 scan and name a platelet, with the answers of S1-02 (the platelet's first use, `S1-02.ans.3`); S1-07 true density (hold, with its two sentences) | 17 + 19 s | Mechanics = biology; the honesty moment no comparable product was found to have (idea from R5). S1-07 is a fixed step of every route (science review SH-01) and does not leave the demo |
-| 105-185 | S2-02 prediction P2; S2-04 white-cell task (first caption `S2-04.cap.0`, the deposit's first use; three droplets, on the cell block, with its two world fades; no term pages); S2-05 from mark 3 (`S2-05.cap.5`) on the window block, one run to mark 4, then its figure page | 10 + 45 + 23 s | Predict-then-test and the lesson's main surprise: the helper becomes the problem, and the channel hardly changes |
-| 185-285 | S3-01 the announcement page (both buttons; the diagram choice works as on every route); S3-02 prediction P3; S3-03 the crack, the scan and the feedback; S3-05 the blockage (the red stage of 12 s, a quiet of 3 s, the first caption page only; `dial == stage 3 && page == 1`); S3-06 in its demo form: the "classic heart attack" page and the call question only (no P3b, no clock: the clock captions are not shown in part, because the 20-minute sentence never stands without the call sentence) | 11 + 10 + 33 + 20 + 23 s | RC-15 first; the grounding from Scene 1 pays off; the life message is an action; the sentence a physician on the jury will look for ("can also happen without such a clot") is there |
-| 285-340 | S4-04 balloon (its first caption `S4-04.cap.0` names the new magnification and the wire already in place; the real inflation time is named); S4-06 flow returns, page 1 only (the diagram under its illustration label; the scar is not named on the demo, and the "in real life it does not always" line is on the simplification page shown in S5-04) | 33 + 22 s | Agency: the juror reopens the artery; the scale change is stated, not hidden |
-| 340-360 | S5-04 medic's log: page 1 (the juror's predictions beside what happened) and the "what we simplified" page | 18 s | Evidence of learning design in one screen |
+| 0-10 | S0-01 fit check (one press on the card with the matching number) | 9.5 (11) | Comfort first; the calm-view control is shown as a single hint line instead of S0-03 |
+| 10-55 | S0-06 dial descent (four presses; no P0 on the demo; the micrometre page between the third and the fourth press, as on every route, so that «мкм» has its first use - fifth revision default) | 45.7 (34) | The "why VR" answer: scale you cannot hold on a slide |
+| 55-73 | S1-01 time dial (two presses; the real-speed streaks last at most 3 s; "next" after the slow-motion caption) | 17.5 (19) | Honest time; the artery comes alive by the juror's action, and the heartbeat stays on the monitor at real speed |
+| 73-108 | S1-03 scan and name a platelet, with the answers of S1-02 (the platelet's first use, `S1-02.ans.3`); S1-07 true density (hold, with its two sentences) | 16.5 + 18.7 (17 + 19) | Mechanics = biology; the honesty moment no comparable product was found to have (idea from R5). S1-07 is a fixed step of every route (science review SH-01) and does not leave the demo |
+| 108-210 | S2-02 prediction P2; S2-04 white-cell task (first caption `S2-04.cap.0`, the deposit's first use; three droplets, on the cell block, with its two world fades; no term pages); S2-05 from mark 3 (`S2-05.cap.5`) on the window block, one run to mark 4, then its figure page | 15.6 + 58.4 + 28.5 (10 + 45 + 23) | Predict-then-test and the lesson's main surprise: the helper becomes the problem, and the channel hardly changes |
+| 210-342 | S3-01 the announcement page (both buttons; the diagram choice works as on every route); S3-02 prediction P3; S3-03 the crack, the scan and the feedback; S3-05 the blockage (the red stage of 12 s, a quiet of 3 s, the first caption page only; `dial == stage 3 && page == 1`); S3-06 in its demo form: the "classic heart attack" page and the call question only (no P3b, no clock: the clock captions are not shown in part, because the 20-minute sentence never stands without the call sentence) | 11.8 + 13.6 + 48.9 + 31.5 + 26.1 (11 + 10 + 33 + 20 + 23) | RC-15 first; the grounding from Scene 1 pays off; the life message is an action; the sentence a physician on the jury will look for ("can also happen without such a clot") is there |
+| 342-404 | S4-04 balloon (its first caption `S4-04.cap.0` names the new magnification and the wire already in place; the real inflation time is named); S4-06 flow returns, page 1 only (the diagram under its illustration label; the scar is not named on the demo, and the "in real life it does not always" line is on the simplification page shown in S5-04) | 39.1 + 23.0 (33 + 22) | Agency: the juror reopens the artery; the scale change is stated, not hidden |
+| 404-423 | S5-04 medic's log: page 1 (the juror's predictions beside what happened) and the "what we simplified" page | 8.6 for page 1 (18); the simplification page about 10 more | Evidence of learning design in one screen |
 
-Sum: 12 + 35 + 20 + 38 + 80 + 100 + 55 + 20 = 360 s = 6 min 0 s; by the arithmetic 348 s (11 + 34 + 19 + 36 + 78 +
+Measured sum (fifth revision): 55.2 + 17.5 + 35.2 + 102.5 + 131.9 + 62.1 + 8.6 = 413.0 s = 6 min 53 s to the end of
+S5-04 page 1, about 423 s = 7 min 3 s with the simplification page, before any presenter's words. Against the
+fourth revision's blocks: Scenes 0-1 107.9 s for 105, Scene 2 102.5 for 80 (S2-04 58.4 for 45), Scene 3 131.9 for
+100 (S3-03 48.9 for 33, S3-05 31.5 for 20), Scene 4 62.1 for 55. History (fourth revision, superseded): 12 + 35 + 20
++ 38 + 80 + 100 + 55 + 20 = 360 s = 6 min 0 s; by the arithmetic 348 s (11 + 34 + 19 + 36 + 78 +
 97 + 55 + 18; the block fades of S2-04 and S2-05 add 3 s, the micrometre page 4 s, the "next" of S1-01 2 s), so 12 s
 of slack, most of it for the presenter's words. The demo uses shortened forms of its steps (three droplets instead of four; no term and
 second pages, except the first-use forms R-9 requires; S2-05 from mark 3; S3-05 with its first caption page and a quiet
 of 3 s instead of 4 s; S3-06 without the muscle clock; S4-06 page 1) and preset states (the age dial starts with the
-fatty streak already there). The four dial presses of S0-06 take at least 8 s by rule (UI-11), which fits its 30 s;
-the Scene 3 block is the tightest part (97 s by the arithmetic for 100). The app text stays Mongolian (hard rule).
+fatty streak already there). The four dial presses of S0-06 take at least 8 s by rule (UI-11); the Scene 3 block is
+the longest part (131.9 s measured; its replay stages are fixed by the replay factor and are not shortened for the
+demo). The app text stays Mongolian (hard rule).
 For a jury that does not read Mongolian the presenter hands over a one-page English gloss of the demo panels (open
 question G-14). Conditions for the code (QA re-check of SCRIPT, "conditions"): S1-03 uses the three answers of S1-02;
 `S2-04.cap.0` is the first caption of S2-04; S3-05 shows `S3-05.cap.2`, and the strip note `NOTE.note.21` (which names
 the clot) may stand there because S3-01 has given the clot its first use.
 
-The 5-minute form (`route=demo5`), for a slot of exactly 5 minutes: the same route WITHOUT the Scene 4 block, and S5-04
-with page 1 only: 12 + 35 + 20 + 38 + 80 + 100 + 12 = 297 s. The story then ends at the call (S3-06: "the ambulance is
-on its way") and the log; the presenter says in one sentence that the full lesson goes on to the treatment. Reason
-for cutting Scene 4 and not Scene 2 or 3: Scene 4 is extension content (LO6), the cut order of H.2 item 5, while
-S2-04 and S3-03 carry the two mechanics the demo exists to show. Neither form has been rehearsed.
+The shorter form (`route=demo5`; WITHDRAWN as a 5-minute promise in the fifth revision, D-014): the same route WITHOUT
+the Scene 4 block, and S5-04 with page 1 only. Measured 352.5 s = 5 min 52 s (fourth revision's arithmetic: 12 + 35 + 20
++ 38 + 80 + 100 + 12 = 297 s); it does not fit a strict 5-minute slot and is offered only as "about 6 minutes, without
+the treatment". The story then ends at the call (S3-06: "the ambulance is on its way") and the log; the presenter says
+in one sentence that the full lesson goes on to the treatment. Reason for cutting Scene 4 and not Scene 2 or 3: Scene 4
+is extension content (LO6), the cut order of H.2 item 5, while S2-04 and S3-03 carry the two mechanics the demo exists
+to show. Neither form has been rehearsed with a presenter (DC-T6-11).
 
 ## C. The scenes, step by step
 
@@ -952,7 +972,7 @@ stay reserved):
 
 | Parameter | Values | Default | Meaning |
 |---|---|---|---|
-| `route` | `full`, `short`, `demo`, `demo5` | `full` | B.1, B.2, B.4 (`demo` 6 minutes; `demo5` its 5-minute form without Scene 4) |
+| `route` | `full`, `short`, `demo`, `demo5` | `full` | B.1, B.2, B.4 (`demo` about 7 minutes, measured; `demo5` its shorter form without Scene 4, about 6 minutes) |
 | `scene` | `0` to `5` | `0` | Start at this scene (the second lesson of a split; a single-scene visit) |
 | `s3` | `play`, `diagram`, `skip` | `play` | Scene 3 for everyone who opens this link. For ONE student the diagram is set on that headset's teacher page, never by a link |
 | `pause` | `60`, `45`, `0` | `60` | Length of the two calm pauses in seconds |
@@ -1107,8 +1127,8 @@ Totals per route (fourth revision; design targets, none measured):
 | Main with Scene 3 skipped by the teacher (`s3=skip`) | 1,310 s = 21 min 50 s (Scene 3, 230 s, replaced by S3-90, 20 s) | 28:00 | - |
 | Main with the diagram version of Scene 3 | 1,440 s = 24 min 0 s (S3-91, 40 s, in place of S3-02 to S3-05, 120 s) | 28:00 | - |
 | Short route (`route=short`) | 605 s = 10 min 5 s | 12-minute station round with 45 s on and 40 s off | 30 s |
-| Jury demo (`route=demo`) | 360 s = 6 min 0 s (348 s by the arithmetic) | the presenter's slot | 12 s inside the blocks |
-| Jury demo, 5-minute form (`route=demo5`) | 297 s = 4 min 57 s | 5:00 | 3 s |
+| Jury demo (`route=demo`) | 413 s = 6 min 53 s MEASURED by the driver (about 7 min with the simplification page; fourth revision: 360 s) | the presenter's slot (about 7 min) | none |
+| Jury demo, shorter form (`route=demo5`) | 352.5 s = 5 min 52 s MEASURED (fourth revision: 297 s); the 5-minute promise withdrawn (D-014) | about 6 min | none |
 
 - Fourth revision of 2026-12-03 (SCRIPT second pass 1738f97; its QA re-check 66681ca). One step target changed:
   S4-06 +5 (its scar sentence is a page of its own: 36 s by the arithmetic). The new second mechanism page of S2-03
@@ -1133,10 +1153,11 @@ Totals per route (fourth revision; design targets, none measured):
 - Short route: 605 s = 10 min 5 s on the head: every SHORT step (S0-01 counted at 30 s because the headset is already
   adjusted; S4-04 at 40 s with the caption that names the new magnification and the wire; S4-06 at 40 s) plus the
   two-page bridge S2-90: 95 + 180 + 15 + 180 + 110 + 25. Inside a 12-minute station round with 30 s of slack: see H.3.
-- Jury demo: 360 s (348 s by the arithmetic), 16 steps touched, most of them in a shortened form with preset states
-  (B.4); the 5-minute form drops the Scene 4 block (297 s). The demo is the least certain timing in this document: it
-  assumes a presenter at the juror's side and has never been rehearsed. If a rehearsal runs over, the 5-minute form
-  is used; S1-07 and S3-01 do not leave the demo (SH-01, RC-15).
+- Jury demo (fifth revision, D-014): 413 s measured by the playthrough driver (about 7 min with the simplification
+  page), 16 steps touched, most of them in a shortened form with preset states (B.4); the shorter form `demo5` drops
+  the Scene 4 block (352.5 s measured; no longer promised as 5 minutes). These are the only measured numbers of this
+  table, and still a reading model without a presenter: the stopwatch run DC-T6-11 is owed. S1-07 and S3-01 do not
+  leave the demo (SH-01, RC-15).
 - Honest status: every number in this table is a design target. None is measured. They become measured values with
   the scripted playthrough driver (BACKLOG H-07) and a device check with students; until then "the plan holds" means
   "the arithmetic holds".
@@ -1189,8 +1210,9 @@ In this order; each line says what is lost.
   QA re-check counts 0 strings over a per-string budget of UI_RULES C.2a (code points, examples and worst cases); until
   the strings are measured with the real font (`audit:text-fits`), every "fits the panel" in part C is a count, not a
   measurement.
-- The jury demo is 6 minutes by the arithmetic (B.4), with its Scene 3 block at 97 s of 100. Until it is rehearsed
-  with a presenter, the 5-minute form is the safe one for a strict slot.
+- The jury demo is about 7 minutes as measured by the driver (B.4, fifth revision; 6 minutes by the fourth revision's
+  arithmetic), with its Scene 3 block at 131.9 s. There is no 5-minute form any more (D-014): for a strict 5-minute
+  slot the demo does not fit without cutting steps, which needs a new decision.
 
 ### H.4 Placeholder index
 

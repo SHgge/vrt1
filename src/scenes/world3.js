@@ -36,6 +36,7 @@ import { createDisorderedPavingTexture } from '../bio/plaque.js';
 import { createPictureSlot } from './picture-slot.js';
 import { createPointScan } from './point-scan.js';
 import { createScanPlate } from './instruments.js';
+import { createScanPlateNet } from '../bio/scan-net.js';
 import { createScene3Flow } from '../sim/scene23-flow.js';
 import { createSpikyPlateletGeometry } from '../sim/lesion-meshes.js';
 import { createWall } from '../bio/wall.js';
@@ -77,6 +78,40 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 	for (const m of [...s3.clot.meshes, ...s3.heroes.meshes]) m.removeFromParent();
 	root.add(s3.group);
 	const st = s3.stages.state;
+
+	/** The clot stages back to READY (no cue, no tear, no capture), for
+	 *  "start this scene again" (QA M-5). */
+	function resetStages() {
+		if (typeof s3.stages.reset === 'function') {
+			s3.stages.reset();
+		} else {
+			// TODO(sim): createClotStages().reset() in src/sim/clot.js; until
+			// then the machine's own fields go back to their built values
+			// (its curves follow T in its next tick).
+			st.stage = 'READY';
+			st.stageT = 0;
+			st.T = 0;
+			st.stretch = -1;
+			st.holding = false;
+			st.cue = 0;
+			st.tear = 0;
+			st.captureT = 0;
+			st.caught = 0;
+			st.activation = 0;
+			st.labelKey = 'slowMotion';
+			st.flowHidden = false;
+			st.q = 1;
+			st.quiet = 0;
+			st.nextLive = false;
+			st.stillHold = 0;
+		}
+		for (const L of s3.captureLanes) {
+			L.caught = false;
+			L.sCatch = 0;
+			L.s = 0;
+			L.sink = 0;
+		}
+	}
 
 	// Aim cone over the captured platelets (S3-03) and the clot (S3-04).
 	const scan = createPointScan({
@@ -172,21 +207,37 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 	stage.addSlotObject(clock, 'control');
 
 	// Scan plate: the activated platelet (spiky ball, src/sim's stand-in
-	// geometry with src/bio's platelet material). The net copy is not there
-	// yet (`net` shows the empty plate).
+	// geometry with src/bio's platelet material) and src/bio's still copy
+	// of the fibrin net (`net`, QA M-4: the net is TAUGHT on the plate).
+	// Rest frame: no plate copy is fogged (QA m-4, ART B.2, UI-20).
 	const spikyGeo = createSpikyPlateletGeometry();
-	const spiky = new THREE.InstancedMesh(spikyGeo, createCellMaterial({ kind: 'platelet', lod: 'detailed' }), 1);
+	// lod 'scan' + fog off: the program of Scene 1's plate copies
+	// (Cell_Platelet_Scan), so the rest-frame copy adds no program.
+	const spikyMat = createCellMaterial({ kind: 'platelet', lod: 'scan' });
+	spikyMat.fog = false;
+	const spiky = new THREE.InstancedMesh(spikyGeo, spikyMat, 1);
 	spiky.name = 'Cockpit_ScanPlate3_Active';
-	const emptyMat = new THREE.MeshBasicMaterial();
-	const empty = () => new THREE.InstancedMesh(new THREE.BoxGeometry(0.001, 0.001, 0.001), emptyMat, 1);
-	const plate = createScanPlate({ meshes: { rbc: empty(), platelet: spiky, leuko: empty() } });
+	const emptyMat = new THREE.MeshBasicMaterial({ fog: false });
+	emptyMat.name = 'Cockpit_ScanPlate3_EmptyMaterial';
+	const emptyGeo = new THREE.BoxGeometry(0.001, 0.001, 0.001);
+	const empty = (name) => {
+		const m = new THREE.InstancedMesh(emptyGeo, emptyMat, 1);
+		m.name = name;
+		return m;
+	};
+	const plate = createScanPlate({ meshes: { rbc: empty('Cockpit_ScanPlate3_EmptyRbc'), platelet: spiky, leuko: empty('Cockpit_ScanPlate3_EmptyLeuko') } });
 	plate.group.name = 'Cockpit_ScanPlate3';
+	const net = createScanPlateNet({ textures, size: plate.group.getObjectByName('Cockpit_ScanPlate_Face').geometry.parameters.width });
+	plate.group.add(net.group);
 	stage.cockpit.add(plate.group);
 	stage.addSlotObject(plate, 'readout');
 	const scanPlate = {
 		show: (on) => plate.show(on),
 		setHinted() {},
-		setCell: (kind) => plate.setCell(kind === 'platelet-active' ? 'platelet' : null),
+		setCell: (kind) => {
+			plate.setCell(kind === 'platelet-active' ? 'platelet' : null);
+			net.group.visible = kind === 'net';
+		},
 		group: plate.group,
 	};
 
@@ -318,6 +369,40 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 		},
 		closeChannel() {
 			mapSlotObj.show(true);
+		},
+		/** "Start this scene again" (UI-51, QA M-5): the world of S3-01 under
+		 *  ONE world fade - clot stage READY at clot time 0, the cap whole,
+		 *  the map's channel open, the monitor's flow story off, the glass
+		 *  open, nothing armed. */
+		resetWorld() {
+			scan.arm(null);
+			if (dial.running) dial.runClock.cancel();
+			redRun = false;
+			fallStarted = false;
+			fallResolve = null;
+			fallOpts = null;
+			quietSent = false;
+			replayAudio = false;
+			restartAudio = false;
+			pendingNext = 0;
+			return fadeSwap(() => {
+				resetStages();
+				tearSent = false;
+				wasTear = false;
+				lastT = 0;
+				lastTear = 0;
+				clot.setTime(0);
+				deposit.setTearOpen(0);
+				clot.tether.visible = false;
+				clot.captured.visible = false;
+				cueRing.visible = false;
+				mapClot(0);
+				stage.monitor.setFlowStoryZero(false);
+				stage.monitor.setFlowStory(null);
+				setGlassClosed('diagram', false);
+				// The bed and heartbeat of the scene's start (flow 1, GAUGE).
+				enterAudioScene(3);
+			});
 		},
 		/** Whether the S3-05 quiet is timed by src/audio (`quiet-end`). */
 		replayAudio: () => replayAudio,

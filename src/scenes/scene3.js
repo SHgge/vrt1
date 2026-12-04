@@ -85,6 +85,9 @@ const QUIET_DEMO_S = 3;
  *   setStage(i)                 sim createClotStages + bio clot: jump to the
  *                               state after stage i (skip path, S3-90)
  *   closeChannel()              lesson map slot: the channel closes (FOOT)
+ *   resetWorld()                "start this scene again" (UI-51, QA M-5): clot
+ *                               READY, tear closed, map clot 0, monitor story
+ *                               off, under ONE world fade; Promise
  *   Nlabel()                    sim/bio thinning N (~520)
  *   KF()                        bio: the fibrin enlargement drawn (P-7)
  */
@@ -95,6 +98,7 @@ const WORLD3_HOOKS = {
 	scanTarget: undefined,
 	setStage: undefined,
 	closeChannel: undefined,
+	resetWorld: () => Promise.resolve(),
 	replayAudio: () => false,
 	Nlabel: () => 520,
 	KF: () => 10,
@@ -169,6 +173,22 @@ export function createScene3(env) {
 		strip();
 	}
 	const NOTE = (id) => STRINGS[id];
+	/** The strip after the blockage (S3-05's end; also the skip paths, the
+	 *  bridge S3-90 and the end of S3-91: QA m-18, M-7). */
+	const blockedNotes = () => [NOTE('NOTE.note.25'), fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.21')];
+	/** The strip while the net is in view (S3-04, S3-05's stage). */
+	const netNotes = () => [NOTE('NOTE.note.7'), fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.21'), NOTE('NOTE.note.20')];
+
+	/** The world after the blockage, as S3-90 and the skip of S3-05 leave
+	 *  it: clot at stage 3, the map's channel closed, the monitor's flow
+	 *  story at zero, the calm panels' monitor lines (QA M-7). */
+	async function blockedWorld() {
+		W.setStage(3);
+		W.closeChannel();
+		await monitor.setFlowStory(0, 0);
+		session.setCalmOffer({ monitorLines: true });
+		strip('replay', blockedNotes());
+	}
 
 	function show(ctx, page, { type = 'press', hint = {} } = {}) {
 		stage.show(page.kind, page.content);
@@ -231,9 +251,13 @@ export function createScene3(env) {
 				await monitor.setFlowStory(0, 4);
 				setHeart('ALONE');
 				await through(ctx, diagramPage(4));
+				// QA M-7: the world shows what the drawings told (the blocked
+				// artery, still) BEFORE the glass opens, as S3-90 does.
+				await blockedWorld();
 				session.setGlassClosed('diagram', false);
 			},
 			async skip() {
+				await blockedWorld();
 				session.setGlassClosed('diagram', false);
 			},
 		},
@@ -296,23 +320,33 @@ export function createScene3(env) {
 				strip('replay', [replayNote(R), NOTE('NOTE.note.20'), NOTE('NOTE.note.21')]);
 				replay.runTail(2.6);
 				await through(ctx, cap('S3-03.fbr.1', { wallWork: WALL_WORK }));
-				const tail = routeHasS304() ? null : replay.runTail(5.9);
+				// Routes without S3-04: the tail plays stage 2 while the page
+				// is read, and the net comes onto the plate the moment it ends
+				// (QA M-4: it must be SEEN; it stays through S3-05's first page).
+				// A restart cancels the run (ok false): nothing is set then.
+				const tail = routeHasS304()
+					? null
+					: replay.runTail(5.9).then((ok) => {
+							if (!ok) return;
+							// The tail played stage 2: the pointer stands at its mark.
+							replay.set(2);
+							plate.setCell('net');
+							strip('replay', [fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.7'), NOTE('NOTE.note.21'), NOTE('NOTE.note.20')]);
+						});
 				await through(ctx, full('S3-03.fbr.2', [BUTTONS.NEXT], { values: { P3: p3 || STRINGS['PRED.fbr.2'] } }));
-				if (tail) {
-					await tail;
-					// The tail played stage 2: the pointer stands at its mark.
-					replay.set(2);
-					// Routes without S3-04: the net is seen on the plate here.
-					plate.setCell('net');
-					strip('replay', [fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.7'), NOTE('NOTE.note.21'), NOTE('NOTE.note.20')]);
-				}
+				if (tail) await tail;
 			},
 			async skip(ctx) {
+				W.scanTarget(null);
 				await replay.skipTo(routeHasS304() ? 1 : 2);
 				W.setStage(routeHasS304() ? 1 : 2);
 				mapSlot.show(false);
 				plate.show(true);
 				plate.setCell(routeHasS304() ? 'platelet-active' : 'net');
+				// QA m-18: the strip shows the replay clock the skip has set,
+				// with the notes of the played path's end of this step.
+				if (routeHasS304()) strip('replay', [replayNote(R), NOTE('NOTE.note.20'), NOTE('NOTE.note.21')]);
+				else strip('replay', [fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.7'), NOTE('NOTE.note.21'), NOTE('NOTE.note.20')]);
 				await through(ctx, full('S3-03.fbr.2', [BUTTONS.NEXT], { values: { P3: p3 || STRINGS['PRED.fbr.2'] } }));
 			},
 		},
@@ -326,7 +360,7 @@ export function createScene3(env) {
 				replay.setLimit(2);
 				show(ctx, cap2('S3-04.cap.1', 'S3-04.cap.2', { wallWork: WALL_WORK }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
 				await ctx.wait((x) => x.type === 'replaydial' && x.index === 2);
-				strip('replay', [NOTE('NOTE.note.7'), fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.21'), NOTE('NOTE.note.20')]);
+				strip('replay', netNotes());
 				playCue('SND-S3-FIBRIN');
 				ctx.page({ type: 'watch', chars: 0, hints: false });
 				await ctx.wait((x) => x.type === 'replay-end' && x.index === 2);
@@ -338,9 +372,11 @@ export function createScene3(env) {
 				await through(ctx, cap('S3-04.fbr.1', { wallWork: WALL_WORK }));
 			},
 			async skip(ctx) {
+				W.scanTarget(null);
 				await replay.skipTo(2);
 				W.setStage(2);
 				plate.setCell('net');
+				strip('replay', netNotes());
 				await through(ctx, cap('S3-04.fbr.1', { wallWork: WALL_WORK }));
 			},
 		},
@@ -352,12 +388,15 @@ export function createScene3(env) {
 			offered: playing,
 			async run(ctx) {
 				replay.setLimit(3);
-				// The map takes the read-out slot back: the channel closes there.
-				plate.show(false);
-				W.closeChannel();
+				// The net stays on the plate until the dial press (QA M-4: on
+				// the routes without S3-04 it came in at the end of S3-03);
+				// then the map takes the read-out slot back and the channel
+				// closes there.
 				show(ctx, cap('S3-05.cap.1', { wallWork: WALL_WORK }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
 				await ctx.wait((x) => x.type === 'replaydial' && x.index === 3);
-				strip('replay', [NOTE('NOTE.note.7'), fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.21'), NOTE('NOTE.note.20')]);
+				plate.show(false);
+				W.closeChannel();
+				strip('replay', netNotes());
 				// The red stage, 12 s: read while it plays; "next" dimmed.
 				const c2 = cap('S3-05.cap.2', { wallWork: WALL_WORK });
 				stage.show('caption', { ...c2.content, button: { ...c2.content.button, dimmed: true } });
@@ -369,7 +408,7 @@ export function createScene3(env) {
 				// From the blockage to the end of S4-06 every calm panel says
 				// the monitor is paused and the heart goes on (CALM.pan.3).
 				session.setCalmOffer({ monitorLines: true });
-				strip('replay', [NOTE('NOTE.note.25'), fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.21')]);
+				strip('replay', blockedNotes());
 				// The quiet: "next" lights when src/audio's quiet has passed
 				// (`nextLive`, which also holds the full quiet again after a
 				// calm state); the lesson's clock is the fallback (sound off).
@@ -383,11 +422,8 @@ export function createScene3(env) {
 			},
 			async skip(ctx) {
 				await replay.skipTo(3);
-				W.setStage(3);
 				plate.show(false);
-				W.closeChannel();
-				await monitor.setFlowStory(0, 0);
-				session.setCalmOffer({ monitorLines: true });
+				await blockedWorld();
 				await through(ctx, cap('S3-05.cap.2', { wallWork: WALL_WORK }));
 			},
 		},
@@ -497,8 +533,7 @@ export function createScene3(env) {
 			private: true,
 			offered: () => version === 'skip',
 			async run(ctx) {
-				W.setStage(3);
-				session.setCalmOffer({ monitorLines: true });
+				await blockedWorld();
 				await through(ctx, bridge3Page(1));
 				await through(ctx, bridge3Page(2), 'continue');
 			},
@@ -584,6 +619,9 @@ export function createScene3(env) {
 			stage.show(null);
 		},
 		async restart() {
+			// UI-51 / QA M-5: the world back to S3-01's state under one world
+			// fade (Scene 4's pattern), then the script and the devices.
+			await W.resetWorld();
 			reset();
 		},
 		/** The "wait" choice of S3-06 sizes the dead part in S4-06 (G-07). */

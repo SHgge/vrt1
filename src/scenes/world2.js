@@ -38,6 +38,7 @@ import { createScene2Flow } from '../sim/scene23-flow.js';
 import { createWall } from '../bio/wall.js';
 import { getTissueTextures } from '../bio/tissue-textures.js';
 import { lines } from '../lesson/strings.js';
+import { plaqueAt } from '../sim/plaque.js';
 import { wallHeightAt } from '../core/layout.js';
 
 /** Block / window section states per dial mark (src/bio look-dev values of
@@ -259,6 +260,7 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 	let cellBlock = false;
 	let stuckSent = false;
 	let finishResolve = null;
+	let followersWait = null;
 	let showOn = false;
 
 	let lastN = -1;
@@ -342,14 +344,18 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 					}
 				});
 			}
-			if (cellBlock === !!on) return Promise.resolve();
-			cellBlock = !!on;
 			if (on) {
+				if (cellBlock) return Promise.resolve();
+				cellBlock = true;
 				setInsideWall(true);
 				return fadeSwap(() => mono.goIn());
 			}
+			// QA M-8: the task ends under the fade whether or not the script
+			// lifted the block (a skip may have started the task by itself);
+			// src/sim's finish() is safe from any state.
+			cellBlock = false;
 			setInsideWall(false);
-			if (mono.state.state === 'STUCK_WAIT') mono.leave();
+			if (mono.state.state === 'DONE') return Promise.resolve();
 			// The block leaves under a world fade: the task ends.
 			return fadeSwap(() => mono.finish());
 		},
@@ -377,12 +383,70 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 		},
 		finishWhiteCell() {
 			if (mono.state.state === 'DONE' || mono.state.state === 'STUCK') return Promise.resolve();
-			mono.skip();
-			return new Promise((resolve) => {
+			scan.arm(null);
+			scanMode = null;
+			const done = new Promise((resolve) => {
 				finishResolve = resolve;
 			});
+			if (cellBlock) {
+				mono.skip();
+				return done;
+			}
+			// Skipped before "go in": the cell block comes in under ONE world
+			// fade (UI-10, QA M-8 / M-2); the skipped sequence plays in it.
+			cellBlock = true;
+			setInsideWall(true);
+			return fadeSwap(() => mono.skip()).then(() => done);
 		},
-		showFollowers() {},
+		/** After "leave the wall" (QA m-10): the cell stays and the
+		 *  followers arrive in the block (about 5.5 s; src/sim); resolves
+		 *  when they have, so the block leaves only after it was seen. */
+		showFollowers() {
+			if (mono.state.state === 'STUCK_WAIT') mono.leave();
+			if (mono.state.state !== 'STUCK' || mono.followersDone()) return Promise.resolve();
+			return new Promise((resolve) => {
+				followersWait = resolve;
+			});
+		},
+		/** "Start this scene again" (UI-51, QA M-5): the world of S2-01 under
+		 *  ONE world fade - both blocks down, the window closed, age 0 and
+		 *  its relief, a fresh white-cell task, nothing armed. */
+		resetWorld() {
+			outline.visible = false;
+			zoneOn = false;
+			zoneMesh.visible = false;
+			scan.arm(null);
+			scanMode = null;
+			dropletsWanted = 0;
+			taken = 0;
+			swallowWait = null;
+			finishResolve = null;
+			followersWait = null;
+			stuckSent = false;
+			// A run cut by the restart ends without its end event.
+			if (dial.running) dial.runClock.cancel();
+			return fadeSwap(() => {
+				blockOn = false;
+				cellBlock = false;
+				windowBlock.group.visible = false;
+				wallWindow.setOpen(false);
+				windowOpen = false;
+				particlesOn = false;
+				s2.ldl.wall.visible = false;
+				s2.ldl.blood.visible = false;
+				mono.reset();
+				s2.setFlowHidden(false);
+				dial.setLimit(0);
+				dial.set(0);
+				s2.age.setMark(0);
+				setSection(0);
+				plaqueAt(AGE_MARKS[0], null, s2.plaque);
+				s2.commitRelief();
+				setInsideWall(false);
+				// The bed and heartbeat of the scene's start (lumen 1).
+				enterAudioScene(2);
+			});
+		},
 		/** 0 («—») while no flowing cells are drawn (runs, blocks, roll). */
 		Nlabel: () => (s2.meshes[0] && s2.meshes[0].visible && !mono.state.flowHidden ? s2.labels.Nlabel : 0),
 		/** Where the scannable things are (the dev driver aims at them). */
@@ -397,7 +461,9 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 		update(delta, camera) {
 			if (!root.visible) return;
 			camera.getWorldPosition(head);
-			s2.update(delta, head);
+			// Calm view (RC-12): nothing moves - the sim's clocks, the
+			// white-cell task with them, get no time; the block stays as is.
+			s2.update(calm ? 0 : delta, head);
 			// The thinning field follows what is drawn (preview review m-1):
 			// «1/N» while thinned red cells are drawn, «—» while none are.
 			const nNow = this.Nlabel();
@@ -421,6 +487,11 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 			if (!stuckSent && st === 'ARRESTED') {
 				stuckSent = true;
 				stage.emit({ type: 'cell-stuck' });
+			}
+			if (followersWait && (st !== 'STUCK' || mono.followersDone())) {
+				const f = followersWait;
+				followersWait = null;
+				f();
 			}
 			if (finishResolve && (st === 'STUCK' || st === 'DONE' || st === 'STUCK_WAIT')) {
 				if (st === 'STUCK_WAIT') mono.leave();

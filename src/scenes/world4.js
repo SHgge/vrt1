@@ -374,6 +374,7 @@ export function createWorld4({ stage, interactions, world1 }) {
 
 	// ── Exhibit in front (file header) ───────────────────────────────────
 	let exhibit = 'screen';
+	/** 'screen' | 'model' | 'none' (Scene 5: the room still and empty). */
 	function applyExhibit(which) {
 		exhibit = which;
 		tw.group.visible = which === 'model';
@@ -431,6 +432,10 @@ export function createWorld4({ stage, interactions, world1 }) {
 				return Promise.resolve();
 			}
 			return fadeSwap(() => applyExhibit(which));
+		},
+		/** Scene 5 (QA m-15): neither exhibit, under one world fade. */
+		clearExhibit() {
+			return world4.focus('none');
 		},
 		get exhibit() {
 			return exhibit;

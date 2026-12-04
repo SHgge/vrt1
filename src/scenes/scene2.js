@@ -92,8 +92,15 @@ const DROPLETS_DEMO = 3;
  *                          ARRESTED and { type: 'cell-in' } after ENTERING
  *   armDroplets(n)         sim monocyte droplets + core aim cone: each
  *                          take emits { type: 'droplet', n, action: true }
- *   finishWhiteCell()      sim monocyte skip path (4 swallows in 6 s)
- *   showFollowers()        sim monocyte followers (more cells arriving)
+ *   finishWhiteCell()      sim monocyte skip path (4 swallows in 6 s);
+ *                          the cell block comes in under ONE world fade
+ *                          when it was not up yet (QA M-8)
+ *   resetWorld()           "start this scene again" (UI-51, QA M-5): the
+ *                          world back to its first state under ONE world
+ *                          fade (blocks down, window closed, age 0, a
+ *                          fresh white-cell task, relief); Promise
+ *   showFollowers()        sim monocyte followers arrive in the block after
+ *                          "leave" (about 5.5 s); Promise (QA m-10)
  *   Nlabel()               sim/bio: thinning N of what is drawn (~520)
  */
 const WORLD2_HOOKS = {
@@ -112,7 +119,8 @@ const WORLD2_HOOKS = {
 	armDroplets: undefined,
 	finishWhiteCell: () => Promise.resolve(),
 	whenSwallowed: () => Promise.resolve(),
-	showFollowers: undefined,
+	resetWorld: () => Promise.resolve(),
+	showFollowers: () => Promise.resolve(),
 	Nlabel: () => 520,
 };
 
@@ -391,18 +399,32 @@ export function createScene2(env) {
 				// S2-04.fbr.2 speaks of the cell full of droplets: its end
 				// state first (every droplet inside, the cell yellowed).
 				await W.whenSwallowed(n);
-				show(ctx, full('S2-04.fbr.2', [{ id: 'leave', label: STRINGS['S2-04.btn.2'] }]), { hint: { button: 'leave' } });
+				// D-014 (QA M-3): a caption with its button, not a full page,
+				// so the cell it names stays visible above it (text unchanged).
+				const named = cap('S2-04.fbr.2');
+				named.content.button = { id: 'leave', label: STRINGS['S2-04.btn.2'] };
+				show(ctx, named, { hint: { button: 'leave' } });
 				await ctx.waitPress('leave');
-				await lift('cell', false);
+				// The cell stays and calls others (QA m-10): the followers
+				// arrive in the block, watched, before it leaves under its fade.
+				stage.show('caption', { ...named.content, button: { ...named.content.button, dimmed: true } });
+				ctx.page({ type: 'watch', chars: 0, hints: false });
 				playCue('SND-S2-STUCK');
-				W.showFollowers();
+				await W.showFollowers();
+				await lift('cell', false);
 				strip(restNotes(), 'slow');
 				await through(ctx, full('S2-04.pan.2'));
 			},
 			async skip(ctx) {
+				W.cellTarget(false);
+				W.armDroplets(0);
+				// The skipped swallows play in the cell block at the shortened
+				// clock (QA m-18: the strip follows the skip path too).
+				block = 'cell';
+				strip([NOTE('NOTE.note.17'), NOTE('NOTE.note.27'), NOTE('NOTE.note.14')], 'shortened');
 				await W.finishWhiteCell();
+				await W.showFollowers();
 				await lift('cell', false);
-				W.showFollowers();
 				strip(restNotes(), 'slow');
 				await through(ctx, full('S2-04.pan.2'));
 			},
@@ -436,6 +458,7 @@ export function createScene2(env) {
 				await dial.skipTo(3);
 				W.setMark(3);
 				mapSlot.setState(stateAt(3));
+				strip(restNotes(), 'slow');
 				await through(ctx, mapFigure(figPanel(), stateAt(3)));
 				await through(ctx, full('S2-05.pan.1', [BUTTONS.NEXT], { values: { P2: p2 || STRINGS['PRED.fbr.2'] } }));
 			},
@@ -623,6 +646,10 @@ export function createScene2(env) {
 			stage.show(null);
 		},
 		async restart() {
+			// UI-51 / QA M-5: the world goes back to its first state under
+			// one world fade first (Scene 4's pattern), then the script and
+			// the devices; enter() runs again after this.
+			await W.resetWorld();
 			reset();
 		},
 		/** Hooks still stubbed (Wave 3B; the dev driver lists them). */
