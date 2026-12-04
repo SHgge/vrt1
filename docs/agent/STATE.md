@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 08:23 +0800 | HEAD at update: 6382532 (+ this commit) | Branch: dev
+Updated: 2026-12-04 08:46 +0800 | HEAD at update: b6abf68 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -31,6 +31,11 @@ Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 
    `bash tools/dev.sh status` (now 192.168.2.15).
 
 ## Waiting on user
+
+- OWNER PRESENTS TODAY 2026-12-04 16:00. Told (08:45): not everything can be finished; target = Scenes 0-1 demo working
+  and committed by about 12:00, owner headset test 12:00-13:30, freeze 14:00, Mongolian slides. Asked: what the
+  presentation needs (slides / headset demo / both, audience) and where the demo runs (Mac dev server on the same
+  Wi-Fi, or GitHub Pages - needs the owner's OK for push and main).
 
 - Owner request recorded for later: BACKLOG H-22 realistic 3D heart (after GATE 2).
 - Nothing blocking. Optional: push of dev; Pages source + main protection (DELIVERY.md 5-6b); DC-015 / DC-017.
