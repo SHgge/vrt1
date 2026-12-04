@@ -52,8 +52,8 @@ import {
 	BIO_MOTION_PARS,
 	registerBioChunks,
 } from './motion-hook.js';
+import { PALETTE, linearColor, litAlbedo } from './palette.js';
 import { HAZE } from './haze.js';
-import { litAlbedo } from './palette.js';
 
 /** Palette of ART_BIBLE C.1 used by the tissue family (sRGB, lit side). */
 export const TISSUE_PALETTE = Object.freeze({
@@ -184,6 +184,8 @@ uniform sampler2D uTexA;
 uniform sampler2D uTexB;
 uniform sampler2D uTexC;
 uniform float uFoamMix;
+uniform vec3 uBloodVeil; // start, end (m from the eye), amount
+uniform vec3 uBloodVeilColor;
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
 varying vec3 vObjPos;
@@ -362,9 +364,11 @@ void main() {
 		float cavity = ex.y;
 		albedo = mix( uColA, uColB, clamp( cavity * 0.9 + ex.x * 0.2, 0.0, 1.0 ) );
 		#ifdef TISSUE_FOAM
-			// Paler round droplets under the surface (D.8): butter full of bubbles.
-			albedo = mix( uColA, uColB, cavity * 0.7 );
-			albedo = mix( albedo, uColC, ex.x * 0.55 );
+			// Paler round droplets under the surface (D.8): butter full of
+			// bubbles. Lipid droplets share this program with uFoamMix 0
+			// (plain lumps), foam cells use 1 (T-006 program pass).
+			vec3 foamAlbedo = mix( mix( uColA, uColB, cavity * 0.7 ), uColC, ex.x * 0.55 );
+			albedo = mix( albedo, foamAlbedo, uFoamMix );
 		#endif
 		#ifdef TISSUE_MACRO
 			// One hero from monocyte to foam cell (D.8): the white cell's
@@ -385,6 +389,13 @@ void main() {
 	#endif
 
 	vec3 colour = lightIt( albedo * uGain, N, V, spec );
+	// Blood veil (preview review M-1): a tissue face seen through metres of
+	// blood reads red, never through the beige near tint of the haze alone
+	// - at 20,000x a few metres are hundreds of micrometres of blood
+	// (F-008, F-011). Like the cells' depth reddening: one distance, one
+	// smoothstep, one mix.
+	float veil = uBloodVeil.z * smoothstep( uBloodVeil.x, uBloodVeil.y, distance( vWorldPos, cameraPosition ) );
+	colour = mix( colour, uBloodVeilColor, veil );
 	gl_FragColor = vec4( colour, alpha );
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
@@ -394,6 +405,16 @@ void main() {
 `;
 
 const P = TISSUE_PALETTE;
+
+/** Blood veil (start m, end m, amount from the eye; preview review M-1):
+ *  OFF by default (lifted blocks, the wall window and the sections are
+ *  read through still haze, their layers must stay true in colour); ON
+ *  (`bloodVeil: LUMEN_VEIL`) for tissue that stands IN the flowing blood
+ *  in front of the seat - the deposit's face, the hero cap, the clot - so
+ *  that metres of blood between the eye and the face read red (F-008,
+ *  F-011), even where the face hides the far haze. */
+export const BLOOD_VEIL_OFF = Object.freeze([0, 1, 0]);
+export const LUMEN_VEIL = Object.freeze([2, 7.5, 0.8]);
 
 /** Look-dev values per kind (hyp.; desktop captures, then the headset). */
 const LOOK = {
@@ -500,6 +521,7 @@ const LOOK = {
  * @param {object} [o.defines]  extra vertex options (TISSUE_GROW_MESH ...)
  * @param {boolean} [o.alphaToCoverage]  frayed edges (hero cap)
  * @param {string} [o.name]
+ * @param {number[]} [o.bloodVeil]  [start, end, amount] (LUMEN_VEIL)
  */
 export function createTissueMaterial(o) {
 	registerBioChunks();
@@ -514,7 +536,8 @@ export function createTissueMaterial(o) {
 	}
 	if (['lipid', 'mound', 'dark', 'foam'].includes(o.kind))
 		defines.TISSUE_TRIPLANAR = '';
-	if (o.kind === 'foam') defines.TISSUE_FOAM = '';
+	// lipid and foam: one program, the look by uFoamMix (0 lipid, 1 foam)
+	if (o.kind === 'foam' || o.kind === 'lipid') defines.TISSUE_FOAM = '';
 	if (o.kind === 'macrophage') {
 		defines.TISSUE_TRIPLANAR = '';
 		defines.TISSUE_MACRO = '';
@@ -549,7 +572,9 @@ export function createTissueMaterial(o) {
 			uGrow: { value: 1 },
 			uMorph: { value: new THREE.Vector2(0, 0) },
 			uClock: { value: 0 },
-			uFoamMix: { value: 0 },
+			uFoamMix: { value: o.kind === 'foam' ? 1 : 0 },
+			uBloodVeil: { value: new THREE.Vector3(...(o.bloodVeil || BLOOD_VEIL_OFF)) },
+			uBloodVeilColor: { value: linearColor(PALETTE.bloodHaze) },
 			// section: lining 1.5 cm, no cap, no core; nothing revealed
 			uLayers: { value: new THREE.Vector4(0.015, 0.015, 99, 0) },
 			uLook: { value: new THREE.Vector4(0, 0, 0, 0.6) },

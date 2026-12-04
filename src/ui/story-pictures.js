@@ -76,7 +76,7 @@ export const PLAQUE_STATES_S1 = Object.freeze([
 /** S2-07 "another path" at his age today: the direction is real, the size
  *  an illustration (FACTS F-097 label, S2-07.fig.1); its cap is drawn
  *  thicker but no thickness is printed (science review FM-12). */
-export const OTHER_PATH_STATE = Object.freeze({ age: 52, ri: 1.72, rl: 1.5, core: 0.08, capUm: 160, foam: 10, dots: false });
+export const OTHER_PATH_STATE = Object.freeze({ age: 52, ri: 1.72, rl: 1.5, core: 0.2, capUm: 160, foam: 10, dots: false });
 
 function centreOf(rect) {
 	return { cx: rect.x + rect.w / 2, cy: rect.y + rect.h / 2, s: Math.min(rect.w, rect.h) };
@@ -217,6 +217,25 @@ function drawSection(ctx, cx, cy, k, st, o = {}) {
 	}
 	// The channel (lumen).
 	disc(ctx, lc, cy, st.rl * k, C.bloodScarlet);
+	// Scene 3 (visuals review M-2 of the preview): the clot in the channel,
+	// `clot` 0..1 of its width from the torn side (pale platelet head on
+	// the deposit, dark red beyond); at 1 the channel is closed.
+	if (st.clot > 0) {
+		const c = Math.min(1, st.clot);
+		ctx.save();
+		ctx.beginPath();
+		ctx.arc(lc, cy, st.rl * k, 0, Math.PI * 2);
+		ctx.clip();
+		const x1 = lumenRight - c * 2 * st.rl * k;
+		ctx.fillStyle = C.thrombusDark;
+		ctx.fillRect(x1, cy - st.rl * k, lumenRight - x1 + 1, 2 * st.rl * k);
+		ctx.fillStyle = C.thrombusPale;
+		const head = Math.min(lumenRight - x1, st.rl * k * 0.35);
+		ctx.beginPath();
+		ctx.ellipse(lumenRight, cy, head, st.rl * k * 0.45, 0, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.restore();
+	}
 	// The outline of the wall at age 15 (dial has no backward step, UI-68).
 	if (o.ring) {
 		ctx.save();
@@ -240,7 +259,7 @@ function drawSection(ctx, cx, cy, k, st, o = {}) {
 		ctx.closePath();
 		ctx.fill();
 	}
-	return 2 * st.rl * k;
+	return 2 * st.rl * k * (1 - Math.min(1, st.clot || 0));
 }
 
 /** The channel bar under a map: the outline is the healthy width, the fill
@@ -268,7 +287,7 @@ export const MAP_EXTENT_MM = Object.freeze({ w: 5.9, h: 5.9 });
  */
 export function mapPicture({ state, pxPerMm, ring = true, seat = true, footPx = 0 }) {
 	return {
-		key: `map-${state.age}-${state.ri}-${state.rl}-${pxPerMm.toFixed(2)}-${ring ? 1 : 0}${seat ? 1 : 0}-${Math.round(footPx)}`,
+		key: `map-${state.age}-${state.ri}-${state.rl}-${state.clot || 0}-${pxPerMm.toFixed(2)}-${ring ? 1 : 0}${seat ? 1 : 0}-${Math.round(footPx)}`,
 		draw(ctx, rect, panel) {
 			const k = pxPerMm;
 			const lw = panel ? panel.degPx(0.15) : 3;
@@ -367,7 +386,8 @@ export function mechanismPicture({ pxPerUm, K, footPx = 0 }) {
 			const h = rect.h - footPx;
 			const liningY = rect.y + h * 0.42;
 			const cellT = 1.6 * k;
-			const pr = Math.max(2, 0.011 * K * k);
+			// The dots at the world's factor K (LDL 20.5 nm across, src/bio).
+			const pr = Math.max(2, 0.01025 * K * k);
 			// Blood above (plasma side), inner layer below.
 			ctx.fillStyle = C.bloodHaze;
 			ctx.fillRect(rect.x, rect.y, rect.w, liningY - rect.y);

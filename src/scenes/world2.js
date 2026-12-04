@@ -8,19 +8,17 @@
  * Parts:
  *   src/bio  createWall with the window cut-out, createWallWindow (the pit
  *            of S2-01, X-09), createLiftedBlock('window') (S2-05 / S2-06)
- *   src/sim  createScene2Flow: the flow population, the LDL beads, the
- *            age clock and the deposit relief (PLACEHOLDER mound
- *            `Artery_Deposit` and streak `Lesion_Streak` until src/bio
- *            draws the Scene 2 relief), the monocyte task of S2-04 with its
- *            own cell block (PLACEHOLDER box `Lesion_CellBlock` and droplets
- *            `Lesion_Droplet`)
+ *   src/sim  createScene2Flow (with src/bio's meshes and the world's
+ *            textures, `look`): the flow population, the LDL beads, the age
+ *            clock, the deposit relief (src/bio's slope from age 52; the
+ *            window cut shows the streak), the monocyte task of S2-04 with
+ *            its cell block (tilted 30 degrees, src/sim) and droplets
  *   src/core createAgeDial (the clock master: the sim's age follows the
  *            dial's run frame by frame, so a calm state freezes both)
  *
  * S2-04 roll: the flow is HIDDEN while the white cell rolls (S1 B.4; free
  * cells would cross the view at hundreds of m/s at real speed, F-149):
- * the sim's monocyte state hides it (decision noted for SCENES, which
- * shows the flow).
+ * the sim's monocyte state hides it (SCENES S2-04 Comfort, bio review B-3).
  */
 import * as THREE from 'three';
 
@@ -30,11 +28,9 @@ import { WALL_WINDOW_RECT, createDisorderedPavingTexture, createLiftedBlock, cre
 import { configureFlow, setDepositRelief } from '../sim/population.js';
 import { enterAudioScene, playCue, setInsideWall, startLapse } from '../audio/engine.js';
 import { mapPicture, mapScale } from '../ui/story-pictures.js';
-import { setGlassClosed, setHeartbeatRest } from '../core/session-state.js';
 import { startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
 import { AGE_MARKS } from '../sim/params.js';
-import { PALETTE } from '../bio/palette.js';
-import { calmStrip } from './strip-values.js';
+import { LDL } from '../bio/ldl.js';
 import { createCallout } from '../ui/callout.js';
 import { createPictureSlot } from './picture-slot.js';
 import { createPointScan } from './point-scan.js';
@@ -99,13 +95,11 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 	windowBlock.group.visible = false;
 	root.add(windowBlock.group);
 
-	const s2 = createScene2Flow({ tier });
+	// The sim's population with src/bio's meshes (deposit slope, cell block,
+	// droplets), sharing the world's tissue textures.
+	const s2 = createScene2Flow({ tier, look: { textures, paving, pavingDisordered } });
 	root.add(s2.group);
 	const mono = s2.monocyte;
-	// Until src/bio draws the Scene 2 relief, the sim's stand-in mound is
-	// drawn in the lining's milky white (the deposit grows UNDER an intact
-	// lining, F-070, F-037), not in its placeholder yellow.
-	if (s2.placeholders.deposit) s2.placeholders.deposit.material.color.set(PALETTE.wallMilk);
 	// The lifted cell block stands ABOVE the caption of the standard layout
 	// (its top 3.4 m ahead at about +17 degrees, its foot near the eye
 	// level), where the panels never cover it (UI-17 form (b)).
@@ -169,6 +163,7 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 	let scanMode = null; // 'cell' | 'droplet'
 	let dropletsWanted = 0;
 	let taken = 0;
+	let swallowWait = null;
 	const scan = createPointScan({
 		interactions,
 		id: 'scan2',
@@ -266,7 +261,13 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 	let finishResolve = null;
 	let showOn = false;
 
+	let lastN = -1;
+	let nListener = null;
 	const world2 = {
+		/** fn(N) when the thinning value of what is drawn changes. */
+		onNlabel(fn) {
+			nListener = fn;
+		},
 		root,
 		/** Cockpit objects of Scene 2 (the warm-up registry). */
 		deviceObjects: [dial.group, tracerBtn.mesh, mapSlotObj.mesh],
@@ -317,7 +318,9 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 			particlesOn = !!on;
 			s2.ldl.wall.visible = particlesOn && !calm;
 		},
-		particleK: () => Math.round(s2.labels.ldlDrawFactor),
+		/** The enlargement of the LDL dots as src/bio draws them (P-7: 2 cm
+		 *  for 20.5 nm at 20 000x = 49), for the strip and the S2-03 figure. */
+		particleK: () => LDL.factor,
 		liftBlock(kind, on) {
 			if (kind === 'window') {
 				if (blockOn === !!on) return Promise.resolve();
@@ -326,7 +329,17 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 					windowBlock.group.visible = blockOn;
 					s2.setFlowHidden(blockOn);
 					// The relief follows the age only under a fade (RC-11).
-					if (!blockOn) s2.commitRelief();
+					if (!blockOn) {
+						s2.commitRelief();
+						// From age 52 the deposit (src/bio's slope, lining intact
+						// over it) stands where the window was cut: the cut is
+						// closed under the same fade and its callout goes; the
+						// lifted block of S2-05 / S2-06 showed the inside.
+						if (s2.deposit && s2.deposit.group.visible) {
+							wallWindow.setOpen(false);
+							windowOpen = false;
+						}
+					}
 				});
 			}
 			if (cellBlock === !!on) return Promise.resolve();
@@ -348,6 +361,14 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 			scanMode = on ? 'cell' : null;
 			scan.arm(on ? 'cell' : null, on ? 1 : 0);
 		},
+		/** Resolves when `n` droplets are inside and the last engulfing has
+		 *  ended (the cell yellowed as far as it goes; preview review m-3). */
+		whenSwallowed(n) {
+			if (mono.state.swallowed >= n && mono.state.state !== 'ENGULFING') return Promise.resolve();
+			return new Promise((resolve) => {
+				swallowWait = { n, resolve };
+			});
+		},
 		armDroplets(n) {
 			dropletsWanted = n;
 			taken = 0;
@@ -363,7 +384,7 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 		},
 		showFollowers() {},
 		/** 0 («—») while no flowing cells are drawn (runs, blocks, roll). */
-		Nlabel: () => (s2.meshes[0] && s2.meshes[0].visible ? s2.labels.Nlabel : 0),
+		Nlabel: () => (s2.meshes[0] && s2.meshes[0].visible && !mono.state.flowHidden ? s2.labels.Nlabel : 0),
 		/** Where the scannable things are (the dev driver aims at them). */
 		scanPoints() {
 			const out = [];
@@ -377,6 +398,13 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 			if (!root.visible) return;
 			camera.getWorldPosition(head);
 			s2.update(delta, head);
+			// The thinning field follows what is drawn (preview review m-1):
+			// «1/N» while thinned red cells are drawn, «—» while none are.
+			const nNow = this.Nlabel();
+			if (nNow !== lastN) {
+				lastN = nNow;
+				if (nListener) nListener(nNow);
+			}
 			// The LDL beads (drawn K times too large, X-07) are in view only
 			// while their notes are on the strip (S2-03; review P-0).
 			if (!particlesOn) {
@@ -385,6 +413,11 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 			}
 			windowCallout.show(windowOpen && !blockOn && !cellBlock && !calm);
 			const st = mono.state.state;
+			if (swallowWait && mono.state.swallowed >= swallowWait.n && st !== 'ENGULFING') {
+				const w = swallowWait;
+				swallowWait = null;
+				w.resolve();
+			}
 			if (!stuckSent && st === 'ARRESTED') {
 				stuckSent = true;
 				stage.emit({ type: 'cell-stuck' });
@@ -424,15 +457,6 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 		ageDial,
 		mapSlot,
 		tracer: tracerBtn,
-		/** Calm pause 1 (C1-01): the glass closed and the monitor resting
-		 *  WITHOUT a calm state, so the lesson clock runs to "continue"
-		 *  (a calm mode would freeze the step's own 45 s). */
-		pause(on) {
-			setGlassClosed('calm-pause-1', !!on);
-			setHeartbeatRest('calm-pause-1', !!on);
-			// The strip says time is stopped (as in a calm state, bio M-6).
-			if (on && stage.stripContent) stage.setStrip(calmStrip(stage.stripContent));
-		},
 	};
 	return { world2, devices2, ageRuns: null };
 }

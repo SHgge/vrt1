@@ -15,7 +15,8 @@
  *          the lining, a ahead): ROLLING, ARRESTED, ENTERING
  *   block  the lifted cell block (form (b) of UI-17; placed by the lesson,
  *          front about 3 m from the eye): origin at the centre of its top
- *          (the lining), x along the stream, y up, z towards the student.
+ *          (the lining), x along the stream, y up, z towards the student;
+ *          the cut face at z = BLOCK_FACE_Z.
  *          MACROPHAGE, ENGULFING, STUCK; the droplets and the followers.
  */
 import { MAX_STEP_SECONDS, MONOCYTE, SCENE_M_PER_UM, STREAK } from './params.js';
@@ -48,22 +49,28 @@ const LABEL_OF = {
 const R_START = (MONOCYTE.diameterUm * SCENE_M_PER_UM) / 2; // 0.08 m
 const R_FOAM = (MONOCYTE.foamDiameterUm * SCENE_M_PER_UM) / 2; // 0.234 m
 const DROPLET_TOTAL = MONOCYTE.droplets.reduce((a, b) => a + b, 0); // 12
-/** Where the hero sits in the block, and where the droplets wait (block
- *  frame, m; authored). */
-const HERO_AT = [0, -0.35, 0];
+/** The block's cut face (src/bio createLiftedBlock 'cell': 0.8 m thick,
+ *  cut face at z = +0.4; lesion-meshes.js checks it). The cells and the
+ *  droplets of the block sit ON it, so the opaque block never hides them. */
+export const BLOCK_FACE_Z = 0.4;
+/** Where the hero sits on the face (x, y; z = the face, the drawing puts
+ *  each cell a third of its size in front of it), the followers' places
+ *  and where the droplets wait (block frame, m; authored). */
+const HERO_AT = [0, -0.45, BLOCK_FACE_Z];
 const FOLLOWER_AT = [
-	[-0.45, -0.3, 0.15],
-	[0.45, -0.32, -0.1],
-	[0.1, -0.55, 0.3],
+	[-0.5, -0.22, BLOCK_FACE_Z],
+	[0.52, -0.28, BLOCK_FACE_Z],
+	[0.32, -0.82, BLOCK_FACE_Z],
 ];
 
-/** Droplet places round the hero (block frame), deterministic. */
+/** Droplet places round the hero on the cut face (block frame; centre on
+ *  the face: half of each droplet shows), deterministic. */
 function dropletPlace(i, out, k) {
 	const t = i * 2.399963; // golden angle
 	const r = 0.42 + 0.08 * ((i * 7) % 3);
 	out[k] = HERO_AT[0] + r * Math.cos(t);
-	out[k + 1] = HERO_AT[1] + 0.12 * Math.sin(1.7 * t);
-	out[k + 2] = HERO_AT[2] + r * 0.6 * Math.sin(t);
+	out[k + 1] = HERO_AT[1] + r * 0.6 * Math.sin(t);
+	out[k + 2] = BLOCK_FACE_Z;
 }
 
 /**

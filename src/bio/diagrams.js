@@ -36,7 +36,8 @@
  *   vessel), the wavy elastic line, the plaque (cap ivory, the core in
  *   Core Paste), the channel (Blood Scarlet); the wall pushed OUTWARD
  *   while the channel keeps its size (F-085), the outlines of age 15 for
- *   comparison, and a small cyan frame where the wall window looks.
+ *   comparison, and a cyan locator (dot and arrowhead) where the wall
+ *   window looks.
  *   Colours are TINTS ("layers tinted", X-09); magnification is computed:
  *   `map.magnification` = widthM / field (X-10, UI-31 foot).
  *   setState({ burden, coreShare, capUm, age15, frame })  (S1 F.2)
@@ -184,7 +185,7 @@ uniform vec3 uDim;
 uniform vec4 uGeo;     // R (elastic sheet), r (lumen), lumen centre y, cap (all mm)
 uniform vec4 uCoreGeo; // core inner offset, core thickness, core half angle, unused
 uniform vec4 uRing15;  // R and r at age 15, lumen centre y at 15, show (0/1)
-uniform vec4 uFrame;   // x, y, half w, half h (mm); w <= 0 = none
+uniform vec4 uFrame;   // locator x, y (mm), arrow length (mm; <= 0 = none), unused
 varying vec2 vP;
 void main() {
 	vec2 p = vP / uScale; // millimetres
@@ -226,10 +227,15 @@ void main() {
 		col = mix( col, uDim, aa( abs( d - uRing15.x ) - 0.016 ) * dash );
 		col = mix( col, uDim, aa( abs( length( p - vec2( 0.0, uRing15.z ) ) - uRing15.y ) - 0.016 ) * dash );
 	}
-	// the cyan frame: what the wall window shows (at its own scale)
+	// the locator of the wall window (review m-6: a mark, not a box - the
+	// window's true extent, 0.075 x 0.125 mm, would be a speck): a dot on
+	// the lining and an arrowhead in the channel pointing at it
 	if ( uFrame.z > 0.0 ) {
-		vec2 f = abs( p - uFrame.xy ) - uFrame.zw;
-		col = mix( col, uCyan, aa( abs( max( f.x, f.y ) ) - 0.018 ) );
+		vec2 v = p - uFrame.xy;
+		float s = uFrame.z;
+		float tri = max( abs( v.x ) - ( v.y - 0.05 ) * 0.5, max( 0.05 - v.y, v.y - 0.05 - s ) );
+		col = mix( col, uCyan, aa( tri ) );
+		col = mix( col, uCyan, aa( length( v ) - 0.028 ) );
 	}
 	gl_FragColor = vec4( col, 1.0 );
 	#include <colorspace_fragment>
@@ -324,7 +330,7 @@ export function createSectionMap({ widthM = 0.56, fieldMM = 5.6 } = {}) {
 		mesh,
 		magnification,
 		/** S1 F.2 state: burden b, core share of the plaque area, cap in um;
-		 *  age15 = draw the age-15 outlines; frame = the window's cyan frame. */
+		 *  age15 = draw the age-15 outlines; frame = the wall window's cyan locator. */
 		setState({ burden = 0.12, coreShare = 0, capUm = 0, age15 = true, frame = true } = {}) {
 			const g = sectionGeometry(burden);
 			const yl = g.R - g.r - 0.05; // lumen touches the healthy side (intima 0.05 mm)
@@ -338,11 +344,11 @@ export function createSectionMap({ widthM = 0.56, fieldMM = 5.6 } = {}) {
 			const g15 = sectionGeometry(0.12);
 			u.uRing15.value.set(g15.R, g15.r, g15.R - g15.r - 0.05, age15 && burden > 0.12 ? 1 : 0);
 			// The window block shows 1.5 m of 20,000x depth = 0.075 mm, 2.5 m
-			// along = 0.125 mm: drawn at its true size on the map would be a
-			// speck; the frame is drawn at least 0.25 mm (a mark, X-10).
-			// just under the channel's lower edge, in the plaque
-			const fy = Math.max(0, yl) - g.r - 0.1;
-			u.uFrame.value.set(0, fy, frame ? 0.14 : 0, 0.14);
+			// along = 0.125 mm: a speck at the map's scale, so the map marks
+			// WHERE it looks (a locator on the lining at the channel's lower
+			// edge, arrowhead 0.22 mm in the channel), never its extent.
+			const fy = Math.max(0, yl) - g.r;
+			u.uFrame.value.set(0, fy, frame ? 0.22 : 0, 0);
 		},
 		stats: () => ({ triangles: 2, draws: 1, textures: 0, magnification }),
 	};

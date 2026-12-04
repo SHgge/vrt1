@@ -27,6 +27,7 @@ import { NEXT, caption, cardText, nextButton, pressThrough, showPage, termOf } f
 import { STRINGS, fill, groupDigits, lines } from '../lesson/strings.js';
 import { SYMBOLS, createPlateletBars, createScanPlate, createStreakScreen, createSymbolButton, createTimeDial } from './instruments.js';
 import { crossSectionPicture, nucleusPicture, shellPicture, stainPicture } from '../ui/pictures.js';
+import { getTapMode, onTapMode } from '../core/tap-tab.js';
 import { playCue, setDensityHold, setHeart, setTimeMode } from '../audio/engine.js';
 import { slowNote, stripContent } from './strip-values.js';
 import { K_DEFAULT } from '../sim/params.js';
@@ -92,7 +93,13 @@ export function createScene1(env) {
 	const tracerBtn = createSymbolButton({ name: 'Cockpit_TracerButton', symbol: SYMBOLS.tracer, interactions, onPress: press('tracer') });
 	// S1-07: a hold with no end of its own (the release ends it, UI-67).
 	let holdStart = -1;
-	let tapMode = false;
+	// "Tap instead of hold" is the session option (src/core/tap-tab.js; the
+	// tap tab, the menu, the preset `tap=1`): the lever follows it.
+	let tapMode = getTapMode();
+	onTapMode((on) => {
+		tapMode = on;
+		if (densityBtn && densityBtn.target && holdStart < 0) densityBtn.target.kind = on ? 'press' : 'hold';
+	});
 	const nowS = () => performance.now() / 1000;
 	const densityBtn = createSymbolButton({
 		name: 'Cockpit_DensityLever',
@@ -458,26 +465,18 @@ export function createScene1(env) {
 				const form = densityForm();
 				log.set('densityForm', form);
 				densityBtn.show(true);
-				tapMode = false;
-				densityBtn.target.kind = 'hold';
+				tapMode = getTapMode();
+				densityBtn.target.kind = tapMode ? 'press' : 'hold';
 				standingNote();
-				const tapButton = { id: 'tap', label: STRINGS['MENU.menu.16'] };
 				const cap1 = caption('S1-07.cap.1');
-				const offerTap = (level) => {
-					if (level === 2 && !tapMode) stage.show('caption', { ...cap1, button: tapButton, hint: STRINGS['S1-07.h1.1'] });
-				};
-				const pageHint = { line: STRINGS['S1-07.h1.1'], plate: densityBtn, onLevel: offerTap };
+				// Hint 2 offers the tap tab (its own place, UI J.12 ruling 2);
+				// the hint line names it (MENU.menu.16 until SCRIPT has a line).
+				stage.tapTab.show(true);
+				const pageHint = { line: STRINGS['S1-07.h1.1'], plate: densityBtn, tab: stage.tapTab, tabLine: STRINGS['MENU.menu.16'] };
 				showPage(ctx, stage, 'caption', cap1, { type: 'find', hint: pageHint });
 				try {
 					for (;;) {
-						const e = await ctx.wait((x) => x.type === 'hold-start' || (x.type === 'press' && x.id === 'tap'));
-						if (e.type === 'press') {
-							tapMode = true;
-							densityBtn.target.kind = 'press';
-							stage.show('caption', cap1);
-							ctx.again();
-							continue;
-						}
+						await ctx.wait((x) => x.type === 'hold-start');
 						densityOn(form);
 						const end = await ctx.wait((x) => x.type === 'hold-end');
 						densityOff();
@@ -488,7 +487,8 @@ export function createScene1(env) {
 				} finally {
 					densityOff();
 					densityBtn.show(false);
-					densityBtn.target.kind = 'hold';
+					stage.tapTab.show(false);
+					densityBtn.target.kind = tapMode ? 'press' : 'hold';
 				}
 				standingNote();
 				await pressThrough(ctx, stage, 'caption', caption('S1-07.cap.3'));
@@ -496,6 +496,7 @@ export function createScene1(env) {
 			async skip(ctx) {
 				// The still picture of true density with its two sentences.
 				densityBtn.show(false);
+				stage.tapTab.show(false);
 				const form = 'picture';
 				densityOn(form);
 				await pressThrough(ctx, stage, 'figure', densityFigure(lines('S1-07.cap.2'), [nextButton()]));

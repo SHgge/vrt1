@@ -54,7 +54,9 @@
  *     the wire), the double "hold complete" at a fork, at three ticks, at
  *     the open mesh tube. A wrong branch gets the ordinary press pulse
  *     (UI-82: no special buzz). Felt or not: DC-UI-09.
- *     "Tap instead of hold" (UI-67; menu and teacher preset):
+ *     "Tap instead of hold" (UI-67; menu, teacher preset and the tap
+ *     tab of J.12 ruling 2, src/core/tap-tab.js): the controls follow the
+ *     session option by themselves (`onTapMode`);
  *     `setTapMode(true)` makes every hold mode press-to-start,
  *     press-to-stop; a run also stops at its own end, after 5 s, and in
  *     every calm state or hidden session (UI-67: they end a hold as a
@@ -108,6 +110,7 @@ import * as THREE from 'three';
 import { SHELL_RADIUS, placeInSlotSide, spanMetres } from './layout.js';
 import { TARGET_STATE, createTargetPlate } from './target-plate.js';
 import { getSessionState, subscribeSessionState } from './session-state.js';
+import { getTapMode, onTapMode } from './tap-tab.js';
 import { createPressureGauge } from './gauge.js';
 import { createRunClock } from './run-clock.js';
 import { haptic } from './haptics.js';
@@ -299,7 +302,9 @@ export function createCatheterControls({
 		gaugeOption === true ? createPressureGauge({ side: -side, band: BALLOON.band }) : gaugeOption || null;
 
 	let mode = null;
-	let tapMode = false;
+	// The session option (src/core/tap-tab.js; the tab, the menu, the
+	// preset); `setTapMode` below still sets it for this control alone.
+	let tapMode = getTapMode();
 	let hinted = false;
 	/** Set by onHoldProgress in the interaction update of THIS frame. */
 	let heldThisFrame = false;
@@ -514,6 +519,17 @@ export function createCatheterControls({
 	};
 	interactions.registerTarget(target);
 
+	function applyTapMode(on) {
+		tapMode = !!on;
+		stopTap('tap-mode');
+		target.kind = isHoldMode(mode) && !tapMode ? 'hold' : 'press';
+		refresh();
+	}
+	// Follows the session option (J.12 ruling 2). No hold can run while it
+	// changes: the tab is a press of its own (UI-61, one at a time) and the
+	// menu is a calm state (which ends a hold).
+	onTapMode((on) => applyTapMode(on));
+
 	function stopTap(why) {
 		if (!tapRunning) return;
 		tapRunning = false;
@@ -685,10 +701,7 @@ export function createCatheterControls({
 			refresh();
 		},
 		setTapMode(on) {
-			tapMode = !!on;
-			stopTap('tap-mode');
-			target.kind = isHoldMode(mode) && !tapMode ? 'hold' : 'press';
-			refresh();
+			applyTapMode(on);
 		},
 		skip(step) {
 			if (step === 'wire') {

@@ -1,54 +1,52 @@
 /**
  * @file Drawn parts of Scenes 2-3 that the simulation moves (owner:
- * hemodynamics-sim-engineer; S1 G.3; PERF_BUDGET D.2, D.3).
+ * hemodynamics-sim-engineer; S1 G.3; PERF_BUDGET D.2, D.3, E.3).
  *
- * GPU, built once, no buffer written after the build:
- *   Lesion_LDL_Blood     enlarged LDL beads riding near-wall lanes (flow)
- *   Lesion_LDL_Wall      beads in the wall, sorted by entry age; count =
- *                        entered by the age clock; state from the age
- *   Clot_Platelets       activated platelets laid on the growing mound
- *   Clot_RedCells        trapped red cells
- *   Artery_Fibrin        fibrin segments (three-sided prisms), each grows
- *                        from its first end after its birth
- *   (count = number born at clot time T: PERF_BUDGET D.3 condition 2)
- * CPU heroes (matrices rewritten while they move; at most 6 + 5 + 12):
- *   Cell_Platelet_Captured / Cell_Platelet_Active / Clot_Tether
- *   Cell_White_Adherent (world) / Cell_White_Adherent_Block, Lesion_Droplet
- * PLACEHOLDERS (userData.placeholder = true; to be replaced by src/bio):
- *   Artery_Deposit, Lesion_Streak, Artery_TearPatch, Artery_CapFlap,
- *   Clot_Mass, Lesion_CellBlock, and the geometry and materials of
- *   Lesion_LDL_*, Artery_Fibrin, Clot_Tether, Lesion_Droplet and the
- *   spiky ball of Clot_Platelets / Cell_Platelet_Active.
+ * src/bio's meshes, moved by the sim (motion hook of bio/motion-hook.js):
+ *   Cell_LDL (Cell_LDL_Near / _Far / _Halo)  bio/ldl.js beads: blood beads
+ *                        on near-wall lanes (flow) and wall beads by entry
+ *                        age, in ONE set (two programs: bead, halo)
+ *   Artery_Deposit       bio/clot.js createDepositSlope from the sim's
+ *                        relief (plaque.js depositHeight at plateau T)
+ *   Cell_White_Adherent  bio/plaque.js macrophage hero in the world
+ *   Artery_CellBlock     bio/plaque.js lifted cell block; on its cut face
+ *                        Cell_Macrophage_Hero, Cell_Macrophage_Followers,
+ *                        Cell_Macrophage_Droplets (CPU, at most 1 + 4 + 12)
+ *   Geo of Cell_Platelet_Active: bio/clot.js createPlateletSpikeGeometry
+ * GPU, built once (clot schedule; count = born at clot time T, PERF_BUDGET
+ * D.3 condition 2): Clot_Platelets, Clot_RedCells, Artery_Fibrin.
+ * CPU heroes of the capture: Cell_Platelet_Captured / _Active, Clot_Tether.
+ * DEV-ONLY PLACEHOLDERS (userData.placeholder = true; the lesson draws
+ * bio's clot, world3.js, and leaves these out of its graph): Clot_Mass,
+ * Clot_Tether and the material of Artery_Fibrin.
  * Frame of every mesh: the flow group (seat frame, wall at y = 0 under E).
  */
 import * as THREE from 'three';
 
 import {
 	CAPTURE,
-	DEPOSIT,
 	FIBRIN_DRAWN_M,
-	LDL_DRAWN_M,
 	LDL_TIMING,
 	LUMEN_D,
 	LUMEN_R,
+	MONOCYTE,
+	SCENE_M_PER_UM,
 	STREAK,
 } from './params.js';
 import { FLOW_DIR, arteryToSeat } from './flow.js';
+import { LDL, createLdlBeads } from '../bio/ldl.js';
+import { createDepositSlope, createPlateletSpikeGeometry } from '../bio/clot.js';
+import { createLiftedBlock, createMacrophageHero } from '../bio/plaque.js';
+import { BLOCK_FACE_Z } from './monocyte.js';
+import { SIZES } from '../bio/palette.js';
+import { addBioVertexHook } from '../bio/motion-hook.js';
 import { depositHeight } from './plaque.js';
 import { flowUniforms } from './population.js';
 
 const PLACEHOLDER_COLOR = {
-	deposit: 0xe7cf8a,
-	streak: 0xf0c84a,
-	ldl: 0xf3d36a,
-	ldlChanged: 0xd9a21e,
-	tear: 0xe9df9a,
-	flap: 0xf2ece0,
 	clotPale: 0xe6e2da,
 	clotRed: 0x6e1410,
 	fibrin: 0xf1ebdc,
-	droplet: 0xf2c43c,
-	block: 0xe9dfd2,
 };
 
 function placeholder(mesh) {
@@ -95,101 +93,94 @@ export function surfaceFrame(s, a, T, matrix = new THREE.Matrix4()) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Placeholder surfaces                                                */
+/* Deposit relief (src/bio's slope, S1 F.2a form c)                    */
 /* ------------------------------------------------------------------ */
 
-/** The deposit relief as a strip of wall (placeholder for src/bio). */
-export function createDepositPlaceholder() {
-	const ns = 24;
-	const na = 64;
-	const s0 = -24;
-	const s1 = 24;
-	const a0 = DEPOSIT.margin - 0.3;
-	const a1 = 26;
-	const geo = new THREE.PlaneGeometry(1, 1, ns, na);
-	const mat = lambert('Placeholder_Deposit', PLACEHOLDER_COLOR.deposit, {
-		side: THREE.DoubleSide,
-	});
-	const mesh = placeholder(new THREE.Mesh(geo, mat));
-	mesh.name = 'Artery_Deposit';
-	const p = [0, 0, 0];
-	mesh.userData.setT = (T) => {
-		const pos = geo.attributes.position;
-		for (let j = 0; j <= na; j++)
-			for (let i = 0; i <= ns; i++) {
-				const s = s0 + ((s1 - s0) * i) / ns;
-				const a = a0 + ((a1 - a0) * j) / na;
-				seat(s, Math.max(0.004, depositHeight(s, a, T)), a, p);
-				pos.setXYZ(j * (ns + 1) + i, p[0], p[1], p[2]);
-			}
-		pos.needsUpdate = true;
-		geo.computeVertexNormals();
-		geo.computeBoundingSphere();
-		mesh.visible = T > 0;
-	};
-	mesh.userData.setT(0);
-	return mesh;
-}
-
-/** The streak footprint (placeholder): an elliptic patch on the wall that
- *  turns yellow with the streak share. */
-export function createStreakPlaceholder() {
-	const geo = new THREE.CircleGeometry(1, 40);
-	geo.rotateX(-Math.PI / 2);
-	const mat = lambert('Placeholder_Streak', PLACEHOLDER_COLOR.streak, {
-		transparent: true,
-		opacity: 0,
-		depthWrite: false,
-	});
-	const mesh = placeholder(new THREE.Mesh(geo, mat));
-	mesh.name = 'Lesion_Streak';
-	const p = [0, 0, 0];
-	seat(0, 0.03, STREAK.a, p);
-	mesh.position.set(p[0], p[1], p[2]);
-	mesh.rotation.x = STREAK.a / LUMEN_R;
-	mesh.scale.set(STREAK.halfS, 1, STREAK.halfA);
-	mesh.renderOrder = 60;
-	mesh.userData.setShare = (share) => {
-		mat.opacity = Math.min(0.85, 1.6 * share);
-		mesh.visible = share > 0.01;
-	};
-	mesh.userData.setShare(0);
-	return mesh;
-}
-
-/* ------------------------------------------------------------------ */
-/* LDL beads (S2-03)                                                   */
-/* ------------------------------------------------------------------ */
-
-const LDL_UNIFORMS = { ldlAge: { value: 15 } };
+/** Lift of the drawn relief over an UNCUT wall (Scene 2 keeps its wall:
+ *  the toe would fight the lining's baked relief for depth otherwise). */
+const RELIEF_LIFT = 0.01;
 
 /**
+ * The deposit relief of plateau T drawn by src/bio (plaque slope and the
+ * intact hero cap of clot.js createDepositSlope), built from the sim's
+ * relief function (one relief: the lanes ride the same surface). For the
+ * wall built WITH bio's DEPOSIT_CUTOUT pass lift = 0.
+ * @param {{ textures: object, paving: THREE.Texture, pavingDisordered: THREE.Texture }} look
+ * @param {number} T plateau (m)
+ * @param {number} [lift]
+ */
+export function createDepositRelief(look, T, lift = RELIEF_LIFT) {
+	const slope = createDepositSlope({
+		textures: look.textures,
+		paving: look.paving,
+		pavingDisordered: look.pavingDisordered,
+		heightAt: (s, a) => Math.max(lift, depositHeight(s, a, T)),
+	});
+	slope.setTearOpen(0);
+	slope.T = T;
+	slope.dispose = () => {
+		for (const m of [slope.slope, slope.heroCap]) {
+			m.geometry.dispose();
+			m.material.dispose();
+		}
+	};
+	return slope;
+}
+
+/* ------------------------------------------------------------------ */
+/* LDL beads (S2-03): src/bio's beads, moved here                      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * ONE set of src/bio beads (createLdlBeads) carries both kinds, so the two
+ * bead programs (bead, halo) are the only ones (PERF_BUDGET E.3):
+ *   near (halo, capacity 200)  blood beads 0..199
+ *   far  (capacity 1,300)      blood beads 200..499, then the wall beads
+ *                              sorted by entry age (count = entered)
+ * Per instance aLdlA / aLdlB:
+ *   blood  (y0, a, phase, -) / (0, -): on a near-wall lane, moved by flowG
+ *   wall   (s, a, depth, cluster) / (1, entry age): CROSSING -> HELD ->
+ *          CHANGED (tint, bioVar.z) -> CLUMPED from the age clock
+ * `blood.visible` / `wall.visible` are switches (uniform ldlShow), not
+ * Object3Ds; the drawn group is `group` (bio's `Cell_LDL`).
  * @param {ReturnType<import('./monocyte.js').buildLdlSchedule>} schedule
- * @param {{ seeThrough?: boolean }} [o] seeThrough: draw the wall beads over
- *   the wall (DEV ONLY stand-in for src/bio's wall window)
+ * @param {{ seeThrough?: boolean }} [o] seeThrough: draw the far beads over
+ *   the wall (DEV ONLY)
  */
 export function createLdlMeshes(schedule, o = {}) {
-	const r = LDL_DRAWN_M / 2;
-	const base = new THREE.OctahedronGeometry(r, 0);
-	// Blood beads: on lanes, moved by flowG like every free cell.
-	const gb = new THREE.InstancedBufferGeometry();
-	gb.index = base.index;
-	gb.setAttribute('position', base.attributes.position);
-	gb.setAttribute('normal', base.attributes.normal);
-	gb.setAttribute('ldlLane', new THREE.InstancedBufferAttribute(schedule.blood.lanes, 4));
-	gb.instanceCount = schedule.blood.count;
-	const mb = lambert('Placeholder_LDL_Blood', PLACEHOLDER_COLOR.ldl);
-	mb.onBeforeCompile = (shader) => {
-		shader.uniforms.flowG = flowUniforms.flowG;
-		shader.uniforms.flowDep = flowUniforms.flowDep;
-		shader.uniforms.flowDep2 = flowUniforms.flowDep2;
-		shader.vertexShader = shader.vertexShader
-			.replace(
-				'void main() {',
-				`uniform float flowG;
+	const nb = schedule.blood.count;
+	const nw = schedule.wall.count;
+	const cap = { near: LDL.nearCapacity, far: LDL.farCapacity };
+	const nearBlood = Math.min(nb, cap.near);
+	const farBlood = nb - nearBlood;
+	if (farBlood + nw > cap.far)
+		throw new Error(`createLdlMeshes: ${farBlood + nw} beads over bio's far capacity ${cap.far}`);
+	const clusterVecs = [];
+	for (let c = 0; c < STREAK.clusters; c++)
+		clusterVecs.push(new THREE.Vector2(schedule.clusters[2 * c], schedule.clusters[2 * c + 1]));
+	const uniforms = {
+		flowG: flowUniforms.flowG,
+		flowDep: flowUniforms.flowDep,
+		flowDep2: flowUniforms.flowDep2,
+		ldlAge: { value: 15 },
+		ldlShow: { value: new THREE.Vector2(1, 1) },
+		ldlClusters: { value: clusterVecs },
+	};
+	const R = LUMEN_R.toFixed(1);
+	const hook = (material) =>
+		addBioVertexHook(material, 'sim-ldl-1', {
+			uniforms,
+			pars: /* glsl */ `
+uniform float flowG;
 uniform vec4 flowDep;
-attribute vec4 ldlLane;
 uniform vec2 flowDep2;
+uniform float ldlAge;
+uniform vec2 ldlShow;
+uniform vec2 ldlClusters[ ${STREAK.clusters} ];
+attribute vec4 aLdlA;
+attribute vec2 aLdlB;
+float ldlS( float x ) { x = clamp( x, 0.0, 1.0 ); return x * x * ( 3.0 - 2.0 * x ); }
+// Twin of plaque.js depositHeight (population.js flowDeposit).
 float ldlDep( float s, float a ) {
 	float T = flowDep.x;
 	if ( T <= 0.0 ) return 0.0;
@@ -201,106 +192,122 @@ float ldlDep( float s, float a ) {
 	float k = flowDep2.y;
 	float h = max( k - abs( lin - T ), 0.0 ) / k;
 	return min( lin, T ) - h * h * k * 0.25;
-}
-void main() {`,
-			)
-			.replace(
-				'#include <begin_vertex>',
-				`#include <begin_vertex>
+}`,
+			main: /* glsl */ `
 	{
-		float y0 = ldlLane.x;
-		float a = ldlLane.y;
-		float s = -20.0 + mod( ldlLane.z + y0 * ( 1.0 - y0 / ${LUMEN_D.toFixed(1)} ) * flowG + 20.0, 40.0 );
-		float rr = ${LUMEN_R.toFixed(1)} - y0 - ldlDep( s, a );
-		float th = a / ${LUMEN_R.toFixed(1)};
-		transformed += vec3( ${FLOW_DIR.toFixed(1)} * s, ${LUMEN_R.toFixed(1)} - rr * cos( th ), -rr * sin( th ) );
+		vec3 ldlP;
+		float ldlOn;
+		float ldlChange = 0.0;
+		if ( aLdlB.x < 0.5 ) {
+			// Blood: a near-wall lane, the parabola's speed (S1 E.5).
+			float y0 = aLdlA.x;
+			float a = aLdlA.y;
+			float s = -20.0 + mod( aLdlA.z + y0 * ( 1.0 - y0 / ${LUMEN_D.toFixed(1)} ) * flowG + 20.0, 40.0 );
+			float rr = ${R} - y0 - ldlDep( s, a );
+			float th = a / ${R};
+			ldlP = vec3( ${FLOW_DIR.toFixed(1)} * s, ${R} - rr * cos( th ), -rr * sin( th ) );
+			ldlOn = ldlShow.x;
+		} else {
+			float t = ldlAge - aLdlB.y;
+			// CROSSING through a lining cell, then HELD under it (F-070, F-071).
+			float y = mix( 0.05, -aLdlA.z, ldlS( t / ${LDL_TIMING.cross.toFixed(2)} ) );
+			// CLUMPED (F-072): drawn together towards a cluster centre.
+			vec2 own = aLdlA.xy;
+			vec2 c = ldlClusters[ int( aLdlA.w ) ];
+			float v = ldlS( ( t - ${LDL_TIMING.clump.toFixed(2)} ) / ${LDL_TIMING.clumpTake.toFixed(2)} );
+			vec2 sa = mix( own, c + 0.18 * ( own - c ), v );
+			float rr = ${R} - y;
+			float th = sa.y / ${R};
+			ldlP = vec3( ${FLOW_DIR.toFixed(1)} * sa.x, ${R} - rr * cos( th ), -rr * sin( th ) );
+			// CHANGED (F-072; label "colour change is a symbol", X-16).
+			ldlChange = ldlS( ( t - ${LDL_TIMING.change.toFixed(2)} ) / 0.5 );
+			ldlOn = ldlShow.y * step( 0.0, t );
+		}
+		bioInstance = mat4( 1.0 );
+		bioInstance[ 3 ] = vec4( ldlP, 1.0 );
+		// Size 1e-4 hides a bead (and its halo: bio's step( 0.05, size )).
+		bioVar = vec4( mix( 1e-4, 1.0, ldlOn ), 1.0, ldlChange, bioVar.w );
 	}`,
-			);
+		});
+	const beads = createLdlBeads({ hookMaterial: hook });
+	const { near, far, halo } = beads;
+	// Per-instance data (built once; never written again).
+	const nearA = new Float32Array(4 * cap.near);
+	const nearB = new Float32Array(2 * cap.near);
+	const farA = new Float32Array(4 * cap.far);
+	const farB = new Float32Array(2 * cap.far);
+	const lanes = schedule.blood.lanes;
+	for (let i = 0; i < nb; i++) {
+		const inNear = i < nearBlood;
+		const A = inNear ? nearA : farA;
+		const k = inNear ? i : i - nearBlood;
+		for (let c = 0; c < 4; c++) A[4 * k + c] = lanes[4 * i + c];
+	}
+	const place = schedule.wall.place;
+	for (let i = 0; i < nw; i++) {
+		const k = farBlood + i;
+		for (let c = 0; c < 4; c++) farA[4 * k + c] = place[4 * i + c];
+		farB[2 * k] = 1;
+		farB[2 * k + 1] = schedule.wall.entry[i];
+	}
+	const nA = new THREE.InstancedBufferAttribute(nearA, 4);
+	const nB = new THREE.InstancedBufferAttribute(nearB, 2);
+	near.geometry.setAttribute('aLdlA', nA);
+	near.geometry.setAttribute('aLdlB', nB);
+	halo.geometry.setAttribute('aLdlA', nA);
+	halo.geometry.setAttribute('aLdlB', nB);
+	far.geometry.setAttribute('aLdlA', new THREE.InstancedBufferAttribute(farA, 4));
+	far.geometry.setAttribute('aLdlB', new THREE.InstancedBufferAttribute(farB, 2));
+	near.count = nearBlood;
+	far.count = farBlood;
+	if (o.seeThrough) {
+		far.material.depthTest = false;
+		far.renderOrder = 70;
+	}
+	const show = uniforms.ldlShow.value;
+	function sync() {
+		near.visible = show.x > 0.5 && nearBlood > 0;
+		far.visible = show.x > 0.5 || show.y > 0.5;
+	}
+	/** Switch objects in place of the two placeholder meshes. */
+	const blood = {
+		name: 'Lesion_LDL_Blood',
+		get visible() {
+			return show.x > 0.5;
+		},
+		set visible(on) {
+			show.x = on ? 1 : 0;
+			sync();
+		},
 	};
-	mb.customProgramCacheKey = () => 'ldl-blood-2';
-	const blood = placeholder(new THREE.Mesh(gb, mb));
-	blood.name = 'Lesion_LDL_Blood';
-	blood.frustumCulled = false;
-
-	// Wall beads: count = entered; position, tint from the age clock.
-	const gw = new THREE.InstancedBufferGeometry();
-	gw.index = base.index;
-	gw.setAttribute('position', base.attributes.position);
-	gw.setAttribute('normal', base.attributes.normal);
-	gw.setAttribute('ldlPlace', new THREE.InstancedBufferAttribute(schedule.wall.place, 4));
-	gw.setAttribute('ldlEntry', new THREE.InstancedBufferAttribute(schedule.wall.entry, 1));
-	gw.instanceCount = 0;
-	const clusterVecs = [];
-	for (let c = 0; c < STREAK.clusters; c++)
-		clusterVecs.push(new THREE.Vector2(schedule.clusters[2 * c], schedule.clusters[2 * c + 1]));
-	const mw = lambert('Placeholder_LDL_Wall', 0xffffff, {
-		depthTest: !o.seeThrough,
-	});
-	const cA = new THREE.Color(PLACEHOLDER_COLOR.ldl);
-	const cB = new THREE.Color(PLACEHOLDER_COLOR.ldlChanged);
-	mw.onBeforeCompile = (shader) => {
-		shader.uniforms.ldlAge = LDL_UNIFORMS.ldlAge;
-		shader.uniforms.ldlClusters = { value: clusterVecs };
-		shader.uniforms.ldlColA = { value: cA };
-		shader.uniforms.ldlColB = { value: cB };
-		shader.vertexShader = shader.vertexShader
-			.replace(
-				'void main() {',
-				`uniform float ldlAge;
-uniform vec2 ldlClusters[ ${STREAK.clusters} ];
-uniform vec3 ldlColA;
-uniform vec3 ldlColB;
-attribute vec4 ldlPlace;
-attribute float ldlEntry;
-varying vec3 vLdlColor;
-float ldlS( float x ) { x = clamp( x, 0.0, 1.0 ); return x * x * ( 3.0 - 2.0 * x ); }
-void main() {`,
-			)
-			.replace(
-				'#include <begin_vertex>',
-				`#include <begin_vertex>
-	{
-		float t = ldlAge - ldlEntry;
-		// CROSSING through a lining cell, then HELD under it (F-070, F-071).
-		float y = mix( 0.05, -ldlPlace.z, ldlS( t / ${LDL_TIMING.cross.toFixed(2)} ) );
-		// CLUMPED (F-072): drawn together towards a cluster centre.
-		vec2 own = ldlPlace.xy;
-		vec2 c = ldlClusters[ int( ldlPlace.w ) ];
-		float v = ldlS( ( t - ${LDL_TIMING.clump.toFixed(2)} ) / ${LDL_TIMING.clumpTake.toFixed(2)} );
-		vec2 sa = mix( own, c + 0.18 * ( own - c ), v );
-		float rr = ${LUMEN_R.toFixed(1)} - y;
-		float th = sa.y / ${LUMEN_R.toFixed(1)};
-		transformed += vec3( ${FLOW_DIR.toFixed(1)} * sa.x, ${LUMEN_R.toFixed(1)} - rr * cos( th ), -rr * sin( th ) );
-		// CHANGED (F-072; label "colour change is a symbol").
-		vLdlColor = mix( ldlColA, ldlColB, ldlS( ( t - ${LDL_TIMING.change.toFixed(2)} ) / 0.5 ) );
-	}`,
-			);
-		shader.fragmentShader = shader.fragmentShader
-			.replace('void main() {', 'varying vec3 vLdlColor;\nvoid main() {')
-			.replace(
-				'vec4 diffuseColor = vec4( diffuse, opacity );',
-				'vec4 diffuseColor = vec4( diffuse * vLdlColor, opacity );',
-			);
+	const wall = {
+		name: 'Lesion_LDL_Wall',
+		get visible() {
+			return show.y > 0.5;
+		},
+		set visible(on) {
+			show.y = on ? 1 : 0;
+			sync();
+		},
 	};
-	mw.customProgramCacheKey = () => `ldl-wall-${o.seeThrough ? 1 : 0}`;
-	const wall = placeholder(new THREE.Mesh(gw, mw));
-	wall.name = 'Lesion_LDL_Wall';
-	wall.frustumCulled = false;
-	if (o.seeThrough) wall.renderOrder = 70;
 	return {
+		group: beads.group,
+		near,
+		far,
+		halo,
 		blood,
 		wall,
 		/** Age clock in; count = entered (no buffer write). */
 		setAge(age) {
-			LDL_UNIFORMS.ldlAge.value = age;
-			gw.instanceCount = schedule.entered(age);
+			uniforms.ldlAge.value = age;
+			far.count = farBlood + schedule.entered(age);
 		},
+		stats: beads.stats,
 		dispose() {
-			base.dispose();
-			gb.dispose();
-			gw.dispose();
-			mb.dispose();
-			mw.dispose();
+			for (const m of [near, far, halo]) {
+				m.geometry.dispose();
+				m.material.dispose();
+			}
 		},
 	};
 }
@@ -309,34 +316,24 @@ void main() {`,
 /* Clot (S3-03 .. S3-05)                                               */
 /* ------------------------------------------------------------------ */
 
-/** Spiky ball of an activated platelet (placeholder for src/bio): an
- *  icosahedron with six of its faces raised to points; 2.4 um across. */
-export function createSpikyPlateletGeometry(diameter = CAPTURE.activeDiameterUm * 0.02) {
-	const ico = new THREE.IcosahedronGeometry(diameter / 2, 0);
-	const p = ico.attributes.position;
-	const out = [];
-	const v = new THREE.Vector3();
-	const a = new THREE.Vector3();
-	const b = new THREE.Vector3();
-	const c = new THREE.Vector3();
-	for (let f = 0; f < p.count / 3; f++) {
-		a.fromBufferAttribute(p, 3 * f);
-		b.fromBufferAttribute(p, 3 * f + 1);
-		c.fromBufferAttribute(p, 3 * f + 2);
-		if (f % 3 === 0) {
-			v.copy(a).add(b).add(c).multiplyScalar(1 / 3).setLength(diameter * 0.95);
-			for (const [m, n] of [
-				[a, b],
-				[b, c],
-				[c, a],
-			])
-				out.push(m.x, m.y, m.z, n.x, n.y, n.z, v.x, v.y, v.z);
-		} else out.push(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
+/** Ball of an activated platelet in bio's geometry: the volume of the
+ *  resting lens (review W-12), so 2.4 um across (CAPTURE.activeDiameterUm). */
+const BIO_BALL_D = 2 * Math.cbrt((SIZES.plateletWidth / 2) ** 2 * (SIZES.plateletThickness / 2));
+
+/**
+ * The activated platelet (spiky ball) of src/bio (clot.js
+ * createPlateletSpikeGeometry, fully activated: 80-sided ball, six spikes
+ * about as long as the ball is wide, art estimate X-12), scaled to
+ * `diameter` (ball, spikes excluded).
+ */
+export function createSpikyPlateletGeometry(diameter = CAPTURE.activeDiameterUm * SCENE_M_PER_UM) {
+	const g = createPlateletSpikeGeometry({ detail: 1, spikes: 6, fixed: 1 });
+	const k = diameter / BIO_BALL_D;
+	if (Math.abs(k - 1) > 1e-3) {
+		g.scale(k, k, k);
+		g.computeBoundingSphere();
 	}
-	const g = new THREE.BufferGeometry();
-	g.setAttribute('position', new THREE.Float32BufferAttribute(out, 3));
-	g.computeVertexNormals();
-	g.name = 'Geo_Platelet_Active_Placeholder';
+	g.name = 'Geo_Platelet_Active';
 	return g;
 }
 
@@ -494,47 +491,6 @@ export function createClotMeshes(schedule, frame, look) {
 	};
 }
 
-/** Tear patch and flap (placeholders for src/bio's ruptured patch). */
-export function createTearPlaceholder(frame, length = 1.6, width = 0.8) {
-	const group = new THREE.Group();
-	group.name = 'Artery_TearSite';
-	group.matrixAutoUpdate = false;
-	group.matrix.copy(frame);
-	const patchGeo = new THREE.CircleGeometry(1, 32);
-	patchGeo.rotateX(-Math.PI / 2);
-	const patch = placeholder(
-		new THREE.Mesh(patchGeo, lambert('Placeholder_TearPatch', PLACEHOLDER_COLOR.tear)),
-	);
-	patch.name = 'Artery_TearPatch';
-	patch.scale.set(length / 2, 1, width / 2);
-	patch.position.y = 0.01;
-	const flapGeo = new THREE.BoxGeometry(length, 0.08, width * 0.6);
-	flapGeo.translate(0, 0.04, width * 0.3);
-	const flapMat = lambert('Placeholder_CapFlap', PLACEHOLDER_COLOR.flap);
-	const flap = placeholder(new THREE.Mesh(flapGeo, flapMat));
-	flap.name = 'Artery_CapFlap';
-	// Hinged on the upslope edge of the patch.
-	flap.position.set(0, 0.02, -width / 2);
-	group.add(patch, flap);
-	return {
-		group,
-		/** cue 0..1 (outline pulse), tear 0..1 (opening). */
-		update(cue, tear) {
-			patch.visible = tear > 0.02;
-			patch.scale.set((length / 2) * Math.max(0.05, tear), 1, (width / 2) * Math.max(0.05, tear));
-			flap.rotation.x = -0.6 * tear;
-			flap.position.z = -width / 2 - 0.05 * tear;
-			flapMat.emissive.setRGB(0.25 * cue * (1 - tear), 0.22 * cue * (1 - tear), 0.1 * cue * (1 - tear));
-		},
-		dispose() {
-			patchGeo.dispose();
-			flapGeo.dispose();
-			flapMat.dispose();
-			patch.material.dispose();
-		},
-	};
-}
-
 /** Six capture heroes: lens and spiky meshes, tethers (CPU matrices). */
 export function createCaptureHeroes(look) {
 	const n = CAPTURE.count;
@@ -564,121 +520,156 @@ export function createCaptureHeroes(look) {
 }
 
 /* ------------------------------------------------------------------ */
-/* Monocyte (S2-04)                                                    */
+/* Monocyte (S2-04): src/bio's macrophage hero and cell block          */
 /* ------------------------------------------------------------------ */
 
-/** The hero in the world, the cell block with the hero, followers and
- *  droplets (block frame: a Group the lesson may move). */
+const R_MONO = (MONOCYTE.diameterUm * SCENE_M_PER_UM) / 2;
+const R_FOAM = (MONOCYTE.foamDiameterUm * SCENE_M_PER_UM) / 2;
+/** Swallow droplets: bio's size (7-8 cm, large enough to aim at; RU-11). */
+const DROPLET_D = 0.075;
+/** A cell on the cut face shows this share of its radius in front of it
+ *  (bio plaque.js places its foam cells so: "protruding a third"). */
+const BEHIND_FACE = 0.35;
+const IN_BLOCK = new Set(['MACROPHAGE', 'ENGULFING', 'STUCK_WAIT', 'STUCK']);
+
+/**
+ * The hero in the world, and the lifted cell block (src/bio
+ * createLiftedBlock 'cell', opaque) with the hero, the followers and the
+ * droplets ON ITS CUT FACE (block frame: a Group the lesson may move;
+ * monocyte.js BLOCK_FACE_Z = bio's cut face). One macrophage material for
+ * the hero in the world and in the block (never both shown), a second
+ * for the followers: both share ONE program (same key, same source); the
+ * droplets are bio's lipid droplets.
+ * @param {{ textures: object, paving: THREE.Texture,
+ *   pavingDisordered: THREE.Texture, ruffle?: THREE.Texture }} look
+ */
 export function createMonocyteMeshes(look) {
-	const world = new THREE.InstancedMesh(look.geometry.clone(), look.material, 1);
-	world.geometry.setAttribute('aBioVar', bioVarAttribute(1, 21));
-	world.name = 'Cell_White_Adherent';
-	world.frustumCulled = false;
-	world.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-	world.userData.cpuDriven = true;
+	const heroLook = createMacrophageHero({ textures: look.textures, ruffle: look.ruffle });
+	const followLook = createMacrophageHero({ textures: look.textures, ruffle: look.ruffle });
+	// Only the follower MATERIAL is used: one geometry for every cell.
+	followLook.mesh.geometry.dispose();
+	followLook.droplets.geometry.dispose();
+	followLook.droplets.material.dispose();
+	const geo = heroLook.mesh.geometry;
+	function cpuMesh(material, n, name) {
+		const im = new THREE.InstancedMesh(geo, material, n);
+		im.name = name;
+		im.frustumCulled = false;
+		im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+		im.userData.cpuDriven = true;
+		im.userData.exaggeration = 'art-estimate'; // foam-cell size, X-12
+		return im;
+	}
+	const world = cpuMesh(heroLook.material, 1, 'Cell_White_Adherent');
+	const hero = cpuMesh(heroLook.material, 1, 'Cell_Macrophage_Hero');
+	const followers = cpuMesh(followLook.material, 4, 'Cell_Macrophage_Followers');
+	followers.count = 0;
+	followLook.setState({ foam: 0, lobes: 0.6, squeeze: 0 });
+	const droplets = heroLook.droplets;
+	droplets.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+	droplets.userData.cpuDriven = true;
+	const block = createLiftedBlock({
+		kind: 'cell',
+		textures: look.textures,
+		paving: look.paving,
+		pavingDisordered: look.pavingDisordered,
+	});
+	if (Math.abs(block.dims.thick / 2 - BLOCK_FACE_Z) > 1e-6)
+		throw new Error('createMonocyteMeshes: bio cell block face moved; update monocyte.js BLOCK_FACE_Z');
 	const blockFrame = new THREE.Group();
 	blockFrame.name = 'Lesion_CellBlock_Frame';
 	// Default place: in the world window, front about 3 m from E (SCENES
-	// S2-04, ART_BIBLE A.4 form (b)); the lesson owns the final place.
-	blockFrame.position.set(0, 0.95, -3.4);
-	const boxGeo = new THREE.BoxGeometry(1.5, 1.0, 0.9);
-	boxGeo.translate(0, -0.5, 0);
-	const box = placeholder(
-		new THREE.Mesh(
-			boxGeo,
-			lambert('Placeholder_CellBlock', PLACEHOLDER_COLOR.block, {
-				transparent: true,
-				opacity: 0.35,
-				depthWrite: false,
-			}),
-		),
-	);
-	box.name = 'Lesion_CellBlock';
-	const cellsGeo = look.geometry.clone();
-	const bv = bioVarAttribute(5, 23);
-	bv.setUsage(THREE.DynamicDrawUsage);
-	cellsGeo.setAttribute('aBioVar', bv);
-	const cells = new THREE.InstancedMesh(cellsGeo, look.material, 5);
-	cells.name = 'Cell_White_Adherent_Block';
-	cells.frustumCulled = false;
-	cells.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-	cells.userData.cpuDriven = true;
-	const dGeo = new THREE.IcosahedronGeometry(0.09, 1);
-	const dMat = lambert('Placeholder_Droplet', PLACEHOLDER_COLOR.droplet);
-	const droplets = placeholder(new THREE.InstancedMesh(dGeo, dMat, 12));
-	droplets.name = 'Lesion_Droplet';
-	droplets.frustumCulled = false;
-	droplets.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-	droplets.userData.cpuDriven = true;
-	blockFrame.add(box, cells, droplets);
+	// S2-04, ART_BIBLE A.4 form (b)); the lesson owns the final place. The
+	// tilt is bio's suggested pose (lining and cut face both seen).
+	blockFrame.position.set(0, 1.45, -3.4);
+	blockFrame.rotation.x = block.group.userData.suggestedPose.rotationX;
+	blockFrame.add(block.group, hero, followers, droplets);
 	blockFrame.visible = false;
 	const m = new THREE.Matrix4();
 	const v = new THREE.Vector3();
 	const sv = new THREE.Vector3();
 	const qI = new THREE.Quaternion();
+	const qWall = new THREE.Quaternion();
+	const axisX = new THREE.Vector3(1, 0, 0);
 	const p = [0, 0, 0];
 	const dp = [0, 0, 0, 0];
-	const r0 = look.nominalRadius;
+	const look1 = { foam: 0, lobes: 0, squeeze: 0 }; // reused (no allocation)
+	/** Centre of a cell of radius r sitting on the cut face at (x, y). */
+	function onFace(x, y, r, scale) {
+		m.compose(v.set(x, y, BLOCK_FACE_Z - BEHIND_FACE * r), qI, sv.set(scale, scale, scale));
+		return m;
+	}
 	return {
 		world,
+		hero,
+		followers,
+		droplets,
+		block,
 		blockFrame,
-		meshes: [world, cells, droplets, box],
-		/** Writes the matrices from the task state (5 + 12 + 1 instances). */
+		meshes: [world, hero, followers, droplets, block.faces],
+		/** Writes the matrices from the task state (1 + 1 + 4 + 12). */
 		update(task) {
 			const st = task.state;
-			const inBlock = ['MACROPHAGE', 'ENGULFING', 'STUCK_WAIT', 'STUCK'].includes(st.state);
+			const inBlock = IN_BLOCK.has(st.state);
 			world.visible = !inBlock && st.state !== 'FLOWING' && st.state !== 'DONE';
 			blockFrame.visible = inBlock;
 			if (world.visible) {
+				// The round monocyte; flattened on arrest (bio's squeeze is the
+				// same thickness scale: 1 - 0.45 squeeze = flatten).
+				look1.foam = 0;
+				look1.lobes = 0;
+				look1.squeeze = (1 - st.flatten) / 0.45;
+				heroLook.setState(look1);
 				seat(st.s, Math.max(-0.3, st.y), st.a, p);
-				m.compose(v.set(p[0], p[1], p[2]), qI, sv.set(1, st.flatten, 1));
+				qWall.setFromAxisAngle(axisX, -st.a / LUMEN_R);
+				m.compose(v.set(p[0], p[1], p[2]), qWall, sv.set(1, 1, 1));
 				world.setMatrixAt(0, m);
 				world.instanceMatrix.needsUpdate = true;
-				world.geometry.attributes.aBioVar.array[0] = 8 / 8.3;
 			}
 			if (!inBlock) return;
-			const arr = bv.array;
-			m.makeTranslation(task.heroAt[0], task.heroAt[1], task.heroAt[2]);
-			cells.setMatrixAt(0, m);
-			arr[0] = st.radius / r0;
-			let n = 1;
+			// Hero: from monocyte to foam cell, one step per droplet (F-084).
+			const r = st.radius;
+			const foam = Math.max(0, Math.min(1, (r - R_MONO) / (R_FOAM - R_MONO)));
+			look1.foam = foam;
+			look1.lobes = 0.7 * (1 - 0.5 * foam);
+			look1.squeeze = 0;
+			heroLook.setState(look1);
+			hero.setMatrixAt(0, onFace(task.heroAt[0], task.heroAt[1], r, 1));
+			hero.instanceMatrix.needsUpdate = true;
+			let n = 0;
 			for (let i = 0; i < st.followers.length; i++) {
 				const f = st.followers[i];
 				if (f <= 0) continue;
 				const at = task.followerAt[i];
-				m.makeTranslation(at[0], at[1] * f + 0.3 * (1 - f), at[2]);
-				cells.setMatrixAt(n, m);
-				arr[4 * n] = 8 / 8.3;
-				n++;
+				// Arrives from below the face (the deeper wall) into place.
+				followers.setMatrixAt(n++, onFace(at[0], at[1] - 0.3 * (1 - f), R_MONO, 1));
 			}
 			if (st.division > 0) {
 				// One macrophage divides: a daughter beside the first follower.
 				const at = task.followerAt[0];
-				m.makeTranslation(at[0] - 0.2 * st.division, at[1] - 0.05, at[2] + 0.15 * st.division);
-				cells.setMatrixAt(n, m);
-				arr[4 * n] = (8 / 8.3) * (0.7 + 0.3 * st.division);
-				n++;
+				const k = 0.7 + 0.3 * st.division;
+				followers.setMatrixAt(n++, onFace(at[0], at[1] - 0.19 * st.division, R_MONO * k, k));
 			}
-			cells.count = n;
-			cells.instanceMatrix.needsUpdate = true;
-			bv.needsUpdate = true;
-			let k = 0;
+			followers.count = n;
+			followers.instanceMatrix.needsUpdate = true;
+			let c = 0;
 			for (let i = 0; i < task.dropletTotal; i++) {
 				task.dropletAt(i, dp);
 				if (dp[3] <= 0) continue;
-				m.compose(v.set(dp[0], dp[1], dp[2]), qI, sv.set(dp[3], dp[3], dp[3]));
-				droplets.setMatrixAt(k++, m);
+				m.compose(v.set(dp[0], dp[1], dp[2]), qI, sv.setScalar((DROPLET_D / 2) * dp[3]));
+				droplets.setMatrixAt(c++, m);
 			}
-			droplets.count = k;
+			droplets.count = c;
 			droplets.instanceMatrix.needsUpdate = true;
 		},
 		dispose() {
-			world.geometry.dispose();
-			cellsGeo.dispose();
-			dGeo.dispose();
-			dMat.dispose();
-			boxGeo.dispose();
-			box.material.dispose();
+			geo.dispose();
+			heroLook.material.dispose();
+			followLook.material.dispose();
+			droplets.geometry.dispose();
+			droplets.material.dispose();
+			block.faces.geometry.dispose();
+			block.material.dispose();
 		},
 	};
 }

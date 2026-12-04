@@ -59,7 +59,7 @@ The classic heart attack
 3. A blood protein turns into fine threads (fibrin) that weave a net; red cells are caught and the clot turns dark red and
    closes the artery. About a quarter of an hour in a laboratory model; hours to days in a patient. Never "60 seconds".
 4. The muscle behind the clot gets no oxygen. In animal experiments it could still recover during roughly the first 20
-   minutes; then cells die hour after hour. Nobody can feel when that clock started, so the call comes first.
+   minutes; then cells die hour after hour. Nobody knows how much time is left, so the call comes first.
 5. Treatment: the ambulance team; the artery is reopened with a catheter (usually through the wrist artery), a balloon and
    a stent. The stent opens this one place; the disease remains. Dead muscle is not rebuilt; scar closes the gap.
 6. Life message: pain or pressure in the chest, pain spreading to arm, shoulder, jaw or back, shortness of breath, cold

@@ -32,6 +32,7 @@ import { STRINGS, lines } from '../lesson/strings.js';
 import { barLabelQuad, createControlBar } from '../core/control-bar.js';
 import { createBarLabelDrawer, createCaption, createFigurePage, createFullPanel, createLabelStrip } from '../ui/layouts.js';
 import { createCardPanel, createListPanel, createQuestionPanel, createSystemPanel } from '../ui/read-layouts.js';
+import { createTapTab, getTapMode, setTapMode } from '../core/tap-tab.js';
 import { playCue, setReadingDuck } from '../audio/engine.js';
 import { calmStrip } from './strip-values.js';
 import { createMagDial } from '../core/dial.js';
@@ -76,6 +77,14 @@ export function createStage({ scene, interactions, cockpit }) {
 		scene,
 		name: 'UI_CalmPanel',
 		onPress: (id, controller) => {
+			// A calm pause of two pages (C2-01): its first "continue" turns
+			// the page inside the calm state (src/scenes/calm-pause.js).
+			if (id === 'pause-next') {
+				if (controller) haptic('press', controller);
+				playCue('SND-UI-PRESS');
+				emit({ type: 'press', id, panel: 'calm', action: true });
+				return;
+			}
 			if (id !== CALM_BUTTON.continue && id !== CALM_BUTTON.diagram) return;
 			if (controller) haptic('calm', controller);
 			// "continue" = leaveCalm; "as a diagram" (Scene 3) = leave into the
@@ -89,7 +98,10 @@ export function createStage({ scene, interactions, cockpit }) {
 		onPress: (id, controller) => {
 			if (controller) haptic('press', controller);
 			playCue('SND-UI-PRESS');
-			if (id === 'menu-continue') setMode('running', 'menu-continue');
+			// "Tap instead of hold" (UI-67): the one session option; the tap
+			// tab and the catheter controls follow it (UI J.12 ruling 2).
+			if (id === 'menu-tap') setTapMode(!getTapMode(), 'menu');
+			else if (id === 'menu-continue') setMode('running', 'menu-continue');
 			else if (id === 'menu-restart') {
 				setMode('running', 'menu-restart');
 				emit({ type: 'restart-scene', action: true });
@@ -136,6 +148,11 @@ export function createStage({ scene, interactions, cockpit }) {
 	monitor.group.visible = false;
 	cockpit.add(monitor.group);
 
+	// The tap tab (UI J.12 ruling 2): ONE, above the control slot; a hold
+	// step shows it (`stage.tapTab.show(true)`), its hint 2 offers it.
+	const tapTab = createTapTab({ interactions, side: 1 });
+	cockpit.add(tapTab.mesh);
+
 	let controlSide = 1;
 	let shown = null; // { kind, content }
 	let hint = null; // hint line text in force on the shown page
@@ -143,6 +160,7 @@ export function createStage({ scene, interactions, cockpit }) {
 	let calmSince = -1;
 	let calmLong = false;
 	let calmOverride = null;
+	let pausePage = null;
 	let stripContentNow = null;
 
 	// One upload per frame (see the file header).
@@ -219,6 +237,9 @@ export function createStage({ scene, interactions, cockpit }) {
 	const CALM_LABEL = { [CALM_BUTTON.continue]: 'NAV.btn.3', [CALM_BUTTON.diagram]: 'CALM.btn.1' };
 	function calmContent() {
 		const spec = getCalmPanelSpec();
+		// A calm pause (UI-25) shows its own page in the calm panel's place;
+		// its button appears when the pause's wait is over (calm-pause.js).
+		if (pausePage && getSessionState().mode === 'pause') return pausePage;
 		let body;
 		if (calmOverride) body = calmOverride.slice();
 		else if (spec.monitorLines) body = lines('CALM.pan.3');
@@ -247,7 +268,7 @@ export function createStage({ scene, interactions, cockpit }) {
 		if (s.mode === 'menu' || s.mode === 'teacher') {
 			commit(calmPanel, null);
 			const rows = [{ id: 'menu-continue', label: STRINGS['MENU.menu.1'] }];
-			if (s.mode === 'menu') rows.push({ id: 'menu-restart', label: STRINGS['MENU.menu.2'] });
+			if (s.mode === 'menu') rows.push({ id: 'menu-restart', label: STRINGS['MENU.menu.2'] }, { id: 'menu-tap', label: STRINGS['MENU.menu.16'] });
 			commit(menuPanel, { rows });
 			menuPanel.panel.disabled = true;
 			inertUntil = now() + INERT_BUTTONS_S;
@@ -280,6 +301,7 @@ export function createStage({ scene, interactions, cockpit }) {
 		bar,
 		magDial,
 		monitor,
+		tapTab,
 		scene,
 		interactions,
 		cockpit,
@@ -322,6 +344,16 @@ export function createStage({ scene, interactions, cockpit }) {
 		},
 		get shown() {
 			return shown;
+		},
+		/** The page of a calm pause (mode 'pause') in the calm panel's place,
+		 *  or null (src/scenes/calm-pause.js). */
+		setPausePage(content) {
+			pausePage = content;
+			if (getSessionState().mode === 'pause') {
+				commit(calmPanel, calmContent());
+				calmPanel.panel.disabled = true;
+				inertUntil = now() + INERT_BUTTONS_S;
+			}
 		},
 		/** The calm panel's lines in a step that replaces them (S0-03). */
 		setCalmLines(l) {
@@ -381,6 +413,7 @@ export function createStage({ scene, interactions, cockpit }) {
 			bar.update(t);
 			magDial.update(delta);
 			magDial.plate.setTime(t);
+			tapTab.tick(t);
 			// UI-24: the second line changes ONCE after 60 s (QA m-5: no
 			// per-frame content object).
 			if (calmSince >= 0 && !calmLong && !calmOverride && now() - calmSince >= CALM_LONG_S) {
@@ -419,6 +452,7 @@ export function createStage({ scene, interactions, cockpit }) {
 			return out;
 		},
 	};
+	stage.addSlotObject(tapTab, 'control');
 	return stage;
 }
 

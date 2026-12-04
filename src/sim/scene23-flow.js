@@ -22,13 +22,19 @@
  *
  * Both: setCalm(on), setFlowHidden(on) (lesson-forced hide: fades, block),
  * dispose(). Frame: the flow group of Scene 1 (seat frame, wall at y = 0
- * under E). The wall itself is src/bio's (createWall); the deposit relief,
- * streak, tear and clot mass here are PLACEHOLDERS (lesion-meshes.js)
- * until src/bio draws them; `placeholders: false` leaves them out.
+ * under E). The wall itself is src/bio's (createWall). Every drawn part is
+ * src/bio's (lesion-meshes.js): LDL beads, macrophage hero, cell block,
+ * droplets, the deposit slope (s2.deposit / s3.deposit; `placeholders:
+ * false` leaves the slope out, for a world that draws its own). Pass
+ * `look: { textures, paving, pavingDisordered }` (getTissueTextures(),
+ * the wall's paving, createDisorderedPavingTexture()) to share the world's
+ * textures; without it the flow makes its own (one 512 x 512 texture).
+ * Scene 3's clot instances still carry DEV placeholders (lesion-meshes.js).
  */
 import * as THREE from 'three';
 
 import {
+	AGE_MARKS,
 	CAPTURE,
 	CLOT_MOUND,
 	DEFAULT_SEED,
@@ -80,15 +86,15 @@ import {
 import {
 	createCaptureHeroes,
 	createClotMeshes,
-	createDepositPlaceholder,
+	createDepositRelief,
 	createLdlMeshes,
 	createMonocyteMeshes,
 	createSpikyPlateletGeometry,
-	createStreakPlaceholder,
-	createTearPlaceholder,
 	surfaceFrame,
 } from './lesion-meshes.js';
+import { getTissueTextures, releaseTissueTextures } from '../bio/tissue-textures.js';
 import { createCellMaterial } from '../bio/cell-material.js';
+import { createDisorderedPavingTexture } from '../bio/plaque.js';
 import { createRbcGeometry } from '../bio/rbc-geometry.js';
 
 function geometryFor(group) {
@@ -122,6 +128,17 @@ function buildFlow(options, ruffle, owned) {
 	return { population, meshes };
 }
 
+/** The textures of bio's tissue parts: the world's (options.look) or own. */
+function resolveLook(options, owned) {
+	const l = options.look;
+	if (l && l.textures && l.paving) return l;
+	const textures = getTissueTextures();
+	owned.push({ dispose: releaseTissueTextures });
+	const pavingDisordered = (l && l.pavingDisordered) || createDisorderedPavingTexture();
+	if (!(l && l.pavingDisordered)) owned.push(pavingDisordered);
+	return { textures, paving: pavingDisordered, pavingDisordered };
+}
+
 /** LDL drawing factor (F-071 label "drawn N times too large"), computed. */
 export function ldlDrawFactor(drawn = LDL_DRAWN_M) {
 	const trueM = ((LDL_TRUE_NM.min + LDL_TRUE_NM.max) / 2) * 1e-9 * MAGNIFICATION;
@@ -135,7 +152,8 @@ export function ldlDrawFactor(drawn = LDL_DRAWN_M) {
 /**
  * @param {{ tier?: string, seed?: number, hull?: boolean, K?: number,
  *   mark?: number, placeholders?: boolean, ldlSeeThrough?: boolean,
- *   uiKeepout?: boolean }} [options]
+ *   uiKeepout?: boolean, look?: { textures: object, paving: THREE.Texture,
+ *   pavingDisordered: THREE.Texture } }} [options]
  */
 export function createScene2Flow(options = {}) {
 	const owned = [];
@@ -163,36 +181,40 @@ export function createScene2Flow(options = {}) {
 		blood: LDL_COUNTS.blood,
 	});
 	const ldl = createLdlMeshes(ldlSchedule, { seeThrough: !!options.ldlSeeThrough });
-	group.add(ldl.blood, ldl.wall);
+	group.add(ldl.group);
 	owned.push(ldl);
 
+	const look = resolveLook(options, owned);
 	const monocyte = createMonocyteTask();
-	const leukoMat = createCellMaterial({ kind: 'leuko', lod: 'detailed', ruffle });
-	const leukoGeo = createLeukoGeometry('detailed');
-	const monocyteMeshes = createMonocyteMeshes({
-		geometry: leukoGeo,
-		material: leukoMat,
-		nominalRadius: (8.3 * 0.02) / 2,
-	});
+	const monocyteMeshes = createMonocyteMeshes(Object.assign({ ruffle }, look));
 	group.add(monocyteMeshes.world, monocyteMeshes.blockFrame);
-	owned.push(leukoMat, leukoGeo, monocyteMeshes);
+	owned.push(monocyteMeshes);
 
-	const placeholders = options.placeholders !== false;
+	// The deposit (src/bio's slope) exists only at the last mark in the
+	// lesson (plateau 0 before; S1 F.2a): built once for it, rebuilt only
+	// for another plateau (dev ages), under the fade of commitRelief.
+	const drawRelief = options.placeholders !== false;
 	let deposit = null;
-	let streak = null;
-	if (placeholders) {
-		deposit = createDepositPlaceholder();
-		streak = createStreakPlaceholder();
-		group.add(deposit, streak);
-		owned.push(deposit.geometry, deposit.material, streak.geometry, streak.material);
+	function setDeposit(T) {
+		if (!drawRelief) return;
+		if (T > 0 && (!deposit || Math.abs(deposit.T - T) > 1e-3)) {
+			if (deposit) {
+				deposit.group.removeFromParent();
+				deposit.dispose();
+			}
+			deposit = createDepositRelief(look, T);
+			group.add(deposit.group);
+		}
+		if (deposit) deposit.group.visible = T > 0;
 	}
+	setDeposit(plaqueAt(AGE_MARKS[AGE_MARKS.length - 1], null, {}).depositT);
 	let committedT = -1;
 	function commitRelief() {
 		const T = plaque.depositT;
 		setDepositRelief(T);
 		configureFlow({ shoulder: plaque.stationFactor });
 		clock.setShoulder(plaque.stationFactor);
-		if (deposit && T !== committedT) deposit.userData.setT(T);
+		if (T !== committedT) setDeposit(T);
 		committedT = T;
 	}
 	commitRelief();
@@ -224,13 +246,18 @@ export function createScene2Flow(options = {}) {
 		monocyte,
 		monocyteMeshes,
 		labels,
-		placeholders: { deposit, streak },
+		/** src/bio's deposit slope (null while the plateau is 0 or with
+		 *  placeholders: false). */
+		get deposit() {
+			return deposit;
+		},
+		/** No placeholder is drawn any more (kept for old callers). */
+		placeholders: { deposit: null, streak: null },
 		commitRelief,
 		update(delta, head) {
 			age.update(delta);
 			plaqueAt(age.state.age, null, plaque);
 			ldl.setAge(age.state.age);
-			if (streak) streak.userData.setShare(ldlSchedule.entered(age.state.age) / ldlSchedule.wall.count);
 			monocyte.update(delta);
 			monocyteMeshes.update(monocyte);
 			const hide = calm || forcedHidden || age.state.flowHidden || monocyte.state.flowHidden;
@@ -255,6 +282,7 @@ export function createScene2Flow(options = {}) {
 		dispose() {
 			group.removeFromParent();
 			setDepositRelief(0);
+			if (deposit) deposit.dispose();
 			for (const o of owned) o.dispose();
 		},
 	};
@@ -317,18 +345,16 @@ export function createScene3Flow(options = {}) {
 
 	// The tear site on the face of the deposit (form (c) of UI-17).
 	const frame = surfaceFrame(TEAR_SITE.s, TEAR_SITE.a, T);
-	const placeholders = options.placeholders !== false;
+	// The deposit slope with the tear (src/bio), unless the world draws its
+	// own (world3.js: placeholders: false). Over an uncut wall: lifted.
 	let deposit = null;
-	let tear = null;
-	if (placeholders) {
-		deposit = createDepositPlaceholder();
-		deposit.userData.setT(T);
-		tear = createTearPlaceholder(frame, TEAR_SITE.length, TEAR_SITE.width);
-		group.add(deposit, tear.group);
-		owned.push(deposit.geometry, deposit.material, tear);
+	if (options.placeholders !== false) {
+		deposit = createDepositRelief(resolveLook(options, owned), T);
+		group.add(deposit.group);
+		owned.push(deposit);
 	}
 
-	// Clot instances (src/bio cell materials; placeholder spiky geometry).
+	// Clot instances (src/bio cell materials and activated platelet).
 	const schedule = buildClotSchedule({ tier: population.table.tier, seed: population.seed });
 	const activeGeo = createSpikyPlateletGeometry();
 	const activeMat = createCellMaterial({ kind: 'platelet', lod: 'detailed' });
@@ -457,7 +483,9 @@ export function createScene3Flow(options = {}) {
 		/** Capture lanes (anchor x, a; current s; caught) for audits. */
 		captureLanes: lane,
 		captureAnchors: anchors,
-		placeholders: { deposit, tear },
+		/** src/bio's deposit slope (null with placeholders: false). */
+		deposit,
+		placeholders: { deposit: null, tear: null },
 		update(delta, head) {
 			stages.update(delta);
 			const st = stages.state;
@@ -468,7 +496,7 @@ export function createScene3Flow(options = {}) {
 			updateFlowUniforms(G, head || null);
 			updateHeroes(G);
 			clot.update(curves, CLOT_MOUND.along, CLOT_MOUND.out, CLOT_MOUND.across, CLOT_MOUND.redAlong);
-			if (tear) tear.update(st.cue, st.tear);
+			if (deposit) deposit.setTearOpen(st.tear);
 			labels.clockKey = st.labelKey;
 			return G;
 		},

@@ -317,6 +317,12 @@ const LOOK = {
 	},
 };
 
+/** LODs that may draw a cell within 1 m of the head (PB E.3 alpha-to-
+ *  coverage list): they always compile with BIO_NEAR_FADE. */
+const NEAR_LODS = ['full', 'detailed', 'shell'];
+/** uNearFade that never dissolves: smoothstep( -2, -1, d ) = 1 for d >= 0. */
+const NEAR_FADE_OFF = [-1, -2];
+
 /** Default depth reddening of the working view (start, end, amount). */
 const REDDEN_WORKING = [4, 16, 0.45];
 
@@ -340,10 +346,18 @@ export function createCellMaterial(options) {
 	if (kind === 'rbc') defines.BIO_RBC = '';
 	if (kind === 'rbc' && lod === 'low') defines.BIO_LOW_DISC = '';
 	if (kind === 'leuko') defines.BIO_LEUKO = '';
-	if (options.nearFade) defines.BIO_NEAR_FADE = '';
+	// Near LODs always carry the dissolve (define + alpha-to-coverage, both
+	// part of the program key); without `nearFade` its range is made inert
+	// by the uniform, so a hero or a CPU-moved copy shares the program of
+	// the fading population instead of adding one (PB E.3: one program per
+	// object type; T-006 program pass).
+	const nearProgram = !!options.nearFade || NEAR_LODS.includes(lod);
+	if (nearProgram) defines.BIO_NEAR_FADE = '';
 	if (options.trap) defines.BIO_TRAP = '';
 	defines.BIO_HAZE = '';
-	const fade = options.nearFadeRange || [1.0, 0.75];
+	const fade = options.nearFade
+		? options.nearFadeRange || [1.0, 0.75]
+		: NEAR_FADE_OFF;
 	const redden = options.redden || REDDEN_WORKING;
 	const uniforms = THREE.UniformsUtils.merge([
 		THREE.UniformsLib.fog,
@@ -381,7 +395,7 @@ export function createCellMaterial(options) {
 		dithering: false,
 		side: THREE.FrontSide,
 	});
-	material.alphaToCoverage = !!options.nearFade;
+	material.alphaToCoverage = nearProgram;
 	material.userData.bio = { kind, lod };
 	return material;
 }

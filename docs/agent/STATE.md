@@ -1,37 +1,33 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 11:27 +0800 | HEAD at update: 92e42d2 (+ this commit) | Branch: dev
+Updated: 2026-12-04 14:10 +0800 | HEAD at update: 29a28e1 (+ this commit) | Branch: dev
 
 ## Now
 
-Phase 2 slice LIVE on GitHub Pages: https://shgge.github.io/vrt1/ (owner merged PR #1 3b7bc7b; deploy run OK). Owner
-presents it TODAY 2026-12-04 16:00; owner's headset test of the live demo pending. GATE 2 still owed.
-Phase 3 STARTED in parallel before GATE 2 at the owner's request (D-013): docs/agent/tasks/T-006-phase3-scenes-2-5.md.
-T-005 (slice) is in review: left = text-fits on 3 SCRIPT lines + S1-05.fbr.1 term mark (biomedical, running), device
-checks. Closed: T-003, T-004.
-Delegated/background - Wave 3A RUNNING (all Opus), one owner per directory; if one died, relaunch it with T-006 step 1 +
-CONTINUE from disk:
-- sim 3A DONE dff04f2 (?dev=sim3).
-- bio Scenes 2-4 DONE 330b7f1 + 803b4ef (?dev=plaque-look). Wave 3A complete; all APIs in T-006-api-notes.md.
-- render warm registry DONE 80f12e3 (52 programs with preview vs 40 limit: placeholders + bake clones to cut);
-  visuals review DONE ace7a7c (PASS-WITH-FIXES; preview blockers B-1 + B-2 + M-1 FIXED 34bbe53; sim reads TEAR_PATCH /
-  depositHeight DONE 7c5c630; B-3 flow hidden in the roll + P-0 notes -> 3B lesson-designer; then sim must read bio TEAR_PATCH).
-- core 3A DONE 52247c9 (?dev=controls3).
-- RUNNING 3B: lesson-designer wires Scenes 2-3 as a PREVIEW behind ?preview=1 (src/scenes, src/ui, src/lesson,
-  src/index.js, scene-play.js), hand-back by about 13:00.
-- sound DONE aeadf82 (Scenes 2-5 cues; API in docs/agent/tasks/T-006-api-notes.md).
-- lesson-designer 3A DONE 43185f5 (strings, 118 pages, skeletons, preview flag); hooks per scene in T-006-api-notes.md.
-- biomedical DONE 1781cad (slice blockers closed, text-fits lines shortened, Phase 3 preflight review).
-PRIORITY (owner asked for more at 16:00): Scenes 2-3 first in every owner (sent 09:4x); a rough PREVIEW behind
-`?preview=1` may be offered at 14:00 if stable; the main route stays the published demo. Told the owner: 2-3 preview
-about 50-60 %, 4-5 about 20 %, full quality not today.
-Then Wave 3B: lesson-designer integrates Scene 2, 3, 4, 5 (worlds, lesson-app, index.js, dev=play), Wave 3C reviews.
+LIVE on GitHub Pages (owner merged PR #1, #2): https://shgge.github.io/vrt1/ = Scenes 0-1;
+https://shgge.github.io/vrt1/?preview=1 = Scenes 0-3 preview (ea6de01). Owner presents TODAY 2026-12-04 16:00; owner's
+headset test pending; GATE 2 owed. Phase 3 in parallel (D-013): docs/agent/tasks/T-006-phase3-scenes-2-5.md;
+Wave 3A DONE (all APIs: docs/agent/tasks/T-006-api-notes.md); 3B Scenes 2-3 preview DONE. Reviews: bio visuals ace7a7c
+(blockers fixed 34bbe53 / 7c5c630). T-005 in review (device checks). Closed: T-003, T-004.
+Preview open items: Scene 3 caption covers the clot (UI-17), 52 programs vs 40, calm pause 1 not a calm mode, P-4 tap
+button, nextLive / replay restart, S5-01.fbw.1 text-fits.
+Owner said "continue" (after the preview went live): NO new release before the 16:00 presentation unless the owner
+asks. RUNNING now (all Opus), one owner per directory; if one died, relaunch it with the same brief + CONTINUE:
+- Scenes 0-5 PREVIEW DONE 29a28e1: main dev=play ok:true; preview 0-5 dev=play ok:true (352 s, re-run on the commit);
+  audit.sh dev=play 17/17; PERF GREEN. Not released (owner asked about a release at 14:10). Open: S4-04 full page hides
+  the model, Scene 4 one exhibit at a time (owner / art decision), 46 programs vs 40, st1.txt / st2.txt agent scratch
+  in the repo root (not committed).
+- core J.12 DONE 30dbf11 (slope-stage caption, tap tab zone ST); edits owed by art / scenes in T-006-api-notes.md.
+- sim placeholder swap DONE 5fd65ae (programs 52 -> 47; world2 edits routed to the lesson-designer).
+- bio pass DONE becf809 (programs now 46 with Scenes 0-5 preview vs 40; ~19 left are stock cockpit / UI / core
+  materials - for render + core / ui owners; angiogram forks fixed; tear at a 3.8).
+- biomedical preview review DONE e66fc38 (nothing false; M-1 grey haze S2-07..09 -> artist, M-2 local clot vs
+  «Люмен бөглөрлөө» -> lesson-designer; presenter sentences given to the owner). Overflow lines shortened.
 
 ## Uncommitted work expected
 
-- Why uncommitted: the six Wave 3A agents are mid-edit in their own directories; each set is committed after its
-  hand-back + a worktree build of HEAD + that set (check.sh) + dev=play ok:true.
-- Snapshots: refs/wip/20261204-095435 (3A), refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
+- Why uncommitted: the five running agents are mid-edit; each set committed after its hand-back + a worktree build.
+- Snapshots: refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
 ## Next (ordered)
 

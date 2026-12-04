@@ -55,8 +55,9 @@ import { OTHER_PATH_STATE, PLAQUE_STATES_S1 } from '../ui/story-pictures.js';
 import { STRINGS, fill, lines } from '../lesson/strings.js';
 import { ageClock, slowNote, stripContent } from './strip-values.js';
 import { charsOf, hinter, withStubs } from './pages.js';
+import { playCue, setBed, startLapse } from '../audio/engine.js';
+import { createCalmPause } from './calm-pause.js';
 import { isDemo } from '../lesson/route.js';
-import { playCue } from '../audio/engine.js';
 
 const MAG = 20000;
 const PAUSE_S = 45;
@@ -110,6 +111,7 @@ const WORLD2_HOOKS = {
 	cellTarget: undefined,
 	armDroplets: undefined,
 	finishWhiteCell: () => Promise.resolve(),
+	whenSwallowed: () => Promise.resolve(),
 	showFollowers: undefined,
 	Nlabel: () => 520,
 };
@@ -125,14 +127,11 @@ const WORLD2_HOOKS = {
  *                setState(state), setOutlined(on), show(on)
  *   tracer       instruments.createSymbolButton (tracer symbol), emits
  *                'press' id 'tracer'
- *   pause        core session-state: enter(on) = setMode('pause' |
- *                'running'), the calm panel shows the lesson's lines
  */
 const DEVICE2_HOOKS = {
 	ageDial: undefined,
 	mapSlot: undefined,
 	tracer: undefined,
-	pause: undefined,
 };
 
 /**
@@ -252,25 +251,24 @@ export function createScene2(env) {
 
 	let p2 = null;
 
+	// C1-01: a proper calm state (mode 'pause'); the 45 s run on the
+	// pause's own clock (src/scenes/calm-pause.js). The pause length is a
+	// preset (60 / 45 / 0, F.2): "continue" appears after 45 s.
+	const calmP1 = createCalmPause({
+		stage,
+		log,
+		id: 'C1-01',
+		logKey: 'pause1',
+		pages: [(withContinue) => pause1Page(withContinue)],
+		seconds: () => (env.pauseSeconds !== undefined ? env.pauseSeconds : PAUSE_S),
+	});
 	const pause1 = {
 		id: 'C1-01',
 		tier: 'MAIN',
 		target: 60,
 		routes: ['main'],
-		async run(ctx) {
-			D.pause(true);
-			show(ctx, pause1Page(false), { type: 'watch' });
-			// The pause length is a preset (60 / 45 / 0, F.2); "continue"
-			// appears after 45 s with one soft note and a short pulse.
-			await ctx.sleep(env.pauseSeconds !== undefined ? env.pauseSeconds : PAUSE_S);
-			playCue('SND-UI-HINT1');
-			await through(ctx, pause1Page(true), 'continue');
-			D.pause(false);
-		},
-		async skip() {
-			D.pause(false);
-			log.set('pause1', 'pause_skipped');
-		},
+		run: (ctx) => calmP1.run(ctx),
+		skip: () => calmP1.skip(),
 	};
 
 	const steps = [
@@ -363,8 +361,8 @@ export function createScene2(env) {
 				// The roll at real speed with its two labels (X-15, F-062).
 				// B-3: the roll is seen with the flow HIDDEN (still haze, S1 B.4):
 				// NOTE.note.15 takes turns with NOTE.note.7.
-				strip([NOTE('NOTE.note.15'), NOTE('NOTE.note.7')], 'real');
 				W.startRoll();
+				strip([NOTE('NOTE.note.15'), NOTE('NOTE.note.7')], 'real');
 				show(ctx, cap('S2-04.cap.3', { wallWork: true }), { type: 'watch' });
 				await ctx.wait((e) => e.type === 'cell-stuck');
 				playCue('SND-S2-ADHERE');
@@ -390,6 +388,9 @@ export function createScene2(env) {
 				}
 				W.armDroplets(0);
 				if (!demo) await through(ctx, cap('S2-04.fbr.1'));
+				// S2-04.fbr.2 speaks of the cell full of droplets: its end
+				// state first (every droplet inside, the cell yellowed).
+				await W.whenSwallowed(n);
 				show(ctx, full('S2-04.fbr.2', [{ id: 'leave', label: STRINGS['S2-04.btn.2'] }]), { hint: { button: 'leave' } });
 				await ctx.waitPress('leave');
 				await lift('cell', false);
@@ -479,6 +480,7 @@ export function createScene2(env) {
 				// The second map redraws inside the panel over 5 s, in steps
 				// of one second (never a per-frame upload, UI-39).
 				ctx.page({ type: 'watch', chars: 0, hints: false });
+				startLapse('map', 5, { object: stage.handles.figure.mesh });
 				for (let t = 1; t <= 5; t++) {
 					stage.show('figure', pathsFigure(figPanel(), stateAt(4), t / 5, W.otherPath ? W.otherPath(switched) : OTHER_PATH_STATE).content);
 					await ctx.sleep(1);
@@ -554,6 +556,11 @@ export function createScene2(env) {
 
 	/** S2-06 pages: the map (channel narrower), the core, the cap inset. */
 	async function showNarrowing(ctx) {
+		// The bed narrows with the channel (SOUND_LIST S2-06: lumen 1-0.3,
+		// the area share of the channel at the station).
+		const st4 = stateAt(4);
+		const r0 = PLAQUE_STATES_S1[0].rl;
+		setBed({ lumen: Math.max(0.3, Math.min(1, (st4.rl / r0) ** 2)) }, 1.5);
 		await through(ctx, mapFigure(figPanel(), stateAt(4), lines('S2-06.pan.1')));
 		await through(ctx, full('S2-06.pan.2'));
 		await through(ctx, capInsetFigure(figPanel(), stateAt(4).capUm || PLAQUE_STATES_S1[4].capUm));
@@ -596,17 +603,21 @@ export function createScene2(env) {
 	}
 
 	stage.onCalm((calm) => W.setCalm(calm));
+	let active = false;
+	if (env.world2 && env.world2.onNlabel) env.world2.onNlabel(() => active && pushStrip());
 
 	const scene2 = {
 		id: 2,
 		budget: 360,
 		steps,
 		async enter() {
+			active = true;
 			W.show(true);
 			reset();
 			strip(restNotes(), 'slow');
 		},
 		async exit() {
+			active = false;
 			dial.show(false);
 			mapSlot.show(false);
 			stage.show(null);
@@ -617,7 +628,18 @@ export function createScene2(env) {
 		/** Hooks still stubbed (Wave 3B; the dev driver lists them). */
 		todo: () => ({ world2: [...W.todo], devices2: [...D.todo], ageDial: [...dial.todo], mapSlot: [...mapSlot.todo], tracer: [...tracer.todo] }),
 	};
-	const calmPause1 = { id: 'C1', budget: 60, steps: [pause1], async enter() {}, async exit() { stage.show(null); } };
+	const calmPause1 = {
+		id: 'C1',
+		budget: 60,
+		steps: [pause1],
+		async enter() {},
+		async exit() {
+			stage.show(null);
+		},
+		async restart() {
+			calmP1.reset();
+		},
+	};
 	return { scene2, calmPause1 };
 }
 

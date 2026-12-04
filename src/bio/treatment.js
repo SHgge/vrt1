@@ -341,7 +341,8 @@ uniform float uPathOpen[ 33 ];
 	uniform float uRingPitch;
 	uniform vec2 uStrut;
 #endif
-#ifdef TOOL_BALLOON
+#ifdef TOOL_PLAIN
+	uniform float uToolKind; // 0 wire, 1 guide tube, 2 balloon (one program)
 	uniform vec3 uBalloon; // centre x, half length, taper length
 	uniform vec2 uBalloonR; // folded, full radius
 #endif
@@ -364,7 +365,8 @@ void main() {
 	vec3 p = position;
 	vec3 n = normal;
 	vRim = 0.0;
-	#ifdef TOOL_WIRE
+	#ifdef TOOL_PLAIN
+	if ( uToolKind < 0.5 ) {
 		// The wire runs along the lumen centre; vertices beyond the tip
 		// gather at the tip; the last 12 cm are the soft coiled tip.
 		float x = min( p.x, uTip );
@@ -373,19 +375,18 @@ void main() {
 		vec2 ring = p.yz * ( 1.0 + coil ) * step( 0.0, toTip );
 		float bend = 0.035 * smoothstep( 0.12, 0.0, toTip ) * step( 0.0, toTip );
 		p = vec3( x, pathY( x ) + ring.x + bend, ring.y );
-	#endif
-	#ifdef TOOL_CATHETER
+	} else if ( uToolKind < 1.5 ) {
 		p.y += pathY( p.x );
-	#endif
-	#ifdef TOOL_BALLOON
+	} else {
 		// Lathe along +X (position.x in -1..1, angle in normal.yz): folded
 		// in three wings (a pleated fold) when empty, a cylinder with
 		// tapered ends when full (one uniform, D.13).
 		float ang = atan( normal.z, normal.y );
 		float folded = uBalloonR.x * ( 0.75 + 0.35 * abs( cos( 1.5 * ang ) ) );
 		float xx = p.x * ( uBalloon.y + uBalloon.z );
-		// opens middle first, like the stent's rings on it (D.13)
-		float infl = clamp( ( uInflate - 0.35 * min( 1.0, abs( xx ) / uBalloon.y ) ) / 0.65, 0.0, 1.0 );
+		// opens along its whole length within moments, the ends a little
+		// ahead (review m-4: never ring by ring from the middle)
+		float infl = clamp( ( uInflate - 0.1 * ( 1.0 - min( 1.0, abs( xx ) / uBalloon.y ) ) ) / 0.9, 0.0, 1.0 );
 		infl = uBalloon.y > 0.6 ? infl * infl * ( 3.0 - 2.0 * infl ) : uInflate;
 		float r = mix( folded, uBalloonR.y, infl );
 		float taper = 1.0 - smoothstep( uBalloon.y, uBalloon.y + uBalloon.z, abs( xx ) );
@@ -394,14 +395,16 @@ void main() {
 		p = vec3( cx, pathY( cx ) + cos( ang ) * r, sin( ang ) * r );
 		n = normalize( vec3( -0.6 * ( 1.0 - taper ) * sign( xx ), cos( ang ), sin( ang ) ) );
 		vRim = 1.0;
+	}
 	#endif
 	#ifdef TOOL_STENT
 		// One strut segment between two pattern points (u round, w along
-		// within the ring); its ring opens by its own share of uStentOpen,
-		// middle rings first (opened ring by ring, D.13).
+		// within the ring). A balloon-expandable stent opens along its whole
+		// length within seconds; the end rings lead a little (review m-4,
+		// F-123; was ring by ring from the middle).
 		float halfN = 0.5 * ( uStentRings - 1.0 );
 		float d = abs( aRing - halfN ) / max( halfN, 1.0 );
-		float e = clamp( ( uStentOpen - 0.35 * d ) / 0.65, 0.0, 1.0 );
+		float e = clamp( ( uStentOpen - 0.1 * ( 1.0 - d ) ) / 0.9, 0.0, 1.0 );
 		e = e * e * ( 3.0 - 2.0 * e );
 		float r = mix( uStentR.x, uStentR.y, e );
 		float arc = 6.2831853 * r / 16.0;
@@ -467,8 +470,18 @@ void main() {
 }
 `;
 
+/** Guide-tube tip upstream of the model's cut end (scene m; 30 mm). */
+const CATH_TIP_GAP = 3.0;
+
+const TOOL_KIND = { TOOL_WIRE: 0, TOOL_CATHETER: 1, TOOL_BALLOON: 2 };
+
+/** The satin tool material. Wire, guide tube and balloons are ONE program
+ *  (define TOOL_PLAIN, the shape by the uniform uToolKind); the stent's
+ *  instanced struts are the second (TOOL_STENT). PB E.3 "satin tools". */
 function toolMaterial(name, define, base, metal, gloss, shared) {
+	const plain = define in TOOL_KIND;
 	const uniforms = {
+		uToolKind: { value: plain ? TOOL_KIND[define] : 0 },
 		uBase: { value: litAlbedo(base) },
 		uMetal: { value: metal },
 		uGloss: { value: gloss },
@@ -493,7 +506,7 @@ function toolMaterial(name, define, base, metal, gloss, shared) {
 	};
 	const material = new THREE.ShaderMaterial({
 		name,
-		defines: { [define]: '' },
+		defines: { [plain ? 'TOOL_PLAIN' : define]: '' },
 		uniforms,
 		vertexShader: TOOL_VERTEX,
 		fragmentShader: TOOL_FRAGMENT,
@@ -599,26 +612,42 @@ function stentGeometry(rings = 15) {
 /* ------------------------------------------------------------------ */
 
 /**
- * The tree in picture units (-0.5..0.5, +y up), radius as a share of the
- * picture; `arc` is filled in below. Main wire path: catheter -> left main
- * -> LAD -> through the block. Fork 0 (left main): LAD (right) or
- * circumflex; fork 1 (on the LAD): the LAD goes on, or the diagonal.
- * Anatomy is a placeholder until FN-37 (core's fork ids are too).
+ * The tree in picture units (-0.5..0.5, +y up; 1 unit = fieldM = 16 cm),
+ * radius as a share of the picture; arcs are filled in below. A frontal
+ * view: the patient's left is the picture's right. The guide tube comes
+ * down to the root of the aorta, where the two coronary arteries leave
+ * (F-160, review M-2):
+ *   fork 0 (at the root): the LEFT opening (left main, correct) or the
+ *     RIGHT coronary artery (`rca`, its own opening; wrong: S4-03.fbw.1);
+ *   fork 1 (end of the left main, about 1 cm long): the front branch (LAD,
+ *     correct, the block) or the side branch (circumflex, `lcx`; wrong:
+ *     S4-03.fbw.2).
+ * The diagonals, septals, the marginal and the right coronary artery's
+ * branches are side twigs, never a choice. Anatomy: a placeholder after
+ * textbook pictures until FN-37 (NOTE.call.8 "simplified drawing").
  */
 const TREE = [
-	{ id: 'cath', pts: [[-0.56, 0.47], [-0.38, 0.38], [-0.27, 0.27], [-0.2, 0.2]], r: [0.011, 0.011], cath: true },
-	{ id: 'lm', from: 'cath', pts: [[-0.2, 0.2], [-0.13, 0.15], [-0.08, 0.12]], r: [0.013, 0.012] },
-	{ id: 'lad', from: 'lm', pts: [[-0.08, 0.12], [-0.02, 0.06], [0.04, -0.01], [0.09, -0.08]], r: [0.011, 0.009] },
-	{ id: 'lad2', from: 'lad', pts: [[0.09, -0.08], [0.13, -0.15], [0.17, -0.23], [0.21, -0.32], [0.25, -0.42]], r: [0.009, 0.005] },
-	{ id: 'lcx', from: 'lm', pts: [[-0.08, 0.12], [-0.13, 0.03], [-0.19, -0.08], [-0.24, -0.2], [-0.27, -0.33]], r: [0.01, 0.005] },
-	{ id: 'diag', from: 'lad', pts: [[0.09, -0.08], [0.18, -0.05], [0.28, -0.06], [0.37, -0.12]], r: [0.007, 0.004] },
-	{ id: 'om1', from: 'lcx', pts: [[-0.16, -0.02], [-0.07, -0.1], [-0.02, -0.2]], r: [0.006, 0.0035] },
-	{ id: 'sep1', from: 'lad', pts: [[0.0, 0.04], [0.04, 0.0], [0.07, -0.02]], r: [0.004, 0.0025] },
-	{ id: 'sep2', from: 'lad2', pts: [[0.15, -0.19], [0.1, -0.24], [0.07, -0.3]], r: [0.004, 0.0025] },
-	{ id: 'diag2', from: 'lad2', pts: [[0.19, -0.28], [0.29, -0.33], [0.36, -0.4]], r: [0.005, 0.003] },
+	{ id: 'cath', pts: [[-0.3, 0.5], [-0.16, 0.44], [-0.06, 0.36], [-0.01, 0.27]], r: [0.011, 0.011], cath: true },
+	{ id: 'lm', from: 'cath', pts: [[-0.005, 0.255], [0.03, 0.247], [0.062, 0.235]], r: [0.013, 0.012] },
+	{ id: 'lad', from: 'lm', pts: [[0.062, 0.235], [0.085, 0.16], [0.1, 0.08], [0.115, 0.0]], r: [0.011, 0.009] },
+	{ id: 'lad2', from: 'lad', pts: [[0.115, 0.0], [0.135, -0.09], [0.16, -0.18], [0.19, -0.27], [0.22, -0.36], [0.25, -0.42]], r: [0.009, 0.005] },
+	{ id: 'lcx', from: 'lm', pts: [[0.062, 0.235], [0.14, 0.24], [0.22, 0.21], [0.29, 0.15], [0.33, 0.07], [0.35, -0.02]], r: [0.01, 0.005] },
+	{ id: 'rca', from: 'cath', pts: [[-0.02, 0.25], [-0.07, 0.235], [-0.14, 0.2], [-0.21, 0.12], [-0.26, 0.02], [-0.28, -0.08], [-0.26, -0.19], [-0.2, -0.27], [-0.12, -0.32], [-0.04, -0.35]], r: [0.011, 0.005] },
+	{ id: 'pda', from: 'rca', pts: [[-0.06, -0.345], [0.0, -0.38], [0.07, -0.41], [0.13, -0.43]], r: [0.005, 0.0028] },
+	{ id: 'diag', from: 'lad', pts: [[0.115, 0.0], [0.2, -0.02], [0.28, -0.07], [0.35, -0.14]], r: [0.007, 0.004] },
+	{ id: 'om1', from: 'lcx', pts: [[0.27, 0.17], [0.27, 0.07], [0.25, -0.03]], r: [0.006, 0.0035] },
+	{ id: 'sep1', from: 'lad', pts: [[0.093, 0.12], [0.06, 0.06], [0.05, 0.0]], r: [0.004, 0.0025] },
+	{ id: 'sep2', from: 'lad2', pts: [[0.15, -0.14], [0.11, -0.2], [0.1, -0.26]], r: [0.004, 0.0025] },
+	{ id: 'diag2', from: 'lad2', pts: [[0.18, -0.24], [0.26, -0.29], [0.32, -0.35]], r: [0.005, 0.003] },
 ];
-/** The block (S4-01): on the LAD after the second fork. */
-const BLOCK = { seg: 'lad2', t: 0.28 };
+/** The block (S4-01): on the LAD just after the first diagonal (a stump). */
+const BLOCK = { seg: 'lad2', t: 0.16 };
+/** Share of the arc channel before the block (S4-06: the 80 mm beyond the
+ *  block fill in the last 0.4 of the run, about 0.6 s of 1.5 s). */
+const G_SPLIT = 0.6;
+/** Wire-path codes in the B channel: main path, wrong at fork 0 (right
+ *  coronary artery), wrong at fork 1 (circumflex). */
+const WIRE_CODE = { cath: 1, lm: 1, lad: 1, lad2: 1, rca: 0.6, lcx: 0.35 };
 
 function polyLength(pts) {
 	let L = 0;
@@ -646,10 +675,12 @@ function polyAt(seg, t) {
  * Rasterises the tree into one RGBA texture (1,024 x 1,024, 5.33 MiB with
  * mipmaps: ART D.13 "X-ray canvas"), drawn ONCE at boot:
  *   R  vessel coverage (contrast can fill it)
- *   G  arc along the tree from the catheter entry (0-1)
+ *   G  arc along the tree from the catheter entry, split at the block:
+ *      0-G_SPLIT before it (every branch but the LAD beyond the block),
+ *      above G_SPLIT beyond it
  *   B  wire path, a band 4 px wide: 1 main path (catheter, left main,
- *      LAD, through the block), 0.6 circumflex (wrong branch at fork 0),
- *      0.35 diagonal (wrong branch at fork 1); 0 elsewhere
+ *      LAD, through the block), 0.6 right coronary artery (wrong branch
+ *      at fork 0), 0.35 circumflex (wrong branch at fork 1); 0 elsewhere
  *   A  background grey (soft heart shadow, ribs, grain) with the guide
  *      catheter darker
  */
@@ -718,8 +749,29 @@ function buildAngioTexture(size = 1024) {
 			s.arc0 = parent.arc0 + best * parent.len;
 		}
 	}
-	const maxArc = Math.max(...TREE_ALL.map((s) => s.arc0 + s.len));
-	const wireId = { cath: 1, lm: 1, lad: 1, lad2: 1, lcx: 0.6, diag: 0.35 };
+	// Beyond the block: the LAD after it and every branch leaving the LAD
+	// after it. Everything else (the right coronary artery, the
+	// circumflex, the LAD before the block and its branches) fills in the
+	// blocked picture of S4-01. The arc channel G is split: [0, G_SPLIT]
+	// for the part before the block (by arc), (G_SPLIT, 1] beyond it, so
+	// one threshold (uLimit = arcs.block) stops the contrast at the block
+	// whatever the length of the other branches.
+	const blockArc = byId[BLOCK.seg].arc0 + BLOCK.t * byId[BLOCK.seg].len;
+	for (const s of TREE_ALL) {
+		let c = s;
+		while (c.from && c.from !== BLOCK.seg) c = byId[c.from];
+		s.beyond = s.id === BLOCK.seg ? 'split' : c.from === BLOCK.seg && c.arc0 > blockArc;
+	}
+	let maxNB = blockArc;
+	let maxB = blockArc + 1e-6;
+	for (const s of TREE_ALL) {
+		if (s.beyond === true || s.beyond === 'split') maxB = Math.max(maxB, s.arc0 + s.len);
+		if (s.beyond === false) maxNB = Math.max(maxNB, s.arc0 + s.len);
+	}
+	const gOf = (seg, arcAbs) => {
+		const beyond = seg.beyond === 'split' ? arcAbs > blockArc : seg.beyond;
+		return beyond ? G_SPLIT + 0.012 + (1 - G_SPLIT - 0.012) * ((arcAbs - blockArc) / (maxB - blockArc)) : G_SPLIT * Math.min(1, arcAbs / maxNB);
+	};
 	const R = new Float32Array(size * size);
 	const G = new Float32Array(size * size).fill(1);
 	const B = new Float32Array(size * size);
@@ -732,7 +784,7 @@ function buildAngioTexture(size = 1024) {
 		for (let x = 0; x < size; x++) {
 			const u = x / size - 0.5;
 			const v = 0.5 - y / size;
-			const heart = Math.exp(-(((u - 0.02) / 0.36) ** 2 + ((v + 0.06) / 0.3) ** 2) * 1.6);
+			const heart = Math.exp(-(((u - 0.04) / 0.38) ** 2 + ((v + 0.04) / 0.32) ** 2) * 1.6);
 			const rib = 0.03 * Math.max(0, Math.sin((v * 1.2 + u * 0.35) * 26));
 			A[y * size + x] = 0.66 - 0.12 * heart + rib + (random() - 0.5) * 0.035;
 		}
@@ -758,6 +810,7 @@ function buildAngioTexture(size = 1024) {
 			const dx = bx - ax;
 			const dy = by - ay;
 			const ll = dx * dx + dy * dy || 1;
+			const code = WIRE_CODE[s.id] || 0;
 			for (let y = minY; y <= maxY; y++)
 				for (let x = minX; x <= maxX; x++) {
 					const t = Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / ll));
@@ -765,14 +818,14 @@ function buildAngioTexture(size = 1024) {
 					const r = r0 + (r1 - r0) * t;
 					const cov = Math.max(0, Math.min(1, r - d + 0.5));
 					const k = y * size + x;
-					const arcHere = (arc + l * t) / maxArc;
+					const gHere = gOf(s, arc + l * t);
 					if (s.cath) {
 						if (cov > 0) A[k] = Math.min(A[k], 0.66 - 0.3 * cov * (d < r * 0.5 ? 0.6 : 1));
 					} else if (cov > R[k]) R[k] = cov;
-					if (cov > 0 && arcHere < G[k]) G[k] = arcHere;
+					if (cov > 0 && gHere < G[k]) G[k] = gHere;
 					// the wire: a band on the centre of its path holding the
 					// path code (survives the minification on the screen)
-					if (wireId[s.id] && d < 2.2 && wireId[s.id] >= B[k]) B[k] = wireId[s.id];
+					if (code && d < 2.2 && code >= B[k]) B[k] = code;
 				}
 			arc += l;
 		}
@@ -794,23 +847,30 @@ function buildAngioTexture(size = 1024) {
 	texture.flipY = false;
 	texture.needsUpdate = true;
 	texture.userData.bytes = Math.round(size * size * 4 * (4 / 3));
-	// Arcs the shader and the targets need.
-	const arcOf = (id, t) => (byId[id].arc0 + t * byId[id].len) / maxArc;
+	// Arcs (G values) the shader and the wire need.
+	const arcOf = (id, t) => gOf(byId[id], byId[id].arc0 + t * byId[id].len);
+	const lm = byId.lm;
 	return {
 		texture,
 		arcs: {
+			// fork 0 = the root of the aorta (both openings), fork 1 = the
+			// end of the left main
 			ostium: arcOf('lm', 0),
-			fork0: arcOf('lad', 0),
-			fork1: arcOf('lad2', 0),
-			block: arcOf(BLOCK.seg, BLOCK.t),
+			fork0: arcOf('lm', 0),
+			fork1: arcOf('lad', 0),
+			block: G_SPLIT + 0.004,
 			end: arcOf('lad2', 0.85),
-			lcxEnd: arcOf('lcx', 0.5),
-			diagEnd: arcOf('diag', 0.6),
+			rcaEnd: arcOf('rca', 0.45),
+			lcxEnd: arcOf('lcx', 0.55),
 		},
 		points: {
 			block: polyAt(byId[BLOCK.seg], BLOCK.t),
-			fork0: { lad: polyAt(byId.lad, 0.35), lcx: polyAt(byId.lcx, 0.4) },
-			fork1: { lad: polyAt(byId.lad2, 0.2), diag: polyAt(byId.diag, 0.7) },
+			fork0: { left: polyAt(lm, 0.6), right: polyAt(byId.rca, 0.25) },
+			fork1: { lad: polyAt(byId.lad, 0.5), lcx: polyAt(byId.lcx, 0.45) },
+		},
+		anatomy: {
+			leftMainCm: +(polyLength(lm.pts) * 16).toFixed(2),
+			ladCm: +((byId.lad.len + byId.lad2.len) * 16).toFixed(1),
 		},
 	};
 }
@@ -883,16 +943,24 @@ export function createAngioPicture({ widthM = 0.8, fieldM = 0.16 } = {}) {
 		const s = Math.max(0.1, 2 * 1.75 * Math.tan((1.6 * Math.PI) / 180));
 		return { id, x, y, w: s, h: s, ...extra };
 	};
+	// Target ids (core WIRE_FORKS ids in `choice`; the scene's wrong-branch
+	// line by `branch`: 'rca' -> S4-03.fbw.1, 'lcx' -> S4-03.fbw.2).
 	const targets = {
 		block: box(built.points.block, 'angio-block'),
 		forks: [
-			[box(built.points.fork0.lad, 'branch-lad', { correct: true }), box(built.points.fork0.lcx, 'branch-lcx', { correct: false })],
-			[box(built.points.fork1.lad, 'branch-lad2', { correct: true }), box(built.points.fork1.diag, 'branch-diag', { correct: false })],
+			[
+				box(built.points.fork0.left, 'branch-left', { correct: true, choice: 'left', branch: 'left' }),
+				box(built.points.fork0.right, 'branch-rca', { correct: false, choice: 'right', branch: 'rca' }),
+			],
+			[
+				box(built.points.fork1.lad, 'branch-lad', { correct: true, choice: 'front', branch: 'lad' }),
+				box(built.points.fork1.lcx, 'branch-lcx', { correct: false, choice: 'side', branch: 'lcx' }),
+			],
 		],
 	};
 	// No two targets offered together may overlap (each fork's pair).
 	targets.overlapFree = targets.forks.every(([a, b]) => Math.abs(a.x - b.x) >= (a.w + b.w) / 2 || Math.abs(a.y - b.y) >= (a.h + b.h) / 2);
-	return { mesh, material, arcs: built.arcs, targets, pmag, texture: built.texture, widthM, fieldM };
+	return { mesh, material, arcs: built.arcs, targets, pmag, texture: built.texture, widthM, fieldM, anatomy: built.anatomy };
 }
 
 /* ------------------------------------------------------------------ */
@@ -939,10 +1007,14 @@ export function createTreatmentWorld(options = {}) {
 	model.userData.magnification = MODEL.magnification;
 
 	const wireMat = toolMaterial('Bio_Tool_Wire', 'TOOL_WIRE', 0xaeb4b8, 0.85, 40, shared);
-	const wire = new THREE.Mesh(tubeGeometry(-MODEL.length / 2 - 0.58, MODEL.length / 2 + 0.1, MODEL.wireR, 8, 150), wireMat);
+	// The guide tube sits at the coronary opening, centimetres upstream of
+	// the deposit = metres at 100x (review m-5, F-126): its tip is 3 m (30
+	// mm) before the model, outside the model's frame, and only the wire
+	// comes in through the cut end.
+	const wire = new THREE.Mesh(tubeGeometry(-MODEL.length / 2 - CATH_TIP_GAP, MODEL.length / 2 + 0.1, MODEL.wireR, 8, 300), wireMat);
 	wire.name = 'Device_Wire';
 	const cathMat = toolMaterial('Bio_Tool_Catheter', 'TOOL_CATHETER', 0x6c7780, 0.15, 20, shared);
-	const catheter = new THREE.Mesh(tubeGeometry(-MODEL.length / 2 - 0.6, -MODEL.length / 2 - 0.02, MODEL.catheterR, 18, 6), cathMat);
+	const catheter = new THREE.Mesh(tubeGeometry(-MODEL.length / 2 - CATH_TIP_GAP - 1.5, -MODEL.length / 2 - CATH_TIP_GAP, MODEL.catheterR, 18, 6), cathMat);
 	catheter.name = 'Device_Catheter';
 	const balloonGeo = () => {
 		// lathe parameter: position.x in -1..1, the ring angle in normal.yz
@@ -1047,7 +1119,7 @@ export function createTreatmentWorld(options = {}) {
 			if (w.wrongBranch) {
 				values.wrongCode = w.fork === 0 ? 0.6 : 0.35;
 				const from = w.fork === 0 ? A.fork0 : A.fork1;
-				const to = w.fork === 0 ? A.lcxEnd : A.diagEnd;
+				const to = w.fork === 0 ? A.rcaEnd : A.lcxEnd;
 				values.wrongArc = from + (to - from) * (w.wrongDepth || 0);
 			} else values.wrongCode = 0;
 		}
@@ -1111,7 +1183,7 @@ export function createTreatmentWorld(options = {}) {
 				stentSegments: segs,
 				stent: segs * 8,
 				draws: 6,
-				programs: ['Bio_TreatmentModel', 'TOOL_WIRE', 'TOOL_CATHETER', 'TOOL_BALLOON', 'TOOL_STENT', 'Bio_AngioPicture'],
+				programs: ['Bio_TreatmentModel', 'TOOL_PLAIN (wire, guide tube, balloons)', 'TOOL_STENT', 'Bio_AngioPicture'],
 				angioTextureMiB: +(angio.texture.userData.bytes / 1048576).toFixed(2),
 				screenPmag: Math.round(angio.pmag * 10) / 10,
 			};

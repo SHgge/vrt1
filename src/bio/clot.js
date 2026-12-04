@@ -37,11 +37,11 @@ import {
 	depositSurface,
 	smooth01,
 } from './deposit-shape.js';
+import { LUMEN_VEIL, createTissueMaterial } from './tissue-material.js';
 import { SIZES } from './palette.js';
 import { addBioVertexHook } from './motion-hook.js';
 import { createCellMaterial } from './cell-material.js';
 import { createRbcGeometry } from './rbc-geometry.js';
-import { createTissueMaterial } from './tissue-material.js';
 import { fillBioVar } from './cells.js';
 import { seededRandom } from './noise.js';
 
@@ -49,7 +49,7 @@ import { seededRandom } from './noise.js';
  *  the middle ring's 0.4 m and the far ring's 0.8 m grids. */
 export const DEPOSIT_CUTOUT = Object.freeze({ x0: -21.6, x1: 21.6, s0: 2.4, s1: 24.8 });
 /** The hero cap's rectangle on the face (x along, a across, metres). */
-export const HERO_RECT = Object.freeze({ x0: -1.05, x1: 1.05, a0: 3.1, a1: 4.1 });
+export const HERO_RECT = Object.freeze({ x0: -1.05, x1: 1.05, a0: 3.3, a1: 4.3 }); // tear moved 0.2 m up (UI_RULES J.12)
 /** Cap thickness at the tear: about 0.5 m (F-087: 23 um; art guidance). */
 const FLAP_THICK = TEAR_FLOOR_DEPTH - 0.01;
 
@@ -161,6 +161,7 @@ export function createDepositSlope(o) {
 		pavingDisordered: o.pavingDisordered,
 		name: 'Bio_Tissue_section_slope',
 		doubleSide: true,
+		bloodVeil: LUMEN_VEIL,
 	});
 	// Lining over a plaque: disordered (D.5), yellow through the thin cap.
 	slopeMat.uniforms.uLook.value.set(0, 0, 0.85, 0.75);
@@ -180,6 +181,7 @@ export function createDepositSlope(o) {
 		defines: { TISSUE_MORPH2: '' },
 		alphaToCoverage: true,
 		doubleSide: true,
+		bloodVeil: LUMEN_VEIL,
 	});
 	heroMat.uniforms.uLook.value.set(0, 0, 0.85, 0.75);
 	// Walls of the tear are all cap (0.5 m); the core lies under them.
@@ -373,7 +375,7 @@ const SPIKE_LEN = 2 * BALL_R * 0.9;
 /**
  * Platelet geometry with spikes that exist from the start (D.2 item 2):
  * attributes aDir (unit direction), aSpike (1 at a spike tip). The hook
- * of `activationHook` moves lens -> ball and pushes the spikes out by the
+ * of `plateletClotHook` moves lens -> ball and pushes the spikes out by the
  * per-instance aActivate. `fixed` = 1 bakes the fully activated shape
  * (the mound-surface platelets: 20-sided ball, 4 spikes, 32 triangles).
  */
@@ -445,13 +447,22 @@ export function createPlateletSpikeGeometry({ detail = 1, spikes = 6, fixed = nu
 	return g;
 }
 
-/** The lens -> spiky-ball hook (per-instance aActivate, 0-1). */
-function activationHook(material) {
-	return addBioVertexHook(material, 'bio-activate', {
+/**
+ * The ONE platelet hook of the clot (activated platelets on the mound AND
+ * the six captured heroes share its program; T-006 program pass):
+ *   lens -> spiky ball by the per-instance aActivate (0-1), and
+ *   growth in over aBirth.y minutes from aBirth.x on the shared clock.
+ * The mound's platelets carry aActivate = 1; the heroes carry
+ * aBirth = (-1e9, 1) (always born).
+ */
+function plateletClotHook(material, clock) {
+	return addBioVertexHook(material, 'bio-platelet-clot', {
 		pars: /* glsl */ `
 attribute vec3 aDir;
 attribute float aSpike;
-attribute float aActivate;`,
+attribute float aActivate;
+attribute vec2 aBirth;
+uniform float uClock;`,
 		main: /* glsl */ `
 	{
 		float w = clamp( aActivate, 0.0, 1.0 );
@@ -460,7 +471,10 @@ attribute float aActivate;`,
 		bioPos = mix( lensP, aDir * rr, w );
 		vec3 lensN = normalize( aDir / vec3( ${(LENS_A * LENS_A).toExponential(4)}, ${(LENS_B * LENS_B).toExponential(4)}, ${(LENS_A * LENS_A).toExponential(4)} ) );
 		bioNormal = normalize( mix( lensN, aDir, w ) );
+		float born = clamp( ( uClock - aBirth.x ) / max( aBirth.y, 1e-3 ), 0.0, 1.0 );
+		bioPos *= born * born * ( 3.0 - 2.0 * born );
 	}`,
+		uniforms: { uClock: clock },
 	});
 }
 
@@ -500,7 +514,7 @@ function lumpAt(phi, u, seed) {
  * vertex rises (0-1 of uGrow). Returns arrays to merge.
  */
 function buildMass(heightAt, spec, out) {
-	const { cx, ca, rx, ra, h, seed, rings = 14, segs = 40, order, taper = 0, side = 0 } = spec;
+	const { cx, ca, rx, ra, h, seed, rings = 14, segs = 40, order, taper = 0, side = 0, dome = 0.75 } = spec;
 	const base0 = out.pos.length / 3;
 	const fulls = [];
 	for (let r = 0; r <= rings; r++) {
@@ -513,7 +527,7 @@ function buildMass(heightAt, spec, out) {
 			const x = cx + rx * u * Math.cos(phi) * edge;
 			const a = ca + ra * u * Math.sin(phi) * edge * narrow;
 			depositSurface(x, a, tmpP, tmpN, heightAt);
-			const hh = h * Math.pow(Math.max(0, 1 - u * u), 0.75) * (1 + 0.16 * lumpAt(phi, u, seed)) + 0.012;
+			const hh = h * Math.pow(Math.max(0, 1 - u * u), dome) * (1 + 0.16 * lumpAt(phi, u, seed)) + 0.012;
 			const full = [tmpP[0] + tmpN[0] * hh, tmpP[1] + tmpN[1] * hh, tmpP[2] + tmpN[2] * hh];
 			out.pos.push(...full);
 			out.base.push(tmpP[0] + tmpN[0] * 0.012, tmpP[1] + tmpN[1] * 0.012, tmpP[2] + tmpN[2] * 0.012);
@@ -605,7 +619,7 @@ export function createClot(o) {
 		cx: tear.x, ca: tear.a, rx: 0.85, ra: 0.62, h: 0.42, seed: 1.3,
 		order: (_x, _a, u) => 0.65 * u,
 	}, moundOut);
-	const moundMat = createTissueMaterial({ kind: 'mound', textures: o.textures, defines: { TISSUE_GROW_MESH: '' }, doubleSide: true });
+	const moundMat = createTissueMaterial({ kind: 'mound', textures: o.textures, defines: { TISSUE_GROW_MESH: '' }, doubleSide: true, bloodVeil: LUMEN_VEIL });
 	const mound = new THREE.Mesh(massGeometry(moundOut), moundMat);
 	mound.name = 'Clot_Mound';
 	mound.renderOrder = 40;
@@ -617,11 +631,13 @@ export function createClot(o) {
 	for (const side of [1, -1])
 		darkPts.push(
 			...buildMass(heightAt, {
-				cx: tear.x + side * 1.15, ca: tear.a - 0.04, rx: side > 0 ? 1.25 : 1.0, ra: 0.5, h: 0.3, seed: side > 0 ? 2.1 : 4.7, taper: 0.55, side,
+				// domed red masses rising off the face, not flat sheets
+				// (review m-7 / m-9; the channel itself is taught on the map)
+				cx: tear.x + side * 1.15, ca: tear.a - 0.04, rx: side > 0 ? 1.25 : 1.0, ra: 0.55, h: side > 0 ? 0.55 : 0.45, seed: side > 0 ? 2.1 : 4.7, taper: 0.45, side, dome: 0.5,
 				order: (x) => 0.75 * Math.min(1, Math.max(0, (Math.abs(x - tear.x) - 0.55) / 1.5)),
 			}, darkOut).map((p) => ({ ...p, side })),
 		);
-	const darkMat = createTissueMaterial({ kind: 'dark', textures: o.textures, defines: { TISSUE_GROW_MESH: '' }, doubleSide: true });
+	const darkMat = createTissueMaterial({ kind: 'dark', textures: o.textures, defines: { TISSUE_GROW_MESH: '' }, doubleSide: true, bloodVeil: LUMEN_VEIL });
 	const dark = new THREE.Mesh(massGeometry(darkOut), darkMat);
 	dark.name = 'Clot_DarkMass';
 	dark.renderOrder = 41;
@@ -630,7 +646,7 @@ export function createClot(o) {
 
 	// Activated platelets on the mound surface (D.2 item 5, D.11 b).
 	const activeGeo = createPlateletSpikeGeometry({ detail: 0, spikes: 4, fixed: 1 });
-	const activeMat = birthHook(createCellMaterial({ kind: 'platelet', lod: 'active' }), clock, false);
+	const activeMat = plateletClotHook(createCellMaterial({ kind: 'platelet', lod: 'active' }), clock);
 	activeMat.side = THREE.DoubleSide;
 	const activeRows = [];
 	for (let i = 0; i < tier.active; i++) {
@@ -646,6 +662,7 @@ export function createClot(o) {
 		});
 	}
 	const active = birthSorted(activeGeo, activeMat, activeRows, 'Cell_Platelet_Active', 0.25, random, 'platelet');
+	activeGeo.setAttribute('aActivate', new THREE.InstancedBufferAttribute(new Float32Array(active.instanceMatrix.count).fill(1), 1));
 	active.userData.exaggeration = 'art-estimate'; // spike number and length, X-12
 
 	// Fibrin net (D.11 c; F-106, F-109): long, nearly straight threads
@@ -667,7 +684,13 @@ export function createClot(o) {
 		}
 		return best;
 	};
-	const SEGS = 4;
+	// Review m-2 / m-9: threads DRAPED through the masses, not sticks on
+	// them - six segments with a slight sag and sideways wander, each end
+	// either on a junction with an earlier thread or sunk inside the mass
+	// (no free ends in the blood); new threads start more often where the
+	// red cells are held (F-107: the net is densest in the red parts).
+	const SEGS = 6;
+	const SINK = -0.03;
 	const strandsWanted = Math.ceil(tier.fibrin / SEGS);
 	const strands = [];
 	const birthOf = (smp) => {
@@ -676,43 +699,58 @@ export function createClot(o) {
 			? A.fibrinStart + (A.redStart - A.fibrinStart) * (0.1 + 0.8 * heightShare) * (0.8 + 0.4 * random())
 			: riseTime(0.75 * Math.min(1, Math.max(0, (Math.abs(smp.x - tear.x) - 0.55) / 1.5)), A.redStart, A.occluded - A.redStart) + random() * 0.6;
 	};
+	const darkSamples = all.filter((c) => c.kind === 'dark' && c.u < 0.95);
+	const sideV = [0, 0, 0];
 	for (let k = 0; k < strandsWanted; k++) {
 		let p0;
 		let smp0;
 		let b0;
-		if (strands.length && random() < 0.6) {
+		let joined = false;
+		if (strands.length && random() < 0.55) {
 			const host = strands[Math.floor(random() * strands.length)];
 			const at = 1 + Math.floor(random() * (SEGS - 1));
 			p0 = host.pts[at];
 			smp0 = host.smp;
 			b0 = host.birth + 0.15 + random() * 0.4;
+			joined = true;
 		} else {
-			smp0 = all[Math.floor(random() * all.length)];
-			if (smp0.u > 0.98) {
+			smp0 = random() < 0.6 && darkSamples.length ? darkSamples[Math.floor(random() * darkSamples.length)] : all[Math.floor(random() * all.length)];
+			if (smp0.u > 0.95) {
 				k--;
 				continue;
 			}
-			p0 = smp0.p;
+			p0 = smp0.p.map((v, c) => v + smp0.n[c] * SINK);
 			b0 = birthOf(smp0);
 		}
 		let smp1 = null;
 		for (let t = 0; t < 20 && !smp1; t++) {
 			const c = all[Math.floor(random() * all.length)];
 			const d = Math.hypot(c.p[0] - p0[0], c.p[1] - p0[1], c.p[2] - p0[2]);
-			if (d > 0.22 && d < 0.55 && c.u < 0.98) smp1 = c;
+			if (d > 0.25 && d < 0.7 && c.u < 0.95) smp1 = c;
 		}
 		if (!smp1) continue;
-		const off = random() < 0.3 ? -0.02 : 0.008 + random() * 0.035;
+		// height over the surface along the thread: rises over the lumps,
+		// sags between, ends sunk; sideways wander perpendicular to it
+		const lift = random() < 0.25 ? -0.015 : 0.012 + random() * 0.03;
+		const wander = (random() - 0.5) * 0.09;
+		const waves = 1 + Math.floor(random() * 2);
+		const chord = [0, 1, 2].map((c) => smp1.p[c] - p0[c]);
 		const pts = [p0];
 		for (let i = 1; i <= SEGS; i++) {
 			const t = i / SEGS;
-			const q = [0, 1, 2].map((c) => p0[c] + (smp1.p[c] - p0[c]) * t);
+			const q = [0, 1, 2].map((c) => p0[c] + chord[c] * t);
 			const near = nearestSample(q);
-			const o2 = i === SEGS ? off : off;
-			pts.push([0, 1, 2].map((c) => near.p[c] + near.n[c] * o2 + (q[c] - near.p[c]) * 0.1));
+			// sideways: n x chord
+			sideV[0] = near.n[1] * chord[2] - near.n[2] * chord[1];
+			sideV[1] = near.n[2] * chord[0] - near.n[0] * chord[2];
+			sideV[2] = near.n[0] * chord[1] - near.n[1] * chord[0];
+			const sl = Math.hypot(sideV[0], sideV[1], sideV[2]) || 1;
+			const w = wander * Math.sin(Math.PI * t * waves);
+			const h = i === SEGS ? SINK : lift * Math.sin(Math.PI * t) * (0.7 + 0.3 * Math.sin(7 * t + k));
+			pts.push([0, 1, 2].map((c) => near.p[c] + near.n[c] * h + (sideV[c] / sl) * w + (q[c] - near.p[c]) * 0.08));
 		}
 		const birth = Math.max(b0, birthOf(smp1) - 1.5);
-		strands.push({ pts, smp: smp0, birth });
+		strands.push({ pts, smp: smp0, birth, joined });
 	}
 	const fibRows = [];
 	for (const st of strands)
@@ -722,7 +760,7 @@ export function createClot(o) {
 	const fibCap = fibRows.length;
 	const fibBirth = new Float32Array(fibCap * 2);
 	fibGeo.setAttribute('aBirth', new THREE.InstancedBufferAttribute(fibBirth, 2));
-	const fibMat = createTissueMaterial({ kind: 'fibrin', textures: o.textures, defines: { TISSUE_BIRTH: '', TISSUE_GROW_LENGTH: '' }, doubleSide: true });
+	const fibMat = createTissueMaterial({ kind: 'fibrin', textures: o.textures, defines: { TISSUE_BIRTH: '', TISSUE_GROW_LENGTH: '' }, doubleSide: true, bloodVeil: LUMEN_VEIL });
 	fibMat.uniforms.uClock = clock;
 	const fibrin = new THREE.InstancedMesh(fibGeo, fibMat, Math.max(1, fibCap));
 	fibrin.name = 'Clot_Fibrin';
@@ -773,13 +811,20 @@ export function createClot(o) {
 	const capBioVar = new THREE.InstancedBufferAttribute(new Float32Array(6 * 4), 4);
 	fillBioVar(capBioVar, 'platelet', 77);
 	capGeo.setAttribute('aBioVar', capBioVar);
-	const capMat = activationHook(createCellMaterial({ kind: 'platelet', lod: 'captured' }));
+	const capBirth = new Float32Array(6 * 2);
+	for (let i = 0; i < 6; i++) capBirth.set([-1e9, 1], i * 2);
+	capGeo.setAttribute('aBirth', new THREE.InstancedBufferAttribute(capBirth, 2));
+	const capMat = plateletClotHook(createCellMaterial({ kind: 'platelet', lod: 'captured' }), clock);
 	capMat.side = THREE.DoubleSide;
 	const captured = new THREE.InstancedMesh(capGeo, capMat, 6);
 	captured.name = 'Cell_Platelet_Captured';
 	captured.frustumCulled = false;
-	const tetherMat = createTissueMaterial({ kind: 'fibrin', textures: o.textures, doubleSide: true });
-	const tether = new THREE.InstancedMesh(threadGeometry(0.008), tetherMat, 6);
+	// Same program as the fibrin net (TISSUE_BIRTH + GROW_LENGTH): the
+	// tethers are simply always born (T-006 program pass).
+	const tetherMat = createTissueMaterial({ kind: 'fibrin', textures: o.textures, defines: { TISSUE_BIRTH: '', TISSUE_GROW_LENGTH: '' }, doubleSide: true, bloodVeil: LUMEN_VEIL });
+	const tetherGeo = threadGeometry(0.008);
+	tetherGeo.setAttribute('aBirth', new THREE.InstancedBufferAttribute(new Float32Array(6 * 2).map((_, k) => (k % 2 ? 1 : -1e9)), 2));
+	const tether = new THREE.InstancedMesh(tetherGeo, tetherMat, 6);
 	tether.name = 'Cell_Platelet_Tether';
 	tether.frustumCulled = false;
 	tether.userData.exaggeration = 'enlarged'; // X-18 catching protein drawn as a thread

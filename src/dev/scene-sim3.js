@@ -5,7 +5,8 @@
  * Dev only (contract: src/dev/scene-blank.js); the panel text is English
  * for the tester, not student text. It shows the still cockpit, src/bio's
  * wall and haze, and src/sim's createScene2Flow or createScene3Flow with
- * their placeholders for the parts src/bio has not drawn yet.
+ * src/bio's parts (LDL beads, deposit slope, macrophage, cell block); the
+ * clot of Scene 3 is still the sim's dev stand-in (world3 draws bio's).
  *
  * Options (params.query):
  *   scene=2|3           which scene (default 2)
@@ -102,17 +103,27 @@ export async function startDevScene(globals, frameHooks, options) {
 	root.name = 'DevSim3_Root';
 	scene.add(root);
 	let bioShared = null;
+	let look;
 	try {
-		const [haze, lighting, wall] = await Promise.all([
+		const [haze, lighting, wall, tissue, plaque] = await Promise.all([
 			import('../bio/haze.js'),
 			import('../bio/lighting.js'),
 			import('../bio/wall.js'),
+			import('../bio/tissue-textures.js'),
+			import('../bio/plaque.js'),
 		]);
 		if (haze.installHazeChunks) haze.installHazeChunks();
 		scene.fog = haze.createHazeFog();
 		scene.background = scene.fog.color.clone();
-		root.add(wall.createWall().group);
+		const w = wall.createWall();
+		root.add(w.group);
 		bioShared = lighting.BIO_SHARED;
+		// The world's textures, as world2 / world3 pass them.
+		look = {
+			textures: tissue.getTissueTextures(),
+			paving: w.textures[0],
+			pavingDisordered: plaque.createDisorderedPavingTexture(),
+		};
 	} catch (err) {
 		notes.push(`src/bio wall/haze did not load: ${err && err.message}`);
 	}
@@ -124,8 +135,9 @@ export async function startDevScene(globals, frameHooks, options) {
 					seed,
 					mark: Number(q.mark) || 0,
 					ldlSeeThrough: q.see === '1',
+					look,
 				})
-			: createScene3Flow({ tier, seed });
+			: createScene3Flow({ tier, seed, look });
 	root.add(sim.group);
 
 	// Starting state from the URL.
@@ -295,7 +307,7 @@ export async function startDevScene(globals, frameHooks, options) {
 				labels: sim.labels,
 				counts: Object.fromEntries(
 					sim.group.children
-						.filter((o) => o.isMesh)
+						.flatMap((o) => (o.isMesh ? [o] : o.children.filter((c) => c.isMesh)))
 						.map((o) => [o.name, o.isInstancedMesh ? o.count : o.geometry.instanceCount !== undefined && o.geometry.isInstancedBufferGeometry ? o.geometry.instanceCount : 1]),
 				),
 				flowDep: flowUniforms.flowDep.value.toArray(),
