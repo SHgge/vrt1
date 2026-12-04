@@ -1,11 +1,11 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 14:35 +0800 | HEAD at update: (merge of origin/main) | Branch: dev
+Updated: 2026-12-04 14:38 +0800 | HEAD at update: (merge of origin/main PR #3) | Branch: dev
 
 ## Now
 
-LIVE on GitHub Pages (owner merged PR #1, #2): https://shgge.github.io/vrt1/ = Scenes 0-1;
-https://shgge.github.io/vrt1/?preview=1 = Scenes 0-3 preview (ea6de01). Owner presents TODAY 2026-12-04 16:00; owner's
+LIVE on GitHub Pages (owner merged PR #1, #2, #3): https://shgge.github.io/vrt1/ = Scenes 0-1;
+https://shgge.github.io/vrt1/?preview=1 = Scenes 0-5 preview (29a28e1). Owner presents TODAY 2026-12-04 16:00; owner's
 headset test pending; GATE 2 owed. Phase 3 in parallel (D-013): docs/agent/tasks/T-006-phase3-scenes-2-5.md;
 Wave 3A DONE (all APIs: docs/agent/tasks/T-006-api-notes.md); 3B Scenes 2-3 preview DONE. Reviews: bio visuals ace7a7c
 (blockers fixed 34bbe53 / 7c5c630). T-005 in review (device checks). Closed: T-003, T-004.
@@ -15,7 +15,8 @@ Owner said "continue" (after the preview went live): NO new release before the 1
 asks. RUNNING now (all Opus), one owner per directory; if one died, relaunch it with the same brief + CONTINUE:
 - Scenes 0-5 PREVIEW DONE 29a28e1: main dev=play ok:true; preview 0-5 dev=play ok:true (352 s, re-run on the commit);
   audit.sh dev=play 17/17; PERF GREEN. Owner said release (14:3x): dev + release/2026-12-04-full-preview
-  pushed (dev joined main's PR #2 merge first, src unchanged); OWNER merges PR #3 -> Pages. Open: S4-04 full page hides
+  pushed (dev joined main's PR #2 merge first, src unchanged); owner merged PR #3 (903831f); deploy OK;
+  live: main fetches no preview chunk; ?preview=1 = Scenes 0-5. Owner's headset test pending (presentation 16:00). Open: S4-04 full page hides
   the model, Scene 4 one exhibit at a time (owner / art decision), 46 programs vs 40, st1.txt / st2.txt agent scratch
   in the repo root (not committed).
 - core J.12 DONE 30dbf11 (slope-stage caption, tap tab zone ST); edits owed by art / scenes in T-006-api-notes.md.
