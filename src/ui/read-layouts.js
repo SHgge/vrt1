@@ -56,6 +56,64 @@ function dimmedBox(p, x, y, w, h) {
 	ctx.restore();
 }
 
+/** 'locked': a solid thin outline in the dim colour, not a target. */
+function lockedBox(p, x, y, w, h) {
+	const ctx = p.ctx;
+	ctx.save();
+	ctx.strokeStyle = COLORS.dim;
+	ctx.lineWidth = Math.max(2, p.degPx(0.15));
+	roundRectPath(ctx, x, y, w, h, Math.min(12, h / 6));
+	ctx.stroke();
+	ctx.restore();
+}
+
+/** 'outlined': a thick double outline (S5-01 swapped cards; UI-80). */
+function outlinedBox(p, x, y, w, h) {
+	const ctx = p.ctx;
+	const lw = Math.max(3, p.degPx(0.25));
+	ctx.save();
+	ctx.strokeStyle = COLORS.cyan;
+	ctx.lineWidth = lw;
+	roundRectPath(ctx, x - lw * 1.5, y - lw * 1.5, w + lw * 3, h + lw * 3, Math.min(14, h / 6));
+	ctx.stroke();
+	roundRectPath(ctx, x + lw, y + lw, w - lw * 2, h - lw * 2, Math.min(10, h / 6));
+	ctx.stroke();
+	ctx.restore();
+}
+
+/** 'switched': a drawn two-way arrow (S2-07: the card was changed). */
+function switchedMark(p, x, y, s) {
+	const ctx = p.ctx;
+	ctx.save();
+	ctx.strokeStyle = COLORS.cyan;
+	ctx.lineWidth = Math.max(3, p.degPx(0.2));
+	ctx.lineCap = 'round';
+	const a = s * 0.28;
+	ctx.beginPath();
+	ctx.moveTo(x, y + s * 0.32);
+	ctx.lineTo(x + s, y + s * 0.32);
+	ctx.lineTo(x + s - a, y + s * 0.32 - a);
+	ctx.moveTo(x + s, y + s * 0.7);
+	ctx.lineTo(x, y + s * 0.7);
+	ctx.lineTo(x + a, y + s * 0.7 + a);
+	ctx.stroke();
+	ctx.restore();
+}
+
+/** The order badge of S5-01: a filled disc with one digit at TITLE size. */
+function badge(p, digits, x, y) {
+	const ctx = p.ctx;
+	const title = p.font('TITLE');
+	const r = p.degPx(1.4);
+	ctx.save();
+	ctx.fillStyle = COLORS.cyan;
+	ctx.beginPath();
+	ctx.arc(x + r, y + r, r, 0, Math.PI * 2);
+	ctx.fill();
+	ctx.restore();
+	drawLine(ctx, digits, x + r, baselineIn(y, 2 * r, title), title, { align: 'center', color: COLORS.ink });
+}
+
 /** The gap of a recap sentence (SCRIPT `{GAP}`). */
 const GAP_MARK = '{GAP}';
 
@@ -85,8 +143,10 @@ function drawGapLine(p, c, line, x, baseline, font) {
 }
 
 /** The question lines, or the hint / feedback line that REPLACES them
- *  (C.2a "Question": they never add a line). Returns the next top. */
-function drawLinesOrHint(p, c, fit, top) {
+ *  (C.2a "Question": they never add a line). Returns the next top.
+ *  `maxLines` 3 only in the card layout, where the lines above the cards
+ *  and the label lines are at most 5 together (C.2a budget 5; S5-03.fbr.1). */
+function drawLinesOrHint(p, c, fit, top, maxLines = 2) {
 	const D = p.degPx(1);
 	const body = p.font('BODY');
 	const full = p.canvasW - 2 * D * MARGIN;
@@ -100,8 +160,9 @@ function drawLinesOrHint(p, c, fit, top) {
 		fit.push(fitRecord(p, 'hint', c.hint, measureLine(p.ctx, c.hint, body), full));
 		return top + 2 * pitch;
 	}
-	const rows = (c.lines || []).slice(0, 2);
-	for (let i = 0; i < 2; i++) {
+	const rows = (c.lines || []).slice(0, maxLines);
+	const n = Math.max(2, rows.length);
+	for (let i = 0; i < n; i++) {
 		const line = rows[i];
 		if (line && c.gap && line.includes(GAP_MARK)) {
 			const w = drawGapLine(p, c, line, blockL, baselineIn(top, pitch, body), body);
@@ -176,10 +237,20 @@ export function createQuestionPanel({
 
 /**
  * Card layout. Content:
- *   { lines: string[] (<= 2), hint?: string, testLine?: string (SMALL),
- *     cards: [{ id, label: string[] (<= 3), state?: 'chosen'|'dimmed',
+ *   { lines: string[] (<= 2; 3 when the label lines leave room, budget 5),
+ *     hint?: string, testLine?: string (SMALL),
+ *     cards: [{ id, label: string[] (<= 3),
+ *       state?: 'chosen'|'dimmed'|'locked'|'outlined'|'switched',
+ *       badge?: string (digits only: the order of S5-01, drawn in a disc at
+ *         the top left of the card),
  *       picture?: { key: string, draw(ctx, rect) } }] (2-4),
  *     buttons?: [{ id, label, side? }] }
+ * States (UI-80: shape, never colour alone): 'chosen' a filled square;
+ * 'dimmed' a dashed outline, not a target; 'locked' a solid thin outline,
+ * not a target (S2-07: the heredity card cannot be switched; its picture
+ * carries the drawn lock); 'outlined' a thick double outline on a target
+ * (S5-01: the two swapped cards); 'switched' a drawn two-way arrow at the
+ * top right on a target (S2-07: the card the student changed).
  * report().testLine gives the test line's angular height (UI-95: 1.2).
  */
 export function createCardPanel({
@@ -194,7 +265,7 @@ export function createCardPanel({
 		const D = p.degPx(1);
 		const ctx = p.ctx;
 		p.drawBackground();
-		let top = drawLinesOrHint(p, c, fit, D * MARGIN);
+		let top = drawLinesOrHint(p, c, fit, D * MARGIN, 3);
 		testRect = null;
 		if (c.testLine) {
 			const small = p.font('SMALL');
@@ -212,16 +283,20 @@ export function createCardPanel({
 		const cards = c.cards || [];
 		const n = cards.length;
 		const hasButtons = !!(c.buttons && c.buttons.length);
-		const picH = D * (hasButtons ? 5.5 : 6);
 		const body = p.font('BODY');
 		const pitch = D * PITCH;
 		const blockW = p.canvasW - 2 * D * MARGIN;
 		const cw = (blockW - (n - 1) * D * CARD_GAP) / Math.max(1, n);
 		const labelLines = Math.max(1, ...cards.map((k) => (k.label || []).length));
+		// The picture takes what is left of the 21.7 degrees (2 lines, 2
+		// label lines and a button row leave about 4 degrees; never under 3).
+		const room = p.canvasH - top - D * (0.5 + 0.3 + 0.4) - labelLines * pitch - (hasButtons ? D * (0.75 + 4.5) : 0) - D * MARGIN;
+		const picH = Math.max(D * 3, Math.min(D * (hasButtons ? 5.5 : 6), room));
 		const ch = D * 0.5 + picH + D * 0.3 + labelLines * pitch + D * 0.4;
 		cards.forEach((k, i) => {
 			const x = D * MARGIN + i * (cw + D * CARD_GAP);
 			if (k.state === 'dimmed') dimmedBox(p, x, top, cw, ch);
+			else if (k.state === 'locked') lockedBox(p, x, top, cw, ch);
 			else
 				p.drawButton({
 					id: k.id,
@@ -256,6 +331,9 @@ export function createCardPanel({
 				const s = D * CHOSEN_MARK_DEG * 0.7;
 				chosenMark(ctx, x + cw - D * 0.5 - s, top + D * 0.5, s);
 			}
+			if (k.state === 'outlined') outlinedBox(p, x, top, cw, ch);
+			if (k.state === 'switched') switchedMark(p, x + cw - D * 0.5 - D * 1.6, top + D * 0.5, D * 1.6);
+			if (k.badge) badge(p, k.badge, x + D * 0.4, top + D * 0.4);
 		});
 		if (hasButtons) drawButtonRow(p, c.buttons, p.canvasH - D * (MARGIN + 4.5), onPress, fit);
 		const used = top + ch + (hasButtons ? D * (0.75 + 4.5) : 0) + D * MARGIN;

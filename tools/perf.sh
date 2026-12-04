@@ -20,7 +20,10 @@
 #               chunk + its BOOT chunks), headset_path_bytes, lazy chunks reachable on the student path
 #               that are not boot chunks (0) and copies of three.js in the main chunk (1). The chunk graph
 #               comes from webpack's stats (.shots/perf-prod-stats.json): the student path is every chunk
-#               reachable from the entry without entering an `emulator*` or `dev*` chunk (PERF_BUDGET E.1).
+#               reachable from the entry without entering an `emulator*`, `dev*` or `boot-preview*` chunk
+#               (PERF_BUDGET E.1). `preview_chunk_off_student_path` names the preview chunk: async, its
+#               entry modules in no student chunk, not in the student-JS sums; every state run also
+#               checks that a page without `preview=1` never fetched it.
 #   --json      print only the JSON
 #   --save      also copy the JSON there
 #   --no-fail   print and exit 0
@@ -48,7 +51,7 @@ JSON_ONLY=0
 SAVE=""
 NO_FAIL=0
 EXTRA=""
-usage() { sed -n '2,33p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '2,39p' "$0" | sed 's/^# \{0,1\}//'; }
 while [ $# -gt 0 ]; do
 	case "$1" in
 		--state) STATE="$2"; [ -n "$STATE" ] || { usage; exit 2; }; shift 2 ;;
@@ -284,6 +287,23 @@ for (const s of states) {
 	if (sw && sw.ok !== null && sw.ok !== undefined)
 		line(sw.ok ? 'PASS' : 'FAIL', s, 'warm-counts-unchanged-since-session-warmup', `programs ${sw.programs.join('->')}, textures ${sw.textures.join('->')}, geometries ${sw.geometries.join('->')}`, undefined, sw.newPrograms && sw.newPrograms.length ? `new: ${sw.newPrograms.map((p) => p.name || p.type).join(', ')}` : undefined);
 	else line('FAIL', s, 'warm-counts-unchanged-since-session-warmup', 'no session baseline', undefined, sw && sw.reason);
+	// What the session's own warm frames had to add (E.3 step 7: allowed under the veil, but a program there
+	// means the boot / late pass of src/render/warmup.js missed it: INFO, named).
+	const wf = sw && sw.warmFrames;
+	if (wf) {
+		const added = wf.programs[1] - wf.programs[0] + (wf.textures[1] - wf.textures[0]) + (wf.geometries[1] - wf.geometries[0]);
+		line(added === 0 ? 'PASS' : 'INFO', s, 'nothing-compiled-or-uploaded-in-session-warm-frames', `programs ${wf.programs.join('->')}, textures ${wf.textures.join('->')}, geometries ${wf.geometries.join('->')}; registered roots drawn ${wf.registeredDraws} time(s)`, undefined, wf.newPrograms && wf.newPrograms.length ? `compiled under the veil: ${wf.newPrograms.map((p) => p.name || p.type).join(', ')}` : undefined);
+	} else line('INFO', s, 'nothing-compiled-or-uploaded-in-session-warm-frames', 'not reported (old warm-up module)');
+	const late = r.warm && r.warm.late;
+	if (late && late.before && late.after)
+		line('INFO', s, 'late-warm-pass (objects built after the boot warm-up)', `programs ${late.before.programs}->${late.after.programs}, textures ${late.before.textures}->${late.after.textures}, geometries ${late.before.geometries}->${late.after.geometries}; ${late.objectsShown} shown, ${late.textures} textures, registry ${late.registry}, ${late.ms} ms`);
+	// E.1 / T-006: the PREVIEW chunk (boot-preview, `?preview=1` links only) must never be fetched on the student path.
+	if (Array.isArray(r.chunksFetched)) {
+		const previewAsked = /[?&]preview=1(&|$)/.test(r.page || '');
+		const got = r.chunksFetched.filter((f) => /^boot-preview/.test(f));
+		if (previewAsked) line(got.length ? 'PASS' : 'FAIL', s, 'preview_chunk_fetched_with_preview=1', got.join(', ') || 'none', undefined, 'the page asked for the preview');
+		else line(got.length ? 'FAIL' : 'PASS', s, 'preview_chunk_off_student_path (runtime)', got.length ? got.join(', ') : 'boot-preview not fetched', undefined, `scripts fetched: ${r.chunksFetched.join(', ')}`);
+	} else line('FAIL', s, 'preview_chunk_off_student_path (runtime)', 'not measured (old probe)');
 	const boot = r.warm && r.warm.boot;
 	if (boot && boot.controllers)
 		line(boot.controllers.factories > 0 && boot.controllers.loaded.length > 0 ? 'PASS' : 'FAIL', s, 'controller-models-warmed', `${boot.controllers.mode}: ${boot.controllers.loaded.join(', ') || 'none'}; pinned ${boot.controllers.pinned.length}`, undefined, boot.notes && boot.notes.length ? boot.notes.join('; ') : undefined);
@@ -384,6 +404,11 @@ if (prodDir) {
 		line('FAIL', 'prod', 'webpack-stats', 'unreadable', undefined, err.message);
 	}
 	const offName = (names) => names.some((n) => /^(emulator|dev)/.test(n));
+	// The PREVIEW chunk (T-006: Scenes 2-3 behind `?preview=1`, src/scenes/lesson-app.js) is a boot chunk
+	// for the links that ask for it and OFF the student path: never in the student-JS sums, and checked by
+	// name below (async, its modules in no student chunk) and at run time (never fetched without the flag).
+	const PREVIEW = /^boot-preview/;
+	const isPreview = (names) => names.some((n) => PREVIEW.test(n));
 	const reachable = new Map();
 	if (stats) {
 		const byId = new Map(stats.chunks.map((c) => [c.id, c]));
@@ -393,7 +418,7 @@ if (prodDir) {
 			const c = queue.shift();
 			for (const id of c.children || []) {
 				const child = byId.get(id);
-				if (!child || reachable.has(id) || offName(child.names || [])) continue;
+				if (!child || reachable.has(id) || offName(child.names || []) || isPreview(child.names || [])) continue;
 				reachable.set(id, child);
 				queue.push(child);
 			}
@@ -406,12 +431,48 @@ if (prodDir) {
 		if (!(c.entry || c.initial) && !(c.names || []).some((n) => /^boot-/.test(n))) lazy.push((c.files || [])[0] || `chunk ${c.id}`);
 	}
 	line(lazy.length === 0 ? 'PASS' : 'FAIL', 'prod', 'lazy_chunks_on_student_path (not boot-*)', lazy.length, 0, lazy.join(', ') || undefined);
+	// The preview chunk(s), by name.
+	const moduleNames = (c) => {
+		const out = [];
+		const walk = (ms) => {
+			for (const m of ms || []) {
+				if (m.name) out.push(m.name);
+				walk(m.modules);
+			}
+		};
+		walk(c.modules);
+		return out;
+	};
+	const previewChunks = stats ? stats.chunks.filter((c) => isPreview(c.names || [])) : [];
+	prod.preview = [];
+	if (stats && previewChunks.length === 0) line('INFO', 'prod', 'preview_chunk_off_student_path', 'no boot-preview chunk in this build');
+	for (const c of previewChunks) {
+		const file = (c.files || []).find((f) => /\.js$/.test(f)) || `chunk ${c.id}`;
+		const bytes = fs.existsSync(path.join(prodDir, file)) ? fs.statSync(path.join(prodDir, file)).size : 0;
+		// The modules the preview imports (its origins), resolved from the importing module's folder.
+		const entryModules = [...new Set((c.origins || []).filter((o) => o.moduleName && o.request).map((o) => './' + path.posix.normalize(path.posix.join(path.posix.dirname(o.moduleName), o.request))))];
+		const inStudent = [];
+		for (const sc of reachable.values()) {
+			const names = new Set(moduleNames(sc));
+			for (const m of entryModules) if (names.has(m)) inStudent.push(`${m} in ${(sc.files || [])[0] || sc.id}`);
+		}
+		const problems = [];
+		if (c.initial || c.entry) problems.push('initial / entry chunk');
+		if (reachable.has(c.id)) problems.push('reachable as a student-path chunk');
+		problems.push(...inStudent);
+		prod.preview.push({ file, bytes, gzip: bytes ? gz(file) : 0, modules: entryModules });
+		line(problems.length ? 'FAIL' : 'PASS', 'prod', 'preview_chunk_off_student_path', `${file} ${bytes} B (gzip ${bytes ? gz(file) : 0} B)`, undefined, problems.length ? problems.join('; ') : `async only, loaded by ${[...new Set((c.origins || []).map((o) => o.moduleName))].join(', ')}; its entry modules ${entryModules.map((m) => m.replace(/^.*\//, '')).join(', ')} are in no student chunk; not in the student-JS sums`);
+	}
 	const boot = [...studentFiles].filter((f) => f !== 'index.bundle.js');
 	prod.bootChunks = boot.map((f) => ({ file: f, bytes: fs.statSync(path.join(prodDir, f)).size, gzip: gz(f) }));
 	prod.studentJs = [...studentFiles].reduce((sum, f) => sum + fs.statSync(path.join(prodDir, f)).size, 0);
 	prod.studentJsGzip = [...studentFiles].reduce((sum, f) => sum + gz(f), 0);
 	atMost('prod', 'student_js_bytes', prod.studentJs, need('student_js_bytes'), `main + boot chunks: ${prod.bootChunks.map((b) => `${b.file} ${b.bytes}`).join(', ') || 'none'}`);
 	atMost('prod', 'student_js_gzip_bytes', prod.studentJsGzip, need('student_js_gzip_bytes'), `each file gzipped alone: ${prod.bootChunks.map((b) => `${b.file} ${b.gzip}`).join(', ') || 'none'}`);
+	if (prod.preview.length) {
+		const withPreview = prod.studentJs + prod.preview.reduce((sum, p) => sum + p.bytes, 0);
+		atMost('prod', 'student_js_bytes with the preview chunk (a ?preview=1 visit)', withPreview, need('student_js_bytes'), 'INFO: the preview is off the student path', true);
+	}
 	const offPath = (rel) =>
 		/\.map$/.test(rel) ||
 		(/\.chunk\.js$/.test(rel) && !studentFiles.has(rel)) ||

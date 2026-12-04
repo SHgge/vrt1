@@ -7,39 +7,87 @@
  *                steps; EXTRA only when the student is at least 30 s ahead
  *                of the scene budget; DEEPEN dropped when the student is
  *                more than 90 s behind at a scene boundary (pace keeper)
- *   route=short  station rotation: SHORT steps only (B.2)
+ *   route=short  station rotation: SHORT steps only (B.2), plus the steps
+ *                that name the route in `routes` (the bridge S2-90)
  *   route=demo   the jury demo, 6 minutes (B.4): its own step list
- *   route=demo5  the 5-minute form (same steps in Scenes 0-1)
+ *   route=demo5  the 5-minute form: the demo WITHOUT the Scene 4 block
  * This is student-path code (a preset), not a dev parameter.
+ *
+ * Scene 3 presets (UI-93; SCENES S3-90, S3-91; F.2): `s3=diagram` (the
+ * per-headset preset: Scene 3 as the four still drawings of S3-91) and
+ * `s3=skip` (the class preset: the bridge S3-90 instead of Scene 3). They
+ * are presets of the link (and later of the teacher page); the choice is
+ * not on the state line and not in the log (UI-93).
  */
 
 export const ROUTES = Object.freeze(['main', 'short', 'demo', 'demo5']);
 
-/** The jury demo's steps in Scenes 0-1 (SCENES B.4). */
-const DEMO_STEPS = new Set(['S0-01', 'S0-06', 'S1-01', 'S1-03', 'S1-07']);
+/** The jury demo's steps (SCENES B.4, fourth revision): Scenes 0-5. */
+const DEMO_STEPS = new Set([
+	'S0-01',
+	'S0-06',
+	'S1-01',
+	'S1-03',
+	'S1-07',
+	'S2-02',
+	'S2-04',
+	'S2-05',
+	'S3-01',
+	'S3-02',
+	'S3-03',
+	'S3-05',
+	// The diagram version of S3-02..S3-05 (UI-93 preset or the calm
+	// panel's "as a diagram"): it replaces demo steps, so it is a demo step.
+	'S3-91',
+	'S3-06',
+	'S4-04',
+	'S4-06',
+	'S5-04',
+]);
+/** The 5-minute form leaves out the Scene 4 block (B.4: Scene 4 is the
+ *  extension content LO6, H.2 item 5). */
+const DEMO5_DROPPED = new Set(['S4-04', 'S4-06']);
 
 /** Pace keeper thresholds (SCENES "Conventions"). */
 export const EXTRA_AHEAD_S = 30;
 export const DEEPEN_BEHIND_S = 90;
 
-/** The route of this visit, from the link (`route=`); 'main' otherwise. */
-export function routeFromLocation(search = typeof location !== 'undefined' ? location.search : '') {
-	let r = null;
+function param(search, key) {
 	try {
-		r = new URLSearchParams(search).get('route');
+		return new URLSearchParams(search).get(key);
 	} catch {
-		r = null;
+		return null;
 	}
+}
+
+const DEFAULT_SEARCH = () => (typeof location !== 'undefined' ? location.search : '');
+
+/** The route of this visit, from the link (`route=`); 'main' otherwise. */
+export function routeFromLocation(search = DEFAULT_SEARCH()) {
+	const r = param(search, 'route');
 	return ROUTES.includes(r) ? r : 'main';
+}
+
+export const SCENE3_PRESETS = Object.freeze(['play', 'diagram', 'skip']);
+
+/** The Scene 3 preset of this visit (`s3=`); 'play' otherwise (UI-93). */
+export function scene3PresetFromLocation(search = DEFAULT_SEARCH()) {
+	const p = param(search, 's3');
+	return SCENE3_PRESETS.includes(p) ? p : 'play';
 }
 
 /**
  * Whether a step is offered on a route, before the pace keeper.
- * @param {{ id: string, tier: string }} step
+ * A step may name its routes itself (`routes: ['short']`, the bridge
+ * S2-90); otherwise the demo routes use their lists and the short route
+ * takes the SHORT tier.
+ * @param {{ id: string, tier: string, routes?: string[] }} step
  * @param {string} route
  */
 export function onRoute(step, route) {
-	if (route === 'demo' || route === 'demo5') return DEMO_STEPS.has(step.id);
+	if (step.routes) return step.routes.includes(route);
+	if (route === 'demo') return DEMO_STEPS.has(step.id);
+	if (route === 'demo5') return DEMO_STEPS.has(step.id) && !DEMO5_DROPPED.has(step.id);
 	if (route === 'short') return step.tier === 'SHORT';
 	return true;
 }
@@ -47,4 +95,17 @@ export function onRoute(step, route) {
 /** True on the two demo routes (variants of some steps). */
 export function isDemo(route) {
 	return route === 'demo' || route === 'demo5';
+}
+
+
+/**
+ * The PREVIEW gate of the next scenes (T-006, owner's preview of 2026-12-04):
+ * `preview=1` on the link adds calm pause 1, Scene 2 and Scene 3 (and later
+ * Scenes 4-5) after Scene 1. Without it the lesson is exactly the published
+ * Scenes 0-1 (src/scenes/lesson-app.js keeps its scene list and does not
+ * fetch the preview chunks). A preset of the link, like `route=`; not a
+ * dev parameter and not a menu item.
+ */
+export function previewFromLocation(search = DEFAULT_SEARCH()) {
+	return param(search, 'preview') === '1';
 }

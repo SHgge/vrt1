@@ -10,8 +10,13 @@
  *   cut=0..6   the cut ladder of SOUND_LIST D.6 (a boot choice)
  *   hrtf=1     HRTF panners instead of equal-power (SOUND_LIST D.4)
  *   levels=0   skip the offline level renders (faster start)
- *   selftest=1 a timed script of session changes with checks in the
- *              report (needs about 9 s after the unlock: frames=700)
+ *   selftest=1 a timed script of session changes and of the Scene 2-5
+ *              states (lapse run, S3-05 stage / fall / quiet with calm
+ *              views, inside the wall, tools, return, finish) with checks
+ *              in the report; about 27 s after the unlock. Without an
+ *              explicit frames=N it raises the shot's frame wait so the
+ *              script completes; a failed check is a console error.
+ *   page=2     open the Scene 2-5 button page
  *
  * The session state is a stub here, fed with snapshots of the same shape
  * as src/core/session-state.js publishes (mode, visibility, cause,
@@ -30,10 +35,15 @@ import * as THREE from 'three';
 
 import {
 	CUE_IDS,
+	bindSessionState,
 	configureAudio,
+	enterAudioScene,
+	finishAudio,
+	flowReturn,
 	getAudioContext,
 	getAudioStats,
 	getMonitorReading,
+	getReplayStatus,
 	getSessionStub,
 	installAudioUnlock,
 	isAudioUnlocked,
@@ -42,14 +52,21 @@ import {
 	prepareAudio,
 	setBeatPreset,
 	setBed,
+	setBedAnchor,
 	setDensityHold,
 	setHeart,
+	setInsideWall,
 	setListener,
 	setMonitorAnchor,
 	setReadingDuck,
 	setSoundPreset,
 	setTimeMode,
+	setToolGauge,
 	startAudioSession,
+	startLapse,
+	startReplayStage,
+	startTool,
+	stopTool,
 	subscribeBeat,
 	subscribeMonitorLive,
 	updateAudio,
@@ -65,7 +82,7 @@ const BTN_H = 86;
 const GAP = 8;
 const TOP = 70;
 const MONITOR_POS = [0.56, 1.22, -0.95];
-const LEVELS_TIMEOUT_MS = 20000;
+const LEVELS_TIMEOUT_MS = 90000;
 
 const CREATE_METHODS = [
 	'createAnalyser',
@@ -100,6 +117,9 @@ export function startDevScene(globals, frameHooks, options) {
 	const hrtf = q.hrtf === '1';
 	const wantLevels = q.levels !== '0';
 	const started = performance.now();
+	// The selftest needs about 27 s after the unlock: hold the shot's
+	// frame wait (src/dev/boot.js reads params.frames after this call).
+	if (q.selftest === '1' && !Number.isFinite(params.frames)) params.frames = 3400;
 
 	configureAudio({ cut, hrtf });
 	prepareAudio();
@@ -107,6 +127,9 @@ export function startDevScene(globals, frameHooks, options) {
 
 	// ── Session-state stub with the snapshot shape of src/core ──────
 	const stub = getSessionStub();
+	// src/index.js binds the engine to src/core's session state at boot;
+	// this dev scene drives the engine through the stub instead.
+	bindSessionState(stub);
 	let snap = {
 		mode: 'running',
 		visibility: 'visible',
@@ -205,6 +228,12 @@ export function startDevScene(globals, frameHooks, options) {
 	pause.position.set(0, 0.06, 0);
 	monitor.add(pause);
 	setMonitorAnchor(monitor);
+	// Stand-in of Artery_Model_S4 / UI_Angio_Screen (left of the panel).
+	const model = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.06, 0.06), basic(0x8a3a3a));
+	model.name = 'Dev_Audio_Model';
+	model.position.set(-0.75, 1.05, -0.8);
+	scene.add(model);
+	setBedAnchor(model);
 	const LIVE_NEEDLE = new THREE.Color(0x7fe0c0);
 	const DIM_NEEDLE = new THREE.Color(0x3b5a52);
 	const LIVE_BAR = new THREE.Color(0x5fb0e0);
@@ -259,7 +288,8 @@ export function startDevScene(globals, frameHooks, options) {
 	let volumeIndex = 0;
 	let magMark = 0;
 	const cue = (label, id, opts) => ({ label, run: () => playCue(id, opts) });
-	const buttons = [
+	const page1 = [
+		{ label: 'Page 2 >', run: () => setPage(2) },
 		cue('Hover', 'SND-UI-HOVER'),
 		cue('Press', 'SND-UI-PRESS'),
 		cue('Done', 'SND-UI-DONE'),
@@ -388,6 +418,127 @@ export function startDevScene(globals, frameHooks, options) {
 		},
 	];
 
+	// ── Page 2: Scenes 2-5 (SOUND_LIST B.3 - B.10) ──────────────────
+	let engulfN = 1;
+	let clockLeft = 3;
+	let orderPlace = 1;
+	let gaugeRun = null; // { t0, kind } while a balloon / mesh hold runs
+	function ageRun() {
+		setSnap({ heartbeatRests: ['age-dial'] });
+		playCue('SND-DIAL-DETENT', { variant: 'age' });
+		startLapse('decades', 6, { object: monitor });
+		clearTimeout(restTimer);
+		restTimer = setTimeout(() => setSnap({ heartbeatRests: [] }), 6000);
+	}
+	let restTimer = 0;
+	function hold(kind) {
+		if (gaugeRun && gaugeRun.kind === kind) {
+			stopTool();
+			gaugeRun = null;
+			return;
+		}
+		startTool(kind, { object: model });
+		gaugeRun = kind === 'wire' ? null : { t0: performance.now(), kind };
+	}
+	const page2 = [
+		{ label: '< Page 1', run: () => setPage(1) },
+		{ label: 'Scene 2', run: () => enterAudioScene(2) },
+		{ label: 'Scene 3', run: () => enterAudioScene(3) },
+		{ label: 'Scene 4', run: () => enterAudioScene(4) },
+		{ label: 'Scene 5', run: () => enterAudioScene(5) },
+		{ label: 'Age run 6 s', run: ageRun },
+		cue('Detent age', 'SND-DIAL-DETENT', { variant: 'age' }),
+		{ label: 'Map 5 s', run: () => startLapse('map', 5, { object: model }) },
+		cue('Adhere', 'SND-S2-ADHERE', { pan: 0.4 }),
+		{ label: 'Go in', run: () => setInsideWall(true) },
+		{ label: 'Leave', run: () => setInsideWall(false) },
+		{
+			label: () => `Engulf +${engulfN}`,
+			run: () => {
+				playCue('SND-S2-ENGULF', { variant: engulfN, positions: [model, monitor, model, monitor, model, monitor] });
+				engulfN = (engulfN % 6) + 1;
+			},
+		},
+		cue('Stuck', 'SND-S2-STUCK'),
+		{ label: 'Lumen 0.6', run: () => setBed({ lumen: 0.6 }, 1) },
+		{ label: 'Lumen 1', run: () => setBed({ lumen: 1 }, 1) },
+		cue('S3 cue', 'SND-S3-CUE', { object: model }),
+		cue('Crack', 'SND-S3-CRACK', { object: model }),
+		cue('Platelet', 'SND-S3-PLATELET', { object: model }),
+		cue('Fibrin 5.9 s', 'SND-S3-FIBRIN', { duration: 5.9, object: model }),
+		{
+			label: 'Replay 5.9 s',
+			run: () => {
+				playCue('SND-DIAL-DETENT', { variant: 'time' });
+				startLapse('replay', 5.9, { object: monitor });
+				setBed({ flow: 0.7 }, 5.9);
+			},
+		},
+		{ label: 'S3-05 stage', run: () => startReplayStage({ object: monitor }) },
+		{ label: 'S3-05 demo', run: () => startReplayStage({ object: monitor, demo: true }) },
+		{
+			label: 'S3-91 p4 fall',
+			run: () => {
+				setBed({ flow: 0, space: 'artery' }, 4);
+				setHeart('ALONE');
+			},
+		},
+		cue('ID activated', 'SND-SCAN-ID', { variant: 'activated' }),
+		cue('ID fibrin', 'SND-SCAN-ID', { variant: 'fibrin' }),
+		{
+			label: () => `Clock ${clockLeft}`,
+			run: () => {
+				playCue('SND-DIAL-DETENT', { variant: 'clock' });
+				playCue('SND-S3-CLOCK', { variant: clockLeft, object: monitor });
+				clockLeft = clockLeft === 0 ? 3 : clockLeft - 1;
+			},
+		},
+		cue('Call', 'SND-S3-CALL', { object: model }),
+		{ label: () => (gaugeRun === null && toolKind() === 'wire' ? 'Wire release' : 'Wire hold'), run: () => hold('wire') },
+		cue('Wire mark', 'SND-S4-WIRE', { variant: 'mark', object: model }),
+		cue('Slideback', 'SND-S4-SLIDEBACK', { object: model }),
+		cue('Contact', 'SND-S4-CONTACT', { object: model }),
+		{ label: () => (gaugeRun && gaugeRun.kind === 'inflate' ? 'Inflate release' : 'Inflate hold'), run: () => hold('inflate') },
+		cue('Inflate tick', 'SND-S4-INFLATE', { variant: 'tick', object: model }),
+		cue('Deflate', 'SND-S4-DEFLATE', { object: model }),
+		{ label: () => (gaugeRun && gaugeRun.kind === 'stent' ? 'Stent release' : 'Stent hold'), run: () => hold('stent') },
+		cue('Seated', 'SND-S4-STENT', { variant: 'seated', object: model }),
+		cue('Withdraw', 'SND-S4-WITHDRAW', { object: model }),
+		{ label: 'Return', run: () => flowReturn() },
+		{ label: 'Flow -6 dB', run: () => setBed({ levelDb: -6 }, 1) },
+		{
+			label: () => `Order ${orderPlace}`,
+			run: () => {
+				playCue('SND-S5-ORDER', { variant: orderPlace });
+				orderPlace = (orderPlace % 4) + 1;
+			},
+		},
+		cue('Log', 'SND-S5-LOG'),
+		{ label: 'Finish', run: () => finishAudio() },
+		cue('30 min', 'SND-SYS-30MIN'),
+		{ label: 'Calm view', run: () => requestCalm('panel') },
+		{
+			label: 'Continue',
+			run: () => {
+				if (snap.mode === 'running' && snap.visibility === 'visible') return;
+				setSnap({ mode: 'running', visibility: 'visible', cause: 'continue' });
+			},
+		},
+	];
+	function toolKind() {
+		return getAudioStats().scene.tool;
+	}
+	let buttons = q.page === '2' ? page2 : page1;
+	function setPage(n) {
+		buttons = n === 2 ? page2 : page1;
+	}
+	function updateGauge() {
+		if (!gaugeRun) return;
+		// The gauge needle reaches the band within 2 s (B.9).
+		const x = Math.min(1, (performance.now() - gaugeRun.t0) / 2000);
+		setToolGauge(x, x >= 0.85);
+	}
+
 	// ── Panel (own canvas: src/ui is being rebuilt in parallel) ──────
 	const canvas = document.createElement('canvas');
 	canvas.width = PANEL_W;
@@ -428,7 +579,7 @@ export function startDevScene(globals, frameHooks, options) {
 		for (let i = 0; i < buttons.length; i++) {
 			const [x, y] = rectOf(i);
 			const b = buttons[i];
-			g2d.fillStyle = i === hovered ? '#5fa5d6' : i >= 31 ? '#33465a' : '#2a4258';
+			g2d.fillStyle = i === hovered ? '#5fa5d6' : i === 0 ? '#4a3a5a' : '#2a4258';
 			g2d.fillRect(x, y, BTN_W, BTN_H);
 			g2d.fillStyle = i === hovered ? '#0a1a28' : '#ffffff';
 			const label = typeof b.label === 'function' ? b.label() : b.label;
@@ -521,14 +672,14 @@ export function startDevScene(globals, frameHooks, options) {
 	// ── Status read-out (redrawn twice per second; dev only) ─────────
 	const statusCanvas = document.createElement('canvas');
 	statusCanvas.width = 512;
-	statusCanvas.height = 256;
+	statusCanvas.height = 300;
 	const s2d = statusCanvas.getContext('2d');
 	const statusTex = new THREE.CanvasTexture(statusCanvas);
 	statusTex.colorSpace = THREE.SRGBColorSpace;
 	statusTex.minFilter = THREE.LinearFilter;
 	statusTex.generateMipmaps = false;
 	const status = new THREE.Mesh(
-		new THREE.PlaneGeometry(0.3, 0.15),
+		new THREE.PlaneGeometry(0.3, 0.176),
 		new THREE.MeshBasicMaterial({ map: statusTex }),
 	);
 	status.name = 'Dev_Audio_Status';
@@ -542,16 +693,17 @@ export function startDevScene(globals, frameHooks, options) {
 			`nodes ${a.nodes ? a.nodes.total : '-'} (3D ${a.nodes ? a.nodes.panner : '-'})  cut ${a.cut}  graph ${a.audioGraphMs ?? '-'} ms`,
 			`heart ${a.heart} (${a.heartStep})  ${a.monitorLive ? 'LIVE' : 'PAUSED'}  beat ${a.beatIndex}`,
 			`time ${a.timeMode}  flow ${a.flow}  session ${a.session}`,
+			`tool ${a.scene.tool}  replay ${a.scene.replay}  muffle ${a.scene.muffle}  lvl ${a.scene.bedLevelDb}`,
 			`span ${a.span.meanMs ?? '-'} ms  events max ${a.events.maxFrame}/${a.events.budget}`,
 			`voices ${a.voices.now}/${a.voices.max}  cues ${a.cues.played}/${a.cues.dropped}  new nodes ${createdAfterBuild}`,
 		];
 		s2d.fillStyle = '#0b141b';
-		s2d.fillRect(0, 0, 512, 256);
+		s2d.fillRect(0, 0, 512, 300);
 		s2d.fillStyle = '#cfe3f0';
 		s2d.font = '15px monospace';
 		s2d.textAlign = 'left';
 		s2d.textBaseline = 'top';
-		for (let i = 0; i < lines.length; i++) s2d.fillText(lines[i], 10, 12 + i * 40);
+		for (let i = 0; i < lines.length; i++) s2d.fillText(lines[i], 10, 10 + i * 40);
 		statusTex.needsUpdate = true;
 	}
 	function fmt(x) {
@@ -591,10 +743,61 @@ export function startDevScene(globals, frameHooks, options) {
 		[7.6, () => setBeatPreset('monitor')],
 		[7.9, () => check('monitor only: heart bus 0, LIVE', getAudioStats().gains.heartBus === 0 && getAudioStats().monitorLive, getAudioStats().gains.heartBus)],
 		[8.0, () => setBeatPreset('sound')],
-		[8.0, () => check('no node created after the build', createdAfterBuild === 0, createdAfterBuild)],
+		// ── Phase 3: Scenes 2-5 ──
+		[8.3, () => enterAudioScene(3)],
+		[8.8, () => check('scene 3: flow 1, GAUGE, room space artery', st().flow === 1 && st().heart === 'GAUGE' && st().scene.space === 'artery', `${st().flow}/${st().heart}/${st().scene.space}`)],
+		[8.9, () => (cueOk.value = [playCue('SND-S3-CUE', { object: model }), playCue('SND-S3-CRACK', { object: model }), playCue('SND-S3-PLATELET')].join(','))],
+		[9.0, () => check('S3 one-shots play (cue, crack, platelet)', cueOk.value === 'true,true,true', cueOk.value)],
+		[9.1, () => setSnap({ heartbeatRests: ['age-dial'] })],
+		[9.1, () => startLapse('decades', 1.5, { object: monitor })],
+		[9.6, () => check('age run: lapse on the tool chain, bed to 0, PAUSED', st().scene.tool === 'lapse' && st().scene.flowTarget === 0 && !st().monitorLive, `${st().scene.tool}/${st().scene.flowTarget}/${st().monitorLive}`)],
+		[10.7, () => setSnap({ heartbeatRests: [] })],
+		[10.9, () => check('age run over: tool off, bed back to 1', st().scene.tool === 'off' && st().scene.flowTarget === 1 && !st().scene.lapse, `${st().scene.tool}/${st().scene.flowTarget}`)],
+		[11.0, () => startReplayStage({ stage: 2.0, fall: 1.0, quiet: 1.0, object: monitor })],
+		[11.6, () => check('S3-05 stage: lapse, flow held at 0.7', rs().phase === 'stage' && st().scene.tool === 'lapse' && Math.abs(st().flow - 0.7) < 0.02, `${rs().phase}/${st().flow}`)],
+		[12.5, () => check('S3-05 fall: flow falling below 0.7, lp closing', rs().falling && st().flow < 0.6 && st().flow > 0, `${st().flow}/${st().gains.bedLp}`)],
+		[13.25, () => check('S3-05 blocked: flow 0, bed silent, ALONE, monitor LIVE, lapse ended', rs().phase === 'quiet' && st().flow === 0 && st().gains.bed < 0.0005 && st().heart === 'ALONE' && st().monitorLive && st().scene.tool === 'off', `${rs().phase}/${st().flow}/${st().gains.bed}/${st().heart}`)],
+		[13.4, () => setSnap({ mode: 'calm', cause: 'selftest' })],
+		[13.9, () => check('calm in the quiet: quiet held in full', rs().phase === 'quiet' && rs().quietLeft === 1, rs().quietLeft)],
+		[14.0, () => setSnap({ mode: 'running', cause: 'continue' })],
+		[15.5, () => check('quiet runs again after the glass (1 s) + 1 s: not yet done', rs().phase === 'quiet' && !rs().nextLive, `${rs().phase}/${rs().quietLeft}`)],
+		[16.3, () => check('quiet over: next live, heart ALONE, room artery', rs().nextLive && st().heart === 'ALONE', `${rs().phase}/${st().heart}`)],
+		[16.4, () => startReplayStage({ stage: 2.0, fall: 1.0, quiet: 1.0, object: monitor })],
+		[16.7, () => check('second stage: GAUGE again', rs().phase === 'stage' && st().heart === 'GAUGE', `${rs().phase}/${st().heart}`)],
+		[17.6, () => setSnap({ mode: 'calm', cause: 'selftest' })],
+		[17.9, () => check('calm in the stage: interrupted, lapse cut, bed back to 0.7', rs().phase === 'interrupted' && st().scene.tool === 'off' && st().scene.flowTarget === 0.7, `${rs().phase}/${st().scene.tool}/${st().scene.flowTarget}`)],
+		[18.0, () => setSnap({ mode: 'running', cause: 'continue' })],
+		[18.1, () => enterAudioScene(2)],
+		[18.2, () => setInsideWall(true)],
+		[18.8, () => check('inside the wall: muffle 1, flow 1', st().scene.muffle === 1 && st().flow === 1, st().scene.muffle)],
+		[18.9, () => setInsideWall(false)],
+		[19.0, () => (cueOk.value = playCue('SND-S2-ENGULF', { variant: 4, positions: [panel, monitor, model, panel] }) && playCue('SND-S3-FIBRIN', { duration: 1.0, object: model }))],
+		[19.3, () => check('engulf + fibrin loop running', cueOk.value && st().scene.fibrin, st().scene.fibrin)],
+		[20.3, () => check('fibrin loop ended by itself', !st().scene.fibrin)],
+		[20.4, () => enterAudioScene(4)],
+		[20.5, () => startTool('inflate', { object: model })],
+		[20.6, () => setToolGauge(1, true)],
+		[21.0, () => check('inflate: tool sine sounding, bed at the model', st().scene.tool === 'inflate' && st().gains.toolSine > 0 && st().scene.bedPlace === 'model', `${st().scene.tool}/${st().gains.toolSine}`)],
+		[21.1, () => stopTool()],
+		[21.6, () => check('released: tool off, sine 0', st().scene.tool === 'off' && st().gains.toolSine < 0.0005, st().gains.toolSine)],
+		[21.7, () => flowReturn()],
+		[22.2, () => check('return: flow to 1, +3 dB, BACK, bed on the tool chain', st().scene.flowTarget === 1 && st().scene.bedLevelDb === 3 && st().heart === 'BACK' && st().scene.tool === 'bed', `${st().scene.bedLevelDb}/${st().heart}/${st().scene.tool}`)],
+		[24.9, () => check('return settled at 0 dB', st().scene.bedLevelDb === 0, st().scene.bedLevelDb)],
+		[25.0, () => finishAudio()],
+		[25.5, () => check('finish: heart OFF, stage fading', st().scene.finished && st().heart === 'OFF' && st().gains.stage < 0.99, `${st().heart}/${st().gains.stage}`)],
+		[25.6, () => enterAudioScene(1)],
+		[25.6, () => setTimeMode('slow')],
+		[26.6, () => check('scene 1 again: stage open, not finished', !st().scene.finished && st().gains.stage > 0.9, st().gains.stage)],
+		[26.7, () => check('events per frame within 64', st().events.maxFrame <= 64, st().events.maxFrame)],
+		[26.7, () => check('no node created after the build (Phase 3)', createdAfterBuild === 0, createdAfterBuild)],
 	];
+	const cueOk = { value: false };
+	const st = () => getAudioStats();
+	const rs = () => getReplayStatus();
 	function check(name, pass, value) {
 		selftest.results.push({ t: selftest.step, name, pass: !!pass, value: value === undefined ? null : value });
+		// A failed check fails the shot (it logs a console error).
+		if (!pass) console.error(`[SELFTEST] FAIL ${name}: ${JSON.stringify(value === undefined ? null : value)}`);
 	}
 	function runSelftest() {
 		if (!selftest || !isAudioUnlocked()) return;
@@ -609,6 +812,7 @@ export function startDevScene(globals, frameHooks, options) {
 
 	frameHooks.push((delta) => {
 		runSelftest();
+		updateGauge();
 		updateAudio();
 		updateMonitor();
 		if (renderer.xr.isPresenting) {

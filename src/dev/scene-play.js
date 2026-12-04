@@ -26,7 +26,14 @@
  * held view), skips=<id>:<id> (leave those steps by "Skip step"),
  * white=any (scan the first white cell found; default: an
  * "eater" first, so that S1-05 is offered),
- * route=<route> (the lesson's own preset). Run with
+ * route=<route> (the lesson's own preset), preview=1 (the link preset of
+ * T-006: calm pause 1 and Scenes 2-3 after Scene 1; the driver presses the
+ * marked wall, the age / replay / clock dials, and scans the stuck white
+ * cell, its droplets, the caught platelets and the clot through the aim
+ * cones of src/scenes/world2.js / world3.js; budgets per scene from the
+ * preview's scenes; `report().todo` lists hooks still stubbed), divert=1
+ * (in S3-03: "Calm view" on the bar, then the calm panel's "as a diagram":
+ * the engine's divert to S3-91). Run with
  *   bash tools/shot.sh --timeout 600000 dev=play
  * (NOT with xr=1: the driver enters the session itself, before
  * [SHOT_READY]).
@@ -58,6 +65,18 @@ const CHOICE = {
 	'S1-06': ['p1-1'],
 	'S1-08': ['p1x-1'],
 	'S1-09': ['gap-1'],
+	// Preview (T-006, `preview=1`): calm pause 1, Scenes 2-3.
+	'C1-01': ['continue'],
+	'S2-02': ['p2-1'],
+	'S2-04': ['leave'],
+	'S2-08': ['gap-1'],
+	'S2-09': ['p2x-1'],
+	'S2-90': ['continue'],
+	'S3-01': ['s3-scene'],
+	'S3-02': ['p3-1'],
+	'S3-06': ['p3b-1', 'call-1'],
+	'S3-07': ['gap-1'],
+	'S3-90': ['continue'],
 };
 /** World / slot targets per step, when the panel offers no button. */
 const WORLD = {
@@ -71,7 +90,20 @@ const WORLD = {
 	'S1-06': { target: 'Cockpit_ShowPlatelets' },
 	'S1-07': { target: 'Cockpit_DensityLever', holdMs: DENSITY_HOLD_MS },
 	'S1-08': { target: 'Cockpit_TracerButton' },
+	// Preview: the marked wall, the age / replay / clock dials, and the aim
+	// cone over the world points of world2 / world3 (`points`).
+	'S2-01': { target: 'wall-zone' },
+	'S2-03': { target: 'agedial' },
+	'S2-04': { points: 'world2' },
+	'S2-05': { target: 'agedial' },
+	'S2-06': { target: 'agedial' },
+	'S2-09': { target: 'Cockpit_TracerButton2' },
+	'S3-03': { points: 'world3', target: 'replaydial' },
+	'S3-04': { points: 'world3', target: 'replaydial' },
+	'S3-05': { target: 'replaydial' },
+	'S3-06': { target: 'clockdial' },
 };
+const SCAN_ID = { world2: 'scan2', world3: 'scan3' };
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
@@ -117,7 +149,7 @@ function makePerfStates(globals, frames) {
 		}
 		return false;
 	}
-	return {
+	const states = {
 		S0: () => until('S0-04', () => stage.shown.kind === 'caption'),
 		'S1-work': () => until('S1-02'),
 		'S1-density': async () => {
@@ -133,6 +165,44 @@ function makePerfStates(globals, frames) {
 			return getSessionState().calm;
 		},
 	};
+	if (!lesson.preview) return states;
+	// Preview (`preview=1`): the budget states of Scenes 2-3 (render
+	// engineer's ids), reached by the same skip path; a dial run is
+	// started through the dial target's own press handler.
+	const pressDial = async (id) => {
+		const t = stage.interactions.targets.find((x) => x.id === id);
+		if (!t) return false;
+		for (let i = 0; i < 200 && !(t.enabled === undefined || (typeof t.enabled === 'function' ? t.enabled() : t.enabled)); i++) await frames(2);
+		t.onPress({ kind: 'mouse', hand: 'mouse', controller: null });
+		await frames(20);
+		return true;
+	};
+	const calmAt = async (stepId) => {
+		if (!(await until(stepId))) return false;
+		requestCalm('press');
+		await frames(30);
+		return getSessionState().calm;
+	};
+	Object.assign(states, {
+		'S2-flow': () => until('S2-01'),
+		'S2-cut': async () => {
+			if (!(await until('S2-05'))) return false;
+			await frames(120);
+			return true;
+		},
+		'S2-lapse': async () => {
+			if (!(await until('S2-03', () => stage.shown.kind === 'caption'))) return false;
+			return pressDial('agedial');
+		},
+		'S2-calm': () => calmAt('S2-01'),
+		'S3-pre': () => until('S3-03'),
+		'S3-replay': async () => {
+			if (!(await until('S3-05'))) return false;
+			return pressDial('replaydial');
+		},
+		'S3-calm': () => calmAt('S3-03'),
+	});
+	return states;
 }
 
 function buttonsOf(stage, kind) {
@@ -167,6 +237,7 @@ export function startDevScene(globals, frameHooks, options) {
 	const holdStop = !!q.holdstop && q.holdstop !== '0';
 	const skips = new Set(String(q.skips || '').split(/[,:]/).filter(Boolean));
 	const skipped = new Set();
+	const driver = { s207: false, goInTried: false, diverted: false, calmAsked: false };
 	const { stage, engine, world1 } = lesson;
 	const interactions = stage.interactions;
 	const result = {
@@ -389,6 +460,21 @@ export function startDevScene(globals, frameHooks, options) {
 		);
 	}
 
+	/** Scans a world point of the preview worlds (point-scan.js). */
+	async function scanPoint(which, pt) {
+		const wd = lesson.preview[which];
+		const id = SCAN_ID[which];
+		return press(
+			() => pt.pos,
+			() => {
+				const p = pointer();
+				const c = wd.scan.candidate;
+				return !!p && !!p.scan && p.scan.id === id && !!c && c.index === pt.index;
+			},
+			{ label: `${id}:${pt.kind}`, origin: scanFrom },
+		);
+	}
+
 	// ── Session ─────────────────────────────────────────────────────────
 	async function enterXR() {
 		const start = performance.now();
@@ -462,6 +548,11 @@ export function startDevScene(globals, frameHooks, options) {
 		const cur = engine.current;
 		const s = getSessionState();
 		if (s.mode === 'calm') {
+			// `divert=1`: Scene 3's calm panel "as a diagram" (UI-24) once.
+			if (q.divert && !driver.diverted && stage.calmPanel.mesh.visible && buttonsOf(stage, 'calm').includes('calm-diagram')) {
+				driver.diverted = true;
+				return pressButton('calm', 'calm-diagram');
+			}
 			if (stage.calmPanel.mesh.visible && buttonsOf(stage, 'calm').includes('calm-continue')) return pressButton('calm', 'calm-continue');
 			return null;
 		}
@@ -471,7 +562,11 @@ export function startDevScene(globals, frameHooks, options) {
 		const shown = stage.shown;
 		const ids = shown ? buttonsOf(stage, shown.kind) : [];
 		if (shown && stage.handles[shown.kind].panel.disabled) return null;
-		for (const k of ['next', 'save', 'fit-go-on']) if (ids.includes(k)) return pressButton(shown.kind, k);
+		// A dimmed button (S3-05's "next" during the red stage and its quiet)
+		// is not pressed: a student waits for it to light.
+		const dimmed = shown && shown.content.button && shown.content.button.dimmed ? shown.content.button.id : null;
+		for (const k of ['next', 'save', 'fit-go-on']) if (ids.includes(k) && k !== dimmed) return pressButton(shown.kind, k);
+		if (dimmed) return null;
 		if (step === 'S0-01' && shown && shown.content.testLine) {
 			const n = /\d+/.exec(shown.content.testLine);
 			if (n && ids.includes(`fit-${n[0]}`)) return pressButton(shown.kind, `fit-${n[0]}`);
@@ -484,11 +579,37 @@ export function startDevScene(globals, frameHooks, options) {
 			const want = lesson.log.data.scannedWhite === 'monocyte' ? 'nuc-2' : 'nuc-1';
 			if (ids.includes(want)) return pressButton(shown.kind, want);
 		}
+		if (q.divert && !driver.diverted && !driver.calmAsked && step === 'S3-03' && cur.record.pages >= 1) {
+			driver.calmAsked = true;
+			return pressTarget('calm');
+		}
+		if (step === 'S2-07' && ids.includes('run-path')) {
+			// Switch one card first, then "run to today".
+			if (!driver.s207) {
+				driver.s207 = true;
+				return pressButton(shown.kind, 'risk-1');
+			}
+			return pressButton(shown.kind, 'run-path');
+		}
+		if (step === 'S2-04' && ids.includes('go-in')) {
+			// "Go in" by aiming at the stuck cell itself (else the button).
+			const pts = lesson.preview.world2.scanPoints();
+			if (pts.length && !driver.goInTried) {
+				driver.goInTried = true;
+				return scanPoint('world2', pts[0]);
+			}
+			return pressButton(shown.kind, 'go-in');
+		}
 		for (const id of CHOICE[step] || []) if (ids.includes(id)) return pressButton(shown.kind, id);
 		if (step === 'S0-03' && !s.calm) return pressTarget('calm');
 		const w = WORLD[step];
 		if (!w) return null;
 		if (w.scan) return scan(w.scan);
+		if (w.points && lesson.preview) {
+			const pts = lesson.preview[w.points].scanPoints();
+			if (pts.length) return scanPoint(w.points, pts[0]);
+			if (!w.target) return null;
+		}
 		const t = targetById(w.target);
 		if (!t || !t.mesh.visible || !interactions._usableNow(t)) return null;
 		let parentsVisible = true;
@@ -617,6 +738,12 @@ export function startDevScene(globals, frameHooks, options) {
 			if (skips.has(r.id) && r.status !== 'skipped') fail(`${r.id}: asked to skip, ended ${r.status}`);
 		}
 		const budget = { 0: lesson.scenes[0].budget, 1: lesson.scenes[1].budget };
+		if (lesson.preview) {
+			budget[2] = lesson.preview.scene2.budget;
+			budget[3] = lesson.preview.scene3.budget;
+			budget.C1 = lesson.preview.calmPause1.budget;
+			result.todo = lesson.report().todo;
+		}
 		for (const k of Object.keys(scenes)) scenes[k].budget = budget[k];
 		result.scenes = scenes;
 		for (const st of result.stuck) fail(`${st.step}: the driver could not complete it (${st.why}); skipped`);

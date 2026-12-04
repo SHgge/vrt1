@@ -1,56 +1,60 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 08:46 +0800 | HEAD at update: b6abf68 (+ this commit) | Branch: dev
+Updated: 2026-12-04 11:27 +0800 | HEAD at update: 92e42d2 (+ this commit) | Branch: dev
 
 ## Now
 
-Phase: 2 (vertical slice: Scene 0 + Scene 1) - APPROVED at GATE 1 (D-012, owner "continue" on 2026-12-03).
-Active task: docs/agent/tasks/T-005-phase2-vertical-slice.md (steps 0-1 DONE: Wave 2A all committed; step 2 = Wave 2B).
-Closed for review: T-003 (device read-out tools), T-004 (Phase 1 content lock); GATE 1 summary docs/agent/GATE1.md.
-Delegated/background (all Opus). Wave 2B DONE 1985c44 (Scenes 0-1 in the student build; ?dev=play ok:true, 15 steps).
-Wave 2C: DONE and committed - render probes 0c2ab5c + integration edits 3cb5fe9 (main chunk 227 kB gzip, PERF GREEN),
-core c1ff1c2 (aim-cone scan, dial setToLast, rod), sim white assist 25c3252, capture set 1b55c85, biomedical review
-8c5b721 (FAIL 4 blockers) + F-148 ruling 06507b2, qa audits + review 1a5bd55 (FAIL 3 majors), art pass 3826ca4, core fog
-fixes db54e74 + ba163fd (rest-frame-not-mixed PASSES). RUNNING: lesson-designer FIX ROUND (all queued items: T-005 Notes
-"EDITS QUEUED", T-005-art-notes-for-scenes.md, T-005-scan-scenes.patch); edits src/scenes, src/ui, src/lesson,
-src/index.js, src/dev/scene-play.js. Done when `audit.sh dev=play` passes ALL assertions. Cut off once by a network error (08:2x), resumed;
-snapshot refs/wip/20261204-082302. If it died again: relaunch the same and tell it to CONTINUE.
-Then: lesson-designer applies the returned edits to src/scenes / index.js; GATE 2 prep.
+Phase 2 slice LIVE on GitHub Pages: https://shgge.github.io/vrt1/ (owner merged PR #1 3b7bc7b; deploy run OK). Owner
+presents it TODAY 2026-12-04 16:00; owner's headset test of the live demo pending. GATE 2 still owed.
+Phase 3 STARTED in parallel before GATE 2 at the owner's request (D-013): docs/agent/tasks/T-006-phase3-scenes-2-5.md.
+T-005 (slice) is in review: left = text-fits on 3 SCRIPT lines + S1-05.fbr.1 term mark (biomedical, running), device
+checks. Closed: T-003, T-004.
+Delegated/background - Wave 3A RUNNING (all Opus), one owner per directory; if one died, relaunch it with T-006 step 1 +
+CONTINUE from disk:
+- sim 3A DONE dff04f2 (?dev=sim3).
+- bio Scenes 2-4 DONE 330b7f1 + 803b4ef (?dev=plaque-look). Wave 3A complete; all APIs in T-006-api-notes.md.
+- render warm registry DONE 80f12e3 (52 programs with preview vs 40 limit: placeholders + bake clones to cut);
+  visuals review DONE ace7a7c (PASS-WITH-FIXES; preview blockers B-1 + B-2 + M-1 FIXED 34bbe53; sim reads TEAR_PATCH /
+  depositHeight DONE 7c5c630; B-3 flow hidden in the roll + P-0 notes -> 3B lesson-designer; then sim must read bio TEAR_PATCH).
+- core 3A DONE 52247c9 (?dev=controls3).
+- RUNNING 3B: lesson-designer wires Scenes 2-3 as a PREVIEW behind ?preview=1 (src/scenes, src/ui, src/lesson,
+  src/index.js, scene-play.js), hand-back by about 13:00.
+- sound DONE aeadf82 (Scenes 2-5 cues; API in docs/agent/tasks/T-006-api-notes.md).
+- lesson-designer 3A DONE 43185f5 (strings, 118 pages, skeletons, preview flag); hooks per scene in T-006-api-notes.md.
+- biomedical DONE 1781cad (slice blockers closed, text-fits lines shortened, Phase 3 preflight review).
+PRIORITY (owner asked for more at 16:00): Scenes 2-3 first in every owner (sent 09:4x); a rough PREVIEW behind
+`?preview=1` may be offered at 14:00 if stable; the main route stays the published demo. Told the owner: 2-3 preview
+about 50-60 %, 4-5 about 20 %, full quality not today.
+Then Wave 3B: lesson-designer integrates Scene 2, 3, 4, 5 (worlds, lesson-app, index.js, dev=play), Wave 3C reviews.
 
 ## Uncommitted work expected
 
-- Why uncommitted (at the time above): the lesson-designer fix round is mid-edit (check.sh red until it finishes).
-- Snapshots: refs/wip/20261204-003549 (2C), refs/wip/20261203-222127, refs/wip/20261203-195101.
-- Local dev is ahead of origin/dev (not pushed: every push needs the owner's OK).
+- Why uncommitted: the six Wave 3A agents are mid-edit in their own directories; each set is committed after its
+  hand-back + a worktree build of HEAD + that set (check.sh) + dev=play ok:true.
+- Snapshots: refs/wip/20261204-095435 (3A), refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
 ## Next (ordered)
 
-1. Each 2C hand-back: verify (check.sh, dev=play ok:true, look at PNGs), commit, route edits to lesson-designer.
-2. Then device checks for the owner (student path on the headset, DC-021, DC-022) and GATE 2.
-3. Owner device checks waiting whenever convenient: DC-021 (?dev=text) and DC-022 (?dev=flowcomfort), address from
-   `bash tools/dev.sh status` (now 192.168.2.15).
+1. Each 3A hand-back: verify, commit, route APIs to the lesson-designer.
+2. If the owner reports a demo problem: fix on dev, cut release/2026-12-04-demo-fix, owner merges (before 16:00).
+3. Wave 3B integration, 3C reviews, device checks, release for GATE 3.
 
 ## Waiting on user
 
-- OWNER PRESENTS TODAY 2026-12-04 16:00. Told (08:45): not everything can be finished; target = Scenes 0-1 demo working
-  and committed by about 12:00, owner headset test 12:00-13:30, freeze 14:00, Mongolian slides. Asked: what the
-  presentation needs (slides / headset demo / both, audience) and where the demo runs (Mac dev server on the same
-  Wi-Fi, or GitHub Pages - needs the owner's OK for push and main).
-
-- Owner request recorded for later: BACKLOG H-22 realistic 3D heart (after GATE 2).
-- Nothing blocking. Optional: push of dev; Pages source + main protection (DELIVERY.md 5-6b); DC-015 / DC-017.
-- D-008: apart from the gates, push, main and discarding work, take defaults without asking.
+- Headset test of https://shgge.github.io/vrt1/ before 16:00 (steps given in chat). DC-021 / DC-022 still open.
+- Any push needs the owner's OK; agents never push or merge main. Later releases: release/* branch, owner merges.
+- Later: BACKLOG H-22 realistic heart.
 
 ## Do not
 
-- Never commit on or push to main; no push at all without the owner's OK (D-001). No local main exists - do not create it.
-  No student-facing medical text or number without a FACTS row and biomedical-content-expert review; strings come from
-  SCRIPT only. Never call a headset-only fact verified.
+- Never commit on or push to main. No student-facing medical text or number without a FACTS row and
+  biomedical-content-expert review; strings come from SCRIPT only. Never call a headset-only fact verified.
 
 ## Environment notes
 
-- Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (not on PATH; tools/*.sh source tools/env.sh). Dev server: bash tools/dev.sh
-  start -> https://localhost:8081, headset https://192.168.2.15:8081/ (changes with the network: also seen 192.168.0.15, 172.20.10.4 - use the address `bash tools/dev.sh status` prints). Live reload is off: reload by hand.
-- origin = https://github.com/SHgge/vrt1.git (public). No gh CLI; push works (osxkeychain). .shots/ is scratch; cited
-  evidence is published to docs/research/evidence/<T-id>/. Custom subagents: .claude/agents/ (loaded at session start).
-- Headset reports: .claude/state/device-reports/ (never delete headset files); copies in device-reports-headset/ (67).
+- Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (tools/*.sh source tools/env.sh). Dev server: bash tools/dev.sh start;
+  LAN address from `bash tools/dev.sh status` (it changes: 192.168.2.15 / 192.168.0.15 / 172.20.10.4). Live reload off.
+- origin = https://github.com/SHgge/vrt1.git (public); main had a GitHub-made README commit, joined in f353ddf / 4552927.
+  No gh CLI; push works (osxkeychain). Pages: GitHub Actions on push to main.
+- Verify a set alone: git worktree add <scratch> HEAD, copy the set, symlink node_modules, bash tools/check.sh.
+- Headset reports: .claude/state/device-reports/ (never delete headset files); copies in device-reports-headset/.

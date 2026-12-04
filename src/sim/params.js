@@ -11,6 +11,8 @@
  * Frozen objects only: nothing here changes at run time.
  */
 
+import { TEAR_PATCH } from '../bio/deposit-shape.js';
+
 /** Magnification of the cell view, Scenes 1-3 (F-143). */
 export const MAGNIFICATION = 20000;
 /** One metre of scene in micrometres at MAGNIFICATION (F-143: 50 um). */
@@ -305,4 +307,227 @@ export const COMFORT = Object.freeze({
 	linearRadius: 5,
 	steadyLowHz: 0.8,
 	steadyLowShare: 0.02,
+});
+
+/* ------------------------------------------------------------------ */
+/* Scenes 2-4: the deposit, the clot and the treatment (S1 C.7, F.2,   */
+/* F.2a, F.3, F.4; T-006). Real lengths in millimetres, scene lengths  */
+/* in metres at MAGNIFICATION. "authored" = a rate or count no row     */
+/* gives (S1 A.1 kind 2), shown under a labelled clock.                */
+/* ------------------------------------------------------------------ */
+
+/** Healthy lumen radius, real, mm (F-029; S1 F.2 R_0). */
+export const LUMEN_R0_MM = LUMEN_DIAMETER_MM / 2;
+/** Scene metres per real millimetre at MAGNIFICATION (F-143: 20 m). */
+export const SCENE_M_PER_MM = MAGNIFICATION * 1e-3;
+/** Seconds of a year (Julian; S1 B.4 and F-153 use 31,557,600). */
+export const SECONDS_PER_YEAR = 31557600;
+
+/** Remodelling threshold of the burden (F-085: the channel keeps its area
+ *  until the plaque fills about 40 % of the area inside the inner elastic
+ *  sheet); beyond it the lumen takes the loss (design choice, S1 M-15). */
+export const REMODEL_LIMIT = 0.4;
+
+/** Marks of the age dial (S1 F.2; design choice, SCENES gives five marks
+ *  without ages; label of F-159 "typical ages"). */
+export const AGE_MARKS = Object.freeze([15, 25, 35, 45, 52]);
+/** Plaque burden at the marks, his path (S1 F.2 table: 0.40 = F-085's
+ *  threshold, 0.70 after F-091; the rest authored). */
+export const BURDEN_AT_MARKS = Object.freeze([0.12, 0.2, 0.3, 0.4, 0.7]);
+/** Uneven growth (F-088): two jumps inside the linear stretches, + 0.03 at
+ *  age 41 and + 0.15 at age 49 (S1 F.2; authored). A jump is drawn as a
+ *  ramp of JUMP_YEARS of age (design choice: 0.6 s of a run). */
+export const BURDEN_JUMPS = Object.freeze([
+	Object.freeze({ age: 41, db: 0.03 }),
+	Object.freeze({ age: 49, db: 0.15 }),
+]);
+export const JUMP_YEARS = 1;
+/** Core share of the plaque area at the marks (F-080: over 10 % in three
+ *  quarters of thin-cap plaques; values authored, S1 F.2). */
+export const CORE_SHARE_AT_MARKS = Object.freeze([0, 0, 0.1, 0.2, 0.3]);
+/** Foam cells drawn at the marks (F-073, F-076; counts authored). */
+export const FOAM_CELLS_AT_MARKS = Object.freeze([0, 8, 16, 24, 30]);
+/** Calcium specks and cholesterol crystals: share of the drawn budget at
+ *  the marks ("a few" at 45, "some" at 52: F-081, F-082; authored). */
+export const CRYSTAL_SHARE_AT_MARKS = Object.freeze([0, 0, 0, 0.3, 1]);
+/** Stage keys at the marks (F-077, F-078, F-159; student names in SCRIPT). */
+export const STAGE_AT_MARKS = Object.freeze([
+	'dots',
+	'streak',
+	'pool',
+	'cap',
+	'thinCap',
+]);
+/** Fibrous cap: ONE thickness from the moment it exists (F-086 default
+ *  55 um; F-079: never drawn thinning; S1 C-16). It spreads over the core
+ *  between CAP_FORM_AGES (authored; its thickness never changes). */
+export const CAP_THICKNESS_UM = 55;
+export const CAP_FORM_AGES = Object.freeze([40, 45]);
+/** Second life path (S2-07): each favourable card multiplies the growth
+ *  rate by this (design choice; only the direction has rows, F-130 to
+ *  F-134; fixed label of F-097). Heredity is locked (F-132). The second
+ *  path's cap is drawn at 100 um (model value above the 84 um of stable
+ *  plaques, F-086; never printed, review FM-12). */
+export const CARD_FACTOR = 0.85;
+export const LIFE_CARDS = Object.freeze(['tobacco', 'salt', 'exercise', 'heredity']);
+export const LOCKED_CARDS = Object.freeze(['heredity']);
+export const SECOND_PATH_CAP_UM = 100;
+
+/** Along the vessel (S1 F.2; F-080, F-030): core 9 mm, shoulders of 2 mm
+ *  each (authored, M-14), 13 mm in all between two branches 18 mm apart. */
+export const PLAQUE_CORE_MM = 9;
+export const PLAQUE_SHOULDER_MM = 2;
+/** The station of Scenes 2-3 (UI-16; S1 C.7 rule C-08, F.2a): where the
+ *  burden at age 52 is 0.51, the lumen area 0.81 of healthy and the
+ *  diameter down by 10 % (near-wall factor 1.37). */
+export const STATION_BURDEN = 0.51;
+
+/** Age-dial runs (S1 B.4, F.2; F-153 formula): 6.0 s for each ten-year
+ *  step, 4.2 s for the last step of seven years: ONE factor 5.26e7,
+ *  "1 second = 20 months". */
+export const AGE_RUN_SECONDS = Object.freeze([6.0, 6.0, 6.0, 4.2]);
+
+/** Deposit relief at the station, form (c) of UI-17 (S1 F.2a, E.7): the
+ *  drawn wall keeps a HEALTHY ARC round the seat; the deposit rises ahead
+ *  from its lateral margin with a slope of at most 1.46 (so the lane
+ *  distance d_min of E.6 holds) and covers the far half of the
+ *  circumference. Its height is set so that the lumen area lost equals
+ *  the C.7 value at the station (thin-layer area). Along the 40 m slab
+ *  (2 mm of a 13 mm plaque) the station's cross-section is kept: a cell
+ *  path never tilts along the stream (UI_RULES A.2). Design choices. */
+export const DEPOSIT = Object.freeze({
+	margin: 2.5, // a of the lateral margin, m ahead of the seat
+	slope: 1.46, // steepest slope of the face (S1 E.7)
+	knee: 0.2, // rounding of the foot and of the top, m
+	arc: Math.PI * LUMEN_R, // arc covered by the deposit (half the wall), m
+});
+
+/** Scene 2 particles (S2-03; F-070 to F-072). Drawn size and the true
+ *  size: the drawing factor is computed, never typed (S1 A.3). The drawn
+ *  size is a PLACEHOLDER until src/bio exports its own (O-03). */
+export const LDL_TRUE_NM = Object.freeze({ min: 18, max: 23 }); // F-071
+export const LDL_DRAWN_M = 0.02;
+/** Beads in the blood near the worked wall and in the wall (PERF_BUDGET
+ *  D.3: 1,500 LDL beads in all). Authored split. */
+export const LDL_COUNTS = Object.freeze({ blood: 500, wall: 1000 });
+/** In-wall timing per bead, years of age after its entry (authored; no row
+ *  gives a rate, S1 F.2): crossing the lining, change of tint, clumping. */
+export const LDL_TIMING = Object.freeze({ cross: 0.6, change: 3, clump: 5, clumpTake: 2 });
+/** Streak footprint on the worked wall (UI-17 wall target zone 4.2-6.1 m:
+ *  4.0-6.0 m ahead on the floor wall): centre a, half-lengths along the
+ *  stream and across, m; depth of the beads below the lining, m. */
+export const STREAK = Object.freeze({ a: 5.0, halfS: 1.6, halfA: 0.8, depthMin: 0.05, depthMax: 0.6, clusters: 12 });
+
+/** The monocyte of S2-04 (S1 F.2): rolling at 10 um/s = 0.2 m/s of scene
+ *  in real time (inside F-063's 5-50 um/s, Unverifiable: labelled), over
+ *  1.5 m (authored), then shortened steps (F-153 label). */
+export const MONOCYTE = Object.freeze({
+	rollSpeed: 10e-6 * MAGNIFICATION, // 0.2 m/s
+	rollLength: 1.5,
+	enterSeconds: 3,
+	engulfSeconds: Object.freeze([1.5, 2.2, 3.2, 4.5]),
+	diameterUm: 8, // F-016 monocyte; S1 F.2
+	foamDiameterUm: 3 * RED_DIAMETER_UM.mode, // "about three red-cell widths" (F-084, art estimate, no number shown)
+	flatten: 0.8, // arrest: flattens slightly (authored)
+	skipSeconds: 6, // "Skip step" plays the same sequence in 6 s
+	/** Droplets visible at the start and arriving after swallows 1..4:
+	 *  1, 2, 2, 3, 4 = 12 in all (PERF_BUDGET D.3: 12 droplets); after each
+	 *  swallow more are waiting than before (SCENES S2-04). Authored. */
+	droplets: Object.freeze([1, 2, 2, 3, 4]),
+	followers: 3, // "three more monocytes arrive" (F-076, mice)
+});
+
+/** Scene 3 clocks (S1 F.3; F-154 formula). Replay stretches: laboratory
+ *  minutes covered (F-103 anchors 1, 7.6, 17 min; 3 min authored) and
+ *  seconds shown; ONE factor = total lab seconds / total shown = 46.8. */
+export const CLOT_STRETCHES = Object.freeze([
+	Object.freeze({ from: 0, to: 1, seconds: 1.3, key: 'activate' }),
+	Object.freeze({ from: 1, to: 3, seconds: 2.6, key: 'paleStart' }),
+	Object.freeze({ from: 3, to: 7.6, seconds: 5.9, key: 'threads' }),
+	Object.freeze({ from: 7.6, to: 17, seconds: 12.0, key: 'red' }),
+]);
+/** Anchors of F-103 (minutes of the laboratory model) and the authored
+ *  open diameter of the channel the plaque left (S1 F.3 items 2-3). */
+export const CLOT_T = Object.freeze({ firstBuild: 1, sizeable: 7.6, closed: 17, fibrin: 3, pocketRed: 12 });
+export const CLOT_D_SIZEABLE = 0.837; // o = 1 - d^2 = 0.30 at 7.6 min (M-09)
+/** Lumen left by the full lesion at age 52 (S1 F.2: 0.50 of healthy). */
+export const LESION_LUMEN_SHARE = 0.5;
+/** Flow plateau (F-065: resting flow unchanged up to about 80 % diameter
+ *  narrowing); the fall to zero over the last 20 % is authored (M-08). */
+export const FLOW_PLATEAU_NARROWING = 0.8;
+/** The cue before the tear (RC-15: at least 2 s) and the authored opening
+ *  of the cap (no time claim, M-11; FM-09). */
+export const TEAR = Object.freeze({ cueSeconds: 2, openSeconds: 3, flapThickness: 0.5 });
+/** Where the cap tears in the world: THE tear patch of src/bio
+ *  (deposit-shape.js TEAR_PATCH, one definition; review B-1): on the
+ *  cap's lateral shoulder on the face of the deposit rising ahead (S1 F.2a
+ *  form (c); F-099): s = the crack's place along the stream, a ahead, m;
+ *  length along the stream and width up the face. At least 3 m from E
+ *  (RC-15): the audit `rupture-distance` measures it. */
+export const TEAR_SITE = Object.freeze({
+	s: TEAR_PATCH.x,
+	a: TEAR_PATCH.a,
+	length: TEAR_PATCH.length,
+	width: TEAR_PATCH.width,
+});
+/** Captures (S1 F.3 CAPTURE): six platelets on lanes that touch the patch
+ *  (authored count); each stops within 1 ms real (inside F-101's "under
+ *  2 ms"), i.e. 1e-3 x K seconds shown; the catches are spread over
+ *  CAPTURE_SPREAD seconds (the waiting between them is cut out, C-09). */
+export const CAPTURE = Object.freeze({
+	count: 6,
+	stopRealSeconds: 1e-3,
+	maxRealSeconds: 2e-3, // F-101
+	spreadSeconds: 2,
+	laneY: PLATELET_THICKNESS_UM * SCENE_M_PER_UM * 1.8, // 0.036 m: touching
+	activateSeconds: 1.0, // spiky over about 1 s shown (F-018)
+	activeDiameterUm: 2.4, // ball of the same volume (review W-12; model value)
+});
+/** Clot instance budget (PERF_BUDGET D.2 / D.3 at P100; halved at P50):
+ *  activated platelets, fibrin segments, trapped red cells. */
+export const CLOT_COUNTS = Object.freeze({
+	p100: Object.freeze({ platelets: 600, fibrin: 3000, red: 400 }),
+	p50: Object.freeze({ platelets: 300, fibrin: 1500, red: 200 }),
+	p25: Object.freeze({ platelets: 150, fibrin: 750, red: 100 }),
+});
+/** The clot in the world (authored; the channel closing is on the map):
+ *  a mound on the patch, semi-axes at full size along the stream, out of
+ *  the surface and across, m; it grows with the cube root of the closed
+ *  share o (linear in T over 1-3 min: clot.js moundScale). The red part reaches farther up- and downstream (F-107). */
+export const CLOT_MOUND = Object.freeze({ along: 1.2, out: 0.8, across: 1.0, redAlong: 1.35 });
+/** Fibrin drawn thickness, m: PLACEHOLDER until src/bio exports its own;
+ *  true 0.1-0.2 um = 2-4 mm of scene (F-109); the label factor is
+ *  computed from the two. */
+export const FIBRIN_DRAWN_M = 0.02;
+export const FIBRIN_TRUE_UM = Object.freeze({ min: 0.1, max: 0.2 });
+/** Muscle loss after occlusion (F-114: none before 20 min; F-115 points
+ *  joined by straight lines in log t, authored interpolation). Minutes. */
+export const MUSCLE_LOSS = Object.freeze([
+	Object.freeze([20, 0]),
+	Object.freeze([40, 0.38]),
+	Object.freeze([180, 0.57]),
+	Object.freeze([360, 0.71]),
+	Object.freeze([1440, 0.85]),
+]);
+/** Time of reopening after occlusion for the two endings of S3-06 ("call"
+ *  or "wait"): two authored sizes, both with survival, a moderate
+ *  difference, no number shown (FACTS rulings item 3, SCENES G-07). Design
+ *  choice; minutes. */
+export const REOPEN_MINUTES = Object.freeze({ call: 120, wait: 360 });
+
+/** Scene 4 (S1 F.4; F-123, F-155, F-127). */
+export const TREATMENT = Object.freeze({
+	magnification: 100, // F-155 recommendation; the label states it
+	stentDiameterMm: 3.0, // F-123
+	stentLengthMm: 18, // F-123
+	wireDiameterMm: 0.36, // F-125, F-160
+	wireStretchSeconds: 4.5, // each stretch at most 5 s (SCENES S4-03); speed authored
+	wireStretches: 3,
+	balloonHoldSeconds: 3, // SCENES S4-04; a real one 15-30 s (F-123)
+	stentMaxHoldSeconds: 4, // SCENES S4-05
+	flowReturnSeconds: 3, // S1 F.4, SCENES S4-06 (authored, M-17)
+	contrastFillMm: 80, // S1 F.4
+	meanVelocityMmS: MEAN_VELOCITY * 1000, // F-042: 139 mm/s
+	/** Flow grade of F-127 shown while q rises (authored thresholds). */
+	gradeAt: Object.freeze([0.15, 0.5, 0.95]),
 });

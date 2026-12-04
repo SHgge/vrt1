@@ -205,7 +205,10 @@ export function baseHandle(panel, render) {
  *     only lines[0] is shown), hint?: string (replaces the reserved third
  *     line, or the BODY line of a value caption), mark?: 'next'|'tap'|'none'
  *     (SCRIPT section 18), button?: { id, label } (shown when the mark
- *     allows it; for 'tap' only after hint 2 offers it), term?: string }
+ *     allows it; for 'tap' only after hint 2 offers it), term?: string,
+ *     wallWork?: boolean (UI-17: the caption stands at the UPPER caption
+ *     place, centre at eye level, so the wall target zone below it is free;
+ *     the panel moves only when this flag changes) }
  * @param {{ scene?: object, name?: string, zone?: object, onPress?: Function }} [options]
  */
 export function createCaption({
@@ -295,6 +298,18 @@ export function createCaption({
 			drawArrow(p.ctx, cx, cy, s, c.arrow, Math.max(3, p.degPx(0.3)));
 		}
 	});
+	// UI-17: a wall-work step's caption at the upper caption place.
+	let wallWork = false;
+	const setContent = handle.setContent;
+	handle.setContent = (c) => {
+		const want = !!(c && c.wallWork);
+		if (want !== wallWork) {
+			wallWork = want;
+			placeOnShell(panel.mesh, want ? ZONES.captionWallWork : zone);
+		}
+		setContent(c);
+	};
+	handle.isWallWork = () => wallWork;
 	if (scene) scene.add(panel.mesh);
 	return handle;
 }
@@ -429,6 +444,26 @@ export function createFullPanel({
 }
 
 /**
+ * The picture rectangle of a figure page, in canvas px (C.2a "Figure"):
+ * 21.7 = 0.75 + picture + 0.6 + lines x 2.24 + [0.75 + 4.5] + 1. The
+ * scene scripts compute a picture's scale (and its FOOT, UI-31) from it
+ * BEFORE the page is shown, so the foot's numbers are the drawn ones.
+ * @param {{ degPx(d: number): number, canvasW: number }} p the panel
+ * @param {{ lines?: number, hasButtons?: boolean, widthDeg?: number }} o
+ */
+export function figurePictureRect(p, { lines = 0, hasButtons = false, widthDeg = 40 } = {}) {
+	const D = p.degPx(1);
+	const full = p.canvasW - 2 * D * MARGIN;
+	const n = Math.min(2, lines);
+	const picDeg = (hasButtons ? 14.1 : 19.35) - 2.24 * n;
+	const picW = Math.min(D * Math.min(40, widthDeg || 40), full);
+	return { x: (p.canvasW - picW) / 2, y: D * 0.75, w: picW, h: D * picDeg };
+}
+
+/** Height of the FOOT band of UI-31 (degrees). */
+export const FOOT_DEG = 1.8;
+
+/**
  * Figure page (C.2a "Figure", UI-31). Content:
  *   { picture: { key: string, widthDeg?: number (<= 40), draw(ctx, rect) },
  *     foot?: { scale: string (FOOT.fld.scale), mag: string (FOOT.fld.mag),
@@ -452,11 +487,11 @@ export function createFigurePage({
 		p.drawBackground();
 		const n = Math.min(2, (c.lines || []).length);
 		const hasButtons = !!(c.buttons && c.buttons.length);
-		// 21.7 = 0.75 + picture + 0.6 + lines + [0.75 + 4.5] + 1 (C.2a "Figure").
-		const picDeg = (hasButtons ? 14.1 : 19.35) - 2.24 * n;
-		const picH = D * picDeg;
-		const picW = Math.min(D * Math.min(40, c.picture.widthDeg || 40), full);
-		const rect = { x: (p.canvasW - picW) / 2, y: D * 0.75, w: picW, h: picH };
+		const rect = figurePictureRect(p, {
+			lines: n,
+			hasButtons,
+			widthDeg: c.picture.widthDeg,
+		});
 		const ctx = p.ctx;
 		ctx.save();
 		ctx.beginPath();
@@ -501,7 +536,7 @@ function drawFoot(p, rect, foot, fit) {
 	const D = p.degPx(1);
 	const ctx = p.ctx;
 	const strip = p.font('STRIP');
-	const h = D * 1.8;
+	const h = D * FOOT_DEG;
 	const top = rect.y + rect.h - h;
 	ctx.fillStyle = COLORS.ink;
 	ctx.fillRect(rect.x, top, rect.w, h);

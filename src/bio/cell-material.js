@@ -17,6 +17,8 @@
  *                  fragment from the analytic profile (rbc-geometry.js)
  *   BIO_LEUKO      ruffled surface from a tiling slope texture, triplanar in
  *                  object space (so it turns with the cell)
+ *   BIO_TRAP       red cell caught in the clot: the vertex variable bioTrap
+ *                  (0-1, set by a hook) pulls it towards Thrombus Dark
  *   BIO_NEAR_FADE  dissolve near the live head with alpha-to-coverage
  *                  (UI-07: 1.0 -> 0.75 m for flowing cells, 0.5 m for the
  *                  still shell); the material sets alphaToCoverage
@@ -60,6 +62,9 @@ varying float vFade;
 	varying vec3 vObjToWorld1;
 	varying vec3 vObjToWorld2;
 #endif
+#ifdef BIO_TRAP
+	varying float vTrap;
+#endif
 #include <${BIO_MOTION_PARS}>
 
 void main() {
@@ -71,11 +76,17 @@ void main() {
 	#else
 		mat4 bioInstance = mat4( 1.0 );
 	#endif
+	// 0-1: how far a trapped red cell has turned towards Thrombus Dark
+	// (a hook may set it; BIO_TRAP reads it).
+	float bioTrap = 0.0;
 	#ifdef BIO_LOW_DISC
 		vDiscLocal = position.xz / ${(RBC_PROFILE.diameter / 2).toFixed(6)};
 	#endif
 
 	#include <${BIO_MOTION_MAIN}>
+	#ifdef BIO_TRAP
+		vTrap = bioTrap;
+	#endif
 
 	float bioSize = bioVar.x > 0.0 ? bioVar.x : 1.0;
 	float bioFlat = bioVar.y > 0.0 ? bioVar.y : 1.0;
@@ -142,6 +153,10 @@ varying float vFade;
 #ifdef BIO_LOW_DISC
 	varying vec2 vDiscLocal;
 	varying vec3 vDiscRadial;
+#endif
+#ifdef BIO_TRAP
+	uniform vec3 uTrapColor;
+	varying float vTrap;
 #endif
 #ifdef BIO_LEUKO
 	uniform sampler2D uRuffle;
@@ -214,6 +229,11 @@ void main() {
 	float tr = clamp( exp( - uThickK * ( path - 0.55 ) ), 0.0, 1.0 );
 	vec3 albedo = mix( uThick, uThin, tr );
 	albedo *= 1.0 + uJitterAmount * vJitter;
+	#ifdef BIO_TRAP
+		// Packed cells are red by overlap (F-008): a trapped disc is pulled
+		// towards Thrombus Dark as its capture ages (ART D.11 item 3).
+		albedo = mix( albedo, uTrapColor, vTrap );
+	#endif
 	float occl = 1.0;
 	#ifdef BIO_LEUKO
 		// Folds: deeper is darker and sees less of the fill.
@@ -307,6 +327,7 @@ const REDDEN_WORKING = [4, 16, 0.45];
  * @param {boolean} [options.nearFade]   dissolve near the live head (UI-07)
  * @param {[number, number]} [options.nearFadeRange]  [start, end] in metres
  * @param {[number, number, number]} [options.redden] [start, end, amount]
+ * @param {boolean} [options.trap]  BIO_TRAP (trapped red cells, D.11 d)
  * @param {THREE.Texture} [options.ruffle]  slope texture (leuko)
  * @returns {THREE.ShaderMaterial}
  */
@@ -320,6 +341,7 @@ export function createCellMaterial(options) {
 	if (kind === 'rbc' && lod === 'low') defines.BIO_LOW_DISC = '';
 	if (kind === 'leuko') defines.BIO_LEUKO = '';
 	if (options.nearFade) defines.BIO_NEAR_FADE = '';
+	if (options.trap) defines.BIO_TRAP = '';
 	defines.BIO_HAZE = '';
 	const fade = options.nearFadeRange || [1.0, 0.75];
 	const redden = options.redden || REDDEN_WORKING;
@@ -343,6 +365,7 @@ export function createCellMaterial(options) {
 			uRuffleScale: { value: 5.0 },
 			uRuffleDepth: { value: 1.0 },
 			uCavity: { value: look.cavity || 0 },
+			uTrapColor: { value: litAlbedo(0x64140f) },
 		},
 	]);
 	// Shared rig and head position: by reference, not cloned.

@@ -51,7 +51,18 @@ export const SINE_PEAK_FOR_RMS = Math.SQRT2;
  * estimate below put the bed 6.0 dB, the room tone 4.1 dB and the far layer 2 dB above their
  * targets. Re-measure after any change of a filter or of the noise table.
  */
-export const CAL = { bedDb: -1.4, roomDb: 0.5, farDb: 2.6 };
+export const CAL = {
+	bedDb: -1.4,
+	roomDb: 0.5,
+	farDb: 2.6,
+	// Phase 3: the bed on the tool chain (Scene 4, placed on the model),
+	// the tool chain's noise (wire, lapse wash, pressure) and the log pad.
+	// MEASURED 2026-12-04 (?dev=audio offline): model bed at flow 1 -0.5 dB
+	// rel. REF, log pad +1.1 dB above its 0 dB; tool noise on target.
+	modelBedDb: 0.5,
+	toolNoiseDb: 0,
+	logPadDb: -1,
+};
 
 /** RMS of the shared noise table (src/audio/noise.js normalises to it). */
 export const NOISE_RMS = 0.2;
@@ -182,6 +193,82 @@ export const PANNER = { refDistance: 1.3, rolloff: 1, maxDistance: 20 };
 
 /** C.5 pools (cut step 2 shrinks them to 3 + 2). */
 export const POOLS = { world: 4, ui: 3, worldCut: 3, uiCut: 2 };
+
+// ── Scenes 2-5 (Phase 3, T-006) ─────────────────────────────────────
+
+/**
+ * B.4 SND-LAPSE: soft even ticks at a constant rate over a quiet noise
+ * wash; constant rate and pitch, no acceleration. The wash runs on the
+ * tool chain (one 3D place: CK the dial that was pressed), the ticks on
+ * one world voice. Presets: decades (age dial, S2-03 / S2-05 / S2-06),
+ * map (S2-07 redraw at the panel), replay (S3-04, S3-05).
+ * `bedOff`: the bed follows the flow bar to 0 during the run (age dial).
+ */
+export const LAPSE = {
+	presets: {
+		decades: { rate: 8, bedOff: true },
+		map: { rate: 8, bedOff: false },
+		replay: { rate: 4, bedOff: false },
+	},
+	washHz: 600,
+	washQ: 0.5,
+	washDb: -9,
+	tickDb: -8,
+	fadeIn: 0.3,
+	fadeOut: 0.3,
+	bedRamp: 0.4,
+};
+
+/**
+ * S3-05 (SCENES S3-05; S1 O-09; SOUND_LIST B.3 / B.8 SND-S3-OCCLUDE): the
+ * red stage of 12.0 s at the replay factor, `flow` held at 0.7 and taken
+ * to 0 over its last 4 s (the last second a fade to nothing), then a quiet
+ * of 4 s (3 s on the jury demo) with only the heartbeat (ALONE) and the
+ * room tone at -20.
+ */
+export const REPLAY = { stage: 12, fall: 4, quiet: 4, quietDemo: 3, from: 0.7, lastFade: 1 };
+
+/** B.9 tools on the tool chain (dB rel. REF). */
+export const TOOL = {
+	wire: { hz: 500, q: 2, db: -8, attack: 0.06, release: 0.06 },
+	// Balloon and mesh tube: a sine whose pitch follows the gauge needle
+	// (220 Hz at rest, 330 Hz at the top of the band: a fifth), a second
+	// sine a fifth above inside the band, a soft "pressure" noise.
+	press: {
+		lo: 220,
+		hi: 330,
+		db: -6,
+		bandDb: -3,
+		fifthDb: -14,
+		noiseHz: 380,
+		noiseQ: 1,
+		noiseDb: -16,
+		attack: 0.15,
+		release: 0.3,
+		follow: 0.1,
+	},
+	stentDb: -5,
+	stentGrainRate: 6,
+};
+
+/** B.9 SND-S4-RETURN: flow 0 -> 1 over 3 s to +3 dB, settles at 0 in 2 s. */
+export const RETURN = { rise: 3, peakDb: 3, settle: 2 };
+
+/** B.10 SND-S5-LOG: three sines (196, 245, 294 Hz), A 0.6, held 1.5, D 1.5. */
+export const LOG_PAD = { f1: 196, upperBase: 49, db: 0, attack: 0.6, hold: 1.5, release: 1.5 };
+
+/** B.10 SND-S5-FINISH: everything to the room tone over 4 s, the room
+ *  tone to silence over 2 s more. */
+export const FINISH = { fade: 4, roomFade: 2 };
+
+/** B.3: bed of Scene 5 fades out over 3 s on entering. */
+export const SCENE5_BED_FADE = 3;
+
+/** B.8 SND-S3-PLATELET: at most 4 per second and 20 in all. */
+export const PLATELET_MAX = 20;
+
+/** Tickers (long even sequences on one world voice, written per frame). */
+export const TICKERS = 3;
 /** Queued hits per voice (sequences longer than the look-ahead). */
 export const VOICE_QUEUE = 16;
 

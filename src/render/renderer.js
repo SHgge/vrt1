@@ -24,8 +24,9 @@
  *   24   desktop pixel-ratio cap 1.5 (no effect in a session).
  *
  * Per-frame services (`updateRenderFrame`, called in the animation loop
- * before renderer.render): the in-session warm-up (src/render/warmup.js)
- * and the frame-time governor (src/render/governor.js).
+ * before renderer.render): a pending warm pass and the in-session warm-up
+ * (src/render/warmup.js) and the frame-time governor
+ * (src/render/governor.js).
  */
 import * as THREE from 'three';
 
@@ -35,6 +36,8 @@ import {
 	endSessionWarmup,
 	isSessionWarm,
 	recordInputSources,
+	runPendingWarmJob,
+	setWarmTarget,
 	updateSessionWarmup,
 } from './warmup.js';
 import { governorSession, startGovernor, updateGovernor } from './governor.js';
@@ -125,6 +128,7 @@ export function startRenderServices({
 	governor = true,
 }) {
 	startGovernor({ enabled: governor });
+	setWarmTarget(renderer, scene);
 	renderer.xr.addEventListener('sessionstart', () => {
 		const session = renderer.xr.getSession();
 		if (!session) return;
@@ -144,6 +148,9 @@ export function startRenderServices({
  * time (the XR frame time in a session). No allocation.
  */
 export function updateRenderFrame(time, renderer) {
+	// A warm pass waiting for a loop frame (src/render/warmup.js): drawn
+	// here, then overwritten by this frame's own render.
+	runPendingWarmJob();
 	if (!renderer.xr.isPresenting) return;
 	updateSessionWarmup();
 	if (isSessionWarm()) updateGovernor(time);

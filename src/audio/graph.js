@@ -231,6 +231,11 @@ export function buildGraph(ctx, options = {}) {
 	heart.place.node.connect(buses.heart);
 
 	// ── Tool loop (7 + place): wire, balloon, mesh tube (Scene 4) ───
+	// Phase 3: the same chain carries every sustained placed sound that is
+	// not the heartbeat, one at a time: the wash of SND-LAPSE (Scenes 2-3,
+	// at the dial), the three tools of S4-03 to S4-05, and from S4-06 the
+	// flow bed placed on the model (its filter switched to a low-pass). D.2:
+	// "the tool loop (which also carries the returning bed in S4-06)".
 	const tool = {
 		bp: biquad('bandpass', 500, 2),
 		noiseGain: gain(0),
@@ -288,20 +293,30 @@ export function buildGraph(ctx, options = {}) {
 	for (let i = 0; i < worldN; i++) world.push(makeVoice(buses.world, 'world', i));
 	for (let i = 0; i < uiN; i++) ui.push(makeVoice(buses.ui, 'ui', i));
 
-	// Periodic waves for the "partial tone" and bell programs (built once).
+	// Periodic waves for the "partial tone", bell, dyad and pad programs
+	// (built once; a PeriodicWave is a table, not a node). A dyad of two
+	// sines is ONE oscillator whose wave holds two harmonics of a lower
+	// base: `fifth` = harmonics 2 and 3 (play it at half the lower note),
+	// `third` = harmonics 4 and 5 (a quarter of the lower note), `triadUpper`
+	// = harmonics 5 and 6 (the upper two notes of SND-S5-LOG over 49 Hz).
+	const wave = (amps) =>
+		ctx.createPeriodicWave(
+			new Float32Array(amps.length),
+			new Float32Array(amps),
+		);
 	const waves = {
-		bell: ctx.createPeriodicWave(
-			new Float32Array([0, 0, 0]),
-			new Float32Array([0, 1, 0.25]),
-		),
-		partials: ctx.createPeriodicWave(
-			new Float32Array([0, 0, 0, 0, 0]),
-			new Float32Array([0, 1, 0.5, 0.3, 0.18]),
-		),
-		bright: ctx.createPeriodicWave(
-			new Float32Array([0, 0, 0, 0, 0]),
-			new Float32Array([0, 1, 0.6, 0.45, 0.35]),
-		),
+		bell: wave([0, 1, 0.25]),
+		partials: wave([0, 1, 0.5, 0.3, 0.18]),
+		bright: wave([0, 1, 0.6, 0.45, 0.35]),
+		octave: wave([0, 1, 0.5]),
+		fifth: wave([0, 0, 1, 0.316]),
+		third: wave([0, 0, 0, 0, 1, 0.9]),
+		triadUpper: wave([0, 0, 0, 0, 0, 1, 1]),
+		// SND-S3-CLOCK: 196 Hz with three, two, one or no upper partials,
+		// each step plainer (B.8).
+		clock3: wave([0, 1, 0.45, 0.28, 0.16]),
+		clock2: wave([0, 1, 0.38, 0.2]),
+		clock1: wave([0, 1, 0.3]),
 	};
 
 	// Start every source now: they run for the whole session (D.1).

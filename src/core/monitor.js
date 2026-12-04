@@ -32,9 +32,29 @@
  * soon as the engine is live. The flow bar keeps its last value (0.8 of
  * full until the engine gives one): never a zero the story did not set.
  *
+ * Story-driven flow (Scenes 3-4; SCENES S3-05, S3-91 page 4, S4-06):
+ *   `setFlowStory(value, seconds, { from })` takes the flow bar from the
+ *   audio engine's reading and ramps it to `value` (0..1) over `seconds`,
+ *   LINEARLY, while the monitor is LIVE only: in the PAUSED drawing the
+ *   readings stay frozen (UI-44), and the ramp goes on where it stopped
+ *   when the monitor is LIVE again. A ramp to 0 is the STORY's zero (the
+ *   blockage): only then may the bar reach 0, and it stays there, also in
+ *   PAUSED, until the story moves it again. `seconds` 0 sets the value at
+ *   once; asked for while PAUSED, it is applied in the first LIVE frame
+ *   (the first frame of a restarted stage, UI-22: never a change under the
+ *   pause mark). `from` starts the ramp at that value (e.g. 0 after the
+ *   "no reading yet" form of S4-06; the dashed outline should be turned
+ *   off in the same call: `setFlowNoReading(false)`). The returned promise
+ *   resolves true when the bar has arrived (false if replaced by a newer
+ *   call or released). `setFlowStory(null)` hands the bar back to the
+ *   engine's reading. The needle is never touched by the story: it beats
+ *   on (S3-05: "the flow bar falls to zero while the needle goes on
+ *   beating").
+ *
  * API:
  *   createMonitor({ side }) -> { group, update(delta), setFlowNoReading(on),
- *     setFlowStoryZero(on), status() }
+ *     setFlowStoryZero(on), setFlowStory(value, seconds, { from }) ->
+ *     Promise<boolean>, flowStory (getter), status() }
  *   side: -1 left (default: the read-out side when the writing hand is
  *   right), +1 right.
  */
@@ -198,11 +218,36 @@ export function createMonitor({ side = -1 } = {}) {
 	let k = 0; // 0 LIVE drawing, 1 PAUSED drawing
 	let needleValue = 0;
 	let flowValue = DEFAULT_FLOW;
-	let storyZero = false;
+	let storyZero = false; // setFlowStoryZero: the bar shows the story's 0
+	let zeroAllowed = false; // a story ramp to (or from) 0 may reach 0
 	let fallbackT = 0;
 	let engineDriven = false;
 	let drawing = 'LIVE';
 	let lastNeedleAngle = NEEDLE_REST;
+
+	// Story-driven flow bar (see the file header).
+	const story = { active: false, done: true, from: 0, to: 0, seconds: 0, t: 0, pending: false, resolve: null };
+	function settleStory(value) {
+		const r = story.resolve;
+		story.resolve = null;
+		if (r) r(value);
+	}
+	function stepStory(delta) {
+		if (!story.active) return;
+		if (story.pending) {
+			story.pending = false;
+			if (story.from !== null) setFlow(story.from);
+			story.from = flowValue;
+		}
+		if (story.done) return;
+		story.t = Math.min(story.seconds, story.t + Math.min(delta, 1 / 30));
+		const k = story.seconds > 0 ? story.t / story.seconds : 1;
+		setFlow(story.from + (story.to - story.from) * k);
+		if (k >= 1) {
+			story.done = true;
+			settleStory(true);
+		}
+	}
 
 	function setNeedle(v) {
 		needleValue = v;
@@ -210,7 +255,7 @@ export function createMonitor({ side = -1 } = {}) {
 		needle.rotation.z = lastNeedleAngle - Math.PI / 2;
 	}
 	function setFlow(v) {
-		flowValue = storyZero ? 0 : Math.min(1, Math.max(0.02, v));
+		flowValue = storyZero ? 0 : Math.min(1, Math.max(zeroAllowed ? 0 : 0.02, v));
 		fill.scale.x = Math.max(1e-3, flowValue);
 		fill.visible = flowValue > 0.001 && !dashed.visible;
 	}
@@ -231,11 +276,12 @@ export function createMonitor({ side = -1 } = {}) {
 			}
 			drawing = live ? 'LIVE' : 'PAUSED';
 			if (!live) return; // PAUSED: readings frozen where they were
+			stepStory(delta);
 			const r = getMonitorReading(scratch);
 			if (r.live) {
 				engineDriven = true;
 				setNeedle(r.needle);
-				if (Number.isFinite(r.flow) && r.flow > 0) setFlow(r.flow * (1 + 0.12 * (r.swell || 0)));
+				if (!story.active && Number.isFinite(r.flow) && r.flow > 0) setFlow(r.flow * (1 + 0.12 * (r.swell || 0)));
 			} else {
 				engineDriven = false;
 				const period = r.period > 0 ? r.period : 0.833;
@@ -254,9 +300,44 @@ export function createMonitor({ side = -1 } = {}) {
 			storyZero = !!on;
 			setFlow(flowValue);
 		},
+		/**
+		 * The story moves the flow bar (file header). `value` null hands the
+		 * bar back to the engine's reading.
+		 * @returns {Promise<boolean>}
+		 */
+		setFlowStory(value, seconds = 0, { from = null } = {}) {
+			settleStory(false);
+			if (value === null || value === undefined) {
+				story.active = false;
+				zeroAllowed = false;
+				setFlow(flowValue);
+				return Promise.resolve(false);
+			}
+			const to = Math.min(1, Math.max(0, value));
+			story.active = true;
+			story.to = to;
+			story.seconds = Math.max(0, seconds);
+			story.t = 0;
+			story.done = false;
+			// The story's own zero: the bar may reach 0 only on a story ramp to 0
+			// (or from a story value of 0).
+			zeroAllowed = to === 0 || from === 0;
+			// Applied in the first LIVE frame: never a change under the pause mark.
+			story.pending = true;
+			story.from = from === null ? null : Math.min(1, Math.max(0, from));
+			return new Promise((resolve) => {
+				story.resolve = resolve;
+			});
+		},
+		get flowStory() {
+			return story.active
+				? { to: story.to, seconds: story.seconds, t: Math.round(story.t * 1000) / 1000, arrived: story.done }
+				: null;
+		},
 		status() {
 			return {
 				drawing,
+				flowStory: this.flowStory,
 				ramp: Math.round(k * 100) / 100,
 				engineDriven,
 				needle: Math.round(needleValue * 1000) / 1000,

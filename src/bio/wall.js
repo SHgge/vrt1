@@ -352,6 +352,7 @@ export function createWallMaterial(paving, grain) {
 function buildRing(spec) {
 	const R = SIZES.lumenRadius;
 	const { x0, x1, s0, s1, step, hole, maxDist, relief, eye, seatHole } = spec;
+	const cutouts = spec.cutouts || [];
 	const nx = Math.round((x1 - x0) / step);
 	const ns = Math.round((s1 - s0) / step);
 	const positions = [];
@@ -394,6 +395,18 @@ function buildRing(spec) {
 			const xa = x0 + i * step;
 			const sa = s0 + j * step;
 			if (inHole(xa + step / 2, sa + step / 2)) continue;
+			// Worked wall (Scenes 2-3): a plaque patch or a window REPLACES the
+			// wall over its area, with no coplanar faces (PB D.2).
+			if (
+				cutouts.some(
+					(c) =>
+						xa + step / 2 > c.x0 &&
+						xa + step / 2 < c.x1 &&
+						sa + step / 2 > c.s0 &&
+						sa + step / 2 < c.s1,
+				)
+			)
+				continue;
 			if (
 				seatHole &&
 				Math.max(
@@ -516,6 +529,12 @@ function mergeDome(geometry, eye, radius) {
  * @param {number} [options.relief]  scale of the baked near relief (1 = as generated)
  * @param {number} [options.seatHole]  radius of the hole under the cockpit
  *   (default SEAT_HOLE_RADIUS; 0 = none)
+ * @param {{x0: number, x1: number, s0: number, s1: number}[]} [options.cutouts]
+ *   rectangles (x along the stream, s = arc ahead) where the wall is left
+ *   out because a worked-wall piece replaces it (Scenes 2-3: the wall
+ *   window of plaque.js, the deposit slope of clot.js). Edges should lie on
+ *   the 0.4 m grid of the middle ring and the 0.8 m grid of the far ring
+ *   (plaque.js WALL_WINDOW_RECT, DEPOSIT_CUTOUT do)
  * @returns {{ group: THREE.Group, material: THREE.ShaderMaterial, textures: THREE.Texture[], stats: object }}
  */
 export function createWall(options = {}) {
@@ -542,6 +561,7 @@ export function createWall(options = {}) {
 		relief,
 		eye,
 		seatHole,
+		cutouts: options.cutouts,
 	});
 	const middle = buildRing({
 		x0: -12,
@@ -551,6 +571,7 @@ export function createWall(options = {}) {
 		step: 0.4,
 		hole: 4,
 		eye,
+		cutouts: options.cutouts,
 	});
 	let far = buildRing({
 		x0: -21.6,
@@ -561,6 +582,7 @@ export function createWall(options = {}) {
 		hole: 12,
 		maxDist: 21.2,
 		eye,
+		cutouts: options.cutouts,
 	});
 	const farSkirts = far.userData.skirtTriangles;
 	far = mergeDome(far, eye, 20.6);

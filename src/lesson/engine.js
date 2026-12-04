@@ -4,7 +4,9 @@
  * UI-86).
  *
  * A scene is { id, budget, steps, enter(ctx), exit(ctx) }; a step is
- * { id, tier, target, run(ctx), skip?(ctx) }. `run` is an async script
+ * { id, tier, target, run(ctx), skip?(ctx), routes?, offered?(), private? }
+ * (`routes`: the routes that offer it, route.js; `offered`: its own
+ * condition, on every route; `private`: never written to the log, UI-93). `run` is an async script
  * that shows pages and AWAITS the student's actions:
  *
  *   ctx.page({ type, lines, hint })  a new page: the hint ladder restarts
@@ -104,6 +106,7 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 	let plannedBeforeScene = 0;
 	let headsetSeconds = 0;
 	let restartRequested = false;
+	let divertTo = null;
 	const listeners = [];
 
 	function newToken() {
@@ -235,6 +238,7 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 			actions: 0,
 			hints: 0,
 			noAction: false,
+			private: !!step.private,
 		};
 	}
 
@@ -251,6 +255,14 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 		record.modelS = Math.round((record.active + record.chars / READ_CHARS_PER_S + record.presses * SECONDS_PER_PRESS) * 10) / 10;
 		if (status === 'done' && record.actions === 0) record.noAction = true;
 		records.push(record);
+		// UI-93: how Scene 3 was seen (played, as a diagram, skipped by the
+		// teacher) is not in the log: `private` steps stay out of it (the
+		// engine's records keep them for the dev driver only).
+		if (record.private) {
+			if (hooks.onRecord) hooks.onRecord(record);
+			for (const fn of listeners) fn(record);
+			return;
+		}
 		log.step({
 			id: record.id,
 			status,
@@ -300,10 +312,12 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 
 	function offered(step, dropDeepen) {
 		if (!onRoute(step, route)) return false;
+		// A step's own condition holds on every route (Scene 3's version:
+		// played, diagram or teacher skip, UI-93; S1-05's white-cell type).
+		if (step.offered && !step.offered()) return false;
 		if (route !== 'main') return true;
 		if (step.tier === 'DEEPEN' && dropDeepen) return false;
 		if (step.tier === 'EXTRA') return scenePlanned - sceneActive >= EXTRA_AHEAD_S;
-		if (step.offered) return step.offered();
 		return true;
 	}
 
@@ -322,7 +336,8 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 			newToken();
 			if (scene.enter) await scene.enter(makeCtx(scene, null, token));
 			try {
-				for (const step of scene.steps) {
+				for (let i = 0; i < scene.steps.length; i++) {
+					const step = scene.steps[i];
 					checkRestart();
 					if (!offered(step, dropDeepen)) {
 						if (onRoute(step, route) || route === 'main') {
@@ -332,7 +347,19 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 						}
 						continue;
 					}
-					await runStep(scene, step);
+					try {
+						await runStep(scene, step);
+					} catch (err) {
+						// A divert (Scene 3's calm panel "as a diagram", UI-24):
+						// the running step ends 'diverted' and the scene goes
+						// on at the named step of the same scene.
+						if (!(err instanceof Abort) || err.reason !== 'divert') throw err;
+						if (current && current.record.status === 'running') finish(current.record, 'diverted');
+						const k = scene.steps.findIndex((x) => x.id === divertTo);
+						divertTo = null;
+						if (k >= 0) i = k - 1;
+						continue;
+					}
 					checkRestart();
 				}
 				if (scene.exit) await scene.exit();
@@ -421,6 +448,14 @@ export function createEngine({ scenes, route, log, hooks = {} }) {
 		skip() {
 			if (!current || current.record.status !== 'running') return false;
 			return abort('skip');
+		},
+		/** Leave the running step for step `stepId` of the same scene
+		 *  (Scene 3: the calm panel's "as a diagram" opens S3-91). */
+		divert(stepId) {
+			if (!current || current.record.status !== 'running') return false;
+			if (!current.scene.steps.some((x) => x.id === stepId)) return false;
+			divertTo = stepId;
+			return abort('divert');
 		},
 		/** Menu "start this scene again" (UI-51). */
 		restartScene() {

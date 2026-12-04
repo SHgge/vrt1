@@ -1,0 +1,438 @@
+/**
+ * @file The world of Scene 2 (and its devices) as the step script of
+ * src/scenes/scene2.js sees it (owner: lesson-designer for composition;
+ * geometry, materials and motion are src/bio's and src/sim's; the dials are
+ * src/core's). T-006 Wave 3B, PREVIEW (`?preview=1`): built only in the
+ * `boot-preview` chunk, never on the published route.
+ *
+ * Parts:
+ *   src/bio  createWall with the window cut-out, createWallWindow (the pit
+ *            of S2-01, X-09), createLiftedBlock('window') (S2-05 / S2-06)
+ *   src/sim  createScene2Flow: the flow population, the LDL beads, the
+ *            age clock and the deposit relief (PLACEHOLDER mound
+ *            `Artery_Deposit` and streak `Lesion_Streak` until src/bio
+ *            draws the Scene 2 relief), the monocyte task of S2-04 with its
+ *            own cell block (PLACEHOLDER box `Lesion_CellBlock` and droplets
+ *            `Lesion_Droplet`)
+ *   src/core createAgeDial (the clock master: the sim's age follows the
+ *            dial's run frame by frame, so a calm state freezes both)
+ *
+ * S2-04 roll: the flow is HIDDEN while the white cell rolls (S1 B.4; free
+ * cells would cross the view at hundreds of m/s at real speed, F-149):
+ * the sim's monocyte state hides it (decision noted for SCENES, which
+ * shows the flow).
+ */
+import * as THREE from 'three';
+
+import { AGE_RUN_SECONDS, createAgeDial } from '../core/time-dials.js';
+import { SYMBOLS, createSymbolButton } from './instruments.js';
+import { WALL_WINDOW_RECT, createDisorderedPavingTexture, createLiftedBlock, createWallWindow, placeLiftedBlock } from '../bio/plaque.js';
+import { configureFlow, setDepositRelief } from '../sim/population.js';
+import { enterAudioScene, playCue, setInsideWall, startLapse } from '../audio/engine.js';
+import { mapPicture, mapScale } from '../ui/story-pictures.js';
+import { setGlassClosed, setHeartbeatRest } from '../core/session-state.js';
+import { startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
+import { AGE_MARKS } from '../sim/params.js';
+import { PALETTE } from '../bio/palette.js';
+import { calmStrip } from './strip-values.js';
+import { createCallout } from '../ui/callout.js';
+import { createPictureSlot } from './picture-slot.js';
+import { createPointScan } from './point-scan.js';
+import { createScene2Flow } from '../sim/scene23-flow.js';
+import { createWall } from '../bio/wall.js';
+import { getTissueTextures } from '../bio/tissue-textures.js';
+import { lines } from '../lesson/strings.js';
+import { wallHeightAt } from '../core/layout.js';
+
+/** Block / window section states per dial mark (src/bio look-dev values of
+ *  ART_BIBLE J.4 after S1 F.2; 35 between 25 and 45). Design values until
+ *  the sim's plaque state is mapped onto the section (Wave 3C). */
+const SECTION_STATES = [
+	{ capThicknessM: 0, coreTopM: Infinity, dots: 0.35, streak: 0.0, disorder: 0.15, foam: 0, crystals: 0 },
+	{ capThicknessM: 0, coreTopM: Infinity, dots: 0.8, streak: 0.7, disorder: 0.35, foam: 0.3, crystals: 0 },
+	{ capThicknessM: 0, coreTopM: Infinity, dots: 0.9, streak: 0.5, disorder: 0.5, foam: 0.55, crystals: 0 },
+	{ capThicknessM: 1.1, coreTopM: 1.25, coreTilt: -0.08, dots: 1, streak: 0.3, disorder: 0.6, foam: 0.75, crystals: 0.5 },
+	{ capThicknessM: 1.1, coreTopM: 1.12, coreTilt: -0.06, dots: 1, streak: 0.3, disorder: 0.8, foam: 1, crystals: 1 },
+];
+
+/** One world fade around a swap; the swap runs at once if a fade is refused. */
+export async function fadeSwap(fn) {
+	await whenWorldFadeIdle();
+	let done = false;
+	const ok = await startWorldFade({
+		onSwap: () => {
+			done = true;
+			fn();
+		},
+	});
+	if (!ok && !done) fn();
+}
+
+/** The flow uniforms are shared by every population: back to Scene 1's
+ *  values after the preview worlds were built (their builders set theirs). */
+export function restoreScene1Flow(world1) {
+	configureFlow({ seed: world1.pop.seed, hull: world1.pop.hull, shoulder: 1 });
+	setDepositRelief(0);
+}
+
+/**
+ * @param {{ scene: THREE.Scene, stage: object, interactions: object,
+ *   world1: object, tier: string }} o
+ */
+export function createWorld2({ stage, interactions, world1, tier }) {
+	const root = new THREE.Group();
+	root.name = 'Artery_Root2';
+	root.visible = false;
+
+	const wall = createWall({ cutouts: [WALL_WINDOW_RECT] });
+	root.add(wall.group);
+	const textures = getTissueTextures();
+	const paving = wall.textures[0];
+	const pavingDisordered = createDisorderedPavingTexture();
+	const wallWindow = createWallWindow({ textures, paving, pavingDisordered, wallMaterial: wall.material });
+	wallWindow.setOpen(false);
+	wallWindow.setState(SECTION_STATES[0]);
+	root.add(wallWindow.group);
+	const windowBlock = createLiftedBlock({ kind: 'window', textures, paving, pavingDisordered });
+	placeLiftedBlock(windowBlock);
+	windowBlock.setState(SECTION_STATES[0]);
+	windowBlock.group.visible = false;
+	root.add(windowBlock.group);
+
+	const s2 = createScene2Flow({ tier });
+	root.add(s2.group);
+	const mono = s2.monocyte;
+	// Until src/bio draws the Scene 2 relief, the sim's stand-in mound is
+	// drawn in the lining's milky white (the deposit grows UNDER an intact
+	// lining, F-070, F-037), not in its placeholder yellow.
+	if (s2.placeholders.deposit) s2.placeholders.deposit.material.color.set(PALETTE.wallMilk);
+	// The lifted cell block stands ABOVE the caption of the standard layout
+	// (its top 3.4 m ahead at about +17 degrees, its foot near the eye
+	// level), where the panels never cover it (UI-17 form (b)).
+	s2.monocyteMeshes.blockFrame.position.set(0, 2.25, -3.4);
+
+	// The marked wall zone of S2-01: an outline on the wall round the
+	// window (shape cue: a closed frame) and its press target (a flat quad
+	// lying on the wall; the target is drawn by the outline only).
+	const r = WALL_WINDOW_RECT;
+	const zx = (r.x0 + r.x1) / 2;
+	const zs = (r.s0 + r.s1) / 2;
+	const zw = r.x1 - r.x0;
+	const zh = r.s1 - r.s0;
+	const zone = new THREE.Group();
+	zone.name = 'Artery_Wall_ScanZone';
+	zone.position.set(zx, wallHeightAt(-zs) + 0.03, -zs);
+	zone.rotation.x = -Math.PI / 2 + Math.atan2(wallHeightAt(-r.s1) - wallHeightAt(-r.s0), zh);
+	const outlineMat = new THREE.MeshBasicMaterial({ color: 0x62d6e8, toneMapped: false, fog: false, transparent: true, depthTest: false });
+	outlineMat.name = 'Artery_ScanZoneOutline';
+	const bar = (w, h, x, y) => {
+		const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), outlineMat);
+		m.position.set(x, y, 0);
+		m.renderOrder = 55;
+		return m;
+	};
+	const t = 0.05;
+	const outline = new THREE.Group();
+	outline.name = 'Artery_Wall_ScanZone_Outline';
+	outline.add(bar(zw, t, 0, zh / 2), bar(zw, t, 0, -zh / 2), bar(t, zh, -zw / 2, 0), bar(t, zh, zw / 2, 0));
+	outline.visible = false;
+	zone.add(outline);
+	const zoneMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+	zoneMat.name = 'Artery_ScanZoneTarget';
+	const zoneMesh = new THREE.Mesh(new THREE.PlaneGeometry(zw, zh), zoneMat);
+	zoneMesh.name = 'Artery_Wall_ScanZone_Target';
+	zoneMesh.visible = false;
+	zone.add(zoneMesh);
+	root.add(zone);
+	let zoneOn = false;
+	const zoneTarget = {
+		id: 'wall-zone',
+		mesh: zoneMesh,
+		rect: { x: 0, y: 0, w: zw, h: zh },
+		enabled: () => zoneOn && root.visible,
+		view: { setHover: (on) => (outlineMat.opacity = on ? 1 : 0.75) },
+		onPress: () => {
+			playCue('SND-UI-PRESS');
+			stage.emit({ type: 'press', id: 'wall-zone', action: true });
+		},
+	};
+	interactions.registerTarget(zoneTarget);
+
+	// X-09: the open window says it is cut open and coloured (NOTE.call.1),
+	// a callout above the window's right end (clear of the caption and the dial).
+	const windowCallout = createCallout({ name: 'UI_Callout_WallWindow', lines: lines('NOTE.call.1'), at: new THREE.Vector3(1.6, 2.05, -5.0) });
+	root.add(windowCallout.mesh);
+	let windowOpen = false;
+
+	// The aim cone over the stuck cell and the droplets (S2-04).
+	const DROP_MAX = 12;
+	let scanMode = null; // 'cell' | 'droplet'
+	let dropletsWanted = 0;
+	let taken = 0;
+	const scan = createPointScan({
+		interactions,
+		id: 'scan2',
+		parent: root,
+		onPress: (c) => {
+			playCue('SND-SCAN-LOCK');
+			if (c.kind === 'cell') {
+				stage.emit({ type: 'cell-select', action: true });
+				return;
+			}
+			if (c.kind === 'droplet' && mono.swallow(c.index)) {
+				taken++;
+				playCue('SND-S2-ENGULF', { variant: Math.min(6, taken - 1) });
+				stage.emit({ type: 'droplet', n: taken, action: true });
+			}
+		},
+	});
+
+	// The age dial (src/core): the clock master of the time-lapse.
+	const dial = createAgeDial({
+		interactions,
+		side: stage.controlSide,
+		onRunStart: (i) => {
+			playCue('SND-DIAL-DETENT', { variant: 'age' });
+			startLapse('decades', AGE_RUN_SECONDS[i - 1] || 6, { object: dial.group });
+			s2.setFlowHidden(true);
+			stage.emit({ type: 'agedial', index: i, action: true });
+		},
+		onRunFrame: (i, t, seconds) => {
+			const f = seconds > 0 ? Math.min(1, t / seconds) : 1;
+			s2.age.setAge(AGE_MARKS[i - 1] + (AGE_MARKS[i] - AGE_MARKS[i - 1]) * f);
+		},
+		onRunEnd: (i, { skipped }) => {
+			s2.age.setMark(i);
+			setSection(i);
+			if (!skipped) {
+				s2.setFlowHidden(blockOn);
+				stage.emit({ type: 'agerun-end', index: i });
+			}
+		},
+	});
+	dial.group.visible = false;
+	stage.cockpit.add(dial.group);
+	stage.addSlotObject(dial, 'control');
+	const ageDial = {
+		set: (i) => {
+			// No press beyond the mark until the script raises the limit.
+			dial.setLimit(i);
+			dial.set(i);
+			s2.age.setMark(i);
+			setSection(i);
+		},
+		setLimit: (n) => dial.setLimit(n),
+		skipTo: (i) => fadeSwap(() => {}).then(() => dial.skipTo(i)),
+		show: (on) => dial.show(on),
+		setHinted: (on) => dial.setHinted(on),
+		get index() {
+			return dial.index;
+		},
+		dial,
+	};
+
+	// S2-09 tracer button.
+	const tracerBtn = createSymbolButton({
+		name: 'Cockpit_TracerButton2',
+		symbol: SYMBOLS.tracer,
+		interactions,
+		onPress: () => stage.emit({ type: 'press', id: 'tracer', action: true }),
+	});
+	stage.cockpit.add(tracerBtn.mesh);
+	stage.addSlotObject(tracerBtn, 'control');
+
+	// The small cross-section map in the read-out slot (no words, UI-43).
+	const mapSlotObj = createPictureSlot({ name: 'Cockpit_MapSlot' });
+	stage.cockpit.add(mapSlotObj.mesh);
+	stage.addSlotObject(mapSlotObj, 'readout');
+	const MAP_RECT = { x: 0, y: 0, w: 464, h: 464 };
+	const mapSlot = {
+		setState: (state) => mapSlotObj.setPicture(mapPicture({ state, pxPerMm: mapScale(MAP_RECT, 0) })),
+		setOutlined: (on) => mapSlotObj.setOutlined(on),
+		show: (on) => mapSlotObj.show(on),
+	};
+
+	function setSection(i) {
+		const st = SECTION_STATES[Math.max(0, Math.min(SECTION_STATES.length - 1, i))];
+		wallWindow.setState(st);
+		windowBlock.setState(st);
+	}
+
+	let calm = false;
+	let particlesOn = false;
+	let blockOn = false;
+	let cellBlock = false;
+	let stuckSent = false;
+	let finishResolve = null;
+	let showOn = false;
+
+	const world2 = {
+		root,
+		/** Cockpit objects of Scene 2 (the warm-up registry). */
+		deviceObjects: [dial.group, tracerBtn.mesh, mapSlotObj.mesh],
+		s2,
+		zoneTarget,
+		scan,
+		show(on) {
+			if (!!on === showOn) return;
+			showOn = !!on;
+			if (!on) {
+				root.visible = false;
+				return;
+			}
+			enterAudioScene(2);
+			fadeSwap(() => {
+				world1.show(false);
+				root.visible = true;
+				// The flow uniforms are shared: Scene 2's relief and shoulder.
+				configureFlow({ seed: s2.population.seed, hull: s2.population.hull, shoulder: s2.plaque.stationFactor });
+				s2.commitRelief();
+			});
+		},
+		setCalm(c) {
+			calm = !!c;
+			s2.setCalm(calm);
+		},
+		markWallZone(on) {
+			outline.visible = !!on;
+		},
+		wallZoneTarget(on) {
+			zoneOn = !!on;
+			zoneMesh.visible = zoneOn;
+			if (zoneOn) interactions.makeInert(zoneTarget, 0.5);
+		},
+		openWindow() {
+			return fadeSwap(() => {
+				wallWindow.setOpen(true);
+				windowOpen = true;
+			});
+		},
+		setMark(i) {
+			s2.age.setMark(i);
+			setSection(i);
+		},
+		/** null: the map draws S1 F.2 as designed (PLAQUE_STATES_S1). */
+		plaqueState: () => null,
+		setParticles(on) {
+			particlesOn = !!on;
+			s2.ldl.wall.visible = particlesOn && !calm;
+		},
+		particleK: () => Math.round(s2.labels.ldlDrawFactor),
+		liftBlock(kind, on) {
+			if (kind === 'window') {
+				if (blockOn === !!on) return Promise.resolve();
+				blockOn = !!on;
+				return fadeSwap(() => {
+					windowBlock.group.visible = blockOn;
+					s2.setFlowHidden(blockOn);
+					// The relief follows the age only under a fade (RC-11).
+					if (!blockOn) s2.commitRelief();
+				});
+			}
+			if (cellBlock === !!on) return Promise.resolve();
+			cellBlock = !!on;
+			if (on) {
+				setInsideWall(true);
+				return fadeSwap(() => mono.goIn());
+			}
+			setInsideWall(false);
+			if (mono.state.state === 'STUCK_WAIT') mono.leave();
+			// The block leaves under a world fade: the task ends.
+			return fadeSwap(() => mono.finish());
+		},
+		startRoll() {
+			stuckSent = false;
+			mono.start();
+		},
+		cellTarget(on) {
+			scanMode = on ? 'cell' : null;
+			scan.arm(on ? 'cell' : null, on ? 1 : 0);
+		},
+		armDroplets(n) {
+			dropletsWanted = n;
+			taken = 0;
+			scanMode = n > 0 ? 'droplet' : null;
+			scan.arm(n > 0 ? 'droplet' : null, n > 0 ? DROP_MAX : 0);
+		},
+		finishWhiteCell() {
+			if (mono.state.state === 'DONE' || mono.state.state === 'STUCK') return Promise.resolve();
+			mono.skip();
+			return new Promise((resolve) => {
+				finishResolve = resolve;
+			});
+		},
+		showFollowers() {},
+		/** 0 («—») while no flowing cells are drawn (runs, blocks, roll). */
+		Nlabel: () => (s2.meshes[0] && s2.meshes[0].visible ? s2.labels.Nlabel : 0),
+		/** Where the scannable things are (the dev driver aims at them). */
+		scanPoints() {
+			const out = [];
+			for (let i = 0; i < scan.count; i++) if (scan.isLive(i)) out.push({ kind: scan.kind, index: i, pos: scan.point(i).clone() });
+			return out;
+		},
+		get state() {
+			return { mono: mono.state.state, swallowed: mono.state.swallowed, age: s2.age.state.age, mark: s2.age.state.mark, blockOn, cellBlock, scanMode, dropletsWanted };
+		},
+		update(delta, camera) {
+			if (!root.visible) return;
+			camera.getWorldPosition(head);
+			s2.update(delta, head);
+			// The LDL beads (drawn K times too large, X-07) are in view only
+			// while their notes are on the strip (S2-03; review P-0).
+			if (!particlesOn) {
+				s2.ldl.blood.visible = false;
+				s2.ldl.wall.visible = false;
+			}
+			windowCallout.show(windowOpen && !blockOn && !cellBlock && !calm);
+			const st = mono.state.state;
+			if (!stuckSent && st === 'ARRESTED') {
+				stuckSent = true;
+				stage.emit({ type: 'cell-stuck' });
+			}
+			if (finishResolve && (st === 'STUCK' || st === 'DONE' || st === 'STUCK_WAIT')) {
+				if (st === 'STUCK_WAIT') mono.leave();
+				else {
+					const f = finishResolve;
+					finishResolve = null;
+					f();
+				}
+			}
+			if (scanMode === 'cell') {
+				s2.monocyteMeshes.world.getMatrixAt(0, m4);
+				scan.point(0).setFromMatrixPosition(m4);
+				s2.group.localToWorld(scan.point(0));
+				scan.setLive(0, st === 'ARRESTED');
+			} else if (scanMode === 'droplet') {
+				const frame = s2.monocyteMeshes.blockFrame;
+				frame.updateMatrixWorld();
+				for (let i = 0; i < DROP_MAX; i++) {
+					mono.dropletAt(i, dp);
+					scan.point(i).set(dp[0], dp[1], dp[2]);
+					frame.localToWorld(scan.point(i));
+					scan.setLive(i, st === 'MACROPHAGE' && dp[3] > 0 && taken < dropletsWanted);
+				}
+			}
+			scan.update(camera);
+			dial.update(delta);
+		},
+	};
+	const head = new THREE.Vector3();
+	const m4 = new THREE.Matrix4();
+	const dp = [0, 0, 0, 0];
+
+	const devices2 = {
+		ageDial,
+		mapSlot,
+		tracer: tracerBtn,
+		/** Calm pause 1 (C1-01): the glass closed and the monitor resting
+		 *  WITHOUT a calm state, so the lesson clock runs to "continue"
+		 *  (a calm mode would freeze the step's own 45 s). */
+		pause(on) {
+			setGlassClosed('calm-pause-1', !!on);
+			setHeartbeatRest('calm-pause-1', !!on);
+			// The strip says time is stopped (as in a calm state, bio M-6).
+			if (on && stage.stripContent) stage.setStrip(calmStrip(stage.stripContent));
+		},
+	};
+	return { world2, devices2, ageRuns: null };
+}

@@ -17,7 +17,7 @@
  */
 import * as THREE from 'three';
 
-import { HULL } from '../sim/params.js';
+import { HULL, LUMEN_R } from '../sim/params.js';
 import { hullHeight } from '../sim/flow.js';
 
 /** Design eye height above the seat-frame floor and above the wall (UI-15). */
@@ -212,4 +212,205 @@ export function checkRidge(root, wallY = 0) {
 		over: [...over],
 		skipped,
 	};
+}
+
+/** An instrument in zone S on `side` (+1 right, -1 left), facing E. */
+export function placeInSlotSide(object, side = 1) {
+	const c = zoneCentre(ZONES.S, side >= 0 ? 1 : -1);
+	return placeOnShell(object, c.yaw, c.elev, SHELL_RADIUS);
+}
+
+// ── Task layouts: standard and WALL-WORK (UI_RULES UI-17) ───────────────
+//
+// A task step whose target is ON the wall uses the wall-work layout: the
+// caption stands at the UPPER caption place (zone P_UPPER, centre elevation
+// 0) and the wall target zone WT below it (elevation -5.5 to -12.5, the
+// floor wall 4.2 to 6.1 m away) is free of every UI object. The label
+// strip, the control bar, the slots and the monitor never move (UI-50).
+// Steps (SCENES): wall-work in S2-01, S2-03, the roll of S2-04, S3-03,
+// S3-04, S3-05; standard everywhere else (the lifted blocks of S2-04 /
+// S2-05 / S2-06 stand where the upper caption would cover them).
+//
+// The layout is ONE value here; src/ui / src/scenes put their caption at
+// `captionCentre()` (`placeCaption`), and only while the caption is HIDDEN
+// (UI-14: a panel never moves while visible). Listeners hear every change.
+
+export const TASK_LAYOUT = Object.freeze({ standard: 'standard', wallWork: 'wall-work' });
+let taskLayout = TASK_LAYOUT.standard;
+const layoutListeners = new Set();
+const layoutLog = [];
+
+export function getTaskLayout() {
+	return taskLayout;
+}
+
+/** 'standard' | 'wall-work'. Returns true if it changed. */
+export function setTaskLayout(name, cause = 'lesson') {
+	if (name !== TASK_LAYOUT.standard && name !== TASK_LAYOUT.wallWork) throw new Error(`unknown task layout ${name}`);
+	if (name === taskLayout) return false;
+	const prev = taskLayout;
+	taskLayout = name;
+	layoutLog.push({ t: Math.round(performance.now()) / 1000, from: prev, to: name, cause });
+	if (layoutLog.length > 60) layoutLog.shift();
+	for (const fn of layoutListeners) {
+		try {
+			fn(name, prev);
+		} catch (err) {
+			console.error('[PAGE_ERROR] task layout listener failed:', err);
+		}
+	}
+	return true;
+}
+
+/** fn(layout, previous); returns unsubscribe. */
+export function onTaskLayout(fn) {
+	layoutListeners.add(fn);
+	return () => layoutListeners.delete(fn);
+}
+
+export function getTaskLayoutLog() {
+	return layoutLog.slice();
+}
+
+/** The caption's zone in a layout (default: the one in force). */
+export function captionZone(layout = taskLayout) {
+	return layout === TASK_LAYOUT.wallWork ? ZONES.P_UPPER : ZONES.P_CAPTION;
+}
+
+/** Centre { yaw, elev } of the caption in a layout. */
+export function captionCentre(layout = taskLayout) {
+	return zoneCentre(captionZone(layout));
+}
+
+/**
+ * Puts a caption quad at its place for `layout` on the shell. Refused
+ * (returns false) while the object is visible (UI-14), unless `force`.
+ */
+export function placeCaption(object, layout = taskLayout, { force = false } = {}) {
+	if (object.visible && !force) return false;
+	const c = captionCentre(layout);
+	placeOnShell(object, c.yaw, c.elev, SHELL_RADIUS);
+	return true;
+}
+
+// ── The wall seen from E (UI-15, UI-17) ─────────────────────────────────
+//
+// Seat frame: the wall is the lumen's cylinder, axis along X (the flow) at
+// height LUMEN_R above the wall under the seat (y = 0), so the floor wall
+// curves up ahead (seat-forward runs across the stream). From E (1.20 m
+// above it) a sight line meets it at 4.2 m at elevation -12.5, 7.0 m at -3
+// and 8.4 m at eye level (UI-17, recomputed by `wallDistance`).
+
+/**
+ * Distance from E along the sight line (yaw, elev) to the healthy wall, or
+ * Infinity. `out` (optional Vector3) receives the point.
+ */
+export function wallDistance(yawDeg, elevDeg, out = null) {
+	const yaw = yawDeg * DEG;
+	const el = elevDeg * DEG;
+	const dx = Math.cos(el) * Math.sin(yaw);
+	const dy = Math.sin(el);
+	const dz = -Math.cos(el) * Math.cos(yaw);
+	// (y - R)^2 + z^2 = R^2 with y = EYE_Y + t dy, z = t dz; inside the
+	// lumen the far root is the wall.
+	const oy = EYE_Y - LUMEN_R;
+	const a = dy * dy + dz * dz;
+	if (a < 1e-12) return Infinity;
+	const b = 2 * oy * dy;
+	const c = oy * oy - LUMEN_R * LUMEN_R;
+	const disc = b * b - 4 * a * c;
+	if (disc < 0) return Infinity;
+	const t = (-b + Math.sqrt(disc)) / (2 * a);
+	if (out) out.set(t * dx, EYE_Y + t * dy, t * dz);
+	return t;
+}
+
+/** Height of the healthy wall above y = 0 at seat-frame z (across). */
+export function wallHeightAt(z) {
+	const zz = Math.min(Math.abs(z), LUMEN_R);
+	return LUMEN_R - Math.sqrt(LUMEN_R * LUMEN_R - zz * zz);
+}
+
+/** The wall target zone as distances: { nearM, farM } at yaw 0. */
+export function wallTargetBand() {
+	return { nearM: wallDistance(0, ZONES.WT.elev[0]), farM: wallDistance(0, ZONES.WT.elev[1]) };
+}
+
+// ── Nearer forms of UI-17 ───────────────────────────────────────────────
+//
+// (a) a still copy on the scan plate or a figure page (no placement here);
+// (b) a still exhibit LIFTED from the wall into the world window, shown
+//     and removed only under a world fade, never moving: the CELL BLOCK
+//     of S2-04 with its front about 3 m from E, the WINDOW BLOCK of S2-05 /
+//     S2-06 with its cut face 4-5 m ahead (ART_BIBLE A.4);
+// (c) the side slope of the deposit rising ahead, 3-4 m (S3-03..S3-05),
+//     which is the deposit's geometry (src/bio, src/sim): only checked here.
+
+export const NEARER_FORMS = Object.freeze({
+	cellBlock: Object.freeze({ form: 'b', frontM: [2.6, 3.4] }),
+	windowBlock: Object.freeze({ form: 'b', frontM: [4.0, 5.0] }),
+	sideSlope: Object.freeze({ form: 'c', frontM: [3.0, 4.0] }),
+	wallTarget: Object.freeze({ form: 'WT', frontM: [4.0, 6.5] }),
+});
+/** RC-11: a growing surface stays >= 1.5 m away; RC-15: the tear >= 3 m. */
+export const MIN_GROWTH_M = 1.5;
+export const MIN_TEAR_M = 3.0;
+
+/**
+ * Places a lifted exhibit (form b): its local origin at horizontal
+ * distance `frontM` from E along `yawDeg`, standing on the healthy wall
+ * there, turned about the vertical only so that its +Z faces E. Call it
+ * under a world fade (UI-10). Returns the stage check of that point.
+ */
+export function placeExhibit(object, { frontM = 3, yawDeg = 0, lift = 0 } = {}) {
+	const yaw = yawDeg * DEG;
+	const x = frontM * Math.sin(yaw);
+	const z = -frontM * Math.cos(yaw);
+	object.position.set(x, wallHeightAt(z) + lift, z);
+	object.rotation.set(0, -yaw, 0, 'YXZ');
+	return stageCheck(object.position);
+}
+
+/**
+ * `audit:stage-distance` for one point (seat frame): distance from E, its
+ * angles, whether it lies in the wall target zone and which form bands it
+ * fits. `form` (a key of NEARER_FORMS) makes `pass` that form's test.
+ */
+export function stageCheck(point, form = null) {
+	const a = angleOf(point);
+	const d = Math.hypot(point.x, point.y - EYE_Y, point.z);
+	const front = Math.hypot(point.x, point.z);
+	const inWT = rectInZone({ yaw: [a.yaw, a.yaw], elev: [a.elev, a.elev] }, ZONES.WT, 1, 0);
+	const fits = Object.keys(NEARER_FORMS).filter((k) => {
+		const [lo, hi] = NEARER_FORMS[k].frontM;
+		return front >= lo && front <= hi;
+	});
+	const r = (n) => Math.round(n * 100) / 100;
+	return {
+		distanceM: r(d),
+		frontM: r(front),
+		yaw: r(a.yaw),
+		elev: r(a.elev),
+		inWallTarget: inWT,
+		fits,
+		pass: form ? fits.includes(form) && d >= MIN_GROWTH_M : d >= MIN_GROWTH_M,
+	};
+}
+
+/**
+ * `audit:zones` for a wall-work step: the caption in P_UPPER and NO UI
+ * rectangle in WT. `items` = [{ id, rect }] of angular rects (angularRect).
+ */
+export function checkWallWorkLayout(items, captionId = 'UI_Caption') {
+	const out = { pass: true, captionUpper: null, inWallTarget: [] };
+	const [wy0, wy1] = ZONES.WT.yaw;
+	const [we0, we1] = ZONES.WT.elev;
+	for (const it of items) {
+		const r = it.rect;
+		if (it.id === captionId) out.captionUpper = rectInZone(r, ZONES.P_UPPER);
+		const overlaps = r.yaw[1] > wy0 && r.yaw[0] < wy1 && r.elev[1] > we0 && r.elev[0] < we1;
+		if (overlaps) out.inWallTarget.push(it.id);
+	}
+	out.pass = out.inWallTarget.length === 0 && out.captionUpper !== false;
+	return out;
 }

@@ -12,13 +12,15 @@
  *
  * Order inside a frame: input (rays, presses, face buttons) -> session
  * state (watchdog feed, forced calm, resume hold) -> placement -> fades
- * (world fade, calm glass, veil) -> registered updaters (control bar,
- * dials).
+ * (world fade, calm glass, veil) -> run clocks of authored animations
+ * (src/core/run-clock.js, UI-22) -> registered updaters (control bar,
+ * dials, catheter controls).
  */
 import { InteractionSystem, getInteractionSystem } from './interactions.js';
 import { startPlacement, updatePlacement } from './placement.js';
 import { startSessionState, updateSessionState } from './session-state.js';
 import { updateFades } from './fade.js';
+import { updateRunClocks } from './run-clock.js';
 
 let core = null;
 const updaters = [];
@@ -58,5 +60,6 @@ export function updateCore(delta) {
 	updateSessionState(now, { controllers: input.trackedControllerCount() });
 	updatePlacement(delta);
 	updateFades(delta);
+	updateRunClocks(delta);
 	for (let i = 0; i < updaters.length; i++) updaters[i](delta, now);
 }

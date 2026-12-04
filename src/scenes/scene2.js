@@ -1,0 +1,623 @@
+/**
+ * @file Calm pause 1 and Scene 2 - the deposit over decades (owner:
+ * lesson-designer; SCENES C "Calm pause 1" (1:00) and "Scene 2" (6:00);
+ * T-006 step 1c: the STEP SCRIPTS, written against the engine API; the
+ * world, sim, device and sound parts are hooks with stubs until Wave 3B).
+ *
+ * Completion conditions (SCENES; every one by a deliberate action, rule 1):
+ *   C1-01  "continue" after 45 s on the pause panel (the glass opaque,
+ *          monitor PAUSED; a calm state: mode 'pause')
+ *   S2-01  press the marked wall (`Artery_Wall_ScanZone`), "next" on the
+ *          two caption pages (the map outlined, then the window)
+ *   S2-02  choose one of three cards (P2), "next" on the recorded page
+ *   S2-03  "next" on the first-use page, ONE age-dial step (run 6.0 s),
+ *          "next" on the two mechanism figure pages and the streak caption
+ *   S2-04  ("go in" after the cell has stuck and the first page), aim +
+ *          trigger on each of the 4 droplets, "next" twice, "leave the
+ *          wall", "next" on page 2
+ *   S2-05  two age-dial steps (demo: one, from mark 3), "next" on the
+ *          mark-4 caption, the map figure page and the P2 page
+ *   S2-06  the last age-dial step, "next" on 3 pages (map, the core, the
+ *          inset; SCENES says page == 2: see story-pages.js layout notes)
+ *   S2-07  switch >= 1 card, "run to today", "next" on the paths figure
+ *          and on the heredity page
+ *   S2-08  choose the gap word, "save to log"
+ *   S2-09  (EXTRA) choose (P2x), press the tracer, "next"
+ *   S2-90  (short route only) "next", "continue"
+ * Routes: main all; short S2-90 only (no Scene 2 step is SHORT); demo /
+ * demo5 S2-02, S2-04 (from `S2-04.cap.0`, 3 droplets, no term pages),
+ * S2-05 (from mark 3, `S2-05.cap.5`). Calm pause 1: main only.
+ *
+ * Text: SCRIPT sections 8-9 through src/lesson/strings.js and the page
+ * builders of src/ui/story-pages.js only.
+ */
+import {
+	BUTTONS,
+	P2_CARDS,
+	RISK_CARDS,
+	S2_RECAP,
+	ageCaption,
+	branchFigure,
+	cap,
+	capInsetFigure,
+	full,
+	mapFigure,
+	mechanismFigure,
+	p2Page,
+	pathsFigure,
+	pause1Page,
+	questionPage,
+	recapPage,
+	recorded,
+	riskPage,
+} from '../ui/story-pages.js';
+import { OTHER_PATH_STATE, PLAQUE_STATES_S1 } from '../ui/story-pictures.js';
+import { STRINGS, fill, lines } from '../lesson/strings.js';
+import { ageClock, slowNote, stripContent } from './strip-values.js';
+import { charsOf, hinter, withStubs } from './pages.js';
+import { isDemo } from '../lesson/route.js';
+import { playCue } from '../audio/engine.js';
+
+const MAG = 20000;
+const PAUSE_S = 45;
+/** Droplets of the white-cell task: 4 (demo: 3; SCENES B.4). */
+const DROPLETS = 4;
+const DROPLETS_DEMO = 3;
+
+/**
+ * The world of Scene 2 as the script sees it. Wave 3B builds it in
+ * src/scenes/world2.js from the owners' parts; until then every method is
+ * a stub (pages.js withStubs) and `todo` lists the ones called.
+ *   method                 supplied by (T-006 hand-back, exact names)
+ *   show(on)               world2 composition (bio wall + sim flow)
+ *   setCalm(calm)          bio/sim: hide moving things (RC-12)
+ *   markWallZone(on)       bio: outline `Artery_Wall_ScanZone` (S2-01)
+ *   wallZoneTarget(on)     core: the press target on the marked wall
+ *                          (interactions plate or scan; emits 'press'
+ *                          id 'wall-zone')
+ *   openWindow()           bio createWallWindow (true depth, X-09)
+ *   setMark(i)             sim plaqueAt(AGE_MARKS[i]) -> bio wall window /
+ *                          blocks setSectionState (no run; skip path)
+ *   plaqueState(i)         sim plaqueAt as the map's state object
+ *                          { age, ri, rl, core, capUm, foam }
+ *   setParticles(on)       sim buildLdlSchedule + bio beads (X-07)
+ *   particleK()            bio: the enlargement K actually drawn
+ *   liftBlock(kind, on)    bio createLiftedBlock ('cell' | 'window') under
+ *                          ONE world fade (core startWorldFade); Promise
+ *   cellTarget(on)         core: the stuck cell as a press target, emits
+ *                          { type: 'cell-select', action: true }
+ *   startRoll()            sim createMonocyteTask: FLOWING -> ROLLING;
+ *                          the world emits { type: 'cell-stuck' } at
+ *                          ARRESTED and { type: 'cell-in' } after ENTERING
+ *   armDroplets(n)         sim monocyte droplets + core aim cone: each
+ *                          take emits { type: 'droplet', n, action: true }
+ *   finishWhiteCell()      sim monocyte skip path (4 swallows in 6 s)
+ *   showFollowers()        sim monocyte followers (more cells arriving)
+ *   Nlabel()               sim/bio: thinning N of what is drawn (~520)
+ */
+const WORLD2_HOOKS = {
+	show: undefined,
+	setCalm: undefined,
+	markWallZone: undefined,
+	wallZoneTarget: undefined,
+	openWindow: undefined,
+	setMark: undefined,
+	plaqueState: () => null,
+	setParticles: undefined,
+	particleK: () => 45,
+	liftBlock: () => Promise.resolve(),
+	startRoll: undefined,
+	cellTarget: undefined,
+	armDroplets: undefined,
+	finishWhiteCell: () => Promise.resolve(),
+	showFollowers: undefined,
+	Nlabel: () => 520,
+};
+
+/**
+ * Devices of Scene 2 (src/core, through Wave 3B):
+ *   ageDial      core createAgeDial (`Cockpit_AgeDial`): set(i),
+ *                setLimit(n), skipTo(i) -> Promise, show(on), setHinted;
+ *                emits { type: 'agedial', index, action: true } at a
+ *                press and { type: 'agerun-end', index } when its run ends
+ *                (the heartbeat rests during a run: core does it)
+ *   mapSlot      lesson (Wave 3B): the small map in the read-out slot,
+ *                setState(state), setOutlined(on), show(on)
+ *   tracer       instruments.createSymbolButton (tracer symbol), emits
+ *                'press' id 'tracer'
+ *   pause        core session-state: enter(on) = setMode('pause' |
+ *                'running'), the calm panel shows the lesson's lines
+ */
+const DEVICE2_HOOKS = {
+	ageDial: undefined,
+	mapSlot: undefined,
+	tracer: undefined,
+	pause: undefined,
+};
+
+/**
+ * @param {{ stage, log, route, world2?, devices2?, ageRuns? }} env
+ */
+export function createScene2(env) {
+	const { stage, log, route } = env;
+	const W = withStubs(env.world2, 'world2', WORLD2_HOOKS);
+	const devices = env.devices2 || {};
+	const D = withStubs(devices, 'devices2', DEVICE2_HOOKS);
+	const dial = withStubs(devices.ageDial, 'ageDial', {
+		set: undefined,
+		setLimit: undefined,
+		skipTo: () => Promise.resolve(),
+		show: undefined,
+		setHinted: undefined,
+	});
+	const mapSlot = withStubs(devices.mapSlot, 'mapSlot', { setState: undefined, setOutlined: undefined, show: undefined });
+	const tracer = withStubs(devices.tracer, 'tracer', { show: undefined, setHinted: undefined });
+	const demo = isDemo(route);
+	// TODO(core): AGE_RUN_SECONDS from src/core/time-dials.js (the runs the
+	// dial plays); the example lengths of S1 F.2 until Wave 3B passes them.
+	const lapse = ageClock(env.ageRuns || [6, 6, 6, 4.2].map((seconds, i) => ({ years: i < 3 ? 10 : 7, seconds })));
+	const K = env.K || 5000;
+
+	/** The map state at a dial mark: the sim's, or S1 F.2 as designed. */
+	const stateAt = (i) => W.plaqueState(i) || PLAQUE_STATES_S1[i];
+
+	// Label strip (rule 9): values from the build. Every exaggeration in
+	// view has its note; the notes of a state take turns, one per page
+	// (UI-52; bio preflight P-6, visuals review P-0), the first of a new
+	// list first; the age runs start each at the next note of their list.
+	let time = 'slow';
+	let turns = [''];
+	let turn = 0;
+	let fresh = true;
+	let runs = 0;
+	let particles = false;
+	let block = null; // 'cell' | 'window' | null
+	const NOTE = (id) => STRINGS[id];
+	const kNote = () => fill('NOTE.note.5', { K: W.particleK() })[0];
+	function pushStrip() {
+		stage.setStrip(stripContent({ mag: MAG, time, K, N: W.Nlabel(), lapse, note: turns[turn % turns.length] }));
+	}
+	function strip(list = turns, t = time, start = 0) {
+		const l = Array.isArray(list) ? list : [list];
+		if (l.join('|') !== turns.join('|') || start) {
+			turns = l;
+			turn = start;
+			fresh = true;
+		}
+		time = t;
+		pushStrip();
+	}
+	function nextTurn() {
+		if (fresh) {
+			fresh = false;
+			return;
+		}
+		if (turns.length < 2) return;
+		turn++;
+		pushStrip();
+	}
+	/** At rest: the LDL beads (X-07) and the lifted block (X-23) while in
+	 *  view, the typical-ages label of the dial (F-159), slow motion. */
+	function restNotes() {
+		const l = [];
+		if (particles) l.push(kNote(), NOTE('NOTE.note.14'));
+		if (block) l.push(NOTE('NOTE.note.27'));
+		l.push(NOTE('NOTE.note.12'));
+		if (!block) l.push(slowNote(K));
+		return l;
+	}
+	/** During an age run: the flow hidden first, the beads and their tint. */
+	function runNotes() {
+		const l = [NOTE('NOTE.note.7')];
+		if (particles) l.push(kNote(), NOTE('NOTE.note.14'), NOTE('NOTE.note.18'));
+		if (block) l.push(NOTE('NOTE.note.27'));
+		l.push(NOTE('NOTE.note.12'));
+		return l;
+	}
+	function setParticles(on) {
+		particles = !!on;
+		W.setParticles(on);
+	}
+	function lift(kind, on) {
+		block = on ? kind : null;
+		return W.liftBlock(kind, on);
+	}
+
+	function show(ctx, page, { type = 'press', hint = {} } = {}) {
+		stage.show(page.kind, page.content);
+		ctx.page({ type, chars: charsOf(page.content), hint: hinter(stage, hint) });
+		nextTurn();
+	}
+	async function through(ctx, page, id = 'next') {
+		show(ctx, page, { hint: { button: id } });
+		await ctx.waitPress(id);
+	}
+	const figPanel = () => stage.handles.figure.panel;
+
+	/** One age-dial step to mark `to` with its caption page: press, run
+	 *  (flow hidden, heartbeat resting: core), end. */
+	async function ageStep(ctx, to, page, hintLine) {
+		// Routes that start later (demo: S2-04) have not shown it yet.
+		dial.show(true);
+		dial.setLimit(to);
+		show(ctx, page, { hint: { line: hintLine, plate: dial } });
+		await ctx.wait((e) => e.type === 'agedial' && e.index === to);
+		const rl = runNotes();
+		strip(rl, 'lapse', runs++ % rl.length || 0);
+		ctx.page({ type: 'watch', chars: 0, hints: false });
+		await ctx.wait((e) => e.type === 'agerun-end' && e.index === to);
+		strip(restNotes(), 'slow');
+		mapSlot.setState(stateAt(to));
+	}
+
+	let p2 = null;
+
+	const pause1 = {
+		id: 'C1-01',
+		tier: 'MAIN',
+		target: 60,
+		routes: ['main'],
+		async run(ctx) {
+			D.pause(true);
+			show(ctx, pause1Page(false), { type: 'watch' });
+			// The pause length is a preset (60 / 45 / 0, F.2); "continue"
+			// appears after 45 s with one soft note and a short pulse.
+			await ctx.sleep(env.pauseSeconds !== undefined ? env.pauseSeconds : PAUSE_S);
+			playCue('SND-UI-HINT1');
+			await through(ctx, pause1Page(true), 'continue');
+			D.pause(false);
+		},
+		async skip() {
+			D.pause(false);
+			log.set('pause1', 'pause_skipped');
+		},
+	};
+
+	const steps = [
+		{
+			id: 'S2-01',
+			tier: 'MAIN',
+			target: 25,
+			async run(ctx) {
+				dial.set(0);
+				dial.show(true);
+				mapSlot.setState(stateAt(0));
+				mapSlot.show(true);
+				strip(restNotes(), 'slow');
+				W.markWallZone(true);
+				W.wallZoneTarget(true);
+				show(ctx, cap('S2-01.cap.1', { wallWork: true }), { type: 'find', hint: { line: STRINGS['S2-01.h1.1'] } });
+				await ctx.waitPress('wall-zone');
+				W.wallZoneTarget(false);
+				W.markWallZone(false);
+				W.openWindow();
+				mapSlot.setOutlined(true);
+				await through(ctx, cap('S2-01.fbr.1', { wallWork: true }));
+				mapSlot.setOutlined(false);
+				await through(ctx, cap('S2-01.fbr.2', { wallWork: true }));
+			},
+			async skip(ctx) {
+				W.markWallZone(false);
+				W.wallZoneTarget(false);
+				W.openWindow();
+				await through(ctx, cap('S2-01.fbr.2', { wallWork: true }));
+			},
+		},
+		{
+			id: 'S2-02',
+			tier: 'MAIN',
+			target: 20,
+			async run(ctx) {
+				show(ctx, p2Page(), { type: 'predict', hint: { line: STRINGS['PRED.h1.1'], button: 'p2-1' } });
+				const e = await ctx.wait((x) => x.type === 'press' && /^p2-/.test(x.id));
+				p2 = lines(P2_CARDS.find((c) => c.id === e.id).row).join(' ');
+				log.predict('P2', p2);
+				playCue('SND-PRED-COMMIT');
+				await through(ctx, p2Page(e.id, [BUTTONS.NEXT]));
+			},
+			async skip() {
+				p2 = STRINGS['PRED.fbr.2'];
+				log.predict('P2', null);
+			},
+		},
+		{
+			id: 'S2-03',
+			tier: 'MAIN',
+			target: 40,
+			async run(ctx) {
+				await through(ctx, full('S2-03.pan.1'));
+				setParticles(true);
+				strip(restNotes());
+				await ageStep(ctx, 1, ageCaption(lapse), STRINGS['S2-03.h1.1']);
+				// Nearer form (a): the mechanism on a still figure with its foot.
+				for (const n of [1, 2]) {
+					const fig = mechanismFigure(figPanel(), n, W.particleK());
+					strip(restNotes());
+					await through(ctx, fig);
+				}
+				setParticles(false);
+				strip(restNotes());
+				await through(ctx, cap('S2-03.cap.4', { wallWork: true }));
+			},
+			async skip(ctx) {
+				await dial.skipTo(1);
+				W.setMark(1);
+				setParticles(false);
+				mapSlot.setState(stateAt(1));
+				await through(ctx, mechanismFigure(figPanel(), 1, W.particleK()));
+				await through(ctx, cap('S2-03.cap.4', { wallWork: true }));
+			},
+		},
+		{
+			id: 'S2-04',
+			tier: 'MAIN',
+			target: 70,
+			async run(ctx) {
+				if (demo) {
+					// Route variant (R-9): the deposit's first use on the demo.
+					dial.set(1);
+					W.setMark(1);
+					// SCRIPT marks it `none`; a page turn needs a press (UI-48).
+					await through(ctx, cap('S2-04.cap.0', { wallWork: true, next: true }));
+				}
+				// The roll at real speed with its two labels (X-15, F-062).
+				// B-3: the roll is seen with the flow HIDDEN (still haze, S1 B.4):
+				// NOTE.note.15 takes turns with NOTE.note.7.
+				strip([NOTE('NOTE.note.15'), NOTE('NOTE.note.7')], 'real');
+				W.startRoll();
+				show(ctx, cap('S2-04.cap.3', { wallWork: true }), { type: 'watch' });
+				await ctx.wait((e) => e.type === 'cell-stuck');
+				playCue('SND-S2-ADHERE');
+				strip([NOTE('NOTE.note.17'), NOTE('NOTE.note.7')], 'shortened');
+				show(ctx, full('S2-04.pan.1', [{ id: 'go-in', label: STRINGS['S2-04.btn.1'] }]), { hint: { line: STRINGS['S2-04.h1.1'], button: 'go-in' } });
+				// "Go in": the panel button, or aim + trigger on the cell
+				// itself (SCENES `select(Cell_White_Adherent)`).
+				W.cellTarget(true);
+				await ctx.wait((x) => (x.type === 'press' && x.id === 'go-in') || x.type === 'cell-select');
+				W.cellTarget(false);
+				playCue('SND-S2-ENTER');
+				// Nearer form (b): the cell block under ONE world fade.
+				await lift('cell', true);
+				strip([NOTE('NOTE.note.17'), NOTE('NOTE.note.27'), NOTE('NOTE.note.14')]);
+				const n = demo ? DROPLETS_DEMO : DROPLETS;
+				W.armDroplets(n);
+				show(ctx, cap('S2-04.cap.1'), { type: 'find', hint: { line: STRINGS['S2-04.cap.1'] } });
+				for (let i = 1; i <= n; i++) {
+					await ctx.wait((e) => e.type === 'droplet');
+					playCue('SND-S2-ENGULF');
+					if (i === 1) show(ctx, cap('S2-04.cap.2'), { type: 'find', hint: { line: STRINGS['S2-04.cap.1'] } });
+					else ctx.again();
+				}
+				W.armDroplets(0);
+				if (!demo) await through(ctx, cap('S2-04.fbr.1'));
+				show(ctx, full('S2-04.fbr.2', [{ id: 'leave', label: STRINGS['S2-04.btn.2'] }]), { hint: { button: 'leave' } });
+				await ctx.waitPress('leave');
+				await lift('cell', false);
+				playCue('SND-S2-STUCK');
+				W.showFollowers();
+				strip(restNotes(), 'slow');
+				await through(ctx, full('S2-04.pan.2'));
+			},
+			async skip(ctx) {
+				await W.finishWhiteCell();
+				await lift('cell', false);
+				W.showFollowers();
+				strip(restNotes(), 'slow');
+				await through(ctx, full('S2-04.pan.2'));
+			},
+		},
+		{
+			id: 'S2-05',
+			tier: 'MAIN',
+			target: 45,
+			async run(ctx) {
+				// Nearer form (b): the window block, under one world fade; it
+				// stays through S2-06 (standard layout).
+				await lift('window', true);
+				strip(restNotes());
+				if (demo) {
+					dial.set(2);
+					W.setMark(2);
+					mapSlot.setState(stateAt(2));
+					await ageStep(ctx, 3, cap('S2-05.cap.5'), STRINGS['S2-03.h1.1']);
+				} else {
+					await ageStep(ctx, 2, cap('S2-05.cap.1'), STRINGS['S2-05.h1.1']);
+					await ageStep(ctx, 3, cap('S2-05.cap.2'), STRINGS['S2-05.h1.1']);
+				}
+				strip(restNotes());
+				await through(ctx, cap('S2-05.cap.3'));
+				if (route === 'main' && ctx.ahead() >= 30) await through(ctx, cap('S2-05.cap.4', { next: true }));
+				await through(ctx, mapFigure(figPanel(), stateAt(3)));
+				await through(ctx, full('S2-05.pan.1', [BUTTONS.NEXT], { values: { P2: p2 || STRINGS['PRED.fbr.2'] } }));
+			},
+			async skip(ctx) {
+				await lift('window', true);
+				await dial.skipTo(3);
+				W.setMark(3);
+				mapSlot.setState(stateAt(3));
+				await through(ctx, mapFigure(figPanel(), stateAt(3)));
+				await through(ctx, full('S2-05.pan.1', [BUTTONS.NEXT], { values: { P2: p2 || STRINGS['PRED.fbr.2'] } }));
+			},
+		},
+		{
+			id: 'S2-06',
+			tier: 'MAIN',
+			target: 25,
+			async run(ctx) {
+				await ageStep(ctx, 4, cap('S2-06.cap.1'), STRINGS['S2-05.h1.1']);
+				await showNarrowing(ctx);
+			},
+			async skip(ctx) {
+				await dial.skipTo(4);
+				W.setMark(4);
+				mapSlot.setState(stateAt(4));
+				await showNarrowing(ctx);
+			},
+		},
+		{
+			id: 'S2-07',
+			tier: 'MAIN',
+			target: 65,
+			async run(ctx) {
+				const switched = [];
+				show(ctx, riskPage(switched), { hint: { line: STRINGS['S2-07.h1.1'], button: 'risk-1' } });
+				for (;;) {
+					const e = await ctx.wait((x) => x.type === 'press' && (/^risk-/.test(x.id) || x.id === 'run-path'));
+					if (e.id === 'run-path') {
+						if (switched.length) break;
+						stage.show('cards', riskPage(switched, { hint: STRINGS['S2-07.h1.1'] }).content);
+						ctx.again();
+						continue;
+					}
+					const k = switched.indexOf(e.id);
+					if (k >= 0) switched.splice(k, 1);
+					else switched.push(e.id);
+					stage.show('cards', riskPage(switched).content);
+					ctx.again();
+				}
+				log.set('s2Cards', switched.map((id) => RISK_CARDS.find((c) => c.id === id).row));
+				// The second map redraws inside the panel over 5 s, in steps
+				// of one second (never a per-frame upload, UI-39).
+				ctx.page({ type: 'watch', chars: 0, hints: false });
+				for (let t = 1; t <= 5; t++) {
+					stage.show('figure', pathsFigure(figPanel(), stateAt(4), t / 5, W.otherPath ? W.otherPath(switched) : OTHER_PATH_STATE).content);
+					await ctx.sleep(1);
+				}
+				await through(ctx, pathsFigure(figPanel(), stateAt(4), 1, W.otherPath ? W.otherPath(switched) : OTHER_PATH_STATE));
+				await through(ctx, full('S2-07.pan.2'));
+				if (route === 'main' && ctx.ahead() >= 30) await through(ctx, full('S2-07.pan.3'));
+			},
+			async skip(ctx) {
+				log.set('s2Cards', null);
+				await through(ctx, pathsFigure(figPanel(), stateAt(4), 1, OTHER_PATH_STATE));
+				await through(ctx, full('S2-07.pan.2'));
+			},
+		},
+		{
+			id: 'S2-08',
+			tier: 'MAIN',
+			target: 20,
+			async run(ctx) {
+				await recap(ctx, 'S2', 'S2-08', S2_RECAP, 'S2-08.fbw.1', 'S2-08.log.1');
+			},
+			async skip(ctx) {
+				log.recap('S2', null);
+				await through(ctx, full('S2-08.log.1', [BUTTONS.SAVE]), 'save');
+			},
+		},
+		{
+			id: 'S2-09',
+			tier: 'EXTRA',
+			target: 45,
+			async run(ctx) {
+				const q = questionPage([STRINGS['S2-09.pan.1']], ['S2-09.ans.1', 'S2-09.ans.2', 'S2-09.ans.3'], { prefix: 'p2x' });
+				show(ctx, q, { type: 'predict', hint: { line: STRINGS['PRED.h1.1'], button: 'p2x-1' } });
+				const e = await ctx.wait((x) => x.type === 'press' && /^p2x-/.test(x.id));
+				const p2x = q.content.answers.find((a) => a.id === e.id).label;
+				log.predict('P2x', p2x);
+				playCue('SND-PRED-COMMIT');
+				await through(ctx, recorded());
+				// The tracer button takes the control slot (the dial is done).
+				dial.show(false);
+				tracer.show(true);
+				show(ctx, branchFigure(0), { hint: { line: STRINGS['S2-09.cap.1'], plate: tracer } });
+				await ctx.waitPress('tracer');
+				tracer.show(false);
+				ctx.page({ type: 'watch', chars: 0, hints: false });
+				for (let s = 1; s <= 4; s++) {
+					stage.show('figure', branchFigure(s).content);
+					await ctx.sleep(1);
+				}
+				await through(ctx, full('S2-09.fbr.1', [BUTTONS.NEXT], { values: { P2x: p2x } }));
+			},
+			async skip() {
+				tracer.show(false);
+				log.predict('P2x', null);
+			},
+		},
+		{
+			id: 'S2-90',
+			tier: 'SHORT',
+			target: 15,
+			routes: ['short'],
+			async run(ctx) {
+				W.setMark(4);
+				await through(ctx, mapFigure(figPanel(), stateAt(4), lines('S2-90.pan.1')));
+				await through(ctx, mapFigure(figPanel(), stateAt(4), lines('S2-90.pan.2'), [BUTTONS.CONTINUE]), 'continue');
+			},
+			async skip(ctx) {
+				W.setMark(4);
+				await through(ctx, mapFigure(figPanel(), stateAt(4), lines('S2-90.pan.2'), [BUTTONS.CONTINUE]), 'continue');
+			},
+		},
+	];
+
+	/** S2-06 pages: the map (channel narrower), the core, the cap inset. */
+	async function showNarrowing(ctx) {
+		await through(ctx, mapFigure(figPanel(), stateAt(4), lines('S2-06.pan.1')));
+		await through(ctx, full('S2-06.pan.2'));
+		await through(ctx, capInsetFigure(figPanel(), stateAt(4).capUm || PLAQUE_STATES_S1[4].capUm));
+		// The window block leaves under a world fade after the last page.
+		await lift('window', false);
+		strip(restNotes());
+	}
+
+	/** Recap protocol (rule 8): the gap question, then the save page. */
+	async function recap(ctx, sceneId, stepId, words, fbw, logRow) {
+		const q = recapPage(`${stepId}.pan.1`, words);
+		show(ctx, q, { hint: { button: 'gap-1' } });
+		for (;;) {
+			const e = await ctx.wait((x) => x.type === 'press' && /^gap-/.test(x.id));
+			log.firstChoice(stepId, e.id);
+			if (e.id === 'gap-1') break;
+			stage.show('question', { ...q.content, lines: lines(fbw), gap: false });
+			ctx.again();
+		}
+		log.recap(sceneId, STRINGS[words[0]]);
+		await through(ctx, full(logRow, [BUTTONS.SAVE]), 'save');
+		playCue('SND-LOG-SAVE');
+		log.save();
+	}
+
+	function reset() {
+		dial.set(0);
+		dial.show(false);
+		mapSlot.show(false);
+		tracer.show(false);
+		setParticles(false);
+		W.armDroplets(0);
+		p2 = null;
+		turns = [''];
+		turn = 0;
+		runs = 0;
+		particles = false;
+		block = null;
+		time = 'slow';
+	}
+
+	stage.onCalm((calm) => W.setCalm(calm));
+
+	const scene2 = {
+		id: 2,
+		budget: 360,
+		steps,
+		async enter() {
+			W.show(true);
+			reset();
+			strip(restNotes(), 'slow');
+		},
+		async exit() {
+			dial.show(false);
+			mapSlot.show(false);
+			stage.show(null);
+		},
+		async restart() {
+			reset();
+		},
+		/** Hooks still stubbed (Wave 3B; the dev driver lists them). */
+		todo: () => ({ world2: [...W.todo], devices2: [...D.todo], ageDial: [...dial.todo], mapSlot: [...mapSlot.todo], tracer: [...tracer.todo] }),
+	};
+	const calmPause1 = { id: 'C1', budget: 60, steps: [pause1], async enter() {}, async exit() { stage.show(null); } };
+	return { scene2, calmPause1 };
+}
+

@@ -29,21 +29,27 @@ export function countNodesPerCut() {
  * A scenario: a list of [clockTime, (core) => void] steps, rendered for
  * `seconds`; measured from `from` to the end.
  */
-async function render(cut, seconds, steps, from) {
+async function render(cut, seconds, steps, from, windows) {
 	const ctx = new OfflineAudioContext(2, Math.ceil(seconds * RATE), RATE);
 	const g = buildGraph(ctx, { cut, keepNoise: true });
 	const core = createAudioCore(g);
 	let k = 0;
+	let maxEvents = 0;
 	for (let c = 0; c <= seconds; c += 0.01) {
 		core.setClock(c, 0, true);
 		while (k < steps.length && steps[k][0] <= c) {
 			steps[k][1](core);
 			k++;
 		}
-		core.pump(c, 0, true, Infinity);
+		// The real frame budget (64), so deferral is exercised too.
+		const n = core.pump(c, 0, true, 64);
+		if (n > maxEvents) maxEvents = n;
 	}
 	const buf = await ctx.startRendering();
-	return measure(buf, from, seconds);
+	if (!windows) return measure(buf, from, seconds);
+	const out = { maxEventsPerPump: maxEvents };
+	for (const [name, a, b] of windows) out[name] = measure(buf, a, b);
+	return out;
 }
 
 function measure(buf, from, to) {
@@ -146,6 +152,7 @@ export async function measureLevels(cut = 0) {
 		],
 		1.0,
 	);
+	Object.assign(out, await measurePhase3(cut));
 	out.scene1Real = await render(
 		cut,
 		3.0,
@@ -155,6 +162,155 @@ export async function measureLevels(cut = 0) {
 			[0.5, (c) => c.setTimeMode('real')],
 		],
 		1.0,
+	);
+	return out;
+}
+
+/**
+ * Phase 3 (Scenes 2-5): every new one-shot alone (no bed, no heartbeat,
+ * no room tone), each in its own 2.4 s window: momentary (100 ms) max
+ * relative to REF and the sample peak (C.2: no one-shot above REF, peak
+ * <= -14 dBFS). Then the states: an age-dial run, the S3-05 stage / fall /
+ * quiet, the return of S4-06, the bed on the model, the tools, the log
+ * pad and the finish.
+ */
+export async function measurePhase3(cut = 0) {
+	const sheet = [
+		['SND-S2-ADHERE', null],
+		['SND-S2-ENTER', null],
+		['SND-S2-ENGULF', 4],
+		['SND-S2-STUCK', null],
+		['SND-S3-CUE', null],
+		['SND-S3-CRACK', null],
+		['SND-S3-PLATELET', null],
+		['SND-S3-CLOCK', 3],
+		['SND-S3-CLOCK', 0],
+		['SND-S3-CALL', null],
+		['SND-S4-WIRE', 'mark'],
+		['SND-S4-SLIDEBACK', null],
+		['SND-S4-CONTACT', null],
+		['SND-S4-INFLATE', 'tick'],
+		['SND-S4-DEFLATE', null],
+		['SND-S4-STENT', 'seated'],
+		['SND-S4-WITHDRAW', null],
+		['SND-S5-ORDER', 4],
+		['SND-SYS-30MIN', null],
+	];
+	const W = 2.4;
+	const steps = sheet.map(([id, v], i) => [i * W + 0.05, (c) => c.trigger(id, v, 0, 1, 1)]);
+	const windows = sheet.map(([id, v], i) => [v === null ? id : `${id}:${v}`, i * W, (i + 1) * W]);
+	const cues = await render(cut, sheet.length * W, steps, 0, windows);
+	const out = { cuesPhase3: cues };
+	out.lapseDecades = await render(
+		cut,
+		7.5,
+		[
+			[0, (c) => c.startSession()],
+			[0, (c) => c.enterScene(2)],
+			[0.5, (c) => c.setRest(true)],
+			[0.5, (c) => c.startLapse('decades', 6, 0)],
+			[6.5, (c) => c.setRest(false)],
+		],
+		0,
+		[
+			['run', 1.2, 6.3],
+			['after', 7.0, 7.5],
+		],
+	);
+	out.fibrin = await render(
+		cut,
+		4,
+		[[0.1, (c) => c.trigger('SND-S3-FIBRIN', null, 0, 1, 1, null, 0, 3.5)]],
+		0,
+		[['loop', 0.2, 3.6]],
+	);
+	// S3-05 at its real timings: stage 12 s (fall over 8-12), quiet 4 s.
+	out.replayS305 = await render(
+		cut,
+		18,
+		[
+			[0, (c) => c.startSession()],
+			[0, (c) => c.enterScene(3, { flow: 0.7 })],
+			[1.0, (c) => c.startReplayStage({})],
+		],
+		0,
+		[
+			['stage', 2.0, 9.0],
+			['fallFirst', 9.0, 11.0],
+			['fallLast', 12.0, 13.0],
+			['quiet', 13.2, 17.0],
+			['whole', 0.5, 18],
+		],
+	);
+	out.modelBedFlow1 = await render(
+		cut,
+		3,
+		[
+			[0, (c) => c.enterScene(4)],
+			[0, (c) => c.setBed({ flow: 1 }, 0.4)],
+		],
+		0,
+		[['steady', 1.2, 3]],
+	);
+	out.returnS406 = await render(
+		cut,
+		9,
+		[
+			[0, (c) => c.startSession()],
+			[0, (c) => c.enterScene(4)],
+			[0.5, (c) => c.flowReturn({})],
+		],
+		0,
+		[
+			['rise', 0.5, 4.0],
+			['top', 3.2, 4.0],
+			['settled', 6.5, 9.0],
+			['whole', 0.5, 9.0],
+		],
+	);
+	out.tools = await render(
+		cut,
+		8,
+		[
+			[0, (c) => c.enterScene(4, { heart: false })],
+			[0.2, (c) => c.startTool('wire', 0)],
+			[1.6, (c) => c.stopTool()],
+			[2.2, (c) => c.startTool('inflate', 0)],
+			[2.4, (c) => c.setToolGauge(0.5, false)],
+			[3.0, (c) => c.setToolGauge(1, true)],
+			[4.4, (c) => c.stopTool()],
+			[5.2, (c) => c.startTool('stent', 0)],
+			[5.4, (c) => c.setToolGauge(1, true)],
+			[7.0, (c) => c.stopTool()],
+		],
+		0,
+		[
+			['wire', 0.5, 1.5],
+			['inflateBand', 3.2, 4.3],
+			['stentBand', 5.6, 6.9],
+		],
+	);
+	out.logPad = await render(
+		cut,
+		4.2,
+		[[0.1, (c) => c.trigger('SND-S5-LOG', null, 0, 1, 1)]],
+		0,
+		[['pad', 0, 4.2]],
+	);
+	out.finish = await render(
+		cut,
+		9,
+		[
+			[0, (c) => c.startSession()],
+			[0, (c) => c.enterScene(5)],
+			[1, (c) => c.setHeart('END')],
+			[3.0, (c) => c.finish()],
+		],
+		0,
+		[
+			['before', 1.5, 3.0],
+			['end', 8.6, 9.0],
+		],
 	);
 	return out;
 }
