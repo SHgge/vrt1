@@ -1,0 +1,560 @@
+{
+ "ok": true,
+ "notes": null,
+ "devScene": {
+  "name": "play",
+  "hand": "right",
+  "route": "short",
+  "ok": true,
+  "phase": "ended",
+  "errors": [],
+  "stuck": [],
+  "presses": 71,
+  "wrongScans": 0,
+  "steps": [
+   {
+    "id": "S0-01",
+    "status": "done",
+    "active": 1.13,
+    "modelS": 9.5,
+    "target": 90,
+    "ratio": 0.11,
+    "pages": 1,
+    "chars": 103,
+    "presses": 1,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-03",
+    "status": "done",
+    "active": 1.23,
+    "modelS": 13.5,
+    "target": 20,
+    "ratio": 0.68,
+    "pages": 2,
+    "chars": 116,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-06",
+    "status": "done",
+    "active": 8.48,
+    "modelS": 45.6,
+    "target": 45,
+    "ratio": 1.01,
+    "pages": 7,
+    "chars": 400,
+    "presses": 7,
+    "actions": 7,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-01",
+    "status": "done",
+    "active": 2.55,
+    "modelS": 17.5,
+    "target": 25,
+    "ratio": 0.7,
+    "pages": 3,
+    "chars": 157,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-02",
+    "status": "done",
+    "active": 2.35,
+    "modelS": 20.5,
+    "target": 30,
+    "ratio": 0.68,
+    "pages": 3,
+    "chars": 204,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-03",
+    "status": "done",
+    "active": 2.35,
+    "modelS": 16.5,
+    "target": 30,
+    "ratio": 0.55,
+    "pages": 3,
+    "chars": 145,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-06",
+    "status": "done",
+    "active": 3.47,
+    "modelS": 29.3,
+    "target": 40,
+    "ratio": 0.73,
+    "pages": 4,
+    "chars": 297,
+    "presses": 4,
+    "actions": 4,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-07",
+    "status": "done",
+    "active": 6.8,
+    "modelS": 18.7,
+    "target": 35,
+    "ratio": 0.53,
+    "pages": 2,
+    "chars": 133,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-09",
+    "status": "done",
+    "active": 1.73,
+    "modelS": 17,
+    "target": 20,
+    "ratio": 0.85,
+    "pages": 2,
+    "chars": 184,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S2-90",
+    "status": "done",
+    "active": 1.53,
+    "modelS": 11.9,
+    "target": 15,
+    "ratio": 0.79,
+    "pages": 2,
+    "chars": 111,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-01",
+    "status": "done",
+    "active": 0.92,
+    "modelS": 11.8,
+    "target": 20,
+    "ratio": 0.59,
+    "pages": 1,
+    "chars": 140,
+    "presses": 1,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-91",
+    "status": "not offered",
+    "active": 0,
+    "modelS": 0,
+    "target": 40,
+    "ratio": 0,
+    "pages": 0,
+    "chars": 0,
+    "presses": 0,
+    "actions": 0,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-02",
+    "status": "done",
+    "active": 2.23,
+    "modelS": 13.6,
+    "target": 15,
+    "ratio": 0.91,
+    "pages": 2,
+    "chars": 126,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-03",
+    "status": "done",
+    "active": 20.55,
+    "modelS": 48.9,
+    "target": 40,
+    "ratio": 1.22,
+    "pages": 5,
+    "chars": 312,
+    "presses": 5,
+    "actions": 4,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-05",
+    "status": "done",
+    "active": 20.48,
+    "modelS": 46.2,
+    "target": 35,
+    "ratio": 1.32,
+    "pages": 5,
+    "chars": 296,
+    "presses": 4,
+    "actions": 4,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-06",
+    "status": "done",
+    "active": 9.07,
+    "modelS": 79.6,
+    "target": 70,
+    "ratio": 1.14,
+    "pages": 10,
+    "chars": 833,
+    "presses": 10,
+    "actions": 10,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-90",
+    "status": "not offered",
+    "active": 0,
+    "modelS": 0,
+    "target": 20,
+    "ratio": 0,
+    "pages": 0,
+    "chars": 0,
+    "presses": 0,
+    "actions": 0,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S4-04",
+    "status": "done",
+    "active": 9.68,
+    "modelS": 39.2,
+    "target": 35,
+    "ratio": 1.12,
+    "pages": 6,
+    "chars": 330,
+    "presses": 5,
+    "actions": 5,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S4-05",
+    "status": "done",
+    "active": 6.58,
+    "modelS": 26.3,
+    "target": 30,
+    "ratio": 0.88,
+    "pages": 4,
+    "chars": 229,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S4-06",
+    "status": "done",
+    "active": 6.88,
+    "modelS": 38.6,
+    "target": 40,
+    "ratio": 0.97,
+    "pages": 6,
+    "chars": 363,
+    "presses": 5,
+    "actions": 5,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S5-04",
+    "status": "done",
+    "active": 0.62,
+    "modelS": 8.6,
+    "target": 25,
+    "ratio": 0.34,
+    "pages": 2,
+    "chars": 97,
+    "presses": 1,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   }
+  ],
+  "scenes": {
+   "0": {
+    "active": 10.8,
+    "modelS": 68.6,
+    "target": 155,
+    "steps": 3,
+    "budget": 240
+   },
+   "1": {
+    "active": 19.4,
+    "modelS": 119.5,
+    "target": 180,
+    "steps": 6,
+    "budget": 300
+   },
+   "2": {
+    "active": 1.5,
+    "modelS": 11.9,
+    "target": 15,
+    "steps": 1,
+    "budget": 360
+   },
+   "3": {
+    "active": 53.3,
+    "modelS": 200.1,
+    "target": 180,
+    "steps": 5,
+    "budget": 240
+   },
+   "4": {
+    "active": 23.2,
+    "modelS": 104.1,
+    "target": 105,
+    "steps": 3,
+    "budget": 300
+   },
+   "5": {
+    "active": 0.6,
+    "modelS": 8.6,
+    "target": 25,
+    "steps": 1,
+    "budget": 120
+   }
+  },
+  "ended": true,
+  "wallS": 111.2,
+  "diag": [],
+  "census": {},
+  "scanWaitS": {},
+  "mix": [
+   {
+    "step": "S0-01",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 60-120",
+    "bg": "#0b1016",
+    "glassReasons": []
+   },
+   {
+    "step": "S0-03",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 60-120",
+    "bg": "#0b1016",
+    "glassReasons": []
+   },
+   {
+    "step": "S0-06",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 60-120",
+    "bg": "#0b1016",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-01",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-02",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-03",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-06",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-07",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-09",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S2-90",
+    "fade": 0.2,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S3-01",
+    "fade": 0.2,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S3-02",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S3-03",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S3-05",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S3-06",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S4-04",
+    "fade": 0.1,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S4-05",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S4-06",
+    "fade": 0.2,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S5-04",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   }
+  ],
+  "todo": {
+   "scene2": {
+    "world2": [],
+    "devices2": [],
+    "ageDial": [],
+    "mapSlot": [],
+    "tracer": []
+   },
+   "scene3": {
+    "world3": [],
+    "replayDial": [],
+    "clockDial": [],
+    "scanPlate": [],
+    "wallSlot": [],
+    "session": [],
+    "monitor": [],
+    "mapSlot": []
+   },
+   "scene4": {
+    "world4": [],
+    "catheter": [],
+    "screen": [],
+    "gauge": [],
+    "monitor": []
+   }
+  },
+  "engine": {
+   "route": "short",
+   "running": true,
+   "ended": true,
+   "restartRequested": false,
+   "lessonActive": 109.5,
+   "headsetSeconds": 111.5,
+   "step": null,
+   "page": null
+  },
+  "log": {
+   "code": "647 917",
+   "fit": "ok",
+   "hand": null,
+   "predictions": {
+    "P1": "Зөвхөн хананд",
+    "P3": "Улаан эс",
+    "P3b": "Тэр дороо, бүгд"
+   }
+  }
+ }
+}

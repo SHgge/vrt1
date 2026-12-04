@@ -1,0 +1,466 @@
+{
+ "ok": true,
+ "notes": null,
+ "devScene": {
+  "name": "play",
+  "hand": "right",
+  "route": "demo",
+  "ok": true,
+  "phase": "ended",
+  "errors": [],
+  "stuck": [],
+  "presses": 49,
+  "wrongScans": 0,
+  "steps": [
+   {
+    "id": "S0-01",
+    "status": "done",
+    "active": 1.63,
+    "modelS": 10,
+    "target": 90,
+    "ratio": 0.11,
+    "pages": 1,
+    "chars": 103,
+    "presses": 1,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-06",
+    "status": "done",
+    "active": 10.68,
+    "modelS": 47.8,
+    "target": 45,
+    "ratio": 1.06,
+    "pages": 7,
+    "chars": 400,
+    "presses": 7,
+    "actions": 7,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-01",
+    "status": "done",
+    "active": 3.65,
+    "modelS": 18.6,
+    "target": 25,
+    "ratio": 0.74,
+    "pages": 3,
+    "chars": 157,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-03",
+    "status": "done",
+    "active": 4.02,
+    "modelS": 18.2,
+    "target": 30,
+    "ratio": 0.61,
+    "pages": 3,
+    "chars": 145,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-07",
+    "status": "done",
+    "active": 7.88,
+    "modelS": 19.7,
+    "target": 35,
+    "ratio": 0.56,
+    "pages": 2,
+    "chars": 133,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S2-02",
+    "status": "done",
+    "active": 3.34,
+    "modelS": 16.7,
+    "target": 20,
+    "ratio": 0.84,
+    "pages": 2,
+    "chars": 155,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S2-04",
+    "status": "done",
+    "active": 23.4,
+    "modelS": 60.4,
+    "target": 70,
+    "ratio": 0.86,
+    "pages": 7,
+    "chars": 398,
+    "presses": 7,
+    "actions": 7,
+    "hints": 1,
+    "noAction": false
+   },
+   {
+    "id": "S2-05",
+    "status": "done",
+    "active": 11.47,
+    "modelS": 30.7,
+    "target": 45,
+    "ratio": 0.68,
+    "pages": 5,
+    "chars": 198,
+    "presses": 4,
+    "actions": 4,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-01",
+    "status": "done",
+    "active": 1.9,
+    "modelS": 12.2,
+    "target": 20,
+    "ratio": 0.61,
+    "pages": 1,
+    "chars": 132,
+    "presses": 1,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-91",
+    "status": "done",
+    "active": 8.62,
+    "modelS": 28.4,
+    "target": 40,
+    "ratio": 0.71,
+    "pages": 5,
+    "chars": 184,
+    "presses": 5,
+    "actions": 4,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-02",
+    "status": "not offered",
+    "active": 0,
+    "modelS": 0,
+    "target": 15,
+    "ratio": 0,
+    "pages": 0,
+    "chars": 0,
+    "presses": 0,
+    "actions": 0,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-03",
+    "status": "not offered",
+    "active": 0,
+    "modelS": 0,
+    "target": 40,
+    "ratio": 0,
+    "pages": 0,
+    "chars": 0,
+    "presses": 0,
+    "actions": 0,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-05",
+    "status": "not offered",
+    "active": 0,
+    "modelS": 0,
+    "target": 35,
+    "ratio": 0,
+    "pages": 0,
+    "chars": 0,
+    "presses": 0,
+    "actions": 0,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-06",
+    "status": "done",
+    "active": 4,
+    "modelS": 27.7,
+    "target": 70,
+    "ratio": 0.4,
+    "pages": 3,
+    "chars": 288,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S4-04",
+    "status": "done",
+    "active": 12.53,
+    "modelS": 42,
+    "target": 35,
+    "ratio": 1.2,
+    "pages": 6,
+    "chars": 330,
+    "presses": 5,
+    "actions": 5,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S4-06",
+    "status": "done",
+    "active": 6.75,
+    "modelS": 24.1,
+    "target": 40,
+    "ratio": 0.6,
+    "pages": 4,
+    "chars": 192,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S5-04",
+    "status": "done",
+    "active": 1.17,
+    "modelS": 9.1,
+    "target": 25,
+    "ratio": 0.36,
+    "pages": 2,
+    "chars": 97,
+    "presses": 1,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   }
+  ],
+  "scenes": {
+   "0": {
+    "active": 12.3,
+    "modelS": 57.8,
+    "target": 135,
+    "steps": 2,
+    "budget": 240
+   },
+   "1": {
+    "active": 15.6,
+    "modelS": 56.5,
+    "target": 90,
+    "steps": 3,
+    "budget": 300
+   },
+   "2": {
+    "active": 38.2,
+    "modelS": 107.8,
+    "target": 135,
+    "steps": 3,
+    "budget": 360
+   },
+   "3": {
+    "active": 14.5,
+    "modelS": 68.3,
+    "target": 130,
+    "steps": 3,
+    "budget": 240
+   },
+   "4": {
+    "active": 19.3,
+    "modelS": 66.1,
+    "target": 75,
+    "steps": 2,
+    "budget": 300
+   },
+   "5": {
+    "active": 1.2,
+    "modelS": 9.1,
+    "target": 25,
+    "steps": 1,
+    "budget": 120
+   }
+  },
+  "ended": true,
+  "wallS": 103,
+  "diag": [],
+  "census": {},
+  "scanWaitS": {},
+  "mix": [
+   {
+    "step": "S0-01",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 60-120",
+    "bg": "#0b1016",
+    "glassReasons": []
+   },
+   {
+    "step": "S0-06",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 60-120",
+    "bg": "#0b1016",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-01",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-03",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-07",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S2-02",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S2-04",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S2-05",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S3-91",
+    "fade": 0,
+    "glass": 1,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": [
+     "diagram"
+    ]
+   },
+   {
+    "step": "S3-06",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S4-04",
+    "fade": 0.1,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S4-06",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S5-04",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   }
+  ],
+  "todo": {
+   "scene2": {
+    "world2": [],
+    "devices2": [],
+    "ageDial": [],
+    "mapSlot": [],
+    "tracer": []
+   },
+   "scene3": {
+    "world3": [],
+    "replayDial": [],
+    "clockDial": [],
+    "scanPlate": [],
+    "wallSlot": [],
+    "session": [],
+    "monitor": [],
+    "mapSlot": []
+   },
+   "scene4": {
+    "world4": [],
+    "catheter": [],
+    "screen": [],
+    "gauge": [],
+    "monitor": []
+   }
+  },
+  "engine": {
+   "route": "demo",
+   "running": true,
+   "ended": true,
+   "restartRequested": false,
+   "lessonActive": 101.9,
+   "headsetSeconds": 103.3,
+   "step": null,
+   "page": null
+  },
+  "log": {
+   "code": "965 859",
+   "fit": "ok",
+   "hand": null,
+   "predictions": {
+    "P2": "Жигд нарийсна",
+    "P3": null
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "s3continue",
+   "from": "S3-01",
+   "pass": true,
+   "problems": []
+  }
+ ],
+ "pageErrors": []
+}

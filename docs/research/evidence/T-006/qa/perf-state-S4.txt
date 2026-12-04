@@ -1,0 +1,5 @@
+PASS - budget-module-mirrors-D.5 identical
+FAIL S4 state-reached false - no preset "S4" (offered: shell, S0, S1-work, S1-density, S1-calm, S2-flow, S2-cut, S2-lapse, S2-calm, S3-pre, S3-replay, S3-calm)
+FAIL - states a state was not reached or produced no [PERF] line
+PERF RED (2 fail) - counts only; frame time is NOT measured here
+json: .shots/perf.json

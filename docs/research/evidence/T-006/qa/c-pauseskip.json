@@ -1,0 +1,1883 @@
+{
+ "state": {
+  "view": null,
+  "xr": {
+   "presenting": true,
+   "referenceSpace": "unknown",
+   "eye": [
+    0,
+    1.2,
+    0
+   ],
+   "inputSources": 2,
+   "hands": [
+    {
+     "hand": "left",
+     "visible": true,
+     "sameSourceOnRayAndGrip": true,
+     "profiles": [
+      "meta-quest-touch-plus",
+      "oculus-touch-v3",
+      "oculus-touch",
+      "generic-trigger-squeeze-thumbstick"
+     ],
+     "hasGamepad": true,
+     "modelLoaded": true
+    },
+    {
+     "hand": "right",
+     "visible": true,
+     "sameSourceOnRayAndGrip": true,
+     "profiles": [
+      "meta-quest-touch-plus",
+      "oculus-touch-v3",
+      "oculus-touch",
+      "generic-trigger-squeeze-thumbstick"
+     ],
+     "hasGamepad": true,
+     "modelLoaded": true
+    }
+   ]
+  }
+ },
+ "totals": {
+  "meshes": 38,
+  "triangles": 29818,
+  "materials": 22,
+  "drawCalls": 62,
+  "renderedTriangles": 65318,
+  "geometries": 269,
+  "textures": 51,
+  "programs": 46
+ },
+ "assertions": [
+  {
+   "id": "named-objects",
+   "pass": true,
+   "detail": "24 names found (with the preview names of Scenes 2-5)"
+  },
+  {
+   "id": "controllers-in-rig",
+   "pass": true,
+   "detail": "ray and grip spaces of both hands are in the rig"
+  },
+  {
+   "id": "ui-unobstructed",
+   "pass": true,
+   "detail": "5 panel(s) clear from eye heights 1.1, 1.2, 1.35 m"
+  },
+  {
+   "id": "ui-within-view",
+   "pass": true,
+   "detail": "UI_SystemPanel 1.25 m, 1.5 deg; UI_ControlBar_Menu 1.25 m, 27.8 deg; UI_ControlBar_Calm 1.25 m, 21.6 deg; UI_ControlBar_Skip 1.25 m, 26.4 deg; UI_TeacherMark 1.25 m, 34.0 deg"
+  },
+  {
+   "id": "no-emoji-in-strings",
+   "pass": true,
+   "detail": "582 strings: only the characters of UI_RULES UI-37"
+  },
+  {
+   "id": "page-text-from-strings",
+   "pass": true,
+   "detail": "title, sessionButton are strings of the table"
+  },
+  {
+   "id": "controller-models-loaded",
+   "pass": true,
+   "detail": "both hands connected, a model loaded for each"
+  },
+  {
+   "id": "controls-always-present",
+   "pass": true,
+   "detail": "12792 frames (0 in a full fade skipped), 114 page checks",
+   "data": {
+    "frames": 12792,
+    "fullFadeFrames": 0,
+    "missing": [],
+    "pages": 114,
+    "outOfZone": [],
+    "covered": []
+   }
+  },
+  {
+   "id": "texture-uploads",
+   "pass": false,
+   "detail": "12855 frames, 232 with uploads, 239 uploads, at most 2 in a frame; >1 in a frame: [{\"frame\":3274,\"step\":\"S2-01\",\"textures\":[\"UI_CalmPanel.map\",\"Cockpit_MapSlot.map\"]},{\"frame\":3821,\"step\":\"S2-03\",\"textures\":[\"Cockpit_MapSlot.map\",\"UI_FigurePage.map\"]},{\"frame\":4645,\"step\":\"S2-05\",\"textures\":[\"Cockpit_MapSlot.map\",\"UI_FigurePage.map\"]},{\"frame\":5000,\"step\":\"S2-06\",\"textures\":[\"Cockpit_MapSlot.map\",\"UI_FigurePage.map\"]}]; in a fade-start frame: [{\"frame\":3274,\"step\":\"S2-01\",\"textures\":[\"UI_CalmPanel.map\",\"Cockpit_MapSlot.map\"]},{\"frame\":3384,\"step\":\"S2-01\",\"textures\":[\"UI_Caption.map\"]},{\"frame\":5992,\"step\":\"S3-01\",\"textures\":[\"UI_LabelStrip.map\"]},{\"frame\":7368,\"step\":\"C2-01\",\"textures\":[\"UI_LabelStrip.map\"]}]",
+   "data": {
+    "frames": 12855,
+    "framesWithUploads": 232,
+    "uploads": 239,
+    "maxPerFrame": 2,
+    "over1": [
+     {
+      "frame": 3274,
+      "step": "S2-01",
+      "textures": [
+       "UI_CalmPanel.map",
+       "Cockpit_MapSlot.map"
+      ]
+     },
+     {
+      "frame": 3821,
+      "step": "S2-03",
+      "textures": [
+       "Cockpit_MapSlot.map",
+       "UI_FigurePage.map"
+      ]
+     },
+     {
+      "frame": 4645,
+      "step": "S2-05",
+      "textures": [
+       "Cockpit_MapSlot.map",
+       "UI_FigurePage.map"
+      ]
+     },
+     {
+      "frame": 5000,
+      "step": "S2-06",
+      "textures": [
+       "Cockpit_MapSlot.map",
+       "UI_FigurePage.map"
+      ]
+     },
+     {
+      "frame": 6444,
+      "step": "S3-03",
+      "textures": [
+       "Cockpit_MapSlot3.map",
+       "UI_FullPanel.map"
+      ]
+     },
+     {
+      "frame": 6648,
+      "step": "S3-04",
+      "textures": [
+       "Cockpit_MapSlot3.map",
+       "UI_Caption.map"
+      ]
+     },
+     {
+      "frame": 7056,
+      "step": "S3-06",
+      "textures": [
+       "Cockpit_HeartWallSlot.map",
+       "UI_FullPanel.map"
+      ]
+     }
+    ],
+    "overBytes": [],
+    "inFadeStart": [
+     {
+      "frame": 3274,
+      "step": "S2-01",
+      "textures": [
+       "UI_CalmPanel.map",
+       "Cockpit_MapSlot.map"
+      ]
+     },
+     {
+      "frame": 3384,
+      "step": "S2-01",
+      "textures": [
+       "UI_Caption.map"
+      ]
+     },
+     {
+      "frame": 5992,
+      "step": "S3-01",
+      "textures": [
+       "UI_LabelStrip.map"
+      ]
+     },
+     {
+      "frame": 7368,
+      "step": "C2-01",
+      "textures": [
+       "UI_LabelStrip.map"
+      ]
+     }
+    ],
+    "streaks": [],
+    "byTexture": {
+     "UI_Caption.map": 61,
+     "UI_LabelStrip.map": 59,
+     "UI_FullPanel.map": 42,
+     "UI_CardPanel.map": 26,
+     "UI_FigurePage.map": 18,
+     "UI_QuestionPanel.map": 18,
+     "UI_CalmPanel.map": 4,
+     "Cockpit_MapSlot.map": 4,
+     "Cockpit_MapSlot3.map": 3,
+     "texture#63": 1,
+     "UI_LaunchPanel.map": 1,
+     "Cockpit_HeartWallSlot.map": 1,
+     "UI_SystemPanel.map": 1
+    },
+    "over1Count": 7
+   }
+  },
+  {
+   "id": "monitor",
+   "pass": true,
+   "detail": "11826 frames from S0-04: LIVE 11526, PAUSED 300",
+   "data": {
+    "frames": 11826,
+    "mismatch": [],
+    "liveInCalm": [],
+    "hidden": [],
+    "moved": [],
+    "isTarget": false,
+    "live": 11526,
+    "paused": 300,
+    "from": {
+     "frame": 486,
+     "step": "S0-04"
+    }
+   }
+  },
+  {
+   "id": "label-strip",
+   "pass": true,
+   "detail": "100 samples while the artery was shown; values equal the sim (magnification, time mode and K, 1/N); monitor note in S1-01: NO (notes seen: [\"Гэрэл биднийх: артери дотор харанхуй.\",\"Цаг 5 000 орчим дахин удаан явна.\"]) (reported, not failed: UI-52 order (c) > (d), see the review)",
+   "data": {
+    "samples": 100,
+    "notVisible": [],
+    "mismatch": [],
+    "notesS101": [
+     "Гэрэл биднийх: артери дотор харанхуй.",
+     "Цаг 5 000 орчим дахин удаан явна."
+    ],
+    "notes": {
+     "S0-06": [
+      "Ойр: 310 улаан эсээс 1-ийг зурсан."
+     ],
+     "S1-01": [
+      "Гэрэл биднийх: артери дотор харанхуй.",
+      "Цаг 5 000 орчим дахин удаан явна."
+     ],
+     "S1-02": [
+      "Зүрхний цохилт: бодит хурд"
+     ],
+     "S1-03": [
+      "Гэрэл биднийх: артери дотор харанхуй."
+     ],
+     "S1-04": [
+      "Зүрхний цохилт: бодит хурд"
+     ],
+     "S1-05": [
+      "Гэрэл биднийх: артери дотор харанхуй."
+     ],
+     "S1-06": [
+      "Гэрэл биднийх: артери дотор харанхуй.",
+      "Хоолойд хэмжсэн, амьд титэм судсанд биш."
+     ],
+     "S1-07": [
+      "Зүрхний цохилт: бодит хурд",
+      "Энэ зураг өөр өсгөлттэй."
+     ],
+     "S1-08": [
+      "Гэрэл биднийх: артери дотор харанхуй."
+     ],
+     "S1-09": [
+      "Гэрэл биднийх: артери дотор харанхуй."
+     ]
+    }
+   }
+  },
+  {
+   "id": "text-fits",
+   "pass": false,
+   "detail": "227 panel redraws, 729 lines measured; 36 hint / feedback rows measured as caption lines; C.2a parts: [{\"step\":\"S2-07\",\"panel\":\"cards\",\"problem\":\"4 text lines with a button row (3)\"},{\"step\":\"S2-07\",\"panel\":\"cards\",\"problem\":\"4 text lines with a button row (3)\"},{\"step\":\"S2-07\",\"panel\":\"cards\",\"problem\":\"4 text lines with a button row (3)\"},{\"step\":\"S5-01\",\"panel\":\"cards\",\"problem\":\"4 text lines with a button row (3)\"}]; caption buttons wider than the 8 degrees C.2a budgets (reported; lines 2-3 are measured against 8): S0-04.fbr.1 11.2 deg, S0-06.cap.5 11.2 deg, S1-01 11.2 deg, S1-07.cap.3 11.2 deg, S2-01.fbr.2 11.2 deg, S2-03.cap.4 11.2 deg, S3-04.fbr.1 11.2 deg, S3-05.cap.2 11.2 deg, S4-03.fbr.1 11.2 deg, S4-04.cap.3 11.2 deg, S4-05.fbr.1 11.2 deg, S4-06.cap.1 11.2 deg; hint / feedback rows longer than the block beside a button, in steps with a marked caption (reported): S2-03.h1.1 678.4/648 mm, S3-06.fbw.1/1 763.3/648 mm, S3-06.fbw.1/2 739.9/648 mm, S3-06.h1.1 751.1/648 mm, S4-03.fbw.1 732.6/648 mm; caption marks differing from SCRIPT section 18 (reported): [{\"step\":\"S0-06\",\"row\":\"S0-06.cap.5\",\"script\":\"none\",\"built\":\"next\"}]",
+   "data": {
+    "redraws": 227,
+    "lines": 729,
+    "over": [],
+    "parts": [
+     {
+      "step": "S2-07",
+      "panel": "cards",
+      "problem": "4 text lines with a button row (3)"
+     },
+     {
+      "step": "S2-07",
+      "panel": "cards",
+      "problem": "4 text lines with a button row (3)"
+     },
+     {
+      "step": "S2-07",
+      "panel": "cards",
+      "problem": "4 text lines with a button row (3)"
+     },
+     {
+      "step": "S5-01",
+      "panel": "cards",
+      "problem": "4 text lines with a button row (3)"
+     }
+    ],
+    "marks": [
+     {
+      "step": "S0-06",
+      "row": "S0-06.cap.5",
+      "script": "none",
+      "built": "next"
+     }
+    ],
+    "wideButtons": [
+     {
+      "step": "S0-04",
+      "row": "S0-04.fbr.1",
+      "button": "next",
+      "deg": 11.2
+     },
+     {
+      "step": "S0-06",
+      "row": "S0-06.cap.5",
+      "button": "next",
+      "deg": 11.2
+     },
+     {
+      "step": "S1-01",
+      "row": null,
+      "button": "next",
+      "deg": 11.2
+     },
+     {
+      "step": "S1-07",
+      "row": "S1-07.cap.3",
+      "button": "next",
+      "deg": 11.2
+     },
+     {
+      "step": "S2-01",
+      "row": "S2-01.fbr.2",
+      "button": "next",
+      "deg": 11.2
+     },
+     {
+      "step": "S2-03",
+      "row": "S2-03.cap.4",
+      "button": "next",
+      "deg": 11.2
+     },
+     {
+      "step": "S3-04",
+      "row": "S3-04.fbr.1",
+      "button": "next",
+      "deg": 11.2
+     },
+     {
+      "step": "S3-05",
+      "row": "S3-05.cap.2",
+      "button": "next",
+      "deg": 11.2
+     },
+     {
+      "step": "S4-03",
+      "row": "S4-03.fbr.1",
+      "button": "next",
+      "deg": 11.2
+     },
+     {
+      "step": "S4-04",
+      "row": "S4-04.cap.3",
+      "button": "next",
+      "deg": 11.2
+     },
+     {
+      "step": "S4-05",
+      "row": "S4-05.fbr.1",
+      "button": "next",
+      "deg": 11.2
+     },
+     {
+      "step": "S4-06",
+      "row": "S4-06.cap.1",
+      "button": "next",
+      "deg": 11.2
+     }
+    ],
+    "statics": {
+     "measured": 36,
+     "over": [],
+     "besideButton": [
+      {
+       "row": "S2-03.h1.1",
+       "chars": 36,
+       "mm": 678.4,
+       "limitMm": 648
+      },
+      {
+       "row": "S3-06.fbw.1/1",
+       "chars": 40,
+       "mm": 763.3,
+       "limitMm": 648
+      },
+      {
+       "row": "S3-06.fbw.1/2",
+       "chars": 39,
+       "mm": 739.9,
+       "limitMm": 648
+      },
+      {
+       "row": "S3-06.h1.1",
+       "chars": 40,
+       "mm": 751.1,
+       "limitMm": 648
+      },
+      {
+       "row": "S4-03.fbw.1",
+       "chars": 40,
+       "mm": 732.6,
+       "limitMm": 648
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "line-width",
+   "pass": false,
+   "detail": "10 canvases with strokes, 5 outline / needle meshes; strokes under 0.15 degree: [{\"mesh\":\"Cockpit_MapSlot\",\"deg\":0.019,\"px\":1.2,\"where\":\"at drawSection (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1099:9 < at Object.draw (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1192:20\"},{\"mesh\":\"Cockpit_MapSlot3\",\"deg\":0.019,\"px\":1.2,\"where\":\"at drawSection (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1099:9 < at Object.draw (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1192:20\"},{\"mesh\":\"Cockpit_HeartWallSlot\",\"deg\":0.028,\"px\":1.8,\"where\":\"at vessel (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1823:10 < at Object.draw (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1829:5\"},{\"mesh\":\"UI_FigurePage\",\"deg\":0.06,\"px\":1.4,\"where\":\"at Object.draw (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:2056:9 < at https://localhost:8081/index.bundle.js:22295:13\"},{\"mesh\":\"UI_CardPanel\",\"deg\":0.072,\"px\":1.7,\"where\":\"at Object.draw (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1669:9 < at https://localhost:8081/index.bundle.js:23844:15\"}]; dashes under 0.5 degree: [{\"mesh\":\"Cockpit_MapSlot\",\"deg\":0.094,\"where\":\"at drawSection (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1141:7)\"},{\"mesh\":\"Cockpit_MapSlot3\",\"deg\":0.094,\"where\":\"at drawSection (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1141:7)\"},{\"mesh\":\"UI_FigurePage\",\"deg\":0.225,\"where\":\"at https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1897:12\"},{\"mesh\":\"UI_CardPanel\",\"deg\":0.24,\"where\":\"at Object.draw (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1680:9)\"}]; canvases drawn before the audit started (not measured): Cockpit_StreakScreen_Image, Cockpit_PlateletBars_WallPicto, Cockpit_PlateletBars_InnerPicto, UI_LaunchPanel, UI_SystemPanel, UI_MenuPanel, UI_Callout_WallWindow",
+   "data": {
+    "canvases": 10,
+    "thin": [
+     {
+      "mesh": "Cockpit_MapSlot",
+      "deg": 0.019,
+      "px": 1.2,
+      "where": "at drawSection (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1099:9 < at Object.draw (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1192:20"
+     },
+     {
+      "mesh": "Cockpit_MapSlot3",
+      "deg": 0.019,
+      "px": 1.2,
+      "where": "at drawSection (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1099:9 < at Object.draw (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1192:20"
+     },
+     {
+      "mesh": "Cockpit_HeartWallSlot",
+      "deg": 0.028,
+      "px": 1.8,
+      "where": "at vessel (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1823:10 < at Object.draw (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1829:5"
+     },
+     {
+      "mesh": "UI_FigurePage",
+      "deg": 0.06,
+      "px": 1.4,
+      "where": "at Object.draw (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:2056:9 < at https://localhost:8081/index.bundle.js:22295:13"
+     },
+     {
+      "mesh": "UI_CardPanel",
+      "deg": 0.072,
+      "px": 1.7,
+      "where": "at Object.draw (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1669:9 < at https://localhost:8081/index.bundle.js:23844:15"
+     }
+    ],
+    "dashes": [
+     {
+      "mesh": "Cockpit_MapSlot",
+      "deg": 0.094,
+      "where": "at drawSection (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1141:7)"
+     },
+     {
+      "mesh": "Cockpit_MapSlot3",
+      "deg": 0.094,
+      "where": "at drawSection (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1141:7)"
+     },
+     {
+      "mesh": "UI_FigurePage",
+      "deg": 0.225,
+      "where": "at https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1897:12"
+     },
+     {
+      "mesh": "UI_CardPanel",
+      "deg": 0.24,
+      "where": "at Object.draw (https://localhost:8081/src_ui_story-pages-45_js.chunk.js:1680:9)"
+     }
+    ],
+    "geometry": [
+     {
+      "mesh": "Cockpit_Monitor_Marks",
+      "minDeg": 0.16,
+      "pass": true
+     },
+     {
+      "mesh": "Cockpit_HeartGauge_Needle",
+      "minDeg": 0.18,
+      "pass": true
+     },
+     {
+      "mesh": "Cockpit_FlowGauge_NoReading",
+      "minDeg": 0.16,
+      "pass": true
+     },
+     {
+      "mesh": "Cockpit_Monitor_PauseMark",
+      "minDeg": 0.502,
+      "pass": true
+     },
+     {
+      "mesh": "Cockpit_MagDial_Pointer",
+      "minDeg": 0.206,
+      "pass": true
+     }
+    ],
+    "notMeasured": [
+     "Cockpit_StreakScreen_Image",
+     "Cockpit_PlateletBars_WallPicto",
+     "Cockpit_PlateletBars_InnerPicto",
+     "UI_LaunchPanel",
+     "UI_SystemPanel",
+     "UI_MenuPanel",
+     "UI_Callout_WallWindow"
+    ]
+   }
+  },
+  {
+   "id": "strip-fit",
+   "pass": false,
+   "detail": "275 row-1 combinations (each magnification with its own scale value; every declared time factor and N): widest 625.2 mm (tight; [\"20 000×\",\"1 м=50 мкм\",\"28 300× удаан\",\"1/2240\"]); limit 608.4 / 638 mm tight; 5 need the tight layout, e.g. {\"values\":[\"20 000×\",\"1 м=50 мкм\",\"10 000× удаан\",\"1/1000\"],\"mm\":615}; not in this slice: magnification 9500; widest of 38 notes 759.1 mm (NOTE.note.6), limit 824.5; Scenes 2-4: 28 combinations, widest 641.3 mm ([\"20 000×\",\"1 м=50 мкм\",\"Секундэд 20 сар\",\"1/520\"]), 2 need the tight layout (e.g. {\"values\":[\"20 000×\",\"1 м=50 мкм\",\"Секундэд 2 жил\",\"1/520\"],\"mm\":629}), OVER: [{\"values\":[\"20 000×\",\"1 м=50 мкм\",\"Секундэд 20 сар\",\"1/520\"],\"mm\":641.3},{\"values\":[\"20 000×\",\"1 м=50 мкм\",\"Секундэд 20 сар\",\"1/520\"],\"mm\":641.3}]",
+   "data": {
+    "combos": 275,
+    "worst": {
+     "values": [
+      "20 000×",
+      "1 м=50 мкм",
+      "28 300× удаан",
+      "1/2240"
+     ],
+     "mm": 625.2,
+     "layout": "tight"
+    },
+    "fails": [],
+    "tight": [
+     {
+      "values": [
+       "20 000×",
+       "1 м=50 мкм",
+       "10 000× удаан",
+       "1/1000"
+      ],
+      "mm": 615
+     },
+     {
+      "values": [
+       "20 000×",
+       "1 м=50 мкм",
+       "10 000× удаан",
+       "1/2240"
+      ],
+      "mm": 620.1
+     },
+     {
+      "values": [
+       "20 000×",
+       "1 м=50 мкм",
+       "14 150× удаан",
+       "1/2240"
+      ],
+      "mm": 612.1
+     },
+     {
+      "values": [
+       "20 000×",
+       "1 м=50 мкм",
+       "28 300× удаан",
+       "1/1000"
+      ],
+      "mm": 620.1
+     },
+     {
+      "values": [
+       "20 000×",
+       "1 м=50 мкм",
+       "28 300× удаан",
+       "1/2240"
+      ],
+      "mm": 625.2
+     }
+    ],
+    "notInSlice": [
+     "magnification 9500"
+    ],
+    "noteWorst": {
+     "row": "NOTE.note.6",
+     "mm": 759.1,
+     "chars": 46
+    },
+    "noteFails": [],
+    "notes": 38,
+    "preview": {
+     "combos": 28,
+     "worst": {
+      "values": [
+       "20 000×",
+       "1 м=50 мкм",
+       "Секундэд 20 сар",
+       "1/520"
+      ],
+      "mm": 641.3
+     },
+     "fails": [
+      {
+       "values": [
+        "20 000×",
+        "1 м=50 мкм",
+        "Секундэд 20 сар",
+        "1/520"
+       ],
+       "mm": 641.3
+      },
+      {
+       "values": [
+        "20 000×",
+        "1 м=50 мкм",
+        "Секундэд 20 сар",
+        "1/520"
+       ],
+       "mm": 641.3
+      }
+     ],
+     "tight": [
+      {
+       "values": [
+        "20 000×",
+        "1 м=50 мкм",
+        "Секундэд 2 жил",
+        "1/520"
+       ],
+       "mm": 629
+      },
+      {
+       "values": [
+        "20 000×",
+        "1 м=50 мкм",
+        "Секундэд 2 жил",
+        "1/520"
+       ],
+       "mm": 629
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "rest-frame-not-mixed",
+   "pass": false,
+   "detail": "3 of 155 cockpit / UI / controller meshes have fog: true, so the world fade and the calm glass mix them away: Mesh (Cockpit_Root), Cockpit_ScanPlate3_Active (Cockpit_Root)"
+  },
+  {
+   "id": "head-keepout",
+   "pass": true,
+   "detail": "{\"name\":\"head-keepout\",\"pass\":true,\"samples\":300,\"hull\":true,\"minCellCentreFromE\":0.815,\"minCellCentreFromMovedHead\":{\"forward\":0.58,\"left\":0.81,\"right\":0.81,\"up\":0.528},\"minVisibleCellFromHead\":{\"E\":0.815,\"forward\":0.751,\"left\":0.81,\"right\":0.81,\"up\":0.75},\"cellSamplesFadingWithin1m\":{\"E\":458,\"forward\":417,\"left\":468,\"right\":470,\"up\":621},\"hullMarginOverKeepOut\":0.018,\"lanesUnderTheEyeLine\":18,\"scanWindowPairMinRatio\":1.243,\"scanWindowPairWorst\":{\"d\":0.1574,\"needed\":0.1266,\"G\":149.299},\"scanWindowRedRedMin\":0.241,\"uiConeNearestCellSurface\":1.45,\"uiConeNearestAt\":{\"yaw\":8.3,\"elev\":-13.2,\"scale",
+   "data": {
+    "name": "head-keepout",
+    "pass": true,
+    "samples": 300,
+    "hull": true,
+    "minCellCentreFromE": 0.815,
+    "minCellCentreFromMovedHead": {
+     "forward": 0.58,
+     "left": 0.81,
+     "right": 0.81,
+     "up": 0.528
+    },
+    "minVisibleCellFromHead": {
+     "E": 0.815,
+     "forward": 0.751,
+     "left": 0.81,
+     "right": 0.81,
+     "up": 0.75
+    },
+    "cellSamplesFadingWithin1m": {
+     "E": 458,
+     "forward": 417,
+     "left": 468,
+     "right": 470,
+     "up": 621
+    },
+    "hullMarginOverKeepOut": 0.018,
+    "lanesUnderTheEyeLine": 18,
+    "scanWindowPairMinRatio": 1.243,
+    "scanWindowPairWorst": {
+     "d": 0.1574,
+     "needed": 0.1266,
+     "G": 149.299
+    },
+    "scanWindowRedRedMin": 0.241,
+    "uiConeNearestCellSurface": 1.45,
+    "uiConeNearestAt": {
+     "yaw": 8.3,
+     "elev": -13.2,
+     "scale": 0
+    },
+    "uiCone": {
+     "yawMax": 30,
+     "elevMin": -23.75,
+     "elevMax": 9.5
+    },
+    "limits": {
+     "keepOut": 0.75,
+     "hullMargin": 0.01,
+     "redRed": 0.174,
+     "uiPlateFar": 1.34
+    },
+    "note": "Cells between 0.75 and 1.0 m of a moved head are shrunk by the near dissolve of UI-07 (vertex chunk); with the head at E the ridge keeps them out."
+   }
+  },
+  {
+   "id": "flow-angular-speed",
+   "pass": true,
+   "detail": "{\"name\":\"flow-angular-speed\",\"K\":5000,\"c\":1,\"seconds\":10,\"samples\":40,\"eyes\":[1.1,1.2,1.3,1.35],\"pass\":true,\"centralMedianWorst\":3.35,\"centralMaxWorst\":4.45,\"unhazedMax\":4.97,\"unhazedMaxAt\":{\"eyeY\":1.35,\"d\":2.8,\"y\":3.6},\"linearMaxWithin5m\":0.4,\"limits\":{\"centralMedian\":10,\"centralMax\":20,\"unhazed\":30,\"linear\":1.4}}",
+   "data": {
+    "name": "flow-angular-speed",
+    "K": 5000,
+    "c": 1,
+    "seconds": 10,
+    "samples": 40,
+    "eyes": [
+     1.1,
+     1.2,
+     1.3,
+     1.35
+    ],
+    "pass": true,
+    "centralMedianWorst": 3.35,
+    "centralMaxWorst": 4.45,
+    "unhazedMax": 4.97,
+    "unhazedMaxAt": {
+     "eyeY": 1.35,
+     "d": 2.8,
+     "y": 3.6
+    },
+    "linearMaxWithin5m": 0.4,
+    "limits": {
+     "centralMedian": 10,
+     "centralMax": 20,
+     "unhazed": 30,
+     "linear": 1.4
+    },
+    "views": {
+     "1.1/up": {
+      "median": 3.25,
+      "max": 4.27,
+      "n": 3881
+     },
+     "1.1/forward": {
+      "median": 1.9,
+      "max": 2.31,
+      "n": 99
+     },
+     "1.2/up": {
+      "median": 3.29,
+      "max": 4.34,
+      "n": 3850
+     },
+     "1.2/forward": {
+      "median": 1.92,
+      "max": 2.31,
+      "n": 90
+     },
+     "1.3/up": {
+      "median": 3.33,
+      "max": 4.41,
+      "n": 3820
+     },
+     "1.3/forward": {
+      "median": 1.93,
+      "max": 2.3,
+      "n": 85
+     },
+     "1.35/up": {
+      "median": 3.35,
+      "max": 4.45,
+      "n": 3803
+     },
+     "1.35/forward": {
+      "median": 1.93,
+      "max": 2.29,
+      "n": 82
+     }
+    }
+   }
+  },
+  {
+   "id": "label-strip-S2-S5",
+   "pass": false,
+   "detail": "samples S2 119, S3 66, S4 206, S5 45; time value differs from the sim's clock (step, sim key, shown, want, samples): S2-04 shortened \"Бодит хурд\" want \"Товчилсон\" x12; S2-04 shortened \"5 000× удаан\" want \"Товчилсон\" x3; S2-05 shortened \"5 000× удаан\" want \"Товчилсон\" x13; S2-06 shortened \"5 000× удаан\" want \"Товчилсон\" x18; S2-07 shortened \"5 000× удаан\" want \"Товчилсон\" x15; S2-08 shortened \"5 000× удаан\" want \"Товчилсон\" x11; S2-09 shortened \"5 000× удаан\" want \"Товчилсон\" x8; S3-03 replay \"5 000× удаан\" want \"47× хурдан\" x3; S3-04 replay \"5 000× удаан\" want \"47× хурдан\" x10; S3-05 replay \"5 000× удаан\" want \"47× хурдан\" x10; S3-06 replay \"5 000× удаан\" want \"47× хурдан\" x10; S3-07 replay \"5 000× удаан\" want \"47× хурдан\" x12; sim keys seen: {\"S2-01 slowMotion\":6,\"S2-02 slowMotion\":7,\"S2-03 slowMotion\":14,\"S2-04 realSpeed\":7,\"S2-04 shortened\":16,\"S2-05 shortened\":15,\"S2-06 shortened\":20,\"S2-07 shortened\":15,\"S2-08 shortened\":11,\"S2-09 shortened\":8,\"S3-01 slowMotion\":5,\"S3-02 slowMotion\":8,\"S3-03 slowMotion\":7,\"S3-03 replay\":4,\"S3-04 replay\":10,\"S3-05 replay\":10,\"S3-06 replay\":10,\"S3-07 replay\":12,\"S4-01 stepsShortened\":9,\"S4-02 stepsShortened\":17,\"S4-03 stepsShortened\":61,\"S4-04 stepsShortened\":31,\"S4-05 stepsShortened\":26,\"S4-06 stepsShortened\":26,\"S4-07 stepsShortened\":20,\"S4-08 stepsShortened\":9,\"S4-09 stepsShortened\":7}; calls 525, not sampled: {\"0 world hidden\":46,\"0 fade\":1,\"2 fade\":16,\"3 fade\":3,\"C2 mode pause\":13,\"4 fade\":8,\"null world hidden\":2}",
+   "data": {
+    "samples": {
+     "2": 119,
+     "3": 66,
+     "4": 206,
+     "5": 45
+    },
+    "mismatch": [],
+    "timeMismatch": [
+     {
+      "frame": 4120,
+      "step": "S2-04",
+      "simKey": "shortened",
+      "shown": [
+       "20 000×",
+       "1 м=50 мкм",
+       "Бодит хурд",
+       "—"
+      ],
+      "want": [
+       "20 000×",
+       "1 м=50 мкм",
+       "Товчилсон",
+       "—"
+      ],
+      "n": 12
+     },
+     {
+      "frame": 4360,
+      "step": "S2-04",
+      "simKey": "shortened",
+      "shown": [
+       "20 000×",
+       "1 м=50 мкм",
+       "5 000× удаан",
+       "—"
+      ],
+      "want": [
+       "20 000×",
+       "1 м=50 мкм",
+       "Товчилсон",
+       "—"
+      ],
+      "n": 3
+     },
+     {
+      "frame": 4500,
+      "step": "S2-05",
+      "simKey": "shortened",
+      "shown": [
+       "20 000×",
+       "1 м=50 мкм",
+       "5 000× удаан",
+       "—"
+      ],
+      "want": [
+       "20 000×",
+       "1 м=50 мкм",
+       "Товчилсон",
+       "—"
+      ],
+      "n": 13
+     },
+     {
+      "frame": 4840,
+      "step": "S2-06",
+      "simKey": "shortened",
+      "shown": [
+       "20 000×",
+       "1 м=50 мкм",
+       "5 000× удаан",
+       "—"
+      ],
+      "want": [
+       "20 000×",
+       "1 м=50 мкм",
+       "Товчилсон",
+       "—"
+      ],
+      "n": 18
+     },
+     {
+      "frame": 5320,
+      "step": "S2-07",
+      "simKey": "shortened",
+      "shown": [
+       "20 000×",
+       "1 м=50 мкм",
+       "5 000× удаан",
+       "—"
+      ],
+      "want": [
+       "20 000×",
+       "1 м=50 мкм",
+       "Товчилсон",
+       "—"
+      ],
+      "n": 15
+     },
+     {
+      "frame": 5620,
+      "step": "S2-08",
+      "simKey": "shortened",
+      "shown": [
+       "20 000×",
+       "1 м=50 мкм",
+       "5 000× удаан",
+       "—"
+      ],
+      "want": [
+       "20 000×",
+       "1 м=50 мкм",
+       "Товчилсон",
+       "—"
+      ],
+      "n": 11
+     },
+     {
+      "frame": 5840,
+      "step": "S2-09",
+      "simKey": "shortened",
+      "shown": [
+       "20 000×",
+       "1 м=50 мкм",
+       "5 000× удаан",
+       "—"
+      ],
+      "want": [
+       "20 000×",
+       "1 м=50 мкм",
+       "Товчилсон",
+       "—"
+      ],
+      "n": 8
+     },
+     {
+      "frame": 6480,
+      "step": "S3-03",
+      "simKey": "replay",
+      "shown": [
+       "20 000×",
+       "1 м=50 мкм",
+       "5 000× удаан",
+       "—"
+      ],
+      "want": [
+       "20 000×",
+       "1 м=50 мкм",
+       "47× хурдан",
+       "—"
+      ],
+      "n": 3
+     },
+     {
+      "frame": 6540,
+      "step": "S3-04",
+      "simKey": "replay",
+      "shown": [
+       "20 000×",
+       "1 м=50 мкм",
+       "5 000× удаан",
+       "—"
+      ],
+      "want": [
+       "20 000×",
+       "1 м=50 мкм",
+       "47× хурдан",
+       "—"
+      ],
+      "n": 10
+     },
+     {
+      "frame": 6740,
+      "step": "S3-05",
+      "simKey": "replay",
+      "shown": [
+       "20 000×",
+       "1 м=50 мкм",
+       "5 000× удаан",
+       "—"
+      ],
+      "want": [
+       "20 000×",
+       "1 м=50 мкм",
+       "47× хурдан",
+       "—"
+      ],
+      "n": 10
+     },
+     {
+      "frame": 6940,
+      "step": "S3-06",
+      "simKey": "replay",
+      "shown": [
+       "20 000×",
+       "1 м=50 мкм",
+       "5 000× удаан",
+       "—"
+      ],
+      "want": [
+       "20 000×",
+       "1 м=50 мкм",
+       "47× хурдан",
+       "—"
+      ],
+      "n": 10
+     },
+     {
+      "frame": 7140,
+      "step": "S3-07",
+      "simKey": "replay",
+      "shown": [
+       "20 000×",
+       "1 м=50 мкм",
+       "5 000× удаан",
+       "—"
+      ],
+      "want": [
+       "20 000×",
+       "1 м=50 мкм",
+       "47× хурдан",
+       "—"
+      ],
+      "n": 12
+     }
+    ],
+    "visibleInS5": [],
+    "notVisible": [],
+    "keys": {
+     "S2-01 slowMotion": 6,
+     "S2-02 slowMotion": 7,
+     "S2-03 slowMotion": 14,
+     "S2-04 realSpeed": 7,
+     "S2-04 shortened": 16,
+     "S2-05 shortened": 15,
+     "S2-06 shortened": 20,
+     "S2-07 shortened": 15,
+     "S2-08 shortened": 11,
+     "S2-09 shortened": 8,
+     "S3-01 slowMotion": 5,
+     "S3-02 slowMotion": 8,
+     "S3-03 slowMotion": 7,
+     "S3-03 replay": 4,
+     "S3-04 replay": 10,
+     "S3-05 replay": 10,
+     "S3-06 replay": 10,
+     "S3-07 replay": 12,
+     "S4-01 stepsShortened": 9,
+     "S4-02 stepsShortened": 17,
+     "S4-03 stepsShortened": 61,
+     "S4-04 stepsShortened": 31,
+     "S4-05 stepsShortened": 26,
+     "S4-06 stepsShortened": 26,
+     "S4-07 stepsShortened": 20,
+     "S4-08 stepsShortened": 9,
+     "S4-09 stepsShortened": 7
+    },
+    "skipped": {
+     "0 world hidden": 46,
+     "0 fade": 1,
+     "2 fade": 16,
+     "3 fade": 3,
+     "C2 mode pause": 13,
+     "4 fade": 8,
+     "null world hidden": 2
+    },
+    "calls": 525
+   }
+  },
+  {
+   "id": "tap-tab",
+   "pass": true,
+   "detail": "placed {\"yaw\":[22.5,29.5],\"elev\":[-2.5,1.5],\"inST\":true,\"side\":1}; 0 samples while the tap tab was shown (steps none; it shows only when offered by hint 2 or in tap mode)"
+  },
+  {
+   "id": "slope-stage",
+   "pass": false,
+   "detail": "0 scan points offered in Scene 3, 7 tear parts; all inside the slope stage and >= 3 m; rows: [[\"crack-low\",0,-0.72,3.38],[\"crack-high\",0,13.1,3.94],[\"tear\",0,6.7,3.64],[\"cue-ring-low\",0,0.32,3.64],[\"cue-ring-high\",0,13.59,3.64],[\"cue-ring-left\",-6.68,6.91,3.64],[\"cue-ring-right\",6.68,6.91,3.64]]",
+   "data": {
+    "pass": true,
+    "failed": [],
+    "rows": [
+     {
+      "id": "crack-low",
+      "kind": "part",
+      "yaw": 0,
+      "elev": -0.72,
+      "distanceM": 3.38,
+      "pass": true
+     },
+     {
+      "id": "crack-high",
+      "kind": "part",
+      "yaw": 0,
+      "elev": 13.1,
+      "distanceM": 3.94,
+      "pass": true
+     },
+     {
+      "id": "tear",
+      "kind": "part",
+      "yaw": 0,
+      "elev": 6.7,
+      "distanceM": 3.64,
+      "pass": true
+     },
+     {
+      "id": "cue-ring-low",
+      "kind": "part",
+      "yaw": 0,
+      "elev": 0.32,
+      "distanceM": 3.64,
+      "pass": true
+     },
+     {
+      "id": "cue-ring-high",
+      "kind": "part",
+      "yaw": 0,
+      "elev": 13.59,
+      "distanceM": 3.64,
+      "pass": true
+     },
+     {
+      "id": "cue-ring-left",
+      "kind": "part",
+      "yaw": -6.68,
+      "elev": 6.91,
+      "distanceM": 3.64,
+      "pass": true
+     },
+     {
+      "id": "cue-ring-right",
+      "kind": "part",
+      "yaw": 6.68,
+      "elev": 6.91,
+      "distanceM": 3.64,
+      "pass": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "capture-on-patch",
+   "pass": true,
+   "detail": "46 samples while Scene 3 was shown; every anchor in the opening and the site, every stopped platelet at its anchor; source scene",
+   "data": {
+    "name": "capture-on-patch",
+    "pass": true,
+    "anchors": [
+     {
+      "x": -0.053,
+      "a": 3.62,
+      "inOpening": true,
+      "inSite": true
+     },
+     {
+      "x": -0.06,
+      "a": 3.692,
+      "inOpening": true,
+      "inSite": true
+     },
+     {
+      "x": -0.02,
+      "a": 3.764,
+      "inOpening": true,
+      "inSite": true
+     },
+     {
+      "x": 0.02,
+      "a": 3.836,
+      "inOpening": true,
+      "inSite": true
+     },
+     {
+      "x": 0.06,
+      "a": 3.908,
+      "inOpening": true,
+      "inSite": true
+     },
+     {
+      "x": 0.1,
+      "a": 3.98,
+      "inOpening": true,
+      "inSite": true
+     }
+    ],
+    "live": [
+     {
+      "caught": true,
+      "stopped": true,
+      "offsetM": 0
+     },
+     {
+      "caught": true,
+      "stopped": true,
+      "offsetM": 0
+     },
+     {
+      "caught": true,
+      "stopped": true,
+      "offsetM": 0
+     },
+     {
+      "caught": true,
+      "stopped": true,
+      "offsetM": 0
+     },
+     {
+      "caught": true,
+      "stopped": true,
+      "offsetM": 0
+     },
+     {
+      "caught": true,
+      "stopped": true,
+      "offsetM": 0
+     }
+    ],
+    "source": "scene"
+   }
+  },
+  {
+   "id": "lesion-S2",
+   "pass": true,
+   "detail": "factors PASS, scene2 PASS, monocyte PASS, population PASS, flowAngularSpeed PASS, headKeepout PASS; flow-angular-speed {\"pass\":true}; head-keepout {\"pass\":true}",
+   "data": {
+    "factors": {
+     "pass": true,
+     "ageFactor": 52596000,
+     "monthsPerSecond": 20,
+     "ageRuns": [
+      5.2596,
+      5.2596,
+      5.2596,
+      5.2596
+     ],
+     "replayFactor": 46.79,
+     "replayStretches": [
+      46.15,
+      46.15,
+      46.78,
+      47
+     ]
+    },
+    "scene2": {
+     "pass": true,
+     "fails": [],
+     "lumenAt52": 0.5,
+     "narrowingAt52": 0.293,
+     "seatStation": {
+      "pass": true,
+      "burden": 0.51,
+      "lumenRadiusShare": 0.904,
+      "factor": 1.355,
+      "K": 5000
+     },
+     "flowHiddenDuringRuns": true,
+     "reliefSlopeMax": 1.45,
+     "reliefPlateauAt52": 5.74,
+     "surfaceSpeed": {
+      "policy": "fade",
+      "pass": true,
+      "liveMaxDegS": 514.7,
+      "liveMinDistM": 2.93,
+      "liveWouldPass": false
+     }
+    },
+    "monocyte": {
+     "pass": true,
+     "order": [
+      "ROLLING",
+      "ARRESTED",
+      "ENTERING",
+      "MACROPHAGE",
+      "ENGULFING",
+      "STUCK_WAIT",
+      "STUCK"
+     ],
+     "rollingInsideFootprint": true,
+     "footprint": {
+      "a": 5,
+      "halfS": 1.6,
+      "halfA": 0.8
+     },
+     "labelFollowsState": true,
+     "skipSeconds": 6.12
+    },
+    "population": {
+     "name": "population",
+     "pass": true,
+     "A01": {
+      "redPerPlatelet": 19.99,
+      "redPerWhite": 659.6,
+      "whiteTypes": [
+       3,
+       2,
+       0,
+       0,
+       0
+      ],
+      "pass": true
+     },
+     "A02": {
+      "A": {
+       "outer04": 0.689,
+       "outer10": 0.809
+      },
+      "B": {
+       "outer04": 0.781,
+       "outer10": 0.871
+      },
+      "C": {
+       "outer04": 0.741,
+       "outer10": 0.831
+      },
+      "pass": true,
+      "exact": true,
+      "targets": {
+       "outer04": 0.8,
+       "outer10": 0.86
+      }
+     },
+     "A03": {
+      "nearWallOverBulk": 0.848,
+      "exact": true,
+      "lowestLane": 0.0397,
+      "pass": true
+     },
+     "A04": {
+      "A": {
+       "within1mOver1to6m": 1.203,
+       "beyond6mOver1to6m": null,
+       "exact": true
+      },
+      "B": {
+       "within1mOver1to6m": 1.147,
+       "beyond6mOver1to6m": 0.994,
+       "exact": false
+      },
+      "C": {
+       "within1mOver1to6m": 1.295,
+       "beyond6mOver1to6m": 1.008,
+       "exact": true
+      },
+      "all": {
+       "within1mOver1to6m": 1.242,
+       "beyond6mOver1to6m": 1.008,
+       "exact": true
+      },
+      "pass": true,
+      "target": 1.245
+     },
+     "A05": {
+      "whiteLanesNearerThan03m": 0,
+      "pass": true
+     },
+     "A06": {
+      "speed3over1": 2.8983,
+      "centreOverMean": 2,
+      "wallSpeed": 0,
+      "speedAt1mTimesK": 363.83,
+      "rotationOverShear": 0.5,
+      "pass": true
+     },
+     "A11": {
+      "N": 522.55,
+      "label": 520,
+      "fullDetailRed": 150,
+      "NtimesFull": 78382.9,
+      "trueRedInScanWindow": 78382.9,
+      "classAArea": 20.902,
+      "pass": true
+     }
+    },
+    "flowAngularSpeed": {
+     "name": "flow-angular-speed",
+     "K": 5000,
+     "c": 1.355,
+     "seconds": 10,
+     "samples": 100,
+     "eyes": [
+      1.1,
+      1.2,
+      1.3,
+      1.35
+     ],
+     "pass": true,
+     "centralMedianWorst": 4.51,
+     "centralMaxWorst": 6.07,
+     "unhazedMax": 6.74,
+     "unhazedMaxAt": {
+      "eyeY": 1.35,
+      "d": 2.88,
+      "y": 3.75
+     },
+     "linearMaxWithin5m": 0.531,
+     "limits": {
+      "centralMedian": 10,
+      "centralMax": 20,
+      "unhazed": 30,
+      "linear": 1.4
+     },
+     "views": {
+      "1.1/up": {
+       "median": 4.38,
+       "max": 5.83,
+       "n": 6065
+      },
+      "1.1/forward": {
+       "median": 2.59,
+       "max": 2.81,
+       "n": 209
+      },
+      "1.2/up": {
+       "median": 4.43,
+       "max": 5.9,
+       "n": 5939
+      },
+      "1.2/forward": {
+       "median": 2.59,
+       "max": 2.82,
+       "n": 209
+      },
+      "1.3/up": {
+       "median": 4.48,
+       "max": 6.01,
+       "n": 5819
+      },
+      "1.3/forward": {
+       "median": 2.56,
+       "max": 2.82,
+       "n": 221
+      },
+      "1.35/up": {
+       "median": 4.51,
+       "max": 6.07,
+       "n": 5758
+      },
+      "1.35/forward": {
+       "median": 2.56,
+       "max": 4.85,
+       "n": 258
+      }
+     }
+    },
+    "headKeepout": {
+     "name": "head-keepout",
+     "pass": true,
+     "samples": 200,
+     "hull": true,
+     "minCellCentreFromE": 0.831,
+     "minCellCentreFromMovedHead": {
+      "forward": 0.602,
+      "left": 0.827,
+      "right": 0.827,
+      "up": 0.544
+     },
+     "minVisibleCellFromHead": {
+      "E": 0.831,
+      "forward": 0.752,
+      "left": 0.827,
+      "right": 0.827,
+      "up": 0.752
+     },
+     "cellSamplesFadingWithin1m": {
+      "E": 219,
+      "forward": 141,
+      "left": 220,
+      "right": 216,
+      "up": 385
+     },
+     "hullMarginOverKeepOut": 0.018,
+     "lanesUnderTheEyeLine": 11,
+     "scanWindowPairMinRatio": 1.46,
+     "scanWindowPairWorst": {
+      "d": 0.2541,
+      "needed": 0.174,
+      "G": 221.94
+     },
+     "scanWindowRedRedMin": 0.254,
+     "uiConeNearestCellSurface": 1.453,
+     "uiConeNearestAt": {
+      "yaw": 10.1,
+      "elev": -4.2,
+      "scale": 0
+     },
+     "uiCone": {
+      "yawMax": 30,
+      "elevMin": -23.75,
+      "elevMax": 9.5
+     },
+     "limits": {
+      "keepOut": 0.75,
+      "hullMargin": 0.01,
+      "redRed": 0.174,
+      "uiPlateFar": 1.34
+     },
+     "note": "Cells between 0.75 and 1.0 m of a moved head are shrunk by the near dissolve of UI-07 (vertex chunk); with the head at E the ridge keeps them out."
+    },
+    "keepOutRadius": 0.75,
+    "comfortLimits": {
+     "centralHalfAngleDeg": 15,
+     "centralMedianDegS": 10,
+     "centralMaxDegS": 20,
+     "anyUnhazedDegS": 30,
+     "linearMaxMS": 1.4,
+     "linearRadius": 5,
+     "steadyLowHz": 0.8,
+     "steadyLowShare": 0.02
+    },
+    "pass": true
+   }
+  },
+  {
+   "id": "lesion-S3",
+   "pass": true,
+   "detail": "factors PASS, scene3 PASS, captureOnPatch PASS, population PASS, flowAngularSpeed PASS, headKeepout PASS; flow-angular-speed {\"pass\":true}; head-keepout {\"pass\":true}",
+   "data": {
+    "factors": {
+     "pass": true,
+     "ageFactor": 52596000,
+     "monthsPerSecond": 20,
+     "ageRuns": [
+      5.2596,
+      5.2596,
+      5.2596,
+      5.2596
+     ],
+     "replayFactor": 46.79,
+     "replayStretches": [
+      46.15,
+      46.15,
+      46.78,
+      47
+     ]
+    },
+    "scene3": {
+     "pass": true,
+     "fails": [],
+     "order": [
+      "CUE",
+      "TEAR",
+      "CAPTURE",
+      "ACTIVATE",
+      "PLUG",
+      "FIBRIN",
+      "RED",
+      "OCCLUDED"
+     ],
+     "orderOk": true,
+     "labelBeforeShape": true,
+     "anchors": {
+      "o76": 0.299,
+      "o17": 1,
+      "q17": 0
+     },
+     "flowFallSeconds": 4.04,
+     "flowFallStartT": 13.82,
+     "captureStopShown": 5,
+     "captureStopLimit": 10,
+     "quietSeconds": 4,
+     "calmQuietHeld": true,
+     "K": 5000,
+     "stationFactorOk": true,
+     "ruptureDistance": {
+      "pass": true,
+      "distanceM": 3.64,
+      "faceAngleToEyeDeg": 32.8,
+      "cueSeconds": 2
+     },
+     "clotGrowthMaxDegS": 4.33,
+     "replayFactor": 46.79
+    },
+    "captureOnPatch": {
+     "name": "capture-on-patch",
+     "pass": true,
+     "anchors": [
+      {
+       "x": -0.053,
+       "a": 3.62,
+       "inOpening": true,
+       "inSite": true
+      },
+      {
+       "x": -0.06,
+       "a": 3.692,
+       "inOpening": true,
+       "inSite": true
+      },
+      {
+       "x": -0.02,
+       "a": 3.764,
+       "inOpening": true,
+       "inSite": true
+      },
+      {
+       "x": 0.02,
+       "a": 3.836,
+       "inOpening": true,
+       "inSite": true
+      },
+      {
+       "x": 0.06,
+       "a": 3.908,
+       "inOpening": true,
+       "inSite": true
+      },
+      {
+       "x": 0.1,
+       "a": 3.98,
+       "inOpening": true,
+       "inSite": true
+      }
+     ],
+     "live": [
+      {
+       "caught": true,
+       "stopped": true,
+       "offsetM": 0
+      },
+      {
+       "caught": true,
+       "stopped": true,
+       "offsetM": 0
+      },
+      {
+       "caught": true,
+       "stopped": true,
+       "offsetM": 0
+      },
+      {
+       "caught": true,
+       "stopped": true,
+       "offsetM": 0
+      },
+      {
+       "caught": true,
+       "stopped": true,
+       "offsetM": 0
+      },
+      {
+       "caught": true,
+       "stopped": true,
+       "offsetM": 0
+      }
+     ],
+     "source": "scene"
+    },
+    "population": {
+     "name": "population",
+     "pass": true,
+     "A01": {
+      "redPerPlatelet": 19.99,
+      "redPerWhite": 659.6,
+      "whiteTypes": [
+       3,
+       2,
+       0,
+       0,
+       0
+      ],
+      "pass": true
+     },
+     "A02": {
+      "A": {
+       "outer04": 0.689,
+       "outer10": 0.809
+      },
+      "B": {
+       "outer04": 0.781,
+       "outer10": 0.871
+      },
+      "C": {
+       "outer04": 0.741,
+       "outer10": 0.831
+      },
+      "pass": true,
+      "exact": true,
+      "targets": {
+       "outer04": 0.8,
+       "outer10": 0.86
+      }
+     },
+     "A03": {
+      "nearWallOverBulk": 0.848,
+      "exact": true,
+      "lowestLane": 0.0397,
+      "pass": true
+     },
+     "A04": {
+      "A": {
+       "within1mOver1to6m": 1.203,
+       "beyond6mOver1to6m": null,
+       "exact": true
+      },
+      "B": {
+       "within1mOver1to6m": 1.147,
+       "beyond6mOver1to6m": 0.994,
+       "exact": false
+      },
+      "C": {
+       "within1mOver1to6m": 1.295,
+       "beyond6mOver1to6m": 1.008,
+       "exact": true
+      },
+      "all": {
+       "within1mOver1to6m": 1.242,
+       "beyond6mOver1to6m": 1.008,
+       "exact": true
+      },
+      "pass": true,
+      "target": 1.245
+     },
+     "A05": {
+      "whiteLanesNearerThan03m": 0,
+      "pass": true
+     },
+     "A06": {
+      "speed3over1": 2.8983,
+      "centreOverMean": 2,
+      "wallSpeed": 0,
+      "speedAt1mTimesK": 363.83,
+      "rotationOverShear": 0.5,
+      "pass": true
+     },
+     "A11": {
+      "N": 522.55,
+      "label": 520,
+      "fullDetailRed": 150,
+      "NtimesFull": 78382.9,
+      "trueRedInScanWindow": 78382.9,
+      "classAArea": 20.902,
+      "pass": true
+     }
+    },
+    "flowAngularSpeed": {
+     "name": "flow-angular-speed",
+     "K": 5000,
+     "c": 1.355,
+     "seconds": 10,
+     "samples": 100,
+     "eyes": [
+      1.1,
+      1.2,
+      1.3,
+      1.35
+     ],
+     "pass": true,
+     "centralMedianWorst": 4.51,
+     "centralMaxWorst": 6.07,
+     "unhazedMax": 6.74,
+     "unhazedMaxAt": {
+      "eyeY": 1.35,
+      "d": 2.88,
+      "y": 3.75
+     },
+     "linearMaxWithin5m": 0.531,
+     "limits": {
+      "centralMedian": 10,
+      "centralMax": 20,
+      "unhazed": 30,
+      "linear": 1.4
+     },
+     "views": {
+      "1.1/up": {
+       "median": 4.38,
+       "max": 5.83,
+       "n": 6065
+      },
+      "1.1/forward": {
+       "median": 2.59,
+       "max": 2.81,
+       "n": 209
+      },
+      "1.2/up": {
+       "median": 4.43,
+       "max": 5.9,
+       "n": 5939
+      },
+      "1.2/forward": {
+       "median": 2.59,
+       "max": 2.82,
+       "n": 209
+      },
+      "1.3/up": {
+       "median": 4.48,
+       "max": 6.01,
+       "n": 5819
+      },
+      "1.3/forward": {
+       "median": 2.56,
+       "max": 2.82,
+       "n": 221
+      },
+      "1.35/up": {
+       "median": 4.51,
+       "max": 6.07,
+       "n": 5758
+      },
+      "1.35/forward": {
+       "median": 2.56,
+       "max": 4.85,
+       "n": 258
+      }
+     }
+    },
+    "headKeepout": {
+     "name": "head-keepout",
+     "pass": true,
+     "samples": 200,
+     "hull": true,
+     "minCellCentreFromE": 0.831,
+     "minCellCentreFromMovedHead": {
+      "forward": 0.602,
+      "left": 0.827,
+      "right": 0.827,
+      "up": 0.544
+     },
+     "minVisibleCellFromHead": {
+      "E": 0.831,
+      "forward": 0.752,
+      "left": 0.827,
+      "right": 0.827,
+      "up": 0.752
+     },
+     "cellSamplesFadingWithin1m": {
+      "E": 219,
+      "forward": 141,
+      "left": 220,
+      "right": 216,
+      "up": 385
+     },
+     "hullMarginOverKeepOut": 0.018,
+     "lanesUnderTheEyeLine": 11,
+     "scanWindowPairMinRatio": 1.46,
+     "scanWindowPairWorst": {
+      "d": 0.2541,
+      "needed": 0.174,
+      "G": 221.94
+     },
+     "scanWindowRedRedMin": 0.254,
+     "uiConeNearestCellSurface": 1.453,
+     "uiConeNearestAt": {
+      "yaw": 10.1,
+      "elev": -4.2,
+      "scale": 0
+     },
+     "uiCone": {
+      "yawMax": 30,
+      "elevMin": -23.75,
+      "elevMax": 9.5
+     },
+     "limits": {
+      "keepOut": 0.75,
+      "hullMargin": 0.01,
+      "redRed": 0.174,
+      "uiPlateFar": 1.34
+     },
+     "note": "Cells between 0.75 and 1.0 m of a moved head are shrunk by the near dissolve of UI-07 (vertex chunk); with the head at E the ridge keeps them out."
+    },
+    "keepOutRadius": 0.75,
+    "comfortLimits": {
+     "centralHalfAngleDeg": 15,
+     "centralMedianDegS": 10,
+     "centralMaxDegS": 20,
+     "anyUnhazedDegS": 30,
+     "linearMaxMS": 1.4,
+     "linearRadius": 5,
+     "steadyLowHz": 0.8,
+     "steadyLowShare": 0.02
+    },
+    "pass": true
+   }
+  }
+ ]
+}
