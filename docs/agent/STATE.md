@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 00:31 +0800 | HEAD at update: 25bb14e (+ this commit) | Branch: dev
+Updated: 2026-12-05 01:20 +0800 | HEAD at update: 7f4ecd8 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -13,14 +13,13 @@ Preview open items: Scene 3 caption covers the clot (UI-17), 52 programs vs 40, 
 button, nextLive / replay restart, S5-01.fbw.1 text-fits.
 QA review DONE 5ace60f: FAIL, 8 major / 21 minor (docs/reviews/qa-2026-12-04-T-006-preview.md). D-014 defaults (M-3, M-6).
 Fix round 1 DONE: bio 687a35f, sim f97c4c4, lesson 46e060f (all 8 QA majors; audits: 4 FAIL = QA minors, as at HEAD).
-RUNNING fix round 2 (Opus; relaunch with the T-006 step 3 brief + CONTINUE if one died):
-- lesson-designer: m-2, m-3, m-5 (layout only), m-7, m-8, m-9, m-12, m-17, m-21, caption dimmed state; goal both audits
-  PASS -> evidence/T-006/fix2/.
-- sim round 2 DONE bb363ec (stages.reset, calm hides block, bio M-1/m-1/m-2, STILL key 'still'); still key routed to lesson.
-  Owed: qa-verifier adds dev-only mono=enter|leave to scene-sim3 for mid-entry captures (sim was not allowed in src/dev).
-- bio review of fix 1 DONE 1445c49 (PASS-WITH-FIXES: followers must enter from the blood M-1 -> sim; STILL clock key
-  «Зогссон» over still exhibits -> sim + lesson). strings.js regenerated from SCRIPT in 1445c49.
-Then: qa-verifier re-run of its defect checks; render cost check of the net + squeeze-in; DC-T6 rows into DEVICE_CHECKS.
+Fix round 2 DONE: sim bb363ec, lesson 2ee2e29 (audits main + demo: only strip-fit FAIL, an audit limit -> qa), D-015.
+RUNNING (Opus; relaunch with the same brief + CONTINUE if one died):
+- qa-verifier: strip-fit reads row1Limits; scene-sim3 mono=enter|leave + mid-entry captures; re-run of all old checks
+  and audits; DC-T6 rows into DEVICE_CHECKS -> docs/reviews/qa-2026-12-05-T-006-recheck.md, evidence/T-006/qa2/.
+- quest-render-engineer: cost of the fixes + plan for m-20 (46 programs vs 40, geometry 5.5 vs 4 MiB)
+  -> docs/reviews/render-2026-12-05-T-006-fixes.md.
+Bio fix-1 review DONE 1445c49 (all its fixes in bb363ec / 2ee2e29); bio still to confirm the S2-07 one-line card (D-015).
 - biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
 - Teacher text (Mongolian, scene by scene): owner wants only a PDF -> exported to ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf
   (8 pages, checked). The Claude Doc was deleted at the owner's request (15:1x); the PDF is the only copy.
@@ -28,8 +27,8 @@ Then: one fix round by the owners; owner's headset feedback first when it arrive
 
 ## Uncommitted work expected
 
-- Why uncommitted: lesson-designer round 2 (cut off by the session end, RESUMED 00:19 and again 00:31) still editing src/scenes,
-  src/ui, src/lesson; check.sh GREEN on it. upload-gate.js copy in .claude/state/wip/. st1/st2.txt = scratch, not ours.
+- Why uncommitted: qa-verifier may edit src/dev, tools, DEVICE_CHECKS. MASTER_PROMPT.md: only a trailing newline
+  dropped by someone else, left alone. st1/st2.txt = scratch, not ours.
 - Snapshots: refs/wip/20261205-001942 (lesson round 2, tracked files), refs/wip/20261204-172800, refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
 ## Next (ordered)
