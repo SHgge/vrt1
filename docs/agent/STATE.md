@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 11:27 +0800 | HEAD at update: 92e42d2 (+ this commit) | Branch: dev
+Updated: 2026-12-04 11:44 +0800 | HEAD at update: ea6de01 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -17,8 +17,10 @@ CONTINUE from disk:
   visuals review DONE ace7a7c (PASS-WITH-FIXES; preview blockers B-1 + B-2 + M-1 FIXED 34bbe53; sim reads TEAR_PATCH /
   depositHeight DONE 7c5c630; B-3 flow hidden in the roll + P-0 notes -> 3B lesson-designer; then sim must read bio TEAR_PATCH).
 - core 3A DONE 52247c9 (?dev=controls3).
-- RUNNING 3B: lesson-designer wires Scenes 2-3 as a PREVIEW behind ?preview=1 (src/scenes, src/ui, src/lesson,
-  src/index.js, scene-play.js), hand-back by about 13:00.
+- 3B Scenes 2-3 PREVIEW DONE ea6de01 (dev=play main ok:true, preview ok:true, PERF GREEN). Owner said yes (11:4x):
+  dev + release/2026-12-04-preview pushed; OWNER merges PR -> main; then https://shgge.github.io/vrt1/?preview=1 .
+  Preview open items: Scene 3 caption covers the clot (UI-17 caption place), 52 programs vs 40 (sim placeholders),
+  calm pause 1 not a calm mode, P-4 tap button, nextLive / replay restart, S5-01.fbw.1 text-fits.
 - sound DONE aeadf82 (Scenes 2-5 cues; API in docs/agent/tasks/T-006-api-notes.md).
 - lesson-designer 3A DONE 43185f5 (strings, 118 pages, skeletons, preview flag); hooks per scene in T-006-api-notes.md.
 - biomedical DONE 1781cad (slice blockers closed, text-fits lines shortened, Phase 3 preflight review).
