@@ -1,0 +1,9 @@
+flatten after goIn 0.8
+ENTERING marks (s after goIn): {
+  '0.001': 1.111,
+  '0.1': 1.644,
+  '0.4': 2.356,
+  '0.7': 2.967,
+  '0.999': 4
+} end 4.056
+{"pass":true,"order":["ROLLING","ARRESTED","ENTERING","MACROPHAGE","ENGULFING","STUCK_WAIT","STUCK"],"rollingInsideFootprint":true,"footprint":{"a":5,"halfS":1.6,"halfA":0.8},"labelFollowsState":true,"skipSeconds":6.09}

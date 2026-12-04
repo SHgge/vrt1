@@ -17,8 +17,9 @@
  *          front about 3 m from the eye): origin at the centre of its top
  *          (the lining), x along the stream, y up, z towards the student;
  *          the cut face at z = BLOCK_FACE_Z.
- *          ENTERING (held MONOCYTE.enterHoldSeconds flattened on the
- *          lining while the fade-in clears, then the cell squeezes in
+ *          ENTERING (flattened on the lining from the first frame; held
+ *          there while the fade-in clears, MONOCYTE.enterFadeClearSeconds,
+ *          and then in full view, enterHoldSeconds; then the cell squeezes in
  *          through it at the top edge of the cut face, centre on the
  *          lining at the greatest squeeze, and sinks to its place: QA M-2,
  *          bio fix1 m-1; the block
@@ -69,6 +70,17 @@ const LABEL_OF = {
 const R_START = (MONOCYTE.diameterUm * SCENE_M_PER_UM) / 2; // 0.08 m
 const R_FOAM = (MONOCYTE.foamDiameterUm * SCENE_M_PER_UM) / 2; // 0.234 m
 const DROPLET_TOTAL = MONOCYTE.droplets.reduce((a, b) => a + b, 0); // 12
+/** ENTERING: still and flattened on the lining this long after the swap
+ *  (the fade-in clears, then the visible hold; real seconds). 1.05 s. */
+const ENTER_HOLD = MONOCYTE.enterFadeClearSeconds + MONOCYTE.enterHoldSeconds;
+/** The followers' arrival and the division (STUCK): 4 steps of 1 s + 1.5 s. */
+const FOLLOW_SECONDS = 4 * 1.0 + 1.5;
+/** "Skip step": ONE factor on every authored duration after the hold, so
+ *  that hold + scaled rest = MONOCYTE.skipSeconds (6 s): (6 - 1.05) /
+ *  (3 + 11.4 + 5.5) = 0.249. */
+const SKIP_SCALE =
+	(MONOCYTE.skipSeconds - ENTER_HOLD) /
+	(MONOCYTE.enterSeconds + MONOCYTE.engulfSeconds.reduce((a, b) => a + b, 0) + FOLLOW_SECONDS);
 /** The block's cut face (src/bio createLiftedBlock 'cell': 0.8 m thick,
  *  cut face at z = +0.4; lesion-meshes.js checks it). The cells and the
  *  droplets of the block sit ON it, so the opaque block never hides them. */
@@ -193,8 +205,9 @@ export function createMonocyteTask(options = {}) {
 				state.flatten = 1 - (1 - MONOCYTE.flatten) * smooth01(t / 0.6);
 				break;
 			case 'ENTERING': {
-				// Held flattened on the lining while the fade-in clears (m-1).
-				const f = smooth01((t - MONOCYTE.enterHoldSeconds) / (MONOCYTE.enterSeconds * skipScale));
+				// Held flattened on the lining while the fade-in clears and
+				// then in full view (bio fix1 m-1, QA n-1); then the passage.
+				const f = smooth01((t - ENTER_HOLD) / (MONOCYTE.enterSeconds * skipScale));
 				state.enterF = f;
 				state.y = R_START * MONOCYTE.flatten * (1 - f) - 0.25 * f;
 				if (f >= 1) enter('MACROPHAGE');
@@ -230,7 +243,7 @@ export function createMonocyteTask(options = {}) {
 				if (state.skipping) machine.leave();
 				break;
 			case 'STUCK': {
-				const step = 1.0 * skipScale;
+				const step = 1.0 * skipScale; // FOLLOW_SECONDS: 4 steps + 1.5 s
 				for (let i = 0; i < state.followers.length; i++)
 					state.followers[i] = smooth01((t - i * step) / (1.5 * skipScale));
 				state.division = smooth01((t - 4 * step) / (1.5 * skipScale));
@@ -260,6 +273,9 @@ export function createMonocyteTask(options = {}) {
 		/** The press "go in" on the arrested cell. */
 		goIn() {
 			if (state.state !== 'ARRESTED') return false;
+			// Flattened on the lining from the first block frame, however
+			// soon after the arrest the press came (QA n-1).
+			state.flatten = MONOCYTE.flatten;
 			enter('ENTERING');
 			return true;
 		},
@@ -301,7 +317,7 @@ export function createMonocyteTask(options = {}) {
 		 *  DONE or already skipping. */
 		skip() {
 			if (state.state === 'DONE' || state.skipping) return false;
-			skipScale = 0.3;
+			skipScale = SKIP_SCALE;
 			state.skipping = true;
 			if (state.state === 'FLOWING' || state.state === 'ROLLING' || state.state === 'ARRESTED') {
 				state.s = s0 + MONOCYTE.rollLength;
@@ -352,7 +368,7 @@ export function createMonocyteTask(options = {}) {
 			return n === 'ENTERING' || n === 'MACROPHAGE' || n === 'ENGULFING' || n === 'STUCK_WAIT' || n === 'STUCK';
 		},
 		/** The followers have all arrived and the division has ended (STUCK,
-		 *  about 5.5 s after leave(), 1.6 s in a skip): the moment the
+		 *  about 5.5 s after leave(), 1.4 s in a skip): the moment the
 		 *  block may go (QA m-10). */
 		followersDone() {
 			return state.state === 'STUCK' && state.division >= 1;

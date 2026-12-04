@@ -660,13 +660,15 @@ export function createMonocyteMeshes(look) {
 				// the cut edge, through it, down to its place in the wall. The
 				// centre is ON the lining exactly where the squeeze is greatest
 				// (LINING_AT; bio review fix1 m-1): above it before, inside after.
+				// Flattened from the first block frame (MONOCYTE.flatten, QA
+				// n-1), never the round cell of a press right after the arrest.
 				const f = st.enterF;
-				const top = r * st.flatten;
+				const top = r * MONOCYTE.flatten;
 				heroY =
 					f < LINING_AT
 						? top * (1 - f / LINING_AT)
 						: task.heroAt[1] * ((f - LINING_AT) / (1 - LINING_AT));
-				const sq0 = (1 - st.flatten) / 0.45;
+				const sq0 = (1 - MONOCYTE.flatten) / 0.45;
 				look1.squeeze =
 					f < LINING_AT
 						? sq0 + (1 - sq0) * (f / LINING_AT)
