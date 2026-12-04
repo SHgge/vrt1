@@ -177,10 +177,9 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 	// of the fibrin net (`net`, QA M-4: the net is TAUGHT on the plate).
 	// Rest frame: no plate copy is fogged (QA m-4, ART B.2, UI-20).
 	const spikyGeo = createSpikyPlateletGeometry();
-	// lod 'scan' + fog off: the program of Scene 1's plate copies
-	// (Cell_Platelet_Scan), so the rest-frame copy adds no program.
-	const spikyMat = createCellMaterial({ kind: 'platelet', lod: 'scan' });
-	spikyMat.fog = false;
+	// lod 'scan' + restFrame (fog amount 0, src/render/fog.js): the program
+	// of Scene 1's plate copies, so the rest-frame copy adds no program.
+	const spikyMat = createCellMaterial({ kind: 'platelet', lod: 'scan', restFrame: true });
 	const spiky = new THREE.InstancedMesh(spikyGeo, spikyMat, 1);
 	spiky.name = 'Cockpit_ScanPlate3_Active';
 	// Only the platelet slot: red and white are empty slots (render review
