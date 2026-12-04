@@ -16,8 +16,7 @@ RUNNING (Wave 3C, all Opus; if one died, relaunch with the same brief + CONTINUE
   state, code review -> docs/reviews/qa-2026-12-04-T-006-preview.md.
 - biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
 - Teacher text (Mongolian, scene by scene): owner wants only a PDF -> exported to ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf
-  (8 pages, checked). Owner asked to delete the Claude Doc B1sN7YZJnkXu6CshsWJz5b: the Docs connector refused (owner
-  deletes it under Artifacts, or asks again and we use delete_artifact). Not deleted yet.
+  (8 pages, checked). The Claude Doc was deleted at the owner's request (15:1x); the PDF is the only copy.
 Then: one fix round by the owners; owner's headset feedback first when it arrives. Earlier done items: see git log.
 
 ## Uncommitted work expected
