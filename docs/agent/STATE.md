@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 00:19 +0800 | HEAD at update: 52846f2 (+ this commit) | Branch: dev
+Updated: 2026-12-05 00:31 +0800 | HEAD at update: 25bb14e (+ this commit) | Branch: dev
 
 ## Now
 
@@ -28,7 +28,7 @@ Then: one fix round by the owners; owner's headset feedback first when it arrive
 
 ## Uncommitted work expected
 
-- Why uncommitted: lesson-designer round 2 (cut off by the session end, RESUMED 2026-12-05 00:19) still editing src/scenes,
+- Why uncommitted: lesson-designer round 2 (cut off by the session end, RESUMED 00:19 and again 00:31) still editing src/scenes,
   src/ui, src/lesson; check.sh GREEN on it. upload-gate.js copy in .claude/state/wip/. st1/st2.txt = scratch, not ours.
 - Snapshots: refs/wip/20261205-001942 (lesson round 2, tracked files), refs/wip/20261204-172800, refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
