@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 12:50 +0800 | HEAD at update: e66fc38 (+ this commit) | Branch: dev
+Updated: 2026-12-04 13:02 +0800 | HEAD at update: ede2a84 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -24,7 +24,7 @@ asks. RUNNING now (all Opus), one owner per directory; if one died, relaunch it 
 ## Uncommitted work expected
 
 - Why uncommitted: the five running agents are mid-edit; each set committed after its hand-back + a worktree build.
-- Snapshots: refs/wip/20261204-095435 (3A), refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
+- Snapshots: refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
 ## Next (ordered)
 
