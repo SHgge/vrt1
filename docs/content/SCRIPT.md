@@ -351,6 +351,7 @@ is also on a "what we simplified" page of the log (section 14).
 | NOTE.call.3 | call | Үхжсэн | 6 | X-11 legend: dead (necrosis) | F-114 | G-080 | final |
 | NOTE.call.4 | call | Аварсан | 7 | X-11 legend (S4-06): saved | F-116 | - | final |
 | NOTE.call.5 | call | Сорви | 5 | X-11 legend (S4-06): scar. Like S4-06.call.1 (the form shown), only from page 2 of S4-06, where S4-06.pan.1 gives the word its first use (QA re-check m-4) | F-128 | G-081* | PROV |
+| NOTE.call.8 | call | Хялбарчилсан<br>зураг | 12 / 5 | Callout on the Scene 4 artery picture (S4-01, S4-03, S4-06) while it is in view: simplified drawing. ADDED 2026-12-04 (bio T-006 visuals review M-3; FACTS Simplification 38, F-160): the built picture is a drawn stick tree with placeholder anatomy, and S4-01.pan.1 says "this is how doctors see the vessels" - true of real contrast pictures, so a drawn one must say it is a simplified drawing. Same verb as LOG.ttl.1 «хялбарчилсан». Two lines of at most 17 (C.2a budget 6). Dropped only if a physician confirms the picture reads as a real contrast picture | F-160 | - | PROV |
 | NOTE.note.23 | note | Цаг {F} орчим дахин удаан явна. | 33 | Sentence form of the slow-motion value (UI-52 (c)): time runs about F times slower. With «10 000»: 34. Shown in the step in which the factor changes (UI-52 (c)) - since the QA re-check m-6 also in S1-01 at the change to slow motion, because the caption S1-01.cap.3 now shows the value form as its BIG line; the monitor note NOTE.note.25 takes over after it. Also the first clock of Scene 3. It is the place F-151 names for «орчим» in S1-01 | F-151(label) | G-129* | PROV |
 | NOTE.note.24 | note | Ойр: {N} улаан эсээс 1-ийг зурсан. | 34 | Sentence form of the thinning value: near you, 1 of N red cells is drawn (ruling R-3). With «1 100»: 36. Note of S1-07 before the hold, and of the first step of Scenes 2 and 3 in which N changes | F-148 | G-131, G-005 | final |
 | NOTE.note.25 | note | Зүрхний цохилт: бодит хурд | 26 | The MONITOR NOTE of UI-52 (d): heartbeat: real speed. A note of the label strip, not a word on the instrument (UI-43, FACTS F-164 as amended; SCENES I.7 D, ruling on SQ-23). Always the note of S1-01 (after NOTE.note.23 at the change to slow motion, QA re-check m-6), S3-05 and S4-06 unless a note of class (a) is in force; otherwise a standing note that takes turns. Never "unchanged". Same words as the reserve tag TAG.tag.1. (Missing as a shown string in the first draft, QA finding 10) | F-164, F-152 | G-045 | final |
@@ -990,6 +991,10 @@ counts - check these first with `audit:text-fits`):
   эсийн голчтой тэнцүү»? The rewrapped captions S3-06.cap.3 «Энэ цаг хэзээ эхэлснийг мэдрэхгүй. Эхлээд / түргэн
   тусламж дуудаарай.», S2-03.cap.4 «... үүслээ. Энэ нь / өөхний хуримтлал (товруу).», S3-05.cap.3 «өвчтөнд цагаас өдөр
   хүртэл.» and S4-04.cap.0 «Чиглүүлэгч утас тавигдсан.»: natural?
+- T-24 (bio T-006 visuals review, 2026-12-04) NOTE.call.8 «Хялбарчилсан зураг» on the drawn picture of the coronary
+  arteries: is "simplified drawing" the natural way to say it («Хялбарчилсан зураг» or «Хялбаршуулсан зураг»)? And
+  S2-04.cap.1 «өөхний дусал» ("droplet of fat") for what the white cell swallows: acceptable as a school simplification
+  of "clumps of changed fat particles"?
 
 ## 21. Strings a physician must read
 
@@ -1277,4 +1282,19 @@ audit is binding. No new number; no digits 103 / 112; no row added or retired.
 
 Counts: 452 live rows (NOTE.call.7 added; call 14) + 4 retired; OVER 0. `src/lesson/strings.js` must be regenerated
 (`node tools/strings-from-script.mjs`; its `--check` fails until then, since the hash covers the whole file).
+
+## 28. Fifth pass, 2026-12-04: review of the built Scene 2-4 visuals (T-006 Wave 3A)
+
+Input: `docs/reviews/bio-2026-12-04-T-006-visuals.md`. One row added, no row changed or retired, no number added.
+
+| Row | What was done |
+|---|---|
+| NOTE.call.8 | ADDED «Хялбарчилсан / зураг» (12 / 5), PROV: the Scene 4 artery picture is a drawn simplified picture (FACTS Simplification 38, F-160). The Mongolian biology teacher reads the word (section 20) |
+
+Rulings that change no string but bind the placement of existing ones: S2-04 while the cell rolls - NOTE.note.7
+«Цусны урсгалыг нуусан.» takes turns with NOTE.note.15 (the flow is hidden for the roll, FACTS F-153 ruling B-3).
+Not done in this pass (routed here by T-006 API notes, not part of this review): the four 43-character lines that
+overflow by 0.5-2.6 mm (S2-02.pan.1, S2-09.pan.1, S5-01.fbw.1, LIFE.pan.3).
+
+Counts: 453 live rows (call 15) + 4 retired; OVER 0. `src/lesson/strings.js` must be regenerated again.
 
