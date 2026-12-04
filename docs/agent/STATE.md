@@ -4,30 +4,13 @@ Updated: 2026-12-04 12:38 +0800 | HEAD at update: 94648d0 (+ this commit) | Bran
 
 ## Now
 
-Phase 2 slice LIVE on GitHub Pages: https://shgge.github.io/vrt1/ (owner merged PR #1 3b7bc7b; deploy run OK). Owner
-presents it TODAY 2026-12-04 16:00; owner's headset test of the live demo pending. GATE 2 still owed.
-Phase 3 STARTED in parallel before GATE 2 at the owner's request (D-013): docs/agent/tasks/T-006-phase3-scenes-2-5.md.
-T-005 (slice) is in review: left = text-fits on 3 SCRIPT lines + S1-05.fbr.1 term mark (biomedical, running), device
-checks. Closed: T-003, T-004.
-Delegated/background - Wave 3A RUNNING (all Opus), one owner per directory; if one died, relaunch it with T-006 step 1 +
-CONTINUE from disk:
-- sim 3A DONE dff04f2 (?dev=sim3).
-- bio Scenes 2-4 DONE 330b7f1 + 803b4ef (?dev=plaque-look). Wave 3A complete; all APIs in T-006-api-notes.md.
-- render warm registry DONE 80f12e3 (52 programs with preview vs 40 limit: placeholders + bake clones to cut);
-  visuals review DONE ace7a7c (PASS-WITH-FIXES; preview blockers B-1 + B-2 + M-1 FIXED 34bbe53; sim reads TEAR_PATCH /
-  depositHeight DONE 7c5c630; B-3 flow hidden in the roll + P-0 notes -> 3B lesson-designer; then sim must read bio TEAR_PATCH).
-- core 3A DONE 52247c9 (?dev=controls3).
-- 3B Scenes 2-3 PREVIEW DONE ea6de01 (dev=play main ok:true, preview ok:true, PERF GREEN). Owner said yes (11:4x):
-  dev + release/2026-12-04-preview pushed; owner merged PR #2 (bda9048); deploy OK; live: main page fetches no preview
-  chunk, ?preview=1 fetches boot-preview (headless check, no errors). Headset test by the owner pending.
-  Preview open items: Scene 3 caption covers the clot (UI-17 caption place), 52 programs vs 40 (sim placeholders),
-  calm pause 1 not a calm mode, P-4 tap button, nextLive / replay restart, S5-01.fbw.1 text-fits.
-- sound DONE aeadf82 (Scenes 2-5 cues; API in docs/agent/tasks/T-006-api-notes.md).
-- lesson-designer 3A DONE 43185f5 (strings, 118 pages, skeletons, preview flag); hooks per scene in T-006-api-notes.md.
-- biomedical DONE 1781cad (slice blockers closed, text-fits lines shortened, Phase 3 preflight review).
-PRIORITY (owner asked for more at 16:00): Scenes 2-3 first in every owner (sent 09:4x); a rough PREVIEW behind
-`?preview=1` may be offered at 14:00 if stable; the main route stays the published demo. Told the owner: 2-3 preview
-about 50-60 %, 4-5 about 20 %, full quality not today.
+LIVE on GitHub Pages (owner merged PR #1, #2): https://shgge.github.io/vrt1/ = Scenes 0-1;
+https://shgge.github.io/vrt1/?preview=1 = Scenes 0-3 preview (ea6de01). Owner presents TODAY 2026-12-04 16:00; owner's
+headset test pending; GATE 2 owed. Phase 3 in parallel (D-013): docs/agent/tasks/T-006-phase3-scenes-2-5.md;
+Wave 3A DONE (all APIs: docs/agent/tasks/T-006-api-notes.md); 3B Scenes 2-3 preview DONE. Reviews: bio visuals ace7a7c
+(blockers fixed 34bbe53 / 7c5c630). T-005 in review (device checks). Closed: T-003, T-004.
+Preview open items: Scene 3 caption covers the clot (UI-17), 52 programs vs 40, calm pause 1 not a calm mode, P-4 tap
+button, nextLive / replay restart, S5-01.fbw.1 text-fits.
 Owner said "continue" (after the preview went live): NO new release before the 16:00 presentation unless the owner
 asks. RUNNING now (all Opus), one owner per directory; if one died, relaunch it with the same brief + CONTINUE:
 - lesson-designer: Scenes 4-5 into the preview + preview open items + SCENES S2-04 wording (src/scenes, src/ui,
