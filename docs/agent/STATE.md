@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 10:42 +0800 | HEAD at update: 551c5aa (+ this commit) | Branch: dev
+Updated: 2026-12-04 10:58 +0800 | HEAD at update: ace7a7c (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,7 +14,8 @@ CONTINUE from disk:
 - sim 3A DONE dff04f2 (?dev=sim3).
 - bio Scenes 2-4 DONE 330b7f1 + 803b4ef (?dev=plaque-look). Wave 3A complete; all APIs in T-006-api-notes.md.
 - RUNNING: quest-render-engineer (warm-up for Scene 2-4 programs, state budgets; src/render, perf.sh, PERF_BUDGET);
-  biomedical (review of the Scene 2-4 visuals and authored values -> docs/reviews/bio-2026-12-04-T-006-visuals.md).
+  visuals review DONE ace7a7c (PASS-WITH-FIXES; preview blockers B-1 capture patch + B-2 muscle diagram -> artist
+  RUNNING; B-3 flow hidden in the roll + P-0 notes -> 3B lesson-designer; then sim must read bio TEAR_PATCH).
 - core 3A DONE 52247c9 (?dev=controls3).
 - RUNNING 3B: lesson-designer wires Scenes 2-3 as a PREVIEW behind ?preview=1 (src/scenes, src/ui, src/lesson,
   src/index.js, scene-play.js), hand-back by about 13:00.
