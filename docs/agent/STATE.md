@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 01:20 +0800 | HEAD at update: 7f4ecd8 (+ this commit) | Branch: dev
+Updated: 2026-12-05 01:24 +0800 | HEAD at update: 38d9280 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -27,7 +27,7 @@ Then: one fix round by the owners; owner's headset feedback first when it arrive
 
 ## Uncommitted work expected
 
-- Why uncommitted: qa-verifier may edit src/dev, tools, DEVICE_CHECKS. MASTER_PROMPT.md: only a trailing newline
+- Why uncommitted: qa-verifier is editing src/dev (audit-run.js, scene-sim3.js), tools, DEVICE_CHECKS (checked 01:24). MASTER_PROMPT.md: only a trailing newline
   dropped by someone else, left alone. st1/st2.txt = scratch, not ours.
 - Snapshots: refs/wip/20261205-001942 (lesson round 2, tracked files), refs/wip/20261204-172800, refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
