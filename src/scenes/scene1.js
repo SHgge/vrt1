@@ -470,9 +470,9 @@ export function createScene1(env) {
 				standingNote();
 				const cap1 = caption('S1-07.cap.1');
 				// Hint 2 offers the tap tab (its own place, UI J.12 ruling 2);
-				// the hint line names it (MENU.menu.16 until SCRIPT has a line).
+				// the hint line names it (NAV.h2.1, bio scenes45 R-2).
 				stage.tapTab.show(true);
-				const pageHint = { line: STRINGS['S1-07.h1.1'], plate: densityBtn, tab: stage.tapTab, tabLine: STRINGS['MENU.menu.16'] };
+				const pageHint = { line: STRINGS['S1-07.h1.1'], plate: densityBtn, tab: stage.tapTab, tabLine: STRINGS['NAV.h2.1'] };
 				showPage(ctx, stage, 'caption', cap1, { type: 'find', hint: pageHint });
 				try {
 					for (;;) {

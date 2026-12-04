@@ -166,10 +166,9 @@ function createAngioOverlay({ widthM, pmag, fieldM }) {
 	const fieldMm = fieldM * 1000;
 	const barMm = [5, 10, 20, 50].find((b) => b >= fieldMm * 0.1 && b <= fieldMm * 0.3) || 20;
 	const barPx = (barMm / fieldMm) * OVERLAY_PX;
-	// FOOT.fld.scale with a millimetre bar: «{BAR} мм» (SCRIPT FOOT.fld.scale
-	// gloss; bio preflight P-1 "FOOT.fld.scale in «мм»"): the template's unit
-	// is swapped, the number is the drawn bar's.
-	const scaleText = fill('FOOT.fld.scale', { BAR: groupDigits(barMm) })[0].replace('мкм', 'мм');
+	// The millimetre foot «{BAR} мм» (SCRIPT FOOT.fld.scale.2, bio scenes45
+	// R-1); the number is the drawn bar's.
+	const scaleText = fill('FOOT.fld.scale.2', { BAR: groupDigits(barMm) })[0];
 	const magText = fill('FOOT.fld.mag', { PMAG: groupDigits(twoFigures(pmag)) })[0];
 	const callLines = lines('NOTE.call.8');
 	const fit = { foot: '', callout: '' };

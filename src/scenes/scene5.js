@@ -106,13 +106,15 @@ export function createScene5(env) {
 					stage.show('cards', orderPage({ wrong: true, outlined }).content);
 					ctx.again();
 				}
-				stage.show('cards', { ...orderPage({ order: RIGHT_ORDER }).content, buttons: [{ id: 'next', label: STRINGS['NAV.btn.1'] }] });
+				// "next" beside the line, not in a row under the cards (C.2a
+				// budget 5 with a button row is 3 text lines; QA m-5).
+				stage.show('cards', { ...orderPage({ order: RIGHT_ORDER }).content, button: { id: 'next', label: STRINGS['NAV.btn.1'] } });
 				ctx.page({ type: 'press', chars: 0, hint: hinter(stage, { button: 'next' }) });
 				await ctx.waitPress('next');
 			},
 			async skip(ctx) {
 				log.firstChoice('S5-01', null);
-				await through(ctx, { kind: 'cards', content: { ...orderPage({ order: RIGHT_ORDER }).content, buttons: [{ id: 'next', label: STRINGS['NAV.btn.1'] }] } });
+				await through(ctx, { kind: 'cards', content: { ...orderPage({ order: RIGHT_ORDER }).content, button: { id: 'next', label: STRINGS['NAV.btn.1'] } } });
 			},
 		},
 		{

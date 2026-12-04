@@ -105,7 +105,7 @@ export function createScene4(env) {
 	// "Tap instead of hold": the stage's ONE tap tab (UI J.12 ruling 2);
 	// hint 2 of a hold step offers it and the hint line names it.
 	const tap = stage.tapTab;
-	const holdHint = (line) => ({ line, plate: cath, tab: tap, tabLine: STRINGS['MENU.menu.16'] });
+	const holdHint = (line) => ({ line, plate: cath, tab: tap, tabLine: STRINGS['NAV.h2.1'] });
 	const monitor = withStubs(dev.monitor, 'monitor', { setFlowNoReading: undefined, setFlowStory: () => Promise.resolve(), zero: undefined });
 	const demo = isDemo(route);
 	const figPanel = () => stage.handles.figure.panel;

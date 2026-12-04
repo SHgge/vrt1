@@ -79,40 +79,6 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 	root.add(s3.group);
 	const st = s3.stages.state;
 
-	/** The clot stages back to READY (no cue, no tear, no capture), for
-	 *  "start this scene again" (QA M-5). */
-	function resetStages() {
-		if (typeof s3.stages.reset === 'function') {
-			s3.stages.reset();
-		} else {
-			// TODO(sim): createClotStages().reset() in src/sim/clot.js; until
-			// then the machine's own fields go back to their built values
-			// (its curves follow T in its next tick).
-			st.stage = 'READY';
-			st.stageT = 0;
-			st.T = 0;
-			st.stretch = -1;
-			st.holding = false;
-			st.cue = 0;
-			st.tear = 0;
-			st.captureT = 0;
-			st.caught = 0;
-			st.activation = 0;
-			st.labelKey = 'slowMotion';
-			st.flowHidden = false;
-			st.q = 1;
-			st.quiet = 0;
-			st.nextLive = false;
-			st.stillHold = 0;
-		}
-		for (const L of s3.captureLanes) {
-			L.caught = false;
-			L.sCatch = 0;
-			L.s = 0;
-			L.sink = 0;
-		}
-	}
-
 	// Aim cone over the captured platelets (S3-03) and the clot (S3-04).
 	const scan = createPointScan({
 		interactions,
@@ -316,11 +282,23 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 
 	let lastN = -1;
 	let nListener = null;
+	let lastKey = s3.labels.clockKey;
+	let keyListener = null;
 	const world3 = {
 		/** fn(N) when the thinning value of what is drawn changes. */
 		onNlabel(fn) {
 			nListener = fn;
 		},
+		/** fn(key) when the sim's clock label key changes (QA m-21: the
+		 *  strip's time value has this one source). */
+		onClockKey(fn) {
+			keyListener = fn;
+		},
+		/** The clock label in force (src/sim, S1 G.6; 'still' over a still
+		 *  exhibit -> «Зогссон»). */
+		clockKey: () => s3.labels.clockKey,
+		/** The replay factor of the sim's stretches (F-154). */
+		replayR: () => s3.labels.replayFactorLabel,
 		root,
 		/** Cockpit objects of Scene 3 (the warm-up registry). */
 		deviceObjects: [dial.group, clock.group, plate.group, wallSlotObj.mesh, mapSlotObj.mesh],
@@ -386,7 +364,9 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 			restartAudio = false;
 			pendingNext = 0;
 			return fadeSwap(() => {
-				resetStages();
+				// The clot stages back to READY, the capture lanes cleared
+				// (src/sim reset(), QA M-5).
+				s3.stages.reset();
 				tearSent = false;
 				wasTear = false;
 				lastT = 0;
@@ -431,6 +411,10 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 			if (nNow !== lastN) {
 				lastN = nNow;
 				if (nListener) nListener(nNow);
+			}
+			if (s3.labels.clockKey !== lastKey) {
+				lastKey = s3.labels.clockKey;
+				if (keyListener) keyListener(lastKey);
 			}
 			if (st.T !== lastT) {
 				lastT = st.T;

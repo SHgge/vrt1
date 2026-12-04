@@ -4,7 +4,9 @@
  * heart-wall diagram of S3-06, from the picture builders of
  * src/ui/story-pictures.js. No words in the slot (UI-43). The canvas is
  * redrawn and uploaded only when the picture's key changes (UI-39), never
- * per frame.
+ * per frame, and only in a frame whose one upload is free (upload-gate.js;
+ * QA m-2). The pictures get the slot's own angular scale (`degPx`), so
+ * their lines are drawn at least 0.15 degree wide (UI-80; QA m-3).
  *
  *   const slot = createPictureSlot({ name });
  *   slot.setPicture(picture)  { key, draw(ctx, rect, panel) }
@@ -14,10 +16,13 @@
 import * as THREE from 'three';
 
 import { SHELL_RADIUS, spanMetres } from '../core/layout.js';
+import { deferUpload } from './upload-gate.js';
 import { placeInSlot } from './instruments.js';
 
 const FACE_DEG = 8;
 const CANVAS = 512;
+/** The slot face as the pictures see a panel: canvas px per degree. */
+const SLOT_SCALE = Object.freeze({ degPx: (deg) => (deg * CANVAS) / FACE_DEG, slot: true });
 
 /** @param {{ name: string, side?: number }} o */
 export function createPictureSlot({ name, side = -1 }) {
@@ -41,7 +46,7 @@ export function createPictureSlot({ name, side = -1 }) {
 	let picture = null;
 	let outlined = false;
 	let drawnKey = '';
-	function redraw() {
+	function draw() {
 		const key = `${picture ? picture.key : '-'}|${outlined ? 1 : 0}`;
 		if (key === drawnKey) return;
 		drawnKey = key;
@@ -49,7 +54,7 @@ export function createPictureSlot({ name, side = -1 }) {
 		ctx.fillRect(0, 0, CANVAS, CANVAS);
 		if (picture) {
 			ctx.save();
-			picture.draw(ctx, { x: 24, y: 24, w: CANVAS - 48, h: CANVAS - 48 }, null);
+			picture.draw(ctx, { x: 24, y: 24, w: CANVAS - 48, h: CANVAS - 48 }, SLOT_SCALE);
 			ctx.restore();
 		}
 		if (outlined) {
@@ -59,7 +64,12 @@ export function createPictureSlot({ name, side = -1 }) {
 		}
 		tex.needsUpdate = true;
 	}
-	redraw();
+	function redraw() {
+		if (`${picture ? picture.key : '-'}|${outlined ? 1 : 0}` === drawnKey) return;
+		deferUpload(mesh, draw);
+	}
+	// The first picture is drawn at boot (warm-up), outside any session.
+	draw();
 	return {
 		mesh,
 		group: mesh,

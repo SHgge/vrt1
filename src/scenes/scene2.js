@@ -31,6 +31,7 @@
  * Text: SCRIPT sections 8-9 through src/lesson/strings.js and the page
  * builders of src/ui/story-pages.js only.
  */
+import { AGE_MARKS, AGE_RUN_SECONDS } from '../core/time-dials.js';
 import {
 	BUTTONS,
 	P2_CARDS,
@@ -54,13 +55,17 @@ import {
 import { OTHER_PATH_STATE, PLAQUE_STATES_S1 } from '../ui/story-pictures.js';
 import { STRINGS, fill, lines } from '../lesson/strings.js';
 import { ageClock, slowNote, stripContent } from './strip-values.js';
-import { charsOf, hinter, withStubs } from './pages.js';
+import { charsOf, hinter, runOnClock, withStubs } from './pages.js';
 import { playCue, setBed, startLapse } from '../audio/engine.js';
 import { createCalmPause } from './calm-pause.js';
+import { createRunClock } from '../core/run-clock.js';
 import { isDemo } from '../lesson/route.js';
 
 const MAG = 20000;
 const PAUSE_S = 45;
+/** S2-07: the second map redraws in 5 steps of 1 s; S2-09: the tracer in 4. */
+const MAP_RUN_STEPS = 5;
+const TRACER_STEPS = 4;
 /** Droplets of the white-cell task: 4 (demo: 3; SCENES B.4). */
 const DROPLETS = 4;
 const DROPLETS_DEMO = 3;
@@ -102,6 +107,9 @@ const DROPLETS_DEMO = 3;
  *   showFollowers()        sim monocyte followers arrive in the block after
  *                          "leave" (about 5.5 s); Promise (QA m-10)
  *   Nlabel()               sim/bio: thinning N of what is drawn (~520)
+ *   clockKey()             sim: the clock label in force (ageLapse while the
+ *                          dial runs; realSpeed | shortened | slowMotion;
+ *                          any other key is a still exhibit); onClockKey(fn)
  */
 const WORLD2_HOOKS = {
 	show: undefined,
@@ -122,6 +130,7 @@ const WORLD2_HOOKS = {
 	resetWorld: () => Promise.resolve(),
 	showFollowers: () => Promise.resolve(),
 	Nlabel: () => 520,
+	clockKey: () => 'slowMotion',
 };
 
 /**
@@ -160,9 +169,9 @@ export function createScene2(env) {
 	const mapSlot = withStubs(devices.mapSlot, 'mapSlot', { setState: undefined, setOutlined: undefined, show: undefined });
 	const tracer = withStubs(devices.tracer, 'tracer', { show: undefined, setHinted: undefined });
 	const demo = isDemo(route);
-	// TODO(core): AGE_RUN_SECONDS from src/core/time-dials.js (the runs the
-	// dial plays); the example lengths of S1 F.2 until Wave 3B passes them.
-	const lapse = ageClock(env.ageRuns || [6, 6, 6, 4.2].map((seconds, i) => ({ years: i < 3 ? 10 : 7, seconds })));
+	// The runs the dial plays and their ages, from their one source (core
+	// time-dials re-exports src/sim/params.js; QA m-9: never typed here).
+	const lapse = ageClock(env.ageRuns || AGE_RUN_SECONDS.map((seconds, i) => ({ years: AGE_MARKS[i + 1] - AGE_MARKS[i], seconds })));
 	const K = env.K || 5000;
 
 	/** The map state at a dial mark: the sim's, or S1 F.2 as designed. */
@@ -172,7 +181,6 @@ export function createScene2(env) {
 	// view has its note; the notes of a state take turns, one per page
 	// (UI-52; bio preflight P-6, visuals review P-0), the first of a new
 	// list first; the age runs start each at the next note of their list.
-	let time = 'slow';
 	let turns = [''];
 	let turn = 0;
 	let fresh = true;
@@ -181,17 +189,30 @@ export function createScene2(env) {
 	let block = null; // 'cell' | 'window' | null
 	const NOTE = (id) => STRINGS[id];
 	const kNote = () => fill('NOTE.note.5', { K: W.particleK() })[0];
-	function pushStrip() {
-		stage.setStrip(stripContent({ mag: MAG, time, K, N: W.Nlabel(), lapse, note: turns[turn % turns.length] }));
+	// The time value is the sim's clock (D-014 default; bio fix-1 review
+	// item 6): read from `W.clockKey()` whenever the strip is drawn, and the
+	// world calls back when the key changes. A key with no rate (the window
+	// block over still tissue, the flow hidden with no run) is «Зогссон».
+	function timeNow() {
+		const key = W.clockKey();
+		if (key === 'ageLapse') return 'lapse';
+		if (key === 'realSpeed') return 'real';
+		if (key === 'shortened') return 'shortened';
+		if (key === 'slowMotion') return 'slow';
+		// 'still' (the sim's still exhibit, bio fix-1 review item 6) and any
+		// key without a rate: «Зогссон» (STRIP.fld.time.1).
+		return 'stopped';
 	}
-	function strip(list = turns, t = time, start = 0) {
+	function pushStrip() {
+		stage.setStrip(stripContent({ mag: MAG, time: timeNow(), K, N: W.Nlabel(), lapse, note: turns[turn % turns.length] }));
+	}
+	function strip(list = turns, start = 0) {
 		const l = Array.isArray(list) ? list : [list];
 		if (l.join('|') !== turns.join('|') || start) {
 			turns = l;
 			turn = start;
 			fresh = true;
 		}
-		time = t;
 		pushStrip();
 	}
 	function nextTurn() {
@@ -250,14 +271,40 @@ export function createScene2(env) {
 		show(ctx, page, { hint: { line: hintLine, plate: dial } });
 		await ctx.wait((e) => e.type === 'agedial' && e.index === to);
 		const rl = runNotes();
-		strip(rl, 'lapse', runs++ % rl.length || 0);
+		strip(rl, runs++ % rl.length || 0);
 		ctx.page({ type: 'watch', chars: 0, hints: false });
 		await ctx.wait((e) => e.type === 'agerun-end' && e.index === to);
-		strip(restNotes(), 'slow');
+		strip(restNotes());
 		mapSlot.setState(stateAt(to));
 	}
 
 	let p2 = null;
+
+	// S2-07's map redraw and S2-09's tracer: authored sequences of one step
+	// per second on run clocks (QA m-8, UI_RULES J.11 ruling 1).
+	let mapRunOther = OTHER_PATH_STATE;
+	let mapRunStep = -1;
+	const mapRun = createRunClock({
+		seconds: MAP_RUN_STEPS,
+		name: 'S2-07-map',
+		onFrame: (t) => {
+			const n = Math.min(MAP_RUN_STEPS, Math.floor(t) + 1);
+			if (n === mapRunStep) return;
+			mapRunStep = n;
+			stage.show('figure', pathsFigure(figPanel(), stateAt(4), n / MAP_RUN_STEPS, mapRunOther).content);
+		},
+	});
+	let tracerStep = -1;
+	const tracerRun = createRunClock({
+		seconds: TRACER_STEPS,
+		name: 'S2-09-tracer',
+		onFrame: (t) => {
+			const n = Math.min(TRACER_STEPS, Math.floor(t) + 1);
+			if (n === tracerStep) return;
+			tracerStep = n;
+			stage.show('figure', branchFigure(n).content);
+		},
+	});
 
 	// C1-01: a proper calm state (mode 'pause'); the 45 s run on the
 	// pause's own clock (src/scenes/calm-pause.js). The pause length is a
@@ -289,7 +336,7 @@ export function createScene2(env) {
 				dial.show(true);
 				mapSlot.setState(stateAt(0));
 				mapSlot.show(true);
-				strip(restNotes(), 'slow');
+				strip(restNotes());
 				W.markWallZone(true);
 				W.wallZoneTarget(true);
 				show(ctx, cap('S2-01.cap.1', { wallWork: true }), { type: 'find', hint: { line: STRINGS['S2-01.h1.1'] } });
@@ -370,11 +417,11 @@ export function createScene2(env) {
 				// B-3: the roll is seen with the flow HIDDEN (still haze, S1 B.4):
 				// NOTE.note.15 takes turns with NOTE.note.7.
 				W.startRoll();
-				strip([NOTE('NOTE.note.15'), NOTE('NOTE.note.7')], 'real');
+				strip([NOTE('NOTE.note.15'), NOTE('NOTE.note.7')]);
 				show(ctx, cap('S2-04.cap.3', { wallWork: true }), { type: 'watch' });
 				await ctx.wait((e) => e.type === 'cell-stuck');
 				playCue('SND-S2-ADHERE');
-				strip([NOTE('NOTE.note.17'), NOTE('NOTE.note.7')], 'shortened');
+				strip([NOTE('NOTE.note.17'), NOTE('NOTE.note.7')]);
 				show(ctx, full('S2-04.pan.1', [{ id: 'go-in', label: STRINGS['S2-04.btn.1'] }]), { hint: { line: STRINGS['S2-04.h1.1'], button: 'go-in' } });
 				// "Go in": the panel button, or aim + trigger on the cell
 				// itself (SCENES `select(Cell_White_Adherent)`).
@@ -412,7 +459,7 @@ export function createScene2(env) {
 				playCue('SND-S2-STUCK');
 				await W.showFollowers();
 				await lift('cell', false);
-				strip(restNotes(), 'slow');
+				strip(restNotes());
 				await through(ctx, full('S2-04.pan.2'));
 			},
 			async skip(ctx) {
@@ -421,11 +468,11 @@ export function createScene2(env) {
 				// The skipped swallows play in the cell block at the shortened
 				// clock (QA m-18: the strip follows the skip path too).
 				block = 'cell';
-				strip([NOTE('NOTE.note.17'), NOTE('NOTE.note.27'), NOTE('NOTE.note.14')], 'shortened');
+				strip([NOTE('NOTE.note.17'), NOTE('NOTE.note.27'), NOTE('NOTE.note.14')]);
 				await W.finishWhiteCell();
 				await W.showFollowers();
 				await lift('cell', false);
-				strip(restNotes(), 'slow');
+				strip(restNotes());
 				await through(ctx, full('S2-04.pan.2'));
 			},
 		},
@@ -458,7 +505,7 @@ export function createScene2(env) {
 				await dial.skipTo(3);
 				W.setMark(3);
 				mapSlot.setState(stateAt(3));
-				strip(restNotes(), 'slow');
+				strip(restNotes());
 				await through(ctx, mapFigure(figPanel(), stateAt(3)));
 				await through(ctx, full('S2-05.pan.1', [BUTTONS.NEXT], { values: { P2: p2 || STRINGS['PRED.fbr.2'] } }));
 			},
@@ -501,13 +548,13 @@ export function createScene2(env) {
 				}
 				log.set('s2Cards', switched.map((id) => RISK_CARDS.find((c) => c.id === id).row));
 				// The second map redraws inside the panel over 5 s, in steps
-				// of one second (never a per-frame upload, UI-39).
+				// of one second (never a per-frame upload, UI-39), on a run
+				// clock (QA m-8: a calm state plays it again from its start).
 				ctx.page({ type: 'watch', chars: 0, hints: false });
 				startLapse('map', 5, { object: stage.handles.figure.mesh });
-				for (let t = 1; t <= 5; t++) {
-					stage.show('figure', pathsFigure(figPanel(), stateAt(4), t / 5, W.otherPath ? W.otherPath(switched) : OTHER_PATH_STATE).content);
-					await ctx.sleep(1);
-				}
+				mapRunOther = W.otherPath ? W.otherPath(switched) : OTHER_PATH_STATE;
+				mapRunStep = -1;
+				await runOnClock(ctx, stage, mapRun, MAP_RUN_STEPS);
 				await through(ctx, pathsFigure(figPanel(), stateAt(4), 1, W.otherPath ? W.otherPath(switched) : OTHER_PATH_STATE));
 				await through(ctx, full('S2-07.pan.2'));
 				if (route === 'main' && ctx.ahead() >= 30) await through(ctx, full('S2-07.pan.3'));
@@ -549,10 +596,8 @@ export function createScene2(env) {
 				await ctx.waitPress('tracer');
 				tracer.show(false);
 				ctx.page({ type: 'watch', chars: 0, hints: false });
-				for (let s = 1; s <= 4; s++) {
-					stage.show('figure', branchFigure(s).content);
-					await ctx.sleep(1);
-				}
+				tracerStep = -1;
+				await runOnClock(ctx, stage, tracerRun, TRACER_STEPS);
 				await through(ctx, full('S2-09.fbr.1', [BUTTONS.NEXT], { values: { P2x: p2x } }));
 			},
 			async skip() {
@@ -610,6 +655,8 @@ export function createScene2(env) {
 	}
 
 	function reset() {
+		mapRun.cancel();
+		tracerRun.cancel();
 		dial.set(0);
 		dial.show(false);
 		mapSlot.show(false);
@@ -622,12 +669,12 @@ export function createScene2(env) {
 		runs = 0;
 		particles = false;
 		block = null;
-		time = 'slow';
 	}
 
 	stage.onCalm((calm) => W.setCalm(calm));
 	let active = false;
 	if (env.world2 && env.world2.onNlabel) env.world2.onNlabel(() => active && pushStrip());
+	if (env.world2 && env.world2.onClockKey) env.world2.onClockKey(() => active && pushStrip());
 
 	const scene2 = {
 		id: 2,
@@ -637,7 +684,7 @@ export function createScene2(env) {
 			active = true;
 			W.show(true);
 			reset();
-			strip(restNotes(), 'slow');
+			strip(restNotes());
 		},
 		async exit() {
 			active = false;

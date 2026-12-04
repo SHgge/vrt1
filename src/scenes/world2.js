@@ -265,11 +265,20 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 
 	let lastN = -1;
 	let nListener = null;
+	let lastKey = '';
+	let keyListener = null;
 	const world2 = {
 		/** fn(N) when the thinning value of what is drawn changes. */
 		onNlabel(fn) {
 			nListener = fn;
 		},
+		/** fn(key) when the clock label key changes (the strip's one source). */
+		onClockKey(fn) {
+			keyListener = fn;
+		},
+		/** The clock label in force: the age clock while the dial runs, else
+		 *  the sim's key (S1 G.6). */
+		clockKey: () => (dial.running ? 'ageLapse' : s2.labels.clockKey),
 		root,
 		/** Cockpit objects of Scene 2 (the warm-up registry). */
 		deviceObjects: [dial.group, tracerBtn.mesh, mapSlotObj.mesh],
@@ -330,6 +339,9 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 				return fadeSwap(() => {
 					windowBlock.group.visible = blockOn;
 					s2.setFlowHidden(blockOn);
+					// The lifted block is a still exhibit between the runs: the
+					// sim's clock key says 'still' -> «Зогссон» (bio fix-1 item 6).
+					s2.setStillExhibit(blockOn);
 					// The relief follows the age only under a fade (RC-11).
 					if (!blockOn) {
 						s2.commitRelief();
@@ -429,6 +441,7 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 				blockOn = false;
 				cellBlock = false;
 				windowBlock.group.visible = false;
+				s2.setStillExhibit(false);
 				wallWindow.setOpen(false);
 				windowOpen = false;
 				particlesOn = false;
@@ -447,8 +460,10 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 				enterAudioScene(2);
 			});
 		},
-		/** 0 («—») while no flowing cells are drawn (runs, blocks, roll). */
-		Nlabel: () => (s2.meshes[0] && s2.meshes[0].visible && !mono.state.flowHidden ? s2.labels.Nlabel : 0),
+		/** 0 («—») while no flowing cells are drawn (runs, blocks, roll);
+		 *  from the dial press on, not from the frame the flow meshes hide
+		 *  (QA m-17: the age clock never stands beside «1/520»). */
+		Nlabel: () => (!dial.running && s2.meshes[0] && s2.meshes[0].visible && !mono.state.flowHidden ? s2.labels.Nlabel : 0),
 		/** Where the scannable things are (the dev driver aims at them). */
 		scanPoints() {
 			const out = [];
@@ -467,9 +482,13 @@ export function createWorld2({ stage, interactions, world1, tier }) {
 			// The thinning field follows what is drawn (preview review m-1):
 			// «1/N» while thinned red cells are drawn, «—» while none are.
 			const nNow = this.Nlabel();
-			if (nNow !== lastN) {
+			const kNow = this.clockKey();
+			if (nNow !== lastN || kNow !== lastKey) {
+				const nChanged = nNow !== lastN;
 				lastN = nNow;
-				if (nListener) nListener(nNow);
+				lastKey = kNow;
+				if (nChanged && nListener) nListener(nNow);
+				else if (keyListener) keyListener(kNow);
 			}
 			// The LDL beads (drawn K times too large, X-07) are in view only
 			// while their notes are on the strip (S2-03; review P-0).

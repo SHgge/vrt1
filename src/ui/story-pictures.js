@@ -23,6 +23,28 @@
  */
 import { COLORS } from './text.js';
 
+/* Line widths (UI-80; QA m-3): every stroke of a picture is at least 0.15
+ * degree wide and every dash and gap at least 0.5 degree, at the angular
+ * scale of the surface it is drawn on (`panel.degPx`: a reading panel, or
+ * the read-out slot's face, src/scenes/picture-slot.js). Each draw sets the
+ * floors first; the pictures draw synchronously, so module state holds. */
+const LINE_MIN_DEG = 0.15;
+const DASH_MIN_DEG = 0.5;
+let lineFloor = 0;
+let dashFloor = 0;
+function floors(panel) {
+	lineFloor = panel ? panel.degPx(LINE_MIN_DEG) : 0;
+	dashFloor = panel ? panel.degPx(DASH_MIN_DEG) : 0;
+}
+/** A stroke width, never under the 0.15-degree floor. */
+function lineW(w) {
+	return Math.max(lineFloor, w);
+}
+/** A dash pattern [dash, gap], each never under the 0.5-degree floor. */
+function dashes(dash, gap) {
+	return [Math.max(dashFloor, dash), Math.max(dashFloor, gap)];
+}
+
 /** ART_BIBLE C.1. */
 const C = Object.freeze({
 	wallMilk: '#EDE6DA',
@@ -139,16 +161,23 @@ function drawSection(ctx, cx, cy, k, st, o = {}) {
 	// Adventitia, media (fine rings: the stripes run round the vessel).
 	disc(ctx, ic, cy, (st.ri + outer) * k, C.adventitia);
 	disc(ctx, ic, cy, (st.ri + WALL_MM.media) * k, C.media);
-	ctx.strokeStyle = 'rgba(80, 30, 30, 0.35)';
-	ctx.lineWidth = Math.max(1, lw * 0.5);
-	for (let i = 1; i < 4; i++) {
-		ctx.beginPath();
-		ctx.arc(ic, cy, (st.ri + (WALL_MM.media * i) / 4) * k, 0, Math.PI * 2);
-		ctx.stroke();
+	// The stripes are texture, not a reading: drawn only where three of
+	// them at the 0.15-degree floor take at most half the band (UI-80; QA
+	// m-3). On the slot map and the figure pages the band's colour alone
+	// carries the layer.
+	const stripe = lineW(Math.max(1, lw * 0.5));
+	if (stripe * 6 <= WALL_MM.media * k) {
+		ctx.strokeStyle = 'rgba(80, 30, 30, 0.35)';
+		ctx.lineWidth = stripe;
+		for (let i = 1; i < 4; i++) {
+			ctx.beginPath();
+			ctx.arc(ic, cy, (st.ri + (WALL_MM.media * i) / 4) * k, 0, Math.PI * 2);
+			ctx.stroke();
+		}
 	}
 	// Inner elastic sheet: a wavy dark line.
 	ctx.strokeStyle = C.elastic;
-	ctx.lineWidth = lw;
+	ctx.lineWidth = lineW(lw);
 	ctx.beginPath();
 	for (let i = 0; i <= 96; i++) {
 		const a = (i / 96) * Math.PI * 2;
@@ -196,7 +225,7 @@ function drawSection(ctx, cx, cy, k, st, o = {}) {
 		// Fibrous streaks of the cap run across (shape cue for the cap).
 		if (capPx > 0) {
 			ctx.strokeStyle = 'rgba(150, 130, 100, 0.7)';
-			ctx.lineWidth = Math.max(1, lw * 0.4);
+			ctx.lineWidth = lineW(Math.max(1, lw * 0.4));
 			for (let i = -2; i <= 2; i++) {
 				const y = cy + (i * h) / 7;
 				ctx.beginPath();
@@ -239,9 +268,9 @@ function drawSection(ctx, cx, cy, k, st, o = {}) {
 	// The outline of the wall at age 15 (dial has no backward step, UI-68).
 	if (o.ring) {
 		ctx.save();
-		ctx.setLineDash([lw * 3, lw * 2]);
+		ctx.setLineDash(dashes(lw * 3, lw * 2));
 		ctx.strokeStyle = COLORS.cyan;
-		ctx.lineWidth = lw;
+		ctx.lineWidth = lineW(lw);
 		ctx.beginPath();
 		ctx.arc(cx, cy, (ri0 + outer) * k, 0, Math.PI * 2);
 		ctx.stroke();
@@ -266,11 +295,14 @@ function drawSection(ctx, cx, cy, k, st, o = {}) {
  *  the width now (shape: length, not colour). */
 function channelBar(ctx, x, y, k, lumenPx, h) {
 	const full = 2 * LUMEN_R0_MM * k;
+	const lw = lineW(Math.max(2, h * 0.12));
 	ctx.strokeStyle = COLORS.text;
-	ctx.lineWidth = Math.max(2, h * 0.12);
+	ctx.lineWidth = lw;
 	ctx.strokeRect(x, y, full, h);
+	// The fill stays clear of the outline at any line width.
 	ctx.fillStyle = COLORS.cyan;
-	ctx.fillRect(x, y + h * 0.2, lumenPx, h * 0.6);
+	const inset = Math.max(h * 0.2, lw);
+	ctx.fillRect(x, y + inset, lumenPx, Math.max(1, h - 2 * inset));
 }
 
 /** Extent of the map drawing in mm (width, height): section + bar. */
@@ -289,9 +321,12 @@ export function mapPicture({ state, pxPerMm, ring = true, seat = true, footPx = 
 	return {
 		key: `map-${state.age}-${state.ri}-${state.rl}-${state.clot || 0}-${pxPerMm.toFixed(2)}-${ring ? 1 : 0}${seat ? 1 : 0}-${Math.round(footPx)}`,
 		draw(ctx, rect, panel) {
+			floors(panel);
 			const k = pxPerMm;
 			const lw = panel ? panel.degPx(0.15) : 3;
-			const barH = Math.max(6, k * 0.22);
+			// The bar is tall enough for its outline at the line floor plus a
+			// fill between (UI-80; the slot map is 8 degrees wide).
+			const barH = Math.max(6, k * 0.22, lw * 4);
 			const usable = rect.h - footPx;
 			const cy = rect.y + (usable - barH * 2) / 2;
 			const cx = rect.x + rect.w / 2 - 0.3 * k;
@@ -321,6 +356,7 @@ export function channelCardPicture(kind) {
 	return {
 		key: `p2-${kind}`,
 		draw(ctx, rect, panel) {
+			floors(panel);
 			const st = states[kind];
 			const k = Math.min(rect.w / 6.2, rect.h / 5.6);
 			const { cx, cy } = centreOf(rect);
@@ -349,6 +385,7 @@ export function twoPathsPicture({ his, other, t = 1, labels, pxPerMm }) {
 	return {
 		key: `paths-${t.toFixed(2)}-${pxPerMm.toFixed(2)}-${labels.join('|')}`,
 		draw(ctx, rect, panel) {
+			floors(panel);
 			const k = pxPerMm;
 			const lw = panel.degPx(0.15);
 			const body = panel.font('BODY');
@@ -381,7 +418,8 @@ export const MECHANISM_FIELD_UM = 36;
 export function mechanismPicture({ pxPerUm, K, footPx = 0 }) {
 	return {
 		key: `mech-${pxPerUm.toFixed(3)}-${K}-${Math.round(footPx)}`,
-		draw(ctx, rect) {
+		draw(ctx, rect, panel) {
+			floors(panel);
 			const k = pxPerUm;
 			const h = rect.h - footPx;
 			const liningY = rect.y + h * 0.42;
@@ -406,7 +444,7 @@ export function mechanismPicture({ pxPerUm, K, footPx = 0 }) {
 				ctx.closePath();
 				ctx.fill();
 				ctx.strokeStyle = C.wallShade;
-				ctx.lineWidth = Math.max(1.5, k * 0.12);
+				ctx.lineWidth = lineW(Math.max(1.5, k * 0.12));
 				ctx.stroke();
 				disc(ctx, x + cellW / 2, liningY + cellT * 0.15, 1.4 * k, C.wallShade);
 				// Particles carried through the cell (inside small sacs).
@@ -439,6 +477,7 @@ export function capInsetPicture({ pxPerUm, capUm, footPx = 0 }) {
 	return {
 		key: `cap-${pxPerUm.toFixed(3)}-${capUm}-${Math.round(footPx)}`,
 		draw(ctx, rect, panel) {
+			floors(panel);
 			const k = pxPerUm;
 			const h = rect.h - footPx;
 			const capTop = rect.y + h * 0.18;
@@ -450,7 +489,7 @@ export function capInsetPicture({ pxPerUm, capUm, footPx = 0 }) {
 			ctx.fillStyle = C.cap;
 			ctx.fillRect(rect.x, capTop, wCap, capPx);
 			ctx.strokeStyle = 'rgba(150, 130, 100, 0.8)';
-			ctx.lineWidth = Math.max(1.5, panel ? panel.degPx(0.1) : 2);
+			ctx.lineWidth = lineW(Math.max(1.5, panel ? panel.degPx(0.1) : 2));
 			for (let y = capTop + capPx / 5; y < coreTop - 1; y += capPx / 5) {
 				ctx.beginPath();
 				ctx.moveTo(rect.x, y);
@@ -473,7 +512,7 @@ export function capInsetPicture({ pxPerUm, capUm, footPx = 0 }) {
 			}
 			// The cap's thickness marked by two ticks (shape cue).
 			ctx.strokeStyle = COLORS.cyan;
-			ctx.lineWidth = Math.max(2, panel ? panel.degPx(0.15) : 3);
+			ctx.lineWidth = lineW(Math.max(2, panel ? panel.degPx(0.15) : 3));
 			const tx = rect.x + wCap + 4;
 			ctx.beginPath();
 			ctx.moveTo(tx, capTop);
@@ -491,7 +530,7 @@ export function capInsetPicture({ pxPerUm, capUm, footPx = 0 }) {
 
 function drawLock(ctx, x, y, s, lw) {
 	ctx.strokeStyle = COLORS.text;
-	ctx.lineWidth = lw;
+	ctx.lineWidth = lineW(lw);
 	ctx.beginPath();
 	ctx.arc(x, y - s * 0.15, s * 0.28, Math.PI, 0);
 	ctx.stroke();
@@ -509,9 +548,10 @@ export function riskPicture(kind) {
 	return {
 		key: `risk-${kind}`,
 		draw(ctx, rect, panel) {
+			floors(panel);
 			const { cx, cy, s } = centreOf(rect);
 			const lw = Math.max(3, panel ? panel.degPx(0.2) : 4);
-			ctx.lineWidth = lw;
+			ctx.lineWidth = lineW(lw);
 			ctx.strokeStyle = COLORS.text;
 			ctx.fillStyle = COLORS.text;
 			if (kind === 'tobacco') {
@@ -591,6 +631,7 @@ export function branchPicture({ step = 0 } = {}) {
 	return {
 		key: `branch-${step}`,
 		draw(ctx, rect, panel) {
+			floors(panel);
 			const { cx, cy, s } = centreOf(rect);
 			const lw = Math.max(3, panel ? panel.degPx(0.15) : 3);
 			const W = s * 0.13;
@@ -599,7 +640,7 @@ export function branchPicture({ step = 0 } = {}) {
 			const up = { x: cx + s * 0.45, y: cy - s * 0.32 };
 			const dn = { x: cx + s * 0.45, y: cy + s * 0.32 };
 			ctx.strokeStyle = C.wallMilk;
-			ctx.lineWidth = W * 2;
+			ctx.lineWidth = lineW(W * 2);
 			ctx.lineCap = 'round';
 			ctx.beginPath();
 			ctx.moveTo(cx - s * 0.48, cy);
@@ -609,13 +650,13 @@ export function branchPicture({ step = 0 } = {}) {
 			ctx.lineTo(dn.x, dn.y);
 			ctx.stroke();
 			ctx.strokeStyle = C.bloodScarlet;
-			ctx.lineWidth = W * 2 - lw * 3;
+			ctx.lineWidth = lineW(W * 2 - lw * 3);
 			ctx.stroke();
 			const mark = (shape, x, y) => {
 				const r = s * 0.035;
 				ctx.fillStyle = COLORS.cyan;
 				ctx.strokeStyle = COLORS.ink;
-				ctx.lineWidth = lw * 0.6;
+				ctx.lineWidth = lineW(lw * 0.6);
 				ctx.beginPath();
 				if (shape === 'circle') ctx.arc(x, y, r, 0, Math.PI * 2);
 				else if (shape === 'square') ctx.rect(x - r, y - r, 2 * r, 2 * r);
@@ -634,7 +675,7 @@ export function branchPicture({ step = 0 } = {}) {
 			// Tracer.
 			if (step > 0) {
 				ctx.strokeStyle = C.ldl;
-				ctx.lineWidth = lw;
+				ctx.lineWidth = lineW(lw);
 				ctx.beginPath();
 				ctx.moveTo(cx - s * 0.48, cy - W * 0.2);
 				ctx.lineTo(fork.x - s * 0.02, cy - W * 0.25);
@@ -668,6 +709,7 @@ export function bloodKindPicture(kind) {
 	return {
 		key: `kind-${kind}`,
 		draw(ctx, rect, panel) {
+			floors(panel);
 			const { cx, cy, s } = centreOf(rect);
 			const lw = Math.max(2, panel ? panel.degPx(0.12) : 3);
 			if (kind === 'red') {
@@ -683,7 +725,7 @@ export function bloodKindPicture(kind) {
 				}
 				ctx.fill();
 				ctx.strokeStyle = C.wallShade;
-				ctx.lineWidth = lw;
+				ctx.lineWidth = lineW(lw);
 				ctx.stroke();
 			} else {
 				ctx.fillStyle = C.platelet;
@@ -691,7 +733,7 @@ export function bloodKindPicture(kind) {
 				ctx.ellipse(cx, cy, s * 0.2, s * 0.08, 0, 0, Math.PI * 2);
 				ctx.fill();
 				ctx.strokeStyle = C.wallShade;
-				ctx.lineWidth = lw;
+				ctx.lineWidth = lineW(lw);
 				ctx.stroke();
 			}
 		},
@@ -709,6 +751,7 @@ export function clotStagePicture(stage) {
 	return {
 		key: `clot-${stage}`,
 		draw(ctx, rect, panel) {
+			floors(panel);
 			const lw = Math.max(2, panel ? panel.degPx(0.12) : 3);
 			const x0 = rect.x;
 			const w = rect.w;
@@ -748,7 +791,7 @@ export function clotStagePicture(stage) {
 			ctx.closePath();
 			ctx.fill();
 			ctx.strokeStyle = COLORS.ink;
-			ctx.lineWidth = lw;
+			ctx.lineWidth = lineW(lw);
 			ctx.stroke();
 			if (stage < 2) return;
 			// Pale clot: a lumpy mound of platelets on the crack.
@@ -767,7 +810,7 @@ export function clotStagePicture(stage) {
 			ctx.closePath();
 			ctx.fill();
 			ctx.strokeStyle = C.fibrin;
-			ctx.lineWidth = Math.max(1.5, lw * 0.6);
+			ctx.lineWidth = lineW(Math.max(1.5, lw * 0.6));
 			for (let i = 0; i < 9; i++) {
 				ctx.beginPath();
 				ctx.moveTo(kx - w * 0.08 + rnd() * w * 0.18, reach + rnd() * (base - reach) * 0.7);
@@ -778,8 +821,8 @@ export function clotStagePicture(stage) {
 			if (stage >= 4) {
 				// Blocked: the channel beyond the clot holds no flow (no streaks).
 				ctx.strokeStyle = COLORS.cyan;
-				ctx.lineWidth = lw;
-				ctx.setLineDash([lw * 3, lw * 2]);
+				ctx.lineWidth = lineW(lw);
+				ctx.setLineDash(dashes(lw * 3, lw * 2));
 				ctx.beginPath();
 				ctx.moveTo(kx + w * 0.2, top + wallT + lw);
 				ctx.lineTo(kx + w * 0.2, base - lw);
@@ -801,11 +844,12 @@ export function clockCardPicture(kind) {
 	return {
 		key: `clock-${kind}`,
 		draw(ctx, rect, panel) {
+			floors(panel);
 			const { cx, cy, s } = centreOf(rect);
 			const r = s * 0.36;
 			const lw = Math.max(3, panel ? panel.degPx(0.18) : 4);
 			ctx.strokeStyle = COLORS.text;
-			ctx.lineWidth = lw;
+			ctx.lineWidth = lineW(lw);
 			ctx.beginPath();
 			ctx.arc(cx, cy, r, 0, Math.PI * 2);
 			ctx.stroke();
@@ -824,7 +868,7 @@ export function clockCardPicture(kind) {
 				ctx.closePath();
 				ctx.clip();
 				ctx.strokeStyle = COLORS.dim;
-				ctx.lineWidth = lw * 0.5;
+				ctx.lineWidth = lineW(lw * 0.5);
 				for (let d = -r; d < r; d += lw * 1.6) {
 					ctx.beginPath();
 					ctx.moveTo(cx + d - r, cy - r);
@@ -842,7 +886,7 @@ export function clockCardPicture(kind) {
 			else if (kind === 'gradual') {
 				hatch(top + 0.5, top + Math.PI * 1.5);
 				ctx.strokeStyle = COLORS.cyan;
-				ctx.lineWidth = lw;
+				ctx.lineWidth = lineW(lw);
 				ctx.beginPath();
 				ctx.arc(cx, cy, r * 1.15, top + 0.5, top + Math.PI * 1.5);
 				ctx.stroke();
@@ -857,7 +901,7 @@ export function clockCardPicture(kind) {
 				disc(ctx, cx + r * 0.62, cy - r * 1.37, r * 0.12, COLORS.ink);
 			}
 			ctx.strokeStyle = COLORS.text;
-			ctx.lineWidth = lw;
+			ctx.lineWidth = lineW(lw);
 			ctx.beginPath();
 			ctx.moveTo(cx, cy);
 			ctx.lineTo(cx, cy - r * 0.7);
@@ -888,6 +932,7 @@ export function heartWallPicture({ state, deadShare = 0.45, legend = null }) {
 	return {
 		key: `wall-${state}-${deadShare}-${legend ? legend.map((l) => [].concat(l.label).join('/')).join('|') : ''}`,
 		draw(ctx, rect, panel) {
+			floors(panel);
 			const lw = Math.max(2, panel ? panel.degPx(0.15) : 3);
 			const legendLines = legend ? Math.max(...legend.map((l) => [].concat(l.label).length)) : 0;
 			const legendRows = legend && panel ? legendLayout(ctx, panel, legend, rect.w).rows.length : 1;
@@ -913,7 +958,7 @@ export function heartWallPicture({ state, deadShare = 0.45, legend = null }) {
 				ctx.lineCap = 'butt';
 				if (full) {
 					ctx.strokeStyle = C.bloodScarlet;
-					ctx.lineWidth = lw * 3;
+					ctx.lineWidth = lineW(lw * 3);
 					ctx.beginPath();
 					ctx.moveTo(x0, artY);
 					ctx.lineTo(x1, artY);
@@ -921,7 +966,7 @@ export function heartWallPicture({ state, deadShare = 0.45, legend = null }) {
 					return;
 				}
 				ctx.strokeStyle = C.bloodScarlet;
-				ctx.lineWidth = lw * 0.6;
+				ctx.lineWidth = lineW(lw * 0.6);
 				for (const dy of [-1.2, 1.2]) {
 					ctx.beginPath();
 					ctx.moveTo(x0, artY + dy * lw);
@@ -936,14 +981,14 @@ export function heartWallPicture({ state, deadShare = 0.45, legend = null }) {
 			} else vessel(ax0, ax1, true);
 			// The branch into the marked part (same fill rule).
 			ctx.strokeStyle = C.bloodScarlet;
-			ctx.lineWidth = blocked ? lw * 0.6 : lw * 2;
+			ctx.lineWidth = lineW(blocked ? lw * 0.6 : lw * 2);
 			ctx.beginPath();
 			ctx.moveTo(branchX, artY);
 			ctx.lineTo(branchX, wallTop - lw * 7);
 			ctx.stroke();
 			if (blocked) {
 				ctx.strokeStyle = C.thrombusDark;
-				ctx.lineWidth = lw * 4;
+				ctx.lineWidth = lineW(lw * 4);
 				ctx.beginPath();
 				ctx.moveTo(bx, artY - lw * 2.5);
 				ctx.lineTo(bx, artY + lw * 2.5);
@@ -951,7 +996,7 @@ export function heartWallPicture({ state, deadShare = 0.45, legend = null }) {
 			}
 			// The bracket that marks ONE part of the wall.
 			ctx.strokeStyle = COLORS.text;
-			ctx.lineWidth = lw;
+			ctx.lineWidth = lineW(lw);
 			ctx.beginPath();
 			ctx.moveTo(partL, wallTop - lw * 3);
 			ctx.lineTo(partL, wallTop - lw * 6);
@@ -968,14 +1013,14 @@ export function heartWallPicture({ state, deadShare = 0.45, legend = null }) {
 			} else if (state === 'saved' || state === 'scar') {
 				fill(state === 'scar' ? 'stipple' : 'cross', wallBot - partH * deadShare, wallBot);
 				ctx.save();
-				ctx.setLineDash([lw * 3, lw * 2]);
+				ctx.setLineDash(dashes(lw * 3, lw * 2));
 				ctx.strokeStyle = COLORS.text;
-				ctx.lineWidth = lw;
+				ctx.lineWidth = lineW(lw);
 				ctx.strokeRect(partL, wallTop, partR - partL, partH * (1 - deadShare));
 				ctx.restore();
 			}
 			ctx.strokeStyle = COLORS.ink;
-			ctx.lineWidth = lw * 0.7;
+			ctx.lineWidth = lineW(lw * 0.7);
 			ctx.strokeRect(partL, wallTop, partR - partL, partH);
 			if (legend && panel) {
 				const body = panel.font('BODY');
@@ -997,9 +1042,9 @@ export function heartWallPicture({ state, deadShare = 0.45, legend = null }) {
 						ctx.fillRect(x, sy, sw, sw);
 						if (l.pattern === 'saved') {
 							ctx.save();
-							ctx.setLineDash([lw * 2, lw * 1.5]);
+							ctx.setLineDash(dashes(lw * 2, lw * 1.5));
 							ctx.strokeStyle = COLORS.text;
-							ctx.lineWidth = lw;
+							ctx.lineWidth = lineW(lw);
 							ctx.strokeRect(x, sy, sw, sw);
 							ctx.restore();
 						} else paintPattern(ctx, l.pattern, x, sy, sw, sw, lw);
@@ -1048,7 +1093,7 @@ function paintPattern(ctx, pattern, x, y, w, h, lw) {
 	ctx.fillStyle = pattern === 'single' ? C.muscleDusk : pattern === 'cross' ? C.muscleDead : C.scar;
 	ctx.fillRect(x, y, w, h);
 	ctx.strokeStyle = COLORS.text;
-	ctx.lineWidth = lw * 0.6;
+	ctx.lineWidth = lineW(lw * 0.6);
 	const step = lw * 3;
 	if (pattern === 'single' || pattern === 'cross') {
 		for (let d = -h; d < w + h; d += step) {
@@ -1084,11 +1129,12 @@ export function bodyEntryPicture(place) {
 	return {
 		key: `entry-${place}`,
 		draw(ctx, rect, panel) {
+			floors(panel);
 			const s = rect.h;
 			const bx = rect.x + rect.w / 2;
 			const top = rect.y + s * 0.05;
 			const lw = Math.max(3, panel ? panel.degPx(0.15) : 3);
-			ctx.lineWidth = lw;
+			ctx.lineWidth = lineW(lw);
 			ctx.strokeStyle = COLORS.dim;
 			ctx.beginPath();
 			ctx.arc(bx, top + s * 0.1, s * 0.08, 0, Math.PI * 2);
@@ -1113,7 +1159,7 @@ export function bodyEntryPicture(place) {
 			ctx.stroke();
 			const at = { chest: [bx, top + s * 0.33], neck: [bx, top + s * 0.2], wrist: [bx + s * 0.255, top + s * 0.56] }[place];
 			ctx.strokeStyle = COLORS.cyan;
-			ctx.lineWidth = lw * 1.3;
+			ctx.lineWidth = lineW(lw * 1.3);
 			ctx.beginPath();
 			ctx.arc(at[0], at[1], s * 0.055, 0, Math.PI * 2);
 			ctx.stroke();
@@ -1130,6 +1176,7 @@ export function stentCutPicture() {
 	return {
 		key: 'stent-cut',
 		draw(ctx, rect, panel) {
+			floors(panel);
 			const { cx, cy, s } = centreOf(rect);
 			const lw = Math.max(2, panel ? panel.degPx(0.12) : 3);
 			const R = s * 0.44;
@@ -1158,7 +1205,7 @@ export function stentCutPicture() {
 				ctx.fillStyle = C.steel;
 				ctx.fillRect(cx + Math.cos(a) * R * 0.6 - q / 2, cy + Math.sin(a) * R * 0.6 - q / 2, q, q);
 				ctx.strokeStyle = COLORS.ink;
-				ctx.lineWidth = lw * 0.5;
+				ctx.lineWidth = lineW(lw * 0.5);
 				ctx.strokeRect(cx + Math.cos(a) * R * 0.6 - q / 2, cy + Math.sin(a) * R * 0.6 - q / 2, q, q);
 			}
 		},
@@ -1174,11 +1221,12 @@ export function otherPlacesPicture() {
 	return {
 		key: 'other-places',
 		draw(ctx, rect, panel) {
+			floors(panel);
 			const { cx, cy, s } = centreOf(rect);
 			const lw = Math.max(3, panel ? panel.degPx(0.2) : 4);
 			ctx.strokeStyle = C.bloodScarlet;
 			ctx.lineCap = 'round';
-			ctx.lineWidth = lw * 2;
+			ctx.lineWidth = lineW(lw * 2);
 			const seg = (pts) => {
 				ctx.beginPath();
 				pts.forEach(([x, y], i) => (i ? ctx.lineTo(cx + x * s, cy + y * s) : ctx.moveTo(cx + x * s, cy + y * s)));
@@ -1192,7 +1240,7 @@ export function otherPlacesPicture() {
 			const tx = cx - 0.045 * s;
 			const ty = cy - 0.12 * s;
 			ctx.strokeStyle = C.steel;
-			ctx.lineWidth = lw * 0.6;
+			ctx.lineWidth = lineW(lw * 0.6);
 			ctx.strokeRect(tx - lw * 2, ty - lw * 3, lw * 4, lw * 6);
 			ctx.beginPath();
 			ctx.moveTo(tx - lw * 2, ty - lw * 3);
@@ -1204,7 +1252,7 @@ export function otherPlacesPicture() {
 			for (const [x, y] of [[-0.36, 0.05], [0.28, 0.2], [0.38, -0.2]]) {
 				disc(ctx, cx + x * s, cy + y * s, lw * 1.2, C.lipid);
 				ctx.strokeStyle = COLORS.cyan;
-				ctx.lineWidth = lw * 0.7;
+				ctx.lineWidth = lineW(lw * 0.7);
 				ctx.beginPath();
 				ctx.arc(cx + x * s, cy + y * s, lw * 2.6, 0, Math.PI * 2);
 				ctx.stroke();
@@ -1218,7 +1266,8 @@ export function otherPlacesPicture() {
 export function strutInsetPicture({ pxPerUm, strutUm = 75, footPx = 0 }) {
 	return {
 		key: `strut-${pxPerUm.toFixed(3)}-${strutUm}-${Math.round(footPx)}`,
-		draw(ctx, rect) {
+		draw(ctx, rect, panel) {
+			floors(panel);
 			const k = pxPerUm;
 			const h = rect.h - footPx;
 			const wallY = rect.y + h * 0.72;
@@ -1255,7 +1304,8 @@ export function storyCardPicture(n) {
 	if (n === 1)
 		return {
 			key: 'story-1',
-			draw(ctx, rect) {
+			draw(ctx, rect, panel) {
+			floors(panel);
 				const { cy } = centreOf(rect);
 				ctx.fillStyle = C.bloodHaze;
 				ctx.fillRect(rect.x, rect.y, rect.w, cy - rect.y);
@@ -1281,6 +1331,7 @@ export function logPicture({ labels, summary, codeLine }) {
 	return {
 		key: `log-${summary.saved}-${summary.predicted}-${summary.asked}-${summary.identified.join(',')}-${codeLine}`,
 		draw(ctx, rect, panel) {
+			floors(panel);
 			const D = panel.degPx(1);
 			const body = panel.font('BODY');
 			const big = panel.font('BIG');
@@ -1298,7 +1349,7 @@ export function logPicture({ labels, summary, codeLine }) {
 				lab.forEach((l, j) => ctx.fillText(l, rect.x + D * 0.5, y + rowH / 2 + (j - (lab.length - 1) / 2) * body.pitch));
 				const x0 = rect.x + labelW;
 				const my = y + rowH / 2;
-				ctx.lineWidth = lw;
+				ctx.lineWidth = lineW(lw);
 				ctx.strokeStyle = COLORS.text;
 				if (i === 0)
 					for (let k = 0; k < 4; k++) {
@@ -1331,7 +1382,7 @@ export function logPicture({ labels, summary, codeLine }) {
 						if (summary.identified.includes(kind)) bloodKindPicture(kind).draw(ctx, r, panel);
 						else {
 							ctx.save();
-							ctx.setLineDash([lw * 2, lw * 1.5]);
+							ctx.setLineDash(dashes(lw * 2, lw * 1.5));
 							ctx.strokeStyle = COLORS.dim;
 							ctx.beginPath();
 							ctx.arc(x + mark, my, mark * 0.7, 0, Math.PI * 2);

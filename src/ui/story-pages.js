@@ -109,7 +109,9 @@ export function cardPage(lineIds, cards, buttons) {
 		kind: 'cards',
 		content: {
 			lines: lineIds.flatMap((id) => lines(id)),
-			cards: cards.map((k) => ({ id: k.id, label: lines(k.row), picture: k.picture, state: k.state, badge: k.badge })),
+			// `oneLine`: the row's words on one label line, in a card made as
+			// wide as the line needs (QA m-5; the words are SCRIPT's).
+			cards: cards.map((k) => ({ id: k.id, label: k.oneLine ? [lines(k.row).join(' ')] : lines(k.row), picture: k.picture, state: k.state, badge: k.badge })),
 			buttons,
 		},
 	};
@@ -241,7 +243,7 @@ export function ageCaption(lapse) {
 }
 
 export const RISK_CARDS = Object.freeze([
-	{ id: 'risk-1', row: 'S2-07.card.1', kind: 'tobacco' },
+	{ id: 'risk-1', row: 'S2-07.card.1', kind: 'tobacco', oneLine: true },
 	{ id: 'risk-2', row: 'S2-07.card.2', kind: 'salt' },
 	{ id: 'risk-3', row: 'S2-07.card.3', kind: 'exercise' },
 	{ id: 'risk-4', row: 'S2-07.card.4', kind: 'heredity', locked: true },

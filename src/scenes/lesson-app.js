@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 
 import { STRINGS, fill, groupDigits } from '../lesson/strings.js';
-import { isDemo, previewFromLocation, routeFromLocation } from '../lesson/route.js';
+import { isDemo, pauseLengthFromLocation, pauseWaitSeconds, previewFromLocation, routeFromLocation } from '../lesson/route.js';
 import { createEngine } from '../lesson/engine.js';
 import { createLog } from '../lesson/log.js';
 import { createP0Outlines } from './p0-outline.js';
@@ -94,7 +94,9 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 	}
 
 	let engineRef = null;
-	const env = { stage, world0, world1, p0Outlines, log, scene, camera, cockpit, interactions, route, divert: (id) => engineRef && engineRef.divert(id) };
+	// The calm pauses' length is a link preset (SCENES F.2 `pause=`; QA m-7).
+	const pauseSeconds = pauseWaitSeconds(pauseLengthFromLocation());
+	const env = { stage, world0, world1, p0Outlines, log, scene, camera, cockpit, interactions, route, pauseSeconds, divert: (id) => engineRef && engineRef.divert(id) };
 	const scene0 = createScene0(env);
 	const scene1 = createScene1(env);
 	scene0.boot();

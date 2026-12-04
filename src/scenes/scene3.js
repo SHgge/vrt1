@@ -54,10 +54,11 @@ import {
 	recapPage,
 } from '../ui/story-pages.js';
 import { STRINGS, fill, lines } from '../lesson/strings.js';
-import { charsOf, hinter, withStubs } from './pages.js';
+import { charsOf, hinter, runOnClock, withStubs } from './pages.js';
 import { isDemo, scene3PresetFromLocation } from '../lesson/route.js';
 import { playCue, setBed, setHeart } from '../audio/engine.js';
-import { replayFactor, replayNote, slowNote, stripContent } from './strip-values.js';
+import { replayNote, slowNote, stripContent } from './strip-values.js';
+import { createRunClock } from '../core/run-clock.js';
 import { emergencyValues } from '../lesson/emergency.js';
 
 const MAG = 20000;
@@ -90,6 +91,12 @@ const QUIET_DEMO_S = 3;
  *                               off, under ONE world fade; Promise
  *   Nlabel()                    sim/bio thinning N (~520)
  *   KF()                        bio: the fibrin enlargement drawn (P-7)
+ *   clockKey()                  sim: the clock label in force (S1 G.6:
+ *                               slowMotion | slowMotionWaitsCut |
+ *                               modelAnimation | replay); onClockKey(fn)
+ *                               when it changes
+ *   replayR()                   sim: the replay factor of its stretches
+ *                               (F-154, REPLAY; the label's one source)
  */
 const WORLD3_HOOKS = {
 	show: undefined,
@@ -102,6 +109,8 @@ const WORLD3_HOOKS = {
 	replayAudio: () => false,
 	Nlabel: () => 520,
 	KF: () => 10,
+	clockKey: () => 'slowMotion',
+	replayR: () => 47,
 };
 
 /**
@@ -129,38 +138,49 @@ export function createScene3(env) {
 	const mapSlot = withStubs(dev.mapSlot, 'mapSlot', { show: undefined, setClot: undefined });
 	const demo = isDemo(route);
 	const K = env.K || 5000;
-	// TODO(core/sim): REPLAY_STAGE_SECONDS (core time-dials) and the
-	// laboratory minutes of each stage (sim clot.js REPLAY); S1 F.3 values
-	// until Wave 3B passes them. R = 47 (F-154), never typed into a string.
-	const R = replayFactor(
-		env.replayStages || [
-			{ fromMin: 0, toMin: 1, seconds: 1.3 },
-			{ fromMin: 1, toMin: 3, seconds: 2.6 },
-			{ fromMin: 3, toMin: 7.6, seconds: 5.9 },
-			{ fromMin: 7.6, toMin: 17, seconds: 12.0 },
-		],
-	).R;
+	// The replay factor from the sim's own stretches (F-154; QA m-9: one
+	// source, never typed): the strip's value and the note of the switch.
+	const R = W.replayR();
 
+	/** S3-05's quiet when src/audio does not time it (sound off). */
+	const quietRun = createRunClock({ seconds: QUIET_S, name: 'S3-05-quiet' });
 	/** 'play' | 'diagram' | 'skip' (UI-93); preset first, then S3-01. */
 	let version = 'play';
 	let p3 = null;
 	let p3b = null;
 	let waited = false;
 
-	// Label strip: one clock at a time (F-154); notes take turns per page
-	// change, never on a timer (UI-48; bio preflight P-6).
-	let time = 'slow';
+	// Label strip: one clock at a time (F-154), and that clock is the
+	// sim's (QA m-21, D-014 default: the strip follows the sim's clock key
+	// everywhere): its time value is read from `W.clockKey()` whenever the
+	// strip is drawn, and the world calls back when the key changes; the
+	// muscle clock of S3-06 while its dial is shown. Notes take turns per
+	// page change, never on a timer (UI-48; bio preflight P-6).
+	let clockShown = false;
 	let turns = [''];
 	let turn = 0;
 	let fresh = true;
-	function strip(t = time, notes = turns) {
-		time = t;
+	function timeNow() {
+		if (clockShown) return 'sped';
+		const key = W.clockKey();
+		if (key === 'modelAnimation') return 'model';
+		if (key === 'replay') return 'replay';
+		if (key === 'slowMotion' || key === 'slowMotionWaitsCut') return 'slow';
+		// 'still' (the sim's still exhibit, bio fix-1 review item 6) and any
+		// key without a rate: «Зогссон» (STRIP.fld.time.1).
+		return 'stopped';
+	}
+	function showClock(on) {
+		clockShown = !!on;
+		clock.show(on);
+	}
+	function strip(notes = turns) {
 		if (notes !== turns) {
 			turns = notes;
 			turn = 0;
 			fresh = true;
 		}
-		stage.setStrip(stripContent({ mag: MAG, time, K, N: W.Nlabel(), R, note: turns[turn % turns.length] }));
+		stage.setStrip(stripContent({ mag: MAG, time: timeNow(), K, N: W.Nlabel(), R, note: turns[turn % turns.length] }));
 	}
 	function nextTurn() {
 		// The first note of a new list is shown first (P-6).
@@ -187,7 +207,7 @@ export function createScene3(env) {
 		W.closeChannel();
 		await monitor.setFlowStory(0, 0);
 		session.setCalmOffer({ monitorLines: true });
-		strip('replay', blockedNotes());
+		strip(blockedNotes());
 	}
 
 	function show(ctx, page, { type = 'press', hint = {} } = {}) {
@@ -268,7 +288,7 @@ export function createScene3(env) {
 			private: true,
 			offered: playing,
 			async run(ctx) {
-				strip('slow', [NOTE('NOTE.note.25')]);
+				strip([NOTE('NOTE.note.25')]);
 				show(ctx, p3Page(), { type: 'predict', hint: { line: STRINGS['PRED.h1.1'], button: 'p3-1' } });
 				const e = await ctx.wait((x) => x.type === 'press' && /^p3-/.test(x.id));
 				p3 = lines(P3_CARDS.find((c) => c.id === e.id).row).join(' ');
@@ -302,14 +322,14 @@ export function createScene3(env) {
 				// RC-15: 2 s cue (cap outlined, soft tone), then the tear, side-on.
 				W.cueCap();
 				playCue('SND-S3-CUE');
-				strip('model', [NOTE('NOTE.note.19')]);
+				strip([NOTE('NOTE.note.19')]);
 				show(ctx, cap('S3-03.cap.2', { wallWork: WALL_WORK }), { type: 'watch' });
 				await ctx.wait((x) => x.type === 'tear-end');
 				playCue('SND-S3-CRACK');
 				// The capture: slow motion, waiting cut out (F-154 clock 1). P-5
 				// (a): the catching protein drawn in the world (tethers), so
 				// NOTE.note.20 takes turns with NOTE.note.13.
-				strip('slow', [slowNote(K), NOTE('NOTE.note.13'), NOTE('NOTE.note.20')]);
+				strip([slowNote(K), NOTE('NOTE.note.13'), NOTE('NOTE.note.20')]);
 				W.scanTarget('platelet-active');
 				show(ctx, cap('S3-03.cap.3', { wallWork: WALL_WORK }), { type: 'find', hint: { line: STRINGS['S3-03.cap.3'], plate } });
 				await ctx.wait((x) => x.type === 'scan' && x.kind === 'platelet-active');
@@ -317,7 +337,7 @@ export function createScene3(env) {
 				playCue('SND-S3-PLATELET');
 				plate.setCell('platelet-active');
 				// The replay switches BEFORE the shape changes (F-154).
-				strip('replay', [replayNote(R), NOTE('NOTE.note.20'), NOTE('NOTE.note.21')]);
+				strip([replayNote(R), NOTE('NOTE.note.20'), NOTE('NOTE.note.21')]);
 				replay.runTail(2.6);
 				await through(ctx, cap('S3-03.fbr.1', { wallWork: WALL_WORK }));
 				// Routes without S3-04: the tail plays stage 2 while the page
@@ -331,7 +351,7 @@ export function createScene3(env) {
 							// The tail played stage 2: the pointer stands at its mark.
 							replay.set(2);
 							plate.setCell('net');
-							strip('replay', [fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.7'), NOTE('NOTE.note.21'), NOTE('NOTE.note.20')]);
+							strip([fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.7'), NOTE('NOTE.note.21'), NOTE('NOTE.note.20')]);
 						});
 				await through(ctx, full('S3-03.fbr.2', [BUTTONS.NEXT], { values: { P3: p3 || STRINGS['PRED.fbr.2'] } }));
 				if (tail) await tail;
@@ -345,8 +365,8 @@ export function createScene3(env) {
 				plate.setCell(routeHasS304() ? 'platelet-active' : 'net');
 				// QA m-18: the strip shows the replay clock the skip has set,
 				// with the notes of the played path's end of this step.
-				if (routeHasS304()) strip('replay', [replayNote(R), NOTE('NOTE.note.20'), NOTE('NOTE.note.21')]);
-				else strip('replay', [fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.7'), NOTE('NOTE.note.21'), NOTE('NOTE.note.20')]);
+				if (routeHasS304()) strip([replayNote(R), NOTE('NOTE.note.20'), NOTE('NOTE.note.21')]);
+				else strip([fill('NOTE.note.6', { KF: W.KF() })[0], NOTE('NOTE.note.7'), NOTE('NOTE.note.21'), NOTE('NOTE.note.20')]);
 				await through(ctx, full('S3-03.fbr.2', [BUTTONS.NEXT], { values: { P3: p3 || STRINGS['PRED.fbr.2'] } }));
 			},
 		},
@@ -360,7 +380,7 @@ export function createScene3(env) {
 				replay.setLimit(2);
 				show(ctx, cap2('S3-04.cap.1', 'S3-04.cap.2', { wallWork: WALL_WORK }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
 				await ctx.wait((x) => x.type === 'replaydial' && x.index === 2);
-				strip('replay', netNotes());
+				strip(netNotes());
 				playCue('SND-S3-FIBRIN');
 				ctx.page({ type: 'watch', chars: 0, hints: false });
 				await ctx.wait((x) => x.type === 'replay-end' && x.index === 2);
@@ -376,7 +396,7 @@ export function createScene3(env) {
 				await replay.skipTo(2);
 				W.setStage(2);
 				plate.setCell('net');
-				strip('replay', netNotes());
+				strip(netNotes());
 				await through(ctx, cap('S3-04.fbr.1', { wallWork: WALL_WORK }));
 			},
 		},
@@ -396,7 +416,7 @@ export function createScene3(env) {
 				await ctx.wait((x) => x.type === 'replaydial' && x.index === 3);
 				plate.show(false);
 				W.closeChannel();
-				strip('replay', netNotes());
+				strip(netNotes());
 				// The red stage, 12 s: read while it plays; "next" dimmed.
 				const c2 = cap('S3-05.cap.2', { wallWork: WALL_WORK });
 				stage.show('caption', { ...c2.content, button: { ...c2.content.button, dimmed: true } });
@@ -408,13 +428,21 @@ export function createScene3(env) {
 				// From the blockage to the end of S4-06 every calm panel says
 				// the monitor is paused and the heart goes on (CALM.pan.3).
 				session.setCalmOffer({ monitorLines: true });
-				strip('replay', blockedNotes());
+				strip(blockedNotes());
 				// The quiet: "next" lights when src/audio's quiet has passed
 				// (`nextLive`, which also holds the full quiet again after a
 				// calm state); the lesson's clock is the fallback (sound off).
+				// The fallback is a run clock (QA m-8, J.11 ruling 1): a calm
+				// state holds the full quiet again.
 				const quiet = demo ? QUIET_DEMO_S : QUIET_S;
-				if (W.replayAudio()) await Promise.race([ctx.wait((x) => x.type === 'quiet-end'), ctx.sleep(quiet + 2)]);
-				else await ctx.sleep(quiet);
+				if (W.replayAudio()) {
+					const heard = ctx.wait((x) => x.type === 'quiet-end');
+					heard.catch(() => {});
+					const timed = runOnClock(ctx, stage, quietRun, quiet + 2);
+					timed.catch(() => {});
+					await Promise.race([heard, timed]);
+					quietRun.cancel();
+				} else await runOnClock(ctx, stage, quietRun, quiet);
 				await through(ctx, c2);
 				if (demo) return;
 				await through(ctx, cap('S3-05.cap.3', { wallWork: WALL_WORK }));
@@ -448,9 +476,9 @@ export function createScene3(env) {
 					playCue('SND-PRED-COMMIT');
 					await through(ctx, p3bPage(e.id, [BUTTONS.NEXT]));
 					// The muscle clock: turned by hand, no factor (F-154 clock 3).
-					strip('sped', [NOTE('NOTE.note.11')]);
 					clock.set(0);
-					clock.show(true);
+					showClock(true);
+					strip([NOTE('NOTE.note.11')]);
 					wallSlot.setMark(0);
 					wallSlot.show(true);
 					// Before the first press the instruction is the hint row
@@ -466,13 +494,15 @@ export function createScene3(env) {
 						if (m < 3) show(ctx, cap(`S3-06.cap.${m}`), { hint: clockHint });
 						else await through(ctx, cap('S3-06.cap.3'));
 					}
-					clock.show(false);
+					showClock(false);
+					// The sim's clock again (the replay, QA label-strip S3-06).
+					strip();
 					await through(ctx, full('S3-06.fbr.1', [BUTTONS.NEXT], { values: { P3b: p3b } }));
 				}
 				await theCall(ctx);
 			},
 			async skip(ctx) {
-				clock.show(false);
+				showClock(false);
 				mapSlot.show(false);
 				wallSlot.setMark(3);
 				wallSlot.show(true);
@@ -522,7 +552,7 @@ export function createScene3(env) {
 			async run(ctx) {
 				show(ctx, cap('S3-08.cap.1'), { hint: { plate: replay } });
 				await ctx.wait((x) => x.type === 'replaydial' && x.index === 4);
-				strip('model', [NOTE('S3-08.note.1')]);
+				strip([NOTE('S3-08.note.1')]);
 				await through(ctx, cap('S3-08.cap.1'));
 			},
 		},
@@ -564,10 +594,11 @@ export function createScene3(env) {
 	}
 
 	function reset() {
+		quietRun.cancel();
 		replay.set(0);
 		replay.show(false);
 		clock.set(0);
-		clock.show(false);
+		showClock(false);
 		plate.show(false);
 		wallSlot.show(false);
 		// The section map in the read-out slot from the scene's start
@@ -597,6 +628,7 @@ export function createScene3(env) {
 	});
 	let active = false;
 	if (env.world3 && env.world3.onNlabel) env.world3.onNlabel(() => active && strip());
+	if (env.world3 && env.world3.onClockKey) env.world3.onClockKey(() => active && strip());
 
 	return {
 		id: 3,
@@ -606,13 +638,13 @@ export function createScene3(env) {
 			active = true;
 			W.show(true);
 			reset();
-			strip('slow', [slowNote(K)]);
+			strip([slowNote(K)]);
 		},
 		async exit() {
 			active = false;
 			session.setCalmOffer({ diagram: false });
 			replay.show(false);
-			clock.show(false);
+			showClock(false);
 			mapSlot.show(false);
 			wallSlot.show(false);
 			plate.show(false);

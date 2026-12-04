@@ -27,6 +27,7 @@ import {
 	ZONES,
 	baseHandle,
 	drawButtonRow,
+	drawDimmedBox,
 	fitRecord,
 	hintMark,
 	makePanel,
@@ -37,6 +38,32 @@ const ROW_DEG = 4.0;
 const ROW_GAP = 1.0;
 const CARD_GAP = 1.0;
 const CHOSEN_MARK_DEG = 1.5;
+const BUTTON_MIN_DEG = 8;
+
+/** Card widths in px: equal shares of `total`, except that a card whose
+ *  widest label line needs more (90 % of its label block, which is the
+ *  card less 1 degree) gets what it needs and the rest is shared. */
+function cardWidths(ctx, cards, body, total, D) {
+	const n = Math.max(1, cards.length);
+	const need = cards.map((k) => Math.max(0, ...(k.label || []).map((l) => measureLine(ctx, l, body))) / 0.9 + D);
+	const w = new Array(cards.length).fill(total / n);
+	let fixed = 0;
+	let free = cards.length;
+	for (let pass = 0; pass < cards.length; pass++) {
+		const share = (total - fixed) / Math.max(1, free);
+		let changed = false;
+		cards.forEach((_k, i) => {
+			if (w[i] < 0 || need[i] <= share) return;
+			w[i] = -need[i];
+			fixed += need[i];
+			free--;
+			changed = true;
+		});
+		if (!changed) break;
+	}
+	const share = (total - fixed) / Math.max(1, free);
+	return w.map((x) => (x < 0 ? -x : share));
+}
 
 /** Drawn "chosen" mark (UI-80: a filled square, shape not colour). */
 function chosenMark(ctx, x, y, s) {
@@ -44,17 +71,9 @@ function chosenMark(ctx, x, y, s) {
 	ctx.fillRect(x, y, s, s);
 }
 
-/** A dimmed target: dashed thin outline, label at reduced contrast (UI-80). */
-function dimmedBox(p, x, y, w, h) {
-	const ctx = p.ctx;
-	ctx.save();
-	ctx.setLineDash([p.degPx(0.55), p.degPx(0.55)]);
-	ctx.strokeStyle = COLORS.dim;
-	ctx.lineWidth = Math.max(2, p.degPx(0.15));
-	roundRectPath(ctx, x, y, w, h, Math.min(12, h / 6));
-	ctx.stroke();
-	ctx.restore();
-}
+/** A dimmed target: dashed thin outline, label at reduced contrast (UI-80;
+ *  one drawing with the caption button's, src/ui/layouts.js). */
+const dimmedBox = drawDimmedBox;
 
 /** 'locked': a solid thin outline in the dim colour, not a target. */
 function lockedBox(p, x, y, w, h) {
@@ -146,10 +165,10 @@ function drawGapLine(p, c, line, x, baseline, font) {
  *  (C.2a "Question": they never add a line). Returns the next top.
  *  `maxLines` 3 only in the card layout, where the lines above the cards
  *  and the label lines are at most 5 together (C.2a budget 5; S5-03.fbr.1). */
-function drawLinesOrHint(p, c, fit, top, maxLines = 2) {
+function drawLinesOrHint(p, c, fit, top, maxLines = 2, width = 0) {
 	const D = p.degPx(1);
 	const body = p.font('BODY');
-	const full = p.canvasW - 2 * D * MARGIN;
+	const full = width || p.canvasW - 2 * D * MARGIN;
 	const blockL = D * MARGIN;
 	const pitch = D * PITCH;
 	if (c.hint) {
@@ -244,7 +263,14 @@ export function createQuestionPanel({
  *       badge?: string (digits only: the order of S5-01, drawn in a disc at
  *         the top left of the card),
  *       picture?: { key: string, draw(ctx, rect) } }] (2-4),
- *     buttons?: [{ id, label, side? }] }
+ *     buttons?: [{ id, label, side? }] (a row at the bottom),
+ *     button?: { id, label } (ONE button beside the lines above the cards,
+ *       top right, like a caption's: no button row, so the card height of
+ *       the no-button budget; the lines are measured against the block
+ *       beside it; QA m-5) }
+ * Card widths: equal, except that a card whose label line needs more is
+ * made as wide as the line needs (within 90 % of its label block) and the
+ * others share the rest (QA m-5: a one-line label instead of two).
  * States (UI-80: shape, never colour alone): 'chosen' a filled square;
  * 'dimmed' a dashed outline, not a target; 'locked' a solid thin outline,
  * not a target (S2-07: the heredity card cannot be switched; its picture
@@ -265,7 +291,23 @@ export function createCardPanel({
 		const D = p.degPx(1);
 		const ctx = p.ctx;
 		p.drawBackground();
-		let top = drawLinesOrHint(p, c, fit, D * MARGIN, 3);
+		const side = c.button || null;
+		const sideW = side ? Math.max(D * BUTTON_MIN_DEG, measureLine(ctx, side.label, p.font('TITLE')) + 2 * D) : 0;
+		const linesW = p.canvasW - 2 * D * MARGIN - (side ? sideW + D : 0);
+		let top = drawLinesOrHint(p, c, fit, D * MARGIN, 3, linesW);
+		// The cards start below the side button (two line pitches high).
+		if (side) top = Math.max(top, D * (MARGIN + 2 * PITCH));
+		if (side)
+			p.drawButton({
+				id: side.id,
+				label: side.label,
+				x: p.canvasW - D * MARGIN - sideW,
+				y: D * MARGIN,
+				w: sideW,
+				h: D * 2 * PITCH,
+				font: p.font('TITLE').css,
+				onClick: (controller) => onPress && onPress(side.id, controller),
+			});
 		testRect = null;
 		if (c.testLine) {
 			const small = p.font('SMALL');
@@ -286,15 +328,18 @@ export function createCardPanel({
 		const body = p.font('BODY');
 		const pitch = D * PITCH;
 		const blockW = p.canvasW - 2 * D * MARGIN;
-		const cw = (blockW - (n - 1) * D * CARD_GAP) / Math.max(1, n);
+		const widths = cardWidths(ctx, cards, body, blockW - (n - 1) * D * CARD_GAP, D);
 		const labelLines = Math.max(1, ...cards.map((k) => (k.label || []).length));
 		// The picture takes what is left of the 21.7 degrees (2 lines, 2
 		// label lines and a button row leave about 4 degrees; never under 3).
 		const room = p.canvasH - top - D * (0.5 + 0.3 + 0.4) - labelLines * pitch - (hasButtons ? D * (0.75 + 4.5) : 0) - D * MARGIN;
 		const picH = Math.max(D * 3, Math.min(D * (hasButtons ? 5.5 : 6), room));
 		const ch = D * 0.5 + picH + D * 0.3 + labelLines * pitch + D * 0.4;
+		let cx = D * MARGIN;
 		cards.forEach((k, i) => {
-			const x = D * MARGIN + i * (cw + D * CARD_GAP);
+			const cw = widths[i];
+			const x = cx;
+			cx += cw + D * CARD_GAP;
 			if (k.state === 'dimmed') dimmedBox(p, x, top, cw, ch);
 			else if (k.state === 'locked') lockedBox(p, x, top, cw, ch);
 			else
