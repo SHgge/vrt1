@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 15:07 +0800 | HEAD at update: 19d308e (+ this commit) | Branch: dev
+Updated: 2026-12-04 16:30 +0800 | HEAD at update: 1fd137b (+ this commit) | Branch: dev
 
 ## Now
 
@@ -11,9 +11,11 @@ Wave 3A DONE (all APIs: docs/agent/tasks/T-006-api-notes.md); 3B Scenes 2-3 prev
 (blockers fixed 34bbe53 / 7c5c630). T-005 in review (device checks). Closed: T-003, T-004.
 Preview open items: Scene 3 caption covers the clot (UI-17), 52 programs vs 40, calm pause 1 not a calm mode, P-4 tap
 button, nextLive / replay restart, S5-01.fbw.1 text-fits.
-RUNNING (Wave 3C, all Opus; if one died, relaunch with the same brief + CONTINUE):
-- qa-verifier: capture set of Scenes 2-5 (evidence/T-006/pages), audits on every preview route, perf per Scene 2-4
-  state, code review -> docs/reviews/qa-2026-12-04-T-006-preview.md.
+QA review DONE 5ace60f: FAIL, 8 major / 21 minor (docs/reviews/qa-2026-12-04-T-006-preview.md). D-014 defaults (M-3, M-6).
+RUNNING fix round 1 (all Opus; if one died, relaunch with the brief in T-006 step 3 + CONTINUE):
+- lesson-designer: M-1, M-3, M-5, M-7, M-8 (world2), m-15, m-18, SCENES B.4 re-time -> evidence/T-006/fix1/.
+- hemodynamics-sim-engineer (src/sim only): M-2, M-8 sim side (finish() idempotent), m-9, m-10.
+- cell-lookdev-artist (src/bio only): M-4 fibrin-net still copy for the scan plate; lesson wires world3.js after.
 - biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
 - Teacher text (Mongolian, scene by scene): owner wants only a PDF -> exported to ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf
   (8 pages, checked). The Claude Doc was deleted at the owner's request (15:1x); the PDF is the only copy.
@@ -21,8 +23,7 @@ Then: one fix round by the owners; owner's headset feedback first when it arrive
 
 ## Uncommitted work expected
 
-- Why uncommitted: qa-verifier (still running at 15:07) is writing its capture set (evidence/T-006/pages) and the
-  src/dev audit files (audit-run.js, audit.js, page-capture.js); commit them after its hand-back. st1/st2.txt = agent scratch.
+- Why uncommitted: fix-round-1 agents are editing src/scenes, src/sim, src/bio. st1/st2.txt = scratch, not ours to commit.
 - Snapshots: refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
 ## Next (ordered)
