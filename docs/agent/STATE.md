@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 03:10 +0800 | HEAD at update: 24ae2e8 (+ this commit) | Branch: dev
+Updated: 2026-12-05 03:15 +0800 | HEAD at update: fbd498d (+ this commit) | Branch: dev
 
 ## Now
 
@@ -29,7 +29,7 @@ Then: one fix round by the owners; owner's headset feedback first when it arrive
 
 ## Uncommitted work expected
 
-- Why uncommitted: artist (src/bio), lesson (src/scenes, src/ui), sim (src/sim) editing (checked 03:10).
+- Why uncommitted: artist (src/bio), lesson (src/scenes, src/ui), sim (src/sim) editing (checked 03:15).
   dropped by someone else, left alone. st1/st2.txt = scratch, not ours.
 - Snapshots: refs/wip/20261205-031044 (artist round 3 + round 4 mid-edit), refs/wip/20261204-172800, refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
