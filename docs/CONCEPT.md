@@ -1,6 +1,8 @@
 # Concept: "Inside the Artery — How a Heart Attack Happens" (WebXR biology lesson)
 
-Status: version 2 (2026-12-03), rewritten after the Phase 1 research and content lock; NOT yet approved by the owner (GATE 1).
+Status: version 3 (2026-12-05), Update 01 (decision D-018: the school teacher's lesson, Bat and his grandfather, the model room,
+the cutaway artery model, the two hearts); version 2 (2026-12-03) was approved at GATE 1 (D-012). Update 01 is presented at
+GATE U1. The step-level plan is `docs/lesson/SCENES.md` part U.
 Version 1 (the proposal of the same day) is in git history; every sentence it changed is listed in `docs/content/FACTS.md`,
 section "Concept corrections". Sibling project: `../VRbioMicroscopeDev` (VR BioLab).
 Audience: EBS school biology, grade 8–9; the curriculum objective is grade 9 (Б9.2и; «Биологи IX», 2.4.2) (D-009, Q-list in
@@ -15,9 +17,16 @@ Nothing has been verified on a headset, and no Mongolian line has been read by a
 
 ## 1. One sentence
 
-The student becomes a "nano-medic" inside the left coronary artery of a patient: they see how blood really flows, watch a
-fatty plaque grow in the wall over 37 years in a time-lapse, follow a crack in the plaque becoming a clot that closes the
-artery (the classic heart attack), and then reopen the artery with a catheter, a balloon and a stent.
+The student helps Bat, a grade 9 student, explain to his grandfather (65) how the narrowing of his coronary artery formed:
+in a calm anatomy room they study an artery cut open lengthwise and two beating hearts, then go inside the artery as a
+"nano-medic" to see how blood really flows, watch a fatty plaque grow inside the wall over 50 years, see in a "what if"
+model how a crack in the plaque becomes a clot that closes the artery (the classic heart attack), reopen it with a
+catheter, a balloon and a stent, and finally build the model with the pieces of the class's own paper model.
+
+The story and the order follow the school biology teacher's lesson "Modelling the causes of coronary artery narrowing":
+slide 1's hook (Bat and his grandfather) and her five steps («Алхам 1-5») are the spine of the scenes; where her slides
+simplify the science, the lesson shows the corrected version and the teacher guide explains it respectfully
+(`docs/lesson/TEACHER_GUIDE.md` section 5).
 
 Key link: **the magnification dial**. In grade 7 the students looked at blood cells under a microscope (BioLab). Here a dial
 goes 1× → 10× → 100× → 1,000× → 20,000×, each step a fade to a still picture, and they enter those cells' world.
@@ -42,7 +51,7 @@ Blood flow (the lesson artery is the front branch of the left coronary artery, 3
 - Most of the left artery's flow comes while the heart relaxes (after the second heart sound).
 - At branches and bends there are sheltered spots with slow, changing flow; plaques tend to start there.
 
-Plaque (atherosclerosis), over decades
+Plaque (atherosclerosis), over decades (in the story: from the grandfather's age 15 to 65, F-183)
 1. At sheltered spots the lining is unbroken but works less well. LDL particles are carried through it and get stuck in the
    wall. No wound is needed. Smoking, high blood pressure, diabetes and a high LDL level make this more likely.
 2. The stuck particles change chemically and clump.
@@ -76,26 +85,41 @@ Honest scale and time (always on screen, read from the simulation's own constant
 
 ## 3. The 40-minute lesson
 
-Variant A (one headset per student): 3 minutes introduction (patient story: "Dorj, 52, chest pain at work"), 28 minutes
-headset budget, 9 minutes class discussion and worksheet. The headset part is planned at 25 minutes 20 seconds (design target, not
-measured), with two calm pauses of 60 seconds, a notice at 28 minutes and a hard stop at 30.
+Variant H (hybrid, the default; one headset per student): 0-5 the teacher's slide 1 hook and the question "how does this
+disease form - and can it be prevented?"; 5-30 the headset; 30-40 the teacher's step 5 in the classroom (groups explain
+the model, decide whether it can be prevented, write three prevention rules; homework: advise someone at home). The
+headset part is planned at 25 minutes 20 seconds of design targets (driver-method estimate about 21.5 minutes plus putting
+the headset on; nothing measured with students), with two calm pauses of 60 seconds, a notice at 28 minutes and a hard
+stop at 30. The post-questions move to the next lesson.
 
 | Part | Target | What |
 |---|---|---|
-| Scene 0 | 3 min 45 s | Fit check, controls, the patient and his monitor, the dial descent in four fades |
-| Scene 1 | 4 min 10 s | Blood flow: identify cells, predict and test speed at wall and centre, true density |
-| Pause 1 | 1 min | Calm view |
-| Scene 2 | 5 min 10 s | Plaque from age 15 to 52: where it starts, the clean-up cell, the age dial, two life paths |
-| Scene 3 | 3 min 50 s | From crack to clot: predict what sticks first, the clot, the muscle clock, the call |
+| Scene 0 The model room | 4 min 20 s | Fit check, controls, calm view; the story card; the two hearts at rest and on the stairs; the cutaway and the magnifier; the dial descent from the model in two fades |
+| Scene 1 Blood flow (Алхам 1) | 3 min 35 s | Identify red cells, platelets, white cells; where platelets are; true density |
+| Pause 1 | 1 min | Calm view; the room returns behind the glass |
+| Scene 2 Fifty years (Алхам 2) | 4 min 10 s | Prediction at the model; inside the wall: cholesterol particles, the white cell that stays; the decades on the cutaway (outward growth first, today's large narrowing); the thin cap in the magnifier |
+| Scene 3 "What if the cap cracks" (Алхам 3, 4) | 4 min 45 s | Predict what sticks first; crack, platelets, fibrin, red cells; the muscle clock and the call; the hearts after the blockage; a fragment and a healed crack (offered unless behind) |
 | Pause 2 | 1 min | Calm view |
-| Scene 4 | 4 min 30 s | Guide wire, balloon, stent; flow returns; what the stent does not cure |
-| Scene 5 | 1 min 55 s | Life message, questions, the medic's log, "what we simplified" |
+| Scene 4 Opening the artery | 3 min 50 s | Picture of the coronary arteries, guide wire (offered unless behind), balloon, stent on the cutaway; the hearts "months later": saved muscle and scar; what the stent does not cure |
+| Scene 5 Bat's explanation (Алхам 5) | 2 min 40 s | Back to today; build the model with the classroom kit's pieces; a new case and the life message; Bat's advice; the log with the classroom task |
 
-Variant B (few headsets, stations): a short route of about 10 minutes per student. Jury route: about 7 minutes by a link preset (`route=demo`, 6:53 measured by the scripted driver, D-014); `route=demo5` (without Scene 4, about 6 minutes measured) stays as a route but is no longer promised as a 5-minute form; neither rehearsed.
-Scene 3 can be skipped by the teacher (a student may have lost a relative to a heart attack; the teacher guide says so).
+Double period: the teacher's paper model first (steps 1-4), then the VR in two blocks, then step 5. Few headsets:
+stations - the short route (about 10 minutes; it shows the cutaway and the hearts), the teacher's paper model, a
+prevention desk; step 5 at the start of the next lesson. Jury route: about 7 minutes by a link preset (`route=demo`,
+estimated 7:11 by the driver method with the hearts and the cutaway added; 6:53 measured before Update 01, D-014);
+`route=demo5` (without Scene 4, about 6 minutes) stays a route; neither rehearsed.
+Scene 3 can be skipped by the teacher or seen as a diagram (a student may have lost a relative to a heart attack; many
+live with grandparents; the teacher guide says so). The story people are invented; the scarred heart exists only inside
+the "what if"; Scene 5 returns to the grandfather's heart of today.
 
 ## 4. How it is experienced
 
+- Seated in a small capsule (the cockpit) docked at the table of a calm school anatomy room: soft daylight, the
+  school's logo poster (D-019), a lengthwise cut model of the artery with slowly flowing, enlarged and labelled cells
+  (40×, cells drawn 20 times too large for the model, about 1,000 times slower; a «Бодит цус» button shows real blood at
+  that scale; F-185), a magnifier lens that shows the cell view of any station, and two beating hearts - healthy and the
+  grandfather's - with rest, stairs, blockage and scar states (F-184 to F-189, F-192). The room is where the student
+  returns after each scene; going inside and coming back are world fades.
 - Seated in a cockpit whose frame never moves; the wall beyond it is still as well. No locomotion, no flight, no visible
   zoom: scale and scene changes are fades. No vignette.
 - Slow, sparse cells in front of the still wall; "Calm view" (one press, any time) stops all motion and resumes in place.
@@ -103,7 +127,9 @@ Scene 3 can be skipped by the teacher (a student may have lost a relative to a h
 - Always present: "Back to menu", "Calm view", "Skip step". A step completes only by a deliberate action.
 - Predict, then test, in every scene; a medic's log per student.
 - The teacher has link presets, spoken commands and a long-press teacher page. There is no remote control (no server).
-- Everything is procedural: no downloaded models or sounds. Presenter view on a screen for the class and the jury (Phase 4).
+- Everything is procedural or openly licensed with a licence row (hearts: procedural first, a CC BY body mesh allowed after
+  review, D-022; the school logo is the owner's own, D-019); no unlicensed downloads. Presenter view on a screen for the class
+  and the jury (Phase 4).
 
 ## 5. What may be said to a jury
 
@@ -128,7 +154,7 @@ learning design, Mongolian curriculum terms, runs from a link without installati
 | STATE.md + git + agents survived quota cut-offs | Reused wholesale (it has already survived one cut-off here) |
 | Desktop checks do not prove frame time, comfort or legibility | Device-check queue from the start; the headset reports its numbers to the Mac by itself |
 
-## 7. Decisions for the owner at GATE 1
+## 7. Decisions for the owner at GATE 1 (taken, D-012; for Update 01 see GATE U1 and SCENES part U.11)
 
 1. Approve (or change) the design defaults Q-08 onward in `docs/agent/BACKLOG.md` and decisions D-009, D-010.
 2. Name a biology teacher and a physician to read the Mongolian text and the open questions of GLOSSARY and FACTS.

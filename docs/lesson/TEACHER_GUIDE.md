@@ -1,0 +1,538 @@
+# Teacher guide - "Inside the Artery" VR lesson (Update 01: Bat and his grandfather)
+
+Багшийн гарын авлага - «Судасны дотор» VR хичээл
+
+Owner: lesson-designer. Status: DRAFT (T-007 Wave A round 1, 2026-12-05). Owes: the biomedical-content-expert's review of
+every science sentence (round 2), and the read of the biology teacher whose lesson it follows. Every Mongolian sentence
+here was written by an AI agent; no teacher, physician or native-speaking editor has read it yet.
+
+Sources: the teacher's own presentation (12.pptx, transcribed in `MASTER_PROMPT_UPDATE_01.md` part A); the previous
+teacher text (a Mongolian PDF of 2026-12-04, eight pages, kept outside the repository - this file is its first copy in
+the repository and replaces it); `docs/lesson/SCENES.md` (part U and part B.0 are the binding plan; step ids such as
+`S2-04` refer to it); `docs/content/FACTS.md` (every number below cites its row); `docs/content/SCRIPT.md`;
+`docs/reviews/bio-2026-12-05-U01-corrections.md` (the science differences, section 5).
+
+How to read: each section gives the English text first, then «Монгол» - the text for the teacher. Numbers come only
+from FACTS rows (cited as F-xxx); design values (seconds, the grandfather's age) are marked as design values.
+
+Two corrections of the previous PDF are made here: platelets are never called cells («ялтас», not «ялтас эс»; FACTS
+Ruling P), and the student does not copy a log code from the headset (the headset number is written on the worksheet;
+SCENES E.2).
+
+---
+
+## 1. What the lesson is
+
+The lesson follows your lesson "Modelling the causes of coronary artery narrowing" step by step. Bat, a grade 9 student,
+wants to explain to his grandfather how the narrowing of his coronary artery formed. In the headset the student sits in a
+small capsule in a calm anatomy room. On the table stand a coronary artery cut open lengthwise, with blood flowing
+inside it, and two beating model hearts: a healthy one and the grandfather's. From the model the student goes inside the
+artery at cell scale, watches the deposit form over fifty years, sees in a model what would happen if the deposit
+cracked, sees how doctors open a blocked artery, and at the end builds the model with the same pieces as your paper
+model. Your five steps («Алхам 1-5») appear as titles in the headset.
+
+- Curriculum: grade 9, objective Б9.2и («Биологи IX», 2.4.2); grade 8 classes can use it as enrichment.
+- Time: one 40-minute lesson, of which about 25 minutes in the headset (hard stop at 30 minutes).
+- Device: Meta Quest 3S, opened in the browser from a link or QR code; nothing to install; works offline once loaded.
+- The student stays seated; the capsule never moves; every change of scale is a short fade. One controller in either
+  hand: aim and press. Three controls are always visible: «Цэс» (menu), «Тайван» (calm view: everything stops), «Алгасах»
+  (skip a step, two presses).
+
+«Монгол»
+
+Энэ хичээл таны «Титэм судас нарийсах өвчны шалтгааныг загварчлах» хичээлийг алхам алхмаар дагана. 9-р ангийн сурагч
+Бат өвөөдөө титэм судас нь хэрхэн нарийссаныг тайлбарлахыг хүсдэг. Виртуал шил өмссөн сурагч тайван анатомийн өрөөнд,
+жижиг бүхээгт суугаа мэт болно. Ширээн дээр уртааш нь зүссэн титэм судасны загвар (дотор нь цус урсаж байгаа) болон
+цохилж буй хоёр зүрхний загвар байна: эрүүл зүрх ба Батын өвөөгийн зүрх. Сурагч загвараас судасны дотор, эсийн хэмжээнд
+орж, 50 жилийн турш хуримтлал хэрхэн үүсэхийг харна; хуримтлал хагарвал юу болохыг загвараар үзнэ; эмч бөглөрсөн судсыг
+хэрхэн нээдгийг үзнэ; эцэст нь таны цаасан загвартай ижил хэсгүүдээр загвараа угсарна. Таны таван алхам («Алхам 1-5»)
+шил дотор гарчиг болж харагдана.
+
+- Хөтөлбөр: 9-р анги, Б9.2и зорилт («Биологи IX», 2.4.2); 8-р ангид нэмэлт хичээл болгон ашиглаж болно.
+- Хугацаа: 40 минутын нэг цаг, үүнээс 25 орчим минут шил өмсөнө (30 дахь минутад заавал зогсоно).
+- Төхөөрөмж: Meta Quest 3S; холбоос эсвэл QR кодоор хөтчөөр нээнэ; юу ч суулгахгүй; нэг ачаалсны дараа интернэтгүй ажиллана.
+- Сурагч сууж байна; бүхээг хэзээ ч хөдөлдөггүй; масштаб солигдох бүрд дэлгэц богино бүдгэрнэ. Аль ч гарт нэг
+  удирдлага: чиглүүлж, дарна. Гурван товч үргэлж харагдана: «Цэс», «Тайван» (бүх хөдөлгөөн зогсоно), «Алгасах»
+  (алхмыг алгасна, хоёр дарна).
+
+---
+
+## 2. Class plans
+
+### 2.1 Variant H - the default: your hook, the headset, your step 5 (one headset per student)
+
+In the lesson before (5 minutes at its end): announce the topic and that headsets will be used; ask privately who gets
+travel sick or has migraines; hand out worksheet side A (pre-questions).
+
+| Class minute | What happens |
+|---|---|
+| 0-5 | Your slide 1: Bat's story and the question "How does this disease form - and can it be prevented?" Show the two controls (trigger, calm-view button); "take the headset off if you feel unwell"; say what they will see: "a model of what could happen if the deposit cracked; nobody is hurt; in the story the grandfather is well today" |
+| 5-30 | Headsets on. Scene 0 the model room (about 4.5 min), Scene 1 blood (4), rest pause (1), Scene 2 fifty years (4), Scene 3 "what if" (5), rest pause (1), Scene 4 opening the artery (4), Scene 5 build the model and Bat's advice (2.5). Design total 25 min 20 s (SCENES U.9; not yet measured with students) |
+| 30-32 | Headsets off (students still inside finish; the headset itself wraps up the slowest by minute 33). Two minutes in pairs: what did you see, how did it feel |
+| 32-38 | Your step 5 in groups of 3-4: explain the model to each other; can coronary narrowing be prevented? write three prevention rules on the worksheet |
+| 38-40 | Two groups read their rules. Homework: give one rule as advice to someone at home and note what they said; the graph task. Collect worksheets |
+
+The post-questions (worksheet side B, part 3) take the first 5 minutes of the next lesson.
+
+«Монгол»
+
+Өмнөх хичээлийн төгсгөлд (5 минут): сэдэв болон виртуал шил ашиглахыг урьдчилан хэлэх; хэн нь машинд өвддөг, мигрень
+өвчтэйг ганцаарчлан асуух; ажлын хуудасны А талыг (урьдчилсан асуулт) тараах.
+
+| Хичээлийн минут | Юу хийх |
+|---|---|
+| 0-5 | Таны 1-р слайд: Батын түүх ба асуулт «Энэ өвчин хэрхэн үүсдэг вэ, урьдчилан сэргийлж болох уу?». Хоёр товчийг үзүүлэх (дарах товч, тайван горимын товч); «бие эвгүй болвол шилээ тайл»; юу харахыг хэлэх: «хуримтлал хагарвал юу болохыг загвараар харна; хэн ч өвдөхгүй; түүхэнд өвөө өнөөдөр гайгүй байгаа» |
+| 5-30 | Шил өмсөнө. 0-р үзэгдэл: загварын өрөө (4.5 орчим мин), 1-р үзэгдэл: цус (4), амралт (1), 2-р үзэгдэл: 50 жил (4), 3-р үзэгдэл: «хэрэв хагарвал» (5), амралт (1), 4-р үзэгдэл: судсыг нээх (4), 5-р үзэгдэл: загвар угсрах, Батын зөвлөгөө (2.5). Төлөвлөсөн нийт хугацаа 25 мин 20 с (сурагчидтай хараахан хэмжээгүй) |
+| 30-32 | Шилээ тайлна (дуусаагүй сурагч дуусгана; хамгийн удаан сурагчийг шил өөрөө 33 дахь минут гэхэд дуусгана). Хосоороо 2 минут: юу харсан, ямар санагдсан |
+| 32-38 | Таны 5-р алхам, 3-4 хүний бүлгээр: загвараа бие биедээ тайлбарлах; титэм судас нарийсах өвчнөөс урьдчилан сэргийлж болох уу? Ажлын хуудсанд урьдчилан сэргийлэх гурван дүрэм бичих |
+| 38-40 | Хоёр бүлэг дүрмээ уншина. Гэрийн даалгавар: гэрийнхэндээ нэг дүрмийг зөвлөж, тэд юу гэснийг тэмдэглэх; график зурах даалгавар. Ажлын хуудсыг хураах |
+
+Дараах асуултуудыг (ажлын хуудасны Б тал, 3-р хэсэг) дараагийн хичээлийн эхний 5 минутад бөглөнө.
+
+### 2.2 Double period (80 minutes): your paper model first, then VR
+
+Students who have built the paper model meet each VR step as "my model, seen from inside", and the discussion of step 5
+can include what the VR showed differently.
+
+| Minute | What happens |
+|---|---|
+| 0-5 | Slide 1 hook and the question (side A if not done before) |
+| 5-28 | Your paper model, steps 1-4, with your kit (scissors and glue safety, slide 6). Optional adaptation (section 5.2): split the red yarn into two strands and put the yellow clay and the foam BETWEEN them |
+| 28-42 | VR block 1: Scenes 0-2 with one rest pause (about 13 min) |
+| 42-47 | Headsets off: compare the paper model with VR steps 1-2 (where does the fat go? who sits where?) |
+| 47-60 | VR block 2: Scenes 3-5 with one rest pause (about 12 min) |
+| 60-72 | Step 5 in groups: explain the (corrected) model, can it be prevented, three rules, advice for home |
+| 72-80 | Post-questions; collect |
+
+«Монгол»
+
+Цаасан загвараа хийсэн сурагч VR-ын алхам бүрийг «миний загвар, дотроос нь» гэж хүлээн авна; 5-р алхмын хэлэлцүүлэгт VR
+юуг өөрөөр харуулсныг ярилцаж болно.
+
+| Минут | Юу хийх |
+|---|---|
+| 0-5 | 1-р слайдаар сонирхол татах, асуулт (А талыг өмнө нь бөглөөгүй бол) |
+| 5-28 | Таны цаасан загвар, 1-4-р алхам, таны материалаар (хайч, цавууны аюулгүй ажиллагаа, 6-р слайд). Сонголтот өөрчлөлт (5.2 хэсэг): улаан утсыг хоёр судал болгож, шар шавар ба хөөсөнцрийг ХООРОНД нь тавих |
+| 28-42 | VR 1-р хэсэг: 0-2-р үзэгдэл, нэг амралттай (13 орчим мин) |
+| 42-47 | Шилээ тайлна: цаасан загварыг VR-ын 1-2-р алхамтай харьцуулах (өөх хаашаа очдог вэ? хэн хаана суудаг вэ?) |
+| 47-60 | VR 2-р хэсэг: 3-5-р үзэгдэл, нэг амралттай (12 орчим мин) |
+| 60-72 | 5-р алхам бүлгээр: (засварласан) загвараа тайлбарлах, сэргийлж болох уу, гурван дүрэм, гэрийнхэнд өгөх зөвлөгөө |
+| 72-80 | Дараах асуулт; хураах |
+
+### 2.3 Station rotation with few headsets (one headset for every three students)
+
+Three groups, three stations, three rounds of 12 minutes after a 3-minute introduction (slide 1, shortened).
+
+| Station | What the group does |
+|---|---|
+| A. Headset | The short route (`route=short`, about 10 minutes; it shows the cutaway artery and, in the treatment part, the two hearts). The next student is asked "continue / new student" when the headset is put on |
+| B. Your paper model | Steps 1-4 with the kit on the worksheet (the adaptation of section 5.2 if you like). One student reads the step card, the others build |
+| C. Prevention desk | Count the pulse at the wrist; the risk-factor table; draft three prevention rules; the graph task |
+
+Step 5 as a whole class (explain the models, decide whether it can be prevented, agree on the rules) takes the first 10
+minutes of the next lesson. With only 1-3 headsets: "class pilot" mode - one student pilots, the headset is cast to the
+class screen, the class commits each prediction with A / B / C cards before the pilot acts, and the pilot changes at each
+scene; the paper model and the worksheet carry the lesson for everyone else.
+
+«Монгол»
+
+Гурван бүлэг, гурван станц; 3 минутын танилцуулгын (1-р слайд, товчилсон) дараа 12 минутын гурван ээлж.
+
+| Станц | Бүлэг юу хийх |
+|---|---|
+| А. Виртуал шил | Богино маршрут (`route=short`, 10 орчим минут; зүссэн судасны загвар болон эмчилгээний хэсэгт хоёр зүрхийг харуулна). Дараагийн сурагч шилээ өмсөхөд «үргэлжлүүлэх / шинэ сурагч» гэж асууна |
+| Б. Таны цаасан загвар | Материалаар ажлын хуудсан дээр 1-4-р алхам (хүсвэл 5.2 хэсгийн өөрчлөлтөөр). Нэг сурагч алхмын картыг уншиж, бусад нь угсарна |
+| В. Урьдчилан сэргийлэх ширээ | Бугуйн судасны цохилтыг тоолох; эрсдэлт хүчин зүйлийн хүснэгт; урьдчилан сэргийлэх гурван дүрмийн ноорог; график зурах даалгавар |
+
+5-р алхмыг бүх анги хамтдаа (загваруудаа тайлбарлах, сэргийлж болох эсэхийг шийдэх, дүрмээ тохирох) дараагийн хичээлийн
+эхний 10 минутад хийнэ. 1-3 шил л байвал «ангийн нисгэгч» горим: нэг сурагч удирдаж, шилний дэлгэцийг ангийн дэлгэцэд
+дамжуулна; нисгэгч үйлдэл хийхээс өмнө анги таамаглал бүрээ А / Б / В картаар сонгоно; үзэгдэл бүрд нисгэгч солигдоно;
+бусад сурагчдад цаасан загвар ба ажлын хуудас хичээлийг үүрнэ.
+
+---
+
+## 3. Your five steps and the VR steps
+
+| Your lesson | In the headset | VR steps |
+|---|---|---|
+| Slide 1: Bat, his grandfather, the diagnosis, "help Bat explain" | The story card with the mission | S0-04 |
+| Slide 3: the heart and its coronary arteries | The two beating hearts; the student finds the front branch of the left coronary artery | S0-04, S0-07 |
+| Slide 4: the blocked branch cut lengthwise; the anterior infarct | The cutaway model, the magnifier into the cell scale; later the hearts after the blockage and after the stent | S0-09, S0-06, S3-11, S4-06 |
+| Step 1: cholesterol arrives with the blood | Blood at cell scale (red cells, platelets, white cells); the tiny particles that carry cholesterol | Scene 1, S2-03 |
+| Step 2: a fatty deposit, white cells settle | Inside the wall: fat enters, a white cell goes in and stays; fifty years on the model | S2-02, S2-01, S2-03, S2-04, S2-11 |
+| Step 3: the plaque cracks, a clot forms | "What if the cap cracks": platelets stick at the crack, fibrin, red cells, the artery is blocked; the call; the hearts | S3-01 to S3-07, S3-11 |
+| Step 4: emboli; two outcomes | A small fragment carried away; a small crack that heals | S3-12 (offered unless the student is behind) |
+| (not in your slides) | How doctors open a blocked artery (balloon, stent) | Scene 4 |
+| Step 5: explain, prevent, rules | Back to today; build the model; a new case; Bat's advice; then your class part | Scene 5, minutes 30-40 |
+| Slide 12: four cross-sections | The end of the cutaway cut across, as the deposit grows | S2-02, S2-11 |
+| Slide 13: platelets, clot, fibrin | The scanner plate in Scene 3; the clot on the model | S3-03, S3-04 |
+
+«Монгол»
+
+| Таны хичээл | Виртуал шил дотор | VR алхам |
+|---|---|---|
+| 1-р слайд: Бат, өвөө, онош, «Батад тайлбарлахад нь туслая» | Түүхийн карт, даалгавар | S0-04 |
+| 3-р слайд: зүрх ба титэм судаснууд | Цохилж буй хоёр зүрх; сурагч зүүн титэм судасны өмнөд уруудах салааг олно | S0-04, S0-07 |
+| 4-р слайд: уртааш зүссэн бөглөрсөн салаа; урд хананы шигдээс | Зүссэн загвар, эсийн хэмжээ рүү томруулагч; дараа нь бөглөрлийн болон стентийн дараах зүрх | S0-09, S0-06, S3-11, S4-06 |
+| Алхам 1: холестерин цустай хамт орж ирнэ | Эсийн хэмжээнд цус (улаан эс, ялтас, цагаан эс); холестерин зөөвөрлөдөг маш жижиг хэсгүүд | 1-р үзэгдэл, S2-03 |
+| Алхам 2: өөхний хуримтлал, цагаан эс сууна | Ханын дотор: өөх нэвтэрнэ, цагаан эс орж үлдэнэ; загвар дээр 50 жил | S2-02, S2-01, S2-03, S2-04, S2-11 |
+| Алхам 3: товруу хагарч, бүлэн үүснэ | «Бүрхүүл хагарвал яах вэ?»: ялтас хагарал дээр наалдана, фибрин, улаан эс, судас бөглөрнө; дуудлага; зүрхнүүд | S3-01 – S3-07, S3-11 |
+| Алхам 4: эмбол; хоёр үр дагавар | Жижиг хэлтэрхий урсгалаар явна; жижиг хагарал эдгэрнэ | S3-12 (сурагч хоцроогүй бол) |
+| (слайдад байхгүй) | Эмч бөглөрсөн судсыг хэрхэн нээдэг (баллон, стент) | 4-р үзэгдэл |
+| Алхам 5: тайлбарлах, сэргийлэх, дүрэм | Өнөөдөр рүү буцах; загвар угсрах; шинэ тохиолдол; Батын зөвлөгөө; дараа нь таны ангийн хэсэг | 5-р үзэгдэл, 30-40 дахь минут |
+| 12-р слайд: дөрвөн хөндлөн зүсэлт | Хуримтлал томрох тусам загварын хөндлөн зүсэлт | S2-02, S2-11 |
+| 13-р слайд: ялтас, бүлэн, фибрин | 3-р үзэгдлийн таних багажийн хавтан; загвар дээрх бүлэн | S3-03, S3-04 |
+
+---
+
+## 4. Scene by scene (for the teacher)
+
+Times are design values (SCENES U.9), not measurements. "Free tools" can be used at any time and complete nothing.
+
+### Scene 0 - The model room (about 4 min 20 s)
+
+EN: fit check with a small number; choose the writing hand; try the calm view; the story card (Bat, his grandfather,
+65 - a design value, F-183 - "invented people"); find the front branch of the left coronary artery on one of the two
+hearts; the two hearts at rest, then "climb the stairs": the student first guesses, then sees that the narrowed artery
+cannot bring the extra blood on effort (F-065, F-187); the cutaway artery and the magnifier; two presses of the
+magnification dial take the student from the model into the artery.
+
+«Монгол»
+
+1. S0-01 Текст шалгах: жижиг мөрөнд гурван оронтой тоо ба Ө, О, Ү, У үсэг байна; сурагч ижил тоотой картыг сонгоно.
+   Уншиж чадахгүй бол «Бүдэг» дарж, шилээ тохируулна.
+2. S0-02 Аль гараараа бичдэгээ сонгоно: товч, хэмжүүрүүд тэр гарын талд байрлана.
+3. S0-03 «Тайван» товчийг туршина: бүх хөдөлгөөн зогсоно. Бие эвгүй болвол хэзээ ч дарж болно.
+4. S0-04 Түүхийн карт: Бат 9-р ангийн сурагч, өвөөд нь титэм судасны нарийсал илэрсэн (өвөө 65 настай - зохиосон
+   утга); «Зохиомол хүмүүс». Дараа нь хоёр зүрхний аль нэгнээс зүүн титэм судасны өмнөд уруудах салааг олно.
+5. S0-07 Хоёр зүрх: амарч байхад хоёулаа хангалттай цус авна. Сурагч эхлээд таамаглана: өвөө шатаар өгсвөл юу болох вэ?
+   «Шатаар өгсөх» товчийг дарахад хоёр зүрх хурдан цохилж, өвөөгийн зүрхний нэг хэсэгт цус хүрэлцэхгүй болно: нарийссан
+   судас нэмэлт цусыг хүргэж чадахгүй, тиймээс шатаар өгсөхөд цээж өвдөнө. Нарийсал гэдэг бөглөрөл биш.
+6. S0-09 Уртааш зүссэн судасны загвар: дотор нь цус урсаж байна (эсийг 20 дахин том, бодитоос цөөн зурсан - доод мөрөнд
+   бичигдэнэ). «Бодит цус» товч: энэ хэмжээнд бодит цус бараан улаан, эс нь харагдахгүй. Томруулагч: загвар дээрх тэмдэгт
+   чиглүүлэхэд дугуй шил эсийн хэмжээний дүрсийг харуулна.
+7. S0-06 Өсгөлтийн тохируулгыг хоёр удаа дарна: загвар → 1000× (эсүүд микроскопоор харсан шиг цэг) → 20 000× (сурагч
+   судасны дотор, хананы дэргэд; цаг зогссон). Хооронд нь «мкм» гэдгийг тайлбарласан хуудас гарна.
+   Нэмэлт (S0-05, сурагч түрүүлж байвал): 20 000 дахин томруулахад нэг улаан эс хэр том харагдахыг таамаглах.
+
+### Scene 1 - Blood flow (about 3 min 35 s) - «Алхам 1»
+
+«Монгол»
+
+1. S1-01 Цаг зогссон. Цагийн тохируулгаар «бодит хурд» руу шилжүүлэхэд урсгал хэт хурдан; «удаашруулсан» (5 000 орчим
+   дахин) руу шилжүүлбэл эсүүд харагдана. Зүрх бодит хурдаараа цохилсоор байгааг монитор харуулна.
+2. S1-02 Улаан эс: хөвж буй эсийг таних багажаар зогсоож, нэрийг нь сонгоно: хоёр талаараа хонхор, бөөмгүй.
+3. S1-03 Ялтас: улаан эсээс хамаагүй жижиг биеийг олно. Ялтас бол эс биш, эсийн жижиг хэсэг.
+4. S1-04 Цагаан эс: олон улаан эсийн дундаас ховор цагаан эсийг хайж олно (700 орчим улаан эсэд 1, F-015).
+5. S1-06 Таамаглал: ялтас хаана байдаг вэ? Дараа нь шалгана: хаа сайгүй, хананы дэргэд арай олон.
+6. S1-07 «Бодит цус» товчийг барихад эсүүд жинхэнэ нягтаараа гарч ирж, хана харагдахгүй болно. Бусад үед эсийг
+   сийрэгжүүлж харуулдаг (доод мөрөнд «1/310» гэх мэт).
+7. S1-09 Тэмдэглэл: нэг өгүүлбэрийг нөхнө.
+   Нэмэлт (сурагч түрүүлж байвал): S1-05 будаг (цагаан эсийн бөөм), S1-08 урсгал хаана хурдан бэ.
+
+Rest pause 1 (1 minute): the glass turns opaque; when it clears, the student is back in the model room.
+Амралт 1 (1 минут): бүхээгийн шил бүрхэгдэнэ; шил тодроход сурагч загварын өрөөнд буцаж ирсэн байна.
+
+### Scene 2 - Fifty years (about 4 min 10 s) - «Алхам 2»
+
+«Монгол»
+
+1. S2-02 Загварын өрөөнд: зүссэн загвар 15 настай үе рүүгээ буцсан. Таамаглал: энэ ханад 30 жилд өөх хуримтлагдвал
+   люмен яаж өөрчлөгдөх вэ? (Зөв нь: эхлээд хана гадагшаа товойдог тул люмен олон жил бараг хэвээр, F-085.)
+2. S2-01 Судасны дотор: «Батын өвөө 15 настай байхад чамтай чацуу байсан». Ханын тэмдэглэсэн хэсгийн доор хэдэн шар
+   цэг (өөх) аль хэдийн бий. Жижиг зураг судасны гурван давхаргыг харуулна.
+3. S2-03 Холестерин зөөвөрлөдөг жижиг хэсгүүд (улаан эсээс 350 дахин жижиг, F-071). Насны тохируулгыг дарахад тэд бүтэн
+   дотор давхрааны эсээр дамжин ханан дотор үлдэнэ; шарх шаардлагагүй.
+4. S2-04 Сурагч цагаан эс болж, ханан доторх өөхийг залгина; гэвч өөх үргэлж нэмэгдэн ирж, эс түүнийг зөөж амжилгүй
+   ханан дотор үлдэж, бусад эсийг дуудна. Хичээлийн гол «аха» мөч.
+5. S2-11 Загварын өрөөнд буцна: насны тохируулгыг дөрвөн удаа дарахад (35, 45, 55, 65 нас) загварын ханан дотор зөөлөн
+   өөхөн хэсэг томорч, бүрхүүл үүсэж, хана гадагш товойно; люмен эхлээд бараг хэвээр, дараа нь нарийсна. 65 нас бол
+   өнөөдрийн өвөө: нарийн хэсэгт цус хамаагүй хурдан урсна. Томруулагчаар бүрхүүлийг харахад тэр нимгэн (8 орчим улаан
+   эсийн зузаантай).
+6. S2-08 Тэмдэглэл.
+   Нэмэлт: S2-09 хуримтлал салааны гадна ханад ихэвчлэн эхэлдэг.
+
+### Scene 3 - "What if the cap cracks?" (about 4 min 45 s) - «Алхам 3», «Алхам 4»
+
+«Монгол»
+
+1. S3-01 «Бүрхүүл хагарвал яах вэ? Эмч нар үүнээс сэргийлэхийг хичээдэг. Загвараар үзье.» Сурагч энд үзэх эсвэл зургаар
+   (диаграммаар) үзэхийг өөрөө, нууцаар сонгоно. Багш энэ үзэгдлийг бүхэлд нь алгасуулж болно (6-р хэсэг).
+2. S3-02 Таамаглал: хагарал дээр хамгийн түрүүнд юу наалдах вэ: улаан эс, цагаан эс, ялтас?
+3. S3-03 Бүрхүүл ирмэгээрээ хагарч, зөөлөн өөхөн хэсэг цустай шүргэлцэнэ. Ялтас хагарал дээр наалдаж, хэлбэрээ өөрчилнө.
+   Сурагч наалдсан ялтсыг таних багажаар авч, 1-р үзэгдлийн гөлгөр ялтастай харьцуулна.
+4. S3-04 Эхний бүлэн цайвар: ялтаснаас тогтоно; дараа нь фибриний утаслаг тор нэхнэ.
+5. S3-05 Улаан эсүүд торонд баригдаж, бүлэн улаан болж, люмен бөглөрнө. Мониторын урсгалын багана тэг болно, харин зүрх
+   цохилсоор. Лабораторийн загварт 15 орчим минут, өвчтөнд цагаас өдөр хүртэл (F-103, F-104).
+6. S3-06 Сонгодог зүрхний шигдээс; ийм бүлэнгүйгээр ч шигдээс болж болно. Булчингийн цаг: амьтны туршилтад булчин эхний
+   20 орчим минутад сэргэх боломжтой байсан, дараа нь цаг цагаар үхжинэ (F-114); үлдсэн хугацааг хэн ч мэдэхгүй, тиймээс
+   эхлээд түргэн тусламж дуудна. Асуулт: Батын өвөөгийн цээж өвдөж, хүйтэн хөлс гарвал хажууд нь юу хийх вэ?
+7. S3-11 Загварын өрөөнд: загварт, бөглөрлийн дараах өвөөгийн зүрх. Бөглөрлийн цаадах булчин бараг агшихгүй; зүрх нэг
+   цохилтод бага цус шахна (хэр бага нь хүн бүрд өөр).
+8. S3-12 «Алхам 4: Хоёр үр дагавар» (сурагч хоцроогүй бол): цус урсаж байх үед бүлэнгийн жижиг хэлтэрхий (эмбол)
+   урсгалаар явж, булчин доторх маш нарийн судсыг бөглөж болно; өөр, жижиг хагарал эдгэрч болно: бүлэн хучигдаж,
+   хуримтлал нэг алхам зузаарна.
+9. S3-07 Тэмдэглэл.
+   Диаграмм хувилбар (S3-91): шил битүү болж, дөрвөн зураг (хагарал, цайвар бүлэн, улаан бүлэн, бөглөрөл) харуулна;
+   мониторын зүрх цохилсоор.
+
+Rest pause 2 (1 minute) in the room; the screen of the doctors' picture is set up behind the opaque glass.
+Амралт 2 (1 минут) өрөөнд; шил бүрхэгдсэн үед эмчийн зургийн дэлгэц бэлтгэгдэнэ.
+
+### Scene 4 - How doctors open a blocked artery (about 3 min 50 s)
+
+«Монгол»
+
+Загварт үргэлжилнэ; алхмуудыг товчилсон.
+1. S4-01 Титэм судасны зураг: судаснууд тодорхой шингэнээр дүүрсэн, нэг нь тасарсан; сурагч бөглөрсөн газрыг сонгоно.
+2. S4-03 (сурагч хоцроогүй бол) Чиглүүлэгч утсыг товч барьж урагшлуулна; салаан дээр зүүн эсвэл баруун титэм судсыг сонгоно.
+3. S4-04 Баллоныг товч барьж хийлнэ; даралтын хэмжүүрийн зүү тэмдэглэсэн зурваст байх ёстой. Бүлэн ба хуримтлал хананд
+   шахагдана. Бодит баллоныг ихэвчлэн 15-30 секунд хийлдэг (F-123).
+4. S4-05 Стент (тэлэгч): баллон дээр суулгасан торон хоолой; баллоныг авахад стент хананд үлдэнэ.
+5. S4-06 Урсгал эргэж ирнэ. Хоёр зүрхийг харьцуулна: «хэдэн сарын дараа» аврагдсан булчин дахин агшина, үхжсэн хэсэг
+   сорви болж, агшдаггүй. «Энэ түүхэнд эмчилгээ бүрэн үр дүнтэй болов; бодит амьдралд үргэлж тийм байдаггүй.»
+6. S4-07 Таамаглал: хуримтлал алга болсон уу? (Үгүй - хананд шахагдаж үлдсэн; стент зөвхөн энэ нэг газрыг нээдэг.)
+   Дараа нь: «Одоо юу үүнийг удаашруулж болох вэ?»
+7. S4-08 Тэмдэглэл.
+   Нэмэлт: S4-02 уян гуурс ихэвчлэн бугуйн артериар ордог; S4-09 стентийн нэг саваа ба улаан эс; S4-10 ховдлыг хөндлөн
+   зүсэхэд сорви цайвар, арай нимгэн.
+
+### Scene 5 - Bat's explanation (about 2 min 40 s) - «Алхам 5»
+
+«Монгол»
+
+1. S5-05 «Загвар дууслаа. Өнөөдөр Батын өвөөгийн судас нарийссан ч бөглөрөөгүй.» Зүрхнүүд өнөөдрийн байдалдаа (сорвигүй)
+   буцна. Дараа нь сурагч таны материалтай адил харагдах саваас хэсгүүдийг түүхийн дарааллаар сонгож загвар угсарна:
+   холестерин (ханан дотор), цагаан эс, (бүрхүүл өөрөө үүснэ), ялтас, фибрин, улаан эс. Хэсэг бүрийг юуг төлөөлж буйгаар
+   нь нэрлэдэг (материалын нэр зөвхөн энэ гарын авлагад).
+2. S5-02 Шинэ тохиолдол: 50 настай хүний цээж өвдөж, хүйтэн хөлс гарвал эхлээд юу хийх вэ? Хариулт ямар ч байсан:
+   «Өнгөрөх болов уу гэж бүү хүлээ. Тэр даруй түргэн тусламж дууд.»
+3. S5-03 Батын зөвлөгөө: Бат 15 настай; түүний амьдралд нэг зүйлийг (тамхи, давс, дасгал) сольж загварыг гүйлгэхэд
+   хуримтлал бага, бүрхүүл зузаан болно («чиглэл нь бодит, хэмжээ нь жишээ»). Хүн юуг өөрчилж чадахгүй вэ? (Удамшил -
+   гэр бүлээ мэдэх нь үзлэгт хамрагдах шалтгаан.)
+4. S5-04 Тэмдэглэл: таамаглал, хадгалсан өгүүлбэр, таньсан зүйлс; «бид юуг хялбарчилсан бэ» хуудсууд; «Ангидаа урьдчилан
+   сэргийлэх гурван дүрэм бичиж, гэрийнхэндээ зөвлөөрэй.» Сурагч кодыг хуулдаггүй: шилээ тайлсны дараа шилний наалтан
+   дээрх дугаарыг ажлын хуудсандаа бичнэ.
+
+---
+
+## 5. Where the VR says it differently from the slides - and why
+
+EN: Your slides follow the grade 9 textbook closely, and your story, your paper model and your five steps are the spine
+of this lesson. In a few places the VR shows newer or more exact science. Each difference below has one sentence you can
+use or change; you know your class best. The source rows are in FACTS and in the science review
+(`docs/reviews/bio-2026-12-05-U01-corrections.md`, part 1).
+
+| # | The slide says | What the VR shows, and why | FACTS |
+|---|---|---|---|
+| 1 | Step 1: fat cells / cholesterol arrive with the blood cells | Fat cells stay in fatty tissue. Cholesterol travels inside tiny particles, about 350 times smaller than a red cell; the VR draws them enlarged and says so | F-070, F-071 |
+| 2 | Step 2: the deposit forms a layer ON the wall; white cells settle on top | The particles pass through the unbroken lining and stay INSIDE the wall. White cells do stick to the lining over that spot (the slide is right), then squeeze in, swallow the fat and stay. The deposit pushes the wall outward first, so the channel stays open for years | F-070, F-073, F-085 |
+| 3 | Step 3: the plaque cracks (when blood pressure rises, or by itself) and spreads through the blood; clotting cells catch the pieces | The thin cap over the soft core tears, often at its edge; what triggers it in a patient is usually not known. Platelets - cell fragments, not whole cells - stick AT the crack; fibrin and red cells complete the clot there | F-099, F-100, F-106, F-107 |
+| 4 | Step 4: clots break into emboli that block narrow vessels | True, as a second event: pieces of clot and core can be carried away and block very small vessels inside the heart muscle. The main event of the classic heart attack is the clot at the crack | F-190, F-113 |
+| 5 | Step 4, outcome 2: clots settle on the wall again | A small crack with a small clot can heal: it is covered over and becomes part of the deposit, which is a step thicker afterwards - one way the narrowing grows over the years | F-191, F-088 |
+| 6 | The story may be heard as "his narrowing is (or will become) a heart attack" | A narrowing is not a heart attack. At rest the blood supply stays enough even with a large narrowing; on effort the extra blood is missing, so the chest hurts on the stairs and the pain goes with rest. Doctors want to prevent the crack, the clot and the heart attack - which is why Scene 3 is a "what if" | F-065, F-187, F-113 |
+| 7 | Pictures: red cells drawn a tenth of the vessel's width | In a coronary artery a red cell is about 1/400 of the channel's width; the VR always says when it enlarges | F-002, F-029, F-185 |
+| 8 | Slide 13: Russian labels | The picture is right; the VR uses the textbook's words for the same things: «ялтас (тромбоцит)», «цусны бүлэн (тромб)», «фибриний утаслаг» | G-007, G-086, G-089 |
+| 9 | Slide 5 kit: dried clay = platelets, foam = white cells | Fine as materials. The VR "build the model" game uses the same look, names each piece by what it stands for, and asks for the yellow clay INSIDE the wall | G-183 |
+| 10 | Slide 1: the parents work abroad | Kept in your introduction only: many students have parents abroad or live with grandparents | - |
+
+«Монгол»
+
+Таны слайдууд 9-р ангийн сурах бичгийг сайн дагасан бөгөөд таны түүх, цаасан загвар, таван алхам энэ хичээлийн нуруу
+болсон. Цөөн хэдэн газар VR шинэ эсвэл илүү нарийн шинжлэх ухааныг харуулдаг. Доорх ялгаа бүрт таны ашиглах эсвэл
+өөрчлөх нэг өгүүлбэр бий; ангиа та хамгийн сайн мэднэ.
+
+| # | Слайдад | VR юуг, яагаад харуулдаг вэ |
+|---|---|---|
+| 1 | 1-р алхам: өөхний эс, холестерин цусны эстэй хамт орж ирнэ | Өөхний эс өөхөн эдэд байдаг, цусаар явдаггүй. Холестерин улаан эсээс 350 орчим дахин жижиг хэсгүүдийн дотор зөөгддөг; VR тэдгээрийг томруулж зурж, үүнийгээ хэлдэг. Ангид: «Шар шавар бол өөхний эс биш, холестерин зөөдөг маш жижиг хэсгүүдийн бөөгнөрөл.» |
+| 2 | 2-р алхам: хуримтлал ханан ДЭЭР давхарга болж, цагаан эс дээр нь сууна | Хэсгүүд бүтэн дотор давхраагаар нэвтэрч ханын ДОТОР үлддэг. Цагаан эс тэр газрын дотор давхраанд наалддаг нь үнэн, дараа нь ханан дотор шургалж орж, өөх залгиж үлддэг. Хуримтлал эхлээд ханыг гадагш түлхдэг тул люмен олон жил нээлттэй. Ангид: «Хуримтлал ханан дээр биш, ханан дотор ургадаг.» |
+| 3 | 3-р алхам: товруу (даралт ихсэхэд эсвэл аяндаа) хагарч цусаар тархана; бүлэгнэлтийн эс хэсгүүдийг барьж авна | Зөөлөн өөхөн хэсгийн дээрх нимгэн бүрхүүл ихэвчлэн ирмэгээрээ хагардаг; өвчтөнд юунаас болж хагарсныг ихэнхдээ мэддэггүй. Ялтас (бүтэн эс биш, эсийн хэсэг) ХАГАРАЛ ДЭЭР наалдаж, фибрин, улаан эс тэнд бүлэнг бүрдүүлдэг. Ангид: «Бүлэн хагарсан газар дээрээ үүсдэг.» |
+| 4 | 4-р алхам: бүлэн эмбол болж нарийн судсыг бөглөнө | Үнэн, гэхдээ хоёрдугаар үйл явдал: бүлэн, өөхөн хэсгийн жижиг хэлтэрхий урсгалаар явж зүрхний булчин доторх маш нарийн судсыг бөглөж болно. Сонгодог шигдээсийн гол үйл явдал бол хагарал дээрх бүлэн. |
+| 5 | 4-р алхам, 2-р үр дагавар: бүлэн дахин хананд очиж сууна | Жижиг бүлэнтэй жижиг хагарал эдгэрч болно: хучигдаж, хуримтлалын нэг хэсэг болж, хуримтлал нэг алхам зузаарна - нарийсал олон жилд ингэж нэмэгддэг. Ангид: «Таны хоёр дахь үр дагавар эмгэг судлаачдын олсон зүйлтэй таардаг: эдгэрсэн хагарал.» |
+| 6 | Түүхээс «өвөөгийн нарийсал шигдээс (болох гэж байна)» гэж ойлгож болно | Нарийсал бол шигдээс биш. Амарч байхад том нарийсалтай ч цус хүрэлцдэг; ачаалал өгөхөд нэмэлт цус дутаж, шатаар өгсөхөд цээж өвдөж, амрахад өнгөрдөг. Эмч нар хагарал, бүлэн, шигдээсээс сэргийлэхийг хичээдэг - тиймээс 3-р үзэгдэл бол «хэрэв» гэсэн загвар. |
+| 7 | Зургууд: улаан эсийг судасны өргөний аравны нэг шиг зурсан | Титэм судсанд улаан эс люменийн өргөний 400 орчим дахин жижиг; VR томруулах бүртээ хэлдэг. Ангид: «Эсийг харагдуулахын тулд хэт томоор зурсан.» |
+| 8 | 13-р слайд: орос тайлбар | Зураг зөв; VR ижил зүйлсийг сурах бичгийн үгээр нэрлэдэг: «ялтас (тромбоцит)», «цусны бүлэн (тромб)», «фибриний утаслаг». |
+| 9 | 5-р слайд: хатаасан шавар = ялтас, хөөсөнцөр = цагаан эс | Материал болгон тохиромжтой. VR-ын «загвар угсрах» тоглоом ижил төрхтэй хэсгүүдийг юуг төлөөлж буйгаар нь нэрлэж, шар шаврыг ханан ДОТОР тавихыг хүсдэг. |
+| 10 | 1-р слайд: аав ээж нь гадаадад ажилладаг | Зөвхөн таны танилцуулгад үлдсэн: олон сурагчийн аав ээж гадаадад байдаг эсвэл өвөө эмээтэйгээ амьдардаг. |
+
+### 5.1 Words
+
+The VR uses «холестерин» (as «Биологи IX» p. 53; p. 55 of the same book prints «холестрин»), «ялтас» (never «ялтас эс»),
+«өөхний хуримтлал (товруу)» for the plaque («үрэвсэл» only for the process), «эмбол» for a travelling fragment (the
+teacher's own word, G-084), «уртааш зүссэн загвар» for the cutaway, «томруулагч» for the magnifier. The particle that
+carries cholesterol is not named on screen; for the teacher: the national guideline's blood value is «БНЛП» (LDL).
+
+«Монгол»: VR «холестерин» (Биологи IX, 53-р тал), «ялтас» («ялтас эс» биш), товрууг «өөхний хуримтлал (товруу)»
+(«үрэвсэл» зөвхөн үйл явцыг), урсгалаар явах хэлтэрхийг «эмбол», зүссэн загварыг «уртааш зүссэн загвар», томруулах шилийг
+«томруулагч» гэж нэрлэнэ. Холестерин зөөдөг хэсгийг дэлгэцэнд нэрлэдэггүй; багшид: үндэсний удирдамжид цусны үзүүлэлтийг
+«БНЛП» (LDL) гэж бичдэг.
+
+### 5.2 An optional change to the paper model (your choice)
+
+EN: Your step 1 already divides the red yarn («Улаан утсаа хувааж»). If the class glues it as TWO parallel strands - the
+inner one is the lining, the outer one the outer wall - then in step 2 the yellow clay and the foam go BETWEEN the strands:
+the paper model then shows the deposit inside the wall, as the VR does. In step 3, cut a small gap in the inner strand
+(the crack) and put the dried clay at the gap, then a thread (fibrin) and the red clay over it into the channel. In step
+4, a small piece of clay drawn further along a thin side line (a very small vessel); or glue a new short piece of the
+inner strand over a small clot (the healed crack). Nothing else in your lesson changes.
+
+«Монгол»: Таны 1-р алхамд улаан утсаа аль хэдийн хуваадаг. Хэрэв анги түүнийг ХОЁР зэрэгцээ судал болгон наавал
+(дотор нь - дотор давхраа, гадна нь - гадна хана), 2-р алхамд шар шавар ба хөөсөнцрийг судлуудын ХООРОНД тавина: тэгвэл
+цаасан загвар хуримтлалыг VR шиг ханын дотор харуулна. 3-р алхамд дотор судлыг бага зэрэг тасалж (хагарал), хатаасан
+шаврыг тэр зайд, дараа нь утас (фибрин), улаан шаврыг люмен рүү тавина. 4-р алхамд жижиг шаврыг нарийн хажуугийн шугамаар
+(маш нарийн судас) цааш зурж болно; эсвэл жижиг бүлэн дээр дотор судлын шинэ богино хэсгийг наана (эдгэрсэн хагарал).
+Таны хичээлийн бусад хэсэг өөрчлөгдөхгүй.
+
+---
+
+## 6. Sensitivity: the grandfather, Scene 3 and students with an affected relative
+
+EN: Heart and vessel disease is common in Mongolia (F-170, teacher information), so some students have lost or care for
+someone. The design: Bat and his grandfather are invented and are said to be so; the grandfather is well today with a
+narrowed artery; Scene 3 and the scarred heart are a "what if" model, never his fate, and Scene 5 returns to "today".
+Nobody is blamed: the white cell, not the person, builds the deposit; heredity is a locked card; the advice looks forward.
+Scene 3 can be avoided in three ways: (1) each student may choose "watch it as a diagram" in S3-01 or on the calm panel,
+privately - the choice is not shown on the cast screen or in the log; (2) you can set the diagram for one student on that
+headset's teacher page; (3) you can skip Scene 3 for the whole class with the link preset `s3=skip` (a two-page bridge is
+shown instead) or by saying "menu, Scene 4". No step asks about the student's own family. Your slide's detail about
+Bat's parents working abroad is not in the headset; whether to tell it is your decision.
+
+«Монгол»
+
+Зүрх судасны өвчин Монголд түгээмэл (F-170, багшид зориулсан мэдээлэл) тул зарим сурагч ойр дотны хүнээ алдсан эсвэл
+асарч байж магадгүй. Хичээлд: Бат, түүний өвөө зохиомол хүмүүс бөгөөд үүнийг хэлдэг; өвөө өнөөдөр нарийссан судастай
+боловч гайгүй байна; 3-р үзэгдэл ба сорвитой зүрх бол «хэрэв» гэсэн загвар, өвөөгийн хувь заяа биш; 5-р үзэгдэл
+«өнөөдөр» рүү буцдаг. Хэнийг ч буруутгадаггүй: хуримтлалыг хүн биш, цагаан эс бүтээдэг; удамшлын карт цоожтой; зөвлөгөө
+ирээдүй рүү чиглэдэг.
+3-р үзэгдлээс гурван аргаар зайлсхийж болно: (1) сурагч бүр S3-01-д эсвэл тайван горимын самбар дээр «Зургаар үзэх»-ийг
+нууцаар сонгож болно - сонголт ангийн дэлгэц, тэмдэглэлд харагдахгүй; (2) та тухайн сурагчийн шилний багшийн хуудсанд
+диаграмм хувилбарыг тохируулж болно; (3) бүх ангид холбоосын `s3=skip` тохиргоогоор эсвэл «цэс, 4-р үзэгдэл» гэж хэлж
+3-р үзэгдлийг алгасуулж болно (оронд нь хоёр хуудас гүүр гарна). Сурагчийн өөрийнх нь гэр бүлийн талаар ямар ч алхам
+асуудаггүй. Батын аав ээж гадаадад ажилладаг тухай таны слайдын мэдээлэл шил дотор байхгүй; ангид хэлэх эсэхийг та
+шийднэ.
+
+---
+
+## 7. Teacher controls
+
+EN: There is no remote control: the lesson has no server. You have three means.
+
+1. Presets in the lesson link (one QR code sets every headset): `route=full|short|demo`, `scene=0..5` (start at a scene),
+   `s3=play|diagram|skip`, `pause=60|45|0` (length of the rest pauses), `last` and `stop` (the 28- and 30-minute marks,
+   can only be lowered), `tap=1` (tap instead of hold), `sound=normal|quiet|off`, `beat=sound|monitor`, `scar=choice|one`.
+   The launch panel shows the presets in force.
+2. Spoken commands of at most three presses: "make your window dark" (everyone presses a thumb button: the calm view;
+   to go on: "press continue"); "menu, Scene N"; "skip, twice".
+3. The teacher page on each headset: a 3-second press on the small square at the left end of the control bar: route,
+   steps done, predictions, calm-view uses, minutes in the headset, the last six log codes, "new student".
+
+«Монгол»
+
+Алсаас удирдах боломж байхгүй: хичээл сервергүй. Танд гурван арга бий.
+1. Хичээлийн холбоосын тохиргоо (нэг QR код бүх шилийг тохируулна): `route=full|short|demo`, `scene=0..5` (тухайн
+   үзэгдлээс эхлэх), `s3=play|diagram|skip`, `pause=60|45|0` (амралтын урт), `last`, `stop` (28 ба 30 минутын хязгаар,
+   зөвхөн багасгаж болно), `tap=1` (барихын оронд дарах), `sound=normal|quiet|off`, `beat=sound|monitor`,
+   `scar=choice|one`. Эхлэлийн самбар идэвхтэй тохиргоог харуулна.
+2. Гурваас ихгүй дарах амаар өгөх заавар: «цонхоо харанхуйл» (бүгд эрхий хурууны товч дарна: тайван горим; үргэлжлүүлэх:
+   «үргэлжлүүлэх-ийг дар»); «цэс, N-р үзэгдэл»; «алгас, хоёр удаа».
+3. Шил бүрийн багшийн хуудас: удирдлагын мөрийн зүүн захын жижиг дөрвөлжинг 3 секунд дарна: маршрут, хийсэн алхам,
+   таамаглал, тайван горимын тоо, шил өмссөн минут, сүүлийн зургаан тэмдэглэлийн код, «шинэ сурагч».
+
+---
+
+## 8. Before and during the lesson: comfort and safety
+
+EN: The lesson before: announce the topic and the headset; ask privately about travel sickness and migraine; a student
+under 13, or unwell on the day, follows on the cast screen or does the paper-model station, no reason asked. Before the
+class: headsets charged, adjusted, the page opened with the right link (without this the full route does not fit the
+time). During: a student who reports nausea, headache or blurred sight, or goes to the calm view a second time on their
+own, finishes on the cast screen; nobody is made to continue. The headset counts the calm-view uses but never ends the
+lesson by itself; at 28 minutes it wraps up, at 30 it stops. Between groups: wipe the face cushion.
+
+«Монгол»
+
+Өмнөх хичээлд: сэдэв ба шил ашиглахыг хэлэх; машинд өвддөг, мигрень өвчтэй эсэхийг ганцаарчлан асуух; 13-аас доош
+настай эсвэл тэр өдөр бие муу сурагч ангийн дэлгэцээр дагах эсвэл цаасан загварын станцад ажиллана, шалтгаан асуухгүй.
+Хичээлийн өмнө: шилийг цэнэглэж, тохируулж, зөв холбоосоор хуудсыг нээсэн байх (үгүй бол бүтэн маршрут цагтаа багтахгүй).
+Хичээлийн үеэр: дотор муухайрах, толгой өвдөх, бүдэг харагдах тухай хэлсэн эсвэл тайван горимыг хоёр дахь удаагаа
+өөрөө асаасан сурагч ангийн дэлгэцээр үргэлжлүүлнэ; хэнийг ч албадахгүй. Шил тайван горимын тоог тоолох ч хичээлийг
+өөрөө зогсоодоггүй; 28 дахь минутад дуусгаж эхэлнэ, 30 дахь минутад зогсоно. Бүлэг солигдох бүрд нүүрний дэвсгэрийг арчина.
+
+---
+
+## 9. What the lesson simplifies (always labelled in the headset)
+
+| Юу | Бодит байдал | Хичээлд |
+|---|---|---|
+| Цусны нягт | Эсүүд маш шигүү, хараа 12 см орчимд дуусна | Ойрын 310 орчим улаан эсээс 1-ийг харуулна («1/310»); жинхэнэ нягтыг нэг алхамд (S1-07) харуулна |
+| Хурд | Эсүүд маш хурдан | 5 000 орчим дахин удаашруулсан; зүрхний цохилт монитор дээр бодит хурдаараа |
+| Насны хугацаа | 15-аас 65 нас: 50 жил (өвөөгийн нас зохиосон утга, F-183) | Хурдасгасан; доод мөрөнд «секундэд ... сар» |
+| Бүлэн үүсэх | Лабораторид 15 орчим мин, өвчтөнд цагаас өдөр | Нэг хурдасгалтай давталт |
+| Холестерины хэсэг, фибрин утас | Нүдэнд харагдахгүй жижиг | Томруулж зурсан; доод мөрөнд хэлнэ |
+| Зүссэн загвар | 40 дахин томруулсан загвар; энэ хэмжээнд эс харагдахгүй, цус бараан улаан | Эсийг загварт 20 дахин том, бодитоос цөөн зурсан; 1 000 орчим дахин удаашруулсан; «Бодит цус» товч (F-185) |
+| Хоёр зүрх | Загвар | Цохилт бодит хурдтай; «нэг цохилтод шахах цус» зөвхөн эрүүл зүрхэнд тоогоор (70 орчим мл, F-188) |
+| Сорви | Хэдэн долоо хоногоос сар хүртэл үүснэ | «Хэдэн сарын дараа» гэсэн шошготой; зөвхөн «хэрэв» загварт (F-192) |
+| Цагаан эс хананд орох | Хүний титэм судсанд хэзээ ч бичлэгт буулгаагүй | «Хулганад ажигласан» гэж тэмдэглэнэ |
+| Дуу | Судасны дотор чагнах боломжгүй | Бүх дууг компьютер үүсгэсэн гэж хэлнэ |
+| Сийрэг плазмын давхарга | 3 мм судсанд байхгүй | Харуулахгүй (зөв) |
+| Эмчилгээ | Үргэлж бүрэн амжилттай байдаггүй | «Энэ түүхэнд бүрэн үр дүнтэй болов; бодит амьдралд үргэлж тийм биш» |
+
+---
+
+## 10. For the teacher only (not student text)
+
+EN, with FACTS rows: the lesson shows what the national guideline calls type 1 heart attack, and heart attacks without a
+blocking clot also occur among Mongolians (F-167, F-168); the guideline's time targets are what it asks of the health
+service and are not taught as numbers (F-169); in women, people with diabetes and older people the signs are often
+weaker (F-174); catheter treatment has been done in Mongolia since 1997 (F-171); in a real heart attack the pulse can be
+fast or uneven, the lesson keeps one steady beat (F-164); after a stent the guideline gives two platelet-blocking
+medicines (F-123; no drug names to students); typical chest pain on effort is relieved by rest (F-187; the medicines for
+it are not named to students); the textbook's "20 minutes" sentence (p. 56) is said in the lesson only as "in animal
+experiments" followed by the call (F-114); the textbook's "damages the wall very slightly" becomes "an unbroken lining
+that works less well" (F-070); the emergency number is 103 today, re-checked before every release (F-138; 112 is
+decided but not in service). "Do not drive there yourself" is not said to students until a Mongolian physician confirms
+it for soums far from an ambulance post (F-137).
+
+«Монгол»
+
+Хичээл үндэсний удирдамжийн 1-р хэлбэрийн шигдээсийг харуулдаг; бөглөрүүлэх бүлэнгүй шигдээс монголчуудад ч тохиолддог
+(F-167, F-168). Удирдамжийн хугацааны зорилтууд нь эрүүл мэндийн байгууллагаас шаардах зүйл бөгөөд сурагчдад тоогоор
+заахгүй (F-169). Эмэгтэйчүүд, чихрийн шижинтэй хүн, ахмад настанд шинж тэмдэг сул, тодорхой бус байх нь элбэг (F-174).
+Монголд уян гуурсаар эмчлэх аргыг 1997 оноос хийж байна (F-171). Бодит шигдээсийн үед судасны цохилт хурдан эсвэл жигд
+бус байж болно; хичээл нэг жигд цохилттой (F-164). Стент тавьсны дараа удирдамжаар ялтсын бөөгнөрлийг саатуулах хоёр эм
+өгдөг (F-123; сурагчдад эмийн нэр хэлэхгүй). Ачааллын үеийн ердийн цээжний өвдөлт амрахад өнгөрдөг (F-187). Сурах
+бичгийн «20 минут» гэсэн өгүүлбэрийг (56-р тал) хичээлд зөвхөн «амьтны туршилтад» гэж, дараа нь дуудлагын өгүүлбэртэй
+хамт хэлдэг (F-114). Сурах бичгийн «ханыг маш бага гэмтээнэ» гэснийг «бүтэн боловч сул ажилладаг дотор давхраа» гэж
+хэлдэг (F-070). Түргэн тусламжийн дугаар өнөөдөр 103; хувилбар гаргах бүрийн өмнө дахин шалгана (F-138; 112 руу шилжих
+шийдвэр гарсан ч ажиллаж эхлээгүй). «Өөрөө машинаар бүү яв» гэснийг түргэн тусламжаас алс сумдад тохирох эсэхийг монгол
+эмч батлах хүртэл сурагчдад хэлэхгүй (F-137).
+
+---
+
+## 11. The worksheet and the link to the headset
+
+EN: `docs/lesson/WORKSHEET.md` (Mongolian). Side A before the lesson (pre-questions); side B: the five-step model page,
+the three prevention rules and the advice for home (step 5), the post-questions (next lesson in Variant H), two lines on
+how the lesson felt (reported separately, never as learning). The student never copies a code from the headset: after
+taking it off, the student writes the number on the headset's sticker (and in a station round, the round) on the sheet.
+
+«Монгол»: `docs/lesson/WORKSHEET.md`. А тал - хичээлийн өмнө (урьдчилсан асуулт); Б тал: таван алхмын загварын хуудас,
+урьдчилан сэргийлэх гурван дүрэм ба гэрийнхэнд өгөх зөвлөгөө (5-р алхам), дараах асуулт (H хувилбарт дараагийн хичээлд),
+хичээл ямар санагдсан тухай хоёр мөр (сурлагын үр дүнд тооцохгүй). Сурагч шилнээс код хуулдаггүй: шилээ тайлсны дараа
+шилний наалтан дээрх дугаарыг (станцаар бол ээлжийн дугаарыг) хуудсандаа бичнэ.
+
+---
+
+## 12. Questions for you (please answer in any form)
+
+«Монгол»
+
+1. Таны хичээлийн түүх, таван алхам VR-д танигдахуйц байна уу? «Алхам 1-5» гарчиг таны хичээлийн нэртэй таарч байна уу?
+2. 5-р хэсгийн ялгаануудыг тайлбарласан өгүүлбэрүүд танд тохиромжтой юу? Өөрөөр хэлэх санал байна уу?
+3. 5.2 хэсгийн цаасан загварын өөрчлөлтийг (хоёр судал) туршиж үзэх боломжтой юу?
+4. «эмбол», «хэлтэрхий», «томруулагч», «уртааш зүссэн загвар», «цусан хангамж» гэсэн үгс ангид тань ойлгомжтой юу?
+5. Батын өвөөгийн түүх, 3-р үзэгдлийн «хэрэв» загвар сурагчдад хэт хүнд санагдах уу? Аав ээжийн тухай мэдээллийг
+   танилцуулгадаа хэлэх үү?
+6. H хувилбар (0-5 таны оршил, 5-30 шил, 30-40 таны 5-р алхам) 40 минутад багтах уу? Хэдэн шил байвал станцаар хийх вэ?
+7. Ажлын хуудас (А, Б тал) таны ангид тохирох уу?
+8. Монгол бичвэрийг бүтнээр нь уншиж засах боломж байна уу?

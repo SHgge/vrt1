@@ -307,3 +307,14 @@ end ring and the S2 map show the narrowest point. (3) Until round 2 confirms N, 
 drawn cells 20 times too large, about 1,000x slower; xr and art adapt the model size to it.
 Why: chest pain on effort needs a tight narrowing (F-187); one plaque keeps one story; 65 is a plausible grandfather age
 with a sourced average.
+
+## D-024 Lesson-designer U01 defaults (SCENES part U)
+
+Date: 2026-12-05 15:2x +0800
+By: main session under D-008 (the owner may overrule at GATE U1).
+Decision: (1) SCENES part U is the plan for Wave B: new steps S0-07, S0-09, S2-11, S3-11, S3-12 (DEEPEN, pending bio),
+S4-10 (EXTRA), S5-05; retired S2-05, S2-06, S2-07 (as a Scene 2 step), S5-01; cuts C-1..C-7; main design 1,520 s.
+(2) S5-05 "build the model" = one press per piece (65 s); xr's choose-then-place is not used. (3) The cutaway is also
+the Scene 4 model; F-155 and S4-04.cap.0 follow the cutaway's 40x (bio round 2). (4) Variant H ends the headset part at
+about 30:20; the teacher guide says so. (5) Jury demo about 7:11 counts as "about 7 minutes" (D-008).
+Why: keeps the main route inside the 28-minute cap with 160 s slack and one model for Scenes 2-4.

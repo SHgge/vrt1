@@ -26,7 +26,7 @@ only, never copied, traced, embedded or committed.
 ## Steps
 
 - [x] 1 D-018 recorded, T-007 opened, teacher slides extracted to .claude/state/teacher-ppt/ — commit: (this commit)
-- [ ] 2 Wave A round 1: seven agents in parallel (files above) — commit: <hash>
+- [x] 2 Wave A round 1: seven agents in parallel (files above) — commits 86a1fa8 9eece5f 4a689a9 c54d417 491270e afe2f66 + lesson
 - [ ] 3 Wave A round 2: bio review of the new lines and SCENES into SCRIPT; reconcile budget / layout / art — commit: <hash>
 - [ ] 4 GATE U1 summary to the owner — commit: <hash>
 - [ ] 5 Wave B build (dev scenes per directory) — commit: <hash>
@@ -34,7 +34,7 @@ only, never copied, traced, embedded or committed.
 
 ## Evidence
 
-Wave A round 1 commits: sound 86a1fa8, xr 9eece5f (D-020), render 4a689a9 (D-021), art c54d417, research R11 491270e (D-022), bio round 1 (this commit, D-023).
+Wave A round 1 commits: sound 86a1fa8, xr 9eece5f (D-020), render 4a689a9 (D-021), art c54d417, research R11 491270e (D-022), bio round 1 afe2f66 (D-023), lesson round 1 (this commit, D-024).
 
 ## Round 2 reconciliation list (main session routes each)
 
