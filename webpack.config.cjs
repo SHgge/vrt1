@@ -14,6 +14,65 @@ const XR_PROFILES = path.join(
 );
 const XR_PROFILE_DIRS = ['meta-quest-touch-plus', 'generic-trigger'];
 
+/** Boot chunks (PERF_BUDGET E.1): `boot-<name>`, never `boot-shared`'s
+ *  own output (it is made by the split below, not named in an import). */
+const BOOT_CHUNK = /^boot-(?!shared$)/;
+
+// The S1-07 shell placement table (src/bio/shell-table.json, written
+// offline by src/bio/shell-layout.js; 1,302 rows of 7 numbers with 5
+// decimals) is the largest piece of data on the student path: 84.6 kB of
+// digits in the bundle. PERF_BUDGET E.1 / open point 19 (a), D-021 item 3:
+// the bundle carries it PACKED, the JSON file in the repository stays the
+// one source. At build time the rows become 16-bit integers (positions in
+// steps of POS_RANGE / 32,767 = 34 um, error at most 17 um; quaternion
+// components in steps of 1 / 32,767, error at most 1.5e-5), base64 in a
+// tiny ES module that decodes them once when the module first runs and
+// exports the SAME object shape (`rows` = arrays of 7 numbers, `index`,
+// and every other key unchanged), so src/bio/shell.js and the dev scenes
+// read it as before. 17 um is under a 20th of an eye-buffer pixel at the
+// shell's 0.75 m (0.066 degree per pixel = 0.86 mm) and under the
+// placement's own front tolerance (0.5 mm); the rows shell.js hides
+// (cockpit volume, UI sight cones) are the same 603 of 1,302 with the packed
+// and the JSON values (checked 2026-12-05). Applied to dev and production
+// builds alike, so the audits and shots see what ships.
+const SHELL_TABLE_FILE = path.join(__dirname, 'src/bio/shell-table.json');
+const SHELL_TABLE_REQUEST = /(^|\/)shell-table\.json$/;
+/** Largest |coordinate| the packing accepts (metres); the table's outer
+ *  radius is 1.11 m. A table that grows past it fails the build. */
+const SHELL_POS_RANGE = 1.125;
+
+/** Packs the table into the source of an ES module (see above). */
+function packShellTableModule() {
+	const table = JSON.parse(fs.readFileSync(SHELL_TABLE_FILE, 'utf8'));
+	const rows = table.rows;
+	const values = Buffer.alloc(rows.length * 7 * 2);
+	let o = 0;
+	for (const r of rows) {
+		if (!Array.isArray(r) || r.length !== 7) throw new Error('shell-table.json: every row must hold 7 numbers');
+		for (let k = 0; k < 7; k++) {
+			const range = k < 3 ? SHELL_POS_RANGE : 1;
+			if (!(Math.abs(r[k]) <= range)) throw new Error(`shell-table.json: value ${r[k]} outside +/-${range} (webpack.config.cjs SHELL_POS_RANGE)`);
+			values.writeInt16LE(Math.round((r[k] / range) * 32767), o);
+			o += 2;
+		}
+	}
+	const index = Buffer.alloc(table.index.length * 2);
+	table.index.forEach((v, i) => index.writeUInt16LE(v, i * 2));
+	const rest = { ...table };
+	delete rest.rows;
+	delete rest.index;
+	return `const R = ${SHELL_POS_RANGE};
+function bytes(s) { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new DataView(u.buffer); }
+const v = bytes('${values.toString('base64')}');
+const x = bytes('${index.toString('base64')}');
+const rows = new Array(${rows.length});
+for (let i = 0; i < rows.length; i++) { const r = new Array(7); for (let k = 0; k < 7; k++) r[k] = (v.getInt16((i * 7 + k) * 2, true) / 32767) * (k < 3 ? R : 1); rows[i] = r; }
+const index = new Array(${table.index.length});
+for (let i = 0; i < index.length; i++) index[i] = x.getUint16(i * 2, true);
+export default Object.assign(${JSON.stringify(rest)}, { rows, index });
+`;
+}
+
 // Dev-server report channel (task T-003): the page's dev chunk POSTs a JSON
 // read-out taken on the headset (`?xrinfo=1`, `?fps=1`; src/dev/xr-info.js)
 // and it is written to .claude/state/device-reports/<UTC time>-<kind>.json
@@ -320,6 +379,15 @@ module.exports = (env, argv) => {
 				// Whether the report route exists for this bundle (see above).
 				__DEVICE_REPORT__: JSON.stringify(serving),
 			}),
+			// The packed shell table (SHELL_TABLE_FILE above): every import of
+			// shell-table.json gets the decoding module instead, as a data URI
+			// (webpack's own `data:` scheme; no loader file). Read again on
+			// each resolve, so a regenerated table is picked up by the next
+			// build (the dev server's watcher does not see the JSON itself:
+			// reload after another file changes, or restart the server).
+			new webpack.NormalModuleReplacementPlugin(SHELL_TABLE_REQUEST, (resource) => {
+				resource.request = `data:text/javascript;base64,${Buffer.from(packShellTableModule()).toString('base64')}`;
+			}),
 			new ESLintPlugin({
 				extensions: ['js'],
 				eslintPath: require.resolve('eslint'),
@@ -372,7 +440,34 @@ module.exports = (env, argv) => {
 		// become an unnamed third chunk on the student path (each async
 		// chunk carries what the main chunk lacks; a module is still run
 		// once, whichever chunk brings it first).
-		optimization: { splitChunks: false },
+		// ONE exception (D-021 item 3, render plan U01 section 6, E.1 lever
+		// (d)): a module that two or more BOOT chunks carry (today
+		// `boot-scene1` and `boot-preview`; with Update 01 also `boot-room`
+		// and `boot-scene2..5`) lives once, in the boot chunk
+		// `boot-shared`. Only boot chunks take part (the `chunks` filter):
+		// dev and emulator chunks keep their own copies and never pull a
+		// module onto the student path. webpack fetches `boot-shared`
+		// together with whichever boot chunk asks for it first (one
+		// `import()` = both files, awaited before the warm-up like any boot
+		// chunk); modules the main chunk already holds are never copied.
+		optimization: {
+			splitChunks: {
+				chunks: (chunk) => BOOT_CHUNK.test(chunk.name || ''),
+				minSize: 0,
+				cacheGroups: {
+					default: false,
+					defaultVendors: false,
+					bootShared: {
+						name: 'boot-shared',
+						chunks: (chunk) => BOOT_CHUNK.test(chunk.name || ''),
+						minChunks: 2,
+						minSize: 0,
+						enforce: true,
+						reuseExistingChunk: false,
+					},
+				},
+			},
+		},
 		devtool: production ? false : 'source-map',
 	};
 };

@@ -36,6 +36,10 @@
  *   (objects built after the boot warm-up, e.g. a dev scene) and in every
  *   session's warm frames (below).
  *
+ *   WAITS (`registerWarmWait(promise, label)`, T-007): asynchronous boot
+ *   work (an atlas painted after an image decode) that the next warm pass
+ *   awaits before it compiles and uploads, so one boot warm-up covers it.
+ *
  *   IN EVERY SESSION (E.3 step 7; `updateSessionWarmup` each frame before
  *   renderer.render): the first WARM_FRAMES frames are drawn with
  *   `frustumCulled = false` on every object, and in each of them the
@@ -404,6 +408,61 @@ export function getWarmRegistry() {
 	return Array.from(registry, (o) => o.name || o.type);
 }
 
+// ── Waits: async boot work the warm pass must not run ahead of ──────────
+
+/** Longest wait for a registered promise before a warm pass goes on. */
+const WAIT_MS = 15000;
+/** label -> promise, until the next warm pass has awaited it. */
+const waits = new Map();
+
+/**
+ * Registers asynchronous boot work that fills what the warm pass must find
+ * ready (T-007 render plan section 6, PERF_BUDGET E.1 / E.3): e.g. the room
+ * atlas painted after the school logo's JPEG is decoded (`img.decode()`),
+ * a canvas drawn after the font settles. The next `warmUp` / `warmObjects`
+ * awaits every registered promise (at most WAIT_MS in total) BEFORE it
+ * compiles and uploads, so the atlas is uploaded at boot and never by a
+ * `needsUpdate` inside the session (a 45-60 ms frame on the headset).
+ * A rejected or late promise is reported (`waits` in the pass report)
+ * and logged; the pass then goes on.
+ *
+ * @param {Promise<*>} promise resolves when the work is done
+ * @param {string} label for the report, e.g. 'Room_Atlas'
+ */
+export function registerWarmWait(promise, label = 'wait') {
+	if (promise && typeof promise.then === 'function') waits.set(String(label), promise);
+}
+
+async function awaitWarmWaits(report) {
+	report.waits = [];
+	if (!waits.size) return;
+	const entries = Array.from(waits);
+	waits.clear();
+	let timer = 0;
+	const late = new Promise((resolve) => {
+		timer = setTimeout(() => resolve('late'), WAIT_MS);
+	});
+	const t0 = performance.now();
+	await Promise.all(
+		entries.map(([label, p]) =>
+			Promise.race([
+				Promise.resolve(p).then(
+					() => 'ok',
+					(err) => `failed: ${errorText(err)}`,
+				),
+				late,
+			]).then((state) => {
+				report.waits.push({ label, state, ms: Math.round(performance.now() - t0) });
+				if (state !== 'ok') {
+					report.notes.push(`warm wait ${label}: ${state}`);
+					console.error(`[render] warm wait ${label}: ${state} - its textures may upload in the session`);
+				}
+			}),
+		),
+	);
+	clearTimeout(timer);
+}
+
 /** Topmost ancestors of registered roots that are NOT in `scene`. */
 function detachedTops(scene) {
 	const tops = new Set();
@@ -641,6 +700,7 @@ export function warmUp({
 			shrunk: controllers.shrunk,
 		};
 		for (const note of controllers.notes) report.notes.push(note);
+		await awaitWarmWaits(report);
 		await warmPass({
 			renderer,
 			scene,
@@ -692,6 +752,7 @@ export function warmObjects(list, ctx = {}) {
 			report.notes.push('no renderer / scene / camera known: call warmUp first or pass them');
 			return report;
 		}
+		await awaitWarmWaits(report);
 		await warmPass({ renderer, scene, camera, report });
 		report.after = counts(renderer);
 		report.ms = Math.round(performance.now() - t0);

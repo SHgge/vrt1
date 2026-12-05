@@ -62,6 +62,19 @@ export const BUDGET = Object.freeze({
 		'S3-calm': state(222000, 288000, 94, 28, 28, 6, 0),
 		S4: state(135000, 135000, 84, 16, 28, 4, 0),
 		S5: state(100000, 100000, 72, 10, 20, 4, 0),
+		// Update 01 (T-007, D-018): PERF_BUDGET D.6, PLANNED rows (arithmetic
+		// on the render plan's allowances, nothing measured yet). The perf
+		// presets of these ids come with the room (Wave B2 / C).
+		'R-room': state(273000, 283000, 90, 22, 32, 6, 300),
+		'R-effort': state(273000, 283000, 90, 22, 32, 6, 300),
+		'R-scar': state(277000, 287000, 90, 22, 32, 6, 300),
+		'R-true': state(270000, 270000, 90, 22, 32, 6, 300),
+		'R-lens': state(301000, 329000, 102, 22, 32, 6, 300),
+		'M-narrow': state(273000, 283000, 102, 22, 32, 6, 300),
+		'M-clot-lens': state(305000, 334000, 106, 22, 32, 6, 300),
+		'M-stent': state(291000, 302000, 96, 22, 32, 6, 300),
+		'R5-build': state(289000, 300000, 102, 22, 32, 6, 300),
+		'R-calm': state(262000, 262000, 90, 22, 32, 6, 0),
 	}),
 	programs_total: 40,
 	texture_mib_resident: 96,

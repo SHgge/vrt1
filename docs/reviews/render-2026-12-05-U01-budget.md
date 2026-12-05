@@ -423,3 +423,100 @@ then the remedy is to restore them, not to raise the ceiling.
   stencil run HOLDS whenever the other does, with p95 at most 0.2 ms higher.
 - The look and comfort checks (cutaway legibility from the seat, heart realism, the comfort of the moving model blood)
   belong to art, bio and xr. They are not listed here.
+
+## Addendum B1 (Wave B1 build, T-007 step 5; quest-render-engineer)
+
+Written 2026-12-05 by quest-render-engineer after the Wave B1 render build on `dev` at 91565aa (render files only; the
+measurements were taken in a scratch worktree of 91565aa plus this set, so the other owners' mid-edits did not enter
+them). API and requests: `docs/agent/tasks/T-007-api-render.md`.
+
+### B1.1 Built
+
+- D.6 rows in the D.5 machine block with their `src/render/budget.js` mirror (`R-room` ... `R-calm`, values unchanged).
+- P-1 lever (d) `boot-shared` and lever (a) the packed shell table, both in `webpack.config.cjs` (no src/bio edit: the
+  table JSON stays the one source; the build packs it). Lever (b), the font subset, is measured and handed to the
+  lesson-designer (src/ui/fonts is theirs).
+- `src/render/environment.js` (room / inside fog, clear colour, foveation; held to the covered frame);
+  `addFogUniforms` + `FOG_VERTEX_FROM_WORLD` (C4 and the hearts); `registerWarmWait` (one boot warm-up also covers
+  atlases painted after an async decode).
+
+### B1.2 Rulings on ART K.9 (render items; one line each)
+
+1. Lens form: barrel (form A), D-026; the lens chamber stays the fallback (same draw rules, shallower housing).
+2. Dissolve vs blend: no blended fade anywhere in the room (a blend changes the program key and puts a blended layer
+   over the exhibits). The lens opens and closes by a VISIBILITY CUT at the midpoint of UI-124's 0.2 s (its rim is on the
+   stock std key, which cannot dissolve without a new program); the cut heart changes by a DITHERED dissolve inside
+   `Bio_HeartModel` (uniform threshold against an object-space hash, `discard`, always compiled, uniform-gated; both
+   forms opaque, both drawn for 0.3 s = +1 draw). `discard` turns off early depth rejection for the hearts' draws only:
+   they cover about 1-2 % of the view (INFERENCE, not measured).
+3. Third room draw (satin instance): allowed. Same key (stock std + map; roughness and metalness are uniforms), +1 draw
+   per eye: R-room 44 / 88 against its row of 90.
+4. Depth tint in the lens: by the cell programs' existing depth reddening (`uRedden` start / end / amount and
+   `uReddenColor` = Blood Haze on the lens's own materials, built with `createCellMaterial({ redden })`), NOT a
+   per-instance colour (`instanceColor` on a mesh that had none adds `USE_INSTANCING_COLOR` to the key: +1 program per
+   cell key). Never `material.clone()` a bio material (it copies the shared `BIO_SHARED` vectors).
+5. Locator ring: drawn by `Bio_HeartModel` in rest-pose object coordinates (art's preferred form): 0 draws, 0 CPU per
+   frame, rides the beat exactly; the shader test (distance to the anchor, 8-10 dashes by angle) is gated by a uniform.
+   The per-frame UI ring is refused (one more draw plus a CPU copy of the deformation).
+6. Fragment-spot mask: accepted as specified: `uniform vec4 uSpots[4]` (centre in rest-pose object space, radius; 0 =
+   off), a fixed 4-step loop inside the overlay branch only; no texture.
+7. Cells at N about 43 by coverage (180-260 red cells): inside the row's V = 10.6 k per eye (about 260 x 12 + 13
+   platelets + 1 white cell = about 4-5 k per eye); the 12-triangle low disc stays right at about 7.5 px. Fill of the
+   larger cells: about 260 x 44 px = 11 k px per eye, 0.4 % of the 2.96 M px eye buffer; the lens cells (at most 200 on
+   the 80-triangle mesh at about 14 px) about 1 % with their overlap. Not a cost item (ARITHMETIC).
+8. «Бодит цус» contrast: zero texture contrast by uniforms (`uColA = uColB`, `uBump 0`, `uSpec 0` on the mound key, or a
+   flat band code of the model program as `CUT_CODE.fluid` in src/bio/model-material.js does); never a sub-pixel texture
+   scale (aliasing into the grain bio A-3 forbids, and every fetch then hits the smallest mip).
+9. Lights in the room (not a K.9 item; ruled because the mid-edit `applyRoomStockLights` would run in the swap frame):
+   the stock rig is set ONCE at boot to the room values and never switched (it shades the cockpit, which must not change
+   in view, K.1.8); `BIO_SHARED` switches in the covered frame; exposure is constant. Art owes one cockpit sheet under
+   the room rig (Scene 1 and the room).
+
+### B1.3 Barrel lens draw rules (D-026)
+
+1. Drawn in the two normal eye passes: no render target, no stencil, no clipping plane, no material swap, no blended
+   part (no glass, no fade layer).
+2. Parts and keys: rim (`Lens_Rim`, plain std, 1.2 k triangles); housing (closed tube and back, opaque,
+   `Bio_ShellBackdrop` key with its existing `side`: the geometry is wound so that side faces the eye); one back patch
+   per station kind (`Bio_Wall` / `Bio_Tissue_section_wallWindow` / `Bio_Tissue_fibrin_scan` +
+   `Bio_Cell_platelet_active`), switched by visibility; the miniature cells on the existing cell keys with the lens's own
+   material instances. Allowance per eye: fixed 5 k triangles, cells at most 18 k at P100, at most 6 draws.
+3. Occlusion does the masking: the housing is nearer (1.40 m) than the cut face (1.55 m), so three's front-to-back
+   opaque sort draws it first and early depth rejects the cutaway behind it. No `renderOrder` or `depthTest` tricks.
+4. Lanes are windowed to the barrel (own lane group, own instance buffers); `count` 0 while closed; no instance outside
+   the barrel; no zero-scale instance inside `count`.
+5. Shown only in R-room, M-narrow and M-clot (one lens at a time); never in M-stent or R5-build (P25 would pass 150 k
+   per eye); hidden (count 0, root invisible) before the first frame of any world fade and in every calm state (the
+   calm glass covers it; "continue" finds it open, UI-124).
+6. Open / close: a visibility cut at the midpoint of the 0.2 s ramp (B1.2 item 2); nothing appears in front of the rim
+   plane; never scaled, flown or grown.
+7. Fog amount 1 on every lens material (the room fog hazes nothing at 1.4 m; the world fade and the calm glass reach it).
+   Light: `BIO_SHARED` with the room values; depth by `uRedden` (B1.2 item 4) and the housing colours.
+8. The governor changes the miniature's counts only while the lens is closed; the counts follow the tier factor k.
+9. Every lens part is under one root registered with `registerWarmObjects` at boot, all three back patches included.
+
+### B1.4 Measurements (COUNTS on the Mac: headless Chrome, IWER, tier P100; never a frame time)
+
+Before = scratch worktree of 91565aa; after = the same plus the render set; `bash tools/perf.sh --prod of=play
+preview=1` (shell + 13 states), 2026-12-05 15:49-16:00 +0800: PERF GREEN, 503 PASS, 0 FAIL;
+`budget-module-mirrors-D.5` identical with the ten new rows. `bash tools/check.sh` GREEN on the set alone.
+
+| Bundle (`npm run build:prod`) | Before | After | Change |
+|---|---|---|---|
+| main chunk | 929,739 B (256,390 gzip) | 931,698 B (256,936 gzip) | +1,959 B (split-chunk runtime, environment / fog / warm-wait code) |
+| `boot-scene1` | 213,361 B | 64,809 B | shell table packed (84.6 -> 28.7 kB) and shared modules moved out |
+| `boot-shared` (new boot chunk) | - | 92,548 B (34,211 gzip) | the modules boot-scene1 and boot-preview share, once |
+| student JS (main + boot) | 1,143,100 B (337,088 gzip) | 1,089,055 B (327,168 gzip) | -54,045 B |
+| `boot-preview` | 298,846 B | 206,385 B | -92,461 B |
+| a `?preview=1` visit | 1,441,946 B | 1,295,440 B | -146,506 B |
+| headset path | 1,863,901 B | 1,809,856 B | -54,045 B; 1,618,384 B with the font subset (scratch build, -191,472 B more) |
+
+Existing states, after vs before (the last green run, `.shots/perf-*.json` of 03:34-03:39 on e953e20, same product
+code): programs resident 39 in every state, 39 -> 39 through the session warm frames, nothing compiled or uploaded;
+textures resident 63.09 MiB (46); geometry resident 5.57-5.59 MiB; programs in use, draws, textures in use and
+geometry in use identical in all 14 states; triangles identical in 12. S2-lapse 89,004 -> 89,052 and S3-replay
+186,232 -> 225,016 differ, and NOT because of this set: clean 91565aa without it gives the same 225,016 for S3-replay
+(a re-run of that state alone, 16:0x); both are animated windows (the lapse and the replay growing) under their rows
+(283,000 and 288,000).
+
+Projection (ARITHMETIC) and the E.1 decision left to the main session: PERF_BUDGET open point 19 STATUS.

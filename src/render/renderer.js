@@ -42,6 +42,7 @@ import {
 } from './warmup.js';
 import { governorSession, startGovernor, updateGovernor } from './governor.js';
 
+import { bindEnvironmentRenderer } from './environment.js';
 import { initFoveation } from './foveation.js';
 import { installFogChunks } from './fog.js';
 
@@ -107,6 +108,9 @@ export function createRenderer(container, options = {}) {
 			: FRAMEBUFFER_SCALE,
 	);
 	initFoveation(renderer, 'still');
+	// World environments (fog values, foveation kind) are held until a
+	// covered frame while a session runs (src/render/environment.js).
+	bindEnvironmentRenderer(renderer);
 	container.appendChild(renderer.domElement);
 	return renderer;
 }
