@@ -270,3 +270,16 @@ decision. (3) D-019 addendum: the school logo is a brand picture, not student te
 does not apply to the Latin letters inside the logo image.
 Why: (1) one seat, no full fades; (2) the conservative reading of the comfort rule until the headset decides;
 (3) the logo is an image of a name, not a line the student must read.
+
+## D-021 Update 01 render plan (render review U01, 2026-12-05)
+
+Date: 2026-12-05 14:4x +0800
+By: main session under D-008.
+Decision: (1) `programs_total` stays 40 (P-3); Wave B must meet the review's reuse conditions C1-C4 (cutaway on the
+generalised treatment-model shader with fog, opaque mark-3 smear, model cells on the existing cell programs through
+uniforms only with the narrowing as a uniform-gated branch, Scene 4 exhibits fogged so Scene4_ExhibitGlass goes);
+`Bio_HeartModel` is the only new program. (2) Magnifier = barrel lens drawn in the normal eye passes (P-2); no
+render-to-texture, no stencil. (3) JS size E.1 (P-1): in Wave B take the three cheap levers first (shared modules once,
+quantised shell table, font subset) and measure; a limit raise or the procedural controller handle is decided only
+after that measurement.
+Why: the plan fits the budget with one program spare; the lens adds no view; the size levers cost no feature.

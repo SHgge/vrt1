@@ -732,6 +732,51 @@ headset_path_bytes 2000000
 ```
 <!-- perf-budget:end -->
 
+### D.6 Update 01 states (T-007, D-018): PLANNED rows, not yet in the machine block
+
+Added 2026-12-05 15:05 +0800 inside D-016 (no ceiling changed; `programs_total` stays 40). Working, conditions and
+alternatives: `docs/reviews/render-2026-12-05-U01-budget.md`. These rows are PLANNED (ARITHMETIC on allowances; nothing
+built). They enter the D.5 block only in Wave B, in the same change as their mirror in `src/render/budget.js` and the
+perf presets: a block row without its mirror fails `budget-module-mirrors-D.5`. Building blocks per eye (k triangles):
+
+| Block | k triangles per eye |
+|---|---|
+| common | 40.0 |
+| room (one atlas mesh) | 30.0 |
+| cutaway model walls (generalised `Bio_TreatmentModel`) | 20.0 |
+| model cells, V at k = 1 (600 red low discs + 30 platelets + 6 white cells, 1 per 20, F-015) | 10.6 |
+| true-size fluid | 4.0 |
+| two hearts (one shared geometry) | 2 x 20.0 |
+| heart slice | 2.0 |
+| labels and gauges | 1.0 |
+| magnifier fixed | 5.0 |
+| magnifier cells, V | 18.0 |
+| fragments | 2.1 |
+| tools on the model | 9.0 |
+| Scene 5 kit | 8.0 |
+
+| State (planned id) | Triangles P50 / P100, per frame | Draws per frame | Programs in use | Textures in use, MiB | Geometry in use, MiB | CPU-moved instances |
+|---|---|---|---|---|---|---|
+| R-room | 273,000 / 283,000 | 90 | 22 | 32 | 6 | 300 |
+| R-effort | 273,000 / 283,000 | 90 | 22 | 32 | 6 | 300 |
+| R-scar | 277,000 / 287,000 | 90 | 22 | 32 | 6 | 300 |
+| R-true | 270,000 / 270,000 | 90 | 22 | 32 | 6 | 300 |
+| R-lens | 301,000 / 329,000 | 102 | 22 | 32 | 6 | 300 |
+| M-narrow | 273,000 / 283,000 (lens open: as R-lens) | 102 | 22 | 32 | 6 | 300 |
+| M-clot-lens (worst) | 305,000 / 334,000 | 106 | 22 | 32 | 6 | 300 |
+| M-stent | 291,000 / 302,000 | 96 | 22 | 32 | 6 | 300 |
+| R5-build | 289,000 / 300,000 | 102 | 22 | 32 | 6 | 300 |
+| R-calm | 262,000 / 262,000 | 90 | 22 | 32 | 6 | 0 |
+
+Draw limits are the planned count + 2 per eye (D.4 rule). M-clot-lens (51 / 102 planned) is over the design target of
+100 and under the hard 140: a flagged exception like S2. P25 at most 145.3 k per eye (M-clot-lens). The magnifier is
+never offered in M-stent or R5-build: it would take P25 over 150. Resident after Update 01, planned:
+- programs 39 of 40 (- `Scene4_ExhibitGlass`, + `Bio_HeartModel`; conditions C1-C4 of the review);
+- textures about 77 MiB of 96;
+- geometry about 8.5 MiB of 16.
+
+The S0 row is replaced by R-room when the room replaces Scene 0.
+
 ## E. Global limits
 
 ### E.1 Bundle and download
