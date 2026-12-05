@@ -761,6 +761,59 @@ S3-06, S3-12, S4-03, S4-06, S5-05 (five placements with their runs and five feed
 stopwatch run (DC-033) confirms it, the cuts of U.13 apply in their order (H.2 item 3 first).
 
 
+### U.15 Fix round (T-007 Wave C, 2026-12-05): what the build does now
+
+Built behind `?preview=1&u01=1` (QA review qa-2026-12-05-T-007-u01, bio review bio-2026-12-05-T-007-visual, D-033).
+
+- Label strip in the room (D-033 (1), UI-121): NOTE.note.30 stands ALONE in every frame in which the model's enlarged
+  cells are drawn (from S0-01 on; S5-04 too); the other notes (NOTE.note.31 / .32 / .33 / .36, .7 / .12 during an
+  age run) take the slot only while no model cells are in view. With the lens open: NOTE.note.35 (NOTE.note.3 while the
+  back-eddy shows). The strip is uploaded before the panels in a frame (its note changes in the frame the exhibit does).
+  Time values: an age run «Секундэд {MO} сар» / «Секундэд {Y} жил» from the run's own lengths (S2-11 dial 20 months,
+  S2-90 and S5-03 runs 10 years per second); the S3-12 fragment run its lapse K («190× удаан», still slower than real);
+  a placement of S5-05 «Загвар», the bench at rest «Зогссон». The lens: «3000×», «1 м=333 мкм» (STRIP.fld.scale.9),
+  its own K and 1/N. One number rule for computed values: four digits plain, five grouped.
+- «Бодит цус» (QA M-1, D-033 (3)): xr's stand target on the cutaway, a free tool from S0-09 on wherever the cutaway
+  shows open blood (not on the bench, not in Scene 4's tool states). At S0-09 a press "on" shows S0-09.fbr.1 (caption
+  with "next"), then the page again. Not on the short route (no S0-09). Owed: a SCRIPT row that names the stand before
+  its first press (xr / UI-43).
+- S0-07: the instruction caption goes when "stairs" is pressed; the settled shortfall stays in free view 3 s before the
+  feedback panel (bio m-13). The feedback's «Чиний таамаглал: {P0h}» line is the panel's title plus the answer as BODY
+  line 1 (QA m-1: the joined line was 847 of 824.7 mm).
+- S2-11: the lens at the cap is offered when the lens can show the cap in section (sim / art fix round); S2-06.cap.2
+  stands only while it does (`labels.capSection`).
+- S3-12 (bio B1, QA M-2): page 1 is the explain layout, title STEP.ttl.4 with both lines of S3-12.cap.1, no button.
+  Each dial mark changes the room under ONE world fade (never a visibly shrinking clot): mark 1 the partial clot with
+  blood flowing past, the grandfather's heart at rest with only the 2-3 spots ('a-spots'); mark 2 the healed, thicker
+  deposit and the heart at rest. The "what if" flag stays on (NOTE.note.33 whenever the strip slot is free).
+- S4-06 / S4-10 (bio M-3, m-4, QA m-7): the heart goes to (c) reopened when the contrast run restores the flow; the
+  angiography picture leaves the front under one world fade before the hearts' pages (the cutaway stays down too, so
+  the hearts' notes can stand); page 2 is S4-06.cap.4 then S4-06.cap.5 (captions with "next"), the legend's scar row
+  from cap.4 on; page 3 a full panel. S4-10 shows the hearts' strip and S4-10.pan.1 in the caption layout without a
+  button.
+- Gauges and legend (bio M-1, M-2): xr's bars above the hearts read the cycle driver's ml per beat (digits on the
+  healthy heart only); the legend plate (ROOM.call.1, ROOM.call.2, S4-06.call.1) shows whenever the overlay is on or
+  stands. S5-05 uses the art's kit (BUILD_PLAN: each placement plays the cutaway's own states; no piece rests in the
+  lumen); one-line feedback rows stand as line 1 of the next bin's caption (as the wrong-piece caption does).
+- The hearts are the E-003 upright baked hearts (D-034, src/bio/heart-glb.js); the procedural hearts stand in until
+  the GLB has loaded inside the boot warm-up, and stay if it fails (`HEARTS_GLB` in u01-room.js). Scene 4 shows the
+  art's 40x wire and balloon on the cutaway (the wire out from the contrast run on).
+- Timing trims (D-033 (2)): S4-04 on routes without S4-03 heads its balloon page with S4-04.cap.0 (one page less);
+  S4-04.fbr.1 and .cap.3 share one page; the demo has two droplets (B.4), its S2-11 carries ROOM.cap.1's value line
+  on S2-11.cap.4 for both runs, S1-07 leaves the U01 demo (the true-size view stays on the stand at S0-09, a free tool
+  the presenter can show), and the demo ends without the classroom task page S5-04.pan.3 (it is for a class).
+
+Driver runs of this build (src/dev/scene-play.js, desktop emulated XR, the committed sim / art / xr sets plus this
+lesson set; model seconds as in U.14; nothing measured with a student or on the headset):
+
+| Route | Model s (driver) | Limit (D-033 (2)) | Note |
+|---|---|---|---|
+| main, as played | 1,604.9 | - | the driver is always ahead, so EXTRA S0-05, S1-05, S1-08, S2-09, S4-09, S4-10 played (136.5 s) |
+| main without EXTRA | 1,468.4; 1,548.9 = 25:49 with S0-01 at 90 s | 1,560 = 26:00 | S2-11 with the lens on the cap again; the E-003 GLB hearts fitted by xr's layout (a run on a loaded desktop read 1,569.8: every step 0.6-1.6 s longer at half the frame rate - a desktop artefact) |
+| demo | 444.8 = 7:25 (445.2 with the GLB hearts) | 450 = 7:30 | without S1-07 and the classroom page |
+| demo5 | 378.5 = 6:19 | - | |
+| short | 534.2 = 8:54 | 605 | S2-90 now plays its 5 s run |
+
 ## A. Learning outcomes
 
 Curriculum anchor (R6, fact-checked; read by eye in the 2019 programme, printed p. 72, and in the 2021 assessment book

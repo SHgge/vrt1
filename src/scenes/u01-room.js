@@ -28,9 +28,8 @@
  * path65slow (the S5-03 illustrations); `CUT_STATES` maps each to bio's
  * and sim's name.
  *
- * Stand-ins (the art owes them; named, listed in report().standIns): the
- * kit's bin bodies and the five build pieces (simple shapes on the plain
- * std program, no word on them). Nothing else here draws.
+ * Kit (S5-05): src/bio/build-kit-art.js (trays, pieces, BUILD_PLAN runs
+ * on the cutaway); Scene 4's 40x tools are built by world4.js.
  */
 import * as THREE from 'three';
 import {
@@ -41,10 +40,13 @@ import {
 	createCutawayModel,
 	cutawaySection,
 } from '../bio/cutaway.js';
+import { BUILD_PLAN, createBuildKitArt } from '../bio/build-kit-art.js';
 import { HEART, HEART_PHASE, createHeartModels } from '../bio/heart-model.js';
 import { BUILD_ORDER as KIT_ORDER, createBuildKit } from '../core/build-kit.js';
+import { STATION_TABLE, stationRows } from '../core/room-stations.js';
 import { STRINGS, fill, groupDigits } from '../lesson/strings.js';
 import { WORLD_MIX_UNIFORMS, isWorldFadeRunning } from '../core/fade.js';
+import { ageClock, lapseValue, magValue, thinValue } from './strip-values.js';
 import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import {
 	blockModelFlow,
@@ -66,20 +68,25 @@ import {
 } from '../audio/engine.js';
 import { createBarrelLens, createLensCellMaterials } from '../bio/lens.js';
 import { createCardiacDriver, createCutawayFlow, createLensFlow } from '../sim/index.js';
-import { magValue, thinValue, timeValue } from './strip-values.js';
+import { createHeartModelsGLB, loadHeartGeometryGLB } from '../bio/heart-glb.js';
+import { createLadTarget, fitHeartGroup, heartFitRows } from '../core/heart-fit.js';
 import { registerWarmObjects, registerWarmWait } from '../render/warmup.js';
 import { applyEnvironment } from '../render/environment.js';
 import { createHeartControls } from '../core/heart-controls.js';
+import { createHeartGauges } from '../core/heart-gauges.js';
 import { createLeukoRuffleTexture } from '../bio/small-cells.js';
 import { createMagDial } from '../core/dial.js';
 import { createMagnifier } from '../core/magnifier.js';
 import { createModelRoom } from '../bio/room.js';
+import { createRoomLegend } from '../core/room-legend.js';
 import { createRoomTransit } from '../core/room-transit.js';
+import { createTrueBloodStand } from '../core/true-blood-stand.js';
 import { getSessionState } from '../core/session-state.js';
 import { hitPlane } from '../core/room-marks.js';
-import { stationRows } from '../core/room-stations.js';
 
 const DEG = Math.PI / 180;
+/** D-034: the E-003 GLB hearts (false = procedural fallback). */
+const HEARTS_GLB = true;
 
 /** Lesson state name -> bio state, sim state (+ age), budget id (PERF_BUDGET
  *  D.6), stations offered, model flow sound. */
@@ -110,6 +117,10 @@ const AGE_STATE = Object.freeze({ 15: 'age15', 25: 'age25', 35: 'age35', 45: 'ag
 /** Heart states of the lesson -> sim driver state, bio overlay-mode state. */
 const HEART_STATE = Object.freeze({
 	a: { sim: 'a', bio: 'rest' },
+	// S3-12 mark 1 (bio Wave C B1, F-190 round 5): an EARLIER moment, blood
+	// flowing past a partial clot; only the 2-3 spots in the overlay code,
+	// the territory NOT hatched, the gauge at rest.
+	'a-spots': { sim: 'a', bio: 'rest', spots: true },
 	b: { sim: 'a', bio: 'stairs', stairs: true },
 	c: { sim: 'c', bio: 'blocked' },
 	'c-spots': { sim: 'c', bio: 'blocked', spots: true },
@@ -118,21 +129,38 @@ const HEART_STATE = Object.freeze({
 });
 /** States whose overlay stands without the supply toggle (the model shows
  *  the consequence; the legend is the overlay's own). */
-const OVERLAY_STANDS = new Set(['c', 'c-spots', 'd']);
+const OVERLAY_STANDS = new Set(['c', 'c-spots', 'a-spots', 'd']);
+/** Heart states of the "what if" (SCENES U.4: NOTE.note.33); the flag is
+ *  kept by the steps, so S3-12 mark 2 (state a) still carries it. */
+const WHAT_IF_STATES = new Set(['c', 'c-spots', 'a-spots', 'c-reopened', 'd']);
+/** States in which the patient's gauge differs from rest (NOTE.note.31). */
+const GAUGE_NOTE_STATES = new Set(['c', 'c-spots', 'c-reopened', 'd']);
+/** Cutaway states without «Бодит цус» (no open blood to show: the bench,
+ *  Scene 4's tools in the blocked channel). */
+const TRUE_BLOOD_NEVER = new Set(['build', 'wire', 'balloon', 'stent', 'blocked']);
+/** BUILD_PLAN end states (bio names) -> the lesson's state names: the
+ *  bench model after each placement (api-bio 8.2). */
+const BENCH_STATE = Object.freeze({ build: 'build', mark25: 'age25', mark45: 'age45', today: 'today', paleClot: 'paleClot', redClot: 'redClot' });
+/** One number rule for every computed value on the room strip (bio
+ *  Wave C m-7): four digits plain («1000×», «3000×», «1000× удаан»),
+ *  five and more grouped («20 000×»), as SCRIPT spells S0-06.cap.4. */
+const num = (n) => groupDigits(n, { plain4: true });
+function slowValue(K) {
+	return fill('STRIP.fld.time.3', { F: num(K) })[0];
+}
 
 /** Kit keys of src/core (BUILD_ORDER) <- the lesson's piece names. */
 const PIECE_KEY = Object.freeze({ cholesterol: 'cholesterol', white: 'white', platelet: 'platelets', fibrin: 'fibrin', red: 'red' });
-/** Stand-in colours of the kit (no word on any; bio owes the look). */
-const KIT_COLOURS = Object.freeze({ cholesterol: 0xe6cf96, white: 0xe9e6f0, platelets: 0xc9b8d8, fibrin: 0xf1ece0, red: 0xb8322c, wall: 0xc98c86 });
 
-/** Lens strip: 1 m in view = 1/LMAG m; written in mm with a decimal comma
- *  (two figures) because SCRIPT has no µm form of STRIP.fld.scale.8 yet
- *  (hand-back: a row is owed). */
+/** Model strip: 1 m in view = 1000/MAG mm (STRIP.fld.scale.8). */
 function mmPerMetre(mag) {
-	const mm = 1000 / mag;
-	if (mm >= 10) return groupDigits(mm);
-	const p = Math.pow(10, 1 - Math.floor(Math.log10(mm)));
-	return String(Math.round(mm * p) / p).replace('.', ',');
+	return num(1000 / mag);
+}
+/** Lens strip (bio Wave C m-1, F-185 round 5 (h)): «1 м={UM} мкм»
+ *  (STRIP.fld.scale.9), UM = 1 000 000 / the magnification SHOWN (two
+ *  significant figures), a whole number: 333 at 3000×. */
+function umPerMetre(shownMag) {
+	return num(Math.round(1e6 / shownMag));
 }
 
 /**
@@ -152,7 +180,13 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 	registerWarmWait(room.ready, 'Room_Atlas');
 	const cutaway = createCutawayModel();
 	root.add(cutaway.group);
-	const hearts = createHeartModels();
+	// D-034: the E-003 upright baked hearts (src/bio/heart-glb.js, the same
+	// API). The GLB loads asynchronously; until it resolves (inside the
+	// boot warm-up: registerWarmWait below) the procedural hearts stand in
+	// with every state applied, then `adoptHearts` swaps them. HEARTS_GLB
+	// false = the procedural hearts only (fallback if the GLB breaks an
+	// audit or fails to load).
+	let hearts = createHeartModels();
 	root.add(hearts.group);
 	const barrel = createBarrelLens();
 	const ruffle = createLeukoRuffleTexture();
@@ -210,50 +244,26 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 		},
 		onEvent: (e) => onHeart(e),
 	});
+	// S5-05 (bio Wave C B4; api-bio 8.2): the art's kit - six trays that
+	// show what each piece IS, the pieces at their spots on the cut face,
+	// and each placement PLAYS the cutaway's own states (BUILD_PLAN; the
+	// pieces shrink into the wall, none rests in the lumen). Zones are the
+	// art's spots on the cut face (xr's default zones lay in the channel).
+	const kitArt = createBuildKitArt({ cutaway, ruffle });
 	const kit = createBuildKit({
 		interactions,
 		parent: root,
 		mode: 'one-press',
-		hooks: {
-			showPiece: (key, t) => {
-				const p = pieces[key];
-				if (p) p.visible = t >= 0.5;
-			},
-			resetPieces: () => {
-				for (const k of Object.keys(pieces)) pieces[k].visible = false;
-			},
-		},
+		zones: kitArt.zones,
+		hooks: kitArt.hooks,
 		isReady: ready,
 		onEvent: (e) => onKit(e),
 	});
 	kit.show(false);
-	// Stand-in bins and pieces at the kit's places (plain std, fogged).
-	const pieces = {};
-	const kitGroup = new THREE.Group();
-	kitGroup.name = 'Room_KitStandIns';
-	kitGroup.visible = false;
-	root.add(kitGroup);
-	for (const key of Object.keys(KIT_COLOURS)) {
-		const c = kit.binCentre(key);
-		if (!c) continue;
-		const mat = new THREE.MeshStandardMaterial({ name: `Room_KitBinMaterial_${key}`, color: KIT_COLOURS[key], roughness: 0.8 });
-		const bin = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.08, 0.1), mat);
-		bin.name = `Room_KitBinBody_${key}`;
-		bin.position.copy(c).add(new THREE.Vector3(0, -0.02, -0.06));
-		bin.userData.standIn = true;
-		kitGroup.add(bin);
-	}
-	KIT_ORDER.forEach((key, i) => {
-		const c = kit.zoneCentre(i);
-		const mat = new THREE.MeshStandardMaterial({ name: `Model_BuildPieceMaterial_${key}`, color: KIT_COLOURS[key], roughness: 0.7 });
-		const m = new THREE.Mesh(new THREE.SphereGeometry(0.018, 16, 10), mat);
-		m.name = `Model_BuildPiece_${key}`;
-		m.position.copy(c).add(new THREE.Vector3(0, 0, -0.02));
-		m.visible = false;
-		m.userData.standIn = true;
-		pieces[key] = m;
-		kitGroup.add(m);
-	});
+	kitArt.placeBins((key) => kit.binCentre(key));
+	root.add(kitArt.group);
+	kitArt.show(false);
+	const kitGroup = kitArt.group;
 
 	// S3-12's time dial: two marks drawn as pictures (a small piece; a
 	// covered crack), no world fade, no words (UI-43).
@@ -274,6 +284,39 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 	cockpit.add(timeDialObj.group);
 	stage.addSlotObject(timeDialObj, 'control');
 
+	// «Бодит цус» (QA M-1, D-033 (3)): xr's stand target on the cutaway
+	// (src/core/true-blood-stand.js); one press toggles the true-size view
+	// (cells hidden, the opaque red fluid face; F-010, bio round 2). A free
+	// tool: it completes nothing (UI-77); S0-09 shows S0-09.fbr.1 on "on".
+	const stand = createTrueBloodStand({
+		interactions,
+		parent: root,
+		isReady: ready,
+		onEvent: (e) => {
+			if (e.type !== 'true-blood') return;
+			applyTrueBlood(e.on);
+			if (e.cause === 'press') {
+				playCue('SND-UI-TOGGLE', { variant: e.on ? 'on' : 'off' });
+				stage.emit({ type: 'true-blood', on: e.on, action: true });
+			}
+		},
+	});
+	let trueBloodShown = false;
+	// The "blood pushed per beat" bars above the hearts (bio Wave C M-1,
+	// F-189; digits on the healthy one only, G-172 - the widget's default)
+	// and the overlay legend between them (M-2; never a word on a heart).
+	const gauges = createHeartGauges({ parent: root });
+	gauges.show(false);
+	const legend = createRoomLegend({
+		parent: root,
+		rows: {
+			enough: { swatch: 'none', text: STRINGS['ROOM.call.1'] },
+			short: { swatch: 'hatch', text: STRINGS['ROOM.call.2'] },
+			scar: { swatch: 'stipple', text: STRINGS['S4-06.call.1'] },
+		},
+	});
+	legend.show(false);
+
 	// S0-04 (U01): the artery down the front on EITHER heart (SCENES U.6),
 	// one flat target over each heart's LAD locator, facing E.
 	let ladArmed = false;
@@ -281,14 +324,25 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 	const ladPlanes = [];
 	root.updateMatrixWorld(true);
 	const eye = new THREE.Vector3(0, 1.2, 0);
+	const ladBase = {};
+	/** The LAD target over a heart's locator, 2 x 2 degrees, facing E
+	 *  (again when the GLB hearts arrive; hidden then, never moved shown). */
+	function placeLad(key, plane) {
+		root.updateMatrixWorld(true);
+		const p = hearts[key].locator.getWorldPosition(new THREE.Vector3());
+		const sz = 2 * p.distanceTo(eye) * Math.tan(2 * DEG);
+		plane.position.copy(p).lerp(eye, 0.04);
+		plane.lookAt(eye);
+		plane.scale.setScalar(sz / ladBase[key]);
+	}
 	for (const key of ['healthy', 'patient']) {
 		const h = hearts[key];
 		const p = h.locator.getWorldPosition(new THREE.Vector3());
 		const d = p.distanceTo(eye);
 		const s = 2 * d * Math.tan(2 * DEG);
+		ladBase[key] = s;
 		const plane = hitPlane(s, s, `Model_Heart_${key === 'healthy' ? 'Healthy' : 'Patient'}_LAD`);
-		plane.position.copy(p).lerp(eye, 0.04);
-		plane.lookAt(eye);
+		placeLad(key, plane);
 		// Hidden while not offered: the ray goes to the NEAREST plane,
 		// offered or not (api-core "Rules every user must keep").
 		plane.visible = false;
@@ -319,9 +373,28 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 	let notes = [];
 	let roomStripOn = false;
 	let whatIf = false;
+	/** The age-run label while a run of the model's age plays (S2-11,
+	 *  S2-90, S5-03): ageClock() of the run's authored lengths, else null. */
+	let runLapse = null;
+	/** Last state of "the model's enlarged cells are in view" (D-033 (1)). */
+	let cellsWas = null;
+	const cellListeners = [];
+	/** «Бодит цус» (D-033 (3)): offered as a free toggle from S0-09 on. */
+	let trueBloodFree = false;
+	let trueBloodOn = false;
+	/** The scar legend entry (S4-06.call.1) stands from S4-06.cap.4 on. */
+	let scarLegend = false;
+	/** A placement of S5-05 plays on the bench: a model animation, no
+	 *  clock claimed (STRIP.fld.time.8 «Загвар»; bio m-5 «Зогссон» after). */
+	let buildRun = false;
+	/** S5-05's bench is set; the bench model's state (BUILD_PLAN ends). */
+	let onBench = false;
+	let benchState = null;
 	const reading = {};
 	/** True once an inset / lens of the very small vessels exists. */
 	const smallVesselsShown = false;
+	let gaugeOn = null;
+	let legendKey = null;
 
 	function setCut(name, { t = 20 } = {}) {
 		const s = CUT_STATES[name];
@@ -332,7 +405,13 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 		if (name !== 'fragment') cutaway.setFragment(-1);
 		fragmentRun = -1;
 		magnifier.setRoomState(s.budget);
-		if (s.stations) magnifier.setStations(stationRows(s.stations));
+		// M-4 (QA): the station SET changes only between open and blocked.
+		if (s.stations && s.stations !== stationSet) {
+			stationSet = s.stations;
+			magnifier.setStations(stationRows(s.stations));
+		}
+		if (trueBloodOn && TRUE_BLOOD_NEVER.has(name)) setTrueBlood(false);
+		if (lensOpenAt) barrel.setContent(lensOpenAt, cutaway.params);
 		// The sound follows a CHANGE of state only (the block cue is 3 s).
 		if (name !== soundState) {
 			soundState = name;
@@ -341,6 +420,7 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 		}
 		if (roomStripOn) pushStrip();
 	}
+	let stationSet = null;
 
 	function setHeart(state) {
 		const h = HEART_STATE[state];
@@ -356,8 +436,25 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 			driver.setStairs(false);
 			setStairs(false);
 		}
-		whatIf = state !== 'a' && state !== 'b';
+		// The "what if" frame is set by the steps (bio Wave C B1): a what-if
+		// heart state turns it on; only the steps turn it off.
+		if (WHAT_IF_STATES.has(state)) whatIf = true;
+		if (state !== 'd') scarLegend = false;
 		if (roomStripOn) pushStrip();
+	}
+
+	/** The model's true-size view as the stand says (its event). */
+	function applyTrueBlood(on) {
+		if (trueBloodOn === !!on) return;
+		trueBloodOn = !!on;
+		cutaway.setTrueBlood(trueBloodOn);
+		flow.setTrueBlood(trueBloodOn);
+		if (roomStripOn) pushStrip();
+	}
+	/** The lesson sets it (skip, restore, a state without open blood). */
+	function setTrueBlood(on) {
+		if (stand.on !== !!on) stand.set(!!on, on ? 'lesson' : 'reset');
+		else applyTrueBlood(on);
 	}
 
 	function crossCut(key, t) {
@@ -367,47 +464,86 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 		h.setCut(t >= 0.5);
 	}
 
+	/** The model's enlarged cells are drawn and in view (UI-121; the same
+	 *  test as the audit: the room and the cutaway shown, cells drawn). */
+	function cellsInView() {
+		return inRoom && root.visible && cutaway.group.visible && flow.labels.cellsDrawn;
+	}
+
 	// ── Room strip (UI-121: row 1 = the step's ACTIVE exhibit) ───────────
 	function stripValues() {
 		if (lensOpenAt) {
 			const L = lensFlow.labels;
-			return [magValue(L.magnification), fill('STRIP.fld.scale.8', { MM: mmPerMetre(L.magnification) })[0], timeValue('slow', L.Klabel), thinValue(L.Nlabel)];
+			return [magValue(L.magnification), fill('STRIP.fld.scale.9', { UM: num(L.umPerMetre || umPerMetre(L.magnification)) })[0], slowValue(L.Klabel), thinValue(L.Nlabel)];
 		}
 		if (exhibit === 'hearts') {
 			const time = heartState === 'd' ? STRINGS['STRIP.fld.time.10'] : STRINGS['STRIP.fld.time.2'];
 			return [magValue(HEART.magnification), fill('STRIP.fld.scale.8', { MM: mmPerMetre(HEART.magnification) })[0], time, thinValue(0)];
 		}
 		const L = flow.labels;
-		const time = L.key === 'flowHidden' || L.key === 'still' || !L.cellsDrawn ? STRINGS['STRIP.fld.time.1'] : timeValue('slow', L.Klabel);
-		return [magValue(CUTAWAY.magnification), fill('STRIP.fld.scale.8', { MM: groupDigits(L.mmPerMetre) })[0], time, thinValue(0)];
+		let time;
+		// bio Wave C B2 / QA M-8: a run of the model's age is a TIME-LAPSE
+		// (F-153 round 5): «Секундэд {MO} сар» / «Секундэд {Y} жил».
+		// The sim's time mode (api-sim 0.4): 'ageLapse' (the run's own
+		// runs, or the sim's dial runs), 'slow' (also the S3-12 fragment
+		// run at its lapse K, still slower than real: «{K}× удаан»),
+		// 'still', 'hidden'.
+		const mode = L.timeMode;
+		if (runLapse || mode === 'ageLapse') time = lapseValue(runLapse || ageClock(L.ageLapse.runs));
+		else if (onBench && buildRun) time = STRINGS['STRIP.fld.time.8'];
+		// The bench (bio m-5) and a stopped channel: nothing moves.
+		else if (onBench || mode === 'still') time = STRINGS['STRIP.fld.time.1'];
+		// «Бодит цус»: the fluid face, the model's clock runs on.
+		else if (mode === 'slow' || trueBloodOn) time = slowValue(L.Klabel);
+		else time = STRINGS['STRIP.fld.time.1'];
+		return [magValue(CUTAWAY.magnification), fill('STRIP.fld.scale.8', { MM: mmPerMetre(CUTAWAY.magnification) })[0], time, thinValue(0)];
 	}
+	/**
+	 * The note list (one slot; the list takes turns per page). D-033 (1):
+	 * NOTE.note.30 stands ALONE in every frame in which the model's cells
+	 * are drawn and the lens is closed (UI-121); the lens carries its own
+	 * NOTE.note.35 (bio m-2; NOTE.note.3 while the back-eddy shows); every
+	 * other note waits for a frame without model cells.
+	 */
 	function noteList() {
 		const n = [];
 		if (lensOpenAt) {
 			if (lensFlow.labels.eddyShown || lensOpenAt === 'after') n.push(STRINGS['NOTE.note.3']);
-			n.push(fill('NOTE.note.30', { CN: String(flow.labels.CN) })[0]);
+			n.push(STRINGS['NOTE.note.35']);
 			return n;
 		}
+		if (cellsInView()) return [fill('NOTE.note.30', { CN: String(flow.labels.CN) })[0]];
 		if (exhibit === 'hearts') {
 			if (whatIf) n.push(STRINGS['NOTE.note.33']);
-			if (heartState !== 'a' && heartState !== 'b') n.push(STRINGS['NOTE.note.31']);
+			if (GAUGE_NOTE_STATES.has(heartState)) n.push(STRINGS['NOTE.note.31']);
 			if (heartState === 'd') n.push(STRINGS['NOTE.note.36']);
 			if (!n.length) n.push(STRINGS['NOTE.note.32']);
 			return n;
 		}
+		// An age run: the flow hidden (NOTE.note.7) and the typical ages.
+		if (runLapse || flow.labels.timeMode === 'ageLapse') return [STRINGS['NOTE.note.7'], STRINGS['NOTE.note.12']];
 		// NOTE.note.34 belongs to the inset of very small vessels drawn
 		// larger (SCENES U.5 S3-12); no such inset is built yet (bio / sim
 		// owe it), so the note is not claimed for anything in view.
 		if (cutName === 'fragment' && smallVesselsShown) n.push(STRINGS['NOTE.note.34']);
 		if (whatIf) n.push(STRINGS['NOTE.note.33']);
-		if (flow.labels.cellsDrawn && CUT_STATES[cutName].flow > 0) {
-			n.push(fill('NOTE.note.30', { CN: String(flow.labels.CN) })[0], STRINGS['NOTE.note.35']);
-		} else n.push(STRINGS['NOTE.note.32']);
+		if (!n.length) n.push(STRINGS['NOTE.note.32']);
 		return n;
 	}
 	function pushStrip() {
 		notes = noteList();
 		stage.setStrip({ values: stripValues(), note: notes[notesTurn % notes.length] || '' });
+	}
+	/** The legend of the supply overlay beside the hearts (bio Wave C M-2):
+	 *  ROOM.call.1 / .2 whenever the overlay is on or stands; S4-06.call.1
+	 *  in state (d) from S4-06.cap.4 on. Never a word on a heart. */
+	function legendEntries() {
+		if (!inRoom || !hearts.group.visible) return null;
+		const overlay = supplyLevel > 0.01 || OVERLAY_STANDS.has(heartState) || heartState === 'b' || heartState === 'c-reopened';
+		if (!overlay) return null;
+		const e = ['enough', 'short'];
+		if (heartState === 'd' && scarLegend) e.push('scar');
+		return e;
 	}
 	// Notes take turns per page change, never on a timer (UI-48).
 	stage.onShow(() => {
@@ -420,7 +556,11 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 	function onLens(e) {
 		if (e.type === 'lens-open') {
 			lensOpenAt = e.station;
-			lensFlow.open(e.station);
+			// The art's picture of this station for the model's state
+			// (api-bio 8.1: else every station shows the throat).
+			barrel.setContent(e.station, cutaway.params);
+			// The spot's x from xr's one station table (api-sim 0.2).
+			lensFlow.open(e.station, { x: STATION_TABLE[e.station] ? STATION_TABLE[e.station].x : undefined });
 			const fast = e.station === 'throat' && (cutName === 'today' || cutName === 'healed' || cutName === 'age55');
 			openLens({ object: barrel.group, speed: fast ? 2 : 1, flow: CUT_STATES[cutName].flow > 0 ? 1 : 0 });
 			if (roomStripOn) pushStrip();
@@ -450,10 +590,21 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 	}
 	let kitWaiter = null;
 	function onKit(e) {
+		if (e.type === 'place' || e.type === 'step-end') {
+			buildRun = e.type === 'place';
+			if (roomStripOn) pushStrip();
+		}
 		if (e.type === 'place') {
-			buildPlace(e.step + 1, { object: pieces[e.key] || kitGroup });
+			buildPlace(e.step + 1, { object: kitGroup });
 			if (e.step === KIT_ORDER.length - 1) playCue('SND-UI-DONE');
-		} else if (e.type === 'wrong') buildNotYet(e.step, { object: pieces[KIT_ORDER[e.step]] || kitGroup });
+		} else if (e.type === 'wrong') buildNotYet(e.step, { object: kitGroup });
+		if (e.type === 'step-end') {
+			// The model at the step's end state, the piece gone; the
+			// lesson's state name follows the bench model.
+			kitArt.endStep(e.step);
+			const end = BUILD_PLAN[e.step] ? BUILD_PLAN[e.step].end : null;
+			benchState = BENCH_STATE[Array.isArray(end) ? end[0] : end] || benchState;
+		}
 		if (kitWaiter) kitWaiter(e);
 		stage.emit({ type: `kit-${e.type}`, step: e.step, key: e.key, count: e.count, action: e.type === 'place' || e.type === 'wrong' ? !e.skipped : false });
 	}
@@ -470,9 +621,18 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 		heartCtl.reset();
 		heartCtl.show(false);
 		lensOpenAt = null;
+		runLapse = null;
+		buildRun = false;
+		// The toggles are reset on every return (xr review 3); the gauges
+		// redraw from the driver's value next frame.
+		if (trueBloodOn) setTrueBlood(false);
+		stand.reset();
+		gauges.reset();
 		const build = st.bench === 'build';
 		hearts.group.visible = !build;
-		kitGroup.visible = build;
+		onBench = build;
+		benchState = build ? 'build' : null;
+		kitArt.show(build);
 		kit.show(false);
 		if (build) {
 			setCut('build');
@@ -480,6 +640,7 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 			kit.start();
 		} else if (st.model) setCut(st.model);
 		if (st.patient) setHeart(st.patient);
+		if (st.whatIf !== undefined) whatIf = !!st.whatIf;
 		exhibit = st.exhibit || 'cutaway';
 		roomStripOn = true;
 		notesTurn = 0;
@@ -503,6 +664,8 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 		heartCtl.show(false);
 		kit.show(false);
 		lensOpenAt = null;
+		runLapse = null;
+		if (trueBloodOn) setTrueBlood(false);
 		roomStripOn = false;
 		applyEnvironment(scene, environment);
 		setBioLightPreset(environment === 'room' ? 'room' : 'inside');
@@ -528,8 +691,13 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 				exhibit = ACTIVE_HEARTS.has(stepId) ? 'hearts' : 'cutaway';
 				if (inRoom && root.visible) {
 					if (state.onSwap) state.onSwap();
+					// A step starts with nothing selected (QA m-8: "start this
+					// scene again" kept the heart selection).
+					heartCtl.reset();
+					heartCtl.show(false);
 					if (state.model) setCut(state.model);
 					if (state.patient) setHeart(state.patient);
+					if (state.whatIf !== undefined) whatIf = !!state.whatIf;
 					roomStripOn = true;
 					pushStrip();
 					return true;
@@ -545,19 +713,39 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 				return ok;
 			},
 			toToday: async () => {
-				const ok = await transit.fadeToRoom({ bench: 'exhibit', model: 'today', patient: 'a', exhibit: 'hearts' });
+				const ok = await transit.fadeToRoom({ bench: 'exhibit', model: 'today', patient: 'a', exhibit: 'hearts', whatIf: false });
 				hearts.patient.setScar(0);
 				await transit.whenRoomSettled();
 				return ok;
 			},
 			/** The exhibit bench again under one world fade (after S5-05). */
 			toExhibit: async (state = {}) => {
-				if (!kitGroup.visible) return parts.room.backToModel('S5-03', state);
+				if (!onBench) return parts.room.backToModel('S5-03', state);
 				const ok = await transit.fadeToRoom({ bench: 'exhibit', patient: 'a', ...state });
 				await transit.whenRoomSettled();
 				return ok;
 			},
+			/** A state change IN the room under one world fade (the room
+			 *  restored in `state`): S3-12's marks, so the model never
+			 *  visibly shrinks a clot (bio Wave C B1, ART_BIBLE K.2.5 11).
+			 *  Resolves when the fade has ended. */
+			async fadeTo(state = {}) {
+				return transit.fadeToRoom({ exhibit, ...state });
+			},
 			activeMag: (stepId) => (ACTIVE_HEARTS.has(stepId) ? HEART.magnification : CUTAWAY.magnification),
+			/** The "what if" frame (NOTE.note.33), kept by the steps. */
+			setWhatIf(on) {
+				whatIf = !!on;
+				if (roomStripOn) pushStrip();
+			},
+			/** The model's enlarged cells are in view (D-033 (1)); `onCells`
+			 *  hears every change (Scene 4's own strip). */
+			cellsInView: () => cellsInView(),
+			onCells: (fn) => cellListeners.push(fn),
+			/** S4-06.cap.4 on: the scar entry of the legend (S4-06.call.1). */
+			setScarLegend(on) {
+				scarLegend = !!on;
+			},
 			setExhibit(which) {
 				exhibit = which;
 				if (roomStripOn) pushStrip();
@@ -604,29 +792,49 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 		},
 		cutaway: {
 			setState: (name) => setCut(name),
+			/** The lesson's state name; on S5-05's bench the bench model's
+			 *  (it follows the placements: build ... redClot). */
 			get state() {
-				return cutName;
+				return onBench ? benchState : cutName;
+			},
+			/** The bio cutaway itself (Scene 4's 40x tools, api-bio 8.3). */
+			get model() {
+				return cutaway;
 			},
 			/** The age dial on the model (S2-11; RC-11: blood still haze while
 			 *  a run plays). */
-			setAge(age, running) {
+			/** `lapse` = ageClock() of the run's authored lengths (the dial's
+			 *  runs, S2-90's and S5-03's run): the strip's time value while
+			 *  the run plays (bio Wave C B2, F-153 round 5). The strip is
+			 *  pushed at the run's start and end only (never per frame). */
+			setAge(age, running, lapse = null) {
 				cutaway.setAge(age);
 				flow.setAge(age);
-				flow.setFlowHidden(!!running);
+				flow.setAgeRun(!!running);
+				const was = runLapse;
+				runLapse = running ? lapse : null;
 				if (!running) {
 					const named = AGE_STATE[Math.round(age)];
 					if (named) setCut(named);
 				}
+				if (!!was !== !!runLapse && roomStripOn) pushStrip();
 			},
-			setTrueBlood(on) {
-				cutaway.setTrueBlood(on);
-				flow.setTrueBlood(on);
+			setTrueBlood: (on) => setTrueBlood(on),
+			/** «Бодит цус» offered as the room's free toggle from now on
+			 *  (D-033 (3)); `false` withdraws it (Scene 0 again). */
+			offerTrueBlood(on) {
+				trueBloodFree = !!on;
+				if (!on && trueBloodOn) setTrueBlood(false);
+			},
+			get trueBlood() {
+				return trueBloodOn;
 			},
 			/** S3-12 mark 1: the piece leaves through the far end (6 s lapse). */
 			startFragment() {
-				setCut('fragment');
+				if (cutName !== 'fragment') setCut('fragment');
 				flow.fragment.start({ lapse: 'auto' });
 				fragmentRun = 0;
+				if (roomStripOn) pushStrip();
 			},
 			mag: () => CUTAWAY.magnification,
 			/** The model's lumen at the upstream station, cm (S0-06.cap.6 {LW}). */
@@ -671,6 +879,15 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 			},
 			get isOpen() {
 				return magnifier.isOpen;
+			},
+			/** The lens shows the cap IN SECTION at the cap station (bio
+			 *  Wave C B3, F-185 round 5 (i)): sim + art build it in the fix
+			 *  round; S2-11 offers the lens on the cap only when true. */
+			showsCapSection: () => !!lensFlow.labels && 'capSection' in lensFlow.labels,
+			/** The lens shows the cap in section NOW (S2-06.cap.2 may
+			 *  stand only while true; api-sim 0.2). */
+			get capSectionShown() {
+				return !!(lensFlow.labels && lensFlow.labels.capSection);
 			},
 		},
 		hearts: {
@@ -783,6 +1000,22 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 			const code = driver.hearts[key].overlay.lad || 1;
 			hearts[key].setOverlay(lvl, code);
 		}
+		// «Бодит цус» offered: from S0-09 on, in the room, the cutaway in
+		// view with open blood (D-033 (3)).
+		const tbOffer = trueBloodFree && inRoom && root.visible && !onBench && cutaway.group.visible && !TRUE_BLOOD_NEVER.has(cutName);
+		if (tbOffer !== trueBloodShown) {
+			trueBloodShown = tbOffer;
+			stand.show(tbOffer);
+		}
+		stand.update(delta);
+		// D-033 (1): the strip follows "model cells in view" at once.
+		const cells = cellsInView();
+		if (cells !== cellsWas) {
+			cellsWas = cells;
+			if (roomStripOn) pushStrip();
+			for (const fn of cellListeners) fn(cells);
+		}
+		updateWidgets();
 		if (!root.visible) return;
 		flow.update(delta);
 		if (lensOpenAt && magnifier.reveal === 1) lensFlow.update(delta);
@@ -799,6 +1032,72 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 		timeDialObj.plate.setTime(now);
 	}
 
+	/** Gauges and legend: the gauge writes only on a visible change (the
+	 *  widget's own rule); the legend's rows and show only on a change. */
+	function updateWidgets() {
+		const on = inRoom && root.visible && hearts.group.visible;
+		if (on !== gaugeOn) {
+			gaugeOn = on;
+			gauges.show(on);
+		}
+		if (on) for (const key of ['healthy', 'patient']) gauges.setValue(key, driver.hearts[key].gauge.ml);
+		const e = legendEntries();
+		const k = e ? e.join('|') : '';
+		if (k !== legendKey) {
+			legendKey = k;
+			legend.setRows(e || []);
+			legend.show(!!e);
+		}
+	}
+
+	/** D-034: the GLB hearts take the procedural ones' place, every state
+	 *  carried over (heart state, spots, scar, visibility, stands). */
+	function adoptHearts([next, geo]) {
+		const old = hearts;
+		const shown = old.group.visible;
+		root.remove(old.group);
+		next.group.visible = shown;
+		root.add(next.group);
+		// xr's upright layout (api-core "Upright hearts"): centre each
+		// visible heart on its yaw at HEARTS.D, ONCE, before it is drawn.
+		fitHeartGroup(next.healthy, 'healthy', root);
+		fitHeartGroup(next.patient, 'patient', root);
+		// The art's thin mounts follow the fitted hearts (once, at set-up).
+		if (room.setHeartMounts) room.setHeartMounts([next.healthy.group.position, next.patient.group.position]);
+		root.updateMatrixWorld(true);
+		heartFit = heartFitRows(next, root);
+		if (heartFit.some((r) => r && r.ok === false)) console.warn('[u01-room] heart fit rows not ok:', heartFit.filter((r) => r && r.ok === false));
+		hearts = next;
+		setHeart(heartState);
+		hearts.patient.setScar(old.patient.material.uniforms.uScar.value);
+		setHeartStands({ healthy: hearts.healthy.group, patient: hearts.patient.group });
+		// The S0-04 targets: xr's strips along the LAD (in front of the
+		// heart proxies), hidden while not offered; same ids and names.
+		['healthy', 'patient'].forEach((key, i) => {
+			const lad = createLadTarget({ heart: hearts[key], key, frame: root, ladPath: geo && geo.extras ? geo.extras.lad : null });
+			const oldPlane = ladPlanes[i];
+			root.remove(oldPlane);
+			oldPlane.geometry.dispose();
+			interactions.unregisterTarget(ladTargets[key]);
+			lad.mesh.visible = ladArmed;
+			root.add(lad.mesh);
+			ladPlanes[i] = lad.mesh;
+			ladTargets[key] = interactions.registerTarget({ ...ladTargets[key], mesh: lad.mesh });
+		});
+		old.geometry.dispose();
+		if (old.sliceGeometry) old.sliceGeometry.dispose();
+		old.healthy.material.dispose();
+		old.patient.material.dispose();
+		heartSource = next.source || 'glb';
+	}
+	let heartSource = 'procedural';
+	let heartFit = null;
+	if (HEARTS_GLB)
+		registerWarmWait(
+			Promise.all([createHeartModelsGLB(), loadHeartGeometryGLB()]).then(adoptHearts, (err) => console.warn('[u01-room] GLB hearts not loaded, procedural hearts kept:', err && err.message)),
+			'Heart_GLB',
+		);
+
 	const buildMs = Math.round(performance.now() - t0);
 	return {
 		root,
@@ -811,7 +1110,10 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 		flow,
 		lensFlow,
 		cutawayModel: cutaway,
-		heartModels: hearts,
+		/** The hearts in use (the GLB ones once loaded, D-034). */
+		get heartModels() {
+			return hearts;
+		},
 		barrel,
 		boot,
 		update,
@@ -830,6 +1132,14 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 				heart: heartState,
 				exhibit,
 				lens: lensOpenAt,
+				whatIf,
+				trueBlood: { offered: trueBloodShown, on: trueBloodOn },
+				runLapse: runLapse ? lapseValue(runLapse) : null,
+				legend: legendEntries(),
+				gauges: gauges.status(),
+				legendPlate: legend.status(),
+				stand: stand.status(),
+				strip: stage.stripContent,
 				magnifier: magnifier.status(),
 				hearts: heartCtl.status(),
 				kit: kit.status(),
@@ -837,7 +1147,10 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 				events: events.slice(-20),
 				N: CUTAWAY_CELLS.N,
 				lensMag: lensFlow.labels.magnification,
-				standIns: ['Room_KitBinBody_*', 'Model_BuildPiece_*'],
+				bench: onBench ? benchState : null,
+				heartSource,
+				heartFitOk: heartFit ? heartFit.every((r) => !r || r.ok !== false) : null,
+				lensPatch: barrel.patch || null,
 				flow: {
 					key: flow.labels.key,
 					cellsDrawn: flow.labels.cellsDrawn,

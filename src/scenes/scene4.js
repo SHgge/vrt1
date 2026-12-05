@@ -156,11 +156,20 @@ export function createScene4(env) {
 	// enlarged cells are drawn, NOTE.note.8 only while they are hidden.
 	const cellNotes = () => [fill('NOTE.note.30', { CN: String(U.cutaway.N()) })[0], NOTE('NOTE.note.35')];
 	const screenNotes = () => (room ? [NOTE('NOTE.note.28'), NOTE('NOTE.note.8')] : [NOTE('NOTE.note.8'), NOTE('NOTE.note.28')]);
-	const modelNotes = () => (room ? cellNotes() : [NOTE('NOTE.note.8')]);
+	// D-033 (1): NOTE.note.30 ALONE whenever the model's enlarged cells
+	// are drawn (UI-121); NOTE.note.8 only while they are hidden.
+	const modelNotes = () => (room ? (U.room.cellsInView() ? [cellNotes()[0]] : [NOTE('NOTE.note.8')]) : [NOTE('NOTE.note.8')]);
 	async function focus(which) {
 		await W.focus(which);
 		strip(which === 'screen' ? screenNotes() : modelNotes());
 	}
+	// The cells appear / go with the model's state: the note follows at once.
+	if (room)
+		U.room.onCells(() => {
+			// The world's exhibit, not the script's: the cutaway comes in in
+			// the covered frame of focus('model'), before its fade ends.
+			if (!heartsActive && W.exhibit === 'model') strip(modelNotes());
+		});
 
 	function show(ctx, page, { type = 'press', hint = {} } = {}) {
 		stage.show(page.kind, page.content);
@@ -315,9 +324,17 @@ export function createScene4(env) {
 				if (route !== 'main') {
 					wireInPlace();
 					await focus('model');
-					await through(ctx, cap40(MAG4));
 				} else await focus('model');
-				await through(ctx, full('S4-04.pan.1'));
+				if (route !== 'main' && room) {
+					// D-033 (2): S4-04.cap.0 («Өсгөлт 40×» as the BIG line,
+					// "the wire is in place") heads the balloon page: one
+					// page and one press less on the routes without S4-03.
+					const c0 = fill('S4-04.cap.0', { MMAG: String(MAG4) });
+					await through(ctx, { kind: 'full', content: { value: c0[0], body: [...c0.slice(1), ...lines('S4-04.pan.1')], buttons: [BUTTONS.NEXT] } });
+				} else {
+					if (route !== 'main') await through(ctx, cap40(MAG4));
+					await through(ctx, full('S4-04.pan.1'));
+				}
 				W.setModel('balloon');
 				gauge.show(true);
 				await hold(ctx, cap('S4-04.cap.1'), 'inflate', 'balloon-full', STRINGS['S4-04.h1.1']);
@@ -329,8 +346,9 @@ export function createScene4(env) {
 				playCue('SND-S4-DEFLATE');
 				cath.setMode(null);
 				gauge.show(false);
-				await through(ctx, full('S4-04.fbr.1'));
-				await through(ctx, cap('S4-04.cap.3'));
+				// D-033 (2): the observation and the time label on one page
+				// (S4-04.fbr.1 + S4-04.cap.3: three BODY lines, one press less).
+				await through(ctx, { kind: 'full', content: { body: [STRINGS['S4-04.fbr.1'], ...lines('S4-04.cap.3')], buttons: [BUTTONS.NEXT] } });
 			},
 			async skip(ctx) {
 				if (route !== 'main') wireInPlace();
@@ -387,6 +405,10 @@ export function createScene4(env) {
 				ctx.page({ type: 'watch', chars: 0, hints: false });
 				flowReturn();
 				monitor.setFlowNoReading(false);
+				// bio m-4: the heart goes to (c) reopened when the model's
+				// flow is restored (blood reaches the tip again); the press
+				// on it later only selects.
+				if (room) U.hearts.setState('patient', 'c-reopened');
 				await Promise.all([W.fillContrast(), monitor.setFlowStory(0.8, 3, { from: 0 })]);
 				if (room) await heartPages(ctx);
 				else await flowPages(ctx);
@@ -398,6 +420,7 @@ export function createScene4(env) {
 				monitor.setFlowNoReading(false);
 				W.fillContrast();
 				await monitor.setFlowStory(0.8, 0, { from: 0.8 });
+				if (room) U.hearts.setState('patient', 'c-reopened');
 				if (room) await heartPages(ctx, { skipped: true });
 				else await flowPages(ctx);
 			},
@@ -412,15 +435,36 @@ export function createScene4(env) {
 			completes: 'select(UI_Heart_CrossCut) && select(UI_Heart_CrossCut)',
 			async run(ctx) {
 				U.hearts.setState('patient', 'd');
-				// The cross-cut target needs a selected heart (src/core pad).
-				if (room) U.hearts.select('patient');
-				for (const what of ['crosscut:on', 'crosscut:off'])
-					await exhibitAction(ctx, stage, U.hearts, {
-						page: full('S4-10.pan.1', []),
-						match: (e) => e.type === 'press' && e.id === 'UI_Heart_CrossCut',
-						arm: (on) => U.hearts.armPad(on, { supply: false, stairs: false, crossCut: true }),
-						what,
-					});
+				// bio M-3: the hearts are the exhibit (no picture, no cutaway
+				// in front of them), the strip says their values (3×, «Хэдэн
+				// сарын дараа», NOTE.note.33 / .31 / .36 in turn) and
+				// S4-10.pan.1 stands in the CAPTION layout without a button
+				// (SCRIPT 35.3): the cut heart stays in view.
+				if (room) {
+					await W.focus('hearts');
+					heartsActive = true;
+					U.room.setExhibit('hearts');
+					U.room.pushStrip();
+					// The cross-cut target needs a selected heart (src/core pad).
+					U.hearts.select('patient');
+				}
+				const page = room ? { kind: 'caption', content: { mark: 'none', lines: lines('S4-10.pan.1') } } : full('S4-10.pan.1', []);
+				try {
+					for (const what of ['crosscut:on', 'crosscut:off'])
+						await exhibitAction(ctx, stage, U.hearts, {
+							page,
+							match: (e) => e.type === 'press' && e.id === 'UI_Heart_CrossCut',
+							arm: (on) => U.hearts.armPad(on, { supply: false, stairs: false, crossCut: true }),
+							what,
+						});
+				} finally {
+					if (room) {
+						heartsActive = false;
+						U.room.stripOff();
+						U.room.setExhibit('cutaway');
+						pushStrip();
+					}
+				}
 			},
 		},
 		{
@@ -506,6 +550,11 @@ export function createScene4(env) {
 	 */
 	async function heartPages(ctx, { skipped = false } = {}) {
 		await through(ctx, cap('S4-06.cap.1', { next: true }));
+		// QA m-7: the picture leaves the room's front under one world fade,
+		// so nothing stands in front of the hearts while they are the
+		// exhibit (the cutaway stays down too: its cells would take the
+		// strip's note slot, D-033 (1)).
+		await W.focus('hearts');
 		heartsActive = true;
 		U.room.setExhibit('hearts');
 		U.room.pushStrip();
@@ -529,9 +578,13 @@ export function createScene4(env) {
 				await through(ctx, { kind: 'caption', content: { mark: 'next', lines: [line], button: BUTTONS.NEXT } });
 			if (!demo) {
 				U.hearts.setState('patient', 'd');
-				const p2 = full('S4-06.pan.1');
-				p2.content.body = [...p2.content.body, STRINGS['S4-06.fbr.2']];
-				await through(ctx, p2);
+				// Page 2 (bio M-3, SCRIPT 35.1 (3)): two captions with «Дараах»
+				// so the heart in state (d) - the scar the page is about -
+				// stays in view; the legend's scar entry S4-06.call.1 from
+				// S4-06.cap.4 on.
+				U.room.setScarLegend(true);
+				await through(ctx, cap('S4-06.cap.4', { next: true }));
+				await through(ctx, cap('S4-06.cap.5', { next: true }));
 				await through(ctx, { kind: 'full', content: { body: [STRINGS['S4-06.pan.3'], ...lines('S4-06.pan.2')], buttons: [BUTTONS.NEXT] } });
 			}
 		} finally {

@@ -63,7 +63,9 @@ export const U01_SCENES = Object.freeze({
 });
 
 /** The jury demo of the plan (SCENES B.4, sixth revision); demo5 without
- *  the Scene 4 block. */
+ *  the Scene 4 block. D-033 (2) trim to <= 7:30: S1-07 leaves the demo (the
+ *  true-size view stays offered on the cutaway's stand, «Бодит цус», a
+ *  free tool the presenter can show at S0-09). */
 export const U01_DEMO_STEPS = Object.freeze([
 	'S0-01',
 	'S0-07',
@@ -71,7 +73,6 @@ export const U01_DEMO_STEPS = Object.freeze([
 	'S0-06',
 	'S1-01',
 	'S1-03',
-	'S1-07',
 	'S2-02',
 	'S2-04',
 	'S2-11',

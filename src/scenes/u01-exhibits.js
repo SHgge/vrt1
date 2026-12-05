@@ -18,9 +18,17 @@
  *                pushStrip, stripOff (the room's strip, UI-121); leave()
  *                (in an inside world's covered frame); swapBehindGlass()
  *                (C1-01); setWhatIfCalm(on) (CALM.pan.5); armLad / hintLad
- *                (S0-04 on the hearts); inRoom
+ *                (S0-04 on the hearts); inRoom; fadeTo(state) (a state
+ *                change in the room under one world fade, S3-12);
+ *                setWhatIf(on) (NOTE.note.33, kept by the steps);
+ *                cellsInView() / onCells(fn) (D-033 (1): NOTE.note.30
+ *                whenever the model's cells are drawn); setScarLegend(on)
+ *                (S4-06.call.1 from S4-06.cap.4 on); attachWidgets()
  *   cutaway    setState(name) (seekable states of SCENES U.4, sim names);
- *                setAge(age, running); startFragment(); setTrueBlood(on);
+ *                setAge(age, running, lapse) (lapse = ageClock() of the
+ *                run: the strip's time-lapse value); startFragment();
+ *                setTrueBlood(on); offerTrueBlood(on) («Бодит цус» as a
+ *                free tool from S0-09 on, D-033 (3));
  *                mag() 40; lumenCm() (S0-06.cap.6 {LW}); N() (NOTE.note.30
  *                {CN}); flowReturn(); show(on)
  *   magnifier  arm(station, on); open(station); close(); emits
@@ -53,8 +61,18 @@ export const BUILD_ORDER = Object.freeze([
 ]);
 
 const STUBS = {
-	room: { backToModel: () => Promise.resolve(), toBench: () => Promise.resolve(), toToday: () => Promise.resolve(), activeMag: () => null },
-	cutaway: { setState: undefined, mag: () => 40, lumenCm: () => null, N: () => null },
+	room: {
+		backToModel: () => Promise.resolve(),
+		toBench: () => Promise.resolve(),
+		toToday: () => Promise.resolve(),
+		activeMag: () => null,
+		fadeTo: () => Promise.resolve(),
+		setWhatIf: undefined,
+		cellsInView: () => false,
+		onCells: undefined,
+		setScarLegend: undefined,
+	},
+	cutaway: { setState: undefined, mag: () => 40, lumenCm: () => null, N: () => null, offerTrueBlood: undefined },
 	magnifier: { arm: undefined, open: undefined, close: undefined },
 	hearts: { setState: undefined, armPad: undefined, armSelect: undefined, stairs: () => Promise.resolve() },
 	timeDial: { show: undefined, set: undefined, setLimit: undefined },

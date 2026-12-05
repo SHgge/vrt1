@@ -55,6 +55,10 @@ import { setHeartbeatRest } from '../core/session-state.js';
 import { setScaleRodVisible } from '../core/cockpit.js';
 
 
+/** bio m-13: the stairs shortfall is in free view this long before the
+ *  feedback panel covers the hearts. */
+const SHORTFALL_HOLD_S = 3;
+
 function randomFit() {
 	const pick = () => 100 + Math.floor(Math.random() * 900);
 	const n = pick();
@@ -179,8 +183,8 @@ export function createScene0(env) {
 			applyEnvironment(scene, 'room');
 			setBioLightPreset('room');
 			world0.show(-1);
-			U.room.showNow({ model: 'today', patient: 'a', exhibit: 'cutaway' });
-			U.room.stripOff();
+			U.room.showNow({ model: 'today', patient: 'a', exhibit: 'cutaway', whatIf: false });
+			U.cutaway.offerTrueBlood(false);
 		} else {
 			if (scene.fog) {
 				scene.fog.near = ROOM_FOG.near;
@@ -195,6 +199,9 @@ export function createScene0(env) {
 		stage.magDial.group.visible = false;
 		setScaleRodVisible(cockpit, false);
 		stage.setStrip(null);
+		// D-033 (1): the room's strip stands from the first frame (the
+		// model's cells are drawn, so NOTE.note.30 with them).
+		if (room) U.room.pushStrip();
 		setHeartbeatRest('time-stopped', false);
 		setAnchorMarks(false);
 	}
@@ -398,9 +405,14 @@ export function createScene0(env) {
 					hint: { plate: padHint('stairs') },
 				});
 				// Both rates to 100 per minute over about 8 beats (one clock
-				// for the hearts, the monitor and the heartbeat: F-188).
+				// for the hearts, the monitor and the heartbeat: F-188). The
+				// instruction goes (QA m-6: it was pressed); the settled
+				// shortfall stays in free view for 3 s before any panel
+				// covers the hearts (bio m-13).
+				stage.show(null);
 				ctx.page({ type: 'watch', chars: 0, hints: false });
 				await U.hearts.stairs();
+				await ctx.sleep(SHORTFALL_HOLD_S);
 				await stairsPages(ctx);
 				// Back to rest before the next exhibit (12 beats down, F-188).
 				U.hearts.setState('patient', 'a');
@@ -408,6 +420,8 @@ export function createScene0(env) {
 			async skip(ctx) {
 				log.predict('P0h', null);
 				U.hearts.setState('patient', 'b');
+				stage.show(null);
+				await ctx.sleep(SHORTFALL_HOLD_S);
 				await pressThrough(ctx, stage, 'full', { body: lines('S0-07.pan.2'), buttons: [nextButton()] });
 				U.hearts.setState('patient', 'a');
 			},
@@ -424,19 +438,33 @@ export function createScene0(env) {
 				if (room) {
 					U.room.setExhibit('cutaway');
 					U.room.pushStrip();
+					// «Бодит цус» on the stand (QA M-1, D-033 (3)): a free tool
+					// from here on; its first press here shows S0-09.fbr.1.
+					U.cutaway.offerTrueBlood(true);
 				}
-				if (!demo) await pressThrough(ctx, stage, 'caption', caption('S0-09.cap.1', { withNext: true }));
-				await exhibitAction(ctx, stage, U.magnifier, {
-					page: { kind: 'caption', content: caption('S0-09.cap.2') },
-					match: (e) => e.type === 'magnifier' && e.station === 'upstream',
-					arm: (on) => U.magnifier.arm('upstream', on),
-					what: 'magnifier:upstream',
-					hint: { line: STRINGS['S0-09.h1.1'] },
-				});
+				const nextPage = (id) => () => showPage(ctx, stage, 'caption', caption(id, { withNext: true }), { hint: { button: NEXT } });
+				const isNext = (x) => x.type === 'press' && x.id === NEXT;
+				if (!demo) await withTrueBlood(ctx, nextPage('S0-09.cap.1'), isNext);
+				if (U.magnifier.live) {
+					U.magnifier.arm('upstream', true);
+					try {
+						await withTrueBlood(
+							ctx,
+							() => showPage(ctx, stage, 'caption', caption('S0-09.cap.2'), { hint: { line: STRINGS['S0-09.h1.1'] } }),
+							(e) => e.type === 'magnifier' && e.station === 'upstream',
+						);
+					} finally {
+						U.magnifier.arm('upstream', false);
+					}
+				} else
+					await exhibitAction(ctx, stage, U.magnifier, {
+						page: { kind: 'caption', content: caption('S0-09.cap.2') },
+						what: 'magnifier:upstream',
+					});
 				try {
 					// A caption with "next" (SCRIPT section 34): the lens it
 					// names stays in view above it.
-					await pressThrough(ctx, stage, 'caption', caption('S0-09.fbr.2', { withNext: true }));
+					await withTrueBlood(ctx, nextPage('S0-09.fbr.2'), isNext);
 				} finally {
 					// The lens is closed when S0-09 completes (finding S-11).
 					U.magnifier.close();
@@ -444,6 +472,7 @@ export function createScene0(env) {
 			},
 			async skip(ctx) {
 				U.cutaway.setState('today');
+				if (room) U.cutaway.offerTrueBlood(true);
 				U.magnifier.open('upstream');
 				try {
 					await pressThrough(ctx, stage, 'caption', caption('S0-09.fbr.2', { withNext: true }));
@@ -564,11 +593,32 @@ export function createScene0(env) {
 		},
 	];
 
+	/**
+	 * S0-09: a page waits for its own action OR a press on «Бодит цус» (a
+	 * free tool, D-033 (3)); switching it ON shows S0-09.fbr.1 (a caption
+	 * with "next": the opaque red face stays in view above it), then the
+	 * page again. Returns the page's own event.
+	 */
+	async function withTrueBlood(ctx, showFn, pred) {
+		for (;;) {
+			showFn();
+			const e = await ctx.wait((x) => pred(x) || (x.type === 'true-blood' && x.action));
+			if (e.type !== 'true-blood') return e;
+			if (e.on) await pressThrough(ctx, stage, 'caption', caption('S0-09.fbr.1', { withNext: true }));
+		}
+	}
+
 	/** S0-07 after the stairs: the feedback (demo: lines 2-3 only, SCENES
 	 *  B.4) and the takeaway. */
 	async function stairsPages(ctx) {
 		const fb = fill('S0-07.fbr.2', { P0h: p0h || STRINGS['PRED.fbr.2'] });
-		await pressThrough(ctx, stage, 'full', { body: demo ? fb.slice(1) : fb, buttons: [nextButton()] });
+		// QA m-1: «Чиний таамаглал: {P0h}» with a sentence answer is wider
+		// than a BODY line (847 of 824.7 mm): the row's lead stands as the
+		// title and the answer as BODY line 1 (same words, one page).
+		const lead = fill('S0-07.fbr.2', { P0h: '' })[0].trim();
+		const answer = p0h || STRINGS['PRED.fbr.2'];
+		const content = demo ? { body: fb.slice(1) } : { title: [lead], body: [answer, ...fb.slice(1)] };
+		await pressThrough(ctx, stage, 'full', { ...content, buttons: [nextButton()] });
 		await pressThrough(ctx, stage, 'full', { body: lines('S0-07.pan.2'), buttons: [nextButton()] });
 	}
 

@@ -83,9 +83,10 @@ const markOf = (ages, age, fallback) => {
 	const i = ages.indexOf(age);
 	return i >= 0 ? i : fallback;
 };
-/** Droplets of the white-cell task: 4 (demo: 3; SCENES B.4). */
+/** Droplets of the white-cell task: 4 (demo: 2; SCENES B.4 sixth
+ *  revision "TWO droplets (was three)", D-033 (2) demo trim). */
 const DROPLETS = 4;
-const DROPLETS_DEMO = 3;
+const DROPLETS_DEMO = 2;
 
 /**
  * The world of Scene 2 as the script sees it. Wave 3B builds it in
@@ -208,7 +209,23 @@ export function createScene2(env) {
 	const room = U.room.live;
 	const atModel = () => room && U.room.inRoom;
 	/** The cutaway follows the age dial (S2-11; RC-11 handled by the sim). */
-	if (room && devices.ageDial) devices.ageDial.onAge = (age, running) => U.cutaway.setAge(age, running);
+	// The strip names a run as the time-lapse it is (bio Wave C B2, QA M-8:
+	// «Секундэд {MO} сар» from the dial's own runs, F-153 round 5).
+	if (room && devices.ageDial) devices.ageDial.onAge = (age, running) => U.cutaway.setAge(age, running, running ? lapse : null);
+	/** S2-11's lens on the cap: only once the lens shows the cap IN SECTION
+	 *  (bio Wave C B3; sim + art build it). Until then S2-11 runs without
+	 *  it (SCENES H.2 item 4) and S2-06.cap.2 is not shown. */
+	const capLens = () => room && !!U.magnifier.showsCapSection && U.magnifier.showsCapSection();
+	/** S2-90 (short route): the cutaway runs 15 -> today in one run. */
+	const S290_RUN_S = 5;
+	const s290Lapse = ageClock([{ years: AGES[TODAY] - AGES[0], seconds: S290_RUN_S }]);
+	const s290Run = createRunClock({
+		seconds: S290_RUN_S,
+		name: 'S2-90-run',
+		onFrame: (t) => {
+			if (room) U.cutaway.setAge(AGES[0] + (AGES[TODAY] - AGES[0]) * Math.min(1, t / S290_RUN_S), true, s290Lapse);
+		},
+	});
 	/** Into the artery (one world fade; the room leaves in its covered
 	 *  frame, world2.show). */
 	async function goInside() {
@@ -306,11 +323,15 @@ export function createScene2(env) {
 
 	/** One age-dial step to mark `to` with its caption page: press, run
 	 *  (flow hidden, heartbeat resting: core), end. */
-	async function ageStep(ctx, to, page, hintLine) {
+	async function ageStep(ctx, to, page, hintLine, { samePage = false } = {}) {
 		// Routes that start later (demo: S2-04) have not shown it yet.
 		dial.show(true);
 		dial.setLimit(to);
-		show(ctx, page, { hint: { line: hintLine, plate: dial } });
+		if (samePage) {
+			// The same caption again after a run (nothing new to read).
+			stage.show(page.kind, page.content);
+			ctx.page({ type: 'press', chars: 0, hint: hinter(stage, { line: hintLine, plate: dial }) });
+		} else show(ctx, page, { hint: { line: hintLine, plate: dial } });
 		await ctx.wait((e) => e.type === 'agedial' && e.index === to);
 		const rl = runNotes();
 		strip(rl, runs++ % rl.length || 0);
@@ -589,6 +610,8 @@ export function createScene2(env) {
 			tier: 'MAIN',
 			target: 70,
 			u01: 'only',
+			// Without the cap lens (bio Wave C B3, until the lens shows the cap
+			// in section): `dial(Cockpit_AgeDial) == mark 65 && page == last`.
 			completes: 'dial(Cockpit_AgeDial) == mark 65 && magnifier_open(Model_Cutaway_Station_Cap) && page == last',
 			async run(ctx) {
 				// Back to the model at mark 25 (the streak and the white-cell
@@ -596,14 +619,20 @@ export function createScene2(env) {
 				const back = U.room.backToModel('S2-11', { model: 'age25', onSwap: () => W.show(false) });
 				await back;
 				const rc = roomCaption(U, 'S2-11');
-				if (rc) await through(ctx, rc);
+				const demoRc = demo ? rc : null;
+				if (rc && !demo) await through(ctx, rc);
 				if (demo) {
 					// Demo form: arrives at 45 with the P2 page, two presses.
+					// D-033 (2) demo trim: ROOM.cap.1's value line is the BIG
+					// line of the press caption S2-11.cap.4 (no page of its
+					// own), and both runs go under that one caption.
 					await dial.skipTo(M45);
 					U.cutaway.setAge(AGES[M45], false);
 					await through(ctx, full('S2-05.pan.1', [BUTTONS.NEXT], { values: { P2: p2 || STRINGS['PRED.fbr.2'] } }));
-					await ageStep(ctx, M45 + 1, cap('S2-11.cap.4'), STRINGS['S2-05.h1.1']);
-					for (let i = M45 + 2; i <= TODAY; i++) await ageStep(ctx, i, cap('S2-06.cap.1'), STRINGS['S2-05.h1.1']);
+					const press = cap('S2-11.cap.4');
+					if (demoRc) press.content = { ...press.content, value: demoRc.content.value };
+					await ageStep(ctx, M45 + 1, press, STRINGS['S2-05.h1.1']);
+					for (let i = M45 + 2; i <= TODAY; i++) await ageStep(ctx, i, press, STRINGS['S2-05.h1.1'], { samePage: true });
 					await through(ctx, cap('S2-11.cap.2', { next: true }));
 					return;
 				}
@@ -614,16 +643,18 @@ export function createScene2(env) {
 				// 55: the throat visibly narrowed; 65 = today.
 				await toToday(ctx);
 				await through(ctx, cap('S2-11.cap.2', { next: true }));
-				// The magnifier on the cap; the lens holds S2-06.cap.2.
-				await exhibitAction(ctx, stage, U.magnifier, {
-					page: cap('S2-11.cap.3'),
-					match: (e) => e.type === 'magnifier' && e.station === 'cap',
-					arm: (on) => U.magnifier.arm('cap', on),
-					what: 'magnifier:cap',
-				});
-				if (room) await through(ctx, cap('S2-06.cap.2', { next: true }));
-				else await through(ctx, capInsetFigure(figPanel(), stateAt(TODAY).capUm || PLAQUE_STATES_S1[PLAQUE_STATES_S1.length - 1].capUm));
-				U.magnifier.close();
+				if (capLens()) {
+					// The magnifier on the cap; the lens holds S2-06.cap.2.
+					await exhibitAction(ctx, stage, U.magnifier, {
+						page: cap('S2-11.cap.3'),
+						match: (e) => e.type === 'magnifier' && e.station === 'cap',
+						arm: (on) => U.magnifier.arm('cap', on),
+						what: 'magnifier:cap',
+					});
+					// S2-06.cap.2 only while the lens shows the cap in section.
+					if (U.magnifier.capSectionShown) await through(ctx, cap('S2-06.cap.2', { next: true }));
+					U.magnifier.close();
+				} else if (!room) await through(ctx, capInsetFigure(figPanel(), stateAt(TODAY).capUm || PLAQUE_STATES_S1[PLAQUE_STATES_S1.length - 1].capUm));
 				await through(ctx, full('S2-06.pan.1'));
 				await through(ctx, full('S2-06.pan.2'));
 			},
@@ -631,9 +662,9 @@ export function createScene2(env) {
 				await U.room.backToModel('S2-11', { model: 'today', onSwap: () => W.show(false) });
 				await dial.skipTo(TODAY);
 				U.cutaway.setAge(AGES[TODAY], false);
-				U.magnifier.open('cap');
+				if (capLens()) U.magnifier.open('cap');
 				await through(ctx, full('S2-06.pan.2'));
-				U.magnifier.close();
+				if (capLens()) U.magnifier.close();
 			},
 		},
 		{
@@ -684,8 +715,16 @@ export function createScene2(env) {
 			async run(ctx) {
 				W.setMark(TODAY);
 				if (room) {
-					// At the model: the cutaway from 15 to today (U.6).
-					await U.room.backToModel('S2-90', { model: 'today', onSwap: () => W.show(false) });
+					// At the model: the cutaway runs from 15 to today (U.6),
+					// one 5 s run labelled as the time-lapse it is (B2).
+					await U.room.backToModel('S2-90', { model: 'age15', onSwap: () => W.show(false) });
+					stage.show(null);
+					ctx.page({ type: 'watch', chars: 0, hints: false });
+					try {
+						await runOnClock(ctx, stage, s290Run, S290_RUN_S);
+					} finally {
+						U.cutaway.setAge(AGES[TODAY], false);
+					}
 					await through(ctx, full('S2-90.pan.1'));
 					await through(ctx, full('S2-90.pan.2', [BUTTONS.CONTINUE]), 'continue');
 					return;
@@ -754,6 +793,7 @@ export function createScene2(env) {
 
 	function reset() {
 		tracerRun.cancel();
+		s290Run.cancel();
 		dial.set(0);
 		dial.show(false);
 		mapSlot.show(false);

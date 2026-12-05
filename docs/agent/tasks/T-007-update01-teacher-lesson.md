@@ -72,7 +72,11 @@ only, never copied, traced, embedded or committed.
       Bio visual DONE c870582: PASS-WITH-FIXES, preview only. Blockers B1 S3-12 heart stays "blocked" (use a-spots / a),
       B2 S2-11 decades labelled 1,000x slower (use lapseValue), B3 lens at the cap shows no cap (needs a section view; until
       then S2-11 without lens), B4 S5-05 clot floats in the lumen (play cutaway states). Majors M-1 gauges unwired,
-      M-2 overlay legend (ROOM.call.1/.2), M-3 scar hidden by panels. Minors m-1..m-13. Fix round waits for QA.
+      M-2 overlay legend (ROOM.call.1/.2), M-3 scar hidden by panels. Minors m-1..m-13.
+      FIX ROUND DONE (render fac553c, sound b7ebcf9, sim 88fa8ea, art 613e4eb, xr 1f38099 + 52636f3, lesson this commit;
+      E-003 hearts in, D-034; art follow-up 41a4e7e). Timing: main w/o EXTRA 25:49 (<= 26:00), demo 7:25 (<= 7:30).
+      Open: bio E3-3 FAILS (spots 0.3-0.4 deg, scar a sliver) -> showLeftBorder turn; SCRIPT row naming the stand;
+      QA audit tweaks (fragment lapse, build-piece motion, legend naming, short-route true-size, driver stand press).
 
 ## Evidence
 

@@ -576,6 +576,8 @@ export function createScene3(env) {
 				U.hearts.setState('patient', 'c');
 				if (room) U.room.setWhatIfCalm(true);
 				await through(ctx, cap('S3-11.fbr.1', { next: true }));
+				// QA m-5: the next step (S3-12) is about the cutaway.
+				if (room) U.room.setExhibit('cutaway');
 			},
 		},
 		{
@@ -591,13 +593,19 @@ export function createScene3(env) {
 			offered: () => version !== 'skip',
 			async run(ctx) {
 				await U.room.backToModel('S3-12', { model: 'blocked', patient: 'c' });
+				if (room) {
+					U.room.setExhibit('cutaway');
+					U.room.setWhatIf(true);
+				}
 				U.timeDial.set(0);
 				U.timeDial.show(true);
 				try {
-					const first = cap('S3-12.cap.1');
-					// STEP.ttl.4 as BIG line 1 (SCENES U.3), once generated.
+					// QA M-2: STEP.ttl.4 with BOTH lines of S3-12.cap.1 (a value
+					// caption keeps one BODY line): the explain layout, its
+					// title the step badge (SCENES U.3), no button (the time
+					// dial is the action).
 					const badge = stepBadge(4);
-					if (badge) first.content = { ...first.content, value: badge };
+					const first = { kind: 'full', content: { title: badge ? [badge] : undefined, body: lines('S3-12.cap.1'), buttons: [] } };
 					U.timeDial.setLimit(1);
 					await exhibitAction(ctx, stage, U.timeDial, {
 						page: first,
@@ -605,13 +613,22 @@ export function createScene3(env) {
 						what: 'timedial:1',
 						hint: { plate: U.timeDial },
 					});
-					// Mark 1: a partial clot, a fragment carried away through
-					// the far end (6 s lapse, model blood hidden); the spots on
-					// the grandfather's heart in the overlay code (NOTE.note.34
-					// on the strip while the small vessels are drawn).
-					if (room) U.cutaway.startFragment();
-					else U.cutaway.setState('fragment');
-					U.hearts.setState('patient', 'c-spots');
+					// Mark 1 (bio Wave C B1, F-190 round 5): an EARLIER moment.
+					// Under one world fade (never a visible shrinking of the
+					// clot, ART_BIBLE K.2.5 state 11) the model shows a partial
+					// clot with blood flowing past; the grandfather's heart at
+					// rest with only the 2-3 spots in the overlay code (state
+					// a-spots); then the piece breaks off and is carried out
+					// through the far end (6 s lapse, model blood hidden).
+					ctx.page({ type: 'watch', chars: 0, hints: false });
+					if (room) {
+						stage.show(null);
+						await U.room.fadeTo({ model: 'fragment', patient: 'a-spots', whatIf: true });
+						U.cutaway.startFragment();
+					} else {
+						U.cutaway.setState('fragment');
+						U.hearts.setState('patient', 'a-spots');
+					}
 					await through(ctx, cap('S3-12.fbr.1', { next: true }));
 					U.timeDial.setLimit(2);
 					await exhibitAction(ctx, stage, U.timeDial, {
@@ -620,9 +637,17 @@ export function createScene3(env) {
 						what: 'timedial:2',
 						hint: { plate: U.timeDial },
 					});
-					// Mark 2: another, small crack heals; a step thicker.
-					U.cutaway.setState('healed');
-					U.hearts.setState('patient', 'c');
+					// Mark 2 (F-191 round 5): ANOTHER small crack healed, the
+					// deposit a step thicker; the heart at rest, no spots;
+					// the "what if" frame stays (NOTE.note.33).
+					ctx.page({ type: 'watch', chars: 0, hints: false });
+					if (room) {
+						stage.show(null);
+						await U.room.fadeTo({ model: 'healed', patient: 'a', whatIf: true });
+					} else {
+						U.cutaway.setState('healed');
+						U.hearts.setState('patient', 'a');
+					}
 					await through(ctx, cap('S3-12.fbr.2', { next: true }));
 					await through(ctx, full('S3-12.pan.1'));
 				} finally {
@@ -630,8 +655,13 @@ export function createScene3(env) {
 				}
 			},
 			async skip(ctx) {
-				await U.room.backToModel('S3-12', { model: 'healed', patient: 'c' });
-				U.cutaway.setState('healed');
+				if (room) {
+					U.room.setExhibit('cutaway');
+					await U.room.fadeTo({ model: 'healed', patient: 'a', whatIf: true });
+				} else {
+					await U.room.backToModel('S3-12', { model: 'healed', patient: 'a' });
+					U.cutaway.setState('healed');
+				}
 				await through(ctx, full('S3-12.pan.1'));
 			},
 		},

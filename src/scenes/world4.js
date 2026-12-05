@@ -59,6 +59,7 @@ import { fill, groupDigits, lines } from '../lesson/strings.js';
 import { COLORS } from '../ui/text.js';
 import { ROOM_FOG } from '../render/environment.js';
 import { createCallout } from '../ui/callout.js';
+import { createCutawayTools } from '../bio/cutaway-tools.js';
 import { createTreatmentWorld } from '../bio/treatment.js';
 import { fadeSwap } from './world2.js';
 import { twoFigures } from './strip-values.js';
@@ -226,6 +227,17 @@ export function createWorld4({ stage, interactions, world1, u01 = null }) {
 	root.visible = false;
 
 	const tw = createTreatmentWorld({ angio: { widthM: ANGIO_WIDTH_M, fieldM: ANGIO_FIELD_M } });
+	// U01 (api-bio 8.3): the wire and the balloon at the cutaway's 40x, in
+	// its Model_Root (they hide with it); the lesson's setState owns the
+	// model's opening (driveModel false), the tools follow it.
+	const tools40 = u01 && u01.cutaway.model ? createCutawayTools({ cutaway: u01.cutaway.model, toolMaterial: tw.wire.material }) : null;
+	/** The 40x tools' stage; they follow the catheter only while in use
+	 *  (after 'restored' the wire is out and stays out, Scene 5 too). */
+	let toolStage = 'blocked';
+	const setToolStage = (st) => {
+		toolStage = st;
+		if (tools40) tools40.setStage(st);
+	};
 	const pose = tw.group.userData.suggestedPose.position;
 	tw.group.position.fromArray(pose);
 	// Raised from bio's suggested 1.15 m so that the whole cut (about 3.7
@@ -354,7 +366,9 @@ export function createWorld4({ stage, interactions, world1, u01 = null }) {
 
 	// ── Exhibit in front (file header) ───────────────────────────────────
 	let exhibit = 'screen';
-	/** 'screen' | 'model' | 'none' (Scene 5: the room still and empty). */
+	/** 'screen' | 'model' | 'none' (Scene 5: the room still and empty) |
+	 *  'hearts' (U01, S4-06 / S4-10 at the hearts: neither the picture nor
+	 *  the cutaway in front of them; QA m-7). */
 	/** U01 cutaway states for the treatment stages (`setModel`). */
 	const CUT_OF = { blocked: 'blocked', wire: 'wire', balloon: 'balloon', stent: 'stent' };
 	function applyExhibit(which) {
@@ -364,7 +378,7 @@ export function createWorld4({ stage, interactions, world1, u01 = null }) {
 			// The cutaway is the model (D-024 item 3); 'none' (Scene 5)
 			// leaves the cutaway in the room.
 			tw.group.visible = false;
-			u01.cutaway.show(which !== 'screen');
+			u01.cutaway.show(which !== 'screen' && which !== 'hearts');
 			modelCallout.show(false);
 			return;
 		}
@@ -465,12 +479,14 @@ export function createWorld4({ stage, interactions, world1, u01 = null }) {
 			stageName = st;
 			tw.setModel(st);
 			if (u01) u01.cutaway.setState(CUT_OF[st] || 'blocked');
+			setToolStage(CUT_OF[st] || 'blocked');
 		},
 		fillContrast: () => {
 			if (u01) {
 				// Flow back with the deposit still in the wall (U.4 states).
 				u01.cutaway.setState('restored');
 				u01.cutaway.flowReturn();
+				setToolStage('restored');
 			}
 			return tw.fillContrast(1.5);
 		},
@@ -501,6 +517,7 @@ export function createWorld4({ stage, interactions, world1, u01 = null }) {
 			catheter.button.tick(t);
 			screen.tick(t);
 			tw.update(calm ? 0 : delta, stageName === 'blocked' ? null : catheter);
+			if (tools40 && (toolStage === 'wire' || toolStage === 'balloon' || toolStage === 'stent')) tools40.update(catheter);
 			// The tool loops follow the gauge (pitch, the fifth in the band).
 			const m = catheter.mode;
 			if (m === 'inflate' || m === 'stent') {

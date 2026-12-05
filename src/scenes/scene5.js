@@ -47,6 +47,7 @@ import {
 } from '../ui/story-pages-45.js';
 import { charsOf, hinter, runOnClock } from './pages.js';
 import { enterAudioScene, finishAudio, playCue, startLapse } from '../audio/engine.js';
+import { ageClock } from './strip-values.js';
 import { createRunClock } from '../core/run-clock.js';
 
 /** S5-03 (Update 01): the second path redraws in 5 steps of 1 s. */
@@ -55,6 +56,10 @@ const MAP_RUN_STEPS = 5;
  *  today; the unchanged path ends at the model's typical-for-65 form. */
 const PATH_FROM = 15;
 const PATH_TO = 48;
+/** The run's label (bio Wave C B2, QA M-8): Bat's life from 15 to 65 in
+ *  the run's seconds - «Секундэд 10 жил» (the model's 48-year form stands
+ *  for a typical 65, S2-07.fig.1). */
+const PATH_LAPSE = ageClock([{ years: 65 - PATH_FROM, seconds: MAP_RUN_STEPS }]);
 /**
  * S5-03's panel-diagram fallback (SCENES U.6) until the cutaway plays the
  * two paths (Wave B2, sim + bio): "the path without the change" a TYPICAL
@@ -100,7 +105,9 @@ export function createScene5(env) {
 			// U01: the cutaway runs "the path without the change" from 15 to
 			// a TYPICAL deposit for 65 (F-077; the model's 48-year form, an
 			// illustration under S2-07.fig.1), blood hidden while it runs.
-			if (U.room.live) U.cutaway.setAge(PATH_FROM + (PATH_TO - PATH_FROM) * Math.min(1, t / MAP_RUN_STEPS), t < MAP_RUN_STEPS);
+			// Running to the last frame; the run is ended by the step (so
+			// the time-lapse label stands for every frame of the run).
+			if (U.room.live) U.cutaway.setAge(PATH_FROM + (PATH_TO - PATH_FROM) * Math.min(1, t / MAP_RUN_STEPS), true, PATH_LAPSE);
 			const n = Math.min(MAP_RUN_STEPS, Math.floor(t) + 1);
 			if (n === mapRunStep) return;
 			mapRunStep = n;
@@ -146,12 +153,18 @@ export function createScene5(env) {
 				if (!U.bins.live) {
 					await stubBuild(ctx, order);
 				} else {
+					// D-033 (2): a one-line feedback stays on the NEXT bin's
+					// caption as its line 1 (the pattern of the wrong-piece
+					// caption: feedback + S5-05.cap.1 line 2), no page of its
+					// own; a two-line feedback keeps its page.
+					let lead = null;
 					for (let k = 0; k < BUILD_ORDER.length; k++) {
 						const want = BUILD_ORDER[k];
 						// Hint 1: S5-05.h1.1 only while the FIRST piece is
 						// pending, then S5-05.fbw.1 (SCRIPT condition).
 						const hintLine = STRINGS[k === 0 ? 'S5-05.h1.1' : 'S5-05.fbw.1'];
-						let page = cap('S5-05.cap.1');
+						let page = lead ? { kind: 'caption', content: { mark: 'none', lines: [lead, lines('S5-05.cap.1')[1]] } } : cap('S5-05.cap.1');
+						lead = null;
 						for (;;) {
 							const e = await exhibitAction(ctx, stage, U.bins, {
 								page,
@@ -169,7 +182,9 @@ export function createScene5(env) {
 						// step (<= 3 s), then the one-line feedback.
 						ctx.page({ type: 'watch', chars: 0, hints: false });
 						await ctx.wait((x) => x.type === 'kit-step-end');
-						await through(ctx, cap(want.fbr, { next: true }));
+						const fb = lines(want.fbr);
+						if (fb.length === 1 && k < BUILD_ORDER.length - 1) lead = fb[0];
+						else await through(ctx, cap(want.fbr, { next: true }));
 					}
 				}
 				log.firstChoice('S5-05', order.join(','));
@@ -234,7 +249,15 @@ export function createScene5(env) {
 				ctx.page({ type: 'watch', chars: 0, hints: false });
 				startLapse('map', MAP_RUN_STEPS, { object: stage.handles.figure.mesh });
 				mapRunStep = -1;
-				await runOnClock(ctx, stage, mapRun, MAP_RUN_STEPS);
+				try {
+					await runOnClock(ctx, stage, mapRun, MAP_RUN_STEPS);
+					// The run's last frame stands at its end age, still
+					// labelled as the time-lapse, before the label changes.
+					if (U.room.live) U.cutaway.setAge(PATH_TO, true, PATH_LAPSE);
+					await ctx.sleep(0.5);
+				} finally {
+					if (U.room.live) U.cutaway.setAge(PATH_TO, false);
+				}
 				if (U.room.live) U.cutaway.setState('path65typical');
 				await through(ctx, pathsFigure(figPanel(), PATH_UNCHANGED, 1, PATH_OTHER));
 				show(ctx, risk5Page(), { hint: { button: 'r5-3' } });
@@ -273,7 +296,8 @@ export function createScene5(env) {
 			async run(ctx) {
 				playCue('SND-S5-LOG');
 				const finished = (await orFinish(ctx, logIntroPage())) || (await orFinish(ctx, logPage(log.summary())));
-				if (!finished && route !== 'demo5') await furtherPages(ctx);
+				// D-033 (2): the Update 01 demo ends at page 1 (as demo5).
+				if (!finished && route !== 'demo5' && !(env.u01Plan && route === 'demo')) await furtherPages(ctx);
 				await finish(ctx);
 			},
 			async skip(ctx) {
@@ -322,7 +346,8 @@ export function createScene5(env) {
 
 	async function finish(ctx) {
 		// Update 01 (SCENES U.6): the classroom task on every route.
-		if (env.u01Plan) await through(ctx, classroomTaskPage());
+		// Not on the jury demo (D-033 (2) trim: the task is for a class).
+		if (env.u01Plan && route !== 'demo' && route !== 'demo5') await through(ctx, classroomTaskPage());
 		finishAudio();
 		log.save();
 		stage.show('system', finishPage().content);
@@ -340,6 +365,11 @@ export function createScene5(env) {
 			if (U.room.live) U.room.setWhatIfCalm(false);
 			else enterAudioScene(5);
 			stage.setStrip(null);
+			// D-033 (1): in the room the strip stands (the cutaway's cells).
+			if (U.room.live) {
+				U.room.setExhibit('cutaway');
+				U.room.pushStrip();
+			}
 			if (env.world4 && env.world4.clearExhibit) await env.world4.clearExhibit();
 		},
 		async exit() {

@@ -169,7 +169,9 @@ export function createStage({ scene, interactions, cockpit }) {
 	// One upload per frame (see the file header): every redraw waits for
 	// the lesson's part of a frame and its free upload (upload-gate.js).
 	const queued = new Map(); // handle -> content
-	const ORDER = [...READING.map((k) => handles[k]), calmPanel, menuPanel, strip];
+	// The strip first (D-033 (1)): its honesty notes must change in the
+	// frame the exhibit changes; a panel waiting one frame is harmless.
+	const ORDER = [strip, ...READING.map((k) => handles[k]), calmPanel, menuPanel];
 	function commit(h, c) {
 		if (!c || !h.wouldRedraw(c)) {
 			queued.delete(h);
