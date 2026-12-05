@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 16:38 +0800 | HEAD at update: 055ebbb (+ this commit) | Branch: dev
+Updated: 2026-12-05 17:24 +0800 | HEAD at update: 055ebbb (+ this commit) | Branch: dev
 
 ## Now
 
@@ -29,7 +29,8 @@ NEXT: B2 hand-back -> verify, commit; Wave C (qa-verifier, bio visual review inc
 
 ## Uncommitted work expected
 
-- Wave B2 lesson-designer files and E-001 artist files (new files only) while they run.
+- Wave B2 lesson-designer files and E-001 artist files (new files only) while they run; half-done, not committable (17:24).
+  Snapshot refs/wip/20261205-172411.
 - Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
 - Older snapshots: refs/wip/20261205-162842, 20261205-031044, 20261205-022149, 20261205-001942, 20261204-172800 and older.
 
