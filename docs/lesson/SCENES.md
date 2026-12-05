@@ -6,6 +6,7 @@ Revised again 2026-12-03 (15:02 +0800) after `docs/content/FACTS.md` and `GLOSSA
 Revised a third time 2026-12-03 (15:49 +0800) after `docs/content/SCRIPT.md` (8f6eb28), the revised `docs/agent/UI_RULES.md` (380bd76: the five conflicts settled, J.4 and J.8), `docs/research/S1-kinematic-flow-model.md` (de8c67a), `docs/art/ART_BIBLE.md` (8e2c0c6) and `docs/audio/SOUND_LIST.md` (1460b3e): what changed, by step id, and every ruling: part I.7.
 Revised a fourth time 2026-12-03 (17:05 +0800; T-004 step 10) after the SCRIPT second pass (1738f97), its QA re-check (66681ca) and SOUND_LIST (e99b692): what changed, by step id, the new route totals and every decided default: part I.8.
 Revised a sixth time 2026-12-05 (14:28 +0800; T-007 Wave A round 1) for Update 01 / decision D-018 (the school teacher's lesson, Bat and his grandfather, the model room, the cutaway artery model, the two hearts): every change is in the new part U (read it first); parts B and H are re-timed; in part C each changed row carries "U01" in its tier cell. Where part U and an older part disagree, part U wins. New student lines are drafts in `docs/lesson/U01-new-lines-draft.md` until the biomedical-content-expert moves them into SCRIPT.
+Revised a seventh time 2026-12-05 (T-007 Wave A round 3) after the science review `docs/reviews/bio-2026-12-05-U01-round2.md` (SCRIPT section 32, commit 26a9c87; decisions D-024, D-025): the draft file is retired (SCRIPT section 32 governs every new line), S3-12 is MAIN, the eight major findings and the rulings are applied in part U, B.0, B.4, D.4, D.6 and H; every change, by finding id, and the new timing: part U.13.
 Written: 2026-12-03 (started 13:29 +0800). Nothing here is implemented; nothing in `src/` changes before GATE 1 (D-004). Nothing here is verified on a headset or with a student: every second, size and angle is a design value.
 
 What this document is: the learning design of the lesson, step by step, with a reason for every step. Code and
@@ -232,8 +233,9 @@ and aligned with what Wave A has already settled: FACTS F-183 to F-193, GLOSSARY
 of section 31 (commit afe2f66), the room-layout review `docs/reviews/xr-2026-12-05-U01-room-layout.md`, the science
 review `docs/reviews/bio-2026-12-05-U01-corrections.md`, and decisions D-019 (school logo), D-020 (room layout), D-021
 (render plan), D-022 (heart model), D-023 (grandfather 65; one plaque, 70-80 % narrowed at its throat; cutaway 40×).
-Status: DRAFT; nothing here is built, nothing is measured on a headset, and every new student line is a DRAFT in
-`docs/lesson/U01-new-lines-draft.md` until the biomedical-content-expert has moved it into SCRIPT (round 2).
+Status: DRAFT; nothing here is built, nothing is measured on a headset. Every new student line is now a SCRIPT row
+(`docs/content/SCRIPT.md` section 32, reviewed in `docs/reviews/bio-2026-12-05-U01-round2.md`); the draft file
+`docs/lesson/U01-new-lines-draft.md` is retired and the ids below are SCRIPT's. Seventh revision (round 3): U.13.
 Where this part and an older part of this document disagree, THIS PART WINS; parts B and H are re-timed below and in
 place. In part C, every changed step carries "U01" in its tier cell and points here; the new steps exist only in U.5.
 
@@ -253,19 +255,23 @@ another step, named in U.7). No step id was renumbered.
    the LAD on a stand and the two beating hearts. The student sits in the capsule (the existing cockpit, frame still)
    docked at the table (D-020). Each scene goes model -> inside (cell scale, through the cockpit) -> back to the model.
    Model checkpoints replace the still figure pages of Scene 2 (map, cap inset) and the heart-wall diagram pages of S4-06.
-4. The teacher's step 4 (U-5) is the new step S3-12, tier DEEPEN (note N-1 for the expert).
+4. The teacher's step 4 (U-5) is the new step S3-12, tier MAIN (ruling L-1, D-025 (1); it was DEEPEN in the sixth
+   revision).
 5. Scene 5 "build the model" (U-6) is the new step S5-05 and replaces S5-01; the two life paths of S2-07 move into S5-03
    ("Bat's advice"), forward-looking (F-193), next to the classroom rules task.
 6. Time (U-7). The main route stays at 1,520 s = 25 min 20 s of design targets; the driver-method estimate is about
-   1,289 s = 21 min 29 s (about 22 min 50 s with the headset put on; the measured run of D-017 was 1,367 s with three
-   EXTRA steps in it). Every addition (+175 s) is paid by a listed cut (-175 s; U.9). Headset cap 28 minutes, stop 30.
+   1,291 s = 21 min 31 s after the round 3 wording (about 22 min 52 s with the headset put on; the measured run of
+   D-017 was 1,367 s with three EXTRA steps in it). Every addition (+175 s) is paid by a listed cut (-175 s; U.9).
+   Headset cap 28 minutes, stop 30. S3-12 MAIN (round 3) changes no design second; it shrinks what the pace keeper can
+   drop from 100 s to 70 s (U.13).
 
 ### U.2 The story frame (binding for SCRIPT, the teacher guide, the worksheet, the sound list)
 
 1. Bat (grade 9) and his grandfather are invented and are said to be so on the first page (SCRIPT S0-04.pan.1, which
    also carries the mission "help Bat explain it to his grandfather"). The grandfather is 65 (F-183, D-023): the age
-   dial of Scene 2 runs 15 -> 65 in five runs of ten years (marks 25, 35, 45, 55, 65; one time-lapse label, F-153). He
-   is never shown as a photograph or a life-size person (RC-16); the story card is a drawing.
+   dial of Scene 2 runs 15 -> 65 in five runs of ten years (marks 25, 35, 45, 55, 65; one time-lapse label, F-153;
+   the burden at each mark: U.4, cutaway states, ruling L-7). He is never shown as a photograph or a life-size person
+   (RC-16); the story card is a drawing.
 2. Scenes 1-2: the grandfather's artery today. Scene 1 sits at a spot upstream of his deposit (the wall in view is drawn
    without a deposit, as before: a design choice, not a claim). Scene 2 runs from age 15 to today on the model. His
    narrowing today is LARGE at the plaque's narrowest point (about 70-80 % of the diameter on the cutaway and the map, no
@@ -273,19 +279,27 @@ another step, named in U.7). No step id was renumbered.
    the plaque's edge.
 3. Scene 3: a model of what doctors try to prevent. SCRIPT S3-01.pan.1 (rewritten by the expert) opens it: "What if the
    cap cracks? Doctors try to prevent it. Let us see in a model ..." (G-180). From there to the end of Scene 4 every line
-   about him stands inside that frame («Загварт ...»), and while his heart is in state (c) or (d) the strip carries the
-   standing note NOTE.note.33 ("in the model: if the cap had cracked"). Nothing says or suggests that it will happen.
+   about him stands inside that frame («Загварт ...»), and while his heart is in state (c), (c) reopened or (d) the
+   strip carries the standing note NOTE.note.33 ("in the model: if the cap had cracked"). Nothing says or suggests that
+   it will happen. Every calm panel in the room from S3-05 to the end of S4-06 carries CALM.pan.5 ("the model is
+   paused; Bat's grandfather's heart keeps beating"; FN-U-S5), so the frozen hearts never read as stopped.
 4. Scene 4: how doctors open a blocked artery (the model goes on). The scarred heart (state (d)) carries the time value
    "months later" (F-192) and exists only inside this "what if".
-5. Scene 5 opens with "back to today" (S5-05.pan.1): the model is over; his artery is narrowed, not blocked; the hearts
+5. Scene 5 opens with "back to today" (S5-05.pan.1): the "what if" model is over (never "the model is over": the
+   student builds a model on the next page); his artery is narrowed, not blocked; the hearts
    return to state (a) without a scar and the cutaway to today's state. Advice looks forward, never "if only he had"
    (F-193); the verbs are "lower the risk", "help prevent".
 6. The parents-in-Korea detail of slide 1 stays in the teacher's class introduction only, never in headset text, the
    worksheet or the log (U-1).
 7. F.5 (students with an affected relative) stands; items 9 and 10 are added there for this story.
-8. The patient monitor carries the grandfather's heartbeat, from the same cycle driver as the two hearts (F-040; stairs
-   about 100 per minute, F-188; one steady rate from S3-05 on, F-164). Every rule of this document that still names
-   "Dorj" reads "Bat's grandfather".
+8. The patient monitor carries the grandfather's heartbeat, from the same cycle driver as the two hearts (F-040). The
+   stairs are the ONLY rate change of the lesson: 100 per minute for both hearts and the monitor on one clock, about 8
+   beats to get there and 12 to come down (F-188, FN-U-S2, Simplifications 26 and 46, D-025 (4)); one steady rate
+   otherwise, and from S3-05 on (F-164). Every rule of this document that still names "Dorj" reads "Bat's grandfather".
+9. Bat himself (S5-03, finding S-3): he is 15 TODAY, so his run is "run to age 65" (S5-03.btn.1), never "run to
+   today"; the cards never show him as a smoker (every change is towards the healthier choice: never starting, less
+   salt, more movement); his unchanged path ends in a TYPICAL deposit for 65 (F-077), never in his grandfather's tight
+   narrowing (F-097: nobody can calculate one person's plaque). S2-07.fig.1 stands under the run.
 
 ### U.3 The teacher's five steps as the spine (U-2)
 
@@ -293,28 +307,28 @@ another step, named in U.7). No step id was renumbered.
 |---|---|---|---|
 | Slide 1, hook: Bat, his grandfather, the diagnosis, "help Bat explain" | The story card with the mission | S0-04 page 1 | Parents abroad: class introduction only (row 10) |
 | Slides 2 / 14, title | Lesson title, menu | - | - |
-| Slide 3: heart with labelled coronary arteries; a normal artery | The two hearts; find the LAD on a heart; artery names (free tool, digit legend) | S0-04 page 2, S0-07 | - |
+| Slide 3: heart with labelled coronary arteries; a normal artery | The two hearts; find the LAD on a heart; artery names (free tool, digit legend S0-07.cap.3: four names only, the diagonal and septal branches never named on screen, G-185; offered only after S0-04.fbr.1) | S0-04 page 2, S0-07 | - |
 | Slide 4: blocked branch cut lengthwise; anterior infarct | The cutaway and the magnifier; the dial descent from it; the hearts after the blockage and after the stent | S0-09, S0-06; S3-11, S4-06 | Row 6: a narrowing is not yet a heart attack (rest vs stairs, S0-07) |
 | Slides 5-6: materials, safety | The bins of "build the model" look like the kit; named by what each piece stands for | S5-05 | Row 9; fibrin added (not in the kit) |
 | Алхам 1: cholesterol arrives with the blood cells | Blood inside the artery; the particles that carry cholesterol | S1-01 to S1-09; S2-03 page 1 | Row 1: not "fat cells", particles about 1/350 of a red cell |
 | Алхам 2: a fatty layer on the wall; white cells settle on it | P2 at the model (age 15); inside the wall; the white cell; the decades on the model | S2-02, S2-01, S2-03, S2-04, S2-11, S2-08 | Row 2: the deposit grows INSIDE the wall; white cells stick, squeeze in and stay |
 | Алхам 3: the plaque cracks, clotting cells catch the pieces, a clot forms | The "what if" frame; the crack; platelets, fibrin, red cells; the blockage; the heart attack, the muscle clock, the call; the hearts after the blockage | S3-01 to S3-07 (S3-91), S3-11 | Row 3: platelets (cell fragments) stick AT the crack; the clot forms in place |
-| Алхам 4: emboli; two outcomes (block a vessel, settle on the wall again) | A fragment carried away into very small vessels; another, small crack that heals and makes the deposit a step thicker | S3-12 (DEEPEN) | Rows 4-5: a second event; "settles again" = a healed crack built into the plaque |
+| Алхам 4: emboli; two outcomes (block a vessel, settle on the wall again) | A fragment carried away into very small vessels; another, small crack that heals and makes the deposit a step thicker | S3-12 (MAIN, ruling L-1) | Rows 4-5: a second event; "settles again" = a healed crack built into the plaque |
 | (not in the slides) | How doctors open a blocked artery | S4-01 to S4-08 | Extension (LO6) |
 | Алхам 5: explain the model; can it be prevented; write rules and advise others | Back to today; build the model; a new case; Bat's advice; the log's classroom task; then the class | S5-05, S5-02, S5-03, S5-04; class minutes 30-40 | - |
 | Slide 12: four cross-sections, healthy to almost closed | The cutaway's end ring and the P2 cards | S2-02, S2-11 | Outward growth first (F-085); row 7: cells drawn far too large |
 | Slide 13: platelets, thrombus, fibrin threads | The scan plate of S3-03 / S3-04; the cutaway's clot state; the lens | S3-03, S3-04, S3-11 | Row 8: the textbook's words, not the picture's Russian labels |
 
 The step badges («Алхам N», U-2). The teacher's step names stand as the TITLE of the first full panel of each group
-(drafts STEP.ttl.1 to STEP.ttl.5); where a group starts with a caption, the badge is its BIG line 1, as a value line
+(SCRIPT STEP.ttl.1 to STEP.ttl.5, section 32.1); where a group starts with a caption, the badge is its BIG line 1, as a value line
 (UI-52 (c)). The menu lists the scenes with their badges as the right-hand item of each row (UI owner: list budget).
 No badge is a standing label: it is read once per group (part D: nothing counts down on screen).
 
-| Badge | Draft id | Shown first at | Group |
+| Badge | SCRIPT id | Shown first at | Group |
 |---|---|---|---|
-| «Алхам 1: Холестерин» | STEP.ttl.1 | S1-02 name question (first full panel of Scene 1); again on S2-03.pan.1 | Scene 1, S2-03 page 1 |
+| «Алхам 1: Цус, холестерин» (rewritten R-2: never "cholesterol" alone over the blood-cell question) | STEP.ttl.1 | S1-02 name question (first full panel of Scene 1); again on S2-03.pan.1 | Scene 1, S2-03 page 1 |
 | «Алхам 2: Ханан дахь өөх» | STEP.ttl.2 | S2-02 (title of the question page) | S2-02, S2-01, S2-03 run on, S2-04, S2-11, S2-08 |
-| «Алхам 3: Хагарал, бүлэн» | STEP.ttl.3 | S3-01 (as its title, in place of S3-01.ttl.1; the expert decides) | S3-01 to S3-07, S3-11 |
+| «Алхам 3: Хагарал, бүлэн» | STEP.ttl.3 | S3-01 (its title; S3-01.ttl.1 retired from the page, MENU.menu.7 unchanged; ruling L-5) | S3-01 to S3-07, S3-11 |
 | «Алхам 4: Хоёр үр дагавар» | STEP.ttl.4 | S3-12.cap.1 (BIG line) | S3-12 |
 | «Алхам 5: Загвар, зөвлөгөө» | STEP.ttl.5 | S5-05.pan.1 (title) | S5-05, S5-02, S5-03, S5-04 |
 
@@ -329,8 +343,10 @@ demonstration table from the first frame; the room is the world outside the glas
 window on a stand, inside the target band above the caption: the cutaway model straight ahead (cut face at 1.55 m, yaw
 0, elevation about +3, facing E; its end ring on an arm above it), the healthy heart left (yaw -16.5, 1.80 m) and the
 grandfather's heart right (yaw +16.5), a "blood pushed per beat" gauge above each heart, the school logo poster (D-019)
-on the right wall, the window on the left wall. The cutaway's size follows F-185 / D-023 (40×, drawn cells 20 times too
-large for the model, about 1,000 times slower; xr and the artist adapt the stand). Everything a student must press lies
+on the right wall, the window on the left wall. The cutaway's size follows F-185 / D-023 / D-025 (2): 40×; its 0.60 m
+cut face holds 15 mm of artery (upstream 3 mm, the whole plaque 10 mm with a 7-8 mm core, downstream 2 mm; ruling C-2);
+the drawn cells are about 43 times too large for the model (N computed by the build from the drawn size at the 1.55 m
+distance, two significant figures, ruling C-1; never typed); about 1,000 times slower. Everything a student must press lies
 within yaw -20.5 to +20.5 and elevation -2 to +10. No word stands on an exhibit (xr review 1.3): heart and artery names
 are in the captions (artery names as a legend to digit markers, UI-123), the enlargement and the "what if" are strip
 notes, the gauges carry digits only and only the healthy one shows a number (G-172, F-189).
@@ -338,12 +354,15 @@ notes, the gauges carry digits only and only the healthy one shows a number (G-1
 Moving content in the room: the slow blood in the cutaway (steady, never pulsing with the hearts, F-185), the two beating
 hearts, and the magnifier picture when open; all small in view (about 5 % of it, xr review 2). The slow back-eddy just
 after the narrowing is shown ONLY inside the magnifier lens until device check DC-UI-29 passes (D-020 (2)); on the model
-the cells only slow and spread after the narrowing. The calm view stops all three and closes the glass over the room.
+the cells only slow and spread after the narrowing. The calm view stops all three and closes the glass over the room;
+from S3-05 to the end of S4-06 its panel in the room carries CALM.pan.5 (finding S-12; CALM.pan.3 stays the form inside
+the capsule).
 
 Going inside and coming back (xr review 3). Going inside is the dial descent S0-06 (world fades only, UI-08, UI-10),
 started from the magnifier station of S0-09. Coming back is ONE world fade to the room; the room is restored in the
-scene's RESULT state, the lens closed, the toggles reset; the first caption carries the cutaway's magnification as its
-BIG value line (ROOM.cap.1, UI-52 (c)). The calm pause C1-01 makes the swap from the artery to the room behind its opaque
+scene's RESULT state, the lens closed, the toggles reset; the first caption carries the magnification of the step's
+ACTIVE exhibit as its BIG value line (ROOM.cap.1, UI-52 (c)): the cutaway (40) at S2-02 and S2-11, the HEARTS (their
+own value, art K.3.1: 3) at S3-11 - never «40×» over a step about the hearts (SCRIPT ROOM.cap.1 condition). The calm pause C1-01 makes the swap from the artery to the room behind its opaque
 glass, so Scene 2 opens at the model without a fade of its own.
 
 The rhythm, scene by scene:
@@ -358,8 +377,11 @@ The rhythm, scene by scene:
 | 4 | the room: the screen and the cutaway in turn ("one exhibit at a time", SCRIPT section 12 R-4); the hearts in S4-06 | - | S4-01 to S4-08 |
 | 5 | the room; for S5-05 the hearts move to the back shelf and the kit bins stand in their places (xr review 4.3) | - | S5-05, S5-02, S5-03, S5-04 |
 
-Proposal (open, O-5): the cutaway IS the model of Scene 4 (one exhibit for the wire, balloon and stent), at its own
-magnification; F-155 (Scene 4 at 100×) and S4-04.cap.0 («Өсгөлт 100×») then follow the cutaway's value.
+Settled (O-5; D-024 (3), ruling L-6, finding S-9): the cutaway IS the model of Scene 4 (one exhibit for the wire, the
+balloon and the stent) at its 40×. F-155 is amended (wire 1.4 cm, stent 12 cm x 52 cm, strut 2.4-3.2 mm, a red cell
+invisible at true size); S4-04.cap.0 reads «Өсгөлт {MMAG}×»; the strip row 1 is «{MMAG}×», «1 м={MM} мм»
+(STRIP.fld.scale.8, 25 at 40×) and «Товчилсон»; the strip note is NOTE.note.30 / NOTE.note.35 in turn while the enlarged
+cells are drawn, NOTE.note.8 only while they are hidden.
 
 The cutaway's states (U-3; each deterministic and seekable for shots and audits, names `Model_*`):
 
@@ -367,56 +389,72 @@ The cutaway's states (U-3; each deterministic and seekable for shots and audits,
 |---|---|
 | Today: deposit inside the wall, LARGE narrowing at its throat (D-023), flow much faster in the throat | S0-09, S0-06 (first mark), S3-01, S3-02, S5-05 page 1 |
 | Age 15: a fatty streak inside the wall | S2-02 |
-| Marks 25 (streak and the white-cell gathering), 35 (core), 45 (cap, outward growth, channel kept), 55 (the channel begins to narrow), 65 = today | S2-03 (25, inside), S2-11 |
+| Marks of the age schedule (F-153 as amended: LDL entry 25 % at 25-65, five equal ten-year runs, one label; burden targets of ruling L-7, built by the hemodynamics-sim-engineer): 25 streak and the white-cell gathering, channel unchanged; 35 the core, channel unchanged; 45 the cap, the deposit about 40 % of the area inside the elastic sheet, the wall bulging outward, the channel still almost unchanged (F-085); 55 the throat visibly narrowed; 65 = today, the throat 70-80 % of the diameter (D-023); the shoulder station of Scenes 2-3 about 29 % (F-165) | S2-03 (25, inside), S2-11 |
 | Clot stages (crack, pale clot, red clot, blocked, no flow beyond) | follow the inside of S3-03 to S3-05; shown at S3-11 |
 | Partial clot with blood flowing past; a small fragment carried out through the far end (very small vessels drawn larger in an inset or the lens, F-190) | S3-12 mark 1 |
 | Another, small crack whose clot does not block, covered over; the deposit a step thicker | S3-12 mark 2 (F-191) |
-| Wire, balloon, stent; flow back with the deposit still in the wall | S4-03 to S4-07 (if O-5 is taken) |
+| Wire, balloon, stent; flow back with the deposit still in the wall | S4-03 to S4-07 (O-5 settled) |
 | Healthy bare wall as the build frame; the five pieces placed in order | S5-05 |
-| "Another path" (smaller deposit, thicker cap, labelled as an illustration) | S5-03 page 1 |
+| Bat's two paths, run from 15 to 65 (S5-03.btn.1): "the path without the change" (S5-03.call.1) ends in a TYPICAL deposit for 65 (F-077), never the grandfather's tight narrowing; "another path" (S2-07.call.2) is a smaller, slower-growing deposit (finding S-5; nothing about the cap); both under S2-07.fig.1 (direction real, size an illustration, F-097) | S5-03 page 1 |
 
 The two hearts (U-4; F-184 to F-189, F-192): one cycle driver for both and for the monitor. States: (a) rest, alike
 (S0-07 part 1; every return to the room; S5-05); (b) stairs: both rates rise (about 100 per minute), the supply overlay
 shows the grandfather's LAD territory short of blood (a steady tint with a drawn legend, never pulsing, never colour
-alone), no change of wall motion by default (bio part 2 item 12) (S0-07 part 2); (c) after the blockage, in the model:
-the territory beyond the block barely contracts, the patient's gauge bar is shorter (S3-11); (d) after the stent, in the
-model, "months later": the saved muscle contracts again, the scar is pale and still, the bar part way back (S4-06; the
-EXTRA S4-10 cuts the ventricles across). The heart pad in the control slot has four drawn targets (labels, supply, stairs,
+alone), no change of wall motion by default (bio part 2 item 12) (S0-07 part 2); the stairs rate is 100 per minute for
+both hearts and the monitor, about 8 beats up and 12 down, the only rate change of the lesson (finding S-14, F-188);
+(c) after the blockage, in the model: the territory beyond the block barely contracts, the patient's gauge bar is
+shorter (S3-11); in S3-12, at mark 1, a few small spots appear in the LAD territory in the supply-overlay code (single
+hatching with the dashed outline, read through the overlay's drawn legend) - the muscle colour does NOT change (finding S-1, F-190: a visible
+colour change of muscle takes hours, and small muscle deaths lie inside the wall); (c) reopened, right after the
+contrast run of S4-06 (page 1): the wall motion of (c) unchanged - the territory still barely contracts - and only the
+supply overlay shows the blood reaching it again (finding S-2, F-189: no row supports an immediate recovery after hours
+of blockage); (d) after the stent, in the model, "months later" (STRIP.fld.time.10): the saved muscle contracts again,
+the scar is pale and still, the bar part way back (S4-06 page 2; the EXTRA S4-10 cuts the ventricles across). Recovery
+of contraction is shown ONLY in state (d). The heart pad in the control slot has four drawn targets (labels, supply, stairs,
 cross-cut; xr review 4.2); selecting a heart is a press on it.
 
 The magnifier (U-3; D-021, D-022: a lens drawn in the normal eye passes, no render target, no stencil): five fixed
 stations along the open channel; a press on a station opens one round lens in place (12 degrees outer, UI-04, UI-14)
-showing the cell-scale view at that station with its own strip values (20,000×, its slow motion, 1/N; F-185); a press on
+showing the cell-scale view at that station with its own strip values: its magnification computed from its drawn size
+(design about 3,000×: a red cell about 23 mm, 0.9 degree; never «20 000×», which would make a red cell half the lens),
+its own slow motion, its own computed 1/N, and a scale bar (finding S-4, ruling C-3, F-185 (g), D-025 (2)); a press on
 the lens closes it. As a step it is used twice (S0-09, the upstream station; S2-11, the cap); at every checkpoint it is
-also a free tool (the station just after the narrowing shows the back-eddy, S2-11.fbr.1).
+also a free tool (the station just after the narrowing shows the back-eddy, S2-11.fbr.1, and while it does the strip
+note is NOTE.note.3, the scope words of F-186). The lens is closed when S0-09 completes, so the dial of S0-06 counts
+up from the model's 40× and never steps down from the lens (finding S-11).
 
 Free tools (they complete nothing, rule 1; logged as counts only): the magnifier, «Бодит цус» on the cutaway's stand
-(S1-07.btn.1 reused: opaque dark red without grains, S0-09.fbr.1), the supply overlay, the artery labels (digit markers
-with the caption legend S0-07.cap.3), "stairs" outside S0-07, selecting a heart, the cross-cut outside S4-10.
+(S1-07.btn.1 reused: a flat opaque RED face in the cut plane - never dark or maroon (F-010), no spill or wet highlight,
+no grain that reads as particles (ruling A-3); S0-09.fbr.1 «битүү улаан»), the supply overlay, the artery labels (digit
+markers with the one caption legend S0-07.cap.3, four names; offered only after S0-04.fbr.1 on the route, so not on the
+short route or the demo; finding S-10, ruling L-3), "stairs" outside S0-07, selecting a heart, the cross-cut outside S4-10.
 
-Label strip in the room (UI-121): row 1 gives the values of the exhibit the step names (the cutaway: 40×, "about 1,000×
-slower", no thinning value; the hearts: their own scale, "real speed"); each stand carries a drawn plate with its digits;
-NOTE.note.30 while the cutaway is the active exhibit, NOTE.note.32 when both kinds are in view (N-7), NOTE.note.33 in
-heart states (c) and (d), NOTE.note.31 while the patient's gauge is shown, NOTE.note.34 while the very small vessels are
-drawn larger.
+Label strip in the room (UI-121): row 1 gives the values of the exhibit the step names (the cutaway: «40×», «1 м=25 мм»
+(STRIP.fld.scale.8), "about 1,000× slower", no thinning value; the hearts: their own scale, "real speed"); each stand
+carries a drawn plate with its digits; NOTE.note.30 and NOTE.note.35 in turn while the cutaway is the active exhibit
+(cells drawn N times enlarged in the model; real blood holds far more), NOTE.note.32 when both kinds are in view (N-7),
+NOTE.note.33 in heart states (c), (c) reopened and (d), NOTE.note.31 while the patient's gauge is shown, NOTE.note.34
+while the very small vessels are drawn larger (inset or lens), NOTE.note.3 while the lens shows the back-eddy. The S3-12
+spots on the heart are read through the supply overlay's own drawn legend, not through a note.
 
 ### U.5 New steps (same columns as part C, plus the route)
 
-| Step (tier) | Sees | Does | Completes when | Panel says (intent; draft ids in `U01-new-lines-draft.md`) | Term | Facts | s | Skip | Comfort | Route |
+| Step (tier) | Sees | Does | Completes when | Panel says (intent; SCRIPT ids, section 32) | Term | Facts | s | Skip | Comfort | Route |
 |---|---|---|---|---|---|---|---|---|---|---|
-| **S0-07 (MAIN) U01-NEW** The two hearts: rest, then the stairs | The healthy heart (left) and Bat's grandfather's heart (right) on their stands, beating alike with the monitor; the heart pad in the control slot (the stairs target dimmed until the prediction is made) | aim + trigger on the supply target (a drop): both hearts get the supply overlay with its legend; "next"; choose P0h (three sentence answers); aim + trigger on the stairs target: both rates rise over about 3 s, the monitor and the heartbeat follow, the grandfather's LAD territory shows the shortfall; "next" through the feedback and the takeaway page | `select(UI_Heart_Supply) && predict(P0h) && select(UI_Heart_Stairs) && page == last` | S0-07.cap.1, .fbr.1 (at rest both get enough, even with the narrowing); .pan.1 + .ans.1-3 (P0h); .cap.2; .fbr.2 (on the stairs the heart needs more; the narrowed artery could not deliver it); .pan.2 (so the chest hurts on the stairs; a narrowing does not mean a blockage). Reason: slides 3-4 made real; correction row 6; P0h replaces P0 as Scene 0's prediction, so the scene keeps hook, prediction, action, observation, takeaway | - (phrases only) | F-065, F-184, F-187, F-188 | 40 | Shows the stairs state with the overlay and the takeaway page; logs "no prediction" | Two small hearts 1.8 m away, periodic motion only, the rate change a ramp; the overlay steady, a legend, never colour alone; the heartbeat never alarming (U-9) | main; demo form (no P0h: .cap.2, the stairs, .fbr.2 lines 2-3, .pan.2) |
-| **S0-09 (MAIN) U01-NEW** The artery cut open, and the magnifier | The cutaway: Bat's grandfather's LAD cut lengthwise in today's state (deposit inside the wall, large narrowing), the end ring above it, enlarged cells moving slowly in the open channel; the upstream station marked; «Бодит цус» on the stand | "next" on the first caption; aim at the marked station and press: the lens opens there and shows the Scene 1 view of that spot; "next" | `select(UI_Next) && magnifier_open(Model_Cutaway_Station_1) && select(UI_Next)` | S0-09.cap.1 (a lengthwise cut model of his artery; watch the flow), .cap.2 (aim the magnifier), .fbr.2 (the magnifier shows this spot at cell size; we go there now); strip NOTE.note.30. Free tool: «Бодит цус» -> .fbr.1. Reason: the owner's main visual (U-3); the honesty pattern of S1-07 for the model; the lens is the doorway of S0-06 | - (G-174 phrase) | F-033, F-185 (no cell-free band F-054 / F-055; ratios F-015) | 25 | Opens the lens at the station and shows .fbr.2 | Moving cells only in the model's channel and the lens, both small; lens 12 degrees (UI-04), fades in place; cutaway 1.55 m (UI-42) | main; demo form (.cap.2 and .fbr.2 only) |
-| **S2-11 (MAIN) U01-NEW** Back to the model: the decades pass (replaces S2-05 and S2-06) | After the world fade, the room: the cutaway at mark 25 (the streak of S2-03 and the white-cell gathering of S2-04 inside the wall, at model scale), the end ring beside a thin outline of the age-15 ring; the age dial in the control slot | dial step four times (marks 35, 45, 55, 65; while a run plays, the model's blood is still haze): 35 the soft core grows inside the wall; 45 a cap covers it, the wall bulges outward and the channel hardly changes (cut face and ring); "next" on the "you predicted / you saw" page; 55 the channel begins to narrow; 65 = today: a large narrowing, the blood much faster in the throat; then aim the magnifier at the cap station and press: the lens shows the cap at cell scale beside a row of red cells; "next" through two pages | `dial(Cockpit_AgeDial) == mark 65 && magnifier_open(Model_Cutaway_Station_Cap) && page == last` | ROOM.cap.1 + S2-11.cap.1; S2-05.cap.2 (35); S2-05.cap.3 (45, first use of the cap); S2-05.pan.1 (tests P2, expert's rewrite); S2-06.cap.1 (55); S2-11.cap.2 (65); S2-11.cap.3; S2-06.cap.2 in the lens; S2-06.pan.1, .pan.2. Free tool: the station after the throat -> S2-11.fbr.1 (the back-eddy, lens only, D-020). Reason: tests P2 where the whole deposit is visible at once; slide 12 made real; the figure pages go (U-2, U-7) | `[TERM: fibrous cap]` (first use at 45, as before) | F-085, F-086, F-183, F-186, F-153, F-159 | 70 | Sets mark 65, opens the lens on the cap, shows S2-06.pan.2 | RC-11 on the model: a growing surface 1.55 m away and at most 5 degrees per second, the model's blood hidden while a run plays; the model's K raised in narrowed states (UI-19); heartbeat rests and the monitor is PAUSED while the dial runs | main; demo form (arrives at 45 with the P2 page, S2-11.cap.4, two presses, S2-11.cap.2; no lens) |
-| **S3-11 (MAIN) U01-NEW** Back to the model: the hearts after the blockage | After the world fade, the room: the cutaway blocked (the red clot closes the channel, nothing moves beyond it); the grandfather's heart in state (c): the territory beyond the block barely contracts while the rest beats; the gauges above the hearts (a number on the healthy one only) | aim + trigger on the grandfather's heart; "next" | `select(Model_Heart_Patient) && select(UI_Next)` | ROOM.cap.1 + S3-11.cap.1 (in the model: the heart after the blockage; select his heart), .fbr.1 (the muscle beyond the blockage barely contracts; less blood per beat); strip NOTE.note.33, NOTE.note.31. Reason: the consequence for the whole heart (LO4, level III), slide 4's anterior infarct without a cadaver look; S3-06's diagram keeps the time course, the hearts show what it means for pumping | - | F-184, F-188, F-189 | 25 | Shows state (c) with .fbr.1 | A model on a stand, no gore; the region does not bulge (F-189); one steady rate (F-164); calm panels carry CALM.pan.3 | main; diagram route (after S3-91, S3-06); not short, demo or `s3=skip` |
-| **S3-12 (DEEPEN) U01-NEW** The teacher's step 4: a fragment, and a crack that heals | The cutaway; the time dial in the control slot with two marks drawn as pictures (a small piece; a covered crack) | dial step: the model goes back to a partial clot with blood flowing past it; a small piece breaks from it and is carried out through the model's far end; an inset (or the lens) shows very small vessels in the heart muscle, drawn larger, one of them blocked; on the grandfather's heart at most a few small pale specks in the LAD territory; "next"; dial step: at ANOTHER, small crack a small clot that does not block is covered over and built into the deposit, now a step thicker (cut face and ring); "next" through the takeaway page | `dial(Cockpit_TimeDial) == mark 2 && page == last` | STEP.ttl.4 as BIG line 1 of S3-12.cap.1; .fbr.1 (a small fragment (embolus) can travel with the flow and block very small vessels in the muscle); NOTE.note.34; .cap.2; .fbr.2 (a small crack can heal; covered over; a step thicker); .pan.1 (deposits can grow like this; a person may not feel it). Reason: students who built the paper model expect step 4; correction rows 4-5 | `[TERM: embolus]` (G-084, first use; the teacher's word) | F-190, F-191, F-088, F-184 | 30 | Shows the healed, thicker deposit and .pan.1 | The piece moves slowly with the model's flow, along the model, away from the student; nothing frightening; specks labelled | main (DEEPEN: dropped by the pace keeper when 90 s behind); diagram route as main; not short, demo, `s3=skip` |
+| **S0-07 (MAIN) U01-NEW** The two hearts: rest, then the stairs | The healthy heart (left) and Bat's grandfather's heart (right) on their stands, beating alike with the monitor; the heart pad in the control slot (the stairs target dimmed until the prediction is made) | aim + trigger on the supply target (a drop): both hearts get the supply overlay with its legend; "next"; choose P0h (three sentence answers); aim + trigger on the stairs target: both rates rise to 100 per minute over about 8 beats (12 to come down), the monitor and the heartbeat follow on one clock, the grandfather's LAD territory shows the shortfall; "next" through the feedback and the takeaway page | `select(UI_Heart_Supply) && predict(P0h) && select(UI_Heart_Stairs) && page == last` | S0-07.cap.1, .fbr.1 (at rest both get enough, even with the narrowing); .pan.1 + .ans.1-3 (P0h; .ans.2 is the key, .ans.3 "the narrowing becomes a blockage" is the misconception .pan.2 answers); .cap.2; .fbr.2 (on the stairs the heart requires more blood; the narrowed artery could not deliver all of it); .pan.2 (that is why HIS chest hurts on the stairs; a narrowing does not mean a blockage - "the pain goes with rest" is never said to students, F-137; the teacher guide carries it with its safety sentence). Free tool after S0-04.fbr.1 only: the labels with the one legend .cap.3 (four names; diagonal and septal branches never named, G-185). Reason: slides 3-4 made real; correction row 6; P0h replaces P0 as Scene 0's prediction, so the scene keeps hook, prediction, action, observation, takeaway | - (phrases only) | F-065, F-184, F-187, F-188 | 40 | Shows the stairs state with the overlay and the takeaway page; logs "no prediction" | Two small hearts 1.8 m away, periodic motion only, the rate change a ramp of about 8 beats; the overlay steady, a legend, never colour alone; the heartbeat never alarming (U-9) | main; demo form (no P0h: .cap.2, the stairs, .fbr.2 lines 2-3, .pan.2) |
+| **S0-09 (MAIN) U01-NEW** The artery cut open, and the magnifier | The cutaway: Bat's grandfather's LAD cut lengthwise in today's state (deposit inside the wall, large narrowing), the end ring above it, enlarged cells moving slowly in the open channel; the upstream station marked; «Бодит цус» on the stand | "next" on the first caption; aim at the marked station and press: the lens opens there and shows the Scene 1 view of that spot at the lens's own computed magnification (about 3,000×, with its scale bar; finding S-4); "next"; at completion the lens closes (finding S-11) | `select(UI_Next) && magnifier_open(Model_Cutaway_Station_1) && select(UI_Next)` | S0-09.cap.1 (a lengthwise cut model of his artery; watch the flow), .cap.2 (aim the magnifier), .fbr.2 (the magnifier shows this spot at cell size; we go there now); strip NOTE.note.30 and NOTE.note.35 in turn. Free tool: «Бодит цус» -> .fbr.1 (at this scale real blood is opaque red - «битүү улаан», never dark; its cells cannot be seen). Reason: the owner's main visual (U-3); the honesty pattern of S1-07 for the model; the lens is the doorway of S0-06 | - (G-174 phrase) | F-033, F-185 (no cell-free band F-054 / F-055; ratios F-015) | 25 | Opens the lens at the station and shows .fbr.2 | Moving cells only in the model's channel and the lens, both small; lens 12 degrees (UI-04), fades in place; cutaway 1.55 m (UI-42) | main; demo form (.cap.2 and .fbr.2 only) |
+| **S2-11 (MAIN) U01-NEW** Back to the model: the decades pass (replaces S2-05 and S2-06) | After the world fade, the room: the cutaway at mark 25 (the streak of S2-03 and the white-cell gathering of S2-04 inside the wall, at model scale), the end ring beside a thin outline of the age-15 ring; the age dial in the control slot | dial step four times (marks 35, 45, 55, 65; while a run plays, the model's blood is still haze): 35 the soft core grows inside the wall; 45 a cap covers it, the wall bulges outward and the channel hardly changes (cut face and ring; the deposit about 40 % of the area inside the elastic sheet, ruling L-7); "next" on the "you predicted / you saw" page; 55 the throat visibly narrowed; 65 = today: the throat 70-80 % of the diameter, the blood much faster in the throat; then aim the magnifier at the cap station and press: the lens shows the cap at cell scale beside a row of red cells; "next" through two pages | `dial(Cockpit_AgeDial) == mark 65 && magnifier_open(Model_Cutaway_Station_Cap) && page == last` | ROOM.cap.1 + S2-11.cap.1; S2-05.cap.2 (35); S2-05.cap.3 (45, first use of the cap); S2-05.pan.1 (tests P2, expert's rewrite); S2-06.cap.1 (55); S2-11.cap.2 (65); S2-11.cap.3; S2-06.cap.2 in the lens; S2-06.pan.1, .pan.2. Free tool: the station after the throat -> S2-11.fbr.1 (the back-eddy, lens only, D-020; strip note NOTE.note.3 while it is shown). ROOM.cap.1 carries the cutaway's 40×. Reason: tests P2 where the whole deposit is visible at once; slide 12 made real; the figure pages go (U-2, U-7) | `[TERM: fibrous cap]` (first use at 45, as before) | F-085, F-086, F-183, F-186, F-153, F-159 | 70 | Sets mark 65, opens the lens on the cap, shows S2-06.pan.2 | RC-11 on the model: a growing surface 1.55 m away and at most 5 degrees per second, the model's blood hidden while a run plays; the model's K raised in narrowed states (UI-19); heartbeat rests and the monitor is PAUSED while the dial runs | main; demo form (arrives at 45 with the P2 page, S2-11.cap.4, two presses, S2-11.cap.2; no lens) |
+| **S3-11 (MAIN) U01-NEW** Back to the model: the hearts after the blockage | After the world fade, the room: the cutaway blocked (the red clot closes the channel, nothing moves beyond it); the grandfather's heart in state (c): the territory beyond the block barely contracts while the rest beats; the gauges above the hearts (a number on the healthy one only) | aim + trigger on the grandfather's heart; "next" | `select(Model_Heart_Patient) && select(UI_Next)` | ROOM.cap.1 with the HEARTS' own magnification (3×, never «40×») + S3-11.cap.1 (in the model: the heart after the blockage; select his heart), .fbr.1 (the muscle beyond the blockage barely contracts; per beat it pushes less than the healthy heart); strip NOTE.note.33, NOTE.note.31. Reason: the consequence for the whole heart (LO4, level III), slide 4's anterior infarct without a cadaver look; S3-06's diagram keeps the time course, the hearts show what it means for pumping | - | F-184, F-188, F-189 | 25 | Shows state (c) with .fbr.1 | A model on a stand, no gore; the region does not bulge (F-189); one steady rate (F-164); calm panels in the room carry CALM.pan.5 (finding S-12) | main; diagram route (after S3-91, S3-06); not short, demo or `s3=skip` |
+| **S3-12 (MAIN since round 3, ruling L-1) U01-NEW** The teacher's step 4: a fragment, and a crack that heals | The cutaway; the time dial in the control slot with two marks drawn as pictures (a small piece; a covered crack) | dial step: the model goes back to a partial clot with blood flowing past it; a small piece breaks from it and is carried out through the model's far end; an inset (or the lens) shows very small vessels in the heart muscle, drawn larger, one of them blocked; on the grandfather's heart a few small spots in the supply-overlay code (single hatching with the dashed outline) in the LAD territory - the muscle colour does not change (finding S-1, F-190); "next"; dial step: at ANOTHER, small crack a small clot that does not block is covered over and built into the deposit, now a step thicker (cut face and ring); "next" through the takeaway page | `dial(Cockpit_TimeDial) == mark 2 && page == last` | STEP.ttl.4 as BIG line 1 of S3-12.cap.1; .fbr.1 (a small fragment (embolus) can travel with the flow and block very small vessels in the muscle); NOTE.note.34; .cap.2; .fbr.2 (a small crack can heal; covered over; a step thicker); .pan.1 (deposits can grow like this; a person may not feel it). Reason: students who built the paper model expect step 4; correction rows 4-5 | `[TERM: embolus]` «эмбол» (G-084, first use in S3-12.fbr.1 with the bracket form; kept on screen, ruling L-2; never shown on a route without S3-12) | F-190, F-191, F-088, F-184 | 30 | Shows the healed, thicker deposit and .pan.1 | The piece moves slowly with the model's flow, along the model, away from the student; nothing frightening; the spots are the overlay's code with its legend, never a colour change of the muscle | main (MAIN: never dropped by the pace keeper); diagram route as main; not short, demo, `s3=skip` |
 | **S4-10 (EXTRA) U01-NEW** The ventricles cut across | The grandfather's model heart in state (d) ("months later") and the cross-cut target of the pad | aim + trigger on the cross-cut target: the selected heart is replaced in place by its cut form (0.3 s cross-fade), the pale, a little thinner scar beside living muscle that thickens with the beat; press again to go back | `select(UI_Heart_CrossCut) && select(UI_Heart_CrossCut)` | S4-10.pan.1 (pale, a little thinner, does not contract). Reason: U-4 EXTRA; the honest outcome in depth | - (scar named in S4-06) | F-192, F-128 | 25 | Not offered | A model cut, no blood, no gore (art bible) | EXTRA only (after S4-06) |
-| **S5-05 (MAIN) U01-NEW** Back to today; build the model (replaces S5-01) | Page 1: the room, the hearts back in state (a) without a scar, the cutaway back to today. Then: under one world fade the bench is set for building (xr review 4.3): the hearts on the back shelf, two racks of kit bins in their places (look of the classroom kit, no words on them), the bare cutaway frame with the wall already in place | "next" on page 1; then for each story step aim + trigger on the bin of the piece that comes next: it appears on the model in place by a 0.2 s fade (no flight) and the model plays that step (an authored run of at most 3 s, then still); a one-line feedback; five correct pieces (cholesterol INSIDE the wall; white cells through the lining - the cap then forms -; platelets at the crack; fibrin; red cells); "next" on the end page | `build_complete == 5 && select(UI_Next)`. Out of order: S5-05.fbw.1, the piece stays in its bin; after two wrong choices the wrong bins dim (rule 6) | STEP.ttl.5 + S5-05.pan.1 (the model is over; today narrowed, not blocked); S5-05.cap.1 (help Bat: choose the bin of the next piece in story order); the bin names S5-05.name.1-6 in the caption's third line while the ray is on a bin (G-183); .fbr.1-5, .fbw.1, .h1.1, .pan.2 (you built your model; explain it in class). Reason: U-6; retrieval of the whole chain (LO3 + LO4) as S5-01 did, with the classroom kit, so the paper model and the VR model are one model. Recorded: the first order given | - | F-071, F-073, F-079, F-099, F-100, F-106, F-107, F-187, F-192 | 65 | Plays the five placements in 6 s and shows the end page | Nothing carried, nothing moves towards the student (UI-14); placement sounds (U-9); bins 8 x 3.3 degrees (RU-11) | main; not short or demo |
+| **S5-05 (MAIN) U01-NEW** Back to today; build the model (replaces S5-01) | Page 1: the room, the hearts back in state (a) without a scar, the cutaway back to today. Then: under one world fade the bench is set for building (xr review 4.3): the hearts on the back shelf, two racks of kit bins in their places (look of the classroom kit, no words on them), the bare cutaway frame with the wall already in place | "next" on page 1; then for each story step aim + trigger on the bin of the piece that comes next: it appears on the model in place by a 0.2 s fade (no flight) and the model plays that step (an authored run of at most 3 s, then still); a one-line feedback; five correct pieces (cholesterol INSIDE the wall; white cells through the lining - the cap then forms -; platelets at the crack; fibrin; red cells); "next" on the end page | `build_complete == 5 && select(UI_Next)`. Out of order: S5-05.fbw.1, the piece stays in its bin; after two wrong choices the wrong bins dim (rule 6) | STEP.ttl.5 + S5-05.pan.1 (the "what if" model is over; today Bat's grandfather's artery is narrowed, not blocked; three BODY lines); S5-05.cap.1 (help Bat: choose the bin of the next piece in story order); the bin names S5-05.name.1-6 in the caption's third line while the ray is on a bin (G-183); .fbr.1-5, .fbw.1; hint 1 is .h1.1 only while the FIRST piece is pending, .fbw.1 for the later pieces (SCRIPT condition); .pan.2 (you built your model; explain it in class). Reason: U-6; retrieval of the whole chain (LO3 + LO4) as S5-01 did, with the classroom kit, so the paper model and the VR model are one model. Recorded: the first order given | - | F-071, F-073, F-079, F-099, F-100, F-106, F-107, F-187, F-192 | 65 | Plays the five placements in 6 s and shows the end page | Nothing carried, nothing moves towards the student (UI-14); placement sounds (U-9); bins 8 x 3.3 degrees (RU-11) | main; not short or demo |
 
 Driver-method estimates for the new steps (characters / 15 + 1.5 s per press + authored animation; the method of B.4,
-not a measurement): S0-07 about 32 s, S0-09 13, S2-11 62.5, S3-11 18, S3-12 25, S4-10 15, S5-05 56.
+not a measurement): S0-07 about 32 s, S0-09 13, S2-11 62.5, S3-11 18, S3-12 25, S4-10 15, S5-05 57 (round 3: S5-05.pan.1
+grew by 13 characters to three lines).
 
-S5-05 interaction (open, O-4): this document asks for ONE press per piece (the bin), which is "placed by aim + press"
-(U-6). The xr review (4.3) proposes choose-then-place (a press on the bin, then a press on the model's drop zone), which
+S5-05 interaction (O-4, settled by D-024 (2): one press per piece): this document asks for ONE press per piece (the
+bin), which is "placed by aim + press" (U-6). The xr review (4.3) proposes choose-then-place (a press on the bin, then a press on the model's drop zone), which
 makes the placement itself the deliberate act; it costs about 25 s more (about 90 s for six pieces with the wall). If
 it is taken, S5-05 becomes 90 s and the first cut is H.2 item 3 (S5-02 to the worksheet).
 
@@ -427,14 +465,14 @@ it is taken, S5-05 becomes 90 s and the first cut is H.2 item 3 (S5-02 to the wo
 | S0-01, S0-02, S0-03 | unchanged | The place is the room (capsule docked at the table); action and text unchanged | same | same |
 | S0-04 | MAIN | Page 1: SCRIPT S0-04.pan.1 as rewritten by the expert (Bat, the narrowing, «Зохиомол хүмүүс», the mission; three lines, explain layout) with the patient card (S0-04.card.1 «Нас: 65», .card.2); page 2: find the LAD on EITHER beating heart in the room (`select(Model_Heart_Healthy_LAD) or select(Model_Heart_Patient_LAD)`) instead of the still model in front of the cockpit; S0-04.cap.1 and the feedback rows unchanged; the monitor begins on page 1 (grandfather's heartbeat) | 35 | main (the demo has no S0-04: the presenter tells the story in one sentence) |
 | S0-05 | MAIN -> EXTRA | P0 is offered before S0-06 only to a student who is ahead; S0-06.fbr.2 is shown only if P0 was made | 20 -> off the main route | EXTRA |
-| S0-06 | SHORT | Starts at the mark "model" (the cutaway, 40×; caption S0-06.cap.6 in place of S0-06.cap.3); TWO presses: 1000× (dots, as under the microscope), then 20,000×, with the micrometre page between them; the marks 1× and 10× are gone (the hearts and the cutaway are in the room); the first fade starts from the magnifier station (on routes without S0-09 from the outlined station). Completion unchanged: `dial(Cockpit_MagDial) == last mark`. Driver estimate about 31-34 s | 45 -> 35 | main, short, demo |
+| S0-06 | SHORT | Starts at the mark "model" (the cutaway, 40×; caption S0-06.cap.6 «...Энд загварт люмен {LW} см өргөн.» - "here": the upstream station - in place of S0-06.cap.3; S0-06.cap.2 and .cap.3 retired); the lens of S0-09 is closed when S0-09 completes, so the dial counts up from the model's 40× (finding S-11); TWO presses: 1000× (dots, as under the microscope), then 20,000×, with the micrometre page between them; the marks 1× and 10× are gone (the hearts and the cutaway are in the room); the first fade starts from the magnifier station (on routes without S0-09 from the outlined station). Completion unchanged: `dial(Cockpit_MagDial) == last mark`. Driver estimate about 31-34 s | 45 -> 35 | main, short, demo |
 | S1-05 | DEEPEN -> EXTRA | Stain mode offered only when ahead | 35 -> off the main route | EXTRA |
 | C1-01 | MAIN | Behind the opaque glass the world swaps from the artery to the room (UI-13); text unchanged | 60 | main |
-| S2-02 | MAIN | Moved BEFORE S2-01 and asked at the model: the cutaway set back to age 15, its end ring the picture the cards show; ROOM.cap.1 first; title STEP.ttl.2; text unchanged ("30 years" = 15 to 45, F-183); after the choice a world fade takes the student inside for S2-01 | 20 -> 25 | main; demo |
+| S2-02 | MAIN | Moved BEFORE S2-01 and asked at the model: the cutaway set back to age 15, its end ring the picture the cards show; ROOM.cap.1 first (the cutaway's 40×); title STEP.ttl.2; text unchanged (S2-02.pan.1 "30 years" = 15 to 45 checked against the amended schedule, ruling L-7: at 45 the channel is still almost unchanged, so P2's key holds; S2-90.pan.1 "50 years" = 15 to 65 holds too); after the choice a world fade takes the student inside for S2-01 | 20 -> 25 | main; demo |
 | S2-01 | MAIN | Now after S2-02 (inside); text as the expert rewrote it (Bat's grandfather at 15) | 25 | main |
 | S2-08 | MAIN | At the model (after S2-11); unchanged | 20 | main |
 | S2-90 | short route bridge | Shown at the model: the cutaway runs from 15 to today under its two pages ("50 years later", expert's rewrite) | 15 | short |
-| S3-01 | SHORT | At the model; text as the expert rewrote it (the "what if" frame, the clot's first use, "nobody is in pain"); title STEP.ttl.3 proposed | 20 | every route that shows S3-01 |
+| S3-01 | SHORT | At the model; text as the expert rewrote it (S3-01.pan.1: the "what if" frame, the clot's first use, "nobody is in pain"); title STEP.ttl.3 «Алхам 3: Хагарал, бүлэн» (ruling L-5; S3-01.ttl.1 retired from the page; the menu keeps MENU.menu.7) | 20 | every route that shows S3-01 |
 | S3-02 | SHORT | Asked at the model; then a world fade inside | 15 | same |
 | S3-05, S3-06, S3-90, S3-91 | as before | Texts as the expert rewrote them (Bat's grandfather, «Загварт»); after S3-91: S3-06, S3-11, S3-12, S3-07 | same | same |
 | S3-07 | MAIN | At the model, after S3-12 | 20 | main |
@@ -442,10 +480,10 @@ it is taken, S5-05 becomes 90 s and the first cut is H.2 item 3 (S5-02 to the wo
 | S4-01 | MAIN | In the room (screen on the second shell); unchanged | 25 | main |
 | S4-02 | DEEPEN -> EXTRA | Offered only when ahead; where it is not offered the tube is not named (as today when the pace keeper drops it) | 25 -> off the main route | EXTRA |
 | S4-03 | MAIN -> DEEPEN | ONE fork instead of two (left or right coronary artery; the front branch is reached without a second choice), two stretches of at most 5 s; where it is not offered, S4-04.cap.0 names the magnification and the wire (as on the short route) | 60 -> 40 | main (DEEPEN) |
-| S4-04, S4-05 | SHORT | The model is the cutaway in the room if O-5 is taken (its blocked state); unchanged otherwise | same | same |
-| S4-06 | SHORT | Pages 1-2 shown beside the two hearts instead of the heart-wall diagram figure pages (the diagram stays the fallback until the hearts are built): after the contrast run, S4-06.cap.2 and a press on the grandfather's heart, S4-06.fig.1 beside it; page 2: the hearts in state (d) with the time value "months later" (STRIP.fld.time.10), S4-06.pan.1 + .fbr.2; on routes without S0-07, S4-06.cap.3 first. Completion: `select(UI_Contrast) && select(Model_Heart_Patient) && page == 3`. Measured 38.6 s before; one more press | 40 -> 45 | main, short, demo (page 1 at the hearts) |
+| S4-04, S4-05 | SHORT | The model is the cutaway in the room (its blocked state; O-5 settled, D-024 (3)): S4-04.cap.0 «Өсгөлт {MMAG}×» (40); strip «{MMAG}×», «1 м={MM} мм» (STRIP.fld.scale.8), «Товчилсон»; NOTE.note.30 / .35 while the enlarged cells are drawn, NOTE.note.8 only while they are hidden (finding S-9, F-155 amended) | same | same |
+| S4-06 | SHORT | Pages 1-2 shown beside the two hearts instead of the heart-wall diagram figure pages (the diagram stays the fallback until the hearts are built): S4-06.cap.0, .btn.1 and .cap.1 as before (the contrast run); then, on routes without S0-07, S4-06.cap.3 first; S4-06.cap.2 (Bat's grandfather named through Bat, R-10) and a press on the grandfather's heart; page 1: the heart in state (c) reopened - the territory STILL barely contracts, only the supply overlay shows the blood reaching it again (finding S-2: no recontraction on this page), S4-06.fig.1 beside it; page 2: the hearts in state (d) with the time value "months later" (STRIP.fld.time.10): the saved muscle contracts, the scar is pale and still; S4-06.pan.1 (first use of the scar) with the legend entry S4-06.call.1, then S4-06.fbr.2; page 3 S4-06.pan.2. Recovery of contraction is shown only in state (d). Completion: `select(UI_Contrast) && select(Model_Heart_Patient) && page == 3`. Measured 38.6 s before; one more press | 40 -> 45 | main, short, demo (page 1 at the hearts) |
 | S4-07 | MAIN | "Look" turns the cutaway's cut face to the stent (deposit and clot pressed behind the mesh) instead of a figure page; page 2 is the expert's forward-looking S4-07.pan.3 ("what can slow it now?"), the bridge into Scene 5 | 35 | main |
-| S5-03 | MAIN | "Bat's advice": page 1 the four cards of S2-07 under S5-03.ttl.1 + .pan.2 ("Bat is 15, your age: switch one thing in his life and run the model"), "run to today" (S2-07.btn.1) plays the other path on the cutaway with S2-07.fig.1 (S5-03.call.1 / S2-07.call.2; the panel diagram is the fallback); page 2 the old S5-03 question and key; page 3 S2-07.pan.3. Completion: `cards_changed >= 1 && select(UI_Run_Path) && choose(UI_Risk_*) && page == last` | 20 -> 35 | main |
+| S5-03 | MAIN | "Bat's advice": page 1 the four cards of S2-07 (S2-07.card.1-4) under S5-03.ttl.1 + .pan.2 ("Bat is 15, your age: switch one thing in his life and run the model"); the button is S5-03.btn.1 «65 нас хүртэл гүйлгэх» ("run to age 65"; never S2-07.btn.1 "run to today", retired: Bat is 15 today - finding S-3); it plays both paths from 15 to 65 on the cutaway with S2-07.fig.1: "the path without the change" (S5-03.call.1) ends in a TYPICAL deposit for 65 (F-077), never the grandfather's tight narrowing; "another path" (S2-07.call.2) a smaller, slower-growing deposit (finding S-5); the panel diagram is the fallback. The cards never show Bat as a smoker: every switch is towards the healthier choice (never starting, less salt, more movement); heredity stays locked. Hint 1: S5-03.h1.1, proposed to SCRIPT with the text of the retired S2-07.h1.1 «Нэг картыг дарж, сольж үзээрэй.» (finding S-13; the expert adds the row on request). Page 2 the old S5-03 question and key (S5-03.pan.1, .card.1-3, .fbr.1); page 3 S2-07.pan.3. Completion: `cards_changed >= 1 && select(UI_Run_Path) && choose(UI_Risk_*) && page == last` | 20 -> 35 | main |
 | S5-04 | SHORT | Adds S5-04.pan.3 (the classroom task: three prevention rules, advise someone at home) before "finish", on every route | 25 -> 30 | all routes |
 
 ### U.7 Retired steps (U01-RETIRED)
@@ -454,8 +492,12 @@ it is taken, S5-05 becomes 90 s and the first cut is H.2 item 3 (S5-02 to the wo
 |---|---|---|
 | S2-05 | S2-11 | S2-05.cap.2, .cap.3, .pan.1, .h1.1 reused by S2-11; .cap.1, .cap.5 retired (S2-11.cap.1, .cap.4) |
 | S2-06 | S2-11 | S2-06.cap.1, .pan.1, .pan.2, .cap.2 reused by S2-11 (the cap inset becomes the lens) |
-| S2-07 (as a Scene 2 step) | S5-03 | S2-07.card.1-4, .btn.1, .call.2, .fig.1, .pan.3 reused by S5-03; .ttl.1, .pan.1, .pan.2, .h1.1 retired (S5-03.fbr.1 says the heredity line); .call.1 replaced there by S5-03.call.1 |
-| S5-01 | S5-05 | S5-01.* retired |
+| S2-07 (as a Scene 2 step) | S5-03 | S2-07.card.1-4, .call.2, .fig.1, .pan.3 reused by S5-03; .ttl.1, .pan.1, .pan.2, .h1.1, .btn.1, .call.1 retired (S5-03.fbr.1 says the heredity line; .btn.1 and .call.1 replaced by S5-03.btn.1 and S5-03.call.1; .h1.1's text proposed as S5-03.h1.1) |
+| S5-01 | S5-05 | S5-01.* retired (S5-01.pan.1, .card.1-4, .fbw.1) |
+
+Other strings retired by SCRIPT section 32.6 (no step retired with them): S0-06.cap.2 and .cap.3 (the marks 1× and 10×;
+S0-06.cap.6 instead), S3-01.ttl.1 (STEP.ttl.3 instead), C2-01.pan.2 (C2-01.pan.3 instead). SCRIPT now has 509 live rows;
+`src/lesson/strings.js` must be regenerated and the retired keys must leave it (Wave B).
 
 The window block of S2-05 / S2-06 (nearer form (b)) stays in the code until S2-11 is built and then goes; the cell
 block of S2-04 stays.
@@ -469,14 +511,15 @@ S1-09 (20) = 215.
 C1-01 (60).
 Scene 2: S2-02 (25), S2-01 (25), S2-03 (40), S2-04 (70), S2-11 (70), S2-08 (20), [S2-09 EXTRA] = 250.
 Scene 3: S3-01 (20), S3-02 (15), S3-03 (40), S3-04 (DEEPEN, 30), S3-05 (35), S3-06 (70), S3-11 (MAIN, 25), S3-12
-(DEEPEN, 30), S3-07 (20) = 285.
+(MAIN, 30), S3-07 (20) = 285.
 C2-01 (60).
 Scene 4: S4-01 (25), [S4-02 EXTRA], S4-03 (DEEPEN, 40), S4-04 (35), S4-05 (30), S4-06 (45), [S4-10 EXTRA], S4-07 (35),
 S4-08 (20), [S4-09 EXTRA] = 230.
 Scene 5: S5-05 (65), S5-02 (30), S5-03 (35), S5-04 (30) = 160.
 
-Counted steps: 42 (SHORT 18, MAIN 21, DEEPEN 3); EXTRA 7 (S0-05, S1-05, S1-08, S2-09, S4-02, S4-09, S4-10; S3-08 stays
-off in the default build). Pace keeper's DEEPEN steps: S3-04, S3-12, S4-03 (100 s; was S1-05, S3-04, S4-02, 90 s).
+Counted steps: 42 (SHORT 18, MAIN 22, DEEPEN 2); EXTRA 7 (S0-05, S1-05, S1-08, S2-09, S4-02, S4-09, S4-10; S3-08 stays
+off in the default build). Pace keeper's DEEPEN steps: S3-04, S4-03 (70 s; sixth revision S3-04, S3-12, S4-03, 100 s;
+fourth revision S1-05, S3-04, S4-02, 90 s). S3-12 is MAIN since round 3 (ruling L-1, D-025 (1)).
 
 ### U.9 Timing (re-time of parts B and H for Update 01)
 
@@ -485,21 +528,22 @@ measured column is the T-006 QA recheck run `docs/research/evidence/T-006/qa/a-m
 steps S1-08, S2-09, S4-09 because it was ahead, and counts S0-01 without putting the headset on). Nothing here is
 measured with a student or on the headset.
 
-| Part | Design s before | Design s now | Budget s now | Driver s measured before (D-017 run) | Driver s estimated now |
+| Part | Design s before | Design s now | Budget s now | Driver s measured before (D-017 run) | Driver s estimated now (round 3 wording) |
 |---|---|---|---|---|---|
-| Scene 0 The model room | 225 | 260 | 290 | 129.4 (incl. S0-05 15.9) | 137.7 |
-| Scene 1 Blood flow | 250 | 215 | 260 | 212.8 (incl. S1-05 31.6, EXTRA S1-08 30.1) | 151.1 |
+| Scene 0 The model room | 225 | 260 | 290 | 129.4 (incl. S0-05 15.9) | 138.0 |
+| Scene 1 Blood flow | 250 | 215 | 260 | 212.8 (incl. S1-05 31.6, EXTRA S1-08 30.1) | 151.4 |
 | Calm pause 1 | 60 | 60 | 60 | 61.1 | 61.1 |
-| Scene 2 Many years | 310 | 250 | 290 | 307.3 (incl. S2-07 42.6, EXTRA S2-09 31.9) | 234.3 |
-| Scene 3 What if the cap cracks | 230 | 285 | 305 | 242.4 | 286.6 |
+| Scene 2 Many years | 310 | 250 | 290 | 307.3 (incl. S2-07 42.6, EXTRA S2-09 31.9) | 234.6 |
+| Scene 3 What if the cap cracks | 230 | 285 | 305 | 242.4 | 286.7 |
 | Calm pause 2 | 60 | 60 | 60 | 77.9 | 77.9 |
-| Scene 4 Opening the artery | 270 | 230 | 250 | 269.3 (incl. S4-02 25.5, EXTRA S4-09 15.7) | 217.5 |
-| Scene 5 Bat's explanation | 115 | 160 | 165 | 62.6 | 122.8 |
-| **Total** | **1,520 = 25:20** | **1,520 = 25:20** | **1,680 = 28:00** | **1,362.8 (D-017: 1,367.0 = 22.8 min)** | **1,289.0 = 21:29** |
+| Scene 4 Opening the artery | 270 | 230 | 250 | 269.3 (incl. S4-02 25.5, EXTRA S4-09 15.7) | 217.8 |
+| Scene 5 Bat's explanation | 115 | 160 | 165 | 62.6 | 123.7 |
+| **Total** | **1,520 = 25:20** | **1,520 = 25:20** | **1,680 = 28:00** | **1,362.8 (D-017: 1,367.0 = 22.8 min)** | **1,291.2 = 21:31** |
 
 Slack inside the 28-minute budget: 160 s, plus 2 minutes to the 30-minute stop. With S0-01 counted at its design 90 s
-(putting the headset on), the driver estimate is about 1,370 s = 22:50. Scene 3 is the tightest: its driver estimate
-(286.6 s) already reaches its design target (285 s), because S3-05 and S3-06 run over their targets (D-017: accepted
+(putting the headset on), the driver estimate is about 1,372 s = 22:52. Round 3 (U.13) moved the driver estimate by
++2.2 s (33 more characters to read in the rewritten SCRIPT rows) and no design second. Scene 3 is the tightest: its
+driver estimate (286.7 s) already reaches its design target (285 s), because S3-05 and S3-06 run over their targets (D-017: accepted
 until the class stopwatch run DC-033 decides).
 
 Additions (design s): S0-07 +40, S0-09 +25, S2-02 +5, S3-11 +25, S3-12 +30, S4-06 +5, S5-03 +15, S5-04 +5, S5-05 +25
@@ -525,13 +569,13 @@ Routes (design targets; driver estimates in brackets):
 
 | Route | Seconds | Against | Slack |
 |---|---|---|---|
-| Main (`route=full`) | 1,520 = 25:20 (driver about 1,289; about 1,370 with the headset put on) | 28:00 wrap-up | 160 s, plus 2 min to 30:00 |
-| Main with the DEEPEN steps dropped (pace keeper) | 1,420 = 23:40 (S3-04, S3-12, S4-03: 100 s) | 28:00 | - |
+| Main (`route=full`) | 1,520 = 25:20 (driver about 1,291; about 1,372 with the headset put on) | 28:00 wrap-up | 160 s, plus 2 min to 30:00 |
+| Main with the DEEPEN steps dropped (pace keeper) | 1,450 = 24:10 (S3-04, S4-03: 70 s; S3-12 is MAIN since round 3) | 28:00 | 230 s |
 | Main with every EXTRA (80-minute version) | 1,730 = 28:50 (S0-05 20, S1-05 35, S1-08 40, S2-09 45, S4-02 25, S4-09 20, S4-10 25) | 28:00 | OVER by 50 s: in the double period EXTRA steps are offered as the pace keeper allows, never all |
 | Scene 3 skipped by the teacher (`s3=skip`) | 1,255 = 20:55 (Scene 3, 285, replaced by S3-90, 20) | 28:00 | - |
 | Diagram version of Scene 3 | 1,440 = 24:00 (S3-91, 40, in place of S3-02 to S3-05, 120) | 28:00 | - |
-| Short route (`route=short`) | 605 = 10:05 (driver about 512) | 12-minute round, 45 s on and 40 s off | 30 s (as before) |
-| Jury demo (`route=demo`) | about 431 s = 7:11 by the driver method, about 7:21 with the simplification page (measured before: 413 s) | about 7 minutes | none |
+| Short route (`route=short`) | 605 = 10:05 (driver about 513) | 12-minute round, 45 s on and 40 s off | 30 s (as before) |
+| Jury demo (`route=demo`) | about 431 s = 7:11 by the driver method (431.4 after the round 3 wording, +0.9 s), about 7:21 with the simplification page (measured before: 413 s) | about 7 minutes | none |
 | Jury demo without Scene 4 (`route=demo5`) | about 366 s = 6:06 (measured before: 352.5 s) | about 6 minutes | none |
 
 The short route: S0-01 (30), S0-03 (20), S0-06 (35, from the cutaway mark), S1-01, S1-02, S1-03, S1-06, S1-07, S1-09
@@ -542,58 +586,140 @@ and through Scene 4, and the two hearts in S4-06; S0-07 and S0-09 are not on it 
 
 ### U.10 Notes for the expert and the other owners
 
-- N-1 (biomedical-content-expert) S3-12 tier. Default DEEPEN: it is the teacher's step 4, so students who built the
-  paper model expect it, and the healed crack (F-191, F-088) explains how the grandfather's narrowing grew; but the
-  fragments are a second event (F-190), and the heart attack chain (S3-05 -> S3-06) must not be interrupted, so the step
-  comes after the call and the hearts (S3-11). MAIN would stop the pace keeper from dropping it; EXTRA would hide step 4
-  from most students (the teacher guide and the worksheet then carry it). The expert decides.
-- N-2 (expert, hemodynamics-sim-engineer) Order and scale of the two outcomes, as the bio review part 2 item 3 asks:
-  the fragment is shown from a PARTIAL clot with blood flowing past (nothing flows beyond a full blockage), it leaves
-  through the model's far end, and the very small vessels it blocks are drawn larger with NOTE.note.34; the healed crack
-  is ANOTHER, small crack whose clot does not block. U-3's state list ("blocked -> fragments") is corrected here.
-- N-3 (expert) «эмбол» gets its first use in S3-12.fbr.1 (G-084 now on screen). On routes without S3-12 the word is
-  never shown.
+Status after the science review of round 2 (`docs/reviews/bio-2026-12-05-U01-round2.md`, D-025) in brackets.
+
+- N-1 (biomedical-content-expert) S3-12 tier. [RESOLVED: MAIN, ruling L-1, D-025 (1).] It is the teacher's step 4, so
+  students who built the paper model expect it, the healed crack (F-191, F-088) explains how the grandfather's narrowing
+  grew in steps, and the worksheet asks it (B4 г). The heart attack chain (S3-05 -> S3-06) is not interrupted: the step
+  comes after the call and the hearts (S3-11). The pace keeper keeps S3-04 and S4-03 (70 s).
+- N-2 (expert, hemodynamics-sim-engineer, artist) Order and scale of the two outcomes: the fragment is shown from a
+  PARTIAL clot with blood flowing past (nothing flows beyond a full blockage), it leaves through the model's far end,
+  and the very small vessels it blocks are drawn larger with NOTE.note.34 (inset or lens); the healed crack is ANOTHER,
+  small crack whose clot does not block. [Confirmed by the review; ART_BIBLE K.2.5 state 9 (the fragment lodging in the
+  visible side branch after the blocked state) and the K row "Microemboli specks ... Scar Pale" still say otherwise -
+  for the artist, routed by the coordinator; on the heart the S3-12 spots use the supply-overlay code, finding S-1.]
+- N-3 (expert) «эмбол» gets its first use in S3-12.fbr.1 with the bracket form (G-084). [RESOLVED: kept on screen,
+  ruling L-2.] On routes without S3-12 the word is never shown.
 - N-4 (expert, artist) The supply overlay, the region that barely contracts and the scar use F-184's territory beyond the
-  block, never named on screen ("one part", "the muscle beyond the blockage").
-- N-5 (xr) Heart and artery names follow UI-123 (digit markers, caption legend S0-07.cap.3); the stand plates of the
-  first draft of this part are withdrawn (no word on an exhibit).
-- N-6 (render) The lens follows D-021 / D-022; its open state completes a step only where U.5 says so.
+  block, never named on screen ("one part", "the muscle beyond the blockage"). [Scar extent: ruling A-7.]
+- N-5 (xr) Heart and artery names follow UI-123 (digit markers, ONE caption legend S0-07.cap.3); the stand plates of the
+  first draft of this part are withdrawn (no word on an exhibit). [RESOLVED: no second legend page; the diagonal and
+  septal branches are not named on screen (ruling L-3, G-185: teacher guide only, a physician to write the names); the
+  labels tool is offered only after S0-04.fbr.1 on the route.]
+- N-6 (render) The lens follows D-021 / D-022; its open state completes a step only where U.5 says so. It states its
+  own computed magnification (about 3,000×), slow motion, 1/N and a scale bar (finding S-4, ruling C-3).
 - N-7 (xr, expert) Two exhibits at different magnifications in one view (hearts, cutaway) meet the one-value strip:
-  UI-121's plates and NOTE.note.32 are proposed; the review ruling R-4 ("one exhibit at a time") may need extending to
-  the room.
+  UI-121's plates and NOTE.note.32. [RESOLVED for row 1: the strip and ROOM.cap.1 follow the step's ACTIVE exhibit; the
+  hearts carry their own value (3×).]
 - N-8 (sound-designer, sim) One cycle driver: "stairs" raises the rate of the hearts, the monitor and the heartbeat
-  together (about 100 per minute, F-188); from S3-05 on one steady rate is kept (F-164); the model's blood never pulses.
-- N-9 (xr) S5-05: one press per piece (this document) or choose-then-place (xr 4.3): O-4. Either way the wall is
-  pre-placed (the teacher's step 1 named by the hover line S5-05.name.6), which saves one placement.
+  together to 100 per minute (about 8 beats up, 12 down), the only rate change (F-188, FN-U-S2); from S3-05 on one
+  steady rate is kept (F-164); the model's blood never pulses, and the cutaway's flow sound does not change with the
+  narrowing (FN-U-S1; inside the lens `speed` may follow the drawn cells, `swirl` 0 everywhere; D-025 (5)).
+- N-9 (xr) S5-05: one press per piece [RESOLVED, D-024 (2)]. The wall is pre-placed (the teacher's step 1 named by the
+  hover line S5-05.name.6), which saves one placement.
 - N-10 (all) Scene 2 is now about formation only (the teacher's steps 1-2); prevention (S2-07's paths) is in S5-03,
   forward-looking for Bat (F-193). "Nothing in Scene 2 is dropped by the pace keeper" still holds.
 - N-11 (qa-verifier) New audit hooks: `magnifier_open(station)`, `build_complete`, `select(Model_Heart_*)`, the heart
-  state (a)-(d) and the cutaway state readable for shots; every new step reachable and skippable; NOTE.note.30 present
-  whenever the cutaway is the active exhibit; «Бодит цус» on the stand; the total timing per route.
-- N-12 (expert, render) If O-5 is taken, F-155 (Scene 4 at 100×) and S4-04.cap.0 follow the cutaway's 40×.
+  state ((a), (b), (c), (c) reopened, (d)) and the cutaway state readable for shots; every new step reachable and
+  skippable; NOTE.note.30 / NOTE.note.35 present whenever the cutaway is the active exhibit; «Бодит цус» on the stand;
+  the lens closed after S0-09; CALM.pan.5 on calm panels in the room from S3-05 to the end of S4-06; the total timing
+  per route.
+- N-12 (expert, render) [RESOLVED: D-024 (3), ruling L-6.] F-155 and S4-04.cap.0 follow the cutaway's 40×.
+- N-13 (expert) S4-06.fig.1 and finding S-2 (open, round 3). Page 1 now shows NO difference between saved and dead
+  muscle (state (c) reopened: everything beyond the block still barely contracts); the drawn size that can differ from
+  student to student (the scar, larger after "wait" in S3-06; G-07) first appears on page 2. G-07 wants its label with
+  every drawing of such a size. Default taken: S4-06.fig.1 stays on page 1 as SCRIPT's gloss says (it is also the demo's
+  only page) and stays visible under the hearts on page 2; if the two BODY lines of page 2 (S4-06.pan.1) leave no room,
+  the expert decides which line moves.
+- N-14 (expert) S5-03 and finding S-3: the tobacco card (S2-07.card.1 «Тамхи татах») names a factor, not Bat's habit;
+  its switched state is drawn as "never starts" and its unswitched face never pictures Bat smoking. Default: no new
+  label; if the expert wants the switched state named in words, SCRIPT adds the row. Hint 1 of S5-03 is proposed as
+  S5-03.h1.1 with the retired S2-07.h1.1 text (finding S-13).
 
 ### U.11 Open questions (defaults taken under D-008; nothing waits for an answer)
 
 - O-1 (owner) Settled: the school logo poster (D-019, D-020 (3)).
 - O-2 (owner) Variant H gives the headset 5:00-30:00. The main route is 25:20 of design targets including putting the
   headset on, so a class at the design pace takes the headsets off at about 30:20; slower students are wrapped up by the
-  28-minute mark (class minute 33 at the latest). Default: accepted; the teacher starts step 5 at 30:00 with the students
-  who are done.
+  28-minute mark (class minute 33 at the latest). Settled by default, D-024 (4); the teacher starts step 5 at 30:00 with
+  the students who are done.
 - O-3 (owner) The jury demo is about 7:11 (7:21 with the simplification page) by the driver method, not yet measured;
-  it now shows the two hearts (stairs), the cutaway with the magnifier, the decades on the cutaway, the balloon and the
-  hearts after the stent. Default: accepted as "about 7 minutes".
-- O-4 (xr) S5-05 one press per piece (default here, 65 s) or choose-then-place (xr 4.3, about 90 s).
-- O-5 (expert, xr, artist) The cutaway as the model of Scene 4 (default: yes; one exhibit, one magnification).
+  it shows the two hearts (stairs), the cutaway with the magnifier, the decades on the cutaway, the balloon and the
+  hearts after the stent (page 1: the flow back on the overlay). Settled by default, D-024 (5): "about 7 minutes".
+- O-4 (xr) Settled, D-024 (2): one press per piece (65 s).
+- O-5 (expert, xr, artist) Settled, D-024 (3): the cutaway is the model of Scene 4.
+- O-6 (owner; bio part 5 question 1) S3-12 MAIN removes 30 s from what the pace keeper can drop. Default taken, D-025
+  (1); the cost and what pays if the pilot runs long: U.13.
+- O-7 (owner; bio part 5 question 3) The worksheet homework keeps the F-170 shares of DEATHS, labelled, with the case
+  shares offered as the alternative data set (D-025 (3); WORKSHEET, TEACHER_GUIDE section 2.1).
 
 ### U.12 Reviews owed for this revision
 
 | Reviewer | What |
 |---|---|
-| biomedical-content-expert | Every line of `U01-new-lines-draft.md`; N-1 to N-4, N-12; the reworded intents of S0-04, S0-06, S2-02, S2-11, S3-11, S3-12, S4-06, S4-07, S5-03, S5-05; the story frame U.2 |
-| xr-interaction-engineer | U.4 against the layout review; O-4; N-5, N-7, N-9; the badge rule of U.3; ROOM.cap.1 |
-| quest-render-engineer | The demo and main routes' exhibit states inside D-021 (the cutaway's narrowed states, the hearts, the lens) |
-| sound-designer | U-9 cues for S0-07 (rate change), the cutaway's flow sound (faster in the throat, silent beyond the block), S5-05 placement sounds |
-| qa-verifier | Completion conditions of U.5 and U.6 are machine-checkable; the arithmetic of U.9; no id moved; the audit hooks (N-11) |
+| biomedical-content-expert | Seventh revision (round 3): that findings S-1 to S-14, T-1 to T-11, W-1 to W-5 and rulings L-1 to L-7, C-1 to C-3 are applied as ruled (U.13 table); N-13 (S4-06.fig.1 on page 2) and N-14 (the tobacco card; S5-03.h1.1 row); the teacher guide's new Mongolian sentences (sections 4, 5, 6, 9, 10) and the worksheet's rewritten items (A3 в, A5 б, B3 в, B5 б, the homework) |
+| xr-interaction-engineer | U.4 against the layout review; the lens closing at S0-09's completion; ROOM.cap.1 following the active exhibit (3× at S3-11); CALM.pan.5 in the room; the badge rule of U.3 |
+| quest-render-engineer | The demo and main routes' exhibit states inside D-021 (the cutaway's narrowed states, the hearts incl. (c) reopened and the S3-12 overlay spots, the lens at about 3,000×) |
+| sound-designer | U-9 cues for S0-07 (100 per minute, about 8 beats up, 12 down), the cutaway's flow sound (no change with the narrowing, FN-U-S1), S5-05 placement sounds |
+| hemodynamics-sim-engineer | The age schedule's burden targets (ruling L-7: F-153 constant and the S1 F.2 profile); the S3-12 partial clot and the fragment leaving through the far end |
+| qa-verifier | Completion conditions of U.5 and U.6 are machine-checkable; the arithmetic of U.8, U.9 and U.13; every id named in part U exists in SCRIPT section 32 or is marked "proposed"; the audit hooks (N-11) |
+
+### U.13 Seventh revision (T-007 Wave A round 3, 2026-12-05): the science review of round 2 applied
+
+Input: `docs/reviews/bio-2026-12-05-U01-round2.md` (PASS-WITH-FIXES), SCRIPT section 32 (commit 26a9c87), D-024, D-025.
+The draft `docs/lesson/U01-new-lines-draft.md` is retired; every id in part U is now a SCRIPT row, except S5-03.h1.1
+(proposed, N-14). No step id was added, retired or renumbered in this revision.
+
+Timing after round 3 (design targets; driver estimates by the method of U.9; nothing measured with students):
+
+| Route | Design s | Against | Slack | Driver estimate |
+|---|---|---|---|---|
+| Main (`route=full`) | 1,520 = 25:20 (unchanged: S3-12's 30 s were already counted) | 28:00 | 160 s, plus 2 min to the 30:00 stop | 1,291.2 s = 21:31 (+2.2 s); 1,372 s = 22:52 with the headset put on |
+| Main, the pace keeper's DEEPEN steps dropped | 1,450 = 24:10 (S3-04 30, S4-03 40; was 1,420 with S3-12) | 28:00 | 230 s | - |
+| `s3=skip` / diagram version of Scene 3 | 1,255 / 1,440 (unchanged; S3-12 stays on the diagram route) | 28:00 | - | - |
+| Short route (`route=short`) | 605 = 10:05 (unchanged; no S3-12) | 12-minute round | 30 s | about 513 s |
+| Jury demo (`route=demo`) | about 7:11 (driver 431.4 s, +0.9 s), 7:21 with the simplification page | about 7 minutes | none | DC-033 / DC-T6-11 owed |
+| Jury demo without Scene 4 (`route=demo5`) | about 6:06 | about 6 minutes | none | - |
+
+What S3-12 MAIN costs and what pays if the pilot runs long. The design total does not move, so no cut is needed now:
+the 160 s of slack stand. What shrinks is the pace keeper's reserve: a student 90 s behind at a scene boundary now
+loses only S3-04 (30 s, at the Scene 3 boundary) and S4-03 (40 s, at the Scene 4 boundary) = 70 s instead of 100 s. The
+rest of such a lag is carried by the 2 minutes between the 28-minute wrap-up and the 30-minute stop (H.3). If the class
+stopwatch run (DC-033) shows the main route over 28:00, what pays is, in this order (H.2): (1) item 3, S5-02 and S5-03
+leave the headset and become worksheet items (65 s; the worksheet already holds both: A5 / B5, side B part 2); (2) item
+4, S2-11 without the magnifier (about 15 s); (3) item 5, Scene 4 shortened to S4-04, S4-05, S4-06 (about 120 s). S3-12
+itself is not cut: the teacher's step 4 and the worksheet's B4 г) depend on it. Scene 3 keeps its 20 s of slack against
+the 286.7 s driver estimate (S3-05 and S3-06 over their targets, D-017): its first relief stays S3-04 (DEEPEN).
+
+What changed, by finding (review part 2; rulings part 3.4):
+
+| Finding / ruling | Where in this document |
+|---|---|
+| S-1 pale specks -> supply-overlay hatching, muscle colour unchanged | U.4 (the two hearts, state (c) in S3-12), U.5 S3-12 |
+| S-2 no recontraction on S4-06 page 1; recovery only in state (d) | U.4 (new state "(c) reopened"), U.6 S4-06 |
+| S-3 S5-03.btn.1 "run to age 65"; Bat 15 today, never a smoker; his unchanged path ends in a typical deposit for 65 | U.2 item 9, U.4 (cutaway states), U.6 S5-03, U.7, D.4 |
+| S-4 the lens shows its own computed ~3,000× with a scale bar | U.4 (magnifier), U.5 S0-09, U.10 N-6 |
+| S-5 "another path" = a smaller, slower-growing deposit (no "thicker cap") | U.4 (cutaway states), U.6 S5-03 |
+| S-6 STEP.ttl.1 «Алхам 1: Цус, холестерин» | U.3 |
+| S-7 / L-1 S3-12 MAIN; pace keeper S3-04, S4-03 (70 s) | U.1, U.3, U.5, U.8, U.9, U.10 N-1, B.0.1, H.1, H.2, H.3 |
+| S-8 / C-1, C-2 N about 43 (computed); 15 mm window with a 10 mm plaque | U.4 (place) |
+| S-9 / L-6 Scene 4 on the cutaway: strip «{MMAG}×», «1 м={MM} мм», «Товчилсон»; NOTE.note.30 / .35 or NOTE.note.8 | U.4, U.6 S4-04 |
+| S-10 / L-3 one legend; no diagonal or septal names; tool after S0-04.fbr.1 | U.3, U.4 (free tools), U.5 S0-07, U.10 N-5 |
+| S-11 lens closed at S0-09's completion | U.4 (magnifier), U.5 S0-09, U.6 S0-06 |
+| S-12 CALM.pan.5 in the room, S3-05 to the end of S4-06 | U.2 item 3, U.4, U.5 S3-11 |
+| S-13 S5-03 hint 1 | U.6 S5-03 (S5-03.h1.1 proposed), U.10 N-14 |
+| S-14 stairs 100 per minute, about 8 beats up and 12 down, the only rate change | U.2 item 8, U.4, U.5 S0-07, U.10 N-8 |
+| L-2 «эмбол» kept | U.5 S3-12, U.10 N-3 |
+| L-5 STEP.ttl.3 is the title of S3-01 | U.3, U.6 S3-01 |
+| L-7 age schedule 25-65 and burden targets; S2-02 "30 years", S2-90 "50 years" stand | U.2 item 1, U.4 (cutaway states), U.5 S2-11, U.6 S2-02 |
+| ROOM.cap.1 = the active exhibit's magnification (3× at S3-11) | U.4, U.5 S2-11 and S3-11 |
+| SCRIPT rewrites R-1 to R-11 (wording in the intents) | U.5 S0-07, S0-09, S3-11, S5-05; U.6 S0-06, S4-06 |
+| Retired strings (SCRIPT 32.6) | U.7 |
+| T-7 "the grandfather is well today" -> "lives with his narrowing; no heart attack" | B.0.1 |
+| D.6 bins instead of cards (consistency with U.5 and SCRIPT S5-05.cap.1) | D.6, H.3 |
+
+Disagreements with the review: none on the science. Two open points are put to the expert as defaults (N-13
+S4-06.fig.1 on page 2; N-14 the tobacco card and S5-03.h1.1).
 
 
 ## A. Learning outcomes
@@ -666,7 +792,7 @@ the private question about travel sickness and migraine, worksheet side A (pre-q
 
 | Class minute | Where | What happens | Headset minutes (design) |
 |---|---|---|---|
-| 0:00-5:00 | Class, the teacher | The teacher's slide 1: Bat's story and the question "how does this disease form - and can it be prevented?" (the teacher may tell the parents-in-Korea detail; it is not in the headset). The two controls (trigger, calm-view button); "take the headset off if you feel unwell"; what will be seen ("a model of what could happen if the deposit cracked; nobody is hurt; in the story the grandfather is well today") | 0 |
+| 0:00-5:00 | Class, the teacher | The teacher's slide 1: Bat's story and the question "how does this disease form - and can it be prevented?" (the teacher may tell the parents-in-Korea detail; it is not in the headset). The two controls (trigger, calm-view button); "take the headset off if you feel unwell"; what will be seen ("a model of what could happen if the deposit cracked; nobody is hurt; in the story the grandfather lives with his narrowing today; he has not had a heart attack") | 0 |
 | 5:00-9:20 | VR, Scene 0 | Headsets on, fit check, hand, calm view; the story card; the two hearts (rest, stairs); the cutaway and the magnifier; the dial descent | 4:20 |
 | 9:20-12:55 | VR, Scene 1 | Blood inside the artery (Алхам 1) | 7:55 |
 | 12:55-13:55 | VR, calm pause 1 | Glass opaque; the room comes back behind it | 8:55 |
@@ -1282,6 +1408,12 @@ and arms; a score that can be failed leaves the slowest student stuck when the b
 
 ### D.4 Two life paths (S2-07; U01: moved into S5-03 "Bat's advice", the run shown on the cutaway - part U.6)
 
+U01 (seventh revision, finding S-3): the paths are Bat's, who is 15 today. The run is S5-03.btn.1 "run to age 65" on the
+cutaway; the path without the change (S5-03.call.1) ends in a typical deposit for 65 (F-077), never in the grandfather's
+tight narrowing; the other path (S2-07.call.2) is a smaller, slower-growing deposit; S2-07.fig.1 stands under both. The
+cards never show Bat as a smoker: every switch is towards the healthier choice. The rows below are the S2-07 design,
+history where they differ.
+
 | | |
 |---|---|
 | Rules | Four cards. Switch at least one, run the clock again on the map, compare the two cross-sections at the patient's age today. The heredity card is locked. |
@@ -1306,10 +1438,10 @@ and arms; a score that can be failed leaves the slowest student stuck when the b
 
 | | |
 |---|---|
-| Rules | The wall (red yarn) is already on the bare cutaway. Three picture cards drawn like the classroom kit stand on a card page; the student presses the card of the piece that comes next in the story. A correct piece fades onto the model and the model plays that step; the used card is replaced in place by the next kit card. Five pieces: cholesterol (clay), white cells (foam), platelets (dried clay), fibrin (white thread), red cells (red clay); the cap forms by itself after the white cells. |
+| Rules | The wall (red yarn) is already on the bare cutaway. Two racks of kit bins drawn like the classroom kit stand in their places (xr review 4.3; no words on them: the hovered bin is named in the caption's third line, S5-05.name.1-6, G-183); the student presses the bin of the piece that comes next in the story (one press per piece, D-024 (2)). A correct piece fades onto the model and the model plays that step. Five pieces: cholesterol (clay), white cells (foam), platelets (dried clay), fibrin (white thread), red cells (red clay); the cap forms by itself after the white cells. (Seventh revision: bins, as U.5 and SCRIPT S5-05.cap.1 say; the card page of the first draft is withdrawn.) |
 | Success | The five pieces in story order. |
 | Medic's log | The first order given (as S5-01 recorded it); the number of out-of-order choices. |
-| A struggling student | A piece out of order gets "remember what happened first" and stays; after two wrong choices the wrong cards dim (rule 6); hint 2 pulses the right card; "Skip step" plays the five placements. |
+| A struggling student | A piece out of order gets S5-05.fbw.1 ("remember what happened first in the story") and stays in its bin; hint 1 is S5-05.h1.1 only while the first piece is pending; after two wrong choices the wrong bins dim (rule 6); hint 2 pulses the right bin; "Skip step" plays the five placements. |
 | Why it teaches | Retrieval of the whole chain (LO3 + LO4) with the same pieces the class uses on paper: the VR model and the paper model are one model, so the corrected science (inside the wall; platelets at the crack) carries over to the group explanation of step 5. |
 | What was cut and why | Free placement on the model (aim at the piece, then at a place): twice the presses and a target the size of a slot, for no extra learning. |
 
@@ -1591,17 +1723,17 @@ with every addition, every cut (C-1 to C-7) and the driver estimates, is part U.
 | 1 Blood flow | 7 (6 / 1 / 0) | 2 (S1-05 35, S1-08 40) | 215 | 260 | 45 |
 | Calm pause 1 | 1 (0 / 1 / 0) | 0 | 60 | 60 | 0 |
 | 2 Many years | 6 (0 / 6 / 0) | 1 (S2-09, 45) | 250 | 290 | 40 |
-| 3 What if the cap cracks | 9 (5 / 2 / 2) | 1 (S3-08, off by default) | 285 | 305 | 20 |
+| 3 What if the cap cracks | 9 (5 / 3 / 1) | 1 (S3-08, off by default) | 285 | 305 | 20 |
 | Calm pause 2 | 1 (0 / 1 / 0) | 0 | 60 | 60 | 0 |
 | 4 Opening the artery | 7 (3 / 3 / 1) | 3 (S4-02 25, S4-09 20, S4-10 25) | 230 | 250 | 20 |
 | 5 Bat's explanation | 4 (1 / 3 / 0) | 0 | 160 | 165 | 5 |
-| Total | 42 (18 / 21 / 3) | 8 (210 s with S3-08 off) | 1,520 = 25 min 20 s | 1,680 = 28 min | 160 = 2 min 40 s |
+| Total | 42 (18 / 22 / 2) | 8 (210 s with S3-08 off) | 1,520 = 25 min 20 s | 1,680 = 28 min | 160 = 2 min 40 s |
 
-Routes: main 1,520 s (driver estimate about 1,289 s; the D-017 run measured 1,367 s with three EXTRA steps); DEEPEN
-dropped 1,420 s; every EXTRA 1,730 s (over 28:00, so never all); `s3=skip` 1,255 s; diagram 1,440 s; short 605 s
-(30 s of slack in a 12-minute round); jury demo about 431 s = 7:11 (7:21 with the simplification page); `demo5` about
-366 s. New term on the core route: «эмбол» (S3-12, DEEPEN, the teacher's word, G-084); the cutaway, the hearts and the
-magnifier use phrases (G-174 to G-181).
+Routes: main 1,520 s (driver estimate about 1,291 s after round 3; the D-017 run measured 1,367 s with three EXTRA
+steps); DEEPEN dropped 1,450 s (S3-04, S4-03; S3-12 is MAIN since round 3, U.13); every EXTRA 1,730 s (over 28:00, so
+never all); `s3=skip` 1,255 s; diagram 1,440 s; short 605 s (30 s of slack in a 12-minute round); jury demo about 431 s
+= 7:11 (7:21 with the simplification page); `demo5` about 366 s. New term on the core route: «эмбол» (S3-12, MAIN, the
+teacher's word, G-084, kept by ruling L-2); the cutaway, the hearts and the magnifier use phrases (G-174 to G-181).
 
 | Scene | Steps counted (SHORT / MAIN / DEEPEN) | EXTRA steps | Target s | Budget s (time plan B.1) | Slack s | Over budget? |
 |---|---|---|---|---|---|---|
@@ -1667,13 +1799,14 @@ In this order; each line says what is lost.
 Sixth revision (Update 01; in force, replaces the list below where they differ):
 
 1. EXTRA steps are never offered (S0-05, S1-05, S1-08, S2-09, S4-02, S4-09, S4-10): no loss to the outcomes.
-2. The pace keeper's DEEPEN steps: S4-03 (the wire; S4-04.cap.0 then names it), S3-12 (the teacher's step 4; the teacher
-   guide and the worksheet carry it), S3-04 (pale clot and fibrin as a stage). Saves 100 s.
+2. The pace keeper's DEEPEN steps: S4-03 (the wire; S4-04.cap.0 then names it), S3-04 (pale clot and fibrin as a
+   stage). Saves 70 s. (S3-12, the teacher's step 4, is MAIN since round 3 and is not on this list: ruling L-1.)
 3. S5-02 and S5-03 leave the headset and become worksheet items; S5-05 and S5-04 stay. Saves 65 s of headset time.
 4. S2-11 without the magnifier (the cap inset as a figure page instead). Saves about 15 s.
 5. Scene 4 shortened to S4-04, S4-05, S4-06 (S4-04.cap.0). Saves about 120 s (extension content, LO6).
 6. Never cut: the fit check, the calm-view rehearsal, S1-07, the predictions P2 and P3, the white-cell task, the muscle
-   clock with its call (S3-06), the recaps, S0-07 (the narrowing is not yet a heart attack), S5-05.
+   clock with its call (S3-06), the recaps, S0-07 (the narrowing is not yet a heart attack), S3-12 (the teacher's step
+   4), S5-05.
 
 History (fourth revision):
 
@@ -1700,18 +1833,22 @@ Sixth revision (Update 01), the new weak points first:
   28-minute wrap-up. Step 5 is the part that may not shrink (the teacher's lesson ends there), so the post-questions moved to the
   next lesson; if the pilot shows the headset part running long, the first move is H.2 item 3 (S5-02, S5-03 to paper).
 - Scene 3 has 20 s of slack, and its driver estimate already equals its targets because S3-05 and S3-06 run over
-  (D-017). The class stopwatch run (DC-033) decides; S3-12 (DEEPEN) is the first thing the pace keeper drops there.
+  (D-017). The class stopwatch run (DC-033) decides; S3-04 (DEEPEN, 30 s) is the only thing the pace keeper drops
+  there since S3-12 became MAIN (round 3, U.13).
 - Each return to the room is a world fade and a value caption (S2-11, S3-11, and the room-to-inside fades of S2-02 and
   S3-02): about 6 s of fades in all, inside the targets, but not measured.
 - Two beating hearts, a cutaway with moving blood and the magnifier are new frame cost and new moving content in view;
   neither the budget (D-016) nor comfort (RC-03, RC-05) is checked yet (quest-render-engineer, xr-interaction-engineer).
 - The story frame adds reading: S0-04.pan.1 and S3-01.pan.1 have three lines each now (the expert's rewrite), and
   S0-07 adds a prediction and two feedback pages. A student who reads slowly loses about 15 s in Scene 0.
-- The build-the-model card flow (S5-05) is new interaction: three cards replaced in place; whether students read the
-  kit word under each piece at that size is a device check (DC-UI-01 family).
+- The build-the-model bin flow (S5-05) is new interaction: whether students find the right bin from its kit look and
+  the hover name in the caption's third line is a device check (DC-UI-01 family).
+- The pace keeper's reserve is 70 s since round 3 (S3-12 MAIN): a student 90 s behind at a scene boundary is no longer
+  fully caught up by dropped steps; the 2 minutes between the 28-minute wrap-up and the 30-minute stop carry the rest,
+  and the pilot's first move if the class runs long is H.2 item 3 (U.13).
 - The new lines rest on FACTS rows written in one round without a second check (F-183 to F-193, "self-researched"):
   a row the human reviewers refuse changes its line, not the step's place in the route.
-- S5-05 may grow to about 90 s if the choose-then-place form of the xr review is taken (U.5, O-4).
+- S5-05 stays at 65 s: one press per piece (D-024 (2)); the choose-then-place form (about 90 s) is not used.
 
 History (fourth revision):
 

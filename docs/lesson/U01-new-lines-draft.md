@@ -1,3 +1,7 @@
+RETIRED: moved into SCRIPT section 32 on 2026-12-05; SCRIPT governs. (`docs/content/SCRIPT.md` section 32, commit
+26a9c87; every change to the wording below: `docs/reviews/bio-2026-12-05-U01-round2.md` part 1. Do not copy from this
+file; kept as history only.)
+
 # U01 new student lines - draft for the biomedical-content-expert (owner of this draft: lesson-designer)
 
 Status: DRAFT, T-007 Wave A round 1 (2026-12-05, revised after commit afe2f66). Not in SCRIPT, not reviewed, not to be

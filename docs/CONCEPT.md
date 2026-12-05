@@ -2,7 +2,8 @@
 
 Status: version 3 (2026-12-05), Update 01 (decision D-018: the school teacher's lesson, Bat and his grandfather, the model room,
 the cutaway artery model, the two hearts); version 2 (2026-12-03) was approved at GATE 1 (D-012). Update 01 is presented at
-GATE U1. The step-level plan is `docs/lesson/SCENES.md` part U.
+GATE U1. The step-level plan is `docs/lesson/SCENES.md` part U (seventh revision of 2026-12-05 after the science review
+`docs/reviews/bio-2026-12-05-U01-round2.md`; decisions D-024, D-025).
 Version 1 (the proposal of the same day) is in git history; every sentence it changed is listed in `docs/content/FACTS.md`,
 section "Concept corrections". Sibling project: `../VRbioMicroscopeDev` (VR BioLab).
 Audience: EBS school biology, grade 8–9; the curriculum objective is grade 9 (Б9.2и; «Биологи IX», 2.4.2) (D-009, Q-list in
@@ -28,8 +29,9 @@ slide 1's hook (Bat and his grandfather) and her five steps («Алхам 1-5»)
 simplify the science, the lesson shows the corrected version and the teacher guide explains it respectfully
 (`docs/lesson/TEACHER_GUIDE.md` section 5).
 
-Key link: **the magnification dial**. In grade 7 the students looked at blood cells under a microscope (BioLab). Here a dial
-goes 1× → 10× → 100× → 1,000× → 20,000×, each step a fade to a still picture, and they enter those cells' world.
+Key link: **the magnification dial**. In grade 7 the students looked at blood cells under a microscope (BioLab). The hearts
+and the cutaway artery model (40×) stand in the room; from the model a dial goes 40× → 1,000× → 20,000×, each step a fade
+to a still picture, and they enter those cells' world.
 
 ## 2. Science that must be shown correctly
 
@@ -79,7 +81,11 @@ Honest scale and time (always on screen, read from the simulation's own constant
 - Scene 1: "Magnification 20,000× · 1 m here = 50 thousandths of a millimetre · Time about 5,000× slower · Red cells
   thinned: 1 of about N shown". At 20,000× a red cell is 16 cm and the artery a tunnel 60 m wide.
 - 5,000× is provisional: the comfort arithmetic passes at 5,000× and fails at 1,000×; a headset test settles it (DC-R4-01).
-- Scene 2 time-lapse and Scene 3 replay state their computed factor; Scene 4 (100×) says "steps shortened".
+- Scene 2 time-lapse and Scene 3 replay state their computed factor; Scene 4 runs on the cutaway (40×, "1 m = 25 mm") and
+  says "steps shortened".
+- The cutaway (40×) states that its cells are drawn about N times enlarged for the model (N about 43, computed by the
+  build, never typed) and that real blood holds far more; the magnifier lens states its own computed magnification (about
+  3,000×), its own slow motion and thinning, with a scale bar.
 - Every deliberate exaggeration is labelled (LDL particles and fibrin threads drawn too large, mouse data, model animation).
 - No one can sit inside an artery and listen: every sound is made by the computer, and the lesson says so.
 
@@ -98,9 +104,9 @@ stop at 30. The post-questions move to the next lesson.
 | Scene 1 Blood flow (Алхам 1) | 3 min 35 s | Identify red cells, platelets, white cells; where platelets are; true density |
 | Pause 1 | 1 min | Calm view; the room returns behind the glass |
 | Scene 2 Fifty years (Алхам 2) | 4 min 10 s | Prediction at the model; inside the wall: cholesterol particles, the white cell that stays; the decades on the cutaway (outward growth first, today's large narrowing); the thin cap in the magnifier |
-| Scene 3 "What if the cap cracks" (Алхам 3, 4) | 4 min 45 s | Predict what sticks first; crack, platelets, fibrin, red cells; the muscle clock and the call; the hearts after the blockage; a fragment and a healed crack (offered unless behind) |
+| Scene 3 "What if the cap cracks" (Алхам 3, 4) | 4 min 45 s | Predict what sticks first; crack, platelets, fibrin, red cells; the muscle clock and the call; the hearts after the blockage; a fragment and a healed crack (the teacher's step 4, for every student) |
 | Pause 2 | 1 min | Calm view |
-| Scene 4 Opening the artery | 3 min 50 s | Picture of the coronary arteries, guide wire (offered unless behind), balloon, stent on the cutaway; the hearts "months later": saved muscle and scar; what the stent does not cure |
+| Scene 4 Opening the artery | 3 min 50 s | Picture of the coronary arteries, guide wire (offered unless behind), balloon, stent on the cutaway; the flow back (the muscle beyond still barely contracts); the hearts "months later": saved muscle contracts again, scar; what the stent does not cure |
 | Scene 5 Bat's explanation (Алхам 5) | 2 min 40 s | Back to today; build the model with the classroom kit's pieces; a new case and the life message; Bat's advice; the log with the classroom task |
 
 Double period: the teacher's paper model first (steps 1-4), then the VR in two blocks, then step 5. Few headsets:
@@ -116,9 +122,10 @@ the "what if"; Scene 5 returns to the grandfather's heart of today.
 
 - Seated in a small capsule (the cockpit) docked at the table of a calm school anatomy room: soft daylight, the
   school's logo poster (D-019), a lengthwise cut model of the artery with slowly flowing, enlarged and labelled cells
-  (40×, cells drawn 20 times too large for the model, about 1,000 times slower; a «Бодит цус» button shows real blood at
-  that scale; F-185), a magnifier lens that shows the cell view of any station, and two beating hearts - healthy and the
-  grandfather's - with rest, stairs, blockage and scar states (F-184 to F-189, F-192). The room is where the student
+  (40×, cells drawn about 43 times too large for the model - computed -, about 1,000 times slower; a «Бодит цус» button
+  shows real blood at that scale: opaque red, its cells unseen; F-185), a magnifier lens that shows the cell view of any
+  station at its own stated magnification (about 3,000×), and two beating hearts - healthy and the grandfather's - with
+  rest, stairs (100 beats per minute, the only change of rate), blockage and scar states (F-184 to F-189, F-192). The room is where the student
   returns after each scene; going inside and coming back are world fades.
 - Seated in a cockpit whose frame never moves; the wall beyond it is still as well. No locomotion, no flight, no visible
   zoom: scale and scene changes are fades. No vignette.
