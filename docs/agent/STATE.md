@@ -1,8 +1,8 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 17:26 +0800 | HEAD at update: 148ca14 (+ this commit) | Branch: dev
+Updated: 2026-12-05 18:23 +0800 | HEAD at update: ebceb19 (+ this commit) | Branch: dev
 
-## Now: PAUSED BY THE OWNER at 17:25 ("pause, continue later from where we were")
+## Now: RESUMED 18:23 (owner "continue"; paused 17:25-18:23). check GREEN on the stopped tree.
 
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 T-006 released; waits on the owner's headset run (DC-033 stopwatch, DC-032 fps, DC-031 text, DC-023/024; DC-023..039).
@@ -10,7 +10,7 @@ ACTIVE: T-007 Update 01 (D-018..D-028), docs/agent/tasks/T-007-update01-teacher-
 Done: Wave A (docs), Wave B1 (all 7 parts committed: render 1373dbe, sim ec55a41, lesson p1 66d9391, core 730f5b4,
 audio 913411f, bio 0bd6b51; SCRIPT 18 + strings 3a7f058). Progress estimate ~60 %.
 
-STOPPED MID-RUN (two agents, stopped by the main session at 17:25 at the owner's request; nothing of theirs committed):
+RE-LAUNCHED 18:23 from the stopped tree (both agents resume their own half-done files; nothing committed yet):
 1. Wave B2 lesson-designer (T-007 step 5b/5c): integrating room, hearts, cutaway, lens, build game, routes behind
    ?preview=1&u01=1; font subset (D-027). It was waiting for the main-route playthrough when stopped.
    Half-done files: docs/lesson/{SCENES,TEACHER_GUIDE,WORKSHEET}.md, src/dev/scene-play.js, src/scenes/{lesson-app,
@@ -33,7 +33,7 @@ STOPPED MID-RUN (two agents, stopped by the main session at 17:25 at the owner's
 
 ## Uncommitted work expected
 
-- Why uncommitted (17:26): the two stopped agents' half-done files above; not coherent yet.
+- Why uncommitted (18:23): the two re-launched agents are finishing the half-done files above.
   Snapshot (tracked changes) refs/wip/20261205-172454; untracked new files copied to .claude/state/wip/20261205-172454/.
 - Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch). A Blender app window (pid
   68870, no args, open ~1 h) is not ours - the owner's or the peer session's.
