@@ -412,3 +412,15 @@ Decision: the age dial may carry six marks (15-65, D-023) as an exception to UI-
 stays 2 px until device check DC-043 says otherwise (then RING_GAP_PX 6). xr-interaction-engineer notes the exception
 in UI_RULES at its next edit.
 Why: the schedule needs six ages; the layout keeps them apart without shrinking digits below UI-30.
+
+## D-032 Headset download limit 2.4 MB; heart improves further (owner, after the E-002 sheets)
+
+Date: 2026-12-05 20:55 +0800
+By: the owner (AskUserQuestion answers: "Илүү сайжруулах" for E-002; "Хязгаарыг 2.4 MB болгох" for the download limit).
+Decision: (1) PERF_BUDGET `headset_path_bytes` 2,000,000 -> 2,400,000 B (mirror in src/render/budget.js); the E-001
+GLB (src/assets/models/heart-u01.glb, 390,448 B) is removed from the repository with its references (the owner's
+chosen option included it). (2) E-002 is the base, but the owner wants it improved further before adoption: next
+pass E-003 (cell-lookdev-artist), guided by a bio review of E-002 and by the open items of E-002 (fat colour
+calibration toward the sampled reference, fat edges less blotchy, R12 item-5 silhouette: flat diaphragmatic surface,
+sharp acute margin, auricle shapes, great-vessel look), shown to the owner again as sheets.
+Why: the owner judged E-002 better but not yet enough; +0.4 MB is about 3 s more per headset on a 1 Mbit/s link.

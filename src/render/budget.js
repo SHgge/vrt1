@@ -96,7 +96,7 @@ export const BUDGET = Object.freeze({
 	main_chunk_gzip_bytes: 280000,
 	student_js_bytes: 1300000,
 	student_js_gzip_bytes: 380000,
-	headset_path_bytes: 2000000,
+	headset_path_bytes: 2400000,
 });
 
 /** State ids in the order of D.5 (perf presets use these names). */

@@ -738,9 +738,13 @@ main_chunk_bytes 1000000
 main_chunk_gzip_bytes 280000
 student_js_bytes 1300000
 student_js_gzip_bytes 380000
-headset_path_bytes 2000000
+headset_path_bytes 2400000
 ```
 <!-- perf-budget:end -->
+
+Owner decision D-032 (2026-12-05): `headset_path_bytes` raised from 2,000,000 to 2,400,000 B so the baked E-002 heart
+(GLB 223,956 B + 2 x 512^2 WebP 117,782 B) ships at full quality; the E-001 GLB (390,448 B) leaves the repository.
+quest-render-engineer re-derives the student JS rows (D-027) from the new ceiling at its next edit.
 
 ### D.6 Update 01 states (T-007, D-018): PLANNED rows, in the machine block since Wave B1
 
