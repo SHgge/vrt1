@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 16:02 +0800 | HEAD at update: 60cf7f0 (+ this commit) | Branch: dev
+Updated: 2026-12-05 16:08 +0800 | HEAD at update: 60cf7f0 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -26,8 +26,8 @@ NEXT: verify each set alone (worktree) and commit per owner; then B2 integration
 
 ## Uncommitted work expected
 
-- Why uncommitted (16:02): five Wave B1 agents are mid-edit in src/* (art, sim, xr, sound, lesson); bio round 4
-  c5cd6f6 and render 1373dbe (D-027 56c50ca) are committed. Snapshot refs/wip/20261205-160216. Commit each owner's set after its hand-back, verified alone.
+- Why uncommitted (16:08): five Wave B1 agents are mid-edit in src/* (art, sim, xr, sound, lesson); bio round 4
+  c5cd6f6 and render 1373dbe (D-027 56c50ca) are committed. Snapshot refs/wip/20261205-160816. Commit each owner's set after its hand-back, verified alone.
 - Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
 - Older snapshots: refs/wip/20261205-031044, 20261205-022149, 20261205-001942, 20261204-172800 and older.
 
