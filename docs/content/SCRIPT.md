@@ -15,6 +15,8 @@ now 169 rows). What changed is listed in section 25 at the end. Revised again 20
 (`docs/reviews/qa-2026-12-03-SCRIPT-recheck.md`, PASS WITH FIXES): section 25 part 2. Revised 2026-12-05 for Update 01
 (D-018, round 1: Bat and his grandfather replace Dorj, Scene 3 framed as a "what if"): section 31. Revised 2026-12-05
 for Update 01 round 2 (the lesson-designer's 67 new lines reviewed in; 18 rows retired; 509 live rows): section 32.
+Revised 2026-12-05 for Update 01 round 4 (S5-03 hint and switch lines; S4-06 pages after finding S-2; 516 live rows):
+section 33.
 
 What this file is: every string a student (or the teacher, on the headset) can read, in Mongolian Cyrillic, with an
 English gloss. It is the single source the code copies strings from. Nothing here is implemented.
@@ -1554,4 +1556,38 @@ S2-11.cap.2, S2-11.fbr.1 (flow in and after a narrowing); S3-11.fbr.1, NOTE.note
 S3-12.fbr.1, S3-12.fbr.2, S3-12.pan.1, NOTE.note.34 (embolus; healed crack); S4-06.fbr.2, S4-10.pan.1, STRIP.fld.time.10
 (scar); S5-05.pan.1 ("narrowed, not blocked"); S5-03.pan.2 with its run (risk paths for a 15-year-old); LOG.simp.10,
 CALM.pan.5 (the heartbeat statements).
+
+## 33. Tenth pass, 2026-12-05: Update 01 round 4 - S5-03 hint and switch lines, S4-06 pages after finding S-2
+
+Inputs: `docs/lesson/SCENES.md` part U seventh revision (commit 8fdafcb; U.6 S4-06 and S5-03, U.10 N-13 and N-14), FACTS
+F-116, F-130, F-189, F-192, F-193 and the new F-195, FACTS ruling 3 on G-07. Rulings and reasons:
+`docs/reviews/bio-2026-12-05-U01-round4.md` rulings 1 and 2. Lengths counted by hand, letter by letter (`audit:text-fits`
+is binding). Every row is an AI agent's Mongolian: ALL need the biology teacher's read; S4-06.fig.2 and NOTE.note.36 also
+the physician's.
+
+### 33.1 New rows
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| S5-03.h1.1 | h1 | Нэг картыг дарж, сольж үзээрэй. | 31 | NEW (round 4; the text of the retired S2-07.h1.1, as SCENES N-14 proposed): press a card and try switching it. CONDITION: hint 1 only while NO card is switched; once one is switched the hint ladder goes straight to hint 2 (the pulsing outline on S5-03.btn.1, no text, UI-86). Replaces the question lines, as every text hint does (UI-82) | - | - | final |
+| S5-03.fbr.2 | fbr | Бат хэзээ ч тамхи татаж эхлэхгүй.<br>Одоо загварыг гүйлгээрэй. | 33 / 25 | NEW: Bat never starts smoking. Now run the model. Shown when the smoking card (S2-07.card.1) is switched; it REPLACES the two lines of S5-03.pan.2 (card layout: 2 lines + the 2 label lines = 4 of 5). The switched state is "never starts" in words, so the unswitched face is never read as "Bat smokes" and the switch never as "quits" (F-193 forward-looking; SCENES U.2 item 9). The card's own label stays «Тамхи / татах» (a switched label such as «Эхлэхгүй», 8, is over the four-card budget of 7) | F-130, F-193 | G-107 | final |
+| S5-03.fbr.3 | fbr | Бат давс бага хэрэглэнэ.<br>Одоо загварыг гүйлгээрэй. | 24 / 25 | NEW: Bat eats little salt. Now run the model. When the salt card (S2-07.card.2) is switched; same place and rule as .fbr.2 | F-130, F-133, F-193 | G-116 | final |
+| S5-03.fbr.4 | fbr | Бат илүү их дасгал хөдөлгөөн хийнэ.<br>Одоо загварыг гүйлгээрэй. | 35 / 25 | NEW: Bat takes more exercise. Now run the model. When the exercise card (S2-07.card.3) is switched; same place and rule. The heredity card is locked: a press on it shows the drawn lock and no line (S5-03.fbr.1 says the heredity sentence on page 2). If more than one card is switched, the line of the LAST switched card stands; when every card is switched back, S5-03.pan.2 returns | F-130, F-193 | G-114 | final |
+| S4-06.fig.2 | fig | Цус хүрсэн ч энэ хэсэг бараг агшихгүй.<br>Амьд үлдсэн хэсэг сэргэхэд хугацаа орно. | 38 / 40 | NEW (round 4, SCENES N-13 after finding S-2): PAGE 1 of S4-06 at the hearts (state (c) reopened; also the jury demo's only page): blood reaches it, but this part barely contracts. The part that stayed alive takes time to recover. Two BODY lines beside the hearts (on the diagram fallback, the figure's two lines). «хэсэг», not «булчин», for the demo route (QA re-check m-8). It REPLACES S4-06.fig.1 on page 1 at the hearts: page 1 draws nothing of a choice-dependent size, so the G-07 label would point at nothing; that label is NOTE.note.36 in state (d). No duration (F-195: days to weeks, teacher guide); never "all of it recovers" | F-195, F-189 | G-181 | final |
+| S4-06.pan.3 | pan | Дунджаар эрт тусламж илүүг аварна. | 34 | NEW: on average, earlier help saves more (the second line of S4-06.fig.1, now its own row). PAGE 3 of S4-06 at the hearts, line 1, followed by the two lines of S4-06.pan.2 (explain layout: 3 BODY lines) | F-116 | - | final |
+| NOTE.note.36 | note | Жишээ: сорвины хэмжээ хүн бүрд өөр. | 35 | NEW: illustration: the size of the scar differs from person to person. The G-07 label (FACTS ruling 3) in the strip, because the strip follows the VIEW, not the page: in every view of heart state (d) - S4-06 pages 2 and 3, S4-10 - in turn with NOTE.note.33 and NOTE.note.31. Never before S4-06.pan.1 (first use of «сорви»), like NOTE.call.5. Kept with `scar=one` too (still true of real people) | F-116, F-192 | G-081* | PROV |
+
+### 33.2 Rows whose use changed (text unchanged)
+
+| Row | Change |
+|---|---|
+| S4-06.fig.1 | At the hearts it is no longer shown (page 1: S4-06.fig.2; its G-07 meaning: NOTE.note.36 in state (d); its second line: S4-06.pan.3 on page 3). It stays, unchanged, on the heart-wall DIAGRAM fallback, whose page 1 draws the saved and the dead part |
+| S4-06.pan.1, S4-06.call.1, S4-06.fbr.2 | Page 2 at the hearts (state (d)): S4-06.pan.1 with the legend entry S4-06.call.1, then S4-06.fbr.2 as the third BODY line (explain layout) - as SCENES U.6 orders them |
+| S4-06.pan.2 | Page 3 at the hearts, after S4-06.pan.3 |
+
+Counts: 516 live rows (509 + 7 new) + 22 retired rows; OVER 0; new PROVISIONAL rows: 1 (NOTE.note.36). Line at the
+edge: S4-06.fig.2 line 2 (40, at the plan of 40; fit 43). `src/lesson/strings.js` must be regenerated with the 7 new rows (not run by this agent).
+Questions for the biology teacher (in addition to section 20): are the three switch lines natural for a 15-year-old, and
+does «Бат хэзээ ч тамхи татаж эхлэхгүй» read as a choice, not as a lecture? Is «Амьд үлдсэн хэсэг сэргэхэд хугацаа орно»
+clear? Physician: S4-06.fig.2 (stunned muscle in plain words, F-195) and NOTE.note.36.
 
