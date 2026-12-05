@@ -260,7 +260,7 @@ Why: the owner wants the room to carry the school's identity like the BioLab roo
 
 ## D-020 Room layout rulings (xr review U01, 2026-12-05)
 
-Date: 2026-12-05 14:3x +0800
+Date: 2026-12-05 14:26 +0800 (commit time of 9eece5f)
 By: main session under D-008.
 Decision: (1) The student stays seated in the docked capsule; the room is the world outside the glass; room <-> inside
 are ordinary world fades (docs/reviews/xr-2026-12-05-U01-room-layout.md item 1). (2) The slow swirl after the narrowing
@@ -273,7 +273,7 @@ Why: (1) one seat, no full fades; (2) the conservative reading of the comfort ru
 
 ## D-021 Update 01 render plan (render review U01, 2026-12-05)
 
-Date: 2026-12-05 14:4x +0800
+Date: 2026-12-05 14:26 +0800 (commit time of 4a689a9)
 By: main session under D-008.
 Decision: (1) `programs_total` stays 40 (P-3); Wave B must meet the review's reuse conditions C1-C4 (cutaway on the
 generalised treatment-model shader with fog, opaque mark-3 smear, model cells on the existing cell programs through
@@ -286,7 +286,7 @@ Why: the plan fits the budget with one program spare; the lens adds no view; the
 
 ## D-022 Heart model licence and route (R11, art K.3.9)
 
-Date: 2026-12-05 14:5x +0800
+Date: 2026-12-05 14:36 +0800 (commit time of 491270e)
 By: main session under D-008.
 Decision: hearts are procedural (src/bio) first; an openly licensed body mesh is allowed only under CC0, public domain
 or CC BY (R11 candidate C, Sketchfab "Realistic Human Heart", CC BY 4.0, 22.5 k triangles, after a biomedical anatomy
@@ -298,7 +298,7 @@ Why: keeps the public repository free of share-alike obligations; both lens form
 
 ## D-023 Grandfather's age and the narrowing degree (bio U01 open questions 1-2)
 
-Date: 2026-12-05 15:0x +0800
+Date: 2026-12-05 14:39 +0800 (commit time of afe2f66)
 By: main session under D-008 (the owner may overrule at GATE U1).
 Decision: (1) Bat's grandfather is 65 (F-183); the age dial runs 15 -> 65 in five 10-year runs; F-153 and the S1 F.2
 burden profile follow (owners update them in round 2). (2) Option B of FACTS F-187: one plaque whose narrowest point is
@@ -310,7 +310,7 @@ with a sourced average.
 
 ## D-024 Lesson-designer U01 defaults (SCENES part U)
 
-Date: 2026-12-05 15:2x +0800
+Date: 2026-12-05 14:57 +0800 (commit time of e8c3889)
 By: main session under D-008 (the owner may overrule at GATE U1).
 Decision: (1) SCENES part U is the plan for Wave B: new steps S0-07, S0-09, S2-11, S3-11, S3-12 (DEEPEN, pending bio),
 S4-10 (EXTRA), S5-05; retired S2-05, S2-06, S2-07 (as a Scene 2 step), S5-01; cuts C-1..C-7; main design 1,520 s.
