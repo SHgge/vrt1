@@ -69,6 +69,7 @@ Result values: `pending` | `pass` | `fail` | free text with numbers. IDs are `DC
 | DC-040 | = DC-UI-22..DC-UI-29 (Update 01, T-007; full steps in `docs/agent/UI_RULES.md` K.2 and `docs/reviews/xr-2026-12-05-U01-room-layout.md` part 6). Needs the Wave B room build | Room from the seat, moving blood and beating hearts, room <-> capsule fades, magnifier, heart controls, build the model, logo, eddy in the lens (DC-UI-29 decides D-020 item 2) | As written per check | per check | pending (not built) |
 | DC-041 | = DC-SND-17..DC-SND-21 (`docs/audio/SOUND_LIST.md` I.11). Needs the Wave B build | Two hearts, cutaway flow and lens, room sound and dock fades, build and lens sounds, load in the heaviest state | As written per check | per check | pending (not built) |
 | DC-042 | = DC-U01-R1..R3 (`docs/reviews/render-2026-12-05-U01-budget.md` section 10). Needs the Wave B build, `?fps=1` | Frame time in the room states; boot time and stalls across room <-> Scene 1 fades; R3 only if a stencil lens is chosen | FPS / max per state; any stall | numbers | pending (not built) |
+| DC-043 | Age dial with six marks (D-031). `https://<IP>:8081/?preview=1&u01=1`, S2-11, seated | Turn the dial until the ring sits on 35 | Do 35 and 45 read as two separate numbers? Does the ring touch the 4 of 45? | yes / no + note | pending |
 
 How the DC-014 report is judged against the twelve predictions of experiment E-R3-01: the table in
 `docs/reviews/qa-2026-12-03-T-003.md`, section "Device checks to queue". The results go into `docs/agent/PERF_BUDGET.md`.

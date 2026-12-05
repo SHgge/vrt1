@@ -53,8 +53,8 @@
  *   onRunEnd(i, { skipped }), onSettled(i) (the lock-out has ended).
  */
 import { AGE_MARKS, AGE_RUN_SECONDS } from '../sim/params.js';
+import { DIAL_FACE, createMagDial } from './dial.js';
 import { FONT_STACK, fontReady } from '../ui/font.js';
-import { createMagDial } from './dial.js';
 import { createRunClock } from './run-clock.js';
 import { setHeartbeatRest } from './session-state.js';
 
@@ -69,6 +69,7 @@ export const REPLAY_STAGE_SECONDS = Object.freeze({ capture: 1.3, captureTail: 2
 const CUE_S = 2.0;
 const TEAR_S = 3.0;
 
+const DEG = Math.PI / 180;
 const TEXT = '#F2EFE6';
 const DIM = '#B9C1C9';
 const CANVAS = 256;
@@ -180,6 +181,74 @@ function spread(n, half) {
 	return out;
 }
 
+// ── Label spacing of digit marks (the age dial) ─────────────────────────
+
+/** Ink box of a digit label of the bundled font (Inter Medium, MEASURED
+ *  2026-12-05 in Chrome with src/ui/fonts/Inter-Medium.subset.woff2: the
+ *  widest two-digit ink of 15..65 is 1.148 em ("45"), digit ink height
+ *  0.75 em). Kept a little above the measurement; `ageFace` checks the
+ *  real ink against it when it draws the digits. */
+const DIGIT_INK_EM = 0.58;
+const DIGIT_INK_H_EM = 0.76;
+/** Clear space between two labels' ink boxes (0.25 degree = 8 px; the
+ *  T-006 five-mark dial has 9.7 px at its tightest pair) and between the
+ *  next-mark ring and another label's ink (2 px; T-006: 3.4 px). */
+const LABEL_GAP_PX = 8;
+const RING_GAP_PX = 2;
+/** The marks keep +-110 degrees (the T-006 look) when they fit there; a
+ *  dial with more marks spreads wider, at most to +-165 degrees. */
+const AGE_HALF_MIN = 110;
+const AGE_HALF_MAX = 165;
+
+function labelBox(text) {
+	return { hw: (String(text).length * DIGIT_INK_EM * BODY_PX) / 2, hh: (DIGIT_INK_H_EM * BODY_PX) / 2 };
+}
+
+/** Distance from point (px, py) to the box of half size (hw, hh) at (bx, by); 0 inside. */
+function pointBoxDistance(px, py, bx, by, hw, hh) {
+	const dx = Math.max(0, Math.abs(px - bx) - hw);
+	const dy = Math.max(0, Math.abs(py - by) - hh);
+	return Math.hypot(dx, dy);
+}
+
+/**
+ * True when, at these mark angles, no two labels come closer than
+ * LABEL_GAP_PX (axis-aligned ink boxes, BODY size) and the next-mark ring,
+ * wherever it stands, keeps RING_GAP_PX from every other label.
+ */
+function labelsClear(labels, angles, ringOuterPx) {
+	const R = DIAL_FACE.markRadiusPx;
+	const pts = angles.map((a) => ({ x: R * Math.sin(a * DEG), y: -R * Math.cos(a * DEG) }));
+	const boxes = labels.map(labelBox);
+	for (let i = 0; i < pts.length; i++) {
+		for (let j = 0; j < pts.length; j++) {
+			if (i === j) continue;
+			const sepX = Math.abs(pts[i].x - pts[j].x) - boxes[i].hw - boxes[j].hw;
+			const sepY = Math.abs(pts[i].y - pts[j].y) - boxes[i].hh - boxes[j].hh;
+			if (j > i && Math.max(sepX, sepY) < LABEL_GAP_PX) return false;
+			// The ring is drawn around mark i (i >= 1: it marks the NEXT mark).
+			if (i >= 1 && pointBoxDistance(pts[i].x, pts[i].y, pts[j].x, pts[j].y, boxes[j].hw, boxes[j].hh) < ringOuterPx + RING_GAP_PX)
+				return false;
+		}
+	}
+	return true;
+}
+
+/**
+ * Mark angles for digit labels: evenly spread over the smallest half-angle
+ * from AGE_HALF_MIN up (0.5-degree steps) at which every label stays
+ * clear (labelsClear). Throws when even AGE_HALF_MAX does not fit: the
+ * digits stay at BODY size (UI-30, C.2a budget 7) and are never shrunk.
+ */
+export function digitMarkAngles(labels, ringRadiusM) {
+	const ringOuterPx = (ringRadiusM + DIAL_FACE.ringLineM) / DIAL_FACE.metresPerPx;
+	for (let half = AGE_HALF_MIN; half <= AGE_HALF_MAX; half += 0.5) {
+		const angles = spread(labels.length, half);
+		if (labelsClear(labels, angles, ringOuterPx)) return angles;
+	}
+	throw new Error(`age dial: ${labels.length} marks (${labels.join(' ')}) do not fit the 8-degree face at BODY size`);
+}
+
 // ── Age dial (Scene 2) ──────────────────────────────────────────────────
 
 /**
@@ -196,8 +265,16 @@ function ageFace(ages) {
 		ctx.textBaseline = 'middle';
 		ctx.font = `500 ${BODY_PX}px ${FONT_STACK}`;
 		for (const m of layout.marks) {
-			if (withDigits) ctx.fillText(String(ages[m.index]), m.x, m.y + 2);
-			else {
+			if (withDigits) {
+				const label = String(ages[m.index]);
+				ctx.fillText(label, m.x, m.y + 2);
+				// The spacing of digitMarkAngles assumed this ink width: say
+				// so if the font draws wider (once per redraw, never per frame).
+				const ink = ctx.measureText(label);
+				const w = ink.actualBoundingBoxLeft + ink.actualBoundingBoxRight;
+				if (w > 2 * labelBox(label).hw + 0.5)
+					console.warn(`[age dial] label ${label} ink ${w.toFixed(1)} px is wider than the layout's ${(2 * labelBox(label).hw).toFixed(1)} px`);
+			} else {
 				ctx.beginPath();
 				ctx.arc(m.x, m.y, 8, 0, Math.PI * 2);
 				ctx.fill();
@@ -221,16 +298,19 @@ export function createAgeDial(o) {
 	const runSeconds = o.runSeconds || AGE_RUN_SECONDS;
 	if (runSeconds.length !== ages.length - 1) throw new Error('age dial: one run per step');
 	const face = ageFace(ages);
+	// The ring encircles a two-digit number (34 px of the 256 canvas).
+	const ringRadius = 0.0232;
 	const dial = createRunDial({
 		...o,
 		side: o.side || 1,
 		name: 'Cockpit_AgeDial',
 		id: 'agedial',
-		markAngles: spread(ages.length, 110),
+		// +-110 degrees for the five T-006 marks (unchanged); six marks
+		// (AGE_SCHEDULE_U01) spread wider so that 35 and 45 stay apart.
+		markAngles: digitMarkAngles(ages, ringRadius),
 		runFor: (i) => runSeconds[i - 1] || 0,
 		restHeartbeat: true,
-		// The ring encircles a two-digit number (34 px of the 256 canvas).
-		ringRadius: 0.0232,
+		ringRadius,
 		pointerScale: 0.5,
 		drawFace: o.drawFace || face(false),
 	});

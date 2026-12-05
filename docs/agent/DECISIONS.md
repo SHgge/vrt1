@@ -401,3 +401,14 @@ normals and quantizes (positions int16, vertex colours as normalized UNSIGNED_BY
 no decoder); object-space normal map (no tangents). If the measured headset path still exceeds E.1's 2,000,000 B,
 quest-render-engineer proposes the smallest change and the owner decides; the headset limit is not raised silently.
 Why: R12 ranks fat and wet specular as the largest realism gaps; the byte limits keep the classroom download unchanged.
+
+## D-031 Six-mark age dial (UI-68 exception)
+
+Date: 2026-12-05 20:08 +0800
+By: main session under D-008.
+Decision: the age dial may carry six marks (15-65, D-023) as an exception to UI-68 (3 to 5 marks); budget 7 still holds
+(about 1.9 degrees per label). Labels are laid out by `digitMarkAngles` (src/core/time-dials.js): six marks spread to
++-130.5 degrees, tightest label gap 14.6 px, ring gap 2.3 px; the five-mark dial is unchanged. The ring-to-label gap
+stays 2 px until device check DC-043 says otherwise (then RING_GAP_PX 6). xr-interaction-engineer notes the exception
+in UI_RULES at its next edit.
+Why: the schedule needs six ages; the layout keeps them apart without shrinking digits below UI-30.

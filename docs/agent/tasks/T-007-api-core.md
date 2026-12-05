@@ -176,6 +176,27 @@ kit.step; kit.done; kit.binCentre(key); kit.zoneCentre(step);
   0.2 s in-place appear (render R-K: a visibility cut at t = 0.5, or a dissolve by uniform; never an opacity / a
   `transparent` toggle), `playStep` the <= 3 s run.
 
+## Age dial label spacing (`createAgeDial`, six marks of AGE_SCHEDULE_U01)
+
+- The mark angles of the age dial come from `digitMarkAngles(labels, ringRadiusM)` (exported by
+  src/core/time-dials.js): the marks are spread evenly over the smallest half-angle from +-110 degrees up (0.5-degree
+  steps, at most +-165) at which every two digit labels keep >= 8 px (0.25 degree) between their ink boxes and the
+  next-mark ring keeps >= 2 px from every other label. Digits stay at BODY 1.6 degrees (UI-30, C.2a budget 7); they
+  are never shrunk.
+- Result: the five T-006 marks (15 25 35 45 52) stay at +-110 degrees (unchanged look: tightest label gap 9.5 px, ring
+  gap 2.7 px); the six U01 marks (15 25 35 45 55 65) spread over +-130.5 degrees (label gap 14.6 px, ring gap 2.3 px;
+  35 and 45 no longer touch). 3 to 6 two-digit marks fit; 7 or more throw at construction (a schedule change shows
+  at boot, never as overlapping digits).
+- The ink width assumed (0.58 em per digit, height 0.76 em) is Inter Medium measured in Chrome; when the face draws
+  its digits it measures the real ink once and logs `[age dial] label ... is wider than the layout` if it is wider.
+- The face is still drawn once at boot (dots) and once when the bundled font has loaded (digits): no per-frame
+  canvas upload (UI-39).
+- `DIAL_FACE` (src/core/dial.js) exports the face geometry a face drawer may lay out against: `canvasPx`,
+  `markRadiusPx`, `metresPerPx`, `ringLineM`.
+- UI-68 says 3 to 5 marks per dial; six age marks are outside that row (D-023 chose 15 -> 65 in five runs); an
+  amendment of UI-68 is the main session's call. The angular budget 7 (at most 3.8 degrees per mark) still holds:
+  each two-digit label is about 1.9 degrees wide.
+
 ## Rules every user must keep
 
 - Room world targets carry `throughPanels: true` (new optional field of src/core/interactions.js targets): a panel hit
