@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 16:26 +0800 | HEAD at update: 730f5b4 (+ this commit) | Branch: dev
+Updated: 2026-12-05 16:28 +0800 | HEAD at update: fe2ab5e (+ this commit) | Branch: dev
 
 ## Now
 
@@ -26,8 +26,8 @@ NEXT: verify each set alone (worktree) and commit per owner; then B2 integration
 
 ## Uncommitted work expected
 
-- Why uncommitted (16:26): art (src/bio) and sound (src/audio) mid-edit; bio fixing SCRIPT 18. Committed B1:
-  render 1373dbe, sim ec55a41, lesson p1 66d9391, strings tool f87a368, core 730f5b4. Snapshot refs/wip/20261205-162639.
+- Why uncommitted (16:28): art (src/bio, T-007-api-bio.md) and sound (src/audio) still mid-edit. Committed B1:
+  render 1373dbe, sim ec55a41, lesson p1 66d9391, tool f87a368, core 730f5b4, SCRIPT+strings 3a7f058. Snapshot refs/wip/20261205-162842.
 - Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
 - Older snapshots: refs/wip/20261205-031044, 20261205-022149, 20261205-001942, 20261204-172800 and older.
 
