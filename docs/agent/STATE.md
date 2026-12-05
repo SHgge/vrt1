@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 16:33 +0800 | HEAD at update: 0bd6b51 (+ this commit) | Branch: dev
+Updated: 2026-12-05 16:38 +0800 | HEAD at update: 055ebbb (+ this commit) | Branch: dev
 
 ## Now
 
@@ -22,22 +22,20 @@ D-026 barrel lens; D-027 font subset. Wave B1 DONE (16:3x): render 1373dbe, sim 
   hearts still look stylised (art: needs the bio side-by-side sheet).
 Wave B2 RUNNING (lesson-designer alone in src/, T-007 step 5b/5c): wire room + new steps + build game + routes.
   If a session ends: snapshot, then re-launch lesson-designer with T-007 5b/5c and the API notes.
-PEER SESSION: vrtosolheartattack-02 committed fa78ee9 (Blender MCP heart proposal, waits on the owner); asked it by
-  message not to commit while B2 runs. A Blender decision would be D-028+.
+E-001 RUNNING (D-028, owner approved Blender): cell-lookdev-artist, headless Blender 5.3 script tools/blender/heart.py ->
+  src/assets/models/heart-u01.glb, src/bio/heart-glb.js, src/dev/scene-u01-heart-ab.js, experiments/E-001; no edits to
+  existing src files. Peer session vrtosolheartattack-02 agreed not to commit while B2 / E-001 run.
 NEXT: B2 hand-back -> verify, commit; Wave C (qa-verifier, bio visual review incl. heart sheet, render perf).
 
 ## Uncommitted work expected
 
-- Wave B2 lesson-designer files while it runs.
+- Wave B2 lesson-designer files and E-001 artist files (new files only) while they run.
 - Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
 - Older snapshots: refs/wip/20261205-162842, 20261205-031044, 20261205-022149, 20261205-001942, 20261204-172800 and older.
 
 ## Waiting on user
 
 - Headset run of the T-006 device checks (steps given in chat 2026-12-05 14:0x).
-- Blender MCP proposal (chat 16:3x, not started): after B1, connect Blender MCP with asset downloads off; experiment
-  E-xxx Blender heart (bpy script in tools/blender/, GLB meshopt, <=20 k tris, baked vertex attributes) vs procedural;
-  if it wins, D-027 amends D-022; room bake second. Waits on the owner's yes.
 - GATE U1: the owner may overrule D-020..D-024 when the summary arrives.
 - Any push needs the owner's OK; agents never push or merge main. Releases: release/* branch, owner merges.
 
