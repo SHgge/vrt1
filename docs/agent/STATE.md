@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 21:13 +0800 | HEAD at update: b7ebcf9 (+ this commit) | Branch: dev
+Updated: 2026-12-05 21:15 +0800 | HEAD at update: b7ebcf9 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -34,8 +34,8 @@ If a session ends: snapshot, then re-launch the missing ones with the same file 
 
 ## Uncommitted work expected
 
-- Why uncommitted (21:13): lesson, xr, art-fix, sim and E-003 agents mid-edit. Snapshot refs/wip/20261205-211359
-  (+ untracked copies in .claude/state/wip/20261205-211359/). Restart dev server when quiet (new webpack config).
+- Why uncommitted (21:15): lesson, xr, art-fix, sim and E-003 agents mid-edit. Snapshot refs/wip/20261205-211538
+  (+ untracked copies in .claude/state/wip/20261205-211538/). Restart dev server when quiet (new webpack config).
 - Owner OK needed to delete the full Inter-Medium.woff2 / Inter-Bold.woff2 (no longer shipped since the subset).
 
 ## Waiting on user
