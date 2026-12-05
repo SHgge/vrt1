@@ -372,3 +372,19 @@ replaces the procedural one and this decision amends D-022 (procedural first). A
 separate experiment.
 Why: the procedural hearts read as stylised (seat capture 0bd6b51); a sculpted mesh made in Blender from our own
 script can look more real while staying inside the program and triangle budget and free of licence obligations.
+
+## D-029 Heart realism pass E-002 (owner: "not much different from the code heart; more research, more realism")
+
+Date: 2026-12-05 18:58 +0800
+By: the owner (after looking at the E-001 sheets).
+Decision: the E-001 Blender heart is not yet good enough. Run (1) research report R12 "what makes a heart look real"
+(photographs of real hearts and high-end anatomical models and medical renders as LOOK-ONLY references; surface,
+fat, vessels, sheen, colour ranges; Quest-feasible techniques), and (2) experiment E-002: a high-poly sculpt built by
+the headless Blender script (multires / displacement / remesh, millions of faces) baked onto the 20 k low-poly heart
+as normal, AO / cavity and albedo maps (and a roughness or sheen mask), drawn by the same Bio_HeartModel program
+with texture uniforms (no new program). Target look: a real human heart surface (wet visceral pericardium sheen,
+lobulated epicardial fat, raised coronaries with real colour, great vessels with wall thickness), shown as a clean
+specimen-quality model on a stand: no blood, no gore, no cadaver greying. Budget: textures inside PERF_BUDGET (at
+most about 2 x 1024^2 or one 2048^2 atlas, KTX2 not required), GLB + maps inside E.1 (normals at load). Bio reviews
+the anatomy; art and bio judge from side-by-side sheets with R12's references; the owner decides on the sheets.
+Why: geometry alone does not carry the surface detail that makes tissue read as real; baked maps do, at fixed cost.
