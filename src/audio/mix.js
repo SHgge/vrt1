@@ -70,6 +70,13 @@ export const CAL = {
 	modelFlowDb: 0.4,
 	airDb: 3.9,
 	mdlPadDb: 1.6,
+	// Wave C fix round (QA M-6, D-033 item 6). MEASURED 2026-12-05 with
+	// the holdParam ramp fix in place (offline, headless Chrome, 48 kHz,
+	// each chain alone): the SND-LAPSE wash (band-pass 600 Hz, Q 0.5)
+	// -12.9 for its -9 (the wide band-pass estimate is high, as for the
+	// air); the wire (500 Hz, Q 2) -7.5 for its -8.
+	washDb: 3.9,
+	wireDb: -0.5,
 };
 
 /** RMS of the shared noise table (src/audio/noise.js normalises to it). */
@@ -217,14 +224,21 @@ export const POOLS = { world: 4, ui: 3, worldCut: 3, uiCut: 2 };
  * `bedOff`: the bed follows the flow bar to 0 during the run (age dial).
  */
 export const LAPSE = {
+	// `washDb` per preset (B.4, ruled in the Wave C fix round, QA M-6):
+	// in an age-dial run the bed and the heartbeat are off and the wash
+	// with its ticks IS the cue's level, -4 (wash -4.1 + ticks = -4.0);
+	// where the bed stays (S2-07 map, S3-04 / S3-05 replay) the wash sits
+	// under it at -13, so the bed's fall in S3-05 is heard through it.
+	// -13 is what map and replay have always played in real time; the
+	// age run was 7.6 dB under -4 until this round (the old offline -4.1
+	// was an artefact of the old ramps, SOUND_LIST change log, C.2).
 	presets: {
-		decades: { rate: 8, bedOff: true },
-		map: { rate: 8, bedOff: false },
-		replay: { rate: 4, bedOff: false },
+		decades: { rate: 8, bedOff: true, washDb: -4.1 },
+		map: { rate: 8, bedOff: false, washDb: -13 },
+		replay: { rate: 4, bedOff: false, washDb: -13 },
 	},
 	washHz: 600,
 	washQ: 0.5,
-	washDb: -9,
 	tickDb: -8,
 	fadeIn: 0.3,
 	fadeOut: 0.3,
@@ -250,7 +264,11 @@ export const TOOL = {
 		lo: 220,
 		hi: 330,
 		db: -6,
-		bandDb: -3,
+		// The sine inside the band: -3.8 so that the band's sum (this
+		// sine, the fifth at -14, the pressure noise at -16) is B.9's -3
+		// (MEASURED -2.3 with the sine at -3; Wave C fix round, QA M-6).
+		bandDb: -3.8,
+		bandSumDb: -3,
 		fifthDb: -14,
 		noiseHz: 380,
 		noiseQ: 1,
@@ -259,6 +277,10 @@ export const TOOL = {
 		release: 0.3,
 		follow: 0.1,
 	},
+	// B.9 SND-S4-STENT -5: the whole balloon recipe of the mesh tube
+	// plays stentDb - press.bandSumDb = 2 dB under the balloon's, so the
+	// band reads -5 (it read -1.3 with the old offset stentDb - press.db
+	// = +1 dB; QA M-6). The grains are 24 dB under it.
 	stentDb: -5,
 	stentGrainRate: 6,
 };
@@ -270,8 +292,12 @@ export const RETURN = { rise: 3, peakDb: 3, settle: 2 };
 export const LOG_PAD = { f1: 196, upperBase: 49, db: 0, attack: 0.6, hold: 1.5, release: 1.5 };
 
 /** B.10 SND-S5-FINISH: everything to the room tone over 4 s, the room
- *  tone to silence over 2 s more. */
-export const FINISH = { fade: 4, roomFade: 2 };
+ *  tone to silence over 2 s more. The room tone's 2 s fall is even in dB
+ *  (an exponential ramp to `roomFloorDb` under its level), then a linear
+ *  `roomTail` s to 0: a linear-gain fade sounded nearly level until its
+ *  last half second (5.6 s after the press -27.6 rel. REF; with this
+ *  curve -39, as designed in Phase 3: QA M-6). */
+export const FINISH = { fade: 4, roomFade: 2, roomFloorDb: -32, roomTail: 0.1 };
 
 /** B.3: bed of Scene 5 fades out over 3 s on entering. */
 export const SCENE5_BED_FADE = 3;

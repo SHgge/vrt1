@@ -1457,7 +1457,7 @@ export function createAudioCore(graph) {
 			rampTo(g.tool.gain1.gain, 0, 0.05);
 			rampTo(g.tool.gain2.gain, 0, 0.05);
 			if (canWrite) {
-				const amp = toolNoiseAmp(LAPSE.washDb, LAPSE.washHz, LAPSE.washQ);
+				const amp = toolNoiseAmp(P.washDb + CAL.washDb, LAPSE.washHz, LAPSE.washQ);
 				const ng = g.tool.noiseGain.gain;
 				const t0 = now() + d0;
 				holdParam(ng, t0);
@@ -1578,13 +1578,13 @@ export function createAudioCore(graph) {
 		if (kind === 'wire') {
 			const W = TOOL.wire;
 			setToolFilter('bandpass', W.hz, W.q, d0);
-			rampTo(t.noiseGain.gain, toolNoiseAmp(W.db, W.hz, W.q), W.attack, now() + d0);
+			rampTo(t.noiseGain.gain, toolNoiseAmp(W.db + CAL.wireDb, W.hz, W.q), W.attack, now() + d0);
 			rampTo(t.gain1.gain, 0, 0.05);
 			rampTo(t.gain2.gain, 0, 0.05);
 			return true;
 		}
 		const P = TOOL.press;
-		const off = kind === 'stent' ? TOOL.stentDb - P.db : 0;
+		const off = kind === 'stent' ? TOOL.stentDb - P.bandSumDb : 0;
 		setToolFilter('bandpass', P.noiseHz, P.noiseQ, d0);
 		rampTo(
 			t.noiseGain.gain,
@@ -1611,7 +1611,7 @@ export function createAudioCore(graph) {
 		const t = g.tool;
 		const x = Math.max(0, Math.min(1, s.toolGauge));
 		const f = P.lo * Math.pow(P.hi / P.lo, x);
-		const off = s.tool === 'stent' ? TOOL.stentDb - P.db : 0;
+		const off = s.tool === 'stent' ? TOOL.stentDb - P.bandSumDb : 0;
 		rampTo(t.osc1.frequency, f, dur);
 		rampTo(t.osc2.frequency, f * 1.5, dur);
 		rampTo(t.gain1.gain, toolSineAmp((s.toolInBand ? P.bandDb : P.db) + off), dur);
@@ -1679,6 +1679,26 @@ export function createAudioCore(graph) {
 		return true;
 	}
 
+	/** B.10: the room tone from its level to silence over FINISH.roomFade
+	 *  s from t, even in dB (exponential to roomFloorDb under it), then a
+	 *  linear roomTail s to 0. */
+	function roomToSilence(t) {
+		const F = FINISH;
+		const rg = g.room.gain.gain;
+		const v = (REF * dbToGain(roomDb())) / ROOM_RMS;
+		if (!canWrite || !(v > 1e-6)) {
+			rampTo(rg, 0, F.roomFade, t);
+			return;
+		}
+		const tf = t + F.roomFade - F.roomTail;
+		// holdParam pins the level the tone holds at t (its steady level:
+		// writeRoom is inert once finished); the ramp starts there.
+		events += holdParam(rg, t) + 2;
+		rg.exponentialRampToValueAtTime(v * dbToGain(F.roomFloorDb), tf);
+		rg.linearRampToValueAtTime(0, t + F.roomFade);
+		noteEnd(rg, t + F.roomFade, 0);
+	}
+
 	function finish() {
 		trigger('SND-UI-DONE', null, 0, 1, 1);
 		if (s.finished) return true;
@@ -1690,8 +1710,7 @@ export function createAudioCore(graph) {
 		rampTo(g.stage.gain.gain, 0, FINISH.fade);
 		s.heartStep = 'OFF';
 		applyHeart(0, FINISH.fade);
-		if (s.sessionStarted)
-			rampTo(g.room.gain.gain, 0, FINISH.roomFade, now() + FINISH.fade);
+		if (s.sessionStarted) roomToSilence(now() + FINISH.fade);
 		return true;
 	}
 

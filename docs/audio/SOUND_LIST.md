@@ -16,6 +16,9 @@ Scenes 2-5 is built in the same graph (no new node); notes in the change log ("P
 Update 01 (D-018, T-007 Wave A round 1, 2026-12-05 14:14 +0800): part I adds the sounds of the model room, the two
 hearts, the cutaway model, "build the model" and the magnifier - 13 new ids, no new node, no new voice; design only,
 nothing built, nothing reviewed. The patient "Dorj" is marked as Bat's grandfather (U-1) wherever this file named him.
+Update 01 BUILT (T-007 Wave B1, 913411f, 2026-12-05): all 13 ids of part I in `src/audio/*` on the existing chains,
+with the engine-wide ramp fix (`holdParam`); measured offline, not reviewed by ear. Wave C fix round (2026-12-05, QA
+M-6, D-033 item 6): the levels the ramp fix revealed are re-trimmed to their design (change log, C.2).
 
 What this document is: the complete sound design as a list, keyed to the step ids of `docs/lesson/SCENES.md` (third
 revision, 5528227 of 2026-12-03, not yet reviewed). Code in `src/audio/*` cites the cue ids (`SND-...`). Implemented in
@@ -53,6 +56,57 @@ LOG.simp.10, S1-01.cap.3; PERF_BUDGET E.7 and G.0 / G.0a (the runs M1, M2, M4).
 
 Cue ids are stable; their number, 63, did not change in the first three revisions or in Phases 2-3. Update 01 adds 13
 (76 in all; part I); none is removed.
+
+Wave C fix round (2026-12-05 21:10 +0800, T-007, QA finding M-6, D-033 item 6; sound-designer). The ramp fix of
+Wave B1 stays. Why the offline levels moved with it, and what was trimmed:
+
+- Cause. An `OfflineAudioContext` render takes every parameter event before it renders, so the old `holdParam`
+  behaviour (`cancelAndHoldAtTime(t)` adds no event when the last event has already ended; the next linear ramp then
+  starts at that OLD event) ran such a ramp backwards across the whole idle stretch in the offline render, while on a
+  realtime context it jumps at the moment of writing to the value the ramp would have reached and finishes from there
+  (in effect a step; derived from the spec's rule, not heard on the headset). The pre-fix offline figures of these
+  states were therefore neither what a realtime context played nor the design: (1) age-dial run: the bed's return at
+  the end of the run rose across the whole 6 s run in the render (-4.1); in real time the run was about -11.6 and
+  ended with a step of the bed from silence to 93 %; (2) wire, balloon, mesh tube: each release fade ran across the
+  whole hold in the render (-10.2, -6.3, -5.4); in real time each hold played at its full level (-7.5, -2.3, -1.3) and
+  released with a near-step; (3) finish: the room tone's fade ran from the scene's start in the render (-39 at
+  5.6 s); in real time it dropped at the press by the share of time since the room's last change (3 dB in the render,
+  nearly all of it after minutes in Scene 5) and faded linearly from there; (4) S3-05: the bed sank through the whole
+  stage in the render (stage -4.7); in real time it held at 0.7 and the fall began with a step of about 3 dB. Since the
+  fix every ramp starts where it is written, so the offline render and a realtime context agree; the figures after the
+  fix are the real ones.
+- What the real figures showed, and the trims (`src/audio/mix.js`; measured offline with each chain alone, 2026-12-05):
+  the SND-LAPSE wash rendered -12.9 for its -9 (band-pass 600 Hz, Q 0.5: the wide band-pass estimate is high, as for
+  the window air) - `CAL.washDb` +3.9; the age-run level B.4 (-4) had only ever been met by the artefact, so the wash
+  level is now per preset: -4.1 in an age-dial run (bed and heartbeat off: wash and ticks are the cue, -4.0), -13
+  where the bed stays (S2-07 map, S3-04 / S3-05 replay: unchanged in real time, so the bed's fall in S3-05 is heard
+  through it); the wire (500 Hz, Q 2) -7.5 for -8 - `CAL.wireDb` -0.5; the balloon inside the band summed -2.3 (sine -3
+  + fifth -14 + pressure noise -16) - the band sine is -3.8 so the sum is B.9's -3; the mesh tube played the balloon
+  recipe 1 dB ABOVE the balloon (offset `stentDb - press.db`, wrong sign) - it now plays it 2 dB under
+  (`stentDb - press.bandSumDb`), so its band is B.9's -5; the finish fade of the room tone was linear in gain and
+  sounded nearly level until its last half second (-27.6 at 5.6 s) - it is now even in dB over its 2 s (exponential to
+  -32 dB under the tone, then 0.1 s to 0), back at -39 at 5.6 s, silent at 6 s as B.10 designs.
+- Not changed: S3-05 (its post-fix figures are the design: bed at `flow` 0.7 = -4.6 by the `flow`^1.5 law, measured
+  -4.9 alone; C.2), the return of S4-06, the bed, the one-shots, every Update 01 level (QA-SND-7 levels identical).
+- Measurement note: a filter's TYPE is not automatable, so an offline render plays the whole buffer with the last type
+  set; a render that switches the tool chain between low-pass and band-pass (the model room) is valid only up to the
+  last switch. The age-dial run in the model room, measured that way: wash -4.1, run with room tone and air -2.3,
+  the room before it -2.9.
+- Evidence: offline table in C.2; `?dev=audio&selftest=1` 37 / 37, `?dev=u01-audio&selftest=1` (QA-SND-7) 27 / 27;
+  the headset question is the main session's DC-049.
+
+Update 01 build notes (2026-12-05 16:32 +0800, T-007 Wave B1, 913411f; sound-designer). All 13 ids of part I are built
+in `src/audio/*` on the existing chains (I.1): 88 nodes, 2 `PannerNode`, no node created after the build, voices at
+most 6 of 8 in the selftest. The API for the lesson and the sim is `docs/agent/tasks/T-007-api-audio.md`. Measured
+trims (offline, 48 kHz): `CAL.modelFlowDb` +0.4 (the cutaway's flow rendered -8.4 for -8), `CAL.airDb` +3.9 (window
+air -25.9 for -22), `CAL.mdlPadDb` +1.6 (model pad alone -11.6 for -10). Measured after them: air -22.0, cutaway flow
+-8.1, model pad -10.0, flow + pad -5.9, stand beat -12.6 next to the cockpit ROOM beat -13.0 (both -8 by formula), lens
+`speed` 2 0.8 dB under `speed` 1 (rule: never above +0.5); every new one-shot under SND-UI-RETRY's level; stairs 70 ->
+100 -> 70 with consecutive beat indices and each period equal to the interval to the next first sound. Engine-wide
+ramp fix (applies to Scenes 0-5): `holdParam` pins the value at the time of writing from a record of the last tracked
+sequence (`noteEnd`, `src/audio/cues.js`), because `cancelAndHoldAtTime(t)` adds no event once the last event has
+ended; every chain parameter starts with a record of its build value. No call changed. Its effect on the offline
+levels is the Wave C entry above.
 
 Update 01, round 1 (2026-12-05 14:14 +0800, T-007 Wave A; sound-designer). Read: `MASTER_PROMPT_UPDATE_01.md` (U-1 to
 U-9, parts B and D), the T-007 task file, this whole file, `src/audio/*` (read only), FACTS F-040, F-045, F-065, F-162,
@@ -500,7 +554,7 @@ per-page ladder of UI-86 (B.11). Rows follow the step table of SCENES as of the 
 | SND-TIME-STOP | [0 1] the last mark of S0-06 (time stopped at cell scale); S1-07 while the hold button "real blood" is held | Time mode becomes "stopped" | one-shot (transition) | No new source. Bed, far layer and heartbeat fade out in 0.3 s while the bed low-pass closes to 120 Hz; the room tone stays at -14 | HL | to silence | 0.3 s, then silence for as long as time is stopped | "Time is stopped." The first designed silence: the cells hang still, the monitor shows its pause mark and nothing sounds | Silence is entered by a fade, never by a cut; the room tone stays, so the headset does not seem dead | S J |
 | SND-TIME-START | [1] S1-01, dial step to "real speed" | Time mode becomes "real" | one-shot (transition) | No new source. SND-BED-NEAR (`flow` 0 -> 1 in 0.4 s), SND-BED-FAR (`pulse` 1) and SND-HRT-BEAT (REAL, first beat at half level) enter together. The beat clock is restarted so that the first lub falls 0.25 s after the press. Full level lasts as long as the streaks on the small screen (at most 3 s, SCENES S1-01); if the dial has not moved on by then, heartbeat and far layer fall by 6 dB over 1 s and keep their rhythm, so the loudest state of Scene 1 never lasts longer than 3 s | HL | bed 0, far layer peaks +4, heartbeat +2 | 0.4 s entry, then at most 3 s at full level | "You started the blood. This is its real rhythm: too fast to follow by eye, easy to hear" (`[FACT: FN-06 real flow speed]`, `[FACT: FN-45]`) | The largest rise of level after a silence in the lesson: it is a 0.4 s ramp, it stays under the limits of C.2, and the student's own press causes it | S J |
 | SND-TIME-SLOW | [1] S1-01, dial step to "slow motion" | Time mode becomes "slow" | one-shot (transition) | "Slow-down" gesture, 1.5 s: `pulse` -> 0; the band-pass of the far layer and the low-pass of the bed glide down by about an octave and settle at the slow-motion values, as when a recording is slowed. The heartbeat does NOT slow: at unchanged rate it crossfades from HL back to CK(`Cockpit_Monitor`) (REAL -> GAUGE) | HL, heartbeat to CK | ends at REF | 1.5 s | The honesty statement in sound: the flow is slowed, the heartbeat is not - it goes back to the monitor (A.3). The caption of this moment says the same in words: "The monitor still beats at real speed" (SCENES S1-01) | The glide is in the flow sound only, short, downward, not panned. If it reads as "falling" on the headset it is replaced by a plain 1.5 s crossfade (DC-SND-10) | S J |
-| SND-LAPSE | [2 3] S2-03, S2-05, S2-06 (age dial runs); S2-07 (the map, 5 s); S3-04, S3-05 (speeded-up replay) | While the time-lapse or replay animation runs; 0.3 s fade-in; ends with the animation | loop | Soft even ticks at a constant 8 per second (decades preset) or 4 per second (replay preset): noise -> band-pass 1.2 kHz, D 20 ms, over a quiet noise wash (band-pass 600 Hz, Q 0.5). Constant rate and constant pitch: no acceleration, no rising tone | CK(the dial that was pressed); CK(the panel) in S2-07 | -4 (each tick -8) | as long as the run (design: 4-6 s per dial step). The real spans are `[FACT: FN-25]` and `[FACT: FN-31 real time spans of clot growth]`; they are on the label strip, not in the sound | "Time is running fast now; the blood flow is hidden." It fills the seconds in which bed and heartbeat are faded out, so the change of time mode is heard as deliberate. In S2-07 it marks the redraw of the diagram only: bed and heartbeat stay. When a run is played again after a calm view (SCENES rule 4) this cue starts again with it, after the 1.0 s of still first frame (UI-22). A stretch that plays behind a page with nothing of it in view (S3-03 on routes without S3-04) gets no tick | A steady rate cannot build tension. No alternating "tick-tock", so it is not a countdown | S J |
+| SND-LAPSE | [2 3] S2-03, S2-05, S2-06 (age dial runs); S2-07 (the map, 5 s); S3-04, S3-05 (speeded-up replay) | While the time-lapse or replay animation runs; 0.3 s fade-in; ends with the animation | loop | Soft even ticks at a constant 8 per second (decades preset) or 4 per second (replay preset): noise -> band-pass 1.2 kHz, D 20 ms, over a quiet noise wash (band-pass 600 Hz, Q 0.5). Constant rate and constant pitch: no acceleration, no rising tone | CK(the dial that was pressed); CK(the panel) in S2-07 | -4 (each tick -8) in an age-dial run, where bed and heartbeat are off; where the bed stays (S2-07, S3-04, S3-05) the wash sits under it at -13 (Wave C fix round) | as long as the run (design: 4-6 s per dial step). The real spans are `[FACT: FN-25]` and `[FACT: FN-31 real time spans of clot growth]`; they are on the label strip, not in the sound | "Time is running fast now; the blood flow is hidden." It fills the seconds in which bed and heartbeat are faded out, so the change of time mode is heard as deliberate. In S2-07 it marks the redraw of the diagram only: bed and heartbeat stay. When a run is played again after a calm view (SCENES rule 4) this cue starts again with it, after the 1.0 s of still first frame (UI-22). A stretch that plays behind a page with nothing of it in view (S3-03 on routes without S3-04) gets no tick | A steady rate cannot build tension. No alternating "tick-tock", so it is not a countdown | S J |
 
 ### B.5 The cell scanner
 
@@ -563,7 +617,7 @@ per-page ladder of UI-86 (B.11). Rows follow the step table of SCENES as of the 
 | SND-LOG-SAVE | [1 2 3 4] S1-09, S2-08, S3-07, S4-08 | `select(UI_Log_Save)` | one-shot | soft "stamp": thump at 220 Hz, D 60 ms, then two rising notes (392 -> 523 Hz) | CK(the log page) | -1 | 0.3 s | "Saved: one line of your log is done." The progress sound of the lesson, the same four times | - | S - |
 | SND-S5-ORDER | [5] S5-01 | Each card that is chosen in its place | UI | a blip one step higher per place (330, 370, 415, 494 Hz) | CK(the card) | -4 | 80 ms | "First, second, third, fourth": the order is heard as a rising line | A wrong order gets SND-UI-RETRY | - - |
 | SND-S5-LOG | [5] S5-04 | The medic's log opens | stinger | pad: three sines (196, 247, 294 Hz), A 600 ms, held 1.5 s, D 1.5 s, low-passed | HL | 0 | about 3.5 s | "It is finished, and it is yours." The closing sound | Once | S J |
-| SND-S5-FINISH | [5] S5-04 | `select(UI_Finish)` | stinger | SND-UI-DONE; then everything fades to the room tone over 4 s, and the room tone to silence over 2 s more | HL | fades | 6 s | "Take off the headset slowly": the sound leaves before the headset does | The last thing in the ears is quiet | S J |
+| SND-S5-FINISH | [5] S5-04 | `select(UI_Finish)` | stinger | SND-UI-DONE; then everything fades to the room tone over 4 s, and the room tone to silence over 2 s more (even in dB, the last 0.1 s to nothing) | HL | fades | 6 s | "Take off the headset slowly": the sound leaves before the headset does | The last thing in the ears is quiet | S J |
 
 ### B.11 Interface, calm view, system, voice
 
@@ -671,6 +725,29 @@ loudest 0.8 s (bed +3, pad, heartbeat BACK, room tone), short-term maximum -28.5
 (B.9: -3); mesh tube -2.0 (B.9: -5 plus its grains); SND-S5-LOG +1.1 (trimmed to 0); 5.6 s after SND-S5-FINISH -39 rel.
 REF (-72 dBFS short-term). The loudest sum of the lesson is still "real speed" of S1-01 (peak -13.3 dBFS, target below
 -10). Events per frame: at most 43 in any Phase 3 render at the 64 budget; at most 53 in the realtime selftest.
+
+Corrected 2026-12-05 (Wave C fix round, QA M-6; the cause is in the change log): five of the Phase 3 figures above
+(age-dial run, S3-05 stage and fall, wire, mesh tube, finish) were artefacts of the old ramp behaviour in an offline
+render. MEASURED after the ramp fix and the trims (offline, cut 0, headless Chrome, 48 kHz; RMS of the window relative
+to REF, as QA M-6 reads them; `?dev=audio` levels):
+
+| State (window) | Design | Phase 3 (artefact) | After the ramp fix, before the trims | Now |
+|---|---|---|---|---|
+| Age-dial run, Scene 2 (1.2-6.3 s: wash, ticks, room tone -20) | -4 (B.4) | -4.1 | -11.6 | -3.9 (wash alone -4.1) |
+| After the run (bed back) | 0 | +0.9 | +0.9 | +0.9 |
+| Wire, steady | -8 (B.9) | -10.2 | -7.5 | -8.0 |
+| Balloon inside the band | -3 (B.9) | -6.3 | -2.3 | -3.0 |
+| Mesh tube inside the band (with grains) | -5 (B.9) | -5.4 | -1.3 | -5.0 |
+| Finish, 5.6-6.0 s after the press | silence at 6 s (B.10) | -39.1 | -27.6 | -39.3; 0 at 6.0 s |
+| S3-05 stage (bed 0.7, wash, ticks, GAUGE, room -20) | bed -4.6 + layers | -4.7 | -3.0 | -3.0 (bed alone -4.9) |
+| S3-05 first 2 s of the fall | falls with the bar | -7.1 | -5.5 | -5.5 |
+| S3-05 last second of the fall | to nothing | -11.5 | -11.5 | -11.5 |
+| S3-05 quiet (ALONE, room tone) | heartbeat and room tone only | -15.7 | -15.7 | -15.7 |
+| S3-05 whole | - | -6.7 | -5.4 | -5.4 |
+
+Peaks: age run -23.9 dBFS, tools -28.5 dBFS or lower, every state of the table -19.0 dBFS or lower (target -14); the loudest
+sum is still "real speed" of S1-01 (-13.3). Events per pump at most 47 of 64. The S3-05 figures are the design since the
+fix: the stage holds the bed at 0.7 (the old -4.7 was the bed sinking through the stage in the render).
 
 Calibration (Phase 2, MEASURED on the desktop 2026-12-03): the gains of the noise layers were first set from a
 pink-noise band estimate, which proved wrong by several dB. Measured trims correct it: `CAL = { bedDb: -1.4, roomDb:
@@ -1433,7 +1510,7 @@ table and a later FACTS row differ, the FACTS row holds.
 |---|---|---|---|
 | All 62 cues other than narration | Synthesised at run time by project code in `src/audio/*` (oscillators, filtered noise, envelopes) | The repository's own; no third-party recording, sample, impulse response or wavetable is used | none |
 | The noise buffer | Generated at page load from a pseudo-random table in project code | The repository's own | none |
-| The 13 cues of Update 01 (part I; design, not built yet) | Synthesised at run time by project code in `src/audio/*` on the existing chains; no recorded classroom ambience, heart sound or sample | The repository's own | none |
+| The 13 cues of Update 01 (part I; built in T-007 Wave B1, 913411f) | Synthesised at run time by project code in `src/audio/*` on the existing chains (oscillators, the shared noise buffer, `PeriodicWave` tables built in code); no recorded classroom ambience, heart sound or sample | The repository's own | none |
 | HRTF data (only with the dev switch `?hrtf=1`) | Built into the browser | Part of the browser; not distributed by the project | none |
 | SND-VO-LINE (narration) | Not recorded | A licence row is required before any file is added (E.2) | none |
 
@@ -1487,6 +1564,10 @@ Status: DESIGN, Wave A round 1 of T-007 (D-018; `MASTER_PROMPT_UPDATE_01.md` U-3
 not yet in SCENES (the lesson-designer writes them in the same wave); this part uses the exhibit and state names of
 U-3 / U-4 and the provisional scene code `R` (model room). Object names (`Model_*`) are proposals; the names of the
 artist's ART_BIBLE additions win. Every number is a design starting value, tuned by ear on the headset (I.11).
+
+Status update 2026-12-05: BUILT in T-007 Wave B1 (913411f): all 13 ids, the bio rulings FN-U-S1 to FN-U-S5 applied,
+the API in `docs/agent/tasks/T-007-api-audio.md`, the dev scene `?dev=u01-audio` (QA-SND-7: 27 / 27). Measured
+offline (I.9, change log "Update 01 build notes"); nothing tuned by ear; DC-SND-17 to DC-SND-21 unverified.
 
 ### I.0 What changes and what does not
 
@@ -1685,6 +1766,12 @@ What the cut order (D.6) does to the new sounds: step 1 - the stand heartbeat an
 pan and distance gain (left-right stays, so the two stands are still told apart); step 2 - fewer pool voices; step 4 -
 the swirl automation stops with the bed's modulators (the "liquid movement" goes); step 5 - SND-MDL-RETURN loses its
 pad; step 6 - SND-ROOM-AIR goes with the far chain (the room tone alone remains). Nothing a student must know is lost.
+
+MEASURED (offline, 2026-12-05, after the Wave C trims; relative to REF): window air -22.0; cutaway flow -8.1; model
+pad alone -10.0, flow + pad -5.9; stand beat -12.6 (cockpit ROOM -13.0; both -8 by formula, a 100 ms window reads a
+thump lower); one-shots NOT-YET -10.0, PLACE -9.1 / -9.2, LENS-OPEN -13.8, LENS-CLOSE -16.4, DOCK mark -7.2, UNDOCK mark
+-8.0 (SND-UI-RETRY in the same measure -10.2); an age-dial run in the room: wash -4.1, with room tone and air -2.3
+(the room before it -2.9).
 
 Classroom (C.4): the new sustained sounds sit at 60-500 Hz (window air 650 Hz band-pass at -22, the quietest layer);
 the new one-shots are short and rate-limited by the student's presses. Fifteen headsets in the model room still give

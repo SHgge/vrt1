@@ -87,3 +87,35 @@ written. The T-006 selftest (`?dev=audio&selftest=1`) was re-run on it (see the 
   fall -11.5 and the quiet -15.7 unchanged; S4-06 unchanged.
 
 Device checks proposed in SOUND_LIST I.11 (DC-SND-17..21) stay unverified until the owner listens on the headset.
+
+## Wave C fix round: QA M-6 / D-033 item 6 (sound-designer)
+
+Intent: the holdParam ramp fix (913411f) stays. Find why each offline level of M-6 moved, re-trim each cue to its
+design level (SOUND_LIST B.4, B.9, B.10), confirm S3-05, update SOUND_LIST (part I status, H.4, calibrations, S3-05,
+ramp-fix note). Files: src/audio/{mix,core}.js, docs/audio/SOUND_LIST.md, this file. Done when: offline table before /
+after / design; T-006 selftest 37/37 and QA-SND-7 27/27; tools/check.sh GREEN on this set alone in a fresh worktree.
+
+- [x] cause of each move found (scratch probe: per-chain solo profiles, pre-fix vs HEAD)
+- [x] re-trims in mix.js / core.js
+- [x] offline levels re-measured; selftests re-run
+- [x] SOUND_LIST updated
+- [x] check.sh GREEN alone
+
+Cause (SOUND_LIST change log "Wave C fix round"): an offline render takes every event before it renders, so the OLD
+holdParam ramps (which started at the parameter's previous, long-finished event) ran backwards across the idle stretch
+in the render; a realtime context instead jumped at the time of writing (a step). The pre-fix offline figures of the
+age run, the three tools, the finish and S3-05 were artefacts; the post-fix figures are what a realtime context plays,
+and they showed real misses: wash -12.9 for -9 (Q 0.5 estimate), age run -11.6 for -4, wire -7.5, balloon band -2.3,
+mesh tube +1 dB over the balloon (offset sign), linear-gain finish tail.
+
+Changes (no API change): `CAL.washDb` +3.9, `CAL.wireDb` -0.5; `LAPSE.presets[*].washDb` (decades -4.1, map / replay
+-13, replacing `LAPSE.washDb` -9); `TOOL.press.bandDb` -3.8 with `bandSumDb` -3, the mesh-tube offset `stentDb -
+press.bandSumDb` (-2 dB); `FINISH.roomFloorDb` -32 / `roomTail` 0.1 with `roomToSilence()` in core.js (exponential
+then linear, 3 events).
+
+Evidence 2026-12-05 21:0x (headless Chrome, 48 kHz, cut 0): `shot.sh --timeout 200000 xr dev=audio selftest=1` 37/37,
+levels: age run -3.9 (design -4), wire -8.0 (-8), balloon band -3.0 (-3), mesh tube band -5.0 (-5), finish 5.6-6.0 s
+-39.3 (silent at 6.0), S3-05 stage / fall first 2 s / last s / quiet / whole -3.0 / -5.5 / -11.5 / -15.7 / -5.4
+(unchanged since the fix: the design), return and bed unchanged, max 47 events per pump; `dev=u01-audio selftest=1`
+(QA-SND-7) 27/27, all 259 offline Update 01 figures identical. `bash tools/check.sh` GREEN on the four files alone
+in a fresh worktree of HEAD (dd109a0; no commit since a9e6373 touched them). Headset question: DC-049.
