@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 21:15 +0800 | HEAD at update: b7ebcf9 (+ this commit) | Branch: dev
+Updated: 2026-12-05 21:26 +0800 | HEAD at update: b7ebcf9 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -16,7 +16,8 @@ RUNNING (disjoint files):
 1. Heart: E-002 committed 3ba2677 (baked, 224 kB GLB + 2 x 512^2 WebP). Owner: "improve more"; headset limit 2.4 MB;
    E-001 GLB to go (D-032 7d7f683). bio E-002 review DONE 7c8e682 (H1-H12 -> E-003). RUNNING: artist E-003
    (tools/blender/*, src/assets/models/heart-*, src/bio/heart-model.js + heart-glb.js, src/dev/scene-u01-heart-{ab,e002}.js,
-   experiments/E-003*, evidence/E-003/, ASSETS.md). Then show the owner E-003 sheets (open the images).
+   experiments/E-003*, evidence/E-003/, ASSETS.md). Then show the owner E-003 sheets (open the images). Owner idea (YouTube "Heart Attack 3D Animation",
+   look-only): heart UPRIGHT anatomical, great vessels continue + branch + fade, no visible stand -> sent to E-003.
 2. Wave C reviews DONE: QA 2264030 (FAIL for release, 8 major, 10 minor; preview may stay), bio c870582 (B1-B4).
    D-033 rulings, DC-044..049 queued (a9e6373). FIX ROUND RUNNING (one agent per directory):
    lesson (src/scenes, src/ui, src/lesson, docs/lesson); xr (src/core, api-core, UI_RULES); art-fix (src/bio lens,
@@ -34,8 +35,8 @@ If a session ends: snapshot, then re-launch the missing ones with the same file 
 
 ## Uncommitted work expected
 
-- Why uncommitted (21:15): lesson, xr, art-fix, sim and E-003 agents mid-edit. Snapshot refs/wip/20261205-211538
-  (+ untracked copies in .claude/state/wip/20261205-211538/). Restart dev server when quiet (new webpack config).
+- Why uncommitted (21:26): lesson, xr, art-fix, sim and E-003 agents mid-edit. Snapshot refs/wip/20261205-212651
+  (+ untracked copies in .claude/state/wip/20261205-212651/). Restart dev server when quiet (new webpack config).
 - Owner OK needed to delete the full Inter-Medium.woff2 / Inter-Bold.woff2 (no longer shipped since the subset).
 
 ## Waiting on user
