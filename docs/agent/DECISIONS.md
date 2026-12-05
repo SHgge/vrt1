@@ -451,3 +451,16 @@ layout for the taller upright hearts (stand height, elevation, gap to the cutawa
 art replaces the visible rods with thin, nearly invisible mounts and fixes the vessel-fade stipple; bio reviews E-003;
 ART_BIBLE X-28 / K.3.3 wording per art (veins dark red-plum, never blue).
 Why: the owner judged E-003 good enough; the upright pose was the owner's own request.
+
+## D-035 QA recheck rulings (2026-12-06)
+
+Date: 2026-12-06 01:44 +0800
+By: main session under D-008.
+Decision: (1) r-2: the main route is 26:02 when the student presses the «Бодит цус» button as S0-09.cap.3 asks (25:56
+on "next"); accepted - the 26:00 line is an internal margin inside the 28:00 headset cap; the class stopwatch (DC-033)
+decides any cut. (2) MJ-1: the release projection must fit the student JS rows (1,600,000 / 505,000 gzip) without
+raising them: first the import fixes QA found (room chunk off the sim barrel; magnifier without the placeholder lens),
+then quest-render-engineer measures; only if still over does the owner get a choice. (3) r-5 (Cockpit_Sill at eye
+1.35 / 1.6 in S0-01..02) is pre-existing and possibly an emulator artefact: DC-057 decides. (4) The ?preview=1&u01=1
+link is PASS-WITH-DEVICE-CHECK.
+Why: the cap holds; the byte fix is cheap and must come before any limit change.
