@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 19:02 +0800 | HEAD at update: 0b638c3 (+ this commit) | Branch: dev
+Updated: 2026-12-05 19:36 +0800 | HEAD at update: 34d53dd (+ this commit) | Branch: dev
 
 ## Now: RESUMED 18:23 (owner "continue"; paused 17:25-18:23). check GREEN on the stopped tree.
 
@@ -17,7 +17,7 @@ RE-LAUNCHED 18:23 from the stopped tree (both agents resume their own half-done 
    scene0,scene2,scene3,scene4,scene5,stage,strip-values,u01-exhibits,world0,world2,world3,world4}.js, new
    src/scenes/u01-room.js, src/ui/font.js, src/ui/story-pages.js, new src/ui/fonts/Inter-{Bold,Medium}.subset.woff2.
 2. E-001 committed a243364; owner: "barely different from the code heart, more research, more realism" -> D-029.
-   RUNNING: realism-researcher R12 (docs/research/R12-heart-realism.md); cell-lookdev-artist E-002 high-poly bake
+   R12 DONE 34d53dd (D-030 defaults). RUNNING: cell-lookdev-artist E-002 high-poly bake
    to maps (tools/blender/*, src/assets/models/*, src/bio/heart-model.js + heart-glb.js, src/dev/scene-u01-heart-ab.js,
    experiments/E-002, evidence/E-002); bio E-001 review DONE 0b638c3 (APPROVE-WITH-FIXES, F1-F9 -> E-002).
    B2 lesson-designer told not to touch heart-model.js / heart-glb.js.
@@ -33,9 +33,9 @@ RE-LAUNCHED 18:23 from the stopped tree (both agents resume their own half-done 
 
 ## Uncommitted work expected
 
-- Why uncommitted (19:02): B2 lesson-designer and E-002 artist are mid-edit; R12 researcher writing. Bio E-001 review
+- Why uncommitted (19:36): B2 lesson-designer and E-002 artist are mid-edit (R12 committed 34d53dd, D-030). Bio E-001 review
   committed 0b638c3 (fixes F1-F9 routed to E-002).
-  Snapshot (tracked changes) refs/wip/20261205-190209; untracked new files copied to .claude/state/wip/20261205-190209/.
+  Snapshot (tracked changes) refs/wip/20261205-193627; untracked new files copied to .claude/state/wip/20261205-193627/.
 - Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch). A Blender app window (pid
   68870, no args, open ~1 h) is not ours - the owner's or the peer session's.
 
