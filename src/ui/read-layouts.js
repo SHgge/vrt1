@@ -258,6 +258,8 @@ export function createQuestionPanel({
  * Card layout. Content:
  *   { lines: string[] (<= 2; 3 when the label lines leave room, budget 5),
  *     hint?: string, testLine?: string (SMALL),
+ *     title?: string | [string] (one TITLE row above the lines, centred;
+ *       not with `button`; the card pictures give up the 3.1 degrees),
  *     cards: [{ id, label: string[] (<= 3),
  *       state?: 'chosen'|'dimmed'|'locked'|'outlined'|'switched',
  *       badge?: string (digits only: the order of S5-01, drawn in a disc at
@@ -294,7 +296,17 @@ export function createCardPanel({
 		const side = c.button || null;
 		const sideW = side ? Math.max(D * BUTTON_MIN_DEG, measureLine(ctx, side.label, p.font('TITLE')) + 2 * D) : 0;
 		const linesW = p.canvasW - 2 * D * MARGIN - (side ? sideW + D : 0);
-		let top = drawLinesOrHint(p, c, fit, D * MARGIN, 3, linesW);
+		// An optional title row (the step badge «Алхам N», SCENES U.3, on
+		// the first page of its group; S2-02): the pictures give the room.
+		let top0 = D * MARGIN;
+		if (c.title && !side) {
+			const title = p.font('TITLE');
+			const t = Array.isArray(c.title) ? c.title[0] : c.title;
+			drawLine(ctx, t, p.canvasW / 2, baselineIn(top0, D * 3.12, title), title, { align: 'center' });
+			fit.push(fitRecord(p, 'title1', t, measureLine(ctx, t, title), p.canvasW - 2 * D * MARGIN));
+			top0 += D * 3.12;
+		}
+		let top = drawLinesOrHint(p, c, fit, top0, 3, linesW);
 		// The cards start below the side button (two line pitches high).
 		if (side) top = Math.max(top, D * (MARGIN + 2 * PITCH));
 		if (side)

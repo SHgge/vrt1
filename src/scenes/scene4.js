@@ -53,7 +53,7 @@ import {
 	strutPage,
 	wallPage,
 } from '../ui/story-pages-45.js';
-import { STRINGS, lines } from '../lesson/strings.js';
+import { STRINGS, fill, lines } from '../lesson/strings.js';
 import { charsOf, hinter, withStubs } from './pages.js';
 import { exhibitAction, u01Exhibits } from './u01-exhibits.js';
 import { flowReturn, playCue } from '../audio/engine.js';
@@ -116,6 +116,10 @@ export function createScene4(env) {
 	const figPanel = () => stage.handles.figure.panel;
 	/** Update 01 parts (the hearts and the pad; Wave B2). */
 	const U = u01Exhibits(env.u01);
+	/** U01: Scene 4 on the cutaway at 40x in the room (D-024 item 3). */
+	const room = U.room.live;
+	const MAG4 = room ? U.cutaway.mag() : MODEL_MAG;
+	let heartsActive = false;
 
 	// Label strip (rule 9): the model's 100x, "steps shortened", thinning
 	// "not applicable"; the notes take turns per page (UI-52, P-6): the
@@ -127,7 +131,8 @@ export function createScene4(env) {
 	let fresh = true;
 	const NOTE = (id) => STRINGS[id];
 	function pushStrip() {
-		stage.setStrip(stripContent({ mag: MODEL_MAG, time: 'shortened', scene4: true, note: turns[turn % turns.length] }));
+		if (heartsActive) return;
+		stage.setStrip(stripContent({ mag: MAG4, time: 'shortened', scene4: true, note: turns[turn % turns.length] }));
 	}
 	function strip(list) {
 		const l = Array.isArray(list) ? list : [list];
@@ -147,8 +152,11 @@ export function createScene4(env) {
 		turn++;
 		pushStrip();
 	}
-	const screenNotes = () => [NOTE('NOTE.note.8'), NOTE('NOTE.note.28')];
-	const modelNotes = () => [NOTE('NOTE.note.8')];
+	// U01 (finding S-9): NOTE.note.30 / .35 in turn while the cutaway's
+	// enlarged cells are drawn, NOTE.note.8 only while they are hidden.
+	const cellNotes = () => [fill('NOTE.note.30', { CN: String(U.cutaway.N()) })[0], NOTE('NOTE.note.35')];
+	const screenNotes = () => (room ? [NOTE('NOTE.note.28'), NOTE('NOTE.note.8')] : [NOTE('NOTE.note.8'), NOTE('NOTE.note.28')]);
+	const modelNotes = () => (room ? cellNotes() : [NOTE('NOTE.note.8')]);
 	async function focus(which) {
 		await W.focus(which);
 		strip(which === 'screen' ? screenNotes() : modelNotes());
@@ -307,7 +315,7 @@ export function createScene4(env) {
 				if (route !== 'main') {
 					wireInPlace();
 					await focus('model');
-					await through(ctx, cap40(MODEL_MAG));
+					await through(ctx, cap40(MAG4));
 				} else await focus('model');
 				await through(ctx, full('S4-04.pan.1'));
 				W.setModel('balloon');
@@ -380,7 +388,8 @@ export function createScene4(env) {
 				flowReturn();
 				monitor.setFlowNoReading(false);
 				await Promise.all([W.fillContrast(), monitor.setFlowStory(0.8, 3, { from: 0 })]);
-				await flowPages(ctx);
+				if (room) await heartPages(ctx);
+				else await flowPages(ctx);
 			},
 			async skip(ctx) {
 				W.setModel('stent');
@@ -389,7 +398,8 @@ export function createScene4(env) {
 				monitor.setFlowNoReading(false);
 				W.fillContrast();
 				await monitor.setFlowStory(0.8, 0, { from: 0.8 });
-				await flowPages(ctx);
+				if (room) await heartPages(ctx, { skipped: true });
+				else await flowPages(ctx);
 			},
 		},
 		{
@@ -402,11 +412,13 @@ export function createScene4(env) {
 			completes: 'select(UI_Heart_CrossCut) && select(UI_Heart_CrossCut)',
 			async run(ctx) {
 				U.hearts.setState('patient', 'd');
+				// The cross-cut target needs a selected heart (src/core pad).
+				if (room) U.hearts.select('patient');
 				for (const what of ['crosscut:on', 'crosscut:off'])
 					await exhibitAction(ctx, stage, U.hearts, {
 						page: full('S4-10.pan.1', []),
 						match: (e) => e.type === 'press' && e.id === 'UI_Heart_CrossCut',
-						arm: (on) => U.hearts.armPad(on),
+						arm: (on) => U.hearts.armPad(on, { supply: false, stairs: false, crossCut: true }),
 						what,
 					});
 			},
@@ -484,8 +496,60 @@ export function createScene4(env) {
 		setCalmOffer({ monitorLines: false });
 	}
 
+	/**
+	 * S4-06 at the two hearts (SCENES U.6, bio round 4 ruling 2): the cap
+	 * of the contrast run; on routes without S0-07 the hearts named
+	 * (S4-06.cap.3); a press on the grandfather's heart; page 1 (c)
+	 * reopened with S4-06.fig.2; page 2 (d) "months later" with S4-06.pan.1
+	 * and S4-06.fbr.2; page 3 S4-06.pan.3 + S4-06.pan.2. The demo: page 1.
+	 * `select(UI_Contrast) && select(Model_Heart_Patient) && page == 3`.
+	 */
+	async function heartPages(ctx, { skipped = false } = {}) {
+		await through(ctx, cap('S4-06.cap.1', { next: true }));
+		heartsActive = true;
+		U.room.setExhibit('hearts');
+		U.room.pushStrip();
+		try {
+			if (!skipped) {
+				if (route === 'short') await through(ctx, cap('S4-06.cap.3', { next: true }));
+				await exhibitAction(ctx, stage, U.hearts, {
+					page: cap('S4-06.cap.2'),
+					match: (e) => e.type === 'press' && e.id === 'Model_Heart_Patient',
+					arm: (on) => U.hearts.armSelect(on),
+					what: 'select:patient',
+				});
+			}
+			U.hearts.setState('patient', 'c-reopened');
+			// Page 1 at the hearts: its two sentences as two one-line
+			// captions with "next" (line 1 has the full width; line 2 beside
+			// the button would overflow), so the reopened heart stays in
+			// view while the student reads about it (SCENES U.6 "beside the
+			// two hearts"; finding S-2).
+			for (const line of lines('S4-06.fig.2'))
+				await through(ctx, { kind: 'caption', content: { mark: 'next', lines: [line], button: BUTTONS.NEXT } });
+			if (!demo) {
+				U.hearts.setState('patient', 'd');
+				const p2 = full('S4-06.pan.1');
+				p2.content.body = [...p2.content.body, STRINGS['S4-06.fbr.2']];
+				await through(ctx, p2);
+				await through(ctx, { kind: 'full', content: { body: [STRINGS['S4-06.pan.3'], ...lines('S4-06.pan.2')], buttons: [BUTTONS.NEXT] } });
+			}
+		} finally {
+			heartsActive = false;
+			U.room.stripOff();
+			U.room.setExhibit('cutaway');
+			// CALM.pan.5 stands in the room until the end of S4-06 (S-12).
+			U.room.setWhatIfCalm(false);
+			pushStrip();
+		}
+		setCalmOffer({ monitorLines: false });
+	}
+
 	async function afterLook(ctx) {
-		await through(ctx, stentCutPage());
+		// U01 (SCENES U.6 S4-07): "look" turns to the cutaway itself (the
+		// stent, the deposit and clot pressed behind the mesh), not a figure.
+		if (room) U.cutaway.setState('restored');
+		else await through(ctx, stentCutPage());
 		await through(ctx, full('S4-07.pan.2', [BUTTONS.NEXT], { values: { P4b: p4b } }));
 		await through(ctx, otherPlacesPage());
 		await through(ctx, full('S4-07.pan.3'));
@@ -511,6 +575,8 @@ export function createScene4(env) {
 		steps,
 		async enter() {
 			await W.show(true);
+			// U01: Scene 4's strip is the scene's (the room's notes rest).
+			if (room) U.room.stripOff();
 			reset();
 			W.setModel('blocked');
 			// From the blockage: no flow on the monitor until the first

@@ -61,7 +61,10 @@ only, never copied, traced, embedded or committed.
 - [x] E-001 desktop done (this commit): Blender heart preferred by art; owes bio review of the sheets (7 items), a
       fat-border pass, and a render ruling: the 390 kB GLB ships via CopyPlugin and pushes E.1 headset path to
       2,008,832 B (limit 2,000,000) -> normals at load (-86 kB) or byte normals (-43 kB) before adoption.
-- [ ] 5c Wave B2 (STOPPED MID-RUN 17:25 by the owner's pause; resume per STATE "How to resume"; E-001 likewise): lesson-designer composes the room, new steps, build game, routes from the API notes — commit: <hash>
+- [x] 5c Wave B2 DONE (this commit): all routes run behind ?preview=1&u01=1, audits 17/17 + 23/23, check GREEN.
+      Timing: main 26:56 driver (28:16 with S0-01 at 90 s: ~16 s over 28:00); demo 8:03 (design ~7:11). Owed: art
+      kit bins + build pieces + Scene 4 wire/balloon at 40x + small-vessel inset; xr age-dial labels 35/45 overlap;
+      bio µm lens scale row, S0-06.cap.5/.6 marks, S4-06 page 2; full Inter faces deletable (owner OK). Was: lesson-designer composes the room, new steps, build game, routes from the API notes — commit: <hash>
 - [ ] 6 Wave C integration, reviews, device checks, release branch — commit: <hash>
 
 ## Evidence

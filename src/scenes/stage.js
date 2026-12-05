@@ -319,9 +319,16 @@ export function createStage({ scene, interactions, cockpit }) {
 		onCalm(fn) {
 			listeners.calm.push(fn);
 		},
+		/** fn(kind) after every page change (the room strip's note turns,
+		 *  UI-48: per page, never on a timer). */
+		onShow(fn) {
+			listeners.show = listeners.show || [];
+			listeners.show.push(fn);
+		},
 		/** Shows one reading panel (null hides all). */
 		show(kind, content) {
 			shown = kind ? { kind, content } : null;
+			if (kind && listeners.show) for (const fn of listeners.show) fn(kind);
 			hint = null;
 			applyCalloutHold();
 			for (const k of READING) handles[k].panel.setHinted(null);

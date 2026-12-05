@@ -27,8 +27,8 @@
  *   S2-11  (Update 01 plan only, `u01=1`; replaces S2-05 + S2-06) four
  *          age-dial steps to today with the pages of SCENES U.5, then the
  *          magnifier on the cap: `dial == 65 && magnifier_open(cap) &&
- *          page == last`. Until the cutaway and the lens exist (Wave B2)
- *          it plays on the window block and the cap inset page
+ *          page == last`. Wave B2: on the cutaway in the room (the dial on
+ *          AGE_SCHEDULE_U01, 15 -> 65 in five runs; the lens on the cap)
  *   (S2-07 is retired as a Scene 2 step, SCENES U.7: its cards and run
  *   are S5-03 of the Update 01 plan, src/scenes/scene5.js.)
  *   S2-08  choose the gap word, "save to log"
@@ -62,7 +62,7 @@ import {
 import { STRINGS, fill, lines } from '../lesson/strings.js';
 import { ageClock, slowNote, stripContent } from './strip-values.js';
 import { charsOf, hinter, runOnClock, withStubs } from './pages.js';
-import { exhibitAction, u01Exhibits } from './u01-exhibits.js';
+import { exhibitAction, roomCaption, stepBadge, u01Exhibits } from './u01-exhibits.js';
 import { playCue, setBed } from '../audio/engine.js';
 import { PLAQUE_STATES_S1 } from '../ui/story-pictures.js';
 import { createCalmPause } from './calm-pause.js';
@@ -79,13 +79,10 @@ const TRACER_STEPS = 4;
  * schedule is 15, 25, 35, 45, 52; Update 01 (D-023, F-153 as amended) is
  * 15, 25, 35, 45, 55, 65. TODAY is the last mark of either.
  */
-const markOf = (age, fallback) => {
-	const i = AGE_MARKS.indexOf(age);
+const markOf = (ages, age, fallback) => {
+	const i = ages.indexOf(age);
 	return i >= 0 ? i : fallback;
 };
-const M35 = markOf(35, 2);
-const M45 = markOf(45, 3);
-const TODAY = AGE_MARKS.length - 1;
 /** Droplets of the white-cell task: 4 (demo: 3; SCENES B.4). */
 const DROPLETS = 4;
 const DROPLETS_DEMO = 3;
@@ -189,16 +186,36 @@ export function createScene2(env) {
 	const mapSlot = withStubs(devices.mapSlot, 'mapSlot', { setState: undefined, setOutlined: undefined, show: undefined });
 	const tracer = withStubs(devices.tracer, 'tracer', { show: undefined, setHinted: undefined });
 	const demo = isDemo(route);
+	// The dial's marks from the dial itself (U01: 15 ... 65, AGE_SCHEDULE_
+	// U01 of src/sim/params.js; T-006: AGE_MARKS), never typed (QA m-9).
+	const AGES = (devices.ageDial && devices.ageDial.ages) || AGE_MARKS;
+	const RUNS = AGES === AGE_MARKS ? AGE_RUN_SECONDS : AGES.slice(1).map(() => AGE_RUN_SECONDS[0]);
+	const M35 = markOf(AGES, 35, 2);
+	const M45 = markOf(AGES, 45, 3);
+	const TODAY = AGES.length - 1;
 	// The runs the dial plays and their ages, from their one source (core
 	// time-dials re-exports src/sim/params.js; QA m-9: never typed here).
-	const lapse = ageClock(env.ageRuns || AGE_RUN_SECONDS.map((seconds, i) => ({ years: AGE_MARKS[i + 1] - AGE_MARKS[i], seconds })));
+	const lapse = ageClock(env.ageRuns || RUNS.map((seconds, i) => ({ years: AGES[i + 1] - AGES[i], seconds })));
 	const K = env.K || 5000;
 
 	/** The map state at a dial mark: the sim's, or S1 F.2 as designed (the
 	 *  design table has the T-006 marks; its last row stands for today). */
 	const stateAt = (i) => W.plaqueState(i) || PLAQUE_STATES_S1[i === TODAY ? PLAQUE_STATES_S1.length - 1 : Math.min(i, PLAQUE_STATES_S1.length - 1)];
-	/** Update 01 parts (cutaway, magnifier, room; Wave B2 wires them). */
+	/** Update 01 parts (cutaway, magnifier, room; Wave B2). */
 	const U = u01Exhibits(env.u01);
+	/** U01: Scene 2 opens at the model (S2-02), goes inside for S2-01 to
+	 *  S2-04 and comes back to the model for S2-11 and S2-08 (U.4). */
+	const room = U.room.live;
+	const atModel = () => room && U.room.inRoom;
+	/** The cutaway follows the age dial (S2-11; RC-11 handled by the sim). */
+	if (room && devices.ageDial) devices.ageDial.onAge = (age, running) => U.cutaway.setAge(age, running);
+	/** Into the artery (one world fade; the room leaves in its covered
+	 *  frame, world2.show). */
+	async function goInside() {
+		if (!atModel()) return;
+		await W.show(true);
+		strip(restNotes());
+	}
 
 	// Label strip (rule 9): values from the build. Every exaggeration in
 	// view has its note; the notes of a state take turns, one per page
@@ -227,6 +244,8 @@ export function createScene2(env) {
 		return 'stopped';
 	}
 	function pushStrip() {
+		// At the model the room's strip stands (the cutaway's values).
+		if (atModel()) return;
 		stage.setStrip(stripContent({ mag: MAG, time: timeNow(), K, N: W.Nlabel(), lapse, note: turns[turn % turns.length] }));
 	}
 	function strip(list = turns, start = 0) {
@@ -327,6 +346,9 @@ export function createScene2(env) {
 		logKey: 'pause1',
 		pages: [(withContinue) => pause1Page(withContinue)],
 		seconds: () => (env.pauseSeconds !== undefined ? env.pauseSeconds : PAUSE_S),
+		// U01 (SCENES U.4): behind the opaque glass the world swaps from
+		// the artery to the room, so Scene 2 opens at the model.
+		onCovered: room ? () => U.room.swapBehindGlass({ model: 'age15', patient: 'a', onSwap: () => env.world1 && env.world1.show(false) }) : undefined,
 	});
 	const pause1 = {
 		id: 'C1-01',
@@ -343,6 +365,7 @@ export function createScene2(env) {
 			tier: 'MAIN',
 			target: 25,
 			async run(ctx) {
+				await goInside();
 				dial.set(0);
 				dial.show(true);
 				mapSlot.setState(stateAt(0));
@@ -361,6 +384,7 @@ export function createScene2(env) {
 				await through(ctx, cap('S2-01.fbr.2', { wallWork: true }));
 			},
 			async skip(ctx) {
+				await goInside();
 				W.markWallZone(false);
 				W.wallZoneTarget(false);
 				W.openWindow();
@@ -372,6 +396,23 @@ export function createScene2(env) {
 			tier: 'MAIN',
 			target: 20,
 			async run(ctx) {
+				if (room) {
+					// U01: asked at the model set back to age 15; ROOM.cap.1
+					// first (the cutaway's 40x); the title badge STEP.ttl.2.
+					await U.room.backToModel('S2-02', { model: 'age15' });
+					const rc = roomCaption(U, 'S2-02');
+					if (rc) await through(ctx, rc);
+					const q = p2Page();
+					const badge = stepBadge(2);
+					if (badge) q.content = { ...q.content, title: [badge] };
+					show(ctx, q, { type: 'predict', hint: { line: STRINGS['PRED.h1.1'], button: 'p2-1' } });
+					const e = await ctx.wait((x) => x.type === 'press' && /^p2-/.test(x.id));
+					p2 = lines(P2_CARDS.find((c) => c.id === e.id).row).join(' ');
+					log.predict('P2', p2);
+					playCue('SND-PRED-COMMIT');
+					await through(ctx, p2Page(e.id, [BUTTONS.NEXT]));
+					return;
+				}
 				show(ctx, p2Page(), { type: 'predict', hint: { line: STRINGS['PRED.h1.1'], button: 'p2-1' } });
 				const e = await ctx.wait((x) => x.type === 'press' && /^p2-/.test(x.id));
 				p2 = lines(P2_CARDS.find((c) => c.id === e.id).row).join(' ');
@@ -389,7 +430,9 @@ export function createScene2(env) {
 			tier: 'MAIN',
 			target: 40,
 			async run(ctx) {
-				await through(ctx, full('S2-03.pan.1'));
+				await goInside();
+				// U01: the badge «Алхам 1» again over the particles (SCENES U.3).
+				await through(ctx, full('S2-03.pan.1', [BUTTONS.NEXT], { title: room && STRINGS['STEP.ttl.1'] ? 'STEP.ttl.1' : null }));
 				setParticles(true);
 				strip(restNotes());
 				await ageStep(ctx, 1, ageCaption(lapse), STRINGS['S2-03.h1.1']);
@@ -404,6 +447,7 @@ export function createScene2(env) {
 				await through(ctx, cap('S2-03.cap.4', { wallWork: true }));
 			},
 			async skip(ctx) {
+				await goInside();
 				await dial.skipTo(1);
 				W.setMark(1);
 				setParticles(false);
@@ -417,6 +461,7 @@ export function createScene2(env) {
 			tier: 'MAIN',
 			target: 70,
 			async run(ctx) {
+				await goInside();
 				if (demo) {
 					// Route variant (R-9): the deposit's first use on the demo.
 					dial.set(1);
@@ -474,6 +519,7 @@ export function createScene2(env) {
 				await through(ctx, full('S2-04.pan.2'));
 			},
 			async skip(ctx) {
+				await goInside();
 				W.cellTarget(false);
 				W.armDroplets(0);
 				// The skipped swallows play in the cell block at the shortened
@@ -545,52 +591,49 @@ export function createScene2(env) {
 			u01: 'only',
 			completes: 'dial(Cockpit_AgeDial) == mark 65 && magnifier_open(Model_Cutaway_Station_Cap) && page == last',
 			async run(ctx) {
-				await U.room.backToModel('S2-11');
-				await lift('window', true);
-				strip(restNotes());
+				// Back to the model at mark 25 (the streak and the white-cell
+				// gathering inside the wall, model scale); ROOM.cap.1 first.
+				const back = U.room.backToModel('S2-11', { model: 'age25', onSwap: () => W.show(false) });
+				await back;
+				const rc = roomCaption(U, 'S2-11');
+				if (rc) await through(ctx, rc);
 				if (demo) {
 					// Demo form: arrives at 45 with the P2 page, two presses.
 					await dial.skipTo(M45);
-					W.setMark(M45);
-					mapSlot.setState(stateAt(M45));
+					U.cutaway.setAge(AGES[M45], false);
 					await through(ctx, full('S2-05.pan.1', [BUTTONS.NEXT], { values: { P2: p2 || STRINGS['PRED.fbr.2'] } }));
 					await ageStep(ctx, M45 + 1, cap('S2-11.cap.4'), STRINGS['S2-05.h1.1']);
 					for (let i = M45 + 2; i <= TODAY; i++) await ageStep(ctx, i, cap('S2-06.cap.1'), STRINGS['S2-05.h1.1']);
 					await through(ctx, cap('S2-11.cap.2', { next: true }));
-				} else {
-					await ageStep(ctx, M35, cap('S2-11.cap.1'), STRINGS['S2-05.h1.1']);
-					await ageStep(ctx, M45, cap('S2-05.cap.2'), STRINGS['S2-05.h1.1']);
-					strip(restNotes());
-					await through(ctx, cap('S2-05.cap.3'));
-					await through(ctx, full('S2-05.pan.1', [BUTTONS.NEXT], { values: { P2: p2 || STRINGS['PRED.fbr.2'] } }));
-					// 55: the throat visibly narrowed; 65 = today.
-					await toToday(ctx);
-					strip(restNotes());
-					await through(ctx, cap('S2-11.cap.2', { next: true }));
-					// The magnifier on the cap (the lens holds S2-06.cap.2).
-					await exhibitAction(ctx, stage, U.magnifier, {
-						page: cap('S2-11.cap.3'),
-						match: (e) => e.type === 'magnifier' && e.station === 'cap',
-						arm: (on) => U.magnifier.arm('cap', on),
-						what: 'magnifier:cap',
-					});
-					await through(ctx, capInsetFigure(figPanel(), stateAt(TODAY).capUm || PLAQUE_STATES_S1[PLAQUE_STATES_S1.length - 1].capUm));
-					U.magnifier.close();
-					await through(ctx, mapFigure(figPanel(), stateAt(TODAY), lines('S2-06.pan.1')));
-					await through(ctx, full('S2-06.pan.2'));
+					return;
 				}
-				await lift('window', false);
-				strip(restNotes());
+				await ageStep(ctx, M35, cap('S2-11.cap.1'), STRINGS['S2-05.h1.1']);
+				await ageStep(ctx, M45, cap('S2-05.cap.2'), STRINGS['S2-05.h1.1']);
+				await through(ctx, cap('S2-05.cap.3'));
+				await through(ctx, full('S2-05.pan.1', [BUTTONS.NEXT], { values: { P2: p2 || STRINGS['PRED.fbr.2'] } }));
+				// 55: the throat visibly narrowed; 65 = today.
+				await toToday(ctx);
+				await through(ctx, cap('S2-11.cap.2', { next: true }));
+				// The magnifier on the cap; the lens holds S2-06.cap.2.
+				await exhibitAction(ctx, stage, U.magnifier, {
+					page: cap('S2-11.cap.3'),
+					match: (e) => e.type === 'magnifier' && e.station === 'cap',
+					arm: (on) => U.magnifier.arm('cap', on),
+					what: 'magnifier:cap',
+				});
+				if (room) await through(ctx, cap('S2-06.cap.2', { next: true }));
+				else await through(ctx, capInsetFigure(figPanel(), stateAt(TODAY).capUm || PLAQUE_STATES_S1[PLAQUE_STATES_S1.length - 1].capUm));
+				U.magnifier.close();
+				await through(ctx, full('S2-06.pan.1'));
+				await through(ctx, full('S2-06.pan.2'));
 			},
 			async skip(ctx) {
+				await U.room.backToModel('S2-11', { model: 'today', onSwap: () => W.show(false) });
 				await dial.skipTo(TODAY);
-				W.setMark(TODAY);
-				mapSlot.setState(stateAt(TODAY));
+				U.cutaway.setAge(AGES[TODAY], false);
 				U.magnifier.open('cap');
 				await through(ctx, full('S2-06.pan.2'));
 				U.magnifier.close();
-				await lift('window', false);
-				strip(restNotes());
 			},
 		},
 		{
@@ -640,11 +683,23 @@ export function createScene2(env) {
 			routes: ['short'],
 			async run(ctx) {
 				W.setMark(TODAY);
+				if (room) {
+					// At the model: the cutaway from 15 to today (U.6).
+					await U.room.backToModel('S2-90', { model: 'today', onSwap: () => W.show(false) });
+					await through(ctx, full('S2-90.pan.1'));
+					await through(ctx, full('S2-90.pan.2', [BUTTONS.CONTINUE]), 'continue');
+					return;
+				}
 				await through(ctx, mapFigure(figPanel(), stateAt(TODAY), lines('S2-90.pan.1')));
 				await through(ctx, mapFigure(figPanel(), stateAt(TODAY), lines('S2-90.pan.2'), [BUTTONS.CONTINUE]), 'continue');
 			},
 			async skip(ctx) {
 				W.setMark(TODAY);
+				if (room) {
+					await U.room.backToModel('S2-90', { model: 'today', onSwap: () => W.show(false) });
+					await through(ctx, full('S2-90.pan.2', [BUTTONS.CONTINUE]), 'continue');
+					return;
+				}
 				await through(ctx, mapFigure(figPanel(), stateAt(TODAY), lines('S2-90.pan.2'), [BUTTONS.CONTINUE]), 'continue');
 			},
 		},
@@ -724,7 +779,9 @@ export function createScene2(env) {
 		steps,
 		async enter() {
 			active = true;
-			W.show(true);
+			// U01: Scene 2 opens at the model (C1-01 swapped to the room
+			// behind its glass); S2-01 goes inside.
+			if (!room) W.show(true);
 			reset();
 			strip(restNotes());
 		},

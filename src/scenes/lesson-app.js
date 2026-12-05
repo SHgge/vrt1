@@ -60,6 +60,15 @@ const previewChunk = preview
 if (previewChunk) previewChunk.catch(() => {});
 
 /**
+ * Update 01 (T-007 Wave B2; `?preview=1&u01=1` only): the model room, the
+ * cutaway, the two hearts, the lens and the kit in their own BOOT chunk
+ * `boot-room` (render 2.5), fetched with the preview and awaited before
+ * anything is built (so before the warm-up).
+ */
+const roomChunk = preview && u01FromLocation() ? import(/* webpackChunkName: "boot-room" */ './u01-room.js') : null;
+if (roomChunk) roomChunk.catch(() => {});
+
+/**
  * @param {{ renderer, scene, camera, cockpit, interactions }} o
  */
 export async function createLessonApp({ renderer, scene, camera, cockpit, interactions }) {
@@ -78,7 +87,9 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 	// fade), above the panels in zone W (bio review M-4).
 	const eye = new THREE.Vector3(0, 1.2, 0);
 	const ringDir = world1.anchorPos.clone().sub(eye).normalize();
-	const world0 = createWorld0({ ringDir });
+	// Condition C2 (render B1): the smear field is opaque; its soft edge
+	// fades to the backdrop of the world it stands in.
+	const world0 = createWorld0({ ringDir, edgeColor: roomChunk ? 0x2c2a2e : undefined });
 	// S0-06.fbr.2: the predicted object at real size beside that cell.
 	const p0Outlines = createP0Outlines({ cellPos: world1.anchorPos, eye });
 	world1.root.add(p0Outlines.group);
@@ -101,6 +112,12 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 	// `u01` holds the owners' exhibit parts once Wave B2 wires them; until
 	// then the new steps run on the stubs of src/scenes/u01-exhibits.js.
 	const u01Plan = !!previewChunk && u01FromLocation();
+	let u01room = null;
+	if (roomChunk) {
+		const { createU01Room } = await roomChunk;
+		u01room = createU01Room({ scene, stage, interactions, cockpit });
+		u01room.boot();
+	}
 	const env = {
 		stage,
 		world0,
@@ -115,7 +132,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		pauseSeconds,
 		divert: (id) => engineRef && engineRef.divert(id),
 		u01Plan,
-		u01: undefined,
+		u01: u01room ? u01room.parts : undefined,
 	};
 	const scene0 = createScene0(env);
 	const scene1 = createScene1(env);
@@ -127,9 +144,12 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 	if (previewChunk) {
 		const [w2mod, w3mod, s2mod, s3mod, w4mod, s4mod, s5mod] = await previewChunk;
 		const tier = getTier();
-		const { world2, devices2 } = w2mod.createWorld2({ stage, interactions, world1, tier });
-		const { world3, devices3 } = w3mod.createWorld3({ stage, interactions, world1, tier, demo: isDemo(route) });
-		const { world4, devices4 } = w4mod.createWorld4({ stage, interactions, world1 });
+		// U01: the inside worlds leave the room in their own covered frame;
+		// Scene 4 stands in the room on the cutaway (D-024 item 3).
+		const room = u01room ? u01room.parts.room : null;
+		const { world2, devices2 } = w2mod.createWorld2({ stage, interactions, world1, tier, room });
+		const { world3, devices3 } = w3mod.createWorld3({ stage, interactions, world1, tier, demo: isDemo(route), room });
+		const { world4, devices4 } = w4mod.createWorld4({ stage, interactions, world1, u01: u01room ? u01room.parts : null });
 		scene.add(world2.root, world3.root, world4.root);
 		// Hidden roots and the preview's cockpit devices: warmed before the
 		// session (PERF_BUDGET E.3, src/render/warmup.js registry).
@@ -140,6 +160,14 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		const { scene4, calmPause2 } = s4mod.createScene4({ ...env, world4, devices4, waitedFirst: () => scene3.waitedFirst });
 		const scene5 = s5mod.createScene5({ ...env, world4, labels: { N: world1.labels.Nlabel, F: groupDigits(world1.K) } });
 		scenes.push(calmPause1, scene2, scene3, calmPause2, scene4, scene5);
+		// U01: every return to the room hides the inside worlds under the
+		// complete fade (src/core room transit restore).
+		if (room)
+			room.onRestore(() => {
+				world1.show(false);
+				world2.show(false);
+				world3.show(false);
+			});
 		Object.assign(extra, { world2, world3, world4, devices2, devices3, devices4, scene2, scene3, scene4, scene5, calmPause1, calmPause2 });
 	}
 
@@ -198,6 +226,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		preview: previewChunk ? extra : null,
 		route,
 		u01Plan,
+		u01room,
 		get started() {
 			return started;
 		},
@@ -216,6 +245,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 			stage.update(delta, t);
 			if (world1.root.visible) world1.update(delta, camera);
 			scene1.update(delta);
+			if (u01room) u01room.update(delta);
 			if (extra.world2) {
 				extra.world2.update(delta, camera);
 				extra.world3.update(delta, camera);
@@ -238,6 +268,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 						}
 					: undefined,
 				plan: u01Plan ? 'u01' : 't006',
+				room: u01room ? u01room.report() : undefined,
 				world: extra.world2 ? { 2: extra.world2.state, 3: extra.world3.state, 4: extra.world4.state } : undefined,
 				records: engine.records,
 				log: log.data,

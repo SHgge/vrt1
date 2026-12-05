@@ -35,7 +35,7 @@ shown as «______».
 **3.** а) [Drawing: an artery cut across - a ring (the wall) around an open channel.] 45 настай хүний энэ артерид өөхний
 хуримтлал хаана байхыг будаарай.
 б) 45 настай хүнд том хуримтлал байгаа ч бие нь зүгээр байна. Ийм байж болох уу? Яагаад? ______
-в) Хуримтлал үүсэх эрсдэлийг нэмэгдүүлдэг зүйлийг тэмдэглээрэй (✓): ☐ тамхи татах ☐ давс их хэрэглэх ☐ удамшил ☐ нүдний шил зүүх
+в) Хуримтлал үүсэх эрсдэлийг нэмэгдүүлдэг бүх зүйлийг тэмдэглээрэй (✓): ☐ тамхи татах ☐ давс их хэрэглэх ☐ удамшил ☐ нүдний шил зүүх
 ☐ өглөө эрт босох
 
 **4.** а) Үйл явдлыг дарааллаар нь 1-4 гэж дугаарлаарай:
@@ -45,7 +45,7 @@ shown as «______».
 в) Бүлэнгийн цаадах зүрхний булчин хэзээ үхжих вэ? (нэгийг сонго)
 ☐ бүгд тэр дороо ☐ тэр дороо биш: хэсэг хугацааны дараа эхэлж, олон цаг үргэлжилнэ ☐ зөвхөн нэг хоногийн дараа
 
-**5.** а) Дэргэд чинь байгаа хүний цээжний голд өвдөж эсвэл дарж, хүйтэн хөлс гарлаа. Чи хамгийн түрүүнд юу хийх вэ?
+**5.** а) Дэргэд чинь байгаа хүний цээжний гол өвдөж эсвэл дараад, хүйтэн хөлс гарлаа. Чи хамгийн түрүүнд юу хийх вэ?
 Яагаад хугацаа чухал вэ? ______
 Түргэн тусламжийн дугаар: ______
 б) 15 настайд хуримтлалыг удаашруулж болох нэг өөрчлөлт: ______
@@ -94,7 +94,7 @@ ______
 
 **3.** а) [Drawing: two artery rings, "15 нас" and "65 нас".] 65 настай өвөөгийн артерид хуримтлалыг будаарай.
 б) Хүн олон жил хуримтлалтай ч өөрийгөө эрүүл гэж мэдэрч болох уу? Яагаад? ______
-в) Хуримтлал үүсэх эрсдэлийг нэмэгдүүлдэг зүйлийг тэмдэглээрэй (✓): ☐ удамшил ☐ ном унших ☐ тамхи татах ☐ давс их хэрэглэх ☐ цэцэг услах
+в) Хуримтлал үүсэх эрсдэлийг нэмэгдүүлдэг бүх зүйлийг тэмдэглээрэй (✓): ☐ удамшил ☐ ном унших ☐ тамхи татах ☐ давс их хэрэглэх ☐ цэцэг услах
 
 **4.** а) Дарааллаар нь дугаарлаарай: ☐ Фибрин, улаан эс бүлэнг бүрдүүлнэ. ☐ Ханан дотор хуримтлал томорно.
 ☐ Бүрхүүл хагарна. ☐ Ялтас хагарал дээр наалдана.
@@ -119,8 +119,7 @@ ______
 
 ### Гэрийн даалгавар: график (Homework - criterion level IV)
 
-Нэг хүснэгтийг сонгоорой (1 эсвэл 2). Эх сурвалж хоёуланд нь: «Эрүүл мэндийн үзүүлэлт 2024», 2025 оны үндэсний
-удирдамжид иш татсан; 2024 оны мэдээ.
+Нэг хүснэгтийг сонгоорой (1 эсвэл 2). Эх сурвалж (хоёр хүснэгтэд): «2024 оны Эрүүл мэндийн үзүүлэлт», Эрүүл мэндийн яамны 2025 оны «Зүрхний шигдээсийн оношилгоо, эмчилгээний заавар»-т иш татсанаар; 2024 оны мэдээ.
 
 Хүснэгт 1. Монголд зүрх, судасны өвчнөөр нас барагсдын дунд (зүрх, судасны өвчнөөр нас барсан хүмүүсийн доторх хувь; бүх
 нас баралтын хувь биш):
@@ -128,7 +127,7 @@ ______
 | Шалтгаан | Хувь |
 |---|---|
 | Зүрхний шигдээс | 41.3 |
-| Тархины цус харвалт | 18.2 |
+| Цус харвалт | 18.2 |
 | Бусад (үлдсэн хэсэг, тооцоолсон) | 40.5 |
 
 Хүснэгт 2. Монголд зүрх, судасны өвчний тохиолдлын дунд (зүрх, судасны өвчний тохиолдлын доторх хувь):
@@ -142,7 +141,7 @@ ______
 
 а) Графикаа зурахаас ӨМНӨ таамаглаарай: аль багана хамгийн өндөр байх вэ? ______
 б) Багана график зураарай. [Empty grid, 10 x 10 cm.]
-в) Нэг дүгнэлт бичээрэй. Таны таамаглал зөв байсан уу? ______
+в) Нэг дүгнэлт бичээрэй. Чиний таамаглал зөв байсан уу? ______
 
 ---
 
@@ -154,13 +153,13 @@ ______
 | A2, B2 | Red cell (carries oxygen; the most common), platelet (clotting; a cell fragment, not a cell), white cell (defence; the rarest, about 1 for 700 red cells) | F-001, F-010, F-015, F-100, F-158 | "Blood is a red liquid with a few cells"; "white cells are common"; platelets as "cells" |
 | A3, B3 | (a) inside the wall, the wall bulging outward, the channel almost unchanged at 45; at 65 the channel narrowed; (b) yes: the deposit grows inside the wall and pushes it outward first, so the channel stays open for years; (c) smoking, much salt, heredity - risk factors: they raise the risk on average, none of them alone "causes" the deposit (W-1; G-106 «эрсдэлт хүчин зүйл», the textbook's word) | F-085, F-130, F-131, F-132 | "A plaque is dirt on the inside of a pipe"; "you would feel it"; "only bad habits"; "heredity causes it, so it is fate" |
 | A4, B4 | (a) deposit grows inside the wall -> cap cracks -> platelets stick at the crack -> fibrin and red cells make the clot that blocks the lumen; (b) platelets; (c) not at once: it begins after a while and goes on for hours (any minutes only as "in animal experiments"); B4 (d) it is covered over and the deposit becomes a step thicker (every student on the full lesson saw it: S3-12 is MAIN, ruling L-1; on the short route and with `s3=skip` score B4 (d) only if the class built step 4 on paper, otherwise mark it "from the class discussion" and do not score it - W-2) | F-099, F-100, F-106, F-107, F-114, F-191 | "The fat itself blocks the artery"; "the clot is made of fat"; "a heart attack means the heart stops at once" |
-| A5, B5 | (a) call the ambulance at once; the sooner the artery is opened, the more muscle is saved; the number (103 today; re-check before printing: F-138, the one changeable string); (b) e.g. not smoking, less salt, more movement; the risk factor that cannot be changed: heredity (also accepted: age) - a reason to know the family's illnesses and get checked, never "so nothing matters" | F-116, F-135, F-137, F-138, F-130, F-132, F-134, F-193 | "Let them rest and see"; "nothing can be done about heredity, so nothing matters" |
+| A5, B5 | (a) call the ambulance at once; the sooner the artery is opened, the more muscle is saved; the number (103 today; re-check before printing: F-138, the one changeable string); (b) e.g. not smoking, less salt, more movement; the risk factor that cannot be changed: heredity (also accepted: age; being male if a student writes it - never prompted, never 'a men's disease', F-132 round 4) - a reason to know the family's illnesses and get checked, never "so nothing matters" | F-116, F-135, F-137, F-138, F-130, F-132, F-134, F-193 | "Let them rest and see"; "nothing can be done about heredity, so nothing matters" |
 | A6, B6 | Rubric 0-4 (SCENES E.1): (1) the coronary artery feeds the heart muscle; (2) a fatty deposit builds up inside the wall over many years, helped by habits or heredity; (3) it cracks and a clot of platelets, fibrin and red cells blocks the channel; (4) the muscle beyond gets no oxygen and dies over hours, so fast help matters | F-113 (the classic heart attack) | Recognition without explanation |
 | B part 1 (the five boxes) | Step 1: cholesterol rides in tiny particles in the blood, not in fat cells. Step 2: inside the wall; white cells stick, go in, swallow fat and stay. Step 3: the cap cracks; platelets stick first, then fibrin and red cells make the clot. Step 4: (1) a small piece blocks very small vessels in the heart muscle; (2) a small crack heals and the deposit becomes a step thicker. Step 5: forward-looking rules as in B part 2 c (W-4) | F-071, F-073, F-099 to F-107, F-190, F-191, F-193 | "Fat cells travel in the blood"; "the deposit sits on the wall"; "the clot is made of fat" |
 | B part 2 b | A narrowing is not a heart attack: at rest enough blood gets through; on the stairs the heart needs more, and the narrowed artery cannot deliver all of it, so his chest hurts. Do not add "so chest pain that passes is harmless": for students, chest pain or pressure, with or without sweat, means calling the ambulance at once (TEACHER_GUIDE section 5, row 6a) | F-065, F-137, F-187 | "The narrowing is a small heart attack"; "the pain means muscle is dying" |
 | B part 2 c | The students' own rules; accept forward-looking advice in the spirit of F-193 (no smoking, less salt, more fruit and vegetables, move every day, take the medicines the doctor gives, go to check-ups, know the signs and call the ambulance). Not accepted as written: drug names or doses; blame ("he should have ...") | F-193, F-117 | - |
 | Optional item | No: the deposit is pressed against the wall and stays; the stent opens one place; dead muscle is not rebuilt and becomes scar | F-123, F-128, F-192 | "A stent cures it" |
-| Homework | Table 1 (deaths): the heart-attack bar is the highest; "of the deaths from heart and vessel disease in Mongolia, about four in ten are from heart attacks (national guideline 2025, data of 2024)". Table 2 (cases, the alternative data set, T-11): the high-blood-pressure bar is the highest, almost half of the cases. In both tables "Other" (40.5; 21.8) is 100 minus the given shares, computed and labelled so (the guideline prints no remainder, W-3). Decimal separator: the point, as the guideline prints it, until the teacher answers question 18. Never combine with the 2018 share of all deaths (F-139). The student picks the table; nobody is asked why (some students have lost a relative to a heart attack) | F-170 | Reading a share inside heart disease as a share of all deaths |
+| Homework | Table 1 (deaths): the heart-attack bar is the highest; "of the deaths from heart and vessel disease in Mongolia, about four in ten are from heart attacks (national guideline 2025, data of 2024)". Table 2 (cases, the alternative data set, T-11): the high-blood-pressure bar is the highest, almost half of the cases. In both tables "Other" (40.5; 21.8) is 100 minus the given shares, computed and labelled so (the guideline prints no remainder, W-3). Decimal separator: the point, as the guideline prints it, until the teacher answers question 18. Never combine with the 2018 share of all deaths (F-139). The student picks the table; nobody is asked why (some students have lost a relative to a heart attack). Table 2 names: «Зүрхний титэм судас нарийсах өвчин» is the textbook's name (G-069) for what the guideline prints as «зүрхний ишеми» (ischaemic = coronary heart disease); «Тархины судасны өвчин» is G-186. Deaths (table 1) and cases (table 2) are different counts with unprinted denominators: never compare a bar of one table with a bar of the other; a heart attack is an event of the disease group of table 2, and many people live with high blood pressure for years (F-170 round 4) | F-170 | Reading a share inside heart disease as a share of all deaths |
 
 Notes: side A and side B ask the same concepts with different drawings and order (SCENES E.1), so a gain can be read.
 The distractors of A3 c and B3 c (glasses, getting up early, reading, watering flowers) are deliberately harmless

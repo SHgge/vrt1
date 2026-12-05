@@ -159,6 +159,15 @@ export function createScene3(env) {
 	let version = 'play';
 	/** Update 01 parts (room, hearts, cutaway, time dial; Wave B2). */
 	const U = u01Exhibits(env.u01);
+	/** U01: S3-01 / S3-02 at the model ("what if"), S3-03 to S3-06 inside,
+	 *  S3-11, S3-12, S3-07 back at the model (U.4). */
+	const room = U.room.live;
+	const atModel = () => room && U.room.inRoom;
+	async function goInside() {
+		if (!atModel()) return;
+		await W.show(true);
+		strip();
+	}
 	let p3 = null;
 	let p3b = null;
 	let waited = false;
@@ -193,6 +202,7 @@ export function createScene3(env) {
 			turn = 0;
 			fresh = true;
 		}
+		if (atModel()) return;
 		stage.setStrip(stripContent({ mag: MAG, time: timeNow(), K, N: W.Nlabel(), R, note: turns[turn % turns.length] }));
 	}
 	function nextTurn() {
@@ -241,6 +251,8 @@ export function createScene3(env) {
 			target: 20,
 			offered: () => version !== 'skip',
 			async run(ctx) {
+				// U01: the "what if" frame at the model (today's state).
+				if (room) await U.room.backToModel('S3-01', { model: 'today', patient: 'a' });
 				if (version === 'diagram') {
 					// The per-headset preset: the page says what is coming; one
 					// button (no choice is offered that would not be honoured).
@@ -321,6 +333,7 @@ export function createScene3(env) {
 			private: true,
 			offered: playing,
 			async run(ctx) {
+				await goInside();
 				replay.set(0);
 				// One stage per step: the dial cannot run ahead of the script.
 				replay.setLimit(1);
@@ -370,6 +383,7 @@ export function createScene3(env) {
 				if (tail) await tail;
 			},
 			async skip(ctx) {
+				await goInside();
 				W.scanTarget(null);
 				await replay.skipTo(routeHasS304() ? 1 : 2);
 				W.setStage(routeHasS304() ? 1 : 2);
@@ -390,6 +404,7 @@ export function createScene3(env) {
 			private: true,
 			offered: playing,
 			async run(ctx) {
+				await goInside();
 				replay.setLimit(2);
 				show(ctx, cap2('S3-04.cap.1', 'S3-04.cap.2', { wallWork: WALL_WORK }), { hint: { line: STRINGS['S3-03.h1.1'], plate: replay } });
 				await ctx.wait((x) => x.type === 'replaydial' && x.index === 2);
@@ -405,6 +420,7 @@ export function createScene3(env) {
 				await through(ctx, cap('S3-04.fbr.1', { wallWork: WALL_WORK }));
 			},
 			async skip(ctx) {
+				await goInside();
 				W.scanTarget(null);
 				await replay.skipTo(2);
 				W.setStage(2);
@@ -420,6 +436,7 @@ export function createScene3(env) {
 			private: true,
 			offered: playing,
 			async run(ctx) {
+				await goInside();
 				replay.setLimit(3);
 				// The net stays on the plate until the dial press (QA M-4: on
 				// the routes without S3-04 it came in at the end of S3-03);
@@ -462,6 +479,7 @@ export function createScene3(env) {
 				await through(ctx, cap('S3-05.cap.4', { wallWork: WALL_WORK }));
 			},
 			async skip(ctx) {
+				await goInside();
 				await replay.skipTo(3);
 				plate.show(false);
 				await blockedWorld();
@@ -536,23 +554,28 @@ export function createScene3(env) {
 			completes: 'select(Model_Heart_Patient) && select(UI_Next)',
 			offered: () => version !== 'skip',
 			async run(ctx) {
-				await U.room.backToModel('S3-11');
+				await U.room.backToModel('S3-11', { model: 'blocked', patient: 'c', exhibit: 'hearts' });
 				U.cutaway.setState('blocked');
 				U.hearts.setState('patient', 'c');
+				if (room) U.room.setWhatIfCalm(true);
 				// ROOM.cap.1 with the HEARTS' own magnification (never 40x).
-				const room = roomCaption(U, 'S3-11');
-				if (room) await through(ctx, room);
+				const rc = roomCaption(U, 'S3-11');
+				if (rc) await through(ctx, rc);
 				await exhibitAction(ctx, stage, U.hearts, {
 					page: cap('S3-11.cap.1'),
 					match: (e) => e.type === 'press' && e.id === 'Model_Heart_Patient',
 					arm: (on) => U.hearts.armSelect(on),
 					what: 'select:patient',
 				});
-				await through(ctx, full('S3-11.fbr.1'));
+				// A caption with "next" (SCRIPT section 34): the hearts stay
+				// in view above it.
+				await through(ctx, cap('S3-11.fbr.1', { next: true }));
 			},
 			async skip(ctx) {
+				await U.room.backToModel('S3-11', { model: 'blocked', patient: 'c', exhibit: 'hearts' });
 				U.hearts.setState('patient', 'c');
-				await through(ctx, full('S3-11.fbr.1'));
+				if (room) U.room.setWhatIfCalm(true);
+				await through(ctx, cap('S3-11.fbr.1', { next: true }));
 			},
 		},
 		{
@@ -567,6 +590,7 @@ export function createScene3(env) {
 			completes: 'dial(Cockpit_TimeDial) == mark 2 && page == last',
 			offered: () => version !== 'skip',
 			async run(ctx) {
+				await U.room.backToModel('S3-12', { model: 'blocked', patient: 'c' });
 				U.timeDial.set(0);
 				U.timeDial.show(true);
 				try {
@@ -579,27 +603,34 @@ export function createScene3(env) {
 						page: first,
 						match: (e) => e.type === 'timedial' && e.index === 1,
 						what: 'timedial:1',
+						hint: { plate: U.timeDial },
 					});
-					// Mark 1: a partial clot, a fragment carried away; the very
-					// small vessels drawn larger (NOTE.note.34: Wave B2 strip).
-					U.cutaway.setState('fragment');
+					// Mark 1: a partial clot, a fragment carried away through
+					// the far end (6 s lapse, model blood hidden); the spots on
+					// the grandfather's heart in the overlay code (NOTE.note.34
+					// on the strip while the small vessels are drawn).
+					if (room) U.cutaway.startFragment();
+					else U.cutaway.setState('fragment');
 					U.hearts.setState('patient', 'c-spots');
-					await through(ctx, full('S3-12.fbr.1'));
+					await through(ctx, cap('S3-12.fbr.1', { next: true }));
 					U.timeDial.setLimit(2);
 					await exhibitAction(ctx, stage, U.timeDial, {
 						page: cap('S3-12.cap.2'),
 						match: (e) => e.type === 'timedial' && e.index === 2,
 						what: 'timedial:2',
+						hint: { plate: U.timeDial },
 					});
 					// Mark 2: another, small crack heals; a step thicker.
 					U.cutaway.setState('healed');
-					await through(ctx, full('S3-12.fbr.2'));
+					U.hearts.setState('patient', 'c');
+					await through(ctx, cap('S3-12.fbr.2', { next: true }));
 					await through(ctx, full('S3-12.pan.1'));
 				} finally {
 					U.timeDial.show(false);
 				}
 			},
 			async skip(ctx) {
+				await U.room.backToModel('S3-12', { model: 'healed', patient: 'c' });
 				U.cutaway.setState('healed');
 				await through(ctx, full('S3-12.pan.1'));
 			},
@@ -610,6 +641,7 @@ export function createScene3(env) {
 			target: 20,
 			offered: () => version !== 'skip',
 			async run(ctx) {
+				if (room) await U.room.backToModel('S3-07', {});
 				wallSlot.show(false);
 				const q = recapPage('S3-07.pan.1', S3_RECAP);
 				show(ctx, q, { hint: { button: 'gap-1' } });
@@ -728,7 +760,8 @@ export function createScene3(env) {
 		steps,
 		async enter() {
 			active = true;
-			W.show(true);
+			// U01: Scene 3 opens at the model; S3-03 goes inside.
+			if (!room) W.show(true);
 			reset();
 			strip([slowNote(K)]);
 		},

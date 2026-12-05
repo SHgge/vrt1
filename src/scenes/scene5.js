@@ -51,6 +51,10 @@ import { createRunClock } from '../core/run-clock.js';
 
 /** S5-03 (Update 01): the second path redraws in 5 steps of 1 s. */
 const MAP_RUN_STEPS = 5;
+/** S5-03 on the cutaway (SCENES U.4 table, bio K.2.5 state 16): Bat is 15
+ *  today; the unchanged path ends at the model's typical-for-65 form. */
+const PATH_FROM = 15;
+const PATH_TO = 48;
 /**
  * S5-03's panel-diagram fallback (SCENES U.6) until the cutaway plays the
  * two paths (Wave B2, sim + bio): "the path without the change" a TYPICAL
@@ -93,6 +97,10 @@ export function createScene5(env) {
 		seconds: MAP_RUN_STEPS,
 		name: 'S5-03-map',
 		onFrame: (t) => {
+			// U01: the cutaway runs "the path without the change" from 15 to
+			// a TYPICAL deposit for 65 (F-077; the model's 48-year form, an
+			// illustration under S2-07.fig.1), blood hidden while it runs.
+			if (U.room.live) U.cutaway.setAge(PATH_FROM + (PATH_TO - PATH_FROM) * Math.min(1, t / MAP_RUN_STEPS), t < MAP_RUN_STEPS);
 			const n = Math.min(MAP_RUN_STEPS, Math.floor(t) + 1);
 			if (n === mapRunStep) return;
 			mapRunStep = n;
@@ -124,44 +132,45 @@ export function createScene5(env) {
 			completes: 'build_complete == 5 && select(UI_Next)',
 			async run(ctx) {
 				// Page 1: back to today (hearts in state (a), no scar; the
-				// cutaway today). Title STEP.ttl.5 once the STEP rows exist.
+				// cutaway today), title STEP.ttl.5 (SCENES U.3).
 				await U.room.toToday();
 				U.hearts.setState('healthy', 'a');
 				U.hearts.setState('patient', 'a');
 				U.cutaway.setState('today');
 				const title = STRINGS['STEP.ttl.5'] ? 'STEP.ttl.5' : null;
 				await through(ctx, full('S5-05.pan.1', [BUTTONS.NEXT], { title }));
-				// The bench under one world fade (xr review 4.3).
+				// The bench under one world fade (xr review 4.3): the hearts
+				// leave the stands, the kit bins stand in their places.
 				await U.room.toBench();
-				U.cutaway.setState('build-frame');
 				const order = [];
-				let wrong = 0;
-				for (let k = 0; k < BUILD_ORDER.length; k++) {
-					const want = BUILD_ORDER[k];
-					// Hint 1: S5-05.h1.1 only while the FIRST piece is pending,
-					// then S5-05.fbw.1 (SCRIPT condition).
-					const hintLine = STRINGS[k === 0 ? 'S5-05.h1.1' : 'S5-05.fbw.1'];
-					let page = cap('S5-05.cap.1');
-					for (;;) {
-						const e = await exhibitAction(ctx, stage, U.bins, {
-							page,
-							match: (x) => x.type === 'press' && /^bin-/.test(x.id),
-							arm: (on) => U.bins.arm(on),
-							what: `bin:${want.piece}`,
-							hint: { line: hintLine },
-						});
-						const got = e.id === 'next' ? want.piece : e.id.slice(4);
-						order.push(got);
-						if (got === want.piece) break;
-						wrong++;
-						playCue('SND-UI-RETRY');
-						if (wrong >= 2) U.bins.dim(BUILD_ORDER.filter((b) => b.piece !== want.piece).map((b) => `bin-${b.piece}`));
-						page = { kind: 'caption', content: { mark: 'none', lines: [...lines('S5-05.fbw.1'), lines('S5-05.cap.1')[1]] } };
+				if (!U.bins.live) {
+					await stubBuild(ctx, order);
+				} else {
+					for (let k = 0; k < BUILD_ORDER.length; k++) {
+						const want = BUILD_ORDER[k];
+						// Hint 1: S5-05.h1.1 only while the FIRST piece is
+						// pending, then S5-05.fbw.1 (SCRIPT condition).
+						const hintLine = STRINGS[k === 0 ? 'S5-05.h1.1' : 'S5-05.fbw.1'];
+						let page = cap('S5-05.cap.1');
+						for (;;) {
+							const e = await exhibitAction(ctx, stage, U.bins, {
+								page,
+								match: (x) => (x.type === 'kit-place' || x.type === 'kit-wrong') && x.action,
+								arm: () => {},
+								what: `bin:${want.piece}`,
+								hint: { line: hintLine },
+							});
+							order.push(e.key);
+							if (e.type === 'kit-place') break;
+							playCue('SND-UI-RETRY');
+							page = { kind: 'caption', content: { mark: 'none', lines: [...lines('S5-05.fbw.1'), lines('S5-05.cap.1')[1]] } };
+						}
+						// The piece appears in place and the model plays its
+						// step (<= 3 s), then the one-line feedback.
+						ctx.page({ type: 'watch', chars: 0, hints: false });
+						await ctx.wait((x) => x.type === 'kit-step-end');
+						await through(ctx, cap(want.fbr, { next: true }));
 					}
-					wrong = 0;
-					U.bins.dim([]);
-					await U.bins.place(want.piece);
-					await through(ctx, cap(want.fbr, { next: true }));
 				}
 				log.firstChoice('S5-05', order.join(','));
 				await through(ctx, full('S5-05.pan.2'));
@@ -169,7 +178,8 @@ export function createScene5(env) {
 			async skip(ctx) {
 				log.firstChoice('S5-05', null);
 				await U.room.toBench();
-				for (const b of BUILD_ORDER) await U.bins.place(b.piece);
+				if (U.bins.live) await U.bins.finishAll();
+				else for (const b of BUILD_ORDER) await U.bins.place(b.piece);
 				await through(ctx, full('S5-05.pan.2'));
 			},
 		},
@@ -196,6 +206,11 @@ export function createScene5(env) {
 			u01: 'only',
 			completes: 'cards_changed >= 1 && select(UI_Run_Path) && choose(UI_Risk_*) && page == last',
 			async run(ctx) {
+				// U01: back at the exhibit bench, the cutaway at 15 (Bat today).
+				if (U.room.live) {
+					await U.room.toExhibit({ model: 'age15' });
+					U.room.setExhibit('cutaway');
+				}
 				const switched = [];
 				// Hint 1 S5-03.h1.1 only while no card is switched; then the
 				// ladder goes to hint 2 on "run" (SCRIPT 33 condition).
@@ -220,12 +235,15 @@ export function createScene5(env) {
 				startLapse('map', MAP_RUN_STEPS, { object: stage.handles.figure.mesh });
 				mapRunStep = -1;
 				await runOnClock(ctx, stage, mapRun, MAP_RUN_STEPS);
+				if (U.room.live) U.cutaway.setState('path65typical');
 				await through(ctx, pathsFigure(figPanel(), PATH_UNCHANGED, 1, PATH_OTHER));
 				show(ctx, risk5Page(), { hint: { button: 'r5-3' } });
 				const e = await ctx.wait((x) => x.type === 'press' && /^r5-/.test(x.id));
 				log.firstChoice('S5-03', e.id);
 				await through(ctx, risk5Page(e.id));
-				await through(ctx, full('S2-07.pan.3'));
+				// S5-03.ttl.1 «Батын зөвлөгөө» has no room on the card page
+				// (C.2a); it titles the last page (story-pages riskPage).
+				await through(ctx, full('S2-07.pan.3', [BUTTONS.NEXT], { title: 'S5-03.ttl.1' }));
 			},
 			async skip(ctx) {
 				log.set('s5Cards', null);
@@ -263,6 +281,17 @@ export function createScene5(env) {
 			},
 		},
 	];
+
+	/** Without the kit (a stub run): each piece is a "next" press on its
+	 *  feedback page (src/scenes/u01-exhibits.js). */
+	async function stubBuild(ctx, order) {
+		for (const want of BUILD_ORDER) {
+			await exhibitAction(ctx, stage, U.bins, { page: cap('S5-05.cap.1'), what: `bin:${want.piece}` });
+			order.push(want.piece);
+			await U.bins.place(want.piece);
+			await through(ctx, cap(want.fbr, { next: true }));
+		}
+	}
 
 	async function lifeMessage(ctx) {
 		show(ctx, lifeMessagePage(), { hint: { button: 'next' } });
@@ -306,8 +335,10 @@ export function createScene5(env) {
 		steps,
 		async enter() {
 			// The treatment room stays, still; the bed fades, the heartbeat
-			// ends (SOUND_LIST B.10).
-			enterAudioScene(5);
+			// ends (SOUND_LIST B.10). U01: the room and its stands stay; the
+			// "what if" calm lines end with S4-06 (finding S-12).
+			if (U.room.live) U.room.setWhatIfCalm(false);
+			else enterAudioScene(5);
 			stage.setStrip(null);
 			if (env.world4 && env.world4.clearExhibit) await env.world4.clearExhibit();
 		},

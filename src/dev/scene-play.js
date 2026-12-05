@@ -85,6 +85,8 @@ const CHOICE = {
 	'S4-09': ['closer', 'back'],
 	'S5-02': ['case-1'],
 	'S5-03': ['r5-3'],
+	// Update 01 (`preview=1&u01=1`): P0h's key.
+	'S0-07': ['p0h-2'],
 };
 /** Scene 4: the catheter button's hold per mode (ms; UI-67 <= 5 s of
  *  holding: the controls end each hold themselves). */
@@ -115,6 +117,20 @@ const WORLD = {
 	'S3-04': { points: 'world3', target: 'replaydial' },
 	'S3-05': { target: 'replaydial' },
 	'S3-06': { target: 'clockdial' },
+	// Update 01 (`preview=1&u01=1`, T-007 B2): the room's targets; the
+	// first usable target of `targets` is pressed (S0-07: the stairs
+	// target is dimmed until P0h, so the supply target goes first).
+	'S0-09': { target: 'Model_Cutaway_Station_1' },
+	'S2-11': { targets: ['agedial', 'Model_Cutaway_Station_2'] },
+	'S3-11': { target: 'Model_Heart_Patient' },
+	'S3-12': { target: 'timedial-s312' },
+	'S4-06': { target: 'Model_Heart_Patient' },
+	'S4-10': { target: 'UI_Heart_CrossCut' },
+};
+/** Update 01 world targets that replace a T-006 entry of WORLD. */
+const WORLD_U01 = {
+	'S0-04': { targets: ['heart-LAD-healthy', 'heart-LAD-patient'] },
+	'S0-07': { targets: ['UI_Heart_Stairs', 'UI_Heart_Supply'] },
 };
 const SCAN_ID = { world2: 'scan2', world3: 'scan3' };
 
@@ -623,7 +639,7 @@ export function startDevScene(globals, frameHooks, options) {
 			driver.calmAsked = true;
 			return pressTarget('calm');
 		}
-		if (step === 'S2-07' && ids.includes('run-path')) {
+		if ((step === 'S2-07' || step === 'S5-03') && ids.includes('run-path')) {
 			// Switch one card first, then "run to today".
 			if (!driver.s207) {
 				driver.s207 = true;
@@ -656,8 +672,20 @@ export function startDevScene(globals, frameHooks, options) {
 			if (job) return job;
 		}
 		if (step === 'S0-03' && !s.calm) return pressTarget('calm');
-		const w = WORLD[step];
+		const room = lesson.u01room;
+		if (room && step === 'S5-05') {
+			// The bin of the next piece in story order (src/core BUILD_ORDER).
+			const key = room.parts.bins.order[room.kit.step];
+			if (!key) return null;
+			const id = `Room_KitBin_${key}`;
+			return usableNow(id) ? pressTarget(id) : null;
+		}
+		const w = (room && WORLD_U01[step]) || WORLD[step];
 		if (!w) return null;
+		if (w.targets) {
+			const id = w.targets.find((x) => usableNow(x));
+			return id ? pressTarget(id) : null;
+		}
 		if (w.scan) return scan(w.scan);
 		if (w.points && lesson.preview) {
 			const pts = lesson.preview[w.points].scanPoints();
@@ -670,6 +698,14 @@ export function startDevScene(globals, frameHooks, options) {
 		for (let o = t.mesh; o; o = o.parent) if (!o.visible) parentsVisible = false;
 		if (!parentsVisible) return null;
 		return pressTarget(w.target, { holdMs: w.holdMs || 0 });
+	}
+
+	/** A target that is registered, shown (with its parents) and usable. */
+	function usableNow(id) {
+		const t = targetById(id);
+		if (!t || !interactions._usableNow(t)) return false;
+		for (let o = t.mesh; o; o = o.parent) if (!o.visible) return false;
+		return true;
 	}
 
 	/** Scene 4: the picture's targets and the catheter button. */
@@ -844,6 +880,11 @@ export function startDevScene(globals, frameHooks, options) {
 		for (const st of result.stuck) fail(`${st.step}: the driver could not complete it (${st.why}); skipped`);
 		result.ended = lesson.ended;
 		result.engine = engine.state();
+		// Update 01: the room's state and the page on screen at the end
+		// (diagnosis of a step the driver could not finish).
+		if (lesson.u01room) result.room = lesson.u01room.report();
+		const sh = stage.shown;
+		result.shownAtEnd = sh ? { kind: sh.kind, value: sh.content.value || null, lines: sh.content.lines || sh.content.body || null, buttons: buttonsOf(stage, sh.kind) } : null;
 		result.log = { code: lesson.log.data.code, fit: lesson.log.data.fit, hand: lesson.log.data.hand, predictions: lesson.log.data.predictions };
 		result.wallS = round1((performance.now() - t0) / 1000);
 		result.ok = result.errors.length === 0 && (lesson.ended || !!stopAt);

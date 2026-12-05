@@ -1,39 +1,42 @@
 /**
  * @file The Update 01 exhibits as the step scripts see them (owner:
- * lesson-designer; T-007 Wave B1 part 1, SCENES part U). The model room,
- * the cutaway, the magnifier, the two hearts, the heart pad, the time dial
- * of S3-12 and the kit bins of S5-05 are built by their owners in Wave B1
- * (src/bio, src/sim, src/core, src/audio); Wave B2 passes them to the
- * scenes as `env.u01 = { room, cutaway, magnifier, hearts, timeDial, bins }`.
- * Until then every method is a stub (pages.js withStubs) and `todo()` lists
- * the ones called, so a run with a stub is never evidence of the world.
+ * lesson-designer; T-007 Wave B1 part 1 / B2, SCENES part U). Wave B2
+ * builds them in src/scenes/u01-room.js from the owners' APIs and passes
+ * them as `env.u01 = { room, cutaway, magnifier, hearts, timeDial, bins }`
+ * (only with `?preview=1&u01=1`). Without a part every method is a stub
+ * (pages.js withStubs) and `todo()` lists the ones called, so a run with
+ * a stub is never evidence of the world.
  *
- * Contract for Wave B2 (each part optional; a missing part keeps its stub):
- *   room       backToModel(stepId) -> Promise   ONE world fade to the room
- *                in the step's result state, lens closed, toggles reset
- *                (xr review 3); toBench() / toToday() -> Promise (S5-05);
- *                activeMag(stepId) -> number | null  the magnification of
- *                the step's ACTIVE exhibit for ROOM.cap.1 (40 cutaway, 3
- *                hearts)
- *   cutaway    setState(name) (seekable `Model_*` states of SCENES U.4);
- *                mag() -> 40; lumenCm() -> the model's lumen at the
- *                upstream station (S0-06.cap.6 {LW}); N() -> the computed
- *                enlargement of the drawn cells (NOTE.note.30 {CN})
+ * Contract (u01-room.js implements it; each part optional):
+ *   room       backToModel(stepId, state) -> Promise  ONE world fade to the
+ *                room in the step's result state (`model`, `patient`,
+ *                `exhibit`, `onSwap` run under the complete fade), lens
+ *                closed, toggles reset (xr review 3); no fade when the room
+ *                is already in view. toBench() / toToday() (S5-05);
+ *                activeMag(stepId) the ACTIVE exhibit's magnification for
+ *                ROOM.cap.1 (40 the cutaway, 3 the hearts); setExhibit,
+ *                pushStrip, stripOff (the room's strip, UI-121); leave()
+ *                (in an inside world's covered frame); swapBehindGlass()
+ *                (C1-01); setWhatIfCalm(on) (CALM.pan.5); armLad / hintLad
+ *                (S0-04 on the hearts); inRoom
+ *   cutaway    setState(name) (seekable states of SCENES U.4, sim names);
+ *                setAge(age, running); startFragment(); setTrueBlood(on);
+ *                mag() 40; lumenCm() (S0-06.cap.6 {LW}); N() (NOTE.note.30
+ *                {CN}); flowReturn(); show(on)
  *   magnifier  arm(station, on); open(station); close(); emits
  *                { type: 'magnifier', station, action: true } when a press
  *                opens the lens at `station` ('upstream' | 'cap' | ...)
- *   hearts     setState(which, state) with which 'healthy' | 'patient' and
- *                state 'a' | 'b' | 'c' | 'c-reopened' | 'd'; armPad(on);
- *                armSelect(on); stairs() -> Promise (about 8 beats up);
- *                emits { type: 'press', id, action: true } with id
+ *   hearts     setState(which, state) with state 'a' | 'b' | 'c' |
+ *                'c-spots' | 'c-reopened' | 'd'; armPad(on, offered);
+ *                armSelect(on); select(key); hint(k); stairs() -> Promise
+ *                (the ramp settled); emits { type: 'press', id } with id
  *                'UI_Heart_Supply' | 'UI_Heart_Stairs' | 'UI_Heart_CrossCut'
  *                | 'Model_Heart_Patient' | 'Model_Heart_Healthy'
- *   timeDial   show(on); set(i); setLimit(i); emits { type: 'timedial',
- *                index, action: true } (S3-12, two marks)
- *   bins       arm(on); dim(ids); place(piece) -> Promise (0.2 s fade + the
- *                authored run of at most 3 s); emits { type: 'press', id:
- *                'bin-<piece>', action: true } (pieces of BUILD_ORDER, the
- *                wall pre-placed)
+ *   timeDial   show(on); set(i); setLimit(i); setHinted(on); emits
+ *                { type: 'timedial', index, action: true } (S3-12)
+ *   bins       arm(on); place(piece); finishAll(); the kit's events reach
+ *                the engine as 'kit-place' | 'kit-wrong' | 'kit-step-end' |
+ *                'kit-complete' (S5-05, one press per piece, D-024)
  * Text: none here (SCRIPT rows only, through the scene scripts).
  */
 import { META, STRINGS, fill, groupDigits } from '../lesson/strings.js';

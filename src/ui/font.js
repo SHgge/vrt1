@@ -6,6 +6,13 @@
  * licence text src/ui/fonts/Inter-OFL.txt), weights 500 and 700, bundled
  * as two woff2 files that webpack emits as assets (no network beyond the
  * page's own server). Loading starts when this module is first imported.
+ * Both files are SUBSETS (D-027; OFL 1.1 allows modification, no Reserved
+ * Font Name is declared): 264 code points (Basic Latin, Latin-1 punctuation,
+ * Cyrillic incl. Өө Үү, dashes, quotes, arrows, × − ≈ ≤ ≥ №), advance
+ * widths identical to the full faces, so the metrics below stay true. The
+ * exact pyftsubset command is in docs/agent/tasks/T-007-api-render.md
+ * section 4.2 item 6; re-run it when SCRIPT gains a character outside the
+ * set (that character would otherwise render in the fallback).
  *
  * Contract (UI-36): no canvas text is drawn before `fontReady` has settled.
  * If the font cannot be loaded or confirmed, the text falls back to the
@@ -29,8 +36,8 @@ export const WEIGHT_TEXT = 500;
 export const WEIGHT_BOLD = 700;
 
 const FILES = {
-	[WEIGHT_TEXT]: new URL('./fonts/Inter-Medium.woff2', import.meta.url),
-	[WEIGHT_BOLD]: new URL('./fonts/Inter-Bold.woff2', import.meta.url),
+	[WEIGHT_TEXT]: new URL('./fonts/Inter-Medium.subset.woff2', import.meta.url),
+	[WEIGHT_BOLD]: new URL('./fonts/Inter-Bold.subset.woff2', import.meta.url),
 };
 
 /** The licence travels with the fonts (OFL 1.1 condition 2): webpack emits

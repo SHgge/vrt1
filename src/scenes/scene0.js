@@ -32,27 +32,28 @@
  *   S0-09  "next", press the magnifier station upstream, "next" (the lens
  *          closes at completion): `select(UI_Next) &&
  *          magnifier_open(Model_Cutaway_Station_1) && select(UI_Next)`
- *   Until the hearts, the pad and the lens exist (Wave B2) each exhibit
- *   press is a "next" press (src/scenes/u01-exhibits.js stubs).
+ *   Wave B2 (src/scenes/u01-room.js): the model room is Scene 0's world
+ *   (world0's heart and marks 0-2 are not shown); S0-04 page 2 is the LAD
+ *   on EITHER beating heart; S0-06 starts at the model's 40x (mark 2 of
+ *   the face, S0-06.cap.6) and goes 1000x, 20 000x (two presses).
  * Text: SCRIPT sections 6 and 32 through src/lesson/strings.js only.
  */
 import { MAG_MARKS, stripContent, thinNote } from './strip-values.js';
 import { NEXT, caption, cardText, nextButton, pressThrough, showPage, termOf } from './pages.js';
+import { ROOM_FOG, applyEnvironment } from '../render/environment.js';
 import { STRINGS, fill, lines } from '../lesson/strings.js';
 import { blurPicture, controllerPicture, numberPicture, objectPicture, patientPicture } from '../ui/pictures.js';
+import { enterAudioRoom, magStep, playCue, setHeart, setTimeMode } from '../audio/engine.js';
 import { exhibitAction, u01Exhibits } from './u01-exhibits.js';
-import { magStep, playCue, setHeart, setTimeMode } from '../audio/engine.js';
 import { startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
 import { HAZE } from '../bio/haze.js';
 import { isDemo } from '../lesson/route.js';
 import { notifySceneStart } from '../render/governor.js';
 import { requestFoveation } from '../render/foveation.js';
+import { setBioLightPreset } from '../bio/lighting.js';
 import { setHeartbeatRest } from '../core/session-state.js';
 import { setScaleRodVisible } from '../core/cockpit.js';
 
-/** Scene 0's own fog: the room is still and clear (the haze starts at the
- *  last dial mark, under its fade). */
-const ROOM_FOG = { near: 60, far: 120 };
 
 function randomFit() {
 	const pick = () => 100 + Math.floor(Math.random() * 900);
@@ -83,6 +84,11 @@ export function createScene0(env) {
 	const demo = isDemo(env.route);
 	/** Update 01 parts (hearts, pad, cutaway, magnifier; Wave B2). */
 	const U = u01Exhibits(env.u01);
+	/** The model room is the world of Scene 0 (U01, Wave B2): world0's
+	 *  heart and marks 0-2 are not shown; the dial starts at the model's
+	 *  40x (mark 2 of the five-mark face) and goes 1000x, 20 000x. */
+	const room = U.room.live;
+	const FIRST_MARK = room ? 2 : 0;
 	// The room's backdrop; the last dial mark turns it to the haze colour.
 	const roomBackground = scene.background && scene.background.isColor ? scene.background.clone() : null;
 	let monitorShown = false;
@@ -103,7 +109,9 @@ export function createScene0(env) {
 		monitorShown = true;
 		stage.monitor.group.visible = true;
 		setHeartbeatRest('scene0-intro', false);
-		setHeart('LIFE', 0);
+		// U01: the grandfather's heartbeat at the stands (SOUND_LIST I).
+		if (room) setHeart('STAND');
+		else setHeart('LIFE', 0);
 	}
 
 	/**
@@ -114,6 +122,11 @@ export function createScene0(env) {
 	 * artery with time stopped.
 	 */
 	function stripAt(mark) {
+		if (room && mark < 3) {
+			U.room.setExhibit('cutaway');
+			U.room.pushStrip();
+			return stage.stripContent;
+		}
 		const mag = MAG_MARKS[mark];
 		const last = mark === MAG_MARKS.length - 1;
 		const N = last ? world1.labels.Nlabel : mark === 3 ? 1 : 0;
@@ -134,9 +147,16 @@ export function createScene0(env) {
 	 *  UI-10): a still picture; the last mark is the artery, time stopped. */
 	function applyMark(index) {
 		const last = index === MAG_MARKS.length - 1;
-		world0.show(last ? -1 : index);
+		if (room && index >= 3) U.room.leave({ environment: last ? 'inside' : 'room' });
+		world0.show(last || (room && index < 3) ? -1 : index);
 		world1.show(last);
-		if (last) {
+		if (last && room) {
+			world1.setTime('stopped');
+			setTimeMode('stopped');
+			setHeartbeatRest('time-stopped', true);
+			requestFoveation('artery');
+			setScaleRodVisible(cockpit, true);
+		} else if (last) {
 			if (scene.fog) {
 				scene.fog.near = HAZE.near;
 				scene.fog.far = HAZE.far;
@@ -149,16 +169,26 @@ export function createScene0(env) {
 			requestFoveation('artery');
 			setScaleRodVisible(cockpit, true);
 		}
-		stage.setStrip(stripAt(index));
+		if (!(room && index < 3)) stage.setStrip(stripAt(index));
 	}
 
 	function resetWorld() {
-		if (scene.fog) {
-			scene.fog.near = ROOM_FOG.near;
-			scene.fog.far = ROOM_FOG.far;
+		if (room) {
+			// The model room in today's state, the lens closed, nothing
+			// offered (U.4); the strip comes with the first exhibit step.
+			applyEnvironment(scene, 'room');
+			setBioLightPreset('room');
+			world0.show(-1);
+			U.room.showNow({ model: 'today', patient: 'a', exhibit: 'cutaway' });
+			U.room.stripOff();
+		} else {
+			if (scene.fog) {
+				scene.fog.near = ROOM_FOG.near;
+				scene.fog.far = ROOM_FOG.far;
+			}
+			if (roomBackground) scene.background.copy(roomBackground);
+			world0.show(0);
 		}
-		if (roomBackground) scene.background.copy(roomBackground);
-		world0.show(0);
 		world0.setHighlight(null);
 		world1.show(false);
 		stage.magDial.reset();
@@ -276,6 +306,25 @@ export function createScene0(env) {
 					buttons: [nextButton()],
 				});
 				await pressThrough(ctx, stage, 'full', { body: lines('S0-04.pan.1'), buttons: [nextButton()] });
+				if (room) {
+					// U01: the artery down the front on EITHER beating heart
+					// (SCENES U.6); hint 2 = the hearts' dashed locator rings.
+					U.room.setExhibit('hearts');
+					U.room.pushStrip();
+					U.room.armLad(true);
+					const world = { on: () => U.room.hintLad(true), off: () => U.room.hintLad(false) };
+					showPage(ctx, stage, 'caption', caption('S0-04.cap.1'), { type: 'find', hint: { line: STRINGS['S0-04.h1.1'], world } });
+					try {
+						await ctx.wait((x) => x.type === 'press' && x.id === 'heart-LAD');
+					} finally {
+						U.room.armLad(false);
+					}
+					U.room.hintLad(true);
+					await pressThrough(ctx, stage, 'caption', caption('S0-04.fbr.1'));
+					await pressThrough(ctx, stage, 'caption', caption('S0-04.fbr.2'));
+					U.room.hintLad(false);
+					return;
+				}
 				heartArmed = true;
 				const cap = caption('S0-04.cap.1');
 				const world = { on: () => world0.setHighlight('LAD'), off: () => world0.setHighlight(null) };
@@ -298,7 +347,8 @@ export function createScene0(env) {
 			async skip(ctx) {
 				showMonitor();
 				heartArmed = false;
-				world0.setHighlight('LAD');
+				if (room) U.room.armLad(false);
+				else world0.setHighlight('LAD');
 				await pressThrough(ctx, stage, 'caption', caption('S0-04.fbr.1'));
 			},
 		},
@@ -313,14 +363,20 @@ export function createScene0(env) {
 				showMonitor();
 				U.hearts.setState('healthy', 'a');
 				U.hearts.setState('patient', 'a');
-				const pad = (on) => U.hearts.armPad(on);
+				if (room) {
+					U.room.setExhibit('hearts');
+					U.room.pushStrip();
+				}
+				// The stairs target stays dimmed until P0h is made (U.5).
+				const pad = (stairs) => (on) => U.hearts.armPad(on, { stairs });
+				const padHint = (k) => ({ setHinted: (on) => U.hearts.hint && U.hearts.hint(on ? k : null) });
 				if (!demo) {
 					await exhibitAction(ctx, stage, U.hearts, {
 						page: { kind: 'caption', content: caption('S0-07.cap.1') },
 						match: (e) => e.type === 'press' && e.id === 'UI_Heart_Supply',
-						arm: pad,
+						arm: pad(false),
 						what: 'supply',
-						hint: { line: STRINGS['S0-07.h1.1'] },
+						hint: { line: STRINGS['S0-07.h1.1'], plate: padHint('supply') },
 					});
 					await pressThrough(ctx, stage, 'caption', caption('S0-07.fbr.1', { withNext: true }));
 					// P0h: three sentence answers (.ans.2 the key; .ans.3 the
@@ -337,19 +393,23 @@ export function createScene0(env) {
 				await exhibitAction(ctx, stage, U.hearts, {
 					page: { kind: 'caption', content: caption('S0-07.cap.2') },
 					match: (e) => e.type === 'press' && e.id === 'UI_Heart_Stairs',
-					arm: pad,
+					arm: pad(true),
 					what: 'stairs',
+					hint: { plate: padHint('stairs') },
 				});
 				// Both rates to 100 per minute over about 8 beats (one clock
 				// for the hearts, the monitor and the heartbeat: F-188).
 				ctx.page({ type: 'watch', chars: 0, hints: false });
 				await U.hearts.stairs();
 				await stairsPages(ctx);
+				// Back to rest before the next exhibit (12 beats down, F-188).
+				U.hearts.setState('patient', 'a');
 			},
 			async skip(ctx) {
 				log.predict('P0h', null);
 				U.hearts.setState('patient', 'b');
 				await pressThrough(ctx, stage, 'full', { body: lines('S0-07.pan.2'), buttons: [nextButton()] });
+				U.hearts.setState('patient', 'a');
 			},
 		},
 		{
@@ -361,6 +421,10 @@ export function createScene0(env) {
 			completes: 'select(UI_Next) && magnifier_open(Model_Cutaway_Station_1) && select(UI_Next)',
 			async run(ctx) {
 				U.cutaway.setState('today');
+				if (room) {
+					U.room.setExhibit('cutaway');
+					U.room.pushStrip();
+				}
 				if (!demo) await pressThrough(ctx, stage, 'caption', caption('S0-09.cap.1', { withNext: true }));
 				await exhibitAction(ctx, stage, U.magnifier, {
 					page: { kind: 'caption', content: caption('S0-09.cap.2') },
@@ -370,7 +434,9 @@ export function createScene0(env) {
 					hint: { line: STRINGS['S0-09.h1.1'] },
 				});
 				try {
-					await pressThrough(ctx, stage, 'full', { body: lines('S0-09.fbr.2'), buttons: [nextButton()] });
+					// A caption with "next" (SCRIPT section 34): the lens it
+					// names stays in view above it.
+					await pressThrough(ctx, stage, 'caption', caption('S0-09.fbr.2', { withNext: true }));
 				} finally {
 					// The lens is closed when S0-09 completes (finding S-11).
 					U.magnifier.close();
@@ -380,7 +446,7 @@ export function createScene0(env) {
 				U.cutaway.setState('today');
 				U.magnifier.open('upstream');
 				try {
-					await pressThrough(ctx, stage, 'full', { body: lines('S0-09.fbr.2'), buttons: [nextButton()] });
+					await pressThrough(ctx, stage, 'caption', caption('S0-09.fbr.2', { withNext: true }));
 				} finally {
 					U.magnifier.close();
 				}
@@ -423,8 +489,14 @@ export function createScene0(env) {
 			async run(ctx) {
 				showMonitor();
 				const dial = stage.magDial;
+				// U01: the dial counts up from the model's 40x (mark 2 of the
+				// face); the lens of S0-09 is closed (finding S-11).
+				if (room) {
+					U.magnifier.close();
+					dial.set(FIRST_MARK);
+				}
 				dial.group.visible = true;
-				stage.setStrip(stripAt(0));
+				stage.setStrip(stripAt(FIRST_MARK));
 				const plate = {
 					setHinted: (on) => dial.plate.setState('dial', on ? 3 : 0),
 				};
@@ -434,8 +506,13 @@ export function createScene0(env) {
 					magStep(index, 0.35);
 					stage.emit({ type: 'dial', index, action: true });
 				});
-				showPage(ctx, stage, 'caption', caption('S0-06.cap.1'), { hint: dialHint });
-				for (let mark = 1; mark < MAG_MARKS.length; mark++) {
+				if (room) {
+					// S0-06.cap.6 in place of the retired 100x caption (U.6):
+					// «Өсгөлт {MMAG}×» as its BIG value line, the lumen here.
+					const l = fill('S0-06.cap.6', { MMAG: String(U.cutaway.mag()), LW: String(U.cutaway.lumenCm()) });
+					showPage(ctx, stage, 'caption', { mark: 'none', value: l[0], lines: l.slice(1) }, { hint: dialHint });
+				} else showPage(ctx, stage, 'caption', caption('S0-06.cap.1'), { hint: dialHint });
+				for (let mark = FIRST_MARK + 1; mark < MAG_MARKS.length; mark++) {
 					await ctx.wait((x) => x.type === 'dial' && x.index === mark);
 					if (mark === 3) {
 						// The micrometre page between the third and the fourth
@@ -507,6 +584,9 @@ export function createScene0(env) {
 			stage.monitor.group.visible = false;
 			setHeartbeatRest('scene0-intro', true);
 			setHeart('OFF');
+			// U01: the session starts in the room, no heartbeat yet, the
+			// cutaway's flow sound on (api-audio).
+			if (room) enterAudioRoom({ heart: false, modelFlow: 1 });
 			p0 = null;
 			p0Kind = null;
 			p0h = null;

@@ -544,15 +544,29 @@ export const PREVIEW_PAGES = Object.freeze([
 	['S0-09.cap.1', () => cap('S0-09.cap.1', { next: true })],
 	['S0-09.cap.2', () => cap('S0-09.cap.2')],
 	['S0-09.fbr.1', () => cap('S0-09.fbr.1')],
-	['S0-09.fbr.2', () => full('S0-09.fbr.2')],
-	['S0-06.cap.6', () => cap('S0-06.cap.6', { values: { MMAG: '40', LW: '12' } })],
+	// Wave B2 (SCRIPT section 34): the four fbr rows and S2-11.cap.2 are
+	// captions with "next", so the exhibit they name stays in view.
+	['S0-09.fbr.2', () => cap('S0-09.fbr.2', { next: true })],
+	['S0-06.cap.6', () => {
+		const l = fill('S0-06.cap.6', { MMAG: '40', LW: '12' });
+		return { kind: 'caption', content: { mark: 'none', value: l[0], lines: l.slice(1) } };
+	}],
+	['ROOM.cap.1', () => {
+		const l = fill('ROOM.cap.1', { MMAG: '40' });
+		return { kind: 'caption', content: { mark: 'next', value: l[0], lines: l.slice(1), button: NEXT } };
+	}],
+	['S2-06.cap.2.lens', () => cap('S2-06.cap.2', { next: true })],
+	['S4-06.fig.2/1', () => ({ kind: 'caption', content: { mark: 'next', lines: [lines('S4-06.fig.2')[0]], button: NEXT } })],
+	['S4-06.fig.2/2', () => ({ kind: 'caption', content: { mark: 'next', lines: [lines('S4-06.fig.2')[1]], button: NEXT } })],
+	['S4-06.page2', () => fullLines([...lines('S4-06.pan.1'), STRINGS['S4-06.fbr.2']], [NEXT])],
+	['S4-06.page3', () => fullLines([STRINGS['S4-06.pan.3'], ...lines('S4-06.pan.2')], [NEXT])],
 	['S2-11.cap.2.next', () => cap('S2-11.cap.2', { next: true })],
 	['S3-11.cap.1', () => cap('S3-11.cap.1')],
-	['S3-11.fbr.1', () => full('S3-11.fbr.1')],
+	['S3-11.fbr.1', () => cap('S3-11.fbr.1', { next: true })],
 	['S3-12.cap.1', () => cap('S3-12.cap.1')],
-	['S3-12.fbr.1', () => full('S3-12.fbr.1')],
+	['S3-12.fbr.1', () => cap('S3-12.fbr.1', { next: true })],
 	['S3-12.cap.2', () => cap('S3-12.cap.2')],
-	['S3-12.fbr.2', () => full('S3-12.fbr.2')],
+	['S3-12.fbr.2', () => cap('S3-12.fbr.2', { next: true })],
 	['S3-12.pan.1', () => full('S3-12.pan.1')],
 	['S4-06.cap.2', () => cap('S4-06.cap.2')],
 	['S4-06.cap.3', () => cap('S4-06.cap.3')],

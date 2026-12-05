@@ -65,6 +65,15 @@ function twoFigures(n) {
  */
 export function createScene1(env) {
 	const { stage, world1, log, interactions, route } = env;
+	/** Update 01 (`preview=1&u01=1`): the badge «Алхам 1» (STEP.ttl.1,
+	 *  SCENES U.3) is the title of the first full panel of Scene 1 that
+	 *  the route shows (S1-02.fbr.1; S1-03.fbr.1 on the demo), once. */
+	let badge1 = !!env.u01Plan && !!STRINGS['STEP.ttl.1'];
+	const fbrPage = (id) => {
+		const title = badge1 ? [STRINGS['STEP.ttl.1']] : undefined;
+		badge1 = false;
+		return { title, body: lines(id), buttons: [nextButton()] };
+	};
 	const K = K_DEFAULT;
 
 	// Instruments (built once; shown by the steps).
@@ -318,12 +327,12 @@ export function createScene1(env) {
 					nameLine: STRINGS['S1-02.fbw.1'],
 					feature: STRINGS['S1-02.fbw.1'],
 				});
-				await pressThrough(ctx, stage, 'full', { body: lines('S1-02.fbr.1'), buttons: [nextButton()] });
+				await pressThrough(ctx, stage, 'full', fbrPage('S1-02.fbr.1'));
 			},
 			async skip(ctx) {
 				scanPlate.show(true);
 				scanPlate.setCell('red');
-				await pressThrough(ctx, stage, 'full', { body: lines('S1-02.fbr.1'), buttons: [nextButton()] });
+				await pressThrough(ctx, stage, 'full', fbrPage('S1-02.fbr.1'));
 			},
 		},
 		{
@@ -338,13 +347,13 @@ export function createScene1(env) {
 					nameLine: STRINGS['S1-03.fbw.1'],
 					feature: STRINGS['S1-03.fbw.1'],
 				});
-				await pressThrough(ctx, stage, 'full', { body: lines('S1-03.fbr.1'), buttons: [nextButton()] });
+				await pressThrough(ctx, stage, 'full', fbrPage('S1-03.fbr.1'));
 				if (isDemo(route)) scanPlate.show(false);
 			},
 			async skip(ctx) {
 				scanPlate.show(true);
 				scanPlate.setCell('platelet');
-				await pressThrough(ctx, stage, 'full', { body: lines('S1-03.fbr.1'), buttons: [nextButton()] });
+				await pressThrough(ctx, stage, 'full', fbrPage('S1-03.fbr.1'));
 			},
 		},
 		{
