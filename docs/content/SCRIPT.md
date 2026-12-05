@@ -265,7 +265,7 @@ New keys the shell needs from this section: SH.sys.6, LA.*.
 | MENU.menu.1 | menu | Үргэлжлүүлэх | 12 | Continue where you were (first item) | - | G-147* | PROV |
 | MENU.menu.2 | menu | Үзэгдлийг дахин эхлэх | 21 | Start this scene again (one list item alone: 24, C.2a budget 12) | - | G-163* | PROV |
 | MENU.menu.3 | menu | Үзэгдэл сонгох | 14 | Choose a scene | - | G-163* | PROV |
-| MENU.menu.4 | menu | Загварын өрөө | 13 | Scene 0: The model room. CHANGED 2026-12-05 (Update 01 round 2, U-8; was «Бэлтгэл», Preparation); the same words as ROOM.ttl.1 | - | G-184* | PROV |
+| MENU.menu.4 | menu | Загварын өрөө | 13 | Scene 0: The model room. CHANGED 2026-12-05 (Update 01 round 2, U-8; was «Бэлтгэл», Preparation); the same words as ROOM.ttl.1. RELEASE CONDITION (section 34): the new text is kept; it ships only together with the model room (D-025 item 6: no Update 01 release before the teacher's read, and that release carries the room). Until then the student build that reads it is never released. If a student build WITHOUT the room is ever released (a fix of the live Scenes 0-5), it keeps «Бэлтгэл» (7, the old row text in git) - a menu item must never name a room the student cannot find | - | G-184* | PROV |
 | MENU.menu.5 | menu | Цусны урсгал | 12 | Scene 1: Blood flow. (Second pass: "healthy" removed - we are inside the artery of Bat's grandfather (Dorj's until Update 01), which carries early deposits, F-077; QA finding 8) | - | G-051 | final |
 | MENU.menu.6 | menu | Олон жилийн хуримтлал | 21 | Scene 2: The build-up of many years. The menu may name a term before its first use (ruling R-9): a list row cannot hold the bracket | F-078 | G-067 | final |
 | MENU.menu.7 | menu | Хагарлаас бүлэн хүртэл | 22 | Scene 3: From the rupture to the clot (ruling R-9 as above; no duration) | F-099, F-112(label) | G-074, G-086 | final |
@@ -933,9 +933,9 @@ A wider button (the 14-letter «Барихгүй дарах» of "tap instead of
 characters: it must not stand in the caption's button place (bio T-005 follow-up m-16).
 | Mark | Strings (longest line 2, or the one line) |
 |---|---|
-| `next` | S0-04.fbr.1 (28), S0-04.fbr.2 (26), S0-06.fbr.1 (29), S1-01.cap.3 (29; value caption, when S1-01.cap.4 follows), S1-01.cap.4 (one line 40), S1-07.cap.3 (29), S2-01.fbr.1 (27), S2-01.fbr.2 (25), S2-03.cap.4 (26), S2-04.fbr.1 (21), S2-04.fbr.2 (one line 31), S2-05.cap.3 (one line 42), S2-05.cap.4 (one line 33), S3-03.fbr.1 (18), S3-04.fbr.1 (28), S3-05.cap.2 (16), S3-05.cap.3 (27), S3-05.cap.4 (29), S3-06.cap.3 (25), S3-08.cap.1 (27), S4-03.fbr.1 (one line 38), S4-04.cap.0 (26; value caption), S4-04.cap.3 (23), S4-05.fbr.1 (one line 38), S4-06.cap.1 (one line 32) |
+| `next` | S0-04.fbr.1 (28), S0-04.fbr.2 (26), S0-06.fbr.1 (29), S1-01.cap.3 (29; value caption, when S1-01.cap.4 follows), S1-01.cap.4 (one line 40), S1-07.cap.3 (29), S2-01.fbr.1 (27), S2-01.fbr.2 (25), S2-03.cap.4 (26), S2-04.fbr.1 (21), S2-04.fbr.2 (one line 31), S2-05.cap.3 (one line 42), S2-05.cap.4 (one line 33), S3-03.fbr.1 (18), S3-04.fbr.1 (28), S3-05.cap.2 (16), S3-05.cap.3 (27), S3-05.cap.4 (29), S3-06.cap.3 (25), S3-08.cap.1 (27), S4-03.fbr.1 (one line 38), S4-04.cap.0 (26; value caption), S4-04.cap.3 (23), S4-05.fbr.1 (one line 38), S4-06.cap.1 (one line 32); Update 01 (section 34): S0-07.fbr.1 (20), S0-09.cap.1 (28), S0-09.fbr.2 (27), S2-11.cap.2 (14), S3-11.fbr.1 (26), S3-12.fbr.1 (27), S3-12.fbr.2 (29), S4-06.fbr.2 (one line 25), S5-05.fbr.1 (one line 38), S5-05.fbr.2 (23), S5-05.fbr.3 (one line 40), S5-05.fbr.4 (one line 33), S5-05.fbr.5 (one line 35) |
 | `tap` | S1-07.cap.1 (27), S1-07.cap.2 (25), S4-03.cap.1 (27), S4-04.cap.1 (28), S4-04.cap.2 (one line 41), S4-05.cap.1 (one line 39), S4-05.cap.2 (27); their hint lines S1-07.h1.1 (26), S4-03.h1.1 (28), S4-04.h1.1 (29) |
-| `none` | S0-04.cap.1, S0-06.cap.1 to .cap.5 (value captions .cap.2 to .cap.5), S1-01.cap.1, S1-01.cap.2 (value), S1-02.cap.1, S1-03.cap.1, S1-04.cap.1, S1-05.cap.1, S1-06.cap.1, S1-08.cap.1, S2-01.cap.1, S2-03.cap.1 (value), S2-04.cap.0, .cap.1, .cap.2, .cap.3, S2-05.cap.1, .cap.2, .cap.5, S2-06.cap.1, S2-06.cap.2, S2-09.cap.1, S3-03.cap.1, .cap.2, .cap.3, S3-04.cap.1, .cap.2, .cap.3, S3-05.cap.1, S3-06.cap.1, .cap.2, S4-01.cap.1, S4-06.cap.0 |
+| `none` | S0-04.cap.1, S0-06.cap.1, .cap.4, .cap.5 (value captions .cap.4, .cap.5), S1-01.cap.1, S1-01.cap.2 (value), S1-02.cap.1, S1-03.cap.1, S1-04.cap.1, S1-05.cap.1, S1-06.cap.1, S1-08.cap.1, S2-01.cap.1, S2-03.cap.1 (value), S2-04.cap.0, .cap.1, .cap.2, .cap.3, S2-05.cap.2, S2-06.cap.1, S2-06.cap.2, S2-09.cap.1, S3-03.cap.1, .cap.2, .cap.3, S3-04.cap.1, .cap.2, .cap.3, S3-05.cap.1, S3-06.cap.1, .cap.2, S4-01.cap.1, S4-06.cap.0 |
 | (reserve) | S3-05.cap.0 (shown on no route; 29, fits `next`) |
 S2-06.cap.2 is not named in SCENES' paragraph; marked `none` here (the dial reveal), and its lines (30 / 30) fit `next`
 too. Lines changed for these marks in this pass: S0-06.fbr.1, S1-07.cap.1 to .cap.3, S3-04.fbr.1, S3-06.cap.3,
@@ -1478,7 +1478,7 @@ vetoed - plus 4 rows of this reviewer (NOTE.note.35, STRIP.fld.scale.8, S5-03.bt
 | S0-09.fbr.1 | fbr | Энэ хэмжээнд бодит цус битүү улаан,<br>эс нь харагдахгүй. | 35 / 18 | REWRITTEN (designer: «...бодит цус бараан улаан,»). At this scale real blood is opaque red; its cells cannot be seen. Shown when «Бодит цус» (S1-07.btn.1 reused) is pressed. "Dark red" was false for an artery (F-010: oxygen-rich blood is bright red; "never draw arterial blood dark") - the error was this reviewer's own F-185 wording, now corrected. «битүү» ("solid, not see-through"): teacher question 29 | F-185, F-011, F-010 | G-131 | final |
 | S0-09.cap.2 | cap | Томруулагчийг тэмдэглэсэн газар руу<br>чиглүүлээд дараарай. | 35 / 20 | Aim the magnifier at the marked spot and press. | - | G-175* | PROV |
 | S0-09.h1.1 | h1 | Загварын дугуй тэмдэг рүү чиглүүлээрэй. | 39 | Aim at the round mark on the model. | - | G-133 | final |
-| S0-09.fbr.2 | fbr | Томруулагч энэ газрыг эсийн хэмжээнд<br>харуулж байна. Одоо тийшээ орно. | 36 / 32 | The magnifier shows this spot at the size of cells. Now we go there. The lens carries its OWN strip values (its computed magnification, about 3,000×, F-185 (g); never "20 000×") | F-185, F-143 | G-175* | PROV |
+| S0-09.fbr.2 | fbr | Томруулагч энэ газрыг эсийн хэмжээнд<br>харуулна. Одоо тийшээ орно. | 36 / 27 | `btn: next` (shown as a caption, section 34: line 2 was «харуулж байна. Одоо тийшээ орно.» 32, measured 612.7 mm over the 585.3 beside the button; «харуулна», the plain present, says the same). The magnifier shows this spot at the size of cells. Now we go there. The lens carries its OWN strip values (its computed magnification, about 3,000×, F-185 (g); never "20 000×") | F-185, F-143 | G-175* | PROV |
 
 ### 32.3 Scene 2 at the model (S2-11)
 
@@ -1495,11 +1495,11 @@ vetoed - plus 4 rows of this reviewer (NOTE.note.35, STRIP.fld.scale.8, S5-03.bt
 | Id | Kind | Mongolian | Len | English gloss | F | G | St |
 |---|---|---|---|---|---|---|---|
 | S3-11.cap.1 | cap | Загварт: бөглөрлийн дараах зүрх.<br>Өвөөгийн зүрхийг сонгоорой. | 32 / 27 | In the model: the heart after the blockage. Select grandfather's heart. (After ROOM.cap.1 with the HEARTS' magnification; «Өвөөгийн»: Bat named earlier in Scene 3 on every route that reaches S3-11) | F-189 | G-180, G-062, G-178 | final |
-| S3-11.fbr.1 | fbr | Бөглөрлийн цаадах булчин бараг агшихгүй.<br>Нэг цохилтод эрүүл зүрхнээс бага шахна. | 40 / 39 | REWRITTEN line 2 (designer: «Зүрх нэг цохилтод бага цус шахаж байна.»). The muscle beyond the blockage barely contracts. Per beat it pushes less than the healthy heart. «бага цус» alone reads "little blood"; F-189's model is about two thirds; "less than the healthy heart" is the comparison the gauges show. The gauge's own words «Нэг цохилтод шахах цус» name the blood | F-189, F-188, F-184 | G-181, G-172* | PROV |
+| S3-11.fbr.1 | fbr | Бөглөрлийн цаадах булчин бараг агшихгүй.<br>Эрүүл зүрхнээс бага шахна. | 40 / 26 | `btn: next` (shown as a caption beside the hearts, section 34: line 2 was «Нэг цохилтод эрүүл зүрхнээс бага шахна.» 39, measured 723.8 mm over 585.3). "Per beat" now stands only on the gauge beside each heart («Нэг цохилтод шахах цус», G-172), which the student reads with this line; the comparison with the healthy heart, the point of the round-2 rewrite, is kept. Shorter line 2: the muscle beyond the blockage barely contracts; it pushes less than the healthy heart. Earlier history: REWRITTEN line 2 (designer: «Зүрх нэг цохилтод бага цус шахаж байна.»). The muscle beyond the blockage barely contracts. Per beat it pushes less than the healthy heart. «бага цус» alone reads "little blood"; F-189's model is about two thirds; "less than the healthy heart" is the comparison the gauges show. The gauge's own words «Нэг цохилтод шахах цус» name the blood | F-189, F-188, F-184 | G-181, G-172* | PROV |
 | S3-12.cap.1 | cap | Цагийн тохируулгыг дарж, бүлэн жижиг<br>байх үеийг үзээрэй. | 36 / 19 | Press the time dial and see the time when the clot was still small (a partial clot with blood flowing past). BIG line 1 before it: STEP.ttl.4 | F-190 | G-139, G-086 | final |
-| S3-12.fbr.1 | fbr | Жижиг хэлтэрхий (эмбол) урсгалаар явж,<br>булчин доторх нарийн судсыг бөглөж болно. | 38 / 41 | NEW TERM «эмбол» (G-084, first use; the bracket form as «(тромб)»). A small fragment (embolus) can travel with the flow and block very small vessels inside the muscle | F-190 | G-084, G-170* | PROV |
+| S3-12.fbr.1 | fbr | Хэлтэрхий (эмбол) урсгалаар булчинд орж,<br>нарийн судсыг бөглөж болно. | 40 / 27 | NEW TERM «эмбол» (G-084, first use; the bracket form as «(тромб)»). `btn: next` (shown as a caption, section 34: was «Жижиг хэлтэрхий (эмбол) урсгалаар явж, / булчин доторх нарийн судсыг бөглөж болно.» 38 / 41, line 2 measured 777 mm over 585.3). A fragment (embolus) can go with the flow into the muscle and block very small vessels. «Жижиг» dropped (the step shows a small clot and its fragment; size is not the claim); "with the flow", "into the muscle", "very small vessels" and "can" kept. NOTE.note.34 «Булчин доторх нарийн судсыг томруулав.» stands on the strip at the same time | F-190 | G-084, G-170* | PROV |
 | S3-12.cap.2 | cap | Дахин дараарай: өөр нэг жижиг хагарал. | 38 | Press again: another small crack (one whose clot does not block). | F-191 | G-074 | final |
-| S3-12.fbr.2 | fbr | Жижиг хагарал эдгэрч болно. Бүлэн нь<br>хучигдаж, хуримтлал нэг алхам зузаарна. | 36 / 39 | A small crack can heal. The clot is covered over and the deposit grows a step thicker. (teacher question 30: «алхам» against the badges) | F-191, F-088 | G-171*, G-067 | PROV |
+| S3-12.fbr.2 | fbr | Ийм хагарал эдгэрч болно. Бүлэн хучигдаж,<br>хуримтлал нэг алхам зузаарна. | 41 / 29 | `btn: next` (shown as a caption, section 34: was «Жижиг хагарал эдгэрч болно. Бүлэн нь / хучигдаж, хуримтлал нэг алхам зузаарна.» 36 / 39, line 2 measured 730.7 mm over 585.3). «Ийм» ("such a") points back to S3-12.cap.2's «өөр нэг жижиг хагарал», so it is still the SMALL crack that can heal, never any crack; «нь» dropped (same meaning). Line 2 at 29: about 545 mm by the row's own measured width per letter; the audit decides; if it fails, return the row to this reviewer (dropping «нэг» is not approved: "one step" ties to the step badges). Was: A small crack can heal. The clot is covered over and the deposit grows a step thicker. (teacher question 30: «алхам» against the badges) | F-191, F-088 | G-171*, G-067 | PROV |
 | S3-12.pan.1 | pan | Хуримтлал ингэж алхам алхмаар томорч<br>болно. Хүн үүнийг мэдрэхгүй байж болно. | 36 / 39 | A deposit can grow like this, step by step. A person may not feel it. (never "it healed, so it is safe") | F-088, F-191 | G-067 | final |
 
 ### 32.5 Calm pause 2, Scene 4, Scene 5
@@ -1590,4 +1590,30 @@ edge: S4-06.fig.2 line 2 (40, at the plan of 40; fit 43). `src/lesson/strings.js
 Questions for the biology teacher (in addition to section 20): are the three switch lines natural for a 15-year-old, and
 does «Бат хэзээ ч тамхи татаж эхлэхгүй» read as a choice, not as a lecture? Is «Амьд үлдсэн хэсэг сэргэхэд хугацаа орно»
 clear? Physician: S4-06.fig.2 (stunned muscle in plain words, F-195) and NOTE.note.36.
+
+## 34. Eleventh pass, 2026-12-05: Update 01 B1 part 1 follow-up - section 18 marks, four caption lines, the menu name
+
+Input: the lesson-designer's B1 part 1 (commit 66d9391; findings: the strings tool fails on four retired ids in the
+section 18 table, new captions with a "next" lack marks, four feedback rows overflow as captions, MENU.menu.4 in the
+student build). Note in `docs/reviews/bio-2026-12-05-U01-round4.md` (follow-up). Lengths counted by hand, letter by
+letter; widths estimated from each row's own measured mm per letter; `audit:text-fits` is binding.
+
+| Row | What was done |
+|---|---|
+| Section 18 `none` | Retired ids removed: S0-06.cap.2, S0-06.cap.3 (the range «.cap.1 to .cap.5» is now «.cap.1, .cap.4, .cap.5»), S2-05.cap.1, S2-05.cap.5 |
+| Section 18 `next` | Added: S0-07.fbr.1, S0-09.cap.1, S0-09.fbr.2, S2-11.cap.2, S3-11.fbr.1, S3-12.fbr.1, S3-12.fbr.2, S4-06.fbr.2, S5-05.fbr.1 to .fbr.5 (each the way the build shows it, with the "next" button) |
+| S0-09.fbr.2 | Line 2 «харуулж байна.» -> «харуулна.»: 36 / 27 (was 36 / 32, 612.7 mm). Same meaning |
+| S3-11.fbr.1 | Line 2 «Нэг цохилтод эрүүл зүрхнээс бага шахна.» -> «Эрүүл зүрхнээс бага шахна.»: 40 / 26 (was 39, 723.8 mm). "Per beat" is carried by the gauge «Нэг цохилтод шахах цус» beside each heart; the comparison with the healthy heart stays |
+| S3-12.fbr.1 | «Хэлтэрхий (эмбол) урсгалаар булчинд орж, / нарийн судсыг бөглөж болно.» 40 / 27 (was 38 / 41, 777 mm). NEW TERM «эмбол» kept; flow, muscle, very small vessels and "can" kept; «Жижиг» dropped |
+| S3-12.fbr.2 | «Ийм хагарал эдгэрч болно. Бүлэн хучигдаж, / хуримтлал нэг алхам зузаарна.» 41 / 29 (was 36 / 39, 730.7 mm). «Ийм» keeps it the small crack of S3-12.cap.2 |
+| MENU.menu.4 | Text kept «Загварын өрөө»; release condition added to the gloss (ships only with the room, D-025 item 6; a build without the room keeps «Бэлтгэл») |
+
+No row added or retired: 516 live rows + 22 retired rows; OVER 0. Science unchanged in all four rewrites (FACTS rows
+F-185, F-189, F-190, F-191 unaffected). The three rewritten Scene 3 lines are already on the physician's list (section 32)
+and, like every Update 01 row, need the biology teacher's read. Lines at the edge: S3-12.fbr.2 line 2 (29), S3-12.fbr.1
+and S0-09.fbr.2 line 2 (27); S3-12.fbr.1 line 2 leaves the section 32 edge list. `src/lesson/strings.js` must be
+regenerated with `node tools/strings-from-script.mjs` (the file hash changes with any SCRIPT edit; not run by this agent).
+Owed, not changed here (they would change the generated META): S0-06.cap.5's gloss says `btn: next` but the table marks it
+`none` (the table wins in the tool; its line 2 is 32, over 29 beside a button); S0-06.cap.6 (a value caption) is in neither
+the table nor the "Value captions" paragraph, which still names the retired S0-06.cap.2 and .cap.3 (the tool skips them).
 
