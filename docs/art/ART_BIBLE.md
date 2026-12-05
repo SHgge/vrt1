@@ -10,7 +10,10 @@ point is closed or moved to J.2; pixel sizes use the MEASURED eye buffer (about 
 Update 01 (2026-12-05, T-007, D-018 / D-019): part K adds the model room, the cutaway LAD model, the two hearts and the
 magnifier lens, and lists in K.0 which earlier rules it supersedes or amends (D.12 Scene 0 heart, F Scene 0, G, I).
 Part K revision 2 was read by biomedical-content-expert (`docs/reviews/bio-2026-12-05-U01-round2.md`, rulings C-1..C-3,
-A-1..A-10; D-025); revision 3 applies those rulings (tag (R3)). Not reviewed for cost since revision 2.
+A-1..A-10; D-025); revision 3 applies those rulings (tag (R3)). Not reviewed for cost since revision 2. Revision 4 (tag (R4), T-007 Wave C fix round, 2026-12-05): the lens
+content as built (K.4.6: back patches, the cap in section, scale bar, cell zones; bio visual B3, QA M-7), Scene 4's tools at
+40x (K.2.8), the build kit's bins and pieces and the build plan on the model (K.2.5 state 15, K.2.11; bio B4), the heart
+spots never with NOTE.note.34 (K.3.3, K.3.5, K.3.6, X-32; bio m-6). Not yet re-reviewed.
 
 Reviews applied: `docs/reviews/bio-2026-12-03-ART_BIBLE-S1.md` (findings SH-01 to SH-05, AB-01 to AB-23, its answers 5.1 to
 5.4) and `docs/reviews/render-2026-12-03-ART_BIBLE.md` (findings 1 to 17), with `docs/agent/PERF_BUDGET.md` (binding),
@@ -2297,7 +2300,7 @@ New exaggeration rows (they join the register of B.5; wording and numbers come f
 | X-29 | Cutaway layers tinted; the lining drawn as a visible line although far thinner | `cutaway`, `clarity-tint` | "Cut open; layers coloured; the lining is much thinner than drawn" (X-09 extended) | one callout on the cutaway | F-032, F-033, F-144 |
 | X-30 | Supply overlay on the hearts | `diagram` | the D.12 legend (patterns); "a drawing of the blood supply" | caption legend while the overlay is on | F-184, F-187 |
 | X-31 | Hearts beat with a simplified motion; the patient's bar and weights are authored; the scar on a "months later" state | `model-animation`, `time-scale` | "Model: how much less differs from person to person"; "Months later" on state (d) | strip / gauge note; scar state | F-189, F-192, [Simp-42], [Simp-43] |
-| X-32 | Very small vessels in the heart muscle (lens or inset), and the fragment spots of the supply overlay on the patient heart, drawn larger (R3) | `enlarged`, `diagram` | "Very small vessels in the heart muscle - drawn larger" | NOTE.note.34 while shown | F-190, [Simp-45] |
+| X-32 | Very small vessels in the heart muscle (lens or inset), drawn larger (R3). (R4, bio m-6) NOT the fragment spots on the patient heart: they are an X-30 diagram mark read through ROOM.call.2 | `enlarged`, `diagram` | "Very small vessels in the heart muscle - drawn larger" | NOTE.note.34 while shown | F-190, [Simp-45] |
 | X-33 (reserved) | Stent struts widened to the drawing minimum | `enlarged` | "Stent wires drawn a little thicker" | strip note, Scene 4 on the cutaway | F-124; only if K.2.8 needs the fallback |
 
 ### K.1 The model room (U-8, D-019, D-020)
@@ -2617,7 +2620,7 @@ layer, under the lining, with the wall first bulging OUTWARD `[F-085]`.
 | 12 Healed crack (S3-12 mark 2) | at ANOTHER, small crack a small clot that does not block is covered by a new ivory layer; a faint boundary line (a "step") in the cap region; the deposit a step thicker, the channel a step narrower (cut face AND ring) (F-191) | smooth again | flows through the narrower channel | the OTHER outcome of a small crack, before or instead of the blocking clot; never after state 10, never a travelled fragment that settles |
 | 13 Wire, balloon, stent (Scene 4) | K.2.8 | struts embedded in the surface | stopped, then returning | plaque and clot never vanish `[F-123]` |
 | 14 Restored | channel open, struts in the surface, the deposit and the clot pressed into the wall, still there | as 13 | flowing again | "pressed flat, still there" `[F-123]`; S4-07 "look" |
-| 15 Build frame (S5-05) | healthy bare wall (the "red yarn" already in place); each placed piece fades in at its place | - | - | the kit look on the model is lesson-designer's with art |
+| 15 Build frame (S5-05) | healthy bare wall (the "red yarn" already in place); (R4, bio B4) each placement PLAYS the model's own states, never a free piece in the channel: cholesterol -> mark25 (streak inside the wall); white cells -> mark45 then today (core, then the cap over it); platelets -> crack then paleClot (attached at the crack); fibrin -> the first half of redClot (the mesh over the clot); red cells -> redClot. Each run <= 3 s, then still (`BUILD_PLAN`, `src/bio/build-kit-art.js`) | - | - | the piece (a flat cluster lying along the surface in the wall band under its spot, in front of the cut face) shrinks into the wall over the first 70 % of the run and is gone; its bin's tray is then empty. K.2.11 |
 | 16 Bat's two paths to 65 (S5-03, run «65 нас хүртэл гүйлгэх») (R3) | unchanged path: a TYPICAL deposit for 65 (F-077), never the grandfather's tight narrowing; another path: a smaller, slower-growing deposit, the cap drawn as in the default path (no "thicker cap": no row, bio S-5); both labelled as an illustration ("the direction is real, the size is an illustration") | - | - | Bat never shown as a smoker (bio 1.2, finding S-3); the lesson-designer owns whether this runs on the model or as a figure |
 
 All states are ONE mesh whose section radii are computed in the vertex shader from state uniforms (render 2, condition C1:
@@ -2699,6 +2702,16 @@ Look rules:
   plaque and clot pressed outward). Model cells stop at the block and return after the stent; no cell passes through a
   tool (lanes are clipped by the balloon and the wire radius, sim).
 - Cost (render 7, M-stent): tools as built about 9 k triangles per eye, 3 draws; the cutaway carries the rest.
+- AS BUILT (R4, `src/bio/cutaway-tools.js`): `Device_Wire40` and `Device_Balloon40` (also the stent's delivery balloon) in
+  `Model_Tools` under `Model_Root`, scaled 0.4 so the 100x tool program's lengths land at 40x (wire 14.4 mm, balloon 12 cm
+  full, F-125 / F-123). ZERO new programs: a CLONE of a live TOOL_PLAIN material of treatment.js (`world4.tw.wire.material`;
+  same sources and defines, the fade arrays stay shared), lit by the room's daylight (ROOM_SHARED by reference). The
+  wire follows the model's lumen centre (blocked -> stented, blended by the model's own `stentOpen`), smoothed (a wire is
+  stiff), entering through the upstream cut end with its soft coiled tip ending 6 cm before the far end; the first balloon
+  over the 10 mm plaque, the stent balloon over the stent length with its cones inside the model. Wire 1,280 + balloon 2,400
+  triangles, at most 2 draws. With `driveModel` the tools open the cutaway as the balloon and the stent open (`stentOpen`
+  up to 0.85, kept at 70 % of it after a full inflation, then to 1 with the struts). The stent itself stays the
+  cutaway's painted struts (no strut mesh at 40x).
 
 #### K.2.9 Cost (render 4, 7; per eye)
 
@@ -2729,6 +2742,17 @@ instead of the cells. Fragments: at most 40 CPU-moved instances on `Bio_Cell_pla
 - [ ] A fragment leaves a FULL blockage, or enters, lodges in or blocks a visible branch on the model; the fragment does
   not leave through the far end; the healed crack follows the full blockage (R3).
 - [ ] Plaque or clot vanishes after balloon or stent `[F-123]`; the stent floats in front of the cut face.
+
+#### K.2.11 The build kit's bins and pieces (S5-05; R4, bio B4; as built)
+
+Six specimen trays in the bins' places of src/core (two racks of three, the hearts' places, D 1.80): a graphite board
+0.236 x 0.092 m facing E with a Satin Steel lip and a steel spine down to the next board, its contents mounted on it at
+the MODEL's cell scale (N of the cutaway, so a red cell is 13.4 mm, as on the model): red cells (42 biconcave discs, a
+short stack), platelets (110 pale lens-shaped fragments), white cells (6, one monocyte larger, ruffled), cholesterol
+(30 pale-yellow fat droplets and 6 flat notched cholesterol plates, F-081), fibrin (22 thin branching pale strands,
+drawn thicker than true: 'enlarged'), the wall (a slab with the cut face's layers). No word on a bin (the hover line
+names it, S5-05.name.N). Programs: the room's std + map key (one 256 x 256 kit atlas, 0.33 MiB) and the scan plates'
+static cell keys: 0 new. Draws: trays 1 + one per non-empty bin (at most 7); a piece 1 while it shows.
 
 ### K.3 The two hearts (U-4)
 
@@ -2793,7 +2817,7 @@ Seen from the front (anterior view, turned about 15-20 degrees to show the left 
 | Great vessels (outer wall) | Great Vessel `#D6B8A4` | satin | REAL-WEAK (no row; pale and neutral) |
 | Vessel caps | Model Cap `#BFB8AC` | matte, flat | MATERIAL |
 | Scar (state d, "Months later") (R3) | Scar Pale `#CFC6B8` | fine fibrous streaks under the SAME wet sheen as the muscle (the scar lies under the same glossy outer layer, bio A-8; "matte, NO sheen" withdrawn); very slightly sunken (the wall there is two thirds to three quarters of its neighbour, K.3.7), never a hole, never a bulge; on the SURFACE only a pale patch near the apex (where the scar reaches the outer side, bio A-7), border irregular; the thin fat near the apex is kept off the patch so scar and fat never touch (place cue, K.6) | REAL `[F-192]` (grey-white; colour on a pointer page, physician to confirm) |
-| Fragment spots (S3-12) (R3) | NO tissue colour: the supply-overlay code of K.3.6 | a few (2-4) small spots inside the territory, each a dashed outline round single hatching on the Muscle Dusk base; the muscle colour itself does not change (a visible change takes hours; small muscle deaths lie inside the wall) | DIAGRAM (X-30), drawn larger (X-32) `[F-190 round 2; bio S-1]` |
+| Fragment spots (S3-12) (R3) | NO tissue colour: the supply-overlay code of K.3.6 | a few (2-4) small spots inside the territory, each a dashed outline round single hatching on the Muscle Dusk base; the muscle colour itself does not change (a visible change takes hours; small muscle deaths lie inside the wall) | DIAGRAM (X-30), read through ROOM.call.2; never NOTE.note.34 (R4, bio m-6) `[F-190 round 2; bio S-1]` |
 | Stand | Stand Graphite, Satin Steel rod | room material | MATERIAL |
 
 Occlusion: a soft cavity term baked per vertex at build time (grooves, under the auricles, round the vessel roots) so the
@@ -2864,8 +2888,11 @@ below) colours the wet sheen. No rim light, no emissive term, nothing glows. The
       Scar Pale material with the heart's sheen kept, a slight inward offset where it shows on the surface (the wall two
       thirds to three quarters of its neighbour; never a hole, never a bulge); it moves only passively with the beat.
   S3-12 (R3, F-190 round 2, bio S-1): 2-4 fragment SPOTS appear on the patient heart in the supply-overlay code (K.3.6:
-  a dashed outline round single hatching, positions seeded inside R > 0.5), still, with X-32 / NOTE.note.34. The muscle
-  colour does NOT change (small muscle deaths lie inside the wall; a visible change takes hours).
+  a dashed outline round single hatching, positions seeded inside R > 0.5), still, read through the overlay's own drawn
+  legend (ROOM.call.2) as a DIAGRAM mark (X-30). (R4, bio visual review m-6, SCENES U.4) The spots NEVER carry
+  NOTE.note.34: that note belongs only to a drawn picture of the very small vessels (the lens or an inset, X-32), which
+  is not built (K.4.6). The muscle colour does NOT change (small muscle deaths lie inside the wall; a visible change
+  takes hours).
 - Calm view: both hearts stop at the end of relaxation (RC-12); the calm glass covers them, so the frozen pose is never seen.
 
 #### K.3.6 Supply overlay (colour-blind safe) (R3)
@@ -2887,8 +2914,9 @@ STIPPLE. Each state is carried by PATTERN and LIGHTNESS, never by hue alone:
   small spots, each a dashed outline round single hatching on the Muscle Dusk base, seeded inside R > 0.5. The muscle
   colour under and around them does not change (a visible change of the muscle takes hours). To carry the legible hatch
   (lines 0.3 degree wide, 0.9 degree apart) each spot must hold at least one hatch line inside its outline: about 4-5 cm
-  across on the 3x model (1.3-1.6 degrees at 1.80 m), far larger than a real microinfarct - "drawn larger" (X-32,
-  NOTE.note.34). Drawn by the same `dot( region, uSupply )` path with a spot mask computed from 4 seeded centres in a
+  across on the 3x model (1.3-1.6 degrees at 1.80 m), far larger than a real microinfarct; they are a diagram mark (X-30)
+  read through the legend ROOM.call.2, never labelled with NOTE.note.34 (R4, bio m-6; SCENES U.4 supersedes the earlier
+  "X-32 / NOTE.note.34" here). Drawn by the same `dot( region, uSupply )` path with a spot mask computed from 4 seeded centres in a
   uniform array (no texture, no loop over lights; a fixed 4-iteration loop at most).
 
 #### K.3.7 The cut heart (S4-10 EXTRA; replaced in place, xr 4.2) (R3)
@@ -3009,9 +3037,9 @@ in the two normal eye passes, behind the lens plane, inside an opaque housing th
   the per-instance colour written once at lane build time (no per-frame work; if the cell keys cannot carry a per-instance
   tint, the deepest lane is simply left out); (3) the back patch (wall, plaque lining or clot) at the bottom of the housing,
   slightly darker than in the scenes. The result reads as "looking into blood", with the near cells crisp.
-- Content per station (render 2 back patches): healthy spot `Bio_Wall` patch; plaque spots `Bio_Tissue_section_wallWindow`
-  (the cap station shows the cap at cell scale beside a row of red cells, S2-11); clot spots `Bio_Tissue_fibrin_scan` +
-  `Bio_Cell_platelet_active`; the "just after" station shows the slow back-eddy (a few cells turning back near the wall,
+- Content per station: AS BUILT (R4) see K.4.6 (one painted back patch per station and state on the housing's program;
+  the cap station from age 45 a SECTION). Was (render 2 plan): healthy spot `Bio_Wall` patch; plaque spots
+  `Bio_Tissue_section_wallWindow`; clot spots `Bio_Tissue_fibrin_scan` + `Bio_Cell_platelet_active`. The "just after" station shows the slow back-eddy (a few cells turning back near the wall,
   "turns back", never a whirlpool; F-186) - the ONLY place it is shown until DC-UI-29 (D-020 (2)). Miniature flow at most
   18 k triangles per eye (render 4), lanes windowed to the housing, no instance outside it.
 - Magnification of the content (computed, X-27; K.4.4): one value for every station, so the strip does not change between
@@ -3064,6 +3092,47 @@ which 3,000x does.
   of its own (R3).
 - [ ] A back-eddy appears on the model instead of only in the lens before DC-UI-29.
 - [ ] It glows, flares, or shows a state that disagrees with the model at that station.
+- [ ] (R4) At the cap station the cap is seen en face, or cells stand in front of the cap or the core, or a cell-free gap
+  lies between the red row and the lining; the section is tinted more than 10 % towards Blood Haze; the scale bar is not
+  10 um at the shown magnification.
+
+#### K.4.6 The lens content as built (R4; bio visual review B3, QA M-7, F-185 round 5 (h), (i))
+
+One `Lens_BackPatch` (1 draw) on the housing's program (MeshBasicMaterial + map, BackSide: the `Bio_ShellBackdrop` key; its
+triangles wound away from E), with ONE atlas painted at load (`src/bio/lens-patches.js`, 1024 x 512, 8 tiles of 256 px,
+2.67 MiB). Each tile is 0.27 m of picture at the lens's 3,000x (1 px = 0.35 um true). `lensPatchFor(station, params)`
+picks the tile from the station and the model state; the lesson calls `barrel.setContent(station, cutaway.params)` on
+every open and state change.
+
+| Station / state | Picture | How it is drawn (true sizes at 3,000x) |
+|---|---|---|
+| upstream, downstream (every age) | `paving`: healthy lining EN FACE, cells aligned with the flow | endothelial cells 12 x 40 um (34 x 114 px), brick-offset rows, raised oval nuclei 12 x 5 um, junctions in Wall Shade; mixed 40 % to Blood Haze (seen through the barrel's blood, K.4.2 item 2) |
+| throat (45+) | `throat`: the lining over the deposit, high shear | cells longer and narrower (10 x 44 um), all aligned; a faint Lipid Yellow seen through the lining `[F-094]` |
+| after (55+, not stented) | `after`: disturbed flow just after the narrowing | round, unaligned cobblestone cells (15 x 19 um), faint yellow; the "turns back" cells are the sim's (D-020 (2)) |
+| throat 30-44, after 30-54 (or stented) | `streak`: the early deposit under the lining | paving a little less ordered with yellow gatherings under it `[F-077, F-094]` |
+| clot (pale, red or blocked states) | `clot`: the clot's surface 0.8 mm downstream of the crack | packed platelet domes (3.6 um = 11 px) in Thrombus Pale, caught red cells (7.8 um = 22 px, dark red, some pressed into polygons, the thin centre lighter), a fine pale fibrin network over all; 30 % to Blood Haze |
+| cap, age 60+ (today, healed) | `sectionThin`: the cap IN SECTION (bio B3) | lumen side UP, as on the cut face: the lining a fine bright line at the face's cut edge with flat nuclei in it; the cap 58 um = 0.174 m = 64 % of the opening (inside bio's 55-62 um / 165-185 mm), wavy collagen lamellae PARALLEL to the surface, a few spindle smooth-muscle nuclei (12-20 x 2 um), two bubbly foam cells at its base; below it the Core Paste edge with glassy cholesterol needles. At most 5 % depth tint (bio: <= 10 %) |
+| cap, age below 60 | `sectionThick`: the cap (45-55) or the thickened inner layer (15-35) thicker than the window | the same section with no core in view (the cap at 45-55 is 72-87 um at this shoulder). The cap station is ALWAYS a section (the sim's `LENS_CONTENT.cap`), so its cells always keep the section zone |
+
+The section face stands near the FRONT of the barrel (`LENS_SECTION.faceZ` -0.01 m, 1.41 m from E): it is cut flat at
+the lining (`capTop` +0.07 m in the lens frame), so the lumen part of the window shows only the housing and the cells.
+ONE number set for the picture and the cells: `LENS_SECTION` (cap 58 um computed from the model's own shoulder cap,
+`CAP_SHOULDER` in model-material.js: 4 mm of model x 0.58 = 2.32 mm = 58 um, which the model now draws over 3.5 cm each
+side of the crack, so the cap station's x lies in it), and `lensCellZone(kind)` for src/sim:
+
+| Mode | Where the sim's lens cells may be (their WHOLE extent, lens frame) |
+|---|---|
+| face | the disc of radius `LENS.content.radius` between the wall `zMin` = -0.108 and `zMax` = -0.006 |
+| section | `y >= capTop` (+0.07) only: no cell in front of the cap or the core; `z` -0.04 .. -0.012 (the section slab; depth redden <= 10 %); the FIRST red row lies ON the lining (centre `redRowY(halfExtentY)`, no gap, no cell-free band `[F-053, F-055]`), more cells above it; a platelet or two allowed |
+
+Scale bar (F-185 round 5 (h)): exactly 10 um at the lens's magnification = 30 mm (1.23 degrees at 1.40 m), Satin Steel
+bar 4 mm with end ticks 11 mm (every stroke >= UI-80's 0.15 degree), merged into `Lens_Rim` (0 extra draws; anchor
+`Lens_ScaleBar` at its centre, `userData.lengthM`), on a graphite foot plate under the rim (merged into `Lens_Barrel`). Its value is the strip's (SCRIPT STRIP.fld.scale.9 with
+the lesson's «10 мкм»); no word on the lens. The magnification is ONE value with the sim: drawn red cell 23.4 mm ->
+3,000x (`LENS.magnification`; was 2,900 from 23 mm).
+
+Lens totals (open): 4 draws (+1 tick; was 3 + the empty anchors), about 3.4 k triangles (patch 2,304), programs 0 new
+(plain std; Bio_ShellBackdrop key).
 
 ### K.5 Program plan (D-021: `programs_total` 40; render plan: 39 of 40) (R2)
 
@@ -3184,7 +3253,8 @@ is a code reference, read only. The teacher's slides are not a reference of this
    the mound texture's contrast at 0 rather than a sub-pixel texture scale (K.2.6).
 3. (xr-interaction-engineer) The right-wall section at the poster: perpendicular to the line from E, or the poster
    foreshortened (K.1.7).
-4. (biomedical-content-expert, R3) The S3-12 fragment spots must be about 4-5 cm across on the 3x model (13-17 mm true) to
+4. CLOSED (bio round 4 item 4 / Simplification 48: 3 spots of 2.2 cm on hatch lines, built; bio visual m-6: the spots are
+   an X-30 diagram mark read through ROOM.call.2 and never carry NOTE.note.34). Was: (biomedical-content-expert, R3) The S3-12 fragment spots must be about 4-5 cm across on the 3x model (13-17 mm true) to
    hold one legible hatch line inside the dashed outline (K.3.6): accept that size under X-32 / NOTE.note.34 "drawn
    larger", or prefer smaller spots that carry the dashed outline and a solid Muscle Dusk fill only (no hatch inside),
    which would bend the D.12 rule that every overlay state is carried by pattern.

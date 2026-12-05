@@ -25,19 +25,38 @@
  *   cut=      healthy | patient   that heart in its cross-cut form
  *   phase=    0..1 ventricular squeeze held still (default 0: rest pose)
  *   beat=1    beat at 70 per minute (bpm= to change)
- *   lens=     0..4 open the lens over that station
+ *   lens=     0..4 or a station key (upstream, cap, throat, clot, after,
+ *             downstream): open the lens over that station; its picture
+ *             follows the state (lensPatchFor); static stand-in lens cells
+ *             inside the published cell zone (lensCellZone; the moving
+ *             cells are src/sim's); lenscells=0 none; patch= forces a kind
+ *   kit=1     the build kit: six bins at src/core's places (the hearts
+ *             hidden, as on the bench); step=0..4 with pt=0..1 freezes the
+ *             placement of that step at that run fraction (the piece and
+ *             the model's state; earlier steps done)
+ *   progcheck=1  also draws the lesson's resident twins (scan plates, the
+ *             100x wire) so `programs.list` shows the borrowed programs
+ *             shared (no extra names)
+ *   tools=    blocked | wire | balloon | stent | restored: Scene 4's 40x
+ *             tools on the cutaway (state set to match); infl=0..1 the
+ *             balloon / stent opening (driven model), wire=0..1 the wire
  * `report()` gives names, per-part triangles and draws, the counted
  * draws / triangles of the last frame and the programs of the renderer.
  */
 import * as THREE from 'three';
 
 import { BIO_SHARED, applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
+import { BUILD_PLAN, KIT_PIECES, createBuildKitArt } from '../bio/build-kit-art.js';
 import { CUTAWAY, CUTAWAY_CELLS, CUTAWAY_LAYOUT, STATES, createCutawayCellMaterials, createCutawayModel } from '../bio/cutaway.js';
 import { HEART_LAYOUT, HEART_PHASE, HEART_STATES, createHeartModels, heartBeatAmounts } from '../bio/heart-model.js';
-import { LENS, createBarrelLens } from '../bio/lens.js';
-import { createCellMesh } from '../bio/cells.js';
+import { KIT, roomPoint } from '../core/room-layout.js';
+import { LENS, LENS_SECTION, createBarrelLens, createLensCellMaterials } from '../bio/lens.js';
+import { createCellMesh, createScanPlateMeshes } from '../bio/cells.js';
+import { DEFAULT_BINS } from '../core/build-kit.js';
+import { createCutawayTools } from '../bio/cutaway-tools.js';
 import { createLeukoRuffleTexture } from '../bio/small-cells.js';
 import { createModelRoom } from '../bio/room.js';
+import { createTreatmentWorld } from '../bio/treatment.js';
 import { seededRandom } from '../bio/noise.js';
 
 const DEG = Math.PI / 180;
@@ -87,6 +106,78 @@ function standInCells(cutaway, ruffle) {
 	const g = new THREE.Group();
 	g.name = 'Dev_ModelCells';
 	g.add(rbc, plt, wbc);
+	return g;
+}
+
+const STATION_KEYS = ['upstream', 'cap', 'throat', 'clot', 'after', 'downstream'];
+
+/** STATIC stand-in lens cells inside the art's published cell zone (the
+ *  sim owns the moving ones): section = one row of red cells lying ON the
+ *  lining, a few more above, a platelet; face = cells through the barrel. */
+function standInLensCells(zone, ruffle) {
+	const mats = createLensCellMaterials({ ruffle });
+	const S = LENS.cellScale;
+	const rbc = createCellMesh({ kind: 'rbc', lod: 'full', capacity: 40, material: mats.rbcFull, name: 'Dev_LensCells_Red', salt: 9 });
+	const plt = createCellMesh({ kind: 'platelet', lod: 'detailed', capacity: 4, material: mats.platelet, name: 'Dev_LensCells_Platelet', salt: 11 });
+	const rnd = seededRandom(77);
+	const m = new THREE.Matrix4();
+	const q = new THREE.Quaternion();
+	const e = new THREE.Euler();
+	const p = new THREE.Vector3();
+	const sc = new THREE.Vector3(S, S, S);
+	const R = zone.radius;
+	// red cell half sizes in the lens: diameter 23.4 mm, rim 7.5 mm
+	const half = 0.0117;
+	const halfT = 0.00375;
+	let n = 0;
+	const put = (mesh, k) => {
+		q.setFromEuler(e);
+		m.compose(p, q, sc);
+		mesh.setMatrixAt(k, m);
+	};
+	if (zone.mode === 'section') {
+		// the row ON the lining (edge-on discs lying flat), no gap
+		const y0 = LENS_SECTION.redRowY(halfT);
+		const hw = Math.sqrt(R * R - y0 * y0) - half;
+		for (let x = -hw; x <= hw && n < 40; x += 2 * half + 0.001 + rnd() * 0.004) {
+			p.set(x, y0, -0.026 + (rnd() - 0.5) * 0.004);
+			e.set((rnd() - 0.5) * 0.12, rnd() * 6.28, (rnd() - 0.5) * 0.12);
+			put(rbc, n++);
+		}
+		// a looser layer above
+		for (let i = 0; i < 6 && n < 40; i++) {
+			const y = y0 + 0.016 + rnd() * 0.03;
+			const lim = Math.sqrt(Math.max(R * R - (y + half) * (y + half), 0)) - half;
+			if (lim <= 0) continue;
+			p.set((rnd() * 2 - 1) * lim, y, -0.022 - rnd() * 0.01);
+			e.set(rnd() * 6.28, rnd() * 6.28, rnd() * 6.28);
+			put(rbc, n++);
+		}
+		p.set(0.05, y0 + 0.02, -0.02);
+		e.set(1.2, 0.3, 0.4);
+		put(plt, 0);
+		plt.count = 1;
+	} else {
+		for (let i = 0; i < 26; i++) {
+			const a = rnd() * 6.28;
+			const r = Math.sqrt(rnd()) * (R - half);
+			p.set(Math.cos(a) * r, Math.sin(a) * r, zone.zMin + half + rnd() * (zone.zMax - zone.zMin - 2 * half));
+			e.set(rnd() * 6.28, rnd() * 6.28, rnd() * 6.28);
+			put(rbc, n++);
+		}
+		for (let i = 0; i < 2; i++) {
+			p.set((rnd() - 0.5) * 0.15, (rnd() - 0.5) * 0.15, -0.03 - rnd() * 0.05);
+			e.set(rnd() * 6.28, rnd() * 6.28, 0);
+			put(plt, i);
+		}
+		plt.count = 2;
+	}
+	rbc.count = n;
+	rbc.instanceMatrix.needsUpdate = true;
+	plt.instanceMatrix.needsUpdate = true;
+	const g = new THREE.Group();
+	g.name = 'Dev_LensCells';
+	g.add(rbc, plt);
 	return g;
 }
 
@@ -184,9 +275,77 @@ export function startDevScene(globals, frameHooks, options) {
 
 	// lens
 	const st = Number(query.lens);
-	if (query.lens !== undefined && st >= 0 && st <= 4) {
-		lens.setStation(st);
+	const lensKey = query.lens !== undefined && !(st >= 0 && st <= 4) && STATION_KEYS.includes(query.lens) ? query.lens : null;
+	if (query.lens !== undefined && ((st >= 0 && st <= 4) || lensKey)) {
+		lens.setContent(null, cutaway.params);
+		lens.setStation(lensKey || st);
+		if (query.patch) lens.setContent(null, cutaway.params, query.patch);
 		lens.setOpen(true);
+		if (query.lenscells !== '0') lens.content.add(standInLensCells(lens.zone, ruffle));
+	}
+
+	// build kit (S5-05)
+	let kitArt = null;
+	if (query.kit === '1') {
+		cutaway.setState('build');
+		if (cells) cells.visible = false;
+		hearts.group.visible = false;
+		kitArt = createBuildKitArt({ cutaway, ruffle });
+		root.add(kitArt.group);
+		const rowElev = (row) => KIT.elev[1] - KIT.hDeg / 2 - row * (KIT.hDeg + KIT.gapDeg);
+		kitArt.placeBins((key) => {
+			const b = DEFAULT_BINS.find((x) => x.key === key);
+			return b ? roomPoint(b.rack * KIT.rackYaw, rowElev(b.row), KIT.D) : null;
+		});
+		kitArt.show(true);
+		kitArt.hooks.resetPieces();
+		const step = Number(query.step);
+		if (step >= 0 && step < KIT_PIECES.length) {
+			for (let i = 0; i < step; i++) {
+				kitArt.hooks.showPiece(KIT_PIECES[i], 1);
+				kitArt.endStep(i);
+			}
+			const pt = Number.isFinite(Number(query.pt)) ? Number(query.pt) : 0.3;
+			kitArt.hooks.showPiece(KIT_PIECES[step], 1);
+			kitArt.hooks.playStep(step, KIT_PIECES[step], pt * KIT.runS, KIT.runS);
+			notes.push(`step ${step} ${BUILD_PLAN[step].key} at ${pt}: model ${cutaway.params.state}`);
+		}
+	}
+
+	// Program check (progcheck=1): the lesson's resident twins of what the
+	// kit, the lens and the tools borrow (scan plates, the 100x wire), so
+	// the program list shows whether they share (no new names appear)
+	let tw = null;
+	if (query.progcheck === '1') {
+		const scan = createScanPlateMeshes({ ruffle });
+		for (const m of Object.values(scan)) {
+			m.position.set(0, -5, 0);
+			root.add(m);
+		}
+		tw = createTreatmentWorld();
+		tw.wire.position.set(0, -5, 0);
+		root.add(tw.wire);
+	}
+
+	// Scene 4 tools at 40x
+	let tools = null;
+	if (query.tools) {
+		tw = tw || createTreatmentWorld();
+		const toolsStage = query.tools;
+		const drive = query.infl !== undefined;
+		tools = createCutawayTools({ cutaway, toolMaterial: tw.wire.material, driveModel: drive });
+		const cutOf = { blocked: 'blocked', wire: 'wire', balloon: 'balloon', stent: 'stent', restored: 'restored' };
+		cutaway.setState(cutOf[toolsStage] || 'blocked');
+		tools.setStage(toolsStage);
+		if (cells) cells.visible = false;
+		const infl = Number(query.infl);
+		const cath = {
+			wire: { s: query.wire !== undefined ? Number(query.wire) : 1 },
+			balloon: { open: Number.isFinite(infl) ? infl : 0, phase: infl >= 1 ? 'full' : 'rising' },
+			stent: { open: Number.isFinite(infl) ? infl : 1, phase: 'opening', withdrawT: 0 },
+		};
+		tools.update(cath);
+		notes.push(`tools ${toolsStage}: model stentOpen ${cutaway.params.stentOpen.toFixed(2)} struts ${cutaway.params.struts}`);
 	}
 
 	// desktop views
@@ -208,6 +367,12 @@ export function startDevScene(globals, frameHooks, options) {
 		poster: { pos: E, target: P, fov: 24 },
 		window: { pos: E, target: dir(-57, 10, 3), fov: 55 },
 		lens: { pos: E, target: lens.group.position, fov: 18 },
+		lensclose: { pos: E, target: lens.group.position, fov: 11 },
+		kit: { pos: E, target: dir(0, 4, 1.8), fov: 62 },
+		kitL: { pos: E, target: dir(-16.5, 4, 1.8), fov: 16 },
+		kitR: { pos: E, target: dir(16.5, 4, 1.8), fov: 16 },
+		piece: { pos: E, target: new THREE.Vector3(-0.05, CUTAWAY_LAYOUT.faceCentreY - 0.04, -1.55), fov: 12 },
+		tools: { pos: E, target: new THREE.Vector3(0, CUTAWAY_LAYOUT.faceCentreY + 0.02, -1.55), fov: 26 },
 	};
 	if (!views[look]) notes.push(`unknown look "${look}" (known: ${Object.keys(views).join(', ')})`);
 	const v = views[look] || views.seat;
@@ -253,7 +418,10 @@ export function startDevScene(globals, frameHooks, options) {
 				perFrame: { triangles: 2 * c.triangles, draws: 2 * c.draws },
 				lastFrame: { calls: info.render.calls, triangles: info.render.triangles },
 				programs: { total: programs.length, list: programs, u01: programs.filter((n) => mine.includes(n)) },
-				parts: { room: room.stats(), cutaway: cutaway.stats(), hearts: hearts.stats(), lens: lens.stats() },
+				parts: { room: room.stats(), cutaway: cutaway.stats(), hearts: hearts.stats(), lens: lens.stats(), kit: kitArt ? kitArt.stats() : null, tools: tools ? tools.stats() : null },
+				lensZone: { ...lens.zone },
+				lensSection: { capUm: LENS_SECTION.capUm, capM: LENS_SECTION.capM, capTop: LENS_SECTION.capTop, coreTop: LENS_SECTION.coreTop },
+				kitZones: kitArt ? kitArt.zones : null,
 				N: CUTAWAY_CELLS.N,
 				drawnRedCellMm: +(CUTAWAY_CELLS.drawnRedCellM * 1000).toFixed(1),
 				lensMagnification: LENS.magnification,

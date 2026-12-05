@@ -183,3 +183,90 @@ when the fragment shows), the three cell keys, stock std (+ map), basic + map Ba
 - Optional first-diagonal ostium: not built (allowed to drop, K.2.1).
 - K.9 item 4 (fragment-spot size): CLOSED by bio round 4 item 4 / Simplification 48 (built: 3 spots of 2.2 cm on hatch
   lines); update ART_BIBLE K.9 / K.3.6 in the next art doc pass.
+
+## 8. Wave C fix round (cell-lookdev-artist, 2026-12-05): lens content, build kit, Scene 4 tools at 40x
+
+ART_BIBLE rev 4: K.4.6 (lens content), K.2.8 "as built" (tools), K.2.5 state 15 + K.2.11 (kit), K.3.3 / K.3.5 / K.3.6 /
+X-32 (bio m-6). New files `src/bio/lens-patches.js`, `src/bio/build-kit-art.js`, `src/bio/cutaway-tools.js`; changed
+`src/bio/lens.js`, `src/bio/model-material.js`, `src/dev/scene-u01-bio.js`. Programs: 0 new (checked, 8.5).
+
+### 8.1 Lens (bio B3, QA M-7) - src/bio/lens.js
+
+- `LENS.magnification` 3,000 (drawn red cell 23.4 mm, the sim's value; was 2,900). `LENS.scaleBar` { um 10, m 0.030 }.
+- `Lens_BackPatch` (mesh in `Lens_BackSlot`) now exists; the scale bar (10 um = 30 mm, steel on a graphite foot plate
+  under the rim) is geometry merged into `Lens_Rim` (anchor `Lens_ScaleBar`, `userData.lengthM` 0.030); lens draws 4
+  (+1 tick; +1 per eye against B1), about 3.4 k triangles; atlas 2.67 MiB (1024 x 512).
+- NEW `barrel.setContent(stationKey, cutawayParams, kind?)` -> the cell zone. **Lesson: call it in `onLens` on every
+  'lens-open' and on every model state change while the lens is open**: `barrel.setContent(e.station, cutaway.params)`.
+  `setStation(i)` also picks the picture (for the dev scene; src/core places `Lens_Root` itself).
+  Read-only: `barrel.patch` (kind shown), `barrel.zone`, `content.userData.patch / zone`.
+- Pure exports for src/sim and audits: `lensPatchFor(station, params)` -> 'paving' | 'throat' | 'after' | 'streak' |
+  'clot' | 'sectionThin' | 'sectionThick'; `lensPatchMode(kind)` -> 'face' | 'section'; `lensCellZone(kind, out)`;
+  `LENS_SECTION` { capUm 58, capM 0.174, capTop 0.07, coreTop -0.104, faceZ -0.01, cells { yMin 0.07, zMin -0.04,
+  zMax -0.012 }, redRowY(halfY) }; `LENS_FACE` { wallZ -0.108, cells { zMin -0.108, zMax -0.006, radius } };
+  `LENS_PATCH_ALIAS` (the sim's LENS_CONTENT patch names -> the art's kinds). The sim's params.js `LENS.section`
+  (capUm 58, lumenM 0.065 -> ySurface 0.07, zFace -0.01, cellsZ [-0.04, -0.012]) and `LENS.wallZ` -0.108 /
+  `frontZ` -0.006 MATCH these numbers (read 2026-12-05 in the working tree). The cap station is ALWAYS a section
+  (sectionThin from age 60, sectionThick before), as the sim's `LENS_CONTENT.cap`.
+- Where cells may be: face = the disc between the wall and the front; section = ONLY y >= 0.07 (no cell in front of the
+  cap or the core), z -0.04 .. -0.012 (depth redden <= 10 %), the first red row ON the lining, no gap.
+- The model's cap at the crack-prone shoulder now thins over 3.5 cm each side of the crack (`CAP_SHOULDER` in
+  model-material.js, 0.42): today 2.32 mm of model = 58 um at the cap station's x, the lens's value. One program edit
+  (`Bio_TreatmentModel` source), no new program.
+
+### 8.2 Build kit (bio B4) - src/bio/build-kit-art.js
+
+```
+const kitArt = createBuildKitArt({ cutaway, ruffle });            // ruffle: the shared leuko texture
+const kit = createBuildKit({ ..., zones: kitArt.zones, hooks: kitArt.hooks });
+kitArt.placeBins((key) => kit.binCentre(key)); root.add(kitArt.group);
+kitArt.show(on)                                                   // with kit.show(on); pieces live in Model_Root
+onKit: e.type === 'step-end' -> kitArt.endStep(e.step)            // model at the step's end state, piece gone
+```
+- Replaces the stand-ins `Room_KitBinBody_*` / `Model_BuildPiece_*` of u01-room.js (same names kept: bin contents
+  `Room_KitBinBody_<key>`, trays `Room_KitTrays`, pieces `Model_BuildPiece_<key>` in `Model_BuildPieceSpot_<key>`).
+- `hooks.playStep` PLAYS THE CUTAWAY (`BUILD_PLAN`, seek on the bio model): cholesterol build -> mark25; white mark25 ->
+  mark45 -> today; platelets today -> crack -> paleClot; fibrin paleClot -> redClot 0..0.5; red redClot 0.5..1.
+  `hooks.resetPieces` sets the cutaway to 'build'. The lesson's own `cutName` / sim state must follow (flow 'none' on
+  the bench); after the build the model is at `redClot`.
+- No piece rests in the lumen: each piece is a flat cluster in the wall band, in front of the cut face, along the
+  surface, and shrinks into the wall over the first 70 % of the run (hidden after, also when the kit calls
+  showPiece(key, 1) at the step end). Its bin's tray empties when the piece appears.
+- `kitArt.zones` = the five spots as { yaw, elev } (for choose-place mode; the zones of xr's DEFAULT_ZONES at elev 3.2
+  lay IN the channel). Draws: trays 1 + non-empty bins (<= 7); a piece 1 while it shows.
+
+### 8.3 Scene 4 tools at 40x - src/bio/cutaway-tools.js
+
+```
+const tools = createCutawayTools({ cutaway, toolMaterial: world4.tw.wire.material, driveModel: false });
+tools.setStage('blocked' | 'wire' | 'balloon' | 'stent' | 'restored');   // with world4.setModel / skips
+tools.update(catheterValues);                                           // per frame in Scene 4, no allocation
+```
+- `Device_Wire40`, `Device_Balloon40` in `Model_Tools` (child of Model_Root). `toolMaterial` must be a live TOOL_PLAIN
+  material (cloned: same program as `Bio_Tool_Wire`). The wire follows the model's own `stentOpen`; with
+  `driveModel: true` the tools also open the model (setStage('balloon') sets 'wire', setStage('stent') sets 'balloon',
+  update writes stentOpen / struts). With false, the lesson's setState('balloon' | 'stent') owns the model.
+- Hide with the cutaway (`tools.group.visible`); the treatment world's own 100x tools stay hidden in the room.
+
+### 8.4 Not built: the small-vessel inset (S3-12, NOTE.note.34)
+
+Not built in this round. NOTE.note.34 stays OFF at S3-12 (bio m-6: the heart spots never carry it). Proposal if wanted:
+a second barrel lens (or the same) beside the patient heart showing tile 7 of the patch atlas (free) painted as heart
+muscle at about 300x: cardiomyocytes 100 x 15 um, capillaries 6 um, one arteriole of about 100 um plugged by a pale
+piece, the vessels beyond it empty; its own computed magnification and scale bar (100 um = 30 mm); needs a FACTS row
+(microvascular obstruction by debris, F-190 round 2), bio review and a SCRIPT strip value.
+
+### 8.5 Measured (desktop, `?dev=u01-bio`, 2026-12-05)
+
+- Lens open: 4 draws, 3,424 triangles (patch 2,304, scale bar 36 in the rim); patch per station checked at upstream, cap (today:
+  sectionThin; mark45: sectionThick), throat, after, clot (redClot).
+- Programs: `look=wide kit=1 lens=cap tools=balloon` = 17 programs; the same with `progcheck=1` (adds the scan plates
+  and the 100x wire the lesson already has) = 17: the kit's cells share the scan-plate keys, `Kit_MatteMaterial` the
+  room's std + map key, `Lens_PatchMaterial` the housing key, the scale bar the plain std key, `Bio_Tool_Wire40` the
+  TOOL_PLAIN key. 0 new programs.
+- Captures: `.shots/art8-*`, `art9-*`, `art10-*`, `art11-*`, `art13-*`, `art14-*` (desktop and emulated XR).
+- In the lesson (main working tree with the other agents' uncommitted edits, `perf.sh --state R-lens --seconds 4 of=play
+  preview=1 u01=1`, BEFORE the scale-bar merge): programs resident 39 <= 40, in use 16; triangles 151,932 per frame;
+  textures in use 18.53 MiB; draws 110 per frame > 102 (FAIL; QA had 78 on c4b753c). The lens adds +2 per frame now
+  (patch); the rest of the +32 comes from other changes in that working tree (not attributed here) - render to re-measure
+  on the committed set.

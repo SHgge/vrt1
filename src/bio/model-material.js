@@ -49,6 +49,17 @@ export const CUT_CODE = Object.freeze({
 	ringDash: 13,
 });
 
+/**
+ * The cap at the crack-prone upstream shoulder (K.2.5 row 6; bio B3, F-185
+ * round 5 (i)): the cap's thickness `uPlq.y` is reduced by `thin` within
+ * `near` of the crack x and back to full over `far` (model metres). Today
+ * (cap 4 mm of model = 100 um) the shoulder carries 4 x 0.58 = 2.32 mm =
+ * 58 um, the value the lens shows in section at the cap station (which
+ * lies 3.2 cm upstream of the crack, inside `near`). ONE set of numbers
+ * for the model's shader and the lens (src/bio/lens.js LENS_SECTION).
+ */
+export const CAP_SHOULDER = Object.freeze({ thin: 0.42, near: 0.035, far: 0.07 });
+
 /** Geometry modes of mode 1 (aCutA.w). */
 export const CUT_MODE = Object.freeze({
 	column: 0, // cut face at z = 0 (or a small offset), between two anchors
@@ -274,7 +285,7 @@ void main() {
 			vB.x = q.x;
 		}
 		float coreMask = smoothstep( uCoreX.x - 0.02, uCoreX.x + 0.03, sx ) * ( 1.0 - smoothstep( uCoreX.y - 0.03, uCoreX.y + 0.02, sx ) );
-		float capT = uPlq.y * ( 1.0 - 0.45 * ( 1.0 - smoothstep( 0.0, 0.05, abs( sx - uClot.w ) ) ) );
+		float capT = uPlq.y * ( 1.0 - ${CAP_SHOULDER.thin.toFixed(3)} * ( 1.0 - smoothstep( ${CAP_SHOULDER.near.toFixed(3)}, ${CAP_SHOULDER.far.toFixed(3)}, abs( sx - uClot.w ) ) ) );
 		vA = vec4( sx, depth, H, code );
 		if ( !( gm > 5.5 ) ) vB.x = p.y;
 		vB.y = ang;
