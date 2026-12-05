@@ -42,7 +42,8 @@ only, never copied, traced, embedded or committed.
       - xr-interaction-engineer: DONE (this commit; demo 66/66 desktop, 68/68 emulated XR; one station table
         src/core/room-stations.js; S5-05 ships one-press per D-024); was: src/core/* (room <-> capsule world fades, magnifier stations + open/close, heart pad,
         build-the-model bins + drop zone)
-      - sound-designer: src/audio/* (SOUND_LIST part I cues)
+      - sound-designer: DONE (this commit; QA-SND-7 27/27, T-006 selftest 37/37; holdParam ramp bug fixed, changes
+        Scenes 0-5 where ramps follow idle time -> QA must listen); was: src/audio/* (SOUND_LIST part I cues)
       - quest-render-engineer: DONE 1373dbe (D-027 font subset 56c50ca); was: src/render/*, webpack.config.cjs, package.json, PERF_BUDGET (D.6 into the block + budget.js
         mirror, JS size levers P-1, C4 exhibit fog)
       - lesson-designer part 1: DONE (this commit; audits 17/17 + 23/23; skeleton behind ?preview=1&u01=1; open:

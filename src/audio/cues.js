@@ -18,6 +18,7 @@
  * are variants here. `CUE_KIND` says which is which.
  */
 import {
+	BUILD_STEPS,
 	PLATELET_MAX,
 	REF,
 	SINE_PEAK_FOR_RMS,
@@ -575,6 +576,8 @@ const TABLE = {
 		level: -4,
 		prio: P_UI,
 		// One step higher per place: "first, second, third, fourth".
+		// Superseded by SND-BUILD-PLACE when S5-01 becomes the build game
+		// (SOUND_LIST I.5); kept, retired, by B.0's rule.
 		variants: {
 			1: [at(0, tone(330, 0.01, 0.07))],
 			2: [at(0, tone(370, 0.01, 0.07))],
@@ -583,10 +586,119 @@ const TABLE = {
 		},
 		hits: null,
 	},
+
+	// ── Update 01 (SOUND_LIST part I) ─────────────────────────────
+	// The transitions SND-ROOM-DOCK / -UNDOCK are states of core.js (the
+	// room <-> capsule fade); their arrival marks are the `mark` variants
+	// here, played by the core when the dark part of the fade has passed.
+	// `noCalm`: the cue does not fire in a calm state (I.8), whatever its
+	// bus. `legato`: the second note starts from the first one's envelope
+	// value (one voice, no reset to 0 mid-sound: no click).
+	'SND-ROOM-DOCK': {
+		bus: 'world',
+		level: -6,
+		prio: P_SCENE,
+		// A low settle (noise, low-pass 260 Hz, A 60 ms, D 300 ms) under two
+		// soft sines 294 then 220 Hz, 50 ms apart, A 15 ms, D 200 ms.
+		variants: {
+			mark: [
+				at(
+					0,
+					both(
+						tone(294, 0.015, 0.2),
+						// -8: the low-pass noise estimate reads about 4 dB
+						// high (CAL), so the settle sits about 4 dB under.
+						noiseHit('lowpass', 260, 0.7, 0.06, 0.3, { db: -8 }),
+					),
+				),
+				at(0.05, tone(220, 0.015, 0.2, { legato: true })),
+			],
+		},
+		hits: null,
+	},
+	'SND-ROOM-UNDOCK': {
+		bus: 'world',
+		level: -6,
+		prio: P_SCENE,
+		// The reverse without the settle: 220 then 294 Hz, 50 ms apart.
+		variants: {
+			mark: [
+				at(0, tone(220, 0.015, 0.2)),
+				at(0.05, tone(294, 0.015, 0.2, { legato: true })),
+			],
+		},
+		hits: null,
+	},
+	'SND-BUILD-PLACE': {
+		bus: 'world',
+		// -4 in I.5; +1 for the bell wave's normalisation (MEASURED offline
+		// 2026-12-05: 1.1 dB under the design next to SND-UI-RETRY).
+		level: -3,
+		prio: P_SCENE,
+		noCalm: true,
+		// Variant = the placement in story order (1-7). Part 1 "set down":
+		// 200 Hz, A 8 ms, D 70 ms (-6) with a dry noise puff 10 dB below
+		// (low-pass 600 Hz, A 8, D 60); part 2, 80 ms later: the bell blip
+		// (A 10, D 120) one step higher per placement. One voice: the cue's
+		// wave is `bell`, so part 1 carries the bell's soft second harmonic
+		// (-12 dB) too.
+		variants: buildVariants(),
+		hits: null,
+	},
+	'SND-BUILD-NOTYET': {
+		bus: 'ui',
+		level: -5,
+		prio: P_UI,
+		noCalm: true,
+		// The recipe of SND-UI-RETRY on purpose: ONE "not this one" sound.
+		hits: [at(0, tone(392, 0.015, 0.06)), at(0.06, tone(349, 0.015, 0.12))],
+	},
+	'SND-LENS-OPEN': {
+		bus: 'ui',
+		level: -9,
+		prio: P_UI,
+		noCalm: true,
+		// One soft glass-like note (bell 784 Hz, A 10, D 220) with a noise
+		// tick (band-pass 1.5 kHz, D 15 ms) 12 dB below. No sweep, no glide.
+		hits: [
+			at(
+				0,
+				both(
+					tone(784, 0.01, 0.22, { wave: 'bell' }),
+					noiseHit('bandpass', 1500, 2, 0.008, 0.015, { db: -12 }),
+				),
+			),
+		],
+	},
+	'SND-LENS-CLOSE': {
+		bus: 'ui',
+		// -11 in I.6; +1 for the bell wave (MEASURED 1.2 dB under, 2026-12-05).
+		level: -10,
+		prio: P_UI,
+		noCalm: true,
+		// The same note a fourth lower (587 Hz), D 140 ms.
+		hits: [at(0, tone(587, 0.01, 0.14, { wave: 'bell' }))],
+	},
 };
 
+function buildVariants() {
+	const out = {};
+	for (let i = 0; i < BUILD_STEPS.length; i++)
+		out[i + 1] = [
+			at(
+				0,
+				both(
+					tone(200, 0.008, 0.07, { db: -2 }),
+					noiseHit('lowpass', 600, 0.7, 0.008, 0.06, { db: -12 }),
+				),
+			),
+			at(0.08, tone(BUILD_STEPS[i], 0.01, 0.12, { wave: 'bell', legato: true })),
+		];
+	return out;
+}
+
 /**
- * How each id of SOUND_LIST part B is played (63 ids). `cue` = a voice
+ * How each id of SOUND_LIST parts B and I is played (63 + 13 ids). `cue` = a voice
  * cue of TABLE (with variants); `ticker` = a loop of one voice written per
  * frame; `lapse`, `tool` = a loop on the tool chain plus ticks; `state` =
  * a change of the mix (core.js); `layer` = a persistent layer; `none` =
@@ -612,6 +724,16 @@ export const CUE_KIND = {
 	'SND-SYS-OFF': 'state',
 	'SND-SYS-RESUME': 'state',
 	'SND-VO-LINE': 'none',
+	// Update 01 (SOUND_LIST part I, 13 ids).
+	'SND-HRT-STAND': 'layer',
+	'SND-HRT-SWITCH': 'state',
+	'SND-HRT-EFFORT': 'state',
+	'SND-MDL-FLOW': 'layer',
+	'SND-MDL-BLOCK': 'state',
+	'SND-MDL-RETURN': 'state',
+	'SND-ROOM-AIR': 'layer',
+	'SND-ROOM-DOCK': 'state',
+	'SND-ROOM-UNDOCK': 'state',
 };
 
 function engulfVariants() {
@@ -696,6 +818,8 @@ function compile() {
 			prio: def.prio,
 			minGap: def.minGap || 0,
 			repeatGap: def.repeatGap || 0,
+			// Update 01 (I.8): never fires in a calm state, whatever the bus.
+			noCalm: !!def.noCalm,
 			// At most this many plays until resetCueCounts() (0 = no limit).
 			maxCount: def.maxCount || 0,
 			played: 0,
@@ -720,6 +844,10 @@ function compileHits(list, level) {
 	let usesOsc = false;
 	let usesNoise = false;
 	let noiseType = 'bandpass';
+	// The last oscillator hit (for `legato`: the envelope value it has
+	// reached when the next note starts).
+	let prevOsc = null;
+	let prevT = 0;
 	for (const h of list) {
 		const hit = {
 			t: h.t,
@@ -740,7 +868,21 @@ function compileHits(list, level) {
 				h: h.osc.h || 0,
 				d: h.osc.d,
 				amp: REF * dbToGain(level + (h.osc.db || 0)) * SINE_PEAK_FOR_RMS,
+				// `legato`: start from the previous note's envelope value at
+				// this hit's time instead of from 0 (0 = from silence).
+				from: 0,
 			};
+			if (h.osc.legato && prevOsc) {
+				const dt = h.t - prevT;
+				const p = prevOsc;
+				let v;
+				if (dt <= p.a) v = (p.amp * dt) / p.a;
+				else if (dt <= p.a + p.h) v = p.amp;
+				else v = p.amp * Math.exp(-(dt - p.a - p.h) / (p.d / 3));
+				hit.osc.from = Math.max(1e-6, v);
+			}
+			prevOsc = hit.osc;
+			prevT = h.t;
 			length = Math.max(
 				length,
 				h.t + hit.osc.a + hit.osc.h + 1.5 * hit.osc.d,
@@ -778,12 +920,54 @@ export const CUES = compile();
 /** Every playable cue id (for the dev panel and the tests). */
 export const CUE_IDS = Object.keys(CUES);
 
-/** Holds a parameter at its current automated value from time t. */
+/**
+ * End time and value of the last tracked sequence written on a parameter
+ * (`noteEnd`). Needed because `cancelAndHoldAtTime(t)` inserts NO event
+ * when the parameter's last event has already finished before t (Web
+ * Audio spec, cancelAndHoldAtTime steps 4-5): a linear ramp written next
+ * would then start at that old event's time, so after an idle stretch a
+ * "ramp of 0.4 s" was in effect a step (found in the Update 01 offline
+ * render of SND-MDL-RETURN, 2026-12-05).
+ */
+const ENDS = new WeakMap();
+
+/**
+ * Holds a parameter at its current automated value from time t. When the
+ * last tracked sequence has ended by t, the value is also pinned at t, so
+ * the ramp written next starts at t. The record is then spent: a caller
+ * that does not call noteEnd() afterwards leaves the old behaviour.
+ * @returns {number} events written
+ */
 export function holdParam(param, t) {
-	if (param.cancelAndHoldAtTime) param.cancelAndHoldAtTime(t);
-	else {
-		param.cancelScheduledValues(t);
-		param.setValueAtTime(param.value, t);
+	if (param.cancelAndHoldAtTime) {
+		const e = ENDS.get(param);
+		if (e && e.t <= t) {
+			// Idle at t (the tracked sequences are the only writers of a
+			// tracked parameter): nothing to cancel, pin the value.
+			param.setValueAtTime(e.v, t);
+			e.t = Infinity;
+			return 1;
+		}
+		param.cancelAndHoldAtTime(t);
+		if (e) e.t = Infinity;
+		return 1;
+	}
+	param.cancelScheduledValues(t);
+	param.setValueAtTime(param.value, t);
+	return 2;
+}
+
+/** Records that the sequence just written on `param` ends at audio time t
+ *  at value v (holdParam pins it there). t = Infinity forgets it (a write
+ *  whose end value is not known, e.g. a setTarget decay). */
+export function noteEnd(param, t, v) {
+	let e = ENDS.get(param);
+	if (!e) {
+		e = { t, v };
+		ENDS.set(param, e);
+	} else {
+		e.t = t;
+		e.v = v;
 	}
 }
 
@@ -805,7 +989,7 @@ export function writeHit(voice, hit, t, amp, pitch, pan) {
 			n++;
 		}
 		const e = voice.oscEnv.gain;
-		e.setValueAtTime(0, t);
+		e.setValueAtTime(o.from * amp, t);
 		e.linearRampToValueAtTime(o.amp * amp, t + o.a);
 		if (o.h > 0) {
 			e.setValueAtTime(o.amp * amp, t + o.a + o.h);

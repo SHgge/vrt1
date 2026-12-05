@@ -62,6 +62,14 @@ export const CAL = {
 	modelBedDb: 0.5,
 	toolNoiseDb: 0,
 	logPadDb: -1,
+	// Update 01 (SOUND_LIST part I): the cutaway's flow on the tool chain,
+	// the window air on the far chain, the model-return pad. MEASURED
+	// 2026-12-05 (?dev=u01-audio offline, headless Chrome, 48 kHz): flow at
+	// 1 -8.4 (target -8), air -25.9 (target -22; the wide band-pass
+	// estimate is high), pad alone -11.6 (target -10).
+	modelFlowDb: 0.4,
+	airDb: 3.9,
+	mdlPadDb: 1.6,
 };
 
 /** RMS of the shared noise table (src/audio/noise.js normalises to it). */
@@ -109,6 +117,10 @@ export const HEART_STATES = {
 	ROOM: { level: -8, chest: 280, place: 'monitor' },
 	BACK: { level: -6, chest: 400, chestFrom: 280, chestRamp: 3, place: 'monitor' },
 	END: { level: -12, chest: 300, place: 'monitor' },
+	// SOUND_LIST I.2 SND-HRT-STAND: the beat at the stand of the selected
+	// heart in the model room (the values of ROOM, chest 300 Hz). The same
+	// recipe for both hearts and in every patient state (FN-U-S3).
+	STAND: { level: -8, chest: 300, place: 'stand' },
 };
 /** B.2 LIFE: the chest low-pass closes one step per dial mark of S0-06. */
 export const LIFE_CHEST = [400, 340, 290, 250];
@@ -271,6 +283,89 @@ export const PLATELET_MAX = 20;
 export const TICKERS = 3;
 /** Queued hits per voice (sequences longer than the look-ahead). */
 export const VOICE_QUEUE = 16;
+
+// ── Update 01 (T-007 Wave B1; SOUND_LIST part I) ────────────────────
+
+/**
+ * I.2 SND-HRT-EFFORT, ruled by FN-U-S2 (docs/reviews/bio-2026-12-05-U01-
+ * round2.md; D-025 item 4): "stairs" takes both hearts and the monitor
+ * from 70 to 100 per minute over about 8 beats and back over 12, on the
+ * one beat clock; the only rate change of the lesson, model room only.
+ * The second sound follows the F-162 rule (the gap shrinks much less than
+ * the pause): 320 ms at 70, 0.5 % shorter per beat per minute faster,
+ * 272 ms at 100 (FN-U-S2: 260-290 ms, 272 accepted).
+ */
+export const EFFORT = {
+	restRate: BEAT_RATE_PER_MIN,
+	rate: 100,
+	upBeats: 8,
+	downBeats: 12,
+	dubPerBpm: 0.0016,
+};
+
+/** The second sound's offset at `rate` beats per minute (seconds). */
+export function dubForRate(rate) {
+	return DUB_OFFSET - (rate - BEAT_RATE_PER_MIN) * EFFORT.dubPerBpm;
+}
+
+/**
+ * I.2 SND-HRT-SWITCH: the heartbeat's place changes only inside the
+ * silent gap of a beat, from `afterDub` s after the second sound starts
+ * (its envelope has ended: A 12 ms + 5 time constants of 10 ms, plus
+ * 30 ms) to `beforeLub` s before the next first sound (30 ms plus one
+ * render quantum and a frame of margin). `envEnd` is where the second
+ * sound's envelope is taken as 0 for the margin read-out.
+ */
+export const GAP = { afterDub: 0.09, beforeLub: 0.04, envEnd: 0.06 };
+
+/** I.4 SND-AMB-ROOM model-room colour and SND-ROOM-AIR (far chain). */
+export const ROOM_U01 = {
+	lp: 420,
+	airHz: 650,
+	airQ: 0.5,
+	airDb: -22,
+	airIn: 1.5,
+	airInUndock: 1.0,
+	airOut: 0.3,
+	driftDb: 1,
+	driftMin: 8,
+	driftMax: 12,
+	afterPad: 2,
+};
+
+/**
+ * I.3 SND-MDL-FLOW / -BLOCK / -RETURN on the tool chain (low-pass mode).
+ * `lp` plain cut-off; `blockLp` the cut-off at flow 0 (the low-pass closes
+ * with the flow, as the inside bed); `speed` (lens only, FN-U-S1) brightens
+ * the cut-off by speed^0.5 (at most half an octave) and lowers the gain by
+ * speed^-0.25, so the brighter sound is never louder. Swirl is 0
+ * everywhere (FN-U-S1) and is not built.
+ */
+export const MODEL_FLOW = {
+	lp: 300,
+	q: 0.7,
+	db: -8,
+	blockLp: 120,
+	speedMax: 2,
+	minRamp: 0.4,
+	block: 3,
+	lastFade: 1,
+	rise: 3,
+	lensDip: 0.06,
+	lensMove: 0.07,
+	lensRise: 0.4,
+};
+
+/** I.3 the `warm` pad of SND-MDL-RETURN: 200 + 250 Hz, -10, A 2 s, hold
+ *  5 s, D 2 s; once per lesson (with SND-S4-RETURN's pad). */
+export const MDL_PAD = { f1: 200, f2: 250, db: -10, attack: 2, hold: 5, release: 2 };
+
+/** I.4 SND-ROOM-DOCK / -UNDOCK: the dark part of the world fade (UI-08:
+ *  out 0.25-0.5 s); the arrival mark plays when it has passed. */
+export const DOCK = { fade: 0.5 };
+
+/** I.5 SND-BUILD-PLACE part 2: one step higher per placement. */
+export const BUILD_STEPS = [294, 330, 370, 415, 466, 523, 587];
 
 /** D.6: the binding cut order, step N applies steps 1..N. */
 export const CUT_STEPS = [

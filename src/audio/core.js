@@ -25,19 +25,24 @@ import {
 	BEAT_RECIPE,
 	BED,
 	CAL,
+	DOCK,
 	DUB_OFFSET,
 	DUCK,
+	EFFORT,
 	FAR,
 	FAR_SWELL_ATTACK,
 	FAR_SWELL_START,
 	FAR_SWELL_TAU,
 	FINISH,
 	FIRST_BEAT_DELAY,
+	GAP,
 	HEART_STATES,
 	LAPSE,
 	LIFE_CHEST,
 	LOG_PAD,
 	LOOKAHEAD,
+	MDL_PAD,
+	MODEL_FLOW,
 	PAD,
 	REAL_FULL_SECONDS,
 	REF,
@@ -45,6 +50,7 @@ import {
 	RETURN,
 	ROOM_DB,
 	ROOM_LP,
+	ROOM_U01,
 	SCENE5_BED_FADE,
 	SINE_PEAK_FOR_RMS,
 	TICKERS,
@@ -52,6 +58,7 @@ import {
 	VOLUME,
 	bandPassRms,
 	dbToGain,
+	dubForRate,
 	lowPassRms,
 	pinkBandRms,
 } from './mix.js';
@@ -62,6 +69,7 @@ import {
 	MAX_EVENTS_PER_HIT,
 	RANDOM,
 	holdParam,
+	noteEnd,
 	writeHit,
 } from './cues.js';
 
@@ -99,6 +107,11 @@ const toolNoiseAmp = (db, hz, q) =>
 	(REF * dbToGain(db + CAL.toolNoiseDb)) / bandPassRms(hz, q);
 /** Tool chain sines (gain1 / gain2): a level in dB rel. REF -> amplitude. */
 const toolSineAmp = (db) => REF * dbToGain(db) * SINE_PEAK_FOR_RMS;
+/** Update 01: the window air on the far chain (I.4), the cutaway's flow
+ *  on the tool chain (I.3), the model-return pad (two sines, half each). */
+const AIR_RMS = bandPassRms(ROOM_U01.airHz, ROOM_U01.airQ) / dbToGain(CAL.airDb);
+const MDL_RMS = lowPassRms(MODEL_FLOW.lp) / dbToGain(CAL.modelFlowDb);
+const MDL_PAD_AMP = REF * dbToGain(MDL_PAD.db + CAL.mdlPadDb) * SINE_PEAK_FOR_RMS * 0.5;
 /** Scenes with their defaults (enterScene). */
 const SCENE_SPACE = ['auto', 'auto', 'artery', 'artery', 'room', 'room'];
 
@@ -115,7 +128,6 @@ const RING = 8;
  */
 export function createAudioCore(graph) {
 	const g = graph;
-	const T = BEAT_PERIOD;
 	/** The master trim at rest: it cancels the compressor's make-up gain. */
 	const trimBase = g.master.trimBase || 1;
 
@@ -202,11 +214,62 @@ export function createAudioCore(graph) {
 		returnSettleAt: Infinity,
 		// After SND-S5-FINISH: everything silent until a scene is entered.
 		finished: false,
+		// ── Update 01 (SOUND_LIST part I) ──
+		// Rate and period of the last SCHEDULED beat (the beat ring holds
+		// each beat's own period and second-sound offset).
+		rate: EFFORT.restRate,
+		period: BEAT_PERIOD,
+		// SND-HRT-EFFORT: 'rest' | 'up' | 'hold' | 'down'; a smooth step
+		// over effN beats from effFrom to effTo (per minute).
+		effort: 'rest',
+		effFrom: EFFORT.restRate,
+		effTo: EFFORT.restRate,
+		effK: 0,
+		effN: 1,
+		effHoldS: Infinity,
+		effHoldUntil: Infinity,
+		// The model room (I.4): the student is in the room, not inside.
+		room: false,
+		// SND-ROOM-AIR on the far chain: on, drift factor, next drift.
+		air: false,
+		airDrift: 1,
+		airNext: Infinity,
+		airYield: false,
+		// SND-HRT-STAND place: the selected heart ('healthy' | 'patient');
+		// place codes 0 = monitor, 1 = healthy stand, 2 = patient stand.
+		standSel: 'patient',
+		placeNow: 0,
+		standComp: 1,
+		// SND-MDL-FLOW: whole-model flow 0-1; the lens (I.6) multiplies it by
+		// its spot's flow and may brighten it by its speed (1-2, FN-U-S1).
+		mdlFlow: 1,
+		lensOpen: false,
+		lensFlow: 1,
+		lensSpeed: 1,
+		lensMoveAt: -Infinity,
+		mdlBlockFrom: 0,
+		mdlBlockUntil: -Infinity,
+		mdlReturnUntil: -Infinity,
+		// The pad chain: what it plays ('warm' S4-06, 'mdl' SND-MDL-RETURN,
+		// 'log' SND-S5-LOG) and whether the once-per-lesson warm pad has
+		// finished (I.3, I.8).
+		padKind: null,
+		warmDone: false,
+		// The arrival mark of a dock / undock fade, due at markAt.
+		markId: null,
+		markAt: Infinity,
+		// A filter-type change of the tool chain, due when its noise is 0.
+		toolTypePending: null,
+		toolTypeAt: Infinity,
 	};
 
 	// Beat ring for the monitor: clock time and index of each beat.
 	const ringTime = new Float64Array(RING);
 	const ringIndex = new Int32Array(RING);
+	// Update 01: each beat's own period (to the next first sound) and the
+	// offset of its second sound (SND-HRT-EFFORT changes both per beat).
+	const ringPeriod = new Float32Array(RING).fill(BEAT_PERIOD);
+	const ringDub = new Float32Array(RING).fill(DUB_OFFSET);
 	let ringHead = 0;
 	let ringLen = 0;
 
@@ -261,18 +324,60 @@ export function createAudioCore(graph) {
 		cuesDropped: 0,
 		cuesUnknown: 0,
 		voicesStolen: 0,
+		// Update 01 read-outs (QA-SND-7).
+		switches: 0,
+		switchMarginMinMs: null,
+		switchLastSinceMs: null,
+		padPlays: 0,
+		padSkippedOnce: 0,
+		effortRuns: 0,
+		minPeriod: BEAT_PERIOD,
 	};
 
 	const now = () => clock + offset;
 	const ctxAt = (clockTime) => clockTime + offset;
 
+	// Every chain parameter the core ramps starts with a record of its
+	// build value, so its FIRST ramp also starts where it is written
+	// (holdParam / noteEnd in cues.js; a first ramp with no event before
+	// it would otherwise start at the time of the call or at 0).
+	{
+		const tr = [
+			g.master.appVolume.gain,
+			g.master.trim.gain,
+			g.stage.gain.gain,
+			g.buses.bed.gain,
+			g.buses.heart.gain,
+			g.buses.world.gain,
+			g.buses.ui.gain,
+			g.room.gain.gain,
+			g.room.lp.frequency,
+			g.bed.lp.frequency,
+			g.bed.hp.frequency,
+			g.bed.gain.gain,
+			g.heart.level.gain,
+			g.heart.chest.frequency,
+			g.tool.bp.frequency,
+			g.tool.bp.Q,
+			g.tool.noiseGain.gain,
+			g.tool.osc1.frequency,
+			g.tool.osc2.frequency,
+			g.tool.gain1.gain,
+			g.tool.gain2.gain,
+		];
+		if (g.far) tr.push(g.far.bp.frequency, g.far.bp.Q, g.far.gain.gain);
+		if (g.pad) tr.push(g.pad.gain.gain);
+		for (const m of g.bed.mods) tr.push(m.depth.gain);
+		for (const p of tr) if (p && typeof p === 'object') noteEnd(p, 0, p.value);
+	}
+
 	/** Ramp a parameter from its current value to `value` (>= 1 event). */
 	function rampTo(param, value, dur, t = now()) {
 		if (!canWrite) return;
-		holdParam(param, t);
+		events += holdParam(param, t) + 1;
 		if (dur <= 0) param.setValueAtTime(value, t);
 		else param.linearRampToValueAtTime(value, t + dur);
-		events += 2;
+		noteEnd(param, t + Math.max(0, dur), value);
 	}
 
 	// ── Derived targets ──────────────────────────────────────────
@@ -285,7 +390,9 @@ export function createAudioCore(graph) {
 		if (!st) return 0;
 		let db = st.level;
 		if (s.heartEff === 'REAL' && s.realDropped) db -= 6;
-		return REF * dbToGain(db) * SINE_PEAK_FOR_RMS;
+		// At a stand: the level compensates the stand's distance (I.2).
+		const comp = s.placeNow !== 0 ? s.standComp : 1;
+		return REF * dbToGain(db) * SINE_PEAK_FOR_RMS * comp;
 	}
 
 	function heartChest() {
@@ -348,6 +455,8 @@ export function createAudioCore(graph) {
 	function roomLp() {
 		if (s.density) return 200;
 		if (s.heartEff === 'LIFE') return (ROOM_LP * heartChest()) / 400;
+		// I.4: the model room's colour, a larger, airier room (420 Hz).
+		if (s.room) return ROOM_U01.lp;
 		return ROOM_LP;
 	}
 
@@ -387,17 +496,417 @@ export function createAudioCore(graph) {
 		for (const m of g.bed.mods) rampTo(m.depth.gain, lp * BED.modDepth * 0.5, d);
 	}
 
-	/** The tool chain's filter (type changes at once: only while quiet). */
-	function setToolFilter(type, hz, q) {
-		if (canWrite && g.tool.bp.type !== type) g.tool.bp.type = type;
-		rampTo(g.tool.bp.frequency, hz, 0.02);
-		rampTo(g.tool.bp.Q, q, 0.02);
+	/** The tool chain's filter (type changes at once: only while quiet).
+	 *  `delay` > 0: the chain's noise is fading out; the type changes
+	 *  once that time has passed (pump), the ramps start then. */
+	function setToolFilter(type, hz, q, delay = 0) {
+		if (delay > 0) {
+			s.toolTypePending = g.tool.bp.type !== type ? type : null;
+			s.toolTypeAt = clock + delay;
+		} else {
+			s.toolTypePending = null;
+			if (canWrite && g.tool.bp.type !== type) g.tool.bp.type = type;
+		}
+		rampTo(g.tool.bp.frequency, hz, 0.02, now() + delay);
+		rampTo(g.tool.bp.Q, q, 0.02, now() + delay);
 	}
 
 	function writeFarSteady(dur) {
 		if (!g.far) return;
+		// The model room: the far chain carries SND-ROOM-AIR (I.1).
+		if (s.air) {
+			writeAir(dur);
+			return;
+		}
 		const [floor] = farLevels();
 		rampTo(g.far.gain.gain, floor, dur);
+	}
+
+	// ── Update 01: window air, cutaway flow, pad (SOUND_LIST I.3, I.4) ──
+	function padSounding() {
+		return clock < s.padUntil;
+	}
+
+	function airGain() {
+		if (!s.air || padSounding()) return 0;
+		return ((REF * dbToGain(ROOM_U01.airDb)) / AIR_RMS) * s.airDrift;
+	}
+
+	function writeAir(dur) {
+		if (!g.far) return;
+		rampTo(g.far.gain.gain, airGain(), dur);
+	}
+
+	function startAir(dur) {
+		if (!g.far || s.finished) return;
+		if (!s.air) {
+			s.air = true;
+			s.airDrift = 1;
+			rampTo(g.far.bp.frequency, ROOM_U01.airHz, 0.05);
+			rampTo(g.far.bp.Q, ROOM_U01.airQ, 0.05);
+			s.airNext = clock + ROOM_U01.driftMin + 2 * rand01();
+		}
+		s.airYield = padSounding();
+		writeAir(dur);
+	}
+
+	function stopAir(dur) {
+		if (!g.far || !s.air) return;
+		s.air = false;
+		s.airYield = false;
+		s.airNext = Infinity;
+		rampTo(g.far.gain.gain, 0, dur);
+		// The far chain's own filter (SND-BED-FAR) once the air is out.
+		rampTo(g.far.bp.frequency, FAR.hz, 0.05, now() + dur);
+		rampTo(g.far.bp.Q, FAR.q, 0.05, now() + dur);
+	}
+
+	function rand01() {
+		return 0.5 + 0.5 * RANDOM[rnd++ & 63];
+	}
+
+	/** Flow and speed the cutaway's sound follows now (I.3, I.6). */
+	function mdlEffFlow() {
+		const f = s.mdlFlow * (s.lensOpen ? s.lensFlow : 1);
+		return Math.max(0, Math.min(1, f));
+	}
+	function mdlSpeed() {
+		// FN-U-S1: the whole model's sound never changes with the narrowing;
+		// only inside the lens may it follow the speed of the drawn cells.
+		if (!s.lensOpen) return 1;
+		return Math.max(1, Math.min(MODEL_FLOW.speedMax, s.lensSpeed));
+	}
+	function mdlCutoff(flow) {
+		const M = MODEL_FLOW;
+		return (M.blockLp + (M.lp - M.blockLp) * flow) * Math.sqrt(mdlSpeed());
+	}
+	function mdlGain(flow) {
+		let gn = (REF * Math.pow(flow, 1.5) * dbToGain(MODEL_FLOW.db)) / MDL_RMS;
+		gn *= Math.pow(mdlSpeed(), -0.25);
+		if (s.readingDuck) gn *= dbToGain(DUCK.readingDb);
+		return gn;
+	}
+
+	/**
+	 * SND-MDL-FLOW onto the tool chain (low-pass mode). Only in the room,
+	 * and only while no lapse wash or tool owns the chain (I.1). `delay`:
+	 * the chain's noise is still fading from its previous use.
+	 */
+	function writeModel(dur, delay = 0) {
+		const d = Math.max(dur, 0.05);
+		if (!s.room) {
+			if (s.tool === 'model') {
+				rampTo(g.tool.noiseGain.gain, 0, d);
+				s.tool = 'off';
+			}
+			return;
+		}
+		if (s.tool !== 'off' && s.tool !== 'model') return;
+		const f = mdlEffFlow();
+		if (s.tool !== 'model') {
+			setToolFilter('lowpass', mdlCutoff(f), MODEL_FLOW.q, delay);
+			rampTo(g.tool.gain1.gain, 0, 0.05);
+			rampTo(g.tool.gain2.gain, 0, 0.05);
+			s.tool = 'model';
+		}
+		rampTo(g.tool.bp.frequency, mdlCutoff(f), d, now() + delay);
+		rampTo(g.tool.noiseGain.gain, mdlGain(f), d, now() + delay);
+	}
+
+	/** Hands the tool chain from the model's flow to a lapse or a tool:
+	 *  the flow fades in 0.1 s; returns the delay before the new use. */
+	function releaseModelChain() {
+		if (s.tool !== 'model') return 0;
+		rampTo(g.tool.noiseGain.gain, 0, 0.1);
+		s.tool = 'off';
+		return 0.12;
+	}
+
+	function startPad(kind, P, amp) {
+		if (!g.pad) return false;
+		const t = now();
+		s.padKind = kind;
+		s.padUntil = clock + P.attack + P.hold + P.release;
+		stats.padPlays++;
+		if (canWrite) {
+			g.pad.oscs[0].frequency.setValueAtTime(P.f1, t);
+			g.pad.oscs[1].type = 'sine';
+			g.pad.oscs[1].frequency.setValueAtTime(P.f2, t);
+			const gn = g.pad.gain.gain;
+			holdParam(gn, t);
+			gn.linearRampToValueAtTime(amp, t + P.attack);
+			gn.setValueAtTime(amp, t + P.attack + P.hold);
+			gn.linearRampToValueAtTime(0, t + P.attack + P.hold + P.release);
+			noteEnd(gn, t + P.attack + P.hold + P.release, 0);
+			events += 6;
+		}
+		// I.1: while the pad sounds the window air yields to 0.
+		if (s.air) {
+			s.airYield = true;
+			writeAir(0.5);
+		}
+		return true;
+	}
+
+	// ── Update 01: the heart's place and the beat clock's rate (I.2) ──
+	/** The place the heartbeat should have: 0 monitor, 1 / 2 stands. */
+	function placeWanted() {
+		const st = HEART_STATES[s.heartStep];
+		if (st && st.place === 'stand') return s.standSel === 'healthy' ? 1 : 2;
+		return 0;
+	}
+
+	/** The current beat (the latest ring entry at or before the clock):
+	 *  fills cur[] = [index, time, period, dub]; false if none. */
+	const cur = [0, 0, 0, 0];
+	function currentBeat(at) {
+		let best = -1;
+		for (let k = 0; k < ringLen; k++) {
+			const i = (ringHead + k) % RING;
+			if (ringTime[i] <= at && ringIndex[i] > best) {
+				best = ringIndex[i];
+				cur[0] = best;
+				cur[1] = ringTime[i];
+				cur[2] = ringPeriod[i];
+				cur[3] = ringDub[i];
+			}
+		}
+		return best >= 0;
+	}
+
+	/**
+	 * SND-HRT-SWITCH: moves the heartbeat to the wanted place, but only in
+	 * the silent gap of a beat (the envelopes are 0 there: nothing clicks,
+	 * nothing glides). Called once per frame by the engine before it
+	 * writes the panner. Returns true when the place changed this frame.
+	 */
+	function updatePlace() {
+		const want = placeWanted();
+		if (want === s.placeNow) return false;
+		if (clockRuns()) {
+			if (currentBeat(clock)) {
+				const since = clock - cur[1];
+				if (since < cur[3] + GAP.afterDub || since > cur[2] - GAP.beforeLub) return false;
+				const margin = Math.min(since - cur[3] - GAP.envEnd, cur[2] - since) * 1000;
+				stats.switchLastSinceMs = Math.round(since * 1000);
+				if (stats.switchMarginMinMs === null || margin < stats.switchMarginMinMs)
+					stats.switchMarginMinMs = Math.round(margin);
+			} else if (s.nextBeat - clock < GAP.beforeLub) return false;
+		}
+		s.placeNow = want;
+		stats.switches++;
+		return true;
+	}
+
+	/** Rate of the next beat to schedule, without committing it. */
+	function effortPeek() {
+		if (s.effort !== 'up' && s.effort !== 'down') return s.rate;
+		const x = Math.min(1, (s.effK + 1) / s.effN);
+		const sm = x * x * (3 - 2 * x);
+		return s.effFrom + (s.effTo - s.effFrom) * sm;
+	}
+
+	/** Commits the rate of the beat just scheduled. */
+	function effortCommit(rate) {
+		s.rate = rate;
+		s.period = 60 / rate;
+		if (s.period < stats.minPeriod) stats.minPeriod = s.period;
+		if (s.effort !== 'up' && s.effort !== 'down') return;
+		s.effK++;
+		if (s.effK >= s.effN) {
+			s.rate = s.effTo;
+			s.period = 60 / s.effTo;
+			if (s.effTo > EFFORT.restRate + 0.01) {
+				s.effort = 'hold';
+				s.effHoldUntil = clock + s.effHoldS;
+			} else s.effort = 'rest';
+		}
+	}
+
+	/** A smooth step of the rate from the current one to `to` over n
+	 *  beats (a turn on the way back starts from the current rate). */
+	function startEffort(to, n) {
+		if (Math.abs(to - s.rate) < 0.01) {
+			s.effort = to > EFFORT.restRate + 0.01 ? 'hold' : 'rest';
+			if (s.effort === 'hold') s.effHoldUntil = clock + s.effHoldS;
+			return;
+		}
+		s.effFrom = s.rate;
+		s.effTo = to;
+		s.effK = 0;
+		s.effN = Math.max(1, n);
+		s.effort = to > s.rate ? 'up' : 'down';
+		if (s.effort === 'up') stats.effortRuns++;
+	}
+
+	/** The rest rate at once (calm, a rest, leaving the room for the
+	 *  inside: F-164, one steady rate inside the artery). */
+	function resetEffort() {
+		s.effort = 'rest';
+		s.rate = EFFORT.restRate;
+		s.period = BEAT_PERIOD;
+		s.effHoldUntil = Infinity;
+	}
+
+	// ── Update 01: the room and its fades (I.4) ──
+	function enterRoom(o) {
+		const fade = o.fade > 0 ? o.fade : 0.4;
+		stopTool();
+		stopLapse(true);
+		stopTicker(null, 0.1);
+		s.replay = 'idle';
+		s.replayFallen = false;
+		s.quietT0 = Infinity;
+		s.returnSettleAt = Infinity;
+		const wasFinished = s.finished;
+		s.finished = false;
+		s.room = true;
+		s.space = 'room';
+		s.bedLevelDb = 0;
+		s.muffle = 0;
+		s.timeMode = 'none';
+		s.pulse = 0;
+		s.bedPlace = 'head';
+		if (wasFinished || !sessionMuted()) rampTo(g.stage.gain.gain, stageTarget(), 0.4);
+		// The inside bed is out: the student is outside the stream (I.1).
+		api.setBed({ flow: 0 }, Math.max(0.4, fade));
+		if (o.modelFlow !== undefined && Number.isFinite(o.modelFlow))
+			s.mdlFlow = Math.max(0, Math.min(1, o.modelFlow));
+		s.lensOpen = false;
+		s.mdlBlockUntil = -Infinity;
+		s.mdlReturnUntil = -Infinity;
+		const heartOn = o.heart === true || (o.heart !== false && s.heartStep !== 'OFF');
+		if (heartOn && s.heartStep !== 'STAND') api.setHeart('STAND');
+		else if (o.heart === false && s.heartStep !== 'OFF') api.setHeart('OFF');
+		writeRoom(Math.max(0.4, fade));
+		startAir(o.airIn > 0 ? o.airIn : ROOM_U01.airIn);
+		writeModel(Math.max(MODEL_FLOW.minRamp, fade));
+		return true;
+	}
+
+	function leaveRoom(fade) {
+		if (!s.room) return false;
+		s.room = false;
+		s.lensOpen = false;
+		stopAir(fade);
+		writeModel(fade);
+		writeRoom(fade);
+		if (s.heartStep === 'STAND') {
+			s.heartStep = 'ROOM';
+			applyHeart(0.5);
+		}
+		// A climb ends as it would by itself: back over 12 beats.
+		if (s.effort === 'up' || s.effort === 'hold') startEffort(EFFORT.restRate, EFFORT.downBeats);
+		if (s.padKind === 'mdl' && padSounding()) cutPad();
+		return true;
+	}
+
+	function cutPad() {
+		if (!g.pad) return;
+		rampTo(g.pad.gain.gain, 0, 0.3);
+		s.padUntil = clock;
+		s.padKind = null;
+	}
+
+	/** SND-ROOM-DOCK: into the docked capsule inside the world fade. */
+	function dock(o) {
+		const fade = o.fade > 0 ? o.fade : DOCK.fade;
+		leaveRoom(fade);
+		if (o.heart && o.heart in HEART_STATES) api.setHeart(o.heart);
+		s.markId = 'SND-ROOM-DOCK';
+		s.markAt = clock + fade;
+		return true;
+	}
+
+	/** SND-ROOM-UNDOCK: back into the room inside the world fade. */
+	function undock(o) {
+		const fade = o.fade > 0 ? o.fade : DOCK.fade;
+		enterRoom({ ...o, fade, airIn: ROOM_U01.airInUndock });
+		s.markId = 'SND-ROOM-UNDOCK';
+		s.markAt = clock + fade;
+		return true;
+	}
+
+	/** SND-MDL-BLOCK: the flow to 0 over 3 s, the low-pass closing to
+	 *  120 Hz while the level falls, the last second a fade to nothing. */
+	function modelBlock(o) {
+		if (!s.room) return false;
+		const fall = o.seconds > 0 ? o.seconds : MODEL_FLOW.block;
+		const f0 = mdlEffFlow();
+		s.mdlBlockFrom = s.mdlFlow;
+		s.mdlBlockUntil = clock + fall;
+		s.mdlReturnUntil = -Infinity;
+		s.mdlFlow = 0;
+		if (s.tool !== 'model') {
+			writeModel(fall);
+			return true;
+		}
+		rampTo(g.tool.bp.frequency, MODEL_FLOW.blockLp * Math.sqrt(mdlSpeed()), fall);
+		if (!canWrite) return true;
+		const ng = g.tool.noiseGain.gain;
+		const t = now();
+		const last = Math.min(MODEL_FLOW.lastFade, fall * 0.5);
+		const body = fall - last;
+		holdParam(ng, t);
+		for (let k = 1; k <= 3; k++) {
+			const tk = (body * k) / 3;
+			ng.linearRampToValueAtTime(mdlGain(f0 * (1 - tk / fall)), t + tk);
+		}
+		ng.linearRampToValueAtTime(0, t + fall);
+		noteEnd(ng, t + fall, 0);
+		events += 6;
+		return true;
+	}
+
+	/** SND-MDL-RETURN: the flow back over 3 s; the warm pad once per lesson
+	 *  (not if SND-S4-RETURN's pad has played; `pad: false` never). */
+	function modelReturn(o) {
+		if (!s.room) return false;
+		const rise = o.seconds > 0 ? o.seconds : MODEL_FLOW.rise;
+		s.mdlBlockUntil = -Infinity;
+		s.mdlReturnUntil = clock + rise;
+		s.mdlFlow = o.flow >= 0 ? Math.min(1, o.flow) : 1;
+		writeModel(rise);
+		if (o.pad !== false && g.pad && !padSounding()) {
+			if (s.warmDone) stats.padSkippedOnce++;
+			else startPad('mdl', MDL_PAD, MDL_PAD_AMP);
+		}
+		return true;
+	}
+
+	/** The lens opens / moves / closes: the flow dips in 60 ms, its place
+	 *  changes at the bottom of the dip (engine), and it rises in 0.4 s with
+	 *  the new spot's values. Positions are written once per move. */
+	function lensChange(open, flow, speed) {
+		const M = MODEL_FLOW;
+		const sounding = s.tool === 'model' && mdlEffFlow() > 0.001;
+		s.lensOpen = open;
+		if (open) {
+			if (flow !== undefined && Number.isFinite(flow)) s.lensFlow = Math.max(0, Math.min(1, flow));
+			if (speed !== undefined && Number.isFinite(speed)) s.lensSpeed = speed;
+		} else {
+			s.lensFlow = 1;
+			s.lensSpeed = 1;
+		}
+		s.lensMoveAt = clock + M.lensMove;
+		if (!sounding || !canWrite) {
+			writeModel(M.lensRise, sounding ? M.lensMove + 0.01 : 0);
+			return;
+		}
+		const ng = g.tool.noiseGain.gain;
+		const t = now();
+		holdParam(ng, t);
+		ng.linearRampToValueAtTime(0, t + M.lensDip);
+		events += 2;
+		const f = mdlEffFlow();
+		const tr = t + M.lensMove + 0.01;
+		holdParam(g.tool.bp.frequency, tr);
+		g.tool.bp.frequency.linearRampToValueAtTime(mdlCutoff(f), tr + M.lensRise);
+		noteEnd(g.tool.bp.frequency, tr + M.lensRise, mdlCutoff(f));
+		ng.setValueAtTime(0, tr);
+		ng.linearRampToValueAtTime(mdlGain(f), tr + M.lensRise);
+		noteEnd(ng, tr + M.lensRise, mdlGain(f));
+		events += 4;
 	}
 
 	function writeBuses(dur) {
@@ -407,6 +916,7 @@ export function createAudioCore(graph) {
 			dur,
 		);
 		if (s.tool === 'bed') rampTo(g.tool.noiseGain.gain, modelBedGain(), dur);
+		else if (s.tool === 'model') rampTo(g.tool.noiseGain.gain, mdlGain(mdlEffFlow()), dur);
 		rampTo(g.buses.heart.gain, s.monitorOnly ? 0 : 1, dur);
 		let ui = 1;
 		if (s.session === 'blurred') ui = 0;
@@ -429,7 +939,12 @@ export function createAudioCore(graph) {
 		writeBuses(d);
 		writeRoom(d);
 		writeBed(d);
+		if (s.air && g.far) {
+			rampTo(g.far.bp.frequency, ROOM_U01.airHz, 0.05);
+			rampTo(g.far.bp.Q, ROOM_U01.airQ, 0.05);
+		}
 		writeFarSteady(d);
+		writeModel(d);
 		rampTo(g.heart.level.gain, heartLevel(), d);
 		rampTo(g.heart.chest.frequency, heartChest(), d);
 		if (clockRuns() && s.nextBeat !== Infinity && s.nextBeat < clock)
@@ -455,6 +970,8 @@ export function createAudioCore(graph) {
 			s.realSince = Infinity;
 			return prev !== next;
 		}
+		// From silence the heartbeat takes its place at once (no beat sounds).
+		if (prev === 'OFF') s.placeNow = placeWanted();
 		const target = heartLevel();
 		const st = HEART_STATES[next];
 		// The beat clock (re)starts: first lub 0.25 s from now (D.3); a
@@ -467,10 +984,12 @@ export function createAudioCore(graph) {
 				holdParam(lvl, now());
 				if (how === 'half') {
 					lvl.linearRampToValueAtTime(target * 0.5, ctxAt(s.nextBeat));
-					lvl.linearRampToValueAtTime(target, ctxAt(s.nextBeat + T));
+					lvl.linearRampToValueAtTime(target, ctxAt(s.nextBeat + s.period));
+					noteEnd(lvl, ctxAt(s.nextBeat + s.period), target);
 				} else {
 					lvl.linearRampToValueAtTime(0, now() + 0.05);
-					lvl.linearRampToValueAtTime(target, ctxAt(s.nextBeat + 2 * T));
+					lvl.linearRampToValueAtTime(target, ctxAt(s.nextBeat + 2 * s.period));
+					noteEnd(lvl, ctxAt(s.nextBeat + 2 * s.period), target);
 				}
 				events += 3;
 			}
@@ -486,6 +1005,7 @@ export function createAudioCore(graph) {
 					st.chest,
 					now() + st.chestRamp,
 				);
+				noteEnd(g.heart.chest.frequency, now() + st.chestRamp, st.chest);
 				events += 3;
 			}
 		} else rampTo(g.heart.chest.frequency, heartChest(), 0.3);
@@ -512,6 +1032,9 @@ export function createAudioCore(graph) {
 		if (!clockRuns()) {
 			s.nextBeat = Infinity;
 			ringLen = 0;
+			// The beat stops (calm, a rest, PAUSED): a climb ends; the beat
+			// comes back at the rest rate (I.8).
+			resetEffort();
 		} else if (s.nextBeat === Infinity) s.nextBeat = clock + FIRST_BEAT_DELAY;
 	}
 
@@ -529,8 +1052,9 @@ export function createAudioCore(graph) {
 		return s.placeFrom + (s.placeTo - s.placeFrom) * x;
 	}
 
-	/** Writes the ~25 parameter events of one beat at clock time tb. */
-	function writeBeat(tb) {
+	/** Writes the ~25 parameter events of one beat at clock time tb, its
+	 *  second sound `dub` s after the first (per beat: SND-HRT-EFFORT). */
+	function writeBeat(tb, dub) {
 		const before = events;
 		const t = ctxAt(tb);
 		const h = g.heart;
@@ -538,7 +1062,7 @@ export function createAudioCore(graph) {
 		const parts = [R.lub, R.dub];
 		for (let i = 0; i < 2; i++) {
 			const p = parts[i];
-			const ts = i === 0 ? t : t + DUB_OFFSET;
+			const ts = i === 0 ? t : t + dub;
 			const amp = i === 0 ? 1 : DUB_AMP;
 			h.tone.frequency.setValueAtTime(p.f0, ts);
 			h.tone.frequency.exponentialRampToValueAtTime(p.f1, ts + p.glide);
@@ -557,20 +1081,23 @@ export function createAudioCore(graph) {
 		const [floor, peak] = farLevels();
 		if (peak > 0) {
 			const fg = g.far.gain.gain;
-			const fs = t + FAR_SWELL_START;
+			const fs = t + FAR_SWELL_START + (dub - DUB_OFFSET);
 			fg.setValueAtTime(floor, fs);
 			fg.linearRampToValueAtTime(peak, fs + FAR_SWELL_ATTACK);
 			fg.setTargetAtTime(floor, fs + FAR_SWELL_ATTACK, FAR_SWELL_TAU);
+			noteEnd(fg, Infinity, floor);
 			events += 3;
 		}
 		stats.beatsWritten++;
 		stats.eventsLastBeat = events - before;
 	}
 
-	function pushRing(tb, index) {
+	function pushRing(tb, index, period, dub) {
 		const i = (ringHead + ringLen) % RING;
 		ringTime[i] = tb;
 		ringIndex[i] = index;
+		ringPeriod[i] = period;
+		ringDub[i] = dub;
 		if (ringLen < RING) ringLen++;
 		else ringHead = (ringHead + 1) % RING;
 	}
@@ -716,7 +1243,10 @@ export function createAudioCore(graph) {
 		// (their timers are frozen); SND-CALM-READY belongs to the pauses.
 		if (
 			sessionMuted() &&
-			(cue.bus === 'world' || id === 'SND-UI-HINT1' || id === 'SND-UI-HINT2')
+			(cue.bus === 'world' ||
+				cue.noCalm ||
+				id === 'SND-UI-HINT1' ||
+				id === 'SND-UI-HINT2')
 		) {
 			stats.cuesDropped++;
 			return false;
@@ -778,6 +1308,12 @@ export function createAudioCore(graph) {
 		if (id === 'SND-S4-RETURN') return flowReturn({});
 		if (id === 'SND-S5-LOG') return playLogPad();
 		if (id === 'SND-S5-FINISH') return finish();
+		// Update 01 (SOUND_LIST part I).
+		if (id === 'SND-MDL-BLOCK') return modelBlock({ seconds: duration });
+		if (id === 'SND-MDL-RETURN') return modelReturn({ seconds: duration });
+		if (id === 'SND-ROOM-DOCK') return dock({});
+		if (id === 'SND-ROOM-UNDOCK') return undock({});
+		if (id === 'SND-HRT-EFFORT') return api.setStairs(variant !== 'off', duration);
 		return false;
 	}
 
@@ -911,19 +1447,24 @@ export function createAudioCore(graph) {
 			s.lapseFlowSave = s.flow;
 			api.setBed({ flow: 0 }, LAPSE.bedRamp);
 		}
-		if (s.tool !== 'off' && s.tool !== 'bed') stopTool();
+		if (s.tool !== 'off' && s.tool !== 'bed' && s.tool !== 'model') stopTool();
+		// The model room: the cutaway's flow is off during a run (its blood
+		// is hidden and frozen) and the chain carries the wash (I.1).
+		const d0 = releaseModelChain();
 		if (s.tool === 'off') {
 			s.tool = 'lapse';
-			setToolFilter('bandpass', LAPSE.washHz, LAPSE.washQ);
+			setToolFilter('bandpass', LAPSE.washHz, LAPSE.washQ, d0);
 			rampTo(g.tool.gain1.gain, 0, 0.05);
 			rampTo(g.tool.gain2.gain, 0, 0.05);
 			if (canWrite) {
 				const amp = toolNoiseAmp(LAPSE.washDb, LAPSE.washHz, LAPSE.washQ);
 				const ng = g.tool.noiseGain.gain;
-				holdParam(ng, now());
-				ng.linearRampToValueAtTime(amp, now() + LAPSE.fadeIn);
+				const t0 = now() + d0;
+				holdParam(ng, t0);
+				ng.linearRampToValueAtTime(amp, t0 + LAPSE.fadeIn);
 				ng.setValueAtTime(amp, now() + dur - LAPSE.fadeOut);
 				ng.linearRampToValueAtTime(0, now() + dur);
+				noteEnd(ng, now() + dur, 0);
 				events += 4;
 			}
 		}
@@ -940,6 +1481,8 @@ export function createAudioCore(graph) {
 		if (s.tool === 'lapse') {
 			if (early) rampTo(g.tool.noiseGain.gain, 0, 0.15);
 			s.tool = 'off';
+			// The cutaway's flow comes back once the wash has gone.
+			if (s.room) writeModel(1.0, early ? 0.16 : 0);
 		}
 		if (s.lapseBedOff) {
 			s.lapseBedOff = false;
@@ -1013,6 +1556,7 @@ export function createAudioCore(graph) {
 			bg.linearRampToValueAtTime(bedGainValue(f0 * (1 - tk / fall)), t + tk);
 		}
 		bg.linearRampToValueAtTime(0, t + fall);
+		noteEnd(bg, t + fall, 0);
 		events += 6;
 	}
 
@@ -1027,23 +1571,26 @@ export function createAudioCore(graph) {
 		if (!kind || sessionMuted()) return false;
 		if (s.tool === 'lapse') stopLapse(true);
 		stopTicker('SND-S4-STENT', 0.02);
+		// On the cutaway in the room: the model's flow is 0 while a tool runs.
+		const d0 = releaseModelChain();
 		const t = g.tool;
 		s.tool = kind;
 		if (kind === 'wire') {
 			const W = TOOL.wire;
-			setToolFilter('bandpass', W.hz, W.q);
-			rampTo(t.noiseGain.gain, toolNoiseAmp(W.db, W.hz, W.q), W.attack);
+			setToolFilter('bandpass', W.hz, W.q, d0);
+			rampTo(t.noiseGain.gain, toolNoiseAmp(W.db, W.hz, W.q), W.attack, now() + d0);
 			rampTo(t.gain1.gain, 0, 0.05);
 			rampTo(t.gain2.gain, 0, 0.05);
 			return true;
 		}
 		const P = TOOL.press;
 		const off = kind === 'stent' ? TOOL.stentDb - P.db : 0;
-		setToolFilter('bandpass', P.noiseHz, P.noiseQ);
+		setToolFilter('bandpass', P.noiseHz, P.noiseQ, d0);
 		rampTo(
 			t.noiseGain.gain,
 			toolNoiseAmp(P.noiseDb + off, P.noiseHz, P.noiseQ),
 			P.attack,
+			now() + d0,
 		);
 		writePress(P.attack);
 		if (kind === 'stent')
@@ -1089,6 +1636,7 @@ export function createAudioCore(graph) {
 		}
 		s.tool = 'off';
 		s.toolInBand = false;
+		if (s.room) writeModel(1.0, kind === 'wire' ? TOOL.wire.release + 0.01 : TOOL.press.release + 0.01);
 		return true;
 	}
 
@@ -1120,8 +1668,14 @@ export function createAudioCore(graph) {
 		gn.linearRampToValueAtTime(LOG_AMP, t + L.attack);
 		gn.setValueAtTime(LOG_AMP, t + L.attack + L.hold);
 		gn.linearRampToValueAtTime(0, t + L.attack + L.hold + L.release);
+		noteEnd(gn, t + L.attack + L.hold + L.release, 0);
 		events += 6;
 		s.padUntil = clock + L.attack + L.hold + L.release;
+		s.padKind = 'log';
+		if (s.air) {
+			s.airYield = true;
+			writeAir(0.5);
+		}
 		return true;
 	}
 
@@ -1132,6 +1686,7 @@ export function createAudioCore(graph) {
 		stopLapse(true);
 		stopTicker(null, 0.3);
 		s.finished = true;
+		stopAir(FINISH.fade);
 		rampTo(g.stage.gain.gain, 0, FINISH.fade);
 		s.heartStep = 'OFF';
 		applyHeart(0, FINISH.fade);
@@ -1144,6 +1699,22 @@ export function createAudioCore(graph) {
 	 *  the lesson plays it again from its start after the 1.0 s still
 	 *  first frame (UI-22). A hold ends as a release (UI-67). */
 	function cutForCalm() {
+		// Update 01 (I.8): a climb ends as a release (UI-67); the cutaway's
+		// block or return and the model pad are cut and play again from
+		// their start when the lesson replays them after the still frame.
+		if (s.effort !== 'rest') resetEffort();
+		if (s.padKind === 'mdl' && padSounding()) cutPad();
+		if (clock < s.mdlBlockUntil) {
+			s.mdlFlow = s.mdlBlockFrom;
+			s.mdlBlockUntil = -Infinity;
+			writeModel(0.3);
+		} else if (clock < s.mdlReturnUntil) {
+			s.mdlFlow = 0;
+			s.mdlReturnUntil = -Infinity;
+			writeModel(0.3);
+		}
+		s.markAt = Infinity;
+		s.markId = null;
 		stopTool();
 		if (s.lapseEnd !== Infinity || s.tool === 'lapse') stopLapse(true);
 		stopTicker(null, 0.1);
@@ -1158,6 +1729,9 @@ export function createAudioCore(graph) {
 	/** Scene defaults (B.3): call once on entering scene n (0-5). */
 	function enterScene(n, o) {
 		const k = Math.max(0, Math.min(5, n | 0));
+		// Inside the artery: out of the room, one steady rate (F-164).
+		leaveRoom(0.4);
+		if (s.effort !== 'rest') resetEffort();
 		stopTool();
 		stopLapse(true);
 		stopTicker(null, 0.1);
@@ -1209,8 +1783,21 @@ export function createAudioCore(graph) {
 		events -= pumpEndEvents;
 		let deferred = false;
 
-		// 1. The beat.
+		// 0. A filter-type change of the tool chain, now that it is quiet.
+		if (s.toolTypePending && clock >= s.toolTypeAt) {
+			if (canWrite) g.tool.bp.type = s.toolTypePending;
+			s.toolTypePending = null;
+		}
+		// The climb's hold has run out: back over 12 beats (I.2).
+		if (s.effort === 'hold' && clock >= s.effHoldUntil)
+			startEffort(EFFORT.restRate, EFFORT.downBeats);
+
+		// 1. The beat. Each beat takes its own period and second-sound
+		// offset from the rate of SND-HRT-EFFORT (70 at rest), so a change
+		// of rate loses or doubles no beat (QA-SND-7).
 		while (s.nextBeat - clock < LOOKAHEAD) {
+			const rate = effortPeek();
+			const dub = dubForRate(rate);
 			// The sound only while the heartbeat state is not OFF; the
 			// monitor's beats run whenever the clock does.
 			if (canWrite && s.heartEff !== 'OFF') {
@@ -1218,11 +1805,12 @@ export function createAudioCore(graph) {
 					deferred = true;
 					break;
 				}
-				writeBeat(s.nextBeat);
+				writeBeat(s.nextBeat, dub);
 			}
+			effortCommit(rate);
 			s.beatIndex++;
-			pushRing(s.nextBeat, s.beatIndex);
-			s.nextBeat += T;
+			pushRing(s.nextBeat, s.beatIndex, 60 / rate, dub);
+			s.nextBeat += 60 / rate;
 		}
 
 		// 2. Timed state: REAL lasts 3 s at full level, then 6 dB lower.
@@ -1236,6 +1824,31 @@ export function createAudioCore(graph) {
 			writeFarSteady(1);
 		}
 		if (s.warm && clock > s.padUntil) s.warm = 0;
+		// Update 01: the pad has finished (the once-per-lesson warm pad
+		// counts as played only now, I.8); the window air returns over 2 s;
+		// its slow drift; the arrival mark of a dock / undock fade.
+		if (s.padKind && clock >= s.padUntil) {
+			if (s.padKind === 'warm' || s.padKind === 'mdl') s.warmDone = true;
+			s.padKind = null;
+		}
+		if (s.air) {
+			if (s.airYield && !padSounding()) {
+				s.airYield = false;
+				writeAir(ROOM_U01.afterPad);
+			} else if (clock >= s.airNext) {
+				const span = ROOM_U01.driftMin + (ROOM_U01.driftMax - ROOM_U01.driftMin) * rand01();
+				s.airDrift = dbToGain(ROOM_U01.driftDb * RANDOM[rnd++ & 63]);
+				s.airNext = clock + span;
+				if (!s.airYield) writeAir(span);
+			}
+		}
+		if (clock >= s.markAt) {
+			const id = s.markId;
+			s.markAt = Infinity;
+			s.markId = null;
+			// A calm state entered during the fade: no arrival mark (I.8).
+			if (id && !sessionMuted()) trigger(id, 'mark', 0, 1, 1);
+		}
 		if (s.lapseEnd <= clock) stopLapse(false);
 		if (s.replay === 'stage') {
 			const t = clock - s.replayT0;
@@ -1311,6 +1924,7 @@ export function createAudioCore(graph) {
 					(REF * dbToGain(roomDb())) / ROOM_RMS,
 					now() + 1.8,
 				);
+				noteEnd(gn, now() + 1.8, (REF * dbToGain(roomDb())) / ROOM_RMS);
 				events += 3;
 			}
 			trigger('SND-SYS-START', null, 0, 1, 1);
@@ -1354,6 +1968,9 @@ export function createAudioCore(graph) {
 			writeRoom(dur);
 			if (p.warm && g.pad && !s.warm) {
 				s.warm = 1;
+				s.padKind = 'warm';
+				stats.padPlays++;
+				if (s.air) s.airYield = true;
 				s.padUntil = clock + PAD.attack + PAD.hold + PAD.release;
 				if (canWrite) {
 					g.pad.oscs[0].frequency.setValueAtTime(PAD.f1, now());
@@ -1364,6 +1981,7 @@ export function createAudioCore(graph) {
 					gn.linearRampToValueAtTime(PAD_AMP, now() + PAD.attack);
 					gn.setValueAtTime(PAD_AMP, now() + PAD.attack + PAD.hold);
 					gn.linearRampToValueAtTime(0, s.padUntil + offset);
+					noteEnd(gn, s.padUntil + offset, 0);
 					events += 4;
 				}
 			}
@@ -1418,6 +2036,7 @@ export function createAudioCore(graph) {
 				holdParam(rg, now());
 				rg.linearRampToValueAtTime(rv * dip, now() + f);
 				rg.linearRampToValueAtTime(rv, now() + 2 * f);
+				noteEnd(rg, now() + 2 * f, rv);
 				events += 3;
 				if (s.heartEff !== 'OFF') {
 					const hl = g.heart.level.gain;
@@ -1425,6 +2044,7 @@ export function createAudioCore(graph) {
 					holdParam(hl, now());
 					hl.linearRampToValueAtTime(hv * dip, now() + f);
 					hl.linearRampToValueAtTime(hv, now() + 2 * f);
+					noteEnd(hl, now() + 2 * f, hv);
 					events += 3;
 				}
 			}
@@ -1466,6 +2086,12 @@ export function createAudioCore(graph) {
 				rampTo(
 					g.tool.noiseGain.gain,
 					modelBedGain(),
+					on ? DUCK.readingIn : DUCK.readingOut,
+				);
+			else if (s.tool === 'model')
+				rampTo(
+					g.tool.noiseGain.gain,
+					mdlGain(mdlEffFlow()),
 					on ? DUCK.readingIn : DUCK.readingOut,
 				);
 			rampTo(
@@ -1595,6 +2221,75 @@ export function createAudioCore(graph) {
 			cuePlayed.fill(0);
 		},
 
+		// ── Update 01 (SOUND_LIST part I) ──────────────────────────
+		/** The model room (I.4): room colour, window air, the cutaway's
+		 *  flow, the heartbeat at the selected stand. o: { heart, modelFlow,
+		 *  fade, airIn }. */
+		enterRoom(o) {
+			return enterRoom(o || {});
+		},
+		dock(o) {
+			return dock(o || {});
+		},
+		undock(o) {
+			return undock(o || {});
+		},
+		/** 'healthy' | 'patient' | null (= the patient's heart). */
+		setSelectedHeart(which) {
+			s.standSel = which === 'healthy' ? 'healthy' : 'patient';
+			return true;
+		},
+		updatePlace,
+		/** The stand's distance compensation (engine, at a switch). */
+		setStandComp(c) {
+			const v = Number.isFinite(c) && c > 0 ? c : 1;
+			if (Math.abs(v - s.standComp) < 1e-4) return;
+			s.standComp = v;
+			if (s.heartEff !== 'OFF') rampTo(g.heart.level.gain, heartLevel(), 0.02);
+		},
+		/**
+		 * SND-HRT-EFFORT. on: up to 100 per minute over 8 beats, held for
+		 * `holdS` s (default: until setStairs(false)), back over 12 beats.
+		 * Model room only, and only while the beat clock runs.
+		 */
+		setStairs(on, holdS) {
+			if (on) {
+				if (!s.room || !clockRuns()) return false;
+				s.effHoldS = holdS > 0 ? holdS : Infinity;
+				if (s.effort === 'hold') {
+					s.effHoldUntil = clock + s.effHoldS;
+					return true;
+				}
+				if (s.effort === 'up') return true;
+				startEffort(EFFORT.rate, EFFORT.upBeats);
+				return true;
+			}
+			if (s.effort === 'up' || s.effort === 'hold') startEffort(EFFORT.restRate, EFFORT.downBeats);
+			return true;
+		},
+		/** Model flow (I.3): `flow` whole model; `speed` the lens spot's
+		 *  (used only while the lens is open, FN-U-S1). Ramp >= 0.4 s. */
+		setModelFlow(p, ramp) {
+			const dur = Math.max(MODEL_FLOW.minRamp, ramp || 0);
+			if (p.flow !== undefined && Number.isFinite(p.flow)) s.mdlFlow = Math.max(0, Math.min(1, p.flow));
+			if (p.speed !== undefined && Number.isFinite(p.speed)) s.lensSpeed = p.speed;
+			if (p.lensFlow !== undefined && Number.isFinite(p.lensFlow))
+				s.lensFlow = Math.max(0, Math.min(1, p.lensFlow));
+			s.mdlBlockUntil = -Infinity;
+			writeModel(dur);
+			return true;
+		},
+		modelBlock(o) {
+			return modelBlock(o || {});
+		},
+		modelReturn(o) {
+			return modelReturn(o || {});
+		},
+		lensChange,
+		padSounding,
+		mdlEffFlow,
+		mdlSpeed,
+
 		/**
 		 * Takes over the lesson state and the beat ring of another core
 		 * (the silent core that ran before the context existed). Call
@@ -1602,10 +2297,13 @@ export function createAudioCore(graph) {
 		 */
 		adopt(other) {
 			Object.assign(s, other.state);
-			// The silent core had no tool chain: rebuild the bed's place.
-			if (s.tool === 'bed') s.tool = 'off';
+			// The silent core had no tool chain: rebuild the bed's place (and
+			// the cutaway's flow, Update 01).
+			if (s.tool === 'bed' || s.tool === 'model') s.tool = 'off';
 			ringTime.set(other.ringTime);
 			ringIndex.set(other.ringIndex);
+			ringPeriod.set(other.ringPeriod);
+			ringDub.set(other.ringDub);
 			ringHead = other.ringHead();
 			ringLen = other.ringLen();
 		},
@@ -1616,6 +2314,8 @@ export function createAudioCore(graph) {
 		placeBlend,
 		ringTime,
 		ringIndex,
+		ringPeriod,
+		ringDub,
 		ringHead: () => ringHead,
 		ringLen: () => ringLen,
 		flowValue,
