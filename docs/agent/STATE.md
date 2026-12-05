@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-06 00:03 +0800 | HEAD at update: f3f7071 (+ this commit) | Branch: dev
+Updated: 2026-12-06 00:12 +0800 | HEAD at update: 817a622 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -16,7 +16,8 @@ Dev server restarted 00:03 with the new webpack config. Progress estimate ~88 %.
 RUNNING:
 1. xr: bio E3-3 gate (spots 0.3-0.4 deg vs >= 0.65; scar a sliver) -> turn the hearts (HEARTS.showLeftBorderDeg),
    src/core/* only; captures of S3-12 mark 1 and state (d).
-2. bio: SCRIPT row naming the «Бодит цус» stand (docs/content/SCRIPT.md); then regenerate strings.js (main session).
+2. bio row S0-09.cap.3 DONE 817a622 (strings regenerated). lesson-designer wires it (src/scenes, src/ui; demo hides
+   the stand at S0-09 to stay <= 7:30).
 If a session ends: snapshot, re-launch the missing one with the same brief (T-007 step 6 notes).
 
 ## Next (ordered)
@@ -30,7 +31,7 @@ If a session ends: snapshot, re-launch the missing one with the same brief (T-00
 
 ## Uncommitted work expected
 
-- The two running agents' files above. Not ours: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt.
+- Why uncommitted (00:12): xr heart turn and lesson stand-caption wiring mid-edit; snapshot refs/wip/20261206-001244. Not ours: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt.
 - Owner OK needed to delete the full Inter-*.woff2 (not shipped since the subset).
 
 ## Waiting on user
