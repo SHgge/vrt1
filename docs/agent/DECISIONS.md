@@ -244,3 +244,16 @@ kept in `.claude/state/teacher-ppt/` (gitignored), never committed. Everything e
 D-016 budget, git rules) stands.
 Why: the owner wants the VR lesson to match what the teacher teaches without VR, so students who did the paper model
 recognise each step, and wants the macro view (cutaway, hearts) the teacher's pictures show.
+
+## D-019 School logo in the model room
+
+Date: 2026-12-05 14:12 +0800
+By: the owner ("logo oruul", answering the U-8 question of D-018).
+Decision: the model room shows the school identity of the sibling project VR BioLab: the "OctoLearn London School"
+logo (`src/assets/brand/octolearn-london-school.jpeg`, copied unchanged from
+`../VRbioMicroscopeDev/src/assets/octolearnlondon.jpeg`, 1182x1180, 39 KB) as a framed wall poster, as in the BioLab
+room. Licence row in docs/art/ASSETS.md: the owner's own school identity, used with the owner's permission (not CC0;
+do not reuse outside this project). The logo is decoration only: no student-facing text depends on it, it stays
+still and it is bundled locally. Placement and frame are set by cell-lookdev-artist (look) and xr-interaction-engineer
+(layout); texture size counts in PERF_BUDGET (downscale to 512 px if the budget asks).
+Why: the owner wants the room to carry the school's identity like the BioLab room.

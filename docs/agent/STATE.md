@@ -26,7 +26,7 @@ NEXT: verify each hand-back, commit; round 2 = bio puts the lesson-designer's ne
 ## Waiting on user
 
 - Headset run of the T-006 device checks (steps given in chat 2026-12-05 14:0x).
-- School name / logo for the model room (U-8) - owner confirms; until then no logo.
+- (answered) logo: D-019, OctoLearn London School poster, src/assets/brand/octolearn-london-school.jpeg.
 - Any push needs the owner's OK; agents never push or merge main. Releases: release/* branch, owner merges.
 
 ## Do not
