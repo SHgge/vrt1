@@ -27,7 +27,7 @@ NEXT: verify each set alone (worktree) and commit per owner; then B2 integration
 ## Uncommitted work expected
 
 - Why uncommitted (15:53): six Wave B1 agents are mid-edit in src/* (art, sim, xr, sound, render, lesson); bio round 4
-  is committed (c5cd6f6). Snapshot refs/wip/20261205-155239. Commit each owner's set after its hand-back, verified alone.
+  is committed (c5cd6f6). Snapshot refs/wip/20261205-155356. Commit each owner's set after its hand-back, verified alone.
 - Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
 - Older snapshots: refs/wip/20261205-031044, 20261205-022149, 20261205-001942, 20261204-172800 and older.
 
