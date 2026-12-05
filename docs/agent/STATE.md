@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-06 01:49 +0800 | HEAD at update: 6e9b688 (+ this commit) | Branch: dev
+Updated: 2026-12-06 01:57 +0800 | HEAD at update: 6e9b688 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -33,7 +33,7 @@ If a session ends: snapshot, re-launch with the same briefs (QA recheck review l
 
 ## Uncommitted work expected
 
-- Why uncommitted (01:49): lesson and xr last-fix agents mid-edit; snapshot refs/wip/20261206-014925.
+- Why uncommitted (01:57): lesson and xr last-fix agents finishing (xr waiting on its checks); snapshot refs/wip/20261206-015734.
 - Owner OK needed to delete the full Inter-*.woff2 (not shipped since the subset).
 
 ## Waiting on user
