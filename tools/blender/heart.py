@@ -1,0 +1,1330 @@
+"""Blender heart for experiment E-001 (T-007, D-028; owner: cell-lookdev-artist).
+
+Run ONLY headless, from the repository root:
+
+    /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
+        -P tools/blender/heart.py -- [--out src/assets/models/heart-u01.glb] \
+        [--voxel 0.0025] [--budget 19400] [--seed 7] [--rays 40]
+
+Nothing is downloaded and nothing is read from disk but this script: every
+shape is built here from analytic primitives, procedural noise and Blender's
+own mesh tools. Output: one GLB (glTF 2.0 binary, KHR_mesh_quantization, no
+Draco / meshopt) with two meshes in the HEART FRAME of src/bio/heart-model.js
+(metres at 3x; apex at the origin, the left ventricle's long axis +Y with the
+base at y = 0.25, +X = the patient's left, +Z = front):
+
+  Heart_Geometry        the whole heart: muscle, atria and auricles, great
+                        vessels with flat capped ends (wall ring + matte cap),
+                        groove fat, the coronary tree as separate raised tubes
+  Heart_Slice_Geometry  the mid-ventricle cut face (K.3.7) for the cross-cut form
+
+Vertex attributes (the layout of heart-model.js, so the same `Bio_HeartModel`
+program draws it):
+  POSITION  SHORT normalized (node translation + uniform scale dequantize it)
+  NORMAL    SHORT normalized
+  COLOR_0   UNSIGNED_BYTE normalized vec4 = territory weights: R LAD beyond
+            the plaque (AHA 7, 8, 13, 14, 17; F-184), G circumflex, B right
+            coronary, A atria
+  _ABAND    UNSIGNED_BYTE vec4, NOT normalized: x band code (0 muscle,
+            1 atrium, 3 coronary, 4 vessel, 5 cap, 6 cut), y occlusion x 255,
+            z fat share x 255, w scar surface weight x 255 (the loader
+            src/bio/heart-glb.js decodes it to the float `aBand`)
+Scene extras: the locator point and normal on the LAD at the plaque, the part
+triangle counts, the seed and the generator.
+
+Method (deterministic, fixed seeds):
+ 1. A signed distance field (numpy) of smooth-unioned primitives: the
+    ventricles from the SAME radius function as heart-model.js (so the cut
+    face, the territory and the locator agree), atria and crenated auricles as
+    deformed ellipsoids, great vessels as swept round cones with flat cut ends
+    and an aortic root with three sinus bulges, groove fat as lobulated tubes
+    and collars that fill the grooves with SOFT edges.
+ 2. Surface nets on a voxel grid, Newton projection of the vertices onto the
+    exact field.
+ 3. Blender's Decimate (collapse) to the triangle budget.
+ 4. Band regions cut along smooth level sets of the field (no stair steps),
+    vertices split at band borders; normals from the field gradient.
+ 5. The coronary tree (right-dominant) swept along surface paths with a little
+    tortuosity, tapering, half sunk in the groove fat.
+ 6. Ambient occlusion baked per vertex with Blender's BVH ray casts.
+ 7. GLB written by this script (no exporter add-on).
+"""
+
+import json
+import math
+import os
+import struct
+import sys
+import time
+
+import bpy
+import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
+
+T0 = time.time()
+
+
+def log(*a):
+    print('[heart.py %5.1fs]' % (time.time() - T0), *a, flush=True)
+
+
+# --------------------------------------------------------------------------
+# arguments
+# --------------------------------------------------------------------------
+
+ARGS = {'out': 'src/assets/models/heart-u01.glb', 'voxel': 0.0025, 'budget': 19400, 'seed': 7, 'rays': 40, 'preview': '', 'vgf': 0.15}
+_argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+for _i in range(0, len(_argv) - 1, 2):
+    _k = _argv[_i].lstrip('-')
+    if _k not in ARGS:
+        raise SystemExit('heart.py: unknown argument --%s' % _k)
+    ARGS[_k] = type(ARGS[_k])(_argv[_i + 1])
+VOXEL = ARGS['voxel']
+SEED = ARGS['seed']
+
+# --------------------------------------------------------------------------
+# heart frame constants: a port of src/bio/heart-model.js (HEART)
+# --------------------------------------------------------------------------
+
+L = 0.25  # ventricle length (HEART.ventricleLength)
+SEMI_X = 0.112
+SEMI_Z = 0.084
+BACK_FLATTEN = 0.84
+GROOVE_FRONT = 28.0
+GROOVE_BACK = -170.0
+CUT_S = 0.45
+PLAQUE = (30.5, 0.745)
+SOFT = 0.07
+BIG = 1.0
+
+
+def sstep(a, b, x):
+    t = np.clip((np.asarray(x, dtype=np.float64) - a) / (b - a), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def gauss(d, w):
+    return np.exp(-(d / w) * (d / w))
+
+
+def wrapdeg(d):
+    return np.mod(np.asarray(d) + 180.0, 360.0) - 180.0
+
+
+def profile(s):
+    s = np.asarray(s, dtype=np.float64)
+    sc = 0.6
+    q = s / sc
+    p1 = np.power(np.maximum(0.0, 1.0 - np.power(np.clip(1.0 - q, 0.0, None), 1.8)), 0.82)
+    v = (s - sc) / (1.0 - sc)
+    p2 = 1.0 - 0.16 * v * v
+    v3 = np.minimum(1.0, (s - 1.0) / 0.14)
+    p3 = 0.84 * np.sqrt(np.maximum(0.0, 1.0 - v3 * v3))
+    p = np.where(s < sc, p1, np.where(s <= 1.0, p2, p3))
+    return p * (1.0 - 0.06 * gauss(s - 0.985, 0.035))
+
+
+def vent_radius(theta, s):
+    """heart-model.js ventRadius (theta degrees from the front, + = patient's left)."""
+    theta = np.asarray(theta, dtype=np.float64)
+    s = np.asarray(s, dtype=np.float64)
+    t = np.radians(theta)
+    back = np.where(np.cos(t) < 0, BACK_FLATTEN, 1.0)
+    az = SEMI_Z * back
+    r = 1.0 / np.sqrt((np.sin(t) / SEMI_X) ** 2 + (np.cos(t) / az) ** 2)
+    rv = sstep(-130, -95, theta) * (1 - sstep(-5, 25, theta))
+    r = r * (1 + 0.12 * rv * sstep(0.12, 0.5, s))
+    r = r * (1 + 0.025 * gauss(wrapdeg(theta + 98), 14) * sstep(0.2, 0.6, s))
+    groove = 0.011 * gauss(wrapdeg(theta - GROOVE_FRONT), 9) + 0.008 * gauss(wrapdeg(theta - GROOVE_BACK), 10)
+    r = r - groove * sstep(0.03, 0.22, s) * np.where(s > 1, 1 - sstep(1, 1.08, s), 1.0)
+    return np.maximum(0.0, r * profile(s))
+
+
+def vshift(s):
+    return 0.018 * (1 - sstep(0, 0.6, s))
+
+
+def vent_point(theta, s, lift=0.0):
+    r = vent_radius(theta, s) + lift
+    t = math.radians(theta)
+    return np.array([r * math.sin(t) + vshift(s), s * L, r * math.cos(t)], dtype=np.float64)
+
+
+def theta_s(P):
+    """Inverse of vent_point's parametrisation (theta degrees, s) for points (N,3)."""
+    s = P[..., 1] / L
+    dx = P[..., 0] - vshift(np.clip(s, 0, 1.14))
+    th = np.degrees(np.arctan2(dx, P[..., 2]))
+    return th, s
+
+
+def territory(theta, s):
+    """heart-model.js territory(): R LAD beyond the plaque, G circumflex, B right coronary."""
+    theta = np.asarray(theta, dtype=np.float64)
+    s = np.asarray(s, dtype=np.float64)
+    d = wrapdeg(theta - GROOVE_FRONT)
+    k = SOFT
+    below = 1 - sstep(0.6 - k, 0.6 + k * 0.4, s)
+    ant = sstep(-14, -4, d) * (1 - sstep(70, 88, d))
+    apex = 1 - sstep(0.07, 0.15, s)
+    top = 1 - sstep(0.98, 1.05, s)
+    R = np.minimum(1, np.maximum(ant * below, apex)) * top
+    g = sstep(70, 88, d) * (1 - sstep(140, 160, d))
+    b = np.where(d < 0, 1 - sstep(-14, -4, d), sstep(140, 160, d))
+    G = np.maximum(0, np.minimum(1 - R, g * (1 - apex) * top))
+    B = np.maximum(0, np.minimum(1 - R - G, b * (1 - apex * 0.9) * top))
+    return R, G, B
+
+
+# --------------------------------------------------------------------------
+# procedural noise (deterministic sine sums; cheap and smooth)
+# --------------------------------------------------------------------------
+
+
+class SineNoise:
+    def __init__(self, seed, n, wavelength):
+        rng = np.random.default_rng(seed)
+        d = rng.normal(size=(n, 3))
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        f = (2 * math.pi / wavelength) * (0.7 + 0.6 * rng.random(n))
+        self.k = d * f[:, None]
+        self.ph = rng.random(n) * 2 * math.pi
+        self.amp = 1.0 / math.sqrt(n / 2.0)
+
+    def __call__(self, x, y, z):
+        out = np.zeros(np.shape(x), dtype=np.float64)
+        for i in range(len(self.ph)):
+            out += np.sin(self.k[i, 0] * x + self.k[i, 1] * y + self.k[i, 2] * z + self.ph[i])
+        return out * self.amp
+
+
+N_MUSCLE = SineNoise(SEED + 1, 7, 0.07)
+N_ATRIUM = SineNoise(SEED + 2, 7, 0.05)
+N_FAT = SineNoise(SEED + 3, 10, 0.022)
+N_FAT2 = SineNoise(SEED + 4, 6, 0.05)
+N_CREN = SineNoise(SEED + 5, 8, 0.016)
+N_TORT = np.random.default_rng(SEED + 6)
+
+# --------------------------------------------------------------------------
+# SDF primitives (work on arrays x, y, z of any shape)
+# --------------------------------------------------------------------------
+
+
+def smin(a, b, k):
+    h = np.maximum(k - np.abs(a - b), 0.0) / k
+    return np.minimum(a, b) - h * h * k * 0.25
+
+
+def smax(a, b, k):
+    return -smin(-a, -b, k)
+
+
+def euler_xyz(rx, ry, rz):
+    cx, sx, cy, sy, cz, sz = math.cos(rx), math.sin(rx), math.cos(ry), math.sin(ry), math.cos(rz), math.sin(rz)
+    Rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+    Ry = np.array([[cy, 0, sy], [0, 1, 0], [-sy, 0, cy]])
+    Rz = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]])
+    return Rx @ Ry @ Rz
+
+
+class Prim:
+    """A primitive: eval(x, y, z) -> distance, bbox (lo, hi) for the grid."""
+
+    def __init__(self, name, fn, lo, hi):
+        self.name = name
+        self.fn = fn
+        self.lo = np.asarray(lo, dtype=np.float64)
+        self.hi = np.asarray(hi, dtype=np.float64)
+
+
+def sd_vent(x, y, z):
+    """Ventricles: the radius function of heart-model.js (the same outline at
+    the cut, the same grooves), as a first-order distance with a clamped slope
+    term; above the base (s > 1) the base outline continues up to a smooth cap
+    under the atria (the procedural dome would give an infinite slope)."""
+    s = y / L
+    sc = np.clip(s, 0, 1.0)
+    dx = x - vshift(sc)
+    rho = np.hypot(dx, z)
+    th = np.degrees(np.arctan2(dx, z))
+    R = vent_radius(th, sc)
+    e = 0.008
+    dR = (vent_radius(th, np.clip(sc + e, 0, 1.0)) - vent_radius(th, np.clip(sc - e, 0, 1.0))) / (2 * e * L)
+    d = (rho - R) / np.sqrt(1 + np.minimum(dR * dR, 4.0))
+    d = np.where(s < 0, np.maximum(d, np.sqrt((x - 0.018) ** 2 + y * y + z * z) * 0.5), d)
+    d = smax(d, y - 1.075 * L, 0.025)
+    # soft, low-frequency undulation of the living muscle (no striation)
+    return d - 0.0008 * N_MUSCLE(x, y, z)
+
+
+def make_ellipsoid(name, c, r, rot=(0, 0, 0), noise=None, margin=0.01):
+    c = np.asarray(c, dtype=np.float64)
+    r = np.asarray(r, dtype=np.float64)
+    M = euler_xyz(*rot)
+
+    def fn(x, y, z):
+        px, py, pz = x - c[0], y - c[1], z - c[2]
+        # local = M^T p
+        qx = M[0, 0] * px + M[1, 0] * py + M[2, 0] * pz
+        qy = M[0, 1] * px + M[1, 1] * py + M[2, 1] * pz
+        qz = M[0, 2] * px + M[1, 2] * py + M[2, 2] * pz
+        k0 = np.sqrt((qx / r[0]) ** 2 + (qy / r[1]) ** 2 + (qz / r[2]) ** 2)
+        k1 = np.sqrt((qx / r[0] ** 2) ** 2 + (qy / r[1] ** 2) ** 2 + (qz / r[2] ** 2) ** 2)
+        d = k0 * (k0 - 1.0) / np.maximum(k1, 1e-9)
+        if noise is not None:
+            d = d - noise(x, y, z, qx, qy, qz)
+        return d
+
+    m = r.max() + margin
+    return Prim(name, fn, c - m, c + m)
+
+
+def catmull(points, n_per):
+    """Uniform Catmull-Rom through the points, n_per samples per span."""
+    P = np.asarray(points, dtype=np.float64)
+    ext = np.vstack([2 * P[0] - P[1], P, 2 * P[-1] - P[-2]])
+    out = []
+    for i in range(1, len(ext) - 2):
+        p0, p1, p2, p3 = ext[i - 1], ext[i], ext[i + 1], ext[i + 2]
+        for j in range(n_per):
+            t = j / n_per
+            t2, t3 = t * t, t * t * t
+            out.append(0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t2 + (-p0 + 3 * p1 - 3 * p2 + p3) * t3))
+    out.append(P[-1])
+    return np.array(out)
+
+
+def resample(C, n):
+    seg = np.linalg.norm(np.diff(C, axis=0), axis=1)
+    acc = np.concatenate([[0], np.cumsum(seg)])
+    u = np.linspace(0, acc[-1], n)
+    return np.stack([np.interp(u, acc, C[:, k]) for k in range(3)], axis=1), acc[-1]
+
+
+def make_tube(name, ctrl, r0, r1, n=24, cut_end=True, rim=0.003, radius_fn=None):
+    """Swept round cones along a Catmull-Rom curve, optional flat cut end."""
+    C, length = resample(catmull(ctrl, 8), n + 1)
+    t = np.linspace(0, 1, n + 1)
+    R = r0 + (r1 - r0) * t if radius_fn is None else radius_fn(t)
+    tan_end = C[-1] - C[-2]
+    tan_end /= np.linalg.norm(tan_end)
+    e = C[-1]
+
+    def fn(x, y, z):
+        d = np.full(np.shape(x), BIG)
+        for i in range(n):
+            a, b = C[i], C[i + 1]
+            ba = b - a
+            l2 = float(ba @ ba)
+            px, py, pz = x - a[0], y - a[1], z - a[2]
+            h = np.clip((px * ba[0] + py * ba[1] + pz * ba[2]) / l2, 0, 1)
+            qx, qy, qz = px - h * ba[0], py - h * ba[1], pz - h * ba[2]
+            di = np.sqrt(qx * qx + qy * qy + qz * qz) - (R[i] + h * (R[i + 1] - R[i]))
+            d = np.minimum(d, di)
+        if cut_end:
+            plane = (x - e[0]) * tan_end[0] + (y - e[1]) * tan_end[1] + (z - e[2]) * tan_end[2]
+            d = smax(d, plane, rim)
+        return d
+
+    m = R.max() + 0.01
+    p = Prim(name, fn, C.min(axis=0) - m, C.max(axis=0) + m)
+    p.curve = C
+    p.radii = R
+    p.end = e
+    p.tangent = tan_end
+    p.cut_end = cut_end
+    return p
+
+
+# --------------------------------------------------------------------------
+# the anatomy (heart frame; layout of heart-model.js, re-shaped)
+# --------------------------------------------------------------------------
+
+V3 = lambda x, y, z: np.array([x, y, z], dtype=np.float64)  # noqa: E731
+
+VENT = Prim('vent', sd_vent, (-0.15, -0.02, -0.13), (0.17, 1.16 * L, 0.13))
+
+
+def atrium_noise(x, y, z, qx, qy, qz):
+    return 0.0012 * N_ATRIUM(x, y, z)
+
+
+def auricle_noise(amp, freq_axis):
+    def f(x, y, z, qx, qy, qz):
+        # crenated, pectinate-ridged border (the outside of an auricle)
+        u = (qx, qy, qz)[freq_axis]
+        ridge = np.sin(u * 2 * math.pi / 0.026 + 0.9 * N_CREN(x, y, z))
+        return amp * (0.6 * ridge + 0.4 * N_CREN(x * 0.8, y * 0.8, z * 0.8))
+
+    return f
+
+
+RA = make_ellipsoid('RA', (-0.082, L + 0.03, -0.01), (0.062, 0.066, 0.068), (0.0, 0.0, 0.12), atrium_noise)
+LA = make_ellipsoid('LA', (0.014, L + 0.03, -0.07), (0.07, 0.044, 0.045), (0, 0, 0), atrium_noise)
+# right auricle: a flattened triangular pouch over the aortic root, crenated edges
+RAU = make_ellipsoid('RAu', (-0.045, L + 0.038, 0.062), (0.056, 0.03, 0.019), (0.25, -0.55, 0.3), auricle_noise(0.0011, 0), 0.015)
+# left auricle: finger-like, curved, at the upper left of the LV beside the PT
+LAU = make_ellipsoid('LAu', (0.094, L + 0.016, 0.046), (0.048, 0.021, 0.024), (0.15, 0.6, -0.35), auricle_noise(0.0014, 0), 0.015)
+
+# great vessels (radii: aorta a little wider than the pulmonary trunk, F-179)
+AORTA = make_tube('aorta', [V3(-0.012, L - 0.02, 0.014), V3(-0.014, L + 0.07, 0.012), V3(-0.006, L + 0.13, 0.0), V3(0.026, L + 0.163, -0.036),
+                            V3(0.06, L + 0.15, -0.076), V3(0.074, L + 0.105, -0.096), V3(0.076, L + 0.075, -0.1)], 0.041, 0.034, n=36, rim=0.004)
+SINUS = [make_ellipsoid('sinus%d' % i, (-0.012 + 0.026 * math.sin(a), L + 0.028, 0.014 + 0.026 * math.cos(a)), (0.022, 0.024, 0.022), (0, 0, 0), None, 0.01)
+         for i, a in enumerate([math.radians(20), math.radians(140), math.radians(260)])]
+
+
+def arch_point(t):
+    C = AORTA.curve
+    f = t * (len(C) - 1)
+    i = min(len(C) - 2, int(f))
+    return C[i] + (C[i + 1] - C[i]) * (f - i)
+
+
+BRANCHES = []
+for _i, (_t, _r, _h, _lean) in enumerate([(0.44, 0.0165, 0.056, -0.006), (0.53, 0.012, 0.054, 0.0), (0.615, 0.013, 0.05, 0.008)]):
+    a = arch_point(_t)
+    BRANCHES.append(make_tube('branch%d' % _i, [a + V3(0, -0.012, 0), a + V3(_lean * 0.4, _h * 0.55, 0.004), a + V3(_lean, _h, 0.006)], _r, _r * 0.9, n=6, rim=0.003))
+
+PT = make_tube('PT', [V3(0.032, L - 0.06, 0.062), V3(0.04, L - 0.01, 0.075), V3(0.044, L + 0.045, 0.068), V3(0.048, L + 0.092, 0.036), V3(0.052, L + 0.106, 0.002)],
+               0.039, 0.035, n=20, cut_end=False)
+LPA = make_tube('LPA', [V3(0.05, L + 0.104, 0.006), V3(0.085, L + 0.113, -0.02), V3(0.114, L + 0.11, -0.044)], 0.027, 0.024, n=8, rim=0.003)
+RPA = make_tube('RPA', [V3(0.046, L + 0.1, -0.004), V3(0.0, L + 0.096, -0.058), V3(-0.05, L + 0.093, -0.074)], 0.026, 0.023, n=10, rim=0.003)
+SVC = make_tube('SVC', [V3(-0.086, L + 0.05, -0.01), V3(-0.088, L + 0.12, -0.014), V3(-0.09, L + 0.17, -0.018)], 0.03, 0.029, n=8, rim=0.003)
+IVC = make_tube('IVC', [V3(-0.064, L + 0.01, -0.066), V3(-0.066, L - 0.02, -0.084), V3(-0.068, L - 0.045, -0.094)], 0.029, 0.028, n=6, rim=0.003)
+PVS = [make_tube('PV%d' % i, [V3(x0, L + y0, z0), V3((x0 + x1) / 2, L + (y0 + y1) / 2, (z0 + z1) / 2), V3(x1, L + y1, z1)], 0.0145, 0.0135, n=4, rim=0.002)
+       for i, (x0, y0, z0, x1, y1, z1) in enumerate([(0.06, 0.048, -0.084, 0.096, 0.054, -0.116), (0.06, 0.014, -0.084, 0.096, 0.006, -0.116),
+                                                    (-0.018, 0.048, -0.088, -0.048, 0.054, -0.12), (-0.018, 0.014, -0.088, -0.048, 0.006, -0.12)])]
+CAPPED = [AORTA] + BRANCHES + [LPA, RPA, SVC, IVC] + PVS
+
+
+def fat_path(name, pairs, r0, r1, lift0, lift1, n_per=6, closed=False):
+    pts = []
+    if closed:
+        ths = np.linspace(-180, 180, 73)
+        pts = [vent_point(th, pairs[0][1], lift0) for th in ths]
+        C = np.array(pts)
+        R = np.full(len(C), r0)
+    else:
+        C = catmull([vent_point(th, s, lift0 + (lift1 - lift0) * i / (len(pairs) - 1)) for i, (th, s) in enumerate(pairs)], n_per)
+        R = np.linspace(r0, r1, len(C))
+    n = len(C) - 1
+
+    def fn(x, y, z):
+        d = np.full(np.shape(x), BIG)
+        for i in range(n):
+            a, b = C[i], C[i + 1]
+            ba = b - a
+            l2 = float(ba @ ba)
+            px, py, pz = x - a[0], y - a[1], z - a[2]
+            h = np.clip((px * ba[0] + py * ba[1] + pz * ba[2]) / l2, 0, 1)
+            qx, qy, qz = px - h * ba[0], py - h * ba[1], pz - h * ba[2]
+            d = np.minimum(d, np.sqrt(qx * qx + qy * qy + qz * qz) - (R[i] + h * (R[i + 1] - R[i])))
+        return d
+
+    m = R.max() + 0.012
+    return Prim(name, fn, C.min(axis=0) - m, C.max(axis=0) + m)
+
+
+FAT = [
+    # the atrioventricular groove all round (RCA and circumflex lie in it)
+    fat_path('fatAV', [(0, 0.99)], 0.0165, 0.0165, -0.004, -0.004, closed=True),
+    # anterior interventricular groove (the LAD lies IN it, partly covered)
+    fat_path('fatAIV', [(46, 0.985), (34, 0.85), (29.5, 0.66), (28, 0.45), (27, 0.25), (29, 0.1)], 0.0155, 0.0055, -0.0045, -0.003),
+    fat_path('fatPIV', [(-172, 0.985), (-171, 0.75), (-170, 0.5), (-168, 0.25), (-166, 0.12)], 0.0145, 0.0055, -0.0045, -0.003),
+    fat_path('fatAcute', [(-96, 0.97), (-99, 0.75), (-102, 0.52), (-104, 0.36)], 0.0095, 0.004, -0.004, -0.003),
+    # collars round the great-vessel roots and along the left main
+    make_ellipsoid('fatRootPT', (0.012, L + 0.0, 0.072), (0.03, 0.02, 0.018), (0.0, 0.0, 0.3), None, 0.012),
+    make_ellipsoid('fatRootL', (0.058, L + 0.004, 0.05), (0.028, 0.016, 0.022), (0.0, 0.5, 0.0), None, 0.012),
+    make_ellipsoid('fatRootR', (-0.034, L + 0.012, 0.056), (0.026, 0.018, 0.018), (0.0, -0.4, 0.0), None, 0.012),
+    make_ellipsoid('fatRootAo', (-0.02, L + 0.05, 0.03), (0.03, 0.014, 0.02), (0.0, 0.0, 0.0), None, 0.012),
+]
+
+
+def fat_lobules(x, y, z):
+    # lobulated fat: soft lobes separated by fine creases, larger swells
+    n = N_FAT(x, y, z)
+    return 0.0021 * (np.minimum(np.abs(n), 0.9) - 0.35) + 0.0014 * N_FAT2(x, y, z)
+
+
+PRIMS = [VENT, RA, LA, RAU, LAU, AORTA, PT, LPA, RPA, SVC, IVC] + SINUS + BRANCHES + PVS + FAT
+
+
+def compose(get):
+    """The heart's field from component distances (get(prim) -> array)."""
+    dV = get(VENT)
+    dA = smin(get(RA), get(LA), 0.03)
+    dA = smin(dA, get(RAU), 0.016)
+    dA = smin(dA, get(LAU), 0.012)
+    dM = smin(dV, dA, 0.022)
+    dAo = get(AORTA)
+    for s in SINUS:
+        dAo = smin(dAo, get(s), 0.014)
+    for b in BRANCHES:
+        dAo = smin(dAo, get(b), 0.008)
+    dPT = smin(smin(get(PT), get(LPA), 0.012), get(RPA), 0.012)
+    dVn = get(SVC)
+    for p in [IVC] + PVS:
+        dVn = np.minimum(dVn, get(p))
+    dVes = np.minimum(np.minimum(dAo, dPT), dVn)
+    # for the band regions only: the trunk starts at its valve, the aorta at
+    # its root (below them the funnel and the root fillet are muscle)
+    yy = get('y')
+    dVesBand = np.minimum(np.minimum(np.maximum(dAo, (L - 0.004) - yy), np.maximum(dPT, (L - 0.008) - yy)), dVn)
+    dB = smin(dM, dAo, 0.012)
+    dB = smin(dB, dPT, 0.026)
+    dB = smin(dB, dVn, 0.016)
+    dF = get(FAT[0])
+    for f in FAT[1:]:
+        dF = smin(dF, get(f), 0.008)
+    dFs = dF
+    dF = dF - get('lobules')
+    d = smin(dB, dF, 0.007)
+    return {'d': d, 'dV': dV, 'dA': dA, 'dM': dM, 'dVes': dVes, 'dVesBand': dVesBand, 'dB': dB, 'dF': dF, 'dFs': dFs}
+
+
+def field_points(P):
+    x, y, z = P[:, 0], P[:, 1], P[:, 2]
+    cache = {}
+
+    def get(p):
+        if p == 'lobules':
+            return fat_lobules(x, y, z)
+        if p == 'y':
+            return y
+        if p.name not in cache:
+            cache[p.name] = p.fn(x, y, z)
+        return cache[p.name]
+
+    return compose(get)
+
+
+def sdf(P):
+    return field_points(P)['d']
+
+
+def gradient(P, eps=0.0004):
+    g = np.zeros_like(P)
+    for k in range(3):
+        dp = np.zeros(3)
+        dp[k] = eps
+        g[:, k] = (sdf(P + dp) - sdf(P - dp)) / (2 * eps)
+    return g
+
+
+def project(P, iters=4):
+    P = P.copy()
+    for _ in range(iters):
+        d = sdf(P)
+        g = gradient(P)
+        g2 = np.maximum((g * g).sum(axis=1), 1e-8)
+        P -= (d / g2)[:, None] * g
+    return P
+
+
+def normals_at(P):
+    g = gradient(P)
+    return g / np.maximum(np.linalg.norm(g, axis=1, keepdims=True), 1e-9)
+
+
+# --------------------------------------------------------------------------
+# 1-2: grid field and surface nets
+# --------------------------------------------------------------------------
+
+
+def grid_field():
+    lo = np.min([p.lo for p in PRIMS], axis=0) - 0.01
+    hi = np.max([p.hi for p in PRIMS], axis=0) + 0.01
+    xs = np.arange(lo[0], hi[0] + VOXEL, VOXEL)
+    ys = np.arange(lo[1], hi[1] + VOXEL, VOXEL)
+    zs = np.arange(lo[2], hi[2] + VOXEL, VOXEL)
+    shape = (len(xs), len(ys), len(zs))
+    log('grid', shape, '%.1f M samples' % (np.prod(shape) / 1e6))
+
+    def sub(p):
+        i0 = max(0, int(np.searchsorted(xs, p.lo[0]) - 1))
+        i1 = min(len(xs), int(np.searchsorted(xs, p.hi[0]) + 1))
+        j0 = max(0, int(np.searchsorted(ys, p.lo[1]) - 1))
+        j1 = min(len(ys), int(np.searchsorted(ys, p.hi[1]) + 1))
+        k0 = max(0, int(np.searchsorted(zs, p.lo[2]) - 1))
+        k1 = min(len(zs), int(np.searchsorted(zs, p.hi[2]) + 1))
+        return slice(i0, i1), slice(j0, j1), slice(k0, k1)
+
+    cache = {}
+
+    def get(p):
+        if p == 'y':
+            return ys[None, :, None]
+        if p == 'lobules':
+            if 'lobules' not in cache:
+                out = np.zeros(shape, dtype=np.float32)
+                for f in FAT:
+                    si, sj, sk = sub(f)
+                    X, Y, Z = np.meshgrid(xs[si], ys[sj], zs[sk], indexing='ij')
+                    out[si, sj, sk] = fat_lobules(X, Y, Z)
+                cache['lobules'] = out
+            return cache['lobules']
+        if p.name not in cache:
+            out = np.full(shape, BIG, dtype=np.float32)
+            si, sj, sk = sub(p)
+            X, Y, Z = np.meshgrid(xs[si], ys[sj], zs[sk], indexing='ij')
+            out[si, sj, sk] = p.fn(X, Y, Z)
+            cache[p.name] = out
+        return cache[p.name]
+
+    F = compose(get)['d'].astype(np.float32)
+    log('field done')
+    return F, xs, ys, zs
+
+
+def surface_nets(F, xs, ys, zs):
+    nx, ny, nz = F.shape
+    inside = F < 0
+    org = np.array([xs[0], ys[0], zs[0]])
+    acc = np.zeros((nx - 1, ny - 1, nz - 1, 3))
+    cnt = np.zeros((nx - 1, ny - 1, nz - 1))
+    quads = []
+    for axis in range(3):
+        sl0 = [slice(None)] * 3
+        sl1 = [slice(None)] * 3
+        sl0[axis] = slice(0, -1)
+        sl1[axis] = slice(1, None)
+        f0 = F[tuple(sl0)]
+        f1 = F[tuple(sl1)]
+        edge = inside[tuple(sl0)] != inside[tuple(sl1)]
+        idx = np.argwhere(edge)
+        t = f0[edge] / (f0[edge] - f1[edge])
+        pos = idx.astype(np.float64)
+        pos[:, axis] += t
+        pts = org + pos * VOXEL
+        others = [a for a in range(3) if a != axis]
+        # every edge touches up to 4 cells
+        for da in (0, 1):
+            for db in (0, 1):
+                c = idx.copy()
+                c[:, others[0]] -= da
+                c[:, others[1]] -= db
+                ok = (c >= 0).all(axis=1) & (c[:, 0] < nx - 1) & (c[:, 1] < ny - 1) & (c[:, 2] < nz - 1)
+                cc = c[ok]
+                np.add.at(acc, (cc[:, 0], cc[:, 1], cc[:, 2]), pts[ok])
+                np.add.at(cnt, (cc[:, 0], cc[:, 1], cc[:, 2]), 1)
+        # quads: edges whose four cells all exist
+        ok = np.ones(len(idx), dtype=bool)
+        for o in others:
+            ok &= (idx[:, o] >= 1) & (idx[:, o] <= F.shape[o] - 2)
+        e = idx[ok]
+        cells = []
+        for da, db in ((1, 1), (0, 1), (0, 0), (1, 0)):
+            c = e.copy()
+            c[:, others[0]] -= da
+            c[:, others[1]] -= db
+            cells.append(c)
+        quads.append(np.stack(cells, axis=1))
+    has = cnt > 0
+    vid = -np.ones(cnt.shape, dtype=np.int64)
+    vid[has] = np.arange(has.sum())
+    verts = acc[has] / cnt[has][:, None]
+    Q = np.concatenate(quads, axis=0)
+    Qi = vid[Q[:, :, 0], Q[:, :, 1], Q[:, :, 2]]
+    Qi = Qi[(Qi >= 0).all(axis=1)]
+    return verts, Qi
+
+
+def quads_to_tris(V, Q):
+    d02 = np.linalg.norm(V[Q[:, 0]] - V[Q[:, 2]], axis=1)
+    d13 = np.linalg.norm(V[Q[:, 1]] - V[Q[:, 3]], axis=1)
+    a = d02 <= d13
+    T = np.concatenate([
+        np.stack([Q[a, 0], Q[a, 1], Q[a, 2]], 1), np.stack([Q[a, 0], Q[a, 2], Q[a, 3]], 1),
+        np.stack([Q[~a, 0], Q[~a, 1], Q[~a, 3]], 1), np.stack([Q[~a, 1], Q[~a, 2], Q[~a, 3]], 1)])
+    return T
+
+
+def orient(V, T, N):
+    """Wind every triangle so its face normal agrees with the vertex normals."""
+    fn = np.cross(V[T[:, 1]] - V[T[:, 0]], V[T[:, 2]] - V[T[:, 0]])
+    m = N[T[:, 0]] + N[T[:, 1]] + N[T[:, 2]]
+    flip = (fn * m).sum(axis=1) < 0
+    T = T.copy()
+    T[flip] = T[flip][:, [0, 2, 1]]
+    return T
+
+
+# --------------------------------------------------------------------------
+# 3: Blender decimation
+# --------------------------------------------------------------------------
+
+
+def blender_decimate(V, T, target, weights=None, factor=0.0):
+    """Decimate (collapse). `weights` 1 = collapse freely, 0 = keep detail
+    (Blender's vertex-group cost term, strength `factor`)."""
+    me = bpy.data.meshes.new('heart_body')
+    me.vertices.add(len(V))
+    me.vertices.foreach_set('co', V.astype(np.float32).ravel())
+    me.loops.add(len(T) * 3)
+    me.loops.foreach_set('vertex_index', T.astype(np.int32).ravel())
+    me.polygons.add(len(T))
+    me.polygons.foreach_set('loop_start', np.arange(0, len(T) * 3, 3, dtype=np.int32))
+    me.update()
+    me.validate()
+    ob = bpy.data.objects.new('heart_body', me)
+    bpy.context.scene.collection.objects.link(ob)
+    mod = ob.modifiers.new('decimate', 'DECIMATE')
+    if weights is not None:
+        vg = ob.vertex_groups.new(name='simple')
+        for w in np.unique(np.round(weights, 2)):
+            idx = np.where(np.round(weights, 2) == w)[0].tolist()
+            vg.add(idx, float(w), 'REPLACE')
+        mod.vertex_group = 'simple'
+        mod.vertex_group_factor = factor
+    mod.decimate_type = 'COLLAPSE'
+    mod.ratio = min(1.0, target / len(T))
+    mod.use_collapse_triangulate = True
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = ob.evaluated_get(dg)
+    m2 = ev.to_mesh()
+    m2.calc_loop_triangles()
+    nv = len(m2.vertices)
+    Vo = np.zeros(nv * 3, dtype=np.float32)
+    m2.vertices.foreach_get('co', Vo)
+    nt = len(m2.loop_triangles)
+    To = np.zeros(nt * 3, dtype=np.int32)
+    m2.loop_triangles.foreach_get('vertices', To)
+    ev.to_mesh_clear()
+    return Vo.reshape(-1, 3).astype(np.float64), To.reshape(-1, 3).astype(np.int64)
+
+
+# --------------------------------------------------------------------------
+# 4: smooth level-set cuts for the band regions
+# --------------------------------------------------------------------------
+
+
+def cut_level(V, T, f_fn, labels=None, only=None):
+    """Split triangles along f = 0 (f evaluated at the vertices, linear on edges).
+    Returns V, T, the side (True where f < 0) of each triangle and the carried labels."""
+    if labels is None:
+        labels = np.zeros(len(T), dtype=bool)
+    out_l = []
+    f = f_fn(V)
+    neg = f < 0
+    new_pts = []
+    edge_vid = {}
+    nV = len(V)
+
+    def mid(a, b):
+        key = (a, b) if a < b else (b, a)
+        if key not in edge_vid:
+            t = f[a] / (f[a] - f[b])
+            new_pts.append(V[a] + (V[b] - V[a]) * t)
+            edge_vid[key] = nV + len(new_pts) - 1
+        return edge_vid[key]
+
+    out_t = []
+    out_s = []
+    mixed = neg[T].sum(axis=1)
+    if only is not None:
+        mixed = np.where(only, mixed, np.where(neg[T].sum(axis=1) >= 2, 3, 0))
+    log('cut: %d of %d triangles cross the level set; %d vertices negative' % (((mixed == 1) | (mixed == 2)).sum(), len(T), neg.sum()))
+    for ti in np.where((mixed == 0) | (mixed == 3))[0]:
+        out_t.append(T[ti])
+        out_s.append(bool(mixed[ti] == 3))
+        out_l.append(labels[ti])
+    for ti in np.where((mixed == 1) | (mixed == 2))[0]:
+        a, b, c = T[ti]
+        sa, sb, sc = neg[a], neg[b], neg[c]
+        # rotate so that `a` is the lone vertex
+        if sa == sb:
+            a, b, c = c, a, b
+        elif sa == sc:
+            a, b, c = b, c, a
+        lone = bool(neg[a])
+        ab = mid(a, b)
+        ac = mid(a, c)
+        out_t.append(np.array([a, ab, ac]))
+        out_s.append(lone)
+        out_t.append(np.array([ab, b, c]))
+        out_s.append(not lone)
+        out_t.append(np.array([ab, c, ac]))
+        out_s.append(not lone)
+        out_l += [labels[ti]] * 3
+    V2 = np.vstack([V, np.array(new_pts)]) if new_pts else V
+    return V2, np.array(out_t, dtype=np.int64), np.array(out_s, dtype=bool), np.array(out_l, dtype=bool)
+
+
+# --------------------------------------------------------------------------
+# 5: coronary tree
+# --------------------------------------------------------------------------
+
+
+def pair_at(pairs, t):
+    f = t * (len(pairs) - 1)
+    i = min(len(pairs) - 2, int(math.floor(f)))
+    k = f - i
+    return (pairs[i][0] + (pairs[i + 1][0] - pairs[i][0]) * k, pairs[i][1] + (pairs[i + 1][1] - pairs[i][1]) * k)
+
+
+def surface_frame(P):
+    n = normals_at(P)
+    return n
+
+
+def fat_share(P):
+    c = field_points(P)
+    return sstep(0.003, -0.003, c['dF'] - np.minimum(c['dM'], c['dVes']))
+
+
+def coronary_centreline(pairs, n, r0, r1, start=None, tort=0.0018, wl=0.05, sink_end=True, phase=0.0):
+    ts = np.linspace(0, 1, n + 1)
+    P = np.array([vent_point(*pair_at(pairs, t), 0.004) for t in ts])
+    P = project(P)
+    # gentle tortuosity sideways along the surface
+    Nn = normals_at(P)
+    tan = np.gradient(P, axis=0)
+    tan /= np.maximum(np.linalg.norm(tan, axis=1, keepdims=True), 1e-9)
+    side = np.cross(Nn, tan)
+    side /= np.maximum(np.linalg.norm(side, axis=1, keepdims=True), 1e-9)
+    arc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+    off = tort * (np.sin(2 * math.pi * arc / wl + phase) + 0.5 * np.sin(2 * math.pi * arc / (wl * 0.43) + 1.7 * phase))
+    off *= sstep(0.0, 0.03, arc)  # no wiggle at the very origin
+    P = project(P + side * off[:, None])
+    Nn = normals_at(P)
+    R = r0 + (r1 - r0) * ts
+    fw = fat_share(P)
+    lift = R * (0.62 - 0.47 * fw)
+    if sink_end:
+        lift -= R * 1.6 * sstep(0.9, 1.0, ts)
+    C = P + Nn * lift[:, None]
+    if start is not None:
+        C = np.vstack([np.asarray(start)[None, :], C])
+        R = np.concatenate([[R[0]], R])
+    return C, R
+
+
+def nearest_on(C, p):
+    i = int(np.argmin(np.linalg.norm(C - p, axis=1)))
+    return C[i]
+
+
+def sweep(C, R, radial):
+    """Tube along C with parallel-transport frames. Returns V, N, T, ring centres."""
+    n = len(C)
+    tan = np.gradient(C, axis=0)
+    tan /= np.maximum(np.linalg.norm(tan, axis=1, keepdims=True), 1e-12)
+    ref = np.array([0, 1, 0.0]) if abs(tan[0][1]) < 0.9 else np.array([1, 0, 0.0])
+    nrm = np.cross(tan[0], ref)
+    nrm /= np.linalg.norm(nrm)
+    Ns = [nrm]
+    for i in range(1, n):
+        v = Ns[-1] - tan[i] * (Ns[-1] @ tan[i])
+        ln = np.linalg.norm(v)
+        Ns.append(v / ln if ln > 1e-9 else Ns[-1])
+    Ns = np.array(Ns)
+    Bs = np.cross(tan, Ns)
+    a = np.linspace(0, 2 * math.pi, radial, endpoint=False)
+    ca, sa = np.cos(a), np.sin(a)
+    Nv = (Ns[:, None, :] * ca[None, :, None] + Bs[:, None, :] * sa[None, :, None])
+    Vv = C[:, None, :] + Nv * R[:, None, None]
+    T = []
+    for j in range(n - 1):
+        for i in range(radial):
+            i1 = (i + 1) % radial
+            p, q, r, s = j * radial + i, j * radial + i1, (j + 1) * radial + i, (j + 1) * radial + i1
+            T += [(p, r, q), (q, r, s)]
+    return Vv.reshape(-1, 3), Nv.reshape(-1, 3), np.array(T, dtype=np.int64), np.repeat(C, radial, axis=0)
+
+
+def build_coronaries():
+    trees = []
+
+    def add(name, C, R, radial):
+        V, N, T, centres = sweep(C, R, radial)
+        trees.append((name, V, N, T, centres))
+        return C
+
+    # left main: from the left aortic sinus, behind the pulmonary trunk, to its division
+    B = project(np.array([vent_point(52, 0.995, 0.004)]))[0]
+    Bn = normals_at(B[None, :])[0]
+    Bc = B + Bn * 0.0062 * 0.3
+    lm = np.array([V3(0.008, L + 0.026, 0.024), V3(0.03, L + 0.024, 0.03), V3(0.047, L + 0.016, 0.036), Bc])
+    lmC = catmull(lm, 4)
+    add('LM', lmC, np.linspace(0.0076, 0.0068, len(lmC)), 8)
+    LAD_PAIRS = [(52, 0.995), (44, 0.95), (33, 0.84), (30.5, 0.745), (28.5, 0.62), (27.5, 0.42), (26.5, 0.22), (30, 0.08), (55, 0.025), (92, 0.035)]
+    lad, ladR = coronary_centreline(LAD_PAIRS, 64, 0.0068, 0.0026, start=Bc, phase=0.4)
+    add('LAD', lad, ladR, 8)
+    for i, (pairs, r0, r1, n) in enumerate([
+        ([(32.5, 0.8), (50, 0.72), (67, 0.6), (80, 0.48), (88, 0.38)], 0.0042, 0.0016, 22),
+        ([(28.5, 0.6), (46, 0.5), (61, 0.38), (71, 0.27)], 0.0035, 0.0015, 16),
+        ([(27.5, 0.38), (42, 0.28), (54, 0.18)], 0.0029, 0.0014, 12),
+    ]):
+        o = nearest_on(lad, project(np.array([vent_point(*pairs[0], 0.004)]))[0])
+        C, R = coronary_centreline(pairs, n, r0, r1, start=o, tort=0.0012, wl=0.04, phase=1.1 + i)
+        add('D%d' % (i + 1), C, R, 6)
+    # septal branches: only short origins that dive into the groove
+    for i, s in enumerate([0.7, 0.56, 0.42]):
+        o = nearest_on(lad, project(np.array([vent_point(28, s, 0.004)]))[0])
+        b = vent_point(25.5, s - 0.045, -0.014)
+        C = np.array([o, o + (b - o) * 0.5, b])
+        add('S%d' % (i + 1), catmull(C, 2), np.linspace(0.0021, 0.0017, 5), 5)
+    LCX_PAIRS = [(52, 0.995), (75, 0.995), (100, 0.99), (125, 0.98), (150, 0.97), (160, 0.94)]
+    lcx, lcxR = coronary_centreline(LCX_PAIRS, 40, 0.0062, 0.0028, start=Bc, tort=0.0012, phase=2.2)
+    add('LCx', lcx, lcxR, 8)
+    for i, (pairs, r0, r1, n) in enumerate([
+        ([(97, 0.99), (101, 0.82), (106, 0.62), (110, 0.42), (113, 0.3)], 0.0041, 0.0016, 18),
+        ([(128, 0.98), (131, 0.8), (134, 0.6), (136, 0.46)], 0.0033, 0.0015, 14),
+    ]):
+        o = nearest_on(lcx, project(np.array([vent_point(*pairs[0], 0.004)]))[0])
+        C, R = coronary_centreline(pairs, n, r0, r1, start=o, tort=0.0012, wl=0.04, phase=3.0 + i)
+        add('OM%d' % (i + 1), C, R, 6)
+    # right coronary: from the right aortic sinus, in the right AV groove, round the acute margin to the crux
+    rca_start = V3(-0.03, L + 0.024, 0.042)
+    RCA_PAIRS = [(-24, 0.995), (-55, 0.995), (-86, 0.995), (-116, 0.995), (-146, 0.99), (-171, 0.985)]
+    rca, rcaR = coronary_centreline(RCA_PAIRS, 46, 0.0068, 0.0046, start=rca_start, sink_end=False, phase=0.9)
+    add('RCA', rca, rcaR, 8)
+    crux = rca[-1]
+    for name, pairs, r0, r1, n, radial in [
+        ('PDA', [(-171, 0.985), (-171, 0.8), (-170, 0.55), (-168, 0.3), (-166, 0.15)], 0.0042, 0.0018, 24, 6),
+        ('PL', [(-171, 0.985), (-184, 0.975), (-196, 0.93), (-201, 0.8), (-204, 0.68)], 0.0034, 0.0015, 16, 6),
+    ]:
+        C, R = coronary_centreline(pairs, n, r0, r1, start=crux, tort=0.0012, wl=0.045, phase=4.0)
+        add(name, C, R, radial)
+    for name, pairs, r0, r1, n in [
+        ('AM', [(-92, 0.99), (-98, 0.8), (-102, 0.6), (-104, 0.42), (-105, 0.32)], 0.0036, 0.0015, 16),
+        ('RVb', [(-52, 0.995), (-47, 0.86), (-42, 0.73), (-38, 0.62)], 0.0026, 0.0012, 10),
+        ('conus', [(-26, 0.985), (-8, 0.93), (6, 0.9), (14, 0.87)], 0.0022, 0.0011, 10),
+    ]:
+        o = nearest_on(rca, project(np.array([vent_point(*pairs[0], 0.004)]))[0])
+        C, R = coronary_centreline(pairs, n, r0, r1, start=o, tort=0.001, wl=0.035, phase=5.0)
+        add(name, C, R, 6 if name == 'AM' else 5)
+    # the locator: the LAD centre at the narrowest point (just after the first diagonal)
+    pl = project(np.array([vent_point(*PLAQUE, 0.004)]))[0]
+    j = int(np.argmin(np.linalg.norm(lad - pl, axis=1)))
+    plaque = lad[j]
+    plaqueN = normals_at(pl[None, :])[0]
+    return trees, plaque, plaqueN
+
+
+# --------------------------------------------------------------------------
+# caps (flat, matte, with the vessel wall as a ring: never an open lumen)
+# --------------------------------------------------------------------------
+
+
+def build_caps():
+    out = []
+    for p in CAPPED:
+        e, t, r = p.end, p.tangent, float(p.radii[-1])
+        rc = r - 0.0012
+        radial = 28 if r > 0.03 else (18 if r > 0.02 else 12)
+        ref = np.array([0, 1, 0.0]) if abs(t[1]) < 0.9 else np.array([1, 0, 0.0])
+        u = np.cross(t, ref)
+        u /= np.linalg.norm(u)
+        v = np.cross(t, u)
+        a = np.linspace(0, 2 * math.pi, radial, endpoint=False)
+        ring = lambda rr, off: e + t * off + (np.cos(a)[:, None] * u + np.sin(a)[:, None] * v) * rr  # noqa: E731
+        wall = 0.17 * rc
+        outer = ring(rc, 0.0007)
+        inner_w = ring(rc - wall, 0.0007)
+        inner_c = ring(rc - wall, 0.0003)
+        centre = e + t * 0.0003
+        # wall ring (vessel band)
+        Vw = np.vstack([outer, inner_w])
+        Tw = []
+        for i in range(radial):
+            i1 = (i + 1) % radial
+            Tw += [(i, i1, radial + i), (i1, radial + i1, radial + i)]
+        out.append(('cap_wall_' + p.name, Vw, np.tile(t, (len(Vw), 1)), np.array(Tw), 4))
+        # matte cap disc, set 0.4 mm back from the wall ring's face
+        Vc = np.vstack([centre[None, :], inner_c])
+        Tc = [(0, 1 + i, 1 + (i + 1) % radial) for i in range(radial)]
+        out.append(('cap_' + p.name, Vc, np.tile(t, (len(Vc), 1)), np.array(Tc), 5))
+    return out
+
+
+# --------------------------------------------------------------------------
+# 6: slice (cut face at mid-ventricle; layout of buildSliceGeometry)
+# --------------------------------------------------------------------------
+
+SLICE_LV = (0.026, -0.002)
+
+
+def build_slice():
+    s = CUT_S
+    y = s * L
+    nT = 72
+    rows = [0, 0.3, 0.55, 0.75, 0.9, 1.0]
+    centre = np.array([0.012, y, -0.006])
+    ths = np.radians(-180 + 360.0 * np.arange(nT) / nT)
+    axis = np.array([float(vshift(s)), y, 0.0])
+    dirv = np.stack([np.sin(ths), np.zeros(nT), np.cos(ths)], 1)
+    lo = np.zeros(nT)
+    hi = np.full(nT, 0.25)
+    for _ in range(40):
+        m = (lo + hi) / 2
+        inside = sdf(axis + dirv * m[:, None]) < 0
+        lo = np.where(inside, m, lo)
+        hi = np.where(inside, hi, m)
+    outline = axis + dirv * (lo + 0.0008)[:, None]
+    V, C, B = [], [], []
+    for j, rr in enumerate(rows):
+        for i in range(nT):
+            th = -180 + 360.0 * i / nT
+            p = centre + (outline[i] - centre) * rr
+            p[1] = y
+            phi = math.degrees(math.atan2(p[2] - SLICE_LV[1], p[0] - SLICE_LV[0]))
+            ph2 = phi + 360 if phi < -90 else phi
+            r = float(sstep(45, 62, phi) * (1 - sstep(168, 185, ph2)))
+            tR, tG, tB = (float(v) for v in territory(th, s))
+            R = max(r, tR if rr > 0.95 else 0)
+            G = tG if rr > 0.95 else max(0, 1 - R) * float(sstep(-30, 10, -phi))
+            Bb = max(0, 1 - R - G) * (1 if (rr > 0.6 and p[0] < 0) else 0)
+            V.append(p)
+            C.append((R, G, Bb, 0))
+            B.append((6, rr, 0, 0))
+    T = []
+    for j in range(len(rows) - 1):
+        for i in range(nT):
+            i1 = (i + 1) % nT
+            a, b, c, d = j * nT + i, j * nT + i1, (j + 1) * nT + i, (j + 1) * nT + i1
+            T += [(a, c, b), (b, c, d)]
+    V = np.array(V)
+    N = np.tile([0, -1.0, 0], (len(V), 1))
+    T = orient(V, np.array(T), N)
+    return V, N, T, np.array(C), np.array(B)
+
+
+# --------------------------------------------------------------------------
+# 7: ambient occlusion (Blender BVH)
+# --------------------------------------------------------------------------
+
+
+def bake_ao(V, N, T, rays):
+    bvh = BVHTree.FromPolygons([Vector(v) for v in V], [tuple(int(i) for i in t) for t in T], all_triangles=True)
+    # fixed cosine-weighted hemisphere set (Fibonacci), rotated per vertex
+    k = np.arange(rays) + 0.5
+    phi = k * math.pi * (3 - math.sqrt(5))
+    cz = np.sqrt(1 - k / rays)
+    rr = np.sqrt(k / rays)
+    dirs = np.stack([rr * np.cos(phi), rr * np.sin(phi), cz], 1)
+    maxd = 0.05
+    occ = np.zeros(len(V))
+    for i in range(len(V)):
+        n = N[i]
+        ref = np.array([0, 0, 1.0]) if abs(n[2]) < 0.9 else np.array([1.0, 0, 0])
+        u = np.cross(n, ref)
+        u /= np.linalg.norm(u)
+        w = np.cross(n, u)
+        o = Vector(V[i] + n * 0.0006)
+        hit = 0.0
+        D = dirs[:, 0:1] * u + dirs[:, 1:2] * w + dirs[:, 2:3] * n
+        for d in D:
+            loc, _nn, _idx, dist = bvh.ray_cast(o, Vector(d), maxd)
+            if loc is not None:
+                hit += 1.0 - (dist / maxd) ** 1.5
+        occ[i] = hit / rays
+    return 1.0 - occ
+
+
+# --------------------------------------------------------------------------
+# GLB writer (glTF 2.0 binary, KHR_mesh_quantization)
+# --------------------------------------------------------------------------
+
+
+def write_glb(path, meshes, extras):
+    binbuf = bytearray()
+    views, accessors, gl_meshes, nodes = [], [], [], []
+
+    def view(data, target, stride=None):
+        while len(binbuf) % 4:
+            binbuf.append(0)
+        v = {'buffer': 0, 'byteOffset': len(binbuf), 'byteLength': len(data), 'target': target}
+        if stride:
+            v['byteStride'] = stride
+        binbuf.extend(data)
+        views.append(v)
+        return len(views) - 1
+
+    def accessor(viewi, ctype, count, typ, normalized=False, mn=None, mx=None):
+        a = {'bufferView': viewi, 'componentType': ctype, 'count': int(count), 'type': typ}
+        if normalized:
+            a['normalized'] = True
+        if mn is not None:
+            a['min'] = mn
+            a['max'] = mx
+        accessors.append(a)
+        return len(accessors) - 1
+
+    for name, V, N, C, B, T in meshes:
+        lo, hi = V.min(axis=0), V.max(axis=0)
+        c = (lo + hi) / 2
+        h = float(max(hi - lo) / 2) * 1.0001
+        q = np.clip(np.round((V - c) / h * 32767), -32767, 32767).astype(np.int16)
+        q4 = np.zeros((len(V), 4), dtype=np.int16)
+        q4[:, :3] = q
+        pa = accessor(view(q4.tobytes(), 34962, 8), 5122, len(V), 'VEC3', True,
+                      [int(v) for v in q.min(axis=0)], [int(v) for v in q.max(axis=0)])
+        n4 = np.zeros((len(V), 4), dtype=np.int16)
+        Nn = N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9)
+        n4[:, :3] = np.clip(np.round(Nn * 32767), -32767, 32767).astype(np.int16)
+        na = accessor(view(n4.tobytes(), 34962, 8), 5122, len(V), 'VEC3', True)
+        c8 = np.clip(np.round(C * 255), 0, 255).astype(np.uint8)
+        ca = accessor(view(c8.tobytes(), 34962), 5121, len(V), 'VEC4', True)
+        b8 = np.zeros((len(V), 4), dtype=np.uint8)
+        b8[:, 0] = np.round(B[:, 0]).astype(np.uint8)
+        b8[:, 1:] = np.clip(np.round(B[:, 1:] * 255), 0, 255).astype(np.uint8)
+        ba = accessor(view(b8.tobytes(), 34962), 5121, len(V), 'VEC4')
+        it = T.astype(np.uint16 if len(V) < 65535 else np.uint32).ravel()
+        ia = accessor(view(it.tobytes(), 34963), 5123 if len(V) < 65535 else 5125, len(it), 'SCALAR')
+        gl_meshes.append({'name': name, 'primitives': [{'attributes': {'POSITION': pa, 'NORMAL': na, 'COLOR_0': ca, '_ABAND': ba}, 'indices': ia, 'mode': 4}]})
+        nodes.append({'name': name, 'mesh': len(gl_meshes) - 1, 'translation': [round(float(v), 7) for v in c], 'scale': [round(h, 7)] * 3})
+    while len(binbuf) % 4:
+        binbuf.append(0)
+    gltf = {
+        'asset': {'version': '2.0', 'generator': 'VR Artery Lab tools/blender/heart.py (Blender %s, headless)' % bpy.app.version_string},
+        'extensionsUsed': ['KHR_mesh_quantization'],
+        'extensionsRequired': ['KHR_mesh_quantization'],
+        'scene': 0,
+        'scenes': [{'name': 'Heart', 'nodes': list(range(len(nodes))), 'extras': extras}],
+        'nodes': nodes,
+        'meshes': gl_meshes,
+        'accessors': accessors,
+        'bufferViews': views,
+        'buffers': [{'byteLength': len(binbuf)}],
+    }
+    js = json.dumps(gltf, separators=(',', ':'), sort_keys=True).encode('utf8')
+    while len(js) % 4:
+        js += b' '
+    total = 12 + 8 + len(js) + 8 + len(binbuf)
+    with open(path, 'wb') as fh:
+        fh.write(struct.pack('<III', 0x46546C67, 2, total))
+        fh.write(struct.pack('<II', len(js), 0x4E4F534A))
+        fh.write(js)
+        fh.write(struct.pack('<II', len(binbuf), 0x004E4942))
+        fh.write(bytes(binbuf))
+    return total
+
+
+# --------------------------------------------------------------------------
+# main
+# --------------------------------------------------------------------------
+
+
+PREVIEW_COLOURS = {0: (0.56, 0.23, 0.18), 1: (0.49, 0.2, 0.16), 3: (0.82, 0.29, 0.24), 4: (0.84, 0.72, 0.64), 5: (0.75, 0.72, 0.67)}
+
+
+def preview(path, V, N, T, B):
+    """Dev aid only (--preview <png>): Workbench render coloured by band, fat
+    and occlusion: the stand pose (apex down and to the student's right),
+    front, left (the patient's left) and back. Not used by the app."""
+    col = np.array([PREVIEW_COLOURS.get(int(b), (1, 0, 1)) for b in B[:, 0]])
+    fatc = np.array([0.9, 0.81, 0.59])
+    col = col * (1 - B[:, 2:3]) + fatc * 0.86 * B[:, 2:3]
+    col = col * B[:, 1:2]
+
+    def ry(a):
+        c, s_ = math.cos(a), math.sin(a)
+        return np.array([[c, 0, s_], [0, 1, 0], [-s_, 0, c]])
+
+    def rz(a):
+        c, s_ = math.cos(a), math.sin(a)
+        return np.array([[c, -s_, 0], [s_, c, 0], [0, 0, 1]])
+
+    views = [ry(math.radians(-15)) @ rz(math.radians(42)), np.eye(3), ry(math.radians(-90)), ry(math.pi)]
+    sc = bpy.context.scene
+    centre = (V.max(axis=0) + V.min(axis=0)) / 2
+    for k, M in enumerate(views):
+        W = (V - centre) @ M.T
+        Wn = N @ M.T
+        Bv = np.stack([W[:, 0] + 0.5 * k, -W[:, 2], W[:, 1]], 1)
+        Bn = np.stack([Wn[:, 0], -Wn[:, 2], Wn[:, 1]], 1)
+        me = bpy.data.meshes.new('preview%d' % k)
+        me.vertices.add(len(V))
+        me.vertices.foreach_set('co', Bv.astype(np.float32).ravel())
+        me.loops.add(len(T) * 3)
+        me.loops.foreach_set('vertex_index', T.astype(np.int32).ravel())
+        me.polygons.add(len(T))
+        me.polygons.foreach_set('loop_start', np.arange(0, len(T) * 3, 3, dtype=np.int32))
+        me.update()
+        me.polygons.foreach_set('use_smooth', np.ones(len(T), dtype=bool))
+        me.normals_split_custom_set_from_vertices([tuple(n) for n in Bn])
+        attr = me.color_attributes.new('col', 'FLOAT_COLOR', 'POINT')
+        attr.data.foreach_set('color', np.hstack([col, np.ones((len(V), 1))]).astype(np.float32).ravel())
+        ob = bpy.data.objects.new('preview%d' % k, me)
+        sc.collection.objects.link(ob)
+    cam = bpy.data.objects.new('cam', bpy.data.cameras.new('cam'))
+    cam.data.type = 'ORTHO'
+    cam.data.ortho_scale = 2.0
+    cam.location = (0.75, -2.0, 0.0)
+    cam.rotation_euler = (math.pi / 2, 0, 0)
+    sc.collection.objects.link(cam)
+    sc.camera = cam
+    sc.render.engine = 'BLENDER_WORKBENCH'
+    sc.display.shading.color_type = 'VERTEX'
+    sc.display.shading.light = 'STUDIO'
+    sc.display.shading.show_specular_highlight = True
+    sc.render.resolution_x = 1600
+    sc.render.resolution_y = 600
+    sc.render.filepath = os.path.abspath(path)
+    bpy.ops.render.render(write_still=True)
+    log('preview', path)
+
+
+def main():
+    np.seterr(all='ignore')
+    for ob in list(bpy.data.objects):
+        bpy.data.objects.remove(ob)
+    log('args', ARGS)
+    # coronaries first: their triangle count sets the body's budget
+    trees, plaque, plaqueN = build_coronaries()
+    caps = build_caps()
+    cor_tris = sum(len(t[3]) for t in trees)
+    cap_tris = sum(len(c[3]) for c in caps)
+    log('coronaries %d tris in %d tubes, caps %d tris' % (cor_tris, len(trees), cap_tris))
+
+    F, xs, ys, zs = grid_field()
+    V0, Q = surface_nets(F, xs, ys, zs)
+    del F
+    log('surface nets: %d verts, %d quads' % (len(V0), len(Q)))
+    V0 = project(V0, 3)
+    T0_ = quads_to_tris(V0, Q)
+    T0_ = orient(V0, T0_, normals_at(V0))
+    # band regions along a smooth level set: vessel (band 4) against the rest.
+    # The atria stay band 0 (muscle): their "step darker" (K.3.3, Atrium
+    # #7E3329 against Myocardium #8E3A2F, about 0.78 in linear light) is
+    # carried by the occlusion term, so atrium, ventricle and the fat over the
+    # atrioventricular groove blend without a drawn line.
+    def f_vessel(P):
+        c = field_points(P)
+        return np.maximum(c['dVesBand'] - c['dM'], c['dVesBand'] - c['dFs'] + 0.001) + 0.0015
+
+    # the plain vessel tubes need fewer triangles than the muscle, the
+    # auricles and the fat: let the decimator spend them elsewhere
+    c0 = field_points(V0)
+    simple = 0.99 + 0.01 * sstep(0.004, -0.004, c0['dVesBand'] - np.minimum(c0['dM'], c0['dFs']))
+    budget_body = ARGS['budget'] - cor_tris - cap_tris
+    target = int(budget_body / 1.06)
+    for attempt in range(4):
+        Vb, Tb = blender_decimate(V0, T0_, target, simple, ARGS['vgf'])
+        Vb = project(Vb, 2)
+        Vb, Tb, ves, _ = cut_level(Vb, Tb, f_vessel)
+        log('attempt %d: decimate target %d -> body %d tris after the cut (budget %d)' % (attempt, target, len(Tb), budget_body))
+        if len(Tb) <= budget_body:
+            break
+        target = int(target * budget_body / len(Tb) * 0.995)
+    # the new border vertices lie on chords: put them back on the surface
+    Vb = project(Vb, 2)
+    band_t = np.where(ves, 4, 0)
+    log('band cut: %d tris (muscle %d, vessel %d)' % (len(Tb), (band_t == 0).sum(), (band_t == 4).sum()))
+
+    # split vertices at band borders
+    key = {}
+    newV = []
+    newBand = []
+    Tn = np.zeros_like(Tb)
+    for ti in range(len(Tb)):
+        b = int(band_t[ti])
+        for k in range(3):
+            vi = int(Tb[ti, k])
+            kk = (vi, b)
+            if kk not in key:
+                key[kk] = len(newV)
+                newV.append(vi)
+                newBand.append(b)
+            Tn[ti, k] = key[kk]
+    Vb = Vb[np.array(newV)]
+    bandv = np.array(newBand)
+    Nb = normals_at(Vb)
+    Tn = orient(Vb, Tn, Nb)
+
+    # per-vertex body attributes
+    c = field_points(Vb)
+    th, s = theta_s(Vb)
+    tR, tG, tB = territory(th, s)
+    A = sstep(0.012, -0.012, c['dA'] - c['dV'])
+    A = np.where(bandv == 4, 0.0, A)
+    keepT = (1 - A) * (bandv != 4)
+    col = np.stack([tR * keepT, tG * keepT, tB * keepT, A], 1)
+    # fat share: a narrow, lobule-broken border (a wide soft mix of red and
+    # cream reads as a grey smudge); thin fat over the right ventricle as
+    # islands, never a coat (bio 3.5 item 7)
+    X, Y, Z = Vb[:, 0], Vb[:, 1], Vb[:, 2]
+    jit = 0.0007 * np.clip(N_FAT(X * 1.3, Y * 1.3, Z * 1.3), -1.5, 1.5)
+    fat = sstep(0.0004 + jit, -0.001 + jit, c['dF'] - np.minimum(c['dM'], c['dVes']))
+    rvFree = sstep(-150, -110, th) * (1 - sstep(-30, 0, th))
+    env = np.minimum(0.75, sstep(0.1, 0.75, 0.7 * rvFree * sstep(0.8, 0.96, s) + 0.6 * gauss(wrapdeg(th + 98), 9) * sstep(0.35, 0.9, s)))
+    isl = sstep(0.0, 0.18, env * 1.25 - 0.45 + 0.3 * np.clip(N_FAT2(X * 2.2, Y * 2.2, Z * 2.2), -1.5, 1.5)) * sstep(0.08, 0.25, env)
+    fat = np.maximum(fat, 0.92 * isl * (1 - A))
+    d = wrapdeg(th - GROOVE_FRONT)
+    wob = 0.04 * np.sin(th * 0.21) * np.sin(s * 31) + 0.03 * np.sin(th * 0.47 + s * 13)
+    scar = sstep(0.62, 0.8, tR) * (1 - sstep(0.2 + wob, 0.27 + wob, s)) * sstep(-8, 4, d) * (1 - sstep(55 + wob * 300, 72, d))
+    scar = scar * (bandv == 0) * (1 - sstep(0.15, 0.4, fat))
+    fat = np.where(bandv == 0, fat * (1 - sstep(0.05, 0.3, scar)), 0.0)
+    bandAttr = np.stack([bandv.astype(np.float64), np.ones(len(Vb)), fat, scar], 1)
+
+    # assemble: body + coronaries + caps
+    Vs, Ns, Ts, Cs, Bs = [Vb], [Nb], [Tn], [col], [bandAttr]
+    off = len(Vb)
+    for name, V, N, T, centres in trees:
+        th2, s2 = theta_s(centres)
+        r2, g2, b2 = territory(th2, s2)
+        Vs.append(V)
+        Ns.append(N)
+        Ts.append(orient(V, T, N) + off)
+        Cs.append(np.stack([r2, g2, b2, np.zeros(len(V))], 1))
+        Bs.append(np.stack([np.full(len(V), 3.0), np.ones(len(V)), np.zeros(len(V)), np.zeros(len(V))], 1))
+        off += len(V)
+    for name, V, N, T, band in caps:
+        Vs.append(V)
+        Ns.append(N)
+        Ts.append(orient(V, T, N) + off)
+        Cs.append(np.zeros((len(V), 4)))
+        Bs.append(np.stack([np.full(len(V), float(band)), np.ones(len(V)), np.zeros(len(V)), np.zeros(len(V))], 1))
+        off += len(V)
+    V = np.vstack(Vs)
+    N = np.vstack(Ns)
+    T = np.vstack(Ts)
+    C = np.vstack(Cs)
+    B = np.vstack(Bs)
+    log('assembled: %d verts, %d tris' % (len(V), len(T)))
+
+    ao = bake_ao(V, N, T, ARGS['rays'])
+    Cfull_A = C[:, 3]
+    # cavity term: 1 open .. about 0.6 deep in a crease (the program multiplies
+    # albedo, fill and sheen by it); caps keep a light, even value
+    occ = 0.58 + 0.42 * ao
+    # atrial muscle a step darker than the ventricles (K.3.3), soft border;
+    # the fat over the groove keeps its own lightness
+    atr = Cfull_A * (B[:, 0] == 0) * (1 - B[:, 2])
+    occ = occ * (1 - 0.15 * atr)
+    occ = np.where(B[:, 0] == 5, np.maximum(occ, 0.9), occ)
+    B[:, 1] = occ
+    log('ao baked (%d rays)' % ARGS['rays'])
+
+    Vsl, Nsl, Tsl, Csl, Bsl = build_slice()
+    stats = {
+        'triangles': int(len(T)),
+        'vertices': int(len(V)),
+        'body': int(len(Tn)),
+        'coronaries': int(cor_tris),
+        'caps': int(cap_tris),
+        'slice': int(len(Tsl)),
+        'tubes': [t[0] for t in trees],
+    }
+    extras = {
+        'source': 'tools/blender/heart.py',
+        'seed': SEED,
+        'voxel': VOXEL,
+        'frame': 'heart frame of src/bio/heart-model.js (metres, 3x)',
+        'plaque': [round(float(v), 6) for v in plaque],
+        'plaqueN': [round(float(v), 6) for v in plaqueN],
+        'stats': stats,
+    }
+    if ARGS['preview']:
+        preview(ARGS['preview'], V, N, T, B)
+    out = ARGS['out']
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    size = write_glb(out, [('Heart_Geometry', V, N, C, B, T), ('Heart_Slice_Geometry', Vsl, Nsl, Csl, Bsl, Tsl)], extras)
+    log('wrote %s: %d bytes; stats %s' % (out, size, json.dumps(stats)))
+    ext = V.max(axis=0) - V.min(axis=0)
+    log('extent (m) x %.3f y %.3f z %.3f' % tuple(ext))
+
+
+main()
