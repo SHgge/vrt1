@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 20:02 +0800 | HEAD at update: c4b753c (+ this commit) | Branch: dev
+Updated: 2026-12-05 20:07 +0800 | HEAD at update: acab524 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -17,8 +17,7 @@ RUNNING (disjoint files):
    src/assets/models/heart-e002*, src/bio/heart-model.js, src/bio/heart-glb.js, src/dev/scene-u01-heart-{ab,e002}.js,
    docs/research/experiments/E-002*, docs/research/evidence/E-002/.
 2. qa-verifier Wave C: tools/*, src/dev/* (not the heart dev scenes), docs/reviews/qa-2026-12-05-T-007-u01.md.
-3. biomedical-content-expert Wave C visual review + SCRIPT items (µm lens scale, S0-06.cap.5/.6 marks, S4-06 page 2):
-   docs/content/*, docs/reviews/bio-2026-12-05-T-007-visual.md. After it: regenerate strings.js (main session).
+3. bio visual review DONE c870582 (PASS-WITH-FIXES, preview only; blockers B1-B4, majors M-1..M-3; strings regen 505).
 4. xr-interaction-engineer: six-mark age dial labels overlap ("3545"): src/core/time-dials.js, src/core/dial.js.
 If a session ends: snapshot, then re-launch the missing ones with the same file lists (briefs in T-007 step 6 below).
 
@@ -32,8 +31,8 @@ If a session ends: snapshot, then re-launch the missing ones with the same file 
 
 ## Uncommitted work expected
 
-- Why uncommitted (20:02): the four running agents' files above are mid-edit. Snapshot refs/wip/20261205-200249
-  (+ untracked copies in .claude/state/wip/20261205-200249/). Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt.
+- Why uncommitted (20:07): QA, xr dial fix and E-002 agents mid-edit. Snapshot refs/wip/20261205-200749
+  (+ untracked copies in .claude/state/wip/20261205-200749/). Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt.
 - Owner OK needed to delete the full Inter-Medium.woff2 / Inter-Bold.woff2 (no longer shipped since the subset).
 
 ## Waiting on user
