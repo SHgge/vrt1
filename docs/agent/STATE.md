@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 16:28 +0800 | HEAD at update: fe2ab5e (+ this commit) | Branch: dev
+Updated: 2026-12-05 16:32 +0800 | HEAD at update: 872bd3d (+ this commit) | Branch: dev
 
 ## Now
 
@@ -26,14 +26,18 @@ NEXT: verify each set alone (worktree) and commit per owner; then B2 integration
 
 ## Uncommitted work expected
 
-- Why uncommitted (16:28): art (src/bio, T-007-api-bio.md) and sound (src/audio) still mid-edit. Committed B1:
-  render 1373dbe, sim ec55a41, lesson p1 66d9391, tool f87a368, core 730f5b4, SCRIPT+strings 3a7f058. Snapshot refs/wip/20261205-162842.
+- Why uncommitted (16:32): art (src/bio, T-007-api-bio.md) and sound (src/audio, T-007-api-audio.md) agents still
+  writing (heart-model.js 16:31, api-audio 16:31); half-done, not committable. Committed B1:
+  render 1373dbe, sim ec55a41, lesson p1 66d9391, tool f87a368, core 730f5b4, SCRIPT+strings 3a7f058. Snapshot refs/wip/20261205-163205.
 - Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
-- Older snapshots: refs/wip/20261205-031044, 20261205-022149, 20261205-001942, 20261204-172800 and older.
+- Older snapshots: refs/wip/20261205-162842, 20261205-031044, 20261205-022149, 20261205-001942, 20261204-172800 and older.
 
 ## Waiting on user
 
 - Headset run of the T-006 device checks (steps given in chat 2026-12-05 14:0x).
+- Blender MCP proposal (chat 16:3x, not started): after B1, connect Blender MCP with asset downloads off; experiment
+  E-xxx Blender heart (bpy script in tools/blender/, GLB meshopt, <=20 k tris, baked vertex attributes) vs procedural;
+  if it wins, D-027 amends D-022; room bake second. Waits on the owner's yes.
 - GATE U1: the owner may overrule D-020..D-024 when the summary arrives.
 - Any push needs the owner's OK; agents never push or merge main. Releases: release/* branch, owner merges.
 
