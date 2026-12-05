@@ -355,3 +355,20 @@ unchanged `headset_path_bytes` 2,000,000. The headset download limit does not ri
 (lever c) stays unused. The font subset must re-run whenever SCRIPT gains new characters (qa-verifier adds a check).
 Why: measured B1 numbers put Scenes 2-5 on the student path at 4.6 kB under the old student limit; the subset leaves
 175 kB of headset path without changing download time.
+
+## D-028 Blender heart experiment (owner approved)
+
+Date: 2026-12-05 16:38 +0800
+By: the owner ("blender-eer hiih sanalyg zovshoorloo", approving the Blender heart proposal of session
+vrtosolheartattack-02, fa78ee9).
+Decision: run experiment E-001 "Blender heart vs procedural heart". The heart is modelled by a Python script run in
+headless Blender (`/Applications/Blender.app/Contents/MacOS/Blender -b -P tools/blender/heart.py`, Blender 5.3), kept
+in the repository so any session can rebuild it; no Blender MCP connection and no downloaded models or textures (the
+result is a project-made asset, licence row in docs/art/ASSETS.md). Output: one GLB (at most 20 k triangles, plain or
+KHR_mesh_quantization, no decoder that adds JS) with territory weights baked into vertex colour in the layout of
+src/bio/heart-model.js, drawn by the same Bio_HeartModel program. The winner is chosen from a side-by-side sheet by
+cell-lookdev-artist and biomedical-content-expert (K.3.9 criteria, bio's 8-item list); if the Blender heart wins it
+replaces the procedural one and this decision amends D-022 (procedural first). A room bake in Blender is a later,
+separate experiment.
+Why: the procedural hearts read as stylised (seat capture 0bd6b51); a sculpted mesh made in Blender from our own
+script can look more real while staying inside the program and triangle budget and free of licence obligations.
