@@ -257,3 +257,16 @@ do not reuse outside this project). The logo is decoration only: no student-faci
 still and it is bundled locally. Placement and frame are set by cell-lookdev-artist (look) and xr-interaction-engineer
 (layout); texture size counts in PERF_BUDGET (downscale to 512 px if the budget asks).
 Why: the owner wants the room to carry the school's identity like the BioLab room.
+
+## D-020 Room layout rulings (xr review U01, 2026-12-05)
+
+Date: 2026-12-05 14:3x +0800
+By: main session under D-008.
+Decision: (1) The student stays seated in the docked capsule; the room is the world outside the glass; room <-> inside
+are ordinary world fades (docs/reviews/xr-2026-12-05-U01-room-layout.md item 1). (2) The slow swirl after the narrowing
+of the cutaway (1.55 m, about 4 degrees; RC-07 asks 5 m or more) is shown ONLY inside the magnifier lens (a screen under
+UI-04) until DC-UI-29 passes on the headset; then it may be allowed on the model as a small exhibit detail by a new
+decision. (3) D-019 addendum: the school logo is a brand picture, not student text; UI-37 (Cyrillic-only student text)
+does not apply to the Latin letters inside the logo image.
+Why: (1) one seat, no full fades; (2) the conservative reading of the comfort rule until the headset decides;
+(3) the logo is an image of a name, not a line the student must read.
