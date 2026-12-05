@@ -141,7 +141,8 @@ hearts.selected; hearts.stairsLevel; hearts.supplyLevel; getSelectedHeart();
   targets `UI_Heart_Labels`, `UI_Heart_Supply`, `UI_Heart_Stairs`, `UI_Heart_CrossCut` on `Cockpit_HeartPad` (zone S).
 - Events: `heart-hover {key, on}`, `select {key, source}` (every press), `pad-press {id}`, `labels {key, set}`,
   `supply {on}`, `stairs {on}`, `stairs-settled {on}`, `crosscut {key, on}`.
-- Proxies: still planes of the band rectangle (8 x 12 degrees), 0.13 m in front of each heart centre; brackets thin
+- Proxies: still planes of the band rectangle (8 x 12 degrees) at a horizontal 1.72 m (`HEARTS.markD`; D-034: in front
+  of the upright heart's nearest point at about 1.83 m; was 0.13 m in front of the heart centre); brackets thin
   (hover) / thick + mark (selected). Labels and cross-cut are dimmed until a heart is selected; labels follow the
   selection; cross-cut is kept per heart. Supply level ramps 0.4 s; cross-cut value 0.3 s; stairs level 0 -> 1 over
   6.9 s (about 8 beats at 70), back over 7.2 s (12 at 100) on a run clock (restarts from its first frame after a calm
@@ -334,3 +335,81 @@ legibility of the gauge digits (1.80 m) and the legend (1.45 m) (DC-UI-26 family
 
 See the hand-back of T-007 Wave B1 (results, captures). Not verified anywhere but the headset: aim and press feel,
 reach from the seat, legibility of the pad marks, the lens's comfort, haptics felt (DC-UI-22..DC-UI-27, DC-UI-29).
+
+## Upright hearts (D-034; xr re-check of the room layout, 2026-12-05)
+
+Why: the E-003 upright GLB heart is wider and taller than the procedural one. Measured from the GLB's own vertices posed
+exactly as `src/bio/heart-glb.js` poses them (rest pose; "visible" = body, and vessel vertices with fade `color.r` < 0.8,
+as the shader dithers them), at the OLD place (D 1.80, yaw +-16.5, elevation +4; build of 22:49):
+
+| At D 1.80 (old) | Healthy (left) | Grandfather's (right) |
+|---|---|---|
+| Visible yaw | -22.86..-11.96 (0.86 INTO zone M) | +10.14..+21.04 (0.86 behind the cutaway's end, 0.64 behind X-T) |
+| Elevation | body -2.50..+7.51, vessels to +12.04 (into the gauges' +11) | same |
+| Nearest point | 1.626 m: 5 cm IN FRONT of the proxies / brackets (depth-tested marks drawn inside the heart) | same |
+
+New numbers (`src/core/room-layout.js` HEARTS, GAUGE; UI_RULES X-H, X-G, J.15):
+
+| What | Value | Note |
+|---|---|---|
+| `HEARTS.D` | 2.00 (was 1.80) | horizontal distance of each GLB group |
+| `HEARTS.elev` | +4 | group elevation; group y 1.340 (seat frame) |
+| `HEARTS.groupYaw` | healthy -15.67, grandfather's +17.33 | centres the VISIBLE heart on +-16.5 (build 22:49; build of the HEAD commit: -16.15 / +16.85); `fitHeartGroup` re-centres |
+| `HEARTS.yaw`, `wDeg`, `hDeg` | 16.5, 8, 12 (unchanged) | proxy rectangle -20.5..-12.5 / +12.5..+20.5, elevation -2..+10 |
+| `HEARTS.markD` | 1.72 | proxies and brackets (were about 1.675 at the old place) |
+| `HEARTS.ladD`, `ladWidthDeg`, `ladHalfLenDeg` | 1.68, 4, 5 | the S0-04 LAD strips |
+| `HEARTS.gaugeElev` = `GAUGE.elev` | +12.5..+16 (was +11..+14.5) | `GAUGE.D` follows `HEARTS.D` (2.00) |
+| `HEARTS.apexY`, `backD` | 1.139, 2.15 | for the mounts (table top 0.75: the apex is 0.39 above it; far edge 2.10) |
+| `HEARTS.showLeftBorderDeg` | 15 (unchanged) | = heart-model.js `HEART_LAYOUT.showLeftBorder`; a straight view (0) turns the LAD 63 degrees away from E (49 at 15, 40 at 25): kept |
+
+Result (`heartFitRows` after `fitHeartGroup`, build 22:49; HEAD build in brackets):
+
+| Row | Healthy | Grandfather's |
+|---|---|---|
+| Visible yaw | -21.40..-11.57 | +11.60..+21.43 |
+| Elevation (body / with vessels) | -1.82..+7.15 / +11.26 | same |
+| Clear of the cutaway's end (+-11, nearer) | 0.57 (0.39) | 0.60 (0.38) |
+| Clear of X-T «Бодит цус» (+11.5 at +6.8..+10) | - | 0.74 (0.53) |
+| Clear of zone M (yaw 22) | 0.60 (0.38) | 0.57 (0.39) |
+| Under the gauge (+12.5) | 1.34 (0.95) | 1.24 (0.95) |
+| Apex above the caption's top (-3.5) | 1.68 (1.63); from E - 0.10 m: apex +1.16 vs caption +1.09 | same |
+| Marks in front of the nearest point | 0.10 m (0.08) | same |
+| Legend plate X-Lg (yaw -9.9..+6.9) | 3.8 degrees clear | - |
+| S0-04 LAD strip (centre, length x width, roll) | -14.77, +4.23; 6.8 x 4.7; -81 deg | +18.17, +4.72; 5.5 x 4.2; -107 deg |
+| LAD strip bounds | yaw -17.67..-11.88, elevation +0.49..+7.98 | yaw +15.36..+20.99, elevation +1.49..+7.95 |
+
+Both LAD strips contain the locator, lie in the UI-120 band and keep |yaw| >= 11.75. The locator (extras.plaque) is
+4 mm from the LAD centreline (on the artery's surface at 3x). Seated eye heights: placement (UI-02) puts every eye at E,
+so the table holds for 1.10 and 1.35 m; slouched (E - 0.10 m) the hearts rise about 3 degrees (body +1.2..+10.1, vessels
+to +14.0; the gauges rise with them to +15.2..+18.6, still clear; the apex stays 0.07 degree above the caption's top,
++1.16 vs +1.09); unplaced at 1.35 m (E + 0.15) everything sinks about 4.3 degrees (apex about -6, behind the caption:
+as the review's no-placement row, not a room issue).
+
+### New: `src/core/heart-fit.js`
+
+```js
+import { createLadTarget, fitHeartGroup, heartFitRows } from '../core/heart-fit.js';
+const hearts = await createHeartModelsGLB();            // src/bio/heart-glb.js
+roomRoot.add(hearts.group);                              // Heart_Root: no rotation relative to roomRoot
+fitHeartGroup(hearts.healthy, 'healthy', roomRoot);      // ONCE, before the first frame that draws them
+fitHeartGroup(hearts.patient, 'patient', roomRoot);
+const rows = heartFitRows(hearts, roomRoot);             // audits: every row `ok`
+const { extras } = await loadHeartGeometryGLB();         // the same cached load
+const lad = createLadTarget({ heart: hearts.healthy, key: 'healthy', frame: roomRoot, ladPath: extras.lad });
+lad.mesh.visible = false; roomRoot.add(lad.mesh);        // hidden while not offered; name Model_Heart_Healthy_LAD
+interactions.registerTarget({ id: 'heart-LAD-healthy', mesh: lad.mesh, throughPanels: true, enabled, onPress });
+```
+
+- `fitHeartGroup` sets the group's position only (seat-frame point at `HEARTS.groupYaw`, `elev`, `D`, then turned
+  about E's vertical until the visible heart's yaw centre is +-16.5); the pose, the cut pose and the locator follow.
+  Never call it while the heart is seen (UI-14).
+- `createLadTarget` returns `{ mesh, rect, corners, locator, inBand, locatorInside }`; without `ladPath` the target is a
+  4 x 4 degree square round the locator.
+- What the LESSON must change in `src/scenes/u01-room.js`: call `fitHeartGroup` for both hearts after the GLB load;
+  build the S0-04 targets with `createLadTarget` (the current 4 x 4 plane at the locator lerped 4 % to E stands at about
+  1.80 m, BEHIND the heart proxies at 1.72: if both are shown the proxy takes the ray). Hide the heart proxies in S0-04
+  anyway (`hearts.show(false)`), as now.
+- What the ART must change: `HEART_LAYOUT` (src/bio/heart-model.js) `distance` 2.0 (or read `HEARTS`); the thin mounts
+  at `heartGroupPoint(key)` (src/core/room-layout.js), entering the heart's back; the heart's farthest point is 2.15 m
+  (table far edge 2.10: the mount foot stays on the table, the heart may overhang). The procedural fallback moves with
+  `HEART_LAYOUT` (dev only).

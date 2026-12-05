@@ -63,20 +63,76 @@ export const LENS = Object.freeze({
 	depthM: 0.1,
 });
 
-/** Band X-H: the hearts (healthy left, grandfather's right) and X-G gauges. */
+/**
+ * Band X-H: the hearts (healthy left, grandfather's right) and X-G gauges.
+ *
+ * E-003 upright baked hearts (D-034; T-007 xr re-check, 2026-12-05). Seen
+ * from E the upright heart (with its fading vessel continuations) is about
+ * 9.8 degrees wide at D 2.00 (10.9 at the old 1.80), so at 1.80 it could
+ * not stand between the cutaway (yaw +-11, nearer) and zone M (yaw 22)
+ * without passing behind one of them. Numbers from the GLB's own vertices
+ * posed as src/bio/heart-glb.js poses them (build of 22:49, heart frame
+ * 0.42 x 0.47 x 0.29 m; src/core/heart-fit.js measures the same at run
+ * time; table in docs/agent/tasks/T-007-api-core.md "Upright hearts"):
+ *   - `D` 2.00 and `elev` 4: the GLB group at seat y 1.340. The body spans
+ *     elevation -1.8..+7.2 (apex at seat y 1.139, 1.7 degrees above the
+ *     caption's top), the vessels end by +11.3 (gauges from +12.5).
+ *   - `groupYaw`: the heart is not mirrored, its pose turns it by
+ *     `showLeftBorderDeg` and its group sits at the bounding-box centre of
+ *     the mesh INCLUDING the vessel continuations, so the visible heart
+ *     sits 0.83 degree left of its group yaw. These group yaws centre the
+ *     visible heart (body, and vessels with fade < 0.8) on yaw +-16.5:
+ *     -21.4..-11.6 and +11.6..+21.4, i.e. 0.6 degree clear of the
+ *     cutaway's ends and of zone M, 0.75 clear of X-T. A rebuilt GLB moves
+ *     that offset: `fitHeartGroup` (heart-fit.js) re-centres at set-up.
+ *   - `yaw` 16.5 and `elev` 4 stay the centre of the selection proxy (8 x 12
+ *     degrees: -20.5..-12.5 / +12.5..+20.5, elevation -2..+10; inside the
+ *     UI-120 band, 1.75 degrees from stations 1 / 5, 1 from X-T) and of the
+ *     gauges.
+ *   - `markD`: the proxies and brackets stand at a horizontal 1.72 m, 10 cm
+ *     in front of the heart's nearest point (1.826 m). Marks are depth-
+ *     tested, so they must never stand behind the heart's surface (the old
+ *     "centre - 0.13 m" would have put them inside the upright heart).
+ *   - `ladD`, `ladWidthDeg`, `ladHalfLenDeg`: the S0-04 LAD targets
+ *     (heart-fit.js `createLadTarget`) at 1.68 m, in front of the proxies
+ *     so that they win the ray where both are shown: a 4-degree strip along
+ *     the LAD's front run, at most 5 degrees each way from the locator.
+ *   - Read by the art (mounts, src/bio): `showLeftBorderDeg` (15, the GLB
+ *     pose's turn; unchanged), `apexY` (lowest body point) and `backD`
+ *     (farthest point, horizontal; the table's far edge is at 2.10).
+ */
 export const HEARTS = Object.freeze({
-	D: 1.8,
+	D: 2.0,
 	yaw: 16.5,
 	elev: 4,
+	/** Yaw of each heart's GLB group (heart-glb createHeart): see above. */
+	groupYaw: Object.freeze({ healthy: -15.67, patient: 17.33 }),
+	/** The GLB pose's turn (heart-model.js HEART_LAYOUT.showLeftBorder). */
+	showLeftBorderDeg: 15,
+	/** Lowest body point (the apex), seat-frame y; farthest point (horizontal D). */
+	apexY: 1.139,
+	backD: 2.15,
 	wDeg: 8,
 	hDeg: 12,
-	gaugeElev: [11, 14.5],
+	/** Horizontal distance of the proxies and the brackets (in front of the heart). */
+	markD: 1.72,
+	/** S0-04 LAD targets: horizontal distance, strip width, half-length from the locator. */
+	ladD: 1.68,
+	ladWidthDeg: 4,
+	ladHalfLenDeg: 5,
+	/** X-G above the vessel tips (+11.3), 1 degree under zone W's top (+17). */
+	gaugeElev: [12.5, 16],
 	/** Corner brackets (UI-122, UI-125): leg length, thin and thick line widths. */
 	bracketLegDeg: 1.6,
 	bracketThinDeg: 0.16,
 	bracketThickDeg: 0.32,
 	keys: Object.freeze(['healthy', 'patient']),
 });
+
+/** Seat-frame position of a heart's GLB group (`key` 'healthy' | 'patient'). */
+export function heartGroupPoint(key, out = new THREE.Vector3()) {
+	return roomPoint(HEARTS.groupYaw[key], HEARTS.elev, HEARTS.D, out);
+}
 
 /** The heart pad (UI-125): one instrument in zone S, 2 x 2 targets. */
 export const HEART_PAD = Object.freeze({
@@ -115,7 +171,8 @@ export const KIT = Object.freeze({
 /**
  * Band X-G: the "blood pushed per beat" gauges (UI-125, bio M-1; T-007 fix
  * round). One still bar above each heart (1.2 x 3.5 degrees, elevation
- * +11..+14.5 at yaw +-16.5, D 1.80); the digits (BODY 1.6 degrees, at most
+ * +12.5..+16 at yaw +-16.5, D 2.00: above the upright hearts' vessel tips,
+ * D-034); the digits (BODY 1.6 degrees, at most
  * 3 characters, G-172: the healthy heart only by default) on a plate BESIDE
  * the bar on its outer side (gap 0.4 degree), vertically centred on it. Not
  * targets.

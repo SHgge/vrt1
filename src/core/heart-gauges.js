@@ -3,8 +3,9 @@
  * owner: xr-interaction-engineer; T-007 fix round, bio M-1; UI-125, UI-122,
  * F-189, G-172).
  *
- * One STILL bar above each heart (1.2 x 3.5 degrees at D 1.80, elevation
- * +11..+14.5, yaw +-16.5): an opaque ink body, a dim outline round it, and
+ * One STILL bar above each heart (1.2 x 3.5 degrees at D 2.00, elevation
+ * +12.5..+16, yaw +-16.5: above the upright hearts' vessel tips, D-034):
+ * an opaque ink body, a dim outline round it, and
  * a fill from the bottom in a bright arterial red whose height is the value
  * over the common full scale (`fullMl`, the same for both bars, so the
  * patient's bar reads as "about two thirds of the healthy bar" in state

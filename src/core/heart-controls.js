@@ -5,7 +5,8 @@
  *
  * UI_RULES UI-125 and review 4.2:
  *   - SELECT: a press on a heart. The hit test is a STILL proxy plane over
- *     the heart's band rectangle (8 x 12 degrees at 1.80 m), so the beat
+ *     the heart's band rectangle (8 x 12 degrees, standing at 1.72 m in
+ *     front of the upright heart at 2.00 m; D-034), so the beat
  *     never changes hover (UI-62). Hover and selection are still CORNER
  *     BRACKETS round that rectangle (thin = hover; thick + the chosen mark
  *     = selected), never an outline on the beating surface (UI-122).
@@ -46,18 +47,15 @@
  */
 import * as THREE from 'three';
 
-import { EYE_Y, SHELL_RADIUS, placeInSlotSide, spanMetres } from './layout.js';
 import { HEARTS, HEART_PAD, faceEye, roomPoint, spanAt } from './room-layout.js';
 import { MARK_COLORS, bracketGeometry, chosenMarkGeometry, hitPlane, markMaterial, markMesh } from './room-marks.js';
+import { SHELL_RADIUS, placeInSlotSide, spanMetres } from './layout.js';
 import { TARGET_STATE, createTargetPlate } from './target-plate.js';
 import { createRunClock } from './run-clock.js';
 import { getSessionState } from './session-state.js';
 import { isWorldFadeRunning } from './fade.js';
 
 let selectedHeart = null;
-const EYE = new THREE.Vector3(0, EYE_Y, 0);
-/** Marks in front of the beating surface (UI-122). */
-const MARK_OFFSET_M = 0.13;
 
 /** The selected heart ('healthy' | 'patient' | null): for the sound. */
 export function getSelectedHeart() {
@@ -199,11 +197,12 @@ export function createHeartControls({ interactions, parent, padParent, side = 1,
 	const proxies = {};
 	for (const key of HEARTS.keys) {
 		const s = key === 'healthy' ? -1 : 1;
-		// The marks stand 0.13 m in front of the heart's centre, on the line
-		// to E (in front of its front surface, about 0.11 m), and are sized
-		// THERE, so the proxy spans exactly the band's 8 x 12 degrees.
-		const c = roomPoint(s * HEARTS.yaw, HEARTS.elev, HEARTS.D, new THREE.Vector3());
-		c.lerp(EYE, MARK_OFFSET_M / c.distanceTo(EYE));
+		// The marks stand at the horizontal distance HEARTS.markD (1.72 m),
+		// about 10 cm in front of the upright heart's nearest point (D-034:
+		// the marks are depth-tested, so they must never stand inside the
+		// heart), and are sized THERE, so the proxy spans exactly the band's
+		// 8 x 12 degrees round (yaw +-16.5, elevation +4).
+		const c = roomPoint(s * HEARTS.yaw, HEARTS.elev, HEARTS.markD, new THREE.Vector3());
 		const w = spanAt(HEARTS.wDeg, c);
 		const h = spanAt(HEARTS.hDeg, c);
 		const g = new THREE.Group();
