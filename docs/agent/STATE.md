@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-06 01:44 +0800 | HEAD at update: 61b58a2 (+ this commit) | Branch: dev
+Updated: 2026-12-06 01:48 +0800 | HEAD at update: b2b5304 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -23,7 +23,8 @@ RUNNING (last fixes, disjoint files):
 1. lesson: MJ-1 room chunk off the sim barrel, r-1 legend only in hearts steps, r-4 cutaway frames hidden on hearts
    pages, SCENES n-3 (src/scenes, src/ui, src/lesson, SCENES.md).
 2. xr: magnifier without the placeholder lens on the student path (src/core, scene-u01-core.js).
-3. bio: SCRIPT section-18 marks for S5-05.fbr.1/.3/.4 (r-6).
+3. bio: r-6 marks DONE b2b5304; now adding the approved S5-05 line-2 row «Түүхийн дарааллаар савыг сонгоорой.»
+   (docs/content/SCRIPT.md); then regenerate strings and the lesson wires it.
 If a session ends: snapshot, re-launch with the same briefs (QA recheck review lists them).
 
 ## Next (ordered)
@@ -33,7 +34,7 @@ If a session ends: snapshot, re-launch with the same briefs (QA recheck review l
 
 ## Uncommitted work expected
 
-- Why uncommitted (01:44): the three last-fix agents above.
+- Why uncommitted (01:48): lesson, xr and bio last-fix agents mid-edit; snapshot refs/wip/20261206-014802.
 - Owner OK needed to delete the full Inter-*.woff2 (not shipped since the subset).
 
 ## Waiting on user
