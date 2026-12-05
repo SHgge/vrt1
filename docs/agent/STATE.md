@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 19:58 +0800 | HEAD at update: 4eb39c3 (+ this commit) | Branch: dev
+Updated: 2026-12-05 20:02 +0800 | HEAD at update: c4b753c (+ this commit) | Branch: dev
 
 ## Now
 
@@ -32,7 +32,8 @@ If a session ends: snapshot, then re-launch the missing ones with the same file 
 
 ## Uncommitted work expected
 
-- The four running agents' files above. Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt.
+- Why uncommitted (20:02): the four running agents' files above are mid-edit. Snapshot refs/wip/20261205-200249
+  (+ untracked copies in .claude/state/wip/20261205-200249/). Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt.
 - Owner OK needed to delete the full Inter-Medium.woff2 / Inter-Bold.woff2 (no longer shipped since the subset).
 
 ## Waiting on user
