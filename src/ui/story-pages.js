@@ -542,8 +542,11 @@ export const PREVIEW_PAGES = Object.freeze([
 	['S0-07.pan.2', () => full('S0-07.pan.2')],
 	['S0-07.cap.3', () => cap('S0-07.cap.3')],
 	['S0-09.cap.1', () => cap('S0-09.cap.1', { next: true })],
+	// SCRIPT section 36: the page that names «Бодит цус»; S0-09.fbr.1 is a
+	// caption with "next" as built (section 18 marks).
+	['S0-09.cap.3', () => cap('S0-09.cap.3', { next: true })],
+	['S0-09.fbr.1', () => cap('S0-09.fbr.1', { next: true })],
 	['S0-09.cap.2', () => cap('S0-09.cap.2')],
-	['S0-09.fbr.1', () => cap('S0-09.fbr.1')],
 	// Wave B2 (SCRIPT section 34): the four fbr rows and S2-11.cap.2 are
 	// captions with "next", so the exhibit they name stays in view.
 	['S0-09.fbr.2', () => cap('S0-09.fbr.2', { next: true })],

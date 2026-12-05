@@ -29,9 +29,13 @@
  *          press the stairs target, "next" through the feedback and the
  *          takeaway: `select(UI_Heart_Supply) && predict(P0h) &&
  *          select(UI_Heart_Stairs) && page == last` (demo: no P0h)
- *   S0-09  "next", press the magnifier station upstream, "next" (the lens
- *          closes at completion): `select(UI_Next) &&
+ *   S0-09  "next"; «Бодит цус» named (S0-09.cap.3): "next" OR the stand
+ *          pressed on (then S0-09.fbr.1, "next"); press the magnifier
+ *          station upstream, "next" (the lens closes at completion):
+ *          `select(UI_Next) && (select(UI_Next) || true_blood(on)) &&
  *          magnifier_open(Model_Cutaway_Station_1) && select(UI_Next)`
+ *          (demo: no .cap.1 / .cap.3 and the stand stays hidden; SCRIPT
+ *          section 36)
  *   Wave B2 (src/scenes/u01-room.js): the model room is Scene 0's world
  *   (world0's heart and marks 0-2 are not shown); S0-04 page 2 is the LAD
  *   on EITHER beating heart; S0-06 starts at the model's 40x (mark 2 of
@@ -430,21 +434,32 @@ export function createScene0(env) {
 			// Update 01: the cutaway and the magnifier (the doorway of S0-06).
 			id: 'S0-09',
 			tier: 'MAIN',
-			target: 25,
+			target: 31,
 			u01: 'only',
-			completes: 'select(UI_Next) && magnifier_open(Model_Cutaway_Station_1) && select(UI_Next)',
+			completes: 'select(UI_Next) && (select(UI_Next) || true_blood(on)) && magnifier_open(Model_Cutaway_Station_1) && select(UI_Next)',
 			async run(ctx) {
 				U.cutaway.setState('today');
 				if (room) {
 					U.room.setExhibit('cutaway');
 					U.room.pushStrip();
-					// «Бодит цус» on the stand (QA M-1, D-033 (3)): a free tool
-					// from here on; its first press here shows S0-09.fbr.1.
-					U.cutaway.offerTrueBlood(true);
 				}
 				const nextPage = (id) => () => showPage(ctx, stage, 'caption', caption(id, { withNext: true }), { hint: { button: NEXT } });
 				const isNext = (x) => x.type === 'press' && x.id === NEXT;
-				if (!demo) await withTrueBlood(ctx, nextPage('S0-09.cap.1'), isNext);
+				if (!demo) {
+					nextPage('S0-09.cap.1')();
+					await ctx.wait(isNext);
+					// «Бодит цус» (QA M-1, D-033 (3), SCRIPT section 36): offered
+					// only from the page that names it (S0-09.cap.3), never
+					// before; from here on a free tool in the room, never
+					// named again. The page completes by "next" or by the
+					// first press "on" (S0-09.fbr.1, then on to S0-09.cap.2;
+					// the naming page is never shown again while it is on).
+					// The jury demo keeps the stand hidden (section 36; D-033
+					// (2)): its honesty labels are the strip's NOTE.note.30 and,
+					// with the lens open, NOTE.note.35.
+					if (room) U.cutaway.offerTrueBlood(true);
+					await withTrueBlood(ctx, nextPage('S0-09.cap.3'), isNext, { onCompletes: true });
+				}
 				if (U.magnifier.live) {
 					U.magnifier.arm('upstream', true);
 					try {
@@ -472,7 +487,9 @@ export function createScene0(env) {
 			},
 			async skip(ctx) {
 				U.cutaway.setState('today');
-				if (room) U.cutaway.offerTrueBlood(true);
+				// No «Бодит цус» offer here: a skip does not show the page
+				// that names it (SCRIPT section 36 condition 1); if that page
+				// was shown before the skip, the stand stays offered.
 				U.magnifier.open('upstream');
 				try {
 					await pressThrough(ctx, stage, 'caption', caption('S0-09.fbr.2', { withNext: true }));
@@ -598,13 +615,19 @@ export function createScene0(env) {
 	 * free tool, D-033 (3)); switching it ON shows S0-09.fbr.1 (a caption
 	 * with "next": the opaque red face stays in view above it), then the
 	 * page again. Returns the page's own event.
+	 * `onCompletes` (S0-09.cap.3, the page that names the stand): a press
+	 * "on" completes the page - after S0-09.fbr.1 it returns that event
+	 * and the page is NOT shown again (SCRIPT section 36 condition 2).
 	 */
-	async function withTrueBlood(ctx, showFn, pred) {
+	async function withTrueBlood(ctx, showFn, pred, { onCompletes = false } = {}) {
 		for (;;) {
 			showFn();
 			const e = await ctx.wait((x) => pred(x) || (x.type === 'true-blood' && x.action));
 			if (e.type !== 'true-blood') return e;
-			if (e.on) await pressThrough(ctx, stage, 'caption', caption('S0-09.fbr.1', { withNext: true }));
+			if (e.on) {
+				await pressThrough(ctx, stage, 'caption', caption('S0-09.fbr.1', { withNext: true }));
+				if (onCompletes) return e;
+			}
 		}
 	}
 
