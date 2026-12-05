@@ -439,3 +439,15 @@ the 2.4 MB ceiling and proposes the smallest change that keeps the release proje
 heart; the owner is asked only if no change fits. (6) The audio ramp fix stays; sound-designer re-trims the cues whose
 levels moved (QA M-6) back to their design levels.
 Why: honesty labels are a hard rule; the cap leaves slack only without EXTRA; the demo is the jury's first impression.
+
+## D-034 E-003 heart goes into the lesson (owner)
+
+Date: 2026-12-05 22:42 +0800
+By: the owner ("tiim, hicheeld oruul", after the E-003 sheets).
+Decision: the E-003 baked heart in the UPRIGHT anatomical pose (src/assets/models/heart-e003*, loaded by
+createHeartModelsGLB in src/bio/heart-glb.js) replaces the procedural hearts in the model room for both hearts; this
+amends D-022 (procedural first). The procedural heart stays only as a dev fallback. Follow-ups: xr re-checks the room
+layout for the taller upright hearts (stand height, elevation, gap to the cutaway, seat sight lines, S0-04 target);
+art replaces the visible rods with thin, nearly invisible mounts and fixes the vessel-fade stipple; bio reviews E-003;
+ART_BIBLE X-28 / K.3.3 wording per art (veins dark red-plum, never blue).
+Why: the owner judged E-003 good enough; the upright pose was the owner's own request.
