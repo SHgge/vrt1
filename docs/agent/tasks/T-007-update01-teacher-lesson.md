@@ -41,7 +41,7 @@ only, never copied, traced, embedded or committed.
       - xr-interaction-engineer: src/core/* (room <-> capsule world fades, magnifier stations + open/close, heart pad,
         build-the-model bins + drop zone)
       - sound-designer: src/audio/* (SOUND_LIST part I cues)
-      - quest-render-engineer: src/render/*, webpack.config.cjs, package.json, PERF_BUDGET (D.6 into the block + budget.js
+      - quest-render-engineer: DONE 1373dbe (D-027 font subset 56c50ca); was: src/render/*, webpack.config.cjs, package.json, PERF_BUDGET (D.6 into the block + budget.js
         mirror, JS size levers P-1, C4 exhibit fog)
       - lesson-designer: src/lesson/*, src/ui/*, src/scenes/* (strings.js from SCRIPT; Dorj -> Bat on the live scenes;
         S0-04.pan.1 three lines; text-fits; retired steps off the routes) - B2 integration later
