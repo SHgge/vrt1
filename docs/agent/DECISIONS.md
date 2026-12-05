@@ -343,3 +343,15 @@ Wave B1 = each owner builds its Update 01 parts in its own directory with a dev 
 and an API note `docs/agent/tasks/T-007-api-<owner>.md`; Wave B2 = the lesson-designer composes the room, the new steps
 and the routes from those APIs. The live site is untouched until a release after the teacher's read (D-025 item 6).
 Why: one lens form keeps art, render and xr building the same thing; the T-006 wave pattern worked.
+
+## D-027 JS size: font subset and re-derived student limit (render B1, P-1)
+
+Date: 2026-12-05 (commit time of this entry) +0800
+By: main session under D-008.
+Decision: apply the font subset (lever 3 of D-021; exact pyftsubset command in docs/agent/tasks/T-007-api-render.md
+section 4; every character in src and SCRIPT covered, advance widths unchanged) in Wave B2 by the lesson-designer;
+once applied, quest-render-engineer re-derives `student_js_bytes` to 1,460,000 and its gzip limit to 440,000 from the
+unchanged `headset_path_bytes` 2,000,000. The headset download limit does not rise; the procedural controller handle
+(lever c) stays unused. The font subset must re-run whenever SCRIPT gains new characters (qa-verifier adds a check).
+Why: measured B1 numbers put Scenes 2-5 on the student path at 4.6 kB under the old student limit; the subset leaves
+175 kB of headset path without changing download time.
