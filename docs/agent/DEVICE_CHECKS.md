@@ -70,6 +70,12 @@ Result values: `pending` | `pass` | `fail` | free text with numbers. IDs are `DC
 | DC-041 | = DC-SND-17..DC-SND-21 (`docs/audio/SOUND_LIST.md` I.11). Needs the Wave B build | Two hearts, cutaway flow and lens, room sound and dock fades, build and lens sounds, load in the heaviest state | As written per check | per check | pending (not built) |
 | DC-042 | = DC-U01-R1..R3 (`docs/reviews/render-2026-12-05-U01-budget.md` section 10). Needs the Wave B build, `?fps=1` | Frame time in the room states; boot time and stalls across room <-> Scene 1 fades; R3 only if a stencil lens is chosen | FPS / max per state; any stall | numbers | pending (not built) |
 | DC-043 | Age dial with six marks (D-031). `https://<IP>:8081/?preview=1&u01=1`, S2-11, seated | Turn the dial until the ring sits on 35 | Do 35 and 45 read as two separate numbers? Does the ring touch the 4 of 45? | yes / no + note | pending |
+| DC-044 | Room labels (QA review DC list). `https://<IP>:8081/?preview=1&u01=1`, room steps | Read the strip at the model (40x) and with the lens open (3000x) | Is it clear which magnification belongs to what? | yes / no + note | pending |
+| DC-045 | «Бодит цус» (D-033 item 3). Same, S0-09 | Press the real-blood target, then press again | Does the model turn into opaque red blood and back without a jolt? | yes / no | pending |
+| DC-046 | Lens content (bio B3, QA M-7), after the fix round. Same, S0-09 and S2-11 at the cap | Open the lens at each station | Is the cap visible in section with a scale bar «10 мкм»? | yes / no + note | pending |
+| DC-047 | Stairs shortfall (bio m-13). Same, S0-07 | Press "stairs", watch both hearts to the end of the ramp | Is the grandfather's shortfall visible for at least 3 s before the panel? | yes / no | pending |
+| DC-048 | Frame time across room fades and age marks. Same with `&fps=1` | Read FPS / max at the room, each fade, S2-11 age runs | numbers per place | numbers | pending |
+| DC-049 | Audio levels after the ramp fix (QA M-6). `?preview=1` Scenes 2-4 | Listen to the age-run wash, wire, inflate, stent and the finish fade | Any cue too loud or too quiet? | note | pending |
 
 How the DC-014 report is judged against the twelve predictions of experiment E-R3-01: the table in
 `docs/reviews/qa-2026-12-03-T-003.md`, section "Device checks to queue". The results go into `docs/agent/PERF_BUDGET.md`.

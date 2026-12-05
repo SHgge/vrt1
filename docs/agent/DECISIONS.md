@@ -424,3 +424,18 @@ pass E-003 (cell-lookdev-artist), guided by a bio review of E-002 and by the ope
 calibration toward the sampled reference, fat edges less blotchy, R12 item-5 silhouette: flat diaphragmatic surface,
 sharp acute margin, auricle shapes, great-vessel look), shown to the owner again as sheets.
 Why: the owner judged E-002 better but not yet enough; +0.4 MB is about 3 s more per headset on a 1 Mbit/s link.
+
+## D-033 Wave C fix-round rulings (QA 2264030, bio c870582)
+
+Date: 2026-12-05 20:57 +0800
+By: main session under D-008.
+Decision: (1) QA m-4: UI-121 wins - the enlargement note (NOTE.note.30, NOTE.note.35 in the lens) is on the strip in
+EVERY frame in which model cells are drawn; other notes take the remaining strip slot or wait. (2) Timing: the main
+route without EXTRA must stay at or under 26:00 with S0-01 at 90 s; the jury demo is trimmed back to at most 7:30
+(lesson-designer chooses the cuts, never S3-12 or the hearts / cutaway / magnifier moments). (3) «Бодит цус» (QA M-1)
+is offered as a stand target at S0-09 (S0-09.fbr.1) and as a free toggle in the room. (4) Free tools (QA m-3) are not
+built in this round. (5) QA M-5 budget: quest-render-engineer writes D-027's student JS rows into D.5 re-derived from
+the 2.4 MB ceiling and proposes the smallest change that keeps the release projection inside 2,400,000 B with the E-003
+heart; the owner is asked only if no change fits. (6) The audio ramp fix stays; sound-designer re-trims the cues whose
+levels moved (QA M-6) back to their design levels.
+Why: honesty labels are a hard rule; the cap leaves slack only without EXTRA; the demo is the jury's first impression.
