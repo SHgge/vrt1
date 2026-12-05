@@ -36,7 +36,8 @@ only, never copied, traced, embedded or committed.
       docs/agent/tasks/T-007-api-<owner>.md, check.sh GREEN on its set alone, emulator capture of its dev scene:
       - cell-lookdev-artist: src/bio/* (room + logo poster, cutaway geometry/materials/states, procedural hearts with
         territory vertex colours + Bio_HeartModel deformation, barrel lens frame)
-      - hemodynamics-sim-engineer: src/sim/* (cutaway flow lanes + narrowing + seekable states + fragment, cycle driver
+      - hemodynamics-sim-engineer: DONE (this commit; selftestU01 29/29; open: art geometry match, stations table,
+        live Scene 2 15->65 switch in B2, S1 F.2/C.7 doc text, authored values for bio); was: src/sim/* (cutaway flow lanes + narrowing + seekable states + fragment, cycle driver
         70 -> 100 stairs on the beat clock, per-region contraction per heart state, N computed, F-153 25-65 schedule)
       - xr-interaction-engineer: src/core/* (room <-> capsule world fades, magnifier stations + open/close, heart pad,
         build-the-model bins + drop zone)

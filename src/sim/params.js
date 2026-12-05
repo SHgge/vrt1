@@ -546,3 +546,259 @@ export const TREATMENT = Object.freeze({
 	/** Flow grade of F-127 shown while q rises (authored thresholds). */
 	gradeAt: Object.freeze([0.15, 0.5, 0.95]),
 });
+
+/* ------------------------------------------------------------------ */
+/* Update 01 (T-007, D-018 .. D-026): the cutaway model of the room,   */
+/* its magnifier lens, the U01 age schedule, the fragment of S3-12 and */
+/* the cardiac cycle driver of the two hearts. Model lengths are metres */
+/* of the model on the table (x 40), lens lengths metres of the lens    */
+/* picture (x about 3,000). The Scenes 1-3 constants above are not      */
+/* changed by this block (the live Scene 2 switches to AGE_SCHEDULE_U01 */
+/* in Wave B2, see docs/agent/tasks/T-007-api-sim.md).                  */
+/* ------------------------------------------------------------------ */
+
+/** Magnification of the cutaway model (F-185: RECOMMENDED 40, 30-50
+ *  allowed; D-023 (3), D-025 (2)). The strip reads «40×» and
+ *  «1 м={MM} мм» with MM = 1000 / M from this one constant. */
+export const MODEL_MAGNIFICATION = 40;
+/** Model metres per real millimetre (0.04 at 40x). */
+export const MODEL_M_PER_MM = MODEL_MAGNIFICATION * 1e-3;
+/** Distance of the cut face from E, m: the layout value of the xr
+ *  review (D-020; ART_BIBLE K.2.1: centre at 1.55 m, yaw 0, elevation
+ *  +3). N is computed from it (F-185 (a), bio C-1), never typed. */
+export const MODEL_VIEW_DISTANCE = 1.55;
+export const MODEL_ELEVATION_DEG = 3;
+/** Drawn red cell: about 0.5 degree at the cut face's real distance
+ *  (F-185 (a), bio ruling C-1). */
+export const MODEL_RED_DEGREES = 0.5;
+/** Drawn red-cell diameter on the model, m (13.5 mm at 1.55 m). */
+export const MODEL_DRAWN_RED_M =
+	2 * MODEL_VIEW_DISTANCE * Math.tan(((MODEL_RED_DEGREES / 2) * Math.PI) / 180);
+/** Enlargement against the model, N = drawn size / (7.8 um x M)
+ *  (F-185 (a): about 43 at 1.55 m). ONE N for every kind (F-002, F-017,
+ *  F-020 ratios hold). The label shows twoFigures(N) (NOTE.note.30 {CN}). */
+export const MODEL_ENLARGEMENT =
+	MODEL_DRAWN_RED_M / (RED_DIAMETER_UM.mode * 1e-6 * MODEL_MAGNIFICATION);
+/** Slow-motion factor of the model's blood (F-185: RECOMMENDED K_M =
+ *  1,000; Simplification 40). Steady flow, never pulsing with the hearts. */
+export const MODEL_K = 1000;
+/** Fastest drawn model cell, degrees per second at MODEL_VIEW_DISTANCE:
+ *  above it the state's K is raised (UI_RULES UI-19 (b); ART_BIBLE K.2.5
+ *  state 6 "K raised so the throat stays under 15 deg/s"; F-185 (f): the
+ *  label reads the factor used, the throat-to-healthy ratio is kept). */
+export const MODEL_MAX_DEG_S = 15;
+/** Healthy lumen radius on the model, m (F-029: 3.0 mm -> 12 cm). */
+export const MODEL_LUMEN_R = LUMEN_R0_MM * MODEL_M_PER_MM;
+/** Mean blood speed on the model at real time, m/s (F-042 x M). */
+export const MODEL_MEAN_SPEED = MEAN_VELOCITY * MODEL_MAGNIFICATION;
+/**
+ * The 15 mm window of the 0.60 m cut face (F-185 (b), bio C-2, ART_BIBLE
+ * K.2.1): healthy upstream 3 mm, the WHOLE plaque 10 mm (core 7-8 mm),
+ * downstream 2 mm; throat at 40 % of the plaque length from its upstream
+ * shoulder (ART K.2.1, design). Model frame: x along the vessel = the flow
+ * direction (left to right for the student, as inside: UI-15, RC-07),
+ * 0 at the middle of the cut face; y up; z towards the student; the
+ * lumen axis lies IN the cut plane z = 0 (ART K.2.8) and the far half
+ * (z < 0) is kept. The plaque is on the heart side = the lower band
+ * (ART K.2.1, bio A-10, design choice that claims nothing): the lumen
+ * stays a circle touching the healthy upper side (S1 F.2).
+ */
+export const MODEL_FRAME = Object.freeze({
+	upstreamMm: 3,
+	plaqueMm: 10,
+	downstreamMm: 2,
+	coreMm: 7.5,
+	throatShare: 0.4,
+	xStart: -0.3,
+	xEnd: 0.3,
+});
+/** x where the plaque starts (upstream shoulder) and ends, model m. */
+export const MODEL_PLAQUE_X0 = MODEL_FRAME.xStart + MODEL_FRAME.upstreamMm * MODEL_M_PER_MM;
+export const MODEL_PLAQUE_X1 = MODEL_PLAQUE_X0 + MODEL_FRAME.plaqueMm * MODEL_M_PER_MM;
+/** Entries of the geometry tables sent to the flow chunk (PERF_BUDGET
+ *  "Simulation allocation" condition (1): 64 floats as vec4[16]). */
+export const MODEL_TABLE_SIZE = 64;
+/** Cells shrink to nothing over the last 2 cm at both cut ends, hidden
+ *  by the stand forks (R11 Q4 item 4; ART_BIBLE K.2.4): no pop. */
+export const MODEL_END_FADE = 0.02;
+/**
+ * Drawn counts (ART_BIBLE K.2.4 coverage rule, hyp. until the art's
+ * sheet: 35-50 % of the open channel covered, about 180-260 red cells,
+ * 9-13 platelets, at most one white cell in view). `redVisible` red cells
+ * are ALWAYS in the model (the lane period is the volume of the geometry
+ * in force, so no instance waits hidden: render review C3, PERF_BUDGET
+ * condition (2)); in a narrowed state they are a little denser per volume
+ * (a thinned picture either way, NOTE.note.35). Platelets and the white
+ * cell follow F-015 (1 per 20 red; 1 per 714 red: the one white cell is
+ * in view about 220 / 714 of the time, never more than one).
+ */
+export const MODEL_COUNTS = Object.freeze({ redVisible: 220 });
+
+/**
+ * Age schedule of Update 01 (F-153 as amended 2026-12-05, F-183, D-023,
+ * bio ruling L-7): the dial runs 15 -> 65 in five equal runs of ten years
+ * (one label "1 second = 20 months"). Burden = plaque area / area inside
+ * the inner elastic sheet AT THE THROAT (S1 F.2 geometry rule, F-085):
+ *   25 and 35: channel unchanged; 45: 0.40 (F-085, the channel still
+ *   unchanged, the wall bulged outward); 55: visibly narrowed (0.78:
+ *   about 39 % of the diameter, authored); 65 = today: 75 % of the
+ *   diameter (D-023: 70-80 %; b = 1 - 0.6 x 0.25^2 = 0.9625).
+ * Along the plaque the burden is the throat value times plaqueShapeU01
+ * (age-u01.js): at 65 the upstream shoulder station of Scenes 2-3 holds
+ * b = 0.70 = 29 % of the diameter (F-165, L-7) and the seat of UI-16
+ * b = 0.51 (10 %). Values between the marks: linear, with the uneven
+ * jumps of F-088 (authored). Core, foam, crystal and stage rows as the S1
+ * F.2 table, extended to six marks (authored; F-077, F-080, F-081,
+ * F-082, F-159). LDL entry 5 % before 15, 70 % at 15-25, 25 % at 25-65
+ * (F-153 as amended).
+ */
+export const AGE_SCHEDULE_U01 = Object.freeze({
+	marks: Object.freeze([15, 25, 35, 45, 55, 65]),
+	runSeconds: Object.freeze([6, 6, 6, 6, 6]),
+	burdenThroat: Object.freeze([0.12, 0.2, 0.3, 0.4, 0.78, 0.9625]),
+	jumps: Object.freeze([
+		Object.freeze({ age: 41, db: 0.03 }),
+		Object.freeze({ age: 59, db: 0.06 }),
+	]),
+	coreShare: Object.freeze([0, 0, 0.1, 0.2, 0.25, 0.3]),
+	foamCells: Object.freeze([0, 8, 16, 24, 28, 30]),
+	crystalShare: Object.freeze([0, 0, 0, 0.3, 0.7, 1]),
+	stage: Object.freeze(['dots', 'streak', 'pool', 'cap', 'thinCap', 'thinCap']),
+	capFormAges: Object.freeze([40, 45]),
+	ldlEntry: Object.freeze({ before15: 0.05, from15to25: 0.7, from25: 0.25, lastAge: 65 }),
+	/** Diameter narrowing at the throat "today" (D-023 70-80 %; design 75 %). */
+	todayNarrowing: 0.75,
+	/** Shoulder station of Scenes 2-3 at 65 (F-165, L-7): b 0.70 = 29 %. */
+	shoulderBurden: 0.7,
+});
+
+/**
+ * States of the cutaway's clot, crack, healing and treatment (ART_BIBLE
+ * K.2.5, F-186, F-190, F-191, F-123, S1 C.7). Places in mm from the
+ * plaque's upstream start (xi):
+ *   crack at the upstream shoulder (K.2.5 state 7; the inside tear's
+ *   side), the clot from there over the throat (pale head at the crack,
+ *   red part downstream, F-107); fill 1 = blocked (F-127 grade 0).
+ *   partialFill: the "fragment" state of S3-12 mark 1 (F-190 round 2: a
+ *   PARTIAL clot with blood flowing past; 84 % of the diameter at the
+ *   throat, q 0.91 under S1 C.7, cells inside UI-19 at K_M).
+ *   healStepDb: the healed small crack of S3-12 mark 2 (F-191): the
+ *   throat burden one step higher (75 % -> 80 % of the diameter; authored
+ *   size, no number shown).
+ *   stent: 13 mm over the 10 mm plaque with 1.5 mm landings (F-185 (b),
+ *   ART K.2.8; F-123: the lumen at the stent radius = healthy).
+ */
+export const MODEL_LESION = Object.freeze({
+	crackXi: 2,
+	clotXi0: 1.4,
+	clotXi1: 5.6,
+	clotCoreXi: Object.freeze([2.4, 4.4]),
+	partialFill: 0.35,
+	healStepDb: 0.0135,
+	stentXi: Object.freeze([-1.5, 11.5]),
+	/** Fragment of S3-12 (F-190; ART K.2.5 state 11; bio A-10): drawn 3-8 mm
+	 *  on the model (design 6 mm), leaving the clot's downstream end. */
+	fragmentDrawnM: 0.006,
+	fragmentLane: Object.freeze({ rho: 0.15, psi: 0.5 }),
+	fragmentBreakSeconds: 0.8,
+	/** If the fragment's trip at the model's K would be longer than this,
+	 *  it runs as a labelled lapse with the model blood hidden (RC-11
+	 *  pattern of the age runs; the lesson-designer may choose). */
+	fragmentMaxRealSeconds: 12,
+	fragmentLapseSeconds: 6,
+	/** Flow back after the stent (S1 C.7, SCENES S4-06; authored, M-17). */
+	flowReturnSeconds: 3,
+});
+
+/**
+ * Magnifier stations along the open channel (xr review 4.1, ART_BIBLE
+ * K.4.1; SCENES U.4): healthy upstream (Model_Cutaway_Station_1), the
+ * upstream shoulder with the cap (the cap station of S2-11), the throat,
+ * just after the throat (the slow back-eddy, lens only: D-020 (2),
+ * F-186), downstream; and the clot (blocked states). xi in mm from the
+ * plaque's upstream start; design places.
+ */
+export const MODEL_STATIONS = Object.freeze({
+	upstream: -1.5,
+	cap: 2.07,
+	throat: 4,
+	after: 6.5,
+	downstream: 11,
+	clot: 3.2,
+});
+
+/**
+ * The magnifier lens (D-021 (2), D-026: a barrel in the normal eye passes;
+ * ART_BIBLE K.4; F-185 (g), bio C-3, Simplification 41). Frame: origin at
+ * the centre of the rim plane, +z towards the student, the content behind
+ * it down to the back patch (the wall) at z = -depth; +x = the flow
+ * direction (as the model), +y up.
+ *   redDrawnM: drawn red cell 23.4 mm = 0.9 degree at 1.45 m (ART K.4.4
+ *     design "about 3,000x: red cell 23 mm"); magnification = drawn /
+ *     7.8 um, computed (two figures on the strip and the scale bar).
+ *   openingR: picture opening 0.27 m wide (UI-124, ART K.4.2).
+ *   depth: barrel depth 0.11 m (K.4.3 form A: 0.10-0.12 m).
+ *   distance: rim at 1.40 m from E (K.4.2).
+ *   maxDegS: fastest healthy lens cell (design, inside RC-05; the lens's
+ *     own slow motion is computed from it, F-185 (g)).
+ *   speedRatioMax: drawn speed in a faster spot at most this times the
+ *     healthy lens speed (the sound's `speed` 1-2, F-165 FN-U-S1); the
+ *     spot's K is raised by the rest and the strip reads it.
+ *   red: drawn red cells (render 4: at most 18 k triangles per eye; 48 on
+ *     the 80-triangle mesh = 3.8 k); platelets 1 per 20 (F-015); one
+ *     white lane whose period keeps 1 per 714 on average.
+ *   eddy: the slow turning back just after the throat (F-186: "a few
+ *     cells drift back and turn", not a whirlpool): ellipses a x b, one
+ *     turn in `seconds`; the separated layer up to `sepDepth` from the
+ *     wall drifts back. Authored. Shown only when the throat is narrowed
+ *     by at least `minNarrowing` (F-186: the separated region is behind
+ *     a marked narrowing; design threshold) and blood flows.
+ *   scaleBarUm: the scale bar's value (8 characters at most, UI-124).
+ */
+export const LENS = Object.freeze({
+	redDrawnM: 0.0234,
+	openingR: 0.135,
+	depth: 0.11,
+	distance: 1.4,
+	maxDegS: 5,
+	speedRatioMax: 2,
+	red: 48,
+	plateletShare: 1 / 20,
+	eddy: Object.freeze({ lanes: 6, a: 0.06, b: 0.018, seconds: 12, sepDepth: 0.035, minNarrowing: 0.5 }),
+	scaleBarUm: 10,
+});
+
+/**
+ * The cardiac cycle driver of the two hearts (U-4; F-040, F-162, F-164,
+ * F-188, F-189, F-194; Simplifications 26, 46, 47; SOUND_LIST I.2;
+ * ART_BIBLE K.3.5). One clock for both hearts, the monitor and the sound.
+ *   rest 70 per minute (F-040, F-188); stairs 100 (F-188, FN-U-S2, D-025
+ *   (4)); ramp up over 8 beats, down over 12 (per-beat periods on a
+ *   smooth step); dub (first -> second sound) 320 ms at 70, 0.5 % shorter
+ *   per beat per minute faster: 272 ms at 100 (F-162, FN-U-S2).
+ *   Squeeze from the first sound to the second, relax over 200 ms after
+ *   it, atria about 100 ms before the first (F-194 (4), ART K.3.5).
+ *   Region weights: the patient's LAD territory beyond the block 0.1 in
+ *   states (c) and (c') (F-194 (6): 0-0.2, never negative), eased over
+ *   about 3 beats; (d) the saved muscle 1, the scar 0 above the scar
+ *   threshold of the territory weight (F-192; the art paints R rising 0
+ *   -> 1 to the core). Gauges "blood pushed per beat", ml: healthy rest
+ *   70 (F-188), stairs a little more (authored, no number), patient (c)
+ *   about 47 (F-189: 45-50), (d) about 55 (F-189).
+ */
+export const CARDIAC = Object.freeze({
+	restRate: 70,
+	stairsRate: 100,
+	upBeats: 8,
+	downBeats: 12,
+	dubAt70: 0.32,
+	dubPerBpm: 0.005,
+	relaxSeconds: 0.2,
+	atrialLead: 0.1,
+	ladBlocked: 0.1,
+	easeBeats: 3,
+	scarThreshold: 0.55,
+	overlayRampSeconds: 0.5,
+	gaugeMl: Object.freeze({ rest: 70, stairs: 75, blocked: 47, monthsLater: 55 }),
+	fragmentSpots: 3,
+});

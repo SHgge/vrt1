@@ -94,3 +94,38 @@ export {
 	createTreatment,
 	flowGrade,
 } from './treatment.js';
+export { createFlowUniformSet } from './population.js';
+// Update 01 (T-007): the cutaway model, the lens, the hearts, the U01 age
+// schedule (docs/agent/tasks/T-007-api-sim.md).
+export {
+	MODEL_SIZE_FACTOR,
+	MODEL_STATES,
+	buildModelGeometry,
+	clotShape,
+	createCutawayFlow,
+	createModelCellRecord,
+	flowOfNarrowing,
+	modelCellAt,
+	modelCellRadius,
+	modelSpeeds,
+	xOfXi,
+	xiOfX,
+} from './cutaway.js';
+export { LENS_K, LENS_MAGNIFICATION, createLensFlow, lensCellAt } from './lens.js';
+export {
+	OVERLAY,
+	atrialSqueeze,
+	createCardiacDriver,
+	dubOf,
+	ventricularSqueeze,
+} from './cardiac.js';
+export {
+	ageLabelsU01,
+	burdenAlongU01,
+	burdenThroatU01,
+	ldlEntryAgeU01,
+	plaqueAtU01,
+	plaqueShapeU01,
+	sectionU01,
+} from './age-u01.js';
+export { selftestU01 } from './audits-u01.js';
