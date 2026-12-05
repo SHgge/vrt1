@@ -46,6 +46,12 @@ else
 	fi
 fi
 
+# (b2) font subset coverage (D-027): every student character is in the shipped subset faces
+out="$(NODE_NO_WARNINGS=1 node tools/font-coverage.mjs "$ROOT" 2>&1)"
+rc=$?
+printf '%s\n' "$out" | head -n 12
+[ $rc -eq 0 ] || FAILED=1
+
 # (c) non-fatal warnings
 lines() { [ -f "$1" ] && wc -l < "$1" | tr -d ' ' || echo 0; }
 [ -f docs/agent/STATE.md ] || echo "WARN docs/agent/STATE.md is missing - rebuild it from git log and the task files"

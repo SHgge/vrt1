@@ -56,7 +56,9 @@ OTHER_VIEWS="xr"
 # (dev=sweep = instance sweep, src/dev/sweep.js, with its keys run k rate scale only secs fault; use it
 # with the xr view and a --timeout longer than the run: 330000 for run 1 or run 2, 90000 for
 # only=tiers. It writes one hello and one sweep file per stage.)
-KNOWN_KEYS=" view part az el fov eye xr press hand clay tone exposure audit frames fps xrinfo dev run k rate scale only secs fault "
+# preview / u01 / route / s3 / pause: the lesson link presets (src/lesson/route.js; T-006 / T-007), so a
+# desktop or XR capture of the student page can show the preview scenes and the Update 01 room.
+KNOWN_KEYS=" view part az el fov eye xr press hand clay tone exposure audit frames fps xrinfo dev run k rate scale only secs fault preview u01 route s3 pause "
 
 SHOTS="$ROOT/.shots"
 LOCK="$ROOT/.claude/state/shot.lock"

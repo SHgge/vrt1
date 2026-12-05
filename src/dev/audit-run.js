@@ -87,6 +87,7 @@ import { isWorldFadeRunning, veilAmount } from '../core/fade.js';
 import { getFogAmount } from '../render/fog.js';
 import { getSessionState } from '../core/session-state.js';
 import { measureLine } from '../ui/text.js';
+import { startAuditU01 } from './audit-u01.js';
 
 const DEG = Math.PI / 180;
 const E = new THREE.Vector3(0, 1.2, 0);
@@ -378,6 +379,8 @@ export function startAuditRun(globals, frameHooks) {
 
 	// ── preview (Scenes 2-5) ────────────────────────────────────────────
 	const pv = lesson.preview || null;
+	// Update 01 (`preview=1&u01=1`): the model room's assertions (src/dev/audit-u01.js).
+	const u01 = lesson.u01room ? startAuditU01(globals, { stage, engine }) : null;
 	const pstrip = { samples: { 2: 0, 3: 0, 4: 0, 5: 0 }, mismatch: [], timeMismatch: [], visibleInS5: [], notVisible: [], keys: {}, skipped: {}, calls: 0 };
 	let pstripPending = null;
 	function previewCellsVisible() {
@@ -416,6 +419,14 @@ export function startAuditRun(globals, frameHooks) {
 		const why = ctx.mode !== 'running' ? `mode ${ctx.mode}` : isWorldFadeRunning() ? 'fade' : veilAmount() > 0.001 ? 'veil' : null;
 		if (why) {
 			pstrip.skipped[`${sceneNo} ${why}`] = (pstrip.skipped[`${sceneNo} ${why}`] || 0) + 1;
+			pstripPending = null;
+			return;
+		}
+		// Update 01: while the model room is shown, its strip states the room's exhibit (UI-121: the
+		// cutaway 40x, the hearts 3x at real speed, the lens): checked by u01-label-strip
+		// (src/dev/audit-u01.js), not against the T-006 world values (Scene 4 at 100x, Scene 5 hidden).
+		if (lesson.u01room && isEffectivelyVisible(lesson.u01room.root)) {
+			pstrip.skipped[`${sceneNo} room (u01-label-strip)`] = (pstrip.skipped[`${sceneNo} room (u01-label-strip)`] || 0) + 1;
 			pstripPending = null;
 			return;
 		}
@@ -654,6 +665,7 @@ export function startAuditRun(globals, frameHooks) {
 		sampleStrip(ctx);
 		if (pv) samplePreview(ctx);
 		sampleTexts(ctx);
+		if (u01) u01.sample(ctx);
 		const shown = stage.shown;
 		// A new content object is a new view of the page (e.g. the S1-07
 		// hold shows the density caption without a new page).
@@ -994,6 +1006,7 @@ export function startAuditRun(globals, frameHooks) {
 			list.push({ id: 'flow-angular-speed', pass: false, detail: `did not run: ${err.message}` });
 		}
 		if (pv) previewAssertions(list);
+		if (u01) u01.finish(list);
 		return list;
 	}
 

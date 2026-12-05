@@ -248,7 +248,106 @@ function makePerfStates(globals, frames) {
 			return true;
 		},
 	});
+	if (lesson.u01room) {
+		// Update 01 replaces rows (PERF_BUDGET D.6): S0 by R-room (the room is Scene 0), the
+		// retired S2-05 / S5-01 have no state, Scene 4 is the cutaway in the room (M-stent).
+		delete states.S0;
+		delete states['S2-cut'];
+		delete states.S4;
+		delete states.S5;
+		Object.assign(states, makeU01PerfStates(globals, frames, until));
+	}
 	return states;
+}
+
+/**
+ * Update 01 (`preview=1&u01=1`; qa-verifier, T-007 Wave C): the D.6 states
+ * of PERF_BUDGET (render review U01 section 8 item 1) and one transition
+ * window. Each is reached by the lesson's own skip path to a room step,
+ * then set by the room's own parts (src/scenes/u01-room.js `parts`), not
+ * by a student's press: what is measured is the drawn state, not the way
+ * there. `T-room-S1-room` measures across real world fades: the lesson
+ * goes from S0-09 (room) through S0-06's dial fades into Scene 1, then one
+ * transit fade brings the room back (`backToModel`), all inside the window.
+ */
+function makeU01PerfStates(globals, frames, until) {
+	const R = globals.lesson.u01room;
+	const P = R.parts;
+	const hold = async (n = 90) => {
+		await frames(n);
+		return true;
+	};
+	return {
+		// The S0 row is replaced by R-room (PERF_BUDGET D.6): the hearts at
+		// rest and the cutaway today with its cells, lens closed.
+		'R-room': async () => (await until('S0-07')) && hold(),
+		'R-effort': async () => {
+			if (!(await until('S0-07'))) return false;
+			P.hearts.armPad(true, { stairs: true });
+			P.hearts.pressStairs();
+			await Promise.race([P.hearts.stairs(), frames(900)]);
+			return hold(30);
+		},
+		// State (d): the scar, the stipple overlay standing.
+		'R-scar': async () => {
+			if (!(await until('S0-07'))) return false;
+			P.hearts.setState('patient', 'd');
+			return hold(300);
+		},
+		'R-true': async () => {
+			if (!(await until('S0-09'))) return false;
+			P.cutaway.setState('today');
+			P.cutaway.setTrueBlood(true);
+			return hold();
+		},
+		// The lens open at the throat (D.6: "the lens open at the throat is
+		// measured as R-lens").
+		'R-lens': async () => {
+			if (!(await until('S0-09'))) return false;
+			P.cutaway.setState('today');
+			P.magnifier.open('throat');
+			await hold(60);
+			return P.magnifier.isOpen;
+		},
+		'M-narrow': async () => {
+			if (!(await until('S0-09'))) return false;
+			P.cutaway.setState('today');
+			return hold();
+		},
+		'M-clot-lens': async () => {
+			if (!(await until('S0-09'))) return false;
+			P.cutaway.setState('redClot');
+			P.magnifier.open('clot');
+			await hold(60);
+			return P.magnifier.isOpen;
+		},
+		// Scene 4 in the lesson: S4-05 (the cutaway with the wire and the balloon / stent of the step).
+		'M-stent': async () => {
+			if (!(await until('S4-05', () => true, 1000))) return false;
+			return hold();
+		},
+		'R5-build': async () => {
+			if (!(await until('S0-09'))) return false;
+			await P.room.toBench();
+			return hold();
+		},
+		'R-calm': async () => {
+			if (!(await until('S0-07'))) return false;
+			requestCalm('press');
+			await frames(30);
+			return getSessionState().calm;
+		},
+		'T-room-S1-room': async () => {
+			if (!(await until('S0-09'))) return false;
+			await frames(30);
+			(async () => {
+				if (!(await until('S1-02', () => true, 600))) return;
+				await frames(60);
+				await P.room.backToModel('S2-11', { model: 'today', onSwap: () => (globals.lesson.world1.root.visible = false) });
+			})();
+			return { ok: true, window: { settle: 0.1, secs: 20 }, note: 'room (S0-09) -> S0-06 dial fades -> Scene 1 (S1-02) -> one transit fade -> room, all inside the window' };
+		},
+	};
 }
 
 function buttonsOf(stage, kind) {

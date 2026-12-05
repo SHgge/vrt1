@@ -247,13 +247,16 @@ for (const s of states) {
 		continue;
 	}
 	const isShell = s === 'shell';
-	const row = isShell ? budget.state.S0 : budget.state[s];
+	// `T-*` = a transition window across world fades (render review U01 section 8 item 2): no D.5 row of
+	// its own; the R-room row is shown as INFO, the counts must stay constant and nothing may compile.
+	const isTransition = /^T-/.test(s);
+	const row = isShell ? budget.state.S0 : isTransition ? budget.state['R-room'] || budget.state.S0 : budget.state[s];
 	if (!row) {
 		line('FAIL', s, 'state-in-D.5', 'missing');
 		continue;
 	}
-	const ref = isShell ? 'S0 row, shell = INFO' : `state ${s}`;
-	const soft = isShell;
+	const ref = isShell ? 'S0 row, shell = INFO' : isTransition ? 'R-room row, transition = INFO' : `state ${s}`;
+	const soft = isShell || isTransition;
 	let errs = '';
 	try {
 		errs = fs.readFileSync(path.join(shots, `perf-${s}.errors`), 'utf8').trim();
@@ -332,7 +335,7 @@ for (const s of states) {
 		const perS = r.windowS > 0 ? u.textureUploadFrames / r.windowS : 0;
 		const steadyOk = u.textureSameTextureConsecutive === 0 && perS <= need('texture_upload_events_per_s');
 		need('texture_uploads_per_frame');
-		line(steadyOk ? 'PASS' : 'FAIL', s, 'texture_uploads_per_frame (steady state)', `${u.textureSameTextureConsecutive} texture(s) re-uploaded in the next frame, ${u.textureUploadFrames} upload frame(s) in ${r.windowS} s`, undefined, `steady state ${budget.texture_uploads_per_frame} = no re-upload in the next frame and <= ${budget.texture_upload_events_per_s} upload frame per s`);
+		line(steadyOk ? 'PASS' : isTransition ? 'INFO' : 'FAIL', s, 'texture_uploads_per_frame (steady state)', `${u.textureSameTextureConsecutive} texture(s) re-uploaded in the next frame, ${u.textureUploadFrames} upload frame(s) in ${r.windowS} s`, undefined, `steady state ${budget.texture_uploads_per_frame} = no re-upload in the next frame and <= ${budget.texture_upload_events_per_s} upload frame per s`);
 		atMost(s, 'texture_uploads_per_frame (event)', u.texturePerFrameMax, need('texture_uploads_event_per_frame'), ev.length ? ev.slice(0, 4).map((e) => `${(e.ms / 1000).toFixed(1)} s ${e.bytes} B ${e.texture}`).join('; ') + (ev.length > 4 ? `; +${ev.length - 4}` : '') : '0 in the window');
 		atMost(s, 'texture_upload_bytes (largest event)', u.textureBytesLargest, need('texture_upload_bytes_max'), 'S_max of E.5 rule 7 / UI-39');
 		atMost(s, 'texture_uploads_in_forbidden_frames', u.textureInForbiddenFrames, 0, 'fade-start or governor-step frame (E.5 rule 6)');
@@ -366,6 +369,27 @@ for (const s of states) {
 		line(ok ? 'PASS' : 'FAIL', s, 'platelets_per_red', Math.round(ratio * 10000) / 10000, `${budget.platelets_per_red} +/- 5 %`);
 	} else line('SKIP', s, 'platelets_per_red', 'no flowing Cell_* red instances');
 	line('INFO', s, 'instances', `red ${fl.red}, platelets ${fl.platelets}, white ${fl.white}, cpu-driven ${r.instances.cpuDriven}, instanced meshes ${r.instances.meshes.length}`);
+	if (isTransition) {
+		const c = r.counts;
+		const same = c.textures[0] === c.textures[1] && c.geometries[0] === c.geometries[1] && !r.programs.changed;
+		line(same ? 'PASS' : 'FAIL', s, 'transition-counts-constant', `programs ${r.programs.start}->${r.programs.end}, textures ${c.textures.join('->')}, geometries ${c.geometries.join('->')}`, undefined, r.stateNote);
+	}
+	// Update 01 (render review U01 section 8; qa-verifier T-007 Wave C): only when the page built the room.
+	const u1 = r.u01;
+	if (u1) {
+		const allowed = (p) => p.program === 'Bio_HeartModel' || p.materials.some((m) => /^Room_/.test(m));
+		const bad = u1.uniquePrograms.filter((p) => !allowed(p));
+		line(bad.length ? 'FAIL' : 'PASS', s, 'update01-unique-programs', u1.uniquePrograms.length, undefined, u1.uniquePrograms.map((p) => `${p.program} [${p.materials.join(', ')}]`).join('; ') + (bad.length ? ` - NOT allowed: ${bad.map((p) => p.program).join(', ')}` : ' - subset of {Bio_HeartModel, the room atlas}'));
+		const hs = u1.heartShared;
+		line(hs.geometry && hs.program && hs.phase ? 'PASS' : 'FAIL', s, 'heart-shared', JSON.stringify(hs));
+		line(u1.fog.fogNot1.length ? 'FAIL' : 'PASS', s, 'fog-amount-room', `${u1.fog.roomMaterials} room materials; fog amount neither 0 (fog off) nor 1: ${u1.fog.fogNot1.length}`, undefined, `fog off (must be marks / UI plates only, UI-122): ${u1.fog.fogOff.join(', ') || 'none'}` + (u1.fog.fogNot1.length ? `; not 1: ${u1.fog.fogNot1.join(', ')}` : ''));
+		line(r.features.transparentFullView.length ? 'FAIL' : 'PASS', s, 'no-exhibit-glass', r.features.transparentFullView.length, 0, r.features.transparentFullView.map((t) => `${t.name || '?'} ${t.deg} deg`).join(', ') || undefined);
+		line(u1.materialSwaps.length ? 'FAIL' : 'PASS', s, 'no-material-swap', u1.materialSwaps.length, 0, (u1.materialSwaps.join(', ') || 'no mesh changed its material in the window') + (u1.meshesAddedInWindow.length ? `; meshes added in the window: ${u1.meshesAddedInWindow.join(', ')}` : ''));
+		const cl = u1.clipping;
+		line(!cl.localClippingEnabled && cl.rendererPlanes === 0 && !cl.materials.length ? 'PASS' : 'FAIL', s, 'no-clipping', JSON.stringify(cl));
+		line(u1.stencil.materialsWriting.length ? 'FAIL' : 'PASS', s, 'features.stencil', JSON.stringify(u1.stencil), undefined, 'FAIL if any material writes the stencil without decision P-2 (context attribute reported only)');
+		line('INFO', s, 'u01-room-state', `cutaway ${u1.roomState.cutaway}, heart ${u1.roomState.heart}, lens ${u1.roomState.lens}, inRoom ${u1.roomState.inRoom}, visible ${u1.roomState.visible}`);
+	}
 	const h = r.heap;
 	line('SKIP', s, 'heap_growth_kb_per_min', h.growthKbPerMin === null ? 'unavailable' : h.growthKbPerMin, budget.heap_growth_kb_per_min, 'no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test');
 	const t = r.desktopTrend;
@@ -412,7 +436,9 @@ if (prodDir) {
 	// The PREVIEW chunk (T-006: Scenes 2-3 behind `?preview=1`, src/scenes/lesson-app.js) is a boot chunk
 	// for the links that ask for it and OFF the student path: never in the student-JS sums, and checked by
 	// name below (async, its modules in no student chunk) and at run time (never fetched without the flag).
-	const PREVIEW = /^boot-preview/;
+	// Update 01 (T-007): `boot-room` is loaded only by `?preview=1&u01=1` links (src/scenes/lesson-app.js,
+	// async): off the student path like the preview until Update 01 is released.
+	const PREVIEW = /^boot-(preview|room)/;
 	const isPreview = (names) => names.some((n) => PREVIEW.test(n));
 	const reachable = new Map();
 	if (stats) {
@@ -468,6 +494,22 @@ if (prodDir) {
 		prod.preview.push({ file, bytes, gzip: bytes ? gz(file) : 0, modules: entryModules });
 		line(problems.length ? 'FAIL' : 'PASS', 'prod', 'preview_chunk_off_student_path', `${file} ${bytes} B (gzip ${bytes ? gz(file) : 0} B)`, undefined, problems.length ? problems.join('; ') : `async only, loaded by ${[...new Set((c.origins || []).map((o) => o.moduleName))].join(', ')}; its entry modules ${entryModules.map((m) => m.replace(/^.*\//, '')).join(', ')} are in no student chunk; not in the student-JS sums`);
 	}
+	// shared-module-once (render review U01 section 8 item 9): no module in two student-path chunks, and
+	// none of the student chunks' modules again in the preview chunk (it would ship twice to a preview visit).
+	if (stats) {
+		const where = new Map();
+		const add = (c, tag) => {
+			for (const m of moduleNames(c)) {
+				if (/^(webpack|\(webpack)/.test(m) || /\/node_modules\/webpack\//.test(m)) continue;
+				if (!where.has(m)) where.set(m, new Set());
+				where.get(m).add(tag);
+			}
+		};
+		for (const c of reachable.values()) add(c, (c.files || [])[0] || `chunk ${c.id}`);
+		for (const c of previewChunks) add(c, (c.files || [])[0] || `chunk ${c.id}`);
+		const twice = [...where.entries()].filter(([, v]) => v.size > 1);
+		line(twice.length ? 'FAIL' : 'PASS', 'prod', 'shared-module-once', twice.length, 0, twice.length ? twice.slice(0, 8).map(([m, v]) => `${m.replace(/^.*\/src\//, 'src/')} in ${[...v].join(' + ')}`).join('; ') : `${where.size} modules, each in one student or preview chunk`);
+	}
 	const boot = [...studentFiles].filter((f) => f !== 'index.bundle.js');
 	prod.bootChunks = boot.map((f) => ({ file: f, bytes: fs.statSync(path.join(prodDir, f)).size, gzip: gz(f) }));
 	prod.studentJs = [...studentFiles].reduce((sum, f) => sum + fs.statSync(path.join(prodDir, f)).size, 0);
@@ -476,7 +518,9 @@ if (prodDir) {
 	atMost('prod', 'student_js_gzip_bytes', prod.studentJsGzip, need('student_js_gzip_bytes'), `each file gzipped alone: ${prod.bootChunks.map((b) => `${b.file} ${b.gzip}`).join(', ') || 'none'}`);
 	if (prod.preview.length) {
 		const withPreview = prod.studentJs + prod.preview.reduce((sum, p) => sum + p.bytes, 0);
-		atMost('prod', 'student_js_bytes with the preview chunk (a ?preview=1 visit)', withPreview, need('student_js_bytes'), 'INFO: the preview is off the student path', true);
+		atMost('prod', 'student_js_bytes with the preview chunks (a ?preview=1&u01=1 visit = the release projection)', withPreview, need('student_js_bytes'), `INFO: ${prod.preview.map((p) => `${p.file} ${p.bytes}`).join(', ')} off the student path today`, true);
+		prod.releaseProjection = { studentJs: withPreview, studentJsGzip: prod.studentJsGzip + prod.preview.reduce((sum, p) => sum + p.gzip, 0) };
+		atMost('prod', 'student_js_gzip_bytes with the preview chunks (release projection)', prod.releaseProjection.studentJsGzip, need('student_js_gzip_bytes'), 'INFO', true);
 	}
 	const offPath = (rel) =>
 		/\.map$/.test(rel) ||
@@ -485,6 +529,9 @@ if (prodDir) {
 	const chunks = files.filter((f) => /\.chunk\.js$/.test(f.rel));
 	prod.headsetPath = files.filter((f) => !offPath(f.rel)).reduce((s, f) => s + f.bytes, 0);
 	atMost('prod', 'headset_path_bytes', prod.headsetPath, need('headset_path_bytes'), 'every file but source maps, chunks off the student path and the pinned generic-trigger models');
+	const bigAssets = files.filter((f) => !offPath(f.rel) && !/\.js$/.test(f.rel) && f.bytes > 30000).map((f) => `${f.rel} ${f.bytes}`);
+	line('INFO', 'prod', 'headset_path_assets_over_30kB', bigAssets.join(', ') || 'none');
+	if (prod.preview.length) atMost('prod', 'headset_path_bytes with the preview chunks (release projection)', prod.headsetPath + prod.preview.reduce((sum, p) => sum + p.bytes, 0), need('headset_path_bytes'), 'INFO: Update 01 shipped as the student build', true);
 	line('INFO', 'prod', 'chunks', chunks.map((f) => `${f.rel} ${f.bytes}${studentFiles.has(f.rel) ? ' (student path)' : ''}`).join(', ') || 'none');
 }
 

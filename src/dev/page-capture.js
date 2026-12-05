@@ -115,6 +115,13 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 		restart2: { at: 'S2-06', first: 'S2-01' },
 		restart3: { at: 'S3-05', first: 'S3-01' },
 		restart4: { at: 'S4-05', first: 'S4-01' },
+		// Update 01 (`preview=1&u01=1`; qa-verifier T-007 Wave C): the room's
+		// new steps as the restart point (S2-06 is retired; S5-05 is the
+		// first step of Scene 5, so its own restart replays it).
+		restart0u: { at: 'S0-09', first: 'S0-01' },
+		restart2u: { at: 'S2-11', first: 'S2-02' },
+		restart3u: { at: 'S3-12', first: 'S3-01' },
+		restart5u: { at: 'S5-05', first: 'S5-05' },
 	};
 	/** `qa=restart` / `qa=restart0`: "Back to menu" -> "start this scene
 	 *  again" at S1-03 page 1 (Scene 1) or S0-05 page 1 (Scene 0); the
@@ -363,12 +370,13 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 		while (performance.now() - t0 < 8000) {
 			await frames(2);
 			const cur = engine.current;
-			if (cur && cur.step === firstStep && stage.shown && !isWorldFadeRunning()) break;
+			// A scene whose first step IS the restart point (S5-05) must show the NEW record's page.
+			if (cur && cur.step === firstStep && stage.shown && !isWorldFadeRunning() && (from !== firstStep || cur.record.pages >= 1)) break;
 		}
 		await settle();
 		const cur = engine.current;
 		const s = getSessionState();
-		const rec = engine.records.filter((r) => r.id === from).pop();
+		const rec = engine.records.filter((r) => r.id === from && (from !== firstStep || r.status === 'restarted')).pop();
 		if (!cur || cur.step !== firstStep) check.problems.push(`step after restart: ${cur ? cur.step : 'none'} (want ${firstStep})`);
 		if (cur && cur.record.pages !== 1) check.problems.push(`first step shows page ${cur.record.pages}`);
 		if (s.mode !== 'running') check.problems.push(`session mode ${s.mode}`);
@@ -385,6 +393,9 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 			}
 		} else if (which === 'restart2' || which === 'restart3' || which === 'restart4') {
 			previewRestartChecks(which, check);
+			if (lesson.u01room) u01RestartChecks(which, check);
+		} else if (/u$/.test(which)) {
+			u01RestartChecks(which, check);
 		} else {
 			if (world1.root.visible) check.problems.push('the artery is still shown');
 			if (stage.monitor.group.visible) check.problems.push('the monitor is shown (Scene 0 shows it from S0-04)');
@@ -443,6 +454,41 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 			check.state.catheterMode = c.mode;
 			want(!c.mode, `catheter mode ${c.mode} (want none)`);
 			want(!visibleByName('Cockpit_PressureGauge') && !(pv.world4.catheter.gauge.group.visible), 'pressure gauge visible');
+		}
+		return 0;
+	}
+
+	/** Update 01: after "start this scene again" the room is back in the
+	 *  state of the scene's first step (UI-51): lens closed, nothing armed,
+	 *  the cutaway and the hearts in that step's state, the build reset. */
+	function u01RestartChecks(which, check) {
+		const R = lesson.u01room;
+		if (!R) return check.problems.push('no model room on this page');
+		const rep = R.report();
+		const want = (cond, msg) => {
+			if (!cond) check.problems.push(msg);
+		};
+		check.room = { cutaway: rep.cutaway, heart: rep.heart, lens: rep.lens, inRoom: rep.inRoom, visible: rep.visible, kit: rep.kit, magnifier: { open: rep.magnifier.open, enabled: rep.magnifier.enabled, marked: rep.magnifier.marked }, hearts: rep.hearts };
+		want(!R.magnifier.isOpen && !visibleByName(R.barrel.group.name || '__none__'), 'the lens is still open');
+		want(!rep.magnifier.enabled, 'magnifier stations still offered');
+		if (which === 'restart0u') {
+			want(rep.heart === 'a', `heart state ${rep.heart} (want a)`);
+		} else if (which === 'restart2u') {
+			want(rep.inRoom && rep.visible, 'the room is not shown at S2-02');
+			want(rep.cutaway === 'age15', `cutaway ${rep.cutaway} (want age15 at S2-02)`);
+			want(!visibleByName('Cockpit_AgeDial'), 'the age dial is shown at S2-02');
+		} else if (which === 'restart3u') {
+			want(rep.inRoom && rep.visible, 'the room is not shown at S3-01');
+			want(rep.cutaway === 'today', `cutaway ${rep.cutaway} (want today at S3-01)`);
+			want(rep.heart === 'a', `heart state ${rep.heart} (want a)`);
+			want(!visibleByName('Cockpit_TimeDialS312'), 'the S3-12 time dial is still shown');
+		} else if (which === 'restart4') {
+			want(['blocked', 'redClot'].includes(rep.cutaway), `cutaway ${rep.cutaway} (want the blocked model at S4-01)`);
+		} else if (which === 'restart5u') {
+			const k = rep.kit || {};
+			want(!k.done && !(k.step > 0), `build kit not reset: ${JSON.stringify(k).slice(0, 160)}`);
+			const shown = ['cholesterol', 'white', 'platelets', 'fibrin', 'red'].filter((key) => visibleByName(`Model_BuildPiece_${key}`));
+			want(!shown.length, `build pieces still shown: ${shown.join(', ')}`);
 		}
 		return 0;
 	}
