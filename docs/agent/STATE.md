@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 16:32 +0800 | HEAD at update: 872bd3d (+ this commit) | Branch: dev
+Updated: 2026-12-05 16:33 +0800 | HEAD at update: 0bd6b51 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -16,19 +16,19 @@ barrel lens, JS levers), D-022 heart licence (procedural first, CC BY only), D-0
 + cutaway 40x / N=20, D-024 lesson defaults (part U steps, cuts, S5-05 one press per piece, cutaway = Scene 4 model).
 Device checks queued: DC-040..042 (Update 01 groups; need the Wave B build).
 Wave A DONE (round 2 bio 26a9c87 D-025, art e8990bf; round 3 art c41045b, lesson 8fdafcb). GATE U1 given (2877773, 15:20).
-D-026: barrel lens; Wave B started. Wave B1 RUNNING (launched 15:34), seven agents, disjoint files (T-007 step 5):
-  artist src/bio/* + src/dev/scene-u01-bio.js; sim src/sim/* + scene-u01-sim.js; xr src/core/* + scene-u01-core.js;
-  sound src/audio/* + scene-audio.js / scene-u01-audio.js; render src/render/*, webpack, package.json, PERF_BUDGET;
-  lesson src/lesson/*, src/ui/*, src/scenes/*, docs/lesson/* (strings regen, Dorj -> Bat live scenes, skeleton);
-  bio round 4 docs/content/* + docs/reviews/bio-2026-12-05-U01-round4.md. API notes: docs/agent/tasks/T-007-api-*.md.
-  If a session ends: snapshot (git stash create + update-ref refs/wip/<ts>), then re-launch from T-007 step 5.
-NEXT: verify each set alone (worktree) and commit per owner; then B2 integration by the lesson-designer.
+D-026 barrel lens; D-027 font subset. Wave B1 DONE (16:3x): render 1373dbe, sim ec55a41, lesson p1 66d9391,
+  core 730f5b4, audio 913411f, bio 0bd6b51; SCRIPT 18 + strings 3a7f058; tool f87a368. API notes T-007-api-*.md.
+  Room seat capture looked at (.shots/u01g-dev_u01-bio-look_seat.png): room, cutaway, ring, hearts, logo all present;
+  hearts still look stylised (art: needs the bio side-by-side sheet).
+Wave B2 RUNNING (lesson-designer alone in src/, T-007 step 5b/5c): wire room + new steps + build game + routes.
+  If a session ends: snapshot, then re-launch lesson-designer with T-007 5b/5c and the API notes.
+PEER SESSION: vrtosolheartattack-02 committed fa78ee9 (Blender MCP heart proposal, waits on the owner); asked it by
+  message not to commit while B2 runs. A Blender decision would be D-028+.
+NEXT: B2 hand-back -> verify, commit; Wave C (qa-verifier, bio visual review incl. heart sheet, render perf).
 
 ## Uncommitted work expected
 
-- Why uncommitted (16:32): art (src/bio, T-007-api-bio.md) and sound (src/audio, T-007-api-audio.md) agents still
-  writing (heart-model.js 16:31, api-audio 16:31); half-done, not committable. Committed B1:
-  render 1373dbe, sim ec55a41, lesson p1 66d9391, tool f87a368, core 730f5b4, SCRIPT+strings 3a7f058. Snapshot refs/wip/20261205-163205.
+- Wave B2 lesson-designer files while it runs.
 - Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
 - Older snapshots: refs/wip/20261205-162842, 20261205-031044, 20261205-022149, 20261205-001942, 20261204-172800 and older.
 
