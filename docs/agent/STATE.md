@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 18:51 +0800 | HEAD at update: a243364 (+ this commit) | Branch: dev
+Updated: 2026-12-05 18:57 +0800 | HEAD at update: a243364 (+ this commit) | Branch: dev
 
 ## Now: RESUMED 18:23 (owner "continue"; paused 17:25-18:23). check GREEN on the stopped tree.
 
@@ -32,8 +32,8 @@ RE-LAUNCHED 18:23 from the stopped tree (both agents resume their own half-done 
 
 ## Uncommitted work expected
 
-- Why uncommitted (18:29): the two re-launched agents are finishing the half-done files above.
-  Snapshot (tracked changes) refs/wip/20261205-182944; untracked new files copied to .claude/state/wip/20261205-182944/.
+- Why uncommitted (18:57): the B2 lesson-designer is still finishing its half-done files (E-001 is committed).
+  Snapshot (tracked changes) refs/wip/20261205-185708; untracked new files copied to .claude/state/wip/20261205-185708/.
 - Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch). A Blender app window (pid
   68870, no args, open ~1 h) is not ours - the owner's or the peer session's.
 
