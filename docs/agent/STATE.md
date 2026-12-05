@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 18:29 +0800 | HEAD at update: ebceb19 (+ this commit) | Branch: dev
+Updated: 2026-12-05 18:51 +0800 | HEAD at update: a243364 (+ this commit) | Branch: dev
 
 ## Now: RESUMED 18:23 (owner "continue"; paused 17:25-18:23). check GREEN on the stopped tree.
 
@@ -16,19 +16,18 @@ RE-LAUNCHED 18:23 from the stopped tree (both agents resume their own half-done 
    Half-done files: docs/lesson/{SCENES,TEACHER_GUIDE,WORKSHEET}.md, src/dev/scene-play.js, src/scenes/{lesson-app,
    scene0,scene2,scene3,scene4,scene5,stage,strip-values,u01-exhibits,world0,world2,world3,world4}.js, new
    src/scenes/u01-room.js, src/ui/font.js, src/ui/story-pages.js, new src/ui/fonts/Inter-{Bold,Medium}.subset.woff2.
-2. E-001 Blender heart (D-028) cell-lookdev-artist: tools/blender/{heart.py,README.md}, src/assets/models/heart-u01.glb
-   (built, "bit-identical across runs"), src/bio/heart-glb.js, src/dev/scene-u01-heart-ab.js,
-   docs/research/experiments/E-001-blender-heart.md. It was waiting for the side-by-side sheet captures.
-   Its scratch worktree /private/tmp/claude-501/s/705057195461/scratchpad/e001/wt (heart-ab.js differs from the main
-   tree; the main tree is newer) - remove with `git worktree remove --force` once E-001 is committed.
+2. E-001 Blender heart: DESKTOP DONE a243364 (art: adopt; evidence docs/research/evidence/E-001/). Now RUNNING:
+   biomedical-content-expert anatomy review -> docs/reviews/bio-2026-12-05-E001-heart.md. Then art pass (fat border,
+   normals at load: GLB 390 kB pushes E.1 headset path to 2,008,832 of 2,000,000) and integration in place of the
+   procedural heart.
 
 ## How to resume (next session, after the Resume protocol)
 
 1. Do NOT discard the half-done files. Run `bash tools/check.sh`; note RED/GREEN (half-done edits may be RED).
 2. Re-launch lesson-designer: "T-007 Wave B2, resume: the working tree holds your stopped mid-run edits (list in
    STATE); read git diff first, finish steps 1-4 of the B2 brief in T-007 5b/5c, verify, hand back". Same file rules.
-3. Re-launch cell-lookdev-artist: "E-001 resume: the GLB and script exist; finish the side-by-side captures, fill
-   E-001, verify alone, hand back". New files only; never edit existing src files while B2 runs.
+3. E-001: if the bio review is missing, re-launch bio with the E-001 evidence; then the art fix pass (new files only
+   while B2 runs).
 4. Verify each set alone in a worktree, commit per owner; then Wave C (qa-verifier, bio visual + heart sheet, render).
 
 ## Uncommitted work expected
