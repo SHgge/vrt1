@@ -318,3 +318,17 @@ S4-10 (EXTRA), S5-05; retired S2-05, S2-06, S2-07 (as a Scene 2 step), S5-01; cu
 the Scene 4 model; F-155 and S4-04.cap.0 follow the cutaway's 40x (bio round 2). (4) Variant H ends the headset part at
 about 30:20; the teacher guide says so. (5) Jury demo about 7:11 counts as "about 7 minutes" (D-008).
 Why: keeps the main route inside the 28-minute cap with 160 s slack and one model for Scenes 2-4.
+
+## D-025 Bio round 2 rulings adopted (docs/reviews/bio-2026-12-05-U01-round2.md)
+
+Date: 2026-12-05 15:4x +0800
+By: main session under D-008 (the owner may overrule at GATE U1).
+Decision: (1) S3-12 (teacher's step 4: fragment and healed crack) is MAIN; the pace keeper loses 30 s it could drop.
+(2) Cutaway 40x with a 10 mm plaque (7-8 mm core) in the 15 mm window; N about 43 computed by the build for the 1.55 m
+distance (supersedes N=20 of D-023 item 3); the magnifier states its own computed magnification (about 3,000x), its own
+slow-motion factor, 1/N and a scale bar. (3) The worksheet homework keeps the F-170 percentages, labelled, with the
+alternative data set offered. (4) Stairs: both hearts and the monitor go to 100 per minute, the only rate change in the
+lesson. (5) The cutaway flow sound does not change with the narrowing; inside the lens the speed parameter may follow
+the drawn cells; swirl stays 0. (6) No Update 01 release to main before at least the teacher has read the 71 new and 3
+changed SCRIPT rows (the physician's read of the 21 listed rows follows when available).
+Why: the expert's rulings, which hold a veto on science; (6) because no human has read the Update 01 text yet.

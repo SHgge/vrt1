@@ -1542,7 +1542,7 @@ How the hearts behave in each patient state (U-4 (a) to (d)):
 |---|---|---|---|---|---|
 | (a) narrowing, at rest | the double beat, at its stand when selected | the same | 70 per minute (F-040) | both squeeze alike; supply overlay equal | equal at rest is the fact (F-065) |
 | (b) "stairs" | the same beat, faster (SND-HRT-EFFORT) | the same, at the same rate | ramp to the effort rate of FN-U-S2, back to 70 | both faster; the overlay shows the grandfather's LAD territory short of blood; the patient card shows chest pain on effort | the rise in rate is what both hearts do; the shortfall is supply, not sound. No warning sound, no strain (F-165, A.2 rule 3) |
-| (c) after the Scene 3 blockage | the same | THE SAME: unchanged rate, timbre and level | 70 | the front wall supplied by the blocked LAD branch stops contracting, the rest beats; the "blood pushed per beat" gauge is lower | decision below |
+| (c) after the Scene 3 blockage | the same | THE SAME: unchanged rate, timbre and level | 70 | the front wall supplied by the blocked LAD branch barely contracts (never bulges; bio round 2), the rest beats; the "blood pushed per beat" gauge is lower | decision below |
 | (d) after the stent, with scar | the same | the same; no BACK warmth at the stand (B.2's BACK stays a cockpit state) | 70 | flow returns in the overlay; the pale scar does not contract | as (c); and a warmer beat beside a scar would say "healed" |
 
 Decision for (c) and (d): the grandfather's heartbeat STAYS THE SAME; the change is shown visually only. Reasons:
