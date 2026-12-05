@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 03:46 +0800 | HEAD at update: e953e20 (+ this commit) | Branch: dev
+Updated: 2026-12-05 13:52 +0800 | HEAD at update: 0566917 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -13,7 +13,8 @@ T-006 step 3 (Wave 3C) DONE: QA 5ace60f -> fix rounds 1-4 (last e953e20) -> QA r
   On e953e20 (clean tree): check GREEN; audit preview main 23/23, student main 17/17; perf of=play preview=1 GREEN,
   39/40 programs, every state reached. Decisions D-014..D-017. Device checks DC-023..039 queued.
   Small owed: bio to note S2-07 one-line card (D-015) and S5-01 2-line label; flatten 0.8 ruling with DC-037.
-NEXT: step 4 = release for the owner (needs the owner's OK to push) + device checks + GATE 3 summary.
+Step 4: owner OK "push" -> dev + release/2026-12-05-fixes pushed at 0566917; WAITING: owner opens/merges the PR
+  (https://github.com/SHgge/vrt1/pull/new/release/2026-12-05-fixes); then headset DC-023..039 + GATE 3 summary.
 - biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
 - Teacher text (Mongolian, scene by scene): owner wants only a PDF -> exported to ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf
   (8 pages, checked). The Claude Doc was deleted at the owner's request (15:1x); the PDF is the only copy.
