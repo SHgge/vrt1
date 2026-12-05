@@ -83,6 +83,9 @@
  *   onPress?: (source: object) => void,
  *   onHoldProgress?: (progress: number, source: object) => void,
  *   onHoldEnd?: (completed: boolean, source: object) => void,
+ *   throughPanels?: boolean,             // a world target seen above the caption:
+ *                                        // a panel hit where no button is does not
+ *                                        // stop the ray to it (as for a scan, UI-63)
  *   holdHapticLevel?: (progress: number) => number, // 0..1 for the "hold
  *                                        // running" ramp (default: the hold's
  *                                        // own progress); a hold-to-fill gives
@@ -601,6 +604,10 @@ export class InteractionSystem {
 			if (hit && hit.distance < bestT) {
 				const btn = hit.uv ? handle.panel.hitTest(hit.uv.x, hit.uv.y) : null;
 				if (!btn && scanInForce) continue;
+				// Same reason for a WORLD target the eye sees above the
+				// caption (the model room's exhibits, UI-120): a ray from the
+				// hand in the lap to it may cross the caption's text.
+				if (!btn && best && best.throughPanels) continue;
 				bestT = hit.distance;
 				best = null;
 				bestPanel = handle;

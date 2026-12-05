@@ -25,7 +25,8 @@
  *
  * API:
  *   WORLD_MIX_UNIFORMS, applyWorldMix(material)
- *   startWorldFade({ onSwap, holdS }) -> Promise<void>  (refused while one runs)
+ *   startWorldFade({ onSwap, holdS, color }) -> Promise<boolean>  (refused while one
+ *                                    runs; `color` hex, default HAZE_COLOR)
  *   isWorldFadeRunning(), worldFadePhase()
  *   whenWorldFadeIdle() -> Promise<void>  resolves when no world fade runs
  *   createVeil(camera), setVeil(amount), rampVeil(target, seconds) -> Promise
@@ -102,8 +103,12 @@ const fadeLog = [];
  * fade runs.
  * @returns {Promise<boolean>} true when the fade has come back in
  */
-export function startWorldFade({ onSwap = null, holdS: hold = HOLD_MIN_S } = {}) {
+export function startWorldFade({ onSwap = null, holdS: hold = HOLD_MIN_S, color = null } = {}) {
 	if (phase !== 'idle') return Promise.resolve(false);
+	// One colour per fade, constant while it runs (UI-08): Blood Haze by
+	// default; a room <-> inside crossing passes Glass Calm (ART K.1.3,
+	// src/render/environment.js `fadeColor`).
+	WORLD_MIX_UNIFORMS.uWorldFadeColor.value.setHex(color === null || color === undefined ? HAZE_COLOR : color);
 	phase = 'out';
 	phaseT = 0;
 	holdS = Math.min(HOLD_MAX_S, Math.max(HOLD_MIN_S, hold));

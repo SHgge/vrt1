@@ -39,7 +39,8 @@ only, never copied, traced, embedded or committed.
       - hemodynamics-sim-engineer: DONE (this commit; selftestU01 29/29; open: art geometry match, stations table,
         live Scene 2 15->65 switch in B2, S1 F.2/C.7 doc text, authored values for bio); was: src/sim/* (cutaway flow lanes + narrowing + seekable states + fragment, cycle driver
         70 -> 100 stairs on the beat clock, per-region contraction per heart state, N computed, F-153 25-65 schedule)
-      - xr-interaction-engineer: src/core/* (room <-> capsule world fades, magnifier stations + open/close, heart pad,
+      - xr-interaction-engineer: DONE (this commit; demo 66/66 desktop, 68/68 emulated XR; one station table
+        src/core/room-stations.js; S5-05 ships one-press per D-024); was: src/core/* (room <-> capsule world fades, magnifier stations + open/close, heart pad,
         build-the-model bins + drop zone)
       - sound-designer: src/audio/* (SOUND_LIST part I cues)
       - quest-render-engineer: DONE 1373dbe (D-027 font subset 56c50ca); was: src/render/*, webpack.config.cjs, package.json, PERF_BUDGET (D.6 into the block + budget.js
