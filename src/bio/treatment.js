@@ -27,8 +27,9 @@
  */
 import * as THREE from 'three';
 
+import { FOG_VERTEX_FROM_WORLD, addFogUniforms } from '../render/fog.js';
 import { PALETTE, linearColor, litAlbedo } from './palette.js';
-import { TISSUE_PALETTE } from './tissue-material.js';
+import { createModelMaterial } from './model-material.js';
 import { seededRandom } from './noise.js';
 
 /** Model geometry at 100x (metres of the model; 1 m here = 1 cm real). */
@@ -118,95 +119,23 @@ export function sectionAt(x, open, out = {}) {
 // Band codes (fragment colour): 0 lining, 1 plaque surface (cap seen from
 // the lumen), 2 clot, 3 cap (cut), 4 core (cut), 5 plaque base (cut),
 // 6 elastic line, 7 media, 8 adventitia, 9 outer surface, 10 clot (cut)
-const MODEL_VERTEX = /* glsl */ `
-#include <common>
-attribute vec3 aOpen;
-attribute vec3 aOpenNormal;
-attribute vec2 aBand;
-uniform float uOpen;
-varying vec3 vWorldPos;
-varying vec3 vWorldNormal;
-varying vec2 vBand;
-varying vec3 vLocal;
-void main() {
-	vec3 p = mix( position, aOpen, uOpen );
-	vec3 n = normalize( mix( normal, aOpenNormal, uOpen ) );
-	vec4 w = modelMatrix * vec4( p, 1.0 );
-	vWorldPos = w.xyz;
-	vWorldNormal = normalize( mat3( modelMatrix ) * n );
-	vBand = aBand;
-	vLocal = p;
-	gl_Position = projectionMatrix * viewMatrix * w;
-}
-`;
-
-const MODEL_FRAGMENT = /* glsl */ `
-#include <common>
-#include <dithering_pars_fragment>
-uniform vec3 uCol[ 11 ];
-uniform vec3 uRoomUp;
-uniform vec3 uRoomDown;
-uniform vec3 uLamp;
-uniform vec3 uLampDir;
-varying vec3 vWorldPos;
-varying vec3 vWorldNormal;
-varying vec2 vBand;
-varying vec3 vLocal;
-void main() {
-	int band = int( vBand.x + 0.5 );
-	vec3 albedo = uCol[ 0 ];
-	for ( int i = 1; i < 11; i++ ) if ( i == band ) albedo = uCol[ i ];
-	// Drawing conventions of the map (D.6): media stripes round the vessel
-	// (seen across in a lengthwise cut), a loose weave in the adventitia,
-	// the clot pale where platelets dominate (vBand.y).
-	if ( band == 7 ) albedo *= 0.9 + 0.1 * step( 0.5, fract( vLocal.x * 160.0 ) );
-	if ( band == 8 ) albedo *= 0.92 + 0.08 * sin( vLocal.x * 90.0 ) * sin( vLocal.y * 90.0 );
-	if ( band == 2 || band == 10 ) albedo = mix( albedo, vec3( 0.52, 0.50, 0.46 ) * ( 0.85 + 0.15 * sin( vLocal.x * 120.0 ) * sin( vLocal.y * 140.0 ) ), vBand.y );
-	if ( band == 4 ) albedo *= 0.94 + 0.1 * sin( vLocal.x * 70.0 + vLocal.y * 40.0 );
-	vec3 N = normalize( vWorldNormal );
-	vec3 V = normalize( cameraPosition - vWorldPos );
-	if ( dot( N, V ) < 0.0 ) N = -N;
-	float ndl = max( ( dot( N, uLampDir ) + 0.5 ) / 1.5, 0.0 );
-	vec3 fill = mix( uRoomDown, uRoomUp, 0.5 + 0.5 * N.y );
-	vec3 colour = albedo * ( uLamp * ndl + fill );
-	gl_FragColor = vec4( colour, 1.0 );
-	#include <tonemapping_fragment>
-	#include <colorspace_fragment>
-	#include <dithering_fragment>
-}
-`;
-
+// The model program is the generalised `Bio_TreatmentModel` of
+// model-material.js (render review U01 condition C1): this Scene 4 model
+// is its mode 0 (two baked position sets blended by `uOpen`, band code per
+// vertex), the Update 01 cutaway its mode 1. One source, one program key.
 function modelMaterial() {
-	const P = TISSUE_PALETTE;
-	const cols = [
-		P.wallMilk, // 0 lining
-		0xe8d6a8, // 1 plaque seen from the lumen: ivory with yellow through
-		P.thrombusDark, // 2 clot surface
-		P.capIvory, // 3 cap
-		P.corePaste, // 4 core
-		0xd9ccb2, // 5 plaque base (fibrous)
-		0x3a2e2e, // 6 elastic line (drawing convention, X-09)
-		0xc98c86, // 7 media rose (tint)
-		0xd6cbb6, // 8 adventitia linen (tint)
-		0xcbbfa8, // 9 outer surface
-		P.thrombusDark, // 10 clot cut
-	].map((h) => litAlbedo(h));
-	const material = new THREE.ShaderMaterial({
-		name: 'Bio_TreatmentModel',
-		uniforms: {
-			uCol: { value: cols },
-			uOpen: { value: 0 },
-			uRoomUp: { value: ROOM.up },
-			uRoomDown: { value: ROOM.down },
-			uLamp: { value: ROOM.lamp },
-			uLampDir: { value: ROOM.lampDir },
+	const material = createModelMaterial({
+		mode: 0,
+		wrap: 0.5,
+		litReference: linearColor(PALETTE.lampWhite),
+		light: {
+			uKeyDir: { value: ROOM.lampDir },
+			uKeyColor: { value: ROOM.lamp },
+			uSkyColor: { value: ROOM.up },
+			uGroundColor: { value: ROOM.down },
 		},
-		vertexShader: MODEL_VERTEX,
-		fragmentShader: MODEL_FRAGMENT,
-		side: THREE.DoubleSide,
-		dithering: true,
 	});
-	material.userData.bio = { kind: 'treatment-model', lod: 'all' };
+	material.userData.bio = { kind: 'treatment-model', lod: 'all', mode: 'legacy' };
 	return material;
 }
 
@@ -325,6 +254,7 @@ function buildArteryModel() {
 
 const TOOL_VERTEX = /* glsl */ `
 #include <common>
+#include <fog_pars_vertex>
 uniform float uOpen;
 uniform float uTip;
 uniform float uInflate;
@@ -430,12 +360,14 @@ void main() {
 	vWorldPos = w.xyz;
 	vWorldNormal = normalize( mat3( modelMatrix ) * n );
 	gl_Position = projectionMatrix * viewMatrix * w;
+${FOG_VERTEX_FROM_WORLD}
 }
 `;
 
 const TOOL_FRAGMENT = /* glsl */ `
 #include <common>
 #include <dithering_pars_fragment>
+#include <fog_pars_fragment>
 uniform vec3 uBase;
 uniform vec3 uRoomUp;
 uniform vec3 uRoomDown;
@@ -466,6 +398,7 @@ void main() {
 	gl_FragColor = vec4( colour, 1.0 );
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
+	#include <fog_fragment>
 	#include <dithering_fragment>
 }
 `;
@@ -480,7 +413,7 @@ const TOOL_KIND = { TOOL_WIRE: 0, TOOL_CATHETER: 1, TOOL_BALLOON: 2 };
  *  instanced struts are the second (TOOL_STENT). PB E.3 "satin tools". */
 function toolMaterial(name, define, base, metal, gloss, shared) {
 	const plain = define in TOOL_KIND;
-	const uniforms = {
+	const uniforms = addFogUniforms({
 		uToolKind: { value: plain ? TOOL_KIND[define] : 0 },
 		uBase: { value: litAlbedo(base) },
 		uMetal: { value: metal },
@@ -503,13 +436,14 @@ function toolMaterial(name, define, base, metal, gloss, shared) {
 		uStrut: { value: new THREE.Vector2(MODEL.strut.thick, MODEL.strut.width) },
 		uBalloon: { value: new THREE.Vector3(0, 0.45, 0.07) },
 		uBalloonR: { value: new THREE.Vector2(0.03, MODEL.lumenR - 0.004) },
-	};
+	});
 	const material = new THREE.ShaderMaterial({
 		name,
 		defines: { [plain ? 'TOOL_PLAIN' : define]: '' },
 		uniforms,
 		vertexShader: TOOL_VERTEX,
 		fragmentShader: TOOL_FRAGMENT,
+		fog: true,
 		dithering: true,
 	});
 	material.userData.bio = { kind: 'tool', lod: define };
@@ -876,14 +810,18 @@ function buildAngioTexture(size = 1024) {
 }
 
 const ANGIO_VERTEX = /* glsl */ `
+#include <fog_pars_vertex>
 varying vec2 vUv;
 void main() {
 	vUv = uv;
-	gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+	vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
+	gl_Position = projectionMatrix * mvPosition;
+	#include <fog_vertex>
 }
 `;
 
 const ANGIO_FRAGMENT = /* glsl */ `
+#include <fog_pars_fragment>
 uniform sampler2D uMap;
 uniform float uFill;      // contrast reached this arc
 uniform float uLimit;     // the block (before reopening) or 1
@@ -902,6 +840,7 @@ void main() {
 	// grey levels are display values: undo the output transform's curve
 	gl_FragColor = vec4( vec3( pow( grey, 2.2 ) ), 1.0 );
 	#include <colorspace_fragment>
+	#include <fog_fragment>
 }
 `;
 
@@ -918,18 +857,18 @@ export function createAngioPicture({ widthM = 0.8, fieldM = 0.16 } = {}) {
 	const built = buildAngioTexture();
 	const material = new THREE.ShaderMaterial({
 		name: 'Bio_AngioPicture',
-		uniforms: {
+		uniforms: addFogUniforms({
 			uMap: { value: built.texture },
 			uFill: { value: 1 },
 			uLimit: { value: built.arcs.block },
 			uWire: { value: 0 },
 			uWrong: { value: new THREE.Vector2(0, 0) },
 			uFade: { value: 0 },
-		},
+		}),
 		vertexShader: ANGIO_VERTEX,
 		fragmentShader: ANGIO_FRAGMENT,
 		toneMapped: false,
-		fog: false,
+		fog: true,
 	});
 	const mesh = new THREE.Mesh(new THREE.PlaneGeometry(widthM, widthM), material);
 	mesh.name = 'Device_AngioScreen';
@@ -1034,7 +973,7 @@ export function createTreatmentWorld(options = {}) {
 	stentMat.uniforms.uStentR.value.set(0.026 + MODEL.strut.thick, MODEL.lumenR + MODEL.strut.thick * 0.5);
 	const stent = new THREE.Mesh(stentGeometry(15), stentMat);
 	stent.name = 'Device_Stent';
-	// The balloons share one program (same define); tools are not fogged.
+	// The balloons share one program (same define); tools are fogged (C4).
 	for (const m of [model, wire, catheter, balloon, stentBalloon, stent]) {
 		m.frustumCulled = false;
 		group.add(m);

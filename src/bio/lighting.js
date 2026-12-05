@@ -71,3 +71,112 @@ uniform vec3 uGroundColor;
 uniform vec3 uSkyColor;
 uniform vec3 uUpDir;
 `;
+
+/* ------------------------------------------------------------------ */
+/* The model room (Update 01, ART_BIBLE K.1.3): the SAME two lights,    */
+/* daylight values. Declared once here for the stock room materials,    */
+/* the hand-written exhibit programs and the bio cell rig.              */
+/* ------------------------------------------------------------------ */
+
+/** Direction TOWARDS the window key in the seat frame: from the window on
+ *  the student's left (the window spans yaw -40..-75 from E; seen from the
+ *  exhibits at D 1.55-1.80 it lies almost straight to their left), about
+ *  32 degrees above horizontal (K.1.3; hyp. until the sheet and DC-UI-28). */
+const ROOM_KEY_TOWARDS = new THREE.Vector3(-0.8, 0.56, -0.12).normalize();
+
+/**
+ * Room light table (K.1.3, K.1.5). `key` / `fill` are the values the
+ * hand-written programs use directly (lit = albedo x (key x n.l + fill));
+ * `stock` holds the intensities for three.js's physically based stock
+ * lights (r165: irradiance x albedo / pi, so x pi gives the same level).
+ */
+export const ROOM_LIGHT = Object.freeze({
+	keyTowards: ROOM_KEY_TOWARDS,
+	keyColor: 0xfff6ea, // Daylight
+	key: 0.78,
+	sky: 0xe8e6e1, // Ceiling Bounce
+	ground: 0x8c857b, // Floor Bounce
+	fill: 0.52,
+	stock: Object.freeze({ key: 0.78 * Math.PI, hemi: 0.52 * Math.PI }),
+	// Fog, fade colour and background of the room (near 60, far 120,
+	// Glass Calm #2C2A2E; K.1.3) are applied by src/render/environment.js
+	// (ENVIRONMENTS.room): one source, not repeated here.
+});
+
+/**
+ * Uniforms shared by reference between the room's hand-written programs
+ * (cutaway `Bio_TreatmentModel` instances, `Bio_HeartModel`): daylight,
+ * fixed. They never switch: these programs are drawn only in the room.
+ *   uKeyDir      unit vector TOWARDS the key (world = seat frame)
+ *   uKeyColor    Daylight x key, linear
+ *   uSkyColor    Ceiling Bounce x fill, linear (hemisphere up)
+ *   uGroundColor Floor Bounce x fill, linear (hemisphere down)
+ */
+export const ROOM_SHARED = {
+	uKeyDir: { value: ROOM_KEY_TOWARDS.clone() },
+	uKeyColor: { value: linearColor(ROOM_LIGHT.keyColor).multiplyScalar(ROOM_LIGHT.key) },
+	uSkyColor: { value: linearColor(ROOM_LIGHT.sky).multiplyScalar(ROOM_LIGHT.fill) },
+	uGroundColor: { value: linearColor(ROOM_LIGHT.ground).multiplyScalar(ROOM_LIGHT.fill) },
+};
+
+/** The inside values of BIO_SHARED, kept to switch back (no allocation). */
+const INSIDE = {
+	lampDir: BIO_SHARED.uLampDir.value.clone(),
+	lamp: BIO_SHARED.uLampColor.value.clone(),
+	ground: BIO_SHARED.uGroundColor.value.clone(),
+	sky: BIO_SHARED.uSkyColor.value.clone(),
+};
+const ROOM_FOR_CELLS = {
+	lamp: linearColor(ROOM_LIGHT.keyColor).multiplyScalar(ROOM_LIGHT.key * 1.1),
+	ground: linearColor(ROOM_LIGHT.ground).multiplyScalar(ROOM_LIGHT.fill),
+	sky: linearColor(ROOM_LIGHT.sky).multiplyScalar(ROOM_LIGHT.fill),
+};
+
+/**
+ * Writes the bio cell rig (BIO_SHARED, used by every cell and tissue
+ * program) for the room or back for the inside. Call ONLY in the covered
+ * frame of a world fade (K.1.3), together with the stock lights
+ * (`applyRoomStockLights`). No allocation, no compile.
+ * @param {'room'|'inside'} preset
+ */
+export function setBioLightPreset(preset) {
+	const u = BIO_SHARED;
+	if (preset === 'room') {
+		u.uLampDir.value.copy(ROOM_KEY_TOWARDS);
+		u.uLampColor.value.copy(ROOM_FOR_CELLS.lamp);
+		u.uGroundColor.value.copy(ROOM_FOR_CELLS.ground);
+		u.uSkyColor.value.copy(ROOM_FOR_CELLS.sky);
+	} else {
+		u.uLampDir.value.copy(INSIDE.lampDir);
+		u.uLampColor.value.copy(INSIDE.lamp);
+		u.uGroundColor.value.copy(INSIDE.ground);
+		u.uSkyColor.value.copy(INSIDE.sky);
+	}
+}
+
+/**
+ * Sets the scene's one DirectionalLight and one HemisphereLight to the
+ * room values (render owns the lights; this is the art table applied).
+ * Call ONCE at boot (render rule R-L): never in a swap frame - the stock
+ * lights also light the cockpit. The light count never changes (program
+ * key). No allocation.
+ * @param {THREE.DirectionalLight} key
+ * @param {THREE.HemisphereLight} hemi
+ */
+export function applyRoomStockLights(key, hemi) {
+	if (key) {
+		key.color.setHex(ROOM_LIGHT.keyColor);
+		key.intensity = ROOM_LIGHT.stock.key;
+		key.position.copy(ROOM_KEY_TOWARDS).multiplyScalar(5);
+		if (key.target) {
+			key.target.position.set(0, 0, 0);
+			key.target.updateMatrixWorld();
+		}
+	}
+	if (hemi) {
+		hemi.color.setHex(ROOM_LIGHT.sky);
+		hemi.groundColor.setHex(ROOM_LIGHT.ground);
+		hemi.intensity = ROOM_LIGHT.stock.hemi;
+		hemi.position.set(0, 1, 0);
+	}
+}

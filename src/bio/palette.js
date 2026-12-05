@@ -69,3 +69,36 @@ export const SIZES = Object.freeze({
 	/** Keep-out radius round the head (RC-09). */
 	keepOut: 0.75,
 });
+
+/** Update 01 rows of ART_BIBLE K.1.5 and K.6 (sRGB hex, lit side; hyp.
+ *  until the side-by-side sheet). Room colours never use yellow, red or
+ *  cyan (K.1.5); exhibits use the tissue palette plus these. */
+export const U01_PALETTE = Object.freeze({
+	// room (K.1.5)
+	roomPlaster: 0xd9d3c7,
+	roomCeiling: 0xe3ded4,
+	roomPanelNavy: 0x2f3a4e,
+	floorLino: 0x8c857b,
+	tableBeech: 0xc4a47c,
+	tableEdge: 0x3a332c,
+	standGraphite: 0x2b3138,
+	satinSteel: 0x9aa1a8,
+	windowFrame: 0xe6e3dc,
+	skyPane: 0xe4eaee,
+	// exhibits (K.6, K.2.2)
+	myocardium: 0x8e3a2f,
+	atrium: 0x7e3329,
+	grooveFat: 0xe6cf96,
+	coronaryPaint: 0xd24a3c,
+	greatVessel: 0xd6b8a4,
+	modelCap: 0xbfb8ac,
+	scarPale: 0xcfc6b8,
+	overlayHatch: 0xede6da,
+	muscleDusk: 0x6e5560,
+	elasticModel: 0x8e6f6a,
+	chamberVoid: 0x232630,
+	lensDeep: 0x5a110e,
+	mediaRose: 0xc98c86,
+	adventitiaLinen: 0xd6cbb6,
+	stentAlloy: 0xc6c9cb,
+});

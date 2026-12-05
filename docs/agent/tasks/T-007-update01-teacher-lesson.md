@@ -32,9 +32,11 @@ only, never copied, traced, embedded or committed.
       applies bio art rulings in docs/art/*.
 - [x] 4 GATE U1 summary given to the owner in chat 2026-12-05 15:5x (D-018..D-025, open questions) — commit: this
 - [x] 3b Wave A round 3: art c41045b, lesson 8fdafcb (bio findings applied). Wave A DONE.
-- [ ] 5 Wave B1 build in parallel (D-026), each owner in its own files, dev scene src/dev/scene-u01-<owner>.js, API note
+- [x] 5 Wave B1 build in parallel (DONE 16:3x: render 1373dbe, sim ec55a41, lesson p1 66d9391, core 730f5b4, audio 913411f, bio below) (D-026), each owner in its own files, dev scene src/dev/scene-u01-<owner>.js, API note
       docs/agent/tasks/T-007-api-<owner>.md, check.sh GREEN on its set alone, emulator capture of its dev scene:
-      - cell-lookdev-artist: src/bio/* (room + logo poster, cutaway geometry/materials/states, procedural hearts with
+      - cell-lookdev-artist: DONE (this commit; room + logo, cutaway 13.9 k tris 1 draw, hearts 18.7 k x2 Bio_HeartModel,
+        barrel lens; open: heart look needs bio side-by-side, heart size vs layout, shoulder 16 vs 29 %, Scene 4 tools at
+        40x in B2); was: src/bio/* (room + logo poster, cutaway geometry/materials/states, procedural hearts with
         territory vertex colours + Bio_HeartModel deformation, barrel lens frame)
       - hemodynamics-sim-engineer: DONE (this commit; selftestU01 29/29; open: art geometry match, stations table,
         live Scene 2 15->65 switch in B2, S1 F.2/C.7 doc text, authored values for bio); was: src/sim/* (cutaway flow lanes + narrowing + seekable states + fragment, cycle driver
