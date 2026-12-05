@@ -76,6 +76,7 @@ Result values: `pending` | `pass` | `fail` | free text with numbers. IDs are `DC
 | DC-047 | Stairs shortfall (bio m-13). Same, S0-07 | Press "stairs", watch both hearts to the end of the ramp | Is the grandfather's shortfall visible for at least 3 s before the panel? | yes / no | pending |
 | DC-048 | Frame time across room fades and age marks. Same with `&fps=1` | Read FPS / max at the room, each fade, S2-11 age runs | numbers per place | numbers | pending |
 | DC-049 | Audio levels after the ramp fix (QA M-6). `?preview=1` Scenes 2-4 | Listen to the age-run wash, wire, inflate, stent and the finish fade | Any cue too loud or too quiet? | note | pending |
+| DC-050 | Quantized controller models (render Addendum C, KHR_mesh_quantization at build). Any page, Quest 3S | Hold both controllers 0.3-0.5 m from the eyes for 10 s, turn them; press trigger, grip, A/B/X/Y, move both sticks | Surfaces, seams and print look as before (no facets, shading steps, cracks); every pressed part moves | yes / no + note | pending |
 
 How the DC-014 report is judged against the twelve predictions of experiment E-R3-01: the table in
 `docs/reviews/qa-2026-12-03-T-003.md`, section "Device checks to queue". The results go into `docs/agent/PERF_BUDGET.md`.

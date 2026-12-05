@@ -94,8 +94,8 @@ export const BUDGET = Object.freeze({
 	audio_file_bytes: 0,
 	main_chunk_bytes: 1000000,
 	main_chunk_gzip_bytes: 280000,
-	student_js_bytes: 1300000,
-	student_js_gzip_bytes: 380000,
+	student_js_bytes: 1600000,
+	student_js_gzip_bytes: 505000,
 	headset_path_bytes: 2400000,
 });
 

@@ -520,3 +520,102 @@ geometry in use identical in all 14 states; triangles identical in 12. S2-lapse 
 (283,000 and 288,000).
 
 Projection (ARITHMETIC) and the E.1 decision left to the main session: PERF_BUDGET open point 19 STATUS.
+
+## Addendum C (T-007 Wave C fix round: QA M-5 bytes and M-3 programs; quest-render-engineer)
+
+Written 2026-12-05 21:10-21:25 +0800 by quest-render-engineer (D-033 item 5). Measured in a scratch worktree of HEAD
+ba45046 plus this set only (`webpack.config.cjs`, `src/render/budget.js`, `docs/agent/PERF_BUDGET.md`), with its own
+dev server on port 8093, so no other owner's mid-edit entered the numbers. COUNTS and sizes on the Mac; never a speed.
+
+### C.1 Bytes (QA M-5)
+
+| Item (`npm run build:prod`) | Before (ba45046) | After (ba45046 + this set) |
+|---|---|---|
+| main chunk | 974,182 B (269,168 gzip) | unchanged |
+| student JS today (main + `boot-scene1` + `boot-shared`) | 1,221,370 B (369,925 gzip) | unchanged |
+| release JS (+ `boot-room` 168,937 + `boot-preview` 155,956) | 1,546,263 B (485,911 gzip) | unchanged |
+| controller models (touch-plus left + right) | 217,984 + 213,868 B | 165,184 + 161,104 B (-105,564) |
+| E-001 `heart-u01.glb` in the production copy | 390,448 B | 0 (dev build keeps it for `?dev=u01-heart-ab`) |
+| headset path today | 2,482,884 B | 1,986,873 B |
+| headset path, release projection | 2,807,778 B (2,417,329 B without the E-001 GLB: QA M-5, 17,329 B over) | 2,311,766 B: 88,234 B under 2,400,000 |
+
+`bash tools/perf.sh --prod --state shell` on the set: PERF GREEN (0 fail), `budget-module-mirrors-D.5 identical`, both
+release-projection INFO lines PASS against the new rows. `bash tools/check.sh` GREEN on the set alone.
+
+What changed:
+1. Student JS rows re-derived from D-032's ceiling by D-027's method (PERF_BUDGET E.1 row "Student JavaScript"):
+   2,400,000 - 765,503 B of measured non-JS files on the release path (packed controllers 337,718, profile lists 2,988,
+   fonts 42,096, one heart set 341,738, logo 39,441, HTML and licence 1,522) = 1,634,497, rounded down to
+   `student_js_bytes` 1,600,000 so that 34,497 B stay for E-003's heart set growing over E-002's; gzip at the release
+   ratio 0.314: `student_js_gzip_bytes` 505,000. D.5 block and `src/render/budget.js` changed together.
+2. Controller models packed at copy time (`quantizeGlb` in webpack.config.cjs; KHR_mesh_quantization, no decoder, the
+   loader path the E-002 heart already uses). Evidence: largest position error 1.42 micrometres, normal 0.38 degree, UV
+   7.6e-6; indices, PNG, material and the animated `*_value / *_min / *_max` nodes byte-identical; an offline render of
+   both pairs by three r165 (1200 x 800, no AA) differs in 31 of 195,132 controller pixels, mean 0.02 of 255; in the app
+   (`shot.sh xr`, scratch server) both controllers report `modelLoaded: true`, the only console warning is the
+   pre-existing `Could not find menu_pressed_min in the model` (no such node in the published file either), and the
+   shell's programs stay 23 -> 23 through the warm frames. Applied in dev and production, so shots and audits see what
+   ships. The build FAILS on any file it cannot pack exactly (extensions present, matrix nodes, shared meshes, strided
+   or sparse data, UVs outside 0..1), so a profile upgrade cannot ship a half-packed model silently.
+3. Rule "ONE heart set ships" (E.1): the production copy skips `DEV_ONLY_ASSETS` (today `models/heart-u01.glb`). The
+   repository deletion D-032 asks for stays with art and the owner; it changes no byte of the build now.
+
+Not changed, and why: terser options (passes 3, ecma 2020, toplevel) were measured at -1.6 kB on the release JS: not
+worth a config the next three.js upgrade can break. The full Inter faces are already outside `dist/`: `src/ui/font.js`
+names only the subset faces and webpack emits only named files (their deletion from the repository is the owner's call
+and saves no headset byte). `generic-trigger/profile.json` (2,840 B) is counted though the pin means the headset never
+fetches it; left in (tools/ owns the count, and other devices need it).
+
+Margins after this set (the projection holds E-002's heart set as the stand-in for E-003's):
+- headset path 88,234 B: E-003 may add up to 34,497 B to the heart set (GLB + maps 376,235 B at most) while the JS stays
+  under its row; or the JS may use its 53,737 B while the heart set stays at E-002's size. Both at once: 0.
+- main chunk 25,818 B (gzip 10,832 B) left: Update 01 code goes into `boot-room`, never into the main chunk.
+- Levers left, in order (none needed now): controller base-colour PNGs written at 512^2 at copy time (they are shrunk to
+  512^2 on load already; about -100 kB and two 2048^2 decodes fewer at boot; render, with a look check); the sim audits
+  (`src/sim/audits.js`, `audits-lesion.js`, 41 kB source in `boot-room`) behind `__DEV__` or in `src/dev/`
+  (hemodynamics-sim-engineer, ESTIMATE -15 to -20 kB); the school logo at the size the plaque shows (lesson / art).
+
+### C.2 Programs (QA M-3): ruling for xr-interaction-engineer
+
+Read in three r165: `WebGLRenderer.compile` / `compileAsync` traverse the WHOLE graph (`scene.traverse`, no visibility
+test) and prepare every material; `material.visible` only keeps a mesh out of the render list. `WebGLPrograms.
+getParameters` puts `useFog`, `toneMapping` (from `toneMapped`), `side`, `opaque` (from `transparent`, blending,
+alpha-to-coverage), map / vertex-colour presence and defines into the key; NOT `visible`, `colorWrite`, `depthWrite`,
+`depthTest`, colour or opacity. The project's fog is a global ShaderChunk patch (src/render/fog.js), so it adds no
+per-material key. Hence the 41: the warm-up compiled the hit planes' default MeshBasicMaterial (tone-mapped, fogged:
+a key nothing else has) although no frame ever draws it, and the marks' key (fog on, tone mapping off, FrontSide) was
+new too.
+
+Rules (they hold for every never-drawn helper, not only the room):
+- P-1. A never-drawn proxy (ray target, hit plane) uses ONE shared material with `visible: false` whose program key is
+  that of a material RESIDENT IN THE RELEASE BUILD (same class and the same key parameters above). It then costs no
+  program however many proxies exist. `colorWrite: false` / `depthWrite: false` on it are harmless belts.
+- P-2. Never hide a proxy by `colorWrite: false` with `visible: true`: it is drawn (a draw call per eye per proxy and its
+  vertex work) and, with depth write on, it writes depth and hides what is behind it (the heart behind its LAD
+  proxy).
+- P-3. Never save the program by keeping a proxy out of the warm-up (detached during `warmUp`, or not registered): a
+  material that ever becomes drawable then compiles in the session (the 45-60 ms frame of E.3). The warm-up compiles
+  everything in the graph by design; the key choice (P-1) is the fix.
+- P-4. The key a new material joins must stay resident when Update 01 is the student build: not a key only Scene 0
+  holds (the room replaces Scene 0; e.g. `src/scenes/p0-outline.js`), but one of Scene 1 or the shared cockpit.
+
+Review of xr's working-tree change (src/core/room-marks.js as read at 21:15, not measured by me): marks on
+`{ fog: true, toneMapped: false, side: DoubleSide }`, which is the key of `Artery_TracerMaterial` (src/scenes/world1.js:
+MeshBasicMaterial, fog default on, tone mapping off, DoubleSide, opaque): resident in Scene 1, so P-4 holds; the hit
+proxies share `HIT_MATERIAL` with the same parameters plus `visible: false`, `colorWrite: false`, `depthWrite: false`:
+P-1 and P-2 hold. Expected count: 41 - 2 = 39 of 40 resident, `update01-unique-programs` 1 (`Bio_HeartModel`), which
+is the plan's 39 (section 2: C1-C4 met). Confirmation is qa-verifier's run after xr's hand-back: `bash tools/perf.sh
+--state R-room of=play preview=1 u01=1` must show `programs (resident, lesson total) 39 <= 40` and
+`update01-unique-programs 1`. The E-002 / E-003 maps go into `Bio_HeartModel` as always-declared sampler uniforms
+(`uMapOn` gate), so adopting the baked heart adds no program either; a `#define` for the maps would add one.
+
+### C.3 For the main session
+
+- The shared dev server on 8081 runs the OLD webpack config until it is restarted (`bash tools/dev.sh stop && bash
+  tools/dev.sh start` at a quiet moment): until then the dev build still serves the published float controller models.
+- Device check to queue (DEVICE_CHECKS, with DC-R-01's controller look): open the lesson on the Quest 3S, hold both
+  controllers in view at 0.3-0.5 m for 10 s, turn them, press trigger, squeeze, A / B / X / Y and move the thumbsticks;
+  PASS if surfaces, seams and the base-colour print look as before (no facets, no shading steps, no cracks between
+  parts) and every pressed part moves. UNVERIFIED until then.
+- Owner decisions: none required. Optional (owner): delete `src/ui/fonts/Inter-{Bold,Medium}.woff2` (229,188 B of
+  repository, 0 B of build) and, per D-032, `src/assets/models/heart-u01.glb` with its dev references (art).

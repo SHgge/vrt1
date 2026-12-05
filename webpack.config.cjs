@@ -73,6 +73,185 @@ export default Object.assign(${JSON.stringify(rest)}, { rows, index });
 `;
 }
 
+// Controller models (PERF_BUDGET E.1, D-033 item 5): the two
+// `meta-quest-touch-plus` GLBs ship their vertices as 32-bit floats
+// (position, normal, UV: 32 B per vertex, about 133 kB of each 216 kB
+// file). The copy packs them with KHR_mesh_quantization, which three's
+// GLTFLoader reads natively (no decoder, no JS added; the E-002 heart uses
+// the same path): positions int16 (one centre and one UNIFORM scale per
+// mesh, folded into that mesh's own node, so the normals stay valid),
+// normals int8, UVs uint16 (all normalized). Measured on both files
+// (2026-12-05): largest world error 1.42 um, normal 0.38 degree, UV 7.6e-6
+// (0.016 texel of the 2048 map); indices, the base-colour PNG, the
+// material and every node the motion controller animates (`*_value`,
+// `*_min`, `*_max`: none carries a mesh) are byte-identical; node names
+// unchanged. 217,984 + 213,868 -> 165,184 + 161,104 B (-105,564 B).
+// The program key does not change (attribute types are not in it). Any
+// file it cannot pack exactly (extensions, a matrix node, a shared mesh,
+// strided or sparse data, UVs outside 0..1) fails the build.
+function quantizeGlb(input) {
+	const buf = Buffer.from(input);
+	const fail = (why) => {
+		throw new Error(`webpack.config.cjs quantizeGlb: ${why}`);
+	};
+	if (buf.readUInt32LE(0) !== 0x46546c67 || buf.readUInt32LE(4) !== 2) fail('not a glTF 2 GLB');
+	const jsonLength = buf.readUInt32LE(12);
+	if (buf.readUInt32LE(16) !== 0x4e4f534a) fail('first chunk is not JSON');
+	const gltf = JSON.parse(buf.toString('utf8', 20, 20 + jsonLength));
+	const binAt = 20 + jsonLength;
+	if (buf.readUInt32LE(binAt + 4) !== 0x004e4942) fail('second chunk is not BIN');
+	const bin = buf.subarray(binAt + 8, binAt + 8 + buf.readUInt32LE(binAt));
+	if ((gltf.extensionsUsed || []).length) fail('the file already uses extensions');
+	if ((gltf.buffers || []).length !== 1 || gltf.animations || gltf.skins) fail('one buffer, no animation, no skin expected');
+	const viewBytes = (bv) => bin.subarray(bv.byteOffset || 0, (bv.byteOffset || 0) + bv.byteLength);
+	const floats = (index, size) => {
+		const a = gltf.accessors[index];
+		const bv = gltf.bufferViews[a.bufferView];
+		if (a.componentType !== 5126 || a.sparse || bv.byteStride) fail(`accessor ${index} is not a tight float array`);
+		const raw = viewBytes(bv).subarray(a.byteOffset || 0, (a.byteOffset || 0) + a.count * size * 4);
+		const out = new Float32Array(a.count * size);
+		for (let i = 0; i < out.length; i++) out[i] = raw.readFloatLE(i * 4);
+		return out;
+	};
+	// Old views keep their index until the renumbering at the end; packed data gets new views.
+	const views = gltf.bufferViews.map((bv) => ({ json: { ...bv }, data: viewBytes(bv) }));
+	const addView = (data, byteStride) => {
+		views.push({ json: { buffer: 0, byteLength: data.length, ...(byteStride ? { byteStride } : {}), target: 34962 }, data });
+		return views.length - 1;
+	};
+	const pack = (index, componentType, data, byteStride, extra = {}) => {
+		const a = gltf.accessors[index];
+		delete a.min;
+		delete a.max;
+		Object.assign(a, { bufferView: addView(data, byteStride), byteOffset: 0, componentType, normalized: true }, extra);
+	};
+	const meshNode = new Map();
+	for (const node of gltf.nodes) {
+		if (node.mesh === undefined) continue;
+		if (meshNode.has(node.mesh)) fail(`mesh ${node.mesh} is used by two nodes`);
+		if (node.matrix) fail(`node ${node.name} has a matrix`);
+		meshNode.set(node.mesh, node);
+	}
+	gltf.meshes.forEach((mesh, m) => {
+		const node = meshNode.get(m);
+		if (!node) fail(`mesh ${m} has no node`);
+		const positions = mesh.primitives.map((p) => floats(p.attributes.POSITION, 3));
+		const lo = [Infinity, Infinity, Infinity];
+		const hi = [-Infinity, -Infinity, -Infinity];
+		for (const f of positions)
+			for (let i = 0; i < f.length; i++) {
+				lo[i % 3] = Math.min(lo[i % 3], f[i]);
+				hi[i % 3] = Math.max(hi[i % 3], f[i]);
+			}
+		const c = [0, 1, 2].map((k) => (lo[k] + hi[k]) / 2);
+		const s = Math.max(...[0, 1, 2].map((k) => (hi[k] - lo[k]) / 2)) || 1;
+		mesh.primitives.forEach((p, pi) => {
+			if (p.targets) fail('morph targets');
+			for (const [key, index] of Object.entries(p.attributes))
+				if (!['POSITION', 'NORMAL', 'TEXCOORD_0'].includes(key)) fail(`attribute ${key} (index ${index}) is not handled`);
+			const f = positions[pi];
+			const n = f.length / 3;
+			const pos = Buffer.alloc(n * 8);
+			const qlo = [32767, 32767, 32767];
+			const qhi = [-32767, -32767, -32767];
+			for (let i = 0; i < n; i++)
+				for (let k = 0; k < 3; k++) {
+					const q = Math.round(((f[i * 3 + k] - c[k]) / s) * 32767);
+					pos.writeInt16LE(q, i * 8 + k * 2);
+					qlo[k] = Math.min(qlo[k], q);
+					qhi[k] = Math.max(qhi[k], q);
+				}
+			pack(p.attributes.POSITION, 5122, pos, 8, { min: qlo, max: qhi });
+			if (p.attributes.NORMAL !== undefined) {
+				const nf = floats(p.attributes.NORMAL, 3);
+				const nor = Buffer.alloc(n * 4);
+				for (let i = 0; i < n; i++) {
+					const l = Math.hypot(nf[i * 3], nf[i * 3 + 1], nf[i * 3 + 2]) || 1;
+					for (let k = 0; k < 3; k++) nor.writeInt8(Math.round((nf[i * 3 + k] / l) * 127), i * 4 + k);
+				}
+				pack(p.attributes.NORMAL, 5120, nor, 4);
+			}
+			if (p.attributes.TEXCOORD_0 !== undefined) {
+				const uf = floats(p.attributes.TEXCOORD_0, 2);
+				const uv = Buffer.alloc(uf.length * 2);
+				for (let i = 0; i < uf.length; i++) {
+					if (!(uf[i] >= 0 && uf[i] <= 1)) fail(`UV ${uf[i]} outside 0..1`);
+					uv.writeUInt16LE(Math.round(uf[i] * 65535), i * 2);
+				}
+				pack(p.attributes.TEXCOORD_0, 5123, uv, 0);
+			}
+		});
+		// x -> t + R(S(c + s q)) = (t + R(S c)) + R((S s) q): the centre moves into the translation.
+		const S = node.scale || [1, 1, 1];
+		const t = node.translation || [0, 0, 0];
+		const [qx, qy, qz, qw] = node.rotation || [0, 0, 0, 1];
+		const v = [S[0] * c[0], S[1] * c[1], S[2] * c[2]];
+		const tx = 2 * (qy * v[2] - qz * v[1]);
+		const ty = 2 * (qz * v[0] - qx * v[2]);
+		const tz = 2 * (qx * v[1] - qy * v[0]);
+		node.translation = [
+			t[0] + v[0] + qw * tx + (qy * tz - qz * ty),
+			t[1] + v[1] + qw * ty + (qz * tx - qx * tz),
+			t[2] + v[2] + qw * tz + (qx * ty - qy * tx),
+		];
+		node.scale = [S[0] * s, S[1] * s, S[2] * s];
+	});
+	// Keep only the views something still reads (the float ones drop out), renumbered, 4-byte aligned.
+	const used = new Set(
+		[...gltf.accessors.map((a) => a.bufferView), ...(gltf.images || []).map((im) => im.bufferView)].filter((i) => i !== undefined),
+	);
+	const renumber = new Map();
+	const kept = [];
+	views.forEach((v, i) => {
+		if (!used.has(i)) return;
+		renumber.set(i, kept.length);
+		kept.push(v);
+	});
+	for (const a of gltf.accessors) if (a.bufferView !== undefined) a.bufferView = renumber.get(a.bufferView);
+	for (const im of gltf.images || []) if (im.bufferView !== undefined) im.bufferView = renumber.get(im.bufferView);
+	const parts = [];
+	let offset = 0;
+	for (const v of kept) {
+		const pad = (4 - (offset % 4)) % 4;
+		if (pad) parts.push(Buffer.alloc(pad));
+		offset += pad;
+		v.json.byteOffset = offset;
+		v.json.byteLength = v.data.length;
+		parts.push(v.data);
+		offset += v.data.length;
+	}
+	if (offset % 4) parts.push(Buffer.alloc(4 - (offset % 4)));
+	const binOut = Buffer.concat(parts);
+	gltf.bufferViews = kept.map((v) => v.json);
+	gltf.buffers = [{ byteLength: binOut.length }];
+	gltf.extensionsUsed = ['KHR_mesh_quantization'];
+	gltf.extensionsRequired = ['KHR_mesh_quantization'];
+	let json = Buffer.from(JSON.stringify(gltf), 'utf8');
+	json = Buffer.concat([json, Buffer.alloc((4 - (json.length % 4)) % 4, 0x20)]);
+	const head = Buffer.alloc(12);
+	head.writeUInt32LE(0x46546c67, 0);
+	head.writeUInt32LE(2, 4);
+	head.writeUInt32LE(12 + 8 + json.length + 8 + binOut.length, 8);
+	const chunk = (length, type) => {
+		const h = Buffer.alloc(8);
+		h.writeUInt32LE(length, 0);
+		h.writeUInt32LE(type, 4);
+		return h;
+	};
+	return Buffer.concat([head, chunk(json.length, 0x4e4f534a), json, chunk(binOut.length, 0x004e4942), binOut]);
+}
+
+// Files under src/assets that the PRODUCTION build never copies (PERF_BUDGET
+// E.1 "one heart set ships"): experiment assets that only src/dev scenes
+// load. Everything else in src/assets is on the headset path and counted.
+// heart-u01.glb (390,448 B): E-001, superseded; D-032 removes it from the
+// repository (that deletion is the art owner's, with the owner's OK); until
+// then it stays in the dev build for ?dev=u01-heart-ab only. When E-003
+// adds a heart set beside E-002's, the set the student build does NOT load
+// goes on this list in the same commit (or is deleted), or the headset
+// path counts two hearts.
+const DEV_ONLY_ASSETS = ['models/heart-u01.glb'];
+
 // Dev-server report channel (task T-003): the page's dev chunk POSTs a JSON
 // read-out taken on the headset (`?xrinfo=1`, `?fps=1`; src/dev/xr-info.js)
 // and it is written to .claude/state/device-reports/<UTC time>-<kind>.json
@@ -398,7 +577,12 @@ module.exports = (env, argv) => {
 			}),
 			new CopyPlugin({
 				patterns: [
-					{ from: 'src/assets', to: 'assets', noErrorOnMissing: true },
+					{
+						from: 'src/assets',
+						to: 'assets',
+						noErrorOnMissing: true,
+						globOptions: { ignore: production ? DEV_ONLY_ASSETS.map((f) => `**/src/assets/${f}`) : [] },
+					},
 					{
 						// Only the profiles that are actually copied may be listed:
 						// three.js takes the first listed profile a controller
@@ -420,6 +604,12 @@ module.exports = (env, argv) => {
 					...XR_PROFILE_DIRS.map((dir) => ({
 						from: path.join(XR_PROFILES, dir),
 						to: `assets/xr-profiles/${dir}`,
+						// The headset's own models are packed (quantizeGlb above), in
+						// dev and production alike so shots and audits see what ships;
+						// generic-trigger stays as published (off the headset path).
+						...(dir === 'meta-quest-touch-plus'
+							? { transform: (content, from) => (/\.glb$/.test(from) ? quantizeGlb(content) : content) }
+							: {}),
 					})),
 				],
 			}),
