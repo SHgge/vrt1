@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 21:50 +0800 | HEAD at update: 7720c32 (+ this commit) | Branch: dev
+Updated: 2026-12-05 22:43 +0800 | HEAD at update: b27ee07 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,8 +14,9 @@ cutaway, pad, controls) and ..--173-S4-04-p5.png (balloon on the 40x cutaway). P
 
 RUNNING (disjoint files):
 1. Heart: E-003 DONE 7720c32 (continuous fat, silhouette, buried GCV, upright pose with fading vessels; only the
-   upright set ships, 330 kB; heart-u01.glb removed in 1aedc61). Sheets shown to the owner; WAITING for the verdict.
-   Open: vessel fade stipple, thin anterior veins, apex; then integrate (lesson + xr layout), bio review E-003.
+   upright set ships, 330 kB). Owner: into the lesson (D-034 b27ee07). RUNNING: lesson swaps GLB hearts in u01-room.js
+   (message sent); xr layout for upright hearts (src/core); art mounts + vessel-fade fix (room.js, heart files,
+   ART_BIBLE); bio E-003 review + FACTS pass (docs/content, docs/reviews/bio-2026-12-05-E003-heart.md).
 2. Wave C reviews DONE: QA 2264030 (FAIL for release, 8 major, 10 minor; preview may stay), bio c870582 (B1-B4).
    D-033 rulings, DC-044..049 queued (a9e6373). FIX ROUND RUNNING (one agent per directory):
    lesson (src/scenes, src/ui, src/lesson, docs/lesson); xr (src/core, api-core, UI_RULES); art-fix (src/bio lens,
