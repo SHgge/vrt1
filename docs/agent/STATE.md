@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-06 00:51 +0800 | HEAD at update: 1f6747b (+ this commit) | Branch: dev
+Updated: 2026-12-06 01:25 +0800 | HEAD at update: 6d9cbed (+ this commit) | Branch: dev
 
 ## Now
 
@@ -18,8 +18,8 @@ DONE since: S0-09.cap.3 row 817a622 + wiring 632a81f (main 25:56, demo 7:25, sta
 RUNNING:
 1. qa-verifier RECHECK (tools/*, src/dev/*, docs/reviews/qa-2026-12-06-T-007-recheck.md): owed audit tweaks, all
    majors/minors re-verified, full audits / routes / perf --prod / E.1, captures.
-2. bio re-check DONE 1f6747b (gates pass on desktop). Art fixing E3-12 cut-pose flaps + E3-13 + n-1 + ART_BIBLE n-3
-   (heart-model.js, heart-glb.js, tools/blender, heart-e003 assets, ART_BIBLE, E-003 doc/evidence). SCENES n-3 owed.
+2. bio re-check DONE 1f6747b (gates pass on desktop). Art E3-12 / E3-13 / n-1 / n-3 DONE 6d9cbed (clean cut slab,
+   no trunk zigzag; looked at rc-cut-seat-S4-10-crop-4x.jpg). Owed: SCENES n-3 wording; bio glance at the LM division.
 If a session ends: snapshot, re-launch with the same brief (T-007 step 6 notes).
 
 ## Next (ordered)
@@ -29,7 +29,7 @@ If a session ends: snapshot, re-launch with the same brief (T-007 step 6 notes).
 
 ## Uncommitted work expected
 
-- Why uncommitted (00:51): QA recheck (tools/, src/dev/) and art E3-12 running.
+- Why uncommitted (01:25): QA recheck running (tools/, src/dev/).
 - Owner OK needed to delete the full Inter-*.woff2 (not shipped since the subset).
 
 ## Waiting on user
