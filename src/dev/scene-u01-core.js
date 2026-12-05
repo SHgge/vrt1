@@ -39,6 +39,8 @@ import { HEARTS, KIT, LENS, MODEL_BAND, ROOM_TARGET_BAND, rowGapDeg, targetBandR
 import { STATION_TABLE, stationRows } from '../core/room-stations.js';
 import { WORLD_MIX_UNIFORMS, addWorldMixSink, getFadeLog } from '../core/fade.js';
 import { createBarLabelDrawer, createCaption, createLabelStrip } from '../ui/layouts.js';
+import { createLens, createRoomPlaceholders } from '../core/room-placeholders.js';
+import { createMagnifier, magnifierLensSize } from '../core/magnifier.js';
 import { createSceneFog, setCalmMix, setWorldMix } from '../render/fog.js';
 import { getSessionState, leaveCalm } from '../core/session-state.js';
 import { startCore, updateCore } from '../core/core.js';
@@ -47,9 +49,7 @@ import { barLabelQuad } from '../core/control-bar.js';
 import { createBuildKit } from '../core/build-kit.js';
 import { createControlBar } from '../core/control-bar.js';
 import { createHeartControls } from '../core/heart-controls.js';
-import { createMagnifier } from '../core/magnifier.js';
 import { createMonitor } from '../core/monitor.js';
-import { createRoomPlaceholders } from '../core/room-placeholders.js';
 import { createRoomTransit } from '../core/room-transit.js';
 import { getHapticCounts } from '../core/haptics.js';
 import { getPlacement } from '../core/placement.js';
@@ -282,9 +282,12 @@ export function startDevScene(globals, frameHooks, options) {
 	});
 
 	const lensEvents = [];
+	// The stand-in barrel is built HERE, never in src/core/magnifier.js
+	// (QA MJ-1, D-035: it must not ship in the student room chunk).
 	const magnifier = createMagnifier({
 		interactions,
 		parent: room.root,
+		lens: createLens(magnifierLensSize()),
 		isReady: transit.roomReady,
 		onEvent: (e) => {
 			if (e.type !== 'station-hover' && e.type !== 'lens-hidden') lensEvents.push(`${e.type}:${e.station || e.key || ''}:${e.cause || (e.source && (e.source.hand || e.source.kind)) || ''}`);

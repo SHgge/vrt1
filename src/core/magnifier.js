@@ -33,14 +33,19 @@
  * magnifier cuts its `visible` at the middle of the 0.2 s ramp (render
  * B1.3: no blended fade) and calls an optional `userData.setReveal(t)`
  * 0..1 with the ramp; optionally
- * `userData.content` for the miniature and `userData.update(delta)`);
- * without it a stand-in barrel is built (src/core/room-placeholders.js).
+ * `userData.content` for the miniature and `userData.update(delta)`).
+ * The lens is REQUIRED (QA MJ-1, D-035): the magnifier builds no stand-in,
+ * so the stand-in barrel of src/core/room-placeholders.js never ships in
+ * the student room chunk; only the dev scene (src/dev/scene-u01-core.js)
+ * builds it, sized by `magnifierLensSize()`.
  * The magnifier only positions it (in the frame the fade starts, never
  * while it is visible), drives its reveal and owns the hit area.
  *
  * Exports for the sim (lens population) and the sound: `getMagnifierStation()`
  * (module level), `magnifier.station`, `magnifier.lensFrame()`, events.
  *
+ *   magnifierLensSize() -> { outerM, pictureM, depthM, distM } (the lens's
+ *     metric size at its 1.40 m station: for whoever builds the lens)
  *   createMagnifier({ interactions, parent, lens, stations, isReady, onEvent })
  *     -> { open(key, source?), close(cause), setStations(list),
  *          setEnabled(on), setRoomState(budgetId), setMarked(key), reset(), update(delta, now),
@@ -55,7 +60,6 @@ import * as THREE from 'three';
 import { LENS, MODEL_BAND, STATIONS, eyeDistance, faceEye, modelToSeat, roomPoint, spanAt } from './room-layout.js';
 import { MARK_COLORS, hitPlane, markMaterial, markMesh, pulse, ringGeometry } from './room-marks.js';
 import { STATION_SETS, stationRows } from './room-stations.js';
-import { createLens as createLensPlaceholder } from './room-placeholders.js';
 import { getSessionState } from './session-state.js';
 import { isWorldFadeRunning } from './fade.js';
 import { spanMetres } from './layout.js';
@@ -72,16 +76,24 @@ export function getMagnifierStation() {
 
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 
+/** Eye-to-lens distance: the lens centre at LENS.D ahead, LENS.elev up. */
+const lensDistance = () => Math.hypot(LENS.D, LENS.D * Math.tan((LENS.elev * Math.PI) / 180));
+
+/** Metric size of the lens (outer rim, picture, barrel depth) at its station distance; set-up only (allocates). */
+export function magnifierLensSize() {
+	const distM = lensDistance();
+	return { outerM: spanMetres(LENS.outerDeg, distM), pictureM: spanMetres(LENS.pictureDeg, distM), depthM: LENS.depthM, distM };
+}
+
 /**
- * @param {{ interactions: object, parent: object, lens?: object | null,
+ * @param {{ interactions: object, parent: object, lens: object,
  *   stations?: Array<{ key: string, n?: number, yaw: number }>,
  *   isReady?: () => boolean, onEvent?: (e: object) => void }} o
  */
-export function createMagnifier({ interactions, parent, lens = null, stations = STATIONS.list, isReady = () => !isWorldFadeRunning(), onEvent = () => {} }) {
-	const lensDist = Math.hypot(LENS.D, LENS.D * Math.tan((LENS.elev * Math.PI) / 180));
-	const outerM = spanMetres(LENS.outerDeg, lensDist);
-	const pictureM = spanMetres(LENS.pictureDeg, lensDist);
-	const lensObj = lens || createLensPlaceholder({ outerM, pictureM, depthM: LENS.depthM });
+export function createMagnifier({ interactions, parent, lens, stations = STATIONS.list, isReady = () => !isWorldFadeRunning(), onEvent = () => {} }) {
+	if (!lens || !lens.isObject3D) throw new Error('createMagnifier: `lens` (an Object3D, the art\'s barrel lens) is required');
+	const { outerM, pictureM, distM: lensDist } = magnifierLensSize();
+	const lensObj = lens;
 	lensObj.visible = false;
 	parent.add(lensObj);
 	// Render B1.3 item 6: open and close are a VISIBILITY CUT at the middle

@@ -93,7 +93,7 @@ transit.where;              // 'room' | scene number
 ## Magnifier (`createMagnifier`)
 
 ```js
-const magnifier = createMagnifier({ interactions, parent: roomRoot, lens: artLens /* optional */,
+const magnifier = createMagnifier({ interactions, parent: roomRoot, lens: artLens /* REQUIRED (MJ-1) */,
   stations /* optional, default STATIONS.list */, isReady: transit.roomReady, onEvent });
 magnifier.setEnabled(true);           // offered in this step (free tool or the step's tool); false hides the stations
 magnifier.setMarked('upstream');      // S0-09: the marked station (ring shown, 0.5 Hz)
@@ -114,6 +114,10 @@ getMagnifierStation();                // module level: key or null (sound)
   lens root's `visible`; the art's optional `userData.setReveal(t)` hears the ramp (e.g. the miniature's counts). A press on the lens (12 x 12 degree hit area, only while open) closes it. Stations are
   inert while it is open. Any world fade closes it before its first frame; a calm state hides it (`setReveal(0)`) and
   "continue" shows it open again.
+- `lens` is REQUIRED since QA MJ-1 (D-035): `createMagnifier` throws without an Object3D and builds no stand-in, so
+  `src/core/room-placeholders.js` is not in the student `boot-room` chunk. `magnifierLensSize()` (exported) returns
+  `{ outerM, pictureM, depthM, distM }` for whoever builds a lens; only `src/dev/scene-u01-core.js` builds the stand-in
+  (`createLens(magnifierLensSize())` from room-placeholders.js).
 - ART object contract (`lens` option): local frame rim plane at z = 0 facing +Z (E), barrel along -Z (depth <= 0.12 m);
   optional `userData.setReveal(t)`, `userData.content` (the group the sim fills) and `userData.update(delta)`.
 - `magnifier.setRoomState(budgetId)` with the model state (PERF_BUDGET D.6 ids): in `LENS_NEVER_IN` (`M-stent`,
@@ -460,3 +464,14 @@ clear of the cutaway 0.82 / 0.82, zone M 0.82 / 0.82, X-T 1.16, gauges 1.40 / 1.
 5.22 (yaw +14.38..+20.85, elev -0.98..+7.99); both inside UI-120, |yaw| >= 11.75, locator inside (half-length 4, was
 2 / 1: more of the LAD faces E).
 
+
+## MJ-1 bytes: no stand-in lens on the student path (QA recheck 2026-12-06, D-035)
+
+- `src/core/magnifier.js`: the `room-placeholders.js` import and the `lens || createLensPlaceholder(...)` fallback are
+  gone; `lens` is required (throws without an Object3D); new export `magnifierLensSize()`. `src/dev/scene-u01-core.js`
+  builds the stand-in itself. No other `src/core` module imports `room-placeholders.js` (grep: only the dev scene).
+- `npm run build:prod` (fresh worktree of 61b58a2, then + this set): `boot-room.chunk.js` 227,508 -> 220,244 B
+  (-7,264 B minified; gzip -9: 86,132 -> 83,517 B, -2,615); `dev-scene-scene-u01-core-js` 51,632 -> 51,754 B. Webpack
+  stats: `room-placeholders.js` no longer in `boot-room`.
+- Verified on the set alone (fresh worktree, own dev server): `bash tools/check.sh` GREEN; `?dev=u01-core only=demo`
+  emulated XR 68 / 68, desktop 66 / 66; `only=lens frames=600` (XR) shows the stand-in open at the throat.
