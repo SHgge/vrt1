@@ -471,8 +471,14 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 		check.room = { cutaway: rep.cutaway, heart: rep.heart, lens: rep.lens, inRoom: rep.inRoom, visible: rep.visible, kit: rep.kit, magnifier: { open: rep.magnifier.open, enabled: rep.magnifier.enabled, marked: rep.magnifier.marked }, hearts: rep.hearts };
 		want(!R.magnifier.isOpen && !visibleByName(R.barrel.group.name || '__none__'), 'the lens is still open');
 		want(!rep.magnifier.enabled, 'magnifier stations still offered');
+		// QA m-8 (T-007 Wave C): a restart starts with nothing selected; «Бодит цус» is off after any restart
+		// and not offered again before S0-09.cap.3 when Scene 0 restarts (SCENES U.15).
+		check.room.trueBlood = rep.trueBlood;
+		want(!(rep.hearts && rep.hearts.selected), `heart still selected: ${rep.hearts && rep.hearts.selected}`);
+		want(!(rep.trueBlood && rep.trueBlood.on), '«Бодит цус» still on');
 		if (which === 'restart0u') {
 			want(rep.heart === 'a', `heart state ${rep.heart} (want a)`);
+			want(!(rep.trueBlood && rep.trueBlood.offered), '«Бодит цус» still offered at S0-01');
 		} else if (which === 'restart2u') {
 			want(rep.inRoom && rep.visible, 'the room is not shown at S2-02');
 			want(rep.cutaway === 'age15', `cutaway ${rep.cutaway} (want age15 at S2-02)`);

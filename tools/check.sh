@@ -57,6 +57,12 @@ lines() { [ -f "$1" ] && wc -l < "$1" | tr -d ' ' || echo 0; }
 [ -f docs/agent/STATE.md ] || echo "WARN docs/agent/STATE.md is missing - rebuild it from git log and the task files"
 n="$(lines docs/agent/STATE.md)"
 [ "$n" -gt 60 ] && echo "WARN docs/agent/STATE.md is $n lines (limit 60) - rewrite it shorter"
+# src/lesson/strings.js generated from SCRIPT.md (T-007 recheck: SCRIPT edited without a regeneration).
+# --check writes nothing; a stale file is a WARN (it may differ only in the SCRIPT hash line).
+if [ -f tools/strings-from-script.mjs ]; then
+	sout="$(NODE_NO_WARNINGS=1 node tools/strings-from-script.mjs --check 2>&1)"
+	printf '%s\n' "$sout" | grep -q '^FAIL' && echo "WARN src/lesson/strings.js is stale against docs/content/SCRIPT.md - the lesson owner runs: node tools/strings-from-script.mjs"
+fi
 n="$(lines CLAUDE.md)"
 [ "$n" -gt 150 ] && echo "WARN CLAUDE.md is $n lines (limit 150)"
 [ "$(git symbolic-ref --short -q HEAD 2>/dev/null)" = "main" ] && echo "WARN current branch is main - switch to dev before committing"

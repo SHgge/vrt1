@@ -965,6 +965,13 @@ export function startAuditRun(globals, frameHooks) {
 		const mixed = [];
 		let restMeshes = 0;
 		const cockpitRoot = scene.getObjectByName('Cockpit_Root');
+		// Update 01: the room's own text (UI_RoomLegend_*, the gauge digits)
+		// is a fogged WORLD object by UI_RULES J.14 (2) / UI-122: it takes the
+		// world fade and the calm glass with the room. Anything under the room
+		// root is classified as world, and its UI_* meshes are asserted the
+		// other way round (fogged, never fog-off).
+		const roomRoot = lesson.u01room ? lesson.u01room.root : null;
+		const roomUi = { n: 0, unfogged: [] };
 		scene.traverse((o) => {
 			if (!o.isMesh) return;
 			// The veil is the full fade itself; Cockpit_Heart is Scene 0's
@@ -973,6 +980,14 @@ export function startAuditRun(globals, frameHooks) {
 			let heart = false;
 			for (let x = o; x; x = x.parent) if (/^Cockpit_Heart$/.test(x.name)) heart = true;
 			if (heart) return;
+			if (roomRoot && isUnder(o, roomRoot) && !(cockpitRoot && isUnder(o, cockpitRoot))) {
+				if (/^UI_/.test(o.name)) {
+					roomUi.n++;
+					const ms = Array.isArray(o.material) ? o.material : [o.material];
+					if (!ms.some((m) => m && getFogAmount(m) > 0)) roomUi.unfogged.push(o.name);
+				}
+				return;
+			}
 			const rest = /^(Cockpit_|UI_)/.test(o.name) || (cockpitRoot && isUnder(o, cockpitRoot)) || (player && isUnder(o, player));
 			if (!rest) return;
 			restMeshes++;
@@ -984,10 +999,12 @@ export function startAuditRun(globals, frameHooks) {
 		});
 		list.push({
 			id: 'rest-frame-not-mixed',
-			pass: mixed.length === 0,
-			detail: mixed.length
-				? `${mixed.length} of ${restMeshes} cockpit / UI / controller meshes have a fog amount above 0, so the world fade and the calm glass mix them away: ${[...new Set(mixed)].slice(0, 25).join(', ')}`
-				: `${restMeshes} cockpit / UI / controller meshes, none fogged`,
+			pass: mixed.length === 0 && roomUi.unfogged.length === 0,
+			detail:
+				(mixed.length
+					? `${mixed.length} of ${restMeshes} cockpit / UI / controller meshes have a fog amount above 0, so the world fade and the calm glass mix them away: ${[...new Set(mixed)].slice(0, 25).join(', ')}`
+					: `${restMeshes} cockpit / UI / controller meshes, none fogged`) +
+				(roomRoot ? `; room text under the room root (world, UI_RULES J.14 (2)): ${roomUi.n} UI_* meshes` + (roomUi.unfogged.length ? `, NOT fogged: ${roomUi.unfogged.join(', ')}` : ', all fogged') : ''),
 		});
 		// sim audits on the lesson's own population
 		try {

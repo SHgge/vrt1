@@ -33,7 +33,12 @@
  * cones of src/scenes/world2.js / world3.js; budgets per scene from the
  * preview's scenes; `report().todo` lists hooks still stubbed), divert=1
  * (in S3-03: "Calm view" on the bar, then the calm panel's "as a diagram":
- * the engine's divert to S3-91). Run with
+ * the engine's divert to S3-91), tb=0 (Update 01: do NOT press the
+ * «Бодит цус» stand; default: S0-09 presses it "on" while S0-09.cap.3
+ * names it, reads S0-09.fbr.1, then presses it "off" once on S0-09.cap.2 -
+ * the toggle both ways through the student's input path, SCENES U.15;
+ * tb=on: only the "on" press the page asks for (the instructed student
+ * path, for timing); tb=0: the design's "next" path). Run with
  *   bash tools/shot.sh --timeout 600000 dev=play
  * (NOT with xr=1: the driver enters the session itself, before
  * [SHOT_READY]).
@@ -47,6 +52,7 @@ import * as THREE from 'three';
 import { WORLD_MIX_UNIFORMS, isWorldFadeRunning, veilAmount } from '../core/fade.js';
 import { getSessionState, requestCalm } from '../core/session-state.js';
 import { getPlacement } from '../core/placement.js';
+import { lines } from '../lesson/strings.js';
 
 const XR_ENTER_MS = 10000;
 const HOVER_FRAMES = 45;
@@ -133,6 +139,10 @@ const WORLD_U01 = {
 	'S0-07': { targets: ['UI_Heart_Stairs', 'UI_Heart_Supply'] },
 };
 const SCAN_ID = { world2: 'scan2', world3: 'scan3' };
+/** The «Бодит цус» stand (src/core/true-blood-stand.js) and the pages of S0-09 that the driver presses it on. */
+const TRUE_BLOOD_ID = 'Model_TrueBlood';
+const S009_CAP3 = lines('S0-09.cap.3')[0];
+const S009_CAP2 = lines('S0-09.cap.2')[0];
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
@@ -401,6 +411,7 @@ export function startDevScene(globals, frameHooks, options) {
 		wallS: 0,
 		diag: [],
 		census: {},
+		reAimed: [],
 	};
 	const t0 = performance.now();
 	const fail = (msg) => {
@@ -409,6 +420,11 @@ export function startDevScene(globals, frameHooks, options) {
 
 	// ── Aim and press ───────────────────────────────────────────────────
 	const local = new THREE.Vector3();
+	const alt1 = new THREE.Vector3();
+	const alt2 = new THREE.Vector3();
+	const LIFT = new THREE.Vector3(0, 0.3, 0);
+	const SIDE_R = new THREE.Vector3(0.25, 0.15, 0);
+	const SIDE_L = new THREE.Vector3(-0.25, 0.15, 0);
 	const from = new THREE.Vector3(hand === 'left' ? -0.2 : 0.2, 1.0, -0.3);
 	// Scanning from the same arm at 1.0 m: the ray to a cell straight ahead
 	// crosses the caption, which no longer stops a scan (src/core UI-63).
@@ -447,16 +463,34 @@ export function startDevScene(globals, frameHooks, options) {
 		const d = device();
 		if (!d) return { ok: false, why: 'no emulated controller' };
 		let on = false;
-		for (let i = 0; i < HOVER_FRAMES; i++) {
-			const p = getPoint();
-			if (!p) return { ok: false, why: `${label}: no point` };
-			aimAt(p, origin);
-			await frames(1);
-			if (hovered()) {
-				on = true;
+		// A student whose ray to a far target crosses the control bar (it sits lower
+		// in the view at a standing eye height, e.g. eye=1.35: "S2-01 wall-zone never
+		// hovered" with the ray on "Skip step") lifts or moves the hand: the same aim
+		// from a raised, then a side-shifted controller (T-007 recheck). The first
+		// origin is the old one, so a run that hovered before is unchanged.
+		const origins = [origin, alt1.copy(origin).add(LIFT), alt2.copy(origin).add(hand === 'left' ? SIDE_L : SIDE_R)];
+		let usedOrigin = origin;
+		for (const o of origins) {
+			for (let i = 0; i < HOVER_FRAMES; i++) {
+				const p = getPoint();
+				if (!p) return { ok: false, why: `${label}: no point` };
+				aimAt(p, o);
+				await frames(1);
+				if (hovered()) {
+					on = true;
+					break;
+				}
+			}
+			if (on) {
+				usedOrigin = o;
+				if (o !== origin) result.reAimed.push({ label, origin: o.toArray().map(round1) });
 				break;
 			}
+			// Only a ray stopped by the UI shell (bar, panel) is worth a second aim.
+			const pp = pointer();
+			if (!pp || !(pp.hover || pp.hoverPanel)) break;
 		}
+		origin = usedOrigin;
 		if (!on) {
 			const p = pointer();
 			const c = world1.candidate;
@@ -720,6 +754,20 @@ export function startDevScene(globals, frameHooks, options) {
 		// S5-04: "finish" on the log page (the further pages are optional;
 		// `s5more=1` reads them all).
 		if (step === 'S5-04' && ids.includes('finish') && !q.s5more) return pressButton(shown.kind, 'finish');
+		// Update 01, S0-09 (SCENES U.15): «Бодит цус» "on" while S0-09.cap.3 names it (the page
+		// completes by that press and shows S0-09.fbr.1), then "off" once on S0-09.cap.2.
+		if (lesson.u01room && step === 'S0-09' && q.tb !== '0' && shown && shown.content.lines && usableNow(TRUE_BLOOD_ID)) {
+			const line = shown.content.lines[0];
+			const on = lesson.u01room.parts.cutaway.trueBlood;
+			if (line === S009_CAP3 && !driver.tbOn && !on) {
+				driver.tbOn = true;
+				return pressTarget(TRUE_BLOOD_ID);
+			}
+			if (line === S009_CAP2 && driver.tbOn && !driver.tbOff && on && q.tb !== 'on') {
+				driver.tbOff = true;
+				return pressTarget(TRUE_BLOOD_ID);
+			}
+		}
 		for (const k of ['next', 'save', 'fit-go-on']) if (ids.includes(k) && k !== dimmed) return pressButton(shown.kind, k);
 		if (dimmed) return null;
 		if (step === 'S0-01' && shown && shown.content.testLine) {
@@ -976,6 +1024,7 @@ export function startDevScene(globals, frameHooks, options) {
 		}
 		for (const k of Object.keys(scenes)) scenes[k].budget = budget[k];
 		result.scenes = scenes;
+		if (lesson.u01room) result.trueBlood = { pressedOn: !!driver.tbOn, pressedOff: !!driver.tbOff, mode: q.tb || 'both' };
 		for (const st of result.stuck) fail(`${st.step}: the driver could not complete it (${st.why}); skipped`);
 		result.ended = lesson.ended;
 		result.engine = engine.state();
