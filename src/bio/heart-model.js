@@ -70,6 +70,16 @@ export const HEART = Object.freeze({
 	grooveBack: -170,
 	/** mid-ventricle cut of the cross-cut form (K.3.7) */
 	cutS: 0.45,
+	/** bio E3-12: the cross-cut form is a clean ventricular slab - one
+	 *  smooth plane under the atrioventricular groove (s 0.99) and under the
+	 *  lowest atrial tissue (the left auricle's tip, s 0.81 in the E-003
+	 *  GLB) takes away the atria, auricles, groove and vessel roots, so no
+	 *  notched or half-discarded tissue shows behind the cut face; the slab
+	 *  is s 0.45-0.8 (about 2.9 cm true) */
+	cutTopS: 0.8,
+	/** the coronary vessels stop this far (m, model) under that plane, so
+	 *  the slab's edge is muscle and fat only, never a cut-open tube */
+	cutTopVessel: 0.012,
 	/** the narrowest point of the grandfather's plaque: on the LAD just
 	 *  after the first diagonal (F-184, S4-01) */
 	plaqueAt: Object.freeze({ theta: 30.5, s: 0.745 }),
@@ -806,8 +816,10 @@ void main() {
 	if ( ( band == 4 || band == 5 ) && vRegion.r > 0.001 && h31( floor( vRest * 900.0 ) + 17.0 ) < vRegion.r ) discard;
 	// the cross-cut form: the part below the cut is not drawn
 	// the cut form shows no great vessels (bands 4, 5): their continuations
-	// would spread past the cutaway's ends and into zone M (xr, D-034)
-	if ( uCut.x > 0.5 && ( ( band != 6 && vRest.y < uCut.y ) || band == 4 || band == 5 ) ) discard;
+	// would spread past the cutaway's ends and into zone M (xr, D-034); and
+	// (bio E3-12) nothing above one smooth plane under the AV groove: a
+	// clean ventricular slab, never frayed atria or auricle edges
+	if ( uCut.x > 0.5 && ( ( band != 6 && ( vRest.y < uCut.y || vRest.y > ${f5(HEART.cutTopS * HEART.ventricleLength)} - ( band == 3 ? ${f5(HEART.cutTopVessel)} : 0.0 ) ) ) || band == 4 || band == 5 ) ) discard;
 	// maps sampled in uniform control flow (mip selection needs derivatives)
 	vec4 tA = texture2D( uMapA, vUv );
 	vec4 tN = texture2D( uMapN, vUv );
@@ -881,6 +893,10 @@ void main() {
 	float wet = band == 5 ? 0.0 : band == 4 ? mix( 0.32, 0.7, 1.0 - smoothstep( ${f5(HEART.ventricleLength + 0.035)}, ${f5(HEART.ventricleLength + 0.07)}, vRest.y ) ) : band == 3 ? 0.85 : mix( mix( 0.82, 1.0, fatty ), 0.72, vRegion.a );
 	// E-003 (R12 Q2.6, bio E-002 H7 e): with the maps the adventitia above the
 	// pericardial reflection is satin-matte (no plastic sheen), below it wet
+	// bio E-003 n-1: the caval and pulmonary veins stay matte (H7) wherever
+	// they lie: told from the arteries' adventitia by the baked albedo
+	// (venous mauve-pink G/R about 0.63 in linear light, adventitia 0.84)
+	if ( mapped && band == 4 ) wet *= smoothstep( 0.7, 0.78, mapAlb.g / max( mapAlb.r, 0.001 ) );
 	if ( mapped ) gloss = band == 4 ? 0.3 + 0.7 * smoothstep( 0.35, 0.7, wet ) : smoothstep( 0.0, 0.3, wet );
 	if ( mapped && band == 4 ) wet *= smoothstep( 0.3, 0.7, wet );
 	albedo *= occ;

@@ -23,6 +23,7 @@ Run it from the repository root. Blender 5.3 (any 4.x / 5.x with numpy should wo
 | `--sil` | `1` | E-003 silhouette (bio E-002 H5, H6): flat diaphragmatic face, acute-margin ridge (60-90 degrees), blunter apex, broad triangular right auricle, hooked left auricle, the continuous right-ventricle fat layer; `0` = the E-002 egg, auricles and fat tubes |
 | `--pose` | `stand` | `stand`: great vessels as capped stubs authored for the 42-degree stand; `upright`: the owner's presentation (stand tilt plus 22 degrees apex-forward pitch about the aortic root), vessels continued upward and back |
 | `--vend` | `cap` | upright only: `cap` = each continued vessel ends in a clean cut end (wall ring + matte cap, D-034 follow-up, bio E-003 E3-1); `fade` = the first E-003 bake (longer, dithered fade-out; rejected by bio) |
+| `--lmfix` | `1` | bio E3-13: no projection jump of the left main's division and the first LAD / circumflex / great cardiac vein points onto the top of the pulmonary trunk (see heart_bake.py below); `0` = the bakes before 2026-12-06 |
 | `--apex` | `0.54` | apex profile exponent with `--sil 1` (lower = rounder LV tip; bio E-003 E3-9); `0.62` = the first E-003 bake |
 | `--voxel` | `0.0025` | grid step of the distance field (m, at 3x); smaller = finer before decimation, slower |
 | `--budget` | `19400` | triangles of `Heart_Geometry` (cap 20,000, ART_BIBLE K.3.8); the body is decimated to fit after the coronary tree and the caps |
@@ -76,7 +77,17 @@ above the surface (inside the 6 mm bake cage: the CS foil, E3-5, was rays starti
 coronary sinus end sinks into the right atrium's wall; the auricles' base `#701923` with less film and their crevice
 floor raised by a third mask channel (E3-6). Shipped: `--out src/assets/models/heart-e003 --pose upright` (defaults).
 The dev-only stand files `heart-e003s*` were built by the scripts of 7720c32 and are not rebuilt (`--vfix 0 --apex 0.62
---pose stand` is meant to reproduce them; not verified bit for bit).
+--lmfix 0 --pose stand` is meant to reproduce them; not verified bit for bit).
+
+Bio E-003 re-check E3-13 (`--lmfix 1`, default in both scripts; `--lmfix 0` = the bake of 2026-12-05 ~23:05): under the
+E-003 left auricle and the pulmonary trunk's funnel the field's surface lies 4-6 cm over the ventricle, and Newton
+projection threw the left main's division and the first points of the LAD, the circumflex and the great cardiac vein
+BACKWARDS onto the top of the trunk, zigzagging between surfaces (the dark jagged mark on the trunk). With the fix, at
+theta 25-95 and s >= 0.8 only, a path point whose projection moved more than 12 mm mostly sideways or backwards
+(cosine to the ventricle's outward normal under 0.3), or more than 45 mm at all, stays where it is (inside the
+tissue; 1-2 visible points between hidden ones too): the left main and its division run hidden behind the trunk and
+under the auricle, the LAD comes out under the auricle's tip at s 0.82 (above the first diagonal), the circumflex at
+theta 69, the great cardiac vein beyond theta 78. Every other vessel path is unchanged (checked point by point).
 
 Imports `heart.py` as a module (its own arguments are read only when it is the script Blender runs) and builds:
 

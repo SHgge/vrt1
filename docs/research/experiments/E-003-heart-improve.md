@@ -239,6 +239,77 @@ Still open: E3-3 (spots and scar at the seat in the upright pose; xr / lesson-de
 (above); E3-7 visible length 4.4 cm; the ACV and the mount on the headset (DC: a faint vein must not read as a crack; a
 2.3 px post must not shimmer or break up).
 
+## Fixes after the bio re-check (2026-12-06, cell-lookdev-artist)
+
+Inputs: bio re-check `docs/reviews/bio-2026-12-05-E003-heart.md` section "Re-check" (E3-12 major, E3-13 minor, n-1,
+n-3). xr's group turn (src/core/heart-fit.js wraps `setCut`) untouched: the cut form is still set by `heart.setCut`.
+
+- E3-12, the cut pose (S4-10): cause - the cut form discarded only the part below the mid-ventricle cut and the great
+  vessels (bands 4, 5); the atria and the auricles stayed, holed where the vessels left them, and showed as frayed,
+  notched pink-red flaps behind the cut face. Fix (shader only, `Bio_HeartModel`, same program, same draws): the cut
+  form is a clean ventricular SLAB - one smooth second plane, `HEART.cutTopS` 0.8 of the ventricle length (y 0.200
+  model), under the atrioventricular groove (s 0.99) and under the lowest atrial tissue of the GLB (measured: the
+  lowest vertex with atrial weight > 0.2 is the left auricle's tip at y 0.203, s 0.81); everything above is discarded
+  (atria, auricles, groove fat, vessel roots), and the coronary tubes (band 3) stop 12 mm model (4 mm true,
+  `HEART.cutTopVessel`) under that plane, so the slab's back edge is muscle and fat, never a cut-open tube. The slab
+  is s 0.45-0.80 (8.75 cm model, about 2.9 cm true). Tried and dropped: a plane at s 0.9 (cut through the auricle tip:
+  flaps stayed), a double-sided cut form with back faces shaded as cut surface (no visible gain, speckles where the
+  inner wall meets the slice's edge, extra back-face cost). Applies to the procedural fallback too (same program).
+- E3-13, the dark zigzag on the pulmonary trunk: IDENTIFIED as a bake artefact (geometry), present since the first
+  E-003 bake. Under the E-003 left auricle and the trunk's funnel the field's surface lies 4-6 cm over the ventricle;
+  heart.py projected the left main's division (vent_point(52, 0.995)) and the first points of the LAD, the circumflex
+  and the great cardiac vein onto the field by Newton steps, which threw them BACKWARDS (cosine to the ventricle's
+  outward normal -0.4 .. -0.9) onto the top and back of the trunk at y 0.27-0.30 and zigzagged between surfaces
+  (LAD points 0-8: x 0.036-0.065, z -0.013 .. +0.018, back and forth; then a 7 cm straight jump down). So the left main's
+  division sat on top of the trunk, the dark Z was the LAD / circumflex / vein junction seen against the pale trunk,
+  and the proximal LAD climbed the trunk's left edge as a straight tube. Fix `--lmfix 1` (heart.py, heart_bake.py;
+  default): at theta 25-95, s >= 0.8 only, a path point whose projection moved more than 12 mm mostly sideways or
+  backwards (cosine under 0.3), or more than 45 mm at all, stays where it is, inside the tissue (and 1-2 visible
+  points between hidden ones). Points changed (checked point by point): the division, LAD 0-11 of 64, circumflex 0-5 of
+  40, great cardiac vein 15-27 of 40; every other artery and vein path unchanged. Now the left main and its division
+  run hidden behind the trunk and under the auricle (as in a body: the LM lies between the trunk and the left
+  auricle); the LAD comes out from under the auricle's tip at s 0.82, above the first diagonal (s 0.80) and the plaque
+  (s 0.745); `rc-front-noroom.jpg` / `rc-trunk-crop-3x.jpg`: no tube and no dark line on the trunk. NOTE for bio's E3-7
+  line ("the LM division and the LAD origin are not covered"): the division is now hidden (behind the trunk), the LAD
+  shows from where it leaves the auricle's tip. The locator ring and the spots are unaffected (same plaque point,
+  spots 2). NOT checked: the S0-04 LAD hit strip (heart-fit.js `createLadTarget` grows along `extras.lad` up to 5
+  degrees from the locator over points in front of the heart); the LAD's first 12 points now lie inside the tissue in
+  front of the old ones on the trunk's top, so the strip may now reach a little further up under the auricle (xr / QA:
+  re-read the strip's rect and `inBand` once).
+- n-1, IVC highlight: the shader's wet film for the great-vessel band now fades out on the venous albedo (G/R in linear
+  light: venous mauve-pink 0.63, adventitia 0.84; `smoothstep(0.7, 0.78)`), so the caval and pulmonary veins are matte
+  wherever they lie (the IVC sat below the pericardial-reflection height that made it wet). `rc-back-noroom.jpg`
+  against `fu-close-back.jpg`: no sharp highlight on the IVC; arteries' roots unchanged.
+- n-3: ART_BIBLE lines 2581-2583 carry the review's replacement text (NOTE.note.30 with the lens closed, NOTE.note.35
+  while it is open; D-033 (1), F-185 (k)). K.3.7 gains the clean-base rule.
+
+Numbers (re-bake 2026-12-06, `heart_bake.py --out <scratch>/heart-e003 --pose upright`, defaults):
+
+| Metric | Now | Follow-up of 2026-12-05 |
+|---|---|---|
+| Triangles `Heart_Geometry` / slice | 11,986 / 720 | 11,986 / 720 |
+| Vertices | 8,635 | 8,635 |
+| GLB + maps (limit 376,235 B) | 227,224 + 46,542 + 64,902 = **338,668 B** | 342,158 B |
+| Box (F6), true cm | 10.0 x 12.1 x 7.2 | same |
+| Spots | 2 | 2 |
+| Programs / draws per heart | `Bio_HeartModel` / 1 (+1 cut) | same |
+| Determinism | two bakes: identical SHA-256 (glb `fb6fe559...`, a `1d2c575e...`, n `2d3d4cf2...`) | identical |
+
+Production build (fresh worktree of HEAD 1f6747b + this set): `dist/assets/models` holds the three E-003 files only.
+
+Captures (960 px JPEG, `docs/research/evidence/E-003/`, new names `rc-*`): `rc-cut-R-fov16-before.jpg` /
+`rc-cut-R-fov16.jpg` and `rc-cut-R-rim-crop-2x-before.jpg` / `rc-cut-R-rim-crop-2x.jpg` (the grandfather's heart, cut
+pose, fov 16); `rc-cut-L-fov16-monthsLater.jpg`; `rc-cut-pair.jpg` (both cut, the same frame as `fu-pair-cut-mount`);
+`rc-cut-seat-S4-10.jpg` and `rc-cut-seat-S4-10-crop-4x.jpg` (the lesson's own S4-10 after the cross-cut press, with
+xr's group turn, `dev=play preview=1 u01=1 stop=S4-10 page=2`: a clean slab, the scar band, the post entering below); `rc-cut-procedural-fallback.jpg` (`?dev=u01-bio cut=patient`); `rc-front-noroom.jpg`,
+`rc-trunk-crop-3x-before.jpg` / `rc-trunk-crop-3x.jpg` (E3-13; the before crop is from `fu-front-noroom.jpg`, so the
+framing differs slightly); `rc-back-noroom.jpg` (n-1). All OK, 0 console errors, 0 network messages.
+
+Left as they are (not asked, seen while checking): at fov 16 a few 1-3 px vessel ends at the cut face's rim (the PDA
+and small branches cut by the mid-ventricle cut, as on the first bake's sheet); a faint dotted texture seam on the
+trunk's top at 3x zoom (invisible at fov 16); a small coronary end with a light rim where the circumflex leaves the
+auricle's tip (3x zoom).
+
 ## Device check (owner)
 
 Queue rows to be added by the main session (DC-xxx): `https://<Mac LAN IP>:8081/?dev=u01-heart-e002` (E-002 left,

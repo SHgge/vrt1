@@ -83,7 +83,7 @@ def log(*a):
 
 # --out: since E-003 (D-032) no low-poly GLB of this script is shipped (the
 # E-001 file heart-u01.glb was removed); the format stays for dev checks
-ARGS = {'out': '', 'voxel': 0.0025, 'budget': 19400, 'seed': 7, 'rays': 40, 'preview': '', 'vgf': 0.15, 'sil': 1, 'pose': 'stand', 'vend': 'cap', 'apex': 0.54}
+ARGS = {'out': '', 'voxel': 0.0025, 'budget': 19400, 'seed': 7, 'rays': 40, 'preview': '', 'vgf': 0.15, 'sil': 1, 'pose': 'stand', 'vend': 'cap', 'apex': 0.54, 'lmfix': 1}
 # arguments are read only when this file is the script Blender runs; the E-002
 # bake script (heart_bake.py) imports it as a module with the defaults
 _argv = sys.argv[sys.argv.index('--') + 1:] if ('--' in sys.argv and __name__ == '__main__') else []
@@ -114,6 +114,16 @@ BIG = 1.0
 # follow-up) or 'fade' (the first E-003 bake: dithered fade-out)
 APEX = ARGS['apex']
 VEND = ARGS['vend']
+# bio E-003 E3-13 (--lmfix 1, default): where the E-003 left auricle and the
+# pulmonary trunk's funnel lie 4-6 cm over the ventricle (the left main's
+# division and the first part of the LAD, circumflex and great cardiac vein),
+# Newton projection onto the field jumps BACKWARDS onto the top of the trunk
+# and zigzags between surfaces (the dark jagged mark on the trunk). With the
+# fix a path point whose projection moves against the ventricle's outward
+# normal stays where it is, inside the tissue: the vessel runs hidden under
+# the trunk and the auricle and comes out from under them. 0 = the bakes
+# before (E-003 follow-up of 2026-12-05).
+LMFIX = ARGS['lmfix']
 
 
 def sstep(a, b, x):
@@ -1218,8 +1228,13 @@ def fat_share(P):
 
 def coronary_centreline(pairs, n, r0, r1, start=None, tort=0.0018, wl=0.05, sink_end=True, phase=0.0, sink=True):
     ts = np.linspace(0, 1, n + 1)
-    P = np.array([vent_point(*pair_at(pairs, t), 0.004) for t in ts])
-    P = project(P)
+    TS = [pair_at(pairs, t) for t in ts]
+    P0 = np.array([vent_point(th, s, 0.004) for th, s in TS])
+    P = project(P0)
+    hid = np.zeros(len(P), dtype=bool)
+    if LMFIX:
+        hid = hidden_points(TS, P0, P)
+        P[hid] = P0[hid]
     # gentle tortuosity sideways along the surface
     Nn = normals_at(P)
     tan = np.gradient(P, axis=0)
@@ -1229,7 +1244,9 @@ def coronary_centreline(pairs, n, r0, r1, start=None, tort=0.0018, wl=0.05, sink
     arc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
     off = tort * (np.sin(2 * math.pi * arc / wl + phase) + 0.5 * np.sin(2 * math.pi * arc / (wl * 0.43) + 1.7 * phase))
     off *= sstep(0.0, 0.03, arc)  # no wiggle at the very origin
-    P = project(P + side * off[:, None])
+    Pw = P + side * off[:, None]
+    P = project(Pw)
+    P[hid] = Pw[hid]
     Nn = normals_at(P)
     R = r0 + (r1 - r0) * ts
     fw = fat_share(P)
@@ -1244,6 +1261,29 @@ def coronary_centreline(pairs, n, r0, r1, start=None, tort=0.0018, wl=0.05, sink
         C = np.vstack([np.asarray(start)[None, :], C])
         R = np.concatenate([[R[0]], R])
     return C, R
+
+
+def hidden_points(TS, P0, P):
+    """--lmfix: path points whose projection jumped onto a covering structure
+    (the pulmonary trunk's funnel, the left auricle): moved more than 12 mm
+    mostly sideways or backwards (cosine to the ventricle's outward normal
+    under 0.3), or more than 45 mm at all (the deepest groove fat moves a
+    point 35 mm); only at theta 25-95, s >= 0.8 (the left-anterior base;
+    elsewhere every path is as before). Visible runs of 1-2 points between hidden ones are hidden
+    too, so a vessel goes under once and comes out once."""
+    nrm = np.array([vent_point(th, s, 0.014) for th, s in TS]) - np.array([vent_point(th, s, 0.004) for th, s in TS])
+    nrm /= np.maximum(np.linalg.norm(nrm, axis=1, keepdims=True), 1e-12)
+    mv = P - P0
+    d = np.linalg.norm(mv, axis=1)
+    hid = (((mv * nrm).sum(axis=1) < 0.3 * d) & (d > 0.012)) | (d > 0.045)
+    # only under the trunk and the left auricle: the left-anterior base
+    TH = np.array(TS, dtype=np.float64).reshape(-1, 2)
+    hid &= (TH[:, 0] >= 25.0) & (TH[:, 0] <= 95.0) & (TH[:, 1] >= 0.8)
+    idx = np.where(hid)[0]
+    for a, b in zip(idx[:-1], idx[1:]):
+        if 1 < b - a <= 3:
+            hid[a:b] = True
+    return hid
 
 
 def nearest_on(C, p):
@@ -1292,7 +1332,13 @@ def build_coronaries():
         return C
 
     # left main: from the left aortic sinus, behind the pulmonary trunk, to its division
-    B = project(np.array([vent_point(52, 0.995, 0.004)]))[0]
+    B0 = np.array([vent_point(52, 0.995, 0.004)])
+    B = project(B0)
+    if LMFIX and hidden_points([(52, 0.995)], B0, B)[0]:
+        # --lmfix: the division lies under the trunk's funnel and the left
+        # auricle (hidden), not on the top of the trunk
+        B = B0
+    B = B[0]
     Bn = normals_at(B[None, :])[0]
     Bc = B + Bn * 0.0062 * 0.3
     lm = np.array([V3(0.008, L + 0.026, 0.024), V3(0.03, L + 0.024, 0.03), V3(0.047, L + 0.016, 0.036), Bc])

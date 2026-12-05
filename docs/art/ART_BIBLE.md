@@ -2578,8 +2578,9 @@ layer, under the lining, with the wall first bulging OUTWARD `[F-085]`.
   a platelet about 3.5 x 1 px (a pale fleck, told apart by size and paleness, not by shape); a white cell about 10-12 px,
   pale and ruffled. The shapes in detail stay the lens's job (K.4) and the inside scenes'.
 - Accepted side effect (F-185 (a)): a red cell is about a ninth of the 12 cm lumen, near the proportion the bio U01
-  review (row 7) called misleading on unlabelled slides. It is acceptable here ONLY because NOTE.note.30 / NOTE.note.35
-  stand whenever the cutaway is the active exhibit with cells drawn; never show model cells without them.
+  review (row 7) called misleading on unlabelled slides. It is acceptable here ONLY because NOTE.note.30 stands in every
+  frame in which the model's cells are drawn and the lens is closed, NOTE.note.35 while the lens is open (D-033 (1),
+  F-185 (k)); never show model cells without them.
 - Look at this size: red cells on the 12-triangle low disc (render 4) whose normals carry the dimple shading of D.1,
   Blood Scarlet lit with the shared per-instance colour and size variance; no sharp specular (a small disc with a
   highlight twinkles as the head moves); platelets as pale lenses with flat shading; at most ONE white cell in view at a
@@ -2957,6 +2958,11 @@ STIPPLE. Each state is carried by PATTERN and LIGHTNESS, never by hue alone:
   story's scar is after early treatment; SCRIPT «арай нимгэн»; round 2's "about half" withdrawn); no hole, no bulge.
   "Months later" on the strip. Never segments 1, 2, the back wall or the right ventricle.
 - Geometry: a slice mesh of about 2 k triangles on the same program (cut-face band code), no clipping plane (render 5).
+- The base ends cleanly (bio E-003 E3-12): the cut form is a ventricular slab between the mid-ventricle cut and ONE
+  smooth second plane under the atrioventricular groove and under the lowest atrial tissue (`HEART.cutTopS` 0.8 of the
+  ventricle length; the E-003 left auricle's tip reaches 0.81), the same uniform-gated discard; atria, auricles, groove
+  fat and every great vessel go; the coronary tubes stop 4 mm true under that plane, so the slab's back edge is muscle and
+  fat only. Never a frayed, notched or half-discarded atrial or auricle edge behind the cut face ("the heart tore", F-192).
 
 #### K.3.8 Cost (render 5; per eye)
 

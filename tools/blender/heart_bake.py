@@ -68,7 +68,7 @@ def log(*a):
 
 ARGS = {'out': 'src/assets/models/heart-e003', 'sil': 1, 'pose': 'upright', 'fatpal': 'ra1', 'islands': 1, 'budget': 12000, 'size': 512, 'bake': 2048, 'alt': '', 'level': 2, 'hivoxel': 0.002,
         'fmt': 'WEBP', 'quality': 80, 'veins': 1, 'rays': 48, 'radial': 0.75, 'aosamples': 96,
-        'vend': 'cap', 'apex': 0.54, 'vfix': 1}
+        'vend': 'cap', 'apex': 0.54, 'vfix': 1, 'lmfix': 1}
 _argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 for _i in range(0, len(_argv) - 1, 2):
     _k = _argv[_i].lstrip('-')
@@ -86,6 +86,8 @@ H.RADIAL_SCALE = ARGS['radial']
 # first E-003 bake) and the rounder apex (`--apex 0.62` = the first E-003 bake)
 H.VEND = ARGS['vend']
 H.APEX = ARGS['apex']
+# bio E-003 E3-13: no projection jump onto the trunk's top (heart.py LMFIX)
+H.LMFIX = ARGS['lmfix']
 # E-003: the silhouette switch (bio E-002 H5, H6; 0 = the E-002 egg and auricles)
 H.anatomy(ARGS['sil'], ARGS['pose'])
 np.seterr(all='ignore')
