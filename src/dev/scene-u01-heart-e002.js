@@ -18,16 +18,18 @@
  *             (columns: procedural, E-002, E-003; `cols=` a comma list of
  *             set keys instead, e.g. cols=e003s,e003 for stand vs upright)
  *   turn=, heart=, overlay=, spots=1, locator=1, cut=1, phase=, beat=1,
- *   dissolve=, paint= (0..1 Coronary Paint on the E-002 arteries), cutaway=0
+ *   dissolve=, paint= (0..1 Coronary Paint on the E-002 arteries), cutaway=0,
+ *   room=0 (room hidden: nothing in front of the heart), hd=<m> (hearts moved
+ *   along their line from the eye; the mounts follow by room.setHeartMounts)
  * `report()`: per-heart triangles, vertices, maps, programs, draws.
  */
 import * as THREE from 'three';
 
 import { HEART_E002_URL, HEART_E003S_URL, HEART_E003_URL, createHeartModelsGLB } from '../bio/heart-glb.js';
 import { HEART_LAYOUT, HEART_PHASE, HEART_STATES, createHeartMaterial, createHeartModels, heartBeatAmounts } from '../bio/heart-model.js';
+import { HEART_MOUNT, createModelRoom } from '../bio/room.js';
 import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { createCutawayModel } from '../bio/cutaway.js';
-import { createModelRoom } from '../bio/room.js';
 
 const DEG = Math.PI / 180;
 const E = new THREE.Vector3(0, 1.2, 0);
@@ -129,6 +131,42 @@ function buildSheet(which, srcs) {
 	return g;
 }
 
+/**
+ * D-034 mount check: for each shown heart, where its mount post (room.js
+ * HEART_MOUNT) enters the heart (first hit going up the post), whether the
+ * post top lies inside the mesh (odd hit count above it) and how far the
+ * heart's lowest point is above the table.
+ */
+function mountCheck(hs, at) {
+	const ray = new THREE.Raycaster();
+	const up = new THREE.Vector3(0, 1, 0);
+	const box = new THREE.Box3();
+	return at.map((m, i) => {
+		const h = hs[i];
+		if (!h) return null;
+		h.group.updateMatrixWorld(true);
+		const mesh = h.mesh;
+		const side = mesh.material.side;
+		mesh.material.side = THREE.DoubleSide;
+		ray.set(new THREE.Vector3(m.x, m.footY + HEART_MOUNT.footH + 0.001, m.z), up);
+		const hits = ray.intersectObject(mesh, false);
+		ray.set(new THREE.Vector3(m.x, m.top, m.z), up);
+		const above = ray.intersectObject(mesh, false).length;
+		mesh.material.side = side;
+		box.setFromObject(mesh);
+		return {
+			side: m.side,
+			post: [+m.x.toFixed(3), +m.z.toFixed(3)],
+			top: +m.top.toFixed(3),
+			entryY: hits.length ? +hits[0].point.y.toFixed(3) : null,
+			embeddedM: hits.length ? +(m.top - hits[0].point.y).toFixed(3) : null,
+			topInside: above % 2 === 1,
+			heartMinY: +box.min.y.toFixed(3),
+			visibleM: hits.length ? +(hits[0].point.y - m.footY).toFixed(3) : null,
+		};
+	});
+}
+
 export function startDevScene(globals, frameHooks, options) {
 	const started = performance.now();
 	const { scene, camera, renderer, controls } = globals;
@@ -152,6 +190,8 @@ export function startDevScene(globals, frameHooks, options) {
 	scene.add(root);
 	const room = createModelRoom();
 	root.add(room.group);
+	// room=0: the room hidden (a front close-up with nothing in the way, bio E3-6)
+	if (query.room === '0') room.group.visible = false;
 	if (query.cutaway !== '0' && look !== 'sheet') {
 		const cutaway = createCutawayModel();
 		cutaway.setState('today');
@@ -163,6 +203,7 @@ export function startDevScene(globals, frameHooks, options) {
 	const leftKey = query.left || 'e002';
 	const rightKey = query.right || 'e003';
 	let pick = null;
+	let mountAt = null;
 
 	const phase = Number(query.phase);
 	HEART_PHASE.value.set(Number.isFinite(phase) ? phase : 0, 0);
@@ -192,6 +233,19 @@ export function startDevScene(globals, frameHooks, options) {
 			pick = { left: L, right: R };
 			const state = applyState(L, query);
 			applyState(R, query);
+			// hd=<m>: both shown hearts moved that far along their line from the
+			// eye, then room.setHeartMounts() follows them (D-034 mount API test)
+			const hd = Number(query.hd);
+			if (Number.isFinite(hd) && hd !== 0) {
+				for (const h of [L, R]) {
+					const p = h.group.position;
+					const dir = new THREE.Vector3(p.x - E.x, 0, p.z - E.z).normalize();
+					p.addScaledVector(dir, hd);
+				}
+			}
+			// the mounts follow this scene's hearts (HEART_LAYOUT yaws +-16.5;
+			// the lesson's are xr's fitted group yaws)
+			mountAt = room.setHeartMounts([L.group.position, R.group.position]);
 			const turn = Number(query.turn);
 			if (Number.isFinite(turn) && turn !== 0) for (const h of [L, R]) h.pose.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), turn * DEG);
 			if (query.heart && !HEART_STATES[query.heart]) notes.push(`unknown heart state "${query.heart}"`);
@@ -261,6 +315,7 @@ export function startDevScene(globals, frameHooks, options) {
 				all: countVisible(root),
 				lastFrame: { calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures },
 				programs: { total: programs.length, heart: programs.filter((n) => n === 'Bio_HeartModel').length, list: programs },
+				mounts: pick && mountAt ? mountCheck([pick.left, pick.right], mountAt) : null,
 				buildMs: Math.round(performance.now() - started),
 				notes,
 			};

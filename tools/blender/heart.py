@@ -83,7 +83,7 @@ def log(*a):
 
 # --out: since E-003 (D-032) no low-poly GLB of this script is shipped (the
 # E-001 file heart-u01.glb was removed); the format stays for dev checks
-ARGS = {'out': '', 'voxel': 0.0025, 'budget': 19400, 'seed': 7, 'rays': 40, 'preview': '', 'vgf': 0.15, 'sil': 1, 'pose': 'stand'}
+ARGS = {'out': '', 'voxel': 0.0025, 'budget': 19400, 'seed': 7, 'rays': 40, 'preview': '', 'vgf': 0.15, 'sil': 1, 'pose': 'stand', 'vend': 'cap', 'apex': 0.54}
 # arguments are read only when this file is the script Blender runs; the E-002
 # bake script (heart_bake.py) imports it as a module with the defaults
 _argv = sys.argv[sys.argv.index('--') + 1:] if ('--' in sys.argv and __name__ == '__main__') else []
@@ -109,6 +109,11 @@ CUT_S = 0.45
 PLAQUE = (30.5, 0.745)
 SOFT = 0.07
 BIG = 1.0
+# apex profile exponent (E-003: 0.62; follow-up D-034: 0.54); end of the
+# continued great vessels in the upright pose: 'cap' (clean cut ends, D-034
+# follow-up) or 'fade' (the first E-003 bake: dithered fade-out)
+APEX = ARGS['apex']
+VEND = ARGS['vend']
 
 
 def sstep(a, b, x):
@@ -129,7 +134,9 @@ def profile(s):
     sc = 0.6
     q = s / sc
     # E-003 (bio H5 c): a blunter apex formed by the left ventricle
-    p1 = np.power(np.maximum(0.0, 1.0 - np.power(np.clip(1.0 - q, 0.0, None), 1.8)), 0.62 if SIL else 0.82)
+    # E-003 follow-up (D-034, open item 4): exponent 0.54 (was 0.62), a
+    # rounder left-ventricular tip; `--apex 0.62` gives the first E-003 bake
+    p1 = np.power(np.maximum(0.0, 1.0 - np.power(np.clip(1.0 - q, 0.0, None), 1.8)), APEX if SIL else 0.82)
     v = (s - sc) / (1.0 - sc)
     p2 = 1.0 - 0.16 * v * v
     v3 = np.minimum(1.0, (s - 1.0) / 0.14)
@@ -625,33 +632,47 @@ def arch_at(xd):
 def vessels(pose):
     """The great vessels for the stand (E-002 layout, capped stubs) or the
     upright presentation (E-003: the same roots, onward paths upright in the
-    room, longer, each fading out over its last few cm: `fade` = the tube
-    parameter where the fade starts; faded vessels get no cap)."""
+    room). VEND 'cap' (D-034 follow-up, shipped): the onward paths a little
+    shorter than the first E-003 bake, each ending in a clean cut end with the
+    wall ring and matte cap of an anatomical model (no fade, no dither);
+    VEND 'fade' (the first E-003 bake): longer, fading out over the last part
+    (`fade` = the tube parameter where the fade starts; faded vessels get no
+    cap)."""
     global POSE, PITCH, UP, AORTA, SINUS, BRANCHES, PT, LPA, RPA, SVC, IVC, PVS, CAPPED, FADED
     POSE = pose
     up = pose == 'upright'
+    fd = up and VEND == 'fade'
     PITCH = math.radians(22.0) if up else 0.0
     UP = D(0, 1, 0) - D(0, 0, 0)
-    ext = (lambda *p: [D(*q) for q in p]) if up else (lambda *p: [])
+
+    def ext(fade_pts, cap_pts):
+        if not up:
+            return []
+        return [D(*q) for q in (fade_pts if fd else cap_pts)]
+
+    def fade(v):
+        return v if fd else None
     # bio E-002 H7 (a), F-179: ascending aorta radius 0.047 at 3x (about 31 mm
     # across true), the arch 0.041, the descending part 0.036, so the trunk
-    # (0.037) is about 0.8 of the aorta
-    k = 10.0 / 12.0 if up else 1.0
+    # (0.037) is about 0.8 of the aorta. Cut ends: the descending aorta ends
+    # level with the left atrium's lower edge (it no longer runs down across
+    # the back of the left ventricle, E-003 open item 2)
+    k = (10.0 / 12.0 if fd else 10.0 / 11.0) if up else 1.0
     AORTA = make_tube('aorta', [V3(-0.012, L - 0.02, 0.014), D(-0.172, 0.215, 0.02), D(-0.182, 0.27, 0.014), D(-0.18, 0.318, -0.01), D(-0.158, 0.352, -0.05),
                                 D(-0.118, 0.364, -0.095), D(-0.086, 0.348, -0.135), D(-0.076, 0.31, -0.165), D(-0.079, 0.268, -0.174), D(-0.08, 0.24, -0.176)]
-                      + ext((-0.08, 0.17, -0.174), (-0.08, 0.1, -0.17)),
-                      0.041, 0.034, n=56 if up else 44, rim=0.004,
+                      + ext([(-0.08, 0.17, -0.174), (-0.08, 0.1, -0.17)], [(-0.08, 0.2, -0.175)]),
+                      0.041, 0.034, n=(56 if fd else 50) if up else 44, rim=0.004,
                       radius_fn=lambda t: np.where(t < 0.3 * k, 0.047, np.where(t < 0.55 * k, 0.047 - 0.006 * (t - 0.3 * k) / (0.25 * k), 0.041 - 0.005 * np.clip((t - 0.55 * k) / (0.3 * k), 0, 1))),
-                      fade=0.86 if up else None)
+                      fade=fade(0.86))
     SINUS = [make_ellipsoid('sinus%d' % i, (-0.012 + 0.03 * math.sin(a), L + 0.028, 0.014 + 0.03 * math.cos(a)), (0.024, 0.026, 0.024), (0, 0, 0), None, 0.01)
              for i, a in enumerate([math.radians(20), math.radians(140), math.radians(260)])]
     BRANCHES = []
     # brachiocephalic (largest, the patient's right), left common carotid, left subclavian
     for i, (xd, r, h, lean) in enumerate([(-0.16, 0.0165, 0.056, -0.006), (-0.126, 0.012, 0.054, 0.0), (-0.097, 0.013, 0.05, 0.008)]):
         a = arch_at(xd)
-        h2 = h * 2.2 if up else h
+        h2 = h * (2.2 if fd else 1.6) if up else h
         BRANCHES.append(make_tube('branch%d' % i, [a - UP * 0.012, a + UP * (h2 * 0.5) + (D(lean * 0.4, 0, 0.002) - D(0, 0, 0)), a + UP * h2 + (D(lean * (2.0 if up else 1.0), 0, 0.003) - D(0, 0, 0))],
-                                  r, r * 0.9, n=10 if up else 6, rim=0.003, fade=0.62 if up else None))
+                                  r, r * 0.9, n=10 if up else 6, rim=0.003, fade=fade(0.62)))
     # the trunk divides well below the top of the arch (about 2-3 cm true);
     # bio E-002 H7 (b): it rises up and BACK from its root (no forward bulge);
     # (c) the right pulmonary artery passes fully behind the SVC
@@ -659,20 +680,20 @@ def vessels(pose):
     # division; only the branches beyond it follow the room frame
     PT = make_tube('PT', [V3(0.032, L - 0.06, 0.066), D0(-0.11, 0.2, 0.072), D0(-0.112, 0.236, 0.064), D0(-0.104, 0.262, 0.044), D0(-0.097, 0.277, 0.018)],
                    0.037, 0.036, n=20, cut_end=False)
-    LPA = make_tube('LPA', [D0(-0.097, 0.277, 0.018), D(-0.066, 0.284, -0.015), D(-0.038, 0.279, -0.045)] + ext((0.0, 0.27, -0.07), (0.04, 0.26, -0.088)),
-                    0.027, 0.024 if not up else 0.021, n=14 if up else 8, rim=0.003, fade=0.6 if up else None)
-    RPA = make_tube('RPA', [D0(-0.1, 0.276, 0.0), D(-0.15, 0.274, -0.056), D(-0.2, 0.272, -0.094), D(-0.252, 0.27, -0.104), D(-0.312, 0.268, -0.1)] + ext((-0.37, 0.264, -0.094)),
-                    0.026, 0.023, n=16 if up else 14, rim=0.003, fade=0.78 if up else None)
-    SVC = make_tube('SVC', [D0(-0.262, 0.165, -0.01), D(-0.266, 0.245, -0.014), D(-0.268, 0.325, -0.018)] + ext((-0.27, 0.42, -0.02)),
-                    0.03, 0.029, n=12 if up else 8, rim=0.003, fade=0.62 if up else None)
-    IVC = make_tube('IVC', [D0(-0.24, 0.14, -0.05), D(-0.24, 0.085, -0.075), D(-0.242, 0.035, -0.085)] + ext((-0.244, -0.035, -0.09)),
-                    0.029, 0.028, n=10 if up else 6, rim=0.003, fade=0.55 if up else None)
+    LPA = make_tube('LPA', [D0(-0.097, 0.277, 0.018), D(-0.066, 0.284, -0.015), D(-0.038, 0.279, -0.045)] + ext([(0.0, 0.27, -0.07), (0.04, 0.26, -0.088)], [(0.004, 0.27, -0.072)]),
+                    0.027, 0.024 if not up else (0.021 if fd else 0.023), n=(14 if fd else 11) if up else 8, rim=0.003, fade=fade(0.6))
+    RPA = make_tube('RPA', [D0(-0.1, 0.276, 0.0), D(-0.15, 0.274, -0.056), D(-0.2, 0.272, -0.094), D(-0.252, 0.27, -0.104), D(-0.312, 0.268, -0.1)] + ext([(-0.37, 0.264, -0.094)], [(-0.34, 0.266, -0.097)]),
+                    0.026, 0.023, n=16 if up else 14, rim=0.003, fade=fade(0.78))
+    SVC = make_tube('SVC', [D0(-0.262, 0.165, -0.01), D(-0.266, 0.245, -0.014), D(-0.268, 0.325, -0.018)] + ext([(-0.27, 0.42, -0.02)], [(-0.27, 0.37, -0.02)]),
+                    0.03, 0.029, n=12 if up else 8, rim=0.003, fade=fade(0.62))
+    IVC = make_tube('IVC', [D0(-0.24, 0.14, -0.05), D(-0.24, 0.085, -0.075), D(-0.242, 0.035, -0.085)] + ext([(-0.244, -0.035, -0.09)], [(-0.243, 0.01, -0.087)]),
+                    0.029, 0.028, n=10 if up else 6, rim=0.003, fade=fade(0.55))
     PVS = []
     for i, (x0, y0, z0, x1, y1, z1) in enumerate([(-0.135, 0.235, -0.095, -0.09, 0.24, -0.122), (-0.135, 0.192, -0.095, -0.09, 0.19, -0.122),
                                                   (-0.205, 0.235, -0.095, -0.25, 0.24, -0.128), (-0.205, 0.192, -0.095, -0.25, 0.19, -0.128)]):
-        x2 = x1 + (x1 - x0) * 1.4
-        PVS.append(make_tube('PV%d' % i, [D0(x0, y0, z0), D((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), D(x1, y1, z1)] + ext((x2, y1, z1 - 0.01)),
-                             0.0145, 0.0135 if not up else 0.012, n=8 if up else 4, rim=0.002, fade=0.5 if up else None))
+        x2 = x1 + (x1 - x0) * (1.4 if fd else 0.6)
+        PVS.append(make_tube('PV%d' % i, [D0(x0, y0, z0), D((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), D(x1, y1, z1)] + ext([(x2, y1, z1 - 0.01)], [(x2, y1, z1 - 0.005)]),
+                             0.0145, 0.0135 if not up else (0.012 if fd else 0.013), n=(8 if fd else 6) if up else 4, rim=0.002, fade=fade(0.5)))
     tubes = [AORTA] + BRANCHES + [LPA, RPA, SVC, IVC] + PVS
     CAPPED = [p for p in tubes if p.fade is None]
     FADED = [p for p in tubes if p.fade is not None]

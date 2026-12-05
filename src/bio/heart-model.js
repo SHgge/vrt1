@@ -81,7 +81,9 @@ export const HEART = Object.freeze({
  *  elevation +4, the LAD side to E, turned 15 degrees to show the left
  *  border; apex down and to the student's right. */
 export const HEART_LAYOUT = Object.freeze({
-	distance: 1.8,
+	// D-034: 2.0 for the upright E-003 hearts (xr, src/core/room-layout.js
+	// HEARTS.D; the GLB groups are then fitted by src/core/heart-fit.js)
+	distance: 2.0,
 	yaw: 16.5,
 	elevation: 4,
 	showLeftBorder: 15,
@@ -803,7 +805,9 @@ void main() {
 	// their last few cm (same stable object-space dither as the dissolve)
 	if ( ( band == 4 || band == 5 ) && vRegion.r > 0.001 && h31( floor( vRest * 900.0 ) + 17.0 ) < vRegion.r ) discard;
 	// the cross-cut form: the part below the cut is not drawn
-	if ( uCut.x > 0.5 && band != 6 && vRest.y < uCut.y ) discard;
+	// the cut form shows no great vessels (bands 4, 5): their continuations
+	// would spread past the cutaway's ends and into zone M (xr, D-034)
+	if ( uCut.x > 0.5 && ( ( band != 6 && vRest.y < uCut.y ) || band == 4 || band == 5 ) ) discard;
 	// maps sampled in uniform control flow (mip selection needs derivatives)
 	vec4 tA = texture2D( uMapA, vUv );
 	vec4 tN = texture2D( uMapN, vUv );

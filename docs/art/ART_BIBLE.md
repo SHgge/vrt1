@@ -2296,7 +2296,7 @@ New exaggeration rows (they join the register of B.5; wording and numbers come f
 | X-25 | «Бодит цус»: real blood at the model's scale is an opaque red face, cells invisible | `cut-fluid` | the S1-07 pattern, «Бодит цус» (G-131) | the button's own feedback S0-09.fbr.1 | F-185, F-011 |
 | X-26 | Model blood about 1,000 times slower and steady, while the hearts beat at real speed | `time-scale` | "Time about {K_M} times slower"; the two-clocks statement | strip, both views | F-185, [Simp-40] |
 | X-27 | Cutaway, hearts and lens at other magnifications than the inside | `other-magnification` | each object's magnification as digits: cutaway 40x, hearts 3x, lens computed from its drawn size (about 3,000x, K.4.4; never 20,000x) (R3) | strip value per ACTIVE exhibit (UI-121; {MMAG} = the hearts' 3x at S3-11, bio 1.2) | F-185 (g), F-177, [Simp-41] |
-| X-28 | Coronary arteries painted a clear red; veins left out | `clarity-tint`, `omitted` | "Arteries painted red, as on a teaching model; veins not shown" | caption legend / simplification pages | F-027, F-010 |
+| X-28 | Arteries in their natural pale red, partly in fat; veins dark red-plum, never blue `[F-010, F-196]` (D-034, bio E-002 H10 / E-003 E3-10). At rest nothing departs; a departure only while a step turns on Coronary Paint (`uArteryPaint` > 0, `setArteryPaint`): the arteries tinted redder to be found | `clarity-tint` ONLY while Coronary Paint is above 0 (heart-glb.js swaps the hook; at rest the baked hearts carry `other-magnification`, `model-animation`; the procedural dev fallback keeps `clarity-tint`, `omitted`) | at rest none. `uArteryPaint` only with a visible label (H10), e.g. «Судсыг олоход хялбар болгож улаанаар тодруулсан.» / "The arteries are coloured redder to make them easier to find." (SCRIPT row and teacher read needed before use); S0-04 does not need it: the ring hint suffices | strip note while the paint is on | F-027, F-010, F-196 |
 | X-29 | Cutaway layers tinted; the lining drawn as a visible line although far thinner | `cutaway`, `clarity-tint` | "Cut open; layers coloured; the lining is much thinner than drawn" (X-09 extended) | one callout on the cutaway | F-032, F-033, F-144 |
 | X-30 | Supply overlay on the hearts | `diagram` | the D.12 legend (patterns); "a drawing of the blood supply" | caption legend while the overlay is on | F-184, F-187 |
 | X-31 | Hearts beat with a simplified motion; the patient's bar and weights are authored; the scar on a "months later" state | `model-animation`, `time-scale` | "Model: how much less differs from person to person"; "Months later" on state (d) | strip / gauge note; scar state | F-189, F-192, [Simp-42], [Simp-43] |
@@ -2374,7 +2374,8 @@ tubes, books, clock, posters with text (clutter, draws, and text the student mig
 2. Places (xr 1.1, seat frame, E = eye): table `Room_Table` top at E - 0.45 m (y 0.75), near edge D 1.30, far edge D 2.10,
    1.8 x 0.8 m, entirely behind the caption, strip and bar; cutaway cut-face centre D 1.55, yaw 0, elevation +3, on a
    0.40 m stand, cut face turned to E; ring `Model_Ring` on a slim arm directly above the narrowest point, D 1.55,
-   elevation +8.5 to +18.5; healthy heart `Heart_Healthy` D 1.80, yaw -16.5, elevation +4 on a 0.39 m stand; the
+   elevation +8.5 to +18.5; healthy heart `Heart_Healthy` D 1.80, yaw -16.5, elevation +4 on a slim dark metal mount
+   (D-034: post 6 cm behind the heart anchor, ending inside the heart; xr owns the anchor); the
    grandfather's heart `Heart_Patient` mirrored at yaw +16.5; gauges `Heart_*Gauge` above each heart (elevation +11 to
    +14.5); window `Room_Window` on the LEFT wall about 3 m away (yaw -40 to -75, elevation -5 to +25, about 2 x 1.6 m);
    poster `Room_Poster` on the RIGHT wall (K.1.7); back shelf beyond yaw +/-32 for Scene 5 (xr 4.3).
@@ -2394,7 +2395,8 @@ tubes, books, clock, posters with text (clutter, draws, and text the student mig
 | Floor Lino | `#8C857B` | floor | fine low-contrast speckle; no tile grout grid (a grid shimmers at grazing angles) |
 | Table Beech | `#C4A47C` | table top | satin laminate, faint straight grain; dark edge band `#3A332C` |
 | Stand Graphite | `#2B3138` (= Cockpit Graphite) | stands, table legs, dock cradle, poster frame, shelf | matte |
-| Satin Steel | `#9AA1A8` | stand rods, ring arm, collar ring, window hardware, lens rim | satin, low metalness (K.1.3) |
+| Satin Steel | `#9AA1A8` | cutaway stand rods, ring arm, collar ring, window hardware, lens rim | satin, low metalness (K.1.3) |
+| Mount Gunmetal (D-034) | `#3C434B` | the heart mounts' posts only | satin (the same instance as Satin Steel), dark so it nearly vanishes against Room Panel Navy |
 | Window Frame | `#E6E3DC` | frame, sill | matte paint |
 | Sky Pane | `#E4EAEE` (emissive, plain std) | the window pane: bright overcast sky, no detail by default | the only blue-ish colour of the room; optional skyline in K.1.6 |
 
@@ -2759,9 +2761,19 @@ static cell keys: 0 new. Draws: trays 1 + one per non-empty bin (at most 7); a p
 #### K.3.1 What they are (R2)
 
 Two anatomical heart MODELS on stands, identical in anatomy and in fat: HEALTHY at the student's left (`Heart_Healthy`),
-BAT'S GRANDFATHER'S at the right (`Heart_Patient`) (U-4, xr 1.1). Each is clearly a teaching model: held on a graphite stand
-by a rod that enters the back of the heart, its great vessels ending in clean flat matte caps (Model Cap `#BFB8AC`),
-never in open lumens. The surface is realistic (wet epicardium over muscle, fat in the grooves, painted arteries); the
+BAT'S GRANDFATHER'S at the right (`Heart_Patient`) (U-4, xr 1.1). Each is clearly a teaching model: held by a slim
+dark satin-metal post (Mount Gunmetal, 5 mm) that rises behind the heart and enters it from below, where the seat
+cannot see the joint, never at a cut vessel end (D-034 follow-up, bio E3-11; no bright steel rod), its great vessels ending in clean flat matte caps (Model Cap `#BFB8AC`) with the
+wall as a ring, never in open lumens and never fading out.
+
+LESSON HEART (D-034, owner, 2026-12-05): the E-003 baked heart (experiment E-003, `src/assets/models/heart-e003*`,
+loaded by `createHeartModelsGLB` in src/bio/heart-glb.js; built by tools/blender/heart_bake.py) in the UPRIGHT anatomical
+pose (tilt 42 degrees, then 22 degrees apex forward; the great vessels continue upward and back as in the body and end in
+cut ends). It replaces the procedural hearts for both hearts (amends D-022, procedural first); the procedural heart of
+heart-model.js stays only as a dev fallback. Follow-up re-bake (D-034): cut vessel ends instead of the dithered fade
+(sandy on desktop, shimmer risk on the headset), the descending aorta ending level with the left atrium (no longer
+across the back of the left ventricle), vein ends domed and the coronary sinus in its groove (the foil artefact at the
+crux was the bake's rays starting inside a raised vein), wider rounder anterior cardiac veins, a rounder apex. The surface is realistic (wet epicardium over muscle, fat in the grooves, painted arteries); the
 context is a museum stand. No cadaver look: no grey-brown fixed tissue, no cut flesh, no blood, no pericardial tatters,
 no photographic scan texture.
 
@@ -2812,13 +2824,20 @@ Seen from the front (anterior view, turned about 15-20 degrees to show the left 
 |---|---|---|---|
 | Ventricle and atrial muscle | Myocardium `#8E3A2F` (atria a step darker, `#7E3329`) | WET epicardium: satin base with a broad, low sheen (F0 about 0.03) from the analytic two-colour reflection plus the key; NO fibre striation on the surface (the smooth visceral pericardium hides the fibres, R11 Q2; striations are R11 Q1's error 5); a soft, low-frequency surface undulation and shallow grooves where vessels lie, from the resident tissue slope texture used triplanar in object space (render 5: no new texture). R11 notes that the living epicardium shows small sharp highlights; art keeps the lobe broad on purpose, because sharp highlights on a beating surface 1.8 m away would twinkle and pull the eye. R3: ACCEPTED by bio A-5 (a wet, glossy surface is right for the visceral pericardium; broad low sheen or small soft highlights both acceptable). Must never read as raw meat: red-brown muscle, fat visible in the grooves, nothing liquid | REAL (fresh living muscle is red-brown; the value is an art choice) |
 | Groove fat | Groove Fat `#E6CF96` | lobulated (band-coded relief), a slightly tighter sheen than the muscle under the same gloss | REAL `[F-177]` |
-| Coronary arteries | Coronary Paint `#D24A3C` | satin tubes slightly raised above the fat, tapering along their course; band code in the same mesh | TINT (X-28): on a living heart they are pale pink-tan and partly hidden; painted to be found, as teaching models do |
-| Veins | not drawn | - | omitted (X-28); never blue `[F-010]` |
+| Coronary arteries | natural pale red `#BC7666` (crown `#C88878`) on the baked E-003 hearts (D-034); Coronary Paint `#D24A3C` only as the `uArteryPaint` tint (and on the procedural dev fallback) | satin tubes, sunk about half a diameter where they lie in fat, the top free, tapering along their course; band code in the same mesh | REAL at rest (bio E-002 H10: "Arteries in their natural pale red, partly in fat"); TINT (X-28) only while Coronary Paint is on, and only with a visible label |
+| Veins | dark red-plum `#57232F` / `#63293A`, round, partly under groove fat | - | true colour; never blue `[F-010]` |
 | Great vessels (outer wall) | Great Vessel `#D6B8A4` | satin | REAL-WEAK (no row; pale and neutral) |
 | Vessel caps | Model Cap `#BFB8AC` | matte, flat | MATERIAL |
 | Scar (state d, "Months later") (R3) | Scar Pale `#CFC6B8` | fine fibrous streaks under the SAME wet sheen as the muscle (the scar lies under the same glossy outer layer, bio A-8; "matte, NO sheen" withdrawn); very slightly sunken (the wall there is two thirds to three quarters of its neighbour, K.3.7), never a hole, never a bulge; on the SURFACE only a pale patch near the apex (where the scar reaches the outer side, bio A-7), border irregular; the thin fat near the apex is kept off the patch so scar and fat never touch (place cue, K.6) | REAL `[F-192]` (grey-white; colour on a pointer page, physician to confirm) |
 | Fragment spots (S3-12) (R3) | NO tissue colour: the supply-overlay code of K.3.6 | a few (2-4) small spots inside the territory, each a dashed outline round single hatching on the Muscle Dusk base; the muscle colour itself does not change (a visible change takes hours; small muscle deaths lie inside the wall) | DIAGRAM (X-30), read through ROOM.call.2; never NOTE.note.34 (R4, bio m-6) `[F-190 round 2; bio S-1]` |
-| Stand | Stand Graphite, Satin Steel rod | room material | MATERIAL |
+| Mount (D-034 follow-up; bio E-003 E3-11) | post Mount Gunmetal `#3C434B` (cool dark grey, no red: metal, never tissue); foot Stand Graphite | the room's satin instance for the post (Atlas A swatch), matte Atlas B for the foot: a small round foot (5 cm radius, 1 cm) and a slim post 5 mm across rising BEHIND the heart along the seat's line of sight, entering it from below and ending inside its mass, away from every cut vessel end (`HEART_MOUNT`, `heartMountAnchors()` in src/bio/room.js, parametric on the heart anchor). Thinner than every great vessel and every artery on the front; the septal origins (3.4 mm) and the smallest vein ends are thinner still: a 3 mm post would be 1.4 px on the headset (aliasing), so 5 mm (2.3 px) stays until a device check | MATERIAL |
+
+Bake notes for the Veins row (art, D-034 follow-up, inside F-010's hue 338-352 and B/R at most 0.65): veins exist only in
+the baked maps; the small anterior cardiac veins run UNDER the groove fat where they cross it and on the muscle are
+round, raised, with their own film, crown `#6B2C3C` blending into the muscle at the flanks (bio E-003 E3-4); every vein
+end is domed; no vein crown stands more than 4.8 mm (model) above the surface, so the bake never samples a vein from
+inside (the coronary sinus lies down in the posterior groove and enters the right atrium's wall; E3-5). Auricles: base
+`#701923`, less film than the atria (E3-6).
 
 Occlusion: a soft cavity term baked per vertex at build time (grooves, under the auricles, round the vessel roots) so the
 heart does not look flat; one float, packed where the render engineer places it (no texture).
@@ -2947,6 +2966,10 @@ own uniforms): 2 draws. Cut slice 2 k, 1 draw while shown. Textures: none new (r
 Vertex work: about 25 operations per vertex, negligible against the S1 flow.
 
 #### K.3.9 Procedural heart or an openly licensed model: route and criteria (D-022) (R2)
+
+DECIDED (D-034, 2026-12-05): the route below led through the procedural pass to the baked Blender hearts (experiments
+E-001 .. E-003, D-028 .. D-032); the owner put the E-003 upright heart into the lesson (K.3.1). The text below is the
+original route, kept for its criteria.
 
 ROUTE: build the hearts PROCEDURALLY in `src/bio` first (ventricles as blended, deformed ellipsoids with the
 interventricular groove carved along a spline; atria and auricles as smaller lobed forms; great vessels as swept tubes;

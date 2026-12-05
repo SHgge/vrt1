@@ -37,9 +37,11 @@
  * scene extras add `avoid` (the visible vein centrelines and D1-D3, radius
  * per line) so the fragment spots keep clear of them (bio H3 b), and `pose`
  * (the upright presentation the owner asked for: the heart frame turned by
- * the stand tilt, then pitched apex-forward; its continued great vessels
- * fade out by a dithered discard whose amount rides in COLOR_0.r on the
- * vessel band, see heart-model.js).
+ * the stand tilt, then pitched apex-forward). D-034 follow-up: the continued
+ * great vessels end in clean cut ends (wall ring + matte cap, as an
+ * anatomical model), no longer in a dithered fade; the program's fade path
+ * (COLOR_0.r on the vessel band, heart-model.js) stays for `--vend fade`
+ * bakes and reads 0 on the shipped file.
  */
 import * as THREE from 'three';
 
@@ -47,6 +49,9 @@ import { HEART, HEART_LAYOUT, HEART_PHASE, HEART_STATES, createHeartMaterial, se
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const DEG = Math.PI / 180;
+/** Exaggeration hooks of the baked hearts (X-27, X-31; X-28 only painted). */
+const HOOKS_NATURAL = Object.freeze(['other-magnification', 'model-animation']);
+const HOOKS_PAINTED = Object.freeze(['other-magnification', 'clarity-tint', 'model-animation']);
 
 /** E-003: the current baked heart (GLB + two maps beside it). */
 export const HEART_E003_URL = 'assets/models/heart-e003.glb';
@@ -289,7 +294,11 @@ function createHeart(name, side, geo) {
 	const mesh = new THREE.Mesh(geo.geometry, material);
 	mesh.name = `${name}_Model`;
 	mesh.position.copy(geo.centre).negate();
-	mesh.userData.exaggeration = ['other-magnification', 'clarity-tint', 'omitted', 'model-animation'];
+	// ART_BIBLE X-28 (bio E-002 H10, D-034): the baked arteries are their
+	// natural pale red and the veins are drawn (dark red-plum), so nothing is
+	// tinted or omitted at rest; `clarity-tint` joins only while Coronary
+	// Paint is on (setArteryPaint > 0), and the step must show its label
+	mesh.userData.exaggeration = HOOKS_NATURAL;
 	mesh.userData.magnification = HEART.magnification;
 	mesh.userData.source = geo.maps ? `tools/blender/heart_bake.py (${(geo.extras.source || '').includes('E-003') ? 'E-003' : 'E-002'})` : 'tools/blender/heart.py';
 	pose.add(mesh);
@@ -360,9 +369,12 @@ function createHeart(name, side, geo) {
 			u.uDissolve.value = v;
 		},
 		/** E-002 maps only: 0 natural artery colour .. 1 Coronary Paint
-		 *  (X-28 TINT) for steps that ask the student to find the arteries. */
+		 *  (X-28 TINT) for steps that ask the student to find the arteries;
+		 *  ONLY with a visible label (bio E-002 H10): the hook reads
+		 *  `clarity-tint` while it is above 0 (no allocation). */
 		setArteryPaint(v) {
 			u.uArteryPaint.value = v;
+			mesh.userData.exaggeration = v > 0 ? HOOKS_PAINTED : HOOKS_NATURAL;
 		},
 	};
 	return api;

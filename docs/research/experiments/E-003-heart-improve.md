@@ -1,4 +1,4 @@
-# E-003 Baked heart, improved: bio E-002 fixes, calibrated fat, silhouette, upright presentation   Status: desktop done, waits on bio, render and the owner
+# E-003 Baked heart, improved: bio E-002 fixes, calibrated fat, silhouette, upright presentation   Status: ADOPTED (D-034); follow-up re-bake done on desktop, waits on bio re-check, render and the device check
 
 Owner: cell-lookdev-artist   Source: D-032 (owner: "improve more", 2.4 MB, E-001 GLB removed), bio E-002 review
 (`docs/reviews/bio-2026-12-05-E002-heart.md`, H1-H12), the owner's upright-presentation request (2026-12-05, routed by the
@@ -157,6 +157,87 @@ Honest limits / open items:
   (the acute ridge and flat face in `ventRadius`, then re-derive `SLICE` constants and re-check territory, spots, scar
   and the S0-04 target), the continuous fat and the pose pitch (one pitch value in `createHeart`); its vessels would need
   the same continuation and a fade value in `color.r`.
+
+## Follow-up after D-034 and bio E-003 review (2026-12-05, cell-lookdev-artist)
+
+Inputs: D-034 (owner put the upright heart into the lesson), open items 1-5 above, bio review
+`docs/reviews/bio-2026-12-05-E003-heart.md` (PASS-WITH-FIXES; E3-1, E3-4 .. E3-7, E3-9 .. E3-11 are art's).
+
+Changes (no new program, no new draw, same triangle class):
+- E3-1 / open items 1-2, vessel ends: `heart.py --vend cap` (default): every continued great vessel ends in a clean cut
+  end (cut square, wall ring `#A9A195`, matte cap `#BFB8AC` set 4 mm in, no red, no dark lumen, no film); no fade, no
+  dither. Onward lengths a little shorter than the fade bake: arch branches 1.6x the stub (was 2.2x), SVC to room y
+  0.37, IVC to 0.01, RPA to -0.34, LPA one point beyond the stub, pulmonary veins 0.6x, the descending aorta ends level
+  with the left atrium's lower edge (no longer across the back of the LV). The program's fade path stays for
+  `--vend fade` bakes and reads 0 on the shipped file.
+- E3-5 / open item 2, the foil at the crux: cause found - the raised coronary sinus stood up to 18 mm (model) above the
+  surface, the bake's rays start 6 mm out, so they started INSIDE the vein tube and baked its inner faces (inverted
+  normals). Fix (`--vfix 1`): no vein crown above 4.8 mm (veins sink by the excess: the sinus lies down in the posterior
+  groove), the sinus end sinks into the right atrium's wall, every vein end domed. Crop `fu-crux-crop-2x.jpg`: no
+  metallic glint; a dark crevice with the crux vessels remains (true contact shadow under the pulmonary veins).
+- E3-4 / open item 3, anterior cardiac veins: 1.35x wider, round (0.95), crown `#6B2C3C` blending into the muscle at the
+  flanks, and UNDER the groove fat where they cross it (by the fat share on the surface). `fu-close-e003.jpg`: no line
+  on the fat; on the muscle one faint round vein. Whether it still reads as a crack at fov 16 on the headset: bio /
+  device check.
+- E3-9 / open item 4, apex: profile exponent 0.62 -> 0.54 (`--apex`). `fu-left-noroom.jpg`: rounded LV tip. Box (F6)
+  10.0 x 12.1 x 7.2 cm true (limits 10.4 x 7.2; breadth was 9.9).
+- E3-6, right auricle: base `#6E2931` -> `#701923`, film -0.3 on the auricles, a third mask channel (auricle share)
+  raises the cavity floor to 0.75 there. MEASURED lit (fov-16 front without room, `fu-front-noroom.jpg`, 9 x 9 px
+  means): `#7C3F42`, `#78393C`, `#7B3D40` (before: `#7A464A`, `#774144`); hue 357-358 inside the target's 353-5, R inside
+  `#6A..#7E`, but G and B 6-12 levels above the target's top (`#7E3329`): the room's fill and sheen lift every lit colour
+  (the myocardium renders `#7D3830` for its `#8E3A2F` target), and a further albedo step moved the lit G by only about 4
+  levels. The dark band under the auricle's lower edge (`#3D1416`) is the down-facing contact shadow, not a lobe crevice.
+  Not passed by measurement on G; bio to judge. The tip points up toward the aorta and reaches its right edge; the RCA
+  origin shows below it.
+- E3-7, left auricle (measured on the centreline of `LAU1`, heart.py, 3x model -> true): tangent turn 103 degrees,
+  base-mid-tip interior angle 114 degrees (target 60-120: PASS); centreline 5.4 cm, with the end lobes 6.5 cm, the part
+  in front of the left atrium (z > -2 cm model) 4.4 cm true - 0.4 cm above the 2.5-4 cm visible-length band unless the
+  trunk hides that much (not measured on screen). Not shortened in this pass. `fu-front-left-noroom.jpg` (turn -35): the
+  LM division and the LAD origin at the trunk's left edge are not covered.
+- E3-10 / H10: ART_BIBLE X-28 and the K.3.3 Veins row now carry the review's exact text; the arteries row says natural
+  pale red; `uArteryPaint` only with a visible label; heart-glb.js tags `clarity-tint` only while the paint is above 0
+  (at rest `other-magnification`, `model-animation`). K.3.1 / K.3.9 record E-003 upright as the lesson heart (D-034).
+- E3-11 / D-034 mount: the steel rods (11 mm, satin steel, bright) and the 16 cm square foot are replaced in
+  src/bio/room.js by `HEART_MOUNT`: a 5 mm post in Mount Gunmetal `#3C434B` on the satin instance (reads as dark metal,
+  no red) on a round graphite foot 10 cm across, standing 6 cm behind each heart anchor on the line from the eye,
+  entering the heart from below (room y 1.296 at D 2.0, 4.4 cm under the anchor) and ending at the anchor height inside
+  the mass (`mountCheck` in the dev report: topInside true at rest and in the cut pose; visible stretch from the table
+  0.55 m, all of it below the heart's silhouette and against the navy dado; foot edge at z -2.03, table far edge -2.10).
+  It is not at the IVC end (the IVC ends at the right atrium's lower left; the post is 6 cm behind the anchor at the
+  centre). Parametric: default anchors = xr's `heartGroupPoint(key)` (src/core/room-layout.js, D 2.0, group yaws
+  -15.67 / +17.33); `createModelRoom({ heartAnchors })` takes others, and `room.setHeartMounts([healthy.group.position,
+  patient.group.position])` moves both mounts ONCE after `fitHeartGroup` (rewrites the mount vertices of the satin and
+  graphite meshes, re-paints Atlas A's contact shadows: one upload at set-up, never per frame; tested with `hd=0.15`).
+- xr follow-ups (coordinator, after xr's layout commit 52636f3): HEART_LAYOUT.distance 1.8 -> 2.0 (heart-model.js);
+  the cut form (uCut on) discards the vessel bands 4 and 5, so no great vessel spreads past the cutaway's ends or into
+  zone M (`fu-pair-cut-mount.jpg`); same program, one more term in an existing discard.
+  Thinner than every great vessel and every artery seen on the front; the septal origins (3.4 mm true diameter at 3x)
+  and the smallest vein ends are thinner: a 3 mm post would be 1.4 px on the headset (15.2 px/deg at 1.88 m), so 5 mm
+  (2.3 px) stays until the device check. Room triangles 1,172 (+0 draws; the satin instance already existed).
+
+Numbers (shipped `heart-e003*`, bake of 2026-12-05 ~23:05):
+
+| Metric | Follow-up | First E-003 |
+|---|---|---|
+| Triangles `Heart_Geometry` / slice | 11,986 / 720 | 11,968 / 720 |
+| Vertices | 8,635 | 8,439 |
+| Caps (triangles) | 552 (all 12 vessel ends) | none on the faded ends |
+| GLB + maps (limit 376,235 B) | 227,184 + 47,720 + 67,254 = **342,158 B** | 330,476 B |
+| Programs / draws per heart | `Bio_HeartModel` / 1 (+1 cut) | same |
+| Spots | 2 | 2 |
+| Box (F6), true cm | 10.0 x 12.1 x 7.2 | 9.9 x 12.1 x 7.2 |
+| Determinism | two bakes: identical SHA-256 for all three files (glb `5d57ef9d...`, a `2e4c2c44...`, n `df4990f8...`) | two bakes identical |
+
+Captures (960 px JPEG, `docs/research/evidence/E-003/`, new names; the first set kept): `fu-close-e003.jpg` (fov 16
+front), `fu-close-back.jpg` (fov 16 back), `fu-crux-crop-2x.jpg`, `fu-pair.jpg`, `fu-seat.jpg`,
+`fu-sheet1-front-left.jpg`, `fu-sheet2-back-blocked.jpg` (columns procedural / E-002 / E-003), `fu-front-noroom.jpg`,
+`fu-front-left-noroom.jpg`, `fu-left-noroom.jpg` (room hidden, `room=0`), `fu-pair-cut-mount.jpg` (cut pose: the post
+still inside), `fu-before-seat-steel-rods.jpg` (the seat before the mount change). All OK, 0 console errors, 0 network
+messages.
+
+Still open: E3-3 (spots and scar at the seat in the upright pose; xr / lesson-designer, `showLeftBorder`); E3-6 G channel
+(above); E3-7 visible length 4.4 cm; the ACV and the mount on the headset (DC: a faint vein must not read as a crack; a
+2.3 px post must not shimmer or break up).
 
 ## Device check (owner)
 

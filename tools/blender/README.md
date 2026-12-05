@@ -21,7 +21,9 @@ Run it from the repository root. Blender 5.3 (any 4.x / 5.x with numpy should wo
 |---|---|---|
 | `--out` | (none) | output GLB (dev checks only; nothing is written without it) |
 | `--sil` | `1` | E-003 silhouette (bio E-002 H5, H6): flat diaphragmatic face, acute-margin ridge (60-90 degrees), blunter apex, broad triangular right auricle, hooked left auricle, the continuous right-ventricle fat layer; `0` = the E-002 egg, auricles and fat tubes |
-| `--pose` | `stand` | `stand`: great vessels as capped stubs authored for the 42-degree stand; `upright`: the owner's presentation (stand tilt plus 22 degrees apex-forward pitch about the aortic root), vessels continued and fading out |
+| `--pose` | `stand` | `stand`: great vessels as capped stubs authored for the 42-degree stand; `upright`: the owner's presentation (stand tilt plus 22 degrees apex-forward pitch about the aortic root), vessels continued upward and back |
+| `--vend` | `cap` | upright only: `cap` = each continued vessel ends in a clean cut end (wall ring + matte cap, D-034 follow-up, bio E-003 E3-1); `fade` = the first E-003 bake (longer, dithered fade-out; rejected by bio) |
+| `--apex` | `0.54` | apex profile exponent with `--sil 1` (lower = rounder LV tip; bio E-003 E3-9); `0.62` = the first E-003 bake |
 | `--voxel` | `0.0025` | grid step of the distance field (m, at 3x); smaller = finer before decimation, slower |
 | `--budget` | `19400` | triangles of `Heart_Geometry` (cap 20,000, ART_BIBLE K.3.8); the body is decimated to fit after the coronary tree and the caps |
 | `--seed` | `7` | seed of every noise (fixed: the same seed gives the same file) |
@@ -64,8 +66,17 @@ E-003 arguments (beside those below): `--sil` and `--pose` (passed to heart.py),
 the sampled reference R-A1: base `#DDB463`, gold `#D2A250`; `r12` = the E-002 values), `--islands 1` (fat islands and
 muscle holes under 1 cm^2 on the model removed on the high-poly base mesh, bio F4 a). E-003 also bakes a mask (great
 vessel share, fat share) that raises the cavity floor in the vessel crevices and across the fat edge (no dark outline,
-bio H1 c), writes `avoid` (visible vein centrelines, D1-D3) and `pose` into the GLB extras, and on the upright pose
-stores each continued vessel's fade (0 .. 1) in COLOR_0.r of the vessel band (the program discards by a stable dither).
+bio H1 c), writes `avoid` (visible vein centrelines, D1-D3) and `pose` into the GLB extras, and with `--vend fade` stores
+each continued vessel's fade (0 .. 1) in COLOR_0.r of the vessel band (0 everywhere with the shipped `--vend cap`).
+
+D-034 follow-up (`heart_bake.py --vfix 1`, default; `--vfix 0` and `--vend fade --apex 0.62` give the first E-003 bake
+of 7720c32): the anterior cardiac veins 1.35x wider, round (flattening 0.95), a lighter plum crown blending into the
+muscle, and UNDER the groove fat where they cross it (bio E3-4); every vein end domed; no vein crown higher than 4.8 mm
+above the surface (inside the 6 mm bake cage: the CS foil, E3-5, was rays starting inside the raised sinus); the
+coronary sinus end sinks into the right atrium's wall; the auricles' base `#701923` with less film and their crevice
+floor raised by a third mask channel (E3-6). Shipped: `--out src/assets/models/heart-e003 --pose upright` (defaults).
+The dev-only stand files `heart-e003s*` were built by the scripts of 7720c32 and are not rebuilt (`--vfix 0 --apex 0.62
+--pose stand` is meant to reproduce them; not verified bit for bit).
 
 Imports `heart.py` as a module (its own arguments are read only when it is the script Blender runs) and builds:
 

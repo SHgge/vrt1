@@ -7,7 +7,8 @@
  * capsule: warm plaster above a navy-grey dado, speckled lino, a tall
  * window on the left (painted overcast sky, no detail), a beech
  * demonstration table with graphite museum stands for the cutaway (and
- * the ring arm) and the two hearts, two closed cabinets at the front
+ * the ring arm) and slim dark metal mounts for the two upright hearts
+ * (HEART_MOUNT, D-034), two closed cabinets at the front
  * corners (the Scene 5 back shelf), the dock cradle round the capsule and
  * the school's logo framed on the right wall (D-019). Everything is still.
  *
@@ -36,6 +37,7 @@ import * as THREE from 'three';
 import { CUTAWAY, CUTAWAY_LAYOUT } from './cutaway.js';
 import { HEART_LAYOUT } from './heart-model.js';
 import { U01_PALETTE as U } from './palette.js';
+import { heartGroupPoint } from '../core/room-layout.js';
 import { registerWarmWait } from '../render/warmup.js';
 import { seededRandom } from './noise.js';
 
@@ -58,6 +60,63 @@ export const ROOM = Object.freeze({
 	logoUrl: 'assets/brand/octolearn-london-school.jpeg',
 });
 
+/**
+ * Heart mounts (D-034 follow-up; ART_BIBLE K.1, K.3.3; bio E-003 E3-11):
+ * the upright baked hearts stand on a slim dark satin-METAL post (5 mm, Mount
+ * Gunmetal, the satin room instance) rising BEHIND each heart and ending
+ * inside its mass, on a small round graphite foot: from the seat only the
+ * short stretch between the table and the heart's lower edge shows, dark
+ * against the navy-grey dado (no bright steel rod); never at a cut vessel
+ * end, never red or tissue-coloured. Parametric on the heart anchor
+ * (`heartMountAnchors`): the post stands `back` m behind the anchor along
+ * the seat's line of sight and ends `tipDy` m from the anchor's height.
+ * Seat frame metres; xr owns the anchor (HEART_LAYOUT / room-layout.js).
+ */
+export const HEART_MOUNT = Object.freeze({
+	back: 0.06,
+	tipDy: 0,
+	postR: 0.0025,
+	footR: 0.05,
+	footH: 0.01,
+	seg: 10,
+});
+
+/**
+ * Seat-frame anchors of the two heart groups (healthy -1, patient +1): xr's
+ * layout of the upright E-003 hearts (src/core/room-layout.js
+ * `heartGroupPoint`: D 2.0, elevation 4, group yaws -15.67 / +17.33, where
+ * src/core/heart-fit.js fitHeartGroup puts the groups). If the fit moves a
+ * group at set-up, call the room's `setHeartMounts` with the groups'
+ * positions.
+ * @returns {{ side: number, x: number, y: number, z: number }[]}
+ */
+export function heartAnchors() {
+	return [
+		['healthy', -1],
+		['patient', 1],
+	].map(([key, side]) => {
+		const p = heartGroupPoint(key);
+		return { side, x: p.x, y: p.y, z: p.z };
+	});
+}
+
+/**
+ * Foot centre (on the table) and post top of each heart mount, from the
+ * heart anchors (default `heartAnchors()`): the post stands behind the
+ * anchor on the line from the eye, so the heart hides its top from the seat.
+ */
+export function heartMountAnchors(anchors = heartAnchors(), mount = HEART_MOUNT) {
+	const [ex, , ez] = HEART_LAYOUT.eye;
+	return anchors.map((a) => {
+		const dx = a.x - ex;
+		const dz = a.z - ez;
+		const l = Math.hypot(dx, dz) || 1;
+		const x = a.x + (dx / l) * mount.back;
+		const z = a.z + (dz / l) * mount.back;
+		return { side: a.side, x, z, footY: ROOM.table.top, top: a.y + mount.tipDy };
+	});
+}
+
 /* ------------------------------------------------------------------ */
 /* Atlases                                                              */
 /* ------------------------------------------------------------------ */
@@ -73,7 +132,11 @@ const REG = Object.freeze({
 	wallF: [0, 832, 512, 1024],
 	wallB: [512, 832, 768, 1024],
 	ceiling: [768, 832, 1024, 1024],
-	steel: [768, 0, 896, 160],
+	steel: [768, 0, 896, 128],
+	// dark satin metal of the heart mounts (D-034; bio E-003 E3-11: metal,
+	// never tissue-coloured); the post samples only its inner strip
+	gunmetal: [768, 128, 896, 160],
+	gunmetalCore: [776, 138, 888, 150],
 	edge: [896, 0, 1024, 160],
 	frame: [768, 160, 896, 320],
 	reveal: [896, 160, 1024, 320],
@@ -84,6 +147,9 @@ const REG = Object.freeze({
 	standBase: [512, 256, 768, 512],
 	posterFrame: [768, 256, 1024, 512],
 });
+
+/** Mount Gunmetal: a cool dark grey (B > R, no red), satin: reads as metal. */
+const GUNMETAL = 0x3c434b;
 
 const hex = (h) => `#${h.toString(16).padStart(6, '0')}`;
 
@@ -165,14 +231,16 @@ function wallPaint(ctx, r, len, rnd) {
 }
 
 /** Atlas A: floor, table top, walls, ceiling, steel, edges (render 3). */
-function paintAtlasA() {
+function paintAtlasA(mounts) {
 	const [W, H] = A_SIZE;
 	const c = canvas(W, H);
 	const ctx = c.getContext('2d');
 	const rnd = seededRandom(2205);
 	// swatches
 	ctx.fillStyle = hex(U.satinSteel);
-	ctx.fillRect(...REG.steel.slice(0, 2), 128, 160);
+	ctx.fillRect(...REG.steel.slice(0, 2), 128, 128);
+	ctx.fillStyle = hex(GUNMETAL);
+	ctx.fillRect(...REG.gunmetal.slice(0, 2), 128, 32);
 	ctx.fillStyle = hex(U.tableEdge);
 	ctx.fillRect(...REG.edge.slice(0, 2), 128, 160);
 	ctx.fillStyle = hex(U.windowFrame);
@@ -245,10 +313,10 @@ function paintAtlasA() {
 		const mz = -CUTAWAY_LAYOUT.distance - 0.07;
 		const [mx, my] = f(0, mz);
 		blob(ctx, mx, my, 150, 52, 0.42);
-		for (const side of [-1, 1]) {
-			const yaw = (side * HEART_LAYOUT.yaw * Math.PI) / 180;
-			const [hx, hy] = f(Math.sin(yaw) * HEART_LAYOUT.distance, -Math.cos(yaw) * HEART_LAYOUT.distance - 0.05);
-			blob(ctx, hx, hy, 52, 40, 0.42);
+		// heart mounts: a small contact shadow under each round foot
+		for (const m of mounts) {
+			const [hx, hy] = f(m.x, m.z);
+			blob(ctx, hx, hy, 26, 22, 0.4);
 		}
 		edgeAO(ctx, r, 'tblr', 8, 0.18);
 	}
@@ -473,6 +541,33 @@ function meshBuilder(atlasSize) {
 			}
 			n += 2 * (seg + 1);
 		},
+		/** A horizontal disc centred at (cx, y, cz), facing up or down. */
+		disc(cx, cz, r, y, rect, seg = 16, up = true) {
+			const base = n;
+			const mx = (rect[0] + rect[2]) / 2;
+			const my = (rect[1] + rect[3]) / 2;
+			const hx = (rect[2] - rect[0]) / 2;
+			const hy = (rect[3] - rect[1]) / 2;
+			P.push(cx, y, cz);
+			N.push(0, up ? 1 : -1, 0);
+			UV.push(...uv(mx, my));
+			for (let i = 0; i <= seg; i++) {
+				const a = (2 * Math.PI * i) / seg;
+				P.push(cx + Math.cos(a) * r, y, cz + Math.sin(a) * r);
+				N.push(0, up ? 1 : -1, 0);
+				UV.push(...uv(mx + Math.cos(a) * hx, my + Math.sin(a) * hy));
+			}
+			for (let i = 0; i < seg; i++) I.push(base, base + 1 + i, base + 2 + i);
+			n += seg + 2;
+		},
+		/** Vertices written so far (mount ranges for setHeartMounts). */
+		count() {
+			return n;
+		},
+		/** The flat position array (x, y, z per vertex) written so far. */
+		positions() {
+			return P;
+		},
 		/** A vertical cylinder wall facing out (r) at y0..y1 (the plinth). */
 		finish(name) {
 			const g = new THREE.BufferGeometry();
@@ -514,7 +609,17 @@ function wallQuad(b, r, u0, u1, ulo, uhi, y0, y1, pts, nrm) {
 	b.quad(pts, [f(u0, y0), f(u1, y0), f(u1, y1), f(u0, y1)], nrm);
 }
 
-function buildRoomGeometry() {
+/** The two heart mounts into the satin (post) and graphite (foot) builders. */
+function writeMounts(S, B, mounts) {
+	const M = HEART_MOUNT;
+	for (const m of mounts) {
+		B.disc(m.x, m.z, M.footR, m.footY + M.footH, REG.standBase, 20, true);
+		B.cylinder(m.x, m.z, M.footR, m.footY, m.footY + M.footH, REG.graphite, 20);
+		S.cylinder(m.x, m.z, M.postR, m.footY + M.footH, m.top, REG.gunmetalCore, M.seg);
+	}
+}
+
+function buildRoomGeometry(mounts) {
 	const A = meshBuilder(A_SIZE);
 	const S = meshBuilder(A_SIZE);
 	const B = meshBuilder(B_SIZE);
@@ -629,17 +734,13 @@ function buildRoomGeometry() {
 		S.cylinder(xr, zc - 0.165, 0.007, T.top + 0.018, CUTAWAY_LAYOUT.ringCentreY, REG.steel, 10);
 		S.box([xr - 0.006, CUTAWAY_LAYOUT.ringCentreY - 0.006, zc - 0.165], [xr + 0.006, CUTAWAY_LAYOUT.ringCentreY + 0.006, zc - 0.006], REG.steel);
 	}
-	// heart stands: a graphite foot and a steel post into the back of each
-	for (const side of [-1, 1]) {
-		const yaw = (side * HEART_LAYOUT.yaw * Math.PI) / 180;
-		// the post rises behind the heart and enters its back (hidden from E)
-		const d = HEART_LAYOUT.distance + 0.12;
-		const x = Math.sin(yaw) * d;
-		const z = -Math.cos(yaw) * d;
-		const yc = 1.2 + Math.tan((HEART_LAYOUT.elevation * Math.PI) / 180) * HEART_LAYOUT.distance - 0.04;
-		B.box([x - 0.08, T.top, z - 0.08], [x + 0.08, T.top + 0.02, z + 0.08], REG.standBase, 'py px nx pz nz');
-		S.cylinder(x, z, 0.011, T.top + 0.02, yc, REG.steel, 12);
-	}
+	// heart mounts (D-034 follow-up, HEART_MOUNT): a small round graphite
+	// foot and a slim gunmetal post rising behind each heart into its mass;
+	// their vertex ranges are kept so setHeartMounts() can move them once
+	const mountRange = { s0: S.count(), b0: B.count() };
+	writeMounts(S, B, mounts);
+	mountRange.s1 = S.count();
+	mountRange.b1 = B.count();
 	// cabinets at the front corners (closed; the Scene 5 back shelf on top)
 	for (const [a, b] of R.shelves) {
 		B.box([a + 0.02, 0, R.front], [b - 0.02, 0.9, R.front + 0.42], REG.graphiteAO, 'px nx pz py');
@@ -678,6 +779,7 @@ function buildRoomGeometry() {
 		shell: A.finish('Room_Shell_Geometry'),
 		satin: S.finish('Room_Satin_Geometry'),
 		graphite: B.finish('Room_Graphite_Geometry'),
+		mountRange,
 	};
 }
 
@@ -685,10 +787,19 @@ function buildRoomGeometry() {
  * Builds the room. The atlases are painted synchronously; the logo is
  * drawn when its image has loaded (`ready` resolves then; register the
  * room for the warm-up after it, so the atlas uploads once at boot).
+ * Heart mounts (D-034): placed from `opts.heartAnchors` (the two heart
+ * groups' seat-frame positions, healthy then patient, `{ x, y, z }`) or by
+ * default from HEART_LAYOUT (`heartAnchors()`); when the hearts move after
+ * set-up (xr's fit of the upright GLB), call `setHeartMounts(anchors)` ONCE
+ * (rewrites the mounts' vertices, re-paints Atlas A's contact shadows: one
+ * upload; never per frame).
+ * @param {{ heartAnchors?: { x: number, y: number, z: number }[] }} [opts]
  * @returns {{ group, meshes, materials, textures, ready: Promise<boolean>,
- *   stats: () => object, dispose: () => void }}
+ *   setHeartMounts: (anchors) => object[], stats: () => object, dispose: () => void }}
  */
-export function createModelRoom() {
+export function createModelRoom(opts = {}) {
+	const sideOf = (list) => list.map((a, i) => ({ side: a.side || (i === 0 ? -1 : 1), x: a.x, y: a.y, z: a.z }));
+	let mounts = heartMountAnchors(opts.heartAnchors ? sideOf(opts.heartAnchors) : heartAnchors());
 	const group = new THREE.Group();
 	group.name = 'Room_Root';
 	// Both atlases are painted in one async step (synchronously up to the
@@ -699,7 +810,7 @@ export function createModelRoom() {
 	const atlasA = atlasTexture(canvasA, 'Room_AtlasA');
 	const atlasB = atlasTexture(canvasB, 'Room_AtlasB');
 	const painted = (async () => {
-		canvasA.getContext('2d').drawImage(paintAtlasA(), 0, 0);
+		canvasA.getContext('2d').drawImage(paintAtlasA(mounts), 0, 0);
 		canvasB.getContext('2d').drawImage(paintAtlasB(), 0, 0);
 		const logo = await drawLogo(canvasB, ROOM.logoUrl);
 		atlasA.needsUpdate = true;
@@ -707,7 +818,7 @@ export function createModelRoom() {
 		return logo;
 	})();
 	registerWarmWait(painted, 'Room_Atlas');
-	const geo = buildRoomGeometry();
+	const geo = buildRoomGeometry(mounts);
 	const matte = new THREE.MeshStandardMaterial({ name: 'Room_MatteA', map: atlasA, roughness: 0.9, metalness: 0 });
 	const satin = new THREE.MeshStandardMaterial({ name: 'Room_SatinA', map: atlasA, roughness: 0.5, metalness: 0.15 });
 	const graphite = new THREE.MeshStandardMaterial({ name: 'Room_MatteB', map: atlasB, roughness: 0.88, metalness: 0 });
@@ -741,9 +852,28 @@ export function createModelRoom() {
 	anchor('Room_Shelf_L', (ROOM.shelves[0][0] + ROOM.shelves[0][1]) / 2, 0.93, ROOM.front + 0.22);
 	anchor('Room_Shelf_R', (ROOM.shelves[1][0] + ROOM.shelves[1][1]) / 2, 0.93, ROOM.front + 0.22);
 	anchor('Room_Stand_Model', 0, T.top, -CUTAWAY_LAYOUT.distance - 0.07);
-	for (const [name, side] of [['Room_Stand_Healthy', -1], ['Room_Stand_Patient', 1]]) {
-		const yaw = (side * HEART_LAYOUT.yaw * Math.PI) / 180;
-		anchor(name, Math.sin(yaw) * HEART_LAYOUT.distance, T.top, -Math.cos(yaw) * HEART_LAYOUT.distance);
+	const standAnchors = mounts.map((m) => anchor(m.side < 0 ? 'Room_Stand_Healthy' : 'Room_Stand_Patient', m.x, T.top, m.z, { postTop: m.top, postR: HEART_MOUNT.postR }));
+	/** Move both heart mounts to new heart anchors (once, at set-up). */
+	function setHeartMounts(anchors) {
+		mounts = heartMountAnchors(sideOf(anchors));
+		const S = meshBuilder(A_SIZE);
+		const B = meshBuilder(B_SIZE);
+		writeMounts(S, B, mounts);
+		const r = geo.mountRange;
+		for (const [g, src, a0, a1] of [[geo.satin, S.positions(), r.s0, r.s1], [geo.graphite, B.positions(), r.b0, r.b1]]) {
+			if (src.length !== (a1 - a0) * 3) throw new Error('room: mount vertex count changed');
+			const pos = g.attributes.position;
+			pos.array.set(src, a0 * 3);
+			pos.needsUpdate = true;
+			g.computeBoundingSphere();
+		}
+		mounts.forEach((m, i) => {
+			standAnchors[i].position.set(m.x, T.top, m.z);
+			standAnchors[i].userData.postTop = m.top;
+		});
+		canvasA.getContext('2d').drawImage(paintAtlasA(mounts), 0, 0);
+		atlasA.needsUpdate = true;
+		return mounts;
 	}
 	const ready = painted;
 	const meshes = [shell, sat, gr, paneMesh];
@@ -753,6 +883,7 @@ export function createModelRoom() {
 		materials: { matte, satin, graphite, pane },
 		textures: [atlasA, atlasB],
 		ready,
+		setHeartMounts,
 		stats() {
 			let triangles = 0;
 			for (const m of meshes) triangles += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;

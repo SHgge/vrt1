@@ -67,7 +67,8 @@ def log(*a):
 
 
 ARGS = {'out': 'src/assets/models/heart-e003', 'sil': 1, 'pose': 'upright', 'fatpal': 'ra1', 'islands': 1, 'budget': 12000, 'size': 512, 'bake': 2048, 'alt': '', 'level': 2, 'hivoxel': 0.002,
-        'fmt': 'WEBP', 'quality': 80, 'veins': 1, 'rays': 48, 'radial': 0.75, 'aosamples': 96}
+        'fmt': 'WEBP', 'quality': 80, 'veins': 1, 'rays': 48, 'radial': 0.75, 'aosamples': 96,
+        'vend': 'cap', 'apex': 0.54, 'vfix': 1}
 _argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 for _i in range(0, len(_argv) - 1, 2):
     _k = _argv[_i].lstrip('-')
@@ -81,6 +82,10 @@ _spec = importlib.util.spec_from_file_location('heart', os.path.join(_here, 'hea
 H = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(H)
 H.RADIAL_SCALE = ARGS['radial']
+# D-034 follow-ups: clean cut ends on the upright vessels (`--vend fade` = the
+# first E-003 bake) and the rounder apex (`--apex 0.62` = the first E-003 bake)
+H.VEND = ARGS['vend']
+H.APEX = ARGS['apex']
 # E-003: the silhouette switch (bio E-002 H5, H6; 0 = the E-002 egg and auricles)
 H.anatomy(ARGS['sil'], ARGS['pose'])
 np.seterr(all='ignore')
@@ -108,7 +113,9 @@ COL = {
     'myoDeep': lin(0x7C2F2E),
     'myoWarm': lin(0x9A4436),
     'atr': lin(0x742C2E),  # atria: darker, more purple (#6A2730..#7E3329)
-    'auricle': lin(0x6E2931),
+    # auricles (--vfix: bio E-003 E3-6, lit target inside #6A2730..#7E3329;
+    # the first E-003 bake's #6E2931 rendered #774144..#7A464A, too grey)
+    'auricle': lin(0x6E2931) if not ARGS['vfix'] else lin(0x701923),
     # fat: E-003 calibrated toward the sampled R-A1 mean #D39D4F (E-002 limit
     # 3; bio E-002 H2): base #DDB463, gold #D2A250, cream no lighter than
     # #EBCB7E; --fatpal r12 gives the E-002 R12 values for the comparison
@@ -124,6 +131,7 @@ COL = {
     # H4 c; D-030 (3), F-010)
     'vein': lin(0x57232F),
     'veinEdge': lin(0x63293A),
+    'veinAcv': lin(0x6B2C3C),  # anterior cardiac veins' crown (--vfix): hue 345, B/R 0.56
     # great vessels (bio E-002 H7 e, R12 Q2.4): a yellowish-white adventitia
     # with soft pink patches and a fine web of small vessels (vasa vasorum);
     # the caval and pulmonary veins a muted mauve-pink (H7 d)
@@ -543,12 +551,59 @@ def hi_body(arteries):
     # great vessels: glossy below the pericardial reflection, satin above
     wves = WET['vessel'] + (WET['vesselLow'] - WET['vessel']) * (1 - sstep(L + 0.035, L + 0.07, V[:, 1]))
     wet = wet + (wves - wet) * ves
-    return V, T, alb, wet, V0, M, np.stack([ves, fat], 1)
+    if ARGS['vfix']:
+        # a little less film on the auricles (their sheen greyed the tone, E3-6)
+        wet = wet - 0.3 * au * (1 - fat) * (1 - ves)
+    return V, T, alb, wet, V0, M, np.stack([ves, fat, au * (1 - ves)], 1)
 
 
-def sweep_flat(C, R, radial, flat=1.0):
-    """Tube along C (outward-wound), optionally flattened against the surface."""
+def dome_ends(V, N, T, centres, C, R, radial, rings=4):
+    """Close both ends of a swept tube with a hemispherical dome (D-034
+    follow-up: an open vein end showed its inside to the normal and AO bakes,
+    the bright foil at the crux, E-003 open item 2)."""
+    V, N, T, centres = [V], [N], [list(map(tuple, T))], [centres]
+    n = len(V[0])
+    a = np.linspace(0, 2 * math.pi, radial, endpoint=False)
+    for end in (0, len(C) - 1):
+        j = 1 if end == 0 else len(C) - 2
+        tan = C[end] - C[j]
+        tan = tan / max(np.linalg.norm(tan), 1e-12)
+        ring0 = V[0][end * radial:(end + 1) * radial]
+        rad = ring0 - C[end]
+        prev = list(range(end * radial, (end + 1) * radial))
+        for k in range(1, rings + 1):
+            ph = 0.5 * math.pi * k / (rings + 1)
+            pts = C[end] + rad * math.cos(ph) + tan * (R[end] * math.sin(ph))
+            nn = rad * math.cos(ph) / max(R[end], 1e-9) + tan * math.sin(ph)
+            V.append(pts)
+            N.append(nn)
+            centres.append(np.repeat(C[end][None, :], radial, axis=0))
+            cur = list(range(n, n + radial))
+            n += radial
+            for i in range(radial):
+                i1 = (i + 1) % radial
+                T[0] += [(prev[i], cur[i], prev[i1]), (prev[i1], cur[i], cur[i1])]
+            prev = cur
+        V.append((C[end] + tan * R[end])[None, :])
+        N.append(tan[None, :])
+        centres.append(C[end][None, :])
+        tip = n
+        n += 1
+        for i in range(radial):
+            T[0].append((prev[i], tip, prev[(i + 1) % radial]))
+    return np.vstack(V), np.vstack(N), np.array(T[0], dtype=np.int64), np.vstack(centres)
+
+
+def sweep_flat(C, R, radial, flat=1.0, domes=False):
+    """Tube along C (outward-wound), optionally flattened against the
+    surface, optionally closed by domes at both ends."""
     V, N, T, centres = H.sweep(C, R, radial)
+    radii = np.repeat(R, radial)
+    if domes:
+        V, N, T, centres = dome_ends(V, N, T, centres, C, R, radial)
+        nd = (len(V) - len(radii)) // 2
+        radii = np.concatenate([radii, np.full(nd, R[0]), np.full(len(V) - len(radii) - nd, R[-1])])
+    sweep_flat.last = (centres, radii)
     if flat < 1.0:
         n = H.normals_at(centres)
         off = V - centres
@@ -580,10 +635,21 @@ VEINS = [
     ('SCV', [(-105, 1.01), (-125, 1.012), (-145, 1.006), (-155, 0.995)], 0.0022, 0.0034, 0.0, None),
     ('ACV1', [(-42, 0.58), (-37, 0.78), (-33, 0.93), (-31, 1.03)], 0.0018, 0.0027, 0.0008, None),
     ('ACV2', [(-72, 0.55), (-68, 0.75), (-64, 0.9), (-62, 1.03)], 0.0019, 0.0028, 0.0008, None),
+    # (--vfix 1, D-034 follow-up: the anterior cardiac veins wider, rounder and
+    # with a lighter crown, so they read as small veins, not dark lines; see
+    # VFIX below)
     ('LMV', [(102, 0.35), (100, 0.6), (98, 0.85), (96, 1.008)], 0.0022, 0.0034, 0.0009, None),
     # inferior (posterior) vein of the left ventricle into the sinus (H4 e)
     ('ILV', [(142, 0.3), (140, 0.55), (139, 0.8), (142, 1.0)], 0.0022, 0.0036, 0.0009, None),
 ]
+
+
+# --vfix 1 (D-034 follow-up, E-003 open items 2 and 3): radius x of the
+# anterior cardiac veins and their flattening (1 = round; their crown colour
+# is COL veinAcv), the coronary sinus end sinking into the right atrium's
+# wall over its last part (radii), domes on every vein end, the highest a
+# vein's crown may stand above the surface (m at 3x; inside the bake cage)
+VFIX = {'acvR': 1.35, 'acvFlat': 0.95, 'csSink': 1.4, 'domes': True, 'top': 0.0048}
 
 
 def hi_vessels(low):
@@ -604,10 +670,35 @@ def hi_vessels(low):
     kd.balance()
     avoid = []
     if ARGS['veins']:
+        fix = bool(ARGS['vfix'])
         for name, pairs, r0, r1, tort, buried in VEINS:
+            acv = fix and name.startswith('ACV')
+            if acv:
+                r0, r1 = r0 * VFIX['acvR'], r1 * VFIX['acvR']
             C, R = H.coronary_centreline(pairs, 40, r0, r1, tort=tort, wl=0.05, sink_end=False, phase=7.0, sink=False)
             R = r0 + (r1 - r0) * np.linspace(0, 1, len(R))
             vis = np.ones(len(C))
+            flat = VFIX['acvFlat'] if acv else 0.8
+            if fix:
+                # the crown of a raised vein must stay inside the bake's ray
+                # start (cage 6 mm): above it, the rays start INSIDE the tube
+                # and hit its inner faces (inverted normals: the foil at the
+                # coronary sinus / crux, E-003 open item 2). Veins whose top
+                # would rise above VFIX['top'] sink by the excess (the sinus
+                # lies down in the posterior groove; small veins unchanged)
+                excess = np.maximum(0.0, 0.5 * R + flat * R - VFIX['top'])
+                C = C - H.normals_at(C) * excess[:, None]
+            if fix and name == 'CS':
+                # the sinus opens into the right atrium: its end goes into the
+                # wall instead of stopping open on the surface
+                C = C - H.normals_at(C) * (VFIX['csSink'] * R * sstep(0.8, 1.0, np.linspace(0, 1, len(C))))[:, None]
+            if acv:
+                # bio E-003 E3-4: where an anterior cardiac vein crosses the
+                # groove fat it runs UNDER the fat (no line on the fat); on the
+                # muscle it stays a round raised vessel with its own film
+                bw = sstep(0.35, 0.75, H.fat_share(H.project(C.copy())))
+                C = C - H.normals_at(C) * (3.0 * R * bw)[:, None]
+                vis = 1 - bw
             if buried is not None:
                 _th, sv = H.theta_s(C)
                 # dive under the groove fat: 3 radii deeper over the range
@@ -616,8 +707,9 @@ def hi_vessels(low):
                 vis = 1 - bw
             Cd, Rd = densify(C, R, 3)
             # H4 b: round, slightly raised (flattening 0.8, not 0.6)
-            V, T = sweep_flat(Cd, Rd, 16, 0.8)
-            parts.append(('vein_' + name, V, T, 'vein', (Cd, Rd)))
+            V, T = sweep_flat(Cd, Rd, 16, flat, domes=fix and VFIX['domes'])
+            # per-vertex ring centre and radius (domes included), for the colour
+            parts.append(('vein_' + name, V, T, 'vein', sweep_flat.last + (acv,)))
             keep = vis > 0.5
             if keep.any():
                 # the visible parts, for the spot rule (bio E-002 H3 b)
@@ -932,25 +1024,29 @@ def main():
             a = np.tile(COL['artery'], (len(Vp), 1)) * (1 + 0.06 * nz('streak', Vp, (1, 0.4, 1)))[:, None]
         else:
             # H4 c: base on the crown, the lighter edge colour on the flanks
-            Cd, Rd = cl
-            ring = len(Vp) // len(Cd)
-            ctr = np.repeat(Cd, ring, axis=0)
+            ctr, rv, acv = cl
             nn = H.normals_at(ctr)
-            up = np.clip(((Vp - ctr) * nn).sum(axis=1) / np.maximum(np.repeat(Rd, ring), 1e-6), 0, 1)
-            a = COL['veinEdge'] + (COL['vein'] - COL['veinEdge']) * up[:, None]
+            up = np.clip(((Vp - ctr) * nn).sum(axis=1) / np.maximum(rv, 1e-6), 0, 1)
+            if acv:
+                # --vfix: the small anterior cardiac veins with a lighter
+                # plum crown and flanks that blend into the muscle (a small
+                # round vein on the right ventricle, not a dark ink line)
+                a = COL['myoDeep'] + (COL['veinAcv'] - COL['myoDeep']) * sstep(0.0, 0.55, up)[:, None]
+            else:
+                a = COL['veinEdge'] + (COL['vein'] - COL['veinEdge']) * up[:, None]
             a = a * (1 + 0.04 * nz('col2', Vp))[:, None]
         parts_V.append(Vp)
         parts_T.append(Tp + off)
         parts_A.append(a)
         parts_W.append(np.full(len(Vp), WET[kind]))
-        parts_M.append(np.zeros((len(Vp), 2)))
+        parts_M.append(np.zeros((len(Vp), 3)))
         off += len(Vp)
     for name, Vp, Tp, cols in hi_caps():
         parts_V.append(Vp)
         parts_T.append(Tp + off)
         parts_A.append(np.array([COL[k] for k in cols]))
         parts_W.append(np.array([WET[k] for k in cols]))
-        parts_M.append(np.tile([1.0, 0.0], (len(Vp), 1)))
+        parts_M.append(np.tile([1.0, 0.0, 0.0], (len(Vp), 1)))
         off += len(Vp)
     VH = np.vstack(parts_V)
     TH = np.vstack(parts_T)
@@ -963,9 +1059,9 @@ def main():
     ca.data.foreach_set('color', np.hstack([AH, np.ones((len(AH), 1))]).astype(np.float32).ravel())
     cw = hi_ob.data.color_attributes.new('wet', 'FLOAT_COLOR', 'POINT')
     cw.data.foreach_set('color', np.repeat(WH[:, None], 4, axis=1).astype(np.float32).ravel())
-    # E-003: R great-vessel share, G fat share (for the cavity floor in pack())
+    # E-003: R great-vessel share, G fat share, B auricle share (--vfix) (for the cavity floor in pack())
     cm = hi_ob.data.color_attributes.new('mask', 'FLOAT_COLOR', 'POINT')
-    cm.data.foreach_set('color', np.hstack([MH, np.zeros((len(MH), 1)), np.ones((len(MH), 1))]).astype(np.float32).ravel())
+    cm.data.foreach_set('color', np.hstack([MH, np.ones((len(MH), 1))]).astype(np.float32).ravel())
 
     low_ob = make_mesh('heart_low', V2, T2)
     oc = low_ob.data.color_attributes.new('occ', 'FLOAT_COLOR', 'POINT')
@@ -995,6 +1091,10 @@ def main():
         mfat = np.clip(imgs['mask'][..., 1:2], 0, 1)
         edge = 1 - np.abs(2 * mfat - 1)
         floor = np.maximum(0.45 + 0.27 * mves, 0.45 + 0.4 * edge)
+        if ARGS['vfix']:
+            # bio E-003 E3-6: no crevice between the auricle's lobes darker
+            # than its own contact shadow (B = auricle share)
+            floor = np.maximum(floor, 0.45 + 0.3 * np.clip(imgs['mask'][..., 2:3], 0, 1))
         cav = np.maximum(cav, floor)
         alb = to_srgb(np.clip(down(imgs['albedo'][..., :3] * cav), 0, 0.92))
         nrm = down(imgs['normal'][..., :3])
