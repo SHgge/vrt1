@@ -17,7 +17,8 @@ now 169 rows). What changed is listed in section 25 at the end. Revised again 20
 for Update 01 round 2 (the lesson-designer's 67 new lines reviewed in; 18 rows retired; 509 live rows): section 32.
 Revised 2026-12-05 for Update 01 round 4 (S5-03 hint and switch lines; S4-06 pages after finding S-2; 516 live rows):
 section 33. Revised 2026-12-05 after the T-007 visual review (lens µm scale, S0-06 marks, S4-06 page 2 as captions,
-the hearts' overlay legend; 521 live rows): section 35.
+the hearts' overlay legend; 521 live rows): section 35. Revised 2026-12-06 (the «Бодит цус» stand named before its
+first press; 522 live rows): section 36.
 
 What this file is: every string a student (or the teacher, on the headset) can read, in Mongolian Cyrillic, with an
 English gloss. It is the single source the code copies strings from. Nothing here is implemented.
@@ -935,7 +936,7 @@ A wider button (the 14-letter «Барихгүй дарах» of "tap instead of
 characters: it must not stand in the caption's button place (bio T-005 follow-up m-16).
 | Mark | Strings (longest line 2, or the one line) |
 |---|---|
-| `next` | S0-04.fbr.1 (28), S0-04.fbr.2 (26), S0-06.fbr.1 (29), S1-01.cap.3 (29; value caption, when S1-01.cap.4 follows), S1-01.cap.4 (one line 40), S1-07.cap.3 (29), S2-01.fbr.1 (27), S2-01.fbr.2 (25), S2-03.cap.4 (26), S2-04.fbr.1 (21), S2-04.fbr.2 (one line 31), S2-05.cap.3 (one line 42), S2-05.cap.4 (one line 33), S3-03.fbr.1 (18), S3-04.fbr.1 (28), S3-05.cap.2 (16), S3-05.cap.3 (27), S3-05.cap.4 (29), S3-06.cap.3 (25), S3-08.cap.1 (27), S4-03.fbr.1 (one line 38), S4-04.cap.0 (26; value caption), S4-04.cap.3 (23), S4-05.fbr.1 (one line 38), S4-06.cap.1 (one line 32); Update 01 (section 34): S0-07.fbr.1 (20), S0-09.cap.1 (28), S0-09.fbr.2 (27), S2-11.cap.2 (14), S3-11.fbr.1 (26), S3-12.fbr.1 (27), S3-12.fbr.2 (29), S4-06.fbr.2 (one line 25), S5-05.fbr.1 (one line 38), S5-05.fbr.2 (23), S5-05.fbr.3 (one line 40), S5-05.fbr.4 (one line 33), S5-05.fbr.5 (one line 35); section 35: S0-06.cap.5 (29; value caption), S2-06.cap.2 (27; in the lens of S2-11), S4-06.cap.4 (23), S4-06.cap.5 (25) |
+| `next` | S0-04.fbr.1 (28), S0-04.fbr.2 (26), S0-06.fbr.1 (29), S1-01.cap.3 (29; value caption, when S1-01.cap.4 follows), S1-01.cap.4 (one line 40), S1-07.cap.3 (29), S2-01.fbr.1 (27), S2-01.fbr.2 (25), S2-03.cap.4 (26), S2-04.fbr.1 (21), S2-04.fbr.2 (one line 31), S2-05.cap.3 (one line 42), S2-05.cap.4 (one line 33), S3-03.fbr.1 (18), S3-04.fbr.1 (28), S3-05.cap.2 (16), S3-05.cap.3 (27), S3-05.cap.4 (29), S3-06.cap.3 (25), S3-08.cap.1 (27), S4-03.fbr.1 (one line 38), S4-04.cap.0 (26; value caption), S4-04.cap.3 (23), S4-05.fbr.1 (one line 38), S4-06.cap.1 (one line 32); Update 01 (section 34): S0-07.fbr.1 (20), S0-09.cap.1 (28), S0-09.fbr.2 (27), S2-11.cap.2 (14), S3-11.fbr.1 (26), S3-12.fbr.1 (27), S3-12.fbr.2 (29), S4-06.fbr.2 (one line 25), S5-05.fbr.1 (one line 38), S5-05.fbr.2 (23), S5-05.fbr.3 (one line 40), S5-05.fbr.4 (one line 33), S5-05.fbr.5 (one line 35); section 35: S0-06.cap.5 (29; value caption), S2-06.cap.2 (27; in the lens of S2-11), S4-06.cap.4 (23), S4-06.cap.5 (25); section 36: S0-09.cap.3 (25), S0-09.fbr.1 (18; the build already shows it with "next", SCENES U.14) |
 | `tap` | S1-07.cap.1 (27), S1-07.cap.2 (25), S4-03.cap.1 (27), S4-04.cap.1 (28), S4-04.cap.2 (one line 41), S4-05.cap.1 (one line 39), S4-05.cap.2 (27); their hint lines S1-07.h1.1 (26), S4-03.h1.1 (28), S4-04.h1.1 (29) |
 | `none` | S0-04.cap.1, S0-06.cap.1, .cap.4, .cap.6 (value captions .cap.4, .cap.6; .cap.6 completes by the dial), S1-01.cap.1, S1-01.cap.2 (value), S1-02.cap.1, S1-03.cap.1, S1-04.cap.1, S1-05.cap.1, S1-06.cap.1, S1-08.cap.1, S2-01.cap.1, S2-03.cap.1 (value), S2-04.cap.0, .cap.1, .cap.2, .cap.3, S2-05.cap.2, S2-06.cap.1, S2-09.cap.1, S3-03.cap.1, .cap.2, .cap.3, S3-04.cap.1, .cap.2, .cap.3, S3-05.cap.1, S3-06.cap.1, .cap.2, S4-01.cap.1, S4-06.cap.0; section 35: S4-10.pan.1 (36 / 31, shown in the caption layout so the cut heart stays in view; completes by the second press on the cross-cut target) |
 | (reserve) | S3-05.cap.0 (shown on no route; 29, fits `next`) |
@@ -1658,4 +1659,47 @@ Rows: 521 live (516 + 5 new) + 22 retired. Science: FACTS F-185, F-153, F-190, F
 the room's time label, the heart during S3-12); no confidence changed. All new and changed rows are AI Mongolian and need
 the biology teacher's read (section 20); ROOM.call.1 / .2 and S4-06.cap.4 / .5 go on the physician's list with S4-06.fig.2.
 `src/lesson/strings.js` must be regenerated with `node tools/strings-from-script.mjs` (the main session runs it).
+
+## 36. Thirteenth pass, 2026-12-06: the «Бодит цус» stand named before its first press (T-007)
+
+Input: xr's stand target (`src/core/true-blood-stand.js`: a placard of packed red discs on the cutaway's top edge, no
+word on it; one press toggles the model between the enlarged drawn cells and the opaque red real-blood face, S0-09.fbr.1
+while on), D-033 item 3, SCENES U.14 ("owed: a SCRIPT row that names the stand before its first press", UI-43 / UI-68),
+FACTS F-185 (d). The lesson-designer proposed «Тавиур дээрх «Бодит цус»-ыг дарж үзээрэй.» Lengths counted by hand,
+letter by letter; `audit:text-fits` is binding.
+
+### 36.1 New row
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| S0-09.cap.3 | cap | Загвар дээрх «Бодит цус» товчийг дарж,<br>бодит цусыг харж үзээрэй. | 38 / 25 | NEW: press the «Бодит цус» ("Real blood") button on the model and have a look at real blood. `btn: next` (a caption with "next"; the press on the stand is the free alternative). Names the symbol target before its first press (UI-43 / UI-68; S1-07.btn.1 ruling). Pattern of S0-07.cap.2 «Шатны товчийг дараарай» and S1-07.cap.1 (name of the target + «товчийг»; then what it shows in plain words). CONDITIONS: (1) on every route the stand is offered (`offerTrueBlood(true)`) only from the moment this row is shown, never before; on the main route it is the page right after S0-09.cap.1. (2) The row completes by «Дараах» OR by the first press "on": after S0-09.fbr.1 and its «Дараах» the step goes on to S0-09.cap.2 - this row is never shown again while the real blood is on (it would invite a press that has already been made). (3) Later steps in the room keep the stand as a free tool without naming it again (named once on the route) | F-185 | G-131, G-133 | final |
+
+### 36.2 Rulings on the proposed wording
+
+| Point | Ruling |
+|---|---|
+| «Тавиур» | NOT used. It is a shelf or rack in everyday Mongolian, it is in no GLOSSARY row, and the room already has things a student would call that (the hearts' stands, the bench shelf and the bin racks of S5-05). What the student sees is a small sign with red discs, pressed like the other targets: the lesson's word for such a target is «товч» (S0-07.cap.2, S1-07.cap.1). Its place is given by «Загвар дээрх» ("on the model"; «загвар» is G-174's short form after S0-09.cap.1, as in S0-09.h1.1) |
+| «Бодит цус»-ыг | NOT used. A case ending hyphenated onto a quoted name is hard to read for a 14-year-old and splits the name the student must match; the name stands unchanged in apposition before «товчийг» («Бодит цус» exactly, G-131, S1-07.btn.1) |
+| «дарж үзээрэй» | Kept in spirit: line 2 «харж үзээрэй» ("have a look") is the friendly invitation (R-1) and says what the press shows, so the name is tied to its meaning; «бодит цус» lower case on line 2, as in S1-07.cap.1 |
+| Toggle back | Not written (no room: a third line «Дахин дарвал буцна.» would make 82 of the planned 80). The stand's chosen state (thick outline and mark, UI-80) shows that it is on; S0-09.fbr.1 is shown while it is on |
+
+### 36.3 Changed marks
+
+| Row | What was done |
+|---|---|
+| Section 18 `next` | + S0-09.cap.3 (25) and S0-09.fbr.1 (18). S0-09.fbr.1 was in no mark list although SCENES U.14 and the build (`withTrueBlood`, `caption(..., { withNext: true })`) show it with «Дараах»; no text change |
+
+Timing and routes (for the lesson-designer and the main session): one page more, about 4 s of reading (63 / 15) + 1.5 s
+for the press, about 6 s. Main route: 25:49 (commit f3f7071) + about 6 s = about 25:55, under the 26:00 of D-033 (2).
+Jury demo: 7:25 + 6 s would pass its 7:30; the demo's S0-09 (.cap.2, .fbr.2 only) may therefore keep the stand HIDDEN
+instead of showing this row - scientifically acceptable, because NOTE.note.35 «Бодит цусанд эс, ялтас үүнээс хавьгүй
+олон.» stands on the strip whenever the cutaway is the active exhibit (D-033 (1)), which is the honesty label the room
+needs; if the demo keeps the stand, it shows this row first and the designer trims the time elsewhere. Short route: no
+S0-09; a route that offers the stand without S0-09 shows this row first (condition 1).
+
+Rows: 522 live (521 + 1 new) + 22 retired; OVER 0. Science unchanged (F-185 (d) already rules the real-blood face; no
+FACTS row changed). Not on the physician's list (no medical claim). Biology teacher's read (section 20): is «товч» right
+for a sign standing on the model, and does «Загвар дээрх «Бодит цус» товчийг дарж,» read naturally? `src/lesson/strings.js`
+must be regenerated with `node tools/strings-from-script.mjs` (new key S0-09.cap.3; META gains `btn: 'next'` on
+S0-09.cap.3 and S0-09.fbr.1; the main session runs it).
 
