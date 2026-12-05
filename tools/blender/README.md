@@ -4,18 +4,24 @@ Everything here is a Python script that Blender runs WITHOUT a window and withou
 model from elsewhere (D-028). The output is a project-made asset (licence row in `docs/art/ASSETS.md`); anyone can
 rebuild it bit for bit from this folder.
 
-## heart.py - the anatomical heart model (experiment E-001, T-007)
+## heart.py - the anatomical heart model (experiments E-001 .. E-003, T-007)
 
 ```sh
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
-    -P tools/blender/heart.py -- --out src/assets/models/heart-u01.glb
+    -P tools/blender/heart.py -- --out <scratch>/heart-lowpoly.glb [--sil 1] [--pose stand]
 ```
+
+Since E-003 (D-032) heart.py is mainly the module `heart_bake.py` imports; nothing it writes alone is shipped (the
+E-001 file `heart-u01.glb` was removed from the repository). Run alone it still writes the E-001-format low-poly GLB
+(stored normals, `_ABAND`) to `--out` for dev checks.
 
 Run it from the repository root. Blender 5.3 (any 4.x / 5.x with numpy should work); about 30 s on an M-class Mac.
 
 | Argument | Default | What |
 |---|---|---|
-| `--out` | `src/assets/models/heart-u01.glb` | output GLB |
+| `--out` | (none) | output GLB (dev checks only; nothing is written without it) |
+| `--sil` | `1` | E-003 silhouette (bio E-002 H5, H6): flat diaphragmatic face, acute-margin ridge (60-90 degrees), blunter apex, broad triangular right auricle, hooked left auricle, the continuous right-ventricle fat layer; `0` = the E-002 egg, auricles and fat tubes |
+| `--pose` | `stand` | `stand`: great vessels as capped stubs authored for the 42-degree stand; `upright`: the owner's presentation (stand tilt plus 22 degrees apex-forward pitch about the aortic root), vessels continued and fading out |
 | `--voxel` | `0.0025` | grid step of the distance field (m, at 3x); smaller = finer before decimation, slower |
 | `--budget` | `19400` | triangles of `Heart_Geometry` (cap 20,000, ART_BIBLE K.3.8); the body is decimated to fit after the coronary tree and the caps |
 | `--seed` | `7` | seed of every noise (fixed: the same seed gives the same file) |
@@ -36,18 +42,30 @@ occlusion, fat share, scar weight as bytes); scene extras `plaque`, `plaqueN`, `
 Since E-002 (2026-12-05) heart.py carries the bio E-001 fixes (F1 great vessels authored upright in the stand's display
 frame, F2 narrower LAD territory, F4 fat share from the fat geometry only with broad RV lobules, F5 LAD wrapping the apex
 into the posterior groove), the thicker lobulated fat and sunk arteries of D-030 / R12: running it no longer reproduces
-the committed E-001 file `heart-u01.glb` (that file stays as the E-001 artefact until the owner decides).
+the E-001 file `heart-u01.glb`, which the owner removed (D-032).
 
 Rules: never open the GUI to edit the result by hand (the script is the source); never import a downloaded model,
 texture or HDRI; keep the triangle cap; rebuild and re-shoot `?dev=u01-heart-ab` after any change.
 
-## heart_bake.py - the baked heart (experiment E-002, T-007, D-029, D-030)
+## heart_bake.py - the baked heart (experiments E-002, E-003, T-007, D-029, D-030, D-032)
 
 ```sh
+# E-003, shipped (upright presentation) and the dev-only stand version
 /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
-    -P tools/blender/heart_bake.py -- --out src/assets/models/heart-e002 \
-    [--alt <scratch prefix for 1024^2 copies>]
+    -P tools/blender/heart_bake.py -- --out src/assets/models/heart-e003 --pose upright
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
+    -P tools/blender/heart_bake.py -- --out src/assets/models/heart-e003s --pose stand
+# E-002 as committed: --out src/assets/models/heart-e002 --sil 0 --pose stand --fatpal r12 --islands 0 with the
+# E-002 versions of the two scripts (git show 3ba2677:tools/blender/heart_bake.py); the E-003 scripts change veins,
+# vessels and relief, so they do not rebuild E-002 bit for bit
 ```
+
+E-003 arguments (beside those below): `--sil` and `--pose` (passed to heart.py), `--fatpal ra1` (fat calibrated toward
+the sampled reference R-A1: base `#DDB463`, gold `#D2A250`; `r12` = the E-002 values), `--islands 1` (fat islands and
+muscle holes under 1 cm^2 on the model removed on the high-poly base mesh, bio F4 a). E-003 also bakes a mask (great
+vessel share, fat share) that raises the cavity floor in the vessel crevices and across the fat edge (no dark outline,
+bio H1 c), writes `avoid` (visible vein centrelines, D1-D3) and `pose` into the GLB extras, and on the upright pose
+stores each continued vessel's fade (0 .. 1) in COLOR_0.r of the vessel band (the program discards by a stable dither).
 
 Imports `heart.py` as a module (its own arguments are read only when it is the script Blender runs) and builds:
 

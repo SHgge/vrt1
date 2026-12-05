@@ -242,6 +242,12 @@ function territory(theta, s, out = [0, 0, 0]) {
 
 /** The LAD course (theta, s); bio E-001 F5: it wraps the apex by crossing
  *  the tip and running a few cm up the posterior groove (-170 = 190). */
+/** The second and third diagonals (theta, s). */
+const D1_PAIRS = [[32, 0.8], [50, 0.72], [67, 0.6], [80, 0.48]];
+// E-003 / bio E-002 H3 b: D2 a little higher, D3 nearer the apex (as
+// tools/blender/heart.py), so 2 spots fit 1.5 cm clear of every vessel
+const D2_PAIRS = [[28.5, 0.6], [46, 0.52], [63, 0.44], [76, 0.36]];
+const D3_PAIRS = [[27, 0.28], [38, 0.19], [48, 0.11]];
 const LAD_PAIRS = [[52, 0.995], [44, 0.95], [33, 0.84], [30.5, 0.745], [28.5, 0.62], [27.5, 0.42], [26.5, 0.22], [29, 0.1], [30, 0.04], [60, 0.012], [150, 0.012], [190, 0.03], [190, 0.07]];
 
 /** Stand tilt about z (HEART_LAYOUT.tilt): bio E-001 F1 authors the great
@@ -594,9 +600,9 @@ function buildHeartGeometry() {
 	const fatLift = (sv) => 0.0085 * Math.min(1, sv / 0.3);
 	const LAD = LAD_PAIRS;
 	artery(LAD, 0.0068, 0.0028, 56, V(0.018, L + 0.004, 0.04), true);
-	artery([[32, 0.8], [50, 0.72], [67, 0.6], [80, 0.48]], 0.0042, 0.0022, 16);
-	artery([[28.5, 0.6], [47, 0.5], [62, 0.38], [72, 0.28]], 0.0036, 0.002, 14);
-	artery([[27.5, 0.38], [43, 0.28], [55, 0.18]], 0.003, 0.0018, 12);
+	artery(D1_PAIRS, 0.0042, 0.0022, 16);
+	artery(D2_PAIRS, 0.0036, 0.002, 14);
+	artery(D3_PAIRS, 0.003, 0.0018, 12);
 	artery([[52, 0.995], [75, 0.995], [100, 0.99], [125, 0.98], [150, 0.97]], 0.006, 0.0035, 28, null, true);
 	artery([[96, 0.99], [101, 0.82], [106, 0.62], [110, 0.42]], 0.004, 0.002, 14);
 	artery([[-24, 0.995], [-55, 0.995], [-86, 0.995], [-116, 0.995], [-146, 0.99], [-171, 0.985]], 0.0068, 0.0045, 36, V(-0.024, L + 0.022, 0.052), true);
@@ -695,7 +701,9 @@ void main() {
 	vec3 n = normal;
 	float L = ${f5(HEART.ventricleLength)};
 	float s = p.y / L;
-	vec4 w = color;
+	// great vessels and caps (bands 4, 5): R carries the E-003 fade-out of the
+	// continued vessels (heart-glb.js), never a territory weight
+	vec4 w = aBand.x > 3.5 && aBand.x < 5.5 ? vec4( 0.0 ) : color;
 	// per-vertex contraction: territories scaled by uContract; the scar 0
 	float c = clamp( 1.0 - w.r * ( 1.0 - uContract.x ) - w.g * ( 1.0 - uContract.y ) - w.b * ( 1.0 - uContract.z ), 0.0, 1.0 );
 	float scar = uScar * aBand.w;
@@ -722,7 +730,7 @@ void main() {
 	// scar slightly sunken where it shows on the surface (never a hole)
 	if ( aBand.x < 0.5 ) p -= normal * 0.0015 * uScar * aBand.w;
 	vRest = position;
-	vRegion = w;
+	vRegion = aBand.x > 3.5 && aBand.x < 5.5 ? color : w;
 	vBand = aBand;
 	vec4 wp = modelMatrix * vec4( p, 1.0 );
 	vWorldPos = wp.xyz;
@@ -791,6 +799,9 @@ void main() {
 	int band = int( vBand.x + 0.5 );
 	// dithered dissolve (cut form swap, K.3.7): stable object-space noise
 	if ( uDissolve > 0.0 && h31( floor( vRest * 900.0 ) ) < uDissolve ) discard;
+	// E-003 upright presentation: the continued great vessels fade out over
+	// their last few cm (same stable object-space dither as the dissolve)
+	if ( ( band == 4 || band == 5 ) && vRegion.r > 0.001 && h31( floor( vRest * 900.0 ) + 17.0 ) < vRegion.r ) discard;
 	// the cross-cut form: the part below the cut is not drawn
 	if ( uCut.x > 0.5 && band != 6 && vRest.y < uCut.y ) discard;
 	// maps sampled in uniform control flow (mip selection needs derivatives)
@@ -864,7 +875,10 @@ void main() {
 	// the albedo (fat G/R about 0.7 in linear light, muscle about 0.16).
 	float fatty = smoothstep( 0.3, 0.6, mapAlb.g / max( mapAlb.r, 0.001 ) );
 	float wet = band == 5 ? 0.0 : band == 4 ? mix( 0.32, 0.7, 1.0 - smoothstep( ${f5(HEART.ventricleLength + 0.035)}, ${f5(HEART.ventricleLength + 0.07)}, vRest.y ) ) : band == 3 ? 0.85 : mix( mix( 0.82, 1.0, fatty ), 0.72, vRegion.a );
-	if ( mapped ) gloss = smoothstep( 0.0, 0.3, wet );
+	// E-003 (R12 Q2.6, bio E-002 H7 e): with the maps the adventitia above the
+	// pericardial reflection is satin-matte (no plastic sheen), below it wet
+	if ( mapped ) gloss = band == 4 ? 0.3 + 0.7 * smoothstep( 0.35, 0.7, wet ) : smoothstep( 0.0, 0.3, wet );
+	if ( mapped && band == 4 ) wet *= smoothstep( 0.3, 0.7, wet );
 	albedo *= occ;
 	// supply overlay (diagram, X-30): pattern + lightness, never hue alone
 	float level = uOverlay.x;
@@ -1059,9 +1073,19 @@ function sharedGeometry() {
 		const box = h.geometry.boundingBox;
 		const centre = box.getCenter(new THREE.Vector3());
 		shared = { ...h, slice, centre, size: box.getSize(new THREE.Vector3()) };
-		shared.spots = seedHeartSpots(h.geometry, ladPolyline());
+		shared.spots = seedHeartSpots(h.geometry, ladPolyline(), [diagPolyline(D1_PAIRS, 0.0042), diagPolyline(D2_PAIRS, 0.0036), diagPolyline(D3_PAIRS, 0.003)]);
 	}
 	return shared;
+}
+
+/** A diagonal on the surface (heart frame) for the spot rule (bio E-002 H3 b). */
+function diagPolyline(pairs, r) {
+	const points = [];
+	for (let k = 0; k <= 40; k++) {
+		const [th, sv] = pairAt(pairs, k / 40);
+		points.push(ventPoint(th, sv, 0));
+	}
+	return { r, points };
 }
 
 /** The LAD course on the ventricles' surface (heart frame), for the spot rule. */
@@ -1081,9 +1105,18 @@ function ladPolyline() {
  * F3: only on the LV front wall (theta >= grooveFront + 8 = 36 degrees) and
  * at least 1.5 cm (model) from the LAD centreline (`lad`, heart frame), so a
  * spot never lies on the right ventricle or touches the artery or its fat.
- * Shared by the procedural heart and the GLB hearts (src/bio/heart-glb.js).
+ * Bio E-002 H3 b: also at least 0.011 + r + 0.004 m from every line of
+ * `avoid` ([{ points, r }]: visible veins, D2 and D3), so no spot outline
+ * touches a vessel. Shared by the procedural heart and the GLB hearts
+ * (src/bio/heart-glb.js).
  */
-export function seedHeartSpots(g, lad) {
+const SPOT_SAMPLES = [
+	[1 / 3, 1 / 3],
+	[2 / 3, 1 / 6],
+	[1 / 6, 2 / 3],
+	[1 / 6, 1 / 6],
+];
+export function seedHeartSpots(g, lad, avoid = []) {
 	const pos = g.attributes.position;
 	const col = g.attributes.color;
 	const band = g.attributes.aBand;
@@ -1100,14 +1133,19 @@ export function seedHeartSpots(g, lad) {
 		let near = Infinity;
 		for (const p of lad) near = Math.min(near, p.distanceToSquared(v));
 		if (near < 0.015 * 0.015) return;
+		for (const a of avoid) {
+			const lim = (0.015 + a.r) * (0.015 + a.r);
+			for (const p of a.points) if (p.distanceToSquared(v) < lim) return;
+		}
 		// centred ON a hatch line: snap candidates within 4 mm of one onto it
 		const d = dir.dot(v) / HATCH.spacing;
 		const off = (d - Math.round(d)) * HATCH.spacing;
 		if (Math.abs(off) > 0.004) return;
 		cand.push(v.clone().addScaledVector(dir, -off));
 	};
-	// vertices and triangle centres of the muscle band (a coarse mesh has few
-	// vertices in the small region the rule leaves)
+	// vertices and four points per triangle (centre and towards each corner)
+	// of the muscle band: a coarse mesh has few vertices in the small region
+	// the rule leaves, and the result must not depend on the tessellation
 	for (let i = 0; i < pos.count; i++) {
 		if (band.getX(i) !== BAND.muscle) continue;
 		v.fromBufferAttribute(pos, i);
@@ -1119,14 +1157,36 @@ export function seedHeartSpots(g, lad) {
 			const b = idx.getX(t + 1);
 			const c = idx.getX(t + 2);
 			if (band.getX(a) !== BAND.muscle || band.getX(b) !== BAND.muscle || band.getX(c) !== BAND.muscle) continue;
-			v.fromBufferAttribute(pos, a).add(_a.fromBufferAttribute(pos, b)).add(_b.fromBufferAttribute(pos, c)).multiplyScalar(1 / 3);
-			test(Math.min(col.getX(a), col.getX(b), col.getX(c)));
+			_a.fromBufferAttribute(pos, a);
+			_b.fromBufferAttribute(pos, b);
+			_c.fromBufferAttribute(pos, c);
+			const rMin = Math.min(col.getX(a), col.getX(b), col.getX(c));
+			for (const [wa, wb] of SPOT_SAMPLES) {
+				v.copy(_a).multiplyScalar(wa).addScaledVector(_b, wb).addScaledVector(_c, 1 - wa - wb);
+				test(rMin);
+			}
 		}
-	const rnd = seededRandom(1907);
+	// farthest-point choice (deterministic; E-003): start at the candidate
+	// farthest from the candidates' centre, then add the candidate farthest
+	// from those chosen while it is more than 4.5 cm away, up to 3; so the
+	// small free region yields as many spots as fit (F-190: 2-3)
 	const out = [];
-	for (let tries = 0; tries < 400 && out.length < 3 && cand.length; tries++) {
-		const c = cand[Math.floor(rnd() * cand.length)];
-		if (out.every((o) => o.distanceTo(c) > 0.045)) out.push(c);
+	if (cand.length) {
+		const mid = cand.reduce((m, c) => m.add(c), new THREE.Vector3()).multiplyScalar(1 / cand.length);
+		out.push(cand.reduce((best, c) => (c.distanceToSquared(mid) > best.distanceToSquared(mid) ? c : best)));
+		while (out.length < 3) {
+			let best = null;
+			let bestD = 0.045;
+			for (const c of cand) {
+				const d = Math.min(...out.map((o) => o.distanceTo(c)));
+				if (d > bestD) {
+					bestD = d;
+					best = c;
+				}
+			}
+			if (!best) break;
+			out.push(best);
+		}
 	}
 	return out.map((c) => new THREE.Vector4(c.x, c.y, c.z, 0.011));
 }

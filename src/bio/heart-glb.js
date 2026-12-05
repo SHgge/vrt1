@@ -1,8 +1,12 @@
 /**
- * @file Experiment E-001 (T-007, D-028; owner: cell-lookdev-artist): the
- * heart modelled by a headless Blender script (`tools/blender/heart.py`),
- * loaded from `assets/models/heart-u01.glb` and drawn by the SAME program
- * as the procedural hearts (`Bio_HeartModel`, src/bio/heart-model.js).
+ * @file The baked Blender heart (experiments E-001 .. E-003, T-007, D-028,
+ * D-029, D-032; owner: cell-lookdev-artist): built by headless Blender
+ * scripts (`tools/blender/heart_bake.py` on `tools/blender/heart.py`),
+ * loaded from `assets/models/heart-e003.glb` (default) and drawn by the SAME
+ * program as the procedural hearts (`Bio_HeartModel`, src/bio/heart-model.js).
+ * The E-001 file (heart-u01.glb, no maps) was removed under D-032; its
+ * attribute layout (`_ABAND`, stored normals) is still decoded for files
+ * written by heart.py alone.
  *
  * `createHeartModelsGLB(url?)` resolves to the same API as
  * `createHeartModels()` (two hearts, one shared geometry, two material
@@ -26,8 +30,16 @@
  * welded by quantized position and area weighted: the algorithm the bake
  * used, so the baked maps match) and with TEXCOORD_0, plus two maps named in
  * the scene extras (`maps.a` albedo + occlusion, `maps.n` object-space
- * normal). `createHeartModelsGLB(HEART_E002_URL)` loads them
- * and switches the shared program's uniform gate (`uMapOn`); no new program.
+ * normal). `createHeartModelsGLB(url)` loads them and switches the shared
+ * program's uniform gate (`uMapOn`); no new program.
+ *
+ * Experiment E-003 (D-032, bio E-002 review H1-H7): the same contract; the
+ * scene extras add `avoid` (the visible vein centrelines and D1-D3, radius
+ * per line) so the fragment spots keep clear of them (bio H3 b), and `pose`
+ * (the upright presentation the owner asked for: the heart frame turned by
+ * the stand tilt, then pitched apex-forward; its continued great vessels
+ * fade out by a dithered discard whose amount rides in COLOR_0.r on the
+ * vessel band, see heart-model.js).
  */
 import * as THREE from 'three';
 
@@ -36,9 +48,15 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
 const DEG = Math.PI / 180;
 
-/** Served path of the generated model (webpack copies src/assets). */
-export const HEART_GLB_URL = 'assets/models/heart-u01.glb';
-/** E-002: the baked heart (GLB + two maps beside it). */
+/** E-003: the current baked heart (GLB + two maps beside it). */
+export const HEART_E003_URL = 'assets/models/heart-e003.glb';
+/** Served path of the current baked heart (webpack copies src/assets). */
+export const HEART_GLB_URL = HEART_E003_URL;
+/** E-003, stand version (pitch 0, capped vessel stubs) for the stand-vs-
+ *  upright sheet; dev only (DEV_ONLY_ASSETS). */
+export const HEART_E003S_URL = 'assets/models/heart-e003s.glb';
+/** E-002: the previous baked heart, kept for the A/B sheets; dev only
+ *  (DEV_ONLY_ASSETS in webpack.config.cjs: not in the production build). */
 export const HEART_E002_URL = 'assets/models/heart-e002.glb';
 
 /**
@@ -174,6 +192,15 @@ function ladFrom(extras) {
 	return out;
 }
 
+/** E-003: the vessels the spots keep clear of ([{ name, r, points }], heart frame). */
+function avoidFrom(extras) {
+	return (extras.avoid || []).map((a) => {
+		const points = [];
+		for (let i = 0; i + 2 < a.p.length; i += 3) points.push(new THREE.Vector3(a.p[i], a.p[i + 1], a.p[i + 2]));
+		return { name: a.n, r: a.r, points };
+	});
+}
+
 /** The two E-002 maps (albedo with the fine cavity, sRGB; object-space normal, linear);
  *  never flipped (glTF UVs), mipmapped, uploaded before the session. */
 function loadMaps(url, maps) {
@@ -228,7 +255,7 @@ export function loadHeartGeometryGLB(url = HEART_GLB_URL) {
 					plaqueN: new THREE.Vector3().fromArray(extras.plaqueN || [0, 0, 1]).normalize(),
 					centre: box.getCenter(new THREE.Vector3()),
 					size: box.getSize(new THREE.Vector3()),
-					spots: seedHeartSpots(geometry, ladFrom(extras)),
+					spots: seedHeartSpots(geometry, ladFrom(extras), avoidFrom(extras)),
 					bytes: buffer.byteLength,
 					extras,
 					maps: textures,
@@ -252,7 +279,11 @@ function createHeart(name, side, geo) {
 	group.position.set(Math.sin(yaw) * d, L.eye[1] + Math.tan(L.elevation * DEG) * d, -Math.cos(yaw) * d);
 	const pose = new THREE.Group();
 	pose.name = `${name}_Pose`;
-	pose.rotation.set(0, -yaw - L.showLeftBorder * DEG, L.tilt * DEG, 'YXZ');
+	// E-003 upright presentation: the GLB names the pose its great vessels
+	// were authored for (extras.pose: tilt about z, then pitch apex-forward
+	// about x); the stand files have pitch 0
+	const pitch = (geo.extras.pose && geo.extras.pose.pitchDeg) || 0;
+	pose.rotation.set(-pitch * DEG, -yaw - L.showLeftBorder * DEG, L.tilt * DEG, 'YXZ');
 	group.add(pose);
 	const material = createHeartMaterial();
 	const mesh = new THREE.Mesh(geo.geometry, material);
@@ -260,7 +291,7 @@ function createHeart(name, side, geo) {
 	mesh.position.copy(geo.centre).negate();
 	mesh.userData.exaggeration = ['other-magnification', 'clarity-tint', 'omitted', 'model-animation'];
 	mesh.userData.magnification = HEART.magnification;
-	mesh.userData.source = geo.maps ? 'tools/blender/heart_bake.py (E-002)' : 'tools/blender/heart.py (E-001)';
+	mesh.userData.source = geo.maps ? `tools/blender/heart_bake.py (${(geo.extras.source || '').includes('E-003') ? 'E-003' : 'E-002'})` : 'tools/blender/heart.py';
 	pose.add(mesh);
 	const slice = new THREE.Mesh(geo.slice, material);
 	slice.name = `${name}_Slice`;
@@ -293,6 +324,8 @@ function createHeart(name, side, geo) {
 		slice,
 		material,
 		locator,
+		/** apex-forward pitch of this file's presentation (degrees) */
+		pitch,
 		state: 'rest',
 		setState(state) {
 			const s = HEART_STATES[state];

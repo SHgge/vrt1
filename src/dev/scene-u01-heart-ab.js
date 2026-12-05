@@ -1,8 +1,10 @@
 /**
- * @file `?dev=u01-heart-ab` - experiment E-001 (T-007, D-028; owner:
- * cell-lookdev-artist): the procedural heart (src/bio/heart-model.js) on
- * the LEFT stand and the Blender heart (tools/blender/heart.py ->
- * assets/models/heart-u01.glb, src/bio/heart-glb.js) on the RIGHT stand, in
+ * @file `?dev=u01-heart-ab` - experiments E-001 .. E-003 (T-007, D-028,
+ * D-032; owner: cell-lookdev-artist): the procedural heart
+ * (src/bio/heart-model.js) on the LEFT stand and the CURRENT baked Blender
+ * heart (HEART_GLB_URL, today E-003: tools/blender/heart_bake.py ->
+ * assets/models/heart-e003.glb + maps, src/bio/heart-glb.js) on the RIGHT
+ * stand, in
  * the model room, under the same lights, with the same program, the same
  * state and the same phase. Dev only (contract: src/dev/scene-blank.js);
  * inert without the URL parameter.

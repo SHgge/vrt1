@@ -1,26 +1,29 @@
 /**
- * @file `?dev=u01-heart-e002` - experiment E-002 (T-007, D-029, D-030;
- * owner: cell-lookdev-artist): the procedural heart (src/bio/heart-model.js),
- * the E-001 Blender heart (assets/models/heart-u01.glb) and the E-002 baked
- * heart (tools/blender/heart_bake.py -> assets/models/heart-e002.glb + two
- * maps) in the model room, same lights, same program `Bio_HeartModel`, same
- * state and phase. Dev only (contract: src/dev/scene-blank.js); inert
- * without the URL parameter.
+ * @file `?dev=u01-heart-e002` - experiments E-002 / E-003 (T-007, D-029,
+ * D-030, D-032; owner: cell-lookdev-artist): the procedural heart
+ * (src/bio/heart-model.js), the E-002 baked heart (assets/models/heart-e002
+ * .glb + two maps; dev only, DEV_ONLY_ASSETS) and the E-003 baked heart
+ * (tools/blender/heart_bake.py -> assets/models/heart-e003.glb + two maps)
+ * in the model room, same lights, same program `Bio_HeartModel`, same state
+ * and phase. The E-001 GLB was removed (D-032). Dev only (contract:
+ * src/dev/scene-blank.js); inert without the URL parameter.
  *
  * Options (`params.query`; any key passes through tools/shot.sh with dev=):
- *   left= / right=  proc | e001 | e002   the hearts on the two stands
- *             (default left e001, right e002)
- *   look=     seat (default) | pair | L | R | closeL | closeR | sheet
+ *   left= / right=  proc | e002 | e003 | e003s   the hearts on the two
+ *             stands (default left e002, right e003; e003 = upright
+ *             presentation with fading vessels, e003s = the stand version)
+ *   look=     seat (default) | pair | L | R | closeL | closeR | back | sheet
  *   sheet=    1 front, left | 2 back, blocked + overlay + locator |
  *             3 spots, monthsLater + stipple | 4 cut at rest, cut monthsLater
- *             (columns: procedural, E-001, E-002)
+ *             (columns: procedural, E-002, E-003; `cols=` a comma list of
+ *             set keys instead, e.g. cols=e003s,e003 for stand vs upright)
  *   turn=, heart=, overlay=, spots=1, locator=1, cut=1, phase=, beat=1,
  *   dissolve=, paint= (0..1 Coronary Paint on the E-002 arteries), cutaway=0
  * `report()`: per-heart triangles, vertices, maps, programs, draws.
  */
 import * as THREE from 'three';
 
-import { HEART_E002_URL, createHeartModelsGLB } from '../bio/heart-glb.js';
+import { HEART_E002_URL, HEART_E003S_URL, HEART_E003_URL, createHeartModelsGLB } from '../bio/heart-glb.js';
 import { HEART_LAYOUT, HEART_PHASE, HEART_STATES, createHeartMaterial, createHeartModels, heartBeatAmounts } from '../bio/heart-model.js';
 import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { createCutawayModel } from '../bio/cutaway.js';
@@ -80,7 +83,7 @@ function sheetHeart(src, name, pos, opts) {
 	group.name = name;
 	group.position.copy(pos);
 	const pose = new THREE.Group();
-	pose.rotation.set(0, -HEART_LAYOUT.showLeftBorder * DEG, HEART_LAYOUT.tilt * DEG, 'YXZ');
+	pose.rotation.set(-(src.pitch || 0) * DEG, -HEART_LAYOUT.showLeftBorder * DEG, HEART_LAYOUT.tilt * DEG, 'YXZ');
 	group.add(pose);
 	const mesh = new THREE.Mesh(src.mesh.geometry, material);
 	mesh.name = `${name}_Model`;
@@ -119,8 +122,8 @@ function buildSheet(which, srcs) {
 	const rows = pairs[which] || pairs[1];
 	rows.forEach((opts, r) =>
 		srcs.forEach((src, c) => {
-			const pos = SHEET.centre.clone().add(new THREE.Vector3((c - 1) * SHEET.dx, (0.5 - r) * SHEET.dy, 0));
-			g.add(sheetHeart(src, `Dev_Sheet_${['P', 'A', 'B'][c]}${r}${c}`, pos, opts));
+			const pos = SHEET.centre.clone().add(new THREE.Vector3((c - (srcs.length - 1) / 2) * SHEET.dx, (0.5 - r) * SHEET.dy, 0));
+			g.add(sheetHeart(src, `Dev_Sheet_${'PABCD'[c]}${r}${c}`, pos, opts));
 		}),
 	);
 	return g;
@@ -156,9 +159,9 @@ export function startDevScene(globals, frameHooks, options) {
 	}
 
 	const proc = createHeartModels();
-	const sets = { proc, e001: null, e002: null };
-	const leftKey = query.left || 'e001';
-	const rightKey = query.right || 'e002';
+	const sets = { proc, e002: null, e003: null, e003s: null };
+	const leftKey = query.left || 'e002';
+	const rightKey = query.right || 'e003';
 	let pick = null;
 
 	const phase = Number(query.phase);
@@ -171,18 +174,19 @@ export function startDevScene(globals, frameHooks, options) {
 		heartBeatAmounts(t, 60 / 70, HEART_PHASE.value);
 	});
 
-	const ready = Promise.all([room.ready, createHeartModelsGLB(), createHeartModelsGLB(HEART_E002_URL)])
-		.then(([, a, b]) => {
-			sets.e001 = a;
-			sets.e002 = b;
-			for (const k of ['proc', 'e001', 'e002']) {
+	const ready = Promise.all([room.ready, createHeartModelsGLB(HEART_E002_URL), createHeartModelsGLB(HEART_E003_URL), createHeartModelsGLB(HEART_E003S_URL)])
+		.then(([, a, b, c]) => {
+			sets.e002 = a;
+			sets.e003 = b;
+			sets.e003s = c;
+			for (const k of ['proc', 'e002', 'e003', 'e003s']) {
 				sets[k].healthy.group.visible = false;
 				sets[k].patient.group.visible = false;
 				root.add(sets[k].group);
 			}
-			if (!sets[leftKey] || !sets[rightKey]) notes.push(`unknown heart set (known: proc, e001, e002)`);
-			const L = (sets[leftKey] || sets.e001).healthy;
-			const R = (sets[rightKey] || sets.e002).patient;
+			if (!sets[leftKey] || !sets[rightKey]) notes.push(`unknown heart set (known: proc, e002, e003, e003s)`);
+			const L = (sets[leftKey] || sets.e002).healthy;
+			const R = (sets[rightKey] || sets.e003).patient;
 			L.group.visible = true;
 			R.group.visible = true;
 			pick = { left: L, right: R };
@@ -192,7 +196,8 @@ export function startDevScene(globals, frameHooks, options) {
 			if (Number.isFinite(turn) && turn !== 0) for (const h of [L, R]) h.pose.rotateOnWorldAxis(new THREE.Vector3(0, 1, 0), turn * DEG);
 			if (query.heart && !HEART_STATES[query.heart]) notes.push(`unknown heart state "${query.heart}"`);
 			if (look === 'sheet') {
-				const srcs = [proc.healthy, sets.e001.healthy, sets.e002.healthy];
+				const keys = query.cols ? query.cols.split(',').filter((k) => sets[k]) : ['proc', 'e002', 'e003'];
+				const srcs = keys.map((k) => sets[k].healthy);
 				const paint = Number(query.paint);
 				if (Number.isFinite(paint)) srcs[2].material.uniforms.uArteryPaint.value = paint;
 				root.add(buildSheet(query.sheet, srcs));
@@ -252,7 +257,7 @@ export function startDevScene(globals, frameHooks, options) {
 				heart: pick ? pick.left.state : null,
 				leftHeart: pick ? per(pick.left) : null,
 				rightHeart: pick ? per(pick.right) : null,
-				stats: { proc: proc.stats(), e001: sets.e001 ? sets.e001.stats() : null, e002: sets.e002 ? sets.e002.stats() : null },
+				stats: { proc: proc.stats(), e002: sets.e002 ? sets.e002.stats() : null, e003: sets.e003 ? sets.e003.stats() : null, e003s: sets.e003s ? sets.e003s.stats() : null },
 				all: countVisible(root),
 				lastFrame: { calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures },
 				programs: { total: programs.length, heart: programs.filter((n) => n === 'Bio_HeartModel').length, list: programs },

@@ -250,7 +250,7 @@ function quantizeGlb(input) {
 // adds a heart set beside E-002's, the set the student build does NOT load
 // goes on this list in the same commit (or is deleted), or the headset
 // path counts two hearts.
-const DEV_ONLY_ASSETS = ['models/heart-u01.glb'];
+const DEV_ONLY_ASSETS = ['models/heart-e002.glb', 'models/heart-e002-a.webp', 'models/heart-e002-n.webp', 'models/heart-e003s.glb', 'models/heart-e003s-a.webp', 'models/heart-e003s-n.webp'];
 
 // Dev-server report channel (task T-003): the page's dev chunk POSTs a JSON
 // read-out taken on the headset (`?xrinfo=1`, `?fps=1`; src/dev/xr-info.js)

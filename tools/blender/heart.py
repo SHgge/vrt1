@@ -1,10 +1,18 @@
-"""Blender heart for experiment E-001 (T-007, D-028; owner: cell-lookdev-artist).
+"""Blender heart for experiments E-001 .. E-003 (T-007, D-028, D-029, D-032;
+owner: cell-lookdev-artist). Since E-002 it is mainly the module that
+tools/blender/heart_bake.py imports (the field, the low-poly, the coronary
+tree); the E-001 file heart-u01.glb was removed (D-032).
 
 Run ONLY headless, from the repository root:
 
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
-        -P tools/blender/heart.py -- [--out src/assets/models/heart-u01.glb] \
-        [--voxel 0.0025] [--budget 19400] [--seed 7] [--rays 40]
+        -P tools/blender/heart.py -- --out <scratch>/heart-lowpoly.glb \
+        [--voxel 0.0025] [--budget 19400] [--seed 7] [--rays 40] [--sil 1] [--pose stand]
+
+E-003 switches: --sil 1 (bio E-002 H5 / H6: flat diaphragmatic face, acute
+margin ridge, blunter apex, triangular right and hooked left auricle, one
+continuous right-ventricle fat layer; 0 = E-002), --pose stand | upright
+(the owner's upright presentation: vessels continued and fading out).
 
 Nothing is downloaded and nothing is read from disk but this script: every
 shape is built here from analytic primitives, procedural noise and Blender's
@@ -73,7 +81,9 @@ def log(*a):
 # arguments
 # --------------------------------------------------------------------------
 
-ARGS = {'out': 'src/assets/models/heart-u01.glb', 'voxel': 0.0025, 'budget': 19400, 'seed': 7, 'rays': 40, 'preview': '', 'vgf': 0.15}
+# --out: since E-003 (D-032) no low-poly GLB of this script is shipped (the
+# E-001 file heart-u01.glb was removed); the format stays for dev checks
+ARGS = {'out': '', 'voxel': 0.0025, 'budget': 19400, 'seed': 7, 'rays': 40, 'preview': '', 'vgf': 0.15, 'sil': 1, 'pose': 'stand'}
 # arguments are read only when this file is the script Blender runs; the E-002
 # bake script (heart_bake.py) imports it as a module with the defaults
 _argv = sys.argv[sys.argv.index('--') + 1:] if ('--' in sys.argv and __name__ == '__main__') else []
@@ -118,7 +128,8 @@ def profile(s):
     s = np.asarray(s, dtype=np.float64)
     sc = 0.6
     q = s / sc
-    p1 = np.power(np.maximum(0.0, 1.0 - np.power(np.clip(1.0 - q, 0.0, None), 1.8)), 0.82)
+    # E-003 (bio H5 c): a blunter apex formed by the left ventricle
+    p1 = np.power(np.maximum(0.0, 1.0 - np.power(np.clip(1.0 - q, 0.0, None), 1.8)), 0.62 if SIL else 0.82)
     v = (s - sc) / (1.0 - sc)
     p2 = 1.0 - 0.16 * v * v
     v3 = np.minimum(1.0, (s - 1.0) / 0.14)
@@ -127,8 +138,9 @@ def profile(s):
     return p * (1.0 - 0.06 * gauss(s - 0.985, 0.035))
 
 
-def vent_radius(theta, s):
-    """heart-model.js ventRadius (theta degrees from the front, + = patient's left)."""
+def front_radius(theta, s):
+    """heart-model.js ventRadius before the grooves and the profile: the
+    ellipse, the right ventricle and the firmer acute margin."""
     theta = np.asarray(theta, dtype=np.float64)
     s = np.asarray(s, dtype=np.float64)
     t = np.radians(theta)
@@ -138,6 +150,66 @@ def vent_radius(theta, s):
     rv = sstep(-130, -95, theta) * (1 - sstep(-5, 25, theta))
     r = r * (1 + 0.12 * rv * sstep(0.12, 0.5, s))
     r = r * (1 + 0.025 * gauss(wrapdeg(theta + 98), 14) * sstep(0.2, 0.6, s))
+    if SIL:
+        # E-003 (bio H5 b): the acute margin is a ridge where the right
+        # ventricle's free wall folds onto the diaphragmatic wall, so the front
+        # meets the flat face at 60-90 degrees, not on a round side
+        r = r * (1 + 0.15 * gauss(wrapdeg(theta - ACUTE), 11) * sstep(0.1, 0.45, s))
+    return r
+
+
+# E-003 silhouette (R12 item 6 / Q2.8; bio E-002 H5; switch --sil 1, 0 = the
+# E-002 egg): the diaphragmatic surface is a FLAT face from the acute margin
+# (theta ACUTE, on the ridge above: the right ventricle's front meets it at
+# 60-90 degrees, rounded over a few mm) round the back to DIA_B, past the
+# posterior groove, where it rounds into the left ventricle (the obtuse
+# margin stays round). Its outward normal points back and to the right (down
+# and back on the stand: the heart rests on it in the body). The face both
+# CUTS (behind the ridge) and FILLS (behind the left ventricle), so the
+# front-back thickness stays inside F-177. It fades out towards the blunt
+# apex. Only this file's field changes: theta / s, the territory, the slice
+# level, the grooves and the plaque point are the functions of heart-model.js
+# (the cut outline is traced from this field by build_slice).
+SIL = 1
+ACUTE = -100.0
+DIA_B = 174.0
+
+
+def flat_cut(theta, s, r):
+    ra = front_radius(np.full(np.shape(s), ACUTE), s)
+    rb = front_radius(np.full(np.shape(s), DIA_B), s) * 1.12
+    ta, tb = math.radians(ACUTE), math.radians(DIA_B)
+    ax, az_ = ra * math.sin(ta), ra * math.cos(ta)
+    bx, bz = rb * math.sin(tb), rb * math.cos(tb)
+    # outward normal of the chord A-B (in the x-z plane of the heart frame)
+    nx, nz = -(bz - az_), (bx - ax)
+    ln = np.maximum(np.hypot(nx, nz), 1e-9)
+    nx, nz = nx / ln, nz / ln
+    sg = np.sign(nx * (ax + bx) + nz * (az_ + bz))
+    nx, nz = nx * sg, nz * sg
+    h = nx * ax + nz * az_
+    t = np.radians(theta)
+    c = nx * np.sin(t) + nz * np.cos(t)
+    rl = np.where(c > 0.05, h / np.maximum(c, 0.05), 9.0)
+    phi = wrapdeg(theta - ACUTE)  # 0 at the margin, negative round the back
+    # cut: the smaller of front and face, a corner of about 4 mm (1.3 mm true)
+    cut = smin(r, rl, 0.004)
+    # fill behind the left ventricle up to DIA_B, then a broad round into it
+    phiB = wrapdeg(DIA_B - ACUTE)
+    wf = sstep(2.0, -6.0, phi) * sstep(phiB - 30.0, phiB + 4.0, phi)
+    cut = cut + wf * np.clip(rl - cut, 0.0, 0.016)
+    w = sstep(0.06, 0.3, s)
+    return r + (cut - r) * w
+
+
+def vent_radius(theta, s):
+    """heart-model.js ventRadius (theta degrees from the front, + = patient's
+    left); with SIL the flat diaphragmatic face of E-003."""
+    theta = np.asarray(theta, dtype=np.float64)
+    s = np.asarray(s, dtype=np.float64)
+    r = front_radius(theta, s)
+    if SIL:
+        r = flat_cut(theta, s, r)
     groove = 0.011 * gauss(wrapdeg(theta - GROOVE_FRONT), 9) + 0.008 * gauss(wrapdeg(theta - GROOVE_BACK), 10)
     r = r - groove * sstep(0.03, 0.22, s) * np.where(s > 1, 1 - sstep(1, 1.08, s), 1.0)
     return np.maximum(0.0, r * profile(s))
@@ -211,6 +283,7 @@ N_FAT = SineNoise(SEED + 3, 10, 0.022)
 N_FAT2 = SineNoise(SEED + 4, 6, 0.05)
 N_CREN = SineNoise(SEED + 5, 8, 0.016)
 N_TORT = np.random.default_rng(SEED + 6)
+N_WIN = SineNoise(SEED + 8, 5, 0.075)
 
 # --------------------------------------------------------------------------
 # SDF primitives (work on arrays x, y, z of any shape)
@@ -308,7 +381,7 @@ def resample(C, n):
     return np.stack([np.interp(u, acc, C[:, k]) for k in range(3)], axis=1), acc[-1]
 
 
-def make_tube(name, ctrl, r0, r1, n=24, cut_end=True, rim=0.003, radius_fn=None):
+def make_tube(name, ctrl, r0, r1, n=24, cut_end=True, rim=0.003, radius_fn=None, fade=None):
     """Swept round cones along a Catmull-Rom curve, optional flat cut end."""
     C, length = resample(catmull(ctrl, 8), n + 1)
     t = np.linspace(0, 1, n + 1)
@@ -340,6 +413,7 @@ def make_tube(name, ctrl, r0, r1, n=24, cut_end=True, rim=0.003, radius_fn=None)
     p.end = e
     p.tangent = tan_end
     p.cut_end = cut_end
+    p.fade = fade
     return p
 
 
@@ -367,13 +441,169 @@ def auricle_noise(amp, freq_axis):
 
 
 RA = make_ellipsoid('RA', (-0.082, L + 0.03, -0.01), (0.062, 0.066, 0.068), (0.0, 0.0, 0.12), atrium_noise)
-LA = make_ellipsoid('LA', (0.014, L + 0.03, -0.07), (0.07, 0.044, 0.045), (0, 0, 0), atrium_noise)
-# right auricle: a flattened triangular pouch over the aortic root, crenated edges
-RAU = make_ellipsoid('RAu', (-0.045, L + 0.038, 0.062), (0.056, 0.03, 0.019), (0.25, -0.55, 0.3), auricle_noise(0.0011, 0), 0.015)
-# left auricle: finger-like, curved, at the upper left of the LV beside the PT
-# (E-002: 1-2 cm lower, further to the patient's left and back than E-001, so
-# that the pulmonary trunk can rise upright in front of it, bio E-001 F1)
-LAU = make_ellipsoid('LAu', (0.105, L - 0.002, 0.036), (0.048, 0.021, 0.024), (0.15, 0.6, -0.35), auricle_noise(0.0014, 0), 0.015)
+# E-003 (bio E-002 H5 d, F-177): 1 cm further forward, so the whole heart with
+# fat is at most 7.2 cm (true) front to back
+LA = make_ellipsoid('LA', (0.014, L + 0.03, -0.06), (0.07, 0.044, 0.045), (0, 0, 0), atrium_noise)
+
+
+def make_ellipsoid_m(name, c, r, M, noise=None, margin=0.01):
+    """make_ellipsoid with the local axes given as the columns of M."""
+    p = make_ellipsoid(name, c, r, (0, 0, 0), noise, margin)
+    c = np.asarray(c, dtype=np.float64)
+    r = np.asarray(r, dtype=np.float64)
+
+    def fn(x, y, z):
+        px, py, pz = x - c[0], y - c[1], z - c[2]
+        qx = M[0, 0] * px + M[1, 0] * py + M[2, 0] * pz
+        qy = M[0, 1] * px + M[1, 1] * py + M[2, 1] * pz
+        qz = M[0, 2] * px + M[1, 2] * py + M[2, 2] * pz
+        k0 = np.sqrt((qx / r[0]) ** 2 + (qy / r[1]) ** 2 + (qz / r[2]) ** 2)
+        k1 = np.sqrt((qx / r[0] ** 2) ** 2 + (qy / r[1] ** 2) ** 2 + (qz / r[2] ** 2) ** 2)
+        d = k0 * (k0 - 1.0) / np.maximum(k1, 1e-9)
+        if noise is not None:
+            d = d - noise(x, y, z, qx, qy, qz)
+        return d
+
+    p.fn = fn
+    return p
+
+
+def sd_tri2(px, py, A, B, C):
+    """Signed distance to a 2D triangle (Quilez), arrays px, py."""
+    out_d = None
+    out_s = None
+    sgn = math.copysign(1.0, (B[0] - A[0]) * (A[1] - C[1]) - (B[1] - A[1]) * (A[0] - C[0]))
+    for P0, P1 in ((A, B), (B, C), (C, A)):
+        ex, ey = P1[0] - P0[0], P1[1] - P0[1]
+        vx, vy = px - P0[0], py - P0[1]
+        h = np.clip((vx * ex + vy * ey) / (ex * ex + ey * ey), 0, 1)
+        qx, qy = vx - ex * h, vy - ey * h
+        dd = qx * qx + qy * qy
+        ss = sgn * (vx * ey - vy * ex)
+        out_d = dd if out_d is None else np.minimum(out_d, dd)
+        out_s = ss if out_s is None else np.minimum(out_s, ss)
+    return -np.sqrt(out_d) * np.sign(out_s)
+
+
+def make_flap(name, Pbb, Pbt, Ptip, half, r_base, r_tip, curl, cren):
+    """The right auricle (R12 Q2.8, CL-10: "usually triangular"): a rounded
+    triangular pouch through three heart-frame points (base bottom at the
+    atrioventricular groove, base top at the superior vena cava, the tip over
+    the aortic root), thicker at its base, the tip curled back onto the root,
+    a crenated / notched margin."""
+    Pbb, Pbt, Ptip = (np.asarray(p, dtype=np.float64) for p in (Pbb, Pbt, Ptip))
+    O = (Pbb + Pbt) / 2
+    ex = Ptip - O
+    hgt = float(np.linalg.norm(ex))
+    ex /= hgt
+    ey = Pbt - Pbb
+    ey -= ex * (ey @ ex)
+    ey /= np.linalg.norm(ey)
+    ez = np.cross(ex, ey)
+    if ez @ np.array([-0.3, 0.2, 1.0]) < 0:
+        ez = -ez
+    A = ((Pbb - O) @ ex, (Pbb - O) @ ey)
+    B = ((Pbt - O) @ ex, (Pbt - O) @ ey)
+    C = (hgt, 0.0)
+
+    def fn(x, y, z):
+        px, py, pz = x - O[0], y - O[1], z - O[2]
+        u = px * ex[0] + py * ex[1] + pz * ex[2]
+        v = px * ey[0] + py * ey[1] + pz * ey[2]
+        w = px * ez[0] + py * ez[1] + pz * ez[2]
+        f = np.clip(u / hgt, 0.0, 1.0)
+        w = w + curl * f * f
+        rr = r_base + (r_tip - r_base) * f
+        d2 = sd_tri2(u, v, A, B, C) - cren * (0.6 * np.sin(np.arctan2(v, u - hgt * 0.35) * 9.0 + 0.8 * N_CREN(x, y, z)) + 0.4 * N_CREN(x * 0.8, y * 0.8, z * 0.8))
+        # a pouch, not a plate: thicker inside, thin at the notched margin
+        dz = np.abs(w) - half - 0.0075 * np.sqrt(np.clip(-d2 / 0.024, 0, 1))
+        d = np.sqrt(np.maximum(d2, 0) ** 2 + np.maximum(dz, 0) ** 2) + np.minimum(np.maximum(d2, dz), 0)
+        return d - rr
+
+    pts = np.array([Pbb, Pbt, Ptip])
+    m = r_base + half + 0.02
+    return Prim(name, fn, pts.min(axis=0) - m, pts.max(axis=0) + m)
+
+
+def make_lobed_tube(name, ctrl, n, r_w, r_th, r_len, centre, noise=None):
+    """The left auricle (CL-10: "generally tubular"; hooked, notched edge): a
+    chain of flattened ellipsoid lobes along a Catmull-Rom curve, flattened
+    against the heart (the thin axis points away from `centre`); the smooth
+    union of neighbours leaves a notch between lobes."""
+    C, _ = resample(catmull(ctrl, 8), 64)
+    t = np.linspace(0, 1, n)
+    idx = np.round(t * 63).astype(int)
+    tan = np.gradient(C, axis=0)
+    parts = []
+    for i, j in enumerate(idx):
+        tg = tan[j] / np.linalg.norm(tan[j])
+        nn = C[j] - np.asarray(centre)
+        nn -= tg * (nn @ tg)
+        nn /= np.linalg.norm(nn)
+        side = np.cross(tg, nn)
+        M = np.stack([tg, side, nn], 1)
+        f = t[i]
+        r = (r_len(f), r_w(f), r_th(f))
+        parts.append(make_ellipsoid_m('%s%d' % (name, i), C[j], r, M, noise, 0.012))
+    return parts
+
+
+TILT = math.radians(42.0)
+
+
+# E-003 upright presentation (owner, 2026-12-05): the room frame is the stand
+# frame turned apex-FORWARD by PITCH about the x axis through a pivot at the
+# aortic root (PIVOT, stand display coordinates), so the heart sits as seen
+# from the front of the body (apex down, left and forward) while the great
+# vessels rise and leave upright in the room. PITCH 0 = the stand (E-002).
+POSE = 'stand'
+PITCH = 0.0
+PIVOT = np.array([-0.163, 0.163, 0.0])
+
+
+def D0(xd, yd, z):
+    """Stand display frame (tilt only) -> heart frame: for parts attached to
+    the heart (vessel roots, auricles)."""
+    c, s_ = math.cos(TILT), math.sin(TILT)
+    return np.array([xd * c + yd * s_, -xd * s_ + yd * c, z], dtype=np.float64)
+
+
+def D(xd, yd, z):
+    """Room frame (room vertical up; the stand frame when PITCH is 0) ->
+    heart frame: for the onward paths of the great vessels."""
+    r = np.array([xd, yd, z], dtype=np.float64) - PIVOT
+    c, s_ = math.cos(PITCH), math.sin(PITCH)
+    t = np.array([r[0], r[1] * c - r[2] * s_, r[1] * s_ + r[2] * c]) + PIVOT
+    return D0(*t)
+
+
+def to_display(P):
+    """Heart frame -> room frame (inverse of D)."""
+    c, s_ = math.cos(TILT), math.sin(TILT)
+    P = np.asarray(P, dtype=np.float64)
+    T = np.stack([P[..., 0] * c - P[..., 1] * s_, P[..., 0] * s_ + P[..., 1] * c, P[..., 2]], -1) - PIVOT
+    cp, sp = math.cos(PITCH), math.sin(PITCH)
+    R = np.stack([T[..., 0], T[..., 1] * cp + T[..., 2] * sp, -T[..., 1] * sp + T[..., 2] * cp], -1)
+    return R + PIVOT
+
+
+# right auricle, E-002 (sil 0): a flattened ellipsoid pouch over the aortic root
+RAU0 = make_ellipsoid('RAu', (-0.045, L + 0.038, 0.062), (0.056, 0.03, 0.019), (0.25, -0.55, 0.3), auricle_noise(0.0011, 0), 0.015)
+# left auricle, E-002 (sil 0): finger-like, at the upper left of the LV beside
+# the PT (1-2 cm lower, further left and back than E-001, bio E-001 F1)
+LAU0 = make_ellipsoid('LAu', (0.105, L - 0.002, 0.036), (0.048, 0.021, 0.024), (0.15, 0.6, -0.35), auricle_noise(0.0014, 0), 0.015)
+# right auricle, E-003 (sil 1; bio E-002 H6 a): a broad triangular pouch,
+# smooth-blended lobes from a wide base on the right atrium (the student's left
+# of the aortic root) narrowing to a tip that points up and towards the aorta
+# and overlaps the root's right edge by 1-2 cm; its lower edge stays above the
+# right coronary's origin and first 3 cm. Points in the display frame (D()).
+RAU1 = make_lobed_tube('RAu', [D0(-0.274, 0.186, 0.052), D0(-0.25, 0.199, 0.06), D0(-0.225, 0.213, 0.067), D0(-0.201, 0.229, 0.07)], 4,
+                       lambda f: 0.042 - 0.027 * f, lambda f: 0.016 - 0.007 * f, lambda f: 0.026 - 0.01 * f, D0(-0.2, 0.15, -0.06), auricle_noise(0.0007, 0))
+# left auricle, E-003 (sil 1): from the left atrium forward round the left
+# side of the pulmonary trunk root, the tip hooked forward and down over the
+# circumflex / left main origin; six lobes with notches between them
+LAU1 = make_lobed_tube('LAu', [V3(0.07, L + 0.034, -0.045), V3(0.108, L + 0.024, -0.016), V3(0.128, L + 0.01, 0.018), V3(0.122, L - 0.006, 0.05), V3(0.098, L - 0.016, 0.07)], 6,
+                       lambda f: 0.021 - 0.007 * f, lambda f: 0.015 - 0.005 * f, lambda f: 0.019 - 0.005 * f, (0.03, L - 0.02, -0.01), auricle_noise(0.0009, 0))
 
 # Great vessels (bio E-001 F1): the onward paths are authored in the stand's
 # DISPLAY frame (xd horizontal, + = the patient's left; yd = room vertical;
@@ -383,57 +613,72 @@ LAU = make_ellipsoid('LAu', (0.105, L - 0.002, 0.036), (0.048, 0.021, 0.024), (0
 # behind the left atrium; the pulmonary trunk rising up and back; the
 # pulmonary veins about horizontal. Radii: aorta a little wider than the
 # pulmonary trunk (F-179).
-TILT = math.radians(42.0)
-
-
-def D(xd, yd, z):
-    """Display frame (room vertical up) -> heart frame."""
-    c, s_ = math.cos(TILT), math.sin(TILT)
-    return np.array([xd * c + yd * s_, -xd * s_ + yd * c, z], dtype=np.float64)
-
-
-def to_display(P):
-    c, s_ = math.cos(TILT), math.sin(TILT)
-    P = np.asarray(P, dtype=np.float64)
-    return np.stack([P[..., 0] * c - P[..., 1] * s_, P[..., 0] * s_ + P[..., 1] * c, P[..., 2]], -1)
-
-
-UP = D(0, 1, 0)
-
-AORTA = make_tube('aorta', [V3(-0.012, L - 0.02, 0.014), D(-0.172, 0.215, 0.02), D(-0.182, 0.27, 0.014), D(-0.18, 0.318, -0.01), D(-0.158, 0.352, -0.05),
-                            D(-0.118, 0.364, -0.095), D(-0.086, 0.348, -0.135), D(-0.076, 0.31, -0.165), D(-0.079, 0.268, -0.174), D(-0.08, 0.24, -0.176)],
-                  0.041, 0.034, n=44, rim=0.004)
-SINUS = [make_ellipsoid('sinus%d' % i, (-0.012 + 0.026 * math.sin(a), L + 0.028, 0.014 + 0.026 * math.cos(a)), (0.022, 0.024, 0.022), (0, 0, 0), None, 0.01)
-         for i, a in enumerate([math.radians(20), math.radians(140), math.radians(260)])]
-
-
 def arch_at(xd):
-    """Point on the top of the arch nearest to display x = xd."""
+    """Point on the top of the arch nearest to room x = xd."""
     C = AORTA.curve
     Cd = to_display(C)
-    top = Cd[:, 1] > 0.33
+    top = Cd[:, 1] > Cd[:, 1].max() - 0.034
     i = int(np.argmin(np.where(top, np.abs(Cd[:, 0] - xd), 9.0)))
     return C[i]
 
 
-BRANCHES = []
-# brachiocephalic (largest, the patient's right), left common carotid, left subclavian
-for _i, (_xd, _r, _h, _lean) in enumerate([(-0.16, 0.0165, 0.056, -0.006), (-0.126, 0.012, 0.054, 0.0), (-0.097, 0.013, 0.05, 0.008)]):
-    a = arch_at(_xd)
-    BRANCHES.append(make_tube('branch%d' % _i, [a - UP * 0.012, a + UP * (_h * 0.55) + D(_lean * 0.4, 0, 0.002), a + UP * _h + D(_lean, 0, 0.003)],
-                              _r, _r * 0.9, n=6, rim=0.003))
+def vessels(pose):
+    """The great vessels for the stand (E-002 layout, capped stubs) or the
+    upright presentation (E-003: the same roots, onward paths upright in the
+    room, longer, each fading out over its last few cm: `fade` = the tube
+    parameter where the fade starts; faded vessels get no cap)."""
+    global POSE, PITCH, UP, AORTA, SINUS, BRANCHES, PT, LPA, RPA, SVC, IVC, PVS, CAPPED, FADED
+    POSE = pose
+    up = pose == 'upright'
+    PITCH = math.radians(22.0) if up else 0.0
+    UP = D(0, 1, 0) - D(0, 0, 0)
+    ext = (lambda *p: [D(*q) for q in p]) if up else (lambda *p: [])
+    # bio E-002 H7 (a), F-179: ascending aorta radius 0.047 at 3x (about 31 mm
+    # across true), the arch 0.041, the descending part 0.036, so the trunk
+    # (0.037) is about 0.8 of the aorta
+    k = 10.0 / 12.0 if up else 1.0
+    AORTA = make_tube('aorta', [V3(-0.012, L - 0.02, 0.014), D(-0.172, 0.215, 0.02), D(-0.182, 0.27, 0.014), D(-0.18, 0.318, -0.01), D(-0.158, 0.352, -0.05),
+                                D(-0.118, 0.364, -0.095), D(-0.086, 0.348, -0.135), D(-0.076, 0.31, -0.165), D(-0.079, 0.268, -0.174), D(-0.08, 0.24, -0.176)]
+                      + ext((-0.08, 0.17, -0.174), (-0.08, 0.1, -0.17)),
+                      0.041, 0.034, n=56 if up else 44, rim=0.004,
+                      radius_fn=lambda t: np.where(t < 0.3 * k, 0.047, np.where(t < 0.55 * k, 0.047 - 0.006 * (t - 0.3 * k) / (0.25 * k), 0.041 - 0.005 * np.clip((t - 0.55 * k) / (0.3 * k), 0, 1))),
+                      fade=0.86 if up else None)
+    SINUS = [make_ellipsoid('sinus%d' % i, (-0.012 + 0.03 * math.sin(a), L + 0.028, 0.014 + 0.03 * math.cos(a)), (0.024, 0.026, 0.024), (0, 0, 0), None, 0.01)
+             for i, a in enumerate([math.radians(20), math.radians(140), math.radians(260)])]
+    BRANCHES = []
+    # brachiocephalic (largest, the patient's right), left common carotid, left subclavian
+    for i, (xd, r, h, lean) in enumerate([(-0.16, 0.0165, 0.056, -0.006), (-0.126, 0.012, 0.054, 0.0), (-0.097, 0.013, 0.05, 0.008)]):
+        a = arch_at(xd)
+        h2 = h * 2.2 if up else h
+        BRANCHES.append(make_tube('branch%d' % i, [a - UP * 0.012, a + UP * (h2 * 0.5) + (D(lean * 0.4, 0, 0.002) - D(0, 0, 0)), a + UP * h2 + (D(lean * (2.0 if up else 1.0), 0, 0.003) - D(0, 0, 0))],
+                                  r, r * 0.9, n=10 if up else 6, rim=0.003, fade=0.62 if up else None))
+    # the trunk divides well below the top of the arch (about 2-3 cm true);
+    # bio E-002 H7 (b): it rises up and BACK from its root (no forward bulge);
+    # (c) the right pulmonary artery passes fully behind the SVC
+    # the trunk is part of the heart: authored in the stand frame (D0) up to its
+    # division; only the branches beyond it follow the room frame
+    PT = make_tube('PT', [V3(0.032, L - 0.06, 0.066), D0(-0.11, 0.2, 0.072), D0(-0.112, 0.236, 0.064), D0(-0.104, 0.262, 0.044), D0(-0.097, 0.277, 0.018)],
+                   0.037, 0.036, n=20, cut_end=False)
+    LPA = make_tube('LPA', [D0(-0.097, 0.277, 0.018), D(-0.066, 0.284, -0.015), D(-0.038, 0.279, -0.045)] + ext((0.0, 0.27, -0.07), (0.04, 0.26, -0.088)),
+                    0.027, 0.024 if not up else 0.021, n=14 if up else 8, rim=0.003, fade=0.6 if up else None)
+    RPA = make_tube('RPA', [D0(-0.1, 0.276, 0.0), D(-0.15, 0.274, -0.056), D(-0.2, 0.272, -0.094), D(-0.252, 0.27, -0.104), D(-0.312, 0.268, -0.1)] + ext((-0.37, 0.264, -0.094)),
+                    0.026, 0.023, n=16 if up else 14, rim=0.003, fade=0.78 if up else None)
+    SVC = make_tube('SVC', [D0(-0.262, 0.165, -0.01), D(-0.266, 0.245, -0.014), D(-0.268, 0.325, -0.018)] + ext((-0.27, 0.42, -0.02)),
+                    0.03, 0.029, n=12 if up else 8, rim=0.003, fade=0.62 if up else None)
+    IVC = make_tube('IVC', [D0(-0.24, 0.14, -0.05), D(-0.24, 0.085, -0.075), D(-0.242, 0.035, -0.085)] + ext((-0.244, -0.035, -0.09)),
+                    0.029, 0.028, n=10 if up else 6, rim=0.003, fade=0.55 if up else None)
+    PVS = []
+    for i, (x0, y0, z0, x1, y1, z1) in enumerate([(-0.135, 0.235, -0.095, -0.09, 0.24, -0.122), (-0.135, 0.192, -0.095, -0.09, 0.19, -0.122),
+                                                  (-0.205, 0.235, -0.095, -0.25, 0.24, -0.128), (-0.205, 0.192, -0.095, -0.25, 0.19, -0.128)]):
+        x2 = x1 + (x1 - x0) * 1.4
+        PVS.append(make_tube('PV%d' % i, [D0(x0, y0, z0), D((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), D(x1, y1, z1)] + ext((x2, y1, z1 - 0.01)),
+                             0.0145, 0.0135 if not up else 0.012, n=8 if up else 4, rim=0.002, fade=0.5 if up else None))
+    tubes = [AORTA] + BRANCHES + [LPA, RPA, SVC, IVC] + PVS
+    CAPPED = [p for p in tubes if p.fade is None]
+    FADED = [p for p in tubes if p.fade is not None]
 
-# the trunk divides well below the top of the arch (about 2-3 cm true)
-PT = make_tube('PT', [V3(0.032, L - 0.06, 0.062), D(-0.11, 0.2, 0.095), D(-0.112, 0.236, 0.104), D(-0.104, 0.262, 0.076), D(-0.097, 0.277, 0.034)],
-               0.039, 0.035, n=20, cut_end=False)
-LPA = make_tube('LPA', [D(-0.097, 0.277, 0.034), D(-0.066, 0.284, -0.003), D(-0.038, 0.279, -0.035)], 0.027, 0.024, n=8, rim=0.003)
-RPA = make_tube('RPA', [D(-0.1, 0.276, 0.012), D(-0.15, 0.274, -0.056), D(-0.2, 0.272, -0.094), D(-0.252, 0.27, -0.104)], 0.026, 0.023, n=12, rim=0.003)
-SVC = make_tube('SVC', [D(-0.262, 0.165, -0.01), D(-0.266, 0.245, -0.014), D(-0.268, 0.325, -0.018)], 0.03, 0.029, n=8, rim=0.003)
-IVC = make_tube('IVC', [D(-0.24, 0.14, -0.05), D(-0.24, 0.085, -0.075), D(-0.242, 0.035, -0.085)], 0.029, 0.028, n=6, rim=0.003)
-PVS = [make_tube('PV%d' % i, [D(x0, y0, z0), D((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), D(x1, y1, z1)], 0.0145, 0.0135, n=4, rim=0.002)
-       for i, (x0, y0, z0, x1, y1, z1) in enumerate([(-0.135, 0.235, -0.095, -0.09, 0.24, -0.122), (-0.135, 0.192, -0.095, -0.09, 0.19, -0.122),
-                                                    (-0.205, 0.235, -0.095, -0.25, 0.24, -0.128), (-0.205, 0.192, -0.095, -0.25, 0.19, -0.128)])]
-CAPPED = [AORTA] + BRANCHES + [LPA, RPA, SVC, IVC] + PVS
+
+vessels('stand')
 
 
 def fat_path(name, pairs, r0, r1, lift0, lift1, n_per=6, closed=False):
@@ -464,33 +709,86 @@ def fat_path(name, pairs, r0, r1, lift0, lift1, n_per=6, closed=False):
     return Prim(name, fn, C.min(axis=0) - m, C.max(axis=0) + m)
 
 
-FAT = [
-    # the atrioventricular groove all round (RCA and circumflex lie in it)
-    fat_path('fatAV', [(0, 0.99)], 0.026, 0.026, -0.0065, -0.0065, closed=True),
-    # anterior interventricular groove: the thickest fat (R12 Q2.2: 9 mm true,
-    # 27 mm at 3x, measured from the groove floor); the LAD lies IN it, partly covered
-    fat_path('fatAIV', [(46, 0.985), (34, 0.85), (29.5, 0.66), (28, 0.45), (27, 0.25), (29, 0.1)], 0.03, 0.009, -0.008, -0.0035),
-    fat_path('fatPIV', [(-172, 0.985), (-171, 0.75), (-170, 0.5), (-168, 0.25), (-166, 0.12)], 0.025, 0.008, -0.007, -0.0035),
-    fat_path('fatAcute', [(-96, 0.97), (-99, 0.75), (-102, 0.52), (-104, 0.36), (-100, 0.22)], 0.022, 0.01, -0.008, -0.005),
-    # bio E-001 F4 (c) / R12 Q2.2 / D-030 (1): fat over the RV free wall as
-    # broad lobules, each joined to the groove or margin fat (no free islands)
-    fat_path('fatRV1', [(-36, 0.985), (-38, 0.86), (-43, 0.74)], 0.022, 0.015, -0.013, -0.011),
-    fat_path('fatRV2', [(-62, 0.985), (-64, 0.84), (-68, 0.7)], 0.023, 0.016, -0.0135, -0.0115),
-    fat_path('fatRV3', [(-12, 0.985), (-10, 0.9), (-6, 0.82)], 0.019, 0.013, -0.012, -0.0105),
-    fat_path('fatRV4', [(-99, 0.85), (-86, 0.68), (-78, 0.54)], 0.021, 0.014, -0.0125, -0.011),
-    fat_path('fatRV5', [(-66, 0.72), (-58, 0.6), (-52, 0.5)], 0.017, 0.012, -0.0115, -0.0105),
-    fat_path('fatRV6', [(-100, 0.55), (-84, 0.44), (-68, 0.38)], 0.016, 0.012, -0.011, -0.0102),
-    # along the first diagonal and the obtuse marginal, a thin strip
-    fat_path('fatD1', [(33, 0.82), (45, 0.75), (57, 0.67)], 0.014, 0.008, -0.0085, -0.0065),
-    fat_path('fatOM1', [(97, 0.99), (101, 0.84), (105, 0.7)], 0.014, 0.008, -0.0085, -0.0065),
-    # patchy fat at the apex on the RV side (never on the scar patch, F4 (e))
-    fat_path('fatApex', [(-100, 0.22), (-72, 0.15), (-46, 0.17), (-24, 0.24)], 0.017, 0.013, -0.011, -0.0105),
-    # collars round the great-vessel roots and along the left main
-    make_ellipsoid('fatRootPT', (0.012, L + 0.0, 0.072), (0.036, 0.024, 0.022), (0.0, 0.0, 0.3), None, 0.012),
-    make_ellipsoid('fatRootL', (0.058, L + 0.004, 0.05), (0.034, 0.02, 0.026), (0.0, 0.5, 0.0), None, 0.012),
-    make_ellipsoid('fatRootR', (-0.034, L + 0.012, 0.056), (0.032, 0.022, 0.022), (0.0, -0.4, 0.0), None, 0.012),
-    make_ellipsoid('fatRootAo', (-0.01, L + 0.045, 0.03), (0.034, 0.016, 0.024), (0.0, 0.0, 0.0), None, 0.012),
-]
+def fat_sheet_thickness(th, s, x, y, z):
+    """E-003 fat over the right ventricle (bio E-002 H1; E-001 F4; R12 Q2.2,
+    CL-01): ONE continuous field, thickest along the right atrioventricular
+    groove (s >= 0.85) and the acute margin, thinning smoothly towards the
+    middle of the right ventricle (theta about -50, s 0.5) and the apex, with
+    a thin patch at the apex joining the anterior-groove and acute-margin fat
+    (never on the scar region, theta > 20 at s < 0.27). A low-frequency field
+    opens 3-4 rounded muscle windows (3-8 cm on the model); lobule domes about
+    1.8 cm across scallop the edge. No fingers, strips or islands. Returns the
+    thickness (m, at 3x); negative = no fat."""
+    d = wrapdeg(th - GROOVE_FRONT)
+    # the right ventricle's free wall, from the acute margin to the RV side
+    # of the anterior groove (the groove itself has its own tube)
+    rv = sstep(-150.0, -136.0, d) * (1 - sstep(-8.0, 2.0, d))
+    below = np.clip(1.0 - s, 0.0, None)
+    av = np.exp(-(below / 0.24) ** 2) * (1 - sstep(0.99, 1.05, s))
+    acute = gauss(wrapdeg(th - ACUTE), 20.0) * sstep(0.12, 0.45, s) * (1 - sstep(1.0, 1.04, s))
+    groove = gauss(d, 16.0) * sstep(0.3, 0.6, s) * (1 - sstep(0.99, 1.05, s))
+    apex = gauss(s - 0.16, 0.07) * sstep(-112.0, -96.0, th) * (1 - sstep(4.0, 16.0, th))
+    a = 1 - (1 - av) * (1 - acute) * (1 - 0.6 * groove) * (1 - 0.55 * apex)
+    shp = np.shape(x)
+    P = np.stack([np.ravel(x), np.ravel(y), np.ravel(z)], 1)
+    # muscle windows: a smooth field about 7 cm in wavelength (no stripes)
+    win = N_WIN(x, y, z)
+    F1, _F2, _ = worley(P, 0.018, SEED + 30)
+    dome = np.sqrt(np.clip(1 - (F1 / 0.85) ** 2, 0, 1)).reshape(shp)
+    T0 = rv * 0.0135 * a * (1 - 0.32 * sstep(-0.1, 0.9, win))
+    t = T0 * (0.86 + 0.3 * dome) - 0.0028
+    # where there is no fat the layer dives well under the muscle (continuous
+    # at 0), so the lobule relief can never poke through as a fleck
+    return np.where(t > 0, t, 2.5 * t)
+
+
+def make_fat_sheet(name):
+    """The layer as the muscle offset outward by its thickness; compose()
+    joins it with a HARD minimum (a smooth union with a surface this close
+    would swell every thin part)."""
+    def fn(x, y, z):
+        th, s = theta_s(np.stack([x, y, z], -1))
+        return sd_vent(x, y, z) - fat_sheet_thickness(th, s, x, y, z)
+
+    p = Prim(name, fn, (-0.17, 0.02, -0.06), (0.07, 1.04 * L, 0.135))
+    p.sheet = True
+    return p
+
+
+def fat_prims(sil):
+    """Groove fat, root collars and (E-003) the right-ventricle fat layer.
+    sil 0 keeps the E-002 tubes over the right ventricle and the apex."""
+    common = [
+        # the atrioventricular groove all round (RCA and circumflex lie in it)
+        fat_path('fatAV', [(0, 0.99)], 0.026, 0.026, -0.0065, -0.0065, closed=True),
+        # anterior interventricular groove: the thickest fat (R12 Q2.2: 9 mm true,
+        # 27 mm at 3x, measured from the groove floor); the LAD lies IN it, partly covered
+        fat_path('fatAIV', [(46, 0.985), (34, 0.85), (29.5, 0.66), (28, 0.45), (27, 0.25), (29, 0.1)], 0.026, 0.009, -0.008, -0.0035),
+        fat_path('fatPIV', [(-172, 0.985), (-171, 0.75), (-170, 0.5), (-168, 0.25), (-166, 0.12)], 0.025, 0.008, -0.007, -0.0035),
+        # along the first diagonal and the obtuse marginal, a thin strip
+        fat_path('fatD1', [(33, 0.82), (45, 0.75), (57, 0.67)], 0.014, 0.008, -0.0085, -0.0065),
+        fat_path('fatOM1', [(97, 0.99), (101, 0.84), (105, 0.7)], 0.014, 0.008, -0.0085, -0.0065),
+        # collars round the great-vessel roots and along the left main
+        make_ellipsoid('fatRootPT', (0.012, L + 0.0, 0.072), (0.036, 0.024, 0.022), (0.0, 0.0, 0.3), None, 0.012),
+        make_ellipsoid('fatRootL', (0.058, L + 0.004, 0.05), (0.034, 0.02, 0.026), (0.0, 0.5, 0.0), None, 0.012),
+        make_ellipsoid('fatRootR', (-0.034, L + 0.012, 0.056), (0.032, 0.022, 0.022), (0.0, -0.4, 0.0), None, 0.012),
+        make_ellipsoid('fatRootAo', (-0.01, L + 0.045, 0.03), (0.034, 0.016, 0.024), (0.0, 0.0, 0.0), None, 0.012),
+    ]
+    if sil:
+        return common + [make_fat_sheet('fatRVsheet')]
+    return common + [
+        fat_path('fatAcute', [(-96, 0.97), (-99, 0.75), (-102, 0.52), (-104, 0.36), (-100, 0.22)], 0.022, 0.01, -0.008, -0.005),
+        # bio E-001 F4 (c) / R12 Q2.2 / D-030 (1): fat over the RV free wall as
+        # broad lobules, each joined to the groove or margin fat (no free islands)
+        fat_path('fatRV1', [(-36, 0.985), (-38, 0.86), (-43, 0.74)], 0.022, 0.015, -0.013, -0.011),
+        fat_path('fatRV2', [(-62, 0.985), (-64, 0.84), (-68, 0.7)], 0.023, 0.016, -0.0135, -0.0115),
+        fat_path('fatRV3', [(-12, 0.985), (-10, 0.9), (-6, 0.82)], 0.019, 0.013, -0.012, -0.0105),
+        fat_path('fatRV4', [(-99, 0.85), (-86, 0.68), (-78, 0.54)], 0.021, 0.014, -0.0125, -0.011),
+        fat_path('fatRV5', [(-66, 0.72), (-58, 0.6), (-52, 0.5)], 0.017, 0.012, -0.0115, -0.0105),
+        fat_path('fatRV6', [(-100, 0.55), (-84, 0.44), (-68, 0.38)], 0.016, 0.012, -0.011, -0.0102),
+        # patchy fat at the apex on the RV side (never on the scar patch, F4 (e))
+        fat_path('fatApex', [(-100, 0.22), (-72, 0.15), (-46, 0.17), (-24, 0.24)], 0.017, 0.013, -0.011, -0.0105),
+    ]
 
 
 def _hash(ix, iy, iz, seed):
@@ -539,15 +837,33 @@ def fat_lobules(x, y, z):
     return v.reshape(shp) + 0.0008 * N_FAT2(x, y, z)
 
 
-PRIMS = [VENT, RA, LA, RAU, LAU, AORTA, PT, LPA, RPA, SVC, IVC] + SINUS + BRANCHES + PVS + FAT
+def anatomy(sil, pose='stand'):
+    """Select the E-002 (sil 0) or E-003 (sil 1) silhouette: the ventricles'
+    flat diaphragmatic face, the auricles and the right-ventricle fat; and the
+    presentation (`pose` 'stand' or 'upright': the great vessels). Sets the
+    module globals the field reads (call before build())."""
+    global SIL, AURICLES, FAT, PRIMS
+    SIL = int(sil)
+    vessels(pose)
+    if SIL:
+        # the right auricle's lobes blend broadly (one pouch); the left one's
+        # narrowly (a notch between lobes at the free edge)
+        AURICLES = [(p, 0.016 if i == 0 else 0.013) for i, p in enumerate(RAU1)] + [(p, 0.012 if i == 0 else 0.006) for i, p in enumerate(LAU1)]
+    else:
+        AURICLES = [(RAU0, 0.016), (LAU0, 0.012)]
+    FAT = fat_prims(SIL)
+    PRIMS = [VENT, RA, LA] + [p for p, _ in AURICLES] + [AORTA, PT, LPA, RPA, SVC, IVC] + SINUS + BRANCHES + PVS + FAT
+
+
+anatomy(ARGS['sil'], ARGS['pose'])
 
 
 def compose(get):
     """The heart's field from component distances (get(prim) -> array)."""
     dV = get(VENT)
     dA = smin(get(RA), get(LA), 0.03)
-    dA = smin(dA, get(RAU), 0.016)
-    dA = smin(dA, get(LAU), 0.012)
+    for p, k in AURICLES:
+        dA = smin(dA, get(p), k)
     dM = smin(dV, dA, 0.022)
     dAo = get(AORTA)
     for s in SINUS:
@@ -566,12 +882,20 @@ def compose(get):
     dB = smin(dM, dAo, 0.012)
     dB = smin(dB, dPT, 0.026)
     dB = smin(dB, dVn, 0.016)
-    dF = get(FAT[0])
-    for f in FAT[1:]:
+    tubes = [f for f in FAT if not getattr(f, 'sheet', False)]
+    sheets = [f for f in FAT if getattr(f, 'sheet', False)]
+    dF = get(tubes[0])
+    for f in tubes[1:]:
         dF = smin(dF, get(f), 0.008)
+    lob = get('lobules')
+    d = smin(dB, dF - lob, 0.007)
+    for f in sheets:
+        # its own Worley domes carry the lobules (no second relief)
+        dSh = get(f)
+        dF = np.minimum(dF, get(f))
+        d = np.minimum(d, dSh)
     dFs = dF
-    dF = dF - get('lobules')
-    d = smin(dB, dF, 0.007)
+    dF = dF - lob
     return {'d': d, 'dV': dV, 'dA': dA, 'dM': dM, 'dVes': dVes, 'dVesBand': dVesBand, 'dB': dB, 'dF': dF, 'dFs': dFs}
 
 
@@ -871,7 +1195,7 @@ def fat_share(P):
     return sstep(0.003, -0.003, c['dF'] - np.minimum(c['dM'], c['dVes']))
 
 
-def coronary_centreline(pairs, n, r0, r1, start=None, tort=0.0018, wl=0.05, sink_end=True, phase=0.0):
+def coronary_centreline(pairs, n, r0, r1, start=None, tort=0.0018, wl=0.05, sink_end=True, phase=0.0, sink=True):
     ts = np.linspace(0, 1, n + 1)
     P = np.array([vent_point(*pair_at(pairs, t), 0.004) for t in ts])
     P = project(P)
@@ -890,7 +1214,8 @@ def coronary_centreline(pairs, n, r0, r1, start=None, tort=0.0018, wl=0.05, sink
     fw = fat_share(P)
     # R12 / D-030 (2): sunk about half a diameter where the fat lies (the
     # top stays free, bio E-001 F4 (d)); on bare muscle it lies on the surface
-    lift = R * (0.62 - 0.74 * fw)
+    # (veins, sink=False: on the surface, raised, bio E-002 H4 b)
+    lift = R * (0.62 - 0.74 * fw) if sink else R * 0.5
     if sink_end:
         lift -= R * 1.6 * sstep(0.9, 1.0, ts)
     C = P + Nn * lift[:, None]
@@ -959,8 +1284,11 @@ def build_coronaries():
     add('LAD', lad, ladR, 8)
     for i, (pairs, r0, r1, n) in enumerate([
         ([(32.5, 0.8), (50, 0.72), (67, 0.6), (80, 0.48), (88, 0.38)], 0.0042, 0.0016, 22),
-        ([(28.5, 0.6), (46, 0.5), (61, 0.38), (71, 0.27)], 0.0035, 0.0015, 16),
-        ([(27.5, 0.38), (42, 0.28), (54, 0.18)], 0.0029, 0.0014, 12),
+        # E-003 (bio E-002 H3 b): D2 a little higher and D3 nearer the apex,
+        # so the fragment spots (2.2 cm, 1.5 cm clear of every vessel) fit
+        # between them in the territory beyond the plaque
+        ([(28.5, 0.6), (46, 0.52), (63, 0.44), (76, 0.36)], 0.0035, 0.0015, 16),
+        ([(27, 0.28), (38, 0.19), (48, 0.11)], 0.0029, 0.0014, 12),
     ]):
         o = nearest_on(lad, project(np.array([vent_point(*pairs[0], 0.004)]))[0])
         C, R = coronary_centreline(pairs, n, r0, r1, start=o, tort=0.0012, wl=0.04, phase=1.1 + i)
@@ -1012,6 +1340,20 @@ def build_coronaries():
 # --------------------------------------------------------------------------
 # caps (flat, matte, with the vessel wall as a ring: never an open lumen)
 # --------------------------------------------------------------------------
+
+
+def vessel_fade(P):
+    """Fade (0 .. 1) of points on the faded great vessels: by the tube
+    parameter of the nearest centreline sample, from p.fade to the end."""
+    out = np.zeros(len(P))
+    for p in FADED:
+        C = p.curve
+        d = np.linalg.norm(P[:, None, :] - C[None, :, :], axis=2)
+        j = d.argmin(axis=1)
+        near = d[np.arange(len(P)), j] < p.radii[j] * 1.8
+        t = j / (len(C) - 1)
+        out = np.maximum(out, np.where(near, sstep(p.fade, 0.97, t), 0.0))
+    return out
 
 
 def build_caps():
@@ -1283,6 +1625,9 @@ def main():
     if ARGS['preview']:
         preview(ARGS['preview'], V, N, T, B)
     out = ARGS['out']
+    if not out:
+        log('no --out: nothing written (dev run)')
+        return
     os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
     size = write_glb(out, [('Heart_Geometry', V, N, C, B, T), ('Heart_Slice_Geometry',) + m['slice']], m['extras'])
     log('wrote %s: %d bytes; stats %s' % (out, size, json.dumps(m['extras']['stats'])))
@@ -1376,6 +1721,10 @@ def build(budget, rays):
     scar = scar * (bandv == 0) * (1 - sstep(0.15, 0.4, fat))
     fat = np.where(bandv == 0, fat * (1 - sstep(0.05, 0.3, scar)), 0.0)
     bandAttr = np.stack([bandv.astype(np.float64), np.ones(len(Vb)), fat, scar], 1)
+    # upright presentation: on the great vessels (band 4) the R channel of
+    # the colour (territory weights, unused there) carries the dithered
+    # fade-out of each continued vessel (0 drawn .. 1 gone)
+    col[:, 0] = np.where(bandv == 4, vessel_fade(Vb), col[:, 0])
 
     # assemble: body + coronaries + caps
     Vs, Ns, Ts, Cs, Bs = [Vb], [Nb], [Tn], [col], [bandAttr]

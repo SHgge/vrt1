@@ -1,10 +1,13 @@
-"""Blender heart, experiment E-002 (T-007, D-029; owner: cell-lookdev-artist):
-a high-poly sculpt baked onto the low-poly heart of heart.py.
+"""Blender heart, experiments E-002 / E-003 (T-007, D-029, D-030, D-032;
+owner: cell-lookdev-artist): a high-poly sculpt baked onto the low-poly heart
+of heart.py. E-003 (bio E-002 review H1-H7, H11; the owner's upright pose):
+--sil, --pose, --fatpal, --islands (see tools/blender/README.md).
 
 Run ONLY headless, from the repository root:
 
     /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
-        -P tools/blender/heart_bake.py -- [--out src/assets/models/heart-e002] \
+        -P tools/blender/heart_bake.py -- [--out src/assets/models/heart-e003] \
+        [--pose upright|stand] [--sil 1] [--fatpal ra1] [--islands 1] \
         [--budget 14000] [--size 1024] [--level 2] [--hivoxel 0.002] \
         [--fmt WEBP] [--quality 80] [--veins 1]
 
@@ -63,7 +66,7 @@ def log(*a):
     print('[heart_bake %6.1fs]' % (time.time() - T0), *a, flush=True)
 
 
-ARGS = {'out': 'src/assets/models/heart-e002', 'budget': 12000, 'size': 512, 'bake': 2048, 'alt': '', 'level': 2, 'hivoxel': 0.002,
+ARGS = {'out': 'src/assets/models/heart-e003', 'sil': 1, 'pose': 'upright', 'fatpal': 'ra1', 'islands': 1, 'budget': 12000, 'size': 512, 'bake': 2048, 'alt': '', 'level': 2, 'hivoxel': 0.002,
         'fmt': 'WEBP', 'quality': 80, 'veins': 1, 'rays': 48, 'radial': 0.75, 'aosamples': 96}
 _argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 for _i in range(0, len(_argv) - 1, 2):
@@ -78,6 +81,8 @@ _spec = importlib.util.spec_from_file_location('heart', os.path.join(_here, 'hea
 H = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(H)
 H.RADIAL_SCALE = ARGS['radial']
+# E-003: the silhouette switch (bio E-002 H5, H6; 0 = the E-002 egg and auricles)
+H.anatomy(ARGS['sil'], ARGS['pose'])
 np.seterr(all='ignore')
 sstep, gauss = H.sstep, H.gauss
 L = H.L
@@ -104,19 +109,28 @@ COL = {
     'myoWarm': lin(0x9A4436),
     'atr': lin(0x742C2E),  # atria: darker, more purple (#6A2730..#7E3329)
     'auricle': lin(0x6E2931),
-    'fat': lin(0xE2BF6E),  # lobule centres #D9B25E..#EBCB7E (B/R 0.16-0.25 linear)
-    'fatGold': lin(0xD9B25E),
-    'fatCream': lin(0xEBCB7E),
-    'fatCrease': lin(0xC08A5A),  # septa between lobules
-    'fatThin': lin(0xC27A57),  # thin fat over muscle: orange-pink
+    # fat: E-003 calibrated toward the sampled R-A1 mean #D39D4F (E-002 limit
+    # 3; bio E-002 H2): base #DDB463, gold #D2A250, cream no lighter than
+    # #EBCB7E; --fatpal r12 gives the E-002 R12 values for the comparison
+    'fat': lin(0xDDB463) if ARGS['fatpal'] == 'ra1' else lin(0xE2BF6E),
+    'fatGold': lin(0xD2A250) if ARGS['fatpal'] == 'ra1' else lin(0xD9B25E),
+    'fatCream': lin(0xE4C072) if ARGS['fatpal'] == 'ra1' else lin(0xEBCB7E),
+    'fatCrease': lin(0xC48D5C),  # septa between lobules (a step darker, pinker)
+    'fatThin': lin(0xC47C56),  # thin fat over muscle: orange-pink (between muscle and fat, never an outline)
     'capillary': lin(0xB04A3A),  # fine red threads on the fat
     'artery': lin(0xBC7666),  # desaturated red under the film (D-030 (2)); Coronary Paint is a uniform tint
     'arteryTop': lin(0xC88878),
-    'vein': lin(0x53253A),  # dark plum, never blue (D-030 (3), F-010)
-    'veinEdge': lin(0x5E2A3E),
-    'vessel': lin(0xD8C2AE),  # great-vessel adventitia
-    'vesselPink': lin(0xCFA89A),
-    'venous': lin(0xB88C88),
+    # veins: dark red-plum, hue 338-352, B/R <= 0.65, never blue (bio E-002
+    # H4 c; D-030 (3), F-010)
+    'vein': lin(0x57232F),
+    'veinEdge': lin(0x63293A),
+    # great vessels (bio E-002 H7 e, R12 Q2.4): a yellowish-white adventitia
+    # with soft pink patches and a fine web of small vessels (vasa vasorum);
+    # the caval and pulmonary veins a muted mauve-pink (H7 d)
+    'vessel': lin(0xDCCCB0),
+    'vesselPink': lin(0xD2B3A0),
+    'vasa': lin(0xB87264),
+    'venous': lin(0xB3918C),
     'wallCut': lin(0xA9A195),  # cap annulus, one step darker than the cap (R12 Q2.4)
     'cap': lin(0xBFB8AC),  # Model Cap
 }
@@ -353,10 +367,56 @@ def body_masks(P):
     dart = np.minimum.reduce([prim_eval(p, P) for p in [H.AORTA, H.PT, H.LPA, H.RPA] + H.BRANCHES + H.SINUS])
     dven = np.minimum.reduce([prim_eval(p, P) for p in [H.SVC, H.IVC] + H.PVS])
     ven = sstep(-0.003, 0.003, dart - dven)
+    # fat thickness over the muscle (m): drives the translucent thin-fat edge
+    tf = np.clip(c['dM'], 0.0, 0.03)
     atr = sstep(0.012, -0.012, c['dA'] - c['dV'])
-    dau = np.minimum(prim_eval(H.RAU, P), prim_eval(H.LAU, P))
+    dau = np.minimum.reduce([prim_eval(p, P) for p, _ in H.AURICLES])
     au = sstep(0.004, -0.006, dau - np.minimum(c['dV'], np.minimum(prim_eval(H.RA, P), prim_eval(H.LA, P))))
-    return {'fat': fat, 'thick': thick, 'ves': ves, 'ven': ven, 'atr': atr, 'au': au}
+    return {'fat': fat, 'thick': thick, 'ves': ves, 'ven': ven, 'atr': atr, 'au': au, 'tf': tf}
+
+
+def components(n, E):
+    """Connected components of n vertices joined by the edges E (k, 2):
+    min-label propagation with pointer jumping. Returns the label per vertex."""
+    lab = np.arange(n)
+    while True:
+        a, b = lab[E[:, 0]], lab[E[:, 1]]
+        m = np.minimum(a, b)
+        new = lab.copy()
+        np.minimum.at(new, a, m)
+        np.minimum.at(new, b, m)
+        for _ in range(4):
+            new = new[new]
+        if np.array_equal(new, lab):
+            return lab
+        lab = new
+
+
+def drop_small(V, Q, mask, min_area):
+    """Bio E-001 F4 (a) / E-002 H1: no fat island (and no muscle hole in the
+    fat) smaller than about 1 cm across on the model. Components of the
+    thresholded fat share on the base mesh whose area is under `min_area`
+    flip to the other side (the share is set to 0 or 1 there)."""
+    area_q = 0.5 * np.linalg.norm(np.cross(V[Q[:, 2]] - V[Q[:, 0]], V[Q[:, 3]] - V[Q[:, 1]]), axis=1)
+    va = np.zeros(len(V))
+    for k in range(4):
+        np.add.at(va, Q[:, k], area_q / 4)
+    out = mask.copy()
+    flips = []
+    for side in (True, False):
+        inside = (out > 0.5) == side
+        E = np.concatenate([Q[:, [0, 1]], Q[:, [1, 2]], Q[:, [2, 3]], Q[:, [3, 0]]])
+        E = E[inside[E[:, 0]] & inside[E[:, 1]]]
+        lab = components(len(V), E)
+        lab = np.where(inside, lab, -1)
+        ids, inv = np.unique(lab[inside], return_inverse=True)
+        areas = np.bincount(inv, weights=va[inside])
+        small = np.zeros(len(V), dtype=bool)
+        small[np.where(inside)[0]] = areas[inv] < min_area
+        out = np.where(small, 0.0 if side else 1.0, out)
+        flips.append((int((areas < min_area).sum()), len(areas)))
+    log('island filter: fat islands removed %d of %d, muscle holes filled %d of %d (min area %.1f cm^2 on the model)' % (flips[0] + flips[1] + (min_area * 1e4,)))
+    return out
 
 
 def hi_body(arteries):
@@ -371,6 +431,9 @@ def hi_body(arteries):
     Q = orient_quads(V0, Q, N0)
     log('hi base: %d verts, %d quads' % (len(V0), len(Q)))
     M = body_masks(V0)
+    if ARGS['islands']:
+        # about 1 cm across on the model (bio E-001 F4 a): area of a 1.13 cm disc
+        M['fat'] = drop_small(V0, Q, M['fat'], 1.0e-4)
     ob = make_mesh('hi_base', V0, Q)
     for k, v in M.items():
         set_point_float(ob.data, 'm_' + k, v)
@@ -398,7 +461,7 @@ def hi_body(arteries):
     bpy.data.objects.remove(ob)
     log('hi subdivided: %d verts, %d tris; mask ranges %s' % (nv, nt, {k: (round(float(v.min()), 2), round(float(v.max()), 2)) for k, v in masks.items()}))
 
-    fat, thick, ves, ven, atr, au = (masks[k] for k in ('fat', 'thick', 'ves', 'ven', 'atr', 'au'))
+    fat, thick, ves, ven, atr, au, tf = (masks[k] for k in ('fat', 'thick', 'ves', 'ven', 'atr', 'au', 'tf'))
     # atrial and auricle relief and colour never on the great vessels
     atr = atr * (1 - ves)
     au = au * (1 - ves)
@@ -415,16 +478,20 @@ def hi_body(arteries):
     lob2 = 0.5 * dome2 + 0.5 * crease2
     fatAmp = fat * (0.35 + 0.65 * sstep(0.1, 0.6, thick))
     h = fatAmp * (0.0019 * (lob - 0.55) + 0.0007 * (lob2 - 0.5) + 0.0004 * nz('mid', V))
-    # myocardium: subtle low relief, no striation
-    h += muscle * (0.00028 * nz('low', V) + 0.00007 * nz('fine', V))
+    # myocardium: soft low undulation only, no striation and no fine pebble
+    # (bio E-002 H11 b: "smooth and glistening"); a little more where the
+    # fat is thin over it (the fat edge lies on a living, slightly uneven wall)
+    h += muscle * (0.00034 * nz('low', V) + 0.00012 * nz('mid', V, (0.6, 0.6, 0.6)))
     # fine wrinkles along the atrioventricular groove (parallel to it)
     wr = gauss(s - 1.0, 0.04) * muscle
     h += wr * 0.00017 * np.sin(2 * math.pi * V[:, 1] / 0.0036 + 2.2 * nz('wr', V)) * (0.6 + 0.4 * nz('mid', V))
     # atria: thin wrinkled wall; auricles: crenated, pectinate-ridged
-    h += atr * (1 - au) * (1 - fat) * (0.0002 * (1 - 2 * np.abs(nz('atr', V))))
-    h += au * (1 - fat) * (0.00065 * (1 - 2 * np.abs(nz('cren', V))) + 0.00028 * (1 - 2 * np.abs(nz('cren2', V))))
-    # great vessels: faint adventitial streaks along their length
-    h += ves * 0.00004 * nz('ves', V, (1.0, 0.35, 1.0))
+    # (bio E-002 H6 c, H11: no all-over "brain" wrinkle; faint ridges only,
+    # the notches are in the shape of the free edge)
+    h += atr * (1 - au) * (1 - fat) * (0.00007 * (1 - 2 * np.abs(nz('atr', V))))
+    h += au * (1 - fat) * (0.00014 * (1 - 2 * np.abs(nz('cren', V))))
+    # great vessels: soft unevenness and fine longitudinal adventitial folds
+    h += ves * (0.0003 * nz('low', V, (1.6, 1.6, 1.6)) + 0.00009 * nz('ves', V, (1.0, 0.3, 1.0)))
     # fat banks that rise against the coronaries (they lie IN the fat, partly
     # covered; the top of the tube stays free: bio E-001 F4 (d))
     bank = np.zeros(len(V))
@@ -444,19 +511,30 @@ def hi_body(arteries):
     myo = COL['myo'] * (1 + 0.05 * nz('low', V))[:, None]
     myo = myo + (COL['myoDeep'] - COL['myo']) * np.clip(0.5 - 0.6 * n1, 0, 1)[:, None] * 0.3 + (COL['myoWarm'] - COL['myo']) * np.clip(0.6 * n2, 0, 1)[:, None] * 0.25
     a_col = COL['atr'] + (COL['auricle'] - COL['atr']) * au[:, None]
-    a_col = a_col * (1 + 0.05 * nz('mid', V))[:, None]
+    a_col = a_col * (1 + 0.035 * nz('low', V, (1.5, 1.5, 1.5)))[:, None]
     musc = myo + (a_col - myo) * atr[:, None]
     # fat: per-lobule hue and lightness, darker golden creases, thin fat edge
     # takes the muscle's warmth (translucent)
-    fcol = COL['fat'] + (COL['fatGold'] - COL['fat']) * np.clip(ID * 1.6 - 0.5, 0, 1)[:, None] + (COL['fatCream'] - COL['fat']) * np.clip(0.9 - ID * 1.8, 0, 1)[:, None] * 0.7
-    fcol = fcol * (0.94 + 0.08 * dome)[:, None]
-    fcol = fcol + (COL['fatCrease'] - fcol) * ((1 - crease) * 0.55 + (1 - crease2) * 0.2)[:, None]
-    tn = sstep(0.05, 0.55, thick)
-    fcol = fcol + (COL['fatThin'] - fcol) * ((1 - tn) * 0.65)[:, None]
-    # capillary web: thin red threads along the zero lines of a noise
-    web = (1 - sstep(0.0, 0.05, np.abs(nz('col2', V, (0.9, 0.9, 0.9))))) * sstep(0.2, 0.6, nz('low', V) + 0.5)
-    fcol = fcol + (COL['capillary'] - fcol) * (0.38 * web)[:, None]
-    vcol = COL['vessel'] + (COL['vesselPink'] - COL['vessel']) * np.clip(0.35 + 0.3 * nz('streak', V, (1.0, 0.3, 1.0)), 0, 1)[:, None]
+    # fat (bio E-002 H1, H2): per-lobule value within +-4 %, hue within +-2
+    # degrees; septa a step darker and pinker; where the layer thins the
+    # muscle shows through orange-pink, then bare (6-15 mm on the model);
+    # the edge is never darker than both neighbours (no outline)
+    fcol = COL['fat'] + (COL['fatGold'] - COL['fat']) * (np.clip(ID * 1.6 - 0.5, 0, 1) * 0.45)[:, None] + (COL['fatCream'] - COL['fat']) * (np.clip(0.9 - ID * 1.8, 0, 1) * 0.45)[:, None]
+    fcol = fcol * (0.975 + 0.04 * dome)[:, None]
+    fcol = fcol + (COL['fatCrease'] - fcol) * ((1 - crease) * 0.3 + (1 - crease2) * 0.1)[:, None]
+    # capillary web: a few thin red threads along the zero lines of a noise
+    web = (1 - sstep(0.0, 0.04, np.abs(nz('col2', V, (0.9, 0.9, 0.9))))) * sstep(0.3, 0.7, nz('low', V) + 0.5)
+    fcol = fcol + (COL['capillary'] - fcol) * (0.22 * web)[:, None]
+    thin = sstep(0.0002, 0.0016, tf)
+    full = sstep(0.0012, 0.0055, tf)
+    fedge = musc + (COL['fatThin'] - musc) * thin[:, None]
+    fcol = fedge + (fcol - fedge) * full[:, None]
+    vcol = COL['vessel'] * (1 + 0.04 * nz('col', V))[:, None]
+    vcol = vcol + (COL['vesselPink'] - vcol) * (np.clip(0.2 + 0.35 * nz('streak', V, (1.0, 0.3, 1.0)), 0, 1) * 0.6)[:, None]
+    # vasa vasorum: fine branching threads, sparse, soft
+    vasa = (1 - sstep(0.0, 0.035, np.abs(nz('col2', V, (1.3, 1.0, 1.3))))) * sstep(0.1, 0.5, nz('low', V, (2.0, 2.0, 2.0)) + 0.4)
+    vasa = np.maximum(vasa, 0.6 * (1 - sstep(0.0, 0.03, np.abs(nz('wr', V, (2.2, 0.8, 2.2))))) * sstep(0.2, 0.6, nz('mid', V) + 0.5))
+    vcol = vcol + (COL['vasa'] - vcol) * (0.3 * vasa * (1 - ven))[:, None]
     vcol = vcol + (COL['venous'] - vcol) * ven[:, None]
     alb = musc + (fcol - musc) * fat[:, None]
     alb = alb + (vcol - alb) * ves[:, None]
@@ -465,7 +543,7 @@ def hi_body(arteries):
     # great vessels: glossy below the pericardial reflection, satin above
     wves = WET['vessel'] + (WET['vesselLow'] - WET['vessel']) * (1 - sstep(L + 0.035, L + 0.07, V[:, 1]))
     wet = wet + (wves - wet) * ves
-    return V, T, alb, wet, V0, M
+    return V, T, alb, wet, V0, M, np.stack([ves, fat], 1)
 
 
 def sweep_flat(C, R, radial, flat=1.0):
@@ -487,15 +565,24 @@ def densify(C, R, k=3):
 
 
 VEINS = [
-    # great cardiac vein: up the anterior groove beside the LAD, into the left
-    # atrioventricular groove, round to the back as the coronary sinus
-    ('GCV', [(34, 0.3), (34.5, 0.55), (37, 0.78), (43, 0.92), (56, 1.0), (80, 1.012), (110, 1.012), (140, 1.005)], 0.0042, 0.0062),
-    ('CS', [(140, 1.005), (165, 1.0), (190, 0.995), (205, 0.99)], 0.0075, 0.011),
-    ('MCV', [(-175, 0.16), (-175.5, 0.45), (-176, 0.75), (-172, 0.95), (-164, 0.995)], 0.0034, 0.0058),
-    ('SCV', [(-105, 1.01), (-125, 1.012), (-150, 1.008)], 0.0022, 0.0032),
-    ('ACV1', [(-42, 0.58), (-37, 0.78), (-33, 0.93), (-31, 1.03)], 0.0018, 0.0027),
-    ('ACV2', [(-72, 0.55), (-68, 0.75), (-64, 0.9), (-62, 1.03)], 0.0019, 0.0028),
-    ('LMV', [(102, 0.35), (100, 0.6), (98, 0.85), (96, 1.008)], 0.0022, 0.0034),
+    # (name, (theta, s) path, radius start, radius end, sideways wave, buried s range)
+    # bio E-002 H3 / H4: tortuosity 0 in the grooves (GCV, CS, MCV, SCV), at
+    # most a quarter of a diameter elsewhere; the anterior interventricular
+    # part of the great cardiac vein runs UNDER the groove fat between s 0.55
+    # and 0.92 (the common deep variant), so inside the locator ring and the
+    # S0-04 target only the LAD shows; it surfaces below s 0.5 beside the LAD
+    # and again in the left atrioventricular groove
+    ('GCV', [(34, 0.3), (34.5, 0.55), (37, 0.78), (43, 0.92), (56, 1.0), (80, 1.012), (110, 1.012), (140, 1.005)], 0.0042, 0.0062, 0.0, (0.5, 0.95)),
+    # the coronary sinus: the widest cardiac vein (end radius 0.014 at 3x)
+    ('CS', [(140, 1.005), (165, 1.0), (190, 0.995), (205, 0.99)], 0.0075, 0.014, 0.0, None),
+    ('MCV', [(-175, 0.16), (-175.5, 0.45), (-176, 0.75), (-172, 0.95), (-164, 0.995)], 0.0034, 0.0058, 0.0, None),
+    # the small cardiac vein ends ON the sinus's terminal part (theta -155)
+    ('SCV', [(-105, 1.01), (-125, 1.012), (-145, 1.006), (-155, 0.995)], 0.0022, 0.0034, 0.0, None),
+    ('ACV1', [(-42, 0.58), (-37, 0.78), (-33, 0.93), (-31, 1.03)], 0.0018, 0.0027, 0.0008, None),
+    ('ACV2', [(-72, 0.55), (-68, 0.75), (-64, 0.9), (-62, 1.03)], 0.0019, 0.0028, 0.0008, None),
+    ('LMV', [(102, 0.35), (100, 0.6), (98, 0.85), (96, 1.008)], 0.0022, 0.0034, 0.0009, None),
+    # inferior (posterior) vein of the left ventricle into the sinus (H4 e)
+    ('ILV', [(142, 0.3), (140, 0.55), (139, 0.8), (142, 1.0)], 0.0022, 0.0036, 0.0009, None),
 ]
 
 
@@ -505,7 +592,7 @@ def hi_vessels(low):
     for name, _V, _N, _T, _c, C, R in low['trees']:
         Cd, Rd = densify(C, R, 3)
         V, T = sweep_flat(Cd, Rd, 20)
-        parts.append(('art_' + name, V, T, 'artery'))
+        parts.append(('art_' + name, V, T, 'artery', None))
         Cs, Rs = densify(C, R, 6)
         pts.append(Cs)
         rad.append(Rs)
@@ -515,14 +602,32 @@ def hi_vessels(low):
     for i, p in enumerate(P):
         kd.insert(p, i)
     kd.balance()
+    avoid = []
     if ARGS['veins']:
-        for name, pairs, r0, r1 in VEINS:
-            C, R = H.coronary_centreline(pairs, 40, r0, r1, tort=0.0014, wl=0.05, sink_end=False, phase=7.0)
+        for name, pairs, r0, r1, tort, buried in VEINS:
+            C, R = H.coronary_centreline(pairs, 40, r0, r1, tort=tort, wl=0.05, sink_end=False, phase=7.0, sink=False)
             R = r0 + (r1 - r0) * np.linspace(0, 1, len(R))
+            vis = np.ones(len(C))
+            if buried is not None:
+                _th, sv = H.theta_s(C)
+                # dive under the groove fat: 3 radii deeper over the range
+                bw = sstep(buried[0], buried[0] + 0.05, sv) * (1 - sstep(buried[1] - 0.04, buried[1], sv))
+                C = C - H.normals_at(C) * (3.0 * R * bw)[:, None]
+                vis = 1 - bw
             Cd, Rd = densify(C, R, 3)
-            V, T = sweep_flat(Cd, Rd, 16, 0.6)
-            parts.append(('vein_' + name, V, T, 'vein'))
-    return parts, (kd, Rr)
+            # H4 b: round, slightly raised (flattening 0.8, not 0.6)
+            V, T = sweep_flat(Cd, Rd, 16, 0.8)
+            parts.append(('vein_' + name, V, T, 'vein', (Cd, Rd)))
+            keep = vis > 0.5
+            if keep.any():
+                # the visible parts, for the spot rule (bio E-002 H3 b)
+                for seg in np.split(np.arange(len(C)), np.where(np.diff(keep.astype(int)) != 0)[0] + 1):
+                    if keep[seg[0]] and len(seg) > 1:
+                        avoid.append((name, C[seg], float(R[seg].max())))
+    for name, _V, _N, _T, _c, C, R in low['trees']:
+        if name in ('D1', 'D2', 'D3'):
+            avoid.append((name, C, float(np.max(R))))
+    return parts, (kd, Rr), avoid
 
 
 def hi_caps():
@@ -626,6 +731,8 @@ def bake_all(low_ob, hi_ob, size, low_normals):
     bake('NORMAL', 'normal', 4, normal_space='OBJECT', normal_r='POS_X', normal_g='POS_Y', normal_b='POS_Z')
     at.attribute_name = 'alb'
     bake('EMIT', 'albedo', 4)
+    at.attribute_name = 'mask'
+    bake('EMIT', 'mask', 2)
     # AO: the low-poly still blocks occlusion rays near the high-poly surface
     # (leopard spots where it lies just outside it), so it sinks 7 mm along
     # its normals for this bake and the cage moves out by the same amount
@@ -816,36 +923,49 @@ def main():
     log('low-poly: %d tris, %d verts (%d before the UV seams)' % (len(T2), len(V2), len(V)))
 
     # high-poly
-    vessels, arteries = hi_vessels(low)
-    Vh, Th, alb, wet, Vbase, Mbase = hi_body(arteries)
-    parts_V, parts_T, parts_A, parts_W = [Vh], [Th], [alb], [wet]
+    vessels, arteries, avoid = hi_vessels(low)
+    Vh, Th, alb, wet, Vbase, Mbase, mk = hi_body(arteries)
+    parts_V, parts_T, parts_A, parts_W, parts_M = [Vh], [Th], [alb], [wet], [mk]
     off = len(Vh)
-    for name, Vp, Tp, kind in vessels:
+    for name, Vp, Tp, kind, cl in vessels:
         if kind == 'artery':
             a = np.tile(COL['artery'], (len(Vp), 1)) * (1 + 0.06 * nz('streak', Vp, (1, 0.4, 1)))[:, None]
         else:
-            a = np.tile(COL['vein'], (len(Vp), 1)) * (1 + 0.08 * nz('col2', Vp))[:, None]
+            # H4 c: base on the crown, the lighter edge colour on the flanks
+            Cd, Rd = cl
+            ring = len(Vp) // len(Cd)
+            ctr = np.repeat(Cd, ring, axis=0)
+            nn = H.normals_at(ctr)
+            up = np.clip(((Vp - ctr) * nn).sum(axis=1) / np.maximum(np.repeat(Rd, ring), 1e-6), 0, 1)
+            a = COL['veinEdge'] + (COL['vein'] - COL['veinEdge']) * up[:, None]
+            a = a * (1 + 0.04 * nz('col2', Vp))[:, None]
         parts_V.append(Vp)
         parts_T.append(Tp + off)
         parts_A.append(a)
         parts_W.append(np.full(len(Vp), WET[kind]))
+        parts_M.append(np.zeros((len(Vp), 2)))
         off += len(Vp)
     for name, Vp, Tp, cols in hi_caps():
         parts_V.append(Vp)
         parts_T.append(Tp + off)
         parts_A.append(np.array([COL[k] for k in cols]))
         parts_W.append(np.array([WET[k] for k in cols]))
+        parts_M.append(np.tile([1.0, 0.0], (len(Vp), 1)))
         off += len(Vp)
     VH = np.vstack(parts_V)
     TH = np.vstack(parts_T)
     AH = np.vstack(parts_A)
     WH = np.concatenate(parts_W)
+    MH = np.vstack(parts_M)
     log('high-poly total: %d verts, %d tris' % (len(VH), len(TH)))
     hi_ob = make_mesh('heart_hi', VH, TH)
     ca = hi_ob.data.color_attributes.new('alb', 'FLOAT_COLOR', 'POINT')
     ca.data.foreach_set('color', np.hstack([AH, np.ones((len(AH), 1))]).astype(np.float32).ravel())
     cw = hi_ob.data.color_attributes.new('wet', 'FLOAT_COLOR', 'POINT')
     cw.data.foreach_set('color', np.repeat(WH[:, None], 4, axis=1).astype(np.float32).ravel())
+    # E-003: R great-vessel share, G fat share (for the cavity floor in pack())
+    cm = hi_ob.data.color_attributes.new('mask', 'FLOAT_COLOR', 'POINT')
+    cm.data.foreach_set('color', np.hstack([MH, np.zeros((len(MH), 1)), np.ones((len(MH), 1))]).astype(np.float32).ravel())
 
     low_ob = make_mesh('heart_low', V2, T2)
     oc = low_ob.data.color_attributes.new('occ', 'FLOAT_COLOR', 'POINT')
@@ -867,6 +987,15 @@ def main():
         # (0.58 + 0.42 ao) over the low-poly's own vertex occlusion
         aoh = 0.58 + 0.42 * np.clip(imgs['ao'][..., :1], 0, 1)
         cav = np.clip(aoh / np.maximum(imgs['occv'][..., :1], 0.3), 0.45, 1.25)
+        # E-003: the deep crevices between the great vessels bake near-black
+        # (they read as cracks): floor 0.72 there; across the fat edge (fat
+        # share between 0 and 1) floor 0.85, so the edge is never darker than
+        # both neighbours (bio E-002 H1 c, no outline)
+        mves = np.clip(imgs['mask'][..., 0:1], 0, 1)
+        mfat = np.clip(imgs['mask'][..., 1:2], 0, 1)
+        edge = 1 - np.abs(2 * mfat - 1)
+        floor = np.maximum(0.45 + 0.27 * mves, 0.45 + 0.4 * edge)
+        cav = np.maximum(cav, floor)
         alb = to_srgb(np.clip(down(imgs['albedo'][..., :3] * cav), 0, 0.92))
         nrm = down(imgs['normal'][..., :3])
         return alb, nrm
@@ -898,9 +1027,21 @@ def main():
     Vsl, Nsl, Csl, Bsl, Tsl = low['slice']
     qs, cs, hs = quantize(Vsl)
     extras = dict(low['extras'])
-    extras['source'] = 'tools/blender/heart_bake.py (E-002) on tools/blender/heart.py'
+    extras['source'] = 'tools/blender/heart_bake.py (E-003) on tools/blender/heart.py'
     extras['maps'] = {'a': os.path.basename('%s-a.%s' % (out, ext)), 'n': os.path.basename('%s-n.%s' % (out, ext)), 'size': size}
     extras['lad'] = [round(float(v), 5) for v in ladS.ravel()]
+    # bio E-002 H3 b: the visible vein centrelines and D2 / D3, for the spot
+    # rule of src/bio/heart-model.js seedHeartSpots() (about one point per cm)
+    extras['avoid'] = []
+    for name, Cv, rmax in avoid:
+        step = max(1, int(round(0.01 / max(float(np.mean(np.linalg.norm(np.diff(Cv, axis=0), axis=1))), 1e-4))))
+        Ps = np.vstack([Cv[::step], Cv[-1:]])
+        extras['avoid'].append({'n': name, 'r': round(rmax, 4), 'p': [round(float(v), 4) for v in Ps.ravel()]})
+    extras['sil'] = int(ARGS['sil'])
+    # the presentation the vessels were authored for: the loader turns the
+    # heart frame by tilt (about z) then pitch (apex forward, about x)
+    extras['pose'] = {'name': ARGS['pose'], 'tiltDeg': round(math.degrees(H.TILT), 3), 'pitchDeg': round(math.degrees(H.PITCH), 3)}
+    extras['fatpal'] = ARGS['fatpal']
     extras['bodyBoxM'] = [round(float(v), 4) for v in box]
     extras['bodyBoxDisplayM'] = [round(float(v), 4) for v in boxd]
     extras['stats'] = dict(extras['stats'], vertices=int(len(V2)), triangles=int(len(T2)), hiTriangles=int(len(TH)), mapBytes=[bytesA, bytesN])
