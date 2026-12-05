@@ -36,8 +36,9 @@ const OUT = path.join(ROOT, 'src/lesson/strings.js');
 
 /** Which rows are copied: every scene (Scenes 0-1 since T-005 step 1a;
  *  Scenes 2-5, the calm pauses, the life pages and the log pages since
- *  T-006 step 1) and the shared groups. TCH (teacher page) is not copied
- *  yet; TAG rows are retired and never copied. */
+ *  T-006 step 1; the model room and the step badges, SCRIPT sections
+ *  32-33, since T-007) and the shared groups. TCH (teacher page) is not
+ *  copied yet; TAG rows are retired and never copied. */
 const GROUPS = [
 	'SH',
 	'LA',
@@ -54,6 +55,8 @@ const GROUPS = [
 	'FOOT',
 	'LIFE',
 	'LOG',
+	'ROOM',
+	'STEP',
 ];
 const STEP_PREFIXES = ['S0-', 'S1-', 'C1-', 'S2-', 'S3-', 'C2-', 'S4-', 'S5-'];
 
