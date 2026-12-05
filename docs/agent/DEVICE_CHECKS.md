@@ -81,6 +81,7 @@ Result values: `pending` | `pass` | `fail` | free text with numbers. IDs are `DC
 | DC-052 | Heart gauges (bio M-1). Same, S3-11, from the seat | Read the healthy number aloud; compare the bars | Number read correctly; the grandfather's bar is seen as shorter | yes / no | pending |
 | DC-053 | Heart legend plate (bio M-2). Same, heart state (c) or (d) | Read all rows at 1.45 m; match the hatched swatch to the heart | All rows legible; swatch matched | yes / no | pending |
 | DC-054 | S0-04 on the upright E-003 heart (xr layout, D-034). `https://<IP>:8081/?preview=1&u01=1`, S0-04, seated | Press the ring on each heart with each hand; then press the lower LAD toward the apex | Ring counts first try; note whether students expect the lower LAD to count. Also DC-040: hearts whole, vessel tips clear of gauges, not too small at 2.0 m | yes / no + note | pending |
+| DC-055 | Spots and scar on the turned upright hearts (bio E3-3, xr turn 30 deg). `https://<IP>:8081/?preview=1&u01=1`, S3-12 mark 1 and S4-06 state (d), seated | Look at the grandfather's heart from the seat | Are the 2 fragment spots seen as round marked spots (not specks)? Is the scar a patch on the front of the left border, not a sliver at the edge? | yes / no + note | pending |
 
 How the DC-014 report is judged against the twelve predictions of experiment E-R3-01: the table in
 `docs/reviews/qa-2026-12-03-T-003.md`, section "Device checks to queue". The results go into `docs/agent/PERF_BUDGET.md`.

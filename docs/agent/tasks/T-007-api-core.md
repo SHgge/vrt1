@@ -360,7 +360,7 @@ New numbers (`src/core/room-layout.js` HEARTS, GAUGE; UI_RULES X-H, X-G, J.15):
 | `HEARTS.ladD`, `ladWidthDeg`, `ladHalfLenDeg` | 1.68, 4, 5 | the S0-04 LAD strips |
 | `HEARTS.gaugeElev` = `GAUGE.elev` | +12.5..+16 (was +11..+14.5) | `GAUGE.D` follows `HEARTS.D` (2.00) |
 | `HEARTS.apexY`, `backD` | 1.139, 2.15 | for the mounts (table top 0.75: the apex is 0.39 above it; far edge 2.10) |
-| `HEARTS.showLeftBorderDeg` | 15 (unchanged) | = heart-model.js `HEART_LAYOUT.showLeftBorder`; a straight view (0) turns the LAD 63 degrees away from E (49 at 15, 40 at 25): kept |
+| `HEARTS.showLeftBorderDeg` | 15 then; **30 since 2026-12-06** (section "Turn for E3-3" below) | the pose's own 15 (heart-model.js `HEART_LAYOUT.showLeftBorder`) plus a group turn of 15 in `fitHeartGroup`; a straight view (0) turns the LAD 63 degrees away from E (49 at 15, 40 at 25) |
 
 Result (`heartFitRows` after `fitHeartGroup`, build 22:49; HEAD build in brackets):
 
@@ -413,3 +413,50 @@ interactions.registerTarget({ id: 'heart-LAD-healthy', mesh: lad.mesh, throughPa
   at `heartGroupPoint(key)` (src/core/room-layout.js), entering the heart's back; the heart's farthest point is 2.15 m
   (table far edge 2.10: the mount foot stays on the table, the heart may overhang). The procedural fallback moves with
   `HEART_LAYOUT` (dev only).
+
+## Turn for E3-3 (bio E-003 review, 2026-12-06): `HEARTS.showLeftBorderDeg` 30
+
+Bio E3-3 failed the seat captures of f3f7071: the S3-12 fragment spots about 0.3-0.4 degree across in their short
+direction, the state (d) scar a pale sliver on the right outline. Allowed remedy: turn the hearts about their vertical
+axis, never enlarge the spots, never tip the apex up.
+
+What changed (src/core only; no call changes):
+- `src/core/room-layout.js` HEARTS: `showLeftBorderDeg` 30 (the WHOLE turn; was 15 = the pose's own), `groupYaw`
+  -15.53 / +17.47 (fitted at 30), `backD` 2.174.
+- `src/core/heart-fit.js` `fitHeartGroup`: first turns the GLB group about its own vertical by
+  `showLeftBorderDeg - (pose's own turn)` (the pose's turn is read from `heart.pose.rotation.y`, so when the art moves the
+  whole turn into heart-glb.js the group turn becomes 0 by itself), then places and centres as before. It returns
+  `turnDeg` (15 now). `heart.setCut` is wrapped ONCE so the cross-cut pose takes the group turn back off: the cut face's
+  world orientation is identical to before (measured difference 0.0000 degree); the rest view is turned 15.00.
+  Still: call once, at rest, before the first frame that draws the heart.
+- Art follow-up (optional, cleaner): heart-glb.js could read `HEARTS.showLeftBorderDeg` for the pose and set
+  `cutQuaternion` from the fitted group; nothing else depends on it. The mount post top stays inside the body at 30 (a
+  downward ray from it meets the body once) and the post is seen from E only below the apex (y <= 1.14).
+
+How measured: the GLB loaded in Node through `createHeartModelsGLB` (the same code as the lesson), `fitHeartGroup` /
+`heartFitRows` / `createLadTarget` on a seat-frame root, then a software z-buffer of the posed mesh at 0.01 degree per
+pixel seen from E; per pixel the rest-frame point (vRest) is tested exactly as the shader does: spot = within r (fill) or
+r + 2.1 mm (fill and its dashed outline, `spotEdge`), scar = muscle band with interpolated scar weight > 0.5. Short
+direction = minimum width over 90 directions and the inscribed-circle diameter (both given; they agree within 0.02).
+Script: scratchpad e33/measure.mjs (not in the repo).
+
+| Total turn | Spot 1 / 2, short dir. incl. outline (E) | E - 0.10 | Fill only (E) | Scar inscribed / w x l / area | LAD / RCA share of visible muscle |
+|---|---|---|---|---|---|
+| 15 (before) | 0.56 / 0.65 | - | 0.47 / 0.56 | 0.76 / 1.41 x 3.05 / 1.95, on the outline | 15 % / 61 % |
+| 25 | 0.65 / 0.69 | - | 0.56 / 0.59 | 0.92 / 1.65 x 3.1 / 2.44 | - |
+| **30 (chosen)** | **0.69 / 0.71** | **0.68 / 0.68** (E + 0.15: 0.70 / 0.74) | 0.59 / 0.60 | **0.99 / 1.74 x 3.08 / 2.65**, clear of the outline | 20 % / 55 % |
+| 35 | 0.73 / 0.71 | 0.71 / 0.68 | 0.62 / 0.60 | 1.05 / 1.83 x 3.09 / 2.84 | 22 % / 52 % |
+
+30 is the smallest turn with both spots >= 0.65 (outline included) at every seated eye position; spot 2 does not grow
+beyond 30, so a larger turn buys little and shows less of the right ventricle. The fill alone cannot reach 0.65 at D 2.0
+at any turn (22 mm face-on at 1.81 m is 0.70 degree; F-190 round 4 counted "2-2.5 cm across" with the outline). The
+healthy heart turns the same (one model, one view); placement (UI-02) puts every seated eye at E, so eye 1.10 and
+1.35 m give the E row.
+
+`heartFitRows` at 30 (both ok): visible yaw -21.18..-11.82 / +11.82..+21.18; elevation -1.80..+11.28 (body to +7.17);
+clear of the cutaway 0.82 / 0.82, zone M 0.82 / 0.82, X-T 1.16, gauges 1.40 / 1.22, caption 1.70; nearest point 1.813 m
+(marks 0.09 m in front); legend X-Lg unchanged (the heart's inner edge moved outward). S0-04 LAD strips: healthy
+(-15.39, +3.51) 8.25 x 5.22 roll -80.8 (yaw -18.62..-12.15, elev -0.98..+7.99), grandfather's (+17.61, +3.51) 8.25 x
+5.22 (yaw +14.38..+20.85, elev -0.98..+7.99); both inside UI-120, |yaw| >= 11.75, locator inside (half-length 4, was
+2 / 1: more of the LAD faces E).
+

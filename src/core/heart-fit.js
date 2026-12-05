@@ -13,13 +13,19 @@
  *
  *   measureHeart(heart, frame) -> { yaw, elev, bodyElev, centreYaw, apexY,
  *     nearM, backD, points }                                  (reports)
- *   fitHeartGroup(heart, key, frame) -> { groupYaw, shiftDeg, ...measure }
- *     Places the GLB group at (HEARTS.groupYaw[key], HEARTS.elev, HEARTS.D)
- *     and turns it about E's vertical so the visible heart is centred on
- *     yaw +-HEARTS.yaw. Call ONCE right after the GLB is created and BEFORE
- *     the first frame that draws it (the world never moves while seen,
- *     UI-14). Only the group's position changes; the pose (and its cut
- *     pose) is untouched: a shift of a degree turns nothing visibly.
+ *   fitHeartGroup(heart, key, frame) -> { groupYaw, shiftDeg, turnDeg, ...measure }
+ *     Turns the GLB group about its own vertical by what the pose lacks of
+ *     HEARTS.showLeftBorderDeg (bio E3-3: 30 in all; the pose turns 15, so
+ *     the group turns 15 more, `turnDeg`), places it at
+ *     (HEARTS.groupYaw[key], HEARTS.elev, HEARTS.D) and moves it about E's
+ *     vertical so the visible heart is centred on yaw +-HEARTS.yaw. Call
+ *     ONCE right after the GLB is created, with the heart at rest (not cut),
+ *     and BEFORE the first frame that draws it (the world never moves while
+ *     seen, UI-14). The cross-cut form keeps its own pose: `heart.setCut`
+ *     is wrapped once so that the cut face still faces E exactly as before
+ *     the group turn (the group's turn is taken back off the cut pose).
+ *     When the art moves the whole turn into the pose (heart-glb.js reading
+ *     HEARTS.showLeftBorderDeg) the group turn becomes 0 by itself.
  *     `heart.group.parent` must carry no rotation relative to `frame`.
  *   heartFitRows({ healthy, patient }, frame) -> rows   (audits, reports)
  *     Clearances in degrees from E to the cutaway's ends (MODEL_BAND, nearer),
@@ -106,6 +112,45 @@ export function measureHeart(heart, frame) {
 	return out;
 }
 
+const UP = new THREE.Vector3(0, 1, 0);
+/** Per heart: the quaternion that takes the group's turn back off the cut pose. */
+const cutUnturn = new WeakMap();
+
+/**
+ * The pose's own turn towards the left border, degrees: heart-glb.js sets
+ * the pose's y rotation to -(side x HEART_LAYOUT.yaw) - showLeftBorder
+ * ('YXZ'; HEART_LAYOUT.yaw = HEARTS.yaw). Read at rest only.
+ */
+function poseTurnDeg(heart, key) {
+	const side = key === 'healthy' ? -1 : 1;
+	return -heart.pose.rotation.y / DEG - side * HEARTS.yaw;
+}
+
+/** Wraps heart.setCut once: the cut pose (set in the group frame for an
+ *  unturned group) gets the group's turn taken back off. */
+function keepCutPose(heart) {
+	if (cutUnturn.has(heart) || typeof heart.setCut !== 'function') return;
+	const q = new THREE.Quaternion();
+	cutUnturn.set(heart, q);
+	const setCut = heart.setCut;
+	heart.setCut = (on, posed = true) => {
+		setCut.call(heart, on, posed);
+		if (on && posed) heart.pose.quaternion.premultiply(q);
+	};
+}
+
+/** Turns the group about its own vertical so the whole turn is
+ *  HEARTS.showLeftBorderDeg; returns the group's turn in degrees. */
+function turnGroup(heart, key) {
+	const extra = heart.pose ? HEARTS.showLeftBorderDeg - poseTurnDeg(heart, key) : 0;
+	heart.group.rotation.set(0, -extra * DEG, 0);
+	if (heart.pose && Math.abs(extra) > 1e-6) {
+		keepCutPose(heart);
+		cutUnturn.get(heart).setFromAxisAngle(UP, extra * DEG);
+	} else if (cutUnturn.has(heart)) cutUnturn.get(heart).identity();
+	return extra;
+}
+
 /** Group position for a group yaw, in the group's parent frame. */
 function placeGroup(heart, frame, yawDeg) {
 	const p = roomPoint(yawDeg, HEARTS.elev, HEARTS.D, new THREE.Vector3());
@@ -122,6 +167,7 @@ function placeGroup(heart, frame, yawDeg) {
 /** Centres the visible heart on yaw +-HEARTS.yaw (see the file head). */
 export function fitHeartGroup(heart, key, frame) {
 	const target = (key === 'healthy' ? -1 : 1) * HEARTS.yaw;
+	const turnDeg = turnGroup(heart, key);
 	let groupYaw = HEARTS.groupYaw[key];
 	placeGroup(heart, frame, groupYaw);
 	let m = measureHeart(heart, frame);
@@ -131,7 +177,7 @@ export function fitHeartGroup(heart, key, frame) {
 		m = measureHeart(heart, frame);
 	}
 	const round = (n) => Math.round(n * 100) / 100;
-	return { key, groupYaw: round(groupYaw), shiftDeg: round(groupYaw - HEARTS.groupYaw[key]), yaw: m.yaw.map(round), elev: m.elev.map(round), apexY: Math.round(m.apexY * 1000) / 1000, nearM: round(m.nearM), backD: round(m.backD) };
+	return { key, groupYaw: round(groupYaw), shiftDeg: round(groupYaw - HEARTS.groupYaw[key]), turnDeg: round(turnDeg), yaw: m.yaw.map(round), elev: m.elev.map(round), apexY: Math.round(m.apexY * 1000) / 1000, nearM: round(m.nearM), backD: round(m.backD) };
 }
 
 /** Clearance rows of both hearts (degrees from E; >= 0 is clear). */

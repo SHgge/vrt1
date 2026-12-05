@@ -1148,6 +1148,16 @@ src/bio/heart-glb.js poses them (src/core/heart-fit.js; arithmetic and table in 
    3x). Build: `createLadTarget` (src/core/heart-fit.js) from the GLB's LAD path.
 5. Unchanged: reach (the proxies' centres did not move: 17.8 / 25.5 degrees from the rest pose), the heart-wall limits of
    UI-19 (smaller in degrees at 2.00 m), the build kit's band X-K (the hearts are on the back shelf then).
+6. THE HEARTS ARE TURNED 30 DEGREES TOWARD THEIR LEFT BORDER (2026-12-06, bio E-003 E3-3; was 15): `HEARTS.showLeftBorderDeg`
+   30, both hearts alike (one model, one view), about each heart's own vertical; never tipped. The GLB pose turns 15, the
+   group the other 15 (`fitHeartGroup`; the cross-cut pose is kept as before). A diagram mark on a heart (the S3-12
+   fragment spots, the state (d) scar) must measure at least 0.65 degree across in its SHORT direction from E and from
+   E - 0.10 m, counting its drawn outline; the spots are never enlarged to reach it (F-190), the view turns instead.
+   Measured from the GLB at 30: spots 0.68 / 0.68 (E - 0.10), 0.69 / 0.71 (E), 0.70 / 0.74 (E + 0.15) degree; the fill
+   alone 0.57-0.61; scar patch inscribed 0.99 degree, 1.74 x 3.1 degrees, 2.65 square degrees, clear of the outline (at
+   15: spots 0.54 / 0.65, scar 0.76, 1.41 x 3.05, on the outline). The right-coronary territory still forms the larger
+   share of the visible muscle (55 % against 20 %). Visible hearts -21.2..-11.8 / +11.8..+21.2 (0.82 clear of the
+   cutaway and of zone M, 1.16 of X-T), nearest point 1.813 m (marks 9 cm in front), farthest 2.174 m.
 
 ---
 
@@ -1305,7 +1315,7 @@ Exhibit bands (the zone table of the Definitions holds unchanged; these bands li
 |---|---|---|---|---|---|
 | X-M | Cutaway model, cut face turned to E | -11 to +11 | -2.0 to +8.0 (healthy open channel +0.5 to +5.5) | 1.55 | 0.60 x 0.27 m; lumen 0.136 m |
 | X-R | End ring (section at the marked cut line), above the model | -5 to +5 (over the cut line) | +8.5 to +18.5 | 1.55 | 0.27 m diameter; not a target |
-| X-H | Hearts: healthy left, grandfather's right (E-003 upright GLB, D-034; J.15) | selection proxy -20.5 to -12.5 and +12.5 to +20.5 (8 x 12 degrees at 1.72 m, in front of the heart); the VISIBLE heart (body and vessels) centred on +-16.5, about -21.4 to -11.6 and +11.6 to +21.4 (`fitHeartGroup`) | proxy -2.0 to +10.0; body about -1.8 to +7.2, vessels to about +11.3 | 2.00 (group); proxy 1.72; S0-04 LAD strip 1.68 | about 0.42 x 0.47 x 0.29 m incl. the fading vessels (3x life size) |
+| X-H | Hearts: healthy left, grandfather's right (E-003 upright GLB, D-034; J.15) | selection proxy -20.5 to -12.5 and +12.5 to +20.5 (8 x 12 degrees at 1.72 m, in front of the heart); the VISIBLE heart (body and vessels) centred on +-16.5, about -21.2 to -11.8 and +11.8 to +21.2 (`fitHeartGroup`; turned 30 toward the left border, J.15 item 6) | proxy -2.0 to +10.0; body about -1.8 to +7.2, vessels to about +11.3 | 2.00 (group); proxy 1.72; S0-04 LAD strip 1.68 | about 0.42 x 0.47 x 0.29 m incl. the fading vessels (3x life size) |
 | X-G | Gauges, one above each heart (bar); digits BESIDE the bar on its outer side (healthy heart only, G-172) | bar centred +-16.5; digit plate from +-17.5 outwards (inside +-21) | +12.5 to +16 (digits centred at +14.25; above the upright hearts' vessel tips, J.15) | 2.00 | bar 1.2 x 3.5 degrees; digits BODY 1.6, at most 3; not targets |
 | X-T | «Бодит цус» stand target (a placard on the cutaway's top edge, right of the ring; D-033 (3)) | +8 to +11.5 | +6.8 to +10.0 | 1.50 | 3.5 x 3.2 degrees; a TARGET (toggle) |
 | X-Lg | Supply-overlay legend plate (between the hearts, never on one; bio M-2) | centred -1.5 (16.8 degrees wide with «Цус хүрэлцэхгүй»: -9.9 to +6.9, 1.1 clear of X-T) | top +17, down to about +11.9 (2 rows) or +9.6 (3 rows) | 1.45 | BODY rows of at most 17 characters, at most 3; not a target; covers the upper end ring while shown |

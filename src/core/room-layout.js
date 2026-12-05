@@ -77,28 +77,44 @@ export const LENS = Object.freeze({
  *   - `D` 2.00 and `elev` 4: the GLB group at seat y 1.340. The body spans
  *     elevation -1.8..+7.2 (apex at seat y 1.139, 1.7 degrees above the
  *     caption's top), the vessels end by +11.3 (gauges from +12.5).
- *   - `groupYaw`: the heart is not mirrored, its pose turns it by
- *     `showLeftBorderDeg` and its group sits at the bounding-box centre of
- *     the mesh INCLUDING the vessel continuations, so the visible heart
- *     sits 0.83 degree left of its group yaw. These group yaws centre the
+ *   - `showLeftBorderDeg` 30 (bio E-003 E3-3, 2026-12-06; was 15): each
+ *     heart is turned about its vertical axis so that 30 degrees more of
+ *     the left border faces E than a straight front view (a change of
+ *     view, not of anatomy; the apex is never tipped up). The GLB pose
+ *     itself turns 15 (heart-model.js HEART_LAYOUT.showLeftBorder);
+ *     `fitHeartGroup` turns the group by the rest (heart-fit.js). Why 30:
+ *     the smallest turn at which each S3-12 fragment spot (r 11 mm + its
+ *     dashed outline to r + 2.1 mm) is >= 0.65 degree across in its SHORT
+ *     direction for E and E - 0.10 m (0.68 / 0.68 at E - 0.10, 0.69 /
+ *     0.71 at E; 0.54 / 0.65 at 15) and the state (d) scar stands clear
+ *     of the outline as a patch (inscribed 0.99 degree, 1.74 x 3.1, area
+ *     2.65 square degrees; at 15: 0.76, 1.41 x 3.05, 1.95 on the outline).
+ *     The RCA territory still forms the larger share of the visible muscle
+ *     (55 % against 20 % LAD; 61 / 15 at 15). Both hearts: one model, one
+ *     view.
+ *   - `groupYaw`: the heart is not mirrored, its pose turns it and its
+ *     group sits at the bounding-box centre of the mesh INCLUDING the
+ *     vessel continuations, so the visible heart does not sit on its group
+ *     yaw. These group yaws (fitted at showLeftBorderDeg 30) centre the
  *     visible heart (body, and vessels with fade < 0.8) on yaw +-16.5:
- *     -21.4..-11.6 and +11.6..+21.4, i.e. 0.6 degree clear of the
- *     cutaway's ends and of zone M, 0.75 clear of X-T. A rebuilt GLB moves
+ *     -21.2..-11.8 and +11.8..+21.2, i.e. 0.82 degree clear of the
+ *     cutaway's ends and of zone M, 1.16 clear of X-T. A rebuilt GLB moves
  *     that offset: `fitHeartGroup` (heart-fit.js) re-centres at set-up.
  *   - `yaw` 16.5 and `elev` 4 stay the centre of the selection proxy (8 x 12
  *     degrees: -20.5..-12.5 / +12.5..+20.5, elevation -2..+10; inside the
  *     UI-120 band, 1.75 degrees from stations 1 / 5, 1 from X-T) and of the
  *     gauges.
- *   - `markD`: the proxies and brackets stand at a horizontal 1.72 m, 10 cm
- *     in front of the heart's nearest point (1.826 m). Marks are depth-
+ *   - `markD`: the proxies and brackets stand at a horizontal 1.72 m, 9 cm
+ *     in front of the heart's nearest point (1.813 m). Marks are depth-
  *     tested, so they must never stand behind the heart's surface (the old
  *     "centre - 0.13 m" would have put them inside the upright heart).
  *   - `ladD`, `ladWidthDeg`, `ladHalfLenDeg`: the S0-04 LAD targets
  *     (heart-fit.js `createLadTarget`) at 1.68 m, in front of the proxies
  *     so that they win the ray where both are shown: a 4-degree strip along
  *     the LAD's front run, at most 5 degrees each way from the locator.
- *   - Read by the art (mounts, src/bio): `showLeftBorderDeg` (15, the GLB
- *     pose's turn; unchanged), `apexY` (lowest body point) and `backD`
+ *   - Read by the art (mounts, src/bio): `showLeftBorderDeg` (30, the whole
+ *     turn; the mount post top stays inside the body), `apexY` (lowest body
+ *     point) and `backD`
  *     (farthest point, horizontal; the table's far edge is at 2.10).
  */
 export const HEARTS = Object.freeze({
@@ -106,12 +122,13 @@ export const HEARTS = Object.freeze({
 	yaw: 16.5,
 	elev: 4,
 	/** Yaw of each heart's GLB group (heart-glb createHeart): see above. */
-	groupYaw: Object.freeze({ healthy: -15.67, patient: 17.33 }),
-	/** The GLB pose's turn (heart-model.js HEART_LAYOUT.showLeftBorder). */
-	showLeftBorderDeg: 15,
+	groupYaw: Object.freeze({ healthy: -15.53, patient: 17.47 }),
+	/** Whole turn of each heart towards its left border (bio E3-3): the GLB
+	 *  pose turns HEART_LAYOUT.showLeftBorder (15), fitHeartGroup the rest. */
+	showLeftBorderDeg: 30,
 	/** Lowest body point (the apex), seat-frame y; farthest point (horizontal D). */
 	apexY: 1.139,
-	backD: 2.15,
+	backD: 2.174,
 	wDeg: 8,
 	hDeg: 12,
 	/** Horizontal distance of the proxies and the brackets (in front of the heart). */
