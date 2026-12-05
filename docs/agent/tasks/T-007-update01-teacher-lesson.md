@@ -34,7 +34,19 @@ only, never copied, traced, embedded or committed.
 
 ## Evidence
 
-<filled as steps finish>
+Wave A round 1 commits: sound 86a1fa8, xr 9eece5f (D-020), render 4a689a9 (D-021), art c54d417.
+
+## Round 2 reconciliation list (main session routes each)
+
+- Cutaway size: xr 0.60 x 0.27 m at 1.55 m vs art 1.2 m long at about 50x (1.6-1.8 m). N comes from bio FACTS; layout
+  owner xr fixes the final size; art adapts K.2.
+- Logo placement: xr right wall yaw +51 vs art front wall yaw +22..+32. xr owns layout (D-020) -> art adapts K.1.7.
+- Magnifier: art prefers a live 512 render target; D-021 = barrel lens in the eye passes, no RTT -> art adapts K.4.
+- Programs: art "0 new (extend Artery_Model)" vs render "Bio_HeartModel +1"; both fit 40; settle in Wave B by render.
+- Sound FN-U-S1..S5 and art K.8 questions (N, groove fat, true-size fluid vs no-gore, scar extent) -> bio round 2.
+- Device checks to copy into DEVICE_CHECKS.md: DC-SND-17..21 (SOUND_LIST I.11), DC-UI-22..29 (UI_RULES K.2),
+  DC-U01-R1..R3 (render review section 10).
+- Render P-1: JS size already over E.1 on the headset path (2,092,930 of 2,000,000) -> Wave B levers first (D-021).
 
 ## Notes for the next agent
 
