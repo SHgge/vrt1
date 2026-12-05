@@ -67,13 +67,18 @@ import {
 	undockAudio,
 } from '../audio/engine.js';
 import { createBarrelLens, createLensCellMaterials } from '../bio/lens.js';
-import { createCardiacDriver, createCutawayFlow, createLensFlow } from '../sim/index.js';
 import { createHeartModelsGLB, loadHeartGeometryGLB } from '../bio/heart-glb.js';
 import { createLadTarget, fitHeartGroup, heartFitRows } from '../core/heart-fit.js';
 import { registerWarmObjects, registerWarmWait } from '../render/warmup.js';
 import { applyEnvironment } from '../render/environment.js';
+// src/sim (cardiac, cutaway, lens) module by module, never through its
+// barrel src/sim/index.js: the barrel also re-exports the sim audits, which
+// would land in this chunk (QA recheck MJ-1).
+import { createCardiacDriver } from '../sim/cardiac.js';
+import { createCutawayFlow } from '../sim/cutaway.js';
 import { createHeartControls } from '../core/heart-controls.js';
 import { createHeartGauges } from '../core/heart-gauges.js';
+import { createLensFlow } from '../sim/lens.js';
 import { createLeukoRuffleTexture } from '../bio/small-cells.js';
 import { createMagDial } from '../core/dial.js';
 import { createMagnifier } from '../core/magnifier.js';
@@ -536,9 +541,12 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 	}
 	/** The legend of the supply overlay beside the hearts (bio Wave C M-2):
 	 *  ROOM.call.1 / .2 whenever the overlay is on or stands; S4-06.call.1
-	 *  in state (d) from S4-06.cap.4 on. Never a word on a heart. */
+	 *  in state (d) from S4-06.cap.4 on. Never a word on a heart. Only in
+	 *  steps whose exhibit is the hearts (UI_RULES J.14 (4); QA recheck
+	 *  r-1): the plate covers the cutaway's upper end ring and counts as
+	 *  both callouts. */
 	function legendEntries() {
-		if (!inRoom || !hearts.group.visible) return null;
+		if (!inRoom || !hearts.group.visible || exhibit !== 'hearts') return null;
 		const overlay = supplyLevel > 0.01 || OVERLAY_STANDS.has(heartState) || heartState === 'b' || heartState === 'c-reopened';
 		if (!overlay) return null;
 		const e = ['enough', 'short'];
@@ -846,6 +854,12 @@ export function createU01Room({ scene, stage, interactions, cockpit }) {
 			},
 			show(on) {
 				cutaway.group.visible = !!on;
+				// Its museum stand goes with it (QA recheck r-4: the end
+				// cheeks and the ring arm stood beside the hearts). The
+				// stand is merged into Room_Graphite / Room_Satin
+				// (src/bio/room.js "cutaway stand"); src/bio owes
+				// `showModelStand(on)`, used here once it exists.
+				if (room.showModelStand) room.showModelStand(!!on);
 				// Its stations go with it (they would catch the ray).
 				if (!on) {
 					if (magnifier.isOpen) magnifier.close('lesson');

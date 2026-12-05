@@ -155,7 +155,7 @@ export function createScene5(env) {
 				} else {
 					// D-033 (2): a one-line feedback stays on the NEXT bin's
 					// caption as its line 1 (the pattern of the wrong-piece
-					// caption: feedback + S5-05.cap.1 line 2), no page of its
+					// caption: feedback + S5-05.cap.2), no page of its
 					// own; a two-line feedback keeps its page.
 					let lead = null;
 					for (let k = 0; k < BUILD_ORDER.length; k++) {
@@ -163,7 +163,7 @@ export function createScene5(env) {
 						// Hint 1: S5-05.h1.1 only while the FIRST piece is
 						// pending, then S5-05.fbw.1 (SCRIPT condition).
 						const hintLine = STRINGS[k === 0 ? 'S5-05.h1.1' : 'S5-05.fbw.1'];
-						let page = lead ? { kind: 'caption', content: { mark: 'none', lines: [lead, lines('S5-05.cap.1')[1]] } } : cap('S5-05.cap.1');
+						let page = lead ? { kind: 'caption', content: { mark: 'none', lines: [lead, STRINGS['S5-05.cap.2']] } } : cap('S5-05.cap.1');
 						lead = null;
 						for (;;) {
 							const e = await exhibitAction(ctx, stage, U.bins, {
@@ -176,7 +176,7 @@ export function createScene5(env) {
 							order.push(e.key);
 							if (e.type === 'kit-place') break;
 							playCue('SND-UI-RETRY');
-							page = { kind: 'caption', content: { mark: 'none', lines: [...lines('S5-05.fbw.1'), lines('S5-05.cap.1')[1]] } };
+							page = { kind: 'caption', content: { mark: 'none', lines: [...lines('S5-05.fbw.1'), STRINGS['S5-05.cap.2']] } };
 						}
 						// The piece appears in place and the model plays its
 						// step (<= 3 s), then the one-line feedback.

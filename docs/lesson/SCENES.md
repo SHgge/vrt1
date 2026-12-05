@@ -620,9 +620,9 @@ Status after the science review of round 2 (`docs/reviews/bio-2026-12-05-U01-rou
   forward-looking for Bat (F-193). "Nothing in Scene 2 is dropped by the pace keeper" still holds.
 - N-11 (qa-verifier) New audit hooks: `magnifier_open(station)`, `build_complete`, `select(Model_Heart_*)`, the heart
   state ((a), (b), (c), (c) reopened, (d)) and the cutaway state readable for shots; every new step reachable and
-  skippable; NOTE.note.30 / NOTE.note.35 present whenever the cutaway is the active exhibit; «Бодит цус» on the stand;
-  the lens closed after S0-09; CALM.pan.5 on calm panels in the room from S3-05 to the end of S4-06; the total timing
-  per route.
+  skippable; NOTE.note.30 present in every frame with the model's cells and the lens closed, NOTE.note.35 while the
+  lens is open (D-033 (1)); «Бодит цус» on the stand; the lens closed after S0-09; CALM.pan.5 on calm panels in the
+  room from S3-05 to the end of S4-06; the total timing per route.
 - N-12 (expert, render) [RESOLVED: D-024 (3), ruling L-6.] F-155 and S4-04.cap.0 follow the cutaway's 40×.
 - N-13 (expert) S4-06.fig.1 and finding S-2 (open, round 3). Page 1 now shows NO difference between saved and dead
   muscle (state (c) reopened: everything beyond the block still barely contracts); the drawn size that can differ from
