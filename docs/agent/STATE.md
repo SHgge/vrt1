@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 21:07 +0800 | HEAD at update: 7c8e682 (+ this commit) | Branch: dev
+Updated: 2026-12-05 21:11 +0800 | HEAD at update: b7ebcf9 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -21,8 +21,7 @@ RUNNING (disjoint files):
    D-033 rulings, DC-044..049 queued (a9e6373). FIX ROUND RUNNING (one agent per directory):
    lesson (src/scenes, src/ui, src/lesson, docs/lesson); xr (src/core, api-core, UI_RULES); art-fix (src/bio lens,
    cutaway, room, model-material, new build pieces / S4 tools, scene-u01-bio, api-bio, ART_BIBLE); sim (src/sim,
-   scene-u01-sim, api-sim); sound (src/audio, audio dev scenes, SOUND_LIST, api-audio); render (PERF_BUDGET,
-   src/render, webpack, package.json, render review addendum).
+   scene-u01-sim, api-sim). DONE: render fac553c (2.31 MB release projection, DC-050), sound b7ebcf9 (levels).
 If a session ends: snapshot, then re-launch the missing ones with the same file lists (briefs in T-007 step 6 below).
 
 ## Next (ordered)
@@ -35,8 +34,8 @@ If a session ends: snapshot, then re-launch the missing ones with the same file 
 
 ## Uncommitted work expected
 
-- Why uncommitted (21:07): fix-round agents (6) and E-003 mid-edit. Snapshot refs/wip/20261205-210754
-  (+ untracked copies in .claude/state/wip/20261205-210754/).
+- Why uncommitted (21:11): lesson, xr, art-fix, sim and E-003 agents mid-edit. Snapshot refs/wip/20261205-211136
+  (+ untracked copies in .claude/state/wip/20261205-211136/). Restart dev server when quiet (new webpack config).
 - Owner OK needed to delete the full Inter-Medium.woff2 / Inter-Bold.woff2 (no longer shipped since the subset).
 
 ## Waiting on user
