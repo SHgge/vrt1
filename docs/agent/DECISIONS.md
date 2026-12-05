@@ -283,3 +283,15 @@ render-to-texture, no stencil. (3) JS size E.1 (P-1): in Wave B take the three c
 quantised shell table, font subset) and measure; a limit raise or the procedural controller handle is decided only
 after that measurement.
 Why: the plan fits the budget with one program spare; the lens adds no view; the size levers cost no feature.
+
+## D-022 Heart model licence and route (R11, art K.3.9)
+
+Date: 2026-12-05 14:5x +0800
+By: main session under D-008.
+Decision: hearts are procedural (src/bio) first; an openly licensed body mesh is allowed only under CC0, public domain
+or CC BY (R11 candidate C, Sketchfab "Realistic Human Heart", CC BY 4.0, 22.5 k triangles, after a biomedical anatomy
+review), with our own coronary tubes. No share-alike (CC BY-SA) and no NC / ND files; the Dundee CC BY-SA model is a
+look-only reference. Beating = one vertex-shader deformation with territory weights in vertex colour (R11 item 5).
+The magnifier form (D-021 barrel lens vs R11 "lens chamber", both drawn in the normal eye passes) is settled by
+quest-render-engineer in Wave B; neither may use a render target or a stencil.
+Why: keeps the public repository free of share-alike obligations; both lens forms fit PERF_BUDGET rows 9 and 18.

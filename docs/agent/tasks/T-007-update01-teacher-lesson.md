@@ -34,7 +34,7 @@ only, never copied, traced, embedded or committed.
 
 ## Evidence
 
-Wave A round 1 commits: sound 86a1fa8, xr 9eece5f (D-020), render 4a689a9 (D-021), art c54d417.
+Wave A round 1 commits: sound 86a1fa8, xr 9eece5f (D-020), render 4a689a9 (D-021), art c54d417, research R11 (this commit, D-022).
 
 ## Round 2 reconciliation list (main session routes each)
 
