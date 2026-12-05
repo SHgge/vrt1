@@ -1,11 +1,12 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 13:52 +0800 | HEAD at update: 0566917 (+ this commit) | Branch: dev
+Updated: 2026-12-05 14:05 +0800 | HEAD at update: 36a3bf1 (+ this commit) | Branch: dev
 
 ## Now
 
-LIVE on GitHub Pages (owner merged PR #1, #2, #3): https://shgge.github.io/vrt1/ = Scenes 0-1;
-https://shgge.github.io/vrt1/?preview=1 = Scenes 0-5 preview (29a28e1). Owner's presentation (2026-12-04 16:00) is past; owner's
+LIVE on GitHub Pages (owner merged PR #1-#4): https://shgge.github.io/vrt1/ = Scenes 0-1;
+https://shgge.github.io/vrt1/?preview=1 = Scenes 0-5 preview (0566917, PR #4 merged 14:00;
+  live chunk sizes = local build:prod of 0566917). Owner's presentation (2026-12-04 16:00) is past; owner's
 headset test pending; GATE 2 owed. Phase 3 in parallel (D-013): docs/agent/tasks/T-006-phase3-scenes-2-5.md;
 Wave 3A DONE (all APIs: docs/agent/tasks/T-006-api-notes.md); 3B Scenes 2-3 preview DONE. Reviews: bio visuals ace7a7c
 (blockers fixed 34bbe53 / 7c5c630). T-005 in review (device checks). Closed: T-003, T-004.
@@ -13,8 +14,8 @@ T-006 step 3 (Wave 3C) DONE: QA 5ace60f -> fix rounds 1-4 (last e953e20) -> QA r
   On e953e20 (clean tree): check GREEN; audit preview main 23/23, student main 17/17; perf of=play preview=1 GREEN,
   39/40 programs, every state reached. Decisions D-014..D-017. Device checks DC-023..039 queued.
   Small owed: bio to note S2-07 one-line card (D-015) and S5-01 2-line label; flatten 0.8 ruling with DC-037.
-Step 4: owner OK "push" -> dev + release/2026-12-05-fixes pushed at 0566917; WAITING: owner opens/merges the PR
-  (https://github.com/SHgge/vrt1/pull/new/release/2026-12-05-fixes); then headset DC-023..039 + GATE 3 summary.
+Step 4: release DONE (PR #4, 3f5b6f2 on main). WAITING: owner headset run (priority DC-033 stopwatch, DC-032 fps,
+  DC-031 text, DC-023/024 comfort; full list DC-023..039), then GATE 3 summary.
 - biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
 - Teacher text (Mongolian, scene by scene): owner wants only a PDF -> exported to ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf
   (8 pages, checked). The Claude Doc was deleted at the owner's request (15:1x); the PDF is the only copy.

@@ -44,7 +44,7 @@ biomedical review of every page; device checks queued. The published demo (`main
       Done when: check.sh GREEN, audit.sh dev=play preview=1 route=demo all pass, the QA defect commands reproduce no defect.
 - [ ] 4 Device checks for the owner; release branch; GATE 3 summary.
       2026-12-05 13:52: owner said "push"; dev and release/2026-12-05-fixes pushed at 0566917 (origin/main already
-      in dev; check GREEN). Owner merges the PR. Still owed: owner headset run of DC-023..039, GATE 3 summary.
+      in dev; check GREEN). Owner merged PR #4 (3f5b6f2, live 14:00). Still owed: owner headset run of DC-023..039, GATE 3 summary.
 
 ## Evidence
 
