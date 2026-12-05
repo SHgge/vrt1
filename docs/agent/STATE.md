@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 21:36 +0800 | HEAD at update: 1f38099 (+ this commit) | Branch: dev
+Updated: 2026-12-05 21:50 +0800 | HEAD at update: 7720c32 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -13,11 +13,9 @@ over the 28:00 cap), demo 8:03 vs ~7:11 design. Captures looked at: .shots/b2r-m
 cutaway, pad, controls) and ..--173-S4-04-p5.png (balloon on the 40x cutaway). Progress estimate ~80 % (told the owner 21:1x).
 
 RUNNING (disjoint files):
-1. Heart: E-002 committed 3ba2677 (baked, 224 kB GLB + 2 x 512^2 WebP). Owner: "improve more"; headset limit 2.4 MB;
-   E-001 GLB to go (D-032 7d7f683). bio E-002 review DONE 7c8e682 (H1-H12 -> E-003). RUNNING: artist E-003
-   (tools/blender/*, src/assets/models/heart-*, src/bio/heart-model.js + heart-glb.js, src/dev/scene-u01-heart-{ab,e002}.js,
-   experiments/E-003*, evidence/E-003/, ASSETS.md). Then show the owner E-003 sheets (open the images). Owner idea (YouTube "Heart Attack 3D Animation",
-   look-only): heart UPRIGHT anatomical, great vessels continue + branch + fade, no visible stand -> sent to E-003.
+1. Heart: E-003 DONE 7720c32 (continuous fat, silhouette, buried GCV, upright pose with fading vessels; only the
+   upright set ships, 330 kB; heart-u01.glb removed in 1aedc61). Sheets shown to the owner; WAITING for the verdict.
+   Open: vessel fade stipple, thin anterior veins, apex; then integrate (lesson + xr layout), bio review E-003.
 2. Wave C reviews DONE: QA 2264030 (FAIL for release, 8 major, 10 minor; preview may stay), bio c870582 (B1-B4).
    D-033 rulings, DC-044..049 queued (a9e6373). FIX ROUND RUNNING (one agent per directory):
    lesson (src/scenes, src/ui, src/lesson, docs/lesson); xr (src/core, api-core, UI_RULES); art-fix (src/bio lens,
@@ -37,8 +35,8 @@ If a session ends: snapshot, then re-launch the missing ones with the same file 
 
 ## Uncommitted work expected
 
-- Why uncommitted (21:36): lesson-designer (fix round) and E-003 artist mid-edit. Snapshot refs/wip/20261205-213638
-  (+ untracked copies in .claude/state/wip/20261205-213638/). Restart dev server when quiet (new webpack config).
+- Why uncommitted (21:50): lesson-designer fix round mid-edit (src/scenes, src/ui incl. panel.js leak). Snapshot refs/wip/20261205-215013
+  (tracked files only; no untracked new files). Restart dev server when quiet (new webpack config).
 - Owner OK needed to delete the full Inter-*.woff2 (not shipped since the subset). MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
