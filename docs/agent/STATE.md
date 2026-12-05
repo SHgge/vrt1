@@ -11,7 +11,7 @@ Whole Update 01 runs behind `?preview=1&u01=1` (main / short / demo / demo5). Do
 Wave C reviews (QA 2264030 FAIL-for-release; bio c870582), the full fix round (render fac553c, sound b7ebcf9,
 sim 88fa8ea, art 613e4eb, xr 1f38099 + 52636f3, lesson f3f7071), heart E-003 in the lesson (D-034; art 7720c32 +
 41a4e7e; bio E-003 4a2db3d). Main tree check GREEN at f3f7071. Timing (driver): main w/o EXTRA 25:49, demo 7:25.
-Dev server restarted 00:03 with the new webpack config. Progress estimate ~88 %.
+Dev server restarted 00:03 with the new webpack config.
 
 DONE since: S0-09.cap.3 row 817a622 + wiring 632a81f (main 25:56, demo 7:25, stand hidden on demo); hearts turned
 30 deg 7165dfe (spots >= 0.68 deg incl. outline, scar a patch; DC-055). Progress estimate ~92 %.
@@ -24,7 +24,7 @@ If a session ends: snapshot, re-launch with the same brief (T-007 step 6 notes).
 ## Next (ordered)
 
 1. Commit QA recheck + bio re-check; fix anything they find (owners per directory).
-4. Then GATE: owner headset run (DC-040..054), biology teacher reads Update 01 text (D-025 item 6), release offer.
+2. Then GATE: owner headset run (DC-040..055), biology teacher reads Update 01 text (D-025 item 6), release offer.
 
 ## Uncommitted work expected
 
