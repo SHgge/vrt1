@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-06 00:44 +0800 | HEAD at update: 7165dfe (+ this commit) | Branch: dev
+Updated: 2026-12-06 00:51 +0800 | HEAD at update: 1f6747b (+ this commit) | Branch: dev
 
 ## Now
 
@@ -18,7 +18,8 @@ DONE since: S0-09.cap.3 row 817a622 + wiring 632a81f (main 25:56, demo 7:25, sta
 RUNNING:
 1. qa-verifier RECHECK (tools/*, src/dev/*, docs/reviews/qa-2026-12-06-T-007-recheck.md): owed audit tweaks, all
    majors/minors re-verified, full audits / routes / perf --prod / E.1, captures.
-2. bio re-check of E-003 gates (docs/reviews/bio-2026-12-05-E003-heart.md "Re-check"; SCRIPT 36 sentence).
+2. bio re-check DONE 1f6747b (gates pass on desktop). Art fixing E3-12 cut-pose flaps + E3-13 + n-1 + ART_BIBLE n-3
+   (heart-model.js, heart-glb.js, tools/blender, heart-e003 assets, ART_BIBLE, E-003 doc/evidence). SCENES n-3 owed.
 If a session ends: snapshot, re-launch with the same brief (T-007 step 6 notes).
 
 ## Next (ordered)
@@ -28,7 +29,7 @@ If a session ends: snapshot, re-launch with the same brief (T-007 step 6 notes).
 
 ## Uncommitted work expected
 
-- Why uncommitted (00:44): QA recheck and bio re-check running.
+- Why uncommitted (00:51): QA recheck (tools/, src/dev/) and art E3-12 running.
 - Owner OK needed to delete the full Inter-*.woff2 (not shipped since the subset).
 
 ## Waiting on user

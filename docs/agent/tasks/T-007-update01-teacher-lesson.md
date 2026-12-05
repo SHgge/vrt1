@@ -77,6 +77,9 @@ only, never copied, traced, embedded or committed.
       E-003 hearts in, D-034; art follow-up 41a4e7e). Timing: main w/o EXTRA 25:49 (<= 26:00), demo 7:25 (<= 7:30).
       Open: bio E3-3 FAILS (spots 0.3-0.4 deg, scar a sliver) -> showLeftBorder turn; SCRIPT row naming the stand;
       QA audit tweaks (fragment lapse, build-piece motion, legend naming, short-route true-size, driver stand press).
+      Since: stand row 817a622 + 632a81f; hearts turned 30 deg 7165dfe; bio E-003 re-check 1f6747b: gates pass on
+      desktop; new E3-12 cut-pose flaps (art, running), E3-13 trunk zigzag; SCENES.md line ~623 note wording (n-3,
+      lesson-designer, exact text in the review) owed. QA recheck running.
 
 ## Evidence
 
