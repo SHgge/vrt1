@@ -332,3 +332,14 @@ lesson. (5) The cutaway flow sound does not change with the narrowing; inside th
 the drawn cells; swirl stays 0. (6) No Update 01 release to main before at least the teacher has read the 71 new and 3
 changed SCRIPT rows (the physician's read of the 21 listed rows follows when available).
 Why: the expert's rulings, which hold a veto on science; (6) because no human has read the Update 01 text yet.
+
+## D-026 Magnifier form and Wave B start
+
+Date: 2026-12-05 16:0x +0800
+By: main session under D-008 (GATE U1 given 15:5x; the owner did not object).
+Decision: (1) The magnifier is the barrel lens drawn in the normal eye passes (render review P-2 default, D-021);
+the "lens chamber" of R11 is the fallback if the barrel fails the look or the cost. (2) Wave B of T-007 starts:
+Wave B1 = each owner builds its Update 01 parts in its own directory with a dev scene `src/dev/scene-u01-<owner>.js`
+and an API note `docs/agent/tasks/T-007-api-<owner>.md`; Wave B2 = the lesson-designer composes the room, the new steps
+and the routes from those APIs. The live site is untouched until a release after the teacher's read (D-025 item 6).
+Why: one lens form keeps art, render and xr building the same thing; the T-006 wave pattern worked.

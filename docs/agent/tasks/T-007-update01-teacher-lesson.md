@@ -31,7 +31,23 @@ only, never copied, traced, embedded or committed.
       (launched 15:4x): lesson-designer fixes S-1..S-4, T-1, T-2, W-1 + rulings in docs/lesson/* and CONCEPT*; artist
       applies bio art rulings in docs/art/*.
 - [x] 4 GATE U1 summary given to the owner in chat 2026-12-05 15:5x (D-018..D-025, open questions) — commit: this
-- [ ] 5 Wave B build (dev scenes per directory) — commit: <hash>
+- [x] 3b Wave A round 3: art c41045b, lesson 8fdafcb (bio findings applied). Wave A DONE.
+- [ ] 5 Wave B1 build in parallel (D-026), each owner in its own files, dev scene src/dev/scene-u01-<owner>.js, API note
+      docs/agent/tasks/T-007-api-<owner>.md, check.sh GREEN on its set alone, emulator capture of its dev scene:
+      - cell-lookdev-artist: src/bio/* (room + logo poster, cutaway geometry/materials/states, procedural hearts with
+        territory vertex colours + Bio_HeartModel deformation, barrel lens frame)
+      - hemodynamics-sim-engineer: src/sim/* (cutaway flow lanes + narrowing + seekable states + fragment, cycle driver
+        70 -> 100 stairs on the beat clock, per-region contraction per heart state, N computed, F-153 25-65 schedule)
+      - xr-interaction-engineer: src/core/* (room <-> capsule world fades, magnifier stations + open/close, heart pad,
+        build-the-model bins + drop zone)
+      - sound-designer: src/audio/* (SOUND_LIST part I cues)
+      - quest-render-engineer: src/render/*, webpack.config.cjs, package.json, PERF_BUDGET (D.6 into the block + budget.js
+        mirror, JS size levers P-1, C4 exhibit fog)
+      - lesson-designer: src/lesson/*, src/ui/*, src/scenes/* (strings.js from SCRIPT; Dorj -> Bat on the live scenes;
+        S0-04.pan.1 three lines; text-fits; retired steps off the routes) - B2 integration later
+      - biomedical-content-expert: docs/content/* + review (round 4: S5-03.h1.1, worksheet terms, N-13, Mongolian check of
+        TEACHER_GUIDE / WORKSHEET)
+- [ ] 5b Wave B2: lesson-designer composes the room, new steps, build game, routes from the API notes — commit: <hash>
 - [ ] 6 Wave C integration, reviews, device checks, release branch — commit: <hash>
 
 ## Evidence
