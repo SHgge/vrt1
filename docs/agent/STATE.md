@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 20:58 +0800 | HEAD at update: a9e6373 (+ this commit) | Branch: dev
+Updated: 2026-12-05 21:07 +0800 | HEAD at update: 7c8e682 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,7 +14,7 @@ cutaway, pad, controls) and ..--173-S4-04-p5.png (balloon on the 40x cutaway). P
 
 RUNNING (disjoint files):
 1. Heart: E-002 committed 3ba2677 (baked, 224 kB GLB + 2 x 512^2 WebP). Owner: "improve more"; headset limit 2.4 MB;
-   E-001 GLB to go (D-032 7d7f683). RUNNING: bio E-002 review -> docs/reviews/bio-2026-12-05-E002-heart.md; artist E-003
+   E-001 GLB to go (D-032 7d7f683). bio E-002 review DONE 7c8e682 (H1-H12 -> E-003). RUNNING: artist E-003
    (tools/blender/*, src/assets/models/heart-*, src/bio/heart-model.js + heart-glb.js, src/dev/scene-u01-heart-{ab,e002}.js,
    experiments/E-003*, evidence/E-003/, ASSETS.md). Then show the owner E-003 sheets (open the images).
 2. Wave C reviews DONE: QA 2264030 (FAIL for release, 8 major, 10 minor; preview may stay), bio c870582 (B1-B4).
@@ -35,8 +35,8 @@ If a session ends: snapshot, then re-launch the missing ones with the same file 
 
 ## Uncommitted work expected
 
-- Why uncommitted (20:08): QA and E-002 agents mid-edit. Snapshot refs/wip/20261205-200851
-  (+ untracked copies in .claude/state/wip/20261205-200851/). Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt.
+- Why uncommitted (21:07): fix-round agents (6) and E-003 mid-edit. Snapshot refs/wip/20261205-210754
+  (+ untracked copies in .claude/state/wip/20261205-210754/).
 - Owner OK needed to delete the full Inter-Medium.woff2 / Inter-Bold.woff2 (no longer shipped since the subset).
 
 ## Waiting on user
