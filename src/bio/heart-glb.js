@@ -20,21 +20,79 @@
  *
  * Loader: the bundled three/addons GLTFLoader (already in the main chunk
  * through src/render/warmup.js); no Draco or meshopt decoder.
+ *
+ * Experiment E-002 (D-029, D-030): `tools/blender/heart_bake.py` writes
+ * `assets/models/heart-e002.glb` WITHOUT stored normals (computed here,
+ * welded by quantized position and area weighted: the algorithm the bake
+ * used, so the baked maps match) and with TEXCOORD_0, plus two maps named in
+ * the scene extras (`maps.a` albedo + occlusion, `maps.n` object-space
+ * normal). `createHeartModelsGLB(HEART_E002_URL)` loads them
+ * and switches the shared program's uniform gate (`uMapOn`); no new program.
  */
 import * as THREE from 'three';
 
-import { HEART, HEART_LAYOUT, HEART_PHASE, HEART_STATES, createHeartMaterial } from './heart-model.js';
+import { HEART, HEART_LAYOUT, HEART_PHASE, HEART_STATES, createHeartMaterial, seedHeartSpots } from './heart-model.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { seededRandom } from './noise.js';
 
 const DEG = Math.PI / 180;
 
 /** Served path of the generated model (webpack copies src/assets). */
 export const HEART_GLB_URL = 'assets/models/heart-u01.glb';
+/** E-002: the baked heart (GLB + two maps beside it). */
+export const HEART_E002_URL = 'assets/models/heart-e002.glb';
 
-/** Same values as heart-model.js (band code of the muscle, hatch spacing). */
-const BAND_MUSCLE = 0;
-const HATCH_SPACING = 0.028;
+/**
+ * Vertex normals welded by IDENTICAL quantized position, area weighted (the
+ * sum of unnormalized face normals): the same algorithm as
+ * tools/blender/heart_bake.py runtime_normals(), so the baked maps fit.
+ */
+function weldedNormals(qpos, pos, index) {
+	const n = pos.count;
+	const group = new Int32Array(n);
+	const keyOf = new Map();
+	for (let i = 0; i < n; i++) {
+		const k = (Math.round(qpos.getX(i) * 32767) + 32768) * 4294967296 + (Math.round(qpos.getY(i) * 32767) + 32768) * 65536 + (Math.round(qpos.getZ(i) * 32767) + 32768);
+		let g = keyOf.get(k);
+		if (g === undefined) {
+			g = keyOf.size;
+			keyOf.set(k, g);
+		}
+		group[i] = g;
+	}
+	const acc = new Float64Array(keyOf.size * 3);
+	const p = pos.array;
+	const idx = index.array;
+	for (let t = 0; t < idx.length; t += 3) {
+		const a = idx[t] * 3;
+		const b = idx[t + 1] * 3;
+		const c = idx[t + 2] * 3;
+		// (c - b) x (a - b), as three.js computeVertexNormals
+		const cbx = p[c] - p[b];
+		const cby = p[c + 1] - p[b + 1];
+		const cbz = p[c + 2] - p[b + 2];
+		const abx = p[a] - p[b];
+		const aby = p[a + 1] - p[b + 1];
+		const abz = p[a + 2] - p[b + 2];
+		const nx = cby * abz - cbz * aby;
+		const ny = cbz * abx - cbx * abz;
+		const nz = cbx * aby - cby * abx;
+		for (let k = 0; k < 3; k++) {
+			const g = group[idx[t + k]] * 3;
+			acc[g] += nx;
+			acc[g + 1] += ny;
+			acc[g + 2] += nz;
+		}
+	}
+	const out = new Float32Array(n * 3);
+	for (let i = 0; i < n; i++) {
+		const g = group[i] * 3;
+		const l = Math.hypot(acc[g], acc[g + 1], acc[g + 2]) || 1;
+		out[i * 3] = acc[g] / l;
+		out[i * 3 + 1] = acc[g + 1] / l;
+		out[i * 3 + 2] = acc[g + 2] / l;
+	}
+	return new THREE.BufferAttribute(out, 3);
+}
 
 /** Plain Float32 attribute from a (possibly normalized, interleaved) one. */
 function toFloat(attr, map) {
@@ -58,21 +116,43 @@ function heartGeometry(mesh, name) {
 		'position',
 		toFloat(src.attributes.position, (v, k) => v * s.getComponent(k) + t.getComponent(k)),
 	);
-	g.setAttribute('normal', toFloat(src.attributes.normal, (v) => v));
+	g.setIndex(new THREE.BufferAttribute(src.index.array.slice(), 1));
+	if (src.attributes.normal) g.setAttribute('normal', toFloat(src.attributes.normal, (v) => v));
+	else g.setAttribute('normal', weldedNormals(src.attributes.position, g.attributes.position, g.index));
+	if (src.attributes.uv) {
+		const uv = src.attributes.uv;
+		const a = new Uint16Array(uv.count * 2);
+		for (let i = 0; i < uv.count; i++) {
+			a[i * 2] = Math.round(uv.getX(i) * 65535);
+			a[i * 2 + 1] = Math.round(uv.getY(i) * 65535);
+		}
+		g.setAttribute('uv', new THREE.BufferAttribute(a, 2, true));
+	}
 	// territory weights: keep the compact normalized bytes (vec4)
 	const col = src.attributes.color;
 	g.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(col.array), 4, true));
-	// band: x code as is, y z w bytes / 255
+	// band (code, occlusion, fat share, scar weight). E-001: `_ABAND` bytes
+	// (x code as is, y z w / 255). E-002: `_BAND16`, one unsigned short in
+	// the position's padding: bits 0-2 code, 3-8 occlusion ((v / 63) * 0.7
+	// + 0.3), 9-15 scar / 127; the fat share lives in the albedo map
+	const band = new Float32Array(src.attributes.position.count * 4);
+	const w16 = src.attributes._band16;
 	const b = src.attributes._aband;
-	const band = new Float32Array(b.count * 4);
-	for (let i = 0; i < b.count; i++) {
-		band[i * 4] = b.getX(i);
-		band[i * 4 + 1] = b.getY(i) / 255;
-		band[i * 4 + 2] = b.getZ(i) / 255;
-		band[i * 4 + 3] = b.getW(i) / 255;
+	for (let i = 0; i < band.length / 4; i++) {
+		if (w16) {
+			const v = w16.getX(i);
+			band[i * 4] = v & 7;
+			band[i * 4 + 1] = ((v >> 3) & 63) / 63 * 0.7 + 0.3;
+			band[i * 4 + 2] = 0;
+			band[i * 4 + 3] = (v >> 9) / 127;
+		} else {
+			band[i * 4] = b.getX(i);
+			band[i * 4 + 1] = b.getY(i) / 255;
+			band[i * 4 + 2] = b.getZ(i) / 255;
+			band[i * 4 + 3] = b.getW(i) / 255;
+		}
 	}
 	g.setAttribute('aBand', new THREE.BufferAttribute(band, 4));
-	g.setIndex(new THREE.BufferAttribute(src.index.array.slice(), 1));
 	g.computeBoundingBox();
 	g.computeBoundingSphere();
 	// room for the beat (base descent, twist), as heart-model.js
@@ -82,40 +162,45 @@ function heartGeometry(mesh, name) {
 	return g;
 }
 
-/** The fragment spots: the algorithm of heart-model.js seedSpots(). */
-function seedSpots(g) {
-	const pos = g.attributes.position;
-	const col = g.attributes.color;
-	const band = g.attributes.aBand;
-	const dir = new THREE.Vector3(0.71, 0.71, 0).normalize();
-	const cand = [];
-	const v = new THREE.Vector3();
-	for (let i = 0; i < pos.count; i++) {
-		if (band.getX(i) !== BAND_MUSCLE || col.getX(i) < 0.85) continue;
-		v.fromBufferAttribute(pos, i);
-		if (v.z < 0.03 || v.y < 0.04) continue;
-		const d = dir.dot(v) / HATCH_SPACING;
-		if (Math.abs(d - Math.round(d)) * HATCH_SPACING > 0.0012) continue;
-		cand.push(v.clone());
-	}
-	const rnd = seededRandom(1907);
+const cache = new Map();
+
+/** The LAD centreline (heart frame) for the fragment-spot rule: from the
+ *  scene extras (E-002) or, for older files, the locator point only. */
+function ladFrom(extras) {
 	const out = [];
-	for (let tries = 0; tries < 400 && out.length < 3 && cand.length; tries++) {
-		const c = cand[Math.floor(rnd() * cand.length)];
-		if (out.every((o) => o.distanceTo(c) > 0.055)) out.push(c);
-	}
-	return out.map((c) => new THREE.Vector4(c.x, c.y, c.z, 0.011));
+	const a = extras.lad;
+	if (a && a.length >= 3) for (let i = 0; i + 2 < a.length; i += 3) out.push(new THREE.Vector3(a[i], a[i + 1], a[i + 2]));
+	else if (extras.plaque) out.push(new THREE.Vector3().fromArray(extras.plaque));
+	return out;
 }
 
-let shared = null;
+/** The two E-002 maps (albedo with the fine cavity, sRGB; object-space normal, linear);
+ *  never flipped (glTF UVs), mipmapped, uploaded before the session. */
+function loadMaps(url, maps) {
+	const base = url.slice(0, url.lastIndexOf('/') + 1);
+	const loader = new THREE.TextureLoader();
+	const one = (file, srgb) =>
+		loader.loadAsync(base + file).then((t) => {
+			t.flipY = false;
+			t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+			t.generateMipmaps = true;
+			t.minFilter = THREE.LinearMipmapLinearFilter;
+			t.magFilter = THREE.LinearFilter;
+			t.name = `Heart_Map_${srgb ? 'A' : 'N'}`;
+			t.needsUpdate = true;
+			return t;
+		});
+	return Promise.all([one(maps.a, true), one(maps.n, false)]);
+}
 
 /**
- * Fetch and decode the GLB once per session. Resolves to `{ geometry,
- * slice, plaque, plaqueN, centre, size, spots, bytes, extras }`.
+ * Fetch and decode the GLB once per session and URL. Resolves to `{
+ * geometry, slice, plaque, plaqueN, centre, size, spots, bytes, extras,
+ * maps }` (maps: [albedo, normal] textures, or null without maps).
  */
 export function loadHeartGeometryGLB(url = HEART_GLB_URL) {
-	if (shared) return shared;
-	shared = fetch(url)
+	if (cache.has(url)) return cache.get(url);
+	const shared = fetch(url)
 		.then((res) => {
 			if (!res.ok) throw new Error(`heart-glb: ${url} HTTP ${res.status}`);
 			return res.arrayBuffer();
@@ -135,19 +220,22 @@ export function loadHeartGeometryGLB(url = HEART_GLB_URL) {
 				const slice = heartGeometry(cut, 'Heart_Slice_Geometry');
 				for (const o of [body, cut]) if (o.material && o.material.dispose) o.material.dispose();
 				const box = geometry.boundingBox;
-				return {
+				const maps = extras.maps ? loadMaps(url, extras.maps) : Promise.resolve(null);
+				return maps.then((textures) => ({
 					geometry,
 					slice,
 					plaque: new THREE.Vector3().fromArray(extras.plaque || [0, 0, 0]),
 					plaqueN: new THREE.Vector3().fromArray(extras.plaqueN || [0, 0, 1]).normalize(),
 					centre: box.getCenter(new THREE.Vector3()),
 					size: box.getSize(new THREE.Vector3()),
-					spots: seedSpots(geometry),
+					spots: seedHeartSpots(geometry, ladFrom(extras)),
 					bytes: buffer.byteLength,
 					extras,
-				};
+					maps: textures,
+				}));
 			}),
 		);
+	cache.set(url, shared);
 	return shared;
 }
 
@@ -172,7 +260,7 @@ function createHeart(name, side, geo) {
 	mesh.position.copy(geo.centre).negate();
 	mesh.userData.exaggeration = ['other-magnification', 'clarity-tint', 'omitted', 'model-animation'];
 	mesh.userData.magnification = HEART.magnification;
-	mesh.userData.source = 'tools/blender/heart.py (E-001)';
+	mesh.userData.source = geo.maps ? 'tools/blender/heart_bake.py (E-002)' : 'tools/blender/heart.py (E-001)';
 	pose.add(mesh);
 	const slice = new THREE.Mesh(geo.slice, material);
 	slice.name = `${name}_Slice`;
@@ -184,6 +272,11 @@ function createHeart(name, side, geo) {
 	locator.position.copy(geo.plaque).add(mesh.position);
 	pose.add(locator);
 	const u = material.uniforms;
+	if (geo.maps) {
+		u.uMapA.value = geo.maps[0];
+		u.uMapN.value = geo.maps[1];
+		u.uMapOn.value = 1;
+	}
 	u.uLocator.value.set(geo.plaque.x, geo.plaque.y, geo.plaque.z, 0.02);
 	u.uLocatorN.value.copy(geo.plaqueN);
 	geo.spots.forEach((s, i) => u.uSpots.value[i].copy(s));
@@ -233,6 +326,11 @@ function createHeart(name, side, geo) {
 		setDissolve(v) {
 			u.uDissolve.value = v;
 		},
+		/** E-002 maps only: 0 natural artery colour .. 1 Coronary Paint
+		 *  (X-28 TINT) for steps that ask the student to find the arteries. */
+		setArteryPaint(v) {
+			u.uArteryPaint.value = v;
+		},
 	};
 	return api;
 }
@@ -259,7 +357,7 @@ export function createHeartModelsGLB(url = HEART_GLB_URL) {
 			spots: geo.spots,
 			size: geo.size.clone(),
 			bytes: geo.bytes,
-			source: 'tools/blender/heart.py',
+			source: geo.maps ? 'tools/blender/heart_bake.py' : 'tools/blender/heart.py',
 			stats() {
 				return {
 					triangles: geo.geometry.index.count / 3,
@@ -270,6 +368,7 @@ export function createHeartModelsGLB(url = HEART_GLB_URL) {
 					spots: geo.spots.length,
 					sizeM: geo.size.toArray().map((x) => +x.toFixed(3)),
 					glbBytes: geo.bytes,
+					maps: geo.maps ? geo.maps.map((t) => `${t.image.width}x${t.image.height}`) : null,
 				};
 			},
 		};

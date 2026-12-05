@@ -218,7 +218,11 @@ function territory(theta, s, out = [0, 0, 0]) {
 	const k = HEART.soft;
 	// mid and apical thirds, beyond the first diagonal: never the base
 	const below = 1 - sstep(0.6 - k, 0.6 + k * 0.4, s);
-	const ant = sstep(-14, -4, d) * (1 - sstep(70, 88, d));
+	// bio E-001 F2: lateral edge 30 degrees from the groove at mid level, 50
+	// towards the apex (never the bed of the first diagonal or the left
+	// border); the RV side of the groove fades in over 6 degrees
+	const e0 = 30 + 20 * (1 - sstep(0.25, 0.45, s));
+	const ant = sstep(-6, 0, d) * (1 - sstep(e0, e0 + 14, d));
 	const apex = 1 - sstep(0.07, 0.15, s);
 	const top = 1 - sstep(0.98, 1.05, s);
 	const R = Math.min(1, Math.max(ant * below, apex)) * top;
@@ -235,6 +239,18 @@ function territory(theta, s, out = [0, 0, 0]) {
 /* ------------------------------------------------------------------ */
 /* Geometry builder                                                     */
 /* ------------------------------------------------------------------ */
+
+/** The LAD course (theta, s); bio E-001 F5: it wraps the apex by crossing
+ *  the tip and running a few cm up the posterior groove (-170 = 190). */
+const LAD_PAIRS = [[52, 0.995], [44, 0.95], [33, 0.84], [30.5, 0.745], [28.5, 0.62], [27.5, 0.42], [26.5, 0.22], [29, 0.1], [30, 0.04], [60, 0.012], [150, 0.012], [190, 0.03], [190, 0.07]];
+
+/** Stand tilt about z (HEART_LAYOUT.tilt): bio E-001 F1 authors the great
+ *  vessels in the DISPLAY frame (room vertical up, xd + = the patient's
+ *  left) and turns them into the heart frame (same numbers as heart.py). */
+const TILT = 42 * DEG;
+function displayToHeart(xd, yd, z) {
+	return new THREE.Vector3(xd * Math.cos(TILT) + yd * Math.sin(TILT), -xd * Math.sin(TILT) + yd * Math.cos(TILT), z);
+}
 
 const BAND = Object.freeze({ muscle: 0, atrium: 1, fat: 2, coronary: 3, vessel: 4, cap: 5, cut: 6 });
 
@@ -467,7 +483,7 @@ function buildHeartGeometry() {
 	buildLobe(bd, { c: V(-0.08, L + 0.03, -0.006), r: [0.066, 0.06, 0.07], band: BAND.atrium, lobe: 0.05, occ: 1 });
 	buildLobe(bd, { c: V(0.012, L + 0.028, -0.078), r: [0.066, 0.042, 0.05], band: BAND.atrium, nU: 20, nV: 12, occ: 1 });
 	buildLobe(bd, { c: V(-0.042, L + 0.04, 0.066), r: [0.052, 0.026, 0.02], rot: [0.25, -0.55, 0.3], band: BAND.atrium, wrinkle: 0.1, nU: 26, nV: 14, occ: 1 });
-	buildLobe(bd, { c: V(0.094, L + 0.015, 0.045), r: [0.044, 0.02, 0.024], rot: [0.15, 0.6, -0.35], band: BAND.atrium, wrinkle: 0.1, nU: 22, nV: 12, occ: 1 });
+	buildLobe(bd, { c: V(0.105, L - 0.002, 0.036), r: [0.044, 0.02, 0.024], rot: [0.15, 0.6, -0.35], band: BAND.atrium, wrinkle: 0.1, nU: 22, nV: 12, occ: 1 });
 	// Great vessels with flat matte caps (a teaching model, never an open
 	// lumen): aorta arching over the pulmonary bifurcation, three branch
 	// stubs; pulmonary trunk in front and to the left of the aorta; venae
@@ -486,23 +502,40 @@ function buildHeartGeometry() {
 		});
 		return curve;
 	};
-	const aorta = vessel([V(-0.012, L - 0.01, 0.015), V(-0.014, L + 0.07, 0.012), V(-0.006, L + 0.13, 0.0), V(0.026, L + 0.163, -0.036), V(0.06, L + 0.148, -0.074), V(0.074, L + 0.105, -0.094)], 0.041, 0.036, 40, 18, false, true);
-	for (const [t, r, h] of [[0.44, 0.016, 0.05], [0.53, 0.012, 0.048], [0.62, 0.013, 0.046]]) {
-		const a = aorta.getPointAt(t);
-		vessel([a.clone().add(V(0, -0.01, 0)), a.clone().add(V(0.002, h * 0.6, 0.004)), a.clone().add(V(0.004, h, 0.006))], r, r * 0.9, 6, 10, false, true);
+	const D = displayToHeart;
+	const UP = D(0, 1, 0);
+	const aorta = vessel([V(-0.012, L - 0.01, 0.015), D(-0.172, 0.215, 0.02), D(-0.182, 0.27, 0.014), D(-0.18, 0.318, -0.01), D(-0.158, 0.352, -0.05), D(-0.118, 0.364, -0.095), D(-0.086, 0.348, -0.135), D(-0.076, 0.31, -0.165), D(-0.079, 0.268, -0.174), D(-0.08, 0.24, -0.176)], 0.041, 0.034, 44, 18, false, true);
+	// arch branches upright (brachiocephalic, left common carotid, left subclavian)
+	const archPts = aorta.getSpacedPoints(160);
+	const archAt = (xd) => {
+		let best = archPts[0];
+		let bd = 9;
+		for (const p of archPts) {
+			const dx = p.x * Math.cos(TILT) - p.y * Math.sin(TILT);
+			const dy = p.x * Math.sin(TILT) + p.y * Math.cos(TILT);
+			if (dy > 0.33 && Math.abs(dx - xd) < bd) {
+				bd = Math.abs(dx - xd);
+				best = p;
+			}
+		}
+		return best;
+	};
+	for (const [xd, r, h, lean] of [[-0.16, 0.0165, 0.056, -0.006], [-0.126, 0.012, 0.054, 0], [-0.097, 0.013, 0.05, 0.008]]) {
+		const a = archAt(xd);
+		vessel([a.clone().addScaledVector(UP, -0.012), a.clone().addScaledVector(UP, h * 0.55).add(D(lean * 0.4, 0, 0.002)), a.clone().addScaledVector(UP, h).add(D(lean, 0, 0.003))], r, r * 0.9, 6, 10, false, true);
 	}
-	vessel([V(0.038, L - 0.04, 0.074), V(0.043, L + 0.035, 0.072), V(0.047, L + 0.092, 0.038), V(0.052, L + 0.108, 0.0)], 0.04, 0.036, 24, 16, false, false);
-	vessel([V(0.05, L + 0.106, 0.004), V(0.085, L + 0.114, -0.02), V(0.112, L + 0.112, -0.042)], 0.027, 0.024, 10, 12, false, true);
-	vessel([V(0.045, L + 0.1, -0.006), V(0.0, L + 0.098, -0.035), V(-0.045, L + 0.096, -0.055)], 0.026, 0.023, 10, 12, false, true);
-	vessel([V(-0.086, L + 0.05, -0.006), V(-0.088, L + 0.12, -0.012), V(-0.089, L + 0.168, -0.016)], 0.03, 0.029, 10, 14, false, true);
-	vessel([V(-0.062, L + 0.005, -0.07), V(-0.064, L - 0.02, -0.082), V(-0.066, L - 0.04, -0.09)], 0.028, 0.027, 6, 14, false, true);
+	vessel([V(0.032, L - 0.06, 0.062), D(-0.11, 0.2, 0.095), D(-0.112, 0.236, 0.104), D(-0.104, 0.262, 0.076), D(-0.097, 0.277, 0.034)], 0.04, 0.036, 24, 16, false, false);
+	vessel([D(-0.097, 0.277, 0.034), D(-0.066, 0.284, -0.003), D(-0.038, 0.279, -0.035)], 0.027, 0.024, 10, 12, false, true);
+	vessel([D(-0.1, 0.276, 0.012), D(-0.15, 0.274, -0.056), D(-0.2, 0.272, -0.094), D(-0.252, 0.27, -0.104)], 0.026, 0.023, 12, 12, false, true);
+	vessel([D(-0.262, 0.165, -0.01), D(-0.266, 0.245, -0.014), D(-0.268, 0.325, -0.018)], 0.03, 0.029, 10, 14, false, true);
+	vessel([D(-0.24, 0.14, -0.05), D(-0.24, 0.085, -0.075), D(-0.242, 0.035, -0.085)], 0.028, 0.027, 6, 14, false, true);
 	for (const [x0, y0, z0, x1, y1, z1] of [
-		[0.06, 0.045, -0.095, 0.092, 0.05, -0.128],
-		[0.06, 0.012, -0.095, 0.092, 0.004, -0.128],
-		[-0.018, 0.045, -0.1, -0.046, 0.05, -0.134],
-		[-0.018, 0.012, -0.1, -0.046, 0.004, -0.134],
+		[-0.135, 0.235, -0.095, -0.09, 0.24, -0.122],
+		[-0.135, 0.192, -0.095, -0.09, 0.19, -0.122],
+		[-0.205, 0.235, -0.095, -0.25, 0.24, -0.128],
+		[-0.205, 0.192, -0.095, -0.25, 0.19, -0.128],
 	])
-		vessel([V(x0, L + y0, z0), V((x0 + x1) / 2, L + (y0 + y1) / 2, (z0 + z1) / 2), V(x1, L + y1, z1)], 0.014, 0.013, 5, 8, false, true);
+		vessel([D(x0, y0, z0), D((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), D(x1, y1, z1)], 0.014, 0.013, 5, 8, false, true);
 
 	// Groove fat (K.3.2, F-177): the atrioventricular groove all round, the
 	// anterior and posterior interventricular grooves, the acute margin.
@@ -559,7 +592,7 @@ function buildHeartGeometry() {
 		return curve;
 	};
 	const fatLift = (sv) => 0.0085 * Math.min(1, sv / 0.3);
-	const LAD = [[52, 0.995], [44, 0.95], [33, 0.84], [30.5, 0.745], [28.5, 0.62], [27.5, 0.42], [26.5, 0.22], [30, 0.08], [55, 0.025], [92, 0.035]];
+	const LAD = LAD_PAIRS;
 	artery(LAD, 0.0068, 0.0028, 56, V(0.018, L + 0.004, 0.04), true);
 	artery([[32, 0.8], [50, 0.72], [67, 0.6], [80, 0.48]], 0.0042, 0.0022, 16);
 	artery([[28.5, 0.6], [47, 0.5], [62, 0.38], [72, 0.28]], 0.0036, 0.002, 14);
@@ -651,8 +684,13 @@ varying vec3 vRest;
 varying vec4 vRegion;
 varying vec4 vBand;
 varying float vContractA;
+varying vec2 vUv;
+varying vec3 vM0;
+varying vec3 vM1;
+varying vec3 vM2;
 
 void main() {
+	vUv = uv;
 	vec3 p = position;
 	vec3 n = normal;
 	float L = ${f5(HEART.ventricleLength)};
@@ -689,6 +727,13 @@ void main() {
 	vec4 wp = modelMatrix * vec4( p, 1.0 );
 	vWorldPos = wp.xyz;
 	vWorldNormal = normalize( mat3( modelMatrix ) * n );
+	// heart frame (rest) -> world for the object-space normal map: the model
+	// matrix after the beat's twist about the long axis
+	mat3 tw3 = mat3( ct, 0.0, -st, 0.0, 1.0, 0.0, st, 0.0, ct );
+	mat3 m3 = mat3( modelMatrix ) * tw3;
+	vM0 = m3[ 0 ];
+	vM1 = m3[ 1 ];
+	vM2 = m3[ 2 ];
 	vec4 mvPosition = viewMatrix * wp;
 	gl_Position = projectionMatrix * mvPosition;
 	#include <fog_vertex>
@@ -717,6 +762,16 @@ uniform float uLocatorOn;
 uniform vec3 uLocatorColor;
 uniform vec2 uCut;       // on, cut height (rest)
 uniform float uDissolve;
+// E-002 baked maps (uniform-gated, never a define: one program for every heart)
+uniform sampler2D uMapA; // albedo (sRGB, lit palette values) with the fine cavity
+uniform sampler2D uMapN; // object-space (heart frame, rest) normal * 0.5 + 0.5
+uniform float uMapOn;
+uniform vec3 uMapLit;    // 1 / lamp reference (litFrom)
+uniform float uArteryPaint; // 0 natural colour .. 1 Coronary Paint (X-28)
+varying vec2 vUv;
+varying vec3 vM0;
+varying vec3 vM1;
+varying vec3 vM2;
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
 varying vec3 vRest;
@@ -738,12 +793,17 @@ void main() {
 	if ( uDissolve > 0.0 && h31( floor( vRest * 900.0 ) ) < uDissolve ) discard;
 	// the cross-cut form: the part below the cut is not drawn
 	if ( uCut.x > 0.5 && band != 6 && vRest.y < uCut.y ) discard;
+	// maps sampled in uniform control flow (mip selection needs derivatives)
+	vec4 tA = texture2D( uMapA, vUv );
+	vec4 tN = texture2D( uMapN, vUv );
+	bool mapped = uMapOn > 0.5 && band != 6;
+	vec3 mapAlb = tA.rgb * uMapLit;
 	float occ = vBand.y;
 	vec3 albedo = uCol[ 0 ];
 	float gloss = 1.0;
 	bool unlit = false;
 	if ( band == 0 ) {
-		albedo = mix( uCol[ 0 ], uCol[ 2 ] * 0.86, vBand.z );
+		albedo = mapped ? mapAlb : mix( uCol[ 0 ], uCol[ 2 ] * 0.86, vBand.z );
 		// scar: pale, fine fibrous streaks, the same sheen (F-192, bio A-8)
 		float scar = uScar * vBand.w;
 		if ( scar > 0.001 ) {
@@ -751,20 +811,20 @@ void main() {
 			albedo = mix( albedo, uCol[ 6 ] * streak, smoothstep( 0.05, 0.6, scar ) );
 		}
 	} else if ( band == 1 ) {
-		albedo = uCol[ 1 ];
+		albedo = mapped ? mapAlb : uCol[ 1 ];
 	} else if ( band == 2 ) {
 		// lobulated groove fat: soft lobules, a slightly tighter sheen
 		float lob = sin( vRest.x * 520.0 + sin( vRest.z * 310.0 ) ) * sin( vRest.y * 470.0 + vRest.z * 300.0 );
 		albedo = uCol[ 2 ] * ( 0.84 + 0.1 * lob );
 		gloss = 1.25;
 	} else if ( band == 3 ) {
-		albedo = uCol[ 3 ];
+		albedo = mapped ? mix( mapAlb, uCol[ 3 ], uArteryPaint ) : uCol[ 3 ];
 		gloss = 1.1;
 	} else if ( band == 4 ) {
-		albedo = uCol[ 4 ];
+		albedo = mapped ? mapAlb : uCol[ 4 ];
 		gloss = 0.35;
 	} else if ( band == 5 ) {
-		albedo = uCol[ 5 ];
+		albedo = mapped ? mapAlb : uCol[ 5 ];
 		gloss = 0.0;
 	} else if ( band == 6 ) {
 		// the cut face: a matte specimen face (K.3.7)
@@ -798,6 +858,13 @@ void main() {
 		if ( art < 0.0045 ) albedo = art < 0.0024 ? uCol[ 7 ] : uCol[ 3 ];
 		if ( dLv < rCav || rv ) { albedo = uCol[ 7 ]; unlit = true; }
 	}
+	// wet film strength per band (R12 Q2.6): fat wettest, muscle and veins
+	// wet, atria a little less, great vessels glossy below the pericardial
+	// reflection and satin above it, caps matte. Fat is told from muscle by
+	// the albedo (fat G/R about 0.7 in linear light, muscle about 0.16).
+	float fatty = smoothstep( 0.3, 0.6, mapAlb.g / max( mapAlb.r, 0.001 ) );
+	float wet = band == 5 ? 0.0 : band == 4 ? mix( 0.32, 0.7, 1.0 - smoothstep( ${f5(HEART.ventricleLength + 0.035)}, ${f5(HEART.ventricleLength + 0.07)}, vRest.y ) ) : band == 3 ? 0.85 : mix( mix( 0.82, 1.0, fatty ), 0.72, vRegion.a );
+	if ( mapped ) gloss = smoothstep( 0.0, 0.3, wet );
 	albedo *= occ;
 	// supply overlay (diagram, X-30): pattern + lightness, never hue alone
 	float level = uOverlay.x;
@@ -830,14 +897,29 @@ void main() {
 	vec3 N = normalize( vWorldNormal );
 	vec3 V = normalize( cameraPosition - vWorldPos );
 	if ( dot( N, V ) < 0.0 ) N = -N;
+	vec3 Ng = N;
+	// baked OBJECT-space normal (heart frame, rest pose; no tangents in the
+	// GLB): turned by the twist and the model matrix. Its length after the
+	// mip filter tells how varied the relief under the pixel is (Toksvig).
+	vec3 mapN = tN.xyz * 2.0 - 1.0;
+	float nLen = length( mapN );
+	vec3 Nm = normalize( mat3( vM0, vM1, vM2 ) * mapN );
+	if ( dot( Nm, V ) < -0.2 ) Nm = Ng;
+	// screen-space change of the shading normal (geometric specular AA)
+	vec3 dNx = dFdx( Nm );
+	vec3 dNy = dFdy( Nm );
+	if ( mapped ) N = Nm;
 	// soft low-frequency surface undulation (no striation, R11 Q2)
-	if ( band <= 2 ) N = normalize( N + 0.05 * vec3( sin( vRest.y * 70.0 + vRest.z * 31.0 ), sin( vRest.x * 63.0 ), sin( vRest.y * 57.0 + vRest.x * 40.0 ) ) );
+	else if ( band <= 2 ) N = normalize( N + 0.05 * vec3( sin( vRest.y * 70.0 + vRest.z * 31.0 ), sin( vRest.x * 63.0 ), sin( vRest.y * 57.0 + vRest.x * 40.0 ) ) );
 	vec3 colour;
 	if ( unlit ) {
 		colour = albedo;
 	} else {
 		float ndl = dot( N, uKeyDir );
-		float wrap = max( ( ndl + 0.35 ) / 1.35, 0.0 );
+		// wrap lighting; with the maps the red wraps further than green and
+		// blue (cheap subsurface scattering of muscle and fat)
+		vec3 wrapW = mapped ? mix( vec3( 0.5, 0.25, 0.2 ), vec3( 0.4, 0.35, 0.25 ), fatty ) : vec3( 0.35 );
+		vec3 wrap = max( ( vec3( ndl ) + wrapW ) / ( 1.0 + wrapW ), 0.0 );
 		vec3 fill = mix( uGroundColor, uSkyColor, 0.5 + 0.5 * N.y );
 		colour = albedo * ( uKeyColor * wrap + fill * ( 0.55 + 0.45 * occ ) );
 		// wet epicardium: broad low sheen from the analytic two-colour
@@ -848,6 +930,28 @@ void main() {
 		vec3 env = mix( uGroundColor, uSkyColor, smoothstep( -0.3, 0.6, R.y ) ) * 1.1;
 		float lobe = pow( max( dot( R, uKeyDir ), 0.0 ), 22.0 );
 		colour += gloss * occ * ( F * env * 0.8 + ( 0.05 + 0.6 * F ) * lobe * uKeyColor );
+		if ( mapped ) {
+			// wet film (R12 Q4.3): GGX, Kelemen visibility, Schlick F0 0.02
+			// (water); film roughness 0.22 .. 0.11 from the baked mask,
+			// widened by the screen-space normal change (Tokuyoshi-Kaplanyan,
+			// variance 0.15, threshold 0.2) and by Toksvig from the mip-
+			// shortened normal, so the many small highlights never crawl
+			float rough = mix( 0.22, 0.11, wet );
+			float a2 = rough * rough * rough * rough;
+			float kernel = min( 2.0 * 0.15 * ( dot( dNx, dNx ) + dot( dNy, dNy ) ), 0.2 );
+			float toks = clamp( ( 1.0 - nLen ) / max( nLen, 0.001 ), 0.0, 0.5 );
+			a2 = clamp( a2 + kernel + toks, 0.0, 1.0 );
+			vec3 Hh = normalize( uKeyDir + V );
+			float NdH = max( dot( N, Hh ), 0.0 );
+			float NdL = max( dot( N, uKeyDir ), 0.0 );
+			float LdH = max( dot( uKeyDir, Hh ), 0.05 );
+			float dd = NdH * NdH * ( a2 - 1.0 ) + 1.0;
+			float Dg = a2 / ( 3.14159 * dd * dd );
+			float Fs = 0.02 + 0.98 * pow( 1.0 - LdH, 5.0 );
+			float Fv = 0.02 + 0.98 * pow( 1.0 - ndv, 5.0 );
+			vec3 envc = mix( uGroundColor, uSkyColor, smoothstep( -0.3, 0.6, R.y ) ) * 1.1;
+			colour = colour * ( 1.0 - Fv * wet ) + wet * occ * ( uKeyColor * ( Dg * 0.25 / ( LdH * LdH ) * Fs * NdL ) + Fv * envc );
+		}
 	}
 	// locator ring (K.3.2, bio A-9): a dashed cyan circle round the spot,
 	// lying over the surface (a darker gap inside the stroke), unlit
@@ -894,7 +998,16 @@ function litFrom(hex) {
 	return c.setRGB(c.r / ref.r, c.g / ref.g, c.b / ref.b);
 }
 
-/** One `Bio_HeartModel` instance (own uniforms, shared phase and light). */
+/** 1 / the lamp reference of litFrom(): the baked albedo holds LIT palette
+ *  values in sRGB (heart_bake.py), decoded by the sRGB texture. */
+const MAP_LIT = (() => {
+	const ref = new THREE.Color().setHex(0xfff6ea, THREE.SRGBColorSpace);
+	return new THREE.Vector3(1 / ref.r, 1 / ref.g, 1 / ref.b);
+})();
+
+/** One `Bio_HeartModel` instance (own uniforms, shared phase and light).
+ *  Baked maps (E-002): set `uMapA`, `uMapN` and `uMapOn` = 1 (heart-glb.js);
+ *  without them the same program draws the procedural surface. */
 export function createHeartMaterial() {
 	const uniforms = addFogUniforms({
 			uContract: { value: new THREE.Vector4(1, 1, 1, 1) },
@@ -909,6 +1022,11 @@ export function createHeartMaterial() {
 			uLocatorColor: { value: new THREE.Color().setHex(0x62d6e8, THREE.SRGBColorSpace) },
 			uCut: { value: new THREE.Vector2(0, HEART.cutS * HEART.ventricleLength) },
 			uDissolve: { value: 0 },
+			uMapA: { value: null },
+			uMapN: { value: null },
+			uMapOn: { value: 0 },
+			uMapLit: { value: MAP_LIT },
+			uArteryPaint: { value: 0 },
 	});
 	uniforms.uCol = { value: COLOR_SLOTS.map((h, i) => (i === 7 ? new THREE.Color().setHex(h, THREE.SRGBColorSpace) : litFrom(h))) };
 	uniforms.uPhase = HEART_PHASE;
@@ -941,36 +1059,74 @@ function sharedGeometry() {
 		const box = h.geometry.boundingBox;
 		const centre = box.getCenter(new THREE.Vector3());
 		shared = { ...h, slice, centre, size: box.getSize(new THREE.Vector3()) };
-		shared.spots = seedSpots(h.geometry);
+		shared.spots = seedHeartSpots(h.geometry, ladPolyline());
 	}
 	return shared;
 }
 
+/** The LAD course on the ventricles' surface (heart frame), for the spot rule. */
+function ladPolyline() {
+	const out = [];
+	for (let k = 0; k <= 160; k++) {
+		const [th, sv] = pairAt(LAD_PAIRS, k / 160);
+		out.push(ventPoint(th, sv, 0));
+	}
+	return out;
+}
+
 /**
- * 2-3 fragment spots inside R > 0.6 on the front of the heart, each centre
+ * 2-3 fragment spots inside R > 0.85 on the front of the heart, each centre
  * ON a hatch line (bio round 4 item 4, Simplification 48), radius 1.1 cm
- * (2.2 cm across on the 3x model; X-32 "drawn larger"), seeded.
+ * (2.2 cm across on the 3x model; X-32 "drawn larger"), seeded. Bio E-001
+ * F3: only on the LV front wall (theta >= grooveFront + 8 = 36 degrees) and
+ * at least 1.5 cm (model) from the LAD centreline (`lad`, heart frame), so a
+ * spot never lies on the right ventricle or touches the artery or its fat.
+ * Shared by the procedural heart and the GLB hearts (src/bio/heart-glb.js).
  */
-function seedSpots(g) {
+export function seedHeartSpots(g, lad) {
 	const pos = g.attributes.position;
 	const col = g.attributes.color;
 	const band = g.attributes.aBand;
+	const idx = g.index;
 	const dir = new THREE.Vector3(0.71, 0.71, 0).normalize();
 	const cand = [];
 	const v = new THREE.Vector3();
-	for (let i = 0; i < pos.count; i++) {
-		if (band.getX(i) !== BAND.muscle || col.getX(i) < 0.85) continue;
-		v.fromBufferAttribute(pos, i);
-		if (v.z < 0.03 || v.y < 0.04) continue;
+	const L = HEART.ventricleLength;
+	const test = (r) => {
+		if (r < 0.85 || v.z < 0.03 || v.y < 0.04) return;
+		const s = v.y / L;
+		const theta = Math.atan2(v.x - 0.018 * (1 - sstep(0, 0.6, s)), v.z) / DEG;
+		if (theta < HEART.grooveFront + 8) return;
+		let near = Infinity;
+		for (const p of lad) near = Math.min(near, p.distanceToSquared(v));
+		if (near < 0.015 * 0.015) return;
+		// centred ON a hatch line: snap candidates within 4 mm of one onto it
 		const d = dir.dot(v) / HATCH.spacing;
-		if (Math.abs(d - Math.round(d)) * HATCH.spacing > 0.0012) continue;
-		cand.push(v.clone());
+		const off = (d - Math.round(d)) * HATCH.spacing;
+		if (Math.abs(off) > 0.004) return;
+		cand.push(v.clone().addScaledVector(dir, -off));
+	};
+	// vertices and triangle centres of the muscle band (a coarse mesh has few
+	// vertices in the small region the rule leaves)
+	for (let i = 0; i < pos.count; i++) {
+		if (band.getX(i) !== BAND.muscle) continue;
+		v.fromBufferAttribute(pos, i);
+		test(col.getX(i));
 	}
+	if (idx)
+		for (let t = 0; t < idx.count; t += 3) {
+			const a = idx.getX(t);
+			const b = idx.getX(t + 1);
+			const c = idx.getX(t + 2);
+			if (band.getX(a) !== BAND.muscle || band.getX(b) !== BAND.muscle || band.getX(c) !== BAND.muscle) continue;
+			v.fromBufferAttribute(pos, a).add(_a.fromBufferAttribute(pos, b)).add(_b.fromBufferAttribute(pos, c)).multiplyScalar(1 / 3);
+			test(Math.min(col.getX(a), col.getX(b), col.getX(c)));
+		}
 	const rnd = seededRandom(1907);
 	const out = [];
 	for (let tries = 0; tries < 400 && out.length < 3 && cand.length; tries++) {
 		const c = cand[Math.floor(rnd() * cand.length)];
-		if (out.every((o) => o.distanceTo(c) > 0.055)) out.push(c);
+		if (out.every((o) => o.distanceTo(c) > 0.045)) out.push(c);
 	}
 	return out.map((c) => new THREE.Vector4(c.x, c.y, c.z, 0.011));
 }
@@ -1072,6 +1228,11 @@ function createHeart(name, side, geo) {
 		/** Dithered dissolve 0 (shown) .. 1 (gone): the 0.3 s swap. */
 		setDissolve(v) {
 			u.uDissolve.value = v;
+		},
+		/** E-002 maps only: 0 natural artery colour .. 1 Coronary Paint
+		 *  (X-28 TINT) for steps that ask the student to find the arteries. */
+		setArteryPaint(v) {
+			u.uArteryPaint.value = v;
 		},
 	};
 	return api;

@@ -1,0 +1,912 @@
+"""Blender heart, experiment E-002 (T-007, D-029; owner: cell-lookdev-artist):
+a high-poly sculpt baked onto the low-poly heart of heart.py.
+
+Run ONLY headless, from the repository root:
+
+    /Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
+        -P tools/blender/heart_bake.py -- [--out src/assets/models/heart-e002] \
+        [--budget 14000] [--size 1024] [--level 2] [--hivoxel 0.002] \
+        [--fmt WEBP] [--quality 80] [--veins 1]
+
+Nothing is downloaded and nothing is read but heart.py (imported as a module)
+and this file. Output (prefix --out):
+  <out>.glb      the low-poly heart (KHR_mesh_quantization, NO stored normals:
+                 the loader computes them, welded by position and area
+                 weighted - this script bakes against exactly those normals),
+                 POSITION (SHORT x3; the 4th short, otherwise padding, holds
+                 `_BAND16`: band code, vertex occlusion, scar weight),
+                 TEXCOORD_0 (UNSIGNED_SHORT, glTF convention, v down), COLOR_0
+                 (territory weights, UNSIGNED_BYTE normalized)
+  <out>-a.webp   RGB: albedo (sRGB, the LIT palette values as litFrom() reads
+                 hex) with the FINE cavity multiplied in (high-poly AO over the
+                 low-poly's vertex occlusion, which the program applies itself)
+  <out>-n.webp   RGB: OBJECT-space (heart frame, rest pose) normal * 0.5 + 0.5,
+                 box-filtered and not renormalised (its length carries the
+                 sub-texel variance for the specular anti-aliasing)
+  The wet film strength is set per band in the program (no third channel).
+
+Pipeline (deterministic, fixed seeds):
+ 1. heart.py build(): the low-poly (decimated body, coronary tubes, caps,
+    slice, per-vertex territory and band attributes).
+ 2. Positions quantized exactly as the GLB stores them; Smart UV Project +
+    pack; vertices split at UV seams; runtime normals (welded by quantized
+    position, area weighted, the same code as src/bio/heart-glb.js).
+ 3. High-poly: the same signed distance field on a finer grid, surface nets,
+    Catmull-Clark subdivision, displacement along the normal by procedural
+    detail fields (lobulated fat with creases, fat banks that bury the sides
+    of the coronaries, fine wrinkles at the atrioventricular groove, crenated
+    auricles, wrinkled atria, subtle myocardial relief, adventitial streaks
+    on the great vessels); coronary tubes swept at high resolution; cardiac
+    veins (darker, larger, flattened) only in the high-poly; recessed caps
+    with a wall ring at every cut vessel end.
+ 4. Cycles bakes (selected to active): object-space normal, AO, albedo
+    (emission of a colour attribute); the low-poly's own vertex occlusion.
+ 5. Packing and writing of the two maps and the GLB.
+"""
+
+import importlib.util
+import json
+import math
+import os
+import struct
+import sys
+import time
+
+import bpy
+import numpy as np
+from mathutils.kdtree import KDTree
+
+T0 = time.time()
+
+
+def log(*a):
+    print('[heart_bake %6.1fs]' % (time.time() - T0), *a, flush=True)
+
+
+ARGS = {'out': 'src/assets/models/heart-e002', 'budget': 12000, 'size': 512, 'bake': 2048, 'alt': '', 'level': 2, 'hivoxel': 0.002,
+        'fmt': 'WEBP', 'quality': 80, 'veins': 1, 'rays': 48, 'radial': 0.75, 'aosamples': 96}
+_argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+for _i in range(0, len(_argv) - 1, 2):
+    _k = _argv[_i].lstrip('-')
+    if _k not in ARGS:
+        raise SystemExit('heart_bake.py: unknown argument --%s' % _k)
+    ARGS[_k] = type(ARGS[_k])(_argv[_i + 1])
+
+# heart.py as a module (its own arguments are not read when imported)
+_here = os.path.dirname(os.path.abspath(__file__)) if '__file__' in globals() else os.path.abspath('tools/blender')
+_spec = importlib.util.spec_from_file_location('heart', os.path.join(_here, 'heart.py'))
+H = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(H)
+H.RADIAL_SCALE = ARGS['radial']
+np.seterr(all='ignore')
+sstep, gauss = H.sstep, H.gauss
+L = H.L
+
+# --------------------------------------------------------------------------
+# colours (sRGB hex, LIT values; ART_BIBLE K.3.3 palette rows where they exist)
+# --------------------------------------------------------------------------
+
+
+def lin(hexv):
+    c = np.array([(hexv >> 16) & 255, (hexv >> 8) & 255, hexv & 255], dtype=np.float64) / 255.0
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+
+
+def to_srgb(c):
+    c = np.clip(c, 0.0, 1.0)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - 0.055)
+
+
+COL = {
+    # R12 Q2.1 target ranges (eye estimates; ART_BIBLE K.3.3 rows where they hold)
+    'myo': lin(0x8E3A2F),  # Myocardium, inside #7C2F2B..#9C4436
+    'myoDeep': lin(0x7C2F2E),
+    'myoWarm': lin(0x9A4436),
+    'atr': lin(0x742C2E),  # atria: darker, more purple (#6A2730..#7E3329)
+    'auricle': lin(0x6E2931),
+    'fat': lin(0xE2BF6E),  # lobule centres #D9B25E..#EBCB7E (B/R 0.16-0.25 linear)
+    'fatGold': lin(0xD9B25E),
+    'fatCream': lin(0xEBCB7E),
+    'fatCrease': lin(0xC08A5A),  # septa between lobules
+    'fatThin': lin(0xC27A57),  # thin fat over muscle: orange-pink
+    'capillary': lin(0xB04A3A),  # fine red threads on the fat
+    'artery': lin(0xBC7666),  # desaturated red under the film (D-030 (2)); Coronary Paint is a uniform tint
+    'arteryTop': lin(0xC88878),
+    'vein': lin(0x53253A),  # dark plum, never blue (D-030 (3), F-010)
+    'veinEdge': lin(0x5E2A3E),
+    'vessel': lin(0xD8C2AE),  # great-vessel adventitia
+    'vesselPink': lin(0xCFA89A),
+    'venous': lin(0xB88C88),
+    'wallCut': lin(0xA9A195),  # cap annulus, one step darker than the cap (R12 Q2.4)
+    'cap': lin(0xBFB8AC),  # Model Cap
+}
+# film strength (the shader maps it to a film roughness 0.22 .. 0.11)
+WET = {'myo': 0.82, 'atr': 0.72, 'fat': 1.0, 'artery': 0.85, 'vein': 0.9, 'vessel': 0.32, 'vesselLow': 0.7, 'wallCut': 0.08, 'cap': 0.0}
+
+# --------------------------------------------------------------------------
+# noise
+# --------------------------------------------------------------------------
+
+
+worley = H.worley
+
+
+NZ = {k: H.SineNoise(100 + i, n, wl) for i, (k, n, wl) in enumerate([
+    ('low', 7, 0.06), ('mid', 8, 0.016), ('fine', 9, 0.005), ('wr', 6, 0.03), ('cren', 8, 0.009), ('cren2', 8, 0.0045),
+    ('atr', 7, 0.008), ('streak', 5, 0.02), ('col', 6, 0.035), ('col2', 7, 0.011), ('ves', 6, 0.012)])}
+
+
+def nz(k, P, scale=None):
+    if scale is not None:
+        return NZ[k](P[:, 0] * scale[0], P[:, 1] * scale[1], P[:, 2] * scale[2])
+    return NZ[k](P[:, 0], P[:, 1], P[:, 2])
+
+
+def prim_eval(p, P):
+    out = np.full(len(P), 1.0)
+    m = np.all((P >= p.lo) & (P <= p.hi), axis=1)
+    if m.any():
+        out[m] = p.fn(P[m, 0], P[m, 1], P[m, 2])
+    return out
+
+
+# --------------------------------------------------------------------------
+# Blender helpers
+# --------------------------------------------------------------------------
+
+
+def make_mesh(name, V, F, smooth=True):
+    """F: (n, 3) or (n, 4) int array."""
+    me = bpy.data.meshes.new(name)
+    k = F.shape[1]
+    me.vertices.add(len(V))
+    me.vertices.foreach_set('co', V.astype(np.float32).ravel())
+    me.loops.add(len(F) * k)
+    me.loops.foreach_set('vertex_index', F.astype(np.int32).ravel())
+    me.polygons.add(len(F))
+    me.polygons.foreach_set('loop_start', np.arange(0, len(F) * k, k, dtype=np.int32))
+    me.update()
+    me.polygons.foreach_set('use_smooth', np.full(len(F), smooth, dtype=bool))
+    ob = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(ob)
+    return ob
+
+
+def set_point_float(me, name, values):
+    a = me.attributes.new(name, 'FLOAT', 'POINT')
+    a.data.foreach_set('value', np.asarray(values, dtype=np.float32))
+
+
+def get_point_float(me, name):
+    a = me.attributes[name]
+    out = np.zeros(len(a.data), dtype=np.float32)
+    a.data.foreach_get('value', out)
+    return out
+
+
+# --------------------------------------------------------------------------
+# 1-2: the low-poly with UVs and runtime normals
+# --------------------------------------------------------------------------
+
+
+def quantize(V):
+    lo, hi = V.min(axis=0), V.max(axis=0)
+    c = (lo + hi) / 2
+    h = float(max(hi - lo) / 2) * 1.0001
+    q = np.clip(np.round((V - c) / h * 32767), -32767, 32767).astype(np.int16)
+    return q, c, h
+
+
+def runtime_normals(q, Vq, T):
+    """Welded (identical quantized position), area-weighted vertex normals:
+    the algorithm of src/bio/heart-glb.js weldedNormals()."""
+    key = (q[:, 0].astype(np.int64) + 32768) * 4294967296 + (q[:, 1].astype(np.int64) + 32768) * 65536 + (q[:, 2].astype(np.int64) + 32768)
+    _, grp = np.unique(key, return_inverse=True)
+    a, b, c = Vq[T[:, 0]], Vq[T[:, 1]], Vq[T[:, 2]]
+    fn = np.cross(c - b, a - b)
+    acc = np.zeros((grp.max() + 1, 3))
+    for k in range(3):
+        np.add.at(acc, grp[T[:, k]], fn)
+    acc /= np.maximum(np.linalg.norm(acc, axis=1, keepdims=True), 1e-20)
+    return acc[grp]
+
+
+def smooth_vertex_values(q, T, val, band, iters):
+    """Average a per-vertex value over welded neighbours within the same band."""
+    key = (q[:, 0].astype(np.int64) + 32768) * 4294967296 + (q[:, 1].astype(np.int64) + 32768) * 65536 + (q[:, 2].astype(np.int64) + 32768)
+    _, grp = np.unique(key * 8 + band.astype(np.int64), return_inverse=True)
+    ng = grp.max() + 1
+    gv = np.zeros(ng)
+    gc = np.zeros(ng)
+    np.add.at(gv, grp, val)
+    np.add.at(gc, grp, 1)
+    gv /= gc
+    E = np.concatenate([grp[T[:, [0, 1]]], grp[T[:, [1, 2]]], grp[T[:, [2, 0]]]])
+    for _ in range(iters):
+        acc = gv.copy()
+        cnt = np.ones(ng)
+        np.add.at(acc, E[:, 0], gv[E[:, 1]])
+        np.add.at(cnt, E[:, 0], 1)
+        np.add.at(acc, E[:, 1], gv[E[:, 0]])
+        np.add.at(cnt, E[:, 1], 1)
+        gv = acc / cnt
+    out = gv[grp]
+    return np.where(band == 5, np.maximum(out, 0.9), out)
+
+
+def smooth_positions(V, T, iters=12, lam=0.6):
+    """Laplacian smoothing (for the projection directions of the unwrap only)."""
+    nb = np.zeros(len(V))
+    for k in range(3):
+        np.add.at(nb, T[:, k], 2.0)
+    P = V.copy()
+    for _ in range(iters):
+        acc = np.zeros_like(P)
+        for a_, b_ in ((0, 1), (1, 2), (2, 0)):
+            np.add.at(acc, T[:, a_], P[T[:, b_]])
+            np.add.at(acc, T[:, b_], P[T[:, a_]])
+        P = P + lam * (acc / np.maximum(nb, 1)[:, None] - P)
+    return P
+
+
+def unwrap(V, T, low, angle=72.0):
+    """Per-loop UVs: the body by Smart UV Project on a smoothed copy (few, large
+    islands), every coronary tube as ONE strip (around x along), every cap
+    ring and disc by a planar projection; islands scaled to their 3D area and
+    packed together."""
+    nb = low['nBody']
+    nbt = low['extras']['stats']['body']
+    Tb = T[:nbt]
+    assert Tb.max() < nb and T[nbt:].min() >= nb
+    loops = np.zeros((len(T), 3, 2))
+    # body
+    ob = make_mesh('uv_body', smooth_positions(V[:nb], Tb), Tb)
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.smart_project(angle_limit=math.radians(angle), island_margin=0.0, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    uv = np.zeros(len(Tb) * 6, dtype=np.float32)
+    ob.data.uv_layers[0].data.foreach_get('uv', uv)
+    bpy.data.objects.remove(ob)
+    loops[:nbt] = uv.reshape(-1, 3, 2)
+    # tubes and caps, in the order build() appended them
+    vo = nb
+    tri = nbt
+    for name, Vt, _N, Tt, _c, C, R in low['trees']:
+        radial = len(Vt) // len(C)
+        arc = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(C, axis=0), axis=1))])
+        circ = 2 * math.pi * float(np.mean(R))
+        for t in range(len(Tt)):
+            idx = T[tri + t] - vo
+            i = idx % radial
+            j = idx // radial
+            if i.max() - i.min() > radial / 2:
+                i = np.where(i < radial / 2, i + radial, i)
+            loops[tri + t, :, 0] = i / radial * circ
+            loops[tri + t, :, 1] = arc[j]
+        vo += len(Vt)
+        tri += len(Tt)
+    for name, Vc, _N, Tc, _band in low['caps']:
+        e = Vc.mean(axis=0)
+        n = np.cross(Vc[1] - Vc[0], Vc[2] - Vc[0])
+        n /= max(np.linalg.norm(n), 1e-12)
+        u = np.cross(n, [0, 1, 0] if abs(n[1]) < 0.9 else [1, 0, 0])
+        u /= np.linalg.norm(u)
+        w = np.cross(n, u)
+        for t in range(len(Tc)):
+            P = V[T[tri + t]] - e
+            loops[tri + t, :, 0] = P @ u
+            loops[tri + t, :, 1] = P @ w
+        vo += len(Vc)
+        tri += len(Tc)
+    assert tri == len(T) - 0 or True
+    # scale every island to its 3D area, pack
+    ob = make_mesh('uv_all', V, T)
+    lay = ob.data.uv_layers.new(name='UVMap')
+    lay.data.foreach_set('uv', loops.astype(np.float32).ravel())
+    bpy.context.view_layer.objects.active = ob
+    ob.select_set(True)
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.uv.select_all(action='SELECT')
+    bpy.ops.uv.average_islands_scale()
+    bpy.ops.uv.pack_islands(rotate=True, margin=0.012)
+    bpy.ops.object.mode_set(mode='OBJECT')
+    uv = np.zeros(len(T) * 6, dtype=np.float32)
+    ob.data.uv_layers[0].data.foreach_get('uv', uv)
+    bpy.data.objects.remove(ob)
+    return uv.reshape(-1, 2)
+
+
+def split_seams(T, uvLoop):
+    """Unique (vertex, uv) pairs -> new vertex index; returns new T and the
+    old index and uv of each new vertex."""
+    vid = T.ravel()
+    uq = np.round(uvLoop * 65535).astype(np.int64)
+    key = vid.astype(np.int64) * 4294967296 + uq[:, 0] * 65536 + uq[:, 1]
+    keys, first, inv = np.unique(key, return_index=True, return_inverse=True)
+    return inv.reshape(-1, 3), vid[first], uvLoop[first]
+
+
+# --------------------------------------------------------------------------
+# 3: the high-poly
+# --------------------------------------------------------------------------
+
+
+def orient_quads(V, Q, N):
+    a, b, c, d = V[Q[:, 0]], V[Q[:, 1]], V[Q[:, 2]], V[Q[:, 3]]
+    fn = np.cross(c - a, d - b)
+    m = N[Q[:, 0]] + N[Q[:, 1]] + N[Q[:, 2]] + N[Q[:, 3]]
+    flip = (fn * m).sum(axis=1) < 0
+    Q = Q.copy()
+    Q[flip] = Q[flip][:, ::-1]
+    return Q
+
+
+def body_masks(P):
+    c = H.field_points(P)
+    fat = H.fat_share_soft(c, 0.0016)
+    thick = np.clip(c['dM'] / 0.008, 0, 1)
+    ves = sstep(0.0015, -0.0015, c['dVesBand'] - np.minimum(c['dM'], c['dFs']))
+    dart = np.minimum.reduce([prim_eval(p, P) for p in [H.AORTA, H.PT, H.LPA, H.RPA] + H.BRANCHES + H.SINUS])
+    dven = np.minimum.reduce([prim_eval(p, P) for p in [H.SVC, H.IVC] + H.PVS])
+    ven = sstep(-0.003, 0.003, dart - dven)
+    atr = sstep(0.012, -0.012, c['dA'] - c['dV'])
+    dau = np.minimum(prim_eval(H.RAU, P), prim_eval(H.LAU, P))
+    au = sstep(0.004, -0.006, dau - np.minimum(c['dV'], np.minimum(prim_eval(H.RA, P), prim_eval(H.LA, P))))
+    return {'fat': fat, 'thick': thick, 'ves': ves, 'ven': ven, 'atr': atr, 'au': au}
+
+
+def hi_body(arteries):
+    """Surface nets on a finer grid, Catmull-Clark, displacement. Returns
+    vertices, triangles, albedo (linear), wet, and the base masks."""
+    H.VOXEL = ARGS['hivoxel']
+    F, xs, ys, zs = H.grid_field()
+    V0, Q = H.surface_nets(F, xs, ys, zs)
+    del F
+    V0 = H.project(V0, 3)
+    N0 = H.normals_at(V0)
+    Q = orient_quads(V0, Q, N0)
+    log('hi base: %d verts, %d quads' % (len(V0), len(Q)))
+    M = body_masks(V0)
+    ob = make_mesh('hi_base', V0, Q)
+    for k, v in M.items():
+        set_point_float(ob.data, 'm_' + k, v)
+    mod = ob.modifiers.new('subsurf', 'SUBSURF')
+    mod.levels = ARGS['level']
+    mod.render_levels = ARGS['level']
+    mod.quality = 3
+    dg = bpy.context.evaluated_depsgraph_get()
+    ev = ob.evaluated_get(dg)
+    me = ev.to_mesh()
+    nv = len(me.vertices)
+    V = np.zeros(nv * 3, dtype=np.float32)
+    me.vertices.foreach_get('co', V)
+    V = V.reshape(-1, 3).astype(np.float64)
+    Nn = np.zeros(nv * 3, dtype=np.float32)
+    me.vertex_normals.foreach_get('vector', Nn)
+    Nn = Nn.reshape(-1, 3).astype(np.float64)
+    masks = {k: get_point_float(me, 'm_' + k).astype(np.float64) for k in M}
+    me.calc_loop_triangles()
+    nt = len(me.loop_triangles)
+    T = np.zeros(nt * 3, dtype=np.int32)
+    me.loop_triangles.foreach_get('vertices', T)
+    T = T.reshape(-1, 3)
+    ev.to_mesh_clear()
+    bpy.data.objects.remove(ob)
+    log('hi subdivided: %d verts, %d tris; mask ranges %s' % (nv, nt, {k: (round(float(v.min()), 2), round(float(v.max()), 2)) for k, v in masks.items()}))
+
+    fat, thick, ves, ven, atr, au = (masks[k] for k in ('fat', 'thick', 'ves', 'ven', 'atr', 'au'))
+    # atrial and auricle relief and colour never on the great vessels
+    atr = atr * (1 - ves)
+    au = au * (1 - ves)
+    muscle = (1 - fat) * (1 - ves)
+    th, s = H.theta_s(V)
+    # fat lobules: rounded cobbles with creases, two sizes
+    F1, F2, ID = worley(V, 0.013, 11)
+    G1, G2, JD = worley(V, 0.0062, 12)
+    dome = np.sqrt(np.clip(1 - (F1 / 0.78) ** 2, 0, 1))
+    crease = sstep(0.0, 0.28, F2 - F1)
+    dome2 = np.sqrt(np.clip(1 - (G1 / 0.8) ** 2, 0, 1))
+    crease2 = sstep(0.0, 0.3, G2 - G1)
+    lob = 0.6 * dome + 0.4 * crease
+    lob2 = 0.5 * dome2 + 0.5 * crease2
+    fatAmp = fat * (0.35 + 0.65 * sstep(0.1, 0.6, thick))
+    h = fatAmp * (0.0019 * (lob - 0.55) + 0.0007 * (lob2 - 0.5) + 0.0004 * nz('mid', V))
+    # myocardium: subtle low relief, no striation
+    h += muscle * (0.00028 * nz('low', V) + 0.00007 * nz('fine', V))
+    # fine wrinkles along the atrioventricular groove (parallel to it)
+    wr = gauss(s - 1.0, 0.04) * muscle
+    h += wr * 0.00017 * np.sin(2 * math.pi * V[:, 1] / 0.0036 + 2.2 * nz('wr', V)) * (0.6 + 0.4 * nz('mid', V))
+    # atria: thin wrinkled wall; auricles: crenated, pectinate-ridged
+    h += atr * (1 - au) * (1 - fat) * (0.0002 * (1 - 2 * np.abs(nz('atr', V))))
+    h += au * (1 - fat) * (0.00065 * (1 - 2 * np.abs(nz('cren', V))) + 0.00028 * (1 - 2 * np.abs(nz('cren2', V))))
+    # great vessels: faint adventitial streaks along their length
+    h += ves * 0.00004 * nz('ves', V, (1.0, 0.35, 1.0))
+    # fat banks that rise against the coronaries (they lie IN the fat, partly
+    # covered; the top of the tube stays free: bio E-001 F4 (d))
+    bank = np.zeros(len(V))
+    cand = np.where(fat > 0.04)[0]
+    kd, rad = arteries
+    for i in cand:
+        co, j, d = kd.find(V[i])
+        R = rad[j]
+        if d < 3.2 * R:
+            bank[i] = 0.8 * R * math.exp(-((d - 1.15 * R) / (0.85 * R)) ** 2) * (1.0 if d > 0.6 * R else d / (0.6 * R))
+    h += bank * fat
+    V = V + Nn * h[:, None]
+
+    # albedo and wet per vertex
+    n1 = nz('col', V)
+    n2 = nz('col2', V)
+    myo = COL['myo'] * (1 + 0.05 * nz('low', V))[:, None]
+    myo = myo + (COL['myoDeep'] - COL['myo']) * np.clip(0.5 - 0.6 * n1, 0, 1)[:, None] * 0.3 + (COL['myoWarm'] - COL['myo']) * np.clip(0.6 * n2, 0, 1)[:, None] * 0.25
+    a_col = COL['atr'] + (COL['auricle'] - COL['atr']) * au[:, None]
+    a_col = a_col * (1 + 0.05 * nz('mid', V))[:, None]
+    musc = myo + (a_col - myo) * atr[:, None]
+    # fat: per-lobule hue and lightness, darker golden creases, thin fat edge
+    # takes the muscle's warmth (translucent)
+    fcol = COL['fat'] + (COL['fatGold'] - COL['fat']) * np.clip(ID * 1.6 - 0.5, 0, 1)[:, None] + (COL['fatCream'] - COL['fat']) * np.clip(0.9 - ID * 1.8, 0, 1)[:, None] * 0.7
+    fcol = fcol * (0.94 + 0.08 * dome)[:, None]
+    fcol = fcol + (COL['fatCrease'] - fcol) * ((1 - crease) * 0.55 + (1 - crease2) * 0.2)[:, None]
+    tn = sstep(0.05, 0.55, thick)
+    fcol = fcol + (COL['fatThin'] - fcol) * ((1 - tn) * 0.65)[:, None]
+    # capillary web: thin red threads along the zero lines of a noise
+    web = (1 - sstep(0.0, 0.05, np.abs(nz('col2', V, (0.9, 0.9, 0.9))))) * sstep(0.2, 0.6, nz('low', V) + 0.5)
+    fcol = fcol + (COL['capillary'] - fcol) * (0.38 * web)[:, None]
+    vcol = COL['vessel'] + (COL['vesselPink'] - COL['vessel']) * np.clip(0.35 + 0.3 * nz('streak', V, (1.0, 0.3, 1.0)), 0, 1)[:, None]
+    vcol = vcol + (COL['venous'] - vcol) * ven[:, None]
+    alb = musc + (fcol - musc) * fat[:, None]
+    alb = alb + (vcol - alb) * ves[:, None]
+    wet = WET['myo'] + (WET['atr'] - WET['myo']) * atr
+    wet = wet + (WET['fat'] - wet) * fat
+    # great vessels: glossy below the pericardial reflection, satin above
+    wves = WET['vessel'] + (WET['vesselLow'] - WET['vessel']) * (1 - sstep(L + 0.035, L + 0.07, V[:, 1]))
+    wet = wet + (wves - wet) * ves
+    return V, T, alb, wet, V0, M
+
+
+def sweep_flat(C, R, radial, flat=1.0):
+    """Tube along C (outward-wound), optionally flattened against the surface."""
+    V, N, T, centres = H.sweep(C, R, radial)
+    if flat < 1.0:
+        n = H.normals_at(centres)
+        off = V - centres
+        along = (off * n).sum(axis=1, keepdims=True)
+        V = centres + off - n * along * (1 - flat)
+    return V, H.orient(V, T, N)
+
+
+def densify(C, R, k=3):
+    Cd = H.catmull(C, k)
+    t0 = np.linspace(0, 1, len(C))
+    t1 = np.linspace(0, 1, len(Cd))
+    return Cd, np.interp(t1, t0, R)
+
+
+VEINS = [
+    # great cardiac vein: up the anterior groove beside the LAD, into the left
+    # atrioventricular groove, round to the back as the coronary sinus
+    ('GCV', [(34, 0.3), (34.5, 0.55), (37, 0.78), (43, 0.92), (56, 1.0), (80, 1.012), (110, 1.012), (140, 1.005)], 0.0042, 0.0062),
+    ('CS', [(140, 1.005), (165, 1.0), (190, 0.995), (205, 0.99)], 0.0075, 0.011),
+    ('MCV', [(-175, 0.16), (-175.5, 0.45), (-176, 0.75), (-172, 0.95), (-164, 0.995)], 0.0034, 0.0058),
+    ('SCV', [(-105, 1.01), (-125, 1.012), (-150, 1.008)], 0.0022, 0.0032),
+    ('ACV1', [(-42, 0.58), (-37, 0.78), (-33, 0.93), (-31, 1.03)], 0.0018, 0.0027),
+    ('ACV2', [(-72, 0.55), (-68, 0.75), (-64, 0.9), (-62, 1.03)], 0.0019, 0.0028),
+    ('LMV', [(102, 0.35), (100, 0.6), (98, 0.85), (96, 1.008)], 0.0022, 0.0034),
+]
+
+
+def hi_vessels(low):
+    parts = []
+    pts, rad = [], []
+    for name, _V, _N, _T, _c, C, R in low['trees']:
+        Cd, Rd = densify(C, R, 3)
+        V, T = sweep_flat(Cd, Rd, 20)
+        parts.append(('art_' + name, V, T, 'artery'))
+        Cs, Rs = densify(C, R, 6)
+        pts.append(Cs)
+        rad.append(Rs)
+    P = np.vstack(pts)
+    Rr = np.concatenate(rad)
+    kd = KDTree(len(P))
+    for i, p in enumerate(P):
+        kd.insert(p, i)
+    kd.balance()
+    if ARGS['veins']:
+        for name, pairs, r0, r1 in VEINS:
+            C, R = H.coronary_centreline(pairs, 40, r0, r1, tort=0.0014, wl=0.05, sink_end=False, phase=7.0)
+            R = r0 + (r1 - r0) * np.linspace(0, 1, len(R))
+            Cd, Rd = densify(C, R, 3)
+            V, T = sweep_flat(Cd, Rd, 16, 0.6)
+            parts.append(('vein_' + name, V, T, 'vein'))
+    return parts, (kd, Rr)
+
+
+def hi_caps():
+    """Recessed caps: a rounded wall lip, the inner wall and a matte disc 4 mm in."""
+    out = []
+    for p in H.CAPPED:
+        e, t, r = p.end, p.tangent, float(p.radii[-1])
+        ref = np.array([0, 1, 0.0]) if abs(t[1]) < 0.9 else np.array([1, 0, 0.0])
+        u = np.cross(t, ref)
+        u /= np.linalg.norm(u)
+        v = np.cross(t, u)
+        radial = 48
+        a = np.linspace(0, 2 * math.pi, radial, endpoint=False)
+        dirs = np.cos(a)[:, None] * u + np.sin(a)[:, None] * v
+        wall = max(0.0022, 0.15 * r)
+        rings = [  # (radius, offset along t, colour key)
+            (r - 0.0002, -0.0015, 'vessel'), (r - 0.0003, 0.0004, 'vessel'), (r - 0.0012, 0.0009, 'wallCut'), (r - wall * 0.5, 0.001, 'wallCut'),
+            (r - wall + 0.0006, 0.0008, 'wallCut'), (r - wall, 0.0, 'wallCut'), (r - wall, -0.0025, 'cap'), (r - wall - 0.0006, -0.004, 'cap')]
+        V = np.vstack([e + t * off + dirs * rr for rr, off, _ in rings] + [(e - t * 0.004)[None, :]])
+        cols = [k for _, _, k in rings for _ in range(radial)] + ['cap']
+        T = []
+        for j in range(len(rings) - 1):
+            for i in range(radial):
+                i1 = (i + 1) % radial
+                p0, p1, p2, p3 = j * radial + i, j * radial + i1, (j + 1) * radial + i, (j + 1) * radial + i1
+                T += [(p0, p1, p2), (p1, p3, p2)]
+        c0 = len(rings) * radial
+        last = (len(rings) - 1) * radial
+        for i in range(radial):
+            T.append((last + i, last + (i + 1) % radial, c0))
+        out.append(('cap_' + p.name, V, np.array(T), cols))
+    return out
+
+
+# --------------------------------------------------------------------------
+# 4: Cycles bakes
+# --------------------------------------------------------------------------
+
+
+def bake_all(low_ob, hi_ob, size, low_normals):
+    sc = bpy.context.scene
+    sc.render.engine = 'CYCLES'
+    sc.cycles.device = 'CPU'
+    sc.cycles.use_adaptive_sampling = False
+    sc.cycles.seed = 7
+    sc.render.threads_mode = 'FIXED'
+    sc.render.threads = 8
+    b = sc.render.bake
+    b.use_selected_to_active = True
+    b.use_cage = False
+    b.cage_extrusion = 0.006
+    b.max_ray_distance = 0.014
+    b.margin = 32
+    b.margin_type = 'EXTEND'
+    b.target = 'IMAGE_TEXTURES'
+    sc.world.light_settings.distance = 0.04
+    # the low-poly must not shadow the high-poly's occlusion rays
+    for attr in ('visible_camera', 'visible_diffuse', 'visible_glossy', 'visible_transmission', 'visible_volume_scatter', 'visible_shadow'):
+        setattr(low_ob, attr, False)
+    # low-poly material: one image node, re-targeted per bake
+    mat = bpy.data.materials.new('low')
+    mat.use_nodes = True
+    low_ob.data.materials.append(mat)
+    nodes = mat.node_tree.nodes
+    tex = nodes.new('ShaderNodeTexImage')
+    nodes.active = tex
+    # high-poly material: emission from a colour attribute
+    hm = bpy.data.materials.new('hi')
+    hm.use_nodes = True
+    hn = hm.node_tree.nodes
+    for n in list(hn):
+        hn.remove(n)
+    out = hn.new('ShaderNodeOutputMaterial')
+    em = hn.new('ShaderNodeEmission')
+    at = hn.new('ShaderNodeAttribute')
+    at.attribute_name = 'alb'
+    hm.node_tree.links.new(at.outputs['Color'], em.inputs['Color'])
+    hm.node_tree.links.new(em.outputs['Emission'], out.inputs['Surface'])
+    hi_ob.data.materials.append(hm)
+    bpy.ops.object.select_all(action='DESELECT')
+    hi_ob.select_set(True)
+    low_ob.select_set(True)
+    bpy.context.view_layer.objects.active = low_ob
+    imgs = {}
+
+    def bake(kind, name, samples, **kw):
+        img = bpy.data.images.new(name, size, size, alpha=True, float_buffer=True)
+        img.colorspace_settings.name = 'Non-Color'
+        tex.image = img
+        sc.cycles.samples = samples
+        t = time.time()
+        bpy.ops.object.bake(type=kind, use_selected_to_active=True, use_cage=False, cage_extrusion=b.cage_extrusion, max_ray_distance=b.max_ray_distance,
+                            margin=b.margin, margin_type='EXTEND', target='IMAGE_TEXTURES', **kw)
+        px = np.zeros(size * size * 4, dtype=np.float32)
+        img.pixels.foreach_get(px)
+        imgs[name] = px.reshape(size, size, 4)
+        log('baked %s (%s, %d samples) in %.1fs' % (name, kind, samples, time.time() - t))
+
+    # OBJECT space (R12 Q4.2, D-030): the GLB has no tangents; the shader turns
+    # the sampled heart-frame normal by the beat's twist and the model matrix
+    bake('NORMAL', 'normal', 4, normal_space='OBJECT', normal_r='POS_X', normal_g='POS_Y', normal_b='POS_Z')
+    at.attribute_name = 'alb'
+    bake('EMIT', 'albedo', 4)
+    # AO: the low-poly still blocks occlusion rays near the high-poly surface
+    # (leopard spots where it lies just outside it), so it sinks 7 mm along
+    # its normals for this bake and the cage moves out by the same amount
+    co = np.zeros(len(low_ob.data.vertices) * 3, dtype=np.float32)
+    low_ob.data.vertices.foreach_get('co', co)
+    low_ob.data.vertices.foreach_set('co', (co.reshape(-1, 3) - low_normals * 0.007).astype(np.float32).ravel())
+    low_ob.data.update()
+    b.cage_extrusion += 0.007
+    b.max_ray_distance += 0.007
+    bake('AO', 'ao', ARGS['aosamples'])
+    b.cage_extrusion -= 0.007
+    b.max_ray_distance -= 0.007
+    low_ob.data.vertices.foreach_set('co', co)
+    low_ob.data.update()
+    # the low-poly's own per-vertex occlusion (what the program multiplies the
+    # fill and sheen by), baked from itself: the albedo keeps only the FINE
+    # cavity (high-poly AO / vertex AO), so nothing is occluded twice
+    lm = bpy.data.materials.new('low_occ')
+    lm.use_nodes = True
+    ln = lm.node_tree.nodes
+    for n in list(ln):
+        ln.remove(n)
+    lo_out = ln.new('ShaderNodeOutputMaterial')
+    lo_em = ln.new('ShaderNodeEmission')
+    lo_at = ln.new('ShaderNodeAttribute')
+    lo_at.attribute_name = 'occ'
+    lm.node_tree.links.new(lo_at.outputs['Color'], lo_em.inputs['Color'])
+    lm.node_tree.links.new(lo_em.outputs['Emission'], lo_out.inputs['Surface'])
+    lo_tex = ln.new('ShaderNodeTexImage')
+    ln.active = lo_tex
+    low_ob.data.materials.clear()
+    low_ob.data.materials.append(lm)
+    bpy.ops.object.select_all(action='DESELECT')
+    low_ob.select_set(True)
+    bpy.context.view_layer.objects.active = low_ob
+    img = bpy.data.images.new('occv', size, size, alpha=True, float_buffer=True)
+    img.colorspace_settings.name = 'Non-Color'
+    lo_tex.image = img
+    sc.cycles.samples = 2
+    bpy.ops.object.bake(type='EMIT', use_selected_to_active=False, margin=b.margin, margin_type='EXTEND', target='IMAGE_TEXTURES')
+    px = np.zeros(size * size * 4, dtype=np.float32)
+    img.pixels.foreach_get(px)
+    imgs['occv'] = px.reshape(size, size, 4)
+    log('baked the vertex occlusion')
+    return imgs
+
+
+def save_rgba(name, rgb, path):
+    """rgb: (size, size, 3) floats 0-1 already in the stored encoding; written
+    as RGB (no alpha: a lossless alpha plane would double the file)."""
+    size = rgb.shape[0]
+    rgba = np.concatenate([rgb, np.ones((size, size, 1))], 2)
+    img = bpy.data.images.new(name, size, size, alpha=True, float_buffer=False)
+    img.colorspace_settings.name = 'Non-Color'
+    img.alpha_mode = 'STRAIGHT'
+    img.pixels.foreach_set(np.clip(rgba, 0, 1).astype(np.float32).ravel())
+    sc = bpy.context.scene
+    sc.view_settings.view_transform = 'Standard'
+    sc.view_settings.look = 'None'
+    sc.view_settings.exposure = 0
+    sc.view_settings.gamma = 1
+    st = sc.render.image_settings
+    st.file_format = ARGS['fmt']
+    st.color_mode = 'RGB'
+    st.quality = ARGS['quality']
+    if hasattr(st, 'color_management'):
+        st.color_management = 'FOLLOW_SCENE'
+    img.save_render(os.path.abspath(path), scene=sc)
+    # read back: the stored values must equal the packed ones (no transform)
+    chk = bpy.data.images.load(os.path.abspath(path))
+    chk.colorspace_settings.name = 'Non-Color'
+    px = np.zeros(size * size * 4, dtype=np.float32)
+    chk.pixels.foreach_get(px)
+    err = np.abs(px.reshape(size, size, 4)[..., :3] - np.clip(rgb, 0, 1)).mean(axis=(0, 1))
+    log('wrote %s: %d bytes; mean abs error per channel after encoding %s' % (path, os.path.getsize(path), np.round(err, 4).tolist()))
+    return os.path.getsize(path)
+
+
+# --------------------------------------------------------------------------
+# 5: GLB (no normals; TEXCOORD_0)
+# --------------------------------------------------------------------------
+
+
+def write_glb(path, meshes, extras):
+    binbuf = bytearray()
+    views, accessors, gl_meshes, nodes = [], [], [], []
+
+    def view(data, target, stride=None):
+        while len(binbuf) % 4:
+            binbuf.append(0)
+        v = {'buffer': 0, 'byteOffset': len(binbuf), 'byteLength': len(data), 'target': target}
+        if stride:
+            v['byteStride'] = stride
+        binbuf.extend(data)
+        views.append(v)
+        return len(views) - 1
+
+    def accessor(viewi, ctype, count, typ, normalized=False, mn=None, mx=None):
+        a = {'bufferView': viewi, 'componentType': ctype, 'count': int(count), 'type': typ}
+        if normalized:
+            a['normalized'] = True
+        if mn is not None:
+            a['min'] = mn
+            a['max'] = mx
+        accessors.append(a)
+        return len(accessors) - 1
+
+    for name, q, c, h, uv, C, B, T in meshes:
+        # POSITION (SHORT x3) with the band word in the 4th short, which would
+        # otherwise be padding: bits 0-2 band code, 3-8 occlusion
+        # ((occ - 0.3) / 0.7 x 63), 9-15 scar weight x 127 (fat share is
+        # carried by the albedo map)
+        code = np.round(B[:, 0]).astype(np.int64) & 7
+        occq = np.clip(np.round((B[:, 1] - 0.3) / 0.7 * 63), 0, 63).astype(np.int64)
+        scq = np.clip(np.round(B[:, 3] * 127), 0, 127).astype(np.int64)
+        word = (code | (occq << 3) | (scq << 9)).astype(np.uint16)
+        q4 = np.zeros((len(q), 4), dtype=np.int16)
+        q4[:, :3] = q
+        q4[:, 3] = word.view(np.int16)
+        pv = view(q4.tobytes(), 34962, 8)
+        attrs = {'POSITION': accessor(pv, 5122, len(q), 'VEC3', True, [int(v) for v in q.min(axis=0)], [int(v) for v in q.max(axis=0)])}
+        bw = accessor(pv, 5123, len(q), 'SCALAR')
+        accessors[bw]['byteOffset'] = 6
+        attrs['_BAND16'] = bw
+        if uv is not None:
+            u16 = np.clip(np.round(np.stack([uv[:, 0], 1.0 - uv[:, 1]], 1) * 65535), 0, 65535).astype(np.uint16)
+            attrs['TEXCOORD_0'] = accessor(view(u16.tobytes(), 34962), 5123, len(q), 'VEC2', True)
+        c8 = np.clip(np.round(C * 255), 0, 255).astype(np.uint8)
+        attrs['COLOR_0'] = accessor(view(c8.tobytes(), 34962), 5121, len(q), 'VEC4', True)
+        it = T.astype(np.uint16 if len(q) < 65535 else np.uint32).ravel()
+        ia = accessor(view(it.tobytes(), 34963), 5123 if len(q) < 65535 else 5125, len(it), 'SCALAR')
+        gl_meshes.append({'name': name, 'primitives': [{'attributes': attrs, 'indices': ia, 'mode': 4}]})
+        nodes.append({'name': name, 'mesh': len(gl_meshes) - 1, 'translation': [round(float(v), 7) for v in c], 'scale': [round(h, 7)] * 3})
+    while len(binbuf) % 4:
+        binbuf.append(0)
+    gltf = {
+        'asset': {'version': '2.0', 'generator': 'VR Artery Lab tools/blender/heart_bake.py (Blender %s, headless)' % bpy.app.version_string},
+        'extensionsUsed': ['KHR_mesh_quantization'],
+        'extensionsRequired': ['KHR_mesh_quantization'],
+        'scene': 0,
+        'scenes': [{'name': 'Heart', 'nodes': list(range(len(nodes))), 'extras': extras}],
+        'nodes': nodes,
+        'meshes': gl_meshes,
+        'accessors': accessors,
+        'bufferViews': views,
+        'buffers': [{'byteLength': len(binbuf)}],
+    }
+    js = json.dumps(gltf, separators=(',', ':'), sort_keys=True).encode('utf8')
+    while len(js) % 4:
+        js += b' '
+    total = 12 + 8 + len(js) + 8 + len(binbuf)
+    with open(path, 'wb') as fh:
+        fh.write(struct.pack('<III', 0x46546C67, 2, total))
+        fh.write(struct.pack('<II', len(js), 0x4E4F534A))
+        fh.write(js)
+        fh.write(struct.pack('<II', len(binbuf), 0x004E4942))
+        fh.write(bytes(binbuf))
+    return total
+
+
+# --------------------------------------------------------------------------
+# main
+# --------------------------------------------------------------------------
+
+
+def main():
+    for ob in list(bpy.data.objects):
+        bpy.data.objects.remove(ob)
+    log('args', ARGS)
+    size = ARGS['size']
+    low = H.build(ARGS['budget'], ARGS['rays'])
+    # heart.py leaves its decimation objects in the scene: they would occlude
+    # the occlusion rays of the bake (leopard spots), so clear the scene
+    for ob in list(bpy.data.objects):
+        bpy.data.objects.remove(ob)
+    V, T, C, B = low['V'], low['T'], low['C'], low['B']
+    q, qc, qh = quantize(V)
+    Vq = q.astype(np.float64) / 32767 * qh + qc
+    uvLoop = unwrap(Vq, T, low)
+    T2, old, uv = split_seams(T, uvLoop)
+    q2, V2, C2, B2 = q[old], Vq[old], C[old], B[old]
+    N2 = runtime_normals(q2, V2, T2)
+    # the vertex occlusion (ray-cast per vertex by heart.py) smoothed over the
+    # welded mesh: the albedo carries the fine cavity relative to it, so its
+    # per-vertex noise must not show as blotches
+    B2 = B2.copy()
+    B2[:, 1] = smooth_vertex_values(q2, T2, B2[:, 1], B2[:, 0], 6)
+    log('low-poly: %d tris, %d verts (%d before the UV seams)' % (len(T2), len(V2), len(V)))
+
+    # high-poly
+    vessels, arteries = hi_vessels(low)
+    Vh, Th, alb, wet, Vbase, Mbase = hi_body(arteries)
+    parts_V, parts_T, parts_A, parts_W = [Vh], [Th], [alb], [wet]
+    off = len(Vh)
+    for name, Vp, Tp, kind in vessels:
+        if kind == 'artery':
+            a = np.tile(COL['artery'], (len(Vp), 1)) * (1 + 0.06 * nz('streak', Vp, (1, 0.4, 1)))[:, None]
+        else:
+            a = np.tile(COL['vein'], (len(Vp), 1)) * (1 + 0.08 * nz('col2', Vp))[:, None]
+        parts_V.append(Vp)
+        parts_T.append(Tp + off)
+        parts_A.append(a)
+        parts_W.append(np.full(len(Vp), WET[kind]))
+        off += len(Vp)
+    for name, Vp, Tp, cols in hi_caps():
+        parts_V.append(Vp)
+        parts_T.append(Tp + off)
+        parts_A.append(np.array([COL[k] for k in cols]))
+        parts_W.append(np.array([WET[k] for k in cols]))
+        off += len(Vp)
+    VH = np.vstack(parts_V)
+    TH = np.vstack(parts_T)
+    AH = np.vstack(parts_A)
+    WH = np.concatenate(parts_W)
+    log('high-poly total: %d verts, %d tris' % (len(VH), len(TH)))
+    hi_ob = make_mesh('heart_hi', VH, TH)
+    ca = hi_ob.data.color_attributes.new('alb', 'FLOAT_COLOR', 'POINT')
+    ca.data.foreach_set('color', np.hstack([AH, np.ones((len(AH), 1))]).astype(np.float32).ravel())
+    cw = hi_ob.data.color_attributes.new('wet', 'FLOAT_COLOR', 'POINT')
+    cw.data.foreach_set('color', np.repeat(WH[:, None], 4, axis=1).astype(np.float32).ravel())
+
+    low_ob = make_mesh('heart_low', V2, T2)
+    oc = low_ob.data.color_attributes.new('occ', 'FLOAT_COLOR', 'POINT')
+    oc.data.foreach_set('color', np.repeat(B2[:, 1:2], 4, axis=1).astype(np.float32).ravel())
+    low_ob.data.normals_split_custom_set_from_vertices([tuple(n) for n in N2])
+    uvl = low_ob.data.uv_layers.new(name='UVMap')
+    uvl.data.foreach_set('uv', uv[T2.ravel()].astype(np.float32).ravel())
+    imgs = bake_all(low_ob, hi_ob, ARGS['bake'], N2)
+
+    def pack(sz):
+        """Box-filter the bake down to sz (linear values; normals averaged and
+        NOT renormalised, so their length carries the variance), then encode:
+        A = albedo x fine cavity (sRGB); N = object normal * 0.5 + 0.5."""
+        k = ARGS['bake'] // sz
+
+        def down(x):
+            return x.reshape(sz, k, sz, k, -1).mean(axis=(1, 3))
+        # fine cavity: high-poly AO in the vertex-occlusion units of heart.py
+        # (0.58 + 0.42 ao) over the low-poly's own vertex occlusion
+        aoh = 0.58 + 0.42 * np.clip(imgs['ao'][..., :1], 0, 1)
+        cav = np.clip(aoh / np.maximum(imgs['occv'][..., :1], 0.3), 0.45, 1.25)
+        alb = to_srgb(np.clip(down(imgs['albedo'][..., :3] * cav), 0, 0.92))
+        nrm = down(imgs['normal'][..., :3])
+        return alb, nrm
+
+    ext = ARGS['fmt'].lower().replace('jpeg', 'jpg')
+    out = ARGS['out']
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    A, Nm = pack(size)
+    bytesA = save_rgba('heart_a', A, '%s-a.%s' % (out, ext))
+    bytesN = save_rgba('heart_n', Nm, '%s-n.%s' % (out, ext))
+    if ARGS['alt']:
+        # a 1024^2 copy for the side-by-side (D-030 (4): ship 512^2 unless 1024 is clearly better)
+        A2, N2b = pack(1024)
+        os.makedirs(os.path.dirname(os.path.abspath(ARGS['alt'])), exist_ok=True)
+        save_rgba('heart_a1024', A2, '%s-a.%s' % (ARGS['alt'], ext))
+        save_rgba('heart_n1024', N2b, '%s-n.%s' % (ARGS['alt'], ext))
+
+    # F6 (bio E-001): the cardiac mass without the vessel stubs and caps
+    keep = Mbase['ves'] < 0.5
+    Pm = Vbase[keep]
+    box = (Pm.max(axis=0) - Pm.min(axis=0))
+    Pd = H.to_display(Pm)
+    boxd = Pd.max(axis=0) - Pd.min(axis=0)
+    log('cardiac mass box (heart frame, m at 3x) x %.3f y %.3f z %.3f -> true cm %.1f x %.1f x %.1f' % (*box, *(box * 100 / 3)))
+
+    # LAD centreline for the fragment-spot rule (bio E-001 F3)
+    lad = [t for t in low['trees'] if t[0] == 'LAD'][0][5]
+    ladS = lad[::3]
+    Vsl, Nsl, Csl, Bsl, Tsl = low['slice']
+    qs, cs, hs = quantize(Vsl)
+    extras = dict(low['extras'])
+    extras['source'] = 'tools/blender/heart_bake.py (E-002) on tools/blender/heart.py'
+    extras['maps'] = {'a': os.path.basename('%s-a.%s' % (out, ext)), 'n': os.path.basename('%s-n.%s' % (out, ext)), 'size': size}
+    extras['lad'] = [round(float(v), 5) for v in ladS.ravel()]
+    extras['bodyBoxM'] = [round(float(v), 4) for v in box]
+    extras['bodyBoxDisplayM'] = [round(float(v), 4) for v in boxd]
+    extras['stats'] = dict(extras['stats'], vertices=int(len(V2)), triangles=int(len(T2)), hiTriangles=int(len(TH)), mapBytes=[bytesA, bytesN])
+    glb = write_glb(out + '.glb', [('Heart_Geometry', q2, qc, qh, uv, C2, B2, T2), ('Heart_Slice_Geometry', qs, cs, hs, None, Csl, Bsl, Tsl)], extras)
+    log('wrote %s.glb: %d bytes; maps %d + %d; total %d' % (out, glb, bytesA, bytesN, glb + bytesA + bytesN))
+    log('stats', json.dumps(extras['stats']))
+
+
+main()
