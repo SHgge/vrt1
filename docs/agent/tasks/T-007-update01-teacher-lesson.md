@@ -69,6 +69,10 @@ only, never copied, traced, embedded or committed.
       T-007-u01.md); bio visual review + SCRIPT items (docs/content/*, docs/reviews/bio-2026-12-05-T-007-visual.md); xr
       age-dial labels (src/core/time-dials.js, dial.js); E-002 heart realism in parallel. Then fix round, device checks,
       teacher read, release branch.
+      Bio visual DONE c870582: PASS-WITH-FIXES, preview only. Blockers B1 S3-12 heart stays "blocked" (use a-spots / a),
+      B2 S2-11 decades labelled 1,000x slower (use lapseValue), B3 lens at the cap shows no cap (needs a section view; until
+      then S2-11 without lens), B4 S5-05 clot floats in the lumen (play cutaway states). Majors M-1 gauges unwired,
+      M-2 overlay legend (ROOM.call.1/.2), M-3 scar hidden by panels. Minors m-1..m-13. Fix round waits for QA.
 
 ## Evidence
 
