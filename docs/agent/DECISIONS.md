@@ -388,3 +388,16 @@ specimen-quality model on a stand: no blood, no gore, no cadaver greying. Budget
 most about 2 x 1024^2 or one 2048^2 atlas, KTX2 not required), GLB + maps inside E.1 (normals at load). Bio reviews
 the anatomy; art and bio judge from side-by-side sheets with R12's references; the owner decides on the sheets.
 Why: geometry alone does not carry the surface detail that makes tissue read as real; baked maps do, at fixed cost.
+
+## D-030 E-002 defaults from R12 (heart realism)
+
+Date: 2026-12-05 19:36 +0800
+By: main session under D-008 (the owner judges the E-002 sheets; bio confirms items 1-3 in its E-002 review).
+Decision: (1) Fat amount: a typical adult heart like reference R-A1 (thick lobulated yellow fat in the grooves, broad
+lobules over the RV, LAD partly buried), not lean and not obese. (2) Coronary arteries sunk 0.3-0.6 diameters into the
+fat, less saturated red per R12; (3) surface veins ON in dark plum, never blue (labelled only in the teacher guide).
+(4) Bytes: bake at 1024^2 but ship the maps at 512^2 unless the side-by-side shows a clear loss; the GLB drops stored
+normals and quantizes (positions int16, vertex colours as normalized UNSIGNED_BYTE, UVs uint16; KHR_mesh_quantization,
+no decoder); object-space normal map (no tangents). If the measured headset path still exceeds E.1's 2,000,000 B,
+quest-render-engineer proposes the smallest change and the owner decides; the headset limit is not raised silently.
+Why: R12 ranks fat and wet specular as the largest realism gaps; the byte limits keep the classroom download unchanged.
