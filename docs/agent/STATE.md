@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-06 01:57 +0800 | HEAD at update: 6e9b688 (+ this commit) | Branch: dev
+Updated: 2026-12-06 05:03 +0800 | HEAD at update: 6f6a5de (+ this commit) | Branch: dev
 
 ## Now
 
@@ -19,21 +19,21 @@ QA RECHECK DONE df308cc: ?preview=1&u01=1 PASS-WITH-DEVICE-CHECK; release FAIL o
 of 1,600,000; gzip 517,892 of 505,000; headset path 2,393,727 of 2,400,000). Audits 34/34 every u01 route; R-lens 100
 draws; 39 programs. D-035: r-2 accepted (26:02 with stand press), MJ-1 by import fixes first, r-5 -> DC-057.
 Bio re-check 1f6747b + art E3-12 fix 6d9cbed DONE. Progress estimate ~95 %.
-RUNNING (last fixes, disjoint files):
-1. lesson: MJ-1 room chunk off the sim barrel, r-1 legend only in hearts steps, r-4 cutaway frames hidden on hearts
-   pages, SCENES n-3 (src/scenes, src/ui, src/lesson, SCENES.md).
-2. xr: magnifier without the placeholder lens on the student path (src/core, scene-u01-core.js).
-3. bio DONE: r-6 marks b2b5304; S5-05.cap.2 row 6e9b688 (strings regenerated); lesson wires it (scene5.js).
-If a session ends: snapshot, re-launch with the same briefs (QA recheck review lists them).
+LAST FIXES DONE: xr c7539b2 (magnifier lens from caller, -7 kB), lesson 6f6a5de (room chunk off the sim barrel:
+release student JS 1,594,292 / gzip 502,679 under 1.6 MB / 505 kB, headset 2,356,725 of 2.4 MB -> MJ-1 closed;
+legend only at hearts r-1; S5-05.cap.2 line 2; SCENES n-3); bio rows b2b5304 + 6e9b688. Audits main/demo 35/35.
+Timing main (tb=on) 26:03, demo 7:25. Progress estimate ~97 %.
+RUNNING: artist r-4 room.showModelStand (src/bio/room.js, api-bio) - stand beside the hearts on S4-06/S4-10.
+Scratch worktree ld7/wt removed (identical to f3f7071).
 
 ## Next (ordered)
 
-1. Commit the three; quest-render-engineer re-measures the release projection (MJ-1); then T-007 code-complete.
+1. Commit r-4; then T-007 code-complete; GATE summary to the owner (headset checks, teacher read, release offer).
 2. Then GATE: owner headset run (DC-040..055), biology teacher reads Update 01 text (D-025 item 6), release offer.
 
 ## Uncommitted work expected
 
-- Why uncommitted (01:57): lesson and xr last-fix agents finishing (xr waiting on its checks); snapshot refs/wip/20261206-015734.
+- Why uncommitted (05:03): artist r-4 running (src/bio/room.js).
 - Owner OK needed to delete the full Inter-*.woff2 (not shipped since the subset).
 
 ## Waiting on user
