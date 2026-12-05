@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 18:57 +0800 | HEAD at update: a243364 (+ this commit) | Branch: dev
+Updated: 2026-12-05 18:59 +0800 | HEAD at update: dfe190e (+ this commit) | Branch: dev
 
 ## Now: RESUMED 18:23 (owner "continue"; paused 17:25-18:23). check GREEN on the stopped tree.
 
@@ -16,10 +16,11 @@ RE-LAUNCHED 18:23 from the stopped tree (both agents resume their own half-done 
    Half-done files: docs/lesson/{SCENES,TEACHER_GUIDE,WORKSHEET}.md, src/dev/scene-play.js, src/scenes/{lesson-app,
    scene0,scene2,scene3,scene4,scene5,stage,strip-values,u01-exhibits,world0,world2,world3,world4}.js, new
    src/scenes/u01-room.js, src/ui/font.js, src/ui/story-pages.js, new src/ui/fonts/Inter-{Bold,Medium}.subset.woff2.
-2. E-001 Blender heart: DESKTOP DONE a243364 (art: adopt; evidence docs/research/evidence/E-001/). Now RUNNING:
-   biomedical-content-expert anatomy review -> docs/reviews/bio-2026-12-05-E001-heart.md. Then art pass (fat border,
-   normals at load: GLB 390 kB pushes E.1 headset path to 2,008,832 of 2,000,000) and integration in place of the
-   procedural heart.
+2. E-001 committed a243364; owner: "barely different from the code heart, more research, more realism" -> D-029.
+   RUNNING: realism-researcher R12 (docs/research/R12-heart-realism.md); cell-lookdev-artist E-002 high-poly bake
+   to maps (tools/blender/*, src/assets/models/*, src/bio/heart-model.js + heart-glb.js, src/dev/scene-u01-heart-ab.js,
+   experiments/E-002, evidence/E-002); bio E-001 anatomy review (docs/reviews/bio-2026-12-05-E001-heart.md).
+   B2 lesson-designer told not to touch heart-model.js / heart-glb.js.
 
 ## How to resume (next session, after the Resume protocol)
 
