@@ -1,59 +1,54 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 23:12 +0800 | HEAD at update: 41a4e7e (+ this commit) | Branch: dev
+Updated: 2026-12-06 00:03 +0800 | HEAD at update: f3f7071 (+ this commit) | Branch: dev
 
 ## Now
 
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 T-006 released; waits on the owner's headset run (DC-033 stopwatch, DC-032 fps, DC-031 text, DC-023/024; DC-023..039).
-ACTIVE: T-007 Update 01 (D-018..D-030), docs/agent/tasks/T-007-update01-teacher-lesson.md; brief MASTER_PROMPT_UPDATE_01.md.
-Done: Wave A (docs); Wave B1 (7 parts); Wave B2 4eb39c3: whole Update 01 runs behind `?preview=1&u01=1` on main /
-short / demo / demo5; audits 17/17 + 23/23; check GREEN. Driver timing: main 26:56 (28:16 with S0-01 at 90 s, ~16 s
-over the 28:00 cap), demo 8:03 vs ~7:11 design. Captures looked at: .shots/b2r-main2--011-S0-07-p1.png (room, hearts,
-cutaway, pad, controls) and ..--173-S4-04-p5.png (balloon on the 40x cutaway). Progress estimate ~80 % (told the owner 21:1x).
+ACTIVE: T-007 Update 01 (D-018..D-034), docs/agent/tasks/T-007-update01-teacher-lesson.md; brief MASTER_PROMPT_UPDATE_01.md.
+Whole Update 01 runs behind `?preview=1&u01=1` (main / short / demo / demo5). Done and committed: Wave A, B1, B2,
+Wave C reviews (QA 2264030 FAIL-for-release; bio c870582), the full fix round (render fac553c, sound b7ebcf9,
+sim 88fa8ea, art 613e4eb, xr 1f38099 + 52636f3, lesson f3f7071), heart E-003 in the lesson (D-034; art 7720c32 +
+41a4e7e; bio E-003 4a2db3d). Main tree check GREEN at f3f7071. Timing (driver): main w/o EXTRA 25:49, demo 7:25.
+Dev server restarted 00:03 with the new webpack config. Progress estimate ~88 %.
 
-RUNNING (disjoint files):
-1. Heart: E-003 DONE 7720c32 (continuous fat, silhouette, buried GCV, upright pose with fading vessels; only the
-   upright set ships, 330 kB). Owner: into the lesson (D-034 b27ee07). RUNNING: lesson swaps GLB hearts in u01-room.js
-   (message sent); xr layout DONE 52636f3 (D 2.0, DC-054); art follow-up DONE 41a4e7e (cut ends, mounts, 342 kB). Bio E-003 DONE 4a2db3d (PASS-WITH-FIXES: cut ends E3-1, teacher sentence E3-2,
-   spot/scar visibility E3-3 = release gates; routed to art + lesson).
-2. Wave C reviews DONE: QA 2264030 (FAIL for release, 8 major, 10 minor; preview may stay), bio c870582 (B1-B4).
-   D-033 rulings, DC-044..049 queued (a9e6373). FIX ROUND RUNNING (one agent per directory):
-   lesson (src/scenes, src/ui, src/lesson, docs/lesson); xr (src/core, api-core, UI_RULES); art-fix (src/bio lens,
-   cutaway, room, model-material, new build pieces / S4 tools, scene-u01-bio, api-bio, ART_BIBLE); sim (src/sim,
-   scene-u01-sim, api-sim). DONE: render fac553c (2.31 MB, DC-050), sound b7ebcf9, sim 88fa8ea (lens
-   section, no zero-size), art-fix 613e4eb (lens patches, kit, S4 tools; R-lens 110 draws vs 102),
-   xr 1f38099 (39 programs, stand / gauges / legend, DC-051..053).
-If a session ends: snapshot, then re-launch the missing ones with the same file lists (briefs in T-007 step 6 below).
+RUNNING:
+1. xr: bio E3-3 gate (spots 0.3-0.4 deg vs >= 0.65; scar a sliver) -> turn the hearts (HEARTS.showLeftBorderDeg),
+   src/core/* only; captures of S3-12 mark 1 and state (d).
+2. bio: SCRIPT row naming the «Бодит цус» stand (docs/content/SCRIPT.md); then regenerate strings.js (main session).
+If a session ends: snapshot, re-launch the missing one with the same brief (T-007 step 6 notes).
 
 ## Next (ordered)
 
-1. Verify each hand-back alone in a worktree, commit per owner.
-2. Fix round from QA + bio (owners: lesson, art for kit bins / build pieces / Scene 4 wire+balloon at 40x / small-vessel
-   inset, render review of perf numbers). Timing: decide which cut pays the 16 s and the demo's 50 s.
-3. E-002 sheets to the owner (open the images); owner picks the heart; then integrate (lesson + art).
-4. Device checks DC-040..042 + new ones; teacher read of Update 01 text (D-025 item 6); then release offer.
+1. Commit 1 and 2 (regenerate strings.js after bio). Lesson wires the stand caption row if needed.
+2. QA recheck (qa-verifier): audit tweaks owed (fragment-lapse /удаан/ exception, build-piece motion exemption,
+   legend naming `UI_RoomLegend_*` vs rest-frame rule, short-route true-size expectation, driver press on the stand),
+   full audits, perf --prod, routes, captures; render re-measures R-lens draws (110 vs 102).
+3. Bio re-check of the E-003 fu-* captures (E3-1 cut ends) and E3-3 after the turn.
+4. Then GATE: owner headset run (DC-040..054), biology teacher reads Update 01 text (D-025 item 6), release offer.
 
 ## Uncommitted work expected
 
-- Why uncommitted (23:12): lesson fix round mid-edit (GLB hearts swap, fitHeartGroup, LAD target, mounts). Snapshot
-  refs/wip/20261205-230927 (+ untracked copies in .claude/state/wip/20261205-230927/).
-- Owner OK needed to delete the full Inter-*.woff2 (not shipped since the subset). MASTER_PROMPT.md, st1/st2.txt not ours.
+- The two running agents' files above. Not ours: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt.
+- Owner OK needed to delete the full Inter-*.woff2 (not shipped since the subset).
 
 ## Waiting on user
 
-- Headset run of the T-006 device checks. Biology teacher read of the Update 01 text before any release (D-025 item 6).
+- Headset run of the T-006 device checks; later DC-040..054 for Update 01.
+- Biology teacher read of the Update 01 text before any release (D-025 item 6).
 - Any push needs the owner OK; never main; release/* branch, owner merges. Peer session -02 does not commit (asked).
 
 ## Do not
 
 - Never commit on or push to main. No student-facing medical text or number without a FACTS row and bio review.
 - Never copy, trace, embed or commit the teacher's pptx pictures (.claude/state/teacher-ppt/). No CC BY-SA/NC/ND assets.
+- Never `pkill -f cdp-shot.js` (kills other agents' captures).
 
 ## Environment notes
 
 - Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (source tools/env.sh). Dev server: bash tools/dev.sh start|status
-  (LAN address changes: 172.20.10.2 / 192.168.1.24 / ...). Live reload off.
+  (LAN address changes; restart after webpack config changes). Live reload off.
 - Blender 5.3: /Applications/Blender.app/Contents/MacOS/Blender, headless only (-b --factory-startup -P script).
 - origin = https://github.com/SHgge/vrt1.git (public). No gh CLI; push works (osxkeychain). Pages deploy on main.
 - Verify a set alone: worktree of HEAD + the set + node_modules symlink, check.sh. Headset reports: .claude/state/device-reports/.
