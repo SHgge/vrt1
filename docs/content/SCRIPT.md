@@ -1692,9 +1692,12 @@ letter by letter; `audit:text-fits` is binding.
 Timing and routes (for the lesson-designer and the main session): one page more, about 4 s of reading (63 / 15) + 1.5 s
 for the press, about 6 s. Main route: 25:49 (commit f3f7071) + about 6 s = about 25:55, under the 26:00 of D-033 (2).
 Jury demo: 7:25 + 6 s would pass its 7:30; the demo's S0-09 (.cap.2, .fbr.2 only) may therefore keep the stand HIDDEN
-instead of showing this row - scientifically acceptable, because NOTE.note.35 «Бодит цусанд эс, ялтас үүнээс хавьгүй
-олон.» stands on the strip whenever the cutaway is the active exhibit (D-033 (1)), which is the honesty label the room
-needs; if the demo keeps the stand, it shows this row first and the designer trims the time elsewhere. Short route: no
+instead of showing this row - scientifically acceptable, because the room's honesty labels stand as D-033 (1) builds
+them: NOTE.note.30 «Загварт эс, ялтсыг {CN} дахин томруулж зурсан.» alone in every frame in which the model's cells are
+drawn and the lens is closed, and NOTE.note.35 «Бодит цусанд эс, ялтас үүнээс хавьгүй олон.» while the lens is open;
+the demo keeps S0-09.cap.2 / .fbr.2, which open the lens, so NOTE.note.35 is read at least once (F-185 (k)). (Corrected
+2026-12-06, bio E-003 re-check: the first wording said NOTE.note.35 stood whenever the cutaway was the active exhibit,
+which neither D-033 (1) nor the build does.) If the demo keeps the stand, it shows this row first and the designer trims the time elsewhere. Short route: no
 S0-09; a route that offers the stand without S0-09 shows this row first (condition 1).
 
 Rows: 522 live (521 + 1 new) + 22 retired; OVER 0. Science unchanged (F-185 (d) already rules the real-blood face; no
