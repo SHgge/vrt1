@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 21:30 +0800 | HEAD at update: 613e4eb (+ this commit) | Branch: dev
+Updated: 2026-12-05 21:36 +0800 | HEAD at update: 1f38099 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -23,7 +23,8 @@ RUNNING (disjoint files):
    lesson (src/scenes, src/ui, src/lesson, docs/lesson); xr (src/core, api-core, UI_RULES); art-fix (src/bio lens,
    cutaway, room, model-material, new build pieces / S4 tools, scene-u01-bio, api-bio, ART_BIBLE); sim (src/sim,
    scene-u01-sim, api-sim). DONE: render fac553c (2.31 MB, DC-050), sound b7ebcf9, sim 88fa8ea (lens
-   section, no zero-size), art-fix 613e4eb (lens patches, kit, S4 tools; R-lens 110 draws vs 102 to re-measure).
+   section, no zero-size), art-fix 613e4eb (lens patches, kit, S4 tools; R-lens 110 draws vs 102),
+   xr 1f38099 (39 programs, stand / gauges / legend, DC-051..053).
 If a session ends: snapshot, then re-launch the missing ones with the same file lists (briefs in T-007 step 6 below).
 
 ## Next (ordered)
@@ -36,8 +37,8 @@ If a session ends: snapshot, then re-launch the missing ones with the same file 
 
 ## Uncommitted work expected
 
-- Why uncommitted (21:30): lesson, xr and E-003 agents mid-edit. Snapshot refs/wip/20261205-213026
-  (+ untracked copies in .claude/state/wip/20261205-213026/). Restart dev server when quiet (new webpack config).
+- Why uncommitted (21:36): lesson-designer (fix round) and E-003 artist mid-edit. Snapshot refs/wip/20261205-213638
+  (+ untracked copies in .claude/state/wip/20261205-213638/). Restart dev server when quiet (new webpack config).
 - Owner OK needed to delete the full Inter-Medium.woff2 / Inter-Bold.woff2 (no longer shipped since the subset).
 
 ## Waiting on user
