@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-06 01:25 +0800 | HEAD at update: 6d9cbed (+ this commit) | Branch: dev
+Updated: 2026-12-06 01:43 +0800 | HEAD at update: 6d9cbed (+ this commit) | Branch: dev
 
 ## Now
 
@@ -29,7 +29,7 @@ If a session ends: snapshot, re-launch with the same brief (T-007 step 6 notes).
 
 ## Uncommitted work expected
 
-- Why uncommitted (01:25): QA recheck running (tools/, src/dev/).
+- Why uncommitted (01:43): QA recheck mid-edit in tools/ and src/dev/; snapshot refs/wip/20261206-014340. Progress ~93 %.
 - Owner OK needed to delete the full Inter-*.woff2 (not shipped since the subset).
 
 ## Waiting on user
