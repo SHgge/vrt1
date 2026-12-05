@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 23:09 +0800 | HEAD at update: 52636f3 (+ this commit) | Branch: dev
+Updated: 2026-12-05 23:12 +0800 | HEAD at update: 41a4e7e (+ this commit) | Branch: dev
 
 ## Now
 
@@ -15,8 +15,7 @@ cutaway, pad, controls) and ..--173-S4-04-p5.png (balloon on the 40x cutaway). P
 RUNNING (disjoint files):
 1. Heart: E-003 DONE 7720c32 (continuous fat, silhouette, buried GCV, upright pose with fading vessels; only the
    upright set ships, 330 kB). Owner: into the lesson (D-034 b27ee07). RUNNING: lesson swaps GLB hearts in u01-room.js
-   (message sent); xr layout DONE 52636f3 (D 2.0, DC-054); art mounts + vessel-fade fix (room.js, heart files,
-   ART_BIBLE). Bio E-003 DONE 4a2db3d (PASS-WITH-FIXES: cut ends E3-1, teacher sentence E3-2,
+   (message sent); xr layout DONE 52636f3 (D 2.0, DC-054); art follow-up DONE 41a4e7e (cut ends, mounts, 342 kB). Bio E-003 DONE 4a2db3d (PASS-WITH-FIXES: cut ends E3-1, teacher sentence E3-2,
    spot/scar visibility E3-3 = release gates; routed to art + lesson).
 2. Wave C reviews DONE: QA 2264030 (FAIL for release, 8 major, 10 minor; preview may stay), bio c870582 (B1-B4).
    D-033 rulings, DC-044..049 queued (a9e6373). FIX ROUND RUNNING (one agent per directory):
@@ -37,7 +36,7 @@ If a session ends: snapshot, then re-launch the missing ones with the same file 
 
 ## Uncommitted work expected
 
-- Why uncommitted (23:09): lesson fix round and art E-003 follow-ups mid-edit. Snapshot
+- Why uncommitted (23:12): lesson fix round mid-edit (GLB hearts swap, fitHeartGroup, LAD target, mounts). Snapshot
   refs/wip/20261205-230927 (+ untracked copies in .claude/state/wip/20261205-230927/).
 - Owner OK needed to delete the full Inter-*.woff2 (not shipped since the subset). MASTER_PROMPT.md, st1/st2.txt not ours.
 
