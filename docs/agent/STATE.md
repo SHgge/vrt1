@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 20:07 +0800 | HEAD at update: acab524 (+ this commit) | Branch: dev
+Updated: 2026-12-05 20:08 +0800 | HEAD at update: 705fe9d (+ this commit) | Branch: dev
 
 ## Now
 
@@ -18,7 +18,7 @@ RUNNING (disjoint files):
    docs/research/experiments/E-002*, docs/research/evidence/E-002/.
 2. qa-verifier Wave C: tools/*, src/dev/* (not the heart dev scenes), docs/reviews/qa-2026-12-05-T-007-u01.md.
 3. bio visual review DONE c870582 (PASS-WITH-FIXES, preview only; blockers B1-B4, majors M-1..M-3; strings regen 505).
-4. xr-interaction-engineer: six-mark age dial labels overlap ("3545"): src/core/time-dials.js, src/core/dial.js.
+4. xr age-dial fix DONE 705fe9d (D-031 six marks, DC-043 queued).
 If a session ends: snapshot, then re-launch the missing ones with the same file lists (briefs in T-007 step 6 below).
 
 ## Next (ordered)
@@ -31,8 +31,8 @@ If a session ends: snapshot, then re-launch the missing ones with the same file 
 
 ## Uncommitted work expected
 
-- Why uncommitted (20:07): QA, xr dial fix and E-002 agents mid-edit. Snapshot refs/wip/20261205-200749
-  (+ untracked copies in .claude/state/wip/20261205-200749/). Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt.
+- Why uncommitted (20:08): QA and E-002 agents mid-edit. Snapshot refs/wip/20261205-200851
+  (+ untracked copies in .claude/state/wip/20261205-200851/). Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt.
 - Owner OK needed to delete the full Inter-Medium.woff2 / Inter-Bold.woff2 (no longer shipped since the subset).
 
 ## Waiting on user
