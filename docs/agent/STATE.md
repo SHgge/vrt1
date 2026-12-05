@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 15:50 +0800 | HEAD at update: 26a9c87 (+ this commit) | Branch: dev
+Updated: 2026-12-05 16:05 +0800 | HEAD at update: f519d4e (+ this commit) | Branch: dev
 
 ## Now
 
@@ -15,14 +15,18 @@ Decisions taken under D-008: D-019 logo (owner asked), D-020 room/seat/eddy-in-l
 barrel lens, JS levers), D-022 heart licence (procedural first, CC BY only), D-023 grandfather 65 + one plaque 70-80 %
 + cutaway 40x / N=20, D-024 lesson defaults (part U steps, cuts, S5-05 one press per piece, cutaway = Scene 4 model).
 Device checks queued: DC-040..042 (Update 01 groups; need the Wave B build).
-Wave A round 2 DONE (bio 26a9c87, D-025; art e8990bf). GATE U1 summary given 15:5x. Round 3 RUNNING (15:4x):
-  lesson-designer bio fixes in docs/lesson/* + CONCEPT*; artist bio art rulings in docs/art/*.
-  If a session ends: git diff those files; re-launch with the bio round 2 review as the brief.
-NEXT: commit round 3; then Wave B (build; src/lesson/strings.js regenerate with the S0-04.pan.1 three-line panel).
+Wave A DONE (round 2 bio 26a9c87 D-025, art e8990bf; round 3 art c41045b, lesson 8fdafcb). GATE U1 given 15:5x.
+D-026: barrel lens; Wave B started. Wave B1 RUNNING (launched 16:0x), seven agents, disjoint files (T-007 step 5):
+  artist src/bio/* + src/dev/scene-u01-bio.js; sim src/sim/* + scene-u01-sim.js; xr src/core/* + scene-u01-core.js;
+  sound src/audio/* + scene-audio.js / scene-u01-audio.js; render src/render/*, webpack, package.json, PERF_BUDGET;
+  lesson src/lesson/*, src/ui/*, src/scenes/*, docs/lesson/* (strings regen, Dorj -> Bat live scenes, skeleton);
+  bio round 4 docs/content/* + docs/reviews/bio-2026-12-05-U01-round4.md. API notes: docs/agent/tasks/T-007-api-*.md.
+  If a session ends: snapshot (git stash create + update-ref refs/wip/<ts>), then re-launch from T-007 step 5.
+NEXT: verify each set alone (worktree) and commit per owner; then B2 integration by the lesson-designer.
 
 ## Uncommitted work expected
 
-- Round 2 agents' files (above) while they run.
+- Wave B1 agents' files (above) while they run; commit per owner after verifying the set alone.
 - Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
 - Snapshots: refs/wip/20261205-031044, 20261205-022149, 20261205-001942, 20261204-172800 and older.
 
