@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 20:55 +0800 | HEAD at update: 7d7f683 (+ this commit) | Branch: dev
+Updated: 2026-12-05 20:58 +0800 | HEAD at update: a9e6373 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -17,9 +17,12 @@ RUNNING (disjoint files):
    E-001 GLB to go (D-032 7d7f683). RUNNING: bio E-002 review -> docs/reviews/bio-2026-12-05-E002-heart.md; artist E-003
    (tools/blender/*, src/assets/models/heart-*, src/bio/heart-model.js + heart-glb.js, src/dev/scene-u01-heart-{ab,e002}.js,
    experiments/E-003*, evidence/E-003/, ASSETS.md). Then show the owner E-003 sheets (open the images).
-2. qa-verifier Wave C: tools/*, src/dev/* (not the heart dev scenes), docs/reviews/qa-2026-12-05-T-007-u01.md.
-3. bio visual review DONE c870582 (PASS-WITH-FIXES, preview only; blockers B1-B4, majors M-1..M-3; strings regen 505).
-4. xr age-dial fix DONE 705fe9d (D-031 six marks, DC-043 queued).
+2. Wave C reviews DONE: QA 2264030 (FAIL for release, 8 major, 10 minor; preview may stay), bio c870582 (B1-B4).
+   D-033 rulings, DC-044..049 queued (a9e6373). FIX ROUND RUNNING (one agent per directory):
+   lesson (src/scenes, src/ui, src/lesson, docs/lesson); xr (src/core, api-core, UI_RULES); art-fix (src/bio lens,
+   cutaway, room, model-material, new build pieces / S4 tools, scene-u01-bio, api-bio, ART_BIBLE); sim (src/sim,
+   scene-u01-sim, api-sim); sound (src/audio, audio dev scenes, SOUND_LIST, api-audio); render (PERF_BUDGET,
+   src/render, webpack, package.json, render review addendum).
 If a session ends: snapshot, then re-launch the missing ones with the same file lists (briefs in T-007 step 6 below).
 
 ## Next (ordered)
