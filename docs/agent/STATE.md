@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-06 00:12 +0800 | HEAD at update: 817a622 (+ this commit) | Branch: dev
+Updated: 2026-12-06 00:44 +0800 | HEAD at update: 7165dfe (+ this commit) | Branch: dev
 
 ## Now
 
@@ -13,25 +13,22 @@ sim 88fa8ea, art 613e4eb, xr 1f38099 + 52636f3, lesson f3f7071), heart E-003 in 
 41a4e7e; bio E-003 4a2db3d). Main tree check GREEN at f3f7071. Timing (driver): main w/o EXTRA 25:49, demo 7:25.
 Dev server restarted 00:03 with the new webpack config. Progress estimate ~88 %.
 
+DONE since: S0-09.cap.3 row 817a622 + wiring 632a81f (main 25:56, demo 7:25, stand hidden on demo); hearts turned
+30 deg 7165dfe (spots >= 0.68 deg incl. outline, scar a patch; DC-055). Progress estimate ~92 %.
 RUNNING:
-1. xr: bio E3-3 gate (spots 0.3-0.4 deg vs >= 0.65; scar a sliver) -> turn the hearts (HEARTS.showLeftBorderDeg),
-   src/core/* only; captures of S3-12 mark 1 and state (d).
-2. bio row S0-09.cap.3 DONE 817a622 (strings regenerated). lesson-designer wires it (src/scenes, src/ui; demo hides
-   the stand at S0-09 to stay <= 7:30).
-If a session ends: snapshot, re-launch the missing one with the same brief (T-007 step 6 notes).
+1. qa-verifier RECHECK (tools/*, src/dev/*, docs/reviews/qa-2026-12-06-T-007-recheck.md): owed audit tweaks, all
+   majors/minors re-verified, full audits / routes / perf --prod / E.1, captures.
+2. bio re-check of E-003 gates (docs/reviews/bio-2026-12-05-E003-heart.md "Re-check"; SCRIPT 36 sentence).
+If a session ends: snapshot, re-launch with the same brief (T-007 step 6 notes).
 
 ## Next (ordered)
 
-1. Commit 1 and 2 (regenerate strings.js after bio). Lesson wires the stand caption row if needed.
-2. QA recheck (qa-verifier): audit tweaks owed (fragment-lapse /удаан/ exception, build-piece motion exemption,
-   legend naming `UI_RoomLegend_*` vs rest-frame rule, short-route true-size expectation, driver press on the stand),
-   full audits, perf --prod, routes, captures; render re-measures R-lens draws (110 vs 102).
-3. Bio re-check of the E-003 fu-* captures (E3-1 cut ends) and E3-3 after the turn.
+1. Commit QA recheck + bio re-check; fix anything they find (owners per directory).
 4. Then GATE: owner headset run (DC-040..054), biology teacher reads Update 01 text (D-025 item 6), release offer.
 
 ## Uncommitted work expected
 
-- Why uncommitted (00:12): xr heart turn and lesson stand-caption wiring mid-edit; snapshot refs/wip/20261206-001244. Not ours: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt.
+- Why uncommitted (00:44): QA recheck and bio re-check running.
 - Owner OK needed to delete the full Inter-*.woff2 (not shipped since the subset).
 
 ## Waiting on user
