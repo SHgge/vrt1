@@ -19,7 +19,12 @@
  *   age=<years>     age on the U01 schedule (overrides the state's age)
  *   t=<seconds>     shown model time after the layout (default 20)
  *   lens=<station>  upstream cap throat after downstream clot: open the lens
+ *                   (cap = the section view, with a DEV stand-in of the
+ *                   art's section patch drawn to LENS_SECTION)
  *   lt=<seconds>    lens time after opening (default 6)
+ *   lensx=<m>       model x of the lens spot (default the station's)
+ *   lensonly=1      the lens fills the view (closer camera; for captures)
+ *   agerun=1        an age run plays (model.setAgeRun: strip time-lapse)
  *   frag=<seconds>  start the fragment (state fragment) and run it
  *   lapse=0|1       fragment lapse off / on (default auto)
  *   true=1          «Бодит цус»: cells hidden
@@ -36,6 +41,7 @@ import * as THREE from 'three';
 import {
 	DEFAULT_SEED,
 	LENS,
+	LENS_SECTION,
 	MODEL_FRAME,
 	MODEL_LUMEN_R,
 	MODEL_STATES,
@@ -184,13 +190,52 @@ function createStandIn() {
 	};
 }
 
+/** Points of the part of a circle of radius R between heights y0 < y1. */
+function circleBand(R, y0, y1, n = 24) {
+	const pts = [];
+	const a0 = Math.asin(Math.max(-1, Math.min(1, y0 / R)));
+	const a1 = Math.asin(Math.max(-1, Math.min(1, y1 / R)));
+	for (let i = 0; i <= n; i++) {
+		const a = a0 + ((a1 - a0) * i) / n;
+		pts.push(new THREE.Vector2(R * Math.cos(a), R * Math.sin(a)));
+	}
+	for (let i = 0; i <= n; i++) {
+		const a = a1 + ((a0 - a1) * i) / n;
+		pts.push(new THREE.Vector2(-R * Math.cos(a), R * Math.sin(a)));
+	}
+	return new THREE.Shape(pts);
+}
+
+/** DEV stand-in of the art's cap-station section patch (LENS_SECTION):
+ *  the cut face at zFace (cap band over the core edge) and the floor (the
+ *  cap's lumen surface) back to the barrel's back. */
+function createDevSection() {
+	const S = LENS_SECTION;
+	const R = S.openingR;
+	const g = new THREE.Group();
+	g.name = 'DevU01_LensSection';
+	const capMat = new THREE.MeshBasicMaterial({ color: 0xe8e0d2, fog: false });
+	const coreMat = new THREE.MeshBasicMaterial({ color: 0xe2c77e, fog: false });
+	const cap = new THREE.Mesh(new THREE.ShapeGeometry(circleBand(R, S.yCapBase, S.ySurface)), capMat);
+	const core = new THREE.Mesh(new THREE.ShapeGeometry(circleBand(R, -R + 1e-4, S.yCapBase)), coreMat);
+	cap.position.z = S.zFace;
+	core.position.z = S.zFace;
+	const w = 2 * Math.sqrt(R * R - S.ySurface * S.ySurface);
+	const zBack = -LENS.depth;
+	const floor = new THREE.Mesh(new THREE.PlaneGeometry(w, S.zFace - zBack), new THREE.MeshBasicMaterial({ color: 0xd8cfbf, fog: false }));
+	floor.rotation.x = -Math.PI / 2;
+	floor.position.set(0, S.ySurface, (S.zFace + zBack) / 2);
+	g.add(cap, core, floor);
+	return g;
+}
+
 /** DEV barrel of the lens: back disc (the wall patch), tube, rim. */
 function createDevBarrel() {
 	const g = new THREE.Group();
 	g.name = 'DevU01_Barrel';
 	const R = LENS.openingR;
 	const back = new THREE.Mesh(new THREE.CircleGeometry(R, 48), new THREE.MeshBasicMaterial({ color: 0xd9cfc2, fog: false }));
-	back.position.z = -LENS.depth - 0.002;
+	back.position.z = LENS.wallZ - 0.0005;
 	const tube = new THREE.Mesh(
 		new THREE.CylinderGeometry(R, R, LENS.depth, 48, 1, true),
 		new THREE.MeshBasicMaterial({ color: 0x5a110e, side: THREE.BackSide, fog: false }),
@@ -199,6 +244,7 @@ function createDevBarrel() {
 	tube.position.z = -LENS.depth / 2;
 	const rim = new THREE.Mesh(new THREE.RingGeometry(R, R + 0.012, 48), new THREE.MeshBasicMaterial({ color: 0x9aa0a6, fog: false }));
 	g.add(back, tube, rim);
+	g.userData.back = back;
 	return g;
 }
 
@@ -235,7 +281,9 @@ export async function startDevScene(globals, frameHooks, options) {
 	const lens = createLensFlow({ cutaway: model, seed, k });
 	const lensNode = new THREE.Group();
 	lensNode.name = 'DevU01_LensNode';
-	lensNode.add(createDevBarrel(), lens.group);
+	const devSection = createDevSection();
+	const devBarrel = createDevBarrel();
+	lensNode.add(devBarrel, devSection, lens.group);
 	root.add(lensNode);
 
 	const heart = createCardiacDriver({ ownClock: true });
@@ -255,6 +303,7 @@ export async function startDevScene(globals, frameHooks, options) {
 	const t = q.t !== undefined ? Number(q.t) : 20;
 	model.seek(stateName, { t, age: q.age !== undefined ? Number(q.age) : undefined });
 	if (q.true === '1') model.setTrueBlood(true);
+	if (q.agerun === '1') model.setAgeRun(true);
 	if (q.frag !== undefined) {
 		if (stateName !== 'fragment') {
 			stateName = 'fragment';
@@ -283,8 +332,12 @@ export async function startDevScene(globals, frameHooks, options) {
 		);
 		lensNode.lookAt(eye);
 		lensNode.visible = true;
-		lens.open(name);
+		lens.open(name, { x: q.lensx !== undefined ? Number(q.lensx) : undefined });
 		lens.seek(q.lt !== undefined ? Number(q.lt) : 6);
+		devSection.visible = lens.state.section;
+		// The en face wall patch stand-in; in section the lumen's back is
+		// the barrel's Blood Haze (the art's housing).
+		devBarrel.userData.back.visible = !lens.state.section;
 	}
 	placeLens();
 	let heartIdx = Math.max(0, HEART_ORDER.indexOf(q.heart));
@@ -298,6 +351,15 @@ export async function startDevScene(globals, frameHooks, options) {
 	if (dev && dev.quaternion && typeof dev.quaternion.set === 'function') {
 		const qq = new THREE.Quaternion().setFromEuler(new THREE.Euler(2 * DEG, 0, 0, 'YXZ'));
 		dev.quaternion.set(qq.x, qq.y, qq.z, qq.w);
+	}
+	if (q.lensonly === '1' && stationIdx >= 0) {
+		// Capture aid: the camera on the lens axis, 0.55 m from the rim
+		// (the lens is drawn as from E, only larger in the frame).
+		const p = lensNode.position.clone();
+		const dir = eye.clone().sub(p).normalize();
+		camera.position.copy(p).addScaledVector(dir, 0.55);
+		camera.lookAt(p);
+		camera.updateMatrixWorld(true);
 	}
 
 	const panel = createPanel();
@@ -320,8 +382,9 @@ export async function startDevScene(globals, frameHooks, options) {
 			`model 40x  N ${L.CN} (cells drawn ${L.drawnRedMm.toFixed(1)} mm)  narrowing ${(sp.narrowing * 100).toFixed(0)} %`,
 			`centre ${sp.healthyCentreMmS.toFixed(1)} mm/s, throat x${sp.throatRatio.toFixed(1)} = ${sp.throatCentreDegS.toFixed(1)} deg/s`,
 			ls.open
-				? `lens ${ls.station}: ${lens.labels.magnificationLabel}x  K ${lens.labels.Klabel}  1/${lens.labels.Nlabel}  ratio ${ls.ratio.toFixed(2)}${ls.eddy ? '  turns back' : ''}`
+				? `lens ${ls.station} (${ls.section ? 'section' : 'en face'}): ${lens.labels.magnificationLabel}x  K ${lens.labels.Klabel}  1/${lens.labels.Nlabel}  ratio ${ls.ratio.toFixed(2)}${ls.eddy ? '  turns back' : ''}`
 				: 'lens closed',
+			`strip time: ${L.timeMode}${L.timeMode === 'ageLapse' ? ` (${L.ageLapse.monthsPerSecond.toFixed(0)} months / s)` : L.timeMode === 'slow' ? ` (${L.Klabel}x slower)` : ''}`,
 			`fragment ${model.fragment.state.phase}  x ${model.fragment.state.s.toFixed(3)}  white in view ${st.whiteInView ? 1 : 0}`,
 			`heart (${hs.heartState}${hs.stairs ? '+stairs' : ''}) ${hs.rate.toFixed(0)}/min beat ${hs.beatIndex} squeeze ${hs.ventricular.toFixed(2)} LAD ${heart.hearts.patient.uniforms.uContract.value.x.toFixed(2)}`,
 			selftest ? `selftest ${selftest.results.filter((r) => r.pass).length}/${selftest.results.length}${selftest.failed.length ? ' FAIL ' + selftest.failed.join(',') : ''}` : 'selftest n/a',
@@ -444,6 +507,8 @@ export async function startDevScene(globals, frameHooks, options) {
 				q: r3(model.state.q),
 				K: model.labels.K,
 				labelKey: model.labels.key,
+				timeMode: model.labels.timeMode,
+				drawn: model.groups.map((g) => g.drawn),
 				N: r3(model.labels.N),
 				CN: model.labels.CN,
 				drawnRedMm: r3(model.labels.drawnRedMm),
@@ -462,6 +527,7 @@ export async function startDevScene(globals, frameHooks, options) {
 						N: lens.labels.Nlabel,
 						ratio: r3(lens.state.ratio),
 						eddy: lens.state.eddy,
+						content: lens.describe({}),
 						sound: lens.getSound({}),
 						counts: Object.fromEntries(lens.meshes.map((m) => [m.name, m.geometry.instanceCount])),
 					}

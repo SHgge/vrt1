@@ -45,6 +45,7 @@ import {
 	LUMEN_D,
 	LUMEN_R,
 	MAGNIFICATION,
+	MODEL_END_FADE_FLOOR,
 	NEAR_FADE_END,
 	NEAR_FADE_START,
 	PLATELET_SIZE_SPREAD,
@@ -510,14 +511,19 @@ export const FLOW_VERTEX_MAIN = /* glsl */ `
 			float chiA = tA - m * PA;
 			id = flowCellIdentity( uint( int( flowLane.w ) ), uint( int( -m ) ), uint( flowLumen.w ) );
 			float chiB;
-			if ( chiA < flowModel2.y ) chiB = flowTabAt( 1, flowTabInv( 0, chiA ) );
+			float uA = chiA < flowModel2.y ? flowTabInv( 0, chiA ) : -1.0;
+			if ( uA >= 0.0 ) chiB = flowTabAt( 1, uA );
 			else chiB = flowModel2.z + ( chiA - flowModel2.y ) * flowModel2.z / max( flowModel2.y, 1e-6 );
 			float chi = chiB + v * ( flowG - flowModel.y );
 			chi -= floor( chi / PB ) * PB;
+			// While the flow has not moved since the anchor, every cell keeps
+			// its x exactly, also where a live change left no room (those are
+			// counted out by cutaway.js: no zero-scale instance in count).
+			bool keep = uA >= 0.0 && flowG == flowModel.y;
 			float s;
 			float RL;
-			if ( chi < flowModel2.z ) {
-				float u = flowTabInv( 1, chi );
+			if ( keep || chi < flowModel2.z ) {
+				float u = keep ? uA : flowTabInv( 1, chi );
 				s = flowModel.z + u * flowModel.w;
 				RL = R0 * flowTabAt( 2, u );
 			} else {
@@ -546,7 +552,8 @@ export const FLOW_VERTEX_MAIN = /* glsl */ `
 			phi = rh / ( R0 * R0 ) * flowG;
 			flatTest = 1e3;
 			gw = rt;
-			flowShrink *= flowSmooth( ( s - flowModel.z ) / flowModel2.w ) * flowSmooth( ( flowModel4.y - s ) / flowModel2.w );
+			// End fade, never to zero (QA m-2: no zero-scale instance in count).
+			flowShrink *= max( ${MODEL_END_FADE_FLOOR.toFixed(3)}, flowSmooth( ( s - flowModel.z ) / flowModel2.w ) * flowSmooth( ( flowModel4.y - s ) / flowModel2.w ) );
 		} else {
 			// The magnifier lens (T-007; ART_BIBLE K.4): near-wall blood in
 			// a barrel, the wall (back patch) at z = -depth, flow along +x;
@@ -567,12 +574,23 @@ export const FLOW_VERTEX_MAIN = /* glsl */ `
 				x = t - m * L - 0.5 * L;
 				id = flowCellIdentity( uint( int( flowLane.w ) ), uint( int( -m ) ), uint( flowLumen.w ) );
 			}
-			// Inside the barrel: centre distance from its axis + drawn radius
-			// at most the opening radius.
-			flowShrink = clamp( ( flowModel.y - length( vec2( x, yl ) ) ) / rc, 0.0, 1.0 );
-			flowPos = vec3( x, yl, d - flowModel.z );
-			bw = vec3( 0.0, 1.0, 0.0 );
-			bn = vec3( 0.0, 0.0, 1.0 );
+			if ( flowModel3.y > 0.5 ) {
+				// Section view (the cap station; bio B3, F-185 (i)): the cap's
+				// lumen surface is a floor at y = flowModel3.z, d = height
+				// above it, the lane's y = depth z (behind the section plane).
+				float ys = flowModel3.z + d;
+				flowShrink = clamp( ( flowModel.y - length( vec2( x, ys ) ) ) / rc, 0.0, 1.0 );
+				flowPos = vec3( x, ys, yl );
+				bw = vec3( 0.0, 0.0, -1.0 );
+				bn = vec3( 0.0, 1.0, 0.0 );
+			} else {
+				// Inside the barrel: centre distance from its axis + drawn
+				// radius at most the opening radius.
+				flowShrink = clamp( ( flowModel.y - length( vec2( x, yl ) ) ) / rc, 0.0, 1.0 );
+				flowPos = vec3( x, yl, d - flowModel.z );
+				bw = vec3( 0.0, 1.0, 0.0 );
+				bn = vec3( 0.0, 0.0, 1.0 );
+			}
 			bf = vec3( 1.0, 0.0, 0.0 );
 			phi = 0.5 * flowG;
 			flatTest = d * flowModel.w;

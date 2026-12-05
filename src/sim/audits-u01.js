@@ -14,7 +14,9 @@
 import {
 	AGE_SCHEDULE_U01,
 	CARDIAC,
+	FLAT_LANE_Y,
 	LENS,
+	MAGNIFICATION,
 	MODEL_ELEVATION_DEG,
 	MODEL_ENLARGEMENT,
 	MODEL_FRAME,
@@ -25,16 +27,24 @@ import {
 	MODEL_VIEW_DISTANCE,
 	RED_DIAMETER_UM,
 } from './params.js';
-import { LENS_K, LENS_MAGNIFICATION, createLensFlow, lensCellAt } from './lens.js';
-import { ageLabelsU01, plaqueAtU01 } from './age-u01.js';
-import { createCardiacDriver, dubOf } from './cardiac.js';
 import {
+	LENS_CONTENT,
+	LENS_K,
+	LENS_MAGNIFICATION,
+	LENS_SECTION,
+	createLensFlow,
+	lensCellAt,
+} from './lens.js';
+import {
+	MODEL_STATES,
 	createCutawayFlow,
 	createModelCellRecord,
 	modelCellAt,
 	modelSpeeds,
 	xOfXi,
 } from './cutaway.js';
+import { ageLabelsU01, plaqueAtU01 } from './age-u01.js';
+import { createCardiacDriver, dubOf } from './cardiac.js';
 import { twoFigures } from './lanes.js';
 
 const DEG = Math.PI / 180;
@@ -68,7 +78,7 @@ function sampleModel(model, kind, list) {
 		if (g.kind !== kind) continue;
 		for (let i = 0; i < g.count; i++) {
 			modelCellAt(model, g, i, rec);
-			if (rec.scale > 0.5) list.push({ i, g, pos: rec.pos.slice(), s: rec.s, RL: rec.RL, r: rec.r, fi: rec.fi, rc: rec.rc, scale: rec.scale, v: rec.v });
+			if (rec.scale > 0.5) list.push({ i, lane: g.laneIndex[i], g, pos: rec.pos.slice(), s: rec.s, RL: rec.RL, r: rec.r, fi: rec.fi, rc: rec.rc, scale: rec.scale, v: rec.v });
 		}
 	}
 	return list;
@@ -233,9 +243,10 @@ export function selftestU01(o = {}) {
 	model.setStent(1);
 	const p1 = sampleModel(model, 'red', []);
 	let moved = 0;
-	const byLane = new Map(p1.map((c) => [c.i, c]));
+	// By lane id: the arrays may be reordered (syncDrawn).
+	const byLane = new Map(p1.map((c) => [c.lane, c]));
 	for (const c of p0) {
-		const d = byLane.get(c.i);
+		const d = byLane.get(c.lane);
 		if (d && Math.abs(d.pos[0] - c.pos[0]) > 1e-6) moved++;
 	}
 	model.setWire(null);
@@ -315,7 +326,11 @@ export function selftestU01(o = {}) {
 			// wall (a cell nearer than its radius lies flat, S1 E.2).
 			const flat = lrec.d * (20000 / LENS_MAGNIFICATION) < 0.085;
 			const backGap = flat ? 0.03 * (LENS_MAGNIFICATION / 20000) * 0.99 : lrec.rc * 0.99;
-			if (Math.hypot(lrec.pos[0], lrec.pos[1]) + lrec.rc * lrec.scale > LENS.openingR + 1e-4 || lrec.pos[2] > -lrec.rc * lrec.scale + 1e-4 || lrec.pos[2] < -LENS.depth + backGap - 1e-4) lensInside = false;
+			// The en face wall is the art's patch (LENS.wallZ), the front the
+			// content's (LENS.frontZ); the section's slab is checked in L-07.
+			const wall = lrec.section ? -LENS.depth : LENS.wallZ;
+			const front = lrec.section ? 0 : LENS.frontZ;
+			if (Math.hypot(lrec.pos[0], lrec.pos[1]) + lrec.rc * lrec.scale > LENS.openingR + 1e-4 || lrec.pos[2] > front - lrec.rc * lrec.scale + 1e-4 || lrec.pos[2] < wall + backGap - 1e-4) lensInside = false;
 			const G0 = lens.uniforms.flowG.value;
 			const E0 = lens.uniforms.flowModel2.value.y;
 			lens.update(1 / 30);
@@ -343,6 +358,155 @@ export function selftestU01(o = {}) {
 	add('L-03', lensComfort, 'see stations', `lens cells at most ${LENS.maxDegS * LENS.speedRatioMax} deg/s at ${LENS.distance} m`);
 	add('L-04', eddyOnlyAfter && numbers.lens.stations.after.eddy && backOutsideAfter && numbers.lens.stations.after.backCells > 0, numbers.lens.stations.after.backCells, 'turning back only just after the throat, only in the lens (D-020 (2), F-186)');
 	add('L-05', Object.values(numbers.lens.stations).every((s) => s.sound.swirl === 0 && s.sound.speed <= 2), 'swirl 0', 'lens sound: speed <= 2, swirl 0 (F-165 FN-U-S1)');
+
+	/* ---------- no zero-scale instance inside count (QA m-2) ---------- */
+	// Every named state at three times; red cells and platelets (their
+	// counts are fixed), the white lane while its count is 1.
+	const zrec = createModelCellRecord();
+	const zeroBy = {};
+	let zeroTotal = 0;
+	let zeroOf = 0;
+	const countZero = (label) => {
+		let z = 0;
+		let n = 0;
+		for (const g of model.groups) {
+			// The mesh's count: g.drawn (all but cells left without room
+			// while the flow stands after a live change).
+			const cnt = g.drawn === undefined ? g.count : g.drawn;
+			for (let i = 0; i < cnt; i++) {
+				const sc = modelCellAt(model, g, i, zrec).scale;
+				if (g.kind === 'white' && !(sc > 0)) continue; // count 0 then
+				n++;
+				if (sc <= 1e-3) z++;
+			}
+		}
+		zeroBy[label] = (zeroBy[label] || 0) + z;
+		zeroTotal += z;
+		zeroOf += n;
+	};
+	for (const name of Object.keys(MODEL_STATES)) {
+		if (MODEL_STATES[name].hidden) continue;
+		for (const t of [0, 5.7, 23]) {
+			model.seek(name, { t });
+			countZero(name);
+		}
+	}
+	// The live Scene 4 path (block -> wire -> balloon in place): cells keep
+	// their places where they have room; the balloon's segment is emptied.
+	model.seek('blocked', { t: 9 });
+	model.setWire(xOfXi(MODEL_FRAME.plaqueMm + 1));
+	countZero('live-wire');
+	model.setBalloon(1);
+	countZero('live-balloon');
+	const liveBalloonDrawn = model.groups[0].drawn;
+	model.setBalloon(0);
+	model.setStent(1);
+	countZero('live-stent');
+	model.setWire(null);
+	numbers.zeroScale = { zero: zeroTotal, of: zeroOf, byState: zeroBy, liveBalloonRedDrawn: liveBalloonDrawn, roomlessEntries: {} };
+	for (const name of ['blocked', 'wire', 'balloon', 'stent', 'redClot', 'today']) {
+		model.seek(name, { t: 0 });
+		numbers.zeroScale.roomlessEntries[name] = model.geometry.roomless;
+	}
+	add('Z-01', zeroTotal === 0, `${zeroTotal} of ${zeroOf}`, 'model: no instance inside count at scale 0 in any state (balloon included) or on the live Scene 4 path (QA m-2, render C3)');
+
+	/* ---------- lens: zero scale, content, the cap in section ---------- */
+	model.seek('today', { t: 0 });
+	let lensZero = 0;
+	let lensOf = 0;
+	const zl = { pos: [0, 0, 0] };
+	for (const name of Object.keys(LENS_CONTENT)) {
+		model.seek(name === 'clot' ? 'redClot' : 'today', { t: 0 });
+		lens.open(name);
+		for (const t of [0, 1.3, 4.1, 17]) {
+			lens.seek(t);
+			for (const g of lens.groups) {
+				for (let i = 0; i < g.count; i++) {
+					lensOf++;
+					if (lensCellAt(lens, g, i, zl).scale <= 1e-3) lensZero++;
+				}
+			}
+		}
+	}
+	lens.close();
+	add('Z-02', lensZero === 0, `${lensZero} of ${lensOf}`, 'lens: no instance inside count at scale 0 at any station (QA m-2)');
+
+	const EQ = MAGNIFICATION / LENS_MAGNIFICATION;
+	const S = LENS_SECTION;
+	const flatHalfRed = 0.5 * 2.6e-6 * LENS_MAGNIFICATION * (RED_DIAMETER_UM.max / RED_DIAMETER_UM.mode);
+	const sec = { front: 0, below: 0, cutRow: 0, rowVisible: [], floorGapMm: null, rowGapMm: null, checked: 0, states: [] };
+	for (const st of ['today', 'age45', 'age15', 'healed']) {
+		model.seek(st, { t: 0 });
+		lens.open('cap');
+		if (!lens.state.section || lens.state.eddy) sec.front++;
+		const g = lens.groups[0];
+		const gp = lens.groups[1];
+		for (const t of [0, 2.2, 9.5, 31]) {
+			lens.seek(t);
+			const rows = [];
+			for (const gg of [g, gp]) {
+				for (let i = 0; i < gg.count; i++) {
+					lensCellAt(lens, gg, i, zl);
+					sec.checked++;
+					const flat = zl.d * EQ < FLAT_LANE_Y[gg.kind];
+					const ext = zl.rc * zl.scale;
+					const below = gg.kind === 'red' && flat ? flatHalfRed * zl.scale : ext;
+					// Never in front of the section plane (anywhere in the window):
+					// the whole extent inside the slab behind it.
+					if (zl.pos[2] + ext > S.cellsZ[1] + 1e-6 || zl.pos[2] - ext < S.cellsZ[0] - 1e-6 || S.cellsZ[1] > S.zFace) sec.front++;
+					// Never below the cap's lumen surface (never in front of tissue).
+					if (zl.pos[1] - below < S.ySurface - 1e-6) sec.below++;
+					const isRow = gg.kind === 'red' && Math.abs(zl.d - S.rowD) < 1e-6;
+					if (isRow) {
+						if (zl.scale > 0.5) rows.push(zl.pos[0]);
+					} else if (zl.pos[1] - below < S.rowTopY - 1e-6) sec.cutRow++;
+				}
+			}
+			rows.sort((a, b) => a - b);
+			let gap = 0;
+			for (let i = 1; i < rows.length; i++) {
+				gap = Math.max(gap, rows[i] - rows[i - 1] - LENS.redDrawnM * (RED_DIAMETER_UM.mode / RED_DIAMETER_UM.mode));
+				// Never cutting each other: one largest cell apart at least.
+				if (rows[i] - rows[i - 1] < S.rowPitchMin - 1e-6) sec.cutRow++;
+			}
+			sec.rowGapMm = Math.max(sec.rowGapMm || 0, r3(gap * 1000));
+			sec.rowVisible.push(rows.length);
+		}
+		sec.states.push({ state: st, K: lens.state.K, N: lens.labels.Nlabel, ratio: r3(lens.state.ratio), capSection: lens.labels.capSection });
+	}
+	lens.close();
+	sec.floorGapMm = r3((S.rowD - flatHalfRed) * 1000);
+	const minRow = Math.min(...sec.rowVisible);
+	numbers.lens.section = {
+		capMm: r3(S.capM * 1000),
+		capUm: S.capUm,
+		capRedCells: r3(S.capRedCells),
+		capShareOfOpening: r3(S.capShareOfOpening),
+		ySurface: r3(S.ySurface),
+		yCapBase: r3(S.yCapBase),
+		coreEdgeMm: r3(S.coreEdgeM * 1000),
+		zFace: S.zFace,
+		rowY: r3(S.rowY),
+		cellsZ: S.cellsZ,
+		cellZ: r3(S.cellZ),
+		layers: lens.sectionLanes.layers.map((l) => ({ dMm: r3(l.d * 1000), cells: l.cells, pitchMm: r3(l.pitch * 1000) })),
+		rowCells: lens.sectionLanes.row,
+		rowPitchMm: r3(lens.sectionLanes.rowPitch * 1000),
+		rowVisibleMin: minRow,
+		upperRed: lens.sectionLanes.upper,
+		platelets: lens.sectionLanes.platelets,
+		floorGapMm: sec.floorGapMm,
+		rowGapMaxMm: sec.rowGapMm,
+		checked: sec.checked,
+		inFront: sec.front,
+		belowSurface: sec.below,
+		cuttingRow: sec.cutRow,
+		states: sec.states,
+	};
+	add('L-06', S.capM >= 0.165 && S.capM <= 0.185 && S.capShareOfOpening >= 0.6 && S.capShareOfOpening <= 0.65, r3(S.capM * 1000), 'cap station in section: the cap band 55-62 um = 165-185 mm, about 60-65 % of the opening (bio B3, F-185 (i))');
+	add('L-07', sec.front === 0 && sec.below === 0 && sec.cutRow === 0, `${sec.front}/${sec.below}/${sec.cutRow} of ${sec.checked}`, 'section: every cell in the slab behind the section plane and above the cap surface - none in front of the tissue; nothing cuts the row (bio B3)');
+	add('L-08', minRow >= 7 && sec.floorGapMm >= 0 && sec.floorGapMm <= 1 && sec.rowGapMm <= 6, `${minRow} cells, floor gap ${sec.floorGapMm} mm, row gap <= ${sec.rowGapMm} mm`, 'one packed row of red cells lying on the cap: no cell-free gap at the cap (under 1 mm drawn), mode cells under 6 mm apart, never overlapping (F-053, F-055)');
+	add('L-09', LENS_CONTENT.cap.view === 'section' && Object.keys(LENS_CONTENT).every((k) => k === 'cap' || LENS_CONTENT[k].view === 'enface'), 'cap only', 'only the cap station is a section view; the others look at the wall en face (bio B3)');
 
 	/* ---------- cardiac (H-xx) ---------- */
 	heart.setHeartState('a');
@@ -408,6 +572,23 @@ export function selftestU01(o = {}) {
 	add('H-04', midSqueeze > 0.99 * 0.5 && afterRelax === 0, numbers.cardiac.squeezeMidSystole, 'squeeze from the first sound to the second, relaxed 200 ms after (F-194 (4))');
 	add('H-05', Math.abs(ladC - CARDIAC.ladBlocked) < 1e-6 && Math.abs(ladCr - CARDIAC.ladBlocked) < 1e-6 && ladD === 1 && scarD === 1 && supplyCr < 0.05, numbers.cardiac.ladWeight.c, '(c) and (c\') 0.1, never negative; (d) saved muscle 1 + scar 0 (F-189, F-192, F-194 (6))');
 	add('H-06', frozenV === 0, frozenV, 'calm / paused: the hearts stop at the end of relaxation (RC-12, UI-44)');
+	// S3-12 mark 1 (bio B1): the patient heart at rest with the fragment's
+	// spots only - LAD beats, no territory overlay, the spots stand.
+	heart.setHeartState('a');
+	heart.setSpots(true);
+	for (let i = 0; i < 200; i++) heart.update(0.02, null);
+	const aSpots = {
+		lad: r3(pat.uniforms.uContract.value.x),
+		overlayLad: pat.overlay.lad,
+		spots: pat.overlay.spots,
+		spotCount: pat.overlay.spotCount,
+		supplyLad: r3(pat.uniforms.uSupply.value.x),
+		gauge: r3(pat.gauge.ml),
+		scar: pat.uniforms.uScar.value.x,
+	};
+	heart.setSpots(false);
+	numbers.cardiac.aSpots = aSpots;
+	add('H-07', aSpots.lad === 1 && aSpots.overlayLad === 0 && aSpots.spots > 0 && aSpots.spotCount >= 2 && aSpots.spotCount <= 4 && aSpots.supplyLad < 0.01 && aSpots.scar === 0, aSpots.spotCount, "state 'a' + spots (S3-12 mark 1, bio B1): full beat, no territory overlay, 2-4 spots (F-190 round 4)");
 
 	/* ---------- age schedule (S-xx) ---------- */
 	const labels = ageLabelsU01();
@@ -427,6 +608,29 @@ export function selftestU01(o = {}) {
 	add('S-01', labels.spread < 0.02 && Math.abs(labels.monthsPerSecond - 20) < 0.01, numbers.age.monthsPerSecond, 'five equal 10-year runs, one label "1 second = 20 months" (F-153)');
 	add('S-02', s25.throatNarrowing === 0 && s35.throatNarrowing === 0 && s45.throatNarrowing < 0.02 && s55.throatNarrowing > 0.2 && s65.throatNarrowing >= 0.7 && s65.throatNarrowing <= 0.8, numbers.age.throatNarrowing[65], 'L-7: 25/35 unchanged, 45 almost unchanged, 55 visibly narrowed, 65 = 70-80 % (D-023)');
 	add('S-03', Math.abs(s65.shoulderNarrowing - 0.29) < 0.02, numbers.age.shoulderNarrowingAt65, 'the shoulder station of Scenes 2-3 about 29 % at 65 (F-165, L-7)');
+
+	/* ---------- the strip's time value per run (QA M-8, bio B2) ---------- */
+	const AL = model.labels.ageLapse;
+	model.seek('today', { t: 0 });
+	const modes = { steady: model.labels.timeMode };
+	model.setAgeRun(true);
+	modes.ageRun = model.labels.timeMode;
+	model.setAge(45);
+	modes.ageRunMid = model.labels.timeMode;
+	model.setAgeRun(false);
+	modes.after = model.labels.timeMode;
+	model.seek('blocked', { t: 0 });
+	modes.blocked = model.labels.timeMode;
+	model.seek('fragment', { t: 0 });
+	const Kfrag = model.labels.K;
+	model.fragment.start({ lapse: true });
+	modes.fragment = model.labels.timeMode;
+	const Klapse = model.labels.K;
+	model.fragment.reset();
+	const yrs = AL.runs.reduce((a, r) => a + r.years, 0);
+	const secs = AL.runs.reduce((a, r) => a + r.seconds, 0);
+	numbers.timeModes = { modes, ageLapse: { runs: AL.runs.length, years: yrs, seconds: secs, monthsPerSecond: r3(AL.monthsPerSecond), secondsPerYear: r3(AL.secondsPerYear), speedUp: Math.round(AL.speedUp) }, fragmentK: { state: Kfrag, lapse: r3(Klapse), label: twoFigures(Klapse) } };
+	add('S-04', modes.steady === 'slow' && modes.ageRun === 'ageLapse' && modes.ageRunMid === 'ageLapse' && modes.after === 'slow' && modes.blocked === 'still' && modes.fragment === 'slow' && Klapse < Kfrag && yrs === 50 && secs === 30 && Math.abs(AL.monthsPerSecond - 20) < 1e-9 && AL.speedUp > 1e7, `${modes.ageRun}, ${r3(AL.monthsPerSecond)} mo/s, fragment K ${twoFigures(Klapse)}`, 'strip time per run: age runs = a time-lapse (20 months per second, 5e7 x FASTER), the fragment run = slow motion at its lapse K, never "stopped" (F-153, F-185; QA M-8)');
 
 	model.seek(isNamedState(savedState) ? savedState : 'today');
 	const pass = results.every((r) => r.pass);

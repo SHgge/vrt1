@@ -111,7 +111,15 @@ export {
 	xOfXi,
 	xiOfX,
 } from './cutaway.js';
-export { LENS_K, LENS_MAGNIFICATION, createLensFlow, lensCellAt } from './lens.js';
+export {
+	LENS_CONTENT,
+	LENS_K,
+	LENS_MAGNIFICATION,
+	LENS_SECTION,
+	buildSectionLanes,
+	createLensFlow,
+	lensCellAt,
+} from './lens.js';
 export {
 	OVERLAY,
 	atrialSqueeze,

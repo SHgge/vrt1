@@ -38,6 +38,7 @@ import {
 	MODEL_DRAWN_RED_M,
 	MODEL_ELEVATION_DEG,
 	MODEL_END_FADE,
+	MODEL_END_FADE_FLOOR,
 	MODEL_ENLARGEMENT,
 	MODEL_FRAME,
 	MODEL_K,
@@ -48,6 +49,7 @@ import {
 	MODEL_MEAN_SPEED,
 	MODEL_M_PER_MM,
 	MODEL_PLAQUE_X0,
+	MODEL_ROOM_MIN,
 	MODEL_STATIONS,
 	MODEL_TABLE_SIZE,
 	MODEL_VIEW_DISTANCE,
@@ -66,13 +68,13 @@ import {
 	createLeukoRuffleTexture,
 	createPlateletGeometry,
 } from '../bio/small-cells.js';
+import { ageLabelsU01, burdenAlongU01, sectionU01 } from './age-u01.js';
 import {
 	applyFlowMotion,
 	buildFlowGeometry,
 	createFlowMesh,
 	createFlowUniformSet,
 } from './population.js';
-import { burdenAlongU01, sectionU01 } from './age-u01.js';
 import { cellIdentity, createRng } from './hash.js';
 import { createCellMaterial } from '../bio/cell-material.js';
 import { createRbcGeometry } from '../bio/rbc-geometry.js';
@@ -83,10 +85,16 @@ const X0 = MODEL_FRAME.xStart;
 const X1 = MODEL_FRAME.xEnd;
 const DX = (X1 - X0) / (NT - 1);
 const R0 = MODEL_LUMEN_R;
+/** The balloon's segment, model x (the chunk's flowModel3.z / .w). */
+const BALLOON_X0 = MODEL_PLAQUE_X0;
+const BALLOON_X1 = MODEL_PLAQUE_X0 + MODEL_FRAME.plaqueMm * MODEL_M_PER_MM;
 /** Size factor of the cells against the default geometry (Scene 1 size:
  *  red cell 7.8 um x 20,000 = 0.156 m). */
 const DEFAULT_RED_M = RED_DIAMETER_UM.mode * 1e-6 * 20000;
 export const MODEL_SIZE_FACTOR = MODEL_DRAWN_RED_M / DEFAULT_RED_M;
+/** Sweep radius of a drawn red cell on the model (the largest kind laid
+ *  on the shared volume coordinate; the white lane is counted 0/1). */
+const RC_RED = SWEEP_RADIUS.red * MODEL_SIZE_FACTOR;
 const DEG = Math.PI / 180;
 
 /** Plaque coordinate xi (mm from the upstream shoulder) of a model x. */
@@ -123,6 +131,20 @@ export function flowOfNarrowing(sg) {
 
 const secTmp = {};
 
+/** The age dial's lapse for the strip (computed once; F-153). */
+const AGE_LAPSE = (() => {
+	const a = ageLabelsU01();
+	const runs = [];
+	for (let i = 0; i < a.runSeconds.length; i++) runs.push(Object.freeze({ years: a.marks[i + 1] - a.marks[i], seconds: a.runSeconds[i] }));
+	return Object.freeze({
+		runs: Object.freeze(runs),
+		monthsPerSecond: a.monthsPerSecond,
+		secondsPerYear: 12 / a.monthsPerSecond,
+		yearsPerSecond: a.monthsPerSecond / 12,
+		speedUp: a.ageFactor,
+	});
+})();
+
 /**
  * The geometry of one model state into `out` (tables of MODEL_TABLE_SIZE
  * entries over x = X0..X1): lumen radius / R0, inner elastic sheet / R0,
@@ -138,8 +160,6 @@ export function buildModelGeometry(st, out, art = null) {
 		out.tabPh = new Float32Array(NT);
 	}
 	let minR = 1;
-	let ph = 0;
-	let prev = 0;
 	for (let k = 0; k < NT; k++) {
 		const xi = xiOfX(X0 + k * DX);
 		const b = burdenAlongU01(xi, st.age, st.heal);
@@ -152,16 +172,86 @@ export function buildModelGeometry(st, out, art = null) {
 		out.tabR[k] = r;
 		out.tabIel[k] = secTmp.ielR;
 		out.tabBurden[k] = b;
-		const a = r * r;
-		if (k > 0) ph += 0.5 * (a + prev) * DX;
-		out.tabPh[k] = ph;
-		prev = a;
 		if (r < minR) minR = r;
 	}
-	out.phTotal = ph;
 	out.minR = minR;
 	out.narrowing = 1 - minR;
 	out.qGeom = flowOfNarrowing(out.narrowing);
+	return volumeWithRoom(out, st);
+}
+
+/** Smallest centre distance from the lumen's centre line a drawn cell of
+ *  sweep radius rc may have at x (the chunk's rules: the wall's own rc,
+ *  the wire on the axis near and behind its tip, the balloon's radius). */
+function innerLimit(x, st, rc) {
+	let r = rc;
+	if (st.wire !== null && st.wire !== undefined) {
+		const wireR = (TREATMENT.wireDiameterMm * MODEL_M_PER_MM) / 2;
+		const w = 1 - smooth01((x - st.wire) / (2 * rc) + 0.5);
+		r = Math.max(r, rc + wireR * w);
+	}
+	if (st.balloon > 0 && x >= BALLOON_X0 && x <= BALLOON_X1) r = Math.max(r, st.balloon * R0 + rc);
+	return r;
+}
+
+const ROOM_SAMPLES = 9;
+
+/**
+ * The volume coordinate chi over the tables (QA m-2; render C3). While
+ * blood flows: the lumen area, except where a red cell has no room to be
+ * drawn at MODEL_ROOM_MIN of its size anywhere within one table step (the
+ * narrowest part of a near-closing clot): there the area counts 0, so the
+ * flowing cells pass it at once and none is drawn at zero size (those
+ * spots are a few millimetres of a tiny channel: the density elsewhere
+ * does not change visibly). The flow's continuity is unchanged wherever
+ * cells can be (S1 C.7). While the flow stands (a full block, the wire in
+ * it, the balloon, the held stent): the plain lumen volume, so the drawn
+ * density stays that of the open channel; the cells left without room
+ * (inside the balloon, in the block) stand at size 0 and are counted out
+ * of the mesh (syncDrawn). out.roomless = table entries without room.
+ */
+function volumeWithRoom(out, st) {
+	const rc = RC_RED;
+	const need = MODEL_ROOM_MIN * rc;
+	const standing = st.hold > 0 || st.balloon > 0 || !(out.qGeom > 0);
+	let ph = 0;
+	let prev = 0;
+	let roomless = 0;
+	for (let k = 0; k < NT; k++) {
+		const xk = X0 + k * DX;
+		let ok = true;
+		for (let j = 0; j < ROOM_SAMPLES + 2 && ok; j++) {
+			let x;
+			if (j < ROOM_SAMPLES) x = xk - DX + (2 * DX * j) / (ROOM_SAMPLES - 1);
+			else {
+				// The balloon's ends (steps) when they fall inside the window.
+				x = j === ROOM_SAMPLES ? BALLOON_X0 : BALLOON_X1;
+				if (x < xk - DX || x > xk + DX) continue;
+			}
+			if (x < X0 || x > X1) continue;
+			const RL = R0 * tabAt(out.tabR, (x - X0) / DX);
+			if (RL - innerLimit(x, st, rc) < need) ok = false;
+		}
+		const r = out.tabR[k];
+		const a = ok || standing ? r * r : 0;
+		if (!ok) roomless++;
+		if (k > 0) ph += 0.5 * (a + prev) * DX;
+		out.tabPh[k] = ph;
+		prev = a;
+	}
+	if (!(ph > 1e-9)) {
+		// No room anywhere (never in a named state): the plain volume.
+		ph = 0;
+		for (let k = 0; k < NT; k++) {
+			const a = out.tabR[k] * out.tabR[k];
+			if (k > 0) ph += 0.5 * (a + prev) * DX;
+			out.tabPh[k] = ph;
+			prev = a;
+		}
+	}
+	out.phTotal = ph;
+	out.roomless = roomless;
+	out.roomApplied = !standing && roomless > 0;
 	return out;
 }
 
@@ -195,7 +285,7 @@ const artTmp = {};
  *  channel between the clot top and the lumen top, as a circle hanging
  *  from the fixed top (S1 F.2 convention, the art's too); q from its
  *  narrowest point (S1 C.7). Same tables as buildModelGeometry. */
-function buildFromArtSection(_st, out, art) {
+function buildFromArtSection(st, out, art) {
 	if (!out.tabR) {
 		out.tabR = new Float32Array(NT);
 		out.tabIel = new Float32Array(NT);
@@ -204,8 +294,6 @@ function buildFromArtSection(_st, out, art) {
 	}
 	const p = art.params;
 	let minR = 1;
-	let ph = 0;
-	let prev = 0;
 	for (let k = 0; k < NT; k++) {
 		art.section(X0 + k * DX, p, artTmp);
 		const open = Math.max(0, artTmp.lumenTop - artTmp.clotTop);
@@ -213,17 +301,12 @@ function buildFromArtSection(_st, out, art) {
 		out.tabR[k] = r;
 		out.tabIel[k] = artTmp.R / R0;
 		out.tabBurden[k] = artTmp.R > 0 ? 1 - (artTmp.r * artTmp.r) / (artTmp.R * artTmp.R) : 0;
-		const a = r * r;
-		if (k > 0) ph += 0.5 * (a + prev) * DX;
-		out.tabPh[k] = ph;
-		prev = a;
 		if (r < minR) minR = r;
 	}
-	out.phTotal = ph;
 	out.minR = minR;
 	out.narrowing = 1 - minR;
 	out.qGeom = flowOfNarrowing(out.narrowing);
-	return out;
+	return volumeWithRoom(out, st);
 }
 
 /* CPU twins of the chunk's table reads (same formulas). */
@@ -288,6 +371,15 @@ const BLANK = Object.freeze({
 	hold: 0,
 	hidden: 0,
 });
+
+/** Swap the 4-float records i and j of a lane array (event time). */
+function swap4(a, i, j) {
+	for (let c = 0; c < 4; c++) {
+		const t = a[4 * i + c];
+		a[4 * i + c] = a[4 * j + c];
+		a[4 * j + c] = t;
+	}
+}
 
 /** Low-discrepancy point i of base b (radical inverse). */
 function radical(i, b) {
@@ -364,7 +456,10 @@ function makeGroup(kind, name, lanes) {
 		slotData[4 * i + 3] = 0;
 		laneIndex[i] = l.id;
 	}
-	return { kind, kindCode: KIND[kind], level: 'model', name, count: n, laneData, slotData, laneIndex };
+	// drawn = instances in the mesh's count (the first `drawn` of the
+	// arrays): all, except while the flow stands after a live change that
+	// left cells without room (cutaway.js syncDrawn).
+	return { kind, kindCode: KIND[kind], level: 'model', name, count: n, drawn: n, laneData, slotData, laneIndex };
 }
 
 /** Speed share of a lane (1 - rho_true^2, S1 C.1) and its healthy radius. */
@@ -490,9 +585,13 @@ export function createCutawayFlow(options = {}) {
 		calm: false,
 		trueBlood: false,
 		flowHidden: false,
+		/** An age run plays (setAgeRun): the strip shows the time-lapse. */
+		ageRun: false,
 		lapse: false,
 		/** Strip time key: 'slowMotion' (blood steady at K), 'still' (q 0),
-		 *  'flowHidden' (a run plays), 'fragmentLapse' (S3-12 lapse). */
+		 *  'ageLapse' (an age run plays: decades in seconds, F-153),
+		 *  'flowHidden' (blood hidden otherwise), 'fragmentLapse' (S3-12
+		 *  fragment run: still slow motion, at the lapse K). */
 		labelKey: 'slowMotion',
 		minR: 1,
 		narrowing: 0,
@@ -539,7 +638,15 @@ export function createCutawayFlow(options = {}) {
 		state.q = (params.balloon > 0 ? 0 : state.qGeom) * held;
 		// K follows the state, not the ramp (the label does not flicker).
 		state.K = stateK(state.qGeom, state.minR);
-		state.labelKey = state.lapse ? 'fragmentLapse' : state.flowHidden ? 'flowHidden' : state.q > 1e-4 ? 'slowMotion' : 'still';
+		state.labelKey = state.lapse
+			? 'fragmentLapse'
+			: state.ageRun
+				? 'ageLapse'
+				: state.flowHidden
+					? 'flowHidden'
+					: state.q > 1e-4
+						? 'slowMotion'
+						: 'still';
 	}
 
 	/** Re-lay the cells for the current geometry (they may move): only
@@ -602,6 +709,7 @@ export function createCutawayFlow(options = {}) {
 		} else upload();
 		refreshFlow();
 		applyVisibility();
+		if (api) syncDrawn();
 	}
 
 	function swapB() {
@@ -644,7 +752,10 @@ export function createCutawayFlow(options = {}) {
 		uniforms.flowG.value = state.G;
 		fragment.reset();
 		applyVisibility();
-		if (api) updateWhiteCount();
+		if (api) {
+			updateWhiteCount();
+			syncDrawn();
+		}
 		return state;
 	}
 
@@ -665,6 +776,7 @@ export function createCutawayFlow(options = {}) {
 		}
 		uniforms.flowG.value = state.G;
 		updateWhiteCount();
+		if (state.q > 0 && (groups[0].drawn !== groups[0].count || groups[1].drawn !== groups[1].count)) syncDrawn();
 		return state.G;
 	}
 
@@ -672,6 +784,49 @@ export function createCutawayFlow(options = {}) {
 	// (render C3 / PERF_BUDGET condition (2): no zero-scale instance in
 	// `count`). One CPU twin call per frame, no allocation.
 	const whiteRec = createModelCellRecord();
+	const drawnRec = createModelCellRecord();
+	const meshOf = groups.map((g) => meshes.find((m) => m.name === g.name) || null);
+	/**
+	 * Red cells and platelets inside `count` are all drawn (QA m-2, render
+	 * C3). While the flow stands (q 0) after a live change (Scene 4 on the
+	 * model: the wire, the balloon filling its segment), a cell left with
+	 * no room keeps its place at size 0: it is swapped behind the count
+	 * (event time, one small buffer upload); every instance is counted
+	 * again as soon as the flow moves or a seek / re-lay happens.
+	 */
+	function syncDrawn() {
+		const still = state.q === 0 && !cellsHidden();
+		for (let gi = 0; gi < 2; gi++) {
+			const g = groups[gi];
+			let k = g.count;
+			let swapped = false;
+			if (still) {
+				k = 0;
+				for (let i = 0; i < g.count; i++) {
+					if (modelCellAt(api, g, i, drawnRec).scale > 1e-3) {
+						if (i !== k) {
+							swap4(g.laneData, i, k);
+							swap4(g.slotData, i, k);
+							const t = g.laneIndex[i];
+							g.laneIndex[i] = g.laneIndex[k];
+							g.laneIndex[k] = t;
+							swapped = true;
+						}
+						k++;
+					}
+				}
+			}
+			g.drawn = k;
+			const m = meshOf[gi];
+			if (m) {
+				m.geometry.instanceCount = k;
+				if (swapped) {
+					m.geometry.attributes.flowLane.needsUpdate = true;
+					m.geometry.attributes.flowSlot.needsUpdate = true;
+				}
+			}
+		}
+	}
 	function updateWhiteCount() {
 		const g = groups[2];
 		if (!g || !g.count) return;
@@ -841,6 +996,27 @@ export function createCutawayFlow(options = {}) {
 		get key() {
 			return state.labelKey;
 		},
+		/**
+		 * The strip's time value in force (QA M-8, bio B2; F-153, F-185):
+		 *   'slow'      «{K}× удаан» with Klabel (steady flow; also the
+		 *               S3-12 fragment run, whose Klabel is the lapse K,
+		 *               about 190: still slower than real);
+		 *   'still'     the flow stands (STRIP.fld.time.1);
+		 *   'ageLapse'  an age run plays: decades in seconds - the value is
+		 *               lapseValue(ageClock(labels.ageLapse.runs)) of
+		 *               src/scenes/strip-values.js («Секундэд 20 сар»);
+		 *   'hidden'    the blood is hidden for another reason (no speed
+		 *               of the model's blood is shown).
+		 */
+		get timeMode() {
+			const k = state.labelKey;
+			return k === 'slowMotion' || k === 'fragmentLapse' ? 'slow' : k === 'still' ? 'still' : k === 'ageLapse' ? 'ageLapse' : 'hidden';
+		},
+		/** The age dial's time-lapse (F-153, AGE_SCHEDULE_U01): runs
+		 *  [{ years, seconds }] for ageClock(), months per second (20),
+		 *  seconds per year (0.6), the speed-up factor (about 5.3e7, real
+		 *  time / shown time: FASTER, never "slower"). */
+		ageLapse: AGE_LAPSE,
 		/** NOTE.note.30 / .35 stand while this is true (cells drawn). */
 		get cellsDrawn() {
 			return meshes.length > 0 && !cellsHidden();
@@ -937,12 +1113,21 @@ export function createCutawayFlow(options = {}) {
 		},
 		setFlowHidden(on) {
 			state.flowHidden = !!on;
+			if (!on) state.ageRun = false;
 			if (!on && !state.lapse) {
 				// Shown again: lay the cells for the geometry now.
 				relayout();
 			}
 			refreshFlow();
 			applyVisibility();
+			syncDrawn();
+		},
+		/** An age run on the model (S2-11, S2-90, S5-03): the blood hidden
+		 *  as setFlowHidden, and the strip key 'ageLapse' (timeMode) while
+		 *  it plays. setAgeRun(false) at the end shows the cells again. */
+		setAgeRun(on) {
+			state.ageRun = !!on;
+			api.setFlowHidden(!!on);
 		},
 		/** «Бодит цус» (S1-07.btn.1 reused; ART K.2.6): the enlarged cells go
 		 *  (a visibility swap); the clock runs on. */
@@ -951,6 +1136,7 @@ export function createCutawayFlow(options = {}) {
 			if (!on) relayout();
 			refreshFlow();
 			applyVisibility();
+			syncDrawn();
 		},
 		/** Calm view: the model's time stops (ART K.2.5); the glass covers it. */
 		setCalm(on) {
@@ -958,7 +1144,9 @@ export function createCutawayFlow(options = {}) {
 		},
 		/** Scene 4: the flow back after the stent, a 3 s ramp (S1 C.7). */
 		flowReturn() {
-			params.hold = 0;
+			// Live: the cells keep their places; the volume coordinate of a
+			// flowing state from now on (volumeWithRoom).
+			setState({ hold: 0 }, { live: true });
 			state.holdRamp = 0;
 			state.returnT = 0;
 			refreshFlow();
@@ -966,8 +1154,9 @@ export function createCutawayFlow(options = {}) {
 		/** Scene 4: wire tip x (model m) or null; balloon 0..1 opened; the
 		 *  stent 0..1 opened. Live changes keep the cells in place. */
 		setWire(x) {
-			params.wire = x;
-			upload();
+			// The wire takes room in a narrow channel (volumeWithRoom): a live
+			// change, cells elsewhere keep their place.
+			setState({ wire: x }, { live: true });
 		},
 		setBalloon(open) {
 			setState({ balloon: open, hold: open > 0 || params.stent > 0 ? 1 : params.hold }, { live: true });
@@ -1027,15 +1216,18 @@ export function modelCellAt(model, group, i, out) {
 	const chiA = tA - m * PA;
 	out.id = cellIdentity(ld[4 * i + 3], -m | 0, U.flowLumen.value.w);
 	let chiB;
-	if (chiA < M2.y) chiB = tabAt(U.flowTabB.value, tabInv(U.flowTabA.value, chiA));
+	const uA = chiA < M2.y ? tabInv(U.flowTabA.value, chiA) : -1;
+	if (uA >= 0) chiB = tabAt(U.flowTabB.value, uA);
 	else chiB = M2.z + ((chiA - M2.y) * M2.z) / Math.max(M2.y, 1e-6);
 	let chi = chiB + v * (G - M.y);
 	chi -= Math.floor(chi / PB) * PB;
+	// The chunk compares the float32 uniforms: so do we.
+	const keep = uA >= 0 && Math.fround(G) === Math.fround(M.y);
 	let s;
 	let RL;
 	let shrink = 1;
-	if (chi < M2.z) {
-		const u = tabInv(U.flowTabB.value, chi);
+	if (keep || chi < M2.z) {
+		const u = keep ? uA : tabInv(U.flowTabB.value, chi);
 		s = M.z + u * M.w;
 		RL = R0 * tabAt(U.flowTabR.value, u);
 	} else {
@@ -1055,7 +1247,7 @@ export function modelCellAt(model, group, i, out) {
 	out.pos[0] = s;
 	out.pos[1] = R0 - RL + r * Math.cos(fi);
 	out.pos[2] = -r * Math.sin(fi);
-	shrink *= smooth01((s - M.z) / M2.w) * smooth01((M4.y - s) / M2.w);
+	shrink *= Math.max(MODEL_END_FADE_FLOOR, smooth01((s - M.z) / M2.w) * smooth01((M4.y - s) / M2.w));
 	out.s = s;
 	out.RL = RL;
 	out.r = r;

@@ -621,6 +621,17 @@ export const MODEL_TABLE_SIZE = 64;
 /** Cells shrink to nothing over the last 2 cm at both cut ends, hidden
  *  by the stand forks (R11 Q4 item 4; ART_BIBLE K.2.4): no pop. */
 export const MODEL_END_FADE = 0.02;
+/** ... but never to zero (QA m-2, render review C3, PERF_BUDGET condition
+ *  (2): no zero-scale instance inside `count`): at the wrap a cell is at
+ *  least this share of its size, a 0.7 mm speck behind the stand fork for
+ *  one frame (under one pixel at 1.55 m). Design value, claims nothing. */
+export const MODEL_END_FADE_FLOOR = 0.05;
+/** Room rule of the volume coordinate (QA m-2): where a drawn red cell
+ *  cannot be drawn at least this share of its size (a balloon filling the
+ *  lumen, a full block, the wire in a narrow channel: S1 C.7, F-123),
+ *  the lane volume there is 0, so no cell is laid there: the blood is
+ *  pushed out of that segment, no cell waits there at zero size. */
+export const MODEL_ROOM_MIN = 0.05;
 /**
  * Drawn counts (ART_BIBLE K.2.4 coverage rule, hyp. until the art's
  * sheet: 35-50 % of the open channel covered, about 180-260 red cells,
@@ -738,6 +749,10 @@ export const MODEL_STATIONS = Object.freeze({
  *     7.8 um, computed (two figures on the strip and the scale bar).
  *   openingR: picture opening 0.27 m wide (UI-124, ART K.4.2).
  *   depth: barrel depth 0.11 m (K.4.3 form A: 0.10-0.12 m).
+ *   wallZ / frontZ: the en-face stations' wall (the art's back patch,
+ *     src/bio/lens.js LENS_FACE.wallZ, 2 mm in front of the barrel's back
+ *     disc) and the front of the content (LENS.content.near): every en
+ *     face cell's whole extent lies between them (T-007 fix round).
  *   distance: rim at 1.40 m from E (K.4.2).
  *   maxDegS: fastest healthy lens cell (design, inside RC-05; the lens's
  *     own slow motion is computed from it, F-185 (g)).
@@ -759,6 +774,8 @@ export const LENS = Object.freeze({
 	redDrawnM: 0.0234,
 	openingR: 0.135,
 	depth: 0.11,
+	wallZ: -0.108,
+	frontZ: -0.006,
 	distance: 1.4,
 	maxDegS: 5,
 	speedRatioMax: 2,
@@ -766,7 +783,44 @@ export const LENS = Object.freeze({
 	plateletShare: 1 / 20,
 	eddy: Object.freeze({ lanes: 6, a: 0.06, b: 0.018, seconds: 12, sepDepth: 0.035, minNarrowing: 0.5 }),
 	scaleBarUm: 10,
+	section: Object.freeze({
+		capUm: 58,
+		lumenM: 0.065,
+		zFace: -0.01,
+		cellsZ: Object.freeze([-0.04, -0.012]),
+		rowClearM: 0.001,
+		layerGapM: 0.0015,
+		layerPitchM: 0.047,
+		platelets: 1,
+	}),
 });
+/*
+ * LENS.section - the cap station seen IN SECTION (bio B3, F-185 round 5
+ * (i); ART_BIBLE K.4.4). The lens looks at the plaque cut lengthwise as
+ * on the model's cut face: lumen side up, the cap a pale fibrous band,
+ * the edge of the yellow core below it, blood only in the lumen part.
+ * One contract with the art (src/bio/lens.js LENS_SECTION: capTop 0.07,
+ * faceZ -0.01, cells z -0.04 .. -0.012, cap from the model's shoulder).
+ *   capUm: cap thickness 58 um (F-185 (i): 55-62 um, "thinner than
+ *     65 um"; F-079 thin cap; the model's drawn shoulder cap, 2.32 mm at
+ *     40x) -> 174 mm at the lens's 3,000x, 64 % of the 0.27 m opening.
+ *   lumenM: height of the lumen strip above the cap surface in the
+ *     opening, 65 mm (design: the row against the cap and two layers
+ *     above it; the rest of the opening is cap and 31 mm of core edge).
+ *   zFace: the section plane (the tissue's cut face) 10 mm behind the
+ *     rim plane (the rim's lip reaches -4 mm). Every cell is behind it.
+ *   cellsZ: the slab the cells' WHOLE extent stays in, 28 mm = 9 um deep
+ *     (a section a few micrometres thick, as on a slide; depth reddening
+ *     of the cells there at most 3 %, the section's <= 10 %, bio B3).
+ *   rowClearM: the row against the cap (F-053, F-055: red cells reach
+ *     the wall, no cell-free band at this scale): flat cells (S1 E.2) one
+ *     largest drawn cell (8.7 um) plus this apart, so neighbours never
+ *     cut each other.
+ *   layerGapM / layerPitchM: two layers of tumbling cells above the row,
+ *     this clear of each other, about two cells apart along the flow;
+ *     each layer slides at its own near-wall speed (the shear shows).
+ *   platelets: platelets in the slab (F-015: 1 per 11-36 red; F-056).
+ */
 
 /**
  * The cardiac cycle driver of the two hearts (U-4; F-040, F-162, F-164,
