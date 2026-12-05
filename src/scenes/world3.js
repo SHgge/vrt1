@@ -31,11 +31,12 @@ import { configureFlow, setDepositRelief } from '../sim/population.js';
 import { createClockDial, createReplayDial } from '../core/time-dials.js';
 import { enterAudioScene, getReplayStatus, playCue, setBed, startLapse, startReplayStage } from '../audio/engine.js';
 import { getSessionState, setCalmOffer, setGlassClosed } from '../core/session-state.js';
+import { shareWallTextures, sharedDisorderedPaving } from './shared-textures.js';
 import { createCellMaterial } from '../bio/cell-material.js';
-import { createDisorderedPavingTexture } from '../bio/plaque.js';
 import { createPictureSlot } from './picture-slot.js';
 import { createPointScan } from './point-scan.js';
 import { createScanPlate } from './instruments.js';
+import { createScanPlateNet } from '../bio/scan-net.js';
 import { createScene3Flow } from '../sim/scene23-flow.js';
 import { createSpikyPlateletGeometry } from '../sim/lesion-meshes.js';
 import { createWall } from '../bio/wall.js';
@@ -57,10 +58,10 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 	root.name = 'Artery_Root3';
 	root.visible = false;
 
-	const wall = createWall({ cutouts: [DEPOSIT_CUTOUT] });
+	const wall = shareWallTextures(createWall({ cutouts: [DEPOSIT_CUTOUT] }));
 	root.add(wall.group);
 	const textures = getTissueTextures();
-	const deposit = createDepositSlope({ textures, paving: wall.textures[0], pavingDisordered: createDisorderedPavingTexture() });
+	const deposit = createDepositSlope({ textures, paving: wall.textures[0], pavingDisordered: sharedDisorderedPaving() });
 	root.add(deposit.group);
 	const clot = createClot({ textures, tier: tier === 'p50' || tier === 'p25' ? tier : 'p100' });
 	root.add(clot.group);
@@ -172,21 +173,30 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 	stage.addSlotObject(clock, 'control');
 
 	// Scan plate: the activated platelet (spiky ball, src/sim's stand-in
-	// geometry with src/bio's platelet material). The net copy is not there
-	// yet (`net` shows the empty plate).
+	// geometry with src/bio's platelet material) and src/bio's still copy
+	// of the fibrin net (`net`, QA M-4: the net is TAUGHT on the plate).
+	// Rest frame: no plate copy is fogged (QA m-4, ART B.2, UI-20).
 	const spikyGeo = createSpikyPlateletGeometry();
-	const spiky = new THREE.InstancedMesh(spikyGeo, createCellMaterial({ kind: 'platelet', lod: 'detailed' }), 1);
+	// lod 'scan' + restFrame (fog amount 0, src/render/fog.js): the program
+	// of Scene 1's plate copies, so the rest-frame copy adds no program.
+	const spikyMat = createCellMaterial({ kind: 'platelet', lod: 'scan', restFrame: true });
+	const spiky = new THREE.InstancedMesh(spikyGeo, spikyMat, 1);
 	spiky.name = 'Cockpit_ScanPlate3_Active';
-	const emptyMat = new THREE.MeshBasicMaterial();
-	const empty = () => new THREE.InstancedMesh(new THREE.BoxGeometry(0.001, 0.001, 0.001), emptyMat, 1);
-	const plate = createScanPlate({ meshes: { rbc: empty(), platelet: spiky, leuko: empty() } });
+	// Only the platelet slot: red and white are empty slots (render review
+	// L-1: the former 1 mm stand-in boxes cost a program of their own).
+	const plate = createScanPlate({ meshes: { platelet: spiky } });
 	plate.group.name = 'Cockpit_ScanPlate3';
+	const net = createScanPlateNet({ textures, size: plate.group.getObjectByName('Cockpit_ScanPlate_Face').geometry.parameters.width });
+	plate.group.add(net.group);
 	stage.cockpit.add(plate.group);
 	stage.addSlotObject(plate, 'readout');
 	const scanPlate = {
 		show: (on) => plate.show(on),
 		setHinted() {},
-		setCell: (kind) => plate.setCell(kind === 'platelet-active' ? 'platelet' : null),
+		setCell: (kind) => {
+			plate.setCell(kind === 'platelet-active' ? 'platelet' : null);
+			net.group.visible = kind === 'net';
+		},
 		group: plate.group,
 	};
 
@@ -265,11 +275,23 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 
 	let lastN = -1;
 	let nListener = null;
+	let lastKey = s3.labels.clockKey;
+	let keyListener = null;
 	const world3 = {
 		/** fn(N) when the thinning value of what is drawn changes. */
 		onNlabel(fn) {
 			nListener = fn;
 		},
+		/** fn(key) when the sim's clock label key changes (QA m-21: the
+		 *  strip's time value has this one source). */
+		onClockKey(fn) {
+			keyListener = fn;
+		},
+		/** The clock label in force (src/sim, S1 G.6; 'still' over a still
+		 *  exhibit -> «Зогссон»). */
+		clockKey: () => s3.labels.clockKey,
+		/** The replay factor of the sim's stretches (F-154). */
+		replayR: () => s3.labels.replayFactorLabel,
 		root,
 		/** Cockpit objects of Scene 3 (the warm-up registry). */
 		deviceObjects: [dial.group, clock.group, plate.group, wallSlotObj.mesh, mapSlotObj.mesh],
@@ -319,6 +341,42 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 		closeChannel() {
 			mapSlotObj.show(true);
 		},
+		/** "Start this scene again" (UI-51, QA M-5): the world of S3-01 under
+		 *  ONE world fade - clot stage READY at clot time 0, the cap whole,
+		 *  the map's channel open, the monitor's flow story off, the glass
+		 *  open, nothing armed. */
+		resetWorld() {
+			scan.arm(null);
+			if (dial.running) dial.runClock.cancel();
+			redRun = false;
+			fallStarted = false;
+			fallResolve = null;
+			fallOpts = null;
+			quietSent = false;
+			replayAudio = false;
+			restartAudio = false;
+			pendingNext = 0;
+			return fadeSwap(() => {
+				// The clot stages back to READY, the capture lanes cleared
+				// (src/sim reset(), QA M-5).
+				s3.stages.reset();
+				tearSent = false;
+				wasTear = false;
+				lastT = 0;
+				lastTear = 0;
+				clot.setTime(0);
+				deposit.setTearOpen(0);
+				clot.tether.visible = false;
+				clot.captured.visible = false;
+				cueRing.visible = false;
+				mapClot(0);
+				stage.monitor.setFlowStoryZero(false);
+				stage.monitor.setFlowStory(null);
+				setGlassClosed('diagram', false);
+				// The bed and heartbeat of the scene's start (flow 1, GAUGE).
+				enterAudioScene(3);
+			});
+		},
 		/** Whether the S3-05 quiet is timed by src/audio (`quiet-end`). */
 		replayAudio: () => replayAudio,
 		/** 0 («—») while no flowing cells are drawn (the replay). */
@@ -346,6 +404,10 @@ export function createWorld3({ stage, interactions, world1, tier, demo }) {
 			if (nNow !== lastN) {
 				lastN = nNow;
 				if (nListener) nListener(nNow);
+			}
+			if (s3.labels.clockKey !== lastKey) {
+				lastKey = s3.labels.clockKey;
+				if (keyListener) keyListener(lastKey);
 			}
 			if (st.T !== lastT) {
 				lastT = st.T;

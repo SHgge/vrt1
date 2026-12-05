@@ -12,7 +12,8 @@
  *
  *   clotCurves(T, out)      open diameter d, closed share o, narrowing,
  *                           flow q, mound scale, red share
- *   createClotStages(o)     the stage machine of S3-02 .. S3-05
+ *   createClotStages(o)     the stage machine of S3-02 .. S3-05;
+ *                           .reset() back to READY at T = 0 (replay)
  *   muscleLoss(minutes)     F-114 / F-115 curve (S3-06, S4-06)
  *   buildClotSchedule(o)    birth times and places of the clot instances
  */
@@ -197,16 +198,23 @@ export const QUIET_SECONDS = 4;
  * rate). Inputs from the lesson: `press()` (the dial step to "replay":
  * cue, tear, captures, shape change; the replay then holds at 1 min for
  * the scan), `next()` (play the next stretch: 1-3 min, 3-7.6 min, 7.6-17
- * min), `setCalm(on)`, `setK(K)`. Read: `state`.
+ * min), `setCalm(on)`, `reset()` (the Scene 3 replay: back to READY at
+ * clot time 0, tear closed, no catches, empty log; callable in any stage,
+ * idempotent, no allocation; keeps `calm`, which is the caller's input).
+ * Read: `state`.
  *
- * @param {{ K?: number, calmResume?: 'restart' | 'resume' }} [options]
+ * @param {{ K?: number, calmResume?: 'restart' | 'resume',
+ *   onReset?: () => void }} [options]
  *   calmResume: what a calm view during a stretch does on return -
  *   'restart' plays the stretch again from its start after 1.0 s of still
  *   first frame (SCENES S3-05, rule 4; the default) or 'resume' (S1 G.4).
+ *   onReset: called at the end of every `reset()` (the owner of the
+ *   capture lanes clears them there).
  */
 export function createClotStages(options = {}) {
 	const K = options.K || K_DEFAULT;
 	const calmResume = options.calmResume || 'restart';
+	const onReset = typeof options.onReset === 'function' ? options.onReset : null;
 	const curves = {};
 	const state = {
 		stage: 'READY',
@@ -392,6 +400,34 @@ export function createClotStages(options = {}) {
 				state.stillHold = 1.0;
 			}
 			if (state.stage === 'OCCLUDED' && !state.nextLive) state.quiet = QUIET_SECONDS;
+		},
+		/** Back to the built state (READY, T = 0, tear closed, no catches,
+		 *  no stretch, quiet 0, empty log, clock 0): the replay of Scene 3.
+		 *  Any stage, idempotent, no allocation; `calm` is kept. */
+		reset() {
+			state.stage = 'READY';
+			state.stageT = 0;
+			state.T = 0;
+			state.stretch = -1;
+			state.holding = false;
+			state.cue = 0;
+			state.tear = 0;
+			state.captureT = 0;
+			state.caught = 0;
+			state.activation = 0;
+			state.labelKey = LABEL_OF.READY;
+			state.flowHidden = false;
+			state.q = 1;
+			state.quiet = 0;
+			state.nextLive = false;
+			state.stillHold = 0;
+			state.log.length = 0;
+			state.time = 0;
+			acc = 0;
+			stretchStartT = 0;
+			stretchShown = 0;
+			clotCurves(0, curves);
+			if (onReset) onReset();
 		},
 		/** Set the clot time directly (screenshots, audits, Skip; G.4). The
 		 *  stage follows T; the tear is open, captures done. */

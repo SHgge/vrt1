@@ -12,12 +12,33 @@
  *
  * Two frames:
  *   world  the artery frame of the flow group (s along the stream, y above
- *          the lining, a ahead): ROLLING, ARRESTED, ENTERING
+ *          the lining, a ahead): ROLLING, ARRESTED
  *   block  the lifted cell block (form (b) of UI-17; placed by the lesson,
  *          front about 3 m from the eye): origin at the centre of its top
  *          (the lining), x along the stream, y up, z towards the student;
  *          the cut face at z = BLOCK_FACE_Z.
- *          MACROPHAGE, ENGULFING, STUCK; the droplets and the followers.
+ *          ENTERING (flattened on the lining from the first frame; held
+ *          there while the fade-in clears, MONOCYTE.enterFadeClearSeconds,
+ *          and then in full view, enterHoldSeconds; then the cell squeezes in
+ *          through it at the top edge of the cut face, centre on the
+ *          lining at the greatest squeeze, and sinks to its place: QA M-2,
+ *          bio fix1 m-1; the block
+ *          is drawn from the very call of goIn() / skip(), so the lesson's
+ *          world fade swaps it in), MACROPHAGE, ENGULFING, STUCK_WAIT,
+ *          STUCK; the droplets and the followers.
+ *
+ * Transitions the lesson may call (all return false when they do not
+ * apply, none allocates):
+ *   start()       FLOWING -> ROLLING
+ *   goIn()        ARRESTED -> ENTERING (block frame from this call on)
+ *   swallow(i)    MACROPHAGE -> ENGULFING
+ *   leave()       STUCK_WAIT -> STUCK: the followers arrive and one
+ *                 macrophage divides (about 5.5 s; followersDone())
+ *   skip()        the rest of the sequence in about 6 s; from FLOWING,
+ *                 ROLLING or ARRESTED it enters ENTERING AT ONCE (block
+ *                 frame from this call on: wrap it in the world fade)
+ *   finish()      ANY state -> DONE (idempotent; nothing drawn, flow back)
+ *   reset()       ANY state -> FLOWING, a fresh task (scene restart)
  */
 import { MAX_STEP_SECONDS, MONOCYTE, SCENE_M_PER_UM, STREAK } from './params.js';
 import { smooth01 } from './flow.js';
@@ -49,6 +70,17 @@ const LABEL_OF = {
 const R_START = (MONOCYTE.diameterUm * SCENE_M_PER_UM) / 2; // 0.08 m
 const R_FOAM = (MONOCYTE.foamDiameterUm * SCENE_M_PER_UM) / 2; // 0.234 m
 const DROPLET_TOTAL = MONOCYTE.droplets.reduce((a, b) => a + b, 0); // 12
+/** ENTERING: still and flattened on the lining this long after the swap
+ *  (the fade-in clears, then the visible hold; real seconds). 1.05 s. */
+const ENTER_HOLD = MONOCYTE.enterFadeClearSeconds + MONOCYTE.enterHoldSeconds;
+/** The followers' arrival and the division (STUCK): 4 steps of 1 s + 1.5 s. */
+const FOLLOW_SECONDS = 4 * 1.0 + 1.5;
+/** "Skip step": ONE factor on every authored duration after the hold, so
+ *  that hold + scaled rest = MONOCYTE.skipSeconds (6 s): (6 - 1.05) /
+ *  (3 + 11.4 + 5.5) = 0.249. */
+const SKIP_SCALE =
+	(MONOCYTE.skipSeconds - ENTER_HOLD) /
+	(MONOCYTE.enterSeconds + MONOCYTE.engulfSeconds.reduce((a, b) => a + b, 0) + FOLLOW_SECONDS);
 /** The block's cut face (src/bio createLiftedBlock 'cell': 0.8 m thick,
  *  cut face at z = +0.4; lesion-meshes.js checks it). The cells and the
  *  droplets of the block sit ON it, so the opaque block never hides them. */
@@ -108,6 +140,9 @@ export function createMonocyteTask(options = {}) {
 		dropletEaten: new Uint8Array(DROPLET_TOTAL),
 		engulfIndex: -1,
 		engulfProgress: 0,
+		/** ENTERING: progress 0..1 of the squeeze through the lining (1 from
+		 *  MACROPHAGE on; the block frame draws it). */
+		enterF: 0,
 		/** Followers (STUCK): how far each has come in 0..1; division 0..1. */
 		followers: new Float32Array(MONOCYTE.followers),
 		division: 0,
@@ -117,6 +152,35 @@ export function createMonocyteTask(options = {}) {
 	};
 	let acc = 0;
 	let skipScale = 1;
+
+	/** Back to the first state (no allocation: the arrays are refilled). */
+	function resetState() {
+		state.state = 'FLOWING';
+		state.stateT = 0;
+		state.labelKey = null;
+		state.flowHidden = false;
+		state.s = s0;
+		state.y = R_START;
+		state.a = a;
+		state.flatten = 1;
+		state.block[0] = HERO_AT[0];
+		state.block[1] = HERO_AT[1];
+		state.block[2] = HERO_AT[2];
+		state.radius = R_START;
+		state.yellow = 0;
+		state.swallowed = 0;
+		state.dropletsArrived = MONOCYTE.droplets[0];
+		state.dropletEaten.fill(0);
+		state.engulfIndex = -1;
+		state.engulfProgress = 0;
+		state.enterF = 0;
+		state.followers.fill(0);
+		state.division = 0;
+		state.skipping = false;
+		state.time = 0;
+		acc = 0;
+		skipScale = 1;
+	}
 
 	function enter(name) {
 		state.state = name;
@@ -139,10 +203,12 @@ export function createMonocyteTask(options = {}) {
 			}
 			case 'ARRESTED':
 				state.flatten = 1 - (1 - MONOCYTE.flatten) * smooth01(t / 0.6);
-				if (state.skipping && t > 0.2 * skipScale) machine.goIn();
 				break;
 			case 'ENTERING': {
-				const f = smooth01(t / (MONOCYTE.enterSeconds * skipScale));
+				// Held flattened on the lining while the fade-in clears and
+				// then in full view (bio fix1 m-1, QA n-1); then the passage.
+				const f = smooth01((t - ENTER_HOLD) / (MONOCYTE.enterSeconds * skipScale));
+				state.enterF = f;
 				state.y = R_START * MONOCYTE.flatten * (1 - f) - 0.25 * f;
 				if (f >= 1) enter('MACROPHAGE');
 				break;
@@ -177,11 +243,14 @@ export function createMonocyteTask(options = {}) {
 				if (state.skipping) machine.leave();
 				break;
 			case 'STUCK': {
-				const step = 1.0 * skipScale;
+				const step = 1.0 * skipScale; // FOLLOW_SECONDS: 4 steps + 1.5 s
 				for (let i = 0; i < state.followers.length; i++)
 					state.followers[i] = smooth01((t - i * step) / (1.5 * skipScale));
 				state.division = smooth01((t - 4 * step) / (1.5 * skipScale));
-				if (state.skipping && state.division >= 1) state.skipping = false;
+				if (state.skipping && state.division >= 1) {
+					state.skipping = false;
+					skipScale = 1;
+				}
 				break;
 			}
 			default:
@@ -204,6 +273,9 @@ export function createMonocyteTask(options = {}) {
 		/** The press "go in" on the arrested cell. */
 		goIn() {
 			if (state.state !== 'ARRESTED') return false;
+			// Flattened on the lining from the first block frame, however
+			// soon after the arrest the press came (QA n-1).
+			state.flatten = MONOCYTE.flatten;
 			enter('ENTERING');
 			return true;
 		},
@@ -237,15 +309,23 @@ export function createMonocyteTask(options = {}) {
 			out[3] = state.dropletEaten[i] || i >= state.dropletsArrived ? 0 : 1 - 0.6 * f;
 			return out;
 		},
-		/** "Skip step": the same sequence in about 6 s (S1 F.2). */
+		/** "Skip step": the same sequence in about 6 s (S1 F.2). Before the
+		 *  block (FLOWING, ROLLING, ARRESTED) the cell is put at the end of
+		 *  its roll, arrested, and ENTERING starts AT ONCE: the block frame
+		 *  is drawn from this call on, so the lesson calls skip() inside a
+		 *  world fade's swap (QA M-2). Returns false once the task is
+		 *  DONE or already skipping. */
 		skip() {
-			skipScale = 0.3;
+			if (state.state === 'DONE' || state.skipping) return false;
+			skipScale = SKIP_SCALE;
 			state.skipping = true;
-			if (state.state === 'FLOWING') enter('ROLLING');
-			if (state.state === 'ROLLING') {
+			if (state.state === 'FLOWING' || state.state === 'ROLLING' || state.state === 'ARRESTED') {
 				state.s = s0 + MONOCYTE.rollLength;
-				enter('ARRESTED');
+				state.flatten = MONOCYTE.flatten;
+				if (state.state === 'FLOWING') state.log.push({ state: 'ROLLING', t: state.time });
+				enter('ENTERING');
 			}
+			return true;
 		},
 		update(dt) {
 			if (!(dt > 0) || state.state === 'FLOWING' || state.state === 'DONE') return;
@@ -259,12 +339,39 @@ export function createMonocyteTask(options = {}) {
 			}
 		},
 		/** The block leaves under a world fade after S2-04: the task ends,
-		 *  its cells are no longer drawn and the flow may show again. */
+		 *  its cells are no longer drawn and the flow may show again. Safe
+		 *  from ANY state (before the roll, mid-roll, in the block, while a
+		 *  skip runs, STUCK reached by a skip before goIn) and idempotent:
+		 *  returns true when it ended the task, false when already DONE. */
 		finish() {
-			state.state = 'DONE';
+			if (state.state === 'DONE') return false;
+			state.skipping = false;
+			skipScale = 1;
+			acc = 0;
+			state.engulfIndex = -1;
+			state.engulfProgress = 0;
+			enter('DONE');
 			state.labelKey = null;
 			state.flowHidden = false;
-			state.log.push({ state: 'DONE', t: state.time });
+			return true;
+		},
+		/** A fresh task in its first state FLOWING (a scene restart, QA
+		 *  M-5); the log is kept and marks the reset. Call it under a fade
+		 *  when the block is up (the block goes at once). */
+		reset() {
+			resetState();
+			state.log.push({ state: 'FLOWING', t: 0, reset: true });
+		},
+		/** The block is drawn for the current state (ENTERING to STUCK). */
+		inBlock() {
+			const n = state.state;
+			return n === 'ENTERING' || n === 'MACROPHAGE' || n === 'ENGULFING' || n === 'STUCK_WAIT' || n === 'STUCK';
+		},
+		/** The followers have all arrived and the division has ended (STUCK,
+		 *  about 5.5 s after leave(), 1.4 s in a skip): the moment the
+		 *  block may go (QA m-10). */
+		followersDone() {
+			return state.state === 'STUCK' && state.division >= 1;
 		},
 		/** Is the roll inside the streak footprint (A-05, Scene 2)? */
 		insideFootprint() {

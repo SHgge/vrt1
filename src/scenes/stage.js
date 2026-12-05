@@ -14,9 +14,10 @@
  * { type: 'press', id, action: true }; plate targets of the scenes emit
  * their own events through `stage.emit`.
  *
- * Uploads (UI-39, QA m-1): at most ONE panel canvas is redrawn and
- * uploaded per frame. A content change that would redraw while the frame's
- * upload is spent waits for the next frame (reading panels first, the
+ * Uploads (UI-39, QA m-1, m-2): at most ONE canvas is redrawn and uploaded
+ * per frame, none in the frame a world fade starts (src/scenes/upload-gate.js,
+ * shared with the read-out slot's pictures). A content change that redraws
+ * waits for the lesson's part of the next frame (reading panels first, the
  * label strip last); `endFrame()` (lesson-app, after every update of the
  * frame) opens the next frame's upload.
  *
@@ -33,11 +34,13 @@ import { barLabelQuad, createControlBar } from '../core/control-bar.js';
 import { createBarLabelDrawer, createCaption, createFigurePage, createFullPanel, createLabelStrip } from '../ui/layouts.js';
 import { createCardPanel, createListPanel, createQuestionPanel, createSystemPanel } from '../ui/read-layouts.js';
 import { createTapTab, getTapMode, setTapMode } from '../core/tap-tab.js';
+import { drainDeferred, endUploadFrame, takeUpload } from './upload-gate.js';
 import { playCue, setReadingDuck } from '../audio/engine.js';
 import { calmStrip } from './strip-values.js';
 import { createMagDial } from '../core/dial.js';
 import { createMonitor } from '../core/monitor.js';
 import { haptic } from '../core/haptics.js';
+import { holdCallouts } from '../ui/callout.js';
 import { updatePanelHints } from '../ui/panel.js';
 
 /** UI-61: answers are inert for 1.0 s after their panel appears; other
@@ -163,18 +166,12 @@ export function createStage({ scene, interactions, cockpit }) {
 	let pausePage = null;
 	let stripContentNow = null;
 
-	// One upload per frame (see the file header).
-	let uploadBudget = 1;
+	// One upload per frame (see the file header): every redraw waits for
+	// the lesson's part of a frame and its free upload (upload-gate.js).
 	const queued = new Map(); // handle -> content
 	const ORDER = [...READING.map((k) => handles[k]), calmPanel, menuPanel, strip];
 	function commit(h, c) {
 		if (!c || !h.wouldRedraw(c)) {
-			queued.delete(h);
-			h.setContent(c);
-			return;
-		}
-		if (uploadBudget > 0) {
-			uploadBudget--;
 			queued.delete(h);
 			h.setContent(c);
 			return;
@@ -186,10 +183,7 @@ export function createStage({ scene, interactions, cockpit }) {
 		for (const h of ORDER) {
 			if (!queued.has(h)) continue;
 			const c = queued.get(h);
-			if (h.wouldRedraw(c)) {
-				if (uploadBudget <= 0) return;
-				uploadBudget--;
-			}
+			if (h.wouldRedraw(c) && !takeUpload()) return;
 			queued.delete(h);
 			h.setContent(c);
 		}
@@ -255,7 +249,15 @@ export function createStage({ scene, interactions, cockpit }) {
 		};
 	}
 
+	/** QA m-1: world callouts yield while a panel taller than a caption
+	 *  (any reading panel but the caption, the calm panel, the menu) stands
+	 *  in zone P; they come back with a caption alone (src/ui/callout.js). */
+	function applyCalloutHold() {
+		holdCallouts(getSessionState().mode !== 'running' || (!!shown && shown.kind !== 'caption'));
+	}
+
 	function applyMode(s) {
+		applyCalloutHold();
 		if (s.mode === 'running') {
 			commit(calmPanel, null);
 			commit(menuPanel, null);
@@ -321,6 +323,7 @@ export function createStage({ scene, interactions, cockpit }) {
 		show(kind, content) {
 			shown = kind ? { kind, content } : null;
 			hint = null;
+			applyCalloutHold();
 			for (const k of READING) handles[k].panel.setHinted(null);
 			if (getSessionState().calm) return;
 			applyShown();
@@ -421,10 +424,11 @@ export function createStage({ scene, interactions, cockpit }) {
 				commit(calmPanel, calmContent());
 			}
 			drainUploads();
+			drainDeferred();
 		},
 		/** End of the lesson's part of a frame: the next upload may go. */
 		endFrame() {
-			uploadBudget = 1;
+			endUploadFrame();
 		},
 		/** World point of a pressable target, for the playthrough driver. */
 		targetPoint(id) {

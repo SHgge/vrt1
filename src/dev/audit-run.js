@@ -40,11 +40,36 @@
  *   head-keepout, flow-angular-speed  src/sim/audits.js on the lesson's own
  *       population (S1 A-09, A-07)
  *   rest-frame-not-mixed  every mesh of Cockpit_Root, UI_* and the Player rig
- *       (controller models) has `fog: false`: the world fade and the calm
+ *       (controller models) has `fog: false` or a fog amount of 0
+ *       (src/render/fog.js getFogAmount, uFogAmount): the world fade and the calm
  *       glass are mixed in the fog code (ART_BIBLE B.2, UI-08, UI-20)
+ *
+ * Preview (`preview=1`, Scenes 2-5; T-006 Wave 3C):
+ *   label-strip  also sampled while world2 / world3 / world4 is shown: the
+ *       magnification, scale and thinning equal stripContent() of the
+ *       scene's own magnification and the world's Nlabel(); the TIME value
+ *       equals the one the simulation's clock says is true now
+ *       (labels.clockKey: ageLapse / dial running -> the age clock from the
+ *       sim's monthsPerSecond; realSpeed -> real; shortened -> shortened;
+ *       slowMotion / slowMotionWaitsCut -> slow motion at the SIM's K;
+ *       modelAnimation -> model; replay -> the sim's replayFactorLabel;
+ *       the clock dial shown -> sped; Scene 4 -> steps shortened); in
+ *       Scene 5 the strip is hidden
+ *   strip-fit  adds the value forms of Scenes 2-4 (age clock, replay, sped,
+ *       shortened, model) and the magnification 100 of Scene 4
+ *   slope-stage  (J.12 ruling 1) every scan point the lesson offers in S3-03
+ *       / S3-04 (sampled while armed) and the tear's parts (crack ends, the
+ *       cue ring) inside SLOPE_STAGE and >= 3 m from E (core slopeStageCheck)
+ *   capture-on-patch  (F-101) src/sim auditCaptureOnPatch on the lesson's
+ *       own Scene 3 sim, sampled every 30 frames while world3 is shown
+ *   lesion-S2 / lesion-S3  src/sim auditLesion on the lesson's sims: the
+ *       model audits, flow-angular-speed (with the station factor) and
+ *       head-keepout on the Scene 2 / Scene 3 populations
  */
 import * as THREE from 'three';
 
+import { AGE_MARKS, AGE_RUN_SECONDS } from '../core/time-dials.js';
+import { CRACK, DEPOSIT, depositSurface } from '../bio/deposit-shape.js';
 import {
 	MAGNIFICATION,
 	STRIP_K_MAX_PLAIN,
@@ -53,11 +78,13 @@ import {
 	STRIP_N_MAX,
 	STRIP_N_MIN,
 } from '../sim/params.js';
-import { MAG_MARKS, scaleValue, stripContent } from '../scenes/strip-values.js';
+import { MAG_MARKS, ageClock, lapseValue, magValue, replayValue, scaleValue, stripContent, timeValue } from '../scenes/strip-values.js';
 import { META, STRINGS, TEMPLATES, fill, groupDigits } from '../lesson/strings.js';
-import { ZONES, angularRect, rectInZone } from '../core/layout.js';
+import { ZONES, angularRect, rectInZone, slopeStageCheck } from '../core/layout.js';
+import { auditCaptureOnPatch, auditLesion } from '../sim/audits-lesion.js';
 import { auditFlowAngularSpeed, auditHeadKeepout } from '../sim/audits.js';
 import { isWorldFadeRunning, veilAmount } from '../core/fade.js';
+import { getFogAmount } from '../render/fog.js';
 import { getSessionState } from '../core/session-state.js';
 import { measureLine } from '../ui/text.js';
 
@@ -321,6 +348,7 @@ export function startAuditRun(globals, frameHooks) {
 	let stripPending = null;
 	function sampleStrip(ctx) {
 		if (frame % STRIP_EVERY) return;
+		if (pv && !world1.root.visible) return samplePreviewStrip(ctx);
 		if (!world1.root.visible || ctx.mode !== 'running' || isWorldFadeRunning()) {
 			stripPending = null;
 			return;
@@ -346,6 +374,155 @@ export function startAuditRun(globals, frameHooks) {
 			if (stripPending && strip.mismatch.length < LIST_MAX) strip.mismatch.push(rec);
 			stripPending = rec;
 		} else stripPending = null;
+	}
+
+	// ── preview (Scenes 2-5) ────────────────────────────────────────────
+	const pv = lesson.preview || null;
+	const pstrip = { samples: { 2: 0, 3: 0, 4: 0, 5: 0 }, mismatch: [], timeMismatch: [], visibleInS5: [], notVisible: [], keys: {}, skipped: {}, calls: 0 };
+	let pstripPending = null;
+	function previewCellsVisible() {
+		if (!pv) return false;
+		return (pv.world2.root.visible && pv.world2.s2.meshes.some((m) => m.visible)) || (pv.world3.root.visible && pv.world3.s3.meshes.some((m) => m.visible));
+	}
+	function simTime(sceneNo) {
+		// The time value the simulation's clock says is true now.
+		if (sceneNo === 2) {
+			const s2 = pv.world2.s2;
+			const dial = pv.devices2.ageDial.dial;
+			const key = dial.running ? 'ageLapse' : s2.labels.clockKey;
+			const K = s2.labels.K;
+			if (key === 'ageLapse') return { key, value: fill('STRIP.fld.time.4', { MO: groupDigits(Math.round(s2.labels.monthsPerSecond)) })[0], K };
+			if (key === 'realSpeed') return { key, value: timeValue('real', K), K };
+			if (key === 'shortened') return { key, value: timeValue('shortened', K), K };
+			if (key === 'slowMotion') return { key, value: timeValue('slow', K), K };
+			return { key, value: null, K };
+		}
+		if (sceneNo === 3) {
+			const s3 = pv.world3.s3;
+			const K = s3.labels.K;
+			if (pv.devices3.clockDial.group.visible) return { key: 'clockDial', value: timeValue('sped', K), K };
+			const key = s3.labels.clockKey;
+			if (key === 'slowMotion' || key === 'slowMotionWaitsCut') return { key, value: timeValue('slow', K), K };
+			if (key === 'modelAnimation') return { key, value: timeValue('model', K), K };
+			if (key === 'replay') return { key, value: replayValue(s3.labels.replayFactorLabel), K };
+			return { key, value: null, K };
+		}
+		return { key: 'stepsShortened', value: timeValue('shortened', 0), K: 0 };
+	}
+	function samplePreviewStrip(ctx) {
+		pstrip.calls++;
+		const cur = engine.current;
+		const sceneNo = cur ? cur.scene : null;
+		const why = ctx.mode !== 'running' ? `mode ${ctx.mode}` : isWorldFadeRunning() ? 'fade' : veilAmount() > 0.001 ? 'veil' : null;
+		if (why) {
+			pstrip.skipped[`${sceneNo} ${why}`] = (pstrip.skipped[`${sceneNo} ${why}`] || 0) + 1;
+			pstripPending = null;
+			return;
+		}
+		const shownStrip = isEffectivelyVisible(stage.strip.mesh);
+		if (sceneNo === 5) {
+			pstrip.samples[5]++;
+			if (shownStrip && pstrip.visibleInS5.length < LIST_MAX) pstrip.visibleInS5.push({ frame, step: ctx.step, text: ((stage.strip.report().fit || []).find((f) => f.id === 'row1') || {}).text });
+			return;
+		}
+		const w = sceneNo === 2 ? pv.world2 : sceneNo === 3 ? pv.world3 : sceneNo === 4 ? pv.world4 : null;
+		if (!w || !w.root.visible) {
+			pstrip.skipped[`${sceneNo} world hidden`] = (pstrip.skipped[`${sceneNo} world hidden`] || 0) + 1;
+			return;
+		}
+		pstrip.samples[sceneNo]++;
+		if (!shownStrip) {
+			if (pstrip.notVisible.length < LIST_MAX) pstrip.notVisible.push({ frame, step: ctx.step });
+			return;
+		}
+		const rep = stage.strip.report();
+		const row1 = (rep.fit || []).find((f) => f.id === 'row1');
+		const shown = row1 ? row1.text.split(' | ') : [];
+		const sim = simTime(sceneNo);
+		const want =
+			sceneNo === 4
+				? stripContent({ mag: 100, time: 'shortened', scene4: true }).values
+				: stripContent({ mag: 20000, time: 'slow', K: sim.K, N: w.Nlabel(), lapse: ageClock(AGE_RUN_SECONDS.map((seconds, i) => ({ years: AGE_MARKS[i + 1] - AGE_MARKS[i], seconds }))), R: 1 }).values;
+		const keyRec = `${ctx.step} ${sim.key}`;
+		pstrip.keys[keyRec] = (pstrip.keys[keyRec] || 0) + 1;
+		const diff = [0, 1, 3].filter((i) => want[i] !== shown[i]);
+		const timeDiff = sim.value !== null && sim.value !== shown[2];
+		const rec = { frame, step: ctx.step, simKey: sim.key, shown, want: [want[0], want[1], sim.value, want[3]] };
+		if (diff.length || timeDiff) {
+			if (pstripPending) {
+				if (diff.length && pstrip.mismatch.length < LIST_MAX) pstrip.mismatch.push(rec);
+				else if (timeDiff && pstrip.timeMismatch.length < 40) {
+					const last = pstrip.timeMismatch[pstrip.timeMismatch.length - 1];
+					if (!last || last.step !== rec.step || last.simKey !== rec.simKey || last.shown[2] !== rec.shown[2]) pstrip.timeMismatch.push({ ...rec, n: 1 });
+					else last.n++;
+				}
+			}
+			pstripPending = rec;
+		} else pstripPending = null;
+	}
+	// slope stage and capture-on-patch: sampled while Scene 3 runs.
+	const slope = { targets: new Map(), checked: 0, played: false };
+	const capture = { samples: 0, fails: [], last: null };
+	// tap-tab (J.12 ruling 2): while shown, in zone ST on the control side, >= 3 x 3 degrees.
+	const tab = { frames: 0, steps: new Set(), out: [], small: [] };
+	function sampleTapTab(ctx) {
+		const t = stage.tapTab;
+		if (!t || !t.visible || !isEffectivelyVisible(t.mesh) || frame % 10) return;
+		tab.frames++;
+		tab.steps.add(ctx.step);
+		const r = angularRect(t.mesh, t.rect);
+		const side = stage.controlSide === -1 || stage.controlSide === 'left' ? -1 : 1;
+		if (!rectInZone(r, ZONES.ST, side) && tab.out.length < LIST_MAX) tab.out.push({ step: ctx.step, yaw: r.yaw.map(r1), elev: r.elev.map(r1) });
+		if ((r.yaw[1] - r.yaw[0] < 3 - 1e-3 || r.elev[1] - r.elev[0] < 3 - 1e-3) && tab.small.length < LIST_MAX) tab.small.push({ step: ctx.step, w: r1(r.yaw[1] - r.yaw[0]), h: r1(r.elev[1] - r.elev[0]) });
+	}
+	function samplePreview(ctx) {
+		sampleTapTab(ctx);
+		const w3 = pv.world3;
+		if (!w3.root.visible) return;
+		if (w3.scan.kind && frame % 2 === 0) {
+			for (const p of w3.scanPoints()) {
+				const id = `${p.kind}-${p.index}`;
+				if (!slope.targets.has(id)) slope.targets.set(id, { id, point: p.pos.clone(), step: ctx.step });
+			}
+		}
+		if (frame % 30 === 0) {
+			const r = auditCaptureOnPatch(w3.s3);
+			capture.samples++;
+			capture.last = r;
+			if (!r.pass && capture.fails.length < LIST_MAX) capture.fails.push({ frame, step: ctx.step, anchors: r.anchors.filter((a) => !a.inOpening || !a.inSite), live: (r.live || []).filter((l) => l.offsetM > 0.001) });
+		}
+	}
+	function slopeParts() {
+		const P = [0, 0, 0];
+		const N = [0, 0, 0];
+		const at = (x, a, off = 0) => {
+			depositSurface(x, a, P, N);
+			return new THREE.Vector3(P[0] + N[0] * off, P[1] + N[1] * off, P[2] + N[2] * off);
+		};
+		const parts = [
+			{ id: 'crack-low', point: at(CRACK.x, CRACK.a0) },
+			{ id: 'crack-high', point: at(CRACK.x, CRACK.a1) },
+			{ id: 'tear', point: at(CRACK.x, DEPOSIT.tear.a) },
+		];
+		const ring = scene.getObjectByName('Artery_TearCue');
+		if (ring) {
+			ring.updateWorldMatrix(true, false);
+			const g = ring.geometry;
+			if (!g.boundingSphere) g.computeBoundingSphere();
+			const c = ring.getWorldPosition(new THREE.Vector3());
+			const eye = new THREE.Vector3(0, 1.2, 0);
+			const dir = c.clone().sub(eye).normalize();
+			const up = new THREE.Vector3(0, 1, 0).addScaledVector(dir, -dir.y).normalize();
+			const right = new THREE.Vector3().crossVectors(dir, up).normalize();
+			const r = 0.42;
+			parts.push(
+				{ id: 'cue-ring-low', point: c.clone().addScaledVector(up, -r) },
+				{ id: 'cue-ring-high', point: c.clone().addScaledVector(up, r) },
+				{ id: 'cue-ring-left', point: c.clone().addScaledVector(right, -r) },
+				{ id: 'cue-ring-right', point: c.clone().addScaledVector(right, r) },
+			);
+		}
+		return parts;
 	}
 
 	// ── text-fits ───────────────────────────────────────────────────────
@@ -468,13 +645,14 @@ export function startAuditRun(globals, frameHooks) {
 		const ctx = {
 			step: cur ? cur.step : lesson.ended ? 'END' : '-',
 			mode: s.mode,
-			cellsVisible: world1.root.visible && world1.flow.meshes.some((m) => m.visible),
+			cellsVisible: (world1.root.visible && world1.flow.meshes.some((m) => m.visible)) || previewCellsVisible(),
 		};
 		sampleTextures(ctx);
 		if (!lesson.started) return;
 		sampleControls(ctx);
 		sampleMonitor(ctx);
 		sampleStrip(ctx);
+		if (pv) samplePreview(ctx);
 		sampleTexts(ctx);
 		const shown = stage.shown;
 		// A new content object is a new view of the page (e.g. the S1-07
@@ -577,25 +755,71 @@ export function startAuditRun(globals, frameHooks) {
 		const pairs = MAG_MARKS.map((m) => [fill('STRIP.fld.mag', { MAG: groupDigits(m, { plain4: true }) })[0], scaleValue(m)]);
 		const Ks = [1, 10, 100, 1000, 3000, 5000, STRIP_K_MAX_PLAIN, 14150, STRIP_K_MAX_STATION];
 		const times = [STRINGS['STRIP.fld.time.1'], STRINGS['STRIP.fld.time.2'], ...Ks.map((K) => fill('STRIP.fld.time.3', { F: groupDigits(K) })[0])];
+
 		const Ns = [0, STRIP_N_MIN, 999, 1000, STRIP_N_MAX];
 		const thins = Ns.map((N) => (N ? fill('STRIP.fld.thin.1', { N: String(N) })[0] : STRINGS['STRIP.fld.thin.2']));
+		// D-015: the strip's own row-1 limits per layout (normal / tight /
+		// tightest); the fixed constants are the fallback for a strip that
+		// does not report them.
+		const lim = st.row1Limits || {};
+		const normalLimit = lim.normal || ROW1_MM;
+		const tightLimit = lim.tight || ROW1_TIGHT_MM;
+		const tightestLimit = lim.tightest || tightLimit;
+		const layoutOf = (mm) => (mm <= normalLimit ? 'normal' : mm <= tightLimit ? 'tight' : 'tightest');
 		let worst = { mm: 0 };
 		let combos = 0;
 		const fails = [];
 		const tight = [];
+		const tightest = [];
 		for (const [m, s] of pairs)
 			for (const t of times)
 				for (const n of thins) {
 					combos++;
 					const mm = st.measureRow1([m, s, t, n]);
-					const layout = mm <= ROW1_MM ? 'normal' : 'tight';
-					if (mm > ROW1_TIGHT_MM) fails.push({ values: [m, s, t, n], mm });
+					const layout = layoutOf(mm);
+					if (mm > tightestLimit) fails.push({ values: [m, s, t, n], mm });
+					else if (layout === 'tightest' && tightest.length < 6) tightest.push({ values: [m, s, t, n], mm });
 					else if (layout === 'tight' && tight.length < 6) tight.push({ values: [m, s, t, n], mm });
 					if (mm > worst.mm) worst = { values: [m, s, t, n], mm, layout };
 				}
+		// Scenes 2-4 (preview): their own row-1 forms at the values the
+		// scenes can show - 20 000x with the age clock (the computed months
+		// and the whole-year form), the replay factor, the muscle clock,
+		// steps shortened, model animation and slow motion at the K of the
+		// sims, each with the thinning of that scene (1/N of the Scene 2 / 3
+		// populations, or the dash when no cells are drawn); 100x with steps
+		// shortened and the Scene 4 dash.
+		const preview = { combos: 0, worst: { mm: 0 }, fails: [], tight: [], tightest: [] };
+		if (pv) {
+			const lapse = ageClock(AGE_RUN_SECONDS.map((seconds, i) => ({ years: AGE_MARKS[i + 1] - AGE_MARKS[i], seconds })));
+			const pTimes = [
+				lapseValue(lapse),
+				fill('STRIP.fld.time.9', { Y: String(Math.max(1, Math.round(lapse.MO / 12))) })[0],
+				replayValue(pv.world3.s3.labels.replayFactorLabel),
+				STRINGS['STRIP.fld.time.6'],
+				STRINGS['STRIP.fld.time.7'],
+				STRINGS['STRIP.fld.time.8'],
+				STRINGS['STRIP.fld.time.2'],
+				fill('STRIP.fld.time.3', { F: groupDigits(pv.world2.s2.labels.K) })[0],
+				fill('STRIP.fld.time.3', { F: groupDigits(pv.world3.s3.labels.K) })[0],
+			];
+			const pThins = [STRINGS['STRIP.fld.thin.2'], fill('STRIP.fld.thin.1', { N: String(Math.round(pv.world2.s2.labels.Nlabel)) })[0], fill('STRIP.fld.thin.1', { N: String(Math.round(pv.world3.s3.labels.Nlabel)) })[0]];
+			const rows = [];
+			for (const t of pTimes) for (const n of pThins) rows.push([magValue(20000), scaleValue(20000), t, n]);
+			rows.push([magValue(100), scaleValue(100), STRINGS['STRIP.fld.time.7'], STRINGS['STRIP.fld.thin.3']]);
+			for (const v of rows) {
+				preview.combos++;
+				const mm = st.measureRow1(v);
+				const layout = layoutOf(mm);
+				if (mm > tightestLimit) preview.fails.push({ values: v, mm });
+				else if (layout === 'tightest' && preview.tightest.length < 6) preview.tightest.push({ values: v, mm });
+				else if (layout === 'tight' && preview.tight.length < 6) preview.tight.push({ values: v, mm });
+				if (mm > preview.worst.mm) preview.worst = { values: v, mm, layout };
+			}
+		}
 		// The four-digit N and the age / replay forms of Scenes 2-3 are not in
 		// this slice; they are listed so the next scene adds them.
-		const notInSlice = ['STRIP.fld.time.4', 'STRIP.fld.time.5', 'STRIP.fld.time.9', `magnification ${STRIP_MAG_VALUES.filter((m) => !MAG_MARKS.includes(m)).join(', ')}`];
+		const notInSlice = pv ? [`magnification ${STRIP_MAG_VALUES.filter((m) => !MAG_MARKS.includes(m)).join(', ')}`] : ['STRIP.fld.time.4', 'STRIP.fld.time.5', 'STRIP.fld.time.9', `magnification ${STRIP_MAG_VALUES.filter((m) => !MAG_MARKS.includes(m)).join(', ')}`];
 		// Row 2: every note, and the note templates at their widest values.
 		const notes = [];
 		const ctx = st.panel.ctx;
@@ -618,7 +842,7 @@ export function startAuditRun(globals, frameHooks) {
 			if (mm > noteWorst.mm) noteWorst = { row: k, mm, chars: v.length };
 			if (mm > ROW2_MM) noteFails.push({ row: k, mm });
 		}
-		return { combos, worst, fails, tight, notInSlice, noteWorst, noteFails, notes: notes.length };
+		return { combos, worst, fails, tight, tightest, limits: { normal: normalLimit, tight: tightLimit, tightest: tightestLimit }, notInSlice, noteWorst, noteFails, notes: notes.length, preview };
 	}
 
 	function finish() {
@@ -711,14 +935,16 @@ export function startAuditRun(globals, frameHooks) {
 		const sf = stripFit();
 		list.push({
 			id: 'strip-fit',
-			pass: !sf.fails.length && !sf.noteFails.length,
+			pass: !sf.fails.length && !sf.noteFails.length && !sf.preview.fails.length,
 			detail:
-				`${sf.combos} row-1 combinations (each magnification with its own scale value; every declared time factor and N): widest ${r1(sf.worst.mm)} mm (${sf.worst.layout}; ${JSON.stringify(sf.worst.values)}); limit ${ROW1_MM} / ${ROW1_TIGHT_MM} mm tight` +
+				`${sf.combos} row-1 combinations (each magnification with its own scale value; every declared time factor and N): widest ${r1(sf.worst.mm)} mm (${sf.worst.layout}; ${JSON.stringify(sf.worst.values)}); limits ${sf.limits.normal} / ${sf.limits.tight} / ${sf.limits.tightest} mm (normal / tight / tightest, the strip's own row1Limits, D-015)` +
 				(sf.tight.length ? `; ${sf.tight.length} need the tight layout, e.g. ${JSON.stringify(sf.tight[0])}` : '') +
+				(sf.tightest.length ? `; ${sf.tightest.length} need the tightest layout, e.g. ${JSON.stringify(sf.tightest[0])}` : '') +
 				`; not in this slice: ${sf.notInSlice.join(', ')}` +
 				`; widest of ${sf.notes} notes ${sf.noteWorst.mm} mm (${sf.noteWorst.row}), limit ${ROW2_MM}` +
 				(sf.fails.length ? `; OVER: ${JSON.stringify(sf.fails.slice(0, 4))}` : '') +
-				(sf.noteFails.length ? `; notes over: ${JSON.stringify(sf.noteFails)}` : ''),
+				(sf.noteFails.length ? `; notes over: ${JSON.stringify(sf.noteFails)}` : '') +
+				(sf.preview.combos ? `; Scenes 2-4: ${sf.preview.combos} combinations, widest ${r1(sf.preview.worst.mm)} mm (${JSON.stringify(sf.preview.worst.values)})` + (sf.preview.tight.length ? `, ${sf.preview.tight.length} need the tight layout (e.g. ${JSON.stringify(sf.preview.tight[0])})` : '') + (sf.preview.tightest.length ? `, ${sf.preview.tightest.length} need the tightest layout (${JSON.stringify(sf.preview.tightest)})` : '') + (sf.preview.fails.length ? `, OVER: ${JSON.stringify(sf.preview.fails.slice(0, 4))}` : '') : ''),
 			data: sf,
 		});
 		// rest frame: ART_BIBLE B.2 "Cockpit and UI materials are not fogged
@@ -739,7 +965,7 @@ export function startAuditRun(globals, frameHooks) {
 			if (!rest) return;
 			restMeshes++;
 			const ms = Array.isArray(o.material) ? o.material : [o.material];
-			if (ms.some((m) => m && m.fog === true)) {
+			if (ms.some((m) => m && getFogAmount(m) > 0)) {
 				const where = player && isUnder(o, player) ? 'Player' : cockpitRoot && isUnder(o, cockpitRoot) ? 'Cockpit_Root' : 'UI';
 				mixed.push(`${o.name || o.type} (${where})`);
 			}
@@ -748,7 +974,7 @@ export function startAuditRun(globals, frameHooks) {
 			id: 'rest-frame-not-mixed',
 			pass: mixed.length === 0,
 			detail: mixed.length
-				? `${mixed.length} of ${restMeshes} cockpit / UI / controller meshes have fog: true, so the world fade and the calm glass mix them away: ${[...new Set(mixed)].slice(0, 25).join(', ')}`
+				? `${mixed.length} of ${restMeshes} cockpit / UI / controller meshes have a fog amount above 0, so the world fade and the calm glass mix them away: ${[...new Set(mixed)].slice(0, 25).join(', ')}`
 				: `${restMeshes} cockpit / UI / controller meshes, none fogged`,
 		});
 		// sim audits on the lesson's own population
@@ -767,7 +993,78 @@ export function startAuditRun(globals, frameHooks) {
 		} catch (err) {
 			list.push({ id: 'flow-angular-speed', pass: false, detail: `did not run: ${err.message}` });
 		}
+		if (pv) previewAssertions(list);
 		return list;
+	}
+
+	function previewAssertions(list) {
+		const ps = pstrip;
+		const total = ps.samples[2] + ps.samples[3] + ps.samples[4];
+		list.push({
+			id: 'label-strip-S2-S5',
+			pass: total > 0 && !ps.notVisible.length && !ps.mismatch.length && !ps.timeMismatch.length && !ps.visibleInS5.length,
+			detail:
+				`samples S2 ${ps.samples[2]}, S3 ${ps.samples[3]}, S4 ${ps.samples[4]}, S5 ${ps.samples[5]}` +
+				(ps.notVisible.length ? `; strip not visible: ${JSON.stringify(ps.notVisible.slice(0, 4))}` : '') +
+				(ps.mismatch.length ? `; magnification / scale / thinning differ: ${JSON.stringify(ps.mismatch.slice(0, 4))}` : '') +
+				(ps.timeMismatch.length ? `; time value differs from the sim's clock (step, sim key, shown, want, samples): ${ps.timeMismatch.map((r) => `${r.step} ${r.simKey} "${r.shown[2]}" want "${r.want[2]}" x${r.n}`).join('; ')}` : '') +
+				(ps.visibleInS5.length ? `; strip visible in Scene 5: ${JSON.stringify(ps.visibleInS5.slice(0, 2))}` : '') +
+				`; sim keys seen: ${JSON.stringify(ps.keys)}; calls ${ps.calls}, not sampled: ${JSON.stringify(ps.skipped)}`,
+			data: ps,
+		});
+		// The tab shows only when offered (hint 2) or in tap mode, which the
+		// driver never reaches: its placed rectangle is also checked hidden.
+		if (stage.tapTab) {
+			const t = stage.tapTab;
+			t.mesh.updateWorldMatrix(true, false);
+			const r = angularRect(t.mesh, t.rect);
+			const side = stage.controlSide === -1 ? -1 : 1;
+			tab.placed = { yaw: r.yaw.map(r1), elev: r.elev.map(r1), inST: rectInZone(r, ZONES.ST, side), side };
+			if (!tab.placed.inST) tab.out.push({ step: 'placed', yaw: tab.placed.yaw, elev: tab.placed.elev });
+			if (r.yaw[1] - r.yaw[0] < 3 - 1e-3 || r.elev[1] - r.elev[0] < 3 - 1e-3) tab.small.push({ step: 'placed', w: r1(r.yaw[1] - r.yaw[0]), h: r1(r.elev[1] - r.elev[0]) });
+		}
+		list.push({
+			id: 'tap-tab',
+			pass: !!tab.placed && !tab.out.length && !tab.small.length,
+			detail: `placed ${JSON.stringify(tab.placed || null)}; ${tab.frames} samples while the tap tab was shown (steps ${[...tab.steps].join(', ') || 'none'}; it shows only when offered by hint 2 or in tap mode)` + (tab.out.length ? `; outside zone ST: ${JSON.stringify(tab.out.slice(0, 4))}` : '') + (tab.small.length ? `; under 3 x 3 degrees: ${JSON.stringify(tab.small.slice(0, 4))}` : ''),
+		});
+		const targets = [...slope.targets.values()];
+		// Scan points are expected only if the played S3-03 was completed by
+		// the student (not on s3=diagram / s3=skip, nor after a skip of
+		// S3-03 or the calm panel's divert out of it).
+		slope.played = engine.records.some((r) => r.id === 'S3-03' && r.status === 'done');
+		let ss = null;
+		try {
+			ss = slopeStageCheck({ targets, parts: slopeParts() });
+		} catch (err) {
+			ss = { pass: false, failed: [{ why: `did not run: ${err.message}` }], rows: [] };
+		}
+		list.push({
+			id: 'slope-stage',
+			pass: (targets.length > 0 || !slope.played) && !!ss.pass,
+			detail: `${targets.length} scan points offered in Scene 3${slope.played ? '' : ' (the played S3-03 did not complete on this route: scan points not applicable)'}, ${ss.rows.length - targets.length} tear parts` + (ss.failed.length ? `; FAILED: ${JSON.stringify(ss.failed.slice(0, 8))}` : '; all inside the slope stage and >= 3 m') + `; rows: ${JSON.stringify(ss.rows.map((r) => [r.id, r.yaw, r.elev, r.distanceM]))}`,
+			data: ss,
+		});
+		list.push({
+			id: 'capture-on-patch',
+			pass: capture.samples > 0 && !capture.fails.length && !!(capture.last && capture.last.pass),
+			detail: `${capture.samples} samples while Scene 3 was shown` + (capture.fails.length ? `; FAILED: ${JSON.stringify(capture.fails.slice(0, 4))}` : '; every anchor in the opening and the site, every stopped platelet at its anchor') + (capture.last ? `; source ${capture.last.source}` : ''),
+			data: capture.last,
+		});
+		for (const [sceneNo, sim] of [
+			[2, pv.world2.s2],
+			[3, pv.world3.s3],
+		]) {
+			try {
+				const r = auditLesion({ scene: sceneNo, sim });
+				const parts = Object.entries(r)
+					.filter(([, v]) => v && typeof v === 'object' && v.pass !== undefined)
+					.map(([k, v]) => `${k} ${v.pass ? 'PASS' : 'FAIL'}`);
+				list.push({ id: `lesion-S${sceneNo}`, pass: !!r.pass, detail: `${parts.join(', ')}; flow-angular-speed ${JSON.stringify(r.flowAngularSpeed ? { pass: r.flowAngularSpeed.pass, worst: r.flowAngularSpeed.worst || r.flowAngularSpeed.summary } : null).slice(0, 300)}; head-keepout ${JSON.stringify(r.headKeepout ? { pass: r.headKeepout.pass, nearest: r.headKeepout.nearestM || r.headKeepout.nearest } : null).slice(0, 200)}`, data: r });
+			} catch (err) {
+				list.push({ id: `lesion-S${sceneNo}`, pass: false, detail: `did not run: ${err.message}` });
+			}
+		}
 	}
 
 	return { finish };

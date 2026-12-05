@@ -184,3 +184,45 @@ Why: the owner asked for speed; the Phase 2 pattern (owners in parallel, each wi
 worked.
 Risk accepted: the slice's quality and comfort bar is not yet confirmed on the headset (DC-021, DC-022, GATE 2); a
 finding there may require changes in Phase 3 work too.
+
+## D-014 Defaults for the open decisions of the QA preview review (M-3, M-6)
+
+Date: 2026-12-04 16:29 +0800
+By: main session under D-008 (competition entry: take defaults, do not ask non-blocking questions).
+Decision: (1) M-3: `S2-04.fbr.2` is shown as a caption with its button instead of a full page, so the cell it names stays
+visible; the text is unchanged (no content change, no new review needed). (2) M-6: the jury demo is not cut further now;
+SCENES B.4 is re-timed to the measured driver times (route=demo about 7 min) and the strict 5-minute form (demo5) is
+withdrawn as a promise; it stays available as a route. The other decisions of the review (m-5, m-6, m-10, m-11, m-20)
+wait for the next fix round.
+Why: both choices change no science and no student text, and they are the smallest safe changes before GATE 3.
+
+## D-015 Defaults for fix round 2 (S2-07 card line form, pause preset)
+
+Date: 2026-12-05 01:20 +0800
+By: main session under D-008.
+Decision: (1) The S2-07 tobacco card shows SCRIPT row S2-07.card.1 on one line («Тамхи татах»), same words, for the
+3-line card limit; biomedical-content-expert confirms the line form at its next review. (2) The link preset
+`pause=60|45|0` (default 60) sets the calm-pause length; "continue" appears at length minus 15 s (60 -> 45 s as in
+C1-01; 0 -> at once). (3) strip-fit reads the strip's own row limits (normal / tight / tightest, 0.25 degree icon gap);
+UI_RULES J.10 ruling 1 gets that line at the next UI rules edit.
+Why: layout-only choices, no new text and no science change.
+
+## D-016 Program and geometry budget (render review 2026-12-05)
+
+Date: 2026-12-05 02:10 +0800
+By: main session under D-008.
+Decision: keep `programs_total` 40 and reach it with the render review's plan (L-1..L-4 by the lesson-designer, the
+fog-amount uniform R-1 / R-2 by quest-render-engineer then cell-lookdev-artist); no budget raise unless the plan fails.
+The per-state geometry row of PERF_BUDGET D.5 becomes "geometry in use in that state" (the resident total keeps its
+16 MiB ceiling); quest-render-engineer edits PERF_BUDGET and perf.sh accordingly. Texture sharing (one wall paving
+per kind, smear 1024, angio overlay POT) is approved, the look signed off by cell-lookdev-artist.
+Why: frame cost is unaffected; the plan reaches the budget without raising it; the geometry row measured the wrong thing.
+
+## D-017 Timing overruns after the fix rounds (QA recheck m-11, n-4)
+
+Date: 2026-12-05 03:08 +0800
+By: main session under D-008.
+Decision: Scene 3 at 242.3 s for 240, S2-04 at 72.9 s for 70 and C2-01 at 77.9 s for 60 (model seconds of the
+scripted driver) are accepted for now; nothing is cut. The class stopwatch run on the headset (DC-T6-11) decides
+whether a cut is needed. Main route total 1,367 model s (22.8 min) stays inside the 25-minute headset budget.
+Why: the overruns are 1-30 % of single blocks, the lesson total fits, and cutting would change student text.

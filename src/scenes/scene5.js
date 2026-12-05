@@ -1,8 +1,10 @@
 /**
  * @file Scene 5 - debrief in the headset (owner: lesson-designer; SCENES C
  * "Scene 5", budget 2:00; T-006 step 1c). Every page is a full panel; the
- * label strip is hidden; the treatment room is still. Nothing here needs
- * another owner's part except the finish sound (src/audio cues).
+ * label strip is hidden; the treatment room is still and EMPTY: Scene 4's
+ * exhibit (the cut model with its wire, its callout, the picture) leaves
+ * under one world fade at the scene's start (QA m-15, bio m-7). Nothing
+ * here needs another owner's part except the finish sound (src/audio cues).
  *
  * Completion conditions (SCENES; each by a deliberate action, rule 1):
  *   S5-01  tap the four cards in the order of the story (a wrong order:
@@ -53,7 +55,8 @@ const TAKEAWAYS = Object.freeze([
 const SIMPLIFIED = Object.freeze(Array.from({ length: 18 }, (_, i) => `LOG.simp.${i + 1}`));
 
 /**
- * @param {{ stage, log, route, labels?: { N: number, F: number } }} env
+ * @param {{ stage, log, route, labels?: { N: number, F: number },
+ *   world4?: { clearExhibit?: () => Promise<void> } }} env
  */
 export function createScene5(env) {
 	const { stage, log, route } = env;
@@ -103,13 +106,15 @@ export function createScene5(env) {
 					stage.show('cards', orderPage({ wrong: true, outlined }).content);
 					ctx.again();
 				}
-				stage.show('cards', { ...orderPage({ order: RIGHT_ORDER }).content, buttons: [{ id: 'next', label: STRINGS['NAV.btn.1'] }] });
+				// "next" beside the line, not in a row under the cards (C.2a
+				// budget 5 with a button row is 3 text lines; QA m-5).
+				stage.show('cards', { ...orderPage({ order: RIGHT_ORDER }).content, button: { id: 'next', label: STRINGS['NAV.btn.1'] } });
 				ctx.page({ type: 'press', chars: 0, hint: hinter(stage, { button: 'next' }) });
 				await ctx.waitPress('next');
 			},
 			async skip(ctx) {
 				log.firstChoice('S5-01', null);
-				await through(ctx, { kind: 'cards', content: { ...orderPage({ order: RIGHT_ORDER }).content, buttons: [{ id: 'next', label: STRINGS['NAV.btn.1'] }] } });
+				await through(ctx, { kind: 'cards', content: { ...orderPage({ order: RIGHT_ORDER }).content, button: { id: 'next', label: STRINGS['NAV.btn.1'] } } });
 			},
 		},
 		{
@@ -199,6 +204,7 @@ export function createScene5(env) {
 			// ends (SOUND_LIST B.10).
 			enterAudioScene(5);
 			stage.setStrip(null);
+			if (env.world4 && env.world4.clearExhibit) await env.world4.clearExhibit();
 		},
 		async exit() {},
 		async restart() {},

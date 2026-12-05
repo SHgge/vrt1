@@ -519,6 +519,10 @@ function mergeDome(geometry, eye, radius) {
 	return merged;
 }
 
+/** The wall's paving and grain, built by the first createWall (D-016). */
+let pavingCache = null;
+let grainCache = null;
+
 /**
  * The wall round the seat: group `Artery_Wall` with `Artery_Wall_Near`,
  * `Artery_Wall_Middle`, `Artery_Wall_Far` (the far ring carries the closing
@@ -539,8 +543,14 @@ function mergeDome(geometry, eye, radius) {
  */
 export function createWall(options = {}) {
 	const t0 = performance.now();
-	const paving = createPavingTexture();
-	const grain = createGrainTexture();
+	// Same seeds every call: one paving and one grain for every wall
+	// (D-016; worlds 1-3 held three identical 5.33 MiB copies). Later walls
+	// share them, so never dispose `textures` of one wall while another
+	// still draws.
+	pavingCache ||= createPavingTexture();
+	grainCache ||= createGrainTexture();
+	const paving = pavingCache;
+	const grain = grainCache;
 	const material = createWallMaterial(paving.texture, grain);
 	const eye = new THREE.Vector3(0, SIZES.eyeAboveWall, 0);
 	const reliefScale = options.relief === undefined ? 1 : options.relief;

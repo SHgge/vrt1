@@ -98,6 +98,25 @@ export function isDemo(route) {
 }
 
 
+/** Calm pause lengths of the link preset `pause=` (SCENES F.2: 60, 45 or 0;
+ *  default 60). A value outside the list is ignored, never raised. */
+export const PAUSE_LENGTHS = Object.freeze([60, 45, 0]);
+/** Of a pause's length, the last 15 s are its page's reading time after
+ *  "continue" appears (SCENES C1-01 / C2-01: budget 60, "continue" after
+ *  45 s); a length of 0 shows "continue" at once. */
+const PAUSE_READ_S = 15;
+
+/** The calm pauses' length of this visit (`pause=`), 60 otherwise. */
+export function pauseLengthFromLocation(search = DEFAULT_SEARCH()) {
+	const n = Number(param(search, 'pause'));
+	return param(search, 'pause') !== null && PAUSE_LENGTHS.includes(n) ? n : 60;
+}
+
+/** Seconds before a calm pause offers "continue" for a pause length. */
+export function pauseWaitSeconds(length) {
+	return Math.max(0, length - PAUSE_READ_S);
+}
+
 /**
  * The PREVIEW gate of the next scenes (T-006, owner's preview of 2026-12-04):
  * `preview=1` on the link adds calm pause 1, Scene 2 and Scene 3 (and later

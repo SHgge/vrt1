@@ -61,8 +61,14 @@ const DEG = Math.PI / 180;
 const ANGIO_WIDTH_M = 0.64;
 const ANGIO_FIELD_M = 0.16;
 const ANGIO_ELEV = 7;
-/** Overlay canvas (callout and foot): px per degree at 1.75 m. */
-const OVERLAY_PX = 1024;
+/** Overlay canvas (callout and foot): pixels across the picture's 20.7
+ *  degrees, 24.7 px per degree = 1.6 times the headset's 15.2 (PERF_BUDGET
+ *  E.5 rule 4; 1024 was 3.3 times). */
+const OVERLAY_PX = 512;
+/** The canvas is a power of two (1024 x 512, with mipmaps: 2.67 MiB, was
+ *  1720 x 1024 = 8.96 MiB; render review 2026-12-05 section 4): the
+ *  drawing is laid out in OVERLAY_PX units and stretched across. */
+const OVERLAY_CANVAS_W = 1024;
 const FOOT_DEG = 1.8;
 /** Margin right of the picture for the callout, as a share of its width
  *  (0.68 x 20.7 = 14 degrees: the gap, the patch of «Хялбарчилсан» about
@@ -75,6 +81,12 @@ const ROOM_BACKGROUND = 0x1e2226;
 const ROOM_FOG = { near: 60, far: 120 };
 /** Height of the cut model's axis at 3.1 m (see createWorld4). */
 const MODEL_Y = 1.4;
+/** The model's callout: centre 13.5 degrees above E, so its drawn plate
+ *  (about 5 degrees tall) starts about 1.5 degrees above zone P's top edge
+ *  (+9.5, P_FULL): the question and full pages of S4-07..S4-09 never meet
+ *  it and it stays in view with the model (QA m-1; bio P-0). */
+const MODEL_CALLOUT_ELEV = 13.5;
+const MODEL_CALLOUT_X = 0.75;
 
 /**
  * The forks the student chooses at (M-2). Each: the two screen targets of
@@ -147,7 +159,7 @@ function createAngioOverlay({ widthM, pmag, fieldM }) {
 	const extraM = widthM * CALLOUT_SHARE;
 	const W_PX = Math.round(OVERLAY_PX * (1 + CALLOUT_SHARE));
 	const canvas = document.createElement('canvas');
-	canvas.width = W_PX;
+	canvas.width = OVERLAY_CANVAS_W;
 	canvas.height = OVERLAY_PX;
 	const ctx = canvas.getContext('2d');
 	const tex = new THREE.CanvasTexture(canvas);
@@ -166,15 +178,15 @@ function createAngioOverlay({ widthM, pmag, fieldM }) {
 	const fieldMm = fieldM * 1000;
 	const barMm = [5, 10, 20, 50].find((b) => b >= fieldMm * 0.1 && b <= fieldMm * 0.3) || 20;
 	const barPx = (barMm / fieldMm) * OVERLAY_PX;
-	// FOOT.fld.scale with a millimetre bar: «{BAR} мм» (SCRIPT FOOT.fld.scale
-	// gloss; bio preflight P-1 "FOOT.fld.scale in «мм»"): the template's unit
-	// is swapped, the number is the drawn bar's.
-	const scaleText = fill('FOOT.fld.scale', { BAR: groupDigits(barMm) })[0].replace('мкм', 'мм');
+	// The millimetre foot «{BAR} мм» (SCRIPT FOOT.fld.scale.2, bio scenes45
+	// R-1); the number is the drawn bar's.
+	const scaleText = fill('FOOT.fld.scale.2', { BAR: groupDigits(barMm) })[0];
 	const magText = fill('FOOT.fld.mag', { PMAG: groupDigits(twoFigures(pmag)) })[0];
 	const callLines = lines('NOTE.call.8');
 	const fit = { foot: '', callout: '' };
 
 	function draw() {
+		ctx.setTransform(OVERLAY_CANVAS_W / W_PX, 0, 0, 1, 0, 0);
 		ctx.clearRect(0, 0, W_PX, OVERLAY_PX);
 		// Callout (BODY on a plain patch, beside the picture's top right).
 		const bodyPx = Math.round(BODY_DEG * pxPerDeg);
@@ -368,12 +380,22 @@ export function createWorld4({ stage, interactions, world1 }) {
 
 	// The cut model is cut open and its layers tinted (X-09): its callout
 	// NOTE.call.1 «Зүсэж, / өнгө нэмсэн» stands above its right half while
-	// it is in view (bio review P-0: every exaggeration in view labelled).
-	const modelCallout = createCallout({ name: 'Device_ModelCallout', lines: lines('NOTE.call.1'), at: new THREE.Vector3(0.75, MODEL_Y + 0.45, pose[2] + 0.05) });
+	// it is in view (bio review P-0: every exaggeration in view labelled),
+	// above zone P (MODEL_CALLOUT_ELEV), so it does not yield to panels.
+	const calloutZ = pose[2] + 0.05;
+	const calloutY = EYE_Y + Math.hypot(MODEL_CALLOUT_X, calloutZ) * Math.tan(MODEL_CALLOUT_ELEV * DEG);
+	const modelCallout = createCallout({
+		name: 'Device_ModelCallout',
+		lines: lines('NOTE.call.1'),
+		at: new THREE.Vector3(MODEL_CALLOUT_X, calloutY, calloutZ),
+		eye: new THREE.Vector3(0, EYE_Y, 0),
+		yields: false,
+	});
 	root.add(modelCallout.mesh);
 
 	// ── Exhibit in front (file header) ───────────────────────────────────
 	let exhibit = 'screen';
+	/** 'screen' | 'model' | 'none' (Scene 5: the room still and empty). */
 	function applyExhibit(which) {
 		exhibit = which;
 		tw.group.visible = which === 'model';
@@ -431,6 +453,10 @@ export function createWorld4({ stage, interactions, world1 }) {
 				return Promise.resolve();
 			}
 			return fadeSwap(() => applyExhibit(which));
+		},
+		/** Scene 5 (QA m-15): neither exhibit, under one world fade. */
+		clearExhibit() {
+			return world4.focus('none');
 		},
 		get exhibit() {
 			return exhibit;

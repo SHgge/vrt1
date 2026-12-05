@@ -1,0 +1,1245 @@
+{
+ "ok": true,
+ "notes": null,
+ "devScene": {
+  "name": "play",
+  "hand": "right",
+  "route": "main",
+  "ok": true,
+  "phase": "ended",
+  "errors": [],
+  "stuck": [],
+  "presses": 139,
+  "wrongScans": 0,
+  "steps": [
+   {
+    "id": "S0-01",
+    "status": "skipped",
+    "active": 2.57,
+    "modelS": 12.4,
+    "target": 90,
+    "ratio": 0.14,
+    "pages": 1,
+    "chars": 103,
+    "presses": 2,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-02",
+    "status": "skipped",
+    "active": 2.23,
+    "modelS": 12.8,
+    "target": 15,
+    "ratio": 0.85,
+    "pages": 1,
+    "chars": 114,
+    "presses": 2,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-03",
+    "status": "skipped",
+    "active": 2.23,
+    "modelS": 10,
+    "target": 20,
+    "ratio": 0.5,
+    "pages": 1,
+    "chars": 72,
+    "presses": 2,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-04",
+    "status": "skipped",
+    "active": 3.53,
+    "modelS": 18.6,
+    "target": 35,
+    "ratio": 0.53,
+    "pages": 2,
+    "chars": 159,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-05",
+    "status": "skipped",
+    "active": 2.6,
+    "modelS": 12.5,
+    "target": 20,
+    "ratio": 0.63,
+    "pages": 1,
+    "chars": 103,
+    "presses": 2,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S0-06",
+    "status": "skipped",
+    "active": 4.18,
+    "modelS": 16.7,
+    "target": 45,
+    "ratio": 0.37,
+    "pages": 2,
+    "chars": 120,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-01",
+    "status": "skipped",
+    "active": 3.38,
+    "modelS": 14.9,
+    "target": 25,
+    "ratio": 0.6,
+    "pages": 2,
+    "chars": 106,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-02",
+    "status": "skipped",
+    "active": 3.4,
+    "modelS": 18.6,
+    "target": 30,
+    "ratio": 0.62,
+    "pages": 2,
+    "chars": 160,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-03",
+    "status": "skipped",
+    "active": 3.4,
+    "modelS": 14.6,
+    "target": 30,
+    "ratio": 0.49,
+    "pages": 2,
+    "chars": 101,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-04",
+    "status": "skipped",
+    "active": 3.4,
+    "modelS": 15.7,
+    "target": 35,
+    "ratio": 0.45,
+    "pages": 2,
+    "chars": 117,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-05",
+    "status": "skipped",
+    "active": 3.4,
+    "modelS": 19.2,
+    "target": 35,
+    "ratio": 0.55,
+    "pages": 2,
+    "chars": 169,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-06",
+    "status": "skipped",
+    "active": 3.9,
+    "modelS": 21.2,
+    "target": 40,
+    "ratio": 0.53,
+    "pages": 2,
+    "chars": 192,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-07",
+    "status": "skipped",
+    "active": 4.56,
+    "modelS": 24.2,
+    "target": 35,
+    "ratio": 0.69,
+    "pages": 3,
+    "chars": 205,
+    "presses": 4,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-08",
+    "status": "skipped",
+    "active": 2.6,
+    "modelS": 10.8,
+    "target": 40,
+    "ratio": 0.27,
+    "pages": 1,
+    "chars": 78,
+    "presses": 2,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S1-09",
+    "status": "skipped",
+    "active": 4.03,
+    "modelS": 20.8,
+    "target": 20,
+    "ratio": 1.04,
+    "pages": 2,
+    "chars": 184,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "C1-01",
+    "status": "skipped",
+    "active": 4.07,
+    "modelS": 13.7,
+    "target": 60,
+    "ratio": 0.23,
+    "pages": 1,
+    "chars": 99,
+    "presses": 2,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S2-01",
+    "status": "skipped",
+    "active": 3.45,
+    "modelS": 17.6,
+    "target": 25,
+    "ratio": 0.7,
+    "pages": 2,
+    "chars": 145,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S2-02",
+    "status": "skipped",
+    "active": 2.6,
+    "modelS": 12.1,
+    "target": 20,
+    "ratio": 0.61,
+    "pages": 1,
+    "chars": 98,
+    "presses": 2,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S2-03",
+    "status": "skipped",
+    "active": 5.35,
+    "modelS": 27.2,
+    "target": 40,
+    "ratio": 0.68,
+    "pages": 3,
+    "chars": 237,
+    "presses": 4,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S2-04",
+    "status": "skipped",
+    "active": 7.7,
+    "modelS": 22.5,
+    "target": 70,
+    "ratio": 0.32,
+    "pages": 2,
+    "chars": 155,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S2-05",
+    "status": "skipped",
+    "active": 6.75,
+    "modelS": 22.8,
+    "target": 45,
+    "ratio": 0.51,
+    "pages": 3,
+    "chars": 150,
+    "presses": 4,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S2-06",
+    "status": "skipped",
+    "active": 7.93,
+    "modelS": 30.3,
+    "target": 25,
+    "ratio": 1.21,
+    "pages": 4,
+    "chars": 223,
+    "presses": 5,
+    "actions": 4,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S2-07",
+    "status": "skipped",
+    "active": 5.02,
+    "modelS": 29.7,
+    "target": 65,
+    "ratio": 0.46,
+    "pages": 3,
+    "chars": 280,
+    "presses": 4,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S2-08",
+    "status": "skipped",
+    "active": 3.9,
+    "modelS": 21.9,
+    "target": 20,
+    "ratio": 1.1,
+    "pages": 2,
+    "chars": 202,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S2-09",
+    "status": "skipped",
+    "active": 2.6,
+    "modelS": 11,
+    "target": 45,
+    "ratio": 0.24,
+    "pages": 1,
+    "chars": 81,
+    "presses": 2,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S2-90",
+    "status": "not offered",
+    "active": 0,
+    "modelS": 0,
+    "target": 15,
+    "ratio": 0,
+    "pages": 0,
+    "chars": 0,
+    "presses": 0,
+    "actions": 0,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-01",
+    "status": "skipped",
+    "active": 2.57,
+    "modelS": 14.9,
+    "target": 20,
+    "ratio": 0.75,
+    "pages": 1,
+    "chars": 140,
+    "presses": 2,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-91",
+    "status": "not offered",
+    "active": 0,
+    "modelS": 0,
+    "target": 40,
+    "ratio": 0,
+    "pages": 0,
+    "chars": 0,
+    "presses": 0,
+    "actions": 0,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-02",
+    "status": "skipped",
+    "active": 2.73,
+    "modelS": 10.9,
+    "target": 15,
+    "ratio": 0.73,
+    "pages": 1,
+    "chars": 77,
+    "presses": 2,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-03",
+    "status": "skipped",
+    "active": 3.53,
+    "modelS": 18.6,
+    "target": 40,
+    "ratio": 0.47,
+    "pages": 2,
+    "chars": 159,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-04",
+    "status": "skipped",
+    "active": 3.4,
+    "modelS": 18.3,
+    "target": 30,
+    "ratio": 0.61,
+    "pages": 2,
+    "chars": 156,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-05",
+    "status": "skipped",
+    "active": 3.4,
+    "modelS": 14.2,
+    "target": 35,
+    "ratio": 0.41,
+    "pages": 2,
+    "chars": 95,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-06",
+    "status": "skipped",
+    "active": 3.4,
+    "modelS": 24.1,
+    "target": 70,
+    "ratio": 0.34,
+    "pages": 2,
+    "chars": 243,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-07",
+    "status": "skipped",
+    "active": 3.9,
+    "modelS": 23.3,
+    "target": 20,
+    "ratio": 1.17,
+    "pages": 2,
+    "chars": 224,
+    "presses": 3,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-08",
+    "status": "not offered",
+    "active": 0,
+    "modelS": 0,
+    "target": 25,
+    "ratio": 0,
+    "pages": 0,
+    "chars": 0,
+    "presses": 0,
+    "actions": 0,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S3-90",
+    "status": "not offered",
+    "active": 0,
+    "modelS": 0,
+    "target": 20,
+    "ratio": 0,
+    "pages": 0,
+    "chars": 0,
+    "presses": 0,
+    "actions": 0,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "C2-01",
+    "status": "skipped",
+    "active": 4.4,
+    "modelS": 16.3,
+    "target": 60,
+    "ratio": 0.27,
+    "pages": 1,
+    "chars": 134,
+    "presses": 2,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S4-01",
+    "status": "done",
+    "active": 2.93,
+    "modelS": 21.1,
+    "target": 25,
+    "ratio": 0.84,
+    "pages": 3,
+    "chars": 205,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S4-02",
+    "status": "done",
+    "active": 5.65,
+    "modelS": 27.7,
+    "target": 25,
+    "ratio": 1.11,
+    "pages": 4,
+    "chars": 240,
+    "presses": 4,
+    "actions": 4,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S4-03",
+    "status": "done",
+    "active": 20.97,
+    "modelS": 53.8,
+    "target": 60,
+    "ratio": 0.9,
+    "pages": 7,
+    "chars": 402,
+    "presses": 4,
+    "actions": 4,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S4-04",
+    "status": "done",
+    "active": 10.58,
+    "modelS": 35.7,
+    "target": 35,
+    "ratio": 1.02,
+    "pages": 5,
+    "chars": 287,
+    "presses": 4,
+    "actions": 4,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S4-05",
+    "status": "done",
+    "active": 8.63,
+    "modelS": 28.4,
+    "target": 30,
+    "ratio": 0.95,
+    "pages": 4,
+    "chars": 229,
+    "presses": 3,
+    "actions": 3,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S4-06",
+    "status": "done",
+    "active": 9.62,
+    "modelS": 41.3,
+    "target": 40,
+    "ratio": 1.03,
+    "pages": 6,
+    "chars": 363,
+    "presses": 5,
+    "actions": 5,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S4-07",
+    "status": "done",
+    "active": 7.75,
+    "modelS": 42.4,
+    "target": 35,
+    "ratio": 1.21,
+    "pages": 6,
+    "chars": 385,
+    "presses": 6,
+    "actions": 6,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S4-08",
+    "status": "done",
+    "active": 2.83,
+    "modelS": 19.7,
+    "target": 20,
+    "ratio": 0.99,
+    "pages": 2,
+    "chars": 208,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S4-09",
+    "status": "done",
+    "active": 2.33,
+    "modelS": 16.8,
+    "target": 20,
+    "ratio": 0.84,
+    "pages": 2,
+    "chars": 172,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S5-01",
+    "status": "done",
+    "active": 8.33,
+    "modelS": 20.3,
+    "target": 40,
+    "ratio": 0.51,
+    "pages": 2,
+    "chars": 67,
+    "presses": 5,
+    "actions": 5,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S5-02",
+    "status": "done",
+    "active": 2.83,
+    "modelS": 21.3,
+    "target": 30,
+    "ratio": 0.71,
+    "pages": 2,
+    "chars": 232,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S5-03",
+    "status": "done",
+    "active": 2.83,
+    "modelS": 17.4,
+    "target": 20,
+    "ratio": 0.87,
+    "pages": 2,
+    "chars": 174,
+    "presses": 2,
+    "actions": 2,
+    "hints": 0,
+    "noAction": false
+   },
+   {
+    "id": "S5-04",
+    "status": "done",
+    "active": 1.17,
+    "modelS": 9.1,
+    "target": 25,
+    "ratio": 0.36,
+    "pages": 2,
+    "chars": 97,
+    "presses": 1,
+    "actions": 1,
+    "hints": 0,
+    "noAction": false
+   }
+  ],
+  "scenes": {
+   "0": {
+    "active": 17.3,
+    "modelS": 83,
+    "target": 225,
+    "steps": 6,
+    "budget": 240
+   },
+   "1": {
+    "active": 32.1,
+    "modelS": 160,
+    "target": 290,
+    "steps": 9,
+    "budget": 300
+   },
+   "2": {
+    "active": 45.4,
+    "modelS": 195.1,
+    "target": 355,
+    "steps": 9,
+    "budget": 360
+   },
+   "3": {
+    "active": 22.9,
+    "modelS": 124.3,
+    "target": 230,
+    "steps": 7,
+    "budget": 240
+   },
+   "4": {
+    "active": 71.3,
+    "modelS": 286.9,
+    "target": 290,
+    "steps": 9,
+    "budget": 300
+   },
+   "5": {
+    "active": 15.1,
+    "modelS": 68.1,
+    "target": 115,
+    "steps": 4,
+    "budget": 120
+   },
+   "C1": {
+    "active": 4.1,
+    "modelS": 13.7,
+    "target": 60,
+    "steps": 1,
+    "budget": 60
+   },
+   "C2": {
+    "active": 4.4,
+    "modelS": 16.3,
+    "target": 60,
+    "steps": 1,
+    "budget": 60
+   }
+  },
+  "ended": true,
+  "wallS": 213.8,
+  "diag": [
+   {
+    "label": "agedial",
+    "hover": "agedial",
+    "panel": null,
+    "hitDist": 0.9,
+    "candidate": null,
+    "point": [
+     0.5,
+     1,
+     -1.1
+    ]
+   },
+   {
+    "label": "agedial",
+    "hover": "agedial",
+    "panel": null,
+    "hitDist": 0.9,
+    "candidate": null,
+    "point": [
+     0.5,
+     1,
+     -1.1
+    ]
+   }
+  ],
+  "census": {},
+  "scanWaitS": {},
+  "mix": [
+   {
+    "step": "S0-01",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 60-120",
+    "bg": "#0b1016",
+    "glassReasons": []
+   },
+   {
+    "step": "S0-02",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 60-120",
+    "bg": "#0b1016",
+    "glassReasons": []
+   },
+   {
+    "step": "S0-03",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 60-120",
+    "bg": "#0b1016",
+    "glassReasons": []
+   },
+   {
+    "step": "S0-04",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 60-120",
+    "bg": "#0b1016",
+    "glassReasons": []
+   },
+   {
+    "step": "S0-05",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 60-120",
+    "bg": "#0b1016",
+    "glassReasons": []
+   },
+   {
+    "step": "S0-06",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 60-120",
+    "bg": "#0b1016",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-01",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-02",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-03",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-04",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-05",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-06",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-07",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-08",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S1-09",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S2-01",
+    "fade": 0.5,
+    "glass": 0.6,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S2-02",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S2-03",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S2-04",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S2-05",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S2-06",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S2-07",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S2-08",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S2-09",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S3-01",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S3-02",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S3-03",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S3-04",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S3-05",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S3-06",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S3-07",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#831914 3-20",
+    "bg": "#831914",
+    "glassReasons": []
+   },
+   {
+    "step": "S4-01",
+    "fade": 0,
+    "glass": 0.6,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S4-02",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S4-03",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S4-04",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S4-05",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S4-06",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S4-07",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S4-08",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S4-09",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S5-01",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S5-02",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S5-03",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   },
+   {
+    "step": "S5-04",
+    "fade": 0,
+    "glass": 0,
+    "fog": "#1e2226 60-120",
+    "bg": "#1e2226",
+    "glassReasons": []
+   }
+  ],
+  "todo": {
+   "scene2": {
+    "world2": [],
+    "devices2": [],
+    "ageDial": [],
+    "mapSlot": [],
+    "tracer": []
+   },
+   "scene3": {
+    "world3": [],
+    "replayDial": [],
+    "clockDial": [],
+    "scanPlate": [],
+    "wallSlot": [],
+    "session": [],
+    "monitor": [],
+    "mapSlot": []
+   },
+   "scene4": {
+    "world4": [],
+    "catheter": [],
+    "screen": [],
+    "gauge": [],
+    "monitor": []
+   }
+  },
+  "engine": {
+   "route": "main",
+   "running": true,
+   "ended": true,
+   "restartRequested": false,
+   "lessonActive": 212.6,
+   "headsetSeconds": 213.9,
+   "step": null,
+   "page": null
+  },
+  "log": {
+   "code": "838 356",
+   "fit": "fit_unconfirmed",
+   "hand": "right-default",
+   "predictions": {
+    "P0": null,
+    "P1": null,
+    "P1x": null,
+    "P2": null,
+    "P2x": null,
+    "P3": null,
+    "P4a": "Бугуй",
+    "P4b": "Үгүй, хананд хэвээр байна"
+   }
+  }
+ },
+ "checks": [
+  {
+   "id": "pauseskip-C1-01",
+   "from": "C1-01",
+   "pass": true,
+   "problems": [],
+   "before": {
+    "enabled": true,
+    "mode": "pause"
+   },
+   "after": {
+    "step": "S2-01",
+    "mode": "running",
+    "status": "skipped",
+    "log": "pause_skipped"
+   }
+  },
+  {
+   "id": "pauseskip-C2-01",
+   "from": "C2-01",
+   "pass": true,
+   "problems": [],
+   "before": {
+    "enabled": true,
+    "mode": "pause"
+   },
+   "after": {
+    "step": "S4-01",
+    "mode": "running",
+    "status": "skipped",
+    "log": "pause_skipped"
+   }
+  }
+ ],
+ "pageErrors": []
+}

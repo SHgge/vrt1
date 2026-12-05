@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 
 import { STRINGS, fill, groupDigits } from '../lesson/strings.js';
-import { isDemo, previewFromLocation, routeFromLocation } from '../lesson/route.js';
+import { isDemo, pauseLengthFromLocation, pauseWaitSeconds, previewFromLocation, routeFromLocation } from '../lesson/route.js';
 import { createEngine } from '../lesson/engine.js';
 import { createLog } from '../lesson/log.js';
 import { createP0Outlines } from './p0-outline.js';
@@ -94,7 +94,9 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 	}
 
 	let engineRef = null;
-	const env = { stage, world0, world1, p0Outlines, log, scene, camera, cockpit, interactions, route, divert: (id) => engineRef && engineRef.divert(id) };
+	// The calm pauses' length is a link preset (SCENES F.2 `pause=`; QA m-7).
+	const pauseSeconds = pauseWaitSeconds(pauseLengthFromLocation());
+	const env = { stage, world0, world1, p0Outlines, log, scene, camera, cockpit, interactions, route, pauseSeconds, divert: (id) => engineRef && engineRef.divert(id) };
 	const scene0 = createScene0(env);
 	const scene1 = createScene1(env);
 	scene0.boot();
@@ -116,7 +118,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		const { scene2, calmPause1 } = s2mod.createScene2({ ...env, world2, devices2, K: world1.K });
 		const scene3 = s3mod.createScene3({ ...env, world3, devices3, K: world1.K });
 		const { scene4, calmPause2 } = s4mod.createScene4({ ...env, world4, devices4, waitedFirst: () => scene3.waitedFirst });
-		const scene5 = s5mod.createScene5({ ...env, labels: { N: world1.labels.Nlabel, F: groupDigits(world1.K) } });
+		const scene5 = s5mod.createScene5({ ...env, world4, labels: { N: world1.labels.Nlabel, F: groupDigits(world1.K) } });
 		scenes.push(calmPause1, scene2, scene3, calmPause2, scene4, scene5);
 		Object.assign(extra, { world2, world3, world4, devices2, devices3, devices4, scene2, scene3, scene4, scene5, calmPause1, calmPause2 });
 	}

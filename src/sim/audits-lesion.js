@@ -264,6 +264,15 @@ export function auditScene3Model() {
 	st2.update(1);
 	st2.setCalm(false);
 	const calmQuietOk = st2.state.quiet >= QUIET_SECONDS - H;
+	// reset() after the full replay = a fresh machine (the S3 replay).
+	const st3 = createClotStages({ K });
+	st.reset();
+	st.reset();
+	const RESET_FIELDS = ['stage', 'stageT', 'T', 'stretch', 'holding', 'cue', 'tear', 'captureT', 'caught', 'activation', 'labelKey', 'flowHidden', 'q', 'quiet', 'nextLive', 'stillHold', 'time'];
+	const resetDiff = RESET_FIELDS.filter((f) => st.state[f] !== st3.state[f]);
+	for (const k of Object.keys(st3.state.curves)) if (st.state.curves[k] !== st3.state.curves[k]) resetDiff.push(`curves.${k}`);
+	if (st.state.log.length !== 0) resetDiff.push('log');
+	const resetOk = resetDiff.length === 0;
 	// Rupture distance and bearing from E.
 	const frame = surfaceFrame(TEAR_SITE.s, TEAR_SITE.a, plaque.depositT);
 	const e = frame.elements;
@@ -286,7 +295,7 @@ export function auditScene3Model() {
 		maxGrowDeg = Math.max(maxGrowDeg, (grow / dShown / (dist - CLOT_MOUND.out)) * DEG);
 	}
 	const ruptureOk = dist >= 3 && cueOk;
-	const pass = orderOk && anchorsOk && fallOk && stopOk && cueOk && quietOk && calmQuietOk && labelBeforeShape && labelChanges >= 3 && ruptureOk && fails.length === 0 && maxGrowDeg <= 5;
+	const pass = orderOk && anchorsOk && fallOk && stopOk && cueOk && quietOk && calmQuietOk && resetOk && labelBeforeShape && labelChanges >= 3 && ruptureOk && fails.length === 0 && maxGrowDeg <= 5;
 	return {
 		pass,
 		fails: fails.slice(0, 5),
@@ -300,6 +309,7 @@ export function auditScene3Model() {
 		captureStopLimit: CAPTURE.maxRealSeconds * K,
 		quietSeconds: round(nextLiveAt - occludedAt, 2),
 		calmQuietHeld: calmQuietOk,
+		reset: { pass: resetOk, fieldsCompared: RESET_FIELDS.length + Object.keys(st3.state.curves).length + 1, differ: resetDiff },
 		K,
 		stationFactorOk: plaque.stationFactor <= SHOULDER_SHEAR_FACTOR + 1e-9,
 		ruptureDistance: { pass: ruptureOk, distanceM: round(dist, 2), faceAngleToEyeDeg: round(facing, 1), cueSeconds: TEAR.cueSeconds },

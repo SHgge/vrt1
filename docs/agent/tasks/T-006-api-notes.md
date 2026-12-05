@@ -127,3 +127,25 @@ The lesson-designer wires these in src/scenes/scene2..5.js and the worlds. Each 
   scene4 holds show / hide stage.tapTab and pass `tab` in hints. Lesson: MENU.menu.16 and preset `tap=1` call
   setTapMode(on, 'menu'|'preset'). SCRIPT: a hint-2 line for holds naming the tab (biomedical); until then MENU.menu.16.
 - DEVICE_CHECKS: copy DC-UI-20 (slope stage) and DC-UI-21 (tap tab) from UI_RULES K.2.
+
+## Render: fog amount (T-006 fix round 3, R-1 of docs/reviews/render-2026-12-05-T-006-fixes.md; D-016)
+
+- `src/render/fog.js`: every fogged ShaderMaterial built with `THREE.UniformsLib.fog` (merged, so each material has
+  its own copy) carries `uFogAmount` (float, default 1). It scales the fog factor AND both mixes (world fade
+  `uWorldMix`, calm glass `uCalmMix`); at 0 the colour is exactly the unfogged colour, never faded or calmed.
+- API: `setFogAmount(material, amount)` (0-1; returns false for a stock material or `fog !== true`);
+  `getFogAmount(material)` (effective: 0 when `fog !== true`, else the uniform, 1 when absent);
+  `ensureFogAmount(material)` (gives a fogged ShaderMaterial its own uniform = 1; used by the warm-up).
+- How a rest-frame copy opts out without its own program: keep `fog: true` (the world twin's key) and call
+  `setFogAmount(material, 0)` once at build. Never `material.fog = false` on a material that should share a fogged
+  program; never toggle `material.fog` after the warm-up (USE_FOG is in the program key = a compile in the session).
+- Warm-up: the amount is a uniform, not in the program key; one compile covers every amount. `warmPass` calls
+  `ensureFogAmount` on every material and `userData.warmMaterials` entry before compiling (a ShaderMaterial without the
+  uniform would read GL's default 0 = unfogged); the count is `fogAmountAdded` in the warm report.
+- Stock materials (MeshBasic / MeshStandard ...) always have amount 1 (their uniforms are cloned inside the renderer);
+  a stock rest-frame material keeps `fog: false`.
+- Audit rule (qa-verifier, `rest-frame-not-mixed`): a rest-frame mesh passes when `getFogAmount(m) === 0` for every
+  material, not when `m.fog === false`.
+- Geometry in use (D-016): `src/render/ledger.js` `measureGeometryInUse(drawn)`; the probe `src/dev/scene-budget.js`
+  records each geometry drawn in the window (`renderBufferDirect`, instanced count 0 excluded) and reports
+  `geometryInUse { mib, count, instanced, list }`; `tools/perf.sh` checks `geometry_mib (in use)` against the state row.

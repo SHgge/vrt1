@@ -17,7 +17,11 @@
  *     calm panel's "continue"; "Back to menu" -> capture -> "continue";
  *     "Skip step" once (armed) -> capture -> wait for the bar to disarm.
  *
- * Names: <NN>-<step>-p<page>[-<what>], e.g. 07-S0-04-p2, 23-S1-02-p1-calm.
+ *   preview (`preview=1`, T-006): "Calm view" -> capture -> "continue" at
+ *     the first page of S2-01, S3-03 and S4-04 (on the routes that have
+ *     them), and "Back to menu" -> capture -> "continue" at S4-04.
+ *
+ * Names: <NNN>-<step>-p<page>[-<what>], e.g. 007-S0-04-p2, 023-S1-02-p1-calm.
  * Each capture is listed in `report().pages` with the SCRIPT row ids of the
  * text on screen (reverse lookup in src/lesson/strings.js; a text that is
  * no row is listed under `unmatched`).
@@ -104,9 +108,20 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 	let lastKey = '';
 	let count = 0;
 	let extrasDone = false;
+	const previewExtras = new Set();
+	const RESTARTS = {
+		restart0: { at: 'S0-05', first: 'S0-01' },
+		restart: { at: 'S1-03', first: 'S1-01' },
+		restart2: { at: 'S2-06', first: 'S2-01' },
+		restart3: { at: 'S3-05', first: 'S3-01' },
+		restart4: { at: 'S4-05', first: 'S4-01' },
+	};
 	/** `qa=restart` / `qa=restart0`: "Back to menu" -> "start this scene
 	 *  again" at S1-03 page 1 (Scene 1) or S0-05 page 1 (Scene 0); the
-	 *  driver then plays the scene again from its first step. */
+	 *  driver then plays the scene again from its first step. Preview
+	 *  (T-006): `qa=restart2` at S2-06 page 1 (window block lifted, mark 3),
+	 *  `restart3` at S3-05 page 1 (tear open, clot grown), `restart4` at
+	 *  S4-05 page 1 (wire and balloon done). */
 	const qa = new Set(String(q.qa || '').split(/[,:]/).filter(Boolean));
 	const checks = [];
 	const restartsDone = new Set();
@@ -135,8 +150,15 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 		};
 	}
 
+	/** In a calm pause the page sits in the calm panel's place: its
+	 *  "continue" appearing is a new view of the page. */
+	function pauseButtons(mode) {
+		if (mode !== 'pause') return '';
+		const p = lesson.stage.calmPanel;
+		return p.mesh.visible ? (p.panel.buttons || []).map((b) => b.id).join(',') : '';
+	}
 	function keyOf(st) {
-		return `${st.step}|${st.pages}|${st.kind}|${idOf(st.content)}|${st.mode}`;
+		return `${st.step}|${st.pages}|${st.kind}|${idOf(st.content)}|${st.mode}|${pauseButtons(st.mode)}`;
 	}
 
 	function wanted(st) {
@@ -199,7 +221,7 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 	async function take(suffix = '') {
 		const st = state();
 		count++;
-		const name = `${String(count).padStart(2, '0')}-${st.step}-p${st.pages}${suffix ? `-${suffix}` : ''}`;
+		const name = `${String(count).padStart(3, '0')}-${st.step}-p${st.pages}${suffix ? `-${suffix}` : ''}`;
 		const rows = rowIds(st.step);
 		const engine = lesson.engine;
 		pages.push({
@@ -325,7 +347,7 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 		restartsDone.add(which);
 		const { stage, engine, world1 } = lesson;
 		const from = state().step;
-		const firstStep = which === 'restart0' ? 'S0-01' : 'S1-01';
+		const firstStep = RESTARTS[which].first;
 		const check = { id: which, from, pass: false, problems: [] };
 		checks.push(check);
 		if (!(await barPress('menu'))) {
@@ -361,6 +383,8 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 				for (let x = o; x && vis; x = x.parent) if (!x.visible) vis = false;
 				if (vis) check.problems.push(`${name} still visible`);
 			}
+		} else if (which === 'restart2' || which === 'restart3' || which === 'restart4') {
+			previewRestartChecks(which, check);
 		} else {
 			if (world1.root.visible) check.problems.push('the artery is still shown');
 			if (stage.monitor.group.visible) check.problems.push('the monitor is shown (Scene 0 shows it from S0-04)');
@@ -368,8 +392,147 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 		}
 		check.pass = check.problems.length === 0;
 		check.after = { step: cur ? cur.step : null, mode: s.mode };
+		console.log(`[QA_CHECK] ${JSON.stringify(check)}`);
 		lastKey = keyOf(state());
 		if (capture) await take(which);
+	}
+
+	function visibleByName(name) {
+		const o = globals.scene.getObjectByName(name);
+		if (!o) return false;
+		for (let x = o; x; x = x.parent) if (!x.visible) return false;
+		return true;
+	}
+	/** After "start this scene again" in Scenes 2-4: the scene's world and
+	 *  devices are back in the state of its first step (UI-51). */
+	function previewRestartChecks(which, check) {
+		const pv = lesson.preview;
+		if (!pv) return check.problems.push('no preview on this page');
+		const want = (cond, msg) => {
+			if (!cond) check.problems.push(msg);
+		};
+		check.state = {};
+		if (which === 'restart2') {
+			const w = pv.world2;
+			const st = w.state;
+			check.state = { ...st };
+			want(st.mark === 0, `age mark ${st.mark} (want 0)`);
+			want(!st.blockOn, 'the window block is still lifted');
+			want(!st.cellBlock, 'the cell block is still shown');
+			want(pv.devices2.ageDial.index === 0, `age dial index ${pv.devices2.ageDial.index} (want 0)`);
+			const ww = globals.scene.getObjectByName('UI_Callout_WallWindow');
+			check.state.calloutVisible = !!ww && visibleByName('UI_Callout_WallWindow');
+			const win = w.s2 && w.s2.group;
+			want(!(win && w.s2.ldl && (w.s2.ldl.wall.visible || w.s2.ldl.blood.visible)), 'LDL beads visible');
+			want(['FLOWING', 'IDLE', 'READY', 'DONE'].includes(st.mono) || !st.mono, `white-cell task state ${st.mono}`);
+		} else if (which === 'restart3') {
+			const st = pv.world3.state;
+			check.state = { ...st };
+			want(st.stage === 'READY', `clot stage ${st.stage} (want READY)`);
+			want(!(st.T > 0), `clot time ${st.T} min (want 0)`);
+			want(!(st.tear > 0), `tear open ${st.tear} (want 0)`);
+			want(pv.devices3.replayDial.dial.index === 0, `replay dial index ${pv.devices3.replayDial.dial.index} (want 0)`);
+			want(!visibleByName('Cockpit_ScanPlate3'), 'scan plate 3 still visible');
+			want(!visibleByName('Cockpit_ClockDial'), 'clock dial visible');
+		} else if (which === 'restart4') {
+			const st = pv.world4.state;
+			check.state = { stage: st.stage, exhibit: st.exhibit, catheter: st.catheter };
+			want(st.stage === 'blocked', `model stage ${st.stage} (want blocked)`);
+			want(st.exhibit === 'screen', `exhibit ${st.exhibit} (want screen)`);
+			const c = st.catheter || {};
+			check.state.catheterMode = c.mode;
+			want(!c.mode, `catheter mode ${c.mode} (want none)`);
+			want(!visibleByName('Cockpit_PressureGauge') && !(pv.world4.catheter.gauge.group.visible), 'pressure gauge visible');
+		}
+		return 0;
+	}
+
+	/** `qa=pausemenu`: in C1-01 (and on C2-01's first page), once "continue" has appeared, "Back to
+	 *  menu" -> "continue": the pause and its "continue" must still be
+	 *  there (a calm pause ends only by its own "continue" or the skip). */
+	async function pauseMenuTest(st, want = 'calm-continue') {
+		const id = st.step === 'C1-01' ? 'pausemenu' : `pausemenu-${st.step}`;
+		restartsDone.add(id);
+		const { stage } = lesson;
+		const check = { id, from: st.step, want, pass: false, problems: [] };
+		checks.push(check);
+		if (!(await barPress('menu'))) return check.problems.push('menu press failed');
+		await settle();
+		if (!(await panelPress(stage.menuPanel, 'menu-continue'))) return check.problems.push('menu-continue press failed');
+		await sleep(1500);
+		await frames(4);
+		const s = getSessionState();
+		const cp = stage.calmPanel;
+		const ids = cp.mesh.visible ? (cp.panel.buttons || []).map((b) => b.id) : [];
+		const cur = lesson.engine.current;
+		check.after = { step: cur ? cur.step : null, mode: s.mode, calmPanelVisible: cp.mesh.visible, buttons: ids, shown: stage.shown ? stage.shown.kind : null };
+		if (s.mode !== 'pause') check.problems.push(`session mode ${s.mode} after the menu's continue (want pause)`);
+		if (!ids.includes(want)) check.problems.push(`no "${want}" on screen: the step waits for a press the student cannot make (only "Skip step" leaves)`);
+		check.pass = check.problems.length === 0;
+		console.log(`[QA_CHECK] ${JSON.stringify(check)}`);
+		lastKey = keyOf(state());
+		if (capture) await take('pausemenu');
+		// Recovery so the run goes on: the student's only way out is "Skip step".
+		if (!check.pass && s.mode === 'running' && !ids.includes(want)) {
+			await barPress('skip');
+			await sleep(800);
+			await barPress('skip');
+			await frames(10);
+			const cur2 = lesson.engine.current;
+			check.recoveredBySkip = { step: cur2 ? cur2.step : null, mode: getSessionState().mode };
+		}
+		return 0;
+	}
+
+	/** `qa=pauseskip`: in C1-01 and C2-01 (mode 'pause'), "Skip step" twice
+	 *  on the bar: the pause must end at once, recorded `skipped`, the log
+	 *  `pause_skipped` (SCENES C1-01 "Skip"; UI-25). */
+	async function pauseSkipTest(st) {
+		restartsDone.add(`pauseskip-${st.step}`);
+		const check = { id: `pauseskip-${st.step}`, from: st.step, pass: false, problems: [] };
+		checks.push(check);
+		const { stage, engine } = lesson;
+		const t = stage.interactions.targets.find((x) => x.id === 'skip');
+		check.before = { enabled: t ? (typeof t.enabled === 'function' ? t.enabled() : t.enabled) : null, mode: getSessionState().mode };
+		if (!(await barPress('skip'))) check.problems.push('first skip press: never hovered or not usable');
+		await sleep(800);
+		if (!(await barPress('skip'))) check.problems.push('second skip press: never hovered or not usable');
+		const t0 = performance.now();
+		while (performance.now() - t0 < 4000) {
+			await frames(2);
+			const cur = engine.current;
+			if (!cur || cur.step !== st.step) break;
+		}
+		const rec = engine.records.filter((r) => r.id === st.step).pop();
+		const key = st.step === 'C1-01' ? 'pause1' : 'pause2';
+		check.after = { step: engine.current ? engine.current.step : null, mode: getSessionState().mode, status: rec ? rec.status : null, log: lesson.log.data[key] };
+		if (!rec || rec.status !== 'skipped') check.problems.push(`record ${rec ? rec.status : 'missing'} (want skipped)`);
+		if (lesson.log.data[key] !== 'pause_skipped') check.problems.push(`log ${key} = ${lesson.log.data[key]} (want pause_skipped)`);
+		check.pass = check.problems.length === 0;
+		console.log(`[QA_CHECK] ${JSON.stringify(check)}`);
+		lastKey = keyOf(state());
+		return 0;
+	}
+
+	/** Preview extras: the calm view (and once the menu) inside Scenes 2-4. */
+	async function sceneExtras(st) {
+		previewExtras.add(st.step);
+		const { stage } = lesson;
+		if (await barPress('calm')) {
+			await settle();
+			lastKey = keyOf(state());
+			await take('calm');
+			await panelPress(stage.calmPanel, 'calm-continue');
+			await settle();
+		}
+		if (st.step === 'S4-04' && (await barPress('menu'))) {
+			await settle();
+			lastKey = keyOf(state());
+			await take('menu');
+			await panelPress(stage.menuPanel, 'menu-continue');
+			await settle();
+		}
+		lastKey = keyOf(state());
 	}
 
 	async function handle() {
@@ -383,9 +546,25 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 		}
 		captured.add(key);
 		if (capture && !extrasDone && st.step === 'S1-02' && st.pages === 1 && st.mode === 'running') await extras();
+		// `qa=s3continue`: the driver of scene-play.js knows the S3-01 choice
+		// buttons only; with the `s3=diagram` preset the page has ONE button,
+		// "continue" (scene3.js), which this presses by the student's path.
+		if (qa.has('s3continue') && st.step === 'S3-01' && st.mode === 'running' && st.kind !== '-') {
+			const h = lesson.stage.handles[st.kind];
+			const ids = h && h.mesh.visible ? (h.panel.buttons || []).map((b) => b.id) : [];
+			if (ids.includes('continue') && !ids.includes('s3-scene')) {
+				await settle();
+				if (await panelPress(h, 'continue')) checks.push({ id: 's3continue', from: 'S3-01', pass: true, problems: [] });
+			}
+		}
+		if (qa.has('pauseskip') && (st.step === 'C1-01' || st.step === 'C2-01') && st.mode === 'pause' && !restartsDone.has(`pauseskip-${st.step}`)) await pauseSkipTest(st);
+		if (qa.has('pausemenu') && !restartsDone.has('pausemenu') && st.step === 'C1-01' && st.mode === 'pause' && pauseButtons('pause').includes('calm-continue')) await pauseMenuTest(st);
+		// C2-01 (two pages): the same test on its first page, whose button
+		// turns the page ('pause-next'; QA M-1 named the same code path).
+		if (qa.has('pausemenu') && !restartsDone.has('pausemenu-C2-01') && st.step === 'C2-01' && st.mode === 'pause' && pauseButtons('pause').includes('pause-next')) await pauseMenuTest(st, 'pause-next');
+		if (capture && lesson.preview && st.mode === 'running' && st.pages === 1 && ['S2-01', 'S3-03', 'S4-04'].includes(st.step) && !previewExtras.has(st.step)) await sceneExtras(st);
 		if (st.mode === 'running' && st.pages === 1) {
-			if (qa.has('restart') && !restartsDone.has('restart') && st.step === 'S1-03') await restartTest('restart');
-			if (qa.has('restart0') && !restartsDone.has('restart0') && st.step === 'S0-05') await restartTest('restart0');
+			for (const [which, r] of Object.entries(RESTARTS)) if (qa.has(which) && !restartsDone.has(which) && st.step === r.at) await restartTest(which);
 		}
 		paused = false;
 	}

@@ -276,7 +276,10 @@ export function createCaption({
 				term: isHint ? null : c.term,
 				color: isHint ? COLORS.dim : COLORS.text,
 			});
-			const block = marked && i > 0 ? short : full;
+			// A hint row replaces the reserved line 3: beside a DRAWN button it
+			// has the short block; with no button drawn (a 'tap' caption before
+			// its button, QA m-12) the whole width is free.
+			const block = marked && i > 0 && (!isHint || c.button) ? short : full;
 			fit.push(
 				fitRecord(
 					p,
@@ -336,6 +339,19 @@ function drawArrow(ctx, cx, cy, s, angleDeg, lw) {
 	ctx.restore();
 }
 
+/** A dimmed target (UI-80): a thin dashed outline (line >= 0.15 degree,
+ *  dash and gap >= 0.5 degree); the caller draws the label dim. */
+export function drawDimmedBox(p, x, y, w, h) {
+	const ctx = p.ctx;
+	ctx.save();
+	ctx.setLineDash([p.degPx(0.55), p.degPx(0.55)]);
+	ctx.strokeStyle = COLORS.dim;
+	ctx.lineWidth = Math.max(2, p.degPx(0.15));
+	roundRectPath(ctx, x, y, w, h, Math.min(12, h / 6));
+	ctx.stroke();
+	ctx.restore();
+}
+
 /** J.10 ruling 9: the planning width of a caption button (any page-turn
  *  word of up to 7 letters). */
 const PLAN_BUTTON_DEG = 12.5;
@@ -351,6 +367,15 @@ function drawCaptionButton(p, button, top, h, onPress) {
 	const D = p.degPx(1);
 	const title = p.font('TITLE');
 	const w = captionButtonWidth(p, button);
+	if (button.dimmed) {
+		// UI-80 dimmed: a thin dashed outline, the label at the dim colour
+		// (UI-32: still readable), and NOT a target (S3-05 before the quiet
+		// has passed, the S2-04 followers).
+		const x = p.canvasW - D * MARGIN - w;
+		drawDimmedBox(p, x, top, w, h);
+		drawLine(p.ctx, button.label, x + w / 2, baselineIn(top, h, title), title, { align: 'center', color: COLORS.dim });
+		return;
+	}
 	p.drawButton({
 		id: button.id,
 		label: button.label,
@@ -576,6 +601,10 @@ const ICON_DEG = 1.5;
 const ICON_GAP_DEG = 0.5;
 const FIELD_GAP_DEG = 1;
 const FIELD_GAP_TIGHT_DEG = 0.5;
+/** QA m-17: the TIGHTEST layout, for a row over the tight limit: the gap
+ *  between each icon and its value 0.25 degree (the four values gain 1
+ *  degree). Text is never shortened to fit. */
+const ICON_GAP_TIGHTEST_DEG = 0.25;
 const STRIP_ICONS = ['lens', 'ruler', 'clock', 'cells'];
 
 /**
@@ -593,6 +622,14 @@ export function createLabelStrip({
 	const fieldRects = [];
 	let row1Mm = 0;
 	let tight = false;
+	let layout = 'normal';
+	/** The value block's 90 % per layout, mm (normal, tight, tightest). */
+	const mmPerDeg = (panel.degPx(1) / panel.pxPerMetre) * 1000;
+	const limits = {
+		normal: STRIP_ROW1_MM,
+		tight: STRIP_ROW1_TIGHT_MM,
+		tightest: Math.round((STRIP_ROW1_TIGHT_MM + FIT_SHARE * 4 * (ICON_GAP_DEG - ICON_GAP_TIGHTEST_DEG) * mmPerDeg) * 10) / 10,
+	};
 	const handle = baseHandle(panel, (p, c, fit) => {
 		const D = p.degPx(1);
 		const strip = p.font('STRIP');
@@ -606,8 +643,11 @@ export function createLabelStrip({
 		let measured = 0;
 		for (let i = 0; i < 4; i++)
 			measured += measureLine(ctx, (c.values && c.values[i]) || '', strip);
-		tight = (measured / p.pxPerMetre) * 1000 > STRIP_ROW1_MM;
+		const measuredMm = (measured / p.pxPerMetre) * 1000;
+		tight = measuredMm > STRIP_ROW1_MM;
+		layout = !tight ? 'normal' : measuredMm > STRIP_ROW1_TIGHT_MM ? 'tightest' : 'tight';
 		const gap = tight ? FIELD_GAP_TIGHT_DEG : FIELD_GAP_DEG;
+		const iconGap = layout === 'tightest' ? ICON_GAP_TIGHTEST_DEG : ICON_GAP_DEG;
 		let x = D * MARGIN;
 		let values = 0;
 		fieldRects.length = 0;
@@ -622,7 +662,7 @@ export function createLabelStrip({
 				D * ICON_DEG,
 				p.degPx(0.15),
 			);
-			x += D * (ICON_DEG + ICON_GAP_DEG);
+			x += D * (ICON_DEG + iconGap);
 			const w = drawLine(ctx, v, x, baselineIn(top1, rowH, strip), strip);
 			values += w;
 			x += w;
@@ -630,13 +670,13 @@ export function createLabelStrip({
 			x += D * gap;
 		}
 		row1Mm = (values / p.pxPerMetre) * 1000;
-		const limitMm = tight ? STRIP_ROW1_TIGHT_MM : STRIP_ROW1_MM;
+		const limitMm = limits[layout];
 		fit.push({
 			id: 'row1',
 			text: (c.values || []).join(' | '),
 			mm: Math.round(row1Mm * 10) / 10,
 			limitMm,
-			layout: tight ? 'tight' : 'normal',
+			layout,
 			fits: row1Mm <= limitMm,
 		});
 		if (c.note) {
@@ -656,11 +696,14 @@ export function createLabelStrip({
 	handle.report = () => ({
 		...report(),
 		row1Mm: Math.round(row1Mm * 10) / 10,
-		row1Layout: tight ? 'tight' : 'normal',
+		row1Layout: layout,
 		fieldRects: fieldRects.slice(),
 	});
 	/** Width of a row-1 combination in mm, measured with the bundled font
 	 *  (for `audit:strip-fit`, UI-52 / J.9 ruling 4). */
+	/** The 90 % limits of the value block per layout, mm (for the audit:
+	 *  a row fits if it is within the limit of the layout it gets). */
+	handle.row1Limits = limits;
 	handle.measureRow1 = (values) => {
 		const strip = panel.font('STRIP');
 		let w = 0;

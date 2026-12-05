@@ -1,0 +1,567 @@
+building production into .claude/state/perf-prod
+running state shell (10 s + settle; https://localhost:8098/?shot=1&xr=1&dev=budget&state=shell&secs=10&settle=3&of=play&preview=1)
+running state S0 (10 s + settle; https://localhost:8098/?shot=1&xr=1&dev=budget&state=S0&secs=10&settle=3&of=play&preview=1)
+running state S1-work (10 s + settle; https://localhost:8098/?shot=1&xr=1&dev=budget&state=S1-work&secs=10&settle=3&of=play&preview=1)
+running state S1-density (10 s + settle; https://localhost:8098/?shot=1&xr=1&dev=budget&state=S1-density&secs=10&settle=3&of=play&preview=1)
+running state S1-calm (10 s + settle; https://localhost:8098/?shot=1&xr=1&dev=budget&state=S1-calm&secs=10&settle=3&of=play&preview=1)
+running state S2-flow (10 s + settle; https://localhost:8098/?shot=1&xr=1&dev=budget&state=S2-flow&secs=10&settle=3&of=play&preview=1)
+running state S2-cut (10 s + settle; https://localhost:8098/?shot=1&xr=1&dev=budget&state=S2-cut&secs=10&settle=3&of=play&preview=1)
+running state S2-lapse (10 s + settle; https://localhost:8098/?shot=1&xr=1&dev=budget&state=S2-lapse&secs=10&settle=3&of=play&preview=1)
+running state S2-calm (10 s + settle; https://localhost:8098/?shot=1&xr=1&dev=budget&state=S2-calm&secs=10&settle=3&of=play&preview=1)
+running state S3-pre (10 s + settle; https://localhost:8098/?shot=1&xr=1&dev=budget&state=S3-pre&secs=10&settle=3&of=play&preview=1)
+running state S3-replay (10 s + settle; https://localhost:8098/?shot=1&xr=1&dev=budget&state=S3-replay&secs=10&settle=3&of=play&preview=1)
+running state S3-calm (10 s + settle; https://localhost:8098/?shot=1&xr=1&dev=budget&state=S3-calm&secs=10&settle=3&of=play&preview=1)
+PASS - budget-module-mirrors-D.5 identical
+PASS shell console-errors-and-missing-files 0 <= 0
+PASS shell in-emulated-session-after-warmup true
+INFO shell tier p100 - window 10 s, 601 frames
+PASS shell triangles_per_frame 54024 <= 120000 - S0 row, shell = INFO
+PASS shell draws_per_frame 64 <= 74 - S0 row, shell = INFO
+PASS shell draws_per_frame (hard) 64 <= 140
+PASS shell draws_per_frame (target) 64 <= 100
+PASS shell programs (in use) 7 <= 10 - S0 row, shell = INFO; resident 44
+FAIL shell programs (resident, lesson total) 44 <= 40
+PASS shell programs-constant-in-window 44 -> 44 (min 44, max 44)
+PASS shell warm-counts-unchanged-since-session-warmup programs 44->44, textures 46->46, geometries 248->248
+PASS shell nothing-compiled-or-uploaded-in-session-warm-frames programs 44->44, textures 46->46, geometries 248->248; registered roots drawn 3 time(s)
+INFO shell late-warm-pass (objects built after the boot warm-up) programs 44->44, textures 46->46, geometries 248->248; 102 shown, 44 textures, registry 13, 7 ms
+PASS shell preview_chunk_fetched_with_preview=1 boot-preview.chunk.js - the page asked for the preview
+PASS shell controller-models-warmed pin: meta-quest-touch-plus/left.glb, meta-quest-touch-plus/right.glb; pinned 3
+PASS shell texture_mib (in use) 6.19 <= 44 - S0 row, shell = INFO; 5 textures bound in the window, by owner {"ui":3.52,"controller-model":2.67}
+PASS shell texture_mib (resident) 63.09 <= 96 - by owner {"controller-model":2.67,"core":10.92,"bio":16.08,"ui":25.44,"scenes":4,"unnamed":3.98}
+INFO shell geometry_mib 5.54 <= 4 - S0 row, shell = INFO
+PASS shell geometry_mib (resident) 5.54 <= 16
+PASS shell largest_texture_px 1280 <= 2048 - E.4
+PASS shell cpu_instances 0 <= 0 - S0 row, shell = INFO
+PASS shell texture_uploads_per_frame (steady state) 0 texture(s) re-uploaded in the next frame, 0 upload frame(s) in 10 s - steady state 0 = no re-upload in the next frame and <= 1 upload frame per s
+PASS shell texture_uploads_per_frame (event) 0 <= 1 - 0 in the window
+PASS shell texture_upload_bytes (largest event) 0 <= 2097152 - S_max of E.5 rule 7 / UI-39
+PASS shell texture_uploads_in_forbidden_frames 0 <= 0 - fade-start or governor-step frame (E.5 rule 6)
+PASS shell network_fetches_in_session 0 <= 0 - E.1: nothing fetched after the session started
+PASS shell buffer_bytes_per_frame 0 <= 0 - 64 B x cpu_instances; mean 0
+PASS shell fullscreen_passes (render targets in the window) 0 <= 0
+PASS shell blended_fullview_layers 0 <= 1
+PASS shell no-shadow-map enabled false, casters 0
+PASS shell no-scene-environment false
+PASS shell no-transmission 0
+PASS shell no-logarithmic-depth false
+PASS shell lights-exactly-key-and-hemisphere DirectionalLight+HemisphereLight - part C row 16
+PASS shell tone-mapping-custom 5 - part C row 5 (5 = CustomToneMapping)
+PASS shell output-srgb srgb
+INFO shell fog Fog - part C row 15: one THREE.Fog from boot (src/render/fog.js createSceneFog; set by the integration)
+INFO shell foveation-requested 0 - the emulator has no layer: value set, effect unverified
+INFO shell frame-rate-request 90 -> granted
+PASS shell no-zero-scale-instance-inside-count 0
+SKIP shell platelets_per_red no flowing Cell_* red instances
+INFO shell instances red 0, platelets 0, white 0, cpu-driven 0, instanced meshes 0
+SKIP shell heap_growth_kb_per_min 23999.2 <= 100 - no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test
+INFO shell desktop-frame-ms (trend only) mean 16.67, p95 19.2, max 21.9; cpu p95 1.6 - NOT the headset: frame time needs ?fps=1 on the Quest
+INFO shell governor off
+PASS S0 console-errors-and-missing-files 0 <= 0
+PASS S0 in-emulated-session-after-warmup true
+INFO S0 tier p100 - window 10 s, 601 frames
+PASS S0 triangles_per_frame 54016 <= 120000 - state S0
+PASS S0 draws_per_frame 68 <= 74 - state S0
+PASS S0 draws_per_frame (hard) 68 <= 140
+PASS S0 draws_per_frame (target) 68 <= 100
+PASS S0 programs (in use) 7 <= 10 - state S0; resident 44
+FAIL S0 programs (resident, lesson total) 44 <= 40
+PASS S0 programs-constant-in-window 44 -> 44 (min 44, max 44)
+PASS S0 warm-counts-unchanged-since-session-warmup programs 44->44, textures 46->46, geometries 255->255
+PASS S0 nothing-compiled-or-uploaded-in-session-warm-frames programs 44->44, textures 46->46, geometries 255->255; registered roots drawn 3 time(s)
+INFO S0 late-warm-pass (objects built after the boot warm-up) programs 44->44, textures 46->46, geometries 248->248; 102 shown, 44 textures, registry 13, 11 ms
+PASS S0 preview_chunk_fetched_with_preview=1 boot-preview.chunk.js - the page asked for the preview
+PASS S0 controller-models-warmed pin: meta-quest-touch-plus/left.glb, meta-quest-touch-plus/right.glb; pinned 3
+PASS S0 texture_mib (in use) 4.62 <= 44 - state S0; 5 textures bound in the window, by owner {"ui":1.96,"controller-model":2.67}
+PASS S0 texture_mib (resident) 63.09 <= 96 - by owner {"controller-model":2.67,"core":10.92,"bio":16.08,"ui":25.44,"scenes":4,"unnamed":3.98}
+FAIL S0 geometry_mib 5.54 <= 4 - state S0
+PASS S0 geometry_mib (resident) 5.54 <= 16
+PASS S0 largest_texture_px 1280 <= 2048 - E.4
+PASS S0 cpu_instances 0 <= 0 - state S0
+PASS S0 texture_uploads_per_frame (steady state) 0 texture(s) re-uploaded in the next frame, 0 upload frame(s) in 10 s - steady state 0 = no re-upload in the next frame and <= 1 upload frame per s
+PASS S0 texture_uploads_per_frame (event) 0 <= 1 - 0 in the window
+PASS S0 texture_upload_bytes (largest event) 0 <= 2097152 - S_max of E.5 rule 7 / UI-39
+PASS S0 texture_uploads_in_forbidden_frames 0 <= 0 - fade-start or governor-step frame (E.5 rule 6)
+PASS S0 network_fetches_in_session 0 <= 0 - E.1: nothing fetched after the session started
+PASS S0 buffer_bytes_per_frame 0 <= 0 - 64 B x cpu_instances; mean 0
+PASS S0 fullscreen_passes (render targets in the window) 0 <= 0
+PASS S0 blended_fullview_layers 0 <= 1
+PASS S0 no-shadow-map enabled false, casters 0
+PASS S0 no-scene-environment false
+PASS S0 no-transmission 0
+PASS S0 no-logarithmic-depth false
+PASS S0 lights-exactly-key-and-hemisphere DirectionalLight+HemisphereLight - part C row 16
+PASS S0 tone-mapping-custom 5 - part C row 5 (5 = CustomToneMapping)
+PASS S0 output-srgb srgb
+INFO S0 fog Fog - part C row 15: one THREE.Fog from boot (src/render/fog.js createSceneFog; set by the integration)
+INFO S0 foveation-requested 0 - the emulator has no layer: value set, effect unverified
+INFO S0 frame-rate-request 90 -> granted
+PASS S0 no-zero-scale-instance-inside-count 0
+SKIP S0 platelets_per_red no flowing Cell_* red instances
+INFO S0 instances red 0, platelets 0, white 0, cpu-driven 0, instanced meshes 0
+SKIP S0 heap_growth_kb_per_min 22598.3 <= 100 - no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test
+INFO S0 desktop-frame-ms (trend only) mean 16.66, p95 19, max 20.9; cpu p95 1.7 - NOT the headset: frame time needs ?fps=1 on the Quest
+INFO S0 governor off
+PASS S1-work console-errors-and-missing-files 0 <= 0
+PASS S1-work in-emulated-session-after-warmup true
+INFO S1-work tier p100 - window 10 s, 600 frames
+PASS S1-work triangles_per_frame 518264 <= 587000 - state S1-work
+PASS S1-work draws_per_frame 70 <= 96 - state S1-work
+PASS S1-work draws_per_frame (hard) 70 <= 140
+PASS S1-work draws_per_frame (target) 70 <= 100
+PASS S1-work programs (in use) 12 <= 22 - state S1-work; resident 44
+FAIL S1-work programs (resident, lesson total) 44 <= 40
+PASS S1-work programs-constant-in-window 44 -> 44 (min 44, max 44)
+PASS S1-work warm-counts-unchanged-since-session-warmup programs 44->44, textures 46->46, geometries 260->260
+PASS S1-work nothing-compiled-or-uploaded-in-session-warm-frames programs 44->44, textures 46->46, geometries 260->260; registered roots drawn 3 time(s)
+INFO S1-work late-warm-pass (objects built after the boot warm-up) programs 44->44, textures 46->46, geometries 248->248; 102 shown, 44 textures, registry 13, 9 ms
+PASS S1-work preview_chunk_fetched_with_preview=1 boot-preview.chunk.js - the page asked for the preview
+PASS S1-work controller-models-warmed pin: meta-quest-touch-plus/left.glb, meta-quest-touch-plus/right.glb; pinned 3
+PASS S1-work texture_mib (in use) 12.12 <= 24 - state S1-work; 8 textures bound in the window, by owner {"ui":2.79,"bio":6.67,"controller-model":2.67}
+PASS S1-work texture_mib (resident) 63.09 <= 96 - by owner {"controller-model":2.67,"core":10.92,"bio":16.08,"ui":25.44,"scenes":4,"unnamed":3.98}
+FAIL S1-work geometry_mib 5.54 <= 4 - state S1-work
+PASS S1-work geometry_mib (resident) 5.54 <= 16
+PASS S1-work largest_texture_px 1280 <= 2048 - E.4
+PASS S1-work cpu_instances 0 <= 50 - state S1-work
+PASS S1-work texture_uploads_per_frame (steady state) 0 texture(s) re-uploaded in the next frame, 0 upload frame(s) in 10 s - steady state 0 = no re-upload in the next frame and <= 1 upload frame per s
+PASS S1-work texture_uploads_per_frame (event) 0 <= 1 - 0 in the window
+PASS S1-work texture_upload_bytes (largest event) 0 <= 2097152 - S_max of E.5 rule 7 / UI-39
+PASS S1-work texture_uploads_in_forbidden_frames 0 <= 0 - fade-start or governor-step frame (E.5 rule 6)
+PASS S1-work network_fetches_in_session 0 <= 0 - E.1: nothing fetched after the session started
+PASS S1-work buffer_bytes_per_frame 0 <= 3200 - 64 B x cpu_instances; mean 0
+PASS S1-work fullscreen_passes (render targets in the window) 0 <= 0
+PASS S1-work blended_fullview_layers 0 <= 1
+PASS S1-work no-shadow-map enabled false, casters 0
+PASS S1-work no-scene-environment false
+PASS S1-work no-transmission 0
+PASS S1-work no-logarithmic-depth false
+PASS S1-work lights-exactly-key-and-hemisphere DirectionalLight+HemisphereLight - part C row 16
+PASS S1-work tone-mapping-custom 5 - part C row 5 (5 = CustomToneMapping)
+PASS S1-work output-srgb srgb
+INFO S1-work fog Fog - part C row 15: one THREE.Fog from boot (src/render/fog.js createSceneFog; set by the integration)
+INFO S1-work foveation-requested 0.5 - the emulator has no layer: value set, effect unverified
+INFO S1-work frame-rate-request 90 -> granted
+PASS S1-work no-zero-scale-instance-inside-count 0
+PASS S1-work platelets_per_red 0.0492 <= 0.05 +/- 5 %
+INFO S1-work instances red 5448, platelets 268, white 8, cpu-driven 0, instanced meshes 7
+SKIP S1-work heap_growth_kb_per_min -22413.4 <= 100 - no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test
+INFO S1-work desktop-frame-ms (trend only) mean 16.67, p95 19.7, max 21.7; cpu p95 3.1 - NOT the headset: frame time needs ?fps=1 on the Quest
+INFO S1-work governor off
+PASS S1-density console-errors-and-missing-files 0 <= 0
+PASS S1-density in-emulated-session-after-warmup true
+INFO S1-density tier p100 - window 10 s, 601 frames
+PASS S1-density triangles_per_frame 273776 <= 424000 - state S1-density
+PASS S1-density draws_per_frame 60 <= 76 - state S1-density
+PASS S1-density draws_per_frame (hard) 60 <= 140
+PASS S1-density draws_per_frame (target) 60 <= 100
+PASS S1-density programs (in use) 10 <= 22 - state S1-density; resident 44
+FAIL S1-density programs (resident, lesson total) 44 <= 40
+PASS S1-density programs-constant-in-window 44 -> 44 (min 44, max 44)
+PASS S1-density warm-counts-unchanged-since-session-warmup programs 44->44, textures 46->46, geometries 264->264
+PASS S1-density nothing-compiled-or-uploaded-in-session-warm-frames programs 44->44, textures 46->46, geometries 264->264; registered roots drawn 3 time(s)
+INFO S1-density late-warm-pass (objects built after the boot warm-up) programs 44->44, textures 46->46, geometries 248->248; 102 shown, 44 textures, registry 13, 11 ms
+PASS S1-density preview_chunk_fetched_with_preview=1 boot-preview.chunk.js - the page asked for the preview
+PASS S1-density controller-models-warmed pin: meta-quest-touch-plus/left.glb, meta-quest-touch-plus/right.glb; pinned 3
+PASS S1-density texture_mib (in use) 7.46 <= 24 - state S1-density; 9 textures bound in the window, by owner {"ui":2.79,"core":0.33,"controller-model":2.67,"bio":1.67}
+PASS S1-density texture_mib (resident) 63.09 <= 96 - by owner {"controller-model":2.67,"core":10.92,"bio":16.08,"ui":25.44,"scenes":4,"unnamed":3.98}
+FAIL S1-density geometry_mib 5.54 <= 4 - state S1-density
+PASS S1-density geometry_mib (resident) 5.54 <= 16
+PASS S1-density largest_texture_px 1280 <= 2048 - E.4
+PASS S1-density cpu_instances 0 <= 0 - state S1-density
+PASS S1-density texture_uploads_per_frame (steady state) 0 texture(s) re-uploaded in the next frame, 0 upload frame(s) in 10 s - steady state 0 = no re-upload in the next frame and <= 1 upload frame per s
+PASS S1-density texture_uploads_per_frame (event) 0 <= 1 - 0 in the window
+PASS S1-density texture_upload_bytes (largest event) 0 <= 2097152 - S_max of E.5 rule 7 / UI-39
+PASS S1-density texture_uploads_in_forbidden_frames 0 <= 0 - fade-start or governor-step frame (E.5 rule 6)
+PASS S1-density network_fetches_in_session 0 <= 0 - E.1: nothing fetched after the session started
+PASS S1-density buffer_bytes_per_frame 0 <= 0 - 64 B x cpu_instances; mean 0
+PASS S1-density fullscreen_passes (render targets in the window) 0 <= 0
+PASS S1-density blended_fullview_layers 0 <= 1
+PASS S1-density no-shadow-map enabled false, casters 0
+PASS S1-density no-scene-environment false
+PASS S1-density no-transmission 0
+PASS S1-density no-logarithmic-depth false
+PASS S1-density lights-exactly-key-and-hemisphere DirectionalLight+HemisphereLight - part C row 16
+PASS S1-density tone-mapping-custom 5 - part C row 5 (5 = CustomToneMapping)
+PASS S1-density output-srgb srgb
+INFO S1-density fog Fog - part C row 15: one THREE.Fog from boot (src/render/fog.js createSceneFog; set by the integration)
+INFO S1-density foveation-requested 0.5 - the emulator has no layer: value set, effect unverified
+INFO S1-density frame-rate-request 90 -> granted
+PASS S1-density no-zero-scale-instance-inside-count 0
+SKIP S1-density platelets_per_red no flowing Cell_* red instances
+INFO S1-density instances red 0, platelets 0, white 0, cpu-driven 0, instanced meshes 4
+SKIP S1-density heap_growth_kb_per_min 16431.2 <= 100 - no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test
+INFO S1-density desktop-frame-ms (trend only) mean 16.66, p95 18.5, max 20.6; cpu p95 1 - NOT the headset: frame time needs ?fps=1 on the Quest
+INFO S1-density governor off
+PASS S1-calm console-errors-and-missing-files 0 <= 0
+PASS S1-calm in-emulated-session-after-warmup true
+INFO S1-calm tier p100 - window 10 s, 601 frames
+PASS S1-calm triangles_per_frame 70880 <= 130000 - state S1-calm
+PASS S1-calm draws_per_frame 60 <= 72 - state S1-calm
+PASS S1-calm draws_per_frame (hard) 60 <= 140
+PASS S1-calm draws_per_frame (target) 60 <= 100
+PASS S1-calm programs (in use) 7 <= 22 - state S1-calm; resident 44
+FAIL S1-calm programs (resident, lesson total) 44 <= 40
+PASS S1-calm programs-constant-in-window 44 -> 44 (min 44, max 44)
+PASS S1-calm warm-counts-unchanged-since-session-warmup programs 44->44, textures 46->46, geometries 261->261
+PASS S1-calm nothing-compiled-or-uploaded-in-session-warm-frames programs 44->44, textures 46->46, geometries 261->261; registered roots drawn 3 time(s)
+INFO S1-calm late-warm-pass (objects built after the boot warm-up) programs 44->44, textures 46->46, geometries 248->248; 102 shown, 44 textures, registry 13, 11 ms
+PASS S1-calm preview_chunk_fetched_with_preview=1 boot-preview.chunk.js - the page asked for the preview
+PASS S1-calm controller-models-warmed pin: meta-quest-touch-plus/left.glb, meta-quest-touch-plus/right.glb; pinned 3
+PASS S1-calm texture_mib (in use) 12.35 <= 24 - state S1-calm; 7 textures bound in the window, by owner {"ui":4.35,"controller-model":2.67,"bio":5.33}
+PASS S1-calm texture_mib (resident) 63.09 <= 96 - by owner {"controller-model":2.67,"core":10.92,"bio":16.08,"ui":25.44,"scenes":4,"unnamed":3.98}
+FAIL S1-calm geometry_mib 5.54 <= 4 - state S1-calm
+PASS S1-calm geometry_mib (resident) 5.54 <= 16
+PASS S1-calm largest_texture_px 1280 <= 2048 - E.4
+PASS S1-calm cpu_instances 0 <= 0 - state S1-calm
+PASS S1-calm texture_uploads_per_frame (steady state) 0 texture(s) re-uploaded in the next frame, 0 upload frame(s) in 10 s - steady state 0 = no re-upload in the next frame and <= 1 upload frame per s
+PASS S1-calm texture_uploads_per_frame (event) 0 <= 1 - 0 in the window
+PASS S1-calm texture_upload_bytes (largest event) 0 <= 2097152 - S_max of E.5 rule 7 / UI-39
+PASS S1-calm texture_uploads_in_forbidden_frames 0 <= 0 - fade-start or governor-step frame (E.5 rule 6)
+PASS S1-calm network_fetches_in_session 0 <= 0 - E.1: nothing fetched after the session started
+PASS S1-calm buffer_bytes_per_frame 0 <= 0 - 64 B x cpu_instances; mean 0
+PASS S1-calm fullscreen_passes (render targets in the window) 0 <= 0
+PASS S1-calm blended_fullview_layers 0 <= 1
+PASS S1-calm no-shadow-map enabled false, casters 0
+PASS S1-calm no-scene-environment false
+PASS S1-calm no-transmission 0
+PASS S1-calm no-logarithmic-depth false
+PASS S1-calm lights-exactly-key-and-hemisphere DirectionalLight+HemisphereLight - part C row 16
+PASS S1-calm tone-mapping-custom 5 - part C row 5 (5 = CustomToneMapping)
+PASS S1-calm output-srgb srgb
+INFO S1-calm fog Fog - part C row 15: one THREE.Fog from boot (src/render/fog.js createSceneFog; set by the integration)
+INFO S1-calm foveation-requested 0.5 - the emulator has no layer: value set, effect unverified
+INFO S1-calm frame-rate-request 90 -> granted
+PASS S1-calm no-zero-scale-instance-inside-count 0
+SKIP S1-calm platelets_per_red no flowing Cell_* red instances
+INFO S1-calm instances red 0, platelets 0, white 0, cpu-driven 0, instanced meshes 0
+SKIP S1-calm heap_growth_kb_per_min 13881.2 <= 100 - no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test
+INFO S1-calm desktop-frame-ms (trend only) mean 16.67, p95 19.2, max 21.4; cpu p95 1.7 - NOT the headset: frame time needs ?fps=1 on the Quest
+INFO S1-calm governor off
+PASS S2-flow console-errors-and-missing-files 0 <= 0
+PASS S2-flow in-emulated-session-after-warmup true
+INFO S2-flow tier p100 - window 10 s, 600 frames
+PASS S2-flow triangles_per_frame 338820 <= 465000 - state S2-flow
+PASS S2-flow draws_per_frame 88 <= 104 - state S2-flow
+PASS S2-flow draws_per_frame (hard) 88 <= 140
+PASS S2-flow draws_per_frame (target) 88 <= 100
+PASS S2-flow programs (in use) 13 <= 28 - state S2-flow; resident 44
+FAIL S2-flow programs (resident, lesson total) 44 <= 40
+PASS S2-flow programs-constant-in-window 44 -> 44 (min 44, max 44)
+PASS S2-flow warm-counts-unchanged-since-session-warmup programs 44->44, textures 46->46, geometries 271->271
+PASS S2-flow nothing-compiled-or-uploaded-in-session-warm-frames programs 44->44, textures 46->46, geometries 271->271; registered roots drawn 3 time(s)
+INFO S2-flow late-warm-pass (objects built after the boot warm-up) programs 44->44, textures 46->46, geometries 248->248; 102 shown, 44 textures, registry 13, 11 ms
+PASS S2-flow preview_chunk_fetched_with_preview=1 boot-preview.chunk.js - the page asked for the preview
+PASS S2-flow controller-models-warmed pin: meta-quest-touch-plus/left.glb, meta-quest-touch-plus/right.glb; pinned 3
+PASS S2-flow texture_mib (in use) 13.79 <= 28 - state S2-flow; 10 textures bound in the window, by owner {"ui":2.79,"bio":6.67,"core":1.67,"controller-model":2.67}
+PASS S2-flow texture_mib (resident) 63.09 <= 96 - by owner {"controller-model":2.67,"core":10.92,"bio":16.08,"ui":25.44,"scenes":4,"unnamed":3.98}
+PASS S2-flow geometry_mib 5.55 <= 6 - state S2-flow
+PASS S2-flow geometry_mib (resident) 5.55 <= 16
+PASS S2-flow largest_texture_px 1280 <= 2048 - E.4
+PASS S2-flow cpu_instances 0 <= 100 - state S2-flow
+PASS S2-flow texture_uploads_per_frame (steady state) 0 texture(s) re-uploaded in the next frame, 0 upload frame(s) in 10 s - steady state 0 = no re-upload in the next frame and <= 1 upload frame per s
+PASS S2-flow texture_uploads_per_frame (event) 0 <= 1 - 0 in the window
+PASS S2-flow texture_upload_bytes (largest event) 0 <= 2097152 - S_max of E.5 rule 7 / UI-39
+PASS S2-flow texture_uploads_in_forbidden_frames 0 <= 0 - fade-start or governor-step frame (E.5 rule 6)
+PASS S2-flow network_fetches_in_session 0 <= 0 - E.1: nothing fetched after the session started
+PASS S2-flow buffer_bytes_per_frame 0 <= 6400 - 64 B x cpu_instances; mean 0
+PASS S2-flow fullscreen_passes (render targets in the window) 0 <= 0
+PASS S2-flow blended_fullview_layers 0 <= 1
+PASS S2-flow no-shadow-map enabled false, casters 0
+PASS S2-flow no-scene-environment false
+PASS S2-flow no-transmission 0
+PASS S2-flow no-logarithmic-depth false
+PASS S2-flow lights-exactly-key-and-hemisphere DirectionalLight+HemisphereLight - part C row 16
+PASS S2-flow tone-mapping-custom 5 - part C row 5 (5 = CustomToneMapping)
+PASS S2-flow output-srgb srgb
+INFO S2-flow fog Fog - part C row 15: one THREE.Fog from boot (src/render/fog.js createSceneFog; set by the integration)
+INFO S2-flow foveation-requested 0.5 - the emulator has no layer: value set, effect unverified
+INFO S2-flow frame-rate-request 90 -> granted
+PASS S2-flow no-zero-scale-instance-inside-count 0
+PASS S2-flow platelets_per_red 0.0493 <= 0.05 +/- 5 %
+INFO S2-flow instances red 3348, platelets 165, white 5, cpu-driven 0, instanced meshes 7
+SKIP S2-flow heap_growth_kb_per_min -36077 <= 100 - no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test
+INFO S2-flow desktop-frame-ms (trend only) mean 16.67, p95 19.6, max 21.2; cpu p95 2 - NOT the headset: frame time needs ?fps=1 on the Quest
+INFO S2-flow governor off
+PASS S2-cut console-errors-and-missing-files 0 <= 0
+PASS S2-cut in-emulated-session-after-warmup true
+INFO S2-cut tier p100 - window 10 s, 600 frames
+PASS S2-cut triangles_per_frame 84372 <= 559000 - state S2-cut
+PASS S2-cut draws_per_frame 66 <= 104 - state S2-cut
+PASS S2-cut draws_per_frame (hard) 66 <= 140
+PASS S2-cut draws_per_frame (target) 66 <= 100
+PASS S2-cut programs (in use) 10 <= 28 - state S2-cut; resident 44
+FAIL S2-cut programs (resident, lesson total) 44 <= 40
+PASS S2-cut programs-constant-in-window 44 -> 44 (min 44, max 44)
+PASS S2-cut warm-counts-unchanged-since-session-warmup programs 44->44, textures 46->46, geometries 274->274
+PASS S2-cut nothing-compiled-or-uploaded-in-session-warm-frames programs 44->44, textures 46->46, geometries 274->274; registered roots drawn 3 time(s)
+INFO S2-cut late-warm-pass (objects built after the boot warm-up) programs 44->44, textures 46->46, geometries 248->248; 102 shown, 44 textures, registry 13, 9 ms
+PASS S2-cut preview_chunk_fetched_with_preview=1 boot-preview.chunk.js - the page asked for the preview
+PASS S2-cut controller-models-warmed pin: meta-quest-touch-plus/left.glb, meta-quest-touch-plus/right.glb; pinned 3
+PASS S2-cut texture_mib (in use) 14.54 <= 28 - state S2-cut; 13 textures bound in the window, by owner {"ui":2.79,"bio":7.42,"core":1.67,"controller-model":2.67}
+PASS S2-cut texture_mib (resident) 63.09 <= 96 - by owner {"controller-model":2.67,"core":10.92,"bio":16.08,"ui":25.44,"scenes":4,"unnamed":3.98}
+PASS S2-cut geometry_mib 5.55 <= 6 - state S2-cut
+PASS S2-cut geometry_mib (resident) 5.55 <= 16
+PASS S2-cut largest_texture_px 1280 <= 2048 - E.4
+PASS S2-cut cpu_instances 0 <= 100 - state S2-cut
+PASS S2-cut texture_uploads_per_frame (steady state) 0 texture(s) re-uploaded in the next frame, 1 upload frame(s) in 10 s - steady state 0 = no re-upload in the next frame and <= 1 upload frame per s
+PASS S2-cut texture_uploads_per_frame (event) 1 <= 1 - 6.7 s 868352 B (unnamed) [UI_Caption / MeshBasicMaterial] 1024x212
+PASS S2-cut texture_upload_bytes (largest event) 868352 <= 2097152 - S_max of E.5 rule 7 / UI-39
+PASS S2-cut texture_uploads_in_forbidden_frames 0 <= 0 - fade-start or governor-step frame (E.5 rule 6)
+PASS S2-cut network_fetches_in_session 0 <= 0 - E.1: nothing fetched after the session started
+PASS S2-cut buffer_bytes_per_frame 0 <= 6400 - 64 B x cpu_instances; mean 0
+PASS S2-cut fullscreen_passes (render targets in the window) 0 <= 0
+PASS S2-cut blended_fullview_layers 0 <= 1
+PASS S2-cut no-shadow-map enabled false, casters 0
+PASS S2-cut no-scene-environment false
+PASS S2-cut no-transmission 0
+PASS S2-cut no-logarithmic-depth false
+PASS S2-cut lights-exactly-key-and-hemisphere DirectionalLight+HemisphereLight - part C row 16
+PASS S2-cut tone-mapping-custom 5 - part C row 5 (5 = CustomToneMapping)
+PASS S2-cut output-srgb srgb
+INFO S2-cut fog Fog - part C row 15: one THREE.Fog from boot (src/render/fog.js createSceneFog; set by the integration)
+INFO S2-cut foveation-requested 0.5 - the emulator has no layer: value set, effect unverified
+INFO S2-cut frame-rate-request 90 -> granted
+PASS S2-cut no-zero-scale-instance-inside-count 0
+SKIP S2-cut platelets_per_red no flowing Cell_* red instances
+INFO S2-cut instances red 0, platelets 0, white 0, cpu-driven 0, instanced meshes 2
+SKIP S2-cut heap_growth_kb_per_min 9348.2 <= 100 - no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test
+INFO S2-cut desktop-frame-ms (trend only) mean 16.67, p95 19.4, max 21.9; cpu p95 2 - NOT the headset: frame time needs ?fps=1 on the Quest
+INFO S2-cut governor off
+PASS S2-lapse console-errors-and-missing-files 0 <= 0
+PASS S2-lapse in-emulated-session-after-warmup true
+INFO S2-lapse tier p100 - window 10 s, 601 frames
+FAIL S2-lapse triangles_per_frame 367116 <= 283000 - state S2-lapse
+PASS S2-lapse draws_per_frame 88 <= 104 - state S2-lapse
+PASS S2-lapse draws_per_frame (hard) 88 <= 140
+PASS S2-lapse draws_per_frame (target) 88 <= 100
+PASS S2-lapse programs (in use) 15 <= 28 - state S2-lapse; resident 44
+FAIL S2-lapse programs (resident, lesson total) 44 <= 40
+PASS S2-lapse programs-constant-in-window 44 -> 44 (min 44, max 44)
+PASS S2-lapse warm-counts-unchanged-since-session-warmup programs 44->44, textures 46->46, geometries 274->274
+PASS S2-lapse nothing-compiled-or-uploaded-in-session-warm-frames programs 44->44, textures 46->46, geometries 274->274; registered roots drawn 3 time(s)
+INFO S2-lapse late-warm-pass (objects built after the boot warm-up) programs 44->44, textures 46->46, geometries 248->248; 102 shown, 44 textures, registry 13, 9 ms
+PASS S2-lapse preview_chunk_fetched_with_preview=1 boot-preview.chunk.js - the page asked for the preview
+PASS S2-lapse controller-models-warmed pin: meta-quest-touch-plus/left.glb, meta-quest-touch-plus/right.glb; pinned 3
+PASS S2-lapse texture_mib (in use) 19.52 <= 28 - state S2-lapse; 15 textures bound in the window, by owner {"ui":6.77,"bio":8.42,"core":1.67,"controller-model":2.67}
+PASS S2-lapse texture_mib (resident) 63.09 <= 96 - by owner {"controller-model":2.67,"core":10.92,"bio":16.08,"ui":25.44,"scenes":4,"unnamed":3.98}
+PASS S2-lapse geometry_mib 5.55 <= 6 - state S2-lapse
+PASS S2-lapse geometry_mib (resident) 5.55 <= 16
+PASS S2-lapse largest_texture_px 1280 <= 2048 - E.4
+PASS S2-lapse cpu_instances 0 <= 100 - state S2-lapse
+PASS S2-lapse texture_uploads_per_frame (steady state) 0 texture(s) re-uploaded in the next frame, 3 upload frame(s) in 10 s - steady state 0 = no re-upload in the next frame and <= 1 upload frame per s
+PASS S2-lapse texture_uploads_per_frame (event) 1 <= 1 - 2.6 s 2097152 B (unnamed) [UI_FigurePage / MeshBasicMaterial] 1024x512; 2.6 s 655360 B (unnamed) [UI_LabelStrip / MeshBasicMaterial] 1280x128; 2.6 s 1048576 B (unnamed) [Cockpit_MapSlot / Cockpit_MapSlot_Material] 512x512
+PASS S2-lapse texture_upload_bytes (largest event) 2097152 <= 2097152 - S_max of E.5 rule 7 / UI-39
+PASS S2-lapse texture_uploads_in_forbidden_frames 0 <= 0 - fade-start or governor-step frame (E.5 rule 6)
+PASS S2-lapse network_fetches_in_session 0 <= 0 - E.1: nothing fetched after the session started
+PASS S2-lapse buffer_bytes_per_frame 0 <= 6400 - 64 B x cpu_instances; mean 0
+PASS S2-lapse fullscreen_passes (render targets in the window) 0 <= 0
+PASS S2-lapse blended_fullview_layers 1 <= 1 - Cell_LDL_Halo 178.9 deg
+PASS S2-lapse no-shadow-map enabled false, casters 0
+PASS S2-lapse no-scene-environment false
+PASS S2-lapse no-transmission 0
+PASS S2-lapse no-logarithmic-depth false
+PASS S2-lapse lights-exactly-key-and-hemisphere DirectionalLight+HemisphereLight - part C row 16
+PASS S2-lapse tone-mapping-custom 5 - part C row 5 (5 = CustomToneMapping)
+PASS S2-lapse output-srgb srgb
+INFO S2-lapse fog Fog - part C row 15: one THREE.Fog from boot (src/render/fog.js createSceneFog; set by the integration)
+INFO S2-lapse foveation-requested 0.5 - the emulator has no layer: value set, effect unverified
+INFO S2-lapse frame-rate-request 90 -> granted
+PASS S2-lapse no-zero-scale-instance-inside-count 0
+PASS S2-lapse platelets_per_red 0.0493 <= 0.05 +/- 5 %
+INFO S2-lapse instances red 3348, platelets 165, white 5, cpu-driven 0, instanced meshes 10
+SKIP S2-lapse heap_growth_kb_per_min -23483.4 <= 100 - no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test
+INFO S2-lapse desktop-frame-ms (trend only) mean 16.66, p95 19.5, max 21.1; cpu p95 2.2 - NOT the headset: frame time needs ?fps=1 on the Quest
+INFO S2-lapse governor off
+PASS S2-calm console-errors-and-missing-files 0 <= 0
+PASS S2-calm in-emulated-session-after-warmup true
+INFO S2-calm tier p100 - window 10 s, 601 frames
+PASS S2-calm triangles_per_frame 70908 <= 254000 - state S2-calm
+PASS S2-calm draws_per_frame 76 <= 104 - state S2-calm
+PASS S2-calm draws_per_frame (hard) 76 <= 140
+PASS S2-calm draws_per_frame (target) 76 <= 100
+PASS S2-calm programs (in use) 9 <= 28 - state S2-calm; resident 44
+FAIL S2-calm programs (resident, lesson total) 44 <= 40
+PASS S2-calm programs-constant-in-window 44 -> 44 (min 44, max 44)
+PASS S2-calm warm-counts-unchanged-since-session-warmup programs 44->44, textures 46->46, geometries 272->272
+PASS S2-calm nothing-compiled-or-uploaded-in-session-warm-frames programs 44->44, textures 46->46, geometries 272->272; registered roots drawn 3 time(s)
+INFO S2-calm late-warm-pass (objects built after the boot warm-up) programs 44->44, textures 46->46, geometries 248->248; 102 shown, 44 textures, registry 13, 12 ms
+PASS S2-calm preview_chunk_fetched_with_preview=1 boot-preview.chunk.js - the page asked for the preview
+PASS S2-calm controller-models-warmed pin: meta-quest-touch-plus/left.glb, meta-quest-touch-plus/right.glb; pinned 3
+PASS S2-calm texture_mib (in use) 14.02 <= 28 - state S2-calm; 9 textures bound in the window, by owner {"ui":4.35,"bio":5.33,"core":1.67,"controller-model":2.67}
+PASS S2-calm texture_mib (resident) 63.09 <= 96 - by owner {"controller-model":2.67,"core":10.92,"bio":16.08,"ui":25.44,"scenes":4,"unnamed":3.98}
+PASS S2-calm geometry_mib 5.55 <= 6 - state S2-calm
+PASS S2-calm geometry_mib (resident) 5.55 <= 16
+PASS S2-calm largest_texture_px 1280 <= 2048 - E.4
+PASS S2-calm cpu_instances 0 <= 0 - state S2-calm
+PASS S2-calm texture_uploads_per_frame (steady state) 0 texture(s) re-uploaded in the next frame, 0 upload frame(s) in 10 s - steady state 0 = no re-upload in the next frame and <= 1 upload frame per s
+PASS S2-calm texture_uploads_per_frame (event) 0 <= 1 - 0 in the window
+PASS S2-calm texture_upload_bytes (largest event) 0 <= 2097152 - S_max of E.5 rule 7 / UI-39
+PASS S2-calm texture_uploads_in_forbidden_frames 0 <= 0 - fade-start or governor-step frame (E.5 rule 6)
+PASS S2-calm network_fetches_in_session 0 <= 0 - E.1: nothing fetched after the session started
+PASS S2-calm buffer_bytes_per_frame 0 <= 0 - 64 B x cpu_instances; mean 0
+PASS S2-calm fullscreen_passes (render targets in the window) 0 <= 0
+PASS S2-calm blended_fullview_layers 0 <= 1
+PASS S2-calm no-shadow-map enabled false, casters 0
+PASS S2-calm no-scene-environment false
+PASS S2-calm no-transmission 0
+PASS S2-calm no-logarithmic-depth false
+PASS S2-calm lights-exactly-key-and-hemisphere DirectionalLight+HemisphereLight - part C row 16
+PASS S2-calm tone-mapping-custom 5 - part C row 5 (5 = CustomToneMapping)
+PASS S2-calm output-srgb srgb
+INFO S2-calm fog Fog - part C row 15: one THREE.Fog from boot (src/render/fog.js createSceneFog; set by the integration)
+INFO S2-calm foveation-requested 0.5 - the emulator has no layer: value set, effect unverified
+INFO S2-calm frame-rate-request 90 -> granted
+PASS S2-calm no-zero-scale-instance-inside-count 0
+SKIP S2-calm platelets_per_red no flowing Cell_* red instances
+INFO S2-calm instances red 0, platelets 0, white 0, cpu-driven 0, instanced meshes 0
+SKIP S2-calm heap_growth_kb_per_min 21779.9 <= 100 - no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test
+INFO S2-calm desktop-frame-ms (trend only) mean 16.67, p95 18.7, max 21.2; cpu p95 1.6 - NOT the headset: frame time needs ?fps=1 on the Quest
+INFO S2-calm governor off
+PASS S3-pre console-errors-and-missing-files 0 <= 0
+PASS S3-pre in-emulated-session-after-warmup true
+INFO S3-pre tier p100 - window 10 s, 600 frames
+PASS S3-pre triangles_per_frame 348304 <= 461000 - state S3-pre
+PASS S3-pre draws_per_frame 78 <= 94 - state S3-pre
+PASS S3-pre draws_per_frame (hard) 78 <= 140
+PASS S3-pre draws_per_frame (target) 78 <= 100
+PASS S3-pre programs (in use) 16 <= 28 - state S3-pre; resident 44
+FAIL S3-pre programs (resident, lesson total) 44 <= 40
+PASS S3-pre programs-constant-in-window 44 -> 44 (min 44, max 44)
+PASS S3-pre warm-counts-unchanged-since-session-warmup programs 44->44, textures 46->46, geometries 286->286
+PASS S3-pre nothing-compiled-or-uploaded-in-session-warm-frames programs 44->44, textures 46->46, geometries 286->286; registered roots drawn 3 time(s)
+INFO S3-pre late-warm-pass (objects built after the boot warm-up) programs 44->44, textures 46->46, geometries 248->248; 102 shown, 44 textures, registry 13, 9 ms
+PASS S3-pre preview_chunk_fetched_with_preview=1 boot-preview.chunk.js - the page asked for the preview
+PASS S3-pre controller-models-warmed pin: meta-quest-touch-plus/left.glb, meta-quest-touch-plus/right.glb; pinned 3
+PASS S3-pre texture_mib (in use) 14.21 <= 28 - state S3-pre; 12 textures bound in the window, by owner {"ui":2.79,"bio":8.42,"core":0.33,"controller-model":2.67}
+PASS S3-pre texture_mib (resident) 63.09 <= 96 - by owner {"controller-model":2.67,"core":10.92,"bio":16.08,"ui":25.44,"scenes":4,"unnamed":3.98}
+PASS S3-pre geometry_mib 5.55 <= 6 - state S3-pre
+PASS S3-pre geometry_mib (resident) 5.55 <= 16
+PASS S3-pre largest_texture_px 1280 <= 2048 - E.4
+PASS S3-pre cpu_instances 0 <= 300 - state S3-pre
+PASS S3-pre texture_uploads_per_frame (steady state) 0 texture(s) re-uploaded in the next frame, 1 upload frame(s) in 10 s - steady state 0 = no re-upload in the next frame and <= 1 upload frame per s
+PASS S3-pre texture_uploads_per_frame (event) 1 <= 1 - 9.3 s 868352 B (unnamed) [UI_Caption / MeshBasicMaterial] 1024x212
+PASS S3-pre texture_upload_bytes (largest event) 868352 <= 2097152 - S_max of E.5 rule 7 / UI-39
+PASS S3-pre texture_uploads_in_forbidden_frames 0 <= 0 - fade-start or governor-step frame (E.5 rule 6)
+PASS S3-pre network_fetches_in_session 0 <= 0 - E.1: nothing fetched after the session started
+PASS S3-pre buffer_bytes_per_frame 0 <= 19200 - 64 B x cpu_instances; mean 0
+PASS S3-pre fullscreen_passes (render targets in the window) 0 <= 0
+PASS S3-pre blended_fullview_layers 0 <= 1
+PASS S3-pre no-shadow-map enabled false, casters 0
+PASS S3-pre no-scene-environment false
+PASS S3-pre no-transmission 0
+PASS S3-pre no-logarithmic-depth false
+PASS S3-pre lights-exactly-key-and-hemisphere DirectionalLight+HemisphereLight - part C row 16
+PASS S3-pre tone-mapping-custom 5 - part C row 5 (5 = CustomToneMapping)
+PASS S3-pre output-srgb srgb
+INFO S3-pre fog Fog - part C row 15: one THREE.Fog from boot (src/render/fog.js createSceneFog; set by the integration)
+INFO S3-pre foveation-requested 0.5 - the emulator has no layer: value set, effect unverified
+INFO S3-pre frame-rate-request 90 -> granted
+PASS S3-pre no-zero-scale-instance-inside-count 0
+PASS S3-pre platelets_per_red 0.0493 <= 0.05 +/- 5 %
+INFO S3-pre instances red 3348, platelets 165, white 5, cpu-driven 0, instanced meshes 10
+SKIP S3-pre heap_growth_kb_per_min 9638.3 <= 100 - no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test
+INFO S3-pre desktop-frame-ms (trend only) mean 16.67, p95 19.4, max 21.7; cpu p95 2.3 - NOT the headset: frame time needs ?fps=1 on the Quest
+INFO S3-pre governor off
+PASS S3-replay console-errors-and-missing-files 0 <= 0
+PASS S3-replay in-emulated-session-after-warmup true
+INFO S3-replay tier p100 - window 10 s, 600 frames
+PASS S3-replay triangles_per_frame 225016 <= 288000 - state S3-replay
+PASS S3-replay draws_per_frame 76 <= 94 - state S3-replay
+PASS S3-replay draws_per_frame (hard) 76 <= 140
+PASS S3-replay draws_per_frame (target) 76 <= 100
+PASS S3-replay programs (in use) 13 <= 28 - state S3-replay; resident 44
+FAIL S3-replay programs (resident, lesson total) 44 <= 40
+PASS S3-replay programs-constant-in-window 44 -> 44 (min 44, max 44)
+PASS S3-replay warm-counts-unchanged-since-session-warmup programs 44->44, textures 46->46, geometries 286->286
+PASS S3-replay nothing-compiled-or-uploaded-in-session-warm-frames programs 44->44, textures 46->46, geometries 286->286; registered roots drawn 3 time(s)
+INFO S3-replay late-warm-pass (objects built after the boot warm-up) programs 44->44, textures 46->46, geometries 248->248; 102 shown, 44 textures, registry 13, 12 ms
+PASS S3-replay preview_chunk_fetched_with_preview=1 boot-preview.chunk.js - the page asked for the preview
+PASS S3-replay controller-models-warmed pin: meta-quest-touch-plus/left.glb, meta-quest-touch-plus/right.glb; pinned 3
+PASS S3-replay texture_mib (in use) 14.87 <= 28 - state S3-replay; 14 textures bound in the window, by owner {"ui":2.79,"core":1.67,"controller-model":2.67,"bio":7.75}
+PASS S3-replay texture_mib (resident) 63.09 <= 96 - by owner {"controller-model":2.67,"core":10.92,"bio":16.08,"ui":25.44,"scenes":4,"unnamed":3.98}
+PASS S3-replay geometry_mib 5.55 <= 6 - state S3-replay
+PASS S3-replay geometry_mib (resident) 5.55 <= 16
+PASS S3-replay largest_texture_px 1280 <= 2048 - E.4
+PASS S3-replay cpu_instances 0 <= 300 - state S3-replay
+PASS S3-replay texture_uploads_per_frame (steady state) 0 texture(s) re-uploaded in the next frame, 4 upload frame(s) in 10 s - steady state 0 = no re-upload in the next frame and <= 1 upload frame per s
+PASS S3-replay texture_uploads_per_frame (event) 1 <= 1 - 4.6 s 1048576 B (unnamed) [Cockpit_MapSlot3 / Cockpit_MapSlot3_Material] 512x512; 8.5 s 655360 B (unnamed) [UI_LabelStrip / MeshBasicMaterial] 1280x128; 8.6 s 655360 B (unnamed) [UI_LabelStrip / MeshBasicMaterial] 1280x128; 8.6 s 1048576 B (unnamed) [Cockpit_MapSlot3 / Cockpit_MapSlot3_Material] 512x512
+PASS S3-replay texture_upload_bytes (largest event) 1048576 <= 2097152 - S_max of E.5 rule 7 / UI-39
+PASS S3-replay texture_uploads_in_forbidden_frames 0 <= 0 - fade-start or governor-step frame (E.5 rule 6)
+PASS S3-replay network_fetches_in_session 0 <= 0 - E.1: nothing fetched after the session started
+PASS S3-replay buffer_bytes_per_frame 792 <= 19200 - 64 B x cpu_instances; mean 671.9
+PASS S3-replay fullscreen_passes (render targets in the window) 0 <= 0
+PASS S3-replay blended_fullview_layers 0 <= 1
+PASS S3-replay no-shadow-map enabled false, casters 0
+PASS S3-replay no-scene-environment false
+PASS S3-replay no-transmission 0
+PASS S3-replay no-logarithmic-depth false
+PASS S3-replay lights-exactly-key-and-hemisphere DirectionalLight+HemisphereLight - part C row 16
+PASS S3-replay tone-mapping-custom 5 - part C row 5 (5 = CustomToneMapping)
+PASS S3-replay output-srgb srgb
+INFO S3-replay fog Fog - part C row 15: one THREE.Fog from boot (src/render/fog.js createSceneFog; set by the integration)
+INFO S3-replay foveation-requested 0.5 - the emulator has no layer: value set, effect unverified
+INFO S3-replay frame-rate-request 90 -> granted
+PASS S3-replay no-zero-scale-instance-inside-count 0
+SKIP S3-replay platelets_per_red no flowing Cell_* red instances
+INFO S3-replay instances red 0, platelets 12, white 0, cpu-driven 0, instanced meshes 5
+SKIP S3-replay heap_growth_kb_per_min 12042 <= 100 - no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test
+INFO S3-replay desktop-frame-ms (trend only) mean 16.67, p95 19.3, max 22.2; cpu p95 2 - NOT the headset: frame time needs ?fps=1 on the Quest
+INFO S3-replay governor off
+PASS S3-calm console-errors-and-missing-files 0 <= 0
+PASS S3-calm in-emulated-session-after-warmup true
+INFO S3-calm tier p100 - window 10 s, 601 frames
+PASS S3-calm triangles_per_frame 80472 <= 288000 - state S3-calm
+PASS S3-calm draws_per_frame 70 <= 94 - state S3-calm
+PASS S3-calm draws_per_frame (hard) 70 <= 140
+PASS S3-calm draws_per_frame (target) 70 <= 100
+PASS S3-calm programs (in use) 12 <= 28 - state S3-calm; resident 44
+FAIL S3-calm programs (resident, lesson total) 44 <= 40
+PASS S3-calm programs-constant-in-window 44 -> 44 (min 44, max 44)
+PASS S3-calm warm-counts-unchanged-since-session-warmup programs 44->44, textures 46->46, geometries 288->288
+PASS S3-calm nothing-compiled-or-uploaded-in-session-warm-frames programs 44->44, textures 46->46, geometries 288->288; registered roots drawn 3 time(s)
+INFO S3-calm late-warm-pass (objects built after the boot warm-up) programs 44->44, textures 46->46, geometries 248->248; 102 shown, 44 textures, registry 13, 9 ms
+PASS S3-calm preview_chunk_fetched_with_preview=1 boot-preview.chunk.js - the page asked for the preview
+PASS S3-calm controller-models-warmed pin: meta-quest-touch-plus/left.glb, meta-quest-touch-plus/right.glb; pinned 3
+PASS S3-calm texture_mib (in use) 14.44 <= 28 - state S3-calm; 11 textures bound in the window, by owner {"ui":4.35,"core":0.33,"controller-model":2.67,"bio":7.08}
+PASS S3-calm texture_mib (resident) 63.09 <= 96 - by owner {"controller-model":2.67,"core":10.92,"bio":16.08,"ui":25.44,"scenes":4,"unnamed":3.98}
+PASS S3-calm geometry_mib 5.55 <= 6 - state S3-calm
+PASS S3-calm geometry_mib (resident) 5.55 <= 16
+PASS S3-calm largest_texture_px 1280 <= 2048 - E.4
+PASS S3-calm cpu_instances 0 <= 0 - state S3-calm
+PASS S3-calm texture_uploads_per_frame (steady state) 0 texture(s) re-uploaded in the next frame, 0 upload frame(s) in 10 s - steady state 0 = no re-upload in the next frame and <= 1 upload frame per s
+PASS S3-calm texture_uploads_per_frame (event) 0 <= 1 - 0 in the window
+PASS S3-calm texture_upload_bytes (largest event) 0 <= 2097152 - S_max of E.5 rule 7 / UI-39
+PASS S3-calm texture_uploads_in_forbidden_frames 0 <= 0 - fade-start or governor-step frame (E.5 rule 6)
+PASS S3-calm network_fetches_in_session 0 <= 0 - E.1: nothing fetched after the session started
+PASS S3-calm buffer_bytes_per_frame 0 <= 0 - 64 B x cpu_instances; mean 0
+PASS S3-calm fullscreen_passes (render targets in the window) 0 <= 0
+PASS S3-calm blended_fullview_layers 0 <= 1
+PASS S3-calm no-shadow-map enabled false, casters 0
+PASS S3-calm no-scene-environment false
+PASS S3-calm no-transmission 0
+PASS S3-calm no-logarithmic-depth false
+PASS S3-calm lights-exactly-key-and-hemisphere DirectionalLight+HemisphereLight - part C row 16
+PASS S3-calm tone-mapping-custom 5 - part C row 5 (5 = CustomToneMapping)
+PASS S3-calm output-srgb srgb
+INFO S3-calm fog Fog - part C row 15: one THREE.Fog from boot (src/render/fog.js createSceneFog; set by the integration)
+INFO S3-calm foveation-requested 0.5 - the emulator has no layer: value set, effect unverified
+INFO S3-calm frame-rate-request 90 -> granted
+PASS S3-calm no-zero-scale-instance-inside-count 0
+SKIP S3-calm platelets_per_red no flowing Cell_* red instances
+INFO S3-calm instances red 0, platelets 0, white 0, cpu-driven 0, instanced meshes 3
+SKIP S3-calm heap_growth_kb_per_min 8609.3 <= 100 - no forced collection in this driver (needs CDP HeapProfiler.collectGarbage): a raw reading, not the E.6 test
+INFO S3-calm desktop-frame-ms (trend only) mean 16.67, p95 18.7, max 21; cpu p95 2.1 - NOT the headset: frame time needs ?fps=1 on the Quest
+INFO S3-calm governor off
+PASS prod main_chunk_bytes 927436 <= 1000000
+PASS prod main_chunk_gzip_bytes 255545 <= 280000
+PASS prod three_copies_in_main_chunk 1 - must be 1
+PASS prod lazy_chunks_on_student_path (not boot-*) 0 <= 0
+PASS prod preview_chunk_off_student_path boot-preview.chunk.js 299282 B (gzip 103810 B) - async only, loaded by ./src/scenes/lesson-app.js; its entry modules world2.js, world3.js, scene2.js, scene3.js, world4.js, scene4.js, scene5.js are in no student chunk; not in the student-JS sums
+PASS prod student_js_bytes 1140715 <= 1300000 - main + boot chunks: boot-scene1.chunk.js 213279
+PASS prod student_js_gzip_bytes 336194 <= 380000 - each file gzipped alone: boot-scene1.chunk.js 80649
+INFO prod student_js_bytes with the preview chunk (a ?preview=1 visit) 1439997 <= 1300000 - INFO: the preview is off the student path
+PASS prod headset_path_bytes 1822075 <= 2000000 - every file but source maps, chunks off the student path and the pinned generic-trigger models
+INFO prod chunks 41.chunk.js 10257, boot-preview.chunk.js 299282, boot-scene1.chunk.js 213279 (student path), dev-scene-scene-audio-js.chunk.js 25050, dev-scene-scene-blank-js.chunk.js 320, dev-scene-scene-budget-js.chunk.js 14785, dev-scene-scene-cells-js.chunk.js 121328, dev-scene-scene-cockpit-js.chunk.js 112581, dev-scene-scene-controls3-js.chunk.js 39624, dev-scene-scene-flowcomfort-js.chunk.js 11151, dev-scene-scene-pages-js.chunk.js 39275, dev-scene-scene-plaque-look-js.chunk.js 56102, dev-scene-scene-play-js.chunk.js 15508, dev-scene-scene-sim3-js.chunk.js 8458, dev-scene-scene-text-js.chunk.js 8509, dev.chunk.js 301363, emulator.chunk.js 86668
+PERF RED (17 fail) - counts only; frame time is NOT measured here
+json: .shots/perf.json  (saved: /private/tmp/claude-501/s/705057195461/scratchpad/fix3-perf.json)
+EXIT 0

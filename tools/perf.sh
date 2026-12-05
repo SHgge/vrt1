@@ -312,7 +312,12 @@ for (const s of states) {
 		atMost(s, 'texture_mib (in use)', r.texturesInUse.mib, row.texture_mib, `${ref}; ${r.texturesInUse.count} textures bound in the window, by owner ${JSON.stringify(r.texturesInUse.byOwner)}`, soft);
 	else line('FAIL', s, 'texture_mib (in use)', 'not measured (old probe)');
 	atMost(s, 'texture_mib (resident)', r.ledger.textureMiB, need('texture_mib_resident'), r.ledger.textureMiBByOwner ? `by owner ${JSON.stringify(r.ledger.textureMiBByOwner)}` : undefined);
-	atMost(s, 'geometry_mib', r.ledger.geometryMiB, row.geometry_mib, ref, soft);
+	// D.5 / D-016: the state row is geometry IN USE (buffers of the window's draws, src/render/ledger.js
+	// measureGeometryInUse); the resident total of every scene built at boot is checked against geometry_mib_resident.
+	const gu = r.geometryInUse;
+	if (gu)
+		atMost(s, 'geometry_mib (in use)', gu.mib, row.geometry_mib, `${ref}; ${gu.count} geometries drawn in the window (${gu.instanced} instanced), largest ${gu.list.slice(0, 3).map((g) => `${g.object || g.geometry} ${g.mib}`).join(', ') || 'none'}`, soft);
+	else line('FAIL', s, 'geometry_mib (in use)', 'not measured (old probe)');
 	atMost(s, 'geometry_mib (resident)', r.ledger.geometryMiB, need('geometry_mib_resident'));
 	atMost(s, 'largest_texture_px', Math.max(...r.ledger.largestTexture), 2048, 'E.4');
 	atMost(s, 'cpu_instances', r.instances.cpuDriven, row.cpu_instances, ref, soft);

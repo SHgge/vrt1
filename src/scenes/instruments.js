@@ -324,7 +324,10 @@ function slotFace(name) {
 /**
  * The scan plate: the scanned cell as a STILL copy (src/bio scan meshes,
  * one instance each), turned a little towards E so its shape reads.
- * @param {{ side?: number, meshes: { rbc, platelet, leuko } }} o
+ * A kind left out of `meshes` is an empty slot: `setCell` of that kind
+ * shows nothing (Scene 3's plate has only the platelet; render review
+ * L-1: no stand-in mesh, so no extra program).
+ * @param {{ side?: number, meshes: { rbc?, platelet?, leuko? } }} o
  */
 export function createScanPlate(o) {
 	const group = new THREE.Group();
@@ -340,6 +343,7 @@ export function createScanPlate(o) {
 	const fit = { rbc: (0.75 * size) / 0.156, platelet: (0.6 * size) / 0.072, leuko: (0.75 * size) / 0.166 };
 	for (const key of ['rbc', 'platelet', 'leuko']) {
 		const mesh = o.meshes[key];
+		if (!mesh) continue;
 		const s = fit[key];
 		m.compose(new THREE.Vector3(0, 0, 0.05), q, new THREE.Vector3(s, s, s));
 		mesh.setMatrixAt(0, m);

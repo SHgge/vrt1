@@ -71,7 +71,9 @@ const CHOICE = {
 	'S2-08': ['gap-1'],
 	'S2-09': ['p2x-1'],
 	'S2-90': ['continue'],
-	'S3-01': ['s3-scene'],
+	// 'continue': the one button of S3-01 under the `s3=diagram` preset
+	// (QA m-16; the played version offers 's3-scene' first).
+	'S3-01': ['s3-scene', 'continue'],
 	'S3-02': ['p3-1'],
 	'S3-06': ['p3b-1', 'call-1'],
 	'S3-07': ['gap-1'],
@@ -137,12 +139,12 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 function makePerfStates(globals, frames) {
 	const { lesson } = globals;
 	const { stage, engine } = lesson;
-	async function until(stepId, pageReady = () => true) {
+	async function until(stepId, pageReady = () => true, maxTries = 400) {
 		if (!lesson.started) {
 			if (globals.launch) globals.launch.panel.mesh.visible = false;
 			lesson.start();
 		}
-		for (let i = 0; i < 400; i++) {
+		for (let i = 0; i < maxTries; i++) {
 			await frames(2);
 			const cur = engine.current;
 			if (cur && cur.step === stepId && stage.shown && pageReady()) return true;
@@ -201,9 +203,12 @@ function makePerfStates(globals, frames) {
 			await frames(120);
 			return true;
 		},
+		// The age run lasts 6 s (AGE_RUN_SECONDS[0]): the measuring window
+		// is held inside it (QA m-19; src/dev/scene-budget.js clamps it).
 		'S2-lapse': async () => {
 			if (!(await until('S2-03', () => stage.shown.kind === 'caption'))) return false;
-			return pressDial('agedial');
+			if (!(await pressDial('agedial'))) return false;
+			return { ok: true, window: { settle: 0.3, secs: 4.5 }, note: 'inside the 6 s age run' };
 		},
 		'S2-calm': () => calmAt('S2-01'),
 		'S3-pre': () => until('S3-03'),
@@ -212,6 +217,20 @@ function makePerfStates(globals, frames) {
 			return pressDial('replaydial');
 		},
 		'S3-calm': () => calmAt('S3-03'),
+		// D.5 rows S4 / S5 (QA m-13): the treatment room with the wire and
+		// the balloon in place (S4-05), and the debrief (S5-01).
+		S4: async () => {
+			if (!(await until('S4-05'))) return false;
+			await frames(60);
+			return true;
+		},
+		// S5 lies about 45 skipped steps and two pauses away: 400 tries ran
+		// out in S4 (perf.sh allows about 60 s to reach a state).
+		S5: async () => {
+			if (!(await until('S5-01', () => true, 1000))) return false;
+			await frames(60);
+			return true;
+		},
 	});
 	return states;
 }

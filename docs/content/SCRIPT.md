@@ -41,7 +41,9 @@ Honest limits of this draft
   counted).
 - Kind codes: `ttl` title, `pan` line(s) of a full panel, `cap` caption of a task step, `btn` button or target label,
   `ans` answer, `fbr` feedback after the right choice or after the test, `fbw` feedback after a wrong choice (what to
-  look for), `h1` hint 1 (hints 2 and 3 are an outline and a sound: no text, UI-86), `fld` label-strip field, `note`
+  look for), `h1` hint 1 (hints 2 and 3 are an outline and a sound: no text, UI-86; ONE exception since 2026-12-04,
+  kind `h2`: the hint-2 line of a HOLD step, which names the tap tab while it pulses, UI_RULES J.12 ruling 2 - row
+  NAV.h2.1), `fld` label-strip field, `note`
   label-strip note, `call` callout, `card` picture-card label, `tag` gauge tag, `menu`, `tch` teacher page, `sys`
   system message, `log` log page, `tmpl` template with a placeholder, `fig` the lines under the picture of a figure
   page (UI_RULES C.2a figure layout: up to 2 BODY lines; added in the second pass for the labels that were written as
@@ -86,6 +88,7 @@ Placeholders (Latin letters in braces are never shown; the build replaces them)
 | `{Y}` | the same in whole years; used (template STRIP.fld.time.9) only when whole years are within about 5 % of the computed value (QA 3.3: 1.7 years shown as «2» would be 18 % too high) | `2` |
 | `{PMAG}` | a picture's own magnification for its FOOT (UI-31): drawn size on the panel over real size at the picture centre, two significant figures, computed by the build | `8 800` (S1-07 picture, S1 D.7) |
 | `{BAR}` | length of a picture's drawn scale bar, in the unit written after it | `10` |
+| `{CM}` | centimetres of the real field that 1 m of a picture stands for, = 100 / the picture's magnification, two significant figures, computed by the build (added 2026-12-04, review bio-2026-12-04-T-006-scenes45 R-3: the Scene 4 artery picture alone in view) | `25` (at 4×) |
 | `{R}` | replay factor of the clot, computed from the authored animation lengths (F-154 formula), two significant figures | `47` |
 | `{FIT}`, `{n1}` to `{n3}` | random three-digit numbers of the fit check: `{FIT}` on the test line, `{n1}` to `{n3}` on the three number cards (one of them equals `{FIT}`) | `482` |
 | `{P}` | the label of the option the student chose, in the shared template PRED.tmpl.1 | - |
@@ -157,9 +160,11 @@ and demo). The platelet's bracket moved into its answer label S1-02.ans.3, the f
 The stent is not named on the demo route (LOG.simp.14 no longer names it). The menu is the one place where a scene
 name may precede a first use (MENU.menu.6 to .8: list rows of 24 characters cannot hold brackets); the catheter is
 written «уян гуурс» there too.
-Routes (SCENES fourth revision c67724c, B.4): `route=full` (main), `route=short`, `route=demo` (jury demo, about 6:00,
-now WITH S3-01 - so S3-05.cap.0 is a reserve row) and `route=demo5` (its 5-minute form WITHOUT the Scene 4 block; S5-04
-page 1 only; the story ends at the call). demo5 meets no term of Scene 4; every first use it needs is the demo's.
+Routes (SCENES fourth revision c67724c, B.4; re-timed in the fifth revision, D-014): `route=full` (main), `route=short`,
+`route=demo` (jury demo, about 7 minutes - 6 min 53 s measured by the driver for page 1 of S5-04 - now WITH S3-01, so
+S3-05.cap.0 is a reserve row) and `route=demo5` (its shorter form WITHOUT the Scene 4 block, about 6 minutes - 5 min 52 s
+measured; no longer promised as a 5-minute form, D-014; S5-04 page 1 only; the story ends at the call). demo5 meets no
+term of Scene 4; every first use it needs is the demo's.
 
 ---
 
@@ -183,7 +188,7 @@ page 1 only; the story ends at the call). demo5 meets no term of Scene 4; every 
 | LA.pan.2 | pan | Өмнөх тэмдэглэл устана. Итгэлтэй байна уу? | 42 | The earlier log will be erased. Are you sure? | - | G-158* | PROV |
 | LA.btn.3 | btn | Тийм | 4 | Yes | - | - | final |
 | LA.btn.4 | btn | Үгүй | 4 | No | - | - | final |
-| LA.tmpl.1 | tmpl | Тохиргоо: {ROUTE}, амралт {PAUSE} секунд | 26 + value | Presets in force: route, pause length (review LD-18). Route names: «бүтэн» full, «богино» short, «үзүүлэх» demo (`route=demo`, about 6:00), «богино үзүүлэх» the 5-minute demo without Scene 4 (`route=demo5`, SCENES c67724c B.4; with it and a pause of 60: 42) | - | G-145* | PROV |
+| LA.tmpl.1 | tmpl | Тохиргоо: {ROUTE}, амралт {PAUSE} секунд | 26 + value | Presets in force: route, pause length (review LD-18). Route names: «бүтэн» full, «богино» short, «үзүүлэх» demo (`route=demo`, about 7 minutes, D-014), «богино үзүүлэх» the shorter demo without Scene 4 (`route=demo5`, about 6 minutes; no longer promised as a 5-minute form, D-014; SCENES B.4; with it and a pause of 60: 42). «богино үзүүлэх» ("short demo") names no duration and stays true: no change to the string | - | G-145* | PROV |
 
 Existing strings in `src/lesson/strings.js` (read 2026-12-03; no source edit made)
 
@@ -220,6 +225,7 @@ New keys the shell needs from this section: SH.sys.6, LA.*.
 | PRED.tmpl.2 | tmpl | Чиний харсан нь: {SEEN} | 17 + text | You saw: ... | - | - | final |
 | PRED.fbr.2 | fbr | Таамаглаагүй | 12 | No prediction (after a skip) | - | G-142 | final |
 | PRED.h1.1 | h1 | Таамаглахад л болно: буруу хариулт үгүй. | 40 | Hint 1 and hint 3 of EVERY prediction (UI-86): a guess is enough: there is no wrong answer. (Missing in the first draft, QA finding 10) | - | G-142 | final |
+| NAV.h2.1 | h2 | Барихгүй дарахыг сонгоорой. | 27 | Choose "tap instead of hold". ADDED 2026-12-04 (review bio-2026-12-04-T-006-scenes45 R-2; T-006 API notes J.12): the hint-2 line of EVERY hold step (S1-07, S4-03, S4-04, S4-05), shown while the tap tab `Cockpit_TapTab` pulses (UI-86 outline). The tab carries a drawn mark only (UI-43); this line names it with the words of its menu item MENU.menu.16 «Барихгүй дарах» (the verbal noun in the accusative), so the tab, the menu and the preset share one name. Polite imperative (R-1). Within the 29 of a hint line beside the built button (UI_RULES J.10 ruling 9). Replaces the stop-gap use of MENU.menu.16 as the hint line | - | G-167* | PROV |
 
 ## 3. Calm view, system panels, time limits
 
@@ -262,7 +268,7 @@ New keys the shell needs from this section: SH.sys.6, LA.*.
 | MENU.menu.16 | menu | Барихгүй дарах | 14 | Tap instead of hold: a setting with a drawn switch (18). The first draft's «Барихын оронд дарах» (19) was one over | - | G-167* | PROV |
 | MENU.pan.1 | pan | Энэ үзэгдэл эхнээсээ эхэлнэ. | 28 | This scene will start from its beginning. (confirmation; buttons LA.btn.3, LA.btn.4) | - | G-163* | PROV |
 | TCH.ttl.1 | ttl | Багшийн хуудас | 14 | Teacher page | - | G-164* | PROV |
-| TCH.tmpl.1 | tch | Хувилбар: {ROUTE} | 10 + value | Route: full / short / demo / 5-minute demo («бүтэн», «богино», «үзүүлэх», «богино үзүүлэх»; the last makes the row 24 of 24) | - | - | final |
+| TCH.tmpl.1 | tch | Хувилбар: {ROUTE} | 10 + value | Route: full / short / demo / shorter demo without Scene 4 («бүтэн», «богино», «үзүүлэх», «богино үзүүлэх»; the last makes the row 24 of 24; `route=demo5` is about 6 minutes and no longer promised as a 5-minute form, D-014 - the Mongolian name states no duration and is unchanged) | - | - | final |
 | TCH.tch.1 | tch | 3-р үзэгдэл: үзэх | 17 | Scene 3: play | - | G-163* | PROV |
 | TCH.tch.2 | tch | 3-р үзэгдэл: зургаар | 20 | Scene 3: as a diagram | - | G-163* | PROV |
 | TCH.tch.3 | tch | 3-р үзэгдэл: алгасах | 20 | Scene 3: skip | - | G-163* | PROV |
@@ -301,7 +307,9 @@ Sums per view, example values first, the worst case in brackets:
 - Scene 3 tear («Загвар»): 7 + 10 + 6 + 5 = 28 (N >= 1 000: 29).
 - Scene 3 replay: 7 + 10 + 10 + 5 = 32 (R = 140 and N >= 1 000: 7 + 10 + 11 + 6 = 34).
 - Scene 3 muscle clock: 7 + 10 + 11 + 5 = 33 (N >= 1 000: 34).
-- Scene 4 model: 4 + 8 + 9 + 1 = 22; Scene 4 life-size picture: 2 + 12 + 9 + 1 = 24.
+- Scene 4 model: 4 + 8 + 9 + 1 = 22; Scene 4 life-size picture: 2 + 12 + 9 + 1 = 24; Scene 4 artery picture alone in
+  view at its own magnification (as built, 4×; STRIP.fld.scale.7): 2 + 9 + 9 + 1 = 21 (a two-digit {PMAG} and a
+  one-digit {CM}: 3 + 9 + 9 + 1 = 22).
 The true worst case of the lesson is therefore 36 of 36, in two views (Scene 1 slow motion, Scene 3 first clock) and
 only when F = 10 000 AND N >= 1 000 together. The first draft's statement "keep N below 1 000" is withdrawn: it did not
 cover F = 10 000 (QA re-check M-1). Conditions: a five-digit N, an F above 10 000, a magnification field above 7
@@ -317,6 +325,7 @@ characters or either word fallback of ruling R-4 breaks the 36; `audit:text-fits
 | STRIP.fld.scale.4 | fld | 1 м=10 см | 9 | Scale value at 10× | F-156 | - | final |
 | STRIP.fld.scale.5 | fld | Бодит хэмжээ | 12 | Life size (1×). Bio T-006 preflight (2026-12-04): ONLY for a picture really drawn at true size; the Scene 4 screen picture is expected to be larger than life (its fork targets need it) and then states its computed magnification (S4-01.pan.1, FOOT.fld.mag) instead. NOT for the heart model of Scene 0 mark 0 unless that model is drawn at life size (about 12 x 8 x 6 cm, FACTS F-177); the model as built (22 x 27.5 x 20 cm) is not (bio T-005 review, 2026-12-04) | F-155, F-177 | G-126 | final |
 | STRIP.fld.scale.6 | fld | 1 м=50 см | 9 | Scale value at 2× behind the ruler icon (added 2026-12-04, bio T-005 review): the heart MODEL of Scene 0 mark 0 drawn at twice life size (about 24 x 16 x 12 cm, F-177), with STRIP.fld.mag «2×». Same form as STRIP.fld.scale.1-4. Row 1 then: 2 + 9 + 6 («Загвар») + 1 = 18 of 36 | F-177, F-156 | - | final |
+| STRIP.fld.scale.7 | fld | 1 м={CM} см | 9 with «25» | Scale value of a PICTURE that is the one exhibit in view (added 2026-12-04, review bio-2026-12-04-T-006-scenes45 R-3): the Scene 4 artery picture shown alone (one exhibit at a time, under a world fade) - 1 m of the picture stands for {CM} cm of the real field; with STRIP.fld.mag «{PMAG}×» (the value form, without «орчим», as STRIP.fld.time.3), both from the build's one computed value (0.64 m / 0.16 m = 4.0: «4×», «1 м=25 см»). Its FOOT («{BAR} мм», «{PMAG}× орчим») stays on the picture. Never typed | F-155, F-156 | - | final |
 | STRIP.fld.time.1 | fld | Зогссон | 7 | Time value behind the clock icon: stopped | - | - | final |
 | STRIP.fld.time.2 | fld | Бодит хурд | 10 | Real speed: the real-speed seconds of S1-01, and the ROLLING white cell of S2-04, where the scene clock runs at 1× (FACTS F-153 as amended; the borrowed rolling speed is labelled by NOTE.note.15 in the note row) | F-040, F-153 | - | final |
 | STRIP.fld.time.3 | fld | {F}× удаан | 12 | About F times slower - value only, without «орчим»: every sentence that names the factor says «орчим» (NOTE.note.23, the note at the change in S1-01 and in the first clock of Scene 3; LOG.simp.3), which FACTS F-151 as amended requires. The same value form is the BIG line of S1-01.cap.3 (UI-52). With «10 000»: 13. Also the first clock of Scene 3 (capture of the first platelets), with NOTE.note.13 | F-151(label) | G-129* | PROV |
@@ -327,7 +336,7 @@ characters or either word fallback of ruling R-4 breaks the 36; `audit:text-fits
 | STRIP.fld.time.8 | fld | Загвар | 6 | During the tear of S3-03: model animation - no factor and no speed claim (F-154); its sentence is NOTE.note.19. (Missing in the first draft, QA check 8). ALSO (bio T-005 review, 2026-12-04): Scene 0 marks 0 to 3 of the dial (1×/2× heart model, 10×, 100×, 1000×), which are STILL model pictures - «Бодит хурд» there was false (a heart model that does not beat, cells at 1000× that do not move, "at real speed"). «Загвар» claims no clock, so the patient monitor may stay live with NOTE.note.25; «Зогссон» is NOT used for these marks, so that the monitor is not paused right after the patient's chest pain | F-099, F-154, F-156 | G-133 | final |
 | STRIP.fld.time.9 | fld | Секундэд {Y} жил | 14 | Alternative to STRIP.fld.time.4, used only when whole years are within about 5 % of the computed value (QA 3.3) | F-153 | - | final |
 | STRIP.fld.thin.1 | fld | 1/{N} | 5 | Thinning value behind the red-cell icon: 1 of N red cells drawn near you (ruling R-3; F-148). N is written WITHOUT the thousands space in this field (ruling R-5, QA re-check M-1): with N = 1100 «1/1100», 6 (was 7 with «1 100»). The note NOTE.note.24 keeps the space. Bio T-005 review (2026-12-04): wherever cells are drawn thinned, this field shows the value - never «—» (STRIP.fld.thin.2 is only for a picture with NO cells); if the strip is visible during the S1-07 hold, N = 1 («1/1»), because the shell is at true density | F-148 | - | final |
-| STRIP.fld.thin.2 | fld | — | 1 | No cells in the picture (Scene 0 before cells are drawn): "not applicable" | - | - | final |
+| STRIP.fld.thin.2 | fld | — | 1 | No cells in the picture (Scene 0 before cells are drawn): "not applicable". ALSO (2026-12-04, review bio-2026-12-04-T-006-scenes45 R-7): Scene 3 from the replay on (S3-04 run, S3-05 to S3-07) and the calm pause C2-01, where NO flowing cells are drawn (NOTE.note.7 in force) and the clot's red cells are a packed mass with surface cells, not a thinned population - «1/{N}» would claim a thinning the clot does not have | - | - | final |
 | STRIP.fld.thin.3 | fld | — | 1 | Scene 4: cells and platelets are too small to see at this magnification: "not applicable". The first draft's «Эс харагдахгүй» called a group with platelets "cells" (QA 7.2) | F-155 | - | final |
 
 Row 2, the NOTE (one line; C.2a budget 9: PLAN 44, 49 fit; one at a time in the order of UI-52 (a) to (d)). Every note
@@ -367,7 +376,8 @@ the build, two significant figures, with «орчим» (S1 D.7: about 8,800x fo
 | Id | Kind | Mongolian | Len | English gloss | F | G | St |
 |---|---|---|---|---|---|---|---|
 | FOOT.fld.mag | fld | {PMAG}× орчим | 12 | About PMAG times (the picture's own magnification; with «8 800»: 12; with «1 000»: 12). Word order as «{F} орчим дахин»: the number, then «орчим». 12 of 12: UI-31 as amended (magnification up to 12, scale value up to 8) - at the edge | F-143, F-155 | G-124 | final |
-| FOOT.fld.scale | fld | {BAR} мкм | 6 | The length of the drawn scale bar (S1 D.7: «10 мкм»; the build chooses a round length that is 10 to 30 % of the picture width). With «10»: 6; with a millimetre bar (the map) «{BAR} мм» 4-5. Within UI-31's 12 | F-143 | G-128* | PROV |
+| FOOT.fld.scale | fld | {BAR} мкм | 6 | The length of the drawn scale bar (S1 D.7: «10 мкм»; the build chooses a round length that is 10 to 30 % of the picture width). With «10»: 6; with a millimetre bar the row is FOOT.fld.scale.2. Within UI-31's 12 | F-143 | G-128* | PROV |
+| FOOT.fld.scale.2 | fld | {BAR} мм | 5 with «20» | The millimetre form of the scale-bar length (added 2026-12-04 as its own row, review bio-2026-12-04-T-006-scenes45 R-1; was only a note in FOOT.fld.scale): the Scene 4 artery picture («20 мм» on a 160 mm field = 12.5 % of its width, as built), the section map as a figure page, the S4-07 stented section. Same rule as FOOT.fld.scale: a round length 10 to 30 % of the picture width, computed, never typed. «мм» is the textbook unit (GLOSSARY section 2, units table: "safe") | F-143, F-155 | - | final |
 
 Gauge tags of SOUND_LIST A.3: RETIRED (consistency review C-8, 2026-12-03; FACTS F-164 ruling 3: no tag on any
 instrument, "not even a reserve one in the shipped build"). TAG.tag.1 to .3 stay below as RETIRED rows (St `retired`;
@@ -589,7 +599,8 @@ calm view, C2-01) carries CALM.pan.3 (SCENES I.7 D, ruling on SQ-24); the monito
 unless NOTE.note.7 is in force.
 
 Route forms of Scene 3 (ruling R-9; SCENES B.4 and S3-06 "Skip"; updated to SCENES' fourth revision c67724c, I.8):
-JURY DEMO (`route=demo`, and `route=demo5`, its 5-minute form without Scene 4) = S3-01 (the announcement page, which
+JURY DEMO (`route=demo`, and `route=demo5`, its shorter form without Scene 4 - about 6 minutes, no longer a 5-minute
+promise, D-014) = S3-01 (the announcement page, which
 also gives the clot its first use), S3-02, S3-03, S3-05 with its FIRST caption page S3-05.cap.2 only (`page == 1`;
 S3-05.cap.0 is now a reserve row), then S3-06 in its two-page form - S3-06.pan.1 and the call question S3-06.pan.3 with
 its answers and feedback; no P3b, no clock (the 20-minute caption never stands without the call sentence, so none of the
@@ -677,7 +688,17 @@ Strip for the whole scene: values STRIP.fld.mag with «100», STRIP.fld.scale.3,
 time"), STRIP.fld.thin.3 («—»); standing note NOTE.note.8, taking turns with the monitor note NOTE.note.25 (the note of
 S4-06, UI-52); the picture of the coronary arteries carries STRIP.fld.scale.5 - bio T-006 preflight (2026-12-04): only
 if it is really drawn at true size; otherwise it is a picture at its own magnification (UI-31: FOOT.fld.mag and
-FOOT.fld.scale in «мм»; S4-01.pan.1's BIG line). Every calm panel until the end of S4-06 carries CALM.pan.3. Routes without S4-01 and C2-01 (short route, jury demo) hear the new magnification in S4-04.cap.0.
+FOOT.fld.scale.2 in «мм»; S4-01.pan.1's BIG line). Every calm panel until the end of S4-06 carries CALM.pan.3.
+ONE EXHIBIT AT A TIME (ruling R-4 of review bio-2026-12-04-T-006-scenes45, 2026-12-04; the build shows the picture and
+the 100× model in turn under a world fade, never side by side): row 1 of the strip follows the exhibit in view. Picture
+alone (S4-01 to S4-03 up to the wire's arrival, S4-06): STRIP.fld.mag «{PMAG}×» + STRIP.fld.scale.7 «1 м={CM} см»
+(as built «4×», «1 м=25 см»), note NOTE.note.8 (true at 4× too); NOTE.note.28 is NOT shown then, because nothing at
+another magnification than the strip's is in view. Model in view (S4-03.fbr.1 to S4-05, S4-07, S4-08): «100×» +
+STRIP.fld.scale.3, note NOTE.note.8. A figure page at another magnification (S4-07 stented section, S4-09 strut at
+1000×): its FOOT and NOTE.note.28 while it is shown - never NOTE.note.8 over the S4-09 figure, which DRAWS red cells.
+The heart-wall diagram of S4-06 is a schematic with no magnification: no FOOT, no NOTE.note.28 (S4-06's note is
+NOTE.note.25). The cut model carries NOTE.call.1 «Зүсэж, / өнгө нэмсэн» whenever it is in view (X-09; ruling R-5),
+the picture NOTE.call.8 whenever it is in view. Routes without S4-01 and C2-01 (short route, jury demo) hear the new magnification in S4-04.cap.0.
 
 | Id | Kind | Mongolian | Len | English gloss | F | G | St |
 |---|---|---|---|---|---|---|---|
@@ -734,7 +755,7 @@ FOOT.fld.scale in «мм»; S4-01.pan.1's BIG line). Every calm panel until the 
 | S4-08.ans.3 | ans | уусгадаг | 8 | dissolve | - | - | final |
 | S4-08.fbw.1 | fbw | Стентийн ард юу байсныг санаарай. | 33 | Remember what was behind the stent. | F-123 | G-099 | final |
 | S4-08.log.1 | log | Баллон, стент люменийг энэ нэг газарт<br>нээдэг. Хуримтлал, өвчин хэвээр үлдэнэ.<br>Үхжсэн булчин дахин бүтдэггүй. | 37 / 39 / 30 | Takeaway of Scene 4: balloon and stent open the lumen at this one place. The deposit and the disease remain. Dead muscle is not rebuilt. | F-123, F-128 | G-098, G-099, G-067 | final |
-| S4-09.pan.1 | pan | Эсийн өсгөлт рүү түр буцъя: стентийн торны<br>нэг саваа 8-10 улаан эсийн зузаантай. | 42 / 37 | EXTRA. Back to the cell magnification for a moment: one bar (strut) of the stent's mesh is as thick as 8-10 red cells. «торны саваа» instead of «утас», which is the guide wire's short form (QA 9.1; teacher: is «саваа» the right word for a strut?) | F-124 | G-099, G-005, G-124 | final |
+| S4-09.pan.1 | pan | Ойроос харъя: стентийн торны нэг саваа<br>8-10 улаан эсийн зузаантай. | 38 / 27 | EXTRA. CHANGED 2026-12-04 (review bio-2026-12-04-T-006-scenes45 m-9): let us look closely: one bar (strut) of the stent's mesh is as thick as 8-10 red cells. Was «Эсийн өсгөлт рүү түр буцъя: ...» "back to the cell magnification for a moment": the built figure is at «1 000× орчим» (its FOOT), while "the cell magnification" the student came back FROM was 20 000× (Scenes 1-3) - "back to" named a magnification the picture does not have. The figure draws 10 red cells of 7.8 um face-on beside a 75 um strut (F-124: 60-81 um = 8-10 red-cell widths). Earlier: «Эсийн өсгөлт рүү түр буцъя: стентийн торны / нэг саваа 8-10 улаан эсийн зузаантай.» (42 / 37). «торны саваа» instead of «утас», which is the guide wire's short form (QA 9.1; teacher: is «саваа» the right word for a strut?) | F-124 | G-099, G-005, G-124 | final |
 | S4-09.btn.1 | btn | Ойртуулах | 9 | Look closer (close with NAV.btn.2) | - | - | final |
 
 ## 13. Scene 5 - Conclusion
@@ -1002,6 +1023,9 @@ counts - check these first with `audit:text-fits`):
   «Үлдсэн хугацааг хэн ч мэдэхгүй.» ("nobody knows how much time is left"). And the proposed S2-04.fbr.1 line 2
   «Нэмэлт: энэ эсийг макрофаг гэдэг.» against the current «Нэмэлт нэр: макрофаг.»: which reads clearly as "this cell
   is called a macrophage"?
+- T-26 (bio T-006 scenes 4-5 review, 2026-12-04, section 30) natural? NAV.h2.1 «Барихгүй дарахыг сонгоорой.» (the
+  menu label «Барихгүй дарах» used as a verbal noun in the accusative, so the tab is named by the menu's words); S4-09.pan.1
+  «Ойроос харъя: стентийн торны нэг саваа / 8-10 улаан эсийн зузаантай.»; the strip value «1 м=25 см» (STRIP.fld.scale.7).
 
 ## 21. Strings a physician must read
 
@@ -1018,6 +1042,9 @@ counts - check these first with `audit:text-fits`):
   S4-05.cap.2 (about 10-16 times air pressure), S4-05.pan.1 (stent "(тэлэгч)").
 - S4-06.cap.0 (the contrast agent described as "a liquid that shows up on the picture"; the word «тодосгогч бодис» is
   in the teacher guide only).
+- Scene 4 pictures as built (review bio-2026-12-04-T-006-scenes45 M-1, m-6): the drawn artery picture (both coronary
+  arteries filled from one tube; where the two openings sit on the root of the aorta; the LAD stump) and the S4-07
+  stented section (how much of the deposit stays visible after a stent).
 - S4-06.pan.1 ("is not rebuilt"; scar "later"), S4-06.pan.2, S4-07.pan.2, .pan.3 ("medicines and care for his vessels"; no drug named).
 - S2-03.fig.1 ("unbroken but works weakly"; particles "pass through its cells and stay"), S2-04.pan.2 (cells "stay"),
   S2-06.cap.2 (65 micrometres, 8 red cells), S2-07.pan.3 (early changes can shrink).
@@ -1324,4 +1351,26 @@ Proposed, NOT applied (minor; the lesson owner decides whether it rides with thi
 can be read as a second name for the swallowing (preview review m-6).
 
 Counts: 453 live rows + 4 retired; OVER 0. `src/lesson/strings.js` must be regenerated (`node tools/strings-from-script.mjs`).
+
+## 30. Seventh pass, 2026-12-04: review of Scenes 4-5 as built (and C2-01, the Scene 3 map)
+
+Input: `docs/reviews/bio-2026-12-04-T-006-scenes45.md` (the preview captures `fin-dev_play-preview_1-limit_2200-pages_1-
+wrong_1--115` to `--186`) and the lesson-designer's open asks. Hand counts, letter by letter; `audit:text-fits` is
+binding. No number added or changed; no digits 103 / 112 touched.
+
+| Row | What was done |
+|---|---|
+| `{CM}` | Placeholder added: 100 / the picture's magnification, computed |
+| STRIP.fld.scale.7 | ADDED «1 м={CM} см» (9 with «25»): the scale value while the Scene 4 artery picture is the one exhibit in view (R-3) |
+| FOOT.fld.scale.2 | ADDED «{BAR} мм» (5 with «20»): the millimetre foot as its own row (R-1); FOOT.fld.scale's gloss points to it |
+| NAV.h2.1 | ADDED «Барихгүй дарахыг сонгоорой.» (27), kind `h2` (declared in "How to read"): the hint-2 line of every hold step, naming the tap tab with MENU.menu.16's words (R-2). PROV (G-167) |
+| S4-09.pan.1 | «Ойроос харъя: стентийн торны нэг саваа / 8-10 улаан эсийн зузаантай.» (38 / 27): "back to the cell magnification" named 20 000× over a figure drawn at 1 000× (m-9) |
+| STRIP.fld.thin.2 | Gloss: also Scene 3 from the replay on and C2-01 (no flowing cells drawn; the clot is a mass, not a thinned population) (R-7) |
+| Section 5 sums, section 12 header | Row 1 for the picture alone: 2 + 9 + 9 + 1 = 21; the strip follows the exhibit in view; NOTE.note.28 only for figure pages at another magnification; NOTE.call.1 on the cut model, NOTE.call.8 on the picture (R-4, R-5) |
+
+Counts: 456 live rows (fld 24: 22 + STRIP.fld.scale.7 + FOOT.fld.scale.2; h2 1) + 4 retired; OVER 0.
+PROVISIONAL-human: NAV.h2.1 joins. `src/lesson/strings.js` must be regenerated (`node tools/strings-from-script.mjs`);
+`src/scenes/scene1.js` and `src/scenes/scene4.js` then pass `STRINGS['NAV.h2.1']` as `tabLine` instead of MENU.menu.16.
+Section 20 (Mongolian biology teacher) gains: NAV.h2.1 (is the accusative «дарахыг» natural after a label word?) and
+S4-09.pan.1 («Ойроос харъя»).
 

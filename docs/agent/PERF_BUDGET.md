@@ -583,7 +583,7 @@ and `render.*` of the `fps` report. Whether a count can be AFFORDED is decided o
 | Texture uploads per frame, steady state | 0 | 0 | 0 | 0 | 0 | 0 | AGENTS.md; R3 Q10 | perf.sh upload counters; DC-011 |
 | Shader programs in use | 10 | 22 | 28 | 28 | 16 (T-006: the built Scene 4 has 6 device programs + 2 diagrams beside the common ones; S0's 8 in use measured) | 10 | E.3 | perf.sh `programs (in use)`: programs the state's draws pass to `useProgram` over the window. NOT `three.info.programs`, which holds every program warmed at boot (E.3) and is checked against `programs_total` |
 | Textures in use, MiB (art + UI) | 44 | 24 | 28 | 28 | 28 | 20 | E.4 | perf.sh `texture_mib (in use)`: ledger bytes of the textures the state's draws bind over the window; the ledger of everything resident is checked against `texture_mib_resident`; `three.info.textures` is a count only |
-| Geometry in use, MiB | 4 | 4 | 6 | 6 | 4 | 4 | E.4 | geometry ledger (perf.sh); `three.info.geometries` is a count only |
+| Geometry in use, MiB | 4 | 4 | 6 | 6 | 4 | 4 | E.4 | perf.sh `geometry_mib (in use)` (D-016, 2026-12-05): ledger bytes (attributes, morph targets, index) of the geometries the state's draws used over the window plus the instance buffers of the drawn instanced meshes (`src/render/ledger.js` `measureGeometryInUse`; the probe records every `renderBufferDirect` with a draw). NOT the resident total: every scene is built at boot (E.3 step 2), so the resident ledger holds the whole lesson and is checked against `geometry_mib_resident` 16 (E.4); `three.info.geometries` is a count only |
 | Fill: opaque layers shaded per pixel, average | 1.3 | 1.5 (2.0 in the true-density moment) | 1.6 | 1.6 | 1.3 | 1.2 | front-to-back order (note 4 of part C); no measurement | cannot be read directly; sweep groups C and F |
 | Fill: blended layers that can cover the view | 0 (1 during a fade) | same | same | same | same | same | part C note 5 | perf.sh (transparent objects wider than 60 degrees) |
 | Simulation CPU, p95, at 90 Hz | 0 | 0.5 ms | 0.7 ms | 1.0 ms | 0.3 ms | 0 | B.1; S1 H.1 estimates under 0.1 ms in ordinary frames and under 0.3 ms in the worst state (arithmetic, unit cost from R3) | in-page timer around `updateSim`; on the Mac a trend only |
@@ -677,6 +677,11 @@ ids (or get its row here first). `eye_px_per_deg_h` / `eye_px_per_deg_v` are the
 and every px check; UI_RULES J.9). DC-020 (D.1 "DC-020 outcome"): `default_tier p100`, and every state line carries
 `triangles_p100` beside `triangles_p50` (the rows of D.3). Before DC-020: after M4 (D.1, D.4) `default_tier` stayed `p50` (the guaranteed tier) until DC-020 meets the condition of D.1; then
 this one key becomes `p100`. `draws_hard` 140 and `draws_target` 100 are unchanged and now rest on c_draw (D.4).
+
+D-016 (2026-12-05): `geometry_mib` of a state line is the geometry IN USE in that state (D.3 row "Geometry in use"),
+measured as `texture_mib (in use)` already is; `geometry_mib_resident` 16 stays the ceiling of the resident total (every
+scene built at boot). Before D-016, `tools/perf.sh` compared the resident total with the state row, so the S0 / S1 rows
+(4 MiB) failed on 5.54 MiB that Scenes 2-5 held. The rows themselves are unchanged.
 
 <!-- perf-budget:begin -->
 ```
@@ -1618,6 +1623,8 @@ Purpose: the gate every scene change passes on the Mac. It checks COUNTS against
   fade or stepped the governor); every resource whose fetch started after the session start (Resource Timing); the
   instanced draws of both kinds (`InstancedMesh` and a mesh on an `InstancedBufferGeometry` placed by its shader, the
   flowing cells of `src/sim`), so the red : platelet ratio is checked on the real populations.
+  Added 2026-12-05 (D-016): geometry IN USE (every geometry passed to `renderBufferDirect` with a draw over the window,
+  plus the instance buffers of the drawn instanced meshes; bytes from the ledger, the largest named).
 - Output: one line per check, `PASS|FAIL|INFO|SKIP <state> <metric> <value> <= <limit>`; with `--prod` also
   `main_chunk_bytes`, `main_chunk_gzip_bytes`, `student_js_bytes` and `student_js_gzip_bytes` (main chunk + boot chunks,
   each file gzipped alone), `headset_path_bytes`, lazy chunks on the student path that are not `boot-*` (must be 0; from
@@ -1627,7 +1634,8 @@ Purpose: the gate every scene change passes on the Mac. It checks COUNTS against
   limit is `tier_ceiling_triangles` of that tier (the per-state rows of D.3 are then INFO lines); draws
   per frame <= the state's `draws` (FAIL) and <= `draws_target` (INFO when over); programs IN USE <= the state's,
   resident programs <= `programs_total`, change during the window = FAIL; textures IN USE <= the state's
-  `texture_mib`, resident texture and geometry MiB <= the resident ceilings; `cpu_instances` <= the state's; texture
+  `texture_mib`, geometry IN USE <= the state's `geometry_mib` (D-016), resident texture and geometry MiB <= the
+  resident ceilings; `cpu_instances` <= the state's; texture
   uploads as E.5 reads rules 1, 6 and 7 (steady state 0, events <= 1 per frame and <= S_max, none in a forbidden frame);
   `network_fetches_in_session` 0; buffer bytes per frame <= 64 B x `cpu_instances`; heap growth <= `heap_growth_kb_per_min` above the shell's own; `fullscreen_passes` 0;
   `blended_fullview_layers` <= 1; every forbidden feature absent.

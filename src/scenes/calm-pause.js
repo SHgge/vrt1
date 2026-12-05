@@ -17,7 +17,8 @@
  * ('pause-next'); the last page's leaves the calm state ('calm-continue').
  * The bar's "Calm view" means nothing in a pause (src/core control bar);
  * "Skip step" ends the pause at once and logs `pause_skipped`; leaving
- * through the menu's "continue" before the wait is over puts the pause back.
+ * through the menu's "continue" puts the pause back (before and after its
+ * wait is over; QA M-1).
  *
  *   const pause = createCalmPause({ stage, log, id: 'C1-01', pages, seconds, onCovered });
  *   step.run = pause.run; step.skip = pause.skip
@@ -35,14 +36,16 @@ import { playCue } from '../audio/engine.js';
  */
 export function createCalmPause({ stage, log, id, pages, seconds, onCovered, onEnd, logKey }) {
 	let active = false;
-	let released = false;
 
 	stage.onCalm((_calm, s) => {
-		// Left through the menu's "continue" before the wait was over: the
-		// pause comes back (the menu is a calm state too, so nothing moved).
-		if (active && !released && s && s.mode === 'running' && s.cause === 'menu-continue') {
+		// Left through the menu's "continue": the pause comes back, before
+		// AND after its wait is over (QA M-1: after the release the menu's
+		// "continue" used to leave an empty view, the step still waiting
+		// for the pause's own "continue"). The menu is a calm state too, so
+		// nothing moved; the pause page keeps its button once released.
+		if (active && s && s.mode === 'running' && s.cause === 'menu-continue') {
 			Promise.resolve().then(() => {
-				if (active && !released && getSessionState().mode === 'running') setMode('pause', `calm-pause:${id}:resume`);
+				if (active && getSessionState().mode === 'running') setMode('pause', `calm-pause:${id}:resume`);
 			});
 		}
 	});
@@ -57,7 +60,6 @@ export function createCalmPause({ stage, log, id, pages, seconds, onCovered, onE
 
 	function end() {
 		active = false;
-		released = true;
 		stage.setPausePage(null);
 		if (onEnd) onEnd();
 	}
@@ -68,7 +70,6 @@ export function createCalmPause({ stage, log, id, pages, seconds, onCovered, onE
 		},
 		async run(ctx) {
 			active = true;
-			released = false;
 			const first = pageContent(0, false);
 			// No reading page is kept behind the pause (it would come back
 			// when the calm state ends).
@@ -80,7 +81,6 @@ export function createCalmPause({ stage, log, id, pages, seconds, onCovered, onE
 				// Behind the opaque glass (C2-01: the scene changes there).
 				if (onCovered) await onCovered();
 				await ctx.restSleep(seconds());
-				released = true;
 				playCue('SND-UI-HINT1');
 				hapticAll('continueReady', stage.interactions.pointers.map((p) => p.controller));
 				for (let n = 0; n < pages.length; n++) {
@@ -88,7 +88,10 @@ export function createCalmPause({ stage, log, id, pages, seconds, onCovered, onE
 					stage.setPausePage(c);
 					ctx.page({ type: 'press', chars: charsOf(c), hints: false });
 					const last = n === pages.length - 1;
-					if (last && getSessionState().mode !== 'pause') break;
+					// The last page always waits for its own press (QA M-1): if
+					// the calm state was left some other way, it is put back so
+					// that the button the step waits for is on screen.
+					if (getSessionState().mode === 'running') setMode('pause', `calm-pause:${id}:page`);
 					await ctx.wait((e) => e.type === 'press' && e.id === (last ? 'calm-continue' : 'pause-next'));
 				}
 			} finally {

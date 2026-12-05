@@ -47,6 +47,7 @@ import { createScene1Flow } from '../sim/scene1-flow.js';
 import { createWall } from '../bio/wall.js';
 import { kindDensity } from '../sim/lanes.js';
 import { setCellHighlight } from '../bio/cell-material.js';
+import { shareWallTextures } from './shared-textures.js';
 
 const DEG = Math.PI / 180;
 /** UI-63: aim cone half-angle, offered distances, angular speed limit. */
@@ -71,7 +72,7 @@ export function createWorld1({ renderer, scene, tier }) {
 	const root = new THREE.Group();
 	root.name = 'Artery_Root';
 	root.visible = false;
-	const wall = createWall();
+	const wall = shareWallTextures(createWall());
 	root.add(wall.group);
 	const flow = createScene1Flow({ tier, K: K_DEFAULT });
 	root.add(flow.group);

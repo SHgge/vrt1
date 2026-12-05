@@ -1,43 +1,38 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-04 14:10 +0800 | HEAD at update: 29a28e1 (+ this commit) | Branch: dev
+Updated: 2026-12-05 03:46 +0800 | HEAD at update: e953e20 (+ this commit) | Branch: dev
 
 ## Now
 
-LIVE on GitHub Pages (owner merged PR #1, #2): https://shgge.github.io/vrt1/ = Scenes 0-1;
-https://shgge.github.io/vrt1/?preview=1 = Scenes 0-3 preview (ea6de01). Owner presents TODAY 2026-12-04 16:00; owner's
+LIVE on GitHub Pages (owner merged PR #1, #2, #3): https://shgge.github.io/vrt1/ = Scenes 0-1;
+https://shgge.github.io/vrt1/?preview=1 = Scenes 0-5 preview (29a28e1). Owner's presentation (2026-12-04 16:00) is past; owner's
 headset test pending; GATE 2 owed. Phase 3 in parallel (D-013): docs/agent/tasks/T-006-phase3-scenes-2-5.md;
 Wave 3A DONE (all APIs: docs/agent/tasks/T-006-api-notes.md); 3B Scenes 2-3 preview DONE. Reviews: bio visuals ace7a7c
 (blockers fixed 34bbe53 / 7c5c630). T-005 in review (device checks). Closed: T-003, T-004.
-Preview open items: Scene 3 caption covers the clot (UI-17), 52 programs vs 40, calm pause 1 not a calm mode, P-4 tap
-button, nextLive / replay restart, S5-01.fbw.1 text-fits.
-Owner said "continue" (after the preview went live): NO new release before the 16:00 presentation unless the owner
-asks. RUNNING now (all Opus), one owner per directory; if one died, relaunch it with the same brief + CONTINUE:
-- Scenes 0-5 PREVIEW DONE 29a28e1: main dev=play ok:true; preview 0-5 dev=play ok:true (352 s, re-run on the commit);
-  audit.sh dev=play 17/17; PERF GREEN. Not released (owner asked about a release at 14:10). Open: S4-04 full page hides
-  the model, Scene 4 one exhibit at a time (owner / art decision), 46 programs vs 40, st1.txt / st2.txt agent scratch
-  in the repo root (not committed).
-- core J.12 DONE 30dbf11 (slope-stage caption, tap tab zone ST); edits owed by art / scenes in T-006-api-notes.md.
-- sim placeholder swap DONE 5fd65ae (programs 52 -> 47; world2 edits routed to the lesson-designer).
-- bio pass DONE becf809 (programs now 46 with Scenes 0-5 preview vs 40; ~19 left are stock cockpit / UI / core
-  materials - for render + core / ui owners; angiogram forks fixed; tear at a 3.8).
-- biomedical preview review DONE e66fc38 (nothing false; M-1 grey haze S2-07..09 -> artist, M-2 local clot vs
-  «Люмен бөглөрлөө» -> lesson-designer; presenter sentences given to the owner). Overflow lines shortened.
+T-006 step 3 (Wave 3C) DONE: QA 5ace60f -> fix rounds 1-4 (last e953e20) -> QA recheck 026f7e3 PASS-WITH-DEVICE-CHECK.
+  On e953e20 (clean tree): check GREEN; audit preview main 23/23, student main 17/17; perf of=play preview=1 GREEN,
+  39/40 programs, every state reached. Decisions D-014..D-017. Device checks DC-023..039 queued.
+  Small owed: bio to note S2-07 one-line card (D-015) and S5-01 2-line label; flatten 0.8 ruling with DC-037.
+NEXT: step 4 = release for the owner (needs the owner's OK to push) + device checks + GATE 3 summary.
+- biomedical Scenes 4-5 review DONE e03b0e9 (nothing false; angiogram openings M-1, strip follows the exhibit R-3).
+- Teacher text (Mongolian, scene by scene): owner wants only a PDF -> exported to ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf
+  (8 pages, checked). The Claude Doc was deleted at the owner's request (15:1x); the PDF is the only copy.
 
 ## Uncommitted work expected
 
-- Why uncommitted: the five running agents are mid-edit; each set committed after its hand-back + a worktree build.
-- Snapshots: refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
+- Why uncommitted: nothing of ours. MASTER_PROMPT.md trailing newline and st1/st2.txt are not ours.
+  dropped by someone else, left alone. st1/st2.txt = scratch, not ours.
+- Snapshots: refs/wip/20261205-031044 (artist round 3 + round 4 mid-edit), refs/wip/20261204-172800, refs/wip/20261204-130216 (4-5 / fixes),  refs/wip/20261204-082302, refs/wip/20261204-003549, refs/wip/20261203-222127, refs/wip/20261203-195101.
 
 ## Next (ordered)
 
 1. Each 3A hand-back: verify, commit, route APIs to the lesson-designer.
-2. If the owner reports a demo problem: fix on dev, cut release/2026-12-04-demo-fix, owner merges (before 16:00).
+2. After round 2: qa-verifier re-run; then offer the owner a release (push needs the owner's OK).
 3. Wave 3B integration, 3C reviews, device checks, release for GATE 3.
 
 ## Waiting on user
 
-- Headset test of https://shgge.github.io/vrt1/ before 16:00 (steps given in chat). DC-021 / DC-022 still open.
+- Headset test of https://shgge.github.io/vrt1/ (steps given in chat). DC-021 / DC-022 still open.
 - Any push needs the owner's OK; agents never push or merge main. Later releases: release/* branch, owner merges.
 - Later: BACKLOG H-22 realistic heart.
 

@@ -30,6 +30,10 @@
  *   dark     red thrombus mass (Thrombus Dark, packed-cell pattern, D.11 d).
  *   fibrin   fibrin threads (Fibrin Thread, nearly unlit to hold contrast).
  *
+ * Instance colour: a mesh with `instanceColor` (three.js defines
+ * USE_INSTANCING_COLOR) multiplies the albedo by it (scan-net.js depth
+ * tint); every other mesh compiles as before.
+ *
  * Vertex options (defines):
  *   TISSUE_GROW_MESH  a mesh that grows from its footprint: attributes
  *                     aBase, aBaseNormal (collapsed shape), aOrder (0-1:
@@ -105,6 +109,9 @@ varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
 varying vec3 vObjPos;
 varying vec3 vObjNormal;
+#ifdef USE_INSTANCING_COLOR
+	varying vec3 vInstTint;
+#endif
 #include <${BIO_MOTION_PARS}>
 
 void main() {
@@ -157,6 +164,9 @@ void main() {
 	#ifdef TISSUE_KIND
 		vKind = aKind;
 	#endif
+	#ifdef USE_INSTANCING_COLOR
+		vInstTint = instanceColor;
+	#endif
 	vec4 mvPosition = viewMatrix * worldPos;
 	gl_Position = projectionMatrix * mvPosition;
 	#include <fog_vertex>
@@ -201,6 +211,9 @@ varying vec3 vObjNormal;
 #endif
 #ifdef TISSUE_KIND
 	varying float vKind;
+#endif
+#ifdef USE_INSTANCING_COLOR
+	varying vec3 vInstTint;
 #endif
 
 // Perturbs N by a slope (d h / d u, d h / d v) given in texture units,
@@ -386,6 +399,11 @@ void main() {
 
 	#ifdef TISSUE_FIBRIN
 		albedo = uColA;
+	#endif
+	#ifdef USE_INSTANCING_COLOR
+		// Per-instance tint (only meshes that set instanceColor compile
+		// this: the scan-plate net's depth tint, scan-net.js).
+		albedo *= vInstTint;
 	#endif
 
 	vec3 colour = lightIt( albedo * uGain, N, V, spec );

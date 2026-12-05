@@ -806,7 +806,7 @@ export function createScreenTargets({ interactions, mesh, distance = 1.75, targe
 		if (isBackground) {
 			// A catch-all 1 mm BEHIND the picture: every specific target wins
 			// (the nearest hit along the ray wins, UI-65).
-			const m = new THREE.Mesh(new THREE.PlaneGeometry(t.w, t.h), new THREE.MeshBasicMaterial({ visible: false }));
+			const m = new THREE.Mesh(new THREE.PlaneGeometry(t.w, t.h), new THREE.MeshBasicMaterial({ visible: false, fog: false }));
 			m.name = `${mesh.name}_Target_background`;
 			m.position.set(t.x, t.y, -0.001);
 			mesh.add(m);

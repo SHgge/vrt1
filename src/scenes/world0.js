@@ -26,7 +26,8 @@
  * The fifth mark is the artery of Scene 1 (src/scenes/scene1.js).
  *
  * Every world material is fogged (`fog: true`), so the world fade and the
- * calm glass of src/render/fog.js cover it (UI-08, UI-13). Nothing moves.
+ * calm glass of src/render/fog.js cover it (UI-08, UI-13), except the cyan
+ * ring of mark 3: a cue, unfogged like Scene 3's tear cue. Nothing moves.
  * Placement rule (art notes): everything 1.5-2 m from the eye; the heart
  * spans -3 to +8 degrees of elevation, so a full panel (top +9.5) hides it
  * even with the head moved 0.15 m (QA m-11).
@@ -319,7 +320,9 @@ function arteryTargets(heart) {
 	for (let k = 0; k < 40 && sep(rects.RCA, rects.LAD) < GAP; k++) rects.RCA.yaw -= 0.25;
 	for (let k = 0; k < 40 && sep(rects.CX, rects.LAD) < GAP; k++) rects.CX.yaw += 0.25;
 	for (let k = 0; k < 40 && sep(rects.CX, rects.RCA) < GAP; k++) rects.CX.yaw += 0.25;
-	const mat = new THREE.MeshBasicMaterial({ visible: false });
+	// Never drawn, but renderer.compile() still builds a program for it:
+	// fog off gives it the key of Cockpit_LampMaterial (render review L-4).
+	const mat = new THREE.MeshBasicMaterial({ visible: false, fog: false });
 	const out = {};
 	const dist = centre.distanceTo(EYE) - RW * THICK;
 	for (const key of Object.keys(rects)) {
@@ -395,7 +398,11 @@ const FIELD_R = 0.75;
 const FIELD_D = 1.55;
 const CELL_D = 0.0078; // 7.8 mm (F-156 at 1000x)
 const CELL_PITCH = 0.011; // centres 1.1 cm apart: a thin layer
-const FIELD_PX = 2048;
+/** Canvas of the field: 1024 px over 1.5 m at 1.55 m is about 20 px per
+ *  degree, 1.3 times the headset's 15.2 (PERF_BUDGET E.5 rule 4); a cell
+ *  is about 5 px across. The 2048 canvas was 16 MiB (render review
+ *  2026-12-05 section 4). */
+const FIELD_PX = 1024;
 
 /** The smear, painted once into one canvas (no mipmaps). */
 function paintSmear() {
@@ -476,18 +483,42 @@ function createMark3(ringDir) {
 	const dist = Math.hypot(px, py - EYE_Y, FIELD_D);
 	const rIn = dist * Math.tan(0.7 * DEG);
 	const rOut = dist * Math.tan(0.9 * DEG);
-	const ringMat = new THREE.MeshBasicMaterial({ color: 0x62d6e8, toneMapped: false });
+	// Unfogged like every cyan cue (the tear cue of Scene 3): it stays the
+	// anchor through the fade, and it shares Cockpit_CyanMaterial's program
+	// (render review L-3).
+	const ringMat = new THREE.MeshBasicMaterial({ color: 0x62d6e8, toneMapped: false, fog: false });
 	const ring = new THREE.Mesh(new THREE.RingGeometry(rIn, rOut, 40), ringMat);
 	ring.name = 'World0_Mark3_Ring';
 	ring.position.set(px, py, -FIELD_D + 0.005);
 	g.add(ring);
 	// One cell drawn exactly at the ring's centre (the smear's lattice
 	// does not promise one there).
-	const one = new THREE.Mesh(new THREE.CircleGeometry(CELL_D / 2, 16), new THREE.MeshBasicMaterial({ color: 0xc9707a }));
+	// Its flat colour as before (all emissive, no diffuse), now fogged like
+	// the field and on the program of the other world0 materials (render
+	// review L-4).
+	const one = new THREE.Mesh(new THREE.CircleGeometry(CELL_D / 2, 16), std(0x000000, { emissive: 0xc9707a, roughness: 1 }));
 	one.position.set(px, py, -FIELD_D + 0.002);
 	one.name = 'World0_Mark3_Cell';
 	g.add(one);
 	return g;
+}
+
+/**
+ * The room's sphere seen from inside with the default FrontSide: each
+ * triangle's winding reversed and the normals turned inwards (the same
+ * faces and lighting as BackSide, and the program of the other std()
+ * materials; render review L-2).
+ */
+function insideOut(geometry) {
+	const index = geometry.index.array;
+	for (let i = 0; i < index.length; i += 3) {
+		const b = index[i + 1];
+		index[i + 1] = index[i + 2];
+		index[i + 2] = b;
+	}
+	const normal = geometry.attributes.normal.array;
+	for (let i = 0; i < normal.length; i++) normal[i] = -normal[i];
+	return geometry;
 }
 
 /**
@@ -498,7 +529,7 @@ function createMark3(ringDir) {
 export function createWorld0(o = {}) {
 	const root = new THREE.Group();
 	root.name = 'World0_Root';
-	const room = new THREE.Mesh(new THREE.SphereGeometry(14, 32, 16), std(COLORS.room, { side: THREE.BackSide }));
+	const room = new THREE.Mesh(insideOut(new THREE.SphereGeometry(14, 32, 16)), std(COLORS.room));
 	room.name = 'World0_Room';
 	room.position.y = EYE_Y;
 	const floor = new THREE.Mesh(new THREE.CircleGeometry(14, 48), std(COLORS.floor));

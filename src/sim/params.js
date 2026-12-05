@@ -425,11 +425,26 @@ export const MONOCYTE = Object.freeze({
 	rollSpeed: 10e-6 * MAGNIFICATION, // 0.2 m/s
 	rollLength: 1.5,
 	enterSeconds: 3,
+	/** From the swap into the block (goIn() / skip() run in the world
+	 *  fade's swap) until the block is fully clear: the fade's hold 0.1 s
+	 *  + fade-in 0.35 s (src/core/fade.js HOLD_MIN_S, FADE_IN_S; UI-08).
+	 *  Keep in step with those two constants. */
+	enterFadeClearSeconds: 0.45,
+	/** Still and flattened ON the lining in full view, counted from the end
+	 *  of the fade-in, before the passage starts (bio review fix1 m-1, QA
+	 *  recheck n-1). The passage's smoothstep adds about 0.3 s of barely
+	 *  moving start, so the cell is seen on the lining for about 1 s.
+	 *  Real seconds, not shortened by a skip. Authored. */
+	enterHoldSeconds: 0.6,
 	engulfSeconds: Object.freeze([1.5, 2.2, 3.2, 4.5]),
 	diameterUm: 8, // F-016 monocyte; S1 F.2
 	foamDiameterUm: 3 * RED_DIAMETER_UM.mode, // "about three red-cell widths" (F-084, art estimate, no number shown)
 	flatten: 0.8, // arrest: flattens slightly (authored)
-	skipSeconds: 6, // "Skip step" plays the same sequence in 6 s
+	/** "Skip step" plays the same sequence in 6 s: the hold on the lining
+	 *  (fade clear + enterHoldSeconds, real seconds) and then the passage,
+	 *  the four swallows and the followers' 5.5 s, all scaled by ONE factor
+	 *  (monocyte.js SKIP_SCALE) so that the total is this. */
+	skipSeconds: 6,
 	/** Droplets visible at the start and arriving after swallows 1..4:
 	 *  1, 2, 2, 3, 4 = 12 in all (PERF_BUDGET D.3: 12 droplets); after each
 	 *  swallow more are waiting than before (SCENES S2-04). Authored. */

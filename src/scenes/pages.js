@@ -146,3 +146,26 @@ export function withStubs(real, name, methods) {
 	out.partName = name;
 	return out;
 }
+
+/**
+ * An authored sequence of a step on a run clock (UI_RULES J.11 ruling 1,
+ * UI-22; QA m-8): `clock` (src/core createRunClock, made once by the
+ * scene with its onFrame / onRestart) plays `seconds` and the step waits
+ * for its end. A calm state puts the sequence back to its first frame and
+ * it plays again after the still hold (core); an abort of the step (skip,
+ * restart, divert) cancels the clock, so nothing of it draws later.
+ * @returns {Promise<void>}
+ */
+export async function runOnClock(ctx, stage, clock, seconds) {
+	const id = clock.name;
+	const done = ctx.wait((e) => e.type === 'run-clock-end' && e.id === id);
+	done.catch(() => {});
+	clock.start(seconds).then((ok) => {
+		if (ok) stage.emit({ type: 'run-clock-end', id });
+	});
+	try {
+		await done;
+	} finally {
+		clock.cancel();
+	}
+}

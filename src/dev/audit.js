@@ -56,7 +56,7 @@ const REQUIRED_NAMES = [
 	'Cockpit_Console',
 	'UI_LaunchPanel',
 ];
-const INVENTORY_PREFIXES = ['Cockpit_', 'UI_', 'Artery_', 'Cell_'];
+const INVENTORY_PREFIXES = ['Cockpit_', 'UI_', 'Artery_', 'Cell_', 'Device_', 'Lesion_', 'Clot_'];
 const MAX_VIEW_ANGLE_DEG = 35;
 /**
  * Student-facing text: exactly the closed list of docs/agent/UI_RULES.md
@@ -120,14 +120,39 @@ function isUnder(obj, ancestor) {
 	return false;
 }
 
+/** Names of the preview (Scenes 2-5, `preview=1`) that modules, the dev
+ *  driver and the audits look up (world3 / world4 find Artery_Root2 / 3 by
+ *  name; T-006 Wave 3C). */
+const PREVIEW_NAMES = [
+	'Artery_Root2',
+	'Artery_Root3',
+	'Device_Root4',
+	'Artery_Wall_ScanZone',
+	'Artery_TearCue',
+	'UI_Callout_WallWindow',
+	'Cockpit_AgeDial',
+	'Cockpit_TimeDial',
+	'Cockpit_ClockDial',
+	'Cockpit_TracerButton2',
+	'Cockpit_MapSlot',
+	'Cockpit_MapSlot3',
+	'Cockpit_HeartWallSlot',
+	'Cockpit_ScanPlate3',
+	'Cockpit_CatheterButton',
+	'Cockpit_PressureGauge',
+	'Device_AngioScreen',
+];
+
 function assertNamedObjects(scene) {
-	const missing = REQUIRED_NAMES.filter((name) => !scene.getObjectByName(name));
+	const preview = !!scene.getObjectByName('Artery_Root2') || /[?&]preview=1/.test(typeof location !== 'undefined' ? location.search : '');
+	const names = preview ? [...REQUIRED_NAMES, ...PREVIEW_NAMES] : REQUIRED_NAMES;
+	const missing = names.filter((name) => !scene.getObjectByName(name));
 	return {
 		id: 'named-objects',
 		pass: missing.length === 0,
 		detail: missing.length
 			? `missing: ${missing.join(', ')}`
-			: `${REQUIRED_NAMES.length} names found`,
+			: `${names.length} names found${preview ? ' (with the preview names of Scenes 2-5)' : ''}`,
 	};
 }
 
