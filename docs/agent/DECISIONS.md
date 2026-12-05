@@ -226,3 +226,21 @@ Decision: Scene 3 at 242.3 s for 240, S2-04 at 72.9 s for 70 and C2-01 at 77.9 s
 scripted driver) are accepted for now; nothing is cut. The class stopwatch run on the headset (DC-T6-11) decides
 whether a cut is needed. Main route total 1,367 model s (22.8 min) stays inside the 25-minute headset budget.
 Why: the overruns are 1-30 % of single blocks, the lesson total fits, and cutting would change student text.
+
+## D-018 Update 01: follow the school's biology lesson; cutaway artery model; two hearts
+
+Date: 2026-12-05 14:10 +0800
+By: the owner (change request `MASTER_PROMPT_UPDATE_01.md`, after the biology teacher's feedback).
+Decision: the VR lesson follows the story, flow and five-step order of the school teacher's presentation (12.pptx):
+the patient Dorj becomes Bat (grade 9) and his grandfather with coronary narrowing; the teacher's five steps become the
+spine of the scenes (mapping table in SCENES). Three additions: (1) a lengthwise cutaway LAD model with flowing,
+enlarged-and-labelled cells, a true-size toggle, a magnifier into the cell scale and states from healthy to stent;
+(2) two beating hearts (healthy and the grandfather's) with rest / effort / blockage / scar states (BACKLOG H-22
+promoted); (3) a calm school anatomy room as Scene 0 and the room the student returns to, plus Scene 5 "build the
+model" matching the classroom kit. Science corrections of the slides (Update 01 part B) are applied in the lesson and
+explained respectfully in the teacher guide. Headset cap 28 min (hard 30) unchanged; additions paid by explicit cuts.
+Runs as task T-007 on dev in parallel (like D-013); the teacher's pictures are stock images, used as references only,
+kept in `.claude/state/teacher-ppt/` (gitignored), never committed. Everything else (D-002, FACTS over prose, comfort,
+D-016 budget, git rules) stands.
+Why: the owner wants the VR lesson to match what the teacher teaches without VR, so students who did the paper model
+recognise each step, and wants the macro view (cutaway, hearts) the teacher's pictures show.
