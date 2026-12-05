@@ -45,7 +45,7 @@ only, never copied, traced, embedded or committed.
         mirror, JS size levers P-1, C4 exhibit fog)
       - lesson-designer: src/lesson/*, src/ui/*, src/scenes/* (strings.js from SCRIPT; Dorj -> Bat on the live scenes;
         S0-04.pan.1 three lines; text-fits; retired steps off the routes) - B2 integration later
-      - biomedical-content-expert: docs/content/* + review (round 4: S5-03.h1.1, worksheet terms, N-13, Mongolian check of
+      - biomedical-content-expert: DONE c5cd6f6 (round 4: S5-03.h1.1, worksheet terms, N-13, Mongolian check of
         TEACHER_GUIDE / WORKSHEET)
 - [ ] 5b Wave B2: lesson-designer composes the room, new steps, build game, routes from the API notes — commit: <hash>
 - [ ] 6 Wave C integration, reviews, device checks, release branch — commit: <hash>

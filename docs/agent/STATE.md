@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 16:05 +0800 | HEAD at update: f519d4e (+ this commit) | Branch: dev
+Updated: 2026-12-05 15:53 +0800 | HEAD at update: c5cd6f6 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -15,8 +15,8 @@ Decisions taken under D-008: D-019 logo (owner asked), D-020 room/seat/eddy-in-l
 barrel lens, JS levers), D-022 heart licence (procedural first, CC BY only), D-023 grandfather 65 + one plaque 70-80 %
 + cutaway 40x / N=20, D-024 lesson defaults (part U steps, cuts, S5-05 one press per piece, cutaway = Scene 4 model).
 Device checks queued: DC-040..042 (Update 01 groups; need the Wave B build).
-Wave A DONE (round 2 bio 26a9c87 D-025, art e8990bf; round 3 art c41045b, lesson 8fdafcb). GATE U1 given 15:5x.
-D-026: barrel lens; Wave B started. Wave B1 RUNNING (launched 16:0x), seven agents, disjoint files (T-007 step 5):
+Wave A DONE (round 2 bio 26a9c87 D-025, art e8990bf; round 3 art c41045b, lesson 8fdafcb). GATE U1 given (2877773, 15:20).
+D-026: barrel lens; Wave B started. Wave B1 RUNNING (launched 15:34), seven agents, disjoint files (T-007 step 5):
   artist src/bio/* + src/dev/scene-u01-bio.js; sim src/sim/* + scene-u01-sim.js; xr src/core/* + scene-u01-core.js;
   sound src/audio/* + scene-audio.js / scene-u01-audio.js; render src/render/*, webpack, package.json, PERF_BUDGET;
   lesson src/lesson/*, src/ui/*, src/scenes/*, docs/lesson/* (strings regen, Dorj -> Bat live scenes, skeleton);
@@ -26,9 +26,10 @@ NEXT: verify each set alone (worktree) and commit per owner; then B2 integration
 
 ## Uncommitted work expected
 
-- Wave B1 agents' files (above) while they run; commit per owner after verifying the set alone.
+- Why uncommitted (15:53): six Wave B1 agents are mid-edit in src/* (art, sim, xr, sound, render, lesson); bio round 4
+  is committed (c5cd6f6). Snapshot refs/wip/20261205-155239. Commit each owner's set after its hand-back, verified alone.
 - Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
-- Snapshots: refs/wip/20261205-031044, 20261205-022149, 20261205-001942, 20261204-172800 and older.
+- Older snapshots: refs/wip/20261205-031044, 20261205-022149, 20261205-001942, 20261204-172800 and older.
 
 ## Waiting on user
 

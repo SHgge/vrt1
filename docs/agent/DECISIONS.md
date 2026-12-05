@@ -321,7 +321,7 @@ Why: keeps the main route inside the 28-minute cap with 160 s slack and one mode
 
 ## D-025 Bio round 2 rulings adopted (docs/reviews/bio-2026-12-05-U01-round2.md)
 
-Date: 2026-12-05 15:4x +0800
+Date: 2026-12-05 15:19 +0800 (commit time of 26a9c87)
 By: main session under D-008 (the owner may overrule at GATE U1).
 Decision: (1) S3-12 (teacher's step 4: fragment and healed crack) is MAIN; the pace keeper loses 30 s it could drop.
 (2) Cutaway 40x with a 10 mm plaque (7-8 mm core) in the 15 mm window; N about 43 computed by the build for the 1.55 m
@@ -335,7 +335,7 @@ Why: the expert's rulings, which hold a veto on science; (6) because no human ha
 
 ## D-026 Magnifier form and Wave B start
 
-Date: 2026-12-05 16:0x +0800
+Date: 2026-12-05 15:33 +0800 (commit time of f519d4e)
 By: main session under D-008 (GATE U1 given 15:5x; the owner did not object).
 Decision: (1) The magnifier is the barrel lens drawn in the normal eye passes (render review P-2 default, D-021);
 the "lens chamber" of R11 is the fallback if the barrel fails the look or the cost. (2) Wave B of T-007 starts:
