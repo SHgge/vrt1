@@ -295,3 +295,15 @@ look-only reference. Beating = one vertex-shader deformation with territory weig
 The magnifier form (D-021 barrel lens vs R11 "lens chamber", both drawn in the normal eye passes) is settled by
 quest-render-engineer in Wave B; neither may use a render target or a stencil.
 Why: keeps the public repository free of share-alike obligations; both lens forms fit PERF_BUDGET rows 9 and 18.
+
+## D-023 Grandfather's age and the narrowing degree (bio U01 open questions 1-2)
+
+Date: 2026-12-05 15:0x +0800
+By: main session under D-008 (the owner may overrule at GATE U1).
+Decision: (1) Bat's grandfather is 65 (F-183); the age dial runs 15 -> 65 in five 10-year runs; F-153 and the S1 F.2
+burden profile follow (owners update them in round 2). (2) Option B of FACTS F-187: one plaque whose narrowest point is
+about 70-80 % narrowed in diameter at "today"; the cell-scale Scenes 2-3 stay at the plaque's edge; the cutaway, the
+end ring and the S2 map show the narrowest point. (3) Until round 2 confirms N, F-185 governs the cutaway: model 40x,
+drawn cells 20 times too large, about 1,000x slower; xr and art adapt the model size to it.
+Why: chest pain on effort needs a tight narrowing (F-187); one plaque keeps one story; 65 is a plausible grandfather age
+with a sourced average.

@@ -34,7 +34,7 @@ only, never copied, traced, embedded or committed.
 
 ## Evidence
 
-Wave A round 1 commits: sound 86a1fa8, xr 9eece5f (D-020), render 4a689a9 (D-021), art c54d417, research R11 (this commit, D-022).
+Wave A round 1 commits: sound 86a1fa8, xr 9eece5f (D-020), render 4a689a9 (D-021), art c54d417, research R11 491270e (D-022), bio round 1 (this commit, D-023).
 
 ## Round 2 reconciliation list (main session routes each)
 
@@ -46,6 +46,11 @@ Wave A round 1 commits: sound 86a1fa8, xr 9eece5f (D-020), render 4a689a9 (D-021
 - Sound FN-U-S1..S5 and art K.8 questions (N, groove fat, true-size fluid vs no-gore, scar extent) -> bio round 2.
 - Device checks to copy into DEVICE_CHECKS.md: DC-SND-17..21 (SOUND_LIST I.11), DC-UI-22..29 (UI_RULES K.2),
   DC-U01-R1..R3 (render review section 10).
+- src/lesson/strings.js is NOT yet regenerated from the new SCRIPT (Dorj -> Bat): do it in Wave B with the
+  S0-04.pan.1 three-line panel and the S3-05.cap.4 text-fits check (bio round 1 notes).
+- Bio vetoes on the brief (review part 2): scarred heart only in the "what if" (labelled months later), Scene 5 room shows
+  today's heart; true-size button «Бодит цус»; model blood never pulses; "turns back" not "swirls"; "barely contracts";
+  only the healthy gauge shows a number; build pieces named by what they stand for, never «утас».
 - Render P-1: JS size already over E.1 on the headset path (2,092,930 of 2,000,000) -> Wave B levers first (D-021).
 
 ## Notes for the next agent
