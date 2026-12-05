@@ -112,6 +112,67 @@ export const KIT = Object.freeze({
 	allS: 6,
 });
 
+/**
+ * Band X-G: the "blood pushed per beat" gauges (UI-125, bio M-1; T-007 fix
+ * round). One still bar above each heart (1.2 x 3.5 degrees, elevation
+ * +11..+14.5 at yaw +-16.5, D 1.80); the digits (BODY 1.6 degrees, at most
+ * 3 characters, G-172: the healthy heart only by default) on a plate BESIDE
+ * the bar on its outer side (gap 0.4 degree), vertically centred on it. Not
+ * targets.
+ */
+export const GAUGE = Object.freeze({
+	D: HEARTS.D,
+	yaw: HEARTS.yaw,
+	elev: HEARTS.gaugeElev,
+	wDeg: 1.2,
+	lineDeg: 0.16,
+	digitsDeg: 1.6,
+	digitGapDeg: 0.4,
+	maxDigits: 3,
+	/** Full scale of both bars (ml per beat): the same for both, so the bars compare. */
+	fullMl: 80,
+});
+
+/**
+ * The supply-overlay legend plate (bio M-2; UI-122, UI-46). A still plate
+ * of at most 3 rows (a drawn swatch + one SCRIPT row, BODY 1.6 degrees,
+ * at most 17 characters) between the hearts above the cutaway, centred at
+ * yaw -1.5 with its TOP edge at elevation +17 (zone W's top), D 1.45 (in
+ * front of the end ring X-R, which it may cover while the overlay is the
+ * step's subject). Measured width with «Цус хүрэлцэхгүй»: 16.8 degrees, so
+ * it spans yaw -9.9..+6.9: 1.1 degrees clear of the «Бодит цус» stand
+ * (yaw 8) even with 3 rows (bottom about +9.6, stand top +10). Never on a
+ * heart (UI-123); it counts as the two callouts of UI-46. Not a target.
+ */
+export const LEGEND = Object.freeze({
+	D: 1.45,
+	yaw: -1.5,
+	topElev: 17,
+	bodyDeg: 1.6,
+	lineEm: 1.4,
+	padDeg: 0.5,
+	maxRows: 3,
+	maxChars: 17,
+	/** UI-46: plate <= 20 degrees wide. */
+	maxWDeg: 20,
+});
+
+/**
+ * The «Бодит цус» stand target (QA M-1, D-033 (3); UI-120, UI-124 style):
+ * a still placard on the cutaway's top edge, to the right of the end ring
+ * (the S0-09 lens opens on the LEFT, at the upstream station). Yaw 8..11.5,
+ * elevation 6.8..10.0 at D 1.50 (5 cm in front of the cut face): inside
+ * the target band, 1 degree from the patient heart's proxy (12.5), 2
+ * degrees above station 5, 3 degrees right of the ring. A press toggles.
+ */
+export const TRUE_BLOOD_STAND = Object.freeze({
+	D: 1.5,
+	yaw: 9.75,
+	elev: 8.4,
+	wDeg: 3.5,
+	hDeg: 3.2,
+});
+
 /** Room furniture (review 1.1). Not targets. */
 export const ROOM_FURNITURE = Object.freeze({
 	table: Object.freeze({ topY: EYE_Y - 0.45, nearD: 1.3, farD: 2.1, widthM: 1.8 }),

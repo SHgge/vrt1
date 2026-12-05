@@ -189,45 +189,79 @@ export function createBuildKit({
 	}
 
 	// ── The one active drop zone ───────────────────────────────────────
+	// QA m-10: one zone entry per distinct place, BUILT ONCE here, placed
+	// once and never moved (UI-122: 0 marks with a changing matrix while
+	// visible). A step change only switches which entry is shown (the old
+	// one is hidden in the same frame the next one is shown): nothing is
+	// created, moved or removed after construction. Only the ACTIVE entry
+	// is registered and carries the names `Model_DropZone_Hit` /
+	// `Model_DropZone_Outline`; the others are hidden and named `..._Idle_<i>`.
 	const zoneGroup = new THREE.Group();
 	zoneGroup.name = 'Model_DropZone';
 	group.add(zoneGroup);
-	let zonePlane = null;
-	let zoneOutline = null;
 	const zoneMat = markMaterial(MARK_COLORS.cyan);
-	const zoneTarget = {
-		id: 'Model_DropZone',
-		mesh: null,
-		kind: 'press',
-		throughPanels: true,
-		enabled: () => choosePlace && shown && !playing && !finishing && step < order.length && isReady(),
-		onHover: () => {},
-		onPress: (source) => pressZone(source),
-	};
 	function zoneCentre(i) {
 		const z = zones[Math.min(i, zones.length - 1)];
 		return cutFacePoint(z.yaw, z.elev, MODEL_BAND.D, new THREE.Vector3());
 	}
+	const zoneEntries = []; // distinct places
+	const zoneOfStep = []; // step -> entry
+	for (let i = 0; i < order.length; i++) {
+		const z = zones[Math.min(i, zones.length - 1)];
+		let e = zoneEntries.find((q) => q.yaw === z.yaw && q.elev === z.elev);
+		if (!e) {
+			const c = zoneCentre(i);
+			const g = new THREE.Group();
+			g.position.copy(c);
+			faceEye(g);
+			g.translateZ(0.008);
+			g.visible = false;
+			const sz = spanAt(KIT.dropDeg, c);
+			const plane = hitPlane(sz, sz, 'Model_DropZone_Hit');
+			const outline = markMesh(outlineGeometry(sz, sz, spanAt(0.2, c)), zoneMat, 'Model_DropZone_Outline');
+			outline.visible = false;
+			g.add(plane, outline);
+			zoneGroup.add(g);
+			e = { yaw: z.yaw, elev: z.elev, index: zoneEntries.length, group: g, plane, outline };
+			e.target = {
+				id: 'Model_DropZone',
+				mesh: plane,
+				kind: 'press',
+				throughPanels: true,
+				enabled: () => choosePlace && shown && !playing && !finishing && step < order.length && isReady(),
+				onHover: () => {},
+				onPress: (source) => pressZone(source),
+			};
+			zoneEntries.push(e);
+		}
+		zoneOfStep.push(e);
+	}
+	let activeZone = null;
+	// The active entry's outline (refresh, update).
+	let zoneOutline = null;
+	function nameZone(e, active) {
+		e.group.name = active ? 'Model_DropZone_Active' : `Model_DropZone_Idle_${e.index}`;
+		e.plane.name = active ? 'Model_DropZone_Hit' : `Model_DropZone_Idle_${e.index}_Hit`;
+		e.outline.name = active ? 'Model_DropZone_Outline' : `Model_DropZone_Idle_${e.index}_Outline`;
+	}
+	for (const e of zoneEntries) nameZone(e, false);
+	/** Shows the step's zone (switch only; set-up already built it). */
 	function placeZone() {
-		if (zonePlane) {
-			interactions.unregisterTarget(zoneTarget);
-			zoneGroup.remove(zonePlane, zoneOutline);
+		const next = step < order.length ? zoneOfStep[step] : null;
+		if (next === activeZone) return;
+		if (activeZone) {
+			interactions.unregisterTarget(activeZone.target);
+			activeZone.group.visible = false;
+			activeZone.outline.visible = false;
+			nameZone(activeZone, false);
 		}
-		if (step >= order.length) {
-			zonePlane = zoneOutline = null;
-			return;
+		activeZone = next;
+		zoneOutline = next ? next.outline : null;
+		if (next) {
+			nameZone(next, true);
+			next.group.visible = true;
+			interactions.registerTarget(next.target);
 		}
-		const c = zoneCentre(step);
-		zoneGroup.position.copy(c);
-		faceEye(zoneGroup);
-		zoneGroup.translateZ(0.008);
-		const s = spanAt(KIT.dropDeg, c);
-		zonePlane = hitPlane(s, s, 'Model_DropZone_Hit');
-		zoneOutline = markMesh(outlineGeometry(s, s, spanAt(0.2, c)), zoneMat, 'Model_DropZone_Outline');
-		zoneGroup.add(zonePlane, zoneOutline);
-		zoneTarget.mesh = zonePlane;
-		zoneTarget.rect = null;
-		interactions.registerTarget(zoneTarget);
 	}
 
 	function binDimmed(entry) {
@@ -363,7 +397,7 @@ export function createBuildKit({
 			const next = !!on;
 			if (next && !shown) {
 				for (const key of Object.keys(binEntries)) interactions.makeInert(binEntries[key].target, 0.5);
-				interactions.makeInert(zoneTarget, 0.5);
+				if (activeZone) interactions.makeInert(activeZone.target, 0.5);
 			}
 			shown = next;
 			group.visible = shown;
@@ -423,7 +457,7 @@ export function createBuildKit({
 		},
 		targets() {
 			const out = Object.keys(binEntries).map((k) => ({ id: binEntries[k].target.id, mesh: binEntries[k].plane, key: k, kind: 'bin' }));
-			if (zonePlane) out.push({ id: zoneTarget.id, mesh: zonePlane, key: 'zone', kind: 'zone' });
+			if (activeZone) out.push({ id: activeZone.target.id, mesh: activeZone.plane, key: 'zone', kind: 'zone' });
 			return out;
 		},
 		status() {
@@ -440,14 +474,19 @@ export function createBuildKit({
 				dimWrong,
 				playing,
 				finishing,
-				zoneDistanceM: zonePlane ? Math.round(eyeDistance(zoneGroup.position) * 100) / 100 : null,
+				zoneDistanceM: activeZone ? Math.round(eyeDistance(activeZone.group.position) * 100) / 100 : null,
 				events: eventLog.slice(-30),
 			};
 		},
 		dispose() {
 			runClock.cancel();
 			for (const key of Object.keys(binEntries)) interactions.unregisterTarget(binEntries[key].target);
-			if (zonePlane) interactions.unregisterTarget(zoneTarget);
+			if (activeZone) interactions.unregisterTarget(activeZone.target);
+			activeZone = null;
+			for (const e of zoneEntries) {
+				e.plane.geometry.dispose();
+				e.outline.geometry.dispose();
+			}
 			group.removeFromParent();
 		},
 	};

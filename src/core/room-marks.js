@@ -12,6 +12,19 @@
  * widths are set in DEGREES at the mark's distance (UI-80: >= 0.15, thick
  * >= 0.3).
  *
+ * PROGRAM KEY (QA M-3, PERF_BUDGET programs_total): every mark AND every
+ * hit proxy uses `MARK_MATERIAL_PARAMS` = the stock basic program with fog,
+ * no tone mapping, double-sided, opaque, no map. That is exactly the key of
+ * the lesson's existing world lines (`Artery_TracerMaterial` in
+ * src/scenes/world1.js, `Artery_P0OutlineMaterial` in src/scenes/p0-outline.js),
+ * so the room adds NO program for its marks. The hit proxies share ONE
+ * material (`HIT_MATERIAL`, `visible: false`, no colour or depth write):
+ * the warm-up compiles it (renderer.compile ignores `visible`), and it
+ * compiles to that same program. Do not change these parameters without
+ * re-running `bash tools/perf.sh of=play preview=1 u01=1`
+ * (`update01-unique-programs`). Tone mapping is identity x exposure 1 in
+ * this project (src/render/renderer.js), so `toneMapped` changes no colour.
+ *
  * Set-up only (allocates); nothing here runs per frame except `pulse`.
  */
 import * as THREE from 'three';
@@ -22,10 +35,21 @@ import { spanMetres } from './layout.js';
 /** ART_BIBLE C.3: UI Cyan; Panel Text Dim for a dimmed outline. */
 export const MARK_COLORS = Object.freeze({ cyan: 0x62d6e8, dim: 0xb9c1c9, ink: 0x141a21 });
 
+/** The marks' program key (see the file comment): shared with the lesson's world lines. */
+export const MARK_MATERIAL_PARAMS = Object.freeze({ fog: true, toneMapped: false, side: THREE.DoubleSide });
+
 /** One material per mark that pulses or dims; same program for all. */
 export function markMaterial(color = MARK_COLORS.cyan) {
-	return new THREE.MeshBasicMaterial({ color, fog: true, toneMapped: false });
+	return new THREE.MeshBasicMaterial({ color, ...MARK_MATERIAL_PARAMS });
 }
+
+/**
+ * The ONE material of every hit proxy: draws nothing (`visible: false`;
+ * no colour or depth write if a renderer ever drew it) and compiles to the
+ * marks' program. Shared: never change it per mesh.
+ */
+export const HIT_MATERIAL = new THREE.MeshBasicMaterial({ ...MARK_MATERIAL_PARAMS, visible: false, colorWrite: false, depthWrite: false });
+HIT_MATERIAL.name = 'Mark_HitProxyMaterial';
 
 /** A ring of outer diameter `outerDeg` and line `lineDeg`, seen at `distance`. */
 export function ringGeometry(outerDeg, lineDeg, distance, segments = 48) {
@@ -98,13 +122,13 @@ export function markMesh(geometry, material, name) {
 }
 
 /**
- * A press-target plane that draws nothing (`material.visible = false`) but
- * stays `visible` for the ray test of src/core/interactions.js. Still: its
- * matrix is set once (a proxy for a beating heart, UI-62).
+ * A press-target plane that draws nothing (`HIT_MATERIAL`, `visible:
+ * false`) but stays `visible` for the ray test of src/core/interactions.js
+ * (double-sided: a ray from either side hits it). Still: its matrix is set
+ * once (a proxy for a beating heart, UI-62).
  */
 export function hitPlane(w, h, name) {
-	const mat = new THREE.MeshBasicMaterial({ visible: false });
-	const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
+	const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), HIT_MATERIAL);
 	mesh.name = name;
 	mesh.userData.hitProxy = true;
 	return mesh;

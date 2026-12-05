@@ -197,6 +197,128 @@ kit.step; kit.done; kit.binCentre(key); kit.zoneCentre(step);
   amendment of UI-68 is the main session's call. The angular budget 7 (at most 3.8 degrees per mark) still holds:
   each two-digit label is about 1.9 degrees wide.
 
+## Wave C fix round (2026-12-05; QA 2264030 M-3, M-4, m-10, M-1 stand; bio c870582 M-1, M-2; D-031, D-033)
+
+### What changed in the existing APIs (no call has to change)
+
+- `src/core/room-marks.js` (QA M-3): every mark material is `markMaterial(color)` on `MARK_MATERIAL_PARAMS`
+  (`fog: true, toneMapped: false, side: DoubleSide`) = the program key of the lesson's world lines
+  (`Artery_TracerMaterial`, `Artery_P0OutlineMaterial`); every `hitPlane(...)` shares ONE material `HIT_MATERIAL`
+  (`visible: false`, no colour / depth write) on the same key. The room adds no program for marks or hit proxies:
+  programs 41 -> 39 (perf, below). Anyone building a room mark or hit proxy uses these two, never a fresh
+  `MeshBasicMaterial` (u01-room.js's LAD planes already call `hitPlane`). Never `dispose()` `HIT_MATERIAL`.
+- `magnifier.setStations(rows)` (QA M-4): every station row of the table (both `STATION_SETS`, plus the
+  constructor's rows) is built ONCE at construction and never moved or removed; `setStations` switches the active
+  entries (visibility, names, registered targets) and returns `true` when the set changed. It still closes an open
+  lens at once, as before. Only the ACTIVE entries carry `Model_Cutaway_Station_<n>` / `_Hit` / `_Ring` and are
+  registered targets; inactive ones are hidden and named `Model_CutawayIdle_Station_<key>_<n>`. LESSON
+  (`u01-room.js:335`): calling it on every `setCut` is now harmless (no geometry, no leak), but it still closes an
+  open lens on every call; call it only when the set changes (`open` <-> `blocked`) if the lens should stay open
+  across age marks of the same set.
+- `createBuildKit` (QA m-10): one drop-zone entry per distinct zone place is built once at construction, placed once
+  and never moved; a step change hides the old entry and shows the next (no new mesh, no matrix change while
+  visible). The active entry carries `Model_DropZone_Hit` / `Model_DropZone_Outline` (look them up inside
+  `kit.group`); idle entries `Model_DropZone_Idle_<i>_*`. API unchanged.
+
+### New: «Бодит цус» stand target (`createTrueBloodStand`, src/core/true-blood-stand.js; QA M-1, D-033 (3))
+
+```js
+const trueBlood = createTrueBloodStand({ interactions, parent: roomRoot, isReady: transit.roomReady,
+  onEvent: (e) => { if (e.type === 'true-blood') { parts.cutaway.setTrueBlood(e.on); /* S0-09.fbr.1 while on */ } } });
+trueBlood.show(true);        // S0-09 and every room step that offers it as a free tool; false elsewhere (hidden = no ray stops)
+trueBlood.on;                // current state
+trueBlood.set(true, 'lesson'); // skip / restore path (emits true-blood with cause 'lesson' if it changed)
+trueBlood.setHinted(true);   // hint 2: the thin outline pulses (0.5 Hz)
+trueBlood.reset();           // off at once under a fade (transit.onRoomRestore); emits only if it was on (cause 'reset')
+trueBlood.update(delta);     // per frame (the hint pulse only)
+```
+
+- Events: `true-blood-hover {on}`, `true-blood {on, cause: 'press' | 'lesson' | 'reset', source}`. A press
+  toggles; it completes nothing (UI-77: a free tool). Target id `Model_TrueBlood`, group `Model_TrueBloodStand`,
+  hit `Model_TrueBlood_Hit` (QA `u01-true-size` finds it by id).
+- Place (`TRUE_BLOOD_STAND`): a placard on the cutaway's top edge right of the end ring, yaw 8..11.5, elevation
+  6.8..10.0, D 1.50; inside the UI-120 band, 1 degree from the patient heart's proxy, 2 degrees above station 5. The
+  lens opened at a downstream station (yaw clamp +5) covers it; the S0-09 lens (upstream, left) does not.
+- Face: the S1-07 symbol (3 x 3 overlapping red discs, two bright arterial reds) as geometry on an ink plate, no word
+  (SCRIPT S1-07.btn.1 ruling); states: idle dim rim, hover thin cyan outline, ON thick cyan outline + chosen mark,
+  hinted pulse. Inert in calm, in world fades and while hidden. The caption must name it before its first press
+  (UI-43 / UI-68): lesson-designer's caption.
+
+### New: per-beat gauges (`createHeartGauges`, src/core/heart-gauges.js; bio M-1, UI-125)
+
+```js
+const gauges = createHeartGauges({ parent: roomRoot /* , fullMl: 80, refMl: null, digits: { healthy: true, patient: false } */ });
+gauges.setValue('healthy', cardiac.healthy.gauge.ml);   // every frame is fine: writes only on a visible change
+gauges.setValue('patient', cardiac.patient.gauge.ml);
+gauges.show(false);                 // build bench (bio M-1: not shown there)
+gauges.setDigits('patient', false); // G-172: digits on the healthy heart only (the default)
+gauges.setReference(70);            // optional dim tick across both bars (null: none; default none)
+gauges.reset();                     // empty bars, no digits (under a fade)
+gauges.status();                    // { healthy: { ml, share, digits }, patient: {...}, fullMl }
+```
+
+- One still bar above each heart (band X-G: 1.2 x 3.5 degrees, elevation +11..+14.5, yaw +-16.5, D 1.80): ink body,
+  dim outline, fill from the bottom in arterial red `GAUGE_FILL` (0xc8463a) = value / `fullMl` (one full scale for
+  both bars, default 80 ml: 70 -> 0.875, 47 -> 0.59, so (c) reads as about two thirds of the healthy bar). Digits:
+  whole ml, at most 3, BODY 1.6 degrees, on an ink plate BESIDE the bar on its outer side (healthy: left, ends 0.4
+  degree from the bar; inside yaw 21). No unit, no word (UI-125: the unit and "model values" are in the caption /
+  strip note). Names `Heart_HealthyGauge`, `Heart_PatientGauge` (+ `_Body`, `_Fill`, `_Outline`, `_Ref`,
+  `_DigitPlate`, `_Digits`). The stand-in gauges of src/core/room-placeholders.js are dev-only (same names: never
+  build both in one scene).
+- Values: from the sim (`src/sim/cardiac.js` `gauge.ml`, CARDIAC.gaugeMl rest 70 / stairs 75 / blocked 47 /
+  monthsLater 55); this module types no number.
+
+### New: supply-overlay legend plate (`createRoomLegend`, src/core/room-legend.js; bio M-2)
+
+```js
+const legend = createRoomLegend({ parent: roomRoot, rows: {
+  enough: { swatch: 'none',    text: STRINGS['ROOM.call.1'] },   // «Цус хүрэлцэнэ»
+  short:  { swatch: 'hatch',   text: STRINGS['ROOM.call.2'] },   // «Цус хүрэлцэхгүй»
+  scar:   { swatch: 'stipple', text: STRINGS['S4-06.call.1'] },  // «Сорви (хожим)», state (d) only
+} });
+legend.setRows(['enough', 'short']);   // in order, at most 3; [] hides it
+legend.show(true);                     // whenever the overlay is on or stands (states (b), (c), S3-12 spots, (c) reopened, (d))
+```
+
+- Defined rows: at most 4, each at most 17 characters (UI-46; a longer row warns in the console). Swatch kinds
+  `none` (Muscle Rose), `hatch` (Muscle Dusk + single hatching in Overlay Hatch + dashed outline), `cross` (Muscle
+  Dead, cross-hatching), `stipple` (Scar Grey, stipple): ART_BIBLE K.3.6 / C; bio confirms they match the hearts'
+  shader.
+- Place (`LEGEND`): centre yaw -1.5, TOP edge at elevation +17 (zone W's top), D 1.45; 2 rows reach down to about
+  +11.9, 3 rows to about +9.6. Width from the measured text: 16.8 degrees with «Цус хүрэлцэхгүй» (yaw -9.9..+6.9,
+  1.1 degrees clear of the «Бодит цус» stand). It stands between the hearts, never on one; it covers the upper end
+  ring (X-R) while shown, so show it only in steps where the hearts are the exhibit. It counts as the two callouts of
+  UI-46: no other callout while it shows.
+- Light text on ink (UI-32); BODY 1.6 degrees; atlas 32 texels per degree (UI-38). Name `UI_RoomLegend`
+  (`_Plate`, `_Rows`).
+
+### Program and upload rules of the new readouts (QA M-3, UI-39)
+
+- Bars, plates, stand: the marks' key. Digits and legend rows: `ATLAS_MATERIAL_PARAMS` (src/core/room-text.js:
+  basic + map + fog, BackSide, opaque) = the key of `Bio_ShellBackdrop` and `Lens_InteriorMaterial`; the quads are
+  wound clockwise as seen from E so the BackSide draws them the right way round. No new program.
+- Each atlas is drawn at construction and once when the bundled font settles (two uploads at boot, none after);
+  a value or row change rewrites a few vertices (bars, digit and row quads), never a canvas. Built once, placed once,
+  never moved (UI-122). All are fogged: the world fade and the calm glass reach them with the room.
+
+### Measured (desktop / emulated XR; not the headset)
+
+- `bash tools/perf.sh --seconds 3 of=play preview=1 u01=1` on HEAD 99da805 + this set alone (scratch worktree):
+  `programs (resident, lesson total)` 39 in all 21 states (shell, S1-*, S2-*, S3-*, R-room, R-effort, R-scar, R-true,
+  R-lens, M-narrow, M-clot-lens, M-stent, R5-build, R-calm, T-room-S1-room); was 41 on HEAD. `update01-unique-programs`
+  1 (Bio_HeartModel only) in every state; was 3. `T-room-S1-room` geometries 349 -> 348 (HEAD: 353 -> 357, the
+  station rebuild): the remaining -1 is a ShapeGeometry disposed by src/ui/panel.js `Panel._outlineFor` (a caption
+  button outline redrawn in the window), present on HEAD too (358 -> 357): not src/core.
+- The readouts (gauges, legend, stand) are not wired into the lesson yet; their keys are the marks' and the atlas key
+  above. quest-render-engineer re-runs perf once lesson-designer wires them.
+- `?dev=u01-core only=demo`: emulated XR 68 / 68 checks, desktop 66 / 66.
+- Scratch checks (not committed): stand hover, toggle with either hand and the mouse, inert in calm; 12 station-set
+  switches, a 30-frame gauge ramp, legend row changes and 3 kit step changes create no geometry, texture or program;
+  the clot / throat entries swap without moving; the drop-zone outline of step 1 is another object built at boot.
+
+Device checks to queue: DC-045 (true blood), the stand's reach and press with either hand from the seat, and the
+legibility of the gauge digits (1.80 m) and the legend (1.45 m) (DC-UI-26 family); see the fix-round hand-back.
+
 ## Rules every user must keep
 
 - Room world targets carry `throughPanels: true` (new optional field of src/core/interactions.js targets): a panel hit

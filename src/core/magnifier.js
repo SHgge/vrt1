@@ -54,6 +54,7 @@ import * as THREE from 'three';
 
 import { LENS, MODEL_BAND, STATIONS, eyeDistance, faceEye, modelToSeat, roomPoint, spanAt } from './room-layout.js';
 import { MARK_COLORS, hitPlane, markMaterial, markMesh, pulse, ringGeometry } from './room-marks.js';
+import { STATION_SETS, stationRows } from './room-stations.js';
 import { createLens as createLensPlaceholder } from './room-placeholders.js';
 import { getSessionState } from './session-state.js';
 import { isWorldFadeRunning } from './fade.js';
@@ -138,54 +139,99 @@ export function createMagnifier({ interactions, parent, lens = null, stations = 
 		}
 	}
 
-	const stationTargets = [];
+	// QA M-4: every station the table can offer is BUILT ONCE here (the
+	// constructor's rows plus every row of every STATION_SETS set), placed
+	// once and never moved. `setStations` only switches which entries are
+	// active: visibility, names and the registered targets. Nothing is
+	// created, removed from the graph or leaked after construction, so the
+	// warm-up's geometry count holds (perf `warm-counts-unchanged-since-
+	// session-warmup`) and no mesh appears in a visible frame (audit
+	// `u01-room-still`). An entry is keyed by its row (key, n, x).
+	const stationTargets = []; // the ACTIVE entries, in the order given
+	const entries = new Map(); // signature -> entry (all built entries)
 
-	function buildStations(next) {
-		for (const s of stationTargets) {
-			interactions.unregisterTarget(s.target);
-			s.group.removeFromParent();
-		}
-		stationTargets.length = 0;
+	function normalise(rows) {
 		// Rows of src/core/room-stations.js ({ key, n, x, yawDeg }); a row
 		// with only `yaw` is placed by its angle.
-		list = next.slice(0, 5).map((s, i) => {
+		return rows.slice(0, 5).map((s, i) => {
 			const x = Number.isFinite(s.x) ? s.x : MODEL_BAND.D * Math.tan(((s.yaw || 0) * Math.PI) / 180);
 			return { key: s.key, n: s.n || i + 1, x, yaw: (Math.atan2(x, MODEL_BAND.D) * 180) / Math.PI };
 		});
-		for (const s of list) {
-			const p = modelToSeat(s.x, 0, 0, new THREE.Vector3());
-			// 5 mm in front of the cut face, towards E.
-			const g = new THREE.Group();
-			g.name = `Model_Cutaway_Station_${s.n}`;
-			g.position.copy(p);
-			faceEye(g);
-			g.translateZ(0.005);
-			const size = spanAt(STATIONS.sizeDeg, p);
-			const plane = hitPlane(size, size, `Model_Cutaway_Station_${s.n}_Hit`);
-			const dist = eyeDistance(p);
-			const ringMat = markMaterial(MARK_COLORS.cyan);
-			const ring = markMesh(ringGeometry(STATIONS.sizeDeg, STATIONS.ringLineDeg, dist), ringMat, `Model_Cutaway_Station_${s.n}_Ring`);
-			ring.visible = false;
-			g.add(plane, ring);
-			stationsGroup.add(g);
-			const entry = { ...s, group: g, plane, ring, ringMat, hover: false };
-			entry.target = {
-				id: `Model_Cutaway_Station_${s.n}`,
-				mesh: plane,
-				kind: 'press',
-				throughPanels: true,
-				enabled: () => enabled && !open && reveal === 0 && hiddenBy === null && isReady(),
-				onHover: (on) => {
-					entry.hover = on;
-					refreshRings();
-					emit({ type: 'station-hover', key: entry.key, on });
-				},
-				onPress: (source) => magnifier.open(entry.key, source),
-			};
-			interactions.registerTarget(entry.target);
-			stationTargets.push(entry);
+	}
+	const signature = (s) => `${s.key}|${s.n}|${s.x.toFixed(5)}`;
+
+	function setEntryNames(entry, active) {
+		const base = active ? `Model_Cutaway_Station_${entry.n}` : `Model_CutawayIdle_Station_${entry.key}_${entry.n}`;
+		entry.group.name = base;
+		entry.plane.name = `${base}_Hit`;
+		entry.ring.name = `${base}_Ring`;
+	}
+
+	/** Builds one station entry (set-up only: allocates). */
+	function buildEntry(s) {
+		const p = modelToSeat(s.x, 0, 0, new THREE.Vector3());
+		// 5 mm in front of the cut face, towards E.
+		const g = new THREE.Group();
+		g.position.copy(p);
+		faceEye(g);
+		g.translateZ(0.005);
+		g.visible = false;
+		const size = spanAt(STATIONS.sizeDeg, p);
+		const plane = hitPlane(size, size, 'Model_CutawayIdle_Station_Hit');
+		const dist = eyeDistance(p);
+		const ringMat = markMaterial(MARK_COLORS.cyan);
+		const ring = markMesh(ringGeometry(STATIONS.sizeDeg, STATIONS.ringLineDeg, dist), ringMat, 'Model_CutawayIdle_Station_Ring');
+		ring.visible = false;
+		g.add(plane, ring);
+		stationsGroup.add(g);
+		const entry = { ...s, group: g, plane, ring, ringMat, hover: false, active: false };
+		setEntryNames(entry, false);
+		entry.target = {
+			id: `Model_Cutaway_Station_${s.n}`,
+			mesh: plane,
+			kind: 'press',
+			throughPanels: true,
+			enabled: () => entry.active && enabled && !open && reveal === 0 && hiddenBy === null && isReady(),
+			onHover: (on) => {
+				entry.hover = on && entry.active;
+				refreshRings();
+				emit({ type: 'station-hover', key: entry.key, on });
+			},
+			onPress: (source) => magnifier.open(entry.key, source),
+		};
+		entries.set(signature(s), entry);
+		return entry;
+	}
+
+	function entryFor(row) {
+		return entries.get(signature(row)) || buildEntry(row);
+	}
+
+	/** Switches the active set; returns false when it was already active. */
+	function activateStations(next) {
+		const rows = normalise(next);
+		const wantedEntries = rows.map(entryFor);
+		if (wantedEntries.length === stationTargets.length && wantedEntries.every((e, i) => e === stationTargets[i])) return false;
+		for (const e of stationTargets) {
+			interactions.unregisterTarget(e.target);
+			e.active = false;
+			e.hover = false;
+			e.ring.visible = false;
+			e.group.visible = false;
+			setEntryNames(e, false);
 		}
+		stationTargets.length = 0;
+		for (const e of wantedEntries) {
+			e.active = true;
+			e.hover = false;
+			e.group.visible = true;
+			setEntryNames(e, true);
+			interactions.registerTarget(e.target);
+			stationTargets.push(e);
+		}
+		list = rows;
 		refreshRings();
+		return true;
 	}
 
 	function refreshRings() {
@@ -300,10 +346,17 @@ export function createMagnifier({ interactions, parent, lens = null, stations = 
 			if (was) emit({ type: 'lens-close', station: was, cause: 'reset' });
 			refreshRings();
 		},
-		/** The model state's stations: rows of src/core/room-stations.js (`stationRows('open' | 'blocked')`), at most 5. */
+		/**
+		 * The model state's stations: rows of src/core/room-stations.js
+		 * (`stationRows('open' | 'blocked')`), at most 5. Switches between
+		 * entries built at construction (QA M-4: nothing is built, moved or
+		 * disposed here). An open lens is closed at once (as before); the
+		 * same set again changes nothing else. Returns true when the set
+		 * changed.
+		 */
 		setStations(next) {
 			if (open) magnifier.reset();
-			buildStations(next);
+			return activateStations(next);
 		},
 		/** The magnifier offered at all in this step (a free tool or the step's tool). */
 		setEnabled(on) {
@@ -420,6 +473,13 @@ export function createMagnifier({ interactions, parent, lens = null, stations = 
 		},
 		dispose() {
 			for (const s of stationTargets) interactions.unregisterTarget(s.target);
+			for (const e of entries.values()) {
+				e.plane.geometry.dispose();
+				e.ring.geometry.dispose();
+				e.ringMat.dispose();
+			}
+			entries.clear();
+			stationTargets.length = 0;
 			interactions.unregisterTarget(lensTarget);
 			stationsGroup.removeFromParent();
 			lensMarks.removeFromParent();
@@ -427,6 +487,8 @@ export function createMagnifier({ interactions, parent, lens = null, stations = 
 			currentStation = null;
 		},
 	};
-	buildStations(stations);
+	// Every row the lesson can ask for, built now (before the warm-up).
+	for (const set of Object.keys(STATION_SETS)) for (const row of normalise(stationRows(set))) entryFor(row);
+	activateStations(stations);
 	return magnifier;
 }
