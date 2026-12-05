@@ -65,7 +65,10 @@ only, never copied, traced, embedded or committed.
       Timing: main 26:56 driver (28:16 with S0-01 at 90 s: ~16 s over 28:00); demo 8:03 (design ~7:11). Owed: art
       kit bins + build pieces + Scene 4 wire/balloon at 40x + small-vessel inset; xr age-dial labels 35/45 overlap;
       bio µm lens scale row, S0-06.cap.5/.6 marks, S4-06 page 2; full Inter faces deletable (owner OK). Was: lesson-designer composes the room, new steps, build game, routes from the API notes — commit: <hash>
-- [ ] 6 Wave C integration, reviews, device checks, release branch — commit: <hash>
+- [ ] 6 Wave C RUNNING (19:5x): qa-verifier review (tools/*, src/dev/* except heart dev scenes, docs/reviews/qa-2026-12-05-
+      T-007-u01.md); bio visual review + SCRIPT items (docs/content/*, docs/reviews/bio-2026-12-05-T-007-visual.md); xr
+      age-dial labels (src/core/time-dials.js, dial.js); E-002 heart realism in parallel. Then fix round, device checks,
+      teacher read, release branch.
 
 ## Evidence
 

@@ -1,43 +1,39 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 19:36 +0800 | HEAD at update: 34d53dd (+ this commit) | Branch: dev
+Updated: 2026-12-05 19:58 +0800 | HEAD at update: 4eb39c3 (+ this commit) | Branch: dev
 
-## Now: RESUMED 18:23 (owner "continue"; paused 17:25-18:23). check GREEN on the stopped tree.
+## Now
 
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 T-006 released; waits on the owner's headset run (DC-033 stopwatch, DC-032 fps, DC-031 text, DC-023/024; DC-023..039).
-ACTIVE: T-007 Update 01 (D-018..D-028), docs/agent/tasks/T-007-update01-teacher-lesson.md; brief MASTER_PROMPT_UPDATE_01.md.
-Done: Wave A (docs), Wave B1 (all 7 parts committed: render 1373dbe, sim ec55a41, lesson p1 66d9391, core 730f5b4,
-audio 913411f, bio 0bd6b51; SCRIPT 18 + strings 3a7f058). Progress estimate ~60 %.
+ACTIVE: T-007 Update 01 (D-018..D-030), docs/agent/tasks/T-007-update01-teacher-lesson.md; brief MASTER_PROMPT_UPDATE_01.md.
+Done: Wave A (docs); Wave B1 (7 parts); Wave B2 4eb39c3: whole Update 01 runs behind `?preview=1&u01=1` on main /
+short / demo / demo5; audits 17/17 + 23/23; check GREEN. Driver timing: main 26:56 (28:16 with S0-01 at 90 s, ~16 s
+over the 28:00 cap), demo 8:03 vs ~7:11 design. Captures looked at: .shots/b2r-main2--011-S0-07-p1.png (room, hearts,
+cutaway, pad, controls) and ..--173-S4-04-p5.png (balloon on the 40x cutaway). Progress estimate ~75 %.
 
-RE-LAUNCHED 18:23 from the stopped tree (both agents resume their own half-done files; nothing committed yet):
-1. Wave B2 lesson-designer (T-007 step 5b/5c): integrating room, hearts, cutaway, lens, build game, routes behind
-   ?preview=1&u01=1; font subset (D-027). It was waiting for the main-route playthrough when stopped.
-   Half-done files: docs/lesson/{SCENES,TEACHER_GUIDE,WORKSHEET}.md, src/dev/scene-play.js, src/scenes/{lesson-app,
-   scene0,scene2,scene3,scene4,scene5,stage,strip-values,u01-exhibits,world0,world2,world3,world4}.js, new
-   src/scenes/u01-room.js, src/ui/font.js, src/ui/story-pages.js, new src/ui/fonts/Inter-{Bold,Medium}.subset.woff2.
-2. E-001 committed a243364; owner: "barely different from the code heart, more research, more realism" -> D-029.
-   R12 DONE 34d53dd (D-030 defaults). RUNNING: cell-lookdev-artist E-002 high-poly bake
-   to maps (tools/blender/*, src/assets/models/*, src/bio/heart-model.js + heart-glb.js, src/dev/scene-u01-heart-ab.js,
-   experiments/E-002, evidence/E-002); bio E-001 review DONE 0b638c3 (APPROVE-WITH-FIXES, F1-F9 -> E-002).
-   B2 lesson-designer told not to touch heart-model.js / heart-glb.js.
+RUNNING (disjoint files):
+1. cell-lookdev-artist E-002 heart realism (D-029, D-030; R12 34d53dd; bio E-001 fixes F1-F9 0b638c3): tools/blender/*,
+   src/assets/models/heart-e002*, src/bio/heart-model.js, src/bio/heart-glb.js, src/dev/scene-u01-heart-{ab,e002}.js,
+   docs/research/experiments/E-002*, docs/research/evidence/E-002/.
+2. qa-verifier Wave C: tools/*, src/dev/* (not the heart dev scenes), docs/reviews/qa-2026-12-05-T-007-u01.md.
+3. biomedical-content-expert Wave C visual review + SCRIPT items (µm lens scale, S0-06.cap.5/.6 marks, S4-06 page 2):
+   docs/content/*, docs/reviews/bio-2026-12-05-T-007-visual.md. After it: regenerate strings.js (main session).
+4. xr-interaction-engineer: six-mark age dial labels overlap ("3545"): src/core/time-dials.js, src/core/dial.js.
+If a session ends: snapshot, then re-launch the missing ones with the same file lists (briefs in T-007 step 6 below).
 
-## How to resume (next session, after the Resume protocol)
+## Next (ordered)
 
-1. Do NOT discard the half-done files. Run `bash tools/check.sh`; note RED/GREEN (half-done edits may be RED).
-2. Re-launch lesson-designer: "T-007 Wave B2, resume: the working tree holds your stopped mid-run edits (list in
-   STATE); read git diff first, finish steps 1-4 of the B2 brief in T-007 5b/5c, verify, hand back". Same file rules.
-3. E-001: if the bio review is missing, re-launch bio with the E-001 evidence; then the art fix pass (new files only
-   while B2 runs).
-4. Verify each set alone in a worktree, commit per owner; then Wave C (qa-verifier, bio visual + heart sheet, render).
+1. Verify each hand-back alone in a worktree, commit per owner.
+2. Fix round from QA + bio (owners: lesson, art for kit bins / build pieces / Scene 4 wire+balloon at 40x / small-vessel
+   inset, render review of perf numbers). Timing: decide which cut pays the 16 s and the demo's 50 s.
+3. E-002 sheets to the owner (open the images); owner picks the heart; then integrate (lesson + art).
+4. Device checks DC-040..042 + new ones; teacher read of Update 01 text (D-025 item 6); then release offer.
 
 ## Uncommitted work expected
 
-- Why uncommitted (19:36): B2 lesson-designer and E-002 artist are mid-edit (R12 committed 34d53dd, D-030). Bio E-001 review
-  committed 0b638c3 (fixes F1-F9 routed to E-002).
-  Snapshot (tracked changes) refs/wip/20261205-193627; untracked new files copied to .claude/state/wip/20261205-193627/.
-- Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch). A Blender app window (pid
-  68870, no args, open ~1 h) is not ours - the owner's or the peer session's.
+- The four running agents' files above. Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt.
+- Owner OK needed to delete the full Inter-Medium.woff2 / Inter-Bold.woff2 (no longer shipped since the subset).
 
 ## Waiting on user
 
@@ -52,7 +48,8 @@ RE-LAUNCHED 18:23 from the stopped tree (both agents resume their own half-done 
 
 ## Environment notes
 
-- Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (source tools/env.sh). Dev server: bash tools/dev.sh start|status.
+- Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (source tools/env.sh). Dev server: bash tools/dev.sh start|status
+  (LAN address changes: 172.20.10.2 / 192.168.1.24 / ...). Live reload off.
 - Blender 5.3: /Applications/Blender.app/Contents/MacOS/Blender, headless only (-b --factory-startup -P script).
 - origin = https://github.com/SHgge/vrt1.git (public). No gh CLI; push works (osxkeychain). Pages deploy on main.
 - Verify a set alone: git worktree add <scratch> HEAD, copy the set, symlink node_modules, bash tools/check.sh.
