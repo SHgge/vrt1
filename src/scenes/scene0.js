@@ -9,25 +9,42 @@
  *          second failure, the named button "go on": `fit_unconfirmed`)
  *   S0-02  press on "left hand" or "right hand"
  *   S0-03  calm view entered by a press, then "continue" on the calm panel
- *   S0-04  "next" on the patient page, press on Cockpit_Heart_LAD, "next"
- *          on both name captions
+ *   S0-04  "next" on the patient card (a figure page without lines),
+ *          "next" on the story page (S0-04.pan.1, three BODY lines since
+ *          Update 01: the explain layout, SCRIPT section 31), press on
+ *          Cockpit_Heart_LAD, "next" on both name captions
  *   S0-05  press on one of the four cards, then "next" on the feedback
  *          page (a full panel: the card page has no room for its two
  *          lines, the cards and a button row; QA M-3)
  *   S0-06  four presses on the dial (the micrometre page with "next" after
- *          the third), then "next" on the last-mark captions; the red cell
+ *          the third), then "next" on the last-mark captions. Marks 10x
+ *          and 100x keep S0-06.cap.1 as their caption (their rows .cap.2,
+ *          .cap.3 are retired by Update 01, SCRIPT 32.6; the strip carries
+ *          the new magnification); the red cell
  *          of the last mark is ringed from S0-06.cap.5 to S0-06.fbr.2, and
  *          on S0-06.fbr.2 the predicted object stands beside it as a grey
  *          outline at real size
- * Text: SCRIPT section 6 through src/lesson/strings.js only.
+ * Update 01 plan only (`u01=1`; SCENES U.5; src/lesson/plan-u01.js):
+ *   S0-07  press the supply target of the heart pad, "next", choose P0h,
+ *          press the stairs target, "next" through the feedback and the
+ *          takeaway: `select(UI_Heart_Supply) && predict(P0h) &&
+ *          select(UI_Heart_Stairs) && page == last` (demo: no P0h)
+ *   S0-09  "next", press the magnifier station upstream, "next" (the lens
+ *          closes at completion): `select(UI_Next) &&
+ *          magnifier_open(Model_Cutaway_Station_1) && select(UI_Next)`
+ *   Until the hearts, the pad and the lens exist (Wave B2) each exhibit
+ *   press is a "next" press (src/scenes/u01-exhibits.js stubs).
+ * Text: SCRIPT sections 6 and 32 through src/lesson/strings.js only.
  */
 import { MAG_MARKS, stripContent, thinNote } from './strip-values.js';
 import { NEXT, caption, cardText, nextButton, pressThrough, showPage, termOf } from './pages.js';
 import { STRINGS, fill, lines } from '../lesson/strings.js';
 import { blurPicture, controllerPicture, numberPicture, objectPicture, patientPicture } from '../ui/pictures.js';
+import { exhibitAction, u01Exhibits } from './u01-exhibits.js';
 import { magStep, playCue, setHeart, setTimeMode } from '../audio/engine.js';
 import { startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
 import { HAZE } from '../bio/haze.js';
+import { isDemo } from '../lesson/route.js';
 import { notifySceneStart } from '../render/governor.js';
 import { requestFoveation } from '../render/foveation.js';
 import { setHeartbeatRest } from '../core/session-state.js';
@@ -62,6 +79,10 @@ export function createScene0(env) {
 	let heartArmed = false;
 	let p0 = null;
 	let p0Kind = null;
+	let p0h = null;
+	const demo = isDemo(env.route);
+	/** Update 01 parts (hearts, pad, cutaway, magnifier; Wave B2). */
+	const U = u01Exhibits(env.u01);
 	// The room's backdrop; the last dial mark turns it to the haze colour.
 	const roomBackground = scene.background && scene.background.isColor ? scene.background.clone() : null;
 	let monitorShown = false;
@@ -245,11 +266,16 @@ export function createScene0(env) {
 			target: 35,
 			async run(ctx) {
 				showMonitor();
+				// Update 01: S0-04.pan.1 has three lines (Bat, his grandfather,
+				// the mission): a figure page holds two (C.2a), so the patient
+				// card stands on a figure page WITHOUT lines and the story on
+				// an explain page (the S2-05 map pattern).
 				await pressThrough(ctx, stage, 'figure', {
 					picture: { ...patientPicture([STRINGS['S0-04.card.1'], STRINGS['S0-04.card.2']]), widthDeg: 30 },
-					lines: lines('S0-04.pan.1'),
+					lines: [],
 					buttons: [nextButton()],
 				});
+				await pressThrough(ctx, stage, 'full', { body: lines('S0-04.pan.1'), buttons: [nextButton()] });
 				heartArmed = true;
 				const cap = caption('S0-04.cap.1');
 				const world = { on: () => world0.setHighlight('LAD'), off: () => world0.setHighlight(null) };
@@ -274,6 +300,90 @@ export function createScene0(env) {
 				heartArmed = false;
 				world0.setHighlight('LAD');
 				await pressThrough(ctx, stage, 'caption', caption('S0-04.fbr.1'));
+			},
+		},
+		{
+			// Update 01: the two hearts at rest, then the stairs (P0h).
+			id: 'S0-07',
+			tier: 'MAIN',
+			target: 40,
+			u01: 'only',
+			completes: 'select(UI_Heart_Supply) && predict(P0h) && select(UI_Heart_Stairs) && page == last',
+			async run(ctx) {
+				showMonitor();
+				U.hearts.setState('healthy', 'a');
+				U.hearts.setState('patient', 'a');
+				const pad = (on) => U.hearts.armPad(on);
+				if (!demo) {
+					await exhibitAction(ctx, stage, U.hearts, {
+						page: { kind: 'caption', content: caption('S0-07.cap.1') },
+						match: (e) => e.type === 'press' && e.id === 'UI_Heart_Supply',
+						arm: pad,
+						what: 'supply',
+						hint: { line: STRINGS['S0-07.h1.1'] },
+					});
+					await pressThrough(ctx, stage, 'caption', caption('S0-07.fbr.1', { withNext: true }));
+					// P0h: three sentence answers (.ans.2 the key; .ans.3 the
+					// misconception that S0-07.pan.2 answers).
+					const rows = ['S0-07.ans.1', 'S0-07.ans.2', 'S0-07.ans.3'];
+					const q = { lines: lines('S0-07.pan.1'), kind: 'sentence', answers: rows.map((r, i) => ({ id: `p0h-${i + 1}`, label: STRINGS[r] })) };
+					showPage(ctx, stage, 'question', q, { type: 'predict', hint: { line: STRINGS['PRED.h1.1'], button: 'p0h-1' } });
+					const e = await ctx.wait((x) => x.type === 'press' && /^p0h-/.test(x.id));
+					p0h = STRINGS[rows[Number(e.id.slice(4)) - 1]];
+					log.predict('P0h', p0h);
+					playCue('SND-PRED-COMMIT');
+					await pressThrough(ctx, stage, 'full', { body: [STRINGS['PRED.fbr.1']], buttons: [nextButton()] });
+				}
+				await exhibitAction(ctx, stage, U.hearts, {
+					page: { kind: 'caption', content: caption('S0-07.cap.2') },
+					match: (e) => e.type === 'press' && e.id === 'UI_Heart_Stairs',
+					arm: pad,
+					what: 'stairs',
+				});
+				// Both rates to 100 per minute over about 8 beats (one clock
+				// for the hearts, the monitor and the heartbeat: F-188).
+				ctx.page({ type: 'watch', chars: 0, hints: false });
+				await U.hearts.stairs();
+				await stairsPages(ctx);
+			},
+			async skip(ctx) {
+				log.predict('P0h', null);
+				U.hearts.setState('patient', 'b');
+				await pressThrough(ctx, stage, 'full', { body: lines('S0-07.pan.2'), buttons: [nextButton()] });
+			},
+		},
+		{
+			// Update 01: the cutaway and the magnifier (the doorway of S0-06).
+			id: 'S0-09',
+			tier: 'MAIN',
+			target: 25,
+			u01: 'only',
+			completes: 'select(UI_Next) && magnifier_open(Model_Cutaway_Station_1) && select(UI_Next)',
+			async run(ctx) {
+				U.cutaway.setState('today');
+				if (!demo) await pressThrough(ctx, stage, 'caption', caption('S0-09.cap.1', { withNext: true }));
+				await exhibitAction(ctx, stage, U.magnifier, {
+					page: { kind: 'caption', content: caption('S0-09.cap.2') },
+					match: (e) => e.type === 'magnifier' && e.station === 'upstream',
+					arm: (on) => U.magnifier.arm('upstream', on),
+					what: 'magnifier:upstream',
+					hint: { line: STRINGS['S0-09.h1.1'] },
+				});
+				try {
+					await pressThrough(ctx, stage, 'full', { body: lines('S0-09.fbr.2'), buttons: [nextButton()] });
+				} finally {
+					// The lens is closed when S0-09 completes (finding S-11).
+					U.magnifier.close();
+				}
+			},
+			async skip(ctx) {
+				U.cutaway.setState('today');
+				U.magnifier.open('upstream');
+				try {
+					await pressThrough(ctx, stage, 'full', { body: lines('S0-09.fbr.2'), buttons: [nextButton()] });
+				} finally {
+					U.magnifier.close();
+				}
 			},
 		},
 		{
@@ -339,8 +449,10 @@ export function createScene0(env) {
 							buttons: [nextButton()],
 						});
 						showPage(ctx, stage, 'caption', caption('S0-06.cap.4'), { hint: dialHint });
-					} else if (mark < 4) {
-						showPage(ctx, stage, 'caption', caption(`S0-06.cap.${mark + 1}`), { hint: dialHint });
+					} else if (mark < 3) {
+						// Marks 10x and 100x: a new page of the same caption
+						// (the hint ladder restarts); the value is on the strip.
+						showPage(ctx, stage, 'caption', caption('S0-06.cap.1'), { hint: dialHint });
 					}
 				}
 				dial.group.visible = false;
@@ -375,6 +487,14 @@ export function createScene0(env) {
 		},
 	];
 
+	/** S0-07 after the stairs: the feedback (demo: lines 2-3 only, SCENES
+	 *  B.4) and the takeaway. */
+	async function stairsPages(ctx) {
+		const fb = fill('S0-07.fbr.2', { P0h: p0h || STRINGS['PRED.fbr.2'] });
+		await pressThrough(ctx, stage, 'full', { body: demo ? fb.slice(1) : fb, buttons: [nextButton()] });
+		await pressThrough(ctx, stage, 'full', { body: lines('S0-07.pan.2'), buttons: [nextButton()] });
+	}
+
 	return {
 		id: 0,
 		budget: 240,
@@ -389,6 +509,7 @@ export function createScene0(env) {
 			setHeart('OFF');
 			p0 = null;
 			p0Kind = null;
+			p0h = null;
 		},
 		async exit() {
 			stage.show(null);
@@ -403,6 +524,7 @@ export function createScene0(env) {
 		boot() {
 			resetWorld();
 		},
+		todo: () => ({ u01: U.todo() }),
 		NEXT,
 	};
 }

@@ -44,7 +44,9 @@ only, never copied, traced, embedded or committed.
       - sound-designer: src/audio/* (SOUND_LIST part I cues)
       - quest-render-engineer: DONE 1373dbe (D-027 font subset 56c50ca); was: src/render/*, webpack.config.cjs, package.json, PERF_BUDGET (D.6 into the block + budget.js
         mirror, JS size levers P-1, C4 exhibit fog)
-      - lesson-designer: src/lesson/*, src/ui/*, src/scenes/* (strings.js from SCRIPT; Dorj -> Bat on the live scenes;
+      - lesson-designer part 1: DONE (this commit; audits 17/17 + 23/23; skeleton behind ?preview=1&u01=1; open:
+        strings tool fails on 4 retired names in SCRIPT 18, tool lacks ROOM/STEP groups, 4 fbr overflow, MENU.menu.4 in
+        the student build names a room that does not exist yet); was: src/lesson/*, src/ui/*, src/scenes/* (strings.js from SCRIPT; Dorj -> Bat on the live scenes;
         S0-04.pan.1 three lines; text-fits; retired steps off the routes) - B2 integration later
       - biomedical-content-expert: DONE c5cd6f6 (round 4: S5-03.h1.1, worksheet terms, N-13, Mongolian check of
         TEACHER_GUIDE / WORKSHEET)

@@ -12,6 +12,7 @@
 import * as THREE from 'three';
 
 import { STRINGS, fill, groupDigits } from '../lesson/strings.js';
+import { U01_SCENE_BUDGETS, planSteps, u01FromLocation } from '../lesson/plan-u01.js';
 import { isDemo, pauseLengthFromLocation, pauseWaitSeconds, previewFromLocation, routeFromLocation } from '../lesson/route.js';
 import { createEngine } from '../lesson/engine.js';
 import { createLog } from '../lesson/log.js';
@@ -96,7 +97,26 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 	let engineRef = null;
 	// The calm pauses' length is a link preset (SCENES F.2 `pause=`; QA m-7).
 	const pauseSeconds = pauseWaitSeconds(pauseLengthFromLocation());
-	const env = { stage, world0, world1, p0Outlines, log, scene, camera, cockpit, interactions, route, pauseSeconds, divert: (id) => engineRef && engineRef.divert(id) };
+	// The Update 01 plan (T-007; `preview=1&u01=1` only, src/lesson/plan-u01.js).
+	// `u01` holds the owners' exhibit parts once Wave B2 wires them; until
+	// then the new steps run on the stubs of src/scenes/u01-exhibits.js.
+	const u01Plan = !!previewChunk && u01FromLocation();
+	const env = {
+		stage,
+		world0,
+		world1,
+		p0Outlines,
+		log,
+		scene,
+		camera,
+		cockpit,
+		interactions,
+		route,
+		pauseSeconds,
+		divert: (id) => engineRef && engineRef.divert(id),
+		u01Plan,
+		u01: undefined,
+	};
 	const scene0 = createScene0(env);
 	const scene1 = createScene1(env);
 	scene0.boot();
@@ -121,6 +141,13 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		const scene5 = s5mod.createScene5({ ...env, world4, labels: { N: world1.labels.Nlabel, F: groupDigits(world1.K) } });
 		scenes.push(calmPause1, scene2, scene3, calmPause2, scene4, scene5);
 		Object.assign(extra, { world2, world3, world4, devices2, devices3, devices4, scene2, scene3, scene4, scene5, calmPause1, calmPause2 });
+	}
+
+	// The step lists: the T-006 ones (steps of the Update 01 plan removed),
+	// or the plan's order, tiers and routes (SCENES U.8, U.6, U.7).
+	for (const s of scenes) {
+		s.steps = planSteps(s, u01Plan);
+		if (u01Plan && U01_SCENE_BUDGETS[s.id] !== undefined) s.budget = U01_SCENE_BUDGETS[s.id];
 	}
 
 	let ended = false;
@@ -170,6 +197,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		scenes: { 0: scene0, 1: scene1, 2: extra.scene2, 3: extra.scene3, 4: extra.scene4, 5: extra.scene5 },
 		preview: previewChunk ? extra : null,
 		route,
+		u01Plan,
 		get started() {
 			return started;
 		},
@@ -201,7 +229,15 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 				buildMs,
 				pictureMs,
 				state: engine.state(),
-				todo: extra.scene2 ? { scene2: extra.scene2.todo(), scene3: extra.scene3.todo(), scene4: extra.scene4.todo() } : undefined,
+				todo: extra.scene2
+					? {
+							scene2: extra.scene2.todo(),
+							scene3: extra.scene3.todo(),
+							scene4: extra.scene4.todo(),
+							u01: u01Plan ? { 0: scene0.todo().u01, 3: extra.scene3.u01Todo(), 5: extra.scene5.todo().u01 } : undefined,
+						}
+					: undefined,
+				plan: u01Plan ? 'u01' : 't006',
 				world: extra.world2 ? { 2: extra.world2.state, 3: extra.world3.state, 4: extra.world4.state } : undefined,
 				records: engine.records,
 				log: log.data,

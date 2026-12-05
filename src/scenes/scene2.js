@@ -15,18 +15,28 @@
  *   S2-04  ("go in" after the cell has stuck and the first page), aim +
  *          trigger on each of the 4 droplets, "next" twice, "leave the
  *          wall", "next" on page 2
- *   S2-05  two age-dial steps (demo: one, from mark 3), "next" on the
- *          mark-4 caption, the map figure page and the P2 page
- *   S2-06  the last age-dial step, "next" on 3 pages (map, the core, the
- *          inset; SCENES says page == 2: see story-pages.js layout notes)
- *   S2-07  switch >= 1 card, "run to today", "next" on the paths figure
- *          and on the heredity page
+ *   S2-05  two age-dial steps (35, 45; the demo too, from mark 25: its
+ *          caption S2-11.cap.4 "press twice", since S2-05.cap.1 / .cap.5
+ *          are retired), "next" on the mark-45 caption, the map figure
+ *          page and the P2 page
+ *   S2-06  the age-dial steps from 45 to today (one run to 52 with the
+ *          T-006 marks; 55 and 65 with the Update 01 schedule of F-153:
+ *          the run to 55 under the "press again" line S2-05.h1.1, the run
+ *          to 65 under S2-06.cap.1), "next" on 3 pages (map, the
+ *          core, the inset; SCENES says page == 2: see story-pages.js)
+ *   S2-11  (Update 01 plan only, `u01=1`; replaces S2-05 + S2-06) four
+ *          age-dial steps to today with the pages of SCENES U.5, then the
+ *          magnifier on the cap: `dial == 65 && magnifier_open(cap) &&
+ *          page == last`. Until the cutaway and the lens exist (Wave B2)
+ *          it plays on the window block and the cap inset page
+ *   (S2-07 is retired as a Scene 2 step, SCENES U.7: its cards and run
+ *   are S5-03 of the Update 01 plan, src/scenes/scene5.js.)
  *   S2-08  choose the gap word, "save to log"
  *   S2-09  (EXTRA) choose (P2x), press the tracer, "next"
  *   S2-90  (short route only) "next", "continue"
  * Routes: main all; short S2-90 only (no Scene 2 step is SHORT); demo /
  * demo5 S2-02, S2-04 (from `S2-04.cap.0`, 3 droplets, no term pages),
- * S2-05 (from mark 3, `S2-05.cap.5`). Calm pause 1: main only.
+ * S2-05 (from mark 25). Calm pause 1: main only.
  *
  * Text: SCRIPT sections 8-9 through src/lesson/strings.js and the page
  * builders of src/ui/story-pages.js only.
@@ -35,7 +45,6 @@ import { AGE_MARKS, AGE_RUN_SECONDS } from '../core/time-dials.js';
 import {
 	BUTTONS,
 	P2_CARDS,
-	RISK_CARDS,
 	S2_RECAP,
 	ageCaption,
 	branchFigure,
@@ -45,27 +54,38 @@ import {
 	mapFigure,
 	mechanismFigure,
 	p2Page,
-	pathsFigure,
 	pause1Page,
 	questionPage,
 	recapPage,
 	recorded,
-	riskPage,
 } from '../ui/story-pages.js';
-import { OTHER_PATH_STATE, PLAQUE_STATES_S1 } from '../ui/story-pictures.js';
 import { STRINGS, fill, lines } from '../lesson/strings.js';
 import { ageClock, slowNote, stripContent } from './strip-values.js';
 import { charsOf, hinter, runOnClock, withStubs } from './pages.js';
-import { playCue, setBed, startLapse } from '../audio/engine.js';
+import { exhibitAction, u01Exhibits } from './u01-exhibits.js';
+import { playCue, setBed } from '../audio/engine.js';
+import { PLAQUE_STATES_S1 } from '../ui/story-pictures.js';
 import { createCalmPause } from './calm-pause.js';
 import { createRunClock } from '../core/run-clock.js';
 import { isDemo } from '../lesson/route.js';
 
 const MAG = 20000;
 const PAUSE_S = 45;
-/** S2-07: the second map redraws in 5 steps of 1 s; S2-09: the tracer in 4. */
-const MAP_RUN_STEPS = 5;
+/** S2-09: the tracer redraws in 4 steps of 1 s. */
 const TRACER_STEPS = 4;
+/**
+ * Dial marks by age, from their one source (src/sim/params.js AGE_MARKS
+ * through core time-dials; QA m-9: never typed as indices). The T-006
+ * schedule is 15, 25, 35, 45, 52; Update 01 (D-023, F-153 as amended) is
+ * 15, 25, 35, 45, 55, 65. TODAY is the last mark of either.
+ */
+const markOf = (age, fallback) => {
+	const i = AGE_MARKS.indexOf(age);
+	return i >= 0 ? i : fallback;
+};
+const M35 = markOf(35, 2);
+const M45 = markOf(45, 3);
+const TODAY = AGE_MARKS.length - 1;
 /** Droplets of the white-cell task: 4 (demo: 3; SCENES B.4). */
 const DROPLETS = 4;
 const DROPLETS_DEMO = 3;
@@ -174,8 +194,11 @@ export function createScene2(env) {
 	const lapse = ageClock(env.ageRuns || AGE_RUN_SECONDS.map((seconds, i) => ({ years: AGE_MARKS[i + 1] - AGE_MARKS[i], seconds })));
 	const K = env.K || 5000;
 
-	/** The map state at a dial mark: the sim's, or S1 F.2 as designed. */
-	const stateAt = (i) => W.plaqueState(i) || PLAQUE_STATES_S1[i];
+	/** The map state at a dial mark: the sim's, or S1 F.2 as designed (the
+	 *  design table has the T-006 marks; its last row stands for today). */
+	const stateAt = (i) => W.plaqueState(i) || PLAQUE_STATES_S1[i === TODAY ? PLAQUE_STATES_S1.length - 1 : Math.min(i, PLAQUE_STATES_S1.length - 1)];
+	/** Update 01 parts (cutaway, magnifier, room; Wave B2 wires them). */
+	const U = u01Exhibits(env.u01);
 
 	// Label strip (rule 9): values from the build. Every exaggeration in
 	// view has its note; the notes of a state take turns, one per page
@@ -280,20 +303,8 @@ export function createScene2(env) {
 
 	let p2 = null;
 
-	// S2-07's map redraw and S2-09's tracer: authored sequences of one step
-	// per second on run clocks (QA m-8, UI_RULES J.11 ruling 1).
-	let mapRunOther = OTHER_PATH_STATE;
-	let mapRunStep = -1;
-	const mapRun = createRunClock({
-		seconds: MAP_RUN_STEPS,
-		name: 'S2-07-map',
-		onFrame: (t) => {
-			const n = Math.min(MAP_RUN_STEPS, Math.floor(t) + 1);
-			if (n === mapRunStep) return;
-			mapRunStep = n;
-			stage.show('figure', pathsFigure(figPanel(), stateAt(4), n / MAP_RUN_STEPS, mapRunOther).content);
-		},
-	});
+	// S2-09's tracer: an authored sequence of one step per second on a run
+	// clock (QA m-8, UI_RULES J.11 ruling 1).
 	let tracerStep = -1;
 	const tracerRun = createRunClock({
 		seconds: TRACER_STEPS,
@@ -485,84 +496,101 @@ export function createScene2(env) {
 				// stays through S2-06 (standard layout).
 				await lift('window', true);
 				strip(restNotes());
-				if (demo) {
-					dial.set(2);
-					W.setMark(2);
-					mapSlot.setState(stateAt(2));
-					await ageStep(ctx, 3, cap('S2-05.cap.5'), STRINGS['S2-03.h1.1']);
-				} else {
-					await ageStep(ctx, 2, cap('S2-05.cap.1'), STRINGS['S2-05.h1.1']);
-					await ageStep(ctx, 3, cap('S2-05.cap.2'), STRINGS['S2-05.h1.1']);
-				}
+				// Two presses on every route (the demo arrives at mark 25 from
+				// S2-04): S2-11.cap.4 "press twice" stands for the retired
+				// S2-05.cap.1 (same words) and S2-05.cap.5.
+				await ageStep(ctx, M35, cap('S2-11.cap.4'), STRINGS['S2-05.h1.1']);
+				await ageStep(ctx, M45, cap('S2-05.cap.2'), STRINGS['S2-05.h1.1']);
 				strip(restNotes());
 				await through(ctx, cap('S2-05.cap.3'));
 				if (route === 'main' && ctx.ahead() >= 30) await through(ctx, cap('S2-05.cap.4', { next: true }));
-				await through(ctx, mapFigure(figPanel(), stateAt(3)));
+				await through(ctx, mapFigure(figPanel(), stateAt(M45)));
 				await through(ctx, full('S2-05.pan.1', [BUTTONS.NEXT], { values: { P2: p2 || STRINGS['PRED.fbr.2'] } }));
 			},
 			async skip(ctx) {
 				await lift('window', true);
-				await dial.skipTo(3);
-				W.setMark(3);
-				mapSlot.setState(stateAt(3));
+				await dial.skipTo(M45);
+				W.setMark(M45);
+				mapSlot.setState(stateAt(M45));
 				strip(restNotes());
-				await through(ctx, mapFigure(figPanel(), stateAt(3)));
+				await through(ctx, mapFigure(figPanel(), stateAt(M45)));
 				await through(ctx, full('S2-05.pan.1', [BUTTONS.NEXT], { values: { P2: p2 || STRINGS['PRED.fbr.2'] } }));
 			},
+			u01: 'never',
 		},
 		{
 			id: 'S2-06',
 			tier: 'MAIN',
 			target: 25,
 			async run(ctx) {
-				await ageStep(ctx, 4, cap('S2-06.cap.1'), STRINGS['S2-05.h1.1']);
+				await toToday(ctx);
 				await showNarrowing(ctx);
 			},
 			async skip(ctx) {
-				await dial.skipTo(4);
-				W.setMark(4);
-				mapSlot.setState(stateAt(4));
+				await dial.skipTo(TODAY);
+				W.setMark(TODAY);
+				mapSlot.setState(stateAt(TODAY));
 				await showNarrowing(ctx);
 			},
+			u01: 'never',
 		},
 		{
-			id: 'S2-07',
+			// Update 01 (SCENES U.5): back at the model, the decades pass.
+			// Interim form until Wave B2: the window block of S2-05 / S2-06
+			// stands in for the cutaway (SCENES U.7: it stays until S2-11 is
+			// built) and the cap inset page for the lens.
+			id: 'S2-11',
 			tier: 'MAIN',
-			target: 65,
+			target: 70,
+			u01: 'only',
+			completes: 'dial(Cockpit_AgeDial) == mark 65 && magnifier_open(Model_Cutaway_Station_Cap) && page == last',
 			async run(ctx) {
-				const switched = [];
-				show(ctx, riskPage(switched), { hint: { line: STRINGS['S2-07.h1.1'], button: 'risk-1' } });
-				for (;;) {
-					const e = await ctx.wait((x) => x.type === 'press' && (/^risk-/.test(x.id) || x.id === 'run-path'));
-					if (e.id === 'run-path') {
-						if (switched.length) break;
-						stage.show('cards', riskPage(switched, { hint: STRINGS['S2-07.h1.1'] }).content);
-						ctx.again();
-						continue;
-					}
-					const k = switched.indexOf(e.id);
-					if (k >= 0) switched.splice(k, 1);
-					else switched.push(e.id);
-					stage.show('cards', riskPage(switched).content);
-					ctx.again();
+				await U.room.backToModel('S2-11');
+				await lift('window', true);
+				strip(restNotes());
+				if (demo) {
+					// Demo form: arrives at 45 with the P2 page, two presses.
+					await dial.skipTo(M45);
+					W.setMark(M45);
+					mapSlot.setState(stateAt(M45));
+					await through(ctx, full('S2-05.pan.1', [BUTTONS.NEXT], { values: { P2: p2 || STRINGS['PRED.fbr.2'] } }));
+					await ageStep(ctx, M45 + 1, cap('S2-11.cap.4'), STRINGS['S2-05.h1.1']);
+					for (let i = M45 + 2; i <= TODAY; i++) await ageStep(ctx, i, cap('S2-06.cap.1'), STRINGS['S2-05.h1.1']);
+					await through(ctx, cap('S2-11.cap.2', { next: true }));
+				} else {
+					await ageStep(ctx, M35, cap('S2-11.cap.1'), STRINGS['S2-05.h1.1']);
+					await ageStep(ctx, M45, cap('S2-05.cap.2'), STRINGS['S2-05.h1.1']);
+					strip(restNotes());
+					await through(ctx, cap('S2-05.cap.3'));
+					await through(ctx, full('S2-05.pan.1', [BUTTONS.NEXT], { values: { P2: p2 || STRINGS['PRED.fbr.2'] } }));
+					// 55: the throat visibly narrowed; 65 = today.
+					await toToday(ctx);
+					strip(restNotes());
+					await through(ctx, cap('S2-11.cap.2', { next: true }));
+					// The magnifier on the cap (the lens holds S2-06.cap.2).
+					await exhibitAction(ctx, stage, U.magnifier, {
+						page: cap('S2-11.cap.3'),
+						match: (e) => e.type === 'magnifier' && e.station === 'cap',
+						arm: (on) => U.magnifier.arm('cap', on),
+						what: 'magnifier:cap',
+					});
+					await through(ctx, capInsetFigure(figPanel(), stateAt(TODAY).capUm || PLAQUE_STATES_S1[PLAQUE_STATES_S1.length - 1].capUm));
+					U.magnifier.close();
+					await through(ctx, mapFigure(figPanel(), stateAt(TODAY), lines('S2-06.pan.1')));
+					await through(ctx, full('S2-06.pan.2'));
 				}
-				log.set('s2Cards', switched.map((id) => RISK_CARDS.find((c) => c.id === id).row));
-				// The second map redraws inside the panel over 5 s, in steps
-				// of one second (never a per-frame upload, UI-39), on a run
-				// clock (QA m-8: a calm state plays it again from its start).
-				ctx.page({ type: 'watch', chars: 0, hints: false });
-				startLapse('map', 5, { object: stage.handles.figure.mesh });
-				mapRunOther = W.otherPath ? W.otherPath(switched) : OTHER_PATH_STATE;
-				mapRunStep = -1;
-				await runOnClock(ctx, stage, mapRun, MAP_RUN_STEPS);
-				await through(ctx, pathsFigure(figPanel(), stateAt(4), 1, W.otherPath ? W.otherPath(switched) : OTHER_PATH_STATE));
-				await through(ctx, full('S2-07.pan.2'));
-				if (route === 'main' && ctx.ahead() >= 30) await through(ctx, full('S2-07.pan.3'));
+				await lift('window', false);
+				strip(restNotes());
 			},
 			async skip(ctx) {
-				log.set('s2Cards', null);
-				await through(ctx, pathsFigure(figPanel(), stateAt(4), 1, OTHER_PATH_STATE));
-				await through(ctx, full('S2-07.pan.2'));
+				await dial.skipTo(TODAY);
+				W.setMark(TODAY);
+				mapSlot.setState(stateAt(TODAY));
+				U.magnifier.open('cap');
+				await through(ctx, full('S2-06.pan.2'));
+				U.magnifier.close();
+				await lift('window', false);
+				strip(restNotes());
 			},
 		},
 		{
@@ -611,27 +639,42 @@ export function createScene2(env) {
 			target: 15,
 			routes: ['short'],
 			async run(ctx) {
-				W.setMark(4);
-				await through(ctx, mapFigure(figPanel(), stateAt(4), lines('S2-90.pan.1')));
-				await through(ctx, mapFigure(figPanel(), stateAt(4), lines('S2-90.pan.2'), [BUTTONS.CONTINUE]), 'continue');
+				W.setMark(TODAY);
+				await through(ctx, mapFigure(figPanel(), stateAt(TODAY), lines('S2-90.pan.1')));
+				await through(ctx, mapFigure(figPanel(), stateAt(TODAY), lines('S2-90.pan.2'), [BUTTONS.CONTINUE]), 'continue');
 			},
 			async skip(ctx) {
-				W.setMark(4);
-				await through(ctx, mapFigure(figPanel(), stateAt(4), lines('S2-90.pan.2'), [BUTTONS.CONTINUE]), 'continue');
+				W.setMark(TODAY);
+				await through(ctx, mapFigure(figPanel(), stateAt(TODAY), lines('S2-90.pan.2'), [BUTTONS.CONTINUE]), 'continue');
 			},
 		},
 	];
+
+	/** A caption of one plain row that SCRIPT marks for no caption button
+	 *  (a hint row used as the caption of a further press: S2-05.h1.1). */
+	function capLine(id) {
+		return { kind: 'caption', content: { mark: 'none', lines: lines(id) } };
+	}
+
+	/** The dial from 45 to today. One run with the T-006 marks (to 52,
+	 *  under S2-06.cap.1, as before); with the Update 01 marks the run to
+	 *  55 goes under the "press again" line S2-05.h1.1 and the run to 65
+	 *  under S2-06.cap.1 (shown from 55 on, where the channel has narrowed:
+	 *  SCENES U.5 S2-11). */
+	async function toToday(ctx) {
+		for (let i = M45 + 1; i <= TODAY; i++) await ageStep(ctx, i, i === TODAY ? cap('S2-06.cap.1') : capLine('S2-05.h1.1'), STRINGS['S2-05.h1.1']);
+	}
 
 	/** S2-06 pages: the map (channel narrower), the core, the cap inset. */
 	async function showNarrowing(ctx) {
 		// The bed narrows with the channel (SOUND_LIST S2-06: lumen 1-0.3,
 		// the area share of the channel at the station).
-		const st4 = stateAt(4);
+		const st = stateAt(TODAY);
 		const r0 = PLAQUE_STATES_S1[0].rl;
-		setBed({ lumen: Math.max(0.3, Math.min(1, (st4.rl / r0) ** 2)) }, 1.5);
-		await through(ctx, mapFigure(figPanel(), stateAt(4), lines('S2-06.pan.1')));
+		setBed({ lumen: Math.max(0.3, Math.min(1, (st.rl / r0) ** 2)) }, 1.5);
+		await through(ctx, mapFigure(figPanel(), stateAt(TODAY), lines('S2-06.pan.1')));
 		await through(ctx, full('S2-06.pan.2'));
-		await through(ctx, capInsetFigure(figPanel(), stateAt(4).capUm || PLAQUE_STATES_S1[4].capUm));
+		await through(ctx, capInsetFigure(figPanel(), stateAt(TODAY).capUm || PLAQUE_STATES_S1[PLAQUE_STATES_S1.length - 1].capUm));
 		// The window block leaves under a world fade after the last page.
 		await lift('window', false);
 		strip(restNotes());
@@ -655,7 +698,6 @@ export function createScene2(env) {
 	}
 
 	function reset() {
-		mapRun.cancel();
 		tracerRun.cancel();
 		dial.set(0);
 		dial.show(false);
@@ -700,7 +742,7 @@ export function createScene2(env) {
 			reset();
 		},
 		/** Hooks still stubbed (Wave 3B; the dev driver lists them). */
-		todo: () => ({ world2: [...W.todo], devices2: [...D.todo], ageDial: [...dial.todo], mapSlot: [...mapSlot.todo], tracer: [...tracer.todo] }),
+		todo: () => ({ world2: [...W.todo], devices2: [...D.todo], ageDial: [...dial.todo], mapSlot: [...mapSlot.todo], tracer: [...tracer.todo], u01: U.todo() }),
 	};
 	const calmPause1 = {
 		id: 'C1',

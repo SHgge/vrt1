@@ -32,8 +32,18 @@
  * NEVER written to the log: every step whose presence would reveal it is
  * `private` (engine).
  *
- * Text: SCRIPT section 10 through src/lesson/strings.js and the page
- * builders of src/ui/story-pages.js only.
+ * Update 01 plan only (`u01=1`; SCENES U.5; not on short, demo or
+ * `s3=skip`; on the diagram route after S3-06):
+ *   S3-11  back in the room: press on the grandfather's heart, "next":
+ *          `select(Model_Heart_Patient) && select(UI_Next)`
+ *   S3-12  (MAIN, ruling L-1) two time-dial marks with their feedback,
+ *          "next" through the takeaway: `dial(Cockpit_TimeDial) == mark 2
+ *          && page == last`
+ *   Until the room, the hearts and the time dial exist (Wave B2) each
+ *   exhibit press is a "next" press (src/scenes/u01-exhibits.js stubs).
+ *
+ * Text: SCRIPT sections 10 and 32 through src/lesson/strings.js and the
+ * page builders of src/ui/story-pages.js only.
  */
 import {
 	BUTTONS,
@@ -55,6 +65,7 @@ import {
 } from '../ui/story-pages.js';
 import { STRINGS, fill, lines } from '../lesson/strings.js';
 import { charsOf, hinter, runOnClock, withStubs } from './pages.js';
+import { exhibitAction, roomCaption, stepBadge, u01Exhibits } from './u01-exhibits.js';
 import { isDemo, scene3PresetFromLocation } from '../lesson/route.js';
 import { playCue, setBed, setHeart } from '../audio/engine.js';
 import { replayNote, slowNote, stripContent } from './strip-values.js';
@@ -146,6 +157,8 @@ export function createScene3(env) {
 	const quietRun = createRunClock({ seconds: QUIET_S, name: 'S3-05-quiet' });
 	/** 'play' | 'diagram' | 'skip' (UI-93); preset first, then S3-01. */
 	let version = 'play';
+	/** Update 01 parts (room, hearts, cutaway, time dial; Wave B2). */
+	const U = u01Exhibits(env.u01);
 	let p3 = null;
 	let p3b = null;
 	let waited = false;
@@ -513,6 +526,85 @@ export function createScene3(env) {
 			},
 		},
 		{
+			// Update 01: back at the model, the hearts after the blockage.
+			id: 'S3-11',
+			tier: 'MAIN',
+			target: 25,
+			routes: ['main'],
+			private: true,
+			u01: 'only',
+			completes: 'select(Model_Heart_Patient) && select(UI_Next)',
+			offered: () => version !== 'skip',
+			async run(ctx) {
+				await U.room.backToModel('S3-11');
+				U.cutaway.setState('blocked');
+				U.hearts.setState('patient', 'c');
+				// ROOM.cap.1 with the HEARTS' own magnification (never 40x).
+				const room = roomCaption(U, 'S3-11');
+				if (room) await through(ctx, room);
+				await exhibitAction(ctx, stage, U.hearts, {
+					page: cap('S3-11.cap.1'),
+					match: (e) => e.type === 'press' && e.id === 'Model_Heart_Patient',
+					arm: (on) => U.hearts.armSelect(on),
+					what: 'select:patient',
+				});
+				await through(ctx, full('S3-11.fbr.1'));
+			},
+			async skip(ctx) {
+				U.hearts.setState('patient', 'c');
+				await through(ctx, full('S3-11.fbr.1'));
+			},
+		},
+		{
+			// Update 01: the teacher's step 4 - a fragment, and a crack that
+			// heals (MAIN since round 3, ruling L-1).
+			id: 'S3-12',
+			tier: 'MAIN',
+			target: 30,
+			routes: ['main'],
+			private: true,
+			u01: 'only',
+			completes: 'dial(Cockpit_TimeDial) == mark 2 && page == last',
+			offered: () => version !== 'skip',
+			async run(ctx) {
+				U.timeDial.set(0);
+				U.timeDial.show(true);
+				try {
+					const first = cap('S3-12.cap.1');
+					// STEP.ttl.4 as BIG line 1 (SCENES U.3), once generated.
+					const badge = stepBadge(4);
+					if (badge) first.content = { ...first.content, value: badge };
+					U.timeDial.setLimit(1);
+					await exhibitAction(ctx, stage, U.timeDial, {
+						page: first,
+						match: (e) => e.type === 'timedial' && e.index === 1,
+						what: 'timedial:1',
+					});
+					// Mark 1: a partial clot, a fragment carried away; the very
+					// small vessels drawn larger (NOTE.note.34: Wave B2 strip).
+					U.cutaway.setState('fragment');
+					U.hearts.setState('patient', 'c-spots');
+					await through(ctx, full('S3-12.fbr.1'));
+					U.timeDial.setLimit(2);
+					await exhibitAction(ctx, stage, U.timeDial, {
+						page: cap('S3-12.cap.2'),
+						match: (e) => e.type === 'timedial' && e.index === 2,
+						what: 'timedial:2',
+					});
+					// Mark 2: another, small crack heals; a step thicker.
+					U.cutaway.setState('healed');
+					await through(ctx, full('S3-12.fbr.2'));
+					await through(ctx, full('S3-12.pan.1'));
+				} finally {
+					U.timeDial.show(false);
+				}
+			},
+			async skip(ctx) {
+				U.cutaway.setState('healed');
+				await through(ctx, full('S3-12.pan.1'));
+			},
+		},
+		{
 			id: 'S3-07',
 			tier: 'MAIN',
 			target: 20,
@@ -672,5 +764,6 @@ export function createScene3(env) {
 		}),
 		/** For the S3-90 bridge's call line (the one string). */
 		emergency: emergencyValues(),
+		u01Todo: () => U.todo(),
 	};
 }

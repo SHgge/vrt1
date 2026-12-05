@@ -16,8 +16,8 @@
  */
 import { BUTTONS, cardPage, full, fullLines, heartLegend, heartWallFigure, questionPage, recapPage } from './story-pages.js';
 import { FOOT_DEG, figurePictureRect } from './layouts.js';
-import { META, STRINGS, fill, lines } from '../lesson/strings.js';
-import { bodyEntryPicture, logPicture, otherPlacesPicture, riskPicture, stentCutPicture, storyCardPicture, strutInsetPicture } from './story-pictures.js';
+import { META, STRINGS, fill, groupDigits, lines } from '../lesson/strings.js';
+import { bodyEntryPicture, logPicture, otherPlacesPicture, riskPicture, stentCutPicture, strutInsetPicture } from './story-pictures.js';
 import { emergencyValues } from '../lesson/emergency.js';
 import { figureFoot } from '../scenes/strip-values.js';
 
@@ -50,9 +50,12 @@ export function p4aPage(chosen = null, buttons) {
 }
 
 /** S4-04.cap.0 (route variant; value caption, `next`): the BIG line is the
- *  model's magnification, the same form as STRIP.fld.mag. */
-export function cap40() {
-	const l = lines('S4-04.cap.0');
+ *  model's magnification, the same form as STRIP.fld.mag. Since Update 01
+ *  the row is a template «Өсгөлт {MMAG}×» (SCRIPT 32.6): `mag` is the
+ *  magnification of the model in use (100 for the treatment model of the
+ *  T-006 build; the cutaway's 40 once Scene 4 is on it, D-024 (3)). */
+export function cap40(mag) {
+	const l = fill('S4-04.cap.0', { MMAG: groupDigits(mag) });
 	return { kind: 'caption', content: { mark: 'next', value: l[0], lines: l.slice(1), button: NEXT } };
 }
 
@@ -98,27 +101,8 @@ export const S4_RECAP = Object.freeze(['S4-08.ans.1', 'S4-08.ans.2', 'S4-08.ans.
 
 /* ---- Scene 5 ----------------------------------------------------------- */
 
-/** S5-01: the four story cards in a mixed order; `order` the ids tapped,
- *  `outlined` the two swapped ones after a wrong order. */
-export const STORY_CARDS = Object.freeze([
-	{ id: 'story-3', row: 'S5-01.card.3', n: 3 },
-	// «Ханан дахь / өөх»: two label lines, not three (QA n-2).
-	{ id: 'story-1', row: 'S5-01.card.1', n: 1, groups: [2, 1] },
-	{ id: 'story-4', row: 'S5-01.card.4', n: 4 },
-	{ id: 'story-2', row: 'S5-01.card.2', n: 2 },
-]);
-
-export function orderPage({ order = [], outlined = [], wrong = false } = {}) {
-	return cardPage(
-		[wrong ? 'S5-01.fbw.1' : 'S5-01.pan.1'],
-		STORY_CARDS.map((c) => ({
-			...c,
-			picture: storyCardPicture(c.n),
-			badge: order.includes(c.id) ? String(order.indexOf(c.id) + 1) : undefined,
-			state: outlined.includes(c.id) ? 'outlined' : undefined,
-		})),
-	);
-}
+// S5-01 (the four story cards) is retired by Update 01 (SCENES U.7, SCRIPT
+// 32.6: every S5-01 row retired); S5-05 "build the model" replaces it.
 
 export function casePage(number) {
 	return questionPage(lines('S5-02.pan.1'), ['S5-02.ans.1', 'S5-02.ans.2', 'S5-02.ans.3'], {
@@ -195,6 +179,12 @@ export function simplifiedPage(row, values = {}) {
 	};
 }
 
+/** S5-04's classroom task (Update 01, SCENES U.6: S5-04.pan.3 before the
+ *  finish panel on every route of the Update 01 plan). */
+export function classroomTaskPage() {
+	return full('S5-04.pan.3', [NEXT]);
+}
+
 /** The finish panel (system layout, no "continue"). */
 export function finishPage() {
 	return { kind: 'system', content: { title: STRINGS['S5-04.ttl.1'], body: lines('S5-04.pan.2'), buttons: [] } };
@@ -212,7 +202,8 @@ export const PREVIEW_PAGES_45 = Object.freeze([
 	['S4-02.cards', () => p4aPage()],
 	['S4-02.fbr.1', () => full('S4-02.fbr.1', [NEXT], { values: { P4a: STRINGS['S4-02.card.3'] } })],
 	['S4-03.pan.1', () => full('S4-03.pan.1')],
-	['S4-04.cap.0', () => cap40()],
+	['S4-04.cap.0', () => cap40(100)],
+	['S4-04.cap.0.40', () => cap40(40)],
 	['S4-04.pan.1', () => full('S4-04.pan.1')],
 	['S4-05.pan.1', () => full('S4-05.pan.1')],
 	['S4-06.wall.1', () => wallPage(1, 0.45)],
@@ -226,8 +217,6 @@ export const PREVIEW_PAGES_45 = Object.freeze([
 	['S4-08', () => recapPage('S4-08.pan.1', S4_RECAP)],
 	['S4-08.log', () => full('S4-08.log.1', [SAVE])],
 	['S4-09', (e) => strutPage(e.panel)],
-	['S5-01', () => orderPage({ order: ['story-1', 'story-2'] })],
-	['S5-01.wrong', () => orderPage({ wrong: true, outlined: ['story-3', 'story-2'] })],
 	['S5-02', () => casePage('112')],
 	['S5-02.fbr.1', () => lifeMessagePage('112')],
 	['LIFE.1', () => lifePage(1)],
@@ -238,5 +227,8 @@ export const PREVIEW_PAGES_45 = Object.freeze([
 	['S5-04.log', () => logPage(SUMMARY)],
 	['S5-04.simp.12', () => simplifiedPage('LOG.simp.12')],
 	['S5-04.simp.1', () => simplifiedPage('LOG.simp.1', { N: 520 })],
+	['S5-04.simp.10', () => simplifiedPage('LOG.simp.10')],
+	['S5-04.simp.13', () => simplifiedPage('LOG.simp.13')],
+	['S5-04.pan.3', () => classroomTaskPage()],
 	['S5-04.finish', () => finishPage()],
 ]);

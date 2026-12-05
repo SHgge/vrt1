@@ -25,6 +25,10 @@
  *   S4-07  choose P4b; "look"; "next" on 4 pages (cut, P4b, map, care)
  *   S4-08  the gap word; "save to log"
  *   S4-09  (EXTRA) "look closer", "back"
+ * Update 01 plan only (`u01=1`; SCENES U.5): S4-10 (EXTRA, after S4-06) the
+ *   ventricles cut across: two presses on the pad's cross-cut target,
+ *   `select(UI_Heart_CrossCut) && select(UI_Heart_CrossCut)` (stubbed as
+ *   "next" presses until the hearts exist, src/scenes/u01-exhibits.js).
  * Routes: main all (S4-02 DEEPEN); short S4-04 (with S4-04.cap.0), S4-05,
  * S4-06; demo S4-04, S4-06 (page 1); demo5 none.
  */
@@ -51,6 +55,7 @@ import {
 } from '../ui/story-pages-45.js';
 import { STRINGS, lines } from '../lesson/strings.js';
 import { charsOf, hinter, withStubs } from './pages.js';
+import { exhibitAction, u01Exhibits } from './u01-exhibits.js';
 import { flowReturn, playCue } from '../audio/engine.js';
 import { createCalmPause } from './calm-pause.js';
 import { isDemo } from '../lesson/route.js';
@@ -109,6 +114,8 @@ export function createScene4(env) {
 	const monitor = withStubs(dev.monitor, 'monitor', { setFlowNoReading: undefined, setFlowStory: () => Promise.resolve(), zero: undefined });
 	const demo = isDemo(route);
 	const figPanel = () => stage.handles.figure.panel;
+	/** Update 01 parts (the hearts and the pad; Wave B2). */
+	const U = u01Exhibits(env.u01);
 
 	// Label strip (rule 9): the model's 100x, "steps shortened", thinning
 	// "not applicable"; the notes take turns per page (UI-52, P-6): the
@@ -300,7 +307,7 @@ export function createScene4(env) {
 				if (route !== 'main') {
 					wireInPlace();
 					await focus('model');
-					await through(ctx, cap40());
+					await through(ctx, cap40(MODEL_MAG));
 				} else await focus('model');
 				await through(ctx, full('S4-04.pan.1'));
 				W.setModel('balloon');
@@ -383,6 +390,25 @@ export function createScene4(env) {
 				W.fillContrast();
 				await monitor.setFlowStory(0.8, 0, { from: 0.8 });
 				await flowPages(ctx);
+			},
+		},
+		{
+			// Update 01 (EXTRA): the grandfather's model heart in state (d)
+			// cut across, and back (0.3 s cross-fade each way, src/bio).
+			id: 'S4-10',
+			tier: 'EXTRA',
+			target: 25,
+			u01: 'only',
+			completes: 'select(UI_Heart_CrossCut) && select(UI_Heart_CrossCut)',
+			async run(ctx) {
+				U.hearts.setState('patient', 'd');
+				for (const what of ['crosscut:on', 'crosscut:off'])
+					await exhibitAction(ctx, stage, U.hearts, {
+						page: full('S4-10.pan.1', []),
+						match: (e) => e.type === 'press' && e.id === 'UI_Heart_CrossCut',
+						arm: (on) => U.hearts.armPad(on),
+						what,
+					});
 			},
 		},
 		{
@@ -506,7 +532,7 @@ export function createScene4(env) {
 			monitor.zero();
 			await focus('screen');
 		},
-		todo: () => ({ world4: [...W.todo], catheter: [...cath.todo], screen: [...screen.todo], gauge: [...gauge.todo], monitor: [...monitor.todo] }),
+		todo: () => ({ world4: [...W.todo], catheter: [...cath.todo], screen: [...screen.todo], gauge: [...gauge.todo], monitor: [...monitor.todo], u01: U.todo() }),
 	};
 	const calmPause2 = {
 		id: 'C2',

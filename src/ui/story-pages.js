@@ -217,9 +217,11 @@ export function pause1Page(withContinue) {
 	};
 }
 
-/** C2-01 page 1 or 2: + CALM.pan.3 (every calm panel after the blockage). */
+/** C2-01 page 1 or 2: + CALM.pan.3 (every calm panel after the blockage).
+ *  Page 2 is C2-01.pan.3 since Update 01 (SCRIPT 32.6: .pan.2 retired, no
+ *  change of magnification any more). */
 export function pause2Page(n, withContinue) {
-	const row = n === 1 ? 'C2-01.pan.1' : 'C2-01.pan.2';
+	const row = n === 1 ? 'C2-01.pan.1' : 'C2-01.pan.3';
 	return {
 		kind: 'system',
 		content: {
@@ -261,28 +263,39 @@ export function ageCaption(lapse) {
 }
 
 export const RISK_CARDS = Object.freeze([
-	{ id: 'risk-1', row: 'S2-07.card.1', kind: 'tobacco', oneLine: true },
-	{ id: 'risk-2', row: 'S2-07.card.2', kind: 'salt' },
-	{ id: 'risk-3', row: 'S2-07.card.3', kind: 'exercise' },
+	{ id: 'risk-1', row: 'S2-07.card.1', kind: 'tobacco', oneLine: true, line: 'S5-03.fbr.2' },
+	{ id: 'risk-2', row: 'S2-07.card.2', kind: 'salt', line: 'S5-03.fbr.3' },
+	{ id: 'risk-3', row: 'S2-07.card.3', kind: 'exercise', line: 'S5-03.fbr.4' },
 	{ id: 'risk-4', row: 'S2-07.card.4', kind: 'heredity', locked: true },
 ]);
 
-/** S2-07 page 1: four cards, the heredity card locked; `switched` ids. */
+/** S5-03 page 1 ("Bat's advice", Update 01; SCENES U.6): the four cards
+ *  of S2-07, the heredity card locked; `switched` ids. The line is
+ *  S5-03.pan.2 and the button S5-03.btn.1 "run to age 65" (S2-07.pan.1 and
+ *  .btn.1 are retired: Bat is 15 today, SCRIPT 32.5). The title
+ *  S5-03.ttl.1 has no place in the card layout (C.2a: 2 lines above the
+ *  cards, 3 text lines with a button row); it stands on page 2. */
 export function riskPage(switched = [], { hint = null } = {}) {
+	// SCRIPT 33: the line of the LAST switched card replaces S5-03.pan.2
+	// (S5-03.fbr.2 / .3 / .4); S5-03.pan.2 returns when none is switched.
+	const last = switched.length ? RISK_CARDS.find((c) => c.id === switched[switched.length - 1]) : null;
 	const p = cardPage(
-		['S2-07.pan.1'],
+		[last && last.line ? last.line : 'S5-03.pan.2'],
 		RISK_CARDS.map((c) => ({
 			...c,
 			picture: riskPicture(c.kind),
 			state: c.locked ? 'locked' : switched.includes(c.id) ? 'switched' : undefined,
 		})),
-		[{ id: 'run-path', label: STRINGS['S2-07.btn.1'] }],
+		[{ id: 'run-path', label: STRINGS['S5-03.btn.1'] }],
 	);
 	if (hint) p.content.hint = hint;
 	return p;
 }
 
-/** S2-07 page 2: "his path" / "another path"; `t` the redraw (0..1). */
+/** S5-03 run page (the panel-diagram fallback of SCENES U.6): "the path
+ *  without the change" (S5-03.call.1) / "another path" (S2-07.call.2);
+ *  `t` the redraw (0..1). `his` is a TYPICAL deposit for 65, never the
+ *  grandfather's tight narrowing (F-077; the caller passes it). */
 export function pathsFigure(panel, his, t = 1, other = OTHER_PATH_STATE) {
 	const rect = figurePictureRect(panel, { lines: 2, hasButtons: true, widthDeg: 40 });
 	const body = panel.font('BODY');
@@ -291,7 +304,7 @@ export function pathsFigure(panel, his, t = 1, other = OTHER_PATH_STATE) {
 		kind: 'figure',
 		content: {
 			picture: {
-				...twoPathsPicture({ his, other, t, pxPerMm, labels: [STRINGS['S2-07.call.1'], STRINGS['S2-07.call.2']] }),
+				...twoPathsPicture({ his, other, t, pxPerMm, labels: [STRINGS['S5-03.call.1'], STRINGS['S2-07.call.2']] }),
 				widthDeg: 40,
 			},
 			lines: lines('S2-07.fig.1'),
@@ -312,12 +325,14 @@ export function branchFigure(step = 0) {
 
 /* ---- Scene 3 ----------------------------------------------------------- */
 
-/** S3-01: the announcement, both buttons (same sound, same pulse). */
+/** S3-01: the announcement, both buttons (same sound, same pulse). The
+ *  title is STEP.ttl.3 (ruling L-5; S3-01.ttl.1 retired): drawn once the
+ *  STEP rows are generated into strings.js, no title until then. */
 export function announcePage() {
 	return {
 		kind: 'full',
 		content: {
-			title: [STRINGS['S3-01.ttl.1']],
+			title: STRINGS['STEP.ttl.3'] ? [STRINGS['STEP.ttl.3']] : undefined,
 			body: lines('S3-01.pan.1'),
 			term: termOf('S3-01.pan.1'),
 			buttons: [
@@ -447,8 +462,7 @@ export const PREVIEW_PAGES = Object.freeze([
 	['S2-04.fbr.1', () => cap('S2-04.fbr.1')],
 	['S2-04.fbr.2', () => full('S2-04.fbr.2', [{ id: 'leave', label: STRINGS['S2-04.btn.2'] }])],
 	['S2-04.pan.2', () => full('S2-04.pan.2')],
-	['S2-05.cap.1', () => cap('S2-05.cap.1')],
-	['S2-05.cap.5', () => cap('S2-05.cap.5')],
+	['S2-11.cap.4', () => cap('S2-11.cap.4')],
 	['S2-05.cap.2', () => cap('S2-05.cap.2')],
 	['S2-05.cap.3', () => cap('S2-05.cap.3')],
 	['S2-05.cap.4', () => cap('S2-05.cap.4', { next: true })],
@@ -458,10 +472,15 @@ export const PREVIEW_PAGES = Object.freeze([
 	['S2-06.map', (e) => mapFigure(e.panel, PLAQUE_STATES_S1[4], lines('S2-06.pan.1'))],
 	['S2-06.pan.2', () => full('S2-06.pan.2')],
 	['S2-06.inset', (e) => capInsetFigure(e.panel, e.capUm)],
-	['S2-07.cards', () => riskPage(['risk-2'])],
-	['S2-07.paths.40', (e) => pathsFigure(e.panel, PLAQUE_STATES_S1[4], 0.4)],
-	['S2-07.paths', (e) => pathsFigure(e.panel, PLAQUE_STATES_S1[4], 1)],
-	['S2-07.pan.2', () => full('S2-07.pan.2')],
+	['S2-11.cap.1', () => cap('S2-11.cap.1')],
+	['S2-11.cap.2', () => cap('S2-11.cap.2')],
+	['S2-11.cap.3', () => cap('S2-11.cap.3')],
+	['S2-11.fbr.1', () => cap('S2-11.fbr.1')],
+	['S5-03.cards', () => riskPage([])],
+	['S5-03.cards.1', () => riskPage(['risk-1'])],
+	['S5-03.cards.3', () => riskPage(['risk-2', 'risk-3'])],
+	['S5-03.paths.40', (e) => pathsFigure(e.panel, PLAQUE_STATES_S1[PLAQUE_STATES_S1.length - 1], 0.4)],
+	['S5-03.paths', (e) => pathsFigure(e.panel, PLAQUE_STATES_S1[PLAQUE_STATES_S1.length - 1], 1)],
 	['S2-07.pan.3', () => full('S2-07.pan.3')],
 	['S2-08', () => recapPage('S2-08.pan.1', S2_RECAP)],
 	['S2-08.log', () => full('S2-08.log.1', [SAVE])],
@@ -512,4 +531,42 @@ export const PREVIEW_PAGES = Object.freeze([
 	['S3-91.4', () => diagramPage(4)],
 	['C2-01.1', () => pause2Page(1, true)],
 	['C2-01.2', () => pause2Page(2, true)],
+	// Update 01 (T-007): the rows of the new and changed steps, in the forms
+	// the scripts show them (caption marks as built; SCRIPT section 32).
+	['S0-04.pan.1', () => full('S0-04.pan.1')],
+	['S0-07.cap.1', () => cap('S0-07.cap.1')],
+	['S0-07.fbr.1', () => cap('S0-07.fbr.1', { next: true })],
+	['S0-07.pan.1', () => questionPage(lines('S0-07.pan.1'), ['S0-07.ans.1', 'S0-07.ans.2', 'S0-07.ans.3'], { kind: 'sentence', prefix: 'p0h' })],
+	['S0-07.cap.2', () => cap('S0-07.cap.2')],
+	['S0-07.fbr.2', () => full('S0-07.fbr.2', [NEXT], { values: { P0h: STRINGS['S0-07.ans.3'] } })],
+	['S0-07.pan.2', () => full('S0-07.pan.2')],
+	['S0-07.cap.3', () => cap('S0-07.cap.3')],
+	['S0-09.cap.1', () => cap('S0-09.cap.1', { next: true })],
+	['S0-09.cap.2', () => cap('S0-09.cap.2')],
+	['S0-09.fbr.1', () => cap('S0-09.fbr.1')],
+	['S0-09.fbr.2', () => full('S0-09.fbr.2')],
+	['S0-06.cap.6', () => cap('S0-06.cap.6', { values: { MMAG: '40', LW: '12' } })],
+	['S2-11.cap.2.next', () => cap('S2-11.cap.2', { next: true })],
+	['S3-11.cap.1', () => cap('S3-11.cap.1')],
+	['S3-11.fbr.1', () => full('S3-11.fbr.1')],
+	['S3-12.cap.1', () => cap('S3-12.cap.1')],
+	['S3-12.fbr.1', () => full('S3-12.fbr.1')],
+	['S3-12.cap.2', () => cap('S3-12.cap.2')],
+	['S3-12.fbr.2', () => full('S3-12.fbr.2')],
+	['S3-12.pan.1', () => full('S3-12.pan.1')],
+	['S4-06.cap.2', () => cap('S4-06.cap.2')],
+	['S4-06.cap.3', () => cap('S4-06.cap.3')],
+	['S4-06.fbr.2', () => cap('S4-06.fbr.2', { next: true })],
+	['S4-10.pan.1', () => full('S4-10.pan.1')],
+	['S5-05.pan.1', () => full('S5-05.pan.1')],
+	['S5-05.cap.1', () => cap('S5-05.cap.1')],
+	['S5-05.fbr.1', () => cap('S5-05.fbr.1', { next: true })],
+	['S5-05.fbr.2', () => cap('S5-05.fbr.2', { next: true })],
+	['S5-05.fbr.3', () => cap('S5-05.fbr.3', { next: true })],
+	['S5-05.fbr.4', () => cap('S5-05.fbr.4', { next: true })],
+	['S5-05.fbr.5', () => cap('S5-05.fbr.5', { next: true })],
+	['S5-05.fbw.1', () => ({ kind: 'caption', content: { mark: 'none', lines: [...lines('S5-05.fbw.1'), lines('S5-05.cap.1')[1]] } })],
+	['S5-05.pan.2', () => full('S5-05.pan.2')],
+	['S5-03.ttl.1', () => full('S2-07.pan.3', [NEXT], { title: 'S5-03.ttl.1' })],
+	['C2-01.calm5', () => ({ kind: 'system', content: { title: STRINGS['C1-01.ttl.1'], pause: true, body: [...lines('C2-01.pan.1'), ...lines('CALM.pan.5')], buttons: [CONTINUE] } })],
 ]);
