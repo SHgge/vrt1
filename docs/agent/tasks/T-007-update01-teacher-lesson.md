@@ -58,7 +58,7 @@ only, never copied, traced, embedded or committed.
 - [ ] 5b Wave B2 (lesson part 2) also owes: S0-09.fbr.2, S3-11.fbr.1, S3-12.fbr.1/.2 and S2-11.cap.2 back to captions
       with "next" (scene0.js 373/383, scene3.js 551/555/587/596, story-pages.js 476/547-555); 37 round-4 minor doc
       fixes; S0-06.cap.5 / .cap.6 button marks (bio); text-fits for S3-12.fbr.2 (at the limit).
-- [ ] 5c Wave B2: lesson-designer composes the room, new steps, build game, routes from the API notes — commit: <hash>
+- [ ] 5c Wave B2 (STOPPED MID-RUN 17:25 by the owner's pause; resume per STATE "How to resume"; E-001 likewise): lesson-designer composes the room, new steps, build game, routes from the API notes — commit: <hash>
 - [ ] 6 Wave C integration, reviews, device checks, release branch — commit: <hash>
 
 ## Evidence

@@ -1,57 +1,58 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 17:24 +0800 | HEAD at update: 055ebbb (+ this commit) | Branch: dev
+Updated: 2026-12-05 17:26 +0800 | HEAD at update: 148ca14 (+ this commit) | Branch: dev
 
-## Now
+## Now: PAUSED BY THE OWNER at 17:25 ("pause, continue later from where we were")
 
-LIVE on GitHub Pages (owner merged PR #1-#4): https://shgge.github.io/vrt1/ = Scenes 0-1;
-https://shgge.github.io/vrt1/?preview=1 = Scenes 0-5 preview (0566917, PR #4 merged 14:00).
-T-006 released; step 4 waits only on the owner's headset run (priority DC-033 stopwatch, DC-032 fps, DC-031 text,
-DC-023/024 comfort; full list DC-023..039), then GATE 3 summary. T-005: GATE 2 / DC-021 / DC-022 still open.
+LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
+T-006 released; waits on the owner's headset run (DC-033 stopwatch, DC-032 fps, DC-031 text, DC-023/024; DC-023..039).
+ACTIVE: T-007 Update 01 (D-018..D-028), docs/agent/tasks/T-007-update01-teacher-lesson.md; brief MASTER_PROMPT_UPDATE_01.md.
+Done: Wave A (docs), Wave B1 (all 7 parts committed: render 1373dbe, sim ec55a41, lesson p1 66d9391, core 730f5b4,
+audio 913411f, bio 0bd6b51; SCRIPT 18 + strings 3a7f058). Progress estimate ~60 %.
 
-ACTIVE: T-007 Update 01 (D-018; brief MASTER_PROMPT_UPDATE_01.md): docs/agent/tasks/T-007-update01-teacher-lesson.md.
-Wave A round 1 DONE (all seven committed: 86a1fa8 9eece5f 4a689a9 c54d417 491270e afe2f66 e8c3889).
-Decisions taken under D-008: D-019 logo (owner asked), D-020 room/seat/eddy-in-lens, D-021 render plan (40 programs,
-barrel lens, JS levers), D-022 heart licence (procedural first, CC BY only), D-023 grandfather 65 + one plaque 70-80 %
-+ cutaway 40x / N=20, D-024 lesson defaults (part U steps, cuts, S5-05 one press per piece, cutaway = Scene 4 model).
-Device checks queued: DC-040..042 (Update 01 groups; need the Wave B build).
-Wave A DONE (round 2 bio 26a9c87 D-025, art e8990bf; round 3 art c41045b, lesson 8fdafcb). GATE U1 given (2877773, 15:20).
-D-026 barrel lens; D-027 font subset. Wave B1 DONE (16:3x): render 1373dbe, sim ec55a41, lesson p1 66d9391,
-  core 730f5b4, audio 913411f, bio 0bd6b51; SCRIPT 18 + strings 3a7f058; tool f87a368. API notes T-007-api-*.md.
-  Room seat capture looked at (.shots/u01g-dev_u01-bio-look_seat.png): room, cutaway, ring, hearts, logo all present;
-  hearts still look stylised (art: needs the bio side-by-side sheet).
-Wave B2 RUNNING (lesson-designer alone in src/, T-007 step 5b/5c): wire room + new steps + build game + routes.
-  If a session ends: snapshot, then re-launch lesson-designer with T-007 5b/5c and the API notes.
-E-001 RUNNING (D-028, owner approved Blender): cell-lookdev-artist, headless Blender 5.3 script tools/blender/heart.py ->
-  src/assets/models/heart-u01.glb, src/bio/heart-glb.js, src/dev/scene-u01-heart-ab.js, experiments/E-001; no edits to
-  existing src files. Peer session vrtosolheartattack-02 agreed not to commit while B2 / E-001 run.
-NEXT: B2 hand-back -> verify, commit; Wave C (qa-verifier, bio visual review incl. heart sheet, render perf).
+STOPPED MID-RUN (two agents, stopped by the main session at 17:25 at the owner's request; nothing of theirs committed):
+1. Wave B2 lesson-designer (T-007 step 5b/5c): integrating room, hearts, cutaway, lens, build game, routes behind
+   ?preview=1&u01=1; font subset (D-027). It was waiting for the main-route playthrough when stopped.
+   Half-done files: docs/lesson/{SCENES,TEACHER_GUIDE,WORKSHEET}.md, src/dev/scene-play.js, src/scenes/{lesson-app,
+   scene0,scene2,scene3,scene4,scene5,stage,strip-values,u01-exhibits,world0,world2,world3,world4}.js, new
+   src/scenes/u01-room.js, src/ui/font.js, src/ui/story-pages.js, new src/ui/fonts/Inter-{Bold,Medium}.subset.woff2.
+2. E-001 Blender heart (D-028) cell-lookdev-artist: tools/blender/{heart.py,README.md}, src/assets/models/heart-u01.glb
+   (built, "bit-identical across runs"), src/bio/heart-glb.js, src/dev/scene-u01-heart-ab.js,
+   docs/research/experiments/E-001-blender-heart.md. It was waiting for the side-by-side sheet captures.
+   Its scratch worktree /private/tmp/claude-501/s/705057195461/scratchpad/e001/wt (heart-ab.js differs from the main
+   tree; the main tree is newer) - remove with `git worktree remove --force` once E-001 is committed.
+
+## How to resume (next session, after the Resume protocol)
+
+1. Do NOT discard the half-done files. Run `bash tools/check.sh`; note RED/GREEN (half-done edits may be RED).
+2. Re-launch lesson-designer: "T-007 Wave B2, resume: the working tree holds your stopped mid-run edits (list in
+   STATE); read git diff first, finish steps 1-4 of the B2 brief in T-007 5b/5c, verify, hand back". Same file rules.
+3. Re-launch cell-lookdev-artist: "E-001 resume: the GLB and script exist; finish the side-by-side captures, fill
+   E-001, verify alone, hand back". New files only; never edit existing src files while B2 runs.
+4. Verify each set alone in a worktree, commit per owner; then Wave C (qa-verifier, bio visual + heart sheet, render).
 
 ## Uncommitted work expected
 
-- Wave B2 lesson-designer files and E-001 artist files (new files only) while they run; half-done, not committable (17:24).
-  Snapshot refs/wip/20261205-172411.
-- Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
-- Older snapshots: refs/wip/20261205-162842, 20261205-031044, 20261205-022149, 20261205-001942, 20261204-172800 and older.
+- Why uncommitted (17:26): the two stopped agents' half-done files above; not coherent yet.
+  Snapshot (tracked changes) refs/wip/20261205-172454; untracked new files copied to .claude/state/wip/20261205-172454/.
+- Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch). A Blender app window (pid
+  68870, no args, open ~1 h) is not ours - the owner's or the peer session's.
 
 ## Waiting on user
 
-- Headset run of the T-006 device checks (steps given in chat 2026-12-05 14:0x).
-- GATE U1: the owner may overrule D-020..D-024 when the summary arrives.
-- Any push needs the owner's OK; agents never push or merge main. Releases: release/* branch, owner merges.
+- Headset run of the T-006 device checks. Biology teacher read of the Update 01 text before any release (D-025 item 6).
+- Peer session vrtosolheartattack-02 agreed not to commit while T-007 runs; it messages this session instead.
+- Any push needs the owner's OK; never main. Releases: release/* branch, owner merges.
 
 ## Do not
 
-- Never commit on or push to main. No student-facing medical text or number without a FACTS row and
-  biomedical-content-expert review; strings come from SCRIPT only. Never call a headset-only fact verified.
-- Never copy, trace, embed or commit the teacher's pptx pictures (.claude/state/teacher-ppt/, gitignored).
-- No CC BY-SA / NC / ND assets (D-022).
+- Never commit on or push to main. No student-facing medical text or number without a FACTS row and bio review.
+- Never copy, trace, embed or commit the teacher's pptx pictures (.claude/state/teacher-ppt/). No CC BY-SA/NC/ND assets.
 
 ## Environment notes
 
-- Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (tools/*.sh source tools/env.sh). Dev server: bash tools/dev.sh start;
-  LAN address from `bash tools/dev.sh status` (it changes: 192.168.2.15 / 192.168.0.15 / 172.20.10.4). Live reload off.
-- origin = https://github.com/SHgge/vrt1.git (public). No gh CLI; push works (osxkeychain). Pages: Actions on push to main.
+- Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (source tools/env.sh). Dev server: bash tools/dev.sh start|status.
+- Blender 5.3: /Applications/Blender.app/Contents/MacOS/Blender, headless only (-b --factory-startup -P script).
+- origin = https://github.com/SHgge/vrt1.git (public). No gh CLI; push works (osxkeychain). Pages deploy on main.
 - Verify a set alone: git worktree add <scratch> HEAD, copy the set, symlink node_modules, bash tools/check.sh.
-- Headset reports: .claude/state/device-reports/ (never delete headset files); copies in device-reports-headset/.
-- Teacher guide: docs/lesson/TEACHER_GUIDE.md (new); old PDF ~/Desktop/Sudasny_dotor_VR_hicheel_bagshid.pdf.
+- Headset reports: .claude/state/device-reports/ (never delete). Teacher guide: docs/lesson/TEACHER_GUIDE.md.
