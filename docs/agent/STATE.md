@@ -39,13 +39,12 @@ If a session ends: snapshot, then re-launch the missing ones with the same file 
 
 - Why uncommitted (21:36): lesson-designer (fix round) and E-003 artist mid-edit. Snapshot refs/wip/20261205-213638
   (+ untracked copies in .claude/state/wip/20261205-213638/). Restart dev server when quiet (new webpack config).
-- Owner OK needed to delete the full Inter-Medium.woff2 / Inter-Bold.woff2 (no longer shipped since the subset).
+- Owner OK needed to delete the full Inter-*.woff2 (not shipped since the subset). MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
 - Headset run of the T-006 device checks. Biology teacher read of the Update 01 text before any release (D-025 item 6).
-- Peer session vrtosolheartattack-02 agreed not to commit while T-007 runs; it messages this session instead.
-- Any push needs the owner's OK; never main. Releases: release/* branch, owner merges.
+- Any push needs the owner OK; never main; release/* branch, owner merges. Peer session -02 does not commit (asked).
 
 ## Do not
 
