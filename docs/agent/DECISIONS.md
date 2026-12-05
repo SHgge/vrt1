@@ -346,7 +346,7 @@ Why: one lens form keeps art, render and xr building the same thing; the T-006 w
 
 ## D-027 JS size: font subset and re-derived student limit (render B1, P-1)
 
-Date: 2026-12-05 (commit time of this entry) +0800
+Date: 2026-12-05 16:01 +0800 (commit time of 56c50ca)
 By: main session under D-008.
 Decision: apply the font subset (lever 3 of D-021; exact pyftsubset command in docs/agent/tasks/T-007-api-render.md
 section 4; every character in src and SCRIPT covered, advance widths unchanged) in Wave B2 by the lesson-designer;
