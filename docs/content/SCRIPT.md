@@ -936,9 +936,9 @@ A wider button (the 14-letter «Барихгүй дарах» of "tap instead of
 characters: it must not stand in the caption's button place (bio T-005 follow-up m-16).
 | Mark | Strings (longest line 2, or the one line) |
 |---|---|
-| `next` | S0-04.fbr.1 (28), S0-04.fbr.2 (26), S0-06.fbr.1 (29), S1-01.cap.3 (29; value caption, when S1-01.cap.4 follows), S1-01.cap.4 (one line 40), S1-07.cap.3 (29), S2-01.fbr.1 (27), S2-01.fbr.2 (25), S2-03.cap.4 (26), S2-04.fbr.1 (21), S2-04.fbr.2 (one line 31), S2-05.cap.3 (one line 42), S2-05.cap.4 (one line 33), S3-03.fbr.1 (18), S3-04.fbr.1 (28), S3-05.cap.2 (16), S3-05.cap.3 (27), S3-05.cap.4 (29), S3-06.cap.3 (25), S3-08.cap.1 (27), S4-03.fbr.1 (one line 38), S4-04.cap.0 (26; value caption), S4-04.cap.3 (23), S4-05.fbr.1 (one line 38), S4-06.cap.1 (one line 32); Update 01 (section 34): S0-07.fbr.1 (20), S0-09.cap.1 (28), S0-09.fbr.2 (27), S2-11.cap.2 (14), S3-11.fbr.1 (26), S3-12.fbr.1 (27), S3-12.fbr.2 (29), S4-06.fbr.2 (one line 25), S5-05.fbr.1 (one line 38), S5-05.fbr.2 (23), S5-05.fbr.3 (one line 40), S5-05.fbr.4 (one line 33), S5-05.fbr.5 (one line 35); section 35: S0-06.cap.5 (29; value caption), S2-06.cap.2 (27; in the lens of S2-11), S4-06.cap.4 (23), S4-06.cap.5 (25); section 36: S0-09.cap.3 (25), S0-09.fbr.1 (18; the build already shows it with "next", SCENES U.14) |
+| `next` | S0-04.fbr.1 (28), S0-04.fbr.2 (26), S0-06.fbr.1 (29), S1-01.cap.3 (29; value caption, when S1-01.cap.4 follows), S1-01.cap.4 (one line 40), S1-07.cap.3 (29), S2-01.fbr.1 (27), S2-01.fbr.2 (25), S2-03.cap.4 (26), S2-04.fbr.1 (21), S2-04.fbr.2 (one line 31), S2-05.cap.3 (one line 42), S2-05.cap.4 (one line 33), S3-03.fbr.1 (18), S3-04.fbr.1 (28), S3-05.cap.2 (16), S3-05.cap.3 (27), S3-05.cap.4 (29), S3-06.cap.3 (25), S3-08.cap.1 (27), S4-03.fbr.1 (one line 38), S4-04.cap.0 (26; value caption), S4-04.cap.3 (23), S4-05.fbr.1 (one line 38), S4-06.cap.1 (one line 32); Update 01 (section 34): S0-07.fbr.1 (20), S0-09.cap.1 (28), S0-09.fbr.2 (27), S2-11.cap.2 (14), S3-11.fbr.1 (26), S3-12.fbr.1 (27), S3-12.fbr.2 (29), S4-06.fbr.2 (one line 25), S5-05.fbr.2 (23), S5-05.fbr.5 (one line 35; the last piece); section 35: S0-06.cap.5 (29; value caption), S2-06.cap.2 (27; in the lens of S2-11), S4-06.cap.4 (23), S4-06.cap.5 (25); section 36: S0-09.cap.3 (25), S0-09.fbr.1 (18; the build already shows it with "next", SCENES U.14); section 37: S4-06.fig.2 (at the hearts each of its two lines is its own one-line caption with "next": 38, 40) |
 | `tap` | S1-07.cap.1 (27), S1-07.cap.2 (25), S4-03.cap.1 (27), S4-04.cap.1 (28), S4-04.cap.2 (one line 41), S4-05.cap.1 (one line 39), S4-05.cap.2 (27); their hint lines S1-07.h1.1 (26), S4-03.h1.1 (28), S4-04.h1.1 (29) |
-| `none` | S0-04.cap.1, S0-06.cap.1, .cap.4, .cap.6 (value captions .cap.4, .cap.6; .cap.6 completes by the dial), S1-01.cap.1, S1-01.cap.2 (value), S1-02.cap.1, S1-03.cap.1, S1-04.cap.1, S1-05.cap.1, S1-06.cap.1, S1-08.cap.1, S2-01.cap.1, S2-03.cap.1 (value), S2-04.cap.0, .cap.1, .cap.2, .cap.3, S2-05.cap.2, S2-06.cap.1, S2-09.cap.1, S3-03.cap.1, .cap.2, .cap.3, S3-04.cap.1, .cap.2, .cap.3, S3-05.cap.1, S3-06.cap.1, .cap.2, S4-01.cap.1, S4-06.cap.0; section 35: S4-10.pan.1 (36 / 31, shown in the caption layout so the cut heart stays in view; completes by the second press on the cross-cut target) |
+| `none` | S0-04.cap.1, S0-06.cap.1, .cap.4, .cap.6 (value captions .cap.4, .cap.6; .cap.6 completes by the dial), S1-01.cap.1, S1-01.cap.2 (value), S1-02.cap.1, S1-03.cap.1, S1-04.cap.1, S1-05.cap.1, S1-06.cap.1, S1-08.cap.1, S2-01.cap.1, S2-03.cap.1 (value), S2-04.cap.0, .cap.1, .cap.2, .cap.3, S2-05.cap.2, S2-06.cap.1, S2-09.cap.1, S3-03.cap.1, .cap.2, .cap.3, S3-04.cap.1, .cap.2, .cap.3, S3-05.cap.1, S3-06.cap.1, .cap.2, S4-01.cap.1, S4-06.cap.0; section 35: S4-10.pan.1 (36 / 31, shown in the caption layout so the cut heart stays in view; completes by the second press on the cross-cut target); section 37: S5-05.fbr.1 (38), S5-05.fbr.3 (40), S5-05.fbr.4 (33) (each one line, shown as line 1 of the next bin's caption, no button; it ends with the next bin press; SCENES U.15) |
 | (reserve) | S3-05.cap.0 (shown on no route; 29, fits `next`) |
 S2-06.cap.2 is not named in SCENES' paragraph; marked `none` here (the dial reveal), and its lines (30 / 30) fit `next`
 too. Lines changed for these marks in this pass: S0-06.fbr.1, S1-07.cap.1 to .cap.3, S3-04.fbr.1, S3-06.cap.3,
@@ -1705,4 +1705,32 @@ FACTS row changed). Not on the physician's list (no medical claim). Biology teac
 for a sign standing on the model, and does «Загвар дээрх «Бодит цус» товчийг дарж,» read naturally? `src/lesson/strings.js`
 must be regenerated with `node tools/strings-from-script.mjs` (new key S0-09.cap.3; META gains `btn: 'next'` on
 S0-09.cap.3 and S0-09.fbr.1; the main session runs it).
+
+## 37. Fourteenth pass, 2026-12-06: section 18 marks matched to the build (QA re-check r-6, T-007)
+
+Input: `docs/reviews/qa-2026-12-06-T-007-recheck.md` r-6 and the `text-fits` "caption marks differing" list of its run
+(`.shots/qa-recheck-20261206/A-main-tb.txt`: S5-05.fbr.1, .fbr.3, .fbr.4 SCRIPT `next`, built `none`; S4-06.fig.2 twice,
+SCRIPT `none`, built `next`); the build read in `src/scenes/scene5.js` (S5-05 with the kit) and `src/scenes/scene4.js`
+(heartPages). No text changed; marks only. `text-fits` PASS on that run.
+
+| Row | Built form | Fit | Ruling |
+|---|---|---|---|
+| S5-05.fbr.1, .fbr.3, .fbr.4 | One-line feedback that stays as LINE 1 of the next bin's caption (no button; that page ends with the next bin press), SCENES U.15, D-033 (2) | 38, 40, 33 of the 43 of line 1 without a button | Build right: the feedback stays in view while the student picks the next bin, one press fewer per piece. Mark `next` -> `none` |
+| S5-05.fbr.2, .fbr.5 | Own caption with «Дараах»: .fbr.2 has two lines, .fbr.5 is the last piece | 40 / 23 (line 2 within 29 beside the button); 35 one line | Unchanged, `next` |
+| S4-06.fig.2 | At the hearts each line is its own one-line caption with «Дараах» (finding S-2; the pattern section 35.1 (3) adopted for page 2) | 38 and 40 of the 43 of line 1 | Build right. Mark `next` added (a fig row; the diagram fallback keeps its figure page) |
+
+Without the kit (the stub run, `U.bins.live` false) S5-05 still shows all five feedback rows with «Дараах»; each fits as
+one line (43), so the stub would only list the three rows as differing marks again - not a text defect.
+
+Found while reading the built S5-05 caption (minor, for the lesson-designer; not changed here): the composed caption borrows
+line 2 of S5-05.cap.1, «түүхийн дарааллаар сонгоорой.», which starts in lower case after a full sentence on line 1
+(«Холестерин ханан дотор нэвтэрч үлдлээ.» / «түүхийн ...») and has no object once line 1 of S5-05.cap.1 is gone. The
+wrong-piece caption (S5-05.fbw.1 + the same line) has the same fault. Proposed fix: a new caption row used as line 2 of
+both composed captions, «Түүхийн дарааллаар савыг сонгоорой.» (35 of 43; "choose the bin in story order"; «савыг»
+as in S5-05.cap.1, G-183), added by the next SCRIPT pass on the main session's word and wired by the lesson-designer; until then the built
+line is understandable and scientifically harmless.
+
+Rows: 522 live + 22 retired, unchanged; OVER 0. No FACTS row affected. `src/lesson/strings.js` must be regenerated with
+`node tools/strings-from-script.mjs` (META: `btn` of S5-05.fbr.1, .fbr.3, .fbr.4 becomes `none`, S4-06.fig.2 gains
+`btn: 'next'`; the SCRIPT hash changes; the main session runs it).
 
