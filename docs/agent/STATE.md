@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 20:08 +0800 | HEAD at update: 705fe9d (+ this commit) | Branch: dev
+Updated: 2026-12-05 20:55 +0800 | HEAD at update: 7d7f683 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -13,9 +13,10 @@ over the 28:00 cap), demo 8:03 vs ~7:11 design. Captures looked at: .shots/b2r-m
 cutaway, pad, controls) and ..--173-S4-04-p5.png (balloon on the 40x cutaway). Progress estimate ~75 %.
 
 RUNNING (disjoint files):
-1. cell-lookdev-artist E-002 heart realism (D-029, D-030; R12 34d53dd; bio E-001 fixes F1-F9 0b638c3): tools/blender/*,
-   src/assets/models/heart-e002*, src/bio/heart-model.js, src/bio/heart-glb.js, src/dev/scene-u01-heart-{ab,e002}.js,
-   docs/research/experiments/E-002*, docs/research/evidence/E-002/.
+1. Heart: E-002 committed 3ba2677 (baked, 224 kB GLB + 2 x 512^2 WebP). Owner: "improve more"; headset limit 2.4 MB;
+   E-001 GLB to go (D-032 7d7f683). RUNNING: bio E-002 review -> docs/reviews/bio-2026-12-05-E002-heart.md; artist E-003
+   (tools/blender/*, src/assets/models/heart-*, src/bio/heart-model.js + heart-glb.js, src/dev/scene-u01-heart-{ab,e002}.js,
+   experiments/E-003*, evidence/E-003/, ASSETS.md). Then show the owner E-003 sheets (open the images).
 2. qa-verifier Wave C: tools/*, src/dev/* (not the heart dev scenes), docs/reviews/qa-2026-12-05-T-007-u01.md.
 3. bio visual review DONE c870582 (PASS-WITH-FIXES, preview only; blockers B1-B4, majors M-1..M-3; strings regen 505).
 4. xr age-dial fix DONE 705fe9d (D-031 six marks, DC-043 queued).
