@@ -27,8 +27,10 @@ only, never copied, traced, embedded or committed.
 
 - [x] 1 D-018 recorded, T-007 opened, teacher slides extracted to .claude/state/teacher-ppt/ — commit: (this commit)
 - [x] 2 Wave A round 1: seven agents in parallel (files above) — commits 86a1fa8 9eece5f 4a689a9 c54d417 491270e afe2f66 + lesson
-- [ ] 3 Wave A round 2: bio review of the new lines and SCENES into SCRIPT; reconcile budget / layout / art — commit: <hash>
-- [ ] 4 GATE U1 summary to the owner — commit: <hash>
+- [x] 3 Wave A round 2: bio 26a9c87 (71 rows into SCRIPT, F-194, rulings, D-025), art e8990bf. Round 3 RUNNING
+      (launched 15:4x): lesson-designer fixes S-1..S-4, T-1, T-2, W-1 + rulings in docs/lesson/* and CONCEPT*; artist
+      applies bio art rulings in docs/art/*.
+- [x] 4 GATE U1 summary given to the owner in chat 2026-12-05 15:5x (D-018..D-025, open questions) — commit: this
 - [ ] 5 Wave B build (dev scenes per directory) — commit: <hash>
 - [ ] 6 Wave C integration, reviews, device checks, release branch — commit: <hash>
 

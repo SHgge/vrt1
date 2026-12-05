@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 14:58 +0800 | HEAD at update: 8b20b99 (+ this commit) | Branch: dev
+Updated: 2026-12-05 15:50 +0800 | HEAD at update: 26a9c87 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -15,13 +15,10 @@ Decisions taken under D-008: D-019 logo (owner asked), D-020 room/seat/eddy-in-l
 barrel lens, JS levers), D-022 heart licence (procedural first, CC BY only), D-023 grandfather 65 + one plaque 70-80 %
 + cutaway 40x / N=20, D-024 lesson defaults (part U steps, cuts, S5-05 one press per piece, cutaway = Scene 4 model).
 Device checks queued: DC-040..042 (Update 01 groups; need the Wave B build).
-Wave A round 2 RUNNING (launched 14:5x), disjoint files:
-  biomedical-content-expert: 67 new lines from docs/lesson/U01-new-lines-draft.md into SCRIPT, rulings for sound /
-    art / lesson questions; files docs/content/*, docs/reviews/bio-2026-12-05-U01-round2.md.
-  cell-lookdev-artist: ART_BIBLE part K aligned with D-019..D-024 (40x, xr logo spot, no RTT lens); docs/art/*.
-  If a session ends: git diff those files; re-launch the missing one with the T-007 round 2 list.
-NEXT: commit round 2; lesson-designer fixes bio findings in docs/lesson/*; GATE U1 summary (10 lines) to the owner;
-then Wave B (build; src/lesson/strings.js regenerate with the S0-04.pan.1 three-line panel).
+Wave A round 2 DONE (bio 26a9c87, D-025; art e8990bf). GATE U1 summary given 15:5x. Round 3 RUNNING (15:4x):
+  lesson-designer bio fixes in docs/lesson/* + CONCEPT*; artist bio art rulings in docs/art/*.
+  If a session ends: git diff those files; re-launch with the bio round 2 review as the brief.
+NEXT: commit round 3; then Wave B (build; src/lesson/strings.js regenerate with the S0-04.pan.1 three-line panel).
 
 ## Uncommitted work expected
 
