@@ -16,7 +16,8 @@ now 169 rows). What changed is listed in section 25 at the end. Revised again 20
 (D-018, round 1: Bat and his grandfather replace Dorj, Scene 3 framed as a "what if"): section 31. Revised 2026-12-05
 for Update 01 round 2 (the lesson-designer's 67 new lines reviewed in; 18 rows retired; 509 live rows): section 32.
 Revised 2026-12-05 for Update 01 round 4 (S5-03 hint and switch lines; S4-06 pages after finding S-2; 516 live rows):
-section 33.
+section 33. Revised 2026-12-05 after the T-007 visual review (lens µm scale, S0-06 marks, S4-06 page 2 as captions,
+the hearts' overlay legend; 521 live rows): section 35.
 
 What this file is: every string a student (or the teacher, on the headset) can read, in Mongolian Cyrillic, with an
 English gloss. It is the single source the code copies strings from. Nothing here is implemented.
@@ -442,7 +443,7 @@ ids never reused); the string copier must skip them and they are not counted. Th
 | S0-06.cap.2 | cap | Өсгөлт 10×<br>Зүрхний гадаргуу дээрх артери. | 10 / 30 | RETIRED 2026-12-05 (Update 01 round 2; never copied, not counted): the dial no longer has the 10× mark (SCENES U.6, C-2). Was: Magnification 10×. The artery on the surface of the heart. | F-156 | G-022, G-124 | retired |
 | S0-06.cap.3 | cap | Өсгөлт 100×<br>Артерийн люмен. Өргөн нь 30 см болов. | 11 / 37 | RETIRED 2026-12-05 (Update 01 round 2; never copied, not counted): false for the 40× cutaway that is now the dial's first mark; replaced on every route by S0-06.cap.6 (section 32). Was: Magnification 100×. The lumen of the artery. It is now 30 cm wide. | F-156, F-029 | G-037 | retired |
 | S0-06.cap.4 | cap | Өсгөлт 1000×<br>Улаан эс цэг шиг харагдана: микроскоп шиг. | 12 / 42 | Magnification 1000×. Red cells look like dots: as under the microscope. | F-156 | G-005, G-134 | final |
-| S0-06.cap.5 | cap | Өсгөлт 20 000×<br>1 м = бодит 50 мкм. Цаг зогссон. | 14 / 32 | `btn: next` (ruling of 2026-12-04, bio T-005 review: the dial is at its last mark, so a "next" on this caption is the deliberate action that turns to S0-06.fbr.1; line 2 is 32, within the 33 of C.2a rule 7). Magnification 20 000×. 1 m = 50 micrometres in reality. Time is stopped. | F-143 | G-128* | PROV |
+| S0-06.cap.5 | cap | Өсгөлт 20 000×<br>1 м=бодит 50 мкм. Цаг зогсов. | 14 / 29 | `btn: next` (ruling of 2026-12-04, bio T-005 review: the dial is at its last mark, so a "next" on this caption is the deliberate action that turns to S0-06.fbr.1). REWRITTEN line 2 (section 35, T-007 visual review): «1 м = бодит 50 мкм. Цаг зогссон.» was 32, over the 29 beside a button (J.10 ruling 9); «=» without spaces as in the strip (M-1), «зогсов» for «зогссон». Magnification 20 000×. 1 m = 50 micrometres in reality. Time stopped. The section 18 table now marks it `next` | F-143 | G-128* | PROV |
 | S0-06.fbr.1 | fbr | Чиний харсан цэг бол энэ улаан эс. Өргөн нь<br>8 мкм орчим, энд 16 см орчим. | 43 / 29 | `btn: next` (shown as a caption, SCENES c67724c; line 2 within 33: the break moved and «Бодит» dropped - "here" carries the contrast; was 34 / 41). The dot you saw is this red cell. Its width is about 8 micrometres; here about 16 cm (F-144: 15.6 cm; "about" added, QA 3.2) | F-002, F-144 | G-005, G-128* | PROV |
 | S0-06.fbr.2 | fbr | Чиний таамаглал: {P0}<br>Чиний харсан нь: жижиг тавгийн чинээ. | 17 + option / 37 | You predicted: ... You saw: the size of a small plate. | F-144 | - | final |
 | S0-06.h1.1 | h1 | Тохируулга дээр чиглүүлээд дараарай. | 36 | Aim at the dial and press. | - | G-139 | final |
@@ -558,7 +559,7 @@ two-line note, which the one-line note row of UI-52 cannot show; QA check 8.) Th
 | S2-06.cap.1 | cap | Одоо люмен ч бас нарийслаа. | 27 | Now the lumen has narrowed too. | F-085 | G-037, G-061 | final |
 | S2-06.pan.1 | pan | Аюул нь зөвхөн нарийслын хэмжээнд биш. | 38 | The danger is not only in how much it is narrowed. | F-092 | G-061 | final |
 | S2-06.pan.2 | pan | Хуримтлал юунаас тогтох нь чухал:<br>нимгэн бүрхүүлийн доорх том, зөөлөн<br>өөхөн хэсэг. | 33 / 35 / 12 | What the deposit is made of matters: a big, soft fatty part under a thin cap. | F-092 | G-071*, G-072, G-073 | PROV |
-| S2-06.cap.2 | cap | Энэ бүрхүүл 65 мкм-ээс нимгэн:<br>8 орчим улаан эсийн зузаантай. | 30 / 30 | Inset: this cap is thinner than 65 micrometres: about as thick as 8 red cells. (a fact about this deposit at this age; nothing says it "became" thin) | F-086 | G-071*, G-128* | PROV |
+| S2-06.cap.2 | cap | Энэ бүрхүүл 65 мкм-ээс нимгэн:<br>8 орчим улаан эсийн зузаан. | 30 / 27 | Inset (Update 01: the magnifier lens at the cap station of S2-11): this cap is thinner than 65 micrometres: the thickness of about 8 red cells. (a fact about this deposit at this age; nothing says it "became" thin). REWRITTEN line 2 (section 35): «...зузаантай.» (30) -> «...зузаан.» (27), because the build shows it with «Дараах» (mark `next`, 29 beside the button). CONDITION (T-007 visual review B3): shown only while the lens really shows the cap in section as a pale band beside a row of red cells (FACTS F-185 round 5) | F-086 | G-071*, G-128* | PROV |
 | S2-07.ttl.1 | ttl | Эрсдэлт хүчин зүйл | 18 | RETIRED 2026-12-05 (Update 01 round 2: S2-07 leaves Scene 2, its run moves into S5-03 under S5-03.ttl.1; never copied, not counted). Was: Risk factors (the textbook term; "what raises the risk" would be «Эрсдэлийг юу нэмэгдүүлдэг вэ?», 29: over the title budget by 1) | F-130 | G-106 | retired |
 | S2-07.pan.1 | pan | 15 настайд нь нэг зүйлийг өөрчилж,<br>цагийг дахин гүйлгээрэй. | 34 / 24 | RETIRED 2026-12-05 (Update 01 round 2: replaced by S5-03.pan.2, forward-looking for Bat; never copied, not counted). Was: Change one thing in his life at 15 and run the clock again. (15: design age, F-159) | F-131, F-159 | - | retired |
 | S2-07.card.1 | card | Тамхи<br>татах | 5 / 5 | Smoking | F-130 | G-107 | final |
@@ -758,7 +759,7 @@ the picture NOTE.call.8 whenever it is in view. Routes without S4-01 and C2-01 (
 | S4-06.pan.1 | pan | Үхжсэн зүрхний булчин дахин бүтдэггүй.<br>Хожим тэнд сорви үүснэ. Сорви булчин биш. | 38 / 41 | NEW TERM «сорви». PAGE 2 of S4-06 (second pass): the same diagram with these two lines (figure layout, C.2a: 2 BODY lines): dead heart muscle is not rebuilt (full form «зүрхний булчин» since the QA re-check m-8: on the short route with the teacher's skip of Scene 3 this is the first «булчин» of the route). Later a scar forms there. A scar is not muscle. ("is not rebuilt", never "does not grow back"; "later", no duration.) Page 1 is the diagram with its fixed label S4-06.fig.1, which must stand wherever the drawn size can differ (G-07) - also on the jury demo, which shows page 1 only; "saved muscle" is the legend entry NOTE.call.4. The first draft put both texts on one page (five lines); this adds one page turn (lesson-designer). The scar's legend entry S4-06.call.1 (and NOTE.call.5) is shown on page 2 only, so the term appears first where it is explained (QA re-check m-4) | F-128, F-116 | G-081*, G-042, G-080 | PROV |
 | S4-06.fig.1 | fig | Жишээ зураг: аврагдах хэсэг хүн бүрд өөр.<br>Дунджаар эрт тусламж илүүг аварна. | 41 / 34 | PAGE 1 of S4-06: the two lines under the diagram (was S4-06.note.1: a figure label, not a strip note, QA 5a). Fixed small line on the diagram: illustration: the part that is saved differs from person to person. On average, earlier help saves more. QA re-check m-8: «булчин» replaced by «хэсэг» ("part"; the legend entry «Аварсан» marks it), because page 1 is the jury demo's only page and there no full form «зүрхний булчин» comes first. The meaning of the F-116 / G-07 label is unchanged | F-116 | - | final |
 | S4-06.call.1 | call | Сорви (хожим) | 13 | Legend entry: scar (later); the other entries are NOTE.call.2 to .4. Sentence case (QA re-check m-3). Shown on PAGE 2 of S4-06 only, together with S4-06.pan.1, which introduces the word (QA re-check m-4): page 1 - also the jury demo's only page - draws no scar and has no scar entry. NOTE.call.5 is the register (X-11) short form of the same entry and is never shown beside it | F-128 | G-081* | PROV |
-| S4-06.pan.2 | pan | Энэ түүхэнд эмчилгээ бүрэн үр дүнтэй болов.<br>Бодит амьдралд үргэлж тийм байдаггүй. | 43 / 37 | Closing page: in this story the treatment works completely. In real life it does not always. (no sentence says that a stent always restores the flow) | F-127 | - | final |
+| S4-06.pan.2 | pan | Энэ түүхэнд судас бүрэн нээгдэв.<br>Бодит амьдралд үргэлж тийм байдаггүй. | 32 / 37 | Closing page: in this story the artery opened completely. In real life it does not always. (no sentence says that a stent always restores the flow). REWRITTEN line 1 (section 35, T-007 visual review m-9): «Энэ түүхэнд эмчилгээ бүрэн үр дүнтэй болов.» ("the treatment worked completely") now stands right after the scar of state (d) on the page before: "completely" beside a scar that never contracts again can be read as "the heart is as good as new", or the scar as a failure of the treatment. What was complete is the reopening of the artery (F-127); the dead part stays a scar (F-192) | F-127, F-192 | G-021 | PROV |
 | S4-07.pan.1 | pan | Люмен нээгдлээ. Хуримтлал алга болсон уу? | 41 | P4b. The lumen is open. Is the deposit gone? | - | G-037, G-067 | final |
 | S4-07.ans.1 | ans | Тийм, авч хаясан | 16 | Yes, it was taken out | - | - | final |
 | S4-07.ans.2 | ans | Үгүй, хананд хэвээр байна | 25 | No, it is still in the wall. The three answers of P4b are SENTENCE answers (C.2a budget 4: 39; never mixed with word answers) | F-123 | G-030 | final |
@@ -916,7 +917,8 @@ Conditions after the QA re-check (2026-12-03), for the UI owner (xr-interaction-
 
 Value captions (QA re-check m-6; UI-52 holds as written): every caption shown when a scale value changes starts with the
 new value as a BIG line (budget 11: 22) and has ONE BODY line (the "caption with a value" layout; the hint replaces the
-BODY line, the BIG line stays). S0-06.cap.2 to .cap.5: «Өсгөлт 10×» ... «Өсгөлт 20 000×» (10-14); S1-01.cap.2 «Бодит
+BODY line, the BIG line stays). S0-06.cap.4 to .cap.6: «Өсгөлт 1000×», «Өсгөлт 20 000×», «Өсгөлт {MMAG}×» (11-14; the
+marks 10× and 100× are retired, section 32.6); S1-01.cap.2 «Бодит
 хурд» (10); S1-01.cap.3 «{F}× удаан» (12, 13 at «10 000»); S2-03.cap.1 «Секундэд {MO} сар» (15; «Секундэд {Y} жил» 14);
 S4-04.cap.0 «Өсгөлт 100×» (11); S4-01.pan.1 «Өсгөлт {PMAG}× орчим» (14 + value; was «Бодит хэмжээ» until the bio
 T-006 preflight; a full panel with the value in the title's place).
@@ -933,9 +935,9 @@ A wider button (the 14-letter «Барихгүй дарах» of "tap instead of
 characters: it must not stand in the caption's button place (bio T-005 follow-up m-16).
 | Mark | Strings (longest line 2, or the one line) |
 |---|---|
-| `next` | S0-04.fbr.1 (28), S0-04.fbr.2 (26), S0-06.fbr.1 (29), S1-01.cap.3 (29; value caption, when S1-01.cap.4 follows), S1-01.cap.4 (one line 40), S1-07.cap.3 (29), S2-01.fbr.1 (27), S2-01.fbr.2 (25), S2-03.cap.4 (26), S2-04.fbr.1 (21), S2-04.fbr.2 (one line 31), S2-05.cap.3 (one line 42), S2-05.cap.4 (one line 33), S3-03.fbr.1 (18), S3-04.fbr.1 (28), S3-05.cap.2 (16), S3-05.cap.3 (27), S3-05.cap.4 (29), S3-06.cap.3 (25), S3-08.cap.1 (27), S4-03.fbr.1 (one line 38), S4-04.cap.0 (26; value caption), S4-04.cap.3 (23), S4-05.fbr.1 (one line 38), S4-06.cap.1 (one line 32); Update 01 (section 34): S0-07.fbr.1 (20), S0-09.cap.1 (28), S0-09.fbr.2 (27), S2-11.cap.2 (14), S3-11.fbr.1 (26), S3-12.fbr.1 (27), S3-12.fbr.2 (29), S4-06.fbr.2 (one line 25), S5-05.fbr.1 (one line 38), S5-05.fbr.2 (23), S5-05.fbr.3 (one line 40), S5-05.fbr.4 (one line 33), S5-05.fbr.5 (one line 35) |
+| `next` | S0-04.fbr.1 (28), S0-04.fbr.2 (26), S0-06.fbr.1 (29), S1-01.cap.3 (29; value caption, when S1-01.cap.4 follows), S1-01.cap.4 (one line 40), S1-07.cap.3 (29), S2-01.fbr.1 (27), S2-01.fbr.2 (25), S2-03.cap.4 (26), S2-04.fbr.1 (21), S2-04.fbr.2 (one line 31), S2-05.cap.3 (one line 42), S2-05.cap.4 (one line 33), S3-03.fbr.1 (18), S3-04.fbr.1 (28), S3-05.cap.2 (16), S3-05.cap.3 (27), S3-05.cap.4 (29), S3-06.cap.3 (25), S3-08.cap.1 (27), S4-03.fbr.1 (one line 38), S4-04.cap.0 (26; value caption), S4-04.cap.3 (23), S4-05.fbr.1 (one line 38), S4-06.cap.1 (one line 32); Update 01 (section 34): S0-07.fbr.1 (20), S0-09.cap.1 (28), S0-09.fbr.2 (27), S2-11.cap.2 (14), S3-11.fbr.1 (26), S3-12.fbr.1 (27), S3-12.fbr.2 (29), S4-06.fbr.2 (one line 25), S5-05.fbr.1 (one line 38), S5-05.fbr.2 (23), S5-05.fbr.3 (one line 40), S5-05.fbr.4 (one line 33), S5-05.fbr.5 (one line 35); section 35: S0-06.cap.5 (29; value caption), S2-06.cap.2 (27; in the lens of S2-11), S4-06.cap.4 (23), S4-06.cap.5 (25) |
 | `tap` | S1-07.cap.1 (27), S1-07.cap.2 (25), S4-03.cap.1 (27), S4-04.cap.1 (28), S4-04.cap.2 (one line 41), S4-05.cap.1 (one line 39), S4-05.cap.2 (27); their hint lines S1-07.h1.1 (26), S4-03.h1.1 (28), S4-04.h1.1 (29) |
-| `none` | S0-04.cap.1, S0-06.cap.1, .cap.4, .cap.5 (value captions .cap.4, .cap.5), S1-01.cap.1, S1-01.cap.2 (value), S1-02.cap.1, S1-03.cap.1, S1-04.cap.1, S1-05.cap.1, S1-06.cap.1, S1-08.cap.1, S2-01.cap.1, S2-03.cap.1 (value), S2-04.cap.0, .cap.1, .cap.2, .cap.3, S2-05.cap.2, S2-06.cap.1, S2-06.cap.2, S2-09.cap.1, S3-03.cap.1, .cap.2, .cap.3, S3-04.cap.1, .cap.2, .cap.3, S3-05.cap.1, S3-06.cap.1, .cap.2, S4-01.cap.1, S4-06.cap.0 |
+| `none` | S0-04.cap.1, S0-06.cap.1, .cap.4, .cap.6 (value captions .cap.4, .cap.6; .cap.6 completes by the dial), S1-01.cap.1, S1-01.cap.2 (value), S1-02.cap.1, S1-03.cap.1, S1-04.cap.1, S1-05.cap.1, S1-06.cap.1, S1-08.cap.1, S2-01.cap.1, S2-03.cap.1 (value), S2-04.cap.0, .cap.1, .cap.2, .cap.3, S2-05.cap.2, S2-06.cap.1, S2-09.cap.1, S3-03.cap.1, .cap.2, .cap.3, S3-04.cap.1, .cap.2, .cap.3, S3-05.cap.1, S3-06.cap.1, .cap.2, S4-01.cap.1, S4-06.cap.0; section 35: S4-10.pan.1 (36 / 31, shown in the caption layout so the cut heart stays in view; completes by the second press on the cross-cut target) |
 | (reserve) | S3-05.cap.0 (shown on no route; 29, fits `next`) |
 S2-06.cap.2 is not named in SCENES' paragraph; marked `none` here (the dial reveal), and its lines (30 / 30) fit `next`
 too. Lines changed for these marks in this pass: S0-06.fbr.1, S1-07.cap.1 to .cap.3, S3-04.fbr.1, S3-06.cap.3,
@@ -1616,4 +1618,44 @@ regenerated with `node tools/strings-from-script.mjs` (the file hash changes wit
 Owed, not changed here (they would change the generated META): S0-06.cap.5's gloss says `btn: next` but the table marks it
 `none` (the table wins in the tool; its line 2 is 32, over 29 beside a button); S0-06.cap.6 (a value caption) is in neither
 the table nor the "Value captions" paragraph, which still names the retired S0-06.cap.2 and .cap.3 (the tool skips them).
+(Settled in section 35.)
+
+## 35. Twelfth pass, 2026-12-05: T-007 Wave C visual review of the integrated Update 01 (commit 4eb39c3)
+
+Input: the B2 hand-back (three SCRIPT items owed, SCENES U.14) and the review
+`docs/reviews/bio-2026-12-05-T-007-visual.md` (captures `.shots/b2r-main2--*` looked at). Lengths counted by hand,
+letter by letter; `audit:text-fits` is binding.
+
+### 35.1 The three items owed by B2
+
+| Item | Ruling |
+|---|---|
+| (1) µm form of the lens scale | NEW row STRIP.fld.scale.9 «1 м={UM} мкм» (below). The lens strip reads «1 м=333 мкм» at 3 000×, never «1 м=0,33 мм» (no decimal comma on the strip, R-5). On the main route S0-09 comes before S0-06, so the symbol «мкм» is seen on the lens before S0-06.pan.1 explains it: accepted under the condition in the row |
+| (2) S0-06.cap.5 / .cap.6 marks | S0-06.cap.5 is `next` (the 2026-12-04 ruling stands; its line 2 rewritten to 29: «1 м=бодит 50 мкм. Цаг зогсов.»). S0-06.cap.6 is `none` (a value caption; the dial press is the action, as built). The "Value captions" paragraph names S0-06.cap.4 to .cap.6; the retired .cap.2 and .cap.3 are gone from it and from the table |
+| (3) S4-06 page 2 at the hearts | The full panel is NOT accepted at the hearts: it hides the heart in state (d) - the scar the page is about (finding M-3). Page 2 becomes TWO captions with «Дараах», like page 1: S4-06.cap.4 (S4-06.pan.1 line 1 + its first sentence of line 2; first use of «сорви») then S4-06.cap.5 («Сорви булчин биш.» + S4-06.fbr.2). The scar legend entry S4-06.call.1 stands from S4-06.cap.4 on. Page 3 (S4-06.pan.3 + S4-06.pan.2) stays a full panel (a conclusion; the hearts were seen). The diagram fallback keeps S4-06.pan.1 + S4-06.fbr.2 on its figure page. One press more (+1.5 s) |
+
+### 35.2 New rows
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| STRIP.fld.scale.9 | fld | 1 м={UM} мкм | 11 with «333» | NEW (B2 item 1): scale value of the magnifier lens: 1 m in the lens = UM micrometres of the real spot. UM = 1 000 000 / LMAG, where LMAG is the magnification SHOWN on the same strip (two significant figures, FACTS F-185 (g)), rounded to a whole number: «1 м=333 мкм» at «3 000×». Used whenever 1 m stands for less than 1 mm (LMAG above 1 000); the cutaway and the hearts keep STRIP.fld.scale.8 «1 м={MM} мм»; no decimal comma anywhere (R-5). Row 1 with the lens: «3 000×» 6 + 11 + «300× удаан» 10 + «1/22» 4 = 31 of 36. CONDITION (G-128 first use): on the main route the lens (S0-09) comes before S0-06.pan.1 explains «мкм»; the scale bar on the lens rim carries the same value, so the unit is SEEN first at S0-09 and EXPLAINED at S0-06.pan.1 about a minute later - accepted (a unit symbol on an instrument, not a term in a sentence; G-128 is PROVISIONAL-human: the teacher decides «мкм» or mm only) | F-185 | G-128* | PROV |
+| S4-06.cap.4 | cap | Үхжсэн зүрхний булчин дахин бүтдэггүй.<br>Хожим тэнд сорви үүснэ. | 38 / 23 | NEW TERM «сорви». PAGE 2 of S4-06 AT THE HEARTS, caption 1 of 2 (B2 item 3): dead heart muscle is not rebuilt. Later a scar forms there. The heart is in state (d) "months later" (STRIP.fld.time.10) and stays in view; the legend entry S4-06.call.1 appears with this caption. Same words as S4-06.pan.1 (which stays for the diagram fallback); never both on one route | F-128, F-192 | G-081*, G-042, G-080 | PROV |
+| S4-06.cap.5 | cap | Сорви булчин биш.<br>Сорвитой хэсэг агшдаггүй. | 17 / 25 | PAGE 2 AT THE HEARTS, caption 2 of 2: a scar is not muscle. The part with the scar does not contract. (the last sentence of S4-06.pan.1 and the line of S4-06.fbr.2, joined; on the hearts route S4-06.fbr.2 is not shown separately) | F-128, F-192 | G-081*, G-181 | PROV |
+| ROOM.call.1 | call | Цус хүрэлцэнэ | 13 | NEW (T-007 visual review M-2): legend entry of the supply overlay on the two hearts: gets enough blood (= no overlay). Shown in a legend plate beside the hearts (UI layer, placed by xr; never a word on the heart itself) whenever the overlay is on or stands (states (b), (c), S3-12 spots, (c) reopened, (d)). Same verb as S0-07.fbr.1 «цус хүрэлцэнэ» | F-187, F-184 | G-179 | PROV |
+| ROOM.call.2 | call | Цус хүрэлцэхгүй | 15 | Legend entry of the supply overlay: does not get enough blood (= single hatching with the dashed outline; ART_BIBLE K.3.6). The same code for the stairs shortfall (b), the territory beyond the block (c) and the S3-12 spots (F-190 round 4: "the legend's 'too little blood'"). Same words as S0-07.ans.2 | F-187, F-189, F-190 | G-179 | PROV |
+
+### 35.3 Changed rows
+
+| Row | What was done |
+|---|---|
+| S0-06.cap.5 | Line 2 «1 м = бодит 50 мкм. Цаг зогссон.» (32) -> «1 м=бодит 50 мкм. Цаг зогсов.» (29); mark `next` |
+| S2-06.cap.2 | Line 2 «8 орчим улаан эсийн зузаантай.» (30) -> «8 орчим улаан эсийн зузаан.» (27); mark `none` -> `next` (the build shows it with «Дараах» in the lens of S2-11); condition: only while the lens shows the cap in section |
+| S4-06.pan.2 | Line 1 «Энэ түүхэнд эмчилгээ бүрэн үр дүнтэй болов.» (43) -> «Энэ түүхэнд судас бүрэн нээгдэв.» (32): what was complete is the reopening, not the heart (review m-9); final -> PROV (teacher read) |
+| S4-10.pan.1 | No text change; shown in the CAPTION layout without a button (mark `none`, 43 / 43): the full panel hid the cut heart it describes (review M-3) |
+| Section 18 | `next`: + S0-06.cap.5, S2-06.cap.2, S4-06.cap.4, S4-06.cap.5. `none`: S0-06.cap.5 -> S0-06.cap.6, S2-06.cap.2 out, S4-10.pan.1 in. "Value captions": S0-06.cap.4 to .cap.6 |
+
+Rows: 521 live (516 + 5 new) + 22 retired. Science: FACTS F-185, F-153, F-190, F-191 got round 5 notes (lens content,
+the room's time label, the heart during S3-12); no confidence changed. All new and changed rows are AI Mongolian and need
+the biology teacher's read (section 20); ROOM.call.1 / .2 and S4-06.cap.4 / .5 go on the physician's list with S4-06.fig.2.
+`src/lesson/strings.js` must be regenerated with `node tools/strings-from-script.mjs` (the main session runs it).
 
