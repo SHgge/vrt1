@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-06 01:43 +0800 | HEAD at update: 6d9cbed (+ this commit) | Branch: dev
+Updated: 2026-12-06 01:44 +0800 | HEAD at update: 61b58a2 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -15,21 +15,25 @@ Dev server restarted 00:03 with the new webpack config.
 
 DONE since: S0-09.cap.3 row 817a622 + wiring 632a81f (main 25:56, demo 7:25, stand hidden on demo); hearts turned
 30 deg 7165dfe (spots >= 0.68 deg incl. outline, scar a patch; DC-055). Progress estimate ~92 %.
-RUNNING:
-1. qa-verifier RECHECK (tools/*, src/dev/*, docs/reviews/qa-2026-12-06-T-007-recheck.md): owed audit tweaks, all
-   majors/minors re-verified, full audits / routes / perf --prod / E.1, captures.
-2. bio re-check DONE 1f6747b (gates pass on desktop). Art E3-12 / E3-13 / n-1 / n-3 DONE 6d9cbed (clean cut slab,
-   no trunk zigzag; looked at rc-cut-seat-S4-10-crop-4x.jpg). Owed: SCENES n-3 wording; bio glance at the LM division.
-If a session ends: snapshot, re-launch with the same brief (T-007 step 6 notes).
+QA RECHECK DONE df308cc: ?preview=1&u01=1 PASS-WITH-DEVICE-CHECK; release FAIL only on MJ-1 (student JS 1,631,294
+of 1,600,000; gzip 517,892 of 505,000; headset path 2,393,727 of 2,400,000). Audits 34/34 every u01 route; R-lens 100
+draws; 39 programs. D-035: r-2 accepted (26:02 with stand press), MJ-1 by import fixes first, r-5 -> DC-057.
+Bio re-check 1f6747b + art E3-12 fix 6d9cbed DONE. Progress estimate ~95 %.
+RUNNING (last fixes, disjoint files):
+1. lesson: MJ-1 room chunk off the sim barrel, r-1 legend only in hearts steps, r-4 cutaway frames hidden on hearts
+   pages, SCENES n-3 (src/scenes, src/ui, src/lesson, SCENES.md).
+2. xr: magnifier without the placeholder lens on the student path (src/core, scene-u01-core.js).
+3. bio: SCRIPT section-18 marks for S5-05.fbr.1/.3/.4 (r-6).
+If a session ends: snapshot, re-launch with the same briefs (QA recheck review lists them).
 
 ## Next (ordered)
 
-1. Commit QA recheck + bio re-check; fix anything they find (owners per directory).
+1. Commit the three; quest-render-engineer re-measures the release projection (MJ-1); then T-007 code-complete.
 2. Then GATE: owner headset run (DC-040..055), biology teacher reads Update 01 text (D-025 item 6), release offer.
 
 ## Uncommitted work expected
 
-- Why uncommitted (01:43): QA recheck mid-edit in tools/ and src/dev/; snapshot refs/wip/20261206-014340. Progress ~93 %.
+- Why uncommitted (01:44): the three last-fix agents above.
 - Owner OK needed to delete the full Inter-*.woff2 (not shipped since the subset).
 
 ## Waiting on user
