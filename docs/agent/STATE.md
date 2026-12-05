@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-05 21:11 +0800 | HEAD at update: b7ebcf9 (+ this commit) | Branch: dev
+Updated: 2026-12-05 21:13 +0800 | HEAD at update: b7ebcf9 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -10,7 +10,7 @@ ACTIVE: T-007 Update 01 (D-018..D-030), docs/agent/tasks/T-007-update01-teacher-
 Done: Wave A (docs); Wave B1 (7 parts); Wave B2 4eb39c3: whole Update 01 runs behind `?preview=1&u01=1` on main /
 short / demo / demo5; audits 17/17 + 23/23; check GREEN. Driver timing: main 26:56 (28:16 with S0-01 at 90 s, ~16 s
 over the 28:00 cap), demo 8:03 vs ~7:11 design. Captures looked at: .shots/b2r-main2--011-S0-07-p1.png (room, hearts,
-cutaway, pad, controls) and ..--173-S4-04-p5.png (balloon on the 40x cutaway). Progress estimate ~75 %.
+cutaway, pad, controls) and ..--173-S4-04-p5.png (balloon on the 40x cutaway). Progress estimate ~80 % (told the owner 21:1x).
 
 RUNNING (disjoint files):
 1. Heart: E-002 committed 3ba2677 (baked, 224 kB GLB + 2 x 512^2 WebP). Owner: "improve more"; headset limit 2.4 MB;
@@ -34,8 +34,8 @@ If a session ends: snapshot, then re-launch the missing ones with the same file 
 
 ## Uncommitted work expected
 
-- Why uncommitted (21:11): lesson, xr, art-fix, sim and E-003 agents mid-edit. Snapshot refs/wip/20261205-211136
-  (+ untracked copies in .claude/state/wip/20261205-211136/). Restart dev server when quiet (new webpack config).
+- Why uncommitted (21:13): lesson, xr, art-fix, sim and E-003 agents mid-edit. Snapshot refs/wip/20261205-211359
+  (+ untracked copies in .claude/state/wip/20261205-211359/). Restart dev server when quiet (new webpack config).
 - Owner OK needed to delete the full Inter-Medium.woff2 / Inter-Bold.woff2 (no longer shipped since the subset).
 
 ## Waiting on user
