@@ -1,6 +1,6 @@
 # T-007 Update 01: the teacher's lesson, the cutaway artery model, the two hearts, the model room
 
-Status: in-progress   Owner: main session (orchestrates; each directory has one owner agent)   Priority: P0   Gate: user (GATE U1 after Wave A; D-008 lets Wave B start unless the owner objects)
+Status: review   Owner: main session (orchestrates; each directory has one owner agent)   Priority: P0   Gate: user (GATE U1 after Wave A; D-008 lets Wave B start unless the owner objects)
 
 ## Goal / acceptance criteria
 
@@ -65,7 +65,12 @@ only, never copied, traced, embedded or committed.
       Timing: main 26:56 driver (28:16 with S0-01 at 90 s: ~16 s over 28:00); demo 8:03 (design ~7:11). Owed: art
       kit bins + build pieces + Scene 4 wire/balloon at 40x + small-vessel inset; xr age-dial labels 35/45 overlap;
       bio µm lens scale row, S0-06.cap.5/.6 marks, S4-06 page 2; full Inter faces deletable (owner OK). Was: lesson-designer composes the room, new steps, build game, routes from the API notes — commit: <hash>
-- [ ] 6 Wave C RUNNING (19:5x): qa-verifier review (tools/*, src/dev/* except heart dev scenes, docs/reviews/qa-2026-12-05-
+- [x] 6 Wave C DONE 2026-12-06 08:24 (code-complete at 3cfbcf2): QA recheck df308cc preview PASS-WITH-DEVICE-CHECK;
+      MJ-1 closed 6f6a5de (release student JS 1,594,292 / gzip 502,679; headset 2,356,725 of 2.4 MB); r-1, r-3, r-4
+      (3cfbcf2), r-6 fixed; r-2 accepted (D-035); r-5 -> DC-057. Bio E-003 gates pass on desktop (1f6747b).
+- [ ] 7 GATE (owner): headset run DC-040..058; biology teacher reads all Update 01 text + TEACHER_GUIDE / WORKSHEET
+      (D-025 item 6); physician read of the listed rows if available; then release branch with the owner's push OK.
+      Was: Wave C RUNNING (19:5x): qa-verifier review (tools/*, src/dev/* except heart dev scenes, docs/reviews/qa-2026-12-05-
       T-007-u01.md); bio visual review + SCRIPT items (docs/content/*, docs/reviews/bio-2026-12-05-T-007-visual.md); xr
       age-dial labels (src/core/time-dials.js, dial.js); E-002 heart realism in parallel. Then fix round, device checks,
       teacher read, release branch.
