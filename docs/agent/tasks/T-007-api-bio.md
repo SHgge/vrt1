@@ -46,6 +46,18 @@ stats(), dispose() }`.
 - Programs: the stock std + map key (3 instances, condition C2: needs `World0_Mark3_Field` opaque or cut, else +1)
   and the plain std key (pane). Draws 4 (satin instance can be dropped -> 3; render allowed the third). Triangles
   1,082. Every material `fog: true` (amount 1).
+- `showModelStand(on)` (QA recheck r-4, 2026-12-06) and getter `modelStandShown`: shows / hides the cutaway's museum
+  stand (base plate, two steel fork posts, graphite saddles, the tall end cheeks at `CUTAWAY.xMin` / `xMax`, the ring
+  arm at `CUTAWAY.throat` and its forward stub), which is merged into `Room_Satin` and `Room_Graphite`. Its vertex
+  ranges (`geo.standRange`, like `mountRange`) are collapsed onto one point (zero-area triangles: no fragments) and
+  restored from a copy kept at build. Same draws (4), same programs, same triangle count; per state change one
+  `addUpdateRange` sub-upload per mesh (satin 90 vertices, graphite 116), a repeated call with the same state does
+  nothing; never per frame. `setHeartMounts` now uploads its own sub-range too, so both can happen in one frame.
+  `Room_Stand_Model.userData.shown` mirrors the state (the anchor stays). The lesson calls it from the cutaway's
+  `show(on)` (src/scenes/u01-room.js). The stand's table contact shadow is painted into Atlas A and STAYS when the
+  stand is hidden (no repaint, no 5.3 MiB re-upload in a page change): from the seat (eye 1.2) the soft 0.7 x 0.26 m
+  blob under the base plate lies behind the hearts' page panel on S4-06 / S4-10 (captures `.shots/r4-*`, 2026-12-06), so
+  it does not read as a stain; if a later layout uncovers the table centre, repaint only then (one upload, at the fade).
 
 ## 3. The cutaway LAD at 40x (src/bio/cutaway.js + src/bio/model-material.js)
 

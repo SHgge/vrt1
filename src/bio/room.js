@@ -715,7 +715,11 @@ function buildRoomGeometry(mounts) {
 		B.box([-T.half + 0.03, T.top - 0.12, T.far + 0.04], [T.half - 0.03, T.top - T.thick, T.far + 0.06], REG.graphite, 'pz nz ny');
 		B.box([-T.half + 0.03, T.top - 0.12, T.near - 0.06], [T.half - 0.03, T.top - T.thick, T.near - 0.04], REG.graphite, 'pz nz ny');
 	}
-	// cutaway stand: base plate, two fork posts with cradles, the ring arm
+	// cutaway stand: base plate, two fork posts with cradles, the ring arm;
+	// its vertex ranges are kept so showModelStand() can collapse / restore
+	// it (QA recheck r-4: the stand goes with the cutaway on the hearts'
+	// pages)
+	const standRange = { s0: S.count(), b0: B.count() };
 	{
 		const zc = -CUTAWAY_LAYOUT.distance;
 		const yAxis = CUTAWAY_LAYOUT.faceCentreY - CUTAWAY_LAYOUT.faceCentreLocalY;
@@ -734,6 +738,8 @@ function buildRoomGeometry(mounts) {
 		S.cylinder(xr, zc - 0.165, 0.007, T.top + 0.018, CUTAWAY_LAYOUT.ringCentreY, REG.steel, 10);
 		S.box([xr - 0.006, CUTAWAY_LAYOUT.ringCentreY - 0.006, zc - 0.165], [xr + 0.006, CUTAWAY_LAYOUT.ringCentreY + 0.006, zc - 0.006], REG.steel);
 	}
+	standRange.s1 = S.count();
+	standRange.b1 = B.count();
 	// heart mounts (D-034 follow-up, HEART_MOUNT): a small round graphite
 	// foot and a slim gunmetal post rising behind each heart into its mass;
 	// their vertex ranges are kept so setHeartMounts() can move them once
@@ -780,6 +786,7 @@ function buildRoomGeometry(mounts) {
 		satin: S.finish('Room_Satin_Geometry'),
 		graphite: B.finish('Room_Graphite_Geometry'),
 		mountRange,
+		standRange,
 	};
 }
 
@@ -864,6 +871,9 @@ export function createModelRoom(opts = {}) {
 			if (src.length !== (a1 - a0) * 3) throw new Error('room: mount vertex count changed');
 			const pos = g.attributes.position;
 			pos.array.set(src, a0 * 3);
+			// a sub-range upload, so it adds to (never replaces) a pending
+			// showModelStand range in the same frame
+			pos.addUpdateRange(a0 * 3, (a1 - a0) * 3);
 			pos.needsUpdate = true;
 			g.computeBoundingSphere();
 		}
@@ -875,6 +885,50 @@ export function createModelRoom(opts = {}) {
 		atlasA.needsUpdate = true;
 		return mounts;
 	}
+	// The cutaway's museum stand (QA recheck r-4): hidden with the cutaway
+	// by collapsing its vertex ranges in Room_Satin / Room_Graphite to one
+	// point (zero-area triangles: no fragments), restored from a copy kept
+	// here. No extra draw, no new program; one sub-range buffer upload per
+	// mesh per call (a call that does not change the state does nothing),
+	// never per frame. Its painted table shadow stays (T-007-api-bio).
+	const standKeep = [];
+	{
+		const r = geo.standRange;
+		for (const [g, a0, a1] of [[geo.satin, r.s0, r.s1], [geo.graphite, r.b0, r.b1]]) {
+			const arr = g.attributes.position.array;
+			standKeep.push({ g, a0, a1, copy: arr.slice(a0 * 3, a1 * 3) });
+		}
+	}
+	const standAnchor = group.getObjectByName('Room_Stand_Model');
+	standAnchor.userData.shown = true;
+	let standShown = true;
+	/** Show / hide the cutaway's stand (base plate, fork posts, cradles,
+	 *  end cheeks, ring arm). Idempotent; returns the new state. */
+	function showModelStand(on) {
+		on = !!on;
+		if (on === standShown) return standShown;
+		standShown = on;
+		for (const { g, a0, a1, copy } of standKeep) {
+			const pos = g.attributes.position;
+			const arr = pos.array;
+			if (on) arr.set(copy, a0 * 3);
+			else {
+				// every vertex onto the range's first (on the base plate)
+				const x = copy[0];
+				const y = copy[1];
+				const z = copy[2];
+				for (let i = a0 * 3; i < a1 * 3; i += 3) {
+					arr[i] = x;
+					arr[i + 1] = y;
+					arr[i + 2] = z;
+				}
+			}
+			pos.addUpdateRange(a0 * 3, (a1 - a0) * 3);
+			pos.needsUpdate = true;
+		}
+		standAnchor.userData.shown = on;
+		return standShown;
+	}
 	const ready = painted;
 	const meshes = [shell, sat, gr, paneMesh];
 	return {
@@ -884,6 +938,11 @@ export function createModelRoom(opts = {}) {
 		textures: [atlasA, atlasB],
 		ready,
 		setHeartMounts,
+		showModelStand,
+		/** True while the cutaway's stand is shown (showModelStand). */
+		get modelStandShown() {
+			return standShown;
+		},
 		stats() {
 			let triangles = 0;
 			for (const m of meshes) triangles += (m.geometry.index ? m.geometry.index.count : m.geometry.attributes.position.count) / 3;
