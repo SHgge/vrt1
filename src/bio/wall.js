@@ -665,7 +665,12 @@ export const RIDE_WALL = Object.freeze({
 	sheen: 0.15,
 	gloss: 6,
 	wrap: 0.45,
-	haze: 0.55,
+	// T-008 polish: the wall less pale under the pod's lamp (a lower gain and
+	// a rosier milk) and reddening a little more with the haze; the fog share
+	// at the sill's slant (7.5 m) stays about 29 % (UI-147: <= 60 %)
+	haze: 1.1,
+	gain: 0.88,
+	tint: [1.0, 0.8, 0.78],
 });
 
 export function createRideWall(options = {}) {
@@ -685,6 +690,9 @@ export function createRideWall(options = {}) {
 	// the wall stays the visible still reference through the haze (UI-147:
 	// fog share at d <= 60 %): the wall reddens slower than the cells
 	u.uHazeStrength.value = RIDE_WALL.haze;
+	u.uGain.value = RIDE_WALL.gain;
+	u.uMilk.value.multiply(new THREE.Color(...RIDE_WALL.tint));
+	u.uShade.value.multiply(new THREE.Color(...RIDE_WALL.tint));
 	// local +X (the flow) is seat forward after the group's turn
 	u.uFlowDir.value.set(0, 0, -1);
 	material.name = 'Bio_Wall';

@@ -716,6 +716,8 @@ uniform float uTreeWall;
 uniform vec4 uFocus;
 uniform vec4 uLadColumn;
 uniform vec4 uLadGeo;
+uniform float uLadWiden;
+uniform float uLadSleeve;
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
 varying vec3 vRest;
@@ -738,16 +740,24 @@ void main() {
 	if ( aBand.x > 6.5 ) {
 		vec4 cw = modelMatrix * vec4( position, 1.0 );
 		float sc = length( modelMatrix[ 0 ].xyz );
-		float fl = uTreeFloor * ( color.r < 0.1 || ( color.r > 0.37 && color.r < 0.47 ) ? 1.33 : 1.0 );
-		// L1 / L2: beyond the focus radius the tube thins away and pales into
-		// Network Mist (the body continues out of the view; never a cut end)
+		// uv.y: the vertex's floor factor (vessel-tree.js: trunks 1.33,
+		// veins 1.2 x their class, tapering towards spot ends and twig tips)
+		float fl = uTreeFloor * ( uv.y > 0.0 ? uv.y : ( color.r < 0.1 || ( color.r > 0.37 && color.r < 0.47 ) ? 1.33 : 1.0 ) );
+		// L1 / L2: beyond the focus radius the tube thins to half and fades
+		// into the room's clear colour (the fog colour, after the fog: the body
+		// continues out of the view; never a cut end, never a needle); the
+		// chest-wall vessels drawn away at L2 the same way (fo 1: not drawn)
 		float fo = uFocus.w > 0.0 ? smoothstep( uFocus.w * 0.7, uFocus.w, distance( position, uFocus.xyz ) ) : 0.0;
 		fo = max( fo, uTreeWall * step( 1.5, color.b ) );
-		p = position + normal * max( aBand.z, fl * length( cameraPosition - cw.xyz ) / max( sc, 1e-5 ) ) * ( 1.0 - fo );
+		float flR = fl * length( cameraPosition - cw.xyz ) / max( sc, 1e-5 );
+		p = position + normal * max( aBand.z, flR ) * ( 1.0 - 0.5 * fo );
+		vUv = vec2( uv.x, fo );
 		vRest = position;
 		vRegion = color;
-		vBand = vec4( aBand.xyz, max( aBand.w, fo ) );
-		vContractA = 1.0;
+		vBand = aBand;
+		// band 7: how many floor widths wide the tube is drawn (1 = a thin
+		// floor-sized line; the fragment keeps the rim to wider tubes)
+		vContractA = max( aBand.z, flR ) / max( flR, 1e-7 );
 		vec4 tw = modelMatrix * vec4( p, 1.0 );
 		vWorldPos = tw.xyz;
 		vWorldNormal = normalize( mat3( modelMatrix ) * n );
@@ -763,12 +773,18 @@ void main() {
 	// uLadColumn.x = diameter narrowing at the throat): sin^2 up to the throat
 	// at 0.4 of the plaque's length, cos^2 down beyond (age-u01 shape);
 	// aBand.z = LAD s (m true), uLadGeo = (throat s, plaque length, radius)
-	if ( aBand.x > 2.5 && aBand.x < 3.5 && aBand.z > 0.0 && uLadColumn.x > 0.0 && uLadGeo.w > 0.5 ) {
+	// L2 (body.js): the LAD's column drawn wider round the plaque place
+	// (uLadWiden, 'enlarged' hook) so the narrowing reads from the seat;
+	// back to the true width 2-3.5 cm (true) either side of the throat
+	if ( aBand.x > 2.5 && aBand.x < 3.5 && aBand.z > 0.0 && uLadGeo.w > 0.5 ) {
 		float d = aBand.z - uLadGeo.x;
+		float wid = 1.0 + ( uLadWiden - 1.0 ) * ( 1.0 - smoothstep( 0.02, 0.035, abs( d ) ) );
 		float up = uLadGeo.y * 0.4;
 		float dn = uLadGeo.y * 0.6;
 		float prof = d < 0.0 ? pow( sin( 1.5708 * clamp( ( d + up ) / up, 0.0, 1.0 ) ), 2.0 ) : pow( cos( 1.5708 * clamp( d / dn, 0.0, 1.0 ) ), 2.0 );
-		p -= normal * uLadGeo.z * uLadColumn.x * prof;
+		// with the plaque sleeve (uLadSleeve 1) the outer tube keeps its size
+		// and the narrowed column is drawn as the red core inside it
+		p += normal * uLadGeo.z * ( ( wid - 1.0 ) - wid * uLadColumn.x * prof * ( 1.0 - uLadSleeve ) );
 	}
 	float L = ${f5(HEART.ventricleLength)};
 	float s = p.y / L;
@@ -856,6 +872,8 @@ uniform vec4 uLadColumn; // sim: narrowing 0..1, plaque mm, plug 0..1, pulse pas
 uniform vec4 uLadFlow;   // sim: streaks upstream, beyond the spot, pulse beyond, -
 uniform vec4 uLadGeo;    // throat s (m true), plaque length (m true), LAD radius (model m), on 0/1
 uniform float uOverlayEdge; // dashed outline level (-1 = follow the overlay level)
+uniform float uLadSleeve;   // 1 = the plaque drawn as a pale sleeve round the narrowed column (L2)
+uniform vec3 uLadPlaque;    // its colour (Cap Ivory, lit)
 varying vec2 vUv;
 varying vec3 vM0;
 varying vec3 vM1;
@@ -887,6 +905,8 @@ float dashAt( float s, float x, float spacing, float phase, float lane ) {
 
 void main() {
 	int band = int( vBand.x + 0.5 );
+	// band 7: vUv.y = the focus / wall fade (vertex): gone at the end
+	if ( band == 7 && vUv.y > 0.985 ) discard;
 	// dithered dissolve (cut form swap, K.3.7): stable object-space noise
 	if ( uDissolve > 0.0 && h31( floor( vRest * 900.0 ) ) < uDissolve ) discard;
 	// E-003 upright presentation: the continued great vessels fade out over
@@ -938,8 +958,11 @@ void main() {
 		// the blood in a see-through vessel: tier and oxygen pick the colour,
 		// the twig ends fade to Network Mist (V.9.1)
 		int ci = int( vRegion.r * 16.0 + 0.5 );
-		albedo = mix( uTreeCol[ ci >= 6 ? ci - 6 : ci ], uTreeCol[ 6 ], vBand.w );
-		gloss = 0.3;
+		int tc = ci >= 6 ? ci - 6 : ci;
+		albedo = mix( uTreeCol[ tc ], uTreeCol[ 6 ], vBand.w );
+		// oxygen-rich (bright red) tubes carry a soft wet sheen, the dark
+		// plum ones stay nearly matte: a second cue beside the value (V.10.1)
+		gloss = tc == 0 || tc == 2 ? 0.75 : tc == 4 ? 0.35 : 0.12;
 	} else if ( band == 6 ) {
 		// the cut face: a matte specimen face (K.3.7)
 		gloss = 0.0;
@@ -977,6 +1000,19 @@ void main() {
 	float ladD = vBand.z - uLadGeo.x;
 	bool lad = band == 3 && vBand.z > 0.0 && uLadGeo.w > 0.5;
 	float plug = 0.0;
+	// L2 (body.js): the plaque in the see-through wall as a pale sleeve; the
+	// blood column inside it is the red core whose width (across the tube as
+	// seen) is the lumen's share of the diameter (V.10.1; bio to confirm)
+	if ( lad && uLadSleeve > 0.5 && uLadColumn.x > 0.0 ) {
+		float up = uLadGeo.y * 0.4;
+		float dn = uLadGeo.y * 0.6;
+		float prof = ladD < 0.0 ? pow( sin( 1.5708 * clamp( ( ladD + up ) / up, 0.0, 1.0 ) ), 2.0 ) : pow( cos( 1.5708 * clamp( ladD / dn, 0.0, 1.0 ) ), 2.0 );
+		float keep = 1.0 - uLadColumn.x * prof;
+		float cv = dot( normalize( vWorldNormal ), normalize( cameraPosition - vWorldPos ) );
+		float off = sqrt( max( 0.0, 1.0 - cv * cv ) );
+		float sleeve = smoothstep( keep - 0.06, keep + 0.04, off ) * smoothstep( 0.02, 0.12, prof );
+		albedo = mix( albedo, uLadPlaque, sleeve );
+	}
 	if ( lad && uLadColumn.z > 0.0 ) {
 		// short, at the throat (about 6-7 mm true), never a growing worm
 		plug = ( 1.0 - smoothstep( 0.0028, 0.004, abs( ladD ) ) ) * uLadColumn.z;
@@ -1091,8 +1127,21 @@ void main() {
 	// not darkened by the key; arteries outward, veins toward the heart
 	if ( band == 7 || lad ) {
 		float ndv = clamp( dot( N, V ), 0.0, 1.0 );
-		colour *= 1.0 + 0.08 * pow( 1.0 - ndv, 3.0 );
 		int ci = band == 7 ? int( vRegion.r * 16.0 + 0.5 ) : 0;
+		if ( band == 7 ) {
+			// a round tube: the blood column a little deeper at the edges, and
+			// the see-through wall showing as a soft pale rim where it is seen
+			// edge-on (thicker artery walls: a brighter rim; V.10.1)
+			int tr = ci >= 6 ? ci - 6 : ci;
+			float rim = pow( 1.0 - ndv, 3.0 );
+			// only where the tube is drawn wider than about two floor widths: a
+			// rim on a 2-3 px line would pale the whole line (thin pink sticks)
+			float wide = smoothstep( 1.4, 3.0, vContractA );
+			colour *= 1.0 - ( 0.2 - 0.2 * ndv ) * ( 0.4 + 0.6 * wide );
+			colour += uTreeCol[ 6 ] * uSkyColor * rim * ( tr == 0 || tr == 2 || tr == 4 ? 0.42 : 0.26 ) * ( 1.0 - vBand.w ) * wide;
+		} else {
+			colour *= 1.0 + 0.08 * pow( 1.0 - ndv, 3.0 );
+		}
 		bool veinFlow = ci >= 6;
 		int ti = veinFlow ? ci - 6 : ci;
 		float s = band == 7 ? vBand.y : vBand.z;
@@ -1128,6 +1177,9 @@ void main() {
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
 	#include <fog_fragment>
+	#ifdef USE_FOG
+	if ( band == 7 ) gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, smoothstep( 0.0, 0.95, vUv.y ) );
+	#endif
 	#include <dithering_fragment>
 }
 `;
@@ -1148,10 +1200,12 @@ const COLOR_SLOTS = [
 	0x000000, // 11
 ];
 
-/** Update 02 tree colours (ART_BIBLE V.6, V.9.9; F-010): 0-5 T1 / T2 / T3
- *  oxygen-rich then oxygen-poor, 6 Network Mist, 7 Flow Fleck, 8 Vein Fleck,
- *  9 the clot's plug (D.11 Clot Dark). */
-const TREE_COLORS = [0xa8201a, 0x57232f, 0xb2382c, 0x66293a, 0xbe5646, 0x7a3447, 0xeadfdb, 0xe0483a, 0x7e3346, 0x5a1612];
+/** Update 02 tree colours (ART_BIBLE V.6, V.9.9, V.10.1; F-010): 0-5 T1 /
+ *  T2 / T3 oxygen-rich then oxygen-poor, 6 Network Mist, 7 Flow Fleck, 8 Vein
+ *  Fleck, 9 the clot's plug (D.11 Clot Dark). T-008 polish: the plum rows
+ *  darker (hue 338-341, B/R 0.58-0.60: inside F-010's plum rule), the red
+ *  branch and twig rows more saturated, so the two classes part by value. */
+const TREE_COLORS = [0xa8201a, 0x4c1c2c, 0xb82c22, 0x5a2236, 0xc0443a, 0x6c2b40, 0xeadfdb, 0xe0483a, 0x7e3346, 0x5a1612];
 
 function litFrom(hex) {
 	const ref = new THREE.Color().setHex(0xfff6ea, THREE.SRGBColorSpace);
@@ -1194,6 +1248,9 @@ export function createHeartMaterial() {
 			uLadColumn: { value: new THREE.Vector4(0, 10, 0, 1) },
 			uLadFlow: { value: new THREE.Vector4(1, 1, 1, 0) },
 			uLadGeo: { value: new THREE.Vector4(0, 0.01, 0.0055, 0) },
+			uLadWiden: { value: 1 },
+			uLadSleeve: { value: 0 },
+			uLadPlaque: { value: litFrom(0xe4dac6) },
 			uOverlayEdge: { value: -1 },
 			uFocus: { value: new THREE.Vector4(0, 0, 0, 0) },
 	});

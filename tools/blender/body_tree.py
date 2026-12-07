@@ -44,6 +44,8 @@ import numpy as np
 
 KIND = {'A': 0, 'V': 1, 'PA': 2, 'PV': 3}
 VERSION = 1
+# T-008 polish: fewer, better twigs (the branches carry the density)
+TWIG_SCALE = 0.62
 
 
 def sstep(a, b, x):
@@ -219,7 +221,7 @@ class Tree:
             pos = int(round(np.clip(s.ptT, 0, 1) * 255))
             s0 = int(round(np.clip(s.s0 * 100, 0, 255)))
             length = arclen(s.P)[-1]
-            tw = int(round(np.clip(s.twigs * length, 0, 255)))
+            tw = int(round(np.clip(s.twigs * length * TWIG_SCALE, 0, 255)))
             pair = index[id(s.pair)] if s.pair is not None else 0xffff
             seed = (i * 2654435761) & 0xffff
             segb += struct.pack('<BBHBBBBHH', len(s.P), bits, parent, pos, s0, tw, s.flow, pair, seed)
@@ -366,6 +368,21 @@ def author(tree, ctx):
         # vertebral artery and vein up the back of the neck to the skull base
         T.pairs('vertebral' + nm, 2, [sca.pts[1], M([0.04, 1.43, -0.03], s), M([0.03, 1.48, -0.036], s), M([0.028, 1.53, -0.038], s), M([0.026, 1.56, -0.035], s)],
                 [3.6, 3.4, 3.3, 3.2, 3.0], sca, M([0.9, 0.0, -0.3], s), twigs=0)
+        # T-008 polish: the thyrocervical trunk's three branches - inferior
+        # thyroid (up and in behind the carotid to the thyroid's lower pole),
+        # transverse cervical and suprascapular (out across the root of the
+        # neck above the clavicle, to the trapezius and the scapula's top)
+        tct = sca.dense[int(np.argmin(np.linalg.norm(sca.dense - M([0.062, 1.402, -0.006], s), axis=1)))]
+        T.pairs('thyroidInf' + nm, 2, [tct, M([0.054, 1.428, -0.004], s), M([0.036, 1.44, 0.008], s), M([0.021, 1.444, 0.02], s)], [2.4, 2.2, 2.0, 1.8], sca,
+                M([0.5, 0.8, 0.0], s), twigs=0)
+        T.pairs('transverseCervical' + nm, 2, [tct, M([0.074, 1.424, -0.012], s), M([0.096, 1.432, -0.03], s), M([0.112, 1.432, -0.05], s)], [2.4, 2.2, 2.0, 1.8], sca,
+                M([0.0, 1.0, 0.2], s), twigs=6)
+        T.pairs('suprascapular' + nm, 2, [tct, M([0.08, 1.412, -0.002], s), M([0.11, 1.406, -0.02], s), M([0.132, 1.40, -0.044], s)], [2.4, 2.2, 2.0, 1.8], sca,
+                M([0.0, 1.0, 0.0], s), twigs=6)
+        # anterior jugular vein (superficial, front of the neck, into the
+        # external jugular low in the neck; no artery of its own)
+        T.V('anteriorJugular' + nm, 2, [ejv.dense[3], M([0.034, 1.405, zf(1.405, 0.034 * s) - 0.008], s), M([0.016, 1.44, zf(1.44, 0.016 * s) - 0.007], s),
+                                         M([0.011, 1.485, zf(1.485, 0.011 * s) - 0.008], s)], [3.4, 3.0, 2.8, 2.4], ejv, superficial=True)
         # internal thoracic: down behind the cartilages, 1-2 cm beside the
         # breastbone, on as the superior epigastric into the belly wall
         yy = [1.392, 1.35, 1.30, 1.25, 1.21, 1.16, 1.10, 1.06]
@@ -378,7 +395,12 @@ def author(tree, ctx):
             yk = rib[0][1] - 0.012
             start = ita.dense[int(np.argmin(np.abs(ita.dense[:, 1] - yk)))]
             path = [start] + [p - Y * 0.011 - (p - np.array([0, p[1], tz(p[1], 0.5)])) * 0.03 for p in rib[::2]]
-            T.pairs('intercostal%d%s' % (k, nm), 2, path, [2.0, 1.8, 1.6], ita, M([0.0, 0.9, -0.3], s), wall=True, twigs=14)
+            T.pairs('intercostal%d%s' % (k, nm), 2, path, [2.0, 1.8, 1.6], ita, M([0.0, 0.9, -0.3], s), wall=True, twigs=10)
+        # T-008 polish: musculophrenic, from the internal thoracic at the 6th
+        # space down and out along the costal margin
+        k6 = int(np.argmin(np.abs(ita.dense[:, 1] - 1.165)))
+        T.pairs('musculophrenic' + nm, 2, [ita.dense[k6], M([0.075, 1.135, zf(1.135, 0.075 * s) - 0.022], s), M([0.104, 1.105, zf(1.105, 0.104 * s) - 0.024], s),
+                                          M([0.124, 1.075, zf(1.075, 0.124 * s) - 0.026], s)], [2.0, 1.8, 1.6, 1.5], ita, M([0.0, 0.9, -0.3], s), wall=True, twigs=6)
         # axillary -> brachial; branches to the shoulder and the chest wall
         S, E, W = j(nm.lower() + '-shoulder'), j(nm.lower() + '-elbow'), j(nm.lower() + '-hand')
         ua = (E - S) / np.linalg.norm(E - S)
@@ -395,10 +417,21 @@ def author(tree, ctx):
         axa = T.A('axillary' + nm, 1, [sca.pts[-1], M([0.142, 1.388, -0.012], s), M([0.158, 1.372, -0.013], s), M([0.172, 1.35, -0.014], s), ax_end], [8, 7.6, 7.2, 7, 6.5], sca,
                   end='open', twigs=10)
         axv = T.vein_of(axa, sca.pair, Z * 0.6 + med * 0.8, 1.4)
-        T.pairs('thoracoacromial' + nm, 2, [axa.pts[1], M([0.15, 1.395, 0.022], s), M([0.168, 1.392, 0.036], s)], [2.6, 2.3, 2.0], axa, M([0.0, 0.8, 0.6], s), wall=True, twigs=14)
+        ta = T.pairs('thoracoacromial' + nm, 2, [axa.pts[1], M([0.15, 1.395, 0.022], s), M([0.168, 1.392, 0.036], s)], [2.6, 2.3, 2.0], axa, M([0.0, 0.8, 0.6], s),
+                     wall=True, twigs=8)
         T.pairs('thoracicLat' + nm, 2, [axa.pts[2], M([0.15, 1.30, 0.0], s), M([0.148, 1.24, 0.012], s), M([0.142, 1.18, 0.02], s)], [2.6, 2.4, 2.2, 2.0], axa,
-                M([0.0, 0.0, 1.0], s), wall=True, twigs=14)
-        T.pairs('subscapular' + nm, 2, [axa.pts[2], M([0.165, 1.31, -0.05], s), M([0.155, 1.25, -0.066], s)], [3.6, 3.0, 2.6], axa, M([0.0, 0.0, -1.0], s), twigs=6)
+                M([0.0, 0.0, 1.0], s), wall=True, twigs=8)
+        # T-008 polish: the thoracoacromial trunk's pectoral branch (down and
+        # in between the pectoral muscles) and deltoid branch (out in the
+        # deltopectoral groove); the subscapular on as the thoracodorsal down
+        # the back of the armpit, with the circumflex scapular to the scapula
+        T.pairs('pectoral' + nm, 2, [ta.pts[1], M([0.132, 1.372, zf(1.372, 0.132 * s) - 0.022], s), M([0.112, 1.335, zf(1.335, 0.112 * s) - 0.024], s),
+                                    M([0.096, 1.295, zf(1.295, 0.096 * s) - 0.026], s)], [2.2, 2.0, 1.8, 1.6], ta, M([0.6, 0.6, 0.0], s), wall=True, twigs=6)
+        T.pairs('deltoid' + nm, 2, [ta.pts[-1], M([0.183, 1.382, 0.034], s), M([0.196, 1.355, 0.03], s)], [2.0, 1.8, 1.6], ta, M([0.0, 0.6, 0.6], s), twigs=4)
+        sub = T.pairs('subscapular' + nm, 2, [axa.pts[2], M([0.165, 1.31, -0.05], s), M([0.155, 1.25, -0.066], s)], [3.6, 3.0, 2.6], axa, M([0.0, 0.0, -1.0], s),
+                      end='open', twigs=4)
+        T.pairs('thoracodorsal' + nm, 2, [sub.pts[-1], M([0.15, 1.20, -0.062], s), M([0.142, 1.14, -0.052], s)], [2.4, 2.2, 2.0], sub, M([0.0, 0.0, -1.0], s), twigs=6)
+        T.pairs('circumflexScap' + nm, 2, [sub.pts[1], M([0.135, 1.30, -0.078], s), M([0.112, 1.29, -0.088], s)], [2.2, 2.0, 1.8], sub, M([0.0, 1.0, 0.0], s), twigs=4)
         T.pairs('circumflexHum' + nm, 2, [axa.pts[-1], S + ua * 0.07 - Z * 0.035 - med * 0.004, S + ua * 0.065 - med * 0.03 - Z * 0.02], [2.4, 2.2, 2.0], axa,
                 ua * 0.8 + Z * 0.2, twigs=0)
         # brachial along the medial side of the upper arm to the elbow's front
@@ -419,6 +452,15 @@ def author(tree, ctx):
         T.vein_of(uln, brv, medf * 0.7 - Z * 0.3, 1.3)
         T.pairs('recurrentRad' + nm, 2, [rad.pts[1], E - medf * 0.02 + Z * 0.012 + ua * -0.02, E - medf * 0.028 - ua * 0.05], [1.8, 1.6, 1.5], rad, Z, twigs=0)
         T.pairs('interosseous' + nm, 2, [uln.pts[1], E + fa * 0.3 * Lf, E + fa * 0.62 * Lf - medf * 0.004], [2.0, 1.8, 1.6], uln, -Z, twigs=8)
+        # T-008 polish: the superficial palmar arch (the ulnar's end across the
+        # palm to the radial's end) and three common palmar digital pairs to
+        # the finger roots
+        arch = T.pairs('palmarArch' + nm, 2, [uln.pts[-1], W + fa * 0.07 + medf * 0.012 - Z * 0.006, W + fa * 0.072 + medf * 0.012 + Z * 0.01, rad.pts[-1]],
+                       [2.0, 1.9, 1.8, 1.7], uln, fa, twigs=0)
+        for i, zo in enumerate((-0.016, -0.004, 0.008)):
+            b0 = arch.dense[int(np.argmin(np.linalg.norm(arch.dense - (W + fa * 0.07 + medf * 0.012 + Z * zo), axis=1)))]
+            T.pairs('digital%d%s' % (i, nm), 2, [b0, W + fa * 0.095 + medf * 0.01 + Z * zo, W + fa * 0.12 + medf * 0.008 + Z * zo * 1.1], [1.6, 1.5, 1.4], arch, fa,
+                    twigs=0)
         # superficial veins: cephalic (thumb side, from the back of the hand to
         # the deltopectoral groove) and basilic (little-finger side, into the
         # brachial vein at mid arm); each starts in the spot of the artery that
@@ -432,6 +474,11 @@ def author(tree, ctx):
                   [E + fa * t * Lf + medf * 0.02 - Z * 0.018 for t in (0.35, 0.7)] + [uln.pts[-1]], [6, 5.5, 5, 4.2, 3.6, 2.6], brv, superficial=True)
         cep.pair = rad
         bas.pair = uln
+        # T-008 polish: the median cubital vein across the front of the elbow,
+        # from the cephalic below the elbow up and in to the basilic
+        kb = int(np.argmin(np.linalg.norm(bas.dense - (E + med * 0.034 - ua * 0.03), axis=1)))
+        kc = int(np.argmin(np.linalg.norm(cep.dense - (E + fa * 0.12 * Lf + Z * 0.024), axis=1)))
+        T.V('medianCubital' + nm, 2, [bas.dense[kb], E + Z * 0.03 + fa * 0.04 * Lf, cep.dense[kc]], [3.4, 3.4, 3.4], bas, end='open', superficial=True)
 
         # ------------------------------------------------ legs
         Hh, K, A = j(nm.lower() + '-upper-leg'), j(nm.lower() + '-knee'), j(nm.lower() + '-ankle')
@@ -490,6 +537,49 @@ def author(tree, ctx):
         for i, (dy, dx) in enumerate(((0.035, 0.006), (0.0, 0.012), (-0.035, 0.006))):
             T.pairs('renalSeg%d%s' % (i, nm), 2, [hil, kc + np.array([(-0.012 + dx) * s, dy * 0.6, 0.004]), kc + np.array([(0.004 + dx) * s, dy, 0.002])],
                     [2.4, 2.0, 1.8], ren, np.array([0.0, 0.0, 1.0]), twigs=4)
+
+    # ------------------------------------------------------------ azygos system and posterior intercostals
+    # T-008 polish: the azygos vein up the right side of the spine, arching
+    # forward over the right lung root into the superior vena cava; the
+    # hemiazygos and accessory hemiazygos on the left, crossing behind the
+    # aorta into it; posterior intercostal arteries from the descending aorta
+    # in spaces 5-10, round the back along the lower edge of each rib to the
+    # side, each with its vein above it into the azygos system
+    from body_inner import cage_half_width
+
+    def spine_z(y):
+        return zb(y, 0.0) + 0.05
+
+    k0 = int(np.argmin(np.abs(svc.dense[:, 1] - 1.338)))
+    azy = T.V('azygos', 1, [svc.dense[k0], [-0.034, 1.352, -0.014], [-0.026, 1.345, spine_z(1.345) + 0.01], [-0.017, 1.30, spine_z(1.30)], [-0.014, 1.20, spine_z(1.20)],
+                            [-0.012, 1.10, spine_z(1.10)], [-0.01, 1.01, spine_z(1.01)]], [9, 8.5, 8, 7, 6, 5, 4.5], svc)
+    ka = int(np.argmin(np.abs(azy.dense[:, 1] - 1.165)))
+    hemi = T.V('hemiazygos', 2, [azy.dense[ka], [0.0, 1.158, zb(1.158, 0.0) + 0.036], [0.017, 1.13, zb(1.13, 0.017) + 0.042], [0.018, 1.02, zb(1.02, 0.018) + 0.042]],
+               [5, 4.6, 4.4, 4], azy)
+    ka = int(np.argmin(np.abs(azy.dense[:, 1] - 1.215)))
+    hemiAcc = T.V('hemiazygosAcc', 2, [azy.dense[ka], [0.0, 1.222, zb(1.222, 0.0) + 0.036], [0.017, 1.25, zb(1.25, 0.017) + 0.042], [0.019, 1.33, zb(1.33, 0.019) + 0.045]],
+                  [4.4, 4.2, 4, 3.6], azy)
+    for s in (1, -1):
+        nm = 'L' if s > 0 else 'R'
+        for k in range(5, 11):
+            lat_end = ctx['ribs'][(s, k)][0]  # the rib arc's lateral end (mid-axillary)
+            y_lat = float(lat_end[1])
+
+            def ring_pt(phi, y):
+                zc = 0.5 * (zf(y, 0.0) + zb(y, 0.0))
+                Dv = (zc - zb(y, 0.0)) if phi > 90 else (zf(y, 0.0) - zc)
+                W_ = cage_half_width(y)
+                ph = math.radians(phi)
+                r = 1.0 / math.sqrt((math.sin(ph) / W_) ** 2 + (math.cos(ph) / Dv) ** 2) - 0.02
+                return np.array([s * math.sin(ph) * r, y, zc + math.cos(ph) * r])
+
+            yb = y_lat + 0.03 - 0.011
+            ka = int(np.argmin(np.abs(aorta.dense[:, 1] - min(yb - 0.02, 1.255))))
+            path = [aorta.dense[ka]] + [ring_pt(ph, y_lat - 0.011 + 0.03 * ((ph - 90.0) / 75.0) ** 1.2) for ph in (162.0, 140.0, 118.0, 96.0)]
+            pia = T.A('intercostalPost%d%s' % (k, nm), 2, path, [2.4, 2.2, 2.0, 1.8, 1.6], aorta, twigs=6)
+            pia.wall = True
+            pv = azy if s < 0 else (hemi if yb < 1.19 else hemiAcc)
+            T.vein_of(pia, pv, Y + Z * 0.1, 1.3, name='intercostalPostV%d%s' % (k, nm))
 
     gut = T.A('gut', 1, [aorta.dense[int(np.argmin(np.abs(aorta.dense[:, 1] - 1.125)))], [0.0, 1.105, tz(1.105, 0.55)], [0.004, 1.075, tz(1.075, 0.68)]],
               [7, 6, 5], aorta, twigs=0)
@@ -561,10 +651,42 @@ def pulmonary(T, ctx):
             # a spot about 2/3 of the way from the lobar end to the target
             spot = a.pts[-1] + (tgt - a.pts[-1]) * 0.85
             k = int(np.argmin(np.linalg.norm(a.dense - spot, axis=1)))
-            sa = T.add(Seg('pa%s_s%d' % (side, i), 'PA', 2, [a.dense[k], (a.dense[k] + spot) / 2 + np.array([0, 0.004, 0]), spot], [5, 4, 3.2], a, twigs=75))
+            # T-008 polish: a gentle arc (mid point off the chord by 8 % of it)
+            ch0 = spot - a.dense[k]
+            bow0 = np.cross(ch0, np.array([0.0, 0.0, 1.0]))
+            bow0 = bow0 / max(np.linalg.norm(bow0), 1e-9) * 0.08 * np.linalg.norm(ch0) * (1 if i % 2 else -1)
+            sa = T.add(Seg('pa%s_s%d' % (side, i), 'PA', 2, [a.dense[k], (a.dense[k] + spot) / 2 + bow0 + np.array([0, 0.004, 0]), spot], [5, 4, 3.2], a, twigs=30))
             kv = int(np.argmin(np.linalg.norm(v.dense - spot, axis=1)))
-            sv = T.add(Seg('pv%s_s%d' % (side, i), 'PV', 2, [v.dense[kv], (v.dense[kv] + spot) / 2 + np.array([0, -0.006, 0.006]), spot], [5, 4, 3.2], v))
+            sv = T.add(Seg('pv%s_s%d' % (side, i), 'PV', 2, [v.dense[kv], (v.dense[kv] + spot) / 2 + bow0 + np.array([0, -0.006, 0.006]), spot], [5, 4, 3.2], v))
             sa.pair, sv.pair = sv, sa
+            # T-008 polish: two sub-segmental pairs from the segment's outer
+            # half (a branching tree, not a brush of twigs), each artery and
+            # vein ending in one shared spot deeper in the lung
+            outw = spot - spec['hilum']
+            outw /= max(np.linalg.norm(outw), 1e-9)
+            dd = np.linalg.norm(mine - spot, axis=1)
+            ring = mine[(dd > 0.022) & (dd < 0.042)]
+            if len(ring) < 2:
+                continue
+            rel = ring - spot
+            score = rel @ outw
+            t1 = ring[int(np.argmax(score))]
+            u1 = (t1 - spot) / np.linalg.norm(t1 - spot)
+            ok = (rel / np.linalg.norm(rel, axis=1, keepdims=True)) @ u1 < 0.35
+            t2 = ring[ok][int(np.argmax(score[ok]))] if ok.any() else None
+            for j, (tgt, fa_) in enumerate(((t1, 0.62), (t2, 0.8))):
+                if tgt is None:
+                    continue
+                ia = int(len(sa.dense) * fa_)
+                iv = int(np.argmin(np.linalg.norm(sv.dense - sa.dense[ia], axis=1)))
+                b_a, b_v = sa.dense[ia], sv.dense[iv]
+                # a gentle arc (the mid point off the chord by 12 % of it)
+                ch = tgt - b_a
+                bow = np.cross(ch, outw)
+                bow = bow / max(np.linalg.norm(bow), 1e-9) * 0.12 * np.linalg.norm(ch) * (1 if j == 0 else -1)
+                ssa = T.add(Seg('pa%s_s%d_%d' % (side, i, j), 'PA', 2, [b_a, (b_a + tgt) / 2 + bow + np.array([0, 0.003, 0]), tgt], [3, 2.6, 2.2], sa, twigs=25))
+                ssv = T.add(Seg('pv%s_s%d_%d' % (side, i, j), 'PV', 2, [b_v, (b_v + tgt) / 2 + bow + np.array([0, -0.004, 0.004]), tgt], [3, 2.6, 2.2], sv))
+                ssa.pair, ssv.pair = ssv, ssa
 
 
 def build_table(S, inner, chest, log, out_path):
@@ -620,7 +742,7 @@ def build_table(S, inner, chest, log, out_path):
     counts = tree.counts()
     nseg = len(tree.segs)
     npts = sum(len(s.P) for s in tree.segs)
-    twigs = sum(int(round(np.clip(s.twigs * arclen(s.P)[-1], 0, 255))) for s in tree.segs)
+    twigs = sum(int(round(np.clip(s.twigs * arclen(s.P)[-1] * TWIG_SCALE, 0, 255))) for s in tree.segs)
     length = sum(arclen(s.P)[-1] for s in tree.segs)
     meta = {'segments': nseg, 'points': npts, 'bytes': len(blob), 'base64': int(math.ceil(len(blob) / 3) * 4), 'twigPairs': twigs,
             'trunks': sum(v for (k, t), v in counts.items() if t == 1), 'branches': sum(v for (k, t), v in counts.items() if t == 2),

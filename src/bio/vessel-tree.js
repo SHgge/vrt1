@@ -24,12 +24,22 @@
  *             streak speed factor k (multiples of 1/8), phase offset 0..1
  *             (+2 on chest / belly wall vessels: `uTreeWall` draws them away
  *             at L2 with the skin), pulse weight 0..1)
- * Arcs: Catmull-Rom (centripetal) through the table's points, rings every
- * 4.5 cm on trunks and 5 cm on branches (12 sides for the aorta, venae cavae
- * and pulmonary trunk, 8 for the other trunks, 6 for the thinnest trunks and
- * the branches, 5 for the finest branches and the twigs: 2 rings and a tip);
- * a branch starts on its parent's
- * centreline, inside the parent tube; spot ends close with a rounded tip.
+ * Arcs (T-008 polish, ART_BIBLE V.10.1): centripetal Catmull-Rom through
+ * the table's points sampled every 3 mm, then smoothed with both ends held
+ * until no bend is tighter than about three drawn radii (no corners); a
+ * branch takes off along a blend of its parent's course and its own (a
+ * rounded crotch at every fork); rings where the tangent has turned 10
+ * (trunks) or 17 (branches) degrees and at most 7.5-9 cm apart on straight
+ * runs, on parallel-
+ * transport frames (no twist); 12 sides for the aorta, venae cavae and
+ * pulmonary trunk, 8 for the other trunks, 6 for the thinnest trunks and the
+ * branches, 5 for the finest branches, 4 for the twigs; spot ends close with
+ * a rounded tip. `uv.y` is the floor-angle factor of the vertex: trunks
+ * 1.33, branches 1, veins 1.2 x their class, tapering towards spot ends.
+ * Twigs: 2.2-4.2 cm, leaving forward at 34-57 degrees and arcing (mostly
+ * back towards the parent's course), true radius 0.55 -> 0.3 mm and floor
+ * factor 0.9 -> 0.4 (they taper to a point), the vein twig beside the
+ * artery twig, the two meeting at the tip.
  *
  * `createVesselTree()` -> { mesh (`Body_Vessels`), material, stats() }.
  */
@@ -99,15 +109,148 @@ function speedOf(_kind, tier) {
 }
 
 function sidesOf(r, tier) {
-	if (tier >= 3) return 5;
+	if (tier >= 3) return 4;
 	if (tier === 2) return r >= 0.0018 ? 6 : 5;
 	if (r >= 0.0065) return 12;
 	return r >= 0.002 ? 8 : 6;
 }
 
-/** Ring spacing (m) per tier: trunks and branches follow gentle curves. */
-const RING = { 1: 0.045, 2: 0.05 };
+/**
+ * The look of the sweep (T-008 polish; ART_BIBLE V.10.1). Every value is a
+ * design value (hyp.), tuned on the sheet.
+ *   dense      centreline sample step (m) before the smoothing
+ *   smoothR    the drawn radius at L0 the corner rounding is sized for (m):
+ *              a bend never tighter than about 3 drawn radii
+ *   ringMax    the longest straight run between two rings (m) per tier
+ *   ringTurn   a ring wherever the tangent has turned this much (rad) per
+ *              tier (trunks 10 degrees: they are wide on screen at L1 / L2)
+ *   floor      floor-angle factor per vertex (uv.y, read by the band-7
+ *              vertex path): trunks 1.33 (0.20 degree), branches 1, veins
+ *              1.2 x their artery class (veins are wider, F-199 / R-11);
+ *              spot ends taper to `taper` of it
+ *   twig       seeded twig: length (m), take-off angle (rad), bend (rad),
+ *              true radius at the start / tip (m), floor factor start / tip,
+ *              mist at the tip, rings
+ */
+export const TREE_SWEEP = Object.freeze({
+	dense: 0.003,
+	smoothR: 0.003,
+	ringMax: { 1: 0.075, 2: 0.09 },
+	ringTurn: { 1: 0.18, 2: 0.3 },
+	floor: { trunk: 1.33, branch: 1.0, vein: 1.2, taper: 0.62 },
+	twig: { len: [0.022, 0.042], angle: [0.6, 1.0], bend: 0.35, r: [0.00055, 0.0003], floor: [0.9, 0.4], mist: 0.22, rings: 3 },
+});
 
+const SW = TREE_SWEEP;
+
+function smooth(x) {
+	const t = Math.min(1, Math.max(0, x));
+	return t * t * (3 - 2 * t);
+}
+
+/**
+ * A dense, smoothed centreline through `ctrl` (Vector3[]): centripetal
+ * Catmull-Rom sampled every `SW.dense`, then Laplacian passes with both ends
+ * held, as many as round a corner to about three drawn radii (`rDraw`).
+ * `marks` (control-point indices) come back as dense indices (`at`), where
+ * a chain is split into its segments; the first `hold` metres are not
+ * smoothed. Returns { x: Float64Array (xyz), n,
+ * acc: Float64Array (arc length), len, at }.
+ */
+function denseLine(ctrl, rDraw, marks = [], hold = 0) {
+	const curve = new THREE.CatmullRomCurve3(ctrl, false, 'centripetal');
+	const len0 = curve.getLength();
+	const n = Math.max(6, Math.ceil(len0 / SW.dense));
+	curve.arcLengthDivisions = Math.max(200, n * 3);
+	curve.updateArcLengths();
+	const pts = curve.getSpacedPoints(n);
+	const m = pts.length;
+	let a = new Float64Array(m * 3);
+	let b = new Float64Array(m * 3);
+	for (let i = 0; i < m; i++) {
+		a[i * 3] = pts[i].x;
+		a[i * 3 + 1] = pts[i].y;
+		a[i * 3 + 2] = pts[i].z;
+	}
+	const at = marks.map((k) => {
+		let best = 0;
+		let bd = Infinity;
+		for (let i = 0; i < m; i++) {
+			const d = pts[i].distanceToSquared(ctrl[k]);
+			if (d < bd) {
+				bd = d;
+				best = i;
+			}
+		}
+		return best;
+	});
+	const h = len0 / Math.max(m - 1, 1);
+	// the first `hold` metres stay as authored (a root leaving its cut end
+	// on the heart along the end's axis, so the tube covers the stub)
+	const i0 = Math.max(1, Math.ceil(hold / Math.max(h, 1e-6)));
+	const iters = Math.min(200, Math.max(6, Math.round(14 * (rDraw / Math.max(h, 1e-4)) ** 2)));
+	for (let it = 0; it < iters; it++) {
+		b.set(a);
+		for (let i = i0; i < m - 1; i++)
+			for (let k = 0; k < 3; k++) b[i * 3 + k] = 0.5 * a[i * 3 + k] + 0.25 * (a[(i - 1) * 3 + k] + a[(i + 1) * 3 + k]);
+		const t = a;
+		a = b;
+		b = t;
+	}
+	return withArc(a, m, at);
+}
+
+function withArc(x, m, at = []) {
+	const acc = new Float64Array(m);
+	for (let i = 1; i < m; i++) acc[i] = acc[i - 1] + Math.hypot(x[i * 3] - x[i * 3 - 3], x[i * 3 + 1] - x[i * 3 - 2], x[i * 3 + 2] - x[i * 3 - 1]);
+	return { x, n: m, acc, len: acc[m - 1], at };
+}
+
+/** The dense points i0..i1 of a chain's line as a line of its own. */
+function sliceLine(line, i0, i1) {
+	return withArc(line.x.slice(i0 * 3, (i1 + 1) * 3), i1 - i0 + 1);
+}
+
+function pointOf(line, i, out) {
+	return out.set(line.x[i * 3], line.x[i * 3 + 1], line.x[i * 3 + 2]);
+}
+
+function tangentOf(line, i, out) {
+	const i0 = Math.max(0, i - 1);
+	const i1 = Math.min(line.n - 1, i + 1);
+	out.set(line.x[i1 * 3] - line.x[i0 * 3], line.x[i1 * 3 + 1] - line.x[i0 * 3 + 1], line.x[i1 * 3 + 2] - line.x[i0 * 3 + 2]);
+	return out.normalize();
+}
+
+/** Point and tangent at the arc length d of a dense line. */
+function sampleAt(line, d, P, T) {
+	const L = line.len;
+	const dd = Math.min(L, Math.max(0, d));
+	let i = 1;
+	while (i < line.n - 1 && line.acc[i] < dd) i++;
+	const t = (dd - line.acc[i - 1]) / Math.max(line.acc[i] - line.acc[i - 1], 1e-9);
+	const x = line.x;
+	P.set(x[(i - 1) * 3] + (x[i * 3] - x[(i - 1) * 3]) * t, x[(i - 1) * 3 + 1] + (x[i * 3 + 1] - x[(i - 1) * 3 + 1]) * t, x[(i - 1) * 3 + 2] + (x[i * 3 + 2] - x[(i - 1) * 3 + 2]) * t);
+	if (T) T.set(x[i * 3] - x[(i - 1) * 3], x[i * 3 + 1] - x[(i - 1) * 3 + 1], x[i * 3 + 2] - x[(i - 1) * 3 + 2]).normalize();
+	return P;
+}
+
+/** Index of the dense point nearest to p. */
+function nearestIndex(line, p) {
+	let best = 0;
+	let bd = Infinity;
+	for (let i = 0; i < line.n; i++) {
+		const dx = line.x[i * 3] - p.x;
+		const dy = line.x[i * 3 + 1] - p.y;
+		const dz = line.x[i * 3 + 2] - p.z;
+		const d = dx * dx + dy * dy + dz * dz;
+		if (d < bd) {
+			bd = d;
+			best = i;
+		}
+	}
+	return best;
+}
 
 function lerpAt(acc, values, d) {
 	if (d <= 0) return values[0];
@@ -121,10 +264,10 @@ function lerpAt(acc, values, d) {
 
 /**
  * Build the swept geometry. Options: `twigs` (default true), `ring` (one
- * ring spacing in m for every tier; default per tier).
+ * ring spacing in m for every tier; default adaptive per tier).
  */
 export function buildVesselGeometry(table = decodeVesselTable(), options = {}) {
-	const ring = options.ring || 0;
+	const ringFixed = options.ring || 0;
 	const P = [];
 	const N = [];
 	const B = [];
@@ -132,138 +275,302 @@ export function buildVesselGeometry(table = decodeVesselTable(), options = {}) {
 	const U = [];
 	const I = [];
 	let nv = 0;
-	const stats = { tubes: 0, twigPairs: 0, triangles: 0, byTier: { 1: 0, 2: 0, 3: 0 } };
+	const stats = { tubes: 0, twigPairs: 0, triangles: 0, byTier: { 1: 0, 2: 0, 3: 0 }, rings: 0 };
 	const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
 	const tmp = new THREE.Vector3();
 	const tmpN = new THREE.Vector3();
+	const tan = new THREE.Vector3();
+	const prevT = new THREE.Vector3();
+	const nrm = new THREE.Vector3();
+	const bin = new THREE.Vector3();
+	const axis = new THREE.Vector3();
+	const q = new THREE.Quaternion();
 
 	/**
-	 * Sweep one tube along `pts` (Vector3[]), radius per point `rad`, with s
-	 * from s0. `opts`: tier, kind, spot (closing tip + mist fade), phase,
-	 * pulse weight start (fades along T2), mistLen.
+	 * Sweep one tube along a dense line. `rad(d)` true radius at arc length
+	 * d, `flo(u)` floor factor at u 0..1, `mist(d)` 0..1. `opts`: tier,
+	 * kind, spot (closing tip), phase, pulse weight start, s0, rings (fixed
+	 * count, twigs), sides.
 	 */
-	function sweep(pts, rad, s0, opts) {
-		const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
-		const len = curve.getLength();
-		const segs = Math.max(2, Math.ceil(len / (opts.tier >= 3 ? len / 2 : ring || RING[opts.tier])));
-		const frames = curve.computeFrenetFrames(segs, false);
-		const sides = sidesOf(Math.max(...rad), opts.tier);
+	function sweep(line, opts, rad, flo, mist) {
+		const len = line.len;
 		const tierOxy = (opts.tier - 1) * 2 + (oxygenRich(opts.kind) ? 0 : 1);
 		const code = (tierOxy + (flowsToHeart(opts.kind) ? 6 : 0)) / 16;
 		const k = opts.tier >= 3 ? 0 : speedOf(opts.kind, opts.tier);
 		const pulse0 = opts.tier >= 3 || flowsToHeart(opts.kind) ? 0 : opts.tier === 1 ? 1 : 0.6;
-		const radAcc = rad.map((_, i) => (i / Math.max(rad.length - 1, 1)) * len);
+		const sides = opts.sides;
+		// ring positions: at both ends, wherever the tangent has turned by
+		// `ringTurn`, and at most `ringMax` apart (straight runs stay light)
+		const at = [0];
+		if (opts.rings) {
+			for (let j = 1; j < opts.rings; j++) at.push(Math.round((j * (line.n - 1)) / opts.rings));
+		} else {
+			const maxRun = ringFixed || SW.ringMax[opts.tier] || 0.07;
+			tangentOf(line, 0, prevT);
+			let last = 0;
+			const minRun = Math.max(0.004, 0.8 * opts.rDraw);
+			for (let i = 1; i < line.n - 1; i++) {
+				tangentOf(line, i, tan);
+				const run = line.acc[i] - line.acc[last];
+				const turn = Math.acos(Math.min(1, Math.max(-1, tan.dot(prevT))));
+				if ((turn >= (SW.ringTurn[opts.tier] || 0.3) && run >= minRun) || run >= maxRun) {
+					// a long straight run ends in evenly spaced rings
+					at.push(i);
+					last = i;
+					prevT.copy(tan);
+				}
+			}
+			// the last ring not too close to the end
+			if (at.length > 1 && line.acc[line.n - 1] - line.acc[at[at.length - 1]] < 0.5 * minRun) at.pop();
+		}
+		at.push(line.n - 1);
 		const base = nv;
-		for (let j = 0; j <= segs; j++) {
-			const u = j / segs;
-			curve.getPointAt(u, tmp);
-			const d = u * len;
-			const r = lerpAt(radAcc, rad, d);
-			const mist = opts.spot ? smooth((d - (len - opts.mistLen)) / opts.mistLen) * (opts.mistMax || 1) : 0;
+		// parallel-transport frames (no twist, no flips)
+		tangentOf(line, 0, prevT);
+		nrm.set(0, 1, 0);
+		if (Math.abs(prevT.y) > 0.9) nrm.set(1, 0, 0);
+		nrm.addScaledVector(prevT, -nrm.dot(prevT)).normalize();
+		for (let j = 0; j < at.length; j++) {
+			const i = at[j];
+			tangentOf(line, i, tan);
+			if (j > 0) {
+				axis.crossVectors(prevT, tan);
+				const sl = axis.length();
+				if (sl > 1e-6) {
+					q.setFromAxisAngle(axis.multiplyScalar(1 / sl), Math.atan2(sl, prevT.dot(tan)));
+					nrm.applyQuaternion(q);
+				}
+				nrm.addScaledVector(tan, -nrm.dot(tan)).normalize();
+			}
+			prevT.copy(tan);
+			bin.crossVectors(tan, nrm);
+			pointOf(line, i, tmp);
+			const d = line.acc[i];
+			const u = d / Math.max(len, 1e-9);
+			const r = rad(d);
+			const ms = mist(d);
+			const fl = flo(u);
 			const pw = opts.tier === 2 ? pulse0 * (1 - u) : pulse0;
-			for (let i = 0; i < sides; i++) {
-				const a = (2 * Math.PI * i) / sides;
-				tmpN.copy(frames.normals[j]).multiplyScalar(Math.cos(a)).addScaledVector(frames.binormals[j], Math.sin(a));
+			for (let s = 0; s < sides; s++) {
+				const a = (2 * Math.PI * s) / sides;
+				tmpN.copy(nrm).multiplyScalar(Math.cos(a)).addScaledVector(bin, Math.sin(a));
 				P.push(tmp.x, tmp.y, tmp.z);
 				N.push(tmpN.x, tmpN.y, tmpN.z);
-				B.push(BAND_TREE, s0 + d, r, mist);
+				B.push(BAND_TREE, opts.s0 + d, r, ms);
 				C.push(code, k, opts.phase, pw);
-				U.push(i / sides, 0);
+				U.push(s / sides, fl);
 			}
 			nv += sides;
 		}
+		const segs = at.length - 1;
 		for (let j = 0; j < segs; j++)
-			for (let i = 0; i < sides; i++) {
-				const a = base + j * sides + i;
-				const b = base + j * sides + ((i + 1) % sides);
+			for (let s = 0; s < sides; s++) {
+				const a = base + j * sides + s;
+				const b = base + j * sides + ((s + 1) % sides);
 				const c = a + sides;
 				const e = b + sides;
 				I.push(a, b, c, b, e, c);
 			}
 		let tris = segs * sides * 2;
 		if (opts.spot) {
-			// rounded closing tip: one vertex on the axis pushed out by r along
-			// the tangent (the vertex shader applies the same floor clamp)
-			const end = curve.getPointAt(1);
-			const tan = frames.tangents[segs];
+			// rounded closing tip: one vertex on the axis pushed out along the
+			// tangent (the vertex shader applies the same floor clamp)
+			pointOf(line, line.n - 1, tmp);
+			tangentOf(line, line.n - 1, tan);
 			const tip = nv;
-			P.push(end.x, end.y, end.z);
+			P.push(tmp.x, tmp.y, tmp.z);
 			N.push(tan.x, tan.y, tan.z);
-			B.push(BAND_TREE, s0 + len, rad[rad.length - 1], opts.mistMax || 1);
+			B.push(BAND_TREE, opts.s0 + len, rad(len), opts.tipMist !== undefined ? opts.tipMist : mist(len));
 			C.push(code, k, opts.phase, 0);
-			U.push(0, 0);
+			U.push(0, flo(1));
 			nv++;
 			const last = base + segs * sides;
-			for (let i = 0; i < sides; i++) I.push(last + i, last + ((i + 1) % sides), tip);
+			for (let s = 0; s < sides; s++) I.push(last + s, last + ((s + 1) % sides), tip);
 			tris += sides;
 		}
 		stats.triangles += tris;
 		stats.byTier[Math.min(3, opts.tier)] += tris;
+		stats.rings += at.length;
 		stats.tubes++;
-		return { curve, len, s0 };
 	}
 
+	// 1. smoothed centrelines. A trunk and the child that CONTINUES it (from
+	// its open end, the best-aligned one) are smoothed as one chain and split
+	// at the join, so a continued course never shows a corner; every other
+	// child takes off along a blend of its parent's course and its own (an
+	// acute take-off, a rounded crotch at a fork)
+	const segs = table.segs;
+	const cont = new Array(segs.length).fill(-1);
+	const isCont = new Array(segs.length).fill(false);
+	const eDir = new THREE.Vector3();
+	const sDir = new THREE.Vector3();
+	for (const p of segs) {
+		if (p.spot || p.points.length < 2) continue;
+		let best = -1;
+		let bd = 0.2;
+		eDir.subVectors(p.points[p.points.length - 1], p.points[p.points.length - 2]).normalize();
+		for (const c of segs) {
+			if (c.parent !== p.index || c.at < 0.97 || c.points.length < 2) continue;
+			const dd = sDir.subVectors(c.points[1], c.points[0]).normalize().dot(eDir);
+			if (dd > bd) {
+				bd = dd;
+				best = c.index;
+			}
+		}
+		if (best >= 0) {
+			cont[p.index] = best;
+			isCont[best] = true;
+		}
+	}
+	const lines = new Array(segs.length);
+	const pTan = new THREE.Vector3();
+	const d0 = new THREE.Vector3();
+	const rDrawOf = (seg) => Math.max(Math.max(...seg.radii), SW.smoothR * (seg.tier === 1 ? 1.33 : 1));
+	for (const head of segs) {
+		if (isCont[head.index]) continue;
+		const ctrl = head.points.map((p) => p.clone());
+		if (head.parent >= 0 && lines[head.parent]) {
+			const pl = lines[head.parent];
+			// the first point snapped onto the parent's smoothed centreline
+			const k0 = nearestIndex(pl, ctrl[0]);
+			pointOf(pl, k0, ctrl[0]);
+			tangentOf(pl, k0, pTan);
+			if (ctrl.length > 1) {
+				d0.subVectors(ctrl[1], ctrl[0]);
+				const l1 = d0.length();
+				d0.multiplyScalar(1 / Math.max(l1, 1e-9));
+				const c = pTan.dot(d0);
+				// recurrent branches (turning back) leave as authored
+				if (c > -0.3 && c < 0.94) {
+					const rP = Math.max(...segs[head.parent].radii);
+					const g = Math.min(0.4 * l1, Math.max(2.5 * Math.max(rP, SW.smoothR), 0.008));
+					const dir = pTan.clone().multiplyScalar(0.9).add(d0).normalize();
+					ctrl.splice(1, 0, ctrl[0].clone().addScaledVector(dir, g));
+				}
+			}
+			head.attachIndex = k0;
+		}
+		const chain = [head];
+		const marks = [];
+		let rDraw = rDrawOf(head);
+		for (let c = cont[head.index]; c >= 0; c = cont[c]) {
+			marks.push(ctrl.length - 1);
+			for (const p of segs[c].points.slice(1)) ctrl.push(p.clone());
+			chain.push(segs[c]);
+			rDraw = Math.max(rDraw, rDrawOf(segs[c]));
+		}
+		// a root (from a cut end on the heart) keeps its first course along
+		// the end's axis (the table's first two points)
+		const hold = head.parent < 0 && ctrl.length > 2 ? ctrl[0].distanceTo(ctrl[1]) + 0.006 : 0;
+		const line = denseLine(ctrl, rDraw, marks, hold);
+		const cuts = [0, ...line.at, line.n - 1];
+		for (let j = 0; j < chain.length; j++) {
+			const part = chain.length === 1 ? line : sliceLine(line, cuts[j], cuts[j + 1]);
+			part.rDraw = rDrawOf(chain[j]);
+			lines[chain[j].index] = part;
+			// a continued child starts at its parent's last point
+			if (j > 0) chain[j].attachIndex = lines[chain[j - 1].index].n - 1;
+		}
+	}
+
+	// 2. tubes
 	const swept = [];
 	for (const seg of table.segs) {
+		const line = lines[seg.index];
 		let s0 = seg.s0;
 		if (seg.parent >= 0) {
 			const p = swept[seg.parent];
-			s0 = p.s0 + seg.at * p.len;
+			s0 = p.s0 + (p.line.acc[seg.attachIndex] || seg.at * p.line.len);
 		}
 		const rnd = seededRandom(seg.seed + 11);
-		// the phase carries +2 on chest / belly wall vessels (drawn away at L2)
-		const res = sweep(seg.points, seg.radii, s0, { tier: seg.tier, kind: seg.kind, spot: seg.spot, phase: rnd() + (seg.wall ? 2 : 0), mistLen: 0.02, mistMax: 0.55 });
-		res.seg = seg;
-		swept.push(res);
+		const len = line.len;
+		const radAcc = seg.radii.map((_, i) => (i / Math.max(seg.radii.length - 1, 1)) * len);
+		const vein = seg.kind === 'V';
+		const f0 = (seg.tier === 1 ? SW.floor.trunk : SW.floor.branch) * (vein ? SW.floor.vein : 1);
+		const mistLen = Math.min(0.02, 0.35 * len);
+		sweep(
+			line,
+			{
+				tier: seg.tier,
+				kind: seg.kind,
+				spot: seg.spot,
+				// the phase carries +2 on chest / belly wall vessels (drawn away at L2)
+				phase: rnd() + (seg.wall ? 2 : 0),
+				s0,
+				sides: sidesOf(Math.max(...seg.radii), seg.tier),
+				rDraw: line.rDraw,
+				tipMist: seg.spot ? 0.4 : 0,
+			},
+			// spot ends taper in true size too (to 55 % over their last half)
+			(d) => lerpAt(radAcc, seg.radii, d) * (seg.spot ? 1 - 0.45 * smooth((d / Math.max(len, 1e-9) - 0.5) / 0.5) : 1),
+			(u) => f0 * (seg.spot ? 1 - (1 - SW.floor.taper) * smooth((u - 0.55) / 0.45) : 1),
+			// the rings of a short straight branch are far apart and a vertex
+			// value spreads over the whole last interval: the last ring takes a
+			// light mist only, the rounded tip the Network Mist share
+			(d) => (seg.spot ? smooth((d - (len - mistLen)) / mistLen) * 0.12 : 0),
+		);
+		swept.push({ seg, line, s0 });
 	}
 
-	// T3 twigs: seeded artery + vein pairs ending in one spot
+	// 3. T3 twigs: seeded artery + vein pairs ending in one spot. The artery
+	// twig leaves forward at an acute angle and arcs; its vein runs beside
+	// it from the paired vein and meets it at the tip (the closed loop)
 	if (options.twigs !== false) {
 		const A = new THREE.Vector3();
 		const T = new THREE.Vector3();
 		const side = new THREE.Vector3();
 		const Vs = new THREE.Vector3();
-		const E = new THREE.Vector3();
-		const M = new THREE.Vector3();
 		const up = new THREE.Vector3(0, 1, 0);
+		const tw = SW.twig;
 		for (const res of swept) {
 			const seg = res.seg;
 			if (!seg.twigs || seg.pair < 0) continue;
 			const pair = swept[seg.pair];
 			const rnd = seededRandom(seg.seed + 101);
-			const acc = seg.room.map((_, i) => (i / Math.max(seg.room.length - 1, 1)) * res.len);
+			const acc = seg.room.map((_, i) => (i / Math.max(seg.room.length - 1, 1)) * res.line.len);
 			for (let n = 0; n < seg.twigs; n++) {
-				const u = Math.min(0.92, Math.max(0.08, (n + 0.5 + 0.7 * (rnd() - 0.5)) / seg.twigs));
-				res.curve.getPointAt(u, A);
-				res.curve.getTangentAt(u, T);
-				const room = Math.max(0, lerpAt(acc, seg.room, u * res.len));
-				// a random direction across the parent, kept inside the skin by
-				// the table's room (tissue beyond the tube wall)
-				const ang = rnd() * Math.PI * 2;
+				const u = Math.min(0.9, Math.max(0.1, (n + 0.5 + 0.6 * (rnd() - 0.5)) / seg.twigs));
+				const dA = u * res.line.len;
+				sampleAt(res.line, dA, A, T);
+				const room = Math.max(0, lerpAt(acc, seg.room, dA));
+				// a random side across the parent, kept inside the skin by the
+				// table's room (tissue beyond the tube wall)
 				side.copy(Math.abs(T.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : up).cross(T).normalize();
-				side.applyAxisAngle(T, ang);
-				const L = 0.025 + 0.02 * rnd();
-				const out = Math.min(L * 0.7, Math.max(0.004, room - 0.003));
-				E.copy(A).addScaledVector(T, L * 0.7 * (rnd() < 0.5 ? 1 : -0.6)).addScaledVector(side, out);
-				// vein twig from the nearest point of the paired vein
-				let best = 0;
-				let bd = Infinity;
-				for (let q = 0; q <= 24; q++) {
-					pair.curve.getPointAt(q / 24, M);
-					const dd = M.distanceToSquared(A);
-					if (dd < bd) {
-						bd = dd;
-						best = q / 24;
-					}
+				side.applyAxisAngle(T, rnd() * Math.PI * 2);
+				const th = tw.angle[0] + (tw.angle[1] - tw.angle[0]) * rnd();
+				let L = tw.len[0] + (tw.len[1] - tw.len[0]) * rnd();
+				const reach = Math.max(0.005, room - 0.003);
+				if (L * Math.sin(th) * 0.85 > reach) L = reach / (Math.sin(th) * 0.85);
+				L = Math.max(0.012, L);
+				// the arc: the twig turns back toward the parent's course (most)
+				// or on outward (some), never a hook
+				const bend = (rnd() < 0.7 ? -1 : 0.6) * tw.bend * (0.6 + 0.4 * rnd());
+				const ctrl = [A.clone()];
+				const dir = T.clone().multiplyScalar(Math.cos(th)).addScaledVector(side, Math.sin(th));
+				const step = L / 3;
+				const pnt = A.clone();
+				let ang = th;
+				for (let j = 0; j < 3; j++) {
+					pnt.addScaledVector(dir, step);
+					ctrl.push(pnt.clone());
+					ang = Math.min(1.35, Math.max(0.15, ang + bend));
+					dir.copy(T).multiplyScalar(Math.cos(ang)).addScaledVector(side, Math.sin(ang));
 				}
-				pair.curve.getPointAt(best, Vs);
-				const twigRad = [0.0006, 0.0005, 0.00045];
-				// a gentle arc leaving the parent along its course, never a hook
-				const aMid = A.clone().addScaledVector(T, L * 0.3 * Math.sign(E.clone().sub(A).dot(T))).lerp(E, 0.45);
-				const vMid = Vs.clone().lerp(E, 0.5).lerp(aMid, 0.5);
-				const tw = { tier: 3, spot: true, phase: seg.wall ? 2 : 0, mistLen: 0.012, mistMax: 0.4 };
-				sweep([A.clone(), aMid, E.clone()], twigRad, res.s0 + u * res.len, { ...tw, kind: seg.kind });
-				sweep([Vs.clone(), vMid, E.clone()], twigRad, pair.s0 + best * pair.len, { ...tw, kind: pair.seg.kind });
+				const E = ctrl[3];
+				// vein twig: from the nearest point of the paired vein, beside the
+				// artery twig, converging on the same tip
+				const kv = nearestIndex(pair.line, A);
+				pointOf(pair.line, kv, Vs);
+				const off = Vs.clone().sub(A);
+				const vctrl = [Vs.clone(), ctrl[1].clone().addScaledVector(off, 0.75), ctrl[2].clone().addScaledVector(off, 0.4), E.clone()];
+				const aLine = denseLine(ctrl, 0);
+				const vLine = denseLine(vctrl, 0);
+				const twOpts = { tier: 3, spot: true, phase: seg.wall ? 2 : 0, rings: tw.rings, sides: sidesOf(0, 3) };
+				const radF = (line) => (d) => tw.r[0] + (tw.r[1] - tw.r[0]) * (d / Math.max(line.len, 1e-9));
+				const mistF = (line) => (d) => smooth((d / Math.max(line.len, 1e-9) - 0.7) / 0.3) * tw.mist;
+				const floF = (k) => (uu) => k * (tw.floor[0] + (tw.floor[1] - tw.floor[0]) * uu);
+				sweep(aLine, { ...twOpts, kind: seg.kind, s0: res.s0 + dA }, radF(aLine), floF(1), mistF(aLine));
+				sweep(vLine, { ...twOpts, kind: pair.seg.kind, s0: pair.s0 + pair.line.acc[kv] }, radF(vLine), floF(pair.seg.kind === 'V' ? SW.floor.vein : 1), mistF(vLine));
 				stats.twigPairs++;
 			}
 		}
@@ -274,7 +581,8 @@ export function buildVesselGeometry(table = decodeVesselTable(), options = {}) {
 	g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
 	g.setAttribute('aBand', new THREE.Float32BufferAttribute(B, 4));
 	g.setAttribute('color', new THREE.Float32BufferAttribute(C, 4));
-	// uv.x: the angle round the tube (0..1) for the streaks' lanes
+	// uv.x: the angle round the tube (0..1) for the streaks' lanes; uv.y: the
+	// floor-angle factor of this vertex (trunks, veins wider, tapered ends)
 	g.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2));
 	g.setIndex(nv > 65535 ? new THREE.Uint32BufferAttribute(I, 1) : new THREE.Uint16BufferAttribute(I, 1));
 	g.computeBoundingBox();
@@ -287,11 +595,6 @@ export function buildVesselGeometry(table = decodeVesselTable(), options = {}) {
 	stats.tableBytes = table.bytes;
 	stats.buildMs = typeof performance !== 'undefined' ? Math.round(performance.now() - t0) : 0;
 	return { geometry: g, stats };
-}
-
-function smooth(x) {
-	const t = Math.min(1, Math.max(0, x));
-	return t * t * (3 - 2 * t);
 }
 
 /**

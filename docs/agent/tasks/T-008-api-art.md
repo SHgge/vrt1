@@ -98,3 +98,26 @@ rideRoot.add(createRideWall({ depth: 3.5 }).group);
 Captures (`docs/research/evidence/T-008-art/`): `art-L0`, `art-L0-close`, `art-L1`, `art-L2`, `art-L2-close-blocked`,
 `art-pod`, `art-ride` (desktop) and `artxr-xr-{L0,L1,L2,pod,ride}` (emulated XR). Re-shoot: `bash tools/shot.sh --label
 art dev=u02-art art=<L0|L1|L2|pod|ride> [look=close] [lad=today|blocked] [t=0.12] [calm=1]`.
+
+## 6. Polish pass (2026-12-08; ART_BIBLE V.10.1)
+
+API: nothing renamed or removed. Added only: `BODY_LEVELS.*.ladWiden` / `ladSleeve` (L2: 1.8 / 1; `setLevel` sets them and
+adds 'enlarged' to `Body_Heart_Model.userData.exaggeration` at L2 only); `TREE_SWEEP` (export of vessel-tree.js, the sweep's
+look values); `Bio_HeartModel` uniforms `uLadWiden`, `uLadSleeve`, `uLadPlaque` (same program; the band-7 path now reads
+`uv.y` as the per-vertex floor factor and fades the far tree into `fogColor`); `RIDE_WALL.gain` / `tint`; `?dev=u02-art`
+option `room=xr` (the body in xr's `createU02Room`, xr's placement, the environment's own background).
+
+| Item | Value |
+|---|---|
+| Tree | 425 segments (91 / 334), 1,732 points, 98 twig pairs, 45.6 m; 23,812 triangles (T1 6,880, T2 11,444, T3 5,488), 14,401 vertices, 621 tubes, 1 draw, `Bio_HeartModel` (0 new programs); sweep 55-57 ms at load; table 18,974 B (base64 25,300; module 27,463 B) |
+| `Body_Skin` | unchanged mesh (8,512 triangles, ranges, draw order); `body-u02.glb` 112,148 B (gzip -9 84,272), SHA-256 `c1ab2899115d...f357` (extras carry the new table numbers), bit-identical on a second run |
+| Frames (dev rig) | L0 12 calls / 49,914 triangles; L1 4 / 44,438; L2 4 / 37,366; pod 13 / 59,706; ride 8 / 28,072 |
+| LAD from the seat (L2) | healthy vs today (frozen frame): 10 x 21 px changed, 8-10 px across, luma 89 -> 133 (pale plaque sleeve); red core 1-3 px |
+| Ride wall | near wall band in the window `#CDB2A4` (luma 183) -> `#B58A7A` (luma 146); fog share at 7.5 m about 29 % |
+| Mean colour on xr's room | L0 `#D6D0C8`, L1 `#CFC5BE`, L2 `#C1B1AB` (dE 2.1 / 6.1 / 13.3 from `ROOM_MIST` `#DAD6CE`): keep `ROOM_MIST` (render) |
+| Verified | `bash tools/check.sh` GREEN on HEAD ba84d4c + this set alone in a fresh worktree; captures from a throwaway server (DEV_PORT 8099) of that worktree |
+
+Captures (`docs/research/evidence/T-008-art/`): `polish-{L0,L1,L2,L2-close,L2-close-blocked,L0-close,pod,ride}`,
+`polish-{L0,L1,L2}-xrroom`, `polish-L2-{today,healthy}-still`, `polishxr-xr-{L0,L1,L2,pod,ride}`; before / after sheets
+`polish-sheet-{L0,L1,L2,pod,ride,L0-close,L2-close-blocked}`, `polish-sheet-xr-{L0,L1,L2,ride}` (left Wave B, right now),
+`polish-sheet-L2-lad-seat-8x` (seat view, 8x: healthy left, today right).

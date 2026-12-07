@@ -20,9 +20,11 @@
  *   'L0' body: everything; 'L1' chest: everything, far parts faded out round
  *   the chest, rib arcs softened over the heart (F-211 (4)); 'L2' LAD: the
  *   lungs only (skin, kidneys and ribs drawn away, X-34), the tree faded out
- *   beyond the heart's surroundings; 'hidden' (cutaway, rides, calm): the
- *   skin is not drawn (render V-R3), the tree and heart stay for the caller
- *   to hide.
+ *   beyond the heart's surroundings, the LAD's column drawn 1.8 x wide round
+ *   the plaque place with the plaque as a pale sleeve round the narrowed red
+ *   column (`Body_Heart_Model` exaggeration + 'enlarged'; bio to confirm);
+ *   'hidden' (cutaway, rides, calm): the skin is not drawn (render V-R3), the
+ *   tree and heart stay for the caller to hide.
  */
 import * as THREE from 'three';
 
@@ -39,10 +41,14 @@ export const BODY_GLB_URL = 'assets/models/body-u02.glb';
 
 /** Per-level look values (design; xr owns every distance and factor). */
 export const BODY_LEVELS = Object.freeze({
-	L0: { range: 'all', focus: 0, ribsOverHeart: false, floorDeg: 0.15 },
-	L1: { range: 'all', focus: 0.42, ribsOverHeart: true, floorDeg: 0.15 },
-	L2: { range: 'lungs', focus: 0.24, ribsOverHeart: false, floorDeg: 0.15 },
-	hidden: { range: null, focus: 0, ribsOverHeart: false, floorDeg: 0.15 },
+	L0: { range: 'all', focus: 0, ribsOverHeart: false, floorDeg: 0.15, ladWiden: 1 },
+	L1: { range: 'all', focus: 0.42, ribsOverHeart: true, floorDeg: 0.15, ladWiden: 1 },
+	// L2: the LAD's column drawn 1.8 x wide round the plaque place, the
+	// plaque a pale sleeve round the narrowed red column (the narrowing reads
+	// from the seat; 'enlarged' on Body_Heart_Model). ladSleeve 0 = the
+	// column itself narrows (Wave B)
+	L2: { range: 'lungs', focus: 0.24, ribsOverHeart: false, floorDeg: 0.15, ladWiden: 1.8, ladSleeve: 1 },
+	hidden: { range: null, focus: 0, ribsOverHeart: false, floorDeg: 0.15, ladWiden: 1 },
 });
 
 /** Dev / sheet values of the LAD column (V.9.7, bio A-1): narrowing = the diameter share lost at the throat; the lesson drives the sim's createLadStory() instead (bindLad). */
@@ -249,6 +255,9 @@ export function createBody(options = {}) {
 				tree.setFocus(lv.focus ? c : null, lv.focus);
 				tree.setWall(lv.range === 'lungs' ? 1 : 0);
 				tree.setFloor(lv.floorDeg);
+				hu.uLadWiden.value = lv.ladWiden || 1;
+				hu.uLadSleeve.value = lv.ladSleeve || 0;
+				heart.mesh.userData.exaggeration = lv.ladWiden > 1 ? ['model-animation', 'enlarged'] : ['model-animation'];
 			},
 			/**
 			 * Bind the sim's LAD story (src/sim/body-u02.js createLadStory()):

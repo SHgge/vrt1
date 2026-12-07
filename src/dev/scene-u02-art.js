@@ -21,6 +21,10 @@
  *   pod=0   no pod in the L0 / L1 / L2 views (default: none; art=pod shows it)
  *   twigs=0 the tree without its seeded twigs
  *   shell=0 skin hidden
+ *   room=xr the body in xr's real u02 room (src/core/u02-room.js: its floor,
+ *           plinth, logo, xr's level placement, the environment's own
+ *           background) instead of the dev stand-in; for the Room Mist
+ *           measurement (V.9.4.4) and the look in the shipped setting
  * `report()`: programs, draws, triangles, the body's stats (skin parts and
  * draw ranges, tree tiers and twigs, table bytes), the flow's speeds and
  * caps for the level, the heart numbers and xr's level rows.
@@ -34,6 +38,7 @@ import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { createBodyFlow } from '../bio/body-flow.js';
 import { createPodHull } from '../bio/pod.js';
 import { createRideWall } from '../bio/wall.js';
+import { createU02Room } from '../core/u02-room.js';
 
 const DEG = Math.PI / 180;
 /** The level placements (design values of xr's solver, src/core/u02-layout.js
@@ -109,7 +114,8 @@ export function startDevScene(globals, frameHooks, options) {
 	} catch (e) {
 		notes.push(`environment: ${e.message}`);
 	}
-	if (!ride) scene.background = new THREE.Color(WARM_WHITE);
+	const xrRoom = q.room === 'xr';
+	if (!ride && !xrRoom) scene.background = new THREE.Color(WARM_WHITE);
 
 	const root = new THREE.Group();
 	root.name = 'Dev_U02Art';
@@ -147,13 +153,16 @@ export function startDevScene(globals, frameHooks, options) {
 	if (ride) {
 		wall = createRideWall();
 		root.add(wall.group);
-	} else {
+	} else if (!xrRoom) {
 		const room = devRoom();
 		root.add(room);
 		if (art !== 'L0' && art !== 'pod') {
-			// L1 / L2: the studio cove only (the room falls away), V.3.3
+			// L1 / L2: the studio cove only (the room falls away), V.3.3; the
+			// fog colour = the backdrop, as on the route (the far tree fades
+			// into the fog colour, heart-model.js band 7)
 			room.children.forEach((c) => (c.visible = c.name === 'Dev_Cove'));
 			scene.background = new THREE.Color(POWDER);
+			if (scene.fog) scene.fog.color.setHex(POWDER);
 		}
 	}
 	const plinth = new THREE.Mesh(new THREE.CylinderGeometry(BODY.plinthRadiusM, BODY.plinthRadiusM, BODY.plinthM, 48), new THREE.MeshStandardMaterial({ color: PLINTH_CHALK, roughness: 0.9 }));
@@ -168,12 +177,21 @@ export function startDevScene(globals, frameHooks, options) {
 					levels = placeLevels(heartNum);
 					const lvName = art === 'L1' || art === 'L2' ? art : 'L0';
 					const tr = levels.levels[lvName];
-					b.group.position.fromArray(tr.position);
-					b.group.scale.setScalar(tr.factor);
+					if (xrRoom) {
+						// xr's room places Body_Root by its own solver and calls the
+						// body's level hook (no interactions on the art sheet)
+						const room = createU02Room({ interactions: { registerTarget() {}, unregisterTarget() {} }, cockpit: null, body: b.group, heart: heartNum });
+						root.add(room.root);
+						room.setLevel(lvName);
+						notes.push(`room=xr: xr placement ok ${room.solved.ok}`);
+					} else {
+						b.group.position.fromArray(tr.position);
+						b.group.scale.setScalar(tr.factor);
+						root.add(b.group);
+					}
 					b.setLevel(lvName);
 					if (q.shell === '0') b.skin.visible = false;
-					root.add(b.group);
-					if (lvName === 'L0') {
+					if (lvName === 'L0' && !xrRoom) {
 						plinth.position.set(0, BODY.plinthM / 2, -BODY.D);
 						root.add(plinth);
 					}
@@ -194,7 +212,8 @@ export function startDevScene(globals, frameHooks, options) {
 		let fov = 72;
 		let pos = E.clone();
 		if (body && heartNum) {
-			const h = new THREE.Vector3().fromArray(heartNum.centre).multiplyScalar(body.group.scale.x).add(body.group.position);
+			body.group.updateWorldMatrix(true, false);
+			const h = body.group.localToWorld(new THREE.Vector3().fromArray(heartNum.centre));
 			if (art === 'L0') {
 				target = new THREE.Vector3(0, E.y - Math.tan(5 * DEG) * 2, -2);
 				fov = 74;
@@ -210,7 +229,7 @@ export function startDevScene(globals, frameHooks, options) {
 				target = h;
 				fov = 56;
 				if (look === 'close') {
-					const s = new THREE.Vector3().fromArray(heartNum.spot).multiplyScalar(body.group.scale.x).add(body.group.position);
+					const s = body.group.localToWorld(new THREE.Vector3().fromArray(heartNum.spot));
 					pos = s.clone().add(new THREE.Vector3(0.0, 0.05, 0.9));
 					target = s;
 					fov = 34;

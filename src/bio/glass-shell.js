@@ -45,10 +45,13 @@ export const GLASS_REGION = Object.freeze({ skin: 0, lung: 1, kidney: 2, rib: 3,
 /** Look values (ART_BIBLE V.2.2, V.9.2, V.9.3; design, hyp.): colour hex,
  *  alpha facing, alpha at grazing, Fresnel power, highlight. */
 export const GLASS_LOOK = Object.freeze({
-	skin: [0xf2efea, 0.05, 0.5, 2.7, 0.15],
-	lung: [0xf0deda, 0.08, 0.3, 2.2, 0.08],
-	kidney: [0xf0deda, 0.06, 0.25, 2.2, 0.05],
-	rib: [0xf2efea, 0.0, 0.2, 1.6, 0.0],
+	// T-008 polish (V.10.1): a stronger, wider Fresnel rim on the skin and
+	// the lungs (they read as glass forms, not as a haze); ribs stay faint.
+	// Alpha does not change the blended share (same pixels, same draw range)
+	skin: [0xf4f1ec, 0.06, 0.7, 2.2, 0.2],
+	lung: [0xf2d8d3, 0.08, 0.6, 1.6, 0.14],
+	kidney: [0xf0d8d3, 0.09, 0.38, 2.0, 0.08],
+	rib: [0xf2efea, 0.0, 0.18, 1.6, 0.0],
 	cartilage: [0xf2efea, 0.0, 0.1, 1.6, 0.0],
 });
 
