@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-07 23:18 +0800 | HEAD at update: 5e12da6 (+ this commit) | Branch: dev
+Updated: 2026-12-08 01:34 +0800 | HEAD at update: 5e12da6 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -38,7 +38,7 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 
 ## Uncommitted work expected
 
-- Why uncommitted (23:18): E-004 artist and bio re-ruling mid-edit; snapshot refs/wip/20261207-231858 (+ untracked copies). Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
+- Why uncommitted (01:34): E-004 artist and bio re-ruling (resumed after Mac sleep) mid-edit; snapshot refs/wip/20261208-013419.
 
 ## Waiting on user
 
