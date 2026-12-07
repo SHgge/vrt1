@@ -32,6 +32,7 @@ device checks queued. Built behind a flag (`?preview=1&u02=1`) until the owner a
       lesson (this commit): main 12:16 (11:11 w/o DEEPEN; 11:33 ride=fade), short 9:36, demo 5:40; 3 rides, 49 s motion
 - [ ] 3 Wave A round 2 (bio lines into SCRIPT; reconcile)
 - [x] 4 GATE V1 summary to the owner (given in chat 2026-12-07, during round 2)
+- [ ] 4b E-004 body shape (D-039): R13 licence check running; then cell-lookdev-artist builds the body in Blender
 - [ ] 5 Wave B build
 - [ ] 6 Wave C review, device checks, adult ride test
 
