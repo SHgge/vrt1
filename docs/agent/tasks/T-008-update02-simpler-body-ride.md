@@ -1,0 +1,44 @@
+# T-008 Update 02: simpler and shorter lesson, transparent human body, ride as a red blood cell
+
+Status: in-progress   Owner: main session (orchestrates; one owner agent per directory)   Priority: P0   Gate: user (GATE V1 after Wave A; adult headset test of the ride before students)
+
+## Goal / acceptance criteria
+
+D-036 (owner headset feedback). Headset part 12-15 min, short single lines, fewer presses; a life-size transparent
+standing body (vessels, beating E-003 heart, flowing blood) replaces the table; zoom body -> heart -> coronary artery;
+safe "ride as a red blood cell" segments; minimal bright room; logo on the far wall + small badge on the pod frame.
+Same bar as T-007: check GREEN, audits pass on all routes, perf within PERF_BUDGET, bio review of every view and line,
+device checks queued. Built behind a flag (`?preview=1&u02=1`) until the owner approves; T-007 stays the base.
+
+## Intent (write BEFORE editing)
+
+- Wave A (docs, disjoint files):
+  - lesson-designer: docs/lesson/SCENES.md new part V (12-15 min flow, steps, one line each, presses, routes,
+    what of Update 01 is kept / cut), TEACHER_GUIDE.md and WORKSHEET.md adjustments, docs/lesson/V02-lines-draft.md.
+  - biomedical-content-expert: FACTS rows for the body's vessels / heart pumping / ride exaggerations, GLOSSARY,
+    review file docs/reviews/bio-2026-12-07-V02-plan.md; SCRIPT only in round 2 (from the lines draft).
+  - xr-interaction-engineer: ride comfort design + UI_RULES amendment (limits), room layout for the body, logo badge,
+    docs/reviews/xr-2026-12-07-V02-layout.md.
+  - cell-lookdev-artist: ART_BIBLE part V (bright minimal room, transparent body + vascular tree, blood flow look,
+    cell pod, vessel interior for the ride), ASSETS candidates.
+  - quest-render-engineer: budget plan docs/reviews/render-2026-12-07-V02-budget.md (+ PERF_BUDGET planned rows).
+  - sound-designer: SOUND_LIST part V (body heartbeat, flow, ride ambience; calm).
+- Then GATE V1 summary to the owner, Wave B build, Wave C review, adult ride test.
+
+## Steps
+
+- [x] 1 D-036 recorded, T-008 opened - commit: (this commit)
+- [ ] 2 Wave A round 1 (six agents)
+- [ ] 3 Wave A round 2 (bio lines into SCRIPT; reconcile)
+- [ ] 4 GATE V1 summary to the owner
+- [ ] 5 Wave B build
+- [ ] 6 Wave C review, device checks, adult ride test
+
+## Evidence
+
+<filled as steps finish>
+
+## Notes for the next agent
+
+- T-007 (Update 01) is code-complete at 3cfbcf2 / 44e9740 and stays the base; its device checks DC-040..058 and the
+  teacher read are still owed. Update 02 reuses its parts (E-003 heart, cutaway, lens, sim, audio).

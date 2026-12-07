@@ -464,3 +464,26 @@ then quest-render-engineer measures; only if still over does the owner get a cho
 1.35 / 1.6 in S0-01..02) is pre-existing and possibly an emulator artefact: DC-057 decides. (4) The ?preview=1&u01=1
 link is PASS-WITH-DEVICE-CHECK.
 Why: the cap holds; the byte fix is cheap and must come before any limit change.
+
+## D-036 Update 02: simpler, closer, more alive (owner headset feedback 2026-12-07)
+
+Date: 2026-12-07 18:29 +0800
+By: the owner (headset test of Update 01 on the dev server; AskUserQuestion answers recorded below).
+Owner feedback (paraphrased from Mongolian): the lesson is too complicated and drawn out, children may get bored; the
+core message must be short and clear and show up close how the disease forms. Replace the table of models in the
+room with a HUMAN BODY showing its anatomy, especially the vessels, with the heart beating and pumping blood. The school
+logo goes to the bottom-right corner of the view and onto the far wall. The room becomes minimal, colourful and bright
+but must not distract from the main objects or tire the children's eyes. The journey inside the vessel should be more
+realistic, "as if you became one cell and travel" (or another idea).
+Decision (owner's choices): (1) headset part 12-15 minutes (was ~26); one short line per step, fewer presses, more
+"see it" than "read it"; the teacher's five steps stay the spine. (2) A life-size TRANSPARENT STANDING human body about
+2 m in front of the seated student: arteries red, veins dark plum (never blue, F-010), the E-003 heart beating and
+pumping glowing blood pulses through the vessels; zoom by fades body -> heart -> coronary artery. The cutaway and the
+two-heart comparison are reused where they serve the short story. (3) "Ride as a red blood cell": the student sits
+inside a cell-shaped pod and floats WITH the flow, slow, straight, 15-20 s per ride, pod frame always visible, Calm view
+always works, no turns, no camera roll; this AMENDS the "no artificial locomotion / never a flight" rule of AGENTS.md
+for these rides only, under limits xr-interaction-engineer writes into UI_RULES, and an adult headset test comes first.
+(4) Logo: large on the far wall plus a small badge fixed to the pod / cockpit frame at the bottom-right of the view
+(not head-locked). (5) Room: minimal, bright, soft colours, low contrast around the body so the body and heart lead.
+Update 01 stays committed on dev as the base; nothing reaches main before the teacher's read (D-025 item 6).
+Why: the owner's headset judgement: shorter, more visual, more alive keeps 13-15-year-olds engaged.

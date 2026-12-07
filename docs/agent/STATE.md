@@ -1,13 +1,16 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-06 08:25 +0800 | HEAD at update: 3cfbcf2 (+ this commit) | Branch: dev
+Updated: 2026-12-07 18:30 +0800 | HEAD at update: 44e9740 (+ this commit) | Branch: dev
 
 ## Now
 
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 T-006 released; waits on the owner's headset run (DC-033 stopwatch, DC-032 fps, DC-031 text, DC-023/024; DC-023..039).
 
-T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review). Nothing is running. Tree clean, check GREEN.
+ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/tasks/T-008-update02-simpler-body-ride.md.
+  12-15 min, transparent standing body with vessels + beating heart, safe red-cell ride, minimal bright room, logo.
+  Wave A (docs, six agents) RUNNING from 18:3x; file lists in T-008 Intent. If a session ends: re-launch missing ones.
+T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
 - Content: Bat + grandfather story, the teacher's five steps, model room with school logo, 40x lengthwise cutaway with
   lens (cap in section), two Blender-baked upright hearts (E-003, D-034) with rest / stairs / blocked / reopened /
@@ -18,9 +21,9 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review). Nothing is 
 - Timing (driver model): main w/o EXTRA 25:56 on "next", 26:03 with the stand press (D-035 accepted); demo 7:25.
 - Bio: all Update 01 science reviewed (reviews bio-2026-12-05-*); E-003 gates pass on desktop (1f6747b).
 
-## Next (ordered) - all wait on the owner
+## Next (ordered)
 
-1. Owner headset run of the Update 01 device checks DC-040..058 (with ?preview=1&u01=1 on the dev server or a release).
+1. T-008 Wave A -> GATE V1 summary -> Wave B build (flag ?preview=1&u02=1) -> Wave C -> adult ride test.
 2. Biology teacher reads every Update 01 student line (SCRIPT sections 31-37), TEACHER_GUIDE.md and WORKSHEET.md
    (D-025 item 6: no release before that). Physician read of the rows bio listed, if one is available.
 3. Then: fix what they find; release/* branch for the owner to merge (each push needs the owner's OK).
@@ -29,7 +32,7 @@ full Inter-*.woff2 deletion needs the owner's OK; r-5 Cockpit_Sill at eye 1.35 (
 
 ## Uncommitted work expected
 
-- None of ours. Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
+- Wave A agents' doc files while they run. Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
 
 ## Waiting on user
 
