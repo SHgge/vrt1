@@ -227,11 +227,14 @@ Rules that hold for every step (so the step tables do not repeat them):
     Scene 4 is never labelled "real time"; the cap is never shown or said to thin; no region of the heart is marked
     as fed by the lesson's artery until FACTS has a row for it.
 
-## V. Update 02: the short lesson - the body, the heart, rides as a red cell (eighth revision, 2026-12-07)
+## V. Update 02: the short lesson - the body, the heart, rides as a red cell (ninth revision, 2026-12-08)
 
-Written 2026-12-07 (T-008 Wave A round 1) for decision D-036 (the owner's headset test of Update 01). Status: DRAFT;
-nothing here is built, measured or reviewed. Student lines are drafts in `docs/lesson/V02-lines-draft.md` (ids V*-xx.*)
-or existing SCRIPT rows reused unchanged. Where this part and an older part disagree for the Update 02 lesson, THIS PART
+Written 2026-12-07 (T-008 Wave A round 1) for decision D-036 (the owner's headset test of Update 01). Ninth revision
+2026-12-08 (T-008 Wave B): the bio round 2 findings S-1 to S-13 (`docs/reviews/bio-2026-12-07-V02-round2.md` part 2) and
+its D-040 re-ruling (ruling 5, its 17 replacements, with the ART_BIBLE V.9 follow-up: the story states live at L2) are
+applied. Status: DRAFT; the u02 route skeleton exists behind `?preview=1&u02=1` (src/lesson/plan-u02.js), nothing of the
+worlds is built or measured. Student lines are SCRIPT sections 38-39 (ids V*-xx.*; the draft file
+`docs/lesson/V02-lines-draft.md` is retired) or existing SCRIPT rows reused unchanged. Where this part and an older part disagree for the Update 02 lesson, THIS PART
 WINS; part U stays the plan of the Update 01 route. Written in parallel with the other Wave A owners (bio FACTS rows,
 xr ride limits and room layout, art look, render budget, sound): every place that waits for them says so (V.11).
 
@@ -242,7 +245,7 @@ xr ride limits and room layout, art look, render budget, sound): every place tha
 | Too complicated and long; children may get bored | Headset part about 11-12 minutes of design targets for a mid-pace student (V.7), inside the owner's 12-15 minutes for the slow one; 27-29 steps instead of 42 (49 with EXTRA); about 57 presses; no calm pause, no scene recap, no scan task, no dial descent |
 | The core message short and clear | Seven moments, each one idea and one takeaway line: the heart pumps blood through the body; the heart muscle has its own arteries; blood is cells, and they almost touch; fat goes INTO the wall and white cells stay there; the cap cracks, a clot blocks, the muscle beyond gets no blood; doctors can open it, but the deposit stays; three rules and the call |
 | Show up close how it forms | Moment 4 is watched at cell scale at the wall where the deposit grows (fat in, white cells in) and then on the cutaway (the wall bulges, a cap forms, today's narrowing); moment 5 at the deposit's shoulder |
-| A human body with its vessels and the beating heart pumping blood, instead of the table | Moment 1 (and the finish) happens at the see-through body model (G-187, nobody's body): the E-003 heart beating at true size, blood coloured by oxygen with a legend, a light that shows the pulse in the arteries while the blood itself flows all the time (bio V-1, V-2); the zoom is body -> heart -> artery by world fades and a labelled route marker (V-6) |
+| A human body with its vessels and the beating heart pumping blood, instead of the table | Moment 1 (and the finish) happens at the see-through body model (G-187, nobody's body): the E-003 heart beating at true size, blood coloured by oxygen with a legend, a light that shows the pulse in the arteries while the blood itself flows all the time (bio V-1, V-2); the zoom is body -> heart -> artery by world fades and a labelled route marker (V-6); D-040: the heart stays in the body, the zoom goes to the SAME heart closer (levels L0-L4, V.4a) |
 | "As if you became one cell and travel" | "Imagine you are as small as a red cell" (bio V-3): three rides of 15-18 s in the capsule (V.5), near the wall of the LAD, with the blood, nothing steering; the capsule frame always visible, Calm always works, a still alternative on every ride; one true-density moment (V3-03) |
 | Children's eyes; minimal bright room | One exhibit at a time; text mostly one line; the room and logo are the art and xr owners' (D-036 items 4-5) |
 
@@ -258,16 +261,19 @@ S0-04.pan.1, "invented people" on the first page) and in one short line later (V
 age"; V4-05: "grandfather today, 65"). Moment 5 is the "what if" model, opened by S3-01.pan.1 and closed by S5-05.pan.1
 (V7-01); NOTE.note.33 stands on the strip whenever the grandfather's heart shows the blockage.
 
-The body is NOBODY (bio V-16, G-187): «хүний биеийн тунгалаг загвар», a generic adult model - no name, no face
-expression, no sex-specific anatomy, no grey or corpse look, standing calmly, its heart always beating, no blood
-outside the vessels. The grandfather's heart is the LARGE HEART exhibit (the E-003 heart alone, moment 2's view), never
-the heart inside the body: the stairs (V4-06), the heart after the blockage (V5-05) and "today" (V7-01) are shown on the
-large heart; the "what if" frame never appears on the body. Bat's advice (V7-03) looks forward (F-193); he is never
+The body is NOBODY (G-187): «хүний биеийн тунгалаг загвар», a generic adult model - no name, no face, no sex-specific
+anatomy, no age signs (neither Bat nor a 65-year-old), standing calmly, its heart always beating, no blood outside the
+vessels, never moving or changing colour. D-040: there is no separate large heart. The heart stays in the body; the
+story states are DISPLAYED on the in-body heart, only at level L2 (the LAD on the in-body heart, the head out of view;
+persisting at L1 allowed; never L0), the way a teacher shows a case on a classroom model: «Загварт: Батын өвөөгийнх шиг
+нарийсал.» (V.note.13) for today's narrowing and the stairs, NOTE.note.33 for the 'what if'; V.note.12 says the model is
+nobody's body. No line calls the model a person or names the heart in view as the grandfather's (bio D-040 re-ruling 1).
+Bat's advice (V7-03) looks forward (F-193); he is never
 shown as a smoker. The parents-abroad detail stays in the teacher's introduction only.
 
 Kept on EVERY route, the jury demo included (bio V-18, a blocker if cut): the emergency line with {EMERGENCY_NUMBER}
 (V7-02); "invented people" on the first page (V0-03) and the "what if" frame of the crack (V5-01); the grandfather alive
-and shown TODAY at the end (V7-01); the honesty labels of every view that is kept (strip notes take turns, never
+and shown TODAY at the end (V7-01); the model label V.note.12 (D-040); the honesty labels of every view that is kept (strip notes take turns, never
 disappear); the "what if" part skippable (V5-90, V5-91); the teacher guide's sensitivity paragraph; and on every route
 with a ride, one true-density moment (V3-03; bio V-8, F-148).
 
@@ -277,7 +283,7 @@ with a ride, one true-density moment (V3-03; bio V-8, F-148).
 |---|---|---|---|---|
 | V0 Arrival | (controls) The picture is sharp; the calm view stops everything; Bat's story | Slide 1 (the story) | V0-01, V0-02, V0-03 | 95 |
 | V1 The body | With every beat the heart pushes blood into the arteries; veins bring it back | (grade 8 revision, Б8.2ж; slide 3 prelude) | V1-01, V1-02 | 45 |
-| V2 The heart | The heart muscle gets its blood from its own coronary arteries | Slide 3 | V2-01, V2-02 | 50 |
+| V2 The heart (L1, then L2) | The heart muscle gets its blood from its own coronary arteries | Slide 3 | V2-01, V2-02 | 50 |
 | V3 Ride 1: healthy artery at 15 | Blood is cells that almost touch; the platelet is a small piece of a cell | Алхам 1 (blood) | V3-01, V3-02, V3-03 | 81 |
 | V4 Fifty years | Cholesterol goes INTO the wall; white cells go in and stay; the wall bulges first, a cap forms; today it is narrowed, not blocked | Алхам 1-2; slide 12 | V4-01 to V4-05 (V4-06) | 100 (+30) |
 | V5 The cap cracks (a "what if") | Platelets stick at the crack; fibrin and red cells make the clot; the artery is blocked; the muscle beyond gets no blood: a heart attack | Алхам 3 (Алхам 4 as DEEPEN); slides 4, 13 | V5-01 to V5-05 (V5-06) | 128 (+35) |
@@ -296,30 +302,60 @@ and the teacher names them in class).
   the one rest frame of the whole lesson (UI_RULES J.16 ruling 1), named «капсул» on screen (G-197; «бүхээг» stays the
   word of the Update 01 cockpit). The see-through body stands on a low plinth about 2 m ahead (J.16 ruling 8). The
   school logo is the art and xr owners'; no student text depends on it.
-- One exhibit at a time (SCRIPT section 12 R-4): the body (moment 1 and the finish), the large heart (moment 2; the grandfather's
-  heart in V4-06, V5-05, V7-01), the cutaway at 40× (moments 4 middle, 5 start, 6), the artery at cell scale (rides; the
-  wall work of moments 4 and 5 at the built 20,000×). Every change between them is ONE world fade (UI-08, UI-10; never a
-  flight, never a visible zoom). Each stage states its own magnification on the strip (bio V-19: the body 1× only if it
-  has a real adult height; the heart its computed factor; the ride its computed M) and, where a step names a value, as
-  the BIG line 1 of its first caption (UI-52 (c)).
-- The order of places on the main route: body (V1) -> large heart (V2; the route marker of V3-01) -> ride 1 in the LAD at
-  15 (V3-02, V3-03) -> the wall at 20,000× (V4-01 to V4-03) -> cutaway (V4-04, V4-05) [-> large heart for the stairs,
-  V4-06 DEEPEN] -> cutaway (V5-01) -> ride 2 in the LAD at 65 upstream of the deposit (V5-02) -> the deposit's shoulder
-  at 20,000× (V5-03, V5-04) -> large heart (V5-05) [-> cutaway for step 4, V5-06 DEEPEN] -> cutaway (V6-01, V6-02) ->
-  ride 3 downstream (V6-03) -> large heart (V7-01 to V7-04) -> the body room for the finish. About 13 world fades on the main route (16
-  with DEEPEN); each is 0.5-2 s and inside the step seconds.
-- The large heart keeps the U.4 states and one cycle driver for the body's heart, the large heart, the sound and the
-  monitor (bio V-17): (a) rest (V2, V7-01); (b) the stairs (V4-06 only, 100 per minute, about 8 beats up and 12 down,
-  F-188); (c) after the blockage, in the model (V5-05: the territory beyond the block barely contracts; the supply
-  overlay with its legend, never colour alone). "(c) reopened" and (d) are NOT shown on route V (S4-06 is cut, V.8). The
-  gauges and the healthy second heart are not on route V. The body's heart is always in state (a).
-- The body (bio V-1, V-2, V-13 to V-15; art draws it): colour by OXYGEN, with the legend V.legend.1-2 («Улаан:
-  хүчилтөрөгч ихтэй цус» / «Хүрэн улаан: хүчилтөрөгч багатай цус»), never «артери» / «вен» as colour names; the blood
-  a continuous moving stream in every vessel; a LIGHT that shows the pulse runs out from the heart through the arteries
-  only, one sweep per beat, never in veins (V.note.1a/1b); a closed loop, faint lung outlines; thin vessels drawn
-  thicker (V.note.7), only the main vessels (V.note.2); the heart at true size in the middle of the chest, its apex to
-  the body's left (the student's right). The cues of V1-01 are direction and position (vessels leaving the top of the
-  heart), never colour; a press on a vein says so in words (V1-01.fbw.1).
+- One exhibit at a time (SCRIPT section 12 R-4): the body (L0: moment 1 and the finish), the in-body heart at L1 / L2
+  (moments 2 and 3's route marker at L2; the states of V4-06, V5-05 and V7-01 to V7-04 at L2, never L0), the cutaway at
+  40× (L3: moments 4 middle, 5 start, 6), the artery at cell scale (L4 rides; the wall work of moments 4 and 5 at the
+  built 20,000×, "W"). Every change between them is ONE world fade (UI-08, UI-10; never a flight, never a visible zoom).
+  Each stage states its own magnification on the strip (bio V-19: the body «1×», a real adult height of 1.70 m, R-12;
+  L1 / L2 their computed M (the whole body world enlarged, F-200); the ride its computed M) and, at the first caption
+  after EVERY change of magnification, in and out, as the BIG line V.cap.1 «Өсгөлт {MAG}×» (UI-52 (c); bio S-6, D-040
+  ruling 4: also at V3-02's and V5-02's start poses, at V4-01 and V5-03 «Өсгөлт 20 000×», at every return to L2 and at
+  the finish «1×» when its layout allows). Before every fade inward a locator ring on the current level marks where the
+  next level is (the heart at L0; the LAD place at L1 and L2), with no word on it.
+- The order of places on the main route: body L0 (V1) -> L1, the in-body heart closer (V2-01) -> L2, the LAD on the
+  in-body heart (V2-02; the route marker of V3-01) -> ride 1 in the LAD at 15 (L4; V3-02, V3-03) -> the wall at 20,000×
+  (W; V4-01 to V4-03) -> cutaway (L3; V4-04, V4-05) [-> L2 for the stairs, V4-06 DEEPEN] -> cutaway (V5-01) -> ride 2
+  in the LAD at 65 upstream of the deposit (V5-02) -> the deposit's shoulder at 20,000× (V5-03, V5-04) -> L2 (V5-05)
+  [-> cutaway for step 4, V5-06 DEEPEN] -> cutaway (V6-01, V6-02) -> ride 3 downstream (V6-03) -> L2 (V7-01 to V7-04)
+  -> L0, the whole body, for the finish. About 14 world fades on the main route (17 with DEEPEN); each is 0.5-2 s and
+  inside the step seconds.
+- The in-body heart keeps the U.4 states and ONE cycle driver for the heart, the sound and the ECG-like trace (bio
+  V-17): (a) rest; (b) the stairs (V4-06 only, 100 per minute, about 8 beats up and 12 down, F-188); (c) after the
+  blockage, in the model (V5-05: the territory beyond the block barely contracts; the supply overlay with its legend,
+  never colour alone). States (b) and (c) are shown ONLY at L2 (persisting at L1 allowed); at L0 the heart is always seen
+  at rest. '(c) reopened' and (d) are NOT shown on route V (if ever added: SCRIPT 39.2). The gauges and the healthy
+  second heart are not on route V.
+- The body (bio V-1, V-2, V-13 to V-15, round 2 R-2 to R-4, R-10 to R-12; art draws it): colour by OXYGEN, with the
+  legend V.legend.1-2 («Улаан: хүчилтөрөгч ихтэй цус» / «Хүрэн улаан: хүчилтөрөгч багатай цус»), never «артери» /
+  «вен» as colour names; the blood a continuous moving stream in every vessel, drawn as surging streaks (variant B,
+  V.note.1b); the light that shows the pulse leaves BOTH great arteries with each beat - from the aortic root into the
+  body's arteries, from the pulmonary trunk into the lungs - fading in the small arteries; never in veins, the capillary
+  haze or round the loop (S-2; V.note.1a); a closed loop; the lungs REQUIRED (two faint outlines with the pulmonary
+  arteries and veins, R-10 (a)); thin vessels drawn thicker (V.note.7); the art draws twigs, so V.note.6 «Биед судас
+  үүнээс хавьгүй олон.» replaces V.note.2 on route V (F-198 (h)); the heart at true size in the middle of the chest,
+  behind the lower breastbone, its apex to the body's left (the student's right; R-12). Faint rib outlines and the skin
+  outline (F-211: the front and side arcs of ribs 1-10, symmetric, breastbone in front of the heart, no other bones,
+  softly faded where they cross the heart at L1, hidden at L2). The ECG-like trace on a screen beside the body (not on
+  it): F-210; strip V.note.11 from V1-02 on (not on V1-01's screen); normal at rest, rate only on the stairs, the
+  simplified raised ST only in V5-05; never flat, never in rides, at the wall or on the cutaway. The body's note turns:
+  V.note.1a, V.note.1b, V.note.6, V.note.7, V.note.10, V.note.12 (and V.note.11 from V1-02); the legend standing (S-8).
+  The cues of V1-01 are direction, position and the pulse light leaving the heart, never colour; a press on a vein says
+  so in words (V1-01.fbw.1).
+
+### V.4a The levels (bio D-040 ruling 4 with the ART_BIBLE V.9.4.1 names; design values, xr rules distances and factors)
+
+| Level | What is drawn | Strip value and value caption | Steps | Notes in turn |
+|---|---|---|---|---|
+| L0 the body | The body 1.70 m at about 2 m; vessels, lungs, ribs 1-10, skin outline; the heart at true size | «1×»; V.cap.1 «Өсгөлт 1×» at the finish if its layout allows; no scale value; time «Бодит хурд» only if streaks and light run at real speed, else «Загвар» | V1-01, V1-02, V2-01 (start), V7-04 (finish) | as the body bullet above; never a story state |
+| L1 chest in situ | The whole body world drawn M times larger round the still student (design 2.5×); head out of view; parts far from the chest faded out, never cut | «{M}×» computed (heart length drawn / 12 cm, two significant figures); V.cap.1 | V2-01 (after the heart press) | V.note.7, V.note.11; a story state may persist here from L2 |
+| L2 the LAD on the in-body heart | The front of the heart (design 5×), the LAD as a red blood column in the front groove, skin and ribs drawn away, lungs' inner outlines | «{M}×» computed; V.cap.1 | V2-02, V3-01 (route marker), V4-06, V5-05, V7-01 to V7-04 | V.note.15 while streaks are slowed; V.note.11; the state notes of SCRIPT 39.2 (V.note.13, NOTE.note.33, V.note.14, V.note.12) |
+| L3 cutaway | The LAD segment cut open, 40× as built (K.2); its place marked at L2 before the fade | «{MMAG}×», «1 м={MM} мм», its time values | V4-04, V4-05, V5-01, V5-06, V6-01, V6-02, V6-03 (start and end) | NOTE.note.30, NOTE.note.12 in the runs; no trace |
+| W wall at cell scale | 20,000× as built in Scenes 2-3 | as Scenes 2-3; V.cap.1 «Өсгөлт 20 000×» at V4-01 and V5-03 | V4-01 to V4-03, V5-02 (end) to V5-04 | NOTE.note.7, NOTE.note.5 / .14, NOTE.note.12, V.note.4 while white cells enter; no trace |
+| L4 ride | M = 2.4 m / 7.8 um, about 310,000× (computed, two significant figures) | «{M}×», «{F}× удаан», «1/{N}»; V.cap.1 at each start pose; NO scale value | V3-02, V3-03, V5-02, V6-03 | V.ride.cap.1, V.note.9, NOTE.note.23 at the start, V.note.5, NOTE.note.25, NOTE.note.1 once per route; no trace |
+
+Rules for every level: each level is held whole (no half-zoomed frame); one fade per change with the capsule still;
+the locator ring before each fade inward; L2 is where the "what if" and "today" states live (never L0); an optional
+intermediate level is allowed only with its own computed M and value caption.
 
 ### V.5 The rides
 
@@ -329,17 +365,24 @@ the step: a student who never rides misses no line and no question. Bio's ruling
 made-up device, "imagine you are as small as a red cell", never "you are a red cell" (V-3; V.ride.cap.1 stands during
 every ride); the capsule is carried by the blood and NOTHING steers - the student may start, stop (calm), skip, or
 choose which cell to follow, never steer (V-7; verbs of G-199); neighbours keep pace and drift apart only slowly
-(V-4); rides only in the LAD and its left main trunk, near the wall (20-100 um from the lining), no ride in the
+(V-4); rides only in the LAD and its left main trunk, near the wall (about 10-100 um from the lining; bio S-11, R-9: the art's
+3-4 m above the wall at about 310,000× is 10-13 um), no ride in the
 chambers, the valve, the aorta or capillaries (V-10, V-11); no ride shows a narrowing, a clot or a blockage (V-10);
 nothing in a ride pulses with the heartbeat (V-9: at the ride's slow motion one beat lasts many minutes).
 
-Into the artery (V-6; UI-153): after the press on «Судсанд орох» (V.btn.4) in V3-01, at the LARGE HEART's scale a marker («Нэг улаан эсийг хэт томруулж
-зурсан.», V.note.8; time value «Товчилсон») follows one red cell's route: out of the left ventricle with a contraction,
-into the aortic root, into the left coronary opening as the heart relaxes, down the left main trunk into the LAD (about
-4 s). Then ONE world fade to ride 1's still START pose. No continuous flight from the aorta.
+Into the artery (V-6; UI-153; bio S-1, R-5, D-040 ruling 5 item 6): after the press on «Судсанд орох» (V.btn.4) in
+V3-01, at L2 on the in-body heart, through a drawn window of the outflow and the aortic root (the marker never crosses
+solid muscle, a closed valve or a wall), a marker («Нэг улаан эсийг хэт томруулж зурсан.», V.note.8; time value
+«Загвар», STRIP.fld.time.8, never «Товчилсон»: the real trip takes about one beat, so a slow marker is slower than
+reality) follows one red cell's route: out of the left ventricle with a contraction, into the aortic root, into the left
+coronary opening as the heart relaxes, down the left main trunk into the LAD. Preferred timing: one trip per beat on the
+real-time clock, a new marker on each of 3-4 beats (about 7 degrees in 0.9 s; xr checks RC-05); slower only under
+«Загвар», still leaving in a squeeze and entering in a relaxation. Then ONE world fade to ride 1's still START pose. No
+continuous flight from the aorta.
 
-The sequence of every ride (UI-145): a world fade to the still START pose; the start target («Явах» on V.ride.cap.1)
-is live after 1 s of stillness; the press starts a cue (a sound and a drawn countdown mark) and the motion begins
+The sequence of every ride (UI-145): a world fade to the still START pose; the value line V.cap.1 «Өсгөлт {M}×» above
+V.ride.cap.1 if the UI owner allows a BIG line over two BODY lines, else as its own caption page before «Явах» is live
+(bio S-6); the start target («Явах» on V.ride.cap.1) is live after 1 s of stillness; the press starts a cue (a sound and a drawn countdown mark) and the motion begins
 1.0-1.5 s later; at the stop the world stays still at least 1 s; the ARRIVAL COMPLETES NOTHING - the step's next
 press does (the question, or "next"). While the ride root moves nothing in the world is a target (UI-150).
 
@@ -371,10 +414,12 @@ student ride.
   control bar, the strip and the caption stand still in it (UI-14).
 - Nothing approaches the face; neighbours that would enter the keep-out sphere fade (UI-07); no cell crosses the path
   ahead.
-- The strip during a ride: «{M}×» (computed), «{K}× орчим удаан» (computed from the same constants, bio V-9; never
-  "real speed"), «1/{N}» with V.note.9 («Бодит цусанд улаан эсүүд бараг шүргэлцэнэ.»), and the notes in turn V.note.5
-  (red cells tumble and bend; the capsule stays level) and, only under the fallback scale (a), V.note.3. The heartbeat
-  sound stays at real speed with the two-clocks line (Simplification 3).
+- The strip during a ride (bio S-7, R-6): «{M}×» (computed); the time value «{F}× удаан» (STRIP.fld.time.3, F = K
+  computed from the same constants, bio V-9; never "real speed") with NOTE.note.23 («орчим») at each ride's start;
+  «1/{N}» with V.note.9 («Бодит цусанд улаан эсүүд бараг шүргэлцэнэ.»); the notes in turn V.note.5 (red cells tumble and
+  bend; the capsule stays level), NOTE.note.25 (the heartbeat at real speed: the two-clocks line), NOTE.note.1 (the
+  lamp) once per route, and, only under the fallback scale (a), V.note.3. NO scale value in a ride (1,000,000 / 310,000
+  is not a whole number of um, and «мкм» is explained nowhere on route V). No ECG trace in a ride (F-210 (6)).
 
 Calm, menu and skip during a ride (J.16 ruling 7):
 
@@ -390,17 +435,16 @@ Calm, menu and skip during a ride (J.16 ruling 7):
   has the same switch as an item (J.16); the teacher page offers it for one headset. Nobody is asked why. The route
   marker and the true-density moment stay on `ride=fade` (no motion of the student in either).
 
-Scale of the rides (V.12 O-V3). Default (b), the one J.16 and bio V-3 both describe: the capsule has a red cell's outline
-and EXACTLY a neighbour's size; the ride's world is drawn at M = capsule diameter / 7.8 um, computed by the build (bio:
-1.6 m gives about 205,000×, 2.0 m about 256,000×; J.16 writes about 300,000× for 2.4 m; the capsule's size is xr's and
-art's). Each ride is entered and left by a world fade; the wall work after ride 1 (V4-01 to V4-03) and ride 2 (V5-03,
+Scale of the rides (V.12 O-V3; bio R-6, S-11). Default (b), the one J.16 and bio V-3 both describe: the capsule has a
+red cell's outline and EXACTLY a neighbour's size; the ride's world is drawn at M = capsule diameter / 7.8 um, computed
+by the build with two significant figures (xr's diameter 2.4 m, UI-149: about 310,000×, «310 000×»). Each ride is entered and left by a world fade; the wall work after ride 1 (V4-01 to V4-03) and ride 2 (V5-03,
 V5-04) happens at the built cell scale of Scenes 2-3 (20,000×) after one more fade, with the new value on the strip.
 Fallback (a), if the new scale is too costly for sim, art or render: the rides use the built 20,000× artery and the
 capsule is a generic capsule (bio V-3: "called a capsule only", its size factor stated by V.note.3, «{PN}» computed).
 
 ### V.6 The steps
 
-Columns: "Line" = the English meaning of the page(s) and the draft ids (Mongolian in V02-lines-draft.md). "Does" = the
+Columns: "Line" = the English meaning of the page(s) and the row ids (Mongolian in SCRIPT sections 38-39). "Does" = the
 single deliberate action that completes the step (rule 1: nothing completes by looking, waiting or being near). Every
 step has the hint ladder of rule 2 (timers start at arrival in a ride step), "Skip step" (two presses), "Calm view" and
 "Back to menu" (rule 3, F.1). Tiers as in the Conventions (SHORT = every route; MAIN = full lesson; DEEPEN = dropped by
@@ -412,32 +456,41 @@ shorter form on that route.
 | **V0-01 (SHORT)** Fit check | The pod (the cockpit of the whole lesson, UI-149) in the bright room; the plinth still EMPTY (the body appears at V1-01, so no full panel of V0 stands in front of it, UI-151) | S0-01 rows unchanged | Choose the card with the matching number | as S0-01 | 60 (incl. putting the headset on; d 10) | m s d | as S0-01 | UI-95 |
 | **V0-02 (SHORT)** Calm view | The glass opens on the bright room, the plinth empty | S0-03 rows unchanged (needed before the first ride) | Press a thumb button, then «Үргэлжлүүлэх» | as S0-03 | 20 | m s | as S0-03 | RC-12 |
 | **V0-03 (SHORT)** Bat's story | Same (a full panel; the body is not yet in view) | V0-03.pan.1 = S0-04.pan.1 (Bat, the narrowing, invented people, help him explain) | "next" (one world fade: the body appears on the plinth) | `select(UI_Next)` | 15 | m s d | Shows the panel | - |
-| **V1-01 (SHORT)** The body | The see-through body model (G-187); the heart beats at 70 per minute at true size; the blood flows in every vessel, coloured by oxygen with its legend; a light shows the pulse running out along the arteries | V1-01.cap.1: this is a see-through model of the human body; find a vessel where blood leaves the heart. Hint V1-01.h1.1; a vein pressed: V1-01.fbw.1. Strip V.note.1a / 1b, V.note.2, V.note.7 in turn; legend V.legend.1-2 | Aim + trigger on a great artery leaving the heart (aorta or pulmonary trunk: one target zone of 3 degrees or more at the heart's top; xr) | `select(Body_Artery_Exit)` | 30 | m s d | Outlines the aorta and shows V1-02 | Body 2 m away on its plinth; periodic motion only; the pulse light small in view |
-| **V1-02 (SHORT)** Arteries out, veins back | The chosen artery outlined; the pulse light sweeps out along the arteries; the blood flows back in the veins | V1-02.fbr.1: with every beat the heart pushes blood into the arteries; veins bring it back to the heart | "next" | `select(UI_Next)` | 15 | m s (not d: the presenter says it) | - | - |
-| **V2-01 (MAIN)** Where does the heart muscle get its blood? | The body; then, after the press on the heart, ONE world fade to the heart stage (the heart large, about +7 degrees, above the panel zone, UI-153; its own magnification as the BIG line and on the strip), beating, the coronary arteries on its surface | V2-01.cap.1 (look closer: press the heart); then V2-01.pan.1 + .ans.1-2 (prediction PV2; rule 7) | Aim + trigger on the heart (a still proxy, UI-151), then choose an answer | `select(Body_Heart) && predict(PV2)` | 25 | m | Fade to the heart stage; logs "no prediction" | One press + one fade (UI-153); rate 70 |
-| **V2-02 (SHORT)** Its own arteries | The heart stage (on s and d, which have no V2-01, entered here by V2-01.cap.1 and the press on the body's heart); after the press on the LAD, the territory it feeds is shown with the supply overlay and its legend | V2-02.cap.1: find the vessel that runs down the front. Then V2-02.fbr.1 (m) or .fbr.2 (s, d): the coronary artery brings blood to the muscle | Aim + trigger on the LAD (digit marker 4 outlined from hint 2), then "next" | `select(Model_Heart_LAD) && select(UI_Next)` | 25 (s 25, d 23: with the heart press) | m s d (form) | Outlines the LAD, shows the feedback | Overlay steady, a legend, never colour alone |
-| **V3-01 (SHORT)** Into the artery at 15 | The heart stage, the LAD outlined; after the press the route marker (V.5, V.note.8) follows one red cell from the left ventricle into the LAD (about 4 s, at the heart's scale), then ONE world fade to ride 1's still START pose in the LAD | V3-01.cap.1: when grandfather was 15, your age; imagine you have become as small as a red cell. Button V.btn.4 «Судсанд орох» (go into the artery) | Press «Судсанд орох» | `select(UI_Enter_Artery)` | 18 (marker about 4) | m s d | Marker skipped; fade to the START pose | The second zoom press of UI-153 (heart -> artery); the marker moves at the heart's scale, the student does not |
-| **V3-02 (SHORT)** Ride 1, and the smallest neighbour | The still START pose (UI-145: the start target live after 1 s of stillness); ride 1 (V.5); the still stop; then three still picture cards | V.ride.cap.1 (the capsule is made up; a real red cell has no room for a person) with the buttons «Явах» / «Цонхоор харах»; it stands through the ride. After the stop (still at least 1 s) V3-02.pan.1 (which neighbour is the smallest?), fbw V3-02.fbw.1, fbr V3-02.fbr.1 (platelet: a small piece of a cell; it takes part in clotting) | Press «Явах» (cue, motion 1.0-1.5 s later) or «Цонхоор харах» (one fade to the stop pose); the arrival completes nothing; then choose the platelet card (rule 6), then "next" | `ride_arrived(1) && choose(UI_Card_Platelet) && select(UI_Next)` | 48 (ride 18) | m s d | Fade to the stop pose; shows .fbr.1 | UI-140 to UI-150; ride 1 has the lowest v / d of the lesson (UI-144); the cards are stills (RU-13) |
+| **V1-01 (SHORT)** The body | L0: the see-through body model (G-187); the heart beats at 70 per minute at true size; the blood flows in every vessel as streaks, coloured by oxygen with its legend; the pulse light leaves both great arteries with each beat; lungs, faint ribs; the ECG-like trace on its screen beside the body (no note for it on this screen) | V1-01.cap.1: this is a see-through model of the human body; find a vessel where blood leaves the heart. Hint V1-01.h1.1 (find the vessel where the light leaves the heart; L-4); a vein pressed: V1-01.fbw.1. Strip (S-8) in turn: V.note.1a, V.note.1b, V.note.6, V.note.7, V.note.10, V.note.12; legend V.legend.1-2 standing | Aim + trigger on a great artery leaving the heart (aorta or pulmonary trunk: one target zone of 3 degrees or more at the heart's top; xr) | `select(Body_Artery_Exit)` | 30 | m s d | Outlines the aorta and shows V1-02 | Body 2 m away on its plinth; periodic motion only; the pulse light small in view |
+| **V1-02 (SHORT)** Arteries out, veins back | The chosen artery outlined; the pulse light sweeps out along the arteries; the blood flows back in the veins | V1-02.fbr.1: with every beat the heart pushes blood into the arteries; veins bring it back to the heart (line 2 is 34: mark `none` or the explain layout, S-13). Strip adds V.note.11 (the trace) | "next" | `select(UI_Next)` | 15 | m s (not d: the presenter says it) | - | - |
+| **V2-01 (MAIN)** Where does the heart muscle get its blood? | L0 with the locator ring round the heart; after the press on the heart ONE world fade to L1: the same heart in the body, closer (the whole body world enlarged by M; ribs and skin faint; heart about +7 degrees, UI-153); V.cap.1 with L1's M; beating, the coronary arteries on its surface; the trace normal | V2-01.cap.1 (look closer: press the heart); then V2-01.pan.1 + .ans.1-2 (prediction PV2; rule 7) | Aim + trigger on the heart (a still proxy, UI-151), then choose an answer | `select(Body_Heart) && predict(PV2)` | 25 | m | Fade to L1; logs "no prediction" | One press + one fade (UI-153); rate 70 |
+| **V2-02 (SHORT)** Its own arteries | L2: one world fade from L1 on the step's first press (on s and d, which have no V2-01, entered here from L0 by V2-01.cap.1 and the press on the body's heart, one fade L0 -> L2); V.cap.1 with L2's M; the LAD as a red blood column in the front groove; after the press on the LAD, the territory it feeds is shown with the supply overlay and its legend; V.note.15 in the strip's turns while the streaks are slowed | V2-02.cap.1: find the vessel that runs down the front. Then V2-02.fbr.1 (m; line 2 is 40: `none` or the explain layout, S-13) or .fbr.2 (s, d): the coronary artery brings blood to the muscle | Aim + trigger on the LAD (digit marker 4 outlined from hint 2), then "next" | `select(Model_Heart_LAD) && select(UI_Next)` | 25 (s 25, d 23: with the heart press) | m s d (form) | Outlines the LAD, shows the feedback | Overlay steady, a legend, never colour alone |
+| **V3-01 (SHORT)** Into the artery at 15 | L2, the LAD outlined; after the press the route marker (V.5, V.note.8 with the time value «Загвар») follows one red cell from the left ventricle through a drawn window of the outflow and the aortic root into the LAD - one trip per beat, repeated on 3-4 beats (S-1, R-5) - then ONE world fade to ride 1's still START pose in the LAD | V3-01.cap.1: when grandfather was 15, your age; imagine you have become as small as a red cell. Button V.btn.4 «Судсанд орох» (go into the artery) | Press «Судсанд орох» | `select(UI_Enter_Artery)` | 18 (marker 3-4 beats) | m s d | Marker skipped; fade to the START pose | The second zoom press of UI-153 (heart -> artery); the marker moves at the heart's scale, the student does not |
+| **V3-02 (SHORT)** Ride 1, and the smallest neighbour | The still START pose at L4 (UI-145: the start target live after 1 s of stillness); ride 1 (V.5); the still stop; then three still picture cards drawn at one magnification (true size ratios, or the question has no true answer) | V.cap.1 «Өсгөлт {M}×» (S-6), then V.ride.cap.1 (the capsule is made up; a real red cell has no room for a person) with the buttons «Явах» / «Цонхоор харах»; it stands through the ride. After the stop (still at least 1 s) V3-02.pan.1 (which neighbour is the smallest?), fbw V3-02.fbw.1, fbr V3-02.fbr.1 (platelet: a small piece of a cell; it takes part in clotting) | Press «Явах» (cue, motion 1.0-1.5 s later) or «Цонхоор харах» (one fade to the stop pose); the arrival completes nothing; then choose the platelet card (rule 6), then "next" | `ride_arrived(1) && choose(UI_Card_Platelet) && select(UI_Next)` | 48 (ride 18) | m s d | Fade to the stop pose; shows .fbr.1 | UI-140 to UI-150; ride 1 has the lowest v / d of the lesson (UI-144); the cards are stills (RU-13) |
 | **V3-03 (SHORT)** Real blood | Still in the lane; after the press the thinned view fills with touching red cells (a STILL true-density view, as S1-07's still form; the capsule packed among them), then back to the thinned view | V3-03.cap.1: press the «Бодит цус» button; V3-03.fbr.1 (in real blood the red cells almost touch) | Press «Бодит цус» (S1-07.btn.1; a press, not a hold), then "next" | `true_blood(on) && select(UI_Next)` | 15 | m s d | Shows the true-density still and .fbr.1 | Nothing moves in the true-density view; the still shell rule of UI-07 (fade within 0.5 m of the head) |
-| **V4-01 (SHORT)** On the wall or in it? | Docked at the wall, age 15; the lining below, unbroken | V4-01.pan.1 + .ans.1-2 (prediction PV4: over many years, where will fat build up? on the wall / inside the wall) | Choose an answer | `predict(PV4)` | 15 | m s d | Logs "no prediction" | - |
-| **V4-02 (SHORT)** Ten years: fat goes in | The age dial in the control slot; during the run the blood is still haze (RC-11), tiny particles (enlarged, NOTE.note.14) pass through the unbroken lining and stay inside the wall | V4-02.cap.1 (S2-03.cap.1: «Секундэд {MO} сар», press the age dial, ten years forward); then V4-02.fbr.1 (you predicted ...; cholesterol passed into the wall and stayed) | Dial step, then "next" | `dial(Cockpit_AgeDial) == 25 && select(UI_Next)` | 20 | m s d | Sets mark 25, shows .fbr.1 | Growing surface <= 5 deg/s, >= 1.5 m (RC-11); heartbeat rests while the dial runs |
-| **V4-03 (SHORT)** Ten more years: white cells stay | A run: white cells stick to the lining over the spot, squeeze in, swallow fat and stay; a yellow streak inside the wall | V4-03.cap.1 (same caption); V4-03.fbr.1 (the white cell went into the wall, swallowed fat and stayed; this is a fatty deposit (plaque)). Strip V.note.4 (seen in mice) while they enter | Dial step, then "next" | `dial(Cockpit_AgeDial) == 35 && select(UI_Next)` | 20 | m s d | Sets mark 35, shows .fbr.1 | As V4-02 |
-| **V4-04 (SHORT)** The cutaway at 45 | World fade to the cutaway (40×, one exhibit) at age 35 | V4-04.cap.1 (BIG «Өсгөлт 40×»; press the age dial twice); after the first run V4-04.fbr.1 (the wall bulged outward, the vessel has not narrowed; a cap formed over it) | Dial step (35 -> 45) | `dial(Cockpit_AgeDial) == 45` | 25 | m s (not d) | Sets mark 45, shows .fbr.1 | U.4 cutaway rules (K raised in narrowed states, NOTE.note.30) |
-| **V4-05 (SHORT)** Today, 65 | The cutaway runs to today: the throat 70-80 % narrowed (D-023), blood much faster in it | V4-05.fbr.1 (grandfather today, 65: his artery has narrowed; a narrowing does not mean a blockage) | Dial step (45 -> 65), then "next" | `dial(Cockpit_AgeDial) == 65 && select(UI_Next)` | 20 | m s d (d: one press 35 -> 65, V4-04 not shown) | Sets mark 65, shows .fbr.1 | As V4-04 |
-| **V4-06 (DEEPEN)** The stairs | World fade to the LARGE heart (the grandfather's, never the body: bio V-16); the heart pad's stairs target | S0-07.cap.2; then S0-07.fbr.2 lines 2-3 (on the stairs the heart requires more blood; the narrowed artery could not deliver all of it); then S0-07.pan.2 line 1 (that is why his chest hurts on the stairs). Legend ROOM.call.1-2 | Press the stairs target, then "next" twice | `select(UI_Heart_Stairs) && page == last` | 30 | m | Shows the stairs state and the last page | 100 per minute, about 8 beats up and 12 down (F-188); the overlay never pulses; the body's heart (not in view) follows the same driver |
+| **V4-01 (SHORT)** On the wall or in it? | W: docked at the wall at 20,000×, age 15; the lining below, unbroken | V.cap.1 «Өсгөлт 20 000×» as the first caption after the fade (S-6); then V4-01.pan.1 + .ans.1-2 (prediction PV4: over many years, where will fat build up? on the wall / inside the wall) | Choose an answer | `predict(PV4)` | 15 | m s d | Logs "no prediction" | - |
+| **V4-02 (SHORT)** Ten years: fat goes in | The age dial in the control slot; during the run the blood is still haze (RC-11), tiny particles (enlarged, NOTE.note.14) pass through the unbroken lining and stay inside the wall | V4-02.cap.1 (S2-03.cap.1: «Секундэд {MO} сар», {MO} computed from THIS run's years and seconds, S-10; press the age dial, ten years forward); then V4-02.fbr.1 (you predicted ...; cholesterol passed into the wall and stayed; line 2 38: `none` or explain, S-13). Strip (S-8) in turn: NOTE.note.7, NOTE.note.5 / .14, NOTE.note.12 beside the age read-out | Dial step, then "next" | `dial(Cockpit_AgeDial) == 25 && select(UI_Next)` | 20 | m s d | Sets mark 25, shows .fbr.1 | Growing surface <= 5 deg/s, >= 1.5 m (RC-11); heartbeat rests while the dial runs |
+| **V4-03 (SHORT)** Ten more years: white cells stay | A run: white cells stick to the lining over the spot, squeeze in, swallow fat and stay; a yellow streak inside the wall | V4-03.cap.1 (same caption, {MO} of this run, S-10); V4-03.fbr.1 (the white cell went into the wall, swallowed fat and stayed; this is a fatty deposit (plaque); line 2 33: `none` or explain, S-13). Strip V.note.4 (seen in mice; not filmed in a human artery) while they enter; NOTE.note.7, NOTE.note.5 / .14, NOTE.note.12 in turn (S-8) | Dial step, then "next" | `dial(Cockpit_AgeDial) == 35 && select(UI_Next)` | 20 | m s d | Sets mark 35, shows .fbr.1 | As V4-02 |
+| **V4-04 (SHORT)** The cutaway at 45 | World fade to the cutaway (L3, 40×, one exhibit) at age 35 | V4-04.cap.1 (BIG «Өсгөлт 40×»; press the age dial twice); after the first run V4-04.fbr.1 (the deposit grew outward, so the vessel has almost not narrowed; a cap formed over it; L-5). Each run's label from its own years (S-10). Strip NOTE.note.30, NOTE.note.12 (S-8) | Dial step (35 -> 45) | `dial(Cockpit_AgeDial) == 45` | 25 | m s (not d) | Sets mark 45, shows .fbr.1 | U.4 cutaway rules (K raised in narrowed states, NOTE.note.30) |
+| **V4-05 (SHORT)** Today, 65 | The cutaway runs to today: the throat 70-80 % narrowed (D-023), blood much faster in it | V4-05.fbr.1 (grandfather today, 65: his artery has narrowed; a narrowing does not mean a blockage). On `route=demo` (no V4-04, so the cap is not yet named) V4-05.fbr.2 instead (grandfather today, 65: his artery has narrowed; a cap formed over the deposit; S-5; "a narrowing is not a blockage" is still said by S5-05.pan.1 in V7-01). The run's label from its own years: 20 years (m, s) or 30 years (d), S-10. Strip NOTE.note.30, NOTE.note.12 | Dial step (45 -> 65), then "next" | `dial(Cockpit_AgeDial) == 65 && select(UI_Next)` | 20 | m s d (d: one press 35 -> 65, V4-04 not shown) | Sets mark 65, shows .fbr.1 | As V4-04 |
+| **V4-06 (DEEPEN)** The stairs | World fade to L2 (the in-body heart; V.note.13 standing with the locator ring at the place; the body never moves); the heart pad's stairs target; heart, sound and trace to 100 per minute and back; trace shape unchanged | S0-07.cap.2; then S0-07.fbr.2 lines 2-3 (on the stairs the heart requires more blood; the narrowed artery could not deliver all of it); then V4-06.pan.1 (that is why grandfather's chest hurts when he climbs; a narrowing is not a blockage). Legend ROOM.call.1-2; V.note.12 once in the visit | Press the stairs target, then "next" twice | `select(UI_Heart_Stairs) && page == last` | 30 | m | Shows the stairs state and the last page | 100 per minute, about 8 beats up and 12 down (F-188); the overlay never pulses; one driver for heart, sound and trace |
 | **V5-01 (SHORT)** What if the cap cracks? | The cutaway at today | STEP.ttl.3 + S3-01.pan.1 (doctors try to prevent it; let us see in a model; a clot forms; nobody is in pain). Buttons S3-01.btn.1 «Энд үзэх» (ride 2) / .btn.2 «Зургаар үзэх» (the diagram version V5-91, private) | Press either button | `select(UI_S3_Here) \|\| select(UI_S3_Diagram)` | 15 | m s d | Fade to the shoulder station, then V5-02's question | RC-15 (announced); the private choice of F.5 |
-| **V5-02 (SHORT)** Ride 2, and P3 | Ride 2's still START pose in the LAD at 65, upstream, the wall unbroken (entered from V5-01 by one fade); ride 2 (V.5); the still stop; then one world fade to the deposit's shoulder at 20,000× (the cap side-on at 3 m or more) | V.ride.cap.1 with «Явах» / «Цонхоор харах». At the shoulder S3-02.pan.1 + S3-02.card.1-3 (P3: what sticks to the crack first?) | Press «Явах» or «Цонхоор харах»; after the stop "next" (one fade to the shoulder); then choose a card | `ride_arrived(2) && select(UI_Next) && predict(P3)` | 38 (ride 16; d: no ride, a fade, 12) | m s d (form) | Fade to the shoulder; logs "no prediction" | UI-140 to UI-150; no narrowing in the ride (UI-141, bio V-10); the deposit's slope rises into the world window (UI-17 (c)) |
-| **V5-03 (SHORT)** The crack | After a 2 s cue (sound and a drawn mark at the cap's edge), the cap cracks at its edge, the fatty core meets the blood, platelets stick at the crack and change shape | V5-03.fbr.1 (you predicted ...; the cap cracked and platelets stuck to the crack). Strip NOTE.note.19 during the tear, STRIP.fld.time.8 | "next" (after the stage) | `stage_done(V5-03) && select(UI_Next)` | 25 | m s d | Cracked state with platelets, shows .fbr.1 | Rupture >= 3 m, side-on, cue >= 2 s (RC-15) |
+| **V5-02 (SHORT)** Ride 2, and P3 | Ride 2's still START pose in the LAD at 65, upstream, the wall unbroken (entered from V5-01 by one fade); ride 2 (V.5); the still stop; then one world fade to the deposit's shoulder at 20,000× (the cap side-on at 3 m or more) | V.cap.1 «Өсгөлт {M}×» (S-6), V.ride.cap.1 with «Явах» / «Цонхоор харах». At the shoulder S3-02.pan.1 + S3-02.card.1-3 (P3: what sticks to the crack first?) | Press «Явах» or «Цонхоор харах»; after the stop "next" (one fade to the shoulder); then choose a card | `ride_arrived(2) && select(UI_Next) && predict(P3)` | 38 (ride 16; d: no ride, a fade, 12) | m s d (form) | Fade to the shoulder; logs "no prediction" | UI-140 to UI-150; no narrowing in the ride (UI-141, bio V-10); the deposit's slope rises into the world window (UI-17 (c)) |
+| **V5-03 (SHORT)** The crack | After a 2 s cue (sound and a drawn mark at the cap's edge), the cap cracks at its edge, the fatty core meets the blood, platelets stick at the crack and change shape | V.cap.1 «Өсгөлт 20 000×» as the first caption after the fade (S-6); V5-03.fbr.1 (you predicted ...; the cap cracked and platelets stuck to the crack; line 2 40: `none` or explain, S-13). Strip NOTE.note.19 during the tear, STRIP.fld.time.8 | "next" (after the stage) | `stage_done(V5-03) && select(UI_Next)` | 25 | m s d | Cracked state with platelets, shows .fbr.1 | Rupture >= 3 m, side-on, cue >= 2 s (RC-15) |
 | **V5-04 (SHORT)** The clot blocks it | The time dial; a replay: fibrin threads, red cells caught, the clot turns red and closes the channel; nothing moves beyond it | S3-05.cap.1 (press the dial again); V5-04.fbr.1 (fibrin and red cells were added, the clot turned red; the artery is blocked). Strip «{R}× хурдан» (STRIP.fld.time.5), NOTE.note.21 | Dial step, then "next" | `dial(Cockpit_TimeDial) == blocked && select(UI_Next)` | 25 | m s d | Blocked state, shows .fbr.1 | The clot grows away from the student; replay <= 12 s (rule 4) |
-| **V5-05 (SHORT)** The heart attack | World fade to the LARGE heart (the grandfather's, in the model; never the body, bio V-16) in state (c): the muscle beyond the block barely contracts, the overlay shows the shortfall with its legend; the rest beats; one steady rate (F-164) | V5-05.cap.1 (in the model: the heart after the blockage; select the heart); V5-05.fbr.1 (beyond the blockage no blood reaches the muscle; this is a heart attack (infarction)); V5-05.fbr.2 (a heart attack can also happen without such a clot; Bat's grandfather's heart keeps beating). Strip NOTE.note.33 | Aim + trigger on the heart, then "next" twice | `select(Model_Heart_Patient) && page == last` | 25 | m s d | State (c), shows .fbr.2 | No gore; the region does not bulge (F-189); calm panels carry CALM.pan.5 from V5-04 to the end of V6-02 |
+| **V5-05 (SHORT)** The heart attack | World fade to L2 (never L0: the whole body is never in view in state (c)) in state (c): the muscle beyond the block barely contracts, never bulges, the overlay shows the shortfall with its legend (never a tissue colour change); the rest beats at 70, one steady rate (F-164); the LAD as a blood column, the plug at the throat (the V.9.7 sequence under «Загвар», or the finished state after the fade); beyond the clot the LAD's streaks stop, its colour unchanged; the trace shows the simplified ST elevation, already present | V5-05.cap.1 (in the model: the heart after the blockage; select the heart); V5-05.fbr.1 (beyond the blockage the muscle lacks blood, so it dies: a heart attack (infarction); S-3, L-6); V5-05.fbr.3 (a heart attack can also happen without such a clot; during a heart attack the heart usually keeps beating; D-040). Strip NOTE.note.33 every other turn, V.note.14 and the overlay legend between; V.note.12 once | Aim + trigger on the heart (`Model_Heart_Patient` keeps its name; the target is the in-body heart at L2), then "next" twice | `select(Model_Heart_Patient) && page == last` | 25 | m s d | State (c), shows .fbr.2 | No gore; the region does not bulge (F-189); calm panels carry CALM.pan.5 from V5-04 to the end of V6-02 |
 | **V5-06 (DEEPEN)** The teacher's step 4 | World fade to the cutaway; the time dial with two picture marks | STEP.ttl.4 + S3-12.cap.1, .fbr.1, .cap.2, .fbr.2 (as U.5 S3-12 and U.15; .pan.1 not shown) | Dial step, "next", dial step, "next" | `dial(Cockpit_TimeDial) == mark 2 && page == last` | 35 | m | Healed, thicker deposit; shows .fbr.2 | As U.5 S3-12 |
-| **V6-01 (SHORT)** The balloon | World fade (from the body, or from V5-06's cutaway) to the cutaway, blocked, the wire already in place | C2-01.pan.3 (next you will see how doctors open a blocked artery); V6-01.cap.1 (BIG «Өсгөлт 40×»; hold the button to inflate the balloon); S4-04.fbr.1 (the clot and the deposit were pressed against the wall). Strip STRIP.fld.time.7 «Товчилсон» | "next"; hold «Хийлэх» (S4-04.btn.1; at most 5 s; `tap=1` makes it press-start, press-stop) | `select(UI_Next) && balloon_inflated` | 25 | m s d | Pressed state, shows S4-04.fbr.1 | UI-67 holds |
+| **V6-01 (SHORT)** The balloon | World fade (from the body, or from V5-06's cutaway) to the cutaway, blocked, the wire already in place | C2-01.pan.3 (next you will see how doctors open a blocked artery); V6-01.cap.1 (BIG «Өсгөлт 40×»; hold the button to inflate the balloon); S4-04.fbr.1 (the clot and the deposit were pressed against the wall); on m and s then S4-04.cap.3 (a real balloon is usually inflated 15-30 s; S-9). Strip STRIP.fld.time.7 «Товчилсон» | "next"; hold «Хийлэх» (S4-04.btn.1; at most 5 s; `tap=1` makes it press-start, press-stop) | `select(UI_Next) && balloon_inflated` | 25 | m s d | Pressed state, shows S4-04.fbr.1 | UI-67 holds |
 | **V6-02 (SHORT)** The stent | The balloon with the stent on it at the narrowing | S4-05.pan.1 as a caption (the stent's first use); V6-02.fbr.1 (the stent stays and holds the artery open). The balloon deflates and withdraws by itself (an authored run of at most 3 s) | Hold «Хийлэх» | `stent_placed` | 15 | m s d | Stent in place, shows .fbr.1 | As V6-01 |
-| **V6-03 (MAIN)** Ride 3, and what stays | The cutaway after the stent; then ride 3's still START pose downstream of the stent; ride 3 (V.5); the still stop; then one world fade back to the cutaway | V6-03.cap.1 (the blood flows again; let us flow along with the blood) with «Судсанд орох»; V.ride.cap.1 with «Явах» / «Цонхоор харах»; back at the cutaway V6-03.fbr.1 (the clot and the deposit were pressed into the wall and stayed; the stent opens only this one place) and V6-03.fbr.2 = S4-06.pan.2 (in this story the artery opened completely; in real life not always) | «Судсанд орох»; «Явах» or «Цонхоор харах»; after the stop "next" (fade back); "next" twice | `ride_arrived(3) && page == last` | 40 (ride 15) | m; s form (no ride: the two pages at the cutaway, 15) | Back at the cutaway, shows .fbr.2 | UI-140 to UI-150; no stent, deposit or clot seen from the capsule |
-| **V7-01 (SHORT)** Back to today | World fade to the LARGE heart in state (a), beating at rest (the grandfather's heart today); NOTE.note.33 gone | STEP.ttl.5 + S5-05.pan.1 (the "what if" model is over; today his artery is narrowed, not blocked) | "next" | `select(UI_Next)` | 12 | m s d (bio V-18) | Shows the panel | - |
-| **V7-02 (SHORT)** Do not wait: call | The heart stage, the large heart at rest above the panel (O-V9) | S5-02.pan.1, .ans.1-3 (a 50-year-old's chest hurts, cold sweat: what do you do first?), then S5-02.fbr.1 (do not wait; call at once: {EMERGENCY_NUMBER}) | Choose any answer, then "next" | `choose(UI_Ans_*) && select(UI_Next)` | 25 | m s d | Shows S5-02.fbr.1 | - |
-| **V7-03 (MAIN)** Bat's advice: three rules | The heart stage; four picture cards (smoking, salt, exercise, heredity with a drawn lock) | S5-03.ttl.1 + V7-03.pan.1 (Bat is 15, your age; press the three cards and read the advice); a pressed card turns and its line replaces the panel lines: V7-03.fbr.1-3; the locked card shows V7-03.fbr.4 and completes nothing | Press the three switchable cards (any order), then "next" | `cards_turned == 3 && select(UI_Next)` | 30 | m | Turns the three cards | Cards never show Bat smoking (U.2 item 9) |
-| **V7-04 (SHORT)** Explain it in class | The heart stage; the log page; at «Дуусгах» one world fade back to the body room for the finish panel (a caption-sized panel) | S5-04.pan.3 (in class: write three prevention rules and advise someone at home); the log page 1 (predictions PV2, PV4, P3 beside what was seen, S5-04.call.1-3); "what we simplified" pages optional (S5-04 pages, LOG.simp.*, plus the V notes); S5-04.pan.2 | "next", then «Дуусгах» (NAV.btn.4) | `select(UI_Finish)` | 25 (d: log page 1 only, 8) | m s d (form) | Shows the finish panel | - |
+| **V6-03 (MAIN)** Ride 3, and what stays | The cutaway after the stent; then ride 3's still START pose downstream of the stent; ride 3 (V.5); the still stop; then one world fade back to the cutaway; no ECG trace in view (F-210 (6)) | V6-03.cap.1 (the blood flows again; let us flow along with the blood) with «Судсанд орох»; V.cap.1 «Өсгөлт {M}×» (S-6), V.ride.cap.1 with «Явах» / «Цонхоор харах»; back at the cutaway V.cap.1 «Өсгөлт 40×», V6-03.fbr.1 (the clot and the deposit were pressed into the wall and stayed; the stent opens only this one place; line 2 35: `none` or explain, S-13) and V6-03.fbr.2 = S4-06.pan.2 (in this story the artery opened completely; in real life not always) | «Судсанд орох»; «Явах» or «Цонхоор харах»; after the stop "next" (fade back); "next" twice | `ride_arrived(3) && page == last` | 40 (ride 15) | m; s form (no ride: the two pages at the cutaway, 15) | Back at the cutaway, shows .fbr.2 | UI-140 to UI-150; no stent, deposit or clot seen from the capsule |
+| **V7-01 (SHORT)** Back to today | World fade to L2, the in-body heart today (state (a) at rest; V.note.13 standing with the locator ring at the place; trace normal); NOTE.note.33 gone; L2's M on the strip (the panel's title row holds STEP.ttl.5, so V.cap.1 is not drawn as its BIG line: UI owner to confirm, else V.cap.1 as its own caption before the panel); V.note.12 once | STEP.ttl.5 + S5-05.pan.1 (the "what if" model is over; today his artery is narrowed, not blocked) | "next" | `select(UI_Next)` | 12 | m s d (bio V-18) | Shows the panel | - |
+| **V7-02 (SHORT)** Do not wait: call | L2, the in-body heart at rest above the panel (O-V9); V.note.13 standing | S5-02.pan.1, .ans.1-3 (a 50-year-old's chest hurts, cold sweat: what do you do first?), then S5-02.fbr.1 (do not wait; call at once: {EMERGENCY_NUMBER}) | Choose any answer, then "next" | `choose(UI_Ans_*) && select(UI_Next)` | 25 | m s d | Shows S5-02.fbr.1 | - |
+| **V7-03 (MAIN)** Bat's advice: three rules | L2; four picture cards (smoking, salt, exercise, heredity with a drawn lock) | S5-03.ttl.1 + V7-03.pan.1 (Bat is 15, your age; press the three cards and read the advice); a pressed card turns and its line replaces the panel lines: V7-03.fbr.1-3; the locked card shows V7-03.fbr.4 and completes nothing | Press the three switchable cards (any order), then "next" | `cards_turned == 3 && select(UI_Next)` | 30 | m | Turns the three cards | Cards never show Bat smoking (U.2 item 9) |
+| **V7-04 (SHORT)** Explain it in class | L2; the log page; at «Дуусгах» one world fade to L0 (the whole body, «1×») for the finish panel (a caption-sized panel) | S5-04.pan.3 (in class: write three prevention rules and advise someone at home); the log page 1 (predictions PV2, PV4, P3 beside what was seen, S5-04.call.1-3); "what we simplified" pages optional (S5-04 pages, LOG.simp.*, plus the V notes); S5-04.pan.2 | "next", then «Дуусгах» (NAV.btn.4) | `select(UI_Finish)` | 25 (d: log page 1 only, 8) | m s d (form) | Shows the finish panel | - |
+
+Caption layouts (bio S-13; UI_RULES J.10 ruling 9): the feedback rows whose line 2 is longer than about 29 beside a
+«Дараах» button - V1-02.fbr.1, V2-02.fbr.1, V4-02.fbr.1, V4-03.fbr.1, V4-04.fbr.1, V4-05.fbr.1, V4-05.fbr.2, V5-03.fbr.1,
+V5-05.fbr.1, V5-05.fbr.3, V6-03.fbr.1 - are shown in the explain layout (the full panel with «Дараах» below the lines).
+Proposed SCRIPT section 18 mark for each: `none` (for biomedical-content-expert to enter; the tool copies V marks once
+they are in the table). The u02 skeleton already shows them so.
+
+No ECG trace in view in any ride, at the wall (W) or on the cutaway (L3), or during the clot replay (bio D-040 ruling 3,
+F-210 (6)); it shows only at L0, L1 and L2.
 
 Bridges and the diagram (no new strings): V5-90 (`s3=skip`, teacher): S3-90.pan.1, .pan.2 at the cutaway in place of
 V5-01 to V5-06, 20 s; V5-91 (the private diagram choice in V5-01 or on the calm panel): S3-91.pan.1-.pan.4 in place of
@@ -475,18 +528,18 @@ cards, 5 dial steps (7 with V5-06), 2 holds, 2 artery entries, 3 ride starts; th
 
 | Update 01 piece | On route V | Reason |
 |---|---|---|
-| E-003 heart (D-034) | KEPT: inside the body, and large in V2 | The owner's beating heart; one heart model for everything |
+| E-003 heart (D-034) | KEPT: inside the body only, at L0, L1 and L2 (no separate large heart, D-040) | The owner's beating heart; one heart model for everything |
 | Cutaway at 40× and its states (U.4) | KEPT: V4-04, V4-05 (45, 65), V5-01, V5-06, V6-01, V6-02 | The only place the whole deposit, the outward growth and today's narrowing are seen at once; Scene 4's model since D-024 (3) |
-| The two hearts side by side, the gauges, the heart pad's labels and cross-cut | CUT as steps; the body's heart shows states (a), (b), (c). The stairs stay as V4-06 (DEEPEN) | One heart in the body is the owner's picture; the comparison and the gauges are reading load; the U.4 states are reused |
+| The two hearts side by side, the gauges, the heart pad's labels and cross-cut | CUT as steps; the body's heart shows states (a), (b), (c) at L2 only. The stairs stay as V4-06 (DEEPEN) | One heart in the body is the owner's picture; the comparison and the gauges are reading load; the U.4 states are reused |
 | S0-07 rest and stairs with P0h | Stairs reused as V4-06 (DEEPEN), no P0h | "A narrowing is not a blockage" is said at V4-05 on every route; the stairs explain the grandfather's pain for those with time |
 | Magnifier lens (S0-09, S2-11) | CUT on route V (stays in the code for `u01=1`) | The rides give the cell scale directly; the lens duplicates it and adds a tool; open question O-V5 |
 | «Бодит цус» stand (S0-09), S1-07 true density | S1-07 KEPT as V3-03 (a press, still view; every route with a ride, bio V-8); the cutaway stand is cut | The thinned ride is approved only with a true-density moment (F-148, science review SH-01) |
 | Dial descent S0-06, P0 (S0-05) | CUT: world fades body -> heart -> artery, the value on the strip | Four presses and a page of micrometres for one idea; D-036 asks zoom by fades |
-| Scene 1 scan tasks S1-01 to S1-09 | CUT; ride 1 and one size question (V3-02) carry LO2 in part | The owner's "too complicated"; LO2's full classification moves to the worksheet (A2 / B2) |
+| Scene 1 scan tasks S1-01 to S1-09 | CUT; ride 1 and one size question (V3-02) carry LO2 in part | The owner's "too complicated"; LO2's full classification moves to the worksheet (A2 / B2); "the white cell is the rarest, about 1 for 700" is taught in the class discussion (bio S-12, TEACHER_GUIDE 0.5) |
 | S2-04 "be the white cell" game | CUT; V4-03 shows it as a watched run | The ride is the new embodiment; one embodiment per lesson is enough for 12 minutes |
 | S2-02 P2 (lumen after 30 years) | REPLACED by PV4 (on or in the wall?), the teacher's own misconception (correction row 2); outward growth said at V4-04 | The sharper and simpler contrast |
-| S3-03 scan of an activated platelet, S3-04 pale clot, S3-06 muscle clock and P3b | CUT; the crack and the clot are watched (V5-03, V5-04); the time idea is the call (V7-02) | Reading load; the minutes of F-114 need the "animal experiments" sentence, too long for route V; the teacher guide keeps it |
-| S3-11 the hearts after the blockage | KEPT as V5-05 on the body's heart | The consequence for the heart is the mission's second half |
+| S3-03 scan of an activated platelet, S3-04 pale clot, S3-06 muscle clock and P3b | CUT; the crack and the clot are watched (V5-03, V5-04); the time idea is the call (V7-02); "the sooner it is opened, the more muscle is saved" is taught in class (bio S-12, TEACHER_GUIDE 0.5) | Reading load; the minutes of F-114 need the "animal experiments" sentence, too long for route V; the teacher guide keeps it |
+| S3-11 the hearts after the blockage | KEPT as V5-05 on the body's heart (at L2 only; never L0) | The consequence for the heart is the mission's second half |
 | S3-12 step 4 (fragment, healed crack) | KEPT as V5-06, DEEPEN (was MAIN, ruling L-1); always in the class (paper model, worksheet B4 г) | The teacher's step 4 stays in her lesson; in 12 minutes it is the first thing to give back to the class |
 | S3-91 diagram version, S3-90 skip bridge | KEPT (V5-91, V5-90) | Sensitivity (F.5, RC-16) |
 | Calm pauses C1-01, C2-01 | CUT | Flow is on screen far less than 10 minutes (RC-13); the calm view is always one press away |
@@ -509,11 +562,12 @@ cards, 5 dial steps (7 with V5-06), 2 holds, 2 artery entries, 3 ride starts; th
    without its DEEPEN step (V4-06, V5-06). It never drops a ride (the student can choose the window instead), a
    prediction or anything in V4.
 5. EXTRA steps: none on route V (no student waits idle in 12 minutes).
-6. Rule 9 (label strip) holds; route V adds the notes and the legend of V02-lines-draft section 1 (bio's working text
-   of Simplifications 50-55 among them) and uses the room values of U.4 / UI-121 at the cutaway, the heart's own value
-   at the large heart, 1× at the body only if its height is a real adult height (bio V-13, V-19), and the ride's
-   computed M and K. In the body view the notes take turns (pulse light, main vessels only, thin vessels thickened);
-   none disappears (bio V-18).
+6. Rule 9 (label strip) holds; route V adds the notes and the legend of SCRIPT section 38.1 and 39.1 (bio's working text
+   of Simplifications 50-55 among them) and uses the room values of U.4 / UI-121 at the cutaway, L1's and L2's computed M
+   (F-200 D-040 clause), 1× at the body (1.70 m, a real adult height; bio V-13, V-19, R-12), and the ride's
+   computed M and K. In the body view the notes take turns (V.4 body bullet: pulse light, streaks, far more vessels,
+   thin vessels thickened, sounds, the model label; the trace from V1-02); none disappears (bio V-18). V.note.2 is not
+   used on route V (V.note.6 instead).
 7. Rule 2 (hints) holds; in a ride step the timers start at the arrival.
 
 ### V.10 Learning outcomes on route V
@@ -525,32 +579,41 @@ and B part 2. LO6: V6. The mission sentence stays measured by the open question 
 
 ### V.11 Notes for the other owners
 
-- biomedical-content-expert: round 2 on V02-lines-draft.md (its open questions 2-5 and 7; 1 and 6 settled by the V02
+- biomedical-content-expert: DONE (round 2 and the D-040 re-ruling, SCRIPT 38-39). Was: round 2 on the lines draft (its open questions 2-5 and 7; 1 and 6 settled by the V02
   plan review); whether this part applies V-1 to V-20 as ruled (the body is nobody and never carries the "what if";
   the route marker; rides near the wall, no narrowing in view; V3-03; V-18 on the demo); the split forms of the
   two-sentence labels; the heart-position line of V-15 if the art shows the apex (not used as a student line here).
 - xr-interaction-engineer: UI_RULES part V (a2b831b) against V.5 and V.6 (tell the main session where they still
   differ); the body's target zones (V1-01: the arteries at the heart's top; V5-05: the heart); the cutaway and the
-  large heart one at a time in front of the body; ride 3's start pose downstream of the stent (UI-141: no plaque within 20 m ahead); the read
+  in-body heart at L2 one at a time in front of the body; ride 3's start pose downstream of the stent (UI-141: no plaque within 20 m ahead); the read
   pages of V7 (S5-05.pan.1, S5-02, the rule cards, the log are full panels in front of the body, which J.16 asks to
   avoid: default, the body dims behind them, O-V9); the badge question of V.3; `last=14`, `stop=16`.
+- D-040 additions (bio ruling 5 item 14, follow-up: L2): art - ribs 1-10 (F-211), the ECG panel look (no alarm
+  colours, no numbers, no grid labels, constant sweep in seconds), L1 / L2 as the whole world enlarged, the body's lower
+  parts faded above the floor, the window of the outflow and root at L2, the locator rings, the LAD blood column and
+  plug (V.9.7); xr - L1 / L2 placement of the heart and panels (O-V9 now "below the in-body heart at L2"), the ECG panel
+  position (beside, never on, the body), the target `Model_Heart_Patient` on the in-body heart; sound - no monitor beep,
+  the trace is silent; sim - the trace on the one driver (P, QRS, T order; ST raise in (c) only; rate ramp on the
+  stairs); qa - replaces "the 'what if' never on the body" with: story states only at L2 (persisting at L1), never at
+  L0; NOTE.note.33 present in every (c) frame; V.note.13 in V4-06 and V7; the trace never flat (also in calm), absent in
+  (c) reopened and (d), not in rides, wall or cutaway; L1 / L2 scale the whole body world uniformly.
 - cell-lookdev-artist: the capsule as a red cell's rim; the body by bio V-1, V-2, V-13 to V-16 (colour by oxygen with
   the legend, a continuous stream, the pulse light in arteries only, a closed loop, lung outlines, thickened thin
-  vessels, the heart at true size); the route marker at the large heart's scale; the large heart with the LAD and its
-  territory overlay; the ride lane near the wall (lining cells, neighbours as large as the capsule); the true-density
+  vessels, the heart at true size); the route marker at L2 through a window of the outflow and root; the in-body heart at L2
+  with the LAD and its territory overlay; the ride lane near the wall (about 10-100 um from the lining; lining cells, neighbours as large as the capsule); the true-density
   still of V3-03 at the ride scale; the bright room.
 - hemodynamics-sim-engineer: the ride as a reference frame moving with the local flow in the near-wall lane (bio F-208:
   neighbours keep pace and drift slowly by shear; K computed from the same constants) at the ride scale of V.5
   (default (b)); the route marker's timing (out with a contraction, into the coronary opening as the heart relaxes); the age runs 15 -> 25 -> 35 inside and 35 -> 45 -> 65 on the cutaway
   (F-153 amended: two inside runs of ten years, then 10 and 20 years on the model).
-- quest-render-engineer: the body (see-through, vessels, pulse light) with the E-003 heart in it, the large heart, the
-  cutaway, the 20,000× wall, and the ride scale in one session, inside D-016; no lens on route V.
+- quest-render-engineer: the body (see-through, vessels, pulse light, ribs, lungs) with the E-003 heart in it, L1 / L2
+  as the body world enlarged, the ECG panel, the cutaway, the 20,000× wall, and the ride scale in one session, inside D-016; no lens on route V.
 - sound-designer: the body's heartbeat at real speed on the one cycle driver; a calm ride sound that never pulses with
   the heartbeat (bio V-9, F-152) and is silent in the calm view; the cue 2 s before the crack (RC-15); nothing for the
   stairs except U.10 N-8.
 - qa-verifier: audit hooks `ride_arrived(n)`, `true_blood(on)`, `select(Body_*)`, `select(Model_Heart_Patient)`, the
   V-18 list present on every route (the call, "invented people", the "what if" frame, today at the end, the labels, the
-  skip), the "what if" never on the body, the ride's limits (`audit:rig-static` stays strict for
+  skip), the D-040 list in the first bullet, the ride's limits (`audit:rig-static` stays strict for
   `Player` and `Cockpit_Root`; only `Ride_Root` may translate, only inside a ride step, along one axis, UI-140), every V step reachable and skippable, the route
   totals of V.7 by the driver.
 
@@ -561,7 +624,7 @@ and B part 2. LO6: V6. The mission sentence stays measured by the open question 
   lens as EXTRA for students who are ahead.
 - O-V2 (owner, teacher) Step 4 (S3-12) is DEEPEN on route V. Default: yes, and the class does it with the paper model.
 - O-V3 (owner, xr, art, sim, render) The rides' scale: default (b), the capsule has a red cell's outline and exactly a
-  neighbour's size, M = diameter / 7.8 um computed (about 205,000-300,000× for 1.6-2.4 m; bio V-3, J.16); fallback (a),
+  neighbour's size, M = capsule diameter / 7.8 um, computed (2.4 m: about 310,000×; bio V-3, R-6, S-11, J.16); fallback (a),
   the built 20,000× artery and a generic capsule with its size factor stated by V.note.3 (V.5). The capsule's diameter
   is xr's and art's (bio open question 1).
 - O-V4 (xr) Facing during a ride: SETTLED by UI_RULES J.16 ruling 3 (forward).
@@ -573,8 +636,8 @@ and B part 2. LO6: V6. The mission sentence stays measured by the open question 
 - O-V8 (teacher) Is the worksheet's B4 г (the healed crack) still scored when V5-06 was dropped? Default: as the W-2
   rule of the worksheet key: only if the class built step 4 on paper.
 - O-V9 (xr) Body steps are task steps with captions (UI-151). Default taken: V0's full panels stand before the body
-  appears (the plinth empty until V1-01); every full panel after V1 (V2-01, V7-01 to V7-04) stands at the heart stage,
-  below the large heart (UI-153: the heart about +7 degrees, grown away from the caption). xr to confirm that a full
+  appears (the plinth empty until V1-01); every full panel after V1 (V2-01 at L1, V7-01 to V7-04 at L2) stands at L1 / L2,
+  below the in-body heart (UI-153: the heart about +7 degrees, grown away from the caption). xr to confirm that a full
   panel there leaves the heart in view; otherwise V7-02 to V7-04 go to a closed-glass reading view.
 - O-V10 (teacher, bio) «капсул» (G-197, provisional) for the red-cell-shaped cockpit of route V, «бүхээг» kept for the
   Update 01 cockpit; one vehicle word for the whole lesson if the teacher prefers (G-197 alternative).
@@ -587,6 +650,7 @@ and B part 2. LO6: V6. The mission sentence stays measured by the open question 
 | xr-interaction-engineer | V.5 against UI_RULES part V (calm and skip in a ride, `ride=fade`, the ride scale), V.4 (fades, one exhibit at a time), V.9 items 3-4, the targets of V1-01 and V5-05 |
 | quest-render-engineer | The body + heart + cutaway + cell scale in one route inside D-016 |
 | qa-verifier | Completion conditions of V.6 machine-checkable; V.7 arithmetic; every reused id exists in SCRIPT |
+| biomedical-content-expert (Wave C) | The bio re-check of the built L0 / L1 / L2 views, the trace in all states and the ribs (D-040 ruling 5 item 16) |
 
 ## U. Update 01: the teacher's lesson, the model room, the cutaway, the two hearts (sixth revision, 2026-12-05)
 

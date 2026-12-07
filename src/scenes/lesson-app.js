@@ -13,7 +13,7 @@ import * as THREE from 'three';
 
 import { STRINGS, fill, groupDigits } from '../lesson/strings.js';
 import { U01_SCENE_BUDGETS, planSteps, u01FromLocation } from '../lesson/plan-u01.js';
-import { isDemo, pauseLengthFromLocation, pauseWaitSeconds, previewFromLocation, routeFromLocation } from '../lesson/route.js';
+import { isDemo, pauseLengthFromLocation, pauseWaitSeconds, previewFromLocation, routeFromLocation, u02FromLocation } from '../lesson/route.js';
 import { createEngine } from '../lesson/engine.js';
 import { createLog } from '../lesson/log.js';
 import { createP0Outlines } from './p0-outline.js';
@@ -46,8 +46,19 @@ scene1Chunk.catch(() => {});
  * it is fetched and the scene list is the published Scenes 0-1.
  */
 const preview = previewFromLocation();
-const previewChunk = preview
-	? Promise.all([
+/**
+ * Update 02 (T-008; `?preview=1&u02=1` only, it wins over `u01=1`): route V
+ * - its plan, step scripts and strings (src/lesson/strings-u02.js, D-037
+ * item 4) - in its own BOOT chunk `boot-u02`, fetched only then and
+ * awaited before anything is built. It builds only what it uses: neither
+ * the Scenes 2-5 preview chunk nor the Update 01 room is fetched.
+ */
+const u02 = u02FromLocation();
+const u02Chunk = u02 ? import(/* webpackChunkName: "boot-u02" */ './u02-lesson.js') : null;
+if (u02Chunk) u02Chunk.catch(() => {});
+const previewChunk =
+	preview && !u02
+		? Promise.all([
 			import(/* webpackChunkName: "boot-preview" */ './world2.js'),
 			import(/* webpackChunkName: "boot-preview" */ './world3.js'),
 			import(/* webpackChunkName: "boot-preview" */ './scene2.js'),
@@ -55,8 +66,8 @@ const previewChunk = preview
 			import(/* webpackChunkName: "boot-preview" */ './world4.js'),
 			import(/* webpackChunkName: "boot-preview" */ './scene4.js'),
 			import(/* webpackChunkName: "boot-preview" */ './scene5.js'),
-		])
-	: null;
+			])
+		: null;
 if (previewChunk) previewChunk.catch(() => {});
 
 /**
@@ -65,7 +76,7 @@ if (previewChunk) previewChunk.catch(() => {});
  * `boot-room` (render 2.5), fetched with the preview and awaited before
  * anything is built (so before the warm-up).
  */
-const roomChunk = preview && u01FromLocation() ? import(/* webpackChunkName: "boot-room" */ './u01-room.js') : null;
+const roomChunk = preview && !u02 && u01FromLocation() ? import(/* webpackChunkName: "boot-room" */ './u01-room.js') : null;
 if (roomChunk) roomChunk.catch(() => {});
 
 /**
@@ -73,6 +84,8 @@ if (roomChunk) roomChunk.catch(() => {});
  */
 export async function createLessonApp({ renderer, scene, camera, cockpit, interactions }) {
 	const [{ createWorld1 }, { createScene1 }] = await scene1Chunk;
+	// Route V (u02): its chunk (strings included) before anything is built.
+	const u02mod = u02Chunk ? await u02Chunk : null;
 	const t0 = performance.now();
 	const route = routeFromLocation();
 	// Teacher preset `tap=1`: "tap instead of hold" from the start (UI-67).
@@ -139,7 +152,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 	scene0.boot();
 
 	// The preview's worlds and scripts (everything in the graph, hidden).
-	const scenes = [scene0, scene1];
+	let scenes = [scene0, scene1];
 	const extra = {};
 	if (previewChunk) {
 		const [w2mod, w3mod, s2mod, s3mod, w4mod, s4mod, s5mod] = await previewChunk;
@@ -178,11 +191,24 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		if (u01Plan && U01_SCENE_BUDGETS[s.id] !== undefined) s.budget = U01_SCENE_BUDGETS[s.id];
 	}
 
+	// Route V (u02): the seven moments V0-V7 replace the scene list (their
+	// steps are planned by src/lesson/plan-u02.js; skeleton stubs until the
+	// owners' parts are wired). The T-006 room table is not shown: the
+	// plinth stays empty until V1-01 (SCENES V.6).
+	let u02lesson = null;
+	if (u02mod) {
+		u02lesson = u02mod.createU02Lesson({ stage, route });
+		scenes = u02lesson.scenes;
+		world0.show(-1);
+	}
+
 	let ended = false;
 	const engine = createEngine({
 		scenes,
 		route,
 		log,
+		// SCENES V.9 item 4: route V drops DEEPEN at 60 s behind.
+		deepenBehindS: u02lesson ? u02lesson.deepenBehindS : undefined,
 		hooks: {
 			skipHint: (on) => stage.bar.setHinted('skip', on),
 			hintCue: (level) => {
@@ -227,6 +253,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		route,
 		u01Plan,
 		u01room,
+		u02: u02lesson,
 		get started() {
 			return started;
 		},
@@ -267,7 +294,8 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 							u01: u01Plan ? { 0: scene0.todo().u01, 3: extra.scene3.u01Todo(), 5: extra.scene5.todo().u01 } : undefined,
 						}
 					: undefined,
-				plan: u01Plan ? 'u01' : 't006',
+				plan: u02lesson ? 'u02' : u01Plan ? 'u01' : 't006',
+				u02: u02lesson ? u02lesson.report() : undefined,
 				room: u01room ? u01room.report() : undefined,
 				world: extra.world2 ? { 2: extra.world2.state, 3: extra.world3.state, 4: extra.world4.state } : undefined,
 				records: engine.records,

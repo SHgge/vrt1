@@ -1,5 +1,8 @@
 # V02 lines draft - student text for SCENES part V (Update 02, D-036)
 
+RETIRED 2026-12-08 (T-008 Wave B): moved into SCRIPT sections 38-39 (`docs/content/SCRIPT.md`; bio round 2 and the
+D-040 re-ruling). SCRIPT is the only source of the route V lines; this file is kept as history and is not read by any tool.
+
 Owner: lesson-designer. Status: DRAFT for the biomedical-content-expert (T-008 Wave A round 1, 2026-12-07). Nothing here
 is final student text: every NEW line below must be reviewed and moved into `docs/content/SCRIPT.md` by the expert (Wave A
 round 2), who may rewrite or veto any of them. When that is done this file is retired, as `U01-new-lines-draft.md` was.

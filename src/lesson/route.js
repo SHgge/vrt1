@@ -128,3 +128,12 @@ export function pauseWaitSeconds(length) {
 export function previewFromLocation(search = DEFAULT_SEARCH()) {
 	return param(search, 'preview') === '1';
 }
+
+/**
+ * The Update 02 gate (T-008; SCENES part V): `u02=1` together with the
+ * preview (`preview=1`). It wins over `u01=1`. The route V plan, scripts
+ * and strings are fetched only then (boot chunk `boot-u02`).
+ */
+export function u02FromLocation(search = DEFAULT_SEARCH()) {
+	return previewFromLocation(search) && param(search, 'u02') === '1';
+}
