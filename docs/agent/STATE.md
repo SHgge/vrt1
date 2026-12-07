@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-08 04:03 +0800 | HEAD at update: dca01cd (+ this commit) | Branch: dev
+Updated: 2026-12-08 04:26 +0800 | HEAD at update: eb74ad7 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -15,7 +15,8 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   art 60fd1e0 (body, tree 22 k tris, pod, ride wall; looked at L0/L1: sparse, thorny twigs, angular tubes -> proposed
   art polish pass), core 38a8c04 (levels, ride ctrl, ECG; RIDE_MOTION_APPROVED=false). WAVE B DONE.
   Art polish DONE dca01cd (425 segments, smooth, tapered twigs, clearer veins, visible skin; still sparser than SciePro).
-  RUNNING: lesson B2 wiring (src/scenes, src/ui, src/lesson, docs/lesson). Next: Wave C, owner headset look.
+  B2 wiring DONE eb74ad7: route V runs end to end on real objects (rides as fades). Nothing running.
+  NEXT: owner headset look at https://<LAN>:8081/?preview=1&u02=1 ; then Wave C (QA, bio visual, render) + stubs.
   caffeinate keeps the Mac awake (started 2026-12-08 ~01:1x, 6 h). If a session ends: re-launch missing owners.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
@@ -36,7 +37,7 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 
 ## Uncommitted work expected
 
-- Why uncommitted (04:03): lesson B2 wiring running.
+- None of ours.
 
 ## Waiting on user
 
