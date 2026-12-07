@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-07 18:30 +0800 | HEAD at update: 44e9740 (+ this commit) | Branch: dev
+Updated: 2026-12-07 22:35 +0800 | HEAD at update: c028f23 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -9,7 +9,10 @@ T-006 released; waits on the owner's headset run (DC-033 stopwatch, DC-032 fps, 
 
 ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/tasks/T-008-update02-simpler-body-ride.md.
   12-15 min, transparent standing body with vessels + beating heart, safe red-cell ride, minimal bright room, logo.
-  Wave A (docs, six agents) RUNNING from 18:3x; file lists in T-008 Intent. If a session ends: re-launch missing ones.
+  Wave A round 1 DONE (sound 27f6200, art 666635d, bio 5a152f6, render 3b56590 D-037, xr a2b831b, lesson c028f23):
+  main 12:16, short 9:36, demo 5:40; 3 rides (49 s motion) shipped as fades until the adult ride test DC-UI-30.
+  RUNNING: bio round 2 (lines into SCRIPT; docs/content/*, docs/reviews/bio-2026-12-07-V02-round2.md).
+  GATE V1 summary given to the owner (this commit). Owner open: backdrop colour (default sage).
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
 - Content: Bat + grandfather story, the teacher's five steps, model room with school logo, 40x lengthwise cutaway with
@@ -23,7 +26,8 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
 
 ## Next (ordered)
 
-1. T-008 Wave A -> GATE V1 summary -> Wave B build (flag ?preview=1&u02=1) -> Wave C -> adult ride test.
+1. T-008: bio round 2 -> lesson fixes -> Wave B build (flag ?preview=1&u02=1; route string filter first, D-037) ->
+   Wave C -> adult ride test DC-UI-30.
 2. Biology teacher reads every Update 01 student line (SCRIPT sections 31-37), TEACHER_GUIDE.md and WORKSHEET.md
    (D-025 item 6: no release before that). Physician read of the rows bio listed, if one is available.
 3. Then: fix what they find; release/* branch for the owner to merge (each push needs the owner's OK).
@@ -32,7 +36,7 @@ full Inter-*.woff2 deletion needs the owner's OK; r-5 Cockpit_Sill at eye 1.35 (
 
 ## Uncommitted work expected
 
-- Wave A agents' doc files while they run. Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
+- Bio round 2 files while it runs. Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
 
 ## Waiting on user
 

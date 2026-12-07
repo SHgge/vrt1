@@ -31,7 +31,7 @@ device checks queued. Built behind a flag (`?preview=1&u02=1`) until the owner a
 - [x] 2 Wave A round 1 (six agents): sound 27f6200, art 666635d, bio 5a152f6, render 3b56590 (D-037), xr a2b831b,
       lesson (this commit): main 12:16 (11:11 w/o DEEPEN; 11:33 ride=fade), short 9:36, demo 5:40; 3 rides, 49 s motion
 - [ ] 3 Wave A round 2 (bio lines into SCRIPT; reconcile)
-- [ ] 4 GATE V1 summary to the owner
+- [x] 4 GATE V1 summary to the owner (given in chat 2026-12-07, during round 2)
 - [ ] 5 Wave B build
 - [ ] 6 Wave C review, device checks, adult ride test
 
