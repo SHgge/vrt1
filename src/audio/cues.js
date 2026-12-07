@@ -679,6 +679,49 @@ const TABLE = {
 		// The same note a fourth lower (587 Hz), D 140 ms.
 		hits: [at(0, tone(587, 0.01, 0.14, { wave: 'bell' }))],
 	},
+	// ── Update 02 (SOUND_LIST part V.3) ───────────────────────────
+	// The ride's start and stop: a soft release and a soft arrival, never
+	// a launch, a thud or a brake. ONE bell note each (no rising line, no
+	// sweep, no glide) over a low settle about 10 dB under it (noise,
+	// low-pass 280 Hz). The settle's -15: the low-pass noise estimate reads
+	// about 4 dB high (CAL, SND-ROOM-DOCK), so it sits about 10 dB under the
+	// bell. Levels = V.3's design (-8, -9) with NO bell offset: MEASURED
+	// 2026-12-08 with +1 (offline, loudest 100 ms) they read 0.1 / 0.4 dB
+	// next to SND-UI-RETRY, about 3 dB over their design offsets (a long
+	// bell holds more of its peak in 100 ms than RETRY's blips); without it
+	// they stay at their design level and clearly under SND-UI-DONE. Played
+	// by core.startRide() at the press and by the core when the profile's
+	// ease-out has ended; never in a calm state.
+	'SND-RIDE-START': {
+		bus: 'ui',
+		level: -8,
+		prio: P_UI,
+		noCalm: true,
+		hits: [
+			at(
+				0,
+				both(
+					tone(294, 0.015, 0.35, { wave: 'bell' }),
+					noiseHit('lowpass', 280, 0.7, 0.04, 0.3, { db: -15 }),
+				),
+			),
+		],
+	},
+	'SND-RIDE-STOP': {
+		bus: 'ui',
+		level: -9,
+		prio: P_UI,
+		noCalm: true,
+		hits: [
+			at(
+				0,
+				both(
+					tone(220, 0.015, 0.4, { wave: 'bell' }),
+					noiseHit('lowpass', 280, 0.7, 0.04, 0.3, { db: -15 }),
+				),
+			),
+		],
+	},
 };
 
 function buildVariants() {
@@ -698,7 +741,7 @@ function buildVariants() {
 }
 
 /**
- * How each id of SOUND_LIST parts B and I is played (63 + 13 ids). `cue` = a voice
+ * How each id of SOUND_LIST parts B, I and V is played (63 + 13 + 5 ids). `cue` = a voice
  * cue of TABLE (with variants); `ticker` = a loop of one voice written per
  * frame; `lapse`, `tool` = a loop on the tool chain plus ticks; `state` =
  * a change of the mix (core.js); `layer` = a persistent layer; `none` =
@@ -734,6 +777,11 @@ export const CUE_KIND = {
 	'SND-ROOM-AIR': 'layer',
 	'SND-ROOM-DOCK': 'state',
 	'SND-ROOM-UNDOCK': 'state',
+	// Update 02 (SOUND_LIST part V, 5 ids; SND-RIDE-START / -STOP are voice
+	// cues of the table above).
+	'SND-HRT-BODY': 'layer',
+	'SND-BODY-FLOW': 'layer',
+	'SND-RIDE-BED': 'layer',
 };
 
 function engulfVariants() {

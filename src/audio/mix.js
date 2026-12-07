@@ -77,6 +77,11 @@ export const CAL = {
 	// air); the wire (500 Hz, Q 2) -7.5 for its -8.
 	washDb: 3.9,
 	wireDb: -0.5,
+	// Update 02 (SOUND_LIST part V): the body's flow on the far chain
+	// (band-pass 300 Hz, Q 0.6). MEASURED 2026-12-08 (?dev=u02-audio
+	// offline, headless Chrome, 48 kHz) with the air's +3.9: floor -17.8,
+	// swell peak -13.9 for -20 / -16 (the swell 3.9 dB, design 4).
+	bodyFlowDb: 1.7,
 };
 
 /** RMS of the shared noise table (src/audio/noise.js normalises to it). */
@@ -128,6 +133,11 @@ export const HEART_STATES = {
 	// heart in the model room (the values of ROOM, chest 300 Hz). The same
 	// recipe for both hearts and in every patient state (FN-U-S3).
 	STAND: { level: -8, chest: 300, place: 'stand' },
+	// SOUND_LIST V.2 SND-HRT-BODY: the beat at the model's heart inside the
+	// see-through body (levels L0-L2), the values of STAND and ROOM so the
+	// Update 01 and Update 02 routes sound alike. One identical sound in
+	// every state of the heart (FN-U-S3, R-13 FN-V-S1).
+	BODY: { level: -8, chest: 300, place: 'body' },
 };
 /** B.2 LIFE: the chest low-pass closes one step per dial mark of S0-06. */
 export const LIFE_CHEST = [400, 340, 290, 250];
@@ -392,6 +402,73 @@ export const DOCK = { fade: 0.5 };
 
 /** I.5 SND-BUILD-PLACE part 2: one step higher per placement. */
 export const BUILD_STEPS = [294, 330, 370, 415, 466, 523, 587];
+
+// ── Update 02 (T-008 Wave B; SOUND_LIST part V) ─────────────────────
+
+/**
+ * V.2 SND-BODY-FLOW on the far chain: noise -> band-pass 300 Hz, Q 0.6 ->
+ * gain. A floor that never falls to silence (the flow between beats) and
+ * one soft swell per beat, written with the beat (3 events): it starts
+ * `start` s after the first sound (bio R-13 FN-V-S2: after the brief
+ * contraction with closed valves), rises over `attack` s and falls back
+ * to the floor with time constant `tau` (near the floor about 100 ms after
+ * the second sound). `fadeBeats`: the three-beat fade-in of the heartbeat.
+ */
+export const BODY_FLOW = {
+	hz: 300,
+	q: 0.6,
+	floorDb: -20,
+	peakDb: -16,
+	start: 0.04,
+	attack: 0.12,
+	tau: 0.11,
+	fadeBeats: 3,
+};
+
+/**
+ * V.3 SND-RIDE-BED: the bed near in the pod (`muffle` 1: heard through the
+ * pod's wall) with the parameter `ride` 0..1 (how far the pod has matched
+ * the stream). At `ride` 1 the cut-off closes by `lpFactor` (never below
+ * `lpMin`) and the gain falls by `gainDb`: carried with the blood, the
+ * stream sounds closer to still, never faster. `podDb`: the bed's level
+ * offset in the pod, so the waiting bed (ride 0) reads V.3's -2 rel. REF
+ * (the muffle alone takes it to about -7). `segments`: linear segments per
+ * ease (V.3.2). `cancelRamp`: the bed's return to ride 0 under a closed
+ * glass (calm, hide) or with a skip's fade.
+ * Built deviation from V.3 (recorded there): the floor is 200 Hz, not 240:
+ * the muffled bed at flow 1 sits at 252 Hz, so a 240 Hz floor would leave
+ * the factor 0.8 almost nothing to do.
+ */
+export const RIDE = {
+	lpFactor: 0.8,
+	lpMin: 200,
+	gainDb: -4,
+	podDb: 5,
+	segments: 4,
+	cancelRamp: 0.3,
+	skipFade: 0.5,
+};
+
+/**
+ * THE PLANNING PROFILE of one ride (UI_RULES V, UI-143 to UI-145): press ->
+ * motion `delay` s (1.0-1.5), an S-curve ease-in of `easeIn` s, a cruise of
+ * `cruise` s, an S-curve ease-out of `easeOut` s; 18 s of motion. HOOK: the
+ * ride's profile is shared constants of src/sim (createRideProfile:
+ * seconds, rampSeconds, cruiseSeconds; rideSpeedFactor(tau, p)) and of xr
+ * (src/core computeRideProfile: cueS, rampS, cruiseS, lengthS, shape); the
+ * lesson passes THAT object (and optionally the speed-factor function) to
+ * startRide(); this constant is only the fallback. Accepted fields, first
+ * match wins: delay | cueS | cueSeconds | pressToMotion | startDelay;
+ * easeIn | rampIn | rampS | rampSeconds | ramp; easeOut | rampOut | rampS |
+ * rampSeconds | ramp; cruise | cruiseS | cruiseSeconds; total | lengthS |
+ * seconds | duration (the motion's length; cruise = total - the ramps);
+ * curve | shape ('smoothstep' | 'smootherstep'); an optional `fraction(t)`
+ * on the profile, or startRide's second argument `speedFactor(tau,
+ * profile)`: speed / cruise speed (0..1) at tau s after the motion's start;
+ * when given the engine samples THAT function at its breakpoints (one
+ * source for picture and sound, V.3.1 rule 1).
+ */
+export const RIDE_PLAN = { delay: 1.2, easeIn: 3, cruise: 12, easeOut: 3, curve: 'smoothstep' };
 
 /** D.6: the binding cut order, step N applies steps 1..N. */
 export const CUT_STEPS = [

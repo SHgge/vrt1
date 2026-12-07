@@ -8,7 +8,7 @@
  *   - rendered levels of the main states against SOUND_LIST C.2
  *     (the kernel of QA-SND-1; a scripted full playthrough comes later).
  */
-import { REF_DBFS, gainToDb } from './mix.js';
+import { BODY_FLOW, REF_DBFS, RIDE_PLAN, gainToDb } from './mix.js';
 import { buildGraph } from './graph.js';
 import { createAudioCore } from './core.js';
 
@@ -30,6 +30,15 @@ export function countNodesPerCut() {
  * `seconds`; measured from `from` to the end.
  */
 async function render(cut, seconds, steps, from, windows, perPump) {
+	const { buf, maxEvents } = await renderRaw(cut, seconds, steps, perPump);
+	if (!windows) return measure(buf, from, seconds);
+	const out = { maxEventsPerPump: maxEvents };
+	for (const [name, a, b] of windows) out[name] = measure(buf, a, b);
+	return out;
+}
+
+/** The rendered buffer of a scenario and the most events of one pump. */
+async function renderRaw(cut, seconds, steps, perPump) {
 	const ctx = new OfflineAudioContext(2, Math.ceil(seconds * RATE), RATE);
 	const g = buildGraph(ctx, { cut, keepNoise: true });
 	const core = createAudioCore(g);
@@ -49,10 +58,7 @@ async function render(cut, seconds, steps, from, windows, perPump) {
 		if (perPump) perPump(core);
 	}
 	const buf = await ctx.startRendering();
-	if (!windows) return measure(buf, from, seconds);
-	const out = { maxEventsPerPump: maxEvents };
-	for (const [name, a, b] of windows) out[name] = measure(buf, a, b);
-	return out;
+	return { buf, maxEvents };
 }
 
 function measure(buf, from, to) {
@@ -492,4 +498,181 @@ export async function measureU01(cut = 0) {
 		dubsMs: dubs,
 	};
 	return out;
+}
+
+/**
+ * Update 02 (SOUND_LIST part V, QA-SND-8): the two ride cues alone next to
+ * SND-UI-RETRY (the yardstick of I.9; design -5) and SND-MAG-STEP; the
+ * beat at the body (BODY) against the cockpit's ROOM (both -8); the body's
+ * flow alone (heartbeat bus off): its floor, its swell, where each swell
+ * peaks inside the beat and that the floor never falls to silence; the
+ * ride bed waiting, riding and after a ride of the planning profile; the
+ * bright room's tone alone, its sum with the body, and the calm view in it.
+ */
+export async function measureU02(cut = 0) {
+	const sheet = [
+		['SND-UI-RETRY', null],
+		['SND-UI-DONE', null],
+		['SND-RIDE-START', null],
+		['SND-RIDE-STOP', null],
+		['SND-MAG-STEP', 1],
+	];
+	const W = 1.2;
+	// Window 0 is a warm-up (the first cue of a render read 1.5 dB low).
+	const steps = sheet.map(([id, v], i) => [(i + 1) * W + 0.05, (c) => c.trigger(id, v, 0, 1, 1)]);
+	const windows = sheet.map(([id, v], i) => [v === null ? id : `${id}:${v}`, (i + 1) * W, (i + 2) * W]);
+	const out = { cuesU02: await render(cut, (sheet.length + 1) * W, steps, 0, windows) };
+	const bedBusOff = (c) => c.graph.buses.bed.gain.setValueAtTime(0, 0);
+	out.heartRoomMonitor = await render(cut, 4.2, [[0, (c) => c.setHeart('ROOM')]], 0, [['beats', 2.0, 4.2]]);
+	out.heartBody = await render(
+		cut,
+		4.2,
+		[
+			[0, bedBusOff],
+			[0, (c) => c.setLevel(0, { heart: true, cue: false })],
+		],
+		0,
+		[['beats', 2.0, 4.2]],
+	);
+	out.bodyFlow = await measureBodyFlow(cut);
+	// A ride of the planning profile: press at 2.5 s, motion 3.7 to 21.7 s.
+	let rideStats = null;
+	const press = 2.5;
+	const m0 = press + RIDE_PLAN.delay;
+	const m1 = m0 + RIDE_PLAN.easeIn;
+	const m2 = m1 + RIDE_PLAN.cruise;
+	const m3 = m2 + RIDE_PLAN.easeOut;
+	out.ride = await render(
+		cut,
+		m3 + 3,
+		[
+			[0, (c) => c.setLevel(4, { heart: false, cue: false })],
+			[press, (c) => (rideStats = { started: c.startRide(RIDE_PLAN) })],
+			[
+				m3 + 2.9,
+				(c) => {
+					rideStats.stops = c.stats.rideStops;
+					rideStats.eventsOfSchedule = c.stats.rideEventsMax;
+					rideStats.bedWritesInRide = c.stats.bedWritesInRide;
+				},
+			],
+		],
+		0,
+		[
+			['waiting', 1.0, press - 0.05],
+			['easeInMid', m0 + RIDE_PLAN.easeIn / 2 - 0.25, m0 + RIDE_PLAN.easeIn / 2 + 0.25],
+			['riding', m1 + 1, m2 - 1],
+			['ridingFirstHalf', m1 + 1, (m1 + m2) / 2],
+			['ridingSecondHalf', (m1 + m2) / 2, m2 - 1],
+			['after', m3 + 1, m3 + 2.9],
+		],
+	);
+	Object.assign(out.ride, rideStats || {});
+	const db = (w) => out.ride[w].rmsDbfs;
+	out.ride.ridingMinusWaitingDb = Math.round((db('riding') - db('waiting')) * 10) / 10;
+	out.ride.cruiseDriftDb = Math.round((db('ridingSecondHalf') - db('ridingFirstHalf')) * 10) / 10;
+	out.ride.afterMinusWaitingDb = Math.round((db('after') - db('waiting')) * 10) / 10;
+	out.roomToneBright = await render(
+		cut,
+		4,
+		[
+			[0, (c) => c.startSession()],
+			[0, (c) => c.setLevel(0, { heart: false, cue: false })],
+		],
+		0,
+		[['tone', 2.5, 4]],
+	);
+	out.roomWithBody = await render(
+		cut,
+		8,
+		[
+			[0, (c) => c.startSession()],
+			[0, (c) => c.setLevel(0, { heart: true, cue: false })],
+			[5, (c) => c.setSession('calm')],
+		],
+		0,
+		[
+			['body', 2.5, 5],
+			['calm', 6, 8],
+		],
+	);
+	return out;
+}
+
+/** SND-BODY-FLOW alone (heartbeat bus off): per beat, the swell's peak
+ *  (40 ms RMS) and where it falls after the first sound, the floor between
+ *  the swells, the quietest 20 ms after the fade-in (never silence). */
+async function measureBodyFlow(cut) {
+	const beats = new Map();
+	const seconds = 7;
+	const { buf, maxEvents } = await renderRaw(
+		cut,
+		seconds,
+		[
+			[0, (c) => c.setMonitorOnly(true)],
+			[0, (c) => c.setLevel(0, { heart: true, cue: false })],
+		],
+		(c) => {
+			for (let k = 0; k < c.ringLen(); k++) {
+				const i = (c.ringHead() + k) % c.ringTime.length;
+				beats.set(c.ringIndex[i], [c.ringTime[i], c.ringPeriod[i], c.ringDub[i]]);
+			}
+		},
+	);
+	const a = buf.getChannelData(0);
+	const b = buf.getChannelData(1);
+	const frame = Math.floor(0.02 * RATE);
+	const n = Math.floor(a.length / frame);
+	const env = new Float64Array(n);
+	for (let f = 0; f < n; f++) {
+		let w = 0;
+		for (let i = f * frame; i < (f + 1) * frame; i++) w += 0.5 * (a[i] * a[i] + b[i] * b[i]);
+		env[f] = w / frame;
+	}
+	const relRef = (p) => Math.round((10 * Math.log10(Math.max(p, 1e-20)) - REF_DBFS) * 10) / 10;
+	const idx = [...beats.keys()].sort((x, y) => x - y);
+	const rows = [];
+	let peakSum = 0;
+	let floorSum = 0;
+	let counted = 0;
+	let minAfterFade = Infinity;
+	for (let j = 0; j < idx.length; j++) {
+		const [tb, period, dub] = beats.get(idx[j]);
+		const f0 = Math.floor(tb / 0.02);
+		const f1 = Math.floor((tb + period) / 0.02);
+		if (f1 + 1 >= n) break;
+		let best = -1;
+		let bestP = 0;
+		for (let f = f0; f < f1; f++) {
+			const p = 0.5 * (env[f] + env[f + 1]);
+			if (p > bestP) {
+				bestP = p;
+				best = f;
+			}
+		}
+		let fl = 0;
+		let fn = 0;
+		for (let f = Math.floor((tb + 0.55) / 0.02); f < Math.floor((tb + Math.min(period, 0.85)) / 0.02); f++) {
+			fl += env[f];
+			fn++;
+		}
+		const peakMs = Math.round(((best + 1) * 0.02 - tb) * 1000);
+		rows.push({ beat: j, peakRelRefDb: relRef(bestP), peakAfterFirstSoundMs: peakMs, dubMs: Math.round(dub * 1000), floorRelRefDb: relRef(fl / Math.max(1, fn)) });
+		if (j >= BODY_FLOW.fadeBeats) {
+			peakSum += bestP;
+			floorSum += fl / Math.max(1, fn);
+			counted++;
+			for (let f = f0; f < f1; f++) if (env[f] < minAfterFade) minAfterFade = env[f];
+		}
+	}
+	const peaks = rows.slice(BODY_FLOW.fadeBeats);
+	return {
+		maxEventsPerPump: maxEvents,
+		beats: rows,
+		peakRelRefDb: relRef(peakSum / Math.max(1, counted)),
+		floorRelRefDb: relRef(floorSum / Math.max(1, counted)),
+		swellDb: Math.round((relRef(peakSum / Math.max(1, counted)) - relRef(floorSum / Math.max(1, counted))) * 10) / 10,
+		quietest20msRelRefDb: relRef(minAfterFade),
+		everyPeakBetweenTheSounds: peaks.length > 0 && peaks.every((r) => r.peakAfterFirstSoundMs > 0 && r.peakAfterFirstSoundMs < r.dubMs),
+	};
 }

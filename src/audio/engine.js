@@ -36,6 +36,7 @@ import {
 	FAR_SWELL_START,
 	FAR_SWELL_TAU,
 	PANNER,
+	RIDE_PLAN,
 	dubForRate,
 	gainToDb,
 } from './mix.js';
@@ -52,7 +53,7 @@ import { buildGraph } from './graph.js';
 import { createAudioCore } from './core.js';
 import { prepareNoise } from './noise.js';
 
-export { BEAT_PERIOD, CUE_IDS, DUB_OFFSET, EFFORT, dubForRate };
+export { BEAT_PERIOD, CUE_IDS, DUB_OFFSET, EFFORT, RIDE_PLAN, dubForRate };
 
 // ── Configuration (a boot choice: D.6 "never at run time") ──────────
 const config = { cut: 0, hrtf: false };
@@ -237,31 +238,64 @@ function anchorXYZ(anchor, fallback, out) {
 }
 const placeTmp = { x: 0, y: 0, z: 0 };
 
-/** The heartbeat's place now: monitor (0) or a stand (1, 2). */
+// ── Update 02: the model's heart in the body (SOUND_LIST V.2) ───────
+let bodyAnchor = null;
+/** Fallback place of the body's heart: about 2.1 m ahead, just above the
+ *  seated eye (UI-151: heart centre +3.9 degrees). */
+const BODY_FALLBACK = { x: 0, y: 1.39, z: -2.1 };
+
+/** `Body_Heart` (the E-003 heart inside the body): where SND-HRT-BODY
+ *  sounds at levels 0-2. It is a child of the body, so its world place
+ *  follows each zoom level by itself (D-040: the heart stays in the body). */
+export function setBodyAnchor(object3D) {
+	bodyAnchor = object3D || null;
+}
+
+/** The heartbeat's place now: monitor (0), a stand (1, 2), the body (3). */
 function heartPlaceXYZ(out) {
 	const pc = core.state.placeNow;
 	if (pc === 1) return anchorXYZ(standHealthy, STAND_FALLBACK[1], out);
 	if (pc === 2) return anchorXYZ(standPatient, STAND_FALLBACK[2], out);
+	if (pc === 3) return anchorXYZ(bodyAnchor, BODY_FALLBACK, out);
 	return anchorXYZ(monitorAnchor, MONITOR_FALLBACK, out);
 }
 
 /** I.2: the stand's level compensates its distance from the seat, so the
  *  seat hears -8 at either stand (3D panners only: inverse distance). */
 function standComp() {
-	if (!graph || graph.heart.place.kind !== '3d' || !listenerObject) return 1;
 	if (core.state.placeNow === 0) return 1;
+	return compAt(heartPlaceXYZ(placeTmp));
+}
+
+/** The distance compensation for a source at point p (3D panners only). */
+function compAt(p) {
+	if (!graph || graph.heart.place.kind !== '3d' || !listenerObject) return 1;
 	const e = listenerObject.matrixWorld.elements;
-	heartPlaceXYZ(placeTmp);
-	const dx = placeTmp.x - e[12];
-	const dy = placeTmp.y - e[13];
-	const dz = placeTmp.z - e[14];
+	const dx = p.x - e[12];
+	const dy = p.y - e[13];
+	const dz = p.z - e[14];
 	const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
 	return d > PANNER.refDistance ? Math.min(2, d / PANNER.refDistance) : 1;
 }
 
+/** Route V: the compensation of the body's heart, taken BEFORE its beat
+ *  starts, so the three-beat fade-in rises to the right level. */
+function presetBodyComp() {
+	core.presetStandComp(compAt(anchorXYZ(bodyAnchor, BODY_FALLBACK, placeTmp)));
+}
+
 function writePlaces() {
-	// SND-HRT-SWITCH: the place changes only in a beat's silent gap.
-	if (core.updatePlace()) core.setStandComp(standComp());
+	// SND-HRT-SWITCH: the place changes only in a beat's silent gap (the
+	// level is written there too, also when the compensation was preset).
+	if (core.updatePlace()) core.setStandComp(standComp(), true);
+	else if (core.state.placeNow === 3 && core.state.heartEff !== 'OFF') {
+		// The body's heart moves with the zoom level (and the head moves):
+		// the distance compensation follows, written only when it changes
+		// by more than about 0.5 dB (no event per frame).
+		const c = standComp();
+		const was = core.state.standComp;
+		if (Math.abs(c - was) > 0.06 * was) core.setStandComp(c);
+	}
 	if (!graph || !listenerObject || !isRunning()) return;
 	const heartOn = core.heartEffective() !== 'OFF';
 	const tool = core.state.tool;
@@ -743,6 +777,7 @@ export function startAudioSession() {
  *  'ROOM' 'BACK' 'END'; `mark` 0..3 for LIFE (S0-06). */
 export function setHeart(state, mark) {
 	touch();
+	if (state === 'BODY') presetBodyComp();
 	core.setHeart(state, mark);
 	afterChange();
 }
@@ -1190,6 +1225,112 @@ export function resetBuild() {
 	notYet.fill(0);
 }
 
+// ── Update 02: the body, the zoom levels, the ride (SOUND_LIST part V)
+/** 'L0'..'L4' or 0..4 -> 0..4 (NaN for anything else). */
+function levelOf(n) {
+	const v = typeof n === 'string' ? parseInt(n.replace(/^L/i, ''), 10) : n;
+	return Number.isFinite(v) && v >= 0 && v <= 4 ? Math.floor(v) : NaN;
+}
+
+/**
+ * The route-V room with the see-through body (V.2, V.4), set up without a
+ * fade cue: inside sounds and loops out, the room tone in its bright-room
+ * colour (low-pass 420 Hz, -10), NO window air (the far chain is the
+ * body's), the cutaway silent (not in view). opts: { level (0..4 or
+ * 'L0'..'L4', default 0), heart (true: the beat LIVE at the model's heart
+ * with SND-BODY-FLOW; false: heartbeat off - the fit check and the calm
+ * rehearsal before the body appears; default: kept), fade (s, default 0.5) }.
+ * Use it at session start; then setLevel() for each zoom fade.
+ */
+export function enterAudioBody(opts) {
+	const o = opts || EMPTY;
+	const lv = o.level === undefined ? 0 : levelOf(o.level);
+	if (!Number.isFinite(lv)) return false;
+	touch();
+	if (lv <= 2) presetBodyComp();
+	const ok = core.setLevel(lv, { fade: o.fade, heart: o.heart, flow: o.flow, cue: false });
+	afterChange();
+	pumpIfIdle();
+	return ok;
+}
+
+/**
+ * A zoom fade of route V (ART_BIBLE V.9.4.1): call when the world fade
+ * STARTS, with fade = its fade-out (default 0.5 s); every change of the mix
+ * happens inside it and the heartbeat moves to its new place in a beat's
+ * silent gap (SND-HRT-SWITCH). Plays the SND-MAG-STEP pair of the step
+ * (L0-L1 pair 1, L1-L2 pair 2, L2-L3 pair 3, L3-L4 pair 4; the same pair on
+ * the way back; one pair, the deeper step's, when a fade skips levels).
+ *   0 body, 1 chest, 2 the LAD on the heart: the bright room, SND-HRT-BODY
+ *     at the model's heart (setBodyAnchor; -8, 300 Hz), SND-BODY-FLOW;
+ *   3 the cutaway: the room, the beat at the pod's monitor (ROOM, -8), the
+ *     cutaway's flow (SND-MDL-FLOW, its state kept: setModelFlow);
+ *   4 inside the LAD in the pod: the beat at the pod's monitor (GAUGE, -4,
+ *     real speed), the bed through the pod's wall (SND-RIDE-BED waiting,
+ *     -2), the room tone at -20; startRide() from here.
+ * opts: { fade, cue (false: no pair), heart (true / false / kept), flow
+ * (level 4: the bed's flow, default 1) }. A running ride ends without its
+ * stop cue. Returns false for an unknown level.
+ */
+export function setLevel(level, opts) {
+	const o = opts || EMPTY;
+	const lv = levelOf(level);
+	if (!Number.isFinite(lv)) return false;
+	touch();
+	if (lv <= 2) presetBodyComp();
+	const ok = core.setLevel(lv, { fade: o.fade, heart: o.heart, flow: o.flow, cue: o.cue });
+	afterChange();
+	pumpIfIdle();
+	return ok;
+}
+
+/**
+ * The press on the ride's start target (V.3, UI-145): plays SND-RIDE-START
+ * at once and schedules, ONCE, the bed's `ride` 0 -> 1 -> 0 along the
+ * ride's motion profile from the motion's start (press + the profile's
+ * cue / delay), and SND-RIDE-STOP at the end of its ease-out. Pass the
+ * SAME profile object that moves `Ride_Root` (xr's computeRideProfile()
+ * or the sim's createRideProfile(); omitted: RIDE_PLAN, the UI_RULES
+ * planning profile 1.2 + 3 + 12 + 3 s; fields in mix.js) and, optionally,
+ * the speed-factor function that moves it (`speedFactor(tau, profile)`,
+ * e.g. the sim's rideSpeedFactor): the bed then follows THAT curve. The
+ * lesson does not play SND-UI-PRESS for this press. Returns false (nothing
+ * plays) outside level 4, in a calm state, or while a ride runs. Every
+ * session state but running (calm view, menu, system menu, hidden)
+ * cancels the ride: no stop cue, the bed back to waiting under the glass;
+ * only a new press starts it again, from its ease-in.
+ */
+export function startRide(profile, speedFactor) {
+	touch();
+	const ok = core.startRide(profile || RIDE_PLAN, speedFactor);
+	pumpIfIdle();
+	return ok;
+}
+
+/**
+ * Ends a running ride WITHOUT SND-RIDE-STOP: "Skip step" (the world fade
+ * to the arrival) or the lesson leaving the step. The bed goes back to its
+ * waiting state over opts.fade s (default 0.5). The lesson plays
+ * SND-UI-SKIP itself. Returns false if no ride runs.
+ */
+export function stopRide(opts) {
+	const o = opts || EMPTY;
+	touch();
+	const ok = core.stopRide(o.fade);
+	pumpIfIdle();
+	return ok;
+}
+
+const rideScratch = { phase: 'idle', ride: 0, motionIn: 0, stopIn: 0, end: 'none', easeIn: 0, cruise: 0, easeOut: 0 };
+const rideOut = { ...rideScratch };
+/** { phase: 'idle' | 'waiting' | 'easeIn' | 'cruise' | 'easeOut', ride
+ *  (0..1 now: speed / cruise speed as the sound has it), motionIn, stopIn
+ *  (s), end ('none' | 'done' | 'cancelled' | 'skipped' | 'left': how the
+ *  last ride ended), easeIn, cruise, easeOut (s) }. Fills `out`. */
+export function getRideStatus(out = rideOut) {
+	return core.rideStatus(out);
+}
+
 /** Kept for src/index.js: the launch press. It is a press handler, so it
  *  may unlock (D.8); then SND-UI-DONE (the shell's confirm, softened). */
 export function playUiConfirm() {
@@ -1254,7 +1395,7 @@ function countVoices() {
 	const muted = sessionKind !== 'running';
 	if (s.sessionStarted && sessionKind !== 'hidden') n++;
 	if (!muted && s.flow > 0) n++;
-	if (!muted && (s.pulse > 0 || (s.air && !core.padSounding())) && graph.far) n++;
+	if (!muted && (s.pulse > 0 || (s.air && !core.padSounding()) || core.bodyFlowOn()) && graph.far) n++;
 	if (core.heartEffective() !== 'OFF') n++;
 	if (graph.pad && core.padSounding()) n++;
 	if (s.tool === 'model' ? !muted && core.mdlEffFlow() > 0 : s.tool !== 'off' && s.tool !== 'bed') n++;
@@ -1332,7 +1473,7 @@ export function getAudioStats() {
 		room: {
 			inRoom: core.state.room,
 			air: core.state.air,
-			place: ['monitor', 'healthy', 'patient'][core.state.placeNow],
+			place: ['monitor', 'healthy', 'patient', 'body'][core.state.placeNow],
 			selected: core.state.standSel,
 			standComp: round3(core.state.standComp),
 			stairs: core.state.effort,
@@ -1352,6 +1493,27 @@ export function getAudioStats() {
 			effortRuns: st.effortRuns,
 			minPeriodS: round3(st.minPeriod),
 		},
+		// Update 02 (SOUND_LIST part V).
+		body: {
+			u2: core.state.u2,
+			level: core.state.level,
+			bodyFlow: core.bodyFlowOn(),
+			bodyFilter: core.state.bodyFilter,
+			bodyBeats: core.state.bodyK,
+			cutawayShown: core.state.mdlShown,
+			levelChanges: st.levelChanges,
+			swells: st.bodySwells,
+		},
+		ride: {
+			...core.rideStatus(rideScratch),
+			starts: st.rideStarts,
+			stops: st.rideStops,
+			cancels: st.rideCancels,
+			skips: st.rideSkips,
+			eventsLast: st.rideEventsLast,
+			eventsMax: st.rideEventsMax,
+			bedWritesInRide: st.bedWritesInRide,
+		},
 		limiterReductionMinDb: round3(limiterMinDb),
 		masterDb: graph ? round3(gainToDb(graph.master.appVolume.gain.value)) : null,
 		// Current values of the gains the calm and session rules move
@@ -1367,6 +1529,8 @@ export function getAudioStats() {
 					room: round4(graph.room.gain.gain.value),
 					bed: round4(graph.bed.gain.gain.value),
 					bedLp: Math.round(graph.bed.lp.frequency.value),
+					bedModDepth: graph.bed.mods.length ? round3(graph.bed.mods[0].depth.gain.value) : null,
+					farQ: graph.far ? round3(graph.far.bp.Q.value) : null,
 					toolNoise: round4(graph.tool.noiseGain.gain.value),
 					toolSine: round4(graph.tool.gain1.gain.value),
 					toolLp: Math.round(graph.tool.bp.frequency.value),

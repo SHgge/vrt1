@@ -24,6 +24,7 @@ import {
 	BEAT_PERIOD,
 	BEAT_RECIPE,
 	BED,
+	BODY_FLOW,
 	CAL,
 	DOCK,
 	DUB_OFFSET,
@@ -48,6 +49,7 @@ import {
 	REF,
 	REPLAY,
 	RETURN,
+	RIDE,
 	ROOM_DB,
 	ROOM_LP,
 	ROOM_U01,
@@ -112,6 +114,11 @@ const toolSineAmp = (db) => REF * dbToGain(db) * SINE_PEAK_FOR_RMS;
 const AIR_RMS = bandPassRms(ROOM_U01.airHz, ROOM_U01.airQ) / dbToGain(CAL.airDb);
 const MDL_RMS = lowPassRms(MODEL_FLOW.lp) / dbToGain(CAL.modelFlowDb);
 const MDL_PAD_AMP = REF * dbToGain(MDL_PAD.db + CAL.mdlPadDb) * SINE_PEAK_FOR_RMS * 0.5;
+/** Update 02: the body's flow on the far chain (V.2). */
+const BODY_RMS = bandPassRms(BODY_FLOW.hz, BODY_FLOW.q) / dbToGain(CAL.bodyFlowDb);
+/** The ride's breakpoints: motion start, `segments` points of the ease-in,
+ *  the start of the ease-out, `segments` points of it (V.3.2). */
+const RIDE_POINTS = 2 * (RIDE.segments + 1);
 /** Scenes with their defaults (enterScene). */
 const SCENE_SPACE = ['auto', 'auto', 'artery', 'artery', 'room', 'room'];
 
@@ -261,6 +268,34 @@ export function createAudioCore(graph) {
 		// A filter-type change of the tool chain, due when its noise is 0.
 		toolTypePending: null,
 		toolTypeAt: Infinity,
+		// ── Update 02 (SOUND_LIST part V) ──
+		// The route-V room with the see-through body (no window air; the far
+		// chain carries SND-BODY-FLOW) and its zoom level: -1 = not on route
+		// V; 0 body, 1 chest, 2 the LAD on the heart (the bright room, the
+		// beat at the model's heart), 3 the cutaway (the room, the beat at
+		// the pod's monitor), 4 inside the LAD in the pod (ART_BIBLE V.9.4.1).
+		u2: false,
+		level: -1,
+		// The cutaway is in view (Update 01: always, in the room).
+		mdlShown: true,
+		// The far chain's filter is set for the body's flow; beats written
+		// with the body's swell since it came on (the three-beat fade-in).
+		bodyFilter: false,
+		bodyK: 0,
+		// The ride (V.3): motion start / end of ease-in / start of ease-out
+		// / end (clock times); the curve or the profile's own fraction(t);
+		// the stop cue is due at rideStopAt (Infinity = no ride running).
+		rideT0: 0,
+		rideT1: 0,
+		rideT2: 0,
+		rideT3: 0,
+		rideCurve: 'smoothstep',
+		rideFn: null,
+		rideProfile: null,
+		rideStopAt: Infinity,
+		// How the last ride ended: 'none' | 'done' | 'cancelled' (calm,
+		// hide) | 'skipped' (stopRide) | 'left' (the level or scene changed).
+		rideEnd: 'none',
 	};
 
 	// Beat ring for the monitor: clock time and index of each beat.
@@ -332,6 +367,16 @@ export function createAudioCore(graph) {
 		padSkippedOnce: 0,
 		effortRuns: 0,
 		minPeriod: BEAT_PERIOD,
+		// Update 02 read-outs (QA-SND-8).
+		levelChanges: 0,
+		bodySwells: 0,
+		rideStarts: 0,
+		rideStops: 0,
+		rideCancels: 0,
+		rideSkips: 0,
+		rideEventsLast: 0,
+		rideEventsMax: 0,
+		bedWritesInRide: 0,
 	};
 
 	const now = () => clock + offset;
@@ -490,6 +535,15 @@ export function createAudioCore(graph) {
 			rampTo(g.tool.noiseGain.gain, 0, d);
 			s.tool = 'off';
 		}
+		if (rideRunning()) {
+			// V.3: a ride's bed is scheduled from its profile; a change of
+			// the bed's base (flow, level, a resume) re-writes the rest of
+			// the schedule from now instead of cancelling it.
+			stats.bedWritesInRide++;
+			rampTo(g.bed.hp.frequency, bedHp(), d);
+			writeRideRamps(now(), d);
+			return;
+		}
 		rampTo(g.bed.lp.frequency, lp, d);
 		rampTo(g.bed.hp.frequency, bedHp(), d);
 		rampTo(g.bed.gain.gain, bedGainValue(), d);
@@ -518,8 +572,329 @@ export function createAudioCore(graph) {
 			writeAir(dur);
 			return;
 		}
+		// Route V: the body's flow floor (its swells come with the beats).
+		if (bodyFlowOn()) {
+			rampTo(g.far.gain.gain, bodyLevel(BODY_FLOW.floorDb) * bodyFade(s.bodyK), dur);
+			return;
+		}
 		const [floor] = farLevels();
 		rampTo(g.far.gain.gain, floor, dur);
+	}
+
+	// ── Update 02: the body's flow on the far chain (SOUND_LIST V.2) ──
+	/** SND-BODY-FLOW sounds: the body (L0-L2) is in view and the heartbeat
+	 *  is not OFF (calm states, rests and a hidden session silence it). */
+	function bodyFlowOn() {
+		return !!g.far && s.u2 && s.room && s.level >= 0 && s.level <= 2 && !s.finished && s.heartEff !== 'OFF';
+	}
+	function bodyLevel(db) {
+		return (REF * dbToGain(db)) / BODY_RMS;
+	}
+	/** The three-beat fade-in: k beats written since the flow came on. */
+	function bodyFade(k) {
+		return Math.min(1, k / BODY_FLOW.fadeBeats);
+	}
+	/** The far chain's band-pass for the body's flow (only while quiet). */
+	function bodyFilterOn() {
+		if (!g.far || s.bodyFilter) return;
+		s.bodyFilter = true;
+		s.bodyK = 0;
+		rampTo(g.far.bp.frequency, BODY_FLOW.hz, 0.05);
+		rampTo(g.far.bp.Q, BODY_FLOW.q, 0.05);
+	}
+	/** The body's flow out over `dur` s; the far chain's own filter after. */
+	function bodyFlowOff(dur) {
+		if (!g.far || !s.bodyFilter) return;
+		s.bodyFilter = false;
+		s.bodyK = 0;
+		rampTo(g.far.gain.gain, 0, dur);
+		rampTo(g.far.bp.frequency, FAR.hz, 0.05, now() + dur);
+		rampTo(g.far.bp.Q, FAR.q, 0.05, now() + dur);
+	}
+
+	// ── Update 02: the ride (SOUND_LIST V.3) ──
+	/** A ride's bed schedule is running (from the press to its stop). */
+	function rideRunning() {
+		return s.rideStopAt !== Infinity;
+	}
+	/** Speed / cruise speed of the ride at clock time t (0..1). */
+	function rideAt(t) {
+		if (t <= s.rideT0 || t >= s.rideT3) return 0;
+		if (t >= s.rideT1 && t <= s.rideT2) return 1;
+		if (s.rideFn) {
+			const v = +s.rideFn(t - s.rideT0, s.rideProfile);
+			return Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0;
+		}
+		const x = t < s.rideT1 ? (t - s.rideT0) / (s.rideT1 - s.rideT0) : (s.rideT3 - t) / (s.rideT3 - s.rideT2);
+		return s.rideCurve === 'smootherstep' ? x * x * x * (x * (x * 6 - 15) + 10) : x * x * (3 - 2 * x);
+	}
+	/** The bed's values at ride r (V.3): the cut-off closes by lpFactor
+	 *  (not below lpMin), the gain falls by gainDb. */
+	function rideLp(r) {
+		const lp = bedCutoff();
+		return Math.max(Math.min(lp, RIDE.lpMin), lp * (1 - (1 - RIDE.lpFactor) * r));
+	}
+	function rideGain(r) {
+		return bedGainValue() * dbToGain(RIDE.gainDb * r);
+	}
+	const ridePts = new Float64Array(RIDE_POINTS);
+	/**
+	 * Writes the ride's bed from audio time t to its end: one hold per
+	 * parameter, then linear segments through the profile's breakpoints
+	 * (RIDE.segments per ease; none during the cruise or before the motion,
+	 * where the values stand still). `lead` > 0: a first point at t + lead
+	 * (a change of the base reaches its value there, not at the next
+	 * breakpoint). About 32 events, written once at the start.
+	 */
+	function writeRideRamps(t, lead = 0) {
+		if (!canWrite) return;
+		const before = events;
+		const n = RIDE.segments;
+		const e0 = s.rideT1 - s.rideT0;
+		const e1 = s.rideT3 - s.rideT2;
+		for (let k = 0; k <= n; k++) {
+			ridePts[k] = s.rideT0 + (e0 * k) / n;
+			ridePts[n + 1 + k] = s.rideT2 + (e1 * k) / n;
+		}
+		const lp = g.bed.lp.frequency;
+		const gn = g.bed.gain.gain;
+		events += holdParam(lp, t) + holdParam(gn, t);
+		for (const m of g.bed.mods) events += holdParam(m.depth.gain, t);
+		const tc = t - offset;
+		if (lead > 0 && tc + lead < s.rideT3) {
+			const r = rideAt(tc + lead);
+			lp.linearRampToValueAtTime(rideLp(r), t + lead);
+			gn.linearRampToValueAtTime(rideGain(r), t + lead);
+			events += 2;
+		}
+		for (let i = 0; i < RIDE_POINTS; i++) {
+			const tb = ridePts[i];
+			if (tb <= tc + lead) continue;
+			const r = rideAt(tb);
+			lp.linearRampToValueAtTime(rideLp(r), ctxAt(tb));
+			gn.linearRampToValueAtTime(rideGain(r), ctxAt(tb));
+			events += 2;
+			// The two slow modulators follow the cut-off at the ends of the
+			// eases only (+/- 8 % of the cut-off at most, V.3.1 rule 5).
+			const edge = i === 0 || i === n || i === n + 1 || i === 2 * n + 1;
+			if (edge)
+				for (const m of g.bed.mods) {
+					m.depth.gain.linearRampToValueAtTime(rideLp(r) * BED.modDepth * 0.5, ctxAt(tb));
+					events++;
+				}
+		}
+		const end = ctxAt(s.rideT3);
+		noteEnd(lp, end, rideLp(0));
+		noteEnd(gn, end, rideGain(0));
+		for (const m of g.bed.mods) noteEnd(m.depth.gain, end, rideLp(0) * BED.modDepth * 0.5);
+		stats.rideEventsLast = events - before;
+		if (stats.rideEventsLast > stats.rideEventsMax) stats.rideEventsMax = stats.rideEventsLast;
+	}
+
+	/**
+	 * Ends a running ride without its stop cue: the bed is held where it is
+	 * and goes back to its waiting state (ride 0) over `dur` s from `delay`
+	 * s on (calm / hide: under the closing glass; skip: with the fade).
+	 */
+	function rideCut(end, delay, dur) {
+		if (!rideRunning()) return false;
+		s.rideStopAt = Infinity;
+		s.rideEnd = end;
+		if (end === 'cancelled') stats.rideCancels++;
+		else if (end === 'skipped') stats.rideSkips++;
+		if (s.bedPlace !== 'head') return true;
+		// The schedule runs on to t + delay (under the closing glass, where
+		// the stage takes it to silence) and is cut and held there.
+		const t = now();
+		rampTo(g.bed.lp.frequency, bedCutoff(), dur, t + delay);
+		rampTo(g.bed.gain.gain, bedGainValue(), dur, t + delay);
+		for (const m of g.bed.mods) rampTo(m.depth.gain, bedCutoff() * BED.modDepth * 0.5, dur, t + delay);
+		return true;
+	}
+
+	/** Normalises a ride profile (V.3.1 rule 1): the sim's
+	 *  createRideProfile() ({ seconds, rampSeconds, cruiseSeconds }), xr's
+	 *  computeRideProfile() ({ cueS, rampS, cruiseS, lengthS, shape }) or
+	 *  RIDE_PLAN's own names; see RIDE_PLAN in mix.js. `fn(tau, profile)`:
+	 *  the speed factor 0..1 (e.g. the sim's rideSpeedFactor). */
+	function readProfile(p, fn) {
+		const o = p || {};
+		const num = (...keys) => {
+			for (const k of keys) if (Number.isFinite(o[k]) && o[k] >= 0) return +o[k];
+			return null;
+		};
+		const delay = num('delay', 'cueS', 'cueSeconds', 'pressToMotion', 'startDelay');
+		const easeIn = num('easeIn', 'rampIn', 'rampS', 'rampSeconds', 'ramp');
+		const easeOut = num('easeOut', 'rampOut', 'rampS', 'rampSeconds', 'ramp');
+		let cruise = num('cruise', 'cruiseS', 'cruiseSeconds');
+		const total = num('total', 'lengthS', 'seconds', 'duration');
+		const ei = easeIn === null ? 3 : Math.max(0.1, easeIn);
+		const eo = easeOut === null ? 3 : Math.max(0.1, easeOut);
+		if (cruise === null) cruise = total === null ? 12 : Math.max(0, total - ei - eo);
+		const curve = o.curve || o.shape;
+		const own = typeof o.fraction === 'function' ? o.fraction : typeof o.speedFraction === 'function' ? o.speedFraction : null;
+		return {
+			delay: delay === null ? 1.2 : delay,
+			easeIn: ei,
+			cruise,
+			easeOut: eo,
+			curve: curve === 'smootherstep' ? 'smootherstep' : 'smoothstep',
+			fn: typeof fn === 'function' ? fn : own,
+		};
+	}
+
+	/**
+	 * The press that starts a ride (V.3): SND-RIDE-START now; the bed's
+	 * `ride` 0 -> 1 -> 0 scheduled once along the profile from the motion's
+	 * start (press + delay); SND-RIDE-STOP when the ease-out has ended.
+	 * Only in the pod (level 4), not in a calm state, not while a ride runs.
+	 */
+	function startRide(profile, fn) {
+		if (sessionMuted() || s.finished || s.level !== 4 || rideRunning()) return false;
+		const p = readProfile(profile, fn);
+		s.rideT0 = clock + p.delay;
+		s.rideT1 = s.rideT0 + p.easeIn;
+		s.rideT2 = s.rideT1 + p.cruise;
+		s.rideT3 = s.rideT2 + p.easeOut;
+		s.rideCurve = p.curve;
+		s.rideFn = p.fn;
+		s.rideProfile = profile || null;
+		s.rideStopAt = s.rideT3;
+		s.rideEnd = 'none';
+		stats.rideStarts++;
+		trigger('SND-RIDE-START', null, 0, 1, 1);
+		if (s.bedPlace === 'head') writeRideRamps(now());
+		return true;
+	}
+
+	const rideOut = {
+		phase: 'idle',
+		ride: 0,
+		motionIn: 0,
+		stopIn: 0,
+		end: 'none',
+		easeIn: 0,
+		cruise: 0,
+		easeOut: 0,
+	};
+	/** { phase: 'idle' | 'waiting' (press, before the motion) | 'easeIn' |
+	 *  'cruise' | 'easeOut', ride (0..1 now), motionIn, stopIn (s), end
+	 *  (how the last ride ended), easeIn, cruise, easeOut (s) }. */
+	function rideStatus(out = rideOut) {
+		const run = rideRunning();
+		out.end = s.rideEnd;
+		out.easeIn = s.rideT1 - s.rideT0;
+		out.cruise = s.rideT2 - s.rideT1;
+		out.easeOut = s.rideT3 - s.rideT2;
+		if (!run) {
+			out.phase = 'idle';
+			out.ride = 0;
+			out.motionIn = 0;
+			out.stopIn = 0;
+			return out;
+		}
+		const c = clock;
+		out.phase = c < s.rideT0 ? 'waiting' : c < s.rideT1 ? 'easeIn' : c < s.rideT2 ? 'cruise' : 'easeOut';
+		out.ride = rideAt(c);
+		out.motionIn = Math.max(0, s.rideT0 - c);
+		out.stopIn = Math.max(0, s.rideT3 - c);
+		return out;
+	}
+
+	/**
+	 * Route V levels (ART_BIBLE V.9.4.1; SOUND_LIST V.2): 0 body, 1 chest, 2
+	 * the LAD on the heart = the bright room, the beat at the model's heart
+	 * (BODY), SND-BODY-FLOW; 3 the cutaway = the room, the beat at the pod's
+	 * monitor (ROOM), the cutaway's flow; 4 inside the LAD in the pod = the
+	 * beat at the monitor (GAUGE), the muffled bed (SND-RIDE-BED at ride 0),
+	 * the room tone at -20 in the cockpit colour. o: { fade (s, default 0.5:
+	 * every ramp and the SND-MAG-STEP dip), cue (false: no MAG-STEP pair),
+	 * heart (true: start the beat; false: heartbeat off; default: kept on
+	 * or off), flow (level 4: the bed's flow, default 1) }.
+	 */
+	function setLevel(n, o) {
+		const lv = Math.max(0, Math.min(4, n | 0));
+		const from = s.level;
+		const fade = o.fade > 0 ? o.fade : 0.5;
+		if (rideRunning()) rideCut('left', 0, 0.05);
+		const heartWanted = o.heart === true || (o.heart !== false && s.heartStep !== 'OFF');
+		if (lv <= 3) {
+			if (!s.room || !s.u2) {
+				// Into the route-V room from anywhere (session start, the pod,
+				// Update 01's room): inside sounds and loops out.
+				stopTool();
+				stopLapse(true);
+				stopTicker(null, 0.1);
+				s.replay = 'idle';
+				s.replayFallen = false;
+				s.quietT0 = Infinity;
+				s.returnSettleAt = Infinity;
+				const wasFinished = s.finished;
+				s.finished = false;
+				s.room = true;
+				s.u2 = true;
+				s.space = 'room';
+				s.bedLevelDb = 0;
+				s.muffle = 0;
+				s.timeMode = 'none';
+				s.pulse = 0;
+				s.bedPlace = 'head';
+				if (wasFinished || !sessionMuted()) rampTo(g.stage.gain.gain, stageTarget(), 0.4);
+				api.setBed({ flow: 0 }, Math.max(0.4, fade));
+				// No window on route V: the far chain is the body's (V.4).
+				stopAir(fade);
+				s.lensOpen = false;
+			}
+			s.level = lv;
+			s.mdlShown = lv === 3;
+			if (lv <= 2) bodyFilterOn();
+			else bodyFlowOff(fade);
+			const heart = !heartWanted ? 'OFF' : lv <= 2 ? 'BODY' : 'ROOM';
+			// (The body's flow needs no write here: its swells come with the
+			// beats, from the floor, fading in over three beats.)
+			if (heart !== s.heartStep) api.setHeart(heart);
+			writeModel(Math.max(MODEL_FLOW.minRamp, fade));
+		} else {
+			// Inside the LAD, in the pod: out of the room, one steady rate
+			// (F-164), the bed heard through the pod's wall.
+			if (s.room) {
+				s.room = false;
+				s.lensOpen = false;
+				stopAir(fade);
+				writeModel(fade);
+			}
+			bodyFlowOff(fade);
+			if (s.effort !== 'rest') resetEffort();
+			if (s.padKind === 'mdl' && padSounding()) cutPad();
+			stopTool();
+			stopLapse(true);
+			stopTicker(null, 0.1);
+			s.replay = 'idle';
+			s.replayFallen = false;
+			s.quietT0 = Infinity;
+			s.returnSettleAt = Infinity;
+			const wasFinished = s.finished;
+			s.finished = false;
+			s.u2 = true;
+			s.level = 4;
+			s.mdlShown = false;
+			s.space = 'artery';
+			s.timeMode = 'slow';
+			s.pulse = 0;
+			s.bedPlace = 'head';
+			if (wasFinished || !sessionMuted()) rampTo(g.stage.gain.gain, stageTarget(), 0.4);
+			const heart = heartWanted ? 'GAUGE' : 'OFF';
+			if (heart !== s.heartStep) api.setHeart(heart);
+			const flow = Number.isFinite(o.flow) ? o.flow : 1;
+			api.setBed({ flow, lumen: 1, muffle: 1, levelDb: RIDE.podDb }, Math.max(0.4, fade));
+		}
+		writeRoom(fade);
+		stats.levelChanges++;
+		// SND-MAG-STEP: one pair per zoom fade (L0-L1 pair 1 ... L3-L4 pair
+		// 4; the same pairs on the way back). None in a calm state (a fade
+		// is not started while calm) and none on entering route V.
+		if (o.cue !== false && from >= 0 && from !== lv && !sessionMuted()) api.magStep(Math.max(from, lv), Math.min(0.5, fade));
+		return true;
 	}
 
 	// ── Update 01: window air, cutaway flow, pad (SOUND_LIST I.3, I.4) ──
@@ -594,7 +969,8 @@ export function createAudioCore(graph) {
 	 */
 	function writeModel(dur, delay = 0) {
 		const d = Math.max(dur, 0.05);
-		if (!s.room) {
+		// Route V: the cutaway is in view only at level 3 (mdlShown).
+		if (!s.room || !s.mdlShown) {
 			if (s.tool === 'model') {
 				rampTo(g.tool.noiseGain.gain, 0, d);
 				s.tool = 'off';
@@ -653,6 +1029,8 @@ export function createAudioCore(graph) {
 	function placeWanted() {
 		const st = HEART_STATES[s.heartStep];
 		if (st && st.place === 'stand') return s.standSel === 'healthy' ? 1 : 2;
+		// Route V (V.2): the model's heart in the body (place 3).
+		if (st && st.place === 'body') return 3;
 		return 0;
 	}
 
@@ -751,6 +1129,12 @@ export function createAudioCore(graph) {
 	// ── Update 01: the room and its fades (I.4) ──
 	function enterRoom(o) {
 		const fade = o.fade > 0 ? o.fade : 0.4;
+		// The Update 01 room (not route V): the cutaway always in view.
+		if (rideRunning()) rideCut('left', 0, 0.05);
+		bodyFlowOff(fade);
+		s.u2 = false;
+		s.level = -1;
+		s.mdlShown = true;
 		stopTool();
 		stopLapse(true);
 		stopTicker(null, 0.1);
@@ -789,9 +1173,10 @@ export function createAudioCore(graph) {
 		s.room = false;
 		s.lensOpen = false;
 		stopAir(fade);
+		bodyFlowOff(fade);
 		writeModel(fade);
 		writeRoom(fade);
-		if (s.heartStep === 'STAND') {
+		if (s.heartStep === 'STAND' || s.heartStep === 'BODY') {
 			s.heartStep = 'ROOM';
 			applyHeart(0.5);
 		}
@@ -965,6 +1350,8 @@ export function createAudioCore(graph) {
 		const lvl = g.heart.level.gain;
 		if (next === 'OFF') {
 			if (prev !== 'OFF') rampTo(lvl, 0, offRamp);
+			// The body's flow fades in again over three beats (V.5).
+			s.bodyK = 0;
 			syncBeatClock();
 			writeFarSteady(0.3);
 			s.realSince = Infinity;
@@ -1087,6 +1474,25 @@ export function createAudioCore(graph) {
 			fg.setTargetAtTime(floor, fs + FAR_SWELL_ATTACK, FAR_SWELL_TAU);
 			noteEnd(fg, Infinity, floor);
 			events += 3;
+		}
+		// Route V, SND-BODY-FLOW (V.2): one swell per beat, starting shortly
+		// after the first sound, back near the floor about 100 ms after the
+		// second; the floor never falls to silence. The swell starts from
+		// the floor the last one settled to, so the three-beat fade-in has
+		// no step.
+		if (bodyFlowOn()) {
+			const B = BODY_FLOW;
+			const fg = g.far.gain.gain;
+			const f0 = bodyLevel(B.floorDb) * bodyFade(s.bodyK);
+			const k1 = bodyFade(s.bodyK + 1);
+			const fs = t + B.start;
+			fg.setValueAtTime(f0, fs);
+			fg.linearRampToValueAtTime(bodyLevel(B.peakDb) * k1, fs + B.attack);
+			fg.setTargetAtTime(bodyLevel(B.floorDb) * k1, fs + B.attack, B.tau);
+			noteEnd(fg, Infinity, 0);
+			events += 3;
+			s.bodyK++;
+			stats.bodySwells++;
 		}
 		stats.beatsWritten++;
 		stats.eventsLastBeat = events - before;
@@ -1702,6 +2108,8 @@ export function createAudioCore(graph) {
 	function finish() {
 		trigger('SND-UI-DONE', null, 0, 1, 1);
 		if (s.finished) return true;
+		if (rideRunning()) rideCut('left', 0, 0.05);
+		bodyFlowOff(FINISH.fade);
 		stopTool();
 		stopLapse(true);
 		stopTicker(null, 0.3);
@@ -1734,6 +2142,10 @@ export function createAudioCore(graph) {
 		}
 		s.markAt = Infinity;
 		s.markId = null;
+		// Update 02 (V.5): a ride stops with the picture under the closing
+		// glass; the bed goes back to its waiting state (ride 0) while the
+		// stage is closed; no SND-RIDE-STOP. Only a new press starts it.
+		rideCut('cancelled', DUCK.calmIn, RIDE.cancelRamp);
 		stopTool();
 		if (s.lapseEnd !== Infinity || s.tool === 'lapse') stopLapse(true);
 		stopTicker(null, 0.1);
@@ -1749,7 +2161,10 @@ export function createAudioCore(graph) {
 	function enterScene(n, o) {
 		const k = Math.max(0, Math.min(5, n | 0));
 		// Inside the artery: out of the room, one steady rate (F-164).
+		if (rideRunning()) rideCut('left', 0, 0.05);
 		leaveRoom(0.4);
+		bodyFlowOff(0.4);
+		s.level = -1;
 		if (s.effort !== 'rest') resetEffort();
 		stopTool();
 		stopLapse(true);
@@ -1867,6 +2282,13 @@ export function createAudioCore(graph) {
 			s.markId = null;
 			// A calm state entered during the fade: no arrival mark (I.8).
 			if (id && !sessionMuted()) trigger(id, 'mark', 0, 1, 1);
+		}
+		// Update 02 (V.3): the pod is at rest at the end of the ease-out.
+		if (clock >= s.rideStopAt) {
+			s.rideStopAt = Infinity;
+			s.rideEnd = 'done';
+			stats.rideStops++;
+			if (!sessionMuted()) trigger('SND-RIDE-STOP', null, 0, 1, 1);
 		}
 		if (s.lapseEnd <= clock) stopLapse(false);
 		if (s.replay === 'stage') {
@@ -2253,6 +2675,11 @@ export function createAudioCore(graph) {
 		undock(o) {
 			return undock(o || {});
 		},
+		/** Update 02: the compensation of the body's heart, stored without a
+		 *  write (the next heart write uses it; engine.presetBodyComp). */
+		presetStandComp(c) {
+			s.standComp = Number.isFinite(c) && c > 0 ? c : 1;
+		},
 		/** 'healthy' | 'patient' | null (= the patient's heart). */
 		setSelectedHeart(which) {
 			s.standSel = which === 'healthy' ? 'healthy' : 'patient';
@@ -2260,9 +2687,9 @@ export function createAudioCore(graph) {
 		},
 		updatePlace,
 		/** The stand's distance compensation (engine, at a switch). */
-		setStandComp(c) {
+		setStandComp(c, force) {
 			const v = Number.isFinite(c) && c > 0 ? c : 1;
-			if (Math.abs(v - s.standComp) < 1e-4) return;
+			if (!force && Math.abs(v - s.standComp) < 1e-4) return;
 			s.standComp = v;
 			if (s.heartEff !== 'OFF') rampTo(g.heart.level.gain, heartLevel(), 0.02);
 		},
@@ -2308,6 +2735,21 @@ export function createAudioCore(graph) {
 		padSounding,
 		mdlEffFlow,
 		mdlSpeed,
+
+		// ── Update 02 (SOUND_LIST part V) ──────────────────────────
+		/** Route V level 0..4 (see setLevel above). */
+		setLevel(n, o) {
+			return setLevel(n, o || {});
+		},
+		startRide,
+		/** Ends a running ride without its stop cue ("Skip step": the bed
+		 *  back to its waiting state with the fade). */
+		stopRide(fade) {
+			return rideCut('skipped', 0, fade > 0 ? fade : RIDE.skipFade);
+		},
+		rideStatus,
+		rideRunning,
+		bodyFlowOn,
 
 		/**
 		 * Takes over the lesson state and the beat ring of another core
