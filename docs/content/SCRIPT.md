@@ -21,6 +21,7 @@ the hearts' overlay legend; 521 live rows): section 35. Revised 2026-12-06 (the 
 first press; 522 live rows): section 36. Revised 2026-12-07 for Update 02 round 2 (D-036; the lesson-designer's
 `docs/lesson/V02-lines-draft.md` reviewed in, 60 new rows of the route V lesson, ids V.* and V0-xx to V7-xx): section 38.
 Revised 2026-12-07 for D-040 (the heart stays in the body; the ECG-like trace; 7 new rows, 590 live rows): section 39.
+Revised 2026-12-08 (T-008 Wave B; route V caption marks, the demo V4-05 caption, V1-02.fbr.1 line 2; no new row): section 40.
 
 What this file is: every string a student (or the teacher, on the headset) can read, in Mongolian Cyrillic, with an
 English gloss. It is the single source the code copies strings from. Nothing here is implemented.
@@ -926,7 +927,8 @@ BODY line, the BIG line stays). S0-06.cap.4 to .cap.6: «Өсгөлт 1000×», 
 marks 10× and 100× are retired, section 32.6); S1-01.cap.2 «Бодит
 хурд» (10); S1-01.cap.3 «{F}× удаан» (12, 13 at «10 000»); S2-03.cap.1 «Секундэд {MO} сар» (15; «Секундэд {Y} жил» 14);
 S4-04.cap.0 «Өсгөлт 100×» (11); S4-01.pan.1 «Өсгөлт {PMAG}× орчим» (14 + value; was «Бодит хэмжээ» until the bio
-T-006 preflight; a full panel with the value in the title's place).
+T-006 preflight; a full panel with the value in the title's place). Route V (section 40): V4-04.cap.1 and V6-01.cap.1
+«Өсгөлт {MMAG}×» (14).
 
 CAPTION BUTTON MARKS (UI_RULES C.2a rule 7 / J.9 ruling 7; QA re-check m-7). This table IS the `btn:` mark of every
 string shown in the caption layout (one place, so that `audit:text-fits` can read it; rows changed for it also say the
@@ -940,9 +942,9 @@ A wider button (the 14-letter «Барихгүй дарах» of "tap instead of
 characters: it must not stand in the caption's button place (bio T-005 follow-up m-16).
 | Mark | Strings (longest line 2, or the one line) |
 |---|---|
-| `next` | S0-04.fbr.1 (28), S0-04.fbr.2 (26), S0-06.fbr.1 (29), S1-01.cap.3 (29; value caption, when S1-01.cap.4 follows), S1-01.cap.4 (one line 40), S1-07.cap.3 (29), S2-01.fbr.1 (27), S2-01.fbr.2 (25), S2-03.cap.4 (26), S2-04.fbr.1 (21), S2-04.fbr.2 (one line 31), S2-05.cap.3 (one line 42), S2-05.cap.4 (one line 33), S3-03.fbr.1 (18), S3-04.fbr.1 (28), S3-05.cap.2 (16), S3-05.cap.3 (27), S3-05.cap.4 (29), S3-06.cap.3 (25), S3-08.cap.1 (27), S4-03.fbr.1 (one line 38), S4-04.cap.0 (26; value caption), S4-04.cap.3 (23), S4-05.fbr.1 (one line 38), S4-06.cap.1 (one line 32); Update 01 (section 34): S0-07.fbr.1 (20), S0-09.cap.1 (28), S0-09.fbr.2 (27), S2-11.cap.2 (14), S3-11.fbr.1 (26), S3-12.fbr.1 (27), S3-12.fbr.2 (29), S4-06.fbr.2 (one line 25), S5-05.fbr.2 (23), S5-05.fbr.5 (one line 35; the last piece); section 35: S0-06.cap.5 (29; value caption), S2-06.cap.2 (27; in the lens of S2-11), S4-06.cap.4 (23), S4-06.cap.5 (25); section 36: S0-09.cap.3 (25), S0-09.fbr.1 (18; the build already shows it with "next", SCENES U.14); section 37: S4-06.fig.2 (at the hearts each of its two lines is its own one-line caption with "next": 38, 40) |
+| `next` | S0-04.fbr.1 (28), S0-04.fbr.2 (26), S0-06.fbr.1 (29), S1-01.cap.3 (29; value caption, when S1-01.cap.4 follows), S1-01.cap.4 (one line 40), S1-07.cap.3 (29), S2-01.fbr.1 (27), S2-01.fbr.2 (25), S2-03.cap.4 (26), S2-04.fbr.1 (21), S2-04.fbr.2 (one line 31), S2-05.cap.3 (one line 42), S2-05.cap.4 (one line 33), S3-03.fbr.1 (18), S3-04.fbr.1 (28), S3-05.cap.2 (16), S3-05.cap.3 (27), S3-05.cap.4 (29), S3-06.cap.3 (25), S3-08.cap.1 (27), S4-03.fbr.1 (one line 38), S4-04.cap.0 (26; value caption), S4-04.cap.3 (23), S4-05.fbr.1 (one line 38), S4-06.cap.1 (one line 32); Update 01 (section 34): S0-07.fbr.1 (20), S0-09.cap.1 (28), S0-09.fbr.2 (27), S2-11.cap.2 (14), S3-11.fbr.1 (26), S3-12.fbr.1 (27), S3-12.fbr.2 (29), S4-06.fbr.2 (one line 25), S5-05.fbr.2 (23), S5-05.fbr.5 (one line 35; the last piece); section 35: S0-06.cap.5 (29; value caption), S2-06.cap.2 (27; in the lens of S2-11), S4-06.cap.4 (23), S4-06.cap.5 (25); section 36: S0-09.cap.3 (25), S0-09.fbr.1 (18; the build already shows it with "next", SCENES U.14); section 37: S4-06.fig.2 (at the hearts each of its two lines is its own one-line caption with "next": 38, 40); section 40 (route V, pack u02): V1-02.fbr.1 (27), V2-02.fbr.2 (one line 40), V3-02.fbr.1 (24), V5-04.fbr.1 (16) |
 | `tap` | S1-07.cap.1 (27), S1-07.cap.2 (25), S4-03.cap.1 (27), S4-04.cap.1 (28), S4-04.cap.2 (one line 41), S4-05.cap.1 (one line 39), S4-05.cap.2 (27); their hint lines S1-07.h1.1 (26), S4-03.h1.1 (28), S4-04.h1.1 (29) |
-| `none` | S0-04.cap.1, S0-06.cap.1, .cap.4, .cap.6 (value captions .cap.4, .cap.6; .cap.6 completes by the dial), S1-01.cap.1, S1-01.cap.2 (value), S1-02.cap.1, S1-03.cap.1, S1-04.cap.1, S1-05.cap.1, S1-06.cap.1, S1-08.cap.1, S2-01.cap.1, S2-03.cap.1 (value), S2-04.cap.0, .cap.1, .cap.2, .cap.3, S2-05.cap.2, S2-06.cap.1, S2-09.cap.1, S3-03.cap.1, .cap.2, .cap.3, S3-04.cap.1, .cap.2, .cap.3, S3-05.cap.1, S3-06.cap.1, .cap.2, S4-01.cap.1, S4-06.cap.0; section 35: S4-10.pan.1 (36 / 31, shown in the caption layout so the cut heart stays in view; completes by the second press on the cross-cut target); section 37: S5-05.fbr.1 (38), S5-05.fbr.3 (40), S5-05.fbr.4 (33) (each one line, shown as line 1 of the next bin's caption, no button; it ends with the next bin press; SCENES U.15), S5-05.cap.2 (35; line 2 of those captions and of the wrong-bin caption) |
+| `none` | S0-04.cap.1, S0-06.cap.1, .cap.4, .cap.6 (value captions .cap.4, .cap.6; .cap.6 completes by the dial), S1-01.cap.1, S1-01.cap.2 (value), S1-02.cap.1, S1-03.cap.1, S1-04.cap.1, S1-05.cap.1, S1-06.cap.1, S1-08.cap.1, S2-01.cap.1, S2-03.cap.1 (value), S2-04.cap.0, .cap.1, .cap.2, .cap.3, S2-05.cap.2, S2-06.cap.1, S2-09.cap.1, S3-03.cap.1, .cap.2, .cap.3, S3-04.cap.1, .cap.2, .cap.3, S3-05.cap.1, S3-06.cap.1, .cap.2, S4-01.cap.1, S4-06.cap.0; section 35: S4-10.pan.1 (36 / 31, shown in the caption layout so the cut heart stays in view; completes by the second press on the cross-cut target); section 37: S5-05.fbr.1 (38), S5-05.fbr.3 (40), S5-05.fbr.4 (33) (each one line, shown as line 1 of the next bin's caption, no button; it ends with the next bin press; SCENES U.15), S5-05.cap.2 (35; line 2 of those captions and of the wrong-bin caption); section 40 (route V, pack u02; shown in the explain layout with «Дараах» in its button row, NEVER as a caption with «Дараах» beside line 2; longest line 2): V2-02.fbr.1 (40), V4-02.fbr.1 (38), V4-03.fbr.1 (33), V4-04.fbr.1 (42), V4-05.fbr.1 (34), V4-05.fbr.2 (32), V5-03.fbr.1 (40), V5-05.fbr.1 (38), V5-05.fbr.3 (39), V6-03.fbr.1 (35) |
 | (reserve) | S3-05.cap.0 (shown on no route; 29, fits `next`) |
 S2-06.cap.2 is not named in SCENES' paragraph; marked `none` here (the dial reveal), and its lines (30 / 30) fit `next`
 too. Lines changed for these marks in this pass: S0-06.fbr.1, S1-07.cap.1 to .cap.3, S3-04.fbr.1, S3-06.cap.3,
@@ -1803,7 +1805,7 @@ the main session runs it); until the filter exists the regenerated file is uncha
 | V1-01.cap.1 | cap | Энэ бол хүний биеийн тунгалаг загвар.<br>Зүрхнээс цус гарах судсыг олж дараарай. | 37 / 38 | NEW TERM «хүний биеийн тунгалаг загвар». This is a see-through model of the human body (nobody's body, G-187). Find a vessel where blood leaves the heart and press it. Both great arteries (aorta, pulmonary trunk) are right | F-198, F-206 | G-187, G-041, G-021 | final |
 | V1-01.h1.1 | h1 | Гэрэл зүрхнээс гарч буй судсыг олоорой. | 39 | REWRITTEN (draft «Зүрхний дээрээс гарах судсыг заагаарай.»): find the vessel along which the light leaves the heart. The draft's cue "the top of the heart" does not separate the arteries from the veins that join the heart there (superior vena cava, pulmonary veins); the pulse light starts only in the two great arteries (F-204 (2), (7)) - a cue of position and motion, never of colour (V-1) | F-204, F-198 | G-041, G-021 | final |
 | V1-01.fbw.1 | fbw | Энэ вен: цус зүрх рүү буцаж байна. | 34 | This is a vein: here blood is going back to the heart (after a press on any vein, the pulmonary veins included; the cue is the direction, never the colour). Then choose again (rule 6) | F-198 | G-023 | final |
-| V1-02.fbr.1 | fbr | Зүрх цохилох бүрд цусыг артери руу шахна.<br>Вен цусыг буцааж зүрх рүү авчирна. | 41 / 34 | With every beat the heart pushes blood into the arteries. Veins bring it back to the heart. Two terms on one page ACCEPTED: both are grade 8 revision (Bio VIII p. 40, Б8.2ж), not new terms; true for the lung vessels too | F-198, F-202, F-188 | G-022, G-023, G-041 | final |
+| V1-02.fbr.1 | fbr | Зүрх цохилох бүрд цусыг артери руу шахна.<br>Вен цусыг зүрх рүү буцаана. | 41 / 27 | With every beat the heart pushes blood into the arteries. Veins return the blood to the heart. Line 2 REWRITTEN 2026-12-08 (section 40; was «Вен цусыг буцааж зүрх рүү авчирна.», 34; same meaning) so that the row fits a caption with «Дараах» (`btn: next`, line 2 at most 29): the body view at L0 takes no full panel (UI_RULES UI-151). Two terms on one page ACCEPTED: both are grade 8 revision (Bio VIII p. 40, Б8.2ж), not new terms; true for the lung vessels too | F-198, F-202, F-188 | G-022, G-023, G-041 | final |
 | V2-01.cap.1 | cap | Зүрхийг дарж, ойроос хараарай. | 30 | Press the heart to look closer (the zoom press body -> heart, UI-153) | - | G-041 | final |
 | V2-01.pan.1 | pan | Зүрхний булчин цусаа хаанаас авдаг вэ? | 38 | Prediction PV2: where does the heart muscle get its blood? (never scored when made) | F-027 | G-042 | final |
 | V2-01.ans.1 | ans | Зүрхний доторх цуснаас | 22 | From the blood inside the heart (the misconception of worksheet A1). Fair as the other option: the muscle as a whole is fed by its coronary arteries (F-027); the thin inner lining's own supply from the chambers is not taught and not claimed false on screen. PHRASE answers of PV2 use the sentence budget (39); never mixed with word answers | F-027 | G-041 | final |
@@ -1869,6 +1871,7 @@ the button, their line 2 is too long and they need the `none` mark (the next pre
 V1-02.fbr.1 (34), V2-02.fbr.1 (40), V4-02.fbr.1 (38), V4-03.fbr.1 (33), V4-04.fbr.1 (42), V4-05.fbr.1 (34), V4-05.fbr.2
 (32), V5-03.fbr.1 (40), V5-05.fbr.1 (38), V5-05.fbr.2 (30), V6-03.fbr.1 (35). The marks of section 18 are not set for
 route V in this pass (the lesson-designer proposes them with the build; the tool reads V ids once the filter exists).
+(Settled in section 40, 2026-12-08.)
 
 Rows: 523 live before + 60 new = 583 live + 22 retired; OVER 0. PROV rows added: V.menu.1, V.note.3, V.note.5,
 V.ride.cap.1 (G-197*), V4-04.fbr.1, V4-05.fbr.2, V5-03.fbr.1 (G-071*). Physician's read (as section 21; listed here, not
@@ -1928,4 +1931,61 @@ Rows: 583 live + 7 new (V.note.15 added after the coordinator's follow-up) = 590
 teacher still reads every wording, questions 39-40). No row retired (V5-05.fbr.2 and S0-07.pan.2 stay for the Update 01
 route). Lines beside a «Дараах» button over about 29: V5-05.fbr.3 (39), V4-06.pan.1 is a panel. Biology teacher's read:
 all six rows. Physician's read: V.note.14 with the trace (question 41) and V5-05.fbr.3 line 2.
+
+## 40. Seventeenth pass, 2026-12-08: route V caption marks, the demo V4-05 caption (T-008 Wave B)
+
+Input: SCENES part V ninth revision (the S-13 paragraph after V.6, V.4a, the demo row of V.7), bio round 2 finding S-13,
+`src/lesson/plan-u02.js` (the u02 skeleton), `src/scenes/pages.js` (`caption()`: a row marked `next` gets «Дараах», any
+other row none), `tools/strings-from-script.mjs` (two packs, main and u02; marks checked per pack; `idsIn` needs a step id,
+so group rows such as the route V value line or the ride caption cannot be named in the section 18 table and are not).
+Lengths counted by hand, letter by letter; `audit:text-fits` is binding.
+
+### 40.1 The marks
+
+| Rows | Ruling |
+|---|---|
+| V2-02.fbr.1, V4-02.fbr.1, V4-03.fbr.1, V4-04.fbr.1, V4-05.fbr.1, V4-05.fbr.2, V5-03.fbr.1, V5-05.fbr.1, V5-05.fbr.3, V6-03.fbr.1 | The designer's proposal CONFIRMED: mark `none`, shown in the EXPLAIN layout (the full panel, «Дараах» in its button row below the lines; with a value, the "full panel with a value" layout). Every line is within 43. Never a caption with «Дараах» beside line 2 (J.10 ruling 9: about 29); `caption()` gives a `none` row no button, so as a caption the step would have no forward press. Not split into two one-line captions either: V4-04.fbr.1 and V5-05.fbr.1 are ONE sentence over two lines, and a second page beginning «бараг ...» or «тул үхжинэ ...» repeats the lower-case fault of section 37 |
+| V1-02.fbr.1 | NOT the explain layout: the body view at L0 takes no full panel (UI_RULES UI-151: it would hide the chest and the heart, the pulse light and the returning blood the row describes). Line 2 rewritten «Вен цусыг буцааж зүрх рүү авчирна.» (34) -> «Вен цусыг зүрх рүү буцаана.» (27, "veins return the blood to the heart"; same claim, F-198, F-202), so the row is a caption with «Дараах»: mark `next` (41 / 27). Ten rows remain under `none`, not eleven |
+| V2-02.fbr.2, V3-02.fbr.1, V5-04.fbr.1 | Added `next` (each ends its step with "next", SCENES V.6, and fits: one line 40; 37 / 24; 41 / 16), so `audit:text-fits` does not list them as differing marks when built as captions |
+| Value captions | V4-04.cap.1 and V6-01.cap.1 (BIG «Өсгөлт {MMAG}×») added to the "Value captions" paragraph: the generated META gains `valueLine`, which `caption()` reads; the plan's `value: 'row'` and META then agree |
+
+CONDITIONS for the explain layout (binding for the build; the bio visual review of Wave C checks them on captures):
+1. The panel opens only AFTER the thing its lines describe has been in view: the run, the crack or the clot replay
+   finished (the world still at least 1 s), and at L2 the LAD territory overlay with its legend in view at least about
+   2 s after the press (V2-02.fbr.1, V5-05.fbr.1, V5-05.fbr.3). The panel zone reaches +9.5 degrees and the in-body heart
+   is centred about +7 (UI-153): the panel covers most of the heart, as at the hearts in section 35.1 (3).
+2. Nothing changes under the panel (no run, crack, clot, fade or state change while it stands); after «Дараах» the same
+   view is back before anything else happens.
+3. The prediction rows (V2-02.fbr.1, V4-02.fbr.1, V5-03.fbr.1) keep «Чиний таамаглал: {P}» as line 1 of the same panel.
+4. The new terms of V4-03.fbr.1, V4-04.fbr.1, V4-05.fbr.2 and V5-05.fbr.1 are set in weight 700 on the panel (UI-47).
+5. The value line belongs to the FIRST page after a fade (V.4): at V5-03 «Өсгөлт 20 000×» stands on the caption of the
+   crack stage, before the crack; the skeleton's `value: 'W'` on the feedback page is a stub placement, not the build's.
+If xr finds a panel placement that hides an exhibit while the student needs it, the row comes back here for a rewrap;
+the layout is not changed silently.
+
+### 40.2 The demo V4-05 caption (`route=demo`, `route=demo5`: no V4-04, one press 35 -> 65)
+
+APPROVED, no new row: the route V value line «Өсгөлт {MAG}×» as the BIG line (the cutaway's computed M, the same value
+as the strip, 40 by design) and S2-03.h1.1 «Насны тохируулгыг нэг удаа дараарай.» (36, "press the age dial once") as the
+ONE BODY line, unchanged; a value caption marked `none` (the dial press is the action, no button), so the BODY line holds
+43. A hint row used as a caption's line is the pointer pattern of section 38.3 (V3-03 shows V.note.9's text). V4-04.cap.1
+is REJECTED here: "press twice" is a false instruction where one press goes 35 -> 65.
+Conditions: (1) the age read-out on the dial shows 35 before the press and 65 after it, so the 30 years are seen; (2) the
+run's time value on the strip is computed from its own 30 years and seconds (S-10, F-153 round 8 (a)); no line that
+says "10 years" (S2-03.cap.1) is on this page; (3) hint 1 of this page is the same line again (no other text), hint 2
+the dial's outline; (4) V4-05.fbr.2 follows (the cap's first use on the demo, S-5).
+Considered and not taken: a new row «Өсгөлт {MMAG}×<br>Насны тохируулгыг дарж, 30 жил урагшлаарай.» (14 / 43): at the
+edge of 43, and a typed «30» must equal the run's constant (QA 3.1) - the read-out already shows the jump.
+
+### 40.3 Counts, readers, regeneration
+
+Rows: 590 live + 22 retired, unchanged (no row added or retired); one text change (V1-02.fbr.1 line 2); OVER 0. FACTS:
+no row changed (F-198, F-202 behind V1-02.fbr.1; F-153, F-183 behind the demo caption). Biology teacher's read (section
+20): is «Вен цусыг зүрх рүү буцаана.» natural? V1-02.fbr.1 stays on the physician's list (claim unchanged).
+The main session regenerates BOTH string packs with `node tools/strings-from-script.mjs` (then `--check`; not run by
+this agent): `src/lesson/strings.js` (main: only the SCRIPT hash changes - no main-pack row or mark changed) and
+`src/lesson/strings-u02.js` (u02: the new V1-02.fbr.1 line 2; `btn: 'next'` on V1-02.fbr.1, V2-02.fbr.2, V3-02.fbr.1,
+V5-04.fbr.1; `btn: 'none'` on the ten rows of 40.1; `valueLine` on V4-04.cap.1, V6-01.cap.1).
+For the lesson-designer (SCENES is theirs): the S-13 paragraph after V.6 and the V1-02 row ("line 2 is 34") follow this
+section; the comment "PROPOSED for bio" on the demo V4-05 page in `src/lesson/plan-u02.js` can say "approved, SCRIPT 40.2".
 
