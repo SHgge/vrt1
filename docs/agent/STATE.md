@@ -9,17 +9,11 @@ T-006 released; waits on the owner's headset run (DC-033 stopwatch, DC-032 fps, 
 
 ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/tasks/T-008-update02-simpler-body-ride.md.
   12-15 min, transparent standing body with vessels + beating heart, safe red-cell ride, minimal bright room, logo.
-  Wave A round 1 DONE (sound 27f6200, art 666635d, bio 5a152f6, render 3b56590 D-037, xr a2b831b, lesson c028f23):
-  main 12:16, short 9:36, demo 5:40; 3 rides (49 s motion) shipped as fades until the adult ride test DC-UI-30.
-  GATE V1 given. Owner: Powder backdrop (D-038); MakeHuman body first (D-039); heart stays IN the body (D-040).
-  Bio round 2 53e04e4.
-  R13 62fd9b0 (D-041), art V.9 f4f0574, bio D-040 re-rule 5943d39, E-004 body ca81826 (MakeHuman CC0, 5.2 k tris).
-  WAVE B RUNNING (started 2026-12-08, six owners, files in T-008 step 5): lesson (route string filter first, SCENES
-  fixes, u02 skeleton), art (body / vessel tree / pod), sim (ride, blood column, ECG), xr (layout, levels, ride
-  controller, ECG panel), sound (part V cues). DONE: render ea1d9bc, lesson 7ba8bd6
-  (string packs, u02 skeleton), sim 244e65e (ride K 2,200, ECG, LAD column; D-042), audio 1d83c32,
-  SCRIPT V marks 1957b97. Still running: art, xr; sound fixing the U01 stand-beat compensation. caffeinate keeps the Mac awake 6 h.
-  If a session ends: snapshot, re-launch missing owners with T-008 step 5 lines as the brief.
+  Wave A DONE (main 12:16, short 9:36, demo 5:40; rides as fades until adult test DC-UI-30). Owner: Powder (D-038),
+  MakeHuman body (D-039/D-041, E-004 ca81826), heart IN the body (D-040, bio re-rule 5943d39).
+  WAVE B (T-008 step 5) DONE: render ea1d9bc, lesson 7ba8bd6, sim 244e65e (D-042), audio 1d83c32, SCRIPT 1957b97.
+  RUNNING: art (body / tree / pod), xr (layout, levels, ride controller, ECG); sound U01 stand-beat fix.
+  caffeinate keeps the Mac awake (started 2026-12-08 ~01:1x, 6 h). If a session ends: re-launch missing owners.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
 - QA recheck df308cc: preview PASS-WITH-DEVICE-CHECK; MJ-1 closed 6f6a5de; r-1/r-3/r-4/r-6 fixed; r-2 accepted (D-035).
