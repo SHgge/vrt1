@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-08 02:48 +0800 | HEAD at update: dfd69c3 (+ this commit) | Branch: dev
+Updated: 2026-12-08 02:52 +0800 | HEAD at update: 60fd1e0 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -12,7 +12,8 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   Wave A DONE (main 12:16, short 9:36, demo 5:40; rides as fades until adult test DC-UI-30). Owner: Powder (D-038),
   MakeHuman body (D-039/D-041, E-004 ca81826), heart IN the body (D-040, bio re-rule 5943d39).
   WAVE B (T-008 step 5) DONE: render ea1d9bc, lesson 7ba8bd6, sim 244e65e (D-042), audio 1d83c32, SCRIPT 1957b97.
-  RUNNING: art (body / tree / pod), xr (layout, levels, ride controller, ECG); sound U01 stand-beat fix DONE dfd69c3.
+  art 60fd1e0 (body, tree 22 k tris, pod, ride wall; looked at L0/L1: sparse, thorny twigs, angular tubes -> proposed
+  art polish pass, owner asked). RUNNING: xr (layout, levels, ride controller, ECG). Sound U01 fix dfd69c3.
   caffeinate keeps the Mac awake (started 2026-12-08 ~01:1x, 6 h). If a session ends: re-launch missing owners.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
@@ -33,7 +34,7 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 
 ## Uncommitted work expected
 
-- Why uncommitted (02:48): art and xr Wave B mid-edit; snapshot refs/wip/20261208-024856.
+- Why uncommitted (02:52): xr Wave B mid-edit (src/core u02 files, UI_RULES); snapshot refs/wip/20261208-025218.
 
 ## Waiting on user
 
