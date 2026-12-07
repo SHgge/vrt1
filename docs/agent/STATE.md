@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-07 22:55 +0800 | HEAD at update: 56b564b (+ this commit) | Branch: dev
+Updated: 2026-12-07 23:05 +0800 | HEAD at update: 3246a91 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -13,7 +13,8 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   main 12:16, short 9:36, demo 5:40; 3 rides (49 s motion) shipped as fades until the adult ride test DC-UI-30.
   RUNNING: bio round 2 (lines into SCRIPT; docs/content/*, docs/reviews/bio-2026-12-07-V02-round2.md).
   GATE V1 given. Owner: backdrop Powder #AEBFCC (D-038); body shape from MakeHuman CC0 first (D-039, E-004), then
-  Wave B. RUNNING: realism-researcher R13 MakeHuman licence (docs/research/R13-makehuman-licence.md).
+  Wave B. D-040: heart stays IN the body (SciePro-like in-situ look, look-only). Bio round 2 done 53e04e4.
+  RUNNING: researcher R13 MakeHuman licence; bio D-040 re-ruling (docs/content, round2 review); art ART_BIBLE V amend.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
 - Content: Bat + grandfather story, the teacher's five steps, model room with school logo, 40x lengthwise cutaway with
