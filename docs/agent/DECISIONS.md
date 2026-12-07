@@ -511,3 +511,16 @@ Sage stays the documented fallback. Art keeps it a soft grey-blue far from UI Cy
 never blue (F-010), and the teacher guide keeps the note that textbook blue for veins is only a code, so the blue
 backdrop is not read as "veins are blue". Mounts and cove gradient are re-tinted to match by cell-lookdev-artist.
 Why: the owner's choice; contrast with the body rim and vessels stays inside the V.6 table (Powder 22/20/22; 18).
+
+## D-039 Body shape from a MakeHuman CC0 base before Wave B (owner)
+
+Date: 2026-12-07 22:54 +0800
+By: the owner ("use 1 to make the body realistic first, then start 2").
+Decision: before T-008 Wave B, run experiment E-004: the transparent body's shape comes from a MakeHuman-generated
+human base mesh IF its licence is verified CC0 (or CC BY) for redistribution in this public repository; it is then
+processed by a headless Blender script in tools/blender/ (neutral adult, no face detail, anatomically neutral, fitted
+so the F-198..F-201 vessel tree and the E-003 heart sit inside it), with a licence row in docs/art/ASSETS.md and the
+source files and their licence kept with it. If the licence is not verified, the body stays procedural (ART_BIBLE V.2).
+The download is the only external asset allowed for this step. Wave B starts after E-004 (or in parallel for parts
+that do not depend on the body: route string filter, controller PNGs, ride, pod).
+Why: the owner wants the body to look like a real human; the procedural silhouette risks a mannequin look (~50 %).
