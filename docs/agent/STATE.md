@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-08 01:55 +0800 | HEAD at update: 79812d9 (+ this commit) | Branch: dev
+Updated: 2026-12-08 02:05 +0800 | HEAD at update: 1ca61cf (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,8 +14,11 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   RUNNING: bio round 2 (lines into SCRIPT; docs/content/*, docs/reviews/bio-2026-12-07-V02-round2.md).
   GATE V1 given. Owner: backdrop Powder #AEBFCC (D-038); body shape from MakeHuman CC0 first (D-039, E-004), then
   Wave B. D-040: heart stays IN the body (SciePro-like in-situ look, look-only). Bio round 2 done 53e04e4.
-  R13 DONE 62fd9b0 (CC0, D-041); art V.9 DONE f4f0574. RUNNING: E-004 body (tools/blender/body.py + makehuman/,
-  src/assets/models/body-u02.glb, scene-u02-body.js, E-004 doc/evidence). Bio D-040 re-ruling DONE 5943d39.
+  R13 62fd9b0 (D-041), art V.9 f4f0574, bio D-040 re-rule 5943d39, E-004 body ca81826 (MakeHuman CC0, 5.2 k tris).
+  WAVE B RUNNING (started 2026-12-08, six owners, files in T-008 step 5): lesson (route string filter first, SCENES
+  fixes, u02 skeleton), art (body / vessel tree / pod), sim (ride, blood column, ECG), xr (layout, levels, ride
+  controller, ECG panel), render (controller PNGs, budget), sound (part V cues). caffeinate keeps the Mac awake 6 h.
+  If a session ends: snapshot, re-launch missing owners with T-008 step 5 lines as the brief.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
 - Content: Bat + grandfather story, the teacher's five steps, model room with school logo, 40x lengthwise cutaway with
@@ -38,7 +41,7 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 
 ## Uncommitted work expected
 
-- Why uncommitted (01:55): E-004 artist mid-edit (body.py, body-u02.glb, makehuman inputs); snapshot refs/wip/20261208-015516.
+- Why uncommitted (02:05): six Wave B agents mid-edit.
 
 ## Waiting on user
 
