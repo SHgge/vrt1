@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-07 23:05 +0800 | HEAD at update: 3246a91 (+ this commit) | Branch: dev
+Updated: 2026-12-07 23:18 +0800 | HEAD at update: 5e12da6 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,7 +14,8 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   RUNNING: bio round 2 (lines into SCRIPT; docs/content/*, docs/reviews/bio-2026-12-07-V02-round2.md).
   GATE V1 given. Owner: backdrop Powder #AEBFCC (D-038); body shape from MakeHuman CC0 first (D-039, E-004), then
   Wave B. D-040: heart stays IN the body (SciePro-like in-situ look, look-only). Bio round 2 done 53e04e4.
-  RUNNING: researcher R13 MakeHuman licence; bio D-040 re-ruling (docs/content, round2 review); art ART_BIBLE V amend.
+  R13 DONE 62fd9b0 (CC0, D-041); art V.9 DONE f4f0574. RUNNING: E-004 body (tools/blender/body.py + makehuman/,
+  src/assets/models/body-u02.glb, scene-u02-body.js, E-004 doc/evidence); bio D-040 re-ruling (docs/content, review).
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
 - Content: Bat + grandfather story, the teacher's five steps, model room with school logo, 40x lengthwise cutaway with
@@ -38,7 +39,7 @@ full Inter-*.woff2 deletion needs the owner's OK; r-5 Cockpit_Sill at eye 1.35 (
 
 ## Uncommitted work expected
 
-- Bio round 2 files while it runs. Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
+- Why uncommitted (23:18): E-004 artist and bio re-ruling mid-edit; snapshot refs/wip/20261207-231858 (+ untracked copies). Not ours, left alone: MASTER_PROMPT.md trailing newline; st1.txt / st2.txt (scratch).
 
 ## Waiting on user
 
