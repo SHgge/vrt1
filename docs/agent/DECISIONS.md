@@ -487,3 +487,17 @@ for these rides only, under limits xr-interaction-engineer writes into UI_RULES,
 (not head-locked). (5) Room: minimal, bright, soft colours, low contrast around the body so the body and heart lead.
 Update 01 stays committed on dev as the base; nothing reaches main before the teacher's read (D-025 item 6).
 Why: the owner's headset judgement: shorter, more visual, more alive keeps 13-15-year-olds engaged.
+
+## D-037 Update 02 render rules (render review V02, V-D1..V-D5)
+
+Date: 2026-12-07 22:29 +0800
+By: main session under D-008.
+Decision: adopt the render review's V-D1..V-D5: (1) the body skin is one alpha-blended front-face mesh on the one new
+program Bio_GlassShell (fallbacks without a new program kept on file); (2) Wave B conditions for art, sim and xr as
+written (vessel tree as a Bio_HeartModel band; ride = Ride_Root sliding past a still pod over a finite pre-built
+stretch, no LOD edge nearer than 20 m, GPU-only, no uploads or redraws mid-ride, half population until the device check);
+(3) controller colour PNGs written at 512^2 in Wave B (about -100 kB, no feature cost); (4) a route string filter (or
+strings out of the main chunk) BEFORE any Update 02 line enters the string table (main chunk has 18 kB left);
+(5) the vessel tree ships as a centreline table swept at load, not as mesh bytes. The 2.4 MB headset limit is not
+raised; the Update 02 route builds only what it uses.
+Why: keeps programs <= 40 and bytes inside the limits with margin; the ride's frame time is the main risk.

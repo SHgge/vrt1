@@ -802,6 +802,66 @@ never offered in M-stent or R5-build: it would take P25 over 150. Resident after
 
 The S0 row is replaced by R-room when the room replaces Scene 0.
 
+### D.7 Update 02 states (T-008, D-036): PLANNED rows, NOT in the machine block
+
+Added 2026-12-07 19:20 +0800 by quest-render-engineer (T-008 Wave A). No ceiling changed: `programs_total` stays 40 and
+`headset_path_bytes` stays 2,400,000. Working, forms compared, conditions and the byte plan:
+`docs/reviews/render-2026-12-07-V02-budget.md`. PLANNED = ARITHMETIC on allowances; nothing is built. Wave B moves each
+row into the D.5 block together with its `src/render/budget.js` mirror. A row without its mirror FAILs
+`budget-module-mirrors-D.5`.
+
+Building blocks per eye (k triangles):
+
+| Block | k triangles per eye |
+|---|---|
+| common | 40.0 |
+| bright minimal room | 15.0 |
+| glass skin (`Bio_GlassShell`) | 10.0 |
+| vessel tree (one mesh, `Bio_HeartModel`) | 25.0 |
+| heart (life size or 3x, E-003 geometry) | 20.0 |
+| labels | 1.0 |
+| cutaway walls; its cells V; balloon and stent on it | 20.0; 10.6; 9.0 |
+| ride wall: Scene 1 rings + near band along the lane | 47.8 |
+| ride cells V: Scene 1 226.2 (Scenes 2-3 138.3) + finer near LOD 8.0 | 234.2 (146.3) |
+| deposit shoulder (ride 2) / stent struts (ride 3) | 15.0 / 5.0 |
+
+| State (planned id) | Triangles P50 / P100, per frame | Draws per frame | Programs in use | Textures in use, MiB | Geometry in use, MiB | CPU-moved instances |
+|---|---|---|---|---|---|---|
+| V-body | 230,000 / 230,000 | 78 | 22 | 32 | 6 | 0 |
+| V-body-calm | 230,000 / 230,000 | 78 | 22 | 32 | 6 | 0 |
+| V-chest (art L1-a; skin share <= 40 %) | 230,000 / 230,000 | 78 | 22 | 32 | 6 | 0 |
+| V-hearts (only if two hearts stay) | 200,000 / 200,000 | 76 | 22 | 32 | 6 | 0 |
+| V-artery (cutaway 40x, no lens) | 165,000 / 175,000 | 80 | 22 | 32 | 6 | 0 |
+| V-artery-stent | 185,000 / 195,000 | 86 | 22 | 32 | 6 | 0 |
+| V-ride-1 | 410,000 / 600,000 | 96 | 22 | 24 | 6 | 0 |
+| V-ride-2 (stops before the narrowing) | 360,000 / 500,000 | 104 | 28 | 28 | 6 | 0 |
+| V-ride-3 (reopened artery) | 420,000 / 600,000 | 98 | 24 | 28 | 6 | 0 |
+| V-ride-calm | 190,000 / 190,000 | 72 | 22 | 24 | 6 | 0 |
+
+Conditions with the rows (review sections 1-4):
+- V-C1: the vessel tree is drawn by `Bio_HeartModel` (band codes, uniform-gated).
+- V-C2: the ride moves `Ride_Root` (xr UI_RULES J.16 ruling 2) over a finite pre-built stretch. No geometry end or LOD
+  edge comes nearer than 20 m. The near band runs along the whole lane. There is never a treadmill wrap.
+- V-R3: the skin's share of the eye buffer is at most 10 % in V-body and at most 40 % in V-chest. The skin is never
+  drawn in a ride, a calm state or the cutaway level. `Body_Skin` is the one named exception to `transparentFullView`.
+- V-R5: rides are GPU-only, with no upload, redraw, governor step, material swap or allocation inside a ride window.
+- V-R6: a ride window passes only with missed / frames < 0.005, no frame above two periods, and p99 <= period.
+- V-R7: rides run at P50 until DC-V02-R1 holds at P100. The P100 values of rides 1 and 3 equal the tier ceiling: they
+  are ceilings, not targets.
+
+Resident, planned:
+- programs 39 + `Bio_GlassShell` = 40 of 40 if no Update 01 key leaves the V02 build; 35-38 with the cuts of SCENES
+  V.8 (review section 4);
+- textures about 77 MiB of 96;
+- geometry about 8.5 MiB of 16.
+
+Bytes (E.1; review section 3): Update 02 adds an ESTIMATED 97-187 kB.
+- SCENES V.8's cuts plus a route-filtered string table (L-9) free about 147 kB of JavaScript: the worst case fits by
+  only 3 kB.
+- With the controller-PNG lever (L-10, about -100 kB) the margin is 103-193 kB.
+- The vessel tree ships as a centreline table, not as a mesh in the GLB.
+- The main chunk takes no Update 02 code and no new string before L-9.
+
 ## E. Global limits
 
 ### E.1 Bundle and download
