@@ -524,3 +524,19 @@ source files and their licence kept with it. If the licence is not verified, the
 The download is the only external asset allowed for this step. Wave B starts after E-004 (or in parallel for parts
 that do not depend on the body: route string filter, controller PNGs, ride, pod).
 Why: the owner wants the body to look like a real human; the procedural silhouette risks a mannequin look (~50 %).
+
+## D-040 The heart stays in the body; SciePro-like in-situ look (owner)
+
+Date: 2026-12-07 23:05 +0800
+By: the owner (clarifying the scene flow; look reference: YouTube short "Watch as a Heart Attack unfolds!" by SciePro,
+LOOK-ONLY, copyrighted, never copied or traced).
+Decision: (1) the heart stays IN the transparent body, in place, for the whole story; there is no separate "large
+heart" stage. The student first sees the body with a dense vascular tree (arteries red, veins dark plum - never blue,
+F-010) around a beating heart in situ, faint translucent skin and rib outlines allowed as in the reference, and an ECG
+trace on the monitor; then transitions (fades) move closer to the same in-body heart and into its LAD, where the
+blockage forms. The blocked state shows on that in-body heart with the supply overlay, never an instant colour change
+(F-189 / F-195); the scar only "months later". (2) This supersedes bio round 2 S-4 / ruling "large heart separate";
+the biomedical-content-expert re-rules how the "what if" states appear on a body that is a generic model, not the
+grandfather (label the body as a model; the story frame and NOTE.note.33 stay). (3) Art amends ART_BIBLE part V for
+the denser in-situ look (vessel density, faint ribs, ECG) within the D-037 budget.
+Why: the owner wants children to see the heart, its vessels and the flow where they really are, then how it blocks.
