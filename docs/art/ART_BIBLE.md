@@ -3319,6 +3319,11 @@ value here is a design figure (hyp.) until a side-by-side sheet and a device che
 Tags as in part K: `[F-xxx]` FACTS row; `[no row]` = a design value or anatomy fact that needs a bio row before any
 student sees it as a number; `(V1)` = round 1 of this part.
 
+AMENDMENT 1 (2026-12-07, V.9; D-038, D-039, D-040, bio round 2): the heart stays IN the body for the whole story, with a
+dense vascular tree, faint rib outlines, frosted lungs and an ECG on the monitor. Items of V.0-V.8 that it replaces carry
+the mark **[SUPERSEDED: V.9.x]** (or **[AMENDED: ...]**) in place; the old text is kept for the history. Where V.9 and an
+earlier V item disagree, V.9 wins.
+
 ### V.0 What changes in the rest of this document
 
 | Earlier rule | Status after Update 02 (V1) |
@@ -3327,11 +3332,12 @@ student sees it as a number; `(V1)` = round 1 of this part.
 | K.1.3 one fade colour (Glass Calm) for every non-scene change | AMENDED: fades between levels INSIDE the bright room use Room Mist (V.3.2), so the eye does not pump from bright to dark to bright; Glass Calm stays for calm states and for room <-> inside |
 | K.1.7 logo poster on the right wall | REPLACED by V.1.6 (far wall, large) and V.4.3 (badge on the cockpit frame) |
 | K.2 cutaway LAD at 40x | KEPT as zoom level L2 (V.3), on its own pale pedestal, no table |
-| K.3 hearts (E-003, upright pose) | KEPT: the same GLB and maps draw the life-size heart in the body (V.2.5), the 3x heart at L1 and, if the lesson keeps it, the two-heart comparison (V.3, L1-b) |
+| K.3 hearts (E-003, upright pose) | KEPT: the same GLB and maps draw the life-size heart in the body (V.2.5), the 3x heart at L1 and, if the lesson keeps it, the two-heart comparison (V.3, L1-b). **[SUPERSEDED: V.9.4]** on route V only the in-body heart exists (D-040): no separate 3x heart, no two-heart comparison |
 | B.1 / B.2 "one lamp, no light inside the body", haze 3 -> 20 m | HOLDS for the ride (V.4): the pod carries the same declared lamp and the same haze |
 | B.2 "nothing pulses with the heartbeat in Scenes 1-3" | HOLDS for the ride (slow motion; V.4.5). At L0 and L1 the body runs in REAL time, so flow surges with the beat there (V.2.6): one clock per level, stated on the strip |
 | C "nothing blue, green or purple" on biological objects | HOLDS: veins dark red-plum, never blue `[F-010]`. The room may use soft colour (V.1.4), never cyan (UI), red or yellow (blood, fat) |
 | G "blood as a liquid: never shown" (amended in K.0 for «Бодит цус») | AMENDED once more: inside the see-through body the blood shows as coloured columns inside see-through vessels (V.2.4); nothing spills, drips or pools |
+| D.14 patient monitor: needle + flow bar, "never trace" | **[AMENDED: V.9.6]** on route V the needle becomes an ECG trace (D-040), pending bio's row and lesson's word; the flow bar, PAUSED drawing and every other D.14 rule stay |
 | UI-03 "the wall does not scroll in the seat frame"; AGENTS "never a flight" | AMENDED by D-036 (3) for the rides only, under xr's numeric limits; V.4 gives the look levers that keep vection low |
 | D.14 cockpit | ZONES HOLD; LOOK REPLACED on the u02 route: the cockpit becomes the red-cell-shaped pod for the whole lesson (xr UI_RULES J.16 ruling 1, UI-149); its look is V.4.2 |
 
@@ -3339,9 +3345,9 @@ New exaggeration rows (they join the register of B.5; the words belong to SCRIPT
 
 | # | What departs from reality | Hook value | Label (English working text) | Row |
 |---|---|---|---|---|
-| X-34 | Skin, bones, organs and vessel walls made see-through; only the heart and the blood in the large vessels are shown | `see-through`, `omitted` | "The body is drawn see-through. Only the heart and the large blood vessels are shown." | bio row needed |
-| X-35 | The smallest vessels shown (forearm, lower leg, head) drawn thicker than they are, so they do not flicker; capillaries and most branches left out | `enlarged`, `omitted` | "Small vessels drawn thicker; most vessels are too small to show." Only while the clamp of V.2.4 is active | bio row needed |
-| X-36 | Moving brighter streaks make the blood's motion visible; blood has no bright parts | `diagram` | "Brighter streaks show where the blood flows." | bio row needed |
+| X-34 | Skin, bones, organs and vessel walls made see-through; only the heart and the blood in the large vessels are shown **[AMENDED: V.9.0]** now also the lungs and kidneys as faint outlines, the front rib arcs as faint lines; at L2 the chest wall is drawn away | `see-through`, `omitted` | "The body is drawn see-through. Only the heart and the large blood vessels are shown." (bio and SCRIPT own the words: V.note.2) | bio row needed |
+| X-35 | The smallest vessels shown (forearm, lower leg, head) drawn thicker than they are, so they do not flicker; capillaries and most branches left out **[AMENDED: V.9.1]** now three tiers incl. about 400 seeded twigs, all at or above the drawing floor | `enlarged`, `omitted` | "Small vessels drawn thicker; most vessels are too small to show." Only while the clamp of V.2.4 is active (Simplification 51, F-200) | bio row needed |
+| X-36 | Moving brighter streaks make the blood's motion visible; blood has no bright parts | `diagram` | "Brighter streaks show where the blood flows." **[SUPERSEDED: bio R-3]** the label is SCRIPT V.note.1b (Simplification 56); the pulse light has its own label V.note.1a (V.9.5) | bio row needed |
 | X-37 | The ride: the student rides as one red cell; the world is magnified about {RMAG} times, slowed about {RK} times, the blood thinned to 1/{RN}, lit by the pod's lamp | `other-magnification`, `time-scale`, `thinned`, `declared-light` | strip values computed by the build (V.4.1); the lamp sentence of B.1 | F-002, F-011, F-048; bio rows for RMAG and RK |
 | X-38 | The pod: a red cell's outline (true diameter) made much thicker so a seated student fits; a vehicle of the story, not biology (V.4.1) | `vehicle`, `stretched` | "Your pod is shaped like a red cell, but much thicker so that you fit. A real cell carries no one." (lesson-designer and bio decide whether it is said or only in the teacher guide) | F-002 (the true thickness, against which the stretch is stated) |
 
@@ -3397,17 +3403,18 @@ except the body's soft rim, and no large dark surface sits beside a bright one.
 | Sky Bounce / Floor Bounce (V) | `#F1EFEA` / `#CFC9BF` | hemisphere fill | brighter, flatter than K.1.5 |
 | Room Warm White | `#EEEAE4` (L* 93) | walls, ceiling a step lighter `#F3F1EC` | matte, faint seeded roller texture |
 | Floor Pale Ash | `#D3CDC4` (L* 83) | floor | fine low-contrast speckle; no grout grid |
-| Backdrop Sage (accent 1, DEFAULT) | `#A7B9B1` (L* 74) | the curved cove behind the body, about +-25 degrees of yaw, up to about +30 elevation | low-saturation grey-green; red vessels read by hue, the frosted rim by value (V.6) |
-| Backdrop Stone / Backdrop Powder (sheet variants) | `#C9C1B6` / `#AEBFCC` | the same cove | Stone: most neutral, least contrast for the rim; Powder: a soft grey-blue, far from UI Cyan, but blue beside the body may suggest "blue veins": second choice |
+| Backdrop Sage (accent 1, DEFAULT **[SUPERSEDED: D-038]** fallback only) | `#A7B9B1` (L* 74) | the curved cove behind the body, about +-25 degrees of yaw, up to about +30 elevation | low-saturation grey-green; red vessels read by hue, the frosted rim by value (V.6) |
+| Backdrop Stone / Backdrop Powder (sheet variants) | `#C9C1B6` / `#AEBFCC` | the same cove | Stone: most neutral, least contrast for the rim; Powder: a soft grey-blue, far from UI Cyan, but blue beside the body may suggest "blue veins": second choice. **[SUPERSEDED: D-038]** POWDER IS THE COVE COLOUR (owner); the teacher guide keeps "blue for veins is only a textbook code"; contrast V.9.4.3 |
 | Plinth Chalk | `#E2DDD5` | the body's round plinth (about 0.8 m across, height per xr), the cutaway's pedestal, the dock cradle | matte |
-| Mount Sage (V) | `#8E9C97` | heart mounts and the cutaway pedestal stem when seen against the cove | the post nearly vanishes against the backdrop (replaces Mount Gunmetal on the u02 route) |
+| Mount Sage (V) **[SUPERSEDED: V.9.4.4]** Mount Powder `#94A2AD` | `#8E9C97` | heart mounts and the cutaway pedestal stem when seen against the cove | the post nearly vanishes against the backdrop (replaces Mount Gunmetal on the u02 route) |
 | Logo Navy (accent 2) | the logo's own navy field | the far-wall logo | the only dark area in the room, off-axis (V.1.6) |
 | Skylight Diffuser | `#F7F5F0` emissive, plain std | the skylight panel | <= 235/255; out of the resting view |
 | Room Mist | `#DAD6CE` | fade colour between room levels (V.3.2) | close to the mean of the forward view |
 
 "Colourful" here means two soft accents (the cove's sage and the logo's navy) on warm white, plus the saturated
 biology (red blood, plum veins, red-brown heart), which are the only strong colours in view. No room surface uses red,
-yellow or cyan (K.1.5 rule kept). The owner chooses the cove colour on the sheet (open question V.8-1).
+yellow or cyan (K.1.5 rule kept). The owner chooses the cove colour on the sheet (open question V.8-1). **[CLOSED: D-038]**
+Powder; the two accents are now the cove's powder and the logo's navy.
 
 #### V.1.5 Layout intent (xr owns every number)
 
@@ -3463,7 +3470,8 @@ bio may prefer another value), arms relaxed about 15-20 degrees out from the bod
 vessels are clear of the torso; feet slightly apart. Facing the student means the body's LEFT is the student's RIGHT:
 the heart sits right of the midline as the student sees it, as a clinician sees a patient (the teacher guide says so).
 The body is a frosted-glass outline; inside it only the heart (opaque, real colours, beating) and the blood in the
-large vessels (V.2.4) are shown.
+large vessels (V.2.4) are shown. **[AMENDED: V.9.0-V.9.3]** plus the dense tree, the frosted lungs and kidneys and the faint
+front rib arcs. Shape source **[AMENDED: D-039, V.9.3]**: the MakeHuman hm08 CC0 base (R13), neutral adult, remeshed.
 
 #### V.2.2 The skin shell: frosted glass with a soft rim
 
@@ -3487,7 +3495,11 @@ large vessels (V.2.4) are shown.
 - Wrong if: it has eyes, a mouth line or hair; it reads as a ghost (glowing, blue, flickering), as a mannequin in a shop
   (opaque, glossy), or as a corpse (grey, slack); its outline crawls or twinkles; it hides the heart.
 
-#### V.2.3 What is inside: heart and vessels only (no skeleton, no other organs)
+#### V.2.3 What is inside: heart and vessels only (no skeleton, no other organs) **[SUPERSEDED: V.9.2, V.9.3; bio R-10]**
+
+The "no lungs" and "no ribs" choices below are replaced: lungs are REQUIRED (bio R-10 (a)); faint front rib arcs are
+allowed (D-040) and drawn as V.9.2; kidneys recommended (R-10 (b)); the pulmonary stubs join the tree and show their blood
+(R-10 (d): `uVesselBlood` 1). Still no skull, spine, pelvis, limb bones, brain, liver or gut detail.
 
 RECOMMENDED: the heart and the large blood vessels only, plus the heart's own great-vessel stubs (E-003).
 
@@ -3518,7 +3530,7 @@ bio confirms or replaces; the list is the build's centreline table, not student 
 
 | Arteries (red) | Diameter | Veins (plum) | Diameter |
 |---|---|---|---|
-| Ascending aorta / arch (from the E-003 stub) | 33 / 28 mm `[F-179]` | Superior / inferior vena cava | 20 / 25 mm |
+| Ascending aorta / arch (from the E-003 stub) | 33 / 28 mm `[F-179]` | Superior / inferior vena cava | 20 / 25 mm **[AMENDED: bio R-11]** IVC 20-22 mm |
 | Descending thoracic / abdominal aorta | 24 / 19 mm | Brachiocephalic veins | 14 mm |
 | Brachiocephalic trunk | 12 mm | Internal jugular veins | 12 mm |
 | Common carotids, then internal / external carotid with 2-3 head branches each | 7, then 5 mm | Subclavian / axillary veins | 11 / 10 mm |
@@ -3535,7 +3547,9 @@ per-vertex offset attribute (V.2.7), so the clamp follows the level: at L0 the b
 branches are clamped (up to about 2.8 times too thick, X-35 shown); at L1 (3x) nothing visible is clamped. Every
 vessel tapers smoothly; ends in the hands, feet and head fade into the shell over the last 5 cm (no blunt ends, no
 caps). Branch counts are kept low (about 40 arterial and 35 venous segments) so the tree reads as a clear diagram of
-real anatomy, not a tangle.
+real anatomy, not a tangle. **[SUPERSEDED: V.9.1]** the in-situ look (D-040) asks for a DENSE tree in three tiers (about
+266 authored segments + about 400 seeded twigs); legibility now comes from the value and width hierarchy, not from a low
+count. End fades: only as artery-and-vein pairs into one shared spot (bio R-10 (c)), in Network Mist (V.9.1).
 
 Where the tree meets the heart: the E-003 upright pose ends its continued great vessels in cut caps (D-034). In the
 body those ends are hidden inside the first tube of the tree (the tree starts 3 mm inside each cap with the cap's
@@ -3563,9 +3577,15 @@ Scarlet, X-34 covers it; bio confirms, open question V.8-2).
   driver, K.3.5) with object scale 1/3. Its wet highlight (R12 two-lobe film) is turned down at L0 (a 52 px heart with
   sharp highlights twinkles): uniform, no new key.
 - Wrong if: the heart is enlarged in the body, sits in the middle or on the student's left, is hidden by anything, or
-  its highlight twinkles at 2 m.
+  its highlight twinkles at 2 m. **[AMENDED: bio R-12]** the heart IS in the middle of the chest; wrong is "centred with the
+  apex straight down" or "on the body's right (the student's left)". "Hidden by anything" excludes the faint rib arcs
+  (V.9.2) and the lungs' edges, which lie in front of it in life.
 
-#### V.2.6 The flow look: beat pulses or a continuous, surging stream (bio rules which)
+#### V.2.6 The flow look: beat pulses or a continuous, surging stream (bio rules which) **[SUPERSEDED in part: V.9.5; bio R-2, R-3, R-4]**
+
+Bio ruled: variant B (continuous surging streaks) REQUIRED; variant A's 1 m/s band REJECTED; the pulse light is drawn on
+top of B only as the pulse, at real speed (heart to feet in about 0.2 s), from BOTH great arteries, never in veins. Variant
+B's description below stays valid; speeds and the pulse light are V.9.5.
 
 At L0 and L1 the body runs in REAL time: the heart at 70 per minute `[F-040]`, and real blood speeds are slow enough to
 see at life size (LAD mean 13.9 cm/s `[F-042]` = about 4 degrees per second at 2 m; large arteries tens of cm per
@@ -3595,7 +3615,13 @@ dE above its base, V.6) and are not darkened by the key's shading; nothing emits
 - Wrong if: anything flashes, strobes or blooms; arteries and veins flow the same way; the veins pulse; streaks run
   faster than the beat implies; the streaks read as particles or bubbles.
 
-#### V.2.7 Build: `tools/blender/body.py` (headless, project-made, D-028 method)
+#### V.2.7 Build: `tools/blender/body.py` (headless, project-made, D-028 method) **[SUPERSEDED in part: D-037 (5), D-039, V.9.1, V.9.3]**
+
+Changes: (1) the shell comes from the MakeHuman hm08 CC0 base (R13 conditions: our own parser, pinned inputs in
+`tools/blender/makehuman/`, helpers deleted, voxel remesh, decimate), not from SDF capsules; (2) the vessels are NOT a mesh
+in the GLB: body.py authors and exports the centreline TABLE (a generated JS data module) and the app sweeps it at load;
+(3) the GLB's blended mesh also holds the lungs, kidneys and rib arcs (V.9.3 order). The SDF capsule body stays the
+fallback if E-004 fails.
 
 - Headless Blender 5.3 (`-b --factory-startup -P tools/blender/body.py -- --out <path>`), fixed seed, deterministic, no
   add-on, no downloaded mesh, texture, HDRI or reference trace. Proportions from published canon ratios (head heights,
@@ -3616,14 +3642,19 @@ dE above its base, V.6) and are not darkened by the key's shading; nothing emits
 #### V.2.8 Wrong if (body)
 
 - [ ] It looks like a ghost, a corpse, a shop mannequin or a person watching the student (eyes, gaze, turned head).
-- [ ] A skeleton, skull or organ appears (unless a later decision asks for one).
+- [ ] A skeleton, skull or organ appears (unless a later decision asks for one). **[AMENDED: V.9.2, V.9.3]** faint front
+  rib arcs, lungs and kidneys as frosted outlines are now required or allowed; any OTHER bone or organ is still wrong.
 - [ ] Any vessel is blue or violet; arteries and veins cannot be told apart in grey (V.6 dL 15: shape and place carry it).
 - [ ] A vessel shimmers, ends in a blunt cap, or floats outside the outline.
 - [ ] The heart is not the first thing the eye goes to.
 
 ### V.3 The zoom: body -> heart -> artery -> ride, by fades only
 
-#### V.3.1 The levels (lesson-designer chooses which steps use which; xr owns distances)
+#### V.3.1 The levels (lesson-designer chooses which steps use which; xr owns distances) **[SUPERSEDED: V.9.4]**
+
+D-040: L1-a is replaced by the in-situ chest L1 (2.5x, V.9.4), L1-b (two hearts) is dropped on route V, and a new L2 shows
+the LAD on the in-body heart before the cutaway. Bio round 2 S-4 / R-10 (e) ("large heart alone") is superseded by D-040
+(2). The table below is the round 1 history.
 
 | Level | What the student sees | Scale (strip value) | Setting | Exhibit distance | Program cost |
 |---|---|---|---|---|---|
@@ -3647,7 +3678,7 @@ view. The strip value changes in the covered frame.
   inside the blood, and the drop in brightness happens behind a neutral veil.
 - Calm states: Glass Calm (UI-13, unchanged).
 
-#### V.3.3 The studio cove (L1, L2)
+#### V.3.3 The studio cove (L1, L2) **[AMENDED: D-038, V.9.4.4]** Sage -> Powder wherever "sage" is named below
 
 At 3x the body is 5.1 m tall; in the room its legs would pass through the floor. So L1 and L2 drop the room and show a
 seamless cove: a large inverted dome round the seat, coloured by a vertical gradient from Backdrop Sage at and below
@@ -3792,8 +3823,8 @@ cost to check). The pod frame covers about 43 % of the view, opaque (early depth
 | Room shell, cove, plinth, pedestal, logo | stock std + map (matte instance) | 0 | ONE room atlas 1,024^2 (5.33 MiB), replacing Atlas A + B (8.0 MiB) on this route | 4-8 k | 1 |
 | Skylight panel | plain std, emissive uniform | 0 | 0 | < 0.1 k | 1 |
 | Studio cove (L1, L2) | the room's std + map key (gradient strip in the atlas) | 0 | 0 | about 1 k | 1 |
-| Body shell | NEW `Bio_GlassShell` (transparent: three.js puts `opaque` in the program key, so it cannot share an opaque key); Fresnel alpha, key term, fog chunk | +1 | 0 | 4-6 k | 1 |
-| Vessel tree | PREFERRED: `Bio_HeartModel` with a uniform-gated "body vessel" band (no beat deformation, streak function from the shared cycle uniform, the offset clamp); FALLBACK: new `Bio_BodyVessels` (+1) | 0 (+1 fallback) | 0 | 8-12 k | 1 |
+| Body shell **[AMENDED: V.9.3]** + lungs, kidneys, rib arcs in the same mesh, at most 10 k | NEW `Bio_GlassShell` (transparent: three.js puts `opaque` in the program key, so it cannot share an opaque key); Fresnel alpha, key term, fog chunk | +1 | 0 | 4-6 k | 1 |
+| Vessel tree **[AMENDED: V.9.1, V.9.8]** about 21 k triangles from a load-time sweep | PREFERRED: `Bio_HeartModel` with a uniform-gated "body vessel" band (no beat deformation, streak function from the shared cycle uniform, the offset clamp); FALLBACK: new `Bio_BodyVessels` (+1) | 0 (+1 fallback) | 0 | 8-12 k | 1 |
 | Heart in the body (1x) and at L1 (3x) | `Bio_HeartModel`, a third material instance, shared E-003 geometry and maps; `uVesselBlood` uniform | 0 | 0 (E-003 maps resident) | 12 k (shared) | 1 |
 | Pod (the cockpit hull reshaped, xr UI-149) | the cockpit's stock std key, membrane gradient from vertex colour or a small region of an existing atlas; transmission faked by the painted gradient and the hemisphere fill (the red-cell program over 43 % of the view is NOT proposed: fill cost) | 0 | resident noise or none | replaces the hull (render counts) | 0 net |
 | Ride wall, neighbours | `Bio_Wall`, `Bio_Cell_*` flow keys | 0 | resident | as Scene 1 | as Scene 1 |
@@ -3850,15 +3881,15 @@ needed to build, only for the side-by-side sheet.
 
 ### V.8 Open questions (for the coordinator to route)
 
-1. (owner, on the sheet) Cove colour: Sage (default), Stone or Powder (V.1.4).
-2. (biomedical-content-expert) "Vessels show their blood" at L0 / L1: the great-vessel stubs and the coronary arteries
+1. (owner, on the sheet) Cove colour: Sage (default), Stone or Powder (V.1.4). **[CLOSED: D-038 Powder]**
+2. **[CLOSED: bio R-10 (d)]** in the body every vessel shows its blood (`uVesselBlood` 1). (biomedical-content-expert) "Vessels show their blood" at L0 / L1: the great-vessel stubs and the coronary arteries
    on the heart turn to blood colour via `uVesselBlood` (pulmonary trunk plum, pulmonary veins red), or they keep their
    wall colours (V.2.3, V.2.4). Wording of X-34 and X-35.
-3. (biomedical-content-expert) Vessel list and calibres of V.2.4 (only the aorta and pulmonary trunk have a row,
+3. **[CLOSED: bio R-10, R-11, R-12]** (biomedical-content-expert) Vessel list and calibres of V.2.4 (only the aorta and pulmonary trunk have a row,
    F-179); omit the visceral branches or show short stubs; the heart's place and level in the chest (V.2.5); body height.
-4. (biomedical-content-expert, then xr) Flow variant A (beat pulses) or B (continuous surging stream, recommended);
+4. **[CLOSED: bio R-2, R-3; open part in V.9.11]** (biomedical-content-expert, then xr) Flow variant A (beat pulses) or B (continuous surging stream, recommended);
    design speeds per vessel; real time at L1 or a slowed L1 with a time label (V.2.6).
-5. (biomedical-content-expert, owner) The pod: a red cell's outline stretched in thickness to hold the seat (X-38) -
+5. **[CLOSED: bio R-6, R-7, R-9]** (biomedical-content-expert, owner) The pod: a red cell's outline stretched in thickness to hold the seat (X-38) -
    acceptable with a label, and in which words? Its colour: D.1's pale red-orange (honest, the same as every
    neighbour, calm over 43 % of the view) or the deeper RBC Tint fallback with label X-04 (V.4.2). The ride height
    above the wall (no cell-free gap, F-055). RMAG about 310,000 at 2.4 m (xr says "about 300,000").
@@ -3872,3 +3903,356 @@ needed to build, only for the side-by-side sheet.
    the L1 shell covering about a third of the view as one blended layer; one room atlas instead of two; body GLB bytes.
 9. (lesson-designer) Which levels and rides exist (L1-a or L1-b, which ride states of V.4.3), and whether X-38 is said
    on screen or only in the teacher guide.
+
+### V.9 Amendment 1: the heart in situ (D-040; D-037, D-038, D-039; bio round 2)
+
+Written 2026-12-07 23:11 +0800 by cell-lookdev-artist. Inputs read: D-036..D-040; `docs/reviews/bio-2026-12-07-V02-round2.md`
+(S-1, S-2, S-4, R-2..R-4, R-10..R-12) and FACTS F-010, F-189, F-195, F-198..F-205 with their round 2 clauses;
+`docs/reviews/render-2026-12-07-V02-budget.md` (V-C1, V-R3, V-D1..V-D5, part 5); `docs/reviews/xr-2026-12-07-V02-layout.md`
+and UI_RULES UI-19, UI-80, UI-151..UI-156; R13 (MakeHuman CC0, allowed with conditions); K.3.2, K.3.5, K.3.6, D.14.
+
+Look reference: the owner's SciePro short "Watch as a Heart Attack unfolds!" is LOOK-ONLY and copyrighted. Nothing is
+copied, traced, colour-picked, frame-grabbed into the repository or framed shot-for-shot. It informs only four qualities:
+a dense, hierarchical vascular tree round the heart in situ; faint frosted skin and rib outlines; a vivid, central heart;
+an ECG on a monitor. Its black background is NOT taken (V.9.4.3). Every number below is a design value (hyp.) until the
+side-by-side sheet and the device checks exist. Owners as in V: xr every distance, angle and speed; render programs,
+bytes, draws and the blended share; bio every claim, colour that claims to be real, and label; lesson which steps use
+which level.
+
+#### V.9.0 What this amendment changes
+
+| Item | Round 1 (V.0-V.8) | Now |
+|---|---|---|
+| Heart stages | L1-a chest at 3x (recommended) or L1-b two hearts; bio S-4 then ruled "large heart alone in the cove" | ONE heart for the whole story, the in-body heart (D-040 (1)): L0 body, L1 chest in situ, L2 the LAD on the in-body heart, then cutaway and ride (V.9.4). No separate large heart, no two-heart comparison on route V |
+| Inside the body | heart and large vessels only; no skeleton, no organs | heart; dense three-tier tree (V.9.1); two lungs as frosted outlines (REQUIRED, bio R-10 (a)); two faint kidney outlines (recommended, R-10 (b)); faint FRONT rib arcs (V.9.2). Still no skull, spine, pelvis, limb bones, brain, liver or gut detail |
+| Vessel count | about 40 arterial + 35 venous segments, "not a tangle" | about 266 authored segments + about 400 seeded twigs, about 21 k triangles; read by a value and width hierarchy |
+| Vessel source | swept in Blender, inside the GLB | a centreline TABLE swept at load (D-037 (5), V-D5); body.py authors and exports it |
+| Skin source | SDF capsules | MakeHuman hm08 CC0 base (D-039, R13), remeshed and decimated by `tools/blender/body.py`; SDF body = fallback |
+| Flow | variant A or B | variant B REQUIRED, plus the pulse light at real speed (V.9.5) |
+| Backdrop | Sage | Powder `#AEBFCC` (D-038); cove, mount and fade colour follow (V.9.4.4) |
+| Monitor | needle + flow bar ("never trace") | ECG trace + flow bar on route V (V.9.6), pending bio's row and lesson's word |
+| Blocked state | on the large heart alone; the body's heart always healthy (bio V-17) | on the in-body heart at L1 and L2, supply overlay, ramps, never an instant colour change (V.9.7); bio re-rules the "what if" frame (D-040 (2)) |
+
+#### V.9.1 The vascular tree in situ: density and hierarchy
+
+In one sentence: from the seat the body reads as a red-and-plum tree that is densest round the heart, in the lungs, the
+neck and the shoulders, thinner down the arms and sparse in the legs; trunks dark, saturated and continuous, branches a
+step lighter and thinner, the finest twigs lightest and ending in a soft pale spot - an aerial perspective INSIDE the body
+that leads the eye to the heart.
+
+Rules that bind every tier: arteries red, veins dark plum, never blue or violet `[F-010]`; in the neck and limbs every
+artery runs beside its vein `[F-198 (2)]`; the loop is closed: an artery never ends alone, it and its vein end in the SAME
+small fade spot `[F-198 (1), bio R-10 (c)]`; no artery joins a vein; the coronaries leave the aortic root `[F-198 (4)]`
+(they are on the E-003 heart, `uVesselBlood` 1, R-10 (d)); a vessel is never drawn wider than one that is wider in the
+body, equal allowed at the floor `[F-199 order rule]`; no vessel crosses the FRONT of the face (eyes, nose, mouth zone):
+head branches run at the sides and the back of the head only, so the head never reads as a "veined face".
+
+| Tier | What (placement anatomy-true; names are teacher guide only, G-191..G-193) | Source | Sides / max ring spacing | Drawn width floor (at the level's eye distance) | Colour artery / vein | Streaks / pulse light |
+|---|---|---|---|---|---|---|
+| T1 trunks (F-198, calibres F-199 incl. R-11) | aorta (root, arch, thoracic, abdominal); brachiocephalic trunk; common, internal, external carotids; subclavian -> axillary -> brachial -> radial / ulnar; common iliac -> external iliac -> femoral -> popliteal -> tibials. Venae cavae (IVC 20-22 mm); brachiocephalic, internal jugular, subclavian, axillary, brachial, basilic, cephalic veins; iliac, femoral, popliteal veins, great saphenous. Pulmonary trunk, right and left pulmonary arteries, four pulmonary veins. Renal artery and vein pairs; one gut trunk pair into haze (R-10 (b)) | table | 12 / 3 cm (aorta, venae cavae, pulmonary trunk); 8 / 3 cm (neck, chest, arms); 6 / 4 cm (abdomen, legs) | max(true x M, 0.20 degree: 7 mm at 2 m, 3 px) | Blood Scarlet `#A8201A` / Vein Plum `#57232F` (REAL) | streaks full; pulse light in all T1 arteries incl. the pulmonary arteries (R-4) |
+| T2 branches | chest: intercostal pairs in rib spaces 2-7 on each side (front and side arcs only; they echo the ribs), internal thoracic pairs beside the breastbone; lungs: lobar (3 right, 2 left) and about 10 segmental branches per lung, arteries and veins; neck and head: vertebral, thyroid, the external carotid's side branches (facial at the jaw angle only, temporal, occipital) with their veins, external jugular; shoulders and arms: thoracoacromial, lateral thoracic, subscapular, circumflex, deep brachial, elbow and forearm muscle branches; abdomen: renal branches into the kidney outlines; legs: deep femoral, circumflex, knee branches | table | 6 / 3 cm (5 sides for the thinnest) | max(true x M, 0.15 degree: 5.2 mm at 2 m, 2.3 px; UI-80) | Branch Scarlet `#B2382C` / Branch Plum `#66293A` (DIAGRAM step, X-34) | streaks at 0.6 of T1 strength; pulse light fading along s, gone before T3 |
+| T3 twigs | short tapered twigs, 3-6 cm of body length, always an artery + vein PAIR from paired parents ending in one shared fade spot. In the lungs the plum pulmonary-artery twig and the red pulmonary-vein twig meet in the same spot under the lung's frosted layer: the colour turns there (F-206, R-10 (a)) | seeded generator at load (per-parent density, side and length rules, about 0.4 kB; fixed seed, every headset draws the same tree) | 5 / 2 segments + tip | 0.15 degree and NEVER thinner: a twig ends by fading in COLOUR to Network Mist over its last 2 cm, not by tapering below the floor (a sub-floor taper shimmers) | Twig Scarlet `#BE5646` / Twig Plum `#7A3447` | none (2-3 px streaks shimmer) |
+
+Fade target: Network Mist `#EADFDB` (warm pale rose-white), never the backdrop colour. Computed: Twig Plum fading to Network
+Mist passes hue 346 -> 350 -> 355 (rose); fading to Powder would pass hue 323 and 260 (violet, then blue) - a violet vein
+end is wrong under F-010. The fade spot reads as a tiny pale mist at the end of the pair: the "fine network" (Simplification
+50), the same tone as the lung haze.
+
+Counts and triangles (design; render allowance 25 k in the 15-30 k range, one draw on `Bio_HeartModel`, V-C1):
+
+| Region | T1 + T2 segments (table) | T3 twig pairs | Triangles (about) | Share |
+|---|---|---|---|---|
+| Chest, great vessels, lungs | 30 + 80 | 95 (60 in the lungs, 35 chest wall and shoulders) | 8.0 k | 39 % |
+| Neck and head (sides and back of the head only) | 12 + 24 | 20 | 2.0 k | 10 % |
+| Arms, both | 26 + 36 | 50 | 5.7 k | 28 % |
+| Abdomen and pelvis | 10 + 10 | 10 | 1.0 k | 5 % |
+| Legs, both | 18 + 20 | 25 | 3.4 k | 16 % |
+| Joins and tips | - | - | 0.5 k | 2 % |
+| Total | about 96 + 170 = 266 segments, about 700 control points | 200 pairs (400 twigs) | about 20.6 k (4.4 k under the allowance, kept as the sheet's tuning margin) | |
+
+Where the density goes, and why: (1) chest and lungs: the heart's surroundings are the subject, the small circulation must
+read (R-10 (a)), and density round the heart makes it the visual centre; (2) neck, shoulders, arms: in the forward view,
+clear of every UI band, and the student's own pulse is at the wrist (F-202); (3) legs sparse: xr's band table puts the
+caption over the hips and hands, the strip over the knees, the bar over the shins; nothing the lesson asks is there;
+(4) abdomen sparse: the clean aorta is accepted (V.note.2), with kidney and gut stubs into haze.
+
+Data and sweep (D-037 (5), V-D5): about 700 points x 7 B (three int16 in mm, body frame; one uint8 log radius) + 266
+segment headers x 6 B (parent, position on the parent, kind, tier, end spot) = about 6.5 kB raw, about 8.7 kB base64,
+inside render's 8-12 kB; sweep and twig generator about 4-6 kB of code. Catmull-Rom between points; rings added on
+curvature up to the tier's spacing; parallel-transport frames (no twist); a branch starts 2 mm inside its parent with the
+parent's tangent blended over 1 cm (no visible kink, no collar). Per-vertex: band code (tier, artery / vein / pulmonary),
+arc length s (arteries from the heart outward, veins from the periphery inward), radius share, the centreline offset
+(direction x true radius) for the clamp, and the twig fade weight (render picks the channel). The clamp is in the vertex
+shader: drawn radius = max(true radius x M, tan(floor / 2) x eye distance of the vertex), then clamped to the parent's
+drawn radius at the join.
+
+Authoring: `tools/blender/body.py` places the centrelines on anatomical landmarks of the FITTED MakeHuman body (clavicle,
+sternal angle, costal margin, elbow, wrist, iliac crest, knee, ankle), imports `heart.py` for the E-003 great-vessel ends
+(the tree starts 3 mm inside each), and writes the table as a generated JS module that is never edited by hand. The table
+is project-made (no row needed); the GLB row is in ASSETS.md.
+
+Wrong if: a tangle of equally dark lines; a vessel blue, violet or black; an artery or a twig ending alone; a vessel
+crossing the face; legs as dense as the arms; twigs shimmering or tapering to nothing; a visible kink or collar at a branch.
+
+#### V.9.2 Faint rib outlines (never a skeleton)
+
+- What: the FRONT and SIDE arcs of ribs 2-9 on both sides (8 pairs), from about the mid-axillary line round to the end of
+  the bony rib, and their costal cartilages to the breastbone's edge at half strength (they form the costal arch). Not
+  drawn: rib 1 (under the clavicle), ribs 10-12, the back halves of the ribs, the breastbone's body, the clavicles, the
+  spine, the skull, the pelvis, any limb bone.
+- How (chosen): thin GLASS RODS inside the one blended shell mesh, on `Bio_GlassShell`: 4-6 sides, 8-10 mm across (a rib
+  is 10-15 mm wide: drawn thinner, never thicker), Fresnel-only alpha (0 facing the eye, peak 0.20 at grazing on the bony
+  arc, 0.10 on the cartilage), colour Body Frost. A rod therefore reads as one or two fine light lines, an etched outline,
+  like the skin's own rim at a smaller scale. No ivory, no bone shading, no fill: ivory and shading are what make a
+  skeleton.
+- Rejected: opaque pale lines on the tree's program (a solid pale line reads as bone); a texture on the skin (crawl
+  risk, a new texture).
+- Place: anatomically sloped (down and forward), 1-2 cm under the skin, fitted to the MakeHuman torso. The arcs cross IN
+  FRONT of the heart, as in life (the heart lies behind the 3rd-5th cartilages, F-201); at alpha 0.20 or less the heart
+  stays fully readable through them.
+- Levels: drawn at L0 and L1; hidden at L2 ("the chest wall drawn away", X-34) by the mesh's draw range, set under the
+  fade (V.9.3 order). Still: never moves, never breathes.
+- Cost: about 16 rods x 80 triangles = about 1.3 k inside the shell mesh, 0 draws, 0 programs; blended area under 0.3 %
+  of the eye buffer at L0, about 2-3 % at L1.
+- Wrong if: the ribs read as bones (solid, ivory, shaded) or as a cage that hides the heart; the back of the cage, a
+  spine or a skull shows; a rod twinkles at 2 m (then: rods 12 mm, grazing peak 0.15; the sheet decides).
+
+#### V.9.3 The lungs (REQUIRED, bio R-10 (a)) and the kidneys (recommended, R-10 (b))
+
+- Lungs, form: two lungs in true outline: apex 2-3 cm above the clavicle, base on the diaphragm dome (the right a little
+  higher), the outer surface following the ribs, the inner surface hugging the heart, the LEFT lung's cardiac notch round
+  the apex side, the hilum where the pulmonary arteries enter and the pulmonary veins leave. One smooth surface each: no
+  lobes, fissures, airways, alveolar pattern or noise (crawl). The heart sits between them, in the middle of the chest
+  `[F-201]`.
+- Shading: `Bio_GlassShell`, the same mesh as the skin, a per-vertex region value selects colour and alpha: Lung Frost
+  `#F0DEDA` (warm pale rose; dE 7 from Body Frost, a tint, not a new object colour), facing alpha 0.08 (above the skin's
+  0.05: the "fine haze" of R-10 (a)), rim 0.30 (below the skin's 0.50). The lung's facing layer mutes the pulmonary twigs
+  under it a little: that IS the haze in which the colour turns.
+- Colour turn: pulmonary arteries plum (oxygen-poor) enter the lungs and branch (T2); their T3 twigs meet red
+  pulmonary-vein twigs in shared Network Mist spots; the pulmonary veins leave red to the left atrium. The pulse light runs
+  in the pulmonary arteries (R-4) and fades before the twigs; never in the pulmonary veins.
+- Kidneys: two faint bean outlines at about T12-L3 (Lung Frost colour, facing 0.06, rim 0.25), where the renal pairs end;
+  about 200 triangles each. The gut has no outline: its trunk pair ends in a fade spot. No brain outline (allowed by
+  F-198 (3), not taken: an outline over the head adds a skull read and the head vessels already end in fade spots).
+- Order inside the ONE blended mesh `Body_Skin` (index order = draw order; FrontSide; depth write off): lungs, kidneys,
+  ribs, skin. Back-to-front holds for the frontal view, and one `drawRange` switch, set under a complete fade (0 uploads),
+  selects: L0 and L1 everything; L2 the lungs only.
+- Cost: lungs 2 x 0.6-0.75 k, kidneys 0.4 k, ribs 1.3 k, skin 6-7 k = about 9.5-10 k triangles: at the top of render's
+  10 k skin block (if over, the skin's flat front gives way first; the silhouette keeps its triangles). Blended share,
+  for render's V-R3 test (the lungs must be counted): a second layer over about 1 % of the eye buffer at L0, about 8-12 %
+  at L1 (inside the skin), about 10-15 % alone at L2.
+- Wrong if: the lungs read as pink solid organs, balloons or sponges; they hide the heart; fissures, airways or texture
+  appear; the colour turns anywhere but in the lungs' haze; the lungs move (no breathing: still, RC-02).
+
+#### V.9.4 The levels, all in the body: framing, backdrop, contrast
+
+##### V.9.4.1 The levels (design values; xr rules every distance and the factors, the build computes the strip values)
+
+| Level | Factor (strip) | Setting | Heart centre from E | What fills the window (yaw +-44, elevation -27.8..+25; zone W -21..+21, -3..+17) | Shell draw range | Cue to the next level |
+|---|---|---|---|---|---|---|
+| L0 Body | «1×» | bright room, Powder cove | about 2.1 m (body front 2.0 m, xr UI-151); heart at +3.9 | the whole standing body; the heart 12 cm, about 52 px, the darkest saturated mass at the centre of the densest part of the tree; lungs faint rose either side; rib arcs faint; neck, arms and head branches round it | all | dashed UI Cyan locator ring round the heart (V.3.1 rule: round the spot, about 16 cm, just in front of the chest outline) |
+| L1 Chest in situ | «2.5×» (design) | studio cove, Powder | about 2.0 m, at about +7 (grown upwards, xr UI-153 direction rule) | the heart 30 cm (8.6 degrees, about 130 px) with the aortic arch, the pulmonary trunk and the venae cavae; the lungs' outlines from about +17 down to about -1.5, filling the sides; shoulders at about +-14 degrees, the arm vessels leaving the frame at the shoulders and down the upper arms at +-16-20; the neck vessels running out of the window's top (the window's top edge cuts the neck below the jaw: no face in view); rib arcs and intercostal pairs crossing the chest; the coronaries now resolve (3.5 mm x 2.5 = about 4 px) | all | the locator ring round the plaque spot on the LAD of the in-body heart (K.3.2 rules) |
+| L2 The LAD on the in-body heart | «5×» (design) | studio cove, Powder | about 2.1 m (front surface about 1.95 m), at about +7 | the front of the heart, 60 cm tall (about 16 degrees, elevation about -1 to +15, inside W): the LAD as a red blood column (16.5 mm, about 0.5 degree, 7 px) in the front groove from under the left auricle to the apex with its diagonal branches, the cardiac veins plum beside them, the aortic root and the pulmonary trunk above; the lungs' inner outlines at the sides (yaw about +-12..25), frosted; skin and ribs drawn away | lungs only | the locator ring round the plaque spot; the blocked state lives here (V.9.7) |
+| L3 Cutaway | «40×» (K.2) | studio cove, Powder | the cutaway at 1.55 m (K.2.1) | K.2 unchanged: "a piece of this LAD, cut open"; its spot is where L2's ring was | hidden | K.2 / lesson |
+| L4 Ride | «{M}×» | inside the LAD | - | V.4 unchanged | hidden | - |
+
+Arithmetic behind the factors (xr checks): at 2.5x and 2.0 m the shoulders sit at about +-14 degrees and the chin about
++28 (out of the window), so the chest, the lungs, the arm roots and the neck are framed without a face. At 2.5x the
+chest's front skin is about 0.2 m in front of the heart's centre: about 1.8 m from E, render's nearest-shell floor (V-R3);
+a nearer heart needs a smaller factor. At 5x the beat's return would peak at about 12.9 deg/s with F-194's 10 % base
+descent (K.3.5 scaled: 9 deg/s x 60/36 x 1.8/2.1), over UI-19's 12, so at L2 the base descent is UNDERSTATED to 8 %
+(about 10.3 deg/s; F-194 allows down to about 6 %, never more). The L1 beat (about 6.8 deg/s) needs no change. The
+magnification steps (2.5, then 2) read as "closer" each time; the heart keeps its direction within xr's 4 degrees.
+
+Bio's S-4 / R-10 (e) objection (the grandfather's states drawn inside a body) is superseded by D-040 (2); bio re-rules how
+the "what if" frame is said for a generic model body (V.9.11). Art keeps the body anonymous: no face detail, the head out
+of view at L1 and L2.
+
+##### V.9.4.2 Frame rules at every level
+
+- The heart is the most saturated warm mass, at the centre, and nothing opaque crosses it; only the faint rib arcs (L0,
+  L1), the lungs' edges (all levels) and the locator ring lie over it.
+- Density falls off away from the heart (V.9.1 tiers), so the frame's visual weight is central at every level.
+- No vessel ends at the window edge as a cut: they run out of the window (the body continues) or end in a fade spot.
+- At L1 the skin's blended share is render's V-R3 test (at most 40 %; estimate 15-25 % at 2.5x, lungs counted separately);
+  at L2 only the lungs blend (estimate 10-15 %).
+
+##### V.9.4.3 Contrast in a bright room (the reference uses black; we keep the bright room)
+
+In the reference the vessels glow on black: contrast by light. Here the vessels are DARK lines on a mid-light ground
+(Powder, L* 76): contrast by value and hue, like a fine anatomical plate on paper, and the "glow" lives INSIDE each tube.
+Computed (C.4 method; dE normal / protan / deutan; dL):
+
+1. Value carries the tree for every viewer: Blood Scarlet on Powder 84 / 60 / 63, dL 40; Vein Plum on Powder 63 / 59 / 55,
+   dL 55. No hue is needed to see the tree.
+2. Hierarchy by value, not by count: T1 L* 37 / 22, T2 L* 42 / 26, T3 L* 50 / 32 (artery / vein); on Powder T2 76 / 54 /
+   57 and 61 / 55 / 50, T3 64 / 44 / 49 and 58 / 49 / 45. The tree gets lighter and thinner away from the heart, so the
+   darkest, most saturated mass is the heart and the great vessels, and a dense tree does not read as a dirty tangle.
+3. Hue: red and plum against a cool grey-blue are near-complementary, so the saturation reads at once.
+4. Glow on a light ground: streaks and the pulse light are LIGHTER than their tube (Flow Fleck L* 53 inside L* 37-42; dE
+   16-17 against T1 and T2), a light-in-dark contrast inside each tube that does not depend on the background.
+5. Two layers by value: the outlines (skin rim, Body Frost, dL 18 above Powder; lungs, Lung Frost, dL 13; rib arcs) are
+   LIGHT lines on the mid ground, the vessels DARK lines: they never merge.
+6. Area: the tree covers under 1.5 % of the view at L0 and about 6-8 % with the heart at L1, so the room's mean (V.1.3)
+   does not move and the eye does not re-adapt between levels.
+7. No black: nothing below L* 20 except the logo's navy field; every vessel is lit by the key and the fill, never a black
+   silhouette.
+8. Optional lever (sheet only, not default): the cove 3-5 % darker behind the torso in a broad gradient (Michelson at most
+   0.03, inside UI-156) if the skin rim needs more lift.
+
+##### V.9.4.4 Powder in the rest of part V (D-038)
+
+- Cove (V.3.3): Backdrop Powder at and below eye level, grading to Room Warm White overhead (same atlas strip).
+- Mount Powder `#94A2AD` (dE 11 below Powder) replaces Mount Sage for the cutaway's pedestal stem: the post nearly vanishes.
+- Fade colour L0 <-> L1 <-> L2: Room Mist `#DAD6CE` as the start value; in Wave B it is set to the measured mean of the L0
+  and L1 forward views (one constant), so neither fade pumps brightness. L2 <-> L3 and the ride keep V.3.2's rules.
+- The teacher guide keeps "blue for veins is only a textbook code" (D-038): no blue appears inside the body.
+
+#### V.9.5 Flow and the pulse light (bio R-2, R-3, R-4; F-204, F-205)
+
+- Variant B, REQUIRED: continuous streaks (V.2.6 B) in every T1 and T2 vessel, all the time; arteries surge with each beat
+  and never run backward; veins slower and steady; no streaks in T3 (their fade spots stand for the slow fine network).
+- Speeds: L0 at REAL speed: means of about 10-20 cm/s in the large vessels (F-204) = about 3-6 deg/s at 2 m. The systolic
+  surge is capped at xr's 10 deg/s (0.35 m/s at 2 m, UI-152): the real aortic peak (about 1.4 m/s) is drawn gentler.
+  L1 (2.5x): the same real time moves 2.5x faster in the view; the aortic mean is about 7 deg/s and the surge is cut by
+  the cap (bio R-2: real time at L1 is acceptable; a slowed L1 needs a time label). L2 (5x): the LAD's 13.9 cm/s
+  (F-042) is about 0.7 m/s, about 20 deg/s: over the cap; L2 needs streaks at about half speed with a label, or a time
+  label for the level (V.9.11 (2)).
+- Pulse light, at REAL speed (bio R-3 default, the owner's brief): at the start of each ventricular squeeze a soft
+  brightening leaves BOTH the aortic root and the pulmonary trunk (R-4) and runs out through the arteries only, at about
+  6-7 m/s (F-204: pulse wave velocity 6.2 m/s under 30), head to feet in about 0.2 s; it fades with s and ends before the
+  twigs; never in veins, pulmonary veins, twigs, the lung haze or round the loop. Form: NOT a band (a band at about 200
+  deg/s is a streak and a flicker) but a long, soft cosine envelope about 0.6-0.8 m along the vessel, so each point
+  brightens and dims over about 0.1-0.15 s; lift at most +30 % of the tube's lit luminance (UI-152), in Flow Fleck; at
+  most about 1-2 % of the view brightens at once (UI-152 allows 5 %). It reads as "the arteries throb outward from the
+  heart with each beat". 1.17 Hz at 70 per minute, 1.67 Hz at 100: below the 3 Hz flash range; no full-field change.
+- Conflict to rule: xr UI-152 says the pressure wave is NOT drawn as a moving glow at life size; bio R-3 and the owner
+  want real speed. The envelope above is the softest form at real speed; xr re-rules UI-152 for it; if it flickers on the
+  headset, bio's fallback is no slower than 3 m/s with «Цохилтыг удаашруулж зурсан.» The 1 m/s band stays rejected.
+- Labels: V.note.1a (the light is the pulse), V.note.1b (streaks show the flow); X-35 while any visible vessel is clamped.
+- One clock: the shared phase object drives heart, pulse light, surge, ECG (V.9.6) and the heartbeat sound.
+- Calm view: streaks freeze in place; the pulse envelope fades out over 0.25 s (a light frozen mid-body would read as a
+  stuck blob); leaving Calm view resumes from the frozen state with the next beat.
+
+#### V.9.6 The ECG on the monitor (D-040; amends D.14 on route V)
+
+- Where: `Cockpit_Monitor` in zone M (yaw 22-30 on the read-out side, elevation +6 to -2.5), unchanged place, Panel Ink
+  face, opaque, unlit, not tone-mapped (UI-33, UI-156: the bright room never reaches into a panel). The ECG replaces the
+  needle (`Cockpit_HeartGauge`) in the upper part of the face (about 8 x 3.5 degrees); the flow bar stays below it. Still
+  no word and no digit on the face.
+- Shape: one generic lead, normal rhythm: small P, flat PR, sharp narrow QRS (small Q, tall R, small S), flat ST at the
+  baseline, broad T, flat TP. R height at most 3 degrees (D.14's needle travel), baseline at 40 % of the strip. Timing
+  against the one clock (K.3.5, design values, bio row needed): P about 160 ms before the first sound, R about 40 ms before
+  it (electrical before mechanical), T peak about 250 ms after it, T ending near the second sound.
+- Sweep: left to right, a small erase gap (about 0.4 degree) ahead of a head dot (0.3 degree), the trace otherwise
+  constant in brightness; no glow, no trailing fade, no flash, no beep tied to the picture (sound designer owns sound).
+- Build, 0 new programs and 0 uploads: the x axis is in BEATS, not seconds: the static trace holds 3 identical complexes
+  (3 beats per sweep), so a rate change (70 -> 100 on the stairs) changes only the sweep speed; the head dot's height is
+  the template evaluated on the CPU from the shared phase and set as a position (a matrix, like the old needle, no buffer
+  write); the gap is a Panel Ink quad moved by a matrix. Trace on the monitor's existing UI line / plate key (render
+  confirms the key). If bio wants complexes that close up at 100 per minute, a second static trace in the same geometry
+  is selected by draw range at a sweep wrap (still 0 uploads).
+- Line: at least 0.15 degree wide (UI-80); about 0.2 recommended.
+- Colour: UI Cyan `#62D6E8` on Panel Ink (10.3:1), DEFAULT. Green is not used by default: cyan is the lesson's one
+  instrument colour (C.3) and a second instrument colour is one more code for students to learn. A green trace (the
+  hospital convention the reference shows) is allowed ONLY as an owner choice and only on this face: Monitor Green
+  `#74D98F` (10.1:1 on Panel Ink; against UI Cyan dE 50 / 48 / 46 but dL 1, so the two differ by hue only), with its own
+  paused tone (to compute) and never on any world object or overlay (C rule "nothing green", UI-80, UI-82).
+- PAUSED drawing (D.14 unchanged): trace, gap and dot frozen where they are, recoloured to Monitor Paused `#3B7884` by the
+  colour uniform, under the two pause bars. A pause never shows a flat line `[F-164]`.
+- States: by default the trace stays a normal rhythm in every state, including the blockage (the heart keeps beating,
+  F-164), and is labelled as a drawn model, not a measurement (X-40). Option for bio only: a raised ST segment in the
+  blocked state (true of an anterior heart attack in the leads that face it; needs a FACTS row and a line, and a second
+  static trace). Never an arrhythmia, a flat line, a chaotic trace or an alarm look.
+- D.14's word rule ("needle everywhere, never trace") is superseded on route V: the word is lesson's and bio's
+  («зүрхний цахилгаан бичлэг» or another GLOSSARY term; V.9.11 (4)).
+- Wrong if: the trace is green without the owner's choice, glows, flashes or beeps with the picture; it drifts out of
+  step with the heart and the sound; it goes flat or chaotic; it carries a number or a word.
+
+#### V.9.7 The blocked state on the in-body heart (supply overlay; F-189, F-195, K.3.6)
+
+- Where: on the in-body heart (D-040 (1)) at L2, where the LAD, the block and the territory beyond it are all legible;
+  it may persist at L1. NOT at L0: at 52 px the hatch cannot hold even one line, so it would read as a smudge, i.e. as
+  an instant colour change. Back at L0 the body's heart shows no overlay.
+- Overlay (K.3.6 unchanged): enough blood = none; too little blood, can recover = SINGLE hatch; dead = CROSS-hatch; scar
+  (months later) = STIPPLE; a dashed outline (at least 0.15 degree) round the region in every overlay state; Overlay Hatch
+  `#EDE6DA` on a base darkened towards Muscle Dusk `#6E5560` only under the hatch (Hatch on Dusk 55 / 54 / 53, dL 53).
+  Pattern in rest-pose object coordinates (rides with the beat, never swims). Hatch scale is a uniform per level so the
+  lines stay at least 0.3 degree wide and 0.9 degree apart: at L2 the K.3.6 object-space values give about 0.55 / 1.6
+  degrees (fine); at L1 they would give about 0.24 / 0.72, so the uniform widens them about 1.3x there.
+- The LAD itself (vessel walls are see-through in the body, so the BLOOD column shows; bio rules this, V.9.11 (3)): at the
+  plaque spot the red column narrows to the story's degree (an angiogram-like read, from the same value the cutaway uses);
+  when the clot closes it, a short dark plug fills the column at the spot (the clot look of D.11: dark red, paler at the
+  platelet-rich head); beyond it the column stays (blood is still there) and keeps its colour, but its streaks ease to a
+  stop over about 1 s and the pulse light no longer passes the plug.
+- Sequence, never instant: (1) the plug closes (at the locator ring's spot); (2) beyond it the streaks ease out over about
+  1 s; (3) the dashed outline draws in over 0.5 s; (4) the single hatch ramps in uniformly over about 2 s (K.3.6 allows
+  0.25 s minimum; slower here, and NOT as a spreading wave, which would read as something flowing); (5) the territory's
+  contraction falls to the F-189 weight (0-0.2) over the same 2 s, moved passively by the rest, never bulging. The MUSCLE's
+  own colour never changes (a visible change takes hours); there is no grey, no pallor, no darkening outside the hatch.
+- Time jumps only by a caption (lesson): cross-hatch (dead) only after a stated time; stipple (scar) only in "months
+  later" (state d). Reopened (stent): streaks resume beyond the spot over about 1 s; the living part keeps its SINGLE
+  hatch and barely contracts (stunned, F-195, F-189 round 2 (2)); no recovery shown until "months later".
+- Calm view: overlay frozen at its current level, no ramp continues.
+- Wrong if: the muscle turns grey, pale, black or blue; anything changes in one frame; the overlay spreads like a wave,
+  pulses with the beat or shows at L0; the territory bulges outward; the blocked LAD column vanishes; the ECG goes flat.
+
+#### V.9.8 Cost summary (for quest-render-engineer; render decides)
+
+| Thing | Program | Triangles | Draws | Bytes / textures |
+|---|---|---|---|---|
+| `Body_Skin` (skin + lungs + kidneys + rib arcs, one blended mesh, draw range per level) | `Bio_GlassShell` (the one new program, D-037 (1)) | 9.5-10 k | 1 | GLB about 95-105 kB before gzip (render estimated 82 kB at 8 k: about +20 kB), 0 textures |
+| Vessel tree (T1, T2, T3) | `Bio_HeartModel` band (V-C1) | about 20.6 k (allowance 25 k) | 1 | table about 8.7 kB base64 + 4-6 kB code; 0 textures |
+| In-body heart | `Bio_HeartModel` (shared E-003) | 12 k | 1 | 0 |
+| ECG (trace, gap, head dot) | the monitor's existing key | under 0.5 k | +2 at most (render may merge) | 0 |
+| Overlay, plug, column narrowing | `Bio_HeartModel` uniforms; the plug on the clot's existing key | under 0.2 k | 0-1 | 0 |
+
+This amendment adds 0 programs and 0 textures. Per frame: 0 buffer writes, 0 uploads; draw-range switches only under a
+complete fade. Render re-runs V-R3 with the lungs counted (L1 and L2) and the `body-glass` audit with the draw ranges.
+
+#### V.9.9 New palette rows and checks (C.4 method, script run 2026-12-07 by this agent; not a test with viewers)
+
+| Name | sRGB hex | L*; hue; B/R | Used for | Class |
+|---|---|---|---|---|
+| Branch Scarlet / Twig Scarlet | `#B2382C` / `#BE5646` | 42; 5 / 50; 8 | T2 / T3 arteries | DIAGRAM step (X-34) |
+| Branch Plum / Twig Plum | `#66293A` / `#7A3447` | 26; 343; 0.57 / 32; 344; 0.58 | T2 / T3 veins (inside F-010: hue 338-352, B/R at most 0.65) | DIAGRAM step |
+| Network Mist | `#EADFDB` | 90; 16 | the fade spot where an artery-vein pair ends (the fine network) | DIAGRAM (Simplification 50) |
+| Lung Frost | `#F0DEDA` | 90; 11 | lungs and kidneys (alpha by Fresnel) | MATERIAL, declared see-through (X-34) |
+| Mount Powder | `#94A2AD` | 66; 206 | cutaway pedestal stem | MATERIAL |
+| Monitor Green (owner option only) | `#74D98F` | 79; 136 | ECG trace if the owner asks | UI |
+
+| Pair | dE normal / protan / deutan; dL | Note |
+|---|---|---|
+| T2 artery - T2 vein; T3 artery - T3 vein | 41 / 31 / 38; 16 and 33 / 29 / 33; 18 | plus pairing, place and flow direction |
+| Flow Fleck - Branch Scarlet | 16 / 10 / 14; 11 | motion carries it (T2 streaks at 0.6 strength) |
+| Network Mist - Powder; Lung Frost - Powder; Lung Frost - Body Frost | 19 / 16 / 19; 13 and 20 / 16 / 20; 13 and 7 / 5 / 5; 5 | light marks on the mid ground; lungs a tint of the skin on purpose |
+| Mount Powder - Powder | 11 / 11 / 11; 11 | the stem nearly vanishes, on purpose |
+| UI Cyan / Monitor Green on Panel Ink (contrast ratio) | 10.3:1 / 10.1:1 | both pass UI-32 |
+| Twig Plum fading to Network Mist (25, 50, 75 %) | hue 346, 350, 355; B/R 0.72-0.88 | rose, never violet; to Powder it would pass hue 323 and 260 (rejected) |
+
+#### V.9.10 New and changed exaggeration rows (words belong to SCRIPT and bio)
+
+| # | What departs from reality | Hook value | Working text | Row |
+|---|---|---|---|---|
+| X-34 (amended) | skin, bones, organs and vessel walls see-through; lungs, kidneys and the front rib arcs as faint outlines; chest wall drawn away at L2 | `see-through`, `omitted` | V.note.2 and bio | F-198 round 2 |
+| X-35 (amended) | small vessels and twigs thickened to the floor; most vessels still omitted | `enlarged`, `omitted` | Simplification 51 | F-200 |
+| X-39 | the pulse drawn as a light (blood does not glow) | `diagram` | V.note.1a | F-204 |
+| X-40 | the ECG is a drawn model trace on the cockpit monitor, not a measurement of this body | `diagram` | bio | bio row needed |
+| X-41 | at L2 (and the "what if" states) the generic model body's heart shows the story's states | `model` | bio (D-040 (2)) | bio re-rules |
+
+#### V.9.11 Open questions (for the coordinator to route; defaults taken, nothing blocks Wave B's tree and shell)
+
+1. (xr) The factors and distances of V.9.4.1 (L1 2.5x at about 2.0 m, L2 5x at about 2.1 m, the L2 beat understated to
+   8 %); the pulse envelope at real speed against UI-152 (V.9.5); the ECG strip inside zone M.
+2. (bio, then xr) Streak speeds: the capped systolic surge at L0; real time at L1 with the surge cut by the cap; L2's
+   coronary streaks at about half speed with a label, or a time label for L2.
+3. (bio) The blocked LAD at L2 as a blood column that narrows at the plaque and is plugged by the clot (angiogram-like;
+   V.9.7); its colour beyond the plug unchanged; the "what if" states on a generic model body (D-040 (2)), and whether
+   the overlay may persist at L1.
+4. (bio, lesson) The ECG: a FACTS row for its shape and timing; normal rhythm in every state (default) or a raised ST in
+   the blocked state; the student word that replaces "needle" on route V; X-40's wording.
+5. (owner) ECG colour: UI Cyan (default) or Monitor Green on the monitor face only.
+6. (render) `Body_Skin` at 9.5-10 k with the lungs, kidneys and ribs; the lungs in the V-R3 share; the draw-range
+   switch; GLB bytes about +20 kB over the 8 k estimate; the tree at about 20.6 k.
+7. (bio) T2 and T3 placement as listed in V.9.1 (intercostal, internal thoracic, lobar and segmental, head side
+   branches, kidney outlines) and the "no vessel across the face" rule; Network Mist as the fine-network spot.
