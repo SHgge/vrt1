@@ -33,6 +33,8 @@ device checks queued. Built behind a flag (`?preview=1&u02=1`) until the owner a
 - [x] 3 Wave A round 2: bio (this commit) PASS-WITH-FIXES, SCRIPT section 38 (60 rows), FACTS round-2 clauses; owed to
       lesson: S-1..S-13, T-1..T-9, W-1..W-3 (docs/reviews/bio-2026-12-07-V02-round2.md); art: lungs required (R-10..R-12)
 - [x] 4 GATE V1 summary to the owner (given in chat 2026-12-07, during round 2)
+- [ ] 4a Before Wave B: xr re-rules UI-152 (soft pulse brightening at real speed, art V.9) and the L2 streak-speed cap;
+      render approves Body_Skin 9.5-10 k tris, lungs in the blend share, per-level draw-range switch (ART_BIBLE V.9.11).
 - [ ] 4b E-004 body shape (D-039): R13 licence check running; then cell-lookdev-artist builds the body in Blender
 - [ ] 5 Wave B build
 - [ ] 6 Wave C review, device checks, adult ride test
