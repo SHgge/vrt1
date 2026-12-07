@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-08 01:34 +0800 | HEAD at update: 5e12da6 (+ this commit) | Branch: dev
+Updated: 2026-12-08 01:55 +0800 | HEAD at update: 79812d9 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -15,7 +15,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   GATE V1 given. Owner: backdrop Powder #AEBFCC (D-038); body shape from MakeHuman CC0 first (D-039, E-004), then
   Wave B. D-040: heart stays IN the body (SciePro-like in-situ look, look-only). Bio round 2 done 53e04e4.
   R13 DONE 62fd9b0 (CC0, D-041); art V.9 DONE f4f0574. RUNNING: E-004 body (tools/blender/body.py + makehuman/,
-  src/assets/models/body-u02.glb, scene-u02-body.js, E-004 doc/evidence); bio D-040 re-ruling (docs/content, review).
+  src/assets/models/body-u02.glb, scene-u02-body.js, E-004 doc/evidence). Bio D-040 re-ruling DONE 5943d39.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
 - Content: Bat + grandfather story, the teacher's five steps, model room with school logo, 40x lengthwise cutaway with
@@ -38,7 +38,7 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 
 ## Uncommitted work expected
 
-- Why uncommitted (01:34): E-004 artist and bio re-ruling (resumed after Mac sleep) mid-edit; snapshot refs/wip/20261208-013419.
+- Why uncommitted (01:55): E-004 artist mid-edit (body.py, body-u02.glb, makehuman inputs); snapshot refs/wip/20261208-015516.
 
 ## Waiting on user
 
