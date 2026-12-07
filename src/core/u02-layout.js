@@ -1,0 +1,281 @@
+/**
+ * @file Update 02 layout numbers in code (owner: xr-interaction-engineer;
+ * T-008 Wave B; UI_RULES part V, UI-149..UI-158, J.17).
+ *
+ * ONE source in code for the body room (UI-151), the levels L0..L4
+ * (UI-153, UI-158), the far-wall logo (UI-154), the pod badge (UI-155), the
+ * ECG trace on the monitor (UI-157) and the pod's diameter (J.17 ruling 6).
+ *
+ * Frame: the SEAT FRAME of src/core/layout.js (E = (0, 1.20, 0), -Z
+ * forward, +X right). "D" is a HORIZONTAL distance from E.
+ *
+ * Body frame (E-004, tools/blender/body.py, `Body_Shell`): metres, Y up,
+ * +Z = the body's front (it faces the student), +X = the body's LEFT (the
+ * student's right), soles at y 0, x 0 the midline, z 0 the chest mid-depth
+ * at heart level. Placed in the seat frame WITHOUT rotation: body +Z is
+ * seat +Z (towards E).
+ *
+ * Nothing here allocates per frame; the helpers are for set-up and reports.
+ */
+import * as THREE from 'three';
+
+import { EYE_Y } from './layout.js';
+import { ECG as SIM_ECG } from '../sim/params.js';
+
+const DEG = Math.PI / 180;
+
+/**
+ * The body room (UI-151 as re-ruled in J.17 ruling 2). The E-004 heart
+ * centre is 1.274 m above the soles (0.749 H, not the 0.71 H planned), so
+ * the plinth drops from 0.13 to 0.06 m to keep the heart at +3.9:
+ * plinth = E + D tan(3.9) - heartY = 1.20 + 1.99 x 0.0682 - 1.274 = 0.062.
+ */
+export const BODY = Object.freeze({
+	/** Horizontal distance of the body frame origin (chest mid-depth). */
+	D: 2.0,
+	/** Plinth height (J.17 ruling 2; allowed 0.05-0.08). */
+	plinthM: 0.06,
+	/** Plinth footprint (art may restyle; the top is the soles' height). */
+	plinthRadiusM: 0.36,
+	heightM: 1.7,
+	/** UI-151 band for the heart centre from E (degrees). */
+	heartElev: [3, 5],
+	/** Default heart numbers in the BODY frame (E-004 report; the art
+	 *  passes the measured ones from the in-body heart): centre, box, and
+	 *  the plaque spot on the LAD (estimate until the GLB locator is read). */
+	heart: Object.freeze({
+		centre: Object.freeze([0.018, 1.274, 0.01]),
+		min: Object.freeze([-0.045, 1.197, -0.04]),
+		max: Object.freeze([0.082, 1.351, 0.062]),
+		spot: Object.freeze([0.035, 1.31, 0.055]),
+	}),
+});
+
+/** UI-151 heart proxy (still, in front of the body, wins the ray). */
+export const HEART_PROXY = Object.freeze({
+	/** Size at L0 (degrees); at L1 / L2 the heart's angular box + margin. */
+	sizeDeg: 5,
+	marginDeg: 0.5,
+	/** In front of the nearest heart point by at least this much (m). */
+	frontM: 0.08,
+	/** Never farther than this (UI-120 distance 1.0-2.0 m). */
+	maxD: 1.9,
+	minD: 1.0,
+	/** V1-01 `Body_Artery_Exit`: the great arteries leaving the heart's top. */
+	exitDeg: [4, 3.5],
+});
+
+/** UI-154 logo on the far wall; UI-155 badge on the pod frame. */
+export const LOGO = Object.freeze({ yaw: 36, elev: 15, sizeDeg: 10, D: 4.5, frameDeg: 0.25, maxChannel: 240 });
+/** The badge stands at 1.05 m from E (0.98 m horizontal): IN FRONT of the
+ *  Update 01 cheeks (inner face 1.10 m from the eye axis, from yaw 32) and
+ *  of the pod membrane (1.2 m at a 2.4 m pod), never behind them (J.17
+ *  ruling 7; UI-155 allows >= 0.9 m). */
+export const BADGE = Object.freeze({ yaw: 33, elev: -21.5, sizeDeg: 3.5, radius: 1.05, maxChannel: 208 });
+export const LOGO_URL = 'assets/brand/octolearn-london-school.jpeg';
+
+/**
+ * The levels (UI-153, UI-158; ART_BIBLE V.9.4.1). `factor` is the drawn
+ * magnification of the BODY WORLD round the still student; `heartD` the
+ * horizontal distance of the heart centre. L3 (cutaway) and L4 (ride) are
+ * not body placements: their M comes from the cutaway (40x, K.2) and the
+ * pod (`rideMagnification`).
+ */
+export const LEVELS = Object.freeze([
+	Object.freeze({ id: 'L0', name: 'body', factor: 1, heartD: null }),
+	Object.freeze({ id: 'L1', name: 'chest', factor: 2.5, heartD: 2.0 }),
+	Object.freeze({ id: 'L2', name: 'lad', factor: 5, heartD: 2.8 }),
+	Object.freeze({ id: 'L3', name: 'cutaway', factor: 40, heartD: null }),
+	Object.freeze({ id: 'L4', name: 'ride', factor: null, heartD: null }),
+]);
+
+/** UI-153: direction kept across a zoom fade; lock-out after the fade-in. */
+export const ZOOM = Object.freeze({
+	maxDirDeg: 4,
+	/** L2 -> L3 (the spot -> the cutaway's ringed station): J.17 ruling 4. */
+	maxDirDegCutaway: 10,
+	lockoutS: 1.0,
+	/** Lowest heart point >= caption top (-3.5) + 1 degree, from E. */
+	heartBottomMinElev: -2.5,
+	/** Highest heart point (great-vessel stubs included) at L1 / L2. */
+	heartTopMaxElev: 20,
+	/** J.17 ruling 3: route-V level targets (heart, LAD place) lie in yaw
+	 *  -21..+21, elevation -2.5..+12 (UI-120's top raised by 2 for L1 / L2). */
+	targetBand: Object.freeze({ yaw: [-21, 21], elev: [-2.5, 12] }),
+	/** Nearest chest skin at L1 (render V-R3: the shell never nearer). */
+	skinMinD: 1.8,
+});
+
+/** Cut face centre of the Update 01 cutaway (room-stations.js frame). */
+export const CUTAWAY_SPOT = Object.freeze({ yaw: 0, elev: 3.0, D: 1.55 });
+
+/**
+ * J.17 ruling 6: the pod has a red cell's outline of 2.4 m (art V.4.1, bio
+ * R-6); M = 2.4 m / 7.8 um = 307,692 (strip «310 000×» at two figures).
+ */
+export const POD = Object.freeze({ diameterM: 2.4, redCellM: 7.8e-6 });
+
+export function rideMagnification(diameterM = POD.diameterM) {
+	return diameterM / POD.redCellM;
+}
+
+/**
+ * UI-157: the ECG trace in the upper part of `Cockpit_Monitor` (zone M,
+ * read-out side). Degrees on the monitor face (face centre = 0, 0; the
+ * face is 8 x 8.5 degrees at the shell, elevation -2.5..+6).
+ */
+export const ECG = Object.freeze({
+	widthDeg: 7.2,
+	heightDeg: 4.0,
+	/** Centre of the trace window on the face (degrees from the face centre). */
+	centreDeg: [0, 1.85],
+	/** Baseline at 40 % of the window height (ART_BIBLE V.9.6). */
+	baselineShare: 0.4,
+	/** R height above the baseline (<= 3 degrees, D.14 / UI-44). */
+	rDeg: 2.2,
+	lineDeg: 0.2,
+	gapDeg: 0.4,
+	dotDeg: 0.3,
+	/** Constant sweep in SECONDS (bio A-2): the sim's ECG.sweepSeconds,
+	 *  2.571 s across 7.2 degrees = 2.80 deg/s (read in ecg-trace.js). */
+	sweepS: SIM_ECG.sweepSeconds,
+	/** Sampling of the trace (2.5 ms: the R peak within 8 %). */
+	sampleS: 0.0025,
+});
+
+// ── Helpers (set-up and reports) ────────────────────────────────────────
+
+/** Seat-frame point at (yaw, elev) and HORIZONTAL distance D from E. */
+export function u02Point(yawDeg, elevDeg, D, out = new THREE.Vector3()) {
+	return out.set(D * Math.sin(yawDeg * DEG), EYE_Y + D * Math.tan(elevDeg * DEG), -D * Math.cos(yawDeg * DEG));
+}
+
+/** (yaw, elev) of a seat-frame point from an eye at height `eyeY`. */
+export function dirOf(p, eyeY = EYE_Y, out = { yaw: 0, elev: 0 }) {
+	out.yaw = Math.atan2(p.x, -p.z) / DEG;
+	out.elev = Math.atan2(p.y - eyeY, Math.hypot(p.x, p.z)) / DEG;
+	return out;
+}
+
+/** Angle in degrees between the directions of two points from E. */
+export function dirDelta(a, b, eyeY = EYE_Y) {
+	const ax = a.x;
+	const ay = a.y - eyeY;
+	const az = a.z;
+	const bx = b.x;
+	const by = b.y - eyeY;
+	const bz = b.z;
+	const c = (ax * bx + ay * by + az * bz) / (Math.hypot(ax, ay, az) * Math.hypot(bx, by, bz));
+	return Math.acos(Math.min(1, Math.max(-1, c))) / DEG;
+}
+
+/** The body frame -> seat frame transform of a level: p_seat = position + factor * p_body. */
+function placeHeartAt(heart, factor, yawDeg, elevDeg, D) {
+	const c = heart.centre;
+	const target = u02Point(yawDeg, elevDeg, D);
+	return { factor, position: [target.x - factor * c[0], target.y - factor * c[1], target.z - factor * c[2]] };
+}
+
+function toSeat(t, p) {
+	return new THREE.Vector3(t.position[0] + t.factor * p[0], t.position[1] + t.factor * p[1], t.position[2] + t.factor * p[2]);
+}
+
+/** Angular extent of the heart box under a level transform (8 corners). */
+function heartExtent(t, heart, eyeY = EYE_Y) {
+	let lo = Infinity;
+	let hi = -Infinity;
+	let yawLo = Infinity;
+	let yawHi = -Infinity;
+	let near = Infinity;
+	const a = { yaw: 0, elev: 0 };
+	for (const x of [heart.min[0], heart.max[0]])
+		for (const y of [heart.min[1], heart.max[1]])
+			for (const z of [heart.min[2], heart.max[2]]) {
+				const p = toSeat(t, [x, y, z]);
+				dirOf(p, eyeY, a);
+				lo = Math.min(lo, a.elev);
+				hi = Math.max(hi, a.elev);
+				yawLo = Math.min(yawLo, a.yaw);
+				yawHi = Math.max(yawHi, a.yaw);
+				near = Math.min(near, Math.hypot(p.x, p.z));
+			}
+	return { elev: [lo, hi], yaw: [yawLo, yawHi], nearD: near };
+}
+
+const r2 = (n) => Math.round(n * 100) / 100;
+
+/**
+ * Solves the body placements of L0, L1 and L2 (J.17 rulings 2-4) for the
+ * heart numbers of the art's in-body heart (BODY frame; default: BODY.heart).
+ * L0: the body on its plinth at D. L1 / L2: the whole body world drawn
+ * `factor` times larger round the still student, its heart centre at the
+ * level's `heartD`, at the yaw of L0's heart; the elevations are searched
+ * (0.05-degree grid) so that (1) the heart's direction changes by at most
+ * ZOOM.maxDirDeg from L0 to L1 and from L1 to L2, (2) the plaque spot's
+ * direction changes by at most ZOOM.maxDirDeg from L1 to L2, (3) the
+ * lowest heart point stays at or above ZOOM.heartBottomMinElev from E, (4)
+ * the highest at or below ZOOM.heartTopMaxElev; among the solutions the
+ * one with the smallest total direction change wins. Returns the level
+ * transforms and the report rows (`ok` false if no solution: the defaults
+ * of ART_BIBLE V.9.4.1 are returned and the rows say why).
+ */
+export function solveBodyLevels(heart = BODY.heart, { cutaway = CUTAWAY_SPOT, heartD1 = LEVELS[1].heartD, heartD2 = LEVELS[2].heartD, marginDeg = 0.25, spotMaxElev = Infinity } = {}) {
+	const L0 = { factor: 1, position: [0, BODY.plinthM, -BODY.D] };
+	const h0 = toSeat(L0, heart.centre);
+	const s0 = toSeat(L0, heart.spot);
+	const d0 = dirOf(h0);
+	const lv1 = { factor: LEVELS[1].factor, heartD: heartD1 };
+	const lv2 = { factor: LEVELS[2].factor, heartD: heartD2 };
+	const maxDir = ZOOM.maxDirDeg - marginDeg;
+	let best = null;
+	for (let e1 = d0.elev; e1 <= d0.elev + maxDir + 1e-9; e1 += 0.05) {
+		const t1 = placeHeartAt(heart, lv1.factor, d0.yaw, e1, lv1.heartD);
+		const x1 = heartExtent(t1, heart);
+		if (x1.elev[0] < ZOOM.heartBottomMinElev || x1.elev[1] > ZOOM.heartTopMaxElev) continue;
+		const h1 = toSeat(t1, heart.centre);
+		const s1 = toSeat(t1, heart.spot);
+		if (dirOf(s1).elev > spotMaxElev) continue;
+		const dh01 = dirDelta(h0, h1);
+		if (dh01 > maxDir) continue;
+		for (let e2 = e1 - maxDir; e2 <= e1 + maxDir + 1e-9; e2 += 0.05) {
+			const t2 = placeHeartAt(heart, lv2.factor, d0.yaw, e2, lv2.heartD);
+			const x2 = heartExtent(t2, heart);
+			if (x2.elev[0] < ZOOM.heartBottomMinElev || x2.elev[1] > ZOOM.heartTopMaxElev) continue;
+			const h2 = toSeat(t2, heart.centre);
+			const s2 = toSeat(t2, heart.spot);
+			if (dirOf(s2).elev > spotMaxElev) continue;
+			const dh12 = dirDelta(h1, h2);
+			const ds12 = dirDelta(s1, s2);
+			if (dh12 > maxDir || ds12 > maxDir) continue;
+			const cost = dh01 + dh12 + ds12;
+			if (!best || cost < best.cost - 1e-9) best = { cost, t1, t2, e1, e2, x1, x2, h1, h2, s1, s2, dh01, dh12, ds12 };
+		}
+	}
+	const cut = u02Point(cutaway.yaw, cutaway.elev, cutaway.D);
+	if (!best) {
+		const t1 = placeHeartAt(heart, lv1.factor, d0.yaw, d0.elev + 3, lv1.heartD);
+		const t2 = placeHeartAt(heart, lv2.factor, d0.yaw, d0.elev + 3, lv2.heartD);
+		return { ok: false, why: 'no placement meets UI-153 / UI-158 for these heart numbers', levels: { L0, L1: t1, L2: t2 }, rows: [] };
+	}
+	const x0 = heartExtent(L0, heart);
+	const x0s = heartExtent(L0, heart, EYE_Y - 0.1);
+	const skin1 = best.t1.position[2] + best.t1.factor * 0.087;
+	const ds23 = dirDelta(best.s2, cut);
+	const rows = {
+		L0: { heartElev: r2(d0.elev), heartYaw: r2(d0.yaw), heartElevSlouched: r2(dirOf(h0, EYE_Y - 0.1).elev), heartBox: x0.elev.map(r2), heartBoxSlouched: x0s.elev.map(r2), spotElev: r2(dirOf(s0).elev), inBand: d0.elev >= BODY.heartElev[0] && d0.elev <= BODY.heartElev[1] },
+		L1: { factor: lv1.factor, heartElev: r2(best.e1), heartBox: best.x1.elev.map(r2), heartYaw: best.x1.yaw.map(r2), spotElev: r2(dirOf(best.s1).elev), nearHeartD: r2(best.x1.nearD), chestSkinD: r2(-skin1), heartDirFromL0: r2(best.dh01) },
+		L2: { factor: lv2.factor, heartElev: r2(best.e2), heartBox: best.x2.elev.map(r2), heartYaw: best.x2.yaw.map(r2), spotElev: r2(dirOf(best.s2).elev), nearHeartD: r2(best.x2.nearD), heartDirFromL1: r2(best.dh12), spotDirFromL1: r2(best.ds12), spotToCutawayDeg: r2(ds23) },
+	};
+	return {
+		ok: ds23 <= ZOOM.maxDirDegCutaway && -skin1 >= ZOOM.skinMinD - 0.005,
+		levels: { L0, L1: best.t1, L2: best.t2 },
+		rows,
+	};
+}
+
+/** Writes a level transform onto `Body_Root` (under a complete fade only, UI-10). */
+export function applyBodyTransform(root, t) {
+	root.position.set(t.position[0], t.position[1], t.position[2]);
+	root.scale.setScalar(t.factor);
+	root.updateMatrixWorld(true);
+}

@@ -44,7 +44,8 @@ device checks queued. Built behind a flag (`?preview=1&u02=1`) until the owner a
       tools/blender/makehuman/), 5,200 tris, 65 kB GLB, 1.70 m, neutral; heart fits F-201. Open: heart elevation +5.8 deg vs
       UI-151 +3..+5 (xr: plinth or band); body-u02.glb not yet in DEV_ONLY_ASSETS (render); README body.py section;
       bio check of neutrality on the opaque captures.
-- [ ] 5 Wave B build (started 2026-12-08 after E-004; all behind ?preview=1&u02=1; one owner per directory):
+- [x] 5 Wave B build DONE 2026-12-08 (render ea1d9bc, lesson 7ba8bd6, sim 244e65e, audio 1d83c32 + dfd69c3, art 60fd1e0,
+      core this commit; RIDE_MOTION_APPROVED=false until DC-UI-30). Was: (started 2026-12-08 after E-004; all behind ?preview=1&u02=1; one owner per directory):
       lesson: route string filter FIRST (D-037 #4; may edit tools/strings-from-script.mjs), SCENES fixes (bio round 2
         S-1..S-13 + D-040 ruling 5), u02 route skeleton (src/lesson, src/ui, src/scenes, docs/lesson, tools/strings*)
       art: body.js loader + Bio_GlassShell, ribs 1-10 + lungs in body.py, vessel tree centreline table + sweep, flow
@@ -56,6 +57,8 @@ device checks queued. Built behind a flag (`?preview=1&u02=1`) until the owner a
       render: controller PNGs at 512^2 (D-037 #3), budget rows for D.7 states, Bio_GlassShell review (src/render,
         webpack, PERF_BUDGET)
       sound: part V cues (src/audio, dev scene u02-audio)
+- [ ] 5b Wave B2 wiring (lesson composes body / levels / ride / ECG / sounds on the u02 route) + art polish pass (smooth
+      dense vessels, tapered twigs, clearer veins, skin / lung rim) if the owner agrees
 - [ ] 6 Wave C review, device checks, adult ride test
 
 ## Evidence
