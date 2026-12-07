@@ -28,7 +28,8 @@ device checks queued. Built behind a flag (`?preview=1&u02=1`) until the owner a
 ## Steps
 
 - [x] 1 D-036 recorded, T-008 opened - commit: (this commit)
-- [ ] 2 Wave A round 1 (six agents)
+- [x] 2 Wave A round 1 (six agents): sound 27f6200, art 666635d, bio 5a152f6, render 3b56590 (D-037), xr a2b831b,
+      lesson (this commit): main 12:16 (11:11 w/o DEEPEN; 11:33 ride=fade), short 9:36, demo 5:40; 3 rides, 49 s motion
 - [ ] 3 Wave A round 2 (bio lines into SCRIPT; reconcile)
 - [ ] 4 GATE V1 summary to the owner
 - [ ] 5 Wave B build
