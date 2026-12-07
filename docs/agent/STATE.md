@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-08 02:58 +0800 | HEAD at update: 38a8c04 (+ this commit) | Branch: dev
+Updated: 2026-12-08 04:03 +0800 | HEAD at update: dca01cd (+ this commit) | Branch: dev
 
 ## Now
 
@@ -14,8 +14,8 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   WAVE B (T-008 step 5) DONE: render ea1d9bc, lesson 7ba8bd6, sim 244e65e (D-042), audio 1d83c32, SCRIPT 1957b97.
   art 60fd1e0 (body, tree 22 k tris, pod, ride wall; looked at L0/L1: sparse, thorny twigs, angular tubes -> proposed
   art polish pass), core 38a8c04 (levels, ride ctrl, ECG; RIDE_MOTION_APPROVED=false). WAVE B DONE.
-  RUNNING: lesson B2 wiring (src/scenes, src/ui, src/lesson, docs/lesson); art polish pass (src/bio tree / flow /
-  glass / body / wall / pod, tools/blender body*). Next: Wave C (QA, bio visual, render), owner headset look.
+  Art polish DONE dca01cd (425 segments, smooth, tapered twigs, clearer veins, visible skin; still sparser than SciePro).
+  RUNNING: lesson B2 wiring (src/scenes, src/ui, src/lesson, docs/lesson). Next: Wave C, owner headset look.
   caffeinate keeps the Mac awake (started 2026-12-08 ~01:1x, 6 h). If a session ends: re-launch missing owners.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
@@ -36,7 +36,7 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 
 ## Uncommitted work expected
 
-- Why uncommitted (02:58): lesson B2 and art polish running.
+- Why uncommitted (04:03): lesson B2 wiring running.
 
 ## Waiting on user
 
