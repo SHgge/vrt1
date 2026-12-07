@@ -91,7 +91,8 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 	// Teacher preset `tap=1`: "tap instead of hold" from the start (UI-67).
 	if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('tap') === '1') setTapMode(true, 'preset');
 	const log = createLog({ route });
-	const stage = createStage({ scene, interactions, cockpit });
+	// Route V: the ECG trace on the monitor and the menu switch (u02-lesson.js).
+	const stage = createStage({ scene, interactions, cockpit, ...(u02mod ? u02mod.u02StageOptions() : {}) });
 
 	const world1 = createWorld1({ renderer, scene, tier: getTier() });
 	scene.add(world1.root);
@@ -191,15 +192,16 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		if (u01Plan && U01_SCENE_BUDGETS[s.id] !== undefined) s.budget = U01_SCENE_BUDGETS[s.id];
 	}
 
-	// Route V (u02): the seven moments V0-V7 replace the scene list (their
-	// steps are planned by src/lesson/plan-u02.js; skeleton stubs until the
-	// owners' parts are wired). The T-006 room table is not shown: the
-	// plinth stays empty until V1-01 (SCENES V.6).
+	// Route V (u02): the eight moments V0-V7 replace the scene list (their
+	// steps are planned by src/lesson/plan-u02.js and scripted in
+	// src/scenes/u02-lesson.js on the world of src/scenes/u02-world.js,
+	// built and awaited here, before the warm-up). The T-006 room table is
+	// not shown: the plinth stays empty until V1-01 (SCENES V.6).
 	let u02lesson = null;
 	if (u02mod) {
-		u02lesson = u02mod.createU02Lesson({ stage, route });
-		scenes = u02lesson.scenes;
 		world0.show(-1);
+		u02lesson = await u02mod.createU02Lesson({ stage, route, scene, interactions, cockpit, camera, renderer, log, scene0 });
+		scenes = u02lesson.scenes;
 	}
 
 	let ended = false;
@@ -225,8 +227,10 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 				// removed (UI-50; QA m-6).
 				stage.bar.setEnabled('skip', false);
 				// End of the slice: the stop panel with the log code (LIM).
+				// Route V: the finish at L0 carries «Өсгөлт 1×» (V7-04).
+				const value = u02lesson ? u02lesson.finishValue() : null;
 				stage.show('system', {
-					title: STRINGS['LIM.ttl.1'],
+					...(value ? { value } : { title: STRINGS['LIM.ttl.1'] }),
 					body: fill('LIM.pan.1', { LOG_CODE: log.data.code }),
 					buttons: [],
 				});
@@ -234,6 +238,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 		},
 	});
 	engineRef = engine;
+	if (u02lesson) u02lesson.bindEngine(engine);
 	stage.setEmitter((e) => {
 		if (e.type === 'skip') return engine.skip();
 		if (e.type === 'restart-scene') return engine.restartScene();
@@ -273,6 +278,7 @@ export async function createLessonApp({ renderer, scene, camera, cockpit, intera
 			if (world1.root.visible) world1.update(delta, camera);
 			scene1.update(delta);
 			if (u01room) u01room.update(delta);
+			if (u02lesson) u02lesson.update(delta, engine);
 			if (extra.world2) {
 				extra.world2.update(delta, camera);
 				extra.world3.update(delta, camera);

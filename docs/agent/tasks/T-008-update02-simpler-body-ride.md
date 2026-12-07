@@ -57,7 +57,11 @@ device checks queued. Built behind a flag (`?preview=1&u02=1`) until the owner a
       render: controller PNGs at 512^2 (D-037 #3), budget rows for D.7 states, Bio_GlassShell review (src/render,
         webpack, PERF_BUDGET)
       sound: part V cues (src/audio, dev scene u02-audio)
-- [ ] 5b Wave B2 wiring (lesson composes body / levels / ride / ECG / sounds on the u02 route) + art polish pass (smooth
+- [x] 5b Wave B2 wiring DONE (this commit): every V step on real objects; main 8:40 / short 6:35 / demo 5:06 / demo5
+      4:27 driver model time; rides as fades. Still stubbed (SCENES V.14): 20,000x wall W (runs on the cutaway), V3-01
+      route marker, 40x catheter tools in V6, V5-06 dial, V7-04 log, oxygen legend widget, V1-01 vein target, V2-02
+      territory overlay. Open: L1 "2,5x" decimal (bio/xr), V.cap.1 not drawn in 4 layouts (UI), audit-run for u02 (qa).
+      Art polish dca01cd. Was: Wave B2 wiring (lesson composes body / levels / ride / ECG / sounds on the u02 route) + art polish pass (smooth
       dense vessels, tapered twigs, clearer veins, skin / lung rim) if the owner agrees
 - [ ] 6 Wave C review, device checks, adult ride test
 

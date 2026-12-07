@@ -10,12 +10,13 @@
  * route V strings (src/lesson/strings-u02.js); nothing of it is in the main
  * chunk (D-037 item 4).
  *
- * SKELETON (T-008 Wave B step 3): until the owners' parts land (body, L1 /
- * L2 zoom fades, ride, ECG, cutaway on route V), every step runs as a STUB
- * in src/scenes/u02-lesson.js: its pages show the rows listed here on the
- * full panel with one forward press, and the real condition (`completes`)
- * is recorded in the step's todo. A run on stubs is never evidence of the
- * world.
+ * Wave B2 (T-008): the steps are SCRIPTED in src/scenes/u02-lesson.js on
+ * the world of src/scenes/u02-world.js (body room, levels, ECG, LAD story,
+ * rides, cutaway); this file stays the data: ids, tiers, routes, design
+ * seconds, the rows each step shows and its completion condition
+ * (`completes`, SCENES V.6). The page specs below are the rows' order as
+ * planned; the scripts follow them (u02-lesson.js names its exceptions in
+ * todo()).
  *
  * Page spec: { rows: [id], value?: level key or 'row' (line 1 of the first
  *   row is the BIG value line, a value caption), title?: id, only?: [n]
@@ -27,10 +28,11 @@
 export const U02_MOMENTS = Object.freeze(['V0', 'V1', 'V2', 'V3', 'V4', 'V5', 'V6', 'V7']);
 
 /**
- * Magnification per level (SCENES V.4a; ART_BIBLE V.9.4.1): DESIGN values
- * until the owners' parts compute them (L1 / L2 = drawn heart length /
- * 12 cm; L4 = capsule diameter / 7.8 um, two significant figures). The
- * skeleton shows them in V.cap.1 and records `value:design` in the todo.
+ * Magnification per level (SCENES V.4a; ART_BIBLE V.9.4.1): the DESIGN
+ * values of the plan. The lesson shows the BUILT values (u02-world.js:
+ * L1 / L2 the body world's factor from core's solveBodyLevels, L3 the
+ * cutaway's CUTAWAY.magnification, L4 the ride's 2.4 m / 7.8 um at two
+ * figures); this table is the plan's reference only.
  */
 export const U02_LEVELS = Object.freeze({ room: null, L0: 1, L1: 2.5, L2: 5, L3: 40, W: 20000, L4: 310000 });
 

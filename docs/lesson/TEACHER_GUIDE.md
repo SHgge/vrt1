@@ -315,12 +315,17 @@ on the cast screen (section 8).
 EN: The lesson link of Update 02 carries `u02=1` (while it is a preview: `?preview=1&u02=1`). Presets as in section 7,
 plus: `route=full|short|demo` (the short lesson's routes), `ride=fade` (no motion in the rides), `s3=play|diagram|skip`
 (the "what if" part: watch, diagram, or a two-page bridge), `last=14` and `stop=16` (the wrap-up at 14 minutes and the
-stop at 16; they can only be lowered). The long Update 01 lesson stays on `u01=1` (sections 1-4).
+stop at 16; they can only be lowered). The long Update 01 lesson stays on `u01=1` (sections 1-4). The student menu has
+the switch «Капсулаар аялах» (travel in the capsule): switched off, every ride is one fade from its start to its end, as
+with `ride=fade`. Until the adult ride test (DC-UI-30) has passed, the build shows EVERY ride this way, whatever the
+switch says (T-008 Wave B2).
 
 «Монгол»: Богино хичээлийн холбоос `u02=1` агуулна (урьдчилсан хувилбарт `?preview=1&u02=1`). 7-р хэсгийн тохиргоо, мөн:
 `route=full|short|demo` (богино хичээлийн маршрут), `ride=fade` (аялалд хөдөлгөөнгүй), `s3=play|diagram|skip`
 («хэрэв» хэсэг: үзэх, зургаар, эсвэл хоёр хуудас товч тайлбар), `last=14`, `stop=16` (14 дэх минутад дуусгаж эхэлнэ,
 16 дахь минутад зогсоно; зөвхөн багасгаж болно). Урт хичээл (Update 01) `u01=1` холбоосоор хэвээр (1-4-р хэсэг).
+Сурагчийн цэсэнд «Капсулаар аялах» сонголт байна: унтраавал аялал бүр эхнээсээ төгсгөл хүртэл нэг шилжилтээр харагдана
+(`ride=fade`-тэй адил). Насанд хүрэгчдийн туршилт (DC-UI-30) дуустал бүх аялал ийм шилжилтээр харагдана.
 
 ### 0.8 What the short lesson simplifies (in addition to section 9)
 

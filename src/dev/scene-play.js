@@ -38,7 +38,11 @@
  * names it, reads S0-09.fbr.1, then presses it "off" once on S0-09.cap.2 -
  * the toggle both ways through the student's input path, SCENES U.15;
  * tb=on: only the "on" press the page asks for (the instructed student
- * path, for timing); tb=0: the design's "next" path). Run with
+ * path, for timing); tb=0: the design's "next" path). Route V
+ * (`preview=1&u02=1`, T-008 B2): the body room's level targets, the
+ * cutaway's dials, the stairs and balloon buttons, «Явах» (ridewin=1:
+ * «Цонхоор харах»); runstop=<s> with stop=<dial step> presses the dial and
+ * stops <s> s into the run; report `u02` (todo, predictions, totals). Run with
  *   bash tools/shot.sh --timeout 600000 dev=play
  * (NOT with xr=1: the driver enters the session itself, before
  * [SHOT_READY]).
@@ -93,7 +97,23 @@ const CHOICE = {
 	'S5-03': ['r5-3'],
 	// Update 01 (`preview=1&u01=1`): P0h's key.
 	'S0-07': ['p0h-2'],
+	// Update 02 (`preview=1&u02=1`, route V; T-008 B2): predictions, the
+	// ride's «Явах» (`ridewin=1`: «Цонхоор харах»), the true-density press,
+	// the size cards, the call, the three rule cards, the finish.
+	'V2-01': ['pv2-1'],
+	'V3-01': ['enter-artery'],
+	'V3-02': ['ride-go', 'card-platelet'],
+	'V3-03': ['true-blood'],
+	'V4-01': ['pv4-2'],
+	'V5-01': ['s3-here', 'continue'],
+	'V5-02': ['ride-go', 'p3-3'],
+	'V6-03': ['enter-artery', 'ride-go'],
+	'V7-02': ['case-1'],
+	'V7-03': ['risk-1', 'risk-2', 'risk-3'],
+	'V7-04': ['finish'],
 };
+/** Route V steps that run a scene-0 step's script (src/scenes/u02-lesson.js). */
+const STEP_ALIAS = { 'V0-01': 'S0-01', 'V0-02': 'S0-03' };
 /** Scene 4: the catheter button's hold per mode (ms; UI-67 <= 5 s of
  *  holding: the controls end each hold themselves). */
 const CATHETER_HOLD_MS = { advance: 5300, inflate: 5600, stent: 4600 };
@@ -132,6 +152,20 @@ const WORLD = {
 	'S3-12': { target: 'timedial-s312' },
 	'S4-06': { target: 'Model_Heart_Patient' },
 	'S4-10': { target: 'UI_Heart_CrossCut' },
+	// Update 02 (route V): the body room's level targets, the cutaway's
+	// dials, the stairs and balloon buttons (src/scenes/u02-world.js, u02-lesson.js).
+	'V1-01': { target: 'Body_Artery_Exit' },
+	'V2-01': { target: 'Body_Heart' },
+	'V2-02': { targets: ['Model_Heart_LAD', 'Body_Heart'] },
+	'V4-02': { target: 'agedial' },
+	'V4-03': { target: 'agedial' },
+	'V4-04': { target: 'agedial' },
+	'V4-05': { target: 'agedial' },
+	'V4-06': { target: 'UI_Heart_Stairs' },
+	'V5-04': { target: 'replaydial' },
+	'V5-05': { target: 'Model_Heart_Patient_L2' },
+	'V6-01': { target: 'Cockpit_BalloonButton', holdMs: 3600 },
+	'V6-02': { target: 'Cockpit_BalloonButton', holdMs: 3600 },
 };
 /** Update 01 world targets that replace a T-006 entry of WORLD. */
 const WORLD_U01 = {
@@ -527,7 +561,15 @@ export function startDevScene(globals, frameHooks, options) {
 	}
 
 	function targetById(id) {
-		return interactions.targets.find((t) => t.id === id) || null;
+		// Route V registers one id per level (`Model_Heart_LAD` at L1 and
+		// L2): the shown, usable one first.
+		const all = interactions.targets.filter((t) => t.id === id);
+		if (all.length < 2) return all[0] || null;
+		const shown = (t) => {
+			for (let o = t.mesh; o; o = o.parent) if (!o.visible) return false;
+			return true;
+		};
+		return all.find((t) => shown(t) && interactions._usableNow(t)) || all.find(shown) || all[0];
 	}
 	function targetPoint(t) {
 		return t.mesh.localToWorld(t.rect ? new THREE.Vector3(t.rect.x, t.rect.y, 0) : new THREE.Vector3());
@@ -744,7 +786,8 @@ export function startDevScene(globals, frameHooks, options) {
 		}
 		if (s.mode !== 'running') return null;
 		if (!cur || isWorldFadeRunning()) return null;
-		const step = cur.step;
+		const step = STEP_ALIAS[cur.step] || cur.step;
+		const vstep = cur.step;
 		const shown = stage.shown;
 		const ids = shown ? buttonsOf(stage, shown.kind) : [];
 		if (shown && stage.handles[shown.kind].panel.disabled) return null;
@@ -812,7 +855,8 @@ export function startDevScene(globals, frameHooks, options) {
 				return pressButton(shown.kind, order[k]);
 			}
 		}
-		for (const id of CHOICE[step] || []) if (ids.includes(id)) return pressButton(shown.kind, id);
+		const choice = vstep === 'V3-02' || vstep === 'V5-02' || vstep === 'V6-03' ? (CHOICE[vstep] || []).map((x) => (x === 'ride-go' && q.ridewin ? 'ride-window' : x)) : CHOICE[vstep] || CHOICE[step] || [];
+		for (const id of choice) if (ids.includes(id)) return pressButton(shown.kind, id);
 		const sc4 = lesson.preview && lesson.preview.world4;
 		if (sc4 && /^S4-0[1-6]$/.test(step)) {
 			const job = scene4Job(sc4, step);
@@ -827,7 +871,7 @@ export function startDevScene(globals, frameHooks, options) {
 			const id = `Room_KitBin_${key}`;
 			return usableNow(id) ? pressTarget(id) : null;
 		}
-		const w = (room && WORLD_U01[step]) || WORLD[step];
+		const w = (room && WORLD_U01[step]) || WORLD[vstep] || WORLD[step];
 		if (!w) return null;
 		if (w.targets) {
 			const id = w.targets.find((x) => usableNow(x));
@@ -912,8 +956,26 @@ export function startDevScene(globals, frameHooks, options) {
 				await frames(3);
 				continue;
 			}
+			// `runstop=<s>` (route V): at the stop step, press its dial and stop
+			// acting <s> seconds into the run (a capture of the age run itself).
+			if (q.runstop && stopAt && cur && cur.step === stopAt && WORLD[stopAt] && /dial$/.test(WORLD[stopAt].target || '') && stage.shown && !isWorldFadeRunning()) {
+				const t = targetById(WORLD[stopAt].target);
+				if (!t || !interactions._usableNow(t)) {
+					await frames(3);
+					continue;
+				}
+				const r = await pressTarget(WORLD[stopAt].target);
+				if (r.ok) {
+					await sleep(Number(q.runstop) * 1000);
+					result.phase = `stopped at ${stopAt} ${q.runstop} s into its run`;
+					return;
+				}
+				await frames(3);
+				continue;
+			}
 			if (stopAt && cur && cur.step === stopAt && stage.shown && cur.record.pages >= stopPage && !isWorldFadeRunning()) {
-				await sleep(1500);
+				// `stopwait=<s>`: wait longer before the capture (route V: the blocked sequence plays 5 s).
+				await sleep(Number(q.stopwait) > 0 ? Number(q.stopwait) * 1000 : 1500);
 				result.phase = `stopped at ${stopAt}`;
 				return;
 			}
@@ -1013,6 +1075,8 @@ export function startDevScene(globals, frameHooks, options) {
 			if (skips.has(r.id) && r.status !== 'skipped') fail(`${r.id}: asked to skip, ended ${r.status}`);
 		}
 		const budget = { 0: lesson.scenes[0].budget, 1: lesson.scenes[1].budget };
+		// Route V: the moments' budgets (plan-u02.js, the route's design seconds).
+		if (lesson.u02) for (const m of lesson.u02.scenes) budget[m.id] = m.budget;
 		if (lesson.preview) {
 			budget[2] = lesson.preview.scene2.budget;
 			budget[3] = lesson.preview.scene3.budget;
@@ -1031,6 +1095,17 @@ export function startDevScene(globals, frameHooks, options) {
 		// Update 01: the room's state and the page on screen at the end
 		// (diagnosis of a step the driver could not finish).
 		if (lesson.u01room) result.room = lesson.u01room.report();
+		if (lesson.u02) {
+			const r = lesson.u02.report();
+			result.u02 = { todo: r.todo, predictions: r.predictions, presets: r.presets, world: { level: r.world.level, ride: r.world.ride, cutaway: r.world.cutaway, lad: r.world.lad, events: r.world.events } };
+			let model = 0;
+			let target = 0;
+			for (const st of result.steps) if (st.status !== 'not offered') {
+				model += st.modelS || 0;
+				target += st.target || 0;
+			}
+			result.u02.totals = { modelS: round1(model), target, modelMin: `${Math.floor(model / 60)}:${String(Math.round(model % 60)).padStart(2, '0')}`, targetMin: `${Math.floor(target / 60)}:${String(target % 60).padStart(2, '0')}` };
+		}
 		const sh = stage.shown;
 		result.shownAtEnd = sh ? { kind: sh.kind, value: sh.content.value || null, lines: sh.content.lines || sh.content.body || null, buttons: buttonsOf(stage, sh.kind) } : null;
 		result.log = { code: lesson.log.data.code, fit: lesson.log.data.fit, hand: lesson.log.data.hand, predictions: lesson.log.data.predictions };

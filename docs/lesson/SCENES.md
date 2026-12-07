@@ -652,6 +652,63 @@ and B part 2. LO6: V6. The mission sentence stays measured by the open question 
 | qa-verifier | Completion conditions of V.6 machine-checkable; V.7 arithmetic; every reused id exists in SCRIPT |
 | biomedical-content-expert (Wave C) | The bio re-check of the built L0 / L1 / L2 views, the trace in all states and the ribs (D-040 ruling 5 item 16) |
 
+### V.14 Built on route V (T-008 Wave B2, 2026-12-08; desktop and emulated XR only, nothing on a headset)
+
+The steps are scripted in `src/scenes/u02-lesson.js` on the world of `src/scenes/u02-world.js` (core body room, level
+controller, ride controller, age and replay dials; art body, flow, pod, ride wall, cutaway; sim cardiac driver, LAD
+story, ride neighbours, cutaway blood; render environments per level; audio per level). Each step completes by the
+student's own input; the condition as wired (event names of the engine):
+
+| Step | Completes when (as built) | Place | Not yet as V.6 says |
+|---|---|---|---|
+| V0-01, V0-02 | S0-01's and S0-03's own scripts (fit card; calm by a thumb button, then «Үргэлжлүүлэх», «Дараах») | room, plinth empty | - |
+| V0-03 | `press(next)`, then one world fade: the body appears, the beat goes live at its heart | room -> L0 | - |
+| V1-01 | `select(Body_Artery_Exit)` (find page; the ring at hint 2) | L0 | no vein target, so V1-01.fbw.1 is never shown |
+| V1-02 | `press(next)`; V.note.11 joins the strip turns from here | L0 | - |
+| V2-01 | `select(Body_Heart)` -> one fade L0 -> L1 (a press: one level) -> `press(pv2-*)` (PV2 logged) | L0, L1 | V.cap.1 at L1 (the question layout has no BIG line; the strip shows «2,5×») |
+| V2-02 | m: `select(Model_Heart_LAD)` at L1 -> one fade -> L2, `press(next)`; s, d: `select(Body_Heart)` at L0 -> one fade L0 -> L2, `select(Model_Heart_LAD)` at L2, `press(next)` | L1/L0, L2 | the LAD territory overlay after the press (the sim shows it only when blocked) |
+| V3-01 | `press(enter-artery)` «Судсанд орох» -> one fade to ride 1's START | L2 -> L4 | the route marker (no art piece) |
+| V3-02 | `press(ride-go)` «Явах» or `press(ride-window)` «Цонхоор харах» (both one fade while RIDE_MOTION_APPROVED is false), `ride arrived`, `press(card-platelet)` (one scale: red 7.8, white 7, platelet 3.6 um; a wrong card shows V3-02.fbw.1), `press(next)` | L4 | the ride page is the full panel (two buttons) |
+| V3-03 | `press(true-blood)` «Бодит цус» (sim setTrueDensity: the still view, 1/1 on the strip), `press(next)` on V.note.9 | L4 | - |
+| V4-01 | `press(pv4-*)` (PV4 logged) | L3 (cutaway at 15) | W (20 000×) not composed: asked at the cutaway |
+| V4-02, V4-03 | `agedial` to 25 / 35 (one run of 6 s, {MO} = 20 of THIS run), run end, `press(next)` | L3 | the inside of the wall at 20 000× (W) |
+| V4-04 | `agedial` to 45, run end, `press(next)` on V4-04.fbr.1 | L3 | - |
+| V4-05 | `agedial` to 65 (m, s: 20 years, {MO} 40; d: 35 -> 65, {MO} 60) under S2-03.h1.1, run end, `press(next)` | L3 | - |
+| V4-06 | `press(stairs)` (UI_Heart_Stairs, control slot), 4 s of the climb, `press(next)` twice | L2, state today + stairs | - |
+| V5-01 | `press(s3-here)` or `press(s3-diagram)` (divert to V5-91); the "what if" frame (NOTE.note.33) from here to V7-01 | L3 | - |
+| V5-02 | m, s: ride 2 as V3-02, `press(next)`, one fade to the cutaway; all: `press(p3-*)` (P3 logged) | L4 -> L3 | the shoulder at 20 000× |
+| V5-03 | a 2 s cue, the crack and the pale clot on the cutaway, `press(next)` | L3 | at 20 000×; NOTE.note.19 |
+| V5-04 | `replaydial` mark 3 (the red stretch, 12 s, «{R}× хурдан» from the sim's REPLAY), run end, `press(next)` | L3 | - |
+| V5-05 | `select(Model_Heart_Patient)` on the in-body heart at L2 (proxy `Model_Heart_Patient_L2`; the V.9.7 sequence plays under «Загвар»; raised ST on the trace; the supply legend), `press(next)` twice | L2, blocked | V.cap.1 (V5-05.cap.1 has two lines: the BIG line would drop line 2) |
+| V5-06 | `press(next)` four times | L3 | the two-mark time dial |
+| V5-90, V5-91 | `press(next)` / `press(continue)` through the bridge or the four drawings | L3 | - |
+| V6-01 | `press(next)`, hold the balloon button 3 s (`tap=1`: one press), `press(next)` (m, s: twice) | L3, wire -> balloon | the 40× catheter tools (states only) |
+| V6-02 | hold the balloon button, the stent, 2.5 s, restored, `press(next)` | L3 | as V6-01 |
+| V6-03 | m: `press(enter-artery)`, ride 3 as V3-02, `press(next)`, one fade back; all: `press(next)` twice | L4 -> L3 | - |
+| V7-01 | `press(next)` | L2, today | V.cap.1 (the title row holds STEP.ttl.5) |
+| V7-02 | `press(case-*)`, `press(next)` | L2 | - |
+| V7-03 | three cards turned (`press(risk-1..3)`; the locked card shows .fbr.4 and completes nothing), `press(next)` | L2 | - |
+| V7-04 | m, s: `press(next)`; `press(finish)` «Дуусгах» -> one fade to L0; the end panel carries «Өсгөлт 1×» | L2 -> L0 | the log page |
+
+The pod's monitor stands from V0-01 on; its trace appears with the body (V1-01), runs on the one cardiac driver (faster
+on the stairs, the raised ST only in V5-05) and is absent at L3 and L4. Pages with their own button (V3-01, V3-03, V6-03,
+the ride page) use the explain layout (SCRIPT 18 marks them `none`).
+Presets as built: `ride=fade` (core's preset, applied at boot), the menu switch «Капсулаар аялах» (V.menu.1),
+`last=` (default 14) and `stop=` (default 16) minutes of headset time: from `last` on only V7-02 and V7-04 are offered;
+at `stop` the running step is skipped and the stop panel shows. The strip: L0 «1×», L1 / L2 the body world's built
+factor at two figures, time «Бодит хурд» at L0 and «Загвар» at L1 / L2 (the streaks are slowed, V.note.15) or while the
+LAD sequence plays; L3 «40×», «1 м=25 мм», the run's «Секундэд {MO} сар», the replay's factor; L4 «310 000×», no scale
+value, «{F}× удаан» (K 2 200, NOTE.note.23 in the turns), «1/{N}» (32 at p50; «Зогссон» and 1/1 in the true-density
+view). Notes take turns per page (UI-48).
+
+Open from the build (for the owners named):
+- bio + xr: L1's built factor is 2.5: «2,5×» on the strip and in V.cap.1 keeps bio ruling 4's two significant figures
+  but breaks SCRIPT R-5 (no decimal on screen); the whole number «3×» would be 20 % off. Either a whole L1 factor (xr's
+  solver) or a ruled decimal comma.
+- xr / UI (O-V9): in the desktop and emulated-XR frames every FULL panel at L2 (feedback rows in the explain layout,
+  V7-01, V7-02, V7-03) stands in front of the in-body heart and hides it; captions leave it in view. V5-05's state (c)
+  is seen during its caption only.
+
 ## U. Update 01: the teacher's lesson, the model room, the cutaway, the two hearts (sixth revision, 2026-12-05)
 
 SUPERSEDED BY PART V (2026-12-07, D-036) for the Update 02 lesson. Part U stays the binding plan of the Update 01 route

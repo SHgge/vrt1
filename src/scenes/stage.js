@@ -53,9 +53,16 @@ const CALM_LONG_S = 60;
 const READING = ['caption', 'full', 'figure', 'question', 'cards', 'system'];
 
 /**
- * @param {{ scene: THREE.Scene, interactions: object, cockpit: THREE.Object3D }} o
+ * @param {{ scene: THREE.Scene, interactions: object, cockpit: THREE.Object3D,
+ *   monitor?: { readout?: 'needle'|'ecg', ecgSource?: Function },
+ *   menuRows?: () => { id: string, label: string }[],
+ *   onMenuRow?: (id: string) => boolean }} o
+ *   `monitor`: route V (u02) builds the ECG-like trace instead of the
+ *   needle (src/core/monitor.js `readout: 'ecg'`). `menuRows` adds rows
+ *   to the student menu (route V: «Капсулаар аялах», SCRIPT V.menu.1);
+ *   `onMenuRow(id)` handles a press on one of them (true = handled).
  */
-export function createStage({ scene, interactions, cockpit }) {
+export function createStage({ scene, interactions, cockpit, monitor: monitorOpts = null, menuRows = null, onMenuRow = null }) {
 	let emitFn = () => false;
 	const listeners = { calm: [], press: [] };
 	const now = () => performance.now() / 1000;
@@ -103,6 +110,7 @@ export function createStage({ scene, interactions, cockpit }) {
 			playCue('SND-UI-PRESS');
 			// "Tap instead of hold" (UI-67): the one session option; the tap
 			// tab and the catheter controls follow it (UI J.12 ruling 2).
+			if (onMenuRow && onMenuRow(id)) return;
 			if (id === 'menu-tap') setTapMode(!getTapMode(), 'menu');
 			else if (id === 'menu-continue') setMode('running', 'menu-continue');
 			else if (id === 'menu-restart') {
@@ -147,7 +155,7 @@ export function createStage({ scene, interactions, cockpit }) {
 	cockpit.add(magDial.group);
 
 	// Patient monitor (src/core): read-out side, hidden until S0-04.
-	const monitor = createMonitor({ side: -1 });
+	const monitor = createMonitor({ side: -1, ...(monitorOpts || {}) });
 	monitor.group.visible = false;
 	cockpit.add(monitor.group);
 
@@ -273,6 +281,7 @@ export function createStage({ scene, interactions, cockpit }) {
 			commit(calmPanel, null);
 			const rows = [{ id: 'menu-continue', label: STRINGS['MENU.menu.1'] }];
 			if (s.mode === 'menu') rows.push({ id: 'menu-restart', label: STRINGS['MENU.menu.2'] }, { id: 'menu-tap', label: STRINGS['MENU.menu.16'] });
+			if (s.mode === 'menu' && menuRows) rows.push(...menuRows());
 			commit(menuPanel, { rows });
 			menuPanel.panel.disabled = true;
 			inertUntil = now() + INERT_BUTTONS_S;
