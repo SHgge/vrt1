@@ -7,6 +7,9 @@ Follow-up of 2026-12-03 (T-004 step 10): the UI_RULES rulings (380bd76, its J.6 
 point is closed or moved to J.2; pixel sizes use the MEASURED eye buffer (about 15.2 px per degree horizontally and
 13.3 vertically straight ahead, PB C note 1 and open point 15), not R3's 18.3; the stage of wall work is 4.2-6.1 m
 (UI-17) with the nearer forms of A.4; the M4 outcome (PB D.1, D.2) replaces "until the sweep". Marked "(T-004/10)".
+Update 02 (2026-12-07, T-008, D-036): part V adds the bright minimal room, the transparent standing body with its
+vessels and the life-size E-003 heart, the zoom levels by fades, and the red-cell ride; V.0 lists what it amends. Round 1,
+not reviewed.
 Update 01 (2026-12-05, T-007, D-018 / D-019): part K adds the model room, the cutaway LAD model, the two hearts and the
 magnifier lens, and lists in K.0 which earlier rules it supersedes or amends (D.12 Scene 0 heart, F Scene 0, G, I).
 Part K revision 2 was read by biomedical-content-expert (`docs/reviews/bio-2026-12-05-U01-round2.md`, rulings C-1..C-3,
@@ -3298,3 +3301,574 @@ is a code reference, read only. The teacher's slides are not a reference of this
    without labels); recorded in `docs/art/ASSETS.md` under the candidate's row.
 8. (physician, teacher; not blocking art) No human has read F-194, FACTS group K or the scar colour (Scar Pale rests on a
    pointer page, F-192); every look here stays "hyp." until the side-by-side sheet and a device check.
+
+## V. Update 02 (T-008, D-036): bright minimal room, transparent standing body, zoom by fades, the red-cell ride
+
+Round 1 written 2026-12-07 by cell-lookdev-artist (Wave A of T-008). Inputs read: AGENTS.md; D-019, D-020, D-022,
+D-028..D-036; T-008; part K of this document; R12; E-003; tools/blender/README.md; FACTS F-002, F-010, F-011, F-017,
+F-020, F-035, F-036, F-042, F-048, F-055, F-177, F-179; UI_RULES RC-05..RC-11, UI-03. NOT read because they were being
+written in parallel: xr-interaction-engineer's ride limits and room layout (`docs/reviews/xr-2026-12-07-V02-layout.md`,
+UI_RULES amendment), quest-render-engineer's budget plan (`docs/reviews/render-2026-12-07-V02-budget.md`), the bio
+FACTS rows for the body, and the lesson-designer's SCENES part V. LATE READ: xr's rulings table UI_RULES J.16 (rulings
+1-9) appeared while this part was being written and is applied (pod = cockpit for the whole lesson, plinth 0.13 m,
+logo and badge places, ride limits v/d); its rows UI-140..UI-156 and its review file were not yet there. Where they disagree with this part, they win on their
+own ground (xr: every distance, angle, speed and zone; render: programs, bytes, draws; bio: every size, colour that
+claims to be real, and every label; lesson: which levels and rides exist and in what order). Every size, count and hex
+value here is a design figure (hyp.) until a side-by-side sheet and a device check exist. Nothing here is built.
+
+Tags as in part K: `[F-xxx]` FACTS row; `[no row]` = a design value or anatomy fact that needs a bio row before any
+student sees it as a number; `(V1)` = round 1 of this part.
+
+### V.0 What changes in the rest of this document
+
+| Earlier rule | Status after Update 02 (V1) |
+|---|---|
+| K.1 model room (beech table, graphite stands, navy dado, tall window on the left, logo on the right wall) | REPLACED for the `u02` route by V.1 (bright minimal room). K.1 stays the look of the Update 01 route while `?u01=1` exists |
+| K.1.3 one fade colour (Glass Calm) for every non-scene change | AMENDED: fades between levels INSIDE the bright room use Room Mist (V.3.2), so the eye does not pump from bright to dark to bright; Glass Calm stays for calm states and for room <-> inside |
+| K.1.7 logo poster on the right wall | REPLACED by V.1.6 (far wall, large) and V.4.3 (badge on the cockpit frame) |
+| K.2 cutaway LAD at 40x | KEPT as zoom level L2 (V.3), on its own pale pedestal, no table |
+| K.3 hearts (E-003, upright pose) | KEPT: the same GLB and maps draw the life-size heart in the body (V.2.5), the 3x heart at L1 and, if the lesson keeps it, the two-heart comparison (V.3, L1-b) |
+| B.1 / B.2 "one lamp, no light inside the body", haze 3 -> 20 m | HOLDS for the ride (V.4): the pod carries the same declared lamp and the same haze |
+| B.2 "nothing pulses with the heartbeat in Scenes 1-3" | HOLDS for the ride (slow motion; V.4.5). At L0 and L1 the body runs in REAL time, so flow surges with the beat there (V.2.6): one clock per level, stated on the strip |
+| C "nothing blue, green or purple" on biological objects | HOLDS: veins dark red-plum, never blue `[F-010]`. The room may use soft colour (V.1.4), never cyan (UI), red or yellow (blood, fat) |
+| G "blood as a liquid: never shown" (amended in K.0 for «Бодит цус») | AMENDED once more: inside the see-through body the blood shows as coloured columns inside see-through vessels (V.2.4); nothing spills, drips or pools |
+| UI-03 "the wall does not scroll in the seat frame"; AGENTS "never a flight" | AMENDED by D-036 (3) for the rides only, under xr's numeric limits; V.4 gives the look levers that keep vection low |
+| D.14 cockpit | ZONES HOLD; LOOK REPLACED on the u02 route: the cockpit becomes the red-cell-shaped pod for the whole lesson (xr UI_RULES J.16 ruling 1, UI-149); its look is V.4.2 |
+
+New exaggeration rows (they join the register of B.5; the words belong to SCRIPT and bio, never to this page):
+
+| # | What departs from reality | Hook value | Label (English working text) | Row |
+|---|---|---|---|---|
+| X-34 | Skin, bones, organs and vessel walls made see-through; only the heart and the blood in the large vessels are shown | `see-through`, `omitted` | "The body is drawn see-through. Only the heart and the large blood vessels are shown." | bio row needed |
+| X-35 | The smallest vessels shown (forearm, lower leg, head) drawn thicker than they are, so they do not flicker; capillaries and most branches left out | `enlarged`, `omitted` | "Small vessels drawn thicker; most vessels are too small to show." Only while the clamp of V.2.4 is active | bio row needed |
+| X-36 | Moving brighter streaks make the blood's motion visible; blood has no bright parts | `diagram` | "Brighter streaks show where the blood flows." | bio row needed |
+| X-37 | The ride: the student rides as one red cell; the world is magnified about {RMAG} times, slowed about {RK} times, the blood thinned to 1/{RN}, lit by the pod's lamp | `other-magnification`, `time-scale`, `thinned`, `declared-light` | strip values computed by the build (V.4.1); the lamp sentence of B.1 | F-002, F-011, F-048; bio rows for RMAG and RK |
+| X-38 | The pod: a red cell's outline (true diameter) made much thicker so a seated student fits; a vehicle of the story, not biology (V.4.1) | `vehicle`, `stretched` | "Your pod is shaped like a red cell, but much thicker so that you fit. A real cell carries no one." (lesson-designer and bio decide whether it is said or only in the teacher guide) | F-002 (the true thickness, against which the stretch is stated) |
+
+### V.1 The room (D-036 (5); minimal, bright, soft colour, low contrast round the body)
+
+#### V.1.1 Look in one paragraph
+
+A calm, bright, almost empty studio-classroom on a soft overcast day. Warm white walls and a pale floor; daylight falls
+softly from a large ceiling skylight that the seated student never looks into. Straight ahead, about 2 m away, a
+see-through standing human body on a low round pale plinth, in front of a broad, curved, softly coloured backdrop
+(a cyclorama with no visible corner or floor line) that is darker than the walls, so the body's frosted outline and its
+red vessels stand out and nothing else does. On the far wall, off to the right of the body, the school logo hangs as a
+large matte print. Nothing else: no table, no shelves, no window frame in the forward view, no text, no props. The only
+things that move are the heart and the blood. Brightness is even: no surface in the forward 60 degrees is near white
+except the body's soft rim, and no large dark surface sits beside a bright one.
+
+#### V.1.2 What stays from Update 01, what goes
+
+| Thing | Update 02 | Why |
+|---|---|---|
+| Docked capsule (`Cockpit_Root`), dock cradle and plinth (`Room_Dock*`) | The capsule stays the rest frame but LOOKS like the red-cell pod (V.4.2, xr J.16 ruling 1); the dock cradle, if kept, in Plinth Chalk | rest frame, D-020 (1), UI-149 |
+| Two lights (one directional, one hemisphere), shared with the bio programs | KEPT, re-aimed: key from the skylight, above and slightly left | K.1.3; program keys unchanged |
+| Room on the stock std + map key, painted contact shadows, no real-time shadow, no env map | KEPT | K.1.3, K.1.6, render 3 |
+| Beech table `Room_Table`, graphite stands, back shelf | GONE | the owner: the body replaces the table of models |
+| Tall window on the left wall, Sky Pane | GONE from the forward view; a skylight replaces it (V.1.3). A window may stay BEHIND the seat for orientation if xr wants one | a bright pane at yaw -40..-75 is a glare edge for 12-15 minutes (DC-UI-28 risk); the owner asked for "not tiring" |
+| Navy-grey dado (Room Panel Navy) | GONE | dark band = high contrast round the body |
+| Cutaway LAD and ring | KEPT as level L2, on a slim pale pedestal in the studio cove (V.3) | D-036 (2) |
+| Two hearts on mounts | KEPT only as the L1-b variant (V.3), if the lesson keeps the comparison; mounts re-coloured to the backdrop (V.1.4) | D-036 (2) |
+| Magnifier lens | KEPT as K.4 wherever the lesson uses it | - |
+| Logo poster on the right wall | MOVED to the far wall (V.1.6) | D-036 (4) |
+
+#### V.1.3 Light (declared, the same two lights)
+
+- Key = soft daylight from a large ceiling skylight (a frosted diffuser panel about 2.5 x 1.5 m in the ceiling, its
+  centre above and a little in front of the body, slightly to the student's left). Directional light from that side,
+  elevation about 55 degrees, yaw about -20 (hyp.), colour Daylight `#FFF6EA`. The skylight panel is above elevation
+  +40 from the seat, so it is not in the resting view; its emissive value stays at or below 235/255 (no clipping).
+- Fill = hemisphere, sky `#F1EFEA`, ground `#CFC9BF`, about 0.75 of the key: softer and brighter than K.1.3's overcast
+  (0.6), so shadow sides stay open and contrast is low everywhere.
+- Painted contact shadows only: a soft round shadow under the plinth, a faint one where the plinth meets the body's feet,
+  soft darkening in the cove's lower curve. No shadow of the body on the backdrop (it would be a second silhouette).
+- Exposure: one constant, set under the fade; the mean value of the forward view about 70-75 % of white (L* 75-80)
+  with no area above 240/255 in the forward 60 degrees (L-12 style check from E). Brighter than Update 01's room, but
+  flat: the eye adapts once and is not pulled between bright and dark.
+- Fog: the room values of K.1.3 (near 60, far 120 m, fog amount 1) so the world fade still covers the room.
+- Foveation 0 (K.1.3).
+
+#### V.1.4 Palette (room; class MATERIAL)
+
+| Name | sRGB hex (lit target) | Used for | Note |
+|---|---|---|---|
+| Daylight | `#FFF6EA` | key light | as K.1.5 |
+| Sky Bounce / Floor Bounce (V) | `#F1EFEA` / `#CFC9BF` | hemisphere fill | brighter, flatter than K.1.5 |
+| Room Warm White | `#EEEAE4` (L* 93) | walls, ceiling a step lighter `#F3F1EC` | matte, faint seeded roller texture |
+| Floor Pale Ash | `#D3CDC4` (L* 83) | floor | fine low-contrast speckle; no grout grid |
+| Backdrop Sage (accent 1, DEFAULT) | `#A7B9B1` (L* 74) | the curved cove behind the body, about +-25 degrees of yaw, up to about +30 elevation | low-saturation grey-green; red vessels read by hue, the frosted rim by value (V.6) |
+| Backdrop Stone / Backdrop Powder (sheet variants) | `#C9C1B6` / `#AEBFCC` | the same cove | Stone: most neutral, least contrast for the rim; Powder: a soft grey-blue, far from UI Cyan, but blue beside the body may suggest "blue veins": second choice |
+| Plinth Chalk | `#E2DDD5` | the body's round plinth (about 0.8 m across, height per xr), the cutaway's pedestal, the dock cradle | matte |
+| Mount Sage (V) | `#8E9C97` | heart mounts and the cutaway pedestal stem when seen against the cove | the post nearly vanishes against the backdrop (replaces Mount Gunmetal on the u02 route) |
+| Logo Navy (accent 2) | the logo's own navy field | the far-wall logo | the only dark area in the room, off-axis (V.1.6) |
+| Skylight Diffuser | `#F7F5F0` emissive, plain std | the skylight panel | <= 235/255; out of the resting view |
+| Room Mist | `#DAD6CE` | fade colour between room levels (V.3.2) | close to the mean of the forward view |
+
+"Colourful" here means two soft accents (the cove's sage and the logo's navy) on warm white, plus the saturated
+biology (red blood, plum veins, red-brown heart), which are the only strong colours in view. No room surface uses red,
+yellow or cyan (K.1.5 rule kept). The owner chooses the cove colour on the sheet (open question V.8-1).
+
+#### V.1.5 Layout intent (xr owns every number)
+
+- Body: straight ahead, yaw 0, distance about 2.0 m from E to the body's front surface (D-036), facing the student.
+- Plinth: RULED by xr (J.16 ruling 8, UI-151): life size, D 2.0 m, plinth 0.13 m for a 1.70 m body, heart +3.9
+  degrees from E (+6.8 slouched). Art note: from E (eye 1.10-1.35 m) the feet then lie at about -26 to -31 degrees,
+  partly under the sill line (-27.8); the body still reads as standing if the shins and ankles show and the plinth's
+  top edge does. xr's optional "legs fading behind the UI bands" is supported by the shell and vessel shaders (a height
+  fade uniform: alpha and streaks fade out over 0.15 m below a set height); art prefers no fade if the ankles clear the
+  sill (a body that fades out at the shins reads as a ghost).
+- Cove: about 1.2-1.5 m behind the body, curved floor-to-wall so no corner line runs behind the legs or the head.
+- Far wall: about 4.5-5 m from E; side walls about 3 m either side; ceiling about 3.2 m. Nothing between the body
+  and the student except air.
+- The cutaway, lens and hearts appear only at their levels (V.3), never all at once.
+
+#### V.1.6 The far-wall logo (D-036 (4); D-019, D-020 (3), UI-154)
+
+- Same file (`src/assets/brand/octolearn-london-school.jpeg`, no new asset row), drawn at load into a 512 x 512 region
+  of the room atlas (K.1.7 method: 8 px navy padding, brightest channel scaled to <= 240/255).
+- Place: RULED by xr (J.16 ruling 9, UI-154): far wall, outside the body's backdrop, yaw +31..+41, elevation +10..+20
+  (about 10 degrees square: at a far wall about 4.6 m away, a print about 0.8 m square, about 150 px). Never behind the
+  body's silhouette, never in the forward 20 degrees where the body and the heart lead. The cove (V.1.5) ends before
+  yaw +31 so the logo hangs on Room Warm White, not on sage.
+- Look: a matte printed panel flush on the wall (no frame needed; the navy field ends in a clean edge with a 1 cm
+  bevel), lit like the room, fogged, takes the world fade. No glow, no glass, no motion, never a target, never labelled.
+- Wrong if: it sits behind the body, glows, is the brightest thing in view, or is drawn with an unlit unfogged material.
+
+#### V.1.7 Materials and build
+
+- One static, uv-unwrapped room mesh (walls, cove, floor, ceiling, skylight frame, plinth, dock cradle, logo panel),
+  seeded, about 4-8 k triangles (fewer than K.1.6: no table, stands, shelf or window).
+- ONE atlas 1,024 x 1,024 RGBA8 with mips (5.33 MiB) instead of Atlas A + B (8.0 MiB): plain surfaces need little
+  texel detail; it holds the painted contact shadows, the cove gradient, the floor speckle and the logo (512 x 512
+  region). Saves 2.67 MiB against Update 01 (render decides whether the u01 atlases stay resident on that route).
+- Material instances: matte only (no satin: nothing in the room is laminate or steel now), plus the plain std emissive
+  instance for the skylight. 2 draws.
+- Everything STILL (RC-02).
+
+#### V.1.8 Wrong if (room)
+
+- [ ] Anything moves except the heart, the blood and the open lens picture; a light changes in view.
+- [ ] A surface in the forward 60 degrees is above 240/255, or a dark surface (other than the logo) sits next to the body.
+- [ ] A line, corner, seam, frame or texture edge runs behind the body's silhouette.
+- [ ] Red, yellow or cyan on a room surface; the room reads as a hospital, a lab at night or a game level.
+- [ ] More than the listed objects; any text in the room.
+
+### V.2 The transparent standing body (D-036 (2))
+
+#### V.2.1 What it is
+
+A life-size, anatomically neutral adult standing in the anatomical position, facing the student: height 1.70 m (hyp.;
+bio may prefer another value), arms relaxed about 15-20 degrees out from the body, palms turned forward, so the arm
+vessels are clear of the torso; feet slightly apart. Facing the student means the body's LEFT is the student's RIGHT:
+the heart sits right of the midline as the student sees it, as a clinician sees a patient (the teacher guide says so).
+The body is a frosted-glass outline; inside it only the heart (opaque, real colours, beating) and the blood in the
+large vessels (V.2.4) are shown.
+
+#### V.2.2 The skin shell: frosted glass with a soft rim
+
+- Form: a smooth, generalised human form of average proportions, sex-neutral (no breasts, no genitals, a straight
+  torso, medium shoulders and hips), no hair, no nails, fingers together with faint separations, smooth feet.
+- Face: anatomically neutral and NOT creepy. Low-amplitude forms only (brow, nose, cheeks, lips and chin as soft
+  swellings, 2-4 mm of relief at most); NO eyes, eyelids, pupils or teeth, no open mouth, no ear detail beyond a smooth
+  ear shape; head upright, facing straight ahead, never turning or tracking the student. At 2 m the face reads through
+  the rim only (its outline), so the relief exists to stop the head reading as an egg (a blank egg-head is the uncanny
+  case), not to show features.
+- Shading (one pass, single layer): colour Body Frost `#F2EFEA`; alpha from a Fresnel term: about 0.05 where the surface
+  faces the eye, rising smoothly to about 0.50 at grazing (power about 2.5-3, hyp.), so the silhouette is a soft bright
+  line 3-5 px wide at 2 m and the inside stays clear. A soft key-light term (top surfaces about 10-15 % lighter) and one
+  broad, weak highlight (roughness about 0.35, strength about 0.15) give "glass" without plastic shine. No refraction, no
+  blur, no environment reflection, no thickness colour.
+- Milkiness: the low facing alpha lifts the vessels behind it by a few percent, which is the "frosted" read; nothing
+  else is needed. No noise texture on the shell (crawl risk in stereo; nothing to bake).
+- Drawn after every opaque object, depth test on, depth write off, back faces culled: one blended layer except where an
+  arm lies in front of the torso (two layers on a small area). No sorting problem: everything inside it is opaque.
+- Still: no breathing, no sway (V.1.8; RC-02). It is a sculpture, not a person.
+- Wrong if: it has eyes, a mouth line or hair; it reads as a ghost (glowing, blue, flickering), as a mannequin in a shop
+  (opaque, glossy), or as a corpse (grey, slack); its outline crawls or twinkles; it hides the heart.
+
+#### V.2.3 What is inside: heart and vessels only (no skeleton, no other organs)
+
+RECOMMENDED: the heart and the large blood vessels only, plus the heart's own great-vessel stubs (E-003).
+
+- No skeleton. A skull and rib cage inside a glass body read as death to a 13-year-old (the "not creepy" rule), cross in
+  front of the heart (the rib cage covers it from the front), cost 10-20 k triangles and draw the eye away from the one
+  message (heart pumps blood through vessels). Rejected; not on the sheet unless the owner asks.
+- No lungs, brain, liver, gut or kidneys: their omission is labelled (X-34). The visceral branches of the aorta (to gut
+  and kidneys) are omitted too, so the abdominal aorta runs as a clean trunk to its split (open question V.8-3: bio may
+  ask for short stubs so the trunk does not imply "no branches").
+- Pulmonary vessels: the heart's own stubs only (pulmonary trunk, pulmonary veins as on E-003), coloured by the BLOOD
+  they carry if the "vessels show their blood" rule of V.2.4 is applied to the heart's vessels too (pulmonary trunk
+  plum, pulmonary veins red). This is true and is also the one place where "arteries red, veins plum" turns round; bio
+  decides whether the stubs keep their wall colour instead (open question V.8-2).
+
+#### V.2.4 The vascular tree
+
+Rule: the vessel walls are see-through like the skin (X-34), so what the student sees is the BLOOD inside each vessel:
+oxygen-rich blood bright red, oxygen-poor blood dark red-plum, never blue `[F-010]`. This keeps F-010's note ("the outside
+of a large vessel shows its wall, not its blood") true: here the wall is declared see-through and labelled.
+
+Look of a vessel: an opaque tube of blood colour, satin, with a faint lighter Fresnel edge (about +8 % at grazing) that
+suggests the see-through wall; the flow streaks of V.2.6 move inside it. Arteries Blood Scarlet `#A8201A` (REAL,
+`[F-010]`); veins Vein Plum `#57232F` (crown) / `#63293A` (flanks) as on the hearts (hue 338-352, B/R <= 0.65, `[F-010]`).
+Veins run beside their arteries, slightly larger and offset (deep veins), plus the large superficial arm and leg veins.
+
+Vessels and design calibres (true outer diameters; aorta and pulmonary trunk `[F-179]`, every other value `[no row]`,
+bio confirms or replaces; the list is the build's centreline table, not student text):
+
+| Arteries (red) | Diameter | Veins (plum) | Diameter |
+|---|---|---|---|
+| Ascending aorta / arch (from the E-003 stub) | 33 / 28 mm `[F-179]` | Superior / inferior vena cava | 20 / 25 mm |
+| Descending thoracic / abdominal aorta | 24 / 19 mm | Brachiocephalic veins | 14 mm |
+| Brachiocephalic trunk | 12 mm | Internal jugular veins | 12 mm |
+| Common carotids, then internal / external carotid with 2-3 head branches each | 7, then 5 mm | Subclavian / axillary veins | 11 / 10 mm |
+| Subclavian -> axillary -> brachial | 9 -> 7 -> 4.5 mm | Brachial, basilic and cephalic veins | 5-7 mm |
+| Radial and ulnar, ending in the palm | 2.5 mm | Forearm veins | 3-4 mm |
+| Common iliac -> external iliac -> femoral -> popliteal | 10 -> 8 -> 7.5 -> 6 mm | Common iliac, femoral, popliteal veins | 14, 10, 8 mm |
+| Anterior and posterior tibial, ending on the foot | 3 mm | Great saphenous vein | 4-5 mm |
+| Coronary arteries | on the heart (E-003) | Cardiac veins | on the heart (E-003) |
+
+Drawing minimum: at 2.0 m one pixel is about 2.3 mm (15.2 px per degree), and a tube reads as a continuous line from
+about 3 px under 4x MSAA (A.4): about 7 mm. Below that a tube shimmers. Rule: the drawn radius is
+`max(true radius x level magnification, 3 px at the level's viewing distance)`, applied in the vertex shader from a
+per-vertex offset attribute (V.2.7), so the clamp follows the level: at L0 the brachial, radial, ulnar, tibial and head
+branches are clamped (up to about 2.8 times too thick, X-35 shown); at L1 (3x) nothing visible is clamped. Every
+vessel tapers smoothly; ends in the hands, feet and head fade into the shell over the last 5 cm (no blunt ends, no
+caps). Branch counts are kept low (about 40 arterial and 35 venous segments) so the tree reads as a clear diagram of
+real anatomy, not a tangle.
+
+Where the tree meets the heart: the E-003 upright pose ends its continued great vessels in cut caps (D-034). In the
+body those ends are hidden inside the first tube of the tree (the tree starts 3 mm inside each cap with the cap's
+radius), and `Bio_HeartModel` gets a uniform `uVesselBlood` (0 on the Update 01 route) that turns the great-vessel band
+from its pale wall colour toward the colour of its blood with the same faint see-through edge, so aorta stub and aorta
+tube are one object. The coronary arteries on the heart follow the same rule at L0 / L1 (natural pale red -> Blood
+Scarlet, X-34 covers it; bio confirms, open question V.8-2).
+
+#### V.2.5 The heart in the chest (scale, place, readability)
+
+- Scale 1x: the E-003 geometry and maps (authored at 3x) drawn at 1/3: 12 x 8 x 6 cm `[F-177]`, "the size of your fist".
+  NOT enlarged: its true size is a teaching point and an enlargement would need a label against the life-size body.
+- Place `[no row]`: in the middle of the chest behind the lower sternum, about two thirds of its mass left of the
+  midline (student's right), apex pointing forward, down and to the body's left `[F-177]`, base at about the level of
+  the third rib; for a 1.70 m body its centre about 1.25-1.30 m above the soles. Pose: the E-003 upright pose (tilt 42
+  degrees, then 22 degrees apex forward) is already the anatomical one; its front (the LAD side) faces the student.
+- Readability at 2 m: 12 cm is about 3.4 degrees, about 52 px tall (A.4 scale). The heart is a SHAPE (chambers, the
+  apex, fat-and-muscle colour, the aorta leaving it), not a detail view: the coronaries (4 mm, under 2 px) do not
+  resolve, which is honest; L1 shows them. The beat reads: base descent 10-12 % of the length `[F-194]` is 1.2-1.4 cm,
+  5-6 px, with the twist. What makes it lead: (1) it is the ONLY opaque, saturated, warm mass inside a pale, clear
+  outline against a cool mid-tone backdrop (red-brown on sage, dE 61 normal / 44-45 colour-blind, V.6); (2) all flow
+  streaks start and end at it, so motion leads the eye there; (3) with the plinth it sits a few degrees above the eye
+  line, in the central view.
+- Same program, same geometry, same maps: a third material instance of `Bio_HeartModel` (beat from the shared cycle
+  driver, K.3.5) with object scale 1/3. Its wet highlight (R12 two-lobe film) is turned down at L0 (a 52 px heart with
+  sharp highlights twinkles): uniform, no new key.
+- Wrong if: the heart is enlarged in the body, sits in the middle or on the student's left, is hidden by anything, or
+  its highlight twinkles at 2 m.
+
+#### V.2.6 The flow look: beat pulses or a continuous, surging stream (bio rules which)
+
+At L0 and L1 the body runs in REAL time: the heart at 70 per minute `[F-040]`, and real blood speeds are slow enough to
+see at life size (LAD mean 13.9 cm/s `[F-042]` = about 4 degrees per second at 2 m; large arteries tens of cm per
+second in systole `[no row]`). Both variants draw the motion as brighter streaks INSIDE the blood colour, computed in the
+vessel shader from arc length and time (no texture, no particles, no bloom, no post-process). "Glow" = the streaks are
+lifted above the lit blood colour (Flow Fleck `#E0483A` in arteries, Vein Fleck `#7E3346` in veins; each about 16 / 11
+dE above its base, V.6) and are not darkened by the key's shading; nothing emits light onto anything else.
+
+- Variant A, BEAT PULSES. At each ventricular contraction one soft bright band (about 6-10 cm long on the body) leaves
+  the aortic root and runs out along every artery, fading with distance; veins show a slow, steady drift toward the
+  heart, no pulses. Reads instantly as "the heart pushes the blood out with each beat". Science risk: what travels down
+  an artery at each beat is the pressure PULSE (several metres per second `[no row]`), much faster than the blood
+  itself; a band slow enough to follow (about 1 m/s) is a slowed diagram of the pulse, and children will read it as the
+  blood's speed. Needs X-36 and a bio ruling.
+- Variant B, CONTINUOUS SURGING STREAM (RECOMMENDED). Fine elongated streaks (about 4-8 cm long, spaced about 10-15 cm,
+  duty about 30 %, a per-branch phase so the tree never strobes) move with the blood: away from the heart in arteries,
+  toward it in veins, at design speeds proportional to the real mean speeds `[no row]`. In the arteries the speed SURGES
+  with each beat (fast in systole, slow in diastole, never backward; a smoothed version of the real waveform), in the
+  veins it is steady and slower. The surge carries the "pumping" message; the streak speed is the blood's speed, so
+  nothing on screen is false except the visible streaks themselves (X-36). Angular speeds at 2 m stay small (xr checks
+  the systolic peak against RC-05 / RC-06).
+- Both: one clock. The surge or pulse is driven by the shared cardiac phase uniform (K.3.5), so heart, flow, monitor and
+  heartbeat sound agree. At L1 (3x) the same real time is shown at 3x size: streaks move 3x faster across the view
+  (xr may ask for a slowed L1 with a time label instead).
+- Calm view: the flow streaks freeze in place and the heart eases to its resting (end-diastolic) shape over about 0.5 s,
+  then nothing moves (AGENTS calm rule). Leaving Calm view resumes both from the frozen state (no jump).
+- Wrong if: anything flashes, strobes or blooms; arteries and veins flow the same way; the veins pulse; streaks run
+  faster than the beat implies; the streaks read as particles or bubbles.
+
+#### V.2.7 Build: `tools/blender/body.py` (headless, project-made, D-028 method)
+
+- Headless Blender 5.3 (`-b --factory-startup -P tools/blender/body.py -- --out <path>`), fixed seed, deterministic, no
+  add-on, no downloaded mesh, texture, HDRI or reference trace. Proportions from published canon ratios (head heights,
+  limb ratios) typed into the script as numbers with a comment, not traced from any picture.
+- Shell: signed-distance field of smooth-unioned capsules and ellipsoids (heart.py method), surface nets, decimation to
+  about 4-6 k triangles; silhouette quality is what matters (the rim shows every facet edge, so more triangles on the
+  outline curvature, fewer on the flat front).
+- Vessels: authored centrelines (anatomical landmarks in body coordinates) with radius per point, swept as tubes of 8
+  sides (aorta, venae cavae 12; small vessels 6), about 8-12 k triangles. Per-vertex attributes: arc length from the
+  heart (for the streaks), artery / vein flag, branch phase, and the offset vector from the centreline (true radius x
+  direction) so the vertex shader can apply the V.2.4 clamp. The script imports `heart.py` as a module to read the E-003
+  upright great-vessel end positions and radii, so the joins match the shipped heart without re-baking it.
+- Output: one GLB, KHR_mesh_quantization (positions int16, attributes normalized bytes / shorts), no stored normals if
+  render prefers load-time normals, meshes `Body_Shell` and `Body_Vessels`; no texture. Estimated 120-220 kB before
+  gzip (hyp.; render writes the E.1 row). The heart is NOT in this file (it stays heart-e003.glb).
+- Planned candidate row in `docs/art/ASSETS.md`. Rule as for the heart: never edit the result by hand.
+
+#### V.2.8 Wrong if (body)
+
+- [ ] It looks like a ghost, a corpse, a shop mannequin or a person watching the student (eyes, gaze, turned head).
+- [ ] A skeleton, skull or organ appears (unless a later decision asks for one).
+- [ ] Any vessel is blue or violet; arteries and veins cannot be told apart in grey (V.6 dL 15: shape and place carry it).
+- [ ] A vessel shimmers, ends in a blunt cap, or floats outside the outline.
+- [ ] The heart is not the first thing the eye goes to.
+
+### V.3 The zoom: body -> heart -> artery -> ride, by fades only
+
+#### V.3.1 The levels (lesson-designer chooses which steps use which; xr owns distances)
+
+| Level | What the student sees | Scale (strip value) | Setting | Exhibit distance | Program cost |
+|---|---|---|---|---|---|
+| L0 Body | The whole standing body, frosted outline, beating heart, blood streaks (V.2) | life size «1×» | the bright room (V.1) | about 2.0 m | room 2 draws + shell 1 + vessels 1 + heart 1 |
+| L1-a Chest (RECOMMENDED for the zoom) | The same body drawn 3x larger round the heart: the heart (36 cm, about 182 px tall at 1.8 m, K.3.1) at the centre, the frosted rim of chest, neck and shoulders at the edges of view, the aorta arching out of the top and the large vessels running off the frame, the coronary arteries now visible on the heart | «3×» (X-27) | studio cove (V.3.3): the room falls away, the backdrop colour stays | heart about 1.8 m | the same 3 body draws + cove 1; the shell now covers about a third of the view as one blended layer (render checks) |
+| L1-b Two hearts (if the comparison stays) | Update 01 hearts (K.3) on their mounts, re-coloured mounts (Mount Sage) | «3×» | studio cove | K.1.4 | as K.3.8 |
+| L2 Coronary artery | The 40x cutaway LAD with its ring (K.2), on one slim Plinth Chalk pedestal, its cut face to the student; the lens where the lesson opens it (K.4) | «40×» | studio cove | 1.55 m (K.2.1) | as K.2.9 |
+| L3 Ride | Inside the LAD at cell scale in the red-cell pod (V.4) | «{RMAG}×», time «{RK}× slower», «1/{RN}» | the vessel interior, B.2 light and haze | neighbours from about 3 m (xr) | V.4.6 |
+
+Continuity cues (no zoom is ever shown moving): before each fade, a dashed UI Cyan locator ring (K.3.2 rules: round
+the SPOT, never round a tube, no glow, no pulse, no word) marks what the next level shows: the heart on the body at L0
+(a ring about 16 cm across floating just in front of the chest outline), the plaque's place on the LAD at L1 (K.3.2
+exactly), the spot on the cutaway's lumen surface at L2. After the fade the same spot is at the centre of the new
+view. The strip value changes in the covered frame.
+
+#### V.3.2 Fade colours
+
+- L0 <-> L1 <-> L2 (all bright): Room Mist `#DAD6CE`, about the mean of the room view, so the luminance hardly
+  changes through the fade (no bright-dark-bright pumping over 12-15 minutes). One colour per fade, a constant uniform.
+- Any level <-> L3 (bright to inside): Glass Calm `#2C2A2E` (K.1.3), so the room never "goes red" before the student is
+  inside the blood, and the drop in brightness happens behind a neutral veil.
+- Calm states: Glass Calm (UI-13, unchanged).
+
+#### V.3.3 The studio cove (L1, L2)
+
+At 3x the body is 5.1 m tall; in the room its legs would pass through the floor. So L1 and L2 drop the room and show a
+seamless cove: a large inverted dome round the seat, coloured by a vertical gradient from Backdrop Sage at and below
+eye level to Room Warm White overhead (painted in a strip of the room atlas, so the room material draws it: 0 programs,
+1 draw, about 1 k triangles). No floor line, no horizon, nothing else. The cockpit stays. Because the cove carries the
+same sage as the room's backdrop, the change of setting reads as "the room fell away", not as a new place.
+
+### V.4 The ride: one red cell among cells (D-036 (3))
+
+#### V.4.1 Scale: the pod is a red cell's size, and the neighbours are the same size
+
+xr has ruled (UI_RULES J.16 ruling 1, UI-149; written in parallel with this part): THE POD IS THE COCKPIT FOR THE WHOLE
+LESSON - one rest frame from the first frame to the end, a red-cell-shaped pod that replaces the capsule's look, keeps
+every zone, never moves (a ride slides `Ride_Root` past it, ruling 2), with a window of yaw +-44 and elevation -27.8 to
++25 and a pod frame that covers about 43 % of the default view; pod diameter about 2.4 m. This part adopts that ruling and
+gives its look (V.4.2).
+
+Honesty rule: the pod's OUTLINE is a red cell's, so its diameter equals every red neighbour's; the world is magnified by
+one constant RMAG = pod diameter / 7.8 um `[F-002]`, computed by the build and shown on the strip (two significant
+figures, like the lens, K.4.4): about 310,000 at 2.4 m. What cannot be true: a red cell is 0.81 um thick at its centre and
+2.57 um at its rim (Evans-Fung, `[F-002]`; computed) = 0.25 m and 0.79 m at this RMAG, so no pod holds a seated child
+without being made THICKER. The pod is therefore a cell-shaped vehicle stretched in thickness only (diameter true, inside
+height about 1.8-2.0 m, xr's zones decide), declared by X-38 ("your pod is shaped like a red cell, but much thicker so
+that you fit; a real cell carries no one"; bio and lesson own the words). The neighbours keep the TRUE thin shape, so the
+student can see the difference. (The art's first proposal - the capsule resting in the upper dish of a true-shaped
+4.7 m cell, its rim as a gunwale, no stretch - is withdrawn in favour of xr's single rest frame; it stays an option only
+if the adult ride test, DC-UI-30, rejects the window pod.)
+
+What RMAG about 310,000 makes of the world (all from FACTS, computed): red cell 2.4 m (0.25 m thick at the centre,
+0.79 m at the rim); platelet 3.6 x 1.0 um `[F-017]` = 1.1 x 0.3 m; white cell in flowing blood 6-8 um `[F-020]` =
+1.8-2.5 m (about a red cell's width, NOT the larger slide size); lining cell 30-50 um long and 10-30 um wide `[F-035]` =
+9-15 m x 3-9 m, its nuclear bulge (1-2 um, design value) 0.3-0.6 m high; a thin cap (55-65 um) = 17-20 m; a stent strut
+(about 90 um, OPEN-4) = 28 m; the 3 mm LAD lumen `[F-029]` = 920 m (its curvature is invisible: the wall is a plain). True
+blood is opaque within about 6 um `[F-011]` = 1.8 m; the haze (B.2, 3 -> 20 m) covers 10-65 um here, so the ride's blood
+is thinned (RN, computed by the sim like F-148).
+
+Speed (xr's limits, UI-142: v/d <= 0.25 per s, v <= 1.0 m/s, planning 0.6; forward axis; no narrowing, branch, bend or
+capillary): cells in shear flow move at shear rate x distance from the wall `[F-048]` (time-mean about 370 per second).
+Riding a few um above the wall (no cell-free gap drawn, `[F-055]`) the pod's true speed is a few mm/s; shown at 0.6 m/s at
+RMAG 310,000 the slow-motion factor RK is in the low thousands (computed; label). Consequence the look must show, because
+it is true: the wall slides backward under the pod, cells at the pod's height drift little, cells higher up overtake
+slowly, cells lower down fall behind. Nothing pulses (B.2: one beat is minutes of shown time).
+
+#### V.4.2 The pod (look of xr's lesson-wide rest frame)
+
+Seen from inside, the pod must read as a red cell WITHOUT ever being seen from outside. Three cues carry it:
+
+1. The RIM: the window (yaw +-44, elevation -27.8..+25) is framed by a thick, softly rounded torus band, the cell's rim,
+   curving round the student at the sides and below; its lip at the window edge is a rolled, rounded edge (radius about
+   4-6 cm) that catches a soft highlight, never a hard line or a bevel (xr's "rim line" is this lip).
+2. The DIMPLE: above the window the membrane sags gently toward the centre as a shallow dome (the "brow"), and the floor
+   dips the same way below the seat, so the inside height is least at the middle - the biconcave form felt from inside.
+   The brow carries the lamp (D.14's hoop moves into it) and stays above +25 (UI-43 brow).
+3. The MEMBRANE: one smooth, matte, seamless skin (OPEN-1: a red cell is smooth and matte), no panels, bolts, seams or
+   graphics; a very faint low-frequency undulation (period about 0.3-0.5 m, from the resident noise texture, amplitude
+   tiny), never a pattern that could read as text or a grid.
+
+Colour and light: the D.1 single-cell palette, so the pod is the SAME colour as every red neighbour (honesty): RBC Thin
+`#F0D8C5` where the membrane is thin (the brow's centre, the lip), shading to RBC Thick `#D4805A` where the rim is thick
+(the sides and below). Not a deep red: the pod frame fills about 43 % of the view for the whole lesson, also in the bright
+room, and a saturated red surround would tire the eyes, tint the room and fight the body for attention. "Translucent" is
+faked on an OPAQUE surface: a wrap / transmission term lightens the thin lip and the brow toward the scene's key light
+(in the room the skylight, in the ride the pod lamp seen through the membrane as a warm glow on the brow), and the thick
+rim stays a step darker. Lit values: the lip about L* 88 (RBC Thin), the thick rim about L* 62 (RBC Thick), so the
+window edge is a soft step against the room (L* 74-93, V.6), not a dark frame round a bright picture. Never blended (43 % of the view would be one more full layer; B.2: nothing
+blended in the blood), never emissive, never animated, never pulsing.
+
+Being opaque, the rim hides the wall in the near lower field during the ride, which is where vection is strongest.
+
+What stays of D.14: every zone, the sill line at -27.8, the control bar, the UI shell, the cyan instrument accents (UI
+only), the scale rod. Cockpit Graphite gives way to the membrane colours on the hull parts; the instruments keep their own
+materials.
+
+Badge (D-036 (4); xr UI-155: centre yaw +33, elevation -21.5, 3.5 degrees, on the pod frame at the bar's row on the right):
+the school logo as a small flat enamel plate set INTO the membrane (flush, with a 3 mm rounded Cockpit Graphite rim so it
+reads as a fitted badge, not a sticker), lit like the pod, matte, brightest channel <= 240/255, no glow, not a target;
+present in every scene (the pod is always there). The logo is drawn at load into a 256 x 256 region of an existing UI /
+cockpit atlas (no new file, no new asset row).
+
+Wrong if: the pod is darker or redder than its neighbours without a label, glows, pulses, or is blended; it shows seams,
+panels or graphics; the brow comes below +25; the badge moves with the head, sits in a UI zone or looks like a button.
+
+#### V.4.3 The vessel interior for the ride (realistic endothelium, low contrast)
+
+The same wall as Scenes 1-3 (D.5, `[F-035, F-036, F-037]`), magnified about 15 times further:
+
+- Lining cells as long, flow-aligned tiles 9-15 m long and 3-9 m wide, seams not gaps (OPEN-6); each with a soft
+  nuclear bulge about 3-4 m long, 1.5-2 m wide and 0.3-0.6 m high (a 1-2 um bulge, design value; `[F-035]` says only "a
+  bulge"); cell borders as faint shallow seams. Wall Milk `#EDE6DA` lit, Wall Shade in its own shading (C.1).
+- Glycocalyx `[F-036]`: thickness disputed, so NO layer with a thickness; only a faint soft sheen at grazing angles
+  (the "faint glycocalyx sheen" of the look rules), never a fuzzy layer, never labelled with a number.
+- LOW CONTRAST for vection (xr owns the limits; these are the look levers): albedo variation between cells at most
+  about 4-5 %; seams darken at most about 5 %; the bulges read by broad shading only (no sharp rim); no feature smaller
+  than about 0.5 m within 10 m of the eye (the large cell size helps: at 0.6 m/s one cell border passes every 15-25 s);
+  the wall is hazed (B.2) so its far part dissolves; nothing on the wall twinkles (no sharp specular, the wet sheen
+  broad as J.3); no motes, streaks or particles anywhere (RC-02, near optic flow); the opaque pod rim hides the wall in
+  the near lower field.
+- Where the wall is: below the pod (a stable ground plane, the head's natural reference), at the distance d that xr's
+  v/d limit sets (UI-142: at 0.6 m/s, d of 3 m or more; art proposes 3-4 m, the pod about 1-1.5 cell widths above the
+  wall), flat to the haze, constant along the ride (UI-141). UI-147's texture rules (xr) bind over these levers.
+- Build: `Bio_Wall` with its resident textures, the cell pattern scaled by a uniform (about 15x the Scene 1 scale), the
+  fine detail texture at a period of about 0.5-1 m, faded by distance; 0 new textures. Render confirms the existing
+  tiles hold at this texel density (they should: the wall is meant to be soft).
+- States the lesson may ride over (lesson-designer chooses; one look each): HEALTHY (as above); OVER THE PLAQUE: the
+  wall rises as a very gentle slope (the plaque is a hill kilometres long at this scale; even a thin cap is 17-20 m
+  thick, so no yellow shows through), the ride stops before the narrowing (UI-141), the lining disordered (rounder, unaligned cells, `[F-035, F-038]`), one or two white cells
+  attached and flattened; AFTER THE STENT: struts as broad low metal bands about 28 m wide (90 um, OPEN-4 / D.13) under
+  the flow, crossing the floor at the strut pattern's angle, matte steel, low contrast.
+
+#### V.4.4 Neighbours
+
+- Red cells: the D.1 cell (Evans-Fung, RBC Thin / Thick, wrap lighting, per-instance colour and size variance), 2.4 m
+  across and TRULY thin (0.25 m at the centre, beside the stretched pod: X-38); near LOD (about 500-800 triangles, the dimple modelled) within about 12 m, the existing low disc beyond, haze
+  from 3 m; slow tumbling (at most a few degrees per second); about 12-25 in view (density from RN; xr sets the nearest
+  distance, art proposes 3 m or more from the eye and never crossing the pod).
+- Platelets: pale lens discs 1.1 x 0.3 m, Platelet Grey, about 1 for every 15-20 red cells `[F-015]`, at every height
+  `[F-056]`.
+- One white cell at most, now and then `[F-015]`: Leuko Pearl, ruffled (D.3), 1.8-2.5 m (about a red cell's width,
+  `[F-020]`), carried by the flow like the others (in the healthy artery it does not roll on the wall; over the plaque one
+  may be attached, V.4.3). It may pass at the pod's height so the student sees it is no bigger than a red cell in the
+  blood.
+- No LDL beads, no fibrin, no plasma particles in the healthy ride (each is a separate step elsewhere).
+
+#### V.4.5 Light in the ride
+
+B.1 / B.2 exactly: the cockpit lamp (declared light, its strip note), the hemisphere fill (wall below = warm ground,
+stream above = dim red sky), haze Plasma Amber near to Blood Haze far. The darkest tone stays at or above 13/255. The
+ride is darker than the bright room by design (it is inside the body); the Glass Calm fade hides the change, and
+exposure is set under the fade.
+
+#### V.4.6 Cost notes (render rules)
+
+Pod: the hull geometry of D.14 reshaped (render counts it; it replaces the capsule, so no net draw), membrane on the
+cockpit's stock key with a baked gradient (0 new). Wall: `Bio_Wall`, as Scene 1. Neighbours: the existing
+instanced cell programs and flow keys, counts within S1 (fewer cells, larger on screen: fill rate, not vertices, is the
+cost to check). The pod frame covers about 43 % of the view, opaque (early depth: it saves wall fragments).
+
+### V.5 Program, texture and geometry sharing (for quest-render-engineer's plan; render decides)
+
+| Thing | Program (key) | New programs | Textures | Triangles (hyp.) | Draws |
+|---|---|---|---|---|---|
+| Room shell, cove, plinth, pedestal, logo | stock std + map (matte instance) | 0 | ONE room atlas 1,024^2 (5.33 MiB), replacing Atlas A + B (8.0 MiB) on this route | 4-8 k | 1 |
+| Skylight panel | plain std, emissive uniform | 0 | 0 | < 0.1 k | 1 |
+| Studio cove (L1, L2) | the room's std + map key (gradient strip in the atlas) | 0 | 0 | about 1 k | 1 |
+| Body shell | NEW `Bio_GlassShell` (transparent: three.js puts `opaque` in the program key, so it cannot share an opaque key); Fresnel alpha, key term, fog chunk | +1 | 0 | 4-6 k | 1 |
+| Vessel tree | PREFERRED: `Bio_HeartModel` with a uniform-gated "body vessel" band (no beat deformation, streak function from the shared cycle uniform, the offset clamp); FALLBACK: new `Bio_BodyVessels` (+1) | 0 (+1 fallback) | 0 | 8-12 k | 1 |
+| Heart in the body (1x) and at L1 (3x) | `Bio_HeartModel`, a third material instance, shared E-003 geometry and maps; `uVesselBlood` uniform | 0 | 0 (E-003 maps resident) | 12 k (shared) | 1 |
+| Pod (the cockpit hull reshaped, xr UI-149) | the cockpit's stock std key, membrane gradient from vertex colour or a small region of an existing atlas; transmission faked by the painted gradient and the hemisphere fill (the red-cell program over 43 % of the view is NOT proposed: fill cost) | 0 | resident noise or none | replaces the hull (render counts) | 0 net |
+| Ride wall, neighbours | `Bio_Wall`, `Bio_Cell_*` flow keys | 0 | resident | as Scene 1 | as Scene 1 |
+| Logo badge | the UI plate / cockpit key with the logo in a 256^2 atlas region | 0 | 0 new files | < 0.1 k | 1 (0 if merged with a cockpit plate) |
+| Locator ring | as K.3.2 | 0 | 0 | - | - |
+
+Totals at L0 (proposal): +1 program (`Bio_GlassShell`), textures -2.67 MiB against Update 01, about 30-38 k triangles
+per eye for room + body + heart before the cockpit and UI, 5 draws for the exhibits. Retirements render may count:
+the table, stands and shelf (geometry), Atlas B, the satin room instance. If one program must be saved, the reserve
+lever is to draw the shell through an existing transparent program generalised by a uniform (render to name one; the
+instanced, additive `Bio_LDL_Halo` is the nearest relative). Putting the pod on `Bio_GlassShell` is NOT a lever: the
+pod must stay opaque (V.4.2).
+
+### V.6 New palette rows and colour-blind check
+
+| Name | sRGB hex | Used for | Class |
+|---|---|---|---|
+| Body Frost | `#F2EFEA` | the body shell (alpha by Fresnel) | MATERIAL (declared see-through, X-34) |
+| Flow Fleck | `#E0483A` | streaks in arteries | DIAGRAM (X-36) |
+| Vein Fleck | `#7E3346` | streaks in veins (hue 345, B/R 0.56: inside F-010's plum rule) | DIAGRAM (X-36) |
+| Room Warm White, Floor Pale Ash, Backdrop Sage / Stone / Powder, Plinth Chalk, Mount Sage, Skylight Diffuser, Room Mist | V.1.4 | the room | MATERIAL |
+| (reused) Blood Scarlet, Vein Plum | C.1, K.3.3 | blood in arteries / veins | REAL `[F-010]` |
+
+Computed pairs (C.4 method: Machado 2009 at full severity in linear RGB, CIE Lab 1976; dE normal / protan / deutan; dL;
+script run 2026-12-07 by this agent, not a test with viewers):
+
+| Pair | dE; dL | Second cue that carries it |
+|---|---|---|
+| Body Frost - Backdrop Sage | 22 / 20 / 21; 21 | value alone (the rim is lighter for everyone); Stone gives 17 / 17 / 16; 16, Powder 22 / 20 / 22; 18 |
+| Blood Scarlet - Backdrop Sage | 80 / 52 / 53; 37 | none needed |
+| Vein Plum - Backdrop Sage | 62 / 56 / 50; 52 | none needed |
+| Blood Scarlet - Vein Plum | 47 / 30 / 41; 15 | veins larger, darker and paired beside arteries; flow direction opposite; the deep veins lie behind (V.2.4) |
+| Flow Fleck - Blood Scarlet | 17 / 16 / 17; 16 | motion |
+| Vein Fleck - Vein Plum | 14 / 10 / 11; 11 | motion; intentionally quieter than the arterial streaks |
+| Myocardium - Backdrop Sage | 61 / 45 / 44; 38 | none needed |
+| Myocardium - Blood Scarlet | 23 / 10 / 15; 1 | never confused in use: the tree leaves the heart as tubes; the heart is a mass with fat |
+| Room Warm White - Backdrop Sage | 21 / 19 / 20; 19 | a soft step on purpose (low contrast round the body) |
+| Pod membrane (RBC Thick) - Blood Haze | 37 / 37 / 33; 34 | the frame near, the haze far |
+| Pod membrane: RBC Thick - Room Warm White; RBC Thin (lip) - Room Warm White | 52 / 44 / 44; 31 and 11 / 10 / 11; 5 | the thick rim is a clear but soft frame; the lip that meets the room's view is close to the walls in value, so the window edge is gentle |
+| Logo navy field (about `#46536B`) - Room Warm White | 61 / 60 / 62; 58 | the one strong contrast in the room, kept off-axis (V.1.6) |
+
+### V.7 References (look only; links, licence with each; nothing copied, traced or downloaded)
+
+| Id | What | Link | Licence | For |
+|---|---|---|---|---|
+| V-R1 | OpenStax A and P 2e, 20.5 Circulatory Pathways (systemic arteries figure 20.24, aorta 20.25, veins) | https://openstax.org/books/anatomy-and-physiology-2e/pages/20-5-circulatory-pathways | CC BY 4.0 (look only; nothing copied) | V.2.4 tree layout and names |
+| V-R2 | OpenStax A and P 2e, 19.1 Heart Anatomy (position of the heart in the chest) | https://openstax.org/books/anatomy-and-physiology-2e/pages/19-1-heart-anatomy | CC BY 4.0 | V.2.5 place |
+| V-R3 | Deutsches Hygiene-Museum Dresden, "Transparent Man" (1930), the classic see-through standing body | https://dhmd.de/en/about-us/the-museum/history | museum page: look only | V.2.2 pose and the "glass body" idea (we draw only heart and vessels) |
+| V-R4 | R1 endothelium SEM rows (D.5) and F-035 sources | see R1 "Assets and licences" | as listed there | V.4.3 |
+| V-R5 | The Evans-Fung shape as in F-002 | F-002 sources | journal / arXiv: look only | V.4.1, V.4.2 |
+
+The board of high-end "glass body" medical renders that a teenager would compare this with is open (V.8-7); none is
+needed to build, only for the side-by-side sheet.
+
+### V.8 Open questions (for the coordinator to route)
+
+1. (owner, on the sheet) Cove colour: Sage (default), Stone or Powder (V.1.4).
+2. (biomedical-content-expert) "Vessels show their blood" at L0 / L1: the great-vessel stubs and the coronary arteries
+   on the heart turn to blood colour via `uVesselBlood` (pulmonary trunk plum, pulmonary veins red), or they keep their
+   wall colours (V.2.3, V.2.4). Wording of X-34 and X-35.
+3. (biomedical-content-expert) Vessel list and calibres of V.2.4 (only the aorta and pulmonary trunk have a row,
+   F-179); omit the visceral branches or show short stubs; the heart's place and level in the chest (V.2.5); body height.
+4. (biomedical-content-expert, then xr) Flow variant A (beat pulses) or B (continuous surging stream, recommended);
+   design speeds per vessel; real time at L1 or a slowed L1 with a time label (V.2.6).
+5. (biomedical-content-expert, owner) The pod: a red cell's outline stretched in thickness to hold the seat (X-38) -
+   acceptable with a label, and in which words? Its colour: D.1's pale red-orange (honest, the same as every
+   neighbour, calm over 43 % of the view) or the deeper RBC Tint fallback with label X-04 (V.4.2). The ride height
+   above the wall (no cell-free gap, F-055). RMAG about 310,000 at 2.4 m (xr says "about 300,000").
+6. (xr-interaction-engineer) Applied from J.16: plinth 0.13 m, logo, badge, pod = cockpit, v/d. Still open: whether the
+   ankles clear the sill at 0.13 m or the legs fade (art prefers no fade, V.1.5); the pod's inside height and brow shape
+   (V.4.2) inside UI-149; the wall distance d for the ride (art proposes 3-4 m, V.4.3); UI-147's wall texture rules
+   against the look levers of V.4.3.
+7. (realism-researcher, optional) A look-only reference board of medical "glass body" animation and of the vascular
+   tree as high-end renders, for the side-by-side sheet (V.7).
+8. (quest-render-engineer) `Bio_GlassShell` as the one new program; the vessel tree as a band of `Bio_HeartModel`;
+   the L1 shell covering about a third of the view as one blended layer; one room atlas instead of two; body GLB bytes.
+9. (lesson-designer) Which levels and rides exist (L1-a or L1-b, which ride states of V.4.3), and whether X-38 is said
+   on screen or only in the teacher guide.
