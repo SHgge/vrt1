@@ -553,3 +553,15 @@ no CC-BY packs, no third-party or genitalia proxies, no MPFB / MakeHuman code co
 no MakeHuman name or logo as endorsement; helper vertices >= 13380 deleted; remesh / smooth the head (no face detail);
 decimate to the Body_Shell budget. Only the derived GLB ships.
 Why: verified CC0 inputs give a realistic adult shape; committing them guards against the unstable asset hosting.
+
+## D-042 Ride root writer and streak factors (sim Wave B)
+
+Date: 2026-12-08 02:39 +0800
+By: main session under D-008 (bio reviews the values in Wave C).
+Decision: (1) xr's src/core/ride.js is the ONLY writer of Ride_Root: it calls the sim's
+`computeRideProfile(rideProfileInputs(n))` (K 2,200, M ~307,692, v 0.589 m/s, v/d 0.168 /s, 3 s smoothstep ramps,
+rides 18/16/15 s) and after moving the root each frame calls `ride.followRoot(headWorld)`; the sim never moves the
+root. (2) Flow-streak factors per level come from the sim's `streakTable()` with F-204 (10)-(11) as written (cap
+10 deg/s, surge >= 2x, means true): L0 1, L1 0.51, L2 0.28, with V.note.15 at L1 and L2; art's body-flow.js adopts
+streakTable() instead of its own factors. If bio prefers a weaker surge rule, it re-rules in Wave C.
+Why: one writer per transform avoids double motion; the factors follow the sourced rules.

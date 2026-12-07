@@ -137,3 +137,40 @@ export {
 	sectionU01,
 } from './age-u01.js';
 export { selftestU01 } from './audits-u01.js';
+// Update 02 (T-008): the cell ride, the ECG, the in-body LAD and the
+// streak speeds per level (docs/agent/tasks/T-008-api-sim.md).
+export {
+	RIDE_K,
+	RIDE_MAGNIFICATION,
+	RIDE_RED_PER_M3,
+	buildRideLanes,
+	buildTrueDensityLanes,
+	createRide,
+	createRideCellRecord,
+	createRideProfile,
+	rideCellAt,
+	rideK,
+	rideProfileInputs,
+	rideSpeedFactor,
+	rideTravelFactor,
+	rideWallFlow,
+} from './ride.js';
+export {
+	ECG_TRACE_GLSL,
+	buildEcgTrace,
+	createEcg,
+	ecgAllowed,
+	ecgComplex,
+	ecgStHeight,
+} from './ecg.js';
+export {
+	STREAK_CLASS_ORDER,
+	createLadStory,
+	ladNarrowing,
+	levelLabels,
+	streakSpeed,
+	streakTable,
+	streakUniformValues,
+	streakWave,
+} from './body-u02.js';
+export { selftestU02 } from './audits-u02.js';

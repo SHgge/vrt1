@@ -856,3 +856,216 @@ export const CARDIAC = Object.freeze({
 	gaugeMl: Object.freeze({ rest: 70, stairs: 75, blocked: 47, monthsLater: 55 }),
 	fragmentSpots: 3,
 });
+
+/* ------------------------------------------------------------------ */
+/* Update 02 (T-008 Wave B; D-036, D-037, D-040): the cell ride, the   */
+/* L2 blood column and plug of the in-body heart's LAD, the ECG trace, */
+/* the flow streak speeds per level. API: docs/agent/tasks/            */
+/* T-008-api-sim.md. Every comfort number is UI_RULES part V's.        */
+/* ------------------------------------------------------------------ */
+
+/**
+ * The cell ride (UI_RULES V.1, UI-140..UI-150; FACTS F-208 and its
+ * rulings (1)-(18); bio plan V-3..V-12; render review V-C2, V-R5..V-R7).
+ * Scene units: metres at the ride's magnification M = pod diameter /
+ * 7.8 um (F-208 (13): 2.4 m -> about 310,000x, computed in ride.js).
+ *   podDiameterM     the pod's red-cell outline, xr UI-149 / J.16, art
+ *                    V.4.1 (2.4 m); F-208 (1): exactly one neighbour's size
+ *   podHeightM       inside height of the thickness-stretched pod (art
+ *                    V.4.1: 1.8-2.0 m; X-38); used for the cells' clearance
+ *   eyeAboveFloorM   E above the pod floor (UI_RULES V.1: 1.20 m)
+ *   eyeWallM         d: E above the lining, the ride lane (art V.4.3: 3-4 m;
+ *                    bio F-208 (14): 10-13 um ACCEPTED; 3.5 m = 11 um)
+ *   vdLimit / vdPlanning, vLimit / vPlanning   UI-142 (per s; m/s)
+ *   rampSeconds      UI-143 planning (band 2-4 s), smoothstep speed ramps
+ *   accelLimit / aOverDLimit   UI-143 (m/s^2; per s^2)
+ *   rides            seconds from the first motion to the stop, rides 1-3
+ *                    (SCENES V.5: 18, 16, 15; UI-144 band 12-20)
+ *   cueSeconds       press -> first motion (UI-145: 1.0-1.5 s)
+ *   calmStopSeconds  speed 0 within 1.0 s of a calm press (UI-146, RC-12);
+ *                    calmGlassSeconds the glass opaque (xr's ramp)
+ *   keepOutM / headMoveM   UI-148 / UI-07 (1.0 m while moving), the audit's
+ *                    head shift (V.4 ride-neighbours: 0.3 m); clearanceM =
+ *                    the distance every drawn cell keeps from the eye LINE
+ *                    (keep-out + head shift + 0.3 m margin), so no cell ever
+ *                    comes within 1.0 m of a head moved 0.3 m
+ *   podClearanceM    gap between a cell and the pod's outline (ellipse in
+ *                    the cross-section; xr/art own the real shape)
+ *   trueKeepOutM     the still true-density moment (UI-148, UI-07 S1-07
+ *                    exception: still cells fade only within 0.5 m)
+ *   spinMaxDegS      UI-148
+ *   red              drawn red cells at P100; the ride draws tierCount(n,
+ *                    RIDE_TIER) of src/render/tier.js (p50 until DC-V02-R1,
+ *                    render V-R7)
+ *   plateletShare    1 per 20 red (F-015), x the near-wall excess (F-056)
+ *   box              the populated volume (lateral half-width, top above
+ *                    the lining, length along the axis); windowAheadM = the
+ *                    window's centre ahead of the pod at the start pose, so
+ *                    every wrap point stays beyond wrapClearM ahead and
+ *                    behind the pod (render V-C2: nothing ends nearer than
+ *                    20 m; the haze is complete there)
+ *   nearLodM         lanes whose centre line passes within this of the eye
+ *                    line use the near red-cell geometry (render 2.5)
+ *   gMaxCheck        largest ride travel G (wall shear x shown seconds) the
+ *                    no-overlap layout is checked for: v/d 0.25 x 20 s
+ *   dcRows           DC-UI-30 rows A-E (v/d, ramp s); F = C with the
+ *                    membrane opaque (xr)
+ */
+export const RIDE = Object.freeze({
+	podDiameterM: 2.4,
+	podHeightM: 2.0,
+	eyeAboveFloorM: 1.2,
+	eyeWallM: 3.5,
+	vdLimit: 0.25,
+	vdPlanning: 0.2,
+	vLimit: 1.0,
+	vPlanning: 0.6,
+	rampSeconds: 3,
+	rampBand: Object.freeze([2, 4]),
+	accelLimit: 0.5,
+	aOverDLimit: 0.15,
+	rides: Object.freeze([18, 16, 15]),
+	lengthBand: Object.freeze([12, 20]),
+	cruiseShareMin: 0.5,
+	maxRides: 3,
+	maxMotionSeconds: 60,
+	cueSeconds: 1.2,
+	cueBand: Object.freeze([1.0, 1.5]),
+	stillBeforeSeconds: 1.0,
+	stillAfterSeconds: 1.0,
+	calmStopSeconds: 1.0,
+	calmGlassSeconds: 0.3,
+	keepOutM: 1.0,
+	headMoveM: 0.3,
+	clearanceM: 1.6,
+	podClearanceM: 0.3,
+	trueKeepOutM: 0.5,
+	spinMaxDegS: 10,
+	red: 160,
+	plateletShare: 1 / 20,
+	box: Object.freeze({ halfWidthM: 16, topM: 13, lengthM: 48, windowAheadM: 14, wrapClearM: 22 }),
+	nearLodM: 9,
+	gMaxCheck: 5,
+	dcRows: Object.freeze([
+		Object.freeze({ id: 'A', vd: 0.1, ramp: 3 }),
+		Object.freeze({ id: 'B', vd: 0.15, ramp: 3 }),
+		Object.freeze({ id: 'C', vd: 0.2, ramp: 3 }),
+		Object.freeze({ id: 'D', vd: 0.2, ramp: 2 }),
+		Object.freeze({ id: 'E', vd: 0.25, ramp: 3 }),
+	]),
+	/** The still true-density moment (F-208 (5)/(15), V-8, SCENES V3-03):
+	 *  still cells packed round the pod at true density (F-014) in the box
+	 *  below, laid by random sequential placement without overlap; what
+	 *  random placement cannot reach (it jams below the true 45 % volume
+	 *  share) is the art's packed-cell backdrop (as S1-07, F-148 cond. 2). */
+	trueBox: Object.freeze({ halfWidthM: 7, topM: 9, behindM: 3, aheadM: 8, attempts: 40000 }),
+	trueMax: 260,
+});
+
+/**
+ * The ECG trace on the monitor (F-210 rulings 1-10; ART_BIBLE V.9.6):
+ * ONE generic lead drawn on the lesson's one cycle driver (F-164), at a
+ * CONSTANT sweep in seconds (F-210 (10): complexes stand closer at 100 per
+ * minute, the QRS keeps its width). Times in seconds from the first heart
+ * sound S1 of the beat (cardiac.js sinceBeat 0); design values inside the
+ * sourced order (F-210 (10): P starts about 160 ms and R peaks about 40 ms
+ * before S1, T peaks about 250 ms after it and ends near S2). Amplitudes
+ * as shares of R. The T wave scales with the beat's S1 -> S2 gap (dub):
+ * it ends at S2, peaks 70 ms before it, starts 180 ms before it.
+ *   sweepSeconds   3 beats at 70 per minute (art V.9.6), constant
+ *   gapShare       the erase gap ahead of the head (0.4 of 8 degrees)
+ *   stRaised       F-210 (4): 10-25 % of the QRS height, design 18 %; only
+ *                  in the blocked state (c), never on the stairs (F-210 (3))
+ *   fastTraceRate  the static-trace fallback switches to the 100 trace at a
+ *                  sweep wrap once the rate passes this (F-210 (10))
+ */
+export const ECG = Object.freeze({
+	sweepSeconds: (3 * 60) / 70,
+	gapShare: 0.05,
+	p: Object.freeze({ start: -0.16, end: -0.07, amp: 0.12 }),
+	q: Object.freeze({ at: -0.052, half: 0.01, amp: -0.08 }),
+	r: Object.freeze({ at: -0.04, half: 0.014, amp: 1 }),
+	s: Object.freeze({ at: -0.024, half: 0.011, amp: -0.2 }),
+	j: -0.012,
+	t: Object.freeze({ startBeforeS2: 0.18, peakBeforeS2: 0.07, amp: 0.28 }),
+	stRaised: 0.18,
+	stBand: Object.freeze([0.1, 0.25]),
+	stRiseSeconds: 0.02,
+	fastTraceRate: 85,
+	ringBeats: 8,
+	resyncPerBeat: 0.02,
+});
+
+/**
+ * The LAD of the in-body heart at L2 (ART_BIBLE V.9.7; FACTS F-189
+ * D-040 clauses (i)-(vi), F-204 (12)-(13), F-195; D-040): the red blood
+ * column narrowed by the story's value (the cutaway's: sectionU01 of the
+ * U01 age schedule), the plug, the streaks beyond and upstream, and the
+ * supply overlay of the territory, as ramps in seconds (never an instant
+ * change). Sequence of the "what if" (V.9.7 order): plug closes, streaks
+ * beyond ease out, outline draws in, single hatch and the contraction
+ * ramp together; the ECG's raised ST comes in over the whole sequence
+ * (F-189 (iv)). Design values (hyp.) unless cited.
+ *   plugSeconds      the plug closing at the throat (design)
+ *   beyondSeconds    streaks beyond ease to a stop (V.9.7: about 1 s)
+ *   outlineSeconds   dashed outline draws in (V.9.7: 0.5 s)
+ *   hatchSeconds     single hatch and contraction (V.9.7: about 2 s)
+ *   upstreamBlocked  upstream streak factor while blocked (F-204 (13): they
+ *                    slow, never stop, speed up or reverse; design 0.5)
+ *   reopenSeconds    streaks resume beyond the spot (F-189 (v): about 1 s)
+ *   ladWeight        territory contraction while short of blood (F-189:
+ *                    0-0.2; CARDIAC.ladBlocked)
+ */
+export const LAD_STORY = Object.freeze({
+	plugSeconds: 1.5,
+	beyondSeconds: 1.0,
+	outlineSeconds: 0.5,
+	hatchSeconds: 2.0,
+	upstreamBlocked: 0.5,
+	reopenSeconds: 1.0,
+	ladWeight: CARDIAC.ladBlocked,
+});
+
+/**
+ * Flow streak speeds per level (FACTS F-204 (10)-(13), F-205, F-042;
+ * ART_BIBLE V.9.5; UI_RULES UI-152 cap). One rule for every level: the
+ * streaks move at the TRUE mean x M on the real-time clock; where the peaks
+ * exceed the cap they are capped and the means stay true; the surge stays
+ * visible (peak >= 2 x the between-beat speed, never backward) and keeps
+ * moving between beats; where a class's mean cannot meet that under the
+ * cap, the WHOLE level gets one reduced factor (computed) with SCRIPT
+ * V.note.15 on the strip. Level factors M and distances are design values
+ * of ART_BIBLE V.9.4.1 (xr rules them; the build computes the strip).
+ *   capDegS       UI-152 pattern speed limit at life size (10 deg/s)
+ *   minSurge      F-204 (10): peak at least about twice the between-beat
+ *   minBetween    blood keeps moving between beats (F-204 (4)): the
+ *                 between-beat speed is at least this share of the mean
+ *                 (design)
+ *   classes       true mean (m/s) and the true peak / mean ratio:
+ *     aorta       ascending, 10 cm/s mean, peak 1.37-1.61 m/s (F-204)
+ *     aortaDesc   descending, at most about 17 cm/s, peak 0.91-1.49 (F-204)
+ *     coronary    LAD 13.9 cm/s (F-042); centre peak 680 / mean 278 mm/s
+ *                 (F-208), surge while the heart RELAXES (F-204 (12), F-045)
+ *     artery      other large arteries and the pulmonary trunk: "10-20 cm/s
+ *                 in the large vessels" (F-204 (4)), 15 cm/s, ratio design
+ *     vein        slower and steady (F-205; design 0.6 x artery), no surge
+ *   levels        M and the nearest viewing distance of each class in view
+ *                 (classes absent from a level's view are not listed)
+ */
+export const STREAKS = Object.freeze({
+	capDegS: 10,
+	minSurge: 2,
+	minBetween: 0.2,
+	classes: Object.freeze({
+		aorta: Object.freeze({ mean: 0.1, peakRatio: 14, wave: 'systole' }),
+		aortaDesc: Object.freeze({ mean: 0.17, peakRatio: 7, wave: 'systole' }),
+		coronary: Object.freeze({ mean: 0.139, peakRatio: 2.45, wave: 'diastole' }),
+		artery: Object.freeze({ mean: 0.15, peakRatio: 5, wave: 'systole' }),
+		vein: Object.freeze({ mean: 0.09, peakRatio: 1, wave: 'steady' }),
+	}),
+	levels: Object.freeze({
+		L0: Object.freeze({ M: 1, dist: Object.freeze({ aorta: 2.0, aortaDesc: 2.05, coronary: 2.0, artery: 2.0, vein: 2.0 }) }),
+		L1: Object.freeze({ M: 2.5, dist: Object.freeze({ aorta: 2.0, aortaDesc: 2.1, coronary: 1.91, artery: 2.0, vein: 2.0 }) }),
+		L2: Object.freeze({ M: 5, dist: Object.freeze({ aorta: 2.1, coronary: 1.95, artery: 2.1, vein: 1.95 }) }),
+	}),
+});
