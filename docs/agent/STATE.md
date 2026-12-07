@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-08 02:39 +0800 | HEAD at update: 244e65e (+ this commit) | Branch: dev
+Updated: 2026-12-08 02:45 +0800 | HEAD at update: 1957b97 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -17,7 +17,8 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   WAVE B RUNNING (started 2026-12-08, six owners, files in T-008 step 5): lesson (route string filter first, SCENES
   fixes, u02 skeleton), art (body / vessel tree / pod), sim (ride, blood column, ECG), xr (layout, levels, ride
   controller, ECG panel), sound (part V cues). DONE: render ea1d9bc, lesson 7ba8bd6
-  (string packs, u02 skeleton), sim 244e65e (ride K 2,200, ECG, LAD column; D-042). caffeinate keeps the Mac awake 6 h.
+  (string packs, u02 skeleton), sim 244e65e (ride K 2,200, ECG, LAD column; D-042), audio 1d83c32,
+  SCRIPT V marks 1957b97. Still running: art, xr; sound fixing the U01 stand-beat compensation. caffeinate keeps the Mac awake 6 h.
   If a session ends: snapshot, re-launch missing owners with T-008 step 5 lines as the brief.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
@@ -38,7 +39,7 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 
 ## Uncommitted work expected
 
-- Why uncommitted (02:39): art, xr, sound Wave B + bio SCRIPT marks mid-edit; snapshot refs/wip/20261208-023957.
+- Why uncommitted (02:45): art and xr Wave B + sound U01 fix mid-edit; snapshot refs/wip/20261208-024512.
 
 ## Waiting on user
 
