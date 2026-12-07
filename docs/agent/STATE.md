@@ -11,9 +11,8 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   12-15 min, transparent standing body with vessels + beating heart, safe red-cell ride, minimal bright room, logo.
   Wave A round 1 DONE (sound 27f6200, art 666635d, bio 5a152f6, render 3b56590 D-037, xr a2b831b, lesson c028f23):
   main 12:16, short 9:36, demo 5:40; 3 rides (49 s motion) shipped as fades until the adult ride test DC-UI-30.
-  RUNNING: bio round 2 (lines into SCRIPT; docs/content/*, docs/reviews/bio-2026-12-07-V02-round2.md).
-  GATE V1 given. Owner: backdrop Powder #AEBFCC (D-038); body shape from MakeHuman CC0 first (D-039, E-004), then
-  Wave B. D-040: heart stays IN the body (SciePro-like in-situ look, look-only). Bio round 2 done 53e04e4.
+  GATE V1 given. Owner: Powder backdrop (D-038); MakeHuman body first (D-039); heart stays IN the body (D-040).
+  Bio round 2 53e04e4.
   R13 62fd9b0 (D-041), art V.9 f4f0574, bio D-040 re-rule 5943d39, E-004 body ca81826 (MakeHuman CC0, 5.2 k tris).
   WAVE B RUNNING (started 2026-12-08, six owners, files in T-008 step 5): lesson (route string filter first, SCENES
   fixes, u02 skeleton), art (body / vessel tree / pod), sim (ride, blood column, ECG), xr (layout, levels, ride
@@ -21,9 +20,6 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   If a session ends: snapshot, re-launch missing owners with T-008 step 5 lines as the brief.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
-- Content: Bat + grandfather story, the teacher's five steps, model room with school logo, 40x lengthwise cutaway with
-  lens (cap in section), two Blender-baked upright hearts (E-003, D-034) with rest / stairs / blocked / reopened /
-  scar states, build-the-model game, S3-12 fragment + healed crack, Scene 4 on the cutaway. Decisions D-018..D-035.
 - QA recheck df308cc: preview PASS-WITH-DEVICE-CHECK; MJ-1 closed 6f6a5de; r-1/r-3/r-4/r-6 fixed; r-2 accepted (D-035).
 - Numbers: audits 17/17, 23/23, 35/35 on every u01 route; 39 of 40 programs; R-lens 100 draws; release projection
   student JS 1,594,292 / gzip 502,679 (rows 1.6 MB / 505 kB), headset path 2,356,725 of 2,400,000 B.
