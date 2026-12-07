@@ -721,6 +721,20 @@ state M-clot-lens triangles_p50 305000 triangles_p100 334000 draws 106 programs 
 state M-stent triangles_p50 291000 triangles_p100 302000 draws 96 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
 state R5-build triangles_p50 289000 triangles_p100 300000 draws 102 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
 state R-calm triangles_p50 262000 triangles_p100 262000 draws 90 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 0
+state V-body triangles_p50 230000 triangles_p100 230000 draws 82 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 0
+state V-body-calm triangles_p50 230000 triangles_p100 230000 draws 82 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 0
+state V-chest triangles_p50 210000 triangles_p100 210000 draws 80 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 0
+state V-lad triangles_p50 200000 triangles_p100 200000 draws 82 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 0
+state V-artery triangles_p50 165000 triangles_p100 175000 draws 80 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
+state V-artery-stent triangles_p50 185000 triangles_p100 195000 draws 86 programs 22 texture_mib 32 geometry_mib 6 cpu_instances 300
+state V-ride triangles_p50 410000 triangles_p100 600000 draws 96 programs 22 texture_mib 24 geometry_mib 6 cpu_instances 0
+state V-ride-calm triangles_p50 190000 triangles_p100 190000 draws 72 programs 22 texture_mib 24 geometry_mib 6 cpu_instances 0
+glass_share_v_body 0.1
+glass_share_v_chest 0.45
+glass_share_v_lad 0.2
+ride_missed_ratio_max 0.005
+ride_interval_periods_max 2.5
+ride_p95_periods_max 1.1
 programs_total 40
 texture_mib_resident 96
 geometry_mib_resident 16
@@ -802,7 +816,53 @@ never offered in M-stent or R5-build: it would take P25 over 150. Resident after
 
 The S0 row is replaced by R-room when the room replaces Scene 0.
 
-### D.7 Update 02 states (T-008, D-036): PLANNED rows, NOT in the machine block
+### D.7 Update 02 states (T-008, D-036, D-040): rows in the machine block since Wave B (2026-12-08)
+
+Wave B (2026-12-08, quest-render-engineer; render review V02 addendum B): the levels of ART_BIBLE V.9.4.1 are defined
+well enough to be checked, so their rows are in the D.5 block with their `src/render/budget.js` mirror:
+
+| State id (D.5) | Level | Triangles P50 / P100, per frame | Draws | Programs in use | Textures in use, MiB | Geometry in use, MiB | CPU-moved |
+|---|---|---|---|---|---|---|---|
+| `V-body` | L0: room, glass body (skin + lungs + kidneys + ribs), tree, in-body heart, ECG | 230,000 / 230,000 | 82 | 22 | 32 | 6 | 0 |
+| `V-body-calm` | L0, beat and flow frozen | 230,000 / 230,000 | 82 | 22 | 32 | 6 | 0 |
+| `V-chest` | L1: the body at 2.5x round the heart, studio cove, room hidden | 210,000 / 210,000 | 80 | 22 | 32 | 6 | 0 |
+| `V-lad` | L2: the LAD on the in-body heart at 5x; skin and ribs off by draw range, lungs on; column and plug | 200,000 / 200,000 | 82 | 22 | 32 | 6 | 0 |
+| `V-artery` | L3: the cutaway at 40x (Update 01's, as built) | 165,000 / 175,000 | 80 | 22 | 32 | 6 | 300 |
+| `V-artery-stent` | L3 with balloon and stent (V6-01, V6-02) | 185,000 / 195,000 | 86 | 22 | 32 | 6 | 300 |
+| `V-ride` | L4: any of rides 1-3 (SCENES V.5: the same healthy lane, no deposit, stent or clot in view) | 410,000 / 600,000 | 96 | 22 | 24 | 6 | 0 |
+| `V-ride-calm` | L4, travel and flow stopped, cells hidden | 190,000 / 190,000 | 72 | 22 | 24 | 6 | 0 |
+
+Working (k triangles per eye; draws per eye + 2 per D.4's rule):
+- `V-body`: common 40 + room 15 + `Body_Skin` 10 + tree 25 + heart 20 + labels 1 + ECG 0.5 = 111.5 (223 k per frame;
+  row 230 k). Draws: common 30 + room 2 + skin 1 + tree 1 + heart 1 + label 1 + badge 1 + ECG 2 = 39, + 2 = 41 per eye.
+- `V-chest`: the room is hidden by visibility (covered frame) and the cove draws (1 k, 1 draw): 97.5 (195 k; row 210 k);
+  38 + 2 per eye.
+- `V-lad`: as `V-chest` with the skin's draw range cut to the lungs (about 2 k) and the plug / column (0.2 k, 1 draw):
+  about 90 (180 k; row 200 k); 39 + 2 per eye. The tree is one mesh whose bounding sphere holds the whole body, so all
+  of it is submitted at 5x: it is counted whole.
+- `V-artery`, `V-artery-stent`: D.7's planned values. `cpu_instances` 300 as the Update 01 cutaway rows (`M-*`): the
+  zero of rule V-R5 binds the RIDES only.
+- `V-ride`: D.7's `V-ride-1` (the healthy lane), now one row for every ride. P100 equals the tier ceiling: a ceiling,
+  not a target; rides are built at P50 (`RIDE_TIER`, V-R7).
+
+Superseded or still planned (NOT in the machine block):
+- `V-hearts` (two hearts): superseded by D-040 (one heart, in the body).
+- `V-ride-2` (deposit shoulder in view) and `V-ride-3` (struts in view): only if a ride ever shows the deposit's slope or
+  the struts (ART V.4.3 options); SCENES V.5 shows neither. Values stay below as planned.
+
+New D.5 keys (mirrored), read by the Wave C checks:
+- `glass_share_v_body` 0.10, `glass_share_v_chest` 0.45, `glass_share_v_lad` 0.20: `Body_Skin`'s BLENDED FRAGMENTS per
+  eye-buffer pixel in an `xr=1` capture, every layer of the one draw added (lungs, kidneys, ribs and skin; the lungs
+  under the skin count twice). This replaces V-R3's skin-only 10 % / 40 % (addendum B ruling 2).
+- `ride_missed_ratio_max` 0.005, `ride_interval_periods_max` 2.5, `ride_p95_periods_max` 1.10: V-R6 as revised in
+  addendum B ruling 5 (the planned "p99 <= period" would fail the idle shell, whose p95 is 1.04-1.05 P after the M2
+  calibration; "no frame above two periods" is written as "no interval of 2.5 periods or more" = never two vsyncs missed
+  in a row, because one miss reads 2 P plus timestamp jitter). Judged on HEADSET reports only, per ride window
+  (`src/render/motion-window.js`); a desktop run reports them as INFO.
+
+The text below is the Wave A plan as written (2026-12-07); where it differs from the above, the above wins.
+
+#### D.7 (Wave A) planned rows
 
 Added 2026-12-07 19:20 +0800 by quest-render-engineer (T-008 Wave A). No ceiling changed: `programs_total` stays 40 and
 `headset_path_bytes` stays 2,400,000. Working, forms compared, conditions and the byte plan:
@@ -894,7 +954,7 @@ a boot chunk and a dev chunk must not become an unnamed third chunk on the stude
 | Lazy chunks on the student path (not `boot-*`) | 0 | 0 | rule above; webpack's chunk graph (`tools/perf.sh --prod`) |
 | Preview chunk `boot-preview` (T-006: Scenes 2-3 behind `?preview=1`; awaited before the warm-up when the link asks for it) | 206,385 B (71,530 gzip) after T-007 Wave B1: its modules shared with boot-scene1 now live in `boot-shared` (298,846 B at 91565aa: -92,461 B). A `?preview=1` visit: 1,295,440 B of JavaScript (1,441,946 B at 91565aa). Before: 211,476 B (production build of 2026-12-04, working tree) | OFF the student path: not in the student-JS sums; `tools/perf.sh --prod` FAILs `preview_chunk_off_student_path` if it is initial, reachable as a student chunk, or if its entry modules (world2, world3, scene2, scene3: read from the chunk's import origins) are in any student chunk; every state run FAILs it if a page without `preview=1` fetched it (Resource Timing) | it duplicates the bio and sim modules it shares with `boot-scene1` (no shared chunk: `splitChunks: false`). When Scenes 2-3 move to the student path as `boot-scene2` / `boot-scene3`, the shared modules must live in ONE place (the main chunk or a `boot-shared` chunk), or the student-JS rows will bind early |
 | `emulator.chunk.js`, `dev.chunk.js` | 86,668 B (with `OrbitControls`); 97,326 B | not on the headset path; never precached (R7 Q6) | - |
-| Controller models, Quest 3S profile (`meta-quest-touch-plus`: profile + two GLB) | PACKED at copy time since 2026-12-05 (D-033 item 5; `quantizeGlb` in webpack.config.cjs, dev and production builds alike): `left.glb` 165,184 B, `right.glb` 161,104 B, `profile.json` 11,430 B = 337,718 B (-105,564 B). The published files store position, normal and UV as 32-bit floats (32 B per vertex, about 133 kB of each 216 kB file); the copy writes them with KHR_mesh_quantization, which three's GLTFLoader reads natively (no decoder, no JS; the E-002 heart uses the same path): positions int16 (one centre and one uniform scale per mesh, folded into the mesh's own node), normals int8, UVs uint16, all normalized. MEASURED against the published files: largest error 1.42 micrometres in position, 0.38 degree in normal direction, 7.6e-6 in UV; indices, base-colour PNG, material, node names and every animated node (`*_value`, `*_min`, `*_max`: none carries a mesh) byte-identical; a pixel diff of both pairs rendered by three r165 (1200 x 800, no AA) differs in 31 of 195,132 controller pixels (silhouette edge pixels), mean difference 0.02 of 255. The program key does not change (attribute types are not in it); GPU geometry of the pair halves. Before: published files 217,984 + 213,868 + 11,430 = 443,282 B (MEASURED, M1 `boot.resources`: 353 kB transferred); `profilesList.json` twice, 148 B | 450,000 B: met with 112,282 B to spare. Loaded BEFORE the session by the warm-up (E.3 point 5, pinning) | R7 CL-52. A device check (look of the controllers in hand, DC-R-01's sheet) is owed; the numbers above say no visible change |
+| Controller models, Quest 3S profile (`meta-quest-touch-plus`: profile + two GLB) | 2026-12-08 (T-008, D-037 item 3, lever L-10): the base-colour PNG of each GLB is written at 512 x 512 in the same copy pass (`shrinkPng` in webpack.config.cjs: 4 x 4 box average of the stored sRGB values, alpha-weighted, RGB PNG, `sRGB` chunk, adaptive filter, zlib 9): PNGs 74,379 -> 10,966 B and 70,314 -> 10,413 B; `left.glb` 101,756 B, `right.glb` 101,192 B, `profile.json` 11,430 B = 214,378 B (-123,340 B). The GPU texture is the same 512^2 the load-time shrink made (1.33 MiB with mips each; `CONTROLLER_TEXTURE_MAX` stays as a guard, now a no-op); two 2048^2 decodes fewer at boot. Look check: both pairs rendered by three r165 from 4 sides (published-at-2048 shrunk by the canvas as on the headset, against the new 512 files): largest difference 1 of 255 in every controller pixel, mean 0.12-0.94 of 255 (render review V02 addendum B). Before: PACKED at copy time since 2026-12-05 (D-033 item 5; `quantizeGlb` in webpack.config.cjs, dev and production builds alike): `left.glb` 165,184 B, `right.glb` 161,104 B, `profile.json` 11,430 B = 337,718 B (-105,564 B). The published files store position, normal and UV as 32-bit floats (32 B per vertex, about 133 kB of each 216 kB file); the copy writes them with KHR_mesh_quantization, which three's GLTFLoader reads natively (no decoder, no JS; the E-002 heart uses the same path): positions int16 (one centre and one uniform scale per mesh, folded into the mesh's own node), normals int8, UVs uint16, all normalized. MEASURED against the published files: largest error 1.42 micrometres in position, 0.38 degree in normal direction, 7.6e-6 in UV; indices, base-colour PNG, material, node names and every animated node (`*_value`, `*_min`, `*_max`: none carries a mesh) byte-identical; a pixel diff of both pairs rendered by three r165 (1200 x 800, no AA) differs in 31 of 195,132 controller pixels (silhouette edge pixels), mean difference 0.02 of 255. The program key does not change (attribute types are not in it); GPU geometry of the pair halves. Before: published files 217,984 + 213,868 + 11,430 = 443,282 B (MEASURED, M1 `boot.resources`: 353 kB transferred); `profilesList.json` twice, 148 B | 450,000 B: met with 112,282 B to spare. Loaded BEFORE the session by the warm-up (E.3 point 5, pinning) | R7 CL-52. A device check (look of the controllers in hand, DC-R-01's sheet) is owed; the numbers above say no visible change |
 | Controller models, `generic-trigger` fallback | 3.86 MiB (three files, about 1.29 MiB each) | stays in `dist/` for other devices; never in the headset precache (Q-41). Dropped only if DC-003 shows the 3S never asks for it (H-06). DC-020 (G.0b, E.3) shows the 3S DID load `generic-trigger/right.glb` mid-session: unless the factory is pinned (E.3 point 5), these files are on the headset path, must be warmed and Q-41's precache exclusion must be revisited (they are 3.86 MiB against the 2,000,000 B headset-path limit: pinning is the cheaper answer). M1 is one piece of that evidence: `boot.resources` lists no `generic-trigger` file; the input profiles start with `meta-quest-touch-plus` | R7 Q6 |
 | Fonts (one open-licence Cyrillic family, Q-06 / H-02) | MEASURED 2026-12-04 (production build): two woff2 faces, 114,840 B + 114,348 B = 229,188 B: OVER this row by 29,188 B (open point 19 b). T-007 Wave B1: subsets of both faces MEASURED at 18,804 + 18,912 = 37,716 B (264 code points: Basic Latin, Latin-1 punctuation, x, basic Cyrillic with Ө Ү, dashes and quotes; advance widths unchanged), handed to the lesson-designer (`docs/agent/tasks/T-007-api-render.md` 4.2 item 6). IN THE BUILD since Wave B2 (`src/ui/font.js` names only the `.subset.woff2` faces; webpack emits only what is named, so the full faces in `src/ui/fonts/` never reach `dist/`; MEASURED 2026-12-05: 18,804 + 18,912 B plus the OFL text 4,380 B). Deleting the full faces from the repository is the owner's call (it changes no byte of the build) | 200,000 B, subset to Mongolian Cyrillic, digits and punctuation | HYPOTHESIS |
 | Textures, models, sounds downloaded | 0 | 0 (all procedural or synthesised: Q-21, SOUND_LIST). Recorded narration, if ever added, gets its own row | - |
@@ -915,9 +975,8 @@ a boot chunk and a dev chunk must not become an unnamed third chunk on the stude
 - Measured by: `npm run build:prod` sizes, printed by `tools/perf.sh --prod` (backlog H-04); on the headset by nothing
   (sizes are not device-dependent).
 - Levers left for the release (2026-12-05, largest first; none needed while the projection stays under the limit):
-  (1) the controllers' base-colour PNGs are 2048 x 2048 (74,379 + 70,314 B) and are shrunk to 512 x 512 on load anyway
-  (E.4, `CONTROLLER_TEXTURE_MAX`): writing 512 x 512 PNGs at copy time would save about 100 kB and the decode of two
-  2048 maps at boot, but resamples once in Node instead of the canvas (render, a device look check); (2) dev-only code on
+  (1) DONE 2026-12-08 (T-008, D-037 item 3): the controllers' base-colour PNGs are written at 512 x 512 at copy time,
+  -123,340 B (controller row above; the device look check DC-050 still covers them); (2) dev-only code on
   the student path: `src/sim/audits.js` (26.8 kB source) and `src/sim/audits-lesion.js` (14.5 kB) ship in `boot-room`
   (hemodynamics-sim-engineer: behind `__DEV__` or into `src/dev/`; ESTIMATE 15-20 kB minified); (3) the school logo
   JPEG 39,441 B (lesson / art: a smaller encode at the size the plaque shows); (4) the main chunk has 25,818 B left of

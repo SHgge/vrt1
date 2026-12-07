@@ -75,7 +75,28 @@ export const BUDGET = Object.freeze({
 		'M-stent': state(291000, 302000, 96, 22, 32, 6, 300),
 		'R5-build': state(289000, 300000, 102, 22, 32, 6, 300),
 		'R-calm': state(262000, 262000, 90, 22, 32, 6, 0),
+		// Update 02 (T-008, D-036, D-040): PERF_BUDGET D.7, in the machine
+		// block since Wave B (render review V02 addendum B). L0 body, L1
+		// chest, L2 LAD on the in-body heart, L3 cutaway, L4 the ride (one
+		// row for rides 1-3: SCENES V.5 shows the same healthy lane in each).
+		'V-body': state(230000, 230000, 82, 22, 32, 6, 0),
+		'V-body-calm': state(230000, 230000, 82, 22, 32, 6, 0),
+		'V-chest': state(210000, 210000, 80, 22, 32, 6, 0),
+		'V-lad': state(200000, 200000, 82, 22, 32, 6, 0),
+		'V-artery': state(165000, 175000, 80, 22, 32, 6, 300),
+		'V-artery-stent': state(185000, 195000, 86, 22, 32, 6, 300),
+		'V-ride': state(410000, 600000, 96, 22, 24, 6, 0),
+		'V-ride-calm': state(190000, 190000, 72, 22, 24, 6, 0),
 	}),
+	/** `Body_Skin`'s blended fragments per eye-buffer pixel, layers added
+	 *  (lungs, kidneys, ribs and skin of the one draw; V-R3, addendum B). */
+	glass_share_v_body: 0.1,
+	glass_share_v_chest: 0.45,
+	glass_share_v_lad: 0.2,
+	/** Ride windows, V-R6 (headset reports; src/render/motion-window.js). */
+	ride_missed_ratio_max: 0.005,
+	ride_interval_periods_max: 2.5,
+	ride_p95_periods_max: 1.1,
 	programs_total: 40,
 	texture_mib_resident: 96,
 	geometry_mib_resident: 16,

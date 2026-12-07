@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const ESLintPlugin = require('eslint-webpack-plugin');
@@ -73,6 +74,211 @@ export default Object.assign(${JSON.stringify(rest)}, { rows, index });
 `;
 }
 
+// Controller base-colour maps (PERF_BUDGET E.1 lever L-10, D-037 item 3,
+// T-008): the touch-plus GLBs carry one 2048 x 2048 palette PNG each
+// (74,379 + 70,314 B), which src/render/warmup.js shrank to 512 x 512 on
+// the headset before the first upload (CONTROLLER_TEXTURE_MAX). The copy
+// now writes them at 512 x 512 itself: a 4 x 4 box average of the decoded
+// texels in the stored (sRGB-encoded) values, as the browser's canvas
+// shrink did (alpha-weighted, so a transparent texel never bleeds its
+// colour), then PNG with a per-row adaptive filter and zlib level 9. The
+// load-time shrink stays as a guard and is now a no-op for these maps.
+// Measured 2026-12-08: 74,379 -> 10,966 B and 70,314 -> 10,413 B; 2 decodes
+// of 2048^2 fewer at boot; the GPU texture is the same 512^2 (1.33 MiB
+// with mips each). Colour: the published files declare sRGB (iCCP
+// "sRGB IEC61966-2.1" plus gAMA / cHRM); the output says so with one
+// `sRGB` chunk. Anything it cannot reproduce exactly (16-bit, interlaced,
+// grey, an ICC profile that is not sRGB, a side that is not the target
+// times a power of two) fails the build.
+const CONTROLLER_PNG_MAX = 512;
+const PNG_SIGNATURE = Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]);
+const CRC_TABLE = new Int32Array(256).map((_, n) => {
+	let c = n;
+	for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+	return c;
+});
+function crc32(bytes) {
+	let c = -1;
+	for (const b of bytes) c = CRC_TABLE[(c ^ b) & 255] ^ (c >>> 8);
+	return (c ^ -1) >>> 0;
+}
+const paeth = (a, b, c) => {
+	const p = a + b - c;
+	const pa = Math.abs(p - a);
+	const pb = Math.abs(p - b);
+	const pc = Math.abs(p - c);
+	return pa <= pb && pa <= pc ? a : pb <= pc ? b : c;
+};
+/** Filter predictor of PNG filter type f (0-4). */
+const predict = (f, a, b, c) => (f === 1 ? a : f === 2 ? b : f === 3 ? (a + b) >> 1 : f === 4 ? paeth(a, b, c) : 0);
+
+/** 8-bit truecolour / palette / RGBA PNG -> { width, height, rgba }. */
+function decodePng(png, what) {
+	const fail = (why) => {
+		throw new Error(`webpack.config.cjs decodePng (${what}): ${why}`);
+	};
+	if (!png.subarray(0, 8).equals(PNG_SIGNATURE)) fail('not a PNG');
+	const chunks = {};
+	const idat = [];
+	for (let o = 8; o < png.length; ) {
+		const length = png.readUInt32BE(o);
+		const type = png.toString('ascii', o + 4, o + 8);
+		const data = png.subarray(o + 8, o + 8 + length);
+		if (crc32(png.subarray(o + 4, o + 8 + length)) !== png.readUInt32BE(o + 8 + length)) fail(`CRC of ${type}`);
+		if (type === 'IDAT') idat.push(data);
+		else chunks[type] = data;
+		o += 12 + length;
+	}
+	const ihdr = chunks.IHDR;
+	if (!ihdr) fail('no IHDR');
+	const width = ihdr.readUInt32BE(0);
+	const height = ihdr.readUInt32BE(4);
+	const [depth, colourType, , , interlace] = ihdr.subarray(8, 13);
+	const bpp = { 2: 3, 3: 1, 6: 4 }[colourType];
+	if (depth !== 8 || interlace !== 0 || !bpp) fail(`depth ${depth}, colour type ${colourType}, interlace ${interlace}: only 8-bit RGB, palette or RGBA, not interlaced`);
+	if (chunks.iCCP) {
+		const name = chunks.iCCP.toString('latin1', 0, chunks.iCCP.indexOf(0));
+		if (!/^sRGB\b/.test(name)) fail(`ICC profile "${name}" is not sRGB`);
+	} else if (!chunks.sRGB && chunks.gAMA && chunks.gAMA.readUInt32BE(0) !== 45455) fail('gamma is not sRGB');
+	if (colourType === 3 && !chunks.PLTE) fail('palette image without PLTE');
+	const stride = width * bpp;
+	const raw = zlib.inflateSync(Buffer.concat(idat));
+	if (raw.length !== height * (stride + 1)) fail('image data length');
+	const rgba = Buffer.alloc(width * height * 4);
+	let prev = Buffer.alloc(stride);
+	let cur = Buffer.alloc(stride);
+	const plte = chunks.PLTE;
+	const trns = chunks.tRNS;
+	for (let y = 0; y < height; y++) {
+		const at = y * (stride + 1);
+		const filter = raw[at];
+		if (filter > 4) fail(`filter ${filter}`);
+		for (let i = 0; i < stride; i++) {
+			const a = i >= bpp ? cur[i - bpp] : 0;
+			const c = i >= bpp ? prev[i - bpp] : 0;
+			cur[i] = (raw[at + 1 + i] + predict(filter, a, prev[i], c)) & 255;
+		}
+		for (let x = 0; x < width; x++) {
+			const q = (y * width + x) * 4;
+			if (colourType === 3) {
+				const k = cur[x];
+				if (k * 3 + 2 >= plte.length) fail(`palette index ${k}`);
+				rgba[q] = plte[k * 3];
+				rgba[q + 1] = plte[k * 3 + 1];
+				rgba[q + 2] = plte[k * 3 + 2];
+				rgba[q + 3] = trns && k < trns.length ? trns[k] : 255;
+			} else {
+				rgba[q] = cur[x * bpp];
+				rgba[q + 1] = cur[x * bpp + 1];
+				rgba[q + 2] = cur[x * bpp + 2];
+				rgba[q + 3] = colourType === 6 ? cur[x * bpp + 3] : 255;
+			}
+		}
+		[prev, cur] = [cur, prev];
+	}
+	return { width, height, rgba };
+}
+
+/** Box average by an integer factor (alpha-weighted colour). */
+function shrinkRgba(image, factor) {
+	const width = image.width / factor;
+	const height = image.height / factor;
+	const out = Buffer.alloc(width * height * 4);
+	const n = factor * factor;
+	for (let y = 0; y < height; y++)
+		for (let x = 0; x < width; x++) {
+			let r = 0;
+			let g = 0;
+			let b = 0;
+			let a = 0;
+			let pr = 0;
+			let pg = 0;
+			let pb = 0;
+			for (let j = 0; j < factor; j++)
+				for (let i = 0; i < factor; i++) {
+					const q = ((y * factor + j) * image.width + x * factor + i) * 4;
+					const w = image.rgba[q + 3];
+					r += image.rgba[q];
+					g += image.rgba[q + 1];
+					b += image.rgba[q + 2];
+					pr += image.rgba[q] * w;
+					pg += image.rgba[q + 1] * w;
+					pb += image.rgba[q + 2] * w;
+					a += w;
+				}
+			const o = (y * width + x) * 4;
+			out[o] = Math.round(a ? pr / a : r / n);
+			out[o + 1] = Math.round(a ? pg / a : g / n);
+			out[o + 2] = Math.round(a ? pb / a : b / n);
+			out[o + 3] = Math.round(a / n);
+		}
+	return { width, height, rgba: out };
+}
+
+/** RGBA -> PNG (RGB when every texel is opaque), sRGB chunk, adaptive filter. */
+function encodePng(image) {
+	let opaque = true;
+	for (let i = 3; i < image.rgba.length; i += 4) if (image.rgba[i] !== 255) opaque = false;
+	const bpp = opaque ? 3 : 4;
+	const stride = image.width * bpp;
+	const rows = [];
+	let prev = Buffer.alloc(stride);
+	for (let y = 0; y < image.height; y++) {
+		const cur = Buffer.alloc(stride);
+		for (let x = 0; x < image.width; x++)
+			for (let k = 0; k < bpp; k++) cur[x * bpp + k] = image.rgba[(y * image.width + x) * 4 + k];
+		let best = null;
+		let bestCost = Infinity;
+		for (let f = 0; f < 5; f++) {
+			const row = Buffer.alloc(stride + 1);
+			row[0] = f;
+			let cost = 0;
+			for (let i = 0; i < stride; i++) {
+				const v = (cur[i] - predict(f, i >= bpp ? cur[i - bpp] : 0, prev[i], i >= bpp ? prev[i - bpp] : 0)) & 255;
+				row[i + 1] = v;
+				cost += v < 128 ? v : 256 - v;
+			}
+			if (cost < bestCost) {
+				bestCost = cost;
+				best = row;
+			}
+		}
+		rows.push(best);
+		prev = cur;
+	}
+	const chunk = (type, data) => {
+		const head = Buffer.alloc(8);
+		head.writeUInt32BE(data.length, 0);
+		head.write(type, 4, 'ascii');
+		const tail = Buffer.alloc(4);
+		tail.writeUInt32BE(crc32(Buffer.concat([head.subarray(4), data])), 0);
+		return Buffer.concat([head, data, tail]);
+	};
+	const ihdr = Buffer.alloc(13);
+	ihdr.writeUInt32BE(image.width, 0);
+	ihdr.writeUInt32BE(image.height, 4);
+	ihdr[8] = 8;
+	ihdr[9] = opaque ? 2 : 6;
+	return Buffer.concat([
+		PNG_SIGNATURE,
+		chunk('IHDR', ihdr),
+		chunk('sRGB', Buffer.from([0])),
+		chunk('IDAT', zlib.deflateSync(Buffer.concat(rows), { level: 9, memLevel: 9 })),
+		chunk('IEND', Buffer.alloc(0)),
+	]);
+}
+
+/** A PNG no larger than `max` on its longer side (power-of-two factor), or the input as it is. */
+function shrinkPng(png, max, what) {
+	const image = decodePng(png, what);
+	const side = Math.max(image.width, image.height);
+	if (side <= max) return png;
+	const factor = side / max;
+	if (!Number.isInteger(factor) || factor & (factor - 1) || image.width % factor || image.height % factor)
+		throw new Error(`webpack.config.cjs shrinkPng (${what}): ${image.width} x ${image.height} is not ${max} times a power of two`);
+	return encodePng(shrinkRgba(image, factor));
+}
+
 // Controller models (PERF_BUDGET E.1, D-033 item 5): the two
 // `meta-quest-touch-plus` GLBs ship their vertices as 32-bit floats
 // (position, normal, UV: 32 B per vertex, about 133 kB of each 216 kB
@@ -82,14 +288,16 @@ export default Object.assign(${JSON.stringify(rest)}, { rows, index });
 // mesh, folded into that mesh's own node, so the normals stay valid),
 // normals int8, UVs uint16 (all normalized). Measured on both files
 // (2026-12-05): largest world error 1.42 um, normal 0.38 degree, UV 7.6e-6
-// (0.016 texel of the 2048 map); indices, the base-colour PNG, the
-// material and every node the motion controller animates (`*_value`,
+// (0.016 texel of the 2048 map); indices, the material and every node
+// the motion controller animates (`*_value`,
 // `*_min`, `*_max`: none carries a mesh) are byte-identical; node names
 // unchanged. 217,984 + 213,868 -> 165,184 + 161,104 B (-105,564 B).
+// Since T-008 (L-10 above, `pngMax`) the base-colour PNG is written at
+// 512 x 512 in the same pass; before that it was byte-identical.
 // The program key does not change (attribute types are not in it). Any
 // file it cannot pack exactly (extensions, a matrix node, a shared mesh,
 // strided or sparse data, UVs outside 0..1) fails the build.
-function quantizeGlb(input) {
+function quantizeGlb(input, { pngMax = 0, what = 'GLB' } = {}) {
 	const buf = Buffer.from(input);
 	const fail = (why) => {
 		throw new Error(`webpack.config.cjs quantizeGlb: ${why}`);
@@ -115,6 +323,14 @@ function quantizeGlb(input) {
 	};
 	// Old views keep their index until the renumbering at the end; packed data gets new views.
 	const views = gltf.bufferViews.map((bv) => ({ json: { ...bv }, data: viewBytes(bv) }));
+	// Embedded PNG maps written at pngMax (L-10 above); the view's length follows the data below.
+	if (pngMax)
+		for (const image of gltf.images || []) {
+			if (image.bufferView === undefined || image.mimeType !== 'image/png') fail(`image ${image.name} is not an embedded PNG`);
+			const view = views[image.bufferView];
+			if (gltf.accessors.some((a) => a.bufferView === image.bufferView)) fail(`image ${image.name} shares its buffer view`);
+			view.data = shrinkPng(view.data, pngMax, `${what} ${image.name}`);
+		}
 	const addView = (data, byteStride) => {
 		views.push({ json: { buffer: 0, byteLength: data.length, ...(byteStride ? { byteStride } : {}), target: 34962 }, data });
 		return views.length - 1;
@@ -607,8 +823,15 @@ module.exports = (env, argv) => {
 						// The headset's own models are packed (quantizeGlb above), in
 						// dev and production alike so shots and audits see what ships;
 						// generic-trigger stays as published (off the headset path).
+						// (`cache`: the PNG work, about 0.3 s, runs once per content, not on every rebuild.)
 						...(dir === 'meta-quest-touch-plus'
-							? { transform: (content, from) => (/\.glb$/.test(from) ? quantizeGlb(content) : content) }
+							? {
+									transform: {
+										transformer: (content, from) =>
+											/\.glb$/.test(from) ? quantizeGlb(content, { pngMax: CONTROLLER_PNG_MAX, what: path.basename(from) }) : content,
+										cache: { keys: { pngMax: CONTROLLER_PNG_MAX, packer: 'quantizeGlb-png-1' } },
+									},
+								}
 							: {}),
 					})),
 				],

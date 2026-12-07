@@ -91,6 +91,9 @@ const MODEL_LOAD_MS = 10000;
  * controller about 0.1 m wide at 0.4-0.6 m covers about 10-14 degrees,
  * i.e. about 150-210 eye-buffer pixels (15.2 px per degree): 512 texels
  * across the whole UV atlas keep that sharp. 512 x 512 = 1.33 MiB each.
+ * Since T-008 (D-037 item 3) webpack.config.cjs writes the bundled maps at
+ * 512 x 512 already, so this shrink is a guard (a profile upgrade, another
+ * profile) and a no-op for the files we ship.
  */
 const CONTROLLER_TEXTURE_MAX = 512;
 

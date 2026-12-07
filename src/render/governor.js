@@ -26,6 +26,10 @@
  *   Never    a step up inside a scene: `notifySceneStart()` (called under
  *            the scene-change cover) steps the tier up one step after 60 s
  *            without a trigger.
+ *   Hold     inside a motion window (the Update 02 ride, src/render/
+ *            motion-window.js, D.7 rule V-R5): NO step of any kind, not
+ *            even step 2; a trigger stays pending until the next covered
+ *            moment after the window has closed.
  *   Off      for measurement runs (`governor=off` in the URL, and every
  *            dev read-out: src/index.js passes `enabled: false`), so that a
  *            report describes the scene and not its rescue.
@@ -37,6 +41,7 @@ import { RATE_FLOOR, periodOf, requestFrameRate } from './rate.js';
 import { isViewCovered, onViewCovered, requestCover } from './cover.js';
 import { stepTierDown, stepTierUp } from './tier.js';
 
+import { isMotionWindowActive } from './motion-window.js';
 import { stepFoveationUp } from './foveation.js';
 
 const WINDOW_MS = 3000;
@@ -125,7 +130,7 @@ function stepCovered(now) {
 }
 
 function onCovered() {
-	if (!state.enabled || state.pending <= 0) return;
+	if (!state.enabled || state.pending <= 0 || isMotionWindowActive()) return;
 	stepCovered(performance.now());
 	// One covered moment, one step: what is left waits for the next one.
 }
@@ -197,7 +202,7 @@ export function updateGovernor(time) {
 	if (interval > MISSED_FACTOR * state.periodMs) missed++;
 	if (time - windowStart >= WINDOW_MS) endWindow(time);
 
-	if (state.pending <= 0) return;
+	if (state.pending <= 0 || isMotionWindowActive()) return;
 	if (isViewCovered()) {
 		stepCovered(time);
 	} else if (!visibleStepThisWindow && callHandler('far-trim')) {

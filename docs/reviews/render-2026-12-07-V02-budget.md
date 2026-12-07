@@ -523,3 +523,154 @@ rulings), ART_BIBLE part V (V.2 body, V.3 levels, V.4.6 and V.5 cost notes). Cha
 - ride 3 runs in the reopened artery, not the clot world, so the ride rows were recomputed (section 5).
 Art's estimates (shell 4-6 k triangles, tree 8-12 k) are under this plan's allowances (10 k, 25 k). The allowances
 stay as ceilings.
+
+## Addendum B (2026-12-08 02:00-02:20 +0800): Wave B render set, rulings on ART_BIBLE V.9, ride support
+
+By quest-render-engineer (T-008 step 5, Wave B). Measured in two scratch worktrees of HEAD fb36dad, "before" (HEAD as it
+is) and "after" (HEAD + this set only: `webpack.config.cjs`, `docs/agent/PERF_BUDGET.md`, `src/render/{budget,
+environment,foveation,governor,renderer,tier,warmup}.js`, new `src/render/motion-window.js`), each with its own dev
+server (8094, 8095), so no other owner's mid-edit entered the numbers. COUNTS and byte sizes on the Mac; never a speed.
+
+### B.1 Bytes: controller base-colour PNGs at 512^2 (D-037 item 3, lever L-10) - DONE
+
+`shrinkPng` in webpack.config.cjs, inside the existing `quantizeGlb` copy pass (option `pngMax: 512`, cached per
+content): PNG decode (8-bit RGB / palette / RGBA, CRC-checked), 4 x 4 box average of the stored sRGB values
+(alpha-weighted; every texel of both maps is opaque), RGB PNG with an `sRGB` chunk (the published files carry the
+"sRGB IEC61966-2.1" ICC profile + gAMA 45455 + cHRM), per-row adaptive filter, zlib 9. Fails the build on 16-bit,
+interlaced, grey, a non-sRGB profile or a side that is not 512 x 2^n.
+
+| Item | Before (fb36dad) | After (fb36dad + this set) |
+|---|---|---|
+| base-colour PNG left / right | 74,379 / 70,314 B (2048^2 palette) | 10,966 / 10,413 B (512^2 RGB) |
+| `left.glb` / `right.glb` (headset path) | 165,184 / 161,104 B | 101,756 / 101,192 B (-123,340 B) |
+| main chunk | 981,591 B (271,453 gzip) | 983,534 B (272,114 gzip): +1,943 B = the ride support of B.4 in render modules the entry imports; 16,466 B (7,886 gzip) left |
+| student JS today | 1,186,251 B (357,564 gzip) | 1,188,194 B (358,225 gzip) |
+| student JS, release projection (U01 as the build) | 1,587,769 B (500,364 gzip) | 1,589,712 B (501,025 gzip) of 1,600,000 (505,000) |
+| headset path today | 2,013,828 B | 1,892,431 B |
+| headset path, release projection | 2,415,346 B: 15,346 B OVER 2,400,000 (INFO line; `body-u02.glb` 65,144 B ships since E-004) | 2,293,949 B: 106,051 B under |
+
+`bash tools/perf.sh --prod --state shell`: PERF GREEN (0 fail) before and after; `budget-module-mirrors-D.5 identical`.
+
+Look check (the GPU texture was 512^2 before too: what changes is who resamples):
+- Offline render by three r165 of both pairs from four sides (published 2048 map shrunk by the canvas exactly as
+  `warmup.js` does on the headset, against the new 512 map): every controller pixel within 1 of 255 (mean 0.12-0.94
+  of 255, 2,293-4,620 controller pixels per view); the large tiles side by side show no difference. Sheet:
+  `/private/tmp/claude-501/s/705057195461/scratchpad/t008r/look/controllers-before-after.png` (scratch; not published).
+- In the app (`shot.sh xr`, before and after servers): both controllers `modelLoaded: true`, the same one console
+  warning as before (`Could not find menu_pressed_min in the model`, a node the published file lacks), programs 23,
+  textures 29; frame-to-frame difference of the whole capture at most 2 of 255 (animation noise).
+- DC-050 (controllers in hand on the headset) still covers it: UNVERIFIED until the owner runs it.
+
+### B.2 Budget rows (PERF_BUDGET D.7, in the D.5 block and `src/render/budget.js`)
+
+In the machine block now: `V-body`, `V-body-calm`, `V-chest`, `V-lad` (new), `V-artery`, `V-artery-stent`, `V-ride`
+(one row for rides 1-3), `V-ride-calm`; working in D.7. Superseded: `V-hearts` (D-040). Still planned only:
+`V-ride-2` / `V-ride-3` (only if a ride shows the deposit's slope or the struts). New scalar keys: `glass_share_v_body`
+0.10, `glass_share_v_chest` 0.45, `glass_share_v_lad` 0.20, `ride_missed_ratio_max` 0.005, `ride_interval_periods_max`
+2.5, `ride_p95_periods_max` 1.10. `tools/perf.sh` checks a row only for a state a page offers as a preset: nothing fails
+until the u02 presets exist (Wave C).
+
+Nothing regressed on the u01 route: `bash tools/perf.sh --state R-room of=play preview=1 u01=1` before and after,
+identical counts: 109,276 triangles, 80 draws, programs 15 in use / 39 resident, textures 17.77 MiB in use / 79.66
+resident, geometry 7.83 MiB resident, `update01-unique-programs` 1, controller models warmed; PERF GREEN both.
+
+### B.3 Rulings on ART_BIBLE V.9 (item V.9.11 (6)) and the other Wave B questions
+
+1. `Body_Skin` at 9.5-10 k triangles (skin + lungs + kidneys + rib arcs in ONE mesh): APPROVED, hard cap 10,000
+   triangles for the mesh (D.7 block "glass skin 10.0" k per eye). The blended layer's cost is fill, not vertices. GLB:
+   about 95-105 kB (+30-40 kB over today's 65,144 B) fits: the release projection has 106 kB left after B.1, before the
+   SCENES V.8 cuts and the route string filter free their share. Conditions: KHR_mesh_quantization only (as body.py
+   writes it); POSITION int16, NORMAL int8; no UV, no texture, no colour attribute; ONE extra per-vertex attribute
+   `_REGION` (UNSIGNED_BYTE, not normalized; three's loader names it `_region`): 0 skin, 1 lung, 2 kidney, 3 rib (bone
+   arc), 4 rib cartilage. The file name stays `body-u02.glb` (one body ships; it is on the headset path and counted, not
+   in `DEV_ONLY_ASSETS`).
+2. The lungs in the share test: COUNTED. The test is now "blended fragments per eye-buffer pixel, every layer of the one
+   draw added" (a lung behind the skin counts twice), measured in an `xr=1` capture, limits L0 0.10, L1 0.45, L2 0.20
+   (D.5 keys above). L1 rises from 0.40 to 0.45 because the 0.40 was set for the skin alone and art's estimate with the
+   lungs and ribs is 0.25-0.40; the fragment is cheap (fresnel, no texture), the state holds no cells, and DC-V02-R1's
+   V-chest window times it. If V-chest misses B.2 on the headset, the first fallback is xr's L1 factor 2.5x -> 2.0x
+   (share x 0.64), not a look change. How to count (qa-verifier, Wave C): a dev probe hides every other mesh for one
+   capture frame, sets `Bio_GlassShell`'s `uShareProbe` uniform to 1 (the fragment then writes vec4(1/64) and the probe
+   sets `blending = AdditiveBlending`, GL state, not in the program key), reads the pixels and sums the layers.
+3. The per-level draw-range switch: APPROVED. `Body_Skin.geometry.setDrawRange(start, count)` is GL state only (0
+   uploads, 0 programs). Index order inside the mesh: lungs, kidneys, ribs, skin (back to front for the frontal view;
+   also the draw order of the blend). Ranges: L0 and L1 the whole index; L2 the lungs only (start 0); L3, the ride,
+   every calm state: `visible = false` (V-R3). The ranges come from the GLB (scene extras `drawRanges`, index counts,
+   multiples of 3) so code never hard-codes them. Switched ONLY in a covered frame (the world fade's swap or
+   `onViewCovered`), never in a visible frame. One material, no `geometry.groups`.
+4. `Bio_GlassShell`, the exact program key (art builds it ONCE, in one module of src/bio; every user is an instance of
+   that function; nothing else may be called Bio_GlassShell):
+   ```js
+   new THREE.ShaderMaterial({
+   	name: 'Bio_GlassShell',
+   	uniforms: addFogUniforms({ /* own uniforms; uShareProbe: { value: 0 } */ }),  // src/render/fog.js
+   	vertexShader: GLASS_VERTEX,     // module-level constant strings: never built per instance,
+   	fragmentShader: GLASS_FRAGMENT, // no template values inside them
+   	transparent: true,
+   	blending: THREE.NormalBlending,
+   	premultipliedAlpha: false,
+   	depthTest: true,
+   	depthWrite: false,
+   	side: THREE.FrontSide,
+   	fog: true,          // the fog chunks + uFogAmount (1 in the world; 0 only for a rest-frame instance)
+   	toneMapped: true,   // a world material (CustomToneMapping, part C row 5)
+   	dithering: false,
+   	vertexColors: false,
+   	alphaToCoverage: false,
+   	lights: false,      // key / fill terms from uniforms (the bio rig), not three's light uniforms
+   	clipping: false,
+   	// no defines, no extensions, no onBeforeCompile, no customProgramCacheKey, no glslVersion
+   });
+   ```
+   Region colour and alpha (Body Frost, Lung Frost; facing / rim alphas; fresnel power) are uniform arrays indexed by
+   `_region`. The world-fade and calm mixes come with the fog chunk (rgb only; alpha unchanged), so at `uWorldMix.a` 1
+   the layer over a fade-coloured background is the fade colour. `renderOrder` 105 (after halos 100, before the cockpit
+   glass strips 110 and UI corners 120, part C note 4). Mesh: plain `Mesh` (not instanced: `instancing` is in the key),
+   registered with `registerWarmObjects` in its boot chunk. Any change of these parameters after the warm-up is a
+   compile in the session (rule R-K).
+5. The ride's frame-time rules for `tools/perf.sh`: missed / frames < 0.005 KEPT; "no frame above two periods" written
+   as "no interval of 2.5 periods or more" (one missed vsync reads 2 P plus timestamp jitter; 2.5 P = never two vsyncs
+   missed in a row); "p99 <= period" REPLACED by p95 <= 1.10 P (B.2 line 2): the idle shell already has p95 1.04-1.05 P
+   (M2 calibration), so a p99 at the period would fail every run. These are HEADSET rules: `tools/device-report.sh
+   --kind fps` applies them per ride window from the device report; `tools/perf.sh` (headless) FAILs only the
+   deterministic V-R5 causes (uploads, compiles, governor steps, material swaps, meshes added, heap growth,
+   `cpu_instances` > 0, any transform other than `Ride_Root` moving) and prints the window's frame numbers as INFO.
+   The window record comes from `src/render/motion-window.js` (B.4).
+6. ECG on the monitor (V.9.6, "render confirms the key"): the trace and the head dot on `Cockpit_Monitor_ReadingMaterial`,
+   the erase gap on `Cockpit_Monitor_FaceMaterial` (both `MeshBasicMaterial`, `toneMapped: false`, `fog: false`,
+   FrontSide, opaque: resident in every build). 0 programs. The static trace merges into `Cockpit_Monitor_Marks` (0
+   draws); gap and dot are +2 draws per eye at most (counted in `V-body`). Head dot and gap move by their matrices; no
+   buffer write. A second trace for 100 per minute by draw range at a sweep wrap: allowed.
+7. Pod membrane (UI-149, opacity >= 0.70): the render default is OPAQUE (1.0 satisfies UI-149), on the cockpit's stock
+   key with an atlas region (section 2.4; never vertex colours): it hides about 30-40 % of the moving wall from the
+   fragment shader by early depth. A translucent membrane loses that saving in every ride frame, so it comes only if
+   DC-UI-30 asks for 0.70 and then ONLY as an instance of `Bio_GlassShell` (0 programs), drawn as a second mesh shown by
+   visibility under a complete fade (never by changing `transparent`), with its own share key (planned 0.35) added to
+   D.5 by render and DC-V02-R1 re-run with it.
+8. Exposure (ART V.1.3 "one constant, set under the fade"): ONE constant for the whole u02 route, set at boot before the
+   warm-up; never changed per level (rule R-L: it shades the cockpit). The ride is darker by design (V.4.5) under the
+   same exposure.
+
+### B.4 Render support for the ride and the levels (new API; `docs/agent/tasks/T-008-api-render.md`)
+
+- `src/render/motion-window.js` (new): `beginMotionWindow(id)` / `endMotionWindow(id)` (the ride driver, in the frames the
+  root starts and stops moving), `isMotionWindowActive()`, `getMotionWindows()`, `judgeMotionWindow(record)` (V-R6
+  against the D.5 keys). The renderer feeds it the XR frame time every frame; fixed records with 0.25 ms histograms, no
+  allocation per frame. Desktop sanity run (Node, synthetic intervals): a window with one interval of 3 P fails on
+  "longest interval 3.03 P >= 2.5 P"; a clean window passes (p95 1.06 P).
+- `src/render/governor.js`: HOLD inside a motion window: no step of any kind (not even the visible far-trim); a trigger
+  waits for the first covered moment after the window.
+- `src/render/foveation.js`: kind `'ride'` = 0.5 (DC-V02-R2 decides); URL `ridefov=0|0.25|0.5` for that device check
+  (`fov=` is already the camera field of view of `tools/shot.sh`).
+- `src/render/tier.js`: `RIDE_TIER` = 'p50' (V-R7); URL `ridetier=p100` for DC-V02-R1's second pass.
+- `src/render/environment.js`: worlds `body`, `chest`, `lad`, `cutaway` (bright: room fog 60/120, clear colour Room Mist
+  `#DAD6CE`, foveation 0) and `ride` (the artery haze 3 -> 20 m, foveation 'ride'); `LEVEL_ENVIRONMENT` (L0-L4 -> id);
+  `fadeColorBetween(from, to)`: bright <-> bright Room Mist, bright <-> blood Glass Calm, blood <-> blood null (fade.js's
+  Blood Haze). Room Mist stays a constant until art sends the measured mean of the L0 / L1 forward views (V.9.4.4).
+
+### B.5 Device checks (main session: DEVICE_CHECKS.md; all UNVERIFIED)
+
+- DC-V02-R1 as section 7, with the parameters that now exist: `?preview=1&u02=1&fps=1` (P50 rides), then the same with
+  `&ridetier=p100`. Pass: body / chest / LAD windows hold 90 Hz by B.2; every ride window meets the three `ride_*` keys.
+- DC-V02-R2: first ride at the default (0.5), then with `&ridefov=0` (not `fov=0`).
+- DC-050 (controllers in hand) now also covers the 512^2 PNGs.

@@ -25,12 +25,13 @@
  *
  * Per-frame services (`updateRenderFrame`, called in the animation loop
  * before renderer.render): a pending warm pass and the in-session warm-up
- * (src/render/warmup.js) and the frame-time governor
- * (src/render/governor.js).
+ * (src/render/warmup.js), the frame-time governor
+ * (src/render/governor.js) and the ride's motion-window record
+ * (src/render/motion-window.js).
  */
 import * as THREE from 'three';
 
-import { RATE_GOAL, requestFrameRate } from './rate.js';
+import { RATE_GOAL, periodOf, requestFrameRate } from './rate.js';
 import {
 	beginSessionWarmup,
 	endSessionWarmup,
@@ -45,6 +46,7 @@ import { governorSession, startGovernor, updateGovernor } from './governor.js';
 import { bindEnvironmentRenderer } from './environment.js';
 import { initFoveation } from './foveation.js';
 import { installFogChunks } from './fog.js';
+import { updateMotionWindow } from './motion-window.js';
 
 /** Desktop pixel-ratio cap. Has no effect on the XR framebuffer. */
 const MAX_PIXEL_RATIO = 1.5;
@@ -158,6 +160,8 @@ export function updateRenderFrame(time, renderer) {
 	if (!renderer.xr.isPresenting) return;
 	updateSessionWarmup();
 	if (isSessionWarm()) updateGovernor(time);
+	// The ride's frame record (V-R6), whether or not the governor runs.
+	updateMotionWindow(time, periodOf(renderer.xr.getSession()));
 }
 
 /**

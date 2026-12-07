@@ -39,6 +39,26 @@ export const TIER_MIN = 'p50';
 export const TIER_DEFAULT = BUDGET.default_tier;
 
 /**
+ * The cell ride's population tier (Update 02, D.7 rule V-R7): the ride
+ * builds its populations ONCE at boot at this tier, whatever the lesson's
+ * tier, and the governor never changes it inside a ride (V-R5). P50 until
+ * DC-V02-R1 holds V-R6 at P100; for that run the URL parameter
+ * `ridetier=p100` builds the ride at P100 (read once at load; inert
+ * without it). Owners: `tierCount(base, RIDE_TIER)` when building
+ * `Ride_Root`'s populations.
+ */
+export const RIDE_TIER = (() => {
+	try {
+		const raw = new URLSearchParams(location.search).get('ridetier');
+		if (raw === 'p100' || raw === 'p50' || raw === 'p25') return raw;
+		if (raw !== null) console.error(`[render] ridetier=${raw}: use p100, p50 or p25`);
+	} catch {
+		// no location: the default
+	}
+	return 'p50';
+})();
+
+/**
  * Instance ceilings at P100 (D.1, D.2, D.3; per class). The sim and bio
  * owners build their buffers to these sizes; `tierCount` gives what is
  * drawn at the tier in force. Platelets: one per 20 red cells (F-015,

@@ -27,6 +27,25 @@
  *     (`toneMappingExposure`) never changes at run time, for the same
  *     reason.
  *
+ * T-008 (Update 02, D-036, D-040; ART_BIBLE V.1.3, V.3.2, V.4.5, V.9.4;
+ * UI_RULES UI-147; render review V02 addendum B): one world per LEVEL of
+ * the u02 route, all in the same scene and the same one fog:
+ *   - 'body' (L0, the bright room with the standing body), 'chest' (L1,
+ *     studio cove), 'lad' (L2, studio cove), 'cutaway' (L3, studio cove):
+ *     the room fog (near 60, far 120: nothing hazed; fog amount 1 so the
+ *     world fade reaches every world material), clear colour Room Mist,
+ *     foveation 0 (still, text-bearing stages). Separate ids with equal
+ *     values today so a level can be tuned without an API change.
+ *   - 'ride' (L4): the artery haze of src/bio/haze.js (3 -> 20 m, Blood
+ *     Haze; UI-147: complete fog never nearer than 20 m, ART V.4.5), and
+ *     foveation 'ride' (0.5 until DC-V02-R2; src/render/foveation.js).
+ *   - Fade colours by PAIR (`fadeColorBetween`): between two bright levels
+ *     Room Mist (ART V.3.2, V.9.4.4: no bright-dark-bright pumping); bright
+ *     <-> ride (or <-> 'inside', the built 20,000x wall stations) Glass
+ *     Calm; ride <-> 'inside' null = fade.js's own Blood Haze.
+ *   - Exposure and the two stock lights are NOT per level (rule R-L): the
+ *     u02 route sets them ONCE at boot, before the warm-up.
+ *
  * Nothing here allocates after load; `applyEnvironment` may run in the
  * covered frame of a fade.
  */
@@ -40,6 +59,23 @@ export const GLASS_CALM = 0x2c2a2e;
 
 /** Room fog (ART K.1.3, render plan section 3): hazes nothing in the room. */
 export const ROOM_FOG = Object.freeze({ near: 60, far: 120 });
+
+/** Room Mist (ART V.1.4, V.3.2): fade colour between the bright levels of
+ *  the u02 route and their clear colour. ART V.9.4.4: cell-lookdev-artist
+ *  replaces it by the measured mean of the L0 / L1 forward views (one
+ *  constant, changed here only). */
+export const ROOM_MIST = 0xdad6ce;
+
+/** Bright (room-lit) levels of the u02 route: one entry, four ids. */
+const BRIGHT_LEVEL = Object.freeze({
+	fogColor: ROOM_MIST,
+	fogNear: ROOM_FOG.near,
+	fogFar: ROOM_FOG.far,
+	background: ROOM_MIST,
+	foveation: 'still',
+	fadeColor: GLASS_CALM,
+	bright: true,
+});
 
 /**
  * One entry per world. `fogColor` / `background` are sRGB hex values;
@@ -71,7 +107,55 @@ export const ENVIRONMENTS = Object.freeze({
 		foveation: 'artery',
 		fadeColor: GLASS_CALM,
 	}),
+	// Update 02 levels (header): L0-L3 bright, L4 the ride.
+	body: BRIGHT_LEVEL,
+	chest: BRIGHT_LEVEL,
+	lad: BRIGHT_LEVEL,
+	cutaway: BRIGHT_LEVEL,
+	ride: Object.freeze({
+		fogColor: HAZE.farColor,
+		fogNear: HAZE.near,
+		fogFar: HAZE.far,
+		background: HAZE.farColor,
+		foveation: 'ride',
+		fadeColor: GLASS_CALM,
+	}),
 });
+
+/** Update 02 level -> environment id (ART_BIBLE V.9.4.1 numbering). */
+export const LEVEL_ENVIRONMENT = Object.freeze({
+	L0: 'body',
+	L1: 'chest',
+	L2: 'lad',
+	L3: 'cutaway',
+	L4: 'ride',
+});
+
+/**
+ * Colour of a world fade from one environment to another (sRGB hex), or
+ * null for fade.js's default (Blood Haze, a fade that stays inside the
+ * blood). For src/core/fade.js callers; no allocation.
+ *   both bright (L0-L3)            -> Room Mist
+ *   'room' or a bright level <-> 'inside' / 'ride' -> Glass Calm
+ *   'inside' <-> 'ride', 'inside' <-> 'inside'      -> null (Blood Haze)
+ *   anything with 'room' (Update 01) and the rest   -> Glass Calm
+ *
+ * @param {string} fromId
+ * @param {string} toId
+ * @returns {number|null}
+ */
+export function fadeColorBetween(fromId, toId) {
+	const a = ENVIRONMENTS[fromId];
+	const b = ENVIRONMENTS[toId];
+	if (!a || !b) return GLASS_CALM;
+	if (a.bright && b.bright) return ROOM_MIST;
+	if (
+		(fromId === 'inside' || fromId === 'ride') &&
+		(toId === 'inside' || toId === 'ride')
+	)
+		return null;
+	return GLASS_CALM;
+}
 
 let current = null;
 let pendingScene = null;
@@ -121,7 +205,7 @@ onViewCovered(flush);
  * replaces a held one. No allocation.
  *
  * @param {import('three').Scene} scene with the one `THREE.Fog`
- * @param {'room'|'inside'} id
+ * @param {'room'|'inside'|'body'|'chest'|'lad'|'cutaway'|'ride'} id
  * @returns {'applied'|'held'|null} null when the id is unknown
  */
 export function applyEnvironment(scene, id) {
