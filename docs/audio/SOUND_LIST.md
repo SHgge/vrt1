@@ -65,6 +65,19 @@ Cue ids are stable; their number, 63, did not change in the first three revision
 (76 in all; part I); none is removed. Update 02 adds 5 (81 in all; part V); none is removed, some are not called on
 the Update 02 route (V.6).
 
+Update 01 fix: the stand beat's distance compensation (2026-12-08 02:48 +0800, T-008, asked by the main session;
+sound-designer). Found while building part V: a heartbeat that starts from OFF takes its place at once, with no
+switch in a beat gap, so the compensation of I.2 ("the seat hears -8 at either stand") was computed only at the first
+heart selection. Until then, in realtime, the stand beat played about 2.8 dB under its -8 (compensation 1 instead of
+1.377 for a stand 1.79 m from the eye). Fix in `src/audio/engine.js`: `enterAudioRoom`, `undockAudio` and
+`setHeart('STAND')` preset the selected stand's compensation before the beat starts (the same mechanism route V uses
+for the body's heart); no API change. Evidence (headless Chrome, 48 kHz, cut 0, fresh worktree of HEAD 1d83c32 plus
+this fix): a scratch probe in QA-SND-7 read `standComp` after `enterAudioRoom`, before any selection: 1 before the
+fix, 1.377 after. QA-SND-7 27/27 (events max 48) and the T-006 selftest 37/37 (events max 53); all 320 Update 01 and
+288 T-006 offline figures unchanged (offline renders drive the core directly, without the engine's listener, so they
+never applied a compensation). `bash tools/check.sh` GREEN. The heard level at a stand stays a headset question
+(DC-SND-17).
+
 Update 02, Wave B build (2026-12-08 02:29 +0800, T-008 step 5; sound-designer). Read: AGENTS.md, T-008 (step 5),
 DECISIONS D-036 to D-041, UI_RULES part V (UI-140 to UI-150: the planning profile, calm mid-ride UI-146), bio round 2
 R-13 and the D-040 re-ruling (`docs/reviews/bio-2026-12-07-V02-round2.md`), ART_BIBLE V.9.4.1 (levels L0-L4) and V.9.6

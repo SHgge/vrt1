@@ -284,6 +284,15 @@ function presetBodyComp() {
 	core.presetStandComp(compAt(anchorXYZ(bodyAnchor, BODY_FALLBACK, placeTmp)));
 }
 
+/** Update 01 (I.2): the same for the selected heart's stand. A beat that
+ *  starts from OFF takes its place at once (no gap switch), so without this
+ *  the stand's compensation stayed 1 until the first heart selection. */
+function presetStandComp() {
+	const healthy = core.state.standSel === 'healthy';
+	const p = healthy ? anchorXYZ(standHealthy, STAND_FALLBACK[1], placeTmp) : anchorXYZ(standPatient, STAND_FALLBACK[2], placeTmp);
+	core.presetStandComp(compAt(p));
+}
+
 function writePlaces() {
 	// SND-HRT-SWITCH: the place changes only in a beat's silent gap (the
 	// level is written there too, also when the compensation was preset).
@@ -778,6 +787,7 @@ export function startAudioSession() {
 export function setHeart(state, mark) {
 	touch();
 	if (state === 'BODY') presetBodyComp();
+	else if (state === 'STAND') presetStandComp();
 	core.setHeart(state, mark);
 	afterChange();
 }
@@ -1043,6 +1053,7 @@ const EMPTY = {};
  */
 export function enterAudioRoom(opts) {
 	touch();
+	presetStandComp();
 	const ok = core.enterRoom(opts || EMPTY);
 	afterChange();
 	pumpIfIdle();
@@ -1076,6 +1087,7 @@ export function dockAudio(opts) {
  */
 export function undockAudio(opts) {
 	touch();
+	presetStandComp();
 	const ok = core.undock(opts || EMPTY);
 	afterChange();
 	pumpIfIdle();
