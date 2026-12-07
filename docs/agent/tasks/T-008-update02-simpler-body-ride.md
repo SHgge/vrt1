@@ -40,7 +40,10 @@ device checks queued. Built behind a flag (`?preview=1&u02=1`) until the owner a
       (V.note.15), SCRIPT section 39. Owed before / in Wave B: lesson applies ruling 5 (17 SCENES replacements) + round-2
       S-1..S-13; art ribs 1-10 + constant-sweep ECG; xr L1/L2 panel placement, ECG panel, UI-152 re-rule; sound no
       monitor beep; V.note.11 is 44 chars (check strip fit).
-- [ ] 4b E-004 body shape (D-039): R13 licence check running; then cell-lookdev-artist builds the body in Blender
+- [x] 4b E-004 body shape DONE (this commit): MakeHuman hm08 + six young targets (CC0, inputs committed in
+      tools/blender/makehuman/), 5,200 tris, 65 kB GLB, 1.70 m, neutral; heart fits F-201. Open: heart elevation +5.8 deg vs
+      UI-151 +3..+5 (xr: plinth or band); body-u02.glb not yet in DEV_ONLY_ASSETS (render); README body.py section;
+      bio check of neutrality on the opaque captures.
 - [ ] 5 Wave B build
 - [ ] 6 Wave C review, device checks, adult ride test
 
