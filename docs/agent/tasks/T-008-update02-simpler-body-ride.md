@@ -30,7 +30,8 @@ device checks queued. Built behind a flag (`?preview=1&u02=1`) until the owner a
 - [x] 1 D-036 recorded, T-008 opened - commit: (this commit)
 - [x] 2 Wave A round 1 (six agents): sound 27f6200, art 666635d, bio 5a152f6, render 3b56590 (D-037), xr a2b831b,
       lesson (this commit): main 12:16 (11:11 w/o DEEPEN; 11:33 ride=fade), short 9:36, demo 5:40; 3 rides, 49 s motion
-- [ ] 3 Wave A round 2 (bio lines into SCRIPT; reconcile)
+- [x] 3 Wave A round 2: bio (this commit) PASS-WITH-FIXES, SCRIPT section 38 (60 rows), FACTS round-2 clauses; owed to
+      lesson: S-1..S-13, T-1..T-9, W-1..W-3 (docs/reviews/bio-2026-12-07-V02-round2.md); art: lungs required (R-10..R-12)
 - [x] 4 GATE V1 summary to the owner (given in chat 2026-12-07, during round 2)
 - [ ] 4b E-004 body shape (D-039): R13 licence check running; then cell-lookdev-artist builds the body in Blender
 - [ ] 5 Wave B build

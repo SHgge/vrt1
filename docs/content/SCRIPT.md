@@ -18,7 +18,8 @@ for Update 01 round 2 (the lesson-designer's 67 new lines reviewed in; 18 rows r
 Revised 2026-12-05 for Update 01 round 4 (S5-03 hint and switch lines; S4-06 pages after finding S-2; 516 live rows):
 section 33. Revised 2026-12-05 after the T-007 visual review (lens µm scale, S0-06 marks, S4-06 page 2 as captions,
 the hearts' overlay legend; 521 live rows): section 35. Revised 2026-12-06 (the «Бодит цус» stand named before its
-first press; 522 live rows): section 36.
+first press; 522 live rows): section 36. Revised 2026-12-07 for Update 02 round 2 (D-036; the lesson-designer's
+`docs/lesson/V02-lines-draft.md` reviewed in, 60 new rows of the route V lesson, ids V.* and V0-xx to V7-xx): section 38.
 
 What this file is: every string a student (or the teacher, on the headset) can read, in Mongolian Cyrillic, with an
 English gloss. It is the single source the code copies strings from. Nothing here is implemented.
@@ -107,6 +108,8 @@ Placeholders (Latin letters in braces are never shown; the build replaces them)
 | `{MM}` | (round 2) millimetres of real artery per 1 m of the cutaway = 1000 / M | `25` |
 | `{LMAG}` | (round 2) the magnifier lens's own magnification, computed from its drawn size (F-185 (g); design about 3,000) | `3 000` |
 | `{P0h}` | (round 2) the label of the option chosen in prediction P0h (S0-07) | - |
+| `{PV2}`, `{PV4}` | (Update 02, section 38) the label of the option chosen in prediction PV2 (V2-01) / PV4 (V4-01) | - |
+| `{PN}` | (Update 02, section 38) how many times the capsule is larger than a red cell, computed (capsule diameter / drawn red-cell diameter, two significant figures); used ONLY under the fallback scale (a) of SCENES V.5 | `13` (counts use `{PN}`, 4) |
 | `{GAP}` | the gap of a recap sentence (drawn as a line; filled with the chosen word). Ruling of 2026-12-04 (bio T-005 review): the line is a DRAWN BASELINE RULE (an underline blank) at least as wide as the longest answer of the question, never the dash glyph «—»: the label strip uses «—» for "none / not applicable" (STRIP.fld.thin.2, .3), so «цагаан эс —» cues the wrong answer «байхгүй» ("absent"). If a glyph is unavoidable, five low lines «_____» (U+005F, only if UI-37 lists it) | - |
 | `{LOG_CODE}` | six digits in two groups of three | `123 456` |
 | `{ROUTE}`, `{PAUSE}`, `{LAST}`, `{STOP}`, `{DONE}`, `{CALM}`, `{MIN}`, `{LENS}` | presets and counters of the teacher page | - |
@@ -1742,4 +1745,134 @@ sentence? `src/lesson/strings.js` must be regenerated with `node tools/strings-f
 with `btn: 'none'`; META: `btn` of S5-05.fbr.1, .fbr.3, .fbr.4 becomes `none`, S4-06.fig.2 gains `btn: 'next'`; the
 SCRIPT hash changes; the main session runs it). Wiring for the lesson-designer in `src/scenes/scene5.js` (S5-05 kit
 path): both composed captions take `STRINGS['S5-05.cap.2']` as line 2 instead of `lines('S5-05.cap.1')[1]`.
+
+## 38. Fifteenth pass, 2026-12-07: Update 02 round 2 - the route V lines (T-008 Wave A round 2)
+
+Inputs: `docs/lesson/V02-lines-draft.md` (75 rows; retired by this pass - this section is now the only source of the
+route V lines), `docs/lesson/SCENES.md` part V (eighth revision), D-036, D-037, FACTS F-198 to F-209 and the round 2
+clauses of F-153, F-162, F-166, F-198, F-199, F-201, F-204, F-207, F-208 (Simplifications 50, 52, 54, 55 amended, 56
+added), GLOSSARY G-187 to G-200. Review, every change to the designer's wording and the reasons:
+`docs/reviews/bio-2026-12-07-V02-round2.md` part 1. Draft ids are kept. Lengths: counted by hand, letter by letter
+(code points, spaces and punctuation included; placeholders as their literal text); four of the draft's counts were off
+by one and are corrected here (V1-01.cap.1 line 2 38, V.note.6 31, V6-03.fbr.1 line 1 40, V2-01.ans.2 24 as a phrase
+answer). `audit:text-fits` is binding. Every Mongolian line is an AI agent's: ALL need the biology teacher's read.
+
+Result: 75 draft rows - 19 reuse existing rows unchanged (no new row; table 38.3), 3 are pointers to shared rows (no new
+row), 53 become 55 rows here (the draft rows V.note.1a / .1b and V.legend.1 / .2 are split into two rows each; the
+composed V4-04.cap.1 is written out): 49 approved as written (several with a usage condition in the gloss), 6 rewritten
+(V.note.1b, V.note.2, V.note.4, V1-01.h1.1, V4-04.fbr.1, V5-05.fbr.1); plus 5 rows of this reviewer (V.note.1c,
+V.note.6, V.note.10, V.cap.1, V4-05.fbr.2) = 60 new rows. 0 vetoed.
+
+ROUTING (D-037, binding for the build, not for this file): these rows use the new group `V` and the step prefixes
+`V0-` to `V7-`, which `tools/strings-from-script.mjs` does NOT copy today (`GROUPS`, `STEP_PREFIXES`). They must reach
+the app only through the route string filter of D-037 (or a string chunk outside the main chunk), never by simply adding
+`V` to the main table. `src/lesson/strings.js` must be regenerated after this pass (`node tools/strings-from-script.mjs`,
+the main session runs it); until the filter exists the regenerated file is unchanged except for the SCRIPT hash.
+
+### 38.1 Shared rows of route V (buttons, menu, calm line, strip notes, legend, the ride caption, the value line)
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| V.btn.1 | btn | Явах | 4 | Go: starts a ride (a deliberate press; the motion begins 1.0-1.5 s after the cue, UI-145). Pair with V.btn.2: 17 of 22. Starting is allowed, steering never (F-207, G-199) | F-207 | - | final |
+| V.btn.2 | btn | Цонхоор харах | 13 | Watch from the window: the ride's still alternative (one world fade to the arrival; private, never logged as a refusal) | - | - | final |
+| V.btn.4 | btn | Судсанд орох | 12 | Go into the artery: the entry press of V3-01 and V6-03 (route marker, then one world fade). Alone in its row (24) | F-207 | G-021 | final |
+| V.menu.1 | menu | Капсулаар аялах | 15 | Ride in the capsule: menu switch (off = every ride is a world fade; preset `ride=fade`). A setting with a drawn switch: 15 of 18 | F-208 | G-197* | PROV |
+| V.calm.1 | pan | Аялал зогслоо. | 14 | The ride has stopped: line 1 of the calm panel after a calm press in a ride; CALM.pan.1 stays as lines 2-3. On «Үргэлжлүүлэх» the student is back at the still start pose | - | - | final |
+| V.note.1a | note | Гэрэл нь судасны цохилтыг харуулна. | 35 | The light shows the pulse (Simplification 52). In turn with V.note.1b while the pulse light runs on the body. CONDITION: the light runs in the arteries only - from the aortic root AND the pulmonary trunk - one sweep per beat (F-204 (2), (7)) | F-204 | G-046, G-196 | final |
+| V.note.1b | note | Зураас нь цус тасралтгүй урсахыг харуулна. | 42 | REWRITTEN (draft: «Цус өөрөө тасралтгүй урсдаг.», 28, bio's working text of round 1). The streaks show that the blood flows all the time. Labels the streaks of ART_BIBLE V.2.6 variant B (Simplification 56; blood has no streaks) and keeps the true point (continuous flow, F-204). Parallel to V.note.1a: the light = the pulse, the streaks = the flow. Used only if streaks are drawn; otherwise V.note.1c | F-204, F-205 | G-200, G-196 | final |
+| V.note.1c | note | Цус өөрөө тасралтгүй урсдаг. | 28 | NEW (reserve; round 1 working text): the blood itself flows all the time. Replaces V.note.1b ONLY if the body's flow is drawn without visible streaks | F-204 | G-196 | final |
+| V.note.2 | note | Зөвхөн том судсуудыг харуулав. | 30 | REWRITTEN (draft «Зөвхөн гол судсуудыг харуулав.», bio's round 1 text): only the large vessels are shown. «гол судас» is the textbook's word for the AORTA (G-025): «гол судсууд» reads as "the aortas" | F-198 | G-021 | final |
+| V.note.6 | note | Биед судас үүнээс хавьгүй олон. | 31 | NEW (the second sentence of Simplification 50, which the draft sent to "the next turn" without an id): the body has far more vessels than this. Optional turn after V.note.2 (it may be dropped where the body is in view for less than about 25 s, e.g. the jury demo; V.note.2 may not) | F-198 | G-021 | final |
+| V.note.3 | note | Капсул улаан эсээс {PN} дахин том. | 34 | The capsule is PN times larger than a red cell. ONLY under the fallback scale (a) of SCENES V.5 (a generic capsule at the built 20,000×); never under the default (b), where the capsule has a red cell's diameter | F-002, F-208 | G-197* | PROV |
+| V.note.4 | note | Хулганад харсан; хүний артерид зураглаагүй. | 43 | REWRITTEN (draft «Хулганад ажигласан, хүнд зураглаагүй.», 37): seen in mice; not filmed in a human artery. The draft's "never filmed in a PERSON" widened F-062's scope, which is a human coronary ARTERY; «хүний артерид» stays close to the row and fits the 44 of a note («хүний титэм судсанд» would make 49). Strip form of S2-04.cap.3 while the white cells stick and enter the wall (V4-03) | F-062 | G-022 | final |
+| V.note.5 | note | Улаан эс эргэлдэж, нугардаг; капсул тэгш. | 41 | Red cells tumble and bend; the capsule stays level (short form of Simplification 55's label). While a ride plays and at its stop pose | F-005, F-208 | G-005, G-197* | PROV |
+| V.note.7 | note | Нарийн судсыг бүдүүн зурсан. | 28 | Thin vessels are drawn thicker (Simplification 51): in every frame in which a body vessel is drawn more than about 1.25 times its true width | F-199, F-200 | G-021 | final |
+| V.note.8 | note | Нэг улаан эсийг хэт томруулж зурсан. | 36 | One red cell, drawn far larger: the route marker of V3-01 (Simplification 54). CHANGED CONDITION: the time value with it is «Загвар» (STRIP.fld.time.8), NOT «Товчилсон» - the real trip takes about one beat, so a 4 s marker is slower than reality (F-207 round 2) | F-207, F-002 | G-005 | final |
+| V.note.9 | note | Бодит цусанд улаан эсүүд бараг шүргэлцэнэ. | 42 | In real blood the red cells almost touch. With «1/{N}» (STRIP.fld.thin.1) in every ride frame, and as the caption line of V3-03 after the true-density press (the same text in the caption layout: 42 of 43) | F-011, F-148, F-208 | G-005 | final |
+| V.note.10 | note | Бүх дууг компьютер үүсгэсэн. | 28 | NEW (FN-V-S4, F-166): all sounds were made by the computer. A turn in the body view, where the heartbeat is first heard; on route V the log's sound page LOG.simp.11 is optional, so this is the line every student reads | F-166 | - | final |
+| V.legend.1 | legend | Улаан: хүчилтөрөгч ихтэй цус | 28 | Legend of the body view, line 1 beside its bright red swatch: red: oxygen-rich blood (Simplification 53). Never «артери» / «вен» on the legend | F-206, F-010 | G-195, G-011 | final |
+| V.legend.2 | legend | Хүрэн улаан: хүчилтөрөгч багатай цус | 36 | Legend line 2 beside the dark red-plum swatch: dark red: oxygen-poor blood | F-206, F-010 | G-195, G-011 | final |
+| V.ride.cap.1 | cap | Капсул бол зохиомол. Жинхэнэ улаан эсэд<br>хүн суух зай байхгүй. | 39 / 21 | The capsule is made up: a real red cell has no room for a person (Simplification 55). Stands from the still start pose through every ride to the stop (UI-48), with V.btn.1 / V.btn.2; it also covers the pod's stretched thickness (ART_BIBLE X-38: no own line) | F-208, F-002 | G-197*, G-005 | PROV |
+| V.cap.1 | cap | Өсгөлт {MAG}× | 13 | NEW (value line, UI-52 (c), SCRIPT section 18 "Value captions"): the BIG line of the first caption after every change of magnification on route V - the heart stage (its computed factor), each ride (M = capsule diameter / 7.8 um, computed: «Өсгөлт 310 000×», 15, at 2.4 m), the return to the wall (20 000), the cutaway (its {MMAG}). Above V.ride.cap.1 at a ride's start pose if the layout allows a BIG line over two BODY lines (UI owner); otherwise its own caption page before «Явах» is live. No scale value «1 м=...» in a ride (F-208 (16)) | F-143, F-208 | G-124 | final |
+
+### 38.2 Step rows of route V
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| V1-01.cap.1 | cap | Энэ бол хүний биеийн тунгалаг загвар.<br>Зүрхнээс цус гарах судсыг олж дараарай. | 37 / 38 | NEW TERM «хүний биеийн тунгалаг загвар». This is a see-through model of the human body (nobody's body, G-187). Find a vessel where blood leaves the heart and press it. Both great arteries (aorta, pulmonary trunk) are right | F-198, F-206 | G-187, G-041, G-021 | final |
+| V1-01.h1.1 | h1 | Гэрэл зүрхнээс гарч буй судсыг олоорой. | 39 | REWRITTEN (draft «Зүрхний дээрээс гарах судсыг заагаарай.»): find the vessel along which the light leaves the heart. The draft's cue "the top of the heart" does not separate the arteries from the veins that join the heart there (superior vena cava, pulmonary veins); the pulse light starts only in the two great arteries (F-204 (2), (7)) - a cue of position and motion, never of colour (V-1) | F-204, F-198 | G-041, G-021 | final |
+| V1-01.fbw.1 | fbw | Энэ вен: цус зүрх рүү буцаж байна. | 34 | This is a vein: here blood is going back to the heart (after a press on any vein, the pulmonary veins included; the cue is the direction, never the colour). Then choose again (rule 6) | F-198 | G-023 | final |
+| V1-02.fbr.1 | fbr | Зүрх цохилох бүрд цусыг артери руу шахна.<br>Вен цусыг буцааж зүрх рүү авчирна. | 41 / 34 | With every beat the heart pushes blood into the arteries. Veins bring it back to the heart. Two terms on one page ACCEPTED: both are grade 8 revision (Bio VIII p. 40, Б8.2ж), not new terms; true for the lung vessels too | F-198, F-202, F-188 | G-022, G-023, G-041 | final |
+| V2-01.cap.1 | cap | Зүрхийг дарж, ойроос хараарай. | 30 | Press the heart to look closer (the zoom press body -> heart, UI-153) | - | G-041 | final |
+| V2-01.pan.1 | pan | Зүрхний булчин цусаа хаанаас авдаг вэ? | 38 | Prediction PV2: where does the heart muscle get its blood? (never scored when made) | F-027 | G-042 | final |
+| V2-01.ans.1 | ans | Зүрхний доторх цуснаас | 22 | From the blood inside the heart (the misconception of worksheet A1). Fair as the other option: the muscle as a whole is fed by its coronary arteries (F-027); the thin inner lining's own supply from the chambers is not taught and not claimed false on screen. PHRASE answers of PV2 use the sentence budget (39); never mixed with word answers | F-027 | G-041 | final |
+| V2-01.ans.2 | ans | Гадаргуу дээрх судаснаас | 24 | From vessels on its surface (the key; F-027: the coronaries run on the surface). Sentence budget (39), as .ans.1 | F-027 | G-021 | final |
+| V2-02.cap.1 | cap | Урд талаар нь уруудсан судсыг олоорой. | 38 | Find the vessel that runs down the front (S0-04.cap.1 line 2, unchanged), at the large heart alone; the LAD is the only vessel inside the target (F-196 art rule) | F-027, F-184 | - | final |
+| V2-02.fbr.1 | fbr | Чиний таамаглал: {PV2}<br>Зүрхний титэм судас булчинд цус хүргэнэ. | 22 + option / 40 | NEW TERM «зүрхний титэм судас». You predicted: ... The coronary artery brings blood to the muscle (main route) | F-027 | G-026, G-042 | final |
+| V2-02.fbr.2 | fbr | Зүрхний титэм судас булчинд цус хүргэнэ. | 40 | NEW TERM «зүрхний титэм судас». The same line without the prediction (short route and jury demo, which have no V2-01) | F-027 | G-026, G-042 | final |
+| V3-01.cap.1 | cap | Өвөө 15 настай байхад, чамтай чацуу.<br>Улаан эс шиг жижиг болсноо төсөөлөөрэй. | 36 / 39 | When grandfather was 15, your age. Imagine you have become as small as a red cell (never "you are a red cell", V-3). With V.btn.4. Line 1 is a time-setting phrase, as a film caption; Bat's grandfather was named through Bat on V0-03 on every route | F-183, F-207 | G-005 | final |
+| V3-02.pan.1 | pan | Хөршүүдийн аль нь хамгийн жижиг вэ? | 35 | Which of your neighbours is the smallest? Three picture cards without words (red cell, white cell, platelet). CONDITION: the three stills are drawn at ONE magnification (the ride's), true size ratios (F-002, F-017, F-020) - otherwise the question has no true answer | F-002, F-017, F-020 | - | final |
+| V3-02.fbw.1 | fbw | Зургийн хэмжээг харьцуулаарай. | 30 | Compare the sizes in the pictures (after a wrong card, rule 6; true only under the condition of .pan.1) | - | - | final |
+| V3-02.fbr.1 | fbr | Ялтас (тромбоцит): эсийн жижиг хэсэг.<br>Цус бүлэгнэхэд оролцоно. | 37 / 24 | NEW TERM «ялтас (тромбоцит)». Platelet (thrombocyte): a small piece of a cell. It takes part in clotting (Ruling P; G-007's first-use line shortened) | F-100, F-158, F-017 | G-007, G-087 | final |
+| V3-03.cap.1 | cap | «Бодит цус» товчийг дараарай. | 29 | Press the «Бодит цус» button (S1-07.btn.1, a press here): the true-density moment every route with a ride keeps (V-8, F-148). Feedback: V.note.9's text as the caption line | F-148, F-011 | G-131 | final |
+| V4-01.pan.1 | pan | Олон жилд өөх хаана хуримтлагдах вэ? | 36 | Prediction PV4: over many years, where will fat build up? (word answers .ans.1 / .ans.2) | F-070, F-071 | G-065 | final |
+| V4-01.ans.1 | ans | Ханан дээр | 10 | On the wall (the teacher's slide wording; correction row 2) | F-070 | G-030 | final |
+| V4-01.ans.2 | ans | Ханан дотор | 11 | Inside the wall (the key) | F-070, F-071 | G-030 | final |
+| V4-02.fbr.1 | fbr | Чиний таамаглал: {PV4}<br>Холестерин ханан дотор нэвтэрч үлдлээ. | 22 + option / 38 | You predicted: ... Cholesterol passed into the wall and stayed (line 2 = S5-05.fbr.1, unchanged) | F-070, F-071 | G-064 | final |
+| V4-03.fbr.1 | fbr | Цагаан эс хананд орж, өөх залгиж үлдлээ.<br>Энэ нь өөхний хуримтлал (товруу). | 40 / 33 | NEW TERM «өөхний хуримтлал (товруу)». The white cell went into the wall, swallowed fat and stayed. This is a fatty deposit (plaque). (line 1 = S5-05.fbr.2 line 1; line 2 = S2-04.cap.0.) Strip V.note.4 while the cells enter; NOTE.note.12 beside the age read-out (F-153 round 8) | F-073, F-062, F-067, F-159 | G-006, G-013, G-067 | final |
+| V4-04.cap.1 | cap | Өсгөлт {MMAG}×<br>Насны тохируулгыг хоёр удаа дараарай. | 14 / 37 | Value caption: BIG «Өсгөлт 40×» (the cutaway's computed M); press the age dial twice (S2-11.cap.4, unchanged): 35 -> 45 (V4-04), 45 -> 65 (V4-05). Each run carries its own computed time label (F-153 round 8 (a)) | F-185, F-183, F-153 | G-124, G-139 | final |
+| V4-04.fbr.1 | fbr | Хуримтлал гадагшаа томорсон тул судас<br>бараг нарийсаагүй. Дээр нь бүрхүүл үүслээ. | 37 / 42 | NEW TERM «бүрхүүл». REWRITTEN (draft «Хана гадагш товойж, судас нарийсаагүй. / Дээр нь бүрхүүл үүслээ.»): the deposit grew outward, so the vessel has hardly narrowed. A cap formed over it. At 45 the channel is ALMOST unchanged (F-085; the designer's own question 4): «бараг»; «тул» gives the reason (G-063 wording «хуримтлал эхлээд гадагшаа томордог») | F-085, F-079, F-159 | G-067, G-063, G-071* | PROV |
+| V4-05.fbr.1 | fbr | Өвөө өнөөдөр 65: судас нь нарийссан.<br>Нарийсал нь бөглөрөл гэсэн үг биш. | 36 / 34 | Grandfather today, 65: his artery has narrowed. A narrowing does not mean a blockage (line 2 = S0-07.pan.2 line 2) | F-187, F-183 | G-061, G-062 | final |
+| V4-05.fbr.2 | fbr | Өвөө өнөөдөр 65: судас нь нарийссан.<br>Хуримтлалын дээр бүрхүүл үүссэн. | 36 / 32 | NEW TERM «бүрхүүл». NEW (jury demo only, `route=demo`, where V4-04 is not shown): grandfather today, 65: his artery has narrowed. A cap has formed over the deposit. Without it the demo's next page (V5-01, "what if the cap cracks?") names a cap the student never met; "a narrowing is not a blockage" is still said on the demo by S5-05.pan.1 (V7-01) | F-187, F-079, F-183 | G-061, G-067, G-071* | PROV |
+| V5-03.fbr.1 | fbr | Чиний таамаглал: {P3}<br>Бүрхүүл хагарч, ялтас хагаралд наалдлаа. | 22 + option / 40 | You predicted: ... The cap cracked and platelets stuck to the crack (line 2 = S5-05.fbr.3, unchanged) | F-099, F-101 | G-071*, G-007, G-074 | PROV |
+| V5-04.fbr.1 | fbr | Фибрин, улаан эс нэмэгдэж, бүлэн улайлаа.<br>Судас бөглөрлөө. | 41 / 16 | Fibrin and red cells were added and the clot turned red. The artery is blocked (line 1 = S3-91.pan.3; line 2 new, without «люмен», which would be a second new term) | F-106, F-107 | G-089, G-092, G-062 | final |
+| V5-05.cap.1 | cap | Загварт: бөглөрлийн дараах зүрх.<br>Зүрхийг сонгоорой. | 32 / 18 | In the model: the heart after the blockage. Select the heart. (line 1 = S3-11.cap.1 line 1.) The LARGE HEART alone, never the body or a view with the body's outline (V-16, F-198 round 2 (e)) | F-189 | G-180, G-062, G-041 | final |
+| V5-05.fbr.1 | fbr | Бөглөрлийн цаадах булчинд цус дутагдах<br>тул үхжинэ: зүрхний шигдээс (инфаркт). | 38 / 38 | NEW TERM «зүрхний шигдээс (инфаркт)». REWRITTEN (draft «Бөглөрлийн цаадах булчинд цус хүрэхгүй. / Энэ бол зүрхний шигдээс (инфаркт).»): beyond the blockage the muscle lacks blood, so it dies: a heart attack (infarction). Two reasons: (1) "no blood reaches" overstates F-027 (very small connections; the designer's question 3), and «бараг» made 45; «цус дутагдах» is the textbook's phrase (G-076, Bio IX p. 55) and matches the overlay legend ("too little blood"); (2) the draft equated "too little blood" with a heart attack - but the stairs (V4-06) are too little blood WITHOUT a heart attack (F-187: "the narrowing is a small heart attack" is a forbidden wording). A heart attack is muscle DYING for want of blood (F-167, F-113): «үхжинэ» (G-080, as S3-07.log.1). No time is stated (F-114 stays in the teacher guide) | F-113, F-167, F-184, F-189 | G-076, G-080, G-079, G-042 | final |
+| V5-05.fbr.2 | fbr | Ийм бүлэнгүйгээр ч шигдээс болж болно.<br>Батын өвөөгийн зүрх цохилсоор. | 38 / 30 | A heart attack can also happen without such a clot (S3-06.pan.1 line 3). Bat's grandfather's heart keeps beating (S3-05.cap.4 line 2; F-164, no "usually" for the invented patient) | F-113, F-164 | G-079 | final |
+| V6-01.cap.1 | cap | Өсгөлт {MMAG}×<br>Баллоныг товч барьж хийлээрэй. | 14 / 30 | NEW TERM «баллон». Value caption (the cutaway's M) and: hold the button to inflate the balloon (the balloon is seen on the wire). Strip «Товчилсон». CONDITION: after the hold, S4-04.cap.3 («Бодит баллоныг ихэвчлэн 15-30 секунд / хийлдэг. Энд товчилсон.») is shown once on the main and short routes (Simplification 24's label; review finding S-9) | F-123, F-155 | G-124, G-098 | final |
+| V6-02.fbr.1 | fbr | Стент үлдэж, судсыг нээлттэй барина. | 36 | The stent stays and holds the artery open (S4-05.fbr.1 without «люмен») | F-123 | G-099, G-021 | final |
+| V6-03.cap.1 | cap | Цус дахин урслаа. Цустай хамт урсацгаая. | 40 | The blood flows again. Let us flow along with the blood (G-199; never "go", "swim", "steer"). With V.btn.4; ride 3 runs downstream of the stent on unbroken wall, no stent, deposit or clot in view (V-10) | F-123, F-208 | G-199 | final |
+| V6-03.fbr.1 | fbr | Бүлэн, хуримтлал хананд шахагдаж үлдсэн.<br>Стент зөвхөн энэ нэг газрыг нээдэг. | 40 / 35 | The clot and the deposit were pressed into the wall and stayed. The stent opens only this one place (S4-07.pan.2 lines 2-3, unchanged; the draft's 39 was a miscount) | F-123, F-181 | G-086, G-067, G-099 | final |
+| V7-03.pan.1 | pan | Бат 15 настай, чамтай чацуу. Гурван<br>картыг дарж, зөвлөгөөг уншаарай. | 35 / 32 | Bat is 15, your age. Press the three cards and read the advice (title S5-03.ttl.1; cards S2-07.card.1-4, heredity locked). Forward-looking, never blame (F-193) | F-193, F-130 | G-106 | final |
+| V7-03.fbr.1 | fbr | Бат хэзээ ч тамхи татаж эхлэхгүй. | 33 | Bat never starts smoking (S5-03.fbr.2 line 1) | F-130, F-193 | G-107 | final |
+| V7-03.fbr.2 | fbr | Бат давс бага хэрэглэнэ. | 24 | Bat eats little salt (S5-03.fbr.3 line 1) | F-130, F-133, F-193 | G-116 | final |
+| V7-03.fbr.3 | fbr | Бат илүү их дасгал хөдөлгөөн хийнэ. | 35 | Bat takes more exercise (S5-03.fbr.4 line 1) | F-130, F-193 | G-114 | final |
+| V7-03.fbr.4 | fbr | Удамшлыг өөрчилж болохгүй. | 26 | Heredity cannot be changed (press on the locked card; completes nothing; S5-03.fbr.1 line 1) | F-132 | G-118 | final |
+
+### 38.3 Draft rows that reuse existing rows (no new row) and pointers
+
+| Draft id | Existing rows used unchanged | Ruling |
+|---|---|---|
+| V0-01.*, V0-02.*, V0-03.pan.1 | S0-01 rows; S0-03.pan.1, .pan.2, .fbr.1; S0-04.pan.1 | Confirmed. S0-04.pan.1 names «титэм судасны нарийсал» before V2-02 gives «зүрхний титэм судас»: accepted as the diagnosis's name, introduced by the teacher's slide 1 (TEACHER_GUIDE 0.2) |
+| V3-02.cap.1, V5-02.cap.1 | V.ride.cap.1 (pointer) | Confirmed; «Чи улаан эс.» and «Өнөөдөр, 65 нас. Хуримтлал руу явцгаая.» stay withdrawn |
+| V3-03.fbr.1 | V.note.9's text in the caption layout (pointer) | Confirmed (42 of 43) |
+| V4-02.cap.1, V4-03.cap.1 | S2-03.cap.1 | Confirmed; each run's «{MO}» computed from that run (F-153 round 8) |
+| V4-06.* | S0-07.cap.2, S0-07.fbr.2 lines 2-3, S0-07.pan.2 line 1, ROOM.call.1 / .2 | Confirmed, on the LARGE HEART alone (F-198 round 2 (e)) |
+| V5-01.*, V5-02.pan.1 | STEP.ttl.3, S3-01.pan.1, S3-01.btn.1 / .2; S3-02.pan.1, .card.1-3 | Confirmed (the "what if" frame and "nobody is in pain" kept) |
+| V5-04.cap.1 | S3-05.cap.1 | Confirmed |
+| V5-06.*, V5-90.*, V5-91.* | STEP.ttl.4, S3-12 rows, NOTE.note.34; S3-90.pan.1-2; S3-91.pan.1-4 | Confirmed |
+| V6-01.pan.1, V6-01.fbr.1, V6-02.cap.1, V6-03.fbr.2 | C2-01.pan.3; S4-04.fbr.1; S4-05.pan.1 (stent first use); S4-06.pan.2 | Confirmed; add S4-04.cap.3 after the balloon (V6-01.cap.1 condition) |
+| V7-01.*, V7-02.*, V7-04.* | STEP.ttl.5, S5-05.pan.1; S5-02 rows; S5-04.pan.3, the log page 1, S5-04.pan.2 | Confirmed (V-18: today, the call, the class task on every route) |
+
+### 38.4 Notes and counts
+
+Strip notes by view on route V (one note at a time, UI-52; none disappears, V-18; the designer orders the turns):
+the body - V.note.1a, V.note.1b (or .1c), V.note.2, V.note.7, V.note.10, optional V.note.6, the legend V.legend.1 / .2
+standing; the route marker - V.note.8 with «Загвар»; every ride - V.note.9 with «1/{N}», NOTE.note.23 at its start,
+V.note.5, NOTE.note.25, and NOTE.note.1 once per route; the wall runs - NOTE.note.7, NOTE.note.5 (and .14), NOTE.note.12,
+V.note.4 while the white cells enter; the cutaway, the crack, the clot and the large heart - their reviewed notes
+(NOTE.note.30, .19, .21, .33) as in SCENES V.6.
+
+Lines beside a «Дараах» button (UI_RULES J.10 ruling 9, about 29): if these rows are shown in the caption layout with
+the button, their line 2 is too long and they need the `none` mark (the next press elsewhere) or the explain layout -
+V1-02.fbr.1 (34), V2-02.fbr.1 (40), V4-02.fbr.1 (38), V4-03.fbr.1 (33), V4-04.fbr.1 (42), V4-05.fbr.1 (34), V4-05.fbr.2
+(32), V5-03.fbr.1 (40), V5-05.fbr.1 (38), V5-05.fbr.2 (30), V6-03.fbr.1 (35). The marks of section 18 are not set for
+route V in this pass (the lesson-designer proposes them with the build; the tool reads V ids once the filter exists).
+
+Rows: 523 live before + 60 new = 583 live + 22 retired; OVER 0. PROV rows added: V.menu.1, V.note.3, V.note.5,
+V.ride.cap.1 (G-197*), V4-04.fbr.1, V4-05.fbr.2, V5-03.fbr.1 (G-071*). Physician's read (as section 21; listed here, not
+repeated there): V5-05.fbr.1 (heart attack defined as muscle dying for want of blood) and V1-02.fbr.1. Biology
+teacher's read (as section 20; listed here): every row of this section, with these questions: «капсул» (GLOSSARY question 34); «зураас» and «том судсууд» (question
+38); «Улаан эс шиг жижиг болсноо төсөөлөөрэй» natural?; «Өвөө 15 настай байхад, чамтай чацуу.» as a caption phrase;
+«... цус дутагдах / тул үхжинэ» - is the muscle read as the subject?; «Цонхоор харах» for "watch from the window".
 
