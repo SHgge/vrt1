@@ -44,7 +44,18 @@ device checks queued. Built behind a flag (`?preview=1&u02=1`) until the owner a
       tools/blender/makehuman/), 5,200 tris, 65 kB GLB, 1.70 m, neutral; heart fits F-201. Open: heart elevation +5.8 deg vs
       UI-151 +3..+5 (xr: plinth or band); body-u02.glb not yet in DEV_ONLY_ASSETS (render); README body.py section;
       bio check of neutrality on the opaque captures.
-- [ ] 5 Wave B build
+- [ ] 5 Wave B build (started 2026-12-08 after E-004; all behind ?preview=1&u02=1; one owner per directory):
+      lesson: route string filter FIRST (D-037 #4; may edit tools/strings-from-script.mjs), SCENES fixes (bio round 2
+        S-1..S-13 + D-040 ruling 5), u02 route skeleton (src/lesson, src/ui, src/scenes, docs/lesson, tools/strings*)
+      art: body.js loader + Bio_GlassShell, ribs 1-10 + lungs in body.py, vessel tree centreline table + sweep, flow
+        streaks + pulse light (Bio_HeartModel band), pod + ride wall look (src/bio, tools/blender, dev scene u02-body)
+      sim: ride motion (Ride_Root, co-moving neighbours, near-wall lane), L2 blood column + plug, ECG data on the
+        cardiac driver (src/sim, dev scene u02-sim)
+      xr: u02 room layout (body, plinth / heart elevation, logo wall + pod badge), L0/L1/L2 zoom fades, ride
+        controller (press, countdown, calm, ride=fade), ECG trace on the monitor, UI-152 re-rule (src/core, UI_RULES)
+      render: controller PNGs at 512^2 (D-037 #3), budget rows for D.7 states, Bio_GlassShell review (src/render,
+        webpack, PERF_BUDGET)
+      sound: part V cues (src/audio, dev scene u02-audio)
 - [ ] 6 Wave C review, device checks, adult ride test
 
 ## Evidence
