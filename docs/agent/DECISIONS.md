@@ -501,3 +501,13 @@ strings out of the main chunk) BEFORE any Update 02 line enters the string table
 (5) the vessel tree ships as a centreline table swept at load, not as mesh bytes. The 2.4 MB headset limit is not
 raised; the Update 02 route builds only what it uses.
 Why: keeps programs <= 40 and bytes inside the limits with margin; the ride's frame time is the main risk.
+
+## D-038 Backdrop colour: Powder (owner)
+
+Date: 2026-12-07 22:47 +0800
+By: the owner, after a three-colour comparison page (sage #A7B9B1, stone #C9C1B6, powder #AEBFCC): "option 3".
+Decision: the curved cove behind the body uses Backdrop Powder `#AEBFCC` (ART_BIBLE V.1.4) on the Update 02 route;
+Sage stays the documented fallback. Art keeps it a soft grey-blue far from UI Cyan; the vein colour stays dark plum,
+never blue (F-010), and the teacher guide keeps the note that textbook blue for veins is only a code, so the blue
+backdrop is not read as "veins are blue". Mounts and cove gradient are re-tinted to match by cell-lookdev-artist.
+Why: the owner's choice; contrast with the body rim and vessels stays inside the V.6 table (Powder 22/20/22; 18).
