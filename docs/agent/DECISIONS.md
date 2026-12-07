@@ -540,3 +540,16 @@ the biomedical-content-expert re-rules how the "what if" states appear on a body
 grandfather (label the body as a model; the story frame and NOTE.note.33 stay). (3) Art amends ART_BIBLE part V for
 the denser in-situ look (vessel density, faint ribs, ECG) within the D-037 budget.
 Why: the owner wants children to see the heart, its vessels and the flow where they really are, then how it blocks.
+
+## D-041 MakeHuman CC0 inputs for the body (R13)
+
+Date: 2026-12-07 23:09 +0800
+By: main session under D-008 (R13 verdict: allowed with conditions).
+Decision: E-004 builds the body from the MakeHuman hm08 base.obj + the six `<race>-<gender>-young` macro targets +
+macro.json from mpfb2 commit 3dd4b202ab5c2f1ac47e391d89302e0258ca3803 (CC0 1.0), fetched by plain download and
+COMMITTED (about 2.6 MB) with LICENSE.ASSETS.md and SHA-256 sums in tools/blender/makehuman/ (never in src/). Body =
+neutral young adult, equal race and gender mix (generic, not Bat or the grandfather, bio V-16). Conditions from R13:
+no CC-BY packs, no third-party or genitalia proxies, no MPFB / MakeHuman code copied (own parser in tools/blender/),
+no MakeHuman name or logo as endorsement; helper vertices >= 13380 deleted; remesh / smooth the head (no face detail);
+decimate to the Body_Shell budget. Only the derived GLB ships.
+Why: verified CC0 inputs give a realistic adult shape; committing them guards against the unstable asset hosting.
