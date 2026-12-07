@@ -235,9 +235,9 @@ export function startDevScene(globals, frameHooks, options) {
 			bytes = b.bytes;
 			landmarks = b.gltf.scene.userData.landmarks || null;
 			b.gltf.scene.traverse((o) => {
-				if (o.isMesh && o.name === 'Body_Shell') shell = o;
+				if (o.isMesh && (o.name === 'Body_Shell' || o.name === 'Body_Skin')) shell = o;
 			});
-			if (!shell) throw new Error('Body_Shell not found in the GLB');
+			if (!shell) throw new Error('Body_Skin / Body_Shell not found in the GLB');
 			const mode = query.shell || 'glass';
 			if (mode === 'opaque') shell.material = new THREE.MeshStandardMaterial({ name: 'Dev_ShellOpaque', color: 0xb9b6b0, roughness: 0.75 });
 			else shell.material = createGlassShellMaterial();

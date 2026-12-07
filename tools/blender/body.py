@@ -84,7 +84,11 @@ def log(*a):
     print('[body.py %5.1fs]' % (time.time() - T0), *a, flush=True)
 
 
-ARGS = {'out': '', 'height': 1.70, 'voxel': 0.004, 'tris': 5200, 'abd': 19.0, 'elbow': 6.0, 'fair': 400, 'ear': 1.3, 'fingers': 0.9, 'web': 0.007, 'hand': 2.6, 'handinfl': 0.0025, 'foot': 1.8, 'footinfl': 0.001, 'vgf': 0.05, 'detail': 0.5, 'obj': ''}
+ARGS = {'out': '', 'height': 1.70, 'voxel': 0.004, 'tris': 5200, 'abd': 19.0, 'elbow': 6.0, 'fair': 400, 'ear': 1.3, 'fingers': 0.9, 'web': 0.007, 'hand': 2.6, 'handinfl': 0.0025, 'foot': 1.8, 'footinfl': 0.001, 'vgf': 0.05, 'detail': 0.5, 'obj': '',
+        # T-008 Wave B: the inner parts in the same blended mesh (0 = the E-004 shell alone), the vessel table module, a dev cache
+        'inner': 1, 'table': 'src/bio/vessel-table.js', 'cache': ''}
+# arguments that change the skin stage (the cache key)
+SHELL_ARGS = ('height', 'voxel', 'tris', 'abd', 'elbow', 'fair', 'ear', 'fingers', 'web', 'hand', 'handinfl', 'foot', 'footinfl', 'vgf', 'detail')
 _argv = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
 for _i in range(0, len(_argv) - 1, 2):
     _k = _argv[_i].lstrip('-')
@@ -614,6 +618,17 @@ def decimate(V, T, target, keep=None):
     return evaluated(ob)
 
 
+def decimate_nosym(V, T, target, name):
+    """Collapse to `target` triangles, no symmetry, no weights (the lungs:
+    the left lung has the cardiac notch)."""
+    ob = blender_mesh(name, V, T)
+    mod = ob.modifiers.new('decimate', 'DECIMATE')
+    mod.decimate_type = 'COLLAPSE'
+    mod.ratio = min(1.0, target / len(T))
+    mod.use_collapse_triangulate = True
+    return evaluated(ob)
+
+
 def taubin(V, T, iters, lam=0.5, mu=-0.53, w=None):
     n = len(V)
     E = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]])
@@ -658,7 +673,7 @@ def vertex_normals(V, T):
 # --------------------------------------------------------------------------
 
 
-def write_glb(path, name, V, N, T, extras):
+def write_glb(path, name, V, N, T, extras, region=None):
     binbuf = bytearray()
     views, accessors = [], []
 
@@ -691,7 +706,16 @@ def write_glb(path, name, V, N, T, extras):
     pa = accessor(view(q4.tobytes(), 34962, 8), 5122, len(V), 'VEC3', True, [int(v) for v in q.min(axis=0)], [int(v) for v in q.max(axis=0)])
     n4 = np.zeros((len(V), 4), dtype=np.int8)
     n4[:, :3] = np.clip(np.round(N * 127), -127, 127).astype(np.int8)
-    na = accessor(view(n4.tobytes(), 34962, 4), 5120, len(V), 'VEC3', True)
+    if region is not None:
+        n4[:, 3] = np.asarray(region, dtype=np.uint8).view(np.int8)
+    nv = view(n4.tobytes(), 34962, 4)
+    na = accessor(nv, 5120, len(V), 'VEC3', True)
+    attrs = {'POSITION': pa, 'NORMAL': na}
+    if region is not None:
+        # `_REGION` (0 skin, 1 lung, 2 kidney, 3 rib arc, 4 rib cartilage): the
+        # normal's padding byte, one UNSIGNED_BYTE per vertex (render B.3 1)
+        accessors.append({'bufferView': nv, 'byteOffset': 3, 'componentType': 5121, 'count': int(len(V)), 'type': 'SCALAR'})
+        attrs['_REGION'] = len(accessors) - 1
     it = T.astype(np.uint16).ravel()
     ia = accessor(view(it.tobytes(), 34963), 5123, len(it), 'SCALAR')
     while len(binbuf) % 4:
@@ -703,7 +727,7 @@ def write_glb(path, name, V, N, T, extras):
         'scene': 0,
         'scenes': [{'name': 'Body', 'nodes': [0], 'extras': extras}],
         'nodes': [{'name': name, 'mesh': 0, 'translation': [round(float(v), 7) for v in c], 'scale': [round(h, 7)] * 3}],
-        'meshes': [{'name': name, 'primitives': [{'attributes': {'POSITION': pa, 'NORMAL': na}, 'indices': ia, 'mode': 4}]}],
+        'meshes': [{'name': name, 'primitives': [{'attributes': attrs, 'indices': ia, 'mode': 4}]}],
         'accessors': accessors,
         'bufferViews': views,
         'buffers': [{'byteLength': len(binbuf)}],
@@ -734,8 +758,8 @@ def write_obj(path, V, T):
 # --------------------------------------------------------------------------
 
 
-def main():
-    sums = check_inputs()
+def build_shell(sums):
+    """Stages 1-6: the posed, smoothed, decimated skin (cacheable)."""
     V, groups = read_obj(os.path.join(MH, 'base.obj'))
     body = np.array(groups['body'], dtype=np.int64)
     assert body.max() < BODY_VERTS and body.shape[1] == 4
@@ -839,7 +863,7 @@ def main():
     if ARGS['obj'] and not ARGS['out']:
         write_obj(ARGS['obj'], Vb, T)
         log('debug OBJ (posed, unsmoothed) ->', ARGS['obj'])
-        return
+        raise SystemExit(0)
 
     band = 3 * LEVELS[-1] + 2 * H
     F, xs, ys, zs = sdf_grid(Vb, T, band)
@@ -863,6 +887,33 @@ def main():
     if ARGS['obj']:
         write_obj(ARGS['obj'], Vd, Td)
 
+    return {'Vd': Vd, 'Td': Td, 'Nd': Nd, 'Fs': Fs, 'xs': xs, 'ys': ys, 'zs': zs, 'J': J, 'L': L, 'heart_y': heart_y,
+            'nbody': len(body), 'ntn': len(Tn)}
+
+
+def load_or_build_shell(sums):
+    """The shell stage, optionally cached (`--cache <file.npz>`: dev aid for
+    iterating on the inner parts and the vessel table; the cache is keyed by
+    the shell arguments and the input sums, so a stale cache is rebuilt)."""
+    key = json.dumps({'args': {k: v for k, v in ARGS.items() if k in SHELL_ARGS}, 'sums': sums}, sort_keys=True)
+    path = ARGS['cache']
+    if path and os.path.exists(path):
+        z = np.load(path, allow_pickle=True)
+        if str(z['key']) == key:
+            S = z['S'].item()
+            log('shell from cache', path)
+            return S
+    S = build_shell(sums)
+    if path:
+        np.savez(path, key=key, S=np.array(S, dtype=object))
+        log('shell cached ->', path)
+    return S
+
+
+def main():
+    sums = check_inputs()
+    S = load_or_build_shell(sums)
+    Vd, Td, Nd, Fs, xs, ys, zs, J, L, heart_y = (S[k] for k in ('Vd', 'Td', 'Nd', 'Fs', 'xs', 'ys', 'zs', 'J', 'L', 'heart_y'))
     bvh = BVHTree.FromPolygons([tuple(v) for v in Vd], [tuple(int(i) for i in t) for t in Td], all_triangles=True)
     chest_front = bvh.ray_cast(Vector((0.0, heart_y, 1.0)), Vector((0.0, 0.0, -1.0)))[0].z
     chest_back = bvh.ray_cast(Vector((0.0, heart_y, -1.0)), Vector((0.0, 0.0, 1.0)))[0].z
@@ -871,9 +922,9 @@ def main():
         'source': 'tools/blender/body.py (E-004)',
         'inputs': 'MakeHuman hm08 base.obj + six <race>-<gender>-young macro targets at 1/6, mpfb2 commit 3dd4b202, CC0 1.0',
         'sha256': sums,
-        'args': {k: v for k, v in ARGS.items() if k not in ('out', 'obj')},
+        'args': {k: v for k, v in ARGS.items() if k not in ('out', 'obj', 'cache', 'table')},
         'frame': 'metres, Y up, +Z = the body front (faces the viewer), +X = the body LEFT, soles at y 0, chest mid-depth at the heart level z 0',
-        'stats': {'triangles': int(len(Td)), 'vertices': int(len(Vd)), 'baseBodyTriangles': int(2 * len(body)), 'netsTriangles': int(len(Tn))},
+        'stats': {'triangles': int(len(Td)), 'vertices': int(len(Vd)), 'baseBodyTriangles': int(2 * S['nbody']), 'netsTriangles': int(S['ntn'])},
         'landmarks': {
             'height': round(float(Vd[:, 1].max()), 4),
             'heartLevelY': round(heart_y, 4),
@@ -884,8 +935,56 @@ def main():
             'handL': rnd(J['joint-l-hand']), 'handR': rnd(J['joint-r-hand']),
         },
     }
+    name, Vo, No, To, region = 'Body_Shell', Vd, Nd, Td, None
+    if ARGS['inner']:
+        # T-008 Wave B: lungs, kidneys, rib arcs and the skin in ONE blended
+        # mesh `Body_Skin`, index order lungs, kidneys, ribs, skin (render
+        # addendum B.3 rulings 1, 3; ART_BIBLE V.9.2, V.9.3)
+        sys.path.insert(0, HERE)
+        import body_inner
+        import body_tree
+        helpers = {'surface_nets': surface_nets, 'project': project, 'quads_to_tris': quads_to_tris, 'orient_by_field': orient_by_field,
+                   'decimate_nosym': decimate_nosym, 'taubin': taubin, 'vertex_normals': vertex_normals, 'blur': blur}
+        heart_glb = os.path.join(HERE, '..', '..', 'src', 'assets', 'models', 'heart-e003.glb')
+        inner = body_inner.build_inner(S, heart_glb, chest_front, chest_back, H, helpers, log)
+        parts = inner['parts'] + [('skin', Vd, Nd, Td, np.ones(len(Vd)))]
+        Vs, Ns, Ts, Rs = [], [], [], []
+        ranges = {}
+        base = 0
+        tri0 = 0
+        for reg, V, N, T, w in parts:
+            Vs.append(V)
+            # the rib rods' end fade (0..1) is carried by the normal's length
+            # (0.3..1; the shader normalises), so `_REGION` stays a plain code
+            Ns.append(N / np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9) * (0.3 + 0.7 * np.clip(w, 0, 1))[:, None])
+            Ts.append(T + base)
+            Rs.append(np.full(len(V), body_inner.REGION[reg], dtype=np.uint8))
+            key = {'lung': 'lungs', 'kidney': 'kidneys', 'rib': 'ribs', 'cartilage': 'ribs', 'skin': 'skin'}[reg]
+            r0, r1 = ranges.get(key, (tri0 * 3, tri0 * 3))
+            ranges[key] = (min(r0, tri0 * 3), (tri0 + len(T)) * 3)
+            base += len(V)
+            tri0 += len(T)
+        Vo, No, To, region = np.concatenate(Vs), np.concatenate(Ns), np.concatenate(Ts), np.concatenate(Rs)
+        name = 'Body_Skin'
+        extras['drawRanges'] = {k: [int(a), int(b - a)] for k, (a, b) in ranges.items()}
+        extras['drawRanges']['all'] = [0, int(len(To) * 3)]
+        extras['heart'] = dict(inner['place'])
+        extras['heart']['caps'] = {k: {'c': rnd(c), 'axis': rnd(a), 'r': round(float(r), 4)} for k, (c, a, r) in sorted(inner['caps'].items())}
+        extras['kidneys'] = [rnd(c) for c in inner['kidneys']]
+        extras['stats']['skinTriangles'] = int(len(Td))
+        extras['stats']['triangles'] = int(len(To))
+        extras['stats']['vertices'] = int(len(Vo))
+        extras['stats']['parts'] = {k: int(v[1] // 3) for k, v in extras['drawRanges'].items()}
+        extras['source'] = 'tools/blender/body.py (E-004, T-008 Wave B: lungs, kidneys, ribs 1-10)'
+        log('Body_Skin: %d triangles, %d vertices, ranges %s' % (len(To), len(Vo), extras['drawRanges']))
+        if len(To) > 10000:
+            raise SystemExit('body.py: Body_Skin has %d triangles (render limit 10,000)' % len(To))
+        if ARGS['table']:
+            table = ARGS['table'] if os.path.isabs(ARGS['table']) else os.path.join(HERE, '..', '..', ARGS['table'])
+            meta = body_tree.build_table(S, inner, (chest_front, chest_back), log, table)
+            extras['vesselTable'] = {k: meta[k] for k in ('segments', 'points', 'bytes', 'twigPairs', 'centrelineM')}
     if ARGS['out']:
-        n = write_glb(ARGS['out'], 'Body_Shell', Vd, Nd, Td, extras)
+        n = write_glb(ARGS['out'], name, Vo, No, To, extras, region)
         log('wrote %s (%d bytes)' % (ARGS['out'], n))
     log('extent x %.3f..%.3f y %.3f..%.3f z %.3f..%.3f' % (Vd[:, 0].min(), Vd[:, 0].max(), Vd[:, 1].min(), Vd[:, 1].max(), Vd[:, 2].min(), Vd[:, 2].max()))
 

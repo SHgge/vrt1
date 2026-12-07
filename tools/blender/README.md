@@ -108,3 +108,45 @@ Imports `heart.py` as a module (its own arguments are read only when it is the s
 
 Takes several minutes (the 2048^2 AO bake dominates). Rules as for heart.py: never edit the result by hand, nothing
 downloaded, rebuild and re-shoot `?dev=u01-heart-e002` after any change.
+
+## body.py - the transparent body, its inner parts and the vessel table (E-004, T-008 Wave B, D-037, D-039, D-041)
+
+```sh
+/Applications/Blender.app/Contents/MacOS/Blender -b --factory-startup \
+    -P tools/blender/body.py -- --out src/assets/models/body-u02.glb
+# writes src/assets/models/body-u02.glb AND the generated module src/bio/vessel-table.js (--table)
+```
+
+About 10 s; deterministic (no random numbers; the same arguments give the same bytes). Inputs: the CC0 MakeHuman hm08
+files in `tools/blender/makehuman/` (checked against `SHA256SUMS` before reading, D-041) and the shipped heart
+`src/assets/models/heart-e003.glb` (read, never written). Own code only: no MakeHuman / MPFB code (R13 condition 3).
+
+| Argument | Default | What |
+|---|---|---|
+| `--out` | (none) | the body GLB (`src/assets/models/body-u02.glb` is the shipped one) |
+| `--table` | `src/bio/vessel-table.js` | the generated vessel-table module ('' = none); never edit it by hand |
+| `--inner` | `1` | `0` = the E-004 skin alone (`Body_Shell`, no table) |
+| `--cache` | (none) | dev aid: an `.npz` of the skin stage (keyed by the skin arguments and the input sums) so the inner parts and the table rebuild in about 1 s; keep it in a scratch folder |
+| `--height` `--tris` `--abd` `--elbow` ... | see `ARGS` | the skin stage (E-004; `docs/research/experiments/E-004-makehuman-body.md`) |
+
+Stages: (1-6) the skin as E-004 (parse, six young targets at 1/6, pose, SDF, region smoothing, surface nets, decimate
+to 5,200 triangles); (7) `body_inner.py`: the E-003 heart placed as the E-004 fit (apex at the 5th intercostal space 7 cm
+left of the midline, its front 2.5 cm behind the skin; its twelve great-vessel cut ends found in the GLB and named),
+the two lungs (a field: inside the chest wall 2.2 cm under the skin, above the diaphragm domes - the right higher - ,
+under the apex domes, outside the mediastinum, 8 mm clear of the heart; surface nets; 720 triangles each), two kidney
+beans (T12-L3, the right lower), the front and side arcs of ribs 1-10 as thin rods 1.5 cm under the skin (cartilages
+1-7 to the breastbone's edge, 8-10 to the cartilage above; rod ends faded through the normal's length) and a faint
+breastbone outline (F-211, bio D-040 ruling 2); (8) one mesh `Body_Skin`, index order lungs, kidneys, ribs, skin, at
+most 10,000 triangles (render B.3), `_REGION` per vertex in the normal's padding byte (0 skin, 1 lung, 2 kidney, 3 rib
+arc, 4 rib cartilage), scene extras `drawRanges` (`all`, `lungs`, `kidneys`, `ribs`, `skin`: [first index, count]),
+`heart` (placement, the cut ends, heart.py's great-vessel centrelines with their oxygen class for `uVesselBlood`),
+`kidneys`; (9) `body_tree.py`: the vascular tree as a centreline table (T1 trunks and T2 branches, every deep vein made
+beside its artery and ending in the same spot, the venae cavae, brachiocephalic, jugular, cephalic, basilic and great
+saphenous veins on their own courses, the pulmonary arteries and veins from the heart's cut ends through hilum, 3 / 2
+lobar and 10 segmental branches per lung; every point pushed at least its radius plus 2-4 mm inside the skin; format
+in the file's docstring), packed and written as base64 into `src/bio/vessel-table.js`. The twigs (T3) are seeded at
+load by `src/bio/vessel-tree.js`.
+
+Frame of the GLB and the table: metres, Y up, +Z the body's front (faces the viewer), +X the body's LEFT, soles at y 0,
+x 0 the midline, z 0 the chest's mid-depth at the heart level. Rules as for the heart: never edit the result by hand,
+nothing downloaded beyond the pinned CC0 inputs, rebuild and re-shoot `?dev=u02-art` after any change.

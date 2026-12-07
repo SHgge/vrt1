@@ -350,7 +350,7 @@ export function createWallMaterial(paving, grain) {
  * optional baked relief and optional skirts on the hole's edge.
  */
 function buildRing(spec) {
-	const R = SIZES.lumenRadius;
+	const R = spec.R || SIZES.lumenRadius;
 	const { x0, x1, s0, s1, step, hole, maxDist, relief, eye, seatHole } = spec;
 	const cutouts = spec.cutouts || [];
 	const nx = Math.round((x1 - x0) / step);
@@ -631,6 +631,93 @@ export function createWall(options = {}) {
 			draws: meshes.length,
 			seatHoleRadius: seatHole,
 			pavingMs: paving.ms,
+			buildMs: Math.round(performance.now() - t0),
+		},
+	};
+}
+
+/**
+ * The ride's wall (T-008 Update 02, ART_BIBLE V.4.3; UI_RULES UI-141,
+ * UI-147; render V02 2.2 option B, V-C2): the SAME lining at the ride's
+ * magnification (about 310,000x: lining cells 9-15 m long), a plain under
+ * the pod (the 3 mm LAD's curvature is invisible at this scale), built once
+ * as a FINITE stretch that `Ride_Root` (sim / xr) slides past the still pod:
+ * the lane band 44 x 8 m on a 0.25 m grid (no baked relief: the bulges read
+ * by broad shading only) and a far plane on a 2 m grid to the haze, flush
+ * with it. Look levers for low vection (UI-147): matte (no highlight that
+ * slides), a faint grazing sheen only, low contrast (cell-to-cell albedo
+ * about 5 %, seams at most about 5 %, relief shading halved), the paving at
+ * 62 m and the fine grain at 47 m per repeat (no repeat divides the other),
+ * features stretched ALONG the axis (the aligned lining, F-035). Its own
+ * `Bio_Wall` instance (0 programs; resident textures).
+ *
+ * Group `Ride_Wall` in the RIDE frame: local +X (the flow) is turned to seat
+ * forward (-Z), the plane `depth` metres under the eye (art 3-4 m, bio R-9);
+ * x from -8 m (behind) to +36 m (ahead) on the lane, the far plane from -20
+ * to +50 m: a ride of up to 16 m keeps every edge beyond the 20 m haze.
+ * Options: depth (3.5), magnification (310,000), lane (8 m wide).
+ */
+export const RIDE_WALL = Object.freeze({
+	depth: 3.5,
+	magnification: 310000,
+	relief: 0.9,
+	spec: 0,
+	sheen: 0.15,
+	gloss: 6,
+	wrap: 0.45,
+	haze: 0.55,
+});
+
+export function createRideWall(options = {}) {
+	const t0 = performance.now();
+	pavingCache ||= createPavingTexture();
+	grainCache ||= createGrainTexture();
+	const material = createWallMaterial(pavingCache.texture, grainCache);
+	const u = material.uniforms;
+	const scale = (options.magnification || RIDE_WALL.magnification) / 20000;
+	u.uPaveRepeat.value = PAVE_REPEAT_M * scale;
+	u.uGrainRepeat.value = GRAIN_REPEAT_M * scale;
+	u.uRelief.value = RIDE_WALL.relief;
+	u.uSpec.value = RIDE_WALL.spec;
+	u.uSheen.value = RIDE_WALL.sheen;
+	u.uGloss.value = RIDE_WALL.gloss;
+	u.uWrap.value = RIDE_WALL.wrap;
+	// the wall stays the visible still reference through the haze (UI-147:
+	// fog share at d <= 60 %): the wall reddens slower than the cells
+	u.uHazeStrength.value = RIDE_WALL.haze;
+	// local +X (the flow) is seat forward after the group's turn
+	u.uFlowDir.value.set(0, 0, -1);
+	material.name = 'Bio_Wall';
+	const R = 1e6;
+	const eye = new THREE.Vector3(0, 1e3, 0);
+	const lane = (options.lane || 8) / 2;
+	const near = buildRing({ R, x0: -8, x1: 36, s0: -lane, s1: lane, step: 0.25, eye });
+	const far = buildRing({ R, x0: -20, x1: 50, s0: -30, s1: 30, step: 2, eye, cutouts: [{ x0: -8, x1: 36, s0: -lane, s1: lane }] });
+	const group = new THREE.Group();
+	group.name = 'Ride_Wall';
+	group.rotation.y = Math.PI / 2;
+	group.position.y = SIZES.eyeAboveWall - (options.depth || RIDE_WALL.depth);
+	group.userData.exaggeration = 'art-estimate';
+	const meshes = [];
+	for (const [name, geometry, order] of [
+		['Ride_Wall_Near', near, 50],
+		['Ride_Wall_Far', far, 60],
+	]) {
+		geometry.computeBoundingSphere();
+		const mesh = new THREE.Mesh(geometry, material);
+		mesh.name = name;
+		mesh.renderOrder = order;
+		group.add(mesh);
+		meshes.push(mesh);
+	}
+	return {
+		group,
+		material,
+		stats: {
+			triangles: meshes.reduce((a, m) => a + m.geometry.index.count / 3, 0),
+			draws: meshes.length,
+			paveRepeatM: u.uPaveRepeat.value,
+			grainRepeatM: u.uGrainRepeat.value,
 			buildMs: Math.round(performance.now() - t0),
 		},
 	};

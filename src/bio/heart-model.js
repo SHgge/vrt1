@@ -117,6 +117,21 @@ export const HEART_BEAT = Object.freeze({
 export const HEART_PHASE = { value: new THREE.Vector2(0, 0) };
 
 /**
+ * Update 02 (T-008; ART_BIBLE V.9.1, V.9.5, V.9.7): ONE shared set of body
+ * flow uniforms, written once per frame by src/bio/body-flow.js from the
+ * cardiac driver (0 buffer writes). Read by every `Bio_HeartModel` instance
+ * (the in-body heart's LAD and the vessel-tree band); inert on the Update 01
+ * route (uVesselBlood 0, no band 7 geometry).
+ *   uFlowX  x arterial travel, y venous travel, z coronary travel (m, true
+ *           body metres, wrapped at 30 m), w streak strength 0..1
+ *   uPulse  x pulse front along s (m), y lift 0..1, z half length (m), w 0
+ */
+export const HEART_FLOW = {
+	uFlowX: { value: new THREE.Vector4(0, 0, 0, 1) },
+	uPulse: { value: new THREE.Vector4(-9, 0, 0.35, 0) },
+};
+
+/**
  * Squeeze amounts at time `t` seconds after the first heart sound of the
  * current beat (period in seconds; 70/min = 0.857): ventricles squeeze
  * over the first-to-second-sound gap (about 320 ms at 70, 272 ms at 100,
@@ -696,6 +711,11 @@ attribute vec4 aBand;
 uniform vec2 uPhase;
 uniform vec4 uContract;
 uniform float uScar;
+uniform float uTreeFloor;
+uniform float uTreeWall;
+uniform vec4 uFocus;
+uniform vec4 uLadColumn;
+uniform vec4 uLadGeo;
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
 varying vec3 vRest;
@@ -711,6 +731,45 @@ void main() {
 	vUv = uv;
 	vec3 p = position;
 	vec3 n = normal;
+	// body vessel tree (band 7, Update 02): position = centreline, normal =
+	// radial direction, aBand.z = true radius; the drawn radius never falls
+	// under the floor angle (0.20 deg trunks, 0.15 deg branches and twigs,
+	// UI-80) at this vertex's distance: X-35. No beat deformation.
+	if ( aBand.x > 6.5 ) {
+		vec4 cw = modelMatrix * vec4( position, 1.0 );
+		float sc = length( modelMatrix[ 0 ].xyz );
+		float fl = uTreeFloor * ( color.r < 0.1 || ( color.r > 0.37 && color.r < 0.47 ) ? 1.33 : 1.0 );
+		// L1 / L2: beyond the focus radius the tube thins away and pales into
+		// Network Mist (the body continues out of the view; never a cut end)
+		float fo = uFocus.w > 0.0 ? smoothstep( uFocus.w * 0.7, uFocus.w, distance( position, uFocus.xyz ) ) : 0.0;
+		fo = max( fo, uTreeWall * step( 1.5, color.b ) );
+		p = position + normal * max( aBand.z, fl * length( cameraPosition - cw.xyz ) / max( sc, 1e-5 ) ) * ( 1.0 - fo );
+		vRest = position;
+		vRegion = color;
+		vBand = vec4( aBand.xyz, max( aBand.w, fo ) );
+		vContractA = 1.0;
+		vec4 tw = modelMatrix * vec4( p, 1.0 );
+		vWorldPos = tw.xyz;
+		vWorldNormal = normalize( mat3( modelMatrix ) * n );
+		vM0 = vec3( 1.0, 0.0, 0.0 );
+		vM1 = vec3( 0.0, 1.0, 0.0 );
+		vM2 = vec3( 0.0, 0.0, 1.0 );
+		vec4 mvPosition = viewMatrix * tw;
+		gl_Position = projectionMatrix * mvPosition;
+		#include <fog_vertex>
+		return;
+	}
+	// the LAD's blood column narrows over the plaque (V.9.7, bio A-1; sim
+	// uLadColumn.x = diameter narrowing at the throat): sin^2 up to the throat
+	// at 0.4 of the plaque's length, cos^2 down beyond (age-u01 shape);
+	// aBand.z = LAD s (m true), uLadGeo = (throat s, plaque length, radius)
+	if ( aBand.x > 2.5 && aBand.x < 3.5 && aBand.z > 0.0 && uLadColumn.x > 0.0 && uLadGeo.w > 0.5 ) {
+		float d = aBand.z - uLadGeo.x;
+		float up = uLadGeo.y * 0.4;
+		float dn = uLadGeo.y * 0.6;
+		float prof = d < 0.0 ? pow( sin( 1.5708 * clamp( ( d + up ) / up, 0.0, 1.0 ) ), 2.0 ) : pow( cos( 1.5708 * clamp( d / dn, 0.0, 1.0 ) ), 2.0 );
+		p -= normal * uLadGeo.z * uLadColumn.x * prof;
+	}
 	float L = ${f5(HEART.ventricleLength)};
 	float s = p.y / L;
 	// great vessels and caps (bands 4, 5): R carries the E-003 fade-out of the
@@ -788,6 +847,15 @@ uniform sampler2D uMapN; // object-space (heart frame, rest) normal * 0.5 + 0.5
 uniform float uMapOn;
 uniform vec3 uMapLit;    // 1 / lamp reference (litFrom)
 uniform float uArteryPaint; // 0 natural colour .. 1 Coronary Paint (X-28)
+// Update 02 (V.9.1, V.9.5, V.9.7): vessels show their blood in the body
+uniform float uVesselBlood;
+uniform vec3 uTreeCol[ 10 ];
+uniform vec4 uFlowX;
+uniform vec4 uPulse;
+uniform vec4 uLadColumn; // sim: narrowing 0..1, plaque mm, plug 0..1, pulse past the spot 0..1
+uniform vec4 uLadFlow;   // sim: streaks upstream, beyond the spot, pulse beyond, -
+uniform vec4 uLadGeo;    // throat s (m true), plaque length (m true), LAD radius (model m), on 0/1
+uniform float uOverlayEdge; // dashed outline level (-1 = follow the overlay level)
 varying vec2 vUv;
 varying vec3 vM0;
 varying vec3 vM1;
@@ -805,6 +873,16 @@ float h31( vec3 p ) { return fract( sin( dot( p, vec3( 127.1, 311.7, 74.7 ) ) ) 
 float hatchDist( vec3 p, vec3 dir ) {
 	float S = ${f5(HATCH.spacing)};
 	return abs( fract( dot( p, dir ) / S + 0.5 ) - 0.5 ) * S;
+}
+
+// streak dash 0..1 on a soft 30 % duty (s, travel and spacing in metres);
+// lane (0..1 round the tube, the tree's uv.x) splits the tube into three
+// staggered lanes, so the flow reads as fine flecks, never as rings
+float dashAt( float s, float x, float spacing, float phase, float lane ) {
+	float l = floor( fract( lane ) * 3.0 );
+	float u = fract( ( s - x ) / spacing + phase + l * 0.37 );
+	float across = 1.0 - smoothstep( 0.25, 0.5, abs( fract( lane * 3.0 ) - 0.5 ) );
+	return smoothstep( 0.0, 0.08, u ) * ( 1.0 - smoothstep( 0.2, 0.3, u ) ) * mix( 1.0, across, step( 0.0, lane ) );
 }
 
 void main() {
@@ -825,7 +903,7 @@ void main() {
 	vec4 tN = texture2D( uMapN, vUv );
 	bool mapped = uMapOn > 0.5 && band != 6;
 	vec3 mapAlb = tA.rgb * uMapLit;
-	float occ = vBand.y;
+	float occ = band == 7 ? 1.0 : vBand.y;
 	vec3 albedo = uCol[ 0 ];
 	float gloss = 1.0;
 	bool unlit = false;
@@ -846,13 +924,22 @@ void main() {
 		gloss = 1.25;
 	} else if ( band == 3 ) {
 		albedo = mapped ? mix( mapAlb, uCol[ 3 ], uArteryPaint ) : uCol[ 3 ];
+		albedo = mix( albedo, uTreeCol[ 0 ], uVesselBlood );
 		gloss = 1.1;
 	} else if ( band == 4 ) {
 		albedo = mapped ? mapAlb : uCol[ 4 ];
+		albedo = mix( albedo, uTreeCol[ vBand.z > 1.5 ? 1 : 0 ], uVesselBlood * step( 0.5, vBand.z ) );
 		gloss = 0.35;
 	} else if ( band == 5 ) {
 		albedo = mapped ? mapAlb : uCol[ 5 ];
+		albedo = mix( albedo, uTreeCol[ vBand.z > 1.5 ? 1 : 0 ], uVesselBlood * step( 0.5, vBand.z ) );
 		gloss = 0.0;
+	} else if ( band == 7 ) {
+		// the blood in a see-through vessel: tier and oxygen pick the colour,
+		// the twig ends fade to Network Mist (V.9.1)
+		int ci = int( vRegion.r * 16.0 + 0.5 );
+		albedo = mix( uTreeCol[ ci >= 6 ? ci - 6 : ci ], uTreeCol[ 6 ], vBand.w );
+		gloss = 0.3;
 	} else if ( band == 6 ) {
 		// the cut face: a matte specimen face (K.3.7)
 		gloss = 0.0;
@@ -885,12 +972,22 @@ void main() {
 		if ( art < 0.0045 ) albedo = art < 0.0024 ? uCol[ 7 ] : uCol[ 3 ];
 		if ( dLv < rCav || rv ) { albedo = uCol[ 7 ]; unlit = true; }
 	}
+	// the clot's plug at the LAD's throat ("what if", V.9.7): dark red, paler
+	// at its platelet-rich upstream head; never black
+	float ladD = vBand.z - uLadGeo.x;
+	bool lad = band == 3 && vBand.z > 0.0 && uLadGeo.w > 0.5;
+	float plug = 0.0;
+	if ( lad && uLadColumn.z > 0.0 ) {
+		// short, at the throat (about 6-7 mm true), never a growing worm
+		plug = ( 1.0 - smoothstep( 0.0028, 0.004, abs( ladD ) ) ) * uLadColumn.z;
+		albedo = mix( albedo, mix( uTreeCol[ 9 ], uTreeCol[ 9 ] * 1.45, smoothstep( -0.0015, -0.0035, ladD ) ), plug );
+	}
 	// wet film strength per band (R12 Q2.6): fat wettest, muscle and veins
 	// wet, atria a little less, great vessels glossy below the pericardial
 	// reflection and satin above it, caps matte. Fat is told from muscle by
 	// the albedo (fat G/R about 0.7 in linear light, muscle about 0.16).
 	float fatty = smoothstep( 0.3, 0.6, mapAlb.g / max( mapAlb.r, 0.001 ) );
-	float wet = band == 5 ? 0.0 : band == 4 ? mix( 0.32, 0.7, 1.0 - smoothstep( ${f5(HEART.ventricleLength + 0.035)}, ${f5(HEART.ventricleLength + 0.07)}, vRest.y ) ) : band == 3 ? 0.85 : mix( mix( 0.82, 1.0, fatty ), 0.72, vRegion.a );
+	float wet = band == 7 ? 0.25 : band == 5 ? 0.0 : band == 4 ? mix( 0.32, 0.7, 1.0 - smoothstep( ${f5(HEART.ventricleLength + 0.035)}, ${f5(HEART.ventricleLength + 0.07)}, vRest.y ) ) : band == 3 ? 0.85 : mix( mix( 0.82, 1.0, fatty ), 0.72, vRegion.a );
 	// E-003 (R12 Q2.6, bio E-002 H7 e): with the maps the adventitia above the
 	// pericardial reflection is satin-matte (no plastic sheen), below it wet
 	// bio E-003 n-1: the caval and pulmonary veins stay matte (H7) wherever
@@ -899,6 +996,9 @@ void main() {
 	if ( mapped && band == 4 ) wet *= smoothstep( 0.7, 0.78, mapAlb.g / max( mapAlb.r, 0.001 ) );
 	if ( mapped ) gloss = band == 4 ? 0.3 + 0.7 * smoothstep( 0.35, 0.7, wet ) : smoothstep( 0.0, 0.3, wet );
 	if ( mapped && band == 4 ) wet *= smoothstep( 0.3, 0.7, wet );
+	// the clot's plug is matte (no wet glint that would read as a light spot)
+	wet *= 1.0 - plug;
+	gloss *= 1.0 - plug;
 	albedo *= occ;
 	// supply overlay (diagram, X-30): pattern + lightness, never hue alone
 	float level = uOverlay.x;
@@ -915,7 +1015,7 @@ void main() {
 	}
 	vec3 hatchDir = normalize( vec3( 0.71, 0.71, 0.0 ) );
 	float dash = step( 0.45, fract( dot( vRest, vec3( 0.58, 0.58, 0.58 ) ) / 0.018 ) );
-	if ( band != 5 && band != 3 && band != 4 && ( level > 0.001 || spot > 0.001 || spotEdge > 0.001 ) ) {
+	if ( band != 5 && band != 3 && band != 4 && band != 7 && ( max( level, uOverlayEdge ) > 0.001 || spot > 0.001 || spotEdge > 0.001 ) ) {
 		float inR = smoothstep( 0.45, 0.6, m ) * level;
 		float region = max( inR, spot );
 		albedo = mix( albedo, uCol[ 8 ] * occ, 0.85 * region );
@@ -925,7 +1025,7 @@ void main() {
 		if ( uOverlay.y > 2.5 && spot < 0.5 ) pattern = 1.0 - smoothstep( 0.0028, 0.0036, length( fract( vRest / 0.016 ) - 0.5 ) * 0.016 );
 		albedo = mix( albedo, uCol[ 9 ], pattern * region );
 		// dashed outline at the border of the region and round each spot
-		float edge = level * ( 1.0 - smoothstep( 0.0, 1.8 * fwidth( m ), abs( m - 0.5 ) ) );
+		float edge = ( uOverlayEdge >= 0.0 ? uOverlayEdge : level ) * ( 1.0 - smoothstep( 0.0, 1.8 * fwidth( m ), abs( m - 0.5 ) ) );
 		albedo = mix( albedo, uCol[ 9 ], max( edge, spotEdge ) * dash );
 	}
 	vec3 N = normalize( vWorldNormal );
@@ -987,6 +1087,28 @@ void main() {
 			colour = colour * ( 1.0 - Fv * wet ) + wet * occ * ( uKeyColor * ( Dg * 0.25 / ( LdH * LdH ) * Fs * NdL ) + Fv * envc );
 		}
 	}
+	// flow streaks and the pulse light (V.9.5): lifted above the lit blood,
+	// not darkened by the key; arteries outward, veins toward the heart
+	if ( band == 7 || lad ) {
+		float ndv = clamp( dot( N, V ), 0.0, 1.0 );
+		colour *= 1.0 + 0.08 * pow( 1.0 - ndv, 3.0 );
+		int ci = band == 7 ? int( vRegion.r * 16.0 + 0.5 ) : 0;
+		bool veinFlow = ci >= 6;
+		int ti = veinFlow ? ci - 6 : ci;
+		float s = band == 7 ? vBand.y : vBand.z;
+		float k = band == 7 ? vRegion.g : 1.0;
+		float x = band == 7 ? ( veinFlow ? -uFlowX.y : uFlowX.x ) * k : uFlowX.z;
+		float str = ( ti < 2 ? 1.0 : ti < 4 ? 0.6 : 0.0 ) * uFlowX.w * ( 1.0 - vBand.w );
+		if ( lad ) str = uFlowX.w * mix( uLadFlow.x, uLadFlow.y, step( uLadGeo.x, s ) );
+		float dash = str > 0.0 ? dashAt( s, x, band == 7 ? 0.125 : 0.03, band == 7 ? vRegion.b : 0.0, band == 7 ? vUv.x : -1.0 ) * str : 0.0;
+		vec3 fleck = uTreeCol[ ( ti == 1 || ti == 3 ) ? 8 : 7 ];
+		colour = mix( colour, fleck * ( 0.75 + 0.25 * occ ), dash * 0.8 * ( 1.0 - plug ) );
+		// pulse: a long soft cosine envelope at real speed (arteries only)
+		float pw = band == 7 ? vRegion.a : mix( 1.0, uLadFlow.z, step( uLadGeo.x, s ) );
+		float pd = s + ( lad ? 0.03 : 0.0 ) - uPulse.x;
+		float env = abs( pd ) < uPulse.z ? 0.5 + 0.5 * cos( 3.14159 * pd / uPulse.z ) : 0.0;
+		colour *= 1.0 + 0.3 * env * uPulse.y * pw * exp( -s / 1.6 ) * ( 1.0 - plug );
+	}
 	// locator ring (K.3.2, bio A-9): a dashed cyan circle round the spot,
 	// lying over the surface (a darker gap inside the stroke), unlit
 	if ( uLocatorOn > 0.5 && band != 6 ) {
@@ -1026,6 +1148,11 @@ const COLOR_SLOTS = [
 	0x000000, // 11
 ];
 
+/** Update 02 tree colours (ART_BIBLE V.6, V.9.9; F-010): 0-5 T1 / T2 / T3
+ *  oxygen-rich then oxygen-poor, 6 Network Mist, 7 Flow Fleck, 8 Vein Fleck,
+ *  9 the clot's plug (D.11 Clot Dark). */
+const TREE_COLORS = [0xa8201a, 0x57232f, 0xb2382c, 0x66293a, 0xbe5646, 0x7a3447, 0xeadfdb, 0xe0483a, 0x7e3346, 0x5a1612];
+
 function litFrom(hex) {
 	const ref = new THREE.Color().setHex(0xfff6ea, THREE.SRGBColorSpace);
 	const c = new THREE.Color().setHex(hex, THREE.SRGBColorSpace);
@@ -1061,7 +1188,17 @@ export function createHeartMaterial() {
 			uMapOn: { value: 0 },
 			uMapLit: { value: MAP_LIT },
 			uArteryPaint: { value: 0 },
+			uVesselBlood: { value: 0 },
+			uTreeFloor: { value: Math.tan((0.15 * DEG) / 2) },
+			uTreeWall: { value: 0 },
+			uLadColumn: { value: new THREE.Vector4(0, 10, 0, 1) },
+			uLadFlow: { value: new THREE.Vector4(1, 1, 1, 0) },
+			uLadGeo: { value: new THREE.Vector4(0, 0.01, 0.0055, 0) },
+			uOverlayEdge: { value: -1 },
+			uFocus: { value: new THREE.Vector4(0, 0, 0, 0) },
 	});
+	uniforms.uTreeCol = { value: TREE_COLORS.map((h) => litFrom(h)) };
+	Object.assign(uniforms, HEART_FLOW);
 	uniforms.uCol = { value: COLOR_SLOTS.map((h, i) => (i === 7 ? new THREE.Color().setHex(h, THREE.SRGBColorSpace) : litFrom(h))) };
 	uniforms.uPhase = HEART_PHASE;
 	Object.assign(uniforms, ROOM_SHARED);
