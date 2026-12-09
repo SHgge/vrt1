@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-09 18:18 +0800 | HEAD at update: 17646b3 (+ this commit) | Branch: dev
+Updated: 2026-12-09 18:18 +0800 | HEAD at update: 46fe6db (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -37,7 +37,7 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 ## Uncommitted work expected
 
 - Running agents mid-edit (art: src/bio, src/dev/scene-u02-art.js;
-  qa: src/dev/audit-run.js, scene-u02-audio.js): not committable until each reports. Snapshot refs/wip/20261209-181000. MASTER_PROMPT.md, st1/st2.txt not ours.
+  qa: src/dev/audit*.js, scene-u02-audio.js; xr/sim/bio): not committable until each reports. Snapshot refs/wip/20261209-181826. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
