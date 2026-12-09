@@ -3699,7 +3699,7 @@ gives its look (V.4.2).
 Honesty rule: the pod's OUTLINE is a red cell's, so its diameter equals every red neighbour's; the world is magnified by
 one constant RMAG = pod diameter / 7.8 um `[F-002]`, computed by the build and shown on the strip (two significant
 figures, like the lens, K.4.4): about 310,000 at 2.4 m. What cannot be true: a red cell is 0.81 um thick at its centre and
-2.57 um at its rim (Evans-Fung, `[F-002]`; computed) = 0.25 m and 0.79 m at this RMAG, so no pod holds a seated child
+2.57 um at its rim (Evans-Fung, `[F-002]`; computed) = 0.25 m and 0.79 m at this RMAG **[CORRECTED 2026-12-09, bio experience-v3 part 2.4: that centre is the salt-solution model; in plasma the centre / rim ratio is 0.55 (F-003, the built rbc-geometry.js): centre 1.375 um = 0.40-0.43 m, rim 0.77-0.80 m, across 2.3-2.7 m]**, so no pod holds a seated child
 without being made THICKER. The pod is therefore a cell-shaped vehicle stretched in thickness only (diameter true, inside
 height about 1.8-2.0 m, xr's zones decide), declared by X-38 ("your pod is shaped like a red cell, but much thicker so
 that you fit; a real cell carries no one"; bio and lesson own the words). The neighbours keep the TRUE thin shape, so the
@@ -3707,7 +3707,7 @@ student can see the difference. (The art's first proposal - the capsule resting 
 4.7 m cell, its rim as a gunwale, no stretch - is withdrawn in favour of xr's single rest frame; it stays an option only
 if the adult ride test, DC-UI-30, rejects the window pod.)
 
-What RMAG about 310,000 makes of the world (all from FACTS, computed): red cell 2.4 m (0.25 m thick at the centre,
+What RMAG about 310,000 makes of the world (all from FACTS, computed): red cell 2.4 m (0.25 m **[CORRECTED: 0.40-0.43 m, F-003 ratio 0.55]** thick at the centre,
 0.79 m at the rim); platelet 3.6 x 1.0 um `[F-017]` = 1.1 x 0.3 m; white cell in flowing blood 6-8 um `[F-020]` =
 1.8-2.5 m (about a red cell's width, NOT the larger slide size); lining cell 30-50 um long and 10-30 um wide `[F-035]` =
 9-15 m x 3-9 m, its nuclear bulge (1-2 um, design value) 0.3-0.6 m high; a thin cap (55-65 um) = 17-20 m; a stent strut
@@ -3791,7 +3791,7 @@ The same wall as Scenes 1-3 (D.5, `[F-035, F-036, F-037]`), magnified about 15 t
 #### V.4.4 Neighbours
 
 - Red cells: the D.1 cell (Evans-Fung, RBC Thin / Thick, wrap lighting, per-instance colour and size variance), 2.4 m
-  across and TRULY thin (0.25 m at the centre, beside the stretched pod: X-38); near LOD (about 500-800 triangles, the dimple modelled) within about 12 m, the existing low disc beyond, haze
+  across and TRULY thin (0.25 m **[CORRECTED: 0.40-0.43 m; rim 0.77-0.80 m]** at the centre, beside the stretched pod: X-38); near LOD (about 500-800 triangles, the dimple modelled) within about 12 m, the existing low disc beyond, haze
   from 3 m; slow tumbling (at most a few degrees per second); about 12-25 in view (density from RN; xr sets the nearest
   distance, art proposes 3 m or more from the eye and never crossing the pod).
 - Platelets: pale lens discs 1.1 x 0.3 m, Platelet Grey, about 1 for every 15-20 red cells `[F-015]`, at every height
@@ -4319,3 +4319,73 @@ L0 mean exactly (the V.10 proposal `#ABB8C4` was the Powder dev cove and is with
 Open after the polish (for Wave C): bio confirms the added branches, the plaque sleeve at L2 and the darker plum rows;
 render confirms the triangle count and the table bytes (base64 25.3 kB, in the u02 chunk); the venous angle (internal
 jugular into the brachiocephalic vein) still shows a crotch at L2 close range (anatomically a near right angle).
+
+### V.11 T-009 (D-046): a backdrop the glass body stands out against; the ride at medical-animation level (2026-12-09, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+Evidence: `docs/research/evidence/T-009/backdrop/` and `docs/research/evidence/T-009/ride/` (`?dev=u02-art`, desktop 1280 x 800
+and emulated XR). Bio ruling for the ride: `docs/reviews/bio-2026-12-09-experience-v3.md` part 2 (F-208 (19)-(21)).
+
+#### V.11.1 Backdrop (D-046 (2); supersedes the bright-room colour rows of V.1.4 and V.9.4.3 once the owner picks)
+
+The glass skin is a LIGHT Fresnel rim (Body Frost about L* 93) over a near-white veil; on the shipped clear colour Room Mist
+`#DAD6CE` (L* 86) it has nothing to stand against. Measured from seat captures of the glass alone (`vessels=0`), rim = the
+outer quarter of the silhouette band, against the clear colour:
+
+| Option (dev `bg=`) | Clear + fog | Floor | Glass rim L* / ratio to backdrop | Veil (body mean) dL | Arteries dE / veins dE (vs the veiled glass) |
+|---|---|---|---|---|---|
+| now | `#DAD6CE` | `#D3CDC4` flat | 83 / 1.07:1 (gone) | -4 | 65 / 47 |
+| A slate | `#1D2733` | pool `#3B4756` | 58 / 4.5:1 | +13 | 50 / 22 |
+| B teal-grey | `#203538` | pool `#3B5457` | 60 / 4.1:1 | +12 | 52 / 25 |
+| C charcoal | `#34373C` | pool `#5B5E63` | 62 / 4.0:1 | +12 | 46 / 21 |
+| D light room + dark cove | room `#E4E1DC`, cove `#6D7A85` | `#D8D3CB` | 73 / 2.1:1 (on the cove) | +6 | 53 / 30 |
+| **REC** (A refined) | `#1D2733` | pool `#313D4B`, r 3.2 m | 60 / 4.8:1 | +15 | 50 / 24 |
+
+RECOMMENDED: A refined, "deep slate", the high-end medical-visualisation setting in its calmest form (no black, no
+vignette, no glow, nothing moves). Values (sRGB):
+
+- Clear colour AND fog colour of the bright levels L0-L3: `#1D2733` (L* 15; never below 13/255 per channel's mean rule of
+  B.2). The far tree at L1 / L2 already fades into the fog colour, so it fades into the slate.
+- Floor: no visible floor edge. A floor pool under the body: one opaque disc, radius about 3.2 m centred on the plinth, a
+  radial gradient `#313D4B` (inner 35 %) to exactly `#1D2733` at the rim (MeshBasic + map, fog, not tone-mapped: the logo's
+  program key, 0 new programs; a 128 x 128 canvas map, 85 KiB with mips). It replaces the flat Lambert floor (whose edge ran
+  behind the legs as a horizon line).
+- Plinth: `#5C6773` (Plinth Chalk would be the brightest object in view, under the body's feet).
+- Glass: NO change. The light rim reads best on the dark ground; alphas stay D-044's.
+- Veins: the plum rows one step lighter on the dark ground (F-010 kept: hue 340-344, B/R 0.58-0.61): T1 `#7A3447`,
+  T2 `#8A3D52`, T3 `#96475C` (`TREE_COLORS` 1, 3, 5 in heart-model.js; dev `veins=lift`). On the slate the old plum rows
+  (L* 17-26) sit at the ground's own value; the lifted rows separate by value and hue.
+- Room Mist (the fade colour between L0-L2, V.9.4.4): the measured mean of the slate views, about `#222C38`; Glass Calm
+  `#2C2A2E` (bright level <-> ride) is then the same brightness, so no fade pumps.
+- Logo: unchanged (navy on slate, the frame `#9AA0A6` carries it).
+
+Owners: render (`ENVIRONMENTS` bright levels in src/render/environment.js, `ROOM_MIST`), xr (floor pool, plinth colour in
+src/core/u02-room.js; the reading card: a warm-white card is now the brightest area in view, a step down to about L* 80-85
+or a slate card with light text is xr's call under UI-32), art (veins rows, after the owner's pick). Comfort: the forward
+view's mean drops from L* about 80 to about 20; the eye adapts once (the ride is dark too, so the lesson no longer
+alternates bright and dark). Wrong if: a black (below L* 10) area, a visible floor edge or horizon behind the body, a light
+UI panel larger than the body in the forward view, any colour in the room that reads as blood (red) or as a UI mark (cyan).
+
+#### V.11.2 The ride: what looked crude (route before T-009) and what changed
+
+Audit captures: `ride/before-*` (the route's lighting: the bio rig stayed on the ROOM preset during L4 - nothing set the inside
+lamp, so the ride's cells and lining were lit by the room's daylight and pale ceiling fill).
+
+| # | Crude point (before) | Change (src/bio) |
+|---|---|---|
+| 1 | A flat, uniform Blood Haze field behind everything: no depth, no space, "a red wall a metre away" | `Ride_Sky`: a sphere of directions at the far plane in the wall's own program (`Bio_Wall`, 0 programs, +1 draw, 960 triangles) drawing `bioRideSky`: the pod lamp's light scattered in the plasma ahead as a broad glow round the vanishing point (`#C8553A`, cos^2.2 round seat forward, a band about +-20 degrees high centred 2 degrees up, 0.75), Blood Haze away from it, 0.5 x darker overhead. A gradient, never a shaft or beam; steady (no pulse, bio part 2.1) |
+| 2 | Far cells and the far lining went flat to the fog colour; against any gradient they stood as dark cut-out blobs | `bioRideHaze` pre-compensates every cell and lining fragment before the fog chunk, so the fog ends exactly at the sky's colour in that direction (mix(c', F, f) = mix(c, S, f)); cells fade out by alpha-to-coverage in the last of the haze (f 0.88 -> 0.98; their program already has A2C); lining vertices beyond 16 m go behind the sky's depth, so the far lining ends in the lit haze |
+| 3 | Cells pale salmon, lit by the room's daylight from the left: flat, plastic, "jelly beans" | a `ride` preset of the bio rig (`setBioLightPreset('ride')`): the SAME pod lamp (B.2 direction), softer and warmer (`#FFE6CF` x 0.95), warm plasma fill above (`#C8553A` x 0.42), rose lining bounce below (`#E9C3B4` x 0.36), and `uHazeBack` 1.6: the lit plasma shines through each cell's thin centre (cell-material back term x thin^2 x sky): centre paler, rim deeper, the D.1 palette kept (bio part 2.4: "translucent look, no glow") |
+| 4 | Nothing switched the rig at L4 | `Body_Root.userData.setLevel` (called by xr's room in the level fade's covered frame) now sets the rig: 'ride' at L4, 'room' at L0-L3; 'calm' keeps it |
+| 5 | Lining: chalky, near white, the seams' 1-texel ridges magnified into stitched zig-zag lines; star-like streaks on the far plane | paving sampled no finer than mip 2 in the ride (`uPaveMinLod` 2: seams become soft furrows about 25 cm wide, the 9-15 m cells and their bulges stay); moist grazing sheen 0.15 -> 0.32 (glycocalyx sheen only); rosier under the new rig |
+| 6 | No sense of depth from size: every cell equally washed | depth now reads by haze into the glow, the far cells dissolving rather than darkening |
+
+Not changed (rules): no pulse anywhere in the ride (bio part 2.1); spin is the sim's (lateral axis, 5 deg/s accepted);
+D.1 colours (a saturated "medical-animation red" only with NOTE.note.2 in the strip - lesson's wiring; not used);
+no white cell (bio part 2.4); platelets as built (1.1 x 0.31 m, 1 per 20); no shafts, motes, bubbles, bloom.
+
+Cost: 0 new programs (all changes are uniforms and source in `Bio_Wall` and `Bio_Cell_*`; the u01 walls and cells take
+the no-op path: `uRideSky.w` 0, `uHazeBack` 0, `uPaveMinLod` 0). +1 draw and +960 triangles (the sky; it shades only
+background pixels, depth at the far plane, drawn last). Per frame 0 uploads, 0 allocations. Bytes: the ride code is in the
+student path (wall.js, cell-material.js in boot-shared; lighting.js in the main bundle); to pay for it, the GLSL comments of
+every src/bio shader moved into JS comments (`${/* ... */ ''}`, stripped by the minifier): release build net -15,235 B
+(gzip -8.4 kB) against HEAD.

@@ -105,29 +105,29 @@ const VERTEX = /* glsl */ `
 #include <common>
 #include <fog_pars_vertex>
 uniform float uMode;
-// legacy (mode 0)
+${/* legacy (mode 0) */ ''}
 attribute vec3 aOpen;
 attribute vec3 aOpenNormal;
 attribute vec2 aBand;
 uniform float uOpen;
-// cutaway (mode 1)
-attribute vec4 aCutA; // x, t, code, geometry mode
-attribute vec4 aCutB; // anchor A, anchor B, angle, extra
-uniform vec4 uAge;    // peak severity, throat lumen radius, inner-layer thickness, streak
-uniform vec4 uPlq;    // core share, cap thickness, foam, crystals
-uniform vec4 uClot;   // pale, red, block, x of the crack
-uniform vec4 uHeal;   // healed 0-1, x of the healed crack, step severity, crack open 0-1
-uniform vec4 uStent;  // open 0-1, struts shown 0-1, x0, x1
-uniform vec4 uView;   // true blood 0/1, ring x, plasma tint, line width
-uniform vec4 uGeo;    // healthy lumen radius, max inner-sheet radius, media, adventitia
-uniform vec4 uProf;   // plaque start, throat, plaque end, fat thickness on the ring
-uniform vec4 uCoreX;  // core start, core end, fat bottom, muscle bottom
-uniform vec4 uRing;   // ring origin x offset, y, z, muscle thickness on the ring
+${/* cutaway (mode 1) */ ''}
+attribute vec4 aCutA; ${/* x, t, code, geometry mode */ ''}
+attribute vec4 aCutB; ${/* anchor A, anchor B, angle, extra */ ''}
+uniform vec4 uAge; ${/* peak severity, throat lumen radius, inner-layer thickness, streak */ ''}
+uniform vec4 uPlq; ${/* core share, cap thickness, foam, crystals */ ''}
+uniform vec4 uClot; ${/* pale, red, block, x of the crack */ ''}
+uniform vec4 uHeal; ${/* healed 0-1, x of the healed crack, step severity, crack open 0-1 */ ''}
+uniform vec4 uStent; ${/* open 0-1, struts shown 0-1, x0, x1 */ ''}
+uniform vec4 uView; ${/* true blood 0/1, ring x, plasma tint, line width */ ''}
+uniform vec4 uGeo; ${/* healthy lumen radius, max inner-sheet radius, media, adventitia */ ''}
+uniform vec4 uProf; ${/* plaque start, throat, plaque end, fat thickness on the ring */ ''}
+uniform vec4 uCoreX; ${/* core start, core end, fat bottom, muscle bottom */ ''}
+uniform vec4 uRing; ${/* ring origin x offset, y, z, muscle thickness on the ring */ ''}
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
-varying vec4 vA; // x, depth from anchor A, strip height, code
-varying vec4 vB; // section y, angle, clot flag, aux (clot top / plaque under)
-varying vec4 vC; // plaque thickness under (lumen), cap, core mask, in-stent
+varying vec4 vA; ${/* x, depth from anchor A, strip height, code */ ''}
+varying vec4 vB; ${/* section y, angle, clot flag, aux (clot top / plaque under) */ ''}
+varying vec4 vC; ${/* plaque thickness under (lumen), cap, core mask, in-stent */ ''}
 
 struct Sec { float r; float yl; float R; float yc; float hc; float o; float T; };
 
@@ -137,8 +137,8 @@ float plaqueProfile( float x ) {
 
 Sec section( float x ) {
 	Sec S;
-	// healed crack (F-191): the whole deposit a step thicker, so the throat
-	// and the ring narrow by the step; the new layer is drawn at uHeal.y
+	${/* healed crack (F-191): the whole deposit a step thicker, so the throat
+	   and the ring narrow by the step; the new layer is drawn at uHeal.y */ ''}
 	float s = ( uAge.x + uHeal.z * uHeal.x ) * plaqueProfile( x );
 	float tI = uAge.z;
 	float r0 = uGeo.x;
@@ -146,9 +146,9 @@ Sec section( float x ) {
 	float Rm = max( uGeo.y, R0 );
 	float R = R0 + ( Rm - R0 ) * min( s, 0.4 ) / 0.4;
 	float r = s <= 0.4 ? r0 : max( r0 - ( r0 - uAge.y ) * ( s - 0.4 ) / 0.6, 0.006 );
-	// balloon / stent: the lumen opens to the healthy radius (S1 C.7), 65 % of
-	// the plaque area stays
-	// (pressed, still there, F-123; hyp.)
+	${/* balloon / stent: the lumen opens to the healthy radius (S1 C.7), 65 % of
+	   the plaque area stays
+	   (pressed, still there, F-123; hyp.) */ ''}
 	float inS = smoothstep( uStent.z - 0.02, uStent.z + 0.02, x ) * ( 1.0 - smoothstep( uStent.w - 0.02, uStent.w + 0.02, x ) );
 	float o = uStent.x * inS;
 	float A = R * R - r * r;
@@ -161,7 +161,7 @@ Sec section( float x ) {
 	S.yc = r0 + tI - R;
 	S.o = o;
 	S.T = ( S.yl - r ) - ( S.yc - R );
-	// clot: fraction of the lumen diameter filled from the plaque surface
+	${/* clot: fraction of the lumen diameter filled from the plaque surface */ ''}
 	float xc = uClot.w;
 	float bp = 1.0 - smoothstep( 0.015, 0.05, abs( x - xc - 0.01 ) );
 	float ext = 0.13 * uClot.y;
@@ -189,10 +189,10 @@ float anchorY( float id, Sec S ) {
 	return uCoreX.w;
 }
 
-// A closed curve of the section at angle a (y up, z towards the student):
-// 0 lumen, 2 inner sheet, 3 media outside, 4 outer, 5 fat, 6 muscle,
-// 7 lumen centre, 8 / 9 inside / outside a fixed circle of radius rad
-// round the healthy axis (the dashed age-15 outline).
+${/* A closed curve of the section at angle a (y up, z towards the student):
+   0 lumen, 2 inner sheet, 3 media outside, 4 outer, 5 fat, 6 muscle,
+   7 lumen centre, 8 / 9 inside / outside a fixed circle of radius rad
+   round the healthy axis (the dashed age-15 outline). */ ''}
 vec2 curve( float id, float a, Sec S, float rad ) {
 	vec2 u = vec2( cos( a ), sin( a ) );
 	float tM = uGeo.z;
@@ -237,7 +237,7 @@ void main() {
 		if ( gm < 0.5 ) {
 			float ya = anchorY( aCutB.x, S );
 			float yb = anchorY( aCutB.y, S );
-			// the fluid face exists only in the true-blood view
+			${/* the fluid face exists only in the true-blood view */ ''}
 			if ( code > 7.5 && code < 8.5 && uView.x < 0.5 ) yb = ya;
 			p = vec3( x, mix( ya, yb, t ), aCutB.w );
 			n = vec3( 0.0, 0.0, 1.0 );
@@ -268,7 +268,7 @@ void main() {
 			p = vec3( x, S.yc, mix( -ro * 0.98, -aCutB.w, t ) );
 			n = vec3( 0.0, 1.0, 0.0 );
 		} else {
-			// sections: the ring on its arm (6, 8) and the two end faces (7)
+			${/* sections: the ring on its arm (6, 8) and the two end faces (7) */ ''}
 			vec2 pa = curve( aCutB.x, ang, S, aCutB.w );
 			vec2 pb = curve( aCutB.y, ang, S, aCutB.w );
 			vec2 q = mix( pa, pb, t );
@@ -330,7 +330,7 @@ varying vec4 vC;
 float h21( vec2 p ) { return fract( sin( dot( p, vec2( 127.1, 311.7 ) ) ) * 43758.5453 ); }
 vec2 h22( vec2 p ) { return fract( sin( vec2( dot( p, vec2( 127.1, 311.7 ) ), dot( p, vec2( 269.5, 183.3 ) ) ) ) * 43758.5453 ); }
 
-// distance to the nearest septum of a lobule pattern (cells of size c)
+${/* distance to the nearest septum of a lobule pattern (cells of size c) */ ''}
 float lobules( vec2 p, float c ) {
 	vec2 q = p / c;
 	vec2 i = floor( q );
@@ -348,7 +348,7 @@ float lobules( vec2 p, float c ) {
 	return ( sqrt( d2 ) - sqrt( d1 ) ) * c;
 }
 
-// bubbles: 0 in a bubble's middle, 1 at its rim (cells of size c)
+${/* bubbles: 0 in a bubble's middle, 1 at its rim (cells of size c) */ ''}
 float bubbles( vec2 p, float c ) {
 	vec2 q = p / c;
 	vec2 i = floor( q );
@@ -360,7 +360,7 @@ vec3 clotColour( float x, vec2 p ) {
 	float pale = 1.0 - smoothstep( uClot.w + 0.015, uClot.w + 0.06, x );
 	float lump = 0.86 + 0.14 * sin( p.x * 610.0 + sin( p.y * 380.0 ) * 2.0 ) * sin( p.y * 520.0 );
 	vec3 dark = uCol[ 11 ] * ( 0.9 + 0.2 * smoothstep( 0.6, 1.0, sin( p.x * 260.0 + p.y * 900.0 ) ) );
-	// pale threads crossing the dark part (fibrin)
+	${/* pale threads crossing the dark part (fibrin) */ ''}
 	float thread = smoothstep( 0.955, 1.0, abs( sin( p.x * 140.0 - p.y * 420.0 + 3.0 * sin( p.x * 37.0 + p.y * 55.0 ) ) ) );
 	dark = mix( dark, uCol[ 10 ] * 0.8, thread * 0.55 );
 	return mix( dark, uCol[ 10 ] * lump, pale );
@@ -378,7 +378,7 @@ void main() {
 	bool unlit = false;
 	float lw = uView.w;
 	if ( code >= 20 ) {
-		// legacy Scene 4 bands (as before; vA.xy = local x, y; vA.z = pale)
+		${/* legacy Scene 4 bands (as before; vA.xy = local x, y; vA.z = pale) */ ''}
 		int band = code - 20;
 		int slot = band == 0 ? 0 : band == 1 ? 19 : band == 2 ? 11 : band == 3 ? 1 : band == 4 ? 2 : band == 5 ? 20 : band == 6 ? 21 : band == 7 ? 6 : band == 8 ? 7 : band == 9 ? 22 : 11;
 		albedo = uCol[ slot ];
@@ -387,19 +387,19 @@ void main() {
 		if ( band == 2 || band == 10 ) albedo = mix( albedo, vec3( 0.52, 0.50, 0.46 ) * ( 0.85 + 0.15 * sin( vA.x * 120.0 ) * sin( vA.y * 140.0 ) ), vA.z );
 		if ( band == 4 ) albedo *= 0.94 + 0.1 * sin( vA.x * 70.0 + vA.y * 40.0 );
 	} else if ( code == 0 ) {
-		// lumen surface of the far half: wet lining over the wall, seen
-		// through pale plasma; the deposit shows faintly yellow through a
-		// thin cap; crack, clot and stent struts in place
+		${/* lumen surface of the far half: wet lining over the wall, seen
+		   through pale plasma; the deposit shows faintly yellow through a
+		   thin cap; crack, clot and stent struts in place */ ''}
 		float under = vC.x;
 		float thin = uPlq.y > 0.0 ? 1.0 - smoothstep( 0.002, 0.007, vC.y ) : 0.0;
 		float yellow = vC.z * uPlq.x * smoothstep( 0.01, 0.04, under ) * ( 0.08 + 0.3 * thin );
 		yellow += uAge.w * 0.12 * smoothstep( 0.002, 0.0035, under ) * step( x, 0.1 ) * step( -0.14, x );
 		albedo = mix( uCol[ 0 ], uCol[ 3 ], clamp( yellow, 0.0, 0.45 ) );
 		albedo = mix( albedo, uCol[ 17 ], uView.z );
-		// faint paving grain (an endothelial cell is about 2 mm here)
+		${/* faint paving grain (an endothelial cell is about 2 mm here) */ ''}
 		albedo *= 0.97 + 0.03 * h21( floor( cp * vec2( 450.0, 900.0 ) ) );
 		wet = 1.0;
-		// crack: a slit with a soft dark edge at the plaque's bottom
+		${/* crack: a slit with a soft dark edge at the plaque's bottom */ ''}
 		float crack = uHeal.w * ( 1.0 - smoothstep( 0.004, 0.012, abs( x - uClot.w ) ) ) * smoothstep( 0.02, 0.05, under );
 		if ( crack > 0.01 ) {
 			float slit = 1.0 - smoothstep( 0.0, 0.004, abs( x - uClot.w ) );
@@ -410,8 +410,8 @@ void main() {
 			albedo = mix( albedo, clotColour( x, vec2( x, vB.y * 0.02 ) ), vB.z );
 			wet *= 1.0 - vB.z;
 		}
-		// stent struts pressed into the surface: 8 crowns round the tube,
-		// rings of zig-zags 4.8 cm apart (K.2.8)
+		${/* stent struts pressed into the surface: 8 crowns round the tube,
+		   rings of zig-zags 4.8 cm apart (K.2.8) */ ''}
 		if ( uStent.y > 0.01 && vC.w > 0.01 ) {
 			float ring = ( x - uStent.z ) / 0.048;
 			float crowns = vB.y / 6.2831853 * 8.0;
@@ -421,25 +421,25 @@ void main() {
 			albedo = mix( albedo, uCol[ 13 ], strut * uStent.y * smoothstep( 0.5, 0.9, vC.w ) );
 		}
 	} else if ( code == 1 ) {
-		// inner layer / plaque on the cut face. d = depth below the lumen
-		// surface, T = thickness to the inner elastic sheet.
+		${/* inner layer / plaque on the cut face. d = depth below the lumen
+		   surface, T = thickness to the inner elastic sheet. */ ''}
 		albedo = uCol[ 1 ] * ( 0.96 + 0.04 * sin( vB.x * 2400.0 + sin( x * 90.0 ) ) );
 		float capT = vC.y;
 		float core = vC.z * uPlq.x * smoothstep( 0.02, 0.04, T );
-		// the core lies DEEP in the thickened inner layer under a fibrous
-		// cap; the cap is thinnest at the crack-prone shoulder (K.2.5 row 6)
+		${/* the core lies DEEP in the thickened inner layer under a fibrous
+		   cap; the cap is thinnest at the crack-prone shoulder (K.2.5 row 6) */ ''}
 		float nearCrack = 1.0 - smoothstep( 0.0, 0.05, abs( x - uClot.w ) );
 		float deep = smoothstep( 0.012, 0.025, T );
 		float coreTop = max( capT, 0.2 * T * ( 1.0 - 0.85 * nearCrack ) );
 		float coreBot = coreTop + core * T * 0.75 * smoothstep( 0.02, 0.06, T );
 		if ( uPlq.y <= 0.0 ) { coreTop = T * 0.45; coreBot = coreTop + core * T * 0.6; }
 		bool inCore = core > 0.02 && deep > 0.01 && d > coreTop && d < coreBot;
-		// healed crack: a new ivory layer over the small clot, a faint step
+		${/* healed crack: a new ivory layer over the small clot, a faint step */ ''}
 		float heal = uHeal.x * ( 1.0 - smoothstep( 0.03, 0.06, abs( x - uHeal.y ) ) );
 		float healT = 0.0045 * heal;
 		if ( inCore ) {
 			albedo = uCol[ 2 ] * ( 0.93 + 0.1 * sin( x * 70.0 + vB.x * 40.0 ) );
-			// cholesterol needles and chalky calcium specks
+			${/* cholesterol needles and chalky calcium specks */ ''}
 			vec2 g = cp / 0.003;
 			vec2 gi = floor( g );
 			float hh = h21( gi );
@@ -455,8 +455,8 @@ void main() {
 				albedo = mix( albedo, uCol[ 16 ], spot );
 			}
 		} else if ( core > 0.02 && deep > 0.01 && d > capT && d < coreBot + 0.01 ) {
-			// foam cells at the core's shoulders and along its edges (D.9),
-			// never in the cap
+			${/* foam cells at the core's shoulders and along its edges (D.9),
+			   never in the cap */ ''}
 			float sh = max( 1.0 - smoothstep( 0.0, 0.05, abs( x - uCoreX.x ) ), 1.0 - smoothstep( 0.0, 0.05, abs( x - uCoreX.y ) ) );
 			float rim = max( 1.0 - smoothstep( 0.0, 0.007, abs( d - coreBot ) ), 1.0 - smoothstep( 0.0, 0.005, abs( d - coreTop ) ) );
 			float f = uPlq.z * max( sh * step( coreTop * 0.8, d ), 0.6 * rim ) * smoothstep( 0.025, 0.045, T );
@@ -466,67 +466,67 @@ void main() {
 				albedo = mix( albedo, foam, smoothstep( 0.05, 0.4, f ) );
 			}
 		}
-		// fatty streak (age 15-25): yellow gatherings just under the lining
+		${/* fatty streak (age 15-25): yellow gatherings just under the lining */ ''}
 		if ( uAge.w > 0.01 && d < 0.0045 && d > lw * 0.6 && x > -0.14 && x < 0.1 ) {
 			float dots = 1.0 - smoothstep( 0.22, 0.36, length( fract( cp / 0.0022 ) - 0.5 ) );
 			dots *= step( 0.45, h21( floor( cp / 0.0022 ) ) );
 			albedo = mix( albedo, uCol[ 3 ], dots * uAge.w );
-			// white cells and foam cells gathering (S2-03, S2-04 at model scale)
+			${/* white cells and foam cells gathering (S2-03, S2-04 at model scale) */ ''}
 			float b = bubbles( cp + 0.13, 0.0028 );
 			float gather = uPlq.z * ( 1.0 - uPlq.x ) * step( 0.6, h21( floor( ( cp + 0.13 ) / 0.0028 ) ) );
 			albedo = mix( albedo, mix( uCol[ 4 ], uCol[ 4 ] * 0.8, smoothstep( 0.75, 1.0, b ) ), gather * ( 1.0 - smoothstep( 0.8, 1.0, b ) ) );
 		}
 		if ( heal > 0.01 && d < healT ) albedo = mix( albedo, vec3( 0.80, 0.76, 0.68 ), 0.6 );
 		if ( heal > 0.01 ) albedo *= 1.0 - 0.18 * heal * ( 1.0 - smoothstep( 0.0, 0.0007, abs( d - healT ) ) );
-		// the crack: the cap line breaks, pale paste shows (nothing red)
+		${/* the crack: the cap line breaks, pale paste shows (nothing red) */ ''}
 		float crack = uHeal.w * ( 1.0 - smoothstep( 0.006, 0.01, abs( x - uClot.w ) ) );
 		if ( crack > 0.01 && d < coreBot && deep > 0.01 ) albedo = mix( albedo, uCol[ 2 ] * 0.92, crack );
-		// lining: a fine bright line at the top of the inner layer
+		${/* lining: a fine bright line at the top of the inner layer */ ''}
 		float lining = 1.0 - smoothstep( lw * 0.45, lw * 0.6, d );
 		if ( crack > 0.5 ) lining *= 0.0;
 		albedo = mix( albedo, uCol[ 0 ] * 1.06, lining );
-		// inner elastic sheet: a thin wavy line at the bottom
+		${/* inner elastic sheet: a thin wavy line at the bottom */ ''}
 		float wave = 0.0009 * sin( x * 900.0 );
 		albedo = mix( albedo, uCol[ 5 ], 1.0 - smoothstep( lw * 0.32, lw * 0.5, abs( T - d - lw * 0.4 + wave ) ) );
-		// stent strut sections: small squares at the channel edge
+		${/* stent strut sections: small squares at the channel edge */ ''}
 		if ( uStent.y > 0.01 && vC.w > 0.5 ) {
 			float sq = step( abs( fract( ( x - uStent.z ) / 0.048 + 0.5 ) - 0.5 ) * 0.048, 0.0014 ) * step( d, 0.0028 );
 			albedo = mix( albedo, uCol[ 13 ], sq * uStent.y );
 		}
 	} else if ( code == 2 ) {
-		// middle layer: fine stripes round the vessel (ticks across the band)
+		${/* middle layer: fine stripes round the vessel (ticks across the band) */ ''}
 		albedo = uCol[ 6 ] * ( 0.9 + 0.1 * step( 0.5, fract( x / 0.0036 + 0.3 * sin( vB.x * 300.0 ) ) ) );
 	} else if ( code == 3 || code == 4 ) {
-		// outer layer: loose weave, a few tiny vessel dots
+		${/* outer layer: loose weave, a few tiny vessel dots */ ''}
 		albedo = uCol[ 7 ] * ( 0.93 + 0.07 * sin( x * 700.0 ) * sin( vB.x * 650.0 ) );
 		vec2 g = cp / 0.006;
 		float dot1 = step( 0.86, h21( floor( g ) ) ) * ( 1.0 - smoothstep( 0.1, 0.18, length( fract( g ) - 0.5 ) ) );
 		albedo = mix( albedo, uCol[ 6 ] * 0.7, dot1 * 0.7 );
 		if ( code == 4 ) bevel = 1.0 - smoothstep( 0.0, 0.003, T - d );
 	} else if ( code == 5 || code == 10 ) {
-		// groove fat: lobules 3-8 mm with thin pale septa, soft sheen
+		${/* groove fat: lobules 3-8 mm with thin pale septa, soft sheen */ ''}
 		float s = lobules( code == 5 ? cp : vec2( x, vWorldPos.z ), 0.0055 );
 		albedo = mix( uCol[ 8 ] * 1.06, uCol[ 8 ] * 0.82, 1.0 - smoothstep( 0.0002, 0.0009, s ) );
 		albedo = mix( albedo, uCol[ 7 ] * 1.05, ( 1.0 - smoothstep( 0.0, 0.00035, s ) ) * 0.6 );
 		wet = 0.35;
 	} else if ( code == 6 || code == 11 ) {
-		// heart muscle sliver: fibres in the cut
+		${/* heart muscle sliver: fibres in the cut */ ''}
 		albedo = uCol[ 9 ] * ( 0.9 + 0.1 * sin( x * 900.0 + vB.x * 1400.0 ) );
 		if ( code == 6 ) bevel = 1.0 - smoothstep( 0.0, 0.003, T - d );
 	} else if ( code == 7 ) {
 		albedo = clotColour( x, cp );
 	} else if ( code == 8 ) {
-		// «Бодит цус»: uniform opaque red, flat like a specimen (K.2.6)
+		${/* «Бодит цус»: uniform opaque red, flat like a specimen (K.2.6) */ ''}
 		albedo = uCol[ 12 ];
 		unlit = true;
 	} else if ( code == 9 ) {
 		albedo = uCol[ 18 ] * ( 0.95 + 0.05 * sin( x * 500.0 ) );
-		// the cut-mark line where the ring is taken
+		${/* the cut-mark line where the ring is taken */ ''}
 		albedo = mix( albedo, uCol[ 14 ], 1.0 - smoothstep( 0.0012, 0.002, abs( x - uView.y ) ) );
 		wet = 0.25;
 	} else if ( code == 12 ) {
-		// ring channel: the inner-surface colour, or the true-blood red; clot
-		// below its top
+		${/* ring channel: the inner-surface colour, or the true-blood red; clot
+		   below its top */ ''}
 		albedo = mix( uCol[ 0 ], uCol[ 17 ], uView.z + 0.15 );
 		if ( uView.x > 0.5 ) { albedo = uCol[ 12 ]; unlit = true; }
 		if ( vB.x < vB.w - 0.0005 ) { albedo = clotColour( x, cp ); unlit = false; }
@@ -534,8 +534,8 @@ void main() {
 		albedo = uCol[ 23 ];
 	}
 	if ( code == 4 || code == 6 ) {
-		// the cut mark where the ring is taken: short steel ticks at the
-		// top and bottom edges of the face (the line runs round the model)
+		${/* the cut mark where the ring is taken: short steel ticks at the
+		   top and bottom edges of the face (the line runs round the model) */ ''}
 		float tick = ( 1.0 - smoothstep( 0.0012, 0.002, abs( x - uView.y ) ) ) * ( 1.0 - smoothstep( 0.006, 0.008, T - d ) );
 		albedo = mix( albedo, uCol[ 14 ], tick );
 	}
@@ -551,8 +551,8 @@ void main() {
 		vec3 fill = mix( uGroundColor, uSkyColor, 0.5 + 0.5 * N.y );
 		colour = albedo * ( uKeyColor * wrap + fill ) * ( 1.0 + 0.16 * bevel );
 		if ( wet > 0.0 && uWet > 0.0 ) {
-			// broad wet sheen: Schlick (F0 about 0.02) on the analytic
-			// two-colour room reflection plus a soft window lobe
+			${/* broad wet sheen: Schlick (F0 about 0.02) on the analytic
+			   two-colour room reflection plus a soft window lobe */ ''}
 			float ndv = clamp( dot( N, V ), 0.0, 1.0 );
 			float F = 0.02 + 0.98 * pow( 1.0 - ndv, 5.0 );
 			vec3 R = reflect( -V, N );

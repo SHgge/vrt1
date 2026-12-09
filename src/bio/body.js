@@ -33,6 +33,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VESSEL_TABLE_META } from './vessel-table.js';
 import { createGlassShellMaterial } from './glass-shell.js';
 import { createVesselTree } from './vessel-tree.js';
+import { setBioLightPreset } from './lighting.js';
 
 const DEG = Math.PI / 180;
 
@@ -326,7 +327,14 @@ export function createBody(options = {}) {
 			},
 		};
 		// xr's room calls `Body_Root.userData.setLevel('L0'|'L1'|'L2'|'L3'|'L4'|'calm')`
-		root.userData.setLevel = (id) => api.setLevel(id === 'L0' || id === 'L1' || id === 'L2' ? id : 'hidden');
+		// in the level fade's covered frame. T-009: the bio rig follows the
+		// level in that same frame: the ride's light at L4 (lighting.js
+		// 'ride', ART V.11), the room daylight at L0-L3 (the cutaway); 'calm'
+		// keeps whatever is in force.
+		root.userData.setLevel = (id) => {
+			if (/^L[0-4]$/.test(id)) setBioLightPreset(id === 'L4' ? 'ride' : 'room');
+			api.setLevel(id === 'L0' || id === 'L1' || id === 'L2' ? id : 'hidden');
+		};
 		root.userData.heartNumbers = () => api.heartNumbers();
 		api.setLevel('L0');
 		return api;

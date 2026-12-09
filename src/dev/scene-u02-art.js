@@ -25,18 +25,34 @@
  *           plinth, logo, xr's level placement, the environment's own
  *           background) instead of the dev stand-in; for the Room Mist
  *           measurement (V.9.4.4) and the look in the shipped setting
+ *   bg=     backdrop option sheet (T-009, D-046 (2)): now | slate | teal |
+ *           charcoal | lightcove (BACKDROPS below; clear + fog colour, a
+ *           floor pool fading into the clear colour or a darker cove);
+ *           best with room=xr
+ *   glassrim=<hex> / glassedge=<x>  dev override of the skin's rim colour
+ *           and grazing-alpha factor (a rim per backdrop)
+ *   veins=lift  the plum rows a step lighter (dark backdrops)
+ *   light=  room | inside | ride: the bio rig preset (default ride at
+ *           art=ride, room elsewhere)
+ *   vessels=0  only the glass skin (tree and heart hidden; contrast probe)
+ *   cockpit=0  hide the dev capsule (D-045: none in the room at L0-L3)
+ *   sky=<hex>,<power>,<rise>,<zenith>,<strength>  ride haze tuning (lighting.js BIO_RIDE_HAZE / RIDE)
+ *   rig=<lamp>,<sky>,<ground>,<hazeBack>  ride rig tuning (multipliers)
+ *   cells=0 the ride without the sim's neighbours (art=ride); rt=<s> ride
+ *           time to seek (default 9 = cruise)
  * `report()`: programs, draws, triangles, the body's stats (skin parts and
  * draw ranges, tree tiers and twigs, table bytes), the flow's speeds and
  * caps for the level, the heart numbers and xr's level rows.
  */
 import * as THREE from 'three';
 
+import { BIO_SHARED, applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { HEART_PHASE, heartBeatAmounts } from '../bio/heart-model.js';
 import { LAD_STATES, createBody } from '../bio/body.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
-import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { createBodyFlow } from '../bio/body-flow.js';
 import { createPodHull } from '../bio/pod.js';
+import { createRide } from '../sim/ride.js';
 import { createRideWall } from '../bio/wall.js';
 import { createU02Room } from '../core/u02-room.js';
 
@@ -69,6 +85,69 @@ const POWDER = 0xaebfcc;
 const WARM_WHITE = 0xeeeae4;
 const FLOOR_ASH = 0xd3cdc4;
 const PLINTH_CHALK = 0xe2ddd5;
+
+/** Backdrop options (T-009, D-046 (2); sRGB). `bg` = clear colour and fog
+ *  colour; `pool` = a soft floor pool under the body that fades into `bg`
+ *  (one opaque disc, MeshBasic + map: the logo's key, so 0 new programs);
+ *  `cove` = a darker curved panel behind the body (same key) on a light
+ *  room; `floor` = keep xr's flat Lambert floor in this colour. */
+const BACKDROPS = Object.freeze({
+	now: { bg: 0xdad6ce, floor: 0xd3cdc4 },
+	slate: { bg: 0x1d2733, pool: 0x3b4756 },
+	teal: { bg: 0x203538, pool: 0x3b5457 },
+	charcoal: { bg: 0x34373c, pool: 0x5b5e63 },
+	lightcove: { bg: 0xe4e1dc, floor: 0xd8d3cb, cove: 0x6d7a85 },
+	// the recommendation: slate with a subtler, smaller pool, a slate
+	// plinth (Plinth Chalk would be the brightest thing in view) and the
+	// plum rows lifted one step (veins=lift is implied)
+	rec: { bg: 0x1d2733, pool: 0x313d4b, poolR: 3.2, plinth: 0x5c6773, veins: 'lift' },
+});
+
+/** A radial or vertical gradient map from `inner` to `outer` (sRGB). */
+function gradientTexture(inner, outer, kind) {
+	const c = document.createElement('canvas');
+	c.width = c.height = 128;
+	const g = c.getContext('2d');
+	const hex = (h) => `#${h.toString(16).padStart(6, '0')}`;
+	let grad;
+	if (kind === 'radial') {
+		grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+		grad.addColorStop(0, hex(inner));
+		grad.addColorStop(0.35, hex(inner));
+		grad.addColorStop(1, hex(outer));
+	} else {
+		grad = g.createLinearGradient(0, 0, 128, 0);
+		grad.addColorStop(0, hex(outer));
+		grad.addColorStop(0.3, hex(inner));
+		grad.addColorStop(0.7, hex(inner));
+		grad.addColorStop(1, hex(outer));
+	}
+	g.fillStyle = grad;
+	g.fillRect(0, 0, 128, 128);
+	const t = new THREE.CanvasTexture(c);
+	t.colorSpace = THREE.SRGBColorSpace;
+	return t;
+}
+
+/** The backdrop option: pool disc or cove panel (dev only). */
+function backdropMeshes(opt) {
+	const g = new THREE.Group();
+	g.name = 'Dev_Backdrop';
+	if (opt.pool) {
+		const m = new THREE.Mesh(new THREE.CircleGeometry(opt.poolR || 4.2, 64), new THREE.MeshBasicMaterial({ map: gradientTexture(opt.pool, opt.bg, 'radial'), fog: true, toneMapped: false }));
+		m.rotation.x = -Math.PI / 2;
+		m.position.set(0, 0.001, -2);
+		m.name = 'Dev_FloorPool';
+		g.add(m);
+	}
+	if (opt.cove) {
+		const m = new THREE.Mesh(new THREE.CylinderGeometry(4.2, 4.2, 7, 64, 1, true, Math.PI - 0.8, 1.6), new THREE.MeshBasicMaterial({ map: gradientTexture(opt.cove, opt.bg, 'linear'), fog: true, toneMapped: false, side: THREE.BackSide }));
+		m.position.set(0, 2.5, 0);
+		m.name = 'Dev_Cove';
+		g.add(m);
+	}
+	return g;
+}
 
 /** Dev stand-in of the bright room (the u02 room is xr's / the room art):
  *  floor, a curved Powder cove behind the body, warm white elsewhere. */
@@ -103,7 +182,17 @@ export function startDevScene(globals, frameHooks, options) {
 	if (launch) launch.visible = false;
 	applyRoomStockLights(scene.getObjectByName('Light_Key'), scene.getObjectByName('Light_Hemisphere'));
 	const ride = art === 'ride';
-	setBioLightPreset(ride ? 'inside' : 'room');
+	// light=room reproduces the route before T-009 (its ride kept the room
+	// rig); light=inside the Scene 1-3 lamp; default for the ride: 'ride'
+	setBioLightPreset(q.light || (ride ? 'ride' : 'room'));
+	// rig tuning (dev): rig=<lamp>,<sky>,<ground>,<hazeBack> multipliers
+	if (q.rig) {
+		const [a, b, c, d] = q.rig.split(',').map(Number);
+		if (a) BIO_SHARED.uLampColor.value.multiplyScalar(a);
+		if (b) BIO_SHARED.uSkyColor.value.multiplyScalar(b);
+		if (c) BIO_SHARED.uGroundColor.value.multiplyScalar(c);
+		if (d !== undefined && !Number.isNaN(d)) BIO_SHARED.uHazeBack.value = d;
+	}
 	// dev boot may have no fog; the route always has the one THREE.Fog (render)
 	if (!scene.fog) {
 		scene.fog = new THREE.Fog(0xffffff, 60, 120);
@@ -116,6 +205,46 @@ export function startDevScene(globals, frameHooks, options) {
 	}
 	const xrRoom = q.room === 'xr';
 	if (!ride && !xrRoom) scene.background = new THREE.Color(WARM_WHITE);
+	const backdrop = !ride && q.bg ? BACKDROPS[q.bg] || null : null;
+	if (q.bg && !backdrop && !ride) notes.push(`bg: unknown option ${q.bg}`);
+	function applyBackdrop() {
+		if (!backdrop) return;
+		if (!scene.background || !scene.background.isColor) scene.background = new THREE.Color();
+		scene.background.setHex(backdrop.bg);
+		if (scene.fog) scene.fog.color.setHex(backdrop.bg);
+		const floor = scene.getObjectByName('Room_U02_Floor') || scene.getObjectByName('Dev_Floor');
+		if (floor) {
+			if (backdrop.floor) floor.material.color.setHex(backdrop.floor);
+			else floor.visible = false;
+		}
+		const plinth = scene.getObjectByName('Room_Plinth') || scene.getObjectByName('Dev_Plinth');
+		if (plinth && backdrop.plinth) plinth.material.color.setHex(backdrop.plinth);
+		const devCove = scene.getObjectByName('Dev_Cove');
+		if (devCove && devCove.parent && devCove.parent.name === 'Dev_U02Room') devCove.visible = false;
+		const walls = scene.getObjectByName('Dev_U02Room');
+		if (walls) walls.visible = false;
+		const extra = backdropMeshes(backdrop);
+		// L1 / L2: no floor pool (the cove only, V.3.3); the cove stays
+		if (art === 'L1' || art === 'L2') extra.children.forEach((c) => (c.visible = c.name === 'Dev_Cove'));
+		root.add(extra);
+		notes.push(`bg: ${q.bg} clear #${backdrop.bg.toString(16)}`);
+	}
+	function applyGlassOverrides(b) {
+		b.group.traverse((o) => {
+			const u = o.material && o.material.uniforms;
+			if (!u) return;
+			if (u.uRegCol && q.glassrim) u.uRegCol.value[0].setHex(parseInt(q.glassrim, 16), THREE.SRGBColorSpace);
+			if (u.uRegA && q.glassedge) u.uRegA.value[0].y *= Number(q.glassedge);
+			if (u.uTreeCol && (q.veins === 'lift' || (backdrop && backdrop.veins === 'lift'))) {
+				// plum rows a step lighter (F-010: hue 338-352, B/R <= 0.65)
+				[0x7a3447, 0x8a3d52, 0x96475c].forEach((h, i) => {
+					const c = new THREE.Color().setHex(h, THREE.SRGBColorSpace);
+					const ref = new THREE.Color().setHex(0xfff6ea, THREE.SRGBColorSpace);
+					u.uTreeCol.value[1 + 2 * i].setRGB(c.r / ref.r, c.g / ref.g, c.b / ref.b);
+				});
+			}
+		});
+	}
 
 	const root = new THREE.Group();
 	root.name = 'Dev_U02Art';
@@ -127,6 +256,8 @@ export function startDevScene(globals, frameHooks, options) {
 		const frame = cockpit.getObjectByName('Cockpit_Frame');
 		if (frame && showPod) frame.visible = false;
 		if (!showPod && art !== 'L0') cockpit.visible = q.cockpit === '1';
+		// D-045: no capsule in the room at L0-L3 (the backdrop sheet hides it)
+		if (q.cockpit === '0') cockpit.visible = false;
 	}
 	let pod = null;
 	if (showPod) {
@@ -150,9 +281,25 @@ export function startDevScene(globals, frameHooks, options) {
 	let wall = null;
 	let levels = null;
 	let heartNum = null;
+	let simRide = null;
 	if (ride) {
-		wall = createRideWall();
-		root.add(wall.group);
+		// the route's composition (src/scenes/u02-world.js): the sim's ride
+		// root with its neighbours, the art's wall at the ride depth
+		if (q.cells !== '0') {
+			simRide = createRide({ seed: 1 });
+			root.add(simRide.root);
+			simRide.prepare(1);
+			simRide.seek(q.rt !== undefined ? Number(q.rt) : 9);
+		}
+		wall = createRideWall(simRide ? { depth: simRide.labels.d } : {});
+		// sky tuning (dev): sky=<glowhex>,<power>,<rise>,<zenith>,<strength>
+		if (q.sky) {
+			const [hex, ...v] = q.sky.split(',');
+			if (hex) BIO_SHARED.uRideGlow.value.setHex(parseInt(hex, 16), THREE.LinearSRGBColorSpace);
+			const sh = BIO_SHARED.uRideSky.value;
+			['x', 'y', 'z', 'w'].forEach((k, i) => v[i] !== undefined && v[i] !== '' && (sh[k] = Number(v[i])));
+		}
+		(simRide ? simRide.root : root).add(wall.group);
 	} else if (!xrRoom) {
 		const room = devRoom();
 		root.add(room);
@@ -190,7 +337,11 @@ export function startDevScene(globals, frameHooks, options) {
 						root.add(b.group);
 					}
 					b.setLevel(lvName);
+					applyBackdrop();
+					applyGlassOverrides(b);
 					if (q.shell === '0') b.skin.visible = false;
+					// vessels=0: the glass alone (the contrast measurement of T-009)
+					if (q.vessels === '0') b.group.children.forEach((c) => (c.visible = c === b.skin));
 					if (lvName === 'L0' && !xrRoom) {
 						plinth.position.set(0, BODY.plinthM / 2, -BODY.D);
 						root.add(plinth);
@@ -270,6 +421,8 @@ export function startDevScene(globals, frameHooks, options) {
 				flow: flow.report(),
 				pod: pod ? pod.stats() : null,
 				rideWall: wall ? wall.stats : null,
+				rideCells: simRide ? Object.fromEntries(simRide.meshes.map((m) => [m.name, m.visible ? m.geometry.instanceCount : 0])) : null,
+				backdrop: backdrop ? { id: q.bg, ...backdrop } : null,
 				lastFrame: { calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures },
 				programs: { total: programs.length, list: programs },
 				buildMs: Math.round(performance.now() - started),

@@ -54,6 +54,15 @@ export const BIO_SHARED = {
 		value: linearColor(PALETTE.bloodHaze).multiplyScalar(SKY_FILL),
 	},
 	uUpDir: { value: new THREE.Vector3(0, 1, 0) },
+	/** T-009: the lit plasma round a cell shining through its thin centre
+	 *  (cell-material.js back term; 0 except in the ride preset). */
+	uHazeBack: { value: 0 },
+	/** T-009 ride haze (BIO_RIDE_HAZE): x glow fall-off power round seat
+	 *  forward, y sine of the glow centre's elevation, z haze factor
+	 *  overhead, w glow strength (0 = off: every other world) */
+	uRideSky: { value: new THREE.Vector4(1, 1, 1, 0) },
+	/** the glow colour, in the fog colour's on-screen values (raw sRGB) */
+	uRideGlow: { value: new THREE.Color() },
 	uHeadPos: { value: new THREE.Vector3(0, 1.2, 0) },
 };
 
@@ -70,6 +79,7 @@ uniform vec3 uLampColor;
 uniform vec3 uGroundColor;
 uniform vec3 uSkyColor;
 uniform vec3 uUpDir;
+uniform float uHazeBack;
 `;
 
 /* ------------------------------------------------------------------ */
@@ -133,15 +143,90 @@ const ROOM_FOR_CELLS = {
 };
 
 /**
+ * The ride's haze by direction (T-009, D-046 (3); ART_BIBLE V.11). Included
+ * by the cell and wall fragments AFTER `fog_pars_fragment`; with the ride
+ * rig only (uRideSky.w > 0). The pod lamp's light scattered in the plasma
+ * ahead: a soft, broad glow round the vanishing point (the far lining fades
+ * into it, so the far end is hidden in lit haze), Blood Haze (the fog colour)
+ * away from it, a little darker overhead - a gradient, never
+ * a shaft, ray or beam (bio 2026-12-09 part 2.4), steady (no pulse, part
+ * 2.1). `bioRideSky(d)` is the haze seen along the world direction d (seat
+ * forward -Z, up +Y): the ride's sky (wall.js) draws it. `bioRideHaze(c, p)`
+ * pre-compensates a fragment at world point p before the fog chunk so that
+ * the fog's mix ends exactly at bioRideSky instead of the flat fog colour
+ * (mix(c', F, f) = mix(c, S, f) for c' = c + f / (1 - f) (S - F)): far cells
+ * and the far lining dissolve INTO the glow, never stand in it as flat dark
+ * cut-outs; `bioRideFog()` lets the cells (alpha-to-coverage) fade out in
+ * the last of the haze, where no pre-compensation can reach. Same distance, strength and amount as the fog chunk
+ * (src/render/fog.js); the world fade and the calm glass after it stay exact.
+ */
+export const BIO_RIDE_HAZE = /* glsl */ `
+#if defined( USE_FOG ) && defined( BIO_HAZE ) && ! defined( FOG_EXP2 )
+uniform vec4 uRideSky;
+uniform vec3 uRideGlow;
+vec3 bioRideSky( vec3 d ) {
+	float a = max( - d.z, 0.0 );
+	float g = pow( a, uRideSky.x ) * exp( -8.0 * ( d.y - uRideSky.y ) * ( d.y - uRideSky.y ) );
+	vec3 s = fogColor * mix( 1.0, uRideSky.z, smoothstep( 0.05, 0.95, d.y ) * ( 1.0 - 0.5 * a ) );
+	return mix( s, uRideGlow, clamp( g * uRideSky.w, 0.0, 1.0 ) );
+}
+float bioRideFog() {
+	float f = smoothstep( fogNear, fogFar, length( vFogPosition ) );
+	return uRideSky.w > 0.0 ? ( 1.0 - pow( 1.0 - f, uHazeStrength ) ) * uFogAmount : 0.0;
+}
+vec3 bioRideHaze( vec3 c, vec3 p ) {
+	float f = bioRideFog();
+	return c + min( f / max( 1.0 - f, 1e-3 ), 40.0 ) * ( bioRideSky( normalize( p - cameraPosition ) ) - fogColor );
+}
+#else
+vec3 bioRideSky( vec3 d ) { return vec3( 0.0 ); }
+float bioRideFog() { return 0.0; }
+vec3 bioRideHaze( vec3 c, vec3 p ) { return c; }
+#endif
+`;
+
+/** The ride's light (T-009, D-046 (3); ART_BIBLE V.11; bio 2026-12-09
+ *  part 2.4: the pod lamp only, no shafts): the SAME pod lamp (direction of
+ *  B.2, a little softer and warmer), a brighter warm fill from the lamp-lit
+ *  plasma above (uSkyColor, the colour of RIDE_SKY's haze in wall.js) and
+ *  the rose lining below, and `uHazeBack`: that lit plasma shining through
+ *  every cell's thin centre from behind, so a red cell reads translucent
+ *  (centre paler, rim deeper) and round instead of flat under a headlamp. */
+const RIDE = {
+	lamp: linearColor(0xffe6cf).multiplyScalar(0.95),
+	ground: linearColor(0xe9c3b4).multiplyScalar(0.36),
+	sky: linearColor(0xc8553a).multiplyScalar(0.42),
+	hazeBack: 1.6,
+	// BIO_RIDE_HAZE: glow colour (sRGB), fall-off power round seat forward,
+	// sine of the glow centre's elevation (a band about +-20 degrees high
+	// round the vanishing point: the far lining dissolves into it), overhead
+	// factor, strength
+	glow: 0xc8553a,
+	skyShape: [2.2, 0.04, 0.5, 0.75],
+};
+
+/**
  * Writes the bio cell rig (BIO_SHARED, used by every cell and tissue
  * program) for the room or back for the inside. Call ONLY in the covered
  * frame of a world fade (K.1.3), together with the stock lights
  * (`applyRoomStockLights`). No allocation, no compile.
- * @param {'room'|'inside'} preset
+ * @param {'room'|'inside'|'ride'} preset
  */
 export function setBioLightPreset(preset) {
 	const u = BIO_SHARED;
-	if (preset === 'room') {
+	u.uHazeBack.value = preset === 'ride' ? RIDE.hazeBack : 0;
+	// raw sRGB values: the fog chunk mixes after the output conversion, and
+	// the fog colour shows on screen as its hex (measured), so the glow is
+	// given in the same values
+	u.uRideGlow.value.setHex(RIDE.glow, THREE.LinearSRGBColorSpace);
+	u.uRideSky.value.fromArray(RIDE.skyShape);
+	if (preset !== 'ride') u.uRideSky.value.w = 0;
+	if (preset === 'ride') {
+		u.uLampDir.value.copy(INSIDE.lampDir);
+		u.uLampColor.value.copy(RIDE.lamp);
+		u.uGroundColor.value.copy(RIDE.ground);
+		u.uSkyColor.value.copy(RIDE.sky);
+	} else if (preset === 'room') {
 		u.uLampDir.value.copy(ROOM_KEY_TOWARDS);
 		u.uLampColor.value.copy(ROOM_FOR_CELLS.lamp);
 		u.uGroundColor.value.copy(ROOM_FOR_CELLS.ground);

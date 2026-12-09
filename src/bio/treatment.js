@@ -272,9 +272,9 @@ uniform float uPathOpen[ 33 ];
 	uniform vec2 uStrut;
 #endif
 #ifdef TOOL_PLAIN
-	uniform float uToolKind; // 0 wire, 1 guide tube, 2 balloon (one program)
-	uniform vec3 uBalloon; // centre x, half length, taper length
-	uniform vec2 uBalloonR; // folded, full radius
+	uniform float uToolKind; ${/* 0 wire, 1 guide tube, 2 balloon (one program) */ ''}
+	uniform vec3 uBalloon; ${/* centre x, half length, taper length */ ''}
+	uniform vec2 uBalloonR; ${/* folded, full radius */ ''}
 #endif
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
@@ -297,8 +297,8 @@ void main() {
 	vRim = 0.0;
 	#ifdef TOOL_PLAIN
 	if ( uToolKind < 0.5 ) {
-		// The wire runs along the lumen centre; vertices beyond the tip
-		// gather at the tip; the last 12 cm are the soft coiled tip.
+		${/* The wire runs along the lumen centre; vertices beyond the tip
+		   gather at the tip; the last 12 cm are the soft coiled tip. */ ''}
 		float x = min( p.x, uTip );
 		float toTip = uTip - p.x;
 		float coil = toTip > 0.0 && toTip < 0.12 ? 0.18 * sin( p.x * 260.0 + atan( p.z, p.y ) ) : 0.0;
@@ -308,14 +308,14 @@ void main() {
 	} else if ( uToolKind < 1.5 ) {
 		p.y += pathY( p.x );
 	} else {
-		// Lathe along +X (position.x in -1..1, angle in normal.yz): folded
-		// in three wings (a pleated fold) when empty, a cylinder with
-		// tapered ends when full (one uniform, D.13).
+		${/* Lathe along +X (position.x in -1..1, angle in normal.yz): folded
+		   in three wings (a pleated fold) when empty, a cylinder with
+		   tapered ends when full (one uniform, D.13). */ ''}
 		float ang = atan( normal.z, normal.y );
 		float folded = uBalloonR.x * ( 0.75 + 0.35 * abs( cos( 1.5 * ang ) ) );
 		float xx = p.x * ( uBalloon.y + uBalloon.z );
-		// opens along its whole length within moments, the ends a little
-		// ahead (review m-4: never ring by ring from the middle)
+		${/* opens along its whole length within moments, the ends a little
+		   ahead (review m-4: never ring by ring from the middle) */ ''}
 		float infl = clamp( ( uInflate - 0.1 * ( 1.0 - min( 1.0, abs( xx ) / uBalloon.y ) ) ) / 0.9, 0.0, 1.0 );
 		infl = uBalloon.y > 0.6 ? infl * infl * ( 3.0 - 2.0 * infl ) : uInflate;
 		float r = mix( folded, uBalloonR.y, infl );
@@ -328,10 +328,10 @@ void main() {
 	}
 	#endif
 	#ifdef TOOL_STENT
-		// One strut segment between two pattern points (u round, w along
-		// within the ring). A balloon-expandable stent opens along its whole
-		// length within seconds; the end rings lead a little (review m-4,
-		// F-123; was ring by ring from the middle).
+		${/* One strut segment between two pattern points (u round, w along
+		   within the ring). A balloon-expandable stent opens along its whole
+		   length within seconds; the end rings lead a little (review m-4,
+		   F-123; was ring by ring from the middle). */ ''}
 		float halfN = 0.5 * ( uStentRings - 1.0 );
 		float d = abs( aRing - halfN ) / max( halfN, 1.0 );
 		float e = clamp( ( uStentOpen - 0.1 * ( 1.0 - d ) ) / 0.9, 0.0, 1.0 );
@@ -385,15 +385,15 @@ void main() {
 	float ndl = max( dot( N, uLampDir ), 0.0 );
 	vec3 H = normalize( uLampDir + V );
 	float spec = pow( max( dot( N, H ), 0.0 ), uGloss );
-	// Analytic two-colour reflection: the room's floor and ceiling looked
-	// up along the reflected ray (render review 15: no environment map).
+	${/* Analytic two-colour reflection: the room's floor and ceiling looked
+	   up along the reflected ray (render review 15: no environment map). */ ''}
 	vec3 R = reflect( -V, N );
 	vec3 env = mix( uRoomDown, uRoomUp * 1.6, smoothstep( -0.4, 0.6, R.y ) );
 	float fres = pow( 1.0 - max( dot( N, V ), 0.0 ), 4.0 );
 	vec3 diffuse = uBase * ( uLamp * ( 0.35 + 0.65 * ndl ) * ( 1.0 - uMetal * 0.7 ) + mix( uRoomDown, uRoomUp, 0.5 + 0.5 * N.y ) );
 	vec3 metal = uBase * env * 2.2 + uLamp * spec * ( 0.25 + 0.75 * uMetal );
 	vec3 colour = mix( diffuse, metal, uMetal );
-	// Balloon: drawn opaque with a soft rim (D.13), never transparent.
+	${/* Balloon: drawn opaque with a soft rim (D.13), never transparent. */ ''}
 	colour += vRim * fres * 0.25 * uLamp;
 	gl_FragColor = vec4( colour, 1.0 );
 	#include <tonemapping_fragment>
@@ -823,11 +823,11 @@ void main() {
 const ANGIO_FRAGMENT = /* glsl */ `
 #include <fog_pars_fragment>
 uniform sampler2D uMap;
-uniform float uFill;      // contrast reached this arc
-uniform float uLimit;     // the block (before reopening) or 1
-uniform float uWire;      // the wire's tip arc on the main path
-uniform vec2 uWrong;      // (branch code 0.66 / 0.33, tip arc), 0 = none
-uniform float uFade;      // contrast washing out after a run (0 = present)
+uniform float uFill; ${/* contrast reached this arc */ ''}
+uniform float uLimit; ${/* the block (before reopening) or 1 */ ''}
+uniform float uWire; ${/* the wire's tip arc on the main path */ ''}
+uniform vec2 uWrong; ${/* (branch code 0.66 / 0.33, tip arc), 0 = none */ ''}
+uniform float uFade; ${/* contrast washing out after a run (0 = present) */ ''}
 varying vec2 vUv;
 void main() {
 	vec4 t = texture2D( uMap, vec2( vUv.x, 1.0 - vUv.y ) );
@@ -837,7 +837,7 @@ void main() {
 	float main = step( 0.82, t.b ) * step( t.g, uWire );
 	float wrong = step( 0.05, uWrong.x ) * step( abs( t.b - uWrong.x ), 0.07 ) * step( t.g, uWrong.y );
 	grey = mix( grey, 0.02, max( main, wrong ) );
-	// grey levels are display values: undo the output transform's curve
+	${/* grey levels are display values: undo the output transform's curve */ ''}
 	gl_FragColor = vec4( vec3( pow( grey, 2.2 ) ), 1.0 );
 	#include <colorspace_fragment>
 	#include <fog_fragment>

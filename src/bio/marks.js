@@ -54,7 +54,7 @@ const VERTEX = /* glsl */ `
 attribute vec4 aBioVar;
 uniform float uMarkAmount;
 uniform vec3 uHeadPos;
-uniform vec3 uMarkSize; // cell radius (m), tan(min radius), tan(stroke)
+uniform vec3 uMarkSize; ${/* cell radius (m), tan(min radius), tan(stroke) */ ''}
 varying vec2 vQuad;
 varying float vInner;
 #include <${BIO_MOTION_PARS}>
@@ -77,11 +77,11 @@ void main() {
 	float stroke = dist * uMarkSize.z;
 	vInner = 1.0 - stroke / rOuter;
 	vQuad = position.xy;
-	// Hidden: amount 0, a dissolved or UI-hidden cell (size from the hook
-	// goes to ~0 there), a cell near the live head.
+	${/* Hidden: amount 0, a dissolved or UI-hidden cell (size from the hook
+	   goes to ~0 there), a cell near the live head. */ ''}
 	float show = step( 0.001, uMarkAmount ) * step( 0.45, size )
 		* step( ${MARK_NEAR_HIDE.toFixed(2)}, distance( centre.xyz, uHeadPos ) );
-	// In front of the cell (towards the eye) so the cell never cuts it.
+	${/* In front of the cell (towards the eye) so the cell never cuts it. */ ''}
 	vec3 toEye = - mvCentre.xyz / max( dist, 1e-4 );
 	vec4 mvPosition = vec4( mvCentre.xyz + toEye * rCell + vec3( position.xy * rOuter * show, 0.0 ), 1.0 );
 	gl_Position = projectionMatrix * mvPosition;

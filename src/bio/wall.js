@@ -27,7 +27,7 @@
  */
 import * as THREE from 'three';
 
-import { BIO_LIGHT_PARS, BIO_SHARED } from './lighting.js';
+import { BIO_LIGHT_PARS, BIO_RIDE_HAZE, BIO_SHARED } from './lighting.js';
 import {
 	BIO_MOTION_MAIN,
 	BIO_MOTION_PARS,
@@ -222,6 +222,9 @@ varying vec2 vUv;
 varying vec2 vGrainUv;
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
+varying vec3 vSkyDir;
+varying float vSky;
+uniform vec4 uRideSky;
 #include <${BIO_MOTION_PARS}>
 void main() {
 	vec3 bioPos = position;
@@ -230,13 +233,32 @@ void main() {
 	mat4 bioInstance = mat4( 1.0 );
 	#include <${BIO_MOTION_MAIN}>
 	vUv = aWall / uPaveRepeat;
-	// The grain is turned a little so its rows never line up with the paving.
+	${/* The grain is turned a little so its rows never line up with the paving. */ ''}
 	vGrainUv = mat2( 0.96, 0.28, -0.28, 0.96 ) * aWall / uGrainRepeat;
 	vec4 worldPos = modelMatrix * bioInstance * vec4( bioPos, 1.0 );
 	vWorldPos = worldPos.xyz;
 	vWorldNormal = normalize( mat3( modelMatrix ) * mat3( bioInstance ) * bioNormal );
 	vec4 mvPosition = viewMatrix * worldPos;
 	gl_Position = projectionMatrix * mvPosition;
+	${/* The ride's sky (T-009): vertices marked aWall.x >= 1e5 are directions
+	   only, drawn at the far plane (never moved by the ride's travel, never
+	   in front of anything) and never hazed (fog distance 0: the world fade
+	   and the calm glass still reach it) */ ''}
+	${/* The ride (uRideSky.w > 0): lining vertices beyond 16 m go behind the
+	   sky's depth, so the sky (drawn after the lining) replaces the far
+	   lining where the haze is near complete: it ends in the lit haze, never
+	   in a flat band of fog colour (lighting.js BIO_RIDE_HAZE). Triangles
+	   across 16 m (2 m grid) show the lining to about 18 m, where the haze's
+	   pre-compensation still holds (f about 0.9). */ ''}
+	if ( uRideSky.w > 0.0 && length( mvPosition.xyz ) > 16.0 ) gl_Position.z = gl_Position.w * 0.9999995;
+	vSky = step( 1.0e5, aWall.x );
+	vSkyDir = mat3( modelMatrix ) * position;
+	if ( vSky > 0.5 ) {
+		vec3 d = mat3( viewMatrix ) * normalize( mat3( modelMatrix ) * position );
+		gl_Position = projectionMatrix * vec4( d, 1.0 );
+		gl_Position.z = gl_Position.w * 0.99999;
+		mvPosition = vec4( 0.0 );
+	}
 	#include <fog_vertex>
 }
 `;
@@ -246,6 +268,7 @@ const WALL_FRAGMENT = /* glsl */ `
 #include <fog_pars_fragment>
 #include <dithering_pars_fragment>
 ${BIO_LIGHT_PARS}
+${BIO_RIDE_HAZE}
 uniform sampler2D uPave;
 uniform sampler2D uGrain;
 uniform vec3 uMilk;
@@ -257,12 +280,28 @@ uniform float uSpec;
 uniform float uGloss;
 uniform float uGain;
 uniform float uSheen;
+uniform float uPaveMinLod;
 varying vec2 vUv;
 varying vec2 vGrainUv;
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
+varying vec3 vSkyDir;
+varying float vSky;
 void main() {
-	vec4 t = texture2D( uPave, vUv );
+	vec3 colour = vec3( 0.0 );
+	if ( vSky < 0.5 ) {
+	${/* uPaveMinLod (ride only): at 310,000x one paving texel is about 6 cm
+	   and the 1-texel seam ridge magnifies into a stitched staircase; the
+	   ride samples no finer than this mip (a soft furrow). 0 = the stock
+	   anisotropic lookup of every other wall. */ ''}
+	vec4 t;
+	if ( uPaveMinLod > 0.0 ) {
+		vec2 tx = vUv * 1024.0;
+		float lod = log2( max( max( length( dFdx( tx ) ), length( dFdy( tx ) ) ), 1e-6 ) );
+		t = textureLod( uPave, vUv, max( lod, uPaveMinLod ) );
+	} else {
+		t = texture2D( uPave, vUv );
+	}
 	float grain = texture2D( uGrain, vGrainUv ).r;
 	vec2 slope = ( t.rg * 2.0 - 1.0 ) * ${SLOPE_MAX.toFixed(3)} * uRelief;
 	float h = t.b;
@@ -275,9 +314,9 @@ void main() {
 	vec3 N = normalize( Ng - slope.x * T - slope.y * B );
 	vec3 V = normalize( cameraPosition - vWorldPos );
 
-	// Wall Milk on the cells; a little Wall Shade low in the furrows at the
-	// borders (a soft shading, not a dark grout line); the raised seam in
-	// the furrow catches light by its own normal.
+	${/* Wall Milk on the cells; a little Wall Shade low in the furrows at the
+	   borders (a soft shading, not a dark grout line); the raised seam in
+	   the furrow catches light by its own normal. */ ''}
 	float furrow = 1.0 - smoothstep( 0.05, 0.3, h );
 	vec3 albedo = mix( uMilk, uShade, clamp( furrow * 0.18 + seam * 0.05, 0.0, 1.0 ) );
 	albedo *= uGain * ( 1.0 + ( cellJitter - 0.5 ) * 0.1 + ( grain - 0.5 ) * 0.06 );
@@ -286,21 +325,23 @@ void main() {
 	float wrap = max( ( ndl + uWrap ) / ( 1.0 + uWrap ), 0.0 );
 	float up = dot( N, uUpDir );
 	vec3 fill = mix( uSkyColor, uGroundColor, 0.5 - 0.5 * up );
-	// Wet, broad highlight broken up by the relief (never plastic).
+	${/* Wet, broad highlight broken up by the relief (never plastic). */ ''}
 	vec3 H = normalize( uLampDir + V );
 	float wet = ( 0.55 + 0.45 * smoothstep( 0.2, 0.8, h ) ) * ( 0.75 + 0.5 * grain );
 	float spec = pow( max( dot( N, H ), 0.0 ), uGloss ) * uSpec * wet * step( 0.0, ndl );
 
-	// Wet sheen: a thin film of plasma over the cells reflects the lit
-	// stream at grazing angles; the relief breaks it into glints on the
-	// cell domes, flat in the furrows (Schlick, water F0 0.02).
+	${/* Wet sheen: a thin film of plasma over the cells reflects the lit
+	   stream at grazing angles; the relief breaks it into glints on the
+	   cell domes, flat in the furrows (Schlick, water F0 0.02). */ ''}
 	float ndv = clamp( dot( N, V ), 0.0, 1.0 );
 	float fres = 0.02 + 0.98 * pow( 1.0 - ndv, 5.0 );
 	float sheen = uSheen * fres * wet * smoothstep( 0.1, 0.6, h );
-	vec3 colour = albedo * ( uLampColor * wrap + fill ) + uLampColor * spec + ( uLampColor * 0.35 + fill ) * sheen;
+	colour = albedo * ( uLampColor * wrap + fill ) + uLampColor * spec + ( uLampColor * 0.35 + fill ) * sheen;
+	}
 	gl_FragColor = vec4( colour, 1.0 );
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
+	gl_FragColor.rgb = vSky > 0.5 ? bioRideSky( normalize( vSkyDir ) ) : bioRideHaze( gl_FragColor.rgb, vWorldPos );
 	#include <fog_fragment>
 	#include <dithering_fragment>
 }
@@ -326,6 +367,7 @@ export function createWallMaterial(paving, grain) {
 			uPaveRepeat: { value: PAVE_REPEAT_M },
 			uGrainRepeat: { value: GRAIN_REPEAT_M },
 			uHazeStrength: { value: HAZE.strength.wall },
+			uPaveMinLod: { value: 0 },
 		},
 	]);
 	Object.assign(uniforms, BIO_SHARED);
@@ -657,12 +699,17 @@ export function createWall(options = {}) {
  * to +50 m: a ride of up to 16 m keeps every edge beyond the 20 m haze.
  * Options: depth (3.5), magnification (310,000), lane (8 m wide).
  */
+/** The ride's sky (T-009, D-046 (3); ART_BIBLE V.11): a sphere of
+ *  directions at the far plane in the wall's own program (0 programs, 1 draw,
+ *  960 triangles, no texture; it fills only the pixels nothing else
+ *  covers), drawing lighting.js BIO_RIDE_HAZE's bioRideSky (the haze's
+ *  glow ahead; steady, never a shaft). Never moved by the ride's travel. */
 export const RIDE_WALL = Object.freeze({
 	depth: 3.5,
 	magnification: 310000,
 	relief: 0.9,
 	spec: 0,
-	sheen: 0.15,
+	sheen: 0.32, // T-009: was 0.15
 	gloss: 6,
 	wrap: 0.45,
 	// T-008 polish: the wall less pale under the pod's lamp (a lower gain and
@@ -671,7 +718,30 @@ export const RIDE_WALL = Object.freeze({
 	haze: 1.1,
 	gain: 0.88,
 	tint: [1.0, 0.8, 0.78],
+	// T-009: the seams no sharper than paving mip 2 (about 25 cm: a soft
+	// furrow, not a stitched line) and a moist, broad grazing sheen
+	// (glycocalyx sheen only, bio part 2.4; nothing sharp that slides)
+	paveMinLod: 2,
 });
+
+/** A sphere of directions for the ride's sky (inward winding; aWall marks
+ *  every vertex as sky, see WALL_VERTEX). */
+function buildSky() {
+	const g = new THREE.SphereGeometry(1, 32, 16);
+	const n = g.attributes.position.count;
+	const marks = new Float32Array(n * 2);
+	for (let i = 0; i < n; i++) marks[i * 2] = 1e6;
+	g.setAttribute('aWall', new THREE.BufferAttribute(marks, 2));
+	g.deleteAttribute('uv');
+	const idx = g.index.array;
+	for (let i = 0; i < idx.length; i += 3) {
+		const t = idx[i + 1];
+		idx[i + 1] = idx[i + 2];
+		idx[i + 2] = t;
+	}
+	g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e6);
+	return g;
+}
 
 export function createRideWall(options = {}) {
 	const t0 = performance.now();
@@ -685,6 +755,7 @@ export function createRideWall(options = {}) {
 	u.uRelief.value = RIDE_WALL.relief;
 	u.uSpec.value = RIDE_WALL.spec;
 	u.uSheen.value = RIDE_WALL.sheen;
+	u.uPaveMinLod.value = RIDE_WALL.paveMinLod;
 	u.uGloss.value = RIDE_WALL.gloss;
 	u.uWrap.value = RIDE_WALL.wrap;
 	// the wall stays the visible still reference through the haze (UI-147:
@@ -701,6 +772,7 @@ export function createRideWall(options = {}) {
 	const lane = (options.lane || 8) / 2;
 	const near = buildRing({ R, x0: -8, x1: 36, s0: -lane, s1: lane, step: 0.25, eye });
 	const far = buildRing({ R, x0: -20, x1: 50, s0: -30, s1: 30, step: 2, eye, cutouts: [{ x0: -8, x1: 36, s0: -lane, s1: lane }] });
+	const sky = buildSky();
 	const group = new THREE.Group();
 	group.name = 'Ride_Wall';
 	group.rotation.y = Math.PI / 2;
@@ -710,14 +782,16 @@ export function createRideWall(options = {}) {
 	for (const [name, geometry, order] of [
 		['Ride_Wall_Near', near, 50],
 		['Ride_Wall_Far', far, 60],
+		['Ride_Sky', sky, 70],
 	]) {
-		geometry.computeBoundingSphere();
+		if (!geometry.boundingSphere) geometry.computeBoundingSphere();
 		const mesh = new THREE.Mesh(geometry, material);
 		mesh.name = name;
 		mesh.renderOrder = order;
 		group.add(mesh);
 		meshes.push(mesh);
 	}
+	meshes[2].frustumCulled = false;
 	return {
 		group,
 		material,

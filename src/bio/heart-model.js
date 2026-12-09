@@ -733,20 +733,20 @@ void main() {
 	vUv = uv;
 	vec3 p = position;
 	vec3 n = normal;
-	// body vessel tree (band 7, Update 02): position = centreline, normal =
-	// radial direction, aBand.z = true radius; the drawn radius never falls
-	// under the floor angle (0.20 deg trunks, 0.15 deg branches and twigs,
-	// UI-80) at this vertex's distance: X-35. No beat deformation.
+	${/* body vessel tree (band 7, Update 02): position = centreline, normal =
+	   radial direction, aBand.z = true radius; the drawn radius never falls
+	   under the floor angle (0.20 deg trunks, 0.15 deg branches and twigs,
+	   UI-80) at this vertex's distance: X-35. No beat deformation. */ ''}
 	if ( aBand.x > 6.5 ) {
 		vec4 cw = modelMatrix * vec4( position, 1.0 );
 		float sc = length( modelMatrix[ 0 ].xyz );
-		// uv.y: the vertex's floor factor (vessel-tree.js: trunks 1.33,
-		// veins 1.2 x their class, tapering towards spot ends and twig tips)
+		${/* uv.y: the vertex's floor factor (vessel-tree.js: trunks 1.33,
+		   veins 1.2 x their class, tapering towards spot ends and twig tips) */ ''}
 		float fl = uTreeFloor * ( uv.y > 0.0 ? uv.y : ( color.r < 0.1 || ( color.r > 0.37 && color.r < 0.47 ) ? 1.33 : 1.0 ) );
-		// L1 / L2: beyond the focus radius the tube thins to half and fades
-		// into the room's clear colour (the fog colour, after the fog: the body
-		// continues out of the view; never a cut end, never a needle); the
-		// chest-wall vessels drawn away at L2 the same way (fo 1: not drawn)
+		${/* L1 / L2: beyond the focus radius the tube thins to half and fades
+		   into the room's clear colour (the fog colour, after the fog: the body
+		   continues out of the view; never a cut end, never a needle); the
+		   chest-wall vessels drawn away at L2 the same way (fo 1: not drawn) */ ''}
 		float fo = uFocus.w > 0.0 ? smoothstep( uFocus.w * 0.7, uFocus.w, distance( position, uFocus.xyz ) ) : 0.0;
 		fo = max( fo, uTreeWall * step( 1.5, color.b ) );
 		float flR = fl * length( cameraPosition - cw.xyz ) / max( sc, 1e-5 );
@@ -755,8 +755,8 @@ void main() {
 		vRest = position;
 		vRegion = color;
 		vBand = aBand;
-		// band 7: how many floor widths wide the tube is drawn (1 = a thin
-		// floor-sized line; the fragment keeps the rim to wider tubes)
+		${/* band 7: how many floor widths wide the tube is drawn (1 = a thin
+		   floor-sized line; the fragment keeps the rim to wider tubes) */ ''}
 		vContractA = max( aBand.z, flR ) / max( flR, 1e-7 );
 		vec4 tw = modelMatrix * vec4( p, 1.0 );
 		vWorldPos = tw.xyz;
@@ -769,29 +769,29 @@ void main() {
 		#include <fog_vertex>
 		return;
 	}
-	// the LAD's blood column narrows over the plaque (V.9.7, bio A-1; sim
-	// uLadColumn.x = diameter narrowing at the throat): sin^2 up to the throat
-	// at 0.4 of the plaque's length, cos^2 down beyond (age-u01 shape);
-	// aBand.z = LAD s (m true), uLadGeo = (throat s, plaque length, radius)
-	// L2 (body.js): the LAD's column drawn wider round the plaque place
-	// (uLadWiden, 'enlarged' hook) so the narrowing reads from the seat;
-	// back to the true width 2-3.5 cm (true) either side of the throat
+	${/* the LAD's blood column narrows over the plaque (V.9.7, bio A-1; sim
+	   uLadColumn.x = diameter narrowing at the throat): sin^2 up to the throat
+	   at 0.4 of the plaque's length, cos^2 down beyond (age-u01 shape);
+	   aBand.z = LAD s (m true), uLadGeo = (throat s, plaque length, radius)
+	   L2 (body.js): the LAD's column drawn wider round the plaque place
+	   (uLadWiden, 'enlarged' hook) so the narrowing reads from the seat;
+	   back to the true width 2-3.5 cm (true) either side of the throat */ ''}
 	if ( aBand.x > 2.5 && aBand.x < 3.5 && aBand.z > 0.0 && uLadGeo.w > 0.5 ) {
 		float d = aBand.z - uLadGeo.x;
 		float wid = 1.0 + ( uLadWiden - 1.0 ) * ( 1.0 - smoothstep( 0.02, 0.035, abs( d ) ) );
 		float up = uLadGeo.y * 0.4;
 		float dn = uLadGeo.y * 0.6;
 		float prof = d < 0.0 ? pow( sin( 1.5708 * clamp( ( d + up ) / up, 0.0, 1.0 ) ), 2.0 ) : pow( cos( 1.5708 * clamp( d / dn, 0.0, 1.0 ) ), 2.0 );
-		// with the plaque sleeve (uLadSleeve 1) the outer tube keeps its size
-		// and the narrowed column is drawn as the red core inside it
+		${/* with the plaque sleeve (uLadSleeve 1) the outer tube keeps its size
+		   and the narrowed column is drawn as the red core inside it */ ''}
 		p += normal * uLadGeo.z * ( ( wid - 1.0 ) - wid * uLadColumn.x * prof * ( 1.0 - uLadSleeve ) );
 	}
 	float L = ${f5(HEART.ventricleLength)};
 	float s = p.y / L;
-	// great vessels and caps (bands 4, 5): R carries the E-003 fade-out of the
-	// continued vessels (heart-glb.js), never a territory weight
+	${/* great vessels and caps (bands 4, 5): R carries the E-003 fade-out of the
+	   continued vessels (heart-glb.js), never a territory weight */ ''}
 	vec4 w = aBand.x > 3.5 && aBand.x < 5.5 ? vec4( 0.0 ) : color;
-	// per-vertex contraction: territories scaled by uContract; the scar 0
+	${/* per-vertex contraction: territories scaled by uContract; the scar 0 */ ''}
 	float c = clamp( 1.0 - w.r * ( 1.0 - uContract.x ) - w.g * ( 1.0 - uContract.y ) - w.b * ( 1.0 - uContract.z ), 0.0, 1.0 );
 	float scar = uScar * aBand.w;
 	if ( aBand.x > 5.5 ) scar = uScar * w.r;
@@ -799,22 +799,22 @@ void main() {
 	vContractA = c;
 	float vent = ( 1.0 - w.a ) * ( 1.0 - smoothstep( 1.0, 1.12, s ) );
 	float pv = uPhase.x;
-	// twist about the long axis (apex +10, base -3 degrees), active
+	${/* twist about the long axis (apex +10, base -3 degrees), active */ ''}
 	float tw = pv * mix( ${f5(HEART_BEAT.twistApexDeg * DEG)}, ${f5(HEART_BEAT.twistBaseDeg * DEG)}, clamp( s, 0.0, 1.0 ) ) * mix( 1.0, c, 0.8 ) * vent;
 	float ct = cos( tw );
 	float st = sin( tw );
 	p.xz = mat2( ct, -st, st, ct ) * p.xz;
 	n.xz = mat2( ct, -st, st, ct ) * n.xz;
-	// small inward radial motion of the ventricles (never outward), active
+	${/* small inward radial motion of the ventricles (never outward), active */ ''}
 	vec2 h = normal.xz;
 	float hl = length( h );
 	if ( hl > 1e-4 ) p.xz -= ( h / hl ) * ${f5(HEART_BEAT.radialInward)} * 0.1 * pv * c * vent;
-	// base descent towards a nearly still apex: passive for everyone
+	${/* base descent towards a nearly still apex: passive for everyone */ ''}
 	float desc = pow( clamp( s, 0.0, 1.0 ), 1.4 ) * ( s > 1.0 ? max( 0.0, 1.0 - ( s - 1.0 ) / 0.6 ) : 1.0 );
 	p.y -= ${f5(HEART_BEAT.baseDescent * 0.36)} * pv * desc;
-	// atria squeeze
+	${/* atria squeeze */ ''}
 	p -= normal * ${f5(HEART_BEAT.atrialSqueeze * 0.06)} * uPhase.y * w.a;
-	// scar slightly sunken where it shows on the surface (never a hole)
+	${/* scar slightly sunken where it shows on the surface (never a hole) */ ''}
 	if ( aBand.x < 0.5 ) p -= normal * 0.0015 * uScar * aBand.w;
 	vRest = position;
 	vRegion = aBand.x > 3.5 && aBand.x < 5.5 ? color : w;
@@ -822,8 +822,8 @@ void main() {
 	vec4 wp = modelMatrix * vec4( p, 1.0 );
 	vWorldPos = wp.xyz;
 	vWorldNormal = normalize( mat3( modelMatrix ) * n );
-	// heart frame (rest) -> world for the object-space normal map: the model
-	// matrix after the beat's twist about the long axis
+	${/* heart frame (rest) -> world for the object-space normal map: the model
+	   matrix after the beat's twist about the long axis */ ''}
 	mat3 tw3 = mat3( ct, 0.0, -st, 0.0, 1.0, 0.0, st, 0.0, ct );
 	mat3 m3 = mat3( modelMatrix ) * tw3;
 	vM0 = m3[ 0 ];
@@ -848,32 +848,32 @@ uniform vec2 uPhase;
 uniform vec4 uContract;
 uniform float uScar;
 uniform vec4 uSupply;
-uniform vec2 uOverlay;   // level 0-1, mode 1 single hatch, 2 cross, 3 stipple
+uniform vec2 uOverlay; ${/* level 0-1, mode 1 single hatch, 2 cross, 3 stipple */ ''}
 uniform vec4 uSpots[ 3 ];
 uniform float uSpotsOn;
-uniform vec4 uLocator;   // centre (rest), radius
+uniform vec4 uLocator; ${/* centre (rest), radius */ ''}
 uniform vec3 uLocatorN;
 uniform float uLocatorOn;
 uniform vec3 uLocatorColor;
-uniform vec2 uCut;       // on, cut height (rest)
+uniform vec2 uCut; ${/* on, cut height (rest) */ ''}
 uniform float uDissolve;
-// E-002 baked maps (uniform-gated, never a define: one program for every heart)
-uniform sampler2D uMapA; // albedo (sRGB, lit palette values) with the fine cavity
-uniform sampler2D uMapN; // object-space (heart frame, rest) normal * 0.5 + 0.5
+${/* E-002 baked maps (uniform-gated, never a define: one program for every heart) */ ''}
+uniform sampler2D uMapA; ${/* albedo (sRGB, lit palette values) with the fine cavity */ ''}
+uniform sampler2D uMapN; ${/* object-space (heart frame, rest) normal * 0.5 + 0.5 */ ''}
 uniform float uMapOn;
-uniform vec3 uMapLit;    // 1 / lamp reference (litFrom)
-uniform float uArteryPaint; // 0 natural colour .. 1 Coronary Paint (X-28)
-// Update 02 (V.9.1, V.9.5, V.9.7): vessels show their blood in the body
+uniform vec3 uMapLit; ${/* 1 / lamp reference (litFrom) */ ''}
+uniform float uArteryPaint; ${/* 0 natural colour .. 1 Coronary Paint (X-28) */ ''}
+${/* Update 02 (V.9.1, V.9.5, V.9.7): vessels show their blood in the body */ ''}
 uniform float uVesselBlood;
 uniform vec3 uTreeCol[ 10 ];
 uniform vec4 uFlowX;
 uniform vec4 uPulse;
-uniform vec4 uLadColumn; // sim: narrowing 0..1, plaque mm, plug 0..1, pulse past the spot 0..1
-uniform vec4 uLadFlow;   // sim: streaks upstream, beyond the spot, pulse beyond, -
-uniform vec4 uLadGeo;    // throat s (m true), plaque length (m true), LAD radius (model m), on 0/1
-uniform float uOverlayEdge; // dashed outline level (-1 = follow the overlay level)
-uniform float uLadSleeve;   // 1 = the plaque drawn as a pale sleeve round the narrowed column (L2)
-uniform vec3 uLadPlaque;    // its colour (Cap Ivory, lit)
+uniform vec4 uLadColumn; ${/* sim: narrowing 0..1, plaque mm, plug 0..1, pulse past the spot 0..1 */ ''}
+uniform vec4 uLadFlow; ${/* sim: streaks upstream, beyond the spot, pulse beyond, - */ ''}
+uniform vec4 uLadGeo; ${/* throat s (m true), plaque length (m true), LAD radius (model m), on 0/1 */ ''}
+uniform float uOverlayEdge; ${/* dashed outline level (-1 = follow the overlay level) */ ''}
+uniform float uLadSleeve; ${/* 1 = the plaque drawn as a pale sleeve round the narrowed column (L2) */ ''}
+uniform vec3 uLadPlaque; ${/* its colour (Cap Ivory, lit) */ ''}
 varying vec2 vUv;
 varying vec3 vM0;
 varying vec3 vM1;
@@ -887,15 +887,15 @@ varying float vContractA;
 
 float h31( vec3 p ) { return fract( sin( dot( p, vec3( 127.1, 311.7, 74.7 ) ) ) * 43758.5453 ); }
 
-// distance (m) to the nearest hatch line centre in rest coordinates
+${/* distance (m) to the nearest hatch line centre in rest coordinates */ ''}
 float hatchDist( vec3 p, vec3 dir ) {
 	float S = ${f5(HATCH.spacing)};
 	return abs( fract( dot( p, dir ) / S + 0.5 ) - 0.5 ) * S;
 }
 
-// streak dash 0..1 on a soft 30 % duty (s, travel and spacing in metres);
-// lane (0..1 round the tube, the tree's uv.x) splits the tube into three
-// staggered lanes, so the flow reads as fine flecks, never as rings
+${/* streak dash 0..1 on a soft 30 % duty (s, travel and spacing in metres);
+   lane (0..1 round the tube, the tree's uv.x) splits the tube into three
+   staggered lanes, so the flow reads as fine flecks, never as rings */ ''}
 float dashAt( float s, float x, float spacing, float phase, float lane ) {
 	float l = floor( fract( lane ) * 3.0 );
 	float u = fract( ( s - x ) / spacing + phase + l * 0.37 );
@@ -905,20 +905,20 @@ float dashAt( float s, float x, float spacing, float phase, float lane ) {
 
 void main() {
 	int band = int( vBand.x + 0.5 );
-	// band 7: vUv.y = the focus / wall fade (vertex): gone at the end
+	${/* band 7: vUv.y = the focus / wall fade (vertex): gone at the end */ ''}
 	if ( band == 7 && vUv.y > 0.985 ) discard;
-	// dithered dissolve (cut form swap, K.3.7): stable object-space noise
+	${/* dithered dissolve (cut form swap, K.3.7): stable object-space noise */ ''}
 	if ( uDissolve > 0.0 && h31( floor( vRest * 900.0 ) ) < uDissolve ) discard;
-	// E-003 upright presentation: the continued great vessels fade out over
-	// their last few cm (same stable object-space dither as the dissolve)
+	${/* E-003 upright presentation: the continued great vessels fade out over
+	   their last few cm (same stable object-space dither as the dissolve) */ ''}
 	if ( ( band == 4 || band == 5 ) && vRegion.r > 0.001 && h31( floor( vRest * 900.0 ) + 17.0 ) < vRegion.r ) discard;
-	// the cross-cut form: the part below the cut is not drawn
-	// the cut form shows no great vessels (bands 4, 5): their continuations
-	// would spread past the cutaway's ends and into zone M (xr, D-034); and
-	// (bio E3-12) nothing above one smooth plane under the AV groove: a
-	// clean ventricular slab, never frayed atria or auricle edges
+	${/* the cross-cut form: the part below the cut is not drawn
+	   the cut form shows no great vessels (bands 4, 5): their continuations
+	   would spread past the cutaway's ends and into zone M (xr, D-034); and
+	   (bio E3-12) nothing above one smooth plane under the AV groove: a
+	   clean ventricular slab, never frayed atria or auricle edges */ ''}
 	if ( uCut.x > 0.5 && ( ( band != 6 && ( vRest.y < uCut.y || vRest.y > ${f5(HEART.cutTopS * HEART.ventricleLength)} - ( band == 3 ? ${f5(HEART.cutTopVessel)} : 0.0 ) ) ) || band == 4 || band == 5 ) ) discard;
-	// maps sampled in uniform control flow (mip selection needs derivatives)
+	${/* maps sampled in uniform control flow (mip selection needs derivatives) */ ''}
 	vec4 tA = texture2D( uMapA, vUv );
 	vec4 tN = texture2D( uMapN, vUv );
 	bool mapped = uMapOn > 0.5 && band != 6;
@@ -929,7 +929,7 @@ void main() {
 	bool unlit = false;
 	if ( band == 0 ) {
 		albedo = mapped ? mapAlb : mix( uCol[ 0 ], uCol[ 2 ] * 0.86, vBand.z );
-		// scar: pale, fine fibrous streaks, the same sheen (F-192, bio A-8)
+		${/* scar: pale, fine fibrous streaks, the same sheen (F-192, bio A-8) */ ''}
 		float scar = uScar * vBand.w;
 		if ( scar > 0.001 ) {
 			float streak = 0.9 + 0.1 * sin( vRest.x * 700.0 + vRest.y * 260.0 + sin( vRest.z * 400.0 ) * 2.0 );
@@ -938,7 +938,7 @@ void main() {
 	} else if ( band == 1 ) {
 		albedo = mapped ? mapAlb : uCol[ 1 ];
 	} else if ( band == 2 ) {
-		// lobulated groove fat: soft lobules, a slightly tighter sheen
+		${/* lobulated groove fat: soft lobules, a slightly tighter sheen */ ''}
 		float lob = sin( vRest.x * 520.0 + sin( vRest.z * 310.0 ) ) * sin( vRest.y * 470.0 + vRest.z * 300.0 );
 		albedo = uCol[ 2 ] * ( 0.84 + 0.1 * lob );
 		gloss = 1.25;
@@ -955,23 +955,23 @@ void main() {
 		albedo = mix( albedo, uTreeCol[ vBand.z > 1.5 ? 1 : 0 ], uVesselBlood * step( 0.5, vBand.z ) );
 		gloss = 0.0;
 	} else if ( band == 7 ) {
-		// the blood in a see-through vessel: tier and oxygen pick the colour,
-		// the twig ends fade to Network Mist (V.9.1)
+		${/* the blood in a see-through vessel: tier and oxygen pick the colour,
+		   the twig ends fade to Network Mist (V.9.1) */ ''}
 		int ci = int( vRegion.r * 16.0 + 0.5 );
 		int tc = ci >= 6 ? ci - 6 : ci;
 		albedo = mix( uTreeCol[ tc ], uTreeCol[ 6 ], vBand.w );
-		// oxygen-rich (bright red) tubes carry a soft wet sheen, the dark
-		// plum ones stay nearly matte: a second cue beside the value (V.10.1)
+		${/* oxygen-rich (bright red) tubes carry a soft wet sheen, the dark
+		   plum ones stay nearly matte: a second cue beside the value (V.10.1) */ ''}
 		gloss = tc == 0 || tc == 2 ? 0.75 : tc == 4 ? 0.35 : 0.12;
 	} else if ( band == 6 ) {
-		// the cut face: a matte specimen face (K.3.7)
+		${/* the cut face: a matte specimen face (K.3.7) */ ''}
 		gloss = 0.0;
 		vec2 q = vRest.xz;
 		vec2 dl = q - vec2( ${f5(SLICE.lv[0])}, ${f5(SLICE.lv[1])} );
 		float phi = atan( dl.y, dl.x ) / 0.0174533;
 		float ant = smoothstep( 45.0, 62.0, phi ) * ( 1.0 - smoothstep( 168.0, 185.0, phi < -90.0 ? phi + 360.0 : phi ) );
-		// the living ring thickens with the beat (mostly inward); the scar
-		// does not; the scar wall is two thirds to three quarters as thick
+		${/* the living ring thickens with the beat (mostly inward); the scar
+		   does not; the scar wall is two thirds to three quarters as thick */ ''}
 		float cLocal = mix( 1.0, mix( uContract.x, 0.0, uScar ), ant );
 		float wob = 0.0025 * sin( phi * 0.05 + 1.3 ) + 0.0016 * sin( phi * 0.13 );
 		float rCav = ${f5(SLICE.lvR)} * ( 1.0 - 0.24 * uPhase.x * cLocal ) + 0.009 * uScar * ant;
@@ -979,11 +979,11 @@ void main() {
 		vec2 dr = q - vec2( ${f5(SLICE.rv[0])}, ${f5(SLICE.rv[1])} );
 		bool rv = length( dr ) < ${f5(SLICE.rvR)} * ( 1.0 - 0.15 * uPhase.x ) && dLv > ${f5(SLICE.lvOuterR)} && vBand.y < 0.86;
 		albedo = uCol[ 0 ] * ( 0.9 + 0.1 * sin( phi * 3.1 + dLv * 900.0 ) );
-		// scar: an inner band of the front wall and the front septum that
-		// does not reach the outer side here (bio A-7); irregular border
+		${/* scar: an inner band of the front wall and the front septum that
+		   does not reach the outer side here (bio A-7); irregular border */ ''}
 		float scarBand = uScar * ant * ( 1.0 - smoothstep( rCav + 0.011 + wob, rCav + 0.015 + wob, dLv ) );
 		albedo = mix( albedo, uCol[ 6 ] * ( 0.92 + 0.08 * sin( phi * 9.0 + dLv * 1400.0 ) ), scarBand );
-		// groove fat at the two grooves, with the artery sections
+		${/* groove fat at the two grooves, with the artery sections */ ''}
 		float thq = atan( q.x - 0.012, q.y + 0.006 ) / 0.0174533;
 		float dF = mod( thq - ${f5(HEART.grooveFront)} + 540.0, 360.0 ) - 180.0;
 		float dB = mod( thq - ${f5(HEART.grooveBack)} + 540.0, 360.0 ) - 180.0;
@@ -995,14 +995,14 @@ void main() {
 		if ( art < 0.0045 ) albedo = art < 0.0024 ? uCol[ 7 ] : uCol[ 3 ];
 		if ( dLv < rCav || rv ) { albedo = uCol[ 7 ]; unlit = true; }
 	}
-	// the clot's plug at the LAD's throat ("what if", V.9.7): dark red, paler
-	// at its platelet-rich upstream head; never black
+	${/* the clot's plug at the LAD's throat ("what if", V.9.7): dark red, paler
+	   at its platelet-rich upstream head; never black */ ''}
 	float ladD = vBand.z - uLadGeo.x;
 	bool lad = band == 3 && vBand.z > 0.0 && uLadGeo.w > 0.5;
 	float plug = 0.0;
-	// L2 (body.js): the plaque in the see-through wall as a pale sleeve; the
-	// blood column inside it is the red core whose width (across the tube as
-	// seen) is the lumen's share of the diameter (V.10.1; bio to confirm)
+	${/* L2 (body.js): the plaque in the see-through wall as a pale sleeve; the
+	   blood column inside it is the red core whose width (across the tube as
+	   seen) is the lumen's share of the diameter (V.10.1; bio to confirm) */ ''}
 	if ( lad && uLadSleeve > 0.5 && uLadColumn.x > 0.0 ) {
 		float up = uLadGeo.y * 0.4;
 		float dn = uLadGeo.y * 0.6;
@@ -1014,29 +1014,29 @@ void main() {
 		albedo = mix( albedo, uLadPlaque, sleeve );
 	}
 	if ( lad && uLadColumn.z > 0.0 ) {
-		// short, at the throat (about 6-7 mm true), never a growing worm
+		${/* short, at the throat (about 6-7 mm true), never a growing worm */ ''}
 		plug = ( 1.0 - smoothstep( 0.0028, 0.004, abs( ladD ) ) ) * uLadColumn.z;
 		albedo = mix( albedo, mix( uTreeCol[ 9 ], uTreeCol[ 9 ] * 1.45, smoothstep( -0.0015, -0.0035, ladD ) ), plug );
 	}
-	// wet film strength per band (R12 Q2.6): fat wettest, muscle and veins
-	// wet, atria a little less, great vessels glossy below the pericardial
-	// reflection and satin above it, caps matte. Fat is told from muscle by
-	// the albedo (fat G/R about 0.7 in linear light, muscle about 0.16).
+	${/* wet film strength per band (R12 Q2.6): fat wettest, muscle and veins
+	   wet, atria a little less, great vessels glossy below the pericardial
+	   reflection and satin above it, caps matte. Fat is told from muscle by
+	   the albedo (fat G/R about 0.7 in linear light, muscle about 0.16). */ ''}
 	float fatty = smoothstep( 0.3, 0.6, mapAlb.g / max( mapAlb.r, 0.001 ) );
 	float wet = band == 7 ? 0.25 : band == 5 ? 0.0 : band == 4 ? mix( 0.32, 0.7, 1.0 - smoothstep( ${f5(HEART.ventricleLength + 0.035)}, ${f5(HEART.ventricleLength + 0.07)}, vRest.y ) ) : band == 3 ? 0.85 : mix( mix( 0.82, 1.0, fatty ), 0.72, vRegion.a );
-	// E-003 (R12 Q2.6, bio E-002 H7 e): with the maps the adventitia above the
-	// pericardial reflection is satin-matte (no plastic sheen), below it wet
-	// bio E-003 n-1: the caval and pulmonary veins stay matte (H7) wherever
-	// they lie: told from the arteries' adventitia by the baked albedo
-	// (venous mauve-pink G/R about 0.63 in linear light, adventitia 0.84)
+	${/* E-003 (R12 Q2.6, bio E-002 H7 e): with the maps the adventitia above the
+	   pericardial reflection is satin-matte (no plastic sheen), below it wet
+	   bio E-003 n-1: the caval and pulmonary veins stay matte (H7) wherever
+	   they lie: told from the arteries' adventitia by the baked albedo
+	   (venous mauve-pink G/R about 0.63 in linear light, adventitia 0.84) */ ''}
 	if ( mapped && band == 4 ) wet *= smoothstep( 0.7, 0.78, mapAlb.g / max( mapAlb.r, 0.001 ) );
 	if ( mapped ) gloss = band == 4 ? 0.3 + 0.7 * smoothstep( 0.35, 0.7, wet ) : smoothstep( 0.0, 0.3, wet );
 	if ( mapped && band == 4 ) wet *= smoothstep( 0.3, 0.7, wet );
-	// the clot's plug is matte (no wet glint that would read as a light spot)
+	${/* the clot's plug is matte (no wet glint that would read as a light spot) */ ''}
 	wet *= 1.0 - plug;
 	gloss *= 1.0 - plug;
 	albedo *= occ;
-	// supply overlay (diagram, X-30): pattern + lightness, never hue alone
+	${/* supply overlay (diagram, X-30): pattern + lightness, never hue alone */ ''}
 	float level = uOverlay.x;
 	float m = uOverlay.y > 2.5 ? uScar * ( band == 0 ? vBand.w : 0.0 ) : dot( vRegion, uSupply );
 	float spot = 0.0;
@@ -1060,7 +1060,7 @@ void main() {
 		if ( uOverlay.y > 1.5 && uOverlay.y < 2.5 && spot < 0.5 ) pattern = max( pattern, 1.0 - smoothstep( ${f5(HATCH.halfWidth - 0.0007)}, ${f5(HATCH.halfWidth)}, hatchDist( vRest, normalize( vec3( -0.71, 0.71, 0.0 ) ) ) ) );
 		if ( uOverlay.y > 2.5 && spot < 0.5 ) pattern = 1.0 - smoothstep( 0.0028, 0.0036, length( fract( vRest / 0.016 ) - 0.5 ) * 0.016 );
 		albedo = mix( albedo, uCol[ 9 ], pattern * region );
-		// dashed outline at the border of the region and round each spot
+		${/* dashed outline at the border of the region and round each spot */ ''}
 		float edge = ( uOverlayEdge >= 0.0 ? uOverlayEdge : level ) * ( 1.0 - smoothstep( 0.0, 1.8 * fwidth( m ), abs( m - 0.5 ) ) );
 		albedo = mix( albedo, uCol[ 9 ], max( edge, spotEdge ) * dash );
 	}
@@ -1068,32 +1068,32 @@ void main() {
 	vec3 V = normalize( cameraPosition - vWorldPos );
 	if ( dot( N, V ) < 0.0 ) N = -N;
 	vec3 Ng = N;
-	// baked OBJECT-space normal (heart frame, rest pose; no tangents in the
-	// GLB): turned by the twist and the model matrix. Its length after the
-	// mip filter tells how varied the relief under the pixel is (Toksvig).
+	${/* baked OBJECT-space normal (heart frame, rest pose; no tangents in the
+	   GLB): turned by the twist and the model matrix. Its length after the
+	   mip filter tells how varied the relief under the pixel is (Toksvig). */ ''}
 	vec3 mapN = tN.xyz * 2.0 - 1.0;
 	float nLen = length( mapN );
 	vec3 Nm = normalize( mat3( vM0, vM1, vM2 ) * mapN );
 	if ( dot( Nm, V ) < -0.2 ) Nm = Ng;
-	// screen-space change of the shading normal (geometric specular AA)
+	${/* screen-space change of the shading normal (geometric specular AA) */ ''}
 	vec3 dNx = dFdx( Nm );
 	vec3 dNy = dFdy( Nm );
 	if ( mapped ) N = Nm;
-	// soft low-frequency surface undulation (no striation, R11 Q2)
+	${/* soft low-frequency surface undulation (no striation, R11 Q2) */ ''}
 	else if ( band <= 2 ) N = normalize( N + 0.05 * vec3( sin( vRest.y * 70.0 + vRest.z * 31.0 ), sin( vRest.x * 63.0 ), sin( vRest.y * 57.0 + vRest.x * 40.0 ) ) );
 	vec3 colour;
 	if ( unlit ) {
 		colour = albedo;
 	} else {
 		float ndl = dot( N, uKeyDir );
-		// wrap lighting; with the maps the red wraps further than green and
-		// blue (cheap subsurface scattering of muscle and fat)
+		${/* wrap lighting; with the maps the red wraps further than green and
+		   blue (cheap subsurface scattering of muscle and fat) */ ''}
 		vec3 wrapW = mapped ? mix( vec3( 0.5, 0.25, 0.2 ), vec3( 0.4, 0.35, 0.25 ), fatty ) : vec3( 0.35 );
 		vec3 wrap = max( ( vec3( ndl ) + wrapW ) / ( 1.0 + wrapW ), 0.0 );
 		vec3 fill = mix( uGroundColor, uSkyColor, 0.5 + 0.5 * N.y );
 		colour = albedo * ( uKeyColor * wrap + fill * ( 0.55 + 0.45 * occ ) );
-		// wet epicardium: broad low sheen from the analytic two-colour
-		// reflection and a soft window lobe (F0 about 0.03; K.3.3, bio A-5)
+		${/* wet epicardium: broad low sheen from the analytic two-colour
+		   reflection and a soft window lobe (F0 about 0.03; K.3.3, bio A-5) */ ''}
 		float ndv = clamp( dot( N, V ), 0.0, 1.0 );
 		float F = 0.03 + 0.42 * pow( 1.0 - ndv, 5.0 );
 		vec3 R = reflect( -V, N );
@@ -1101,11 +1101,11 @@ void main() {
 		float lobe = pow( max( dot( R, uKeyDir ), 0.0 ), 22.0 );
 		colour += gloss * occ * ( F * env * 0.8 + ( 0.05 + 0.6 * F ) * lobe * uKeyColor );
 		if ( mapped ) {
-			// wet film (R12 Q4.3): GGX, Kelemen visibility, Schlick F0 0.02
-			// (water); film roughness 0.22 .. 0.11 from the baked mask,
-			// widened by the screen-space normal change (Tokuyoshi-Kaplanyan,
-			// variance 0.15, threshold 0.2) and by Toksvig from the mip-
-			// shortened normal, so the many small highlights never crawl
+			${/* wet film (R12 Q4.3): GGX, Kelemen visibility, Schlick F0 0.02
+			   (water); film roughness 0.22 .. 0.11 from the baked mask,
+			   widened by the screen-space normal change (Tokuyoshi-Kaplanyan,
+			   variance 0.15, threshold 0.2) and by Toksvig from the mip-
+			   shortened normal, so the many small highlights never crawl */ ''}
 			float rough = mix( 0.22, 0.11, wet );
 			float a2 = rough * rough * rough * rough;
 			float kernel = min( 2.0 * 0.15 * ( dot( dNx, dNx ) + dot( dNy, dNy ) ), 0.2 );
@@ -1123,19 +1123,19 @@ void main() {
 			colour = colour * ( 1.0 - Fv * wet ) + wet * occ * ( uKeyColor * ( Dg * 0.25 / ( LdH * LdH ) * Fs * NdL ) + Fv * envc );
 		}
 	}
-	// flow streaks and the pulse light (V.9.5): lifted above the lit blood,
-	// not darkened by the key; arteries outward, veins toward the heart
+	${/* flow streaks and the pulse light (V.9.5): lifted above the lit blood,
+	   not darkened by the key; arteries outward, veins toward the heart */ ''}
 	if ( band == 7 || lad ) {
 		float ndv = clamp( dot( N, V ), 0.0, 1.0 );
 		int ci = band == 7 ? int( vRegion.r * 16.0 + 0.5 ) : 0;
 		if ( band == 7 ) {
-			// a round tube: the blood column a little deeper at the edges, and
-			// the see-through wall showing as a soft pale rim where it is seen
-			// edge-on (thicker artery walls: a brighter rim; V.10.1)
+			${/* a round tube: the blood column a little deeper at the edges, and
+			   the see-through wall showing as a soft pale rim where it is seen
+			   edge-on (thicker artery walls: a brighter rim; V.10.1) */ ''}
 			int tr = ci >= 6 ? ci - 6 : ci;
 			float rim = pow( 1.0 - ndv, 3.0 );
-			// only where the tube is drawn wider than about two floor widths: a
-			// rim on a 2-3 px line would pale the whole line (thin pink sticks)
+			${/* only where the tube is drawn wider than about two floor widths: a
+			   rim on a 2-3 px line would pale the whole line (thin pink sticks) */ ''}
 			float wide = smoothstep( 1.4, 3.0, vContractA );
 			colour *= 1.0 - ( 0.2 - 0.2 * ndv ) * ( 0.4 + 0.6 * wide );
 			colour += uTreeCol[ 6 ] * uSkyColor * rim * ( tr == 0 || tr == 2 || tr == 4 ? 0.42 : 0.26 ) * ( 1.0 - vBand.w ) * wide;
@@ -1152,14 +1152,14 @@ void main() {
 		float dash = str > 0.0 ? dashAt( s, x, band == 7 ? 0.125 : 0.03, band == 7 ? vRegion.b : 0.0, band == 7 ? vUv.x : -1.0 ) * str : 0.0;
 		vec3 fleck = uTreeCol[ ( ti == 1 || ti == 3 ) ? 8 : 7 ];
 		colour = mix( colour, fleck * ( 0.75 + 0.25 * occ ), dash * 0.8 * ( 1.0 - plug ) );
-		// pulse: a long soft cosine envelope at real speed (arteries only)
+		${/* pulse: a long soft cosine envelope at real speed (arteries only) */ ''}
 		float pw = band == 7 ? vRegion.a : mix( 1.0, uLadFlow.z, step( uLadGeo.x, s ) );
 		float pd = s + ( lad ? 0.03 : 0.0 ) - uPulse.x;
 		float env = abs( pd ) < uPulse.z ? 0.5 + 0.5 * cos( 3.14159 * pd / uPulse.z ) : 0.0;
 		colour *= 1.0 + 0.3 * env * uPulse.y * pw * exp( -s / 1.6 ) * ( 1.0 - plug );
 	}
-	// locator ring (K.3.2, bio A-9): a dashed cyan circle round the spot,
-	// lying over the surface (a darker gap inside the stroke), unlit
+	${/* locator ring (K.3.2, bio A-9): a dashed cyan circle round the spot,
+	   lying over the surface (a darker gap inside the stroke), unlit */ ''}
 	if ( uLocatorOn > 0.5 && band != 6 ) {
 		vec3 dp = vRest - uLocator.xyz;
 		vec3 t1 = normalize( cross( uLocatorN, vec3( 0.0, 1.0, 0.0 ) ) );

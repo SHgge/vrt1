@@ -194,7 +194,7 @@ uniform sampler2D uTexA;
 uniform sampler2D uTexB;
 uniform sampler2D uTexC;
 uniform float uFoamMix;
-uniform vec3 uBloodVeil; // start, end (m from the eye), amount
+uniform vec3 uBloodVeil; ${/* start, end (m from the eye), amount */ ''}
 uniform vec3 uBloodVeilColor;
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
@@ -203,9 +203,9 @@ varying vec3 vObjNormal;
 #ifdef TISSUE_SECTION
 	uniform sampler2D uPave;
 	uniform sampler2D uPaveD;
-	uniform vec4 uLayers;   // lining, cap bottom, core top, core tilt (per m along)
-	uniform vec4 uLook;     // dots threshold, streak amount, top disorder, thin tint
-	uniform vec4 uTicks;    // x of the ladder, its width, first depth, spacing
+	uniform vec4 uLayers; ${/* lining, cap bottom, core top, core tilt (per m along) */ ''}
+	uniform vec4 uLook; ${/* dots threshold, streak amount, top disorder, thin tint */ ''}
+	uniform vec4 uTicks; ${/* x of the ladder, its width, first depth, spacing */ ''}
 	varying vec4 vSection;
 	varying float vThin;
 #endif
@@ -216,8 +216,8 @@ varying vec3 vObjNormal;
 	varying vec3 vInstTint;
 #endif
 
-// Perturbs N by a slope (d h / d u, d h / d v) given in texture units,
-// with a cotangent frame from screen derivatives (no tangent attribute).
+${/* Perturbs N by a slope (d h / d u, d h / d v) given in texture units,
+   with a cotangent frame from screen derivatives (no tangent attribute). */ ''}
 vec3 bumpNormal( vec3 N, vec3 p, vec2 uv, vec2 slope ) {
 	vec3 q0 = dFdx( p );
 	vec3 q1 = dFdy( p );
@@ -232,8 +232,8 @@ vec3 bumpNormal( vec3 N, vec3 p, vec2 uv, vec2 slope ) {
 	return normalize( N - ( slope.x * T + slope.y * B ) * scale );
 }
 
-// Triplanar sample of a slope texture in object space; returns
-// (perturbed object normal) and the blended B / A channels in 'extra'.
+${/* Triplanar sample of a slope texture in object space; returns
+   (perturbed object normal) and the blended B / A channels in 'extra'. */ ''}
 vec3 triplanar( sampler2D tex, vec3 p, vec3 n, float k, out vec2 extra ) {
 	vec3 w = abs( n );
 	w = w * w * w;
@@ -257,7 +257,7 @@ vec3 lightIt( vec3 albedo, vec3 N, vec3 V, float spec ) {
 	vec3 H = normalize( uLampDir + V );
 	float s = spec * pow( max( dot( N, H ), 0.0 ), uGloss ) * step( 0.0, ndl );
 	vec3 lit = albedo * ( uLampColor * wrap + fill ) + uLampColor * s;
-	// Specimen lighting (cut faces, D.6 item 3): partly flat.
+	${/* Specimen lighting (cut faces, D.6 item 3): partly flat. */ ''}
 	return mix( lit, albedo * ( uLampColor * 0.62 + fill ) + uLampColor * s, uFlat );
 }
 
@@ -273,10 +273,10 @@ void main() {
 		float along = vSection.x;
 		float depth = vSection.y;
 		float face = floor( vSection.z + 0.5 );
-		vec2 uvCap = vec2( along, depth ) * 2.0; // 0.5 m per repeat
+		vec2 uvCap = vec2( along, depth ) * 2.0; ${/* 0.5 m per repeat */ ''}
 		if ( face == 1.0 ) {
-			// The lining on top: the aligned paving, disordered over a plaque
-			// (D.5), yellow showing through where the cap is thin (D.9).
+			${/* The lining on top: the aligned paving, disordered over a plaque
+			   (D.5), yellow showing through where the cap is thin (D.9). */ ''}
 			vec2 uvP = vec2( along, depth ) / 4.0;
 			vec4 pa = texture2D( uPave, uvP );
 			vec4 pd = texture2D( uPaveD, uvP * 2.0 );
@@ -286,19 +286,19 @@ void main() {
 			float furrow = 1.0 - smoothstep( 0.05, 0.3, h );
 			albedo = mix( uColA, uColB, furrow * 0.18 );
 			float thin = vThin * uLook.w;
-			// Yellow through the thin cap, mottled so it reads as depth, not paint.
+			${/* Yellow through the thin cap, mottled so it reads as depth, not paint. */ ''}
 			float mott = texture2D( uTexB, uvP * 0.7 ).b;
 			albedo = mix( albedo, uColC, thin * ( 0.35 + 0.45 * mott ) );
 			N = bumpNormal( N, vWorldPos, uvP * 4.0, sl * 0.35 );
 			spec = uSpec * ( 0.6 + 0.8 * thin ) * ( 0.55 + 0.45 * smoothstep( 0.2, 0.8, h ) );
 		} else if ( face == 4.0 ) {
-			// Exposed core at the tear: pale yellow paste, glints (D.10).
+			${/* Exposed core at the tear: pale yellow paste, glints (D.10). */ ''}
 			vec4 c = texture2D( uTexB, vec2( along, depth + vSection.w ) * 1.2 );
 			albedo = mix( uColE, uColC, c.b * 0.6 );
 			N = bumpNormal( N, vWorldPos, vec2( along, vSection.w ) * 1.2, ( c.rg * 2.0 - 1.0 ) * 0.5 );
 			spec = 0.1 + 0.3 * c.a;
 		} else {
-			// Cut faces: the layer by depth (uLayers), lit like a specimen.
+			${/* Cut faces: the layer by depth (uLayers), lit like a specimen. */ ''}
 			float coreTop = uLayers.z + uLayers.w * along;
 			vec4 f = texture2D( uTexA, uvCap );
 			float fb = f.b * 0.8;
@@ -307,7 +307,7 @@ void main() {
 				albedo = uColA;
 				spec = 0.0;
 			} else if ( depth < uLayers.y ) {
-				// Fibrous cap: Cap Ivory with lamellae.
+				${/* Fibrous cap: Cap Ivory with lamellae. */ ''}
 				albedo = uColD * ( 0.76 + 0.47 * fb );
 				spec = 0.04;
 			} else if ( depth >= coreTop ) {
@@ -315,14 +315,14 @@ void main() {
 				albedo = mix( uColE, uColC, c.b * 0.65 ) * ( 0.94 + 0.12 * c.a );
 				sl = ( c.rg * 2.0 - 1.0 ) * 0.5;
 				spec = 0.1 + 0.35 * c.a;
-				// The ragged top of the core, not a ruler line.
+				${/* The ragged top of the core, not a ruler line. */ ''}
 				float edge = smoothstep( 0.0, 0.05, depth - coreTop - 0.02 * ( c.b - 0.5 ) );
 				albedo = mix( uColD * 0.92, albedo, edge );
 			} else {
-				// Inner-layer matrix: paler ivory; droplet gatherings appear by
-				// rank as the dial runs (uLook.x); a yellow streak wash (uLook.y).
+				${/* Inner-layer matrix: paler ivory; droplet gatherings appear by
+				   rank as the dial runs (uLook.x); a yellow streak wash (uLook.y). */ ''}
 				albedo = uColD * ( 0.92 + 0.17 * fb );
-				// Gatherings are sparse: their own repeat of 1.67 m.
+				${/* Gatherings are sparse: their own repeat of 1.67 m. */ ''}
 				vec4 fd = texture2D( uTexA, vec2( along, depth ) * 0.6 + 0.37 );
 				float drops = smoothstep( 0.3, 0.6, texture2D( uTexC, vec2( along, depth ) * 11.0 ).b );
 				float drop = drops * step( 0.02, fd.a ) * step( fd.a, uLook.x );
@@ -331,22 +331,22 @@ void main() {
 				albedo = mix( albedo, uColC, drop * 0.95 );
 				spec = 0.04 + 0.25 * drop;
 			}
-			// Depth gradient: a cut face darkens a little with depth (no AO pass).
+			${/* Depth gradient: a cut face darkens a little with depth (no AO pass). */ ''}
 			albedo *= 1.0 - 0.12 * smoothstep( 0.2, 1.6, depth );
-			if ( face == 2.0 ) albedo *= 0.9; // broken lower edge: in shade
+			if ( face == 2.0 ) albedo *= 0.9; ${/* broken lower edge: in shade */ ''}
 			if ( face == 3.0 ) {
-				// Torn edge of the flap: frayed fibres by shading only (a cut by
-				// coverage would show the open space under the flap; open, J.4).
+				${/* Torn edge of the flap: frayed fibres by shading only (a cut by
+				   coverage would show the open space under the flap; open, J.4). */ ''}
 				albedo *= 0.9 + 0.1 * smoothstep( 0.0, 0.04, vSection.w - 0.03 * f.b );
 			}
 			N = bumpNormal( N, vWorldPos, uvCap, sl );
-			// Bevel: a thin bright edge marks the cut as deliberate (D.6).
+			${/* Bevel: a thin bright edge marks the cut as deliberate (D.6). */ ''}
 			float bevel = 1.0 - smoothstep( 0.006, 0.014, vSection.w );
 			if ( face < 2.5 ) albedo = mix( albedo, vec3( 1.0 ) * 0.95, bevel * 0.6 * step( face, 0.5 ) );
-			// Tick ladder: drawn marks one red-cell width apart (D.6), no text.
+			${/* Tick ladder: drawn marks one red-cell width apart (D.6), no text. */ ''}
 			float inLadder = step( uTicks.x, along ) * step( along, uTicks.x + uTicks.y ) * step( uTicks.z, depth );
 			float tk = fract( ( depth - uTicks.z ) / uTicks.w );
-			// a tick 6 % of the spacing high at the middle of each step
+			${/* a tick 6 % of the spacing high at the middle of each step */ ''}
 			float tick = inLadder * step( abs( tk - 0.5 ), 0.03 );
 			albedo = mix( albedo, vec3( 0.03, 0.035, 0.04 ), tick );
 		}
@@ -356,13 +356,13 @@ void main() {
 		vec2 ex;
 		vec3 nObj = triplanar( uTexB, vObjPos, normalize( vObjNormal ), uTexScale, ex );
 		if ( vKind < 0.5 ) {
-			// Cholesterol crystal: glassy, the only sharp highlight (D.9).
-			// Colourless glass: a light body that takes the paste's colour a
-			// little, and the highlight.
+			${/* Cholesterol crystal: glassy, the only sharp highlight (D.9).
+			   Colourless glass: a light body that takes the paste's colour a
+			   little, and the highlight. */ ''}
 			albedo = uColA * ( 0.62 + 0.2 * ex.x );
 			spec = uSpec;
 		} else {
-			// Calcium: chalky, grainy, matte (F-082; OPEN-3).
+			${/* Calcium: chalky, grainy, matte (F-082; OPEN-3). */ ''}
 			albedo = uColB * ( 0.88 + 0.2 * ex.x );
 			spec = 0.0;
 			N = normalize( N + 0.35 * ( nObj - normalize( vObjNormal ) ) );
@@ -370,23 +370,23 @@ void main() {
 	#endif
 
 	#ifdef TISSUE_TRIPLANAR
-		// Mound, dark mass, lipid: lumps from a baked texture (object space).
+		${/* Mound, dark mass, lipid: lumps from a baked texture (object space). */ ''}
 		vec2 ex;
 		vec3 nObj = triplanar( uTexA, vObjPos, normalize( vObjNormal ), uTexScale, ex );
 		N = normalize( N + ( nObj - normalize( vObjNormal ) ) );
 		float cavity = ex.y;
 		albedo = mix( uColA, uColB, clamp( cavity * 0.9 + ex.x * 0.2, 0.0, 1.0 ) );
 		#ifdef TISSUE_FOAM
-			// Paler round droplets under the surface (D.8): butter full of
-			// bubbles. Lipid droplets share this program with uFoamMix 0
-			// (plain lumps), foam cells use 1 (T-006 program pass).
+			${/* Paler round droplets under the surface (D.8): butter full of
+			   bubbles. Lipid droplets share this program with uFoamMix 0
+			   (plain lumps), foam cells use 1 (T-006 program pass). */ ''}
 			vec3 foamAlbedo = mix( mix( uColA, uColB, cavity * 0.7 ), uColC, ex.x * 0.55 );
 			albedo = mix( albedo, foamAlbedo, uFoamMix );
 		#endif
 		#ifdef TISSUE_MACRO
-			// One hero from monocyte to foam cell (D.8): the white cell's
-			// folded surface and pearl colour fade into bubbles and butter
-			// as uFoamMix rises (a breath of yellow for the macrophage).
+			${/* One hero from monocyte to foam cell (D.8): the white cell's
+			   folded surface and pearl colour fade into bubbles and butter
+			   as uFoamMix rises (a breath of yellow for the macrophage). */ ''}
 			vec2 exR;
 			vec3 nR = triplanar( uTexB, vObjPos, normalize( vObjNormal ), uTexScale * 1.6, exR );
 			vec3 foamA = mix( mix( uColA, uColB, cavity * 0.7 ), uColC, ex.x * 0.55 );
@@ -401,17 +401,17 @@ void main() {
 		albedo = uColA;
 	#endif
 	#ifdef USE_INSTANCING_COLOR
-		// Per-instance tint (only meshes that set instanceColor compile
-		// this: the scan-plate net's depth tint, scan-net.js).
+		${/* Per-instance tint (only meshes that set instanceColor compile
+		   this: the scan-plate net's depth tint, scan-net.js). */ ''}
 		albedo *= vInstTint;
 	#endif
 
 	vec3 colour = lightIt( albedo * uGain, N, V, spec );
-	// Blood veil (preview review M-1): a tissue face seen through metres of
-	// blood reads red, never through the beige near tint of the haze alone
-	// - at 20,000x a few metres are hundreds of micrometres of blood
-	// (F-008, F-011). Like the cells' depth reddening: one distance, one
-	// smoothstep, one mix.
+	${/* Blood veil (preview review M-1): a tissue face seen through metres of
+	   blood reads red, never through the beige near tint of the haze alone
+	   - at 20,000x a few metres are hundreds of micrometres of blood
+	   (F-008, F-011). Like the cells' depth reddening: one distance, one
+	   smoothstep, one mix. */ ''}
 	float veil = uBloodVeil.z * smoothstep( uBloodVeil.x, uBloodVeil.y, distance( vWorldPos, cameraPosition ) );
 	colour = mix( colour, uBloodVeilColor, veil );
 	gl_FragColor = vec4( colour, alpha );

@@ -107,13 +107,13 @@ void main() {
 	float alpha = mix( a.x, a.y, pow( 1.0 - ndv, a.z ) );
 	if ( r >= 3 ) {
 		alpha *= vFade;
-		// F-211 (4): the arcs soften where they cross the heart (never a window)
+		${/* F-211 (4): the arcs soften where they cross the heart (never a window) */ ''}
 		if ( uHeart.w > 0.0 ) alpha *= mix( 0.25, 1.0, smoothstep( uHeart.w * 0.55, uHeart.w, distance( vObj, uHeart.xyz ) ) );
 	}
 	if ( uFocus.w > 0.0 ) alpha *= 1.0 - smoothstep( uFocus.w * 0.75, uFocus.w, distance( vObj, uFocus.xyz ) );
 	alpha *= uAlphaScale;
-	// frosted colour: the key lifts the upper surfaces a little, the fill
-	// keeps the shadow side open; one broad weak highlight
+	${/* frosted colour: the key lifts the upper surfaces a little, the fill
+	   keeps the shadow side open; one broad weak highlight */ ''}
 	float key = max( dot( N, uKeyDir ), 0.0 );
 	vec3 fill = mix( uGroundColor, uSkyColor, 0.5 + 0.5 * N.y );
 	vec3 lit = uRegCol[ r ] * ( 0.82 + 0.1 * key + 0.12 * ( fill.g / max( uSkyColor.g, 1e-3 ) ) );
