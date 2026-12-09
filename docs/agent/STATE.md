@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-09 13:58 +0800 | HEAD at update: f6af7ab (+ this commit) | Branch: dev
+Updated: 2026-12-09 14:37 +0800 | HEAD at update: c14f21e (+ this commit) | Branch: dev
 
 ## Now
 
@@ -17,7 +17,9 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   Art polish DONE dca01cd (425 segments, smooth, tapered twigs, clearer veins, visible skin; still sparser than SciePro).
   B2 wiring DONE eb74ad7: route V runs end to end on real objects (rides as fades). Nothing running.
   Owner looked (2026-12-09): panels cover the body/heart; wants the capsule ride -> D-043. RUNNING: xr route V panel
-  layout off the body + `ride=motion` adult-test flag (src/core, src/ui, stage/u02 scene files, UI_RULES).
+  layout off the body + UI polish (panels / buttons) + `ride=motion` adult-test flag (src/core, src/ui, stage/u02
+  scene files, UI_RULES). Glass body x1.2 c14f21e (D-044). Owner asked why a capsule without a ride: offered to
+  open the ride for all after his own test of `ride=motion` (DC-UI-30).
   caffeinate restarted 2026-12-09 13:58 (6 h). If a session ends: re-launch missing owners.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
@@ -38,7 +40,7 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 
 ## Uncommitted work expected
 
-- xr layout agent files while it runs.
+- Why uncommitted (14:37): xr layout / UI polish agent mid-edit; snapshot refs/wip/20261209-143734.
 
 ## Waiting on user
 
