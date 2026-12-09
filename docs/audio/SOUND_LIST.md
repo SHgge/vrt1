@@ -26,6 +26,10 @@ Update 02 BUILT (T-008 Wave B, 2026-12-08 02:29 +0800): all 5 ids of part V in `
 with bio round 2 R-13 and the D-040 re-ruling applied (part V's wording, the levels L0-L4 of ART_BIBLE V.9.4.1, no
 monitor beep); measured offline and by the desktop selftest QA-SND-8 (`?dev=u02-audio&selftest=1`, 35/35), not tuned
 by ear, not reviewed (V.12; API: `docs/agent/tasks/T-008-api-audio.md`).
+T-009 REBUILD (D-046, 2026-12-09, commit 2439021): the route-V flow sound and the heartbeat timbre rebuilt after the
+owner's and test users' verdict "too crude", under the bio ruling `docs/reviews/bio-2026-12-09-experience-v3.md` part
+2.5. Same ids, same 88 nodes; values in V.2, V.3, V.4, V.12 ("T-009 rebuild"), B.2 and C.2; measured offline, not by
+ear (DC-064 = DC-SND-28).
 
 What this document is: the complete sound design as a list, keyed to the step ids of `docs/lesson/SCENES.md` (third
 revision, 5528227 of 2026-12-03, not yet reviewed). Code in `src/audio/*` cites the cue ids (`SND-...`). Implemented in
@@ -64,6 +68,26 @@ LOG.simp.10, S1-01.cap.3; PERF_BUDGET E.7 and G.0 / G.0a (the runs M1, M2, M4).
 Cue ids are stable; their number, 63, did not change in the first three revisions or in Phases 2-3. Update 01 adds 13
 (76 in all; part I); none is removed. Update 02 adds 5 (81 in all; part V); none is removed, some are not called on
 the Update 02 route (V.6).
+
+T-009 rebuild of the flow sound (2026-12-09 17:59 +0800, D-046; sound-designer; built in 2439021, evidence edadd55 in
+`docs/research/evidence/T-009/sound/`). Asked by the owner after user tests ("the flow sound and the ride inside the
+vessel sound too crude"). Read: AGENTS.md, D-046, the T-009 task file, `src/audio/*`, FACTS F-044, F-045, F-204 (13),
+F-208 (6), the sim's `streakWave` (src/sim/body-u02.js), and the bio ruling of the same day
+(`docs/reviews/bio-2026-12-09-experience-v3.md` 2.5, binding). Crude points MEASURED in offline renders of HEAD 4dfa201:
+(1) every sustained sound repeated the 4 s noise table sample for sample (waveform correlation 0.96-1.00 at a 4.0 s
+lag); (2) SND-BODY-FLOW was a band-pass at 300 Hz, a mid "radio" hiss (centroid 402 Hz, only 12.5 dB down above
+1 kHz) whose 4 dB swell sank under a room tone louder than its floor; (3) L2, the LAD, had the body's systolic swell,
+not the coronary diastolic one; (4) the heartbeat was a short 140 -> 75 Hz sine "boop" with a 240 Hz click; (5) inside
+the pod a single 2-pole low-pass on pink noise, the same recipe as the room tone. Changed: SND-BODY-FLOW is a swept
+low-pass whoosh of 10 dB (V.2), with a diastolic variant at L2; the pod / ride bed gets a second pole pair from the
+scene stage's low-pass and stays STEADY (no beat surge in a slowed view: bio 2.5; V.3); the route-V room tone is
+calmer and darker (-13, 300 Hz; V.4); the heartbeat is a lower, rounder thud at the same RMS for every route (B.2);
+the two noise players drift in speed so nothing loops (D.1 note in V.12). Every swell is written on the real-speed
+beat clock, never on a slowed time factor (coordinator's instruction and bio 2.5). The engine's dev read-out
+`getAudioStats()` moved into `src/audio/stats.js`, registered by `offline.js`, so the student chunk carries none of it
+(main chunk -2,101 B, gzip -607 B; same fields). The RMS of every state is unchanged within 0.6 dB except the room on
+route V (-3.4 dB on purpose); the loudest 400 ms in the body room is 1.5 dB higher (the swells); C.2. QA-SND-8 checks that encode the old values are listed in V.12 for qa-verifier.
+Unverified by ear: DC-064 (= DC-SND-28).
 
 Update 01 fix: the stand beat's distance compensation (2026-12-08 02:48 +0800, T-008, asked by the main session;
 sound-designer). Found while building part V: a heartbeat that starts from OFF takes its place at once, with no
@@ -469,7 +493,12 @@ at every age of the patient. Nothing else in the design depends on `lumen`.
 Recipe (the first heart sound is called "lub" here, the second "dub"):
 
 - Tone: one sine oscillator. Lub: pitch glide 140 -> 75 Hz in 110 ms, A 15 ms, D 45 ms. Dub: 170 -> 110 Hz in 70 ms,
-  A 12 ms, D 30 ms, 4 dB quieter.
+  A 12 ms, D 30 ms, 4 dB quieter. T-009 (D-046, every route): a soft low thud, felt more than heard - lub 100 -> 52 Hz
+  in 130 ms, A 20 ms, D 100 ms, -2.6 dB; dub 124 -> 70 Hz in 90 ms, A 14 ms, D 45 ms, -5.8 dB (3.2 dB under the lub's
+  peak); skin 170 / 210 Hz, 14 dB below the tone. The part trims keep a beat's RMS where the old recipe put it
+  (MEASURED offline: ROOM alone -22.2 before, -22.1 after; its peak 4 dB lower), so every heartbeat level of this file
+  stands. The lub now ends by about 190 ms, the dub by about 410 ms (inside GAP.afterDub); the gap still reads as two
+  sounds. The octave partial below carries the low lub on the headset's speakers (DC-064).
 - Body partial for small speakers: a second sine one octave above the tone, 6 dB below it, same envelopes. Its job is
   to keep the beat audible on speakers that give little below about 150 Hz (an assumption about the headset: DC-SND-02).
 - Skin: noise -> band-pass (240 Hz for lub, 320 Hz for dub, Q 1.2), same envelope, 8 dB below the tone. It takes the
@@ -803,6 +832,23 @@ below Scene 1 in slow motion (UI-20: 10 dB or more). Oscillator cues and the hea
 sine's RMS at the envelope peak = the cue's level); a 100 ms window reads a 60 ms thump about 5 dB lower than that.
 The trims must be measured again after any change of a filter or of the noise table. None of this is the headset's
 loudness (C.4).
+
+T-009 rebuild (MEASURED 2026-12-09, offline, headless Chrome, 48 kHz, cut 0; 10 s windows after 2-3 s of settling;
+RMS relative to REF / sample peak dBFS / loudest 400 ms relative to REF; `docs/research/evidence/T-009/sound/`):
+
+| Route-V state | Before (HEAD 4dfa201) | After (2439021) | Rule |
+|---|---|---|---|
+| Bright room alone (L0, no beat) | -9.5 / -28.6 / -9.0 | -12.9 / -32.3 / -12.3 | -13 on route V (V.4); calm states still -10 (C.9) |
+| Body L0 (room, flow, beat BODY) | -7.9 / -24.7 / -7.2 | -7.7 / -24.0 / -5.7 | loudness kept; the swells now lead |
+| Heart L2 (room, coronary flow, beat) | -7.9 / -24.7 / -7.2 | -7.3 / -24.4 / -6.0 | as L0 |
+| SND-BODY-FLOW alone, L0 | -19.1 RMS; 20 ms peaks -15.6, troughs -21.8 | -14.4 RMS; peaks -7.9, troughs -22.2 | floor -19, peak -9 (V.2) |
+| Pod, waiting (L4: bed, GAUGE, room -20) | -0.6 / -18.3 / 0.0 | -0.7 / -20.2 / 0.1 | kept |
+| Pod near bed alone | -1.6 / -21.9 / -0.9 | -1.6 / -22.5 / -0.9 | V.3 waiting -2 (podDb 5 -> 4.4) |
+| Ride (shortened profile, whole window) | -2.5 / -20.1 / 0.1 | -2.6 / -20.2 / 0.1 | kept |
+| Heartbeat ROOM alone | -22.2 / -29.8 / -18.3 | -22.1 / -34.1 / -18.5 | kept (B.2 trims) |
+
+No state got louder than before; every sample peak of the table is -20.2 dBFS or lower. Calibration: `CAL.bodyFlowDb`
+1.7 -> -0.3 (the body's flow is a low-pass now; with 1.7 it read 2 dB over design). The other trims are unchanged.
 
 ### C.3 Who sits where in the spectrum
 
@@ -1948,18 +1994,18 @@ changes body -> heart -> artery are fades with no whoosh, as every scale change 
 | Id | Scenes; steps | Trigger (start; stop) | Type | How it is made | Where | Level, ducking | Length | Teaches or signals | Comfort | Routes |
 |---|---|---|---|---|---|---|---|---|---|---|
 | SND-HRT-BODY | [B] every step in which the standing body is in view, from the first view of the body (designer default: the first step after the fit check and the calm rehearsal S0-01 to S0-03, which stay without a heartbeat) | The beat clock (D.3), exactly while `monitorLive` is true and the heartbeat state is not OFF; starts with the three-beat fade-in; stops with the fades of B.2. Not a second voice: it is SND-HRT-BEAT placed at the body | loop (place and state of the heartbeat) | The recipe of B.2 unchanged. New heartbeat state BODY: level -8, chest low-pass 300 Hz (the values of STAND and ROOM, so the U1 and U2 routes sound alike) | WA(`Body_Heart`: the E-003 heart inside the body, at chest height of the standing figure, about 2 m ahead), on the heartbeat chain's `PannerNode` (equal-power, inverse distance; built: ref 1.3 m as every source, with the stand's distance compensation of I.2, so the seat hears -8). At L1 and L2 (D-040: closer views of the same in-body heart): WA(the same `Body_Heart`, which moves with the body's scale), same state | -8; never ducked by cues; reading duck 0 (C.6); narration -6 (if ever built) | one double thump per beat at `[FACT: FN-45]` (F-040) | "The model's heart is beating; the pulse light leaves it with each beat." (bio R-13: "the model's heart", never "this person's heart"). The thread of the whole lesson starts at the body and follows the student inside | Not louder than the inside heartbeat; no faster, slower or weaker beat in any state, also after the blockage (F-164 ruling 1; I.2 decision for (c) and (d)). "Monitor only" (C.8) keeps the body's heart beating silently | U2 (proposed) |
-| SND-BODY-FLOW | [B] while the body is in view at L0, L1 or L2 (the heart with its vessels stays in the body, D-040) and its pulse light runs | On with the heartbeat (the same three-beat fade-in); off by every fade that leaves the body for the artery, every calm state and every time rest (`monitorLive` false) | bed (pulsed, real time) | The bed-far chain: noise -> band-pass 300 Hz, Q 0.6 -> gain, decorrelated stereo. A continuing floor plus one soft swell per beat, written with the beat (3 parameter events, the mechanism of SND-BED-FAR): the swell starts 40 ms after the first sound (`[FACT: FN-V-S2]`, ruled by R-13: shortly after the first sound, after the brief contraction with closed valves), rises over 120 ms, and falls by a target ramp (time constant about 110 ms) so that it is back near the floor about 100 ms after the second sound. It never falls to silence: the floor stands for the flow that goes on between beats (veins steady, arteries continuing, `[FACT: FN-V-S2]`). No tone, no pitch movement, no pan | HL, diffuse and narrow (the stereo width of the room tone, not wider): it stands for the whole body, not for one place. The heartbeat is the one thing to turn towards | floor -20, swell peak -16 (4 dB). With the cutaway in focus (if SCENES V reuses it): -6 more, so the model's flow leads. Reading duck -6. Narration -9 | continuous, one swell per beat | "With every beat blood is pushed out into the body." Its seen twin is the pulse light (bio R-13: never "glowing pulses of blood"): it leaves the heart with each beat and runs out along the arteries, while streaks move steadily back along the veins (never a glow in veins) (art and sim, on the same clock). A stand-in made by the computer: blood that flows freely makes no sound one could hear (F-166) | Low, soft, 4 dB swell only: a slow breath of sound, never a whoosh, a gush or a pump noise. No splash or gurgle (A.2 rule 5). It stays the same after the blockage: the body's flow does not stop in a heart attack; the blocked branch is shown, not heard (F-164 spirit; I.2 decision) | U2 (proposed) |
+| SND-BODY-FLOW | [B] while the body is in view at L0, L1 or L2 (the heart with its vessels stays in the body, D-040) and its pulse light runs | On with the heartbeat (the same three-beat fade-in); off by every fade that leaves the body for the artery, every calm state and every time rest (`monitorLive` false) | bed (pulsed, real time) | The bed-far chain: noise -> LOW-pass 220 Hz, Q 0.9 -> gain, decorrelated stereo (T-009: the chain switches from band-pass to low-pass while it is quiet, and back after the body's flow has faded; the old band-pass 300 Hz, Q 0.6 let a mid hiss through). A continuing floor plus one swell per beat, written with the beat on the REAL-speed beat clock (4 parameter events: two target ramps on the gain and two on the cut-off, so a swell starts from wherever the last one had got to, without a step): the gain rises to its peak and the cut-off opens from 220 to 420 Hz together, then both ebb - a whoosh, not a level step. L0-L1 (the body's arteries, systolic): the swell starts 40 ms after the first sound (`[FACT: FN-V-S2]`, ruled by R-13), rises over 140 ms, falls with a time constant of 120 ms (MEASURED peaks 112-221 ms after the first sound). L2 (the LAD on the heart, coronary): the swell starts 50 ms after the SECOND sound, rises over 170 ms, ebbs with 170 ms, cut-off 200 -> 380 Hz (F-044, F-045, F-204 (13); bio 2026-12-09 2.5; the sim's diastole wave; MEASURED peaks 170-260 ms after the second sound). It never falls to silence: the floor stands for the flow that goes on between beats (veins steady, arteries continuing, `[FACT: FN-V-S2]`). No tone, no pitch movement, no pan | HL, diffuse and narrow (the stereo width of the room tone, not wider): it stands for the whole body, not for one place. The heartbeat is the one thing to turn towards | floor -19, swell peak -9 (10 dB; T-009, was -20 / -16). MEASURED alone: 20 ms peaks -7.9, troughs -22.2, RMS -14.4; above 1 kHz -29.6 dB of its energy (was -12.5). With the cutaway in focus (if SCENES V reuses it): -6 more, so the model's flow leads. Reading duck -6. Narration -9 | continuous, one swell per beat | "With every beat blood is pushed out into the body." Its seen twin is the pulse light (bio R-13: never "glowing pulses of blood"): it leaves the heart with each beat and runs out along the arteries, while streaks move steadily back along the veins (never a glow in veins) (art and sim, on the same clock). A stand-in made by the computer: blood that flows freely makes no sound one could hear (F-166) | Low and warm: a soft whoosh with each beat (D-046 replaced "never a whoosh" for the real-time levels L0-L2; bio 2026-12-09 2.5 allows it there), never a gush, a pump noise or anything above about 500 Hz. No splash or gurgle (A.2 rule 5). It stays the same after the blockage: the body's flow does not stop in a heart attack; the blocked branch is shown, not heard (F-164 spirit; I.2 decision) | U2 (proposed) |
 
 Where the beat sits through the zoom levels (D-040 and ART_BIBLE V.9.4.1: the heart stays in the body; each step a
 world fade, the pod still; built as `setLevel(0..4)`, V.12):
 
 | Level | Heartbeat state and place | SND-BODY-FLOW | Bed | Room tone | Fade cue |
 |---|---|---|---|---|---|
-| L0 body (life size, real time) | BODY at `Body_Heart`, -8, low-pass 300 Hz | on | off | bright-room colour (420 Hz), -10 | - |
+| L0 body (life size, real time) | BODY at `Body_Heart`, -8, low-pass 300 Hz | on (systolic swell) | off | bright-room colour (T-009: 300 Hz, -13; was 420 Hz, -10) | - |
 | L1 chest in situ (2.5x, real time) | BODY at the same `Body_Heart` (it moves with the body's scale) | on (the pulse light still runs) | off | as L0 | SND-MAG-STEP pair 1 (392/330 Hz) |
-| L2 the LAD on the in-body heart (5x) | BODY, as L1 | on | off | as L0 | pair 2 (349/294 Hz) |
+| L2 the LAD on the in-body heart (5x) | BODY, as L1 | on (T-009: the coronary swell, after the second sound) | off | as L0 | pair 2 (349/294 Hz) |
 | L3 the cutaway (40x) | ROOM at the pod's monitor, -8, 280 Hz; moved in the silent gap (SND-HRT-SWITCH) | off, inside the fade (the body is not in view) | off; SND-MDL-FLOW at the cutaway (I.3, its state kept) | as L0 | pair 3 (311/262 Hz) |
-| L4 inside the LAD, in the pod (cell scale, slow motion) | GAUGE at the pod's monitor (`Pod_Monitor`, or `Cockpit_Monitor` if the pod carries the cockpit's monitor), -4, low-pass 300 Hz, real speed: the two clocks of A.3 hold | off | SND-BED-NEAR at `flow` 1 with `muffle` 1 (the pod's wall), the ride preset (V.3) | cockpit colour (350 Hz), -20 | pair 4 (277/233 Hz) |
+| L4 inside the LAD, in the pod (cell scale, slow motion) | GAUGE at the pod's monitor (`Pod_Monitor`, or `Cockpit_Monitor` if the pod carries the cockpit's monitor), -4, low-pass 300 Hz, real speed: the two clocks of A.3 hold | off (no beat-synced surge in a slowed view: bio 2026-12-09 2.5) | SND-BED-NEAR at `flow` 1 with `muffle` 1 (the pod's wall), the ride preset (V.3), steady; T-009: the scene stage's low-pass closes to 460 Hz (Q 1.1) at L4 | cockpit colour (350 Hz), -20 | pair 4 (277/233 Hz) |
 | Back out (the finish returns to the body) | the reverse | back with the first beat (three-beat fade-in, about 1.7 s) | off | as the level | the pair of the deeper level of the step (one pair per fade, also when a fade skips levels) |
 
 The wall work at the built 20,000x (V4-01 to V4-03, V5-03, V5-04) keeps Scenes 2-3's calls (`enterAudioScene`); the
@@ -1971,7 +2017,9 @@ change of the mix; DC-SND-26 checks that it is not a jolt (fallback: GAUGE at -6
 How the body stays on the one clock: the cycle driver of the E-003 heart and the emitter of the pulse light read
 `getMonitorReading()` (beat index, time since the first sound as heard, period, `dub`; I.2 and the T-007 audio API).
 The squeeze runs from the first sound to the second (F-194); the pulse light leaves the heart during that squeeze
-(FN-V-S2, R-13), so the seen pulse light, the felt thump and the heard swell fall together. When `monitorLive` is false
+(FN-V-S2, R-13), so the seen pulse light, the felt thump and the heard swell fall together at L0-L1. At L2 (T-009)
+the heard swell is the LAD's: it comes after the second thump, while the heart relaxes (F-045; bio 2026-12-09 2.5);
+the drawn coronary streaks follow the same diastole wave (`streakWave`, src/sim/body-u02.js). When `monitorLive` is false
 the heart and the pulse light freeze in place with the pause mark of UI-44 on or near the body - never a heart drawn as stopped, never a pulse
 light that runs on over a silent heartbeat.
 
@@ -1979,7 +2027,7 @@ light that runs on over a silent heartbeat.
 
 | Id | Scenes; steps | Trigger (start; stop) | Type | How it is made | Where | Level, ducking | Length | Teaches or signals | Comfort | Routes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| SND-RIDE-BED | [RIDE] every ride segment (D-036: 15-20 s, slow, straight, with the flow), from the start of motion to the pod at rest | The bed-near chain in its ride preset. Two parameters: `flow` (the monitor's flow bar, as always) and the new `ride` 0-1 = how far the pod has matched the stream (0 = the pod held still while the blood passes it; 1 = carried with the blood). `ride` follows the pod's motion profile (ease-in, cruise, ease-out) and is SCHEDULED ONCE at the start of the motion from the same profile function and constants that move the pod (V.3.2), never written per frame. A calm state, a skip or a hidden session cancels it (V.5) | bed | SND-BED-NEAR with `muffle` 1 (cut-off x 0.6: heard through the pod's wall). `ride` closes the cut-off by a further factor 0.8 at `ride` 1 (never below 240 Hz; BUILT: never below 200 Hz - the muffled bed at flow 1 sits at 252 Hz, so 240 would leave the factor almost nothing to do; 202 Hz at `ride` 1, V.12) and lowers the gain by 4 dB at `ride` 1: carried with the blood, little moves past the pod, so the stream sounds closer to still, not faster (`[FACT: FN-V-S3]`, a design reason, not a student statement). The two slow modulators stay (liquid movement, +/-8 % of the cut-off, no rhythm). No per-beat swell: the ride is slowed (A.2 rule 1) and cruises at a constant speed. `lumen` stays 1 in every ride (F-165). Nothing above about 300 Hz, no band-pass, no tone, no high-pass movement | HL (the pod is inside the stream) | waiting in the pod (`ride` 0, `muffle` 1): about -2 (MEASURED -1.5 RMS; the pod's bed carries +5 dB over the muffle's -6 to reach it); riding (`ride` 1): about -6 (MEASURED -6.0: 4.5 dB under waiting), the calmest bed of the lesson. Reading duck -6; narration -9 | as the ride, 15-20 s | "You are carried with the blood; inside the stream it is calm." Its seen twin is the motion itself: the wall sliding by slowly, the cells around the pod keeping pace | Never louder or brighter with speed; constant during the cruise; no whoosh, no wind, no Doppler, nothing that passes the head (V.3.1) | U2 (proposed) |
+| SND-RIDE-BED | [RIDE] every ride segment (D-036: 15-20 s, slow, straight, with the flow), from the start of motion to the pod at rest | The bed-near chain in its ride preset. Two parameters: `flow` (the monitor's flow bar, as always) and the new `ride` 0-1 = how far the pod has matched the stream (0 = the pod held still while the blood passes it; 1 = carried with the blood). `ride` follows the pod's motion profile (ease-in, cruise, ease-out) and is SCHEDULED ONCE at the start of the motion from the same profile function and constants that move the pod (V.3.2), never written per frame. A calm state, a skip or a hidden session cancels it (V.5) | bed | SND-BED-NEAR with `muffle` 1 (cut-off x 0.6: heard through the pod's wall). `ride` closes the cut-off by a further factor 0.8 at `ride` 1 (never below 240 Hz; BUILT: never below 200 Hz - the muffled bed at flow 1 sits at 252 Hz, so 240 would leave the factor almost nothing to do; 202 Hz at `ride` 1, V.12) and lowers the gain by 4 dB at `ride` 1: carried with the blood, little moves past the pod, so the stream sounds closer to still, not faster (`[FACT: FN-V-S3]`, a design reason, not a student statement). The two slow modulators stay (liquid movement, +/-8 % of the cut-off, no rhythm). No per-beat swell: the ride is slowed (A.2 rule 1) and cruises at a constant speed (bio 2026-12-09 2.5, binding: the bed STEADY, only the ride's own S-curve; only the heartbeat keeps the real-speed beat). T-009: at L4 the scene stage's low-pass closes to 460 Hz with Q 1.1 (a little warmth at its corner), a second pole pair over the bed and the beat - dark and liquid, no hiss (above 1 kHz -51.5 dB of the bed's energy, was -35.4); the two noise players' speed drift (V.12) removes the 4 s loop. `lumen` stays 1 in every ride (F-165). Nothing above about 300 Hz, no band-pass, no tone, no high-pass movement | HL (the pod is inside the stream) | waiting in the pod (`ride` 0, `muffle` 1): about -2 (MEASURED -1.5 RMS; the pod's bed carries +5 dB over the muffle's -6 to reach it; T-009: +4.4, because the stage low-pass adds 0.6 dB; MEASURED -1.6 alone); riding (`ride` 1): about -6 (MEASURED -6.0: 4.5 dB under waiting), the calmest bed of the lesson. Reading duck -6; narration -9 | as the ride, 15-20 s | "You are carried with the blood; inside the stream it is calm." Its seen twin is the motion itself: the wall sliding by slowly, the cells around the pod keeping pace | Never louder or brighter with speed; constant during the cruise; no whoosh, no wind, no Doppler, nothing that passes the head (V.3.1) | U2 (proposed) |
 | SND-RIDE-START | [RIDE] | The student's press that starts a ride (every step completes by a deliberate action, AGENTS.md); it plays at the press, before the pod begins to move (xr sets the delay, designer wish at least 0.3 s), and again when a ride starts anew after a calm view (V.5) | UI (transition) | A soft release, not a launch: a low settle (noise -> low-pass 280 Hz, A 40 ms, D 300 ms) under ONE soft `bell` note at 294 Hz (A 15 ms, D 350 ms). One pitch only: no rising line, no sweep, no glide, nothing that sounds like thrust or an engine | HL | -8 (the bell; the settle 10 dB under it) | 0.4 s | "We are off: we go with the blood." The press and its sound come before the motion, so the motion never surprises the ear | Distinct from SND-CALM-IN (noise only), SND-UI-DONE (two rising notes), SND-MAG-STEP (pairs) and SND-ROOM-DOCK (two falling notes). Softer than SND-UI-DONE | U2 (proposed) |
 | SND-RIDE-STOP | [RIDE] | The pod has come to rest at the end of its ease-out (the profile's own end time, scheduled at the start like the bed). Not played when a ride is cut by a calm view, a skip or a hidden session | UI (transition) | One soft `bell` note at 220 Hz (a fourth under the start), A 15 ms, D 400 ms, with the same low settle 10 dB under it | HL | -9 | 0.45 s | "We have stopped: look." It follows the visible stop; it never announces one | Never a thud, an impact, a brake, a squeal or a hiss of air. Where a ride ends near the clot, the pod stops before it (xr) and nothing sounds like a collision | U2 (proposed) |
 
@@ -2035,11 +2083,12 @@ the deposit, the wall unbroken), ride 3 (V6-03, downstream of the stent). All th
 
 | Id | Scenes; steps | Trigger (start; stop) | Type | How it is made | Where | Level, ducking | Length | Teaches or signals | Comfort | Routes |
 |---|---|---|---|---|---|---|---|---|---|---|
-| SND-AMB-ROOM, bright-room colour (state of an existing id; the model-room colour of I.4 reused, no new id) | [B] whenever the student is in the room with the body | Session start in the room; every return to the room | bed | The existing room tone with its low-pass at 420 Hz (the model-room colour of I.4); no window air on the U2 route (SND-ROOM-AIR is retired there: the far chain carries the body's flow, and a minimal room has no window to hear) | HL, decorrelated | -10; calm states -10 | continuous | "A quiet, open room, and the sound is on." The life of the room is the body: its heartbeat and its flow | A visually bright room does not get a bright sound: brightness in sound is high-frequency energy, which leaks to the neighbours (C.4) and tires the ear. No shimmer, no air, no music, no chime | U2 (proposed) |
+| SND-AMB-ROOM, bright-room colour (state of an existing id; the model-room colour of I.4 reused, no new id) | [B] whenever the student is in the room with the body | Session start in the room; every return to the room | bed | The existing room tone with its low-pass at 420 Hz (the model-room colour of I.4; T-009: 300 Hz on route V, `V_ROOM_LP`, calmer and darker); no window air on the U2 route (SND-ROOM-AIR is retired there: the far chain carries the body's flow, and a minimal room has no window to hear) | HL, decorrelated | -10; calm states -10 (T-009: -13 on route V, `ROOM_DB.bodyRoom`, so the body's whoosh is heard over the room; calm states stay -10, C.9) | continuous | "A quiet, open room, and the sound is on." The life of the room is the body: its heartbeat and its flow | A visually bright room does not get a bright sound: brightness in sound is high-frequency energy, which leaks to the neighbours (C.4) and tires the ear. No shimmer, no air, no music, no chime | U2 (proposed) |
 
 The school logo (on the far wall and as the badge on the pod frame, D-036) has no sound: no jingle, no sonic logo, no
 cue when it comes into view. The room with the body sums to about -6 relative to REF (room tone -10, body flow floor
--20 with its swell, heartbeat -8; estimate), quieter than the inside bed, for a lesson whose headset part is now
+-20 with its swell, heartbeat -8; estimate; MEASURED after T-009: -7.7 RMS with the room at -13 and the flow at
+-19 / -9), quieter than the inside bed, for a lesson whose headset part is now
 12-15 minutes. In a calm state only the room tone remains, at -10, and must be audible (C.9 condition; DC-SND-25).
 
 ### V.5 What the calm view (and every calm state of C.9) does to each new sound, mid-ride included
@@ -2150,6 +2199,7 @@ questions as asked:
 | DC-SND-25 (extends DC-SND-04, DC-SND-19) | The bright room, the calm view in it, then a headset on a desk at 1 m | 1 minute in the room, then the calm view for 30 s; then the desk test | Is the calm view quiet but not a dead headset (room tone audible)? Any shimmer, hiss or ringing in the room? At 1 m from a lying headset: nothing heard? | a line per item | engine; room |
 | DC-SND-26 | The zoom body -> heart -> artery and, if SCENES V has it, back | Watch and listen through every fade | Does the beat move without a click or a glide? Does any fade sound like flying or falling? Is the step from the room's beat (-8) to the pod's monitor (-4) a jolt (if yes: GAUGE -6 on U2)? | a line per item | engine; zoom fades |
 | DC-SND-27 (with DC-SND-06, DC-SND-13, DC-SND-21) | `?fps=1`: the body room with the pulse light and the heartbeat; a ride | DC-SND-06's three runs in each state; keep both in the heat run | Crackle? DC-SND-06's pass line | the `fps` reports; crackle yes / no | engine; room; ride |
+| DC-SND-28 (= DC-064; T-009) | Quest 3S built-in speakers at the classroom volume step; route V body room, L2, the pod, one ride | 1 minute at L0, 30 s at L2, 1 minute waiting in the pod, one ride | Is the body's whoosh heard over the room, with each beat, without sounding like a pump? At L2 does the swell come AFTER the second thump? Is the pod dark, warm and steady (no hiss, no audible repeat, no pulse in the ride)? Is the low heartbeat still a clear double beat on the speakers? Any click when the flow starts or stops at a fade? | yes / no each + a note | engine; route V |
 
 Desktop check proposed to qa-verifier:
 
@@ -2207,7 +2257,7 @@ What exists: the 5 ids of V.11 in `src/audio/{mix,cues,core,engine,offline}.js`,
 | Id | Built as |
 |---|---|
 | SND-HRT-BODY | Heartbeat state BODY (-8, chest 300 Hz, place `body` = `setBodyAnchor(Body_Heart)`), at levels L0-L2 (`setLevel`); the stand's distance compensation of I.2, taken before the beat starts (so the three-beat fade-in rises to the right level) and followed when the anchor moves by more than about 0.5 dB (no event per frame) |
-| SND-BODY-FLOW | The far chain at band-pass 300 Hz, Q 0.6 while the body is in view (L0-L2) and the heartbeat is not OFF; 3 events per beat written with the beat (from the floor the last swell settled to, so the three-beat fade-in has no step); off by `setLevel(3 or 4)`, every scene change, every calm state and rest; the far chain's own filter back after the fade |
+| SND-BODY-FLOW | The far chain at band-pass 300 Hz, Q 0.6 while the body is in view (L0-L2) and the heartbeat is not OFF; 3 events per beat written with the beat (from the floor the last swell settled to, so the three-beat fade-in has no step); off by `setLevel(3 or 4)`, every scene change, every calm state and rest; the far chain's own filter back after the fade. Superseded by the T-009 rebuild below |
 | SND-RIDE-BED | The bed near in the pod (`setLevel(4)`: `flow` 1, `muffle` 1, +5 dB pod level); `startRide(profile)` writes the whole `ride` 0 -> 1 -> 0 schedule once (32 events: four linear segments per ease on the cut-off and the gain, the two modulator depths at the ends of the eases); a change of the bed's base during a ride re-writes the rest of the schedule from now instead of cancelling it (0 such re-writes in QA-SND-8) |
 | SND-RIDE-START | UI pool, `noCalm`: bell 294 Hz (A 15, D 350 ms) at -8 with a low-pass 280 Hz settle about 10 dB under; played by `startRide()` at the press |
 | SND-RIDE-STOP | UI pool, `noCalm`: bell 220 Hz (A 15, D 400 ms) at -9 with the same settle; played by the core when the profile's ease-out has ended (frame-accurate); never after a calm view, a hide, a skip or a level change |
@@ -2267,5 +2317,31 @@ Unchanged elsewhere: the T-006 selftest (`?dev=audio&selftest=1`) 37/37 (events 
 (`?dev=u01-audio&selftest=1`) 27/27 (events max 48) on the same build; all 288 T-006 and 320 Update 01 offline figures
 are identical to a run of the same scenes on HEAD without this build. Every sound remains unverified by ear: DC-SND-22 to DC-SND-27 (V.9) wait for the headset;
 DC-SND-23 belongs to the adult ride test DC-UI-30 and must pass before students ride.
+
+#### T-009 rebuild (2026-12-09, D-046; built 2439021)
+
+Same ids, same graph: 88 nodes, 2 `PannerNode`, 7 `StereoPannerNode`, no node after the build. Constants in
+`src/audio/mix.js` (`BEAT_RECIPE`, `BODY_FLOW`, `CORO_FLOW`, `POD_STAGE`, `DRIFT`, `V_ROOM_LP`, `ROOM_DB.bodyRoom`,
+`RIDE.podDb`, `CAL.bodyFlowDb`); the beat-locked swell is written in `writeBeat` on the beat clock (`BEAT_RATE_PER_MIN`,
+real speed), never on the ride's time factor.
+
+| Id | Built as (T-009) |
+|---|---|
+| SND-BODY-FLOW | The far chain switched to a low-pass (220 Hz, Q 0.9) while it carries the body (set while quiet; back to its band-pass one fade after the flow is off, in `pump`). Per beat 4 events: `setTargetAtTime` on the gain (to the peak, time constant attack / 3; then to the floor with `tau`) and the same on the cut-off (220 -> 420 Hz). L0-L1 `BODY_FLOW` (from 40 ms after S1, attack 140 ms, tau 120 ms); L2 `CORO_FLOW` (from 50 ms after S2, attack 170 ms, tau 170 ms, 200 -> 380 Hz). Floor -19, peak -9. Off at L3 and L4 |
+| SND-RIDE-BED | Unchanged schedule; `RIDE.podDb` 4.4; the scene stage's low-pass (`POD_STAGE`: 460 Hz, Q 1.1; 18 kHz with Q 1.1 elsewhere) ramps with every `writeRoom` (`setLevel`) to 460 Hz at L4 and back to 18 kHz elsewhere; it also covers the beat at L4 and the WORLD bus, never the UI bus |
+| SND-AMB-ROOM (route V) | 300 Hz, -13 in the room on route V (L0-L3); the pod -20 at 350 Hz as before; calm states -10 |
+| SND-HRT-* (every route) | `BEAT_RECIPE` of B.2 (T-009); RMS unchanged by the part trims |
+| Noise source (D.1) | The two players' `playbackRate` drifts by up to +/-4 % around 1 and 0.917 (a new target every 1.3 s, time constant 0.8 s; 2 events). The 4 s table no longer repeats sample for sample (correlation at 4.0 s: 0.96-1.00 before, -0.02 to 0.00 after); the spectrum shift (at most 0.7 semitone of noise) is not heard as pitch |
+
+Events: 26 per beat with the body's swell (was 25), plus 2 every 1.3 s for the drift. Bytes: the student main chunk
+1,022,119 -> 1,020,018 B (gzip 284,839 -> 284,232): the sound code costs about 700 B; `getAudioStats()` moved into
+`src/audio/stats.js` (dev chunks only, registered by `offline.js`, same fields) saves about 2,900 B.
+
+QA-SND-8 checks that encode the old design and must change (qa-verifier; `src/dev/scene-u02-audio.js`): "far chain
+(300 Hz, Q 0.6)" -> a low-pass, Q 0.9, cut-off between 200 and 420 Hz; "every swell peak between the two sounds (0-320
+ms)" over L0-L2 -> L0-L1 only, and at L2 every peak after the second sound; "bright-room tone 420 Hz" (`roomLp > 400`)
+-> 300 Hz on route V. The `measureU02` body-flow figures of the table above are superseded by C.2's T-009 table. Not
+re-run in this rebuild: the T-006 and Update 01 selftests (their heartbeat levels should hold: the beat's RMS is
+unchanged) - a re-run is asked of qa-verifier. Every sound of the rebuild is unverified by ear: DC-064 (= DC-SND-28).
 
 End of document.
