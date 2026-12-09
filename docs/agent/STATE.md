@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-09 18:23 +0800 | HEAD at update: 6ffb7d8 (+ this commit) | Branch: dev
+Updated: 2026-12-09 18:43 +0800 | HEAD at update: 33ff3cb (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -12,13 +12,12 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   D-043 layout DONE 6591ec1; glass x1.2 c14f21e (D-044). Owner 16:27: no capsule in the room, panels farther -> D-045.
   D-046 (17:05) experience first / backdrop / WOW ride+sound -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
   D-047 (18:08): approach motion, real ride, lengthwise section, no question panels, no console ring. V3.1 doc DONE 17646b3. Art pass 1 DONE 5fc96d2 (ride look, -15 kB);
-  backdrop slate D-048. RUNNING: xr (approach/ride/room pool), sim (live clot APIs), bio (-v31), render (slate + byte
-  ledger), art (section drama + ride pass 2), qa (u02 audit). Next: lesson build in u02-lesson.js.
+  backdrop slate D-048. RUNNING: xr (approach/ride/room pool), sim (live clot APIs), bio (-v31), art (section drama + ride pass 2), qa (u02 audit). Next: lesson build in u02-lesson.js.
   T-009 design doc DONE 425e79d; bio DONE 7c4a529 (no visual pulse in ride; lateral tumble <=10 deg/s). Sound DONE 2439021. RUNNING: art (src/bio, evidence T-009/backdrop, T-009/ride),
   sound: SOUND_LIST + DC row; qa: u02 audit crash + u02-audio selftest. Re-launch any that is missing.
   D-045 DONE a540e06 (pod only at L4, far UI 1.70 m, badge on console). Owner still to test ride=motion (DC-UI-30).
-  Bytes: xr measured perf.sh student JS 1,509,455 of 1,600,000; main_chunk 1,020,118 > 1,000,000 (old); the
-  1,599,811 figure did not reproduce -> render to settle in Wave C. u02 audit crash (audit-run strip, qa).
+  Render DONE 33ff3cb: slate live; ONE byte gate = perf.sh student JS 1,493,677 / gz 473,937 of 1.6 MB / 505 kB
+  (old 1,599,811 withdrawn); main chunk over by 21.8 kB (fixes listed in PERF_BUDGET E.1.0). Wave-2 code -> boot-u02.
   caffeinate restarted 2026-12-09 13:58 (6 h). If a session ends: re-launch missing owners.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
