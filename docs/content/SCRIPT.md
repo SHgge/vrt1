@@ -22,6 +22,7 @@ first press; 522 live rows): section 36. Revised 2026-12-07 for Update 02 round 
 `docs/lesson/V02-lines-draft.md` reviewed in, 60 new rows of the route V lesson, ids V.* and V0-xx to V7-xx): section 38.
 Revised 2026-12-07 for D-040 (the heart stays in the body; the ECG-like trace; 7 new rows, 590 live rows): section 39.
 Revised 2026-12-08 (T-008 Wave B; route V caption marks, the demo V4-05 caption, V1-02.fbr.1 line 2; no new row): section 40.
+Revised 2026-12-09 (T-009, D-046: the EXPERIENCE-V3 lines; 14 new rows, 604 live rows): section 41.
 
 What this file is: every string a student (or the teacher, on the headset) can read, in Mongolian Cyrillic, with an
 English gloss. It is the single source the code copies strings from. Nothing here is implemented.
@@ -1988,4 +1989,52 @@ this agent): `src/lesson/strings.js` (main: only the SCRIPT hash changes - no ma
 V5-04.fbr.1; `btn: 'none'` on the ten rows of 40.1; `valueLine` on V4-04.cap.1, V6-01.cap.1).
 For the lesson-designer (SCENES is theirs): the S-13 paragraph after V.6 and the V1-02 row ("line 2 is 34") follow this
 section; the comment "PROPOSED for bio" on the demo V4-05 page in `src/lesson/plan-u02.js` can say "approved, SCRIPT 40.2".
+
+## 41. Eighteenth pass, 2026-12-09: EXPERIENCE-V3 (D-046, T-009) - the route V experience lines
+
+Inputs: `docs/lesson/EXPERIENCE-V3.md` (425e79d) part 6 (NEW-1 to NEW-4) and every reused row in its beats B0-B7.
+Review, reasons and the rulings behind every row: `docs/reviews/bio-2026-12-09-experience-v3.md`. Lengths counted by
+hand, letter by letter (code points, spaces and punctuation; placeholders as literal text, `{EMERGENCY_NUMBER}` as «103»);
+`audit:text-fits` is binding. Every Mongolian line is an AI agent's: ALL 14 rows need the biology teacher's read
+(questions below). Routing: group `V` and steps `V4-` to `V7-` (the u02 pack, D-037). These rows are for the V3 flow
+(`?preview=1&u02=1&v3=1`); route V keeps its section 38-40 rows until the owner accepts V3.
+
+### 41.1 New rows
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| V4-02.cap.2 | cap | Товчийг барьж, цагийг урагшлуулаарай. | 37 | NEW-1 APPROVED as written: hold the button to move time forward. B3, with the age lever; each stretch stops by itself (25, 35, 45, 65). Strip: «Секундэд {MO} сар» computed per stretch (F-153 round 8 (a)), NOTE.note.12 beside the age read-out at every stop | F-153, F-159 | - | final |
+| V5-04.h1.1 | h1 | Товчийг барьж, юу болохыг хараарай. | 35 | NEW-2 CHANGED (draft «Товчийг барьж, бүлэн үүсэхийг хараарай.»): hold the button and watch what happens. Hint 1 of the B4 clot hold (not a page). A hint can appear before V5-04.fbr.2 gives «цусны бүлэн (тромб)» its first use, so it names nothing | - | - | final |
+| V6-01.cap.2 | cap | Эмч ихэвчлэн бугуйн артериар урт, нарийн<br>уян гуурс оруулдаг. | 40 / 19 | NEW-3 CHANGED (draft «... бугуйгаар урт, нарийн / уян гуурс оруулдаг.»). NEW TERM «уян гуурс». Doctors usually put a long, thin flexible tube in through the artery at the wrist. «бугуйн артериар» as G-096's first-use sentence: "through the wrist" alone can be read as a vein (a drip) or the skin. «ихэвчлэн» required (F-122). B6 at L1 while the tube is held forward (strip «Товчилсон»; NOTE.note.33 in turn); the tube follows arteries only (FACTS F-122 V3 clause) | F-122 | G-096, G-105, G-022 | final |
+| V6-02.fbr.2 | fbr | Стент (тэлэгч) бол торон хоолой.<br>Тэр үлдэж, судсыг нээлттэй барина. | 32 / 34 | NEW-4 CHANGED (draft «Стент (тэлэгч) үлдэж, судсыг нээлттэй барина.» = 45, over 43, and no definition at first use). NEW TERM «стент (тэлэгч)». A stent is a mesh tube. It stays and holds the artery open (G-099: «... торон хоолой»; F-123). After the stent hold. Line 2 over the about 29 beside «Дараах»: mark `none`, explain layout (section 40.1 conditions) | F-123, F-161 | G-099, G-021 | final |
+| V5-03.fbr.2 | fbr | Бүрхүүл хагарч, ялтас (тромбоцит)<br>хагаралд наалдлаа. | 33 / 18 | REPLACES S5-05.fbr.3 on V3. NEW TERM «ялтас (тромбоцит)» (the bracket is the first-use form, R-9; V3-02.fbr.1, the old first use, is cut). The cap cracked and platelets (thrombocytes) stuck to the crack. After the crack (B4); strip NOTE.note.19 with «Загвар», NOTE.note.33 | F-099, F-101 | G-071*, G-007, G-074 | PROV |
+| V5-04.fbr.2 | fbr | Улаан эс баригдаж, цусны бүлэн (тромб)<br>судсыг бөглөлөө. | 38 / 16 | REPLACES V5-04.fbr.1 on V3. NEW TERM «цусны бүлэн (тромб)» (S3-01.pan.1, the old first use, is cut). Red cells were caught; a blood clot (thrombus) blocked the artery. «Фибрин» is NOT named: it would be an unexplained second new term; the threads are seen (NOTE.note.6, NOTE.note.21 in the strip turns). Mark `next` (line 2 within 29) | F-106, F-107, F-108 | G-005, G-086, G-062 | final |
+| V5-05.fbr.4 | fbr | Бөглөрлийн цаадах булчинд цус дутагдах<br>тул үхжинэ: зүрхний шигдээс (инфаркт).<br>Шигдээсийн үед зүрх ихэвчлэн цохилсоор. | 38 / 38 / 39 | The one B5 page (Q3): V5-05.fbr.1 unchanged + V5-05.fbr.3 line 2. NEW TERM «зүрхний шигдээс (инфаркт)». Beyond the blockage the muscle lacks blood, so it dies: a heart attack (infarction). During a heart attack the heart usually keeps beating («ихэвчлэн» REQUIRED, F-164; Sensitivity note). Line 1 of V5-05.fbr.3 is the strip note V.note.16. Explain layout, `none`; opens only after the overlay and its legend have been in view about 2 s (40.1 condition 1) | F-113, F-167, F-189, F-164 | G-076, G-080, G-079, G-042 | final |
+| V6-03.fbr.3 | fbr | Бүлэн, хуримтлал хананд шахагдаж үлдсэн.<br>Стент зөвхөн энэ нэг газрыг нээдэг.<br>Бодит амьдралд үргэлж ийм амжилттай биш. | 40 / 35 / 40 | The B7 page after ride 3 (replaces "V6-03.fbr.1 line 2 + S4-06.pan.2"). The clot and the deposit were pressed into the wall and stayed. The stent opens only this one place. In real life it is not always this successful. Line 1 is required (the deposit and the disease remain, SCENES rule 14 (g)); line 3 is self-contained, so S4-06.pan.2's line 1 is not needed. Explain layout, `none` | F-123, F-127, F-181 | G-086, G-067, G-099 | final |
+| V7-02.fbr.2 | fbr | Том хүний цээж өвдвөл бүү хүлээгээрэй.<br>Тэр даруй түргэн тусламж дуудаарай: {EMERGENCY_NUMBER} | 38 / 39 with «103» | THE LIFE MESSAGE on the V3 final page at L0, after S5-05.pan.1 line 1 (3 BODY lines with «Дуусгах»). If an adult's chest hurts, do not wait. Call the ambulance at once: 103 (line 2 = S5-02.fbr.1 line 2 unchanged; the number last, alone after the colon, R-6). REPLACES S5-02.fbr.1 here: without S5-02's question its «Өнгөрөх болов уу ...» had no subject. "Adult" keeps the call for the heart-attack picture of F-135 (not every child's chest ache); teacher reads «Том хүний» | F-135, F-137, F-138 | G-078, G-153, G-154, G-152 | final |
+| V.calm.2 | pan | Загвар түр зогссон.<br>Зүрх нь зогсоогүй, зөвхөн зураг зогссон. | 19 / 40 | REPLACES CALM.pan.5 on V3 (no grandfather in the headset): the model is paused. Its heart has not stopped; only the picture has stopped. On every calm panel while a "what if" state is in view (B4 from the crack to B7 at L2): a heart frozen by the calm view must not read as a heart that stopped (F-164; Sensitivity note) | F-164 | G-133 | final |
+| V.note.16 | note | Ийм бүлэнгүйгээр ч шигдээс болж болно. | 38 | Strip form of V5-05.fbr.3 line 1 (Q3): a heart attack can also happen without such a clot (SCENES rule 14 (b): said once). In the B5 turns with NOTE.note.33, V.note.14, V.note.12, from the moment the overlay is in view | F-113, F-167 | G-079 | final |
+| V.note.17 | note | Ихэвчлэн баллоныг 15-30 секунд хийлдэг. | 39 | Strip form of S4-04.cap.3 (Q3): usually the balloon is inflated for 15-30 seconds. With the time value «Товчилсон» (STRIP.fld.time.7) during and after the balloon hold; «ихэвчлэн» required (F-123 "most operators") | F-123, F-155 | G-098 | final |
+| V.note.18 | note | Цус хүрсэн ч энэ хэсэг бараг агшихгүй. | 38 | Strip form of S4-06.fig.2 line 1: blood reaches it, but this part barely contracts. B7 at L2 in state "(c) reopened", in turn with NOTE.note.33; the overlay turns to «Цус хүрэлцэнэ» gradually; the trace panel is ABSENT (F-210 (5)) | F-195, F-189 | G-181 | final |
+| V.note.19 | note | Хүн бүрийн судас ингэж нарийсдаггүй. | 36 | Not everyone's artery narrows like this. B3, in the strip from the 45 stop and standing at 65 with NOTE.note.12 (FACTS Sensitivity note: no personal forecast, F-097; F-159 are population statements). Needed because the story of a named patient left the headset (D-046) and the age run starts at the student's own age | F-159, F-097, F-183 | G-061 | final |
+
+### 41.2 Reused rows in V3 (no new row)
+
+Approved unchanged in their V3 places (review part 4): S0-01 rows; S0-03.pan.1 and the calm panel; V1-02.fbr.1 line 1;
+V2-02.fbr.2; V3-01.cap.1 line 2 with V.ride.cap.1 and the BIG line V.cap.1 (both rides); V6-03.cap.1 with V.ride.cap.1;
+V3-03.cap.1 (V.note.9 on the strip); V4-01.pan.1, .ans.1, .ans.2; V4-02.fbr.1; V4-03.fbr.1 line 2 (35); V4-05.fbr.2 line 2
+(45; also the demo's 65 stop); V4-05.fbr.1 line 2 (65); NOTE.note.33's text as the B4 caption with S3-01.btn.1;
+V6-01.cap.1 (both lines); S5-05.pan.1 line 1 (final page). NOT used on V3: V3-01.cap.1 line 1, V4-05.fbr.1 / .2 line 1
+(grandfather), V5-04.fbr.1, V5-05.fbr.1 / .3 as separate pages, V5-05.fbr.2, V.note.13, CALM.pan.5, S4-04.cap.3 as a
+caption, S4-06.pan.2, S5-02.fbr.1 alone. Strip notes required per beat: review part 3 (E-6, E-7) and part 1 (R1-a, R1-b,
+R1-d).
+
+### 41.3 Counts, readers, regeneration
+
+Rows: 590 live + 14 new = 604 live + 22 retired; OVER 0. PROV added: V5-03.fbr.2 (G-071*). Biology teacher's read: all 14
+rows, with these questions - «урагшлуулаарай» natural for "move time forward"?; «Том хүний цээж өвдвөл» or «Насанд хүрсэн
+хүний ...» (longer)?; «зөвхөн зураг зогссон» for "only the picture stopped"?; «Улаан эс баригдаж, цусны бүлэн ... судсыг
+бөглөлөө» - is the clot read as the subject?; «Хүн бүрийн судас ингэж нарийсдаггүй» clear and not frightening? Physician:
+V7-02.fbr.2 (adult scope of the call line), V5-05.fbr.4 line 3, V.note.18. The main session regenerates the u02 pack with
+`node tools/strings-from-script.mjs` once the V3 plan names these ids (not run by this agent).
 
