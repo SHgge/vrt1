@@ -565,3 +565,16 @@ root. (2) Flow-streak factors per level come from the sim's `streakTable()` with
 10 deg/s, surge >= 2x, means true): L0 1, L1 0.51, L2 0.28, with V.note.15 at L1 and L2; art's body-flow.js adopts
 streakTable() instead of its own factors. If bio prefers a weaker surge rule, it re-rules in Wave C.
 Why: one writer per transform avoids double motion; the factors follow the sourced rules.
+
+## D-043 Owner headset feedback on Update 02: panels must not cover the body; adult ride test link
+
+Date: 2026-12-09 13:58 +0800
+By: the owner (headset run of ?preview=1&u02=1): "pay attention to the captions; the caption panel blocks the view of
+the heart and the body; is there no part where you travel inside the capsule through the blood?"
+Decision: (1) On route V no caption or panel may cover the body, the in-body heart or its vessels at L0-L2: text moves
+to the side of / below the body (caption layout at the side, full panels only at the side or after the view, never in
+front of the body), lines stay short; UI_RULES part V is amended accordingly by xr-interaction-engineer.
+(2) The ride stays gated for students (RIDE_MOTION_APPROVED = false, D-036 / UI-140..156), but a dev-only override
+`ride=motion` (preview builds only, never in the student build) lets an ADULT run the real capsule motion now; the
+owner may act as the adult tester for DC-UI-30. A recorded pass flips the student default.
+Why: the owner saw the panels hide the very thing the step is about, and wants to experience the ride.
