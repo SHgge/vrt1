@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-09 15:07 +0800 | HEAD at update: 6591ec1 (+ this commit) | Branch: dev
+Updated: 2026-12-09 16:30 +0800 | HEAD at update: e568220 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -16,10 +16,10 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   art polish pass), core 38a8c04 (levels, ride ctrl, ECG; RIDE_MOTION_APPROVED=false). WAVE B DONE.
   Art polish DONE dca01cd (425 segments, smooth, tapered twigs, clearer veins, visible skin; still sparser than SciePro).
   B2 wiring DONE eb74ad7: route V runs end to end on real objects (rides as fades). Nothing running.
-  Owner looked (2026-12-09): panels cover the body/heart; wants the capsule ride -> D-043. RUNNING: xr route V panel
-  DONE 6591ec1: side reading card / strip / split bar off the body, light panel style, `ride=motion` adult test
-  (dev only). Glass x1.2 c14f21e (D-044). Watch: student JS release ~1,599,811 of 1,600,000 (render, Wave C). Owner asked why a capsule without a ride: offered to
-  open the ride for all after his own test of `ride=motion` (DC-UI-30).
+  D-043 layout DONE 6591ec1; glass x1.2 c14f21e (D-044). Owner 16:27: no capsule in the room, panels farther -> D-045.
+  RUNNING: xr-interaction-engineer on T-008 step 5c (D-045): pod only at L4, badge moved, route V panels ~1.6-1.8 m
+  same angular size; evidence docs/research/evidence/T-008-nopod/. Re-launch if missing. Owner still to test ride=motion
+  (DC-UI-30). Watch: student JS release ~1,599,811 of 1,600,000 (render, Wave C).
   caffeinate restarted 2026-12-09 13:58 (6 h). If a session ends: re-launch missing owners.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
