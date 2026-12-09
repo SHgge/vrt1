@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-09 17:36 +0800 | HEAD at update: de5caa9 (+ this commit) | Branch: dev
+Updated: 2026-12-09 17:57 +0800 | HEAD at update: 277a1a7 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -13,9 +13,9 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   D-046 (17:05) experience first / backdrop / WOW ride+sound -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
   T-009 design doc DONE 425e79d; bio DONE 7c4a529 (no visual pulse in ride; lateral tumble <=10 deg/s). RUNNING: art (src/bio, evidence T-009/backdrop, T-009/ride),
   sound (src/audio, evidence T-009/sound). Re-launch any that is missing.
-  RUNNING: xr-interaction-engineer on T-008 step 5c (D-045): pod only at L4, badge moved, route V panels ~1.6-1.8 m
-  same angular size; evidence docs/research/evidence/T-008-nopod/. Re-launch if missing. Owner still to test ride=motion
-  (DC-UI-30). Watch: student JS release ~1,599,811 of 1,600,000 (render, Wave C).
+  D-045 DONE a540e06 (pod only at L4, far UI 1.70 m, badge on console). Owner still to test ride=motion (DC-UI-30).
+  Bytes: xr measured perf.sh student JS 1,509,455 of 1,600,000; main_chunk 1,020,118 > 1,000,000 (old); the
+  1,599,811 figure did not reproduce -> render to settle in Wave C. u02 audit crash (audit-run strip, qa).
   caffeinate restarted 2026-12-09 13:58 (6 h). If a session ends: re-launch missing owners.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
@@ -34,7 +34,7 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 
 ## Uncommitted work expected
 
-- Running agents mid-edit (xr D-045: src/core, src/scenes, src/ui, docs; art: src/bio, src/dev/scene-u02-art.js;
+- Running agents mid-edit (art: src/bio, src/dev/scene-u02-art.js;
   sound: src/audio): not committable until each reports. Snapshot refs/wip/20261209-173643. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user

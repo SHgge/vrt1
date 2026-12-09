@@ -63,7 +63,8 @@ device checks queued. Built behind a flag (`?preview=1&u02=1`) until the owner a
       territory overlay. Open: L1 "2,5x" decimal (bio/xr), V.cap.1 not drawn in 4 layouts (UI), audit-run for u02 (qa).
       Art polish dca01cd. Was: Wave B2 wiring (lesson composes body / levels / ride / ECG / sounds on the u02 route) + art polish pass (smooth
       dense vessels, tapered twigs, clearer veins, skin / lung rim) if the owner agrees
-- [ ] 5c D-045 (owner 2026-12-09 16:27): no pod hull at L0-L3 (pod only for the L4 ride, faded with it); badge to a
+- [x] 5c DONE (see git log 'route V without the pod'): L4 keeps UI at 1.25 m (a touching red cell at 1.70 m covered the
+      ride page); u02 audit crashes in audit-run strip check (st.measureRow1, qa); console ring kept (DC-061). D-045 (owner 2026-12-09 16:27): no pod hull at L0-L3 (pod only for the L4 ride, faded with it); badge to a
       still room place; every route V panel farther from the eye at the same angular size. xr-interaction-engineer;
       files: src/core/*, src/scenes/u02-*.js, src/ui/*, docs/agent/UI_RULES.md. Done when: check.sh green, u02 routes
       run end to end with 0 errors, audits pass, before/after sheets in docs/research/evidence/T-008-nopod/.
