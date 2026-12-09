@@ -301,10 +301,17 @@ for (const s of states) {
 	if (late && late.before && late.after)
 		line('INFO', s, 'late-warm-pass (objects built after the boot warm-up)', `programs ${late.before.programs}->${late.after.programs}, textures ${late.before.textures}->${late.after.textures}, geometries ${late.before.geometries}->${late.after.geometries}; ${late.objectsShown} shown, ${late.textures} textures, registry ${late.registry}, ${late.ms} ms`);
 	// E.1 / T-006: the PREVIEW chunk (boot-preview, `?preview=1` links only) must never be fetched on the student path.
+	// Route V (T-008, `?preview=1&u02=1`, src/scenes/lesson-app.js): it fetches `boot-u02` and NEITHER
+	// `boot-preview` nor `boot-room` (it builds only what it uses; PERF_BUDGET E.1 "Release ledger").
 	if (Array.isArray(r.chunksFetched)) {
 		const previewAsked = /[?&]preview=1(&|$)/.test(r.page || '');
+		const u02Asked = previewAsked && /[?&]u02=1(&|$)/.test(r.page || '');
 		const got = r.chunksFetched.filter((f) => /^boot-preview/.test(f));
-		if (previewAsked) line(got.length ? 'PASS' : 'FAIL', s, 'preview_chunk_fetched_with_preview=1', got.join(', ') || 'none', undefined, 'the page asked for the preview');
+		if (u02Asked) {
+			const wrong = r.chunksFetched.filter((f) => /^boot-(preview|room)/.test(f));
+			const u02Got = r.chunksFetched.some((f) => /^boot-u02/.test(f));
+			line(u02Got && !wrong.length ? 'PASS' : 'FAIL', s, 'route_v_chunks (u02=1: boot-u02 fetched, boot-preview / boot-room not)', `scripts fetched: ${r.chunksFetched.join(', ')}`);
+		} else if (previewAsked) line(got.length ? 'PASS' : 'FAIL', s, 'preview_chunk_fetched_with_preview=1', got.join(', ') || 'none', undefined, 'the page asked for the preview');
 		else line(got.length ? 'FAIL' : 'PASS', s, 'preview_chunk_off_student_path (runtime)', got.length ? got.join(', ') : 'boot-preview not fetched', undefined, `scripts fetched: ${r.chunksFetched.join(', ')}`);
 	} else line('FAIL', s, 'preview_chunk_off_student_path (runtime)', 'not measured (old probe)');
 	const boot = r.warm && r.warm.boot;
@@ -516,11 +523,17 @@ if (prodDir) {
 	prod.studentJsGzip = [...studentFiles].reduce((sum, f) => sum + gz(f), 0);
 	atMost('prod', 'student_js_bytes', prod.studentJs, need('student_js_bytes'), `main + boot chunks: ${prod.bootChunks.map((b) => `${b.file} ${b.bytes}`).join(', ') || 'none'}`);
 	atMost('prod', 'student_js_gzip_bytes', prod.studentJsGzip, need('student_js_gzip_bytes'), `each file gzipped alone: ${prod.bootChunks.map((b) => `${b.file} ${b.gzip}`).join(', ') || 'none'}`);
+	// RELEASE LEDGER (PERF_BUDGET E.1, T-009): the release is route V (D-036); a route V visit fetches the
+	// main chunk + boot-scene1 + boot-shared + boot-u02 = exactly the student-JS sum above, so the two
+	// student_js lines ARE the release gate. The headroom lines say what later work may still add.
+	line('INFO', 'prod', 'release_headroom (route V = the student-JS sum)', `raw ${need('student_js_bytes') - prod.studentJs} B, gzip ${need('student_js_gzip_bytes') - prod.studentJsGzip} B, main chunk ${need('main_chunk_bytes') - (prod.main || 0)} B / gzip ${need('main_chunk_gzip_bytes') - (prod.mainGzip || 0)} B`);
 	if (prod.preview.length) {
+		// Every route at once (Update 01 room and the Scenes 2-5 preview as well): NOT a release gate since
+		// route V became the student build (D-036); kept so a decision to ship them too sees its price.
 		const withPreview = prod.studentJs + prod.preview.reduce((sum, p) => sum + p.bytes, 0);
-		atMost('prod', 'student_js_bytes with the preview chunks (a ?preview=1&u01=1 visit = the release projection)', withPreview, need('student_js_bytes'), `INFO: ${prod.preview.map((p) => `${p.file} ${p.bytes}`).join(', ')} off the student path today`, true);
-		prod.releaseProjection = { studentJs: withPreview, studentJsGzip: prod.studentJsGzip + prod.preview.reduce((sum, p) => sum + p.gzip, 0) };
-		atMost('prod', 'student_js_gzip_bytes with the preview chunks (release projection)', prod.releaseProjection.studentJsGzip, need('student_js_gzip_bytes'), 'INFO', true);
+		atMost('prod', 'student_js_bytes with boot-preview and boot-room as well (every route; not the release gate)', withPreview, need('student_js_bytes'), `INFO: ${prod.preview.map((p) => `${p.file} ${p.bytes}`).join(', ')} off the route V path`, true);
+		prod.allRoutes = { studentJs: withPreview, studentJsGzip: prod.studentJsGzip + prod.preview.reduce((sum, p) => sum + p.gzip, 0) };
+		atMost('prod', 'student_js_gzip_bytes with boot-preview and boot-room as well (not the release gate)', prod.allRoutes.studentJsGzip, need('student_js_gzip_bytes'), 'INFO', true);
 	}
 	const offPath = (rel) =>
 		/\.map$/.test(rel) ||
@@ -531,7 +544,8 @@ if (prodDir) {
 	atMost('prod', 'headset_path_bytes', prod.headsetPath, need('headset_path_bytes'), 'every file but source maps, chunks off the student path and the pinned generic-trigger models');
 	const bigAssets = files.filter((f) => !offPath(f.rel) && !/\.js$/.test(f.rel) && f.bytes > 30000).map((f) => `${f.rel} ${f.bytes}`);
 	line('INFO', 'prod', 'headset_path_assets_over_30kB', bigAssets.join(', ') || 'none');
-	if (prod.preview.length) atMost('prod', 'headset_path_bytes with the preview chunks (release projection)', prod.headsetPath + prod.preview.reduce((sum, p) => sum + p.bytes, 0), need('headset_path_bytes'), 'INFO: Update 01 shipped as the student build', true);
+	line('INFO', 'prod', 'headset_path_headroom', `${need('headset_path_bytes') - prod.headsetPath} B; non-JS files on the path ${prod.headsetPath - prod.studentJs} B`);
+	if (prod.preview.length) atMost('prod', 'headset_path_bytes with boot-preview and boot-room as well (every route; not the release gate)', prod.headsetPath + prod.preview.reduce((sum, p) => sum + p.bytes, 0), need('headset_path_bytes'), 'INFO', true);
 	line('INFO', 'prod', 'chunks', chunks.map((f) => `${f.rel} ${f.bytes}${studentFiles.has(f.rel) ? ' (student path)' : ''}`).join(', ') || 'none');
 }
 

@@ -33,9 +33,12 @@
  *   - 'body' (L0, the bright room with the standing body), 'chest' (L1,
  *     studio cove), 'lad' (L2, studio cove), 'cutaway' (L3, studio cove):
  *     the room fog (near 60, far 120: nothing hazed; fog amount 1 so the
- *     world fade reaches every world material), clear colour Room Mist,
- *     foveation 0 (still, text-bearing stages). Separate ids with equal
- *     values today so a level can be tuned without an API change.
+ *     world fade reaches every world material), clear and fog colour the
+ *     deep slate #1D2733 (D-048, T-009; was Room Mist #DAD6CE), foveation
+ *     0 (still, text-bearing stages). The 'bright' flag names the
+ *     room-LIT levels (the stock room rig), no longer a light backdrop.
+ *     Separate ids with equal values today so a level can be tuned
+ *     without an API change.
  *   - 'ride' (L4): the artery haze of src/bio/haze.js (3 -> 20 m, Blood
  *     Haze; UI-147: complete fog never nearer than 20 m, ART V.4.5), and
  *     foveation 'ride' (0.5 until DC-V02-R2; src/render/foveation.js).
@@ -60,18 +63,28 @@ export const GLASS_CALM = 0x2c2a2e;
 /** Room fog (ART K.1.3, render plan section 3): hazes nothing in the room. */
 export const ROOM_FOG = Object.freeze({ near: 60, far: 120 });
 
-/** Room Mist (ART V.1.4, V.3.2): fade colour between the bright levels of
- *  the u02 route and their clear colour. ART V.9.4.4: cell-lookdev-artist
- *  replaces it by the measured mean of the L0 / L1 forward views (one
- *  constant, changed here only). */
-export const ROOM_MIST = 0xdad6ce;
+/** Route V backdrop, "deep slate" (D-048; ART_BIBLE V.11.1): the clear AND
+ *  fog colour of the room-lit levels L0-L3 of the u02 route, so the glass
+ *  body's light rim stands against it (4.8:1; Powder / the old Room Mist
+ *  #DAD6CE gave 1.07:1). L* about 15: never black (B.2). The far tree at
+ *  L1 / L2 fades into it through the fog. Route U / Update 01 ('room',
+ *  'inside') does not read it. */
+export const ROUTE_V_SLATE = 0x1d2733;
 
-/** Bright (room-lit) levels of the u02 route: one entry, four ids. */
+/** Room Mist (ART V.1.4, V.3.2, V.11.1): the fade colour between two
+ *  room-lit levels of the u02 route (L0 <-> L1 <-> L2 <-> L3). D-048: the
+ *  measured mean of the slate views, about #222C38, the same brightness as
+ *  Glass Calm (#2C2A2E, bright level <-> ride), so no fade pumps. Was
+ *  #DAD6CE (the light room, D-038) and was also the clear colour; the clear
+ *  colour is now `ROUTE_V_SLATE`. One constant, changed here only. */
+export const ROOM_MIST = 0x222c38;
+
+/** Room-lit levels of the u02 route: one entry, four ids. */
 const BRIGHT_LEVEL = Object.freeze({
-	fogColor: ROOM_MIST,
+	fogColor: ROUTE_V_SLATE,
 	fogNear: ROOM_FOG.near,
 	fogFar: ROOM_FOG.far,
-	background: ROOM_MIST,
+	background: ROUTE_V_SLATE,
 	foveation: 'still',
 	fadeColor: GLASS_CALM,
 	bright: true,

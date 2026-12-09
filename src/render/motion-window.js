@@ -21,6 +21,9 @@
  *     only (the desktop is not the headset).
  *
  * Who calls what:
+ *   - the approach (src/core/approach.js, T-009, PERF_BUDGET D.8 AP-3)
+ *     calls `beginMotionWindow('approach-in' | 'approach-out')` in the
+ *     frame the world first moves and `endMotionWindow` when it is still.
  *   - the ride driver (src/core, xr-interaction-engineer) calls
  *     `beginMotionWindow('ride-1')` in the frame the ride root first moves
  *     (after the countdown) and `endMotionWindow('ride-1')` in the frame it
@@ -36,7 +39,8 @@
  */
 import { BUDGET } from './budget.js';
 
-/** Records kept (a lesson has at most three rides; dev loops reuse slots). */
+/** Records kept (route V: two approaches and at most three rides, T-009
+ *  PERF_BUDGET D.8 AP-3; dev loops reuse slots). */
 const MAX_WINDOWS = 8;
 /** Interval histogram: 0.25 ms bins up to 40 ms, the last bin = overflow. */
 const BIN_MS = 0.25;
