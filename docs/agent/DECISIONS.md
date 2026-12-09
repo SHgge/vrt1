@@ -640,3 +640,15 @@ Decision:
     student release; the preview builds show it now.
 Why: the owner wants the heart attack's cause SEEN as one continuous story, like the reference medical animation, not
 read from panels.
+
+## D-048 Route V backdrop: deep slate (default, owner may switch)
+
+Date: 2026-12-09 18:21 +0800
+By: main session on the art's measured recommendation (owner shown the sheet docs/research/evidence/T-009/backdrop/;
+owner standing rule: take defaults, do not block on non-blocking questions). Replaces Powder (D-038) for route V.
+Decision: clear and fog colour at L0-L3 #1D2733; Room Mist about #222C38; opaque floor pool r 3.2 m #313D4B -> #1D2733
+(no flat floor edge); plinth #5C6773; glass rim unchanged (4.8:1 against the slate, was 1.07:1); vein rows lifted one step
+(#7A3447 / #8A3D52 / #96475C, inside F-010); the warm-white reading card is dimmed (L* 80-85) or turned slate with light
+text so it is not the brightest thing in view (xr's call). Owners: render (src/render/environment.js), xr
+(src/core/u02-room.js), art (heart-model.js veins).
+Why: the glass body vanished on the light room (rim 1.07:1); the owner asked for a backdrop it stands out against.
