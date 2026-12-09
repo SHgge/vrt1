@@ -15,8 +15,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   backdrop slate D-048. RUNNING: xr (approach/ride/room pool; F-1 body-clear fix relayed), art (section drama + ride pass 2). Next: lesson build in u02-lesson.js.
   QA DONE 72c9020: u02 audit runs (19/21 FAIL F-1 L0 side panels over glass body, F-2 zoom 12.1 needs xr limit 14); audio 36/27/37 PASS;
   u01 34/35 under load (F-8): rerun on a quiet committed tree before release. Report docs/reviews/qa-2026-12-09-u02-audit.md.
-  T-009 design doc DONE 425e79d; bio DONE 7c4a529 (no visual pulse in ride; lateral tumble <=10 deg/s). Sound DONE 2439021. RUNNING: art (src/bio, evidence T-009/backdrop, T-009/ride),
-  Re-launch any that is missing.
+  T-009 design doc DONE 425e79d; bio DONE 7c4a529 (no visual pulse in ride; lateral tumble <=10 deg/s). Sound DONE 2439021. Re-launch any agent that is missing.
   D-045 DONE a540e06 (pod only at L4, far UI 1.70 m, badge on console). Owner still to test ride=motion (DC-UI-30).
   Sim DONE a9fbf02 (section story API; qa to compile Jeffery shader: shot dev=u02-sim show=ride t=9). Render DONE 33ff3cb: slate live; ONE byte gate = perf.sh student JS 1,493,677 / gz 473,937 of 1.6 MB / 505 kB
   (old 1,599,811 withdrawn); main chunk over by 21.8 kB (fixes listed in PERF_BUDGET E.1.0). Wave-2 code -> boot-u02.
