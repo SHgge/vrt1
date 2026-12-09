@@ -113,7 +113,9 @@ camera or the world) → main session commits.
 
 - The student is seated or standing still inside a cockpit whose frame never moves. No artificial locomotion.
 - Scale and scene changes are world fades with the cockpit still and visible: never a flight, never a visible zoom. The
-  camera never rolls or turns by itself.
+  camera never rolls or turns by itself. Exception by the owner (D-047, route V only): an eased world approach to the
+  heart and a real capsule ride, with a still near frame, Calm view ending motion, a fade-only preset and an adult
+  headset check before student release.
 - Moving cells are slow and sparse in front of a stationary wall (limits RC-05 / RC-06 of `docs/agent/UI_RULES.md`); fast
   content appears only hazed or on a cockpit screen. No vignette. A one-press "Calm view" stops all motion in every scene.
 - Every scene always shows "Back to menu", "Calm view" and "Skip step"; every step completes only by a deliberate student

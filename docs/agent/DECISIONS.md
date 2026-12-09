@@ -614,3 +614,29 @@ changes to a colour the glass body stands out against (art proposes options with
 art's recommendation). (3) The ride inside the vessel and the flow sound are the WOW moment and must look and sound like
 high-end medical animation, not a diagram: real red-cell look and tumbling, depth haze, the wall, the pulse in the flow.
 Why: user tests: the lesson reads like slides, the ride and sound look and sound crude; the owner wants people to gasp.
+
+## D-047 The story is seen, not read: body -> moving approach to the heart -> real capsule ride -> lengthwise artery section; no question panels; no console ring (owner)
+
+Date: 2026-12-09 18:08 +0800
+By: the owner, answering the D-045 checks and the T-009 design ("is the ride really travelling in the blood, or does it
+go a little and stop? Instead of many question text panels, just show from the side how the blockage, the rupture and
+the narrowing of the vessel happen, like the video I sent: the vessel cut lengthwise and the blockage forming. Before
+that, travel through the vessel in a capsule like a cell, then the screen changes and shows the lengthwise section
+where the blockage is forming. From the transparent body, animate a moving transition to the heart, and the actions
+happen there." And: "remove the console ring").
+Decision:
+(1) Route V flow: transparent body (L0) -> an animated, eased approach from the body to the heart and its coronary
+    artery (replaces the L0 -> L1 -> L2 cut fades) -> the capsule ride is a REAL journey along the artery (continuous
+    travel, not a short move and stop) -> a fade -> the LENGTHWISE section of the artery (the cutaway, seen from the
+    side) where the student watches and drives plaque growth, narrowing, rupture, clot and blockage -> stent -> flow back.
+(2) No question panels in the headset (the PV4 predict question goes too); text is a short line at most. Questions live
+    in the worksheet.
+(3) The console ring is removed at the room levels (DC-061 answered: it felt enclosing).
+(4) Comfort (owner override of the AGENTS.md "never a flight, never a visible zoom" rule, for route V only): the
+    approach and the ride move the WORLD, never the student's head frame; straight or gently curved paths, eased
+    start and stop, slow constant speed, no roll and no turning of the view by itself, a still near frame (the UI layer)
+    always visible, "Calm view" ends any motion at once with a fade, and a fade-only fallback stays behind a link preset
+    (`ride=fade`). The motion is checked on the headset by adults (DC-UI-30 and a new approach check) before any
+    student release; the preview builds show it now.
+Why: the owner wants the heart attack's cause SEEN as one continuous story, like the reference medical animation, not
+read from panels.
