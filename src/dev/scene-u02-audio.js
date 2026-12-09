@@ -14,7 +14,7 @@
  * Options (URL, via params.query):
  *   cut=0..6   the cut ladder of SOUND_LIST D.6 (a boot choice)
  *   levels=0   skip the offline renders (node counts per cut stay)
- *   selftest=1 QA-SND-8: a timed script (about 48 s after the unlock) with
+ *   selftest=1 QA-SND-8: a timed script (about 51 s after the unlock) with
  *              checks in the report; a failed check is a console error.
  *              Without an explicit frames=N it raises the shot's frames.
  *
@@ -60,6 +60,28 @@ const BTN_H = 86;
 const GAP = 8;
 const TOP = 70;
 const LEVELS_TIMEOUT_MS = 120000;
+
+/**
+ * T-009 (D-046; docs/research/evidence/T-009/sound/README.md): the design
+ * numbers the self-test holds route V's sound to. Literals on purpose: a
+ * change in src/audio/mix.js must show here as a FAIL until QA re-reads it.
+ *   far chain   a LOW-pass while it carries the body's flow: 220 Hz swept to
+ *               420 Hz by each swell (BODY_FLOW, L0-L1), 200 -> 380 Hz at L2
+ *               (CORO_FLOW), Q 0.9 (was a band-pass 300 Hz, Q 0.6)
+ *   swell peak  L0-L1 systolic, 112-221 ms after the first sound; L2
+ *               diastolic, 170-260 ms after the SECOND sound (offline
+ *               envelope, README "Beat lock"); the read-out here is the far
+ *               gain sampled once per frame, so each window is widened by
+ *               PEAK_TOL_MS (one slow headless frame)
+ *   room tone   low-pass 300 Hz on route V in the room (V_ROOM_LP; was 420)
+ */
+const V_FAR = Object.freeze({ lo: 220, hi: 420, coroLo: 200, coroHi: 380, q: 0.9 });
+const SYSTOLIC_MS = [112, 221];
+const DIASTOLIC_AFTER_S2_MS = [170, 260];
+const PEAK_TOL_MS = 20;
+const V_ROOM_LP_HZ = 300;
+/** Seconds the self-test now stays at L2 (was 0.9 s: one beat at most). */
+const L2_HOLD_S = 2.6;
 
 const CREATE_METHODS = [
 	'createAnalyser',
@@ -290,7 +312,11 @@ export function startDevScene(globals, frameHooks, options) {
 	// The body's swell against the beat: per beat, the frame of the far
 	// chain's highest gain and its time after the first sound (clock time:
 	// the reading's sinceBeat + the output latency).
-	const swell = { on: false, beat: -1, best: 0, bestSince: 0, peaksMs: [], minGain: Infinity, frames: 0 };
+	// T-009 (D-046): each peak is kept with the level its beat was heard at
+	// (L0-L1 systolic, L2 diastolic: CORO_FLOW) and that beat's second-sound
+	// offset; a beat during which the level changed, and the first beat at
+	// a new level (written ahead under the old one), are dropped (`mixed`).
+	const swell = { on: false, beat: -1, best: 0, bestSince: 0, level: -1, mixed: false, dubMs: 0, peaksMs: [], peaks: [], mixedBeats: 0, minGain: Infinity, frames: 0 };
 	const reading = { live: false, beatIndex: -1, sinceBeat: 0, phase: 0, period: 0, dub: 0, rate: 0, needle: 0, flow: 0, swell: 0, latency: 0 };
 	function watchSwell(a) {
 		if (!swell.on || !a.gains) return;
@@ -298,10 +324,20 @@ export function startDevScene(globals, frameHooks, options) {
 		if (!reading.live || reading.beatIndex < 0) return;
 		const far = a.gains.far;
 		if (reading.beatIndex !== swell.beat) {
-			if (swell.beat >= 0 && swell.best > 0) swell.peaksMs.push(Math.round(swell.bestSince * 1000));
+			if (swell.beat >= 0 && swell.best > 0) {
+				const ms = Math.round(swell.bestSince * 1000);
+				if (swell.mixed) swell.mixedBeats++;
+				else {
+					swell.peaksMs.push(ms);
+					swell.peaks.push({ level: swell.level, ms, afterS2Ms: ms - swell.dubMs });
+				}
+			}
 			swell.beat = reading.beatIndex;
 			swell.best = 0;
-		}
+			swell.mixed = swell.level >= 0 && a.body.level !== swell.level;
+			swell.level = a.body.level;
+			swell.dubMs = Math.round(reading.dub * 1000);
+		} else if (a.body.level !== swell.level) swell.mixed = true;
 		if (far > swell.best) {
 			swell.best = far;
 			swell.bestSince = reading.sinceBeat + reading.latency;
@@ -352,9 +388,9 @@ export function startDevScene(globals, frameHooks, options) {
 			1.2,
 			() =>
 				check(
-					'room before the body: route V, level 0, heartbeat OFF, no body flow, no air, cutaway silent, bright-room tone 420 Hz',
+					'room before the body: route V, level 0, heartbeat OFF, no body flow, no air, cutaway silent, room tone low-pass 300 Hz (T-009)',
 					st().body.u2 && st().body.level === 0 && st().heart === 'OFF' && !st().body.bodyFlow && !st().room.air &&
-						st().scene.tool === 'off' && st().gains.roomLp > 400 && st().gains.room > 0 && st().gains.far < 1e-4,
+						st().scene.tool === 'off' && Math.abs(st().gains.roomLp - V_ROOM_LP_HZ) <= 5 && st().gains.room > 0 && st().gains.far < 1e-4,
 					`${st().body.level}/${st().heart}/${st().body.bodyFlow}/${st().room.air}/${st().scene.tool}/${st().gains.roomLp}/${st().gains.far}`,
 				),
 		],
@@ -369,9 +405,9 @@ export function startDevScene(globals, frameHooks, options) {
 			4.6,
 			() => {
 				check(
-					'body LIVE: BODY at the model\'s heart, body flow on the far chain (300 Hz, Q 0.6), swells written with the beats',
-					st().heart === 'BODY' && st().room.place === 'body' && st().body.bodyFlow && st().gains.farHz === 300 &&
-						Math.abs(st().gains.farQ - 0.6) < 0.01 && st().body.swells >= 3 && st().monitorLive,
+					'body LIVE: BODY at the model\'s heart, body flow on the far chain (low-pass 220-420 Hz, Q 0.9; T-009), swells written with the beats',
+					st().heart === 'BODY' && st().room.place === 'body' && st().body.bodyFlow && st().gains.farHz >= V_FAR.lo - 1 &&
+						st().gains.farHz <= V_FAR.hi + 1 && Math.abs(st().gains.farQ - V_FAR.q) < 0.01 && st().body.swells >= 3 && st().monitorLive,
 					`${st().heart}/${st().room.place}/${st().body.bodyFlow}/${st().gains.farHz}/${st().gains.farQ}/${st().body.swells}`,
 				);
 				check(
@@ -397,20 +433,31 @@ export function startDevScene(globals, frameHooks, options) {
 			6.6,
 			() =>
 				check(
-					'L1 -> L2: the body heart and its flow',
-					st().body.level === 2 && st().heart === 'BODY' && st().body.bodyFlow,
-					`${st().body.level}/${st().heart}/${st().body.bodyFlow}`,
+					'L1 -> L2: the body heart and its flow (the LAD\'s low-pass 200-380 Hz, Q 0.9; T-009)',
+					st().body.level === 2 && st().heart === 'BODY' && st().body.bodyFlow && st().gains.farHz >= V_FAR.coroLo - 1 &&
+						st().gains.farHz <= V_FAR.coroHi + 1 && Math.abs(st().gains.farQ - V_FAR.q) < 0.01,
+					`${st().body.level}/${st().heart}/${st().body.bodyFlow}/${st().gains.farHz}/${st().gains.farQ}`,
 				),
 		],
 		[
 			6.65,
 			() => {
 				swell.on = false;
-				const pk = swell.peaksMs;
+				// At least two clean beats per kind (four in all, as before T-009;
+				// the first beat at each new level and a beat with a level change
+				// are not counted).
+				const sys = swell.peaks.filter((p) => p.level < 2);
+				const dia = swell.peaks.filter((p) => p.level === 2);
 				check(
-					'body swell (L0 to L2): every peak after the first sound and before the second (0 < t < 320 ms, frame-quantised)',
-					pk.length >= 4 && pk.every((ms) => ms > 0 && ms < 320),
-					pk,
+					`body swell L0-L1 (systolic): every peak ${SYSTOLIC_MS[0]}-${SYSTOLIC_MS[1]} ms after the first sound (+-${PEAK_TOL_MS} ms, frame-quantised)`,
+					sys.length >= 2 && sys.every((p) => p.ms >= SYSTOLIC_MS[0] - PEAK_TOL_MS && p.ms <= SYSTOLIC_MS[1] + PEAK_TOL_MS),
+					sys.map((p) => `L${p.level}:${p.ms}`),
+				);
+				check(
+					`LAD swell L2 (diastolic, T-009): every peak ${DIASTOLIC_AFTER_S2_MS[0]}-${DIASTOLIC_AFTER_S2_MS[1]} ms after the SECOND sound (+-${PEAK_TOL_MS} ms, frame-quantised)`,
+					dia.length >= 2 &&
+						dia.every((p) => p.afterS2Ms >= DIASTOLIC_AFTER_S2_MS[0] - PEAK_TOL_MS && p.afterS2Ms <= DIASTOLIC_AFTER_S2_MS[1] + PEAK_TOL_MS),
+					dia.map((p) => `S2+${p.afterS2Ms}`),
 				);
 				check(
 					'body flow: the floor never falls to silence after the fade-in',
@@ -628,9 +675,9 @@ export function startDevScene(globals, frameHooks, options) {
 			r3 + motion + 5.4,
 			() =>
 				check(
-					'L4 -> L0: one MAG-STEP pair, the body heart and its flow again, the bright-room tone',
+					'L4 -> L0: one MAG-STEP pair, the body heart and its flow again, the room tone (low-pass 300 Hz)',
 					st().body.level === 0 && st().heart === 'BODY' && st().room.place === 'body' && st().body.bodyFlow &&
-						st().gains.roomLp > 400 && st().cues.played === mark.cues + 1 && st().scene.muffle === 0,
+						Math.abs(st().gains.roomLp - V_ROOM_LP_HZ) <= 5 && st().cues.played === mark.cues + 1 && st().scene.muffle === 0,
 					`${st().heart}/${st().room.place}/${st().body.bodyFlow}/${st().gains.roomLp}/${st().cues.played - mark.cues}`,
 				),
 		],
@@ -641,8 +688,8 @@ export function startDevScene(globals, frameHooks, options) {
 			r3 + motion + 6.2,
 			() =>
 				check(
-					'calm in the body room: only the room tone (bright colour kept); heartbeat and body flow silent',
-					st().gains.stage <= 0.05 && st().gains.room > 0 && st().gains.roomLp > 400 && st().heart === 'OFF' &&
+					'calm in the body room: only the room tone (its 300 Hz colour kept); heartbeat and body flow silent',
+					st().gains.stage <= 0.05 && st().gains.room > 0 && Math.abs(st().gains.roomLp - V_ROOM_LP_HZ) <= 5 && st().heart === 'OFF' &&
 						!st().body.bodyFlow && st().gains.far < 0.05 * mark.farOn,
 					`${st().gains.stage}/${st().gains.room}/${st().gains.roomLp}/${st().heart}/${st().gains.far}`,
 				),
@@ -661,6 +708,9 @@ export function startDevScene(globals, frameHooks, options) {
 	);
 	// The far gain at full body flow, for the calm check (taken in L2).
 	SCRIPT.push([6.5, () => (mark.farOn = Math.max(1e-6, st().gains.far))]);
+	// T-009: stay L2_HOLD_S longer at L2, so that the diastolic swell is
+	// seen on two beats or more (everything from the swell check on moves).
+	for (const e of SCRIPT) if (e[0] >= 6.6) e[0] += L2_HOLD_S;
 	SCRIPT.sort((a, b) => a[0] - b[0]);
 	function runSelftest() {
 		if (!selftest || !isAudioUnlocked() || !sessionStarted) return;
@@ -762,7 +812,10 @@ export function startDevScene(globals, frameHooks, options) {
 		sinceStartMs: { enumerable: true, get: () => Math.round(performance.now() - started) },
 		engine: { enumerable: true, get: () => getAudioStats() },
 		nodesCreatedAfterBuild: { enumerable: true, get: () => createdAfterBuild },
-		swell: { enumerable: true, get: () => ({ peaksAfterFirstSoundMs: swell.peaksMs, minFarGain: swell.minGain, frames: swell.frames }) },
+		swell: {
+			enumerable: true,
+			get: () => ({ peaksAfterFirstSoundMs: swell.peaksMs, peaks: swell.peaks, mixedBeats: swell.mixedBeats, minFarGain: swell.minGain, frames: swell.frames }),
+		},
 		ride: {
 			enumerable: true,
 			get: () => ({ maxBedLp: ride.maxLp, cruiseFrames: ride.cruiseFrames, cruiseEventsMaxPerFrame: ride.cruiseEventsMax }),

@@ -69,6 +69,7 @@
 import * as THREE from 'three';
 
 import { AGE_MARKS, AGE_RUN_SECONDS } from '../core/time-dials.js';
+import { BODY_UI, FAR_UI } from '../core/u02-layout.js';
 import { CRACK, DEPOSIT, depositSurface } from '../bio/deposit-shape.js';
 import {
 	MAGNIFICATION,
@@ -125,6 +126,16 @@ export function startAuditRun(globals, frameHooks) {
 	const { stage, engine, world1 } = lesson;
 	const interactions = stage.interactions;
 	let frame = 0;
+	// Route V's stage.handles.caption is the side card while the body layout
+	// is on; the hint / feedback rows are measured on the standard caption.
+	const mainCaption = stage.handles.caption;
+	// Route V (`preview=1&u02=1`, T-008): `stage.strip` is the strip IN USE,
+	// the side strip (src/ui/side-panel.js, no measureRow1) while the body
+	// layout is on. The standard strip is taken now, before the lesson
+	// starts (the body layout is off until the first level swap).
+	const v = lesson.u02 || null;
+	const mainStrip = stage.sideStrip && stage.strip === stage.sideStrip ? null : stage.strip;
+	const isSideHandle = (h) => !!h && ((stage.sideCard && h === stage.sideCard) || (stage.sideStrip && h === stage.sideStrip));
 
 	// ── texture-uploads: wrap the needsUpdate setter ────────────────────
 	const bumped = [];
@@ -212,13 +223,21 @@ export function startAuditRun(globals, frameHooks) {
 		const dash = ctx2d.getLineDash();
 		let s = strokes.get(ctx2d.canvas);
 		if (!s) {
-			s = { minPx: Infinity, minDashPx: Infinity, where: null, dashWhere: null };
+			s = { minPx: Infinity, minDashPx: Infinity, cardPx: Infinity, where: null, dashWhere: null };
 			strokes.set(ctx2d.canvas, s);
 		}
-		if (px < s.minPx) {
-			s.minPx = px;
-			const stack = (new Error().stack || '').split('\n').slice(3, 5).map((l) => l.replace(/^.*\/src\//, 'src/').replace(/\)$/, '').trim());
-			s.where = stack.join(' < ');
+		if (px < s.minPx || (v && px < s.cardPx)) {
+			const raw = (new Error().stack || '').split('\n').slice(3, 5);
+			const stack = raw.map((l) => l.replace(/^.*\/src\//, 'src/').replace(/\)$/, '').trim());
+			// Route V (UI-163): the light card's frame, 0.1 degree by decision,
+			// carries no state and no reading, so UI-80's 0.15 does not apply;
+			// it is listed apart (cardBorders), not taken as the canvas' minimum.
+			if (v && /\b(drawCard|cardBehind)\b/.test(raw.join(' '))) {
+				if (px < s.cardPx) s.cardPx = px;
+			} else if (px < s.minPx) {
+				s.minPx = px;
+				s.where = stack.join(' < ');
+			}
 		}
 		for (const d of dash) {
 			if (d * scale < s.minDashPx) {
@@ -269,11 +288,27 @@ export function startAuditRun(globals, frameHooks) {
 		scene.traverse((o) => {
 			if (!o.isMesh || !isEffectivelyVisible(o)) return;
 			if (player && isUnder(o, player)) return;
+			// The ray's own cursor dot sits ON the plate it points at (route V
+			// QA 2026-12-09: "covered by Pointer_Cursor_1" in a calm state).
+			if (/^Pointer_/.test(o.name)) return;
 			const m = o.material;
 			if (m && (m.visible === false || (m.transparent && m.opacity === 0))) return;
 			list.push(o);
 		});
 		return list;
+	}
+	/** UI-161 V-CB: the plate's yaws of BODY_UI.bar (+-0.3 degree of drawing tolerance). */
+	function inBarBand(r, id) {
+		const spec = BODY_UI.bar.targets.find((x) => x.id === id);
+		if (!spec) return false;
+		const tol = 0.3;
+		const half = BODY_UI.bar.heightDeg / 2;
+		return (
+			r.yaw[0] >= spec.yaw[0] - tol &&
+			r.yaw[1] <= spec.yaw[1] + tol &&
+			r.elev[0] >= BODY_UI.bar.elev - half - tol &&
+			r.elev[1] <= BODY_UI.bar.elev + half + tol
+		);
 	}
 	function checkControlsOnPage(ctx) {
 		controls.pages++;
@@ -284,8 +319,11 @@ export function startAuditRun(globals, frameHooks) {
 			const t = ts[i];
 			if (!t) continue;
 			const r = angularRect(t.mesh, t.rect);
-			if (!rectInZone(r, ZONES.C) && controls.outOfZone.length < LIST_MAX)
-				controls.outOfZone.push({ step: ctx.step, target: BAR_IDS[i], yaw: r.yaw.map(r1), elev: r.elev.map(r1) });
+			// Route V (UI-161, band V-CB): the split bar's own yaws per plate,
+			// elevation -23.5..-19.5, on the whole route (UI_Far keeps the angles).
+			const inZone = v ? inBarBand(r, BAR_IDS[i]) : rectInZone(r, ZONES.C);
+			if (!inZone && controls.outOfZone.length < LIST_MAX)
+				controls.outOfZone.push({ step: ctx.step, target: BAR_IDS[i], yaw: r.yaw.map(r1), elev: r.elev.map(r1), zone: v ? 'V-CB' : 'C' });
 			t.mesh.localToWorld(centre.set(t.rect.x, t.rect.y, 0));
 			const origins = [
 				['camera', camera.getWorldPosition(new THREE.Vector3())],
@@ -334,11 +372,22 @@ export function startAuditRun(globals, frameHooks) {
 		if (st.drawing !== want && mon.mismatch.length < LIST_MAX) mon.mismatch.push({ frame, step: ctx.step, mode: s.mode, drawing: st.drawing, monitorLive: s.monitorLive });
 		if (s.calm && s.monitorLive && mon.liveInCalm.length < LIST_MAX) mon.liveInCalm.push({ frame, step: ctx.step, mode: s.mode });
 		monitor.group.updateWorldMatrix(true, false);
-		if (!monMatrix) monMatrix = monitor.group.matrixWorld.clone();
-		else if (!monMatrix.equals(monitor.group.matrixWorld)) {
+		// Route V (UI-168): `UI_Far` changes its scale about E in the swap
+		// frames into and out of L4 (u02-far-scale checks that and the
+		// angles); the monitor itself must stay still INSIDE the layer.
+		const mw = monitorMatrix();
+		if (!monMatrix) monMatrix = mw.clone();
+		else if (!monMatrix.equals(mw)) {
 			if (mon.moved.length < LIST_MAX) mon.moved.push({ frame, step: ctx.step });
-			monMatrix.copy(monitor.group.matrixWorld);
+			monMatrix.copy(mw);
 		}
+	}
+	function monitorMatrix() {
+		const far = v ? stage.uiRoot : null;
+		// Its local matrix inside the layer (exact; a product with the
+		// layer's inverse would differ in the last bits after a rescale).
+		if (far && far.name === 'UI_Far' && monitor.group.parent === far) return monitor.group.matrix;
+		return monitor.group.matrixWorld;
 	}
 	function monitorIsTarget() {
 		return interactions.targets.some((t) => t.mesh && isUnder(t.mesh, monitor.group));
@@ -381,6 +430,8 @@ export function startAuditRun(globals, frameHooks) {
 	const pv = lesson.preview || null;
 	// Update 01 (`preview=1&u01=1`): the model room's assertions (src/dev/audit-u01.js).
 	const u01 = lesson.u01room ? startAuditU01(globals, { stage, engine }) : null;
+	// Update 02 (`preview=1&u02=1`, route V): the body layout and the far UI layer.
+	const u02w = v ? createU02Watch() : null;
 	const pstrip = { samples: { 2: 0, 3: 0, 4: 0, 5: 0 }, mismatch: [], timeMismatch: [], visibleInS5: [], notVisible: [], keys: {}, skipped: {}, calls: 0 };
 	let pstripPending = null;
 	function previewCellsVisible() {
@@ -544,7 +595,19 @@ export function startAuditRun(globals, frameHooks) {
 	function handles() {
 		const list = Object.entries(stage.handles).map(([k, h]) => [k, h]);
 		list.push(['calm', stage.calmPanel], ['menu', stage.menuPanel], ['strip', stage.strip]);
-		return list;
+		if (!v) return list;
+		// Route V: the side card stands for every reading kind (stage.handles
+		// getters); listed once, under the kind it shows now. The standard
+		// strip is listed too while the side strip is in use (and vice versa).
+		const out = [];
+		const seen = new Set();
+		for (const [k, h] of list) {
+			if (!h || seen.has(h)) continue;
+			seen.add(h);
+			out.push([h === stage.sideCard && stage.shown ? stage.shown.kind : k, h]);
+		}
+		for (const h of [mainStrip, stage.sideStrip]) if (h && !seen.has(h)) out.push(['strip', h]);
+		return out;
 	}
 	function partsProblems(kind, c) {
 		const p = [];
@@ -592,12 +655,21 @@ export function startAuditRun(globals, frameHooks) {
 		for (const [kind, h] of handles()) {
 			if (!h.mesh.visible) continue;
 			const rep = h.report();
-			if (lastDraws.get(kind) === rep.draws) continue;
-			lastDraws.set(kind, rep.draws);
-			fits.redraws++;
-			for (const f of rep.fit || []) {
-				fits.lines++;
-				if (!f.fits && fits.over.length < 40) fits.over.push({ step: ctx.step, panel: kind, id: f.id, text: f.text, mm: f.mm, limitMm: f.limitMm });
+			// Keyed by handle: on route V one kind is drawn by the side card
+			// or by its standard panel, depending on the level.
+			if (lastDraws.get(h) === rep.draws) continue;
+			lastDraws.set(h, rep.draws);
+			// Route V's side card and side strip break SCRIPT lines at spaces
+			// (UI-160): their fit is rows and height, checked by u02-text-fits.
+			const side = isSideHandle(h);
+			if (side) {
+				if (u02w) u02w.sideRedraw(ctx, kind, h, rep);
+			} else {
+				fits.redraws++;
+				for (const f of rep.fit || []) {
+					fits.lines++;
+					if (!f.fits && fits.over.length < 40) fits.over.push({ step: ctx.step, panel: kind, id: f.id, text: f.text, mm: f.mm, limitMm: f.limitMm });
+				}
 			}
 			if (shown && shown.kind === kind && ctx.mode === 'running') {
 				for (const msg of partsProblems(kind, shown.content)) if (fits.parts.length < 40) fits.parts.push({ step: ctx.step, panel: kind, problem: msg });
@@ -607,8 +679,10 @@ export function startAuditRun(globals, frameHooks) {
 					const want = id && META[id] ? META[id].btn || 'none' : null;
 					const have = c.mark || 'none';
 					if (want !== null && want !== have && fits.marks.length < 40) fits.marks.push({ step: ctx.step, row: id, script: want, built: have });
+					// The 8-degree button budget is the standard caption's (C.2a);
+					// the side card has its own button rules (UI-160).
 					const p = h.panel;
-					for (const b of p.buttons || []) {
+					for (const b of side ? [] : p.buttons || []) {
 						const deg = b.w / p.degPx(1);
 						if (deg > 8.05 && fits.wideButtons.length < 40) fits.wideButtons.push({ step: ctx.step, row: id, button: b.id, deg: r1(deg) });
 					}
@@ -618,7 +692,7 @@ export function startAuditRun(globals, frameHooks) {
 	}
 	/** Rows the run seldom shows: hints, wrong-answer lines, the armed skip. */
 	function staticCaptionLines() {
-		const cap = stage.handles.caption.panel;
+		const cap = (stage.sideCard && mainCaption === stage.sideCard ? stage.handles.caption : mainCaption).panel;
 		const body = cap.font('BODY');
 		const D = cap.degPx(1);
 		const full = cap.canvasW - 2 * D;
@@ -666,20 +740,22 @@ export function startAuditRun(globals, frameHooks) {
 		if (pv) samplePreview(ctx);
 		sampleTexts(ctx);
 		if (u01) u01.sample(ctx);
+		if (u02w) u02w.sample(ctx);
 		const shown = stage.shown;
 		// A new content object is a new view of the page (e.g. the S1-07
 		// hold shows the density caption without a new page).
 		if (shown && shown.content && !contentIds.has(shown.content)) contentIds.set(shown.content, ++contentSeq);
-		const key = `${ctx.step}|${cur ? cur.record.pages : 0}|${shown ? shown.kind : '-'}|${shown && shown.content ? contentIds.get(shown.content) : 0}|${s.mode}|${world1.shell && world1.shell.group.visible ? 'shell' : ''}`;
+		const key = `${ctx.step}|${cur ? cur.record.pages : 0}|${shown ? shown.kind : '-'}|${shown && shown.content ? contentIds.get(shown.content) : 0}|${s.mode}|${world1.shell && world1.shell.group.visible ? 'shell' : ''}${v ? `|${v.world.place}|${v.world.bodyShown ? 'body' : ''}` : ''}`;
 		if (key !== lastKey && !isWorldFadeRunning() && veilAmount() === 0) {
 			lastKey = key;
 			checkControlsOnPage(ctx);
+			if (u02w) u02w.page(ctx);
 		}
 	});
 
 	// ── at the end ──────────────────────────────────────────────────────
 	function lineWidths() {
-		const out = { canvases: 0, thin: [], dashes: [], geometry: [], notMeasured: [] };
+		const out = { canvases: 0, thin: [], dashes: [], geometry: [], notMeasured: [], cardBorders: [] };
 		const seen = new Set();
 		scene.traverse((o) => {
 			if (!o.isMesh) return;
@@ -708,6 +784,7 @@ export function startAuditRun(globals, frameHooks) {
 			const pxPerDeg = (canvas.width / widthM) * d * DEG;
 			const deg = s.minPx / pxPerDeg;
 			if (deg < LINE_MIN_DEG) out.thin.push({ mesh: o.name, deg: r3(deg), px: r1(s.minPx), where: s.where });
+			if (Number.isFinite(s.cardPx)) out.cardBorders.push({ mesh: o.name, deg: r3(s.cardPx / pxPerDeg) });
 			if (Number.isFinite(s.minDashPx)) {
 				const dd = s.minDashPx / pxPerDeg;
 				if (dd < DASH_MIN_DEG) out.dashes.push({ mesh: o.name, deg: r3(dd), where: s.dashWhere });
@@ -759,7 +836,10 @@ export function startAuditRun(globals, frameHooks) {
 	}
 
 	function stripFit() {
-		const st = stage.strip;
+		// The STANDARD strip (route V: the side strip has no row-1 layouts;
+		// it wraps its fields, checked by u02-text-fits).
+		const st = mainStrip;
+		if (!st || typeof st.measureRow1 !== 'function') return null;
 		// The scale value belongs to its magnification (strip-values.js); the
 		// strip rows of SCRIPT give every scale form, each measured with the
 		// widest magnification the build shows (the magnification field is
@@ -829,6 +909,20 @@ export function startAuditRun(globals, frameHooks) {
 				if (mm > preview.worst.mm) preview.worst = { values: v, mm, layout };
 			}
 		}
+		// Route V: every row-1 content the run showed (the L4 ride shows the
+		// standard strip; the side strip of L0-L3 wraps its fields instead).
+		const routeV = { combos: 0, worst: { mm: 0 }, fails: [], tight: [], tightest: [] };
+		if (u02w)
+			for (const r of u02w.stripContents()) {
+				routeV.combos++;
+				const mm = st.measureRow1(r.values);
+				const layout = layoutOf(mm);
+				const rec = { values: r.values, mm: r1(mm), level: r.level, step: r.step };
+				if (mm > tightestLimit) routeV.fails.push(rec);
+				else if (layout === 'tightest' && routeV.tightest.length < 6) routeV.tightest.push(rec);
+				else if (layout === 'tight' && routeV.tight.length < 6) routeV.tight.push(rec);
+				if (mm > routeV.worst.mm) routeV.worst = { ...rec, layout };
+			}
 		// The four-digit N and the age / replay forms of Scenes 2-3 are not in
 		// this slice; they are listed so the next scene adds them.
 		const notInSlice = pv ? [`magnification ${STRIP_MAG_VALUES.filter((m) => !MAG_MARKS.includes(m)).join(', ')}`] : ['STRIP.fld.time.4', 'STRIP.fld.time.5', 'STRIP.fld.time.9', `magnification ${STRIP_MAG_VALUES.filter((m) => !MAG_MARKS.includes(m)).join(', ')}`];
@@ -854,7 +948,7 @@ export function startAuditRun(globals, frameHooks) {
 			if (mm > noteWorst.mm) noteWorst = { row: k, mm, chars: v.length };
 			if (mm > ROW2_MM) noteFails.push({ row: k, mm });
 		}
-		return { combos, worst, fails, tight, tightest, limits: { normal: normalLimit, tight: tightLimit, tightest: tightestLimit }, notInSlice, noteWorst, noteFails, notes: notes.length, preview };
+		return { combos, worst, fails, tight, tightest, limits: { normal: normalLimit, tight: tightLimit, tightest: tightestLimit }, notInSlice, noteWorst, noteFails, notes: notes.length, preview, routeV };
 	}
 
 	function finish() {
@@ -904,7 +998,9 @@ export function startAuditRun(globals, frameHooks) {
 		const monitorNote = STRINGS['NOTE.note.25'];
 		const s101 = [...strip.notesS101];
 		const notesByStep = Object.fromEntries(Object.entries(strip.notes).map(([k, v]) => [k, [...v]]));
-		list.push({
+		// Route V never shows world1 (Scene 1's artery): u02-strip checks
+		// the strip there instead.
+		if (!v) list.push({
 			id: 'label-strip',
 			pass: strip.samples > 0 && !strip.notVisible.length && !strip.mismatch.length,
 			detail:
@@ -940,14 +1036,17 @@ export function startAuditRun(globals, frameHooks) {
 				(lw.thin.length ? `; strokes under ${LINE_MIN_DEG} degree: ${JSON.stringify(lw.thin.slice(0, 8))}` : '') +
 				(lw.dashes.length ? `; dashes under ${DASH_MIN_DEG} degree: ${JSON.stringify(lw.dashes.slice(0, 4))}` : '') +
 				(geoFails.length ? `; geometry under ${LINE_MIN_DEG} degree: ${JSON.stringify(geoFails.slice(0, 6))}` : '') +
-				(lw.notMeasured.length ? `; canvases drawn before the audit started (not measured): ${lw.notMeasured.join(', ')}` : ''),
+				(lw.notMeasured.length ? `; canvases drawn before the audit started (not measured): ${lw.notMeasured.join(', ')}` : '') +
+				(lw.cardBorders.length ? `; route V card frames (UI-163 0.1 degree; no state or reading, so not a UI-80 line; reported): ${lw.cardBorders.map((b) => `${b.mesh} ${b.deg}`).join(', ')}` : ''),
 			data: lw,
 		});
 		// strip fit
 		const sf = stripFit();
-		list.push({
+		if (!sf)
+			list.push({ id: 'strip-fit', pass: false, detail: 'the standard label strip was not found (stage.strip had no measureRow1 when the run started)' });
+		else list.push({
 			id: 'strip-fit',
-			pass: !sf.fails.length && !sf.noteFails.length && !sf.preview.fails.length,
+			pass: !sf.fails.length && !sf.noteFails.length && !sf.preview.fails.length && !sf.routeV.fails.length,
 			detail:
 				`${sf.combos} row-1 combinations (each magnification with its own scale value; every declared time factor and N): widest ${r1(sf.worst.mm)} mm (${sf.worst.layout}; ${JSON.stringify(sf.worst.values)}); limits ${sf.limits.normal} / ${sf.limits.tight} / ${sf.limits.tightest} mm (normal / tight / tightest, the strip's own row1Limits, D-015)` +
 				(sf.tight.length ? `; ${sf.tight.length} need the tight layout, e.g. ${JSON.stringify(sf.tight[0])}` : '') +
@@ -956,7 +1055,8 @@ export function startAuditRun(globals, frameHooks) {
 				`; widest of ${sf.notes} notes ${sf.noteWorst.mm} mm (${sf.noteWorst.row}), limit ${ROW2_MM}` +
 				(sf.fails.length ? `; OVER: ${JSON.stringify(sf.fails.slice(0, 4))}` : '') +
 				(sf.noteFails.length ? `; notes over: ${JSON.stringify(sf.noteFails)}` : '') +
-				(sf.preview.combos ? `; Scenes 2-4: ${sf.preview.combos} combinations, widest ${r1(sf.preview.worst.mm)} mm (${JSON.stringify(sf.preview.worst.values)})` + (sf.preview.tight.length ? `, ${sf.preview.tight.length} need the tight layout (e.g. ${JSON.stringify(sf.preview.tight[0])})` : '') + (sf.preview.tightest.length ? `, ${sf.preview.tightest.length} need the tightest layout (${JSON.stringify(sf.preview.tightest)})` : '') + (sf.preview.fails.length ? `, OVER: ${JSON.stringify(sf.preview.fails.slice(0, 4))}` : '') : ''),
+				(sf.preview.combos ? `; Scenes 2-4: ${sf.preview.combos} combinations, widest ${r1(sf.preview.worst.mm)} mm (${JSON.stringify(sf.preview.worst.values)})` + (sf.preview.tight.length ? `, ${sf.preview.tight.length} need the tight layout (e.g. ${JSON.stringify(sf.preview.tight[0])})` : '') + (sf.preview.tightest.length ? `, ${sf.preview.tightest.length} need the tightest layout (${JSON.stringify(sf.preview.tightest)})` : '') + (sf.preview.fails.length ? `, OVER: ${JSON.stringify(sf.preview.fails.slice(0, 4))}` : '') : '') +
+				(u02w ? `; route V: ${sf.routeV.combos} row-1 contents shown in the run, widest ${sf.routeV.worst.mm} mm (${sf.routeV.worst.layout || '-'}; ${JSON.stringify(sf.routeV.worst.values || null)})` + (sf.routeV.tight.length ? `, ${sf.routeV.tight.length} need the tight layout` : '') + (sf.routeV.tightest.length ? `, ${sf.routeV.tightest.length} need the tightest layout` : '') + (sf.routeV.fails.length ? `, OVER: ${JSON.stringify(sf.routeV.fails.slice(0, 4))}` : '') : ''),
 			data: sf,
 		});
 		// rest frame: ART_BIBLE B.2 "Cockpit and UI materials are not fogged
@@ -970,7 +1070,8 @@ export function startAuditRun(globals, frameHooks) {
 		// world fade and the calm glass with the room. Anything under the room
 		// root is classified as world, and its UI_* meshes are asserted the
 		// other way round (fogged, never fog-off).
-		const roomRoot = lesson.u01room ? lesson.u01room.root : null;
+		// Route V: the supply legend (V-LG) is the same room text, under U02_World.
+		const roomRoot = lesson.u01room ? lesson.u01room.root : v ? v.world.root : null;
 		const roomUi = { n: 0, unfogged: [] };
 		scene.traverse((o) => {
 			if (!o.isMesh) return;
@@ -1024,6 +1125,7 @@ export function startAuditRun(globals, frameHooks) {
 		}
 		if (pv) previewAssertions(list);
 		if (u01) u01.finish(list);
+		if (u02w) u02w.finish(list);
 		return list;
 	}
 
@@ -1095,6 +1197,362 @@ export function startAuditRun(globals, frameHooks) {
 				list.push({ id: `lesion-S${sceneNo}`, pass: false, detail: `did not run: ${err.message}` });
 			}
 		}
+	}
+
+	/**
+	 * Route V (`preview=1&u02=1`; T-008 step 6, D-043, D-045). Watches the
+	 * run and adds five assertions:
+	 *   u02-text-fits  every redraw of the side card and the side strip
+	 *       (UI-160, V-RC, V-RS): no `overflow` (a page or a button that does
+	 *       not fit even at the compact size), the card inside V-RC (top <=
+	 *       +12, bottom >= -18.25), the strip's note <= 3 rows and its bottom
+	 *       >= -16.5; lines of 3 rows or more and compact pages are LISTED
+	 *       for bio / lesson (UI-160), not failed
+	 *   u02-body-clear  at every page / level of L0-L3 with the body shown,
+	 *       not in a fade, running (UI-159, UI-168): 25 sight lines per
+	 *       visible mesh of `UI_Far` (the drawn part only: a line that does
+	 *       not hit the mesh itself is not counted), from E and E - 0.10;
+	 *       (a) none of them meets, BEHIND the UI, the body (L0: every mesh
+	 *       under Body_Root), the in-body heart `Body_Heart` and every offered
+	 *       level target (L1, L2), the cutaway world (L3); (b) no world mesh
+	 *       lies IN FRONT of a UI mesh (the UI never stands behind or inside
+	 *       the body or the cutaway). The calm panel and the menu are left
+	 *       out (UI-159 keeps them at the full-panel place, view paused).
+	 *       Blind spots: InstancedMesh (cells, streaks) is not ray-tested;
+	 *       the 5 x 5 grid is coarse on the big side card (about 5 degrees
+	 *       apart), so an overlap between two grid lines can be missed
+	 *   u02-far-scale  sampled every 15 frames outside fades (UI-168, J.19):
+	 *       `UI_Far` scale 1.36 (FAR_UI) at L0-L3, 1 at L4; scaled about E
+	 *       (E maps to itself); at every page each visible UI mesh's angular
+	 *       rectangle from E equals the one it has at scale 1 (within 0.02
+	 *       degree: text sizes, bands and plates keep their degrees); no
+	 *       visible UI_* mesh outside the layer at L0-L3 (the supply legend
+	 *       UI_RoomLegend* is placed at D 1.70 itself, V-LG); distances reported
+	 *   u02-strip      every 20 frames, running, no fade: the strip in use is
+	 *       visible whenever the lesson has strip content, and its row 1 is
+	 *       the content's four values (two samples in a row must differ);
+	 *       every row-1 content seen is also measured on the standard strip
+	 *       (strip-fit route V rows: the L4 ride shows the standard strip)
+	 *   u02-zoom-anchor  every level change of the run (src/core/levels.js
+	 *       log): the direction of the zoomed object kept within its limit
+	 *       (UI-153: 4 degrees, 10 for L2 <-> L3), as levels.js judges it
+	 */
+	function createU02Watch() {
+		const w = v.world;
+		const far = stage.uiRoot && stage.uiRoot.name === 'UI_Far' ? stage.uiRoot : scene.getObjectByName('UI_Far');
+		const ROOM_LEVELS = ['L0', 'L1', 'L2', 'L3'];
+		const EYES = [
+			['E', new THREE.Vector3(0, E.y, 0)],
+			['E-0.10', new THREE.Vector3(0, E.y - 0.1, 0)],
+		];
+		const text = { redraws: { card: 0, strip: 0 }, lines: 0, overflow: [], cardOut: [], stripOver: [], stripLow: [], long: new Map(), compact: new Set() };
+		const clear = { checks: { L0: 0, L1: 0, L2: 0, L3: 0 }, ms: 0, maxMs: 0, rays: 0, summary: {}, uiMeshes: new Set(), targets: {}, covers: [], behind: [], skipped: {} };
+		const fs = { samples: 0, byPlace: {}, wrongScale: [], pivot: [], angle: [], angleChecks: 0, outside: [], dist: {} };
+		const strp = { samples: 0, notVisible: [], mismatch: [], contents: new Map(), skipped: {} };
+		// UI-153 zoom anchor: every level change the run made (levels.js log,
+		// read at each new place and at the end; keyed by its time).
+		const zoom = new Map();
+		let zoomPlace = null;
+		function readZoom() {
+			const st = w.levels && w.levels.status ? w.levels.status() : null;
+			for (const e of (st && st.log) || []) if (!zoom.has(e.t)) zoom.set(e.t, e);
+		}
+		let stripPending = null;
+		const rc = new THREE.Raycaster();
+		const p = new THREE.Vector3();
+		const q = new THREE.Vector3();
+		const d = new THREE.Vector3();
+		const m4 = new THREE.Matrix4();
+		const inv = new THREE.Matrix4();
+		const shownNow = (o) => isEffectivelyVisible(o);
+		const note = (map, k) => (map[k] = (map[k] || 0) + 1);
+		const quiet = (ctx) => ctx.mode === 'running' && !isWorldFadeRunning() && veilAmount() === 0;
+		function excluded(o) {
+			return (stage.calmPanel && isUnder(o, stage.calmPanel.mesh)) || (stage.menuPanel && isUnder(o, stage.menuPanel.mesh)) || /^(Pointer_|Veil_)/.test(o.name);
+		}
+		function uiMeshes() {
+			const out = [];
+			if (!far) return out;
+			far.traverse((o) => {
+				if (o.isMesh && o.geometry && o.geometry.attributes.position && shownNow(o) && !excluded(o)) out.push(o);
+			});
+			return out;
+		}
+		function meshesUnder(root, into) {
+			if (!root || !shownNow(root)) return into;
+			root.traverse((o) => {
+				if (o.isMesh && !o.isInstancedMesh && o.geometry && shownNow(o)) into.push(o);
+			});
+			return into;
+		}
+		/** What UI-159 keeps clear at this level. */
+		function clearTargets(place) {
+			const list = [];
+			if (place === 'L0') meshesUnder(w.room.bodyRoot, list);
+			else if (place === 'L1' || place === 'L2') meshesUnder(w.body.heart && w.body.heart.group, list);
+			else if (place === 'L3') meshesUnder(scene.getObjectByName('U02_CutawayWorld'), list);
+			if (place !== 'L3')
+				for (const t of interactions.targets) {
+					const m = t.mesh;
+					if (!m || !m.isMesh || !shownNow(m) || (far && isUnder(m, far)) || (player && isUnder(m, player))) continue;
+					if (!list.includes(m)) list.push(m);
+				}
+			return list;
+		}
+		/** Every visible world mesh (not the UI layer, the cockpit or the rig). */
+		function worldMeshes() {
+			const cockpitRoot = scene.getObjectByName('Cockpit_Root');
+			const out = [];
+			scene.traverse((o) => {
+				if (!o.isMesh || o.isInstancedMesh || !o.geometry || !shownNow(o)) return;
+				if ((cockpitRoot && isUnder(o, cockpitRoot)) || (player && isUnder(o, player)) || /^(Pointer_|Veil_)/.test(o.name)) return;
+				const m = o.material;
+				if (m && !Array.isArray(m) && (m.visible === false || (m.transparent && m.opacity === 0))) return;
+				out.push(o);
+			});
+			return out;
+		}
+		function bodyClear(ctx) {
+			const place = w.place;
+			if (!ROOM_LEVELS.includes(place)) return;
+			if (!w.bodyShown) return note(clear.skipped, `${place} body not shown`);
+			clear.checks[place]++;
+			const t0 = performance.now();
+			bodyClearRays(ctx, place);
+			const ms = performance.now() - t0;
+			clear.ms += ms;
+			clear.maxMs = Math.max(clear.maxMs, ms);
+		}
+		function bodyClearRays(ctx, place) {
+			const ui = uiMeshes();
+			const targets = clearTargets(place);
+			const world = worldMeshes();
+			clear.targets[place] = Math.max(clear.targets[place] || 0, targets.length);
+			for (const m of ui) {
+				clear.uiMeshes.add(m.name || m.type);
+				const g = m.geometry;
+				if (!g.boundingBox) g.computeBoundingBox();
+				const b = g.boundingBox;
+				for (let i = 0; i < 5; i++)
+					for (let j = 0; j < 5; j++) {
+						q.set(b.min.x + (b.max.x - b.min.x) * (0.02 + 0.24 * i), b.min.y + (b.max.y - b.min.y) * (0.02 + 0.24 * j), (b.min.z + b.max.z) / 2);
+						m.localToWorld(q);
+						for (const [who, eye] of EYES) {
+							d.copy(q).sub(eye);
+							const dUi = d.length();
+							rc.set(eye, d.normalize());
+							rc.far = dUi + 0.05;
+							if (!rc.intersectObject(m, false).length) continue; // a transparent part
+							clear.rays++;
+							rc.far = 60;
+							const hit = rc.intersectObjects(targets, false)[0];
+							if (hit && hit.distance > dUi) {
+								const k = `${place} ${m.name} over ${hit.object.name || hit.object.type}`;
+								const yaw = Math.atan2(rc.ray.direction.x, -rc.ray.direction.z) / DEG;
+								const el = Math.asin(rc.ray.direction.y) / DEG;
+								const sm = (clear.summary[k] = clear.summary[k] || { lines: 0, yaw: [Infinity, -Infinity], elev: [Infinity, -Infinity], steps: [] });
+								sm.lines++;
+								sm.yaw = [r1(Math.min(sm.yaw[0], yaw)), r1(Math.max(sm.yaw[1], yaw))];
+								sm.elev = [r1(Math.min(sm.elev[0], el)), r1(Math.max(sm.elev[1], el))];
+								if (!sm.steps.includes(ctx.step)) sm.steps.push(ctx.step);
+							}
+							if (hit && hit.distance > dUi && clear.covers.length < 40) clear.covers.push({ step: ctx.step, level: place, ui: m.name, target: hit.object.name || hit.object.type, from: who, yaw: r1(Math.atan2(rc.ray.direction.x, -rc.ray.direction.z) / DEG), elev: r1(Math.asin(rc.ray.direction.y) / DEG), uiM: r3(dUi), targetM: r3(hit.distance) });
+							rc.far = dUi - 0.005;
+							const front = rc.intersectObjects(world, false)[0];
+							if (front && clear.behind.length < 40) clear.behind.push({ step: ctx.step, level: place, ui: m.name, by: front.object.name || front.object.type, from: who, yaw: r1(Math.atan2(rc.ray.direction.x, -rc.ray.direction.z) / DEG), elev: r1(Math.asin(rc.ray.direction.y) / DEG), uiM: r3(dUi), atM: r3(front.distance) });
+						}
+					}
+			}
+		}
+		/** Yaw / elevation rectangle of a mesh's box through matrix `mw`, from E. */
+		function rectThrough(mesh, mw) {
+			const g = mesh.geometry;
+			if (!g.boundingBox) g.computeBoundingBox();
+			const b = g.boundingBox;
+			const r = [Infinity, -Infinity, Infinity, -Infinity];
+			for (const fx of [0, 1])
+				for (const fy of [0, 1]) {
+					p.set(fx ? b.max.x : b.min.x, fy ? b.max.y : b.min.y, (b.min.z + b.max.z) / 2).applyMatrix4(mw);
+					const yaw = Math.atan2(p.x, -p.z) / DEG;
+					const el = Math.atan2(p.y - E.y, Math.hypot(p.x, p.z)) / DEG;
+					r[0] = Math.min(r[0], yaw);
+					r[1] = Math.max(r[1], yaw);
+					r[2] = Math.min(r[2], el);
+					r[3] = Math.max(r[3], el);
+				}
+			return r;
+		}
+		function farAngles(ctx) {
+			if (!far) return;
+			far.updateWorldMatrix(true, true);
+			inv.copy(far.matrixWorld).invert();
+			const place = w.place;
+			for (const m of uiMeshes()) {
+				fs.angleChecks++;
+				const now = rectThrough(m, m.matrixWorld);
+				// The same mesh with UI_Far at scale 1: parent frame x (far's
+				// inverse x the mesh's world matrix).
+				m4.multiplyMatrices(far.parent.matrixWorld, inv).multiply(m.matrixWorld);
+				const one = rectThrough(m, m4);
+				const diff = Math.max(...now.map((x, k) => Math.abs(x - one[k])));
+				if (diff > 0.02 && fs.angle.length < 20) fs.angle.push({ step: ctx.step, level: place, mesh: m.name, diffDeg: r3(diff) });
+				m.getWorldPosition(p);
+				const dist = p.distanceTo(E);
+				const key = `${place === 'L4' ? 'L4' : 'L0-L3'} ${m.name || m.type}`;
+				const rec = (fs.dist[key] = fs.dist[key] || [Infinity, 0]);
+				rec[0] = Math.min(rec[0], r3(dist));
+				rec[1] = Math.max(rec[1], r3(dist));
+			}
+			if (ROOM_LEVELS.includes(place))
+				scene.traverse((o) => {
+					if (!o.isMesh || !/^UI_/.test(o.name) || !shownNow(o) || isUnder(o, far) || (player && isUnder(o, player)) || /^UI_RoomLegend/.test(o.name)) return;
+					let legend = false;
+					for (let x = o; x; x = x.parent) if (/^UI_RoomLegend/.test(x.name)) legend = true;
+					if (!legend && fs.outside.length < 20 && !fs.outside.some((r) => r.mesh === o.name)) fs.outside.push({ step: ctx.step, level: place, mesh: o.name });
+				});
+		}
+		function sampleFar(ctx) {
+			if (!far || frame % 15 || isWorldFadeRunning() || veilAmount() > 0) return;
+			fs.samples++;
+			const place = w.place;
+			note(fs.byPlace, place);
+			const want = place === 'L4' ? 1 : FAR_UI.scale;
+			const s = far.scale;
+			if ((Math.abs(s.x - want) > 1e-6 || Math.abs(s.y - want) > 1e-6 || Math.abs(s.z - want) > 1e-6) && fs.wrongScale.length < 20) fs.wrongScale.push({ step: ctx.step, level: place, scale: r3(s.x), want: r3(want) });
+			far.updateWorldMatrix(true, false);
+			const a = far.worldToLocal(p.copy(E));
+			const b = far.parent.worldToLocal(q.copy(E));
+			if (a.distanceTo(b) > 1e-4 && fs.pivot.length < 20) fs.pivot.push({ step: ctx.step, level: place, offM: r3(a.distanceTo(b)) });
+		}
+		function sampleStrip(ctx) {
+			if (frame % STRIP_EVERY) return;
+			if (!quiet(ctx)) {
+				stripPending = null;
+				return note(strp.skipped, ctx.mode !== 'running' ? `mode ${ctx.mode}` : 'fade');
+			}
+			const c = stage.stripContent;
+			if (!c || !c.values) return note(strp.skipped, 'no content');
+			strp.samples++;
+			const key = c.values.join(' | ');
+			if (!strp.contents.has(key)) strp.contents.set(key, { values: c.values.slice(), level: w.place, step: ctx.step });
+			const st = stage.strip;
+			if (!shownNow(st.mesh)) {
+				if (strp.notVisible.length < LIST_MAX) strp.notVisible.push({ frame, step: ctx.step, level: w.place });
+				return;
+			}
+			const row1 = (st.report().fit || []).find((f) => f.id === 'row1');
+			const shownText = row1 ? row1.text : '';
+			if (shownText !== key) {
+				const rec = { frame, step: ctx.step, level: w.place, strip: st === stage.sideStrip ? 'side' : 'standard', shown: shownText, want: key };
+				if (stripPending && strp.mismatch.length < LIST_MAX) strp.mismatch.push(rec);
+				stripPending = rec;
+			} else stripPending = null;
+		}
+		return {
+			sample(ctx) {
+				sampleFar(ctx);
+				sampleStrip(ctx);
+				if (w.place !== zoomPlace) {
+					zoomPlace = w.place;
+					readZoom();
+				}
+			},
+			page(ctx) {
+				if (!quiet(ctx)) return;
+				bodyClear(ctx);
+				farAngles(ctx);
+			},
+			sideRedraw(ctx, kind, h, rep) {
+				if (h === stage.sideStrip) {
+					text.redraws.strip++;
+					for (const f of rep.fit || []) {
+						text.lines++;
+						if (f.id === 'note' && !f.fits && text.stripOver.length < 20) text.stripOver.push({ step: ctx.step, rows: f.rows, text: f.text });
+					}
+					const bottom = rep.stripDeg ? rep.stripDeg.bottom : null;
+					if (bottom !== null && bottom < BODY_UI.strip.bottom - 0.05 && text.stripLow.length < 20) text.stripLow.push({ step: ctx.step, bottom });
+					return;
+				}
+				text.redraws.card++;
+				text.lines += (rep.fit || []).length;
+				for (const id of rep.overflow || []) if (text.overflow.length < 20) text.overflow.push({ step: ctx.step, page: kind, id, fit: (rep.fit || []).filter((f) => f.id === id) });
+				for (const l of rep.long || []) text.long.set(`${l.id} ${l.text}`, { step: ctx.step, rows: l.rows });
+				if (rep.compact) text.compact.add(`${ctx.step} ${kind}`);
+				const cd = rep.cardDeg;
+				if (cd && (cd.top > BODY_UI.card.topMax + 0.05 || cd.bottom < BODY_UI.card.bottom - 0.05) && text.cardOut.length < 20) text.cardOut.push({ step: ctx.step, page: kind, top: cd.top, bottom: cd.bottom });
+			},
+			stripContents() {
+				return [...strp.contents.values()];
+			},
+			finish(list) {
+				readZoom();
+				const changes = [...zoom.values()].sort((a, b) => a.t - b.t);
+				const checkedDir = changes.filter((e) => e.dir);
+				const over = checkedDir.filter((e) => !e.dir.ok);
+				list.push({
+					id: 'u02-zoom-anchor',
+					pass: changes.length > 0 && !over.length,
+					detail:
+						`${changes.length} level changes (${changes.map((e) => `${e.from}>${e.to}`).join(' ')}), ${checkedDir.length} with a direction rule` +
+						(over.length ? `; direction OVER its limit (UI-153): ${over.map((e) => `${e.from}>${e.to} ${e.dir.kind} ${e.dir.deg}/${e.dir.limit} at ${e.t} s`).join(', ')}` : '; every direction within its limit') +
+						(checkedDir.length ? `; largest ${Math.max(...checkedDir.map((e) => e.dir.deg))} degrees` : ''),
+					data: changes,
+				});
+				const tf = text;
+				list.push({
+					id: 'u02-text-fits',
+					pass: tf.redraws.card > 0 && tf.redraws.strip > 0 && !tf.overflow.length && !tf.cardOut.length && !tf.stripOver.length && !tf.stripLow.length,
+					detail:
+						`side card ${tf.redraws.card} redraws, side strip ${tf.redraws.strip}, ${tf.lines} lines` +
+						(tf.overflow.length ? `; OVERFLOW (does not fit even compact): ${JSON.stringify(tf.overflow.slice(0, 6))}` : '; no overflow') +
+						(tf.cardOut.length ? `; card outside V-RC: ${JSON.stringify(tf.cardOut.slice(0, 4))}` : '') +
+						(tf.stripOver.length ? `; strip note over 3 rows: ${JSON.stringify(tf.stripOver.slice(0, 4))}` : '') +
+						(tf.stripLow.length ? `; strip below -16.5: ${JSON.stringify(tf.stripLow.slice(0, 4))}` : '') +
+						`; lines of 3+ rows (listed for bio / lesson, UI-160): ${tf.long.size}${tf.long.size ? ` ${JSON.stringify([...tf.long.entries()].slice(0, 12).map(([k, x]) => `${x.step} ${x.rows} rows: ${k}`))}` : ''}` +
+						`; compact pages: ${tf.compact.size ? [...tf.compact].join(', ') : 'none'}`,
+					data: { ...tf, long: [...tf.long.entries()], compact: [...tf.compact] },
+				});
+				const cc = clear.checks;
+				const checked = cc.L0 + cc.L1 + cc.L2 + cc.L3;
+				list.push({
+					id: 'u02-body-clear',
+					pass: cc.L0 > 0 && checked > 0 && clear.rays > 0 && !clear.covers.length && !clear.behind.length,
+					detail:
+						`page checks L0 ${cc.L0}, L1 ${cc.L1}, L2 ${cc.L2}, L3 ${cc.L3} (${Math.round(clear.ms)} ms in all, longest ${Math.round(clear.maxMs)} ms); ${clear.rays} sight lines through ${clear.uiMeshes.size} UI meshes from E and E - 0.10; most targets per level ${JSON.stringify(clear.targets)}` +
+						(clear.covers.length ? `; UI IN FRONT of the body / heart / target / cutaway (sight-line directions from E / E - 0.10, degrees): ${Object.entries(clear.summary).map(([k, x]) => `${k}: ${x.lines} lines, yaw ${x.yaw.join('..')}, elev ${x.elev.join('..')} (${x.steps.join(' ')})`).join('; ')}` : '; no UI in front of the body (L0), the heart or an offered target (L1-L2), the cutaway (L3)') +
+						(clear.behind.length ? `; a world mesh IN FRONT of the UI: ${JSON.stringify(clear.behind.slice(0, 8))}` : '; no world mesh in front of a UI mesh') +
+						(Object.keys(clear.skipped).length ? `; not checked: ${JSON.stringify(clear.skipped)}` : ''),
+					data: { ...clear, uiMeshes: [...clear.uiMeshes] },
+				});
+				list.push({
+					id: 'u02-far-scale',
+					pass: !!far && fs.samples > 0 && fs.angleChecks > 0 && !fs.wrongScale.length && !fs.pivot.length && !fs.angle.length && !fs.outside.length,
+					detail:
+						(far ? `UI_Far sampled ${fs.samples} times (${JSON.stringify(fs.byPlace)}), ${fs.angleChecks} mesh angle checks` : 'UI_Far NOT FOUND') +
+						(fs.wrongScale.length ? `; wrong scale (want ${r3(FAR_UI.scale)} at L0-L3, 1 at L4): ${JSON.stringify(fs.wrongScale.slice(0, 6))}` : `; scale ${r3(FAR_UI.scale)} at L0-L3, 1 at L4`) +
+						(fs.pivot.length ? `; NOT scaled about E: ${JSON.stringify(fs.pivot.slice(0, 4))}` : '; scaled about E') +
+						(fs.angle.length ? `; angles changed by the scale: ${JSON.stringify(fs.angle.slice(0, 6))}` : '; every UI mesh keeps its angular rectangle (<= 0.02 degree)') +
+						(fs.outside.length ? `; UI_* meshes outside the layer at L0-L3: ${JSON.stringify(fs.outside.slice(0, 8))}` : '') +
+						`; centre distances from E (m): ${Object.entries(fs.dist)
+							.filter(([k]) => /SideCard|LabelStrip|Bar|Monitor|Caption|Full|Question|Card/.test(k))
+							.map(([k, [a, b]]) => `${k} ${a === b ? a : `${a}-${b}`}`)
+							.slice(0, 16)
+							.join(', ')}`,
+					data: fs,
+				});
+				const rows = [...strp.contents.values()];
+				list.push({
+					id: 'u02-strip',
+					pass: strp.samples > 0 && !strp.notVisible.length && !strp.mismatch.length,
+					detail:
+						`${strp.samples} samples, ${rows.length} distinct row-1 contents (replaces label-strip: route V never shows Scene 1's artery)` +
+						(strp.notVisible.length ? `; strip not visible while it has content: ${JSON.stringify(strp.notVisible.slice(0, 4))}` : '') +
+						(strp.mismatch.length ? `; row 1 differs from the lesson's strip content: ${JSON.stringify(strp.mismatch.slice(0, 4))}` : '; row 1 = the lesson\'s content') +
+						`; not sampled: ${JSON.stringify(strp.skipped)}`,
+					data: { ...strp, contents: rows },
+				});
+			},
+		};
 	}
 
 	return { finish };
