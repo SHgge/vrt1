@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-09 16:59 +0800 | HEAD at update: e06a38a (+ this commit) | Branch: dev
+Updated: 2026-12-09 17:06 +0800 | HEAD at update: a3f66a5 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -8,14 +8,11 @@ T-006 released; waits on the owner's headset run (DC-033 stopwatch, DC-032 fps, 
 
 ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/tasks/T-008-update02-simpler-body-ride.md.
   12-15 min, transparent standing body with vessels + beating heart, safe red-cell ride, minimal bright room, logo.
-  Wave A DONE (main 12:16, short 9:36, demo 5:40; rides as fades until adult test DC-UI-30). Owner: Powder (D-038),
-  MakeHuman body (D-039/D-041, E-004 ca81826), heart IN the body (D-040, bio re-rule 5943d39).
-  WAVE B (T-008 step 5) DONE: render ea1d9bc, lesson 7ba8bd6, sim 244e65e (D-042), audio 1d83c32, SCRIPT 1957b97.
-  art 60fd1e0 (body, tree 22 k tris, pod, ride wall; looked at L0/L1: sparse, thorny twigs, angular tubes -> proposed
-  art polish pass), core 38a8c04 (levels, ride ctrl, ECG; RIDE_MOTION_APPROVED=false). WAVE B DONE.
-  Art polish DONE dca01cd (425 segments, smooth, tapered twigs, clearer veins, visible skin; still sparser than SciePro).
-  B2 wiring DONE eb74ad7: route V runs end to end on real objects (rides as fades). Nothing running.
+  Waves A, B, B2, art polish DONE (eb74ad7, dca01cd): route V runs end to end (rides as fades). Details: task file.
   D-043 layout DONE 6591ec1; glass x1.2 c14f21e (D-044). Owner 16:27: no capsule in the room, panels farther -> D-045.
+  D-046 (17:05) experience first / backdrop / WOW ride+sound -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
+  RUNNING T-009 wave 1: lesson (docs/lesson/EXPERIENCE-V3.md), art (src/bio, evidence T-009/backdrop, T-009/ride),
+  sound (src/audio, evidence T-009/sound). Re-launch any that is missing.
   RUNNING: xr-interaction-engineer on T-008 step 5c (D-045): pod only at L4, badge moved, route V panels ~1.6-1.8 m
   same angular size; evidence docs/research/evidence/T-008-nopod/. Re-launch if missing. Owner still to test ride=motion
   (DC-UI-30). Watch: student JS release ~1,599,811 of 1,600,000 (render, Wave C).
