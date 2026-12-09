@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-09 16:30 +0800 | HEAD at update: e568220 (+ this commit) | Branch: dev
+Updated: 2026-12-09 16:59 +0800 | HEAD at update: e568220 (+ this commit) | Branch: dev
 
 ## Now
 
@@ -38,7 +38,8 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 
 ## Uncommitted work expected
 
-- None of ours.
+- xr agent mid-edit for D-045 (src/core, src/scenes, src/dev, DEVICE_CHECKS): not committable until it reports;
+  snapshot refs/wip/20261209-165930. MASTER_PROMPT.md, st1.txt, st2.txt are not ours.
 
 ## Waiting on user
 
