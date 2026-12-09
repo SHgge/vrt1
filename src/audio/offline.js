@@ -9,8 +9,13 @@
  *     (the kernel of QA-SND-1; a scripted full playthrough comes later).
  */
 import { BODY_FLOW, REF_DBFS, RIDE_PLAN, gainToDb } from './mix.js';
+import { buildAudioStats } from './stats.js';
 import { buildGraph } from './graph.js';
 import { createAudioCore } from './core.js';
+import { setAudioStatsBuilder } from './engine.js';
+
+// T-009: the engine's dev read-out lives in stats.js (dev chunks only).
+setAudioStatsBuilder(buildAudioStats);
 
 const RATE = 48000;
 

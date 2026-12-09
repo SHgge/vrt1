@@ -26,7 +26,9 @@ import {
 	BED,
 	BODY_FLOW,
 	CAL,
+	CORO_FLOW,
 	DOCK,
+	DRIFT,
 	DUB_OFFSET,
 	DUCK,
 	EFFORT,
@@ -45,6 +47,7 @@ import {
 	MDL_PAD,
 	MODEL_FLOW,
 	PAD,
+	POD_STAGE,
 	REAL_FULL_SECONDS,
 	REF,
 	REPLAY,
@@ -58,6 +61,7 @@ import {
 	TICKERS,
 	TOOL,
 	VOLUME,
+	V_ROOM_LP,
 	bandPassRms,
 	dbToGain,
 	dubForRate,
@@ -96,6 +100,7 @@ const ROOM_RMS = lowPassRms(ROOM_LP) / dbToGain(CAL.roomDb);
 const SKIN_AMP =
 	((1 / SINE_PEAK_FOR_RMS) * dbToGain(BEAT_RECIPE.skinDb)) /
 	bandPassRms(240, BEAT_RECIPE.skinQ);
+const LUB_AMP = dbToGain(BEAT_RECIPE.lub.db);
 const DUB_AMP = dbToGain(BEAT_RECIPE.dub.db);
 /** Pad: two sines, each at half the level. */
 const PAD_AMP = REF * dbToGain(PAD.db) * SINE_PEAK_FOR_RMS * 0.5;
@@ -115,7 +120,7 @@ const AIR_RMS = bandPassRms(ROOM_U01.airHz, ROOM_U01.airQ) / dbToGain(CAL.airDb)
 const MDL_RMS = lowPassRms(MODEL_FLOW.lp) / dbToGain(CAL.modelFlowDb);
 const MDL_PAD_AMP = REF * dbToGain(MDL_PAD.db + CAL.mdlPadDb) * SINE_PEAK_FOR_RMS * 0.5;
 /** Update 02: the body's flow on the far chain (V.2). */
-const BODY_RMS = bandPassRms(BODY_FLOW.hz, BODY_FLOW.q) / dbToGain(CAL.bodyFlowDb);
+const BODY_RMS = lowPassRms(BODY_FLOW.hz) / dbToGain(CAL.bodyFlowDb);
 /** The ride's breakpoints: motion start, `segments` points of the ease-in,
  *  the start of the ease-out, `segments` points of it (V.3.2). */
 const RIDE_POINTS = 2 * (RIDE.segments + 1);
@@ -296,6 +301,10 @@ export function createAudioCore(graph) {
 		// How the last ride ended: 'none' | 'done' | 'cancelled' (calm,
 		// hide) | 'skipped' (stopRide) | 'left' (the level or scene changed).
 		rideEnd: 'none',
+		// T-009: next speed drift of the two noise players (DRIFT); when the
+		// far chain, quiet again, goes back to its band-pass.
+		driftAt: 0,
+		farTypeAt: Infinity,
 	};
 
 	// Beat ring for the monitor: clock time and index of each beat.
@@ -391,6 +400,7 @@ export function createAudioCore(graph) {
 			g.master.appVolume.gain,
 			g.master.trim.gain,
 			g.stage.gain.gain,
+			g.stage.lp.frequency,
 			g.buses.bed.gain,
 			g.buses.heart.gain,
 			g.buses.world.gain,
@@ -492,7 +502,7 @@ export function createAudioCore(graph) {
 		if (sessionMuted()) return ROOM_DB.calm;
 		if (s.timeMode === 'stopped') return ROOM_DB.timeStopped;
 		if (s.space === 'artery') return ROOM_DB.underBed;
-		if (s.space === 'room') return ROOM_DB.rooms;
+		if (s.space === 'room') return s.u2 ? ROOM_DB.bodyRoom : ROOM_DB.rooms;
 		if (s.flow > 0) return ROOM_DB.underBed;
 		return ROOM_DB.rooms;
 	}
@@ -501,12 +511,14 @@ export function createAudioCore(graph) {
 		if (s.density) return 200;
 		if (s.heartEff === 'LIFE') return (ROOM_LP * heartChest()) / 400;
 		// I.4: the model room's colour, a larger, airier room (420 Hz).
-		if (s.room) return ROOM_U01.lp;
+		if (s.room) return s.u2 ? V_ROOM_LP : ROOM_U01.lp;
 		return ROOM_LP;
 	}
 
 	// ── Writers of steady state ─────────────────────────────────
 	function writeRoom(dur) {
+		// T-009: inside the LAD (route V, L4) the stage is dark and liquid.
+		rampTo(g.stage.lp.frequency, s.u2 && s.level > 3 ? POD_STAGE.hz : POD_STAGE.open, dur);
 		if (!s.sessionStarted || s.finished) return;
 		rampTo(g.room.gain.gain, (REF * dbToGain(roomDb())) / ROOM_RMS, dur);
 		rampTo(g.room.lp.frequency, roomLp(), dur);
@@ -574,7 +586,7 @@ export function createAudioCore(graph) {
 		}
 		// Route V: the body's flow floor (its swells come with the beats).
 		if (bodyFlowOn()) {
-			rampTo(g.far.gain.gain, bodyLevel(BODY_FLOW.floorDb) * bodyFade(s.bodyK), dur);
+			rampTo(g.far.gain.gain, bodyLevel(pulseP().floorDb) * bodyFade(s.bodyK), dur);
 			return;
 		}
 		const [floor] = farLevels();
@@ -585,7 +597,13 @@ export function createAudioCore(graph) {
 	/** SND-BODY-FLOW sounds: the body (L0-L2) is in view and the heartbeat
 	 *  is not OFF (calm states, rests and a hidden session silence it). */
 	function bodyFlowOn() {
-		return !!g.far && s.u2 && s.room && s.level >= 0 && s.level <= 2 && !s.finished && s.heartEff !== 'OFF';
+		return !!g.far && s.u2 && s.level >= 0 && s.level <= 2 && !s.finished && s.heartEff !== 'OFF';
+	}
+	/** T-009: the pulse layer's recipe at this level: the body's arteries
+	 *  (systolic, L0-L1), the LAD on the heart (diastolic, L2). None in the
+	 *  pod (bio 2026-12-09, 2.5: no beat-synced surge in a slowed view). */
+	function pulseP() {
+		return s.level < 2 ? BODY_FLOW : CORO_FLOW;
 	}
 	function bodyLevel(db) {
 		return (REF * dbToGain(db)) / BODY_RMS;
@@ -599,7 +617,11 @@ export function createAudioCore(graph) {
 		if (!g.far || s.bodyFilter) return;
 		s.bodyFilter = true;
 		s.bodyK = 0;
-		rampTo(g.far.bp.frequency, BODY_FLOW.hz, 0.05);
+		// T-009: a low-pass while it carries the body (a band-pass's 6 dB
+		// skirts let a hiss through); set while the far chain is quiet.
+		s.farTypeAt = Infinity;
+		if (canWrite) g.far.bp.type = 'lowpass';
+		rampTo(g.far.bp.frequency, pulseP().hz, 0.05);
 		rampTo(g.far.bp.Q, BODY_FLOW.q, 0.05);
 	}
 	/** The body's flow out over `dur` s; the far chain's own filter after. */
@@ -610,6 +632,7 @@ export function createAudioCore(graph) {
 		rampTo(g.far.gain.gain, 0, dur);
 		rampTo(g.far.bp.frequency, FAR.hz, 0.05, now() + dur);
 		rampTo(g.far.bp.Q, FAR.q, 0.05, now() + dur);
+		s.farTypeAt = clock + dur;
 	}
 
 	// ── Update 02: the ride (SOUND_LIST V.3) ──
@@ -1450,7 +1473,7 @@ export function createAudioCore(graph) {
 		for (let i = 0; i < 2; i++) {
 			const p = parts[i];
 			const ts = i === 0 ? t : t + dub;
-			const amp = i === 0 ? 1 : DUB_AMP;
+			const amp = i === 0 ? LUB_AMP : DUB_AMP;
 			h.tone.frequency.setValueAtTime(p.f0, ts);
 			h.tone.frequency.exponentialRampToValueAtTime(p.f1, ts + p.glide);
 			h.octave.frequency.setValueAtTime(p.f0 * 2, ts);
@@ -1481,16 +1504,23 @@ export function createAudioCore(graph) {
 		// the floor the last one settled to, so the three-beat fade-in has
 		// no step.
 		if (bodyFlowOn()) {
-			const B = BODY_FLOW;
+			// T-009: a whoosh on the REAL-speed beat clock (the same beat as
+			// the heartbeat, never the ride's slowed time): gain and band
+			// rise together, then ebb; target ramps only, so each swell
+			// starts from wherever the last one had got to (no step).
+			const B = pulseP();
 			const fg = g.far.gain.gain;
-			const f0 = bodyLevel(B.floorDb) * bodyFade(s.bodyK);
+			const ff = g.far.bp.frequency;
 			const k1 = bodyFade(s.bodyK + 1);
-			const fs = t + B.start;
-			fg.setValueAtTime(f0, fs);
-			fg.linearRampToValueAtTime(bodyLevel(B.peakDb) * k1, fs + B.attack);
+			const fs = t + B.start + B.dub * dub;
+			const up = B.attack / 3;
+			fg.setTargetAtTime(bodyLevel(B.peakDb) * k1, fs, up);
 			fg.setTargetAtTime(bodyLevel(B.floorDb) * k1, fs + B.attack, B.tau);
+			ff.setTargetAtTime(B.hzPeak, fs, up);
+			ff.setTargetAtTime(B.hz, fs + B.attack, B.tau);
 			noteEnd(fg, Infinity, 0);
-			events += 3;
+			noteEnd(ff, Infinity, 0);
+			events += 4;
 			s.bodyK++;
 			stats.bodySwells++;
 		}
@@ -2282,6 +2312,18 @@ export function createAudioCore(graph) {
 			s.markId = null;
 			// A calm state entered during the fade: no arrival mark (I.8).
 			if (id && !sessionMuted()) trigger(id, 'mark', 0, 1, 1);
+		}
+		if (clock >= s.farTypeAt) {
+			s.farTypeAt = Infinity;
+			if (canWrite) g.far.bp.type = 'bandpass';
+		}
+		// T-009: the noise players' slow speed drift (no exact 4 s loop).
+		if (clock >= s.driftAt && canWrite) {
+			s.driftAt = clock + DRIFT.every;
+			for (let i = 0; i < 2; i++) {
+				g.players[i].playbackRate.setTargetAtTime(DRIFT.rates[i] * (1 + DRIFT.depth * RANDOM[rnd++ & 63]), now(), DRIFT.tau);
+				events++;
+			}
 		}
 		// Update 02 (V.3): the pod is at rest at the end of the ease-out.
 		if (clock >= s.rideStopAt) {
