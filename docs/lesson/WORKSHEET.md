@@ -12,6 +12,10 @@ Wave B) after the science review `docs/reviews/bio-2026-12-07-V02-round2.md` par
 accepted for the first blank), W-2 (A2 / B2 "the rarest" and A5 / B5 "why time matters" are no longer said in the short
 lesson; the class discussion teaches them, TEACHER_GUIDE 0.5; keys unchanged), W-3 (part 4 and the B4 г rule: no
 change). Items unchanged by D-040 (the heart stays in the body): no item names a separate large heart.
+Noted 2026-12-09 for V3.1 (D-047, `docs/lesson/EXPERIENCE-V3.md`): the headset asks no questions any more; every item it
+dropped is already on this sheet (PV2 -> A1 б / B1 б; neighbours -> A2 / B2; PV4 "on the wall or in it" -> Part 1 box 2
+and A3 а / B3 а; P3 -> A4 б / B4 б; the call -> A5 / B5; rules -> Part 2 в), so no student item changes. B4 г: V3.1
+does not show step 4; score it only as the key's "class built or discussed it" rule says.
 
 Built from: `docs/lesson/SCENES.md` part E.1 (items Q1-Q6, their outcomes and the wrong ideas they catch), part U (the
 five teacher steps, Bat and his grandfather) and part B.0 (when each part is done); the teacher's step 5 (slide 11:

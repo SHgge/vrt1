@@ -356,6 +356,44 @@ rows 4-5 only when V5-06 is reached or in your class, row 9 (the build game) is 
 6, 8, 9, 9.1, 10, 11-р хэсгүүд хамаарна; 6-р хэсгийн «хэрэв» хэсгээс зайлсхийх гурван арга ижил («Зургаар үзэх»,
 багшийн хуудас, `s3=skip`). 2-4-р хэсэг урт хичээлийг тайлбарладаг.
 
+### 0.10 V3.1 preview: the story seen, not read (D-047; design `docs/lesson/EXPERIENCE-V3.md`; not built yet)
+
+EN: In the V3.1 headset (about 12 minutes) the student watches one continuous story and asks no questions: the glass
+body with its beating heart; a slow approach to the heart and its front coronary artery; a capsule ride along that
+artery; the same artery cut lengthwise, seen from the side, where the student's held button moves time from 15 to 65
+(the deposit grows inside the wall, the channel narrows), then the "what if": the cap tears, platelets stick, a clot
+closes the artery; the heart seen from outside with one area barely contracting; a wire, a balloon and a stent in the
+same section; the flow back; out to the whole body. Every question moved to you and to the worksheet:
+
+| Was in the headset | Now |
+|---|---|
+| Arteries out, veins back (PV2) | Worksheet A1 б / B1 б |
+| The smallest neighbour in the blood | Worksheet A2 / B2 (the class discussion says "the rarest", 0.5) |
+| Fat ON the wall or IN it? (PV4) | Worksheet Part 1 box 2; A3 а / B3 а; ask it before the headsets |
+| What sticks first at the crack? (P3) | Worksheet A4 б / B4 б |
+| What do you do if a chest hurts? | Worksheet A5 / B5; the headset ends with the line itself |
+| Three rules, step 4, the stairs | Worksheet Part 2 в, Part 1 box 4 and B4 г, Part 2 б |
+
+Required before any class uses V3.1 (bio review 2026-12-09, R1-f): (1) read section 6 first; (2) tell the story of Bat
+before the headsets and say that its people are invented; (3) Bat's grandfather is alive today, his artery narrowed, not
+blocked - the "what if" in the headset is not his future; (4) the body in the headset is a model of nobody; (5) say the
+story's lines that left the headset: «Өнөөдөр Батын өвөөгийн судас нарийссан ч бөглөрөөгүй.» and «Өвөө өнөөдөр 65:
+судас нь нарийссан.». Lines you may say before or after (they are not in the headset): "Every beat pushes blood out into
+the body." "Beyond the clot, this muscle gets too little blood." "Doctors usually go in through an artery at the wrist,
+all the way to the heart." "If an adult's chest hurts: do not wait, call 103 at once."
+
+«Монгол»: V3.1-д (12 минут орчим) сурагч асуулт хариулахгүй, нэг тасралтгүй түүхийг харна: цохилж буй зүрхтэй тунгалаг
+бие; зүрх ба түүний урд талын титэм судас руу аажмаар ойртох; тэр судсаар капсулаар аялах; ижил судсыг уртаар нь
+хуваасан зүсэлтийг хажуунаас харж, товч барьж 15-аас 65 нас хүртэл цагийг урагшлуулах (хуримтлал ханан дотор томорч,
+суваг нарийсна); дараа нь «хэрэв»: бүрхүүл хагарч, ялтас наалдаж, бүлэн судсыг бөглөнө; гаднаас зүрхийг харахад нэг хэсэг
+нь бараг агшихгүй; ижил зүсэлт дээр утас, баллон, стент; цус дахин урсах; бүх бие рүү буцаж гарах. Асуулт бүр танд болон
+ажлын хуудсанд шилжсэн (дээрх хүснэгт). Хичээлийн өмнө заавал: (1) 6-р хэсгийг уншина; (2) Батын түүхийг шилний өмнө
+ярьж, хүмүүс нь зохиомол гэж хэлнэ; (3) Батын өвөө өнөөдөр амьд, судас нь нарийссан ч бөглөрөөгүй - шилэн дэх «хэрэв» нь
+түүний ирээдүй биш; (4) шилэн дэх бие хэний ч бие биш загвар; (5) шилнээс гарсан мөрүүдийг та өөрөө хэлнэ. Таны хэлж
+болох мөрүүд (шилэнд байгаа батлагдсан мөрүүд): «Зүрх цохилох бүрд цусыг артери руу шахна.» «Эмч ихэвчлэн бугуйн
+артериар урт, нарийн уян гуурс оруулдаг.» «Том хүний цээж өвдвөл бүү хүлээгээрэй. Тэр даруй түргэн тусламж дуудаарай:
+103». Шинэ мөр (биологийн шинжээч шалгана): «Бүлэнгийн цаадах булчинд цус хангалтгүй хүрнэ.» (AI-н ноорог.)
+
 ---
 
 ## 1. What the lesson is (Update 01, the long route `u01=1`)
