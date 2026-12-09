@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-09 18:43 +0800 | HEAD at update: 33ff3cb (+ this commit) | Branch: dev
+Updated: 2026-12-09 18:52 +0800 | HEAD at update: 23a782d (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -36,8 +36,8 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 
 ## Uncommitted work expected
 
-- Wave 2 agents mid-edit (xr src/core+u02-world+ui, sim src/sim, render src/render, art src/bio, qa src/dev/audit*,
-  tools): not committable until each reports. Snapshot refs/wip/20261209-182319. MASTER_PROMPT.md, st1/st2.txt not ours.
+- Wave 2 agents mid-edit (xr src/core+u02-world+ui, sim src/sim, art src/bio, qa src/dev/audit*,
+  tools): not committable until each reports. Snapshot refs/wip/20261209-185241. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
