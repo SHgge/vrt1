@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-09 17:57 +0800 | HEAD at update: 277a1a7 (+ this commit) | Branch: dev
+Updated: 2026-12-09 17:58 +0800 | HEAD at update: edadd55 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -11,8 +11,8 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   Waves A, B, B2, art polish DONE (eb74ad7, dca01cd): route V runs end to end (rides as fades). Details: task file.
   D-043 layout DONE 6591ec1; glass x1.2 c14f21e (D-044). Owner 16:27: no capsule in the room, panels farther -> D-045.
   D-046 (17:05) experience first / backdrop / WOW ride+sound -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
-  T-009 design doc DONE 425e79d; bio DONE 7c4a529 (no visual pulse in ride; lateral tumble <=10 deg/s). RUNNING: art (src/bio, evidence T-009/backdrop, T-009/ride),
-  sound (src/audio, evidence T-009/sound). Re-launch any that is missing.
+  T-009 design doc DONE 425e79d; bio DONE 7c4a529 (no visual pulse in ride; lateral tumble <=10 deg/s). Sound DONE 2439021. RUNNING: art (src/bio, evidence T-009/backdrop, T-009/ride),
+  sound: SOUND_LIST + DC row; qa: u02 audit crash + u02-audio selftest. Re-launch any that is missing.
   D-045 DONE a540e06 (pod only at L4, far UI 1.70 m, badge on console). Owner still to test ride=motion (DC-UI-30).
   Bytes: xr measured perf.sh student JS 1,509,455 of 1,600,000; main_chunk 1,020,118 > 1,000,000 (old); the
   1,599,811 figure did not reproduce -> render to settle in Wave C. u02 audit crash (audit-run strip, qa).
@@ -35,7 +35,7 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 ## Uncommitted work expected
 
 - Running agents mid-edit (art: src/bio, src/dev/scene-u02-art.js;
-  sound: src/audio): not committable until each reports. Snapshot refs/wip/20261209-173643. MASTER_PROMPT.md, st1/st2.txt not ours.
+  sound: SOUND_LIST.md, DEVICE_CHECKS; qa: src/dev/audit-run.js, scene-u02-audio.js): not committable until each reports. Snapshot refs/wip/20261209-173643. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
