@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-09 17:21 +0800 | HEAD at update: 425e79d (+ this commit) | Branch: dev
+Updated: 2026-12-09 17:28 +0800 | HEAD at update: de5caa9 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -11,7 +11,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   Waves A, B, B2, art polish DONE (eb74ad7, dca01cd): route V runs end to end (rides as fades). Details: task file.
   D-043 layout DONE 6591ec1; glass x1.2 c14f21e (D-044). Owner 16:27: no capsule in the room, panels farther -> D-045.
   D-046 (17:05) experience first / backdrop / WOW ride+sound -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
-  T-009 design doc DONE 425e79d; bio ruling RUNNING (docs/reviews/bio-2026-12-09-experience-v3.md). RUNNING: art (src/bio, evidence T-009/backdrop, T-009/ride),
+  T-009 design doc DONE 425e79d; bio DONE 7c4a529 (no visual pulse in ride; lateral tumble <=10 deg/s). RUNNING: art (src/bio, evidence T-009/backdrop, T-009/ride),
   sound (src/audio, evidence T-009/sound). Re-launch any that is missing.
   RUNNING: xr-interaction-engineer on T-008 step 5c (D-045): pod only at L4, badge moved, route V panels ~1.6-1.8 m
   same angular size; evidence docs/research/evidence/T-008-nopod/. Re-launch if missing. Owner still to test ride=motion

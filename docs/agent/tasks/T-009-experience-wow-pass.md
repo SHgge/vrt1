@@ -20,8 +20,9 @@ Status: in-progress   Owner: main session (lesson-designer, cell-lookdev-artist,
 
 ## Steps
 
-- [ ] 1 Wave 1: lesson design doc; art backdrop sheets + ride look; sound flow bed / ride sound
-- [ ] 2 Owner picks backdrop and accepts the design; bio review of any new student line
+- [ ] 1 Wave 1: lesson design doc DONE 425e79d; art backdrop sheets + ride look; sound flow bed / ride sound
+- [ ] 2 Owner picks backdrop and accepts the design; bio review DONE 7c4a529 (PASS-WITH-FIXES; E-1..E-12 for lesson,
+      14 rows SCRIPT 41 for the teacher's read), packs regenerated de5caa9
 - [ ] 3 Wave 2: build the experience flow (lesson + xr), backdrop (render), integrate art and sound
 - [ ] 4 QA, render byte / perf check, owner headset run
 
