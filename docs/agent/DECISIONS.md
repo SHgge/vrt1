@@ -600,3 +600,17 @@ is met by that frame. The badge (UI-155) leaves the pod frame for a still place 
 farther from the eye than now, at the SAME angular size (text height in degrees unchanged, so UI_RULES legibility rows
 hold), so the panels feel less close; nothing may move in front of the body (D-043 still holds).
 Why: the owner felt shut in by the capsule in the room and the panels too close.
+
+## D-046 Experience first: less text, more looking and doing, a WOW ride, a contrasting backdrop (owner)
+
+Date: 2026-12-09 17:05 +0800
+By: the owner, after trying route V and showing it to ordinary users ("parts feel like a pptx; the flow sound and the
+ride inside the vessel are too crude").
+Decision: (1) Route V becomes experience first: far fewer text screens and multiple-choice steps; the student mostly
+LOOKS and ACTS with the controller (aim, press, hold, steer). Text is a short line at most; quizzes and long
+explanations move to the worksheet and the teacher. Target audience widened: any age must grasp "this is how a heart
+attack forms" from what they see. (2) The glass body melts into the Powder #AEBFCC backdrop (D-038): the backdrop
+changes to a colour the glass body stands out against (art proposes options with sheets; the owner picks; default the
+art's recommendation). (3) The ride inside the vessel and the flow sound are the WOW moment and must look and sound like
+high-end medical animation, not a diagram: real red-cell look and tumbling, depth haze, the wall, the pulse in the flow.
+Why: user tests: the lesson reads like slides, the ride and sound look and sound crude; the owner wants people to gasp.

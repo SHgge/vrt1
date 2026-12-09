@@ -1,0 +1,32 @@
+# T-009 Experience-first WOW pass on route V (D-046)
+
+Status: in-progress   Owner: main session (lesson-designer, cell-lookdev-artist, sound-designer, then xr / render)   Priority: P0   Gate: user
+
+## Goal / acceptance criteria
+
+- Route V: text on screen cut to short lines; most steps complete by looking / aiming / holding / steering, not by
+  reading and choosing. Any-age viewer understands the story (plaque grows -> ruptures -> clot -> heart muscle starves -> stent).
+- Glass body clearly visible against a new backdrop (owner-picked from art sheets).
+- Ride and flow sound at medical-animation quality (art and sound evidence sheets; owner headset verdict).
+- check.sh green, u02 routes 0 errors, audits pass, release byte budgets held.
+
+## Intent (write BEFORE editing)
+
+- Files: docs/lesson/EXPERIENCE-V3.md (new, lesson), src/bio/* + docs/art/* + src/dev/scene-u02-art.js (art),
+  src/audio/* (sound); later src/lesson/*, src/core/*, src/scenes/u02-*.js after T-008 step 5c (D-045) is committed.
+- Approach: wave 1 in parallel on non-overlapping files (design doc, ride look + backdrop sheets, sound); wave 2 builds
+  the new flow once the owner sees the design and picks the backdrop.
+- Done when: the criteria above, with evidence in docs/research/evidence/T-009/.
+
+## Steps
+
+- [ ] 1 Wave 1: lesson design doc; art backdrop sheets + ride look; sound flow bed / ride sound
+- [ ] 2 Owner picks backdrop and accepts the design; bio review of any new student line
+- [ ] 3 Wave 2: build the experience flow (lesson + xr), backdrop (render), integrate art and sound
+- [ ] 4 QA, render byte / perf check, owner headset run
+
+## Evidence
+
+## Notes for the next agent
+
+- T-008 step 5c (D-045, xr) was still running when this started: do not touch its files until it is committed.
