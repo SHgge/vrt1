@@ -1,9 +1,8 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-09 16:59 +0800 | HEAD at update: e568220 (+ this commit) | Branch: dev
+Updated: 2026-12-09 16:59 +0800 | HEAD at update: e06a38a (+ this commit) | Branch: dev
 
 ## Now
-
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 T-006 released; waits on the owner's headset run (DC-033 stopwatch, DC-032 fps, DC-031 text, DC-023/024; DC-023..039).
 
