@@ -23,7 +23,9 @@ Status: in-progress   Owner: main session (lesson-designer, cell-lookdev-artist,
 - [ ] 1 Wave 1: lesson design doc DONE 425e79d; art backdrop sheets + ride look; sound flow bed / ride sound
 - [ ] 2 Owner picks backdrop and accepts the design; bio review DONE 7c4a529 (PASS-WITH-FIXES; E-1..E-12 for lesson,
       14 rows SCRIPT 41 for the teacher's read), packs regenerated de5caa9
-- [ ] 3 Wave 2: build the experience flow (lesson + xr), backdrop (render), integrate art and sound
+- [ ] 3 D-047 (owner 18:08): approach motion, real ride, lengthwise section, no question panels, no console ring.
+      RUNNING: xr (src/core, u02-world, stage, scene-play; evidence T-009/approach), lesson (EXPERIENCE-V3 -> V3.1 + build list).
+      Then lesson build in u02-lesson.js / src/lesson, sim + art for the section. Wave 2: build the experience flow (lesson + xr), backdrop (render), integrate art and sound
 - [ ] 4 QA, render byte / perf check, owner headset run
 
 ## Evidence
