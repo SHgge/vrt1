@@ -28,7 +28,7 @@
 import * as THREE from 'three';
 
 import { CALM_BUTTON, getCalmPanelSpec, getSessionState, pressCalmButton, setMode, subscribeSessionState } from '../core/session-state.js';
-import { ZONES as LAYOUT_ZONES, placeOnShell, zoneCentre } from '../core/layout.js';
+import { EYE_Y, ZONES as LAYOUT_ZONES, placeOnShell, zoneCentre } from '../core/layout.js';
 import { STRINGS, lines } from '../lesson/strings.js';
 import { applyHintTheme, updatePanelHints } from '../ui/panel.js';
 import { barLabelQuad, createControlBar } from '../core/control-bar.js';
@@ -72,9 +72,22 @@ const SIDE_KINDS = new Set(['caption', 'full', 'question', 'cards']);
  *   BODY_UI.slot) builds the side reading card and side strip
  *   (`setBodyLayout(on)` switches to them while the body is in view,
  *   under a covered frame); `bar` = the calmer split bar (BODY_UI.bar with
- *   its plate palette).
+ *   its plate palette); `farScale` = the UI_Far layer (D-045, FAR_UI).
  */
-export function createStage({ scene, interactions, cockpit, monitor: monitorOpts = null, menuRows = null, onMenuRow = null, theme = null, bodyLayout = null, bar: barOpt = null }) {
+export function createStage({ scene: root, interactions, cockpit: rig, monitor: monitorOpts = null, menuRows = null, onMenuRow = null, theme = null, bodyLayout = null, bar: barOpt = null, farScale = 0 }) {
+	// D-045 (route V, `farScale` from the u02 chunk): every panel, the bar,
+	// the strip, the monitor and the slot instruments are built on the 1.25 m
+	// shell INSIDE `UI_Far`, a still child of `Cockpit_Root` scaled by
+	// `farScale` about E: they stand farther at the SAME angles (UI_RULES V.3a).
+	const far = farScale ? new THREE.Group() : null;
+	if (far) {
+		far.name = 'UI_Far';
+		far.position.y = EYE_Y * (1 - farScale);
+		far.scale.setScalar(farScale);
+		rig.add(far);
+	}
+	const scene = far || root;
+	const cockpit = far || rig;
 	let emitFn = () => false;
 	const listeners = { calm: [], press: [] };
 	const now = () => performance.now() / 1000;
@@ -372,9 +385,11 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 		magDial,
 		monitor,
 		tapTab,
-		scene,
+		scene: root,
 		interactions,
-		cockpit,
+		cockpit: rig,
+		/** Where route V's UI hangs (`UI_Far`; else `Cockpit_Root`). */
+		uiRoot: cockpit,
 		/** Engine hook: where events go. */
 		setEmitter(fn) {
 			emitFn = fn;

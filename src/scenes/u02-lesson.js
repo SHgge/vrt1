@@ -30,6 +30,7 @@
  * V.legend.1-2 (no widget fits 28 characters); the log page of V7-04.
  */
 import { BALLOON_SYMBOL, STAIRS_SYMBOL, neighbourCardPicture } from '../ui/u02-pictures.js';
+import { BODY_UI, FAR_UI } from '../core/u02-layout.js';
 import { META, STRINGS, fill, lines } from '../lesson/strings.js';
 import { NEXT, caption, charsOf, hinter, nextButton, termOf } from './pages.js';
 import { RISK_CARDS, bridge3Page, diagramPage, p3Page, questionPage } from '../ui/story-pages.js';
@@ -39,7 +40,6 @@ import { enterAudioBody, playCue } from '../audio/engine.js';
 import { getRideSettings, setRideAsCell } from '../core/ride.js';
 import { getTapMode, onTapMode } from '../core/tap-tab.js';
 import { isDemo, scene3PresetFromLocation } from '../lesson/route.js';
-import { BODY_UI } from '../core/u02-layout.js';
 // Importing the pack registers the route V rows into STRINGS / META.
 import { PACK } from '../lesson/strings-u02.js';
 import { PLATE_LIGHT } from '../core/target-plate.js';
@@ -74,6 +74,7 @@ export function u02StageOptions() {
 		theme: 'light',
 		bodyLayout: { createSideCard, createSideStrip, slot: BODY_UI.slot },
 		bar: { ...BODY_UI.bar, palette: PLATE_LIGHT },
+		farScale: FAR_UI.scale,
 		monitor: { readout: 'ecg', ecgSource: (out) => (ecgFn ? ecgFn(out) : null) },
 		menuRows: () => [{ id: 'menu-ride', label: STRINGS['V.menu.1'] }],
 		onMenuRow: (id) => {
@@ -115,7 +116,7 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 			stage.emit({ type: 'press', id: 'stairs', action: true });
 		},
 	});
-	cockpit.add(stairsBtn.mesh);
+	stage.uiRoot.add(stairsBtn.mesh);
 	stage.addSlotObject(stairsBtn, 'control');
 	// «Хийлэх» (S4-04.btn.1) is the caption's word; the button is a hold
 	// (UI-67: at most 5 s); `tap=1` makes it one press (UI J.12).
@@ -138,7 +139,7 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				if (completed) stage.emit({ type: 'hold-done', id: 'balloon', action: true });
 			},
 		});
-		cockpit.add(balloonBtn.mesh);
+		stage.uiRoot.add(balloonBtn.mesh);
 		stage.addSlotObject(balloonBtn, 'control');
 	}
 	makeBalloon(getTapMode());

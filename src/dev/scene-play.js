@@ -1140,6 +1140,7 @@ export function startDevScene(globals, frameHooks, options) {
 				target += st.target || 0;
 			}
 			result.u02.totals = { modelS: round1(model), target, modelMin: `${Math.floor(model / 60)}:${String(Math.round(model % 60)).padStart(2, '0')}`, targetMin: `${Math.floor(target / 60)}:${String(target % 60).padStart(2, '0')}` };
+			result.u02.nopod = nopodProbe(stage.scene, lesson.u02.world.place);
 		}
 		const sh = stage.shown;
 		result.shownAtEnd = sh ? { kind: sh.kind, value: sh.content.value || null, lines: sh.content.lines || sh.content.body || null, buttons: buttonsOf(stage, sh.kind) } : null;
@@ -1167,4 +1168,74 @@ export function startDevScene(globals, frameHooks, options) {
 	})();
 
 	return { ready, report: () => result };
+}
+
+/**
+ * D-045 probe (route V, at the stop): the pod's visibility, the badge, and
+ * every visible mesh of `UI_Far` (and the legend): its distance from E, and
+ * the world meshes a sight line from E to a 5 x 5 grid on it meets NEARER
+ * than the panel point (a body, cutaway or ride object in front of a panel,
+ * or intersecting it). Allocates; runs once.
+ */
+function nopodProbe(scene, place) {
+	const E = new THREE.Vector3(0, 1.2, 0);
+	const shown = (o) => {
+		for (let x = o; x; x = x.parent) if (!x.visible) return false;
+		return true;
+	};
+	const under = (o, root) => {
+		for (let x = o; x; x = x.parent) if (x === root) return true;
+		return false;
+	};
+	const far = scene.getObjectByName('UI_Far');
+	const pod = scene.getObjectByName('Pod_Hull');
+	const badge = scene.getObjectByName('Cockpit_Badge');
+	const legend = scene.getObjectByName('UI_RoomLegend');
+	const player = scene.getObjectByName('Player');
+	const panels = [];
+	const world = [];
+	scene.traverse((o) => {
+		if (!o.isMesh || !shown(o) || !o.geometry) return;
+		if ((far && under(o, far)) || (legend && under(o, legend))) panels.push(o);
+		else if (!(player && under(o, player)) && !/^(Pointer_|Veil_)/.test(o.name)) world.push(o);
+	});
+	const ray = new THREE.Raycaster();
+	const p = new THREE.Vector3();
+	const dir = new THREE.Vector3();
+	const r2 = (n) => Math.round(n * 100) / 100;
+	const items = [];
+	const hits = {};
+	for (const m of panels) {
+		const g = m.geometry;
+		if (!g.boundingBox) g.computeBoundingBox();
+		const b = g.boundingBox;
+		let near = Infinity;
+		let farD = 0;
+		for (let i = 0; i < 5; i++)
+			for (let j = 0; j < 5; j++) {
+				p.set(b.min.x + (b.max.x - b.min.x) * (0.01 + 0.245 * i), b.min.y + (b.max.y - b.min.y) * (0.01 + 0.245 * j), (b.min.z + b.max.z) / 2);
+				m.localToWorld(p);
+				const d = p.distanceTo(E);
+				near = Math.min(near, d);
+				farD = Math.max(farD, d);
+				dir.copy(p).sub(E).normalize();
+				ray.set(E, dir);
+				ray.far = d - 0.005;
+				const h = ray.intersectObjects(world, false);
+				if (h.length) {
+					const k = `${m.name} < ${h[0].object.name}`;
+					hits[k] = Math.min(hits[k] || Infinity, r2(h[0].distance));
+				}
+			}
+		items.push(`${m.name} ${r2(near)}-${r2(farD)}`);
+	}
+	const bp = badge ? badge.getWorldPosition(new THREE.Vector3()) : null;
+	return {
+		place,
+		podVisible: !!pod && shown(pod),
+		farScale: far ? r2(far.scale.x) : null,
+		badge: bp ? { shown: shown(badge), dist: r2(bp.distanceTo(E)), parent: badge.parent && badge.parent.name } : null,
+		items,
+		inFront: hits,
+	};
 }

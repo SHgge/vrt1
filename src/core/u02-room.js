@@ -20,8 +20,9 @@
  *                       plinth; L1 2.5x, L2 5x round the still student)
  *   `Body_Placeholder`  stand-in body + heart if no `body` is passed
  *   `Room_Logo`         the school logo on the far wall (UI-154), fogged
- *   `Cockpit_Badge`     the badge, a child of `Cockpit_Root` (UI-155): never
- *                       head-locked, never a target, fog off (rest frame)
+ *   `Cockpit_Badge`     the badge, a child of `Cockpit_Root` (UI-155): on the
+ *                       console's inner wall (D-045); never head-locked,
+ *                       never a target, fog off (rest frame)
  *   level targets       still proxies (UI-62) with a locator ring and
  *                       hover brackets: `Body_Heart` (L0), `Body_Artery_Exit`
  *                       (L0, V1-01), `Model_Heart_Patient` (L1),
@@ -156,7 +157,7 @@ export function createU02Room({ interactions, cockpit, body = null, heart = BODY
 	root.add(bodyRoot);
 	applyBodyTransform(bodyRoot, solved.levels.L0);
 
-	// ── The logo on the far wall (UI-154) and the pod badge (UI-155) ─────
+	// ── The logo on the far wall (UI-154) and the badge (UI-155) ─────────
 	let logoReady = false;
 	const tex = logoTexture(logoUrl, LOGO.maxChannel, (ok) => {
 		logoReady = ok;
@@ -183,11 +184,14 @@ export function createU02Room({ interactions, cockpit, body = null, heart = BODY
 
 	const badgeMat = new THREE.MeshBasicMaterial({ map: tex, fog: false, toneMapped: false, color: 0xd0d0d0 });
 	badgeMat.name = 'Cockpit_BadgeMaterial';
-	const badgeSize = 2 * BADGE.radius * Math.tan((BADGE.sizeDeg * DEG) / 2);
+	// D-045: flat on the console's inner wall (facing the eye axis), sized
+	// for BADGE.sizeDeg at its true distance from E.
+	const badgeR = BADGE.D / Math.cos(BADGE.elev * DEG);
+	const badgeSize = 2 * badgeR * Math.tan((BADGE.sizeDeg * DEG) / 2);
 	const badge = new THREE.Mesh(new THREE.PlaneGeometry(badgeSize, badgeSize), badgeMat);
 	badge.name = 'Cockpit_Badge';
-	shellPoint(BADGE.yaw, BADGE.elev, BADGE.radius, badge.position);
-	badge.rotation.set(BADGE.elev * DEG, -BADGE.yaw * DEG, 0, 'YXZ');
+	shellPoint(BADGE.yaw, BADGE.elev, badgeR, badge.position);
+	badge.rotation.set(0, -BADGE.yaw * DEG, 0, 'YXZ');
 	badge.userData.notATarget = true; // UI-155: no plate, hover, sound or haptic; the ray passes
 	badge.raycast = () => {};
 	if (cockpit) cockpit.add(badge);

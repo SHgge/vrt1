@@ -298,9 +298,11 @@ and the teacher names them in class).
 
 ### V.4 Place, rhythm and fades
 
-- The room: bright, minimal (art and xr, D-036 item 5). The student sits in the capsule - the cockpit, red-cell-shaped,
-  the one rest frame of the whole lesson (UI_RULES J.16 ruling 1), named «капсул» on screen (G-197; «бүхээг» stays the
-  word of the Update 01 cockpit). The see-through body stands on a low plinth about 2 m ahead (J.16 ruling 8). The
+- The room: bright, minimal (art and xr, D-036 item 5). D-045 (owner, 2026-12-09): in the room (L0-L3) the student is
+  OUT of the capsule and looks at the body from outside; the still frame is the console, the ECG monitor, the reading
+  card, the label strip and the control bar, which never move, and every panel stands about 1.70 m away at the same
+  angular size (UI_RULES UI-149, UI-168, J.19). The capsule - red-cell-shaped, named «капсул» on screen (G-197;
+  «бүхээг» stays the word of the Update 01 cockpit) - appears only for the rides (L4), inside the ride's world fade. The see-through body stands on a low plinth about 2 m ahead (J.16 ruling 8). The
   school logo is the art and xr owners'; no student text depends on it.
 - One exhibit at a time (SCRIPT section 12 R-4): the body (L0: moment 1 and the finish), the in-body heart at L1 / L2
   (moments 2 and 3's route marker at L2; the states of V4-06, V5-05 and V7-01 to V7-04 at L2, never L0), the cutaway at
@@ -353,7 +355,8 @@ and the teacher names them in class).
 | W wall at cell scale | 20,000× as built in Scenes 2-3 | as Scenes 2-3; V.cap.1 «Өсгөлт 20 000×» at V4-01 and V5-03 | V4-01 to V4-03, V5-02 (end) to V5-04 | NOTE.note.7, NOTE.note.5 / .14, NOTE.note.12, V.note.4 while white cells enter; no trace |
 | L4 ride | M = 2.4 m / 7.8 um, about 310,000× (computed, two significant figures) | «{M}×», «{F}× удаан», «1/{N}»; V.cap.1 at each start pose; NO scale value | V3-02, V3-03, V5-02, V6-03 | V.ride.cap.1, V.note.9, NOTE.note.23 at the start, V.note.5, NOTE.note.25, NOTE.note.1 once per route; no trace |
 
-Rules for every level: each level is held whole (no half-zoomed frame); one fade per change with the capsule still;
+Rules for every level: each level is held whole (no half-zoomed frame); one fade per change with the still UI frame
+(D-045: the capsule only at L4);
 the locator ring before each fade inward; L2 is where the "what if" and "today" states live (never L0); an optional
 intermediate level is allowed only with its own computed M and value caption.
 
@@ -400,7 +403,8 @@ Limits the ride must meet (D-036 item 3): UI_RULES part V, UI-140 to UI-150 (com
 over anything here; the points below are the ones the lesson depends on. The adult headset test DC-UI-30 gates every
 student ride.
 
-- The capsule is the cockpit for the whole lesson and never moves; a ride slides the vessel past it along seat-forward
+- The capsule is the cockpit of every ride (D-045: shown only at L4, switched on and off inside the ride's world fades)
+  and never moves; a ride slides the vessel past it along seat-forward
   (J.16 rulings 1-2). The student FACES FORWARD, along the travel (J.16 ruling 3).
 - Straight: one direction for the whole ride, along the artery's axis; no turn, no roll, no pitch, no bob, no shake; no
   ride through a narrowing, a branch or a bend (J.16 ruling 5, bio V-10). Eased in and out, 12-20 s, speed limited by
@@ -453,7 +457,7 @@ shorter form on that route.
 
 | Step (tier) | Sees | Line (English; draft ids) | Does (completes the step) | Completes when | s | Routes | Skip puts | Comfort |
 |---|---|---|---|---|---|---|---|---|
-| **V0-01 (SHORT)** Fit check | The pod (the cockpit of the whole lesson, UI-149) in the bright room; the plinth still EMPTY (the body appears at V1-01, so no full panel of V0 stands in front of it, UI-151) | S0-01 rows unchanged | Choose the card with the matching number | as S0-01 | 60 (incl. putting the headset on; d 10) | m s d | as S0-01 | UI-95 |
+| **V0-01 (SHORT)** Fit check | The bright room from outside any capsule (D-045; the pod is shown only in rides, UI-149); the plinth still EMPTY (the body appears at V1-01, so no full panel of V0 stands in front of it, UI-151) | S0-01 rows unchanged | Choose the card with the matching number | as S0-01 | 60 (incl. putting the headset on; d 10) | m s d | as S0-01 | UI-95 |
 | **V0-02 (SHORT)** Calm view | The glass opens on the bright room, the plinth empty | S0-03 rows unchanged (needed before the first ride) | Press a thumb button, then «Үргэлжлүүлэх» | as S0-03 | 20 | m s | as S0-03 | RC-12 |
 | **V0-03 (SHORT)** Bat's story | Same (a full panel; the body is not yet in view) | V0-03.pan.1 = S0-04.pan.1 (Bat, the narrowing, invented people, help him explain) | "next" (one world fade: the body appears on the plinth) | `select(UI_Next)` | 15 | m s d | Shows the panel | - |
 | **V1-01 (SHORT)** The body | L0: the see-through body model (G-187); the heart beats at 70 per minute at true size; the blood flows in every vessel as streaks, coloured by oxygen with its legend; the pulse light leaves both great arteries with each beat; lungs, faint ribs; the ECG-like trace on its screen beside the body (no note for it on this screen) | V1-01.cap.1: this is a see-through model of the human body; find a vessel where blood leaves the heart. Hint V1-01.h1.1 (find the vessel where the light leaves the heart; L-4); a vein pressed: V1-01.fbw.1. Strip (S-8) in turn: V.note.1a, V.note.1b, V.note.6, V.note.7, V.note.10, V.note.12; legend V.legend.1-2 standing | Aim + trigger on a great artery leaving the heart (aorta or pulmonary trunk: one target zone of 3 degrees or more at the heart's top; xr) | `select(Body_Artery_Exit)` | 30 | m s d | Outlines the aorta and shows V1-02 | Body 2 m away on its plinth; periodic motion only; the pulse light small in view |
@@ -690,7 +694,7 @@ student's own input; the condition as wired (event names of the engine):
 | V7-03 | three cards turned (`press(risk-1..3)`; the locked card shows .fbr.4 and completes nothing), `press(next)` | L2 | - |
 | V7-04 | m, s: `press(next)`; `press(finish)` «Дуусгах» -> one fade to L0; the end panel carries «Өсгөлт 1×» | L2 -> L0 | the log page |
 
-The pod's monitor stands from V0-01 on; its trace appears with the body (V1-01), runs on the one cardiac driver (faster
+The monitor stands from V0-01 on (D-045: on the still UI frame, 1.70 m); its trace appears with the body (V1-01), runs on the one cardiac driver (faster
 on the stairs, the raised ST only in V5-05) and is absent at L3 and L4. Pages with their own button (V3-01, V3-03, V6-03,
 the ride page) use the explain layout (SCRIPT 18 marks them `none`).
 Presets as built: `ride=fade` (core's preset, applied at boot), the menu switch «Капсулаар аялах» (V.menu.1),

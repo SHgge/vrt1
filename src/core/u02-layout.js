@@ -3,7 +3,7 @@
  * T-008 Wave B; UI_RULES part V, UI-149..UI-158, J.17).
  *
  * ONE source in code for the body room (UI-151), the levels L0..L4
- * (UI-153, UI-158), the far-wall logo (UI-154), the pod badge (UI-155), the
+ * (UI-153, UI-158), the far-wall logo (UI-154), the console badge (UI-155), the
  * ECG trace on the monitor (UI-157) and the pod's diameter (J.17 ruling 6).
  *
  * Frame: the SEAT FRAME of src/core/layout.js (E = (0, 1.20, 0), -Z
@@ -19,7 +19,7 @@
  */
 import * as THREE from 'three';
 
-import { EYE_Y } from './layout.js';
+import { EYE_Y, SHELL_RADIUS } from './layout.js';
 import { ECG as SIM_ECG } from '../sim/params.js';
 
 const DEG = Math.PI / 180;
@@ -65,13 +65,21 @@ export const HEART_PROXY = Object.freeze({
 	exitDeg: [4, 3.5],
 });
 
-/** UI-154 logo on the far wall; UI-155 badge on the pod frame. */
+/** UI-154 logo on the far wall; UI-155 badge on the console. */
 export const LOGO = Object.freeze({ yaw: 36, elev: 15, sizeDeg: 10, D: 4.5, frameDeg: 0.25, maxChannel: 240 });
-/** The badge stands at 1.05 m from E (0.98 m horizontal): IN FRONT of the
- *  Update 01 cheeks (inner face 1.10 m from the eye axis, from yaw 32) and
- *  of the pod membrane (1.2 m at a 2.4 m pod), never behind them (J.17
- *  ruling 7; UI-155 allows >= 0.9 m). */
-export const BADGE = Object.freeze({ yaw: 33, elev: -21.5, sizeDeg: 3.5, radius: 1.05, maxChannel: 208 });
+/** D-045: the pod is gone at L0-L3, so the badge leaves its frame for the
+ *  console's inner wall (`Cockpit_Console`, inner radius 0.61 m, rim top
+ *  -27.8): a plaque flat on the wall, `D` (horizontal) 5 mm in front of it,
+ *  under the rim tube (its lower edge -32.3), bottom right, still in every
+ *  level (the ride's pod hides behind the console). */
+export const BADGE = Object.freeze({ yaw: 33, elev: -35.5, sizeDeg: 3.5, D: 0.605, maxChannel: 208 });
+/** D-045: route V's UI layer (`UI_Far`, src/scenes/stage.js): built on the
+ *  1.25 m shell, scaled by `scale` about E, so every panel, the bar, the
+ *  strip, the monitor and the instruments stand at `shellM` with their
+ *  degrees unchanged. 1.70 m: nearer than the body at every level (chest
+ *  skin >= ZOOM.skinMinD 1.8 m at L1). L0-L3 only: inside the pod (L4)
+ *  the layer is back at scale 1 (src/scenes/u02-world.js; J.19 ruling 5). */
+export const FAR_UI = Object.freeze({ shellM: 1.7, scale: 1.7 / SHELL_RADIUS });
 export const LOGO_URL = 'assets/brand/octolearn-london-school.jpeg';
 
 /**
@@ -161,11 +169,19 @@ export const BODY_UI = Object.freeze({
 		]),
 	}),
 	/** The supply legend of V5-05 (ROOM.call.1-2): above the monitor on the
-	 *  read-out side (top-centre of the plate; D as LEGEND of room-layout). */
-	legend: Object.freeze({ yaw: 26, topElev: 15, D: 1.45 }),
+	 *  read-out side (top-centre of the plate); D-045: at D 1.70 (FAR_UI),
+	 *  scaled by D / LEGEND.D (1.45) so its degrees are unchanged. */
+	legend: Object.freeze({ yaw: 26, topElev: 15, D: 1.7 }),
 	/** The adult ride test mark «Туршилт» (dev builds, `ride=motion`): above
 	 *  the monitor on the read-out side, not a target. */
 	testMark: Object.freeze({ yaw: 26, elev: 8.6, heightDeg: 1.8 }),
+	/** D-045: with the card at 1.70 m the cutaway (face at 1.55 m, its ends
+	 *  at yaw +-10.95) would stand IN FRONT of the card's inner edge (9.5) and
+	 *  hide the first letters. At L3 the cutaway world turns this many
+	 *  degrees about E's vertical, away from the card (the control side):
+	 *  its end at 8.95, the other end at -12.95 (above the strip's top -3.5;
+	 *  the cutaway's lowest point is about -1.3). Same size, same distance. */
+	cutawayYaw: 2,
 	/** Clearances the layout is computed for (see above). */
 	clear: Object.freeze({ bodyL0Yaw: 7.4, heartL2Yaw: 7.7, targetYaw: 8.2, legsYaw: 4.8 }),
 });

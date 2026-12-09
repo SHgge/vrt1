@@ -15,7 +15,7 @@
  *             (built by the stage: `readout: 'ecg'`)
  *   src/bio   the body (skin, lungs, ribs, vessel tree, the E-003 heart in
  *             it; `bindLad`), the body flow streaks and pulse light, the
- *             pod hull, the ride wall, the cutaway at 40x
+ *             pod hull (L4 only, D-045), the ride wall, the cutaway at 40x
  *   src/sim   the cardiac driver (one clock for heart, trace and flow),
  *             the LAD story (narrowing by age, the blocked sequence, the
  *             overlay, the ST level), the ride neighbours (`createRide`),
@@ -43,7 +43,8 @@ import * as THREE from 'three';
 
 import { STATES as BIO_STATES, CUTAWAY, createCutawayCellMaterials, createCutawayModel, cutawaySection } from '../bio/cutaway.js';
 import { BODY_LEVELS, createBody } from '../bio/body.js';
-import { BODY_UI, ZOOM, rideMagnification } from '../core/u02-layout.js';
+import { BODY_UI, FAR_UI, ZOOM, rideMagnification } from '../core/u02-layout.js';
+import { LEGEND, faceEye, roomPoint } from '../core/room-layout.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
 import { META, STRINGS, fill, groupDigits } from '../lesson/strings.js';
 import { WORLD_MIX_UNIFORMS, isWorldFadeRunning, startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
@@ -53,7 +54,6 @@ import { blockModelFlow, enterAudioBody, getMonitorReading, playCue, returnModel
 import { createAgeDial, createReplayDial } from '../core/time-dials.js';
 import { createLadStory, levelLabels } from '../sim/body-u02.js';
 import { createRide, rideProfileInputs, rideSpeedFactor } from '../sim/ride.js';
-import { faceEye, roomPoint } from '../core/room-layout.js';
 import { getSessionState, subscribeSessionState } from '../core/session-state.js';
 import { lapseValue, magValue, replayValue, scaleValue, thinValue, twoFigures } from './strip-values.js';
 import { registerWarmObjects, registerWarmWait } from '../render/warmup.js';
@@ -154,11 +154,22 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	applyRoomStockLights(scene.getObjectByName('Light_Key'), scene.getObjectByName('Light_Hemisphere'));
 	setBioLightPreset('room');
 
-	// ── The pod (the capsule of the whole lesson, UI-149) ────────────────
+	// ── The pod (UI-149 as re-ruled by D-045: the ride's capsule only) ────
+	// Hidden at L0-L3 (the student stands in the room); the L4 level's
+	// enter / exit switch it in the ride's world fade swap (covered frame).
 	const frame = cockpit.getObjectByName('Cockpit_Frame');
 	if (frame) frame.visible = false;
 	const pod = createPodHull();
+	pod.group.visible = false;
 	cockpit.add(pod.group);
+	/** D-045: route V's UI layer (`UI_Far`, FAR_UI): panels farther, same
+	 *  degrees; back on the 1.25 m shell inside the pod (L4: the ride's
+	 *  neighbours stand from the membrane, about 1.2 m, outwards). */
+	const ui = stage.uiRoot;
+	const uiAt = (k) => {
+		ui.scale.setScalar(k);
+		ui.position.y = EYE_Y * (1 - k);
+	};
 
 	// ── The body (src/bio) in the body room (src/core) ──────────────────
 	const body = await createBody();
@@ -279,6 +290,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		const L = BODY_UI.legend;
 		roomPoint(-stage.controlSide * L.yaw, L.topElev, L.D, legendTop);
 		legend.group.position.copy(legendTop);
+		legend.group.scale.setScalar(L.D / LEGEND.D);
 		faceEye(legend.group);
 	}
 
@@ -349,7 +361,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		},
 	});
 	ageDial.group.visible = false;
-	cockpit.add(ageDial.group);
+	ui.add(ageDial.group);
 	stage.addSlotObject(ageDial, 'control');
 
 	// The replay dial (V5-04: «press the dial again»): mark 3 plays the red
@@ -380,7 +392,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		},
 	});
 	replayDial.group.visible = false;
-	cockpit.add(replayDial.group);
+	ui.add(replayDial.group);
 	stage.addSlotObject(replayDial, 'control');
 
 	// ── The ride (L4) ────────────────────────────────────────────────────
@@ -425,13 +437,13 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	// side), shown in every level while the flag is on; not a target.
 	const testMark = adultRideTest ? createTestMark({ text: 'Туршилт' }) : null;
 	if (testMark) {
-		cockpit.add(testMark.mesh);
+		ui.add(testMark.mesh);
 		stage.addSlotObject({ mesh: testMark.mesh, place: (sd) => placeOnShell(testMark.mesh, sd * BODY_UI.testMark.yaw, BODY_UI.testMark.elev, 1.25) }, 'readout');
 	}
 	const countdown = createCountdownMark({ color: 0xece8e0 });
 	placeOnShell(countdown.group, 0, -9, 1.25);
 	countdown.group.visible = false;
-	cockpit.add(countdown.group);
+	ui.add(countdown.group);
 
 	// ── Levels ───────────────────────────────────────────────────────────
 	let bodyShown = false;
@@ -463,6 +475,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				enter: () => {
 					room.setLevel('L3');
 					lad.setLevel('L3');
+					// D-045: turned away from the reading card (BODY_UI.cutawayYaw).
+					cutRoot.rotation.y = stage.controlSide * BODY_UI.cutawayYaw * DEG;
 					cutRoot.visible = true;
 					setEcg(false);
 					legend.show(false);
@@ -478,6 +492,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			},
 			L4: {
 				enter: () => {
+					pod.group.visible = true;
+					uiAt(1);
 					room.setLevel('L4');
 					lad.setLevel('ride');
 					simRide.root.visible = true;
@@ -487,6 +503,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					ride.enter(rideN);
 				},
 				exit: () => {
+					pod.group.visible = false;
+					uiAt(FAR_UI.scale);
 					ride.leave();
 					if (simRide.labels.trueDensity) simRide.setTrueDensity(false);
 					simRide.root.visible = false;
@@ -529,7 +547,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	let pendingSwap = null;
 	levels.setInitial('L0');
 	room.bodyRoot.visible = false;
-	// The pod's monitor stands from the start (the rest frame, UI-44); its
+	// The monitor stands from the start (the rest frame, UI-44; D-045: on
+	// UI_Far, no pod round it at L0-L3); its
 	// trace appears with the body (V1-01) and is absent, never flat, where
 	// the lesson says (L3, L4, the reopened view).
 	monitor.group.visible = true;
