@@ -578,3 +578,10 @@ front of the body), lines stay short; UI_RULES part V is amended accordingly by 
 `ride=motion` (preview builds only, never in the student build) lets an ADULT run the real capsule motion now; the
 owner may act as the adult tester for DC-UI-30. A recorded pass flips the student default.
 Why: the owner saw the panels hide the very thing the step is about, and wants to experience the ride.
+
+## D-044 Glass body 1.2 x more visible (owner)
+
+Date: 2026-12-09 14:00 +0800
+By: the owner ("the faded body is too transparent; make it 1.2 x clearer than now").
+Decision: GLASS_LOOK facing and edge alphas x 1.2 for skin, lungs, kidneys, ribs, cartilage (src/bio/glass-shell.js);
+same program, same draw ranges, so the blended-share limits are unchanged. The device check DC-UI-35 judges it.

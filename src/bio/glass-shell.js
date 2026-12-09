@@ -48,11 +48,14 @@ export const GLASS_LOOK = Object.freeze({
 	// T-008 polish (V.10.1): a stronger, wider Fresnel rim on the skin and
 	// the lungs (they read as glass forms, not as a haze); ribs stay faint.
 	// Alpha does not change the blended share (same pixels, same draw range)
-	skin: [0xf4f1ec, 0.06, 0.7, 2.2, 0.2],
-	lung: [0xf2d8d3, 0.08, 0.6, 1.6, 0.14],
-	kidney: [0xf0d8d3, 0.09, 0.38, 2.0, 0.08],
-	rib: [0xf2efea, 0.0, 0.18, 1.6, 0.0],
-	cartilage: [0xf2efea, 0.0, 0.1, 1.6, 0.0],
+	// Owner, 2026-12-09 (D-044): body 1.2 x more visible - facing and edge
+	// alphas x 1.2 (was skin 0.06 / 0.7, lung 0.08 / 0.6, kidney 0.09 / 0.38,
+	// rib 0 / 0.18, cartilage 0 / 0.1).
+	skin: [0xf4f1ec, 0.072, 0.84, 2.2, 0.2],
+	lung: [0xf2d8d3, 0.096, 0.72, 1.6, 0.14],
+	kidney: [0xf0d8d3, 0.108, 0.456, 2.0, 0.08],
+	rib: [0xf2efea, 0.0, 0.216, 1.6, 0.0],
+	cartilage: [0xf2efea, 0.0, 0.12, 1.6, 0.0],
 });
 
 const GLASS_VERTEX = /* glsl */ `
