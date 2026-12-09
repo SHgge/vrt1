@@ -50,6 +50,7 @@ import {
 	SWEEP_RADIUS,
 	WALL_SHEAR_RATE,
 } from './params.js';
+import { JEFFERY, RIDE_V31 } from './params-v31.js';
 import { KIND, kindDensity, twoFigures } from './lanes.js';
 import { RIDE_TIER, TIER_K, tierCount } from '../render/tier.js';
 import {
@@ -99,6 +100,22 @@ const Y_LOW = LOWEST_LANE_Y / EQ;
 const POD_CY = D - RIDE.eyeAboveFloorM + RIDE.podHeightM / 2;
 const POD_A = RIDE.podDiameterM / 2;
 const POD_B = RIDE.podHeightM / 2;
+/** Jeffery orbit (JEFFERY; bio V3 2.2): aspect a, turn phase per unit G
+ *  a / (1 + a^2), tilt limit (rad). The chunk reads them from flowModel4. */
+const JA = JEFFERY.aspect;
+const JRATE = JA / (1 + JA * JA);
+const JTILT = JEFFERY.tiltDeg * DEG;
+
+/** Turning of a ride red cell (deg/s) at scene shear s: lying along the
+ *  flow, the peak of a flip, one full turn (s); JEFFERY's orbit. */
+export function rideSpin(shear) {
+	return {
+		minDegS: (shear * JRATE * JA) / DEG,
+		maxDegS: (shear * JRATE) / JA / DEG,
+		meanDegS: (shear * JRATE) / DEG,
+		turnSeconds: (2 * Math.PI) / (shear * JRATE),
+	};
+}
 
 /* ------------------------------------------------------------------ */
 /* K and the motion profile (UI-142, UI-143, UI-144; shared with xr    */
@@ -115,6 +132,9 @@ export function rideK({ vd = RIDE.vdPlanning, v = RIDE.vPlanning } = {}) {
 /** The default K of the lesson's rides (planning values: v/d <= 0.20 and
  *  v <= 0.6 m/s): 2,200 at d 3.5 m. */
 export const RIDE_K = rideK();
+/** Travel G of the packed view shown while moving (RIDE_V31.trueMoveSeconds
+ *  at the cruise of RIDE_K): its layout is checked over this much drift. */
+const TRUE_MOVE_G = (G_WALL / RIDE_K) * RIDE_V31.trueMoveSeconds;
 
 /**
  * A ride's motion profile, every limit of UI-142..UI-144 enforced (a ramp
@@ -127,6 +147,8 @@ export const RIDE_K = rideK();
 export function createRideProfile(o = {}) {
 	const warnings = [];
 	let seconds = o.seconds || (o.ride ? RIDE.rides[o.ride - 1] : RIDE.rides[0]);
+	// Route V3.1 (D-047 (4)): `band` RIDE_V31.lengthBand for its 30 s ride.
+	const band = o.band || RIDE.lengthBand;
 	let K = o.K || (o.vd ? upTwoFigures(G_WALL / o.vd) : RIDE_K);
 	const kMin = Math.max(G_WALL / RIDE.vdLimit, (G_WALL * D) / RIDE.vLimit);
 	if (K < kMin) {
@@ -143,7 +165,7 @@ export function createRideProfile(o = {}) {
 		ramp = Math.ceil(rampMin * 100) / 100;
 	}
 	if (ramp < RIDE.rampBand[0] || ramp > RIDE.rampBand[1]) warnings.push(`ramp ${ramp} s outside 2-4 s (UI-143)`);
-	if (seconds < RIDE.lengthBand[0] || seconds > RIDE.lengthBand[1]) warnings.push(`length ${seconds} s outside 12-20 s (UI-144)`);
+	if (seconds < band[0] || seconds > band[1]) warnings.push(`length ${seconds} s outside ${band[0]}-${band[1]} s (UI-144)`);
 	if (seconds < 2 * ramp) seconds = 2 * ramp;
 	const cruise = seconds - 2 * ramp;
 	if (cruise / seconds < RIDE.cruiseShareMin) warnings.push(`cruise ${(cruise / seconds).toFixed(2)} of the ride < 0.5 (UI-144)`);
@@ -190,6 +212,12 @@ export function rideProfileInputs(n = 1) {
 		cueS: RIDE.cueSeconds,
 		shape: 'smoothstep',
 	};
+}
+
+/** Route V3.1 ride n (1: the journey, 30 s; 2 or 3: flow back, 18 s) as
+ *  createRideProfile / rideProfileInputs options (prepare(n) takes it). */
+export function rideV31(n = 1) {
+	return { seconds: RIDE_V31.rides[n > 1 ? 1 : 0], band: RIDE_V31.lengthBand };
 }
 
 /** Speed factor 0..1 at tau seconds after the first motion (smoothstep up,
@@ -383,6 +411,11 @@ function bodyAxes(kind, id, Y, G, out) {
 		const u1 = unit(id, 1);
 		const u2 = 2 * Math.PI * unit(id, 2);
 		const u3 = 2 * Math.PI * unit(id, 3);
+		// Jeffery form (the chunk's mode-2 branch with flowModel4.x > 0).
+		const th = JRATE * G + u2;
+		const tl = JTILT * (2 * u1 - 1);
+		const [c1, s1, c3, s3] = [Math.cos(tl), Math.sin(tl), Math.cos(u3), Math.sin(u3)];
+		const jm = [c3 * c1, c3 * s1, -s3, -s1, c1, 0, s3 * c1, s3 * s1, c3];
 		const q1 = Math.sqrt(1 - u1);
 		const q2 = Math.sqrt(u1);
 		const x = q1 * Math.sin(u2);
@@ -391,12 +424,12 @@ function bodyAxes(kind, id, Y, G, out) {
 		const w = q2 * Math.cos(u3);
 		const xx = x * x, yy = y * y, zz = z * z, xy = x * y, xz = x * z, yz = y * z, wx = w * x, wy = w * y, wz = w * z;
 		// qm columns.
-		const m = [
+		const m = JA > 0 ? jm : [
 			1 - 2 * (yy + zz), 2 * (xy + wz), 2 * (xz - wy),
 			2 * (xy - wz), 1 - 2 * (xx + zz), 2 * (yz + wx),
 			2 * (xz + wy), 2 * (yz - wx), 1 - 2 * (xx + yy),
 		];
-		const phi = 0.5 * G;
+		const phi = JA > 0 ? Math.atan2(JA * Math.sin(th), Math.cos(th)) : 0.5 * G;
 		const cf = Math.cos(phi);
 		const sf = Math.sin(phi);
 		// spin columns (1,0,0), (0,cf,sf), (0,-sf,cf): spin * v = (v0, cf v1 - sf v2, sf v1 + cf v2).
@@ -477,7 +510,7 @@ function insideCell(cell, p, margin) {
  * jams below the true volume share; `share` reports what was reached and
  * the art's packed-cell backdrop closes the rest (F-148 condition 2).
  */
-export function buildTrueDensityLanes({ seed = DEFAULT_SEED } = {}) {
+export function buildTrueDensityLanes({ seed = DEFAULT_SEED, moveG = TRUE_MOVE_G, moveSteps = 4 } = {}) {
 	const rng = createRng((seed ^ 0x54525545) >>> 0);
 	const B = RIDE.trueBox;
 	const len = B.behindM + B.aheadM;
@@ -534,15 +567,62 @@ export function buildTrueDensityLanes({ seed = DEFAULT_SEED } = {}) {
 			const ey = ((Y - POD_CY) * (Y - POD_CY)) / ((POD_B + r + 0.1) * (POD_B + r + 0.1));
 			if (ex + ey < 1) continue;
 			if (Math.hypot(x - eye[0], X - eye[1], Y - eye[2]) - r < RIDE.trueKeepOutM + RIDE.headMoveM) continue;
+			// Shown while moving (V3.1): the same three rules along the drift
+			// (pod-relative x + (Y - d) g) and the turning.
+			let off = false;
+			for (let k = 1; k <= moveSteps && moveG > 0 && !off; k++) {
+				const g = (moveG * k) / moveSteps;
+				const xr = x + (Y - D) * g;
+				const c1 = bodyAxes(kind, id, Y, g, {}).c1;
+				const low = size.a * Math.sqrt(Math.max(0, 1 - c1[2] * c1[2])) + size.c * Math.abs(c1[2]);
+				const e = (xr * xr + X * X) / ((POD_A + r + 0.1) * (POD_A + r + 0.1)) + ey;
+				off = Y - low < 0.02 || e < 1 || Math.hypot(xr - eye[0], X - eye[1], Y - eye[2]) - r < RIDE.trueKeepOutM + RIDE.headMoveM;
+			}
+			if (off) continue;
 			const pts = samplePoints(cell);
 			let clash = false;
-			for (const o of neighbours(cell.pos)) {
-				if (Math.hypot(o.pos[0] - x, o.pos[1] - X, o.pos[2] - Y) > o.size.a + size.a + 0.05) continue;
-				const opts = o.pts;
-				for (const p of pts) if (insideCell(o, p, 0.02)) { clash = true; break; }
-				if (!clash) for (const p of opts) if (insideCell(cell, p, 0.02)) { clash = true; break; }
-				if (clash) break;
-			}
+			if (moveG > 0) {
+				// V3.1: shown while moving, the cells drift (x + Y g) and turn;
+				// no pair may cut over g in [0, moveG] (sampled, exact shapes).
+				// Shapes along the drift, made only when a neighbour is near.
+				const atOf = (c) => {
+					if (c.at) return c.at;
+					c.at = [];
+					for (let k = 0; k <= moveSteps; k++) {
+						const g = (moveG * k) / moveSteps;
+						const m = { size: c.size, pos: [c.x + c.Y * g, c.X, c.Y], axes: k ? bodyAxes(c.kind, c.ident, c.Y, g, {}) : c.axes };
+						m.pts = k ? samplePoints(m) : c.pts || samplePoints(m);
+						c.at.push(m);
+					}
+					return c.at;
+				};
+				cell.ident = id;
+				cell.pts = pts;
+				const reach = size.a + 0.05;
+				for (const o of cells) {
+					const r2 = reach + o.size.a;
+					if (Math.abs(o.X - X) > r2 || Math.abs(o.Y - Y) > r2) continue;
+					const x0 = x - o.x;
+					const x1 = x0 + (Y - o.Y) * moveG;
+					if (Math.min(x0, x1) > r2 || Math.max(x0, x1) < -r2) continue;
+					for (let k = 0; k <= moveSteps && !clash; k++) {
+						const g = (moveG * k) / moveSteps;
+						if (Math.hypot(x0 + (Y - o.Y) * g, X - o.X, Y - o.Y) > r2) continue;
+						const a = atOf(cell)[k];
+						const b = atOf(o)[k];
+						for (const p of a.pts) if (insideCell(b, p, 0.02)) { clash = true; break; }
+						if (!clash) for (const p of b.pts) if (insideCell(a, p, 0.02)) { clash = true; break; }
+					}
+					if (clash) break;
+				}
+			} else
+				for (const o of neighbours(cell.pos)) {
+					if (Math.hypot(o.pos[0] - x, o.pos[1] - X, o.pos[2] - Y) > o.size.a + size.a + 0.05) continue;
+					const opts = o.pts;
+					for (const p of pts) if (insideCell(o, p, 0.02)) { clash = true; break; }
+					if (!clash) for (const p of opts) if (insideCell(cell, p, 0.02)) { clash = true; break; }
+					if (clash) break;
+				}
 			if (clash) continue;
 			cell.pts = pts;
 			cell.rc = RC[kind];
@@ -572,7 +652,38 @@ export function buildTrueDensityLanes({ seed = DEFAULT_SEED } = {}) {
 	};
 }
 
+/** Shape tests of the packed layout (the V3.1 audit, audits-v31.js). */
+export const RIDE_SHAPES = { bodyAxes, samplePoints, insideCell };
+
+/** The ride's turning (JEFFERY, bio V3 2.2): the shared chunk's random
+ *  orientation and half-shear spin become a Jeffery orbit about the lateral
+ *  axis, phase u2, tilt u1, roll u3 (CPU twin: bodyAxes). Patched into the
+ *  ride's own materials only (route V; the chunk in the main bundle is
+ *  unchanged), its own program key. */
+const JEFFERY_GLSL = /* glsl */ `{float th=flowModel4.y*flowG+u2;phi=atan(flowModel4.x*sin(th),cos(th));float tl=flowModel4.z*(2.0*u1-1.0);qm=mat3(cos(tl),sin(tl),0.0,-sin(tl),cos(tl),0.0,0.0,0.0,1.0)*mat3(cos(u3),0.0,-sin(u3),0.0,1.0,0.0,sin(u3),0.0,cos(u3));}`;
+const JEFFERY_AT = 'float cf = cos( phi );';
+function addJeffery(material) {
+	const previous = material.onBeforeCompile;
+	material.onBeforeCompile = function onBeforeCompile(shader, renderer) {
+		previous.call(this, shader, renderer);
+		shader.vertexShader = shader.vertexShader.replace(JEFFERY_AT, JEFFERY_GLSL + JEFFERY_AT);
+	};
+	const previousKey = material.customProgramCacheKey;
+	material.customProgramCacheKey = function customProgramCacheKey() {
+		return `${previousKey.call(this)}|jeffery`;
+	};
+	material.needsUpdate = true;
+}
+
 /** Instance data of a lane set for one mesh (mode 2 layout). */
+function dropMotionSamples(still) {
+	for (const c of still.lanes) {
+		delete c.at;
+		delete c.ident;
+	}
+	return still;
+}
+
 function makeGroup(kind, name, lanes, level) {
 	const n = lanes.length;
 	const laneData = new Float32Array(4 * n);
@@ -614,7 +725,7 @@ function makeGroup(kind, name, lanes, level) {
 export function createRide(options = {}) {
 	const seed = (options.seed === undefined ? DEFAULT_SEED : options.seed) & SEED_MASK;
 	const built = buildRideLanes({ seed });
-	const still = buildTrueDensityLanes({ seed });
+	const still = dropMotionSamples(buildTrueDensityLanes({ seed }));
 	const eye = (options.eye || new THREE.Vector3(0, RIDE.eyeAboveFloorM, 0)).clone();
 	const fwd = (options.forward || new THREE.Vector3(0, 0, -1)).clone().normalize();
 	const up = new THREE.Vector3(0, 1, 0);
@@ -652,6 +763,8 @@ export function createRide(options = {}) {
 	// x: reference lane 0 = the vessel frame (the root carries the pod's
 	// own travel); y: en face.
 	uniforms.flowModel3.value.set(0, 0, 0, 0);
+	// Red cells turn on a Jeffery orbit about the lateral axis (JEFFERY).
+	uniforms.flowModel4.value.set(JA, JRATE, JTILT, 0);
 
 	const rideGroups = [
 		makeGroup('red', 'Ride_Cell_Red_Near', built.lanes.filter((l) => l.kind === 'red' && l.near), 'near'),
@@ -685,6 +798,8 @@ export function createRide(options = {}) {
 		}
 		applyFlowMotion(rbcMat, { kind: 'red', size: SIZE, uniforms });
 		applyFlowMotion(pltMat, { kind: 'platelet', size: SIZE, uniforms });
+		addJeffery(rbcMat);
+		addJeffery(pltMat);
 		const bases = {
 			near: gg.rbcNear || createRbcGeometry('scan'),
 			far: gg.rbcFar || createRbcGeometry('full'),
@@ -733,6 +848,9 @@ export function createRide(options = {}) {
 		stopped: true,
 		visible: true,
 		trueDensity: false,
+		/** Travel G when the true density was shown (V3.1: it may be shown
+		 *  while moving; the packed cells then drift and turn from there). */
+		trueG0: 0,
 		calm: false,
 		/** Session flag of UI-146: set by a calm entered during a ride. */
 		rideAsFade: false,
@@ -778,7 +896,7 @@ export function createRide(options = {}) {
 		const p = state.profile;
 		state.G = p.shear * F;
 		state.travel = p.v * F;
-		uniforms.flowG.value = state.trueDensity ? 0 : state.G;
+		uniforms.flowG.value = state.trueDensity ? state.G - state.trueG0 : state.G;
 		root.position.set(0, 0, 0).addScaledVector(fwd, -state.travel);
 	}
 
@@ -906,7 +1024,7 @@ export function createRide(options = {}) {
 			const travel = -root.position.dot(fwd);
 			state.travel = travel;
 			state.G = travel / D;
-			if (!state.trueDensity) uniforms.flowG.value = state.G;
+			uniforms.flowG.value = state.trueDensity ? state.G - state.trueG0 : state.G;
 			updateHead(head);
 		},
 		/** Calm view (UI-146): from this frame the speed falls to 0 by a
@@ -959,15 +1077,19 @@ export function createRide(options = {}) {
 		seekEnd() {
 			api.seek(state.profile.seconds);
 		},
-		/** The still true-density moment at the current pose (F-208 (15),
-		 *  V3-03): refused while the pod moves. The same meshes draw the
-		 *  still layout (geometry swap, no upload, no new draw). */
+		/** The true-density moment at the current pose (F-208 (15), V3-03;
+		 *  V3.1 W3: also while the pod moves - the packed cells are laid
+		 *  round the pod and from then drift with the shear and turn like
+		 *  the thinned ones, one clock; checked for overlap over
+		 *  RIDE_V31.trueMoveSeconds of travel by the V3.1 audit). The same
+		 *  meshes draw the packed layout (geometry swap, no new draw). */
 		setTrueDensity(on) {
-			if (on && (state.phase === 'moving' || state.phase === 'stopping' || state.phase === 'cue')) return false;
+			if (!!on === state.trueDensity) return true;
 			state.trueDensity = !!on;
 			if (on) {
 				// Pod-relative layout: cancel the root's travel in the group.
 				placeCells(state.travel);
+				state.trueG0 = state.G;
 				uniforms.flowG.value = 0;
 			} else {
 				placeCells(RIDE.box.windowAheadM);
@@ -1070,14 +1192,16 @@ export function rideCellAt(ride, group, i, G, out) {
 	const Y = ld[4 * i];
 	const X = ld[4 * i + 1];
 	const L = sd[4 * i + 1];
-	const t = ld[4 * i + 2] + Y * G;
+	const td = ride.state.trueDensity;
+	const g = td ? G - ride.state.trueG0 : G;
+	const t = ld[4 * i + 2] + Y * g;
 	const m = Math.floor(t / L);
 	const x = t - m * L - 0.5 * L;
 	out.pos[0] = x;
 	out.pos[1] = X;
 	out.pos[2] = Y;
-	const travel = ride.state.trueDensity ? 0 : D * G;
-	const offset = ride.state.trueDensity ? 0 : RIDE.box.windowAheadM;
+	const travel = D * g;
+	const offset = td ? 0 : RIDE.box.windowAheadM;
 	out.rel[0] = x + offset - travel;
 	out.rel[1] = X;
 	out.rel[2] = Y - D;

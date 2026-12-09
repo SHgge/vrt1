@@ -130,6 +130,8 @@ export function flowOfNarrowing(sg) {
 }
 
 const secTmp = {};
+/** Clot parameters of the art's section passed through (V3.1 live clot). */
+const ART_CLOT_KEYS = ['crack', 'pale', 'red', 'block'];
 
 /** The age dial's lapse for the strip (computed once; F-153). */
 const AGE_LAPSE = (() => {
@@ -151,8 +153,8 @@ const AGE_LAPSE = (() => {
  * burden, the volume coordinate chi (metres of healthy lumen length).
  * st: { age, heal, clot, stent, balloon } (balloon = radius / R0 opened).
  */
-export function buildModelGeometry(st, out, art = null) {
-	if (art && art.section) return buildFromArtSection(st, out, art);
+export function buildModelGeometry(st, out, art = null, rc = RC_RED) {
+	if (art && art.section) return buildFromArtSection(st, out, art, rc);
 	if (!out.tabR) {
 		out.tabR = new Float32Array(NT);
 		out.tabIel = new Float32Array(NT);
@@ -177,7 +179,7 @@ export function buildModelGeometry(st, out, art = null) {
 	out.minR = minR;
 	out.narrowing = 1 - minR;
 	out.qGeom = flowOfNarrowing(out.narrowing);
-	return volumeWithRoom(out, st);
+	return volumeWithRoom(out, st, rc);
 }
 
 /** Smallest centre distance from the lumen's centre line a drawn cell of
@@ -210,8 +212,7 @@ const ROOM_SAMPLES = 9;
  * (inside the balloon, in the block) stand at size 0 and are counted out
  * of the mesh (syncDrawn). out.roomless = table entries without room.
  */
-function volumeWithRoom(out, st) {
-	const rc = RC_RED;
+function volumeWithRoom(out, st, rc) {
 	const need = MODEL_ROOM_MIN * rc;
 	const standing = st.hold > 0 || st.balloon > 0 || !(out.qGeom > 0);
 	let ph = 0;
@@ -285,7 +286,7 @@ const artTmp = {};
  *  channel between the clot top and the lumen top, as a circle hanging
  *  from the fixed top (S1 F.2 convention, the art's too); q from its
  *  narrowest point (S1 C.7). Same tables as buildModelGeometry. */
-function buildFromArtSection(st, out, art) {
+function buildFromArtSection(st, out, art, rc) {
 	if (!out.tabR) {
 		out.tabR = new Float32Array(NT);
 		out.tabIel = new Float32Array(NT);
@@ -306,7 +307,7 @@ function buildFromArtSection(st, out, art) {
 	out.minR = minR;
 	out.narrowing = 1 - minR;
 	out.qGeom = flowOfNarrowing(out.narrowing);
-	return volumeWithRoom(out, st);
+	return volumeWithRoom(out, st, rc);
 }
 
 /* CPU twins of the chunk's table reads (same formulas). */
@@ -471,14 +472,15 @@ function laneSpeed(rho, rc, out) {
 	return out;
 }
 
-function sizeOf(kind, type) {
-	if (kind === 'white') return MODEL_SIZE_FACTOR * (LEUKO_SIZE[WHITE_TYPES[type || 0].type] || 1);
-	return MODEL_SIZE_FACTOR;
+function sizeOf(kind, type, f = 1) {
+	if (kind === 'white') return f * MODEL_SIZE_FACTOR * (LEUKO_SIZE[WHITE_TYPES[type || 0].type] || 1);
+	return f * MODEL_SIZE_FACTOR;
 }
 
-/** Sweep radius of a drawn kind on the model, m. */
-export function modelCellRadius(kind, type) {
-	return SWEEP_RADIUS[kind] * sizeOf(kind, type);
+/** Sweep radius of a drawn kind on the model, m (f: the cells' factor of a
+ *  scaled section, 1 / SECTION_SCALE: the same drawn size in the room). */
+export function modelCellRadius(kind, type, f = 1) {
+	return SWEEP_RADIUS[kind] * sizeOf(kind, type, f);
 }
 
 /** Round a factor UP to two significant figures (labels never claim a
@@ -497,6 +499,13 @@ export function upTwoFigures(n) {
  */
 export function createCutawayFlow(options = {}) {
 	const seed = (options.seed === undefined ? DEFAULT_SEED : options.seed) & SEED_MASK;
+	// V3.1 (F-185 round 8 (l)): the art scales the model's frame by
+	// `scale` (SECTION_SCALE); the cells keep their drawn size in the room
+	// (N from the one M), K and the speed limit act on room speeds.
+	const scale = options.scale > 0 ? options.scale : 1;
+	const cf = 1 / scale;
+	const rcRed = RC_RED * cf;
+	const mag = MODEL_MAGNIFICATION * scale;
 	const built = buildModelLanes({ seed, k: options.k || 1 });
 	const uniforms = createFlowUniformSet();
 	uniforms.flowHull.value.z = 0;
@@ -536,7 +545,7 @@ export function createCutawayFlow(options = {}) {
 			// reddening off (a room, not blood).
 			const given = options.cellMaterials && options.cellMaterials[kind === 'rbc' ? 'rbc' : kind];
 			const material = given || createCellMaterial({ kind, lod, nearFade: true, nearFadeRange: [-1, -2], redden: [0, 1, 0], ruffle });
-			applyFlowMotion(material, { kind: g.kind, size: sizeOf(g.kind, 0), uniforms });
+			applyFlowMotion(material, { kind: g.kind, size: sizeOf(g.kind, 0, cf), uniforms });
 			const base =
 				g.kind === 'red'
 					? createRbcGeometry('low')
@@ -561,9 +570,10 @@ export function createCutawayFlow(options = {}) {
 		options.art && typeof options.art.section === 'function'
 			? { section: options.art.section, states: options.art.states || {}, params: {} }
 			: null;
-	let geoB = buildModelGeometry(BLANK, {});
-	let geoA = buildModelGeometry(BLANK, {});
-	let geoN = buildModelGeometry(BLANK, {});
+	let geoB = buildModelGeometry(BLANK, {}, null, rcRed);
+	let geoA = buildModelGeometry(BLANK, {}, null, rcRed);
+	let geoN = buildModelGeometry(BLANK, {}, null, rcRed);
+	let dirty = false;
 	const params = Object.assign({}, BLANK);
 	const state = {
 		name: 'today',
@@ -593,6 +603,11 @@ export function createCutawayFlow(options = {}) {
 		 *  'flowHidden' (blood hidden otherwise), 'fragmentLapse' (S3-12
 		 *  fragment run: still slow motion, at the lapse K). */
 		labelKey: 'slowMotion',
+		/** Clock override of the V3.1 story (section-v31.js): null, or
+		 *  'clotLapse' (a clot hold: «{R}× хурдан», cells hidden) or
+		 *  'modelAnimation' (the tear: «Загвар», no clock). R = its factor. */
+		clock: null,
+		R: 0,
 		minR: 1,
 		narrowing: 0,
 	};
@@ -615,9 +630,10 @@ export function createCutawayFlow(options = {}) {
 	/** K of a state: K_M, raised so the fastest drawn cell stays under
 	 *  MODEL_MAX_DEG_S (UI-19 (b)); two figures, rounded up. */
 	function stateK(q, minR) {
-		const vmax = (2 * MODEL_MEAN_SPEED * q) / Math.max(minR * minR, 1e-6);
+		const vmax = (2 * MODEL_MEAN_SPEED * q * scale) / Math.max(minR * minR, 1e-6);
 		const need = vmax / (MODEL_VIEW_DISTANCE * MODEL_MAX_DEG_S * DEG);
-		return need > MODEL_K ? upTwoFigures(need) : MODEL_K;
+		const base = MODEL_K * scale;
+		return need > base ? upTwoFigures(need) : base;
 	}
 
 	function cellsHidden() {
@@ -638,7 +654,9 @@ export function createCutawayFlow(options = {}) {
 		state.q = (params.balloon > 0 ? 0 : state.qGeom) * held;
 		// K follows the state, not the ramp (the label does not flicker).
 		state.K = stateK(state.qGeom, state.minR);
-		state.labelKey = state.lapse
+		state.labelKey = state.clock
+			? state.clock
+			: state.lapse
 			? 'fragmentLapse'
 			: state.ageRun
 				? 'ageLapse'
@@ -677,13 +695,20 @@ export function createCutawayFlow(options = {}) {
 			const a = artCfg.params;
 			if (patch.age !== undefined) a.age = patch.age;
 			if (patch.heal !== undefined) a.heal = patch.heal;
+			for (const k of ART_CLOT_KEYS) if (patch[k] !== undefined) a[k] = patch[k];
 			if (patch.stent !== undefined) {
 				a.stentOpen = patch.stent;
 				a.struts = patch.stent > 0 ? 1 : 0;
 			} else if (patch.balloon !== undefined && !(params.stent > 0)) a.stentOpen = 0.85 * patch.balloon;
 		}
 		if (patch.hold === 0 || patch.hold === false) state.holdRamp = 1;
-		buildModelGeometry(params, geoN, artCfg);
+		// Hidden blood (age and clot holds): the geometry waits for the
+		// moment the cells are shown again (rebuild), no per-frame cost.
+		if (!live && cellsHidden()) {
+			dirty = true;
+			return;
+		}
+		buildModelGeometry(params, geoN, artCfg, rcRed);
 		const changed = geoN.phTotal !== geoB.phTotal || geoN.minR !== geoB.minR || tablesDiffer(geoN, geoB);
 		if (changed) {
 			if (!live || cellsHidden()) {
@@ -710,6 +735,16 @@ export function createCutawayFlow(options = {}) {
 		refreshFlow();
 		applyVisibility();
 		if (api) syncDrawn();
+	}
+
+	/** Shown again after hidden changes: the geometry now, cells re-laid. */
+	function rebuild() {
+		if (!dirty) return;
+		dirty = false;
+		buildModelGeometry(params, geoN, artCfg, rcRed);
+		swapB();
+		relayout();
+		refreshFlow();
 	}
 
 	function swapB() {
@@ -741,7 +776,8 @@ export function createCutawayFlow(options = {}) {
 		state.holdRamp = 1;
 		state.returnT = -1;
 		state.lapse = false;
-		buildModelGeometry(params, geoN, artCfg);
+		dirty = false;
+		buildModelGeometry(params, geoN, artCfg, rcRed);
 		swapB();
 		state.G = 0;
 		relayout();
@@ -974,13 +1010,13 @@ export function createCutawayFlow(options = {}) {
 
 	/** Labels for the strip (numbers; SCRIPT formats them). */
 	const labels = {
-		magnification: MODEL_MAGNIFICATION,
-		mmPerMetre: 1000 / MODEL_MAGNIFICATION,
+		magnification: mag,
+		mmPerMetre: 1000 / mag,
 		/** Enlargement against the model, exact and as shown ({CN}). */
-		N: MODEL_ENLARGEMENT,
-		CN: twoFigures(MODEL_ENLARGEMENT),
+		N: MODEL_ENLARGEMENT / scale,
+		CN: twoFigures(MODEL_ENLARGEMENT / scale),
 		drawnRedMm: MODEL_DRAWN_RED_M * 1000,
-		trueRedAtModelMm: RED_DIAMETER_UM.mode * 1e-3 * MODEL_MAGNIFICATION,
+		trueRedAtModelMm: RED_DIAMETER_UM.mode * 1e-3 * mag,
 		/** The model's slow motion (time "about {K} times slower"). */
 		get K() {
 			return state.lapse ? fragment.state.lapseK : state.K;
@@ -1006,10 +1042,14 @@ export function createCutawayFlow(options = {}) {
 		 *               lapseValue(ageClock(labels.ageLapse.runs)) of
 		 *               src/scenes/strip-values.js («Секундэд 20 сар»);
 		 *   'hidden'    the blood is hidden for another reason (no speed
-		 *               of the model's blood is shown).
+		 *               of the model's blood is shown);
+		 *   'fast'      a V3.1 clot hold: «{R}× хурдан» with Rlabel;
+		 *   'model'     the V3.1 tear: «Загвар», no clock.
 		 */
 		get timeMode() {
 			const k = state.labelKey;
+			if (k === 'clotLapse') return 'fast';
+			if (k === 'modelAnimation') return 'model';
 			return k === 'slowMotion' || k === 'fragmentLapse' ? 'slow' : k === 'still' ? 'still' : k === 'ageLapse' ? 'ageLapse' : 'hidden';
 		},
 		/** The age dial's time-lapse (F-153, AGE_SCHEDULE_U01): runs
@@ -1085,6 +1125,11 @@ export function createCutawayFlow(options = {}) {
 		lanes: built,
 		state,
 		params,
+		/** V3.1: the art's frame scale and the cells' size factor (1 / it). */
+		sectionScale: scale,
+		cellFactor: cf,
+		/** The art's section function when given (section-v31.js). */
+		artSection: artCfg ? artCfg.section : null,
 		labels,
 		profile,
 		fragment,
@@ -1114,7 +1159,8 @@ export function createCutawayFlow(options = {}) {
 		setFlowHidden(on) {
 			state.flowHidden = !!on;
 			if (!on) state.ageRun = false;
-			if (!on && !state.lapse) {
+			if (!on && dirty && !cellsHidden()) rebuild();
+			else if (!on && !state.lapse) {
 				// Shown again: lay the cells for the geometry now.
 				relayout();
 			}
@@ -1133,10 +1179,20 @@ export function createCutawayFlow(options = {}) {
 		 *  (a visibility swap); the clock runs on. */
 		setTrueBlood(on) {
 			state.trueBlood = !!on;
-			if (!on) relayout();
+			if (!on && dirty && !cellsHidden()) rebuild();
+			else if (!on) relayout();
 			refreshFlow();
 			applyVisibility();
 			syncDrawn();
+		},
+		/** V3.1 story clock (section-v31.js): key null | 'clotLapse' |
+		 *  'modelAnimation', R the clot hold's factor; `run` false stops the
+		 *  model's travel (the tear: no clock, the cells stand). */
+		setClock(key, R = 0, run = true) {
+			state.clock = key || null;
+			state.R = R;
+			state.running = !!run;
+			refreshFlow();
 		},
 		/** Calm view: the model's time stops (ART K.2.5); the glass covers it. */
 		setCalm(on) {
@@ -1197,7 +1253,7 @@ export function modelCellAt(model, group, i, out) {
 	const ld = group.laneData;
 	const sd = group.slotData;
 	const kind = group.kind;
-	const rc = modelCellRadius(kind, 0);
+	const rc = modelCellRadius(kind, 0, model.cellFactor || 1);
 	const rho = ld[4 * i];
 	const psi = ld[4 * i + 1];
 	const Ra0 = Math.max(R0 - rc, rc);
@@ -1270,7 +1326,8 @@ export function createModelCellRecord() {
 export function modelSpeeds(model) {
 	const st = model.state;
 	const g = model.geometry;
-	const mean = (MODEL_MEAN_SPEED * st.q) / st.K;
+	// Room metres per second (the section's frame is scaled by sectionScale).
+	const mean = (MODEL_MEAN_SPEED * st.q * (model.sectionScale || 1)) / st.K;
 	const throat = mean / Math.max(g.minR * g.minR, 1e-6);
 	const toDeg = (v) => (v / MODEL_VIEW_DISTANCE) / DEG;
 	return {

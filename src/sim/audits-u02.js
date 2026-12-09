@@ -19,12 +19,14 @@ import {
 	createRideProfile,
 	rideCellAt,
 	rideSpeedFactor,
+	rideSpin,
 	rideTravelFactor,
 	rideWallFlow,
 } from './ride.js';
 import { createEcg, ecgComplex } from './ecg.js';
 import { createLadStory, ladNarrowing, levelLabels, streakSpeed, streakTable } from './body-u02.js';
 import { createCardiacDriver } from './cardiac.js';
+import { selftestV31 } from './audits-v31.js';
 import { twoFigures } from './lanes.js';
 
 const DEG = Math.PI / 180;
@@ -225,7 +227,9 @@ export function selftestU02(o = {}) {
 					if (d < minPair) minPair = d;
 				}
 		}
-		const spinDegS = (0.5 * shear) / DEG;
+		// Jeffery orbit (bio V3 2.2): the flip's peak is the fastest turn.
+		const spin = rideSpin(shear);
+		const spinDegS = spin.maxDegS;
 		numbers.neighbours = {
 			lanes: n,
 			drawn: ride.meshes.length ? ride.meshes.map((m) => m.geometry.instanceCount) : null,
@@ -243,7 +247,7 @@ export function selftestU02(o = {}) {
 		};
 		add('N-01', worstRel < 0.01 && cross < 1e-9, { err: r3(worstRel), cross }, 'relative motion = (g / K)(y - d), along the axis only (UI-148, F-208 (2)): within 1 %, no cross-lane component');
 		add('N-02', maxAng <= p.vd + 1e-9, r3(maxAng / DEG), 'angular speed of every neighbour from E <= v / d (UI-148)');
-		add('N-03', spinDegS <= RIDE.spinMaxDegS && Math.abs(0.5 * WALL_SHEAR_RATE / p.K - 0.5 * shear) < 1e-12, r3(spinDegS), 'spin = real rate / K (half the shear, the same K) <= 10 deg/s (UI-148, F-208 (4))');
+		add('N-03', spinDegS <= RIDE.spinMaxDegS && Math.abs(WALL_SHEAR_RATE / p.K - shear) < 1e-12, { maxDegS: r3(spin.maxDegS), minDegS: r3(spin.minDegS), turnS: r3(spin.turnSeconds) }, 'turning on the shear clock of the same K, Jeffery orbit about the lateral axis: flip peak <= 10 deg/s (UI-148, F-208 (4), bio V3 2.2)');
 		add('N-04', minHead >= RIDE.keepOutM, r3(minHead), 'no cell surface within 1.0 m of the head moved 0.3 m, over the whole ride (UI-148, UI-07)');
 		add('N-05', minPair >= 0, r3(minPair), 'no two neighbours cut each other over the ride (sweep spheres)');
 		const ratio = ride.lanes.red / Math.max(1, ride.lanes.platelets);
@@ -255,7 +259,8 @@ export function selftestU02(o = {}) {
 		ride.prepare(1);
 		ride.seekEnd();
 		const ok = ride.setTrueDensity(true);
-		const refusedMoving = (() => {
+		// V3.1 (EXPERIENCE W3): the press is accepted while the pod moves.
+		const acceptedMoving = (() => {
 			ride.prepare(1);
 			ride.start(0, { cue: 0 });
 			ride.update(5);
@@ -263,10 +268,10 @@ export function selftestU02(o = {}) {
 			ride.calm(5);
 			ride.update(7);
 			ride.reset();
-			return r === false;
+			return r === true && !ride.state.trueDensity;
 		})();
 		numbers.trueDensity = { red: ride.stillLanes.red, platelets: ride.stillLanes.platelets, trueRed: r3(ride.stillLanes.trueRed), share: r3(ride.stillLanes.share), attempts: ride.stillLanes.attempts };
-		add('T-01', ok && refusedMoving && ride.stillLanes.share >= 0.5, numbers.trueDensity, 'still moment: set at the stop, refused while moving; at least half the true count placed without overlap (the backdrop closes the rest)');
+		add('T-01', ok && acceptedMoving && ride.stillLanes.share >= 0.5, numbers.trueDensity, 'true density: set at the stop and while moving (V3.1), off again at reset; at least half the true count placed without overlap (the backdrop closes the rest)');
 		ride.setTrueDensity(false);
 		ride.prepare(1);
 	}
@@ -478,6 +483,13 @@ export function selftestU02(o = {}) {
 		add('S-03', tab.L2.factor < 1 && tab.L2.note15, tab.L2.factor, 'L2 one reduced factor with V.note.15 (F-204 (11))');
 		const ll = levelLabels('L2', { table: tab });
 		add('B-02', ll.magnificationLabel === 5 && ll.timeMode === 'real' && ll.note15, ll, 'L2 strip: 5x, real time (no slowed clock), V.note.15 in turn');
+	}
+
+	/* ---------- V-xx: route V3.1 section story and rides (T-009) ---------- */
+	if (o.v31 !== false) {
+		const v = selftestV31({ seed: o.seed });
+		for (const r of v.results) results.push(r);
+		numbers.v31 = v.numbers;
 	}
 
 	const failed = results.filter((r) => !r.pass).map((r) => r.id);

@@ -15,6 +15,7 @@
  *   src/dev      the audits (audits.js) and cellAt for picking and checks
  */
 export * from './params.js';
+export * from './params-v31.js';
 export {
 	FLOW_DIR,
 	arteryToSeat,
@@ -174,3 +175,5 @@ export {
 	streakWave,
 } from './body-u02.js';
 export { selftestU02 } from './audits-u02.js';
+export { selftestV31 } from './audits-v31.js';
+export { CLOT_HOLD, ageHoldTable, clotArtParams, createHold, createSectionStory, toolsAt } from './section-v31.js';
