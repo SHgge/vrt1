@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-09 17:06 +0800 | HEAD at update: a3f66a5 (+ this commit) | Branch: dev
+Updated: 2026-12-09 17:15 +0800 | HEAD at update: 425e79d (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -11,7 +11,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   Waves A, B, B2, art polish DONE (eb74ad7, dca01cd): route V runs end to end (rides as fades). Details: task file.
   D-043 layout DONE 6591ec1; glass x1.2 c14f21e (D-044). Owner 16:27: no capsule in the room, panels farther -> D-045.
   D-046 (17:05) experience first / backdrop / WOW ride+sound -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
-  RUNNING T-009 wave 1: lesson (docs/lesson/EXPERIENCE-V3.md), art (src/bio, evidence T-009/backdrop, T-009/ride),
+  T-009 design doc DONE 425e79d; bio ruling RUNNING (docs/reviews/bio-2026-12-09-experience-v3.md). RUNNING: art (src/bio, evidence T-009/backdrop, T-009/ride),
   sound (src/audio, evidence T-009/sound). Re-launch any that is missing.
   RUNNING: xr-interaction-engineer on T-008 step 5c (D-045): pod only at L4, badge moved, route V panels ~1.6-1.8 m
   same angular size; evidence docs/research/evidence/T-008-nopod/. Re-launch if missing. Owner still to test ride=motion
@@ -34,8 +34,8 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 
 ## Uncommitted work expected
 
-- xr agent mid-edit for D-045 (src/core, src/scenes, src/dev, DEVICE_CHECKS): not committable until it reports;
-  snapshot refs/wip/20261209-165930. MASTER_PROMPT.md, st1.txt, st2.txt are not ours.
+- Running agents mid-edit (xr D-045: src/core, src/scenes, src/ui, docs; art: src/bio, src/dev/scene-u02-art.js;
+  sound: src/audio): not committable until each reports. Snapshot refs/wip/20261209-171532. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
