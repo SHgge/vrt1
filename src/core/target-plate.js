@@ -66,6 +66,7 @@ uniform vec3 cInk;
 uniform vec3 cRaised;
 uniform vec3 cDim;
 uniform vec3 cCyan;
+uniform float uRadius;
 
 float band( float e, float a, float b ) {
 	float w = max( fwidth( e ), 1e-5 );
@@ -85,6 +86,11 @@ void main() {
 	if ( hit < 0 ) discard;
 	vec2 q = p - r.xy;
 	vec2 d = abs( q ) - r.zw * 0.5;
+	// Rounded corners (route V calm bar, UI_RULES V.6; 0 = square as before).
+	if ( uRadius > 0.0 ) {
+		vec2 k = max( abs( q ) - ( r.zw * 0.5 - uRadius ), 0.0 );
+		if ( length( k ) > uRadius ) discard;
+	}
 	float e = min( - d.x, - d.y ); // distance to the nearest edge, inside
 	float state = f.x;
 	float hover = f.y;
@@ -119,6 +125,11 @@ void main() {
 		vec2 c = vec2( r.z * 0.5 - 5.0 * L, r.w * 0.5 - 5.0 * L );
 		line = max( line, 1.0 - smoothstep( 1.4 * L - fwidth( q.x ), 1.4 * L + fwidth( q.x ), length( q - c ) ) );
 	}
+	if ( uRadius > 0.0 ) {
+		// Edge distance of the rounded rectangle, so the outlines follow the corners.
+		vec2 k = max( abs( q ) - ( r.zw * 0.5 - uRadius ), 0.0 );
+		if ( k.x > 0.0 && k.y > 0.0 ) e = uRadius - length( k );
+	}
 	if ( hover > 0.5 && state < 0.5 ) line = max( line, band( e, 0.0, L ) );
 	if ( pressed > 0.5 ) line = max( line, band( e, 2.0 * L, 3.0 * L ) );
 	if ( progress > 0.0 ) {
@@ -147,9 +158,16 @@ void main() {
  *   map?: THREE.Texture | null,              // label texture
  *   uv?: [number, number, number, number],   // map region: offset u, v, scale u, v
  *   distance?: number,                       // viewing distance for line widths
+ *   palette?: { ink, raised, dim, cyan },    // colours (default: the dark panel palette)
+ *   radiusDeg?: number,                      // corner radius (route V calm bar; default 0)
  * }} options  target x / y are the CENTRE in quad-local metres
  */
-export function createTargetPlate({ name, width, height, targets, map = null, uv = [0, 0, 1, 1], distance = SHELL_RADIUS }) {
+export const PLATE_DARK = Object.freeze({ ink: 0x141a21, raised: 0x232b34, dim: 0xb9c1c9, cyan: 0x62d6e8 });
+/** Route V light plates (UI_RULES V.6): warm-white plate, hover a shade
+ *  darker, outlines in the deep-teal accent (src/ui/text.js LIGHT). */
+export const PLATE_LIGHT = Object.freeze({ ink: 0xe4dfd6, raised: 0xd6cfc2, dim: 0x5c6670, cyan: 0x08505c });
+
+export function createTargetPlate({ name, width, height, targets, map = null, uv = [0, 0, 1, 1], distance = SHELL_RADIUS, palette = PLATE_DARK, radiusDeg = 0 }) {
 	if (targets.length > MAX_TARGETS) throw new Error(`${name}: at most ${MAX_TARGETS} targets`);
 	const rects = [];
 	const flags = [];
@@ -173,10 +191,11 @@ export function createTargetPlate({ name, width, height, targets, map = null, uv
 			uLine: { value: lineMetres(0.16, distance) },
 			uDash: { value: lineMetres(0.55, distance) },
 			uTime: { value: 0 },
-			cInk: { value: new THREE.Color(0x141a21) },
-			cRaised: { value: new THREE.Color(0x232b34) },
-			cDim: { value: new THREE.Color(0xb9c1c9) },
-			cCyan: { value: new THREE.Color(0x62d6e8) },
+			cInk: { value: new THREE.Color(palette.ink) },
+			cRaised: { value: new THREE.Color(palette.raised) },
+			cDim: { value: new THREE.Color(palette.dim) },
+			cCyan: { value: new THREE.Color(palette.cyan) },
+			uRadius: { value: radiusDeg > 0 ? lineMetres(radiusDeg, distance) : 0 },
 		},
 		toneMapped: false,
 	});

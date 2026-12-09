@@ -28,6 +28,7 @@ import {
 	baseHandle,
 	drawButtonRow,
 	drawDimmedBox,
+	drawPicture,
 	fitRecord,
 	hintMark,
 	makePanel,
@@ -370,7 +371,7 @@ export function createCardPanel({
 				ctx.beginPath();
 				ctx.rect(rect.x, rect.y, rect.w, rect.h);
 				ctx.clip();
-				k.picture.draw(ctx, rect, p);
+				drawPicture(p, k.picture, rect);
 				ctx.restore();
 			}
 			let ly = top + D * 0.5 + picH + D * 0.3;

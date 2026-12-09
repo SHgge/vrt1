@@ -106,6 +106,70 @@ export const ZOOM = Object.freeze({
 	skinMinD: 1.8,
 });
 
+/**
+ * BODY LAYOUT of route V (D-043, UI_RULES V.3a / V.6; 2026-12-09): at the
+ * body levels L0-L2 nothing that is read or pressed stands in front of the
+ * body, the in-body heart or its vessels. The words go to a READING CARD
+ * on the control side, the readings (label strip) under the ECG monitor
+ * on the read-out side, the control bar splits round the legs. Angles from
+ * E (yaw: the side's absolute value; the side follows the writing hand
+ * like zone S / zone M, UI-60). COMPUTED clearances (degrees of yaw):
+ *   L0 body with the arms |yaw| <= 7.4 -> card / strip inner edge 9.5: 2.1
+ *   L1 heart box -4.3..+5.4, L2 heart box -6.5..+7.7 (incl. the great-
+ *   vessel stubs), the L2 patient-heart target +8.2 -> 1.3 or more
+ *   level targets (`Body_Heart`, `Body_Artery_Exit`, `Model_Heart_LAD`):
+ *   |yaw| <= 8.2 at every level -> >= 1.3 (RU-11 gap 1.0)
+ *   L0 legs at the bar's elevation (0.25-0.41 m above the floor): |yaw|
+ *   <= 4.8 measured (3.6 planned) -> the bar's middle gap -5.5..+5.5: 0.7
+ * The layout holds at L3 (the cutaway, face at yaw 0, |yaw| <= 4.5; its
+ * long open section reaches about |yaw| 10, its last 0.5 degree behind the
+ * card's inner edge) too:
+ * route V uses it at L0-L3 (D-043 extended: the full panel hid the cutaway).
+ * At L1 / L2 the drawn-larger body fills the window; the card and the strip
+ * then cover parts of the shoulders and the arm vessels beside the chest,
+ * never the heart, its vessels or a level target.
+ */
+export const BODY_UI = Object.freeze({
+	/** Reading card (caption, full, question, cards): control side. Its
+	 *  top stands at `top` (+4: a caption's centre stays 0-15 degrees below
+	 *  the eye line, RU-10) and it grows downwards with its content to
+	 *  `bottom` (or `bottomWithInstrument` while a control-slot instrument
+	 *  stands under it); only a page taller than that raises its top, up to
+	 *  `topMax` (+12; the logo starts at yaw 31, so the two never meet). */
+	card: Object.freeze({ yaw: Object.freeze([9.5, 30.5]), top: 4, topMax: 12, bottom: -18.25, bottomWithInstrument: -9.25 }),
+	/** Label strip (values + note): read-out side, 1 degree under zone M. */
+	strip: Object.freeze({ yaw: Object.freeze([9.5, 30.5]), top: -3.5, bottom: -16.5 }),
+	/** Control-slot instruments under the card: the 8 x 8 instrument
+	 *  (stairs, age / replay dial, balloon) at yaw 15 (11..19) and the 7 x 4
+	 *  tap tab beside it at yaw 25 (21.5..28.5), both centred at -14.25. */
+	slot: Object.freeze({ yaw: 15, elev: -14.25, tabYaw: 25 }),
+	/** The calmer SPLIT control bar (whole route V): 4 degrees high (RU-11
+	 *  exits >= 4), the middle -5.5..+5.5 left free for the legs (measured in
+	 *  the first capture: the shins and their vessels reach |yaw| 4.8 at the
+	 *  bar's height, the 0.25 m legs plus the drawn vessels); widths from the
+	 *  measured words at TITLE size (BAR_METRICS_CALM: icon 2.0, paddings
+	 *  0.6 / 0.3, gap 0.4, 90 % share): Цэс 9.0, Тайван 13.0, Алгасах 14.5. */
+	bar: Object.freeze({
+		elev: -21.5,
+		heightDeg: 4,
+		teacherYaw: -32,
+		radiusDeg: 0.6,
+		targets: Object.freeze([
+			Object.freeze({ id: 'menu', yaw: Object.freeze([-29, -20]), iconSide: 'left' }),
+			Object.freeze({ id: 'calm', yaw: Object.freeze([-18.5, -5.5]), iconSide: 'left' }),
+			Object.freeze({ id: 'skip', yaw: Object.freeze([5.5, 20]), iconSide: 'right' }),
+		]),
+	}),
+	/** The supply legend of V5-05 (ROOM.call.1-2): above the monitor on the
+	 *  read-out side (top-centre of the plate; D as LEGEND of room-layout). */
+	legend: Object.freeze({ yaw: 26, topElev: 15, D: 1.45 }),
+	/** The adult ride test mark «Туршилт» (dev builds, `ride=motion`): above
+	 *  the monitor on the read-out side, not a target. */
+	testMark: Object.freeze({ yaw: 26, elev: 8.6, heightDeg: 1.8 }),
+	/** Clearances the layout is computed for (see above). */
+	clear: Object.freeze({ bodyL0Yaw: 7.4, heartL2Yaw: 7.7, targetYaw: 8.2, legsYaw: 4.8 }),
+});
+
 /** Cut face centre of the Update 01 cutaway (room-stations.js frame). */
 export const CUTAWAY_SPOT = Object.freeze({ yaw: 0, elev: 3.0, D: 1.55 });
 

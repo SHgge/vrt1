@@ -24,7 +24,7 @@
  * Owner: lesson-designer; carried over from VR BioLab and rebuilt in T-005.
  */
 import * as THREE from 'three';
-import { COLORS, SHELL_RADIUS, classFont, roundRectPath } from './text.js';
+import { COLORS, PALETTES, PANEL_STYLE, SHELL_RADIUS, classFont, getPanelTheme, roundRectPath, withPalette } from './text.js';
 import { fontCss } from './font.js';
 
 /** Default canvas: a full reading panel (UI-38, 1024 x 512 on 0.96 x 0.48 m). */
@@ -72,9 +72,29 @@ const hintMaterial = new THREE.MeshBasicMaterial({
 });
 hintMaterial.name = 'UI_HintOutlineMaterial';
 
+/** Pressed look of the light theme (UI_RULES V.6): a thick outline round
+ *  the pressed button for 0.18 s, then the hover outline again. */
+const PRESS_DEG = 0.4;
+const PRESS_S = 0.18;
+const pressedPanels = new Set();
+
 /** Once per frame while a hint 2 is shown (no allocation). */
 export function updatePanelHints(seconds) {
 	hintMaterial.opacity = 0.55 + 0.45 * Math.cos(seconds * Math.PI);
+	if (pressedPanels.size) {
+		const t = performance.now() / 1000;
+		for (const p of pressedPanels) {
+			if (t < p._pressUntil) continue;
+			pressedPanels.delete(p);
+			p._pressUntil = 0;
+			p._showOutline(p.hoveredButton);
+		}
+	}
+}
+
+/** The hint-2 outline colour of the theme in force (one shared material). */
+export function applyHintTheme(theme) {
+	hintMaterial.color.set((PALETTES[theme] || PALETTES.dark).accent);
 }
 
 export class Panel {
@@ -103,6 +123,9 @@ export class Panel {
 		this.width = width;
 		this.height = height;
 		this.distance = distance;
+		/** Panel theme (src/ui/text.js setPanelTheme): 'dark' or 'light'. */
+		this.theme = getPanelTheme();
+		this._pressUntil = 0;
 		/** Logical px per metre, the same on both axes. */
 		this.pxPerMetre = canvasW / width;
 		this.canvasW = canvasW;
@@ -131,6 +154,9 @@ export class Panel {
 			fog: false,
 			side: THREE.FrontSide,
 		});
+		// Light theme: rounded corners and a card shorter than its quad are
+		// cut by alpha TEST (still opaque, writes depth; UI-32).
+		if (this.theme === 'light') this.material.alphaTest = 0.5;
 		this.opaque = opaque;
 
 		this._mesh = new THREE.Mesh(
@@ -156,7 +182,7 @@ export class Panel {
 		/** Hint-2 outline mesh (built below) and the target it marks (UI-86). */
 		this.hintedButton = null;
 		this._outlineMaterial = new THREE.MeshBasicMaterial({
-			color: COLORS.cyan,
+			color: (PALETTES[this.theme] || PALETTES.dark).accent,
 			toneMapped: false,
 			fog: false,
 		});
@@ -205,7 +231,7 @@ export class Panel {
 	redraw(key, draw) {
 		if (key !== null && key === this.contentKey) return false;
 		this.clear();
-		draw(this);
+		withPalette(this.theme, () => draw(this));
 		this.contentKey = key;
 		this.update();
 		return true;
@@ -248,12 +274,35 @@ export class Panel {
 	/** Opaque body with an inset border (UI-32: alpha 1 under text). */
 	drawBackground(color = COLORS.ink, borderColor = null) {
 		const ctx = this.ctx;
+		if (this.theme === 'light') {
+			this.drawCard(this.canvasH, color);
+			return;
+		}
 		ctx.fillStyle = color;
 		ctx.fillRect(0, 0, this.canvasW, this.canvasH);
 		if (borderColor) {
 			ctx.strokeStyle = borderColor;
 			ctx.lineWidth = 2;
 			ctx.strokeRect(1, 1, this.canvasW - 2, this.canvasH - 2);
+		}
+	}
+
+	/**
+	 * Light theme card (UI_RULES V.6): rounded rectangle of height `h`
+	 * (canvas px, from the top) in Panel Ink with a thin border; the rest of
+	 * the canvas stays transparent (alpha-tested away).
+	 */
+	drawCard(h = this.canvasH, color = COLORS.ink) {
+		const ctx = this.ctx;
+		const bw = Math.max(1.5, this.degPx(PANEL_STYLE.borderDeg));
+		const r = this.degPx(PANEL_STYLE.radiusDeg);
+		roundRectPath(ctx, bw / 2, bw / 2, this.canvasW - bw, h - bw, r);
+		ctx.fillStyle = color;
+		ctx.fill();
+		if (COLORS.border) {
+			ctx.strokeStyle = COLORS.border;
+			ctx.lineWidth = bw;
+			ctx.stroke();
 		}
 	}
 
@@ -281,16 +330,21 @@ export class Panel {
 	 *   x: number, y: number, w: number, h: number, font?: string,
 	 *   onClick: (controller: object|null) => void }} def
 	 */
-	drawButton({ id, label, sublabel, x, y, w, h, font, onClick }) {
+	drawButton({ id, label, sublabel, x, y, w, h, font, onClick, primary = false }) {
 		const ctx = this.ctx;
-		roundRectPath(ctx, x, y, w, h, Math.min(12, h / 6));
-		ctx.fillStyle = COLORS.raised;
+		const light = this.theme === 'light';
+		roundRectPath(ctx, x, y, w, h, light ? Math.min(this.degPx(PANEL_STYLE.buttonRadiusDeg), h / 4) : Math.min(12, h / 6));
+		// Light theme (UI_RULES V.6): PRIMARY = accent fill, light label;
+		// SECONDARY = raised fill with an accent rim, ink label.
+		ctx.fillStyle = light && primary ? COLORS.accent : COLORS.raised;
 		ctx.fill();
-		ctx.strokeStyle = COLORS.cyan;
-		ctx.lineWidth = Math.max(2, this.degPx(0.15));
-		ctx.stroke();
+		if (!(light && primary)) {
+			ctx.strokeStyle = COLORS.cyan;
+			ctx.lineWidth = Math.max(2, this.degPx(PANEL_STYLE.rimDeg));
+			ctx.stroke();
+		}
 
-		ctx.fillStyle = COLORS.text;
+		ctx.fillStyle = light && primary ? COLORS.onAccent : COLORS.text;
 		ctx.font = font || this.font('TITLE').css;
 		ctx.textAlign = 'center';
 		ctx.textBaseline = 'middle';
@@ -343,7 +397,8 @@ export class Panel {
 			return;
 		}
 		const k = 1 / this.pxPerMetre;
-		const t = 2 * this.distance * Math.tan((OUTLINE_DEG * Math.PI) / 360);
+		const deg = this._pressUntil > 0 ? PRESS_DEG : OUTLINE_DEG;
+		const t = 2 * this.distance * Math.tan((deg * Math.PI) / 360);
 		setFrame(o.geometry, (r.w * k) / 2 + t, (r.h * k) / 2 + t, t);
 		o.position.set((r.x + r.w / 2) * k - this.width / 2, this.height / 2 - (r.y + r.h / 2) * k, OUTLINE_LIFT);
 		o.name = `${this._mesh.name || 'UI_Panel'}_Hover_${id}`;
@@ -373,6 +428,17 @@ export class Panel {
 		const known = id !== null && this.buttons.some((b) => b.id === id);
 		this._showOutline(known ? id : null);
 		if (this.onHoverChange) this.onHoverChange(id);
+	}
+
+	/**
+	 * Pressed look (light theme; UI_RULES V.6): a thick outline round the
+	 * button for 0.18 s (geometry, no redraw), then the hover outline.
+	 */
+	pressFlash(id) {
+		if (this.theme !== 'light' || !this._outlines.has(id)) return;
+		this._pressUntil = performance.now() / 1000 + PRESS_S;
+		pressedPanels.add(this);
+		this._showOutline(id);
 	}
 
 	/** 0..1 material alpha for fades; the body is opaque again at 1. */

@@ -34,12 +34,15 @@ import { META, STRINGS, fill, lines } from '../lesson/strings.js';
 import { NEXT, caption, charsOf, hinter, nextButton, termOf } from './pages.js';
 import { RISK_CARDS, bridge3Page, diagramPage, p3Page, questionPage } from '../ui/story-pages.js';
 import { U02_LEVELS, planMoments, planRowIds, rideFadeFromLocation } from '../lesson/plan-u02.js';
+import { createSideCard, createSideStrip } from '../ui/side-panel.js';
 import { enterAudioBody, playCue } from '../audio/engine.js';
 import { getRideSettings, setRideAsCell } from '../core/ride.js';
 import { getTapMode, onTapMode } from '../core/tap-tab.js';
 import { isDemo, scene3PresetFromLocation } from '../lesson/route.js';
+import { BODY_UI } from '../core/u02-layout.js';
 // Importing the pack registers the route V rows into STRINGS / META.
 import { PACK } from '../lesson/strings-u02.js';
+import { PLATE_LIGHT } from '../core/target-plate.js';
 import { createSymbolButton } from './instruments.js';
 import { createU02World } from './u02-world.js';
 import { emergencyValues } from '../lesson/emergency.js';
@@ -62,10 +65,15 @@ export function u02PresetsFromLocation(search = typeof location !== 'undefined' 
 }
 
 /** The stage options of route V (built before the lesson: the ECG trace
- *  on the monitor, the menu switch «Капсулаар аялах» SCRIPT V.menu.1). */
+ *  on the monitor, the menu switch «Капсулаар аялах» SCRIPT V.menu.1; the
+ *  light panel style, the body layout and the calmer split bar of D-043,
+ *  UI_RULES V.3a / V.6). */
 let ecgFn = null;
 export function u02StageOptions() {
 	return {
+		theme: 'light',
+		bodyLayout: { createSideCard, createSideStrip, slot: BODY_UI.slot },
+		bar: { ...BODY_UI.bar, palette: PLATE_LIGHT },
 		monitor: { readout: 'ecg', ecgSource: (out) => (ecgFn ? ecgFn(out) : null) },
 		menuRows: () => [{ id: 'menu-ride', label: STRINGS['V.menu.1'] }],
 		onMenuRow: (id) => {
@@ -215,6 +223,9 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 			const ok = e.id === 'ride-go' ? world.ride.start(null) : world.ride.window();
 			if (ok) {
 				note(`ride${n}`, `ride ${n}: ${e.id === 'ride-go' ? 'Явах' : 'Цонхоор харах'} -> ${world.ride.form}`);
+				// A ride in motion is SEEN: the page leaves the window while the
+				// vessel slides past (D-043; the countdown and the bar stay).
+				if (world.ride.form === 'motion') stage.show(null);
 				break;
 			}
 			ctx.again();

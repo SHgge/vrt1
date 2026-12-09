@@ -66,12 +66,83 @@ const CAP_EM = 0.728;
  *  bible; its red channel 242 is over the 240 of UI-32, so it is drawn at
  *  #F0EDE4 here (reported to the art owner). Contrast on Panel Ink: text
  *  15.0:1, dim text 9.6:1, cyan 10.3:1; text on Panel Raised 12.2:1 (WCAG formula). */
-export const COLORS = Object.freeze({
+const DARK = Object.freeze({
 	ink: '#141a21',
 	raised: '#232b34',
 	text: '#f0ede4',
 	dim: '#b9c1c9',
 	cyan: '#62d6e8',
+	/** Route V panel style keys (UI_RULES V.6); in the dark theme they
+	 *  repeat the dark palette so a dark panel draws as before. */
+	accent: '#62d6e8',
+	onAccent: '#141a21',
+	border: null,
+	well: '#232b34',
+});
+
+/**
+ * The LIGHT panel theme of route V (UI_RULES V.6 "panel style", D-043;
+ * owner request 2026-12-09): a warm-white card in the Powder room, dark
+ * ink text, one deep-teal accent. WCAG contrast (computed): text on the
+ * card 12.3:1, dim text 7.1:1, the accent (outlines, icons, marks) 7.3:1,
+ * the label on a primary (accent-filled) button 7.7:1; every channel
+ * <= 240 (UI-32). `cyan` is the accent here, so every outline, icon and
+ * mark that the dark theme draws in UI Cyan is teal on the light card.
+ * Pictures keep the DARK palette inside a dark picture well (`well`).
+ */
+const LIGHT = Object.freeze({
+	ink: '#ece8e0',
+	raised: '#ded8cd',
+	text: '#1d2730',
+	dim: '#424c56',
+	cyan: '#08505c',
+	accent: '#08505c',
+	onAccent: '#f0ede4',
+	border: '#bdb4a5',
+	well: '#232b34',
+});
+export const PALETTES = Object.freeze({ dark: DARK, light: LIGHT });
+
+/** The palette in force for the drawing in progress. NOT frozen: a panel
+ *  of the light theme applies LIGHT around its own (synchronous) redraw
+ *  (`withPalette`) and restores it after; outside a draw it is DARK. */
+export const COLORS = { ...DARK };
+
+let panelTheme = 'dark';
+/** Theme of the panels built FROM NOW ON ('dark' | 'light'); route V sets
+ *  'light' before its stage builds (src/scenes/stage.js). */
+export function setPanelTheme(name) {
+	panelTheme = name === 'light' ? 'light' : 'dark';
+}
+export function getPanelTheme() {
+	return panelTheme;
+}
+
+/** Runs `fn` with the palette of `theme` in COLORS; restores it after. */
+export function withPalette(theme, fn) {
+	const want = PALETTES[theme] || DARK;
+	if (COLORS.ink === want.ink && COLORS.text === want.text) return fn();
+	const prev = { ...COLORS };
+	Object.assign(COLORS, want);
+	try {
+		return fn();
+	} finally {
+		Object.assign(COLORS, prev);
+	}
+}
+
+/**
+ * Panel style of the light theme (UI_RULES V.6): ONE corner radius, one
+ * border, one padding, in degrees (canvas px follow from the panel).
+ */
+export const PANEL_STYLE = Object.freeze({
+	radiusDeg: 0.9,
+	borderDeg: 0.1,
+	padDeg: 1.0,
+	buttonRadiusDeg: 0.6,
+	/** Secondary button rim and hover / pressed outline line. */
+	rimDeg: 0.15,
+	wellRadiusDeg: 0.5,
 });
 
 let ladder = CLASS_DEG;

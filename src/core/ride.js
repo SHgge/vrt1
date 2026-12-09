@@ -195,6 +195,20 @@ export function parseRidePreset(search = '') {
 	return q.get('ride') === 'fade' ? 'fade' : null;
 }
 
+/**
+ * The ADULT ride test override (D-043 item 2; DC-UI-30): `ride=motion` in
+ * the link runs the real capsule motion on route V although
+ * RIDE_MOTION_APPROVED is false. Only where `devBuild` is true (the lesson
+ * passes the build constant __DEV__, false in `npm run build:prod`, so the
+ * student build can never turn it on); every limit of UI-140..UI-150, the
+ * calm stop, the countdown and the ledger (UI-144) still apply; `ride=fade`
+ * wins over it.
+ */
+export function parseRideMotionTest(search = '', devBuild = false) {
+	if (!devBuild) return false;
+	return new URLSearchParams(search).get('ride') === 'motion';
+}
+
 /** The lesson calls this once at boot with the route's preset (UI-146). */
 export function applyRidePreset(preset) {
 	settings.preset = preset === 'fade' ? 'fade' : null;

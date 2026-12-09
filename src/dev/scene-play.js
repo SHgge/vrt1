@@ -42,7 +42,10 @@
  * (`preview=1&u02=1`, T-008 B2): the body room's level targets, the
  * cutaway's dials, the stairs and balloon buttons, «Явах» (ridewin=1:
  * «Цонхоор харах»); runstop=<s> with stop=<dial step> presses the dial and
- * stops <s> s into the run; report `u02` (todo, predictions, totals). Run with
+ * stops <s> s into the run; report `u02` (todo, predictions, totals);
+ * ridestop=<s> (with `ride=motion`, dev builds) stops <s> s after a ride
+ * started moving; desk=1 ends the XR session at a stop, so the capture is
+ * the desktop camera's frame of the same page (T-008, D-043). Run with
  *   bash tools/shot.sh --timeout 600000 dev=play
  * (NOT with xr=1: the driver enters the session itself, before
  * [SHOT_READY]).
@@ -428,6 +431,22 @@ export function startDevScene(globals, frameHooks, options) {
 	const skipped = new Set();
 	const driver = { s207: false, goInTried: false, diverted: false, calmAsked: false, s501: 0, wrongTried: {} };
 	const { stage, engine, world1 } = lesson;
+	// Route V side card (D-043): lines that took >= 3 rows, pages drawn at
+	// the 1.4-degree size or not fitting, collected per page (for bio).
+	const side = { long: new Map(), compact: new Set(), overflow: new Set() };
+	if (stage.sideCard)
+		stage.onShow(() => {
+			setTimeout(() => {
+				const sc = stage.sideCard;
+				if (!sc.mesh.visible) return;
+				const r = sc.report();
+				const cur = engine.current;
+				const at = cur ? cur.step : '-';
+				for (const l of r.long) side.long.set(`${at} ${l.id}`, `${l.rows} rows: ${l.text}`);
+				if (r.compact) side.compact.add(`${at} ${(r.fit[0] || {}).text || ''}`);
+				for (const o of r.overflow) side.overflow.add(`${at} ${o}`);
+			}, 600);
+		});
 	const interactions = stage.interactions;
 	const result = {
 		name: 'play',
@@ -973,9 +992,25 @@ export function startDevScene(globals, frameHooks, options) {
 				await frames(3);
 				continue;
 			}
+			// `ridestop=<s>` (route V with `ride=motion`, D-043 evidence): stop
+			// <s> s after the capsule started moving (a mid-cruise capture).
+			if (q.ridestop && lesson.u02 && lesson.u02.world.ride.state === 'motion') {
+				driver.rideMotionAt = driver.rideMotionAt || performance.now();
+				if (performance.now() - driver.rideMotionAt >= Number(q.ridestop) * 1000) {
+					result.ride = lesson.u02.world.report().ride;
+					result.phase = `stopped in ride motion ${q.ridestop} s after it started`;
+					return;
+				}
+			}
 			if (stopAt && cur && cur.step === stopAt && stage.shown && cur.record.pages >= stopPage && !isWorldFadeRunning()) {
 				// `stopwait=<s>`: wait longer before the capture (route V: the blocked sequence plays 5 s).
 				await sleep(Number(q.stopwait) > 0 ? Number(q.stopwait) * 1000 : 1500);
+				// `desk=1` (T-008, D-043 evidence): end the emulated XR session so
+				// the capture is the DESKTOP camera's frame of the same page.
+				if (q.desk === '1' && renderer.xr.isPresenting) {
+					await renderer.xr.getSession().end();
+					await frames(10);
+				}
 				result.phase = `stopped at ${stopAt}`;
 				return;
 			}
@@ -1109,6 +1144,7 @@ export function startDevScene(globals, frameHooks, options) {
 		const sh = stage.shown;
 		result.shownAtEnd = sh ? { kind: sh.kind, value: sh.content.value || null, lines: sh.content.lines || sh.content.body || null, buttons: buttonsOf(stage, sh.kind) } : null;
 		result.log = { code: lesson.log.data.code, fit: lesson.log.data.fit, hand: lesson.log.data.hand, predictions: lesson.log.data.predictions };
+		if (stage.sideCard) result.sideCard = { long: [...side.long].map(([k, v]) => `${k}: ${v}`), compact: [...side.compact], overflow: [...side.overflow] };
 		result.wallS = round1((performance.now() - t0) / 1000);
 		result.ok = result.errors.length === 0 && (lesson.ended || !!stopAt);
 		console.log(`[PLAY] ${JSON.stringify({ ok: result.ok, errors: result.errors, scenes: result.scenes, steps: result.steps.map((x) => `${x.id} ${x.status} a${x.active} m${x.modelS}/${x.target}`) })}`);

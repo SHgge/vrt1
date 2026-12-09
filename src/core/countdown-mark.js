@@ -14,16 +14,17 @@
  */
 import * as THREE from 'three';
 
+import { WEIGHT_BOLD, fontCss, fontReady } from '../ui/font.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { spanMetres } from './layout.js';
 
-export function createCountdownMark({ count = 3, dotDeg = 0.7, gapDeg = 0.7, lineDeg = 0.16, distance = 1.25 } = {}) {
+export function createCountdownMark({ count = 3, dotDeg = 0.7, gapDeg = 0.7, lineDeg = 0.16, distance = 1.25, color = 0x62d6e8 } = {}) {
 	const group = new THREE.Group();
 	group.name = 'UI_RideCountdown';
 	const r = spanMetres(dotDeg, distance) / 2;
 	const w = spanMetres(lineDeg, distance);
 	const step = 2 * r + spanMetres(gapDeg, distance);
-	const mat = new THREE.MeshBasicMaterial({ color: 0x62d6e8, fog: false, toneMapped: false });
+	const mat = new THREE.MeshBasicMaterial({ color, fog: false, toneMapped: false });
 	mat.name = 'UI_RideCountdownMaterial';
 	const ringGeo = mergeGeometries(
 		Array.from({ length: count }, (_, i) => {
@@ -60,4 +61,48 @@ export function createCountdownMark({ count = 3, dotDeg = 0.7, gapDeg = 0.7, lin
 			return Math.max(0, filled);
 		},
 	};
+}
+
+/**
+ * The ADULT ride test mark (D-043 item 2; `ride=motion`, dev builds only):
+ * a small warm-white chip with one word in the accent ink, drawn ONCE into
+ * a 256 x 64 canvas when the font is ready (no per-frame upload). Not a
+ * target (the ray passes through), fog off, a child of the cockpit.
+ * Height 1.8 degrees (word at 1.3 degrees, bold), width 7.2 degrees.
+ */
+export function createTestMark({ text, heightDeg = 1.8, widthDeg = 7.2, distance = 1.25 } = {}) {
+	const canvas = document.createElement('canvas');
+	canvas.width = 256;
+	canvas.height = 64;
+	const tex = new THREE.CanvasTexture(canvas);
+	tex.colorSpace = THREE.SRGBColorSpace;
+	const mat = new THREE.MeshBasicMaterial({ map: tex, fog: false, toneMapped: false, alphaTest: 0.5 });
+	mat.name = 'UI_TestMarkMaterial';
+	const mesh = new THREE.Mesh(new THREE.PlaneGeometry(spanMetres(widthDeg, distance), spanMetres(heightDeg, distance)), mat);
+	mesh.name = 'UI_RideTestMark';
+	mesh.raycast = () => {};
+	fontReady.then(() => {
+		const ctx = canvas.getContext('2d');
+		const r = 18;
+		ctx.clearRect(0, 0, 256, 64);
+		ctx.beginPath();
+		ctx.moveTo(r, 2);
+		ctx.arcTo(254, 2, 254, 62, r);
+		ctx.arcTo(254, 62, 2, 62, r);
+		ctx.arcTo(2, 62, 2, 2, r);
+		ctx.arcTo(2, 2, 254, 2, r);
+		ctx.closePath();
+		ctx.fillStyle = '#ece8e0';
+		ctx.fill();
+		ctx.lineWidth = 3;
+		ctx.strokeStyle = '#a8551e';
+		ctx.stroke();
+		ctx.fillStyle = '#7a3b12';
+		ctx.font = fontCss((64 * 1.3) / heightDeg, WEIGHT_BOLD);
+		ctx.textAlign = 'center';
+		ctx.textBaseline = 'middle';
+		ctx.fillText(text, 128, 34);
+		tex.needsUpdate = true;
+	});
+	return { mesh };
 }

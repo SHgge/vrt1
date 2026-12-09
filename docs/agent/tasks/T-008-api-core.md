@@ -139,6 +139,51 @@ monitor.update(delta);                   // as before (LIVE frames only; PAUSED 
 - Cost: meshes `Cockpit_Ecg_TraceA`, `Cockpit_Ecg_TraceB`, `Cockpit_Ecg_Head` (+3 draws; the needle's -1: net +2);
   1,028 segments per buffer (2.5 ms samples); writes only when a beat arrives (one `addUpdateRange` per touched buffer).
 
+## 4a. Body layout, light panel style, adult ride test (D-043, 2026-12-09)
+
+Rules: UI_RULES V.3a (UI-159..UI-162), V.6 (UI-163..UI-167), J.18. Numbers: `BODY_UI` in `src/core/u02-layout.js`.
+
+```js
+// route V only: u02StageOptions() (src/scenes/u02-lesson.js) passes, from the u02 chunk,
+createStage({ ..., theme: 'light',
+  bodyLayout: { createSideCard, createSideStrip, slot: BODY_UI.slot },   // src/ui/side-panel.js
+  bar: { ...BODY_UI.bar, palette: PLATE_LIGHT } });                      // the split bar
+stage.setBodyLayout(on)      // ONLY in a covered frame; u02-world calls it in every level swap (L0-L3 on, L4 off)
+stage.bodyLayout             // true while the side card / strip are in use
+stage.handles[kind]          // getter: the handle that shows that kind NOW (the side card in the body layout)
+stage.strip                  // getter: the strip in use (UI_LabelStrip_Side in the body layout)
+stage.sideCard.report()      // fit rows { id, text, rows, compact }, long (>= 3 rows), compact, overflow, cardDeg {top, bottom, yaw}
+```
+
+- Side card `UI_SideCard`: one handle for caption / full / question / cards (content + `page` kind + `instrument`);
+  lines broken at spaces (SCRIPT unchanged); the transparent rest of its quad never takes the ray.
+- Side strip `UI_LabelStrip_Side`: values as wrapping fields (an empty value is not drawn), the note broken at spaces.
+- Slot objects in the body layout: the control instrument at (yaw 15, -14.25), the tap tab at (25, -14.25), mirrored
+  with the writing hand; `addSlotObject` / `setControlSide` place them.
+- Light style: `setPanelTheme('light')` before the panels are built (stage does it from `theme`); every Panel keeps
+  its theme and draws with it (`withPalette`); `drawButton({ primary })`; `panel.pressFlash(id)` (stage calls it on
+  every panel press); pictures in a dark well (`drawPicture`); target plates `palette` / `radiusDeg`; bar
+  `createControlBar({ spec })`, `barLabelQuad(d, spec)`, `createBarLabelDrawer(words, quad, { theme, calm })`.
+  Dark theme paths draw exactly as before (route U, student build).
+- Ride page in motion: `ridePage` hides the page after a start in the motion form (the countdown and the bar stay).
+
+ADULT RIDE TEST (DC-UI-30 step 4; UI-162): `ride=motion` on a route V link, dev server only.
+- Link (owner on the Quest, same Wi-Fi): `https://<LAN>:8081/?preview=1&u02=1&ride=motion` (LAN address from
+  `bash tools/dev.sh status`). Short route for more rides sooner: add `&route=short`.
+- `parseRideMotionTest(search, __DEV__)` in `src/core/ride.js` -> `allowUnapprovedMotion` of the lesson's ride
+  controller; `__DEV__` is false in `npm run build:prod`, so the published / student build cannot run it.
+  `RIDE_MOTION_APPROVED` stays false. `ride=fade` wins; the menu switch «Капсулаар аялах» off wins.
+- Shows «Туршилт» (7.2 x 1.8 degrees, above the ECG monitor). If the mark is absent, the test is NOT running.
+- All limits hold: profile (K 2,200, d 3.5 m, 18 / 16 / 15 s), 1.2 s cue with the countdown dots, start only by the
+  «Явах» press, calm stop (1.0 s, glass first), skip stop, <= 3 rides, <= 60 s of motion, >= 60 s between rides
+  (a ride closer than 60 s to the last stop runs as a fade: the log says why), a calm view in a ride makes later
+  rides fades unless the student switches the ride back on.
+- What the adult does (DC-UI-30 step 4): play route V to V3-01 «Судсанд орох»; on the ride page press «Явах»; watch
+  the 3 dots, the ride (about 18 s), the stop; say the FMS number (0-20) after each ride; ride 2 (V5-02) and ride 3
+  (V6-03, main only) the same; then the three rows of step (5). Stop rule of V.5 (FMS >= 5 ends the run).
+- Report: `lesson.u02.report().world.ride` (status, ledger, events) in the dev console, or the headset report
+  (`fps=1`): note per ride form (`motion` / `fade` + why), FMS, anything that felt like a lurch.
+
 ## 5. Verified (desktop and emulated XR; set alone in a worktree) and not verified
 
 See the hand-back. Not verified anywhere but the headset: the ride's comfort (DC-UI-30 first), the trace's legibility at

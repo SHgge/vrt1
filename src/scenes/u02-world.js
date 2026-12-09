@@ -43,16 +43,17 @@ import * as THREE from 'three';
 
 import { STATES as BIO_STATES, CUTAWAY, createCutawayCellMaterials, createCutawayModel, cutawaySection } from '../bio/cutaway.js';
 import { BODY_LEVELS, createBody } from '../bio/body.js';
+import { BODY_UI, ZOOM, rideMagnification } from '../core/u02-layout.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
 import { META, STRINGS, fill, groupDigits } from '../lesson/strings.js';
 import { WORLD_MIX_UNIFORMS, isWorldFadeRunning, startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
-import { ZOOM, rideMagnification } from '../core/u02-layout.js';
-import { applyRidePreset, computeRideProfile, createRideController, getRideLedger, getRideSettings, parseRidePreset, setRideAsCell } from '../core/ride.js';
+import { applyRidePreset, computeRideProfile, createRideController, getRideLedger, getRideSettings, parseRideMotionTest, parseRidePreset, setRideAsCell } from '../core/ride.js';
 import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { blockModelFlow, enterAudioBody, getMonitorReading, playCue, returnModelFlow, setLevel as setAudioLevel, setStairs as setAudioStairs, setBodyAnchor, setModelAnchor, setModelFlow, setMonitorAnchor, startLapse, startRide as startRideAudio, stopRide as stopRideAudio } from '../audio/engine.js';
 import { createAgeDial, createReplayDial } from '../core/time-dials.js';
 import { createLadStory, levelLabels } from '../sim/body-u02.js';
 import { createRide, rideProfileInputs, rideSpeedFactor } from '../sim/ride.js';
+import { faceEye, roomPoint } from '../core/room-layout.js';
 import { getSessionState, subscribeSessionState } from '../core/session-state.js';
 import { lapseValue, magValue, replayValue, scaleValue, thinValue, twoFigures } from './strip-values.js';
 import { registerWarmObjects, registerWarmWait } from '../render/warmup.js';
@@ -68,6 +69,7 @@ import { createLevelController } from '../core/levels.js';
 import { createPodHull } from '../bio/pod.js';
 import { createRideWall } from '../bio/wall.js';
 import { createRoomLegend } from '../core/room-legend.js';
+import { createTestMark } from '../core/countdown-mark.js';
 import { createU02Room } from '../core/u02-room.js';
 import { hitPlane } from '../core/room-marks.js';
 import { placeOnShell } from '../core/layout.js';
@@ -270,6 +272,15 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		},
 	});
 	legend.show(false);
+	// D-043: on route V the legend stands in the readings column above the
+	// monitor (read-out side), never over the great vessels (BODY_UI.legend).
+	const legendTop = new THREE.Vector3();
+	function placeLegend() {
+		const L = BODY_UI.legend;
+		roomPoint(-stage.controlSide * L.yaw, L.topElev, L.D, legendTop);
+		legend.group.position.copy(legendTop);
+		faceEye(legend.group);
+	}
 
 	// ── The cutaway at 40x (L3) ─────────────────────────────────────────
 	const cutRoot = new THREE.Group();
@@ -381,7 +392,12 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	simRide.setVisible(false);
 	const rideEvents = [];
 	const headWorld = new THREE.Vector3();
-	applyRidePreset(parseRidePreset(search || (typeof location !== 'undefined' ? location.search : '')));
+	const rideSearch = search || (typeof location !== 'undefined' ? location.search : '');
+	applyRidePreset(parseRidePreset(rideSearch));
+	// D-043 item 2 (DC-UI-30): `ride=motion` = the ADULT ride test, dev
+	// builds only (__DEV__ is false in build:prod: the student build can
+	// never run unapproved motion). RIDE_MOTION_APPROVED stays false.
+	const adultRideTest = parseRideMotionTest(rideSearch, __DEV__);
 	let rideN = 1;
 	let calmDuringRide = false;
 	const ride = createRideController({
@@ -393,6 +409,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			return cam.getWorldPosition(headWorld);
 		},
 		name: 'ride',
+		allowUnapprovedMotion: adultRideTest,
 		onEvent: (e) => {
 			rideEvents.push(`${e.type}${e.form ? `:${e.form}` : ''}${e.why ? `(${e.why})` : ''}`);
 			if (rideEvents.length > 40) rideEvents.shift();
@@ -404,7 +421,14 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			stage.emit({ type: 'ride', what: e.type, form: e.form || null });
 		},
 	});
-	const countdown = createCountdownMark();
+	// The adult test mode says so: «Туршилт» above the monitor (read-out
+	// side), shown in every level while the flag is on; not a target.
+	const testMark = adultRideTest ? createTestMark({ text: 'Туршилт' }) : null;
+	if (testMark) {
+		cockpit.add(testMark.mesh);
+		stage.addSlotObject({ mesh: testMark.mesh, place: (sd) => placeOnShell(testMark.mesh, sd * BODY_UI.testMark.yaw, BODY_UI.testMark.elev, 1.25) }, 'readout');
+	}
+	const countdown = createCountdownMark({ color: 0xece8e0 });
 	placeOnShell(countdown.group, 0, -9, 1.25);
 	countdown.group.visible = false;
 	cockpit.add(countdown.group);
@@ -479,6 +503,10 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			}
 			if (e.type === 'level-swap') {
 				place = e.to;
+				// D-043: words and readings beside the body (L0-L2) and the
+				// cutaway (L3) while they are in view; the ride (L4) keeps the
+				// standard layout (its page leaves the window in motion).
+				stage.setBodyLayout(bodyShown && (BODY_LEVEL_IDS.has(place) || place === 'L3'));
 				if (pendingSwap) {
 					const fn = pendingSwap;
 					pendingSwap = null;
@@ -663,6 +691,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			onSwap: () => {
 				bodyShown = true;
 				place = levels.level;
+				stage.setBodyLayout(BODY_LEVEL_IDS.has(place) || place === 'L3');
 				room.bodyRoot.visible = BODY_LEVEL_IDS.has(levels.level);
 				monitor.group.visible = true;
 				setEcg(BODY_LEVEL_IDS.has(levels.level));
@@ -701,6 +730,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		else if (BODY_LEVEL_IDS.has(place) && bodyShown) setEcg(true);
 		const overlay = state === 'blocked' && (place === 'L2' || place === 'L1');
 		legend.setRows(overlay ? ['enough', 'short'] : []);
+		if (overlay) placeLegend();
 		legend.show(overlay);
 		pushStrip();
 	}
@@ -901,6 +931,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				events: events.slice(-30),
 				fade: { world: WORLD_MIX_UNIFORMS.uWorldFade.value, glass: WORLD_MIX_UNIFORMS.uCalmGlass.value, running: isWorldFadeRunning() },
 				bodyLevels: Object.keys(BODY_LEVELS),
+				adultRideTest,
 			};
 		},
 	};

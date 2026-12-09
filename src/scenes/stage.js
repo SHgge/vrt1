@@ -30,18 +30,19 @@ import * as THREE from 'three';
 import { CALM_BUTTON, getCalmPanelSpec, getSessionState, pressCalmButton, setMode, subscribeSessionState } from '../core/session-state.js';
 import { ZONES as LAYOUT_ZONES, placeOnShell, zoneCentre } from '../core/layout.js';
 import { STRINGS, lines } from '../lesson/strings.js';
+import { applyHintTheme, updatePanelHints } from '../ui/panel.js';
 import { barLabelQuad, createControlBar } from '../core/control-bar.js';
 import { createBarLabelDrawer, createCaption, createFigurePage, createFullPanel, createLabelStrip } from '../ui/layouts.js';
 import { createCardPanel, createListPanel, createQuestionPanel, createSystemPanel } from '../ui/read-layouts.js';
 import { createTapTab, getTapMode, setTapMode } from '../core/tap-tab.js';
 import { drainDeferred, endUploadFrame, takeUpload } from './upload-gate.js';
+import { getPanelTheme, setPanelTheme } from '../ui/text.js';
 import { playCue, setReadingDuck } from '../audio/engine.js';
 import { calmStrip } from './strip-values.js';
 import { createMagDial } from '../core/dial.js';
 import { createMonitor } from '../core/monitor.js';
 import { haptic } from '../core/haptics.js';
 import { holdCallouts } from '../ui/callout.js';
-import { updatePanelHints } from '../ui/panel.js';
 
 /** UI-61: answers are inert for 1.0 s after their panel appears; other
  *  panel buttons for 0.5 s. */
@@ -51,6 +52,9 @@ const INERT_BUTTONS_S = 0.5;
 const CALM_LONG_S = 60;
 
 const READING = ['caption', 'full', 'figure', 'question', 'cards', 'system'];
+/** Route V body layout (D-043, UI_RULES V.3a): these page kinds go to the
+ *  side reading card while the body is in view (L0-L2). */
+const SIDE_KINDS = new Set(['caption', 'full', 'question', 'cards']);
 
 /**
  * @param {{ scene: THREE.Scene, interactions: object, cockpit: THREE.Object3D,
@@ -61,14 +65,29 @@ const READING = ['caption', 'full', 'figure', 'question', 'cards', 'system'];
  *   needle (src/core/monitor.js `readout: 'ecg'`). `menuRows` adds rows
  *   to the student menu (route V: «Капсулаар аялах», SCRIPT V.menu.1);
  *   `onMenuRow(id)` handles a press on one of them (true = handled).
+ *   Route V (D-043, UI_RULES V.3a / V.6; all passed from the u02 chunk, so
+ *   the student chunk carries none of it): `theme: 'light'` builds every
+ *   panel of the stage in the light panel style; `bodyLayout` =
+ *   { createSideCard, createSideStrip, slot } (src/ui/side-panel.js,
+ *   BODY_UI.slot) builds the side reading card and side strip
+ *   (`setBodyLayout(on)` switches to them while the body is in view,
+ *   under a covered frame); `bar` = the calmer split bar (BODY_UI.bar with
+ *   its plate palette).
  */
-export function createStage({ scene, interactions, cockpit, monitor: monitorOpts = null, menuRows = null, onMenuRow = null }) {
+export function createStage({ scene, interactions, cockpit, monitor: monitorOpts = null, menuRows = null, onMenuRow = null, theme = null, bodyLayout = null, bar: barOpt = null }) {
 	let emitFn = () => false;
 	const listeners = { calm: [], press: [] };
 	const now = () => performance.now() / 1000;
+	if (theme) {
+		setPanelTheme(theme);
+		applyHintTheme(theme);
+	}
+	const light = getPanelTheme() === 'light';
 
 	function onPanelPress(kind) {
 		return (id, controller) => {
+			const h = kind === 'calm' ? null : handleOf(kind);
+			if (h) h.panel.pressFlash(id);
 			if (controller) haptic('press', controller);
 			playCue('SND-UI-PRESS');
 			emit({ type: 'press', id, panel: kind, action: true });
@@ -83,6 +102,26 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 		cards: createCardPanel({ scene, onPress: onPanelPress('cards') }),
 		system: createSystemPanel({ scene, onPress: onPanelPress('system') }),
 	};
+	// Route V body layout: ONE side card for the page kinds of SIDE_KINDS
+	// (its presses report the kind shown) and the side strip.
+	const side = bodyLayout ? bodyLayout.createSideCard({ scene, onPress: (id, controller) => onPanelPress(shown ? shown.kind : 'caption')(id, controller) }) : null;
+	const sideStrip = bodyLayout ? bodyLayout.createSideStrip({ scene }) : null;
+	let bodyOn = false;
+	function handleOf(kind) {
+		return bodyOn && side && SIDE_KINDS.has(kind) ? side : handles[kind];
+	}
+	/** The content a handle gets: the side card also needs the page kind
+	 *  and whether a control-slot instrument stands under it. */
+	function contentFor(kind, c) {
+		if (!c || handleOf(kind) !== side) return c;
+		return { ...c, page: kind, instrument: slotObjects.some((o) => o.role === 'control' && isShown(o.obj)) };
+	}
+	function isShown(obj) {
+		const m = obj.mesh || obj.group;
+		return !!(m && m.visible);
+	}
+	/** Every reading handle once (the side card included). */
+	const readingHandles = () => (side ? [...READING.map((k) => handles[k]), side] : READING.map((k) => handles[k]));
 	const calmPanel = createSystemPanel({
 		scene,
 		name: 'UI_CalmPanel',
@@ -120,13 +159,18 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 		},
 	});
 	for (const h of [...Object.values(handles), calmPanel, menuPanel]) interactions.registerPanel(h);
+	if (side) interactions.registerPanel(side);
 
 	const strip = createLabelStrip({ scene });
+	/** The strip in use: the side strip in the body layout. */
+	const activeStrip = () => (bodyOn && sideStrip ? sideStrip : strip);
 
 	// Control bar (src/core) with src/ui's words and icons.
+	const barSpec = barOpt;
 	const drawer = createBarLabelDrawer(
 		{ menu: STRINGS['BAR.btn.1'], calm: STRINGS['BAR.btn.2'], skip: STRINGS['BAR.btn.3'] },
-		barLabelQuad(),
+		barLabelQuad(undefined, barSpec),
+		{ theme: light ? 'light' : 'dark', calm: !!barOpt },
 	);
 	let barFit = null;
 	let skipArmed = false;
@@ -140,6 +184,7 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 			skipArmed = armed;
 			refreshHintLine();
 		},
+		spec: barSpec,
 	});
 	scene.add(bar.group);
 
@@ -179,7 +224,7 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 	const queued = new Map(); // handle -> content
 	// The strip first (D-033 (1)): its honesty notes must change in the
 	// frame the exhibit changes; a panel waiting one frame is harmless.
-	const ORDER = [strip, ...READING.map((k) => handles[k]), calmPanel, menuPanel];
+	const ORDER = [strip, ...(sideStrip ? [sideStrip] : []), ...readingHandles(), calmPanel, menuPanel];
 	function commit(h, c) {
 		if (!c || !h.wouldRedraw(c)) {
 			queued.delete(h);
@@ -205,7 +250,9 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 		let c = stripContentNow;
 		if (c && s.calm) c = calmStrip(c);
 		else if (c && !s.monitorLive && c.note === STRINGS['NOTE.note.25']) c = { values: c.values, note: '' };
-		commit(strip, c);
+		const active = activeStrip();
+		commit(active, c);
+		if (sideStrip) commit(active === strip ? sideStrip : strip, null);
 	}
 	const slotObjects = []; // { obj, role: 'control'|'readout', place(side) }
 
@@ -215,21 +262,22 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 	}
 
 	function hideReading(except = null) {
-		for (const k of READING) if (k !== except) commit(handles[k], null);
+		const keep = except ? handleOf(except) : null;
+		for (const h of readingHandles()) if (h !== keep) commit(h, null);
 	}
 
 	function applyShown() {
 		hideReading(shown ? shown.kind : null);
 		if (!shown) return;
 		const c = hint !== null ? { ...shown.content, hint } : shown.content;
-		commit(handles[shown.kind], c);
+		commit(handleOf(shown.kind), contentFor(shown.kind, c));
 	}
 
 	function refreshHintLine() {
 		if (!shown || getSessionState().calm) return;
 		// UI-56: the armed skip says "press again" in the hint line.
 		if (skipArmed) {
-			commit(handles[shown.kind], { ...shown.content, hint: STRINGS['BAR.h1.1'] });
+			commit(handleOf(shown.kind), contentFor(shown.kind, { ...shown.content, hint: STRINGS['BAR.h1.1'] }));
 			return;
 		}
 		applyShown();
@@ -306,11 +354,20 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 		}
 	});
 
+	/** `stage.handles[kind]`: the handle that shows that kind NOW (the side
+	 *  card in the body layout); the driver and page captures read it. */
+	const handlesView = {};
+	for (const k of READING) Object.defineProperty(handlesView, k, { enumerable: true, get: () => handleOf(k) });
+
 	const stage = {
-		handles,
+		handles: handlesView,
 		calmPanel,
 		menuPanel,
-		strip,
+		get strip() {
+			return activeStrip();
+		},
+		sideCard: side,
+		sideStrip,
 		bar,
 		magDial,
 		monitor,
@@ -342,12 +399,12 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 			if (kind && listeners.show) for (const fn of listeners.show) fn(kind);
 			hint = null;
 			applyCalloutHold();
-			for (const k of READING) handles[k].panel.setHinted(null);
+			for (const h of readingHandles()) h.panel.setHinted(null);
 			if (getSessionState().calm) return;
 			applyShown();
 			if (kind) {
 				const answers = kind === 'question' || kind === 'cards';
-				handles[kind].panel.disabled = true;
+				handleOf(kind).panel.disabled = true;
 				inertUntil = now() + (answers ? INERT_ANSWERS_S : INERT_BUTTONS_S);
 				setReadingDuck(answers);
 			}
@@ -360,7 +417,7 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 		/** Hint 2 on a panel button (null removes it). */
 		pulse(id) {
 			if (!shown) return;
-			handles[shown.kind].panel.setHinted(id);
+			handleOf(shown.kind).panel.setHinted(id);
 			if (id) playCue('SND-UI-HINT2', { count: 1 });
 		},
 		get shown() {
@@ -391,6 +448,25 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 			return stripContentNow;
 		},
 		/**
+		 * Route V body layout on / off (D-043, UI_RULES V.3a): the reading
+		 * card, the strip and the control-slot instrument go to the side
+		 * places while the body is in view (L0-L2). Call it ONLY in a
+		 * covered frame (a world fade's swap): the page shown moves at once.
+		 */
+		setBodyLayout(on) {
+			const want = !!on && !!side;
+			if (want === bodyOn) return false;
+			if (shown && !getSessionState().calm) commit(handleOf(shown.kind), null);
+			bodyOn = want;
+			placeSlotObjects();
+			if (!getSessionState().calm) applyShown();
+			applyStrip();
+			return true;
+		},
+		get bodyLayout() {
+			return bodyOn;
+		},
+		/**
 		 * B-4 (S1-07 hold): the caption and the label strip drawn over the
 		 * true-density shell (no depth test, after the shell), so a cell at
 		 * a zone edge never covers their padding. Neither has a child mesh
@@ -408,7 +484,7 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 		/** Registers an instrument so that it follows the writing hand. */
 		addSlotObject(obj, role) {
 			slotObjects.push({ obj, role });
-			obj.place(role === 'control' ? controlSide : -controlSide);
+			placeSlot({ obj, role });
 		},
 		get controlSide() {
 			return controlSide;
@@ -420,13 +496,13 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 			placeOnShell(magDial.group, c.yaw, c.elev);
 			const m = zoneCentre(LAYOUT_ZONES.M, -controlSide);
 			placeOnShell(monitor.group, m.yaw, m.elev);
-			for (const s of slotObjects) s.obj.place(s.role === 'control' ? controlSide : -controlSide);
+			placeSlotObjects();
 		},
 		/** Once per frame (after updateCore). */
 		update(delta, t) {
 			if (inertUntil > 0 && t >= inertUntil) {
 				inertUntil = 0;
-				for (const k of READING) handles[k].panel.disabled = false;
+				for (const h of readingHandles()) h.panel.disabled = false;
 				calmPanel.panel.disabled = false;
 				menuPanel.panel.disabled = false;
 			}
@@ -450,7 +526,7 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 		},
 		/** World point of a pressable target, for the playthrough driver. */
 		targetPoint(id) {
-			for (const h of [...READING.map((k) => handles[k]), calmPanel, menuPanel]) {
+			for (const h of [...readingHandles(), calmPanel, menuPanel]) {
 				if (!h.mesh.visible) continue;
 				const b = h.panel.buttons.find((x) => x.id === id);
 				if (!b) continue;
@@ -469,12 +545,32 @@ export function createStage({ scene, interactions, cockpit, monitor: monitorOpts
 		report() {
 			const out = { panels: {}, bar: { fit: barFit }, strip: strip.report() };
 			for (const k of READING) if (handles[k].mesh.visible) out.panels[k] = handles[k].report();
+			if (side && side.mesh.visible) out.panels[shown ? shown.kind : 'side'] = side.report();
+			if (side) out.bodyLayout = bodyOn;
 			if (calmPanel.mesh.visible) out.panels.calm = calmPanel.report();
 			if (menuPanel.mesh.visible) out.panels.menu = menuPanel.report();
 			return out;
 		},
 	};
+	/** Slot objects: zone S / M by their role, or (body layout) the control
+	 *  instrument and the tap tab side by side under the side card
+	 *  (BODY_UI.slot). */
+	function placeSlot(s) {
+		const sd = s.role === 'control' ? controlSide : -controlSide;
+		s.obj.place(sd);
+		if (bodyOn && s.role === 'control') {
+			const m = s.obj.mesh || s.obj.group;
+			const yaw = s.obj === tapTab ? bodyLayout.slot.tabYaw : bodyLayout.slot.yaw;
+			if (m) placeOnShell(m, sd * yaw, bodyLayout.slot.elev);
+		}
+	}
+	function placeSlotObjects() {
+		for (const s of slotObjects) placeSlot(s);
+		if (side) side.place(controlSide);
+		if (sideStrip) sideStrip.place(-controlSide);
+	}
 	stage.addSlotObject(tapTab, 'control');
+	placeSlotObjects();
 	return stage;
 }
 

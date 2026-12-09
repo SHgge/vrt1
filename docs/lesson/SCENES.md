@@ -708,6 +708,16 @@ Open from the build (for the owners named):
 - xr / UI (O-V9): in the desktop and emulated-XR frames every FULL panel at L2 (feedback rows in the explain layout,
   V7-01, V7-02, V7-03) stands in front of the in-body heart and hides it; captions leave it in view. V5-05's state (c)
   is seen during its caption only.
+- xr, 2026-12-09 (D-043; UI_RULES V.3a / V.6, J.18): O-V9 CLOSED in layout. At L0-L3 every caption, full, question and
+  card page stands on the side READING CARD (control side, yaw 9.5..30.5, top +4, growing down to -18.25 or to -9.25
+  above an instrument; a tall page raises its top up to +12); the strip stands under the ECG monitor on the read-out
+  side; the stairs / dials / balloon and the tap tab stand side by side under the card; the control bar splits round the
+  legs (Menu, Calm left, Skip right) for the whole route. The step scripts did not change: `stage.show(kind, ...)`
+  routes the page; `world.goTo` switches the layout in the fade's swap. The card breaks SCRIPT lines at spaces; lines that
+  take 3 rows or more and pages that need the 1.4-degree size are listed by the driver report (`stage.report()` panels
+  `long`, `compact`) for bio / lesson-designer. The calm panel and the menu keep the full-panel place; L4 (the ride)
+  keeps the standard layout and its page leaves the window while the world moves (`ride=motion`). Route V's panels are
+  drawn in the LIGHT style (V.6).
 
 ## U. Update 01: the teacher's lesson, the model room, the cutaway, the two hearts (sixth revision, 2026-12-05)
 
