@@ -585,3 +585,18 @@ Date: 2026-12-09 14:00 +0800
 By: the owner ("the faded body is too transparent; make it 1.2 x clearer than now").
 Decision: GLASS_LOOK facing and edge alphas x 1.2 for skin, lungs, kidneys, ribs, cartilage (src/bio/glass-shell.js);
 same program, same draw ranges, so the blended-share limits are unchanged. The device check DC-UI-35 judges it.
+
+## D-045 No capsule in the room; text panels farther away (owner)
+
+Date: 2026-12-09 16:27 +0800
+By: the owner ("while in the room, come out of the capsule and only look at the human body from outside; move all text
+panels farther away in the same way").
+Decision: (1) On route V at the body levels L0-L3 the pod hull (`createPodHull`, UI-149) is not drawn: the student stands
+in the bright room and sees the body from outside. The pod appears only for the ride (L4), faded in with the ride's
+world fade, and is gone again after it. The rest frame during level fades becomes the still room UI (floor, ECG
+monitor, reading card, label strip, control bar), which never moves; the AGENTS.md "cockpit still and visible" rule
+is met by that frame. The badge (UI-155) leaves the pod frame for a still place in the room (xr decides; not on the body).
+(2) Every route V text panel (reading card, label strip, legend, test mark, monitor read-outs, control bar) stands
+farther from the eye than now, at the SAME angular size (text height in degrees unchanged, so UI_RULES legibility rows
+hold), so the panels feel less close; nothing may move in front of the body (D-043 still holds).
+Why: the owner felt shut in by the capsule in the room and the panels too close.
