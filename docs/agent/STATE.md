@@ -23,10 +23,8 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   caffeinate restarted 2026-12-09 13:58 (6 h). If a session ends: re-launch missing owners.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
-- QA recheck df308cc: preview PASS-WITH-DEVICE-CHECK; MJ-1 closed 6f6a5de; r-1/r-3/r-4/r-6 fixed; r-2 accepted (D-035).
 - Numbers: audits 17/17, 23/23, 35/35 on every u01 route; 39 of 40 programs; R-lens 100 draws; release projection
   student JS 1,594,292 / gzip 502,679 (rows 1.6 MB / 505 kB), headset path 2,356,725 of 2,400,000 B.
-- Timing (driver model): main w/o EXTRA 25:56 on "next", 26:03 with the stand press (D-035 accepted); demo 7:25.
 - Bio: all Update 01 science reviewed (reviews bio-2026-12-05-*); E-003 gates pass on desktop (1f6747b).
 
 ## Next (ordered)
