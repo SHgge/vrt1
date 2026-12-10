@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 16:43 +0800 | HEAD at update: 5783f34 (+ this commit) | Branch: dev
+Updated: 2026-12-10 16:46 +0800 | HEAD at update: 6bfcf2f (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -14,7 +14,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   proposal to xr; bio to rule core paste + warm scatter), sound 1d3dcec, lesson bd4ba99 + 97b7216 (D-2; driver 3 paths ok).
   D-050 owner records MN narration: sheet docs/lesson/NARRATION.md (1de12d8, bio 8ae5049). Ref video stills: scratchpad/yt-ref (never commit).
   xr D-049 DONE 5783f34 (section 1.30 m ~60 deg, tilt 15, UI under it, wide card, L2 heart 2.3 m; L0 8% closer only proposed).
-  Sound burst fix afa115e. Main session: audit-run monitor-at-L3 fix uncommitted until the route V audit (running) is 21/21.
+  Sound burst fix afa115e. Route V audit 21/21 with the monitor-at-L3 fix (committed).
   Follow-ups: render re-check (L2 glass share, AP-1, tilt area, 855 px card); art N re-derive at 1.30 m; bio core paste + warm scatter.
   HEADSET 06:41Z (8082 @25d964a): approach in/out PASS, ride one 29 ms hitch -> FIXED 37656a0 (packed geometries
   warmed at boot); re-run DC-W3-RIDE; qa window fields DONE 70488d1.
@@ -37,7 +37,7 @@ Open minor: fov-16 specks; Inter-*.woff2 deletion (owner OK); r-5 Cockpit_Sill (
 
 ## Uncommitted work expected
 
-- main session: src/dev/audit-run.js (D-049 monitor fix), pending audit result. Snapshot refs/wip/20261210-161507. MASTER_PROMPT.md, st1/st2.txt not ours.
+- none from agents (no agent running). Snapshot refs/wip/20261210-161507. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
