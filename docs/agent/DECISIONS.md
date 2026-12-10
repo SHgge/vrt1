@@ -669,3 +669,17 @@ the head left and right to read one picture. (4) Unverified until the headset: n
 Owners: xr (src/core/u02-layout.js, u02-room.js, stage / side panel, src/scenes/u02-world.js), lesson-designer
 (page heights in u02-lesson.js), art (sectionLayoutV31 and ART_BIBLE V.12 numbers).
 Why: the owner's classroom observation: children engage more when the subject is close.
+
+## D-050 Route V: Mongolian voice narration recorded by the owner, short captions stay
+
+Date: 2026-12-10 14:58 +0800
+By: the owner ("bi oorooo duu oruulna, huudsaa beldeerei"), after the main session recommended voice as the main
+channel with short captions kept.
+Decision: (1) Every story caption of route V (beats W0-W8) gets a spoken Mongolian line recorded by the owner on a phone
+in a quiet room. (2) Captions stay on screen but may be shortened; computed values («{M}×», «1/{N}», «{R}× хурдан»)
+stay on screen only and are never baked into audio. (3) The spoken text uses only approved SCRIPT rows (spoken form of
+numbers written out); any wording change goes through biomedical-content-expert and the biology teacher's read.
+(4) Audio loads after the lesson starts (not in the boot JS), voice ducks the flow bed, a link preset turns voice off.
+(5) lesson-designer writes the recording sheet docs/lesson/NARRATION.md; sound-designer integrates the files.
+Why: children look instead of reading (D-046); headset text is tiring; the owner's own voice is the most natural
+Mongolian narration available.
