@@ -66,10 +66,44 @@ try {
 	}
 	const verdicts = records.map((r) => `${r.id} ${mw.judgeMotionWindow(r).pass ? 'pass' : 'fail'}`).join(', ');
 	if (records.length !== plans.length) problems.push(`expected ${plans.length} records, got ${records.length}`);
+
+	// Ride-hitch diagnostics (render review 2026-12-10 part 3.3; read by src/dev/fps-hud.js describeWindows and
+	// tools/device-report.sh): the windows above had no renderer.info, so they must say 0 changes, and a window
+	// whose longest frame is the one where the geometry count rises must say 1 change, maxAfterChange true and a
+	// maxAtMs >= 0. Runs after the comparison: this record reuses the oldest slot.
+	for (const r of records) {
+		if (r.resourceChanges !== 0) problems.push(`${r.id}.resourceChanges ${r.resourceChanges} without info (want 0)`);
+		if (r.maxAfterChange !== false) problems.push(`${r.id}.maxAfterChange ${r.maxAfterChange} without info (want false)`);
+		if (r.frames > 0 && !(r.maxAtMs >= 0)) problems.push(`${r.id}.maxAtMs ${r.maxAtMs} (want >= 0)`);
+		if (r.frames === 0 && r.maxAtMs !== -1) problems.push(`${r.id}.maxAtMs ${r.maxAtMs} on an empty window (want -1)`);
+	}
+	const info = { programs: new Array(34), memory: { geometries: 208, textures: 45 } };
+	mw.beginMotionWindow('diag');
+	let t = 1000;
+	const period = 1000 / 90;
+	mw.updateMotionWindow(t, period, info);
+	for (let i = 0; i < 300; i++) {
+		if (i === 200) info.memory.geometries = 211;
+		t += i === 200 ? period * 2.6 : period;
+		mw.updateMotionWindow(t, period, info);
+	}
+	mw.endMotionWindow('diag');
+	const all = mw.getMotionWindows();
+	const d = all[all.length - 1];
+	if (d.id !== 'diag') problems.push(`diagnostics record missing (newest is ${d.id})`);
+	else {
+		if (d.resourceChanges !== 1) problems.push(`diag.resourceChanges ${d.resourceChanges} (want 1)`);
+		if (d.maxAfterChange !== true) problems.push(`diag.maxAfterChange ${d.maxAfterChange} (want true)`);
+		if (!(d.maxAtMs >= 0)) problems.push(`diag.maxAtMs ${d.maxAtMs} (want >= 0)`);
+		const dj = dev.judgeWindowRecord(d);
+		if (!same(dj, mw.judgeMotionWindow(d))) problems.push('diag: the judges differ');
+		if (dj.pass) problems.push('diag: a 2.6 P interval must fail V-R6');
+	}
+
 	if (problems.length) {
 		console.log(`FAIL motion-judge mirror (src/dev/motion-judge.js differs from judgeMotionWindow): ${problems.slice(0, 6).join('; ')}`);
 	} else {
-		console.log(`PASS motion-judge mirror (${records.length} records identical: ${verdicts})`);
+		console.log(`PASS motion-judge mirror (${records.length} records identical: ${verdicts}; diagnostics maxAtMs / resourceChanges / maxAfterChange correct)`);
 		code = 0;
 	}
 } catch (err) {

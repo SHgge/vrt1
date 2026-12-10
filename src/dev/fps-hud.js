@@ -134,6 +134,15 @@ function describeWindows(sessionStartMs = -1) {
 			missed: r.missed,
 			pauses: r.pauses,
 			maxIntervalMs: round(r.maxIntervalMs, 2),
+			// Ride-hitch diagnostics (render review 2026-12-10, part 3.3):
+			// when the longest interval ended (ms after the window opened;
+			// -1 = no interval yet), how many frames changed renderer.info's
+			// program / geometry / texture count (a compile or first upload
+			// inside the window; V-R5 wants 0), and whether the longest
+			// interval was such a frame. Not part of the V-R6 verdict.
+			maxAtMs: r.maxAtMs >= 0 ? round(r.maxAtMs, 1) : -1,
+			resourceChanges: r.resourceChanges,
+			maxAfterChange: r.maxAfterChange,
 			missedRatio: round(j.missedRatio, 5),
 			maxPeriods: round(j.maxPeriods, 3),
 			p95Periods: round(j.p95Periods, 3),

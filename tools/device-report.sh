@@ -723,6 +723,45 @@ if (shown.kind === 'fps') {
  * window of the SAME page load (same pageLoadedAt and sender, any fps report of it), the newest record of each
  * window kept, oldest first. A report keeps at most 8 windows; the merge recovers the ones it has overwritten.
  */
+/**
+ * The ride-hitch diagnostics of one window (src/render/motion-window.js, render review 2026-12-10 part 3.3):
+ * when the longest interval ended, renderer.info resource changes inside the window, and whether the longest
+ * interval followed one. Reports from before 37656a0 lack them: said so, never guessed.
+ */
+function windowDiagnostics(w) {
+	if (w.resourceChanges === undefined && w.maxAtMs === undefined && w.maxAfterChange === undefined)
+		return '; diagnostics: not in this report (sent before 37656a0)';
+	const at = typeof w.maxAtMs === 'number' && w.maxAtMs >= 0 ? `${(w.maxAtMs / 1000).toFixed(3)} s after the window opened` : 'no interval yet';
+	const rc = typeof w.resourceChanges === 'number' ? `${w.resourceChanges}${w.resourceChanges > 0 ? ' (V-R5 wants 0)' : ''}` : scalar(w.resourceChanges);
+	const after = w.maxAfterChange === true ? 'YES (the longest frame was a compile / first-upload frame)' : w.maxAfterChange === false ? 'no' : scalar(w.maxAfterChange);
+	return `; longest at ${at}; resourceChanges ${rc}; longest after a change: ${after}`;
+}
+
+/**
+ * renderer.info counts (report.render: geometries / programs / textures) of the newest report of this page load
+ * sent BEFORE the window opened and the oldest sent AFTER it closed (DC-070: "render.geometries the same before
+ * and after the ride"). Report times are sessionSeconds; the window's are sessionS + durationS.
+ */
+function resourcesAround(w, entries) {
+	if (!(typeof w.sessionS === 'number') || w.open !== false) return '';
+	const end = w.sessionS + (Number(w.durationS) || 0);
+	const timed = entries
+		.map((e) => e.report)
+		.filter((r) => isObj(r) && typeof r.sessionSeconds === 'number' && isObj(r.render))
+		.sort((a, b) => a.sessionSeconds - b.sessionSeconds);
+	let before = null;
+	let after = null;
+	for (const r of timed) {
+		if (r.sessionSeconds <= w.sessionS) before = r;
+		else if (r.sessionSeconds >= end && !after) after = r;
+	}
+	const counts = (r) => `geometries ${scalar(r.render.geometries)} / programs ${scalar(r.render.programs)} / textures ${scalar(r.render.textures)} (report at ${scalar(r.sessionSeconds)} s)`;
+	if (!before || !after) return `; render counts around the window: ${before ? '' : 'no report before it'}${!before && !after ? ', ' : ''}${after ? '' : 'no report after it'}`;
+	const keys = ['geometries', 'programs', 'textures'];
+	const diff = keys.filter((k) => before.render[k] !== after.render[k]);
+	return `; render before ${counts(before)}, after ${counts(after)}: ${diff.length ? `CHANGED (${diff.join(', ')})` : 'same'}`;
+}
+
 function motionWindowRows() {
 	const mw = report.motionWindows;
 	heading('motion windows (approach glides, rides) - PERF_BUDGET D.8 AP-3 / D.7 V-R6');
@@ -756,9 +795,16 @@ function motionWindowRows() {
 		`${scalar(w.id)} at ${w.sessionS === undefined || w.sessionS === null ? `page ${scalar(w.startS)}` : `session ${scalar(w.sessionS)}`} s`,
 		`${scalar(w.verdict)}: ${scalar(w.durationS)} s, ${scalar(w.frames)} frames, missed ${scalar(w.missed)} (ratio ${scalar(w.missedRatio)}), longest ${scalar(w.maxIntervalMs)} ms = ${scalar(w.maxPeriods)} P, p95 ${scalar(w.p95Periods)} P, period ${scalar(w.periodMs)} ms, pauses ${scalar(w.pauses)}` +
 			(Array.isArray(w.failing) && w.failing.length ? `; failing: ${w.failing.join('; ')}` : '') +
-			(w.note ? `; NOTE ${scalar(w.note)}` : ''),
+			(w.note ? `; NOTE ${scalar(w.note)}` : '') +
+			windowDiagnostics(w) +
+			resourcesAround(w, same.indexOf(shown) >= 0 ? same : same.concat([shown])),
 	]);
 	table(rows);
+	const changed = list.filter((w) => typeof w.resourceChanges === 'number' && w.resourceChanges > 0);
+	if (changed.length)
+		print(
+			`WARNING (V-R5): ${changed.length} window(s) changed renderer.info programs / geometries / textures while the world moved (${changed.map((w) => `${scalar(w.id)} ${w.resourceChanges}x`).join(', ')}): a compile or first upload inside the window; DC-070 wants resourceChanges 0`,
+		);
 	const closed = list.filter((w) => w.open === false);
 	const fails = closed.filter((w) => w.pass === false);
 	const open = list.length - closed.length;
