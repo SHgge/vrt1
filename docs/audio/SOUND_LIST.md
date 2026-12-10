@@ -2413,11 +2413,9 @@ render; dB rel. REF, RMS of the window):
 | Sample peaks | -22.2 dBFS at the loudest | <= -14 dBFS |
 | Events in a 10 ms pump (with the beat) | at most 52 | <= 64 |
 
-Chrome cut-off transient (found while measuring; README "Finding"): re-writing a BiquadFilter's frequency while its
-own ramp runs, through `holdParam`'s `cancelAndHoldAtTime(t)` at the current time, burst to +9 .. +14.7 dB rel. REF for
-about 60 ms in 4 of 24 offline trials; with the cancel time a quarter sample later, 0 of 24. The new sounds avoid it
-(the wash's cut-off is fixed; the clot's flow writes never overlap their ramps and stop 0.5 s before a stop). The rest
-of the engine does not yet (see "Open").
+Chrome cut-off transient (found while measuring; README "Finding and fix"): re-writing a BiquadFilter's frequency
+while its own ramp runs, through `holdParam`'s `cancelAndHoldAtTime(t)` at the current time, burst to +9 .. +14.7 dB
+rel. REF for about 60 ms in 4 of 24 offline trials. FIXED engine-wide the same day: see "holdParam fix" below.
 
 QA-SND-8 extended (`src/dev/scene-u02-audio.js`; the lesson's own controller `createU02Sound` with stand-ins for
 `world.approach`, the hold lever and the section story; about 112 s after the unlock): 67 of 67 PASS on 2026-12-10 (`bash tools/shot.sh --timeout 420000 xr dev=u02-audio
@@ -2443,16 +2441,57 @@ The main chunk is NOT +0: the graph and its state live in the main chunk, so a r
 alternative that builds its own nodes in boot-u02 would break the "no node after the build" rule).
 
 Open (sound-designer; not done in T-009):
-- ENGINE-WIDE: `holdParam` (`src/audio/cues.js`) should not cut a running cut-off ramp with `cancelAndHoldAtTime` at
-  "now" (the transient above). Paths at risk: a calm view mid-ride (the bed's cut-off schedule), mid-block or
-  mid-return of the section's flow (`cutForCalm`), a level fade cut by another fade, the stage low-pass at L4. The
-  quarter-sample nudge removed every burst in the scan, but a nudged hold then overrides any `setValueAtTime(v, t)`
-  written at the same t (`rampTo` with `dur <= 0`): the fix must move those writes too, then re-run QA-SND-1..8 and the
-  offline figures. Until then: DC-SND-24 / DC-073 item 5 listen for a thump at a calm press.
 - SND-APPROACH after a hurried glide: its cut-off curve runs on to the glide's planned end; a level change on the tool
-  chain inside that time would cut it (at a near-zero gain: inaudible offline). Not seen on route V's order.
+  chain inside that time would cut it (at a near-zero gain; since the holdParam fix the cut no longer bursts).
 - Not built: SND-TIME-STOP at the auto-stops (the lesson plays SND-UI-DONE and the lever pulses; a stop sound would
   stack on DONE).
+
+#### holdParam fix (2026-12-10, after 1d3dcec)
+
+What: `holdParam` (`src/audio/cues.js`) places the hold that cuts a RUNNING sequence `HOLD_NUDGE` = 0.25 / 48000 s
+(a quarter sample at 48 kHz) after t; a value SET at t right after a hold is written at t + HOLD_NUDGE so the hold
+never overrides it (`rampTo` with `dur <= 0`; the BACK heartbeat's chest `setValueAtTime` in `applyHeart`). The pin
+path (the parameter idle at t) is unchanged. Every other write after a hold is later than t + HOLD_NUDGE (the
+shortest ramp the engine writes is 20 ms). Main chunk: a few bytes.
+
+Bursts (`docs/research/evidence/T-009/sound2/harness/burst-scan.template.js`, offline, the core driven inside the
+render; a burst = the loudest 100 ms within 0.5 s of the write more than 6 dB over the second before):
+
+| A write that cuts a running ramp at "now" | Trials | Before (HEAD f87afde) | After |
+|---|---|---|---|
+| the tool chain's cut-off re-ramped mid-ramp (`core.curve` -> `holdParam`) | 48 | 6 bursts, +6.9 to +22.2 dB over the bed (loudest 100 ms +16.0 rel. REF) | 0 (loudest -5.4) |
+| the section's flow re-written mid-ramp (`setModelFlow`) | 24 | 0 | 0 |
+| a calm view at 16 points of a ride (the bed's cut-off schedule held by `rideCut`) | 16 | 0 | 0 |
+
+The offline figures: `src/audio/offline.js` now drives the core INSIDE the render (`OfflineAudioContext.suspend` /
+`resume` every 10 ms on a quantum, as the realtime engine and the sound2 harness do). Scheduled all before
+`startRendering()` (until today), every node PROPERTY set mid-run held its LAST value for the whole render: the tool
+chain's and the far chain's filter TYPE, and at each cue the voice's PeriodicWave and noise-filter type. So several
+cue figures that shared a render with other cues were measured with another cue's wave. Re-run on 2026-12-10 (the
+three selftests' `levels`; differences over 0.3 dB):
+- `?dev=audio` (QA-SND-1..6 figures, `measureLevels` + `measurePhase3`): 46 of 288 numbers moved. The big ones are
+  B.8 / B.7 cues: SND-S3-CALL loudest 100 ms +0.1 -> -4.3 rel. REF (RMS -10.3 -> -14.6), SND-S3-CUE -5.5 -> -7.4,
+  SND-S3-CLOCK (3 partials) -8.0 -> -9.6, SND-S2-STUCK -3.3 -> -4.7, SND-S2-ENGULF (4) -8.0 -> -7.6, SND-S3-PLATELET
+  -20.1 -> -19.6; the other moves are sample peaks (0.3 to 2.9 dB, all still at or under -23 dBFS). Every RMS and
+  loudness figure of a bed, loop, room tone or heartbeat unchanged within 0.3 dB (only some sample peaks moved).
+- `?dev=u01-audio` (QA-SND-7, `measureU01`): 23 of 317 moved, all cues of the UI pool by 0.4-0.7 dB (SND-UI-RETRY and
+  SND-BUILD-NOTYET +0.6, SND-BUILD-PLACE -0.6) and one peak.
+- `?dev=u02-audio` (QA-SND-8, `measureU02`): 14 of 148 moved: SND-RIDE-START / -STOP -0.5 to -0.6, one MAG-STEP
+  number -0.3, one swell-peak time (199 -> 139 ms after the first sound, inside the systolic window).
+OPEN (not re-trimmed here: a level change is a listening decision): the cue trims that were set against the old
+figures (C.2 change log, e.g. SND-S3-CALL's -1 "the dyad wave measured +1.1 dB") now read up to 4.3 dB under their
+design. A re-trim of SND-S3-CALL, SND-S3-CUE, SND-S3-CLOCK and SND-S2-STUCK to the new figures is proposed for the
+next sound round (Scenes 2-5 are not on route V).
+
+The renders of `docs/research/evidence/T-009/sound/` (the T-009 flow bed) re-rendered with the fix and the in-render
+driving: unchanged within 0.3 dB (they set no property mid-run).
+
+Selftests after the fix (headless, realtime, the same day): `?dev=audio&selftest=1` 37 of 37, `?dev=u01-audio&
+selftest=1` 27 of 27, `?dev=u02-audio&selftest=1` 67 of 67 (88 nodes before and after, 0 created, at most 53 events in
+a frame, voices at most 5). The u02 script now starts once the offline renders are done (they keep the main thread
+busy), its stand-in holds advance by the script's own clock, and its clot / tool steps moved 0.4-3.5 s later: the
+second clot hold had been pressed at the very moment the first stretch reached its stop (a race in the test, not in
+the sound), and the wire now starts after the block's 3 s fall.
 
 Device check: DC-073 (= DC-SND-29), `docs/agent/DEVICE_CHECKS.md` (Quest 3S speakers: the glide, the hourglass, the
 clot, the tools, a calm view mid-hold). Every sound of V.13 is unverified by ear.

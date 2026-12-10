@@ -23,8 +23,9 @@ section's flow at 0). `events-per-pump.json`: the most parameter events one 10 m
 Harness change against `../sound/harness`: the core is driven INSIDE the render (`OfflineAudioContext.suspend()` /
 `resume()` at each 128-frame quantum). The old way (the whole run scheduled before `startRendering()`) leaves the LAST
 filter type set on a node in force for the whole file: the first tools render played the wire through the section
-flow's low-pass (set at the end) and read 9 dB too loud (-1.9 instead of -11.0). Renders with a mid-run filter-type
-change in `../sound/` and in `offline.js` (`measureU02` etc.) carry the same caveat.
+flow's low-pass (set at the end) and read 9 dB too loud (-1.9 instead of -11.0). The same held for every node
+PROPERTY set mid-run in `offline.js` (filter types, and each voice's PeriodicWave and noise-filter type at a cue):
+fixed there too (SOUND_LIST V.13 "holdParam fix"); `../sound/` was not affected (section below).
 
 ## Levels (dB relative to REF = -33 dBFS; RMS of the window, loudest 100 ms in brackets)
 
@@ -62,21 +63,43 @@ Offline, one pump per 10 ms with the heartbeat: at most 52 events in a pump (tim
 the level change), 22 (the approach alone). Realtime (QA-SND-8, `?dev=u02-audio&selftest=1`, the lesson's own
 controller with stand-ins for the world, the lever and the story): see SOUND_LIST V.13 "Measured".
 
-## Finding: a cut-off re-written while it ramps can blow the filter up (Chrome)
+## Finding and fix: a cut-off re-written while it ramps could blow the filter up (Chrome)
 
 While tuning, a clot render showed a 60 ms burst of +14.7 dB rel. REF (100 ms window; about -18 dBFS) when the
-section's flow was re-written every 0.3 s with 0.4 s ramps. `harness/cancel-scan.template.js` isolates it: the tool
-chain's BiquadFilter frequency ramped 300 -> 295 Hz over 0.4 s, then re-ramped 0.2 s later from 24 start times
-(4.00-5.15 s). With the core's own write (`holdParam` -> `cancelAndHoldAtTime(t)`, t = the render's current time, as in
-realtime where the engine writes at currentTime + up to one quantum): 4 of 24 burst (+9.0, +12.6, +14.7, +9.8 dB; the
-others -5.6 to -6.0, the bed). With the cancel time moved a quarter sample later (`t + 0.25 / 48000`): 0 of 24. A raw
-`cancelAndHoldAtTime` at a time slightly in the past or the future, and every gain test, never burst.
+section's flow was re-written every 0.3 s with 0.4 s ramps: Chrome's `cancelAndHoldAtTime(t)` at the render's current
+time (where the realtime engine writes: currentTime plus up to one quantum), cutting a BiquadFilter's frequency ramp.
 
-What this build does about it: `src/audio/u02-sound.js` never re-writes a filter cut-off while its own ramp runs (the
-wash's cut-off is fixed; the clot's flow writes come 0.45 s apart with 0.4 s ramps and stop 0.5 s before a stop).
-What it does NOT do: change `holdParam` (`src/audio/cues.js`) for the whole engine. Existing paths that can cut a
-running cut-off ramp at "now" - a calm view mid-ride (the bed's cut-off schedule), mid-block or mid-return of the
-section's flow, a level fade cut by another - carry the same risk until that is done (SOUND_LIST V.13 "Open").
+FIXED 2026-12-10 in `holdParam` (`src/audio/cues.js`): the hold that cuts a running sequence is placed `HOLD_NUDGE` =
+a quarter sample (at 48 kHz) after t, and a value SET at t right after a hold is written at t + HOLD_NUDGE so the hold
+never overrides it (`rampTo` with `dur <= 0`, the BACK heartbeat's chest set in `applyHeart`).
+
+`harness/burst-scan.template.js` + `harness/count.cjs` (a burst = the loudest 100 ms within 0.5 s of the write more
+than 6 dB over the loudest 100 ms of the second before), the same scan on the tree before the fix (HEAD f87afde) and
+after:
+
+| Write that cuts a running ramp | Trials | Bursts before | Bursts after |
+|---|---|---|---|
+| f: the tool chain's cut-off, re-ramped 0.2 s into a 0.4 s ramp (`core.curve` -> `holdParam`), 48 start times 4.000-5.175 s | 48 | 6 (+6.9 to +22.2 dB over the bed; loudest 100 ms +16.0 dB rel. REF) | 0 (loudest -5.4) |
+| m: the section's flow re-written 0.2 s into its 0.4 s ramp (`setModelFlow` -> `writeModel`) | 24 | 0 | 0 |
+| r: a calm view at 16 points of a ride (ease-in, cruise, ease-out: `rideCut` holds the bed's cut-off schedule) | 16 | 0 | 0 |
+
+The first, smaller scan (`harness/cancel-scan.template.js`, 24 start times; its F is now the core's own write): 4 of
+24 burst with the old hold, 0 of 24 with the hold a quarter sample later (the raw `N` write = the fix).
+
+Since the fix, `src/audio/offline.js` (the selftests' offline figures) drives the core inside the render as this
+harness does: see SOUND_LIST V.13 "holdParam fix" for what changed in the figures.
+
+The seven renders of this folder (the five m4a and the two isolation renders) re-rendered on the fixed tree: every
+`analyse.cjs` figure identical, events per pump identical (they cut no running cut-off ramp at "now"); the m4a files
+are kept as they are.
+
+## The renders of ../sound (T-009 flow bed) re-rendered
+
+`harness/sound1-rerender.template.js` = `../sound/harness/entry.template.js` with this harness's in-render driving,
+run on the fixed tree: every figure of `../sound/analysis.jsonl` ("after" rows: room, body-L0, heart-L2, inside-L4,
+ride and the four isolation renders) within 0.3 dB (RMS, peak, loudest 400 ms), beat lock within 0.01, centroid
+within 1 Hz. Those renders change no filter type mid-run (the far chain's low-pass is set at 0 s), so the old
+driving's caveat did not touch them.
 
 ## Device check
 

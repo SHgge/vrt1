@@ -101,7 +101,15 @@ const thin = (c, overall) => {
 const balloonGauge = (p) => smooth((p - 0.35) / 0.65);
 
 const fr = (c) => c.graph.tool.bp.frequency;
-const F = (v, d = 0.4) => (c) => c.ramp(fr(c), v, d);
+// The core's own write (core.curve -> holdParam). Before the T-009 fix (cues.js HOLD_NUDGE) this was the bursting
+// path; after it, F and N are the same write. (The first scan used core.ramp, since folded into core.curve.)
+const TS1 = new Float32Array(1);
+const VS1 = new Float32Array(1);
+const F = (v, d = 0.4) => (c) => {
+	TS1[0] = d;
+	VS1[0] = v;
+	c.curve(fr(c), 0, TS1, VS1, 1);
+};
 // the same write with the cancel time nudged by a quarter sample
 const N = (v, d = 0.4) => (c) => { const p = fr(c); const t = c.graph.tool.bp.context.currentTime; p.cancelAndHoldAtTime(t + 0.25 / 48000); p.linearRampToValueAtTime(v, t + d); };
 const SCEN = [

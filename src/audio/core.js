@@ -72,6 +72,7 @@ import {
 	CUES,
 	CUE_IDS,
 	CUE_KIND,
+	HOLD_NUDGE,
 	MAX_EVENTS_PER_HIT,
 	RANDOM,
 	holdParam,
@@ -430,9 +431,9 @@ export function createAudioCore(graph) {
 	function rampTo(param, value, dur, t = now()) {
 		if (!canWrite) return;
 		events += holdParam(param, t) + 1;
-		if (dur <= 0) param.setValueAtTime(value, t);
+		if (dur <= 0) param.setValueAtTime(value, t + HOLD_NUDGE);
 		else param.linearRampToValueAtTime(value, t + dur);
-		noteEnd(param, t + Math.max(0, dur), value);
+		noteEnd(param, t + Math.max(HOLD_NUDGE, dur), value);
 	}
 
 	// ── Derived targets ──────────────────────────────────────────
@@ -1410,7 +1411,7 @@ export function createAudioCore(graph) {
 		if (st.chestFrom && prev !== next) {
 			if (canWrite) {
 				holdParam(g.heart.chest.frequency, now());
-				g.heart.chest.frequency.setValueAtTime(st.chestFrom, now());
+				g.heart.chest.frequency.setValueAtTime(st.chestFrom, now() + HOLD_NUDGE);
 				g.heart.chest.frequency.linearRampToValueAtTime(
 					st.chest,
 					now() + st.chestRamp,

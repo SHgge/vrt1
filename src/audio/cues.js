@@ -980,6 +980,17 @@ export const CUE_IDS = Object.keys(CUES);
 const ENDS = new WeakMap();
 
 /**
+ * The hold that cuts a RUNNING sequence is placed this much after t (a
+ * quarter sample at 48 kHz). T-009 (SOUND_LIST V.13, evidence
+ * docs/research/evidence/T-009/sound2): Chrome's cancelAndHoldAtTime at the
+ * current render time, cutting a BiquadFilter's frequency ramp, can blow the
+ * filter up (+9 to +15 dB rel. REF for about 60 ms; 4 of 24 offline trials,
+ * 0 of 24 with the hold a quarter sample later). A value SET at t right
+ * after a hold is written at t + HOLD_NUDGE (after the hold, never under it).
+ */
+export const HOLD_NUDGE = 0.25 / 48000;
+
+/**
  * Holds a parameter at its current automated value from time t. When the
  * last tracked sequence has ended by t, the value is also pinned at t, so
  * the ramp written next starts at t. The record is then spent: a caller
@@ -996,7 +1007,7 @@ export function holdParam(param, t) {
 			e.t = Infinity;
 			return 1;
 		}
-		param.cancelAndHoldAtTime(t);
+		param.cancelAndHoldAtTime(t + HOLD_NUDGE);
 		if (e) e.t = Infinity;
 		return 1;
 	}

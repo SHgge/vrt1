@@ -42,16 +42,27 @@ async function render(cut, seconds, steps, from, windows, perPump) {
 	return out;
 }
 
-/** The rendered buffer of a scenario and the most events of one pump. */
+/**
+ * The rendered buffer of a scenario and the most events of one pump.
+ * T-009: the core is driven INSIDE the render, every 10 ms on a 128-frame
+ * quantum (OfflineAudioContext.suspend / resume), as the realtime engine
+ * drives it: a node property set mid-run (a filter's TYPE: the tool chain's
+ * band-pass for a tool or the wash, its low-pass for the cutaway's flow; the
+ * far chain's low-pass for the body's flow) takes effect at its own time.
+ * Scheduled all before startRendering() (until 2026-12-10), the LAST type set
+ * held for the whole render, and the writes never met the render's "now".
+ */
 async function renderRaw(cut, seconds, steps, perPump) {
 	const ctx = new OfflineAudioContext(2, Math.ceil(seconds * RATE), RATE);
 	const g = buildGraph(ctx, { cut, keepNoise: true });
 	const core = createAudioCore(g);
+	const Q = 128 / RATE;
 	let k = 0;
 	let maxEvents = 0;
-	for (let c = 0; c <= seconds; c += 0.01) {
+	let failed = null;
+	const tick = (c) => {
 		core.setClock(c, 0, true);
-		while (k < steps.length && steps[k][0] <= c) {
+		while (k < steps.length && steps[k][0] <= c + 1e-6) {
 			steps[k][1](core);
 			k++;
 		}
@@ -61,8 +72,25 @@ async function renderRaw(cut, seconds, steps, perPump) {
 		// Update 01: the heartbeat's place (the engine calls this per frame).
 		core.updatePlace();
 		if (perPump) perPump(core);
+	};
+	tick(0);
+	let last = 0;
+	for (let c = 0.01; c < seconds - 0.005; c += 0.01) {
+		const q = Math.round(c / Q) * Q;
+		if (q <= last || q >= seconds) continue;
+		last = q;
+		ctx.suspend(q).then(() => {
+			try {
+				if (!failed) tick(q);
+			} catch (err) {
+				failed = err;
+			} finally {
+				ctx.resume();
+			}
+		});
 	}
 	const buf = await ctx.startRendering();
+	if (failed) throw failed;
 	return { buf, maxEvents };
 }
 

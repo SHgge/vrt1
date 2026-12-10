@@ -17,7 +17,7 @@
  * Options (URL, via params.query):
  *   cut=0..6   the cut ladder of SOUND_LIST D.6 (a boot choice)
  *   levels=0   skip the offline renders (node counts per cut stay)
- *   selftest=1 QA-SND-8: a timed script (about 112 s after the unlock) with
+ *   selftest=1 QA-SND-8: a timed script (about 116 s after the unlock and the offline renders) with
  *              checks in the report; a failed check is a console error.
  *              Without an explicit frames=N it raises the shot's frames.
  *
@@ -719,9 +719,14 @@ export function startDevScene(globals, frameHooks, options) {
 	const snd = createU02Sound({ world: fakeWorld, lever: fakeLever, story: fakeStory, anchor: section, deflateS: 1.5 });
 	const holdOf = (sym) => (sym === 'time' ? fakeStory.age.hold : sym === 'clot' ? fakeStory.clotHold.hold : fakeStory.tools.hold);
 	const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
-	/** Per frame, in the lesson's order: the controller, then the "world" (the holds advance). */
+	/** Per frame, in the lesson's order: the controller, then the "world"
+	 *  (the holds advance by the wall-clock time the script is timed in, so
+	 *  a slow headless frame does not leave a stretch behind the script). */
+	let t9Last = -1;
 	function t9Frame(delta) {
-		const dt = Math.min(Math.max(delta || 0, 0), 1 / 30);
+		const nowS = performance.now() / 1000;
+		const dt = t9Last < 0 ? Math.min(Math.max(delta || 0, 0), 1 / 30) : Math.min(nowS - t9Last, 0.25);
+		t9Last = nowS;
 		snd.update(dt);
 		if (fakeLever.running) {
 			const h = holdOf(fakeLever.symbol);
@@ -948,6 +953,7 @@ export function startDevScene(globals, frameHooks, options) {
 			[r4 + 20.4, () => setSnap({ mode: 'running', cause: 'continue' })],
 			[r4 + 21.4, () => check('continue: no wash without a new hold; the flow back on the chain', st().scene.tool === 'model' && st().gains.toolSine < 1e-3, `${st().scene.tool}/${st().gains.toolSine}`)],
 			// D. SND-TIME-HOLD (clot): strokes, the flow thinning, the world's block.
+			// (Stretch 1 ends about 26.0 s: 2.1 s held, then 1.9 s; stretch 2 from 26.4.)
 			[r4 + 21.5, () => hold('clot')],
 			[
 				r4 + 22.5,
@@ -970,10 +976,10 @@ export function startDevScene(globals, frameHooks, options) {
 				},
 			],
 			[r4 + 24.1, () => hold('clot')],
-			[r4 + 26.0, () => hold('clot')],
-			[r4 + 29.6, () => check('SND-TIME-HOLD (clot) near the block: the flow down to 0.4-0.5', st().room.modelFlow >= 0.4 && st().room.modelFlow <= 0.5, st().room.modelFlow)],
+			[r4 + 26.4, () => hold('clot')],
+			[r4 + 30.0, () => check('SND-TIME-HOLD (clot) near the block: the flow down to 0.4-0.5', st().room.modelFlow >= 0.4 && st().room.modelFlow <= 0.5, st().room.modelFlow)],
 			[
-				r4 + 30.6,
+				r4 + 31.0,
 				() =>
 					check(
 						"clot block: the world's SND-MDL-BLOCK takes it on (strokes off, flow target 0)",
@@ -981,19 +987,19 @@ export function startDevScene(globals, frameHooks, options) {
 						`${st().scene.fibrin}/${st().room.modelFlow}/${fakeStory.clotHold.hold.stretch}`,
 					),
 			],
-			// E. The tools on the lever.
-			[r4 + 31.0, () => hold('wire')],
+			// E. The tools on the lever (after the block's 3 s fall).
+			[r4 + 34.5, () => hold('wire')],
 			[
-				r4 + 31.6,
+				r4 + 35.1,
 				() =>
 					check('wire on the lever: SND-S4-WIRE (band-pass texture) while held', st().scene.tool === 'wire' && st().gains.toolType === 'bandpass' && st().gains.toolNoise > 0, `${st().scene.tool}/${st().gains.toolType}/${st().gains.toolNoise}`),
 			],
-			[r4 + 32.0, letGo],
-			[r4 + 32.6, () => check('wire released: the loop stops (the blocked section silent)', st().scene.tool !== 'wire' && st().gains.toolNoise < 1e-3, `${st().scene.tool}/${st().gains.toolNoise}`)],
-			[r4 + 32.7, () => hold('wire')],
-			[r4 + 36.0, () => hold('balloon')],
+			[r4 + 35.5, letGo],
+			[r4 + 36.1, () => check('wire released: the loop stops (the blocked section silent)', st().scene.tool !== 'wire' && st().gains.toolNoise < 1e-3, `${st().scene.tool}/${st().gains.toolNoise}`)],
+			[r4 + 36.2, () => hold('wire')],
+			[r4 + 39.5, () => hold('balloon')],
 			[
-				r4 + 37.0,
+				r4 + 40.5,
 				() =>
 					check(
 						'balloon on the lever: SND-S4-INFLATE at rest pitch while it arrives (220 Hz)',
@@ -1001,9 +1007,9 @@ export function startDevScene(globals, frameHooks, options) {
 						`${st().scene.tool}/${st().gains.toolSine}/${osc1Hz()}/${fakeStory.tools.hold.stretch}`,
 					),
 			],
-			[r4 + 39.7, () => check('balloon opening: the pitch up with it (> 300 Hz), the fifth joins near full', osc1Hz() > 300 && gain2() > 0, `${osc1Hz()}/${gain2()}`)],
+			[r4 + 43.2, () => check('balloon opening: the pitch up with it (> 300 Hz), the fifth joins near full', osc1Hz() > 300 && gain2() > 0, `${osc1Hz()}/${gain2()}`)],
 			[
-				r4 + 40.7,
+				r4 + 44.2,
 				() =>
 					check(
 						'balloon open (stop): released by itself, gains out, the pitch kept (no fall = no deflation heard)',
@@ -1011,11 +1017,11 @@ export function startDevScene(globals, frameHooks, options) {
 						`${fakeStory.tools.hold.stretch}/${st().gains.toolSine}/${osc1Hz()}`,
 					),
 			],
-			[r4 + 41.0, () => hold('stent')],
-			[r4 + 41.6, () => check('stent on the lever: SND-S4-STENT with its grains while held', st().scene.tool === 'stent' && grains() === true, `${st().scene.tool}/${grains()}`)],
-			[r4 + 41.7, () => (mark.cuesT9 = st().cues.played)],
+			[r4 + 44.5, () => hold('stent')],
+			[r4 + 45.1, () => check('stent on the lever: SND-S4-STENT with its grains while held', st().scene.tool === 'stent' && grains() === true, `${st().scene.tool}/${grains()}`)],
+			[r4 + 45.2, () => (mark.cuesT9 = st().cues.played)],
 			[
-				r4 + 45.5,
+				r4 + 49.0,
 				() =>
 					check(
 						'stent open (stop): the loop ends, SND-S4-DEFLATE once as the balloon deflates',
@@ -1024,14 +1030,14 @@ export function startDevScene(globals, frameHooks, options) {
 					),
 			],
 			[
-				r4 + 47.0,
+				r4 + 50.5,
 				() => {
 					t9.hold = false;
 					check('after the deflate: SND-S4-WITHDRAW once (2 cues in all)', snd.counts.withdraw === 1 && st().cues.played === mark.cuesT9 + 2, `${snd.counts.withdraw}/${st().cues.played - mark.cuesT9}`);
 				},
 			],
 			[
-				r4 + 47.2,
+				r4 + 50.7,
 				() => {
 					t9.on = false;
 					check('T-009 sounds: at most 64 events in any frame', t9.maxFrame <= 64 && t9.frames > 100, `${t9.maxFrame} in ${t9.frames} frames`);
@@ -1053,6 +1059,10 @@ export function startDevScene(globals, frameHooks, options) {
 	SCRIPT.sort((a, b) => a[0] - b[0]);
 	function runSelftest() {
 		if (!selftest || !isAudioUnlocked() || !sessionStarted) return;
+		// The offline renders (driven inside the render since the T-009
+		// holdParam fix) keep the main thread busy: the timed script starts
+		// once they are done, so its frames are not starved.
+		if (wantLevels && levels === null) return;
 		const now = performance.now() / 1000;
 		if (selftest.t0 < 0) selftest.t0 = now;
 		const t = now - selftest.t0;

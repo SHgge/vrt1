@@ -74,3 +74,10 @@ no hiss, no audible loop, steady during the cruise, the heartbeat soft but prese
 felt more than heard, still clearly a double beat? (4) No click when the body flow starts or stops at a level fade.
 
 Note (main session): the 24 kHz WAVs were converted to AAC 128 kbit/s .m4a for the repository; the WAV originals are in .claude/state/T-009-sound-wav/ (not in git).
+
+Harness note (2026-12-10, sound-designer): `harness/run.cjs` + `entry.template.js` schedule the whole run before
+`startRendering()`, so a node property set mid-run (a filter's type, a voice's wave) holds its LAST value for the whole
+file, and no write ever meets the render's "now". These renders set no such property mid-run (the far chain's
+low-pass is set at 0 s); re-rendered with the in-render driving and the holdParam fix
+(`../sound2/harness/sound1-rerender.template.js`), every figure above is unchanged within 0.3 dB (beat lock 0.01,
+centroid 1 Hz): `../sound2/README.md`. Use `../sound2/harness/` for any new render.
