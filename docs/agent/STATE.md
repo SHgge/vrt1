@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 12:00 +0800 | HEAD at update: cb6a932 (+ this commit) | Branch: dev
+Updated: 2026-12-10 12:07 +0800 | HEAD at update: 0e7d465 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -13,7 +13,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   D-046 (17:05) experience first / backdrop / WOW ride+sound -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
   D-047 (18:08): approach motion, real ride, lengthwise section, no question panels, no console ring. V3.1 doc DONE 17646b3. Art pass 1 DONE 5fc96d2 (ride look, -15 kB);
   backdrop slate D-048. ART DONE cb6a932 (section v31 1 draw 18k tris, ride pass 2; L3 names Model_Cutaway/Model_Clot_*). RUNNING: xr a9fd990 (approach/ride/room, ECG out of main, F-1),
-  sim (stentOpen drop fix, ride 160->240 depth cells, Jeffery compile), bio (V.12 look rows -> reviews/bio-2026-12-10-section-v312.md). Next: lesson build in u02-lesson.js.
+  sim (stentOpen drop fix, ride 160->240 depth cells, Jeffery compile), art a933046 again (bio 0e7d465 PASS-WITH-FIXES: core on IEL major, d-restored frame). Next: lesson build in u02-lesson.js.
   QA DONE 72c9020: u02 audit runs (19/21 FAIL F-1 L0 side panels over glass body, F-2 zoom 12.1 needs xr limit 14); audio 36/27/37 PASS;
   u01 34/35 under load (F-8): rerun on a quiet committed tree before release. Report docs/reviews/qa-2026-12-09-u02-audit.md.
   T-009 design doc DONE 425e79d; bio DONE 7c4a529 (no visual pulse in ride; lateral tumble <=10 deg/s). Sound DONE 2439021. Re-launch any agent that is missing.
@@ -38,7 +38,7 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 ## Uncommitted work expected
 
 - xr mid-edit (src/core, src/scenes/u02-*, src/ui/text.js, UI_RULES, DEVICE_CHECKS, dev scene-u02-core/scene-play, evidence approach/);
-  sim (src/sim). Not committable until each reports. Snapshot refs/wip/20261210-120058. MASTER_PROMPT.md, st1/st2.txt not ours.
+  sim (src/sim); art (src/bio, ART_BIBLE, scene-u02-art, evidence section/ride2). Not committable until each reports. Snapshot refs/wip/20261210-120058. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
