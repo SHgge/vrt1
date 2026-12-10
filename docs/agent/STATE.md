@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 12:22 +0800 | HEAD at update: 3e21c9b (+ this commit) | Branch: dev
+Updated: 2026-12-10 12:22 +0800 | HEAD at update: 8904d25 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -38,7 +38,7 @@ Open minor: fov-16 specks (art); Inter-*.woff2 deletion needs owner OK; r-5 Cock
 ## Uncommitted work expected
 
 - lesson (src/scenes/u02-lesson.js, src/lesson, docs/lesson, SCRIPT), render (webpack, src/render, src/index, PERF_BUDGET),
-  art (src/bio, ART_BIBLE, scene-u02-art, evidence section/ride2). Not committable until each reports. Snapshot refs/wip/20261210-122154. MASTER_PROMPT.md, st1/st2.txt not ours.
+  art (src/bio, ART_BIBLE, scene-u02-art, evidence section/ride2). Not committable until each reports. Snapshot refs/wip/20261210-122258. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
