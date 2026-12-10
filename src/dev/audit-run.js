@@ -359,6 +359,11 @@ export function startAuditRun(globals, frameHooks) {
 		// Scene 0 shows the monitor from S0-04 on; after "start this scene
 		// again" the scene is back before it (S0-01 to S0-03).
 		if (ctx.step < 'S0-04') return;
+		// D-049 (UI_RULES J.20 ruling 11): route V hides the empty monitor at L3.
+		if (v && v.world && v.world.place === 'L3' && !isEffectivelyVisible(monitor.group)) {
+			mon.hiddenL3 = (mon.hiddenL3 || 0) + 1;
+			return;
+		}
 		mon.frames++;
 		const s = getSessionState();
 		if (!isEffectivelyVisible(monitor.group)) {
