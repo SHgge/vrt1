@@ -4413,12 +4413,25 @@ during the hold; no gore); `bio-2026-12-09-experience-v3.md` part 2 (the ride). 
 - Lumen (far half): Lining Rose `#ECC9BD` 70 % into Wall Milk (the living lining through the plasma); a cavity term (the
   back brightest, the sides 16 % darker) and the top's fill lifted (light bounced inside the open tube), so the far half
   reads as a TUBE and its top never goes muddy. Low-frequency mottling replaces the 2 mm paving grain (sub-pixel at 15.2 px
-  per degree: it shimmered).
-- Cut face: the fibrous cap is its own band, Cap Blush `#F0DCD3` (pink-white collagen, brighter toward the lumen), drawn
-  over the core never thicker than 1.3 x the cap value (bio V3.1 defect 6; the old 20 %-of-plaque rule drew 3.5 cm);
-  the core mottled Core Paste / Lipid Yellow, darker deep in and at its soft rim; cholesterol clefts as glassy antialiased
-  needles on a 4.2 mm grid (about 105 um true), half as many as before; calcium specks fewer; foam cells at the core's
-  shoulders as before. The inner elastic sheet is a fine BRIGHT glassy wavy line with a faint shadow on its media side
+  per degree: it shimmered). The hump over the plaque is shaded like the rest of the lining: its wet sheen fades over the
+  deposit and the far half's sheen is capped, so no bright halo outlines the plaque (bio 2026-12-10 defect 4: nothing on
+  the hump brighter than the brightest lining in the same frame).
+- Where the core sits (bio 2026-12-10 defect 1; F-080 round 2026-12-10; `CORE_LENS` in model-material.js; the U01 cutaway
+  too): the lipid core is a lens ON the inner elastic sheet, not a crescent on a pale dome. Its base follows the sheet
+  (0.18 x the plaque thickness above it: at most 20 %; flat or bowed toward the media, never a dome); along the vessel it
+  is full from x -0.11 to -0.04 (model metres; the tear at -0.09 inside, the crest at -0.02 at its full height's
+  edge), fading over 3 cm upstream and 10 cm downstream; its top rises to the cap as the core grows. The pale fibrous tissue is the cap above it
+  and the two shoulders. Measured with the JS twin of the section: the core is 5 / 19 / 34 / 40 % of the plaque's cut
+  area at 35 / 45 / 55 / 65 (bio: 25-45 % at 65); at 35 a small lens just above the sheet, at 45 the cap forming over a
+  growing core. The outward bulge of the media is unchanged.
+- Cut face: the fibrous cap is its own band, Cap Blush `#F0DCD3` (pink-white collagen, brighter toward the lumen). The
+  cap at 65 is drawn 1.0 cm at the crest (100 um true) and 5.8 mm at the shoulder (58 um true); never thicker than
+  1.3 cm anywhere at 65 (bio V3.1 defect 6). The core mottled Core Paste / Lipid Yellow, darker deep in and at its soft
+  paste rim (no capsule); cholesterol clefts as glassy antialiased needles on a 4.2 mm grid in the model's own metres
+  (10.5 mm drawn at 100x, about 105 um true), in the core only, none crossing the cap (F-081); calcium specks in the deep
+  half of the core only, none within 1 cm (drawn) of the cap (bio defect 2; F-080, F-082); foam cells as CLUSTERS at the
+  core's two shoulders and under the cap's shoulders, never a beaded line along the core's base (bio defect 3, D.9).
+  The inner elastic sheet is a fine BRIGHT glassy wavy line with a faint shadow on its media side
   (fresh elastic tissue is refractile; amends K.2.2's dark line). The media keeps its ticks ROUND the vessel (F-032; never
   stripes along it), darker at its two boundaries, with a fine glassy outer elastic line; the adventitia a loose wavy
   weave. No stain colour.
@@ -4431,8 +4444,10 @@ during the hold; no gore); `bio-2026-12-09-experience-v3.md` part 2 (the ride). 
 - The clot (`pale` / `red` / `block` from the sim's `clotArtParams(T)`, the ONE mapping): a pale platelet-rich HEAD at
   the tear (Thrombus Pale warmed with Cap Blush, soft clumps) and a red TAIL downstream: red cells packed in the fibrin net
   drawn at the model cells' own size (face-on discs with the paler dimple, tilted ones as ellipses, dark gaps), crossed by
-  patchy irregular pale fibrin threads (thicker than true: NOTE.note.6 {KF}). The sim's own stuck platelets and caught red
-  cells stand on it. No glow, wet pool, drip or bulge out of the cut.
+  patchy irregular pale fibrin threads (thicker than true: NOTE.note.6 {KF}). The pale head has a defined LUMPY surface
+  toward the lumen (bio defect 5: the clot height over the head is modulated +-12 % in the section and its JS twin, and
+  the head shows clumps with shaded crevices); only its boundary with the red tail stays soft (a mixed zone is real).
+  The sim's own stuck platelets and caught red cells stand on it. No glow, wet pool, drip or bulge out of the cut.
 - Tools (in the model's own program and draw; the sim pushes `{ tools: { wireX, balloonArrive, balloonOpen, stentOpen,
   withdraw }, stentOpen, struts }` through `setParams`): the guide wire (0.36 mm, satin steel, a darker coiled soft J tip)
   enters flush at the upstream end face and crosses the clot; the balloon (Balloon Film `#C4D0D6`, opaque, two marker
@@ -4444,9 +4459,20 @@ during the hold; no gore); `bio-2026-12-09-experience-v3.md` part 2 (the ride). 
 
 #### V.12.2 Ride pass 2 (bio part 2 kept: no pulse, lateral tumble, D.1, platelets 1 per 20)
 
-- Cells: a soft broad rim in the colour of the haze right behind each cell (`bioRideSky` along the view ray x
-  `uHazeBack` x 3 x fres^1.5; the ride rig only): the lit plasma wrapping round the silhouette; it reads the biconcave rim
-  and separates near cells from the glow; never a sharp highlight, never a glow of the cell's own (9x was tried: it glowed).
+- Cells: a soft broad rim from the haze right behind each cell (`bioRideSky` along the view ray, in linear values; the
+  ride rig only): the lit plasma wrapping round the silhouette reads the biconcave rim. CLAMPED (bio 2026-12-10 defect 6):
+  the rim only lifts a cell TOWARD the haze behind it, weight `uHazeBack x 0.5 x fres^1.5`, and never past it, so no cell
+  glows (the pass-2 first form added light and made the edge-on cell a glowing pill); the edge-on waist (centre 0.55 of
+  the rim, F-003) and the paler face-on centre stay readable at fov 60.
+  Measured (fov 60 frame, sRGB luminance): the edge-on cell 196 max against the haze around it 80; pass 2's first
+  form 187 against 90. The rim no longer lifts any cell past the haze; what keeps cell bodies brighter than the haze is
+  the pod lamp on the D.1 colours (pass 1 had the same). A hard clamp of the lit body to the haze would turn every near
+  cell into a haze-coloured silhouette against D.1: bio to rule whether D-6's "never brighter than the haze behind it"
+  applies to the rim only (as built) or to the lamp-lit body too (then the ride lamp must dim).
+- Platelets in the ride: a smooth pale grey lens (F-017; bio 2026-12-10 ride density): `PLATELET_LODS.ride` in
+  small-cells.js, 24 sides x 9 profile rings (336 triangles; the 8-sided 'detailed' read as a polygon at 1.1 m). Same
+  program (geometry only); about 13 platelets in the 240-cell view: +4.4 k triangles. Wiring: `createRide({ geometries:
+  { platelet: createPlateletGeometry('ride') } })` (u02-world, or the sim's default).
 - Lining: curves with the artery's TRUE radius at 310,000x (1.5 mm x 310,000 = 465 m, F-029): the far band rises about
   1 m at 30 m to the side (it lay flat); relief 0.9 -> 1.15, broad moist sheen 0.32 -> 0.4. Curving all round the view
   would be false at this scale (the opposite wall is 930 m away).
@@ -4463,3 +4489,7 @@ during the hold; no gore); `bio-2026-12-09-experience-v3.md` part 2 (the ride). 
 cutaway mesh 13.9 k -> 18.0 k (tools 4.1 k, collapsed when hidden); pod about the same. Textures: none new. Per frame:
 0 uploads, 0 allocations (setParams writes uniforms). Bytes (production, HEAD 2299ba0 + these files): boot-shared
 +8,535 B (gzip +2,924), boot-u02 +534 B (gzip +254), main 0.
+Bio fixes (2026-12-10, bio-2026-12-10-section-v312.md D-1..D-7 and the ride-density platelet; HEAD 06f0b98 + the fix
+set): boot-shared +695 B (gzip +259), main 0; wave 2 in all +9,764 B (gzip +3,437), inside the art allowance (about
+10 k / 4 k). Still one draw, 18.0 k
+triangles, 0 new programs, 0 per-frame allocations.

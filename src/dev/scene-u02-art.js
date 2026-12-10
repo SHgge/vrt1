@@ -38,6 +38,7 @@
  *   cockpit=0  hide the dev capsule (D-045: none in the room at L0-L3)
  *   sky=<hex>,<power>,<rise>,<zenith>,<strength>  ride haze tuning (lighting.js BIO_RIDE_HAZE / RIDE)
  *   rig=<lamp>,<sky>,<ground>,<hazeBack>  ride rig tuning (multipliers)
+ *   plt=1   art=ride: one still stand-in platelet 2.5 m ahead (look check)
  *   cells=0 the ride without the sim's neighbours (art=ride); rt=<s> ride
  *           time to seek (default 9 = cruise)
  *   art=section  route V's lengthwise section (V3.1, T-009 wave 2): the
@@ -45,7 +46,7 @@
  *           slate (D-048), the room's daylight, the sim's flowing cells at
  *           the section scale; story keys:
  *     st=   healthy (15) | narrowed (65, default) | torn (tear 1, clot 0.5)
- *           | blocked (clot 1) | wire | balloon | stent
+ *           | blocked (clot 1) | wire | balloon | stent | restored
  *     age= / tear= / fill= / tools=  override (tear, fill 0..1 and tools
  *           0..3 through the sim's section story); after=<s> plays the
  *           after-stent timeline (deflate, withdraw) for s seconds
@@ -64,10 +65,11 @@ import { STATES as CUT_STATES, createCutawayCellMaterials, createCutawayModel, c
 import { HEART_PHASE, heartBeatAmounts } from '../bio/heart-model.js';
 import { LAD_STATES, createBody } from '../bio/body.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
+import { createLeukoRuffleTexture, createPlateletGeometry } from '../bio/small-cells.js';
 import { SECTION_SCALE } from '../sim/params-v31.js';
 import { createBodyFlow } from '../bio/body-flow.js';
+import { createCellMaterial } from '../bio/cell-material.js';
 import { createCutawayFlow } from '../sim/cutaway.js';
-import { createLeukoRuffleTexture } from '../bio/small-cells.js';
 import { createPodHull } from '../bio/pod.js';
 import { createRide } from '../sim/ride.js';
 import { createRideWall } from '../bio/wall.js';
@@ -200,6 +202,9 @@ const SECTION_STORY = Object.freeze({
 	wire: { bio: 'today', sim: 'blocked', tear: 1, fill: 1, tools: 1 },
 	balloon: { bio: 'today', sim: 'blocked', tear: 1, fill: 1, tools: 1.8 },
 	stent: { bio: 'today', sim: 'blocked', tear: 1, fill: 1, tools: 2.6 },
+	// after the stent: the balloon empties and leaves (the sim's 3 s), the
+	// struts stay in the wall
+	restored: { bio: 'today', sim: 'blocked', tear: 1, fill: 1, tools: 3, after: 4 },
 });
 
 /** Route V's lengthwise section on the slate (art=section), driven the
@@ -227,7 +232,8 @@ function buildSection(q, notes) {
 		if (tear !== undefined) sim.setTear(tear);
 		if (fill !== undefined) sim.setClot(fill, { live: false });
 		if (tools !== undefined) sim.tools.set(tools);
-		if (q.after !== undefined) for (let i = 0; i < 60; i++) sim.update(Number(q.after) / 60);
+		const after = q.after !== undefined ? Number(q.after) : story.after;
+		if (after !== undefined) for (let i = 0; i < 60; i++) sim.update(after / 60);
 		flow.group.visible = q.cells !== '0';
 	} catch (e) {
 		notes.push(`section sim: ${e.message}`);
@@ -352,7 +358,8 @@ export function startDevScene(globals, frameHooks, options) {
 		// the route's composition (src/scenes/u02-world.js): the sim's ride
 		// root with its neighbours, the art's wall at the ride depth
 		if (q.cells !== '0') {
-			simRide = createRide({ seed: 1 });
+			// the ride's smooth platelet lens (small-cells.js PLATELET_LODS.ride)
+			simRide = createRide({ seed: 1, geometries: { platelet: createPlateletGeometry('ride') } });
 			root.add(simRide.root);
 			simRide.prepare(1);
 			simRide.seek(q.rt !== undefined ? Number(q.rt) : 9);
@@ -366,6 +373,18 @@ export function startDevScene(globals, frameHooks, options) {
 			['x', 'y', 'z', 'w'].forEach((k, i) => v[i] !== undefined && v[i] !== '' && (sh[k] = Number(v[i])));
 		}
 		(simRide ? simRide.root : root).add(wall.group);
+		// plt=1: one STAND-IN platelet 2.5 m ahead (the ride's smooth lens
+		// geometry and the platelet cell material, still) for the look sheet
+		// when no sim platelet is in the window (bio 2026-12-10 ride density)
+		if (q.plt === '1') {
+			const m = new THREE.Mesh(createPlateletGeometry('ride'), createCellMaterial({ kind: 'platelet', lod: 'detailed' }));
+			m.name = 'Dev_StandInPlatelet';
+			m.position.set(-0.55, 1.05, -2.5);
+			m.rotation.set(0.5, 0.3, 0.35);
+			m.scale.setScalar(310000 / 20000); // the cell geometry is at 20,000x; the ride is at 310,000x
+			root.add(m);
+			notes.push('plt=1: stand-in platelet (dev)');
+		}
 	} else if (!xrRoom && !section) {
 		const room = devRoom();
 		root.add(room);

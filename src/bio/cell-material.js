@@ -273,9 +273,11 @@ void main() {
 	${/* T-009 pass 2 (the ride rig only; uHazeBack 0 elsewhere): the lit
 	   plasma behind a cell wraps round its silhouette - a soft, broad rim in
 	   the colour of the haze right behind it (bioRideSky along the view ray;
-	   0 outside the ride) that separates near cells from the glow (never a
-	   sharp highlight, never a glow of the cell's own: bio part 2.4) */ ''}
-	colour += uHazeBack * 3.0 * pow( fres, 1.5 ) * ( 0.6 + 0.4 * thin ) * bioRideSky( -V );
+	   0 outside the ride). Clamped (bio 2026-12-10 defect 6): the rim only
+	   lifts a cell TOWARD the haze behind it and never past it, so no cell
+	   glows; the edge-on waist and the paler face-on centre stay readable */ ''}
+	vec3 behind = pow( bioRideSky( -V ), vec3( 2.2 ) ); ${/* the haze is in display values; the cell's colour is linear */ ''}
+	colour = mix( colour, max( colour, behind ), clamp( uHazeBack * 0.5 * pow( fres, 1.5 ) * ( 0.6 + 0.4 * thin ), 0.0, 1.0 ) );
 
 	${/* Depth reddening (B.2 / E.3): cells move towards a red with distance
 	   from the eye faster than the haze; steep in the true-density shell. */ ''}

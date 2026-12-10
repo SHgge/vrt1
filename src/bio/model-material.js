@@ -63,6 +63,19 @@ export const CUT_CODE = Object.freeze({
  */
 export const CAP_SHOULDER = Object.freeze({ thin: 0.42, near: 0.035, far: 0.07 });
 
+/**
+ * Where the lipid core sits (bio 2026-12-10 defect 1; F-080: the core starts
+ * close to the media and is large under a thin cap): a lens ON the inner
+ * elastic sheet. Along x it is full between `a` and `b` (model metres; the
+ * tear at -0.09 and the crest at -0.02 inside), fading over `ra` upstream
+ * and `rb` downstream (the pale shoulders). Its base keeps `gap` x the
+ * plaque thickness above the sheet (<= 0.2); its top rises to the cap as
+ * the core share grows (full at share 0.5, age 65). Measured with the JS
+ * twin: core 5 / 19 / 34 / 40 % of the plaque's cut area at 35 / 45 / 55 /
+ * 65 (bio: 25-45 % at 65).
+ */
+export const CORE_LENS = Object.freeze({ a: -0.11, b: -0.04, ra: 0.03, rb: 0.1, gap: 0.18 });
+
 /** Geometry modes of mode 1 (aCutA.w). */
 export const CUT_MODE = Object.freeze({
 	column: 0, // cut face at z = 0 (or a small offset), between two anchors
@@ -180,6 +193,8 @@ Sec section( float x ) {
 	float br = smoothstep( xc - 0.01, xc + 0.03, x ) * ( 1.0 - smoothstep( xc + 0.05 + ext, xc + 0.1 + ext, x ) );
 	float bb = smoothstep( xc - 0.03, xc + 0.01, x ) * ( 1.0 - smoothstep( xc + 0.1, xc + 0.15, x ) );
 	float fill = max( max( uClot.x * 0.45 * bp, uClot.y * 0.72 * br ), uClot.z * bb );
+	${/* the pale head is lumpy toward the lumen (bio 2026-12-10 defect 5) */ ''}
+	fill *= 1.0 + 0.12 * ( 1.0 - smoothstep( xc + 0.02, xc + 0.06, x ) ) * ( 0.6 * sin( x * 210.0 ) + 0.4 * sin( x * 83.0 + 1.3 ) );
 	float hc = 2.0 * r * min( fill, 1.0 );
 	S.hc = mix( hc, min( hc, 0.004 ), o );
 	return S;
@@ -350,7 +365,7 @@ void main() {
 		}
 		${/* V3.1: the ring section on its arm hidden (a clean cut, D-047) */ ''}
 		if ( uShow.x < 0.5 && ( ( gm > 5.5 && gm < 6.5 ) || ( gm > 7.5 && gm < 8.5 ) ) ) p = vec3( 0.0, uRing.y, 0.0 );
-		float coreMask = smoothstep( uCoreX.x - 0.02, uCoreX.x + 0.03, sx ) * ( 1.0 - smoothstep( uCoreX.y - 0.03, uCoreX.y + 0.02, sx ) );
+		float coreMask = smoothstep( ${(CORE_LENS.a - CORE_LENS.ra).toFixed(3)}, ${CORE_LENS.a.toFixed(3)}, sx ) * ( 1.0 - smoothstep( ${CORE_LENS.b.toFixed(3)}, ${(CORE_LENS.b + CORE_LENS.rb).toFixed(3)}, sx ) );
 		float capT = uPlq.y * ( 1.0 - ${CAP_SHOULDER.thin.toFixed(3)} * ( 1.0 - smoothstep( ${CAP_SHOULDER.near.toFixed(3)}, ${CAP_SHOULDER.far.toFixed(3)}, abs( sx - uClot.w ) ) ) );
 		vA = vec4( sx, depth, H, code );
 		if ( !( gm > 5.5 ) ) vB.x = p.y;
@@ -448,10 +463,12 @@ ${/* The clot (T-009; F-099..F-107, D.11): a pale platelet-rich HEAD at the
    strip's NOTE.note.6 {KF}). No glow, no wet pooling, no drips. */ ''}
 vec3 clotColour( float x, vec2 p ) {
 	float headEnd = uClot.w + 0.02 + 0.03 * uClot.x * ( 1.0 - 0.5 * uClot.y );
-	float pale = 1.0 - smoothstep( headEnd - 0.012, headEnd + 0.02, x + 0.006 * sin( p.y * 300.0 ) );
+	float pale = 1.0 - smoothstep( headEnd - 0.01, headEnd + 0.012, x + 0.006 * sin( p.y * 300.0 ) );
 	${/* head: soft clumps of pale platelet aggregate, a little warm */ ''}
 	float n1 = vnoise( p / 0.0045 );
 	vec3 head = mix( uCol[ 10 ], uCol[ 24 ], 0.35 ) * ( 0.8 + 0.16 * n1 + 0.1 * vnoise( p / 0.0016 ) );
+	${/* defined clumps with shaded crevices (not fog) */ ''}
+	head *= 0.8 + 0.22 * smoothstep( 0.0, 0.0014, lobules( p, 0.0065 ) );
 	float c = max( uShow.z, 0.003 );
 	vec2 q = p / c;
 	vec2 i = floor( q );
@@ -512,7 +529,9 @@ void main() {
 		albedo = mix( albedo, uCol[ 17 ], uView.z * ( 0.6 + 0.6 * back ) );
 		albedo *= 0.94 + 0.08 * vnoise( cp * vec2( 90.0, 260.0 ) );
 		albedo *= 0.84 + 0.16 * smoothstep( 0.0, 0.75, back );
-		wet = 1.0;
+		${/* the hump over the plaque is shaded like the rest of the lining:
+		   no bright halo round it (bio 2026-12-10 defect 4, K.2.10 G) */ ''}
+		wet = 1.0 - 0.75 * smoothstep( 0.004, 0.03, under );
 		${/* the tear (uHeal.w 0..1, no clock): a ragged slit that opens at the
 		   cut edge and runs back round the plaque's shoulder, the yellow core
 		   showing in it */ ''}
@@ -547,17 +566,17 @@ void main() {
 		   surface, T = thickness to the inner elastic sheet. */ ''}
 		albedo = uCol[ 1 ] * ( 0.95 + 0.05 * vnoise( vec2( x * 120.0, d * 900.0 ) ) );
 		float capT = vC.y;
-		float core = vC.z * uPlq.x * smoothstep( 0.02, 0.04, T );
-		${/* the core lies DEEP in the thickened inner layer under a fibrous
-		   cap; the cap is thinnest at the crack-prone shoulder (K.2.5 row 6) */ ''}
-		float nearCrack = 1.0 - smoothstep( 0.0, 0.05, abs( x - uClot.w ) );
-		float deep = smoothstep( 0.012, 0.025, T );
-		${/* T-009 (bio V3.1 defect 6): the cap over the core never drawn more
-		   than 1.3 x its thickness (at 65: 5.2 mm of model, 1.3 cm at 100x) */ ''}
-		float coreTop = max( capT, min( 0.2 * T * ( 1.0 - 0.85 * nearCrack ), 1.3 * capT ) );
-		float coreBot = coreTop + core * T * 0.75 * smoothstep( 0.02, 0.06, T );
-		if ( uPlq.y <= 0.0 ) { coreTop = T * 0.45; coreBot = coreTop + core * T * 0.6; }
-		bool inCore = core > 0.02 && deep > 0.01 && d > coreTop && d < coreBot;
+		${/* the core (CORE_LENS; bio 2026-12-10 defect 1): a lens ON the inner
+		   elastic sheet; its base follows the sheet (never a dome), its top
+		   rises to the cap as it grows; pale fibrous tissue is the cap above
+		   and the shoulders; the cap is thinnest at the tear (K.2.5 row 6) */ ''}
+		float lensX = smoothstep( ${(CORE_LENS.a - CORE_LENS.ra).toFixed(3)}, ${CORE_LENS.a.toFixed(3)}, x ) * ( 1.0 - smoothstep( ${CORE_LENS.b.toFixed(3)}, ${(CORE_LENS.b + CORE_LENS.rb).toFixed(3)}, x ) ) * smoothstep( 0.008, 0.025, T );
+		float grow = clamp( uPlq.x * 2.0, 0.0, 1.0 );
+		float core = lensX * step( 0.001, uPlq.x );
+		float deep = smoothstep( 0.008, 0.02, T );
+		float coreBot = T * ${(1 - CORE_LENS.gap).toFixed(3)};
+		float coreTop = coreBot - max( coreBot - ( uPlq.y > 0.0 ? capT : 0.3 * T ), 0.0 ) * grow * lensX;
+		bool inCore = core > 0.02 && deep > 0.01 && d > coreTop && d < coreBot && coreBot - coreTop > 0.0008;
 		${/* T-009: the fibrous cap reads as its own band: pink-white collagen
 		   (Cap Blush) brighter toward the lumen, over the core's dark rim */ ''}
 		float capZone = smoothstep( 0.02, 0.12, core * deep ) * ( 1.0 - smoothstep( coreTop - 0.0004, coreTop + 0.0004, d ) );
@@ -585,16 +604,18 @@ void main() {
 				float aw = max( fwidth( across ), 0.02 );
 				float needle = ( 1.0 - smoothstep( 0.06 - aw, 0.06 + aw, abs( across ) ) ) * ( 1.0 - smoothstep( 0.24, 0.36, abs( along ) ) );
 				albedo = mix( albedo, uCol[ 15 ] * 1.05, needle * 0.9 );
-			} else if ( hh < 0.02 * uPlq.w && d > ( coreTop + coreBot ) * 0.5 ) {
+			} else if ( hh < 0.03 * uPlq.w && d > max( ( coreTop + coreBot ) * 0.5, capT + 0.004 ) ) {
+				${/* calcium in the deep half of the core only, none within 1 cm
+				   (drawn) of the cap (bio 2026-12-10 defect 2; F-080, F-082) */ ''}
 				float spot = 1.0 - smoothstep( 0.18, 0.3, length( fract( g ) - 0.5 ) );
 				albedo = mix( albedo, uCol[ 16 ], spot );
 			}
-		} else if ( core > 0.02 && deep > 0.01 && d > capT && d < coreBot + 0.01 ) {
-			${/* foam cells at the core's shoulders and along its edges (D.9),
-			   never in the cap */ ''}
-			float sh = max( 1.0 - smoothstep( 0.0, 0.05, abs( x - uCoreX.x ) ), 1.0 - smoothstep( 0.0, 0.05, abs( x - uCoreX.y ) ) );
-			float rim = max( 1.0 - smoothstep( 0.0, 0.007, abs( d - coreBot ) ), 1.0 - smoothstep( 0.0, 0.005, abs( d - coreTop ) ) );
-			float f = uPlq.z * max( sh * step( coreTop * 0.8, d ), 0.6 * rim ) * smoothstep( 0.025, 0.045, T );
+		} else if ( deep > 0.01 && d > capT * 1.2 && d < coreBot ) {
+			${/* foam cells as CLUSTERS at the core's two shoulders and under the
+			   cap's shoulders (D.9; bio 2026-12-10 defect 3), never a line
+			   along the core's base, never in the cap */ ''}
+			float sh = max( 1.0 - smoothstep( 0.0, 0.03, abs( x - ${(CORE_LENS.a - CORE_LENS.ra * 0.5).toFixed(3)} ) ), 1.0 - smoothstep( 0.0, 0.04, abs( x - ${(CORE_LENS.b + CORE_LENS.rb * 0.5).toFixed(3)} ) ) );
+			float f = uPlq.z * sh * smoothstep( 0.45, 0.7, vnoise( cp / 0.009 + 4.0 ) ) * smoothstep( 0.012, 0.03, T );
 			if ( f > 0.05 ) {
 				float b = bubbles( cp, 0.0032 );
 				vec3 foam = mix( uCol[ 4 ] * 1.04, uCol[ 4 ] * 0.78, smoothstep( 0.75, 1.0, b ) );
@@ -730,6 +751,9 @@ void main() {
 	} else {
 		float ndl = dot( N, uKeyDir );
 		float wrap = max( ( ndl + uWrap ) / ( 1.0 + uWrap ), 0.0 );
+		${/* the far half's hump over the deposit faces the key: damped so it is
+		   never brighter than the lining behind it (bio 2026-12-10 defect 4) */ ''}
+		if ( code == 0 ) wrap *= 1.0 - 0.35 * smoothstep( 0.004, 0.03, vC.x );
 		${/* the channel's far half faces down at its top: its fill is lifted
 		   toward the bright side (light bounced inside the open tube), so
 		   the top of the channel never goes muddy (T-009) */ ''}
@@ -743,7 +767,8 @@ void main() {
 			vec3 R = reflect( -V, N );
 			vec3 env = mix( uGroundColor, uSkyColor, smoothstep( -0.25, 0.6, R.y ) ) * 1.4;
 			float lobe = pow( max( dot( R, uKeyDir ), 0.0 ), 18.0 );
-			colour += wet * uWet * ( F * env + ( 0.04 + 0.5 * F ) * lobe * uKeyColor );
+			vec3 sheen = wet * uWet * ( F * env + ( 0.04 + 0.5 * F ) * lobe * uKeyColor );
+			colour += code == 0 ? min( sheen, vec3( 0.025 ) ) : sheen;
 		}
 	}
 	gl_FragColor = vec4( colour, 1.0 );

@@ -26,6 +26,11 @@ import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 export const PLATELET_LODS = Object.freeze({
 	scan: { around: 12, profile: 7, triangles: 120 },
 	detailed: { around: 8, profile: 5, triangles: 48 },
+	// T-009 (bio 2026-12-10 ride density): the ride's platelet is seen at
+	// 1.1 m and more from a few metres: 8 sides read as a polygon; 24 x 9 is
+	// a smooth pale lens (F-017). Same program (geometry only); about 13
+	// platelets in the ride's 240-cell view (+4.4 k triangles)
+	ride: { around: 24, profile: 9, triangles: 336 },
 	simple: { triangles: 8 },
 });
 
