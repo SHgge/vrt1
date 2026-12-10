@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 12:21 +0800 | HEAD at update: 1a6a6d6 (+ this commit) | Branch: dev
+Updated: 2026-12-10 12:22 +0800 | HEAD at update: 3e21c9b (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -14,7 +14,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   backdrop slate D-048. DONE: art cb6a932 (section v31, ride pass 2), xr b980bea (approach, ride 30/18 s, hold lever, no ring,
   D-048 room, ECG out of main; audits 21/21, 35/35, 23/23), sim 1a6a6d6 (stent widens only, ride 240 cells, label 1/32->1/21).
   RUNNING: lesson (V3.1 build: src/scenes/u02-lesson.js, src/lesson, docs/lesson, SCRIPT rows), render (main chunk 1,002,876
-  = 2,876 over -> fix; D.8 review -> reviews/render-2026-12-10-wave2.md), art (bio 0e7d465 fixes: core on IEL), bio (1/21).
+  = 2,876 over -> fix; D.8 review -> reviews/render-2026-12-10-wave2.md), art (bio 0e7d465 fixes: core on IEL; platelet lens). Bio 3e21c9b: 1/21 PASS.
   QA 72c9020 (F-1/F-2 fixed by xr); u01 34/35 under load (F-8): rerun on a quiet committed tree before release.
   Re-launch any agent that is missing (task file step 3 lists them).
   D-045 DONE a540e06 (pod only at L4, far UI 1.70 m, badge on console). Owner still to test ride=motion (DC-UI-30).
