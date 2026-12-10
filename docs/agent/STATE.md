@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 14:58 +0800 | HEAD at update: 7482954 (+ this commit) | Branch: dev
+Updated: 2026-12-10 15:05 +0800 | HEAD at update: 404195e (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -16,7 +16,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   audit 21/21, driver 4 routes x motion/fade 0 errors (desktop). xr DONE bda6d15 (section 45.7 deg max by moving; 51.6 needs J.20 ruling 10 layout),
   art balloon DONE ce040ed (+D-6/D-7; bio to re-look full balloon), sound (approach/lever/tool cues: src/audio + u02-lesson.js), bio b93bc70 PASS-WITH-FIXES:
   D-1/D-3/D-4 -> xr; AFTER sound: lesson D-2, D-5, setInfarctShown after V5-05.fbr.4, W8 page height (xr will give numbers).
-  D-050: owner records MN narration -> lesson writing docs/lesson/NARRATION.md (recording sheet); sound integrates later.
+  D-050: owner records MN narration -> NARRATION.md DONE 404195e; bio ruling spoken forms RUNNING; sound integrates later.
   D-049 (owner 14:54): subjects closer -> xr RUNNING (section ~1.1-1.3 m, card below, L0-L2 closer if safe; evidence closer/).
   HEADSET 06:41Z (8082 @25d964a): approach in/out PASS, ride one 29 ms hitch -> render RUNNING (reviews/render-2026-12-10-ride-hitch.md).
   HEADSET TEST server: port 8082 from frozen worktree scratchpad/headset-test @ 25d964a (DEV_PORT=8082 bash tools/dev.sh stop there).
@@ -39,7 +39,7 @@ Open minor: fov-16 specks; Inter-*.woff2 deletion (owner OK); r-5 Cockpit_Sill (
 
 ## Uncommitted work expected
 
-- xr (src/core, stage, u02-world, UI_RULES, DEVICE_CHECKS), render (src/render, ride warm-up), sound (src/audio, u02-lesson.js, SOUND_LIST). Not committable until each reports. Snapshot refs/wip/20261210-145622. MASTER_PROMPT.md, st1/st2.txt not ours.
+- xr (src/core, stage, u02-world, UI_RULES, DEVICE_CHECKS), render (src/render, ride warm-up), sound (src/audio, u02-lesson.js, SOUND_LIST). Not committable until each reports. Snapshot refs/wip/20261210-150549. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
