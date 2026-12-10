@@ -609,7 +609,9 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 						world.cut.holdTool(TOOLS[k]);
 						lever.show(true);
 						// «уян гуурс» (V6-01.cap.2) stays until the balloon's own shaft is in view (bio Q-B).
-						show(ctx, 'full', k === 0 ? entry : withBalloon, { hint: { plate: lever, line: k === 2 ? STRINGS['V5-04.h1.1'] : undefined } });
+						// bio lesson-v31 D-2: the balloon line only at the balloon hold;
+						// the stent hold shows V6-01.cap.2 alone, its hint V5-04.h1.1.
+						show(ctx, 'full', k === 1 ? withBalloon : entry, { hint: { plate: lever, line: k === 2 ? STRINGS['V5-04.h1.1'] : undefined } });
 						await ctx.wait((x) => x.type === 'lever' && x.what === 'stop' && x.kind === TOOLS[k]);
 						playCue('SND-UI-DONE');
 						mark(TOOLS[k]);
