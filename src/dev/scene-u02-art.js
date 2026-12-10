@@ -39,6 +39,8 @@
  *   sky=<hex>,<power>,<rise>,<zenith>,<strength>  ride haze tuning (lighting.js BIO_RIDE_HAZE / RIDE)
  *   rig=<lamp>,<sky>,<ground>,<hazeBack>  ride rig tuning (multipliers)
  *   plt=1   art=ride: one still stand-in platelet 2.5 m ahead (look check)
+ *   edge=1  art=ride: one still stand-in red cell exactly edge-on 3 m ahead
+ *           (look=edge aims at it: the waist, bio R2-2); tilt=<deg> turns it
  *   cells=0 the ride without the sim's neighbours (art=ride); rt=<s> ride
  *           time to seek (default 9 = cruise)
  *   art=section  route V's lengthwise section (V3.1, T-009 wave 2): the
@@ -52,6 +54,7 @@
  *           after-stent timeline (deflate, withdraw) for s seconds
  *     ring=1  the ring section on its arm (hidden on V3.1)
  *     look=   seat (default, from E) | close (the tear and the clot head)
+ *             | blockclose (the clot's red tail on the downstream shoulder)
  *             | wide (from behind the seat)
  *     simst=  the sim's cutaway state (default by st)
  * `report()`: programs, draws, triangles, the body's stats (skin parts and
@@ -71,6 +74,7 @@ import { createBodyFlow } from '../bio/body-flow.js';
 import { createCellMaterial } from '../bio/cell-material.js';
 import { createCutawayFlow } from '../sim/cutaway.js';
 import { createPodHull } from '../bio/pod.js';
+import { createRbcGeometry } from '../bio/rbc-geometry.js';
 import { createRide } from '../sim/ride.js';
 import { createRideWall } from '../bio/wall.js';
 import { createSectionStory } from '../sim/section-v31.js';
@@ -385,6 +389,19 @@ export function startDevScene(globals, frameHooks, options) {
 			root.add(m);
 			notes.push('plt=1: stand-in platelet (dev)');
 		}
+		// edge=1: one STAND-IN red cell exactly edge-on 3 m ahead at eye height
+		// (the ride's near 'scan' geometry; look=edge aims at it) to show the
+		// waist (centre 0.55 of the rim, F-003; bio round 2 R2-2)
+		if (q.edge === '1') {
+			const m = new THREE.Mesh(createRbcGeometry('scan'), createCellMaterial({ kind: 'rbc', lod: 'full' }));
+			m.name = 'Dev_StandInRedCellEdgeOn';
+			m.position.set(0, E.y, -3);
+			// tilt=<deg>: turned that far toward the eye (the dimple then shows)
+			m.rotation.x = ((Number(q.tilt) || 0) * Math.PI) / 180;
+			m.scale.setScalar(310000 / 20000);
+			root.add(m);
+			notes.push('edge=1: stand-in red cell edge-on (dev)');
+		}
 	} else if (!xrRoom && !section) {
 		const room = devRoom();
 		root.add(room);
@@ -498,6 +515,10 @@ export function startDevScene(globals, frameHooks, options) {
 		if (ride) {
 			target = new THREE.Vector3(0, 0.6, -4);
 			fov = 96;
+			if (look === 'edge') {
+				target = new THREE.Vector3(0, E.y, -3);
+				fov = 40;
+			}
 		}
 		if (section) {
 			const V = sectionLayoutV31(SECTION_SCALE);
@@ -512,6 +533,12 @@ export function startDevScene(globals, frameHooks, options) {
 			} else if (look === 'wide') {
 				pos = new THREE.Vector3(0, 1.3, 0.9);
 				fov = 70;
+			} else if (look === 'blockclose') {
+				// the clot's red tail on the downstream shoulder (bio R2-3)
+				const xt = 0.0 * V.scale;
+				pos = new THREE.Vector3(xt, E.y - 0.02, -V.distance + 0.7);
+				target = new THREE.Vector3(xt, E.y - 0.05, -V.distance);
+				fov = 34;
 			}
 		}
 		camera.position.copy(pos);

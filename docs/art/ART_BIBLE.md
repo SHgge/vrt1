@@ -4457,18 +4457,29 @@ during the hold; no gore); `bio-2026-12-09-experience-v3.md` part 2 (the ride). 
   grows wider than the channel it presses. The drawn opening never narrows again when the stent's hold starts
   (max of the sim's stentOpen and 0.85 x balloonOpen).
 
+- Bio round 2 (R2-3..R2-5): the clot on the far half is patterned by height (by angle it drew vertical streaks); the red
+  tail rests on the plaque along its whole length and the blocked channel is closed wall to wall at the clot
+  (`section/e-blocked-close.jpg`, `r2-blocked.jpg`). The cap is measured ACROSS the surface: on the cut face the column
+  depth is stretched by the flank's slope (vertex shader, two section samples), so no core pixel comes nearer the lumen
+  than the cap value outside the tear: measured on the upstream flank 21-22 px down the column, about 16 px = 7.3 mm
+  drawn across the slope (bio minimum 5.8 mm; `r2-narrowed-close-capfoot.jpg`). The tear's slit on the far half is
+  pressed flat as the balloon and the stent open the channel (no wisp rising from the wall: `d-restored-r2.jpg`).
+
 #### V.12.2 Ride pass 2 (bio part 2 kept: no pulse, lateral tumble, D.1, platelets 1 per 20)
 
 - Cells: a soft broad rim from the haze right behind each cell (`bioRideSky` along the view ray, in linear values; the
-  ride rig only): the lit plasma wrapping round the silhouette reads the biconcave rim. CLAMPED (bio 2026-12-10 defect 6):
-  the rim only lifts a cell TOWARD the haze behind it, weight `uHazeBack x 0.5 x fres^1.5`, and never past it, so no cell
-  glows (the pass-2 first form added light and made the edge-on cell a glowing pill); the edge-on waist (centre 0.55 of
-  the rim, F-003) and the paler face-on centre stay readable at fov 60.
-  Measured (fov 60 frame, sRGB luminance): the edge-on cell 196 max against the haze around it 80; pass 2's first
-  form 187 against 90. The rim no longer lifts any cell past the haze; what keeps cell bodies brighter than the haze is
-  the pod lamp on the D.1 colours (pass 1 had the same). A hard clamp of the lit body to the haze would turn every near
-  cell into a haze-coloured silhouette against D.1: bio to rule whether D-6's "never brighter than the haze behind it"
-  applies to the rim only (as built) or to the lamp-lit body too (then the ride lamp must dim).
+  ride rig only): the lit plasma wrapping round the silhouette reads the biconcave rim; weight `uHazeBack x 0.5 x
+  fres^1.5`, mixed toward the haze and never past it (bio 2026-12-10 D-6, ruled in round 2 R2-1, rim only, lighting.js
+  unchanged): The rim term adds at most the haze colour behind the cell. The lit body follows the pod lamp and the D.1
+  colours. Its brightness falls with distance from the lamp, as the lining's does. No cell is brighter than another cell
+  or the lining at the same distance and angle to the lamp. No cell's outline is brighter than its own lit body.
+  Measured (fov 60): the edge-on cell 196 against the haze around it 80 (lamp-lit body, accepted); the nearest face-on
+  cell 217, the brightest object, is the nearest to the lamp (accepted), its paler centre visible.
+- Edge-on cells (bio round 2 R2-2): the ride's meshes keep the centre at 0.551 (near 'scan') and 0.561 (far 'full') of
+  the rim's thickness (F-003 0.55; measured from the vertices). Seen EXACTLY edge-on, a biconcave disc's outline is the
+  envelope of its rim (a capsule): the rim hides the thinner centre along every line of sight, so the waist shows only in
+  a cut. Turned 15 degrees the dimple reads (`ride2/r2-edge-on-0deg.jpg`, `r2-edge-on-15deg.jpg`; dev `art=ride look=edge
+  edge=1 tilt=<deg>`, a still stand-in).
 - Platelets in the ride: a smooth pale grey lens (F-017; bio 2026-12-10 ride density): `PLATELET_LODS.ride` in
   small-cells.js, 24 sides x 9 profile rings (336 triangles; the 8-sided 'detailed' read as a polygon at 1.1 m). Same
   program (geometry only); about 13 platelets in the 240-cell view: +4.4 k triangles. Wiring: `createRide({ geometries:
@@ -4490,6 +4501,6 @@ cutaway mesh 13.9 k -> 18.0 k (tools 4.1 k, collapsed when hidden); pod about th
 0 uploads, 0 allocations (setParams writes uniforms). Bytes (production, HEAD 2299ba0 + these files): boot-shared
 +8,535 B (gzip +2,924), boot-u02 +534 B (gzip +254), main 0.
 Bio fixes (2026-12-10, bio-2026-12-10-section-v312.md D-1..D-7 and the ride-density platelet; HEAD 06f0b98 + the fix
-set): boot-shared +695 B (gzip +259), main 0; wave 2 in all +9,764 B (gzip +3,437), inside the art allowance (about
-10 k / 4 k). Still one draw, 18.0 k
+set): boot-shared +695 B (gzip +259), main 0. Bio round 2 (R2-2..R2-5; HEAD 5b499a3 + the set): boot-shared +266 B
+(gzip +81), main 0. Wave 2 in all +10,030 B (gzip +3,518): at the art allowance (about 10 k / 4 k). Still one draw, 18.0 k
 triangles, 0 new programs, 0 per-frame allocations.

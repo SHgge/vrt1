@@ -367,6 +367,16 @@ void main() {
 		if ( uShow.x < 0.5 && ( ( gm > 5.5 && gm < 6.5 ) || ( gm > 7.5 && gm < 8.5 ) ) ) p = vec3( 0.0, uRing.y, 0.0 );
 		float coreMask = smoothstep( ${(CORE_LENS.a - CORE_LENS.ra).toFixed(3)}, ${CORE_LENS.a.toFixed(3)}, sx ) * ( 1.0 - smoothstep( ${CORE_LENS.b.toFixed(3)}, ${(CORE_LENS.b + CORE_LENS.rb).toFixed(3)}, sx ) );
 		float capT = uPlq.y * ( 1.0 - ${CAP_SHOULDER.thin.toFixed(3)} * ( 1.0 - smoothstep( ${CAP_SHOULDER.near.toFixed(3)}, ${CAP_SHOULDER.far.toFixed(3)}, abs( sx - uClot.w ) ) ) );
+		${/* R2-4 (bio 2026-12-10 round 2): on the cut face the cap is measured
+		   down the column, so on a steep flank it drew thinner than its
+		   value across the surface; the column depth is stretched by the
+		   flank's slope so the cap is its full thickness everywhere */ ''}
+		if ( gm < 0.5 ) {
+			Sec s0 = section( sx - 0.004 );
+			Sec s1 = section( sx + 0.004 );
+			float slope = ( ( s1.yl - s1.r ) - ( s0.yl - s0.r ) ) / 0.008;
+			capT *= min( sqrt( 1.0 + slope * slope ), 3.0 );
+		}
 		vA = vec4( sx, depth, H, code );
 		if ( !( gm > 5.5 ) ) vB.x = p.y;
 		vB.y = ang;
@@ -540,7 +550,9 @@ void main() {
 			float e = ( vB.y - 3.14159265 ) / ( 0.6 * 3.14159265 );
 			float dxs = abs( x - uClot.w - 0.0022 * sin( vB.y * 23.0 ) - 0.0012 * sin( vB.y * 57.0 ) );
 			float halfW = 0.0034 * tear * ( 1.0 - 0.6 * clamp( e / max( tear, 0.05 ), 0.0, 1.0 ) );
-			float on = ( 1.0 - smoothstep( tear - 0.08, tear, e ) ) * smoothstep( 0.02, 0.05, under );
+			${/* pressed flat once the balloon / stent open the channel (no wisp
+			   rising from the wall after the stent: bio round 2 R2-5) */ ''}
+			float on = ( 1.0 - smoothstep( tear - 0.08, tear, e ) ) * smoothstep( 0.02, 0.05, under ) * ( 1.0 - vC.w );
 			float slit = on * ( 1.0 - smoothstep( halfW, halfW + 0.0008, dxs ) );
 			float rim = on * ( 1.0 - smoothstep( halfW + 0.0004, halfW + 0.003, dxs ) );
 			albedo *= 1.0 - 0.35 * rim;
@@ -548,7 +560,9 @@ void main() {
 			wet *= 1.0 - slit;
 		}
 		if ( vB.z > 0.01 ) {
-			albedo = mix( albedo, clotColour( x, vec2( x, vB.y * 0.02 ) ), vB.z );
+			${/* the clot on the far half, patterned by height (by angle it drew
+			   vertical streaks: bio round 2 R2-3) */ ''}
+			albedo = mix( albedo, clotColour( x, vec2( x, vB.x ) ), vB.z );
 			wet *= 1.0 - vB.z;
 		}
 		${/* stent struts pressed into the surface: 8 crowns round the tube,
