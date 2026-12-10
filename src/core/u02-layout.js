@@ -74,11 +74,11 @@ export const LOGO = Object.freeze({ yaw: 36, elev: 15, sizeDeg: 10, D: 4.5, fram
  *  columns (|yaw| <= 30.5) and "Skip step" (yaw <= 20); facing E; no plate,
  *  so it never reads as a fourth control. Not mirrored (UI-155). */
 export const BADGE = Object.freeze({ yaw: 33, elev: -27, sizeDeg: 3.5, R: SHELL_RADIUS, maxChannel: 208 });
-/** T-009 (V3.1 W6-W8): the way-out ring (`Body_Return` at L2, `Section_Heart`
- *  at L3): one still place on the READ-OUT side (mirrored with the hand,
- *  `sd` = -controlSide), clear of the heart at L2 (box |yaw| <= 7.7), the
- *  cutaway's end at L3 (12.95), the monitor (|yaw| >= 22) and the legend;
- *  inside the target band (|yaw| <= 21, elevation <= 12). */
+/** T-009 (V3.1 W6-W8): the way-out ring `Body_Return` at L2: on the
+ *  READ-OUT side (mirrored with the hand, `sd` = -controlSide), clear of
+ *  the heart at L2 (box |yaw| <= 7.7), the monitor (|yaw| >= 22) and the
+ *  legend; inside the target band (|yaw| <= 21, elevation <= 12). Its L3
+ *  twin `Section_Heart` stands at RING_SECTION (J.20 ruling 10). */
 export const RING_OUT = Object.freeze({ yaw: 17, elev: 8, sizeDeg: 5, D: 1.6 });
 /** D-048 (deep slate room): the floor pool round the plinth and the plinth
  *  colour (ART_BIBLE V.1.4 as amended; render sets clear / fog #1D2733). */
@@ -207,20 +207,35 @@ export const CUTAWAY_SPOT = Object.freeze({ yaw: 0, elev: 3.0, D: 1.55 });
 /**
  * T-009 (V3.1): the lengthwise SECTION at L3, the model drawn SECTION_SCALE
  * (2.5, src/sim/params-v31.js) times larger about its cut face's centre:
- * 1.50 m long (the plaque 1.0 m, the stent about 1.3 m). The face centre
- * at horizontal D 2.0 m (BEHIND the 1.70 m UI layer: where they overlap
- * the card is drawn over the tube's end, never the section over the
- * card's text, J.19 ruling 4's problem) and elevation +7 (the section
- * spans about -1.4..+15.4, above the strip's top -3.5); the whole section
- * turned `yawAway` degrees about E's vertical, away from the reading card
- * (section about -25.6..+15.6 for the card on the right: the plaque's far
- * shoulder at about +10.4, 0.9 behind the card's inner edge 9.5 below the
- * card's top +4 only: the lower wall there). The L2 -> L3 direction (the
- * spot -> the throat) MEASURED 12.1 with the art's heart (ZOOM.
- * maxDirDegCutaway 14 for the section: the spot's direction falls on the
- * drawn plaque, J.20 ruling 7).
+ * 1.50 m long (the plaque 1.0 m, the stent 1.3 m), 0.59 m high.
+ * J.20 ruling 10 (2026-12-10, re-placed for size): the face centre at
+ * horizontal D 1.78 m (was 2.0; 0.08 m BEHIND the 1.70 m UI layer where the
+ * card overlaps it, so the card is drawn over the section, never the
+ * section over the card's text), elevation +10.75 (was +7), the face
+ * PITCHED to E (`pitch`: its normal on the line to E, top edge nearer), the
+ * whole section turned `yawAway` degrees about E's vertical away from the
+ * reading card (NEGATIVE = towards it: -2). COMPUTED from E (both hands,
+ * E and E - 0.10): 45.7 x 18.8 degrees (was 41.1 x 16.1), yaw -21.5..+25.5
+ * for the card on the right (-20.2..-20.5 at the monitor's height),
+ * elevation +1.4..+18.9; the artery's wall
+ * (outer layer top to the wall's bottom, every x of the stent) stays above
+ * +5.4, so a card with its usual top (+4.3) covers only the groove fat and
+ * the muscle sliver under the artery's downstream end (UI-159 as amended);
+ * the read-out end at -20.2 stays 1.6 clear of the monitor (-21.8); the
+ * strip (top -3.5) is 4.9 below the section. L2 -> L3 direction (spot ->
+ * throat): COMPUTED 11.4 (card right) / 13.0 (card left), limit 14 (J.20
+ * ruling 7). Why not the art's 51.6 degrees (face at 1.55 m): J.20 ruling 10.
  */
-export const SECTION_V31 = Object.freeze({ D: 2.0, elev: 7, yawAway: 5 });
+export const SECTION_V31 = Object.freeze({ D: 1.78, elev: 10.75, yawAway: -2, pitch: true });
+/** J.20 ruling 10: the way-out ring `Section_Heart` at L3 (-> the heart)
+ *  under the section on the read-out side (mirrored with the hand), never
+ *  on the section's tube (was RING_OUT, where it covered the upstream
+ *  end): -5..0 of elevation, 1.4 degrees under the section's lower edge
+ *  from E (1.0 from E - 0.10), 2.4 clear of the strip's inner edge (10.9).
+ *  `elevMin` lowers the target band's floor (-2.5, J.17 ruling 3: 1 degree
+ *  above a CAPTION's top) for this ring only: route V has no caption under
+ *  the section; nothing stands there down to the split bar (-19.5). */
+export const RING_SECTION = Object.freeze({ yaw: 6, elev: -2.5, sizeDeg: 5, D: 1.6, elevMin: -5 });
 
 /**
  * J.17 ruling 6: the pod has a red cell's outline of 2.4 m (art V.4.1, bio

@@ -35,6 +35,7 @@
  *   w.showBody()              V0 -> V1: the body appears on the plinth (one fade)
  *   w.offer(ids)              level targets offered (select -> stage event)
  *   w.setHeart(state)         'rest' | 'today' | 'stairs' | 'blocked' | 'reopened'
+ *   w.setInfarctShown()       after V5-05.fbr.4: V.note.16 may join the strip
  *   w.cut.*                   the cutaway's states and dials
  *   w.approachTo('body'|'heart'|'lad', { seconds })   T-009 (D-047): the
  *                             eased glide of the body world (both ways)
@@ -49,7 +50,7 @@ import * as THREE from 'three';
 
 import { APPROACH_MOTION_APPROVED, createApproach, parseApproachPreset } from '../core/approach.js';
 import { STATES as BIO_STATES, CUTAWAY_LAYOUT, createCutawayCellMaterials, createCutawayModel, cutawaySection } from '../bio/cutaway.js';
-import { BODY, BODY_UI, CUTAWAY_SPOT, FAR_UI, FLOOR_POOL, SECTION_V31, ZOOM, rideMagnification } from '../core/u02-layout.js';
+import { BODY, BODY_UI, FAR_UI, FLOOR_POOL, SECTION_V31, ZOOM, rideMagnification } from '../core/u02-layout.js';
 import { BODY_LEVELS, createBody } from '../bio/body.js';
 import { LEGEND, faceEye, roomPoint } from '../core/room-layout.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
@@ -362,10 +363,13 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	// T-009 (V3.1, bio F-185 round 8 (l)): the lengthwise SECTION is the same
 	// model drawn SECTION_SCALE (2.5) times larger («100×» = 2.5 x 40, one
 	// constant, never typed): the art's `layout: 'v31'` scales it (and hides
-	// the ring); xr places it by SECTION_V31 (face at D 2.0 m, BEHIND the
-	// 1.70 m UI layer, so a card never hides behind it; turned away from the
-	// card). Without the art's option (an older src/bio) the same scale is
-	// applied here about the cut face's centre.
+	// the ring). xr places it by SECTION_V31 (J.20 ruling 10): `sectionScale`
+	// is a pivot AT the cut face's centre (horizontal D 1.78 m, elevation
+	// +10.75; BEHIND the 1.70 m UI layer where the card overlaps the fat
+	// under the artery), pitched so the face's normal lies on the line to E
+	// (the face square to the eye); `cutRoot` turns it about E's vertical
+	// (levels L3 enter). The model hangs under the pivot by its face-centre
+	// offset (the art's own placement is overridden; the same scale).
 	const cutaway = createCutawayModel({ layout: 'v31', scale: SECTION_SCALE, ring: false });
 	const sectionScale = new THREE.Group();
 	sectionScale.name = 'U02_SectionScale';
@@ -373,15 +377,14 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	cutRoot.add(sectionScale);
 	{
 		const s = SECTION_SCALE;
-		const ty = 1.2 + SECTION_V31.D * Math.tan(SECTION_V31.elev * DEG);
-		if (Math.abs(cutaway.group.scale.x - s) < 1e-6) {
-			cutaway.group.rotation.set(0, 0, 0);
-			cutaway.group.position.set(0, ty - CUTAWAY_LAYOUT.faceCentreLocalY * s, -SECTION_V31.D);
-		} else {
-			const fy = 1.2 + CUTAWAY_SPOT.D * Math.tan(CUTAWAY_SPOT.elev * DEG);
-			sectionScale.scale.setScalar(s);
-			sectionScale.position.set(0, ty - s * fy, -SECTION_V31.D + s * CUTAWAY_SPOT.D);
-		}
+		const V = SECTION_V31;
+		const ty = 1.2 + V.D * Math.tan(V.elev * DEG);
+		sectionScale.position.set(0, ty, -V.D);
+		// Positive x-rotation turns the face's normal (+z) down towards E.
+		sectionScale.rotation.set(V.pitch ? Math.atan2(ty - 1.2, V.D) : 0, 0, 0);
+		cutaway.group.scale.setScalar(s);
+		cutaway.group.rotation.set(0, 0, 0);
+		cutaway.group.position.set(0, -CUTAWAY_LAYOUT.faceCentreLocalY * s, 0);
 	}
 	const ruffle = createLeukoRuffleTexture();
 	const cutFlow = createCutawayFlow({
@@ -706,6 +709,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	let place = 'room';
 	let ecgOn = false;
 	let heartState = 'rest';
+	let infarctShown = false;
 	let whatIf = false;
 	let calm = false;
 	const bodyLevel = (id) => ({
@@ -731,7 +735,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				enter: () => {
 					room.setLevel('L3');
 					lad.setLevel('L3');
-					// D-045: turned away from the reading card (BODY_UI.cutawayYaw).
+					// J.20 ruling 10: SECTION_V31.yawAway (-2: towards the reading card).
 					cutRoot.rotation.y = stage.controlSide * SECTION_V31.yawAway * DEG;
 					cutRoot.visible = true;
 					setEcg(false);
@@ -874,8 +878,10 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		// L4: «{M}×», no scale value, «{F}× удаан» while moving, «1/{N}».
 		const lab = simRide.labels;
 		// The ride's clock (bio S-7, R-6): «{F}× удаан» with NOTE.note.23;
-		// the true-density view is a still (V3-03): «Зогссон».
-		const time = lab.trueDensity ? STRINGS['STRIP.fld.time.1'] : fill('STRIP.fld.time.3', { F: num(lab.Klabel) })[0];
+		// the true-density view (V3-03) reads «Зогссон» only while the pod
+		// stands: while it travels the packed cells drift at the same K
+		// (bio 2026-12-10 lesson-v31 D-1, F-208 (22)).
+		const time = lab.trueDensity && lab.timeMode !== 'slow' ? STRINGS['STRIP.fld.time.1'] : fill('STRIP.fld.time.3', { F: num(lab.Klabel) })[0];
 		return [magValue(lab.magnificationLabel), '', time, thinValue(lab.Nlabel)];
 	}
 	function noteList() {
@@ -885,7 +891,9 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		if (BODY_LEVEL_IDS.has(L)) {
 			// V3.1 W6 (bio E-6, Q3): V.note.16 and V.note.14 with the blocked
 			// heart; W8 (c) reopened: V.note.18 (the trace panel is absent).
-			if (heartState === 'blocked') n.push(STRINGS['V.note.16'], STRINGS['V.note.14']);
+			// bio 2026-12-10 D-3: «шигдээс» (V.note.16) only after V5-05.fbr.4
+			// gave the term its first use (`setInfarctShown`, set by the lesson).
+			if (heartState === 'blocked') n.push(...(infarctShown ? [STRINGS['V.note.16']] : []), STRINGS['V.note.14']);
 			if (heartState === 'reopened') n.push(STRINGS['V.note.18']);
 			if (heartState === 'today' || heartState === 'stairs') n.push(STRINGS['V.note.13']);
 			if (L === 'L0') n.push(STRINGS['V.note.1a'], STRINGS['V.note.1b'], STRINGS['V.note.6']);
@@ -1210,6 +1218,13 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			whatIf = !!on;
 			pushStrip();
 		},
+		/** bio 2026-12-10 D-3: V.note.16 («шигдээс») joins the blocked heart's
+		 *  notes only once V5-05.fbr.4 has been shown (the lesson calls this
+		 *  right after that page). */
+		setInfarctShown(on = true) {
+			infarctShown = !!on;
+			pushStrip();
+		},
 		/** V.note.11 (the trace) on the strip from V1-02 on (SCENES V.4). */
 		setEcgNote(on) {
 			ecgNoteOn = !!on;
@@ -1376,6 +1391,10 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				story.update(delta);
 				if (!flowBackSeen && story.tools.flowBack) {
 					flowBackSeen = true;
+					// bio 2026-12-10 D-4: «Товчилсон» never shares a frame with
+					// the returned flow (one clock at a time, F-154): the
+					// shortened label ends in the frame the flow comes back.
+					stentRun = false;
 					cutName = 'restored';
 					cutSound = 'restored';
 					returnModelFlow();

@@ -45,7 +45,7 @@
  */
 import * as THREE from 'three';
 
-import { BADGE, BODY, FLOOR_POOL, HEART_PROXY, LOGO, LOGO_URL, RING_OUT, ZOOM, applyBodyTransform, dirOf, solveBodyLevels, u02Point } from './u02-layout.js';
+import { BADGE, BODY, FLOOR_POOL, HEART_PROXY, LOGO, LOGO_URL, RING_OUT, RING_SECTION, ZOOM, applyBodyTransform, dirOf, solveBodyLevels, u02Point } from './u02-layout.js';
 import { MARK_COLORS, bracketGeometry, hitPlane, markMaterial, markMesh, ringGeometry } from './room-marks.js';
 import { getSessionState, subscribeSessionState } from './session-state.js';
 import { WORLD_MIX_UNIFORMS } from './fade.js';
@@ -251,9 +251,10 @@ export function createU02Room({ interactions, cockpit, badgeParent = null, body 
 	ringMat.name = 'Body_TargetRingMaterial';
 
 	/** A still proxy at (yaw, elev) of w x h degrees, at horizontal D. */
-	function addTarget({ id, level, yaw, elev, wDeg, hDeg, D, ring = true }) {
-		// Clip to the route-V target band (J.17 ruling 3), never below 3 x 3.
-		const e0 = Math.max(band.elev[0], elev - hDeg / 2);
+	function addTarget({ id, level, yaw, elev, wDeg, hDeg, D, ring = true, elevMin = band.elev[0] }) {
+		// Clip to the route-V target band (J.17 ruling 3), never below 3 x 3
+		// (`elevMin`: J.20 ruling 10's lower floor for `Section_Heart` only).
+		const e0 = Math.max(elevMin, elev - hDeg / 2);
 		const e1 = Math.min(band.elev[1], elev + hDeg / 2);
 		const y0 = Math.max(band.yaw[0], yaw - wDeg / 2);
 		const y1 = Math.min(band.yaw[1], yaw + wDeg / 2);
@@ -345,7 +346,8 @@ export function createU02Room({ interactions, cockpit, badgeParent = null, body 
 		// `Section_Heart` at L3 (the section -> the heart, L2). The section
 		// ring L2 -> L3 is `Model_Heart_LAD` at L2 (the plaque place).
 		addTarget({ id: 'Body_Return', level: 'L2', yaw: -RING_OUT.yaw, elev: RING_OUT.elev, wDeg: RING_OUT.sizeDeg, hDeg: RING_OUT.sizeDeg, D: RING_OUT.D });
-		addTarget({ id: 'Section_Heart', level: 'L3', yaw: -RING_OUT.yaw, elev: RING_OUT.elev, wDeg: RING_OUT.sizeDeg, hDeg: RING_OUT.sizeDeg, D: RING_OUT.D });
+		// J.20 ruling 10: `Section_Heart` under the section (RING_SECTION), off its tube.
+		addTarget({ id: 'Section_Heart', level: 'L3', yaw: -RING_SECTION.yaw, elev: RING_SECTION.elev, wDeg: RING_SECTION.sizeDeg, hDeg: RING_SECTION.sizeDeg, D: RING_SECTION.D, elevMin: RING_SECTION.elevMin });
 	}
 	buildTargets();
 
@@ -416,10 +418,11 @@ export function createU02Room({ interactions, cockpit, badgeParent = null, body 
 		setRingOutSide(sd) {
 			for (const e of targets) {
 				if (e.id !== 'Body_Return' && e.id !== 'Section_Heart') continue;
-				const yaw = (sd >= 0 ? 1 : -1) * RING_OUT.yaw;
-				u02Point(yaw, RING_OUT.elev, RING_OUT.D, e.group.position);
+				const R = e.id === 'Section_Heart' ? RING_SECTION : RING_OUT;
+				const yaw = (sd >= 0 ? 1 : -1) * R.yaw;
+				u02Point(yaw, R.elev, R.D, e.group.position);
 				faceEye(e.group);
-				const h = RING_OUT.sizeDeg / 2;
+				const h = R.sizeDeg / 2;
 				e.rect.yaw = [yaw - h, yaw + h];
 			}
 		},
