@@ -18,6 +18,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   art (balloon wider than channel: src/bio), sound (approach/lever/tool cues: src/audio + u02-lesson.js), bio b93bc70 PASS-WITH-FIXES:
   D-1/D-3/D-4 -> xr; D-6/D-7 -> art; AFTER sound: lesson-designer D-2 (u02-lesson stent hint) + D-5 (TEACHER_GUIDE); coverage audit (sim/qa).
   QA 72c9020 (F-1/F-2 fixed by xr); u01 34/35 under load (F-8): rerun on a quiet committed tree before release.
+  HEADSET TEST server: port 8082 from frozen worktree scratchpad/headset-test @ 6c5fd01 (DEV_PORT=8082 bash tools/dev.sh stop there).
   Re-launch any missing agent (T-009 step 3 lists them). D-045 a540e06. Owner to test ride=motion (DC-UI-30, DC-065..068).
   Sim a9fbf02 (Jeffery shader compiles, 1a6a6d6). Byte gate = perf.sh --prod (PERF_BUDGET E.1.0 LEDGER 2026-12-10); wave-2 code -> boot-u02.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
