@@ -908,6 +908,11 @@ export function createRide(options = {}) {
 			const rideGeo = buildFlowGeometry(base, g);
 			const stillGeo = buildFlowGeometry(base, s);
 			const mesh = createFlowMesh(rideGeo, g.kind === 'red' ? rbcMat : pltMat, g);
+			// The packed layout is a geometry swap inside the ride window
+			// (setTrueDensity): warmed at boot (src/render/warmup.js), so its
+			// buffers and vertex-array object exist before the swap (V-R5;
+			// docs/reviews/render-2026-12-10-ride-hitch.md).
+			mesh.userData.warmGeometries = [stillGeo];
 			cells.add(mesh);
 			meshes.push(mesh);
 			geos.push({ ride: rideGeo, still: stillGeo });

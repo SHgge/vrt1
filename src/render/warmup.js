@@ -27,7 +27,8 @@
  *        `KHR_parallel_shader_compile` is absent: this render is what
  *        links the programs and uploads the geometry), one more per
  *        `userData.warmMaterials` entry (materials a mesh is swapped to
- *        later), flags back.
+ *        later) and per `userData.warmGeometries` entry (geometries it is
+ *        swapped to later), flags back.
  *     3. N_boot = programs / textures / geometries is recorded.
  *
  *   THE REGISTRY (`registerWarmObjects(list)`): the generic way for a
@@ -386,6 +387,11 @@ const registry = new Set();
  * materials it is SWAPPED to later (a program key differs, e.g. another
  * define, `transparent`, a map); the boot and late passes draw it once
  * with each of them.
+ * Likewise `userData.warmGeometries = [geometry, ...]`: geometries a mesh
+ * is SWAPPED to later with the same material (e.g. the ride's packed
+ * layout, src/sim/ride.js `setTrueDensity`); the boot and late passes draw
+ * it once with each, so their buffers and vertex-array objects exist
+ * before the swap (a first draw inside a motion window uploads: V-R5).
  *
  * Call before `warmUp` (src/index.js awaits the boot chunks first), or
  * after it followed by `await warmObjects()`. Registering twice is
@@ -601,6 +607,7 @@ async function warmPass({ renderer, scene, camera, extraRoots = [], report }) {
 		const shown = [];
 		const culled = [];
 		const swaps = [];
+		const geoSwaps = [];
 		stage(holder, scene, tops);
 		scene.traverse((object) => {
 			if (!object.visible) {
@@ -614,10 +621,14 @@ async function warmPass({ renderer, scene, camera, extraRoots = [], report }) {
 			const alts = object.userData && object.userData.warmMaterials;
 			if (object.material && Array.isArray(alts) && alts.length)
 				swaps.push({ object, material: object.material, alts });
+			const geos = object.userData && object.userData.warmGeometries;
+			if (object.geometry && Array.isArray(geos) && geos.length)
+				geoSwaps.push({ object, geometry: object.geometry, alts: geos });
 		});
 		report.objectsShown = shown.length;
 		report.objectsUnculled = culled.length;
 		report.alternatePasses = 0;
+		report.geometryPasses = 0;
 		try {
 			for (const texture of textures) renderer.initTexture(texture);
 			if (renderer.xr.isPresenting) {
@@ -640,12 +651,30 @@ async function warmPass({ renderer, scene, camera, extraRoots = [], report }) {
 					report.alternatePasses++;
 					for (const s of swaps) s.object.material = s.material;
 				}
+				// Geometry swaps (`userData.warmGeometries`, e.g. the ride's
+				// packed «Бодит цус» layout): the same program, but the
+				// geometry's buffers and its vertex-array object are made on
+				// its first draw. One draw each here, so the swap inside a
+				// motion window uploads nothing (V-R5; ride-hitch review).
+				for (let pass = 0; ; pass++) {
+					let any = false;
+					for (const s of geoSwaps)
+						if (pass < s.alts.length && s.alts[pass]) {
+							s.object.geometry = s.alts[pass];
+							any = true;
+						}
+					if (!any) break;
+					renderer.render(scene, camera);
+					report.geometryPasses++;
+					for (const s of geoSwaps) s.object.geometry = s.geometry;
+				}
 			}
 		} catch (err) {
 			report.notes.push(`warm draw failed: ${errorText(err)}`);
 			console.error('[render] warm draw failed:', err);
 		} finally {
 			for (const s of swaps) s.object.material = s.material;
+			for (const s of geoSwaps) s.object.geometry = s.geometry;
 			for (const object of shown) object.visible = false;
 			for (const object of culled) object.frustumCulled = true;
 			// Removed, never disposed: a disposed material releases its program.

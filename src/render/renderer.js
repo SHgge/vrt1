@@ -161,7 +161,7 @@ export function updateRenderFrame(time, renderer) {
 	updateSessionWarmup();
 	if (isSessionWarm()) updateGovernor(time);
 	// The ride's frame record (V-R6), whether or not the governor runs.
-	updateMotionWindow(time, periodOf(renderer.xr.getSession()));
+	updateMotionWindow(time, periodOf(renderer.xr.getSession()), renderer.info);
 }
 
 /**

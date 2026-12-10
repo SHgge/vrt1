@@ -60,6 +60,14 @@ function makeRecord() {
 		missed: 0,
 		pauses: 0,
 		maxIntervalMs: 0,
+		/** ms after the window opened at which the longest interval ended. */
+		maxAtMs: -1,
+		/** Frames in which renderer.info's programs, geometries or textures
+		 *  count changed (a compile or a first upload inside the window;
+		 *  V-R5 says 0; ride-hitch review 2026-12-10). */
+		resourceChanges: 0,
+		/** Whether the longest interval followed such a change. */
+		maxAfterChange: false,
 		histogram: new Uint32Array(BINS),
 	};
 }
@@ -69,6 +77,10 @@ let count = 0;
 let next = 0;
 let active = null;
 let lastTime = -1;
+/** renderer.info counts seen at the previous update (-1: not yet). */
+let lastPrograms = -1;
+let lastGeometries = -1;
+let lastTextures = -1;
 
 /** @returns {boolean} whether a motion window is open (a ride is moving). */
 export function isMotionWindowActive() {
@@ -103,9 +115,13 @@ export function beginMotionWindow(id) {
 	r.missed = 0;
 	r.pauses = 0;
 	r.maxIntervalMs = 0;
+	r.maxAtMs = -1;
+	r.resourceChanges = 0;
+	r.maxAfterChange = false;
 	r.histogram.fill(0);
 	active = r;
 	lastTime = -1;
+	lastPrograms = -1;
 	return true;
 }
 
@@ -129,13 +145,30 @@ export function endMotionWindow(id) {
 }
 
 /**
- * Once per XR frame (src/render/renderer.js). No allocation.
+ * Once per XR frame (src/render/renderer.js), before this frame's render.
+ * No allocation.
  * @param {number} time XR frame time, ms
  * @param {number} periodMs the display period in force
+ * @param {object} [info] renderer.info: a change of its program, geometry
+ *   or texture count since the last update = a compile or a first upload
+ *   in the previous frame's render, the frame this interval measures
  */
-export function updateMotionWindow(time, periodMs) {
+export function updateMotionWindow(time, periodMs, info) {
 	if (!active) return;
 	if (periodMs > 0) active.periodMs = periodMs;
+	let changed = false;
+	if (info) {
+		const p = info.programs ? info.programs.length : 0;
+		const g = info.memory.geometries;
+		const x = info.memory.textures;
+		if (lastPrograms >= 0 && (p !== lastPrograms || g !== lastGeometries || x !== lastTextures)) {
+			changed = true;
+			active.resourceChanges++;
+		}
+		lastPrograms = p;
+		lastGeometries = g;
+		lastTextures = x;
+	}
 	if (lastTime < 0) {
 		lastTime = time;
 		return;
@@ -149,7 +182,11 @@ export function updateMotionWindow(time, periodMs) {
 	}
 	active.frames++;
 	if (interval > MISSED_FACTOR * active.periodMs) active.missed++;
-	if (interval > active.maxIntervalMs) active.maxIntervalMs = interval;
+	if (interval > active.maxIntervalMs) {
+		active.maxIntervalMs = interval;
+		active.maxAtMs = performance.now() - active.startMs;
+		active.maxAfterChange = changed;
+	}
 	const bin = Math.min(BINS - 1, Math.floor(interval / BIN_MS));
 	active.histogram[bin]++;
 }

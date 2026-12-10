@@ -1000,6 +1000,20 @@ ride rules above, and W4's steady state must hold B.2 at 90 Hz. GAP (2026-12-09)
 (`getMotionWindows()` / `judgeMotionWindow()` of src/render/motion-window.js have no caller); qa wires them into the
 `fps` report (src/dev/fps-hud.js) before this device check is run, else only the whole-run B.2 numbers exist.
 
+D.8 addendum 2026-12-10 (ride hitch; review `docs/reviews/render-2026-12-10-ride-hitch.md`). HEADSET (Quest 3, Quest
+Browser 157, 25d964a): `approach-in` PASS (1 miss of 793, 1.54 P), `approach-out` PASS (0 of 795, 1.126 P); `ride`
+FAIL on the interval rule only (2 misses of 2,696, longest 29.44 ms = 2.65 P, p95 1.058 P). Cause found by a GL trace:
+the «Бодит цус» press swapped the three ride meshes to geometries never drawn before (geometries 208 -> 211 on the
+headset), so the press frame made 6 buffers and 3 vertex-array objects AND uploaded the strip canvas. Fixed by
+`userData.warmGeometries` (E.3): the boot pass now ends at 211 geometries, the ride window creates none. Residual
+inside the window (not render code): 4 canvas uploads at one per frame (strip 1280 x 128 at the offer, the press and
+the release; the caption 1024 x 212 at the offer), each with its mip chain. V-R5's "no canvas redraw" is NOT met by
+them; ruling: tolerated while each stands alone in its frame (the upload gate, `src/scenes/upload-gate.js`) and the
+window passes V-R6 on the headset; if it does not, they go out of the window (pre-drawn strip states, caption before
+the window opens). New per-window diagnostics (src/render/motion-window.js): `maxAtMs` (when the longest interval
+ended, ms after the window opened), `resourceChanges` (frames in which renderer.info's programs / geometries /
+textures changed: must be 0) and `maxAfterChange`; qa adds them to the `fps` report.
+
 ## E. Global limits
 
 ### E.1.0 RELEASE LEDGER (T-009, 2026-12-09 18:31 +0800, quest-render-engineer; supersedes every "release projection" below)
@@ -1309,6 +1323,12 @@ covered without another render change:
   need not be in the scene graph: it is attached to a holder for the pass and taken off again.
 - `mesh.userData.warmMaterials = [material, ...]`: materials a mesh is SWAPPED to later (another program key: a define,
   `transparent`, a map). The boot and late passes draw the mesh once with each.
+- `mesh.userData.warmGeometries = [geometry, ...]` (2026-12-10, ride-hitch review): geometries a mesh is SWAPPED to
+  later with the same material (the ride's packed «Бодит цус» layout, `src/sim/ride.js` `setTrueDensity`). The program
+  is the same, but a geometry's instance buffers and its vertex-array object are made on its FIRST DRAW; the boot and
+  late passes draw the mesh once with each, so the swap uploads nothing. Rule: any geometry that is assigned to a mesh
+  after the boot (LOD, layout, packed / thinned) is listed here or drawn at boot some other way; `checkWarmState()`
+  geometries must equal the boot count after a full route V run.
 - The boot and late passes now draw INSIDE one animation-loop frame, just before that frame's own render
   (`runPendingWarmJob`, called by `updateRenderFrame`): flags are set and put back in one synchronous span, so no
   per-frame code sees them (a world's `update` can no longer re-hide a part between `compileAsync` and the draw) and the
@@ -2167,4 +2187,5 @@ device report exists (T-003 step 5).
 | 2026-12-05 21:00-21:20 +0800 | production and dev, scratch worktree of ba45046 + this round's webpack.config.cjs (packed controller models, `DEV_ONLY_ASSETS`) | `bash tools/perf.sh --prod --state shell` (scratch dev server, port 8093); `shot.sh xr` | Mac, headless Chrome, IWER (EMULATOR: counts only) | PERF GREEN (0 fail). main 974,182 B (269,168 gzip); student JS 1,221,370 B (369,925 gzip); release projection JS 1,546,263 B (485,911 gzip), headset path 1,986,873 B, projected 2,311,766 B (was 2,482,884 / 2,807,778 on ba45046). Controller models 217,984 + 213,868 -> 165,184 + 161,104 B; both `modelLoaded` true in the XR shot, warm-up unchanged (programs 23 -> 23 in the shell); offline pixel diff of the published vs packed pair (three r165, 1200 x 800, no AA): 31 of 195,132 controller pixels differ, mean 0.02 | `docs/reviews/render-2026-12-05-U01-budget.md` addendum C |
 | 2026-12-09 18:20-18:45 +0800 | production and dev, scratch worktree of f64445e then 026d840 (byte-identical chunks) + the D-048 environment, perf.sh route V lines | `bash tools/perf.sh --prod --state shell preview=1 u02=1` (scratch dev server, port 8093); route V captures `?xr=1&preview=1&u02=1[&press=start]`, `?xr=1&dev=u02-art&art=L0|L1|L2&room=xr&cockpit=0[&vessels=0]` | Mac, headless Chrome, IWER (EMULATOR: counts only) | main 1,021,846 B (286,060 gzip: FAIL both); student JS = route V visit 1,493,677 B (473,937 gzip): headroom 106,323 / 31,063; headset path 2,244,918 B (non-JS 751,241); every route at once 1,772,888 JS / 2,524,129 path (INFO). Route V fetched index + boot-scene1 + boot-shared + boot-u02 only. Shell (route V launch): 46 draws, 20,800 triangles, 31 programs resident, 8 in use. L0 body view 26 draws / 102,896 triangles; L1 18 / 102,472. Clear colour read back `#1D2733` in the XR frame. Glass-only pixel share L0 0.047, L1 0.109, L2 0.051. Terser `ecma 2020` + `module` + passes 2: -20 B (no lever) | E.1.0, D.8; captures in the render hand-back (scratch) |
 | 2026-12-10 12:20-12:40 +0800 | production and dev, scratch worktree of 1a6a6d6 (src = 06f0b98) + the Scene 0 chunk move (`src/scenes/lesson-app.js`) | `bash tools/perf.sh --prod --state shell preview=1 u02=1` (scratch dev server, port 8093); `dev=play preview=1 u02=1` with `approachstop=0.5|3|5.5 approachn=1`, `approachstop=0.5|3|4.3 approachn=2`, `ridestop=4|12`, `stop=V5-03|V6-02`; `xr=1&dev=u02-art&art=section&room=xr&cockpit=0&st=blocked|stent`; `dev=play stop=S0-03` | Mac, headless Chrome, IWER (EMULATOR: counts only) | PERF GREEN. main 972,447 B / 268,285 gzip (was 1,002,876 / 278,738: FAIL -> PASS); student JS 1,526,304 / 485,356 (was 1,526,073 / 486,083); headset path 2,277,545. Approach glides: 50-58 draws, 108.5-109.0 k triangles, programs 33 / geometries 207 / textures 45 constant; L1 -> L2 silhouette 0.115 -> 0.204 of the view (full skin until the arrival fade). Ride cruise (P50, N 21): 68 draws, 212,442 triangles. L3 in the lesson: 48 draws, 54.6-59.0 k triangles; section share 0.06-0.08. Live path S0-03: 70 draws, 55,646 triangles, 23 programs, 0 errors | E.1.0 LEDGER 2026-12-10, D.8; `docs/reviews/render-2026-12-10-wave2.md` |
+| 2026-12-10 14:54-15:20 +0800 | dev, working tree of bda6d15 + this change (dev server 8081); prod via perf.sh | route V `dev=play&preview=1&u02=1&ride=motion&stop=W4-01` with a WebGL2 / Canvas2D call tracer injected before the page (scratch CDP driver); before and after the fix | Mac, headless Chrome, IWER (EMULATOR: counts only) | BEFORE: inside the ride window +12.62 s (the «Бодит цус» press) 3 x (createBuffer + bufferData 912 / 1,504 / 192 B) x 2 and 3 createVertexArray, plus the strip upload, in ONE frame. AFTER: boot warm-up ends at 33 programs / 44 textures / 211 geometries (geometryPasses 1); ride window: 0 compiles, 0 buffer creations, 0 vertex arrays, `resourceChanges` 0, `checkWarmState().ok` true; residual 4 canvas uploads (strip x3, caption x1, one per frame) and 2 x 96 B bufferSubData (pointer). `perf.sh --prod --state shell preview=1 u02=1`: PERF GREEN, main 973,732 / 268,715 gzip, student JS 1,535,381 / 490,657, headset path 2,286,622. HEADSET before the fix: ride 2,696 frames, 2 missed, longest 29.44 ms (2.65 P), geometries 208 -> 211 across the window (reports 20261210-064216 / -064256-fps.json) | D.8 addendum 2026-12-10, E.3; `docs/reviews/render-2026-12-10-ride-hitch.md` |
 | - | - | every lesson scene, M3, M5, M6 | Quest 3S | NOT MEASURED (M7 dropped) | - |
