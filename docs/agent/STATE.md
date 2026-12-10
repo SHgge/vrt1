@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 12:44 +0800 | HEAD at update: 55edd39 (+ this commit) | Branch: dev
+Updated: 2026-12-10 13:38 +0800 | HEAD at update: 0049f4c (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -14,8 +14,8 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   backdrop slate D-048. DONE: art cb6a932 (section v31, ride pass 2), xr b980bea (approach, ride 30/18 s, hold lever, no ring,
   D-048 room, ECG out of main; audits 21/21, 35/35, 23/23), sim 1a6a6d6 (stent widens only, ride 240 cells, label 1/32->1/21).
   Render DONE c169457: main chunk 972,447 / gz 268,285 PASS; wave 2 cost PASS (render-2026-12-10-wave2.md). RUNNING: lesson (V3.1 build:
-  u02-lesson.js, u02-world.js, src/lesson, docs/lesson, SCRIPT; + platelet wiring, AP-4 strip push, lint fix), qa (motion windows
-  into fps report + DC rows for DC-W1/W2/W3/W5). Art R2 DONE 4aed945 (art bytes at allowance); bio rounds 2eb22bf/3e21c9b.
+  u02-lesson.js, u02-world.js, src/lesson, docs/lesson, SCRIPT; + platelet wiring, AP-4 strip push, lint fix). QA DONE 0049f4c (motion windows in
+  fps read-out; DC-069..072). Art R2 DONE 4aed945 (art bytes at allowance); bio rounds 2eb22bf/3e21c9b.
   QA 72c9020 (F-1/F-2 fixed by xr); u01 34/35 under load (F-8): rerun on a quiet committed tree before release.
   Re-launch any missing agent (T-009 step 3 lists them). D-045 a540e06. Owner to test ride=motion (DC-UI-30, DC-065..068).
   Sim a9fbf02 (Jeffery shader compiles, 1a6a6d6). Byte gate = perf.sh --prod (PERF_BUDGET E.1.0 LEDGER 2026-12-10); wave-2 code -> boot-u02.
@@ -36,8 +36,8 @@ Open minor: fov-16 specks (art); Inter-*.woff2 deletion needs owner OK; r-5 Cock
 
 ## Uncommitted work expected
 
-- lesson (src/scenes/u02-lesson.js, u02-world.js, src/lesson, docs/lesson, SCRIPT, dev scene-play), qa (src/dev, tools, DEVICE_CHECKS);
-  lesson WIP may make the shared tree lint-RED until it reports. Not committable until each reports. Snapshot refs/wip/20261210-124457. MASTER_PROMPT.md, st1/st2.txt not ours.
+- lesson (src/scenes/u02-lesson.js, u02-world.js, src/lesson, docs/lesson, SCRIPT, dev scene-play);
+  lesson WIP may make the shared tree lint-RED until it reports. Not committable until each reports. Snapshot refs/wip/20261210-133846. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
