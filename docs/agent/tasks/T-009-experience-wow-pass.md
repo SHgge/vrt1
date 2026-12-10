@@ -26,8 +26,9 @@ Status: in-progress   Owner: main session (lesson-designer, cell-lookdev-artist,
 - [ ] 3 D-047 wave 2 build. DONE: V3.1 doc 17646b3; sim a9fbf02 + 1a6a6d6 (section story, stent widens only, ride 240
       cells, label 1/21 pending bio); art cb6a932 (section v31, ride pass 2); xr b980bea (approach, real ride 30/18 s,
       hold lever, no console ring, D-048 room, ECG out of main, F-1/F-2); qa 72c9020 (u02 audit). Bio 0e7d465
-      PASS-WITH-FIXES (core on IEL major). RUNNING 12-10: lesson build (u02-lesson.js, src/lesson), render (main chunk
-      2,876 B over -> fix, D.8 review), art (bio V.12 fixes), bio (ride 1/21 label).
+      PASS-WITH-FIXES (core on IEL major) -> art 2635582, 4aed945; bio 3e21c9b (1/21), 2eb22bf. Render c169457 (main chunk
+      PASS, wave 2 cost PASS). QA 0049f4c (motion windows, DC-069..072). LESSON BUILT ebdfc1f (W0-W8; SCENES.md part W).
+      RUNNING 12-10 13:40: xr section size, art balloon width, sound cues, bio row uses. Then step 4.
 - [ ] 4 QA, render byte / perf check, owner headset run
 
 ## Evidence
