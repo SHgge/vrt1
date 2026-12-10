@@ -40,7 +40,9 @@ import { isDemo, scene3PresetFromLocation } from '../lesson/route.js';
 // Importing the pack registers the route V rows into STRINGS / META.
 import { PACK } from '../lesson/strings-u02.js';
 import { PLATE_LIGHT } from '../core/target-plate.js';
+import { SECTION_HOLDS } from '../sim/params-v31.js';
 import { createMonitorEcg } from '../core/ecg-trace.js';
+import { createU02Sound } from '../audio/u02-sound.js';
 import { createU02World } from './u02-world.js';
 import { emergencyValues } from '../lesson/emergency.js';
 import { notifySceneStart } from '../render/governor.js';
@@ -136,12 +138,19 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 	ecgFn = world.ecgSource;
 	const lever = world.cut.lever;
 	const story = world.cut.story;
+	// T-009 sound (SOUND_LIST V.13): SND-APPROACH from the stage's approach
+	// events, SND-TIME-HOLD and the tools from the lever, polled per frame.
+	const sound = createU02Sound({ world, lever, story, anchor: scene.getObjectByName('Model_Cutaway'), deflateS: SECTION_HOLDS.tools.deflateSeconds });
+	const emitStage = stage.emit;
+	stage.emit = (e) => {
+		sound.onEvent(e);
+		return emitStage(e);
+	};
 
 	// Known gaps of the parts (hand-back, owners in brackets).
 	note('W2-01', 'the three route markers through the root window (E-9) are not drawn: no art piece yet (art); V.note.8 with «Загвар» not shown');
 	note('W5-01', 'the drawn cue mark of RC-15 before the tear: sound only (art / xr)');
 	note('W5-01', 'NOTE.note.6 ({KF}) not shown: the section has no computed thread enlargement (art + sim)');
-	note('sound', 'SND-APPROACH and SND-TIME-HOLD not wired (sound-designer); the tools play no loop on the lever');
 
 	// ── State of the visit ───────────────────────────────────────────────
 	let diagramChosen = s3 === 'diagram';
@@ -468,7 +477,9 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				} finally {
 					lever.show(false);
 				}
-				playCue('SND-S3-OCCLUDE');
+				// The block's sound is SND-MDL-BLOCK (the world's, at the last
+				// stop). SND-S3-OCCLUDE is the pod's S3-05 stage: in the room it
+				// brought the inside bed in for 4 s and the beat up 4 dB (ALONE).
 				mark('blocked');
 				w5Active = false;
 				setCalmOffer({ diagram: false });
@@ -733,6 +744,8 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 		},
 		/** Per frame: the world; the wrap-up (`last`) and stop presets. */
 		update(delta, engine) {
+			// Before the world: the lever reads `running` only until its update.
+			sound.update(delta);
 			world.update(delta);
 			if (!engine) return;
 			const st = engine.state();
@@ -767,6 +780,7 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				beats: { ...beats },
 				diagramChosen,
 				world: world.report(),
+				sound: sound.report(),
 				todo: todoList(),
 			};
 		},

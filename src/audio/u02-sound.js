@@ -1,0 +1,366 @@
+/**
+ * @file Route V's sounds of the lesson's own motions and holds (owner:
+ * sound-designer; T-009, D-046 / D-047; SOUND_LIST V.13). Loaded with the
+ * route-V lesson only (the boot-u02 chunk): the student main chunk carries
+ * just the core's `claim` / `curve` hook and `withAudioCore`.
+ *
+ *   SND-APPROACH   the eased world approach body <-> heart (W2, W8): a dark
+ *                  air swell on the tool chain (low-pass noise) whose level
+ *                  follows the glide's own speed profile (zero at rest, flat
+ *                  in the cruise: no peak), its cut-off opening 170 -> 400 Hz
+ *                  on the way in (nearer), closing on the way out
+ *   SND-TIME-HOLD  the hold lever, `time` (W4, the decades): a dark warm
+ *                  wash (low-pass 380 Hz, Q 1.2, the section flow's own filter
+ *                  type) rising 3 dB over the stretch, a quiet low tone rising
+ *                  a minor third (165 -> 196 Hz) and its fifth growing in
+ *                  while held; the heartbeat ducked 9 dB, never cut; the
+ *                  section's flow (SND-MDL-FLOW) gives the chain to the wash
+ *                  and comes back at the stop or the release
+ *                  `clot` (W5): no wash; SND-S3-FIBRIN's strokes (-6 dB) while
+ *                  held and the section's flow thinning with the clot (to
+ *                  0.4 of its level by the block; SND-MDL-BLOCK, the world's,
+ *                  takes it to silence at the block)
+ *   tools          `wire` / `balloon` / `stent` (W7): the Scene 4 loops on the
+ *                  lever (SND-S4-WIRE, SND-S4-INFLATE with its pitch on the
+ *                  balloon's opening, SND-S4-STENT with its grains); a
+ *                  release keeps the pitch (what was reached stays) and fades
+ *                  in 0.4 s; after the stent SND-S4-DEFLATE and
+ *                  SND-S4-WITHDRAW with the balloon's own deflate / withdraw
+ *
+ * Calm view, a hidden headset, a level or scene change: the core's
+ * cutForCalm / setLevel end every one of these (stopTool, the tickers); the
+ * heartbeat bus is written back by the session change itself.
+ *
+ *   const snd = createU02Sound({ world, lever, story, anchor, deflateS });
+ *   snd.onEvent(e)      every stage event (approach start)
+ *   snd.update(dt)      per frame, BEFORE world.update (lever.running is
+ *                       true only before the lever's own update)
+ *
+ * The functions over a core (`approachSound`, `timeHoldStart`, ...) are
+ * exported for the offline renders (docs/research/evidence/T-009/sound2).
+ * No allocation per frame: module scratch, named functions for the core.
+ *
+ * Never a filter cut-off re-written while its own ramp still runs: Chrome's
+ * cancelAndHoldAtTime on a BiquadFilter frequency mid-ramp can blow the
+ * filter up (+15 dB rel. REF for about 60 ms, offline-measured; README of
+ * sound2). So the wash keeps its cut-off fixed, the clot's flow writes
+ * (0.4 s ramps) come 0.45 s apart and stop 0.5 s before the stop.
+ */
+import { CAL, REF, SINE_PEAK_FOR_RMS, dbToGain, lowPassRms } from './mix.js';
+import { playCue, setModelFlow, setToolAnchor, setToolGauge, stopCue, withAudioCore } from './engine.js';
+
+/** SND-APPROACH: level (dB rel. REF at the middle cut-off), filter. */
+export const APPROACH_SND = Object.freeze({ db: -15, q: 0.7, farHz: 170, nearHz: 400, release: 0.5 });
+
+/** SND-TIME-HOLD (time): wash and tone (dB rel. REF), the heartbeat duck. */
+export const TIME_HOLD = Object.freeze({
+	db: -12,
+	hz: 380,
+	q: 1.2,
+	rise: 3,
+	toneDb: -22,
+	tone0: 165,
+	tone1: 196,
+	fifthDb: -30,
+	attack: 0.5,
+	release: 0.6,
+	heartDb: -9,
+	heartIn: 0.8,
+	heartOut: 1.0,
+});
+
+/** SND-TIME-HOLD (clot): the flow left at the block (before SND-MDL-BLOCK);
+ *  the strokes 6 dB under SND-S3-FIBRIN's -8 (offline: at -8 their 100 ms
+ *  peaks stood 5 dB over the section's flow; threads, not scratches). */
+export const CLOT_SND = Object.freeze({ floor: 0.4, every: 0.45, ramp: 0.4, lastBefore: 0.5, tail: 0.3, strokesDb: -6 });
+
+/** The tools on the lever: release, gauge writes, the fifth's band. */
+export const TOOL_HOLD = Object.freeze({ release: 0.4, every: 0.12, band: 0.9, deflateAt: 0.25 });
+
+const TOOL_KIND = { wire: 'wire', balloon: 'inflate', stent: 'stent' };
+
+const TS = new Float32Array(8);
+const VS = new Float32Array(8);
+/** smoothstep at 1/3 and 2/3. */
+const S1 = 7 / 27;
+const S2 = 20 / 27;
+
+/** One linear ramp to `value` over `dur` s, from `delay` s on (core.curve). */
+function ramp(c, param, value, dur, delay = 0) {
+	TS[0] = dur;
+	VS[0] = value;
+	c.curve(param, delay, TS, VS, 1);
+}
+
+/**
+ * SND-APPROACH on core `c`: one write for the whole glide (`seconds`, ramps
+ * of `rampS`, smoothstep). dirIn: toward the heart. Returns the seconds the
+ * schedule lasts (0: not played).
+ */
+export function approachSound(c, dirIn, seconds, rampS) {
+	const A = APPROACH_SND;
+	const f0 = dirIn ? A.farHz : A.nearHz;
+	const f1 = dirIn ? A.nearHz : A.farHz;
+	const d = c.claim('approach', 'lowpass', f0, A.q);
+	if (d < 0) return 0;
+	const T = Math.max(1, seconds);
+	const r = Math.max(0.3, Math.min(rampS, T / 2));
+	const fm = Math.sqrt(f0 * f1);
+	const amp = (REF * dbToGain(A.db + CAL.modelFlowDb)) / lowPassRms(fm);
+	const tool = c.graph.tool;
+	TS[0] = r / 3;
+	VS[0] = S1 * amp;
+	TS[1] = (2 * r) / 3;
+	VS[1] = S2 * amp;
+	TS[2] = r;
+	VS[2] = amp;
+	TS[3] = T - r;
+	VS[3] = amp;
+	TS[4] = T - (2 * r) / 3;
+	VS[4] = S2 * amp;
+	TS[5] = T - r / 3;
+	VS[5] = S1 * amp;
+	TS[6] = T;
+	VS[6] = 0;
+	c.curve(tool.noiseGain.gain, d, TS, VS, 7);
+	// The cut-off: two linear halves through the geometric middle (about
+	// even in pitch), after setToolFilter's own 20 ms settle.
+	TS[0] = T / 2;
+	VS[0] = fm;
+	TS[1] = T;
+	VS[1] = f1;
+	c.curve(tool.bp.frequency, d + 0.03, TS, VS, 2);
+	return d + T;
+}
+
+/** Ends SND-APPROACH early (a hurried or calm glide) or frees the chain. */
+export function approachStop(c, rel) {
+	if (c.state.tool === 'approach') c.stopTool(rel);
+}
+
+/**
+ * SND-TIME-HOLD (time) on core `c`: `p` = progress in the stretch (0..1),
+ * `remainS` = held seconds to its stop. Ducks the heartbeat. The filter is
+ * set once (never ramped while held: see the file comment).
+ */
+export function timeHoldStart(c, p, remainS) {
+	const H = TIME_HOLD;
+	const k = Math.max(0, Math.min(1, p));
+	const d = c.claim('time', 'lowpass', H.hz, H.q);
+	if (d < 0) return false;
+	const tool = c.graph.tool;
+	const rem = Math.max(H.attack + 0.1, remainS);
+	const amp = (REF * dbToGain(H.db + CAL.modelFlowDb)) / lowPassRms(H.hz);
+	const sine = REF * SINE_PEAK_FOR_RMS;
+	// The bed rises over the stretch (from where the stretch stands).
+	TS[0] = H.attack;
+	VS[0] = amp * dbToGain(-H.rise * (1 - k));
+	TS[1] = rem;
+	VS[1] = amp;
+	c.curve(tool.noiseGain.gain, d, TS, VS, 2);
+	// The tone a minor third up over the stretch; its fifth grows in.
+	const f = H.tone0 * Math.pow(H.tone1 / H.tone0, k);
+	ramp(c, tool.osc1.frequency, f, 0.02, d);
+	ramp(c, tool.osc2.frequency, f * 1.5, 0.02, d);
+	ramp(c, tool.osc1.frequency, H.tone1, rem, d + 0.03);
+	ramp(c, tool.osc2.frequency, H.tone1 * 1.5, rem, d + 0.03);
+	ramp(c, tool.gain1.gain, sine * dbToGain(H.toneDb), H.attack, d + 0.05);
+	TS[0] = rem;
+	VS[0] = sine * dbToGain(H.fifthDb);
+	c.curve(tool.gain2.gain, d + 0.05, TS, VS, 1);
+	heartDuck(c, true);
+	return true;
+}
+
+export function timeHoldStop(c) {
+	if (c.state.tool === 'time') c.stopTool(TIME_HOLD.release);
+	heartDuck(c, false);
+}
+
+/** The heartbeat under SND-TIME-HOLD: down 9 dB, back over 1 s. */
+export function heartDuck(c, on) {
+	const H = TIME_HOLD;
+	const base = c.state.monitorOnly ? 0 : 1;
+	ramp(c, c.graph.buses.heart.gain, on ? base * dbToGain(H.heartDb) : base, on ? H.heartIn : H.heartOut);
+}
+
+/** SND-TIME-HOLD (clot): the strokes for `remainS` (+ a tail). */
+export function clotHoldStart(c, remainS) {
+	return c.trigger('SND-S3-FIBRIN', null, 0, 1, dbToGain(CLOT_SND.strokesDb), null, 0, Math.max(0.5, remainS + CLOT_SND.tail));
+}
+
+/** A tool's loop on the lever: kind 'wire' | 'inflate' | 'stent'. */
+export function toolHoldStart(c, kind, gauge, inBand) {
+	c.setToolGauge(gauge, inBand);
+	return c.startTool(kind, 0);
+}
+
+export function toolHoldStop(c, kind) {
+	if (c.state.tool === kind) c.stopTool(TOOL_HOLD.release);
+}
+
+/**
+ * The lesson's controller (see the file comment). `world.approach` gives
+ * `moving` and `status().plan`; `lever` the hold lever (running, symbol,
+ * mesh); `story` the section story (age / clotHold / tools holds, the
+ * tools' state and after-stent timeline); `anchor` where the section's
+ * sounds come from (Model_Cutaway).
+ */
+export function createU02Sound({ world, lever, story, anchor = null, deflateS = 1.5 }) {
+	let hold = null;
+	let since = 0;
+	let lastGauge = -1;
+	let approachPending = false;
+	let approachLeft = 0;
+	let deflated = false;
+	let withdrawn = false;
+	const counts = { approach: 0, time: 0, clot: 0, wire: 0, balloon: 0, stent: 0, deflate: 0, withdraw: 0 };
+	const flow = { flow: 1 };
+	const at = { object: anchor };
+	// Scratch read by the named core functions below.
+	let dirIn = true;
+	let seconds = 8;
+	let rampS = 2.5;
+	let progress = 0;
+	let remain = 0;
+	let overall = 0;
+	let kind = 'wire';
+	let gauge = 0;
+	let inBand = false;
+
+	const fApproach = (c) => approachSound(c, dirIn, seconds, rampS);
+	const fApproachEarly = (c) => approachStop(c, APPROACH_SND.release);
+	const fApproachFree = (c) => approachStop(c, 0.05);
+	const fTimeStart = (c) => timeHoldStart(c, progress, remain);
+	const fTimeStop = (c) => timeHoldStop(c);
+	const fClotStart = (c) => clotHoldStart(c, remain);
+	const fToolStart = (c) => toolHoldStart(c, kind, gauge, inBand);
+	const fToolStop = (c) => toolHoldStop(c, kind);
+
+	function timeline(sym) {
+		return sym === 'time' ? story.age.hold : sym === 'clot' ? story.clotHold.hold : story.tools.hold;
+	}
+	/** progress / remain / overall of the stretch in force; false when done. */
+	function measure(h) {
+		const n = h.stops.length;
+		const i = h.stretch;
+		if (i >= n) return false;
+		const a = i ? h.stops[i - 1] : h.from;
+		const b = h.stops[i];
+		progress = b > a ? (h.value - a) / (b - a) : 1;
+		const rate = (b - a) / h.seconds[i];
+		remain = rate > 0 ? (b - h.value) / rate : 0;
+		overall = (h.value - h.from) / (h.stops[n - 1] - h.from || 1);
+		return true;
+	}
+	function toolGauge(sym) {
+		if (sym === 'balloon') gauge = story.tools.state.balloonOpen;
+		else if (sym === 'stent') gauge = progress * progress * (3 - 2 * progress);
+		else gauge = 0;
+		inBand = sym !== 'wire' && gauge >= TOOL_HOLD.band;
+	}
+	/** The clot's flow (after measure): not within lastBefore s of the stop,
+	 *  so the world's block never cuts one of these ramps. */
+	function thin() {
+		if (remain < CLOT_SND.lastBefore) return;
+		flow.flow = 1 - (1 - CLOT_SND.floor) * Math.max(0, Math.min(1, overall));
+		setModelFlow(flow, CLOT_SND.ramp);
+	}
+
+	function startHold(sym) {
+		const h = timeline(sym);
+		if (!measure(h)) return;
+		if (anchor) setToolAnchor(anchor);
+		if (sym === 'time') withAudioCore(fTimeStart);
+		else if (sym === 'clot') {
+			withAudioCore(fClotStart);
+			thin();
+		} else {
+			kind = TOOL_KIND[sym];
+			if (!kind) return;
+			toolGauge(sym);
+			lastGauge = gauge;
+			withAudioCore(fToolStart);
+		}
+		counts[sym === 'time' ? 'time' : sym]++;
+	}
+	function stopHold(sym) {
+		if (sym === 'time') withAudioCore(fTimeStop);
+		else if (sym === 'clot') stopCue('SND-S3-FIBRIN');
+		else if (TOOL_KIND[sym]) {
+			kind = TOOL_KIND[sym];
+			withAudioCore(fToolStop);
+		}
+	}
+	function follow(sym) {
+		if (sym === 'clot') {
+			if (measure(story.clotHold.hold)) thin();
+		} else if (sym === 'balloon' || sym === 'stent') {
+			if (!measure(story.tools.hold)) return;
+			toolGauge(sym);
+			if (Math.abs(gauge - lastGauge) > 0.01) {
+				lastGauge = gauge;
+				setToolGauge(gauge, inBand);
+			}
+		}
+	}
+
+	return {
+		counts,
+		onEvent(e) {
+			if (!e || e.type !== 'approach' || e.what !== 'start') return;
+			const st = world.approach.status();
+			const plan = st && st.plan;
+			seconds = plan && plan.seconds > 0 ? plan.seconds : 8;
+			rampS = plan && plan.rampS > 0 ? plan.rampS : 2.5;
+			dirIn = String(e.to) > String(e.from);
+			// Written next frame: the level's own change (setLevel, one
+			// MAG-STEP pair) goes in this frame's event budget.
+			approachPending = true;
+		},
+		update(dt) {
+			const d = dt > 0 ? Math.min(dt, 0.1) : 0;
+			if (approachPending) {
+				approachPending = false;
+				setToolAnchor(null);
+				approachLeft = withAudioCore(fApproach) || 0;
+				if (approachLeft > 0) counts.approach++;
+			} else if (approachLeft > 0) {
+				approachLeft -= d;
+				if (!world.approach.moving || approachLeft <= 0) {
+					withAudioCore(approachLeft > 0.25 ? fApproachEarly : fApproachFree);
+					approachLeft = 0;
+				}
+			}
+			const sym = lever.mesh.visible && lever.running ? lever.symbol : null;
+			if (sym !== hold) {
+				if (hold) stopHold(hold);
+				hold = sym;
+				since = 0;
+				if (sym) startHold(sym);
+			} else if (sym) {
+				since += d;
+				if (since >= (sym === 'clot' ? CLOT_SND.every : TOOL_HOLD.every)) {
+					since = 0;
+					follow(sym);
+				}
+			}
+			// After the stent: the balloon's deflate and withdraw (the story's
+			// own timeline; it waits in a calm view, so do these).
+			const t = story.tools;
+			if (t.hold.value < t.hold.stops[t.hold.stops.length - 1]) deflated = withdrawn = false;
+			else if (t.afterT >= TOOL_HOLD.deflateAt && !deflated) {
+				deflated = true;
+				counts.deflate++;
+				playCue('SND-S4-DEFLATE', at);
+			} else if (t.afterT >= deflateS && !withdrawn) {
+				withdrawn = true;
+				counts.withdraw++;
+				playCue('SND-S4-WITHDRAW', at);
+			}
+		},
+		report() {
+			return { hold, approachLeft: Math.round(approachLeft * 100) / 100, deflated, withdrawn, counts: { ...counts } };
+		},
+	};
+}

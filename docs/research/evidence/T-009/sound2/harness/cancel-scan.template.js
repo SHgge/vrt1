@@ -1,0 +1,172 @@
+// Offline renders of the T-009 lever / approach sounds (SOUND_LIST V.13). ROOT is replaced per tree.
+// The real buildGraph + createAudioCore + the functions of src/audio/u02-sound.js, driven every 10 ms inside the render.
+import {
+	approachSound,
+	approachStop,
+	clotHoldStart,
+	timeHoldStart,
+	timeHoldStop,
+	toolHoldStart,
+	toolHoldStop,
+} from '__ROOT__/src/audio/u02-sound.js';
+import { buildGraph } from '__ROOT__/src/audio/graph.js';
+import { createAudioCore } from '__ROOT__/src/audio/core.js';
+
+const RATE = 48000;
+const OUT_RATE = 24000;
+
+/**
+ * Drives the core every 10 ms INSIDE the render (OfflineAudioContext.suspend / resume at each 128-frame quantum):
+ * a node property set mid-run (the tool chain's filter TYPE: band-pass for the wire and the wash, low-pass for the
+ * section's flow and the approach) then takes effect at its own time. Driving the whole run before
+ * startRendering() (the T-009/sound harness) leaves the LAST type set in force for the whole file.
+ */
+async function renderRaw(seconds, steps) {
+	const ctx = new OfflineAudioContext(2, Math.ceil(seconds * RATE), RATE);
+	const g = buildGraph(ctx, { cut: 0, keepNoise: true });
+	const core = createAudioCore(g);
+	const Q = 128 / RATE;
+	let k = 0;
+	let maxEv = 0;
+	const tick = (c) => {
+		core.setClock(c, 0, true);
+		while (k < steps.length && steps[k][0] <= c) {
+			steps[k][1](core);
+			k++;
+		}
+		core.pump(c, 0, true, 64);
+		core.updatePlace();
+		maxEv = Math.max(maxEv, core.stats.eventsLastPump);
+	};
+	tick(0);
+	let last = 0;
+	for (let c = 0.01; c < seconds - 0.05; c += 0.01) {
+		const q = Math.round(c / Q) * Q;
+		if (q <= last) continue;
+		last = q;
+		ctx.suspend(q).then(() => {
+			tick(q);
+			ctx.resume();
+		});
+	}
+	const buf = await ctx.startRendering();
+	return { buf, maxEv };
+}
+
+function wav(buf, from) {
+	const a = buf.getChannelData(0);
+	const b = buf.getChannelData(1);
+	const i0 = Math.floor(from * RATE);
+	const n = Math.floor((a.length - i0) / 2);
+	const out = new DataView(new ArrayBuffer(44 + n * 4));
+	const str = (o, s) => { for (let i = 0; i < s.length; i++) out.setUint8(o + i, s.charCodeAt(i)); };
+	str(0, 'RIFF'); out.setUint32(4, 36 + n * 4, true); str(8, 'WAVE'); str(12, 'fmt ');
+	out.setUint32(16, 16, true); out.setUint16(20, 1, true); out.setUint16(22, 2, true);
+	out.setUint32(24, OUT_RATE, true); out.setUint32(28, OUT_RATE * 4, true); out.setUint16(32, 4, true); out.setUint16(34, 16, true);
+	str(36, 'data'); out.setUint32(40, n * 4, true);
+	for (let i = 0; i < n; i++) {
+		const j = i0 + 2 * i;
+		const l = 0.25 * (a[j - 1] || 0) + 0.5 * a[j] + 0.25 * (a[j + 1] || 0);
+		const r = 0.25 * (b[j - 1] || 0) + 0.5 * b[j] + 0.25 * (b[j + 1] || 0);
+		out.setInt16(44 + i * 4, Math.max(-32767, Math.min(32767, Math.round(l * 32767))), true);
+		out.setInt16(46 + i * 4, Math.max(-32767, Math.min(32767, Math.round(r * 32767))), true);
+	}
+	return out.buffer;
+}
+
+const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+// The approach plan (src/core/approach.js: ramps 2.5 s, 5-10 s band).
+const AP = { seconds: 9, rampS: 2.5 };
+const at0 = 3.5;
+const room = (lv, heart = true) => [[0, (c) => c.startSession()], [0, (c) => c.setLevel(lv, { heart, cue: false })]];
+function approach(dirIn, from, to, cue = true) {
+	return [
+		// The glide's own level change (u02-world glide: one MAG-STEP pair, a fade of min(seconds, 4)).
+		[at0, (c) => c.setLevel(to, { fade: 4, cue })],
+		[at0 + 0.02, (c) => approachSound(c, dirIn, AP.seconds, AP.rampS)],
+		[at0 + 0.02 + AP.seconds, (c) => approachStop(c, 0.05)],
+	];
+}
+/** A held stretch of `secs` from t0 calling `each(c, p)` every 0.12 s (p = 0..1 of the stretch). */
+function every(t0, secs, step, each) {
+	const out = [];
+	for (let t = step; t < secs; t += step) out.push([t0 + t, (c) => each(c, t / secs)]);
+	return out;
+}
+const flow = { flow: 1 };
+const thin = (c, overall) => {
+	flow.flow = 1 - 0.6 * overall;
+	c.setModelFlow(flow, 0.4);
+};
+const balloonGauge = (p) => smooth((p - 0.35) / 0.65);
+
+const fr = (c) => c.graph.tool.bp.frequency;
+const F = (v, d = 0.4) => (c) => c.ramp(fr(c), v, d);
+// the same write with the cancel time nudged by a quarter sample
+const N = (v, d = 0.4) => (c) => { const p = fr(c); const t = c.graph.tool.bp.context.currentTime; p.cancelAndHoldAtTime(t + 0.25 / 48000); p.linearRampToValueAtTime(v, t + d); };
+const SCEN = [
+	['s0', 3, 1.6, [...room(3, false), [3.800, F(295)], [4.000, F(290)]]],
+	['n0', 3, 1.6, [...room(3, false), [3.800, F(295)], [4.000, N(290)]]],
+	['s1', 3, 1.65, [...room(3, false), [3.850, F(295)], [4.050, F(290)]]],
+	['n1', 3, 1.65, [...room(3, false), [3.850, F(295)], [4.050, N(290)]]],
+	['s2', 3, 1.7, [...room(3, false), [3.900, F(295)], [4.100, F(290)]]],
+	['n2', 3, 1.7, [...room(3, false), [3.900, F(295)], [4.100, N(290)]]],
+	['s3', 3, 1.75, [...room(3, false), [3.950, F(295)], [4.150, F(290)]]],
+	['n3', 3, 1.75, [...room(3, false), [3.950, F(295)], [4.150, N(290)]]],
+	['s4', 3, 1.8, [...room(3, false), [4.000, F(295)], [4.200, F(290)]]],
+	['n4', 3, 1.8, [...room(3, false), [4.000, F(295)], [4.200, N(290)]]],
+	['s5', 3, 1.85, [...room(3, false), [4.050, F(295)], [4.250, F(290)]]],
+	['n5', 3, 1.85, [...room(3, false), [4.050, F(295)], [4.250, N(290)]]],
+	['s6', 3, 1.9, [...room(3, false), [4.100, F(295)], [4.300, F(290)]]],
+	['n6', 3, 1.9, [...room(3, false), [4.100, F(295)], [4.300, N(290)]]],
+	['s7', 3, 1.95, [...room(3, false), [4.150, F(295)], [4.350, F(290)]]],
+	['n7', 3, 1.95, [...room(3, false), [4.150, F(295)], [4.350, N(290)]]],
+	['s8', 3, 2.0, [...room(3, false), [4.200, F(295)], [4.400, F(290)]]],
+	['n8', 3, 2.0, [...room(3, false), [4.200, F(295)], [4.400, N(290)]]],
+	['s9', 3, 2.05, [...room(3, false), [4.250, F(295)], [4.450, F(290)]]],
+	['n9', 3, 2.05, [...room(3, false), [4.250, F(295)], [4.450, N(290)]]],
+	['s10', 3, 2.1, [...room(3, false), [4.300, F(295)], [4.500, F(290)]]],
+	['n10', 3, 2.1, [...room(3, false), [4.300, F(295)], [4.500, N(290)]]],
+	['s11', 3, 2.15, [...room(3, false), [4.350, F(295)], [4.550, F(290)]]],
+	['n11', 3, 2.15, [...room(3, false), [4.350, F(295)], [4.550, N(290)]]],
+	['s12', 3, 2.2, [...room(3, false), [4.400, F(295)], [4.600, F(290)]]],
+	['n12', 3, 2.2, [...room(3, false), [4.400, F(295)], [4.600, N(290)]]],
+	['s13', 3, 2.25, [...room(3, false), [4.450, F(295)], [4.650, F(290)]]],
+	['n13', 3, 2.25, [...room(3, false), [4.450, F(295)], [4.650, N(290)]]],
+	['s14', 3, 2.3, [...room(3, false), [4.500, F(295)], [4.700, F(290)]]],
+	['n14', 3, 2.3, [...room(3, false), [4.500, F(295)], [4.700, N(290)]]],
+	['s15', 3, 2.35, [...room(3, false), [4.550, F(295)], [4.750, F(290)]]],
+	['n15', 3, 2.35, [...room(3, false), [4.550, F(295)], [4.750, N(290)]]],
+	['s16', 3, 2.4, [...room(3, false), [4.600, F(295)], [4.800, F(290)]]],
+	['n16', 3, 2.4, [...room(3, false), [4.600, F(295)], [4.800, N(290)]]],
+	['s17', 3, 2.45, [...room(3, false), [4.650, F(295)], [4.850, F(290)]]],
+	['n17', 3, 2.45, [...room(3, false), [4.650, F(295)], [4.850, N(290)]]],
+	['s18', 3, 2.5, [...room(3, false), [4.700, F(295)], [4.900, F(290)]]],
+	['n18', 3, 2.5, [...room(3, false), [4.700, F(295)], [4.900, N(290)]]],
+	['s19', 3, 2.55, [...room(3, false), [4.750, F(295)], [4.950, F(290)]]],
+	['n19', 3, 2.55, [...room(3, false), [4.750, F(295)], [4.950, N(290)]]],
+	['s20', 3, 2.6, [...room(3, false), [4.800, F(295)], [5.000, F(290)]]],
+	['n20', 3, 2.6, [...room(3, false), [4.800, F(295)], [5.000, N(290)]]],
+	['s21', 3, 2.65, [...room(3, false), [4.850, F(295)], [5.050, F(290)]]],
+	['n21', 3, 2.65, [...room(3, false), [4.850, F(295)], [5.050, N(290)]]],
+	['s22', 3, 2.7, [...room(3, false), [4.900, F(295)], [5.100, F(290)]]],
+	['n22', 3, 2.7, [...room(3, false), [4.900, F(295)], [5.100, N(290)]]],
+	['s23', 3, 2.75, [...room(3, false), [4.950, F(295)], [5.150, F(290)]]],
+	['n23', 3, 2.75, [...room(3, false), [4.950, F(295)], [5.150, N(290)]]]
+];
+async function run() {
+	const only = new URLSearchParams(location.search).get('only');
+	const events = {};
+	for (const [name, lead, kept, steps] of SCEN) {
+		if (only && only !== name) continue;
+		steps.sort((a, b) => a[0] - b[0]);
+		const { buf, maxEv } = await renderRaw(lead + kept, steps);
+		events[name] = maxEv;
+		await fetch('/save?name=' + name, { method: 'POST', body: wav(buf, lead) });
+	}
+	await fetch('/save?name=events-per-pump', { method: 'POST', body: JSON.stringify(events) });
+	await fetch('/done', { method: 'POST' });
+}
+run().catch(async (e) => {
+	await fetch('/done?err=' + encodeURIComponent(String((e && e.stack) || e)), { method: 'POST' });
+});

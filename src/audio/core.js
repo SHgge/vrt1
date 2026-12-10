@@ -2055,24 +2055,28 @@ export function createAudioCore(graph) {
 	}
 
 	/** Released: the wire stops within 80 ms; the balloon's pitch falls
-	 *  back with the needle in 0.3 s. */
-	function stopTool() {
+	 *  back with the needle in 0.3 s. T-009: also every use of the chain
+	 *  taken by `claim` (route V, src/audio/u02-sound.js), so calm states,
+	 *  levels and scenes end those too; `rel` (s): a release of that length
+	 *  that keeps the pitch (the hold lever: what was reached stays). */
+	function stopTool(rel) {
 		const kind = s.tool;
-		if (kind !== 'wire' && kind !== 'inflate' && kind !== 'stent') return false;
+		if (kind === 'off' || kind === 'bed' || kind === 'model' || kind === 'lapse') return false;
 		const t = g.tool;
+		const r = rel > 0 ? rel : kind === 'wire' ? TOOL.wire.release : TOOL.press.release;
 		stopTicker('SND-S4-STENT', 0.05);
-		if (kind === 'wire') rampTo(t.noiseGain.gain, 0, TOOL.wire.release);
-		else {
-			const P = TOOL.press;
-			rampTo(t.osc1.frequency, P.lo, P.release);
-			rampTo(t.osc2.frequency, P.lo * 1.5, P.release);
-			rampTo(t.gain1.gain, 0, P.release);
-			rampTo(t.gain2.gain, 0, P.release);
-			rampTo(t.noiseGain.gain, 0, P.release);
+		if (!(rel > 0) && (kind === 'inflate' || kind === 'stent')) {
+			rampTo(t.osc1.frequency, TOOL.press.lo, r);
+			rampTo(t.osc2.frequency, TOOL.press.lo * 1.5, r);
 		}
+		if (kind !== 'wire') {
+			rampTo(t.gain1.gain, 0, r);
+			rampTo(t.gain2.gain, 0, r);
+		}
+		rampTo(t.noiseGain.gain, 0, r);
 		s.tool = 'off';
 		s.toolInBand = false;
-		if (s.room) writeModel(1.0, kind === 'wire' ? TOOL.wire.release + 0.01 : TOOL.press.release + 0.01);
+		if (s.room) writeModel(1.0, r + 0.01);
 		return true;
 	}
 
@@ -2681,6 +2685,35 @@ export function createAudioCore(graph) {
 			return startTool(kind, pan);
 		},
 		stopTool,
+		/**
+		 * T-009 hook of the route-V sounds (src/audio/u02-sound.js, in the
+		 * boot-u02 chunk): the tool chain for `kind`. Whatever held it is
+		 * released (the model's flow fades in 0.1 s), the filter is set
+		 * (`type`, `hz`, `q`) once quiet, both sines are silenced; stopTool
+		 * then ends `kind` like a tool. Returns the delay (s) before the
+		 * chain is free, or -1 when muted.
+		 */
+		claim(kind, type, hz, q) {
+			if (sessionMuted()) return -1;
+			if (s.tool === 'lapse') stopLapse(true);
+			let d = stopTool(0.1) ? 0.12 : 0;
+			d = Math.max(d, releaseModelChain());
+			s.tool = kind;
+			setToolFilter(type, hz, q, d);
+			rampTo(g.tool.gain1.gain, 0, 0.05);
+			rampTo(g.tool.gain2.gain, 0, 0.05);
+			return d;
+		},
+		/** Linear segments on `param` from `delay` s on: value vs[i] at
+		 *  ts[i] s after that, n points (one write, n + 1 or 2 events,
+		 *  counted in the frame's budget). */
+		curve(param, delay, ts, vs, n) {
+			if (!canWrite) return;
+			const t = now() + delay;
+			events += holdParam(param, t) + n;
+			for (let i = 0; i < n; i++) param.linearRampToValueAtTime(vs[i], t + ts[i]);
+			noteEnd(param, t + ts[n - 1], vs[n - 1]);
+		},
 		setToolGauge(x, inBand) {
 			s.toolGauge = x;
 			s.toolInBand = !!inBand;

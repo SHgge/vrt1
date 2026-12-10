@@ -1011,6 +1011,16 @@ export function stopTool() {
 	pumpIfIdle();
 }
 
+/** T-009: runs fn(core) on the live core (the route-V sounds of
+ *  src/audio/u02-sound.js, boot-u02); false before the unlock. */
+export function withAudioCore(fn) {
+	touch();
+	if (!graph) return false;
+	const r = fn(core);
+	pumpIfIdle();
+	return r;
+}
+
 /** The balloon / mesh-tube gauge: needle 0..1 (pitch 220 -> 330 Hz) and
  *  whether it is inside the band (the fifth joins, -3 dB). */
 export function setToolGauge(needle, inBand) {

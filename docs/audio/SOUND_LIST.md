@@ -30,6 +30,10 @@ T-009 REBUILD (D-046, 2026-12-09, commit 2439021): the route-V flow sound and th
 owner's and test users' verdict "too crude", under the bio ruling `docs/reviews/bio-2026-12-09-experience-v3.md` part
 2.5. Same ids, same 88 nodes; values in V.2, V.3, V.4, V.12 ("T-009 rebuild"), B.2 and C.2; measured offline, not by
 ear (DC-064 = DC-SND-28).
+T-009 V3.1 (2026-12-10): part V.13 adds SND-APPROACH (the eased approach body <-> heart) and SND-TIME-HOLD (the hold
+lever: the decades, the clot) and puts the Scene 4 tool loops on the lever (wire, balloon, stent, deflate, withdraw).
+2 new ids (83 in all), same graph; the behaviour lives in `src/audio/u02-sound.js` (boot-u02 chunk); measured offline
+and by QA-SND-8's new checks, not by ear (DC-073 = DC-SND-29).
 
 What this document is: the complete sound design as a list, keyed to the step ids of `docs/lesson/SCENES.md` (third
 revision, 5528227 of 2026-12-03, not yet reviewed). Code in `src/audio/*` cites the cue ids (`SND-...`). Implemented in
@@ -2343,5 +2347,118 @@ ms)" over L0-L2 -> L0-L1 only, and at L2 every peak after the second sound; "bri
 -> 300 Hz on route V. The `measureU02` body-flow figures of the table above are superseded by C.2's T-009 table. Not
 re-run in this rebuild: the T-006 and Update 01 selftests (their heartbeat levels should hold: the beat's RMS is
 unchanged) - a re-run is asked of qa-verifier. Every sound of the rebuild is unverified by ear: DC-064 (= DC-SND-28).
+
+### V.13 T-009 V3.1: the approach, the hold lever, the tools on the lever (2026-12-10)
+
+Why: the V3.1 lesson (ebdfc1f; `docs/lesson/EXPERIENCE-V3.md` part 3 "sound-designer" and part 7) moves the world
+(the eased approach body <-> heart, D-047) and runs the story under a HOLD lever (W4 the decades, W5 the clot, W7 wire,
+balloon, stent; `src/core/hold-lever.js`). Two new ids and six reused ones give those moments sound. Everything is
+synthesised in code (no file, no sample, no licence beyond the project's own code); same graph: 88 nodes, 2
+`PannerNode`, 7 `StereoPannerNode`, 0 nodes after the build, voices at most 8.
+
+Where the code lives (byte rule of T-009: main chunk about +0): the behaviour is `src/audio/u02-sound.js`, imported only
+by `src/scenes/u02-lesson.js` (the `boot-u02` chunk). The main chunk carries only a hook: the core's `claim(kind, type,
+hz, q)` (the tool chain for a new kind; `stopTool` then ends it like a tool, so every calm state, level and scene
+change ends it), `curve(param, delay, ts, vs, n)` (one write of n linear segments, events counted in the frame budget)
+and the engine's `withAudioCore(fn)`; `stopTool(rel)` releases any claimed kind, and with `rel` keeps the pitch (a
+released hold keeps what was reached).
+
+How the lesson drives it: `createU02Sound({ world, lever, story, anchor, deflateS })` in `u02-lesson.js`. The stage's
+`{type:'approach', what:'start', from, to}` (the lesson wraps `stage.emit` once) gives SND-APPROACH; the schedule is
+written ONE frame later, so the glide's own level change (`setLevel`, one SND-MAG-STEP pair) and the approach do not
+share a frame's 64 events. The lever is POLLED each frame before `world.update` (`lever.running`, `lever.symbol`;
+`running` is true only before the lever's own update): start on the first held frame, stop on the first frame not
+held - a release, a stop at the end of a stretch, a calm view, a hidden headset, tap mode's second press all look the
+same. Each hold reads its own timeline (`story.age.hold`, `story.clotHold.hold`, `story.tools.hold`: value, stops,
+seconds, stretch), so the sound follows the progress the picture shows. No allocation per frame (module scratch;
+named functions for the core).
+
+| Id | Trigger (event) | Built as | Level (dB rel. REF) | Source / licence |
+|---|---|---|---|---|
+| SND-APPROACH (new) | stage `approach` `start` (W2 L0 -> L2, W8 L2 -> L0; motion form only: the fade form emits no approach event and keeps its fade and SND-MAG-STEP pair) | Tool chain in low-pass mode (Q 0.7) at the fallback place ahead; noise gain written once for the whole glide from the approach's own plan (`world.approach.status().plan`: seconds, rampS): smoothstep up over the ramp (3 segments), flat cruise, smoothstep down (3 segments) - the level IS the glide's speed (zero at rest, no peak); cut-off 170 -> 261 -> 400 Hz over the glide on the way in (nearer = opening), 400 -> 170 on the way out. A glide that stops early (calm 1.0 s, hurry 1.0 s: `world.approach.moving` false before the schedule ends) releases in 0.5 s; calm cuts it with the stage at once | design -15 at the cruise (cut-off 261 Hz); measured -18 | synthesised (noise table of D.1), own code |
+| SND-TIME-HOLD (new), `time` | lever symbol `time` held (W4, the age stretches 25 / 35 / 45 / 65) | Tool chain in low-pass mode (380 Hz, Q 1.2: the section flow's own filter type, so no type switch at the hand-over): the section's flow (SND-MDL-FLOW) hands the chain over (0.1 s; the cells are hidden while held, F-153) and comes back at the stop or the release by the core's own `writeModel` (1 s). While held the wash rises 3 dB over the stretch, a sine on `osc1` rises a minor third (165 -> 196 Hz) at -22 and its fifth on `osc2` grows from silence to -30; everything starts from the stretch's progress (a second hold goes on from where it stood); attack 0.5 s, release 0.6 s with the pitch kept. The cut-off is never ramped (see "Chrome cut-off transient" below). The heartbeat bus -9 dB in 0.8 s, back in 1.0 s (EXPERIENCE W4 "the heartbeat fades, not cut": the beat and the monitor never stop) | wash design -12 at the stop (measured -14 with the tones), tone -22, fifth -30; heartbeat 9 dB under its state | synthesised, own code |
+| SND-TIME-HOLD (new), `clot` | lever symbol `clot` held (W5, the pale head, the block) | No wash: the section's flow stays on the chain and thins with the clot (`setModelFlow` every 0.45 s while held, ramp 0.4 s, none in the last 0.5 s before a stop: 1 -> 0.4 over the whole clot timeline; release keeps it); SND-S3-FIBRIN's strokes (2 per second, the existing ticker) 6 dB under their B.8 level while held. At the block the world's SND-MDL-BLOCK (3 s, thinner and farther, then silence) takes it from there | flow as SND-MDL-FLOW (-8 at 1) x flow^1.5; strokes -14 | synthesised, own code |
+| SND-S4-WIRE (reused) | lever symbol `wire` held (W7) | The Scene 4 loop (B.9) at the section (`Model_Cutaway`); release 0.4 s | -8 | synthesised |
+| SND-S4-INFLATE (reused) | lever symbol `balloon` held | The Scene 4 loop; its gauge = the balloon's own opening (`story.tools.state.balloonOpen`, written every 0.12 s when it moved by > 0.01): 220 Hz while the balloon arrives, up to 330 Hz open, the fifth joins at 0.9; release 0.4 s with the pitch kept (no fall = no deflation heard while it stays open) | -6, -3.8 in the band | synthesised |
+| SND-S4-STENT (reused) | lever symbol `stent` held | The Scene 4 loop with its grains (6 per second); gauge = the stretch's progress (smoothstep) | -5 | synthesised |
+| SND-S4-DEFLATE, SND-S4-WITHDRAW (reused) | the story's after-stent timeline (`story.tools.afterT` 0.25 s and `deflateSeconds` 1.5 s): the balloon deflates and withdraws by itself | One-shots at the section; then the world's SND-MDL-RETURN (flow back, the warm pad) | -5, -8 | synthesised |
+
+Fix in the lesson glue (sound-designer, the only agent in `u02-lesson.js` at the time): W5 no longer plays
+SND-S3-OCCLUDE after the clot hold. That id is the pod's S3-05 red stage (`startReplayStage`): in the route-V room
+(L3) it brought the inside bed in at flow 0.7 for 4 s and then set the heartbeat to ALONE (-4 instead of ROOM -8) -
+read from `core.js`, not heard. The block's sound on route V is SND-MDL-BLOCK, which the world already plays at the
+last clot stop. Revert if the lesson-designer wants a different block moment.
+
+What each calm state does (V.5): the core's `cutForCalm` runs `stopTool` (SND-APPROACH, the wash, every tool loop end
+with the stage, 0.3 s) and stops every ticker (the strokes, the grains); the session change writes the heartbeat bus
+back to 1. The lever ends its hold, the approach ends its motion; nothing restarts on "continue" until the next hold
+(the approach: the later approaches of the session are fades, so no SND-APPROACH at all). The model's flow keeps the
+value the clot left.
+
+Not done here: SND-TIME-STOP at the auto-stops (EXPERIENCE part 3): the lesson plays SND-UI-DONE at every stop and the
+lever's double haptic pulse marks it; a second stop sound would stack on DONE. The approach's "heartbeat coming
+nearer" is the level morph the world already writes (`setLevel(to, { fade })`); SND-APPROACH adds no heart change.
+
+Measured 2026-12-10 offline (`docs/research/evidence/T-009/sound2/README.md`; 48 kHz, cut 0, the core driven inside the
+render; dB rel. REF, RMS of the window):
+
+| What | Measured | Design |
+|---|---|---|
+| SND-APPROACH alone, cruise | -17.9 (loudest 100 ms -15.8); above 1 kHz -32.9 dB of the total | -15 (the low-pass estimate is about 3 dB high at 261 Hz; kept as a soft layer) |
+| The body's mix during the glide in (L0 -> L2) | -9.6 before, -8.9 ease-in, -7.2 cruise, -8.4 ease-out, -9.9 at L2 | adds at most a few dB, follows the speed, no peak |
+| SND-TIME-HOLD (time) wash + tones alone | -16.0 at the start of a stretch, -14.1 at its stop; above 1 kHz -29.2 dB | -12 at the stop (kept 2 dB under) |
+| The section during an age stretch | -7.0 before, -9.8 held, -6.9 after | quieter while held (flow handed over, beat -9) |
+| The section during the clot holds | -7.0, -8.0 (stretch 1), -11.0 (stretch 2), -15.0 after the block | thinner step by step, then the silence of the block |
+| Tools (flow blocked; before -14.8) | wire -11.0, balloon -5.0, stent -6.4, deflate -8.5 (100 ms -4.0) | B.9 levels |
+| Sample peaks | -22.2 dBFS at the loudest | <= -14 dBFS |
+| Events in a 10 ms pump (with the beat) | at most 52 | <= 64 |
+
+Chrome cut-off transient (found while measuring; README "Finding"): re-writing a BiquadFilter's frequency while its
+own ramp runs, through `holdParam`'s `cancelAndHoldAtTime(t)` at the current time, burst to +9 .. +14.7 dB rel. REF for
+about 60 ms in 4 of 24 offline trials; with the cancel time a quarter sample later, 0 of 24. The new sounds avoid it
+(the wash's cut-off is fixed; the clot's flow writes never overlap their ramps and stop 0.5 s before a stop). The rest
+of the engine does not yet (see "Open").
+
+QA-SND-8 extended (`src/dev/scene-u02-audio.js`; the lesson's own controller `createU02Sound` with stand-ins for
+`world.approach`, the hold lever and the section story; about 112 s after the unlock): 67 of 67 PASS on 2026-12-10 (`bash tools/shot.sh --timeout 420000 xr dev=u02-audio
+selftest=1`, headless, realtime; the 36 earlier checks unchanged and passing, 31 new). New: SND-APPROACH in (the
+chain in low-pass mode, 184 Hz at 0.5 s, rising from silence; 260 Hz mid-glide; flat cruise (0.0346 -> 0.0346) with the
+cut-off still opening; ease-out under half the cruise at 375 Hz; freed and silent at the end, written once), out (309
+Hz at 2 s, closing), calm mid-glide (tool off with the stage), nothing back after the calm view; SND-TIME-HOLD time at
+L3 (the flow on the chain before; the wash at 380 Hz fixed, the tone on, the heartbeat bus 0.355 = -9 dB, the beat
+never OFF; bed and tone rising while held, the cut-off never moved; release: flow back on the chain, bus 1; a second
+hold goes on from where the stretch stood; at the stop by itself; calm mid-hold: cut with the stage, bus written back;
+continue: nothing until a new hold); clot (strokes while held, flow kept and thinning 0.929 -> 0.86, kept on release,
+0.447 near the block, the world's block takes it to 0); wire, balloon (220 Hz while it arrives, 322 Hz with the fifth
+near full, pitch kept at 329 Hz after the stop), stent with its grains, DEFLATE once, WITHDRAW once; events: at most 53
+in any frame of the new section (2832 frames), at most 26 in a steady frame (approach cruise, held wash; 132 frames);
+the whole run 53 of 64; 88 nodes before and after, 0 created; voices at most 5 of 8.
+
+Bytes (production builds of bf5fed3 (HEAD when measured) with and without this set, `webpack --mode production`, gzip -9 per file):
+main chunk (`index.bundle.js`) 972,538 -> 972,950 B (+412; gzip 267,101 -> 267,268, +167): the hook only (`claim`,
+`curve`, `withAudioCore`, the generalised `stopTool`); `boot-u02` 193,023 -> 197,412 B (+4,389; gzip 79,922 -> 82,285,
++2,363): `u02-sound.js` and the lesson's wiring; route V's student JS (main + boot-scene1 + boot-shared + boot-u02)
+1,528,759 -> 1,533,560 B (+4,801; gzip 485,371 -> 487,901, +2,530), inside the T-009 sound allowance (10 k / 4 k gzip).
+The main chunk is NOT +0: the graph and its state live in the main chunk, so a route-V sound needs a door into it (an
+alternative that builds its own nodes in boot-u02 would break the "no node after the build" rule).
+
+Open (sound-designer; not done in T-009):
+- ENGINE-WIDE: `holdParam` (`src/audio/cues.js`) should not cut a running cut-off ramp with `cancelAndHoldAtTime` at
+  "now" (the transient above). Paths at risk: a calm view mid-ride (the bed's cut-off schedule), mid-block or
+  mid-return of the section's flow (`cutForCalm`), a level fade cut by another fade, the stage low-pass at L4. The
+  quarter-sample nudge removed every burst in the scan, but a nudged hold then overrides any `setValueAtTime(v, t)`
+  written at the same t (`rampTo` with `dur <= 0`): the fix must move those writes too, then re-run QA-SND-1..8 and the
+  offline figures. Until then: DC-SND-24 / DC-073 item 5 listen for a thump at a calm press.
+- SND-APPROACH after a hurried glide: its cut-off curve runs on to the glide's planned end; a level change on the tool
+  chain inside that time would cut it (at a near-zero gain: inaudible offline). Not seen on route V's order.
+- Not built: SND-TIME-STOP at the auto-stops (the lesson plays SND-UI-DONE and the lever pulses; a stop sound would
+  stack on DONE).
+
+Device check: DC-073 (= DC-SND-29), `docs/agent/DEVICE_CHECKS.md` (Quest 3S speakers: the glide, the hourglass, the
+clot, the tools, a calm view mid-hold). Every sound of V.13 is unverified by ear.
+
+Count: 2 new ids (SND-APPROACH, SND-TIME-HOLD), 83 in all; reused on the lever: SND-S4-WIRE, SND-S4-INFLATE,
+SND-S4-STENT, SND-S4-DEFLATE, SND-S4-WITHDRAW, SND-S3-FIBRIN; on route V no longer played by the lesson:
+SND-S3-OCCLUDE. Nodes 88, panners 2, voices at most 8: unchanged.
 
 End of document.

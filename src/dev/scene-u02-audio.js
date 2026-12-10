@@ -6,7 +6,10 @@
  * beat, SND-BODY-FLOW; the bright-room tone without window air), the zoom
  * levels L0..L4 with their SND-MAG-STEP pairs, and the ride in the pod
  * (SND-RIDE-BED scheduled once from the ride's motion profile,
- * SND-RIDE-START / -STOP; calm, skip and hide mid-ride). A panel of
+ * SND-RIDE-START / -STOP; calm, skip and hide mid-ride), and (T-009,
+ * SOUND_LIST V.13) SND-APPROACH, SND-TIME-HOLD and the tools on the hold
+ * lever through the lesson's own controller (src/audio/u02-sound.js) with
+ * stand-ins for the world's approach, the lever and the section story. A panel of
  * buttons (placeholder English labels: dev only, never student-facing),
  * stand-ins for the body's heart and the pod's monitor, a status read-out.
  * Contract: src/dev/scene-blank.js. Inert without the URL parameter.
@@ -14,7 +17,7 @@
  * Options (URL, via params.query):
  *   cut=0..6   the cut ladder of SOUND_LIST D.6 (a boot choice)
  *   levels=0   skip the offline renders (node counts per cut stay)
- *   selftest=1 QA-SND-8: a timed script (about 51 s after the unlock) with
+ *   selftest=1 QA-SND-8: a timed script (about 112 s after the unlock) with
  *              checks in the report; a failed check is a console error.
  *              Without an explicit frames=N it raises the shot's frames.
  *
@@ -29,6 +32,7 @@ import * as THREE from 'three';
 import {
 	RIDE_PLAN,
 	bindSessionState,
+	blockModelFlow,
 	configureAudio,
 	enterAudioBody,
 	getAudioContext,
@@ -48,8 +52,10 @@ import {
 	startRide,
 	stopRide,
 	updateAudio,
+	withAudioCore,
 } from '../audio/engine.js';
 import { countNodesPerCut, measureU02 } from '../audio/offline.js';
+import { createU02Sound } from '../audio/u02-sound.js';
 
 const PANEL_W = 1280;
 const PANEL_H = 420;
@@ -123,7 +129,7 @@ export function startDevScene(globals, frameHooks, options) {
 	const cut = clampInt(q.cut, 0, 6, 0);
 	const wantLevels = q.levels !== '0';
 	const started = performance.now();
-	if (q.selftest === '1' && !Number.isFinite(params.frames)) params.frames = 8000;
+	if (q.selftest === '1' && !Number.isFinite(params.frames)) params.frames = 16000;
 
 	configureAudio({ cut });
 	prepareAudio();
@@ -695,17 +701,350 @@ export function startDevScene(globals, frameHooks, options) {
 				),
 		],
 		[r3 + motion + 6.3, () => setSnap({ mode: 'running', cause: 'continue' })],
-		[
-			r3 + motion + 8.8,
-			() => {
-				check('continue: the body flow back with the beats', st().body.bodyFlow && st().gains.far > 0, st().gains.far);
-				check('events per frame within 64', st().events.maxFrame <= 64, st().events.maxFrame);
-				check('nodes 88 before and after (cut 0)', cut !== 0 || (mark.nodes0 === 88 && st().nodes.total === 88), `${mark.nodes0}/${st().nodes.total}`);
-				check('no node created after the build', createdAfterBuild === 0, createdAfterBuild);
-				check('voices at most 8', st().voices.max <= 8, st().voices.max);
-			},
-		],
+		[r3 + motion + 8.8, () => check('continue: the body flow back with the beats', st().body.bodyFlow && st().gains.far > 0, st().gains.far)],
 	);
+	// ── T-009 (SOUND_LIST V.13): SND-APPROACH, SND-TIME-HOLD, the tools on
+	// the lever, driven through the lesson's own controller (u02-sound.js)
+	// with stand-ins for the world's approach, the hold lever and the
+	// section story (same fields; the holds advance like src/sim createHold).
+	const section = box('Dev_U02_Section', 0x6a4a3a, [0.6, 0.2, 0.05], [0, 1.1, -1.4]);
+	const fakeWorld = { approach: { moving: false, status: () => ({ plan: { seconds: 6, rampS: 2 } }) } };
+	const fakeLever = { mesh: { visible: true }, running: false, symbol: null };
+	const fakeHold = (from, stops, seconds) => ({ from, stops, seconds, value: from, stretch: 0 });
+	const fakeStory = {
+		age: { hold: fakeHold(15, [25, 35, 45, 65], [4, 4, 4, 5]) },
+		clotHold: { hold: fakeHold(0, [0.5, 1], [4, 4]) },
+		tools: { hold: fakeHold(0, [1, 2, 3], [4, 4, 4]), state: { balloonOpen: 0 }, afterT: -1 },
+	};
+	const snd = createU02Sound({ world: fakeWorld, lever: fakeLever, story: fakeStory, anchor: section, deflateS: 1.5 });
+	const holdOf = (sym) => (sym === 'time' ? fakeStory.age.hold : sym === 'clot' ? fakeStory.clotHold.hold : fakeStory.tools.hold);
+	const smooth = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+	/** Per frame, in the lesson's order: the controller, then the "world" (the holds advance). */
+	function t9Frame(delta) {
+		const dt = Math.min(Math.max(delta || 0, 0), 1 / 30);
+		snd.update(dt);
+		if (fakeLever.running) {
+			const h = holdOf(fakeLever.symbol);
+			const i = h.stretch;
+			if (i < h.stops.length) {
+				const a = i ? h.stops[i - 1] : h.from;
+				h.value = Math.min(h.stops[i], h.value + ((h.stops[i] - a) / h.seconds[i]) * dt);
+				if (h.value >= h.stops[i] - 1e-9) {
+					h.value = h.stops[i];
+					h.stretch++;
+					fakeLever.running = false;
+					// The world's onStop at the block (u02-world holdClot).
+					if (fakeLever.symbol === 'clot' && h.stretch === h.stops.length) blockModelFlow();
+					if (fakeLever.symbol === 'stent') fakeStory.tools.afterT = 0;
+				}
+			}
+			if (fakeLever.symbol === 'balloon') {
+				const q = h.stretch > 1 ? 1 : (h.value - 1 - 0.35) / 0.65;
+				fakeStory.tools.state.balloonOpen = smooth(q);
+			}
+		}
+		const t = fakeStory.tools;
+		if (t.afterT >= 0) {
+			t.afterT += dt;
+			if (t.afterT >= 3) t.afterT = -1;
+		}
+	}
+	const t9 = { on: false, frames: 0, maxFrame: 0, steady: false, steadyFrames: 0, steadyMax: 0, hold: false, holdMax: 0 };
+	function watchT009(a) {
+		if (!t9.on) return;
+		t9.frames++;
+		const n = a.events.lastFrame;
+		if (n > t9.maxFrame) t9.maxFrame = n;
+		if (t9.steady) {
+			t9.steadyFrames++;
+			if (n > t9.steadyMax) t9.steadyMax = n;
+		}
+		if (t9.hold && n > t9.holdMax) t9.holdMax = n;
+	}
+	const osc1Hz = () => withAudioCore((c) => c.graph.tool.osc1.frequency.value);
+	const gain2 = () => withAudioCore((c) => c.graph.tool.gain2.gain.value);
+	const grains = () => withAudioCore((c) => c.tickerActive('SND-S4-STENT'));
+	const hold = (sym) => {
+		fakeLever.symbol = sym;
+		fakeLever.running = true;
+	};
+	const letGo = () => (fakeLever.running = false);
+	const DUCK9 = Math.pow(10, -9 / 20);
+	function pushT009(r4) {
+		const T = 6;
+		SCRIPT.push(
+			// A. SND-APPROACH, the way in (L0 -> L2; the glide's level change in the same frame).
+			[
+				r4,
+				() => {
+					t9.on = true;
+					fakeWorld.approach.moving = true;
+					snd.onEvent({ type: 'approach', what: 'start', from: 'L0', to: 'L2' });
+					toLevel(2, { fade: 4 });
+				},
+			],
+			[
+				r4 + 0.5,
+				() =>
+					check(
+						'SND-APPROACH in: the tool chain carries the air (low-pass, 160-240 Hz at the start), rising from silence',
+						st().scene.tool === 'approach' && st().gains.toolType === 'lowpass' && st().gains.toolLp >= 160 && st().gains.toolLp <= 240 && st().gains.toolNoise > 0,
+						`${st().scene.tool}/${st().gains.toolType}/${st().gains.toolLp}/${st().gains.toolNoise}`,
+					),
+			],
+			[r4 + 2.4, () => (t9.steady = true)],
+			[
+				r4 + 3.0,
+				() => {
+					mark.apCruise = st().gains.toolNoise;
+					mark.apLp = st().gains.toolLp;
+					check('SND-APPROACH in, mid-glide: cut-off at the middle (261 Hz +/- 25)', Math.abs(mark.apLp - 261) <= 25 && mark.apCruise > 0, `${mark.apLp}/${mark.apCruise}`);
+				},
+			],
+			[
+				r4 + 3.6,
+				() => {
+					t9.steady = false;
+					check(
+						'SND-APPROACH in, cruise: level flat (no peak), cut-off still opening',
+						near(st().gains.toolNoise, mark.apCruise, 0.03) && st().gains.toolLp > mark.apLp + 10,
+						`${st().gains.toolNoise}/${mark.apCruise}/${st().gains.toolLp}`,
+					);
+				},
+			],
+			[
+				r4 + T - 0.5,
+				() =>
+					check(
+						'SND-APPROACH in, ease-out: level falling with the speed (< 0.5 of the cruise), cut-off near 400 Hz',
+						st().gains.toolNoise < 0.5 * mark.apCruise && st().gains.toolLp > 340,
+						`${st().gains.toolNoise}/${st().gains.toolLp}`,
+					),
+			],
+			[r4 + T + 0.1, () => (fakeWorld.approach.moving = false)],
+			[
+				r4 + T + 0.4,
+				() =>
+					check(
+						'SND-APPROACH in, arrived: chain freed (tool off), silent, written once',
+						st().scene.tool === 'off' && st().gains.toolNoise < 0.02 * mark.apCruise && snd.counts.approach === 1 && snd.report().approachLeft === 0,
+						`${st().scene.tool}/${st().gains.toolNoise}/${snd.counts.approach}`,
+					),
+			],
+			// B. The way out (L2 -> L0), a calm view mid-glide.
+			[
+				r4 + 7.0,
+				() => {
+					fakeWorld.approach.moving = true;
+					snd.onEvent({ type: 'approach', what: 'start', from: 'L2', to: 'L0' });
+					toLevel(0, { fade: 4 });
+				},
+			],
+			[
+				r4 + 9.0,
+				() =>
+					check(
+						'SND-APPROACH out: the cut-off closing (400 -> 170 Hz; 280-340 Hz at 2 s)',
+						st().scene.tool === 'approach' && st().gains.toolLp >= 280 && st().gains.toolLp <= 340,
+						`${st().scene.tool}/${st().gains.toolLp}`,
+					),
+			],
+			[r4 + 9.2, () => setSnap({ mode: 'calm', cause: 'selftest' })],
+			[
+				r4 + 9.6,
+				() =>
+					check(
+						'SND-APPROACH, calm mid-glide: the air ends with the stage (tool off, stage closed)',
+						st().scene.tool !== 'approach' && st().gains.stage < 0.1,
+						`${st().scene.tool}/${st().gains.stage}`,
+					),
+			],
+			[r4 + 10.2, () => (fakeWorld.approach.moving = false)],
+			[r4 + 10.3, () => setSnap({ mode: 'running', cause: 'continue' })],
+			[
+				r4 + 11.0,
+				() =>
+					check(
+						'SND-APPROACH after the calm view: nothing comes back (the later approaches are fades)',
+						st().scene.tool !== 'approach' && st().gains.toolNoise < 1e-3 && snd.report().approachLeft === 0,
+						`${st().scene.tool}/${st().gains.toolNoise}`,
+					),
+			],
+			// C. SND-TIME-HOLD (time) at L3: the section's flow on the chain first.
+			[r4 + 11.2, () => toLevel(3, { fade: 0.5 })],
+			[
+				r4 + 12.5,
+				() => {
+					mark.mdlNoise = st().gains.toolNoise;
+					check('L3: the section flow on the chain before the hold, heartbeat bus 1', st().scene.tool === 'model' && mark.mdlNoise > 0 && near(st().gains.heartBus, 1, 0.02), `${st().scene.tool}/${mark.mdlNoise}/${st().gains.heartBus}`);
+				},
+			],
+			[
+				r4 + 12.6,
+				() => {
+					t9.hold = true;
+					hold('time');
+				},
+			],
+			[
+				r4 + 13.4,
+				() => {
+					mark.timeNoise = st().gains.toolNoise;
+					mark.tone = osc1Hz();
+					t9.steady = true;
+					check(
+						'SND-TIME-HOLD (time): the wash has the chain (low-pass 380 Hz, fixed), the low tone on, the heartbeat ducked 9 dB, never off',
+						st().scene.tool === 'time' && st().gains.toolType === 'lowpass' && Math.abs(st().gains.toolLp - 380) <= 3 && mark.timeNoise > 0 && st().gains.toolSine > 0 &&
+							Math.abs(st().gains.heartBus - DUCK9) <= 0.05 && st().heart !== 'OFF',
+						`${st().scene.tool}/${st().gains.toolType}/${st().gains.toolLp}/${mark.timeNoise}/${st().gains.toolSine}/${st().gains.heartBus}/${st().heart}`,
+					);
+				},
+			],
+			[
+				r4 + 14.4,
+				() => {
+					t9.steady = false;
+					check(
+						'SND-TIME-HOLD (time): rising while held (bed and tone up, the cut-off never moved)',
+						st().gains.toolNoise > mark.timeNoise * 1.03 && osc1Hz() > mark.tone + 3 && Math.abs(st().gains.toolLp - 380) <= 3,
+						`${st().gains.toolNoise}/${mark.timeNoise}/${osc1Hz()}/${mark.tone}/${st().gains.toolLp}`,
+					);
+				},
+			],
+			[r4 + 14.6, letGo],
+			[
+				r4 + 15.8,
+				() =>
+					check(
+						'SND-TIME-HOLD release: wash and tone out, the section flow back on the chain, heartbeat back',
+						st().scene.tool === 'model' && st().gains.toolSine < 1e-3 && st().gains.toolType === 'lowpass' && near(st().gains.heartBus, 1, 0.05) && fakeStory.age.hold.stretch === 0,
+						`${st().scene.tool}/${st().gains.toolSine}/${st().gains.toolType}/${st().gains.heartBus}`,
+					),
+			],
+			[r4 + 15.9, () => hold('time')],
+			[r4 + 16.7, () => check('SND-TIME-HOLD again: rises on from where the stretch stood (tone above the first start)', st().scene.tool === 'time' && osc1Hz() > mark.tone + 3, `${st().scene.tool}/${osc1Hz()}/${mark.tone}`)],
+			[
+				r4 + 18.9,
+				() =>
+					check(
+						'SND-TIME-HOLD at the stop (25): ends by itself, flow back, heartbeat back',
+						fakeStory.age.hold.stretch === 1 && !fakeLever.running && st().scene.tool === 'model' && near(st().gains.heartBus, 1, 0.05),
+						`${fakeStory.age.hold.stretch}/${st().scene.tool}/${st().gains.heartBus}`,
+					),
+			],
+			[r4 + 19.0, () => hold('time')],
+			[r4 + 19.6, () => setSnap({ mode: 'calm', cause: 'selftest' })],
+			[
+				r4 + 20.0,
+				() => {
+					check(
+						'SND-TIME-HOLD, calm mid-hold: the wash cut with the stage, heartbeat bus written back',
+						st().scene.tool !== 'time' && st().gains.stage < 0.1 && near(st().gains.heartBus, 1, 0.05),
+						`${st().scene.tool}/${st().gains.stage}/${st().gains.heartBus}`,
+					);
+					letGo();
+				},
+			],
+			[r4 + 20.4, () => setSnap({ mode: 'running', cause: 'continue' })],
+			[r4 + 21.4, () => check('continue: no wash without a new hold; the flow back on the chain', st().scene.tool === 'model' && st().gains.toolSine < 1e-3, `${st().scene.tool}/${st().gains.toolSine}`)],
+			// D. SND-TIME-HOLD (clot): strokes, the flow thinning, the world's block.
+			[r4 + 21.5, () => hold('clot')],
+			[
+				r4 + 22.5,
+				() => {
+					mark.mf = st().room.modelFlow;
+					check(
+						'SND-TIME-HOLD (clot): SND-S3-FIBRIN strokes while held, the section flow kept and thinning, heartbeat untouched',
+						st().scene.fibrin && st().scene.tool === 'model' && mark.mf < 0.97 && near(st().gains.heartBus, 1, 0.02),
+						`${st().scene.fibrin}/${st().scene.tool}/${mark.mf}/${st().gains.heartBus}`,
+					);
+				},
+			],
+			[r4 + 23.5, () => check('SND-TIME-HOLD (clot): thinner as the clot grows', st().room.modelFlow < mark.mf - 0.03, `${st().room.modelFlow}/${mark.mf}`)],
+			[r4 + 23.6, letGo],
+			[
+				r4 + 24.0,
+				() => {
+					mark.mf2 = st().room.modelFlow;
+					check('SND-TIME-HOLD (clot) release: strokes stop, the flow stays where the clot left it', !st().scene.fibrin && mark.mf2 < 1 && mark.mf2 > 0.5, `${st().scene.fibrin}/${mark.mf2}`);
+				},
+			],
+			[r4 + 24.1, () => hold('clot')],
+			[r4 + 26.0, () => hold('clot')],
+			[r4 + 29.6, () => check('SND-TIME-HOLD (clot) near the block: the flow down to 0.4-0.5', st().room.modelFlow >= 0.4 && st().room.modelFlow <= 0.5, st().room.modelFlow)],
+			[
+				r4 + 30.6,
+				() =>
+					check(
+						"clot block: the world's SND-MDL-BLOCK takes it on (strokes off, flow target 0)",
+						!st().scene.fibrin && st().room.modelFlow === 0 && fakeStory.clotHold.hold.stretch === 2,
+						`${st().scene.fibrin}/${st().room.modelFlow}/${fakeStory.clotHold.hold.stretch}`,
+					),
+			],
+			// E. The tools on the lever.
+			[r4 + 31.0, () => hold('wire')],
+			[
+				r4 + 31.6,
+				() =>
+					check('wire on the lever: SND-S4-WIRE (band-pass texture) while held', st().scene.tool === 'wire' && st().gains.toolType === 'bandpass' && st().gains.toolNoise > 0, `${st().scene.tool}/${st().gains.toolType}/${st().gains.toolNoise}`),
+			],
+			[r4 + 32.0, letGo],
+			[r4 + 32.6, () => check('wire released: the loop stops (the blocked section silent)', st().scene.tool !== 'wire' && st().gains.toolNoise < 1e-3, `${st().scene.tool}/${st().gains.toolNoise}`)],
+			[r4 + 32.7, () => hold('wire')],
+			[r4 + 36.0, () => hold('balloon')],
+			[
+				r4 + 37.0,
+				() =>
+					check(
+						'balloon on the lever: SND-S4-INFLATE at rest pitch while it arrives (220 Hz)',
+						st().scene.tool === 'inflate' && st().gains.toolSine > 0 && osc1Hz() >= 215 && osc1Hz() <= 235 && fakeStory.tools.hold.stretch === 1,
+						`${st().scene.tool}/${st().gains.toolSine}/${osc1Hz()}/${fakeStory.tools.hold.stretch}`,
+					),
+			],
+			[r4 + 39.7, () => check('balloon opening: the pitch up with it (> 300 Hz), the fifth joins near full', osc1Hz() > 300 && gain2() > 0, `${osc1Hz()}/${gain2()}`)],
+			[
+				r4 + 40.7,
+				() =>
+					check(
+						'balloon open (stop): released by itself, gains out, the pitch kept (no fall = no deflation heard)',
+						fakeStory.tools.hold.stretch === 2 && st().gains.toolSine < 1e-3 && osc1Hz() > 300,
+						`${fakeStory.tools.hold.stretch}/${st().gains.toolSine}/${osc1Hz()}`,
+					),
+			],
+			[r4 + 41.0, () => hold('stent')],
+			[r4 + 41.6, () => check('stent on the lever: SND-S4-STENT with its grains while held', st().scene.tool === 'stent' && grains() === true, `${st().scene.tool}/${grains()}`)],
+			[r4 + 41.7, () => (mark.cuesT9 = st().cues.played)],
+			[
+				r4 + 45.5,
+				() =>
+					check(
+						'stent open (stop): the loop ends, SND-S4-DEFLATE once as the balloon deflates',
+						fakeStory.tools.hold.stretch === 3 && st().scene.tool !== 'stent' && snd.counts.deflate === 1 && snd.counts.withdraw === 0,
+						`${fakeStory.tools.hold.stretch}/${st().scene.tool}/${snd.counts.deflate}/${snd.counts.withdraw}`,
+					),
+			],
+			[
+				r4 + 47.0,
+				() => {
+					t9.hold = false;
+					check('after the deflate: SND-S4-WITHDRAW once (2 cues in all)', snd.counts.withdraw === 1 && st().cues.played === mark.cuesT9 + 2, `${snd.counts.withdraw}/${st().cues.played - mark.cuesT9}`);
+				},
+			],
+			[
+				r4 + 47.2,
+				() => {
+					t9.on = false;
+					check('T-009 sounds: at most 64 events in any frame', t9.maxFrame <= 64 && t9.frames > 100, `${t9.maxFrame} in ${t9.frames} frames`);
+					check('T-009 sounds: at most 30 events in a steady frame (approach cruise, held wash)', t9.steadyMax <= 30 && t9.steadyFrames > 20, `${t9.steadyMax} in ${t9.steadyFrames} frames`);
+					check('events per frame within 64', st().events.maxFrame <= 64, st().events.maxFrame);
+					check('nodes 88 before and after (cut 0)', cut !== 0 || (mark.nodes0 === 88 && st().nodes.total === 88), `${mark.nodes0}/${st().nodes.total}`);
+					check('no node created after the build', createdAfterBuild === 0, createdAfterBuild);
+					check('voices at most 8', st().voices.max <= 8, st().voices.max);
+				},
+			],
+		);
+	}
+	pushT009(r3 + motion + 9.0);
 	// The far gain at full body flow, for the calm check (taken in L2).
 	SCRIPT.push([6.5, () => (mark.farOn = Math.max(1e-6, st().gains.far))]);
 	// T-009: stay L2_HOLD_S longer at L2, so that the diastolic swell is
@@ -758,12 +1097,14 @@ export function startDevScene(globals, frameHooks, options) {
 
 	frameHooks.push((delta) => {
 		runSelftest();
+		t9Frame(delta);
 		updateAudio();
-		if (swell.on || ride.watch) {
+		if (swell.on || ride.watch || t9.on) {
 			// Dev read-out (allocates; dev scene only, never in the lesson).
 			const a = getAudioStats();
 			watchSwell(a);
 			watchRide(a);
+			watchT009(a);
 		}
 		if (renderer.xr.isPresenting) {
 			let h = -1;
@@ -819,6 +1160,10 @@ export function startDevScene(globals, frameHooks, options) {
 		ride: {
 			enumerable: true,
 			get: () => ({ maxBedLp: ride.maxLp, cruiseFrames: ride.cruiseFrames, cruiseEventsMaxPerFrame: ride.cruiseEventsMax }),
+		},
+		t009: {
+			enumerable: true,
+			get: () => ({ frames: t9.frames, eventsMaxPerFrame: t9.maxFrame, steadyFrames: t9.steadyFrames, steadyEventsMax: t9.steadyMax, holdEventsMax: t9.holdMax, sound: snd.report() }),
 		},
 		nodesPerCut: { enumerable: true, get: () => nodesPerCut },
 		levels: { enumerable: true, get: () => levels },
