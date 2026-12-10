@@ -652,3 +652,20 @@ Decision: clear and fog colour at L0-L3 #1D2733; Room Mist about #222C38; opaque
 text so it is not the brightest thing in view (xr's call). Owners: render (src/render/environment.js), xr
 (src/core/u02-room.js), art (heart-model.js veins).
 Why: the glass body vanished on the light room (rim 1.07:1); the owner asked for a backdrop it stands out against.
+
+## D-049 Route V: bring the main subject closer to the eye (section first)
+
+Date: 2026-12-10 14:54 +0800
+By: the owner ("ilvv nvdend oirhon baihaar shiideh heregtei baina. hvvhdvvd ilvv oiroos harhiig ilvvd vzdeg"), after
+the first headset run of the V3.1 build: children prefer to see things from closer.
+Decision: (1) The L3 lengthwise section moves much closer than the bda6d15 placement (1.78 m, 45.7 deg): target face
+distance about 1.1-1.3 m, so the section reads about 60-65 deg wide, magnification unchanged (SECTION_MAGNIFICATION
+100, one constant). (2) To make room, use the L3 layout of UI_RULES J.20 ruling 10: reading card and strip below the
+section, the lever beside the card, the empty monitor hidden at L3; the zoom-anchor limit 14 and the comfort rules
+stay. (3) The same principle applies to the other route V subjects where the rules allow (the heart at L1/L2, the
+body at L0): closer rather than farther, never inside the near plane and never so wide that the student must turn
+the head left and right to read one picture. (4) Unverified until the headset: neck angle, convergence comfort at
+1.1-1.3 m, legibility; queued as device checks.
+Owners: xr (src/core/u02-layout.js, u02-room.js, stage / side panel, src/scenes/u02-world.js), lesson-designer
+(page heights in u02-lesson.js), art (sectionLayoutV31 and ART_BIBLE V.12 numbers).
+Why: the owner's classroom observation: children engage more when the subject is close.
