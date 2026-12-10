@@ -3875,6 +3875,7 @@ script run 2026-12-07 by this agent, not a test with viewers):
 | V-R3 | Deutsches Hygiene-Museum Dresden, "Transparent Man" (1930), the classic see-through standing body | https://dhmd.de/en/about-us/the-museum/history | museum page: look only | V.2.2 pose and the "glass body" idea (we draw only heart and vessels) |
 | V-R4 | R1 endothelium SEM rows (D.5) and F-035 sources | see R1 "Assets and licences" | as listed there | V.4.3 |
 | V-R5 | The Evans-Fung shape as in F-002 | F-002 sources | journal / arXiv: look only | V.4.1, V.4.2 |
+| V-R6 | YouTube film "Recognizing a heart attack \| 3D Animation" (channel Dr. Paulien Moyaert; named by the owner 2026-12-10) | YouTube, by that title (link from the owner; not re-checked here) | all rights reserved: ideas only, described in words; nothing copied, traced, embedded or committed | V.12.4 |
 
 The board of high-end "glass body" medical renders that a teenager would compare this with is open (V.8-7); none is
 needed to build, only for the side-by-side sheet.
@@ -4513,3 +4514,69 @@ set): boot-shared +695 B (gzip +259), main 0. Bio round 2 (R2-2..R2-5; HEAD 5b49
 (gzip +81), main 0. Balloon fit + clot press + fibrin haze (2026-12-10, HEAD ebdfc1f + the set): boot-shared +2 B
 (gzip +9), main 0 (the old thread code paid for it). Wave 2 in all +10,032 B (gzip +3,527): at the art allowance. Still one draw, 18.0 k
 triangles, 0 new programs, 0 per-frame allocations.
+
+#### V.12.4 Look pass after the owner's reference film (T-009, 2026-12-10, cell-lookdev-artist; route V L3 only; desktop evidence only, device checks owed)
+
+Reference V-R6: the YouTube film "Recognizing a heart attack | 3D Animation" (channel Dr. Paulien Moyaert), which the
+owner named as the look he likes. Licence: all rights reserved. IDEAS ONLY, described in words here: no frame or part of
+a frame is copied, traced, embedded or committed (the owner's stills stayed in a scratch folder outside the repository).
+Bio rulings (`bio-2026-12-10-section-v312.md`, `bio-2026-12-09-experience-v31.md`) keep priority over the reference.
+
+What the film does, in words: (a) the artery is cut as a half tube seen a little from above, so the curved inner lining
+of the far half reads as a wet trough with depth, not a flat diagram; (b) a soft wet sheen and a warm glow from inside
+the tissue on the lining and the cut layers, with a gentle depth of field; (c) the plaque is a granular yellow mass with
+volume that bulges the wall and narrows the channel; (d) a dark-red clump of clot at the throat; (e) cells streaming
+through the throat. The heart: glossy wet red, fine surface vessels, dark red haze with drifting specks behind.
+
+What we take, what we do not:
+- (a) taken as shading of the trough (below); the view angle is xr's (D-049): proposal in the last row.
+- (b) taken: sheen and warm scatter. NOT the depth of field: in a headset the eye focuses itself, a drawn blur is a
+  comfort and legibility risk.
+- (c) taken as VOLUME of the core (relief and light), not as its position: our core lies on the inner elastic sheet under
+  a pale cap (bio D-1, F-080); the film's yellow mass lying open in the channel with no cap is not our science. The
+  core is a lumpy paste (lipid and debris), NOT a field of beads: the bubbly foam cells stay clusters at the shoulders
+  (bio D-3).
+- (d) already ours with the true order: pale platelet head at the tear, red tail downstream (the film's all-red clump
+  is not taken). (e) already ours (the sim's cells).
+- The heart: not changed. Its wet film is already a GGX lobe on the baked maps (K.3.3, R12 Q4.3); the film's broad
+  highlight facing the camera would need a second, camera-side key on a program shared with route S: proposal only.
+
+As built (`uShow.w` = 1 on the V3.1 section only, set in cutaway.js; Scene 4 and the U01 cutaway draw exactly as before;
+`?dev=u02-art art=section lookpass=0` shows the section without it):
+- Relief, no texture: a height field in model metres, turned into a shading normal by screen-space derivatives after the
+  colour branches (no new varying, no map). Each cut layer swells a little out of the cut (0.09 x min(T, 2 cm), zero
+  at its two edges so the field stays continuous); the core swells up to 4.5 mm in its middle, plus a lumpy relief
+  from its own mottling; the foam clusters are bubble domes; the fat lobules cushions; the far half's lining a low
+  ripple drawn from its mottling, elongated along the flow (wet). The fine relief fades out where one pixel covers more
+  than 2-3.5 mm drawn (the headset at 1.55 m: about 1.8 mm per pixel, full relief; the old 2 mm paving grain shimmered).
+- Declared light, added to the slate stage (D-048): a soft warm STUDIO KEY from above the student, world direction
+  (-0.35, 0.7, 0.62), colour (1.0, 0.9, 0.8). It gives modelling (0.22 x albedo x n.l on the cut face; a third of that
+  on the far half) and the wet lobe (cut face 0.1 x (R.L)^14, far half 0.18 x (R.L)^6, plus half again at grazing
+  Fresnel). The lobe never lies on the plaque's hump or on the clot (masked by the plaque thickness under the lining and
+  the clot flag): the clot stays matte, and bio defect 4 holds. The room key and fill are unchanged; the cut face's
+  slate lift drops from 40 % to 20 % to pay for the studio key.
+- Warm scatter (a fake of subsurface light): + albedo^2 x (0.08 + 0.2 s) x the key colour, s = 1 in the lining and the
+  cap (fading over 6 mm of model depth), 1 on the far half's lining off the hump, 0 elsewhere. Deeper and redder than
+  the lit colour, bounded by albedo^2: nothing glows.
+- The trough: the cavity term toward the cut edges darker (sides 0.64 of the back; was 0.84); ambient occlusion at the
+  throat: the far half up to 30 % darker as the open channel closes (smoothstep 0.3-0.95 of the closed fraction), so
+  a narrowed or blocked throat reads closed in.
+- Measured (desktop 1280 x 800, fov 34, narrowed 65): the hump at most 174 against the lining's 227-230 (before 182
+  against 216-221); the lining's mean 187 -> 206, its edge by the cut 149 -> 154; the balloon at most 224, below the
+  lining (never the brightest thing). Evidence: `docs/research/evidence/T-009/look-ref/` (before | after sheet:
+  healthy, narrowed 65, torn + clot, blocked, balloon, the tear close; and the tilt proposal).
+- Tilt proposal for xr (D-049, xr decides): a view about 15 degrees from above (the cut face's top turned 15 degrees
+  toward the student, or the section 15 degrees below eye level with its face kept vertical). The top of the slab then
+  shows as a lit strip, the trough's floor opens and the section reads as an object; at 25 degrees the upper cut band
+  begins to hide the top of the far half. Never turned with its underside showing (top away from the eye): that reads
+  as seen from below. Dev: `stilt=-15`.
+- Wrong if: the core reads as beads or foam cells throughout; any sheen on the hump or the clot; any part of the
+  section brighter than the lit lining except the cut's own wet highlights; the ripples or the core's relief crawl
+  when the head moves (device check).
+- Cost: 0 new programs (same source, a uniform), 0 draws, 0 triangles, no texture, no varying, 0 uploads, 0 per-frame
+  allocations. Per pixel on the section only: one fwidth, four derivatives and a few multiply-adds. Bytes (HEAD d92db5a
+  + model-material.js, cutaway.js, the dev scene): boot-shared +239 B (gzip +533 B), main 0, boot-u02 0. The raw bytes
+  were paid by compacting this file's GLSL (comment-only lines folded onto the next code line, no padding spaces inside
+  parentheses: about 1.9 kB); gzip is the feature's own cost. Known minor: in close desktop frames the relief shows a
+  faint kink at a few of the cut face's mesh column edges (the height comes from interpolated values); not seen at the
+  seat framing.

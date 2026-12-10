@@ -542,7 +542,8 @@ export function createCutawayModel(o = {}) {
 	}
 	// V3.1: the cut face 40 % brighter than the room's daylight gives
 	// (it stands alone on the dark slate, D-048; the room rig is shared)
-	u.uShow.value.set((o.ring === undefined ? !v31 : o.ring) ? 1 : 0, v31 ? 0.4 : 0, v31 ? v31.cellLocalM : CUTAWAY_CELLS.drawnRedCellM, 0);
+	// (w: the V3.1 look pass, ART_BIBLE V.12.4; route V only)
+	u.uShow.value.set((o.ring === undefined ? !v31 : o.ring) ? 1 : 0, v31 ? 0.4 : 0, v31 ? v31.cellLocalM : CUTAWAY_CELLS.drawnRedCellM, v31 ? 1 : 0);
 	const TV = TOOLS_V31;
 	u.uTool2.value.set(TV.centre, TV.half, TV.taper, TV.folded);
 	u.uTool3.value.set(TV.full, TV.wireR, TV.shaftR, TV.entry);

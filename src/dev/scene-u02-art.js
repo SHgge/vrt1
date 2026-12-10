@@ -58,6 +58,8 @@
  *             | blockclose (the clot's red tail on the downstream shoulder)
  *             | wide (from behind the seat)
  *     simst=  the sim's cutaway state (default by st)
+ *     lookpass=0  without the V3.1 look pass (ART_BIBLE V.12.4)
+ *     stilt=<deg> the cut face tipped back about its long axis (xr proposal)
  * `report()`: programs, draws, triangles, the body's stats (skin parts and
  * draw ranges, tree tiers and twigs, table bytes), the flow's speeds and
  * caps for the level, the heart numbers and xr's level rows.
@@ -223,6 +225,11 @@ function buildSection(q, notes) {
 	g.add(model.group);
 	model.setState(story.bio);
 	if (q.age !== undefined) model.setAge(Number(q.age));
+	// lookpass=0: the section without the V3.1 look pass (before / after);
+	// stilt=<deg>: the cut face tipped back about its long axis (the top
+	// away from the eye), a proposal for xr's placement (D-049)
+	if (q.lookpass === '0') model.material.uniforms.uShow.value.w = 0;
+	if (q.stilt) model.group.rotation.x = (-Number(q.stilt) * Math.PI) / 180;
 	let flow = null;
 	let sim = null;
 	try {
