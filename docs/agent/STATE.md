@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 14:34 +0800 | HEAD at update: bf5fed3 (+ this commit) | Branch: dev
+Updated: 2026-12-10 14:40 +0800 | HEAD at update: ce040ed (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -15,8 +15,8 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   D-048 room, ECG out of main; audits 21/21, 35/35, 23/23), sim 1a6a6d6 (stent widens only, ride 240 cells, label 1/32->1/21).
   Render DONE c169457 (main 972,447 PASS); QA 0049f4c (motion windows, DC-069..072). LESSON V3.1 BUILT ebdfc1f: W0-W8 on route V,
   audit 21/21, driver 4 routes x motion/fade 0 errors (desktop). RUNNING: xr (section 28 -> 50-55 deg: u02-world, src/core),
-  art (balloon wider than channel: src/bio), sound (approach/lever/tool cues: src/audio + u02-lesson.js), bio b93bc70 PASS-WITH-FIXES:
-  D-1/D-3/D-4 -> xr; D-6/D-7 -> art; AFTER sound: lesson-designer D-2 (u02-lesson stent hint) + D-5 (TEACHER_GUIDE); coverage audit (sim/qa).
+  art balloon DONE ce040ed (+D-6/D-7; bio to re-look full balloon), sound (approach/lever/tool cues: src/audio + u02-lesson.js), bio b93bc70 PASS-WITH-FIXES:
+  D-1/D-3/D-4 -> xr; AFTER sound: lesson-designer D-2 (u02-lesson stent hint) + D-5 (TEACHER_GUIDE); coverage audit (sim/qa).
   QA 72c9020 (F-1/F-2 fixed by xr); u01 34/35 under load (F-8): rerun on a quiet committed tree before release.
   HEADSET TEST server: port 8082 from frozen worktree scratchpad/headset-test @ 6c5fd01 (DEV_PORT=8082 bash tools/dev.sh stop there).
   Re-launch any missing agent (T-009 step 3 lists them). D-045 a540e06. Owner to test ride=motion (DC-UI-30, DC-065..068).
@@ -38,7 +38,7 @@ Open minor: fov-16 specks (art); Inter-*.woff2 deletion needs owner OK; r-5 Cock
 
 ## Uncommitted work expected
 
-- xr (u02-world, src/core, UI_RULES, DEVICE_CHECKS), art (src/bio), sound (src/audio, u02-lesson.js, SOUND_LIST). Not committable until each reports. Snapshot refs/wip/20261210-143407. MASTER_PROMPT.md, st1/st2.txt not ours.
+- xr (u02-world, src/core, UI_RULES, DEVICE_CHECKS, evidence section-size/), sound (src/audio, u02-lesson.js, SOUND_LIST). Not committable until each reports. Snapshot refs/wip/20261210-144033. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
