@@ -1,14 +1,13 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 14:56 +0800 | HEAD at update: fde544d (+ this commit) | Branch: dev
+Updated: 2026-12-10 14:58 +0800 | HEAD at update: 7482954 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 T-006 released; waits on the owner's headset run (DC-033 stopwatch, DC-032 fps, DC-031 text, DC-023/024; DC-023..039).
 
 ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/tasks/T-008-update02-simpler-body-ride.md.
-  12-15 min, transparent standing body with vessels + beating heart, safe red-cell ride, minimal bright room, logo.
-  Waves A, B, B2, polish DONE (eb74ad7, dca01cd); D-043 6591ec1; D-044 c14f21e. Details: task file.
+  12-15 min body + heart + ride; waves A/B/B2/polish DONE (eb74ad7, dca01cd); D-043 6591ec1; D-044 c14f21e.
   D-046 (17:05) experience first / backdrop / WOW ride+sound -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
   D-047 (18:08): approach motion, real ride, lengthwise section, no question panels, no console ring. V3.1 doc DONE 17646b3. Art pass 1 DONE 5fc96d2 (ride look, -15 kB);
   backdrop slate D-048. DONE: art cb6a932 (section v31, ride pass 2), xr b980bea (approach, ride 30/18 s, hold lever, no ring,
@@ -17,10 +16,11 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   audit 21/21, driver 4 routes x motion/fade 0 errors (desktop). xr DONE bda6d15 (section 45.7 deg max by moving; 51.6 needs J.20 ruling 10 layout),
   art balloon DONE ce040ed (+D-6/D-7; bio to re-look full balloon), sound (approach/lever/tool cues: src/audio + u02-lesson.js), bio b93bc70 PASS-WITH-FIXES:
   D-1/D-3/D-4 -> xr; AFTER sound: lesson D-2, D-5, setInfarctShown after V5-05.fbr.4, W8 page height (xr will give numbers).
+  D-050: owner records MN narration -> lesson writing docs/lesson/NARRATION.md (recording sheet); sound integrates later.
   D-049 (owner 14:54): subjects closer -> xr RUNNING (section ~1.1-1.3 m, card below, L0-L2 closer if safe; evidence closer/).
   HEADSET 06:41Z (8082 @25d964a): approach in/out PASS, ride one 29 ms hitch -> render RUNNING (reviews/render-2026-12-10-ride-hitch.md).
   HEADSET TEST server: port 8082 from frozen worktree scratchpad/headset-test @ 25d964a (DEV_PORT=8082 bash tools/dev.sh stop there).
-  Re-launch any missing agent (T-009 step 3 lists them). D-045 a540e06. Owner to test ride=motion (DC-UI-30, DC-065..068).
+  Re-launch any missing agent (T-009 step 3). Owner headset: DC-UI-30, DC-065..074.
   u01 34/35 under load (qa F-8): rerun quiet before release. Byte gate = perf.sh --prod (PERF_BUDGET E.1.0 LEDGER 2026-12-10); wave-2 code -> boot-u02.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 - Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
