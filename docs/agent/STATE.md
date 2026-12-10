@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 15:10 +0800 | HEAD at update: 8ae5049 (+ this commit) | Branch: dev
+Updated: 2026-12-10 15:11 +0800 | HEAD at update: 37656a0 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -18,15 +18,15 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   D-050: owner records MN narration -> NARRATION 404195e, bio 8ae5049 («буюу», 103 spoken); lesson applying
   (NARRATION, plan-u02, TEACHER_GUIDE, CONCEPT.mn). Owner ref video (YouTube Lj7gM6eIDu0, stills in scratchpad/yt-ref, never commit) -> art look pass RUNNING.
   D-049 (owner 14:54): subjects closer -> xr RUNNING (section ~1.1-1.3 m, card below, L0-L2 closer if safe; evidence closer/).
-  HEADSET 06:41Z (8082 @25d964a): approach in/out PASS, ride one 29 ms hitch -> render RUNNING (reviews/render-2026-12-10-ride-hitch.md).
+  HEADSET 06:41Z (8082 @25d964a): approach in/out PASS, ride one 29 ms hitch -> FIXED 37656a0 (packed geometries
+  warmed at boot); re-run DC-W3-RIDE; qa adding window fields to fps report (RUNNING).
   HEADSET TEST server: port 8082 from frozen worktree scratchpad/headset-test @ 25d964a (DEV_PORT=8082 bash tools/dev.sh stop there).
   Re-launch any missing agent (T-009 step 3). Owner headset: DC-UI-30, DC-065..074.
   u01 34/35 under load (qa F-8): rerun quiet before release. Byte gate = perf.sh --prod (PERF_BUDGET E.1.0 LEDGER 2026-12-10); wave-2 code -> boot-u02.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
-- Runs behind `?preview=1&u01=1` (dev server: bash tools/dev.sh start; LAN address from status). Live site untouched.
+- Runs behind `?preview=1&u01=1`. Live site untouched.
 - Numbers: audits 17/17, 23/23, 35/35 on every u01 route; 39 of 40 programs; R-lens 100 draws; release projection
   student JS 1,594,292 / gzip 502,679 (rows 1.6 MB / 505 kB), headset path 2,356,725 of 2,400,000 B.
-- Bio: all Update 01 science reviewed (reviews bio-2026-12-05-*); E-003 gates pass on desktop (1f6747b).
 
 ## Next (ordered)
 
@@ -39,7 +39,7 @@ Open minor: fov-16 specks; Inter-*.woff2 deletion (owner OK); r-5 Cockpit_Sill (
 
 ## Uncommitted work expected
 
-- xr (src/core, side-panel, u02-world, UI_RULES, DEVICE_CHECKS), art (src/bio), lesson (plan-u02, docs/lesson), render (src/render, ride warm-up), sound (src/audio, u02-lesson.js, SOUND_LIST). Not committable until each reports. Snapshot refs/wip/20261210-151008. MASTER_PROMPT.md, st1/st2.txt not ours.
+- xr (src/core, side-panel, u02-world, UI_RULES, DEVICE_CHECKS), art (src/bio), lesson (plan-u02, docs/lesson), qa (fps-hud, device-report, DEVICE_CHECKS), sound (src/audio, u02-lesson.js, SOUND_LIST). Not committable until each reports. Snapshot refs/wip/20261210-151008. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
