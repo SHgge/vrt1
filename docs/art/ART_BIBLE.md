@@ -4443,8 +4443,9 @@ during the hold; no gore); `bio-2026-12-09-experience-v3.md` part 2 (the ride). 
   paste in shadow in it. Nothing red comes out of the wall (K.2.10 G).
 - The clot (`pale` / `red` / `block` from the sim's `clotArtParams(T)`, the ONE mapping): a pale platelet-rich HEAD at
   the tear (Thrombus Pale warmed with Cap Blush, soft clumps) and a red TAIL downstream: red cells packed in the fibrin net
-  drawn at the model cells' own size (face-on discs with the paler dimple, tilted ones as ellipses, dark gaps), crossed by
-  patchy irregular pale fibrin threads (thicker than true: NOTE.note.6 {KF}). The pale head has a defined LUMPY surface
+  drawn at the model cells' own size (face-on discs with the paler dimple, tilted ones as ellipses, dark gaps), in a faint
+  directionless pale fibrin haze in the gaps: no single thread is drawn until NOTE.note.6 has a computed {KF} (bio
+  lesson D-7; a true fibre is far below a millimetre at 100x). The pale head has a defined LUMPY surface
   toward the lumen (bio defect 5: the clot height over the head is modulated +-12 % in the section and its JS twin, and
   the head shows clumps with shaded crevices); only its boundary with the red tail stays soft (a mixed zone is real).
   The sim's own stuck platelets and caught red cells stand on it. No glow, wet pool, drip or bulge out of the cut.
@@ -4454,7 +4455,10 @@ during the hold; no gore); `bio-2026-12-09-experience-v3.md` part 2 (the ride). 
   bands) rides in on ITS OWN shaft (about 0.9 mm, Shaft Slate `#6E8796`) over the wire (bio V3.1 Q-B), folded in three
   wings, opens and presses clot and deposit into the wall; while it is full during the stent's hold it carries the stent
   (zig-zag steel), the struts painted in the lumen and the cut (K.2.8); it empties and leaves without the stent. It never
-  grows wider than the channel it presses. The drawn opening never narrows again when the stent's hold starts
+  grows wider than the channel it presses: it fills the OPEN channel (lining to the pressed clot's top), centred in it,
+  and a guard keeps it inside the healthy lumen (radius r0 - 2 mm) at every x; the full balloon (opening 0.85) has
+  pressed the clot flat (at most 4 mm; the press runs 0 -> full over 0 -> 0.85, GLSL and the JS twin alike). Fix
+  2026-12-10: the lesson's full-balloon stop drew it over the remaining 15 % of the clot (`section/balloon-fix-*`). The drawn opening never narrows again when the stent's hold starts
   (max of the sim's stentOpen and 0.85 x balloonOpen).
 
 - Bio round 2 (R2-3..R2-5): the clot on the far half is patterned by height (by angle it drew vertical streaks); the red
@@ -4479,7 +4483,11 @@ during the hold; no gore); `bio-2026-12-09-experience-v3.md` part 2 (the ride). 
   the rim's thickness (F-003 0.55; measured from the vertices). Seen EXACTLY edge-on, a biconcave disc's outline is the
   envelope of its rim (a capsule): the rim hides the thinner centre along every line of sight, so the waist shows only in
   a cut. Turned 15 degrees the dimple reads (`ride2/r2-edge-on-0deg.jpg`, `r2-edge-on-15deg.jpg`; dev `art=ride look=edge
-  edge=1 tilt=<deg>`, a still stand-in).
+  edge=1 tilt=<deg>`, a still stand-in). Packed view («Бодит цус», bio lesson D-6; `art=ride packed=1`): same meshes
+  and program, no change. A face-on stand-in among the packed cells shows the paler centre (sampled 255,201,173 at
+  the centre against 240,166,138 at the rim); turned 35 degrees, the dish shows as a darker band across the middle
+  between paler rims. The "egg" in W3-ride-truedensity is this tilted read of a cell 1 m away at fov 100, not a
+  dome (`ride2/r2-packed-xr.jpg`, `r2-packed-faceon.jpg`, `r2-packed-35deg.jpg`).
 - Platelets in the ride: a smooth pale grey lens (F-017; bio 2026-12-10 ride density): `PLATELET_LODS.ride` in
   small-cells.js, 24 sides x 9 profile rings (336 triangles; the 8-sided 'detailed' read as a polygon at 1.1 m). Same
   program (geometry only); about 13 platelets in the 240-cell view: +4.4 k triangles. Wiring: `createRide({ geometries:
@@ -4502,5 +4510,6 @@ cutaway mesh 13.9 k -> 18.0 k (tools 4.1 k, collapsed when hidden); pod about th
 +8,535 B (gzip +2,924), boot-u02 +534 B (gzip +254), main 0.
 Bio fixes (2026-12-10, bio-2026-12-10-section-v312.md D-1..D-7 and the ride-density platelet; HEAD 06f0b98 + the fix
 set): boot-shared +695 B (gzip +259), main 0. Bio round 2 (R2-2..R2-5; HEAD 5b499a3 + the set): boot-shared +266 B
-(gzip +81), main 0. Wave 2 in all +10,030 B (gzip +3,518): at the art allowance (about 10 k / 4 k). Still one draw, 18.0 k
+(gzip +81), main 0. Balloon fit + clot press + fibrin haze (2026-12-10, HEAD ebdfc1f + the set): boot-shared +2 B
+(gzip +9), main 0 (the old thread code paid for it). Wave 2 in all +10,032 B (gzip +3,527): at the art allowance. Still one draw, 18.0 k
 triangles, 0 new programs, 0 per-frame allocations.

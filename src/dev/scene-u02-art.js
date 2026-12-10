@@ -41,6 +41,7 @@
  *   plt=1   art=ride: one still stand-in platelet 2.5 m ahead (look check)
  *   edge=1  art=ride: one still stand-in red cell exactly edge-on 3 m ahead
  *           (look=edge aims at it: the waist, bio R2-2); tilt=<deg> turns it
+ *   packed=1  art=ride: the true-density packed view (setTrueDensity)
  *   cells=0 the ride without the sim's neighbours (art=ride); rt=<s> ride
  *           time to seek (default 9 = cruise)
  *   art=section  route V's lengthwise section (V3.1, T-009 wave 2): the
@@ -367,6 +368,8 @@ export function startDevScene(globals, frameHooks, options) {
 			root.add(simRide.root);
 			simRide.prepare(1);
 			simRide.seek(q.rt !== undefined ? Number(q.rt) : 9);
+			// packed=1: the «Бодит цус» packed view (bio lesson D-6 check)
+			if (q.packed === '1') simRide.setTrueDensity(true);
 		}
 		wall = createRideWall(simRide ? { depth: simRide.labels.d } : {});
 		// sky tuning (dev): sky=<glowhex>,<power>,<rise>,<zenith>,<strength>

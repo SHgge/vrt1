@@ -173,7 +173,8 @@ Sec section( float x ) {
 	float r = s <= 0.4 ? r0 : max( r0 - ( r0 - uAge.y ) * ( s - 0.4 ) / 0.6, 0.006 );
 	${/* balloon / stent: the lumen opens to the healthy radius (S1 C.7), 65 % of
 	   the plaque area stays
-	   (pressed, still there, F-123; hyp.) */ ''}
+	   (pressed, still there, F-123; hyp.); the full balloon (o 0.85) has
+	   pressed the clot flat (at most 4 mm) */ ''}
 	float inS = smoothstep( uStent.z - 0.02, uStent.z + 0.02, x ) * ( 1.0 - smoothstep( uStent.w - 0.02, uStent.w + 0.02, x ) );
 	float o = uStent.x * inS;
 	float A = R * R - r * r;
@@ -196,7 +197,7 @@ Sec section( float x ) {
 	${/* the pale head is lumpy toward the lumen (bio 2026-12-10 defect 5) */ ''}
 	fill *= 1.0 + 0.12 * ( 1.0 - smoothstep( xc + 0.02, xc + 0.06, x ) ) * ( 0.6 * sin( x * 210.0 ) + 0.4 * sin( x * 83.0 + 1.3 ) );
 	float hc = 2.0 * r * min( fill, 1.0 );
-	S.hc = mix( hc, min( hc, 0.004 ), o );
+	S.hc = mix( hc, min( hc, 0.004 ), min( o / 0.85, 1.0 ) );
 	return S;
 }
 
@@ -309,13 +310,15 @@ void main() {
 			   kind 0 the wire (vertices past the tip gather at it; the last
 			   3 cm a soft J), 1 the balloon's own shaft (entry .. balloon), 2 the
 			   balloon (pleated when folded; never wider than the channel it
-			   presses). Hidden tools collapse to one point (no area). */ ''}
+			   presses; every tool kept inside the healthy lumen, the guard
+			   after the branches). Hidden tools collapse to one point. */ ''}
 			float kind = aCutB.x;
 			float s = x;
 			float r = uTool3.y;
 			float xt = uTool3.w + 0.66 * s;
 			float bx0 = uTool2.x - uTool2.y - uTool2.z + uTool.z;
 			bool hide = false;
+			vec2 c = vec2( 0.0 );
 			if ( kind < 0.5 ) {
 				hide = uTool.x < uTool3.w + 0.004;
 				depth = uTool.x - xt;
@@ -332,14 +335,19 @@ void main() {
 				infl = infl * infl * ( 3.0 - 2.0 * infl );
 				float folded = uTool2.w * ( 0.75 + 0.35 * abs( cos( 1.5 * ang ) ) );
 				xt = uTool2.x + xx * L + uTool.z;
+				${/* it fills the OPEN channel (the lumen's top is always r0 ..
+				   the pressed clot's top), centred in it */ ''}
 				Sec B = section( xt );
-				r = min( mix( folded, uTool3.x, infl ), max( B.r * 0.97, folded ) );
+				float bb = B.yl - B.r + B.hc;
+				r = min( mix( folded, uTool3.x, infl ), max( 0.485 * ( uGeo.x - bb ), folded ) );
 				float taper = 1.0 - smoothstep( uTool2.y, L, abs( xx * L ) );
 				r = mix( uTool3.z * 0.8, r, taper );
+				c = vec2( 0.5 * ( uGeo.x + bb ), taper * infl );
 				depth = xx * L;
 				H = infl;
 			}
-			float yc = toolPathY( xt );
+			float yc = mix( toolPathY( xt ), c.x, c.y );
+			r = min( r, uGeo.x - 0.002 - abs( yc ) );
 			${/* the wire's soft J tip bends up in the last 3 cm */ ''}
 			if ( kind < 0.5 ) yc += 0.012 * pow( 1.0 - clamp( ( uTool.x - xt ) / 0.03, 0.0, 1.0 ), 2.0 );
 			n = vec3( 0.0, cos( ang ), sin( ang ) );
@@ -469,8 +477,8 @@ ${/* The clot (T-009; F-099..F-107, D.11): a pale platelet-rich HEAD at the
    tear (cream-grey, clumped) and a red TAIL downstream: red cells caught
    and packed in the fibrin net (discs at the model cells' own drawn size
    uShow.z, face-on with the paler dimple or tilted to ellipses; dark gaps
-   between them) crossed by pale fibrin threads (thicker than true, the
-   strip's NOTE.note.6 {KF}). No glow, no wet pooling, no drips. */ ''}
+   between them) in a faint pale fibrin haze (no single thread until
+   NOTE.note.6 has a {KF}: bio D-7). No glow, pooling or drips. */ ''}
 vec3 clotColour( float x, vec2 p ) {
 	float headEnd = uClot.w + 0.02 + 0.03 * uClot.x * ( 1.0 - 0.5 * uClot.y );
 	float pale = 1.0 - smoothstep( headEnd - 0.01, headEnd + 0.012, x + 0.006 * sin( p.y * 300.0 ) );
@@ -493,12 +501,9 @@ vec3 clotColour( float x, vec2 p ) {
 	cell = mix( cell, uCol[ 12 ] * 1.02, dimple * 0.5 );
 	cell *= 1.0 - 0.18 * smoothstep( 0.6, 1.0, rr );
 	vec3 tail = mix( uCol[ 11 ] * ( 0.85 + 0.2 * n1 ), cell, disc );
-	${/* fibrin: irregular wavy threads, patchy (never a regular weave) */ ''}
-	float w = vnoise( p / 0.011 );
-	float u1 = ( p.x * 0.85 - p.y * 0.5 ) / 0.0075 + 1.4 * w;
-	float u2 = ( p.x * 0.4 + p.y * 0.9 ) / 0.0095 + 1.6 * vnoise( p / 0.013 + 7.0 );
-	float fib = max( lineAA( u1, 0.05 ) * smoothstep( 0.3, 0.65, w ), 0.8 * lineAA( u2, 0.045 ) * smoothstep( 0.35, 0.75, vnoise( p / 0.017 + 3.0 ) ) );
-	tail = mix( tail, uCol[ 10 ] * 0.9, fib * 0.5 );
+	${/* fibrin: soft patchy paling in the gaps, no edges, no direction */ ''}
+	float fib = smoothstep( 0.2, 0.9, vnoise( p / 0.009 + 3.0 ) );
+	tail = mix( tail, uCol[ 10 ] * 0.9, fib * 0.2 * ( 1.0 - disc ) );
 	return mix( tail, head, pale );
 }
 

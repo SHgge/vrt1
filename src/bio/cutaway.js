@@ -328,7 +328,7 @@ export function cutawaySection(x, params, out = {}) {
 	// the pale head lumpy toward the lumen (bio 2026-12-10 defect 5), as GLSL
 	const fill = Math.max(q.pale * 0.45 * bp, q.red * 0.72 * br, q.block * bb) * (1 + 0.12 * (1 - smoothstep(xc + 0.02, xc + 0.06, x)) * (0.6 * Math.sin(x * 210) + 0.4 * Math.sin(x * 83 + 1.3)));
 	const hc = 2 * r * Math.min(fill, 1);
-	out.hc = hc + (Math.min(hc, 0.004) - hc) * o;
+	out.hc = hc + (Math.min(hc, 0.004) - hc) * Math.min(o / 0.85, 1);
 	out.lumenTop = out.yl + r;
 	out.lumenBottom = out.yl - r;
 	out.clotTop = out.lumenBottom + out.hc;
