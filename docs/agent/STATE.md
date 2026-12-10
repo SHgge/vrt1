@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 12:33 +0800 | HEAD at update: 4aed945 (+ this commit) | Branch: dev
+Updated: 2026-12-10 12:33 +0800 | HEAD at update: 0a59343 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -38,7 +38,7 @@ Open minor: fov-16 specks (art); Inter-*.woff2 deletion needs owner OK; r-5 Cock
 ## Uncommitted work expected
 
 - lesson (src/scenes/u02-lesson.js, src/lesson, docs/lesson, SCRIPT), render (webpack, src/render, src/index, PERF_BUDGET),
-  (lesson WIP makes the shared tree lint-RED until it reports). Not committable until each reports. Snapshot refs/wip/20261210-123305. MASTER_PROMPT.md, st1/st2.txt not ours.
+  (lesson WIP makes the shared tree lint-RED until it reports). Not committable until each reports. Snapshot refs/wip/20261210-123317. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
