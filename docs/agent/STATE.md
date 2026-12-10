@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 15:22 +0800 | HEAD at update: 70488d1 (+ this commit) | Branch: dev
+Updated: 2026-12-10 15:38 +0800 | HEAD at update: 1de12d8 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -14,9 +14,9 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   Render DONE c169457 (main 972,447 PASS); QA 0049f4c (motion windows, DC-069..072). LESSON V3.1 BUILT ebdfc1f: W0-W8 on route V,
   audit 21/21, driver 4 routes x motion/fade 0 errors (desktop). xr DONE bda6d15 (section 45.7 deg max by moving; 51.6 needs J.20 ruling 10 layout),
   art balloon DONE ce040ed (+D-6/D-7; bio to re-look full balloon), sound (approach/lever/tool cues: src/audio + u02-lesson.js), bio b93bc70 PASS-WITH-FIXES:
-  D-1/D-3/D-4 -> xr; AFTER sound: lesson D-2, D-5, setInfarctShown after V5-05.fbr.4, W8 page height (xr will give numbers).
-  D-050: owner records MN narration -> NARRATION 404195e, bio 8ae5049 («буюу», 103 spoken); lesson applying
-  (NARRATION, plan-u02, TEACHER_GUIDE, CONCEPT.mn). Owner ref video (YouTube Lj7gM6eIDu0, stills in scratchpad/yt-ref, never commit) -> art look pass RUNNING.
+  D-1/D-3/D-4 -> xr; xr told: L3 card cuts off page buttons (driver fails W8-01, W5-90).
+  D-050: owner records MN narration -> NARRATION 404195e, bio 8ae5049 («буюу», 103 spoken); lesson DONE 1de12d8;
+  APPLY AFTER sound: .claude/state/u02-lesson-handback.patch (W5-91/W5-90 rows, setInfarctShown) + lesson D-2. Owner ref video (YouTube Lj7gM6eIDu0, stills in scratchpad/yt-ref, never commit) -> art look pass RUNNING.
   D-049 (owner 14:54): subjects closer -> xr RUNNING (section ~1.1-1.3 m, card below, L0-L2 closer if safe; evidence closer/).
   HEADSET 06:41Z (8082 @25d964a): approach in/out PASS, ride one 29 ms hitch -> FIXED 37656a0 (packed geometries
   warmed at boot); re-run DC-W3-RIDE; qa window fields DONE 70488d1.
@@ -39,7 +39,7 @@ Open minor: fov-16 specks; Inter-*.woff2 deletion (owner OK); r-5 Cockpit_Sill (
 
 ## Uncommitted work expected
 
-- xr (src/core, side-panel, u02-world, UI_RULES, DEVICE_CHECKS), art (src/bio), lesson (plan-u02, docs/lesson), sound (src/audio, u02-lesson.js, SOUND_LIST). Not committable until each reports. Snapshot refs/wip/20261210-151208. MASTER_PROMPT.md, st1/st2.txt not ours.
+- xr (src/core, side-panel, u02-world, UI_RULES, DEVICE_CHECKS), art (src/bio), sound (src/audio, u02-lesson.js, SOUND_LIST). Not committable until each reports. Snapshot refs/wip/20261210-151208. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
