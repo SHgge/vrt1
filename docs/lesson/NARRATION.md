@@ -1,12 +1,18 @@
 # Дуу оруулах хуудас: V маршрут (W0–W8)
 
-Recording sheet for the owner, decision D-050 (owner: lesson-designer; written 2026-12-10 15:03 +0800, T-009). Every line
-is the approved text of `docs/content/SCRIPT.md`, checked letter by letter against SCRIPT and against the built strings
-(`src/lesson/strings.js`, `strings-u02.js`) on 2026-12-10. Lines of a caption are joined with a space; the only other
-differences are marked [С1]–[С3] (part 5). Order and rows: `src/lesson/plan-u02.js`, SCENES W.1. Supersedes the line
-"no audio file ships" of EXPERIENCE-V3 part 1.
+Recording sheet for the owner, decision D-050 (owner: lesson-designer; written 2026-12-10 15:03 +0800, updated
+2026-12-10 15:12 +0800 to the bio rulings of `docs/reviews/bio-2026-12-10-narration.md`, SCRIPT section 42, T-009).
+Every line is the approved text of `docs/content/SCRIPT.md`, checked letter by letter against SCRIPT and against the
+built strings (`src/lesson/strings.js`, `strings-u02.js`; `strings-from-script.mjs --check` PASS) on 2026-12-10. Lines
+of a caption are joined with a space; the only other differences are the ruled spoken forms of SCRIPT 42.1, marked
+[С1], [С2] and [Х] (part 5). Order and rows: `src/lesson/plan-u02.js`, SCENES W.1. EXPERIENCE-V3 part 1 now points
+here (it said "no audio file ships" before D-050).
 
 Энэ хуудсыг уншиж, дуугаа бичнэ. Хүснэгтийн текстийг яг бичсэнээр нь уншаарай.
+
+> **Бичих мөрүүд: №1–38, №41–45 (нийт 43 мөр).**
+> **№39, №40-ийг БИЧИХГҮЙ:** №39 нь №25-ын файлыг дахин ашиглана, №40 хасагдсан.
+> №45 шинэ мөр: хүснэгтэд №19-ийн дараа байгаа.
 
 ## 1. Хэрхэн бичих вэ
 
@@ -32,8 +38,8 @@ differences are marked [С1]–[С3] (part 5). Order and rows: `src/lesson/plan-
 Унших дүрэм:
 
 - «» хашилтыг дуудахгүй. Доторх үгийг бага зэрэг тодотгож хэлнэ.
-- **[Х]** хаалттай үг: хаалтын өмнө богино завсар аваад, хаалтан доторх үгийг хэлнэ. Жишээ: «өөхний хуримтлал
-  (товруу)» гэхийг «өөхний хуримтлал … товруу» гэж уншина.
+- **[Х]** дэлгэц дээр хаалттай үг: хаалтын оронд «буюу» гэж хэлнэ. «Хэлэх текст» баганад аль хэдийн бичсэн.
+  Жишээ: дэлгэц дээр «өөхний хуримтлал (товруу)», уншихдаа «өөхний хуримтлал буюу товруу». Завсар авахгүй.
 - Хоёр цэг (:) дээр богино завсар авна.
 - **[С]** тэмдэгтэй газрыг хүснэгтэд бичсэнээр нь хэлнэ (дэлгэц дээрх бичгээс өөр: тоо, тэмдгийг үгээр).
 - **\*** тэмдэгтэй мөрийг багш уншиж засаж магадгүй. Засвал тэр мөрийг дахин бичнэ.
@@ -60,23 +66,24 @@ differences are marked [С1]–[С3] (part 5). Order and rows: `src/lesson/plan-
 | 14 | W3-01_V3-03-cap-1.m4a | V3-03.cap.1 | «Бодит цус» товчийг дараарай. | 2.5 | Аяллын дундуур. Сонирхол татах |
 | 15 | W4-01_V4-02-cap-2.m4a | V4-02.cap.2 | Товчийг барьж, цагийг урагшлуулаарай. | 3.5 | Судасны зүсэлт гарахад. Тайван, сониуч |
 | 16 | W4-01_V4-02-fbr-1-l2.m4a | V4-02.fbr.1, 2-р мөр | Холестерин ханан дотор нэвтэрч үлдлээ. | 3.5 | 25 нас. Тайван |
-| 17 | W4-01_V4-03-fbr-1-l2.m4a | V4-03.fbr.1, 2-р мөр | Энэ нь өөхний хуримтлал (товруу) [Х]. | 3 | 35 нас. Тайван, тодорхой |
+| 17 | W4-01_V4-03-fbr-1-l2.m4a | V4-03.fbr.1, 2-р мөр | Энэ нь өөхний хуримтлал буюу товруу [Х]. | 3.5 | 35 нас. Тайван, тодорхой |
 | 18 | W4-01_V4-05-fbr-2-l2.m4a | V4-05.fbr.2, 2-р мөр \* | Хуримтлалын дээр бүрхүүл үүссэн. | 3 | 45 нас. Тайван |
 | 19 | W4-01_V4-05-fbr-1-l2.m4a | V4-05.fbr.1, 2-р мөр | Нарийсал нь бөглөрөл гэсэн үг биш. | 3 | 65 нас. Итгэл төрүүлэх |
+| 45 | W4-01_V-note-19.m4a | V.note.19 | Хүн бүрийн судас ингэж нарийсдаггүй. | 3 | ШИНЭ. 65 нас, №19-ийн дараа. Тайван, тайвшруулах |
 | 20 | W5-01_NOTE-note-33.m4a | NOTE.note.33 \* | Загварт: хэрэв бүрхүүл хагарсан бол. | 3.5 | «Хэрэв» гэсэн асуулт. Зөөлөн, асуух өнгөтэй |
-| 21 | W5-01_V5-03-fbr-2.m4a | V5-03.fbr.2 \* | Бүрхүүл хагарч, ялтас (тромбоцит) [Х] хагаралд наалдлаа. | 4.5 | Хагарлын дараа. Зөөлөн, нухацтай; айлгахгүй |
+| 21 | W5-01_V5-03-fbr-2.m4a | V5-03.fbr.2 \* | Бүрхүүл хагарч, ялтас буюу тромбоцит [Х] хагаралд наалдлаа. | 5 | Хагарлын дараа. Зөөлөн, нухацтай; айлгахгүй |
 | 22 | W5-01_V5-04-h1-1.m4a | V5-04.h1.1 | Товчийг барьж, юу болохыг хараарай. | 3 | Сануулга. Тайван |
-| 23 | W5-01_V5-04-fbr-2.m4a | V5-04.fbr.2 | Улаан эс баригдаж, цусны бүлэн (тромб) [Х] судсыг бөглөлөө. | 5 | Судас бөглөрөхөд. Зөөлөн, нухацтай; айлгахгүй |
+| 23 | W5-01_V5-04-fbr-2.m4a | V5-04.fbr.2 | Улаан эс баригдаж, цусны бүлэн буюу тромб [Х] судсыг бөглөлөө. | 5.5 | Судас бөглөрөхөд. Зөөлөн, нухацтай; айлгахгүй |
 | 24 | W6-01_V5-05-cap-1-l2.m4a | V5-05.cap.1, 2-р мөр | Зүрхийг сонгоорой. | 2 | Сануулга. Тайван |
-| 25 | W6-01_V5-05-fbr-4.m4a | V5-05.fbr.4 | Бөглөрлийн цаадах булчинд цус дутагдах тул үхжинэ: зүрхний шигдээс (инфаркт) [Х]. Шигдээсийн үед зүрх ихэвчлэн цохилсоор. | 9.5 | Хичээлийн гол санаа. Удаавтар, зөөлөн, нухацтай; сүүлийн өгүүлбэр тайвшруулах |
+| 25 | W6-01_V5-05-fbr-4.m4a | V5-05.fbr.4 | Бөглөрлийн цаадах булчинд цус дутагдах тул үхжинэ: зүрхний шигдээс буюу инфаркт [Х]. Шигдээсийн үед зүрх ихэвчлэн цохилсоор. | 10 | Хичээлийн гол санаа. Удаавтар, зөөлөн, нухацтай; сүүлийн өгүүлбэр тайвшруулах |
 | 26 | W7-01_V6-01-cap-2.m4a | V6-01.cap.2 | Эмч ихэвчлэн бугуйн артериар урт, нарийн уян гуурс оруулдаг. | 5 | Эмчилгээ эхлэхэд. Найдлагатай, тайван |
 | 27 | W7-01_V6-01-cap-1-l2.m4a | V6-01.cap.1, 2-р мөр | Баллоныг товч барьж хийлээрэй. | 3 | Баллоны алхам. Урамтай |
-| 28 | W7-01_V6-02-fbr-2.m4a | V6-02.fbr.2 | Стент (тэлэгч) [Х] бол торон хоолой. Тэр үлдэж, судсыг нээлттэй барина. | 6 | Стент тавьсны дараа. Тодорхой |
+| 28 | W7-01_V6-02-fbr-2.m4a | V6-02.fbr.2 | Стент буюу тэлэгч [Х] бол торон хоолой. Тэр үлдэж, судсыг нээлттэй барина. | 6.5 | Стент тавьсны дараа. Тодорхой |
 | 29 | W7-01_V6-03-fbr-3.m4a | V6-03.fbr.3 | Бүлэн, хуримтлал хананд шахагдаж үлдсэн. Стент зөвхөн энэ нэг газрыг нээдэг. Бодит амьдралд үргэлж ийм амжилттай биш. | 9.5 | Цус дахин урсахад. Шударга, тайван |
 | 30 | W8-01_V6-03-cap-1.m4a | V6-03.cap.1 | Цус дахин урслаа. Цустай хамт урсацгаая. | 4 | 2 дахь аялал (зөвхөн үндсэн маршрут). Баяртай, хөнгөн |
 | 31 | W8-02_S5-05-pan-1-l1.m4a | S5-05.pan.1, 1-р мөр | «Хэрэв» гэсэн загвар дууслаа. | 2.5 | Төгсгөл. Дулаахан |
 | 32 | W8-02_V7-02-fbr-2.m4a | V7-02.fbr.2 | Том хүний цээж өвдвөл бүү хүлээгээрэй. Тэр даруй түргэн тусламж дуудаарай: [С2] | 6 | Хамгийн чухал мөр. Удаавтар, тод, эелдэг; айлгахгүй. Хоёр цэгийн дараа зогсоно |
-| 33 | NUM_103.m4a | {EMERGENCY_NUMBER} | нэг тэг гурав [С2] | 1.5 | Дугаарыг дангаар нь, тод, удаавтар |
+| 33 | NUM_103.m4a | {EMERGENCY_NUMBER} | нэг тэг гурав [С2] | 1.5 | №32-ын дараа шууд (0.5 сек дотор) тоглоно. Дугаарыг дангаар нь, тод, удаавтар, цифр нэг нэгээр |
 
 ### Б. Зөвхөн багш тусгай тохиргоо сонговол
 
@@ -85,13 +92,13 @@ differences are marked [С1]–[С3] (part 5). Order and rows: `src/lesson/plan-
 
 | № | Файл | Мөр (ID) | Хэлэх текст | Сек | Хэзээ / өнгө |
 |---|---|---|---|---|---|
-| 34 | W5-91_S3-91-pan-1.m4a | S3-91.pan.1 \* | Бүрхүүл ирмэгээрээ хагарлаа. | 2.5 | Зураг 1. Зөөлөн, нухацтай |
-| 35 | W5-91_S3-91-pan-2.m4a | S3-91.pan.2 | Ялтас наалдаж, цайвар бүлэн үүслээ. | 3 | Зураг 2. Тайван |
-| 36 | W5-91_S3-91-pan-3.m4a | S3-91.pan.3 | Фибрин, улаан эс нэмэгдэж, бүлэн улайлаа. | 3.5 | Зураг 3. Тайван |
-| 37 | W5-91_S3-91-pan-4.m4a | S3-91.pan.4 | Люмен бөглөрч, цус зогслоо. Батын өвөөгийн зүрх цохилсоор. | 5 | ХҮЛЭЭ: одоо бүү бич (текст өөрчлөгдөж магадгүй) |
-| 38 | W5-90_S3-90-pan-1.m4a | S3-90.pan.1 | Загварт цусны бүлэн (тромб) [Х] Батын өвөөгийн артерийг бөглөв. Хэн нэгэн түргэн тусламж дуудсан: [С2] | 7.5 | ХҮЛЭЭ: одоо бүү бич (текст өөрчлөгдөж магадгүй) |
-| 39 | W5-90_S3-90-pan-2.m4a | S3-90.pan.2 | Загварт өвөөд зүрхний шигдээс (инфаркт) [Х] болов. Ийм бүлэнгүйгээр ч шигдээс болдог. Өвөө эмнэлэг рүү явж байна. | 9 | ХҮЛЭЭ: одоо бүү бич (текст өөрчлөгдөж магадгүй) |
-| 40 | NUM_112.m4a | {EMERGENCY_NUMBER} | нэг нэг хоёр [С3] | 1.5 | ХҮЛЭЭ: биологийн шалгалт зөвшөөрвөл л бичнэ |
+| 34 | W5-91_V5-91-pan-1.m4a | V5-91.pan.1 \* | Бүрхүүл ирмэгээрээ хагарлаа. | 2.5 | Зураг 1. Зөөлөн, нухацтай |
+| 35 | W5-91_V5-91-pan-2.m4a | V5-91.pan.2 | Ялтас буюу тромбоцит [Х] наалдаж, цайвар бүлэн үүслээ. | 3.5 | Зураг 2. Тайван |
+| 36 | W5-91_V5-91-pan-3.m4a | V5-91.pan.3 | Улаан эс баригдаж, бүлэн улайлаа. | 3 | Зураг 3. Тайван |
+| 37 | W5-91_V5-91-pan-4.m4a | V5-91.pan.4 | Цусны бүлэн буюу тромб [Х] судсыг бөглөлөө. Загварын зүрх цохилсоор. | 5 | Зураг 4. Зөөлөн; сүүлийн өгүүлбэр тайвшруулах |
+| 38 | W5-90_V5-90-pan-1.m4a | V5-90.pan.1 \* | Загварт бүрхүүл хагарч, цусны бүлэн буюу тромб [Х] судсыг бөглөлөө. | 5 | «Алгасах» хуудас 1. Зөөлөн, нухацтай; айлгахгүй |
+| 39 | (№25-ын файл) | V5-05.fbr.4 | — | — | **БИЧИХГҮЙ.** «Алгасах» хуудас 2 нь №25-ын мөр: тэр файл тоглоно |
+| 40 | — | — | — | — | **БИЧИХГҮЙ.** Хасагдсан (112 дугаарыг одоо хэлэхгүй) |
 
 ### В. Тайван горимын үед (хүүхэд эрхий хурууны товчийг дарвал)
 
@@ -107,52 +114,66 @@ differences are marked [С1]–[С3] (part 5). Order and rows: `src/lesson/plan-
 | Бичихгүй | Яагаад |
 |---|---|
 | Тооцоолсон утгууд: «Өсгөлт {MAG}×» (V.cap.1, жишээ «Өсгөлт 310 000×»), «Өсгөлт {MMAG}×» (V6-01.cap.1 1-р мөр), «1/{N}», «{R}× хурдан», «{F}× удаан», «Секундэд {MO} сар», нас (15, 25, 35, 45, 65) | Тоо нь шил, тохиргооноос хамаарч өөрчлөгддөг. Дэлгэц дээр л үлдэнэ (D-050 (2)) |
-| Доод мөрний тайлбарууд (NOTE.*, V.note.*, STRIP.*), өнгөний тайлбар (V.legend.*) | Ээлжлэн солигддог, олон. Дэлгэц дээр л үлдэнэ |
+| Доод мөрний тайлбарууд (NOTE.*, V.note.* (V.note.19 = №45-аас бусад), STRIP.*), өнгөний тайлбар (V.legend.*) | Ээлжлэн солигддог, олон. Дэлгэц дээр л үлдэнэ |
 | Товчны нэрс: «Явах», «Цонхоор харах», «Бодит цус», «Энд үзэх», «Үргэлжлүүлэх», «Судсанд орох», «Дуусгах», «Бүдэг байна», «Цааш явах», «Зургаар» | Товч өөрөө харагдана; дарахад дуу гардаг |
 | W0 шалгалтын мөр «{FIT} Ө О Ү У» (S0-01.fld.1), тоотой картууд | Дуугаар хэлбэл нүдний шалгалт утгагүй болно |
-| Дахин гарах мөрүүд: V.ride.cap.1 (2 дахь аялал), V5-04.h1.1 (стентийн алхам), NOTE.note.33 («зургаар» сонголт), V6-03.fbr.3 («Судсанд орох»-той дахин) | Нэг удаа бичсэн файлыг дахин ашиглана |
+| Дахин гарах мөрүүд: V.ride.cap.1 (2 дахь аялал), V5-04.h1.1 (стентийн алхам), NOTE.note.33 («зургаар» сонголт), V6-03.fbr.3 («Судсанд орох»-той дахин), V5-05.fbr.4 («алгасах» хуудас 2 = №39) | Нэг удаа бичсэн файлыг дахин ашиглана |
+| 112 дугаар (хуучин №40) | Одоо 103 дугаарыг л хэлнэ. 112 нь шалгагдсаны дараа л (биологийн шалгалт) |
 
 ## 4. Нийт
 
-| | Мөр (файл) | Ярих хугацаа | Шахсан хэмжээ (AAC моно 32 kbps ≈ 4 kB/сек) |
+| | Бичих мөр (файл) | Ярих хугацаа | Шахсан хэмжээ (AAC моно 32 kbps ≈ 4 kB/сек) |
 |---|---|---|---|
-| А. Үндсэн хичээл (№1–33) | 33 | ≈ 143 сек (2 мин 23 сек) | ≈ 0.6 MB |
-| Б. Тусгай тохиргоо (№34–40) | 7 (одоо 3, 4 нь ХҮЛЭЭ) | ≈ 32 сек | ≈ 0.13 MB |
+| А. Үндсэн хичээл (№1–33, №45) | 34 | ≈ 148 сек (2 мин 28 сек) | ≈ 0.59 MB |
+| Б. Тусгай тохиргоо (№34–38; №39, №40 бичихгүй) | 5 | ≈ 19 сек | ≈ 0.08 MB |
 | В. Тайван горим (№41–44) | 4 | ≈ 17 сек | ≈ 0.07 MB |
-| Бүгд | 44 | ≈ 192 сек (3 мин 12 сек) | ≈ 0.8 MB (нэг сайн оролдлого, тайрсан) |
+| Бүгд | 43 | ≈ 184 сек (3 мин 4 сек) | ≈ 0.74 MB (нэг сайн оролдлого, тайрсан) |
 
 Бичлэг хийхэд ойролцоогоор 30–40 минут. Утаснаас илгээх файлууд (2 оролдлого, завсартай) нийтдээ ойролцоогоор 5–8 MB.
 
 ## 5. For biomedical-content-expert and sound-designer (English)
 
-Spoken-form changes (bio to rule; the teacher's read covers them with the rows):
+Spoken forms, as ruled in `docs/reviews/bio-2026-12-10-narration.md` and SCRIPT 42.1 (the teacher's read covers them
+with the rows: SCRIPT 42 rows, V.note.10, «буюу», «нэг тэг гурав»):
 
-| Mark | Rows | Written (approved) | Spoken | Note |
+| Mark | Rows | Written (approved) | Spoken | Ruling |
 |---|---|---|---|---|
-| [С1] | S0-01.pan.1 | «Ө/О, Ү/У» | «Ө, О, Ү, У» (the four letters as their sounds, short pauses; the slashes are not spoken) | No word added |
-| [С2] | V7-02.fbr.2, S3-90.pan.1 | «… дуудаарай: {EMERGENCY_NUMBER}», «… дуудсан: {EMERGENCY_NUMBER}» | The line's file ends at the colon; the number is the separate file NUM_103 «нэг тэг гурав» (digit by digit, as dialled), played after it by the code from `EMERGENCY_NUMBER` (emergency.js, rule 12) | GLOSSARY G-152 forbids the number "written in words": a ruling on its SPOKEN form is needed. Alternative for the teacher: «нэг зуун гурав» |
-| [С3] | NUM_112 | `112` (the planned single number, F-138) | «нэг нэг хоёр» | Recorded only if bio agrees; never played while `EMERGENCY_NUMBER` is 103 |
-| [Х] | V4-03.fbr.1 l2, V5-03.fbr.2, V5-04.fbr.2, V5-05.fbr.4, V6-02.fbr.2, S3-90.pan.1, S3-90.pan.2 | «term (term)» | Both words, a short pause before the bracketed one; no word added | Question: is a pause enough, or is «буюу» wanted (that would be a wording change)? |
-| (rule) | S0-01.pan.1, V3-03.cap.1, S5-05.pan.1 l1 | «Бүдэг», «Бодит цус», «Хэрэв» | Quotation marks not spoken; light emphasis | Not a change of words |
+| [С1] | S0-01.pan.1 | «Ө/О, Ү/У» | «Ө, О, Ү, У» (the four letters as their sounds, short pauses) | N-1 ACCEPT |
+| [С2] | V7-02.fbr.2 | «… дуудаарай: {EMERGENCY_NUMBER}» | The line's file ends at the colon; the number is the separate file NUM_103 «нэг тэг гурав» (digit by digit, as dialled), keyed to the CURRENT `EMERGENCY_NUMBER` (emergency.js) | N-2: G-152 updated. If the teacher prefers «нэг зуун гурав», only NUM_103 is re-recorded |
+| (veto) | NUM_112 | - | not recorded, not shipped | N-3 VETO (F-138 rule 4); a 2-s recording after the F-138 check, together with the string |
+| [Х] | V4-03.fbr.1 l2, V5-03.fbr.2, V5-04.fbr.2, V5-05.fbr.4, V6-02.fbr.2, V5-91.pan.2, V5-91.pan.4, V5-90.pan.1 | «A (B)» | «A буюу B» (№17, 21, 23, 25, 28, 35, 37, 38); the screen keeps the bracket | N-4 |
+| (rule) | S0-01.pan.1, V3-03.cap.1, S5-05.pan.1 l1 | «Бүдэг», «Бодит цус», «Хэрэв» | Quotation marks not spoken; light emphasis | N-4b ACCEPT |
+
+Letter-by-letter check (2026-12-10 15:12 +0800): for every recorded № the «Хэлэх текст» equals the built row (lines
+joined with a space) after exactly the rules above: «(B)» -> «буюу B», «Ө/О, Ү/У» -> «Ө, О, Ү, У», the
+`{EMERGENCY_NUMBER}` tail dropped; the `\*` marks equal the rows whose SCRIPT status is PROV.
 
 Playback rules (sound-designer, with lesson-designer):
 
 - A file plays once when its caption or panel appears; a hint file only when hint 1 appears. Never during the RC-15 cue
-  and the tear (W5: line 21 starts after the tear). A line is not cut by the next press; the next line waits.
+  and the tear (W5: line 21 starts after the tear; №21 and №23 never during the tear). A line is not cut by the next
+  press; the next line waits.
 - W1: line 10 plays after the press and runs into the approach. W2: line 11 at the end of the approach.
 - W3: line 13 on the ride page (both rides: bio requires V.ride.cap.1 on both); line 14 when the «Бодит цус» symbol
   lights. W8 ride 3 (main only): line 30, then line 13 again.
-- W4: lines 16-19 at the stops 25 / 35 / 45 / 65; demo: line 17 at 35, line 18 at 65 (same files).
+- W4: lines 16-19 at the stops 25 / 35 / 45 / 65; demo: line 17 at 35, line 18 at 65 (same files). Line 45
+  (V.note.19) at the 65 stop only, right after that stop's line (bio N-7); never at the 45 stop, although the strip
+  shows V.note.19 from there.
+- W5-91 (`s3=diagram` or the calm panel's "as a diagram"): lines 34, 35, 36, 37, one per drawing.
+- W5-90 (`s3=skip`): line 38 on page 1; the file of line 25 on page 2 (= «№39», not recorded).
+- W6: line 25 when V5-05.fbr.4 opens (after about 2 s of overlay). Slow; the last sentence reassuring (bio N-8).
 - W7: entry line 26; at the balloon hold line 27 (short and demo start there: 26 then 27). At the STENT hold only the
   hint line 22 plays, never line 27 again (bio lesson-v31 D-2). Then 28, then 29.
-- W8-02: line 31, line 32, then the number file chosen by `EMERGENCY_NUMBER`.
+- W8-02: line 31, line 32, then within 0.5 s of its end the number file whose name matches the current
+  `EMERGENCY_NUMBER` (NUM_103 while it is 103). No matching file: no number audio (never a stale number; bio N-2, N-8).
 - Calm panel: the file of the lines shown (41; 42 when it replaces line 2 after 60 s; 43 in a ride; 44 from the tear
   on; 7 in W0-02).
-- No voiced line says «шигдээс» before line 25 on the main route (V.note.16 stays strip-only, bio D-3).
+- No voiced line says «шигдээс» before line 25 (V.note.16 stays strip-only and joins the strip only after V5-05.fbr.4,
+  bio D-3); on `s3=skip` line 25 plays on W5-90 page 2.
 
-Open items found while writing (main session, bio):
+Open items of the first sheet, closed by bio 2026-12-10:
 
-- V.note.10 «Бүх дууг компьютер үүсгэсэн.» (W1 strip) becomes false once a human voice ships: it needs a new row
-  before the narration is released.
-- W5-91 page 4 and both W5-90 pages name «Батын өвөө», who is never introduced on route V3.1 (no S0-04 page); W5-91
-  also uses «Люмен» and «Фибрин», which V3.1 does not introduce. Lines 37-39 wait for bio's ruling.
+- V.note.10 is now «Ярианаас бусад дууг компьютер үүсгэсэн.» (true with the voice on and off); route V's log form is
+  V.simp.11; TEACHER_GUIDE and CONCEPT.mn sentences changed to match (N-5).
+- W5-91 and W5-90 use the route V rows V5-91.pan.1-4 and V5-90.pan.1 (no «Батын өвөө», «Люмен», «Фибрин», no call line);
+  `src/lesson/plan-u02.js` points at them (N-6).

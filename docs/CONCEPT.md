@@ -87,7 +87,7 @@ Honest scale and time (always on screen, read from the simulation's own constant
   build, never typed) and that real blood holds far more; the magnifier lens states its own computed magnification (about
   3,000×), its own slow motion and thinning, with a scale bar.
 - Every deliberate exaggeration is labelled (LDL particles and fibrin threads drawn too large, mouse data, model animation).
-- No one can sit inside an artery and listen: every sound is made by the computer, and the lesson says so.
+- No one can sit inside an artery and listen: every sound except the speech is made by the computer, and the lesson says so.
 
 ## 3. The 40-minute lesson
 

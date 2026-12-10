@@ -20,8 +20,9 @@
  *
  * Row spec per step: `rows` = every SCRIPT row the step shows (captions,
  * hint lines, buttons; `lines` names the 1-based lines used where a row is
- * shown in part). The scripts in u02-lesson.js read the rows from here
- * only through `planRowIds()` (the build checks every id exists).
+ * shown in part); `strip` = strip notes a step's beat gates in. The
+ * scripts in u02-lesson.js read the rows from here only through
+ * `planRowIds()` (the build checks every id exists).
  */
 
 /** The engine's scene ids of the nine beats (EXPERIENCE-V3.1 part 1). */
@@ -164,8 +165,10 @@ export const U02_STEPS = Object.freeze([
 		s3: ['play', 'diagram'],
 		private: true,
 		level: 'L3',
-		rows: ['S3-91.pan.1', 'S3-91.pan.2', 'S3-91.pan.3', 'S3-91.pan.4'],
-		completes: 'page == last (the four still drawings; by the preset or the calm panel\'s "as a diagram")',
+		// SCRIPT 42.2 (bio 2026-12-10 N-6): the route V pages, not S3-91 (no
+		// Bat's grandfather, «люмен» or «фибрин» on route V3.1).
+		rows: ['V5-91.pan.1', 'V5-91.pan.2', 'V5-91.pan.3', 'V5-91.pan.4'],
+		completes: 'page == last (the four still drawings with V5-91.pan.1-4; by the preset or the calm panel\'s "as a diagram")',
 	},
 	{
 		id: 'W5-90',
@@ -176,8 +179,13 @@ export const U02_STEPS = Object.freeze([
 		s3: ['skip'],
 		private: true,
 		level: 'L3',
-		rows: ['S3-90.pan.1', 'S3-90.pan.2'],
-		completes: 'page == last (the bridge in place of W5 and W6)',
+		// SCRIPT 42.2 (bio 2026-12-10 N-6): page 1 V5-90.pan.1 (no call line,
+		// no patient), page 2 V5-05.fbr.4 (the core idea, the first use of
+		// «шигдээс»; at least TAKEAWAY_MIN_S). Only after page 2 may the strip
+		// carry V.note.16 (bio lesson-v31 D-3: world.setInfarctShown()).
+		rows: ['V5-90.pan.1', 'V5-05.fbr.4', 'NAV.btn.1', 'NAV.btn.3'],
+		strip: ['V.note.16'],
+		completes: 'select(next) on V5-90.pan.1 && select(UI_Continue) on V5-05.fbr.4 (>= TAKEAWAY_MIN_S; then setInfarctShown) - the bridge in place of W5 and W6',
 	},
 	// W6 The heart starves, from outside (L3 -> L2 blocked)
 	{
@@ -191,7 +199,8 @@ export const U02_STEPS = Object.freeze([
 		rows: ['V5-05.cap.1', 'V5-05.fbr.4'],
 		lines: { 'V5-05.cap.1': [2] },
 		hint: 'V5-05.cap.1',
-		completes: 'select(Section_Heart) (L3 -> L2 blocked) && select(Model_Heart_Patient_L2) (V5-05.fbr.4 after >= 2 s of overlay)',
+		strip: ['V.note.16'],
+		completes: 'select(Section_Heart) (L3 -> L2 blocked) && select(Model_Heart_Patient_L2) (V5-05.fbr.4 after >= 2 s of overlay; then setInfarctShown: V.note.16 joins the strip)',
 	},
 	// W7 Open it, side view (L2 -> L3): wire, balloon, stent on the lever
 	{
@@ -243,10 +252,38 @@ export function rideSeconds(n, route) {
 	return r[key] !== undefined ? r[key] : r.main;
 }
 
-/** Every SCRIPT row id the plan shows (for the build's row check). */
+/**
+ * Route V forms of Update 01 rows (SCRIPT 42.2, bio 2026-12-10 N-5, N-6):
+ * on route V a page built from the left-hand row shows the right-hand row
+ * instead. LOG.simp.11 says «бүх дууг» (false once the recorded voice of
+ * D-050 ships); route V has no log page in V3.1, and any page it gets
+ * later reads V.simp.11. S3-91 / S3-90 name Bat's grandfather, «люмен»,
+ * «фибрин» and the call line, which route V3.1 never introduces.
+ */
+export const U02_ROW_FOR = Object.freeze({
+	'LOG.simp.11': 'V.simp.11',
+	'S3-91.pan.1': 'V5-91.pan.1',
+	'S3-91.pan.2': 'V5-91.pan.2',
+	'S3-91.pan.3': 'V5-91.pan.3',
+	'S3-91.pan.4': 'V5-91.pan.4',
+	'S3-90.pan.1': 'V5-90.pan.1',
+	'S3-90.pan.2': 'V5-05.fbr.4',
+});
+
+/** The row route V shows for a row id (itself unless U02_ROW_FOR names one). */
+export function routeVRow(id) {
+	return U02_ROW_FOR[id] || id;
+}
+
+/** Every SCRIPT row id the plan shows (for the build's row check): the
+ *  steps' rows and strip rows, and the route V forms of U02_ROW_FOR. */
 export function planRowIds() {
 	const ids = new Set(['V.cap.1', 'V.calm.1']);
-	for (const s of U02_STEPS) for (const r of s.rows) ids.add(r);
+	for (const s of U02_STEPS) {
+		for (const r of s.rows) ids.add(r);
+		for (const r of s.strip || []) ids.add(r);
+	}
+	for (const r of Object.values(U02_ROW_FOR)) ids.add(r);
 	return [...ids];
 }
 

@@ -33,7 +33,10 @@ and visible; "Calm view" ends motion with a fade; `ride=fade` makes approach and
 ## 1. The beats (main route `route=full`, motion form)
 
 Caption = one passive caption on the side reading card (D-043), no button unless named. Strip = the honesty notes in turn
-(required by bio; never covering the picture). Narration is spoken by the teacher before / after (no audio file ships).
+(required by bio; never covering the picture). Narration (D-050): the owner's recorded Mongolian voice speaks the
+short captions and panels listed in `docs/lesson/NARRATION.md` (43 files, about 3 min; bio 2026-12-10 narration review);
+computed values, strip notes (except V.note.19 at 65) and button names stay on screen only; the teacher still frames the
+lesson before and after.
 
 **W0 Arrive (1:15).** SEES: the bright room, the glass body on its plinth, the ECG monitor. DOES: fit check (technical
 card), the thumb button once (calm view), «Үргэлжлүүлэх». LINES: S0-01 rows, S0-03.pan.1 + the calm panel (technical,
