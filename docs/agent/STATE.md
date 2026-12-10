@@ -8,8 +8,7 @@ T-006 released; waits on the owner's headset run (DC-033 stopwatch, DC-032 fps, 
 
 ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/tasks/T-008-update02-simpler-body-ride.md.
   12-15 min, transparent standing body with vessels + beating heart, safe red-cell ride, minimal bright room, logo.
-  Waves A, B, B2, art polish DONE (eb74ad7, dca01cd): route V runs end to end (rides as fades). Details: task file.
-  D-043 layout DONE 6591ec1; glass x1.2 c14f21e (D-044). Owner 16:27: no capsule in the room, panels farther -> D-045.
+  Waves A, B, B2, polish DONE (eb74ad7, dca01cd); D-043 6591ec1; D-044 c14f21e. Details: task file.
   D-046 (17:05) experience first / backdrop / WOW ride+sound -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
   D-047 (18:08): approach motion, real ride, lengthwise section, no question panels, no console ring. V3.1 doc DONE 17646b3. Art pass 1 DONE 5fc96d2 (ride look, -15 kB);
   backdrop slate D-048. DONE: art cb6a932 (section v31, ride pass 2), xr b980bea (approach, ride 30/18 s, hold lever, no ring,
@@ -34,7 +33,7 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
 2. Biology teacher reads every Update 01 student line (SCRIPT sections 31-37), TEACHER_GUIDE.md and WORKSHEET.md
    (D-025 item 6: no release before that). Physician read of the rows bio listed, if one is available.
 3. Then: fix what they find; release/* branch for the owner to merge (each push needs the owner's OK).
-Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner OK; r-5 Cockpit_Sill (DC-057).
+Open minor: fov-16 specks (art); Inter-*.woff2 deletion needs owner OK; r-5 Cockpit_Sill (DC-057).
 
 ## Uncommitted work expected
 
