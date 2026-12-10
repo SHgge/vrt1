@@ -28,9 +28,9 @@
  * Text: SCRIPT rows only (plan-u02.js names them; checked at build).
  */
 import { BODY_UI, FAR_UI } from '../core/u02-layout.js';
+import { BUTTONS, diagramPage } from '../ui/story-pages.js';
 import { META, STRINGS, fill, lines } from '../lesson/strings.js';
-import { TAKEAWAY_MIN_S, TEAR, TRUE_BLOOD_AT_S, TRUE_BLOOD_S, U02_LEVELS, planMoments, planRowIds, rideFadeFromLocation, rideSeconds } from '../lesson/plan-u02.js';
-import { bridge3Page, diagramPage } from '../ui/story-pages.js';
+import { TAKEAWAY_MIN_S, TEAR, TRUE_BLOOD_AT_S, TRUE_BLOOD_S, U02_LEVELS, planMoments, planRowIds, rideFadeFromLocation, rideSeconds, routeVRow } from '../lesson/plan-u02.js';
 import { charsOf, hinter, termOf } from './pages.js';
 import { createSideCard, createSideStrip } from '../ui/side-panel.js';
 import { enterAudioBody, playCue } from '../audio/engine.js';
@@ -503,9 +503,12 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				lever.show(false);
 				setGlassClosed('diagram', true);
 				try {
+					// SCRIPT 42.2 (bio 2026-12-10 N-6): the drawings of S3-91 with the
+					// route V rows V5-91.pan.1-4 (plan-u02.js U02_ROW_FOR).
 					for (let n = 1; n <= 4; n++) {
 						const p = diagramPage(n);
-						await through(ctx, p.kind, p.content);
+						const id = routeVRow(`S3-91.pan.${n}`);
+						await through(ctx, p.kind, { ...p.content, lines: lines(id), term: termOf(id) });
 					}
 					// The world shows what the drawings told before the glass opens.
 					if (world.place !== 'L3') await world.goTo('L3');
@@ -530,11 +533,18 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 			async run(ctx) {
 				if (world.place !== 'L3') await world.goTo('L3');
 				if (story.age.value < 65) world.cut.setAge(65);
+				world.setWhatIf(true);
 				world.cut.setClot(1);
-				const a = bridge3Page(1);
-				await through(ctx, a.kind, a.content);
-				const b = bridge3Page(2);
-				await through(ctx, b.kind, b.content, 'continue');
+				// SCRIPT 42.2 (bio 2026-12-10 N-6): V5-90.pan.1 (no patient, no
+				// call line), then V5-05.fbr.4, the core idea and the first
+				// «шигдээс»: at least TAKEAWAY_MIN_S before «Үргэлжлүүлэх» (bio
+				// V3.1 Q-B); then V.note.16 may join the strip (bio D-3).
+				await through(ctx, 'full', panel(lines('V5-90.pan.1'), { term: termOf('V5-90.pan.1'), buttons: [BUTTONS.NEXT] }));
+				const core = panel(lines('V5-05.fbr.4'), { term: termOf('V5-05.fbr.4') });
+				takeaway(core);
+				world.setInfarctShown(true);
+				await dwellTakeaway(ctx);
+				await through(ctx, 'full', { ...core, buttons: [BUTTONS.CONTINUE] }, 'continue');
 				stage.show(null);
 			},
 			async skip() {
@@ -565,6 +575,8 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				const left = 2 - (clock - overlayAt);
 				if (left > 0) await ctx.sleep(left);
 				takeaway(panel(lines('V5-05.fbr.4'), { term: termOf('V5-05.fbr.4') }));
+				// bio 2026-12-10 lesson-v31 D-3: «шигдээс» has had its first use.
+				world.setInfarctShown(true);
 			},
 			async skip() {
 				world.setWhatIf(true);
