@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 15:05 +0800 | HEAD at update: 404195e (+ this commit) | Branch: dev
+Updated: 2026-12-10 15:10 +0800 | HEAD at update: 8ae5049 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -8,15 +8,15 @@ T-006 released; waits on the owner's headset run (DC-033 stopwatch, DC-032 fps, 
 
 ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/tasks/T-008-update02-simpler-body-ride.md.
   12-15 min body + heart + ride; waves A/B/B2/polish DONE (eb74ad7, dca01cd); D-043 6591ec1; D-044 c14f21e.
-  D-046 (17:05) experience first / backdrop / WOW ride+sound -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
-  D-047 (18:08): approach motion, real ride, lengthwise section, no question panels, no console ring. V3.1 doc DONE 17646b3. Art pass 1 DONE 5fc96d2 (ride look, -15 kB);
-  backdrop slate D-048. DONE: art cb6a932 (section v31, ride pass 2), xr b980bea (approach, ride 30/18 s, hold lever, no ring,
+  D-046 experience first / WOW -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
+  D-047 approach, real ride, lengthwise section, no questions, no ring; V3.1 doc 17646b3; D-048 slate. DONE: art cb6a932 (section v31, ride pass 2), xr b980bea (approach, ride 30/18 s, hold lever, no ring,
   D-048 room, ECG out of main; audits 21/21, 35/35, 23/23), sim 1a6a6d6 (stent widens only, ride 240 cells, label 1/32->1/21).
   Render DONE c169457 (main 972,447 PASS); QA 0049f4c (motion windows, DC-069..072). LESSON V3.1 BUILT ebdfc1f: W0-W8 on route V,
   audit 21/21, driver 4 routes x motion/fade 0 errors (desktop). xr DONE bda6d15 (section 45.7 deg max by moving; 51.6 needs J.20 ruling 10 layout),
   art balloon DONE ce040ed (+D-6/D-7; bio to re-look full balloon), sound (approach/lever/tool cues: src/audio + u02-lesson.js), bio b93bc70 PASS-WITH-FIXES:
   D-1/D-3/D-4 -> xr; AFTER sound: lesson D-2, D-5, setInfarctShown after V5-05.fbr.4, W8 page height (xr will give numbers).
-  D-050: owner records MN narration -> NARRATION.md DONE 404195e; bio ruling spoken forms RUNNING; sound integrates later.
+  D-050: owner records MN narration -> NARRATION 404195e, bio 8ae5049 («буюу», 103 spoken); lesson applying
+  (NARRATION, plan-u02, TEACHER_GUIDE, CONCEPT.mn). Owner ref video (YouTube Lj7gM6eIDu0, stills in scratchpad/yt-ref, never commit) -> art look pass RUNNING.
   D-049 (owner 14:54): subjects closer -> xr RUNNING (section ~1.1-1.3 m, card below, L0-L2 closer if safe; evidence closer/).
   HEADSET 06:41Z (8082 @25d964a): approach in/out PASS, ride one 29 ms hitch -> render RUNNING (reviews/render-2026-12-10-ride-hitch.md).
   HEADSET TEST server: port 8082 from frozen worktree scratchpad/headset-test @ 25d964a (DEV_PORT=8082 bash tools/dev.sh stop there).
@@ -39,7 +39,7 @@ Open minor: fov-16 specks; Inter-*.woff2 deletion (owner OK); r-5 Cockpit_Sill (
 
 ## Uncommitted work expected
 
-- xr (src/core, stage, u02-world, UI_RULES, DEVICE_CHECKS), render (src/render, ride warm-up), sound (src/audio, u02-lesson.js, SOUND_LIST). Not committable until each reports. Snapshot refs/wip/20261210-150549. MASTER_PROMPT.md, st1/st2.txt not ours.
+- xr (src/core, side-panel, u02-world, UI_RULES, DEVICE_CHECKS), art (src/bio), lesson (plan-u02, docs/lesson), render (src/render, ride warm-up), sound (src/audio, u02-lesson.js, SOUND_LIST). Not committable until each reports. Snapshot refs/wip/20261210-151008. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
