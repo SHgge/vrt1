@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 12:28 +0800 | HEAD at update: 2eb22bf (+ this commit) | Branch: dev
+Updated: 2026-12-10 12:33 +0800 | HEAD at update: 4aed945 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -14,8 +14,8 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   backdrop slate D-048. DONE: art cb6a932 (section v31, ride pass 2), xr b980bea (approach, ride 30/18 s, hold lever, no ring,
   D-048 room, ECG out of main; audits 21/21, 35/35, 23/23), sim 1a6a6d6 (stent widens only, ride 240 cells, label 1/32->1/21).
   RUNNING: lesson (V3.1 build: src/scenes/u02-lesson.js, src/lesson, docs/lesson, SCRIPT rows), render (main chunk 1,002,876
-  = 2,876 over -> fix; D.8 review -> reviews/render-2026-12-10-wave2.md), art fixes DONE 2635582; bio round 2 2eb22bf PASS-WITH-FIXES -> art R2-2..R2-5 running.
-  Bio 3e21c9b: 1/21 PASS. TODO after lesson: wire createPlateletGeometry('ride') into the ride (u02-world or sim default).
+  = 2,876 over -> fix; D.8 review -> reviews/render-2026-12-10-wave2.md), art fixes DONE 2635582; bio round 2 2eb22bf; art R2 DONE 4aed945 (art bytes at allowance).
+  Bio 3e21c9b: 1/21 PASS. Lesson asked to wire createPlateletGeometry('ride') + fix u02-world import-order lint (shared tree RED from its WIP).
   QA 72c9020 (F-1/F-2 fixed by xr); u01 34/35 under load (F-8): rerun on a quiet committed tree before release.
   Re-launch any missing agent (T-009 step 3 lists them). D-045 a540e06. Owner to test ride=motion (DC-UI-30, DC-065..068).
   Sim DONE a9fbf02 (section story API; qa to compile Jeffery shader: shot dev=u02-sim show=ride t=9). Render DONE 33ff3cb: slate live; ONE byte gate = perf.sh student JS 1,493,677 / gz 473,937 of 1.6 MB / 505 kB
@@ -38,7 +38,7 @@ Open minor: fov-16 specks (art); Inter-*.woff2 deletion needs owner OK; r-5 Cock
 ## Uncommitted work expected
 
 - lesson (src/scenes/u02-lesson.js, src/lesson, docs/lesson, SCRIPT), render (webpack, src/render, src/index, PERF_BUDGET),
-  art (src/bio, ART_BIBLE, scene-u02-art, evidence section/ride2). Not committable until each reports. Snapshot refs/wip/20261210-122624. MASTER_PROMPT.md, st1/st2.txt not ours.
+  (lesson WIP makes the shared tree lint-RED until it reports). Not committable until each reports. Snapshot refs/wip/20261210-123305. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
