@@ -30,18 +30,25 @@
  */
 import * as THREE from 'three';
 
+import { BODY_UI, SECTION_UI, sectionUi } from '../core/u02-layout.js';
 import { COLORS, PANEL_STYLE, SHELL_RADIUS, baselineIn, drawLine, measureLine, roundRectPath } from './text.js';
 import { PRIMARY_MIN_DEG, baseHandle, drawDimmedBox, drawIcon, drawPicture, hintMark } from './layouts.js';
-import { BODY_UI } from '../core/u02-layout.js';
 import { Panel } from './panel.js';
+import { deferUpload } from '../scenes/upload-gate.js';
 import { placeOnShell } from '../core/layout.js';
 
 const DEG = Math.PI / 180;
 const CANVAS_W = 512;
 const STRIP_ICONS = ['lens', 'ruler', 'clock', 'cells'];
 
-/** A flat quad facing E that spans `zone` (yaw [a, b] on one side, top, bottom). */
-function makeSidePanel(zone, name) {
+/**
+ * A flat quad facing E that spans `zone` (yaw [a, b] on one side, top,
+ * bottom). `innerDeg` > 0 (the reading card, D-049): the canvas also holds
+ * a WIDE form reaching `innerDeg` further towards the middle; the mesh
+ * shows the narrow quad (the canvas's first CANVAS_W px, same texel
+ * density) unless `setWide(true)` swaps in the wide quad.
+ */
+function makeSidePanel(zone, name, innerDeg = 0) {
 	const r = SHELL_RADIUS;
 	const wDeg = zone.yaw[1] - zone.yaw[0];
 	const topDeg = zone.topMax !== undefined ? zone.topMax : zone.top;
@@ -49,12 +56,28 @@ function makeSidePanel(zone, name) {
 	const width = 2 * r * Math.tan((wDeg / 2) * DEG);
 	const height = 2 * r * Math.tan((hDeg / 2) * DEG);
 	const pxPerMetre = CANVAS_W / width;
-	const panel = new Panel({ width, height, canvasW: CANVAS_W, canvasH: Math.round(height * pxPerMetre) });
+	const wideW = 2 * r * Math.tan(((wDeg + innerDeg) / 2) * DEG);
+	const canvasW = innerDeg > 0 ? Math.round(wideW * pxPerMetre) : CANVAS_W;
+	const panel = new Panel({ width: innerDeg > 0 ? wideW : width, height, canvasW, canvasH: Math.round(height * pxPerMetre) });
 	panel.mesh.name = name;
+	const wideGeo = panel.mesh.geometry;
+	let narrowGeo = wideGeo;
+	if (innerDeg > 0) {
+		narrowGeo = new THREE.PlaneGeometry(width, height);
+		const uv = narrowGeo.attributes.uv;
+		for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * (CANVAS_W / canvasW));
+		panel.mesh.geometry = narrowGeo;
+		panel.width = width;
+	}
+	let wide = false;
+	let sideNow = 1;
 	const geo = {
 		wDeg,
 		hDeg,
+		/** Canvas px of the narrow column (the whole canvas without `innerDeg`). */
+		narrowPx: CANVAS_W,
 		yawC: (zone.yaw[0] + zone.yaw[1]) / 2,
+		wideYawC: (zone.yaw[0] - innerDeg + zone.yaw[1]) / 2,
 		elevC: (topDeg + zone.bottom) / 2,
 		/** Canvas y (px from the top) of elevation `e` on the quad. */
 		yOf(e) {
@@ -86,8 +109,22 @@ function makeSidePanel(zone, name) {
 			cutHi = 1 - Math.max(0, y0 / panel.canvasH);
 		},
 		place(side) {
-			placeOnShell(panel.mesh, (side >= 0 ? 1 : -1) * geo.yawC, geo.elevC, r);
-			panel.mesh.userData.shell = { yaw: (side >= 0 ? 1 : -1) * geo.yawC, elevation: geo.elevC, radius: r };
+			sideNow = side >= 0 ? 1 : -1;
+			const yaw = sideNow * (wide ? geo.wideYawC : geo.yawC);
+			placeOnShell(panel.mesh, yaw, geo.elevC, r);
+			panel.mesh.userData.shell = { yaw, elevation: geo.elevC, radius: r };
+		},
+		/** The wide form on / off (only with `innerDeg`; a page change). */
+		setWide(on) {
+			const w = !!on && innerDeg > 0;
+			if (w === wide) return;
+			wide = w;
+			panel.mesh.geometry = wide ? wideGeo : narrowGeo;
+			panel.width = wide ? wideW : width;
+			this.place(sideNow);
+		},
+		get wide() {
+			return wide;
 		},
 	};
 }
@@ -111,13 +148,13 @@ export function wrapLine(ctx, text, font, maxW, term = null) {
 	return out;
 }
 
-/** The card's background BEHIND what is drawn (destination-over). */
-function cardBehind(p, h, y0 = 0) {
+/** The card's background BEHIND what is drawn (destination-over), `cw` px wide. */
+function cardBehind(p, h, y0 = 0, cw = p.canvasW) {
 	const ctx = p.ctx;
 	ctx.save();
 	ctx.globalCompositeOperation = 'destination-over';
 	const bw = Math.max(1.5, p.degPx(PANEL_STYLE.borderDeg));
-	roundRectPath(ctx, bw / 2, y0 + bw / 2, p.canvasW - bw, h - bw, p.degPx(PANEL_STYLE.radiusDeg));
+	roundRectPath(ctx, bw / 2, y0 + bw / 2, cw - bw, h - bw, p.degPx(PANEL_STYLE.radiusDeg));
 	if (COLORS.border) {
 		ctx.strokeStyle = COLORS.border;
 		ctx.lineWidth = bw;
@@ -162,6 +199,28 @@ function lockedBox(p, x, y, w, h) {
 }
 
 /**
+ * D-049: redraws the page in view at the layout now in force (the L3 swap
+ * changes where the card and the strip stand on their quads). Through the
+ * upload gate (one upload per frame); a newer page set meanwhile wins.
+ */
+function relayoutOf(handle, panel, key) {
+	let last = null;
+	const set = handle.setContent;
+	handle.setContent = (c) => {
+		last = c;
+		set(c);
+	};
+	return () => {
+		const c = last;
+		if (!c || !panel.mesh.visible) return;
+		panel.contentKey = null;
+		deferUpload(key, () => {
+			if (last === c) set(c);
+		});
+	};
+}
+
+/**
  * The reading card. Order top to bottom: BIG value line, title, the lines
  * (or the hint that replaces them in a question / card page), the hint,
  * the answers or cards (each one full-width target), the buttons (the
@@ -169,19 +228,20 @@ function lockedBox(p, x, y, w, h) {
  */
 export function createSideCard({ scene, name = 'UI_SideCard', onPress } = {}) {
 	const zone = BODY_UI.card;
-	const sp = makeSidePanel(zone, name);
+	const sp = makeSidePanel(zone, name, zone.yaw[0] - SECTION_UI.wideYaw[0]);
 	const { panel, geo } = sp;
 	let used = 0;
 	let compactUsed = false;
+	let wideUsed = false;
 	let bottomElev = zone.top;
 	let topElev = zone.top;
 
-	function draw(p, c, fit, compact, y0 = 0) {
+	function draw(p, c, fit, compact, y0 = 0, cw = geo.narrowPx) {
 		const D = p.degPx(1);
 		const ctx = p.ctx;
 		const pad = D * PANEL_STYLE.padDeg;
 		const blockL = pad;
-		const blockW = p.canvasW - 2 * pad;
+		const blockW = cw - 2 * pad;
 		const body = compact ? p.font('STRIP') : p.font('BODY');
 		const pitch = D * (compact ? 1.96 : 2.24);
 		const title = p.font('TITLE');
@@ -309,26 +369,46 @@ export function createSideCard({ scene, name = 'UI_SideCard', onPress } = {}) {
 	const handle = baseHandle(panel, (p, c, fit) => {
 		// The card's top at `top` (+4), its bottom at most at `bottom` (or
 		// `bottomWithInstrument`); a taller page raises its top up to
-		// `topMax`; BODY 1.6, else the RU-02 floor 1.4 (compact).
-		const yTop = geo.yOf(zone.top);
-		const yBottom = geo.yOf(c.instrument ? zone.bottomWithInstrument : zone.bottom);
-		const room = yBottom - geo.yOf(zone.topMax);
-		let h = draw(p, c, fit, false);
-		compactUsed = false;
-		if (h > room) {
+		// `topMax`; BODY 1.6, else the RU-02 floor 1.4 (compact). D-049 (J.20
+		// ruling 11): at L3 the card stands UNDER the section: its top fixed
+		// at SECTION_UI.top (never raised: the section is nearer than the
+		// card), the instrument beside it (the bottom stays `bottom`).
+		const l3 = sectionUi.on;
+		const yTop = geo.yOf(l3 ? SECTION_UI.top : zone.top);
+		const yBottom = geo.yOf(c.instrument && !l3 ? zone.bottomWithInstrument : zone.bottom);
+		const room = yBottom - geo.yOf(l3 ? SECTION_UI.top : zone.topMax);
+		// Narrow at BODY, narrow compact; at L3 a page with no instrument
+		// beside it that still does not fit (or whose button label is wider
+		// than the column) takes the WIDE card (D-049, J.20
+		// ruling 11: SECTION_UI.wideYaw, 34.4 degrees; every SCRIPT line of
+		// up to about 37 compact degrees on one row), BODY, then compact.
+		const tries = [[false, geo.narrowPx]];
+		tries.push([true, geo.narrowPx]);
+		if (l3 && !c.instrument) tries.push([false, p.canvasW], [true, p.canvasW]);
+		let h = 0;
+		let cw = geo.narrowPx;
+		for (const [compact, w] of tries) {
 			p.clear();
 			fit.length = 0;
-			h = draw(p, c, fit, true);
-			compactUsed = true;
-			if (h > room) fit.push({ id: 'height', text: `${c.page} page`, rows: 0, fits: false, compact: true, overPx: Math.round(h - room) });
+			h = draw(p, c, fit, compact, 0, w);
+			compactUsed = compact;
+			cw = w;
+			// A button label wider than the column (e.g. «Үргэлжлүүлэх», 17.5
+			// degrees in a 19-degree block) also takes the wide card at L3.
+			if (h <= room && !fit.some((f) => f.fits === false && f.id.startsWith('button:'))) break;
 		}
-		const y0 = Math.max(0, Math.min(yTop, yBottom - h));
+		if (h > room) fit.push({ id: 'height', text: `${c.page} page`, rows: 0, fits: false, compact: true, overPx: Math.round(h - room) });
+		wideUsed = cw > geo.narrowPx;
+		sp.setWide(wideUsed);
+		// At L3 the top never rises (it would go behind the nearer section);
+		// a page that does not fit even wide is reported (`height`), cut below.
+		const y0 = l3 ? yTop : Math.max(0, Math.min(yTop, yBottom - h));
 		p.clear();
 		fit.length = 0;
-		h = draw(p, c, fit, compactUsed, y0);
+		h = draw(p, c, fit, compactUsed, y0, cw);
 		if (h > room) fit.push({ id: 'height', text: `${c.page} page`, rows: 0, fits: false, compact: true, overPx: Math.round(h - room) });
 		const y1 = Math.min(y0 + h, p.canvasH);
-		cardBehind(p, y1 - y0, y0);
+		cardBehind(p, y1 - y0, y0, cw);
 		used = y1 - y0;
 		sp.setUsed(y1, y0);
 		topElev = geo.elevOf(y0);
@@ -340,12 +420,14 @@ export function createSideCard({ scene, name = 'UI_SideCard', onPress } = {}) {
 		r.overflow = r.fit.filter((f) => f.fits === false && (f.id === 'height' || f.id.startsWith('button:'))).map((f) => f.id);
 		r.long = r.fit.filter((f) => f.rows >= 3).map((f) => ({ id: f.id, rows: f.rows, text: f.text }));
 		r.compact = compactUsed;
-		r.cardDeg = { top: Math.round(topElev * 100) / 100, bottom: Math.round(bottomElev * 100) / 100, yaw: zone.yaw.slice() };
+		r.cardDeg = { top: Math.round(topElev * 100) / 100, bottom: Math.round(bottomElev * 100) / 100, yaw: wideUsed ? SECTION_UI.wideYaw.slice() : zone.yaw.slice() };
+		r.wide = wideUsed;
 		r.usedPx = Math.round(used);
 		return r;
 	};
 	handle.place = sp.place;
 	handle.side = true;
+	handle.relayout = relayoutOf(handle, panel, 'side-card');
 	sp.place(1);
 	if (scene) scene.add(panel.mesh);
 	return handle;
@@ -362,6 +444,7 @@ export function createSideStrip({ scene, name = 'UI_LabelStrip_Side' } = {}) {
 	const { panel, geo } = sp;
 	const fieldRects = [];
 	let bottomElev = zone.top;
+	let topElev = zone.top;
 	const handle = baseHandle(panel, (p, c, fit) => {
 		const D = p.degPx(1);
 		const ctx = p.ctx;
@@ -369,8 +452,10 @@ export function createSideStrip({ scene, name = 'UI_LabelStrip_Side' } = {}) {
 		const pad = D * 0.75;
 		const blockW = p.canvasW - 2 * pad;
 		const rowH = D * 1.82;
+		// D-049 (J.20 ruling 11): at L3 the strip's top at SECTION_UI.top.
+		const y0 = sectionUi.on ? Math.max(0, geo.yOf(SECTION_UI.top)) : 0;
 		let x = pad;
-		let top = pad;
+		let top = y0 + pad;
 		fieldRects.length = 0;
 		const texts = [];
 		for (let i = 0; i < 4; i++) {
@@ -410,13 +495,15 @@ export function createSideStrip({ scene, name = 'UI_LabelStrip_Side' } = {}) {
 		}
 		top += pad;
 		const h = Math.min(top, p.canvasH);
-		cardBehind(p, h);
-		sp.setUsed(h);
+		cardBehind(p, h - y0, y0);
+		sp.setUsed(h, y0);
+		topElev = geo.elevOf(y0);
 		bottomElev = geo.elevOf(h);
 	});
 	const report = handle.report;
-	handle.report = () => ({ ...report(), fieldRects: fieldRects.slice(), stripDeg: { top: zone.top, bottom: Math.round(bottomElev * 100) / 100 } });
+	handle.report = () => ({ ...report(), fieldRects: fieldRects.slice(), stripDeg: { top: Math.round(topElev * 100) / 100, bottom: Math.round(bottomElev * 100) / 100 } });
 	handle.place = sp.place;
+	handle.relayout = relayoutOf(handle, panel, 'side-strip');
 	sp.place(-1);
 	if (scene) scene.add(panel.mesh);
 	return handle;

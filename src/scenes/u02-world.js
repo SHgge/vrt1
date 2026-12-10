@@ -50,7 +50,7 @@ import * as THREE from 'three';
 
 import { APPROACH_MOTION_APPROVED, createApproach, parseApproachPreset } from '../core/approach.js';
 import { STATES as BIO_STATES, CUTAWAY_LAYOUT, createCutawayCellMaterials, createCutawayModel, cutawaySection } from '../bio/cutaway.js';
-import { BODY, BODY_UI, FAR_UI, FLOOR_POOL, SECTION_V31, ZOOM, rideMagnification } from '../core/u02-layout.js';
+import { BODY, BODY_UI, FAR_UI, FLOOR_POOL, SECTION_V31, ZOOM, rideMagnification, sectionUi } from '../core/u02-layout.js';
 import { BODY_LEVELS, createBody } from '../bio/body.js';
 import { LEGEND, faceEye, roomPoint } from '../core/room-layout.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
@@ -363,13 +363,13 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	// T-009 (V3.1, bio F-185 round 8 (l)): the lengthwise SECTION is the same
 	// model drawn SECTION_SCALE (2.5) times larger («100×» = 2.5 x 40, one
 	// constant, never typed): the art's `layout: 'v31'` scales it (and hides
-	// the ring). xr places it by SECTION_V31 (J.20 ruling 10): `sectionScale`
-	// is a pivot AT the cut face's centre (horizontal D 1.78 m, elevation
-	// +10.75; BEHIND the 1.70 m UI layer where the card overlaps the fat
-	// under the artery), pitched so the face's normal lies on the line to E
-	// (the face square to the eye); `cutRoot` turns it about E's vertical
-	// (levels L3 enter). The model hangs under the pivot by its face-centre
-	// offset (the art's own placement is overridden; the same scale).
+	// the ring). xr places it by SECTION_V31 (D-049, J.20 ruling 11):
+	// `sectionScale` is a pivot AT the cut face's centre (SLANT distance
+	// 1.25 m from E, elevation +10; nearer than the 1.70 m UI layer, which
+	// stands wholly BELOW it at L3), pitched so the face's normal lies on the
+	// line to E (the face square to the eye); `cutRoot` turns it about E's
+	// vertical (levels L3 enter). The model hangs under the pivot by its
+	// face-centre offset (the art's own placement is overridden; same scale).
 	const cutaway = createCutawayModel({ layout: 'v31', scale: SECTION_SCALE, ring: false });
 	const sectionScale = new THREE.Group();
 	sectionScale.name = 'U02_SectionScale';
@@ -378,10 +378,11 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	{
 		const s = SECTION_SCALE;
 		const V = SECTION_V31;
-		const ty = 1.2 + V.D * Math.tan(V.elev * DEG);
-		sectionScale.position.set(0, ty, -V.D);
-		// Positive x-rotation turns the face's normal (+z) down towards E.
-		sectionScale.rotation.set(V.pitch ? Math.atan2(ty - 1.2, V.D) : 0, 0, 0);
+		sectionScale.position.set(0, 1.2 + V.R * Math.sin(V.elev * DEG), -V.R * Math.cos(V.elev * DEG));
+		// Positive x-rotation turns the face's normal (+z) down towards E;
+		// `tilt` (art V.12.4) turns its top further towards the student, so
+		// the section is seen that many degrees from above.
+		sectionScale.rotation.set(V.pitch ? (V.elev + V.tilt) * DEG : 0, 0, 0);
 		cutaway.group.scale.setScalar(s);
 		cutaway.group.rotation.set(0, 0, 0);
 		cutaway.group.position.set(0, -CUTAWAY_LAYOUT.faceCentreLocalY * s, 0);
@@ -735,8 +736,9 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				enter: () => {
 					room.setLevel('L3');
 					lad.setLevel('L3');
-					// J.20 ruling 10: SECTION_V31.yawAway (-2: towards the reading card).
-					cutRoot.rotation.y = stage.controlSide * SECTION_V31.yawAway * DEG;
+					// D-049 (J.20 ruling 11): turned SECTION_V31.yaw to the right,
+					// the same for both hands (the UI stands below it).
+					cutRoot.rotation.y = -SECTION_V31.yaw * DEG;
 					cutRoot.visible = true;
 					setEcg(false);
 					legend.show(false);
@@ -789,6 +791,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				// cutaway (L3) while they are in view; the ride (L4) keeps the
 				// standard layout (its page leaves the window in motion).
 				stage.setBodyLayout(bodyShown && (BODY_LEVEL_IDS.has(place) || place === 'L3'));
+				setSectionUi(bodyShown && place === 'L3');
 				if (pendingSwap) {
 					const fn = pendingSwap;
 					pendingSwap = null;
@@ -826,6 +829,22 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	monitor.group.visible = true;
 	setEcg(false);
 	applyEnvironment(scene, LEVEL_ENVIRONMENT.L0);
+
+	/**
+	 * D-049 (J.20 ruling 11): the L3 layout under the section on / off, ONLY
+	 * in a covered swap. The card and the strip redraw at their L3 top, the
+	 * slot instrument goes beside the card (BODY_UI.slot reads `sectionUi`;
+	 * the stage re-places its slot objects), the empty ECG monitor is hidden
+	 * at L3 (it would stand behind the nearer section).
+	 */
+	function setSectionUi(on) {
+		monitor.group.visible = !on;
+		if (sectionUi.on === !!on) return;
+		sectionUi.on = !!on;
+		stage.setControlSide(stage.controlSide);
+		if (stage.sideCard) stage.sideCard.relayout();
+		if (stage.sideStrip) stage.sideStrip.relayout();
+	}
 
 	function setEcg(on) {
 		ecgOn = !!on;
@@ -1098,8 +1117,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				bodyShown = true;
 				place = levels.level;
 				stage.setBodyLayout(BODY_LEVEL_IDS.has(place) || place === 'L3');
+				setSectionUi(place === 'L3');
 				room.bodyRoot.visible = BODY_LEVEL_IDS.has(levels.level);
-				monitor.group.visible = true;
 				setEcg(BODY_LEVEL_IDS.has(levels.level));
 				pushStrip();
 			},

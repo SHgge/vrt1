@@ -102,7 +102,9 @@ export const LOGO_URL = 'assets/brand/octolearn-london-school.jpeg';
 export const LEVELS = Object.freeze([
 	Object.freeze({ id: 'L0', name: 'body', factor: 1, heartD: null }),
 	Object.freeze({ id: 'L1', name: 'chest', factor: 2.5, heartD: 2.0 }),
-	Object.freeze({ id: 'L2', name: 'lad', factor: 5, heartD: 2.8 }),
+	// D-049 (J.20 ruling 11): the heart at L2 nearer, 2.8 -> 2.3 m (1.22x
+	// larger); L1 stays (its chest skin is at the 1.8 m floor, ZOOM.skinMinD).
+	Object.freeze({ id: 'L2', name: 'lad', factor: 5, heartD: 2.3 }),
 	Object.freeze({ id: 'L3', name: 'cutaway', factor: 40, heartD: null }),
 	Object.freeze({ id: 'L4', name: 'ride', factor: null, heartD: null }),
 ]);
@@ -113,7 +115,8 @@ export const ZOOM = Object.freeze({
 	/** L2 -> L3 (the spot -> the cutaway's ringed station): J.17 ruling 4;
 	 *  T-009 J.20 ruling 7: 14 for the V3.1 section (2.5x larger, turned
 	 *  away from the card): the L2 spot's direction then still falls on the
-	 *  section's drawn plaque (about -17.7..+10.4 of yaw), MEASURED 12.1. */
+	 *  section's drawn plaque (about -17.7..+10.4 of yaw), MEASURED 12.1.
+	 *  D-049 (J.20 ruling 11, the section at 1.30 m): COMPUTED 12.4. */
 	maxDirDegCutaway: 14,
 	lockoutS: 1.0,
 	/** Lowest heart point >= caption top (-3.5) + 1 degree, from E. */
@@ -164,8 +167,20 @@ export const BODY_UI = Object.freeze({
 	strip: Object.freeze({ yaw: Object.freeze([10.9, 31.9]), top: -3.5, bottom: -16.5 }),
 	/** Control-slot instruments under the card: the 8 x 8 instrument
 	 *  (stairs, age / replay dial, balloon) at yaw 15 (11..19) and the 7 x 4
-	 *  tap tab beside it at yaw 25 (21.5..28.5), both centred at -14.25. */
-	slot: Object.freeze({ yaw: 16.4, elev: -14.25, tabYaw: 26.4 }),
+	 *  tap tab beside it at yaw 25 (21.5..28.5), both centred at -14.25.
+	 *  D-049 (J.20 ruling 11): at L3 (`sectionUi.on`) the instrument stands
+	 *  BESIDE the card (SECTION_UI); the stage reads these live. */
+	slot: Object.freeze({
+		get yaw() {
+			return sectionUi.on ? SECTION_UI.slotYaw : 16.4;
+		},
+		get elev() {
+			return sectionUi.on ? SECTION_UI.slotElev : -14.25;
+		},
+		get tabYaw() {
+			return sectionUi.on ? SECTION_UI.tabYaw : 26.4;
+		},
+	}),
 	/** The calmer SPLIT control bar (whole route V): 4 degrees high (RU-11
 	 *  exits >= 4), the middle -5.5..+5.5 left free for the legs (measured in
 	 *  the first capture: the shins and their vessels reach |yaw| 4.8 at the
@@ -208,7 +223,7 @@ export const CUTAWAY_SPOT = Object.freeze({ yaw: 0, elev: 3.0, D: 1.55 });
  * T-009 (V3.1): the lengthwise SECTION at L3, the model drawn SECTION_SCALE
  * (2.5, src/sim/params-v31.js) times larger about its cut face's centre:
  * 1.50 m long (the plaque 1.0 m, the stent 1.3 m), 0.59 m high.
- * J.20 ruling 10 (2026-12-10, re-placed for size): the face centre at
+ * HISTORY (replaced by D-049 below). J.20 ruling 10 (2026-12-10, re-placed for size): the face centre at
  * horizontal D 1.78 m (was 2.0; 0.08 m BEHIND the 1.70 m UI layer where the
  * card overlaps it, so the card is drawn over the section, never the
  * section over the card's text), elevation +10.75 (was +7), the face
@@ -226,16 +241,75 @@ export const CUTAWAY_SPOT = Object.freeze({ yaw: 0, elev: 3.0, D: 1.55 });
  * throat): COMPUTED 11.4 (card right) / 13.0 (card left), limit 14 (J.20
  * ruling 7). Why not the art's 51.6 degrees (face at 1.55 m): J.20 ruling 10.
  */
-export const SECTION_V31 = Object.freeze({ D: 1.78, elev: 10.75, yawAway: -2, pitch: true });
-/** J.20 ruling 10: the way-out ring `Section_Heart` at L3 (-> the heart)
- *  under the section on the read-out side (mirrored with the hand), never
- *  on the section's tube (was RING_OUT, where it covered the upstream
- *  end): -5..0 of elevation, 1.4 degrees under the section's lower edge
- *  from E (1.0 from E - 0.10), 2.4 clear of the strip's inner edge (10.9).
+/*
+ * D-049 (owner 2026-12-10, J.20 ruling 11 REPLACES ruling 10's place):
+ * "closer; children like to see from closer". The face centre now stands
+ * at SLANT distance R 1.30 m from E (horizontal R cos(elev)), elevation
+ * `elev` +9.5, the face pitched to E (square to the eye), the section
+ * turned `yaw` 3 degrees to the right about E's vertical (NOT mirrored with
+ * the hand: the L2 spot it continues is on the body's own side, MEASURED
+ * at about yaw +3.9, elevation +5.45). Same model, SECTION_SCALE 2.5,
+ * «100×». COMPUTED (scratch model of the face and the slab, E and
+ * E - 0.10): 60.0 x 25.5 degrees at the face centre (area x 1.78 against
+ * ruling 10), yaw -28.3..+34.3 (top corners), elevation -3.2..+22.2 from E
+ * (+1.1..+26.1 from E - 0.10); the plaque shoulder to shoulder -16.2..+26,
+ * its core -12.1..+20.1, the tear -6.8, the throat (healthy) at (+0.75,
+ * +12.5), the 65-year throat (lumen centre) at (+0.7, +17.4); the stent
+ * -22.1..+31.6. L2 <-> L3 spot -> throat: COMPUTED 12.4 (limit 14; R 1.25
+ * at +10 MEASURED 13.79, too close to the limit). Why 1.30 m and +9.5,
+ * not nearer or lower: the UI stands wholly BELOW the section at L3
+ * (SECTION_UI) and the card band (top -4.25 .. bottom -18.25 = 14.4
+ * degrees) is what the current L3 pages need (the W7 takeaway V6-03.fbr.3
+ * 13.8 compact); R 1.25 at +10 gives the same band but spot -> throat
+ * 13.8; R 1.25 at +9 gives 12.2 but a 13.0-degree band (that page would
+ * not fit). The nearest point of the section (the full balloon in front
+ * of the face) about 1.15 m; the near plane is far.
+ */
+/* ART_BIBLE V.12.4 (art, 2026-12-10; J.20 ruling 11): the cut face's top
+ * turned `tilt` 15 degrees FURTHER towards the student than square to E, so
+ * the section is seen 15 degrees from above and the far half's trough reads
+ * with depth (19.4 from E - 0.10, under art's ~20 limit; never the top
+ * turned away). COMPUTED: the lower edge rises -3.2 -> -2.15 (card gap 1.9),
+ * the top +22.2 -> +23.0, yaw -29.9..+35.9 (the nearer top corners), the
+ * nearest drawn point of the face 1.26 m; throats unchanged. */
+export const SECTION_V31 = Object.freeze({ R: 1.3, elev: 9.5, yaw: 3, pitch: true, tilt: 15 });
+/**
+ * D-049 / J.20 ruling 11: the L3 layout under the section (`sectionUi.on`
+ * from the covered swap into L3 until the swap out of it). The reading
+ * card and the side strip keep their columns (yaw 10.9..31.9 each side)
+ * but stand with their TOP at `top`, 1.0 degree under the section's lower
+ * edge from E (the lower eye E - 0.10 sees a wider gap: the nearer section
+ * rises more), and grow down to the card's usual bottom (-18.25; the bar
+ * starts at -19.5); a page never raises its top at L3 (`topMax` = `top`).
+ * A page that does not fit the column even at the compact size (three
+ * SCRIPT lines and a button) takes the WIDE card (`wideYaw`) when no
+ * instrument stands beside it.
+ * The control-slot instrument (the hold lever) stands BESIDE the card on
+ * its inner side (yaw 1.9..9.9, its top at `top`), not under it; the tap
+ * tab (never shown on route V) beside the lever. The ECG monitor (empty
+ * at L3) is hidden at L3.
+ */
+export const SECTION_UI = Object.freeze({
+	top: -4.25,
+	/** The WIDE card (a page that does not fit the 21-degree column at the
+	 *  compact size and has no instrument beside it, e.g. three SCRIPT lines
+	 *  and a button): the column widened towards the middle to -2.5 (the
+	 *  ring's edge -3.5: 1.0 clear), 34.4 degrees, mirrored with the hand. */
+	wideYaw: Object.freeze([-2.5, 31.9]),
+	slotYaw: 5.9,
+	slotElev: -8.25,
+	tabYaw: -2.6,
+});
+/** The live L3 switch (set by src/scenes/u02-world.js in a covered swap). */
+export const sectionUi = { on: false };
+/** J.20 ruling 11 (D-049): the way-out ring `Section_Heart` at L3 (-> the
+ *  heart) under the section on the read-out side (mirrored with the hand),
+ *  between the strip (inner edge 10.9: 2.4 clear) and the lever (5.4
+ *  clear), its top at SECTION_UI.top (1.0 under the section from E).
  *  `elevMin` lowers the target band's floor (-2.5, J.17 ruling 3: 1 degree
  *  above a CAPTION's top) for this ring only: route V has no caption under
  *  the section; nothing stands there down to the split bar (-19.5). */
-export const RING_SECTION = Object.freeze({ yaw: 6, elev: -2.5, sizeDeg: 5, D: 1.6, elevMin: -5 });
+export const RING_SECTION = Object.freeze({ yaw: 6, elev: -6.75, sizeDeg: 5, D: 1.6, elevMin: -9.25 });
 
 /**
  * J.17 ruling 6: the pod has a red cell's outline of 2.4 m (art V.4.1, bio
