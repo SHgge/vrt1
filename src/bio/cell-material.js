@@ -270,6 +270,12 @@ void main() {
 	vec3 deep = albedo * mix( vec3( 1.0 ), uDeepTint, uSat );
 	vec3 colour = albedo * uLampColor * wrap + deep * ( fill * occl + back ) + uRim * rim * ( fill + 0.25 * uLampColor ) * deep;
 	colour += uRimColor * fres * fres;
+	${/* T-009 pass 2 (the ride rig only; uHazeBack 0 elsewhere): the lit
+	   plasma behind a cell wraps round its silhouette - a soft, broad rim in
+	   the colour of the haze right behind it (bioRideSky along the view ray;
+	   0 outside the ride) that separates near cells from the glow (never a
+	   sharp highlight, never a glow of the cell's own: bio part 2.4) */ ''}
+	colour += uHazeBack * 3.0 * pow( fres, 1.5 ) * ( 0.6 + 0.4 * thin ) * bioRideSky( -V );
 
 	${/* Depth reddening (B.2 / E.3): cells move towards a red with distance
 	   from the eye faster than the haze; steep in the true-density shell. */ ''}

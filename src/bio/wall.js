@@ -707,9 +707,9 @@ export function createWall(options = {}) {
 export const RIDE_WALL = Object.freeze({
 	depth: 3.5,
 	magnification: 310000,
-	relief: 0.9,
+	relief: 1.15, // T-009 pass 2: was 0.9 (the lining cells' soft bulges read)
 	spec: 0,
-	sheen: 0.32, // T-009: was 0.15
+	sheen: 0.4, // T-009: was 0.15; pass 2 0.32 -> 0.4 (moist, still broad)
 	gloss: 6,
 	wrap: 0.45,
 	// T-008 polish: the wall less pale under the pod's lamp (a lower gain and
@@ -722,6 +722,10 @@ export const RIDE_WALL = Object.freeze({
 	// furrow, not a stitched line) and a moist, broad grazing sheen
 	// (glycocalyx sheen only, bio part 2.4; nothing sharp that slides)
 	paveMinLod: 2,
+	// T-009 pass 2: the lining curves with the artery's TRUE radius at the
+	// ride's scale (3.0 mm lumen, F-029: 1.5 mm x 310,000 = 465 m), so the
+	// far band rises about 1 m at 30 m to the side instead of lying flat
+	lumenR: 465,
 });
 
 /** A sphere of directions for the ride's sky (inward winding; aWall marks
@@ -767,7 +771,7 @@ export function createRideWall(options = {}) {
 	// local +X (the flow) is seat forward after the group's turn
 	u.uFlowDir.value.set(0, 0, -1);
 	material.name = 'Bio_Wall';
-	const R = 1e6;
+	const R = RIDE_WALL.lumenR;
 	const eye = new THREE.Vector3(0, 1e3, 0);
 	const lane = (options.lane || 8) / 2;
 	const near = buildRing({ R, x0: -8, x1: 36, s0: -lane, s1: lane, step: 0.25, eye });

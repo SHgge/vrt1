@@ -40,6 +40,19 @@
  *   rig=<lamp>,<sky>,<ground>,<hazeBack>  ride rig tuning (multipliers)
  *   cells=0 the ride without the sim's neighbours (art=ride); rt=<s> ride
  *           time to seek (default 9 = cruise)
+ *   art=section  route V's lengthwise section (V3.1, T-009 wave 2): the
+ *           cutaway at src/sim SECTION_SCALE (M 100, src/bio/cutaway.js sectionLayoutV31) on the
+ *           slate (D-048), the room's daylight, the sim's flowing cells at
+ *           the section scale; story keys:
+ *     st=   healthy (15) | narrowed (65, default) | torn (tear 1, clot 0.5)
+ *           | blocked (clot 1) | wire | balloon | stent
+ *     age= / tear= / fill= / tools=  override (tear, fill 0..1 and tools
+ *           0..3 through the sim's section story); after=<s> plays the
+ *           after-stent timeline (deflate, withdraw) for s seconds
+ *     ring=1  the ring section on its arm (hidden on V3.1)
+ *     look=   seat (default, from E) | close (the tear and the clot head)
+ *             | wide (from behind the seat)
+ *     simst=  the sim's cutaway state (default by st)
  * `report()`: programs, draws, triangles, the body's stats (skin parts and
  * draw ranges, tree tiers and twigs, table bytes), the flow's speeds and
  * caps for the level, the heart numbers and xr's level rows.
@@ -47,13 +60,18 @@
 import * as THREE from 'three';
 
 import { BIO_SHARED, applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
+import { STATES as CUT_STATES, createCutawayCellMaterials, createCutawayModel, cutawaySection, sectionLayoutV31 } from '../bio/cutaway.js';
 import { HEART_PHASE, heartBeatAmounts } from '../bio/heart-model.js';
 import { LAD_STATES, createBody } from '../bio/body.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
+import { SECTION_SCALE } from '../sim/params-v31.js';
 import { createBodyFlow } from '../bio/body-flow.js';
+import { createCutawayFlow } from '../sim/cutaway.js';
+import { createLeukoRuffleTexture } from '../bio/small-cells.js';
 import { createPodHull } from '../bio/pod.js';
 import { createRide } from '../sim/ride.js';
 import { createRideWall } from '../bio/wall.js';
+import { createSectionStory } from '../sim/section-v31.js';
 import { createU02Room } from '../core/u02-room.js';
 
 const DEG = Math.PI / 180;
@@ -171,6 +189,53 @@ function devRoom() {
 	return g;
 }
 
+/** Story states of the section sheet (T-009 wave 2): the bio state, the
+ *  sim's state for the flowing cells, then the sim story's own drive
+ *  (tear 0..1, clot fill 0..1 of its 17 min, tools progress 0..3). */
+const SECTION_STORY = Object.freeze({
+	healthy: { bio: 'healthy15', sim: 'age15' },
+	narrowed: { bio: 'today', sim: 'today' },
+	torn: { bio: 'today', sim: 'paleClot', tear: 1, fill: 0.5 },
+	blocked: { bio: 'today', sim: 'blocked', tear: 1, fill: 1 },
+	wire: { bio: 'today', sim: 'blocked', tear: 1, fill: 1, tools: 1 },
+	balloon: { bio: 'today', sim: 'blocked', tear: 1, fill: 1, tools: 1.8 },
+	stent: { bio: 'today', sim: 'blocked', tear: 1, fill: 1, tools: 2.6 },
+});
+
+/** Route V's lengthwise section on the slate (art=section), driven the
+ *  way route V drives it: the sim's section story pushes the art numbers
+ *  (onArt -> cutaway.setParams). */
+function buildSection(q, notes) {
+	const g = new THREE.Group();
+	g.name = 'Dev_Section';
+	const story = SECTION_STORY[q.st || 'narrowed'] || SECTION_STORY.narrowed;
+	const model = createCutawayModel({ layout: 'v31', scale: SECTION_SCALE, ring: q.ring === '1' });
+	g.add(model.group);
+	model.setState(story.bio);
+	if (q.age !== undefined) model.setAge(Number(q.age));
+	let flow = null;
+	let sim = null;
+	try {
+		const ruffle = createLeukoRuffleTexture();
+		flow = createCutawayFlow({ scale: SECTION_SCALE, ruffle, cellMaterials: createCutawayCellMaterials({ ruffle }), art: { section: cutawaySection, states: CUT_STATES } });
+		model.anchors.frame.add(flow.group);
+		flow.seek(q.simst || story.sim, { t: 20 });
+		sim = createSectionStory(flow, { materials: createCutawayCellMaterials({ ruffle }), onArt: (p) => model.setParams(p) });
+		const tear = q.tear !== undefined ? Number(q.tear) : story.tear;
+		const fill = q.fill !== undefined ? Number(q.fill) : story.fill;
+		const tools = q.tools !== undefined ? Number(q.tools) : story.tools;
+		if (tear !== undefined) sim.setTear(tear);
+		if (fill !== undefined) sim.setClot(fill, { live: false });
+		if (tools !== undefined) sim.tools.set(tools);
+		if (q.after !== undefined) for (let i = 0; i < 60; i++) sim.update(Number(q.after) / 60);
+		flow.group.visible = q.cells !== '0';
+	} catch (e) {
+		notes.push(`section sim: ${e.message}`);
+		console.error(e);
+	}
+	return { group: g, model, flow, sim };
+}
+
 export function startDevScene(globals, frameHooks, options) {
 	const started = performance.now();
 	const { scene, camera, renderer, controls } = globals;
@@ -182,6 +247,7 @@ export function startDevScene(globals, frameHooks, options) {
 	if (launch) launch.visible = false;
 	applyRoomStockLights(scene.getObjectByName('Light_Key'), scene.getObjectByName('Light_Hemisphere'));
 	const ride = art === 'ride';
+	const section = art === 'section';
 	// light=room reproduces the route before T-009 (its ride kept the room
 	// rig); light=inside the Scene 1-3 lamp; default for the ride: 'ride'
 	setBioLightPreset(q.light || (ride ? 'ride' : 'room'));
@@ -199,12 +265,12 @@ export function startDevScene(globals, frameHooks, options) {
 		notes.push('dev: THREE.Fog created');
 	}
 	try {
-		applyEnvironment(scene, LEVEL_ENVIRONMENT[ride ? 'L4' : art === 'L1' ? 'L1' : art === 'L2' ? 'L2' : 'L0']);
+		applyEnvironment(scene, LEVEL_ENVIRONMENT[ride ? 'L4' : section && LEVEL_ENVIRONMENT.L3 ? 'L3' : art === 'L1' ? 'L1' : art === 'L2' ? 'L2' : 'L0']);
 	} catch (e) {
 		notes.push(`environment: ${e.message}`);
 	}
 	const xrRoom = q.room === 'xr';
-	if (!ride && !xrRoom) scene.background = new THREE.Color(WARM_WHITE);
+	if (!ride && !xrRoom && !section) scene.background = new THREE.Color(WARM_WHITE);
 	const backdrop = !ride && q.bg ? BACKDROPS[q.bg] || null : null;
 	if (q.bg && !backdrop && !ride) notes.push(`bg: unknown option ${q.bg}`);
 	function applyBackdrop() {
@@ -300,7 +366,7 @@ export function startDevScene(globals, frameHooks, options) {
 			['x', 'y', 'z', 'w'].forEach((k, i) => v[i] !== undefined && v[i] !== '' && (sh[k] = Number(v[i])));
 		}
 		(simRide ? simRide.root : root).add(wall.group);
-	} else if (!xrRoom) {
+	} else if (!xrRoom && !section) {
 		const room = devRoom();
 		root.add(room);
 		if (art !== 'L0' && art !== 'pod') {
@@ -315,7 +381,27 @@ export function startDevScene(globals, frameHooks, options) {
 	const plinth = new THREE.Mesh(new THREE.CylinderGeometry(BODY.plinthRadiusM, BODY.plinthRadiusM, BODY.plinthM, 48), new THREE.MeshStandardMaterial({ color: PLINTH_CHALK, roughness: 0.9 }));
 	plinth.name = 'Dev_Plinth';
 
-	const ready = ride
+	let sec = null;
+	if (section) {
+		// D-048: the slate clear and fog colour at L0-L3
+		scene.background = new THREE.Color(0x1d2733);
+		if (scene.fog) {
+			scene.fog.color.setHex(0x1d2733);
+			scene.fog.near = 60;
+			scene.fog.far = 120;
+		}
+		sec = buildSection(q, notes);
+		root.add(sec.group);
+		// L3 on route V: no capsule (D-045) and nothing of the boot scene's
+		// room behind the section (lights stay)
+		for (const c of scene.children) if (c !== root && !c.isLight && !c.isCamera) c.visible = false;
+		if (cockpit) cockpit.visible = false;
+		frameHooks.push((delta) => {
+			if (sec.flow && sec.flow.update) sec.flow.update(Math.min(delta, 0.05));
+			if (sec.sim && sec.sim.update) sec.sim.update(0);
+		});
+	}
+	const ready = ride || section
 		? Promise.resolve(true).then(() => (setView(), true))
 		: createBody({ twigs: q.twigs !== '0' })
 				.then((b) => {
@@ -394,6 +480,21 @@ export function startDevScene(globals, frameHooks, options) {
 			target = new THREE.Vector3(0, 0.6, -4);
 			fov = 96;
 		}
+		if (section) {
+			const V = sectionLayoutV31(SECTION_SCALE);
+			target = new THREE.Vector3(0, E.y + V.distance * Math.tan(V.elevationDeg * DEG), -V.distance);
+			fov = 60;
+			if (look === 'close') {
+				// the tear (crack x) and the clot head, closer
+				const xs = -0.09 * V.scale;
+				pos = new THREE.Vector3(xs + 0.04, E.y - 0.02, -V.distance + 0.6);
+				target = new THREE.Vector3(xs + 0.04, E.y - 0.07, -V.distance);
+				fov = 34;
+			} else if (look === 'wide') {
+				pos = new THREE.Vector3(0, 1.3, 0.9);
+				fov = 70;
+			}
+		}
 		camera.position.copy(pos);
 		camera.fov = Number(q.fov) || fov;
 		camera.near = 0.02;
@@ -422,6 +523,7 @@ export function startDevScene(globals, frameHooks, options) {
 				pod: pod ? pod.stats() : null,
 				rideWall: wall ? wall.stats : null,
 				rideCells: simRide ? Object.fromEntries(simRide.meshes.map((m) => [m.name, m.visible ? m.geometry.instanceCount : 0])) : null,
+				section: sec ? { v31: sectionLayoutV31(SECTION_SCALE), model: sec.model.stats(), flow: sec.flow ? sec.flow.labels || null : null, sim: sec.sim && sec.sim.status ? sec.sim.status() : null } : null,
 				backdrop: backdrop ? { id: q.bg, ...backdrop } : null,
 				lastFrame: { calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures },
 				programs: { total: programs.length, list: programs },

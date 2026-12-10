@@ -45,8 +45,15 @@ export const POD_LOOK = Object.freeze({
 	windowYaw: 44,
 	windowTop: 25,
 	windowBottom: -27.8,
-	cornerDeg: 7,
-	lipRadius: 0.05,
+	// T-009 ride pass 2: rounder corners, a thinner rolled lip and the
+	// membrane thinning (paler) over the last `edgeThinDeg` before the
+	// aperture, so the window reads as an opening in a membrane, not a
+	// bezel round a screen (xr's window box UI-149 unchanged)
+	cornerDeg: 12,
+	lipRadius: 0.022,
+	edgeThinDeg: 14,
+	/** lip colour multiplier (the thin end of the map, toned down) */
+	lipTone: 0xc9b2a8,
 	roughness: 0.92,
 	/** emissive lift of the shadow side (sRGB hex; design) */
 	glow: 0x4a2c1e,
@@ -97,8 +104,24 @@ function windowInside(yawDeg, elevDeg) {
 	return -outside;
 }
 
+const WIN_CY = (POD_LOOK.windowTop + POD_LOOK.windowBottom) / 2;
+
+/** The window outline's point (yaw, elev) on the ray from the window's
+ *  centre through (dYaw, dElev) (degrees from the centre), by bisection. */
+function outlineAt(dYaw, dElev) {
+	let lo = 0;
+	let hi = 4;
+	for (let k = 0; k < 28; k++) {
+		const m = (lo + hi) / 2;
+		if (windowInside(dYaw * m, WIN_CY + dElev * m) > 0) lo = m;
+		else hi = m;
+	}
+	return [dYaw * lo, WIN_CY + dElev * lo];
+}
+
 /** The membrane's map: u around the yaw, v up the profile. RBC Thick on the
- *  rim, Thin toward the dimple's middle; faint low-frequency undulation. */
+ *  rim, Thin toward the dimple's middle and toward the window's edge (the
+ *  membrane thins into the rolled lip); faint low-frequency undulation. */
 function membraneMap() {
 	const W = 128;
 	const H = 256;
@@ -114,11 +137,17 @@ function membraneMap() {
 		// the dimple's middle (v 1) and a little toward the skirt
 		const rimV = 0.42;
 		const thinness = v > rimV ? Math.pow((v - rimV) / (1 - rimV), 1.4) : 0.18 * ((rimV - v) / rimV);
+		const [pr, py] = profileAt(v);
+		const elev = Math.atan2(py - EYE, pr) / DEG;
 		for (let x = 0; x < W; x++) {
 			const u = x / W;
 			// periodic, very low amplitude undulation (period about 0.4 m)
 			const und = 0.025 * Math.sin(2 * Math.PI * (u * 15 + 0.3 * Math.sin(2 * Math.PI * v * 3))) * Math.sin(2 * Math.PI * v * 9 + 1.7);
-			const f = Math.min(1, Math.max(0, thinness));
+			// the texel's direction from E (u = yaw / 360, wrapped to +-180)
+			const yaw = ((u + 0.5) % 1) * 360 - 180;
+			const out = -windowInside(yaw, elev);
+			const edge = out > 0 ? 1 - Math.min(1, out / POD_LOOK.edgeThinDeg) : 0;
+			const f = Math.min(1, Math.max(0, thinness, 0.8 * edge * edge * (3 - 2 * edge)));
 			const k = 1 + und;
 			const i = (y * W + x) * 4;
 			for (let ch = 0; ch < 3; ch++) data[i + ch] = Math.min(255, (thick[ch] + (thin[ch] - thick[ch]) * f) * k);
@@ -190,6 +219,26 @@ export function createPodHull(options = {}) {
 			if (Math.min(keep[a], keep[b], keep[c], keep[d]) > 0) continue;
 			I.push(a, c, b, b, c, d);
 		}
+	// T-009 pass 2: the kept quads' corners that lie inside the window are
+	// moved out onto the window's outline (from its centre), so the cut is
+	// one clean rounded line for the thin lip (no stair steps at corners)
+	const moved = new Uint8Array(keep.length);
+	for (const v of I) {
+		if (moved[v] || !(keep[v] > 0)) continue;
+		moved[v] = 1;
+		const yaw = Math.atan2(P[3 * v], -P[3 * v + 2]) / DEG;
+		const elev = Math.atan2(P[3 * v + 1] - EYE, Math.hypot(P[3 * v], P[3 * v + 2])) / DEG;
+		const q = outlineAt(yaw, elev - WIN_CY);
+		const hit = surfaceAt(q[0], q[1]);
+		if (!hit) continue;
+		P[3 * v] = hit.x;
+		P[3 * v + 1] = hit.y;
+		P[3 * v + 2] = hit.z;
+		const u0 = UV[2 * v];
+		const u1 = (((q[0] / 360) % 1) + 1) % 1;
+		UV[2 * v] = Math.abs(u1 - u0) > 0.5 ? u1 + Math.sign(u0 - u1) : u1;
+		UV[2 * v + 1] = hit.t;
+	}
 	const g = new THREE.BufferGeometry();
 	g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
 	g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
@@ -208,15 +257,8 @@ export function createPodHull(options = {}) {
 	const loop = 160;
 	for (let k = 0; k < loop; k++) {
 		const a = (k / loop) * 2 * Math.PI;
-		// rounded rectangle in (yaw, elev) by a superellipse of the window
-		const cy = (L.windowTop + L.windowBottom) / 2;
-		const hx = L.windowYaw;
-		const hy = (L.windowTop - L.windowBottom) / 2;
-		const e = 2 / 8;
-		const cx = Math.cos(a);
-		const sx = Math.sin(a);
-		const yaw = hx * Math.sign(cx) * Math.pow(Math.abs(cx), e);
-		const elev = cy + hy * Math.sign(sx) * Math.pow(Math.abs(sx), e);
+		// the window's own outline (the membrane's cut, outlineAt)
+		const [yaw, elev] = outlineAt(L.windowYaw * Math.cos(a), ((L.windowTop - L.windowBottom) / 2) * Math.sin(a));
 		// the point of the membrane in that direction (search the profile)
 		const p = surfaceAt(yaw, elev);
 		if (p) lipPts.push(p);
@@ -224,7 +266,7 @@ export function createPodHull(options = {}) {
 	const lipCurve = new THREE.CatmullRomCurve3(lipPts, true, 'centripetal');
 	const lipGeo = new THREE.TubeGeometry(lipCurve, 200, L.lipRadius, 8, true);
 	const lipMap = map;
-	const lipMat = new THREE.MeshStandardMaterial({ name: 'Pod_LipMaterial', map: lipMap, color: 0xffffff, roughness: 0.7, metalness: 0, fog: false });
+	const lipMat = new THREE.MeshStandardMaterial({ name: 'Pod_LipMaterial', map: lipMap, color: POD_LOOK.lipTone, roughness: 0.8, metalness: 0, fog: false });
 	// the lip samples the thin end of the map
 	const luv = lipGeo.attributes.uv;
 	for (let i = 0; i < luv.count; i++) luv.setXY(i, luv.getX(i) * 6, 0.97);
@@ -280,6 +322,7 @@ function surfaceAt(yawDeg, elevDeg, inset = 0) {
 			const rr = prev.r + (r - prev.r) * f;
 			const yy = prev.y + (y - prev.y) * f;
 			const out = new THREE.Vector3(dir.x / Math.max(h, 1e-6) * rr, yy, (dir.z / Math.max(h, 1e-6)) * rr);
+			out.t = (k - 1 + f) / 400;
 			if (inset) out.addScaledVector(new THREE.Vector3(-out.x, EYE - out.y, -out.z).normalize(), inset);
 			return out;
 		}

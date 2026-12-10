@@ -1204,8 +1204,11 @@ const COLOR_SLOTS = [
  *  T2 / T3 oxygen-rich then oxygen-poor, 6 Network Mist, 7 Flow Fleck, 8 Vein
  *  Fleck, 9 the clot's plug (D.11 Clot Dark). T-008 polish: the plum rows
  *  darker (hue 338-341, B/R 0.58-0.60: inside F-010's plum rule), the red
- *  branch and twig rows more saturated, so the two classes part by value. */
-const TREE_COLORS = [0xa8201a, 0x4c1c2c, 0xb82c22, 0x5a2236, 0xc0443a, 0x6c2b40, 0xeadfdb, 0xe0483a, 0x7e3346, 0x5a1612];
+ *  branch and twig rows more saturated, so the two classes part by value.
+ *  D-048 (T-009, the deep slate backdrop): the plum rows 1 / 3 / 5 lifted one
+ *  step (#7A3447 / #8A3D52 / #96475C, hue 340-344, B/R 0.58-0.61, F-010)
+ *  so they part from the slate by value and hue (ART_BIBLE V.11.1). */
+const TREE_COLORS = [0xa8201a, 0x7a3447, 0xb82c22, 0x8a3d52, 0xc0443a, 0x96475c, 0xeadfdb, 0xe0483a, 0x7e3346, 0x5a1612];
 
 function litFrom(hex) {
 	const ref = new THREE.Color().setHex(0xfff6ea, THREE.SRGBColorSpace);

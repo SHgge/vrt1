@@ -4389,3 +4389,77 @@ background pixels, depth at the far plane, drawn last). Per frame 0 uploads, 0 a
 student path (wall.js, cell-material.js in boot-shared; lighting.js in the main bundle); to pay for it, the GLSL comments of
 every src/bio shader moved into JS comments (`${/* ... */ ''}`, stripped by the minifier): release build net -15,235 B
 (gzip -8.4 kB) against HEAD.
+
+### V.12 T-009 wave 2 (D-047, D-048): the lengthwise section as the main stage; ride pass 2 (2026-12-09, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+Evidence: `docs/research/evidence/T-009/section/` (`section-sheet-before-after.jpg`, `section-sheet-tear-tools.jpg`) and
+`docs/research/evidence/T-009/ride2/ride-sheet-pass1-pass2.jpg` (`?dev=u02-art art=section | ride`). Rulings: bio
+`docs/reviews/bio-2026-12-09-experience-v31.md` (Q-A M = 100 from one constant; cap at 65 at most about 1.3 cm; yellowing
+preferred to drawn particles; at most one white cell; the balloon on its own visible shaft; the clot's own cells drawn
+during the hold; no gore); `bio-2026-12-09-experience-v3.md` part 2 (the ride). Perf: PERF_BUDGET D.8 SE-1..SE-5.
+
+#### V.12.1 The section at 100x (V3.1 W4-W7; route V; most look changes apply to the U01 cutaway too)
+
+- Size: the SAME model (K.2) drawn `SECTION_SCALE` = 2.5 times larger, the ONE constant of src/sim/params-v31.js (M = 2.5 x
+  40 = 100, «1 м=10 мм»); `createCutawayModel({ layout: 'v31', scale: SECTION_SCALE })` and `sectionLayoutV31(scale)`
+  (src/bio/cutaway.js) give the design numbers: 1.50 x 0.59 m at the cut face's 1.55 m = 51.6 x 21.5 degrees, the healthy
+  channel 11.1 degrees tall; N 17 at the 0.5-degree rule (drawn red cell 13.5 mm in the room, `cellLocalM` 5.4 mm in the
+  model's own metres); the cap at 65 drawn 1.0 cm (5.8 mm at the shoulder). xr places the group (design: face centre yaw 0,
+  elevation 0, the cut face normal to E).
+- The ring section on its arm is hidden on route V (`ring: true` or `setRingVisible(true)` shows it); its vertices
+  collapse inside the same draw.
+- Lighting: the cut face 40 % brighter than the room daylight gives (`uShow.y` 0.4 on V3.1; the lumen 12 %): it stands
+  alone on the dark slate (D-048) and the room rig is shared with the heart.
+- Lumen (far half): Lining Rose `#ECC9BD` 70 % into Wall Milk (the living lining through the plasma); a cavity term (the
+  back brightest, the sides 16 % darker) and the top's fill lifted (light bounced inside the open tube), so the far half
+  reads as a TUBE and its top never goes muddy. Low-frequency mottling replaces the 2 mm paving grain (sub-pixel at 15.2 px
+  per degree: it shimmered).
+- Cut face: the fibrous cap is its own band, Cap Blush `#F0DCD3` (pink-white collagen, brighter toward the lumen), drawn
+  over the core never thicker than 1.3 x the cap value (bio V3.1 defect 6; the old 20 %-of-plaque rule drew 3.5 cm);
+  the core mottled Core Paste / Lipid Yellow, darker deep in and at its soft rim; cholesterol clefts as glassy antialiased
+  needles on a 4.2 mm grid (about 105 um true), half as many as before; calcium specks fewer; foam cells at the core's
+  shoulders as before. The inner elastic sheet is a fine BRIGHT glassy wavy line with a faint shadow on its media side
+  (fresh elastic tissue is refractile; amends K.2.2's dark line). The media keeps its ticks ROUND the vessel (F-032; never
+  stripes along it), darker at its two boundaries, with a fine glassy outer elastic line; the adventitia a loose wavy
+  weave. No stain colour.
+- Remodelling: unchanged (the sheet bulges outward to 4.0 mm first, F-085); at 2.5x the outward bulge of the lower wall
+  reads at 35-45 before the channel narrows.
+- The tear (the cutaway's `crack` 0..1, pushed by the sim's `story.setTear`, no clock): on the cut face a ragged dark
+  wedge opens from the lining at `crackX` down through the thin shoulder cap into the core (up to 1.1 cm wide at 100x),
+  the lining broken over it; on the far half a ragged slit runs back round the shoulder as the tear grows, the core's
+  paste in shadow in it. Nothing red comes out of the wall (K.2.10 G).
+- The clot (`pale` / `red` / `block` from the sim's `clotArtParams(T)`, the ONE mapping): a pale platelet-rich HEAD at
+  the tear (Thrombus Pale warmed with Cap Blush, soft clumps) and a red TAIL downstream: red cells packed in the fibrin net
+  drawn at the model cells' own size (face-on discs with the paler dimple, tilted ones as ellipses, dark gaps), crossed by
+  patchy irregular pale fibrin threads (thicker than true: NOTE.note.6 {KF}). The sim's own stuck platelets and caught red
+  cells stand on it. No glow, wet pool, drip or bulge out of the cut.
+- Tools (in the model's own program and draw; the sim pushes `{ tools: { wireX, balloonArrive, balloonOpen, stentOpen,
+  withdraw }, stentOpen, struts }` through `setParams`): the guide wire (0.36 mm, satin steel, a darker coiled soft J tip)
+  enters flush at the upstream end face and crosses the clot; the balloon (Balloon Film `#C4D0D6`, opaque, two marker
+  bands) rides in on ITS OWN shaft (about 0.9 mm, Shaft Slate `#6E8796`) over the wire (bio V3.1 Q-B), folded in three
+  wings, opens and presses clot and deposit into the wall; while it is full during the stent's hold it carries the stent
+  (zig-zag steel), the struts painted in the lumen and the cut (K.2.8); it empties and leaves without the stent. It never
+  grows wider than the channel it presses. The drawn opening never narrows again when the stent's hold starts
+  (max of the sim's stentOpen and 0.85 x balloonOpen).
+
+#### V.12.2 Ride pass 2 (bio part 2 kept: no pulse, lateral tumble, D.1, platelets 1 per 20)
+
+- Cells: a soft broad rim in the colour of the haze right behind each cell (`bioRideSky` along the view ray x
+  `uHazeBack` x 3 x fres^1.5; the ride rig only): the lit plasma wrapping round the silhouette; it reads the biconcave rim
+  and separates near cells from the glow; never a sharp highlight, never a glow of the cell's own (9x was tried: it glowed).
+- Lining: curves with the artery's TRUE radius at 310,000x (1.5 mm x 310,000 = 465 m, F-029): the far band rises about
+  1 m at 30 m to the side (it lay flat); relief 0.9 -> 1.15, broad moist sheen 0.32 -> 0.4. Curving all round the view
+  would be false at this scale (the opposite wall is 930 m away).
+- Pod window: rounder corners (12 degrees), the membrane's cut snapped onto the outline (no stair steps), a thinner toned
+  lip (2.2 cm, `#C9B2A8` x map) on the same outline, the membrane thinning to RBC Thin over the last 14 degrees before the
+  opening (baked in the same map): an opening in a membrane rather than a bezel. xr's window box (UI-149) unchanged.
+- Still owed for "inside a living vessel" (the sim's numbers, proposed in the T-009 art report): more depth layers of
+  cells in the far haze.
+
+#### V.12.3 Cost
+
+0 new programs (tools, ring hide, tear and clot are source and uniforms of `Bio_TreatmentModel`; the rim of
+`Bio_Cell_*`; pod and wall unchanged keys). Draws: section 1 (tools inside it; no draw of their own). Triangles: the
+cutaway mesh 13.9 k -> 18.0 k (tools 4.1 k, collapsed when hidden); pod about the same. Textures: none new. Per frame:
+0 uploads, 0 allocations (setParams writes uniforms). Bytes (production, HEAD 2299ba0 + these files): boot-shared
++8,535 B (gzip +2,924), boot-u02 +534 B (gzip +254), main 0.

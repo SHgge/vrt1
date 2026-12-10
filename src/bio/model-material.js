@@ -47,6 +47,9 @@ export const CUT_CODE = Object.freeze({
 	slabMuscle: 11,
 	ringLumen: 12,
 	ringDash: 13,
+	wire: 14, // V3.1 tools in the same mesh (T-009): guide wire
+	shaft: 15, // the balloon catheter's own shaft over the wire (bio V3.1 Q-B)
+	balloon: 16, // balloon / the stent's delivery balloon (crimped stent on it)
 });
 
 /**
@@ -71,6 +74,7 @@ export const CUT_MODE = Object.freeze({
 	ring: 6, // the ring section on its arm (full circle, curves A -> B)
 	end: 7, // end faces of the model (half circle), x = aCutB.w
 	ringDash: 8, // dashed age-15 outline on the ring (radius aCutB.w)
+	tool: 9, // V3.1 tools: tube round the smoothed channel centre (aCutB.x kind 0 wire, 1 shaft, 2 balloon)
 });
 
 /** Colour slots of `uCol` (sRGB hex, lit side). */
@@ -99,6 +103,10 @@ export const MODEL_COLOR_SLOTS = Object.freeze([
 	0x3a2e2e, // 21 legacy: elastic line
 	0xcbbfa8, // 22 legacy: outer surface
 	0x5a4a46, // 23 dashed outline on the ring
+	0xf0dcd3, // 24 Cap Blush (the fibrous cap: pink-white collagen over the core; T-009)
+	0xc4d0d6, // 25 Balloon Film (pale blue-grey polymer, opaque; never the brightest thing)
+	0x6e8796, // 26 Shaft Slate (catheter shaft, plain instrument)
+	0xecc9bd, // 27 Lining Rose (the living lining seen through plasma; T-009)
 ]);
 
 const VERTEX = /* glsl */ `
@@ -123,6 +131,10 @@ uniform vec4 uGeo; ${/* healthy lumen radius, max inner-sheet radius, media, adv
 uniform vec4 uProf; ${/* plaque start, throat, plaque end, fat thickness on the ring */ ''}
 uniform vec4 uCoreX; ${/* core start, core end, fat bottom, muscle bottom */ ''}
 uniform vec4 uRing; ${/* ring origin x offset, y, z, muscle thickness on the ring */ ''}
+uniform vec4 uShow; ${/* ring shown 0/1, exposure lift (V3.1 on the slate), drawn red-cell diameter (clot), - */ ''}
+uniform vec4 uTool; ${/* wire tip x, balloon inflate 0-1, balloon slide, balloon 0 none / 1 plain / 2 stent (crimped) / 3 stent balloon emptied */ ''}
+uniform vec4 uTool2; ${/* balloon centre x, half length, taper, folded radius */ ''}
+uniform vec4 uTool3; ${/* balloon full radius, wire radius, shaft radius, tool entry x */ ''}
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
 varying vec4 vA; ${/* x, depth from anchor A, strip height, code */ ''}
@@ -171,6 +183,15 @@ Sec section( float x ) {
 	float hc = 2.0 * r * min( fill, 1.0 );
 	S.hc = mix( hc, min( hc, 0.004 ), o );
 	return S;
+}
+
+${/* the tools' line: the channel centre smoothed over +-3.5 cm (a wire is
+   stiff; it never follows every corner of the plaque) */ ''}
+float toolPathY( float x ) {
+	Sec a = section( x - 0.035 );
+	Sec b = section( x );
+	Sec c = section( x + 0.035 );
+	return 0.25 * ( a.yl + 2.0 * b.yl + c.yl );
 }
 
 float anchorY( float id, Sec S ) {
@@ -267,6 +288,49 @@ void main() {
 			float ro = S.R + uGeo.z + uGeo.w;
 			p = vec3( x, S.yc, mix( -ro * 0.98, -aCutB.w, t ) );
 			n = vec3( 0.0, 1.0, 0.0 );
+		} else if ( gm > 8.5 ) {
+			${/* V3.1 tools (T-009): tubes round the smoothed channel centre, in
+			   this program (0 programs, 0 draws). x = s along the entry .. +0.66;
+			   kind 0 the wire (vertices past the tip gather at it; the last
+			   3 cm a soft J), 1 the balloon's own shaft (entry .. balloon), 2 the
+			   balloon (pleated when folded; never wider than the channel it
+			   presses). Hidden tools collapse to one point (no area). */ ''}
+			float kind = aCutB.x;
+			float s = x;
+			float r = uTool3.y;
+			float xt = uTool3.w + 0.66 * s;
+			float bx0 = uTool2.x - uTool2.y - uTool2.z + uTool.z;
+			bool hide = false;
+			if ( kind < 0.5 ) {
+				hide = uTool.x < uTool3.w + 0.004;
+				depth = uTool.x - xt;
+				xt = min( xt, uTool.x );
+			} else if ( kind < 1.5 ) {
+				hide = uTool.w < 0.5;
+				xt = mix( uTool3.w, bx0 + 0.004, s );
+				r = uTool3.z * ( 1.0 - 0.35 * smoothstep( 0.9, 1.0, s ) );
+			} else {
+				hide = uTool.w < 0.5;
+				float xx = s * 2.0 - 1.0;
+				float L = uTool2.y + uTool2.z;
+				float infl = clamp( ( uTool.y - 0.1 * ( 1.0 - min( 1.0, abs( xx * L ) / uTool2.y ) ) ) / 0.9, 0.0, 1.0 );
+				infl = infl * infl * ( 3.0 - 2.0 * infl );
+				float folded = uTool2.w * ( 0.75 + 0.35 * abs( cos( 1.5 * ang ) ) );
+				xt = uTool2.x + xx * L + uTool.z;
+				Sec B = section( xt );
+				r = min( mix( folded, uTool3.x, infl ), max( B.r * 0.97, folded ) );
+				float taper = 1.0 - smoothstep( uTool2.y, L, abs( xx * L ) );
+				r = mix( uTool3.z * 0.8, r, taper );
+				depth = xx * L;
+				H = infl;
+			}
+			float yc = toolPathY( xt );
+			${/* the wire's soft J tip bends up in the last 3 cm */ ''}
+			if ( kind < 0.5 ) yc += 0.012 * pow( 1.0 - clamp( ( uTool.x - xt ) / 0.03, 0.0, 1.0 ), 2.0 );
+			n = vec3( 0.0, cos( ang ), sin( ang ) );
+			p = hide ? vec3( uTool3.w, 0.0, 0.0 ) : vec3( xt, yc + r * n.y, r * n.z );
+			sx = xt;
+			vB.x = p.y;
 		} else {
 			${/* sections: the ring on its arm (6, 8) and the two end faces (7) */ ''}
 			vec2 pa = curve( aCutB.x, ang, S, aCutB.w );
@@ -284,6 +348,8 @@ void main() {
 			}
 			vB.x = q.x;
 		}
+		${/* V3.1: the ring section on its arm hidden (a clean cut, D-047) */ ''}
+		if ( uShow.x < 0.5 && ( ( gm > 5.5 && gm < 6.5 ) || ( gm > 7.5 && gm < 8.5 ) ) ) p = vec3( 0.0, uRing.y, 0.0 );
 		float coreMask = smoothstep( uCoreX.x - 0.02, uCoreX.x + 0.03, sx ) * ( 1.0 - smoothstep( uCoreX.y - 0.03, uCoreX.y + 0.02, sx ) );
 		float capT = uPlq.y * ( 1.0 - ${CAP_SHOULDER.thin.toFixed(3)} * ( 1.0 - smoothstep( ${CAP_SHOULDER.near.toFixed(3)}, ${CAP_SHOULDER.far.toFixed(3)}, abs( sx - uClot.w ) ) ) );
 		vA = vec4( sx, depth, H, code );
@@ -307,7 +373,7 @@ const FRAGMENT = /* glsl */ `
 #include <fog_pars_fragment>
 #include <dithering_pars_fragment>
 uniform float uMode;
-uniform vec3 uCol[ 24 ];
+uniform vec3 uCol[ 28 ];
 uniform vec3 uKeyDir;
 uniform vec3 uKeyColor;
 uniform vec3 uSkyColor;
@@ -321,6 +387,9 @@ uniform vec4 uHeal;
 uniform vec4 uStent;
 uniform vec4 uView;
 uniform vec4 uCoreX;
+uniform vec4 uShow;
+uniform vec4 uTool;
+uniform vec4 uTool2;
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
 varying vec4 vA;
@@ -356,14 +425,54 @@ float bubbles( vec2 p, float c ) {
 	return clamp( length( fract( q ) - o ) / ( 0.32 + 0.12 * h21( i + 3.1 ) ), 0.0, 1.5 );
 }
 
+${/* smooth value noise (4 hashes; used only on the plaque and clot areas) */ ''}
+float vnoise( vec2 p ) {
+	vec2 i = floor( p );
+	vec2 f = fract( p );
+	f = f * f * ( 3.0 - 2.0 * f );
+	return mix( mix( h21( i ), h21( i + vec2( 1.0, 0.0 ) ), f.x ), mix( h21( i + vec2( 0.0, 1.0 ) ), h21( i + 1.0 ), f.x ), f.y );
+}
+
+${/* an antialiased line family: 1 on the lines of u (period 1), half width w */ ''}
+float lineAA( float u, float w ) {
+	float g = abs( fract( u ) - 0.5 );
+	float aa = max( fwidth( u ), 1e-4 );
+	return 1.0 - smoothstep( w - aa, w + aa, g );
+}
+
+${/* The clot (T-009; F-099..F-107, D.11): a pale platelet-rich HEAD at the
+   tear (cream-grey, clumped) and a red TAIL downstream: red cells caught
+   and packed in the fibrin net (discs at the model cells' own drawn size
+   uShow.z, face-on with the paler dimple or tilted to ellipses; dark gaps
+   between them) crossed by pale fibrin threads (thicker than true, the
+   strip's NOTE.note.6 {KF}). No glow, no wet pooling, no drips. */ ''}
 vec3 clotColour( float x, vec2 p ) {
-	float pale = 1.0 - smoothstep( uClot.w + 0.015, uClot.w + 0.06, x );
-	float lump = 0.86 + 0.14 * sin( p.x * 610.0 + sin( p.y * 380.0 ) * 2.0 ) * sin( p.y * 520.0 );
-	vec3 dark = uCol[ 11 ] * ( 0.9 + 0.2 * smoothstep( 0.6, 1.0, sin( p.x * 260.0 + p.y * 900.0 ) ) );
-	${/* pale threads crossing the dark part (fibrin) */ ''}
-	float thread = smoothstep( 0.955, 1.0, abs( sin( p.x * 140.0 - p.y * 420.0 + 3.0 * sin( p.x * 37.0 + p.y * 55.0 ) ) ) );
-	dark = mix( dark, uCol[ 10 ] * 0.8, thread * 0.55 );
-	return mix( dark, uCol[ 10 ] * lump, pale );
+	float headEnd = uClot.w + 0.02 + 0.03 * uClot.x * ( 1.0 - 0.5 * uClot.y );
+	float pale = 1.0 - smoothstep( headEnd - 0.012, headEnd + 0.02, x + 0.006 * sin( p.y * 300.0 ) );
+	${/* head: soft clumps of pale platelet aggregate, a little warm */ ''}
+	float n1 = vnoise( p / 0.0045 );
+	vec3 head = mix( uCol[ 10 ], uCol[ 24 ], 0.35 ) * ( 0.8 + 0.16 * n1 + 0.1 * vnoise( p / 0.0016 ) );
+	float c = max( uShow.z, 0.003 );
+	vec2 q = p / c;
+	vec2 i = floor( q );
+	vec2 f = fract( q ) - 0.5 - ( h22( i + 2.3 ) - 0.5 ) * 0.22;
+	float tilt = 0.35 + 0.65 * h21( i + 5.3 );
+	float a = 6.2831853 * h21( i + 1.7 );
+	vec2 e = vec2( dot( f, vec2( cos( a ), sin( a ) ) ), dot( f, vec2( -sin( a ), cos( a ) ) ) / tilt );
+	float rr = length( e ) / 0.47;
+	float disc = 1.0 - smoothstep( 0.82, 1.0, rr );
+	float dimple = smoothstep( 0.55, 0.85, tilt ) * ( 1.0 - smoothstep( 0.0, 0.55, rr ) );
+	vec3 cell = uCol[ 12 ] * ( 0.7 + 0.12 * h21( i + 9.1 ) );
+	cell = mix( cell, uCol[ 12 ] * 1.02, dimple * 0.5 );
+	cell *= 1.0 - 0.18 * smoothstep( 0.6, 1.0, rr );
+	vec3 tail = mix( uCol[ 11 ] * ( 0.85 + 0.2 * n1 ), cell, disc );
+	${/* fibrin: irregular wavy threads, patchy (never a regular weave) */ ''}
+	float w = vnoise( p / 0.011 );
+	float u1 = ( p.x * 0.85 - p.y * 0.5 ) / 0.0075 + 1.4 * w;
+	float u2 = ( p.x * 0.4 + p.y * 0.9 ) / 0.0095 + 1.6 * vnoise( p / 0.013 + 7.0 );
+	float fib = max( lineAA( u1, 0.05 ) * smoothstep( 0.3, 0.65, w ), 0.8 * lineAA( u2, 0.045 ) * smoothstep( 0.35, 0.75, vnoise( p / 0.017 + 3.0 ) ) );
+	tail = mix( tail, uCol[ 10 ] * 0.9, fib * 0.5 );
+	return mix( tail, head, pale );
 }
 
 void main() {
@@ -394,17 +503,30 @@ void main() {
 		float thin = uPlq.y > 0.0 ? 1.0 - smoothstep( 0.002, 0.007, vC.y ) : 0.0;
 		float yellow = vC.z * uPlq.x * smoothstep( 0.01, 0.04, under ) * ( 0.08 + 0.3 * thin );
 		yellow += uAge.w * 0.12 * smoothstep( 0.002, 0.0035, under ) * step( x, 0.1 ) * step( -0.14, x );
-		albedo = mix( uCol[ 0 ], uCol[ 3 ], clamp( yellow, 0.0, 0.45 ) );
-		albedo = mix( albedo, uCol[ 17 ], uView.z );
-		${/* faint paving grain (an endothelial cell is about 2 mm here) */ ''}
-		albedo *= 0.97 + 0.03 * h21( floor( cp * vec2( 450.0, 900.0 ) ) );
+		${/* T-009: the living lining is a pale rose through the plasma (Lining
+		   Rose), and the far half reads as a TUBE: the back of the channel
+		   (facing the student) brightest, the sides toward the cut darker
+		   (a cavity term), the deepest part a touch warmer (plasma). */ ''}
+		float back = clamp( -sin( vB.y ), 0.0, 1.0 );
+		albedo = mix( mix( uCol[ 0 ], uCol[ 27 ], 0.7 ), uCol[ 3 ], clamp( yellow, 0.0, 0.45 ) );
+		albedo = mix( albedo, uCol[ 17 ], uView.z * ( 0.6 + 0.6 * back ) );
+		albedo *= 0.94 + 0.08 * vnoise( cp * vec2( 90.0, 260.0 ) );
+		albedo *= 0.84 + 0.16 * smoothstep( 0.0, 0.75, back );
 		wet = 1.0;
-		${/* crack: a slit with a soft dark edge at the plaque's bottom */ ''}
-		float crack = uHeal.w * ( 1.0 - smoothstep( 0.004, 0.012, abs( x - uClot.w ) ) ) * smoothstep( 0.02, 0.05, under );
-		if ( crack > 0.01 ) {
-			float slit = 1.0 - smoothstep( 0.0, 0.004, abs( x - uClot.w ) );
-			albedo = mix( albedo, uCol[ 2 ] * 0.85, slit * uHeal.w );
-			albedo *= 1.0 - 0.45 * crack * ( 1.0 - slit );
+		${/* the tear (uHeal.w 0..1, no clock): a ragged slit that opens at the
+		   cut edge and runs back round the plaque's shoulder, the yellow core
+		   showing in it */ ''}
+		float tear = uHeal.w;
+		if ( tear > 0.001 ) {
+			float e = ( vB.y - 3.14159265 ) / ( 0.6 * 3.14159265 );
+			float dxs = abs( x - uClot.w - 0.0022 * sin( vB.y * 23.0 ) - 0.0012 * sin( vB.y * 57.0 ) );
+			float halfW = 0.0034 * tear * ( 1.0 - 0.6 * clamp( e / max( tear, 0.05 ), 0.0, 1.0 ) );
+			float on = ( 1.0 - smoothstep( tear - 0.08, tear, e ) ) * smoothstep( 0.02, 0.05, under );
+			float slit = on * ( 1.0 - smoothstep( halfW, halfW + 0.0008, dxs ) );
+			float rim = on * ( 1.0 - smoothstep( halfW + 0.0004, halfW + 0.003, dxs ) );
+			albedo *= 1.0 - 0.35 * rim;
+			albedo = mix( albedo, uCol[ 2 ] * 0.45, slit );
+			wet *= 1.0 - slit;
 		}
 		if ( vB.z > 0.01 ) {
 			albedo = mix( albedo, clotColour( x, vec2( x, vB.y * 0.02 ) ), vB.z );
@@ -423,34 +545,47 @@ void main() {
 	} else if ( code == 1 ) {
 		${/* inner layer / plaque on the cut face. d = depth below the lumen
 		   surface, T = thickness to the inner elastic sheet. */ ''}
-		albedo = uCol[ 1 ] * ( 0.96 + 0.04 * sin( vB.x * 2400.0 + sin( x * 90.0 ) ) );
+		albedo = uCol[ 1 ] * ( 0.95 + 0.05 * vnoise( vec2( x * 120.0, d * 900.0 ) ) );
 		float capT = vC.y;
 		float core = vC.z * uPlq.x * smoothstep( 0.02, 0.04, T );
 		${/* the core lies DEEP in the thickened inner layer under a fibrous
 		   cap; the cap is thinnest at the crack-prone shoulder (K.2.5 row 6) */ ''}
 		float nearCrack = 1.0 - smoothstep( 0.0, 0.05, abs( x - uClot.w ) );
 		float deep = smoothstep( 0.012, 0.025, T );
-		float coreTop = max( capT, 0.2 * T * ( 1.0 - 0.85 * nearCrack ) );
+		${/* T-009 (bio V3.1 defect 6): the cap over the core never drawn more
+		   than 1.3 x its thickness (at 65: 5.2 mm of model, 1.3 cm at 100x) */ ''}
+		float coreTop = max( capT, min( 0.2 * T * ( 1.0 - 0.85 * nearCrack ), 1.3 * capT ) );
 		float coreBot = coreTop + core * T * 0.75 * smoothstep( 0.02, 0.06, T );
 		if ( uPlq.y <= 0.0 ) { coreTop = T * 0.45; coreBot = coreTop + core * T * 0.6; }
 		bool inCore = core > 0.02 && deep > 0.01 && d > coreTop && d < coreBot;
+		${/* T-009: the fibrous cap reads as its own band: pink-white collagen
+		   (Cap Blush) brighter toward the lumen, over the core's dark rim */ ''}
+		float capZone = smoothstep( 0.02, 0.12, core * deep ) * ( 1.0 - smoothstep( coreTop - 0.0004, coreTop + 0.0004, d ) );
+		albedo = mix( albedo, uCol[ 24 ] * ( 0.96 + 0.06 * ( 1.0 - d / max( coreTop, 1e-4 ) ) ), capZone );
 		${/* healed crack: a new ivory layer over the small clot, a faint step */ ''}
 		float heal = uHeal.x * ( 1.0 - smoothstep( 0.03, 0.06, abs( x - uHeal.y ) ) );
 		float healT = 0.0045 * heal;
 		if ( inCore ) {
-			albedo = uCol[ 2 ] * ( 0.93 + 0.1 * sin( x * 70.0 + vB.x * 40.0 ) );
-			${/* cholesterol needles and chalky calcium specks */ ''}
-			vec2 g = cp / 0.003;
+			${/* the core: lipid yellow and necrotic paste mottled, darker deep in
+			   and at its rim (soft, never a cartoon outline) */ ''}
+			float m = vnoise( cp / 0.007 ) * 0.65 + vnoise( cp / 0.0028 ) * 0.35;
+			albedo = mix( uCol[ 2 ] * 0.9, uCol[ 3 ], smoothstep( 0.3, 0.75, m ) );
+			float mid = ( d - coreTop ) / max( coreBot - coreTop, 1e-4 );
+			albedo *= 0.86 + 0.14 * sin( 3.14159265 * clamp( mid, 0.0, 1.0 ) );
+			albedo *= 1.0 - 0.22 * ( 1.0 - smoothstep( 0.0, 0.0016, min( d - coreTop, coreBot - d ) ) );
+			${/* cholesterol clefts (needles, glassy) and chalky calcium specks */ ''}
+			vec2 g = cp / 0.0042;
 			vec2 gi = floor( g );
 			float hh = h21( gi );
-			if ( hh > 1.0 - 0.22 * uPlq.w ) {
+			if ( hh > 1.0 - 0.12 * uPlq.w ) {
 				float a = 6.2831853 * h21( gi + 7.0 );
 				vec2 f = fract( g ) - 0.5;
 				float along = dot( f, vec2( cos( a ), sin( a ) ) );
 				float across = dot( f, vec2( -sin( a ), cos( a ) ) );
-				float needle = ( 1.0 - smoothstep( 0.05, 0.09, abs( across ) ) ) * ( 1.0 - smoothstep( 0.3, 0.42, abs( along ) ) );
-				albedo = mix( albedo, uCol[ 15 ], needle * 0.85 );
-			} else if ( hh < 0.05 * uPlq.w && d > ( coreTop + coreBot ) * 0.5 ) {
+				float aw = max( fwidth( across ), 0.02 );
+				float needle = ( 1.0 - smoothstep( 0.06 - aw, 0.06 + aw, abs( across ) ) ) * ( 1.0 - smoothstep( 0.24, 0.36, abs( along ) ) );
+				albedo = mix( albedo, uCol[ 15 ] * 1.05, needle * 0.9 );
+			} else if ( hh < 0.02 * uPlq.w && d > ( coreTop + coreBot ) * 0.5 ) {
 				float spot = 1.0 - smoothstep( 0.18, 0.3, length( fract( g ) - 0.5 ) );
 				albedo = mix( albedo, uCol[ 16 ], spot );
 			}
@@ -478,27 +613,51 @@ void main() {
 		}
 		if ( heal > 0.01 && d < healT ) albedo = mix( albedo, vec3( 0.80, 0.76, 0.68 ), 0.6 );
 		if ( heal > 0.01 ) albedo *= 1.0 - 0.18 * heal * ( 1.0 - smoothstep( 0.0, 0.0007, abs( d - healT ) ) );
-		${/* the crack: the cap line breaks, pale paste shows (nothing red) */ ''}
-		float crack = uHeal.w * ( 1.0 - smoothstep( 0.006, 0.01, abs( x - uClot.w ) ) );
-		if ( crack > 0.01 && d < coreBot && deep > 0.01 ) albedo = mix( albedo, uCol[ 2 ] * 0.92, crack );
+		${/* the tear (uHeal.w 0..1, no clock; T-009): a ragged wedge from the
+		   lining down through the thin cap into the core, widest at the top;
+		   the core's paste shows in it, in its own shadow (nothing red) */ ''}
+		float tear = uHeal.w;
+		float fis = 0.0;
+		float fisEdge = 0.0;
+		if ( tear > 0.001 && deep > 0.01 ) {
+			float reach = tear * ( coreTop + 0.009 );
+			float jag = 0.0016 * sin( d * 1900.0 + 1.3 ) + 0.0009 * sin( d * 4700.0 );
+			float dxf = abs( x - uClot.w - jag );
+			float halfW = 0.0055 * tear * ( 1.0 - smoothstep( 0.0, max( reach, 1e-4 ), d ) ) + 0.0003;
+			float inR = 1.0 - smoothstep( reach - 0.0006, reach, d );
+			fis = inR * ( 1.0 - smoothstep( halfW, halfW + 0.0005, dxf ) );
+			fisEdge = inR * ( 1.0 - smoothstep( halfW + 0.0003, halfW + 0.0022, dxf ) ) * ( 1.0 - fis );
+			albedo *= 1.0 - 0.35 * fisEdge;
+			albedo = mix( albedo, uCol[ 2 ] * mix( 0.28, 0.6, smoothstep( 0.0, reach, d ) ), fis );
+		}
 		${/* lining: a fine bright line at the top of the inner layer */ ''}
 		float lining = 1.0 - smoothstep( lw * 0.45, lw * 0.6, d );
-		if ( crack > 0.5 ) lining *= 0.0;
+		lining *= 1.0 - max( fis, fisEdge );
 		albedo = mix( albedo, uCol[ 0 ] * 1.06, lining );
-		${/* inner elastic sheet: a thin wavy line at the bottom */ ''}
+		${/* inner elastic sheet: a fine BRIGHT glassy wavy line (T-009), with a
+		   faint shadow on its media side so it stays crisp on the rose */ ''}
 		float wave = 0.0009 * sin( x * 900.0 );
-		albedo = mix( albedo, uCol[ 5 ], 1.0 - smoothstep( lw * 0.32, lw * 0.5, abs( T - d - lw * 0.4 + wave ) ) );
+		float iel = T - d - lw * 0.4 + wave;
+		albedo *= 1.0 - 0.25 * ( 1.0 - smoothstep( lw * 0.3, lw * 0.6, abs( iel + lw * 0.55 ) ) );
+		albedo = mix( albedo, vec3( 1.02, 0.97, 0.95 ), 1.0 - smoothstep( lw * 0.22, lw * 0.42, abs( iel ) ) );
 		${/* stent strut sections: small squares at the channel edge */ ''}
 		if ( uStent.y > 0.01 && vC.w > 0.5 ) {
 			float sq = step( abs( fract( ( x - uStent.z ) / 0.048 + 0.5 ) - 0.5 ) * 0.048, 0.0014 ) * step( d, 0.0028 );
 			albedo = mix( albedo, uCol[ 13 ], sq * uStent.y );
 		}
 	} else if ( code == 2 ) {
-		${/* middle layer: fine stripes round the vessel (ticks across the band) */ ''}
+		${/* middle layer: fine stripes round the vessel (ticks across the band,
+		   F-032, K.2.2; never stripes along it); T-009: a little darker at its
+		   two boundaries so the band reads as a layer, and a fine glassy
+		   outer elastic line at its outside */ ''}
 		albedo = uCol[ 6 ] * ( 0.9 + 0.1 * step( 0.5, fract( x / 0.0036 + 0.3 * sin( vB.x * 300.0 ) ) ) );
+		albedo *= 0.9 + 0.1 * smoothstep( 0.0, 0.0018, min( d, T - d ) );
+		albedo = mix( albedo, vec3( 0.98, 0.9, 0.88 ), 0.6 * ( 1.0 - smoothstep( lw * 0.15, lw * 0.35, T - d ) ) );
 	} else if ( code == 3 || code == 4 ) {
 		${/* outer layer: loose weave, a few tiny vessel dots */ ''}
-		albedo = uCol[ 7 ] * ( 0.93 + 0.07 * sin( x * 700.0 ) * sin( vB.x * 650.0 ) );
+		${/* loose wavy collagen running along the vessel (T-009) */ ''}
+		float ua = ( vB.x + 0.0022 * sin( x * 95.0 + vB.x * 120.0 ) ) / 0.0032;
+		albedo = uCol[ 7 ] * ( 0.9 + 0.07 * vnoise( vec2( x * 140.0, ua ) ) + 0.06 * lineAA( ua, 0.12 ) );
 		vec2 g = cp / 0.006;
 		float dot1 = step( 0.86, h21( floor( g ) ) ) * ( 1.0 - smoothstep( 0.1, 0.18, length( fract( g ) - 0.5 ) ) );
 		albedo = mix( albedo, uCol[ 6 ] * 0.7, dot1 * 0.7 );
@@ -532,6 +691,29 @@ void main() {
 		if ( vB.x < vB.w - 0.0005 ) { albedo = clotColour( x, cp ); unlit = false; }
 	} else if ( code == 13 ) {
 		albedo = uCol[ 23 ];
+	} else if ( code == 14 ) {
+		${/* guide wire: satin steel, the soft tip a darker coil (radiopaque) */ ''}
+		albedo = uCol[ 14 ] * ( 1.0 - 0.35 * ( 1.0 - smoothstep( 0.02, 0.03, d ) ) * ( 0.6 + 0.4 * lineAA( x / 0.0025, 0.2 ) ) );
+		wet = 1.6;
+	} else if ( code == 15 ) {
+		albedo = uCol[ 26 ];
+		wet = 0.9;
+	} else if ( code == 16 ) {
+		${/* balloon film: pale, a faint pleat shading when folded; two marker
+		   bands at the shoulders; on the stent's balloon the crimped stent
+		   (zig-zag steel) opens with it */ ''}
+		float infl = T;
+		albedo = uCol[ 25 ] * ( 0.86 + 0.14 * abs( cos( 1.5 * vB.y ) ) * ( 1.0 - infl ) );
+		float mk = abs( abs( d ) - uTool2.y + 0.008 );
+		albedo = mix( albedo, uCol[ 14 ] * 0.5, 1.0 - smoothstep( 0.003, 0.0045, mk ) );
+		if ( uTool.w > 1.5 && uTool.w < 2.5 ) {
+			float crowns = vB.y / 6.2831853 * 8.0;
+			float zig = abs( fract( crowns ) - 0.5 ) * 2.0;
+			float dz = abs( fract( d / 0.048 ) - 0.5 - ( zig - 0.5 ) * 0.7 );
+			float strut = 1.0 - smoothstep( 0.03, 0.055, dz );
+			albedo = mix( albedo, uCol[ 13 ], strut * 0.9 );
+		}
+		wet = 1.2;
 	}
 	if ( code == 4 || code == 6 ) {
 		${/* the cut mark where the ring is taken: short steel ticks at the
@@ -548,8 +730,11 @@ void main() {
 	} else {
 		float ndl = dot( N, uKeyDir );
 		float wrap = max( ( ndl + uWrap ) / ( 1.0 + uWrap ), 0.0 );
-		vec3 fill = mix( uGroundColor, uSkyColor, 0.5 + 0.5 * N.y );
-		colour = albedo * ( uKeyColor * wrap + fill ) * ( 1.0 + 0.16 * bevel );
+		${/* the channel's far half faces down at its top: its fill is lifted
+		   toward the bright side (light bounced inside the open tube), so
+		   the top of the channel never goes muddy (T-009) */ ''}
+		vec3 fill = mix( uGroundColor, uSkyColor, code == 0 ? max( 0.5 + 0.5 * N.y, 0.72 ) : 0.5 + 0.5 * N.y );
+		colour = albedo * ( uKeyColor * wrap + fill ) * ( 1.0 + 0.16 * bevel ) * ( 1.0 + uShow.y * ( code == 0 ? 0.3 : 1.0 ) );
 		if ( wet > 0.0 && uWet > 0.0 ) {
 			${/* broad wet sheen: Schlick (F0 about 0.02) on the analytic
 			   two-colour room reflection plus a soft window lobe */ ''}
@@ -581,7 +766,7 @@ function litFrom(hex, light) {
  * @param {0|1} o.mode  0 legacy Scene 4 (baked), 1 cutaway (state uniforms)
  * @param {object} [o.light]  uniform objects { uKeyDir, uKeyColor, uSkyColor,
  *   uGroundColor } (shared by reference, e.g. ROOM_SHARED); default: own
- * @param {number[]} [o.colors]  24 sRGB hex values (default MODEL_COLOR_SLOTS)
+ * @param {number[]} [o.colors]  28 sRGB hex values (default MODEL_COLOR_SLOTS)
  * @param {THREE.Color} [o.litReference]  the light the palette's lit values
  *   are divided by (default the room daylight, linear)
  * @param {number} [o.wrap]  wrap of the key (0.5 = the Scene 4 model)
@@ -611,6 +796,10 @@ export function createModelMaterial(o = {}) {
 			uProf: { value: new THREE.Vector4(-0.18, -0.02, 0.22, 0.03) },
 			uCoreX: { value: new THREE.Vector4(-0.14, 0.16, -0.13, -0.145) },
 			uRing: { value: new THREE.Vector4(0, 0.26, 0, 0.015) },
+			uShow: { value: new THREE.Vector4(1, 0, 0.0135, 0) },
+			uTool: { value: new THREE.Vector4(-9, 0, 0, 0) },
+			uTool2: { value: new THREE.Vector4(0, 0.2, 0.03, 0.02) },
+			uTool3: { value: new THREE.Vector4(0.058, 0.0072, 0.018, -0.32) },
 	});
 	uniforms.uCol = { value: cols };
 	// light: by reference (not cloned by merge)

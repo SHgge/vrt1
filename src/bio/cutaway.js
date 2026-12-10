@@ -113,15 +113,61 @@ export const CUTAWAY_LAYOUT = Object.freeze({
  * the drawn red cell is 0.5 degree at the cut face's real distance; N =
  * drawn / (7.8 um x M), two significant figures. ONE N for every kind.
  */
-export function cutawayCellEnlargement(distance = CUTAWAY_LAYOUT.distance) {
+export function cutawayCellEnlargement(distance = CUTAWAY_LAYOUT.distance, magnification = CUTAWAY.magnification) {
 	const drawn = 2 * distance * Math.tan((0.25 * Math.PI) / 180);
-	const raw = drawn / (7.8e-6 * CUTAWAY.magnification);
+	const raw = drawn / (7.8e-6 * magnification);
 	const p = Math.pow(10, Math.floor(Math.log10(raw)) - 1);
 	const N = Math.round(raw / p) * p;
 	return { N, drawnRedCellM: drawn, raw };
 }
 
 const ENLARGE = cutawayCellEnlargement();
+
+/**
+ * Route V's lengthwise section (V3.1, D-047; bio V3.1 Q-A, FACTS F-185
+ * round 8 (l)): the SAME model drawn `scale` times larger. The scale is
+ * the ONE constant of src/sim/params-v31.js (SECTION_SCALE 2.5, so M =
+ * 2.5 x 40 = 100; never typed here). Design numbers for xr's placement
+ * (face centre at `distance`, about 52 degrees wide), N at the 0.5-degree
+ * rule (17), and `cellLocalM`: the drawn red cell in the model's OWN
+ * (unscaled 40x) metres (the sim's lanes and the clot's packed cells).
+ * The ring section on its arm is hidden on V3.1 (a clean cut).
+ */
+export function sectionLayoutV31(scale, distance = 1.55) {
+	const magnification = CUTAWAY.magnification * scale;
+	const e = cutawayCellEnlargement(distance, magnification);
+	const deg = (m) => +((2 * Math.atan(m / 2 / distance) * 180) / Math.PI).toFixed(1);
+	const height = 0.09 + 0.145; // outer layer top .. muscle sliver bottom (model m)
+	return {
+		scale,
+		magnification,
+		mmPerMetre: 1000 / magnification,
+		distance,
+		/** face centre elevation from E (design; xr rules) */
+		elevationDeg: 0,
+		widthDeg: deg(CUTAWAY.length * scale),
+		heightDeg: deg(height * scale),
+		lumenDeg: deg(2 * CUTAWAY.r0 * scale),
+		N: e.N,
+		cellLocalM: e.drawnRedCellM / scale,
+		/** the cap at 65 as drawn, m (bio V3.1 defect 6: at most about 1.3 cm) */
+		capAt65M: AGE_TABLE[AGE_TABLE.length - 1][5] * scale,
+	};
+}
+
+/** Tool layout of the in-program tools (model metres; V3.1 W7): wire
+ *  0.36 mm, the balloon's own shaft about 0.9 mm, the folded balloon about
+ *  1 mm over the plaque (F-123, F-125; K.2.8). */
+export const TOOLS_V31 = Object.freeze({
+	entry: CUTAWAY.xMin + 0.002, // flush with the upstream end face
+	wireR: 0.0072,
+	shaftR: 0.018,
+	centre: (CUTAWAY.plaqueStart + CUTAWAY.plaqueEnd) / 2,
+	half: (CUTAWAY.plaqueEnd - CUTAWAY.plaqueStart) / 2,
+	taper: 0.032,
+	folded: 0.02,
+	full: CUTAWAY.r0 - 0.002,
+});
 
 /** What the sim needs for the model cells (K.2.4). Cell geometry of
  *  src/bio is in scene metres at 20,000x; `scale` turns it into the model's
@@ -376,6 +422,14 @@ function buildCutawayGeometry() {
 			grid(3, 1, (i, j) => vert(0, j, K.ringDash, M.ringDash, 8, 9, a0 + ((a1 - a0) * i) / 3, rad));
 		}
 	}
+	// V3.1 tools (T-009): wire, the balloon's shaft, the balloon; hidden by
+	// the uniforms until used (no draw, no program of their own)
+	for (const [kind, code, along, around] of [
+		[0, K.wire, 120, 8],
+		[1, K.shaft, 40, 8],
+		[2, K.balloon, 48, 16],
+	])
+		grid(along, around, (i, j) => vert(i / along, 0, code, M.tool, kind, 0, (2 * Math.PI * j) / around, 0));
 	const g = new THREE.BufferGeometry();
 	// positions are computed in the shader; the attribute only carries the
 	// vertex count (bounding sphere set by hand below)
@@ -384,7 +438,7 @@ function buildCutawayGeometry() {
 	g.setAttribute('aCutB', new THREE.Float32BufferAttribute(B, 4));
 	g.setIndex(idx);
 	g.boundingSphere = new THREE.Sphere(new THREE.Vector3(0, 0.06, -0.05), 0.5);
-	g.boundingBox = new THREE.Box3(new THREE.Vector3(-0.31, -0.16, -0.15), new THREE.Vector3(0.31, 0.41, 0.07));
+	g.boundingBox = new THREE.Box3(new THREE.Vector3(-0.33, -0.16, -0.15), new THREE.Vector3(0.31, 0.41, 0.07));
 	g.name = 'Model_Cutaway_Geometry';
 	return g;
 }
@@ -470,11 +524,45 @@ export function createCutawayModel(o = {}) {
 	const frame = anchor('Model_Frame');
 	frame.position.set(0, CUTAWAY_LAYOUT.faceCentreLocalY, 0);
 
-	if (o.place !== false) {
+	// route V (V3.1): `scale` = src/sim SECTION_SCALE (M 100 from the one
+	// constant); the design placement (xr places it and may move it)
+	const v31 = o.layout === 'v31' ? sectionLayoutV31(o.scale) : null;
+	if (v31) {
+		const L = CUTAWAY_LAYOUT;
+		const yFace = L.eye[1] + v31.distance * Math.tan((v31.elevationDeg * Math.PI) / 180);
+		group.scale.setScalar(v31.scale);
+		group.position.set(0, yFace - L.faceCentreLocalY * v31.scale, -v31.distance);
+		mesh.userData.magnification = v31.magnification;
+	} else if (o.place !== false) {
 		const L = CUTAWAY_LAYOUT;
 		group.position.set(0, L.faceCentreY - L.faceCentreLocalY, -L.distance);
 		// the cut face turned to E (normal within 5 degrees of the line to E)
 		group.rotation.x = Math.atan2(L.faceCentreY - L.eye[1], L.distance);
+	}
+	// V3.1: the cut face 40 % brighter than the room's daylight gives
+	// (it stands alone on the dark slate, D-048; the room rig is shared)
+	u.uShow.value.set((o.ring === undefined ? !v31 : o.ring) ? 1 : 0, v31 ? 0.4 : 0, v31 ? v31.cellLocalM : CUTAWAY_CELLS.drawnRedCellM, 0);
+	const TV = TOOLS_V31;
+	u.uTool2.value.set(TV.centre, TV.half, TV.taper, TV.folded);
+	u.uTool3.value.set(TV.full, TV.wireR, TV.shaftR, TV.entry);
+	/** slide that puts the balloon's tip at the model's entry (< 0) */
+	const arrive = TV.entry - (TV.centre + TV.half + TV.taper);
+	/**
+	 * The sim's tools (src/sim/section-v31.js toolsAt + the after-stent
+	 * timeline: wireX, balloonArrive, balloonOpen, stentOpen, withdraw) as
+	 * the in-program tools: the balloon rides in on its shaft, opens, carries
+	 * the stent open (crimped struts on it while it is full), empties and
+	 * leaves without it. Returns the model's opening: never narrower than
+	 * what the full balloon pressed (0.85 x balloonOpen), so the channel
+	 * never closes again when the stent's hold starts. `tools: {}` hides
+	 * every tool.
+	 */
+	function applyTools(t, open) {
+		const on = t.balloonArrive > 0 && !(t.withdraw >= 1);
+		const kind = !on ? 0 : t.stentOpen > 0 ? (t.balloonOpen >= 0.999 && !(t.withdraw > 0) ? 2 : 3) : 1;
+		const wire = t.wireX === undefined || t.withdraw >= 1 ? TV.entry - 0.01 : t.wireX;
+		u.uTool.value.set(wire, t.balloonOpen || 0, arrive * (1 - t.balloonArrive + (t.withdraw || 0)), kind);
+		return Math.max(open || 0, 0.85 * (t.balloonOpen || 0));
 	}
 
 	const params = { ...STATES.today, ringX: C.throat, plasma: 0.12 };
@@ -551,6 +639,7 @@ export function createCutawayModel(o = {}) {
 		/** Any subset of the parameter set (numbers; see STATES). */
 		setParams(partial) {
 			Object.assign(params, partial);
+			if (partial.tools) params.stentOpen = applyTools(partial.tools, partial.stentOpen === undefined ? params.stentOpen : partial.stentOpen);
 			apply();
 		},
 		/**
@@ -570,6 +659,10 @@ export function createCutawayModel(o = {}) {
 			}
 			params.state = k < 0.5 ? a : b;
 			apply();
+		},
+		/** The ring section on its arm shown (Update 01) or hidden (V3.1). */
+		setRingVisible(on) {
+			u.uShow.value.x = on ? 1 : 0;
 		},
 		/** «Бодит цус» (K.2.6): the fluid face on; the sim hides its cells. */
 		setTrueBlood(on) {
@@ -610,7 +703,10 @@ export function createCutawayModel(o = {}) {
 				draws: 1 + (fragment.visible ? 1 : 0),
 				fragmentTriangles: fragment.geometry.attributes.position.count / 3,
 				programs: ['Bio_TreatmentModel', 'Bio_Tissue_mound (fragment)'],
-				N: CUTAWAY_CELLS.N,
+				N: v31 ? v31.N : CUTAWAY_CELLS.N,
+				magnification: mesh.userData.magnification,
+				ring: u.uShow.value.x > 0.5,
+				tools: u.uTool.value.toArray(),
 				state: params.state || 'today',
 			};
 		},
