@@ -701,7 +701,7 @@ if (shown.kind === 'fps') {
 		['read-out line 1', lines[0] || missing],
 		['read-out line 2', lines[1] || missing],
 		['read-out line 3', lines[2] || missing],
-		['report number', `${scalar(report.sequence)} of at most 10, ${scalar(report.sessionSeconds)} s into the session`],
+		['report number', `${scalar(report.sequence)} of at most ${scalar(report.reportMax === undefined ? 10 : report.reportMax)}, ${scalar(report.sessionSeconds)} s into the session${report.trigger === 'motion-window-end' ? ' (sent because a motion window closed)' : ''}`],
 		['session frame rate', pick('timing.frameRate')],
 		['settle', settleText(get(report, 'timing.settle'))],
 		['window', `${scalar(pick('timing.windowMs'))} ms`],
@@ -713,8 +713,60 @@ if (shown.kind === 'fps') {
 		['draw calls / triangles', `${scalar(pick('render.calls'))} / ${scalar(pick('render.triangles'))} (previous frame, both eyes)`],
 		errorRow,
 	]);
-	rest(['kind', 'lines', 'timing', 'sequence', 'sessionSeconds', 'collectedAt', 'collectionErrors']);
+	motionWindowRows();
+	rest(['kind', 'lines', 'timing', 'sequence', 'sessionSeconds', 'collectedAt', 'collectionErrors', 'motionWindows', 'trigger', 'reportMax']);
 	finish(0);
+}
+
+/**
+ * Motion windows (src/render/motion-window.js via src/dev/fps-hud.js; PERF_BUDGET D.7 V-R6, D.8 AP-3): every
+ * window of the SAME page load (same pageLoadedAt and sender, any fps report of it), the newest record of each
+ * window kept, oldest first. A report keeps at most 8 windows; the merge recovers the ones it has overwritten.
+ */
+function motionWindowRows() {
+	const mw = report.motionWindows;
+	heading('motion windows (approach glides, rides) - PERF_BUDGET D.8 AP-3 / D.7 V-R6');
+	if (mw === undefined) {
+		print(`${UNAVAILABLE}: a report from before the motion-window read-out existed`);
+		return;
+	}
+	if (!isObj(mw) || !Array.isArray(mw.list)) {
+		print(`${UNAVAILABLE}: motionWindows is not an object with a list`);
+		return;
+	}
+	const rules = isObj(mw.rules) ? mw.rules : {};
+	const page = report.pageLoadedAt;
+	const same = chosen.filter(
+		(e) => !e.broken && e.label === shown.label && e.sender.address === shown.sender.address && isObj(e.report) && e.report.pageLoadedAt === page && isObj(e.report.motionWindows) && Array.isArray(e.report.motionWindows.list),
+	);
+	const byKey = new Map();
+	for (const e of same.indexOf(shown) >= 0 ? same : same.concat([shown]))
+		for (const w of e.report.motionWindows.list) if (isObj(w)) byKey.set(`${w.id}@${w.startS}`, w);
+	const list = [...byKey.values()].sort((a, b) => (Number(a.startS) || 0) - (Number(b.startS) || 0));
+	table([
+		['rules', `missed / frames < ${scalar(rules.missedRatioBelow)}; longest interval < ${scalar(rules.longestIntervalBelowPeriods)} periods; p95 <= ${scalar(rules.p95AtMostPeriods)} periods (${scalar(rules.source)})`],
+		['judged on', shown.label === 'DEVICE' ? scalar(rules.judgedOn) : `${shown.label}: INFO only, not a headset result`],
+		['merged from', `${same.length} fps report(s) of this page load (${scalar(page)})`],
+	]);
+	if (!list.length) {
+		print('no motion window recorded in this page load (no approach glide or ride has started)');
+		return;
+	}
+	const rows = list.map((w) => [
+		`${scalar(w.id)} at ${w.sessionS === undefined || w.sessionS === null ? `page ${scalar(w.startS)}` : `session ${scalar(w.sessionS)}`} s`,
+		`${scalar(w.verdict)}: ${scalar(w.durationS)} s, ${scalar(w.frames)} frames, missed ${scalar(w.missed)} (ratio ${scalar(w.missedRatio)}), longest ${scalar(w.maxIntervalMs)} ms = ${scalar(w.maxPeriods)} P, p95 ${scalar(w.p95Periods)} P, period ${scalar(w.periodMs)} ms, pauses ${scalar(w.pauses)}` +
+			(Array.isArray(w.failing) && w.failing.length ? `; failing: ${w.failing.join('; ')}` : '') +
+			(w.note ? `; NOTE ${scalar(w.note)}` : ''),
+	]);
+	table(rows);
+	const closed = list.filter((w) => w.open === false);
+	const fails = closed.filter((w) => w.pass === false);
+	const open = list.length - closed.length;
+	print(
+		`SUMMARY: ${closed.length} closed window(s), ${closed.length - fails.length} pass, ${fails.length} fail` +
+			(open ? `, ${open} still open (partial, not judged)` : '') +
+			(shown.label === 'DEVICE' ? '' : ' - EMULATOR numbers: INFO only'),
+	);
 }
 
 // xrinfo (and sweep, until it has a view of its own: rows simply say "not in the report")

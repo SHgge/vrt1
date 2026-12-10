@@ -355,12 +355,20 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		let sceneHooks = frameHooks;
 		// `dev=play&audit=1`: the audits that watch every frame of the run
 		// (src/dev/audit-run.js) start before the driver acts.
-		if (params.dev === 'play' && params.audit && globals.lesson) auditRun = startAuditRun(globals, frameHooks);
+		if (params.dev === 'play' && params.audit && globals.lesson)
+			auditRun = startAuditRun(globals, frameHooks);
 		// `qa=restart` / `qa=restart0` use the same hold of the driver for the
 		// menu-restart checks, without the captures.
 		const pq = params.query || {};
-		if (params.dev === 'play' && (pq.pages === '1' || pq.qa) && globals.lesson) {
-			pageCapture = startPageCapture(globals, frameHooks, { params, capture: pq.pages === '1' });
+		if (
+			params.dev === 'play' &&
+			(pq.pages === '1' || pq.qa) &&
+			globals.lesson
+		) {
+			pageCapture = startPageCapture(globals, frameHooks, {
+				params,
+				capture: pq.pages === '1',
+			});
 			sceneHooks = pageCapture.sceneHooks;
 		}
 		// Any other dev mode is a dev scene in its own file,
@@ -459,12 +467,16 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 	await waitFrames(scene, frames);
 
 	// The playthrough enters the session itself (without xr=1).
-	if (params.xr || (params.dev === 'play' && renderer.xr.isPresenting)) report.xr = describeXR(globals);
+	if (params.xr || (params.dev === 'play' && renderer.xr.isPresenting))
+		report.xr = describeXR(globals);
 	if (fpsHud) {
 		// The read-out redraws twice per second: give it one more turn so
 		// the session lines are the ones reported and captured.
 		await new Promise((resolve) => setTimeout(resolve, 700));
 		report.fps = { lines: fpsHud.lines, fits: fpsHud.fits };
+		// Motion windows with their V-R6 / AP-3 verdicts (emulator: INFO).
+		const windows = fpsHud.windowsNow();
+		if (windows.length) report.fps.windows = windows;
 		// Present only after a report to the Mac was attempted (10 s into
 		// the session): a normal capture is over before that.
 		if (fpsHud.reports) report.fps.reports = fpsHud.reports;
