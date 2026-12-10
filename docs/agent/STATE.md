@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-09 20:45 +0800 | HEAD at update: 552f910 (+ this commit) | Branch: dev
+Updated: 2026-12-10 11:59 +0800 | HEAD at update: 2299ba0 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -12,7 +12,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   D-043 layout DONE 6591ec1; glass x1.2 c14f21e (D-044). Owner 16:27: no capsule in the room, panels farther -> D-045.
   D-046 (17:05) experience first / backdrop / WOW ride+sound -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
   D-047 (18:08): approach motion, real ride, lengthwise section, no question panels, no console ring. V3.1 doc DONE 17646b3. Art pass 1 DONE 5fc96d2 (ride look, -15 kB);
-  backdrop slate D-048. RUNNING: xr (approach/ride/room pool; F-1 body-clear fix relayed), art (section drama + ride pass 2). Next: lesson build in u02-lesson.js.
+  backdrop slate D-048. RUNNING (resumed 12-10 12:00 after overnight cut): xr a9fd990 (approach/ride/room, ECG out of main, F-1), art a933046 (ART_BIBLE V.12, hand-back). Next: lesson build in u02-lesson.js.
   QA DONE 72c9020: u02 audit runs (19/21 FAIL F-1 L0 side panels over glass body, F-2 zoom 12.1 needs xr limit 14); audio 36/27/37 PASS;
   u01 34/35 under load (F-8): rerun on a quiet committed tree before release. Report docs/reviews/qa-2026-12-09-u02-audit.md.
   T-009 design doc DONE 425e79d; bio DONE 7c4a529 (no visual pulse in ride; lateral tumble <=10 deg/s). Sound DONE 2439021. Re-launch any agent that is missing.
