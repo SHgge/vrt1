@@ -16,10 +16,7 @@ import { U01_SCENE_BUDGETS, planSteps, u01FromLocation } from '../lesson/plan-u0
 import { isDemo, pauseLengthFromLocation, pauseWaitSeconds, previewFromLocation, routeFromLocation, u02FromLocation } from '../lesson/route.js';
 import { createEngine } from '../lesson/engine.js';
 import { createLog } from '../lesson/log.js';
-import { createP0Outlines } from './p0-outline.js';
-import { createScene0 } from './scene0.js';
 import { createStage } from './stage.js';
-import { createWorld0 } from './world0.js';
 import { getTier } from '../render/tier.js';
 import { playCue } from '../audio/engine.js';
 import { registerWarmObjects } from '../render/warmup.js';
@@ -32,10 +29,16 @@ import { setTapMode } from '../core/tap-tab.js';
  * warm-up and the VR button. Nothing is fetched after the session starts.
  * The no-op catch only keeps an early failure from being reported twice;
  * the await below still throws it (index.js shows the load failure).
+ * Scene 0's world, script and outlines ride in the same chunk (PERF_BUDGET
+ * E.1.0, T-009: main chunk -30.4 kB; every route that builds Scene 0
+ * fetches `boot-scene1` anyway, so the student-JS sum does not change).
  */
 const scene1Chunk = Promise.all([
 	import(/* webpackChunkName: "boot-scene1" */ './world1.js'),
 	import(/* webpackChunkName: "boot-scene1" */ './scene1.js'),
+	import(/* webpackChunkName: "boot-scene1" */ './world0.js'),
+	import(/* webpackChunkName: "boot-scene1" */ './scene0.js'),
+	import(/* webpackChunkName: "boot-scene1" */ './p0-outline.js'),
 ]);
 scene1Chunk.catch(() => {});
 
@@ -83,7 +86,7 @@ if (roomChunk) roomChunk.catch(() => {});
  * @param {{ renderer, scene, camera, cockpit, interactions }} o
  */
 export async function createLessonApp({ renderer, scene, camera, cockpit, interactions }) {
-	const [{ createWorld1 }, { createScene1 }] = await scene1Chunk;
+	const [{ createWorld1 }, { createScene1 }, { createWorld0 }, { createScene0 }, { createP0Outlines }] = await scene1Chunk;
 	// Route V (u02): its chunk (strings included) before anything is built.
 	const u02mod = u02Chunk ? await u02Chunk : null;
 	const t0 = performance.now();
