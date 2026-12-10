@@ -116,12 +116,24 @@ const CHOICE = {
 	'V7-02': ['case-1'],
 	'V7-03': ['risk-1', 'risk-2', 'risk-3'],
 	'V7-04': ['finish'],
+	// Route V3.1 (T-009 step 3, EXPERIENCE-V3.1 W0-W8): the ride's «Явах»
+	// (`ridewin=1`: «Цонхоор харах»), «Бодит цус», «Энд үзэх» (s3=diagram:
+	// «Үргэлжлүүлэх»), «Судсанд орох», «Дуусгах»; the diagram / bridge pages.
+	'W3-01': ['ride-go', 'true-blood'],
+	'W5-01': ['s3-here', 'continue'],
+	'W5-90': ['continue'],
+	'W8-01': ['enter-artery', 'ride-go'],
+	'W8-02': ['finish'],
 };
+/** Steps with a ride page (the `ridewin=1` swap). */
+const RIDE_STEPS = new Set(['V3-02', 'V5-02', 'V6-03', 'W3-01', 'W8-01']);
 /** Route V steps that run a scene-0 step's script (src/scenes/u02-lesson.js). */
-const STEP_ALIAS = { 'V0-01': 'S0-01', 'V0-02': 'S0-03' };
+const STEP_ALIAS = { 'V0-01': 'S0-01', 'V0-02': 'S0-03', 'W0-01': 'S0-01', 'W0-02': 'S0-03' };
 /** Scene 4: the catheter button's hold per mode (ms; UI-67 <= 5 s of
  *  holding: the controls end each hold themselves). */
 const CATHETER_HOLD_MS = { advance: 5300, inflate: 5600, stent: 4600 };
+/** Route V3.1: one hold on the lever (a stretch is <= 5 s of holding). */
+const LEVER_HOLD_MS = 5600;
 const CATHETER_ID = 'Cockpit_CatheterButton';
 const SCREEN_ID = 'Device_AngioScreen';
 /** World / slot targets per step, when the panel offers no button. */
@@ -171,6 +183,15 @@ const WORLD = {
 	'V5-05': { target: 'Model_Heart_Patient_L2' },
 	'V6-01': { target: 'Cockpit_BalloonButton', holdMs: 3600 },
 	'V6-02': { target: 'Cockpit_BalloonButton', holdMs: 3600 },
+	// Route V3.1: the level targets and rings of the body room, the hold
+	// lever (each stretch <= 5 s held; the lever ends the hold at its stop).
+	'W1-01': { target: 'Body_Heart' },
+	'W2-01': { target: 'Model_Heart_LAD' },
+	'W4-01': { target: 'Cockpit_HoldLever', holdMs: LEVER_HOLD_MS },
+	'W5-01': { target: 'Cockpit_HoldLever', holdMs: LEVER_HOLD_MS },
+	'W6-01': { targets: ['Section_Heart', 'Model_Heart_Patient_L2'] },
+	'W7-01': { targets: ['Model_Heart_LAD', 'Cockpit_HoldLever'], hold: { Cockpit_HoldLever: LEVER_HOLD_MS } },
+	'W8-01': { targets: ['Section_Heart', 'Body_Return'] },
 };
 /** Update 01 world targets that replace a T-006 entry of WORLD. */
 const WORLD_U01 = {
@@ -876,7 +897,7 @@ export function startDevScene(globals, frameHooks, options) {
 				return pressButton(shown.kind, order[k]);
 			}
 		}
-		const choice = vstep === 'V3-02' || vstep === 'V5-02' || vstep === 'V6-03' ? (CHOICE[vstep] || []).map((x) => (x === 'ride-go' && q.ridewin ? 'ride-window' : x)) : CHOICE[vstep] || CHOICE[step] || [];
+		const choice = RIDE_STEPS.has(vstep) ? (CHOICE[vstep] || []).map((x) => (x === 'ride-go' && q.ridewin ? 'ride-window' : x)) : CHOICE[vstep] || CHOICE[step] || [];
 		for (const id of choice) if (ids.includes(id)) return pressButton(shown.kind, id);
 		const sc4 = lesson.preview && lesson.preview.world4;
 		if (sc4 && /^S4-0[1-6]$/.test(step)) {
@@ -896,7 +917,7 @@ export function startDevScene(globals, frameHooks, options) {
 		if (!w) return null;
 		if (w.targets) {
 			const id = w.targets.find((x) => usableNow(x));
-			return id ? pressTarget(id) : null;
+			return id ? pressTarget(id, { holdMs: (w.hold && w.hold[id]) || 0 }) : null;
 		}
 		if (w.scan) return scan(w.scan);
 		if (w.points && lesson.preview) {

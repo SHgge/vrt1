@@ -55,12 +55,13 @@ import { LEGEND, faceEye, roomPoint } from '../core/room-layout.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
 import { META, STRINGS, fill, groupDigits } from '../lesson/strings.js';
 import { ROUTE_V_RIDE_S, applyRidePreset, computeRideProfile, createRideController, getRideLedger, getRideSettings, parseRideMotionTest, parseRidePreset, routeVMotionPreview, setRideAsCell } from '../core/ride.js';
-import { SECTION_HOLDS, SECTION_MAGNIFICATION, SECTION_SCALE } from '../sim/params-v31.js';
+import { SECTION_MAGNIFICATION, SECTION_SCALE } from '../sim/params-v31.js';
 import { WORLD_MIX_UNIFORMS, addWorldFadeGuard, isWorldFadeRunning, startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
 import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { blockModelFlow, enterAudioBody, getMonitorReading, playCue, returnModelFlow, setLevel as setAudioLevel, setStairs as setAudioStairs, setBodyAnchor, setModelAnchor, setModelFlow, setMonitorAnchor, startLapse, startRide as startRideAudio, stopRide as stopRideAudio } from '../audio/engine.js';
 import { createAgeDial, createReplayDial } from '../core/time-dials.js';
 import { createLadStory, levelLabels } from '../sim/body-u02.js';
+import { createLeukoRuffleTexture, createPlateletGeometry } from '../bio/small-cells.js';
 import { createRide, rideProfileInputs, rideSpeedFactor, rideV31 } from '../sim/ride.js';
 import { getSessionState, subscribeSessionState } from '../core/session-state.js';
 import { lapseValue, magValue, replayValue, scaleValue, thinValue, twoFigures } from './strip-values.js';
@@ -73,11 +74,11 @@ import { createCardiacDriver } from '../sim/cardiac.js';
 import { createCountdownMark } from '../core/countdown-mark.js';
 import { createCutawayFlow } from '../sim/cutaway.js';
 import { createHoldLever } from '../core/hold-lever.js';
-import { createLeukoRuffleTexture } from '../bio/small-cells.js';
 import { createLevelController } from '../core/levels.js';
 import { createPodHull } from '../bio/pod.js';
 import { createRideWall } from '../bio/wall.js';
 import { createRoomLegend } from '../core/room-legend.js';
+import { createSectionStory } from '../sim/section-v31.js';
 import { createTestMark } from '../core/countdown-mark.js';
 import { createU02Room } from '../core/u02-room.js';
 import { hitPlane } from '../core/room-marks.js';
@@ -407,6 +408,61 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		pushStrip();
 	}
 	setCut('age15');
+	// T-009 step 3 (lesson glue, V3.1 W4 / W5 / W7): the sim's section story
+	// drives the section from the HOLD progress (src/sim/section-v31.js):
+	// the age, the tear, the live clot with its own caught cells, the
+	// wire / balloon / stent and the flow back; it pushes the art's numbers
+	// (onArt -> cutaway.setParams). From the tear on (`storyDriven`) the
+	// named cutaway states are no longer seeked: the story's numbers stand.
+	const story = createSectionStory(cutFlow, {
+		materials: createCutawayCellMaterials({ ruffle }),
+		onArt: (p) => cutaway.setParams(p),
+		demo,
+	});
+	const storyDriven = () => story.tear > 0;
+	let flowBackSeen = false;
+	let balloonDone = false;
+	/** A sim hold timeline as the lever's `hold` (from / stops / seconds /
+	 *  stretch / value of the timeline; begin / advance / release of the
+	 *  story part, which also moves the model and the art). */
+	function leverHold(part, seek) {
+		const h = part.hold;
+		return {
+			get from() {
+				return h.from;
+			},
+			get stops() {
+				return h.stops;
+			},
+			get seconds() {
+				return h.seconds;
+			},
+			get stretch() {
+				return h.stretch;
+			},
+			get value() {
+				return h.value;
+			},
+			begin: () => part.begin(),
+			advance: (dt) => part.advance(dt),
+			release: () => part.release(),
+			seek,
+		};
+	}
+	const ageLever = leverHold(story.age, (v) => story.age.seek(v));
+	const clotLever = leverHold(story.clotHold, (v) => {
+		story.clotHold.hold.seek(v);
+		story.setClot(v, { live: false });
+	});
+	const toolLever = leverHold(story.tools, (v) => {
+		story.tools.hold.seek(v);
+		story.tools.set(v);
+	});
+	/** The model's flow sound for the story state in force (the L3 swap). */
+	function storySound() {
+		if (story.fill >= 1 && !flowBackSeen) blockModelFlow();
+		else setModelFlow({ flow: 1 }, 0.4);
+	}
 
 	// The age dial (src/core time-dials) on the cutaway: one press, one run
 	// of its ten (or twenty, thirty) years; the heartbeat rests during a run.
@@ -480,16 +536,17 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 
 	// ── The hold lever (T-009, V3.1: replaces the age dial, the replay dial
 	// and the balloon / stent buttons on route V; src/core/hold-lever.js).
-	// The run helpers below drive today's sim / art calls; the sim's
-	// hold-driven APIs (advanceAge, setClot, tools by progress) replace them
-	// when they land (the lesson's calls stay the same).
+	// T-009 step 3 (lesson glue): each run is the sim story's own hold
+	// timeline (`leverHold` above): the lever feeds it the held seconds and
+	// takes its stops; the story moves the model, its cells and the art.
 	const lever = createHoldLever({
 		interactions,
 		side: stage.controlSide,
 		onEvent: (e) => {
 			logEvent(`lever:${e.type}${e.i !== undefined ? `:${e.i}` : ''}`);
-			if (e.type === 'hold-start') stage.emit({ type: 'lever', what: 'hold', i: e.i, action: true });
 			if (e.type === 'release' && leverKind === 'age') endAgeStretch();
+			if (e.type === 'hold-start' || e.type === 'release' || e.type === 'stop') pushStrip();
+			if (e.type === 'hold-start') stage.emit({ type: 'lever', what: 'hold', i: e.i, kind: leverKind, action: true });
 			if (e.type === 'stop') stage.emit({ type: 'lever', what: 'stop', i: e.i, value: e.value, kind: leverKind, action: true });
 			if (e.type === 'done') stage.emit({ type: 'lever', what: 'done', kind: leverKind });
 		},
@@ -501,35 +558,25 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	function endAgeStretch() {
 		if (!ageStretch) return;
 		ageStretch = null;
-		cutFlow.setAgeRun(false);
 		runLapse = null;
 		pushStrip();
 	}
-	/** W4: hold to move time (stops = ages); {MO} per stretch = years x 12 / held seconds (S-10). */
-	// Hold lengths: the sim's SECTION_HOLDS (age 4/4/4/5 s, demo 5/5; clot
-	// 4 + 4; tools 4 each). `hold`: the sim's story timeline (createSectionStory
-	// .age / .clotHold / .tools), fed the held seconds by the lever.
-	const ageHolds = demo ? SECTION_HOLDS.ageDemo : SECTION_HOLDS.age;
-	function holdAge({ stops = ageHolds.stops, from = null, stretchS = ageHolds.seconds, hold = null } = {}) {
+	/** W4: hold to move time; stops = ages (sim SECTION_HOLDS: 25 / 35 /
+	 *  45 / 65 in 4 / 4 / 4 / 5 s held, demo 35 / 65 in 5 + 5 s); «{MO}» of
+	 *  each stretch from the sim's table (F-153 round 8 (a), S-10). */
+	function holdAge() {
 		leverKind = 'age';
-		const start = hold ? hold.from : from === null ? lad.state.age : from;
 		lever.configure({
 			symbol: 'time',
-			from: start,
-			stops,
-			stretchS,
-			hold,
+			hold: ageLever,
 			onAdvance: (age, _dt, i) => {
 				if (!ageStretch) {
-					const a = i === 0 ? start : stops[i - 1];
-					const sec = Array.isArray(stretchS) ? stretchS[i] : stretchS;
+					const row = story.ageTable[Math.min(i, story.ageTable.length - 1)];
 					ageStretch = { i };
-					runLapse = { years: stops[i] - a, seconds: sec, MO: Math.round(((stops[i] - a) * 12) / sec) };
-					cutFlow.setAgeRun(true);
+					runLapse = { years: row.years, seconds: row.seconds, MO: row.MO };
 					pushStrip();
 				}
-				cutaway.setAge(age);
-				cutFlow.setAge(age);
+				lad.setAge(age);
 			},
 			onStop: (_i, age) => {
 				endAgeStretch();
@@ -540,50 +587,48 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		});
 		return lever;
 	}
-	/** W5: hold to grow the clot (fill 0..1; stops e.g. [0.45, 1]). */
-	function holdClot({ stops = [0.45, 1], stretchS = SECTION_HOLDS.clot.seconds, hold = null } = {}) {
+	/** W5: hold to grow the clot (the story's two stops: the pale head at
+	 *  T 8.5 min, the block at 17 min; «{R}× хурдан» while held, F-154). */
+	function holdClot() {
 		leverKind = 'clot';
-		let shown = 'crack';
 		lever.configure({
 			symbol: 'clot',
-			from: 0,
-			stops,
-			stretchS,
-			hold,
-			onAdvance: (f) => {
-				const want = f >= 1 ? 'blocked' : f >= 0.8 ? 'redClot' : f >= 0.45 ? 'paleClot' : 'crack';
-				if (typeof cutFlow.setClot === 'function') cutFlow.setClot(f, { live: true });
-				if (want !== shown) {
-					shown = want;
-					setCut(want, { t: 0 });
+			hold: clotLever,
+			onStop: (i) => {
+				if (i === story.clotHold.hold.stops.length - 1) {
+					cutName = 'blocked';
+					if (levels && levels.level === 'L3') {
+						cutSound = 'blocked';
+						blockModelFlow();
+					}
 				}
+				pushStrip();
 			},
 		});
 		return lever;
 	}
-	/** W7: hold the tools ('wire' | 'balloon' | 'stent'), progress 0..1. */
-	function holdTool(kind, { stops = [1], stretchS = SECTION_HOLDS.tools.seconds[['wire', 'balloon', 'stent'].indexOf(kind)] || 4, hold = null } = {}) {
+	/** W7: hold the tools: one story timeline 0..3 (stops 1 wire across, 2
+	 *  balloon open, 3 stent open); the lesson calls holdTool again with the
+	 *  next tool's symbol after each stop (the timeline goes on where it is). */
+	function holdTool(kind) {
 		if (!['wire', 'balloon', 'stent'].includes(kind)) throw new Error(`u02: unknown tool "${kind}"`);
 		leverKind = kind;
 		lever.configure({
 			symbol: kind,
-			from: 0,
-			stops,
-			stretchS,
-			hold,
-			onAdvance: (p) => {
-				if (kind === 'balloon') cutFlow.setBalloon(p);
-				else if (kind === 'stent') cutFlow.setStent(p);
-			},
+			hold: toolLever,
 			onStop: (i) => {
-				if (i === stops.length - 1) setCut(kind);
+				cutName = ['wire', 'balloon', 'stent'][i] || cutName;
+				if (i >= 1) balloonDone = true;
+				pushStrip();
 			},
 		});
 		return lever;
 	}
 
 	// ── The ride (L4) ────────────────────────────────────────────────────
-	const simRide = createRide({ seed: 1 });
+	// Art 2635582 (bio F-017): the ride's platelet is the smooth pale lens
+	// (24 x 9 sides; same program, geometry only).
+	const simRide = createRide({ seed: 1, geometries: { platelet: createPlateletGeometry('ride') } });
 	simRide.root.visible = false;
 	root.add(simRide.root);
 	const rideWall = createRideWall({ depth: simRide.labels.d });
@@ -746,7 +791,13 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					fn();
 				}
 				cutSound = null;
-				if (e.to === 'L3') setCut(cutName);
+				if (e.to === 'L3') {
+					// V3.1: from the tear on the story's numbers stand (no seek).
+					if (storyDriven()) {
+						cutSound = cutName;
+						storySound();
+					} else setCut(cutName);
+				}
 			}
 			if (e.type === 'level') {
 				lastLevel = e;
@@ -803,9 +854,19 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			return [fill('STRIP.fld.mag', { MAG: num(M) })[0], '', bodyTime(L), thinValue(0)];
 		}
 		if (L === 'L3') {
+			// V3.1 (bio 2026-12-09 V3.1 defects 1-2, F-154 rounds 9-11): ONE
+			// clock per frame, read from the section's own time mode: the age
+			// hold «Секундэд {MO} сар», the clot hold «{R}× хурдан», the tear
+			// «Загвар», the flow at a stop «{F}× удаан» (or «Зогссон» at the
+			// block); the tools' holds «Товчилсон».
+			const tm = cutFlow.labels.timeMode;
 			let time;
 			if (runLapse) time = lapseValue({ MO: runLapse.MO, Y: null });
 			else if (replayOn) time = replayValue(twoFigures(REPLAY.factor));
+			else if (tm === 'fast') time = fill('STRIP.fld.time.5', { R: num(story.labels.Rlabel) })[0];
+			else if (tm === 'model') time = STRINGS['STRIP.fld.time.8'];
+			else if (tm === 'slow') time = fill('STRIP.fld.time.3', { F: num(cutFlow.labels.Klabel) })[0];
+			else if (tm === 'still') time = STRINGS['STRIP.fld.time.1'];
 			else time = cutName === 'blocked' || cutName === 'wire' || cutName === 'balloon' || cutName === 'stent' ? STRINGS['STRIP.fld.time.1'] : STRINGS['STRIP.fld.time.2'];
 			if (stentRun) time = STRINGS['STRIP.fld.time.7'];
 			return [magValue(SECTION_MAGNIFICATION), scaleValue(SECTION_MAGNIFICATION), time, thinValue(0)];
@@ -822,7 +883,10 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		const L = place;
 		if (L === 'room') return n;
 		if (BODY_LEVEL_IDS.has(L)) {
-			if (heartState === 'blocked') n.push(STRINGS['V.note.14']);
+			// V3.1 W6 (bio E-6, Q3): V.note.16 and V.note.14 with the blocked
+			// heart; W8 (c) reopened: V.note.18 (the trace panel is absent).
+			if (heartState === 'blocked') n.push(STRINGS['V.note.16'], STRINGS['V.note.14']);
+			if (heartState === 'reopened') n.push(STRINGS['V.note.18']);
 			if (heartState === 'today' || heartState === 'stairs') n.push(STRINGS['V.note.13']);
 			if (L === 'L0') n.push(STRINGS['V.note.1a'], STRINGS['V.note.1b'], STRINGS['V.note.6']);
 			if (levelLabels(L).note15) n.push(STRINGS['V.note.15']);
@@ -831,14 +895,28 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			n.push(STRINGS['V.note.10'], STRINGS['V.note.12']);
 			// NOTE.note.33 in every other turn while the "what if" shows
 			// (SCENES V.6 V5-05; F-189 (vi)).
-			if (whatIf) return n.flatMap((x) => [STRINGS['NOTE.note.33'], x]);
+			// Never at L0 (bio V3.1 W8: the whole body at rest is not the "what if").
+			if (whatIf && L !== 'L0') return n.flatMap((x) => [STRINGS['NOTE.note.33'], x]);
 			return n;
 		}
 		if (L === 'L3') {
+			// V3.1 (bio E-6, E-7, R1-b, R1-d; Q-C): the notes of the section's beat.
+			const tm = cutFlow.labels.timeMode;
 			if (runLapse) return [STRINGS['NOTE.note.7'], STRINGS['NOTE.note.12']];
-			if (cutFlow.labels.cellsDrawn) n.push(fill('NOTE.note.30', { CN: String(cutFlow.labels.CN) })[0]);
-			if (whatIf) n.push(STRINGS['NOTE.note.33']);
+			if (tm === 'fast') n.push(fill('NOTE.note.26', { R: num(story.labels.Rlabel) })[0], STRINGS['NOTE.note.7'], STRINGS['NOTE.note.21']);
+			else if (tm === 'model') n.push(STRINGS['NOTE.note.19']);
+			else {
+				const age = story.age.value;
+				if (!storyDriven() && age > 15) n.push(STRINGS['NOTE.note.12']);
+				if (!storyDriven() && age >= 45) n.push(STRINGS['V.note.19']);
+				if (story.fill > 0 && !flowBackSeen) n.push(STRINGS['NOTE.note.21']);
+				if (storyDriven() && story.tear >= 1 && story.fill <= 0) n.push(STRINGS['NOTE.note.19']);
+				if (balloonDone) n.push(STRINGS['V.note.17']);
+				if (cutFlow.labels.cellsDrawn) n.push(fill('NOTE.note.30', { CN: String(cutFlow.labels.CN) })[0], STRINGS['NOTE.note.35']);
+			}
 			if (!n.length) n.push(STRINGS['NOTE.note.32']);
+			// NOTE.note.33 in every other turn while the "what if" shows (R1-b).
+			if (whatIf) return n.flatMap((x) => [STRINGS['NOTE.note.33'], x]);
 			return n;
 		}
 		// L4
@@ -879,6 +957,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		driver.setFrozen(calm);
 		lad.setFrozen(calm);
 		cutFlow.setCalm(calm);
+		story.setCalm(calm);
 		if (!calm && calmDuringRide) {
 			calmDuringRide = false;
 			stage.setCalmLines(null);
@@ -952,6 +1031,11 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		if (approachAsFade) return ['fade', 'calm view in an earlier approach'];
 		return ['motion', ''];
 	}
+	/** Resolves after `n` more calls of world.update (one per frame). */
+	const frameWaiters = [];
+	function afterFrames(n) {
+		return new Promise((resolve) => frameWaiters.push({ left: n, resolve }));
+	}
 	async function glide(from, to, { source = null, onSwap = null, seconds = null } = {}) {
 		gliding = true;
 		room.offer([]);
@@ -959,6 +1043,10 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		const fromT = room.solved.levels[from];
 		const toT = room.solved.levels[to];
 		pushStrip();
+		// Render AP-4 (render-2026-12-10-wave2): the strip's texture uploads
+		// in a frame BEFORE the motion window opens (two world updates = at
+		// least one rendered frame in between); nothing uploads inside it.
+		await afterFrames(2);
 		stage.emit({ type: 'approach', what: 'start', from, to });
 		const run = approach.run(fromT, toT, seconds ? { seconds } : {});
 		const plan = approach.plan;
@@ -1038,7 +1126,9 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		if (monitor.setEcgState) monitor.setEcgState(state === 'blocked' ? 'raisedST' : 'normal', { immediate: !animate });
 		if (state === 'reopened') setEcg(false);
 		else if (BODY_LEVEL_IDS.has(place) && bodyShown) setEcg(true);
-		const overlay = state === 'blocked' && (place === 'L2' || place === 'L1');
+		// V3.1 W8 (c) reopened: the overlay turns to «Цус хүрэлцэнэ»
+		// gradually, so the legend stays with it (never colour alone).
+		const overlay = (state === 'blocked' || state === 'reopened') && (place === 'L2' || place === 'L1');
 		legend.setRows(overlay ? ['enough', 'short'] : []);
 		if (overlay) placeLegend();
 		legend.show(overlay);
@@ -1150,6 +1240,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				cutFlow.setAge(age);
 				setCut(AGE_STATE[age]);
 				lad.setAge(age);
+				story.age.seek(age);
+				pushStrip();
 			},
 			/** {MO} of the run that ends at `age` (S-10): years x 12 / seconds. */
 			monthsPerSecond(toAge) {
@@ -1168,6 +1260,40 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			holdTool,
 			showLever(on) {
 				lever.show(on);
+			},
+			/** V3.1 (T-009 step 3): the sim's section story (src/sim/section-v31.js). */
+			story,
+			/** The tear 0..1 (authored by the lesson, about 3 s; F-154 V3.1 (9)). */
+			setTear(p) {
+				story.setTear(p);
+				if (p > 0 && cutName !== 'crack') cutName = 'crack';
+				pushStrip();
+			},
+			/** Skip / entry path: the clot at fill 0..1 at once (no hold). */
+			setClot(fill) {
+				if (story.tear < 1) story.setTear(1);
+				story.clotHold.hold.seek(fill);
+				story.setClot(fill, { live: false });
+				if (fill >= 1) {
+					cutName = 'blocked';
+					if (levels.level === 'L3') {
+						cutSound = 'blocked';
+						blockModelFlow();
+					}
+				}
+				pushStrip();
+			},
+			/** Skip / entry path: the tools' timeline at v (0..3) at once; with
+			 *  `settle` the after-stent timeline plays to its end at once too. */
+			setTools(v, { settle = false } = {}) {
+				story.tools.hold.seek(v);
+				story.tools.set(v);
+				if (v >= 2) balloonDone = true;
+				if (settle && v >= 3) for (let i = 0; i < 80 && !story.tools.flowBack; i++) story.update(0.1);
+				pushStrip();
+			},
+			get flowBack() {
+				return flowBackSeen;
 			},
 		},
 		ride: {
@@ -1230,6 +1356,11 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			settings: () => getRideSettings(),
 		},
 		update(delta) {
+			for (let i = frameWaiters.length - 1; i >= 0; i--) {
+				if (--frameWaiters[i].left > 0) continue;
+				frameWaiters[i].resolve();
+				frameWaiters.splice(i, 1);
+			}
 			getMonitorReading(reading);
 			driver.update(delta, reading);
 			HEART_PHASE.value.copy(driver.uniforms.uHeartPhase.value);
@@ -1238,7 +1369,20 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			if (heartState === 'blocked' && monitor.setEcgStLevel) monitor.setEcgStLevel(lad.stLevel);
 			if (room.bodyRoot.visible) flow.update(delta, driver.state);
 			room.update(delta);
-			if (cutRoot.visible) cutFlow.update(delta);
+			if (cutRoot.visible) {
+				cutFlow.update(delta);
+				// V3.1 W7: after the stent the balloon deflates and withdraws,
+				// then the flow comes back (the story's own 3 s + the model's ramp).
+				story.update(delta);
+				if (!flowBackSeen && story.tools.flowBack) {
+					flowBackSeen = true;
+					cutName = 'restored';
+					cutSound = 'restored';
+					returnModelFlow();
+					pushStrip();
+					stage.emit({ type: 'section', what: 'flow-back' });
+				}
+			}
 			// The dials run their lock-outs (and unlock) wherever they are shown.
 			ageDial.update(delta);
 			replayDial.update(delta);
@@ -1268,6 +1412,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				room: room.status(),
 				heartL2: heartL2.rect,
 				flow: flow.report(),
+				story: story.status(),
 				cutaway: { state: cutName, age: ageDial.index, limit: ageDial.limit, locked: ageDial.locked, running: ageDial.running, runLog: ageDial.runClock ? ageDial.runClock.log.slice(-6) : null, dialLog: (ageDial.log || []).slice(-6), runLapse, cellsDrawn: cutFlow.labels.cellsDrawn, ages: runs.ages },
 				ride: { ...ride.status(), ledger: getRideLedger(), settings: getRideSettings(), events: rideEvents.slice(-12), labels: { M: simRide.labels.magnificationLabel, K: simRide.labels.Klabel, N: simRide.labels.Nlabel, trueDensity: simRide.labels.trueDensity } },
 				strip: stage.stripContent,

@@ -1,6 +1,6 @@
 # EXPERIENCE-V3.1: route V as one seen story (T-009 step 3, D-046, D-047)
 
-Owner: lesson-designer. V3 written 2026-12-09 17:12 (425e79d); V3.1 2026-12-09 18:13 +0800. Status: DRAFT, not built.
+Owner: lesson-designer. V3 written 2026-12-09 17:12 (425e79d); V3.1 2026-12-09 18:13 +0800. Status: BUILT on `?preview=1&u02=1` (T-009 step 3, 2026-12-10; as built: SCENES part W and part 7 below); no headset check yet.
 Inputs: D-036..D-047, bio review `docs/reviews/bio-2026-12-09-experience-v3.md` (E-1..E-13, R1-a..R1-f, part 2),
 SCRIPT 38-41, GLOSSARY, UI_RULES part V. Every second is a design target; nothing is measured. No new student row: every
 line below is an approved row (SCRIPT 41 or earlier); the few NEW USES of approved rows are listed for bio in part 6.
@@ -224,3 +224,20 @@ artery at the wrist, all the way to the heart." / "If an adult's chest hurts: do
   without a «Дараах» page that leave with the next beat (V5-05.fbr.4 and V6-03.fbr.3 stay at least 8 s). Default: yes.
 - Q-C (bio) The live clot in the section: platelets sticking and red cells caught drawn at the model's N (NOTE.note.30)
   with NOTE.note.6 / NOTE.note.21 in the strip. Default: yes.
+
+## 7. As built (T-009 step 3, 2026-12-10): where the build differs from part 1
+
+- W0-W8 are 13 engine steps: W0-01, W0-02, W1-01, W2-01, W3-01, W4-01, W5-01 (+ W5-91 diagram, W5-90 bridge, both
+  private), W6-01, W7-01, W8-01, W8-02 (the final caption is its own step so that the wrap-up `last=` can jump to it).
+- Hint lines on the wordless find pages are approved rows in a NEW USE (for bio): W1 V2-01.cap.1, W2 V2-02.cap.1,
+  W6 V5-05.cap.1 line 2, the stent hold of W7 V5-04.h1.1.
+- W3: «Бодит цус» is a caption button (V3-03.cap.1 + S1-07.btn.1) shown 12 s after «Явах» while travelling; in the fade
+  form, after «Цонхоор харах», or when the ride ends first, it is asked at the still arrival; the fade into the section
+  follows the press (no `endFade` at the start, the same fade).
+- W7: V6-01.cap.2 stays until the balloon's own shaft is in view (bio Q-B): from the balloon hold the caption is
+  V6-01.cap.2 + V6-01.cap.1 line 2 (three lines). Short and demo routes start with the wire across.
+- W8: ride 3 starts from «Судсанд орох» (V.btn.4, an approved button) added to V6-03.fbr.3 after its 10 s; short and
+  demo leave the section by the heart ring; demo5 (no W7) leaves from W6's blocked heart.
+- Not built (parts owed by others): the three route markers of W2 (art), the drawn RC-15 cue mark (art / xr),
+  NOTE.note.6 ({KF} of the section's threads: no computed value; art + sim), SND-APPROACH / SND-TIME-HOLD and tool loops
+  on the lever (sound).

@@ -356,7 +356,7 @@ rows 4-5 only when V5-06 is reached or in your class, row 9 (the build game) is 
 6, 8, 9, 9.1, 10, 11-р хэсгүүд хамаарна; 6-р хэсгийн «хэрэв» хэсгээс зайлсхийх гурван арга ижил («Зургаар үзэх»,
 багшийн хуудас, `s3=skip`). 2-4-р хэсэг урт хичээлийг тайлбарладаг.
 
-### 0.10 V3.1 preview: the story seen, not read (D-047; design `docs/lesson/EXPERIENCE-V3.md`; not built yet)
+### 0.10 V3.1 preview: the story seen, not read (D-047; design `docs/lesson/EXPERIENCE-V3.md`; built on `?preview=1&u02=1`, T-009 step 3, not yet checked on the headset)
 
 EN: In the V3.1 headset (about 12 minutes) the student watches one continuous story and asks no questions: the glass
 body with its beating heart; a slow approach to the heart and its front coronary artery; a capsule ride along that
@@ -380,7 +380,15 @@ blocked - the "what if" in the headset is not his future; (4) the body in the he
 story's lines that left the headset: «Өнөөдөр Батын өвөөгийн судас нарийссан ч бөглөрөөгүй.» and «Өвөө өнөөдөр 65:
 судас нь нарийссан.». Lines you may say before or after (they are not in the headset): "Every beat pushes blood out into
 the body." "Beyond the clot, this muscle gets too little blood." "Doctors usually go in through an artery at the wrist,
-all the way to the heart." "If an adult's chest hurts: do not wait, call 103 at once."
+all the way to the heart." "If an adult's chest hurts: do not wait, call 103 at once." Optional, for the clot's real time
+(bio 2026-12-09 V3.1 defect 3; F-104, F-154): "In a laboratory such a clot closes the artery in about 15 minutes; in a
+person it can take hours to days." The headset shows that hold «130× хурдан» (130 times faster).
+
+Link presets for this version (the teacher's tools, no remote control): `route=short` (stations: the wire is already
+across, no second ride), `route=demo` / `route=demo5` (jury demo; demo5 without the wire, balloon and stent),
+`s3=diagram` (the tear and the clot as four still drawings), `s3=skip` (the bridge instead of the tear, the clot and the
+starving heart), `ride=fade` (every approach and ride is one fade: the form for students until the adult headset checks
+pass), `last=` / `stop=` (wrap-up and stop minutes).
 
 «Монгол»: V3.1-д (12 минут орчим) сурагч асуулт хариулахгүй, нэг тасралтгүй түүхийг харна: цохилж буй зүрхтэй тунгалаг
 бие; зүрх ба түүний урд талын титэм судас руу аажмаар ойртох; тэр судсаар капсулаар аялах; ижил судсыг уртаар нь
@@ -392,7 +400,11 @@ all the way to the heart." "If an adult's chest hurts: do not wait, call 103 at 
 түүний ирээдүй биш; (4) шилэн дэх бие хэний ч бие биш загвар; (5) шилнээс гарсан мөрүүдийг та өөрөө хэлнэ. Таны хэлж
 болох мөрүүд (шилэнд байгаа батлагдсан мөрүүд): «Зүрх цохилох бүрд цусыг артери руу шахна.» «Эмч ихэвчлэн бугуйн
 артериар урт, нарийн уян гуурс оруулдаг.» «Том хүний цээж өвдвөл бүү хүлээгээрэй. Тэр даруй түргэн тусламж дуудаарай:
-103». Шинэ мөр (биологийн шинжээч шалгана): «Бүлэнгийн цаадах булчинд цус хангалтгүй хүрнэ.» (AI-н ноорог.)
+103». «Бүлэнгийн цаадах булчинд цус хүрэлцэхгүй.» (шилэн дэх «Цус хүрэлцэхгүй» тайлбарын үг). Хүсвэл: «Лабораторид ийм
+бүлэн судсыг 15 минут орчимд бөглөдөг; хүнд энэ нь хэдэн цагаас хэдэн өдөр хүртэл үргэлжилж болно.» Холбоосын тохиргоо:
+`route=short` (утас аль хэдийн байрласан, хоёр дахь аялалгүй), `route=demo` / `route=demo5`, `s3=diagram` (дөрвөн
+зураг), `s3=skip` (гүүр хуудас), `ride=fade` (ойртолт, аялал бүр нэг бүдгэрэлт; томчуудын шалгалт дуусахаас өмнө
+сурагчдад энэ хэлбэр), `last=` / `stop=`.
 
 ---
 

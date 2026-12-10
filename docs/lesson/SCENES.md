@@ -227,6 +227,41 @@ Rules that hold for every step (so the step tables do not repeat them):
     Scene 4 is never labelled "real time"; the cap is never shown or said to thin; no region of the heart is marked
     as fed by the lesson's artery until FACTS has a row for it.
 
+## W. Route V3.1 as built: one seen story, no questions (T-009 step 3, 2026-12-10; replaces V.6 on `?preview=1&u02=1`)
+
+Design: `docs/lesson/EXPERIENCE-V3.md` (V3.1, beats W0-W8; D-046, D-047, D-048). Bio rulings obeyed:
+`docs/reviews/bio-2026-12-09-experience-v31.md`, `docs/reviews/bio-2026-12-10-section-v312.md`. Plan as data:
+`src/lesson/plan-u02.js`; scripts: `src/scenes/u02-lesson.js`; world: `src/scenes/u02-world.js` (the sim's section
+story `createSectionStory` drives the section from the hold lever). Part V below stays as the record of the T-008
+route; its step ids V0-01 .. V7-04 are gone from the build (rollback = the commit before T-009 step 3).
+
+### W.1 Steps and their completion conditions (every one a deliberate act, UI-77)
+
+| Step | Routes | Level | What the student does (completes when) | Text shown (SCRIPT rows) |
+|---|---|---|---|---|
+| W0-01 | all | room | as S0-01: chooses the fit card with the shown number | S0-01 rows |
+| W0-02 | main, short | room | as S0-03: the thumb button (calm view), then «Үргэлжлүүлэх» | S0-03.pan.1, S0-03.fbr.1 |
+| W1-01 | all | L0 | the body appears (one fade); presses the heart `Body_Heart` (hint 1 line V2-01.cap.1, hint 2 the ring) | after the press V1-02.fbr.1 line 1 (stays through the approach) |
+| W2-01 | all | L0 -> L2 | one eased approach (`approachTo('lad')`; a fade in the fade form); presses `Model_Heart_LAD` (hint 1 V2-02.cap.1, hint 2 the ring) | V2-02.fbr.2 at the end of the approach |
+| W3-01 | all | L4 | one fade into the pod; «Явах» (or «Цонхоор харах»); about 12 s into the travel «Бодит цус» (pressed: packed view 4 s while travelling; in the fade form or if the ride ends first: at the still arrival); then one fade into the section at age 15 | V.cap.1 BIG + V.ride.cap.1 with «Явах» / «Цонхоор харах»; V3-03.cap.1 with «Бодит цус» |
+| W4-01 | all | L3 | holds the lever (hourglass) four times: stops 25, 35, 45, 65 (demo: 35, 65); release keeps the age; `tap=1` one press each | entry V.cap.1 BIG + V4-02.cap.2; at 25 V4-02.fbr.1 l2; 35 V4-03.fbr.1 l2; 45 V4-05.fbr.2 l2; 65 V4-05.fbr.1 l2 (demo: 35 V4-03.fbr.1 l2, 65 V4-05.fbr.2 l2) |
+| W5-01 | all (s3 play, diagram) | L3 | «Энд үзэх» (s3=diagram: «Үргэлжлүүлэх» -> W5-91); 2 s cue, the tear (3 s, no clock); holds the lever (clot symbol) twice: pale head, block | NOTE.note.33 + «Энд үзэх»; V5-03.fbr.2 during the hold (hint 1 V5-04.h1.1); V5-04.fbr.2 at the block; calm panel V.calm.2 from the tear to the way out |
+| W5-91 | private | L3 | the four drawings (preset or the calm panel's "as a diagram") | S3-91.pan.1-4 |
+| W5-90 | private (s3 skip) | L3 | the bridge pages | S3-90.pan.1-2 |
+| W6-01 | all (s3 play, diagram) | L3 -> L2 | presses the heart ring `Section_Heart` (one fade to L2 blocked; overlay and legend fade in); presses the still area `Model_Heart_Patient_L2` (hint 1 V5-05.cap.1 line 2) | V5-05.fbr.4 after >= 2 s of overlay; stays >= 10 s and until the next press |
+| W7-01 | main, short, demo | L2 -> L3 | presses the section ring `Model_Heart_LAD` (fade to L3); holds the lever: wire (main only), balloon, stent; the balloon deflates and withdraws by itself, the flow returns | V.cap.1 BIG + V6-01.cap.2; from the balloon V6-01.cap.2 + V6-01.cap.1 l2 (hint 1 at the stent V5-04.h1.1); V6-02.fbr.2 at the stent; V6-03.fbr.3 when the flow is back (>= 10 s) |
+| W8-01 | all | L3 / L4 / L2 -> L0 | main: «Судсанд орох» on V6-03.fbr.3, ride 3 (18 s, «Явах»), fade to L2 reopened; short / demo: the heart ring `Section_Heart`; demo5: from W6's L2; then the body ring `Body_Return` -> the approach out (`approachTo('body')`) | V.cap.1 BIG + V6-03.cap.1 + V.ride.cap.1 (main); strip V.note.18 at L2 |
+| W8-02 | all (also the wrap-up `last=`) | L0 | «Дуусгах» | S5-05.pan.1 line 1 + V7-02.fbr.2 («103» from emergency.js) |
+
+Always present: Back to menu, Calm view, Skip step (the split bar); every step has a skip path that puts the world into the
+state the step would have produced. Pace keeper (main): more than 90 s behind at W7 -> the wire pre-placed; more than
+60 s behind at W8 -> no ride 3 (the heart ring instead). Never dropped: the true-density press, the tear, W6, the call.
+
+### W.2 Measured on the desktop driver (`dev=play preview=1 u02=1`, headless Chrome, emulated XR, 2026-12-10)
+
+See the hand-back of T-009 step 3 and `docs/research/evidence/T-009/lesson/`; the driver acts as soon as it can
+(a fast student). Real classroom time is a device check (DC-033 kind) and has not been measured.
+
 ## V. Update 02: the short lesson - the body, the heart, rides as a red cell (ninth revision, 2026-12-08)
 
 Written 2026-12-07 (T-008 Wave A round 1) for decision D-036 (the owner's headset test of Update 01). Ninth revision
