@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 16:15 +0800 | HEAD at update: afa115e (+ this commit) | Branch: dev
+Updated: 2026-12-10 16:43 +0800 | HEAD at update: 5783f34 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -13,10 +13,12 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   Since: xr bda6d15 (section 45.7 deg, bio D-1/3/4), art ce040ed (balloon), 480a2e1 (look pass from owner ref film; tilt 15 deg
   proposal to xr; bio to rule core paste + warm scatter), sound 1d3dcec, lesson bd4ba99 + 97b7216 (D-2; driver 3 paths ok).
   D-050 owner records MN narration: sheet docs/lesson/NARRATION.md (1de12d8, bio 8ae5049). Ref video stills: scratchpad/yt-ref (never commit).
-  RUNNING: xr D-049 (section ~1.1-1.3 m, card below, L3 card button cut-off fix; evidence closer/). Sound burst fix DONE afa115e (Scene 2-5 cue re-trim by ear later).
+  xr D-049 DONE 5783f34 (section 1.30 m ~60 deg, tilt 15, UI under it, wide card, L2 heart 2.3 m; L0 8% closer only proposed).
+  Sound burst fix afa115e. Main session: audit-run monitor-at-L3 fix uncommitted until the route V audit (running) is 21/21.
+  Follow-ups: render re-check (L2 glass share, AP-1, tilt area, 855 px card); art N re-derive at 1.30 m; bio core paste + warm scatter.
   HEADSET 06:41Z (8082 @25d964a): approach in/out PASS, ride one 29 ms hitch -> FIXED 37656a0 (packed geometries
   warmed at boot); re-run DC-W3-RIDE; qa window fields DONE 70488d1.
-  HEADSET TEST server: port 8082 from frozen worktree scratchpad/headset-test @ 97b7216 (DEV_PORT=8082 bash tools/dev.sh stop there).
+  HEADSET TEST server: port 8082 from frozen worktree scratchpad/headset-test @ 5783f34 (DEV_PORT=8082 bash tools/dev.sh stop there).
   Re-launch any missing agent (T-009 step 3). Owner headset: DC-UI-30, DC-065..074.
   u01 34/35 under load (qa F-8): rerun quiet before release. Byte gate = perf.sh --prod (PERF_BUDGET E.1.0 LEDGER 2026-12-10); wave-2 code -> boot-u02.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
@@ -35,7 +37,7 @@ Open minor: fov-16 specks; Inter-*.woff2 deletion (owner OK); r-5 Cockpit_Sill (
 
 ## Uncommitted work expected
 
-- xr (src/core, side-panel, u02-world, UI_RULES, DEVICE_CHECKS). Not committable until each reports. Snapshot refs/wip/20261210-161507. MASTER_PROMPT.md, st1/st2.txt not ours.
+- main session: src/dev/audit-run.js (D-049 monitor fix), pending audit result. Snapshot refs/wip/20261210-161507. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
