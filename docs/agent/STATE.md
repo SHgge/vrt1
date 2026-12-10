@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 14:15 +0800 | HEAD at update: 877a0ba (+ this commit) | Branch: dev
+Updated: 2026-12-10 14:34 +0800 | HEAD at update: bf5fed3 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -37,7 +37,7 @@ Open minor: fov-16 specks (art); Inter-*.woff2 deletion needs owner OK; r-5 Cock
 
 ## Uncommitted work expected
 
-- xr (u02-world, src/core, UI_RULES, DEVICE_CHECKS), art (src/bio), sound (src/audio, u02-lesson.js, SOUND_LIST). Not committable until each reports. Snapshot refs/wip/20261210-141527. MASTER_PROMPT.md, st1/st2.txt not ours.
+- xr (u02-world, src/core, UI_RULES, DEVICE_CHECKS), art (src/bio), sound (src/audio, u02-lesson.js, SOUND_LIST). Not committable until each reports. Snapshot refs/wip/20261210-143407. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 
