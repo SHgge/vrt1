@@ -9,6 +9,7 @@
  * Default: the art's section (src/bio/cutaway.js); `art: false` = the sim's
  * own section geometry (the same rules).
  */
+import { BALLOON_PRESS, createCutawayFlow, createModelCellRecord, modelCellAt, modelSpeeds, xOfXi, xiOfX } from './cutaway.js';
 import { CLOT_HOLD, ageHoldTable, clotArtParams, createSectionStory } from './section-v31.js';
 import {
 	CLOT_T,
@@ -20,13 +21,27 @@ import {
 	WALL_SHEAR_RATE,
 } from './params.js';
 import { CUTAWAY, STATES, cutawaySection } from '../bio/cutaway.js';
-import { RIDE_K, RIDE_SHAPES, buildTrueDensityLanes, createRideProfile, rideSpin, rideV31 } from './ride.js';
-import { RIDE_V31, SECTION_HOLDS, SECTION_MAGNIFICATION, SECTION_SCALE } from './params-v31.js';
+import { RIDE_DENSITY, RIDE_V31, SECTION_HOLDS, SECTION_MAGNIFICATION, SECTION_SCALE } from './params-v31.js';
+import {
+	RIDE_K,
+	RIDE_SHAPES,
+	buildTrueDensityLanes,
+	createRide,
+	createRideCellRecord,
+	createRideProfile,
+	rideCellAt,
+	rideDrawnRedIn,
+	rideSpin,
+	rideTrueRedIn,
+	rideV31,
+} from './ride.js';
 import { burdenAlongU01, sectionU01 } from './age-u01.js';
-import { createCutawayFlow, createModelCellRecord, modelCellAt, modelSpeeds, xOfXi, xiOfX } from './cutaway.js';
 import { cellIdentity } from './hash.js';
+import { tierCount } from '../render/tier.js';
+import { twoFigures } from './lanes.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
+const DEG = Math.PI / 180;
 
 export function selftestV31(o = {}) {
 	const t0 = performance.now();
@@ -179,6 +194,13 @@ export function selftestV31(o = {}) {
 		add('V-07', steps.every((s, k) => s.step === k && s.q === 0) && steps[0].wireX > xOfXi(MODEL_FRAME.plaqueMm) && back.q > 0.99 && back.balloon === 0 && back.withdraw === 1 && back.flowing.bad === 0, numbers.tools, 'W7 holds: wire across, balloon open, stent open with the flow held; then deflate, withdraw and the 3 s flow return (F-123, S1 C.7)');
 	}
 
+	/* ---------- V-11 balloon -> stent: the channel never narrows again ---------- */
+	numbers.toolsMonotone = toolsMonotone(art, o.seed);
+	{
+		const t = numbers.toolsMonotone;
+		add('V-11', t.story.drops === 0 && t.story.stentStart >= BALLOON_PRESS - 1e-9 && t.story.modelDrops === 0 && t.story.narrowRises === 0 && t.direct.drops === 0 && t.direct.narrowRises === 0 && t.story.end >= 0.999 && t.direct.end >= 0.999, t, 'balloon -> stent monotone (T-009): the pushed stentOpen and the model\'s opening never drop and the drawn narrowing never rises from the balloon\'s first opening through the stent, the deflation and the withdrawal; the stent hold starts at what the full balloon pressed (story timeline and the direct setBalloon / setStent path)');
+	}
+
 	/* ---------- V-08 rides of route V3.1 ---------- */
 	{
 		const rows = [1, 3].map((n) => {
@@ -213,10 +235,168 @@ export function selftestV31(o = {}) {
 		add('V-10', ov.pairs === 0 && still.share >= 0.5, numbers.trueMoving, 'true density while moving: the packed cells drift and turn for 5 s of travel without cutting each other, the pod, the head zone or the lining (EXPERIENCE W3, F-208 (15))');
 	}
 
+	/* ---------- V-12 drawn density never rises with distance, V-13 N near only ---------- */
+	{
+		const ride = createRide({ seed: o.seed, materials: false });
+		const L = ride.lanes;
+		const nearM = RIDE_DENSITY.nearM;
+		const sh = RIDE_DENSITY.shellsM;
+		const rows = {};
+		let rising = 0;
+		for (const tier of ['p100', 'p50', 'p25']) {
+			const lim = tierCount(L.red, tier);
+			// The near window (sphere), then the shells ahead.
+			const parts = [[0, nearM, false]];
+			for (let k = 1; k < sh.length; k++) parts.push([sh[k - 1], sh[k], true]);
+			const Ns = parts.map(([a, b, ahead]) => rideTrueRedIn(a, b, ahead) / rideDrawnRedIn(L.lanes, lim, a, b, ahead));
+			for (let k = 1; k < Ns.length; k++) if (Ns[k] < Ns[k - 1] - 1e-9) rising++;
+			rows[tier] = Ns.map((v, k) => `${parts[k][0]}-${parts[k][1]} m: 1/${r3(v)}`);
+		}
+		// What the student sees at the cruise of ride 1 (P50 as built; a
+		// count, not asserted): red cells drawn in the window within 22 m.
+		const rec = createRideCellRecord();
+		const p1 = createRideProfile(rideV31(1));
+		const inView = [];
+		const near = [];
+		const lim50 = tierCount(L.red, 'p50');
+		const rank = new Map();
+		let rr = 0;
+		for (const l of L.lanes) if (l.kind === 'red') rank.set(l, rr++);
+		for (let k = 0; k <= 6; k++) {
+			const G = (p1.Gend * k) / 6;
+			let v = 0;
+			let n = 0;
+			for (const g of ride.rideGroups) {
+				if (g.kind !== 'red') continue;
+				for (let i = 0; i < g.count; i++) {
+					if (rank.get(g.lanes[i]) >= lim50) continue;
+					rideCellAt(ride, g, i, G, rec);
+					const [x, y, z] = rec.rel;
+					const r = Math.hypot(x, y, z);
+					if (r < nearM) n++;
+					if (x > 0 && r < 22 && Math.atan2(Math.abs(y), x) <= 44 * DEG && Math.abs(Math.atan2(z, Math.hypot(x, y))) <= 25 * DEG) v++;
+				}
+			}
+			inView.push(v);
+			near.push(n);
+		}
+		numbers.rideDensity = { red: L.red, platelets: L.platelets, whites: L.whites, redPerPlatelet: r3(L.red / Math.max(1, L.platelets)), nearLodRed: ride.rideGroups[0].count, farRed: ride.rideGroups[1].count, thinning: rows, ride1P50: { redInWindow22m: inView, redWithin10m: near } };
+		add('V-12', rising === 0 && L.red === RIDE.red && L.whites === 0 && L.red / L.platelets >= 14 && L.red / L.platelets <= 21, numbers.rideDensity, 'ride: drawn red per true cell never rises with distance at P100, P50 and P25 (near window, then 10-16 and 16-22 m ahead); RIDE.red all placed, platelets about 1 per 20 with the near-wall excess, no white cell (bio R-1 2026-12-10, F-148, F-015)');
+		// V-13: the strip's N is the near window's (independent sum over the
+		// drawn instances of each tier), never the whole volume's.
+		const nearOnly = {};
+		let ok = true;
+		for (const tier of ['p100', 'p50', 'p25']) {
+			ride.setTier(tier);
+			const lim = tierCount(L.red, tier);
+			let drawn = 0;
+			for (const g of ride.rideGroups) {
+				if (g.kind !== 'red') continue;
+				for (let i = 0; i < g.count; i++) {
+					if (rank.get(g.lanes[i]) >= lim) continue;
+					const rho = Math.hypot(g.laneData[4 * i + 1], g.laneData[4 * i] - RIDE.eyeWallM);
+					if (rho < nearM) drawn += (2 * Math.sqrt(nearM * nearM - rho * rho)) / g.slotData[4 * i + 1];
+				}
+			}
+			const want = rideTrueRedIn(0, nearM) / drawn;
+			const whole = L.trueRed / lim;
+			nearOnly[tier] = { N: r3(ride.labels.N), label: ride.labels.Nlabel, nearWindow: r3(want), wholeVolume: r3(whole), drawnNear: r3(drawn) };
+			if (Math.abs(ride.labels.N - want) > 1e-6 * want || ride.labels.Nlabel !== twoFigures(want)) ok = false;
+		}
+		ride.setTier('p50');
+		numbers.rideNearN = nearOnly;
+		add('V-13', ok, nearOnly, 'ride strip «1/{N}»: N = true red cells within the near window / drawn there (NOTE.note.24 near value), two figures, at every tier; never from the whole volume, no far value (bio R-1 2026-12-10, F-148)');
+	}
+
 	numbers.clotT = CLOT_T.closed;
 	numbers.ageTable = ageHoldTable();
 	numbers.ms = Math.round(performance.now() - t0);
 	return { pass: results.every((r) => r.pass), results, numbers };
+}
+
+/**
+ * V-11 (T-009): run the W7 tools on a fresh model twice - the story's
+ * timeline (hold seconds as the lever feeds them, then the after-stent
+ * deflation and withdrawal) and the direct setBalloon / setStent path of
+ * the lesson - and count every frame where the art's opening (pushed
+ * stentOpen; the model's own art stentOpen) drops or the drawn narrowing
+ * rises once the balloon has begun to open. Event-time audit.
+ */
+function toolsMonotone(art, seed) {
+	const eps = 1e-9;
+	const mk = () => createCutawayFlow({ materials: false, scale: SECTION_SCALE, seed, art: art || undefined });
+	// Story timeline.
+	const m1 = mk();
+	m1.seek('blocked');
+	const pushed = [];
+	const story = createSectionStory(m1, { materials: false, seed, onArt: (p) => p.stentOpen !== undefined && pushed.push(p.stentOpen) });
+	const st = { drops: 0, modelDrops: 0, narrowRises: 0, stentStart: -1, frames: 0, end: 0 };
+	let lastPushed = -1;
+	let lastModel = -1;
+	let lastNarrow = Infinity;
+	const check = () => {
+		const a = m1.profile.artParams;
+		const open = a ? a.stentOpen || 0 : m1.params.stent || 0;
+		if (pushed.length) {
+			const v = pushed[pushed.length - 1];
+			if (v < lastPushed - eps) st.drops++;
+			lastPushed = v;
+		}
+		if (open < lastModel - eps) st.modelDrops++;
+		lastModel = open;
+		if (m1.params.balloon > 0 || m1.params.stent > 0) {
+			if (m1.state.narrowing > lastNarrow + eps) st.narrowRises++;
+			lastNarrow = m1.state.narrowing;
+		}
+		st.frames++;
+	};
+	for (let k = 0; k < 3; k++) {
+		story.tools.begin();
+		let i = -1;
+		let n = 0;
+		while (i < 0 && n < 2000) {
+			i = story.tools.advance(1 / 90);
+			n++;
+			if (k === 2 && n === 1) st.stentStart = pushed[pushed.length - 1];
+			if (k >= 1) check();
+		}
+	}
+	for (let t = 0; t < 4; t += 1 / 90) {
+		story.update(1 / 90);
+		check();
+	}
+	st.end = r3(lastModel);
+	st.narrowingEnd = r3(m1.state.narrowing);
+	st.stentStart = r3(st.stentStart);
+	// Direct path (the lesson's lever: setBalloon(p), then setStent(p)).
+	const m2 = mk();
+	m2.seek('wire');
+	const dr = { drops: 0, narrowRises: 0, end: 0 };
+	let lo = -1;
+	let ln = Infinity;
+	const check2 = () => {
+		const a = m2.profile.artParams;
+		const open = a ? a.stentOpen || 0 : m2.params.stent || 0;
+		if (open < lo - eps) dr.drops++;
+		lo = open;
+		if (m2.state.narrowing > ln + eps) dr.narrowRises++;
+		ln = m2.state.narrowing;
+	};
+	for (let k = 1; k <= 60; k++) {
+		m2.setBalloon(k / 60);
+		check2();
+	}
+	for (let k = 1; k <= 60; k++) {
+		m2.setStent(k / 60);
+		check2();
+	}
+	for (let k = 59; k >= 0; k--) {
+		m2.setBalloon(k / 60);
+		check2();
+	}
+	dr.end = r3(lo);
+	dr.narrowingEnd = r3(m2.state.narrowing);
+	return { story: st, direct: dr };
 }
 
 /** Drawn flowing cells of the model that reach into the clot or the wall

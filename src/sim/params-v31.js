@@ -66,3 +66,19 @@ export const RIDE_V31 = Object.freeze({
 	lengthBand: Object.freeze([12, 30]),
 	trueMoveSeconds: 5,
 });
+
+/**
+ * The ride's drawn density (bio pre-ruling R-1 of 2026-12-10; FACTS F-148
+ * round 2026-12-10): RIDE.red red cells (P100) laid by rings of lane
+ * distance from the eye line so that drawn per true cell falls with
+ * distance and never rises ("fewer farther away"); the strip's «1/{N}» is
+ * the NEAR value only: true red cells within nearM of the eye / drawn
+ * there (ride.labels.N). Design values.
+ *   nearM    the near window (sphere round the eye, m; the haze starts
+ *            deepening at 6 m and is complete at 22 m, render V-C2)
+ *   binM     ring width of the stratified layout (m)
+ *   grade    fall of drawn per true cell per metre of lane distance
+ *            (keeps the fall strict against the rounding of small rings)
+ *   shellsM  shells ahead the audit checks after the near window (m)
+ */
+export const RIDE_DENSITY = Object.freeze({ nearM: 10, binM: 1, grade: 0.005, shellsM: Object.freeze([10, 16, 22]) });

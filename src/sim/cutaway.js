@@ -132,6 +132,11 @@ export function flowOfNarrowing(sg) {
 const secTmp = {};
 /** Clot parameters of the art's section passed through (V3.1 live clot). */
 const ART_CLOT_KEYS = ['crack', 'pale', 'red', 'block'];
+/** Share of the art's stent opening that the FULL balloon presses open
+ *  (design; the art's STATES.balloon stentOpen 0.85, src/bio/cutaway.js;
+ *  F-123). The pressed channel stays at least this open once the balloon
+ *  has opened it: balloon -> stent never narrows again (T-009). */
+export const BALLOON_PRESS = 0.85;
 
 /** The age dial's lapse for the strip (computed once; F-153). */
 const AGE_LAPSE = (() => {
@@ -371,6 +376,7 @@ const BLANK = Object.freeze({
 	wire: null,
 	hold: 0,
 	hidden: 0,
+	pressed: 0,
 });
 
 /** Swap the 4-float records i and j of a lane array (event time). */
@@ -691,15 +697,19 @@ export function createCutawayFlow(options = {}) {
 	 */
 	function setState(patch, { live = false } = {}) {
 		Object.assign(params, patch);
+		// The widest the balloon has opened since the last seek: the channel
+		// it pressed stays open through its deflation and the stent's hold.
+		if (params.balloon > params.pressed) params.pressed = params.balloon;
 		if (artCfg) {
 			const a = artCfg.params;
 			if (patch.age !== undefined) a.age = patch.age;
 			if (patch.heal !== undefined) a.heal = patch.heal;
 			for (const k of ART_CLOT_KEYS) if (patch[k] !== undefined) a[k] = patch[k];
-			if (patch.stent !== undefined) {
-				a.stentOpen = patch.stent;
-				a.struts = patch.stent > 0 ? 1 : 0;
-			} else if (patch.balloon !== undefined && !(params.stent > 0)) a.stentOpen = 0.85 * patch.balloon;
+			if (patch.stent !== undefined || patch.balloon !== undefined) {
+				// Monotone balloon -> stent (T-009): never narrower than pressed.
+				a.stentOpen = Math.max(params.stent > 0 ? params.stent : 0, BALLOON_PRESS * params.pressed);
+				a.struts = params.stent > 0 ? 1 : 0;
+			}
 		}
 		if (patch.hold === 0 || patch.hold === false) state.holdRamp = 1;
 		// Hidden blood (age and clot holds): the geometry waits for the
@@ -765,6 +775,7 @@ export function createCutawayFlow(options = {}) {
 		const preset = typeof name === 'string' ? MODEL_STATES[name] : name;
 		if (!preset) throw new Error(`cutaway.seek: unknown state "${name}"`);
 		Object.assign(params, BLANK, preset);
+		params.pressed = params.balloon > 0 ? params.balloon : 0;
 		if (age !== undefined) params.age = age;
 		if (artCfg) {
 			const artName = typeof name === 'string' ? ART_STATE_NAMES[name] : null;

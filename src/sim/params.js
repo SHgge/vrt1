@@ -941,7 +941,7 @@ export const RIDE = Object.freeze({
 	podClearanceM: 0.3,
 	trueKeepOutM: 0.5,
 	spinMaxDegS: 10,
-	red: 160,
+	red: 240,
 	plateletShare: 1 / 20,
 	box: Object.freeze({ halfWidthM: 16, topM: 13, lengthM: 48, windowAheadM: 14, wrapClearM: 22 }),
 	nearLodM: 9,

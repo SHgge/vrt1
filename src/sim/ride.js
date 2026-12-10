@@ -50,7 +50,7 @@ import {
 	SWEEP_RADIUS,
 	WALL_SHEAR_RATE,
 } from './params.js';
-import { JEFFERY, RIDE_V31 } from './params-v31.js';
+import { JEFFERY, RIDE_DENSITY, RIDE_V31 } from './params-v31.js';
 import { KIND, kindDensity, twoFigures } from './lanes.js';
 import { RIDE_TIER, TIER_K, tierCount } from '../render/tier.js';
 import {
@@ -321,6 +321,72 @@ function rideTrueRed() {
 	return sum * L_RIDE * RIDE_RED_PER_M3;
 }
 
+/**
+ * Rings of lane distance from the eye line (RIDE_DENSITY.binM wide) with
+ * the true red-cell weight of each (allowed area x near-wall density) x
+ * the grade (drawn per true cell falls with distance, never rises):
+ * cumulative shares for buildRideLanes. Event time, once.
+ */
+let binsMemo = null;
+function redBins() {
+	if (binsMemo) return binsMemo;
+	const step = 0.1;
+	const w = [];
+	for (let Y = step / 2; Y < RIDE.box.topM; Y += step)
+		for (let X = -RIDE.box.halfWidthM + step / 2; X < RIDE.box.halfWidthM; X += step) {
+			if (!laneAllowed('red', X, Y)) continue;
+			const rho = Math.hypot(X, Y - D);
+			const b = Math.floor(rho / RIDE_DENSITY.binM);
+			while (w.length <= b) w.push(0);
+			w[b] += kindDensity('red', Y * EQ) * Math.max(0.05, 1 - RIDE_DENSITY.grade * rho);
+		}
+	const total = w.reduce((a, v) => a + v, 0);
+	let c = 0;
+	binsMemo = { cdf: w.map((v) => (c += v / total)) };
+	return binsMemo;
+}
+
+/** Half chord of a lane at cross-section distance rho from the eye line
+ *  inside a sphere of radius r round the eye. */
+function halfChord(rho, r) {
+	return r > rho ? Math.sqrt(r * r - rho * rho) : 0;
+}
+
+/**
+ * True red cells in the shell r0..r1 (m) round the eye (F-148 method on
+ * the ride: allowed lanes x the near-wall density x the chord in the
+ * shell); `ahead` = the forward half only. Event time (a 0.1 m grid).
+ */
+export function rideTrueRedIn(r0, r1, ahead = false) {
+	const step = 0.1;
+	let sum = 0;
+	for (let Y = Math.max(0, D - r1) + step / 2; Y < Math.min(RIDE.box.topM, D + r1); Y += step)
+		for (let X = -r1 + step / 2; X < r1; X += step) {
+			const rho = Math.hypot(X, Y - D);
+			if (rho >= r1 || !laneAllowed('red', X, Y)) continue;
+			sum += kindDensity('red', Y * EQ) * step * step * (halfChord(rho, r1) - halfChord(rho, r0));
+		}
+	return sum * (ahead ? 1 : 2) * RIDE_RED_PER_M3;
+}
+
+/**
+ * Drawn red cells in the same shell: every drawn lane (rank within the
+ * red cells below `limit`) counts the share of its period L it spends
+ * there (its cell cycles the whole period; the shells used lie inside the
+ * populated window at every ride travel). Event time.
+ */
+export function rideDrawnRedIn(lanes, limit, r0, r1, ahead = false) {
+	let sum = 0;
+	let rank = 0;
+	for (const l of lanes) {
+		if (l.kind !== 'red') continue;
+		if (rank++ >= limit) continue;
+		const rho = Math.hypot(l.X, l.Y - D);
+		sum += (halfChord(rho, r1) - halfChord(rho, r0)) / l.L;
+	}
+	return sum * (ahead ? 1 : 2);
+}
+
 /** Sample a lane height with the near-wall densities of S1 D.4 (red a
  *  little scarcer, platelets a little denser near the wall: F-053, F-056;
  *  no white cell within 15 um: F-060 - none is drawn, see below). */
@@ -338,9 +404,11 @@ function sampleY(kind, rng) {
  * The neighbours of the moving ride at full population (k = 1), in the
  * order they were placed (a uniform random subsample = the first share:
  * the half population is the first half, no rebuild at a tier change).
- * White cells: none. With F-015's 1 per 714 red cells, 160 drawn red
- * cells hold 0.22 of one; thinned by the same share (F-148) none is drawn,
+ * White cells: none. With F-015's 1 per 714 red cells, 240 drawn red
+ * cells hold 0.34 of one; thinned by the same share (F-148) none is drawn,
  * so no label is needed (art V.4.4's optional white cell would need one).
+ * Red lanes by rings of distance from the eye line (RIDE_DENSITY): the
+ * drawn density never rises with distance at any tier (bio R-1).
  */
 export function buildRideLanes({ seed = DEFAULT_SEED } = {}) {
 	const rng = createRng((seed ^ 0x52494445) >>> 0);
@@ -352,11 +420,38 @@ export function buildRideLanes({ seed = DEFAULT_SEED } = {}) {
 	for (let j = 0; j < nPlt; j++) kinds.splice(Math.min(kinds.length, Math.round(((j + 0.5) * (nRed + nPlt)) / nPlt)), 0, 'platelet');
 	const lanes = [];
 	let rejected = 0;
+	const bins = redBins();
+	let iRed = 0;
 	for (const kind of kinds) {
 		let placed = null;
+		// Red: the ring of lane distance from the eye line by a prefix-
+		// stratified sequence (radical inverse) over the graded weights, so
+		// every tier's share keeps a drawn density that never rises with
+		// distance (F-148 round 2026-12-10); within the ring by area and
+		// the near-wall density. Platelets as before (by height).
+		let r0 = 0;
+		let r1 = 0;
+		if (kind === 'red') {
+			let u = 0;
+			for (let f = 0.5, n = ++iRed; n > 0; f /= 2, n >>= 1) u += f * (n & 1);
+			let b = 0;
+			while (b < bins.cdf.length - 1 && bins.cdf[b] <= u) b++;
+			r0 = b * RIDE_DENSITY.binM;
+			r1 = r0 + RIDE_DENSITY.binM;
+		}
 		for (let attempt = 0; attempt < 4000 && !placed; attempt++) {
-			const Y = sampleY(kind, rng);
-			const X = (2 * rng() - 1) * RIDE.box.halfWidthM;
+			let Y;
+			let X;
+			if (kind === 'red') {
+				const r = Math.sqrt(r0 * r0 + rng() * (r1 * r1 - r0 * r0));
+				const a = 2 * Math.PI * rng();
+				X = r * Math.cos(a);
+				Y = D + r * Math.sin(a);
+				if (rng() > kindDensity('red', Y * EQ)) continue;
+			} else {
+				Y = sampleY(kind, rng);
+				X = (2 * rng() - 1) * RIDE.box.halfWidthM;
+			}
 			const x0 = (rng() - 0.5) * L_RIDE;
 			if (!laneAllowed(kind, X, Y)) continue;
 			const flat = flatOf(kind, Y);
@@ -856,6 +951,17 @@ export function createRide(options = {}) {
 		rideAsFade: false,
 	};
 
+	// Near-window thinning per tier (event time, memoised: the strip reads it).
+	const nearMemo = {};
+	let trueNear = 0;
+	function nearN(tier) {
+		if (nearMemo[tier] === undefined) {
+			if (!trueNear) trueNear = rideTrueRedIn(0, RIDE_DENSITY.nearM);
+			nearMemo[tier] = trueNear / Math.max(1e-6, rideDrawnRedIn(built.lanes, tierCount(built.red, tier), 0, RIDE_DENSITY.nearM));
+		}
+		return nearMemo[tier];
+	}
+
 	function counts() {
 		const out = [];
 		for (let i = 0; i < rideGroups.length; i++) {
@@ -1122,11 +1228,12 @@ export function createRide(options = {}) {
 			get Klabel() {
 				return twoFigures(state.profile.K);
 			},
-			/** Thinning 1/N of the moving ride's red cells at the current k
-			 *  (F-148 method: true cells in the populated volume / drawn). */
+			/** Thinning 1/N of the moving ride's red cells at the tier in
+			 *  force: the NEAR value only (F-148 round 2026-12-10, bio R-1):
+			 *  true red cells within RIDE_DENSITY.nearM of the eye / drawn
+			 *  there; never the whole volume, never a far value. */
 			get N() {
-				const drawn = Math.max(1, tierCount(built.red, state.tier));
-				return state.trueDensity ? 1 : built.trueRed / drawn;
+				return state.trueDensity ? 1 : nearN(state.tier);
 			},
 			get Nlabel() {
 				return state.trueDensity ? 1 : twoFigures(api.labels.N);

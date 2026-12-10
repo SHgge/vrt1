@@ -27,6 +27,7 @@
  *   story.labels   R, Rlabel, MO, F (strip values, computed)
  *   story.status() numbers for the audit
  */
+import { BALLOON_PRESS, MODEL_SIZE_FACTOR, clotShape, flowOfNarrowing, modelCellRadius, xOfXi, xiOfX } from './cutaway.js';
 import {
 	CLOT_T,
 	DEFAULT_SEED,
@@ -37,7 +38,6 @@ import {
 	MODEL_TABLE_SIZE,
 	SEED_MASK,
 } from './params.js';
-import { MODEL_SIZE_FACTOR, clotShape, flowOfNarrowing, modelCellRadius, xOfXi, xiOfX } from './cutaway.js';
 import { applyFlowMotion, buildFlowGeometry, createFlowMesh, createFlowUniformSet } from './population.js';
 import { burdenAlongU01, sectionU01 } from './age-u01.js';
 import { CUTAWAY } from '../bio/cutaway.js';
@@ -170,7 +170,9 @@ export function clotArtParams(T, out = {}) {
 }
 
 /** Tools of W7 at hold progress p (0..1) of step 0 wire, 1 balloon, 2
- *  stent (F-123; bio V3.1 Q-B: the balloon arrives on its shaft first). */
+ *  stent (F-123; bio V3.1 Q-B: the balloon arrives on its shaft first).
+ *  The stent opens from what the full balloon pressed (BALLOON_PRESS) to
+ *  1, so the channel never narrows between the balloon and the stent. */
 export function toolsAt(step, p, out = {}) {
 	const t = SECTION_HOLDS.tools;
 	const q = Math.max(0, Math.min(1, p));
@@ -179,7 +181,7 @@ export function toolsAt(step, p, out = {}) {
 	out.wireX = step === 0 ? wireStart + (wireEnd - wireStart) * smooth01(q) : wireEnd;
 	out.balloonArrive = step < 1 ? 0 : step === 1 ? Math.min(1, q / t.arrive) : 1;
 	out.balloonOpen = step < 1 ? 0 : step === 1 ? smooth01((q - t.arrive) / (1 - t.arrive)) : 1;
-	out.stentOpen = step < 2 ? 0 : smooth01(q);
+	out.stentOpen = step < 2 ? 0 : BALLOON_PRESS + (1 - BALLOON_PRESS) * smooth01(q);
 	return out;
 }
 
@@ -603,15 +605,17 @@ export function createSectionStory(model, options = {}) {
 			story.tools.set(toolHold.value);
 			return i;
 		},
-		/** Progress 0..3 (wire, balloon, stent) directly (skip, shots). */
+		/** Progress 0..3 (wire, balloon, stent) directly (skip, shots). A
+		 *  stop's value ends its step: 2 = the balloon open, the stent not
+		 *  yet on it; the stent's hold starts just after. */
 		set(v) {
-			const step = Math.min(2, Math.floor(v));
+			const step = Math.max(0, Math.min(2, Math.ceil(v) - 1));
 			toolsAt(step, v - step, toolState);
 			model.setWire(toolState.wireX);
 			if (step >= 1) model.setBalloon(toolState.balloonOpen);
 			if (step >= 2 && toolState.stentOpen > 0) model.setStent(toolState.stentOpen);
 			if (v >= 3 && story.tools.afterT < 0 && !story.tools.flowBack) story.tools.afterT = 0;
-			pushArt({ tools: toolState, stentOpen: step >= 2 ? toolState.stentOpen : 0.85 * toolState.balloonOpen, struts: toolState.stentOpen > 0 ? 1 : 0 });
+			pushArt({ tools: toolState, stentOpen: step >= 2 ? toolState.stentOpen : BALLOON_PRESS * toolState.balloonOpen, struts: toolState.stentOpen > 0 ? 1 : 0 });
 		},
 	};
 

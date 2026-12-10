@@ -192,10 +192,10 @@ export function selftestU02(o = {}) {
 					rideCellAt(ride, g, i, G, rec);
 					rideCellAt(ride, g, i, G + 1e-4, rec2);
 					// Relative velocity per unit G against (Y - d) x shear.
-					let dx = rec2.rel[0] - rec.rel[0];
-					if (Math.abs(dx) > 1) dx = 0; // a wrap (far, hazed)
+					const dx = rec2.rel[0] - rec.rel[0];
 					const want = rec.Y - p.d;
-					worstRel = Math.max(worstRel, Math.abs(dx / 1e-4 - want) / Math.max(Math.abs(want), 1e-3));
+					// A wrap between the two samples (far, hazed) is no velocity.
+					if (Math.abs(dx) <= 1) worstRel = Math.max(worstRel, Math.abs(dx / 1e-4 - want) / Math.max(Math.abs(want), 1e-3));
 					cross = Math.max(cross, Math.abs(rec2.rel[1] - rec.rel[1]) + Math.abs(rec2.rel[2] - rec.rel[2]));
 					// Angular speed from E (rad/s) at the cruise: v_rel x sin / r.
 					const rx = rec.rel[0];
