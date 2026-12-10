@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-10 12:19 +0800 | HEAD at update: 4d83410 (+ this commit) | Branch: dev
+Updated: 2026-12-10 12:21 +0800 | HEAD at update: 1a6a6d6 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -12,11 +12,12 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   D-043 layout DONE 6591ec1; glass x1.2 c14f21e (D-044). Owner 16:27: no capsule in the room, panels farther -> D-045.
   D-046 (17:05) experience first / backdrop / WOW ride+sound -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
   D-047 (18:08): approach motion, real ride, lengthwise section, no question panels, no console ring. V3.1 doc DONE 17646b3. Art pass 1 DONE 5fc96d2 (ride look, -15 kB);
-  backdrop slate D-048. ART DONE cb6a932 (section v31 1 draw 18k tris, ride pass 2; L3 names Model_Cutaway/Model_Clot_*). RUNNING: xr a9fd990 (approach/ride/room, ECG out of main, F-1),
-  sim (stentOpen drop fix, ride 160->240 depth cells, Jeffery compile), art a933046 again (bio 0e7d465 PASS-WITH-FIXES: core on IEL major, d-restored frame). Next: lesson build in u02-lesson.js.
-  QA DONE 72c9020: u02 audit runs (19/21 FAIL F-1 L0 side panels over glass body, F-2 zoom 12.1 needs xr limit 14); audio 36/27/37 PASS;
-  u01 34/35 under load (F-8): rerun on a quiet committed tree before release. Report docs/reviews/qa-2026-12-09-u02-audit.md.
-  T-009 design doc DONE 425e79d; bio DONE 7c4a529 (no visual pulse in ride; lateral tumble <=10 deg/s). Sound DONE 2439021. Re-launch any agent that is missing.
+  backdrop slate D-048. DONE: art cb6a932 (section v31, ride pass 2), xr b980bea (approach, ride 30/18 s, hold lever, no ring,
+  D-048 room, ECG out of main; audits 21/21, 35/35, 23/23), sim 1a6a6d6 (stent widens only, ride 240 cells, label 1/32->1/21).
+  RUNNING: lesson (V3.1 build: src/scenes/u02-lesson.js, src/lesson, docs/lesson, SCRIPT rows), render (main chunk 1,002,876
+  = 2,876 over -> fix; D.8 review -> reviews/render-2026-12-10-wave2.md), art (bio 0e7d465 fixes: core on IEL), bio (1/21).
+  QA 72c9020 (F-1/F-2 fixed by xr); u01 34/35 under load (F-8): rerun on a quiet committed tree before release.
+  Re-launch any agent that is missing (task file step 3 lists them).
   D-045 DONE a540e06 (pod only at L4, far UI 1.70 m, badge on console). Owner still to test ride=motion (DC-UI-30).
   Sim DONE a9fbf02 (section story API; qa to compile Jeffery shader: shot dev=u02-sim show=ride t=9). Render DONE 33ff3cb: slate live; ONE byte gate = perf.sh student JS 1,493,677 / gz 473,937 of 1.6 MB / 505 kB
   (old 1,599,811 withdrawn); main chunk over by 21.8 kB (fixes listed in PERF_BUDGET E.1.0). Wave-2 code -> boot-u02.
@@ -37,8 +38,8 @@ Open minor: fov-16 vessel-end specks (art); Inter-*.woff2 deletion needs owner O
 
 ## Uncommitted work expected
 
-- xr mid-edit (src/core, src/scenes/u02-*, src/ui/text.js, UI_RULES, DEVICE_CHECKS, dev scene-u02-core/scene-play, evidence approach/);
-  sim (src/sim); art (src/bio, ART_BIBLE, scene-u02-art, evidence section/ride2). Not committable until each reports. Snapshot refs/wip/20261210-121920. MASTER_PROMPT.md, st1/st2.txt not ours.
+- lesson (src/scenes/u02-lesson.js, src/lesson, docs/lesson, SCRIPT), render (webpack, src/render, src/index, PERF_BUDGET),
+  art (src/bio, ART_BIBLE, scene-u02-art, evidence section/ride2). Not committable until each reports. Snapshot refs/wip/20261210-122154. MASTER_PROMPT.md, st1/st2.txt not ours.
 
 ## Waiting on user
 

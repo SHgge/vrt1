@@ -20,12 +20,14 @@ Status: in-progress   Owner: main session (lesson-designer, cell-lookdev-artist,
 
 ## Steps
 
-- [ ] 1 Wave 1: lesson design doc DONE 425e79d; art backdrop sheets + ride look; sound flow bed / ride sound
-- [ ] 2 Owner picks backdrop and accepts the design; bio review DONE 7c4a529 (PASS-WITH-FIXES; E-1..E-12 for lesson,
-      14 rows SCRIPT 41 for the teacher's read), packs regenerated de5caa9
-- [ ] 3 D-047 (owner 18:08): approach motion, real ride, lengthwise section, no question panels, no console ring.
-      RUNNING: xr (src/core, u02-world, stage, scene-play; evidence T-009/approach), lesson (EXPERIENCE-V3 -> V3.1 + build list).
-      Then lesson build in u02-lesson.js / src/lesson, sim + art for the section. Wave 2: build the experience flow (lesson + xr), backdrop (render), integrate art and sound
+- [x] 1 Wave 1: lesson design doc DONE 425e79d; art backdrop sheets + ride look 5fc96d2; sound 2439021
+- [x] 2 Owner direction D-047 (accepts the flow); backdrop default slate D-048 (33ff3cb); bio review DONE 7c4a529
+      (PASS-WITH-FIXES; E-1..E-12 for lesson, 14 rows SCRIPT 41 for the teacher's read), packs regenerated de5caa9
+- [ ] 3 D-047 wave 2 build. DONE: V3.1 doc 17646b3; sim a9fbf02 + 1a6a6d6 (section story, stent widens only, ride 240
+      cells, label 1/21 pending bio); art cb6a932 (section v31, ride pass 2); xr b980bea (approach, real ride 30/18 s,
+      hold lever, no console ring, D-048 room, ECG out of main, F-1/F-2); qa 72c9020 (u02 audit). Bio 0e7d465
+      PASS-WITH-FIXES (core on IEL major). RUNNING 12-10: lesson build (u02-lesson.js, src/lesson), render (main chunk
+      2,876 B over -> fix, D.8 review), art (bio V.12 fixes), bio (ride 1/21 label).
 - [ ] 4 QA, render byte / perf check, owner headset run
 
 ## Evidence
