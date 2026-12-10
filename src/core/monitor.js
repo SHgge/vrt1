@@ -63,7 +63,7 @@
  * ('normal' | 'raisedST', the latter in the blocked state only).
  *
  * API:
- *   createMonitor({ side, readout, ecgSource }) -> { group, update(delta), setFlowNoReading(on),
+ *   createMonitor({ side, readout, ecgSource, createEcg }) -> { group, update(delta), setFlowNoReading(on),
  *     setFlowStoryZero(on), setFlowStory(value, seconds, { from }) ->
  *     Promise<boolean>, flowStory (getter), status() }
  *   side: -1 left (default: the read-out side when the writing hand is
@@ -77,8 +77,6 @@ import * as THREE from 'three';
 
 import { SHELL_RADIUS, ZONES, placeOnShell, spanMetres, zoneCentre } from './layout.js';
 import { getMonitorReading, heartNeedle } from '../audio/engine.js';
-import { ECG } from './u02-layout.js';
-import { createEcgTrace } from './ecg-trace.js';
 import { getSessionState } from './session-state.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
@@ -137,7 +135,7 @@ function dashedOutline(w, h, x, y, z) {
 	return parts;
 }
 
-export function createMonitor({ side = -1, readout = 'needle', ecgSource = null } = {}) {
+export function createMonitor({ side = -1, readout = 'needle', ecgSource = null, createEcg = null } = {}) {
 	const useEcg = readout === 'ecg';
 	const w = spanMetres(8, SHELL_RADIUS);
 	const h = spanMetres(8.5, SHELL_RADIUS);
@@ -199,22 +197,11 @@ export function createMonitor({ side = -1, readout = 'needle', ecgSource = null 
 	heart.add(needle);
 	if (!useEcg) group.add(heart);
 	// Route V: the ECG trace in the upper part of the face (UI-157).
-	const ecg = useEcg
-		? createEcgTrace({
-				material: readingMat,
-				width: spanMetres(ECG.widthDeg, SHELL_RADIUS),
-				height: spanMetres(ECG.heightDeg, SHELL_RADIUS),
-				centre: { x: spanMetres(ECG.centreDeg[0], SHELL_RADIUS), y: spanMetres(ECG.centreDeg[1], SHELL_RADIUS) },
-				rHeight: spanMetres(ECG.rDeg, SHELL_RADIUS),
-				baseline: ECG.baselineShare,
-				line: spanMetres(ECG.lineDeg, SHELL_RADIUS),
-				gap: spanMetres(ECG.gapDeg, SHELL_RADIUS),
-				dot: spanMetres(ECG.dotDeg, SHELL_RADIUS),
-				sweepS: ECG.sweepS,
-				sampleS: ECG.sampleS,
-				source: ecgSource || ((out) => getMonitorReading(out)),
-			})
-		: null;
+	// T-009 (render, PERF_BUDGET D.8): the trace module (and the sim's ECG
+	// template it pulls) comes from the u02 chunk as `createEcg`
+	// (src/core/ecg-trace.js `createMonitorEcg`), never from the main chunk.
+	if (useEcg && !createEcg) console.warn('[core] monitor: readout "ecg" without createEcg: no trace drawn');
+	const ecg = useEcg && createEcg ? createEcg({ material: readingMat, source: ecgSource || ((out) => getMonitorReading(out)) }) : null;
 	if (ecg) group.add(ecg.group);
 
 	const innerW = fw - 4 * LINE;

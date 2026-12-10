@@ -44,7 +44,9 @@
  * «Цонхоор харах»); runstop=<s> with stop=<dial step> presses the dial and
  * stops <s> s into the run; report `u02` (todo, predictions, totals);
  * ridestop=<s> (with `ride=motion`, dev builds) stops <s> s after a ride
- * started moving; desk=1 ends the XR session at a stop, so the capture is
+ * started moving; approachstop=<s> [approachn=<k>] stops <s> s into the
+ * k-th glide of the approach (T-009, D-047); fadestop=<s> stops <s> s into
+ * the first world fade out of the ride level (the ride -> section fade); desk=1 ends the XR session at a stop, so the capture is
  * the desktop camera's frame of the same page (T-008, D-043). Run with
  *   bash tools/shot.sh --timeout 600000 dev=play
  * (NOT with xr=1: the driver enters the session itself, before
@@ -992,6 +994,47 @@ export function startDevScene(globals, frameHooks, options) {
 				await frames(3);
 				continue;
 			}
+			// `approachstop=<s>` (route V, T-009 / D-047 evidence): stop <s> s
+			// into glide number `approachn` (default 1) of the approach.
+			if (q.approachstop && lesson.u02) {
+				const a = lesson.u02.world.approach.status();
+				const k = Number(q.approachn) || 1;
+				if (a.runs === k && (a.state === 'glide' || a.state === 'stopping') && a.t >= Number(q.approachstop)) {
+					result.approach = a;
+					result.phase = `stopped in approach ${k} at ${a.t} s`;
+					driver.earlyStop = true;
+					if (q.desk === '1' && renderer.xr.isPresenting) {
+						await renderer.xr.getSession().end();
+						await frames(4);
+					}
+					return;
+				}
+			}
+			// `approachcalm=<s>` (route V, T-009, UI-171): press Calm <s> s into
+			// the first glide, wait 2.5 s and stop (the swap under the glass).
+			if (q.approachcalm && lesson.u02 && !driver.calmPressed) {
+				const a = lesson.u02.world.approach.status();
+				if (a.runs === 1 && a.state === 'glide' && a.t >= Number(q.approachcalm)) {
+					driver.calmPressed = true;
+					requestCalm('press');
+					await sleep(2500);
+					result.approach = lesson.u02.world.approach.status();
+					result.approachCalm = { level: lesson.u02.world.levels.level, place: lesson.u02.world.place, glass: round1(WORLD_MIX_UNIFORMS.uCalmGlass.value), calm: getSessionState().calm };
+					result.phase = `stopped 2.5 s after Calm in the first glide`;
+					driver.earlyStop = true;
+					return;
+				}
+			}
+			// `fadestop=<s>` (route V, T-009): stop <s> s into the first world
+			// fade OUT of the ride level after a ride (the ride -> section fade).
+			if (q.fadestop && lesson.u02 && !driver.fadeAt && lesson.u02.world.place === 'L4' && lesson.u02.world.ride.state === 'arrived' && isWorldFadeRunning()) driver.fadeAt = performance.now();
+			if (q.fadestop && driver.fadeAt) {
+				if (performance.now() - driver.fadeAt >= Number(q.fadestop) * 1000) {
+					driver.earlyStop = true;
+					result.phase = `stopped ${q.fadestop} s into the fade out of the ride (world fade ${round1(WORLD_MIX_UNIFORMS.uWorldFade.value)})`;
+					return;
+				}
+			}
 			// `ridestop=<s>` (route V with `ride=motion`, D-043 evidence): stop
 			// <s> s after the capsule started moving (a mid-cruise capture).
 			if (q.ridestop && lesson.u02 && lesson.u02.world.ride.state === 'motion') {
@@ -999,10 +1042,27 @@ export function startDevScene(globals, frameHooks, options) {
 				if (performance.now() - driver.rideMotionAt >= Number(q.ridestop) * 1000) {
 					result.ride = lesson.u02.world.report().ride;
 					result.phase = `stopped in ride motion ${q.ridestop} s after it started`;
+					driver.earlyStop = true;
 					return;
 				}
 			}
 			if (stopAt && cur && cur.step === stopAt && stage.shown && cur.record.pages >= stopPage && !isWorldFadeRunning()) {
+				// `levertest=1` (route V at an L3 stop, T-009): the hold lever on
+				// the age run: one full stretch (held 6 s: stops itself at 25),
+				// then 2 s of the next (released: the age stays between marks).
+				if (q.levertest === '1' && lesson.u02) {
+					const w = lesson.u02.world;
+					stage.show(null);
+					w.cut.holdAge({ from: 15 });
+					w.cut.showLever(true);
+					await sleep(800);
+					const h1 = await pressTarget('Cockpit_HoldLever', { holdMs: 6000 });
+					await sleep(900);
+					const after1 = w.cut.lever.status();
+					const h2 = await pressTarget('Cockpit_HoldLever', { holdMs: 2000 });
+					await sleep(300);
+					result.lever = { h1: h1.ok, after1: { value: after1.value, stopIndex: after1.stopIndex }, h2: h2.ok, after2: w.report().lever, cut: w.report().cutaway.state };
+				}
 				// `stopwait=<s>`: wait longer before the capture (route V: the blocked sequence plays 5 s).
 				await sleep(Number(q.stopwait) > 0 ? Number(q.stopwait) * 1000 : 1500);
 				// `desk=1` (T-008, D-043 evidence): end the emulated XR session so
@@ -1132,7 +1192,7 @@ export function startDevScene(globals, frameHooks, options) {
 		if (lesson.u01room) result.room = lesson.u01room.report();
 		if (lesson.u02) {
 			const r = lesson.u02.report();
-			result.u02 = { todo: r.todo, predictions: r.predictions, presets: r.presets, world: { level: r.world.level, ride: r.world.ride, cutaway: r.world.cutaway, lad: r.world.lad, events: r.world.events } };
+			result.u02 = { todo: r.todo, predictions: r.predictions, presets: r.presets, world: { level: r.world.level, ride: r.world.ride, cutaway: r.world.cutaway, lad: r.world.lad, events: r.world.events, approach: r.world.approach, lever: r.world.lever, podParts: r.world.podParts, motionPreview: r.world.motionPreview } };
 			let model = 0;
 			let target = 0;
 			for (const st of result.steps) if (st.status !== 'not offered') {
@@ -1147,7 +1207,7 @@ export function startDevScene(globals, frameHooks, options) {
 		result.log = { code: lesson.log.data.code, fit: lesson.log.data.fit, hand: lesson.log.data.hand, predictions: lesson.log.data.predictions };
 		if (stage.sideCard) result.sideCard = { long: [...side.long].map(([k, v]) => `${k}: ${v}`), compact: [...side.compact], overflow: [...side.overflow] };
 		result.wallS = round1((performance.now() - t0) / 1000);
-		result.ok = result.errors.length === 0 && (lesson.ended || !!stopAt);
+		result.ok = result.errors.length === 0 && (lesson.ended || !!stopAt || !!driver.earlyStop);
 		console.log(`[PLAY] ${JSON.stringify({ ok: result.ok, errors: result.errors, scenes: result.scenes, steps: result.steps.map((x) => `${x.id} ${x.status} a${x.active} m${x.modelS}/${x.target}`) })}`);
 	}
 

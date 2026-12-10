@@ -67,12 +67,22 @@ export const HEART_PROXY = Object.freeze({
 
 /** UI-154 logo on the far wall; UI-155 badge on the console. */
 export const LOGO = Object.freeze({ yaw: 36, elev: 15, sizeDeg: 10, D: 4.5, frameDeg: 0.25, maxChannel: 240 });
-/** D-045: the pod is gone at L0-L3, so the badge leaves its frame for the
- *  console's inner wall (`Cockpit_Console`, inner radius 0.61 m, rim top
- *  -27.8): a plaque flat on the wall, `D` (horizontal) 5 mm in front of it,
- *  under the rim tube (its lower edge -32.3), bottom right, still in every
- *  level (the ride's pod hides behind the console). */
-export const BADGE = Object.freeze({ yaw: 33, elev: -35.5, sizeDeg: 3.5, D: 0.605, maxChannel: 208 });
+/** T-009 (D-047 (3): the console ring is gone at L0-L3): the badge stands on
+ *  the still UI layer (`UI_Far`, built on the 1.25 m shell `R`, so 1.70 m in
+ *  the room and 1.25 m in the pod), bottom right UNDER the bar's row (bar
+ *  -23.5..-19.5; its top -25.25: 1.75 below), beyond the card / strip
+ *  columns (|yaw| <= 30.5) and "Skip step" (yaw <= 20); facing E; no plate,
+ *  so it never reads as a fourth control. Not mirrored (UI-155). */
+export const BADGE = Object.freeze({ yaw: 33, elev: -27, sizeDeg: 3.5, R: SHELL_RADIUS, maxChannel: 208 });
+/** T-009 (V3.1 W6-W8): the way-out ring (`Body_Return` at L2, `Section_Heart`
+ *  at L3): one still place on the READ-OUT side (mirrored with the hand,
+ *  `sd` = -controlSide), clear of the heart at L2 (box |yaw| <= 7.7), the
+ *  cutaway's end at L3 (12.95), the monitor (|yaw| >= 22) and the legend;
+ *  inside the target band (|yaw| <= 21, elevation <= 12). */
+export const RING_OUT = Object.freeze({ yaw: 17, elev: 8, sizeDeg: 5, D: 1.6 });
+/** D-048 (deep slate room): the floor pool round the plinth and the plinth
+ *  colour (ART_BIBLE V.1.4 as amended; render sets clear / fog #1D2733). */
+export const FLOOR_POOL = Object.freeze({ radiusM: 3.2, inner: '#313D4B', rim: '#1D2733', innerShare: 0.35, plinth: 0x5c6773 });
 /** D-045: route V's UI layer (`UI_Far`, src/scenes/stage.js): built on the
  *  1.25 m shell, scaled by `scale` about E, so every panel, the bar, the
  *  strip, the monitor and the instruments stand at `shellM` with their
@@ -100,8 +110,11 @@ export const LEVELS = Object.freeze([
 /** UI-153: direction kept across a zoom fade; lock-out after the fade-in. */
 export const ZOOM = Object.freeze({
 	maxDirDeg: 4,
-	/** L2 -> L3 (the spot -> the cutaway's ringed station): J.17 ruling 4. */
-	maxDirDegCutaway: 10,
+	/** L2 -> L3 (the spot -> the cutaway's ringed station): J.17 ruling 4;
+	 *  T-009 J.20 ruling 7: 14 for the V3.1 section (2.5x larger, turned
+	 *  away from the card): the L2 spot's direction then still falls on the
+	 *  section's drawn plaque (about -17.7..+10.4 of yaw), MEASURED 12.1. */
+	maxDirDegCutaway: 14,
 	lockoutS: 1.0,
 	/** Lowest heart point >= caption top (-3.5) + 1 degree, from E. */
 	heartBottomMinElev: -2.5,
@@ -144,13 +157,15 @@ export const BODY_UI = Object.freeze({
 	 *  `bottom` (or `bottomWithInstrument` while a control-slot instrument
 	 *  stands under it); only a page taller than that raises its top, up to
 	 *  `topMax` (+12; the logo starts at yaw 31, so the two never meet). */
-	card: Object.freeze({ yaw: Object.freeze([9.5, 30.5]), top: 4, topMax: 12, bottom: -18.25, bottomWithInstrument: -9.25 }),
+	// T-009 (QA F-1, J.20 ruling 9): the inner edges 9.5 -> 10.9 (the glass
+	// body's hands MEASURED at |yaw| 9.8-9.9 from E and E - 0.10; RU-11 gap 1.0).
+	card: Object.freeze({ yaw: Object.freeze([10.9, 31.9]), top: 4, topMax: 12, bottom: -18.25, bottomWithInstrument: -9.25 }),
 	/** Label strip (values + note): read-out side, 1 degree under zone M. */
-	strip: Object.freeze({ yaw: Object.freeze([9.5, 30.5]), top: -3.5, bottom: -16.5 }),
+	strip: Object.freeze({ yaw: Object.freeze([10.9, 31.9]), top: -3.5, bottom: -16.5 }),
 	/** Control-slot instruments under the card: the 8 x 8 instrument
 	 *  (stairs, age / replay dial, balloon) at yaw 15 (11..19) and the 7 x 4
 	 *  tap tab beside it at yaw 25 (21.5..28.5), both centred at -14.25. */
-	slot: Object.freeze({ yaw: 15, elev: -14.25, tabYaw: 25 }),
+	slot: Object.freeze({ yaw: 16.4, elev: -14.25, tabYaw: 26.4 }),
 	/** The calmer SPLIT control bar (whole route V): 4 degrees high (RU-11
 	 *  exits >= 4), the middle -5.5..+5.5 left free for the legs (measured in
 	 *  the first capture: the shins and their vessels reach |yaw| 4.8 at the
@@ -160,12 +175,13 @@ export const BODY_UI = Object.freeze({
 	bar: Object.freeze({
 		elev: -21.5,
 		heightDeg: 4,
-		teacherYaw: -32,
+		teacherYaw: -33.5,
 		radiusDeg: 0.6,
 		targets: Object.freeze([
-			Object.freeze({ id: 'menu', yaw: Object.freeze([-29, -20]), iconSide: 'left' }),
-			Object.freeze({ id: 'calm', yaw: Object.freeze([-18.5, -5.5]), iconSide: 'left' }),
-			Object.freeze({ id: 'skip', yaw: Object.freeze([5.5, 20]), iconSide: 'right' }),
+			// T-009 (QA F-1): the middle gap +-5.5 -> +-7.0 (shins MEASURED 5.8-6.0).
+			Object.freeze({ id: 'menu', yaw: Object.freeze([-30.5, -21.5]), iconSide: 'left' }),
+			Object.freeze({ id: 'calm', yaw: Object.freeze([-20, -7]), iconSide: 'left' }),
+			Object.freeze({ id: 'skip', yaw: Object.freeze([7, 21.5]), iconSide: 'right' }),
 		]),
 	}),
 	/** The supply legend of V5-05 (ROOM.call.1-2): above the monitor on the
@@ -183,11 +199,28 @@ export const BODY_UI = Object.freeze({
 	 *  the cutaway's lowest point is about -1.3). Same size, same distance. */
 	cutawayYaw: 2,
 	/** Clearances the layout is computed for (see above). */
-	clear: Object.freeze({ bodyL0Yaw: 7.4, heartL2Yaw: 7.7, targetYaw: 8.2, legsYaw: 4.8 }),
+	clear: Object.freeze({ bodyL0Yaw: 9.9, heartL2Yaw: 7.7, targetYaw: 8.2, legsYaw: 6.0 }),
 });
 
 /** Cut face centre of the Update 01 cutaway (room-stations.js frame). */
 export const CUTAWAY_SPOT = Object.freeze({ yaw: 0, elev: 3.0, D: 1.55 });
+/**
+ * T-009 (V3.1): the lengthwise SECTION at L3, the model drawn SECTION_SCALE
+ * (2.5, src/sim/params-v31.js) times larger about its cut face's centre:
+ * 1.50 m long (the plaque 1.0 m, the stent about 1.3 m). The face centre
+ * at horizontal D 2.0 m (BEHIND the 1.70 m UI layer: where they overlap
+ * the card is drawn over the tube's end, never the section over the
+ * card's text, J.19 ruling 4's problem) and elevation +7 (the section
+ * spans about -1.4..+15.4, above the strip's top -3.5); the whole section
+ * turned `yawAway` degrees about E's vertical, away from the reading card
+ * (section about -25.6..+15.6 for the card on the right: the plaque's far
+ * shoulder at about +10.4, 0.9 behind the card's inner edge 9.5 below the
+ * card's top +4 only: the lower wall there). The L2 -> L3 direction (the
+ * spot -> the throat) MEASURED 12.1 with the art's heart (ZOOM.
+ * maxDirDegCutaway 14 for the section: the spot's direction falls on the
+ * drawn plaque, J.20 ruling 7).
+ */
+export const SECTION_V31 = Object.freeze({ D: 2.0, elev: 7, yawAway: 5 });
 
 /**
  * J.17 ruling 6: the pod has a red cell's outline of 2.4 m (art V.4.1, bio

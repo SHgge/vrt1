@@ -4,6 +4,12 @@
  * xr-interaction-engineer; UI_RULES UI-153, UI-158, J.17 rulings 3-4;
  * ART_BIBLE V.9.4; bio D-040 re-ruling 4).
  *
+ * T-009 (D-047): on route V the body levels L0 <-> L1 <-> L2 are reached
+ * by the APPROACH (src/core/approach.js, driven by src/scenes/u02-world.js):
+ * the body world glides to the new level's transform, then this
+ * controller's ordinary fade swaps the level's look (UI-10); a glide
+ * stopped by the calm view swaps under the complete glass (`swapCovered`).
+ *
  * Every change of level is ONE deliberate press and ONE world fade with the
  * pod (cockpit) still: the old level is left and the new one entered in the
  * swap frame under the complete fade (UI-10), never a visible zoom, never a
@@ -172,6 +178,30 @@ export function createLevelController({ levels, initial = 'L0', onEvent = () => 
 				setTimeout(() => onEvent({ type: 'level-ready', level }), ZOOM.lockoutS * 1000 + 10);
 				return true;
 			});
+		},
+		/**
+		 * The swap of `goTo` WITHOUT a world fade of its own, for a view that
+		 * is already covered: the complete calm glass after a glide was
+		 * stopped by the calm view (D-047 (4), UI-171). Same events as a
+		 * fade's swap and arrival (`level-start`, `level-swap`, `level`).
+		 * @returns {boolean} false if the view is not covered or busy
+		 */
+		swapCovered(to, { cause = 'calm', covered = () => true } = {}) {
+			const from = level;
+			if (!levels[to] || to === from || busy || !covered()) return false;
+			onEvent({ type: 'level-start', from, to, source: null });
+			if (scene) applyEnvironment(scene, LEVEL_ENVIRONMENT[to]);
+			if (levels[from].exit) levels[from].exit({ from, to, cause });
+			if (levels[to].enter) levels[to].enter({ from, to, cause });
+			level = to;
+			onEvent({ type: 'level-swap', from, to });
+			readyAt = now() + ZOOM.lockoutS;
+			const e = { type: 'level', from, to, mag: magOf(to), dir: null, cause, t: Math.round(now() * 1000) / 1000 };
+			log.push(e);
+			if (log.length > 40) log.shift();
+			onEvent(e);
+			setTimeout(() => onEvent({ type: 'level-ready', level }), ZOOM.lockoutS * 1000 + 10);
+			return true;
 		},
 		/** Sets the level without a fade (boot, or under a full fade / closed glass only). */
 		setInitial(id) {

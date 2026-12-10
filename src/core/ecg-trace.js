@@ -57,7 +57,9 @@
  */
 import * as THREE from 'three';
 
+import { SHELL_RADIUS, spanMetres } from './layout.js';
 import { ecgComplex, ecgStHeight } from '../sim/ecg.js';
+import { ECG } from './u02-layout.js';
 import { ECG as SIM_ECG } from '../sim/params.js';
 import { dubOf } from '../sim/cardiac.js';
 
@@ -411,4 +413,26 @@ export function createEcgTrace({
 			};
 		},
 	};
+}
+
+/**
+ * The monitor's trace as route V builds it (UI-157; T-009: handed to
+ * src/core/monitor.js as `createEcg` by the u02 chunk, so this module and
+ * the sim's ECG stay out of the main chunk). Sizes from `ECG` at the shell.
+ */
+export function createMonitorEcg({ material, source }) {
+	return createEcgTrace({
+		material,
+		width: spanMetres(ECG.widthDeg, SHELL_RADIUS),
+		height: spanMetres(ECG.heightDeg, SHELL_RADIUS),
+		centre: { x: spanMetres(ECG.centreDeg[0], SHELL_RADIUS), y: spanMetres(ECG.centreDeg[1], SHELL_RADIUS) },
+		rHeight: spanMetres(ECG.rDeg, SHELL_RADIUS),
+		baseline: ECG.baselineShare,
+		line: spanMetres(ECG.lineDeg, SHELL_RADIUS),
+		gap: spanMetres(ECG.gapDeg, SHELL_RADIUS),
+		dot: spanMetres(ECG.dotDeg, SHELL_RADIUS),
+		sweepS: ECG.sweepS,
+		sampleS: ECG.sampleS,
+		source,
+	});
 }

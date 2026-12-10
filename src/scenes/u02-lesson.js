@@ -43,6 +43,7 @@ import { isDemo, scene3PresetFromLocation } from '../lesson/route.js';
 // Importing the pack registers the route V rows into STRINGS / META.
 import { PACK } from '../lesson/strings-u02.js';
 import { PLATE_LIGHT } from '../core/target-plate.js';
+import { createMonitorEcg } from '../core/ecg-trace.js';
 import { createSymbolButton } from './instruments.js';
 import { createU02World } from './u02-world.js';
 import { emergencyValues } from '../lesson/emergency.js';
@@ -75,7 +76,7 @@ export function u02StageOptions() {
 		bodyLayout: { createSideCard, createSideStrip, slot: BODY_UI.slot },
 		bar: { ...BODY_UI.bar, palette: PLATE_LIGHT },
 		farScale: FAR_UI.scale,
-		monitor: { readout: 'ecg', ecgSource: (out) => (ecgFn ? ecgFn(out) : null) },
+		monitor: { readout: 'ecg', createEcg: createMonitorEcg, ecgSource: (out) => (ecgFn ? ecgFn(out) : null) },
 		menuRows: () => [{ id: 'menu-ride', label: STRINGS['V.menu.1'] }],
 		onMenuRow: (id) => {
 			if (id !== 'menu-ride') return false;

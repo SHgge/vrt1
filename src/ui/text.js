@@ -91,14 +91,18 @@ const DARK = Object.freeze({
  * Pictures keep the DARK palette inside a dark picture well (`well`).
  */
 const LIGHT = Object.freeze({
-	ink: '#ece8e0',
-	raised: '#ded8cd',
+	// T-009 (D-048, deep slate room): the card dimmed from #ece8e0 (L* 92)
+	// to L* 85 so it is not the brightest thing in the dark room; dim text
+	// and accent one step darker to keep >= 7:1 (text 10.3, dim 7.3,
+	// accent 7.4, label on the accent 9.4; WCAG formula, computed).
+	ink: '#d9d4cb',
+	raised: '#cbc4b8',
 	text: '#1d2730',
-	dim: '#424c56',
-	cyan: '#08505c',
-	accent: '#08505c',
+	dim: '#363f48',
+	cyan: '#06434d',
+	accent: '#06434d',
 	onAccent: '#f0ede4',
-	border: '#bdb4a5',
+	border: '#b0a796',
 	well: '#232b34',
 });
 export const PALETTES = Object.freeze({ dark: DARK, light: LIGHT });

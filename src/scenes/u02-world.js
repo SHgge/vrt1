@@ -36,24 +36,32 @@
  *   w.offer(ids)              level targets offered (select -> stage event)
  *   w.setHeart(state)         'rest' | 'today' | 'stairs' | 'blocked' | 'reopened'
  *   w.cut.*                   the cutaway's states and dials
- *   w.ride.*                  ride n: enter / start / window / true density
+ *   w.approachTo('body'|'heart'|'lad', { seconds })   T-009 (D-047): the
+ *                             eased glide of the body world (both ways)
+ *                             + the level's fade at its end; `w.goTo`
+ *                             between body levels glides too (motion form)
+ *   w.cut.holdAge / holdClot / holdTool, w.cut.lever   the hold lever (V3.1)
+ *   w.ride.*                  ride n: enter / start(source, { lengthS,
+ *                             endFade }) / whenEnded / window / true density
  *   w.update(delta), w.report()
  */
 import * as THREE from 'three';
 
-import { STATES as BIO_STATES, CUTAWAY, createCutawayCellMaterials, createCutawayModel, cutawaySection } from '../bio/cutaway.js';
+import { APPROACH_MOTION_APPROVED, createApproach, parseApproachPreset } from '../core/approach.js';
+import { STATES as BIO_STATES, CUTAWAY_LAYOUT, createCutawayCellMaterials, createCutawayModel, cutawaySection } from '../bio/cutaway.js';
+import { BODY, BODY_UI, CUTAWAY_SPOT, FAR_UI, FLOOR_POOL, SECTION_V31, ZOOM, rideMagnification } from '../core/u02-layout.js';
 import { BODY_LEVELS, createBody } from '../bio/body.js';
-import { BODY_UI, FAR_UI, ZOOM, rideMagnification } from '../core/u02-layout.js';
 import { LEGEND, faceEye, roomPoint } from '../core/room-layout.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
 import { META, STRINGS, fill, groupDigits } from '../lesson/strings.js';
-import { WORLD_MIX_UNIFORMS, isWorldFadeRunning, startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
-import { applyRidePreset, computeRideProfile, createRideController, getRideLedger, getRideSettings, parseRideMotionTest, parseRidePreset, setRideAsCell } from '../core/ride.js';
+import { ROUTE_V_RIDE_S, applyRidePreset, computeRideProfile, createRideController, getRideLedger, getRideSettings, parseRideMotionTest, parseRidePreset, routeVMotionPreview, setRideAsCell } from '../core/ride.js';
+import { SECTION_HOLDS, SECTION_MAGNIFICATION, SECTION_SCALE } from '../sim/params-v31.js';
+import { WORLD_MIX_UNIFORMS, addWorldFadeGuard, isWorldFadeRunning, startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
 import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { blockModelFlow, enterAudioBody, getMonitorReading, playCue, returnModelFlow, setLevel as setAudioLevel, setStairs as setAudioStairs, setBodyAnchor, setModelAnchor, setModelFlow, setMonitorAnchor, startLapse, startRide as startRideAudio, stopRide as stopRideAudio } from '../audio/engine.js';
 import { createAgeDial, createReplayDial } from '../core/time-dials.js';
 import { createLadStory, levelLabels } from '../sim/body-u02.js';
-import { createRide, rideProfileInputs, rideSpeedFactor } from '../sim/ride.js';
+import { createRide, rideProfileInputs, rideSpeedFactor, rideV31 } from '../sim/ride.js';
 import { getSessionState, subscribeSessionState } from '../core/session-state.js';
 import { lapseValue, magValue, replayValue, scaleValue, thinValue, twoFigures } from './strip-values.js';
 import { registerWarmObjects, registerWarmWait } from '../render/warmup.js';
@@ -64,6 +72,7 @@ import { createBodyFlow } from '../bio/body-flow.js';
 import { createCardiacDriver } from '../sim/cardiac.js';
 import { createCountdownMark } from '../core/countdown-mark.js';
 import { createCutawayFlow } from '../sim/cutaway.js';
+import { createHoldLever } from '../core/hold-lever.js';
 import { createLeukoRuffleTexture } from '../bio/small-cells.js';
 import { createLevelController } from '../core/levels.js';
 import { createPodHull } from '../bio/pod.js';
@@ -159,6 +168,16 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	// enter / exit switch it in the ride's world fade swap (covered frame).
 	const frame = cockpit.getObjectByName('Cockpit_Frame');
 	if (frame) frame.visible = false;
+	// T-009 (D-047 (3), DC-061: "it felt enclosing"): the console ring (sill
+	// and rim) and the lamp under the (hidden) hoop are drawn only in the
+	// ride (L4, with the pod, switched in the same covered swap); at L0-L3
+	// the still near frame is the UI layer and the student's own floor disc
+	// (`Cockpit_Floor`, on the tracked floor), with the room's floor pool at L0.
+	const podParts = ['Cockpit_Console', 'Cockpit_Lamp'].map((n) => cockpit.getObjectByName(n)).filter(Boolean);
+	const showPodParts = (on) => {
+		for (const o of podParts) o.visible = on;
+	};
+	showPodParts(false);
 	const pod = createPodHull();
 	pod.group.visible = false;
 	cockpit.add(pod.group);
@@ -181,12 +200,15 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	if (body.extras && Array.isArray(body.extras.exit)) heartRows.exit = body.extras.exit;
 	let levels = null;
 	let roomReadyExtra = () => true;
+	/** T-009 (D-047): a glide of the approach runs (src/core/approach.js). */
+	let gliding = false;
 	const room = createU02Room({
 		interactions,
 		cockpit,
+		badgeParent: ui,
 		body: body.group,
 		heart: heartRows,
-		isReady: () => !!levels && levels.ready && roomReadyExtra(),
+		isReady: () => !!levels && levels.ready && !gliding && roomReadyExtra(),
 		onEvent: (e) => {
 			if (e.type === 'target-hover') return;
 			logEvent(`room:${e.type}:${e.id || ''}:${e.level || ''}`);
@@ -198,6 +220,44 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	});
 	root.add(room.root);
 	const heartGroup = body.heart.group;
+	// The way-out rings follow the read-out side (mirrored with the hand).
+	stage.addSlotObject({ place: (sd) => room.setRingOutSide(sd) }, 'readout');
+
+	// ── The approach (T-009, D-047 (1), (4); src/core/approach.js) ──────
+	// Sample points of the moving world for the flow measure (body frame):
+	// a 3 x 3 x 3 grid over the body's box, the floor pool's rim and the
+	// logo; converted from the seat frame at L0 (factor 1).
+	const approachSamples = (() => {
+		const L0 = room.solved.levels.L0;
+		room.root.updateMatrixWorld(true);
+		const box = new THREE.Box3().setFromObject(body.group);
+		const pts = [];
+		for (let i = 0; i < 3; i++)
+			for (let j = 0; j < 3; j++)
+				for (let k = 0; k < 3; k++) pts.push(box.min.x + ((box.max.x - box.min.x) * i) / 2, box.min.y + ((box.max.y - box.min.y) * j) / 2, box.min.z + ((box.max.z - box.min.z) * k) / 2);
+		for (let a = 0; a < 8; a++) pts.push(FLOOR_POOL.radiusM * Math.sin((a * Math.PI) / 4), 0, -BODY.D + FLOOR_POOL.radiusM * Math.cos((a * Math.PI) / 4));
+		const logo = room.logo.getWorldPosition(new THREE.Vector3());
+		pts.push(logo.x, logo.y, logo.z);
+		const out = new Float32Array(pts.length);
+		for (let i = 0; i < pts.length; i += 3) {
+			out[i] = pts[i] - L0.position[0];
+			out[i + 1] = pts[i + 1] - L0.position[1];
+			out[i + 2] = pts[i + 2] - L0.position[2];
+		}
+		return out;
+	})();
+	const approachHead = new THREE.Vector3();
+	const approach = createApproach({
+		apply: (f, x, y, z) => room.applyGlide(f, x, y, z),
+		heartCentre: heartRows.centre,
+		samples: approachSamples,
+		getHead: () => {
+			const cam = renderer && renderer.xr && renderer.xr.isPresenting ? renderer.xr.getCamera() : camera;
+			return cam.getWorldPosition(approachHead);
+		},
+		onEvent: (e) => logEvent(`approach:${e.type}${e.ended ? `:${e.ended}` : ''}${e.seconds ? ` ${e.seconds}s` : ''}`),
+	});
+	addWorldFadeGuard(() => !approach.moving);
 
 	// The in-body heart as a target at L2 (V5-05 «Зүрхийг сонгоорой»; the
 	// core builds `Model_Heart_Patient` at L1 only): a still proxy over the
@@ -298,13 +358,36 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	const cutRoot = new THREE.Group();
 	cutRoot.name = 'U02_CutawayWorld';
 	root.add(cutRoot);
-	const cutaway = createCutawayModel();
-	cutRoot.add(cutaway.group);
+	// T-009 (V3.1, bio F-185 round 8 (l)): the lengthwise SECTION is the same
+	// model drawn SECTION_SCALE (2.5) times larger («100×» = 2.5 x 40, one
+	// constant, never typed): the art's `layout: 'v31'` scales it (and hides
+	// the ring); xr places it by SECTION_V31 (face at D 2.0 m, BEHIND the
+	// 1.70 m UI layer, so a card never hides behind it; turned away from the
+	// card). Without the art's option (an older src/bio) the same scale is
+	// applied here about the cut face's centre.
+	const cutaway = createCutawayModel({ layout: 'v31', scale: SECTION_SCALE, ring: false });
+	const sectionScale = new THREE.Group();
+	sectionScale.name = 'U02_SectionScale';
+	sectionScale.add(cutaway.group);
+	cutRoot.add(sectionScale);
+	{
+		const s = SECTION_SCALE;
+		const ty = 1.2 + SECTION_V31.D * Math.tan(SECTION_V31.elev * DEG);
+		if (Math.abs(cutaway.group.scale.x - s) < 1e-6) {
+			cutaway.group.rotation.set(0, 0, 0);
+			cutaway.group.position.set(0, ty - CUTAWAY_LAYOUT.faceCentreLocalY * s, -SECTION_V31.D);
+		} else {
+			const fy = 1.2 + CUTAWAY_SPOT.D * Math.tan(CUTAWAY_SPOT.elev * DEG);
+			sectionScale.scale.setScalar(s);
+			sectionScale.position.set(0, ty - s * fy, -SECTION_V31.D + s * CUTAWAY_SPOT.D);
+		}
+	}
 	const ruffle = createLeukoRuffleTexture();
 	const cutFlow = createCutawayFlow({
 		ruffle,
 		cellMaterials: createCutawayCellMaterials({ ruffle }),
 		art: { section: cutawaySection, states: BIO_STATES },
+		scale: SECTION_SCALE,
 	});
 	cutaway.anchors.frame.add(cutFlow.group);
 	cutRoot.visible = false;
@@ -395,6 +478,110 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	ui.add(replayDial.group);
 	stage.addSlotObject(replayDial, 'control');
 
+	// ── The hold lever (T-009, V3.1: replaces the age dial, the replay dial
+	// and the balloon / stent buttons on route V; src/core/hold-lever.js).
+	// The run helpers below drive today's sim / art calls; the sim's
+	// hold-driven APIs (advanceAge, setClot, tools by progress) replace them
+	// when they land (the lesson's calls stay the same).
+	const lever = createHoldLever({
+		interactions,
+		side: stage.controlSide,
+		onEvent: (e) => {
+			logEvent(`lever:${e.type}${e.i !== undefined ? `:${e.i}` : ''}`);
+			if (e.type === 'hold-start') stage.emit({ type: 'lever', what: 'hold', i: e.i, action: true });
+			if (e.type === 'release' && leverKind === 'age') endAgeStretch();
+			if (e.type === 'stop') stage.emit({ type: 'lever', what: 'stop', i: e.i, value: e.value, kind: leverKind, action: true });
+			if (e.type === 'done') stage.emit({ type: 'lever', what: 'done', kind: leverKind });
+		},
+	});
+	ui.add(lever.mesh);
+	stage.addSlotObject(lever, 'control');
+	let leverKind = null;
+	let ageStretch = null;
+	function endAgeStretch() {
+		if (!ageStretch) return;
+		ageStretch = null;
+		cutFlow.setAgeRun(false);
+		runLapse = null;
+		pushStrip();
+	}
+	/** W4: hold to move time (stops = ages); {MO} per stretch = years x 12 / held seconds (S-10). */
+	// Hold lengths: the sim's SECTION_HOLDS (age 4/4/4/5 s, demo 5/5; clot
+	// 4 + 4; tools 4 each). `hold`: the sim's story timeline (createSectionStory
+	// .age / .clotHold / .tools), fed the held seconds by the lever.
+	const ageHolds = demo ? SECTION_HOLDS.ageDemo : SECTION_HOLDS.age;
+	function holdAge({ stops = ageHolds.stops, from = null, stretchS = ageHolds.seconds, hold = null } = {}) {
+		leverKind = 'age';
+		const start = hold ? hold.from : from === null ? lad.state.age : from;
+		lever.configure({
+			symbol: 'time',
+			from: start,
+			stops,
+			stretchS,
+			hold,
+			onAdvance: (age, _dt, i) => {
+				if (!ageStretch) {
+					const a = i === 0 ? start : stops[i - 1];
+					const sec = Array.isArray(stretchS) ? stretchS[i] : stretchS;
+					ageStretch = { i };
+					runLapse = { years: stops[i] - a, seconds: sec, MO: Math.round(((stops[i] - a) * 12) / sec) };
+					cutFlow.setAgeRun(true);
+					pushStrip();
+				}
+				cutaway.setAge(age);
+				cutFlow.setAge(age);
+			},
+			onStop: (_i, age) => {
+				endAgeStretch();
+				if (AGE_STATE[age]) setCut(AGE_STATE[age]);
+				lad.setAge(age);
+				pushStrip();
+			},
+		});
+		return lever;
+	}
+	/** W5: hold to grow the clot (fill 0..1; stops e.g. [0.45, 1]). */
+	function holdClot({ stops = [0.45, 1], stretchS = SECTION_HOLDS.clot.seconds, hold = null } = {}) {
+		leverKind = 'clot';
+		let shown = 'crack';
+		lever.configure({
+			symbol: 'clot',
+			from: 0,
+			stops,
+			stretchS,
+			hold,
+			onAdvance: (f) => {
+				const want = f >= 1 ? 'blocked' : f >= 0.8 ? 'redClot' : f >= 0.45 ? 'paleClot' : 'crack';
+				if (typeof cutFlow.setClot === 'function') cutFlow.setClot(f, { live: true });
+				if (want !== shown) {
+					shown = want;
+					setCut(want, { t: 0 });
+				}
+			},
+		});
+		return lever;
+	}
+	/** W7: hold the tools ('wire' | 'balloon' | 'stent'), progress 0..1. */
+	function holdTool(kind, { stops = [1], stretchS = SECTION_HOLDS.tools.seconds[['wire', 'balloon', 'stent'].indexOf(kind)] || 4, hold = null } = {}) {
+		if (!['wire', 'balloon', 'stent'].includes(kind)) throw new Error(`u02: unknown tool "${kind}"`);
+		leverKind = kind;
+		lever.configure({
+			symbol: kind,
+			from: 0,
+			stops,
+			stretchS,
+			hold,
+			onAdvance: (p) => {
+				if (kind === 'balloon') cutFlow.setBalloon(p);
+				else if (kind === 'stent') cutFlow.setStent(p);
+			},
+			onStop: (i) => {
+				if (i === stops.length - 1) setCut(kind);
+			},
+		});
+		return lever;
+	}
+
 	// ── The ride (L4) ────────────────────────────────────────────────────
 	const simRide = createRide({ seed: 1 });
 	simRide.root.visible = false;
@@ -410,18 +597,30 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	// builds only (__DEV__ is false in build:prod: the student build can
 	// never run unapproved motion). RIDE_MOTION_APPROVED stays false.
 	const adultRideTest = parseRideMotionTest(rideSearch, __DEV__);
+	// T-009 (D-047 (4)): the preview of route V shows the motion now (rides
+	// and the approach); `ride=fade` keeps the fades. RIDE_MOTION_APPROVED
+	// stays false for a student release (DC-UI-30, DC-UI-43).
+	const motionPreview = routeVMotionPreview(rideSearch);
+	const approachPreset = parseApproachPreset(rideSearch);
+	/** Calm view during a glide: the later approaches of the session are fades. */
+	let approachAsFade = false;
+	/** The ride's end fade the lesson asked for at the press (T-009). */
+	let rideEndFade = null;
+	let rideEndResolve = null;
+	let rideEndPromise = Promise.resolve(null);
 	let rideN = 1;
 	let calmDuringRide = false;
 	const ride = createRideController({
 		root: simRide.root,
 		simRide,
-		profileFor: (n) => computeRideProfile(rideProfileInputs(n)),
+		// T-009: route V's ride lengths (ROUTE_V_RIDE_S; a start may pass its own).
+		profileFor: (n, o = {}) => computeRideProfile(rideProfileInputs({ seconds: (o && o.lengthS) || (n === 2 ? ROUTE_V_RIDE_S[2] : rideV31(n).seconds) })),
 		getHead: () => {
 			const cam = renderer && renderer.xr && renderer.xr.isPresenting ? renderer.xr.getCamera() : camera;
 			return cam.getWorldPosition(headWorld);
 		},
 		name: 'ride',
-		allowUnapprovedMotion: adultRideTest,
+		allowUnapprovedMotion: adultRideTest || motionPreview,
 		onEvent: (e) => {
 			rideEvents.push(`${e.type}${e.form ? `:${e.form}` : ''}${e.why ? `(${e.why})` : ''}`);
 			if (rideEvents.length > 40) rideEvents.shift();
@@ -431,6 +630,18 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			}
 			if (e.type === 'stopped' || e.type === 'arrived' || e.type === 'reset-under-glass' || e.type === 'enter') pushStrip();
 			stage.emit({ type: 'ride', what: e.type, form: e.form || null });
+			// T-009: the ride ends in a fade into the section (or the heart):
+			// the continuation of the student's own start press, after the
+			// still second of UI-145; completes nothing by itself.
+			if (e.type === 'arrived' && rideEndFade) {
+				const to = rideEndFade;
+				rideEndFade = null;
+				goTo(to, { cause: 'lesson' }).then((ok) => {
+					stage.emit({ type: 'ride', what: 'end-fade', level: to, ok });
+					if (rideEndResolve) rideEndResolve(to);
+					rideEndResolve = null;
+				});
+			}
 		},
 	});
 	// The adult test mode says so: «Туршилт» above the monitor (read-out
@@ -476,7 +687,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					room.setLevel('L3');
 					lad.setLevel('L3');
 					// D-045: turned away from the reading card (BODY_UI.cutawayYaw).
-					cutRoot.rotation.y = stage.controlSide * BODY_UI.cutawayYaw * DEG;
+					cutRoot.rotation.y = stage.controlSide * SECTION_V31.yawAway * DEG;
 					cutRoot.visible = true;
 					setEcg(false);
 					legend.show(false);
@@ -485,14 +696,16 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					cutRoot.visible = false;
 					ageDial.show(false);
 					replayDial.show(false);
+					lever.show(false);
 				},
 				// The cutaway's ringed station (J.17 ruling 4: the spot -> the station).
 				anchors: () => ({ spot: cutaway.anchors.throat }),
-				mag: CUTAWAY.magnification,
+				mag: SECTION_MAGNIFICATION,
 			},
 			L4: {
 				enter: () => {
 					pod.group.visible = true;
+					showPodParts(true);
 					uiAt(1);
 					room.setLevel('L4');
 					lad.setLevel('ride');
@@ -504,6 +717,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				},
 				exit: () => {
 					pod.group.visible = false;
+					showPodParts(false);
 					uiAt(FAR_UI.scale);
 					ride.leave();
 					if (simRide.labels.trueDensity) simRide.setTrueDensity(false);
@@ -517,7 +731,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		onEvent: (e) => {
 			if (e.type === 'level-start') {
 				// Sound: the SND-MAG-STEP pair and the mix change inside the fade (api-audio).
-				if (bodyShown) setAudioLevel(AUDIO_LEVEL[e.to], { fade: 0.5 });
+				if (bodyShown && audioLevelSet !== e.to) setAudioLevel(AUDIO_LEVEL[e.to], { fade: 0.5 });
+				audioLevelSet = null;
 			}
 			if (e.type === 'level-swap') {
 				place = e.to;
@@ -543,6 +758,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		},
 	});
 	let lastLevel = null;
+	/** The audio level the approach already set at its start (T-009). */
+	let audioLevelSet = null;
 	/** A change the lesson makes in the covered frame of its next fade. */
 	let pendingSwap = null;
 	levels.setInitial('L0');
@@ -580,6 +797,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		const L = place;
 		if (L === 'room') return null;
 		if (BODY_LEVEL_IDS.has(L)) {
+			// bio V3.1: during the approach «{M}×» is hidden, never left at the old value.
+			if (gliding) return ['', '', bodyTime(L), thinValue(0)];
 			const M = sig2(room.solved.levels[L].factor);
 			return [fill('STRIP.fld.mag', { MAG: num(M) })[0], '', bodyTime(L), thinValue(0)];
 		}
@@ -589,7 +808,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			else if (replayOn) time = replayValue(twoFigures(REPLAY.factor));
 			else time = cutName === 'blocked' || cutName === 'wire' || cutName === 'balloon' || cutName === 'stent' ? STRINGS['STRIP.fld.time.1'] : STRINGS['STRIP.fld.time.2'];
 			if (stentRun) time = STRINGS['STRIP.fld.time.7'];
-			return [magValue(CUTAWAY.magnification), scaleValue(CUTAWAY.magnification), time, thinValue(0)];
+			return [magValue(SECTION_MAGNIFICATION), scaleValue(SECTION_MAGNIFICATION), time, thinValue(0)];
 		}
 		// L4: «{M}×», no scale value, «{F}× удаан» while moving, «1/{N}».
 		const lab = simRide.labels;
@@ -667,7 +886,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		pushStrip();
 	});
 
-	registerWarmObjects([root, pod.group, ageDial.group, replayDial.group, countdown.group]);
+	registerWarmObjects([root, pod.group, ageDial.group, replayDial.group, lever.mesh, countdown.group, ...podParts]);
 	// The logo (one upload at boot) is awaited by the warm-up.
 	registerWarmWait(
 		new Promise((resolve) => {
@@ -684,8 +903,25 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	// ── The API for the step scripts ─────────────────────────────────────
 	/** One world fade to `to` ('L0'..'L4'); resolves true on arrival. A
 	 *  press cause moves one level only (levels.js); the lesson jumps. */
-	async function goTo(to, { cause = 'lesson', source = null, onSwap = null } = {}) {
+	async function goTo(to, { cause = 'lesson', source = null, onSwap = null, motion = null, seconds = null } = {}) {
+		// A second request while a glide runs: the glide eases out (1 s) and
+		// fades to ITS level; then this request goes on from there.
+		if (glideP) {
+			approach.hurry();
+			await glideP;
+		}
 		await whenWorldFadeIdle();
+		const from = levels.level;
+		// T-009 (D-047): between the body levels the APPROACH glides the body
+		// world there (both ways); the level's look then swaps under one fade.
+		if (bodyShown && from !== to && BODY_LEVEL_IDS.has(from) && BODY_LEVEL_IDS.has(to) && place === from && motion !== 'fade' && approachForm() === 'motion') {
+			glideP = glide(from, to, { source, onSwap, seconds });
+			try {
+				return await glideP;
+			} finally {
+				glideP = null;
+			}
+		}
 		if (levels.level === to && place === to) {
 			if (onSwap) onSwap();
 			return true;
@@ -699,6 +935,61 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			return again;
 		}
 		return ok;
+	}
+
+	// ── The approach (T-009, D-047): glide + the level's swap ───────────
+	let glideP = null;
+	let lastGlide = null;
+	/** 'motion' | 'fade' for the next approach, and why. */
+	function approachForm() {
+		return approachFormWhy()[0];
+	}
+	function approachFormWhy() {
+		const st = getRideSettings();
+		if (!(APPROACH_MOTION_APPROVED || motionPreview || adultRideTest)) return ['fade', 'approach motion not approved (DC-UI-43)'];
+		if (approachPreset === 'fade' || st.preset === 'fade') return ['fade', 'preset approach=fade / ride=fade'];
+		if (!st.asCell) return ['fade', 'menu switch off'];
+		if (approachAsFade) return ['fade', 'calm view in an earlier approach'];
+		return ['motion', ''];
+	}
+	async function glide(from, to, { source = null, onSwap = null, seconds = null } = {}) {
+		gliding = true;
+		room.offer([]);
+		heartL2.plane.visible = false;
+		const fromT = room.solved.levels[from];
+		const toT = room.solved.levels[to];
+		pushStrip();
+		stage.emit({ type: 'approach', what: 'start', from, to });
+		const run = approach.run(fromT, toT, seconds ? { seconds } : {});
+		const plan = approach.plan;
+		// Sound: the level's mix morphs over the glide (one SND-MAG-STEP pair at its start).
+		if (bodyShown) {
+			setAudioLevel(AUDIO_LEVEL[to], { fade: Math.min(plan.seconds, 4) });
+			audioLevelSet = to;
+		}
+		const r = await run;
+		let ok;
+		pendingSwap = onSwap;
+		if (r.ended === 'calm') {
+			// D-047 (4): the calm view ends the motion at once; under the
+			// COMPLETE glass the level swaps without a fade of its own.
+			approachAsFade = true;
+			for (let i = 0; i < 200 && getSessionState().calm && WORLD_MIX_UNIFORMS.uCalmGlass.value < 1; i++) await new Promise((res) => setTimeout(res, 25));
+			const covered = () => WORLD_MIX_UNIFORMS.uCalmGlass.value >= 1;
+			ok = covered() && levels.swapCovered(to, { cause: 'calm', covered });
+			if (!ok) ok = await levels.goTo(to, source, { cause: 'lesson' });
+		} else ok = await levels.goTo(to, source, { cause: 'lesson' });
+		gliding = false;
+		lastGlide = { from, to, ended: r.ended, ok, ...approach.status() };
+		pushStrip();
+		stage.emit({ type: 'approach', what: 'end', from, to, ended: r.ended });
+		return ok;
+	}
+	/** The lesson's call (V3.1 W2 / W8): 'body' (L0), 'heart' (L1), 'lad' (L2). */
+	function approachTo(target, opts = {}) {
+		const to = { body: 'L0', heart: 'L1', chest: 'L1', lad: 'L2' }[target] || target;
+		if (!BODY_LEVEL_IDS.has(to)) throw new Error(`u02: approachTo "${target}" is not a body level`);
+		return goTo(to, { cause: 'lesson', ...opts });
 	}
 
 	/** V0 -> V1: the body appears on the plinth under one world fade; the
@@ -788,12 +1079,23 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		/** «Өсгөлт {M}×» of the level in view (V.cap.1; bio ruling 4). */
 		magCaption() {
 			if (place === 'room') return null;
-			const m = BODY_LEVEL_IDS.has(place) ? sig2(room.solved.levels[place].factor) : place === 'L4' ? simRide.labels.magnificationLabel : CUTAWAY.magnification;
+			const m = BODY_LEVEL_IDS.has(place) ? sig2(room.solved.levels[place].factor) : place === 'L4' ? simRide.labels.magnificationLabel : SECTION_MAGNIFICATION;
 			return fill('V.cap.1', { MAG: num(m) })[0];
 		},
 		/** {MMAG} of the cutaway rows (V4-04.cap.1, V6-01.cap.1). */
-		cutawayMag: () => num(CUTAWAY.magnification),
+		cutawayMag: () => num(SECTION_MAGNIFICATION),
 		goTo,
+		/** T-009 (D-047): 'body' | 'heart' | 'lad' (L0 / L1 / L2), both ways; `{ seconds }` optional. */
+		approachTo,
+		approach: {
+			get moving() {
+				return approach.moving;
+			},
+			get form() {
+				return approachForm();
+			},
+			status: () => ({ ...approach.status(), form: approachFormWhy(), last: lastGlide }),
+		},
 		showBody,
 		offer(ids, opts) {
 			const coreIds = ids.filter((id) => id !== 'Model_Heart_Patient_L2');
@@ -801,9 +1103,9 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			heartL2.plane.visible = ids.includes('Model_Heart_Patient_L2');
 		},
 		setRing: (id, on) => room.setRing(id, on),
-		/** "Look" by: the ready flag the targets wait for (lock-out over). */
+		/** "Look" by: the ready flag the targets wait for (lock-out over, no glide). */
 		get ready() {
-			return levels.ready;
+			return levels.ready && !gliding;
 		},
 		setHeart,
 		get heartState() {
@@ -859,6 +1161,14 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				cutFlow.flowReturn();
 				returnModelFlow();
 			},
+			/** T-009: the hold lever and its runs (age, clot, tools). */
+			lever,
+			holdAge,
+			holdClot,
+			holdTool,
+			showLever(on) {
+				lever.show(on);
+			},
 		},
 		ride: {
 			get controller() {
@@ -878,11 +1188,24 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			get form() {
 				return ride.form;
 			},
-			/** «Явах» (UI-145): the cue and the motion, or one fade (the gate). */
-			start(source) {
-				const ok = ride.start(source);
+			/**
+			 * «Явах» (UI-145): the cue and the motion, or one fade (the gate).
+			 * T-009: `{ lengthS, endFade }`: the ride's length (s; route V
+			 * 12-32, default ROUTE_V_RIDE_S) and the fade after the arrival
+			 * ('cutaway' = L3, 'L2' / 'heart', 'L0' / 'body', or null: stay).
+			 */
+			start(source, { lengthS = null, endFade = null } = {}) {
+				const ok = ride.start(source, { lengthS });
 				if (ok && ride.form === 'motion') startRideAudio(ride.profile, rideSpeedFactor);
+				if (ok) {
+					rideEndFade = endFade ? { cutaway: 'L3', section: 'L3', heart: 'L2', lad: 'L2', body: 'L0' }[endFade] || endFade : null;
+					rideEndPromise = rideEndFade ? new Promise((res) => (rideEndResolve = res)) : Promise.resolve(null);
+				}
 				return ok;
+			},
+			/** Resolves with the level after the ride's end fade (null without one). */
+			whenEnded() {
+				return rideEndPromise;
 			},
 			/** «Цонхоор харах»: the still alternative, ONE world fade to the
 			 *  arrival (the controller's skip path from a still pose). */
@@ -919,9 +1242,12 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			// The dials run their lock-outs (and unlock) wherever they are shown.
 			ageDial.update(delta);
 			replayDial.update(delta);
+			lever.update(delta);
+			approach.update(delta);
 			const now = performance.now() / 1000;
 			ageDial.tick(now);
 			replayDial.tick(now);
+			lever.tick(now);
 			ride.update(delta);
 			const showCount = place === 'L4' && ride.form === 'motion' && (ride.state === 'cue' || ride.state === 'motion');
 			if (countdown.group.visible !== showCount) countdown.group.visible = showCount;
@@ -951,6 +1277,10 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				fade: { world: WORLD_MIX_UNIFORMS.uWorldFade.value, glass: WORLD_MIX_UNIFORMS.uCalmGlass.value, running: isWorldFadeRunning() },
 				bodyLevels: Object.keys(BODY_LEVELS),
 				adultRideTest,
+				motionPreview,
+				approach: { ...approach.status(), form: approachFormWhy(), last: lastGlide, asFade: approachAsFade },
+				lever: { kind: leverKind, ...lever.status() },
+				podParts: podParts.map((o) => `${o.name}:${o.visible ? 'on' : 'off'}`),
 			};
 		},
 	};

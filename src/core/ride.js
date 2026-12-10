@@ -10,6 +10,11 @@
  * `Cockpit_Root` and every `UI_*` object are never touched; `Ride_Root`
  * never rotates or scales.
  *
+ * T-009 (D-047): route V rides are journeys of 12-30 s (ROUTE_V_RIDE_S:
+ * 30 / 12 / 18 s; `start(source, { lengthS })`), and the preview of route
+ * V runs them in motion by default (`routeVMotionPreview`; `ride=fade`
+ * keeps the fades); RIDE_MOTION_APPROVED stays false for a student release.
+ *
  * GATE (UI-140): motion exists only after the adult ride test DC-UI-30 has
  * passed and the main session has recorded it: `RIDE_MOTION_APPROVED` is
  * false until then, and every ride is ONE world fade from the still start
@@ -93,7 +98,11 @@ export const RIDE_LIMITS = Object.freeze({
 	rampS: [2, 4],
 	aMax: 0.5,
 	adMax: 0.15,
-	lengthS: [12, 20],
+	/** T-009 (D-047 (1), (4)): route V rides are real journeys: 12-30 s
+	 *  (ride 1 30 s, ride 3 18 s; the sim's RIDE_V31.lengthBand: at 30 s
+	 *  the front wrap point is 22.1 m ahead, 0.1 m inside the haze rule).
+	 *  The 60 s per lesson stays. */
+	lengthS: [12, 30],
 	cruiseShareMin: 0.5,
 	cueS: [1.0, 1.5],
 	stillBeforeS: 1.0,
@@ -148,7 +157,7 @@ export function computeRideProfile({
 	if (rampS < RIDE_LIMITS.rampS[0] || rampS > RIDE_LIMITS.rampS[1]) violations.push(`ramp ${rampS} s outside 2-4`);
 	if (peakA > RIDE_LIMITS.aMax + 1e-9) violations.push(`peak a ${peakA.toFixed(2)} > ${RIDE_LIMITS.aMax}`);
 	if (peakA / d > RIDE_LIMITS.adMax + 1e-9) violations.push(`peak a/d ${(peakA / d).toFixed(3)} > ${RIDE_LIMITS.adMax}`);
-	if (lengthS < RIDE_LIMITS.lengthS[0] || lengthS > RIDE_LIMITS.lengthS[1]) violations.push(`length ${lengthS} s outside 12-20`);
+	if (lengthS < RIDE_LIMITS.lengthS[0] || lengthS > RIDE_LIMITS.lengthS[1]) violations.push(`length ${lengthS} s outside ${RIDE_LIMITS.lengthS[0]}-${RIDE_LIMITS.lengthS[1]}`);
 	if (cruiseS / lengthS < RIDE_LIMITS.cruiseShareMin) violations.push('cruise < 50 %');
 	if (cueS < RIDE_LIMITS.cueS[0] || cueS > RIDE_LIMITS.cueS[1]) violations.push(`cue ${cueS} s outside 1.0-1.5`);
 	if (d < RIDE_LIMITS.dMin) violations.push(`d ${d.toFixed(2)} m < ${RIDE_LIMITS.dMin}`);
@@ -209,6 +218,23 @@ export function parseRideMotionTest(search = '', devBuild = false) {
 	return new URLSearchParams(search).get('ride') === 'motion';
 }
 
+/** T-009 (D-047 (1)): the default ride lengths of route V (s): ride 1 the
+ *  journey, ride 2 (cut in V3.1; kept short while the old step list runs),
+ *  ride 3 "flow returns". A start may pass its own `lengthS`. */
+export const ROUTE_V_RIDE_S = Object.freeze({ 1: 30, 2: 12, 3: 18 });
+
+/**
+ * D-047 (4): route V exists only behind `preview=1&u02=1`, and the preview
+ * shows the motion NOW (the approach and the rides), in every build; the
+ * preset `ride=fade` (and the menu switch, `rideAsFade`) keep the fades.
+ * `RIDE_MOTION_APPROVED` stays false: a route V without `preview=1` (the
+ * student release) needs DC-UI-30 and DC-UI-43 first.
+ */
+export function routeVMotionPreview(search = '') {
+	const q = new URLSearchParams(search);
+	return q.get('preview') === '1' && q.get('u02') === '1' && q.get('ride') !== 'fade';
+}
+
 /** The lesson calls this once at boot with the route's preset (UI-146). */
 export function applyRidePreset(preset) {
 	settings.preset = preset === 'fade' ? 'fade' : null;
@@ -263,7 +289,7 @@ const LOG_N = 4096;
  * @param {{
  *   root: import('three').Object3D,      // Ride_Root (only its position along the axis is written)
  *   profile?: object,                    // computeRideProfile(...) result (fixed profile)
- *   profileFor?: (n: number) => object,  // per ride number (lesson: computeRideProfile(rideProfileInputs(n)))
+ *   profileFor?: (n: number, o?: { lengthS?: number }) => object,  // per ride number (and length)
  *   simRide?: object,                    // src/sim/ride.js createRide(): prepare(n), followRoot(head)
  *   getHead?: () => import('three').Vector3, // head world position for followRoot (scratch, read only)
  *   axis?: 'z',                          // the travel axis of the world (seat +Z = towards E)
@@ -440,10 +466,17 @@ export function createRideController({
 			return state === 'arrived';
 		},
 		/** The deliberate press (UI-145). Returns true if it started the cue or the fade. */
-		start(source = null) {
+		start(source = null, { lengthS = null } = {}) {
 			if (!ride.canStart) {
 				emit({ type: 'refused', why: `state ${state}` });
 				return false;
+			}
+			// T-009: the lesson may pick the ride's length at the press; the
+			// profile is fixed from here (UI-140).
+			if (lengthS && profileFor) {
+				profile = profileFor(rideNumber, { lengthS });
+				ride.profile = profile;
+				arrival = arrivalPose === null ? startPose + profile.distanceM : arrivalPose;
 			}
 			lastPressSource = source;
 			[form, formWhy] = decideForm();

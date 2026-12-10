@@ -13,22 +13,28 @@
  *
  * What it builds:
  *   `Room_U02`          the room root (seat frame; placed with the world by UI-02)
- *   `Room_U02_Floor`    placeholder floor disc (art: the bright room)
+ *   `Room_Set`          floor, plinth and logo: moved with the body world by
+ *                       the approach (`applyGlide`, D-047), identity at rest
+ *   `Room_U02_Floor`    the floor pool (D-048): r 3.2 m round the plinth,
+ *                       #313D4B fading to the clear colour #1D2733
  *   `Room_Plinth`       the plinth, 0.06 m (J.17 ruling 2), under the soles at D 2.0
  *   `Body_Root`         the body anchor: body frame -> seat frame, the level
  *                       transform of `solveBodyLevels` (L0 life size on the
  *                       plinth; L1 2.5x, L2 5x round the still student)
  *   `Body_Placeholder`  stand-in body + heart if no `body` is passed
  *   `Room_Logo`         the school logo on the far wall (UI-154), fogged
- *   `Cockpit_Badge`     the badge, a child of `Cockpit_Root` (UI-155): on the
- *                       console's inner wall (D-045); never head-locked,
- *                       never a target, fog off (rest frame)
+ *   `Cockpit_Badge`     the badge (UI-155 as re-ruled by D-047): on the still
+ *                       UI layer (`badgeParent`), bottom right under the
+ *                       bar's row; never head-locked, never a target, fog
+ *                       off (rest frame)
  *   level targets       still proxies (UI-62) with a locator ring and
  *                       hover brackets: `Body_Heart` (L0), `Body_Artery_Exit`
  *                       (L0, V1-01), `Model_Heart_Patient` (L1),
  *                       `Model_Heart_LAD` (L1, L2: the plaque place, the
- *                       next level's spot). Hidden unless offered (a hidden
- *                       target never takes the ray).
+ *                       next level's spot; at L2 also the section ring ->
+ *                       L3), `Body_Return` (L2 -> the body) and
+ *                       `Section_Heart` (L3 -> the heart; T-009). Hidden
+ *                       unless offered (a hidden target never takes the ray).
  *
  * Body skin draw range (render, T-008-api-render.md): `body.userData.
  * setLevel(id)` is called with 'L0' | 'L1' | 'L2' | 'L3' | 'L4' | 'calm'
@@ -39,7 +45,7 @@
  */
 import * as THREE from 'three';
 
-import { BADGE, BODY, HEART_PROXY, LOGO, LOGO_URL, ZOOM, applyBodyTransform, dirOf, solveBodyLevels, u02Point } from './u02-layout.js';
+import { BADGE, BODY, FLOOR_POOL, HEART_PROXY, LOGO, LOGO_URL, RING_OUT, ZOOM, applyBodyTransform, dirOf, solveBodyLevels, u02Point } from './u02-layout.js';
 import { MARK_COLORS, bracketGeometry, hitPlane, markMaterial, markMesh, ringGeometry } from './room-marks.js';
 import { getSessionState, subscribeSessionState } from './session-state.js';
 import { WORLD_MIX_UNIFORMS } from './fade.js';
@@ -88,6 +94,24 @@ function logoTexture(url, maxChannel, onReady) {
 	return tex;
 }
 
+/** D-048: the floor pool's radial gradient, drawn ONCE (one upload). */
+function poolTexture({ inner, rim, innerShare }) {
+	const canvas = document.createElement('canvas');
+	canvas.width = canvas.height = 128;
+	const ctx = canvas.getContext('2d');
+	const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+	g.addColorStop(0, inner);
+	g.addColorStop(innerShare, inner);
+	g.addColorStop(1, rim);
+	ctx.fillStyle = rim;
+	ctx.fillRect(0, 0, 128, 128);
+	ctx.fillStyle = g;
+	ctx.fillRect(0, 0, 128, 128);
+	const tex = new THREE.CanvasTexture(canvas);
+	tex.colorSpace = THREE.SRGBColorSpace;
+	return tex;
+}
+
 function createBodyPlaceholder(heart) {
 	const g = new THREE.Group();
 	g.name = 'Body_Placeholder';
@@ -127,27 +151,38 @@ function createBodyPlaceholder(heart) {
  *   onEvent?: (e: object) => void,
  * }} options
  */
-export function createU02Room({ interactions, cockpit, body = null, heart = BODY.heart, logoUrl = LOGO_URL, isReady = () => true, onEvent = () => {} }) {
+export function createU02Room({ interactions, cockpit, badgeParent = null, body = null, heart = BODY.heart, logoUrl = LOGO_URL, isReady = () => true, onEvent = () => {} }) {
 	const root = new THREE.Group();
 	root.name = 'Room_U02';
 
 	const solved = solveBodyLevels(heart);
 	if (!solved.ok) console.warn('[core] u02 level placement:', solved.why || 'cutaway direction / skin distance outside the rule', solved.rows);
 
-	// ── Floor, plinth (placeholders: the art restyles them) ─────────────
-	const floorMat = new THREE.MeshLambertMaterial({ color: 0xd3cdc4 });
+	// ── Floor pool, plinth (D-048, deep slate room) ─────────────────────
+	// An opaque floor POOL round the plinth that fades into the clear
+	// colour at its rim (no flat floor edge): MeshBasic + one 128 x 128
+	// canvas (drawn once), fog on, not tone mapped = the logo's program key
+	// (0 new programs). 4 mm under the soles' plane so the student's own
+	// floor disc (`Cockpit_Floor`, tracked floor) never fights it.
+	const floorMat = new THREE.MeshBasicMaterial({ map: poolTexture(FLOOR_POOL), fog: true, toneMapped: false });
 	floorMat.name = 'Room_U02_FloorMaterial';
-	const floor = new THREE.Mesh(new THREE.CircleGeometry(7, 48), floorMat);
+	// T-009 (D-047): the room's own set (floor, plinth, logo) in one group
+	// that the APPROACH moves with the body world from L0 (`applyGlide`);
+	// identity at rest, reset in every covered swap (`setLevel`).
+	const roomSet = new THREE.Group();
+	roomSet.name = 'Room_Set';
+	root.add(roomSet);
+	const floor = new THREE.Mesh(new THREE.CircleGeometry(FLOOR_POOL.radiusM, 64), floorMat);
 	floor.name = 'Room_U02_Floor';
 	floor.rotation.x = -Math.PI / 2;
-	floor.userData.placeholder = true;
-	root.add(floor);
-	const plinthMat = new THREE.MeshLambertMaterial({ color: 0xe2ddd5 });
+	floor.position.set(0, -0.004, -BODY.D);
+	roomSet.add(floor);
+	const plinthMat = new THREE.MeshLambertMaterial({ color: FLOOR_POOL.plinth });
 	plinthMat.name = 'Room_PlinthMaterial';
 	const plinth = new THREE.Mesh(new THREE.CylinderGeometry(BODY.plinthRadiusM, BODY.plinthRadiusM, BODY.plinthM, 40), plinthMat);
 	plinth.name = 'Room_Plinth';
 	plinth.position.set(0, BODY.plinthM / 2, -BODY.D);
-	root.add(plinth);
+	roomSet.add(plinth);
 
 	// ── The body anchor ─────────────────────────────────────────────────
 	const bodyRoot = new THREE.Group();
@@ -180,21 +215,24 @@ export function createU02Room({ interactions, cockpit, body = null, heart = BODY
 	logo.add(frame, logoPic);
 	logo.position.copy(lp);
 	faceEye(logo);
-	root.add(logo);
+	roomSet.add(logo);
 
 	const badgeMat = new THREE.MeshBasicMaterial({ map: tex, fog: false, toneMapped: false, color: 0xd0d0d0 });
 	badgeMat.name = 'Cockpit_BadgeMaterial';
-	// D-045: flat on the console's inner wall (facing the eye axis), sized
-	// for BADGE.sizeDeg at its true distance from E.
-	const badgeR = BADGE.D / Math.cos(BADGE.elev * DEG);
+	// T-009 (D-047 (3)): the console is gone at L0-L3, so the badge stands
+	// on the still UI layer (`badgeParent`, route V's `UI_Far`; else the
+	// cockpit), on the 1.25 m shell, bottom right under the bar's row,
+	// facing E; sized for BADGE.sizeDeg (UI-155 as re-ruled, J.20 ruling 3).
+	const badgeR = BADGE.R;
 	const badgeSize = 2 * badgeR * Math.tan((BADGE.sizeDeg * DEG) / 2);
 	const badge = new THREE.Mesh(new THREE.PlaneGeometry(badgeSize, badgeSize), badgeMat);
 	badge.name = 'Cockpit_Badge';
 	shellPoint(BADGE.yaw, BADGE.elev, badgeR, badge.position);
-	badge.rotation.set(0, -BADGE.yaw * DEG, 0, 'YXZ');
+	badge.lookAt(0, 1.2, 0);
 	badge.userData.notATarget = true; // UI-155: no plate, hover, sound or haptic; the ray passes
 	badge.raycast = () => {};
-	if (cockpit) cockpit.add(badge);
+	if (badgeParent) badgeParent.add(badge);
+	else if (cockpit) cockpit.add(badge);
 
 	// ── Level targets ───────────────────────────────────────────────────
 	const toSeat = (t, p) => new THREE.Vector3(t.position[0] + t.factor * p[0], t.position[1] + t.factor * p[1], t.position[2] + t.factor * p[2]);
@@ -301,6 +339,13 @@ export function createU02Room({ interactions, cockpit, body = null, heart = BODY
 			dirOf(toSeat(t, heart.spot), 1.2, a);
 			addTarget({ id: 'Model_Heart_LAD', level: L, yaw: a.yaw, elev: a.elev, wDeg: 4, hDeg: 4, D: D - 0.02 });
 		}
+		// T-009 (V3.1 W6-W8): the way-out rings, one still place for both
+		// (RING_OUT, the strip's side of the body, above the strip):
+		// `Body_Return` at L2 (-> the approach back to the whole body) and
+		// `Section_Heart` at L3 (the section -> the heart, L2). The section
+		// ring L2 -> L3 is `Model_Heart_LAD` at L2 (the plaque place).
+		addTarget({ id: 'Body_Return', level: 'L2', yaw: -RING_OUT.yaw, elev: RING_OUT.elev, wDeg: RING_OUT.sizeDeg, hDeg: RING_OUT.sizeDeg, D: RING_OUT.D });
+		addTarget({ id: 'Section_Heart', level: 'L3', yaw: -RING_OUT.yaw, elev: RING_OUT.elev, wDeg: RING_OUT.sizeDeg, hDeg: RING_OUT.sizeDeg, D: RING_OUT.D });
 	}
 	buildTargets();
 
@@ -339,11 +384,44 @@ export function createU02Room({ interactions, cockpit, body = null, heart = BODY
 			const inBody = id === 'L0' || id === 'L1' || id === 'L2';
 			bodyRoot.visible = inBody;
 			if (t) applyBodyTransform(bodyRoot, t);
+			roomSet.position.set(0, 0, 0);
+			roomSet.scale.setScalar(1);
+			roomSet.updateMatrixWorld(true);
 			// The room (floor, plinth, logo) is the L0 setting; L1 / L2 are the cove (art).
 			floor.visible = plinth.visible = logo.visible = id === 'L0';
 			setSkin(id);
 			shown.clear();
 			refreshTargets();
+		},
+		/**
+		 * The APPROACH's one write per frame (src/core/approach.js; D-047):
+		 * the body world at `factor` and seat position (x, y, z) of the body
+		 * frame's origin; the room set (floor, plinth, logo: shown only at
+		 * L0) rides with it as if it were part of the body frame. Targets
+		 * are hidden for the glide (nothing in the world is a target while
+		 * it moves, UI-150). No allocation.
+		 */
+		applyGlide(factor, x, y, z) {
+			if (shown.size) {
+				shown.clear();
+				refreshTargets();
+			}
+			bodyRoot.position.set(x, y, z);
+			bodyRoot.scale.setScalar(factor);
+			const L0 = solved.levels.L0;
+			roomSet.position.set(x - factor * L0.position[0], y - factor * L0.position[1], z - factor * L0.position[2]);
+			roomSet.scale.setScalar(factor);
+		},
+		/** The way-out rings on the READ-OUT side `sd` (+1 right, -1 left; = -controlSide). */
+		setRingOutSide(sd) {
+			for (const e of targets) {
+				if (e.id !== 'Body_Return' && e.id !== 'Section_Heart') continue;
+				const yaw = (sd >= 0 ? 1 : -1) * RING_OUT.yaw;
+				u02Point(yaw, RING_OUT.elev, RING_OUT.D, e.group.position);
+				faceEye(e.group);
+				const h = RING_OUT.sizeDeg / 2;
+				e.rect.yaw = [yaw - h, yaw + h];
+			}
 		},
 		/** The level targets offered in this step (ids); the rest hidden. */
 		offer(ids = [], { rings = true } = {}) {

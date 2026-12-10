@@ -35,6 +35,7 @@ import { LEVEL_ENVIRONMENT, applyEnvironment, getEnvironment } from '../render/e
 import { RIDE_LIMITS, applyRidePreset, computeRideProfile, createRideController, getRideLedger, getRideSettings, resetRideSettings, setRideAsCell } from '../core/ride.js';
 import { WORLD_MIX_UNIFORMS, addWorldMixSink, getFadeLog, startWorldFade } from '../core/fade.js';
 import { createBarLabelDrawer, createCaption, createLabelStrip } from '../ui/layouts.js';
+import { createMonitorEcg, simEcgTemplate } from '../core/ecg-trace.js';
 import { createSceneFog, setCalmMix, setWorldMix } from '../render/fog.js';
 import { createRide as createSimRide, rideProfileInputs } from '../sim/ride.js';
 import { getSessionState, leaveCalm } from '../core/session-state.js';
@@ -51,7 +52,6 @@ import { getHapticCounts } from '../core/haptics.js';
 import { getPlacement } from '../core/placement.js';
 import { hitPlane } from '../core/room-marks.js';
 import { setViewCovered } from '../render/cover.js';
-import { simEcgTemplate } from '../core/ecg-trace.js';
 
 const DEG = Math.PI / 180;
 const round = (n, k = 1000) => Math.round(n * k) / k;
@@ -248,6 +248,7 @@ export function startDevScene(globals, frameHooks, options) {
 	const monitor = createMonitor({
 		side: -side,
 		readout: 'ecg',
+		createEcg: createMonitorEcg,
 		ecgSource: (out) => {
 			out.live = beat.live;
 			out.beatIndex = beat.beatIndex;
