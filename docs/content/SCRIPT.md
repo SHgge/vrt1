@@ -1793,7 +1793,7 @@ the main session runs it); until the filter exists the regenerated file is uncha
 | V.note.7 | note | Нарийн судсыг бүдүүн зурсан. | 28 | Thin vessels are drawn thicker (Simplification 51): in every frame in which a body vessel is drawn more than about 1.25 times its true width | F-199, F-200 | G-021 | final |
 | V.note.8 | note | Нэг улаан эсийг хэт томруулж зурсан. | 36 | One red cell, drawn far larger: the route marker of V3-01 (Simplification 54). CHANGED CONDITION: the time value with it is «Загвар» (STRIP.fld.time.8), NOT «Товчилсон» - the real trip takes about one beat, so a 4 s marker is slower than reality (F-207 round 2) | F-207, F-002 | G-005 | final |
 | V.note.9 | note | Бодит цусанд улаан эсүүд бараг шүргэлцэнэ. | 42 | In real blood the red cells almost touch. With «1/{N}» (STRIP.fld.thin.1) in every ride frame, and as the caption line of V3-03 after the true-density press (the same text in the caption layout: 42 of 43) | F-011, F-148, F-208 | G-005 | final |
-| V.note.10 | note | Бүх дууг компьютер үүсгэсэн. | 28 | NEW (FN-V-S4, F-166): all sounds were made by the computer. A turn in the body view, where the heartbeat is first heard; on route V the log's sound page LOG.simp.11 is optional, so this is the line every student reads | F-166 | - | final |
+| V.note.10 | note | Ярианаас бусад дууг компьютер үүсгэсэн. | 39 | CHANGED 2026-12-10 (D-050, `docs/reviews/bio-2026-12-10-narration.md` N-5; was «Бүх дууг компьютер үүсгэсэн.», 28, false once the owner's recorded voice ships): every sound except the speech was made by the computer. True with the voice on and with the voice-off preset (no speech then). Teacher read: «Ярианаас бусад» clear? NEW (FN-V-S4, F-166): all sounds were made by the computer. A turn in the body view, where the heartbeat is first heard; on route V the log's sound page LOG.simp.11 is optional, so this is the line every student reads | F-166 | - | final |
 | V.legend.1 | legend | Улаан: хүчилтөрөгч ихтэй цус | 28 | Legend of the body view, line 1 beside its bright red swatch: red: oxygen-rich blood (Simplification 53). Never «артери» / «вен» on the legend | F-206, F-010 | G-195, G-011 | final |
 | V.legend.2 | legend | Хүрэн улаан: хүчилтөрөгч багатай цус | 36 | Legend line 2 beside the dark red-plum swatch: dark red: oxygen-poor blood | F-206, F-010 | G-195, G-011 | final |
 | V.ride.cap.1 | cap | Капсул бол зохиомол. Жинхэнэ улаан эсэд<br>хүн суух зай байхгүй. | 39 / 21 | The capsule is made up: a real red cell has no room for a person (Simplification 55). Stands from the still start pose through every ride to the stop (UI-48), with V.btn.1 / V.btn.2; it also covers the pod's stretched thickness (ART_BIBLE X-38: no own line) | F-208, F-002 | G-197*, G-005 | PROV |
@@ -2043,4 +2043,41 @@ rows, with these questions - «урагшлуулаарай» natural for "move 
 бөглөлөө» - is the clot read as the subject?; «Хүн бүрийн судас ингэж нарийсдаггүй» clear and not frightening? Physician:
 V7-02.fbr.2 (adult scope of the call line), V5-05.fbr.4 line 3, V.note.18. The main session regenerates the u02 pack with
 `node tools/strings-from-script.mjs` once the V3 plan names these ids (not run by this agent).
+
+## 42. Nineteenth pass, 2026-12-10: narration (D-050, T-009) - spoken forms and the route V Scene 3 presets
+
+Review: `docs/reviews/bio-2026-12-10-narration.md`. Input: `docs/lesson/NARRATION.md` (404195e).
+
+### 42.1 Spoken-form rules (audio only; the screen text does not change)
+
+1. A first-use bracket «A (B)» is spoken «A буюу B» (one recording, no pause convention). Screen keeps the bracket (R-9).
+2. «Ө/О, Ү/У» is spoken «Ө, О, Ү, У». Quotation marks are not spoken (light emphasis). A colon is a short pause.
+3. `{EMERGENCY_NUMBER}` is never inside a line's audio: the line ends at the colon; the number is the file of the CURRENT
+   string, spoken digit by digit as dialled («103» = «нэг тэг гурав», GLOSSARY G-152). No file for the current string =
+   no number audio (never a stale number). No 112 file is recorded or shipped (F-138 rule 4).
+
+### 42.2 New and changed rows
+
+V5-91 replaces S3-91 and V5-90 replaces S3-90 on route V only (S3-91, S3-90 stay for Update 01): route V3.1 never
+introduces Bat's grandfather, «люмен» or «фибрин», and under `s3=diagram` / `s3=skip` the first uses of V5-03.fbr.2,
+V5-04.fbr.2 (and, on skip, V5-05.fbr.4) are not shown, so these pages carry the bracket forms.
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| V5-91.pan.1 | pan | Бүрхүүл ирмэгээрээ хагарлаа. | 28 | = S3-91.pan.1 unchanged (the cap cracked at its edge); own id so the V plan names only V rows | F-099 | G-071* | PROV |
+| V5-91.pan.2 | pan | Ялтас (тромбоцит) наалдаж,<br>цайвар бүлэн үүслээ. | 26 / 20 | Platelets (thrombocytes) stuck and a pale clot formed (S3-91.pan.2 with the first-use bracket) | F-101, F-107 | G-007, G-091 | final |
+| V5-91.pan.3 | pan | Улаан эс баригдаж, бүлэн улайлаа. | 33 | Red cells were caught and the clot turned red. «Фибрин» not named (as V5-04.fbr.2); the threads are drawn | F-107, F-108 | G-092 | final |
+| V5-91.pan.4 | pan | Цусны бүлэн (тромб) судсыг бөглөлөө.<br>Загварын зүрх цохилсоор. | 36 / 24 | A blood clot (thrombus) blocked the artery. The model's heart keeps beating (replaces «Люмен ...» and «Батын өвөөгийн ...»; F-164, Sensitivity note) | F-106, F-107, F-164 | G-005, G-086, G-062 | final |
+| V5-90.pan.1 | pan | Загварт бүрхүүл хагарч,<br>цусны бүлэн (тромб) судсыг бөглөлөө. | 23 / 36 | In the model the cap cracked and a blood clot (thrombus) blocked the artery. W5-90 = this page, then V5-05.fbr.4 unchanged (the core idea and «шигдээс» first use; strip V.note.16 after it, as on the main route). No call line here: the life message stays at W8 (V7-02.fbr.2) | F-099, F-106 | G-071*, G-005, G-086 | PROV |
+| V.simp.11 | log | Хүн артери дотор суугаад чагнаж чадахгүй.<br>Ярианаас бусад дууг компьютер үүсгэсэн;<br>нэгийг нь ч биеэс бичиж аваагүй. | 41 / 39 / 32 | Route V form of LOG.simp.11 (optional log page): no person can sit inside an artery and listen; every sound except the speech was made by the computer; none was recorded from a body | F-166 | G-022 | final |
+
+Changed in place: V.note.10 (section 41 table above; «Ярианаас бусад дууг компьютер үүсгэсэн.», 39).
+
+### 42.3 Counts, readers, regeneration
+
+Rows: +6 new (V5-91.pan.1-4, V5-90.pan.1, V.simp.11), 1 changed (V.note.10). Plan-u02: W5-91 rows ->
+V5-91.pan.1-4; W5-90 rows -> V5-90.pan.1, V5-05.fbr.4 (V.note.16 in its strip); LOG.simp.11 -> V.simp.11 on route V.
+Teacher read: all 6 new rows, V.note.10, and «буюу» as the spoken bracket. The main session regenerates the u02 pack
+(`node tools/strings-from-script.mjs`; not run by this agent); `audit:text-fits` binding for V.note.10 (39) and the
+two-line pages.
 
