@@ -10,10 +10,13 @@
  * PEOPLE. The student gives each twin 0 to 3 HEALTHY habit chips by hand
  * (one of each habit per twin; never a risk; age and heredity are fixed on
  * both: two clamped chips). Then the student pulls the age control: 50 years
- * pass. Result: for each twin a COUNT of its 100 (the sim's draw, other
- * people on every run) and two arteries that differ in DIRECTION only (the
- * sim's effective age). No output for one person, no effective age shown as
- * a number, never 0 and never 100 (src/sim/twin-model.js).
+ * pass. Result: for each twin a COUNT of its 100 and two arteries that
+ * differ in DIRECTION only (the sim's effective age). The count is the
+ * sim's (src/sim/twin-model.js `drawTwinGroup`): FIXED by the number of
+ * habits since bio's ruling R-1 (D-059: 11 / 9 / 7 / 5 of 100), only WHO is
+ * marked is drawn anew, and only by the student's own next run: the marks
+ * NEVER re-shuffle by themselves (F-242). No output for one person, no
+ * effective age shown as a number, never 0 and never 100.
  *
  * "DO NEAR, SEE FAR" (V5-HANDS-ON-STUDY B.0):
  *   NEAR  a still sloping TRAY inside the seated reach box of UI-70 (every
@@ -51,6 +54,9 @@
  *   RESULT  0.3 s after the stop: the sim's marked people change SHAPE (a
  *           light tile behind the figure) and TONE (figure dark on light):
  *           never colour alone; the two counts appear. The handle eases home.
+ *           The marks then stand still until the student's next run: no
+ *           idle animation, nothing redrawn by a pause, a skip over a shown
+ *           result or a call of the lesson.
  *   AGAIN   pull the handle again (the same 25 mm), or change a chip, or
  *           `rerun()`: under ONE cover (a world fade: never a reverse run in
  *           view) the arteries are 15 again, the marks and counts are gone;
@@ -91,18 +97,29 @@
  *                  handle is held back from the start. Shows at once: call
  *                  it in a covered swap
  *   lab.leave()    everything off, nothing registered with the layer
- *   lab.skip({ keep? })   a finished run with the default chips (twin A
- *                  none, twin B all three: the published contrast; `keep`:
- *                  with the chips that lie in the slots now), at once: call
- *                  it under a page change or a fade
+ *   lab.skip({ keep?, fresh? })   a finished run at once (call it under a
+ *                  page change or a fade). A result that is ALREADY on the
+ *                  display stays exactly as it is (same marks, no second
+ *                  `result` event). Else: the default chips (twin A none,
+ *                  twin B all three: the published contrast), or with `keep`
+ *                  the chips that lie in the slots now. `fresh`: a new
+ *                  finished run even over a shown result (other people
+ *                  marked: only on the student's own request)
  *   lab.rerun(by)  after a result: the covered reset (see AGAIN)
  *   lab.setPullAllowed(on)   the lesson holds the handle back (a block on
  *                  the rail) until its line before the lever was shown
  *                  (TWIN.pan.2 is required before the lever: bio A.4)
  *   lab.update(dt, calm)   once per frame AFTER the hands layer
- *   lab.result     { hA, hB, kA, kB, compare (compareTwins), runs, seed,
+ *   lab.result     { hA, hB, chipsA, chipsB, maskA, maskB, sameChips,
+ *                  unchanged, kA, kB, compare (compareTwins), runs, seed,
  *                  seconds, yearsPerSecond, skipped }: the SAME object,
- *                  written at every result; kA / kB null before the first
+ *                  written at every result; kA / kB null before the first.
+ *                  chipsA / chipsB: WHICH habits each twin had in that run
+ *                  (names in the sim's order: new arrays at every result);
+ *                  maskA / maskB the same as bits (bit i = TWIN_MODEL
+ *                  .habits[i]); sameChips: the two twins had IDENTICAL chips
+ *                  (not merely the same number); unchanged: both twins had
+ *                  the chips of the result before (a rerun without a change)
  *   lab.status()   dev and audits (allocates); lab.layoutReport() degrees
  *                  from E and E - 0.10 and the reach rows; lab.stats() cost
  *   flags (read only): active, phase ('off' | 'setup' | 'pull' | 'settle' |
@@ -113,7 +130,9 @@
  *   student's own acts:
  *     'chip-placed' / 'chip-removed'  { twin, chip, hand, hA, hB }
  *     'pull-start'  { hand, hA, hB }       'pull-done'  { hand, seconds }
- *     'result'      { hA, hB, kA, kB, runs, seed, published, skipped }
+ *     'result'      { hA, hB, chipsA, chipsB, maskA, maskB, sameChips,
+ *                   unchanged, kA, kB, runs, seed, published, skipped }:
+ *                   exactly ONE per run
  *     'rerun'       { runs, by: 'handle' | 'chip' | 'call' }
  *     and two the brief did not list (ignore them freely): 'locked-try'
  *     { twin, chip: 'age' | 'family', hand } (the line TWIN.fbr.3),
@@ -261,8 +280,10 @@ const BOARD = Object.freeze({ halfX: 0.275, y0: -0.113, y1: 0.18 });
  *  accent, ink, card. The kit's own colours where it has them. */
 const PAL = Object.freeze({ board: 0, plate: 1, light: 2, steel: 3, lagoon: 4, accent: 5, ink: 6, card: 7 });
 const PAL_N = 8;
-/** Seven segments a..g as bits 0..6, digits 0..9. */
-const SEGMENTS = Object.freeze([0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f]);
+/** Seven segments a..g as bits 0..6, digits 0..9; [10] is a 1 on the LEFT
+ *  strokes: the second 1 of "11", so that the two strokes stand together
+ *  (11 is the count shown most: every twin without a habit, D-059). */
+const SEGMENTS = Object.freeze([0x3f, 0x06, 0x5b, 0x4f, 0x66, 0x6d, 0x7d, 0x07, 0x7f, 0x6f, 0x30]);
 /** Digit slots of the one digits mesh. */
 const SLOT = Object.freeze({ countA: 0, countB: 3, age: 6, n: 8 });
 
@@ -445,14 +466,19 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 	const closed = { left: false, right: false };
 	const counts = { placed: 0, removed: 0, refused: 0, lockedTries: 0, pulls: 0, results: 0, reruns: 0, homes: 0 };
 	const log = [];
-	const result = { hA: 0, hB: 0, kA: null, kB: null, compare: {}, runs: 0, seed: 0, seconds: 0, yearsPerSecond: 0, skipped: false };
+	const result = { hA: 0, hB: 0, chipsA: [], chipsB: [], maskA: 0, maskB: 0, sameChips: true, unchanged: false, kA: null, kB: null, compare: {}, runs: 0, seed: 0, seconds: 0, yearsPerSecond: 0, skipped: false };
+	/** The chip masks of the result before this one (-1: there was none). */
+	const lastMask = [-1, -1];
 
 	const twins = TWINS.map((name, i) => ({
 		name,
 		i,
-		/** Habits on the tray now; habits the display shows (frozen with a result). */
+		/** Habits on the tray now; habits the display shows (frozen with a
+		 *  result). `mask`: WHICH habits, bit i = TWIN_MODEL.habits[i]. */
 		h: 0,
 		hShown: 0,
+		mask: 0,
+		maskShown: 0,
 		eff: -1,
 		tokens: [],
 		eval: evaluateTwin([]),
@@ -528,7 +554,8 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 	const figures = new THREE.InstancedMesh(figGeo, figMat, 2 * GROUP + 2);
 	figures.name = 'Twin_Figures';
 	figures.frustumCulled = false;
-	const marks = new THREE.InstancedMesh(tileGeo, figMat, 2 * TWIN_MODEL.countMax + 2);
+	// (Room for every figure: the number marked is the sim's alone.)
+	const marks = new THREE.InstancedMesh(tileGeo, figMat, 2 * GROUP + 2);
 	marks.name = 'Twin_Marks';
 	marks.frustumCulled = false;
 	const C_PLAIN = new THREE.Color(L.colors.plain);
@@ -692,8 +719,10 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 		digitsDirty = false;
 		let n = 0;
 		for (let s = 0; s < SLOT.n; s++) {
-			const d = digitValue[s];
+			let d = digitValue[s];
 			if (d < 0) continue;
+			// The units 1 of an 11 is drawn on its left strokes (see SEGMENTS).
+			if (d === 1 && (s === SLOT.countA + 1 || s === SLOT.countB + 1 || s === SLOT.age + 1) && digitValue[s - 1] === 1) d = 10;
 			for (let k = 0; k < 7; k++) {
 				if (!(SEGMENTS[d] & (1 << k))) continue;
 				const v0 = (s * 7 + k) * 6;
@@ -875,6 +904,8 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 		for (const tw of twins) {
 			evaluateTwin(tw.tokens, tw.eval);
 			tw.h = tw.eval.h;
+			tw.mask = 0;
+			for (let k = 0; k < tw.tokens.length; k++) tw.mask |= 1 << TWIN_MODEL.habits.indexOf(tw.tokens[k]);
 		}
 	}
 	function changed(what, chip, twin, hand) {
@@ -1095,6 +1126,7 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 		pullHand = null;
 		for (const tw of twins) {
 			tw.hShown = tw.h;
+			tw.maskShown = tw.mask;
 			tw.k = 0;
 			tw.marked.fill(0);
 		}
@@ -1107,7 +1139,16 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 		commitDigits();
 		placeKnob();
 	}
-	/** One run of the two groups with a NEW seed: who is marked, how many. */
+	/** The habit names of a mask, in the sim's own order (a new array). */
+	const namesOf = (mask) => TWIN_MODEL.habits.filter((_, i) => mask & (1 << i));
+	/** The `result` event as the `result` object stands. */
+	const resultEvent = () => ({ hA: result.hA, hB: result.hB, chipsA: result.chipsA, chipsB: result.chipsB, maskA: result.maskA, maskB: result.maskB, sameChips: result.sameChips, unchanged: result.unchanged, kA: result.kA, kB: result.kB, runs: result.runs, seed: result.seed, published: result.compare.published, skipped: result.skipped });
+	/**
+	 * One run of the two groups with a NEW seed: who is marked (how many is
+	 * the sim's: fixed by the number of habits since D-059). The ONLY place
+	 * where marks are drawn: after the student's own pull, or for skip().
+	 * Nothing else ever changes them (bio R-1: no re-shuffle by itself).
+	 */
 	function showResult(wasSkipped) {
 		seed = hash32((seedBase + Math.imul(runs + 1, 0x9e3779b9)) >>> 0) || 1;
 		for (const tw of twins) tw.k = drawTwinGroup(tw.hShown, seed, tw.marked, tw.i);
@@ -1121,6 +1162,15 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 		skipped = skipped || !!wasSkipped;
 		result.hA = twins[0].hShown;
 		result.hB = twins[1].hShown;
+		// WHICH chips each twin had (new arrays at every result: a listener may keep them).
+		result.maskA = twins[0].maskShown;
+		result.maskB = twins[1].maskShown;
+		result.chipsA = namesOf(result.maskA);
+		result.chipsB = namesOf(result.maskB);
+		result.sameChips = result.maskA === result.maskB;
+		result.unchanged = result.maskA === lastMask[0] && result.maskB === lastMask[1];
+		lastMask[0] = result.maskA;
+		lastMask[1] = result.maskB;
 		result.kA = twins[0].k;
 		result.kB = twins[1].k;
 		compareTwins(twins[0].eval, twins[1].eval, result.compare);
@@ -1131,7 +1181,7 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 		result.skipped = !!wasSkipped;
 		phase = 'result';
 		returnT = 0;
-		emit('result', { hA: result.hA, hB: result.hB, kA: result.kA, kB: result.kB, runs, seed, published: result.compare.published, skipped: !!wasSkipped });
+		emit('result', resultEvent());
 	}
 
 	const defaultCover = (swap) => startWorldFade({ onSwap: swap });
@@ -1318,7 +1368,11 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 		placeKnob();
 
 		// The display follows: the arteries by the sim's effective age, the digits.
-		if (phase === 'setup' || phase === 'pull') for (let i = 0; i < 2; i++) twins[i].hShown = twins[i].h;
+		if (phase === 'setup' || phase === 'pull')
+			for (let i = 0; i < 2; i++) {
+				twins[i].hShown = twins[i].h;
+				twins[i].maskShown = twins[i].mask;
+			}
 		applyAges(false);
 		showAge();
 		commitDigits();
@@ -1456,6 +1510,8 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 				skipped = false;
 				result.kA = result.kB = null;
 				result.runs = 0;
+				result.unchanged = false;
+				lastMask[0] = lastMask[1] = -1;
 				layChips(options.chips || null);
 			} else if (options.chips) layChips(options.chips);
 			else recount();
@@ -1483,6 +1539,17 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 		},
 		skip(options = {}) {
 			if (phase === 'off') return false;
+			if (!options.fresh && (phase === 'result' || phase === 'settle')) {
+				// A finished run is on the display (or its stop was just reached):
+				// it STAYS as it is. The marks never re-shuffle by themselves
+				// (bio R-1); no second `result` event for the same run.
+				if (phase === 'settle') showResult(false);
+				if (handle.rec && handle.rec.hand) hands.release(HANDLE_ID, 'calm');
+				knobT = 0;
+				returnT = -1;
+				placeKnob();
+				return true;
+			}
 			resetSeq++;
 			// `keep`: the run is finished with the chips that lie in the slots now.
 			const want = options.keep ? { A: twins[0].tokens.slice(), B: twins[1].tokens.slice() } : L.defaults;

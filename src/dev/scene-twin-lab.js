@@ -42,10 +42,10 @@ import { EYE_Y, placeOnShell, spanMetres } from '../core/layout.js';
 import { LEVEL_ENVIRONMENT, ROOM_MIST, applyEnvironment } from '../render/environment.js';
 import { MARK_COLORS, markMaterial, markMesh, outlineGeometry, ringGeometry } from '../core/room-marks.js';
 import { TWIN_LAB, createTwinLab } from '../scenes/twin-lab.js';
+import { TWIN_MODEL, drawTwinGroup, twinEffectiveAge } from '../sim/twin-model.js';
 import { WORLD_MIX_UNIFORMS, addWorldMixSink, getFadeLog, startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
 import { applyRoomStockLights, setBioLightPreset, setRoomMood } from '../bio/lighting.js';
 import { createSceneFog, setCalmMix, setWorldMix } from '../render/fog.js';
-import { drawTwinGroup, twinEffectiveAge } from '../sim/twin-model.js';
 import { getSessionState, leaveCalm } from '../core/session-state.js';
 import { startCore, updateCore } from '../core/core.js';
 import { createTargetPlate } from '../core/target-plate.js';
@@ -272,6 +272,12 @@ export function startDevScene(globals, frameHooks, options) {
 		for (let i = 0; i < 100; i++) if (marked[i]) list.push(i);
 		return { k, list };
 	}
+	/** Every finished run this proof looked at: chip numbers, counts, how it came about (bio R-1). */
+	const shownRuns = [];
+	const noteRun = (how) => {
+		const s = lab.status();
+		shownRuns.push({ how, hA: s.shown[0].h, hB: s.shown[1].h, kA: s.kA, kB: s.kB, digits: [shownCount(s.drawn.digits, 0), shownCount(s.drawn.digits, 3)], twinsDiffer: !sameSet(s.marked.A, s.marked.B) });
+	};
 	/** The count a three-slot digit box shows (tens, units, single), or null. */
 	const shownCount = (digits, base) => (digits[base + 2] >= 0 ? digits[base + 2] : digits[base] >= 0 ? digits[base] * 10 + digits[base + 1] : null);
 
@@ -555,6 +561,23 @@ export function startDevScene(globals, frameHooks, options) {
 		check('result: the handle eases home by itself; the display keeps the result', home7 && st().phase === 'result' && st().shown[0].sectionAge === 65, { knobT: st().knobT });
 		await rest('right');
 		await take('t3-result');
+		noteRun('pull');
+
+		// 7b The result names WHICH chips each twin had (the lesson tells identical chips from the same number of other chips).
+		const r7 = lab.result;
+		const ev7 = lastOf('result');
+		check('result: the result object and the `result` event carry the chip SETS of both twins beside hA / hB (habit names in the sim\'s order, and as masks); here: not identical, not a rerun', sameSet(r7.chipsA, []) && sameSet(r7.chipsB, ['move', 'fruit']) && r7.maskA === 0 && r7.maskB === 5 && r7.sameChips === false && r7.unchanged === false && !!ev7 && sameSet(ev7.chipsA, []) && sameSet(ev7.chipsB, ['move', 'fruit']) && ev7.maskA === 0 && ev7.maskB === 5 && ev7.hA === 0 && ev7.hB === 2 && ev7.sameChips === false && ev7.unchanged === false, { result: { chipsA: r7.chipsA, chipsB: r7.chipsB, maskA: r7.maskA, maskB: r7.maskB, sameChips: r7.sameChips, unchanged: r7.unchanged }, event: ev7 });
+
+		// 7c THE MARKS STAND STILL (bio R-1, F-242): only the student's next run redraws them.
+		const resultEvents = () => events.filter((e) => e.indexOf('result:') === 0).length;
+		const n7 = resultEvents();
+		const sameRun = (s) => sameSet(s.marked.A, s7.marked.A) && sameSet(s.marked.B, s7.marked.B) && s.seed === s7.seed && s.runs === s7.runs && s.kA === s7.kA && s.kB === s7.kB && s.phase === 'result' && s.drawn.tiles === s7.drawn.tiles && shownCount(s.drawn.digits, 0) === s7.kA && shownCount(s.drawn.digits, 3) === s7.kB;
+		await frames(90);
+		const idle7 = sameRun(st());
+		const keptPlain = lab.skip();
+		const keptKeep = lab.skip({ keep: true });
+		await frames(3);
+		check('still: the marks never re-shuffle by themselves - not while the result stands (90 idle frames, the handle eased home), not by skip() or skip({ keep }) over a shown result: the same people, the same seed, the same run, no second `result` event, the result still the student\'s own', idle7 && keptPlain === true && keptKeep === true && sameRun(st()) && resultEvents() === n7 && lab.result.skipped === false && lab.result.runs === 1, { idle: idle7, afterSkip: sameRun(st()), resultEvents: [n7, resultEvents()], seed: [s7.seed, st().seed] });
 
 		// 8 CALM with a chip in the hand: let go, and back on its pool place under the complete glass.
 		lookDown(50);
@@ -568,10 +591,12 @@ export function startDevScene(globals, frameHooks, options) {
 		const home8 = posOf(obj('Twin_Chip_3')).distanceTo(lab.tray.localToWorld(V(T.poolX[3], T.rowY.pool, 0.0053)));
 		check('calm: a held chip is let go and, under the complete glass, lies on its pool place again', g8.held && glass && hands.holderOf('Twin_Chip_3') === null && home8 < 0.002 && chipState(3).state === 'idle' && st().phase === 'result', { mm: round(home8 * 1000, 10), state: chipState(3).state });
 		await take('t4-calm');
+		const inCalm8 = sameRun(st());
 		leaveCalm('dev');
 		await until(() => !getSessionState().calm, 3);
 		await setButton('right', 'squeeze', 0);
 		await frames(8);
+		check('still: a pause and its end redraw nothing (the same people marked in the calm state and after "continue")', inCalm8 && sameRun(st()) && resultEvents() === n7, { inCalm: inCalm8, after: sameRun(st()) });
 
 		// 9 AGAIN by the handle: taking it changes nothing; a deliberate stretch resets under ONE cover and the pull goes on.
 		const e9 = events.length;
@@ -590,7 +615,8 @@ export function startDevScene(globals, frameHooks, options) {
 		const done9 = await until(() => st().phase === 'result', 5);
 		const s10 = st();
 		const want9 = [simDraw(0, s10.seed, 0), simDraw(2, s10.seed, 1)];
-		check('again: the second run has a NEW seed and marks other people; its counts equal the sim\'s draw for that seed', done9 && s10.seed !== s7.seed && s10.runs === 2 && s10.kA === want9[0].k && s10.kB === want9[1].k && sameSet(s10.marked.A, want9[0].list) && sameSet(s10.marked.B, want9[1].list) && !(sameSet(s10.marked.A, s7.marked.A) && sameSet(s10.marked.B, s7.marked.B)), { seeds: [s7.seed, s10.seed], first: [s7.kA, s7.kB], second: [s10.kA, s10.kB] });
+		check('again: the second run has a NEW seed and marks other people; its counts equal the sim\'s draw for that seed; the result says that the chips were unchanged', done9 && s10.seed !== s7.seed && s10.runs === 2 && s10.kA === want9[0].k && s10.kB === want9[1].k && sameSet(s10.marked.A, want9[0].list) && sameSet(s10.marked.B, want9[1].list) && !(sameSet(s10.marked.A, s7.marked.A) && sameSet(s10.marked.B, s7.marked.B)) && lab.result.unchanged === true && lastOf('result').unchanged === true && lab.result.maskA === 0 && lab.result.maskB === 5 && resultEvents() === n7 + 1, { seeds: [s7.seed, s10.seed], first: [s7.kA, s7.kB], second: [s10.kA, s10.kB], unchanged: lab.result.unchanged });
+		noteRun('rerun, same chips');
 		await setButton('right', 'trigger', 0);
 		await rest('right');
 		await take('t5-rerun');
@@ -617,16 +643,22 @@ export function startDevScene(globals, frameHooks, options) {
 		// 11 ONE HAND did all of it.
 		check('one hand: everything above was done with the right hand alone (the left controller was away)', !hands.status().hands.left.tracked && st().runs === 2, hands.status().hands.left);
 
-		// 12 SKIP: a finished run at once: with the chips as they lie, then with the default chips.
+		// 12 SKIP: a finished run at once. No result stands (the chip change reset the run): with the chips as they lie.
 		const kept = lab.skip({ keep: true });
 		await frames(3);
 		const s11 = st();
-		check('skip({ keep }): a finished run with the chips that lie in the slots (twin A noSmoke; twin B move, fruit), counts from the sim for a new seed', kept && s11.phase === 'result' && s11.hA === 1 && s11.hB === 2 && s11.kA === simDraw(1, s11.seed, 0).k && s11.kB === simDraw(2, s11.seed, 1).k && s11.runs === 3 && s11.shown[0].sectionAge === 60 && s11.shown[1].sectionAge === 55, { hA: s11.hA, hB: s11.hB, k: [s11.kA, s11.kB], ages: s11.shown.map((x) => x.sectionAge) });
-		const skipped = lab.skip();
+		check('skip({ keep }): no result stood, so a finished run with the chips that lie in the slots (twin A noSmoke; twin B move, fruit), counts from the sim for a new seed; the chip sets say so', kept && s11.phase === 'result' && s11.hA === 1 && s11.hB === 2 && s11.kA === simDraw(1, s11.seed, 0).k && s11.kB === simDraw(2, s11.seed, 1).k && s11.runs === 3 && s11.shown[0].sectionAge === 60 && s11.shown[1].sectionAge === 55 && sameSet(lab.result.chipsA, ['noSmoke']) && sameSet(lab.result.chipsB, ['move', 'fruit']) && lab.result.unchanged === false && lab.result.skipped === true, { hA: s11.hA, hB: s11.hB, k: [s11.kA, s11.kB], ages: s11.shown.map((x) => x.sectionAge), chipsA: lab.result.chipsA });
+		noteRun('skip, kept chips');
+		// A plain skip() over that result keeps it; `fresh` asks for a new run with the default chips.
+		const again12 = lab.skip();
+		await frames(2);
+		const kept12 = again12 === true && st().seed === s11.seed && st().hA === 1 && sameSet(st().marked.A, s11.marked.A);
+		const skipped = lab.skip({ fresh: true });
 		await frames(4);
 		const s12 = st();
 		const want12 = [simDraw(0, s12.seed, 0), simDraw(3, s12.seed, 1)];
-		check('skip: a finished run with the default chips (twin A none, twin B all three: the published contrast), counts from the sim, the handle home', skipped && s12.phase === 'result' && s12.hA === 0 && s12.hB === 3 && s12.kA === want12[0].k && s12.kB === want12[1].k && s12.seed !== s11.seed && lab.result.compare.published === true && lab.result.skipped === true && s12.shown[0].sectionAge === 65 && s12.shown[1].sectionAge === 50 && s12.knobT === 0 && s12.chips.filter((c) => c.slot).length === 3 && lab.done, { hB: s12.hB, k: [s12.kA, s12.kB], ages: s12.shown.map((x) => x.sectionAge) });
+		check('skip: over a shown result a plain skip() keeps it; skip({ fresh }) gives a finished run with the default chips (twin A none, twin B all three: the published contrast), counts from the sim, the handle home', kept12 && skipped && s12.phase === 'result' && s12.hA === 0 && s12.hB === 3 && s12.kA === want12[0].k && s12.kB === want12[1].k && s12.seed !== s11.seed && lab.result.compare.published === true && lab.result.skipped === true && lab.result.maskA === 0 && lab.result.maskB === 7 && s12.shown[0].sectionAge === 65 && s12.shown[1].sectionAge === 50 && s12.knobT === 0 && s12.chips.filter((c) => c.slot).length === 3 && lab.done, { kept12, hB: s12.hB, k: [s12.kA, s12.kB], ages: s12.shown.map((x) => x.sectionAge) });
+		noteRun('skip, default chips');
 		lookDown(-9);
 		await frames(6);
 		await take('t6-skip');
@@ -639,6 +671,29 @@ export function startDevScene(globals, frameHooks, options) {
 		await frames(3);
 		const back = st();
 		check('leave / enter: leave() hides everything and registers nothing with the layer; enter({ keep }) brings the tray back with its chips, at 15', gone && back.phase === 'setup' && back.hB === 3 && back.runs === 4 && back.shown.every((x) => x.sectionAge === 15) && hands.status().zones.length === 6, { gone, phase: back.phase, hB: back.hB });
+
+		// 13b The SAME NUMBER of chips is not the same chips: the result tells the two apart (TWIN.fbr.5 / TWIN.fbr.6).
+		lab.leave();
+		lab.enter({ seed: opts.seed + 7, chips: { A: ['move'], B: ['fruit'] } });
+		lab.skip({ keep: true });
+		await frames(3);
+		const other = { ...lab.result, event: lastOf('result') };
+		noteRun('one chip each, different');
+		lab.leave();
+		lab.enter({ seed: opts.seed + 8, chips: { A: ['move'], B: ['move'] } });
+		lab.skip({ keep: true });
+		await frames(3);
+		const ident = { ...lab.result, event: lastOf('result') };
+		const identMarks = st().marked;
+		noteRun('one chip each, identical');
+		check('chip sets: one chip each but different ones (move against fruit) is hA = hB with sameChips false; identical chips (move, move) is sameChips true, with OTHER people marked in the two groups', other.hA === 1 && other.hB === 1 && other.sameChips === false && other.maskA === 1 && other.maskB === 4 && sameSet(other.chipsA, ['move']) && sameSet(other.chipsB, ['fruit']) && other.event.sameChips === false && ident.hA === 1 && ident.hB === 1 && ident.sameChips === true && ident.maskA === 1 && ident.maskB === 1 && ident.event.sameChips === true && sameSet(ident.event.chipsA, ['move']) && sameSet(ident.event.chipsB, ['move']) && !sameSet(identMarks.A, identMarks.B), { other: { chipsA: other.chipsA, chipsB: other.chipsB, sameChips: other.sameChips, k: [other.kA, other.kB] }, identical: { chipsA: ident.chipsA, chipsB: ident.chipsB, sameChips: ident.sameChips, k: [ident.kA, ident.kB] } });
+		// skip() without a result on the display lays the DEFAULT chips, whatever lies in the slots.
+		lab.leave();
+		lab.enter({ seed: opts.seed + 9, chips: { A: ['move'], B: ['fruit'] } });
+		lab.skip();
+		await frames(3);
+		check('skip(): with no result on the display it shows the default chips (twin A none, twin B all three), whatever lay in the slots', st().phase === 'result' && lab.result.maskA === 0 && lab.result.maskB === 7 && lab.result.skipped === true && st().chips.filter((c) => c.slot).length === 3, { maskA: lab.result.maskA, maskB: lab.result.maskB });
+		noteRun('skip from the start');
 		device('left').connected = true;
 		await until(() => hands.status().hands.left.tracked, 4);
 		await rest('left');
@@ -661,13 +716,22 @@ export function startDevScene(globals, frameHooks, options) {
 		const sL = st();
 		await setButton('left', 'trigger', 0);
 		check('left hand alone: with the right controller away the left hand places a chip into twin B (across the body), takes the handle and pulls to the result (left to right, as for the right hand)', pL.ok && pL.lit === 'Twin_Chip_4' && hL.lit === 'Twin_Handle' && hL.held && doneL && sL.hA === 0 && sL.hB === 1 && sL.kA === simDraw(0, sL.seed, 0).k && sL.kB === simDraw(1, sL.seed, 1).k && lastOf('pull-done').hand === 'left' && seen('result', eL) && !hands.status().hands.right.tracked, { placed: pL.ok, handle: hL, phase: sL.phase, k: [sL.kA, sL.kB], pullDone: lastOf('pull-done') });
+		noteRun('pull, left hand');
 		device('right').connected = true;
 		await until(() => hands.status().hands.right.tracked, 4);
 		H = 'right';
 		await rest('left');
 		await rest('right');
-		// The end frame for the capture: a result on the display, seen from the seat.
-		lab.skip();
+
+		// 15 R-1 (D-059): what this proof SHOWED. The counts are the sim's fixed
+		// ones; a reversed or tied picture of unequal chips cannot stand.
+		const fixed = Array.isArray(TWIN_MODEL.counts) ? TWIN_MODEL.counts : null;
+		const wrong = shownRuns.filter((r) => !fixed || r.kA !== fixed[r.hA] || r.kB !== fixed[r.hB] || r.digits[0] !== r.kA || r.digits[1] !== r.kB);
+		const reversed = shownRuns.filter((r) => Math.sign(r.kA - r.kB) !== Math.sign(r.hB - r.hA) || !r.twinsDiffer);
+		check('R-1 (D-059): every count this proof showed is the sim\'s FIXED count for the number of chips (TWIN_MODEL.counts, 11 / 9 / 7 / 5), as drawn digits; the twin with more chips never showed the same or a higher count, equal numbers showed equal counts over other people', !!fixed && wrong.length === 0 && reversed.length === 0 && shownRuns.length === 8, fixed ? { counts: fixed, shown: shownRuns.map((r) => `${r.how}: ${r.hA}/${r.hB} chips -> ${r.kA}/${r.kB}`), wrong, reversed } : { blocker: 'src/sim/twin-model.js has no TWIN_MODEL.counts yet: the binomial draw is still in force (bio B-1). Re-run this proof and re-capture the result frames when the sim change has landed', shown: shownRuns.map((r) => `${r.how}: ${r.hA}/${r.hB} chips -> ${r.kA}/${r.kB}`) });
+
+		// The end frame for the capture: the published contrast on the display, seen from the seat.
+		lab.skip({ fresh: true });
 		lookDown(-9);
 		await frames(6);
 	}
