@@ -11,8 +11,11 @@
  *     remodelling, cap, core, crack, clot fill, block, healed step, stent
  *     open, true-blood view) and per-vertex attributes only (`aCutA` =
  *     x, t, code, mode; `aCutB` = anchor A, anchor B, angle, extra). A
- *     state change is a uniform change: nothing rebuilt, nothing uploaded.
- * The mode is a UNIFORM (`uMode`), so both users share one program key
+ *     state change is a uniform change: nothing rebuilt, nothing uploaded;
+ *   - mode 2 (the wall close-up at 2,000x, wall-closeup.js, D-052): static
+ *     positions in drawn metres, codes 40-43 (lining from above, its cut
+ *     edge, the cut face, the channel behind), the age in `uWall`.
+ * The mode is a UNIFORM (`uMode`), so every user shares one program key
  * (same source, no define). The fog chunks are in (fog: true, the world
  * fade and the calm glass reach every instance; `uFogAmount` 1).
  *
@@ -249,6 +252,13 @@ void main() {
 		vA = vec4(p.x, p.y, aBand.y, aBand.x + 20.0);
 		vB = vec4(p.y, 0.0, 0.0, 0.0);
 		vC = vec4(0.0);
+	} else if (uMode > 1.5) {
+		${/* the wall close-up (mode 2, wall-closeup.js): static drawn positions;
+		   aCutA = code, three values per code, aCutB = four more */ ''}p = position;
+		n = normal;
+		vA = vec4(p, aCutA.x);
+		vB = aCutB;
+		vC = vec4(aCutA.yzw, 0.0);
 	} else {
 		float x = aCutA.x;
 		float t = aCutA.y;
@@ -410,6 +420,7 @@ uniform vec4 uTool;
 uniform vec4 uTool2;
 uniform vec4 uGeo;
 uniform vec4 uSect; ${/* drawn metres per model metre (the V3.1 section's scale; the relief), -, -, - */ ''}
+uniform vec4 uWall; ${/* close-up: lining to inner elastic sheet (um), lipid gathered 0-1, window depth (um), drawn m per um */ ''}
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
 varying vec4 vA;
@@ -506,9 +517,105 @@ void main() {
 	   height field in model metres for the cut face's relief and the
 	   lining's grain, turned into a shading normal after the branches */ ''}float lk = uShow.w;
 	float bump = 0.0;
+	float sssK = 0.0;
+	vec4 post = vec4(0.0);
 	${/* the fine relief fades out where a pixel covers more than about 2 mm
 	   drawn (no crawling sheen on the headset; the 2 mm grain shimmered) */ ''}float fade = 1.0 - smoothstep(0.002, 0.0035, length(fwidth(vWorldPos)));
-	if (code >= 20) {
+	if (code >= 40) {
+		${/* the wall close-up (mode 2, wall-closeup.js; ART_BIBLE V.13): drawn
+		   metres in vA.xyz, P in micrometres of the real wall (uWall.w drawn m
+		   per um), P.y the depth under the lining's surface */ ''}float k = uWall.w;
+		vec3 lin = mix(uCol[0], uCol[27], 0.55);
+		vec3 haze = mix(lin, uCol[17], 0.5) * 0.8;
+		if (code == 40) {
+			${/* the lining from above: polygonal cells (plaque-prone site, F-035),
+			   each junction a fine soft furrow, the oval nucleus raised (art
+			   estimate), a broad moist sheen (no sugar coat drawn, F-036); the
+			   plain channel's tone toward the back */ ''}float e = vC.x / k;
+			float junc = 1.0 - smoothstep(0.0, 0.7 + fwidth(e), e);
+			float nr = dot(vB.xy, vB.xy);
+			albedo = lin * (0.74 + 0.08 * vC.y) * (1.0 - 0.2 * junc);
+			albedo = mix(albedo, albedo * vec3(0.9, 0.86, 0.9), 0.75 * (1.0 - smoothstep(0.7, 1.0, nr)));
+			albedo = mix(albedo, uCol[3], 0.1 * uWall.y * vnoise(vA.xz / k / 30.0));
+			bump = k * (0.6 * smoothstep(0.0, 4.0, e) + vB.z * max(1.0 - nr, 0.0));
+			wet = 0.4;
+			sssK = 1.0;
+			post = vec4(haze, 0.85 * smoothstep(0.3, 1.0, vC.z));
+		} else if (code == 41) {
+			${/* the lining's cut edge: the sheet of cells (drawn 4 um, V.note.21), a
+			   cut nucleus where one crosses the cut, each junction a fine line
+			   (cells meet edge to edge, no gap: F-217 (2)), a faint basement
+			   line under it */ ''}float jd = vC.z / k;
+			float yy = vA.y / k;
+			float lo = -3.0 * vC.x;
+			float hi = vB.y - 0.8 * vC.x;
+			float nu = smoothstep(0.1, 0.3, vC.x) * smoothstep(lo, lo + 0.5, yy) * (1.0 - smoothstep(hi - 0.5, hi, yy));
+			albedo = mix(lin * (0.97 + 0.06 * vC.y), uCol[5] * 1.3, 0.5 * nu);
+			albedo *= (1.0 - 0.14 * (1.0 - smoothstep(0.0, 0.5 + fwidth(jd), jd))) * (0.9 + 0.1 * smoothstep(0.0, 0.12, vB.x));
+			bump = k * 0.8 * nu;
+			sssK = 1.0;
+		} else if (code == 42) {
+			${/* the cut face under the lining: the inner layer (sparse matrix, a few
+			   spindle smooth-muscle cells, lipid gathering under the lining with
+			   age), the inner elastic sheet (bright, glassy, gently wavy, a few
+			   windows), the top of the media (its cells run ROUND the vessel, so
+			   this lengthwise cut shows them in cross-section) */ ''}vec2 P = vec2(vB.x > 0.5 ? vA.z : vA.x, -vA.y) / k;
+			float dd = P.y;
+			float ie = dd - uWall.x - 1.25 - 1.1 * sin(P.x * 0.15) - 0.35 * sin(P.x * 0.41 + 1.3);
+			float aw = fwidth(ie);
+			if (ie < 0.0) {
+				albedo = mix(uCol[1], uCol[27], 0.5) * (1.2 + 0.08 * smoothstep(40.0, 0.0, dd) + 0.12 * vnoise(P * vec2(0.06, 0.45)) + 0.06 * vnoise(P * vec2(0.2, 1.1) + 7.0));
+				vec2 gs = vec2(80.0, 30.0);
+				vec2 gi = floor(P / gs);
+				float hh = h21(gi + 3.7);
+				vec2 q = P - gi * gs - gs * vec2(0.5, 0.3 + 0.4 * h21(gi + 1.3));
+				float a = (hh - 0.22) * 0.5;
+				vec2 r = vec2(dot(q, vec2(cos(a), sin(a))), dot(q, vec2(-sin(a), cos(a))));
+				float L = 24.0 + 24.0 * hh;
+				float sp = step(hh, 0.45) * smoothstep(3.0, 6.0, dd) * (1.0 - smoothstep(-6.0, -3.0, ie));
+				float w = 2.4 * sqrt(max(1.0 - r.x * r.x / (L * L), 0.0));
+				float cell = sp * step(abs(r.x), L) * (1.0 - smoothstep(w - 0.4, w + 0.4, abs(r.y)));
+				float nuc = sp * (1.0 - smoothstep(0.8, 1.0, length(r / vec2(7.5, 1.2))));
+				albedo = mix(albedo, mix(uCol[1], uCol[6], 0.22) * 1.2, cell);
+				albedo = mix(albedo, uCol[5] * 1.2, 0.45 * nuc);
+				bump = k * (0.35 * cell + 0.2 * nuc);
+				${/* held fat gathers deep in the layer, above the sheet (F-216) */ ''}float band = uWall.y * smoothstep(-40.0, -14.0, ie) * (1.0 - smoothstep(-4.0, -1.5, ie));
+				vec2 gl = floor(P / 9.0);
+				vec2 fl = P - (gl + 0.25 + 0.5 * h22(gl + 11.0)) * 9.0;
+				float drop = step(h21(gl + 5.1), 0.55 * band) * (1.0 - smoothstep(1.6 + 1.6 * h21(gl), 2.2 + 1.6 * h21(gl), length(fl)));
+				albedo = mix(albedo, mix(uCol[3], uCol[4], 0.5) * 1.15, 0.1 * band + 0.5 * drop);
+				bump += k * 0.4 * drop;
+				sssK = 1.0 - smoothstep(0.0, 25.0, dd);
+			} else {
+				float m = ie - 1.25;
+				vec2 g = vec2(P.x / 7.0 + 0.5 * mod(floor(m / 6.5), 2.0), m / 6.5);
+				vec2 gi = floor(g);
+				vec2 q = (fract(g) - 0.5) * vec2(7.0, 6.5) - (h22(gi) - 0.5) * 1.4;
+				float hh = h21(gi + 9.2);
+				float cell = 1.0 - smoothstep(0.82, 1.0, length(q / (vec2(2.9, 2.4) * (0.88 + 0.24 * hh))));
+				float nuc = step(hh, 0.4) * (1.0 - smoothstep(0.75, 1.0, length(q / vec2(1.5, 1.25))));
+				albedo = mix(uCol[6], uCol[1], 0.3) * mix(1.12, 1.2 + 0.04 * hh, cell);
+				albedo = mix(albedo, uCol[5] * 1.2, 0.35 * nuc);
+				albedo *= 1.0 - 0.22 * (1.0 - smoothstep(0.0, 2.5, m));
+				bump = k * (0.3 * cell + 0.15 * nuc);
+			}
+			float fx = P.x / 38.0;
+			float sheet = (1.0 - smoothstep(1.25 - aw, 1.25 + aw, abs(ie))) * (1.0 - step(h21(vec2(floor(fx), 5.0)), 0.35) * (1.0 - smoothstep(0.015, 0.035, abs(fract(fx) - 0.5))));
+			albedo = mix(albedo, vec3(1.02, 0.97, 0.95), sheet);
+			bump += k * 0.7 * sheet;
+			${/* the window's lower cut edge in shade */ ''}albedo *= 0.82 + 0.18 * smoothstep(0.0, 5.0, uWall.z - dd);
+		} else {
+			${/* the channel behind the lining (blood side): plain (no blood cells,
+			   F-217 (7)), fading into the backdrop (the fog colour, output
+			   space) at its top and ends */ ''}vec3 bg = vec3(0.012, 0.02, 0.033);
+#ifdef USE_FOG
+			bg = mix(fogColor / 12.92, pow((fogColor + 0.055) / 1.055, vec3(2.4)), step(0.04045, fogColor));
+#endif
+			float ed = smoothstep(0.0, 0.1, vC.x) * smoothstep(1.0, 0.9, vC.x) * (1.0 - smoothstep(0.45, 1.0, vC.y));
+			albedo = mix(bg, haze * mix(0.85, 0.55, vC.y), ed);
+			unlit = true;
+		}
+	} else if (code >= 20) {
 		${/* legacy Scene 4 bands (as before; vA.xy = local x, y; vA.z = pale) */ ''}int band = code - 20;
 		int slot = band == 0 ? 0 : band == 1 ? 19 : band == 2 ? 11 : band == 3 ? 1 : band == 4 ? 2 : band == 5 ? 20 : band == 6 ? 21 : band == 7 ? 6 : band == 8 ? 7 : band == 9 ? 22 : 11;
 		albedo = uCol[slot];
@@ -625,7 +732,9 @@ void main() {
 				bump += 0.0007 * (1.0 - min(b * b, 1.0)) * smoothstep(0.05, 0.4, f);
 			}
 		}
-		${/* fatty streak (age 15-25): yellow gatherings just under the lining */ ''}if (uAge.w > 0.01 && d < 0.0045 && d > lw * 0.6 && x > -0.14 && x < 0.1) {
+		${/* fatty streak (age 15-25): yellow gatherings just under the lining, on
+		   the plaque side only (below the channel; nothing enters the upper
+		   healthy wall: sim T-009 D-051) */ ''}if (uAge.w > 0.01 && d < 0.0045 && d > lw * 0.6 && x > -0.14 && x < 0.1 && vB.x < vB.w) {
 			float dots = 1.0 - smoothstep(0.22, 0.36, length(fract(cp / 0.0022) - 0.5));
 			dots *= step(0.45, h21(floor(cp / 0.0022)));
 			albedo = mix(albedo, uCol[3], dots * uAge.w);
@@ -770,7 +879,7 @@ void main() {
 			   (bio 2026-12-10 defect 4) */ ''}vec3 LS = vec3(-0.35, 0.7, 0.62);
 			vec3 KS = vec3(1.0, 0.9, 0.8);
 			float hump = code == 0 ? (1.0 - smoothstep(0.004, 0.03, vC.x)) * (1.0 - vB.z) : 1.0;
-			float sss = code == 1 ? 1.0 - smoothstep(0.0, 0.006, d) : code == 0 ? hump : 0.0;
+			float sss = code >= 40 ? sssK : code == 1 ? 1.0 - smoothstep(0.0, 0.006, d) : code == 0 ? hump : 0.0;
 			colour += lk * (code == 0 ? 0.35 : 1.0) * albedo * KS * (0.22 * max(dot(N, LS), 0.0) + albedo * (0.08 + 0.2 * sss));
 			vec3 R = reflect(-V, N);
 			float lobe = code == 0 ? 0.18 * hump * pow(max(dot(R, LS), 0.0), 6.0) : code < 7 ? 0.1 * pow(max(dot(R, LS), 0.0), 14.0) : 0.0;
@@ -788,6 +897,7 @@ void main() {
 			colour += code == 0 ? min(sheen, vec3(0.025)) : sheen;
 		}
 	}
+	colour = mix(colour, post.rgb, post.a);
 	gl_FragColor = vec4(colour, 1.0);
 	#include <tonemapping_fragment>
 	#include <colorspace_fragment>
@@ -805,7 +915,8 @@ function litFrom(hex, light) {
 /**
  * One instance of the generalised model program.
  * @param {object} o
- * @param {0|1} o.mode  0 legacy Scene 4 (baked), 1 cutaway (state uniforms)
+ * @param {0|1|2} o.mode  0 legacy Scene 4 (baked), 1 cutaway (state uniforms),
+ *   2 the wall close-up (static geometry, uWall; wall-closeup.js)
  * @param {object} [o.light]  uniform objects { uKeyDir, uKeyColor, uSkyColor,
  *   uGroundColor } (shared by reference, e.g. ROOM_SHARED); default: own
  * @param {number[]} [o.colors]  28 sRGB hex values (default MODEL_COLOR_SLOTS)
@@ -824,10 +935,10 @@ export function createModelMaterial(o = {}) {
 		uGroundColor: { value: new THREE.Color(0.2, 0.2, 0.2) },
 	};
 	const uniforms = addFogUniforms({
-			uMode: { value: o.mode === 1 ? 1 : 0 },
+			uMode: { value: o.mode || 0 },
 			uOpen: { value: 0 },
 			uWrap: { value: o.wrap === undefined ? 0.5 : o.wrap },
-			uWet: { value: o.mode === 1 ? 1 : 0 },
+			uWet: { value: o.mode ? 1 : 0 },
 			uAge: { value: new THREE.Vector4(0, 0.015, 0.0078, 0) },
 			uPlq: { value: new THREE.Vector4(0, 0, 0, 0) },
 			uClot: { value: new THREE.Vector4(0, 0, 0, 0) },
@@ -843,6 +954,7 @@ export function createModelMaterial(o = {}) {
 			uTool2: { value: new THREE.Vector4(0, 0.2, 0.03, 0.02) },
 			uTool3: { value: new THREE.Vector4(0.058, 0.0072, 0.018, -0.32) },
 			uSect: { value: new THREE.Vector4(2.5, 0, 0, 0) },
+			uWall: { value: new THREE.Vector4(100, 0, 190, 0.002) },
 	});
 	uniforms.uCol = { value: cols };
 	// light: by reference (not cloned by merge)
@@ -859,6 +971,6 @@ export function createModelMaterial(o = {}) {
 		fog: true,
 		dithering: true,
 	});
-	material.userData.bio = { kind: 'treatment-model', lod: 'all', mode: o.mode === 1 ? 'cutaway' : 'legacy' };
+	material.userData.bio = { kind: 'treatment-model', lod: 'all', mode: ['legacy', 'cutaway', 'wall-closeup'][o.mode || 0] };
 	return material;
 }

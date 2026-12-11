@@ -67,6 +67,12 @@
  *     stilt=<deg> the tilt towards the student (0 = square to E; negative =
  *     the top turned away) | place=155 the old art place (1.55 m, elevation
  *     0, face vertical, no yaw; before / after sheets) | seye=<m> eye height
+ *   art=wall  route V's W4 wall close-up (D-052, src/bio/wall-closeup.js,
+ *           M 3,000) at the D-049 section place (yaw 0) on the slate; age=
+ *           15..25 (default 15); ctilt=<deg> the tilt towards the student
+ *           (default xr's 15); ldl=0 without the dev stand-ins (6 still
+ *           particles at 0.3 degree; no blood cells, F-217 (7)); look=close
+ *           (cx=<m> along the front edge) the lining's cut edge nearer
  * `report()`: programs, draws, triangles, the body's stats (skin parts and
  * draw ranges, tree tiers and twigs, table bytes), the flow's speeds and
  * caps for the level, the heart numbers and xr's level rows.
@@ -74,10 +80,11 @@
 import * as THREE from 'three';
 
 import { BIO_SHARED, applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
-import { CUTAWAY_LAYOUT, STATES as CUT_STATES, createCutawayCellMaterials, createCutawayModel, cutawaySection, sectionLayoutV31 } from '../bio/cutaway.js';
+import { CUTAWAY_LAYOUT, STATES as CUT_STATES, SECTION_PIECE, createCutawayCellMaterials, createCutawayModel, cutawaySection, sectionLayoutV31 } from '../bio/cutaway.js';
 import { HEART_PHASE, heartBeatAmounts } from '../bio/heart-model.js';
 import { LAD_STATES, createBody } from '../bio/body.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
+import { WALL_CENTRE_Y, WALL_CLOSEUP, WALL_K, WALL_MAGNIFICATION, createWallCloseUp, wallCloseUpAge } from '../bio/wall-closeup.js';
 import { createLeukoRuffleTexture, createPlateletGeometry } from '../bio/small-cells.js';
 import { SECTION_SCALE } from '../sim/params-v31.js';
 import { SECTION_V31 } from '../core/u02-layout.js';
@@ -252,8 +259,12 @@ function buildSection(q, notes) {
 	let sim = null;
 	try {
 		const ruffle = createLeukoRuffleTexture();
-		flow = createCutawayFlow({ scale: sectionScale(q), ruffle, cellMaterials: createCutawayCellMaterials({ ruffle }), art: { section: cutawaySection, states: CUT_STATES } });
+		// as route V (u02-world): the cells run and fade at the faces of the
+		// shorter piece (D-051), and the sim's frame (lumen axis at y 0) is
+		// lifted out of Model_Frame's face-centre offset
+		flow = createCutawayFlow({ scale: sectionScale(q), ruffle, cellMaterials: createCutawayCellMaterials({ ruffle }), art: { section: cutawaySection, states: CUT_STATES }, ends: [SECTION_PIECE.xMin, SECTION_PIECE.xMax] });
 		model.anchors.frame.add(flow.group);
+		flow.group.position.y = -CUTAWAY_LAYOUT.faceCentreLocalY;
 		flow.seek(q.simst || story.sim, { t: 20 });
 		sim = createSectionStory(flow, { materials: createCutawayCellMaterials({ ruffle }), onArt: (p) => model.setParams(p) });
 		const tear = q.tear !== undefined ? Number(q.tear) : story.tear;
@@ -272,6 +283,70 @@ function buildSection(q, notes) {
 	return { group: g, model, flow, sim };
 }
 
+/** Angular sizes of the close-up at a slant distance (m; report, V.13). */
+function wallCloseUpLayout(R) {
+	const C = WALL_CLOSEUP;
+	const deg = (um) => +((2 * Math.atan((um * WALL_K) / 2 / R) * 180) / Math.PI).toFixed(2);
+	return {
+		magnification: WALL_MAGNIFICATION,
+		widthDeg: deg(C.widthUm),
+		windowDeg: deg(C.windowUm),
+		cellDeg: [deg(C.cellUm[0]), deg(C.cellUm[1])],
+		nucleusDeg: [deg(2 * C.nucleusUm[0]), deg(2 * C.nucleusUm[1])],
+		riseDeg: deg(C.riseUm),
+		liningDeg: deg(C.liningUm),
+		intimaDeg: { age15: deg(wallCloseUpAge(15).T), age25: deg(wallCloseUpAge(25).T) },
+		ielDeg: deg(C.ielUm),
+		pxPerUm: +((((WALL_K / R) * 180) / Math.PI) * 15.2).toFixed(2),
+		faceCentreLocalY: WALL_CENTRE_Y,
+	};
+}
+
+/** Route V's W4 wall close-up (art=wall, D-052; src/bio/wall-closeup.js)
+ *  at the D-049 section place (yaw 0 here; xr places it on the route),
+ *  with dev STAND-INS (the sim drives the real ones): cholesterol-carrying
+ *  particles on their way, on a cell, inside it, under the lining and
+ *  deep in the inner layer. */
+function buildWall(q, notes) {
+	const cu = createWallCloseUp({ age: q.age !== undefined ? Number(q.age) : 15 });
+	const P = sectionPlace(q);
+	const tilt = q.ctilt !== undefined ? Number(q.ctilt) : P.tilt;
+	const pivot = new THREE.Group();
+	pivot.name = 'Dev_WallCU_Pivot';
+	pivot.position.set(0, E.y + P.R * Math.sin(P.elev * DEG), -P.R * Math.cos(P.elev * DEG));
+	pivot.rotation.x = (P.elev + tilt) * DEG;
+	const L = wallCloseUpLayout(P.R);
+	cu.group.position.y = -L.faceCentreLocalY;
+	pivot.add(cu.group);
+	const Z = cu.zones;
+	if (q.ldl !== '0') {
+		// 0.3 degree: the legibility floor, under 0.6 of the drawn lining
+		// (zones.maxParticleM, F-217 (3)); LDL Gold (X-07)
+		const r = Math.min(P.R * Math.tan(0.15 * DEG), Z.maxParticleM / 2);
+		const geo = new THREE.IcosahedronGeometry(r, 2);
+		const mat = new THREE.MeshBasicMaterial({ color: 0xf4cb4e });
+		const c = Z.crossings;
+		const lay = cu.layers(cu.stats().age);
+		const at = (i) => c[Math.min(i, c.length - 1)].x;
+		const spots = [
+			[-0.45, (Z.channel.y0 + Z.channel.y1) / 2, -0.12],
+			[at(2), r, -r * 1.1],
+			[at(4), Z.lining.bottomY / 2, r * 1.05],
+			[at(6), lay.restY0 - r, r * 1.05],
+			[at(8), (lay.deepY0 + lay.restY1) / 2, r * 1.05],
+			[at(8) + 0.05, lay.restY1 + 2 * r, r * 1.05],
+		];
+		spots.forEach(([x, y, z], i) => {
+			const m = new THREE.Mesh(geo, mat);
+			m.name = `Dev_StandInParticle_${i}`;
+			m.position.set(x, y, z);
+			cu.anchors.particles.add(m);
+		});
+		notes.push(`ldl: 6 still stand-in particles, ${((2 * Math.atan(r / P.R)) / DEG).toFixed(2)} degree (dev)`);
+	}
+	return { group: pivot, cu, layout: L };
+}
+
 export function startDevScene(globals, frameHooks, options) {
 	const started = performance.now();
 	const { scene, camera, renderer, controls } = globals;
@@ -284,6 +359,7 @@ export function startDevScene(globals, frameHooks, options) {
 	applyRoomStockLights(scene.getObjectByName('Light_Key'), scene.getObjectByName('Light_Hemisphere'));
 	const ride = art === 'ride';
 	const section = art === 'section';
+	const wallView = art === 'wall';
 	// light=room reproduces the route before T-009 (its ride kept the room
 	// rig); light=inside the Scene 1-3 lamp; default for the ride: 'ride'
 	setBioLightPreset(q.light || (ride ? 'ride' : 'room'));
@@ -301,12 +377,12 @@ export function startDevScene(globals, frameHooks, options) {
 		notes.push('dev: THREE.Fog created');
 	}
 	try {
-		applyEnvironment(scene, LEVEL_ENVIRONMENT[ride ? 'L4' : section && LEVEL_ENVIRONMENT.L3 ? 'L3' : art === 'L1' ? 'L1' : art === 'L2' ? 'L2' : 'L0']);
+		applyEnvironment(scene, LEVEL_ENVIRONMENT[ride ? 'L4' : (section || wallView) && LEVEL_ENVIRONMENT.L3 ? 'L3' : art === 'L1' ? 'L1' : art === 'L2' ? 'L2' : 'L0']);
 	} catch (e) {
 		notes.push(`environment: ${e.message}`);
 	}
 	const xrRoom = q.room === 'xr';
-	if (!ride && !xrRoom && !section) scene.background = new THREE.Color(WARM_WHITE);
+	if (!ride && !xrRoom && !section && !wallView) scene.background = new THREE.Color(WARM_WHITE);
 	const backdrop = !ride && q.bg ? BACKDROPS[q.bg] || null : null;
 	if (q.bg && !backdrop && !ride) notes.push(`bg: unknown option ${q.bg}`);
 	function applyBackdrop() {
@@ -430,7 +506,7 @@ export function startDevScene(globals, frameHooks, options) {
 			root.add(m);
 			notes.push('edge=1: stand-in red cell edge-on (dev)');
 		}
-	} else if (!xrRoom && !section) {
+	} else if (!xrRoom && !section && !wallView) {
 		const room = devRoom();
 		root.add(room);
 		if (art !== 'L0' && art !== 'pod') {
@@ -465,7 +541,21 @@ export function startDevScene(globals, frameHooks, options) {
 			if (sec.sim && sec.sim.update) sec.sim.update(0);
 		});
 	}
-	const ready = ride || section
+	let wcu = null;
+	if (wallView) {
+		// the slate stage of L3 (D-048), nothing of the boot room
+		scene.background = new THREE.Color(0x1d2733);
+		if (scene.fog) {
+			scene.fog.color.setHex(0x1d2733);
+			scene.fog.near = 60;
+			scene.fog.far = 120;
+		}
+		wcu = buildWall(q, notes);
+		root.add(wcu.group);
+		for (const c of scene.children) if (c !== root && !c.isLight && !c.isCamera) c.visible = false;
+		if (cockpit) cockpit.visible = false;
+	}
+	const ready = ride || section || wallView
 		? Promise.resolve(true).then(() => (setView(), true))
 		: createBody({ twigs: q.twigs !== '0' })
 				.then((b) => {
@@ -575,6 +665,21 @@ export function startDevScene(globals, frameHooks, options) {
 				fov = 34;
 			}
 		}
+		if (wallView && wcu) {
+			// from E at the pivot (the close-up's visual centre); look=close:
+			// the lining's cut edge and the particles under it, nearer
+			const pv = wcu.group;
+			pv.updateWorldMatrix(true, true);
+			target = pv.getWorldPosition(new THREE.Vector3());
+			fov = 60;
+			if (q.seye) pos.y = Number(q.seye);
+			if (look === 'close') {
+				const nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(pv.quaternion);
+				target = wcu.cu.group.localToWorld(new THREE.Vector3(Number(q.cx) || 0, -0.02, 0));
+				pos = target.clone().addScaledVector(nrm, 0.45).add(new THREE.Vector3(0, 0.12, 0));
+				fov = 30;
+			}
+		}
 		camera.position.copy(pos);
 		camera.fov = Number(q.fov) || fov;
 		camera.near = 0.02;
@@ -604,6 +709,7 @@ export function startDevScene(globals, frameHooks, options) {
 				rideWall: wall ? wall.stats : null,
 				rideCells: simRide ? Object.fromEntries(simRide.meshes.map((m) => [m.name, m.visible ? m.geometry.instanceCount : 0])) : null,
 				section: sec ? { v31: sectionLayoutV31(sectionScale(q), sectionPlace(q)), model: sec.model.stats(), flow: sec.flow ? sec.flow.labels || null : null, sim: sec.sim && sec.sim.status ? sec.sim.status() : null } : null,
+				wall: wcu ? { layout: wcu.layout, stats: wcu.cu.stats(), layers: wcu.cu.layers(wcu.cu.stats().age), zones: wcu.cu.zones } : null,
 				backdrop: backdrop ? { id: q.bg, ...backdrop } : null,
 				lastFrame: { calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures },
 				programs: { total: programs.length, list: programs },

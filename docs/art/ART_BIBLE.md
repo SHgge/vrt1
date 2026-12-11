@@ -4742,3 +4742,91 @@ art=section` st=healthy / narrowed age=45 / narrowed (65) / blocked / balloon / 
 `W7-wire` = `stop=W7-01 page=3`; the shot tool's "VR button not ready" FAIL is the driver already being in XR, PNGs good);
 `option-M125-narrowed.jpg`, `option-M160-narrowed.jpg` (`sscale=3.125`, `sscale=4`: what a larger step looks like, no UI
 in that sheet). New dev key: `sscale=<s>` (art=section only).
+
+### V.13 The wall close-up (D-052; route V W4, age 15 -> 25; T-009, 2026-12-11, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+One more magnification step into the inner wall at the plaque site, so that "cholesterol goes INTO the wall" is seen:
+the lining as one layer of separate cells, a particle passing THROUGH a cell, held in the inner layer and gathering.
+Built to bio's binding rules (docs/reviews/bio-2026-12-11-d051.md item 3, D-5..D-7; FACTS F-212..F-217).
+
+#### V.13.1 Scale: one constant
+
+`WALL_SCALE` = 75 (src/bio/wall-closeup.js), `WALL_MAGNIFICATION` = 40 x 75 = **M 3,000**; every size below is computed
+from it (`WALL_K` = 3,000 x 10^-6 drawn metres per micrometre). The strip shows «{M}×» only, no scale value (F-217 (1)).
+Why 3,000: the largest M whose cut-face window (the inner layer at 25 = 138 um at `siteX`, the elastic sheet, a sliver of
+muscle; 156 um) plus the lining seen from above and a plain channel strip fit about 27 degrees of height at 1.30 m
+(the D-049 place). M 3,500-4,500 (bio's range) overflows the height at 25 (the section's own inner layer grows 100 -> 138
+um even at healthy wall, cutaway.js AGE_TABLE); M 2,000 makes the cells 2.5 degrees and needs a 6-times lining.
+`siteX` -0.175 (model metres, the deposit's upstream shoulder): inner layer 100 um at 15, 138 um at 25, read from the
+section's JS twin (`cutawaySection`), inside F-213 (112 +/- 55 um at a mean age of 27), thicker at 25 than at 15.
+
+#### V.13.2 What is drawn (one mesh `WallCU_Slab`, one draw, `Bio_TreatmentModel` mode 2)
+
+Frame: origin on the lining's surface at the middle of the front edge; x along the flow (left to right from E), y into
+the channel, z towards the student; the cut face is z = 0. Slab 466 um long (1.40 m, 56.5 degrees at 1.30 m), the lining
+seen from above 110 um deep, the cut-face window 156 um under the lining's surface, a plain channel strip 20 um.
+
+| Part | Look (true size x M unless named) | Angular size at 1.30 m (15.2 px/degree) |
+|---|---|---|
+| Lining from above (code 40) | Polygonal, NOT aligned cells (plaque-prone site, F-035, F-212): seeded Voronoi on a staggered, jittered grid, 28 x 24 um spacing (20-50 um along the cut, F-217 (2)); neighbours meet edge to edge, each junction a fine soft furrow (no gap); one oval nucleus per cell, 12 x 7 um, a gentle parabolic dome; off-white (Wall Milk / Lining Rose, F-037), a broad moist sheen, no sugar coat drawn (F-036); the plain channel's tone toward the back | cell 3.7 x 3.2 deg (56 x 48 px); nucleus 1.6 x 0.9 deg |
+| Lining's cut edge (code 41) | The cell sheet DRAWN 4 um (true about 1 um, F-212: x4, needs **V.note.21** «Дотор давхрааны эсийг зузаан зурсан.» in the turns, F-217 (2)); a cut nucleus (dusky lens) wherever a nucleus crosses the cut, the bulge 2.5 um over the sheet (art estimate, F-212; 1.6 times the drawn sheet, rule: at most 3); junctions as a faint line (no notch, no gap); a faint basement line at its underside (unnamed) | sheet 0.53 deg (8 px); bulge 0.33 deg |
+| Inner layer (code 42, above the sheet) | SOLID tissue (F-213, D-6): pale matrix (Cap Ivory into Lining Rose, brighter under the lining) with faint wisps; a few spindle smooth-muscle cells (one per 80 x 30 um cell at most, half-length 24-35 um, 4.8 um thick, cigar nucleus; no orientation rule, F-214); held fat as pale yellow droplets (3-8 um) DEEP in the layer, within about 40 um above the sheet (F-216), appearing with age (`gather` 0 at 13 -> 1 at 25; F-072) | 13.2 deg at 15, 18.1 deg at 25 |
+| Inner elastic sheet | Distinct, continuous, bright glassy line, gently wavy (+-1.5 um, about 42 um period), a few small openings (nothing passes through), a soft shadow on its media side; 2.5 um (art estimate, no number found, F-214); unnamed | 0.33 deg (5 px) |
+| Middle layer sliver | Muscle cells cut ACROSS (round-oval profiles about 5.8 x 4.8 um in staggered rows, a round nucleus in 4 of 10), Media Rose toward Cap Ivory, low contrast (F-214, D-7); never spindles along the cut | 27 um at 15, about 15 um at 25 |
+| Channel strip (code 43) | Plain (no blood cells, F-217 (7); NOTE.note.7 stands), the lining's tone fading into the slate at its top and ends | 20 um |
+
+Particles are the sim's (one InstancedMesh in `anchors.particles`); the art gives the places:
+`zones.channel` (arrival over the lining), `zones.lining` (surface y 0, underside -4 um x M, tallest nucleus),
+`zones.crossings` (front-edge spots in a cell's thin part, >= 4 um from any junction: the particle goes THROUGH a cell,
+F-215, F-217 (4)), `zones.maxParticleM` = 0.6 x the drawn sheet = 7.2 mm drawn (0.32 degree, F-217 (3)),
+`layers(age)` (the sheet's top and underside, `restY0` under the lining .. `restY1` above the sheet, the preferred deep
+band `deepY0` .. `restY1`, F-216). At 0.3 degree a particle is enlarged K = 6.8 mm / (20.5 nm x 3,000) = about 110
+(NOTE.note.5, computed by the sim). No red-cell anchor (F-217 (7)). Time: the one age clock (bio (g)); `setAge` is
+uniforms only; `setParams({ gather })` lets the sim tie the droplets to its own gathered particles.
+
+#### V.13.3 Light and placement
+
+The section's declared light: the room daylight (ROOM_SHARED) with wrap, the look pass's warm studio key and scatter, the
+slate stage's lift (`uShow.y` 0.4). Placement is xr's; the dev view (`?dev=u02-art art=wall`, keys `age`, `ctilt`,
+`ldl=0`, `look=close cx=`) stands it at the D-049 place, yaw 0, pivot at `WALL_CENTRE_Y`. RECOMMENDATION to xr: tilt
+the close-up about 30 degrees towards the student (not 15): at 15 the lining from above is a 1-2 degree sliver (the
+cells do not read as a layer of separate cells, `wcu-15-tilt15-*`); at 30 the cobblestone fills about 5 degrees
+(`wcu-15-tilt30-desk.jpg`) and the cut face stays square enough.
+
+#### V.13.4 Wrong if
+
+The lining shows a gap, hole, notch or a darker line wider than a furrow between cells; a particle is drawn wider than
+0.6 of the drawn sheet where it crosses, or travels along a junction; the inner layer reads as an empty space or a fluid
+pocket; the middle layer shows long spindles along the cut; any blood cell in view; fat below the elastic sheet; the
+held droplets as gold as the particles (they are paler, Lipid Yellow into Foam Butter); the sheet's line as a zig-zag.
+
+#### V.13.5 Cost
+
+0 new programs (mode 2 of `Bio_TreatmentModel`: same source, uniform `uMode` 2; one new uniform `uWall`), 1 draw,
+2,865 triangles (258 cell fans, the 466-column cut edge, the face, two end faces, the strip), 0 textures, 0 per-frame
+work (age = 4 uniform floats), build about 20 ms at load. Fragment: no loops, no per-pixel noise beyond two 4-hash
+value noises on the inner layer and one hash grid per layer (codes 40-43 branch per primitive). Bytes (production, HEAD
+5b6e9db + these files; gzip -9): boot-shared +4,841 B (gzip +1,407) for the GLSL; `wall-closeup.js` is dev-only until
+route V imports it: about 6.2 kB minified, 2.9 kB gzip standalone (less inside a chunk). In all about 4.3 kB gzip when
+wired: over the 3 kB ask by about 1.3 kB (render / main session to rule).
+
+#### V.13.6 Streak dots on the section limited to the plaque side
+
+model-material.js: the cut-face fatty-streak dots (and the white-cell gathering under them) now draw only on the
+plaque side, below the channel (`vB.x < vB.w`: the section y under the lumen bottom), never in the upper healthy wall where nothing
+enters (sim request). Evidence `section-25-streak-lower-only-desk.jpg`.
+
+#### V.13.7 References (ideas only; links, licence with each; nothing copied, traced or downloaded)
+
+| What | Link | Licence | Used for |
+|---|---|---|---|
+| Endothelial cell sizes, thickness, junctions | Krüger-Genge et al. 2019, Int J Mol Sci, https://pmc.ncbi.nlm.nih.gov/articles/PMC6769656/ | CC BY 4.0 | cell size and the thin sheet (F-212) |
+| Artery wall layers, the wavy internal elastic membrane, muscle in circular sheets (micrographs) | OpenStax A and P 2e 20.1, https://openstax.org/books/anatomy-and-physiology-2e/pages/20-1-structure-and-function-of-blood-vessels | CC BY 4.0 | the layers' order and look; media cut across in a lengthwise cut (F-214) |
+| Smooth muscle cell shape | OpenStax A and P 2e 10.8, https://openstax.org/books/anatomy-and-physiology-2e/pages/10-8-smooth-muscle | CC BY 4.0 | spindles in the inner layer (F-214) |
+| Early human coronary lesion: lipid deep in the thickened intima | Nakashima et al. 2007, ATVB, https://pubmed.ncbi.nlm.nih.gov/17303781/ (abstract) | abstract (no image used) | where the droplets gather (F-216) |
+
+Evidence `docs/research/evidence/T-009/wallcu/`: `wcu-15-tilt15-desk.jpg` and `wcu-15-tilt15-xr.jpg` (age 15, xr's
+present tilt 15, desktop from E fov 60 / emulated XR), `wcu-15-tilt30-desk.jpg` (the recommended tilt),
+`wcu-25-tilt30-desk.jpg`, `wcu-25-tilt15-xr.jpg` (age 25: the sheet lower, the droplets deep), `wcu-15-close-desk.jpg`,
+`wcu-25-close-desk.jpg` (look=close: the drawn 4 um sheet, the cut nuclei, a particle in the sheet), and the dev
+stand-in particles (6, 0.3 degree, MeshBasic, dev only) on their way, on a cell, inside the sheet, under it and deep.
