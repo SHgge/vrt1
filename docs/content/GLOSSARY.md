@@ -272,6 +272,9 @@ How to read the table
 | G-207 | male sex as a risk factor (TEACHER GUIDE and worksheet key only; never on the headset) | - | «эрэгтэй хүйс» (worksheet key: «эрэгтэй хүн байх») | «эрэгтэйчүүдийн өвчин» (a men's disease: false, FACTS F-135); any headset text | Everyday words. FACTS F-132 round 4, F-219 (AHA) | none | descriptive |
 | G-208 | nutrients (quiz Q2) | - | PROPOSAL: «шим бодис» (in «хүчилтөрөгч, шим бодистой цус») | «тэжээл» alone; «шим тэжээл» as a second word (one term) | The teacher's own quiz (Q2 option c «зөвхөн шим бодис хүргэх»). Believed to be the school word; not seen on a page read. Teacher (question 48) | none | PROVISIONAL-human |
 | G-209 | unhealthy diet (risk card) | - | PROPOSAL: «эрүүл бус хооллолт», always with its parts named: «Эрүүл бус хооллолт (давс их, жимс, ногоо бага)» | the name of any food or dish; «буруу хооллолт» (blames); «өөх тос ихтэй хоол» on the card (G-119 may stand in the teacher guide) | The teacher's list («эрүүл бус хооллолт»); WHO "unhealthy diet" (FACTS F-130, F-133, F-193). Not on a page read. Teacher (question 48) | none | PROVISIONAL-human |
+| | **15. D-054: the V4 pause panel (added 2026-12-11, SCRIPT section 45.3)** | | | | | | |
+| G-210 | settings (the gear tile and page of the pause panel) | - | PROPOSAL: «Тохиргоо» (8; tile label budget 10, design spec 2.3) | «Тохируулга» (a single adjustment, cf. «Насны тохируулга», the age dial of Update 01); «Сонголт» (choice); «Цэс» for this page (G-144 is the whole menu) | Everyday word, the usual label of a settings menu in Mongolian software; not on a page read. Teacher (question 49) | none | PROVISIONAL-human |
+| G-211 | restart this part (the Restart tile of the pause panel; route V4) | - | PROPOSAL: tile word «Дахин» (5; at most 8) beside a drawn restart icon; confirmation line «Энэ хэсэг эхнээсээ эхэлнэ.» (SCRIPT V.pan.2) | «Дахин эхлүүлэх» / «Дахин эхлэх» on the tile (over 8); «алхам» for a part of the lesson on route V4 («Алхам» names only the teacher's five steps, G-143) | Everyday words; game menus say «Дахин» / «Дахин тоглох». Alternative «Эхнээс» (6). Teacher (question 50) | none | PROVISIONAL-human |
 
 Row counts (CURRENT, after D-053, 2026-12-11, `docs/reviews/bio-2026-12-11-teacher-spec.md`): 209 rows = `textbook`
 102, `textbook-11` 8, `descriptive` 36, `official` 16, `PROVISIONAL-human` 47 (G-203 to G-209 added: 3 descriptive, 4
@@ -279,6 +282,9 @@ provisional). Rows changed without a change of status: G-061 (key term 1), G-064
 ruling: short form «товруу» on route V), G-068 (first-use full form «артерийн судасны хатуурал (атеросклероз)»), G-070
 (avoid «үрэвслийн эс»), G-079, G-084 (route V first-use line), G-086, G-111 (card gloss), G-113, G-118. Section 4:
 questions 42 to 48 added.
+Update 2026-12-11 (SCRIPT section 45, `docs/reviews/bio-2026-12-11-v4-script.md`): 211 rows = `PROVISIONAL-human` 49
+(G-210 «Тохиргоо», G-211 «Дахин» added); other counts unchanged. Section 4: questions 49 and 50 added. Usage note (no
+row change): G-037 - route V4 never writes «суваг» for the lumen (avoid list); it says «судас нарийсаагүй / нарийссан».
 
 Row counts (after the D-040 re-ruling, 2026-12-07): 202 rows = `textbook` 102, `textbook-11` 8, `descriptive`
 33, `official` 16, `PROVISIONAL-human` 43 (G-201 ECG term, official; G-202 rib, teacher guide only, provisional). Row
@@ -664,6 +670,9 @@ Still open - what the guideline could not settle, because it is a text for physi
 46. (T) D-053: step 1 title «Алхам 1: Дотор давхраа муу ажиллана» (G-203) is natural Mongolian: yes / ____.
 47. (T) D-053: the rewritten options of quiz Q1-Q4 (review part 4) still test what you wanted: yes / ____.
 48. (T) D-053: «шим бодис» (G-208) and «эрүүл бус хооллолт» (G-209) are your class's words: yes / ____.
+49. (T) D-054: «Тохиргоо» for "settings" on the pause panel (G-210): fine / ____.
+50. (T) D-054: «Дахин» on the Restart tile and «Энэ хэсэг эхнээсээ эхэлнэ.» as its confirmation (G-211): fine / «Эхнээс» /
+    ____.
 
 ## 5. Shell strings in use (`src/lesson/strings.js`, read 2026-12-03)
 

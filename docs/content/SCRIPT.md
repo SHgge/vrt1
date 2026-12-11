@@ -23,6 +23,8 @@ first press; 522 live rows): section 36. Revised 2026-12-07 for Update 02 round 
 Revised 2026-12-07 for D-040 (the heart stays in the body; the ECG-like trace; 7 new rows, 590 live rows): section 39.
 Revised 2026-12-08 (T-008 Wave B; route V caption marks, the demo V4-05 caption, V1-02.fbr.1 line 2; no new row): section 40.
 Revised 2026-12-09 (T-009, D-046: the EXPERIENCE-V3 lines; 14 new rows, 604 live rows): section 41.
+Revised 2026-12-11 (T-010, D-053 / D-054: route V4 - the teacher's five steps, risk factors, habits, the 5-question check,
+the V4 interface words; 129 new rows, all PROV until the teacher's read; 742 live rows): section 45.
 
 What this file is: every string a student (or the teacher, on the headset) can read, in Mongolian Cyrillic, with an
 English gloss. It is the single source the code copies strings from. Nothing here is implemented.
@@ -116,6 +118,8 @@ Placeholders (Latin letters in braces are never shown; the build replaces them)
 | `{GAP}` | the gap of a recap sentence (drawn as a line; filled with the chosen word). Ruling of 2026-12-04 (bio T-005 review): the line is a DRAWN BASELINE RULE (an underline blank) at least as wide as the longest answer of the question, never the dash glyph «—»: the label strip uses «—» for "none / not applicable" (STRIP.fld.thin.2, .3), so «цагаан эс —» cues the wrong answer «байхгүй» ("absent"). If a glyph is unavoidable, five low lines «_____» (U+005F, only if UI-37 lists it) | - |
 | `{LOG_CODE}` | six digits in two groups of three | `123 456` |
 | `{ROUTE}`, `{PAUSE}`, `{LAST}`, `{STOP}`, `{DONE}`, `{CALM}`, `{MIN}`, `{LENS}` | presets and counters of the teacher page | - |
+| `{i}` | (section 45, route V4) the number of the question on the page, 1-5 (QUIZ.ttl.tmpl) | `1` |
+| `{S}` | (section 45) first-try right answers of the 5-question check, 0-5; a skipped question is not right (QUIZ.score.tmpl) | `4` |
 
 ## Rulings made while writing (binding for the code and the other documents)
 
@@ -1836,7 +1840,7 @@ the main session runs it); until the filter exists the regenerated file is uncha
 | V6-01.cap.1 | cap | Өсгөлт {MMAG}×<br>Баллоныг товч барьж хийлээрэй. | 14 / 30 | NEW TERM «баллон». Value caption (the cutaway's M) and: hold the button to inflate the balloon (the balloon is seen on the wire). Strip «Товчилсон». CONDITION: after the hold, S4-04.cap.3 («Бодит баллоныг ихэвчлэн 15-30 секунд / хийлдэг. Энд товчилсон.») is shown once on the main and short routes (Simplification 24's label; review finding S-9). V3.1 W7 (bio 2026-12-10 lesson-v31 item 2): line 2 alone stands under V6-01.cap.2 (one three-line panel) from the start of the balloon hold to its stop; NOT during the stent hold (the balloon is already full and the lever shows the stent): there V6-01.cap.2 alone with hint V5-04.h1.1 | F-123, F-155 | G-124, G-098 | final |
 | V6-02.fbr.1 | fbr | Стент үлдэж, судсыг нээлттэй барина. | 36 | The stent stays and holds the artery open (S4-05.fbr.1 without «люмен») | F-123 | G-099, G-021 | final |
 | V6-03.cap.1 | cap | Цус дахин урслаа. Цустай хамт урсацгаая. | 40 | The blood flows again. Let us flow along with the blood (G-199; never "go", "swim", "steer"). With V.btn.4; ride 3 runs downstream of the stent on unbroken wall, no stent, deposit or clot in view (V-10) | F-123, F-208 | G-199 | final |
-| V6-03.fbr.1 | fbr | Бүлэн, хуримтлал хананд шахагдаж үлдсэн.<br>Стент зөвхөн энэ нэг газрыг нээдэг. | 40 / 35 | The clot and the deposit were pressed into the wall and stayed. The stent opens only this one place (S4-07.pan.2 lines 2-3, unchanged; the draft's 39 was a miscount) | F-123, F-181 | G-086, G-067, G-099 | final |
+| V6-03.fbr.1 | fbr | Бүлэн, товруу хананд шахагдаж үлдсэн.<br>Стент зөвхөн энэ нэг газрыг нээдэг. | 37 / 35 | CHANGED 2026-12-11 (section 45.4; was «Бүлэн, хуримтлал ...», 40): «товруу» on route V after the first-use pair (G-067 D-053 ruling). The clot and the plaque were pressed into the wall and stayed. The stent opens only this one place (S4-07.pan.2 lines 2-3, unchanged; the draft's 39 was a miscount) | F-123, F-181 | G-086, G-067, G-099 | final |
 | V7-03.pan.1 | pan | Бат 15 настай, чамтай чацуу. Гурван<br>картыг дарж, зөвлөгөөг уншаарай. | 35 / 32 | Bat is 15, your age. Press the three cards and read the advice (title S5-03.ttl.1; cards S2-07.card.1-4, heredity locked). Forward-looking, never blame (F-193) | F-193, F-130 | G-106 | final |
 | V7-03.fbr.1 | fbr | Бат хэзээ ч тамхи татаж эхлэхгүй. | 33 | Bat never starts smoking (S5-03.fbr.2 line 1) | F-130, F-193 | G-107 | final |
 | V7-03.fbr.2 | fbr | Бат давс бага хэрэглэнэ. | 24 | Bat eats little salt (S5-03.fbr.3 line 1) | F-130, F-133, F-193 | G-116 | final |
@@ -2011,7 +2015,7 @@ hand, letter by letter (code points, spaces and punctuation; placeholders as lit
 | V5-03.fbr.2 | fbr | Бүрхүүл хагарч, ялтас (тромбоцит)<br>хагаралд наалдлаа. | 33 / 18 | REPLACES S5-05.fbr.3 on V3. NEW TERM «ялтас (тромбоцит)» (the bracket is the first-use form, R-9; V3-02.fbr.1, the old first use, is cut). The cap cracked and platelets (thrombocytes) stuck to the crack. After the crack (B4); strip NOTE.note.19 with «Загвар», NOTE.note.33 | F-099, F-101 | G-071*, G-007, G-074 | PROV |
 | V5-04.fbr.2 | fbr | Улаан эс баригдаж, цусны бүлэн (тромб)<br>судсыг бөглөлөө. | 38 / 16 | REPLACES V5-04.fbr.1 on V3. NEW TERM «цусны бүлэн (тромб)» (S3-01.pan.1, the old first use, is cut). Red cells were caught; a blood clot (thrombus) blocked the artery. «Фибрин» is NOT named: it would be an unexplained second new term; the threads are seen (NOTE.note.6, NOTE.note.21 in the strip turns). Mark `next` (line 2 within 29) | F-106, F-107, F-108 | G-005, G-086, G-062 | final |
 | V5-05.fbr.4 | fbr | Бөглөрлийн цаадах булчинд цус дутагдах<br>тул үхжинэ: зүрхний шигдээс (инфаркт).<br>Шигдээсийн үед зүрх ихэвчлэн цохилсоор. | 38 / 38 / 39 | The one B5 page (Q3): V5-05.fbr.1 unchanged + V5-05.fbr.3 line 2. NEW TERM «зүрхний шигдээс (инфаркт)». Beyond the blockage the muscle lacks blood, so it dies: a heart attack (infarction). During a heart attack the heart usually keeps beating («ихэвчлэн» REQUIRED, F-164; Sensitivity note). Line 1 of V5-05.fbr.3 is the strip note V.note.16. Explain layout, `none`; opens only after the overlay and its legend have been in view about 2 s (40.1 condition 1) | F-113, F-167, F-189, F-164 | G-076, G-080, G-079, G-042 | final |
-| V6-03.fbr.3 | fbr | Бүлэн, хуримтлал хананд шахагдаж үлдсэн.<br>Стент зөвхөн энэ нэг газрыг нээдэг.<br>Бодит амьдралд үргэлж ийм амжилттай биш. | 40 / 35 / 40 | The B7 page after ride 3 (replaces "V6-03.fbr.1 line 2 + S4-06.pan.2"). The clot and the deposit were pressed into the wall and stayed. The stent opens only this one place. In real life it is not always this successful. Line 1 is required (the deposit and the disease remain, SCENES rule 14 (g)); line 3 is self-contained, so S4-06.pan.2's line 1 is not needed. Explain layout, `none` | F-123, F-127, F-181 | G-086, G-067, G-099 | final |
+| V6-03.fbr.3 | fbr | Бүлэн, товруу хананд шахагдаж үлдсэн.<br>Стент зөвхөн энэ нэг газрыг нээдэг.<br>Бодит амьдралд үргэлж ийм амжилттай биш. | 37 / 35 / 40 | CHANGED 2026-12-11 (section 45.4; was «Бүлэн, хуримтлал ...», 40): «товруу» on route V after the first-use pair (G-067 D-053 ruling); narration №29 re-recorded. The B7 page after ride 3 (replaces "V6-03.fbr.1 line 2 + S4-06.pan.2"). The clot and the deposit were pressed into the wall and stayed. The stent opens only this one place. In real life it is not always this successful. Line 1 is required (the deposit and the disease remain, SCENES rule 14 (g)); line 3 is self-contained, so S4-06.pan.2's line 1 is not needed. Explain layout, `none` | F-123, F-127, F-181 | G-086, G-067, G-099 | final |
 | V7-02.fbr.2 | fbr | Том хүний цээж өвдвөл бүү хүлээгээрэй.<br>Тэр даруй түргэн тусламж дуудаарай: {EMERGENCY_NUMBER} | 38 / 39 with «103» | THE LIFE MESSAGE on the V3 final page at L0, after S5-05.pan.1 line 1 (3 BODY lines with «Дуусгах»). If an adult's chest hurts, do not wait. Call the ambulance at once: 103 (line 2 = S5-02.fbr.1 line 2 unchanged; the number last, alone after the colon, R-6). REPLACES S5-02.fbr.1 here: without S5-02's question its «Өнгөрөх болов уу ...» had no subject. "Adult" keeps the call for the heart-attack picture of F-135 (not every child's chest ache); teacher reads «Том хүний» | F-135, F-137, F-138 | G-078, G-153, G-154, G-152 | final |
 | V.calm.2 | pan | Загвар түр зогссон.<br>Зүрх нь зогсоогүй, зөвхөн зураг зогссон. | 19 / 40 | REPLACES CALM.pan.5 on V3 (no grandfather in the headset): the model is paused. Its heart has not stopped; only the picture has stopped. On every calm panel while a "what if" state is in view (B4 from the crack to B7 at L2): a heart frozen by the calm view must not read as a heart that stopped (F-164; Sensitivity note) | F-164 | G-133 | final |
 | V.note.16 | note | Ийм бүлэнгүйгээр ч шигдээс болж болно. | 38 | Strip form of V5-05.fbr.3 line 1 (Q3): a heart attack can also happen without such a clot (SCENES rule 14 (b): said once). In the B5 turns with NOTE.note.33, V.note.14, V.note.12, from the moment the overlay is in view. V3.1 (bio 2026-12-10 lesson-v31 D-3): W6 waits for a press before its page, so this note enters the turns only AFTER V5-05.fbr.4 has been shown (the first use of «шигдээс»); before that the blocked heart's turns are NOTE.note.33, V.note.14, V.note.12 | F-113, F-167 | G-079 | final |
@@ -2130,4 +2134,219 @@ Rows: 612 live + 1 new = 613 live + 22 retired; OVER 0. PROV added: V4-02.cap.3.
 «Ойроос харъя:»; is «нэг эгнээ эс» clear for the top sheet when the middle layer also shows rows of cells? The
 lesson-designer adds 'V4-02.cap.3' to the W4-01 rows of plan-u02.js; the main session regenerates the u02 pack
 (`node tools/strings-from-script.mjs`; not run by this agent).
+
+## 45. Twenty-second pass, 2026-12-11: route V4 - the teacher's lesson and the V4 interface words (D-053, D-054, T-010)
+
+Inputs: `docs/lesson/V4-TEACHER-PLAN.md` (25e9161) part 3 (3.1 story lines, 3.2 end lines, 3.3 «товруу» rewrites, 3.4
+long answers) and part 4 (gate list); `docs/lesson/V4-DESIGN-SPEC.md` (6bffd03) parts 1.2-1.4, 2.2-2.4, 4.5 (the
+`[TERM]` places); `docs/reviews/bio-2026-12-11-teacher-spec.md` (the BIO wordings); FACTS F-218 to F-223 and the
+dated clauses of this pass (F-035, F-077, F-113, F-223); GLOSSARY G-203 to G-211. Review, every change to the
+designer's wording and the rulings on the gate list: `docs/reviews/bio-2026-12-11-v4-script.md`.
+
+STATUS OF THIS SECTION: every row is `PROV` - besides the provisional glossary words (marked with an asterisk in the G
+column) it means here "the biology teacher's read is pending" (D-025 item 6, D-053): no row of this section may reach
+a released build before that read. Every Mongolian line is an AI agent's.
+
+Lengths: counted by hand, letter by letter (code points, spaces and punctuation; placeholders as their literal text
+unless a value is given). The plan's counts of the quiz stems included bio's printed number «1. » (3 characters); the
+stems here carry no number (the title QUIZ.ttl.tmpl shows it), so they are 3 shorter. `audit:text-fits` is binding.
+
+IDS AND PACKS (for the main session and qa; `tools/` is not this agent's): the ids are the plan's, except where the plan's
+id cannot be parsed by `tools/strings-from-script.mjs` (its ID pattern needs three dot-separated parts): `QUIZ.retry` ->
+`QUIZ.retry.1`, `QUIZ.h1` -> `QUIZ.h1.1`. The plan gave no ids for the habit lines shown after a choice: they are
+`HAB.fbr.h1`, `.h3`, `.h4`, `.h5` (bio's H-numbers); the closing H6 is the plan's `HAB.fbr.1`. New groups and step prefixes
+of this section are copied by NO pack today: the u02 pack needs the groups `STEPV`, `KEY`, `RISK`, `HAB`, `QUIZ`, `END`
+and the step prefixes `W0-`, `W2-`, `W3-`, `W4-` added to its lists (D-037: never to the main pack). The interface words
+of 45.3 use the group `V` (already in the u02 pack).
+
+Declared kinds (the code reads the Kind column, never the id): `STEPV.exp.*` are `fbr` (the step's explanation after
+its act); `KEY.*` are `pan`; `QUIZ.<n>.q` `pan`, `.a` / `.b` / `.c` `ans`, `.right` `fbr`, `.wrong` `fbw`;
+`QUIZ.score.<band>` `fbr`. New kinds: `badge` (the «Алхам N: ...» short form, pause-panel progress row, budget 24),
+`plate` (a name on the step plate beside its drawn badge disc, D-054 (2): budget 14, one line), `hd` (a column
+heading of the sort page). Placeholders new in this pass: `{i}` (number of the question, 1-5) and `{S}` (first-try
+right answers, 0-5).
+
+### 45.1 Story lines (W0-W8)
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| W0-03.ttl.1 | ttl | Өнөөдрийн зорилго | 17 | Today's goal. Title of the goal page (W0-03, after the fit check and the calm page); also the BIG title of the welcome card if xr merges them (design 2.4: budget 22). A welcome card BEFORE the fit check carries only SH.ttl.1 and SH.btn.1: no reading line before the fit is confirmed | - | - | PROV |
+| W0-03.pan.1 | pan | Зүрхний титэм судас яагаад нарийсдгийг<br>олж мэдээд, урьдчилан сэргийлж сурцгаая. | 38 / 40 | NEW TERM «Зүрхний титэм судас». Let's find out why the heart's coronary artery narrows and learn to prevent it (the teacher's objective, bio teacher-spec 5.4). APPROVED as written. First use on every route (main, short, demo show this page); V2-02.fbr.2 stays the line that says what the artery does. With SH.btn.1 «Эхлэх» | F-027, F-223 | G-026, G-061 | PROV |
+| W0-03.pan.2 | pan | Судас хэрхэн нарийсдгийг 5 алхмаар<br>загвар дээр өөрөө үзүүлнэ.<br>Төгсгөлд нь 5 асуултад хариулна. | 34 / 26 / 32 | You will show on a model, in 5 steps, how an artery narrows. At the end you answer 5 questions. APPROVED (the model framing of bio teacher-spec 1.3 item 4). Main route only; line 3 only where the route has the quiz in VR (`quiz=vr`); with `quiz=paper` or `off` lines 1-2 alone | F-159 | G-143, G-150* | PROV |
+| W2-01.cap.3 | cap | Титэм судас зүрхний гадаргуугаар явдаг. | 39 | CHANGED (plan «... гадаргуу дээгүүр явдаг.», 43): the coronary arteries run along the surface of the heart (outcome 1; the quiz Q1 key). Shorter so that the page under V2-02.fbr.2 stays within the plan; same claim. Line 2 of the W2 end page, after V2-02.fbr.2, only while the LAD on the front of the heart is in view | F-223, F-027, F-177 | G-026, G-038 | PROV |
+| W3-01.note.1 | note | Энэ судас нарийсаагүй, цус чөлөөтэй урсана. | 43 | CHANGED (plan «Эрүүл судас: суваг нь чөлөөтэй.»): this artery is not narrowed; blood flows freely. Strip, ride 1 at 15. Two reasons: «суваг» for the lumen is on G-037's avoid list (one term per concept), and «эрүүл» is not said of the model at 15 (F-077: early changes are common at 15-19; by W4-04 the model has also had step 1) | F-077, F-085, F-159 | G-061 | PROV |
+| STEPV.ttl.1 | ttl | Алхам 1: Дотор давхраа муу ажиллана | 35 | Step 1: the inner lining works less well. BIO (teacher-spec 1.2). Over the title budget (25): NEVER drawn as a title on the headset; it is the narration of the step's start and the worksheet's heading. On screen: STEPV.plate.1 (step plate) and STEPV.badge.1 (pause panel) | F-218, F-070 | G-143, G-203 | PROV |
+| STEPV.ttl.2 | ttl | Алхам 2: Холестерин ханан дотор хуримтлагдана | 45 | Step 2: cholesterol gathers inside the wall. BIO. Narration and worksheet only (as .ttl.1) | F-070, F-071, F-215 | G-143, G-064, G-030 | PROV |
+| STEPV.ttl.3 | ttl | Алхам 3: Цагаан эс оролцож, товруу үүснэ | 40 | Step 3: white cells join in; a plaque forms. BIO. Narration and worksheet only. Its spoken «товруу» comes in the same step as the written first-use pair of STEPV.exp.3 | F-073, F-074, F-075 | G-143, G-006, G-067 | PROV |
+| STEPV.ttl.4 | ttl | Алхам 4: Товруу томорч, судас нарийсна | 38 | Step 4: the plaque grows; the artery narrows. BIO. Narration and worksheet only | F-085, F-088, F-187 | G-143, G-067, G-061 | PROV |
+| STEPV.ttl.5 | ttl | Алхам 5: Товруу хагарч, бүлэн үүснэ | 35 | Step 5: the plaque cracks; a clot forms. BIO. Narration and worksheet only; spoken only AFTER the "what if" entry page (NOTE.note.33's text with S3-01.btn.1), never before it (bio teacher-spec 1.3 item 6) | F-099, F-107 | G-143, G-074, G-086 | PROV |
+| STEPV.badge.1 | badge | Алхам 1: Дотор давхраа | 22 | Step 1: the inner lining. Short form (bio teacher-spec 1.2) for the pause panel's progress row (design 2.3, budget 24) and any place that names the step with its number in words | F-218 | G-143, G-033 | PROV |
+| STEPV.badge.2 | badge | Алхам 2: Холестерин | 19 | Step 2: cholesterol | F-070 | G-143, G-064 | PROV |
+| STEPV.badge.3 | badge | Алхам 3: Цагаан эс | 18 | Step 3: white cells | F-073 | G-143, G-006 | PROV |
+| STEPV.badge.4 | badge | Алхам 4: Нарийсал | 17 | Step 4: narrowing | F-085, F-187 | G-143, G-061 | PROV |
+| STEPV.badge.5 | badge | Алхам 5: Хагарал, бүлэн | 23 | Step 5: crack, clot (the plate shows it only inside the "what if" frame, with NOTE.note.33 on the strip) | F-099 | G-143, G-074, G-086 | PROV |
+| STEPV.plate.1 | plate | Дотор давхраа | 13 | The step plate's name beside the drawn badge disc «1» (D-054 (2); the digit is drawn, so the name has no «Алхам N:») | F-218 | G-033 | PROV |
+| STEPV.plate.2 | plate | Холестерин | 10 | Plate name, step 2 | F-070 | G-064 | PROV |
+| STEPV.plate.3 | plate | Цагаан эс | 9 | Plate name, step 3 | F-073 | G-006 | PROV |
+| STEPV.plate.4 | plate | Нарийсал | 8 | Plate name, step 4 | F-085, F-187 | G-061 | PROV |
+| STEPV.plate.5 | plate | Хагарал, бүлэн | 14 | Plate name, step 5 (W5, W6-01, W6-02) | F-099 | G-074, G-086 | PROV |
+| W4-01.cap.1 | cap | Дотор давхраа дээр дарж, загварыг<br>эхлүүлээрэй. | 33 / 12 | Press the inner lining to start the model. APPROVED. Shown after V4-02.cap.3 (which stays the close-up's FIRST page on every route that has the close-up; a route without the close-up shows V4-02.cap.3 line 2 on the section before this page, so «дотор давхрааны эс» of STEPV.exp.1 is never unexplained). CONDITIONS (art, sim; FACTS F-035 dated clause): the patch is the branch-site patch whose cells are ALREADY rounder and not lined up when the close-up opens (disturbed flow shapes them, F-035) and it carries its target mark from the page start; the press never turns long cells into round ones and never tears or marks a wound; it changes a model mark labelled «Загвар» and, in the sim, how many particles are held at the patch (F-218). Strip: NOTE.note.7 standing; no reward cue (SND-STATE only) | F-218, F-035 | G-033 | PROV |
+| W4-01.h1.1 | h1 | Тодруулсан эсүүд дээр дараарай. | 31 | Press the highlighted cells. APPROVED on the condition above (the patch is marked from the page start, so "highlighted" is true at hint 1; hint 2 pulses that mark) | - | - | PROV |
+| STEPV.exp.1 | fbr | Тамхи, цусны даралт ихсэх, чихрийн шижин,<br>цусан дахь холестерин ихсэх үед дотор<br>давхрааны эс муу ажилладаг. | 41 / 37 / 27 | With smoking, high blood pressure, diabetes and high blood cholesterol the lining cells work less well. BIO step 1 sentence 1. After the press of W4-01 (narrated). The step's other two sentences are the strip notes STEPV.note.1a and .1b (split CONFIRMED: both REQUIRED, in the strip's turns from this page until the end of W4-02) | F-218, F-130, F-070 | G-107, G-109, G-111, G-110, G-034, G-203 | PROV |
+| STEPV.note.1a | note | Ялангуяа судас салаалсан газар болдог. | 38 | CHANGED (plan «Ялангуяа судас салаалсан газар.», a fragment): it happens above all where the artery branches. A strip note must read alone, so it has its verb | F-051, F-052, F-035 | G-039 | PROV |
+| STEPV.note.1b | note | Дотор давхраа урагдаагүй, бүтэн хэвээр. | 39 | CHANGED (plan «Эс урагдахгүй, бүтэн хэвээр.», no subject for «бүтэн»): the inner lining is not torn; it stays whole. Corrects the "torn lining" model (F-070, F-071; G-203 avoids «урагдах» as a statement, never as this denial) | F-070, F-071 | G-033, G-203 | PROV |
+| STEPV.exp.2 | fbr | Холестерин зөөвөрлөдөг жижиг хэсгүүд дотор<br>давхрааны эсээр нэвтэрч, ханан дотор үлдэж<br>хуримтлагдана. | 42 / 42 / 14 | NEW TERM «Холестерин зөөвөрлөдөг жижиг хэсгүүд». Tiny particles that carry cholesterol pass through the lining cells and stay, gathering inside the wall. BIO step 2 (G-066 first use on route V). At the 25 stop in the close-up; on route V4 it replaces V4-02.fbr.1 line 2. The strip's NOTE.note.5, NOTE.note.14 and V.note.20 may stand during the hold before it (labels of a drawn exaggeration, not a term's introduction): checked, they agree with it («холестерины хэсэг» is G-066's short form) | F-070, F-071, F-072, F-215 | G-066, G-034, G-030 | PROV |
+| W4-03.cap.1 | cap | Цагаан эс цуснаас ирж, дотор давхраанд<br>наалдлаа. Түүнийг дарж үзээрэй. | 38 / 31 | A white cell has come from the blood and stuck to the lining. Press it. APPROVED. CONDITIONS (sim, art): the cell rolls only along the lining AT the patch (rolling belongs to an activated lining, not to the healthy wall); strip V.note.4 while it rolls, waits and enters; no reward cue | F-073, F-062 | G-006, G-033 | PROV |
+| W4-03.h1.1 | h1 | Цагаан эс дээр дараарай. | 24 | Press the white cell. APPROVED | - | G-006 | PROV |
+| STEPV.exp.3 | fbr | Цагаан эс хананд орж, өөрчлөгдсөн<br>холестериныг залгина. Үрэвсэл намждаггүй<br>тул өөхний хуримтлал (товруу) үүснэ. | 33 / 40 / 36 | NEW TERM «өөхний хуримтлал (товруу)». White cells enter the wall and swallow the changed cholesterol. The inflammation does not settle, so a fatty deposit (plaque) forms. BIO step 3. At the 35 stop on the section; on route V4 it replaces V4-03.fbr.1. From here route V4 says «товруу» (G-067 D-053 ruling) | F-073, F-074, F-075, F-062, F-159 | G-006, G-064, G-070, G-067 | PROV |
+| STEPV.exp.4a | fbr | Товруу олон жил томорно. Эхлээд хана<br>гадагшаа товойж, судас бараг нарийсдаггүй.<br>Дээр нь бүрхүүл үүснэ. | 36 / 42 / 22 | NEW TERM «бүрхүүл». The plaque grows for many years. At first the wall bulges outward and the artery hardly narrows. A cap forms over it. BIO step 4. At the 45 stop; on route V4 it replaces V4-04.fbr.1 / V4-05.fbr.2. A route without a 45 stop shows it at 65 BEFORE STEPV.exp.4b (the cap is named on every route before the "what if" says «бүрхүүл») | F-085, F-088, F-079, F-159 | G-067, G-063, G-071* | PROV |
+| STEPV.exp.4b | fbr | Хожим нь судас нарийсна.<br>Нарийсал нь бөглөрөл гэсэн үг биш. | 24 / 34 | Later the artery narrows. A narrowing does not mean a blockage. BIO step 4 (sentence 3 + the optional line, kept). At the 65 stop; replaces V4-05.fbr.1 on route V4 (C-18: no grandfather). REQUIRED with it on the strip: V.note.19 and NOTE.note.12 (no named patient any more, so the population framing must stand) | F-187, F-085, F-159 | G-061, G-062 | PROV |
+| W4-04.cap.1 | cap | 15 нас дахь судастай харьцуулж үзээрэй. | 39 | CHANGED (plan «Эрүүл судастай харьцуулж үзээрэй.»): compare it with the artery at age 15. Not «эрүүл» (as W3-01.note.1): the state shown at 15 is the model after step 1. With W4-04.btn.1 | F-159, F-183, F-077 | - | PROV |
+| W4-04.btn.1 | btn | Харьцуулах | 10 | Compare. APPROVED. Alone in its row | - | - | PROV |
+| W4-04.call.1 | call | 15 нас:<br>нарийсаагүй | 7 / 11 | CHANGED (plan «15 нас: эрүүл»): age 15: not narrowed. Callout on the section while the covered swap shows 15 | F-085, F-159, F-183 | G-061 | PROV |
+| W4-04.call.2 | call | 65 нас:<br>нарийссан | 7 / 9 | CHANGED to match .call.1 (plan «65 нас: нарийссан», one line, same words): age 65: narrowed | F-187, F-183 | G-061 | PROV |
+| KEY.ath.1 | pan | Артерийн судасны хатуурал (атеросклероз):<br>артерийн ханан дотор товруу үүсч,<br>олон жил томордог өвчин. | 41 / 33 / 24 | NEW TERM «Артерийн судасны хатуурал (атеросклероз)». Atherosclerosis: a disease in which a plaque forms inside the artery wall and grows for many years. BIO key term 2, with «товруу» alone (known since STEPV.exp.3): one bracket pair on the panel. W4-04 end, at least 8 s. Never "the artery turns hard" anywhere (F-223, F-080) | F-223, F-070, F-088 | G-068, G-067, G-030 | PROV |
+| STEPV.note.5 | note | Бүлэн судсыг гэнэт бөглөж болно. | 32 | NEW (bio, the plan's 3.1 offer taken): a clot can block an artery suddenly. Strip, W5, from V5-04.fbr.2 (the block) to the end of W5. The teacher's "sudden" is the contrast with the decades of steps 1-4 (F-113); "can", never "will" (F-191) | F-113, F-107, F-191 | G-086, G-062 | PROV |
+| KEY.emb.1 | pan | Бүлэнгээс жижиг хэлтэрхий салж, урсгалаар<br>зөөгдөн зүрхний булчин доторх маш нарийн<br>судсыг бөглөж болно. Үүнийг эмбол гэнэ. | 41 / 40 / 39 | NEW TERM «эмбол». A small piece can break off the clot, be carried by the flow and block very small vessels inside the heart muscle. This is called an embolus. BIO step 5c. W6-02, under the still drawing (labelled «Загвар»), AFTER the heart attack page (V5-05.fbr.4) - never shown as its cause (bio teacher-spec 2.1). With NAV.btn.3. NOTE.note.33 stays on the strip | F-190 | G-084, G-170*, G-086, G-042 | PROV |
+
+### 45.2 End lines (W9-W12): risk factors, one habit, five questions, thanks
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| RISK.ttl.1 | ttl | Эрсдэлт хүчин зүйл | 18 | NEW TERM «Эрсдэлт хүчин зүйл». Risk factors: title of the sort page (= the retired S2-07.ttl.1 text, G-106) | F-130, F-219 | G-106 | PROV |
+| RISK.pan.1 | pan | Үүнийг өөрчилж болох уу? | 24 | Can this be changed? The question above each card. APPROVED. "Changed" means changed, treated or controlled by people, families, doctors and society (F-131, F-219) | F-131, F-219 | G-204 | PROV |
+| RISK.hd.1 | hd | Өөрчилж болох | 13 | CHANGED (plan: the full G-204 heading, 32): can be changed - G-204's own short heading, under the title RISK.ttl.1, so the page still reads as the full heading. The full headings stay on the worksheet | F-219 | G-204 | PROV |
+| RISK.hd.2 | hd | Өөрчилж болохгүй | 16 | CHANGED (plan: full heading, 35): cannot be changed (G-204 short heading) | F-219 | G-204 | PROV |
+| RISK.btn.1 | btn | Болно | 5 | Yes, it can (drawn open lock). Pair 13 of 22 | - | G-204 | PROV |
+| RISK.btn.2 | btn | Болохгүй | 8 | No, it cannot (drawn closed lock) | - | G-204 | PROV |
+| RISK.note.1 | note | Эрсдэлт хүчин зүйл хэний ч буруу биш. | 37 | A risk factor is nobody's fault (bio sensitivity note). APPROVED. Shown once on the sort page (before the first card or with RISK.pan.2). «буруу» here means fault, not the forbidden feedback word of G-150: qa's "no «Буруу»" check is for feedback rows | F-131, F-219 | G-106 | PROV |
+| RISK.card.1 | card | Тамхи татах,<br>тамхины утаа | 12 / 12 | Smoking, others' smoke. BIO. Key: can be changed. Feedback .fbr.3 / .fbw.3 (CHANGED from the plan's .fbr.1 / .fbw.1: others' smoke is not the student's "habit"; a child cannot always choose the air at home, F-221) | F-130, F-219, F-221 | G-107 | PROV |
+| RISK.card.2 | card | Архины<br>хэрэглээ | 6 / 8 | Alcohol use. BIO. Key: can be changed; feedback .fbr.1 / .fbw.1 | F-130, F-219 | G-117 | PROV |
+| RISK.card.3 | card | Цусны даралт<br>ихсэх | 12 / 5 | High blood pressure. BIO. Key: can be changed; .fbr.2 / .fbw.2 | F-130, F-133, F-219 | G-109 | PROV |
+| RISK.card.4 | card | Цусан дахь<br>холестерин ихсэх | 10 / 16 | High blood cholesterol. BIO. Key: can be changed; .fbr.2 / .fbw.2 | F-130, F-134, F-219 | G-110 | PROV |
+| RISK.card.5 | card | Чихрийн шижин<br>(эмчилж, хяналтад<br>байлгаж болно) | 13 / 17 / 14 | Diabetes (can be treated and kept under control). BIO D-5: the gloss is part of the card, always. Key: can be changed; .fbr.2 / .fbw.2 | F-220, F-219 | G-111 | PROV |
+| RISK.card.6 | card | Хөдөлгөөний<br>хомсдол | 11 / 7 | Physical inactivity. BIO. Key: can be changed; .fbr.1 / .fbw.1 | F-130, F-219, F-222 | G-113 | PROV |
+| RISK.card.7 | card | Эрүүл бус хооллолт<br>(давс их, жимс,<br>ногоо бага) | 18 / 15 / 11 | Unhealthy diet (much salt, little fruit and vegetables). BIO. Key: can be changed; .fbr.1 / .fbw.1. No food, dish or family named (F-141) | F-130, F-133, F-193 | G-209*, G-116 | PROV |
+| RISK.card.8 | card | Илүүдэл жин | 11 | Overweight. BIO (G-206). Key: can be changed; .fbr.3 / .fbw.3 (no word about a body). Picture: never a body (G-206) | F-130, F-219 | G-206* | PROV |
+| RISK.card.9 | card | Нас | 3 | Age. Key: cannot be changed; .fbr.4 / .fbw.4 | F-132, F-219 | G-123 | PROV |
+| RISK.card.10 | card | Удамшил (гэр бүлд<br>зүрхний өвчин байх) | 17 / 19 | Heredity (heart disease in the family). BIO. Key: cannot be changed; .fbr.5 / .fbw.5 | F-132, F-219 | G-118 | PROV |
+| RISK.fbr.1 | fbr | Зөв. Зуршлыг өөрчилж болно. | 27 | Right. A habit can be changed. Cards 2, 6, 7 | F-131, F-193 | G-150*, G-204 | PROV |
+| RISK.fbr.2 | fbr | Зөв. Эмчилж, хяналтад байлгаж болно. | 36 | Right. It can be treated and kept under control. Cards 3, 4, 5 | F-133, F-219, F-220 | G-150*, G-204 | PROV |
+| RISK.fbr.3 | fbr | Зөв. Үүнийг өөрчилж болно. | 26 | Right. This can be changed. Cards 1 and 8 | F-219, F-221 | G-150*, G-204 | PROV |
+| RISK.fbr.4 | fbr | Зөв. Насыг хэн ч өөрчилж чадахгүй. | 34 | Right. No one can change age. Card 9 | F-132 | G-150*, G-123 | PROV |
+| RISK.fbr.5 | fbr | Зөв. Удамшлыг өөрчилж болохгүй.<br>Гэр бүлээ мэдэх нь үзлэгт орох шалтгаан. | 31 / 40 | Right. Heredity cannot be changed. Knowing your family is a reason to get checked (line 2 = S5-03.fbr.1 line 3). Card 10 | F-132 | G-150*, G-118 | PROV |
+| RISK.fbw.1 | fbw | Энэ бол өөрчилж болох зуршил. | 29 | This is a habit that can be changed (after «Болохгүй» on cards 2, 6, 7). The card then goes to its right column (never into the wrong one) | F-131, F-193 | G-204 | PROV |
+| RISK.fbw.2 | fbw | Үүнийг эмчилж, хяналтад байлгаж болно. | 38 | This can be treated and kept under control (wrong on 3, 4, 5) | F-133, F-219, F-220 | G-204 | PROV |
+| RISK.fbw.3 | fbw | Үүнийг өөрчилж болно. | 21 | This can be changed (wrong on 1 and 8) | F-219, F-221 | G-204 | PROV |
+| RISK.fbw.4 | fbw | Насыг хэн ч өөрчилж чадахгүй. | 29 | No one can change age (wrong on 9) | F-132 | G-123 | PROV |
+| RISK.fbw.5 | fbw | Удамшлыг өөрчилж болохгүй.<br>Гэр бүлээ мэдэх нь үзлэгт орох шалтгаан. | 26 / 40 | NEW id (the plan composed it from V7-03.fbr.4 + S5-03.fbr.1 line 3): heredity cannot be changed. Knowing your family is a reason to get checked. Wrong on 10 | F-132 | G-118 | PROV |
+| RISK.pan.2 | pan | Ихэнх эрсдэлийг хамтдаа багасгаж болно. | 39 | Most risks can be lowered together. APPROVED (8 of the 10 cards; "together" = people, families, doctors and society, F-131). After the last card | F-131, F-193, F-219 | G-106 | PROV |
+| HAB.pan.1 | pan | Зүрхээ хамгаалах нэг зуршил сонгоорой. | 38 | Choose one habit that protects your heart. APPROVED (the plan's 37 was one short) | F-193 | - | PROV |
+| HAB.card.1 | card | Өдөр бүр<br>хөдлөх | 8 / 6 | Move every day. APPROVED (side-card row with a picture; the card breaks at spaces). After the choice: HAB.fbr.h1 | F-222 | - | PROV |
+| HAB.card.2 | card | Тамхинаас<br>хол байх | 9 / 8 | Keep away from tobacco. APPROVED. After the choice: HAB.fbr.h3 | F-130, F-221 | G-107 | PROV |
+| HAB.card.3 | card | Жимс, ногоо<br>илүү, давс бага | 11 / 15 | More fruit and vegetables, less salt. APPROVED. After the choice: HAB.fbr.h4 | F-133, F-193 | G-116 | PROV |
+| HAB.card.4 | card | Гэр бүлтэйгээ<br>хуваалцах | 13 / 9 | Share with your family. APPROVED. After the choice: HAB.fbr.h5 | F-193 | - | PROV |
+| HAB.fbr.h1 | fbr | Өдөр бүр дунджаар нэг цаг орчим гүйж,<br>тоглож, идэвхтэй хөдлөөрэй. | 37 / 27 | BIO H1: be active - run, play - about an hour a day on average («дунджаар» and «орчим» required, F-222) | F-222 | - | PROV |
+| HAB.fbr.h3 | fbr | Тамхи татаж эхлэхгүй байгаарай.<br>Тамхины утаанаас хол байгаарай. | 31 / 31 | BIO H3: don't start smoking. Keep away from tobacco smoke | F-130, F-221, F-193 | G-107 | PROV |
+| HAB.fbr.h4 | fbr | Жимс, ногоо илүү идэж, давсыг багасгаарай. | 42 | BIO H4: eat more fruit and vegetables and less salt | F-133, F-193 | G-116 | PROV |
+| HAB.fbr.h5 | fbr | Сурсан зүйлээ гэр бүлтэйгээ хуваалцаарай.<br>Том хүмүүс цусны даралт, холестеринээ<br>эмчид шалгуулж болно. | 41 / 37 / 21 | BIO H5: share what you learned with your family. Adults can have their blood pressure and cholesterol checked by a doctor | F-193 | G-109, G-064 | PROV |
+| HAB.fbr.1 | fbr | Зүрхээ хамгаалах зуршил одооноос эхэлдэг. | 41 | BIO H6: habits that protect your heart start now. The closing line after every choice | F-077, F-134 | - | PROV |
+| QUIZ.ttl.tmpl | tmpl | Мэдлэгээ шалгая: {i}/5 | 22 (20 with «1/5») | Let's check what you know: 1/5. Title of each question page (the number lives here, not in the stem) | - | G-150* | PROV |
+| QUIZ.1.q | pan | Зүрхний титэм судас голчлон хаана<br>байрладаг вэ? | 33 / 13 | BIO Q1: where do the coronary arteries mainly run? | F-027, F-223 | G-026 | PROV |
+| QUIZ.1.a | ans | Ховдол, тосгуурын дотор, цусан дунд | 35 | Inside the ventricles and atria, in the blood (wrong) | F-027, F-223 | G-043, G-044 | PROV |
+| QUIZ.1.b | ans | Зүрхний гадаргуу дээр | 21 | On the surface of the heart (KEY) | F-223, F-177 | G-038 | PROV |
+| QUIZ.1.c | ans | Зүрхний хавхлагууд дээр | 23 | On the heart valves (wrong) | F-223 | G-040 | PROV |
+| QUIZ.1.right | fbr | Зөв. Титэм судас зүрхний гадаргуу<br>дээгүүр явдаг. Жижиг салаа булчинд ордог. | 33 / 41 | Right. The coronary arteries run over the surface of the heart; small branches go into the muscle. BIO, re-broken (the plan put «явдаг.» alone at the start of line 2) and «нь ... дотор» shortened to «булчинд» (same claim) | F-223, F-190 | G-150*, G-026, G-038, G-039, G-042 | PROV |
+| QUIZ.1.wrong | fbw | Титэм судас зүрхний гадна талаар явдаг. | 39 | CHANGED to one line (bio: «Титэм судас гол судаснаас эхэлж, зүрхний гадна талаар явдаг.», 59): the coronary arteries run on the outside of the heart. Every wrong line is ONE line followed by QUIZ.retry.1 (the page holds 2 feedback lines); the aorta origin stays in the teacher's review | F-223, F-177 | G-026 | PROV |
+| QUIZ.2.q | pan | Зүрхний титэм судасны үндсэн<br>үүрэг юу вэ? | 28 / 12 | BIO Q2: what is the main job of the coronary arteries? Broken by hand (41 on one line) | F-027, F-223 | G-026 | PROV |
+| QUIZ.2.a | ans | Зүрхний булчинг цусаар хангах | 29 | CHANGED (3.4; bio «Зүрхний булчинг хүчилтөрөгч, шим бодистой цусаар хангах», 55): supply the heart muscle with blood (KEY; bio outcome line L1). Oxygen and nutrients are said by QUIZ.2.right. The long form is the worksheet's | F-027, F-223 | G-042 | PROV |
+| QUIZ.2.b | ans | Ховдлоос цусыг бүх биед хүргэх | 30 | Carry blood from the ventricles to the whole body (the aorta's job; wrong) | F-198, F-223 | G-043 | PROV |
+| QUIZ.2.c | ans | Зүрхний булчингаас цусыг буцаах | 31 | CHANGED (bio «... цусыг зүрх рүү буцаах», 40): return blood from the heart muscle (the veins' job; wrong) | F-196, F-223 | G-042 | PROV |
+| QUIZ.2.right | fbr | Зөв. Титэм судас зүрхний булчинд<br>хүчилтөрөгч, шим бодистой цус хүргэдэг. | 32 / 39 | BIO: right. The coronary arteries bring oxygen- and nutrient-rich blood to the heart muscle | F-027, F-223, F-010 | G-150*, G-011, G-208*, G-042 | PROV |
+| QUIZ.2.wrong | fbw | Энэ бол гол судас эсвэл венийн үүрэг. | 37 | CHANGED to one line (bio: «Бүх биед цус хүргэдэг нь гол судас, цусыг буцаадаг нь вен.»): this is the job of the aorta or of a vein (true for either wrong option) | F-198, F-196 | G-025, G-023 | PROV |
+| QUIZ.3.q | pan | Судасны хатуурлын (атеросклерозын) үед<br>юу болдог вэ? | 38 / 13 | BIO Q3: what happens in atherosclerosis? (short form + bracket, introduced by KEY.ath.1) | F-223 | G-068 | PROV |
+| QUIZ.3.a | ans | Зөвхөн цус өтгөрнө, хана хэвээр | 31 | CHANGED (3.4 short form; bio 46): only the blood thickens; the wall stays as it was (wrong) | F-070 | G-030 | PROV |
+| QUIZ.3.b | ans | Судас ямар ч өөрчлөгдөхгүй | 26 | CHANGED (bio 46): the vessel does not change at all (wrong) | F-070, F-085 | - | PROV |
+| QUIZ.3.c | ans | Ханан дотор товруу үүсч, томорно | 32 | CHANGED (3.4; bio 50): a plaque forms inside the wall and grows (KEY). "For many years" is said by QUIZ.3.right | F-070, F-071, F-088 | G-030, G-067 | PROV |
+| QUIZ.3.right | fbr | Зөв. Товруу ханан дээр биш, ханан дотор<br>үүсч олон жил томордог. | 39 / 23 | BIO: right. The plaque forms not on the wall but inside it and grows for many years | F-070, F-071, F-088 | G-150*, G-067, G-030 | PROV |
+| QUIZ.3.wrong | fbw | Энэ өвчний үед ханан дотор товруу үүсдэг. | 41 | CHANGED to one line (bio «Судасны хатуурлын үед ханан дотор товруу / үүсдэг.»): in this disease a plaque forms inside the wall | F-070, F-223 | G-067, G-030 | PROV |
+| QUIZ.4.q | pan | Титэм судсанд товруу хагарч бүлэн үүсвэл<br>юу болж болох вэ? | 40 / 17 | BIO Q4: if a plaque in a coronary artery cracks and a clot forms, what can happen? | F-099, F-113 | G-026, G-067, G-074, G-086 | PROV |
+| QUIZ.4.a | ans | Судас бөглөрч, шигдээс болж болно | 33 | CHANGED (3.4; bio 47): the artery can be blocked and a heart attack can happen (KEY; "can" kept, F-191). «шигдээс» short form after V5-05.fbr.4 | F-113, F-191 | G-062, G-079 | PROV |
+| QUIZ.4.b | ans | Ямар ч эрсдэлгүй | 16 | No risk at all (wrong) | F-113, F-191 | - | PROV |
+| QUIZ.4.c | ans | Чихрийн шижин үүснэ | 19 | Diabetes develops (wrong: a risk factor, not a result, F-220) | F-220 | G-111 | PROV |
+| QUIZ.4.right | fbr | Зөв. Бүлэн судсыг бөглөвөл цаадах булчин<br>цус дутагдаж үхжинэ. | 40 / 20 | BIO: right. If the clot blocks the artery, the muscle beyond it gets too little blood and dies (muscle, never a person) | F-113, F-184 | G-150*, G-086, G-076, G-080 | PROV |
+| QUIZ.4.wrong | fbw | Бүлэн судсыг бөглөж, шигдээс үүсгэж болно. | 42 | CHANGED to one line (bio 42 / 21 with «Хагарал дээрх ... зүрхний»): the clot can block the artery and cause a heart attack | F-113, F-099 | G-086, G-079 | PROV |
+| QUIZ.5.q | pan | Аль нь өөрчилж болох<br>эрсдэлт хүчин зүйл вэ? | 20 / 22 | BIO Q5: which is a risk factor that can be changed? Broken by hand (43 on one line) | F-219 | G-204, G-106 | PROV |
+| QUIZ.5.a | ans | Нас | 3 | Age (wrong). Word answers on this page only | F-132 | G-123 | PROV |
+| QUIZ.5.b | ans | Удамшил | 7 | Heredity (wrong) | F-132 | G-118 | PROV |
+| QUIZ.5.c | ans | Хөдөлгөөний хомсдол | 19 | Physical inactivity (KEY) | F-219, F-222 | G-113 | PROV |
+| QUIZ.5.right | fbr | Зөв. Хөдөлгөөнөө нэмбэл эрсдэл буурна.<br>Нас, удамшлыг өөрчилж болохгүй. | 38 / 31 | BIO: right. If you move more, the risk goes down. Age and heredity cannot be changed | F-193, F-222, F-132 | G-150*, G-118, G-123 | PROV |
+| QUIZ.5.wrong | fbw | Нас, удамшлыг хэн ч өөрчилж чадахгүй. | 37 | BIO line 1 alone (its «Дахин сонгоорой.» is now QUIZ.retry.1, as on every question): no one can change age or heredity | F-132 | G-118, G-123 | PROV |
+| QUIZ.retry.1 | fbw | Дахин сонгоорой. | 16 | Choose again (plan id `QUIZ.retry`). Line 2 under EVERY QUIZ.<n>.wrong; the chosen answer is dimmed; never «Буруу» (G-150) | - | G-150* | PROV |
+| QUIZ.h1.1 | h1 | Нэг хариултыг сонгоорой. | 24 | Choose one answer (plan id `QUIZ.h1`). Hint 1 of a question page | - | G-150* | PROV |
+| QUIZ.score.tmpl | tmpl | Зөв хариулт: {S} / 5 | 20 (18 with «4») | Right answers: S / 5 (first try only; a skipped question counts as not answered). No case suffix after the number (R-5). Never a pass / fail; private (not shown to others, no ranking) | - | G-150* | PROV |
+| QUIZ.score.5 | fbr | Гайхалтай! Чи бүгдийг нь зөв хариуллаа. | 39 | Great! You answered all of them right. Score 5 | - | G-150* | PROV |
+| QUIZ.score.34 | fbr | Сайн байна! Үлдсэнийг нь ангидаа ярилцъя. | 41 | Good! Let's talk about the rest in class. Score 3-4 | - | - | PROV |
+| QUIZ.score.02 | fbr | Чи их зүйл харлаа. Ангидаа хамт давтъя. | 39 | You saw a lot. Let's go over it together in class. Score 0-2 (encouraging; never "you failed") | - | - | PROV |
+| END.pan.1 | pan | Баярлалаа! Чи өнөөдөр зүрхээ хамгаалах<br>аргад суралцлаа. | 38 / 16 | Thank you! Today you learned ways to protect your heart. APPROVED. W12, about 5 s, before V7-02.fbr.2 (the call stays the LAST line). S5-05.pan.1 line 1 («"Хэрэв" гэсэн загвар дууслаа.») does NOT stand here: it closes the "what if" where the what-if ends (W8-01, the first page back in the body), see the review | F-193 | - | PROV |
+
+### 45.3 Interface words of V4 (D-054; design spec `[TERM]` places) - group `V`
+
+Reused unchanged (no new row): handle label BAR.btn.2 «Тайван»; pause panel title CALM.ttl.1, advice CALM.pan.1 (from
+the tear on V.calm.2; after 60 s CALM.pan.2 replaces line 2); Continue NAV.btn.3; Skip tile and chip BAR.btn.3 with
+BAR.h1.1 when armed; restart confirmation buttons LA.btn.3 «Тийм» / LA.btn.4 «Үгүй»; W5 tile CALM.btn.1 «Зургаар»;
+settings rows V.menu.1 «Капсулаар аялах» and MENU.menu.16 «Барихгүй дарах»; the sound segments are drawn speakers (their
+spoken names MENU.menu.11-13 in the teacher guide); settings «Буцах» NAV.btn.2; the W0 calm page keeps S0-03.pan.2 and
+S0-03.fbr.1 after V.pan.1; welcome card (if before the fit check) SH.ttl.1 + SH.btn.1; end card END.pan.1, V7-02.fbr.2,
+NAV.btn.4 (the optional three habit tiles of design 2.4 are not used: W10 holds the habits).
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| V.pan.1 | pan | Зүүн доорх дугуй товч эсвэл эрхий хурууны<br>товчийг дарахад тайван горим асна.<br>Одоо дарж үзээрэй. | 41 / 34 / 18 | NEW TERM «тайван горим». The round button at the bottom left or a thumb button turns on the calm view. Try it now. Route V4 form of S0-03.pan.1 (W0 calm page, design 1.2: the handle AND the thumb buttons). True only while the handle is fixed bottom left for every student (not mirrored, design 1.2) | - | G-157* | PROV |
+| V.pan.2 | pan | Энэ хэсэг эхнээсээ эхэлнэ. | 26 | This part will start again from its beginning: the restart confirmation of the pause panel (replaces MENU.pan.1 «үзэгдэл» on route V). «хэсэг», not «алхам»: on route V4 «Алхам» names only the teacher's five steps, and a restart can be of the ride or the quiz (G-163 keeps «хэсэг» for "part of") | - | G-163* | PROV |
+| V.btn.5 | btn | Дахин | 5 | Again: the Restart tile's label beside its drawn restart icon (design 2.3, at most 8). Alternative for the teacher: «Эхнээс» (6) | - | G-211* | PROV |
+| V.menu.2 | menu | Тохиргоо | 8 | Settings: the gear tile's label and the settings page header | - | G-210* | PROV |
+| V.menu.3 | menu | Дуу | 3 | Sound: the name of the three-segment sound row (drawn speaker icons: normal / soft / off) | - | G-167* | PROV |
+| V.plate.1 | plate | Зорилго | 7 | Goal: chapter name on the step plate, W0 (drawn chapter icon instead of a digit, design 2.2) | - | - | PROV |
+| V.plate.2 | plate | Биеийн загвар | 13 | Body model: W1 (G-187: the body is a model, nobody's body) | F-198 | G-187 | PROV |
+| V.plate.3 | plate | Титэм судас | 11 | Coronary artery: W2 (after W0-03.pan.1 named it) | F-027 | G-026 | PROV |
+| V.plate.4 | plate | Судсан дотор | 12 | Inside the artery: W3 approach and arrival (the plate is not shown in the pod) | F-208 | G-021 | PROV |
+| V.plate.5 | plate | Судсыг нээх | 11 | Opening the artery: W7 (the rescue) | F-123 | G-021 | PROV |
+| V.plate.6 | plate | Биед буцах | 10 | Back to the body: W8 | - | - | PROV |
+| V.plate.7 | plate | Эрсдэл | 6 | Risk: W9 (the everyday word; RISK.ttl.1 gives the term) | F-130 | - | PROV |
+| V.plate.8 | plate | Эрүүл зуршил | 12 | Healthy habit: W10 | F-193 | - | PROV |
+| V.plate.9 | plate | 5 асуулт | 8 | 5 questions: W11 (also the plan's chip «5 асуулт») | - | G-150* | PROV |
+| V.plate.10 | plate | Төгсгөл | 7 | End: W12 | - | - | PROV |
+
+### 45.4 Rows changed in this pass (route V; «товруу», bio teacher-spec defect 15)
+
+- V6-03.fbr.3 line 1 and V6-03.fbr.1 line 1: «Бүлэн, хуримтлал хананд шахагдаж үлдсэн.» -> «Бүлэн, товруу хананд шахагдаж
+  үлдсэн.» (37; the plan's 36 was one short). Changed in place in sections 38.2 and 41.1. Narration №29 is re-recorded.
+- Not changed, NOT USED on route V4 (they stay for the V3.1 build until V4 replaces it): V4-02.fbr.1, V4-03.fbr.1,
+  V4-04.fbr.1, V4-05.fbr.1, V4-05.fbr.2 (replaced by STEPV.exp.2, .exp.3, .exp.4a, .exp.4b). After those, no route V4
+  row says «хуримтлал» except the first-use pair in STEPV.exp.3 (checked against every V, NOTE and V5-9x row).
+
+### 45.5 Rulings for the build (binding; the review gives the reasons)
+
+1. No reward for a disease step: no SND-V4-NOTED, -RIGHT, halo, Mint or «Зөв» from the first press of W4-01 to the end
+   of W6-02 (the window of qa's `no-disease-reward`). SND-V4-NOTED ("understood") may sit only on: the W2 end page, the
+   W7 page after V6-02.fbr.2, RISK.pan.2, the habit page, END.pan.1. Never on STEPV.exp.*, KEY.ath.1, KEY.emb.1.
+2. V.note.16 is the required "without such a clot" line: CONFIRMED as a strip note. It enters the strip as the FIRST turn
+   after V5-05.fbr.4 appears and W6-01 cannot complete before it has stood at least 4 s.
+3. Step 5a / 5b keep the approved rows V5-03.fbr.2, V5-04.fbr.2, V5-05.fbr.4 (+ V5-04.h1.1, NOTE.note.33, S3-01.btn.1);
+   bio's 5a / 5b sentences go to the teacher guide and worksheet; STEPV.note.5 carries "suddenly".
+4. Strip notes that stay REQUIRED on route V4: V.note.4 while a white cell rolls, waits or enters (W4-03); V.note.19 and
+   NOTE.note.12 at the 45 and 65 stops; NOTE.note.33 through W5-W7 at L2; V.note.12 when the heart shows a story state.
+5. Quiz page: stem <= 2 lines; three answer plates (each one line within 39 in this table); feedback <= 2 lines (right =
+   QUIZ.<n>.right; wrong = QUIZ.<n>.wrong + QUIZ.retry.1). The long bio forms of 3.4 are the worksheet's.
+
+### 45.6 Counts, readers, regeneration
+
+Rows: 613 live + 129 new = 742 live + 22 retired; 2 rows changed (V6-03.fbr.1, V6-03.fbr.3); OVER 0 (lines of 42-43:
+W3-01.note.1 43 of the note plan 44; STEPV.exp.2 42 / 42; STEPV.exp.4a line 2 42; HAB.fbr.h4 42; QUIZ.4.wrong 42).
+New: 45.1 38 rows, 45.2 76 rows, 45.3 15 rows. Every new row is PROV (teacher read pending). Biology teacher's read: every
+row of this section, with GLOSSARY questions 42-50 and the questions of the review part 6. Physician's read: STEPV.exp.1
+(risk factors and the lining), STEPV.exp.3 («үрэвсэл намждаггүй»), KEY.emb.1, QUIZ.4.right, HAB.fbr.h5. The main session
+adds the new groups and prefixes to the u02 pack (above) and regenerates (`node tools/strings-from-script.mjs`; not run
+by this agent).
 

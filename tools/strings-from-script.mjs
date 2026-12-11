@@ -84,10 +84,11 @@ const PACKS = [
 	{
 		name: 'u02',
 		out: 'src/lesson/strings-u02.js',
-		groups: ['V'],
-		prefixes: ['V0-', 'V1-', 'V2-', 'V3-', 'V4-', 'V5-', 'V6-', 'V7-'],
+		// T-010 (SCRIPT 45, bio v4-script): the V4 groups and the W-step rows, u02 pack only (D-037).
+		groups: ['V', 'STEPV', 'KEY', 'RISK', 'HAB', 'QUIZ', 'END'],
+		prefixes: ['V0-', 'V1-', 'V2-', 'V3-', 'V4-', 'V5-', 'V6-', 'V7-', 'W0-', 'W2-', 'W3-', 'W4-'],
 		chunk: 'boot-u02',
-		why: 'SCRIPT sections 38-39 (route V, `?preview=1&u02=1`)',
+		why: 'SCRIPT sections 38-39 and 45 (route V, `?preview=1&u02=1`)',
 	},
 ];
 
