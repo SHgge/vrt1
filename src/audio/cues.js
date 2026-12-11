@@ -847,11 +847,12 @@ function magPair(i) {
 	return [at(0, tone(a, 0.01, 0.12)), at(0.04, tone(b, 0.01, 0.16))];
 }
 
-/** Compiles amplitudes and lengths once (no work at play time). */
-function compile() {
-	const out = {};
-	for (const id of Object.keys(TABLE)) {
-		const def = TABLE[id];
+/** Compiles amplitudes and lengths once (no work at play time); ids
+ *  already in `out` are kept. */
+function compile(table, out) {
+	for (const id of Object.keys(table)) {
+		if (out[id]) continue;
+		const def = table[id];
 		const lists = def.variants ? def.variants : { default: def.hits };
 		const variants = {};
 		let firstKey = null;
@@ -964,9 +965,23 @@ function compileHits(list, level) {
 	return { hits, length, wave, usesOsc, usesNoise, noiseType };
 }
 
-export const CUES = compile();
+export const CUES = compile(TABLE, {});
 /** Every playable cue id (for the dev panel and the tests). */
 export const CUE_IDS = Object.keys(CUES);
+
+/** Spare rate-limit slots of a core (core.js) for cues added later. */
+export const CUE_SLACK = 24;
+
+/**
+ * T-010: the cues of a later chunk (route V's V4 set, src/audio/u02-sound.js,
+ * boot-u02) join the table and CUE_KIND; a core built before (the engine's,
+ * at load) plays them in its CUE_SLACK spare slots.
+ */
+export function addCues(table, kinds) {
+	compile(table, CUES);
+	Object.assign(CUE_KIND, kinds);
+	for (const id in CUES) if (!CUE_IDS.includes(id)) CUE_IDS.push(id);
+}
 
 /**
  * End time and value of the last tracked sequence written on a parameter

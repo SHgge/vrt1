@@ -34,6 +34,10 @@ T-009 V3.1 (2026-12-10): part V.13 adds SND-APPROACH (the eased approach body <-
 lever: the decades, the clot) and puts the Scene 4 tool loops on the lever (wire, balloon, stent, deflate, withdraw).
 2 new ids (83 in all), same graph; the behaviour lives in `src/audio/u02-sound.js` (boot-u02 chunk); measured offline
 and by QA-SND-8's new checks, not by ear (DC-073 = DC-SND-29).
+T-010 V4 (D-053 / D-054, 2026-12-11): part T adds the cues of the V4 lesson (steps 1-5, compare, risk-factor sort,
+habit, quiz, score, pause handle) and a soft music bed for the END room: 10 new ids (93 in all), same graph (88 nodes,
+no new node, voice or panner); data and behaviour in `src/audio/u02-sound.js` (boot-u02), a cue-request log in the
+engine; bio teacher-spec 1.3 item 4 (no reward cue on a step of disease) is the binding rule. Offline only, not by ear.
 
 What this document is: the complete sound design as a list, keyed to the step ids of `docs/lesson/SCENES.md` (third
 revision, 5528227 of 2026-12-03, not yet reviewed). Code in `src/audio/*` cites the cue ids (`SND-...`). Implemented in
@@ -2500,5 +2504,102 @@ clot, the tools, a calm view mid-hold). Every sound of V.13 is unverified by ear
 Count: 2 new ids (SND-APPROACH, SND-TIME-HOLD), 83 in all; reused on the lever: SND-S4-WIRE, SND-S4-INFLATE,
 SND-S4-STENT, SND-S4-DEFLATE, SND-S4-WITHDRAW, SND-S3-FIBRIN; on route V no longer played by the lesson:
 SND-S3-OCCLUDE. Nodes 88, panners 2, voices at most 8: unchanged.
+
+## T. V4 (T-010): steps 1-5, the end pages, the pause handle, the END music
+
+Why: D-053 (the director: "gloomy, boring"; the biology teacher's five steps, risk factors and five questions) and
+D-054 (the pause handle, the Dusk Blue mood). Sources: `docs/lesson/V4-TEACHER-PLAN.md` part 4 (sound list),
+`docs/lesson/V4-DESIGN-SPEC.md` 4.5 (positive feedback), `docs/reviews/bio-2026-12-11-teacher-spec.md` 1.3 item 4.
+
+### T.0 The rule
+
+NO reward sound or cheerful cue for a step of DISEASE (W4-01..W6-02: the lining working less well, cholesterol going
+into the wall, white cells entering, the plaque growing, the narrowing, the tear, the clot, the block, the starving
+muscle, the embolus panel). Positive sound only for LEARNING (a right sort card, a right quiz answer, the score),
+the RESCUE (the flow returning: SND-MDL-RETURN, unchanged, "warm, never triumphant") and HEALTH (the habit, the END
+room). On a disease step the lesson uses the neutral SND-STATE; a hold's stop on a disease step gets SND-STATE `stop`
+(today the lesson plays SND-UI-DONE there, a rising fifth: see T.4).
+
+### T.1 The cues
+
+All synthesised in code (own code, no file, no sample, no licence beyond the project's); levels dB rel. REF at the
+loudest moment (design), measured = loudest 100 ms rel. REF, offline, alone (T.3). Every positive cue has an attack of
+20 ms or more. Played by `playCue(id, options)` of `src/audio/engine.js` (pan / `position` / `object` as for every cue);
+they exist once the boot-u02 chunk is loaded (`addCues`); before that (other routes) playCue returns false.
+
+| Id | Class | Call it when | Built as | Bus | Design / measured | Source / licence |
+|---|---|---|---|---|---|---|
+| SND-STATE `mark` (default) | neutral | A step's model changes by the student's act: W4-01 the lining patch pressed (the cells change), W4-03 the white cell starts to go in; the W4-04 compare's first swap may use SND-COMPARE instead | B3 (247 Hz) on the `octave` wave, attack 20 ms, decay 0.4 s, under a low-pass breath (300 Hz, -10); one pitch, no rise | world (silent in any calm state; `object` = the patch or the cell) | -9 / -12.3 | synthesised, own code |
+| SND-STATE `stop` | neutral | A hold's stop on a disease step (W4 age stops 25 / 35 / 45 / 65 in L3W or the section, W5 clot stops), INSTEAD of SND-UI-DONE; the lever's double pulse stays | The same note, 0.15 s, -3 | world | -12 / -18.3 | synthesised |
+| SND-COMPARE | neutral | Each press of «Харьцуулах» (W4-04), as the covered swap starts (15 <-> 65); the same sound both ways | Band-pass air 600 -> 1000 Hz, then 1000 -> 600 Hz (0.17 s later): there and back | ui | -9 / -14.8 | synthesised |
+| SND-SORT | neutral (learning page) | A risk card drops into its column (W9-01), every card, right or not; a right card ALSO gets SND-QUIZ-RIGHT when its feedback line shows (0.3 s or more after the drop) | A light band-pass swish (1.6 kHz, 50 ms), then a soft low tap (196 -> 165 Hz with a 350 Hz thud) | ui | -8 / -13.8 | synthesised |
+| SND-QUIZ-RIGHT | positive (learning) | A right quiz answer (W11, first or second try) and a right sort card, with the Mint rim / halo (UI-73 twin) | A4 -> C#5 (a major third) on the bell wave, legato, 0.7 s | ui | -5 / -7.9 | synthesised |
+| SND-QUIZ-OTHER | neutral | Any other answer (W11) or a card in the other column (W9), with the reason line; never «Буруу» (G-150) | One plain sine F#4 (370 Hz), attack 30 ms, 0.35 s: no fall, no buzz, 4 dB under RIGHT | ui | -9 / -11.9 | synthesised |
+| SND-HABIT | positive (health) | The student chooses a habit card (W10-01) | G5 -> D6, bell wave, light, 0.35 s | ui | -7 / -12.2 | synthesised |
+| SND-SCORE | positive (learning) | The score page appears (W11-06); THE SAME for every band (no "better" sound for a higher score) | G4 B4 D5 (bell, legato) over a soft low air, 1.4 s | ui | -5 / -6.8 | synthesised |
+| SND-PAUSE | neutral (input) | The pause handle pressed to pause (D-054), INSTEAD of SND-UI-PRESS; the core's SND-CALM-IN (or SND-UI-MENU for a `menu` state) follows by itself from the session state | A felt tap: 330 Hz (-6) under low-pass noise 900 Hz, 70 ms | ui (plays in calm) | -10 / -17.5 | synthesised |
+| SND-RESUME | neutral (input) | "Continue" on the pause panel / the handle pressed again (leaving the pause); SND-CALM-OUT follows from the session | The same tap a shade brighter (392 Hz, 1.2 kHz) | ui | -10 / -18.2 | synthesised |
+| SND-END-MUSIC | positive (bookend) | The END room, W9-01 to W12-01: `snd.music(true)` at W9's start, `snd.music(false)` at «Дуусгах» (or leave it: SND-S5-FINISH's fade and `finished` stop it). Optional (the teacher may want silence; a route preset may skip the call) | A slow loop of 32 steps of 0.9 s (28.8 s), F major pentatonic (A C D C / A G F - / G A C A / G F G - / C D C A / G A C - / A G F G / F - - -), bell wave, attack 40 ms, ring 1 s legato; a soft low-pass air (450 Hz, -10) under the first note of each half. One world voice (a ticker of the core) | world (stopped by every calm state; back within 1 s of "continue") | -15 / -16.4 (RMS -23.3); centroid 428 Hz, above 2 kHz -45 dB | synthesised, own code (own melody) |
+
+Unchanged on route V: SND-MDL-RETURN (the rescue; the only warm cue of W7), SND-UI-PRESS / -HOVER, the hint ladder,
+SND-CALM-IN / -OUT, the lever's sounds (V.13). Design-spec ids (`V4-DESIGN-SPEC.md` 4.5) map as: SND-V4-RIGHT =
+SND-QUIZ-RIGHT (habit: SND-HABIT); SND-V4-RELIEF = SND-MDL-RETURN (kept, no second rescue cue); SND-V4-NOTED = not
+built (no page is marked for it yet; SND-STATE is the neutral marker); SND-V4-WELCOME = SND-SYS-START (as now);
+SND-V4-FINISH = SND-S5-FINISH (as now). Not built: a separate welcome / finish phrase (bytes).
+
+### T.2 The log for the driver (`no-disease-reward`)
+
+`getCueLog()` of `src/audio/engine.js` returns `{ n, id[64], t[64] }`: every `playCue` request (played or not, before
+or after the unlock, so a headless run without a gesture still logs), entry k of n at `k & 63`, `t` =
+`performance.now()` ms. `REWARD_CUES` of `src/audio/u02-sound.js` = SND-QUIZ-RIGHT, SND-HABIT, SND-SCORE,
+SND-END-MUSIC, SND-UI-DONE, SND-S5-FINISH. The driver's check: no id of REWARD_CUES with `t` inside W4-01's start ..
+W6-02's end (+2 s, design spec 4.5). The world's state calls (returnModelFlow, setLevel, the lever's sounds of V.13)
+do not go through playCue and are not logged; none of them is a reward. SND-UI-DONE is in the set ON PURPOSE: the
+lesson plays it at every W4 age stop and at W6-01's press today (u02-lesson.js, `playCue('SND-UI-DONE')` after the
+`lever stop kind age` wait and after `Model_Heart_Patient`): those must become SND-STATE `stop` / nothing, or the
+check fails (T.4).
+
+### T.3 Measured (offline, 2026-12-11)
+
+48 kHz, cut 0, the real `buildGraph` + `createAudioCore` driven every 10 ms inside the render (harness:
+`docs/research/evidence/T-010/sound/`; WAVs in `.claude/state/T-010-sound-wav/`, not in git). dB rel. REF.
+
+| What | Measured | Note |
+|---|---|---|
+| Each cue alone | see T.1 (loudest 100 ms); sample peaks -32.6 dBFS at most (SND-SCORE) | the reference UI cues in the same render: SND-UI-DONE -8.5, -PRESS -15.1, -RETRY -9.6, -PAGE -17.8 |
+| The music alone, one loop | RMS -23.3, loudest 100 ms -16.4, peak -42.2 dBFS; centroid 428 Hz, above 1 kHz -18.3 dB, above 2 kHz about -45 dB | soft, warm, no high edge |
+| The END room (room tone at L0 without the body's beat) | room -13.0 RMS; with the music -12.2 (+0.8 dB), its loudest 100 ms -10.1; loudest 100 ms of the mix in each cue's window: sort -10.0, other -8.6, right -6.9, habit -8.8, score -5.0 | RIGHT and SCORE stand 3-5 dB over room + music; the short ones (sort, habit) add little to a 100 ms figure and are heard by their attack (by ear: DC-SND-30); the music is 10 dB under the room tone's RMS (a tonal layer, heard but not loud) |
+| A calm view while the music plays | the ticker ends with the stage (0.1 s): -48.4 RMS after it; a world cue (SND-STATE) refused in calm, SND-PAUSE played, the music refused in calm | the controller restarts it within 1 s of "continue" |
+| Events in one 10 ms pump | 44 at most (the END room, with the session start); 23 with the music alone | <= 64 |
+| Voices | the music holds one world voice of 4; 0 stolen in the END room render | <= 8 |
+
+### T.4 Asks of other owners (no edit made to their files)
+
+- lesson-designer (`src/scenes/u02-lesson.js`): replace `playCue('SND-UI-DONE')` on disease steps with
+  `playCue('SND-STATE', { variant: 'stop' })` (W4 age stops) and drop it after W6-01's press (or SND-STATE); SND-STATE
+  `mark` at W4-01's press and W4-03's white cell going in; SND-COMPARE per compare press; W9 SND-SORT (+ SND-QUIZ-RIGHT
+  or SND-QUIZ-OTHER with the feedback line); W10 SND-HABIT; W11 SND-QUIZ-RIGHT / SND-QUIZ-OTHER; W11-06 SND-SCORE;
+  `snd.music(true)` at W9-01, `snd.music(false)` at W12-01's «Дуусгах». The W1 / W2 / W7 DONE plays are outside the
+  disease steps and may stay.
+- xr-interaction-engineer: the pause handle plays SND-PAUSE (to pause) / SND-RESUME (to continue) instead of
+  SND-UI-PRESS; the calm swell follows from the session state, never call SND-CALM-IN yourself.
+- qa-verifier: the `no-disease-reward` driver assertion on `getCueLog()` + `REWARD_CUES`; a QA-SND-8 extension for the
+  V4 ids (each plays once, levels within 2 dB of T.1, the music stops in calm and is refused in calm).
+
+### T.5 Device check to queue (proposal; the main session numbers it; unverified)
+
+DC-SND-30: Quest 3S speakers and one classroom headset, volume normal: (1) SND-QUIZ-OTHER is not heard as "wrong" or
+a buzzer; SND-QUIZ-RIGHT and SND-SCORE feel warm, not childish; (2) SND-STATE on the lining press and at the age stops
+feels neutral (no "well done"); (3) the END music: audible but under the reading, not tiring over 4 minutes, gone in
+a calm view and back after; (4) SND-PAUSE / -RESUME subtle under the calm swell; (5) no peak or click in any of them.
+
+### T.6 Bytes
+
+Production builds of 25e9161 with and without this set (`webpack --mode production`, gzip -9 per file): main chunk
+(`index.bundle.js`) gzip 266,572 -> 266,687 (+115: `addCues`, the core's spare slots, the cue log); `boot-u02` gzip
+93,713 -> 94,720 (+1,007; of which the END music and its controller about +330). Route V student JS: +1,122 B gzip.
+
+Count: 10 new ids (SND-STATE, SND-COMPARE, SND-QUIZ-RIGHT, SND-QUIZ-OTHER, SND-SORT, SND-HABIT, SND-SCORE,
+SND-PAUSE, SND-RESUME, SND-END-MUSIC), 93 in all. Nodes 88, panners 2, voices at most 8: unchanged.
 
 End of document.

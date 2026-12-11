@@ -72,6 +72,7 @@ import {
 	CUES,
 	CUE_IDS,
 	CUE_KIND,
+	CUE_SLACK,
 	HOLD_NUDGE,
 	MAX_EVENTS_PER_HIT,
 	RANDOM,
@@ -334,9 +335,11 @@ export function createAudioCore(graph) {
 		});
 	let rnd = 0;
 	// Per-cue rate limits and counts of THIS core (C.2, C.5, B.8).
-	const cueStart = new Float64Array(CUE_IDS.length).fill(-Infinity);
-	const cueEnd = new Float64Array(CUE_IDS.length).fill(-Infinity);
-	const cuePlayed = new Int32Array(CUE_IDS.length);
+	// CUE_SLACK spare slots: cues added later (addCues, T-010).
+	const nCues = CUE_IDS.length + CUE_SLACK;
+	const cueStart = new Float64Array(nCues).fill(-Infinity);
+	const cueEnd = new Float64Array(nCues).fill(-Infinity);
+	const cuePlayed = new Int32Array(nCues);
 
 	// Tickers: an even sequence of hits on one world voice, written per
 	// frame inside the look-ahead (SND-LAPSE ticks, SND-S3-FIBRIN, the

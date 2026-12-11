@@ -29,6 +29,18 @@
  *                  in 0.4 s; after the stent SND-S4-DEFLATE and
  *                  SND-S4-WITHDRAW with the balloon's own deflate / withdraw
  *
+ *   V4 cues        (T-010, D-053 / D-054; SOUND_LIST T.1) played by id with
+ *                  the engine's playCue: SND-STATE (variants mark, stop),
+ *                  SND-COMPARE, SND-QUIZ-RIGHT, SND-QUIZ-OTHER, SND-SORT,
+ *                  SND-HABIT, SND-SCORE, SND-PAUSE, SND-RESUME; data only,
+ *                  added to the cue table when this chunk loads (addCues).
+ *                  bio 1.3 item 4: the cues of REWARD_CUES never in a step
+ *                  of disease (W4-01..W6-02); the engine's getCueLog() lets
+ *                  the driver check it
+ *   SND-END-MUSIC  the END room's bed (W9-W12): a slow pentatonic loop on
+ *                  one world voice (a ticker), `snd.music(true | false)`;
+ *                  stopped by every calm state, back when it ends
+ *
  * Calm view, a hidden headset, a level or scene change: the core's
  * cutForCalm / setLevel end every one of these (stopTool, the tickers); the
  * heartbeat bus is written back by the session change itself.
@@ -37,6 +49,7 @@
  *   snd.onEvent(e)      every stage event (approach start)
  *   snd.update(dt)      per frame, BEFORE world.update (lever.running is
  *                       true only before the lever's own update)
+ *   snd.music(on)       the END room's music on / off (W9-W12)
  *
  * The functions over a core (`approachSound`, `timeHoldStart`, ...) are
  * exported for the offline renders (docs/research/evidence/T-009/sound2).
@@ -50,6 +63,88 @@
  */
 import { CAL, REF, SINE_PEAK_FOR_RMS, dbToGain, lowPassRms } from './mix.js';
 import { playCue, setModelFlow, setToolAnchor, setToolGauge, stopCue, withAudioCore } from './engine.js';
+import { addCues } from './cues.js';
+
+/** A note on the voice's oscillator (bell wave unless `o.wave`). */
+const note = (t, f0, a, d, o) => ({ t, osc: { wave: 'bell', f0, a, d, ...o } });
+/** The same hit with a noise envelope (`type` low- or band-pass). */
+const air = (hit, type, f0, q, a, d, o) => ({ ...hit, noise: { type, f0, q, a, d, ...o } });
+
+/** SND-END-MUSIC: F major pentatonic, one note per MUSIC_STEP s; '-' = a
+ *  rest (the ring fades in 0.3 s at the last pitch). */
+const TUNE = 'ACDCAGF-GACAGFG-CDCAGAC-AGFGF---';
+const HZ = { F: 349.2, G: 392, A: 440, C: 523.3, D: 587.3 };
+export const MUSIC_STEP = 0.9;
+export const MUSIC = 'SND-END-MUSIC';
+function tune() {
+	let f = 440;
+	return [...TUNE].map((x, i) => {
+		const on = x in HZ;
+		if (on) f = HZ[x];
+		const h = note(i * MUSIC_STEP, f, on ? 0.04 : 0.3, on ? 1 : 0.3, { legato: true, db: on ? 0 : -40 });
+		// A soft low air under the first note of each half (decayed by the next).
+		return i % 16 ? h : air(h, 'lowpass', 450, 0.7, 0.6, 2.4, { db: -10 });
+	});
+}
+/** A cue of the UI bus. */
+const ui = (level, hits, prio = 3) => ({ bus: 'ui', level, prio, hits });
+
+/**
+ * The V4 cues (T-010; SOUND_LIST T.1). Levels dB rel. REF at the loudest
+ * moment; every positive cue starts with an attack of 20 ms or more. Neutral:
+ * SND-STATE, SND-COMPARE, SND-QUIZ-OTHER, SND-SORT, SND-PAUSE, SND-RESUME.
+ * Positive (REWARD_CUES): SND-QUIZ-RIGHT, SND-HABIT, SND-SCORE, the music.
+ */
+const V4 = {
+	// A soft low mallet (B3 with its octave), one pitch, never a rise.
+	'SND-STATE': {
+		bus: 'world',
+		level: -9,
+		prio: 3,
+		variants: {
+			mark: [air(note(0, 247, 0.02, 0.4, { wave: 'octave' }), 'lowpass', 300, 0.7, 0.04, 0.3, { db: -10 })],
+			stop: [note(0, 247, 0.02, 0.15, { wave: 'octave', db: -3 })],
+		},
+	},
+	// There and back: a band-pass air up, then down.
+	'SND-COMPARE': ui(-9, [
+		air({ t: 0 }, 'bandpass', 600, 1, 0.03, 0.12, { f1: 1000, sweep: 0.15 }),
+		air({ t: 0.17 }, 'bandpass', 1000, 1, 0.03, 0.15, { f1: 600, sweep: 0.15, db: -2 }),
+	]),
+	// A4 -> C#5, warm (the bell wave), not quick.
+	'SND-QUIZ-RIGHT': ui(-5, [note(0, 440, 0.02, 0.25), note(0.14, 554.4, 0.02, 0.45, { legato: true })]),
+	// One plain soft note: neither a fall nor a buzz.
+	'SND-QUIZ-OTHER': ui(-9, [note(0, 370, 0.03, 0.3, { wave: 'sine' })]),
+	// A card lands: a light swish, then a soft low tap.
+	'SND-SORT': ui(-8, [
+		air({ t: 0 }, 'bandpass', 1600, 0.8, 0.01, 0.05, { db: -6 }),
+		air(note(0.06, 196, 0.01, 0.08, { wave: 'sine', f1: 165, glide: 0.06, db: -4 }), 'bandpass', 350, 0.7, 0.01, 0.1),
+	]),
+	// G5 -> D6, short and light.
+	'SND-HABIT': ui(-7, [note(0, 784, 0.02, 0.12), note(0.07, 1175, 0.02, 0.25, { legato: true, db: -4 })]),
+	// G4 B4 D5 over a soft low air; the same for every score.
+	'SND-SCORE': ui(
+		-5,
+		[
+			air(note(0, 392, 0.03, 0.3), 'lowpass', 450, 0.7, 0.3, 0.8, { h: 0.3, db: -14 }),
+			note(0.18, 494, 0.02, 0.3, { legato: true }),
+			note(0.36, 587.3, 0.02, 0.8, { legato: true }),
+		],
+		4,
+	),
+	// The pause handle's own press (the core's SND-CALM-IN / SND-UI-MENU
+	// follows from the session state); RESUME a shade brighter.
+	'SND-PAUSE': ui(-10, [air(note(0, 330, 0.01, 0.05, { wave: 'sine', db: -6 }), 'lowpass', 900, 0.7, 0.01, 0.06)]),
+	'SND-RESUME': ui(-10, [air(note(0, 392, 0.01, 0.05, { wave: 'sine', db: -6 }), 'lowpass', 1200, 0.7, 0.01, 0.05)]),
+	[MUSIC]: { bus: 'world', level: -15, prio: 1, ticker: { rate: 1 / MUSIC_STEP }, hits: tune() },
+};
+addCues(V4, { [MUSIC]: 'ticker' });
+
+/** Cues that praise or cheer (bio 1.3 item 4: never during W4-01..W6-02,
+ *  checked on getCueLog() of src/audio/engine.js). SND-UI-DONE is a rising
+ *  fifth: on a step of disease the lesson plays SND-STATE `stop` instead. */
+export const REWARD_CUES = Object.freeze(['SND-QUIZ-RIGHT', 'SND-HABIT', 'SND-SCORE', MUSIC, 'SND-UI-DONE', 'SND-S5-FINISH']);
+const MUSIC_PLAY = { duration: Infinity };
 
 /** SND-APPROACH: level (dB rel. REF at the middle cut-off), filter. */
 export const APPROACH_SND = Object.freeze({ db: -15, q: 0.7, farHz: 170, nearHz: 400, release: 0.5 });
@@ -217,7 +312,10 @@ export function createU02Sound({ world, lever, story, anchor = null, deflateS = 
 	let approachLeft = 0;
 	let deflated = false;
 	let withdrawn = false;
-	const counts = { approach: 0, time: 0, timeWall: 0, clot: 0, wire: 0, balloon: 0, stent: 0, deflate: 0, withdraw: 0 };
+	const counts = { approach: 0, time: 0, timeWall: 0, clot: 0, wire: 0, balloon: 0, stent: 0, deflate: 0, withdraw: 0, music: 0 };
+	// SND-END-MUSIC: wanted, and the seconds to the next look (once a second).
+	let musicOn = false;
+	let musicLook = 0;
 	const flow = { flow: 1 };
 	const at = { object: anchor };
 	// Scratch read by the named core functions below.
@@ -239,6 +337,12 @@ export function createU02Sound({ world, lever, story, anchor = null, deflateS = 
 	const fClotStart = (c) => clotHoldStart(c, remain);
 	const fToolStart = (c) => toolHoldStart(c, kind, gauge, inBand);
 	const fToolStop = (c) => toolHoldStop(c, kind);
+	// 1: start the music, -1: stop it, 0: as it is.
+	const fMusic = (c) => {
+		const play = musicOn && c.state.session === 'running' && !c.state.finished && !c.isSilent();
+		const on = c.tickerActive(MUSIC);
+		return play === on ? 0 : play ? 1 : -1;
+	};
 
 	/** The hold the lever runs: `time` in the wall close-up (D-052, L3W)
 	 *  is the close-up's own age timeline (`world.cut.closeUp.timeline`,
@@ -330,8 +434,19 @@ export function createU02Sound({ world, lever, story, anchor = null, deflateS = 
 			// MAG-STEP pair) goes in this frame's event budget.
 			approachPending = true;
 		},
+		music(on) {
+			musicOn = !!on;
+			musicLook = 0;
+		},
 		update(dt) {
 			const d = dt > 0 ? Math.min(dt, 0.1) : 0;
+			musicLook -= d;
+			if (musicLook <= 0) {
+				musicLook = 1;
+				const r = withAudioCore(fMusic);
+				if (r === 1 && playCue(MUSIC, MUSIC_PLAY)) counts.music++;
+				else if (r === -1) stopCue(MUSIC);
+			}
 			if (approachPending) {
 				approachPending = false;
 				setToolAnchor(null);
@@ -372,7 +487,7 @@ export function createU02Sound({ world, lever, story, anchor = null, deflateS = 
 			}
 		},
 		report() {
-			return { hold, approachLeft: Math.round(approachLeft * 100) / 100, deflated, withdrawn, counts: { ...counts } };
+			return { hold, approachLeft: Math.round(approachLeft * 100) / 100, deflated, withdrawn, musicOn, counts: { ...counts } };
 		},
 	};
 }

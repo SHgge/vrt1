@@ -871,6 +871,9 @@ const PANS = new Float32Array(8);
  */
 export function playCue(id, options) {
 	const o = options || EMPTY;
+	const k = cueLog.n++ & 63;
+	cueLog.id[k] = id;
+	cueLog.t[k] = performance.now();
 	touch();
 	let pan = o.pan || 0;
 	if (listenerObject && (o.position || o.object)) {
@@ -892,6 +895,15 @@ export function playCue(id, options) {
 	afterChange();
 	pumpIfIdle();
 	return ok;
+}
+/**
+ * T-010: the last 64 cue requests of playCue (played or not, with or without
+ * a context), for the driver's `no-disease-reward` check: entry k of n is
+ * at k & 63: id[], t[] (performance.now() ms). Fixed arrays, no allocation.
+ */
+const cueLog = { n: 0, id: new Array(64).fill(''), t: new Float64Array(64) };
+export function getCueLog() {
+	return cueLog;
 }
 const LOOP_KINDS = {
 	'SND-LAPSE': 1,
