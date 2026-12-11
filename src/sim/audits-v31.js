@@ -8,6 +8,10 @@
  *
  * Default: the art's section (src/bio/cutaway.js); `art: false` = the sim's
  * own section geometry (the same rules).
+ *
+ * V-24 on: the hands slices behind `hands=1` (T-011, D-056). Their logic is
+ * pure arithmetic with its own audit function, so the same rows also run
+ * without a browser (V-24..V-27: auditHeartSqueeze of heart-squeeze.js).
  */
 import { BALLOON_PRESS, createCutawayFlow, createModelCellRecord, modelCellAt, modelSpeeds, xOfXi, xiOfX } from './cutaway.js';
 import { CLOSEUP_WHITE, createCloseupWhite } from './closeup-white.js';
@@ -43,6 +47,7 @@ import {
 import { WALL_LDL, WALL_LDL_HOLD, WALL_LDL_PHASE, createWallCloseUpLdl, wallSheetTopY } from './wall-ldl.js';
 import { WALL_MAGNIFICATION, createWallCloseUp } from '../bio/wall-closeup.js';
 import { burdenAlongU01, sectionU01 } from './age-u01.js';
+import { auditHeartSqueeze } from './heart-squeeze.js';
 import { cellIdentity } from './hash.js';
 import { tierCount } from '../render/tier.js';
 import { twoFigures } from './lanes.js';
@@ -379,6 +384,19 @@ export function selftestV31(o = {}) {
 		add('V-21', v.surfaceOk, v.surface, 'no particle on the lining\'s surface: at the still ages 15 and 25 (step 1, step 3) every drawn particle is wholly under the lining\'s top surface (none settled on it, none standing in the channel), at state 0 and 1, in the close-up and (channel) on the section; during the hold only a crossing at its spot touches it (V-17)');
 		add('V-22', v.whiteOk, v.white, 'V4 step 3: the white cell comes from the blood side (on the top surface while it rolls and waits, never below it), rolls ONLY over the patch (bio v4-script defect 18), stops at a patch seam at the front edge (between two lining cells, F-158), waits for the press (60 s: still ARRESTED), passes THROUGH the lining (height never rises), takes up two droplets and is STUCK about 6 s after the press, wholly under the drawn lining and above the elastic sheet, and stays (30 s); Calm view: nothing moves; skip() places the same pose; the same end for 72 and 90 Hz frames; no particle drawn at 25 inside it; rolling under UI-19 (<= 8 deg/s) at 1.3 m with the F-063 label (realSpeed)');
 		add('V-23', v.compareOk, v.compare, 'V4 step 4 compare: compare(true) shows the section at 15 and compare(false) the age it had (65) - one jump each way, no age in between, the hold keeps its value and stretch; the healthy channel is open (narrowing lower at 15)');
+	}
+
+	/* ---------- V-24..V-27 hands slice A: the pinched artery of the hand-held heart (T-011, D-056 / D-058 (1)) ---------- */
+	{
+		// The pinch is pure arithmetic (src/sim/heart-squeeze.js): its own
+		// audit runs here and, without a browser, under node.
+		const a = auditHeartSqueeze();
+		numbers.squeeze = a.numbers;
+		const row = (id, key) => add(id, a.rows[key].pass, a.rows[key].value, a.rows[key].line);
+		row('V-24', 'bounds');
+		row('V-25', 'timing');
+		row('V-26', 'limits');
+		row('V-27', 'calm');
 	}
 
 	numbers.clotT = CLOT_T.closed;
