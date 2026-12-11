@@ -12,8 +12,10 @@
  * V-24 on: the hands slices behind `hands=1` (T-011, D-056). Their logic is
  * pure arithmetic with its own audit function, so the same rows also run
  * without a browser (V-24..V-27: auditHeartSqueeze of heart-squeeze.js;
- * V-28..V-32: auditRescueV5 of rescue-v5.js). V-33 needs the model: the
- * rescue against the W7 story of section-v31, frame by frame.
+ * V-28..V-32: auditRescueV5 of rescue-v5.js; V-34..V-37: auditTwinModel of
+ * twin-model.js). V-33 needs the model: the rescue against the W7 story of
+ * section-v31, frame by frame. V-38 needs the art: the twins' tokens are
+ * icon names of src/bio/v4-pictures.js.
  */
 import { BALLOON_PRESS, createCutawayFlow, createModelCellRecord, modelCellAt, modelSpeeds, xOfXi, xiOfX } from './cutaway.js';
 import { CLOSEUP_WHITE, createCloseupWhite } from './closeup-white.js';
@@ -32,6 +34,7 @@ import {
 	WALL_SHEAR_RATE,
 } from './params.js';
 import { CUTAWAY, SECTION_PIECE, SECTION_PLACE, STATES, cutawaySection } from '../bio/cutaway.js';
+import { HABIT_ICONS, RISK_ICONS } from '../bio/v4-pictures.js';
 import { LDL_ENTRY, LDL_PHASE, createLdlEntry } from './ldl-entry.js';
 import { RESCUE_V5, auditRescueV5, createRescue } from './rescue-v5.js';
 import { RIDE_DENSITY, RIDE_V31, SECTION_HOLDS, SECTION_MAGNIFICATION, SECTION_SCALE } from './params-v31.js';
@@ -48,6 +51,7 @@ import {
 	rideTrueRedIn,
 	rideV31,
 } from './ride.js';
+import { TWIN_MODEL, TWIN_TOKENS, auditTwinModel, evaluateTwin } from './twin-model.js';
 import { WALL_LDL, WALL_LDL_HOLD, WALL_LDL_PHASE, createWallCloseUpLdl, wallSheetTopY } from './wall-ldl.js';
 import { WALL_MAGNIFICATION, createWallCloseUp } from '../bio/wall-closeup.js';
 import { burdenAlongU01, sectionU01 } from './age-u01.js';
@@ -416,6 +420,32 @@ export function selftestV31(o = {}) {
 		const tw = rescueStoryTwin(art, o.seed);
 		numbers.rescueTwin = tw;
 		add('V-33', tw.pass, tw, 'rescue = the W7 story (section-v31): the same wire ends, balloon press, ride-in and let-down seconds; "crossed" is 5 real mm beyond the far end of the clot, beyond the plaque and beyond the last of the drawn clot; the story driven by the rescue\'s timeline value shows, frame by frame, the tools the rescue reports (the parked tip within the last stretch of its travel while the balloon rides in), the same art patch and the same channel on the model; the flow stands until the balloon has left, the channel never narrows again, and the flow comes back in the same frame for both');
+	}
+
+	/* ---------- V-34..V-38 hands slice C: the twins as "risk, not fate" (T-011, D-056 / D-058 (3)) ---------- */
+	{
+		const a = auditTwinModel();
+		numbers.twins = a.numbers;
+		const row = (id, key) => add(id, a.rows[key].pass, a.rows[key].value, a.rows[key].line);
+		row('V-34', 'table');
+		row('V-35', 'tokens');
+		row('V-36', 'draw');
+		row('V-37', 'compare');
+		// The tokens are icons that exist: the habits are the first three
+		// habit cards (HAB.card.1-3; the fourth, 'share', is no twin token),
+		// the fixed ones are the two risk cards nobody can change; no other
+		// icon of the two sets is accepted as a token.
+		const refused = [...RISK_ICONS, ...HABIT_ICONS].filter((id) => {
+			try {
+				evaluateTwin([id]);
+				return false;
+			} catch {
+				return true;
+			}
+		});
+		const want = [...RISK_ICONS, ...HABIT_ICONS].filter((id) => !TWIN_TOKENS.includes(id));
+		const icons = { habits: TWIN_MODEL.habits, habitIcons: HABIT_ICONS, fixed: TWIN_MODEL.fixed, refused };
+		add('V-38', TWIN_MODEL.habits.join() === HABIT_ICONS.slice(0, 3).join() && HABIT_ICONS[3] === 'share' && TWIN_MODEL.fixed.every((id) => RISK_ICONS.includes(id)) && TWIN_TOKENS.every((id) => RISK_ICONS.includes(id) || HABIT_ICONS.includes(id)) && refused.join() === want.join() && refused.length === 9, icons, 'twins: the tokens are icon names of src/bio/v4-pictures.js - the three habits are the first three habit cards in their order (HAB.card.1-3), age and family are risk cards; the other eight risk icons and the fourth habit card are refused as tokens (bio A.4: no body weight, no alcohol, no cigarette; the student never gives a risk)');
 	}
 
 	numbers.clotT = CLOT_T.closed;
