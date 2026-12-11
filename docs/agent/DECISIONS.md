@@ -701,3 +701,20 @@ headset check queued.
 Owners: art (src/bio/cutaway.js length/layout, ART_BIBLE V.12, SECTION_SCALE one-line change), sim (the particle entry
 in src/sim and its wiring in src/scenes/u02-world.js), xr re-checks the layout after both, render the cost.
 Why: the owner's headset view; children must see the step "cholesterol goes INTO the wall" (the lesson's step 1).
+
+## D-052 Route V: a wall close-up for "cholesterol goes into the wall" (amends D-051 (2))
+
+Date: 2026-12-11 15:27 +0800
+By: the main session for the owner (D-051 feedback; standing instruction to build, not ask), after the D-051 step 2
+evidence (ff4c970, docs/research/evidence/T-009/ldl/ldl-22-hold-xr.jpg): in the whole-section view the wall is about
+3-4 deg tall, so the particles read as a thin yellow line; the step the owner asked to see is still not legible.
+Decision: (1) During W4 (age 15 -> 25) route V shows a WALL CLOSE-UP: one more magnification step (world fade, cockpit
+still, D-047 rules) into the inner wall at the plaque site, so the channel edge, the single layer of lining cells, the
+space under it and the inner elastic sheet fill most of the view. Cholesterol-carrying particles, drawn magnified and
+labelled so, arrive with the flow, cross the intact lining and stay under it, gathering. (2) The magnification is one
+computed constant like SECTION_MAGNIFICATION; all on-screen values stay computed. (3) At 25 the view fades back to the
+section, where the streak and the D-051 particles continue the story to 35 and beyond. (4) bio rules on every shape,
+size ratio and label; headset check before release.
+Owners: art (close-up model and look, src/bio), sim (particle paths in the close-up), xr (the extra level and fades),
+lesson-designer (W4 pages), bio (review), render (cost).
+Why: the owner's headset view; the lesson's step 1 must be seen, not inferred from a 6 px dot.
