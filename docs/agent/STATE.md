@@ -10,10 +10,10 @@ OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (41% at 2026-12-12 00:
   ends; where a question would be asked take the better option and go on (D-056). Keep-awake watchdog:
   scratchpad/keep-awake.sh (caffeinate; sleeps the Mac after 40 min without Claude activity; log beside it).
   Battery discipline: check.sh, selftests, single dev shots; no full-route audits unless needed; commit every green step.
-ACTIVE: T-011 (D-055, D-056): docs/agent/tasks/T-011-hands-on-study.md. The owner found V4 "too boring, like a
-  recording; children want to try things with their own hands". Studies run AND a hands layer + three hands-on slices
-  are being built behind `hands=1` (V4 with hands=0 unchanged = fallback): A heart in your hands, B rescue by hand,
-  C twin experiment; then a short `route=hands`. Raw ideas: docs/lesson/V5-CANDIDATE-MECHANICS.md.
+ACTIVE: T-011 (D-055..D-057): docs/agent/tasks/T-011-hands-on-study.md. The owner found V4 "too boring, like a
+  recording; children want to try things with their own hands". DIRECTION (D-057): concept 3 «Чиний гарт» of
+  docs/lesson/V5-HANDS-ON-STUDY.md (beats H1..H11), built beat by beat behind `hands=1` (hands=0 = V4, the fallback).
+  Bio's F-224..F-241 bind: no colour change, no clock score, group of 100, the hand only removes risk tokens.
 T-010 (D-053/D-054) is BUILT as V4: lesson d4a10c9, ee13696; audits 26/26; route V gate 500,344 of 505,000 B gzip.
 HEADSET TEST: port 8082, worktree scratchpad/headset-test @ ee13696, LAN https://192.168.0.164:8082/?preview=1&u02=1&fps=1
   (DEV_PORT=8082 bash tools/dev.sh start|stop there; the LAN address changes; servers die if the Mac powers off).
