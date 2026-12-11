@@ -1,0 +1,9 @@
+WITH POD: programs 20 {'Cockpit_GraphiteMaterial': 2, '': 5, 'UI_RayMaterial': 2, 'Cockpit_LampMaterial': 2, 'Cockpit_CyanMaterial': 2, 'UI_HintOutlineMaterial': 2, 'controllerMATphongLT': 1, 'Pod_MembraneMaterial': 1, 'Kit_HandsWorld': 1, 'Bio_HeartModel': 1, 'Bio_GlassShell': 1}
+kit draws 44 triangles 63316
+  glove1_right_g1_p0 {'triangles': 1392, 'vertices': 799, 'posedVertices': 493, 'bytesPerPose': 11832, 'draws': 1}
+  wire_advance_0 {'triangles': 956, 'draws': 4, 'lengthM': 0.348, 'travelM': 0.1}
+  inflator_p0 {'triangles': 1138, 'draws': 3, 'scale': {'max': 20, 'major': 5, 'minor': 1}, 'zone': [0.5, 0.8]}
+  token_smoke {'triangles': 236, 'draws': 1}
+  heart_linked {'triangles': 11986, 'draws': 1, 'linked': True, 'sizeM': [0.141, 0.157, 0.097], 'hand': [1, 1, 0.7, 0]}
+  heart_shut {'triangles': 11986, 'draws': 1, 'linked': False, 'sizeM': [0.141, 0.157, 0.097], 'hand': [1, 1, 0.7, 0]}
+frame {'calls': 50, 'triangles': 109530, 'textures': 7}

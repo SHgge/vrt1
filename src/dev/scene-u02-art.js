@@ -82,6 +82,26 @@
  *           the lining .. 1 through it, engulf 0..1; look=cell aims at it
  *   art=v4pics  the V4 pictures (src/bio/v4-pictures.js) on a card-coloured
  *           board 1.2 m ahead: the icon atlas over the W6-02 embolus picture
+ *   art=handskit  the hands kit (src/bio/hands-kit.js, T-011, ART_BIBLE V.15)
+ *           on a dev tray in front of the seat, on Dusk Blue: four gloves
+ *           (left open and palm up with the LINKED hand heart, right
+ *           pointing, right pinching a token, left fist holding the
+ *           inflator), three wire handles (advance 0 / 0.5 / 1), three
+ *           inflators (pressure 0 / in the zone / over, one with another
+ *           scale and zone), all 14 tokens, three unlinked hand hearts
+ *           (glow; half pinched; shut with the supply overlay and motion
+ *           0.3) and the glass body 2 m away, whose own heart shows what
+ *           the linked copy shows;
+ *     look=  seat (default: the sheet from above the seat) | wire | tools |
+ *            gauge | tokens | heart | link (the body's own heart, from the
+ *            seat) | g<i>[s|o|f|t|b] glove i (0-3) from behind and above,
+ *            from one side, the other, the front, the top, straight behind
+ *            | mark<i> the pinch place on unlinked heart i, close
+ *     hearts=<n>,<s>,<m>,<g>  the THIRD unlinked heart's values (default
+ *            1,1,0.3,0: shut, overlay, motion 0.3)
+ *     kit=0  nothing of the kit (program count without it); pod=1 adds the
+ *            pod (its lip shares the gloves' program); body=0 hides the body
+ *     hand=<narrowing>,<supply>,<motion>,<glow>  the linked copy's values
  * `report()`: programs, draws, triangles, the body's stats (skin parts and
  * draw ranges, tree tiers and twigs, table bytes), the flow's speeds and
  * caps for the level, the heart numbers and xr's level rows.
@@ -93,6 +113,7 @@ import { CUTAWAY_LAYOUT, STATES as CUT_STATES, SECTION_PIECE, createCutawayCellM
 import { HEART_PHASE, heartBeatAmounts } from '../bio/heart-model.js';
 import { LAD_STATES, createBody } from '../bio/body.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
+import { TOKEN_ICONS, createGlove, createHabitToken, createHandHeart, createInflator, createWireHandle, handsKitMaterials, seatIn } from '../bio/hands-kit.js';
 import { WALL_CENTRE_Y, WALL_CLOSEUP, WALL_K, WALL_MAGNIFICATION, createCloseupWhiteCell, createWallCloseUp, wallCloseUpAge } from '../bio/wall-closeup.js';
 import { createLeukoRuffleTexture, createPlateletGeometry } from '../bio/small-cells.js';
 import { createV4IconAtlas, embolusPicture } from '../bio/v4-pictures.js';
@@ -367,6 +388,114 @@ function buildWall(q, notes) {
 	return { group: pivot, cu, wc, layout: L };
 }
 
+/** The hands kit sheet (art=handskit): everything of src/bio/hands-kit.js
+ *  on a dev tray 0.34 m under the eye; `addHearts(body)` when the body is in. */
+function buildHandsKit(q, notes) {
+	const g = new THREE.Group();
+	g.name = 'Dev_HandsKit';
+	const kit = { group: g, all: {}, gloves: [], hearts: [], inflators: [], linked: null };
+	const count = (key, item) => (kit.all[key] = item);
+	/** Draws and triangles of everything on the sheet (read at report time). */
+	kit.stats = () => {
+		const out = { draws: 0, triangles: 0, items: {} };
+		for (const [key, item] of Object.entries(kit.all)) {
+			const st = item.stats();
+			out.draws += st.draws;
+			out.triangles += st.triangles;
+			out.items[key] = st;
+		}
+		return out;
+	};
+	const tray = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.86), new THREE.MeshBasicMaterial({ color: 0x3e5267 }));
+	tray.name = 'Dev_Tray';
+	tray.rotation.x = -Math.PI / 2;
+	tray.position.set(0, 0.86, -0.6);
+	g.add(tray);
+	// gloves as the student sees them: the hand frame's axes are the world's
+	// (the first one turned palm up for the heart)
+	[
+		['left', 0, 0, 90],
+		['right', 1, 0, 0],
+		['right', 0, 1, 0],
+		['left', 1, 1, 0],
+	].forEach(([side, grip, pinch, roll], i) => {
+		const glove = count(`glove${i}_${side}_g${grip}_p${pinch}`, createGlove(side));
+		glove.setPose(grip, pinch);
+		const holder = new THREE.Group();
+		holder.name = `Dev_GloveHolder_${i}`;
+		holder.position.set(-0.42 + 0.28 * i, 0.98, -0.22);
+		holder.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), roll * DEG).multiply(glove.pose.quaternion.clone().invert());
+		holder.add(glove.group);
+		g.add(holder);
+		kit.gloves.push(glove);
+	});
+	seatIn(count('token_in_pinch', createHabitToken('fruit')), kit.gloves[2].anchors.pinch);
+	const held = count('inflator_in_fist', createInflator());
+	held.setPressure(0.68);
+	held.setSqueeze(0.7);
+	seatIn(held, kit.gloves[3].anchors.hold);
+	kit.inflators.push(held);
+	// wire handles: advance 0 / 0.5 / 1, the rail towards +X
+	[0, 0.5, 1].forEach((a, i) => {
+		const w = count(`wire_advance_${a}`, createWireHandle());
+		w.setAdvance(a);
+		w.setTwist(i * 0.5);
+		w.group.rotation.y = -Math.PI / 2;
+		w.group.position.set(-0.68, 0.86, -0.7 - 0.1 * i);
+		g.add(w.group);
+	});
+	// inflators on the tray: at rest; over the zone with another scale and zone
+	[
+		[{}, 0, 0],
+		[{ max: 16, major: 4, zone: [0.4, 0.62] }, 1, 1],
+	].forEach(([o, pressure, squeeze], i) => {
+		const f = count(`inflator_p${pressure}`, createInflator(o));
+		f.setPressure(pressure);
+		f.setSqueeze(squeeze);
+		f.group.position.set(0.42 + 0.18 * i, 0.922, -0.74);
+		f.group.rotation.y = (i ? -1 : 1) * 0.2;
+		g.add(f.group);
+		kit.inflators.push(f);
+	});
+	// all tokens, tilted to the eye
+	TOKEN_ICONS.forEach((name, i) => {
+		const t = count(`token_${name}`, createHabitToken(name));
+		t.group.position.set(-0.255 + 0.085 * (i % 7), 0.9, -0.44 - 0.1 * Math.floor(i / 7));
+		t.group.rotation.x = -40 * DEG;
+		g.add(t.group);
+	});
+	kit.addHearts = (body) => {
+		const states = [
+			['glow', [0, 0, 1, 1]],
+			['half', [0.5, 0, 1, 0]],
+			['shut', q.hearts ? q.hearts.split(',').map(Number) : [1, 1, 0.3, 0]],
+		];
+		states.forEach(([key, v], i) => {
+			const h = count(`heart_${key}`, createHandHeart(body.heart, { linked: false }));
+			h.setNarrowing(v[0]);
+			h.setSupply(v[1]);
+			h.setMotion(v[2]);
+			h.setCoronaryGlow(v[3]);
+			h.setMarked(i > 0);
+			h.group.position.set(-0.13 + 0.17 * i, 1.0, -0.78);
+			g.add(h.group);
+			kit.hearts.push(h);
+		});
+		// the linked copy on the open left palm: the body's own heart shows the same
+		const v = (q.hand || '1,1,0.3,0').split(',').map(Number);
+		const linked = count('heart_linked', createHandHeart(body.heart));
+		linked.setNarrowing(v[0]);
+		linked.setSupply(v[1]);
+		linked.setMotion(v[2]);
+		linked.setCoronaryGlow(v[3] || 0);
+		linked.setMarked(true);
+		seatIn(linked, kit.gloves[0].palm);
+		kit.linked = linked;
+		notes.push(`handskit: linked copy hand=${v.join(',')}`);
+	};
+	return kit;
+}
+
 export function startDevScene(globals, frameHooks, options) {
 	const started = performance.now();
 	const { scene, camera, renderer, controls } = globals;
@@ -611,6 +740,19 @@ export function startDevScene(globals, frameHooks, options) {
 		if (cockpit) cockpit.visible = false;
 		notes.push(`v4pics: atlas ${atlas.canvas.width}x${atlas.canvas.height}, ${Object.keys(atlas.cells).length} cells`);
 	}
+	let hk = null;
+	if (art === 'handskit') {
+		// Dusk Blue (D-054), nothing of the boot room; the kit unless kit=0
+		scene.background = new THREE.Color(0x2a3b4e);
+		if (scene.fog) scene.fog.color.setHex(0x2a3b4e);
+		// (the stock lights' group stays: the kit is drawn by stock materials)
+		for (const c of scene.children) if (c !== root && c.name !== 'Lights' && !c.isLight && !c.isCamera) c.visible = false;
+		if (cockpit) cockpit.visible = false;
+		if (q.kit !== '0') {
+			hk = buildHandsKit(q, notes);
+			root.add(hk.group);
+		}
+	}
 	const ready = art === 'v4pics' || ride || section || wallView
 		? Promise.resolve(true).then(() => (setView(), true))
 		: createBody({ twigs: q.twigs !== '0' })
@@ -641,6 +783,16 @@ export function startDevScene(globals, frameHooks, options) {
 					if (lvName === 'L0' && !xrRoom) {
 						plinth.position.set(0, BODY.plinthM / 2, -BODY.D);
 						root.add(plinth);
+					}
+					if (art === 'handskit') {
+						// the room's stand-ins away; the body stays 2 m off (body=0 hides it)
+						const room = root.getObjectByName('Dev_U02Room');
+						if (room) room.visible = false;
+						plinth.material.color.setHex(0x6e7b89);
+						scene.background = new THREE.Color(0x2a3b4e);
+						if (scene.fog) scene.fog.color.setHex(0x2a3b4e);
+						if (hk) hk.addHearts(b);
+						if (q.body === '0') b.group.visible = plinth.visible = false;
 					}
 					const ladState = LAD_STATES[q.lad || (lvName === 'L2' ? 'today' : 'healthy')] || LAD_STATES.healthy;
 					b.setLad({ narrowing: ladState.narrowing, plug: ladState.plug, beyond: ladState.plug ? 0 : 1 });
@@ -725,6 +877,47 @@ export function startDevScene(globals, frameHooks, options) {
 			target = new THREE.Vector3(0, E.y, -1.2);
 			fov = 46;
 		}
+		if (art === 'handskit') {
+			const views = {
+				// the sheet from above the seat; then each group as the student
+				// holds it (0.3-0.45 m from the eye)
+				seat: [[0, 1.5, 0.42], [0, 0.93, -0.5], 47],
+				gloves: [[0, 1.3, 0.34], [0, 0.98, -0.22], 50],
+				palm: [[-0.42, 1.28, 0.06], [-0.42, 1.0, -0.24], 40],
+				pinch: [[0.2, 1.2, 0.1], [0.16, 1.0, -0.24], 34],
+				wire: [[-0.5, 1.2, -0.36], [-0.5, 0.88, -0.78], 46],
+				tools: [[0.5, 1.22, -0.3], [0.5, 0.96, -0.74], 44],
+				gauge: [[0.42, 1.16, -0.5], [0.42, 1.035, -0.712], 30],
+				tokens: [[0, 1.26, -0.06], [0, 0.9, -0.49], 50],
+				heart: [[0.04, 1.1, -0.36], [0.04, 1.0, -0.78], 44],
+				link: [[0, 1.2, 0], [0.03, 1.32, -2], 7],
+			};
+			const [p, t, f] = views[look] || views.seat;
+			pos = new THREE.Vector3(...p);
+			target = new THREE.Vector3(...t);
+			fov = f;
+			// g<i>[s|o|f|t]: glove i from behind and above (the student's own
+			// view), from its palm side / other side, from the front, from above
+			const gm = /^g(\d)([softb]?)$/.exec(look);
+			if (gm) {
+				const x = -0.42 + 0.28 * Number(gm[1]);
+				target = new THREE.Vector3(x, 0.985, -0.27);
+				const off = { '': [0, 0.2, 0.34], s: [-0.36, 0.04, 0], o: [0.36, 0.04, 0], f: [0, 0.06, -0.38], t: [0, 0.4, 0.01], b: [0, 0.02, 0.4] }[gm[2]];
+				pos = target.clone().add(new THREE.Vector3(...off));
+				fov = 30;
+				// alone on the tray (what it holds stays with it)
+				if (hk) for (const c of hk.group.children) c.visible = c.name === 'Dev_Tray' || c.name === `Dev_GloveHolder_${gm[1]}`;
+			}
+			if (look === 'link' && body && heartNum) target = body.group.localToWorld(new THREE.Vector3().fromArray(heartNum.centre));
+			// mark<i>: the pinch place on unlinked heart i (0 glow, 1 half, 2 shut)
+			const mm = /^mark(\d)$/.exec(look);
+			if (mm && hk && hk.hearts[Number(mm[1])]) {
+				hk.group.updateMatrixWorld(true);
+				target = hk.hearts[Number(mm[1])].mark.getWorldPosition(new THREE.Vector3());
+				pos = target.clone().add(new THREE.Vector3(0.05, 0.02, 0.15));
+				fov = 24;
+			}
+		}
 		if (wallView && wcu) {
 			// from E at the pivot (the close-up's visual centre); look=close:
 			// the lining's cut edge and the particles under it, nearer
@@ -776,6 +969,20 @@ export function startDevScene(globals, frameHooks, options) {
 				section: sec ? { v31: sectionLayoutV31(sectionScale(q), sectionPlace(q)), model: sec.model.stats(), flow: sec.flow ? sec.flow.labels || null : null, sim: sec.sim && sec.sim.status ? sec.sim.status() : null } : null,
 				wall: wcu ? { layout: wcu.layout, stats: wcu.cu.stats(), whiteCell: wcu.wc ? wcu.wc.stats() : null, layers: wcu.cu.layers(wcu.cu.stats().age), zones: wcu.cu.zones } : null,
 				backdrop: backdrop ? { id: q.bg, ...backdrop } : null,
+				handsKit: hk
+					? {
+							...hk.stats(),
+							texture: (() => {
+								const im = handsKitMaterials().texture.image;
+								return `${im.width}x${im.height}`;
+							})(),
+							tip: hk.gloves.map((gl) => gl.tip.position.toArray().map((x) => +x.toFixed(4))),
+							pinch: hk.gloves.map((gl) => gl.anchors.pinch.position.toArray().map((x) => +x.toFixed(4))),
+							tipInGrip: hk.gloves.map((gl) => gl.group.worldToLocal(gl.tip.getWorldPosition(new THREE.Vector3())).toArray().map((x) => +x.toFixed(4))),
+							palmInGrip: hk.gloves.map((gl) => gl.group.worldToLocal(gl.palm.getWorldPosition(new THREE.Vector3())).toArray().map((x) => +x.toFixed(4))),
+						}
+					: null,
+				standardPrograms: (info.programs || []).filter((p) => p.name === 'MeshStandardMaterial').length,
 				lastFrame: { calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures },
 				programs: { total: programs.length, list: programs },
 				buildMs: Math.round(performance.now() - started),

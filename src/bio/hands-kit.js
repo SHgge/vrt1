@@ -33,8 +33,8 @@
  * Exaggerations: the guide wire is drawn 5 x thicker than a real 0.36 mm
  * wire (`enlarged`), tools are simplified models (`model`); the hooks are on
  * each group's `userData.exaggeration`. The gauge carries digits only; its
- * scale (default 0-20 in fives) and the green zone are PROVISIONAL until
- * biomedical-content-expert gives the numbers (`userData.provisional`).
+ * scale (0-20 in fives) and green zone (10-16) are bio's D-058 (2) values,
+ * PROV like their SCRIPT rows (`userData.provisional` while defaults show).
  */
 import * as THREE from 'three';
 
@@ -336,11 +336,12 @@ const tris = (g) => g.index.count / 3;
  * values IWER ships, read from a Quest 3: the ray's axes are the grip's
  * turned by Ry(-7 deg) Rx(45 deg) on the right hand, mirrored on the left).
  * `palmAt`: the palm's centre from the grip origin, in the ray's axes, for
- * the RIGHT hand (x mirrors): the index finger then lies on the ray, its
- * tip 45 mm in front of the ray origin. Device check DC (proposed): the
- * drawn hand against the felt hand.
+ * the RIGHT hand (x mirrors): the pointing index finger then lies on the
+ * ray, its tip 45 mm in front of the ray origin (where the hands layer's
+ * stand-in had it). Device check (proposed): the drawn hand against the
+ * felt hand.
  */
-export const GLOVE_POSE = Object.freeze({ pitchDeg: -45, yawDeg: 7, palmAt: Object.freeze([-0.0045, -0.014, 0.018]) });
+export const GLOVE_POSE = Object.freeze({ pitchDeg: -45, yawDeg: 7, palmAt: Object.freeze([-0.0005, -0.0165, 0.018]) });
 
 const FINGER_SIDES = 8;
 /** Half length of the bend at the knuckle and at a finger joint (m). */
@@ -354,25 +355,28 @@ const POSE_STEPS = 48;
  * joints (shares of the length), splay (degrees towards the thumb), bend
  * (degrees at the knuckle and the two joints) at rest, with the grip closed
  * and with the pinch closed. The thumb turns as a whole: `dir` = where it
- * points and where its pad faces, at rest / grip / pinch.
+ * points and where its pad faces, at rest / grip (it lies forward, as on a
+ * controller's top) / pinch (pressed down on the index).
  */
 const DIGITS = [
-	{ at: [0.0005, 0.0275, -0.043], r: 0.0096, len: 0.07, j: [0.45, 0.73], splay: 4, rest: [3, 7, 5], grip: [5, 9, 6], pinch: [47, 46, 22], tip: true },
+	{ at: [0.0005, 0.0275, -0.043], r: 0.0096, len: 0.07, j: [0.45, 0.73], splay: 4, rest: [3, 6, 4], grip: [1, 3, 2], pinch: [35, 55, 30], tip: true },
 	{ at: [0.0015, 0.0065, -0.047], r: 0.0099, len: 0.077, j: [0.45, 0.73], splay: 0, rest: [10, 14, 9], grip: [74, 96, 56] },
 	{ at: [0.0005, -0.0135, -0.044], r: 0.0093, len: 0.071, j: [0.45, 0.73], splay: -4, rest: [14, 18, 11], grip: [76, 98, 56] },
 	{ at: [-0.001, -0.032, -0.037], r: 0.0083, len: 0.056, j: [0.45, 0.73], splay: -9, rest: [18, 22, 13], grip: [78, 98, 54] },
+	// the thumb's pinch row is SOLVED (its ball 3 mm over the bent index's
+	// first bone: a key pinch, the pose of a finger on a trigger)
 	{
-		at: [-0.005, 0.031, 0.014],
+		at: [-0.008, 0.03, 0],
 		r: 0.0108,
-		len: 0.06,
-		j: [0.36, 0.7],
-		rest: [0, 8, 10],
-		grip: [8, 28, 36],
-		pinch: [6, 20, 26],
+		len: 0.078,
+		j: [0.42, 0.72],
+		rest: [0, 8, 8],
+		grip: [4, 20, 20],
+		pinch: [6.4, 25.5, 22.3],
 		dir: [
-			[-0.22, 0.56, -0.8, -0.78, -0.6, 0.05],
-			[-0.6, 0.3, -0.74, -0.5, -0.82, 0.25],
-			[-0.62, 0.22, -0.75, -0.45, -0.85, 0.25],
+			[-0.2, 0.62, -0.76, -0.75, -0.62, -0.2],
+			[-0.12, 0.5, -0.86, -0.35, -0.82, -0.45],
+			[-0.006, 0.648, -0.761, -0.217, -0.744, -0.632],
 		],
 	},
 ];
@@ -404,30 +408,31 @@ function createGloveRig(sx) {
 	bd.grid(8, 5, true, (u, v, out) => {
 		const a = u * TAU;
 		const phi = (v - 0.5) * Math.PI;
-		out[0] = -0.006 + 0.0125 * Math.cos(phi) * Math.cos(a);
-		out[1] = 0.021 + 0.0165 * Math.cos(phi) * Math.sin(a);
-		out[2] = 0.014 + 0.025 * Math.sin(phi);
+		out[0] = -0.007 + 0.0148 * Math.cos(phi) * Math.cos(a);
+		out[1] = 0.022 + 0.0182 * Math.cos(phi) * Math.sin(a);
+		out[2] = 0.009 + 0.027 * Math.sin(phi);
 	});
 	bd.smooth();
-	// cuff: sleeve, Lagoon band, rolled Accent Deep edge with a closed end
+	// cuff: sleeve, Lagoon band, a thin Accent Deep line, a closed round end
 	const cuff = [0, 0, 0];
 	lathe(bd, cuff, 'z', [[0.03, 0.0125, 0.03], [0.044, 0.016, 0.034], [0.052, 0.0185, 0.0365]], 12);
 	bd.smooth();
 	lathe(bd.paint('lagoon'), cuff, 'z', [[0.052, 0.019, 0.0372], [0.066, 0.0205, 0.0388]], 12);
 	bd.smooth();
-	lathe(bd.paint('accent'), cuff, 'z', [[0.066, 0.0212, 0.0396], [0.0705, 0.0218, 0.0402], [0.073, 0.02, 0.0384], [0.0705, 0.0165, 0.0348], [0.0705, 0, 0]], 12);
+	lathe(bd.paint('accent'), cuff, 'z', [[0.066, 0.0211, 0.0395], [0.0685, 0.0211, 0.0395]], 12);
+	bd.smooth([0, 0, 0.067]);
+	lathe(bd.paint('glove'), cuff, 'z', [[0.0685, 0.0205, 0.0388], [0.074, 0.0185, 0.0362], [0.079, 0.0125, 0.0275], [0.0815, 0, 0]], 12);
 	bd.smooth([0, 0, 0.04]);
 	const nStatic = bd.count();
 
 	// digits: rings of vertices that the pose function places
-	const ringDigit = [];
 	const ringS = [];
 	const ringBase = [];
 	const skin = [];
 	const digitRings = [];
 	const capRing = [];
 	const iDigits = bd.I.length;
-	DIGITS.forEach((d, di) => {
+	DIGITS.forEach((d) => {
 		const L = d.len;
 		const rt = d.r * 0.9;
 		const s1 = d.j[0] * L;
@@ -458,7 +463,6 @@ function createGloveRig(sx) {
 						else bd.I.push(prev + i, base + i, prev + i1, prev + i1, base + i, base + i1);
 					}
 				}
-				ringDigit.push(di);
 				ringS.push(row[0]);
 				ringBase.push(base);
 			}
@@ -629,14 +633,15 @@ function createGloveRig(sx) {
  *   tip      Object3D `tip`: the END of the index finger, -Z along it (the
  *            poke direction), +Y to the thumb side; follows the pose;
  *            `userData.radius` = the fingertip's radius
- *   anchors  { palm, tip, hold, pinch }: `hold` = the closed fist's centre
- *            = the grip-space origin with the hand frame's axes (a tool's
- *            handle stands along its Y); `pinch` = where the index and the
- *            thumb meet at pinch 1 (+Z back to the wrist and up, +Y up: a
- *            chip held there shows its face to the student)
+ *   anchors  { palm, tip, hold, pinch }: `hold` = the middle of the closed
+ *            fist, the hand frame's axes (a tool's handle stands along its
+ *            Y, its front looks along the ray); `pinch` = where the thumb's pad
+ *            comes down on the index at pinch 1 (+Z up to the thumb side,
+ *            +Y forward: a chip held there lies face up for the student)
  *   setGrip(0..1)   curls the middle, ring and little finger round the
  *            handle (the index stays forward: 1 = a pointing hand)
- *   setPinch(0..1)  brings the index and the thumb together
+ *   setPinch(0..1)  brings the index and the thumb together: the index
+ *            bends as on a trigger, the thumb's pad comes down on it
  *   setPose(grip, pinch)  both at once (one pass)
  */
 export function createGlove(side, o = {}) {
@@ -656,14 +661,15 @@ export function createGlove(side, o = {}) {
 	palm.quaternion.setFromRotationMatrix(_m4.makeBasis(_x.set(0, sx, 0), _y.set(0, 0, -1), _z.set(-sx, 0, 0)));
 	const tip = anchor('tip', pose);
 	tip.userData.radius = DIGITS[0].r * 0.9;
-	const hold = anchor('hold', group);
-	hold.quaternion.copy(pose.quaternion);
-	// where the pads meet: between the two fingertip balls at pinch 1
+	const hold = anchor('hold', pose, sx * -0.029, -0.006, -0.032);
+	// where the thumb's pad comes down on the index at pinch 1; a chip held
+	// there lies face up, its top away from the student, 20 degrees raised
 	rig.pose(0, 1);
-	rig.ball(0, _x).add(rig.ball(4, _y)).multiplyScalar(0.5);
-	const pinch = anchor('pinch', pose, _x.x, _x.y, _x.z);
-	pinch.rotation.x = -30 * DEG;
-	const pinchGap = rig.ball(0, _x).distanceTo(rig.ball(4, _y)) - 0.9 * (DIGITS[0].r + DIGITS[4].r);
+	rig.ball(4, _x);
+	const pinch = anchor('pinch', pose, _x.x, _x.y - 0.9 * DIGITS[4].r - 0.0015, _x.z);
+	_z.set(0, Math.cos(20 * DEG), Math.sin(20 * DEG));
+	_y.set(-0.57 * sx, 0, -0.82).addScaledVector(_z, 0.82 * _z.z).normalize();
+	pinch.quaternion.setFromRotationMatrix(_m4.makeBasis(_x.crossVectors(_y, _z), _y, _z));
 	const P = rig.geometry.attributes.position;
 	const Nm = rig.geometry.attributes.normal;
 	let grip = -1;
@@ -702,7 +708,7 @@ export function createGlove(side, o = {}) {
 			apply(grip / POSE_STEPS, v);
 		},
 		setPose: apply,
-		stats: () => ({ triangles: tris(rig.geometry), vertices: rig.count, posedVertices: rig.count - rig.nStatic, bytesPerPose: (rig.count - rig.nStatic) * 24, draws: 1, pinchGapM: +pinchGap.toFixed(4) }),
+		stats: () => ({ triangles: tris(rig.geometry), vertices: rig.count, posedVertices: rig.count - rig.nStatic, bytesPerPose: (rig.count - rig.nStatic) * 24, draws: 1 }),
 	};
 }
 
@@ -725,15 +731,18 @@ export const WIRE_HANDLE = Object.freeze({
  * The guide-wire grip on its rail.
  * @param {{ travel?: number, material?: THREE.Material }} [o] travel = the
  *   torquer's stroke on the rail (m)
- * @returns {{ group, grip, anchors, torquer, wire, travel, setAdvance, setSlide, stats }}
+ * @returns {{ group, grip, anchors, carriage, torquer, wire, travel, setAdvance, setSlide, setTwist, stats }}
  *   group       `Tool_WireHandle`
  *   grip        Object3D `grip` in the torquer's middle on the wire's axis
- *               (-Z along the rail to the sheath, +Y up); it moves with it
+ *               (-Z along the rail to the sheath, +Y up); it slides with
+ *               the torquer and does not turn with it
  *   setAdvance(0..1)  the wire slides into the sheath by 0..travel and the
  *               torquer rides with it
  *   setSlide(0..1 | null)  only for short repeated strokes: the torquer's
  *               own place on the rail while the wire keeps its advance;
  *               null = it rides with the wire again
+ *   setTwist(rad)  the torquer turned about the wire (the wrist's roll
+ *               that steers the tip); the fluted barrel shows it
  */
 export function createWireHandle(o = {}) {
 	const W = WIRE_HANDLE;
@@ -774,7 +783,7 @@ export function createWireHandle(o = {}) {
 	part('Tool_WireHandle_Base', bd.geometry('Tool_WireHandle_Base_Geometry'), mat, group);
 
 	// the torquer: fluted Lagoon barrel, Accent Deep collar and cap, steel
-	// collet nose, a saddle on the rail
+	// collet nose
 	const tq = createBuilder();
 	const R = W.torquer.radius;
 	const flute = (a) => 1 + 0.06 * Math.cos(6 * a);
@@ -786,10 +795,16 @@ export function createWireHandle(o = {}) {
 	tq.smooth([0, 0, -0.03]);
 	lathe(tq.paint('steel'), [0, 0, 0], 'z', [[-0.037, R * 0.66], [-W.torquer.front + 0.002, 0.0032], [-W.torquer.front, 0.0016]], 12);
 	tq.smooth();
-	lathe(tq.paint('slate'), [0, -y + 0.008, 0.004], 'y', [[0, 0, 0], [0, 0.016, 0.017], [0.006, 0.016, 0.017], [y - 0.02, 0.012, 0.007]], 12, squircle);
-	tq.smooth();
-	const torquer = part('Tool_WireHandle_Torquer', tq.geometry('Tool_WireHandle_Torquer_Geometry'), mat, group);
-	const grip = anchor('grip', torquer);
+	// it slides in a carriage whose saddle rides the rail and turns inside it
+	const carriage = new THREE.Group();
+	carriage.name = 'Tool_WireHandle_Carriage';
+	group.add(carriage);
+	const torquer = part('Tool_WireHandle_Torquer', tq.geometry('Tool_WireHandle_Torquer_Geometry'), mat, carriage);
+	const sd = createBuilder();
+	lathe(sd.paint('slate'), [0, -y + 0.008, 0.004], 'y', [[0, 0, 0], [0, 0.016, 0.017], [0.006, 0.016, 0.017], [y - 0.02, 0.012, 0.007]], 12, squircle);
+	sd.smooth();
+	const saddle = part('Tool_WireHandle_Saddle', sd.geometry('Tool_WireHandle_Saddle_Geometry'), mat, carriage);
+	const grip = anchor('grip', carriage);
 
 	// the wire: a unit length along -Z, stretched from its tail to the hub
 	const wr = createBuilder();
@@ -803,13 +818,14 @@ export function createWireHandle(o = {}) {
 	function update() {
 		wire.position.z = zTail - advance * T;
 		wire.scale.z = wire.position.z - (zHub - 0.004);
-		torquer.position.set(0, y, z0 - (slide === null ? advance : slide) * T);
+		carriage.position.set(0, y, z0 - (slide === null ? advance : slide) * T);
 	}
 	update();
 	return {
 		group,
 		grip,
 		anchors: { grip },
+		carriage,
 		torquer,
 		wire,
 		travel: T,
@@ -821,7 +837,10 @@ export function createWireHandle(o = {}) {
 			slide = v === null || v === undefined ? null : clamp01(v);
 			update();
 		},
-		stats: () => ({ triangles: tris(torquer.geometry) + tris(wire.geometry) + tris(group.children[0].geometry), draws: 3, lengthM: +(0.013 - zHub + 0.112).toFixed(3), travelM: T }),
+		setTwist(rad) {
+			torquer.rotation.z = rad;
+		},
+		stats: () => ({ triangles: tris(torquer.geometry) + tris(saddle.geometry) + tris(wire.geometry) + tris(group.children[0].geometry), draws: 4, lengthM: +(0.013 - zHub + 0.112).toFixed(3), travelM: T }),
 	};
 }
 
@@ -834,10 +853,11 @@ export function createWireHandle(o = {}) {
 export const INFLATOR = Object.freeze({
 	sweepDeg: 120,
 	dial: 0.0338,
-	zone: Object.freeze([0.55, 0.8]),
+	/** D-058 (2): 10-16 atm on the 0-20 scale (the brief's first default was 0.55-0.8) */
+	zone: Object.freeze([0.5, 0.8]),
 	band: Object.freeze([0.0262, 0.0322]),
-	/** PROVISIONAL scale (bio gives the atmospheres): 0..max, a digit label
-	 *  every `major`, a short tick every `minor`. */
+	/** Scale 0..max (atmospheres, D-058 (2): 0-20; PROV like its SCRIPT
+	 *  rows): a digit label every `major`, a short tick every `minor`. */
 	scale: Object.freeze({ max: 20, major: 5, minor: 1 }),
 	leverDeg: Object.freeze([18, 3]),
 });
@@ -851,6 +871,12 @@ export function inflatorAngle(p) {
  *  the pen): drawn marks, never a font and never a word. */
 const DIGIT_STROKES = ['103041453616050110', '152620', '05163645440040', '0516364544334241301001 3323', '30360242', '460603334241301001', '36160501103041423303', '064620', '13040516364544331302011030414233', '10304145361605041343'];
 const ZONE_SEGMENTS = 24;
+
+/** The dial is READ, and the room's key comes from the student's left: its
+ *  marks and face are shaded with this normal (dial frame: turned 35 degrees
+ *  from the face's own towards the upper left), so the face a student looks
+ *  at is lit like the card it is, not left in the shade side's grey. */
+const DIAL_N = Object.freeze([-0.45, 0.35, 0.82]);
 
 /** A stroke from a to b on the dial plane z, half width w (round-ish ends). */
 function stroke(bd, ax, ay, bx, by, w, z) {
@@ -868,9 +894,7 @@ function stroke(bd, ax, ay, bx, by, w, z) {
 			[bx + ex - nx, by + ey - ny, z],
 			[ax - ex - nx, ay - ey - ny, z],
 		],
-		0,
-		0,
-		1,
+		...DIAL_N,
 	);
 }
 
@@ -883,7 +907,7 @@ function stroke(bd, ax, ay, bx, by, w, z) {
  *   grip        Object3D `grip` in the handle's middle (tool axes)
  *   setPressure(0..1)  turns the needle over the scale
  *   setZone(lo, hi)    the green arc, shares 0..1 of the scale (default
- *               0.55-0.8); a few vertices rewritten, no texture
+ *               0.5-0.8 = 10-16 of 20); a few vertices rewritten, no texture
  *   setSqueeze(0..1)   the squeeze lever's travel (the trigger's value)
  */
 export function createInflator(o = {}) {
@@ -924,7 +948,7 @@ export function createInflator(o = {}) {
 	bd.smooth([0, 0, -0.006]);
 	const disc = [];
 	for (let k = 0; k < 24; k++) disc.push([Math.cos((k / 24) * TAU) * R, Math.sin((k / 24) * TAU) * R, 0.0014]);
-	bd.paint('card').flat(disc, 0, 0, 1);
+	bd.paint('card').flat(disc, ...DIAL_N);
 	// the green zone: a strip of ZONE_SEGMENTS quads, rewritten by setZone
 	const zoneFrom = bd.count();
 	bd.paint('mint');
@@ -970,10 +994,10 @@ export function createInflator(o = {}) {
 	dial.applyMatrix4(tilt);
 	group.add(dial);
 	const nd = createBuilder();
-	nd.paint('ink').flat([[-0.0015, -0.008, 0.003], [0.0015, -0.008, 0.003], [0.00045, 0.0292, 0.003], [-0.00045, 0.0292, 0.003]], 0, 0, 1);
+	nd.paint('ink').flat([[-0.0015, -0.008, 0.003], [0.0015, -0.008, 0.003], [0.00045, 0.0292, 0.003], [-0.00045, 0.0292, 0.003]], ...DIAL_N);
 	const hub = [];
 	for (let k = 0; k < 10; k++) hub.push([Math.cos((k / 10) * TAU) * 0.0042, Math.sin((k / 10) * TAU) * 0.0042, 0.0036]);
-	nd.paint('accent').flat(hub, 0, 0, 1);
+	nd.paint('accent').flat(hub, ...DIAL_N);
 	const needle = part('Tool_Inflator_Needle', nd.geometry('Tool_Inflator_Needle_Geometry'), mat, dial);
 
 	// the squeeze lever (Lagoon), hinged in front of the handle's top
@@ -991,6 +1015,7 @@ export function createInflator(o = {}) {
 	const grip = anchor('grip', group, 0, -0.01, 0);
 	const zone = [0, 0];
 	const e = tilt.elements;
+	const zn = new THREE.Vector3(...DIAL_N).transformDirection(tilt);
 	function setZone(lo, hi) {
 		zone[0] = clamp01(Math.min(lo, hi));
 		zone[1] = clamp01(Math.max(lo, hi));
@@ -1001,7 +1026,7 @@ export function createInflator(o = {}) {
 				const y = Math.cos(a) * G.band[s];
 				const i = zoneFrom + 2 * k + s;
 				P.setXYZ(i, e[0] * x + e[4] * y + e[8] * 0.0016 + e[12], e[1] * x + e[5] * y + e[9] * 0.0016 + e[13], e[2] * x + e[6] * y + e[10] * 0.0016 + e[14]);
-				Nm.setXYZ(i, e[8], e[9], e[10]);
+				Nm.setXYZ(i, zn.x, zn.y, zn.z);
 			}
 		}
 		P.needsUpdate = true;
@@ -1041,7 +1066,7 @@ export const TOKEN_ICONS = Object.freeze([...RISK_ICONS, ...HABIT_ICONS]);
 
 let tokenBase = null;
 
-/** Positions, normals and index shared by every token; `faceUV` lists the
+/** Positions, normals and index every token copies; `faceUV` lists the
  *  vertices of the two faces with their place in the icon's cell (0..1). */
 function tokenGeometryBase() {
 	if (tokenBase) return tokenBase;
@@ -1099,9 +1124,11 @@ export function createHabitToken(name, o = {}) {
 	if (!cell || !TOKEN_ICONS.includes(name)) throw new Error(`hands-kit: unknown token "${name}"`);
 	const base = tokenGeometryBase();
 	const g = new THREE.BufferGeometry();
-	g.setAttribute('position', base.g.attributes.position);
-	g.setAttribute('normal', base.g.attributes.normal);
-	g.setIndex(base.g.index);
+	// own small buffers (a shared attribute would be lost to every token
+	// when one token's geometry is disposed)
+	g.setAttribute('position', base.g.attributes.position.clone());
+	g.setAttribute('normal', base.g.attributes.normal.clone());
+	g.setIndex(base.g.index.clone());
 	const uv = base.uv.slice();
 	for (const [i, u, v] of base.faceUV) {
 		uv[i * 2] = cell.u0 + (cell.u1 - cell.u0) * u;
@@ -1115,7 +1142,7 @@ export function createHabitToken(name, o = {}) {
 	const kind = HABIT_ICONS.includes(name) ? 'habit' : 'risk';
 	group.userData.token = { icon: name, kind };
 	const mesh = part(`Token_${name}_Chip`, g, o.material || kit.world, group);
-	const grip = anchor('grip', group, 0, -TOKEN.size / 2 + 0.01, 0);
+	const grip = anchor('grip', group, 0, -TOKEN.size / 2 + 0.006, 0);
 	return { group, mesh, grip, anchors: { grip }, name, kind, stats: () => ({ triangles: tris(g), draws: 1 }) };
 }
 
@@ -1150,7 +1177,8 @@ export function createHabitToken(name, o = {}) {
  *   mark    Object3D `mark` on the LAD at the narrowest point (the place
  *           the fingers pinch; the dashed ring of setMarked)
  *   setNarrowing(0..1)   the LAD's blood column narrows at the mark (1 =
- *           shut); the flow flecks beyond it fade with it
+ *           shut: drawn at one tenth of its width, never inside out); from
+ *           0.75 on the flow flecks and the pulse light beyond it fade out
  *   setSupply(on | 0..1) the supply overlay of the area the LAD feeds
  *           beyond the mark (dashed outline, single hatch: today's blocked
  *           look, F-189); a level may be ramped

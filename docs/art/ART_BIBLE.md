@@ -4967,3 +4967,160 @@ light); rows in `de2000-final.txt`:
 The shift is mostly b* (yellow) down 1-3 on the pale rows (the cooler sky fill); no row changes hue class; the look
 pass's own studio key is in the shader and unchanged. Bio confirms that no tissue looks "healthier" or "sicker" by it.
 Red cells in the section (BIO_SHARED room values) were not measured separately (too small in these frames).
+
+### V.15 The hands kit: gloves, wire handle, inflator, tokens, the heart in the hand (D-056, D-057, D-058; T-011, 2026-12-12, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+`src/bio/hands-kit.js`, loaded ONLY with `hands=1` (the lazy chunk `hands` that `src/scenes/u02-world.js` imports with
+the hands layer). What the drawn hands are and what they hold. Everything is procedural; evidence
+`docs/research/evidence/T-011/art/` (dev view `?dev=u02-art&art=handskit`, `look=seat | g0..g3[s|o|f|t|b] | wire | tools
+| gauge | tokens | heart | mark0..2 | link`).
+
+#### V.15.1 Look, palette and light
+
+The kit is INSTRUMENT, not tissue: warm white, the interface cyan and its deep tone, slate and steel. No red, yellow /
+orange or plum anywhere in it (V4-DESIGN-SPEC 4.1: those carry meaning in the tissue). Stylised and friendly (round,
+chunky, no outline, no plastic shine: roughness 0.82 for the gloves, 0.58 for tools and chips), never a cartoon hand
+with a face and never a skin tone.
+
+| Swatch | Hex | Used for |
+|---|---|---|
+| Glove | #ECE7DE | glove, the inflator's handle |
+| Lagoon Cyan | #5FCFE0 | what the hand acts WITH or ON: the index fingertip, the cuff band, the torquer's barrel, the squeeze lever |
+| Accent Deep | #0E6E7A | rims and trims: chip rim, the cuff's line, torquer collar and cap, valve ring, plunger knob, barrel marks, needle hub |
+| Ink | #1B2530 | gauge ticks, digits and needle |
+| Card | #E4E0D8 | chip faces (behind the pictograms), gauge face, pump barrel |
+| Raised | #EFECE5 | sheath hub |
+| Slate #6E8796, Steel #9AA1A8, Alloy #C6C9CB, Film #C4D0D6 | - | rail, saddle, bezel, hose; stops, pad, nose, nozzle; the wire; the sheath |
+| Mint #57C79B (Mint Deep #1F7A5C kept in the set) | - | ONLY the gauge's green zone (the rescue: V4-DESIGN-SPEC 4.5 (2)) and the Mint the habit pictograms already carry |
+
+One texture: the V4 icon atlas (`createV4IconAtlas(96)`, 768 x 384, V.14.4) with the Card colour laid behind the
+pictograms and the twelve swatches painted into its three free cells; a part's colour is one swatch (all its vertices
+share one uv, so the base level is read and nothing bleeds). Two stock materials on it (`handsKitMaterials()`):
+`Kit_HandsRest` (`fog: false`: the gloves are rest-frame, never mixed away by the world fade or the calm glass, like the
+controller models they replace) and `Kit_HandsWorld` (`fog: true`: tools and chips are covered like the world).
+The stock lights light them (the room's key from the student's left, K.1.3, V.14.5): a face turned to the student is on the
+shade side, so the gauge's dial (face, zone, ticks, digits, needle) is shaded with a normal turned 35 degrees towards
+the upper left (`DIAL_N`): the dial a student reads is lit like the card it is. Nothing else is faked.
+
+Wrong if: any kit part is red, yellow, orange or plum; the glove reads as bare skin; a word or a unit is drawn on a
+tool; Mint appears outside the green zone and the habit pictograms; anything of the kit pulses, glows or blinks.
+
+#### V.15.2 The glove (`createGlove('left' | 'right')`)
+
+| What | Value |
+|---|---|
+| Size | wrist to middle fingertip 0.170 m, palm 0.081 m wide, with the cuff 0.205 m; fingers 17-20 mm thick (chunky on purpose) |
+| Parts | palm slab, ball of the thumb, cuff (sleeve, Lagoon band 14 mm, Accent Deep line, closed round end: no hollow), five digits of 8-sided rings; the index's last bone is Lagoon (the finger that pokes) |
+| `setGrip(0..1)` | the middle, ring and little finger curl (74-78 / 96-98 / 54-56 degrees at 1); the index stays straight: grip 1 alone is the POINTING hand; the thumb lies forward as on a controller's top |
+| `setPinch(0..1)` | the index bends as on a trigger (35 / 55 / 30), the thumb's pad comes down 3 mm over its first bone (a key pinch; the thumb's pose is solved, `DIGITS`); grip 1 + pinch 1 is the closed fist |
+| How it bends | a smooth arc at each joint (the angle, not the position, is blended: no collapse), computed on the CPU: 493 of 799 vertices, 11.8 kB of buffer (positions + normals, a sub-range) per CHANGED pose; setters are quantised to 48 steps, an unchanged step costs nothing; no allocation |
+| Left hand | mirrored GEOMETRY (never a negative scale): anchors are proper frames and nothing parented to them is mirrored |
+| Pose in the grip space | `group` goes on the controller's grip space at identity. Inside, `pose` holds the hand frame = the target ray's axes (Touch Plus: the grip's turned by Rx(-45) Ry(+-7), `GLOVE_POSE`): -Z along the ray to the fingertips, +Y to the thumb side, +X the back of the right hand / the palm of the left. The pointing index lies ON the ray; its tip is 45 mm in front of the ray origin: grip-space (-+0.0154, -0.0549, -0.0773), where the hands layer's stand-in had it |
+
+Anchors (Object3D, by these names): `palm` (the cupped palm's centre, grip-space (-+0.027, -0.0164, +0.0126); +Z out of
+the palm, +Y to the fingertips), `tip` (the END of the index finger, follows the pose; -Z along the finger, +Y to the
+thumb side; `userData.radius` 8.6 mm), `hold` (the middle of the closed fist, hand-frame axes: a tool's handle stands
+along its Y), `pinch` (under the thumb's pad at pinch 1; +Z up, +Y forward and 35 degrees to the palm side, raised 20
+degrees: a chip held there lies face up, its top away from the student). `seatIn(item, anchor)` puts an item's `grip`
+on one of them: the heart on `palm`, a tool in `hold`, a chip in `pinch`.
+
+Wrong if: the fingers bend backwards or collapse at a joint; the left hand is the right one with a negative scale; the
+index is not the most forward thing of the pointing hand; the hand shows a hollow, a stump or an arm.
+
+#### V.15.3 The guide-wire handle (`createWireHandle({ travel })`)
+
+A model of the torque device a cardiologist pinches on the guide wire, on a short rail (frame: the rail along -Z, +Y
+up, origin on the table under the rail's near end). Rail 0.305 m (slate), two stops (steel), the SHEATH HUB with its
+valve ring 6 mm short of the torquer's nose at full advance, the sheath curving down into a low entry pad; overall
+0.348 m at the default travel 0.10 m. TORQUER: 0.111 m long, 24 mm thick, fluted Lagoon barrel (six flutes, so a
+twist shows), Accent Deep cap and collar, steel collet nose, on a saddle that rides the rail. WIRE: Alloy, 1.8 mm
+drawn = 5 x a real 0.36 mm (0.014 inch) coronary guide wire (`userData.exaggeration` `enlarged`, `userData.enlarged.
+wire` 5; a true wire would be 0.05 degree at 0.4 m, under the 0.15 degree line floor); it runs from a tail 45 mm behind
+the rail's near end through the torquer into the hub.
+
+`setAdvance(0..1)`: the wire slides in by 0..travel (its tail end moves; the part between torquer and hub is featureless
+by nature) and the torquer rides with it. `setSlide(0..1 | null)`: the torquer's own place for short repeated strokes
+(the wire keeps its advance). `setTwist(rad)`: the torquer turns inside its carriage. `grip`: in the torquer's middle
+on the wire's axis, sliding with it, not turning. Wrong if: the wire is thicker than the sheath; the torquer leaves the
+rail; anything suggests a needle or a blade.
+
+#### V.15.4 The inflator (`createInflator({ max, major, minor, zone })`)
+
+A pump in the hand, not a syringe with a needle: handle (Glove white, Accent Deep pommel) along +Y, a barrel along -Z
+with three marks, a plunger knob at the back, a blunt nozzle and a hose stub at the front, a SQUEEZE LEVER (Lagoon) in
+front of the handle (`setSqueeze(0..1)`: 18 to 3 degrees), and the round GAUGE above the barrel's back end, turned to the
+student (its face 20 degrees up from straight back). About 0.21 m tall, 0.20 m long; the dial 68 mm, the bezel 77 mm.
+
+The gauge follows PERF_BUDGET E.5 rule 3: every mark is geometry, nothing is a canvas, nothing is uploaded when it
+moves. Scale 240 degrees (120 either side of straight up, as `src/core/gauge.js`); a tick every `minor`, a longer one
+and a DIGIT LABEL every `major` (digits are pen strokes on a 4 x 6 grid, 6.2 mm tall, 1.04 mm wide: 0.9 and 0.15 degree
+at 0.4 m); no word, no unit. Default 0-20 in fives with the green zone 0.5-0.8 = 10-16 (bio, D-058 (2); PROV like its
+SCRIPT rows: `userData.provisional`). `setZone(lo, hi)` rewrites 50 vertices of the Mint band under the ticks;
+`setPressure(0..1)` turns the needle (Ink, Accent Deep hub). The zone is a darker band in greyscale too (UI-33) and is
+the only Mint on the tool. No red or hatched "danger" zone is drawn: over-pressure is bio's to word (open point).
+
+Wrong if: a number appears that bio has not given; the needle or the zone is a texture; a needle tip, a blade or a drop
+is suggested anywhere on the tool.
+
+#### V.15.5 Tokens (`createHabitToken(name)`, `TOKEN_ICONS`)
+
+A rounded-square chip 68 x 68 x 9 mm (corner 13 mm) with a raised Accent Deep rim and Card faces; ONE pictogram of
+V.14.4 on the front and the same, unmirrored, on the back (the 10 risk and 4 habit pictograms; `userData.token` =
+`{ icon, kind: 'risk' | 'habit' }`). The pictogram's square is 48 mm (6.9 degrees at 0.4 m, 4.6 at 0.6: above V.14.4's
+2.5 degree floor and the bench's 40 mm). Every chip looks the same but for its pictogram: rim, face and shape never
+tell a "good" chip from a "bad" one (the student is to reason, not to read a colour code); Mint is only what the habit
+pictograms carry themselves. `grip` on the lower edge. Wrong if: a chip is tinted by kind; a word is on it; a
+pictogram is redrawn here instead of taken from the atlas.
+
+#### V.15.6 The heart in the hand (`createHandHeart(body.heart)`)
+
+D-040 stands: the heart never leaves the body. The hand holds a LIFE-SIZE COPY (the E-003 heart at the body heart's own
+scale, 1/3 of the 3 x model: about 12 x 8 x 6 cm, 14 x 16 x 10 with the vessel stubs; hooks `model`, `model-animation`,
+`copy`), LINKED: one more mesh on the body heart's own geometry AND material, so the heart in its place shows the same
+beat, narrowing, overlay and motion in the same frame (`linked: false` = an own material instance, sheets only).
+
+Bio's ruling binds the look (F-224, F-225, F-241; D-058 (1)): NO tissue colour changes. What the copy can show, all
+through ONE added uniform of `Bio_HeartModel`, `uHand` (x, y, z, w), which only ADDS to what the lesson's LAD story
+draws (the larger shows; with 0, 0, 0, 0 the picture is bit-identical to before: measured, 0 of 1,024,000 pixels differ
+in two views of the in-body heart):
+
+| Setter | Shows | Rule |
+|---|---|---|
+| `setMarked(on)` | the dashed cyan ring of K.3.2 round the LAD's narrowest point (the place the fingers pinch; anchor `mark`) | a UI mark, never round the tube |
+| `setNarrowing(0..1)` | the LAD's blood column narrows at the mark over the plaque's length; at 1 it is drawn at one tenth of its width (never inside out); from 0.75 on the flow flecks and the pulse light beyond the mark fade out | F-186: beyond a complete block nothing moves on |
+| `setSupply(on or 0..1)` | the supply overlay of the area the LAD feeds beyond the mark: Muscle Dusk under a single hatch with the dashed outline (X-30 `diagram`, today's blocked look) | at once when the artery is shut (F-224); a diagram of supply, never "the muscle's colour" |
+| `setMotion(1..0.3)` | that area's share of its normal squeeze, while the rest of the heart beats on; never negative (no bulge) | bio: falls over 10-30 s, returns from 17 s; the sim's numbers |
+| `setCoronaryGlow(0..1)` | the coronary arteries lifted to Coronary Paint (x 1.25) with a steady self-lit share of 0.3: they read on the muscle and in shade; hook `clarity-tint` while above 0 (X-28: a label while it shows) | steady, never pulsing; never cyan or blue on a vessel (the vein misreading) |
+
+Known limit: at L0 the body's own heart is 3.4 degrees tall, so the linked overlay's hatch lines are 0.09 degree there
+(under UI-80's 0.15): they read as a duskier patch, not as lines. Lesson and xr decide whether slice A runs at L0 or L1.
+
+#### V.15.7 Cost (desktop counts; `numbers.txt` in the evidence folder)
+
+| Item | Triangles | Draws | Notes |
+|---|---|---|---|
+| Glove | 1,392 | 1 | 799 vertices; 11.8 kB per changed pose |
+| Wire handle | 956 | 4 | base, wire, torquer, saddle |
+| Inflator | 1,138 | 3 | body (with face, ticks, digits, zone), needle, lever |
+| Token | 236 | 1 | own small buffers (6.5 kB each) |
+| Hand heart (linked) | 11,986 | 1 | the body heart's geometry and material: no new buffer, texture, program or uniform set |
+
+Programs: `Kit_HandsRest` has the pod lip's key (measured: the pod adds no program beside it); `Kit_HandsWorld`
+(MeshStandard + map + fog) is ONE new program; the heart's `uHand` adds none. Texture: one 768 x 384 RGBA, 1.13 MiB
+(1.5 with mips), uploaded at the boot warm-up. Bytes: hands-kit.js 22,077 B minified, 9,017 B gzip on its own (terser,
+gzip -9), in the lazy `hands` chunk (not in the start set, not fetched without `hands=1`); heart-model.js +121 B gzip in
+the route's own bundle. Typical frame with hands on: 2 gloves + the copy + one tool or six chips = 6-9 draws and about
+16,000 triangles more, against the 12 draws and 8,900 triangles of the two controller models the gloves replace.
+
+#### V.15.8 Evidence, reviews and device checks owed
+
+Looked at (2026-12-12): `01-sheet-overview` (everything, the body behind), `02-glove-point-side`,
+`03-glove-pinch-token-student-view`, `04-glove-pinch-side`, `05-glove-open-palm-linked-heart`,
+`06-glove-fist-inflator-front-student-side`, `07-wire-handle-advance-0-05-1`, `08-inflators-rest-and-over`,
+`09-gauge-close`, `10-tokens-all-14`, `11-hand-hearts-glow-half-shut`, `12-pinch-place-glow-half-shut`,
+`13-body-heart-linked` (the body's own heart showing the linked copy's overlay and ring).
+Owed: bio (the copy's five setters against F-224 / F-225; the gauge's digits; the tools' simplifications); render (the
+one new program, the pose uploads while a trigger moves, the copy's 12 k triangles near the eye); xr (the glove's
+attitude and offset on a real Touch Plus controller: the drawn hand against the felt hand, with the smallest student's
+hand; the chip's and the tools' seats). Reference images for the two tools are not on a board yet (a torque device and
+an inflation device from a manufacturer's catalogue page): until then they are labelled `model`.

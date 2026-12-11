@@ -718,6 +718,7 @@ uniform vec4 uLadColumn;
 uniform vec4 uLadGeo;
 uniform float uLadWiden;
 uniform float uLadSleeve;
+uniform vec4 uHand;
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
 varying vec3 vRest;
@@ -785,6 +786,9 @@ void main() {
 		${/* with the plaque sleeve (uLadSleeve 1) the outer tube keeps its size
 		   and the narrowed column is drawn as the red core inside it */ ''}
 		p += normal * uLadGeo.z * ( ( wid - 1.0 ) - wid * uLadColumn.x * prof * ( 1.0 - uLadSleeve ) );
+		${/* the hand copy's pinch (uHand.x, T-011): the column narrows further
+		   at the same place, to nine tenths at most (never turned inside out) */ ''}
+		p -= normal * uLadGeo.z * wid * prof * max( 0.0, 0.9 * uHand.x - uLadColumn.x * ( 1.0 - uLadSleeve ) );
 	}
 	float L = ${f5(HEART.ventricleLength)};
 	float s = p.y / L;
@@ -796,6 +800,8 @@ void main() {
 	float scar = uScar * aBand.w;
 	if ( aBand.x > 5.5 ) scar = uScar * w.r;
 	c *= 1.0 - scar;
+	${/* the hand copy's motion loss of the LAD's area (uHand.z, bio F-224) */ ''}
+	c *= 1.0 - w.r * uHand.z;
 	vContractA = c;
 	float vent = ( 1.0 - w.a ) * ( 1.0 - smoothstep( 1.0, 1.12, s ) );
 	float pv = uPhase.x;
@@ -874,6 +880,12 @@ uniform vec4 uLadGeo; ${/* throat s (m true), plaque length (m true), LAD radius
 uniform float uOverlayEdge; ${/* dashed outline level (-1 = follow the overlay level) */ ''}
 uniform float uLadSleeve; ${/* 1 = the plaque drawn as a pale sleeve round the narrowed column (L2) */ ''}
 uniform vec3 uLadPlaque; ${/* its colour (Cap Ivory, lit) */ ''}
+${/* the heart in the hand (T-011, D-056; hands-kit.js createHandHeart): x the
+   LAD pinched shut 0..1, y supply overlay level, z motion lost by the LAD's
+   area, w coronary glow. Each only ADDS to the story's own values (the
+   larger shows); all 0 = exactly the picture without it. No tissue colour
+   changes (bio F-224, F-241). */ ''}
+uniform vec4 uHand;
 varying vec2 vUv;
 varying vec3 vM0;
 varying vec3 vM1;
@@ -945,6 +957,8 @@ void main() {
 	} else if ( band == 3 ) {
 		albedo = mapped ? mix( mapAlb, uCol[ 3 ], uArteryPaint ) : uCol[ 3 ];
 		albedo = mix( albedo, uTreeCol[ 0 ], uVesselBlood );
+		${/* coronary glow: Coronary Paint, lifted (X-28 TINT: label while on) */ ''}
+		albedo = mix( albedo, uCol[ 3 ] * 1.25, uHand.w );
 		gloss = 1.1;
 	} else if ( band == 4 ) {
 		albedo = mapped ? mapAlb : uCol[ 4 ];
@@ -1037,8 +1051,9 @@ void main() {
 	gloss *= 1.0 - plug;
 	albedo *= occ;
 	${/* supply overlay (diagram, X-30): pattern + lightness, never hue alone */ ''}
-	float level = uOverlay.x;
+	float level = max( uOverlay.x, uHand.y );
 	float m = uOverlay.y > 2.5 ? uScar * ( band == 0 ? vBand.w : 0.0 ) : dot( vRegion, uSupply );
+	m = max( m, vRegion.r * step( 0.001, uHand.y ) );
 	float spot = 0.0;
 	float spotEdge = 0.0;
 	if ( uSpotsOn > 0.5 ) {
@@ -1061,7 +1076,7 @@ void main() {
 		if ( uOverlay.y > 2.5 && spot < 0.5 ) pattern = 1.0 - smoothstep( 0.0028, 0.0036, length( fract( vRest / 0.016 ) - 0.5 ) * 0.016 );
 		albedo = mix( albedo, uCol[ 9 ], pattern * region );
 		${/* dashed outline at the border of the region and round each spot */ ''}
-		float edge = ( uOverlayEdge >= 0.0 ? uOverlayEdge : level ) * ( 1.0 - smoothstep( 0.0, 1.8 * fwidth( m ), abs( m - 0.5 ) ) );
+		float edge = max( uOverlayEdge >= 0.0 ? uOverlayEdge : level, uHand.y ) * ( 1.0 - smoothstep( 0.0, 1.8 * fwidth( m ), abs( m - 0.5 ) ) );
 		albedo = mix( albedo, uCol[ 9 ], max( edge, spotEdge ) * dash );
 	}
 	vec3 N = normalize( vWorldNormal );
@@ -1123,9 +1138,13 @@ void main() {
 			colour = colour * ( 1.0 - Fv * wet ) + wet * occ * ( uKeyColor * ( Dg * 0.25 / ( LdH * LdH ) * Fs * NdL ) + Fv * envc );
 		}
 	}
+	${/* coronary glow: a steady self-lit share, so the arteries read in shade */ ''}
+	if ( band == 3 ) colour += uHand.w * 0.3 * uCol[ 3 ];
 	${/* flow streaks and the pulse light (V.9.5): lifted above the lit blood,
 	   not darkened by the key; arteries outward, veins toward the heart */ ''}
 	if ( band == 7 || lad ) {
+		${/* pinched shut by the hand: nothing moves on beyond the place */ ''}
+		float handOpen = 1.0 - smoothstep( 0.75, 1.0, uHand.x );
 		float ndv = clamp( dot( N, V ), 0.0, 1.0 );
 		int ci = band == 7 ? int( vRegion.r * 16.0 + 0.5 ) : 0;
 		if ( band == 7 ) {
@@ -1148,12 +1167,12 @@ void main() {
 		float k = band == 7 ? vRegion.g : 1.0;
 		float x = band == 7 ? ( veinFlow ? -uFlowX.y : uFlowX.x ) * k : uFlowX.z;
 		float str = ( ti < 2 ? 1.0 : ti < 4 ? 0.6 : 0.0 ) * uFlowX.w * ( 1.0 - vBand.w );
-		if ( lad ) str = uFlowX.w * mix( uLadFlow.x, uLadFlow.y, step( uLadGeo.x, s ) );
+		if ( lad ) str = uFlowX.w * mix( uLadFlow.x, uLadFlow.y * handOpen, step( uLadGeo.x, s ) );
 		float dash = str > 0.0 ? dashAt( s, x, band == 7 ? 0.125 : 0.03, band == 7 ? vRegion.b : 0.0, band == 7 ? vUv.x : -1.0 ) * str : 0.0;
 		vec3 fleck = uTreeCol[ ( ti == 1 || ti == 3 ) ? 8 : 7 ];
 		colour = mix( colour, fleck * ( 0.75 + 0.25 * occ ), dash * 0.8 * ( 1.0 - plug ) );
 		${/* pulse: a long soft cosine envelope at real speed (arteries only) */ ''}
-		float pw = band == 7 ? vRegion.a : mix( 1.0, uLadFlow.z, step( uLadGeo.x, s ) );
+		float pw = band == 7 ? vRegion.a : mix( 1.0, uLadFlow.z * handOpen, step( uLadGeo.x, s ) );
 		float pd = s + ( lad ? 0.03 : 0.0 ) - uPulse.x;
 		float env = abs( pd ) < uPulse.z ? 0.5 + 0.5 * cos( 3.14159 * pd / uPulse.z ) : 0.0;
 		colour *= 1.0 + 0.3 * env * uPulse.y * pw * exp( -s / 1.6 ) * ( 1.0 - plug );
@@ -1256,6 +1275,7 @@ export function createHeartMaterial() {
 			uLadPlaque: { value: litFrom(0xe4dac6) },
 			uOverlayEdge: { value: -1 },
 			uFocus: { value: new THREE.Vector4(0, 0, 0, 0) },
+			uHand: { value: new THREE.Vector4(0, 0, 0, 0) },
 	});
 	uniforms.uTreeCol = { value: TREE_COLORS.map((h) => litFrom(h)) };
 	Object.assign(uniforms, HEART_FLOW);
