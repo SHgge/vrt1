@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 15:58 +0800 | HEAD at update: a6d0fdc (+ this commit) | Branch: dev
+Updated: 2026-12-11 16:07 +0800 | HEAD at update: 2e98201 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -17,7 +17,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   Sound burst fix afa115e. Route V audit 22/22 (lesson 14a6522).
   HEADSET 06:41Z (8082 @25d964a): approach in/out PASS, ride one 29 ms hitch -> FIXED 37656a0 (packed geometries
   warmed at boot); re-run DC-W3-RIDE; qa window fields DONE 70488d1.
-  HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 5783f34 (DEV_PORT=8082 bash tools/dev.sh there).
+  HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 2e98201 (DEV_PORT=8082 bash tools/dev.sh there).
   u01 34/35 under load (qa F-8): rerun quiet before release. Byte gate = perf.sh --prod (PERF_BUDGET E.1.0).
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 
@@ -33,8 +33,7 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
 
 - Committed: art 053826e, lesson 14a6522, render cdb1ada, art D-051 d408d86 (M 110), sim D-051 ff4c970 (particles; read as a
   thin line at section scale -> D-052 wall close-up 5b6e9db).
-- RUNNING (mid-edit, snapshot refs/wip/20261211-155537): xr -> L3 card band move for M ~160 (params-v31 SECTION_SCALE), AP-4 glide patch, UI_SideCard_Wide split; files
-  src/core, src/ui, src/scenes/{u02-world,stage,upload-gate}.js, UI_RULES, DEVICE_CHECKS, evidence T-009/zoom2.
+- xr DONE 2e98201: M 145 (160/165 do not fit), elev 13.1, split side card, AP-4 fix; DC-077/078. Gzip headroom 9.3 kB.
   art D-052 close-up DONE a6d0fdc (M 3000, lining 4 um -> V.note.21; xr: tilt 30). sim -> src/sim/wall-ldl.js (new),
   audits-v31.js, a dev hook, evidence T-009/wallcu-ldl.
   bio DONE 4d8ad02 (M rule: use 165 not 160; V.note.20 after NOTE.note.5 -> lesson; close-up rules D-5 sent to art).
