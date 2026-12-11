@@ -722,6 +722,8 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 		g.atDock = false;
 		g.dockAt = Infinity;
 		g.easeTo = null;
+		// Taken again during the snap into a zone: the zone is free again.
+		if (g.easeZone && g.easeZone.holds === g.id) g.easeZone.holds = null;
 		g.easeZone = null;
 	}
 

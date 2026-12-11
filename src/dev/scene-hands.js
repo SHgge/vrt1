@@ -31,6 +31,17 @@
  *                    for real time, about 4 minutes) and stores the audit
  *                    row `hands-heart`:
  *                      bash tools/shot.sh --timeout 240000 xr dev=hands slice=heart only=selftest
+ *   slice=world      SLICES B AND C ON THE REAL ROUTE V WORLD (the stage
+ *                    and `createU02World` with `hands=1`, no lesson): with
+ *                    only=selftest one run enters the rescue at the section
+ *                    (L3), finishes it with ONE emulated controller (poke
+ *                    1-0-3, push the wire, squeeze the balloon into the band,
+ *                    let go), replays it with skip(), then enters, skips
+ *                    and leaves the twin lab; the world's own state must
+ *                    follow (flow back, the strip, the `section` event).
+ *                    Stores the audit rows `hands-rescue` and `hands-twin`.
+ *                    About 70 s:
+ *                      bash tools/shot.sh --timeout 240000 xr dev=hands slice=world only=selftest audit=1
  *                    `hint=<what>:<level>` (free play): a wordless hint on
  *                    from the start (src/core/hands-hint.js): take, pinch,
  *                    open, or onboard (the first-minute pair with its hint)
@@ -57,21 +68,26 @@ import { addWorldMixSink, getFadeLog } from '../core/fade.js';
 import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { createSceneFog, setCalmMix, setWorldMix } from '../render/fog.js';
 import { getSessionState, leaveCalm, subscribeSessionState } from '../core/session-state.js';
+import { magValue, scaleValue } from '../scenes/strip-values.js';
 import { startCore, updateCore } from '../core/core.js';
 import { HAND_HINT } from '../core/hands-hint.js';
 import { HEART_PHASE } from '../bio/heart-model.js';
 import { HEART_SLICE } from '../core/hands-heart.js';
 import { HEART_SQUEEZE } from '../sim/heart-squeeze.js';
+import { STRINGS } from '../lesson/strings.js';
 import { createBody } from '../bio/body.js';
 import { createCardiacDriver } from '../sim/cardiac.js';
 import { createGlove } from '../bio/hands-kit.js';
 import { createLadStory } from '../sim/body-u02.js';
+import { createStage } from '../scenes/stage.js';
 import { createTargetPlate } from '../core/target-plate.js';
 import { createU02Room } from '../core/u02-room.js';
+import { createU02World } from '../scenes/u02-world.js';
 import { createWorldHands } from '../core/hands-world.js';
 import { getHapticCounts } from '../core/haptics.js';
 import { getPlacement } from '../core/placement.js';
 import { handsAuditRows } from './audit-run.js';
+import { u02StageOptions } from '../scenes/u02-lesson.js';
 
 const round = (n, k = 1000) => Math.round(n * k) / k;
 const BEAT_S = 60 / 70;
@@ -193,6 +209,7 @@ export function startDevScene(globals, frameHooks, options) {
 	const params = options.params || {};
 	const query = params.query || {};
 	if (query.slice === 'heart') return startHeartSlice(globals, frameHooks, options);
+	if (query.slice === 'world') return startWorldSlice(globals, frameHooks, options);
 	const only = String(query.only || '')
 		.split(',')
 		.map((s) => s.trim());
@@ -594,6 +611,43 @@ export function startDevScene(globals, frameHooks, options) {
 		check('ray UI: a far target is aimed at and pressed with the trigger as before', hover && uiPresses === u0 + 1, { hover: !!hover, presses: uiPresses - u0 });
 		await rest('left');
 
+		// 10b A zone is free again when its object is taken back DURING the
+		// snap (the layer's `lift`; found with slice C's chips).
+		const chip = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 8), lambert(0x5fcfe0, 'Dev_ChipMaterial'));
+		chip.name = 'Dev_Chip';
+		reachPoint(0.3, 0.1, 0.34, chip.position);
+		const slot = new THREE.Object3D();
+		slot.name = 'Dev_Slot';
+		reachPoint(0.3, -0.04, 0.3, slot.position);
+		scene.add(chip, slot);
+		// (The bench's own things stand aside meanwhile: nothing else is in reach.)
+		bench.position.y -= 1;
+		hands.addGrabbable({ id: 'Dev_Chip', object: chip, radius: 0.035 });
+		hands.addZone({ id: 'Dev_Slot', object: slot, radius: 0.06, accepts: ['Dev_Chip'] });
+		const holds = () => st().zones.find((z) => z.id === 'Dev_Slot').holds;
+		await rest('right');
+		await palmTo('right', posOf(chip).add(V(0.02, 0, 0.06)));
+		await setButton('right', 'squeeze', 1);
+		const chipOff = posOf(chip).sub(hands.palm('right', V(0, 0, 0)));
+		await palmTo('right', posOf(slot).sub(chipOff).add(V(0.03, 0, 0)));
+		const overSlot = st().hands.right.zone === 'Dev_Slot';
+		device('right').updateButtonValue('squeeze', 0);
+		await frames(3);
+		const snapping = gr('Dev_Chip').state === 'dock' && holds() === 'Dev_Chip';
+		device('right').updateButtonValue('squeeze', 1);
+		await frames(4);
+		const backInHand = hands.holderOf('Dev_Chip') === 'right';
+		const freed = holds() === null;
+		await setButton('right', 'squeeze', 0, 2);
+		await until(() => gr('Dev_Chip').state === 'idle', 3);
+		check('zone: an object taken back DURING its snap frees the zone, which then accepts it again', overSlot && snapping && backInHand && freed && !!gr('Dev_Chip').zone && holds() === 'Dev_Chip', { overSlot, snapping, backInHand, freed, zone: gr('Dev_Chip').zone ? gr('Dev_Chip').zone.id : null, holds: holds() });
+		hands.removeGrabbable('Dev_Chip');
+		hands.removeZone('Dev_Slot');
+		scene.remove(chip, slot);
+		await rest('right');
+		bench.position.y += 1;
+		await frames(3);
+
 		// 11 The audit rows.
 		const counts = st().counts;
 		check('counts: grabs, a pull, a turn, a drop, docks, touches and pulses all happened', counts.grabs >= 5 && counts.pulls >= 1 && counts.turns >= 1 && counts.drops >= 1 && counts.docks >= 2 && counts.touches >= 2 && counts.pulses > 0, counts);
@@ -649,6 +703,309 @@ export function startDevScene(globals, frameHooks, options) {
 		haptics: { enumerable: true, get: () => ({ requested: getHapticCounts(), received: { left: pulses.left.length, right: pulses.right.length } }) },
 		ui: { enumerable: true, get: () => ({ presses: uiPresses, touches, interactions: interactions.getStats(), fades: getFadeLog().slice(-4) }) },
 		events: { enumerable: true, get: () => events.slice(-40) },
+	});
+	return { ready, done, report: () => report, auditRows: () => handsAuditRows() };
+}
+
+// ── Slices B and C on the real route V world ────────────────────────────
+
+function startWorldSlice(globals, frameHooks, options) {
+	const { scene, camera, renderer, player, controllers } = globals;
+	const params = options.params || {};
+	const query = params.query || {};
+	const selftest = String(query.only || '').split(',').includes('selftest');
+	const started = performance.now();
+	const launch = scene.getObjectByName('UI_LaunchPanel');
+	if (launch) launch.visible = false;
+	const cockpit = scene.getObjectByName('Cockpit_Root');
+	for (const n of ['Cockpit_Frame', 'Cockpit_Console', 'Cockpit_Lamp']) {
+		const o = cockpit && cockpit.getObjectByName(n);
+		if (o) o.visible = false;
+	}
+	const core = startCore({ renderer, scene, camera, player, cockpit });
+	const interactions = core.interactions;
+	if (!scene.fog) scene.fog = createSceneFog();
+	addWorldMixSink((wf, wc, cg, cc) => {
+		setWorldMix(wf, wc);
+		setCalmMix(cg, cc);
+	});
+	// The stage and the world exactly as src/scenes/lesson-app.js and
+	// u02-lesson.js build them for `?preview=1&u02=1&hands=1`; no lesson.
+	const stage = createStage({ scene, interactions, cockpit, ...u02StageOptions() });
+	const events = [];
+	stage.setEmitter((e) => {
+		events.push(e);
+		if (events.length > 300) events.shift();
+		return false;
+	});
+	let world = null;
+	let hands = null;
+	let cutRoot = null;
+	/** Frames in which the section itself was drawn at L3 while watched. */
+	let watch = false;
+	let sectionSeen = 0;
+	frameHooks.push((delta) => {
+		updateCore(delta);
+		stage.update(delta, performance.now() / 1000);
+		if (world) world.update(delta);
+		stage.endFrame();
+		if (watch && world.place === 'L3' && cutRoot.visible) sectionSeen++;
+		const run = waiters.splice(0, waiters.length);
+		for (let i = 0; i < run.length; i++) run[i]();
+	});
+	const ready = createU02World({ scene, stage, interactions, cockpit, camera, renderer, route: 'main', search: '?preview=1&u02=1&hands=1' })
+		.then((w) => {
+			world = w;
+			hands = w.hands.layer;
+			cutRoot = scene.getObjectByName('U02_CutawayWorld');
+			return renderer.compileAsync ? renderer.compileAsync(scene, camera).then(() => true) : true;
+		})
+		.catch((err) => {
+			console.error('[PAGE_ERROR] dev=hands slice=world: the world could not be built:', err);
+			return false;
+		});
+
+	const results = [];
+	let part = 'rescue';
+	let status = selftest ? 'waiting' : 'off';
+	const check = (name, pass, detail = '') => results.push({ part, name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+	const D = createDriver({ player, controllers, interactions, hands: { palm: (h, out) => hands.palm(h, out), tip: (h, out) => hands.tip(h, out) }, shot: !!params.shot });
+	const { V, device, raySpace, posOf, quatOf, stubActuators, setDevice, palmTo, tipTo, setButton, rest, lookDown, take } = D;
+	const strip = () => (stage.stripContent ? stage.stripContent.values : null);
+	const seen = (type, what, from = 0) => events.slice(from).some((e) => e.type === type && e.what === what);
+	const hintNow = () => world.hands.status().hint;
+	/** The hand moved by `delta` in `steps` frames (a stroke, not a jump). */
+	async function slide(hand, delta, steps = 10) {
+		const from = posOf(raySpace(hand));
+		for (let i = 1; i <= steps; i++) {
+			setDevice(hand, from.clone().addScaledVector(delta, i / steps));
+			await frames(1);
+		}
+		await frames(2);
+	}
+
+	async function run() {
+		status = 'running';
+		await until(() => world && controllers.left && controllers.right && getPlacement().placed && getPlacement().phase === 'idle', 40);
+		await frames(10);
+		stubActuators();
+		lookDown(34);
+		const R = world.hands.rescue;
+		const T = world.hands.twin;
+		const lever = world.cut.lever;
+		const story = world.cut.story;
+		const SHORT = STRINGS['STRIP.fld.time.7'];
+		// ONE HAND: the left controller is away for the whole run.
+		device('left').connected = false;
+		await until(() => !hands.status().hands.left.tracked, 3);
+		await rest('right');
+
+		// 0 The place: only at the section.
+		await world.showBody();
+		const refused = R.enter({ waitMinutes: 0 });
+		check('rescue: enter() is refused away from the section (L3)', refused === false && !R.active, { place: world.place });
+		await world.goTo('L3');
+		await until(() => world.place === 'L3' && cutRoot.visible, 8);
+		await frames(20);
+		// The lesson's W7 lever stands there (hands=0 path); the rescue takes its place.
+		world.cut.holdTool('wire');
+		lever.show(true);
+		await frames(4);
+		const leverShown = lever.status().visible;
+		const e0 = events.length;
+		const entered = R.enter({ waitMinutes: 0 });
+		await frames(6);
+		check('rescue: enter() at L3 makes the world\'s section blocked by itself (tear, clot, no tool, state "blocked"), the strip clock «Товчилсон», the W7 lever away, saved 50 from the first frame', entered && R.active && R.step === 'call' && world.cut.state === 'blocked' && story.tear >= 1 && story.fill >= 1 && story.tools.hold.value === 0 && !world.cut.flowBack && strip()[2] === SHORT && leverShown && !lever.status().visible && R.result.saved === 50, { state: world.cut.state, tear: story.tear, fill: story.fill, strip: strip(), lever: lever.status().visible, saved: R.result.saved });
+		lever.show(true);
+		await frames(3);
+		check('rescue: a lever shown while the slice is active is away again within a frame (the W7 lever never beside the tools)', !lever.status().visible, lever.status().visible);
+
+		// 1 THE CALL: the hint names the next key; 1-0-3 with the fingertip.
+		world.hands.hint('call', 2);
+		await frames(40);
+		const h1 = hintNow();
+		check('hint call: the ring at the next key, a pointing ghost hand on it', h1.form === 'r-poke' && !!h1.ring && !!h1.ghost && h1.ghost.where === 'r-poke', h1);
+		await take('w1-call-hint');
+		world.hands.hint('call', 0);
+		for (let i = 0; i < 6 && R.step === 'call'; i++) {
+			const a = R.target();
+			if (!a) break;
+			const c = posOf(a.object);
+			const n = V(0, 0, 1).applyQuaternion(quatOf(a.object));
+			await tipTo('right', c.clone().addScaledVector(n, 0.1));
+			await tipTo('right', c.clone().addScaledVector(n, 0.004));
+			await frames(4);
+			await tipTo('right', c.clone().addScaledVector(n, 0.1));
+			await frames(24);
+		}
+		const toWire = await until(() => R.step === 'wire', 4);
+		check('call: the keys poked in the number\'s order make the call (events through stage.emit, flag `called`), then the wire handle stands on the tray', toWire && R.called && !R.across && seen('hands', 'call-key', e0) && seen('hands', 'called', e0), { step: R.step, called: R.called });
+
+		// 2 THE WIRE: take the torquer, push it in strokes.
+		const P = R.module.parts;
+		await palmTo('right', posOf(P.handle.grip).add(V(0, 0.03, 0.03)));
+		world.hands.hint('wire', 2);
+		await frames(30);
+		const h2a = hintNow().form;
+		await setButton('right', 'trigger', 1);
+		await setButton('right', 'trigger', 0);
+		world.hands.hint('push', 2);
+		await frames(30);
+		const h2b = hintNow();
+		check('hint wire / push: "take" at the handle, then "push" (a fist that slides along the rail) once it is in the hand', h2a === 'r-take' && h2b.form === 'r-push' && !!h2b.ghost, { before: h2a, after: h2b.form, ghost: h2b.ghost });
+		await take('w2-wire-hint');
+		world.hands.hint('push', 0);
+		const w0 = R.status().wire;
+		const railM = w0.strokesNeeded > 0 ? w0.acrossM / w0.strokesNeeded : 0.2;
+		for (let i = 0; i < 14 && R.step === 'wire'; i++) {
+			await slide('right', V(railM, 0, 0));
+			if (R.step !== 'wire') break;
+			await slide('right', V(-railM, 0, 0));
+		}
+		const toBalloon = await until(() => R.step === 'balloon', 8);
+		check('wire: pushed in strokes the wire crosses the clot on the world\'s section (the story\'s tools >= 1), flag `across`, then the inflator stands on the tray', toBalloon && R.across && !R.stent && story.tools.hold.value >= 1 && seen('hands', 'wire-across', e0), { step: R.step, toolsV: story.tools.hold.value, strokes: R.status().wire.strokes });
+
+		// 3 THE BALLOON: take it, squeeze the needle into the band, let go.
+		world.hands.hint('pump', 1);
+		await frames(20);
+		const h3p = hintNow().form;
+		await palmTo('right', posOf(P.inflator.grip).add(V(0, 0.01, 0.05)));
+		await setButton('right', 'squeeze', 1);
+		await until(() => hands.holderOf('Rescue_Inflator') === 'right', 3);
+		await setButton('right', 'squeeze', 0, 6);
+		world.hands.hint('squeeze', 2);
+		await frames(30);
+		const h3a = hintNow();
+		await take('w3-balloon-hint');
+		await setButton('right', 'trigger', 0.72, 4);
+		const opened = await until(() => R.stent, 14);
+		world.hands.hint('release', 1);
+		await frames(10);
+		const h3b = hintNow().form;
+		world.hands.hint('balloon', 1);
+		await frames(4);
+		const h3c = hintNow().form;
+		world.hands.hint('balloon', 0);
+		check('hint pump / squeeze / release (and "balloon" for all three): "take" at the inflator, "squeeze" beside the holding hand, "let go" once the stent is open', h3p === 'r-take' && h3a.form === 'r-squeeze' && !!h3a.ghost && h3a.ghost.where === 'hand' && h3b === 'r-open' && h3c === 'r-open', { pump: h3p, squeeze: h3a.form, ghost: h3a.ghost, release: h3b, balloon: h3c });
+		check('balloon: the needle in the band for the hold opens the stent (the story\'s tools at 3, flag `stent`); the flow is not back while the hand squeezes; the strip still «Товчилсон»', opened && story.tools.hold.value >= 2.99 && !world.cut.flowBack && strip()[2] === SHORT && seen('hands', 'stent-open', e0), { toolsV: story.tools.hold.value, strip: strip() });
+		await setButton('right', 'trigger', 0, 4);
+		const back = await until(() => world.cut.flowBack, 14);
+		const finished = await until(() => R.done, 8);
+		await frames(10);
+		check('flow back: the hand lets go, the story brings the flow back and the WORLD follows: `cut.flowBack`, state "restored", its `section` flow-back event, the strip clock no longer «Товчилсон»; the slice is done with the call\'s result', back && finished && world.cut.state === 'restored' && seen('section', 'flow-back', e0) && seen('hands', 'flow-back', e0) && seen('hands', 'rescue-done', e0) && strip()[2] !== SHORT && R.result.saved === 50 && R.called && R.across && R.stent, { state: world.cut.state, strip: strip(), result: { saved: R.result.saved, savedClass: R.result.savedClass } });
+		check('one hand: the whole rescue was done with the right hand alone', !hands.status().hands.left.tracked, hands.status().hands.left);
+		lookDown(8);
+		await frames(4);
+		await take('w4-flow-back');
+		lookDown(34);
+
+		// 4 The replay after a two-hour wait, and "Skip step".
+		await rest('right');
+		R.leave();
+		const e1 = events.length;
+		const again = R.enter({ waitMinutes: 120 });
+		await frames(6);
+		check('replay: enter() again takes the tools out and blocks the same section (the world\'s `flowBack` false again, state "blocked", «Товчилсон»); the result is the call\'s (saved 15 after 120 min)', again && R.step === 'call' && !R.called && !world.cut.flowBack && world.cut.state === 'blocked' && story.tools.hold.value === 0 && story.fill >= 1 && strip()[2] === SHORT && R.result.saved === 15, { state: world.cut.state, flowBack: world.cut.flowBack, saved: R.result.saved, strip: strip() });
+		const skipped = R.skip();
+		const backAgain = await until(() => world.cut.flowBack && world.cut.state === 'restored', 4);
+		check('skip: the section is reopened at once and the world follows (flow back, "restored", its `section` event, the strip); done, every flag set, the call\'s result stands', skipped && backAgain && R.done && R.called && R.across && R.stent && seen('section', 'flow-back', e1) && seen('hands', 'rescue-done', e1) && strip()[2] !== SHORT && R.result.saved === 15, { state: world.cut.state, strip: strip() });
+		R.leave();
+		const idleSkip = R.skip();
+		await until(() => world.cut.flowBack, 4);
+		check('skip without enter(): it enters by itself at the section, reopens it and is done', idleSkip && R.done && world.cut.flowBack, { active: R.active });
+		R.enter({ waitMinutes: 0 });
+		await frames(4);
+		await world.goTo('L2');
+		await frames(6);
+		check('leaving the section puts the slice away by itself', !R.active && world.place === 'L2', { active: R.active, place: world.place });
+
+		// ── Slice C: the twin lab in the section's place ──
+		part = 'twin';
+		const e2 = events.length;
+		sectionSeen = 0;
+		watch = true;
+		// The lesson's way: enter() inside the covered frame of its own level change.
+		let inLab = null;
+		await world.goTo('L3', { onSwap: () => (inLab = T.enter({ pull: false })) });
+		watch = false;
+		await frames(8);
+		const lab = scene.getObjectByName('Twin_Root');
+		check('twin: enter() inside the covered frame of a level change is at once (true, no fade of its own): at L3 with the lab in the section\'s place, the section never drawn, the handle held back, the lever and the dials away', inLab === true && T.active && T.phase === 'setup' && world.place === 'L3' && !cutRoot.visible && sectionSeen === 0 && !!lab && lab.visible && !lever.status().visible && T.status().pullAllowed === false, { inLab, place: world.place, sectionSeen, phase: T.phase });
+		world.hands.hint('chip', 2);
+		await frames(30);
+		const hChip = hintNow();
+		world.hands.hint('pull', 1);
+		await frames(6);
+		const hHeld = hintNow().form;
+		check('twin: the strip is the lab\'s own (its magnification and scale, the clock «Зогссон»), no note of the hidden section; the rescue cannot be entered there', strip()[0] === magValue(50) && strip()[1] === scaleValue(50) && strip()[2] === STRINGS['STRIP.fld.time.1'] && stage.stripContent.note === '' && R.enter({}) === false, { strip: strip(), note: stage.stripContent.note });
+		T.setPullAllowed(true);
+		const allowed = T.status().pullAllowed === true;
+		await frames(6);
+		const hPull = hintNow();
+		world.hands.hint('pull', 0);
+		check('hint chip / pull: a chip in the pool is marked with a ghost hand closing on it; the handle is marked only once the lesson has freed it', hChip.form === 'r-take' && !!hChip.ghost && hHeld === null && hPull.form === 'r-take' && !!hPull.ring, { chip: hChip.form, held: hHeld, pull: hPull.form });
+		T.skip();
+		await frames(12);
+		const r = T.result;
+		check('twin: setPullAllowed(true) frees the handle; skip() gives a finished run (a count for each twin, never 0 or 100), `done`, the `result` event through stage.emit; the strip clock is no longer «Зогссон»', allowed && T.done && r.kA > 0 && r.kA < 100 && r.kB > 0 && r.kB < 100 && seen('hands', 'result', e2) && strip()[2] !== STRINGS['STRIP.fld.time.1'], { kA: r.kA, kB: r.kB, hA: r.hA, hB: r.hB, strip: strip() });
+		lookDown(8);
+		await frames(4);
+		await take('w5-twin');
+		lookDown(34);
+		const leaving = T.leave();
+		const out = await leaving;
+		await frames(8);
+		check('twin: leave() in view is ONE fade of its own back to the section (a promise; lab off, section drawn, the section\'s own strip)', typeof leaving.then === 'function' && out === true && !T.active && cutRoot.visible && !lab.visible && strip()[0] !== magValue(50), { strip: strip() });
+		const entering = T.enter();
+		const inAgain = await entering;
+		await frames(6);
+		let left = null;
+		await world.goTo('L0', { onSwap: () => (left = T.leave()) });
+		await frames(6);
+		check('twin: enter() in view is ONE fade of its own (a promise); a level change away puts the lab away by itself, and leave() inside that covered frame is a plain true', typeof entering.then === 'function' && inAgain === true && left === true && !T.active && !lab.visible && world.place === 'L0', { inAgain, left, active: T.active, place: world.place });
+		await rest('right');
+		device('left').connected = true;
+		await frames(6);
+	}
+
+	let finish = null;
+	const done = new Promise((resolve) => (finish = resolve));
+	function end(state) {
+		status = state;
+		if (hands)
+			for (const key of ['rescue', 'twin']) {
+				const mine = results.filter((x) => x.part === key);
+				const failed = mine.filter((x) => !x.pass);
+				hands.setSelftest({ status, pass: status === 'done' && mine.length > 0 && failed.length === 0, failed, results: mine, world: true }, `${key}-world`);
+			}
+		finish(true);
+	}
+	if (selftest) {
+		if (!new URLSearchParams(location.search).has('xr')) {
+			check('selftest: needs the emulated XR frame (add xr=1)', false);
+			end('skipped');
+		} else
+			renderer.xr.addEventListener('sessionstart', () =>
+				setTimeout(() => {
+					if (status !== 'waiting') return;
+					run()
+						.then(() => end('done'))
+						.catch((e) => {
+							check('selftest crashed', false, String(e && e.stack ? e.stack : e));
+							end('crashed');
+						});
+				}, 300),
+			);
+	} else finish(true);
+
+	const report = { name: 'hands', options: { slice: 'world', selftest } };
+	Object.defineProperties(report, {
+		sinceStartMs: { enumerable: true, get: () => Math.round(performance.now() - started) },
+		selftest: { enumerable: true, get: () => ({ status, pass: status === 'done' && results.length > 0 && results.every((x) => x.pass), failed: results.filter((x) => !x.pass), checks: results.length, results }) },
+		place: { enumerable: true, get: () => (world ? world.place : null) },
+		hands: { enumerable: true, get: () => (world ? world.hands.status() : null) },
+		events: { enumerable: true, get: () => events.slice(-40).map((e) => `${e.type}:${e.what || e.level || e.id || ''}`) },
+		fades: { enumerable: true, get: () => getFadeLog().slice(-12) },
 	});
 	return { ready, done, report: () => report, auditRows: () => handsAuditRows() };
 }

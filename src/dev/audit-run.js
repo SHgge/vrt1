@@ -188,6 +188,28 @@ export function handsAuditRows(layer = getHandsLayer(), interactions = getIntera
 				data: { selftest: th, status: hs },
 			});
 		}
+		// Slices B and C: the module's own proof (`?dev=hands-rescue`,
+		// `?dev=twin-lab`) and the proof on the real world (`?dev=hands&
+		// slice=world`), whichever this page ran; else the live look only.
+		// (`?dev=twin-lab` returns its own `hands-twin` row: none here then.)
+		for (const key of ['rescue', 'twin']) {
+			const f = layer.features ? layer.features[key] : null;
+			const own = layer.selftest(key);
+			const onWorld = layer.selftest(`${key}-world`);
+			if ((!f && !own && !onWorld) || (key === 'twin' && own && !onWorld)) continue;
+			const held = key === 'rescue' ? layer.holderOf('Rescue_Inflator') || layer.holderOf('Rescue_Wire') : null;
+			const calmOk = !calm || !held;
+			rows.push({
+				id: `hands-${key}`,
+				pass: (own ? !!own.pass : true) && (onWorld ? !!onWorld.pass : true) && calmOk,
+				detail:
+					(onWorld ? `on the route's own world: ${said(onWorld)}` : own ? `the module alone: ${said(own)}` : `no selftest stored: the live look only (?dev=hands&slice=world&only=selftest&xr=1 proves the slice on the world)`) +
+					(onWorld && own ? `; the module alone: ${said(own)}` : '') +
+					(f ? `; active ${f.active}, ${key === 'rescue' ? `step ${f.step}` : `phase ${f.phase}`}, done ${f.done}` : '') +
+					(calmOk ? '' : '; in a calm state but a hand still holds a tool'),
+				data: { selftest: own, world: onWorld },
+			});
+		}
 		return rows;
 	}
 	const near = [];

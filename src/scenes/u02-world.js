@@ -1125,6 +1125,10 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	let ecgWanted = false;
 	/** hands=1 only (D-056): `world.hands` (src/core/hands-world.js) and its slice A. */
 	let handHeart = null;
+	/** hands=1 only: slice B (the rescue by hand) and slice C (the twin lab)
+	 *  behind `world.hands` (src/core/hands-world.js; UI_RULES J.27). */
+	let handRescue = null;
+	let handTwin = null;
 	let handsApi = { on: false };
 	let heartState = 'rest';
 	let infarctShown = false;
@@ -1166,6 +1170,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					ageDial.show(false);
 					replayDial.show(false);
 					lever.show(false);
+					if (handTwin) handTwin.away();
 				},
 				// The zoomed object's anchor (J.17 ruling 4; J.20 ruling 12): the
 				// PLAQUE's middle at the throat (where the deposit is thickest),
@@ -1261,7 +1266,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				cutSound = null;
 				const back = wallReturnAge;
 				wallReturnAge = null;
-				if (e.to === 'L3') {
+				if (e.to === 'L3' && !(handTwin && handTwin.active)) {
 					// V3.1: from the tear on the story's numbers stand (no seek).
 					if (storyDriven()) {
 						cutSound = cutName;
@@ -1350,6 +1355,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			return [fill('STRIP.fld.mag', { MAG: num(M) })[0], '', time, thinValue(0)];
 		}
 		if (L === 'L3') {
+			// hands=1, slice C: the lab's own magnification, scale and clock.
+			if (handTwin && handTwin.active) return handTwin.strip();
 			// V3.1 (bio 2026-12-09 V3.1 defects 1-2, F-154 rounds 9-11): ONE
 			// clock per frame, read from the section's own time mode: the age
 			// hold «Секундэд {MO} сар», the clot hold «{R}× хурдан», the tear
@@ -1389,7 +1396,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	function noteList() {
 		const n = [];
 		const L = place;
-		if (L === 'room') return n;
+		// (hands=1, slice C: none of the hidden section's notes; the lesson pins its own.)
+		if (L === 'room' || (handTwin && handTwin.active)) return n;
 		if (BODY_LEVEL_IDS.has(L)) {
 			// V3.1 W6 (bio E-6, Q3): V.note.16 and V.note.14 with the blocked
 			// heart; W8 (c) reopened: V.note.18 (the trace panel is absent).
@@ -1541,8 +1549,53 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				setEcg(ecgWanted);
 				pushStrip();
 			},
+			// Slice B on the section at L3: what only the world can do for it.
+			rescue: {
+				story,
+				cutFlow,
+				canEnter: () => place === 'L3' && cutRoot.visible,
+				blocked(replay) {
+					if (replay) flowBackSeen = balloonDone = false;
+					cutName = 'blocked';
+					if (levels.level === 'L3') {
+						cutSound = 'blocked';
+						blockModelFlow();
+					}
+					lever.show(false);
+					pushStrip();
+				},
+				balloonDone() {
+					balloonDone = true;
+				},
+				shortened(on) {
+					stentRun = on;
+					pushStrip();
+				},
+				pushStrip,
+			},
+			// Slice C in the section's place at L3 (a covered frame each way).
+			twin: {
+				goTo,
+				place: () => place,
+				pushStrip,
+				show(on) {
+					cutRoot.visible = !on;
+					lever.show(false);
+					ageDial.show(false);
+					replayDial.show(false);
+					room.offer([]);
+					// The hidden section is not heard; back, its sound as at the L3 swap.
+					cutSound = null;
+					if (on) blockModelFlow();
+					else if (storyDriven()) storySound();
+					else setCut(cutName);
+					pushStrip();
+				},
+			},
 		});
 		handHeart = handsApi.heart;
+		handRescue = handsApi.rescue;
+		handTwin = handsApi.twin;
 	}
 
 	registerWarmObjects([root, pod.group, ageDial.group, replayDial.group, lever.mesh, countdown.group, ...podParts]);
@@ -2150,6 +2203,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			HEART_PHASE.value.copy(driver.uniforms.uHeartPhase.value);
 			// Nothing is taken while the world glides or rides (UI-150, J.23 ruling 4).
 			if (handsApi.on) handsApi.update(delta, !gliding && place !== 'L4');
+			// The W7 lever never stands beside the rescue's own tools.
+			if (handRescue && handRescue.active) lever.show(false);
 			lad.update(delta);
 			body.syncLad();
 			if (heartState === 'blocked' && monitor.setEcgStLevel) monitor.setEcgStLevel(lad.stLevel);

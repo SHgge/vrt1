@@ -18,16 +18,25 @@
  *
  *   const hint = createHandsHint({ layer, scene, renderer, camera, parent,
  *     createGlove, heart, pair });
- *   hint.set(what, level) -> boolean   what: 'onboard' | 'take' | 'pinch' |
- *                                      'open'; level 0 (or an unknown
- *                                      `what`) = off; 1; 2
+ *   hint.set(what, level) -> boolean   what: one of HAND_HINT.whats;
+ *                                      level 0 (or an unknown `what`) =
+ *                                      off; 1; 2
  *   hint.update(delta)                 once per frame after the layer
  *   hint.status() -> object            dev, audits (allocates)
  *   hint.dispose()
  * What is shown follows the state, not the name alone: 'onboard' marks the
  * ball until a hand carries it and the ring after that; 'pinch' and 'open'
  * mark the heart on its stand while no hand holds it ('take'); a hint whose
- * act is already done shows nothing.
+ * act is already done shows nothing. Slice B's names (src/scenes/
+ * hands-rescue.js: 'call'; 'wire', 'push'; 'pump', 'squeeze', 'release',
+ * or 'balloon' for all three) show what the module's own `target()` names
+ * while the rescue stands at that step: poke the next key (a pointing ghost
+ * taps it), take the handle or the inflator (a ghost closes on it), push the
+ * handle to the right (a fist slides along the rail), squeeze the trigger,
+ * let it go (the index finger beside the holding hand). Slice C's
+ * (src/scenes/twin-lab.js): 'chip' marks a chip that lies in the pool while
+ * no hand carries one (the layer's own corner marks show the slot then);
+ * 'pull' marks the age handle to take, then the pull along the rail.
  *
  * Cost: one ring, two ghost gloves (one drawn at a time) and one line, all
  * built at boot and hidden, all on the halo's program (no new program); no
@@ -41,7 +50,17 @@ import { WORLD_MIX_UNIFORMS } from './fade.js';
 import { getSessionState } from './session-state.js';
 
 export const HAND_HINT = Object.freeze({
-	whats: Object.freeze(['onboard', 'take', 'pinch', 'open']),
+	whats: Object.freeze(['onboard', 'take', 'pinch', 'open', 'call', 'wire', 'push', 'balloon', 'pump', 'squeeze', 'release', 'chip', 'pull']),
+	/** Slice B: the step each of its names belongs to, and the form of each act it names. */
+	rescueStep: Object.freeze({ call: 'call', wire: 'wire', push: 'wire', balloon: 'balloon', pump: 'balloon', squeeze: 'balloon', release: 'balloon' }),
+	/** Slice C's grabbables (src/scenes/twin-lab.js). */
+	twinHandle: 'Twin_Handle',
+	twinChips: Object.freeze(['Twin_Chip_0', 'Twin_Chip_1', 'Twin_Chip_2', 'Twin_Chip_3', 'Twin_Chip_4', 'Twin_Chip_5']),
+	rescueForms: Object.freeze({ poke: 'r-poke', take: 'r-take', push: 'r-push', squeeze: 'r-squeeze', open: 'r-open' }),
+	/** The tapping ghost draws back this far from a key; the pushing fist
+	 *  slides this far along the rail (m). */
+	pokeM: 0.04,
+	pushM: 0.08,
 	color: 0x5fcfe0,
 	/** One pulse of the ring (UI-86: <= 1 Hz; UI-84: slow and smooth). */
 	ringPeriodS: 1.25,
@@ -97,12 +116,14 @@ const closing = (p) => (p < 0.2 ? 0 : p < 0.5 ? smooth((p - 0.2) / 0.3) : p < 0.
  * @param {{ layer: object, scene: THREE.Object3D, renderer: object,
  *   camera: THREE.Camera, parent: THREE.Object3D,
  *   createGlove: (side: string, o?: object) => object, heart?: object | null,
- *   pair?: () => (object | null) }} o
+ *   pair?: () => (object | null), rescue?: object | null, twin?: object | null }} o
  *   layer: src/core/hands.js; parent: a still seat-frame object (the
  *   layer's points are in its frame); heart: slice A (src/core/hands-heart.js);
- *   pair: the onboarding pair in force, or null
+ *   pair: the onboarding pair in force, or null; rescue: slice B ({ active,
+ *   step, target() }: src/core/hands-world.js); twin: slice C ({ active,
+ *   phase, pullAllowed }: src/scenes/twin-lab.js)
  */
-export function createHandsHint({ layer, scene, renderer, camera, parent, createGlove, heart = null, pair = () => null }) {
+export function createHandsHint({ layer, scene, renderer, camera, parent, createGlove, heart = null, pair = () => null, rescue = null, twin = null }) {
 	const ringMat = new THREE.MeshBasicMaterial({ color: H.color, transparent: true, opacity: 0, depthWrite: false, fog: false, toneMapped: false });
 	ringMat.name = 'Hands_Hint_RingMaterial';
 	const ring = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 48), ringMat);
@@ -132,9 +153,12 @@ export function createHandsHint({ layer, scene, renderer, camera, parent, create
 		holder.add(glove.group);
 		scene.add(holder);
 		holder.updateMatrixWorld(true);
-		// The palm's point in the hand frame.
+		// The palm's point in the hand frame, and the pointing fingertip's.
 		const palm = holder.worldToLocal(glove.palm.getWorldPosition(new THREE.Vector3()));
-		return { side, sx: side === 'left' ? -1 : 1, glove, holder, framePos, frameQuat, palm };
+		if (glove.setPose) glove.setPose(1, 0);
+		holder.updateMatrixWorld(true);
+		const tip = holder.worldToLocal(glove.tip.getWorldPosition(new THREE.Vector3()));
+		return { side, sx: side === 'left' ? -1 : 1, glove, holder, framePos, frameQuat, palm, tip };
 	}
 	const ghosts = { left: makeGhost('left'), right: makeGhost('right') };
 	const beamGeo = new THREE.PlaneGeometry(1, 1);
@@ -208,17 +232,20 @@ export function createHandsHint({ layer, scene, renderer, camera, parent, create
 		shown.radius = radius;
 	}
 
-	/** The ghost of `side` drawn with its hand frame at `pos` / `quat` under `space`. */
-	function drawGhost(side, space, pos, quat, gesture) {
+	/** The ghost of `side` drawn with its hand frame at `pos` / `quat` under
+	 *  `space`; `c` 0..1 = how far the gesture is. */
+	function drawGhost(side, space, pos, quat, gesture, c) {
 		const g = ghosts[side];
 		const other = ghosts[side === 'left' ? 'right' : 'left'];
 		other.holder.visible = false;
 		if (g.holder.parent !== space) space.add(g.holder);
 		g.holder.position.copy(pos);
 		g.holder.quaternion.copy(quat);
-		const c = closing((ghostT / H.gesturePeriodS) % 1);
 		if (gesture === 'press') posed(g, 1, c);
+		else if (gesture === 'unpress') posed(g, 1, 1 - c);
 		else if (gesture === 'release') posed(g, 1 - c, 1 - c);
+		else if (gesture === 'point') posed(g, 1, 0);
+		else if (gesture === 'fist') posed(g, 1, 1);
 		else posed(g, c, c);
 		g.holder.visible = true;
 		shown.ghost = side;
@@ -263,6 +290,42 @@ export function createHandsHint({ layer, scene, renderer, camera, parent, create
 					actor = freeSide();
 					tickHand = firstHand() || 'both';
 				}
+			}
+		} else if (what === 'chip' || what === 'pull') {
+			// Slice C: a chip in the pool to take; the age handle to take, then to pull.
+			let g = null;
+			if (twin && twin.active && what === 'pull') g = twin.pullAllowed && twin.phase !== 'settle' && twin.phase !== 'reset' ? layer.getGrabbable(H.twinHandle) : null;
+			else if (twin && twin.active && (twin.phase === 'setup' || twin.phase === 'result')) {
+				for (let i = 0; i < H.twinChips.length; i++) {
+					const c = layer.getGrabbable(H.twinChips[i]);
+					if (!c) continue;
+					// A chip is carried: the layer's own corner marks show its slot.
+					if (c.state === 'held' || c.state === 'pull') {
+						g = null;
+						break;
+					}
+					if (!g && !c.zone && c.state === 'idle') g = c;
+				}
+			}
+			if (g) {
+				holder = g.state === 'held' ? g.hand : null;
+				form = holder ? 'r-push' : 'r-take';
+				_at.copy(g.point);
+				radius = g.radius * g.k + HANDS.haloGapM;
+				actor = holder || freeSide();
+				tickHand = holder || firstHand() || 'both';
+			}
+		} else if (H.rescueStep[what]) {
+			// Slice B: the act its step waits for (the module's own `target()`).
+			const a = rescue && rescue.active && rescue.step === H.rescueStep[what] ? rescue.target() : null;
+			if (a && a.object) {
+				form = H.rescueForms[a.what] || null;
+				a.object.getWorldPosition(_at);
+				radius = a.radius + (a.what === 'poke' ? 0.008 : HANDS.haloGapM);
+				if (a.what === 'open') mode = 'out';
+				holder = a.hand;
+				actor = holder || freeSide();
+				tickHand = holder || firstHand() || 'both';
 			}
 		} else if (heart && heart.active) {
 			const g = layer.getGrabbable(heart.id);
@@ -327,8 +390,9 @@ export function createHandsHint({ layer, scene, renderer, camera, parent, create
 		}
 		ghostMat.opacity = H.ghostOpacity * smooth(ghostT / H.ghostFadeS);
 		beam.visible = false;
-		if (form === 'pinch' || form === 'open') {
-			// Beside the hand that holds the heart, on the back of that hand.
+		const c = closing((ghostT / H.gesturePeriodS) % 1);
+		if (form === 'pinch' || form === 'open' || form === 'r-squeeze' || form === 'r-open') {
+			// Beside the hand that holds the thing, on the back of that hand.
 			const grip = layer.gripOf(actor);
 			if (!grip) {
 				hideGhosts();
@@ -336,11 +400,28 @@ export function createHandsHint({ layer, scene, renderer, camera, parent, create
 			}
 			const g = ghosts[actor];
 			_p.set(g.sx * H.besideM, 0, 0).applyQuaternion(g.frameQuat).add(g.framePos);
-			drawGhost(actor, grip, _p, g.frameQuat, 'press');
+			drawGhost(actor, grip, _p, g.frameQuat, form === 'r-open' ? 'unpress' : 'press', c);
 			shown.where = 'hand';
 			return;
 		}
 		const g = ghosts[actor];
+		if (form === 'r-poke') {
+			// A pointing hand that comes down on the key from the student's
+			// side and draws back: the fingertip meets the key's face.
+			_z.copy(_head).sub(_at);
+			_z.y = 0;
+			if (_z.lengthSq() < 1e-6) _z.set(0, 0, 1);
+			_z.normalize().multiplyScalar(0.18);
+			_z.y = 0.1;
+			_z.normalize();
+			_x.crossVectors(UP, _z).normalize();
+			_y.crossVectors(_z, _x);
+			_q.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
+			_p.copy(g.tip).applyQuaternion(_q).negate().add(_at).addScaledVector(_z, H.pokeM * (1 - c));
+			drawGhost(actor, scene, _p, _q, 'point', c);
+			shown.where = form;
+			return;
+		}
 		if (form === 'take') {
 			// At the student's own working point, pointing at the heart.
 			layer.comfortPoint(_p, g.sx * H.pointSideM);
@@ -350,7 +431,7 @@ export function createHandsHint({ layer, scene, renderer, camera, parent, create
 			_x.crossVectors(UP, _z).normalize();
 			_y.crossVectors(_z, _x);
 			_q.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
-			drawGhost(actor, scene, _p, _q, 'grab');
+			drawGhost(actor, scene, _p, _q, 'grab', c);
 			// The line it points along, to the ring round the heart.
 			const from = H.beamFromM;
 			const len = _p.distanceTo(_at) - radius - from;
@@ -375,7 +456,12 @@ export function createHandsHint({ layer, scene, renderer, camera, parent, create
 		_x.crossVectors(UP, _z).normalize();
 		_q.setFromRotationMatrix(_m.makeBasis(_x, UP, _z));
 		_p.copy(g.palm).applyQuaternion(_q).negate().add(_at);
-		drawGhost(actor, scene, _p, _q, form === 'ring' ? 'release' : 'grab');
+		if (form === 'r-push') {
+			// A fist on the handle that slides to the student's right and back.
+			parent.updateWorldMatrix(true, false);
+			_p.addScaledVector(_x.set(1, 0, 0).transformDirection(parent.matrixWorld), H.pushM * c);
+		}
+		drawGhost(actor, scene, _p, _q, form === 'ring' ? 'release' : form === 'r-push' ? 'fist' : 'grab', c);
 		shown.where = form;
 	}
 
