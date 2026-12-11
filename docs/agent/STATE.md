@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 17:08 +0800 | HEAD at update: 7e57bd9 (+ this commit) | Branch: dev
+Updated: 2026-12-11 17:08 +0800 | HEAD at update: 1500ef3 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -35,7 +35,8 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
 - xr DONE 2e98201: M 145 (160/165 do not fit), elev 13.1, split side card, AP-4 fix; DC-077/078. Gzip headroom 9.3 kB.
   art D-052 close-up DONE a6d0fdc (M 3000, lining 4 um -> V.note.21; xr: tilt 30). sim close-up particles DONE 7cd4994.
 - xr close-up wired DONE 3c607b2 (L3W, audits 23/23). Owner headset 08:35-09:00Z on 2e98201: 90 fps, approach + ride PASS.
-- RUNNING (mid-edit, snapshot refs/wip/20261211-170818): lesson -> plan-u02.js, docs/lesson/* (close-up caption + narration DRAFT for bio); sound -> src/audio/*, docs/sound/*.
+- lesson DONE 1500ef3 (DRAFT V4-02.cap.3 + №46). RUNNING: sound -> src/audio/*, docs/audio/SOUND_LIST.md;
+  bio -> docs/reviews/bio-2026-12-11-closeup.md, FACTS/SCRIPT/GLOSSARY (close-up look, caption, teacher paragraph).
   render GLSL minifier DONE 6f199b2 (gzip -4.2 kB; qa: audit line-width row fails on prod builds, terser names).
   bio DONE 4d8ad02 (M rule: use 165 not 160; V.note.20 after NOTE.note.5 -> lesson; close-up rules D-5 sent to art).
 - NEXT: sim particle paths in the close-up, xr close-up level + fades, lesson W4 pages, render cost, refresh 8082, link.
