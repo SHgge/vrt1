@@ -28,7 +28,6 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
 2. Biology teacher reads every Update 01 student line (SCRIPT sections 31-37), TEACHER_GUIDE.md and WORKSHEET.md
    (D-025 item 6: no release before that). Physician read of the rows bio listed, if one is available.
 3. Then: fix what they find; release/* branch for the owner to merge (each push needs the owner's OK).
-Open minor: fov-16 specks; Inter-*.woff2 (owner OK); r-5 Cockpit_Sill; ECG colour unanswered.
 
 ## Uncommitted work expected
 
