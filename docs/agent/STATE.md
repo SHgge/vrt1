@@ -1,12 +1,12 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-12 02:27 +0800 | HEAD at update: a87703d (+ this commit) | Branch: dev
+Updated: 2026-12-12 02:32 +0800 | HEAD at update: 42a502a (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 Route V (`?preview=1&u02=1`) is the lesson under work; nothing of it is released.
 
-OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (33% at 2026-12-12 02:27 +0800). Instruction: keep working until the battery
+OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (33% at 2026-12-12 02:32 +0800). Instruction: keep working until the battery
   ends; take the better option where a question would be asked (D-056). Keep-awake: scratchpad/keep-awake.sh (sleeps the Mac after
   40 min without Claude activity). Battery discipline: check.sh, selftests, single shots; commit every green step.
 ACTIVE: T-011 (D-055..D-057): docs/agent/tasks/T-011-hands-on-study.md. The owner found V4 "too boring, like a
@@ -30,10 +30,12 @@ HEADSET TEST: port 8082, worktree scratchpad/headset-test @ ace9d21, LAN https:/
 - Studies committed: R14 ae1ebd5, lesson 26c785a, bio a9c2abf, synthesis df320a2. Hands layer 0e05ca0 (?dev=hands 34/34).
 - COMMITTED tonight: kit + hand heart ad94abe; sim 5578cde, 1288b12, 6691533; SLICE A world ef60844 + lesson H0/H1 baf0a71.
   Links (8082 @ baf0a71): lesson `?preview=1&u02=1&hands=1`; free play `?dev=hands` and `?dev=hands&slice=heart`.
-- BUILD RUNNING (snapshot refs/wip/20261212-022742), one file set each:
-  xr#1 -> wiring SLICE B (module a87703d, note scratchpad/slice-b-wiring.md) into u02-world.js as world.hands.rescue,
-    hints, audit row hands-rescue; then slice C if its module is complete. (Its last round ace9d21 is proven on the route.)
-  xr#3 -> SLICE C module: src/scenes/twin-lab.js, src/dev/scene-twin-lab.js, evidence T-011/twin, UI_RULES J.26.
+- BUILD RUNNING (snapshot refs/wip/20261212-023202), one file set each:
+  xr#1 -> wiring SLICE B (module a87703d, note scratchpad/slice-b-wiring.md) and SLICE C (module 42a502a, note in its file
+    comment) into u02-world.js as world.hands.rescue / world.hands.twin; hints; hands.js lift() zone fix; audit rows.
+  bio -> docs/reviews/bio-2026-12-12-hands-slices-build.md: URGENT ruling on twin chance (the healthier twin shows the same
+    or a higher count in 9-39 % of single runs), then the review of slices A / B / C from the evidence frames.
+  Free play (8082 must be moved to HEAD): ?dev=hands, ?dev=hands&slice=heart, ?dev=hands-rescue, ?dev=twin-lab.
   sound DONE 18fc220 (handsSound; calls sent to xr#1 and xr#2; lesson must drop sndMark() at artery-shut).
   lesson -> H8-01 (rescue), HT-01 (twins), `route=hands`: src/lesson/*, u02-lesson.js, scene-play.js, docs/lesson/*.
 - V4 QA 773868c: M-1..M-4, m-1, m-5 FIXED and proven on the route (baf0a71, ace9d21); m-2, m-3, m-4, m-6 open.
