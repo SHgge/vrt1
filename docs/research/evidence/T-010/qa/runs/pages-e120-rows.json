@@ -1,0 +1,1329 @@
+[
+{
+"file": "001-W0-01-p1",
+"panel": "cards",
+"rows": [
+"S0-01.pan.1",
+"S0-01.fld.1 (filled)",
+"S0-01.card.1"
+],
+"unmatched": []
+},
+{
+"file": "002-W0-02-p1",
+"panel": "full",
+"rows": [
+"V.pan.1"
+],
+"unmatched": []
+},
+{
+"file": "003-W0-02-p1",
+"panel": "calm",
+"rows": [
+"CALM.ttl.1",
+"S0-03.pan.2",
+"V.plate.1",
+"NAV.btn.3",
+"MENU.menu.1",
+"V.btn.5",
+"V.menu.2"
+],
+"unmatched": []
+},
+{
+"file": "004-W0-02-p2",
+"panel": "full",
+"rows": [
+"S0-03.fbr.1",
+"NAV.btn.1"
+],
+"unmatched": []
+},
+{
+"file": "005-W0-03-p1",
+"panel": "full",
+"rows": [
+"W0-03.ttl.1",
+"W0-03.pan.1",
+"NAV.btn.1"
+],
+"unmatched": []
+},
+{
+"file": "006-W0-03-p1",
+"panel": "calm",
+"rows": [
+"CALM.ttl.1",
+"CALM.pan.1",
+"V.plate.1",
+"NAV.btn.3",
+"MENU.menu.1",
+"V.btn.5",
+"V.menu.2"
+],
+"unmatched": []
+},
+{
+"file": "007-W0-03-p1",
+"panel": "calm",
+"rows": [
+"V.menu.2",
+"V.menu.1",
+"MENU.menu.16",
+"MENU.menu.11",
+"NAV.btn.2",
+"NAV.btn.3",
+"MENU.menu.1"
+],
+"unmatched": []
+},
+{
+"file": "008-W0-03-p2",
+"panel": "full",
+"rows": [
+"W0-03.pan.2",
+"SH.btn.1"
+],
+"unmatched": []
+},
+{
+"file": "009-W2-01-p0",
+"panel": "caption",
+"rows": [
+"V1-02.fbr.1"
+],
+"unmatched": []
+},
+{
+"file": "010-W2-01-p1",
+"panel": "caption",
+"rows": [
+"V2-02.fbr.2",
+"W2-01.cap.3"
+],
+"unmatched": []
+},
+{
+"file": "011-W3-01-p1",
+"panel": "full",
+"rows": [
+"V.ride.cap.1",
+"V.btn.1",
+"V.btn.2",
+"STRIP.fld.mag (filled)",
+"S4-04.cap.0 (filled)",
+"ROOM.cap.1 (filled)",
+"S0-06.cap.6 (filled)",
+"V.cap.1 (filled)",
+"V4-04.cap.1 (filled)",
+"V6-01.cap.1 (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"V.note.9"
+],
+"unmatched": []
+},
+{
+"file": "012-W3-01-p2",
+"panel": "caption",
+"rows": [
+"V3-03.cap.1",
+"S1-07.btn.1",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"V.note.9"
+],
+"unmatched": []
+},
+{
+"file": "013-W4-01-p1",
+"panel": "full",
+"rows": [
+"V4-02.cap.3",
+"STRIP.fld.mag (filled)",
+"S4-04.cap.0 (filled)",
+"ROOM.cap.1 (filled)",
+"S0-06.cap.6 (filled)",
+"V.cap.1 (filled)",
+"V4-04.cap.1 (filled)",
+"V6-01.cap.1 (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "014-W4-01-p2",
+"panel": "caption",
+"rows": [
+"W4-01.cap.1",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "015-W4-01-p3",
+"panel": "full",
+"rows": [
+"STEPV.exp.1",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "016-W4-02-p1",
+"panel": "caption",
+"rows": [
+"V4-02.cap.2",
+"STRIP.fld.mag (filled)",
+"S4-04.cap.0 (filled)",
+"ROOM.cap.1 (filled)",
+"S0-06.cap.6 (filled)",
+"V.cap.1 (filled)",
+"V4-04.cap.1 (filled)",
+"V6-01.cap.1 (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "017-W4-02-p2",
+"panel": "caption",
+"rows": [
+"V4-02.cap.2",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "018-W4-02-p3",
+"panel": "caption",
+"rows": [
+"V4-02.cap.2",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "019-W4-02-p4",
+"panel": "full",
+"rows": [
+"STEPV.exp.2",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "020-W4-03-p0",
+"panel": "full",
+"rows": [
+"STEPV.exp.2",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "021-W4-03-p1",
+"panel": "caption",
+"rows": [
+"V4-02.cap.2",
+"STRIP.fld.mag (filled)",
+"S4-04.cap.0 (filled)",
+"ROOM.cap.1 (filled)",
+"S0-06.cap.6 (filled)",
+"V.cap.1 (filled)",
+"V4-04.cap.1 (filled)",
+"V6-01.cap.1 (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "022-W4-04-p1",
+"panel": "full",
+"rows": [
+"STEPV.exp.3",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "023-W4-04-p2",
+"panel": "full",
+"rows": [
+"STEPV.exp.4a",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "024-W4-04-p3",
+"panel": "full",
+"rows": [
+"STEPV.exp.4b",
+"S0-07.pan.2",
+"V4-05.fbr.1",
+"V4-06.pan.1",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "025-W4-04-p4",
+"panel": "caption",
+"rows": [
+"W4-04.cap.1",
+"W4-04.btn.1",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "026-W4-04-p5",
+"panel": "caption",
+"rows": [
+"W4-04.call.1",
+"W4-04.btn.1",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "027-W4-04-p6",
+"panel": "caption",
+"rows": [
+"W4-04.call.2",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "028-W5-01-p0",
+"panel": "full",
+"rows": [
+"KEY.ath.1",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "029-W5-01-p1",
+"panel": "caption",
+"rows": [
+"NOTE.note.33",
+"S3-01.btn.1",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "030-W5-01-p2",
+"panel": "caption",
+"rows": [
+"V5-03.fbr.2",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "031-W5-01-p3",
+"panel": "caption",
+"rows": [
+"V5-03.fbr.2",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "032-W6-01-p1",
+"panel": "caption",
+"rows": [
+"V5-04.fbr.2",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "033-W6-01-p2",
+"panel": "full",
+"rows": [
+"V5-05.fbr.1",
+"V5-05.fbr.4",
+"V5-05.fbr.3",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "034-W6-02-p0",
+"panel": "full",
+"rows": [
+"V5-05.fbr.1",
+"V5-05.fbr.4",
+"V5-05.fbr.3",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "035-W6-02-p1",
+"panel": "figure",
+"rows": [
+"NAV.btn.1",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "036-W6-02-p2",
+"panel": "full",
+"rows": [
+"KEY.emb.1",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "037-W6-02-p3",
+"panel": "full",
+"rows": [
+"KEY.emb.1",
+"NAV.btn.1",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "038-W7-01-p2",
+"panel": "full",
+"rows": [
+"V6-01.cap.2",
+"STRIP.fld.mag (filled)",
+"S4-04.cap.0 (filled)",
+"ROOM.cap.1 (filled)",
+"S0-06.cap.6 (filled)",
+"V.cap.1 (filled)",
+"V4-04.cap.1 (filled)",
+"V6-01.cap.1 (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "039-W7-01-p3",
+"panel": "full",
+"rows": [
+"V6-01.cap.2",
+"V6-01.cap.1 (filled)",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "040-W7-01-p4",
+"panel": "full",
+"rows": [
+"V6-01.cap.2",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "041-W7-01-p4",
+"panel": "full",
+"rows": [
+"V6-02.fbr.2",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "042-W8-01-p0",
+"panel": "full",
+"rows": [
+"V6-03.fbr.1",
+"V6-03.fbr.3",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "043-W8-01-p1",
+"panel": "full",
+"rows": [
+"V6-03.fbr.1",
+"V6-03.fbr.3",
+"V.btn.4",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"NOTE.note.23 (filled)"
+],
+"unmatched": []
+},
+{
+"file": "044-W8-01-p2",
+"panel": "full",
+"rows": [
+"V6-03.cap.1",
+"V.ride.cap.1",
+"V.btn.1",
+"V.btn.2",
+"STRIP.fld.mag (filled)",
+"S4-04.cap.0 (filled)",
+"ROOM.cap.1 (filled)",
+"S0-06.cap.6 (filled)",
+"V.cap.1 (filled)",
+"V4-04.cap.1 (filled)",
+"V6-01.cap.1 (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"V.note.9"
+],
+"unmatched": []
+},
+{
+"file": "045-W8-01-p4",
+"panel": "full",
+"rows": [
+"S5-05.pan.1",
+"NAV.btn.1",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"V.note.9"
+],
+"unmatched": []
+},
+{
+"file": "046-W9-01-p1",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"RISK.card.6",
+"RISK.btn.1",
+"RISK.btn.2",
+"RISK.pan.1"
+],
+"unmatched": []
+},
+{
+"file": "047-W9-01-p2",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.fbw.1"
+],
+"unmatched": []
+},
+{
+"file": "048-W9-01-p3",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.btn.1",
+"RISK.btn.2",
+"RISK.pan.1"
+],
+"unmatched": []
+},
+{
+"file": "049-W9-01-p4",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.fbr.4"
+],
+"unmatched": []
+},
+{
+"file": "050-W9-01-p5",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.card.1",
+"RISK.btn.1",
+"RISK.btn.2",
+"RISK.pan.1"
+],
+"unmatched": []
+},
+{
+"file": "051-W9-01-p6",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.fbr.3"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа"
+]
+},
+{
+"file": "052-W9-01-p7",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.card.4",
+"RISK.btn.1",
+"RISK.btn.2",
+"RISK.pan.1"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа"
+]
+},
+{
+"file": "053-W9-01-p8",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.fbr.2"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа",
+"Цусан дахь холестерин ихсэх"
+]
+},
+{
+"file": "054-W9-01-p9",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.card.10",
+"RISK.btn.1",
+"RISK.btn.2",
+"RISK.pan.1"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа",
+"Цусан дахь холестерин ихсэх"
+]
+},
+{
+"file": "055-W9-01-p10",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.fbr.5",
+"S5-03.fbr.1",
+"RISK.fbw.5"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа",
+"Цусан дахь холестерин ихсэх",
+"Удамшил (гэр бүлд зүрхний өвчин байх)",
+"Удамшил (гэр бүлд зүрхний өвчин",
+"байх)"
+]
+},
+{
+"file": "056-W9-01-p11",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.card.7",
+"RISK.btn.1",
+"RISK.btn.2",
+"RISK.pan.1"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа",
+"Цусан дахь холестерин ихсэх",
+"Удамшил (гэр бүлд зүрхний өвчин байх)",
+"Удамшил (гэр бүлд зүрхний өвчин",
+"байх)"
+]
+},
+{
+"file": "057-W9-01-p12",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.fbr.1"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа",
+"Цусан дахь холестерин ихсэх",
+"Эрүүл бус хооллолт (давс их, жимс, ногоо бага)",
+"Удамшил (гэр бүлд зүрхний өвчин байх)",
+"Эрүүл бус хооллолт (давс их,",
+"жимс, ногоо бага)",
+"Удамшил (гэр бүлд зүрхний өвчин",
+"байх)"
+]
+},
+{
+"file": "058-W9-01-p13",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.card.3",
+"RISK.btn.1",
+"RISK.btn.2",
+"RISK.pan.1"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа",
+"Цусан дахь холестерин ихсэх",
+"Эрүүл бус хооллолт (давс их, жимс, ногоо бага)",
+"Удамшил (гэр бүлд зүрхний өвчин байх)",
+"Эрүүл бус хооллолт (давс их,",
+"жимс, ногоо бага)",
+"Удамшил (гэр бүлд зүрхний өвчин",
+"байх)"
+]
+},
+{
+"file": "059-W9-01-p14",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.fbr.2"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа",
+"Цусан дахь холестерин ихсэх",
+"Эрүүл бус хооллолт (давс их, жимс, ногоо бага)",
+"Цусны даралт ихсэх",
+"Удамшил (гэр бүлд зүрхний өвчин байх)",
+"Эрүүл бус хооллолт (давс их,",
+"жимс, ногоо бага)",
+"Удамшил (гэр бүлд зүрхний өвчин",
+"байх)"
+]
+},
+{
+"file": "060-W9-01-p15",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.card.8",
+"RISK.btn.1",
+"RISK.btn.2",
+"RISK.pan.1"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа",
+"Цусан дахь холестерин ихсэх",
+"Эрүүл бус хооллолт (давс их, жимс, ногоо бага)",
+"Цусны даралт ихсэх",
+"Удамшил (гэр бүлд зүрхний өвчин байх)",
+"Эрүүл бус хооллолт (давс их,",
+"жимс, ногоо бага)",
+"Удамшил (гэр бүлд зүрхний өвчин",
+"байх)"
+]
+},
+{
+"file": "061-W9-01-p16",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.8",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.fbr.3"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа",
+"Цусан дахь холестерин ихсэх",
+"Эрүүл бус хооллолт (давс их, жимс, ногоо бага)",
+"Цусны даралт ихсэх",
+"Удамшил (гэр бүлд зүрхний өвчин байх)",
+"Эрүүл бус хооллолт (давс их,",
+"жимс, ногоо бага)",
+"Удамшил (гэр бүлд зүрхний өвчин",
+"байх)"
+]
+},
+{
+"file": "062-W9-01-p17",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.8",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.card.2",
+"RISK.btn.1",
+"RISK.btn.2",
+"RISK.pan.1"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа",
+"Цусан дахь холестерин ихсэх",
+"Эрүүл бус хооллолт (давс их, жимс, ногоо бага)",
+"Цусны даралт ихсэх",
+"Удамшил (гэр бүлд зүрхний өвчин байх)",
+"Эрүүл бус хооллолт (давс их,",
+"жимс, ногоо бага)",
+"Удамшил (гэр бүлд зүрхний өвчин",
+"байх)"
+]
+},
+{
+"file": "063-W9-01-p18",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.8",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.fbr.1"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа",
+"Цусан дахь холестерин ихсэх",
+"Эрүүл бус хооллолт (давс их, жимс, ногоо бага)",
+"Цусны даралт ихсэх",
+"Архины хэрэглээ",
+"Удамшил (гэр бүлд зүрхний өвчин байх)",
+"Эрүүл бус хооллолт (давс их,",
+"жимс, ногоо бага)",
+"Удамшил (гэр бүлд зүрхний өвчин",
+"байх)"
+]
+},
+{
+"file": "064-W9-01-p19",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.8",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.card.5",
+"RISK.btn.1",
+"RISK.btn.2",
+"RISK.pan.1"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа",
+"Цусан дахь холестерин ихсэх",
+"Эрүүл бус хооллолт (давс их, жимс, ногоо бага)",
+"Цусны даралт ихсэх",
+"Архины хэрэглээ",
+"Удамшил (гэр бүлд зүрхний өвчин байх)",
+"Эрүүл бус хооллолт (давс их,",
+"жимс, ногоо бага)",
+"Удамшил (гэр бүлд зүрхний өвчин",
+"байх)"
+]
+},
+{
+"file": "065-W9-01-p20",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.8",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.fbr.2"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа",
+"Цусан дахь холестерин ихсэх",
+"Эрүүл бус хооллолт (давс их, жимс, ногоо бага)",
+"Цусны даралт ихсэх",
+"Архины хэрэглээ",
+"Чихрийн шижин (эмчилж, хяналтад байлгаж болно)",
+"Удамшил (гэр бүлд зүрхний өвчин байх)",
+"Эрүүл бус хооллолт (давс их,",
+"жимс, ногоо бага)",
+"Чихрийн шижин (эмчилж,",
+"хяналтад байлгаж болно)",
+"Удамшил (гэр бүлд зүрхний өвчин",
+"байх)"
+]
+},
+{
+"file": "066-W9-01-p21",
+"panel": "end",
+"rows": [
+"RISK.ttl.1",
+"RISK.hd.1",
+"RISK.hd.2",
+"QUIZ.5.c",
+"RISK.card.8",
+"RISK.card.9",
+"QUIZ.5.a",
+"RISK.pan.2",
+"RISK.note.1",
+"NAV.btn.1"
+],
+"unmatched": [
+"Тамхи татах, тамхины утаа",
+"Цусан дахь холестерин ихсэх",
+"Эрүүл бус хооллолт (давс их, жимс, ногоо бага)",
+"Цусны даралт ихсэх",
+"Архины хэрэглээ",
+"Чихрийн шижин (эмчилж, хяналтад байлгаж болно)",
+"Удамшил (гэр бүлд зүрхний өвчин байх)",
+"Эрүүл бус хооллолт (давс их,",
+"жимс, ногоо бага)",
+"Чихрийн шижин (эмчилж,",
+"хяналтад байлгаж болно)",
+"Удамшил (гэр бүлд зүрхний өвчин",
+"байх)"
+]
+},
+{
+"file": "067-W10-01-p1",
+"panel": "cards",
+"rows": [
+"HAB.pan.1",
+"HAB.card.1",
+"HAB.card.2",
+"HAB.card.3",
+"HAB.card.4"
+],
+"unmatched": []
+},
+{
+"file": "068-W10-01-p2",
+"panel": "full",
+"rows": [
+"HAB.fbr.h1",
+"NAV.btn.1"
+],
+"unmatched": []
+},
+{
+"file": "069-W10-01-p3",
+"panel": "full",
+"rows": [
+"HAB.fbr.1",
+"NAV.btn.3",
+"MENU.menu.1"
+],
+"unmatched": []
+},
+{
+"file": "070-W11-01-p1",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.1.q",
+"QUIZ.1.a",
+"QUIZ.1.b",
+"QUIZ.1.c"
+],
+"unmatched": []
+},
+{
+"file": "071-W11-01-p2",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.1.q",
+"QUIZ.1.a",
+"QUIZ.1.b",
+"QUIZ.1.c",
+"QUIZ.1.right"
+],
+"unmatched": []
+},
+{
+"file": "072-W11-01-p3",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.1.q",
+"QUIZ.1.a",
+"QUIZ.1.b",
+"QUIZ.1.c",
+"QUIZ.1.right",
+"NAV.btn.1"
+],
+"unmatched": []
+},
+{
+"file": "073-W11-02-p1",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.2.q",
+"QUIZ.2.a",
+"QUIZ.2.b",
+"QUIZ.2.c"
+],
+"unmatched": []
+},
+{
+"file": "074-W11-02-p2",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.2.q",
+"QUIZ.2.a",
+"QUIZ.2.b",
+"QUIZ.2.c",
+"QUIZ.2.wrong",
+"QUIZ.retry.1"
+],
+"unmatched": []
+},
+{
+"file": "075-W11-02-p3",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.2.q",
+"QUIZ.2.a",
+"QUIZ.2.b",
+"QUIZ.2.c",
+"QUIZ.2.right"
+],
+"unmatched": []
+},
+{
+"file": "076-W11-02-p4",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.2.q",
+"QUIZ.2.a",
+"QUIZ.2.b",
+"QUIZ.2.c",
+"QUIZ.2.right",
+"NAV.btn.1"
+],
+"unmatched": []
+},
+{
+"file": "077-W11-03-p1",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.3.q",
+"QUIZ.3.a",
+"QUIZ.3.b",
+"QUIZ.3.c"
+],
+"unmatched": []
+},
+{
+"file": "078-W11-03-p2",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.3.q",
+"QUIZ.3.a",
+"QUIZ.3.b",
+"QUIZ.3.c",
+"QUIZ.3.right"
+],
+"unmatched": []
+},
+{
+"file": "079-W11-03-p3",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.3.q",
+"QUIZ.3.a",
+"QUIZ.3.b",
+"QUIZ.3.c",
+"QUIZ.3.right",
+"NAV.btn.1"
+],
+"unmatched": []
+},
+{
+"file": "080-W11-04-p1",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.4.q",
+"QUIZ.4.a",
+"QUIZ.4.b",
+"QUIZ.4.c"
+],
+"unmatched": []
+},
+{
+"file": "081-W11-04-p2",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.4.q",
+"QUIZ.4.a",
+"QUIZ.4.b",
+"QUIZ.4.c",
+"QUIZ.4.right"
+],
+"unmatched": []
+},
+{
+"file": "082-W11-04-p3",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.4.q",
+"QUIZ.4.a",
+"QUIZ.4.b",
+"QUIZ.4.c",
+"QUIZ.4.right",
+"NAV.btn.1"
+],
+"unmatched": []
+},
+{
+"file": "083-W11-05-p1",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.5.q",
+"RISK.card.9",
+"QUIZ.5.a",
+"S2-07.card.4",
+"S5-03.card.3",
+"QUIZ.5.b",
+"QUIZ.5.c"
+],
+"unmatched": []
+},
+{
+"file": "084-W11-05-p2",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.5.q",
+"RISK.card.9",
+"QUIZ.5.a",
+"S2-07.card.4",
+"S5-03.card.3",
+"QUIZ.5.b",
+"QUIZ.5.c",
+"QUIZ.5.right"
+],
+"unmatched": []
+},
+{
+"file": "085-W11-05-p3",
+"panel": "end",
+"rows": [
+"QUIZ.ttl.tmpl (filled)",
+"QUIZ.5.q",
+"RISK.card.9",
+"QUIZ.5.a",
+"S2-07.card.4",
+"S5-03.card.3",
+"QUIZ.5.b",
+"QUIZ.5.c",
+"QUIZ.5.right",
+"NAV.btn.1"
+],
+"unmatched": []
+},
+{
+"file": "086-W11-06-p1",
+"panel": "full",
+"rows": [
+"QUIZ.score.34",
+"NAV.btn.3",
+"MENU.menu.1",
+"QUIZ.score.tmpl (filled)"
+],
+"unmatched": []
+},
+{
+"file": "087-W12-01-p1",
+"panel": "full",
+"rows": [
+"END.pan.1",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"V.note.9"
+],
+"unmatched": []
+},
+{
+"file": "088-W12-01-p2",
+"panel": "full",
+"rows": [
+"V7-02.fbr.2 (filled)",
+"S5-02.fbr.1 (filled)",
+"NAV.btn.4",
+"STRIP.fld.mag (filled)",
+"STRIP.fld.time.3 (filled)",
+"STRIP.fld.thin.1 (filled)",
+"V.note.9"
+],
+"unmatched": []
+}
+]

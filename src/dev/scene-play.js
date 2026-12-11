@@ -47,7 +47,14 @@
  * started moving; approachstop=<s> [approachn=<k>] stops <s> s into the
  * k-th glide of the approach (T-009, D-047); fadestop=<s> stops <s> s into
  * the first world fade out of the ride level (the ride -> section fade); desk=1 ends the XR session at a stop, so the capture is
- * the desktop camera's frame of the same page (T-008, D-043). Run with
+ * the desktop camera's frame of the same page (T-008, D-043). Route V4
+ * (QA 2026-12-11): again=<id>:<id> presses «Дахин» -> «Тийм» on the pause
+ * panel once at the first page of those steps (report `agains`);
+ * settings=ride:tap:sound opens «Тохиргоо» once at W0-03 or later and
+ * presses those rows (sound twice: off), then «Үргэлжлүүлэх» (report
+ * `settings`); dwell=<s> waits <s> s on every new view before acting (a
+ * slower student: classroom-length runs for the `last` / `stop` presets).
+ * Run with
  *   bash tools/shot.sh --timeout 600000 dev=play
  * (NOT with xr=1: the driver enters the session itself, before
  * [SHOT_READY]).
@@ -61,6 +68,8 @@ import * as THREE from 'three';
 import { WORLD_MIX_UNIFORMS, isWorldFadeRunning, veilAmount } from '../core/fade.js';
 import { getSessionState, requestCalm } from '../core/session-state.js';
 import { getPlacement } from '../core/placement.js';
+import { getRideSettings } from '../core/ride.js';
+import { getTapMode } from '../core/tap-tab.js';
 import { lines } from '../lesson/strings.js';
 
 const XR_ENTER_MS = 10000;
@@ -468,7 +477,21 @@ export function startDevScene(globals, frameHooks, options) {
 	const holdStop = !!q.holdstop && q.holdstop !== '0';
 	const skips = new Set(String(q.skips || '').split(/[,:]/).filter(Boolean));
 	const skipped = new Set();
-	const driver = { s207: false, goInTried: false, diverted: false, calmAsked: false, s501: 0, wrongTried: {}, sortWrong: false, quizWrong: {}, v4: { sort: [], quiz: [], habit: null, compare: 0 } };
+	const agains = new Set(String(q.again || '').split(/[,:]/).filter(Boolean));
+	const wantSettings = String(q.settings || '').split(/[,:]/).filter((x) => /^(ride|tap|sound)$/.test(x));
+	const dwellMs = Number.isFinite(Number(q.dwell)) && Number(q.dwell) > 0 ? Number(q.dwell) * 1000 : 0;
+	const contentIds = new WeakMap();
+	let nextContentId = 1;
+	const idOfContent = (c) => {
+		if (!c || typeof c !== 'object') return 0;
+		if (!contentIds.has(c)) contentIds.set(c, nextContentId++);
+		return contentIds.get(c);
+	};
+	const driver = {
+		dwellKey: '',
+		dwellAt: 0,
+		againDone: new Set(),
+		settingsDone: false, s207: false, goInTried: false, diverted: false, calmAsked: false, s501: 0, wrongTried: {}, sortWrong: false, quizWrong: {}, v4: { sort: [], quiz: [], habit: null, compare: 0 } };
 	const { stage, engine, world1 } = lesson;
 	// Route V side card (D-043): lines that took >= 3 rows, pages drawn at
 	// the 1.4-degree size or not fitting, collected per page (for bio).
@@ -1063,6 +1086,81 @@ export function startDevScene(globals, frameHooks, options) {
 		result.skipsByHandle = (result.skipsByHandle || 0) + 1;
 	}
 
+	/** The pause handle, then wait for the pause panel with `want` among its targets. */
+	async function openPause(want) {
+		if (!getSessionState().calm) await pressTarget('calm');
+		for (let i = 0; i < 120; i++) {
+			await frames(2);
+			if (getSessionState().calm && stage.calmPanel.mesh.visible && !stage.calmPanel.panel.disabled && buttonsOf(stage, 'calm').includes(want)) return true;
+		}
+		return false;
+	}
+	async function waitCalmButton(id) {
+		for (let i = 0; i < 90; i++) {
+			if (stage.calmPanel.mesh.visible && !stage.calmPanel.panel.disabled && buttonsOf(stage, 'calm').includes(id)) return true;
+			await frames(2);
+		}
+		return false;
+	}
+	/** `again=<id>`: «Дахин» -> «Тийм» on the pause panel (UI-51 restart). */
+	async function againPresses(step) {
+		const rec = { step, opened: false, confirmPage: false, restarted: false, why: null };
+		(result.agains = result.agains || []).push(rec);
+		const before = engine.records.filter((r) => r.id === step).length;
+		rec.opened = await openPause('p-again');
+		if (!rec.opened) {
+			rec.why = 'pause panel without p-again';
+			if (getSessionState().calm) await pressButton('calm', 'calm-continue');
+			return;
+		}
+		await pressButton('calm', 'p-again');
+		rec.confirmPage = await waitCalmButton('p-yes');
+		if (!rec.confirmPage) {
+			rec.why = 'no confirmation page';
+			return;
+		}
+		await pressButton('calm', 'p-yes');
+		for (let i = 0; i < 150 && getSessionState().calm; i++) await frames(2);
+		await frames(30);
+		// «Дахин» restarts the MOMENT (V.pan.2 «Энэ хэсэг эхнээсээ эхэлнэ.»;
+		// u02-lesson.js restart()): the step itself or its moment's first step.
+		const now = engine.current ? engine.current.step : '-';
+		const moment = lesson.u02 && lesson.u02.scenes.find((m) => m.steps.some((x) => x.id === step));
+		rec.to = now;
+		rec.mode = getSessionState().mode;
+		rec.records = engine.records.filter((r) => r.id === step).length - before;
+		rec.restarted = !getSessionState().calm && (now === step || (!!moment && moment.steps[0].id === now));
+		if (!rec.restarted) fail(`${step}: «Дахин» did not restart the step or its moment (now ${now}, mode ${rec.mode})`);
+	}
+	/** `settings=...`: the Settings page and its rows, then continue. */
+	async function settingsPresses() {
+		const rec = { asked: wantSettings.slice(), pressed: [], ok: false };
+		result.settings = rec;
+		if (!(await openPause('p-set'))) {
+			rec.why = 'pause panel without p-set';
+			return;
+		}
+		await pressButton('calm', 'p-set');
+		for (const id of wantSettings) {
+			const n = id === 'sound' ? 2 : 1;
+			for (let i = 0; i < n; i++) {
+				if (!(await waitCalmButton(`p-${id}`))) {
+					rec.why = `no p-${id} row`;
+					break;
+				}
+				await pressButton('calm', `p-${id}`);
+				rec.pressed.push(id);
+				await frames(20);
+			}
+		}
+		rec.ride = getRideSettings();
+		rec.tap = getTapMode();
+		if (await waitCalmButton('calm-continue')) await pressButton('calm', 'calm-continue');
+		for (let i = 0; i < 150 && getSessionState().calm; i++) await frames(2);
+		rec.ok = !getSessionState().calm;
+		if (!rec.ok) fail('settings: the pause panel did not close by «Үргэлжлүүлэх»');
+	}
+
 	async function play() {
 		const deadline = performance.now() + limitS * 1000;
 		let tries = 0;
@@ -1205,6 +1303,38 @@ export function startDevScene(globals, frameHooks, options) {
 				await skipPresses();
 				continue;
 			}
+			// `settings=ride:tap:sound` (route V, D-054; QA 2026-12-11): once, at
+			// the first running page of W0-03 or later, the pause handle ->
+			// «Тохиргоо» -> each named row (sound twice: normal -> quiet -> off)
+			// -> «Үргэлжлүүлэх». `again=<id>:<id>`: «Дахин» once at the first
+			// page of those steps (handle -> p-again -> p-yes), the step restarts.
+			if (lesson.u02 && cur && stage.shown && !isWorldFadeRunning() && getSessionState().mode === 'running') {
+				if (wantSettings.length && !driver.settingsDone && /^W([1-9]|0-03)/.test(cur.step)) {
+					driver.settingsDone = true;
+					await settingsPresses();
+					continue;
+				}
+				if (agains.has(cur.step) && !driver.againDone.has(cur.step) && cur.record && cur.record.pages >= 1) {
+					driver.againDone.add(cur.step);
+					await againPresses(cur.step);
+					continue;
+				}
+			}
+			// `dwell=<s>` (QA 2026-12-11): a slower student - wait <s> s on every
+			// new view (page, content or mode) before acting, so a run takes about
+			// classroom time and the `last` / `stop` presets fire inside it.
+			if (dwellMs) {
+				const sh = stage.shown;
+				const key = `${before}|${sh ? idOfContent(sh.content) : 0}`;
+				if (key !== driver.dwellKey) {
+					driver.dwellKey = key;
+					driver.dwellAt = performance.now();
+				}
+				if (performance.now() - driver.dwellAt < dwellMs) {
+					await frames(3);
+					continue;
+				}
+			}
 			const job = decide();
 			if (!job) {
 				await frames(3);
@@ -1273,7 +1403,8 @@ export function startDevScene(globals, frameHooks, options) {
 			sc.steps++;
 			if (r.noAction) fail(`${r.id}: completed without an action (noAction)`);
 			if (r.status === 'failed') fail(`${r.id}: failed`);
-			if (skips.has(r.id) && r.status !== 'skipped') fail(`${r.id}: asked to skip, ended ${r.status}`);
+			// A step played again after a «Дахин» has a second record: one skipped record suffices.
+			if (skips.has(r.id) && r.status !== 'skipped' && !recs.some((x) => x.id === r.id && x.status === 'skipped')) fail(`${r.id}: asked to skip, ended ${r.status}`);
 		}
 		const budget = { 0: lesson.scenes[0].budget, 1: lesson.scenes[1].budget };
 		// Route V: the moments' budgets (plan-u02.js, the route's design seconds).

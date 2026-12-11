@@ -160,7 +160,9 @@ export function startPageCapture(globals, frameHooks, { params, capture = true }
 	/** In a calm pause the page sits in the calm panel's place: its
 	 *  "continue" appearing is a new view of the page. */
 	function pauseButtons(mode) {
-		if (mode !== 'pause') return '';
+		// Route V (D-054): the pause panel's pages (main, settings, restart
+		// confirmation) are new views of the same calm state.
+		if (mode !== 'pause' && !(mode === 'calm' && lesson.u02)) return '';
 		const p = lesson.stage.calmPanel;
 		return p.mesh.visible ? (p.panel.buttons || []).map((b) => b.id).join(',') : '';
 	}

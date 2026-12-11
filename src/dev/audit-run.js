@@ -230,7 +230,7 @@ export function startAuditRun(globals, frameHooks) {
 	// ── line-width: wrap canvas strokes ─────────────────────────────────
 	const strokes = new Map(); // canvas -> { minPx, minDashPx, where }
 	const C2D = window.CanvasRenderingContext2D && window.CanvasRenderingContext2D.prototype;
-	function noteStroke(ctx2d) {
+	function noteStroke(ctx2d, rect = false) {
 		const t = ctx2d.getTransform();
 		const scale = Math.sqrt(t.a * t.a + t.b * t.b);
 		const px = ctx2d.lineWidth * scale;
@@ -246,7 +246,15 @@ export function startAuditRun(globals, frameHooks) {
 			// Route V (UI-163): the light card's frame, 0.1 degree by decision,
 			// carries no state and no reading, so UI-80's 0.15 does not apply;
 			// it is listed apart (cardBorders), not taken as the canvas' minimum.
-			if (v && /\b(drawCard|cardBehind)\b/.test(raw.join(' '))) {
+			// Recognised by its GEOMETRY, not by a function name (terser renames
+			// drawCard / cardBehind in the production bundle, QA 2026-12-11): the
+			// frame is the one stroke whose path spans the canvas' full width
+			// inset by half its own line width (src/ui/panel.js drawCard,
+			// src/ui/side-panel.js cardBehind). The old name match is kept only
+			// as a cross-check on dev builds (cardNameOnly lists disagreements).
+			const frame = v && !rect && isCardFrame(ctx2d, px);
+			if (v && !frame && /\b(drawCard|cardBehind)\b/.test(raw.join(' ')) && cardNameOnly.length < LIST_MAX) cardNameOnly.push(stack.join(' < '));
+			if (frame) {
 				if (px < s.cardPx) s.cardPx = px;
 			} else if (px < s.minPx) {
 				s.minPx = px;
@@ -260,15 +268,82 @@ export function startAuditRun(globals, frameHooks) {
 			}
 		}
 	}
+	// The current path's bounding box per context (canvas px after the
+	// transform), for isCardFrame. beginPath resets it; the path calls the
+	// UI's drawing code uses extend it.
+	const pathBox = new WeakMap();
+	const cardNameOnly = [];
+	function boxOf(ctx2d) {
+		let b = pathBox.get(ctx2d);
+		if (!b) {
+			b = { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity };
+			pathBox.set(ctx2d, b);
+		}
+		return b;
+	}
+	function extend(ctx2d, x, y) {
+		const t = ctx2d.getTransform();
+		const X = t.a * x + t.c * y + t.e;
+		const Y = t.b * x + t.d * y + t.f;
+		const b = boxOf(ctx2d);
+		if (X < b.x0) b.x0 = X;
+		if (X > b.x1) b.x1 = X;
+		if (Y < b.y0) b.y0 = Y;
+		if (Y > b.y1) b.y1 = Y;
+	}
+	function isCardFrame(ctx2d, px) {
+		const b = pathBox.get(ctx2d);
+		if (!b || !Number.isFinite(b.x0)) return false;
+		const tol = Math.max(0.75, px * 0.05);
+		return Math.abs(b.x0 - px / 2) <= tol && Math.abs(b.x1 - (ctx2d.canvas.width - px / 2)) <= tol && b.y1 - b.y0 > px * 4;
+	}
+	if (C2D && !C2D.__qaPathWrapped) {
+		const wrap = (name, fn) => {
+			const orig = C2D[name];
+			if (typeof orig !== 'function') return;
+			C2D[name] = function qaPath(...a) {
+				fn(this, a);
+				return orig.apply(this, a);
+			};
+		};
+		wrap('beginPath', (c) => pathBox.delete(c));
+		wrap('moveTo', (c, a) => extend(c, a[0], a[1]));
+		wrap('lineTo', (c, a) => extend(c, a[0], a[1]));
+		wrap('quadraticCurveTo', (c, a) => {
+			extend(c, a[0], a[1]);
+			extend(c, a[2], a[3]);
+		});
+		wrap('bezierCurveTo', (c, a) => {
+			extend(c, a[0], a[1]);
+			extend(c, a[2], a[3]);
+			extend(c, a[4], a[5]);
+		});
+		wrap('arcTo', (c, a) => {
+			extend(c, a[0], a[1]);
+			extend(c, a[2], a[3]);
+		});
+		wrap('arc', (c, a) => {
+			extend(c, a[0] - a[2], a[1] - a[2]);
+			extend(c, a[0] + a[2], a[1] + a[2]);
+		});
+		const rectBox = (c, a) => {
+			extend(c, a[0], a[1]);
+			extend(c, a[0] + a[2], a[1] + a[3]);
+		};
+		wrap('rect', rectBox);
+		wrap('roundRect', rectBox);
+		C2D.__qaPathWrapped = true;
+	}
 	if (C2D && !C2D.__qaWrapped) {
 		const stroke = C2D.stroke;
 		const strokeRect = C2D.strokeRect;
 		C2D.stroke = function qaStroke(...args) {
-			if (window.__qaStrokeWatch) window.__qaStrokeWatch(this);
+			// stroke(path2d) does not draw the current path: never a card frame here.
+			if (window.__qaStrokeWatch) window.__qaStrokeWatch(this, args.length > 0);
 			return stroke.apply(this, args);
 		};
 		C2D.strokeRect = function qaStrokeRect(...args) {
-			if (window.__qaStrokeWatch) window.__qaStrokeWatch(this);
+			if (window.__qaStrokeWatch) window.__qaStrokeWatch(this, true);
 			return strokeRect.apply(this, args);
 		};
 		C2D.__qaWrapped = true;
@@ -342,7 +417,10 @@ export function startAuditRun(globals, frameHooks) {
 		if (s.mode === 'calm' && cp.mesh.visible && cp.panel.buttons.length) {
 			v4c.calmFrames++;
 			const b = cp.panel.buttons.map((x) => x.id);
-			const ok = b.includes('calm-continue') && (b.includes('p-skip') || !b.includes('p-again') || stage.bar.pausePage !== 'main');
+			// The «Дахин» confirmation page (UI-51: «Үгүй» / «Тийм», no Continue;
+			// the handle in its chosen state still leaves calm) is not a fault.
+			const confirm = stage.bar.pausePage === 'again' && b.includes('p-no') && b.includes('p-yes');
+			const ok = confirm || (b.includes('calm-continue') && (b.includes('p-skip') || !b.includes('p-again') || stage.bar.pausePage !== 'main'));
 			if (b.includes('p-skip')) v4c.skipTile++;
 			if (!ok && v4c.noSkipTile.length < LIST_MAX) v4c.noSkipTile.push({ frame, step: ctx.step, buttons: b });
 		}
@@ -1099,6 +1177,7 @@ export function startAuditRun(globals, frameHooks) {
 				(lw.dashes.length ? `; dashes under ${DASH_MIN_DEG} degree: ${JSON.stringify(lw.dashes.slice(0, 4))}` : '') +
 				(geoFails.length ? `; geometry under ${LINE_MIN_DEG} degree: ${JSON.stringify(geoFails.slice(0, 6))}` : '') +
 				(lw.notMeasured.length ? `; canvases drawn before the audit started (not measured): ${lw.notMeasured.join(', ')}` : '') +
+				(cardNameOnly.length ? `; card frames matched by name but not by geometry (matcher cross-check): ${JSON.stringify(cardNameOnly.slice(0, 4))}` : '') +
 				(lw.cardBorders.length ? `; route V card frames (UI-163 0.1 degree; no state or reading, so not a UI-80 line; reported): ${lw.cardBorders.map((b) => `${b.mesh} ${b.deg}`).join(', ')}` : ''),
 			data: lw,
 		});
@@ -1631,7 +1710,9 @@ export function startAuditRun(globals, frameHooks) {
 				if (e.from !== 'L3') probs.push(`entered from ${e.from} (want L3)`);
 				if (e.age === null || Math.abs(e.age - plan.from) > 1e-6) probs.push(`entered at age ${e.age} (want ${plan.from})`);
 			}
-			const backExit = ex.find((x) => x.to === 'L3');
+			// The LAST fade back to the section: a «Дахин» of W4 (UI-51) leaves
+			// the close-up at 15 and the moment starts again (QA 2026-12-11).
+			const backExit = [...ex].reverse().find((x) => x.to === 'L3');
 			if (en.length && !backExit) probs.push(`never faded back to the section (exits ${JSON.stringify(ex)})`);
 			if (backExit && (backExit.age === null || Math.abs(backExit.age - plan.to) > 1e-6)) probs.push(`left at age ${backExit.age} (want ${plan.to})`);
 			if (en.length && !(wall.crossingFrames > 0)) probs.push('no frame with a particle crossing the lining');
@@ -1869,10 +1950,19 @@ export function startAuditRun(globals, frameHooks) {
 					if (quiet(ctx) && ['ROLLING', 'ARRESTED', 'ENTERING'].includes(ws.state)) {
 						const sn = stripNow();
 						if (sn.note !== STRINGS['V.note.4'] && v4.white.pinBad.length < LIST_MAX) v4.white.pinBad.push({ frame, state: ws.state, note: sn.note });
+						// the probe's clock rule, in the lesson too: a rolling / waiting cell is real time
+						if (ws.state !== 'ENTERING' && sn.time !== STRINGS['STRIP.fld.time.2'] && (v4.white.clockBad = v4.white.clockBad || []).length < LIST_MAX) v4.white.clockBad.push({ frame, state: ws.state, time: sn.time });
 					}
 					if (ws.state === 'STUCK') v4.white.stuck = ws.stuck;
 				}
-				if (v4.white.mode === null && quiet(ctx) && st.age !== null && Math.abs(st.age - wallPlan.to) < 1e-6) {
+				// The probe drives the white cell itself only when the lesson did not:
+				// never in W4-02 (the hold's own strip, «Секундэд 9 сар», still
+				// stands for a frame after its stop: a probe started then read the
+				// hold's clock, QA 2026-12-11 demo5) and in W4-03 only after 4 s
+				// with the cell still idle.
+				if (ctx.step === 'W4-03' && ws.state === 'IDLE') v4.white.idleFrames = (v4.white.idleFrames || 0) + 1;
+				const probeNow = ctx.step !== 'W4-02' && (ctx.step !== 'W4-03' || (v4.white.idleFrames || 0) > 288);
+				if (v4.white.mode === null && probeNow && quiet(ctx) && st.age !== null && Math.abs(st.age - wallPlan.to) < 1e-6) {
 					v4.white.mode = 'probe';
 					v4.white.probe = probeWhite(cuApi);
 				}
@@ -1947,6 +2037,7 @@ export function startAuditRun(globals, frameHooks) {
 				if (!Wh.states.has('STUCK')) probs.push(`white cell (lesson): never STUCK (${[...Wh.states].join(' ')})`);
 				if (!Wh.stuck || !Wh.stuck.inside) probs.push(`white cell (lesson): not inside the wall ${JSON.stringify(Wh.stuck)}`);
 				if (Wh.pinBad.length) probs.push(`white cell (lesson): V.note.4 not on the strip ${JSON.stringify(Wh.pinBad.slice(0, 3))}`);
+				if (Wh.clockBad && Wh.clockBad.length) probs.push(`white cell (lesson): rolling / waiting under the clock ${JSON.stringify(Wh.clockBad.slice(0, 3))} (want STRIP.fld.time.2)`);
 			}
 			const C = v4.compare;
 			if (C.mode === null) probs.push('compare: never at the section at 65 before the tear');
@@ -1980,6 +2071,45 @@ export function startAuditRun(globals, frameHooks) {
 		let cueN = getCueLog().n;
 		const S5_LINE1 = STRINGS['S5-05.pan.1/1'];
 		const W6_LINE1 = STRINGS['V5-05.fbr.4/1'] || STRINGS['V5-05.fbr.4'];
+		// QA 2026-12-11 row checks (V4-TEACHER-PLAN part 4, qa list): no «LDL»,
+		// no Latin letter, no «хуримтлал» after the first-use pair of
+		// STEPV.exp.3 (bio defect 15, G-067), one NEW term per screen (META
+		// newTerm of the rows on the page that had not been on an earlier page).
+		const rows = { index: null, introduced: new Set(), multi: [], latin: [], ldl: [], deposit: [], firstUse: null, terms: [] };
+		function rowIndex() {
+			if (rows.index) return rows.index;
+			rows.index = new Map();
+			for (const [key, value] of Object.entries(STRINGS)) {
+				if (typeof value !== 'string' || !/\./.test(key)) continue;
+				const id = key.replace(/\/\d+$/, '');
+				if (!rows.index.has(value)) rows.index.set(value, new Set());
+				rows.index.get(value).add(id);
+			}
+			return rows.index;
+		}
+		const FIRST_USE = 'STEPV.exp.3';
+		function checkRows(step, pieces) {
+			const idx = rowIndex();
+			const text = pieces.join(' | ');
+			const ids = new Set();
+			for (const p of pieces) for (const id of idx.get(p) || []) ids.add(id);
+			const fresh = [];
+			for (const id of ids) {
+				const t = META[id] && META[id].newTerm;
+				if (!t) continue;
+				const k = t.toLowerCase();
+				if (!rows.introduced.has(k)) {
+					rows.introduced.add(k);
+					if (!fresh.includes(k)) fresh.push(k);
+				}
+			}
+			if (fresh.length) rows.terms.push(`${step}: ${fresh.join(' + ')}`);
+			if (fresh.length > 1 && rows.multi.length < LIST_MAX) rows.multi.push({ step, terms: fresh });
+			if (/LDL/i.test(text) && rows.ldl.length < LIST_MAX) rows.ldl.push({ step, text: text.slice(0, 80) });
+			if (/[A-Za-z]/.test(text) && rows.latin.length < LIST_MAX) rows.latin.push({ step, text: (text.match(/.{0,20}[A-Za-z]+.{0,20}/) || [''])[0] });
+			if (ids.has(FIRST_USE) && !rows.firstUse) rows.firstUse = { step, frame };
+			else if (/хуримтлал/i.test(text) && rows.deposit.length < LIST_MAX) rows.deposit.push({ step, after: !!rows.firstUse, text: (text.match(/.{0,30}хуримтлал.{0,20}/i) || [''])[0] });
+		}
 		function pageText(c) {
 			const out = [];
 			const add = (x) => {
@@ -1998,7 +2128,7 @@ export function startAuditRun(globals, frameHooks) {
 			for (const b of c.buttons || []) add(b.label);
 			if (c.button) add(c.button.label);
 			if (c.next) add(c.next.label);
-			return out.join(' | ');
+			return out;
 		}
 		function sampleV4Lesson(ctx) {
 			const step = ctx.step;
@@ -2027,7 +2157,9 @@ export function startAuditRun(globals, frameHooks) {
 			const sh = stage.shown;
 			if (sh && sh.content && sh.content !== ls.last) {
 				ls.last = sh.content;
-				const text = pageText(sh.content);
+				const pieces = pageText(sh.content);
+				const text = pieces.join(' | ');
+				checkRows(step, pieces);
 				ls.pages.push({ step, kind: sh.kind, text: text.slice(0, 90) });
 				if (ls.pages.length > 400) ls.pages.shift();
 				if (/Буруу/.test(text) && ls.forbidden.length < LIST_MAX) ls.forbidden.push({ step, text });
@@ -2036,6 +2168,7 @@ export function startAuditRun(globals, frameHooks) {
 				if (/^W(9|10|11|12)-/.test(step) && !ls.endFirst) ls.endFirst = { step, frame };
 			}
 			const c = stage.stripContent;
+			if (c && c.note && !(ls.notes[step] && ls.notes[step].has(c.note))) checkRows(step, [c.note]);
 			if (c && c.note) {
 				(ls.notes[step] = ls.notes[step] || new Set()).add(c.note);
 				if (ls.w6Pending) {
@@ -2088,6 +2221,10 @@ export function startAuditRun(globals, frameHooks) {
 				[['W5-01', 'W6-01'], 'STEPV.note.5', status['W5-01'] === 'done'],
 			];
 			for (const [ids, row, on] of need) if (on && !seen(ids, STRINGS[row])) probs.push(`${row} not on the strip in ${ids.join(' / ')}`);
+			if (rows.ldl.length) probs.push(`«LDL» on a page or strip: ${JSON.stringify(rows.ldl)}`);
+			if (rows.latin.length) probs.push(`Latin letters in student text: ${JSON.stringify(rows.latin)}`);
+			if (rows.deposit.some((d) => d.after)) probs.push(`«хуримтлал» after the first-use pair (${rows.firstUse && rows.firstUse.step}): ${JSON.stringify(rows.deposit.filter((d) => d.after))}`);
+			if (rows.multi.length) probs.push(`more than one new term on a screen: ${JSON.stringify(rows.multi)}`);
 			if (status['W6-01'] === 'done' && ls.takeawayNote !== STRINGS['V.note.16']) probs.push(`first strip note after V5-05.fbr.4: ${JSON.stringify(ls.takeawayNote)} (want V.note.16)`);
 			// the sort, the quiz, the log
 			const L = lesson.log.data;
@@ -2104,6 +2241,7 @@ export function startAuditRun(globals, frameHooks) {
 					`cues seen ${ls.cueSeen} (lost ${ls.cueLost}), no reward cue in W4-01..W6-02 +2 s: ${!ls.rewardHits.length}; ` +
 					`"what if" closed in ${ls.closeAt ? ls.closeAt.step : '-'}; first note after V5-05.fbr.4 ${JSON.stringify(ls.takeawayNote)}; ` +
 					`plate ${JSON.stringify(Object.fromEntries(Object.entries(ls.plate).map(([k, x]) => [k, [...x]])))}; ` +
+					`new terms by screen [${rows.terms.join('; ')}]; «хуримтлал» first use ${rows.firstUse ? rows.firstUse.step : '-'}, before it ${rows.deposit.filter((d) => !d.after).length}; ` +
 					`sort ${sortN} logged ${JSON.stringify(L.sort || {})}; quiz ${quizN} first answers ${JSON.stringify(L.quiz || {})}, score ${(L.v4 || {}).score}; habit ${(L.v4 || {}).habit}; compare ${(L.v4 || {}).compare || 0}` +
 					(probs.length ? `; PROBLEMS: ${probs.join('; ')}` : ''),
 				data: { status, notes: Object.fromEntries(Object.entries(ls.notes).map(([k, x]) => [k, [...x]])), pages: ls.pages.slice(-80), rewardHits: ls.rewardHits, log: { quiz: L.quiz, sort: L.sort, v4: L.v4 }, beats: rep.beats },
@@ -2208,7 +2346,8 @@ export function startAuditRun(globals, frameHooks) {
 							.join(', ')}`,
 					data: fs,
 				});
-				{
+				// demo5 has no W7 (V4-TEACHER-PLAN 2.6): no rescue page to check there.
+				if (engine.records.some((r) => r.id === 'W7-01' && r.status !== 'not offered')) {
 					const pg = w7.pages;
 					const wireTerm = META['V6-01.cap.2'].newTerm;
 					const balloonTerm = META['V6-01.cap.1'].newTerm;

@@ -29,6 +29,7 @@
  */
 import * as THREE from 'three';
 
+import { MUSIC, REWARD_CUES, createU02Sound } from '../audio/u02-sound.js';
 import {
 	RIDE_PLAN,
 	bindSessionState,
@@ -37,6 +38,7 @@ import {
 	enterAudioBody,
 	getAudioContext,
 	getAudioStats,
+	getCueLog,
 	getMonitorReading,
 	getRideStatus,
 	getSessionStub,
@@ -54,8 +56,8 @@ import {
 	updateAudio,
 	withAudioCore,
 } from '../audio/engine.js';
+import { V4_BUS, V4_MEASURED, measureV4Cues } from './v4-cue-levels.js';
 import { countNodesPerCut, measureU02 } from '../audio/offline.js';
-import { createU02Sound } from '../audio/u02-sound.js';
 
 const PANEL_W = 1280;
 const PANEL_H = 420;
@@ -1057,6 +1059,50 @@ export function startDevScene(globals, frameHooks, options) {
 	// seen on two beats or more (everything from the swell check on moves).
 	for (const e of SCRIPT) if (e[0] >= 6.6) e[0] += L2_HOLD_S;
 	SCRIPT.sort((a, b) => a[0] - b[0]);
+	// ── T-010 V4 cues (SOUND_LIST part T; QA 2026-12-11) ─────────────
+	// Offline (v4-cue-levels.js, before the timed script): every V4 id
+	// compiled on its T.1 bus, accepted once, its loudest 100 ms within 2 dB
+	// of T.1's measured value, sample peak <= -30 dBFS; the END music stops
+	// in a calm view and is refused in calm; a world cue refused in calm, a
+	// ui cue played. Live (after the script): each V4 id through playCue once,
+	// logged by getCueLog; REWARD_CUES = T.2's list and holds no neutral id.
+	let v4 = null;
+	SCRIPT.unshift([
+		0.25,
+		() => {
+			if (!v4 || v4.error) return check('V4 cues: offline renders ran', false, v4 && v4.error);
+			for (const [id, bus] of Object.entries(V4_BUS)) check(`V4 ${id}: compiled on the ${bus} bus`, !!v4.compiled[id] && v4.compiled[id].bus === bus, v4.compiled[id]);
+			for (const [key, want] of Object.entries(V4_MEASURED)) {
+				const m = v4.cues[key];
+				check(`V4 ${key}: accepted, loudest 100 ms ${want} +/- 2 dB rel. REF, peak <= -30 dBFS`, !!m && v4.accepted[key] === true && Math.abs(m.max100ms - want) <= 2 && m.peakDbfs <= -30, m && { ...m, accepted: v4.accepted[key] });
+			}
+			const ml = v4.music.log.map((x) => x[1]);
+			check('V4 END music: plays (ticker on at 9.9 s), off 0.5 s into a calm view, a trigger in calm refused', ml[0] === true && ml[1] === true && ml[3] === false && ml[4] === false && ml[5] === false, ml);
+			check('V4 END music: loudest 100 ms -16.4 +/- 2 dB, silent after the calm (RMS < -40)', Math.abs(v4.music.loud.max100ms + 16.4) <= 2 && v4.music.afterCalm.rms < -40, { loud: v4.music.loud, afterCalm: v4.music.afterCalm });
+			const at = (t) => (v4.calm.log.find((x) => x[0] === t) || [t, null])[1];
+			check('V4 calm: SND-STATE (world) refused, SND-PAUSE (ui) played', at(0.5) === false && at(1) === true, v4.calm.log);
+			check('V4 offline: at most 64 events per pump, 88 nodes', v4.maxEventsPerPump <= 64 && v4.nodes === 88, `${v4.maxEventsPerPump}/${v4.nodes}`);
+		},
+	]);
+	{
+		const WANT_REWARD = ['SND-QUIZ-RIGHT', 'SND-HABIT', 'SND-SCORE', 'SND-END-MUSIC', 'SND-UI-DONE', 'SND-S5-FINISH'];
+		const LIVE = ['SND-STATE', 'SND-COMPARE', 'SND-SORT', 'SND-QUIZ-RIGHT', 'SND-QUIZ-OTHER', 'SND-HABIT', 'SND-SCORE', 'SND-PAUSE', 'SND-RESUME'];
+		const tEnd = SCRIPT[SCRIPT.length - 1][0] + 0.6;
+		const live = { n0: 0, ok: {} };
+		SCRIPT.push([tEnd, () => (live.n0 = getCueLog().n)]);
+		LIVE.forEach((id, i) => SCRIPT.push([tEnd + 0.1 + i * 0.25, () => (live.ok[id] = playCue(id))]));
+		SCRIPT.push([
+			tEnd + 0.4 + LIVE.length * 0.25,
+			() => {
+				const L = getCueLog();
+				const ids = [];
+				for (let n = live.n0; n < L.n; n++) ids.push(L.id[n & 63]);
+				check('V4 live: each V4 id plays once through playCue (session running)', LIVE.every((id) => live.ok[id] === true), live.ok);
+				check('V4 live: getCueLog lists each request once, in order', ids.join() === LIVE.join(), ids);
+				check('V4 REWARD_CUES = SOUND_LIST T.2 (no neutral id in it)', REWARD_CUES.join() === WANT_REWARD.join() && !['SND-STATE', 'SND-COMPARE', 'SND-SORT', 'SND-QUIZ-OTHER', 'SND-PAUSE', 'SND-RESUME'].some((x) => REWARD_CUES.includes(x)) && MUSIC === 'SND-END-MUSIC', REWARD_CUES);
+			},
+		]);
+	}
 	function runSelftest() {
 		if (!selftest || !isAudioUnlocked() || !sessionStarted) return;
 		// The offline renders (driven inside the render since the T-009
@@ -1145,6 +1191,13 @@ export function startDevScene(globals, frameHooks, options) {
 		} catch (err) {
 			nodesPerCut = { error: String(err && err.message ? err.message : err) };
 		}
+		if (wantLevels && selftest) {
+			try {
+				v4 = await Promise.race([measureV4Cues(), new Promise((resolve) => setTimeout(() => resolve({ error: 'timeout' }), LEVELS_TIMEOUT_MS))]);
+			} catch (err) {
+				v4 = { error: String(err && err.message ? err.message : err) };
+			}
+		}
 		if (wantLevels) {
 			try {
 				levels = await Promise.race([
@@ -1177,6 +1230,7 @@ export function startDevScene(globals, frameHooks, options) {
 		},
 		nodesPerCut: { enumerable: true, get: () => nodesPerCut },
 		levels: { enumerable: true, get: () => levels },
+		v4Cues: { enumerable: true, get: () => v4 },
 		selftest: {
 			enumerable: true,
 			get: () =>

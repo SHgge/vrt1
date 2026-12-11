@@ -1,0 +1,3 @@
+   1 warning	Could not find menu_pressed_min in the model
+   1 warning	[webpack-dev-server] WARNING | [eslint] | /Users/silvankle/VRtosolHeartAttack/src/scenes/stage.js | 106:8  warning  'light' is assigned a value but never used  no-unused-vars | ✖ 1 problem (0 errors, 1 warning) | 
+   1 warning	[webpack-dev-server] Warnings while compiling.
