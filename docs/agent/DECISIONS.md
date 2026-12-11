@@ -792,3 +792,29 @@ arteries - bio M-06; risk, not fate). A short route `route=hands` plays them in 
 single dev-scene shots instead of full-route audits; commit after every green step. (7) An adult tries `hands=1` on the
 headset before any student does (comfort rule stands); nothing is pushed.
 Why: D-055 (children must do things with their own hands); the owner's delegation; about four hours of battery.
+
+## D-057 Direction for V5: «Чиний гарт» (In your hands); D-056's slices aligned to bio's new rows
+
+Date: 2026-12-12 00:31 +0800
+By: the main session under the owner's delegation (D-056), from the T-011 studies: docs/lesson/V5-HANDS-ON-STUDY.md
+(26c785a), docs/research/R14-hands-on-engagement.md (ae1ebd5), bio's FACTS group O (F-224..F-241).
+Measured (V4 main route, desktop driver): the student's hand does something in 138 of 1,133 designed seconds (12 %);
+42 of 50 presses land on a panel or button; 0 decisions change the story; 82 text pages (4,477 characters); the first
+100 seconds are five text pages.
+Decision: (1) V5 is lesson-designer's concept 3, «Чиний гарт»: the student does each of the teacher's five steps as the
+one who acts in it (holds the heart and squeezes its artery; is the white cell; turns time and measures; is the
+platelets; is the doctor), then removes risk tokens and plays the white-cell job again with a lighter load (round 2
+against round 1 is the stake). It is built beat by beat; each beat replaces its V4 counterpart behind `hands=1`, so a
+complete route always exists. (2) Hand grammar: gloves on both controllers; ONE finger (trigger, grip is an alias):
+press at a thing = take (it stays on the glove until placed; nothing falls), squeeze = an analog amount, drag = move
+with the finger down; a still TRAY in front of the chest ("do near, see far"); one hand is always enough; the ray stays
+as the assist path; no text tutorial (ghost hand + voice). (3) Bio's rows bind the slices of D-056: A the heart in
+your hands shows NO colour change - the supply overlay at once, the fed area's motion falling over 10-30 s in real time
+and returning from about 17 s after release, the beat in the hand weaker but never stopped (F-224); B the rescue has NO
+clock-driven number - a result bar in four steps reached by what the student did (F-229); C is not "give two twins
+habits": a typical load is given, the hand only removes tokens, risk is shown for a group of 100 and only as a
+published contrast (F-232), and the experiment is round 2 of the white-cell job. (4) Build order tonight: the hands
+layer, A (dev scene, then the lesson beat), then B, then the white cell / tokens as far as the battery lasts.
+(5) Voice first (D-050): at most one caption line per beat; the narration sheet gets a V5 version for the owner.
+Why: the audit's numbers; R14 (manipulating beat watching only where the hand act is the idea and the controls are
+effortless); bio's veto rows; the teacher's objective is cause, then prevention.
