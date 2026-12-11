@@ -17,10 +17,9 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   Sound burst fix afa115e. Route V audit 22/22 (lesson 14a6522).
   HEADSET 06:41Z (8082 @25d964a): approach in/out PASS, ride one 29 ms hitch -> FIXED 37656a0 (packed geometries
   warmed at boot); re-run DC-W3-RIDE; qa window fields DONE 70488d1.
-  HEADSET TEST server: port 8082 from frozen worktree scratchpad/headset-test @ 5783f34 (DEV_PORT=8082 bash tools/dev.sh stop there).
-  u01 34/35 under load (qa F-8): rerun quiet before release. Byte gate = perf.sh --prod (PERF_BUDGET E.1.0 LEDGER 2026-12-10); wave-2 code -> boot-u02.
+  HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 5783f34 (DEV_PORT=8082 bash tools/dev.sh there).
+  u01 34/35 under load (qa F-8): rerun quiet before release. Byte gate = perf.sh --prod (PERF_BUDGET E.1.0).
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
-- u01 (?preview=1&u01=1): audits 17/17, 23/23, 35/35.
 
 ## Next (ordered)
 
