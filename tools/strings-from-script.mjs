@@ -85,7 +85,8 @@ const PACKS = [
 		name: 'u02',
 		out: 'src/lesson/strings-u02.js',
 		// T-010 (SCRIPT 45, bio v4-script): the V4 groups and the W-step rows, u02 pack only (D-037).
-		groups: ['V', 'STEPV', 'KEY', 'RISK', 'HAB', 'QUIZ', 'END'],
+		// T-011 (SCRIPT 46, bio hands-on-mechanics): the hands-on prompt groups HAND / RESC / TWIN.
+		groups: ['V', 'STEPV', 'KEY', 'RISK', 'HAB', 'QUIZ', 'END', 'HAND', 'RESC', 'TWIN'],
 		prefixes: ['V0-', 'V1-', 'V2-', 'V3-', 'V4-', 'V5-', 'V6-', 'V7-', 'W0-', 'W2-', 'W3-', 'W4-'],
 		chunk: 'boot-u02',
 		why: 'SCRIPT sections 38-39 and 45 (route V, `?preview=1&u02=1`)',

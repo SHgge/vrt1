@@ -25,6 +25,8 @@ Revised 2026-12-08 (T-008 Wave B; route V caption marks, the demo V4-05 caption,
 Revised 2026-12-09 (T-009, D-046: the EXPERIENCE-V3 lines; 14 new rows, 604 live rows): section 41.
 Revised 2026-12-11 (T-010, D-053 / D-054: route V4 - the teacher's five steps, risk factors, habits, the 5-question check,
 the V4 interface words; 129 new rows, all PROV until the teacher's read; 742 live rows): section 45.
+Revised 2026-12-12 (T-011, D-055 / D-056: hands-on prompts for the three slices behind `hands=1` - groups HAND, RESC,
+TWIN; 50 new rows, all PROV; 792 live rows): section 46.
 
 What this file is: every string a student (or the teacher, on the headset) can read, in Mongolian Cyrillic, with an
 English gloss. It is the single source the code copies strings from. Nothing here is implemented.
@@ -120,6 +122,8 @@ Placeholders (Latin letters in braces are never shown; the build replaces them)
 | `{ROUTE}`, `{PAUSE}`, `{LAST}`, `{STOP}`, `{DONE}`, `{CALM}`, `{MIN}`, `{LENS}` | presets and counters of the teacher page | - |
 | `{i}` | (section 45, route V4) the number of the question on the page, 1-5 (QUIZ.ttl.tmpl) | `1` |
 | `{S}` | (section 45) first-try right answers of the 5-question check, 0-5; a skipped question is not right (QUIZ.score.tmpl) | `4` |
+| `{SAVED}` | (section 46, slice B) the share of the endangered muscle saved in the model, in per cent: one of 50, 20, 15, 10 - the four classes of FACTS F-229, chosen by the model minutes from the blockage to the reopening (review bio-2026-12-12 A.3); never computed from the student's hand speed, never a running value (RESC.tmpl.1) | `50` |
+| `{TW}` | (section 46, slice C) how many of the 100 people a twin stands for had a coronary event in the model's ten years: drawn anew on every run from the probabilities of FACTS F-232 (review A.4), clamped to 1-30 (TWIN.tmpl.1) | `11` |
 
 ## Rulings made while writing (binding for the code and the other documents)
 
@@ -2349,4 +2353,125 @@ row of this section, with GLOSSARY questions 42-50 and the questions of the revi
 (risk factors and the lining), STEPV.exp.3 («үрэвсэл намждаггүй»), KEY.emb.1, QUIZ.4.right, HAB.fbr.h5. The main session
 adds the new groups and prefixes to the u02 pack (above) and regenerates (`node tools/strings-from-script.mjs`; not run
 by this agent).
+
+## 46. Twenty-third pass, 2026-12-12: hands-on prompts for the three slices behind `hands=1` (D-055, D-056, T-011)
+
+Inputs: DECISIONS D-055 and D-056 (slices A "the beating heart in your hands", B "you are the doctor", C "the twin
+experiment"; the coordinator's list of intents), `docs/lesson/V5-CANDIDATE-MECHANICS.md`, FACTS group O (F-224 to F-241)
+and GLOSSARY as it stands (no new glossary row: every word is an existing row or an everyday word). Review with the
+rulings and the constants the prompts rest on: `docs/reviews/bio-2026-12-12-hands-on-mechanics.md` (Part A).
+
+STATUS OF THIS SECTION: every row is `PROV` - the biology teacher's read is pending (D-025 item 6), and nothing of this
+section may reach a released build before it. Every Mongolian line is an AI agent's. The slices are behind `hands=1`
+and are tried by an adult first (D-056 (7)).
+
+Budget of this section (the coordinator's, for prompts read while the hands are busy): at most 28 characters per line
+and at most 2 lines; a strip note is ONE line of at most 28. Counted by hand, letter by letter (code points, spaces and
+punctuation; a placeholder with its example value). `audit:text-fits` is binding.
+
+IDS AND PACKS (for the main session; `tools/` is not this agent's): three new groups, `HAND`, `RESC`, `TWIN`; every id
+has three dot-separated parts and parses with the tool's ID pattern. The u02 pack needs the three groups added to its
+list (D-037: never to the main pack). Kinds: only existing ones (`cap`, `pan`, `fbr`, `note`, `btn`, `tmpl`, `fig`).
+Placeholders new in this pass: `{SAVED}` and `{TW}` (table at the top; `{P}` could not be used for the per cent: it is
+the prediction template's).
+
+### 46.1 Slice A - the heart in the hand, the pinched artery (group `HAND`)
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| HAND.cap.1 | cap | Зүрхний загварыг<br>гартаа аваарай. | 16 / 15 | Take the heart model in your hand. The grab makes a COPY: the body's own heart stays in its place and goes on beating (review defect 3) | F-226, F-177 | G-133 | PROV |
+| HAND.note.1 | note | Загвар: хэний ч зүрх биш. | 25 | Strip note while the copy is held: a model, nobody's heart (short form of V.note.12 for the heart) | F-226 | G-133 | PROV |
+| HAND.cap.2 | cap | Цохилтыг нь мэдрээрэй.<br>Тайван үед минутад 70 орчим. | 22 / 28 | Feel its beat. At rest about 70 a minute. The haptic tick is the lesson's one beat clock made touchable; «орчим» required (F-040) | F-040, F-202, F-226 | G-046 | PROV |
+| HAND.cap.3 | cap | Тодруулсан судас бол<br>зүрхний титэм судас. | 20 / 20 | The highlighted vessels are the coronary arteries. Shown while the arteries (not the veins) carry the highlight; the first use of the term on a route that has not shown W0-03 | F-027, F-223 | G-026 | PROV |
+| HAND.cap.4 | cap | Тэд зүрхний булчинг<br>цусаар хангадаг. | 19 / 16 | They supply the heart muscle with blood (outcome line L1 of the teacher-spec review, shortened) | F-027, F-223 | G-042 | PROV |
+| HAND.cap.5 | cap | Энэ титэм судсыг хавчаарай. | 27 | Pinch this coronary artery. Teacher reads «хавчаарай» (to clamp); alternative «шахаарай» | F-224 | G-026 | PROV |
+| HAND.cap.6 | cap | Хавчсаар байгаарай.<br>20 орчим секунд хүлээгээрэй. | 19 / 28 | Keep pinching. Wait about 20 seconds. ONLY when the experiment runs in real time (F-224: the muscle's motion falls between about 10 and 30 s); in a shortened build line 2 is dropped | F-224 | - | PROV |
+| HAND.fbr.1 | fbr | Цус ирэхгүй: булчингийн<br>энэ хэсэг бараг агшихгүй. | 23 / 25 | No blood arrives: this part of the muscle barely contracts. Shown when the contraction has fallen, with the supply overlay and its legend in view. «бараг агшихгүй» (G-181), never «зогссон» | F-224, F-184, F-189 | G-181, G-042 | PROV |
+| HAND.fbr.2 | fbr | Энэ бол зүрхний шигдээс биш:<br>булчин үхжээгүй. | 28 / 16 | This is not a heart attack: the muscle has not died. Optional second page of the pinch; only where the class already knows the term (first-use form «зүрхний шигдээс (инфаркт)», G-079) | F-113, F-187, F-224 | G-079, G-080 | PROV |
+| HAND.cap.7 | cap | Суллаарай: цус буцаж ирнэ. | 26 | Let go: the blood returns | F-224 | - | PROV |
+| HAND.fbr.3 | fbr | Агшилт хэдэн арван<br>секундийн дараа сэргэнэ. | 18 / 24 | The contraction recovers after some tens of seconds (begins about 17 s after release, back within about a minute) | F-224 | G-048 | PROV |
+| HAND.fbr.4 | fbr | Жинхэнэ бөглөрөл ингэж<br>амархан арилдаггүй. | 22 / 19 | A real blockage does not go away this easily. REQUIRED after every release (review A.1): without it the pinch teaches "it passes, so wait" | F-104, F-137, F-224 | G-062 | PROV |
+| HAND.note.2 | note | Загвар: хугацаа нь бодит. | 25 | Strip note of the pinch: a model; the timing is real. ONLY when the times of review A.1 are played unshortened (strip time value «Бодит хурд»); in a shortened build the value is «Товчилсон» and this note is not shown | F-224 | G-133 | PROV |
+| HAND.note.3 | note | Хүн дээр хэмжсэн хугацаа. | 25 | Strip note in turn: times measured in people (during balloon treatment: teacher guide) | F-224 | - | PROV |
+
+### 46.2 Slice B - wire, balloon, stent, the result (group `RESC`)
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| RESC.pan.1 | pan | Загвар тохиолдол:<br>эмчийн ажлыг туршаарай. | 17 / 23 | A model case: try the doctor's work. The frame of the slice (a training case inside the "what if"; NOTE.note.33 in the strip turns). Never "save grandfather" (review defect 5) | Simplification 44 | G-133, G-180 | PROV |
+| RESC.cap.1 | cap | Эмч ихэвчлэн бугуйн<br>артериар ордог. | 19 / 15 | The doctor usually goes in through the artery at the wrist. «ихэвчлэн» required (F-122). Words of V6-01.cap.2 without the tube | F-122, F-228 | G-105, G-022 | PROV |
+| RESC.cap.2 | cap | Чиглүүлэгч утас: замыг<br>заадаг маш нарийн утас. | 22 / 23 | NEW TERM «чиглүүлэгч утас». The guide wire: a very thin wire that shows the way (G-097's sentence, shortened). Alone on its prompt | F-125, F-228 | G-097 | PROV |
+| RESC.cap.3 | cap | Утсыг гараараа урагш<br>зөөлөн түлхээрэй. | 20 / 17 | Push the wire forward gently with your hand («Утсыг ... түлхээрэй» as S4-03.cap.1) | F-228, F-160 | G-097 | PROV |
+| RESC.cap.4 | cap | Бугуйгаа эргүүлж үзүүрийг<br>салаа руу чиглүүлээрэй. | 25 / 23 | Turn your wrist to point the tip into the branch (the bent tip turns with the wire; the fork is front branch against side branch, F-160) | F-228, F-160 | G-039 | PROV |
+| RESC.cap.5 | cap | Утсыг бүлэнгийн цаана<br>гартал явуулаарай. | 21 / 18 | Advance the wire until it is beyond the clot | F-120, F-161, F-228 | G-086 | PROV |
+| RESC.cap.6 | cap | Баллон: хийлэхэд тэлдэг<br>жижиг уут. | 23 / 10 | NEW TERM «баллон». The balloon: a small bag that widens when it is pumped up (S4-04.pan.1 line 2). Alone on its prompt. Teacher guide: it is filled with liquid, not air (F-228; review defect 15) | F-123, F-228 | G-098 | PROV |
+| RESC.cap.7 | cap | Гараа шахаж баллоныг<br>хийлээрэй. | 20 / 10 | Squeeze your hand to pump up the balloon | F-123, F-228 | G-098 | PROV |
+| RESC.cap.8 | cap | Зүүг ногоон бүсэд<br>барьж байгаарай. | 17 / 16 | Keep the needle in the green band | F-123 | - | PROV |
+| RESC.cap.9 | cap | Агаарын даралтаас 10-16<br>орчим дахин их даралт. | 23 / 22 | A pressure about 10-16 times the air pressure (S4-05.cap.2 shortened). ONLY on the stent step; a first balloon's band carries no number (F-161). Drop the row if the physician objects to the range | F-123 | G-098 | PROV |
+| RESC.cap.10 | cap | Энэ үед артери бүрэн<br>хаагдана. | 20 / 9 | At this time the artery is completely closed (S4-04.cap.2 shortened), while the balloon is held up | F-123, F-228 | G-022 | PROV |
+| RESC.cap.11 | cap | Баллоныг ихэвчлэн 15-30<br>секунд хийлдэг. | 23 / 15 | A balloon is usually kept pumped up for 15-30 seconds (S4-04.cap.3 without «Энд товчилсон»: where the hold is shortened the strip's time value is «Товчилсон»). Once, after the release | F-123, F-228 | G-098 | PROV |
+| RESC.pan.2 | pan | Стент (тэлэгч): торон<br>хоолой. Тэр судсанд үлдэнэ. | 21 / 27 | NEW TERM «стент (тэлэгч)». The stent: a mesh tube. It stays in the vessel (S4-05.pan.1 / V6-02.fbr.2 shortened). Alone on its prompt | F-123, F-161, F-228 | G-099 | PROV |
+| RESC.fbr.1 | fbr | Стент үлдлээ.<br>Цус дахин урслаа. | 13 / 17 | The stent has stayed. The blood flows again (words of V6-02.fbr.1 and V6-03.cap.1) | F-123 | G-099 | PROV |
+| RESC.fbr.2 | fbr | Товруу хананд шахагдсан.<br>Арилаагүй, өвчин хэвээр. | 24 / 24 | The plaque is pressed into the wall. It is not gone; the disease remains. REQUIRED after every run (the meaning of V6-03.fbr.1 line 1) | F-123, F-181 | G-067 | PROV |
+| RESC.fbr.3 | fbr | Стент энэ нэг газрыг л<br>нээсэн. Эмчилгээ үргэлжилнэ. | 22 / 28 | The stent opened only this one place. The treatment goes on (V6-03.fbr.1 line 2 and F-123's "medicines and care from now on") | F-123, F-181 | G-099 | PROV |
+| RESC.tmpl.1 | tmpl | Аюулд орсон булчингийн<br>{SAVED}% орчим нь аврагдлаа. | 22 / 23 with «50» | About {SAVED} % of the ENDANGERED muscle was saved. Shown ONCE, on the result page; {SAVED} is one of 50, 20, 15, 10 (review A.3); never "of the heart"; never a number that ticks during play (a bar may move). With RESC.note.1 and RESC.note.2 in the strip | F-229, F-115 | G-042 | PROV |
+| RESC.note.1 | note | Загвар: хүн бүрд өөр байна. | 27 | Strip note with the result: a model; it is different in each person | F-229, F-115 | G-133 | PROV |
+| RESC.note.2 | note | 70 өвчтөний судалгаанаас. | 25 | Strip note in turn: from a study of 70 patients | F-229 | - | PROV |
+| RESC.fbr.4 | fbr | Тусламж эрт ирэх тусам<br>дунджаар илүү булчин аварна. | 22 / 28 | The sooner help comes, the more muscle is saved, on average («дунджаар» required: S4-06.fig.1's meaning) | F-116, F-229 | - | PROV |
+| RESC.cap.12 | cap | Цаг бөглөрсөн мөчөөс<br>эхэлсэн, дуудсанаас биш. | 20 / 24 | The clock started at the moment of the blockage, not at the call (review defect 8). Beside the mission clock when it first appears | F-114, F-230 | G-062 | PROV |
+| RESC.fbr.5 | fbr | Том хүний цээж өвдвөл<br>бүү хүлээгээрэй. | 21 / 16 | If an adult's chest hurts, do not wait (V7-02.fbr.2 line 1, the same words re-broken) | F-135, F-137 | G-078 | PROV |
+| RESC.fbr.6 | fbr | Тэр даруй түргэн тусламж<br>дуудаарай: {EMERGENCY_NUMBER} | 24 / 14 with «103» | Call the ambulance at once: 103 (V7-02.fbr.2 line 2, the same words re-broken; the number last, alone after the colon, R-6; ONE changeable string, F-138, never typed, never baked into a recording). Directly after RESC.fbr.5; the LAST line of the slice | F-137, F-138 | G-153, G-152 | PROV |
+
+### 46.3 Slice C - the twins (group `TWIN`)
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| TWIN.pan.1 | pan | 15 настай ихэр хоёр.<br>Тус бүрд нь зуршил өгөөрэй. | 20 / 27 | Two twins aged 15. Give each of them habits. The twins look the same; only the tokens differ | F-232 | G-123 | PROV |
+| TWIN.pan.2 | pan | Ихэр бүр ижил зуршилтай<br>100 хүнийг төлөөлнө. | 23 / 20 | Each twin stands for 100 people with the same habits. REQUIRED before the lever (review defect 1: never one twin, one fate) | F-232, F-131 | - | PROV |
+| TWIN.cap.1 | cap | Насны тохируулгыг татаарай:<br>50 жил өнгөрнө. | 27 / 15 | Pull the age control: 50 years pass («насны тохируулга», G-139; the strip's time value is computed from the run, F-153) | F-153, F-183 | G-139 | PROV |
+| TWIN.cap.2 | cap | Хоёр судсыг харьцуулаарай. | 26 | Compare the two arteries | F-097(label), F-233 | G-021 | PROV |
+| TWIN.fig.1 | fig | Загвар: чиглэл нь бодит,<br>хэмжээ нь жишээ. | 24 / 16 | Model: the direction is real, the size is an illustration (S2-07.fig.1 line 1, the fixed label of F-097, re-broken). REQUIRED under the two arteries, with V.note.19 and NOTE.note.12 in the strip turns | F-097(label), F-131 | G-133 | PROV |
+| TWIN.tmpl.1 | tmpl | Дунд насны 10 жилд<br>100-аас {TW} нь зүрхээр өвдөв. | 18 / 28 with «11» | In ten years of middle age {TW} of 100 fell ill with the heart ("coronary event": teacher and physician read «зүрхээр өвдөв»). {TW} is the group's drawn count (review A.4), 1-30; one line per twin's group | F-232 | - | PROV |
+| TWIN.fbr.1 | fbr | Зуршил эрсдэлийг өөрчилнө.<br>Хэн өвдөхийг шийдэхгүй. | 26 / 23 | Habits change the risk. They do not decide who falls ill. REQUIRED with the counts | F-131, F-232 | G-106 | PROV |
+| TWIN.fbr.2 | fbr | Дахин ажиллуулахад хэн нь<br>өвдөх нь өөрчлөгдөнө. | 25 / 21 | When you run it again, WHO falls ill changes (the count stays about the same): what chance means | F-232 | - | PROV |
+| TWIN.btn.1 | btn | Нэг зуршлыг сольж,<br>дахин туршаарай. | 18 / 16 | Change one habit and try again | F-232, F-234 | - | PROV |
+| TWIN.fbr.3 | fbr | Удамшлыг өөрчилж болохгүй.<br>Эрсдэлийг бууруулж болно. | 26 / 25 | Heredity cannot be changed. The risk can be lowered (line 1 as V7-03.fbr.4). For the fixed heredity token | F-132, F-232 | G-118 | PROV |
+| TWIN.note.1 | note | Эрсдэл хэний ч буруу биш. | 25 | Strip note: risk is nobody's fault (RISK.note.1 shortened) | F-131, F-219 | G-106 | PROV |
+| TWIN.note.2 | note | Тоо: АНУ-ын судалгаанаас. | 25 | Strip note with the counts: the number comes from a study in the USA | F-232 | - | PROV |
+| TWIN.note.3 | note | Удамшлын эрсдэл өндөр бүлэг. | 28 | Strip note in turn: a group with a high hereditary risk (the stratum the published counts belong to) | F-232 | G-118 | PROV |
+
+### 46.4 Rows reused as they are (no new row)
+
+- Habit tokens of the twins: HAB.card.1 «Өдөр бүр / хөдлөх», HAB.card.2 «Тамхинаас / хол байх», HAB.card.3 «Жимс,
+  ногоо / илүү, давс бага» (token ON = the twin's group has the habit). HAB.card.4 is not a twin token.
+- Fixed tokens on both twins: RISK.card.9 «Нас», RISK.card.10 «Удамшил (гэр бүлд / зүрхний өвчин байх)».
+- A sort by dropping (M-17), if it is built: RISK.card.1 to .10, RISK.hd.1, RISK.hd.2, RISK.note.1 and the feedback
+  mapping of section 45 unchanged (cards 5 and 7 have three lines; every line is within 28).
+- Strip values: «Бодит хурд» (the real-time pinch), «Товчилсон» (STRIP.fld.time.7: slice B and a shortened pinch),
+  «Бодит хэмжээ» (a 12 cm heart). Strip notes at the strip's own budget: NOTE.note.33 (the "what if"), NOTE.note.12 and
+  V.note.19 (the lever), V.note.12 (the body).
+- The approved V6 rows and the call line (V6-02.fbr.1, V6-03.fbr.1, V7-02.fbr.2, S4-04.cap.2, S4-04.cap.3,
+  S4-05.cap.2) are longer than 28 characters: their words are re-broken into the RESC rows named in the table.
+
+### 46.5 Rulings for the build (binding; the review gives the reasons and the numbers)
+
+1. Slice A: the hand holds a COPY; the body keeps its heart. No change of the muscle's colour. The times of review A.1,
+   in real time where possible. HAND.fbr.4 after every release. The beat never stops, stumbles or speeds up.
+2. Slice B: inside the "what if" (RESC.pan.1, NOTE.note.33); the model patient lives in every ending. {SAVED} is one of
+   50, 20, 15, 10, decided by when help was called, never by the speed of the student's hands; shown once; a bar only
+   during play. RESC.fbr.2 after every run. No reward cue for the clot or the tear; stars for skill only.
+3. Slice C: TWIN.pan.2 before the lever; TWIN.fig.1 under the arteries; 100 figures per twin (never 10); counts drawn
+   again on every run, never 0 and never 100; the two twins look the same.
+4. One new term per prompt: RESC.cap.2, RESC.cap.6, RESC.pan.2 and HAND.cap.3 each stand alone.
+5. No student ever mimes smoking, holds a cigarette or enters his or her own habits.
+
+### 46.6 Counts, readers, regeneration
+
+Rows: 742 live + 50 new = 792 live + 22 retired; no existing row changed; OVER 0 (lines of exactly 28: HAND.cap.2 line 2,
+HAND.cap.6 line 2, HAND.fbr.2 line 1, RESC.fbr.3 line 2, RESC.fbr.4 line 2, TWIN.tmpl.1 line 2 with a two-digit count,
+TWIN.note.3). New: 46.1 14 rows, 46.2 23 rows, 46.3 13 rows. Biology teacher's read: every row; in particular
+«хавчаарай» (HAND.cap.5), «аюулд орсон булчин» (RESC.tmpl.1), «зүрхээр өвдөв» (TWIN.tmpl.1), «насны тохируулгыг
+татаарай» (TWIN.cap.1), «хийлэх» for a balloon that holds liquid (RESC.cap.6, .7, .11). Physician's read: HAND.fbr.1 to
+.4, RESC.cap.9 to .11, RESC.tmpl.1 with its notes, RESC.fbr.2 to .4, TWIN.tmpl.1. The main session adds the groups
+`HAND`, `RESC`, `TWIN` to the u02 pack and regenerates (`node tools/strings-from-script.mjs`; not run by this agent).
 
