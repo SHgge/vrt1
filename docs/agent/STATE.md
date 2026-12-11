@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 10:20 +0800 | HEAD at update: 14a6522 (+ this commit) | Branch: dev
+Updated: 2026-12-11 11:45 +0800 | HEAD at update: d408d86 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -35,11 +35,13 @@ Open minor: fov-16 specks; Inter-*.woff2 deletion (owner OK); r-5 Cockpit_Sill (
 
 ## Uncommitted work expected
 
-- Art 053826e and lesson 14a6522 committed (bio look-pass D-1..D-3, C-1..C-5 pass). Bio review text only in transcript (owner to OK saving).
-- RUNNING: render D-049 re-check (docs/reviews/render-2026-12-11-d049.md, PERF_BUDGET rows; no src).
-  D-051 (owner: section too small, cholesterol entry not visible): art -> cutaway.js, model-material.js, params-v31 SECTION_SCALE,
-  scene-u02-art.js, ART_BIBLE, evidence T-009/zoom; sim -> section-v31.js, sim/cutaway.js, new sim/ldl-entry.js, audits-v31.js,
-  u02-world.js wiring, evidence T-009/ldl. Then xr layout re-check, bio review, render cost. MASTER_PROMPT/st1/st2/emergency.js not ours.
+- Committed: art 053826e, lesson 14a6522, render review cdb1ada (AP-4 card upload in glide frame 1 + 2.55 MB card upload FAIL;
+  patch .claude/state/render-d049-glide-upload.patch), art D-051 step 1 d408d86 (M 110 only; card band limits height).
+- RUNNING, sim D-051 (uncommitted, mid-edit; snapshot refs/wip/20261211-151437): sim/ldl-entry.js, sim/cutaway.js (flow over SECTION_PIECE),
+  audits-v31.js, params-v31 comment, u02-world.js wiring, evidence T-009/ldl.
+- NEXT after sim: xr -> L3 card band lower/side so M ~160 fits; glide-upload patch; wide card split (UI_SideCard_Wide 855x340);
+  stale comments. Then bio (M/labels, F-185, particles, look-pass review text), render cost, refresh 8082, send link to owner.
+  MASTER_PROMPT/st1/st2/emergency.js not ours.
 
 ## Waiting on user
 
