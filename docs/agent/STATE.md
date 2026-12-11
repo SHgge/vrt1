@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 17:19 +0800 | HEAD at update: e9575dd (+ this commit) | Branch: dev
+Updated: 2026-12-11 17:27 +0800 | HEAD at update: 8151ecc (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -34,7 +34,7 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
 - xr close-up wired DONE 3c607b2 (L3W, audits 23/23). Owner headset 08:35-09:00Z on 2e98201: 90 fps, approach + ride PASS.
 - lesson DONE 1500ef3 (DRAFT V4-02.cap.3 + №46). sound DONE 8d11a5e (L3W step pair 4: headset ear check
   with DC-079). bio close-up DONE e9575dd (PASS-WITH-FIXES).
-- RUNNING bio fixes: lesson -> plan-u02, u02-lesson W4 (V4-02.cap.3 page), NARRATION №46, TEACHER_GUIDE C-1;
+- RUNNING bio fixes (snapshot refs/wip/20261211-172719): lesson -> plan-u02, u02-lesson W4 (V4-02.cap.3 page), NARRATION №46, TEACHER_GUIDE C-1;
   sim -> ldl-entry/wall-ldl/audits-v31 + u02-world notes (C-2, C-7); art -> wall-closeup.js, model-material, ART_BIBLE, evidence wallcu (C-3..C-5).
   render GLSL minifier DONE 6f199b2 (gzip -4.2 kB; qa: audit line-width row fails on prod builds, terser names).
   bio DONE 4d8ad02 (M rule: use 165 not 160; V.note.20 after NOTE.note.5 -> lesson; close-up rules D-5 sent to art).
