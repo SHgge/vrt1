@@ -69,7 +69,7 @@ here (it said "no audio file ships" before D-050).
 | 17 | W4-01_V4-03-fbr-1-l2.m4a | V4-03.fbr.1, 2-р мөр | Энэ нь өөхний хуримтлал буюу товруу [Х]. | 3.5 | 35 нас. Тайван, тодорхой |
 | 18 | W4-01_V4-05-fbr-2-l2.m4a | V4-05.fbr.2, 2-р мөр \* | Хуримтлалын дээр бүрхүүл үүссэн. | 3 | 45 нас. Тайван |
 | 19 | W4-01_V4-05-fbr-1-l2.m4a | V4-05.fbr.1, 2-р мөр | Нарийсал нь бөглөрөл гэсэн үг биш. | 3 | 65 нас. Итгэл төрүүлэх |
-| 45 | W4-01_V-note-19.m4a | V.note.19 | Хүн бүрийн судас ингэж нарийсдаггүй. | 3 | ШИНЭ. 65 нас, №19-ийн дараа. Тайван, тайвшруулах |
+| 45 | W4-01_V-note-19.m4a | V.note.19 | Хүн бүрийн судас ингэж нарийсдаггүй. | 3 | ШИНЭ. 65 насны зогсолтод, тэр зогсолтын мөрийн дараа (үзүүлэх маршрутад №18-ын дараа). Тайван, тайвшруулах |
 | 20 | W5-01_NOTE-note-33.m4a | NOTE.note.33 \* | Загварт: хэрэв бүрхүүл хагарсан бол. | 3.5 | «Хэрэв» гэсэн асуулт. Зөөлөн, асуух өнгөтэй |
 | 21 | W5-01_V5-03-fbr-2.m4a | V5-03.fbr.2 \* | Бүрхүүл хагарч, ялтас буюу тромбоцит [Х] хагаралд наалдлаа. | 5 | Хагарлын дараа. Зөөлөн, нухацтай; айлгахгүй |
 | 22 | W5-01_V5-04-h1-1.m4a | V5-04.h1.1 | Товчийг барьж, юу болохыг хараарай. | 3 | Сануулга. Тайван |
@@ -157,8 +157,9 @@ Playback rules (sound-designer, with lesson-designer):
 - W3: line 13 on the ride page (both rides: bio requires V.ride.cap.1 on both); line 14 when the «Бодит цус» symbol
   lights. W8 ride 3 (main only): line 30, then line 13 again.
 - W4: lines 16-19 at the stops 25 / 35 / 45 / 65; demo: line 17 at 35, line 18 at 65 (same files). Line 45
-  (V.note.19) at the 65 stop only, right after that stop's line (bio N-7); never at the 45 stop, although the strip
-  shows V.note.19 from there.
+  (V.note.19) at the 65 stop only, right after that stop's line has ended: №19 on main and short, №18 on demo and
+  demo5 (bio N-7; bio 2026-12-11 item 3); keyed to the stop event, never to a timer; W5's cue, the tear and №20 wait
+  for it.
 - W5-91 (`s3=diagram` or the calm panel's "as a diagram"): lines 34, 35, 36, 37, one per drawing.
 - W5-90 (`s3=skip`): line 38 on page 1; the file of line 25 on page 2 (= «№39», not recorded).
 - W6: line 25 when V5-05.fbr.4 opens (after about 2 s of overlay). Slow; the last sentence reassuring (bio N-8).

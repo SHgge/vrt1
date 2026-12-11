@@ -603,16 +603,32 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				mark('W7');
 				const entry = panel(lines('V6-01.cap.2'), { value: world.magCaption(), term: termOf('V6-01.cap.2') });
 				const withBalloon = panel([...lines('V6-01.cap.2'), ...rowLines('V6-01.cap.1', [2])], { term: termOf('V6-01.cap.1') });
+				// bio 2026-12-11 D-1: the stent hold shows V6-01.cap.2 alone, no
+				// value line and no bold (the term had its first use on the entry page).
+				const stentPanel = panel(lines('V6-01.cap.2'));
 				const TOOLS = ['wire', 'balloon', 'stent'];
+				const k0 = Math.min(story.tools.hold.stretch, 3);
 				try {
-					for (let k = Math.min(story.tools.hold.stretch, 3); k < 3; k++) {
+					for (let k = k0; k < 3; k++) {
 						world.cut.holdTool(TOOLS[k]);
 						lever.show(true);
+						let stopped = false;
+						// bio 2026-12-11 D-2: the wire pre-placed (short, demo, pace
+						// keeper) starts the loop at the balloon; the entry page
+						// (value line, bold «уян гуурс») shows first, the lever
+						// already live, until narration №26 ends (not built yet:
+						// voice off, the reading time of V6-01.cap.2, 59 characters)
+						// or the first lever press, whichever comes first.
+						if (k === 1 && k0 === 1) {
+							show(ctx, 'full', entry, { hint: { plate: lever } });
+							const e = await waitOr(ctx, (x) => x.type === 'lever' && (x.what === 'hold' || x.what === 'stop') && x.kind === 'balloon', readingAllowance(59));
+							stopped = !!e && e.what === 'stop';
+						}
 						// «уян гуурс» (V6-01.cap.2) stays until the balloon's own shaft is in view (bio Q-B).
 						// bio lesson-v31 D-2: the balloon line only at the balloon hold;
-						// the stent hold shows V6-01.cap.2 alone, its hint V5-04.h1.1.
-						show(ctx, 'full', k === 1 ? withBalloon : entry, { hint: { plate: lever, line: k === 2 ? STRINGS['V5-04.h1.1'] : undefined } });
-						await ctx.wait((x) => x.type === 'lever' && x.what === 'stop' && x.kind === TOOLS[k]);
+						// the stent hold's hint is V5-04.h1.1.
+						show(ctx, 'full', k === 1 ? withBalloon : k === 2 ? stentPanel : entry, { hint: { plate: lever, line: k === 2 ? STRINGS['V5-04.h1.1'] : undefined } });
+						if (!stopped) await ctx.wait((x) => x.type === 'lever' && x.what === 'stop' && x.kind === TOOLS[k]);
 						playCue('SND-UI-DONE');
 						mark(TOOLS[k]);
 					}

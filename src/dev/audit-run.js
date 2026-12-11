@@ -1241,6 +1241,12 @@ export function startAuditRun(globals, frameHooks) {
 	 *   u02-zoom-anchor  every level change of the run (src/core/levels.js
 	 *       log): the direction of the zoomed object kept within its limit
 	 *       (UI-153: 4 degrees, 10 for L2 <-> L3), as levels.js judges it
+	 *   u02-w7-pages  every new page of W7-01 with the tool lever shown (bio
+	 *       2026-12-11): (a) a stent-hold page has no value line and no bold
+	 *       (D-1); (b) when the loop starts at the balloon (wire pre-placed:
+	 *       short, demo, pace keeper) the first page is the entry page (value
+	 *       line, bold «уян гуурс») and the next one bold «баллон» without the
+	 *       value line (D-2); on main from the wire the first page is the entry
 	 */
 	function createU02Watch() {
 		const w = v.world;
@@ -1263,6 +1269,19 @@ export function startAuditRun(globals, frameHooks) {
 			for (const e of (st && st.log) || []) if (!zoom.has(e.t)) zoom.set(e.t, e);
 		}
 		let stripPending = null;
+		// bio 2026-12-11 D-1 / D-2: the W7 tool pages in the order shown.
+		const W7_TOOLS = ['wire', 'balloon', 'stent'];
+		const w7 = { pages: [], last: null };
+		function sampleW7(ctx) {
+			if (ctx.step !== 'W7-01') return;
+			const sh = stage.shown;
+			const lv = w.cut && w.cut.lever;
+			if (!sh || sh.kind !== 'full' || !sh.content || !lv || !W7_TOOLS.includes(lv.symbol) || !isEffectivelyVisible(lv.mesh)) return;
+			if (sh.content === w7.last) return;
+			w7.last = sh.content;
+			const c = sh.content;
+			if (w7.pages.length < 12) w7.pages.push({ frame, tool: lv.symbol, value: c.value || null, term: c.term || null, lines: (c.body || []).length });
+		}
 		const rc = new THREE.Raycaster();
 		const p = new THREE.Vector3();
 		const q = new THREE.Vector3();
@@ -1457,6 +1476,7 @@ export function startAuditRun(globals, frameHooks) {
 			sample(ctx) {
 				sampleFar(ctx);
 				sampleStrip(ctx);
+				sampleW7(ctx);
 				if (w.place !== zoomPlace) {
 					zoomPlace = w.place;
 					readZoom();
@@ -1545,6 +1565,30 @@ export function startAuditRun(globals, frameHooks) {
 							.join(', ')}`,
 					data: fs,
 				});
+				{
+					const pg = w7.pages;
+					const wireTerm = META['V6-01.cap.2'].newTerm;
+					const balloonTerm = META['V6-01.cap.1'].newTerm;
+					const probs = [];
+					const stent = pg.filter((x) => x.tool === 'stent');
+					if (!stent.length) probs.push('no stent-hold page seen');
+					for (const x of stent) if (x.value || x.term) probs.push(`stent page with ${x.value ? `value "${x.value}"` : ''}${x.value && x.term ? ' and ' : ''}${x.term ? `bold "${x.term}"` : ''} (D-1)`);
+					const first = pg[0];
+					const isEntry = (x) => !!x && !!x.value && x.term === wireTerm;
+					if (!first) probs.push('no W7 page seen');
+					else if (!isEntry(first)) probs.push(`first W7 page is not the entry page (value line + bold «${wireTerm}»): ${JSON.stringify(first)}`);
+					else if (first.tool === 'balloon') {
+						const next = pg[1];
+						if (!next || next.tool !== 'balloon' || next.value || next.term !== balloonTerm) probs.push(`after the entry page at the balloon hold, want bold «${balloonTerm}» without the value line: ${JSON.stringify(next || null)} (D-2)`);
+					}
+					const start = first ? first.tool : '-';
+					list.push({
+						id: 'u02-w7-pages',
+						pass: !probs.length,
+						detail: `${pg.length} W7 pages, loop starts at the ${start} (${start === 'balloon' ? 'wire pre-placed' : 'wire held'}): ${pg.map((x) => `${x.tool}${x.value ? ' +value' : ''}${x.term ? ` bold «${x.term}»` : ''}`).join(' > ')}` + (probs.length ? `; ${probs.join('; ')}` : '; stent page plain (D-1), entry page first (D-2)'),
+						data: pg,
+					});
+				}
 				const rows = [...strp.contents.values()];
 				list.push({
 					id: 'u02-strip',
