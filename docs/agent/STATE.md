@@ -1,12 +1,12 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-12 00:53 +0800 | HEAD at update: 0e05ca0 (+ this commit) | Branch: dev
+Updated: 2026-12-12 00:59 +0800 | HEAD at update: ecef759 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 Route V (`?preview=1&u02=1`) is the lesson under work; nothing of it is released.
 
-OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (40% at 2026-12-12 00:53 +0800). Instruction: keep working until the battery
+OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (40% at 2026-12-12 00:59 +0800). Instruction: keep working until the battery
   ends; where a question would be asked take the better option and go on (D-056). Keep-awake watchdog:
   scratchpad/keep-awake.sh (caffeinate; sleeps the Mac after 40 min without Claude activity; log beside it).
   Battery discipline: check.sh, selftests, single dev shots; no full-route audits unless needed; commit every green step.
@@ -31,8 +31,8 @@ HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 0e05ca0, LAN https:/
 
 - Studies DONE and committed: R14 ae1ebd5, lesson study 26c785a, bio a9c2abf (+ D-058), synthesis (this commit).
 - HANDS LAYER COMMITTED 0e05ca0 (src/core/hands.js, ?dev=hands 34/34; glove kit in progress included). Free-play link for
-  the headset: https://<LAN>:8082/?dev=hands . V4 regression audit (hands=0, main) running on 8082 -> scratchpad/audit-v4-regress.txt.
-- BUILD RUNNING (snapshot refs/wip/20261212-005300): xr -> SLICE A world side (src/scenes/u02-world.js, src/core/*, scene-hands.js,
+  the headset: https://<LAN>:8082/?dev=hands . V4 regression at 0e05ca0 (hands=0, main): 27/27 PASS incl. no-grab.
+- BUILD RUNNING (snapshot refs/wip/20261212-005910): xr -> SLICE A world side (src/scenes/u02-world.js, src/core/*, scene-hands.js,
   audit-run.js, UI_RULES, DEVICE_CHECKS, evidence T-011/heart); lesson -> H1 script behind hands=1 + QA M-1/m-1
   (plan-u02.js, u02-lesson.js, scene-play.js, NARRATION, SCENES); art -> src/bio/hands-kit.js, heart-model.js
   (setNarrowing / setSupply / setMotion / setCoronaryGlow, hand-sized copy), scene-u02-art.js, ART_BIBLE V.15;
