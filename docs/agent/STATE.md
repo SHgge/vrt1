@@ -1,12 +1,12 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-12 01:25 +0800 | HEAD at update: baf0a71 (+ this commit) | Branch: dev
+Updated: 2026-12-12 01:37 +0800 | HEAD at update: 05d17e2 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 Route V (`?preview=1&u02=1`) is the lesson under work; nothing of it is released.
 
-OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (38% at 2026-12-12 01:25 +0800). Instruction: keep working until the battery
+OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (36% at 2026-12-12 01:37 +0800). Instruction: keep working until the battery
   ends; take the better option where a question would be asked (D-056). Keep-awake: scratchpad/keep-awake.sh (sleeps the Mac after
   40 min without Claude activity). Battery discipline: check.sh, selftests, single shots; commit every green step.
 ACTIVE: T-011 (D-055..D-057): docs/agent/tasks/T-011-hands-on-study.md. The owner found V4 "too boring, like a
@@ -20,7 +20,7 @@ HEADSET TEST: port 8082, worktree scratchpad/headset-test @ baf0a71, LAN https:/
 ## Next (ordered)
 
 1. Commit each builder's set as it hands back (verify alone: worktree of HEAD + the set + node_modules symlink, check.sh).
-2. Read the two route audits (hands=1, hands=0); fix what fails.
+2. Route audits at baf0a71 passed (hands=1 28/28, hands=0 27/27); re-run both after B and C are wired.
 3. xr#1 then wires slice B (hands-rescue.js) and slice C (twin-lab.js) into u02-world.js; lesson scripts them (RESC.*, TWIN.*).
 4. Move 8082 to each green commit; Mongolian status to the owner in the chat with the link `?preview=1&u02=1&hands=1`.
 5. At battery <= 12 %: stop launching, commit, rewrite STATE, final message.
@@ -30,8 +30,8 @@ HEADSET TEST: port 8082, worktree scratchpad/headset-test @ baf0a71, LAN https:/
 - Studies committed: R14 ae1ebd5, lesson 26c785a, bio a9c2abf, synthesis df320a2. Hands layer 0e05ca0 (?dev=hands 34/34).
 - COMMITTED tonight: kit + hand heart ad94abe; sim 5578cde, 1288b12, 6691533; SLICE A world ef60844 + lesson H0/H1 baf0a71.
   Links (8082 @ baf0a71): lesson `?preview=1&u02=1&hands=1`; free play `?dev=hands` and `?dev=hands&slice=heart`.
-  Route audits running on 8082: hands=1 then hands=0 (main) -> scratchpad/audit-hands1-main.txt, audit-hands0-main.txt.
-- BUILD RUNNING (snapshot refs/wip/20261212-012503), one file set each:
+  Route audits at baf0a71 (main): hands=1 28/28 PASS (H0 / H1 through the skip path), hands=0 27/27 PASS.
+- BUILD RUNNING (snapshot refs/wip/20261212-013734), one file set each:
   xr#1 -> motion-fell at the midpoint, world.hands.hint, V4 QA M-2 / M-3 / M-4 / m-5 (src/core, src/ui, u02-world.js,
     stage.js); then it wires slices B and C into u02-world.js.
   xr#2 -> SLICE B module: src/scenes/hands-rescue.js, src/dev/scene-hands-rescue.js, evidence T-011/rescue, UI_RULES J.25.
