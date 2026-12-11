@@ -39,6 +39,8 @@ const XRINFO_TIMEOUT_MS = 30000;
 const SWEEP_MARGIN_MS = 20000;
 /** The `hello` report is one small POST to the server the page came from. */
 const HELLO_TIMEOUT_MS = 3000;
+/** A dev scene's own scripted run (`done`, src/dev/scene-blank.js) may take this long. */
+const DEV_SCENE_DONE_TIMEOUT_MS = 120000;
 
 /** Reference-space types the session granted, in order (measured by
  *  wrapping `XRSession.requestReferenceSpace`, not assumed). */
@@ -461,6 +463,14 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		}
 	}
 
+	// A dev scene with a scripted run of its own is reported and captured
+	// after it (`done`: a promise; src/dev/scene-hands.js).
+	if (devScene && devScene.done)
+		await Promise.race([
+			devScene.done,
+			new Promise((resolve) => setTimeout(resolve, DEV_SCENE_DONE_TIMEOUT_MS)),
+		]);
+
 	const frames = Number.isFinite(params.frames)
 		? params.frames
 		: DEFAULT_READY_FRAMES;
@@ -544,7 +554,12 @@ export async function bootDev({ globals, params, frameHooks, launch }) {
 		const audit = runAudit(globals, {
 			view: report.view ? report.view.name : null,
 			xr: report.xr || null,
-			run: auditRun ? auditRun.finish() : null,
+			// A dev scene may bring rows of its own (`auditRows`).
+			run: auditRun
+				? auditRun.finish()
+				: devScene && typeof devScene.auditRows === 'function'
+					? devScene.auditRows()
+					: null,
 		});
 		console.log(`[AUDIT] ${JSON.stringify(audit)}`);
 	}

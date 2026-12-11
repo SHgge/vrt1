@@ -100,6 +100,8 @@ import { WALL_LDL } from '../sim/wall-ldl.js';
 import { WALL_MAGNIFICATION } from '../bio/wall-closeup.js';
 import { getCueLog } from '../audio/engine.js';
 import { getFogAmount } from '../render/fog.js';
+import { getHandsLayer } from '../core/xr.js';
+import { getInteractionSystem } from '../core/interactions.js';
 import { getSessionState } from '../core/session-state.js';
 import { measureLine } from '../ui/text.js';
 import { startAuditU01 } from './audit-u01.js';
@@ -130,6 +132,62 @@ function isUnder(obj, ancestor) {
 
 const r1 = (n) => Math.round(n * 10) / 10;
 const r3 = (n) => Math.round(n * 1000) / 1000;
+
+/**
+ * The row of the HANDS LAYER (xr-interaction-engineer; D-056, UI_RULES J.23
+ * and K.1). With a running layer (`hands=1`) the row is `hands-layer`: the
+ * layer's own selftest as its dev scene (`?dev=hands&only=selftest&xr=1`) or
+ * a driver stored it (`hands.setSelftest`), and a live look: in a calm state
+ * no hand holds, pulls, turns or lights anything. Without a layer the row is
+ * `no-grab` (UI-70): no hands layer, and nothing hit-testable nearer than
+ * 0.5 m to E. Also called by src/dev/scene-hands.js.
+ * @returns {Array<{ id: string, pass: boolean, detail: string, data?: object }>}
+ */
+export function handsAuditRows(layer = getHandsLayer(), interactions = getInteractionSystem()) {
+	if (layer) {
+		const t = layer.selftest();
+		const st = layer.status();
+		const busy = ['left', 'right'].filter((h) => st.hands[h].held || st.hands[h].pulling || st.hands[h].turning || st.hands[h].lit);
+		const calmClean = !getSessionState().calm || busy.length === 0;
+		const failed = t ? (t.failed || []).map((r) => r.name) : [];
+		return [
+			{
+				id: 'hands-layer',
+				pass: !!t && !!t.pass && calmClean,
+				detail:
+					(t
+						? `selftest ${t.status || ''}: ${(t.results || []).length} checks, ${failed.length} failed${failed.length ? `: ${failed.slice(0, 6).join(' | ')}` : ''}`
+						: 'NO SELFTEST STORED (run ?dev=hands&only=selftest&xr=1, or a driver that calls hands.setSelftest)') +
+					`; counts ${JSON.stringify(st.counts)}` +
+					(calmClean ? '' : `; in a calm state but ${busy.join(', ')} still holds, pulls or lights something`),
+				data: { selftest: t, status: st },
+			},
+		];
+	}
+	const near = [];
+	if (interactions) {
+		const p = new THREE.Vector3();
+		for (const target of interactions.targets || []) {
+			if (!target.mesh || !isEffectivelyVisible(target.mesh)) continue;
+			const d = target.mesh.getWorldPosition(p).distanceTo(E);
+			if (d < 0.5) near.push(`${target.id} ${r3(d)} m`);
+		}
+		for (const h of interactions.panels || []) {
+			const mesh = h.panel && h.panel.mesh;
+			if (!mesh || !isEffectivelyVisible(mesh)) continue;
+			const d = mesh.getWorldPosition(p).distanceTo(E);
+			if (d < 0.5) near.push(`${mesh.name} ${r3(d)} m`);
+		}
+	}
+	return [
+		{
+			id: 'no-grab',
+			pass: near.length === 0,
+			detail: near.length ? `hit-testable nearer than 0.5 m to E: ${near.join(', ')}` : 'no hands layer (hands=0); nothing hit-testable nearer than 0.5 m to E',
+			data: { near },
+		},
+	];
+}
 
 /**
  * @param {object} globals  src/index.js globals (lesson, scene, ...)
@@ -1267,6 +1325,13 @@ export function startAuditRun(globals, frameHooks) {
 		if (pv) previewAssertions(list);
 		if (u01) u01.finish(list);
 		if (u02w) u02w.finish(list);
+		// The hands layer (D-056, UI_RULES J.23): `hands-layer` with
+		// hands=1, else `no-grab` (UI-70).
+		try {
+			list.push(...handsAuditRows());
+		} catch (err) {
+			list.push({ id: 'hands-layer', pass: false, detail: `did not run: ${err.message}` });
+		}
 		return list;
 	}
 

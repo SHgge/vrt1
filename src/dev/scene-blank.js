@@ -18,6 +18,10 @@
  *     ready       Promise<boolean>: resolves when the scene is built; the
  *                 session button stays hidden until then (no compile in VR)
  *     report      () => object: added to the shot report as `devScene`
+ *     done        Promise: a scripted run of the scene's own; the report
+ *                 and the capture wait for it (at most 120 s)
+ *     auditRows   () => Array<{ id, pass, detail }>: rows added to the
+ *                 `[AUDIT]` line of `audit=1` (src/dev/scene-hands.js)
  *
  * `?dev=blank` shows that the loader works: it adds nothing to the scene.
  */
