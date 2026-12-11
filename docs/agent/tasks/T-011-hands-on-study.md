@@ -32,7 +32,7 @@ Done when one study answers, with evidence:
 - [ ] 3 D-056 (owner's delegation 2026-12-12; battery about 4 h): build behind `hands=1`, commit after every green step:
   - [ ] 3a xr: src/core/hands.js (grab, pull, float, squeeze, poke, haptics) + dev scene `?dev=hands` + audit row — commit:
   - [ ] 3b art: src/bio/hands-kit.js (gloves, wire handle, inflator + gauge, habit tokens), heart territory param — commit:
-  - [ ] 3c sim: src/sim/rescue-v5.js, src/sim/twin-model.js + selftests — commit:
+  - [ ] 3c sim: src/sim/heart-squeeze.js (5578cde, done), rescue-v5.js, twin-model.js + selftests — commit:
   - [x] 3d bio: constants and SCRIPT section 46 (HAND / RESC / TWIN, PROV), packs regenerated — commit: a9c2abf
   - [ ] 3e slice A heart in hands (world API) — commit:
   - [ ] 3f slice B rescue by hand (src/scenes/hands-rescue.js) — commit:

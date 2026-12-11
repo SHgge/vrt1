@@ -1,12 +1,12 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-12 00:45 +0800 | HEAD at update: 86d26c6 (+ this commit) | Branch: dev
+Updated: 2026-12-12 00:50 +0800 | HEAD at update: 5578cde (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 Route V (`?preview=1&u02=1`) is the lesson under work; nothing of it is released.
 
-OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (41% at 2026-12-12 00:45 +0800). Instruction: keep working until the battery
+OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (41% at 2026-12-12 00:50 +0800). Instruction: keep working until the battery
   ends; where a question would be asked take the better option and go on (D-056). Keep-awake watchdog:
   scratchpad/keep-awake.sh (caffeinate; sleeps the Mac after 40 min without Claude activity; log beside it).
   Battery discipline: check.sh, selftests, single dev shots; no full-route audits unless needed; commit every green step.
@@ -30,10 +30,10 @@ HEADSET TEST: port 8082, worktree scratchpad/headset-test @ ee13696, LAN https:/
 ## Uncommitted work expected
 
 - Studies DONE and committed: R14 ae1ebd5, lesson study 26c785a, bio a9c2abf (+ D-058), synthesis (this commit).
-- BUILD RUNNING (snapshot refs/wip/20261212-004503): xr -> docs/reviews/xr-2026-12-12-hands-on-feasibility.md, src/core/hands.js,
+- BUILD RUNNING (snapshot refs/wip/20261212-005058): xr -> docs/reviews/xr-2026-12-12-hands-on-feasibility.md, src/core/hands.js,
   xr.js, interactions.js, haptics.js, src/dev/scene-hands.js, boot.js, scene-blank.js, audit-run.js, UI_RULES J.23,
   DEVICE_CHECKS, evidence T-011/hands; art -> src/bio/hands-kit.js, heart-model.js, scene-u02-art.js, ART_BIBLE V.15,
-  evidence T-011/art; sim -> src/sim/heart-squeeze.js (first), rescue-v5.js, twin-model.js, audits-v31.js.
+  evidence T-011/art; sim -> heart-squeeze.js COMMITTED 5578cde; now rescue-v5.js, twin-model.js, audits-v31.js.
 - V4 QA pass committed 773868c (FAIL: M-1 quiz score double count on «Дахин», M-2 habit card 4 cut off, M-3 settings
   button overflow, M-4 step plate over the embolus picture). Fix after the hands slices.
 - Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
