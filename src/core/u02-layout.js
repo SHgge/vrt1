@@ -116,7 +116,9 @@ export const ZOOM = Object.freeze({
 	 *  T-009 J.20 ruling 7: 14 for the V3.1 section (2.5x larger, turned
 	 *  away from the card): the L2 spot's direction then still falls on the
 	 *  section's drawn plaque (about -17.7..+10.4 of yaw), MEASURED 12.1.
-	 *  D-049 (J.20 ruling 11, the section at 1.30 m): COMPUTED 12.4. */
+	 *  D-049 (J.20 ruling 11, the section at 1.30 m): COMPUTED 12.4.
+	 *  D-051 (J.20 ruling 12): the L3 anchor is the PLAQUE's middle at the
+	 *  throat (src/scenes/u02-world.js), the limit unchanged. */
 	maxDirDegCutaway: 14,
 	lockoutS: 1.0,
 	/** Lowest heart point >= caption top (-3.5) + 1 degree, from E. */
@@ -219,60 +221,49 @@ export const BODY_UI = Object.freeze({
 
 /** Cut face centre of the Update 01 cutaway (room-stations.js frame). */
 export const CUTAWAY_SPOT = Object.freeze({ yaw: 0, elev: 3.0, D: 1.55 });
-/**
- * T-009 (V3.1): the lengthwise SECTION at L3, the model drawn SECTION_SCALE
- * (2.5, src/sim/params-v31.js) times larger about its cut face's centre:
- * 1.50 m long (the plaque 1.0 m, the stent 1.3 m), 0.59 m high.
- * HISTORY (replaced by D-049 below). J.20 ruling 10 (2026-12-10, re-placed for size): the face centre at
- * horizontal D 1.78 m (was 2.0; 0.08 m BEHIND the 1.70 m UI layer where the
- * card overlaps it, so the card is drawn over the section, never the
- * section over the card's text), elevation +10.75 (was +7), the face
- * PITCHED to E (`pitch`: its normal on the line to E, top edge nearer), the
- * whole section turned `yawAway` degrees about E's vertical away from the
- * reading card (NEGATIVE = towards it: -2). COMPUTED from E (both hands,
- * E and E - 0.10): 45.7 x 18.8 degrees (was 41.1 x 16.1), yaw -21.5..+25.5
- * for the card on the right (-20.2..-20.5 at the monitor's height),
- * elevation +1.4..+18.9; the artery's wall
- * (outer layer top to the wall's bottom, every x of the stent) stays above
- * +5.4, so a card with its usual top (+4.3) covers only the groove fat and
- * the muscle sliver under the artery's downstream end (UI-159 as amended);
- * the read-out end at -20.2 stays 1.6 clear of the monitor (-21.8); the
- * strip (top -3.5) is 4.9 below the section. L2 -> L3 direction (spot ->
- * throat): COMPUTED 11.4 (card right) / 13.0 (card left), limit 14 (J.20
- * ruling 7). Why not the art's 51.6 degrees (face at 1.55 m): J.20 ruling 10.
- */
 /*
- * D-049 (owner 2026-12-10, J.20 ruling 11 REPLACES ruling 10's place):
- * "closer; children like to see from closer". The face centre now stands
- * at SLANT distance R 1.30 m from E (horizontal R cos(elev)), elevation
- * `elev` +9.5, the face pitched to E (square to the eye), the section
- * turned `yaw` 3 degrees to the right about E's vertical (NOT mirrored with
- * the hand: the L2 spot it continues is on the body's own side, MEASURED
- * at about yaw +3.9, elevation +5.45). Same model, SECTION_SCALE 2.5,
- * «100×». COMPUTED (scratch model of the face and the slab, E and
- * E - 0.10): 60.0 x 25.5 degrees at the face centre (area x 1.78 against
- * ruling 10), yaw -28.3..+34.3 (top corners), elevation -3.2..+22.2 from E
- * (+1.1..+26.1 from E - 0.10); the plaque shoulder to shoulder -16.2..+26,
- * its core -12.1..+20.1, the tear -6.8, the throat (healthy) at (+0.75,
- * +12.5), the 65-year throat (lumen centre) at (+0.7, +17.4); the stent
- * -22.1..+31.6. L2 <-> L3 spot -> throat: COMPUTED 12.4 (limit 14; R 1.25
- * at +10 MEASURED 13.79, too close to the limit). Why 1.30 m and +9.5,
- * not nearer or lower: the UI stands wholly BELOW the section at L3
- * (SECTION_UI) and the card band (top -4.25 .. bottom -18.25 = 14.4
- * degrees) is what the current L3 pages need (the W7 takeaway V6-03.fbr.3
- * 13.8 compact); R 1.25 at +10 gives the same band but spot -> throat
- * 13.8; R 1.25 at +9 gives 12.2 but a 13.0-degree band (that page would
- * not fit). The nearest point of the section (the full balloon in front
- * of the face) about 1.15 m; the near plane is far.
+ * HISTORY of the L3 section's place (the reasons stay in UI_RULES J.20):
+ * ruling 7 (face 2.0 m, +7), ruling 10 (1.78 m, +10.75, pitched to E),
+ * ruling 11 (D-049: slant 1.30 m, +9.5, yaw +3, tilt 15 (art V.12.4), the
+ * UI wholly under the section, card / strip top -4.25), art V.12.6 (D-051
+ * step 1: the shorter piece SECTION_PIECE at SECTION_SCALE 2.75, M 110,
+ * same place).
  */
-/* ART_BIBLE V.12.4 (art, 2026-12-10; J.20 ruling 11): the cut face's top
- * turned `tilt` 15 degrees FURTHER towards the student than square to E, so
- * the section is seen 15 degrees from above and the far half's trough reads
- * with depth (19.4 from E - 0.10, under art's ~20 limit; never the top
- * turned away). COMPUTED: the lower edge rises -3.2 -> -2.15 (card gap 1.9),
- * the top +22.2 -> +23.0, yaw -29.9..+35.9 (the nearer top corners), the
- * nearest drawn point of the face 1.26 m; throats unchanged. */
-export const SECTION_V31 = Object.freeze({ R: 1.3, elev: 9.5, yaw: 3, pitch: true, tilt: 15 });
+/**
+ * D-051 (1) (owner 2026-12-11: "the cut artery is shown too small"; UI_RULES
+ * J.20 ruling 12): the lengthwise SECTION at L3, the 40x model drawn
+ * SECTION_SCALE times larger (src/sim/params-v31.js, ONE constant: 3.625,
+ * M 145 «145×», «1 м=7 мм» for 6.9, inside bio's 2.5 % rule F-185 round 10
+ * (s); the clot hold's R 127.5 stays 12 % away, V-04) about its cut face's
+ * centre: 1.96 m of drawn piece (SECTION_PIECE, 13.5 mm), 0.85 m high.
+ * The face centre at SLANT distance R 1.30 m from E (the D-049 distance),
+ * elevation `elev`, the face pitched to E plus `tilt` 15 (art V.12.4: seen
+ * 15 degrees from above), the whole section turned `yaw` degrees about E's
+ * vertical (negative = to the left, both hands: the deposit then lies
+ * symmetric about seat-forward). COMPUTED (twin of the face and the slab,
+ * from E; from E - 0.10 in brackets):
+ *   section     elevation -3.16..+32.2 (+0.6..+35.9), yaw -43.0..+42.0 (the
+ *               nearer top corners: the tube's ends); nearest point of the
+ *               face 1.26 m
+ *   deposit     shoulder to shoulder at the lumen floor yaw -28.9..+28.5
+ *               (the central cone |yaw| <= 30), elevation +3.5..+22.2; the
+ *               core -25.2..+22.8; the stent -38.1..+37.2
+ *   focus       the tear (-16.6, +9.4), the 65-year narrowing (lumen
+ *               centre at the throat) (-6.2, +24.7)
+ *   L2 -> L3    the spot -> the plaque's middle at the throat (the level
+ *               anchor since ruling 12, src/scenes/u02-world.js): MEASURED
+ *               11.54 at 65 (limit 14; spot (+4.56, +7.26), plaque (-5.86,
+ *               +12.53)); to the old anchor (the lumen centre at the
+ *               throat) it would be about 20
+ * Why +13.1 and not lower: the section's lower edge (the muscle sliver)
+ * stays 1.0 above the L3 card band's top (SECTION_UI.top -4.25); the band
+ * keeps the 14 degrees the L3 pages need. Why not M 165 (bio's allowed
+ * value nearest the owner's 1.6x): the deposit would be 64 degrees wide
+ * (|yaw| 32, outside the cone) and the 65-year narrowing at +27.7 with
+ * the section's top at +36 (J.20 ruling 12). Every number is re-measured
+ * in the route V audit (`u02-body-clear`, `u02-zoom-anchor`).
+ */
+export const SECTION_V31 = Object.freeze({ R: 1.3, elev: 13.1, yaw: -2.6, pitch: true, tilt: 15 });
 /**
  * D-049 / J.20 ruling 11: the L3 layout under the section (`sectionUi.on`
  * from the covered swap into L3 until the swap out of it). The reading
@@ -282,22 +273,24 @@ export const SECTION_V31 = Object.freeze({ R: 1.3, elev: 9.5, yaw: 3, pitch: tru
  * rises more), and grow down to the card's usual bottom (-18.25; the bar
  * starts at -19.5); a page never raises its top at L3 (`topMax` = `top`).
  * A page that does not fit the column even at the compact size (three
- * SCRIPT lines and a button) takes the WIDE card (`wideYaw`) when no
- * instrument stands beside it.
- * The control-slot instrument (the hold lever) stands BESIDE the card on
- * its inner side (yaw 1.9..9.9, its top at `top`), not under it; the tap
- * tab (never shown on route V) beside the lever. The ECG monitor (empty
- * at L3) is hidden at L3.
+ * SCRIPT lines and a button) takes the WIDE card (`wideYaw`, its own quad
+ * and canvas `UI_SideCard_Wide`, src/ui/side-panel.js) when no instrument
+ * stands beside it.
+ * The control-slot instrument (the hold lever, 8 x 8) stands BESIDE the
+ * card on its inner side (yaw 1.9..9.9, its top at `top`), not under it;
+ * the tap tab (never shown on route V) beside the lever. The ECG monitor
+ * (empty at L3) is hidden at L3. `slotElev` and RING_SECTION follow `top`.
  */
+const SECTION_UI_TOP = -4.25;
 export const SECTION_UI = Object.freeze({
-	top: -4.25,
+	top: SECTION_UI_TOP,
 	/** The WIDE card (a page that does not fit the 21-degree column at the
 	 *  compact size and has no instrument beside it, e.g. three SCRIPT lines
 	 *  and a button): the column widened towards the middle to -2.5 (the
 	 *  ring's edge -3.5: 1.0 clear), 34.4 degrees, mirrored with the hand. */
 	wideYaw: Object.freeze([-2.5, 31.9]),
 	slotYaw: 5.9,
-	slotElev: -8.25,
+	slotElev: SECTION_UI_TOP - 4,
 	tabYaw: -2.6,
 });
 /** The live L3 switch (set by src/scenes/u02-world.js in a covered swap). */
@@ -309,7 +302,7 @@ export const sectionUi = { on: false };
  *  `elevMin` lowers the target band's floor (-2.5, J.17 ruling 3: 1 degree
  *  above a CAPTION's top) for this ring only: route V has no caption under
  *  the section; nothing stands there down to the split bar (-19.5). */
-export const RING_SECTION = Object.freeze({ yaw: 6, elev: -6.75, sizeDeg: 5, D: 1.6, elevMin: -9.25 });
+export const RING_SECTION = Object.freeze({ yaw: 6, elev: SECTION_UI_TOP - 2.5, sizeDeg: 5, D: 1.6, elevMin: SECTION_UI_TOP - 5 });
 
 /**
  * J.17 ruling 6: the pod has a red cell's outline of 2.4 m (art V.4.1, bio

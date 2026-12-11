@@ -35,7 +35,7 @@ import { barLabelQuad, createControlBar } from '../core/control-bar.js';
 import { createBarLabelDrawer, createCaption, createFigurePage, createFullPanel, createLabelStrip } from '../ui/layouts.js';
 import { createCardPanel, createListPanel, createQuestionPanel, createSystemPanel } from '../ui/read-layouts.js';
 import { createTapTab, getTapMode, setTapMode } from '../core/tap-tab.js';
-import { drainDeferred, endUploadFrame, takeUpload } from './upload-gate.js';
+import { deferredPending, drainDeferred, endUploadFrame, takeUpload } from './upload-gate.js';
 import { getPanelTheme, setPanelTheme } from '../ui/text.js';
 import { playCue, setReadingDuck } from '../audio/engine.js';
 import { calmStrip } from './strip-values.js';
@@ -373,6 +373,11 @@ export function createStage({ scene: root, interactions, cockpit: rig, monitor: 
 	for (const k of READING) Object.defineProperty(handlesView, k, { enumerable: true, get: () => handleOf(k) });
 
 	const stage = {
+		/** True while no panel, strip or deferred redraw waits for an upload
+		 *  (render D-049 review: a glide opens its motion window only then). */
+		uploadsIdle() {
+			return queued.size === 0 && !deferredPending();
+		},
 		handles: handlesView,
 		calmPanel,
 		menuPanel,

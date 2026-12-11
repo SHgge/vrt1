@@ -51,7 +51,7 @@
 import * as THREE from 'three';
 
 import { LEVEL_ENVIRONMENT, applyEnvironment, fadeColorBetween } from '../render/environment.js';
-import { ZOOM, dirDelta } from './u02-layout.js';
+import { ZOOM, dirDelta, dirOf } from './u02-layout.js';
 import { isWorldFadeRunning, startWorldFade } from './fade.js';
 import { getSessionState } from './session-state.js';
 
@@ -156,7 +156,13 @@ export function createLevelController({ levels, initial = 'L0', onEvent = () => 
 								kind = k;
 							}
 						}
-						dir = kind ? { kind, deg: Math.round(worst * 100) / 100, limit: rule.limit, ok: worst <= rule.limit + 1e-6 } : null;
+						// The two directions from E (yaw, elevation; reports and layout
+						// studies, D-051): once per level change, not per frame.
+						const at = (p) => {
+							const a = dirOf(p);
+							return [Math.round(a.yaw * 100) / 100, Math.round(a.elev * 100) / 100];
+						};
+						dir = kind ? { kind, deg: Math.round(worst * 100) / 100, limit: rule.limit, ok: worst <= rule.limit + 1e-6, from: at(before[kind]), to: at(after[kind]) } : null;
 					};
 					if (r && typeof r.then === 'function') return r.then(measure);
 					measure();

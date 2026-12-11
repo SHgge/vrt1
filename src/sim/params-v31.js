@@ -11,7 +11,7 @@ import { MODEL_MAGNIFICATION } from './params.js';
  *  particles' K) is computed from it, never typed. The model's own frame
  *  stays 40x metres; the art scales its frame by it. The clot hold's R must
  *  stay clear of M (audits-v31 V-04: more than 10 % apart). */
-export const SECTION_SCALE = 2.75;
+export const SECTION_SCALE = 3.625;
 export const SECTION_MAGNIFICATION = MODEL_MAGNIFICATION * SECTION_SCALE;
 
 /**

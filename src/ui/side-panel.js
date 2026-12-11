@@ -31,10 +31,11 @@
 import * as THREE from 'three';
 
 import { BODY_UI, SECTION_UI, sectionUi } from '../core/u02-layout.js';
-import { COLORS, PANEL_STYLE, SHELL_RADIUS, baselineIn, drawLine, measureLine, roundRectPath } from './text.js';
-import { PRIMARY_MIN_DEG, baseHandle, drawDimmedBox, drawIcon, drawPicture, hintMark } from './layouts.js';
+import { COLORS, PANEL_STYLE, SHELL_RADIUS, baselineIn, drawLine, measureLine, roundRectPath, withPalette } from './text.js';
+import { PRIMARY_MIN_DEG, baseHandle, drawDimmedBox, drawIcon, drawPicture, hintMark, whenFont } from './layouts.js';
 import { Panel } from './panel.js';
 import { deferUpload } from '../scenes/upload-gate.js';
+import { fontStatus } from './font.js';
 import { placeOnShell } from '../core/layout.js';
 
 const DEG = Math.PI / 180;
@@ -43,49 +44,32 @@ const STRIP_ICONS = ['lens', 'ruler', 'clock', 'cells'];
 
 /**
  * A flat quad facing E that spans `zone` (yaw [a, b] on one side, top,
- * bottom). `innerDeg` > 0 (the reading card, D-049): the canvas also holds
- * a WIDE form reaching `innerDeg` further towards the middle; the mesh
- * shows the narrow quad (the canvas's first CANVAS_W px, same texel
- * density) unless `setWide(true)` swaps in the wide quad.
+ * bottom), CANVAS_W texels wide, or at the texel density `pxPerMetre` of
+ * another panel (the wide L3 card, render D-049 review part 4).
  */
-function makeSidePanel(zone, name, innerDeg = 0) {
+function makeSidePanel(zone, name, pxPerMetre = 0) {
 	const r = SHELL_RADIUS;
 	const wDeg = zone.yaw[1] - zone.yaw[0];
 	const topDeg = zone.topMax !== undefined ? zone.topMax : zone.top;
 	const hDeg = topDeg - zone.bottom;
 	const width = 2 * r * Math.tan((wDeg / 2) * DEG);
 	const height = 2 * r * Math.tan((hDeg / 2) * DEG);
-	const pxPerMetre = CANVAS_W / width;
-	const wideW = 2 * r * Math.tan(((wDeg + innerDeg) / 2) * DEG);
-	const canvasW = innerDeg > 0 ? Math.round(wideW * pxPerMetre) : CANVAS_W;
-	const panel = new Panel({ width: innerDeg > 0 ? wideW : width, height, canvasW, canvasH: Math.round(height * pxPerMetre) });
+	const canvasW = pxPerMetre > 0 ? Math.round(width * pxPerMetre) : CANVAS_W;
+	const ppm = canvasW / width;
+	const panel = new Panel({ width, height, canvasW, canvasH: Math.round(height * ppm) });
 	panel.mesh.name = name;
-	const wideGeo = panel.mesh.geometry;
-	let narrowGeo = wideGeo;
-	if (innerDeg > 0) {
-		narrowGeo = new THREE.PlaneGeometry(width, height);
-		const uv = narrowGeo.attributes.uv;
-		for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * (CANVAS_W / canvasW));
-		panel.mesh.geometry = narrowGeo;
-		panel.width = width;
-	}
-	let wide = false;
-	let sideNow = 1;
 	const geo = {
 		wDeg,
 		hDeg,
-		/** Canvas px of the narrow column (the whole canvas without `innerDeg`). */
-		narrowPx: CANVAS_W,
 		yawC: (zone.yaw[0] + zone.yaw[1]) / 2,
-		wideYawC: (zone.yaw[0] - innerDeg + zone.yaw[1]) / 2,
 		elevC: (topDeg + zone.bottom) / 2,
 		/** Canvas y (px from the top) of elevation `e` on the quad. */
 		yOf(e) {
-			return (height / 2 - r * Math.tan((e - geo.elevC) * DEG)) * pxPerMetre;
+			return (height / 2 - r * Math.tan((e - geo.elevC) * DEG)) * ppm;
 		},
 		/** Elevation at canvas y. */
 		elevOf(y) {
-			return geo.elevC + Math.atan((height / 2 - y / pxPerMetre) / r) / DEG;
+			return geo.elevC + Math.atan((height / 2 - y / ppm) / r) / DEG;
 		},
 	};
 	// The ray: only the drawn card takes it (UI-63's spirit: a transparent
@@ -109,24 +93,16 @@ function makeSidePanel(zone, name, innerDeg = 0) {
 			cutHi = 1 - Math.max(0, y0 / panel.canvasH);
 		},
 		place(side) {
-			sideNow = side >= 0 ? 1 : -1;
-			const yaw = sideNow * (wide ? geo.wideYawC : geo.yawC);
+			const yaw = (side >= 0 ? 1 : -1) * geo.yawC;
 			placeOnShell(panel.mesh, yaw, geo.elevC, r);
 			panel.mesh.userData.shell = { yaw, elevation: geo.elevC, radius: r };
 		},
-		/** The wide form on / off (only with `innerDeg`; a page change). */
-		setWide(on) {
-			const w = !!on && innerDeg > 0;
-			if (w === wide) return;
-			wide = w;
-			panel.mesh.geometry = wide ? wideGeo : narrowGeo;
-			panel.width = wide ? wideW : width;
-			this.place(sideNow);
-		},
-		get wide() {
-			return wide;
-		},
 	};
+}
+
+/** The content key of a page (functions left out), as baseHandle's. */
+function keyOf(content) {
+	return JSON.stringify(content, (_k, v) => (typeof v === 'function' ? undefined : v));
 }
 
 /** Breaks `text` at spaces into rows no wider than `maxW` (px). */
@@ -228,15 +204,28 @@ function relayoutOf(handle, panel, key) {
  */
 export function createSideCard({ scene, name = 'UI_SideCard', onPress } = {}) {
 	const zone = BODY_UI.card;
-	const sp = makeSidePanel(zone, name, zone.yaw[0] - SECTION_UI.wideYaw[0]);
-	const { panel, geo } = sp;
+	// Render D-049 review part 4 (E.5 rule 7, one upload <= 2 MiB): TWO
+	// canvases. The narrow card (every level, 512 x 747 texels as before
+	// D-049) and the WIDE card `UI_SideCard_Wide` (L3 only, a page without
+	// an instrument that does not fit the column) spanning only the L3 band
+	// (SECTION_UI.wideYaw, SECTION_UI.top .. the card's bottom) at the same
+	// texel density. A page change draws and uploads ONE of them; the other
+	// is hidden. Both meshes are in the graph from the start (hidden), so
+	// the boot warm-up allocates both textures (0 programs: one key).
+	const narrow = makeSidePanel(zone, name);
+	const wideZone = { yaw: SECTION_UI.wideYaw, top: SECTION_UI.top, bottom: zone.bottom };
+	const wide = makeSidePanel(wideZone, `${name}_Wide`, narrow.panel.pxPerMetre);
+	let form = narrow;
 	let used = 0;
 	let compactUsed = false;
-	let wideUsed = false;
 	let bottomElev = zone.top;
 	let topElev = zone.top;
+	let content = null;
+	let drawnKey = null;
+	let fit = [];
+	let sideNow = 1;
 
-	function draw(p, c, fit, compact, y0 = 0, cw = geo.narrowPx) {
+	function draw(p, c, fit, compact, y0 = 0, cw = p.canvasW) {
 		const D = p.degPx(1);
 		const ctx = p.ctx;
 		const pad = D * PANEL_STYLE.padDeg;
@@ -366,70 +355,156 @@ export function createSideCard({ scene, name = 'UI_SideCard', onPress } = {}) {
 		return top - y0;
 	}
 
-	const handle = baseHandle(panel, (p, c, fit) => {
-		// The card's top at `top` (+4), its bottom at most at `bottom` (or
-		// `bottomWithInstrument`); a taller page raises its top up to
-		// `topMax`; BODY 1.6, else the RU-02 floor 1.4 (compact). D-049 (J.20
-		// ruling 11): at L3 the card stands UNDER the section: its top fixed
-		// at SECTION_UI.top (never raised: the section is nearer than the
-		// card), the instrument beside it (the bottom stays `bottom`).
+	/**
+	 * Lays the page out and draws it on the form it takes: the card's top
+	 * at `top` (+4), its bottom at most at `bottom` (or
+	 * `bottomWithInstrument`); a taller page raises its top up to `topMax`;
+	 * BODY 1.6, else the RU-02 floor 1.4 (compact). D-049 (J.20 ruling 11):
+	 * at L3 the card stands UNDER the section: its top fixed at
+	 * SECTION_UI.top (never raised: the section is nearer than the card),
+	 * the instrument beside it (the bottom stays `bottom`). Narrow at BODY,
+	 * narrow compact; at L3 a page with no instrument beside it that still
+	 * does not fit (or whose button label is wider than the column) takes
+	 * the WIDE card (SECTION_UI.wideYaw; every SCRIPT line of up to about
+	 * 37 compact degrees on one row), BODY, then compact. Only the chosen
+	 * form's texture is uploaded (`update`); a form drawn only to measure
+	 * is marked stale (`contentKey` null) and stays hidden.
+	 */
+	function layout(c) {
 		const l3 = sectionUi.on;
-		const yTop = geo.yOf(l3 ? SECTION_UI.top : zone.top);
-		const yBottom = geo.yOf(c.instrument && !l3 ? zone.bottomWithInstrument : zone.bottom);
-		const room = yBottom - geo.yOf(l3 ? SECTION_UI.top : zone.topMax);
-		// Narrow at BODY, narrow compact; at L3 a page with no instrument
-		// beside it that still does not fit (or whose button label is wider
-		// than the column) takes the WIDE card (D-049, J.20
-		// ruling 11: SECTION_UI.wideYaw, 34.4 degrees; every SCRIPT line of
-		// up to about 37 compact degrees on one row), BODY, then compact.
-		const tries = [[false, geo.narrowPx]];
-		tries.push([true, geo.narrowPx]);
-		if (l3 && !c.instrument) tries.push([false, p.canvasW], [true, p.canvasW]);
+		const ng = narrow.geo;
+		const nRoom = ng.yOf(c.instrument && !l3 ? zone.bottomWithInstrument : zone.bottom) - ng.yOf(l3 ? SECTION_UI.top : zone.topMax);
+		const wRoom = wide.panel.canvasH;
+		const tries = [[narrow, false], [narrow, true]];
+		if (l3 && !c.instrument) tries.push([wide, false], [wide, true]);
 		let h = 0;
-		let cw = geo.narrowPx;
-		for (const [compact, w] of tries) {
+		let f = narrow;
+		let compact = false;
+		const trial = [];
+		for (const [sp, cmp] of tries) {
+			const p = sp.panel;
 			p.clear();
-			fit.length = 0;
-			h = draw(p, c, fit, compact, 0, w);
-			compactUsed = compact;
-			cw = w;
+			trial.length = 0;
+			withPalette(p.theme, () => {
+				h = draw(p, c, trial, cmp, 0);
+			});
+			f = sp;
+			compact = cmp;
 			// A button label wider than the column (e.g. «Үргэлжлүүлэх», 17.5
 			// degrees in a 19-degree block) also takes the wide card at L3.
-			if (h <= room && !fit.some((f) => f.fits === false && f.id.startsWith('button:'))) break;
+			if (h <= (sp === wide ? wRoom : nRoom) && !trial.some((r) => r.fits === false && r.id.startsWith('button:'))) break;
 		}
-		if (h > room) fit.push({ id: 'height', text: `${c.page} page`, rows: 0, fits: false, compact: true, overPx: Math.round(h - room) });
-		wideUsed = cw > geo.narrowPx;
-		sp.setWide(wideUsed);
+		const room = f === wide ? wRoom : nRoom;
+		const p = f.panel;
+		const g = f.geo;
+		const yTop = f === wide ? 0 : g.yOf(l3 ? SECTION_UI.top : zone.top);
+		const yBottom = f === wide ? wRoom : g.yOf(c.instrument && !l3 ? zone.bottomWithInstrument : zone.bottom);
 		// At L3 the top never rises (it would go behind the nearer section);
 		// a page that does not fit even wide is reported (`height`), cut below.
 		const y0 = l3 ? yTop : Math.max(0, Math.min(yTop, yBottom - h));
 		p.clear();
-		fit.length = 0;
-		h = draw(p, c, fit, compactUsed, y0, cw);
+		fit = [];
+		withPalette(p.theme, () => {
+			h = draw(p, c, fit, compact, y0);
+			const y1 = Math.min(y0 + h, p.canvasH);
+			cardBehind(p, y1 - y0, y0);
+			used = y1 - y0;
+			f.setUsed(y1, y0);
+			topElev = g.elevOf(y0);
+			bottomElev = g.elevOf(y1);
+		});
 		if (h > room) fit.push({ id: 'height', text: `${c.page} page`, rows: 0, fits: false, compact: true, overPx: Math.round(h - room) });
-		const y1 = Math.min(y0 + h, p.canvasH);
-		cardBehind(p, y1 - y0, y0, cw);
-		used = y1 - y0;
-		sp.setUsed(y1, y0);
-		topElev = geo.elevOf(y0);
-		bottomElev = geo.elevOf(y1);
-	});
-	const report = handle.report;
-	handle.report = () => {
-		const r = report();
-		r.overflow = r.fit.filter((f) => f.fits === false && (f.id === 'height' || f.id.startsWith('button:'))).map((f) => f.id);
-		r.long = r.fit.filter((f) => f.rows >= 3).map((f) => ({ id: f.id, rows: f.rows, text: f.text }));
-		r.compact = compactUsed;
-		r.cardDeg = { top: Math.round(topElev * 100) / 100, bottom: Math.round(bottomElev * 100) / 100, yaw: wideUsed ? SECTION_UI.wideYaw.slice() : zone.yaw.slice() };
-		r.wide = wideUsed;
-		r.usedPx = Math.round(used);
-		return r;
+		compactUsed = compact;
+		p.update();
+		// The other form: hidden; if it was drawn to measure, stale.
+		const other = f === wide ? narrow : wide;
+		if (tries.some(([sp]) => sp === other)) other.panel.contentKey = null;
+		other.panel.mesh.visible = false;
+		if (form !== f) {
+			f.panel.disabled = form.panel.disabled;
+			form.panel.setHover(null);
+		}
+		form = f;
+		p.contentKey = drawnKey;
+		p.mesh.visible = true;
+	}
+
+	const handle = {
+		get panel() {
+			return form.panel;
+		},
+		get mesh() {
+			return form.panel.mesh;
+		},
+		setHover: (id) => form.panel.setHover(id),
+		/** @param {object|null} c plain data; null hides the card */
+		setContent(c) {
+			content = c;
+			if (!c) {
+				narrow.panel.mesh.visible = false;
+				wide.panel.mesh.visible = false;
+				return;
+			}
+			form.panel.mesh.visible = true;
+			whenFont(() => {
+				if (content !== c) return;
+				const key = keyOf(c);
+				if (key === drawnKey && form.panel.contentKey === key) return;
+				drawnKey = key;
+				layout(c);
+			});
+		},
+		/** Whether `c` would redraw (and upload) a canvas (UI-39, QA m-1). */
+		wouldRedraw(c) {
+			if (!c) return false;
+			if (!fontStatus().settled) return true;
+			return drawnKey !== keyOf(c) || form.panel.contentKey !== drawnKey;
+		},
+		report() {
+			const p = form.panel;
+			return {
+				name: p.mesh.name,
+				draws: narrow.panel.drawCount + wide.panel.drawCount,
+				pxPerMetre: Math.round(p.pxPerMetre * 10) / 10,
+				texelsPerDegree: Math.round(p.degPx(1) * 10) / 10,
+				fit: fit.slice(),
+				overflow: fit.filter((f) => f.fits === false && (f.id === 'height' || f.id.startsWith('button:'))).map((f) => f.id),
+				long: fit.filter((f) => f.rows >= 3).map((f) => ({ id: f.id, rows: f.rows, text: f.text })),
+				compact: compactUsed,
+				cardDeg: { top: Math.round(topElev * 100) / 100, bottom: Math.round(bottomElev * 100) / 100, yaw: (form === wide ? SECTION_UI.wideYaw : zone.yaw).slice() },
+				wide: form === wide,
+				usedPx: Math.round(used),
+				canvas: [p.canvas.width, p.canvas.height],
+			};
+		},
+		place(side) {
+			sideNow = side >= 0 ? 1 : -1;
+			narrow.place(sideNow);
+			wide.place(sideNow);
+		},
+		side: true,
+		/**
+		 * D-049: redraws the page in view at the layout now in force (the L3
+		 * swap changes where the card stands and whether the wide form may
+		 * be used). Through the upload gate (one upload per frame); a newer
+		 * page set meanwhile wins.
+		 */
+		relayout() {
+			const c = content;
+			if (!c || !form.panel.mesh.visible) return;
+			drawnKey = null;
+			deferUpload('side-card', () => {
+				if (content === c) handle.setContent(c);
+			});
+		},
 	};
-	handle.place = sp.place;
-	handle.side = true;
-	handle.relayout = relayoutOf(handle, panel, 'side-card');
-	sp.place(1);
-	if (scene) scene.add(panel.mesh);
+	narrow.panel.mesh.visible = false;
+	wide.panel.mesh.visible = false;
+	handle.place(1);
+	if (scene) {
+		scene.add(narrow.panel.mesh);
+		scene.add(wide.panel.mesh);
+	}
 	return handle;
 }
 

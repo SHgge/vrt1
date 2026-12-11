@@ -49,7 +49,7 @@
 import * as THREE from 'three';
 
 import { APPROACH_MOTION_APPROVED, createApproach, parseApproachPreset } from '../core/approach.js';
-import { STATES as BIO_STATES, CUTAWAY_LAYOUT, SECTION_PIECE, createCutawayCellMaterials, createCutawayModel, cutawaySection } from '../bio/cutaway.js';
+import { STATES as BIO_STATES, CUTAWAY, CUTAWAY_LAYOUT, SECTION_PIECE, createCutawayCellMaterials, createCutawayModel, cutawaySection } from '../bio/cutaway.js';
 import { BODY, BODY_UI, FAR_UI, FLOOR_POOL, SECTION_V31, ZOOM, rideMagnification, sectionUi } from '../core/u02-layout.js';
 import { BODY_LEVELS, createBody } from '../bio/body.js';
 import { LEGEND, faceEye, roomPoint } from '../core/room-layout.js';
@@ -362,15 +362,16 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	cutRoot.name = 'U02_CutawayWorld';
 	root.add(cutRoot);
 	// T-009 (V3.1, bio F-185 round 8 (l)): the lengthwise SECTION is the same
-	// model drawn SECTION_SCALE (2.5) times larger («100×» = 2.5 x 40, one
-	// constant, never typed): the art's `layout: 'v31'` scales it (and hides
-	// the ring). xr places it by SECTION_V31 (D-049, J.20 ruling 11):
-	// `sectionScale` is a pivot AT the cut face's centre (SLANT distance
-	// 1.25 m from E, elevation +10; nearer than the 1.70 m UI layer, which
-	// stands wholly BELOW it at L3), pitched so the face's normal lies on the
-	// line to E (the face square to the eye); `cutRoot` turns it about E's
-	// vertical (levels L3 enter). The model hangs under the pivot by its
-	// face-centre offset (the art's own placement is overridden; same scale).
+	// model drawn SECTION_SCALE times larger (src/sim/params-v31.js, one
+	// constant, never typed: «{M}×» = 40 x SECTION_SCALE): the art's `layout:
+	// 'v31'` scales it (and hides the ring). xr places it by SECTION_V31
+	// (D-049 / D-051, J.20 rulings 11-12): `sectionScale` is a pivot AT the
+	// cut face's centre (SLANT distance R from E, elevation `elev`; nearer
+	// than the 1.70 m UI layer, which stands wholly BELOW it at L3), pitched
+	// so the face's normal lies on the line to E, plus `tilt`; `cutRoot`
+	// turns it about E's vertical (levels L3 enter). The model hangs under
+	// the pivot by its face-centre offset (the art's own placement is
+	// overridden; same scale).
 	const cutaway = createCutawayModel({ layout: 'v31', scale: SECTION_SCALE, ring: false });
 	const sectionScale = new THREE.Group();
 	sectionScale.name = 'U02_SectionScale';
@@ -405,6 +406,18 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	// lie in the drawn channel and wall (they sat 2.75 cm low: T-009 D-051).
 	cutFlow.group.position.y = -CUTAWAY_LAYOUT.faceCentreLocalY;
 	cutRoot.visible = false;
+	// D-051 (J.20 ruling 12): the L2 <-> L3 direction anchor, the middle of
+	// the deposit at the throat (lumen floor .. inner elastic sheet) in the
+	// model's live state (the art's twin of the section); at a level change
+	// only, never per frame.
+	const plaqueSec = {};
+	const plaqueAt = new THREE.Vector3();
+	function plaqueAnchor() {
+		cutawaySection(CUTAWAY.throat, cutaway.params, plaqueSec);
+		plaqueAt.set(CUTAWAY.throat, (plaqueSec.yl - plaqueSec.r + plaqueSec.yc - plaqueSec.R) / 2, 0);
+		cutaway.group.updateWorldMatrix(true, false);
+		return cutaway.group.localToWorld(plaqueAt);
+	}
 	let cutName = 'age15';
 	let cutSound = null;
 	function setCut(name, { t = 20 } = {}) {
@@ -763,8 +776,10 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					replayDial.show(false);
 					lever.show(false);
 				},
-				// The cutaway's ringed station (J.17 ruling 4: the spot -> the station).
-				anchors: () => ({ spot: cutaway.anchors.throat }),
+				// The zoomed object's anchor (J.17 ruling 4; J.20 ruling 12): the
+				// PLAQUE's middle at the throat (where the deposit is thickest),
+				// not the lumen centre there: the L2 spot stands for the plaque.
+				anchors: () => ({ spot: plaqueAnchor() }),
 				mag: SECTION_MAGNIFICATION,
 			},
 			L4: {
@@ -822,7 +837,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			}
 			if (e.type === 'level') {
 				lastLevel = e;
-				logEvent(`level:${e.from}>${e.to} mag ${Math.round(e.mag * 100) / 100}${e.dir ? ` dir ${e.dir.kind} ${e.dir.deg}/${e.dir.limit} ${e.dir.ok ? 'ok' : 'OVER'}` : ''}`);
+				logEvent(`level:${e.from}>${e.to} mag ${Math.round(e.mag * 100) / 100}${e.dir ? ` dir ${e.dir.kind} ${e.dir.deg}/${e.dir.limit} ${e.dir.ok ? 'ok' : 'OVER'} from ${e.dir.from} to ${e.dir.to}` : ''}`);
 				pushStrip();
 				stage.emit({ type: 'level', level: e.to, mag: e.mag });
 			}
@@ -1093,6 +1108,13 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		// in a frame BEFORE the motion window opens (two world updates = at
 		// least one rendered frame in between); nothing uploads inside it.
 		await afterFrames(2);
+		// Render D-049 review: a page the lesson set just before the glide
+		// (W1's caption) queues behind the strip at one upload per frame and
+		// reached the window's first frame (the 855 x 747 card, approach-in).
+		// Open the window only when every queued redraw has gone, plus one
+		// frame; at most 10 frames (about 0.11 s).
+		for (let i = 0; i < 10 && stage.uploadsIdle && !stage.uploadsIdle(); i++) await afterFrames(1);
+		await afterFrames(1);
 		stage.emit({ type: 'approach', what: 'start', from, to });
 		const run = approach.run(fromT, toT, seconds ? { seconds } : {});
 		const plan = approach.plan;

@@ -51,6 +51,11 @@ export function deferUpload(key, fn) {
 	jobs.set(key, fn);
 }
 
+/** Whether a deferred redraw is still waiting for its frame. */
+export function deferredPending() {
+	return jobs.size > 0;
+}
+
 /** Runs waiting jobs while this frame's upload is free (one at most). */
 export function drainDeferred() {
 	if (!jobs.size) return;
