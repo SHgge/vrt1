@@ -4766,11 +4766,11 @@ Frame: origin on the lining's surface at the middle of the front edge; x along t
 the channel, z towards the student; the cut face is z = 0. Slab 466 um long (1.40 m, 56.5 degrees at 1.30 m), the lining
 seen from above 110 um deep, the cut-face window 156 um under the lining's surface, a plain channel strip 20 um.
 
-| Part | Look (true size x M unless named) | Angular size at 1.30 m (15.2 px/degree) |
+| Part | Look (true size x M unless named; not the droplets) | Angular size at 1.30 m (15.2 px/degree) |
 |---|---|---|
 | Lining from above (code 40) | Polygonal, NOT aligned cells (plaque-prone site, F-035, F-212): seeded Voronoi on a staggered, jittered grid, 28 x 24 um spacing (20-50 um along the cut, F-217 (2)); neighbours meet edge to edge, each junction a fine soft furrow (no gap); one oval nucleus per cell, 12 x 7 um, a gentle parabolic dome; off-white (Wall Milk / Lining Rose, F-037), a broad moist sheen, no sugar coat drawn (F-036); the plain channel's tone toward the back | cell 3.7 x 3.2 deg (56 x 48 px); nucleus 1.6 x 0.9 deg |
 | Lining's cut edge (code 41) | The cell sheet DRAWN 4 um (true about 1 um, F-212: x4, needs **V.note.21** «Дотор давхрааны эсийг зузаан зурсан.» in the turns, F-217 (2)); a cut nucleus (dusky lens) wherever a nucleus crosses the cut, the bulge 2.5 um over the sheet (art estimate, F-212; 1.6 times the drawn sheet, rule: at most 3); junctions as a faint line (no notch, no gap); a faint basement line at its underside (unnamed) | sheet 0.53 deg (8 px); bulge 0.33 deg |
-| Inner layer (code 42, above the sheet) | SOLID tissue (F-213, D-6): pale matrix (Cap Ivory into Lining Rose, brighter under the lining) with faint wisps; a few spindle smooth-muscle cells (one per 80 x 30 um cell at most, half-length 24-35 um, 4.8 um thick, cigar nucleus; no orientation rule, F-214); held fat as pale yellow droplets (3-8 um) DEEP in the layer, within about 40 um above the sheet (F-216), appearing with age (`gather` 0 at 13 -> 1 at 25; F-072) | 13.2 deg at 15, 18.1 deg at 25 |
+| Inner layer (code 42, above the sheet) | SOLID tissue (F-213, D-6): pale matrix (Cap Ivory into Lining Rose, brighter under the lining) with faint wisps; a few spindle smooth-muscle cells (one per 80 x 30 um cell at most, half-length 24-35 um, 4.8 um thick at the middle, tapered ends; each a cell lying in the matrix: a fill a little warmer than the matrix toward Media Rose at about its brightness, soft edge, no outline or relief, a darker cigar nucleus 15 x 2.6 um; no orientation rule, F-214; C-3); held fat as pale yellow droplets drawn 3-8 um (ENLARGED with the particles: real extracellular droplets are 30-400 nm, F-216; covered by NOTE.note.5 and NOTE.note.14) DEEP in the layer, within about 40 um above the sheet (F-216), appearing with age (`gather` 0 at 13 -> 1 at 25; F-072) | 13.2 deg at 15, 18.1 deg at 25 |
 | Inner elastic sheet | Distinct, continuous, bright glassy line, gently wavy (+-1.5 um, about 42 um period), a few small openings (nothing passes through), a soft shadow on its media side; 2.5 um (art estimate, no number found, F-214); unnamed | 0.33 deg (5 px) |
 | Middle layer sliver | Muscle cells cut ACROSS (round-oval profiles about 5.8 x 4.8 um in staggered rows, a round nucleus in 4 of 10), Media Rose toward Cap Ivory, low contrast (F-214, D-7); never spindles along the cut | 27 um at 15, about 15 um at 25 |
 | Channel strip (code 43) | Plain (no blood cells, F-217 (7); NOTE.note.7 stands), the lining's tone fading into the slate at its top and ends | 20 um |
@@ -4833,6 +4833,19 @@ model-material.js: the cut-face fatty-streak dots (and the white-cell gathering 
 plaque side, below the channel (`vB.x < vB.w`: the section y under the lumen bottom), never in the upper healthy wall where nothing
 enters (sim request). Evidence `section-25-streak-lower-only-desk.jpg`.
 
+#### V.13.6a Inner-layer spindles as cells; droplet size text (bio close-up review C-3, C-4; 2026-12-11)
+
+- C-3: the spindle smooth-muscle cells were grey lenses with a relief step (a bright top rim and a dark under-rim) and
+  read as slits or clefts. Now each is a cell lying in the matrix: a fusiform body (parabolic taper, 4.8 um at the
+  middle), the matrix tinted a little warmer (toward Media Rose at about its brightness: x (1.04, 0.92, 0.89)) fading
+  over the outer half of the body (soft edge, no outline), a darker cigar nucleus (15 x 2.6 um, Elastic Model into
+  Media Rose); no relief at all (`bump` 0 for spindles). Same count and places (one per 80 x 30 um grid cell, hash <
+  0.45), same branch, about the same arithmetic (one divide added, the relief term removed): no cost added. Bytes: boot-shared -52 B raw, -4 B gzip (production, HEAD
+  e9575dd vs HEAD + this change, gzip -9 per chunk).
+- C-4: the droplets are not "true size x M": real extracellular lipid droplets are 30-400 nm (F-216), the drawn 3-8 um
+  are ENLARGED with the particles (NOTE.note.5, NOTE.note.14); V.13.2 and the table caption corrected; the stale
+  "1 um sheet at true height" comment in wall-closeup.js corrected (the sheet is drawn 4 um, V.note.21).
+
 #### V.13.7 References (ideas only; links, licence with each; nothing copied, traced or downloaded)
 
 | What | Link | Licence | Used for |
@@ -4847,3 +4860,12 @@ present tilt 15, desktop from E fov 60 / emulated XR), `wcu-15-tilt30-desk.jpg` 
 `wcu-25-tilt30-desk.jpg`, `wcu-25-tilt15-xr.jpg` (age 25: the sheet lower, the droplets deep), `wcu-15-close-desk.jpg`,
 `wcu-25-close-desk.jpg` (look=close: the drawn 4 um sheet, the cut nuclei, a particle in the sheet), and the dev
 stand-in particles (6, 0.3 degree, MeshBasic, dev only) on their way, on a cell, inside the sheet, under it and deep.
+
+CURRENT frames (C-5, recaptured 2026-12-11 after the stray-droplet fix 6621921 and C-3; all earlier copies replaced):
+- With the SIM's particles (`?dev=wallcu-ldl`, sim-driven gather): `wcu-ldl-{15,18,21,25}-close.jpg` (look=close,
+  fov 30) and `wcu-ldl-{15,18,21,25}-mid.jpg` (from E, fov 24: the whole cut face). No droplet at 15 or 18; at 21 and
+  25 droplets only in the deep band just above the elastic sheet; spindles read as soft pink cells with a darker nucleus.
+- The art view (`?dev=u02-art art=wall`, dev stand-ins): the seven `wcu-15-*` / `wcu-25-*` frames above, same names
+  and parameters, recaptured at the same state.
+- Superseded (sim's folder, not art's): `docs/research/evidence/T-009/wallcu-ldl/wl-*.jpg` predate both fixes (stray
+  droplets 60-100 um up, slit-like spindles); use the `wcu-ldl-*` frames here instead.

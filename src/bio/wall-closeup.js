@@ -12,8 +12,8 @@
  *     not aligned, F-035), each a fan whose vertices carry the distance to
  *     its junction and the nucleus' own coordinates (junction furrow,
  *     raised oval nucleus, glycocalyx sheen in the fragment, no noise loop);
- *   - code 41 the lining's cut edge on the front face: the 1 um sheet and
- *     every nucleus the cut crosses, at true height;
+ *   - code 41 the lining's cut edge on the front face: the sheet DRAWN 4 um
+ *     (true about 1 um, V.note.21) and every nucleus the cut crosses;
  *   - code 42 the cut face under it: the inner layer (matrix, a few spindle
  *     smooth-muscle cells, lipid gathering with age), the inner elastic
  *     sheet, the top of the media; growth is a uniform (`uWall`): the sheet
@@ -226,7 +226,7 @@ function buildGeometry(seed) {
 		}
 	}
 	// the cut edge of the lining (z = 0): owner cell by nearest seed, nucleus
-	// profile at true height, distance to the nearest junction
+	// profile (bulge riseUm over the drawn sheet), distance to the nearest junction
 	const front = cells.filter((c) => c.z > -2 * cz);
 	const cols = [];
 	for (let xs = X0; xs <= X1 + 1e-6; xs += 1) {

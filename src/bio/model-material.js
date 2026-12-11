@@ -573,12 +573,15 @@ void main() {
 				vec2 r = vec2(dot(q, vec2(cos(a), sin(a))), dot(q, vec2(-sin(a), cos(a))));
 				float L = 24.0 + 24.0 * hh;
 				float sp = step(hh, 0.45) * smoothstep(3.0, 6.0, dd) * (1.0 - smoothstep(-6.0, -3.0, ie));
-				float w = 2.4 * sqrt(max(1.0 - r.x * r.x / (L * L), 0.0));
-				float cell = sp * step(abs(r.x), L) * (1.0 - smoothstep(w - 0.4, w + 0.4, abs(r.y)));
-				float nuc = sp * (1.0 - smoothstep(0.8, 1.0, length(r / vec2(7.5, 1.2))));
-				albedo = mix(albedo, mix(uCol[1], uCol[6], 0.22) * 1.2, cell);
-				albedo = mix(albedo, uCol[5] * 1.2, 0.45 * nuc);
-				bump = k * (0.35 * cell + 0.2 * nuc);
+				${/* C-3: each spindle is a CELL lying in the matrix, not a slit: a
+				   fusiform body (parabolic taper), a fill a little warmer than the
+				   matrix (toward Media Rose at about its brightness, low contrast) that fades over
+				   its outer half (soft edge, no outline), a darker cigar nucleus;
+				   no relief (a relief step lit a bright top rim and a dark under-rim) */ ''}float w = 2.4 * max(1.0 - r.x * r.x / (L * L), 0.0);
+				float cell = sp * (1.0 - smoothstep(0.4, 1.1, abs(r.y) / max(w, 0.001)));
+				float nuc = sp * (1.0 - smoothstep(0.55, 1.0, length(r / vec2(7.5, 1.3))));
+				albedo *= 1.0 - cell * vec3(-0.04, 0.08, 0.11);
+				albedo = mix(albedo, mix(uCol[5], uCol[6], 0.4) * 1.1, 0.45 * nuc);
 				${/* held fat gathers deep in the layer, above the sheet (F-216), and
 				   only there: the drop test is a STRICT '<' (the hash is exactly 0 in
 				   about 1 of 256 cells, which step() drew even at gather 0) */ ''}float band = uWall.y * smoothstep(-40.0, -14.0, ie) * (1.0 - smoothstep(-4.0, -1.5, ie));
