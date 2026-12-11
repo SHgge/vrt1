@@ -133,7 +133,7 @@ model when each twin STANDS FOR A GROUP (TWIN.pan.2 is required before the lever
 | No token for | body weight, alcohol, named foods, cigarettes in the student's hand | teacher-spec part 3, F-131, F-141 |
 | h | number of healthy tokens, 0-3 | - |
 | p (coronary event in ten years of middle age) | h = 0: 0.107 and h = 3: 0.051 (PUBLISHED: people with a high hereditary risk, USA); h = 1: 0.09, h = 2: 0.07 (AUTHORED between the two) | F-232 (B) |
-| Count per run | k = Binomial(100, p), clamp 1-30; WHO is affected is redrawn on every run | F-232 |
+| Count per run | SUPERSEDED 2026-12-12 (later the same day) by ruling R-1 of `bio-2026-12-12-hands-slices-build.md`: the count is FIXED, k = 11 / 9 / 7 / 5 for h = 0 / 1 / 2 / 3, the same on every run; only WHO is affected is redrawn. (As first written, and withdrawn: "k = Binomial(100, p), clamp 1-30" - two drawn groups of 100 overlap so far that the group with more habits showed the same or a higher count in 9 to 39 % of runs) | F-232, F-242 |
 | Result line | TWIN.tmpl.1 with {TW} = k; strip notes TWIN.note.2 and TWIN.note.3 | F-232 |
 | Artery of each twin (direction only) | effective age = 15 + g x (age - 15) on the lesson's existing age schedule; g = 1.0 / 0.9 / 0.8 / 0.7 for h = 0 / 1 / 2 / 3 (AUTHORED); never 0: the healthy twin's artery also has a deposit | F-097(label), F-233 |
 | Label under the two arteries | TWIN.fig.1 (required), V.note.19 and NOTE.note.12 in the strip | F-097, F-159 |

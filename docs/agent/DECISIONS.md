@@ -839,3 +839,18 @@ authored) redrawn every run, and arteries that differ in direction only (effecti
 0.9 / 0.8 / 0.7). This replaces D-057 (3)'s reading "the hand only removes tokens" for slice C; lesson-designer's
 round 2 of the white-cell job stays the plan for the full route. (4) Student prompts: SCRIPT section 46 (PROV).
 Why: the veto holder's rulings; F-224, F-228, F-229, F-231, F-232.
+
+## D-059 Twin experiment: fixed counts 11 / 9 / 7 / 5, only WHO is redrawn (bio ruling R-1; amends D-058 (3))
+
+Date: 2026-12-12 02:45 +0800
+By: the main session, adopting bio's urgent ruling R-1 (docs/reviews/bio-2026-12-12-hands-slices-build.md); bio withdrew
+its own binomial draw after the builder measured that the twin with MORE healthy habits showed the same or a higher
+count in 8.8 % (0 against 3 habits), 21.4 % (0 against 2) and 38.8 % (0 against 1) of single runs.
+Decision: a twin with h healthy-habit chips shows k(h) = 11 / 9 / 7 / 5 marked figures of its 100 on every run; each run
+redraws only WHICH figures are marked, independently per twin, and only on the student's own rerun. No number a student
+sees is random; a reversed run cannot occur and the three captured reversed frames are never used. One run completes
+the beat (no tally, no minimum number of runs). Captions follow bio's table (TWIN.tmpl.1 with «орчим», TWIN.note.2 for
+0 or 3 habits, TWIN.note.4 for 1 or 2, TWIN.fbr.5 for identical chips, TWIN.fbr.6 + TWIN.note.5 for the same number of
+different chips, TWIN.fbr.2 then TWIN.fbr.4 on a rerun). The result event carries the chip sets.
+Why: the study reports a rate (10.7 % against 5.1 %); a drawn pair equalled 11 and 5 in about 2 runs of 100, and a
+re-shuffled risk picture lowered healthy intentions in one adult experiment (F-242).

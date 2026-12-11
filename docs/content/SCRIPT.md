@@ -123,7 +123,7 @@ Placeholders (Latin letters in braces are never shown; the build replaces them)
 | `{i}` | (section 45, route V4) the number of the question on the page, 1-5 (QUIZ.ttl.tmpl) | `1` |
 | `{S}` | (section 45) first-try right answers of the 5-question check, 0-5; a skipped question is not right (QUIZ.score.tmpl) | `4` |
 | `{SAVED}` | (section 46, slice B) the share of the endangered muscle saved in the model, in per cent: one of 50, 20, 15, 10 - the four classes of FACTS F-229, chosen by the model minutes from the blockage to the reopening (review bio-2026-12-12 A.3); never computed from the student's hand speed, never a running value (RESC.tmpl.1) | `50` |
-| `{TW}` | (section 46, slice C) how many of the 100 people a twin stands for had a coronary event in the model's ten years: drawn anew on every run from the probabilities of FACTS F-232 (review A.4), clamped to 1-30 (TWIN.tmpl.1) | `11` |
+| `{TW}` | (section 46, slice C) how many of the 100 people a twin stands for had a coronary event in the model's ten years: a FIXED count by the number of the twin's healthy tokens - 11 / 9 / 7 / 5 for 0 / 1 / 2 / 3 (11 and 5 are the published contrast of FACTS F-232 (B), rounded; 9 and 7 are authored between them and carry TWIN.note.4). The same on every run; only WHO is marked is drawn anew (ruling R-1 of `docs/reviews/bio-2026-12-12-hands-slices-build.md`, 2026-12-12, which withdraws the binomial draw of review A.4) (TWIN.tmpl.1) | `11` |
 
 ## Rulings made while writing (binding for the code and the other documents)
 
@@ -2431,14 +2431,19 @@ the prediction template's).
 | TWIN.cap.1 | cap | Насны тохируулгыг татаарай:<br>50 жил өнгөрнө. | 27 / 15 | Pull the age control: 50 years pass («насны тохируулга», G-139; the strip's time value is computed from the run, F-153) | F-153, F-183 | G-139 | PROV |
 | TWIN.cap.2 | cap | Хоёр судсыг харьцуулаарай. | 26 | Compare the two arteries | F-097(label), F-233 | G-021 | PROV |
 | TWIN.fig.1 | fig | Загвар: чиглэл нь бодит,<br>хэмжээ нь жишээ. | 24 / 16 | Model: the direction is real, the size is an illustration (S2-07.fig.1 line 1, the fixed label of F-097, re-broken). REQUIRED under the two arteries, with V.note.19 and NOTE.note.12 in the strip turns | F-097(label), F-131 | G-133 | PROV |
-| TWIN.tmpl.1 | tmpl | Дунд насны 10 жилд<br>100-аас {TW} нь зүрхээр өвдөв. | 18 / 28 with «11» | In ten years of middle age {TW} of 100 fell ill with the heart ("coronary event": teacher and physician read «зүрхээр өвдөв»). {TW} is the group's drawn count (review A.4), 1-30; one line per twin's group | F-232 | - | PROV |
+| TWIN.tmpl.1 | tmpl | Дунд насны 10 жилд 100-аас<br>{TW} орчим нь зүрхээр өвдөв. | 26 / 26 with «11» | In ten years of middle age, of 100, about {TW} fell ill with the heart ("coronary event" = heart attack, a treatment to reopen a coronary artery, or coronary death, F-232: teacher and physician read «зүрхээр өвдөв»; no line says the marked people lived). CHANGED 2026-12-12 by ruling R-1: {TW} is the group's FIXED count (11 / 9 / 7 / 5 for 0 / 1 / 2 / 3 healthy tokens), so «орчим» is REQUIRED (the number is the study's rate, not one group's outcome); one line per twin's group | F-232, F-242 | - | PROV |
 | TWIN.fbr.1 | fbr | Зуршил эрсдэлийг өөрчилнө.<br>Хэн өвдөхийг шийдэхгүй. | 26 / 23 | Habits change the risk. They do not decide who falls ill. REQUIRED with the counts | F-131, F-232 | G-106 | PROV |
-| TWIN.fbr.2 | fbr | Дахин ажиллуулахад хэн нь<br>өвдөх нь өөрчлөгдөнө. | 25 / 21 | When you run it again, WHO falls ill changes (the count stays about the same): what chance means | F-232 | - | PROV |
-| TWIN.btn.1 | btn | Нэг зуршлыг сольж,<br>дахин туршаарай. | 18 / 16 | Change one habit and try again | F-232, F-234 | - | PROV |
+| TWIN.fbr.2 | fbr | Дахин ажиллуулахад хэн нь<br>өвдөх нь өөрчлөгдөнө. | 25 / 21 | When you run it again, WHO falls ill changes - and the count does NOT (gloss changed 2026-12-12 by ruling R-1; it read "about the same"): what chance means. For a rerun with unchanged chips; followed by TWIN.fbr.4 | F-232 | - | PROV |
+| TWIN.fbr.4 | fbr | Харин эрсдэл нь хэвээр. | 23 | NEW 2026-12-12 (R-1). But the risk stays the same. Directly after TWIN.fbr.2: the LAST line of every re-shuffle (a re-shuffled risk picture lowered adults' intentions to live healthily in one experiment, F-242). Never after a swap of one habit for another (then TWIN.fbr.6) | F-232, F-242 | G-106 | PROV |
+| TWIN.fbr.5 | fbr | Ижил зуршил, ижил эрсдэл.<br>Өвдсөн хүмүүс нь өөр. | 25 / 21 | NEW 2026-12-12 (R-1). The same habits, the same risk. The people who fell ill are others. ONLY when the two twins carry IDENTICAL chips (equal counts over different marked figures) | F-232 | G-106 | PROV |
+| TWIN.fbr.6 | fbr | Загвар зуршлын тоог л<br>тооцно: аль нь гэдгийг биш. | 21 / 27 | NEW 2026-12-12 (R-1). The model counts only the NUMBER of habits, not which ones. When the two twins (or two runs) have the same number of chips but different ones: never "the same risk" as a finding about two different habits (in the study they did not weigh the same, F-232) | F-232, F-231 | G-133 | PROV |
+| TWIN.btn.1 | btn | Зуршлын тоог өөрчилж,<br>дахин туршаарай. | 21 / 16 | Change the NUMBER of habits and try again. CHANGED 2026-12-12 (R-1; it read «Нэг зуршлыг сольж, / дахин туршаарай.», "change one habit": a swap of one habit for another changes no number in this model) | F-232, F-234 | - | PROV |
 | TWIN.fbr.3 | fbr | Удамшлыг өөрчилж болохгүй.<br>Эрсдэлийг бууруулж болно. | 26 / 25 | Heredity cannot be changed. The risk can be lowered (line 1 as V7-03.fbr.4). For the fixed heredity token | F-132, F-232 | G-118 | PROV |
 | TWIN.note.1 | note | Эрсдэл хэний ч буруу биш. | 25 | Strip note: risk is nobody's fault (RISK.note.1 shortened) | F-131, F-219 | G-106 | PROV |
-| TWIN.note.2 | note | Тоо: АНУ-ын судалгаанаас. | 25 | Strip note with the counts: the number comes from a study in the USA | F-232 | - | PROV |
+| TWIN.note.2 | note | 11 ба 5: АНУ-ын судалгаа. | 25 | Strip note with the counts: 11 and 5 are from a study in the USA. CHANGED 2026-12-12 (R-1; it read «Тоо: АНУ-ын судалгаанаас.»): the note names its numbers, so it is true whatever stands on screen; «ба», not a comma («11, 5» reads as the decimal 11,5). In the turn whenever a group with 0 or 3 habits shows its count | F-232 | - | PROV |
 | TWIN.note.3 | note | Удамшлын эрсдэл өндөр бүлэг. | 28 | Strip note in turn: a group with a high hereditary risk (the stratum the published counts belong to) | F-232 | G-118 | PROV |
+| TWIN.note.4 | note | 9 ба 7: завсрын жишээ тоо. | 26 | NEW 2026-12-12 (R-1). Strip note: 9 and 7 are illustration numbers in between (authored, not measured). REQUIRED in the turn whenever a group with 1 or 2 habits shows its count; teacher reads «завсрын жишээ тоо» | F-232, F-097(label) | - | PROV |
+| TWIN.note.5 | note | Загварт зуршлын тоо л чухал. | 28 | NEW 2026-12-12 (R-1). Strip note with TWIN.fbr.6: in the model only the number of habits matters | F-232 | G-133 | PROV |
 
 ### 46.4 Rows reused as they are (no new row)
 
@@ -2460,8 +2465,11 @@ the prediction template's).
 2. Slice B: inside the "what if" (RESC.pan.1, NOTE.note.33); the model patient lives in every ending. {SAVED} is one of
    50, 20, 15, 10, decided by when help was called, never by the speed of the student's hands; shown once; a bar only
    during play. RESC.fbr.2 after every run. No reward cue for the clot or the tear; stars for skill only.
-3. Slice C: TWIN.pan.2 before the lever; TWIN.fig.1 under the arteries; 100 figures per twin (never 10); counts drawn
-   again on every run, never 0 and never 100; the two twins look the same.
+3. Slice C: TWIN.pan.2 before the lever; TWIN.fig.1 under the arteries; 100 figures per twin (never 10); the two twins
+   look the same. CHANGED 2026-12-12 by ruling R-1 (`docs/reviews/bio-2026-12-12-hands-slices-build.md`): the count is
+   FIXED by the number of healthy tokens - 11 / 9 / 7 / 5 for 0 / 1 / 2 / 3 - and is the same on every run; only WHO
+   is marked is drawn again. No number a student sees is random; the twin with more habits never shows the same or a
+   higher count; no tally. Which line follows which result: the table in that review, 1.3.
 4. One new term per prompt: RESC.cap.2, RESC.cap.6, RESC.pan.2 and HAND.cap.3 each stand alone.
 5. No student ever mimes smoking, holds a cigarette or enters his or her own habits.
 
@@ -2471,7 +2479,11 @@ Rows: 742 live + 50 new = 792 live + 22 retired; no existing row changed; OVER 0
 HAND.cap.6 line 2, HAND.fbr.2 line 1, RESC.fbr.3 line 2, RESC.fbr.4 line 2, TWIN.tmpl.1 line 2 with a two-digit count,
 TWIN.note.3). New: 46.1 14 rows, 46.2 23 rows, 46.3 13 rows. Biology teacher's read: every row; in particular
 «хавчаарай» (HAND.cap.5), «аюулд орсон булчин» (RESC.tmpl.1), «зүрхээр өвдөв» (TWIN.tmpl.1), «насны тохируулгыг
-татаарай» (TWIN.cap.1), «хийлэх» for a balloon that holds liquid (RESC.cap.6, .7, .11). Physician's read: HAND.fbr.1 to
+татаарай» (TWIN.cap.1), «хийлэх» for a balloon that holds liquid (RESC.cap.6, .7, .11). After ruling R-1 (2026-12-12,
+later the same day): 46.3 has 18 rows (5 new: TWIN.fbr.4, .5, .6, TWIN.note.4, .5; text changed: TWIN.tmpl.1,
+TWIN.btn.1, TWIN.note.2; gloss changed: TWIN.fbr.2); rows 797 live + 22 retired; OVER 0; TWIN.tmpl.1 is no longer a
+line of exactly 28 (26 / 26), TWIN.note.5 is (28). Teacher also reads «завсрын жишээ тоо» (TWIN.note.4) and «тооцно»
+(TWIN.fbr.6). Physician's read: HAND.fbr.1 to
 .4, RESC.cap.9 to .11, RESC.tmpl.1 with its notes, RESC.fbr.2 to .4, TWIN.tmpl.1. The main session adds the groups
 `HAND`, `RESC`, `TWIN` to the u02 pack and regenerates (`node tools/strings-from-script.mjs`; not run by this agent).
 
