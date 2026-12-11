@@ -737,3 +737,18 @@ scientific colours of tissue unchanged. (5) Spec first (lesson + design + bio), 
 Owners: lesson-designer (flow, steps, quiz, risk factors, text drafts), bio (facts, terms, quiz answers), xr (controls
 handle, menu, capsule), art (mood, menu look, capsule glass), sound (positive cues), render (cost), qa.
 Why: first classroom-facing review by the school's director and biology teacher.
+
+## D-054 Route V V4 design defaults (from docs/lesson/V4-DESIGN-SPEC.md)
+
+Date: 2026-12-11 20:26 +0800
+By: the main session for the owner (D-053; standing instruction to build, not ask), adopting the xr design spec's defaults.
+Decision: (1) Controls: ONE round pause button bottom-left (yaw -14, elev -21.5, 4.5 deg), word «Тайван» on hover / first two
+scenes / third hint; one press pauses everything and opens the pause panel (Continue, Skip, Restart step, Settings, 5-step
+progress); controller thumb buttons also pause; Skip appears by itself at the third hint and on the "what if" page; the
+teacher page opens with a 3 s hold on the pause icon. Amends the AGENTS.md "always shows" rule for route V. (2) Menu, calm
+panel and guide merge into one designed pause panel (42 x 28 deg); a step plate (badge, name, 5 dots) above the scale strip.
+(3) Capsule: panorama pod (glass all round between the rim ring at -27.8 and a brow at +38; five slim struts), gated by an
+adult ride test; fallbacks: wider window, then today's pod. (4) Mood: backdrop Dusk Blue #2A3B4E (mist as dev option),
+warmer key light, new UI palette (warm-white cards, Lagoon Cyan main buttons, Mint only for learning / rescue / healthy-habit
+moments - never for a disease step, bio teacher-spec ruling). (5) Budget: V4 UI <= 5,000 B gzip net.
+Owners: per the spec's part 5 build list. Device checks DC-UI-52..57.
