@@ -91,19 +91,23 @@ const DARK = Object.freeze({
  * Pictures keep the DARK palette inside a dark picture well (`well`).
  */
 const LIGHT = Object.freeze({
-	// T-009 (D-048, deep slate room): the card dimmed from #ece8e0 (L* 92)
-	// to L* 85 so it is not the brightest thing in the dark room; dim text
-	// and accent one step darker to keep >= 7:1 (text 10.3, dim 7.3,
-	// accent 7.4, label on the accent 9.4; WCAG formula, computed).
-	ink: '#d9d4cb',
-	raised: '#cbc4b8',
-	text: '#1d2730',
-	dim: '#363f48',
-	cyan: '#06434d',
-	accent: '#06434d',
-	onAccent: '#f0ede4',
-	border: '#b0a796',
+	// V4 "Lagoon" (D-054 (4), V4-DESIGN-SPEC 4.3; WCAG formula, computed):
+	// warm-white card #E4E0D8, ink 11.8:1 on it, dim ink 7.5:1; `cyan` is
+	// Accent Deep (rims, outlines, icons, marks: 4.5:1, never text); the
+	// primary pill is Lagoon Cyan (`accent`) with ink on it (8.5:1) and an
+	// Accent Deep rim; Mint (+ its deep rim) ONLY for learning, rescue and
+	// health moments (bio: never a disease step or a progress node).
+	ink: '#e4e0d8',
+	raised: '#efece5',
+	text: '#1b2530',
+	dim: '#3a4450',
+	cyan: '#0e6e7a',
+	accent: '#5fcfe0',
+	onAccent: '#1b2530',
+	border: '#c2b9aa',
 	well: '#232b34',
+	mint: '#57c79b',
+	mintDeep: '#1f7a5c',
 });
 export const PALETTES = Object.freeze({ dark: DARK, light: LIGHT });
 
@@ -140,7 +144,7 @@ export function withPalette(theme, fn) {
  * border, one padding, in degrees (canvas px follow from the panel).
  */
 export const PANEL_STYLE = Object.freeze({
-	radiusDeg: 0.9,
+	radiusDeg: 1.2,
 	borderDeg: 0.1,
 	padDeg: 1.0,
 	buttonRadiusDeg: 0.6,

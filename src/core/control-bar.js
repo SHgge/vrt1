@@ -41,8 +41,8 @@
  */
 import * as THREE from 'three';
 
-import { PLATE_DARK, TARGET_STATE, createTargetPlate } from './target-plate.js';
 import { SHELL_RADIUS, angularRect, placeOnShell, spanMetres } from './layout.js';
+import { TARGET_STATE, createTargetPlate } from './target-plate.js';
 import { getSessionState, leaveCalm, requestCalm, setMode, subscribeSessionState } from './session-state.js';
 import { haptic } from './haptics.js';
 
@@ -70,25 +70,8 @@ const TEACHER_RING_AFTER_S = 0.5;
  * Width of a bar target plate facing E: its LOWER corners (the widest in
  * yaw on a flat quad below the eye) sit exactly on the yaw bounds of UI-50.
  */
-function plateWidth(yawSpanDeg, d, elev = BAR_ELEV, heightDeg = BAR_HEIGHT_DEG) {
-	return 2 * d * Math.cos((Math.abs(elev) + heightDeg / 2) * DEG) * Math.tan((yawSpanDeg / 2) * DEG);
-}
-
-/**
- * The bar's geometry: the standard one of UI-50, or a variant passed by a
- * route (route V: the calmer SPLIT bar of UI_RULES V.6 / BODY_UI.bar in
- * src/core/u02-layout.js, which leaves the body's legs free).
- * @returns {{ targets, elev, heightDeg, teacherYaw, palette, radiusDeg }}
- */
-function barSpec(spec = null) {
-	return {
-		targets: (spec && spec.targets) || BAR_TARGETS,
-		elev: spec && Number.isFinite(spec.elev) ? spec.elev : BAR_ELEV,
-		heightDeg: spec && Number.isFinite(spec.heightDeg) ? spec.heightDeg : BAR_HEIGHT_DEG,
-		teacherYaw: spec && Number.isFinite(spec.teacherYaw) ? spec.teacherYaw : TEACHER_YAW,
-		palette: (spec && spec.palette) || PLATE_DARK,
-		radiusDeg: (spec && spec.radiusDeg) || 0,
-	};
+function plateWidth(yawSpanDeg, d) {
+	return 2 * d * Math.cos((Math.abs(BAR_ELEV) + BAR_HEIGHT_DEG / 2) * DEG) * Math.tan((yawSpanDeg / 2) * DEG);
 }
 
 /**
@@ -99,14 +82,13 @@ function barSpec(spec = null) {
  * plates' pixel density (taken on the calm plate; the three differ by
  * < 1 %). Height: the plate height.
  */
-export function barLabelQuad(d = SHELL_RADIUS, spec = null) {
-	const b = barSpec(spec);
-	const T = b.targets;
+export function barLabelQuad(d = SHELL_RADIUS) {
+	const T = BAR_TARGETS;
 	const yawSpan = T[T.length - 1].yaw[1] - T[0].yaw[0];
 	const calm = T[1];
 	const span = calm.yaw[1] - calm.yaw[0];
-	const pxPerMetre = ((span / yawSpan) * CANVAS_W) / plateWidth(span, d, b.elev, b.heightDeg);
-	return { widthM: CANVAS_W / pxPerMetre, heightM: spanMetres(b.heightDeg, d), distance: d };
+	const pxPerMetre = ((span / yawSpan) * CANVAS_W) / plateWidth(span, d);
+	return { widthM: CANVAS_W / pxPerMetre, heightM: spanMetres(BAR_HEIGHT_DEG, d), distance: d };
 }
 
 function labelTexture(canvas) {
@@ -119,12 +101,12 @@ function labelTexture(canvas) {
 	return tex;
 }
 
-function teacherMarkTexture(stroke = '#B9C1C9') {
+function teacherMarkTexture() {
 	const c = document.createElement('canvas');
 	c.width = c.height = 64;
 	const ctx = c.getContext('2d');
 	ctx.clearRect(0, 0, 64, 64);
-	ctx.strokeStyle = stroke;
+	ctx.strokeStyle = '#B9C1C9';
 	ctx.lineWidth = 5;
 	ctx.strokeRect(20, 20, 24, 24);
 	return labelTexture(c);
@@ -138,7 +120,6 @@ function teacherMarkTexture(stroke = '#B9C1C9') {
  *   onSkip?: (source: object) => void,
  *   onSkipArmed?: (armed: boolean) => void,
  *   onTeacher?: (source: object) => void,
- *   spec?: object,   // route variant (barSpec): targets, elev, heightDeg, teacherYaw, palette, radiusDeg
  * }} options
  */
 export function createControlBar({
@@ -148,12 +129,10 @@ export function createControlBar({
 	onSkip = () => {},
 	onSkipArmed = () => {},
 	onTeacher = () => setMode('teacher', 'teacher-mark'),
-	spec = null,
 }) {
 	const d = SHELL_RADIUS;
-	const B = barSpec(spec);
-	const TARGETS = B.targets;
-	const height = spanMetres(B.heightDeg, d);
+	const TARGETS = BAR_TARGETS;
+	const height = spanMetres(BAR_HEIGHT_DEG, d);
 	const yawMin = TARGETS[0].yaw[0];
 	const yawSpan = TARGETS[TARGETS.length - 1].yaw[1] - yawMin;
 
@@ -191,7 +170,7 @@ export function createControlBar({
 	const plates = {};
 	const plateTargets = {};
 	for (const t of TARGETS) {
-		const width = plateWidth(t.yaw[1] - t.yaw[0], d, B.elev, B.heightDeg);
+		const width = plateWidth(t.yaw[1] - t.yaw[0], d);
 		const rect = { id: t.id, x: 0, y: 0, w: width, h: height };
 		const p = createTargetPlate({
 			name: `UI_ControlBar_${t.id[0].toUpperCase()}${t.id.slice(1)}`,
@@ -200,10 +179,8 @@ export function createControlBar({
 			targets: [rect],
 			map: texture,
 			uv: [(t.yaw[0] - yawMin) / yawSpan, 0, (t.yaw[1] - t.yaw[0]) / yawSpan, 1],
-			palette: B.palette,
-			radiusDeg: B.radiusDeg,
 		});
-		placeOnShell(p.mesh, (t.yaw[0] + t.yaw[1]) / 2, B.elev, d);
+		placeOnShell(p.mesh, (t.yaw[0] + t.yaw[1]) / 2, BAR_ELEV, d);
 		group.add(p.mesh);
 		plates[t.id] = p;
 		plateTargets[t.id] = rect;
@@ -227,11 +204,9 @@ export function createControlBar({
 		width: teacherSize,
 		height: teacherSize,
 		targets: [{ id: 'teacher', x: 0, y: 0, w: teacherSize, h: teacherSize }],
-		map: teacherMarkTexture(B.palette === PLATE_DARK ? '#B9C1C9' : `#${new THREE.Color(B.palette.dim).getHexString()}`),
-		palette: B.palette,
-		radiusDeg: B.radiusDeg,
+		map: teacherMarkTexture(),
 	});
-	placeOnShell(teacher.mesh, B.teacherYaw, B.elev, d);
+	placeOnShell(teacher.mesh, TEACHER_YAW, BAR_ELEV, d);
 	group.add(teacher.mesh);
 
 	const enabledByLesson = { menu: true, calm: true, skip: true };

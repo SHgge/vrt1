@@ -48,6 +48,7 @@ import * as THREE from 'three';
 import { BADGE, BODY, FLOOR_POOL, HEART_PROXY, LOGO, LOGO_URL, RING_OUT, RING_SECTION, ZOOM, applyBodyTransform, dirOf, solveBodyLevels, u02Point } from './u02-layout.js';
 import { MARK_COLORS, bracketGeometry, hitPlane, markMaterial, markMesh, ringGeometry } from './room-marks.js';
 import { getSessionState, subscribeSessionState } from './session-state.js';
+import { ROUTE_V_SLATE } from '../render/environment.js';
 import { WORLD_MIX_UNIFORMS } from './fade.js';
 import { faceEye } from './room-layout.js';
 import { shellPoint } from './layout.js';
@@ -164,7 +165,8 @@ export function createU02Room({ interactions, cockpit, badgeParent = null, body 
 	// canvas (drawn once), fog on, not tone mapped = the logo's program key
 	// (0 new programs). 4 mm under the soles' plane so the student's own
 	// floor disc (`Cockpit_Floor`, tracked floor) never fights it.
-	const floorMat = new THREE.MeshBasicMaterial({ map: poolTexture(FLOOR_POOL), fog: true, toneMapped: false });
+	// V4 (D-054 (4)): the rim is the clear colour render sets (dusk or slate).
+	const floorMat = new THREE.MeshBasicMaterial({ map: poolTexture({ ...FLOOR_POOL, rim: `#${ROUTE_V_SLATE.toString(16).padStart(6, '0')}` }), fog: true, toneMapped: false });
 	floorMat.name = 'Room_U02_FloorMaterial';
 	// T-009 (D-047): the room's own set (floor, plinth, logo) in one group
 	// that the APPROACH moves with the body world from L0 (`applyGlide`);

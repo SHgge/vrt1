@@ -54,7 +54,7 @@ import * as THREE from 'three';
 
 import { APPROACH_MOTION_APPROVED, createApproach, parseApproachPreset } from '../core/approach.js';
 import { STATES as BIO_STATES, CUTAWAY, CUTAWAY_LAYOUT, SECTION_PIECE, createCutawayCellMaterials, createCutawayModel, cutawaySection } from '../bio/cutaway.js';
-import { BODY, BODY_UI, FAR_UI, FLOOR_POOL, SECTION_V31, WALL_CU, ZOOM, rideMagnification, sectionUi } from '../core/u02-layout.js';
+import { BODY, BODY_UI, FAR_UI, FLOOR_POOL, MOOD, SECTION_V31, WALL_CU, ZOOM, rideMagnification, sectionUi } from '../core/u02-layout.js';
 import { BODY_LEVELS, createBody } from '../bio/body.js';
 import { LEGEND, faceEye, roomPoint } from '../core/room-layout.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
@@ -67,6 +67,7 @@ import { WORLD_MIX_UNIFORMS, addWorldFadeGuard, isWorldFadeRunning, startWorldFa
 import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { blockModelFlow, enterAudioBody, getMonitorReading, playCue, returnModelFlow, setLevel as setAudioLevel, setStairs as setAudioStairs, setBodyAnchor, setModelAnchor, setModelFlow, setMonitorAnchor, startLapse, startRide as startRideAudio, stopRide as stopRideAudio } from '../audio/engine.js';
 import { createAgeDial, createReplayDial } from '../core/time-dials.js';
+import { createEndPanel, createPausePanel } from '../ui/v4-panels.js';
 import { createHold, createSectionStory } from '../sim/section-v31.js';
 import { createLadStory, levelLabels } from '../sim/body-u02.js';
 import { createLeukoRuffleTexture, createPlateletGeometry } from '../bio/small-cells.js';
@@ -81,6 +82,7 @@ import { createBodyFlow } from '../bio/body-flow.js';
 import { createCardiacDriver } from '../sim/cardiac.js';
 import { createCountdownMark } from '../core/countdown-mark.js';
 import { createCutawayFlow } from '../sim/cutaway.js';
+import { createHandle } from '../core/handle.js';
 import { createHoldLever } from '../core/hold-lever.js';
 import { createLdlEntry } from '../sim/ldl-entry.js';
 import { createLevelController } from '../core/levels.js';
@@ -91,6 +93,11 @@ import { createTestMark } from '../core/countdown-mark.js';
 import { createU02Room } from '../core/u02-room.js';
 import { hitPlane } from '../core/room-marks.js';
 import { placeOnShell } from '../core/layout.js';
+import { routeUi } from './stage.js';
+
+// V4 (D-054): the stage builds route V's pause handle, pause panel and END
+// panel from this chunk (src/scenes/stage.js `routeUi`; boot-u02 only).
+Object.assign(routeUi, { createBar: createHandle, createPausePanel, createEndPanel });
 
 const DEG = Math.PI / 180;
 const EYE_Y = 1.2;
@@ -180,6 +187,13 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	// enter / exit switch it in the ride's world fade swap (covered frame).
 	const frame = cockpit.getObjectByName('Cockpit_Frame');
 	if (frame) frame.visible = false;
+	// V4 mood (D-054 (4), V4-DESIGN-SPEC 4.2): the student's floor disc lighter
+	// on route V (its own material; the pod's sill keeps the graphite).
+	const floorDisc = cockpit.getObjectByName('Cockpit_Floor');
+	if (floorDisc) {
+		floorDisc.material = floorDisc.material.clone();
+		floorDisc.material.color.setHex(MOOD.floorDisc);
+	}
 	// T-009 (D-047 (3), DC-061: "it felt enclosing"): the console ring (sill
 	// and rim) and the lamp under the (hidden) hoop are drawn only in the
 	// ride (L4, with the pod, switched in the same covered swap); at L0-L3
@@ -211,6 +225,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	const heartRows = { ...heartNum };
 	if (body.extras && Array.isArray(body.extras.exit)) heartRows.exit = body.extras.exit;
 	let levels = null;
+	/** V4: the END state of W9-W11 is in force (`world.end`). */
+	let endOn = false;
 	let roomReadyExtra = () => true;
 	/** T-009 (D-047): a glide of the approach runs (src/core/approach.js). */
 	let gliding = false;
@@ -489,6 +505,48 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	// Drawn once at boot (hidden root): the warm-up meets the particles'
 	// instance buffer with a count, not an empty mesh.
 	wallLdl.update(15, true);
+
+	// ── V4 world targets (V4-TEACHER-PLAN 2.2, 4: ANCHORS only; art and sim
+	// draw what is pressed and may move them with world.targets.place) ──
+	// `Closeup_Lining_Site` the lining patch at the plaque site (W4-01, L3W),
+	// `Cell_White_Closeup` the white cell stopped on it (W4-03, L3W),
+	// `Section_Streak` the yellow streak on the section (A-lite, L3). Offered
+	// by world.offer(ids); a press emits { type: 'select', id, level }.
+	const v4Targets = {};
+	const v4Target = (id, parent, w, h, level) => {
+		const plane = hitPlane(w, h, id);
+		plane.visible = false;
+		parent.add(plane);
+		interactions.registerTarget({
+			id,
+			mesh: plane,
+			throughPanels: true,
+			enabled: () => plane.visible && levels && levels.ready && levels.level === level && !getSessionState().calm,
+			onPress: () => {
+				playCue('SND-UI-PRESS');
+				stage.emit({ type: 'select', id, level, action: true });
+			},
+		});
+		v4Targets[id] = plane;
+		return plane;
+	};
+	{
+		const Z = wallCu.zones;
+		const site = v4Target('Closeup_Lining_Site', wallCu.group, (Z.channel.x1 - Z.channel.x0) / 2, -Z.channel.z0 * 0.8, 'L3W');
+		site.rotation.x = -Math.PI / 2;
+		site.position.set(0, Z.lining.nucleusTopY, Z.channel.z0 / 2);
+		v4Target('Cell_White_Closeup', wallCu.group, 0.1, 0.1, 'L3W').position.set(0.12, Z.lining.nucleusTopY + 0.03, Z.channel.z0 / 2);
+		v4Target('Section_Streak', cutRoot, 0.12, 0.12, 'L3');
+	}
+	const eyeAt = new THREE.Vector3(0, EYE_Y, 0);
+	function v4Show(id, on) {
+		const plane = v4Targets[id];
+		plane.visible = on;
+		if (!on || id === 'Closeup_Lining_Site') return;
+		if (id === 'Section_Streak') plane.position.copy(cutRoot.worldToLocal(plaqueAnchor().clone()));
+		plane.parent.updateWorldMatrix(true, false);
+		plane.lookAt(eyeAt);
+	}
 	/**
 	 * The close-up's own age timeline (the lever's hold; src/sim createHold):
 	 * 15 -> `to` at the sim's WALL_LDL.holdYearsPerSecond, cut into equal
@@ -1193,6 +1251,11 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	let ecgNoteOn = false;
 	function pushStrip() {
 		if (!levels) return;
+		// V4 END (W9-W11): no read-out under the centre panel.
+		if (endOn) {
+			stage.setStrip(null);
+			return;
+		}
 		const v = stripValues();
 		if (!v) {
 			stage.setStrip(null);
@@ -1421,8 +1484,61 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		setAudioStairs(false);
 	}
 
+	// ── V4 END state (W9-W12; V4-TEACHER-PLAN 2.2, Q-2): the body fades
+	// out, the END panel stands in the bright room; the body back for W12 ──
+	async function endSwap(on) {
+		if (endOn === on) return true;
+		if (on && levels.level !== 'L0') await goTo('L0', { cause: 'lesson', motion: 'fade' });
+		await whenWorldFadeIdle();
+		return startWorldFade({
+			onSwap: () => {
+				endOn = on;
+				room.bodyRoot.visible = !on && bodyShown;
+				room.offer([]);
+				legend.show(false);
+				setEcg(!on && bodyShown && heartState !== 'reopened');
+				// The END panel spans the monitor's place (yaw 22-30): hidden there.
+				monitor.group.visible = !on;
+				stage.setBodyLayout(!on && bodyShown);
+				pushStrip();
+			},
+		});
+	}
+
 	const world = {
 		root,
+		/**
+		 * V4 END state (layout and rendering here, logic in the lesson):
+		 *   end.enter() / end.leave()   one world fade each (to L0 first);
+		 *                               W12 leaves: the body back at rest
+		 *   end.showQuiz(q)             the quiz page (src/ui/v4-panels.js):
+		 *                               { title, stem, answers: [{ id, text,
+		 *                               state }], feedback, kind, next }
+		 *   end.showSort(s)             the risk-factor sort page: { title,
+		 *                               card, buttons, heads, cols, feedback,
+		 *                               kind, next }
+		 *   end.hide()                  no page
+		 * Presses arrive as { type: 'press', id, panel: 'end' }; other END
+		 * pages (habits, score, thank you) use the stage's kinds at the centre.
+		 */
+		end: {
+			enter: () => endSwap(true),
+			leave: () => endSwap(false),
+			get on() {
+				return endOn;
+			},
+			showQuiz: (q) => stage.show('end', { form: 'quiz', ...q }),
+			showSort: (q) => stage.show('end', { form: 'sort', ...q }),
+			hide: () => stage.show(null),
+		},
+		/** V4 anchors (art / sim): `place(id, x, y, z)` in the target's parent
+		 *  frame (the close-up's, or the section's for Section_Streak). */
+		targets: {
+			place(id, x, y, z) {
+				v4Targets[id].position.set(x, y, z);
+				if (v4Targets[id].visible) v4Show(id, true);
+			},
+		},
 		room,
 		body,
 		levels,
@@ -1461,9 +1577,10 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		},
 		showBody,
 		offer(ids, opts) {
-			const coreIds = ids.filter((id) => id !== 'Model_Heart_Patient_L2');
+			const coreIds = ids.filter((id) => id !== 'Model_Heart_Patient_L2' && !v4Targets[id]);
 			room.offer(coreIds, opts);
 			heartL2.plane.visible = ids.includes('Model_Heart_Patient_L2');
+			for (const id in v4Targets) v4Show(id, ids.includes(id));
 		},
 		setRing: (id, on) => room.setRing(id, on),
 		/** "Look" by: the ready flag the targets wait for (lock-out over, no glide). */
@@ -1503,6 +1620,13 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				pushStrip();
 			},
 			setState: (name) => setCut(name),
+			/** V4 W4-04 «Харьцуулах» (UI_Compare, a panel button): the section at
+			 *  `age` (15 healthy / 65 narrowed) in ONE covered swap, never a run
+			 *  in view; the lesson presses it there and back. */
+			async compareTo(age) {
+				await whenWorldFadeIdle();
+				return startWorldFade({ onSwap: () => world.cut.setAge(age) });
+			},
 			get state() {
 				return cutName;
 			},
@@ -1765,6 +1889,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				approach: { ...approach.status(), form: approachFormWhy(), last: lastGlide, asFade: approachAsFade },
 				lever: { kind: leverKind, ...lever.status() },
 				podParts: podParts.map((o) => `${o.name}:${o.visible ? 'on' : 'off'}`),
+				end: endOn,
 			};
 		},
 	};

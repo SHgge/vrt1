@@ -163,10 +163,9 @@ void main() {
  * }} options  target x / y are the CENTRE in quad-local metres
  */
 export const PLATE_DARK = Object.freeze({ ink: 0x141a21, raised: 0x232b34, dim: 0xb9c1c9, cyan: 0x62d6e8 });
-/** Route V light plates (UI_RULES V.6): warm-white plate, hover a shade
- *  darker, outlines in the deep-teal accent (src/ui/text.js LIGHT). */
-/** Route V plates (UI-166; T-009 D-048: dimmed to the card's L* 85 for the deep slate room). */
-export const PLATE_LIGHT = Object.freeze({ ink: 0xd9d4cb, raised: 0xcbc4b8, dim: 0x5c6670, cyan: 0x06434d });
+/** Route V plates (V4 Lagoon, V4-DESIGN-SPEC 4.3): card fill, hover Lagoon
+ *  Cyan, dim ink, outlines Accent Deep (src/ui/text.js LIGHT). */
+export const PLATE_LIGHT = Object.freeze({ ink: 0xe4e0d8, raised: 0x5fcfe0, dim: 0x3a4450, cyan: 0x0e6e7a });
 
 export function createTargetPlate({ name, width, height, targets, map = null, uv = [0, 0, 1, 1], distance = SHELL_RADIUS, palette = PLATE_DARK, radiusDeg = 0 }) {
 	if (targets.length > MAX_TARGETS) throw new Error(`${name}: at most ${MAX_TARGETS} targets`);

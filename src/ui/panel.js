@@ -94,7 +94,7 @@ export function updatePanelHints(seconds) {
 
 /** The hint-2 outline colour of the theme in force (one shared material). */
 export function applyHintTheme(theme) {
-	hintMaterial.color.set((PALETTES[theme] || PALETTES.dark).accent);
+	hintMaterial.color.set((PALETTES[theme] || PALETTES.dark).cyan);
 }
 
 export class Panel {
@@ -182,7 +182,7 @@ export class Panel {
 		/** Hint-2 outline mesh (built below) and the target it marks (UI-86). */
 		this.hintedButton = null;
 		this._outlineMaterial = new THREE.MeshBasicMaterial({
-			color: (PALETTES[this.theme] || PALETTES.dark).accent,
+			color: (PALETTES[this.theme] || PALETTES.dark).cyan,
 			toneMapped: false,
 			fog: false,
 		});
@@ -333,16 +333,14 @@ export class Panel {
 	drawButton({ id, label, sublabel, x, y, w, h, font, onClick, primary = false }) {
 		const ctx = this.ctx;
 		const light = this.theme === 'light';
-		roundRectPath(ctx, x, y, w, h, light ? Math.min(this.degPx(PANEL_STYLE.buttonRadiusDeg), h / 4) : Math.min(12, h / 6));
-		// Light theme (UI_RULES V.6): PRIMARY = accent fill, light label;
-		// SECONDARY = raised fill with an accent rim, ink label.
+		// Light theme (V4 Lagoon, V4-DESIGN-SPEC 2.2): PILLS; PRIMARY = Lagoon
+		// fill, SECONDARY = raised fill, both with the Accent Deep rim, ink word.
+		roundRectPath(ctx, x, y, w, h, light ? h / 2 : Math.min(12, h / 6));
 		ctx.fillStyle = light && primary ? COLORS.accent : COLORS.raised;
 		ctx.fill();
-		if (!(light && primary)) {
-			ctx.strokeStyle = COLORS.cyan;
-			ctx.lineWidth = Math.max(2, this.degPx(PANEL_STYLE.rimDeg));
-			ctx.stroke();
-		}
+		ctx.strokeStyle = COLORS.cyan;
+		ctx.lineWidth = Math.max(2, this.degPx(PANEL_STYLE.rimDeg));
+		ctx.stroke();
 
 		ctx.fillStyle = light && primary ? COLORS.onAccent : COLORS.text;
 		ctx.font = font || this.font('TITLE').css;

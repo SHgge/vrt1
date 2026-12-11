@@ -870,7 +870,7 @@ export function createControlBar({
 
 /** Icon and word of one bar target inside { x, w, h } (canvas px, square
  *  px with D px per degree). Returns its fit record (C.2a budget 10).
- *  `m` (route V, UI_RULES V.6): smaller icon and paddings of the calmer bar. */
+ */
 function drawBarLabel(ctx, rect, icon, word, title, D, pxPerMetre, m = BAR_METRICS) {
 	const iconS = D * m.icon;
 	const iy = (rect.h - iconS) / 2;
@@ -895,11 +895,9 @@ function drawBarLabel(ctx, rect, icon, word, title, D, pxPerMetre, m = BAR_METRI
 	};
 }
 
-/** Bar label metrics in degrees: the standard bar (UI-50, C.2a budget 10)
- *  and the calmer route V bar (UI_RULES V.6: icon 2.0, paddings 0.6 / 0.3,
- *  gap 0.4). */
+/** Bar label metrics in degrees (UI-50, C.2a budget 10). Route V's split
+ *  bar (and its smaller metrics) left with D-054: src/core/handle.js. */
 const BAR_METRICS = Object.freeze({ icon: BAR_ICON_DEG, pad: BAR_PAD_DEG, endPad: BAR_END_PAD_DEG, gap: 0.5 });
-export const BAR_METRICS_CALM = Object.freeze({ icon: 2.0, pad: 0.6, endPad: 0.3, gap: 0.4 });
 
 /**
  * The label drawer for src/core/control-bar.js (`drawLabels(ctx, layout)`;
@@ -910,18 +908,14 @@ export const BAR_METRICS_CALM = Object.freeze({ icon: 2.0, pad: 0.6, endPad: 0.3
  * letters keep their shape. Call after `fontReady` (UI-36).
  * @param {{ menu: string, calm: string, skip: string }} words BAR.btn.1-3
  * @param {{ widthM?: number, heightM?: number, distance?: number }} [quad]
- * @param {{ theme?: 'dark'|'light', calm?: boolean }} [opts] route V: the
- *   light theme's ink words and the calmer bar's metrics
  * @returns {(ctx: CanvasRenderingContext2D, layout: object) => object[]} fit records
  */
-export function createBarLabelDrawer(words, quad = {}, opts = {}) {
+export function createBarLabelDrawer(words, quad = {}) {
 	const distance = quad.distance || SHELL_RADIUS;
 	const widthM = quad.widthM || 2 * distance * Math.tan((24 * Math.PI) / 180);
 	const heightM = quad.heightM || degToMetres(4.5, distance);
 	const icons = { menu: 'list', calm: 'pause', skip: 'skip' };
-	const metrics = opts.calm ? BAR_METRICS_CALM : BAR_METRICS;
-	const theme = opts.theme || 'dark';
-	return (ctx, layout) => withPalette(theme, () => {
+	return (ctx, layout) => withPalette('dark', () => {
 		const pxPerMetre = layout.width / widthM;
 		const sy = layout.height / heightM / pxPerMetre;
 		const surface = { pxPerMetre, distance };
@@ -941,7 +935,6 @@ export function createBarLabelDrawer(words, quad = {}, opts = {}) {
 					title,
 					D,
 					pxPerMetre,
-					metrics,
 				),
 			);
 		}
@@ -950,7 +943,7 @@ export function createBarLabelDrawer(words, quad = {}, opts = {}) {
 	});
 }
 
-function drawBarIcon(ctx, kind, x, y, s, lw) {
+export function drawBarIcon(ctx, kind, x, y, s, lw) {
 	ctx.save();
 	ctx.strokeStyle = COLORS.text;
 	ctx.fillStyle = COLORS.text;

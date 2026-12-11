@@ -82,7 +82,11 @@ export const BADGE = Object.freeze({ yaw: 33, elev: -27, sizeDeg: 3.5, R: SHELL_
 export const RING_OUT = Object.freeze({ yaw: 17, elev: 8, sizeDeg: 5, D: 1.6 });
 /** D-048 (deep slate room): the floor pool round the plinth and the plinth
  *  colour (ART_BIBLE V.1.4 as amended; render sets clear / fog #1D2733). */
-export const FLOOR_POOL = Object.freeze({ radiusM: 3.2, inner: '#313D4B', rim: '#1D2733', innerShare: 0.35, plinth: 0x5c6773 });
+export const FLOOR_POOL = Object.freeze({ radiusM: 3.2, inner: '#3E5267', innerShare: 0.35, plinth: 0x6e7b89 });
+/** V4 mood (D-054 (4), V4-DESIGN-SPEC 4.2): the lighter floor pool above
+ *  (its rim is render's route V clear colour, read in src/core/u02-room.js,
+ *  so the pool never shows an edge) and the student's floor disc. */
+export const MOOD = Object.freeze({ floorDisc: 0x4b5a6b });
 /** D-045: route V's UI layer (`UI_Far`, src/scenes/stage.js): built on the
  *  1.25 m shell, scaled by `scale` about E, so every panel, the bar, the
  *  strip, the monitor and the instruments stand at `shellM` with their
@@ -169,8 +173,10 @@ export const BODY_UI = Object.freeze({
 	// T-009 (QA F-1, J.20 ruling 9): the inner edges 9.5 -> 10.9 (the glass
 	// body's hands MEASURED at |yaw| 9.8-9.9 from E and E - 0.10; RU-11 gap 1.0).
 	card: Object.freeze({ yaw: Object.freeze([10.9, 31.9]), top: 4, topMax: 12, bottom: -18.25, bottomWithInstrument: -9.25 }),
-	/** Label strip (values + note): read-out side, 1 degree under zone M. */
-	strip: Object.freeze({ yaw: Object.freeze([10.9, 31.9]), top: -3.5, bottom: -16.5 }),
+	/** Label strip (values + note): read-out side, 1 degree under zone M.
+	 *  V4: the step plate heads it (src/ui/side-panel.js), so it may grow to
+	 *  the card's bottom -18.25 (the handle row starts at -19.25). */
+	strip: Object.freeze({ yaw: Object.freeze([10.9, 31.9]), top: -3.5, bottom: -18.25 }),
 	/** Control-slot instruments under the card: the 8 x 8 instrument
 	 *  (stairs, age / replay dial, balloon) at yaw 15 (11..19) and the 7 x 4
 	 *  tap tab beside it at yaw 25 (21.5..28.5), both centred at -14.25.
@@ -187,23 +193,23 @@ export const BODY_UI = Object.freeze({
 			return sectionUi.on ? SECTION_UI.tabYaw : 26.4;
 		},
 	}),
-	/** The calmer SPLIT control bar (whole route V): 4 degrees high (RU-11
-	 *  exits >= 4), the middle -5.5..+5.5 left free for the legs (measured in
-	 *  the first capture: the shins and their vessels reach |yaw| 4.8 at the
-	 *  bar's height, the 0.25 m legs plus the drawn vessels); widths from the
-	 *  measured words at TITLE size (BAR_METRICS_CALM: icon 2.0, paddings
-	 *  0.6 / 0.3, gap 0.4, 90 % share): Цэс 9.0, Тайван 13.0, Алгасах 14.5. */
+	/** V4 (D-053, D-054; V4-DESIGN-SPEC 1.2-1.4; UI_RULES J.21): the ONE
+	 *  pause handle replaces the split bar on route V (`handle: true` makes
+	 *  the stage build src/core/handle.js). Fixed for every student (NOT
+	 *  mirrored, so the teacher can say "the round button bottom left"):
+	 *  `disc` the handle (4.5-degree disc; L0 legs |yaw| <= 6.0: 5.5 clear;
+	 *  card / strip columns end at -18.25: 1.0 clear), `label` «Тайван» left
+	 *  of it (hover, teaching, hint 3), `chip` the Skip chip where «Алгасах»
+	 *  stood (hint 3, `skipOffer` pages). `pause` the pause panel (calm view +
+	 *  menu, 42 x 28, centre 0 / -3); `end` the END panel of W9-W12 (54 x 36,
+	 *  bottom -18.25: the handle row stays free; body faded out). */
 	bar: Object.freeze({
-		elev: -21.5,
-		heightDeg: 4,
-		teacherYaw: -33.5,
-		radiusDeg: 0.6,
-		targets: Object.freeze([
-			// T-009 (QA F-1): the middle gap +-5.5 -> +-7.0 (shins MEASURED 5.8-6.0).
-			Object.freeze({ id: 'menu', yaw: Object.freeze([-30.5, -21.5]), iconSide: 'left' }),
-			Object.freeze({ id: 'calm', yaw: Object.freeze([-20, -7]), iconSide: 'left' }),
-			Object.freeze({ id: 'skip', yaw: Object.freeze([7, 21.5]), iconSide: 'right' }),
-		]),
+		handle: true,
+		disc: Object.freeze({ yaw: -14, elev: -21.5, deg: 4.5 }),
+		label: Object.freeze({ yaw: Object.freeze([-26.5, -17]), elev: -21.5, deg: 4 }),
+		chip: Object.freeze({ yaw: Object.freeze([7, 21.5]), elev: -21.5, deg: 4 }),
+		pause: Object.freeze({ elev: -3, w: 42, h: 28 }),
+		end: Object.freeze({ elev: -0.25, w: 54, h: 36 }),
 	}),
 	/** The supply legend of V5-05 (ROOM.call.1-2): above the monitor on the
 	 *  read-out side (top-centre of the plate); D-045: at D 1.70 (FAR_UI),

@@ -141,6 +141,32 @@ function cardBehind(p, h, y0 = 0, cw = p.canvasW) {
 	ctx.restore();
 }
 
+/**
+ * V4 step rail (D-054 (2)): five nodes, left edge `x`, centre row `cy`;
+ * `rail` = { n: current step 1-5 or 0, seen: steps seen so far }. NOT YET:
+ * card fill + Accent Deep rim; CURRENT: Lagoon fill, larger, thick rim;
+ * SEEN: Accent Deep fill. No Mint, no check (bio 1.3 item 4). 15 D wide.
+ */
+export function drawRail(ctx, rail, x, cy, D, lw) {
+	ctx.save();
+	ctx.strokeStyle = COLORS.cyan;
+	ctx.lineWidth = lw;
+	ctx.beginPath();
+	ctx.moveTo(x + D * 0.7, cy);
+	ctx.lineTo(x + D * 14.3, cy);
+	ctx.stroke();
+	for (let i = 1; i <= 5; i++) {
+		const cur = i === rail.n;
+		ctx.beginPath();
+		ctx.arc(x + D * (0.7 + 3.4 * (i - 1)), cy, D * (cur ? 0.7 : 0.5), 0, 2 * Math.PI);
+		ctx.fillStyle = cur ? COLORS.accent : i <= rail.seen ? COLORS.cyan : COLORS.ink;
+		ctx.fill();
+		ctx.lineWidth = cur ? lw * 2 : lw;
+		ctx.stroke();
+	}
+	ctx.restore();
+}
+
 function chosenMark(ctx, x, y, s) {
 	ctx.fillStyle = COLORS.cyan;
 	ctx.fillRect(x, y, s, s);
@@ -531,6 +557,36 @@ export function createSideStrip({ scene, name = 'UI_LabelStrip_Side' } = {}) {
 		const y0 = sectionUi.on ? Math.max(0, geo.yOf(SECTION_UI.top)) : 0;
 		let x = pad;
 		let top = y0 + pad;
+		// V4 step plate (D-054 (2), V4-DESIGN-SPEC 2.2): badge (digit or a
+		// drawn chapter icon), the step's name, the 5-node rail, a divider.
+		// Disease steps never take Mint or a check (bio 1.3 item 4).
+		if (c.step) {
+			const st = c.step;
+			const name = p.font('BODY', 700);
+			const r = D * 1.5;
+			const cx = pad + r;
+			const cy = top + D * 1.8;
+			const lw = p.degPx(0.15);
+			ctx.beginPath();
+			ctx.arc(cx, cy, r, 0, 2 * Math.PI);
+			// CURRENT: Lagoon, ink digit; SEEN (`cur` false): Accent Deep, light digit.
+			ctx.fillStyle = st.n ? (st.cur ? COLORS.accent : COLORS.cyan) : COLORS.raised;
+			ctx.fill();
+			ctx.lineWidth = lw * 2;
+			ctx.strokeStyle = COLORS.cyan;
+			ctx.stroke();
+			if (st.n) drawLine(ctx, String(st.n), cx, baselineIn(cy - r, 2 * r, p.font('TITLE')), p.font('TITLE'), { align: 'center', color: st.cur ? COLORS.text : COLORS.raised });
+			else drawIcon(ctx, st.icon || 'cells', cx - r * 0.6, cy - r * 0.6, r * 1.2, lw);
+			const nx = pad + 2 * r + D;
+			const rows = wrapLine(ctx, st.name || '', name, blockW - (nx - pad)).slice(0, 2);
+			rows.forEach((l, i) => drawLine(ctx, l, nx, baselineIn(top + i * D * 2.24, D * 2.24, name), name));
+			fit.push({ id: 'step', text: st.name || '', rows: rows.length, fits: rows.length <= 2 });
+			const rt = top + Math.max(rows.length, 1) * D * 2.24 + D * 0.4;
+			drawRail(ctx, { n: st.cur ? st.n : 0, seen: st.seen }, nx, rt + D * 0.5, D, lw);
+			top = Math.max(cy + r, rt + D) + D * 0.6;
+			ctx.fillStyle = COLORS.border;
+			ctx.fillRect(pad, top - D * 0.35, blockW, Math.max(1.5, p.degPx(0.1)));
+		}
 		fieldRects.length = 0;
 		const texts = [];
 		for (let i = 0; i < 4; i++) {

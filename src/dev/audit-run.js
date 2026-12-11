@@ -9,6 +9,17 @@
  *       targets (menu, calm, skip) are registered, effectively visible and
  *       raycastable; once per page: inside zone C and not covered from
  *       either emulated controller or the camera (the mouse ray)    UI-50
+ *       Route V (V4, D-054, UI_RULES J.21): the ONE pause handle `UI_Handle`
+ *       (target 'calm') instead, inside its disc box (yaw -16.5..-11.5,
+ *       elevation -23.75..-19.25, +-0.3); the bar ids are not required
+ *   v4-controls  route V only, every frame (J.21): (a) skip reachable: the
+ *       handle is the way in, and every calm view's pause panel holds the
+ *       Skip tile `p-skip` (or the lesson has dimmed Skip) and Continue
+ *       `calm-continue` (<= 3 presses: handle, Skip, Skip); (b) the Skip
+ *       chip `UI_SkipChip` is never shown in a calm state; (c) teacher hold:
+ *       `UI_TeacherDisc` is a 3 s hold target, effectively visible only in
+ *       the calm view (never in the running view); (d) the label
+ *       `UI_HandleLabel` never shows in a calm state
  *   texture-uploads  texture version changes counted per frame (the
  *       `needsUpdate` setter of THREE.Texture is wrapped): <= 1 per frame;
  *       <= 2 MiB per upload while moving cells are visible; none in the
@@ -263,10 +274,16 @@ export function startAuditRun(globals, frameHooks) {
 	}
 	window.__qaStrokeWatch = noteStroke;
 
+	// Dev only (`v4shots=1`, inert without it): the stage and the lesson for
+	// a scripted capture of the V4 pages (scratch CDP driver, T-010 evidence).
+	if (new URLSearchParams(location.search).get('v4shots') === '1') window.__v4 = { stage, lesson, interactions };
 	// ── controls-always-present ─────────────────────────────────────────
 	const controls = { frames: 0, fullFadeFrames: 0, missing: [], pages: 0, outOfZone: [], covered: [] };
+	// Route V (V4, J.21): the pause handle is the one always-present control.
+	const v4 = !!(v && BODY_UI.bar.handle);
+	const ids = v4 ? ['calm'] : BAR_IDS;
 	function barTargets() {
-		return BAR_IDS.map((id) => interactions.targets.find((t) => t.id === id) || null);
+		return ids.map((id) => interactions.targets.find((t) => t.id === id) || null);
 	}
 	function sampleControls(ctx) {
 		if (veilAmount() >= 1) {
@@ -275,10 +292,10 @@ export function startAuditRun(globals, frameHooks) {
 		}
 		controls.frames++;
 		const ts = barTargets();
-		for (let i = 0; i < BAR_IDS.length; i++) {
+		for (let i = 0; i < ids.length; i++) {
 			const t = ts[i];
 			const why = !t ? 'not registered' : !isEffectivelyVisible(t.mesh) ? 'not visible' : !t.mesh.isMesh || t.mesh.raycast !== THREE.Mesh.prototype.raycast ? 'not raycastable' : null;
-			if (why && controls.missing.length < LIST_MAX) controls.missing.push({ frame, step: ctx.step, mode: ctx.mode, target: BAR_IDS[i], why });
+			if (why && controls.missing.length < LIST_MAX) controls.missing.push({ frame, step: ctx.step, mode: ctx.mode, target: ids[i], why });
 		}
 	}
 	const ray = new THREE.Raycaster();
@@ -299,33 +316,50 @@ export function startAuditRun(globals, frameHooks) {
 		});
 		return list;
 	}
-	/** UI-161 V-CB: the plate's yaws of BODY_UI.bar (+-0.3 degree of drawing tolerance). */
-	function inBarBand(r, id) {
-		const spec = BODY_UI.bar.targets.find((x) => x.id === id);
-		if (!spec) return false;
-		const tol = 0.3;
-		const half = BODY_UI.bar.heightDeg / 2;
-		return (
-			r.yaw[0] >= spec.yaw[0] - tol &&
-			r.yaw[1] <= spec.yaw[1] + tol &&
-			r.elev[0] >= BODY_UI.bar.elev - half - tol &&
-			r.elev[1] <= BODY_UI.bar.elev + half + tol
-		);
+	/** J.21: the handle's disc box (BODY_UI.bar.disc, +-0.3 degree of drawing tolerance). */
+	function inBarBand(r) {
+		const c = BODY_UI.bar.disc;
+		const half = c.deg / 2 + 0.3;
+		return r.yaw[0] >= c.yaw - half && r.yaw[1] <= c.yaw + half && r.elev[0] >= c.elev - half && r.elev[1] <= c.elev + half;
+	}
+	// ── v4-controls (route V, J.21) ─────────────────────────────────────
+	const v4c = { frames: 0, calmFrames: 0, chipFrames: 0, skipTile: 0, noSkipTile: [], chipInCalm: [], labelInCalm: [], teacherOut: [], teacher: null };
+	function sampleV4(ctx) {
+		const s = getSessionState();
+		v4c.frames++;
+		const find = (id) => interactions.targets.find((t) => t.id === id) || null;
+		const chip = find('skip');
+		const label = find('calm-label');
+		const tch = find('teacher');
+		if (!v4c.teacher && tch) v4c.teacher = { kind: tch.kind, holdSeconds: tch.holdSeconds };
+		const chipOn = chip && isEffectivelyVisible(chip.mesh);
+		if (chipOn) v4c.chipFrames++;
+		if (s.calm && chipOn && v4c.chipInCalm.length < LIST_MAX) v4c.chipInCalm.push({ frame, step: ctx.step, mode: s.mode });
+		if (s.calm && label && isEffectivelyVisible(label.mesh) && v4c.labelInCalm.length < LIST_MAX) v4c.labelInCalm.push({ frame, step: ctx.step });
+		if (tch && isEffectivelyVisible(tch.mesh) && s.mode !== 'calm' && s.mode !== 'pause' && v4c.teacherOut.length < LIST_MAX) v4c.teacherOut.push({ frame, step: ctx.step, mode: s.mode });
+		const cp = stage.calmPanel;
+		if (s.mode === 'calm' && cp.mesh.visible && cp.panel.buttons.length) {
+			v4c.calmFrames++;
+			const b = cp.panel.buttons.map((x) => x.id);
+			const ok = b.includes('calm-continue') && (b.includes('p-skip') || !b.includes('p-again') || stage.bar.pausePage !== 'main');
+			if (b.includes('p-skip')) v4c.skipTile++;
+			if (!ok && v4c.noSkipTile.length < LIST_MAX) v4c.noSkipTile.push({ frame, step: ctx.step, buttons: b });
+		}
 	}
 	function checkControlsOnPage(ctx) {
 		controls.pages++;
 		const ts = barTargets();
 		const hands = ['left', 'right'].map((h) => new THREE.Vector3(h === 'left' ? -0.2 : 0.2, 1.0, -0.3));
 		const list = blockers();
-		for (let i = 0; i < BAR_IDS.length; i++) {
+		for (let i = 0; i < ids.length; i++) {
 			const t = ts[i];
 			if (!t) continue;
 			const r = angularRect(t.mesh, t.rect);
 			// Route V (UI-161, band V-CB): the split bar's own yaws per plate,
 			// elevation -23.5..-19.5, on the whole route (UI_Far keeps the angles).
-			const inZone = v ? inBarBand(r, BAR_IDS[i]) : rectInZone(r, ZONES.C);
+			const inZone = v4 ? inBarBand(r) : rectInZone(r, ZONES.C);
 			if (!inZone && controls.outOfZone.length < LIST_MAX)
-				controls.outOfZone.push({ step: ctx.step, target: BAR_IDS[i], yaw: r.yaw.map(r1), elev: r.elev.map(r1), zone: v ? 'V-CB' : 'C' });
+				controls.outOfZone.push({ step: ctx.step, target: ids[i], yaw: r.yaw.map(r1), elev: r.elev.map(r1), zone: v4 ? 'V4-handle' : 'C' });
 			t.mesh.localToWorld(centre.set(t.rect.x, t.rect.y, 0));
 			const origins = [
 				['camera', camera.getWorldPosition(new THREE.Vector3())],
@@ -340,7 +374,7 @@ export function startAuditRun(globals, frameHooks) {
 				const hits = ray.intersectObjects(list, false);
 				const first = hits.find((h) => h.object !== t.mesh && h.distance < far - 0.005);
 				if (first && controls.covered.length < LIST_MAX)
-					controls.covered.push({ step: ctx.step, mode: ctx.mode, target: BAR_IDS[i], from: who, by: first.object.name || first.object.type });
+					controls.covered.push({ step: ctx.step, mode: ctx.mode, target: ids[i], from: who, by: first.object.name || first.object.type });
 			}
 		}
 	}
@@ -743,6 +777,7 @@ export function startAuditRun(globals, frameHooks) {
 		sampleTextures(ctx);
 		if (!lesson.started) return;
 		sampleControls(ctx);
+		if (v4) sampleV4(ctx);
 		sampleMonitor(ctx);
 		sampleStrip(ctx);
 		if (pv) samplePreview(ctx);
@@ -974,6 +1009,18 @@ export function startAuditRun(globals, frameHooks) {
 				(controls.covered.length ? `; covered: ${JSON.stringify(controls.covered.slice(0, 6))}` : ''),
 			data: controls,
 		});
+		if (v4)
+			list.push({
+				id: 'v4-controls',
+				pass: v4c.frames > 0 && !v4c.noSkipTile.length && !v4c.chipInCalm.length && !v4c.labelInCalm.length && !v4c.teacherOut.length && !!v4c.teacher && v4c.teacher.kind === 'hold' && v4c.teacher.holdSeconds === 3,
+				detail:
+					`${v4c.frames} frames; ${v4c.calmFrames} calm frames with the pause panel (${v4c.skipTile} with the Skip tile); chip shown ${v4c.chipFrames} frames; teacher ${JSON.stringify(v4c.teacher)}` +
+					(v4c.noSkipTile.length ? `; pause panel without Skip / Continue: ${JSON.stringify(v4c.noSkipTile.slice(0, 3))}` : '') +
+					(v4c.chipInCalm.length ? `; chip in a calm state: ${JSON.stringify(v4c.chipInCalm.slice(0, 3))}` : '') +
+					(v4c.labelInCalm.length ? `; label in a calm state: ${JSON.stringify(v4c.labelInCalm.slice(0, 3))}` : '') +
+					(v4c.teacherOut.length ? `; teacher disc outside the calm view: ${JSON.stringify(v4c.teacherOut.slice(0, 3))}` : ''),
+				data: v4c,
+			});
 		// textures
 		const byTexture = Object.fromEntries([...tex.byTexture.entries()].sort((x, y) => y[1] - x[1]).slice(0, 15));
 		const texPass = tex.maxPerFrame <= 1 && !tex.overBytes.length && !tex.inFadeStart.length && !tex.streaks.length;
