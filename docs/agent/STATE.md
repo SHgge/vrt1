@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-12 02:32 +0800 | HEAD at update: 42a502a (+ this commit) | Branch: dev
+Updated: 2026-12-12 02:32 +0800 | HEAD at update: 025f4f5 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -14,7 +14,7 @@ ACTIVE: T-011 (D-055..D-057): docs/agent/tasks/T-011-hands-on-study.md. The owne
   docs/lesson/V5-HANDS-ON-STUDY.md (beats H1..H11), built beat by beat behind `hands=1` (hands=0 = V4, the fallback).
   Bio binds (D-058): the heart is a copy, no colour change, no clock score, twins stand for 100, only healthy chips.
 T-010 (D-053/D-054) is BUILT as V4 (d4a10c9, ee13696; gate 500,344 of 505,000 B gzip).
-HEADSET TEST: port 8082, worktree scratchpad/headset-test @ ace9d21, LAN https://192.168.0.164:8082/?preview=1&u02=1&fps=1
+HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 025f4f5, LAN https://192.168.0.164:8082/?preview=1&u02=1&fps=1
   (DEV_PORT=8082 bash tools/dev.sh start|stop there; the LAN address changes; servers die if the Mac powers off).
 
 ## Next (ordered)
@@ -30,7 +30,7 @@ HEADSET TEST: port 8082, worktree scratchpad/headset-test @ ace9d21, LAN https:/
 - Studies committed: R14 ae1ebd5, lesson 26c785a, bio a9c2abf, synthesis df320a2. Hands layer 0e05ca0 (?dev=hands 34/34).
 - COMMITTED tonight: kit + hand heart ad94abe; sim 5578cde, 1288b12, 6691533; SLICE A world ef60844 + lesson H0/H1 baf0a71.
   Links (8082 @ baf0a71): lesson `?preview=1&u02=1&hands=1`; free play `?dev=hands` and `?dev=hands&slice=heart`.
-- BUILD RUNNING (snapshot refs/wip/20261212-023202), one file set each:
+- BUILD RUNNING (agents mid-edit, not committable yet; snapshot refs/wip/20261212-023221), one file set each:
   xr#1 -> wiring SLICE B (module a87703d, note scratchpad/slice-b-wiring.md) and SLICE C (module 42a502a, note in its file
     comment) into u02-world.js as world.hands.rescue / world.hands.twin; hints; hands.js lift() zone fix; audit rows.
   bio -> docs/reviews/bio-2026-12-12-hands-slices-build.md: URGENT ruling on twin chance (the healthier twin shows the same
