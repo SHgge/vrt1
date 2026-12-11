@@ -1,15 +1,15 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 17:45 +0800 | HEAD at update: 6b673e1 (+ this commit) | Branch: dev
+Updated: 2026-12-11 20:06 +0800 | HEAD at update: e66fd39 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 T-006 released; waits on the owner's headset run (DC-033 stopwatch, DC-032 fps, DC-031 text, DC-023/024; DC-023..039).
 
-ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/tasks/T-008-update02-simpler-body-ride.md.
-  12-15 min body + heart + ride; waves A/B/B2/polish DONE (eb74ad7, dca01cd); D-043 6591ec1; D-044 c14f21e.
+ACTIVE: T-010 director/teacher feedback (D-053): docs/agent/tasks/T-010-director-teacher-feedback.md.
+Previous: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/tasks/T-008-update02-simpler-body-ride.md.
   D-046 experience first / WOW -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
-  D-047/D-048 wave 2 DONE (art cb6a932, xr b980bea, sim 1a6a6d6, render c169457, qa 0049f4c). LESSON V3.1 BUILT ebdfc1f (W0-W8).
+  D-047/D-048 wave 2 DONE; LESSON V3.1 BUILT ebdfc1f (W0-W8).
   Since: xr bda6d15 (section 45.7 deg, bio D-1/3/4), art ce040ed (balloon), 480a2e1 (look pass from owner ref film; tilt 15 deg
   proposal to xr; bio to rule core paste + warm scatter), sound 1d3dcec, lesson bd4ba99 + 97b7216 (D-2; driver 3 paths ok).
   D-050 owner records MN narration: sheet docs/lesson/NARRATION.md (1de12d8, bio 8ae5049). Ref video stills: scratchpad/yt-ref (never commit).
@@ -34,7 +34,8 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
 - xr close-up wired DONE 3c607b2 (L3W, audits 23/23). Owner headset 08:35-09:00Z on 2e98201: 90 fps, approach + ride PASS.
 - lesson DONE 1500ef3 (DRAFT V4-02.cap.3 + №46). sound DONE 8d11a5e (L3W step pair 4: headset ear check
   with DC-079). bio close-up DONE e9575dd (PASS-WITH-FIXES).
-- bio close-up fixes DONE: lesson a93615f, art 61a7fa0, sim 6b673e1. NO AGENT RUNNING. Open: bio amend F-153 (g)
+- T-009 close-up DONE (a93615f, 61a7fa0, 6b673e1). T-010 wave 1 RUNNING (docs only): lesson -> docs/lesson/V4-TEACHER-PLAN.md;
+  bio -> docs/reviews/bio-2026-12-11-teacher-spec.md + FACTS/GLOSSARY; xr -> docs/lesson/V4-DESIGN-SPEC.md. Open: bio amend F-153 (g)
   (sinking from ~20); xr age read-out on the lever plate (then NOTE.note.12 returns); qa prod-build audit names.
   render GLSL minifier DONE 6f199b2 (gzip -4.2 kB; qa: audit line-width row fails on prod builds, terser names).
   bio DONE 4d8ad02 (M rule: use 165 not 160; V.note.20 after NOTE.note.5 -> lesson; close-up rules D-5 sent to art).
