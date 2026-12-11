@@ -1014,6 +1014,22 @@ the window opens). New per-window diagnostics (src/render/motion-window.js): `ma
 ended, ms after the window opened), `resourceChanges` (frames in which renderer.info's programs / geometries /
 textures changed: must be 0) and `maxAfterChange`; qa adds them to the `fps` report.
 
+D.8 addendum 2026-12-11 (D-049 "closer", xr 5783f34; review `docs/reviews/render-2026-12-11-d049.md`). MEASURED on the
+Mac (IWER left-eye frustum 101.7 x 75 degrees, real materials counted per fragment by stencil; scratch worktrees of
+90b411c, 03408f6 and HEAD 053826e). L2 (heart 2.8 -> 2.3 m): `Body_Skin` 0.0445 -> 0.0649 blended fragments per pixel
+(`glass_share_v_lad` 0.20: PASS), everything under `Body_Root` 0.068 -> 0.099 of the view, 52 draws / 94,402 triangles.
+Approach: one glide L0 -> L2 of 9.83 s (was 8.85); AP-1 peak 0.383 at factor 5 with the full skin (was 0.303; PASS);
+approach-out 0.071 at most (lungs only through the glide); AP-2 nearest skin 1.833 m (PASS); `resourceChanges` 0 in both
+windows; AP-4 FAIL by the letter: the reading card's 855 x 747 canvas uploads in the first frame of `approach-in` (W1's
+caption queued behind the strip); patch `.claude/state/render-d049-glide-upload.patch` moves it one frame earlier
+(checked). L3 at 1.30 m, tilt 15: section share 0.072 -> 0.135-0.137 (SE-2 limit 0.20: PASS, margin 0.063); raster
+fragments per covered pixel 2.33 -> 2.44 (W7 balloon 2.61), depth-passing 1.011 -> 1.012 (W7 1.071): no shading
+overdraw added; 46-50 draws, 59.0-61.4 k triangles (SE-1 PASS); 0 blended fragments in the section (SE-3 PASS). Card
+`UI_SideCard`: one 855 x 747 canvas for both forms: 2,554,740 B per upload against `texture_upload_bytes_max` 2,097,152:
+FAIL (19 uploads in one play-through, each alone in its frame); 3.25 MiB resident with mips (was 1.95); perf.sh never
+judges it (no route V `perfStates`). Device checks owed: DC-W2-APPROACH and DC-W5-SECTION re-run, DC-D049-CARD (review
+part 7).
+
 ## E. Global limits
 
 ### E.1.0 RELEASE LEDGER (T-009, 2026-12-09 18:31 +0800, quest-render-engineer; supersedes every "release projection" below)
@@ -1049,6 +1065,18 @@ every route, and route V's lesson takes `scene0`), so nothing new is fetched and
 | `boot-u02` | 191,620 / 78,859 | 191,620 / 78,859 | 0 | inside student JS | - |
 | STUDENT JS = route V visit (THE GATE) | 1,526,073 / 486,083 | 1,526,304 / 485,356 | +231 / -727 | 1,600,000 / 505,000 | 73,696 / 19,644 |
 | headset path | 2,277,314 | 2,277,545 | +231 | 2,400,000 | 122,455 (non-JS 751,241) |
+
+LEDGER 2026-12-11 (D-049 follow-up; production builds, `bash tools/perf.sh --prod --state shell preview=1 u02=1`,
+scratch worktrees; review `docs/reviews/render-2026-12-11-d049.md` part 5). D-049 alone (5783f34 against 03408f6):
+`boot-u02` +1,445 B (+614 gzip by `gzip -9`), every other chunk identical.
+
+| Row | 90b411c (D-049) | 053826e | 519b1da | Limit | Left at 519b1da |
+|---|---|---|---|---|---|
+| main chunk | 973,735 / 268,718 gz | 973,735 / 268,718 | 973,735 / 268,718 | 1,000,000 / 280,000 | 26,265 / 11,282: PASS |
+| STUDENT JS (THE GATE) | 1,538,194 / 492,008 | 1,538,567 / 492,160 | 1,538,799 / 492,235 | 1,600,000 / 505,000 | 61,201 / 12,765: PASS |
+| headset path | 2,289,435 | 2,289,808 | 2,290,040 | 2,400,000 | 109,960: PASS |
+
+The gzip headroom (12,765 B) is now near the 11,000 B gzip reserve of the wave 2 allowance below.
 
 Re-measured at HEAD fc4f3c6 (art round 2, 4aed945, adds `boot-shared` +961 / +348 gz; nothing else in the route V
 chunks changed) + the move: main 972,447 / 268,285 (unchanged), `boot-shared` 277,425 / 95,943, STUDENT JS 1,527,265 /
@@ -2188,4 +2216,5 @@ device report exists (T-003 step 5).
 | 2026-12-09 18:20-18:45 +0800 | production and dev, scratch worktree of f64445e then 026d840 (byte-identical chunks) + the D-048 environment, perf.sh route V lines | `bash tools/perf.sh --prod --state shell preview=1 u02=1` (scratch dev server, port 8093); route V captures `?xr=1&preview=1&u02=1[&press=start]`, `?xr=1&dev=u02-art&art=L0|L1|L2&room=xr&cockpit=0[&vessels=0]` | Mac, headless Chrome, IWER (EMULATOR: counts only) | main 1,021,846 B (286,060 gzip: FAIL both); student JS = route V visit 1,493,677 B (473,937 gzip): headroom 106,323 / 31,063; headset path 2,244,918 B (non-JS 751,241); every route at once 1,772,888 JS / 2,524,129 path (INFO). Route V fetched index + boot-scene1 + boot-shared + boot-u02 only. Shell (route V launch): 46 draws, 20,800 triangles, 31 programs resident, 8 in use. L0 body view 26 draws / 102,896 triangles; L1 18 / 102,472. Clear colour read back `#1D2733` in the XR frame. Glass-only pixel share L0 0.047, L1 0.109, L2 0.051. Terser `ecma 2020` + `module` + passes 2: -20 B (no lever) | E.1.0, D.8; captures in the render hand-back (scratch) |
 | 2026-12-10 12:20-12:40 +0800 | production and dev, scratch worktree of 1a6a6d6 (src = 06f0b98) + the Scene 0 chunk move (`src/scenes/lesson-app.js`) | `bash tools/perf.sh --prod --state shell preview=1 u02=1` (scratch dev server, port 8093); `dev=play preview=1 u02=1` with `approachstop=0.5|3|5.5 approachn=1`, `approachstop=0.5|3|4.3 approachn=2`, `ridestop=4|12`, `stop=V5-03|V6-02`; `xr=1&dev=u02-art&art=section&room=xr&cockpit=0&st=blocked|stent`; `dev=play stop=S0-03` | Mac, headless Chrome, IWER (EMULATOR: counts only) | PERF GREEN. main 972,447 B / 268,285 gzip (was 1,002,876 / 278,738: FAIL -> PASS); student JS 1,526,304 / 485,356 (was 1,526,073 / 486,083); headset path 2,277,545. Approach glides: 50-58 draws, 108.5-109.0 k triangles, programs 33 / geometries 207 / textures 45 constant; L1 -> L2 silhouette 0.115 -> 0.204 of the view (full skin until the arrival fade). Ride cruise (P50, N 21): 68 draws, 212,442 triangles. L3 in the lesson: 48 draws, 54.6-59.0 k triangles; section share 0.06-0.08. Live path S0-03: 70 draws, 55,646 triangles, 23 programs, 0 errors | E.1.0 LEDGER 2026-12-10, D.8; `docs/reviews/render-2026-12-10-wave2.md` |
 | 2026-12-10 14:54-15:20 +0800 | dev, working tree of bda6d15 + this change (dev server 8081); prod via perf.sh | route V `dev=play&preview=1&u02=1&ride=motion&stop=W4-01` with a WebGL2 / Canvas2D call tracer injected before the page (scratch CDP driver); before and after the fix | Mac, headless Chrome, IWER (EMULATOR: counts only) | BEFORE: inside the ride window +12.62 s (the «Бодит цус» press) 3 x (createBuffer + bufferData 912 / 1,504 / 192 B) x 2 and 3 createVertexArray, plus the strip upload, in ONE frame. AFTER: boot warm-up ends at 33 programs / 44 textures / 211 geometries (geometryPasses 1); ride window: 0 compiles, 0 buffer creations, 0 vertex arrays, `resourceChanges` 0, `checkWarmState().ok` true; residual 4 canvas uploads (strip x3, caption x1, one per frame) and 2 x 96 B bufferSubData (pointer). `perf.sh --prod --state shell preview=1 u02=1`: PERF GREEN, main 973,732 / 268,715 gzip, student JS 1,535,381 / 490,657, headset path 2,286,622. HEADSET before the fix: ride 2,696 frames, 2 missed, longest 29.44 ms (2.65 P), geometries 208 -> 211 across the window (reports 20261210-064216 / -064256-fps.json) | D.8 addendum 2026-12-10, E.3; `docs/reviews/render-2026-12-10-ride-hitch.md` |
+| 2026-12-11 08:35-14:45 +0800 | dev and production, scratch worktrees of 90b411c (D-049), 03408f6 (before), 053826e (+ the proposed glide patch), 519b1da (bytes) | route V `dev=play&preview=1&u02=1&route=main` with `stop=W2-01`, `stop=W4-01&page=2`, `stop=W5-01&page=2`, `stop=W7-01&page=3`, `approachstop=9.6&approachn=1` and `=2`, full play-through; a stencil fragment counter (real materials, XR left-eye pose and projection) and a WebGL2 / Canvas2D call tracer injected before the page (scratch CDP driver); `bash tools/perf.sh --prod --state shell preview=1 u02=1` | Mac, headless Chrome, IWER (EMULATOR: counts only) | L2: `Body_Skin` 0.0445 -> 0.0649 blended fragments per pixel, `Body_Root` share 0.068 -> 0.099, 52 draws / 94,402 triangles. Approach-in 9.83 s: blended peak 0.303 -> 0.383 at factor 5, nearest skin 1.833 m; approach-out <= 0.071; `resourceChanges` 0 in all four windows; card 855 x 747 upload in the first frame of `approach-in` (patch moves it to the frame before). L3: section share 0.072 -> 0.135-0.137, raster 2.33 -> 2.44 fragments per covered pixel, depth-passing 1.011 -> 1.012, 46-50 draws, 59.0-61.4 k triangles, 0 blended. Card 855 x 747: 2,554,740 B per upload (> 2,097,152), 19 uploads per play-through, 3.25 MiB resident. Bytes: student JS 1,538,799 / 492,235 at 519b1da, PERF GREEN | D.8 addendum 2026-12-11, E.1.0 LEDGER 2026-12-11; `docs/reviews/render-2026-12-11-d049.md` |
 | - | - | every lesson scene, M3, M5, M6 | Quest 3S | NOT MEASURED (M7 dropped) | - |
