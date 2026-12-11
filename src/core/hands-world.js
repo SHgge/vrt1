@@ -15,18 +15,29 @@
  *                     is on: `heartStays` false)
  *   hands.onboard()   the first-minute pair (a glowing ball to take, a ring
  *                     to put it in): resolves { reach, hand } when the ball
- *                     is in the ring; `hands.onboarded`; `clearOnboard()`
+ *                     is in the ring; `hands.onboarded`; `clearOnboard()`.
+ *                     The pair is BUILT here, hidden, so the boot warm-up
+ *                     compiles it; `onboard()` only shows it
+ *   hands.hint(what, level) -> boolean   a wordless hint for the act the
+ *                     lesson waits for: what = 'onboard' | 'take' | 'pinch'
+ *                     | 'open'; level 1 = a slow ring at the thing and
+ *                     three soft ticks in the hand, 2 = also a ghost hand
+ *                     showing the gesture, 0 = off (src/core/hands-hint.js)
  *   hands.update(delta, enabled)   once per frame after the core's input:
  *                     `enabled` false while the world glides or rides
  *   hands.status()
  * Events go out through `emit(what, extra, action)`: `action` true for the
  * student's own acts (taken, shut, opened by hand, put back, ball in ring).
+ * Sound (src/audio/hands-sound.js, in this chunk only): every grabbable's
+ * take, put (dock or zone) and near; slice A adds its beat and squeeze.
  */
 import * as THREE from 'three';
 
 import { createOnboardingPair, startHands } from './hands.js';
 import { createGlove } from '../bio/hands-kit.js';
 import { createHandsHeart } from './hands-heart.js';
+import { createHandsHint } from './hands-hint.js';
+import { handsSound } from '../audio/hands-sound.js';
 
 /** The student's own acts (the lesson engine's `action` mark). */
 const ACTS = new Set(['heart-taken', 'artery-shut', 'heart-back', 'onboard-done']);
@@ -45,11 +56,39 @@ export function createWorldHands({ renderer, scene, camera, interactions, parent
 	const root = new THREE.Group();
 	root.name = 'Hands_Root';
 	parent.add(root);
-	const layer = startHands({ renderer, scene, camera, interactions, createGlove, onEvent: (e) => log(`hands:${e.type}:${e.id || ''}:${e.hand || ''}`) });
+	const layer = startHands({
+		renderer,
+		scene,
+		camera,
+		interactions,
+		createGlove,
+		onEvent: (e) => {
+			log(`hands:${e.type}:${e.id || ''}:${e.hand || ''}`);
+			// Every grabbable's own soft sounds (src/audio/hands-sound.js, SOUND_LIST part U).
+			const g = e.id && layer.getGrabbable(e.id);
+			if (!g) return;
+			if (e.type === 'grab') handsSound.take(g.object);
+			else if (e.type === 'dock' || e.type === 'drop') handsSound.put(g.object);
+			else if (e.type === 'highlight') handsSound.near(g.object);
+		},
+	});
 	const say = (what, extra) => emit(what, extra, ACTS.has(what) || (what === 'artery-open' && !(extra && extra.auto)));
 	const slice = createHandsHeart({ hands: layer, heart, beatIndex, parent: root, emit: say, canEnter: canEnterHeart, onActive: onHeartActive, timeScale });
-	let pair = null;
 	let onboarded = false;
+	let waiting = null;
+	// Built hidden at boot (the warm-up compiles it); `onboard()` shows it.
+	const pair = createOnboardingPair(layer, {
+		parent: root,
+		live: false,
+		onDone: (r) => {
+			onboarded = true;
+			say('onboard-done', { hand: r.hand });
+			const resolve = waiting;
+			waiting = null;
+			if (resolve) resolve(r);
+		},
+	});
+	const hint = createHandsHint({ layer, scene, renderer, camera, parent: root, createGlove, heart: slice, pair: () => pair });
 	return {
 		on: true,
 		layer,
@@ -58,24 +97,17 @@ export function createWorldHands({ renderer, scene, camera, interactions, parent
 		onboard() {
 			if (onboarded) return Promise.resolve({ reach: layer.reach(), hand: null });
 			return new Promise((resolve) => {
-				if (pair) pair.dispose();
-				pair = createOnboardingPair(layer, {
-					parent: root,
-					onDone: (r) => {
-						onboarded = true;
-						say('onboard-done', { hand: r.hand });
-						resolve(r);
-					},
-				});
+				waiting = resolve;
+				pair.start();
 			});
 		},
 		get onboarded() {
 			return onboarded;
 		},
 		clearOnboard() {
-			if (pair) pair.dispose();
-			pair = null;
+			pair.stop();
 		},
+		hint: (what, level) => hint.set(what, level),
 		update(delta, enabled) {
 			// The body's heart has left the view (a level change the lesson
 			// did not close the slice for): everything of the slice off.
@@ -83,7 +115,8 @@ export function createWorldHands({ renderer, scene, camera, interactions, parent
 			layer.setEnabled(enabled);
 			layer.update(delta);
 			slice.update(delta);
+			hint.update(delta);
 		},
-		status: () => ({ on: true, enabled: layer.enabled, onboarded, heart: slice.status(), layer: layer.status() }),
+		status: () => ({ on: true, enabled: layer.enabled, onboarded, heart: slice.status(), hint: hint.status(), layer: layer.status() }),
 	};
 }

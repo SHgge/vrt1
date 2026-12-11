@@ -36,13 +36,13 @@ import { createBarLabelDrawer, createCaption, createFigurePage, createFullPanel,
 import { createCardPanel, createListPanel, createQuestionPanel, createSystemPanel } from '../ui/read-layouts.js';
 import { createTapTab, getTapMode, setTapMode } from '../core/tap-tab.js';
 import { deferredPending, drainDeferred, endUploadFrame, takeUpload } from './upload-gate.js';
-import { getPanelTheme, setPanelTheme } from '../ui/text.js';
 import { playCue, setReadingDuck } from '../audio/engine.js';
 import { calmStrip } from './strip-values.js';
 import { createMagDial } from '../core/dial.js';
 import { createMonitor } from '../core/monitor.js';
 import { haptic } from '../core/haptics.js';
 import { holdCallouts } from '../ui/callout.js';
+import { setPanelTheme } from '../ui/text.js';
 
 /** UI-61: answers are inert for 1.0 s after their panel appears; other
  *  panel buttons for 0.5 s. */
@@ -103,7 +103,6 @@ export function createStage({ scene: root, interactions, cockpit: rig, monitor: 
 		setPanelTheme(theme);
 		applyHintTheme(theme);
 	}
-	const light = getPanelTheme() === 'light';
 	const v4 = !!(barOpt && barOpt.handle && routeUi.createBar);
 	/** V4 step plate (`stage.ui.setStep`): { n, cur, name, icon, seen }. */
 	let step = null;
@@ -642,10 +641,34 @@ export function createStage({ scene: root, interactions, cockpit: rig, monitor: 
 			if (m) placeOnShell(m, sd * yaw, bodyLayout.slot.elev);
 		}
 	}
+	/**
+	 * QA M-4 (V4 review 2026-12-11): the figure page is no side kind, so in
+	 * the body layout it stood at the centre OVER the read-out column (the
+	 * step plate with the strip). There it stands towards the control side
+	 * instead, clear of that column: the span of the lane and the reading
+	 * card, which a figure page replaces. FIGURE_CLEAR_DEG is nominal: the
+	 * two flat quads' edges are not parallel in yaw (the column's inner edge
+	 * runs from 10.97 at its top to 10.45 at its bottom corner), so 1.4
+	 * gives at least 1.0 degree (RU-11) at every height where both stand
+	 * (measured by `?dev=v4ui&view=figure`). Without the body layout: its
+	 * own centre place. Only called where the layout or the writing hand
+	 * changes (covered frames).
+	 */
+	const FIGURE_CLEAR_DEG = 1.4;
+	const figureHome = { ...handles.figure.mesh.userData.shell };
+	const figureHalfDeg = (Math.atan(handles.figure.panel.width / 2 / figureHome.radius) * 180) / Math.PI;
+	function placeFigure() {
+		const m = handles.figure.mesh;
+		const inner = bodyOn && sideStrip && sideStrip.zone ? sideStrip.zone.yaw[0] - FIGURE_CLEAR_DEG : Infinity;
+		const yaw = figureHome.yaw + controlSide * Math.max(0, figureHalfDeg - inner);
+		placeOnShell(m, yaw, figureHome.elevation, figureHome.radius);
+		m.userData.shell = { yaw, elevation: figureHome.elevation, radius: figureHome.radius };
+	}
 	function placeSlotObjects() {
 		for (const s of slotObjects) placeSlot(s);
 		if (side) side.place(controlSide);
 		if (sideStrip) sideStrip.place(-controlSide);
+		placeFigure();
 	}
 	stage.addSlotObject(tapTab, 'control');
 	placeSlotObjects();

@@ -17,7 +17,9 @@
  *             is STICKY: the hand may open, it stays.
  *   FEEL      one lub-dub per beat of the body's own beat clock in the hand
  *             that holds it (`hands.heartbeat(hand, out.beat)`: weaker while
- *             the LAD's muscle is down, never stopped, never another rate).
+ *             the LAD's muscle is down, never stopped, never another rate),
+ *             and HEARD at the copy (src/audio/hands-sound.js SND-HAND-BEAT:
+ *             the same sound in every state, F-162; only the tick weakens).
  *   TURN      the wrist: the copy follows the hand rigidly.
  *   SQUEEZE   the TRIGGER of the holding hand is the fingers on the marked
  *             artery (the LAD), analog: the artery narrows with it; nothing
@@ -49,21 +51,31 @@
  *                              `done` set
  *   heart.update(delta)        once per frame, AFTER the hands layer
  *   heart.status() -> object
- *   flags (read only): active, taken, shut, fell, released, done (shut and
- *     released once, or skipped), held ('left' | 'right' | null), shutNow,
- *     labelKey; `table` (the sim's HEART_SQUEEZE) and `timeScale`
+ *   flags (read only): active, taken, shut, fell, floored, released, done
+ *     (shut and released once, or skipped), held ('left' | 'right' | null),
+ *     shutNow, labelKey; `table` (the sim's HEART_SQUEEZE) and `timeScale`
  *   events, `emit(what, extra)`: 'heart-taken' { hand, how }, 'artery-shut',
- *     'motion-fell', 'artery-open' { auto }, 'motion-returning',
- *     'motion-back', 'heart-back' { why: 'put' | 'calm' | 'skip' }
+ *     'motion-fell', 'motion-floor', 'artery-open' { auto },
+ *     'motion-returning', 'motion-back',
+ *     'heart-back' { why: 'put' | 'calm' | 'skip' }
+ *
+ * THE FALL COUNTS AS SEEN AT ITS MIDPOINT. 'motion-fell' (and the flag
+ * `fell`) come when the fed area's contraction first drops to the midpoint
+ * of its fall (`HEART_SLICE.fellAt` = 0.55: the sim's curve at 20 s without
+ * blood, so about 20 s after the shut at time scale 1, the "about 20
+ * seconds" of HAND.cap.6; F-224: 19 +/- 8 s). The floor, 30 s after the
+ * shut, is its own event 'motion-floor' (flag `floored`). Both only ever
+ * happen while the artery is shut: the muscle's debt grows at no other time.
  */
 import * as THREE from 'three';
 
 import { HANDS, standDock } from './hands.js';
-import { HEART_SQUEEZE, SQUEEZE_EVENT, createHeartSqueeze } from '../sim/heart-squeeze.js';
+import { HEART_SQUEEZE, SQUEEZE_EVENT, createHeartSqueeze, squeezeMotion } from '../sim/heart-squeeze.js';
 import { MARK_COLORS, markMaterial, markMesh } from './room-marks.js';
 import { WORLD_MIX_UNIFORMS } from './fade.js';
 import { createHandHeart } from '../bio/hands-kit.js';
 import { getSessionState } from './session-state.js';
+import { handsSound } from '../audio/hands-sound.js';
 
 export const HEART_SLICE = Object.freeze({
 	id: 'Hand_Heart',
@@ -80,6 +92,12 @@ export const HEART_SLICE = Object.freeze({
 	/** The trigger squeezes only after it has been this open since the take;
 	 *  the same value ends the "opening" after a latch (the sim's re-arm). */
 	armBelow: HEART_SQUEEZE.rearmBelow,
+	/** 'motion-fell': the contraction factor at the midpoint of the sim's
+	 *  fall (its curve at the middle of fallFrom .. fallTo = 20 s without
+	 *  blood: 0.55). It fires again only after the motion has come back to
+	 *  more than `fellBand` above it (a new fall, never a flutter). */
+	fellAt: squeezeMotion((HEART_SQUEEZE.fallFrom + HEART_SQUEEZE.fallTo) / 2),
+	fellBand: 0.02,
 });
 
 const E = SQUEEZE_EVENT;
@@ -120,8 +138,11 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 	/** Cumulative flags of one visit (reset by enter). */
 	let taken = false;
 	let everShut = false;
+	let fell = false;
 	let released = false;
 	let skipped = false;
+	/** The motion is at or under the midpoint of its fall (this dip). */
+	let low = false;
 	/** 'follow' the finger | 'latched' shut | 'opening' until the finger has let go. */
 	let latch = 'follow';
 	let fingerArmed = false;
@@ -129,7 +150,7 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 	let input = 0;
 	let lastBeat = -1;
 	let pendingHome = false;
-	const counts = { takes: 0, beats: 0, shuts: 0, opens: 0, autoOpens: 0, homes: 0 };
+	const counts = { takes: 0, beats: 0, shuts: 0, falls: 0, opens: 0, autoOpens: 0, homes: 0 };
 	const log = [];
 	function say(what, extra) {
 		log.push(extra ? `${what}:${JSON.stringify(extra)}` : what);
@@ -167,9 +188,12 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 				fingerLetGo = false;
 				// The press that took it never pinches: the trigger must open first.
 				fingerArmed = hands.squeeze(hand).trigger < S.armBelow;
+				// The copy's own beat is heard at the copy from now on.
+				handsSound.beat(copy.group, out.beat);
 				say('heart-taken', { hand, how });
 			},
 			onRelease: (_hand, why) => {
+				handsSound.drop();
 				if (why === 'calm' || why === 'hidden') pendingHome = true;
 			},
 			onDock: () => say('heart-back', { why: 'put' }),
@@ -220,34 +244,49 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 			fingerLetGo = false;
 		}
 		const ev = pinch.update(delta, input, calm).events;
-		if (ev) {
-			if (ev & E.shut) {
-				latch = 'latched';
-				fingerLetGo = false;
-				everShut = true;
-				counts.shuts++;
-				say('artery-shut');
-			}
-			if (ev & E.down) say('motion-fell');
-			if (ev & E.autoOpen) {
-				latch = 'opening';
-				released = true;
-				counts.autoOpens++;
-				say('artery-open', { auto: true });
-			} else if (ev & E.open) {
-				released = true;
-				counts.opens++;
-				say('artery-open', { auto: false });
-			}
-			if (ev & E.returning) say('motion-returning');
-			if (ev & E.back) say('motion-back');
+		if (ev & E.shut) {
+			latch = 'latched';
+			fingerLetGo = false;
+			everShut = true;
+			counts.shuts++;
+			say('artery-shut');
 		}
+		// The fall counts as SEEN at its midpoint (about 20 s shut), once per
+		// fall; the floor, 10 s later, is its own event.
+		if (low) {
+			if (out.motion > S.fellAt + S.fellBand) low = false;
+		} else if (out.motion <= S.fellAt) {
+			low = true;
+			fell = true;
+			counts.falls++;
+			say('motion-fell');
+		}
+		if (ev & E.down) say('motion-floor');
+		if (ev & E.autoOpen) {
+			latch = 'opening';
+			released = true;
+			counts.autoOpens++;
+			say('artery-open', { auto: true });
+		} else if (ev & E.open) {
+			released = true;
+			counts.opens++;
+			say('artery-open', { auto: false });
+		}
+		if (ev & E.returning) say('motion-returning');
+		if (ev & E.back) say('motion-back');
 		show(1);
-		// One lub-dub per beat of the body's own clock, in the holding hand.
+		// The squeeze's own quiet tone follows the finger (never the blood's).
+		handsSound.squeeze(out.narrowing, out.flow, copy.group);
+		// One lub-dub per beat of the body's own clock, in the holding hand:
+		// felt (weaker while the area is down) and heard at the copy (the
+		// same in every state: F-162).
 		const b = beatIndex();
 		if (b !== lastBeat) {
 			lastBeat = b;
-			if (holder && !calm && hands.heartbeat(holder, out.beat)) counts.beats++;
+			if (holder && !calm) {
+				if (hands.heartbeat(holder, out.beat)) counts.beats++;
+				handsSound.beat(copy.group, out.beat);
+			}
 		}
 		if (pendingHome && covered()) home('calm');
 	}
@@ -267,7 +306,8 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 			if (active) return true;
 			if (!canEnter()) return false;
 			pinch.reset();
-			taken = everShut = released = skipped = false;
+			taken = everShut = fell = released = skipped = false;
+			low = false;
 			latch = 'follow';
 			fingerArmed = fingerLetGo = pendingHome = false;
 			lastBeat = beatIndex();
@@ -287,7 +327,9 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 			if (hands.holderOf(S.id)) hands.release(S.id, 'forced');
 			unregister();
 			active = false;
+			handsSound.stop();
 			pinch.reset();
+			low = false;
 			show(0);
 			copy.setCoronaryGlow(0);
 			locatorOn.value = locatorBefore;
@@ -300,6 +342,7 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 		skip() {
 			if (!active) return false;
 			pinch.skip();
+			low = false;
 			latch = 'follow';
 			fingerArmed = fingerLetGo = false;
 			skipped = true;
@@ -322,7 +365,13 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 		get shutNow() {
 			return out.shut;
 		},
+		/** The contraction has dropped to the midpoint of its fall at least
+		 *  once in this visit ('motion-fell'). */
 		get fell() {
+			return fell;
+		},
+		/** It has reached its floor at least once ('motion-floor'). */
+		get floored() {
 			return out.fell;
 		},
 		get released() {
@@ -344,7 +393,9 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 				taken,
 				shut: everShut,
 				shutNow: out.shut,
-				fell: out.fell,
+				fell,
+				floored: out.fell,
+				fellAt: S.fellAt,
 				released,
 				done: skipped || (everShut && released),
 				skipped,

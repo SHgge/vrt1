@@ -28,6 +28,18 @@ hand's TRIGGER is the pinch (analog, latching at the shut), a GRIP press puts it
 to its off-path names (as `emulator`, `dev` and `boot-preview` are) or the byte gate will count about 24 kB gzip that a
 `hands=0` visit never fetches.
 
+HANDS ROUND OF 02:05 (2026-12-12, uncommitted at the time of writing; the coordinator's three requests after slice A and the
+sound's calls): (1) `motion-fell` now comes at the MIDPOINT of the sim's fall (contraction factor 0.55, 20 s shut in real
+time, the "about 20 seconds" of HAND.cap.6), the floor is `motion-floor`; (2) `world.hands.hint(what, level)`, wordless
+(src/core/hands-hint.js: a slow ring at the thing and three soft ticks; at level 2 a ghost hand showing the gesture; no
+new program); (3) the layer calls src/audio/hands-sound.js (take / put / near, the copy's beat, the squeeze tone) and the
+second haptic tick uses the heard beat's own offset (0.32 s); (4) the first-minute pair is built hidden at boot, so the
+warm-up compiles it. Proof: `?dev=hands&slice=heart` 30 checks and `?dev=hands` 34 checks pass in the emulated XR frame.
+OPEN for bio / lesson: HAND.fbr.1 («бараг агшихгүй», "barely contracts") is shown at `motion-fell`, where the area still
+contracts at about half strength; it reaches the floor 10 s later only if the student keeps the artery shut. Either the line
+waits for `motion-floor`, or bio rules that F-224's "abnormal wall motion at 19 +/- 8 s" carries the wording. Nothing of
+this round is verified on a headset (DC-094).
+
 Nothing in this review is verified on a headset. Every statement about feel, reach, comfort, haptics, hand tracking
 or passthrough cost is UNVERIFIED until one of the device checks of part 6.6 has a result.
 

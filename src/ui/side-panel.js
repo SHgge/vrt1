@@ -634,6 +634,9 @@ export function createSideStrip({ scene, name = 'UI_LabelStrip_Side' } = {}) {
 	const report = handle.report;
 	handle.report = () => ({ ...report(), fieldRects: fieldRects.slice(), stripDeg: { top: Math.round(topElev * 100) / 100, bottom: Math.round(bottomElev * 100) / 100 } });
 	handle.place = sp.place;
+	/** The column's zone ({ yaw: [inner, outer], top, bottom }, degrees): a
+	 *  centre page keeps clear of it (src/scenes/stage.js, QA M-4). */
+	handle.zone = zone;
 	handle.relayout = relayoutOf(handle, panel, 'side-strip');
 	sp.place(-1);
 	if (scene) scene.add(panel.mesh);

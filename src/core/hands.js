@@ -76,9 +76,12 @@
  *   createPlaceholderGlove(side) -> { group, palm, tip, setGrip(v),
  *       setPinch(v) }           the stand-in hand; the art's glove is
  *       src/bio/hands-kit.js `createGlove`, passed in as `createGlove`
- *   createOnboardingPair(hands, { parent, onDone? }) -> { group, ball,
- *       ring, done, dispose() }   the first-minute pair: a glowing ball to
- *       take and a ring to put it in (ids `Onboard_Ball`, `Onboard_Ring`)
+ *   createOnboardingPair(hands, { parent, onDone?, live? }) -> { group,
+ *       ball, ring, done, live, start(), stop(), dispose() }   the
+ *       first-minute pair: a glowing ball to take and a ring to put it in
+ *       (ids `Onboard_Ball`, `Onboard_Ring`). `live: false` builds it
+ *       hidden (at boot, so the warm-up compiles it); `start()` shows it
+ *       with the ball on its place and nothing done, `stop()` hides it
  *   startHands({ renderer, scene, camera, interactions?, core?,
  *       createGlove?, onEvent? }) -> hands        one per page (idempotent)
  *   getHands() -> hands | null
@@ -133,6 +136,8 @@
  *       the SAME object every call (read it, never keep or change it)
  *   hands.palm(hand, out) / hands.tip(hand, out) -> Vector3 | null
  *       world position of the palm point / the fingertip (last frame)
+ *   hands.gripOf(hand) -> Object3D | null   the tracked hand's grip space
+ *       (the glove's parent): for something drawn WITH the hand
  *   hands.holderOf(id) -> 'left' | 'right' | null
  *   hands.heldBy(hand) -> id | null
  *   hands.release(handOrId, why = 'forced') -> boolean
@@ -169,6 +174,7 @@ import * as THREE from 'three';
 
 import { HAPTICS, haptic, pulse as hapticPulse } from './haptics.js';
 import { getHandsLayer, setHandsLayer } from './xr.js';
+import { DUB_OFFSET } from '../audio/engine.js';
 import { EYE_Y } from './layout.js';
 import { getSessionState } from './session-state.js';
 
@@ -208,8 +214,9 @@ export const HANDS = Object.freeze({
 	tipRadiusM: 0.012,
 	touchOutM: 0.015,
 	touchDebounceS: 0.35,
-	/** Heartbeat: lub -> dub. */
-	beatGapS: 0.28,
+	/** Heartbeat: lub -> dub, the HEARD beat's own offset (src/audio/mix.js,
+	 *  0.32 s), so the second tick meets the second sound (SND-HAND-BEAT). */
+	beatGapS: DUB_OFFSET,
 	/** Highlight ring: gap round the grab sphere. */
 	haloGapM: 0.015,
 });
@@ -434,7 +441,9 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 
 	// ── Hands ────────────────────────────────────────────────────────────
 	function makeHand(side) {
-		const halo = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 48), new THREE.MeshBasicMaterial({ color: ACCENT, fog: false, toneMapped: false }));
+		// (`transparent`: the program the hint's ring and ghost hand use too,
+		// src/core/hands-hint.js; drawn at full opacity.)
+		const halo = new THREE.Mesh(new THREE.RingGeometry(0.92, 1, 48), new THREE.MeshBasicMaterial({ color: ACCENT, transparent: true, fog: false, toneMapped: false }));
 		halo.name = `Hand_Halo_${side === 'left' ? 'Left' : 'Right'}`;
 		halo.visible = false;
 		halo.frustumCulled = false;
@@ -1335,6 +1344,10 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 			const h = hands[hand];
 			return h && h.tracked ? out.copy(h.tip) : null;
 		},
+		gripOf(hand) {
+			const h = hands[hand];
+			return h && h.tracked ? h.grip : null;
+		},
 		holderOf(id) {
 			const g = findGrabbable(id);
 			return g && g.state === 'held' ? g.hand : null;
@@ -1430,17 +1443,20 @@ export function getHands() {
  * the reach box. The first grab is the student's reach (`hands.reach()`).
  * Plain stand-in shapes; the art may restyle `ball` and `ring`.
  * @param {object} hands  the layer
- * @param {{ parent: THREE.Object3D, onDone?: (r: { reach: object, hand: string }) => void }} o
- *   `parent`: a seat-frame object (the scene, or a still child of it)
+ * @param {{ parent: THREE.Object3D, onDone?: (r: { reach: object, hand: string }) => void, live?: boolean }} o
+ *   `parent`: a seat-frame object (the scene, or a still child of it);
+ *   `live` false: built hidden and not offered until `start()`
  */
-export function createOnboardingPair(hands, { parent, onDone = null }) {
+export function createOnboardingPair(hands, { parent, onDone = null, live = true }) {
 	const group = new THREE.Group();
 	group.name = 'Onboard_Root';
+	group.visible = false;
 	const ballMat = new THREE.MeshLambertMaterial({ color: ACCENT, emissive: ACCENT, emissiveIntensity: 0.55 });
 	ballMat.name = 'Onboard_BallMaterial';
 	const ball = new THREE.Mesh(new THREE.SphereGeometry(0.035, 20, 14), ballMat);
 	ball.name = 'Onboard_Ball';
-	reachPoint(0.3, 0, 0.38, ball.position);
+	const ballAt = reachPoint(0.3, 0, 0.38);
+	ball.position.copy(ballAt);
 	const ringMat = new THREE.MeshLambertMaterial({ color: 0xf2efe6, emissive: 0xf2efe6, emissiveIntensity: 0.35 });
 	ringMat.name = 'Onboard_RingMaterial';
 	const ring = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.006, 8, 36), ringMat);
@@ -1449,17 +1465,35 @@ export function createOnboardingPair(hands, { parent, onDone = null }) {
 	group.add(ball, ring);
 	parent.add(group);
 	let done = false;
-	hands.addGrabbable({ id: 'Onboard_Ball', object: ball, radius: 0.04, dock: true, dockDelayS: 0.8 });
-	hands.addZone({
-		id: 'Onboard_Ring',
-		object: ring,
-		radius: 0.075,
-		accepts: ['Onboard_Ball'],
-		onDrop: (_g, hand) => {
-			done = true;
-			safeCall(onDone, { reach: hands.reach(), hand });
-		},
-	});
+	let on = false;
+	function stop() {
+		if (!on) return;
+		on = false;
+		hands.removeGrabbable('Onboard_Ball');
+		hands.removeZone('Onboard_Ring');
+		group.visible = false;
+	}
+	function start() {
+		stop();
+		on = true;
+		done = false;
+		ball.position.copy(ballAt);
+		ball.quaternion.identity();
+		ball.scale.setScalar(1);
+		group.visible = true;
+		hands.addGrabbable({ id: 'Onboard_Ball', object: ball, radius: 0.04, dock: true, dockDelayS: 0.8 });
+		hands.addZone({
+			id: 'Onboard_Ring',
+			object: ring,
+			radius: 0.075,
+			accepts: ['Onboard_Ball'],
+			onDrop: (_g, hand) => {
+				done = true;
+				safeCall(onDone, { reach: hands.reach(), hand });
+			},
+		});
+	}
+	if (live) start();
 	return {
 		group,
 		ball,
@@ -1467,9 +1501,13 @@ export function createOnboardingPair(hands, { parent, onDone = null }) {
 		get done() {
 			return done;
 		},
+		get live() {
+			return on;
+		},
+		start,
+		stop,
 		dispose() {
-			hands.removeGrabbable('Onboard_Ball');
-			hands.removeZone('Onboard_Ring');
+			stop();
 			parent.remove(group);
 			ball.geometry.dispose();
 			ring.geometry.dispose();

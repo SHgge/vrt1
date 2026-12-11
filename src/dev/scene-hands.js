@@ -31,6 +31,9 @@
  *                    for real time, about 4 minutes) and stores the audit
  *                    row `hands-heart`:
  *                      bash tools/shot.sh --timeout 240000 xr dev=hands slice=heart only=selftest
+ *                    `hint=<what>:<level>` (free play): a wordless hint on
+ *                    from the start (src/core/hands-hint.js): take, pinch,
+ *                    open, or onboard (the first-minute pair with its hint)
  *   only=selftest    the scripted proof of every verb in the emulated XR
  *                    frame (IWER: two controllers, analog trigger and grip,
  *                    stubbed haptic actuators). Captures at the key moments
@@ -55,6 +58,7 @@ import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { createSceneFog, setCalmMix, setWorldMix } from '../render/fog.js';
 import { getSessionState, leaveCalm, subscribeSessionState } from '../core/session-state.js';
 import { startCore, updateCore } from '../core/core.js';
+import { HAND_HINT } from '../core/hands-hint.js';
 import { HEART_PHASE } from '../bio/heart-model.js';
 import { HEART_SLICE } from '../core/hands-heart.js';
 import { HEART_SQUEEZE } from '../sim/heart-squeeze.js';
@@ -71,6 +75,7 @@ import { handsAuditRows } from './audit-run.js';
 
 const round = (n, k = 1000) => Math.round(n * k) / k;
 const BEAT_S = 60 / 70;
+const DEG = Math.PI / 180;
 
 // ── Driver helpers (pattern of src/dev/scene-u02-core.js) ───────────────
 
@@ -529,7 +534,8 @@ export function startDevScene(globals, frameHooks, options) {
 		const nl = pulses.left.length;
 		const okBeat = hands.heartbeat('left', 0.5);
 		await until(() => pulses.left.length >= nl + 2, 2);
-		check('haptics: pulse(hand) and heartbeat(hand, strength) reach that hand (lub now, dub later, scaled)', okPulse && okBeat && pulses.right.length === nr + 1 && pulses.left[nl][0] === 0.45 && pulses.left[nl + 1][0] === 0.28, { right: pulses.right.slice(nr), left: pulses.left.slice(nl) });
+		const dubGapS = pulses.left.length >= nl + 2 ? (pulses.left[nl + 1][2] - pulses.left[nl][2]) / 1000 : null;
+		check(`haptics: pulse(hand) and heartbeat(hand, strength) reach that hand (lub now, dub ${HANDS.beatGapS} s later as the heard beat's, scaled)`, okPulse && okBeat && pulses.right.length === nr + 1 && pulses.left[nl][0] === 0.45 && pulses.left[nl + 1][0] === 0.28 && dubGapS !== null && Math.abs(dubGapS - HANDS.beatGapS) < 0.08, { right: pulses.right.slice(nr), left: pulses.left.slice(nl), dubGapS: dubGapS === null ? null : round(dubGapS, 100) });
 
 		// 8 CALM: nothing can be grabbed; a held object is let go and stays where it is; the thumb still pauses.
 		await palmTo('right', posOf(token).add(V(0, 0, 0.07)));
@@ -743,7 +749,14 @@ function startHeartSlice(globals, frameHooks, options) {
 			});
 			hands = wh.layer;
 			feature = wh.heart;
-			if (!selftest) feature.enter();
+			if (!selftest) {
+				feature.enter();
+				// Free play with a hint on (device checks): `hint=pinch:2`, `hint=open:2`,
+				// `hint=onboard:2` (the first-minute pair with its hint).
+				const [what, level] = String(query.hint || '').split(':');
+				if (what === 'onboard') wh.onboard();
+				if (what) wh.hint(what, Number(level) || 1);
+			}
 			built = true;
 			for (const fn of waitersBuilt.splice(0)) fn();
 			return renderer.compileAsync ? renderer.compileAsync(scene, camera).then(() => true) : true;
@@ -777,6 +790,38 @@ function startHeartSlice(globals, frameHooks, options) {
 		const eye = V(0, EYE_Y, 0);
 		const g = () => hands.getGrabbable(ID);
 		const st = () => feature.status();
+		// The hint's own objects (src/core/hands-hint.js).
+		const hintRing = scene.getObjectByName('Hands_Hint_Ring');
+		const hintBeam = scene.getObjectByName('Hands_Hint_Beam');
+		const ghostR = scene.getObjectByName('Hands_Hint_Ghost_Right_Holder');
+		const ghostL = scene.getObjectByName('Hands_Hint_Ghost_Left_Holder');
+		const eyeNow = () => (renderer.xr.isPresenting ? renderer.xr.getCamera() : camera).getWorldPosition(new THREE.Vector3());
+		const softTicks = (n) => pulses.right.slice(n).filter((p) => p[0] === HAND_HINT.tick.strength && p[1] === HAND_HINT.tick.ms).length;
+		/** The ring's scale, opacity and time, every frame for `seconds`. */
+		async function watchRing(seconds) {
+			const rows = [];
+			const t0 = performance.now();
+			await until(() => {
+				rows.push([(performance.now() - t0) / 1000, hintRing.visible ? hintRing.scale.x : 0, hintRing.material.opacity]);
+				return (performance.now() - t0) / 1000 >= seconds;
+			}, seconds + 3);
+			const scales = rows.map((r) => r[1]).filter((v) => v > 0);
+			// A wrap: the scale jumps by more than a third of its run in one frame.
+			const jump = (Math.min(...scales) * (HAND_HINT.ringFar - 1)) / 3;
+			const wraps = [];
+			for (let i = 1; i < rows.length; i++) if (rows[i][1] > 0 && rows[i - 1][1] > 0 && Math.abs(rows[i][1] - rows[i - 1][1]) > jump) wraps.push(i);
+			return {
+				rows,
+				wraps: wraps.map((i) => rows[i][0]),
+				periodS: wraps.length >= 2 ? (rows[wraps[wraps.length - 1]][0] - rows[wraps[0]][0]) / (wraps.length - 1) : null,
+				min: Math.min(...scales),
+				max: Math.max(...scales),
+				maxOpacity: Math.max(...rows.map((r) => r[2])),
+				opacityAtWrap: wraps.length ? Math.max(...wraps.map((i) => rows[i - 1][2])) : null,
+				// +1 = the scale grows between wraps (OUT), -1 = it shrinks (IN).
+				sense: Math.sign(rows.reduce((a, r, i) => (i && wraps.indexOf(i) < 0 ? a + (r[1] - rows[i - 1][1]) : a), 0)),
+			};
+		}
 
 		// ONE HAND: the left controller is away for the whole main run.
 		device('left').connected = false;
@@ -788,6 +833,38 @@ function startHeartSlice(globals, frameHooks, options) {
 		await frames(4);
 		const copyAt = posOf(feature.copy.group);
 		check('enter: the life-size copy on its stand 0.5-0.6 m from E, coronary arteries lit, the LAD marked, the ECG switched off, the strip key', entered && feature.active && feature.root.visible && copyAt.distanceTo(eye) > 0.5 && copyAt.distanceTo(eye) < 0.6 && U.w === 1 && ecgHidden && feature.labelKey === (ts === 1 ? 'realSpeed' : 'shortened') && st().linked, { m: round(copyAt.distanceTo(eye)), uHand: st().uHand, labelKey: feature.labelKey, linked: st().linked, sizeM: feature.copy.stats().sizeM });
+
+		// 0b HINT 'take' (no word): level 1 = a slow ring round the copy and
+		// three soft ticks; level 2 = also a ghost hand that points at it and closes.
+		const ticks0 = pulses.right.length;
+		const known = wh.hint('take', 1);
+		await frames(3);
+		const ringAt = posOf(hintRing);
+		const w1 = await watchRing(4.7);
+		const ringR = HEART_SLICE.radiusM + HANDS.haloGapM;
+		check('hint take 1: a thin ring runs IN onto the copy on its stand, slowly (<= 1 Hz), fading in and out (no flash), never inside the copy; three soft ticks in the hand, then none; no ghost hand', known && hintRing.visible && ringAt.distanceTo(copyAt) < 0.01 && w1.periodS !== null && Math.abs(w1.periodS - HAND_HINT.ringPeriodS) < 0.15 && w1.periodS >= 1 && w1.sense < 0 && w1.min >= ringR - 0.001 && w1.max <= ringR * HAND_HINT.ringFar + 0.001 && w1.maxOpacity <= HAND_HINT.ringOpacity + 0.001 && w1.opacityAtWrap < 0.25 && softTicks(ticks0) === HAND_HINT.ticks && !ghostR.visible && !ghostL.visible && !hintBeam.visible, { periodS: w1.periodS === null ? null : round(w1.periodS, 100), minM: round(w1.min), maxM: round(w1.max), maxOpacity: round(w1.maxOpacity, 100), opacityAtWrap: w1.opacityAtWrap === null ? null : round(w1.opacityAtWrap, 100), ticks: softTicks(ticks0), mmFromCopy: round(ringAt.distanceTo(copyAt) * 1000, 10) });
+		wh.hint('take', 2);
+		const tipOf = (holder) => posOf(holder.getObjectByName('tip'));
+		const tips = [];
+		await until(() => {
+			if (ghostR.visible) tips.push(ghostR.worldToLocal(tipOf(ghostR)));
+			return tips.length > 240;
+		}, HAND_HINT.gesturePeriodS + 0.6);
+		const tipTravel = tips.reduce((a, v) => Math.max(a, v.distanceTo(tips[0])), 0);
+		const ghostAt = posOf(ghostR);
+		const ghostSeat = root.worldToLocal(ghostAt.clone());
+		const pointing = V(0, 0, -1).applyQuaternion(ghostR.getWorldQuaternion(new THREE.Quaternion())).angleTo(copyAt.clone().sub(ghostAt)) / DEG;
+		const inBox = reachCheck(ghostSeat);
+		check('hint take 2: a ghost hand of the tracked side stands at the student\'s working point (inside the reach box, nothing asks for a lean), points at the copy along a drawn line and closes its fingers', ghostR.visible && !ghostL.visible && ghostR.parent === scene && hintBeam.visible && pointing < 2 && inBox.ok && tipTravel > 0.02 && hintRing.visible, { pointingDeg: round(pointing, 100), tipTravelMm: round(tipTravel * 1000, 10), reach: { front: round(inBox.front), side: round(inBox.side), below: round(inBox.below), ok: inBox.ok }, opacity: round(ghostR.getObjectByName('Hands_Hint_Ghost_Right_Glove').material.opacity, 100) });
+		await until(() => ghostR.visible && (wh.status().hint.ghost || {}).opacity >= HAND_HINT.ghostOpacity - 0.01, 2);
+		// (The capture looks down at the working point; the checks above did not.)
+		lookDown(34);
+		await frames(4);
+		await take('h1b-hint-take');
+		lookDown(8);
+		const unknown = wh.hint('nonsense', 2);
+		await frames(3);
+		check('hint off: an unknown name (and level 0) shows nothing', unknown === false && !hintRing.visible && !ghostR.visible && !hintBeam.visible && wh.status().hint.what === null, wh.status().hint);
 
 		// 1 TAKE: aim, it lights, a press (grip) brings it onto the palm; sticky.
 		const hand0 = V(0.24, 0.9, -0.2);
@@ -810,8 +887,30 @@ function startHeartSlice(globals, frameHooks, options) {
 		await until(() => lubs('right', n0, 0.9).length >= 3, 5);
 		const lub = lubs('right', n0, 0.9);
 		const gaps = lub.slice(1).map((p, i) => (p[2] - lub[i][2]) / 1000);
-		const dubs = lubs('right', n0, 0.55).length;
-		check('feel: one lub-dub per beat of the body\'s clock (70 a minute) in the holding hand', lub.length >= 3 && dubs >= 2 && gaps.every((s) => Math.abs(s - 60 / 70) < 0.2), { gapsS: gaps.map((s) => round(s, 100)), dubs });
+		const dubList = lubs('right', n0, 0.55);
+		const dubs = dubList.length;
+		const dubAfter = lub.length ? dubList.find((p) => p[2] > lub[0][2]) : null;
+		const dubGap = dubAfter ? (dubAfter[2] - lub[0][2]) / 1000 : null;
+		check(`feel: one lub-dub per beat of the body's clock (70 a minute) in the holding hand, the dub ${HANDS.beatGapS} s after the lub (the heard beat's own offset)`, lub.length >= 3 && dubs >= 2 && gaps.every((s) => Math.abs(s - 60 / 70) < 0.2) && dubGap !== null && Math.abs(dubGap - HANDS.beatGapS) < 0.08, { gapsS: gaps.map((s) => round(s, 100)), dubs, dubGapS: dubGap === null ? null : round(dubGap, 100) });
+
+		// 2b HINT 'pinch' while it is held: the ring at the artery's mark, the
+		// ghost hand beside the holding hand (on its back, clear of the copy).
+		wh.hint('pinch', 2);
+		await frames(30);
+		const lad = feature.copy.mesh.localToWorld(V(0, 0, 0).copy(feature.copy.material.uniforms.uLocator.value));
+		const markGap = posOf(feature.copy.mark).distanceTo(lad);
+		const ringGap = posOf(hintRing).distanceTo(lad);
+		const palmR = hands.palm('right', V(0, 0, 0));
+		const ghostPalm = posOf(ghostR.getObjectByName('palm'));
+		const gripName = ghostR.parent ? ghostR.parent.name : null;
+		// The ring floats on the line of sight to the mark, in front of the heart's surface.
+		const sight = lad.clone().sub(eyeNow()).normalize();
+		const offLine = posOf(hintRing).sub(lad).cross(sight).length();
+		const ringNearer = lad.distanceTo(eyeNow()) - posOf(hintRing).distanceTo(eyeNow());
+		check('hint pinch 2: the ring runs IN at the marked artery of the held copy, on the line of sight to it and in front of the heart; the ghost hand rides on the holding hand\'s grip, beside it on its back, clear of the copy, and presses its index finger', hintRing.visible && offLine < 0.002 && ringNearer >= HAND_HINT.markLiftM - 0.001 && ringNearer < 0.2 && wh.status().hint.form === 'pinch' && wh.status().hint.ring.mode === 'in' && ghostR.visible && /^Controller_Grip_/.test(gripName || '') && Math.abs(ghostPalm.distanceTo(palmR) - HAND_HINT.besideM) < 0.01 && ghostPalm.distanceTo(g().point) > palmR.distanceTo(g().point) + 0.04 && !hintBeam.visible, { ringGapMm: round(ringGap * 1000, 10), offSightLineMm: round(offLine * 1000, 10), ringNearerMm: round(ringNearer * 1000, 10), artMarkVsShaderMm: round(markGap * 1000, 10), ghostParent: gripName, ghostFromPalmMm: round(ghostPalm.distanceTo(palmR) * 1000, 10), ghostFromCopyMm: round(ghostPalm.distanceTo(g().point) * 1000, 10), palmFromCopyMm: round(palmR.distanceTo(g().point) * 1000, 10) });
+		await until(() => (wh.status().hint.ghost || {}).opacity >= HAND_HINT.ghostOpacity - 0.01, 2);
+		await take('h2b-hint-pinch');
+		wh.hint('pinch', 0);
 
 		// 3 SQUEEZE half way: the artery narrows, nothing else changes.
 		await setButton('right', 'trigger', 0.5, 6);
@@ -829,11 +928,28 @@ function startHeartSlice(globals, frameHooks, options) {
 		await setButton('right', 'trigger', 0, 8);
 		check('latch: the finger lets go, the artery stays shut and the heart stays in the hand', feature.shutNow && st().latch === 'latched' && hands.holderOf(ID) === 'right' && U.z === 0, st().latch);
 		await take('h4-shut');
+		// 4b HINT while it is shut: 'pinch' has nothing left to ask; 'open'
+		// runs the ring OUT from the mark.
+		wh.hint('pinch', 1);
+		await frames(4);
+		const pinchDone = !hintRing.visible;
+		wh.hint('open', 1);
+		await frames(3);
+		const w2 = await watchRing(1.7);
+		check('hint open 1: with the artery shut the pinch hint shows nothing; the open hint runs the ring OUT from the mark', pinchDone && hintRing.visible && w2.sense > 0 && wh.status().hint.form === 'open' && Math.abs(w2.min - HAND_HINT.markRadiusM) < 0.003 && !ghostR.visible, { sense: w2.sense, minM: round(w2.min), maxM: round(w2.max) });
+		wh.hint('open', 0);
 
-		// 5 The fed area's contraction falls (10 s to 30 s, times the factor).
-		const fell = await until(() => feature.fell, T.fallTo * ts + 5);
+		// 5 The fed area's contraction falls (10 s to 30 s, times the factor):
+		// the fall counts as SEEN at its midpoint (about 20 s shut, the "about
+		// 20 seconds" of HAND.cap.6); the floor follows as its own event.
+		const midS = (T.fallFrom + T.fallTo) / 2;
+		const fell = await until(() => feature.fell, midS * ts + 5);
 		const fellS = secondsSince(tShut);
-		check(`fell: the area's contraction falls to its floor 0.1 by ${T.fallTo} s (x ${ts}); no colour is touched`, fell && Math.abs(U.z - (1 - T.floor)) < 0.01 && Math.abs(fellS - T.fallTo * ts) < 1.5 && seen('motion-fell'), { fellS: round(fellS, 100), unshortenedS: round(fellS / ts, 10), uHand: st().uHand });
+		const fellZ = U.z;
+		check(`fell: 'motion-fell' when the area's contraction is half-way down (factor ${HEART_SLICE.fellAt}), about ${midS} s after the shut (x ${ts}), before the floor`, fell && Math.abs(fellZ - (1 - HEART_SLICE.fellAt)) < 0.04 && Math.abs(fellS - midS * ts) < 1.2 && seen('motion-fell') && !seen('motion-floor') && !feature.floored && feature.shutNow, { fellS: round(fellS, 100), unshortenedS: round(fellS / ts, 10), motionLost: round(fellZ, 1000) });
+		const floored = await until(() => feature.floored, (T.fallTo - midS) * ts + 5);
+		const floorS = secondsSince(tShut);
+		check(`floor: the contraction reaches its floor 0.1 at ${T.fallTo} s (x ${ts}), its own event 'motion-floor', and 'motion-fell' was said once; no colour is touched`, floored && Math.abs(U.z - (1 - T.floor)) < 0.01 && Math.abs(floorS - T.fallTo * ts) < 1.5 && seen('motion-floor') && st().counts.falls === 1, { floorS: round(floorS, 100), unshortenedS: round(floorS / ts, 10), falls: st().counts.falls, uHand: st().uHand });
 		const weak = round(0.9 * T.beatMain, 100);
 		const n1 = pulses.right.length;
 		await until(() => lubs('right', n1, weak).length >= 2, 4);
@@ -890,9 +1006,13 @@ function startHeartSlice(globals, frameHooks, options) {
 		await setButton('right', 'trigger', 0, 3);
 		setDevice('right', V(0.1, 1.0, -0.36));
 		await frames(6);
+		wh.hint('open', 2);
+		await frames(6);
+		const hintWasOn = hintRing.visible && ghostR.visible;
 		await setButton('right', 'a-button', 1);
 		await setButton('right', 'a-button', 0);
 		const calm = await until(() => getSessionState().calm, 2);
+		const hintInCalm = hintRing.visible || ghostR.visible || ghostL.visible || hintBeam.visible;
 		const homed = await until(() => g().state === 'idle' && g().atDock, 3);
 		const shutSeconds = st().pinch.shutSeconds;
 		await frames(40);
@@ -902,6 +1022,9 @@ function startHeartSlice(globals, frameHooks, options) {
 		await until(() => !getSessionState().calm, 3);
 		const reopened = await until(() => !feature.shutNow, 2);
 		check('calm: when the view is live again the artery is open (no hand holds it)', reopened, st().latch);
+		const hintBack = await until(() => hintRing.visible && wh.status().hint.form === 'take', 3);
+		check('hint in calm: nothing of it is drawn in a calm state; live again, with the copy back on its stand, the same hint marks the copy to take', hintWasOn && !hintInCalm && hintBack, { hintWasOn, hintInCalm, form: wh.status().hint.form });
+		wh.hint(null, 0);
 
 		// 11 SKIP and LEAVE.
 		await rest('right');
@@ -915,17 +1038,32 @@ function startHeartSlice(globals, frameHooks, options) {
 		feature.leave();
 		await frames(4);
 		check('leave: every value back (uHand 0 0 0 0), the copy hidden, the ECG back, nothing to take', U.x === 0 && U.y === 0 && U.z === 0 && U.w === 0 && !feature.root.visible && !ecgHidden && !hands.getGrabbable(ID) && !feature.active, st().uHand);
-		check('events: taken, shut, fell, open (by hand and by itself), returning, back, put back, calm', ['heart-taken', 'artery-shut', 'motion-fell', 'artery-open', 'motion-returning', 'motion-back', 'heart-back'].every(seen), events.slice(-12));
+		check('events: taken, shut, fell (midpoint), floor, open (by hand and by itself), returning, back, put back, calm', ['heart-taken', 'artery-shut', 'motion-fell', 'motion-floor', 'artery-open', 'motion-returning', 'motion-back', 'heart-back'].every(seen), events.slice(-12));
 		const acts = (what) => events.some((e) => e.indexOf(what) === 0 && !/\(no act\)$/.test(e));
 		const noActs = (what) => events.some((e) => e.indexOf(what) === 0 && /\(no act\)$/.test(e));
-		check('events: the student\'s own acts carry the action mark (taken, shut, opened by hand, put back); what follows from them does not (fell, opened by itself, returning, back)', ['heart-taken', 'artery-shut', 'artery-open:{"auto":false}', 'heart-back:{"why":"put"}'].every(acts) && ['motion-fell', 'artery-open:{"auto":true}', 'motion-returning', 'motion-back'].every(noActs), events.slice(0, 10));
+		check('events: the student\'s own acts carry the action mark (taken, shut, opened by hand, put back); what follows from them does not (fell, floor, opened by itself, returning, back)', ['heart-taken', 'artery-shut', 'artery-open:{"auto":false}', 'heart-back:{"why":"put"}'].every(acts) && ['motion-fell', 'motion-floor', 'artery-open:{"auto":true}', 'motion-returning', 'motion-back'].every(noActs), events.slice(0, 10));
 		// The world's own factory also offers the first-minute pair.
 		let onboardDone = false;
 		wh.onboard().then(() => (onboardDone = true));
 		await frames(3);
 		const pairThere = !!hands.getGrabbable('Onboard_Ball');
+		wh.hint('onboard', 2);
+		await frames(8);
+		const ballAt = posOf(scene.getObjectByName('Onboard_Ball'));
+		const ghostOn = wh.status().hint.ghost;
+		const ghostHolder = ghostOn && ghostOn.side === 'left' ? ghostL : ghostR;
+		const palmGap = posOf(ghostHolder.getObjectByName('palm')).distanceTo(ballAt);
+		check('hint onboard 2: the ring runs IN onto the ball and a ghost hand has its palm on the ball (it closes round it)', hintRing.visible && posOf(hintRing).distanceTo(ballAt) < 0.005 && !!ghostOn && ghostOn.where === 'ball' && ghostHolder.visible && palmGap < 0.005, { ghost: ghostOn, palmGapMm: round(palmGap * 1000, 10) });
+		await until(() => (wh.status().hint.ghost || {}).opacity >= HAND_HINT.ghostOpacity - 0.01, 2);
+		lookDown(40);
+		await frames(4);
+		await take('h8b-hint-onboard');
+		lookDown(8);
 		wh.clearOnboard();
-		check('onboard: world.hands.onboard() puts the ball and the ring in place (the bench selftest proves the pair itself); clearOnboard() removes them', pairThere && !hands.getGrabbable('Onboard_Ball') && !onboardDone && !wh.onboarded, { pairThere });
+		await frames(3);
+		const hintGone = !hintRing.visible && !ghostHolder.visible;
+		wh.hint('onboard', 0);
+		check('onboard: world.hands.onboard() puts the ball and the ring in place (the bench selftest proves the pair itself); clearOnboard() removes them and their hint', pairThere && !hands.getGrabbable('Onboard_Ball') && !scene.getObjectByName('Onboard_Root').visible && hintGone && !onboardDone && !wh.onboarded, { pairThere, hintGone });
 		await rest('right');
 		// The end frame for the capture: the slice as the student finds it.
 		feature.enter();

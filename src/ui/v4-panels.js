@@ -25,7 +25,7 @@
  * lists every line with its fit (`audit:text-fits`).
  */
 import { COLORS, baselineIn, drawLine, measureLine, roundRectPath } from './text.js';
-import { MARGIN, baseHandle, drawBarIcon, drawDimmedBox, drawIcon, fitRecord, makePanel } from './layouts.js';
+import { FIT_SHARE, MARGIN, baseHandle, drawBarIcon, drawDimmedBox, drawIcon, fitRecord, makePanel } from './layouts.js';
 import { drawRail, wrapLine } from './side-panel.js';
 import { spanMetres } from '../core/layout.js';
 
@@ -99,14 +99,27 @@ function para(p, fit, id, texts, font, x, top, maxW, pitch, max, opts = {}) {
 	return Math.min(rows.length, max);
 }
 
-/** A button pill (PRIMARY: Lagoon; a drawn ">" when wide), TITLE word. */
+/** Pill width (px) a TITLE word needs: 1 degree of padding each side and
+ *  the 90 % rule of `fitRecord`. */
+function pillNeed(p, label) {
+	return measureLine(p.ctx, label, p.font('TITLE')) / FIT_SHARE + p.degPx(2);
+}
+
+/**
+ * A button pill, TITLE word. PRIMARY: Lagoon, with a drawn ">" at its right
+ * end when the pill is wide AND the word leaves the 4 degrees at each end
+ * that the mark needs (QA M-3: the word never runs into it). A SECONDARY
+ * pill (back, no) never carries the forward mark.
+ */
 function button(p, onPress, b, x, y, w, fit, primary = true) {
 	const D = p.degPx(1);
 	const title = p.font('TITLE');
 	const ctx = p.ctx;
+	const word = measureLine(ctx, b.label, title);
+	const chevron = primary && w > D * 20 && word <= (w - D * 8) * FIT_SHARE;
 	p.drawButton({ id: b.id, label: b.label, x, y, w, h: D * 4.5, font: title.css, primary, onClick: (c) => onPress && onPress(b.id, c) });
-	fit.push(fitRecord(p, `btn:${b.id}`, b.label, measureLine(ctx, b.label, title), w - D * (w > D * 20 ? 8 : 2)));
-	if (w <= D * 20) return;
+	fit.push(fitRecord(p, `btn:${b.id}`, b.label, word, w - D * (chevron ? 8 : 2)));
+	if (!chevron) return;
 	ctx.strokeStyle = COLORS.text;
 	ctx.lineWidth = p.degPx(0.2);
 	ctx.beginPath();
@@ -175,9 +188,22 @@ export function createPausePanel(o) {
 		else {
 			// Back / no LEFT (secondary), go / yes RIGHT (primary); at the bottom
 			// without tiles (the settings page), else in the primary's row.
-			const w = (full - D * 1.5) / 2;
+			// Equal halves, unless a word needs more than its half (QA M-3:
+			// «Үргэлжлүүлэх» beside «Буцах»): then the other pill keeps what its
+			// own word needs (at least 9 degrees) and the long word gets the rest.
+			const gap = D * 1.5;
+			const half = (full - gap) / 2;
+			const l = btns.find((b) => b.side === 'left');
+			const r = btns.find((b) => b.side !== 'left');
+			const keep = (b) => Math.max(D * 9, b ? pillNeed(p, b.label) + D * 0.5 : 0);
+			let wl = half;
+			if (r && pillNeed(p, r.label) > half) wl = Math.min(half, keep(l));
+			else if (l && pillNeed(p, l.label) > half) wl = full - gap - Math.min(half, keep(r));
 			const y = c.tiles ? top : p.canvasH - D * (MARGIN + 4.5);
-			for (const b of btns) button(p, onPress, b, b.side === 'left' ? left : left + w + D * 1.5, y, w, fit, b.side !== 'left');
+			for (const b of btns) {
+				const isLeft = b.side === 'left';
+				button(p, onPress, b, isLeft ? left : left + wl + gap, y, isLeft ? wl : full - gap - wl, fit, !isLeft);
+			}
 		}
 		top += D * 5.5;
 		const tw = (full - D * 2.5) / 3;

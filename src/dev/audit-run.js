@@ -182,7 +182,7 @@ export function handsAuditRows(layer = getHandsLayer(), interactions = getIntera
 				pass: (th ? !!th.pass : true) && idle && calmOk,
 				detail:
 					(th ? `${said(th)} (time scale ${th.timeScale})` : 'no selftest stored: the live look only (?dev=hands&slice=heart&only=selftest&xr=1 proves the slice)') +
-					(hs ? `; active ${hs.active}, taken ${hs.taken}, shut ${hs.shut}, fell ${hs.fell}, released ${hs.released}, done ${hs.done}, uHand ${JSON.stringify(hs.uHand)}` : '') +
+					(hs ? `; active ${hs.active}, taken ${hs.taken}, shut ${hs.shut}, fell ${hs.fell} (floor ${hs.floored}), released ${hs.released}, done ${hs.done}, uHand ${JSON.stringify(hs.uHand)}` : '') +
 					(idle ? '' : '; the slice is off but uHand is not 0') +
 					(calmOk ? '' : '; in a calm state but a hand still holds the copy'),
 				data: { selftest: th, status: hs },

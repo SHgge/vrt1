@@ -328,14 +328,16 @@ export class Panel {
 	 *
 	 * @param {{ id: string, label: string, sublabel?: string,
 	 *   x: number, y: number, w: number, h: number, font?: string,
-	 *   onClick: (controller: object|null) => void }} def
+	 *   onClick: (controller: object|null) => void, radius?: number }} def
+	 *   `radius` (px): the corner radius of a target that is no button (a
+	 *   picture card: QA M-2, a pill as tall as a card is an oval)
 	 */
-	drawButton({ id, label, sublabel, x, y, w, h, font, onClick, primary = false }) {
+	drawButton({ id, label, sublabel, x, y, w, h, font, onClick, primary = false, radius = undefined }) {
 		const ctx = this.ctx;
 		const light = this.theme === 'light';
 		// Light theme (V4 Lagoon, V4-DESIGN-SPEC 2.2): PILLS; PRIMARY = Lagoon
 		// fill, SECONDARY = raised fill, both with the Accent Deep rim, ink word.
-		roundRectPath(ctx, x, y, w, h, light ? h / 2 : Math.min(12, h / 6));
+		roundRectPath(ctx, x, y, w, h, radius !== undefined ? radius : light ? h / 2 : Math.min(12, h / 6));
 		ctx.fillStyle = light && primary ? COLORS.accent : COLORS.raised;
 		ctx.fill();
 		ctx.strokeStyle = COLORS.cyan;

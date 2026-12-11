@@ -22,6 +22,7 @@
  */
 import { COLORS, baselineIn, drawLine, measureLine, roundRectPath } from './text.js';
 import {
+	FIT_SHARE,
 	MARGIN,
 	SIZES,
 	ZONES,
@@ -274,6 +275,12 @@ export function createQuestionPanel({
  * Card widths: equal, except that a card whose label line needs more is
  * made as wide as the line needs (within 90 % of its label block) and the
  * others share the rest (QA m-5: a one-line label instead of two).
+ * Light theme (route V): when the labels need MORE than one row holds
+ * (three or four cards with long words: the four habit cards, QA V4 M-2),
+ * the cards stand in TWO rows of equal wide cards with the picture BESIDE
+ * its label, so no card reaches beyond the panel; and a card is a rounded
+ * rectangle (a pill of a card's height is an oval). In every theme a card
+ * beyond the panel's edge is a fit failure (`card:<id>:edge`).
  * States (UI-80: shape, never colour alone): 'chosen' a filled square;
  * 'dimmed' a dashed outline, not a target; 'locked' a solid thin outline,
  * not a target (S2-07: the heredity card cannot be switched; its picture
@@ -341,32 +348,66 @@ export function createCardPanel({
 		const body = p.font('BODY');
 		const pitch = D * PITCH;
 		const blockW = p.canvasW - 2 * D * MARGIN;
-		const widths = cardWidths(ctx, cards, body, blockW - (n - 1) * D * CARD_GAP, D);
+		const total = blockW - (n - 1) * D * CARD_GAP;
+		const widths = cardWidths(ctx, cards, body, total, D);
 		const labelLines = Math.max(1, ...cards.map((k) => (k.label || []).length));
-		// The picture takes what is left of the 21.7 degrees (2 lines, 2
-		// label lines and a button row leave about 4 degrees; never under 3).
-		const room = p.canvasH - top - D * (0.5 + 0.3 + 0.4) - labelLines * pitch - (hasButtons ? D * (0.75 + 4.5) : 0) - D * MARGIN;
-		const picH = Math.max(D * 3, Math.min(D * (hasButtons ? 5.5 : 6), room));
-		const ch = D * 0.5 + picH + D * 0.3 + labelLines * pitch + D * 0.4;
-		let cx = D * MARGIN;
+		const below = (hasButtons ? D * (0.75 + 4.5) : 0) + D * MARGIN;
+		// One row, unless the labels need more than it holds (QA V4 M-2).
+		// Light theme (route V) only: the pages of Scenes 0-5 keep their one
+		// row as reviewed; there a card beyond the edge is reported below.
+		const grid = p.theme === 'light' && n >= 3 && widths.reduce((a, w) => a + w, 0) > total + 0.5;
+		/** Each card's box, picture and label block (px). */
+		let cells;
+		let ch;
+		let rows = 1;
+		if (!grid) {
+			// The picture takes what is left of the 21.7 degrees (2 lines, 2
+			// label lines and a button row leave about 4 degrees; never under 3).
+			const room = p.canvasH - top - D * (0.5 + 0.3 + 0.4) - labelLines * pitch - below;
+			const picH = Math.max(D * 3, Math.min(D * (hasButtons ? 5.5 : 6), room));
+			ch = D * 0.5 + picH + D * 0.3 + labelLines * pitch + D * 0.4;
+			let cx = D * MARGIN;
+			cells = cards.map((_k, i) => {
+				const cw = widths[i];
+				const x = cx;
+				cx += cw + D * CARD_GAP;
+				return { x, y: top, w: cw, pic: { x: x + D * 0.5, y: top + D * 0.5, w: cw - D, h: picH }, lx: x + cw / 2, lw: cw - D, ly: top + D * 0.5 + picH + D * 0.3, align: 'center' };
+			});
+		} else {
+			// Two rows of equal wide cards, the picture beside its label: the
+			// picture as large as the widest label line leaves (never under 3).
+			const cols = Math.ceil(n / 2);
+			rows = 2;
+			const cw = (blockW - (cols - 1) * D * CARD_GAP) / cols;
+			ch = Math.min(D * 7.5, (p.canvasH - top - below - (rows - 1) * D * CARD_GAP) / rows);
+			const need = Math.max(0, ...cards.map((k) => Math.max(0, ...(k.label || []).map((l) => measureLine(ctx, l, body))))) / FIT_SHARE;
+			const s = Math.max(D * 3, Math.min(ch - D, D * 6, cw - D * 1.9 - need));
+			cells = cards.map((k, i) => {
+				const x = D * MARGIN + (i % cols) * (cw + D * CARD_GAP);
+				const y = top + Math.floor(i / cols) * (ch + D * CARD_GAP);
+				return { x, y, w: cw, pic: { x: x + D * 0.5, y: y + (ch - s) / 2, w: s, h: s }, lx: x + D * 1.1 + s, lw: cw - D * 1.6 - s, ly: y + (ch - (k.label || []).length * pitch) / 2, align: 'left' };
+			});
+		}
+		// Light theme: a card is a rounded rectangle, never a pill (an oval).
+		const radius = p.theme === 'light' ? Math.min(D * 1.2, ch / 2) : undefined;
 		cards.forEach((k, i) => {
-			const cw = widths[i];
-			const x = cx;
-			cx += cw + D * CARD_GAP;
-			if (k.state === 'dimmed') dimmedBox(p, x, top, cw, ch);
-			else if (k.state === 'locked') lockedBox(p, x, top, cw, ch);
+			const cell = cells[i];
+			const { x, y, w: cw } = cell;
+			if (k.state === 'dimmed') dimmedBox(p, x, y, cw, ch);
+			else if (k.state === 'locked') lockedBox(p, x, y, cw, ch);
 			else
 				p.drawButton({
 					id: k.id,
 					label: '',
 					x,
-					y: top,
+					y,
 					w: cw,
 					h: ch,
+					radius,
 					onClick: (controller) => onPress && onPress(k.id, controller),
 				});
 			if (k.picture) {
-				const rect = { x: x + D * 0.5, y: top + D * 0.5, w: cw - D, h: picH };
+				const rect = cell.pic;
 				ctx.save();
 				ctx.beginPath();
 				ctx.rect(rect.x, rect.y, rect.w, rect.h);
@@ -374,30 +415,32 @@ export function createCardPanel({
 				drawPicture(p, k.picture, rect);
 				ctx.restore();
 			}
-			let ly = top + D * 0.5 + picH + D * 0.3;
+			let ly = cell.ly;
 			(k.label || []).forEach((line, j) => {
-				drawLine(ctx, line, x + cw / 2, baselineIn(ly, pitch, body), body, {
-					align: 'center',
+				drawLine(ctx, line, cell.lx, baselineIn(ly, pitch, body), body, {
+					align: cell.align,
 					color: k.state === 'dimmed' ? COLORS.dim : COLORS.text,
 				});
 				fit.push(
-					fitRecord(p, `card:${k.id}:${j + 1}`, line, measureLine(ctx, line, body), cw - D),
+					fitRecord(p, `card:${k.id}:${j + 1}`, line, measureLine(ctx, line, body), cell.lw),
 				);
 				ly += pitch;
 			});
 			if (k.state === 'chosen') {
 				const s = D * CHOSEN_MARK_DEG * 0.7;
-				chosenMark(ctx, x + cw - D * 0.5 - s, top + D * 0.5, s);
+				chosenMark(ctx, x + cw - D * 0.5 - s, y + D * 0.5, s);
 			}
-			if (k.state === 'outlined') outlinedBox(p, x, top, cw, ch);
-			if (k.state === 'switched') switchedMark(p, x + cw - D * 0.5 - D * 1.6, top + D * 0.5, D * 1.6);
-			if (k.badge) badge(p, k.badge, x + D * 0.4, top + D * 0.4);
+			if (k.state === 'outlined') outlinedBox(p, x, y, cw, ch);
+			if (k.state === 'switched') switchedMark(p, x + cw - D * 0.5 - D * 1.6, y + D * 0.5, D * 1.6);
+			if (k.badge) badge(p, k.badge, x + D * 0.4, y + D * 0.4);
+			// No card beyond the panel's edge (QA V4 M-2).
+			if (x + cw > p.canvasW - D * MARGIN + 0.5) fit.push({ id: `card:${k.id}:edge`, text: (k.label || []).join(' '), fits: false });
 		});
 		if (hasButtons) drawButtonRow(p, c.buttons, p.canvasH - D * (MARGIN + 4.5), onPress, fit);
-		const used = top + ch + (hasButtons ? D * (0.75 + 4.5) : 0) + D * MARGIN;
+		const used = top + rows * ch + (rows - 1) * D * CARD_GAP + below;
 		fit.push({
 			id: 'height',
-			text: `${n} cards, ${labelLines} label lines`,
+			text: `${n} cards${grid ? ' in two rows' : ''}, ${labelLines} label lines`,
 			mm: Math.round((used / p.pxPerMetre) * 10000) / 10,
 			limitMm: Math.round((p.canvasH / p.pxPerMetre) * 10000) / 10,
 			fits: used <= p.canvasH + 0.5,
