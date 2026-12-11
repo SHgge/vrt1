@@ -1,59 +1,58 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 23:31 +0800 | HEAD at update: 6606e2d (+ this commit) | Branch: dev
+Updated: 2026-12-11 23:47 +0800 | HEAD at update: a9eab30 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
-T-006 released; waits on the owner's headset run (DC-033 stopwatch, DC-032 fps, DC-031 text, DC-023/024; DC-023..039).
+Route V (`?preview=1&u02=1`) is the lesson under work; nothing of it is released.
 
-ACTIVE: T-010 director/teacher feedback (D-053): docs/agent/tasks/T-010-director-teacher-feedback.md.
-Previous: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/tasks/T-008-update02-simpler-body-ride.md.
-  D-046 experience first / WOW -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
-  D-047/D-048 wave 2 DONE; LESSON V3.1 BUILT ebdfc1f (W0-W8).
-  D-050 narration sheet docs/lesson/NARRATION.md. Ref video stills scratchpad/yt-ref: never commit.
-  HEADSET 2026-12-11 08:35Z (8082 @2e98201): 90 fps, approach + ride PASS (hitch fixed).
-  HEADSET TEST: port 8082, worktree scratchpad/headset-test @ ee13696 (LAN 192.168.0.164) (DEV_PORT=8082 bash tools/dev.sh there).
-  u01 34/35 under load (qa F-8): rerun quiet before release. Byte gate = perf.sh --prod (PERF_BUDGET E.1.0).
-T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
+ACTIVE: T-011 hands-on study (D-055): docs/agent/tasks/T-011-hands-on-study.md.
+  The owner tried V4 and found it "too boring, like a recording; children want to try things with their own hands".
+  V4 page-flow polish is STOPPED. Rule 8 of UI_RULES (aim / press / hold only; no grab, no hand tracking) is open.
+  Raw ideas M-01..M-25: docs/lesson/V5-CANDIDATE-MECHANICS.md (not decisions).
+T-010 (D-053/D-054, director + teacher feedback) is BUILT as V4: lesson d4a10c9, stroke fix ee13696; audits 26/26 on
+  main / short / demo; route V gate 500,344 of 505,000 B gzip (v/ split c54d5f2). Task file T-010-director-teacher-feedback.md.
+T-009 (D-046..D-052: closer section M 145, wall close-up M 3000) done up to 6b673e1. T-008 / T-007 are the bases.
+HEADSET TEST: port 8082, worktree scratchpad/headset-test @ ee13696, LAN https://192.168.0.164:8082/?preview=1&u02=1&fps=1
+  (DEV_PORT=8082 bash tools/dev.sh start|stop there; the LAN address changes). Last report 2026-12-11 08:35Z: 90 fps.
+D-050: the owner records Mongolian narration (docs/lesson/NARRATION.md, now №1-83); no audio integration yet.
 
 ## Next (ordered)
 
-1. T-008/T-009: owner headset on 8082 (close-up DC-079, section DC-077), narration files (D-050) -> sound integration.
-2. Biology teacher reads new student lines (SCRIPT 31-43), TEACHER_GUIDE, WORKSHEET (D-025 item 6: no release before).
-3. Then: fix what they find; release/* branch for the owner to merge (each push needs the owner's OK).
+1. T-011 step 1: collect the four studies, commit each, then write docs/lesson/V5-STUDY-SYNTHESIS.md and report to the
+   owner in Mongolian: why V4 is passive (numbers), the options, ONE recommended concept, rules to amend, first slice.
+2. T-011 step 3: build the first hands-on vertical slice on a dev link (owner: "build, do not ask"; dev-only until chosen).
+3. Still owed from V4: qa findings, bio review of the V4 build, the teacher's read of SCRIPT 45 (D-025 item 6: no release
+   before it), owner's push OK for any release.
 
 ## Uncommitted work expected
 
-- D-051/D-052 commits since 053826e: d408d86, ff4c970, 2e98201 (M 145), a6d0fdc, 7cd4994, 3c607b2 (close-up wired).
-  art D-052 close-up DONE a6d0fdc (M 3000, lining 4 um -> V.note.21; xr: tilt 30). sim close-up particles DONE 7cd4994.
-- xr close-up wired DONE 3c607b2 (L3W, audits 23/23). Owner headset 08:35-09:00Z on 2e98201: 90 fps, approach + ride PASS.
-- lesson DONE 1500ef3 (DRAFT V4-02.cap.3 + №46). sound DONE 8d11a5e (L3W step pair 4: headset ear check
-  with DC-079). bio close-up DONE e9575dd (PASS-WITH-FIXES).
-- T-009 close-up DONE (a93615f, 61a7fa0, 6b673e1). T-010 wave 1 DONE (bio 5aa22ac, design 6bffd03 + D-054, plan 25e9161).
-- WAVE 2a DONE: bio 09bf61b, sound 7263a0e, render split c54d5f2, xr c0c0531, art c435caa, sim 3dca60e.
-  render Dusk Blue d6c40f5, xr world wiring 11617f6 DONE. lesson V4 BUILT d4a10c9 + stroke fix ee13696
-  (26/26 main/short/demo). RUNNING (snapshot refs/wip/20261211-233127): qa full V4 pass (tools, src/dev, DEVICE_CHECKS, docs/reviews/qa-2026-12-11-v4.md, evidence T-010/qa).
-  NEXT: bio build review on qa shots; fixes; owner headset (link sent at d4a10c9); narration №47-83 + №29. Open: bio amend F-153 (g)
-  (sinking from ~20); xr age read-out on the lever plate (then NOTE.note.12 returns); qa prod-build audit names.
-  render GLSL minifier DONE 6f199b2 (gzip -4.2 kB; qa: audit line-width row fails on prod builds, terser names).
-  bio DONE 4d8ad02 (M rule: use 165 not 160; V.note.20 after NOTE.note.5 -> lesson; close-up rules D-5 sent to art).
-- NEXT: sim particle paths in the close-up, xr close-up level + fades, lesson W4 pages, render cost, refresh 8082, link.
-  MASTER_PROMPT/st1/st2/emergency.js not ours.
+- RUNNING, T-011 studies (docs only, one file each):
+  realism-researcher -> docs/research/R14-hands-on-engagement.md
+  lesson-designer -> docs/lesson/V5-HANDS-ON-STUDY.md
+  xr-interaction-engineer -> docs/reviews/xr-2026-12-12-hands-on-feasibility.md
+  biomedical-content-expert -> docs/reviews/bio-2026-12-12-hands-on-mechanics.md (+ docs/content/FACTS.md rows)
+- RUNNING, V4 QA pass (snapshot refs/wip/20261211-234724): qa-verifier -> tools/*, src/dev/* (audit-run, scene-play, page-capture,
+  scene-u02-audio, v4-cue-levels), docs/agent/DEVICE_CHECKS.md, docs/reviews/qa-2026-12-11-v4.md, evidence T-010/qa.
+- If an agent is lost, re-launch it from the brief in T-011 (studies) or T-010 (qa).
+- Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
 
 ## Waiting on user
 
-- Headset run (T-006 DC-023..039 and Update 01 DC-040..058); biology teacher read; push OK for any release.
+- The direction after the study (T-011). Headset feedback on V4 details is superseded by D-055.
+- Narration recordings; the biology teacher's read; push OK for any release; ECG colour; Inter-*.woff2 deletion.
 
 ## Do not
 
 - Never commit on or push to main. No student-facing medical text or number without a FACTS row and bio review.
-- Never copy, trace, embed or commit the teacher's pptx pictures (.claude/state/teacher-ppt/). No CC BY-SA/NC/ND assets.
-- Never `pkill -f cdp-shot.js` (kills other agents' captures).
+- Never copy, trace, embed or commit the teacher's pptx pictures (.claude/state/teacher-ppt/) or scratchpad/yt-ref stills.
+- No CC BY-SA/NC/ND assets. Never `pkill -f cdp-shot.js` (kills other agents' captures).
+- Never delete headset reports in .claude/state/device-reports/.
 
 ## Environment notes
 
-- Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (source tools/env.sh). Dev server: bash tools/dev.sh start|status
-  (LAN address changes; restart after webpack config changes). Live reload off.
-- Blender 5.3: /Applications/Blender.app/Contents/MacOS/Blender, headless only; heart: tools/blender/heart.py + heart_bake.py.
-- origin = https://github.com/SHgge/vrt1.git (public). No gh CLI; push works (osxkeychain). Pages deploy on main.
-- Verify a set alone: worktree of HEAD + the set + node_modules symlink, check.sh. Headset reports: .claude/state/device-reports/.
+- Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (source tools/env.sh). Dev server: bash tools/dev.sh start|status (8081).
+- Byte gate = bash tools/perf.sh --prod (reads the v/ route-V bundle). Strings: node tools/strings-from-script.mjs (main session only).
+- Blender 5.3 headless: /Applications/Blender.app/Contents/MacOS/Blender. origin = https://github.com/SHgge/vrt1.git (public).
+- Verify a file set alone: worktree of HEAD + the set + node_modules symlink, then bash tools/check.sh.
+- Commit trailer from 2026-12-11 23:40: Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>.

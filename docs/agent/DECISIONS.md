@@ -752,3 +752,19 @@ adult ride test; fallbacks: wider window, then today's pod. (4) Mood: backdrop D
 warmer key light, new UI palette (warm-white cards, Lagoon Cyan main buttons, Mint only for learning / rescue / healthy-habit
 moments - never for a disease step, bio teacher-spec ruling). (5) Budget: V4 UI <= 5,000 B gzip net.
 Owners: per the spec's part 5 build list. Device checks DC-UI-52..57.
+
+## D-055 Route V4 is "too boring, like watching a recording": study every way to make it hands-on (owner)
+
+Date: 2026-12-11 23:44 +0800
+By: the owner, after trying V4 on the headset ("daraah tosol ni saijirsan omnoh 3n ogson prompt deer vndesleed saijirsan
+deerdsen zvil vnheer alga heterhii uitgartai heterhii heviin engiin baina hvvhdvvd zvgeer l bichleg vzeheesee ilvv ooriin
+garaar turshij vzeh hvsel ermelzeltei baih bolno heterhii uitgartai baina vvniig gvn shalgaad saijruulj boloh bvren
+bolomjiig sudal"): the three rounds of improvements lifted nothing; it is too boring and too plain; children will want
+to try things with their own hands rather than just watch a recording; check deeply and study every possibility.
+Decision: (1) Stop polishing V4's page flow. (2) Run T-011: a measured audit of why V4 is passive, research on hands-on VR
+learning and on what Quest 3S WebXR allows, bio rulings on which hands-on mechanics are true, an xr feasibility review,
+and concept options; the rule "one controller: aim, press, hold; no grab, no hand tracking" (UI_RULES rule 8, UI-70,
+UI-74) and the text-first page flow are OPEN for change. (3) D-053's teacher spine stays binding. (4) The main session
+synthesises, recommends one concept and builds a first slice the owner can feel on the headset.
+Why: the owner's own headset judgement after V4; R5 Q6 had already named "pure observation" and "too much reading" as the
+documented failures of comparable titles.
