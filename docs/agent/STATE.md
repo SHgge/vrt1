@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 08:50 +0800 | HEAD at update: 90b411c (+ this commit) | Branch: dev
+Updated: 2026-12-11 09:40 +0800 | HEAD at update: d7005cd (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -37,9 +37,10 @@ Open minor: fov-16 specks; Inter-*.woff2 deletion (owner OK); r-5 Cockpit_Sill (
 
 ## Uncommitted work expected
 
-- RUNNING (D-049 follow-ups): render -> PERF_BUDGET + docs/reviews/render-2026-12-11-d049.md (no src); art -> src/bio/cutaway.js,
-  src/dev/scene-u02-art.js, ART_BIBLE V.12, evidence T-009/closer-art; bio -> docs/reviews/bio-2026-12-11-look-pass.md (+FACTS/SCRIPT if ruled).
-  lesson -> u02-lesson.js W7 (bio D-1/D-2), NARRATION №45 (D-3), audit rows. If lost, re-launch from these lines. MASTER_PROMPT.md, st1/st2.txt, src/lesson/emergency.js EOF change: not ours.
+- PARTIAL, NOT COMMITTED (session ended; agents stopped, unverified, check.sh not run): art -> src/bio/cutaway.js,
+  src/dev/scene-u02-art.js; lesson -> src/scenes/u02-lesson.js, src/dev/audit-run.js, docs/lesson/NARRATION.md. Snapshot wip/20261211-141252.
+  Render left no files. Bio review text exists only in the transcript (owner paused saving it). Resume the agents on owner's go.
+  MASTER_PROMPT.md, st1/st2.txt, src/lesson/emergency.js EOF change: not ours.
 
 ## Waiting on user
 
