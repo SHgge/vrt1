@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 15:55 +0800 | HEAD at update: af7e109 (+ this commit) | Branch: dev
+Updated: 2026-12-11 15:58 +0800 | HEAD at update: a6d0fdc (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -36,7 +36,8 @@ Open minor: fov-16 specks; Inter-*.woff2 (owner OK); r-5 Cockpit_Sill; ECG colou
   thin line at section scale -> D-052 wall close-up 5b6e9db).
 - RUNNING (mid-edit, snapshot refs/wip/20261211-155537): xr -> L3 card band move for M ~160 (params-v31 SECTION_SCALE), AP-4 glide patch, UI_SideCard_Wide split; files
   src/core, src/ui, src/scenes/{u02-world,stage,upload-gate}.js, UI_RULES, DEVICE_CHECKS, evidence T-009/zoom2.
-  art -> D-052 src/bio/wall-closeup.js (new), model-material.js, scene-u02-art.js, ART_BIBLE V.13, evidence T-009/wallcu.
+  art D-052 close-up DONE a6d0fdc (M 3000, lining 4 um -> V.note.21; xr: tilt 30). sim -> src/sim/wall-ldl.js (new),
+  audits-v31.js, a dev hook, evidence T-009/wallcu-ldl.
   bio DONE 4d8ad02 (M rule: use 165 not 160; V.note.20 after NOTE.note.5 -> lesson; close-up rules D-5 sent to art).
 - NEXT: sim particle paths in the close-up, xr close-up level + fades, lesson W4 pages, render cost, refresh 8082, link.
   MASTER_PROMPT/st1/st2/emergency.js not ours.
