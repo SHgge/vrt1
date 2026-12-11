@@ -38,8 +38,7 @@ HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 0e05ca0, LAN https:/
   (setNarrowing / setSupply / setMotion / setCoronaryGlow, hand-sized copy), scene-u02-art.js, ART_BIBLE V.15;
   sim -> twin-model.js, audits-v31.js (heart-squeeze 5578cde and rescue-v5 1288b12 committed);
   sound -> src/audio/*, SOUND_LIST part U (SND-HAND-BEAT at the ear, squeeze / gauge layers).
-- V4 QA pass committed 773868c (FAIL: M-1 quiz score double count on «Дахин», M-2 habit card 4 cut off, M-3 settings
-  button overflow, M-4 step plate over the embolus picture). Fix after the hands slices.
+- V4 QA 773868c FAIL: M-1 quiz double count (lesson, in work), M-2 habit card 4 cut off, M-3 settings button, M-4 step plate (xr).
 - Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
 
 ## Waiting on user
