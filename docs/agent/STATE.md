@@ -29,15 +29,13 @@ HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 025f4f5, LAN https:/
 
 - COMMITTED tonight: studies (R14 ae1ebd5, lesson 26c785a, bio a9c2abf, synthesis df320a2); hands layer 0e05ca0; kit ad94abe;
   sim 5578cde, 1288b12, 6691533; SLICE A ef60844 + baf0a71 + ace9d21; modules B a87703d, C 42a502a; sound 18fc220.
-  Links (8082 @ baf0a71): lesson `?preview=1&u02=1&hands=1`; free play `?dev=hands` and `?dev=hands&slice=heart`.
+  Links on 8082: lesson `?preview=1&u02=1&hands=1`; free play ?dev=hands, ?dev=hands&slice=heart, ?dev=hands-rescue, ?dev=twin-lab.
 - BUILD RUNNING (agents mid-edit, not committable yet; snapshot refs/wip/20261212-024637), one file set each:
   xr#1 -> wiring SLICE B (module a87703d, note scratchpad/slice-b-wiring.md) and SLICE C (module 42a502a, note in its file
     comment) into u02-world.js as world.hands.rescue / world.hands.twin; hints; hands.js lift() zone fix; audit rows.
   bio -> ruling R-1 DONE 16704bd (D-059: twin counts FIXED 11 / 9 / 7 / 5, only who is redrawn); now Part 2: the review of
     slices A / B / C in docs/reviews/bio-2026-12-12-hands-slices-build.md.
   sim -> twin-model.js counts (R-1), audits-v31.js. xr#3 -> twin-lab.js result event with chip sets; re-capture result frames.
-  Free play on 8082: ?dev=hands, ?dev=hands&slice=heart, ?dev=hands-rescue, ?dev=twin-lab.
-  sound DONE 18fc220 (handsSound; calls sent to xr#1 and xr#2; lesson must drop sndMark() at artery-shut).
   lesson -> H8-01 (rescue), HT-01 (twins), `route=hands`: src/lesson/*, u02-lesson.js, scene-play.js, docs/lesson/*.
 - V4 QA 773868c: M-1..M-4, m-1, m-5 FIXED and proven on the route (baf0a71, ace9d21); m-2, m-3, m-4, m-6 open.
 - Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
