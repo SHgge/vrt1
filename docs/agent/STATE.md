@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 17:40 +0800 | HEAD at update: 61a7fa0 (+ this commit) | Branch: dev
+Updated: 2026-12-11 17:45 +0800 | HEAD at update: 6b673e1 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -17,7 +17,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   Sound burst fix afa115e. Route V audit 22/22 (lesson 14a6522).
   HEADSET 06:41Z (8082 @25d964a): approach in/out PASS, ride one 29 ms hitch -> FIXED 37656a0 (packed geometries
   warmed at boot); re-run DC-W3-RIDE; qa window fields DONE 70488d1.
-  HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 3c607b2 (DEV_PORT=8082 bash tools/dev.sh there).
+  HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 6b673e1 (DEV_PORT=8082 bash tools/dev.sh there).
   u01 34/35 under load (qa F-8): rerun quiet before release. Byte gate = perf.sh --prod (PERF_BUDGET E.1.0).
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 
@@ -34,8 +34,8 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
 - xr close-up wired DONE 3c607b2 (L3W, audits 23/23). Owner headset 08:35-09:00Z on 2e98201: 90 fps, approach + ride PASS.
 - lesson DONE 1500ef3 (DRAFT V4-02.cap.3 + №46). sound DONE 8d11a5e (L3W step pair 4: headset ear check
   with DC-079). bio close-up DONE e9575dd (PASS-WITH-FIXES).
-- bio fixes: lesson a93615f, art 61a7fa0 DONE. RUNNING sim (final audit; snapshot refs/wip/20261211-174053) -> ldl-entry, wall-ldl,
-  audits-v31, u02-world (C-2, C-6 NOTE.note.12 out, C-7), evidence wallcu-route/section-25-c7*. Then 8082 -> HEAD, link.
+- bio close-up fixes DONE: lesson a93615f, art 61a7fa0, sim 6b673e1. NO AGENT RUNNING. Open: bio amend F-153 (g)
+  (sinking from ~20); xr age read-out on the lever plate (then NOTE.note.12 returns); qa prod-build audit names.
   render GLSL minifier DONE 6f199b2 (gzip -4.2 kB; qa: audit line-width row fails on prod builds, terser names).
   bio DONE 4d8ad02 (M rule: use 165 not 160; V.note.20 after NOTE.note.5 -> lesson; close-up rules D-5 sent to art).
 - NEXT: sim particle paths in the close-up, xr close-up level + fades, lesson W4 pages, render cost, refresh 8082, link.
