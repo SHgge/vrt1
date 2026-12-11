@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 11:45 +0800 | HEAD at update: d408d86 (+ this commit) | Branch: dev
+Updated: 2026-12-11 13:10 +0800 | HEAD at update: 5b6e9db (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -33,12 +33,13 @@ Open minor: fov-16 specks; Inter-*.woff2 (owner OK); r-5 Cockpit_Sill; ECG colou
 
 ## Uncommitted work expected
 
-- Committed: art 053826e, lesson 14a6522, render review cdb1ada (AP-4 card upload in glide frame 1 + 2.55 MB card upload FAIL;
-  patch .claude/state/render-d049-glide-upload.patch), art D-051 step 1 d408d86 (M 110 only; card band limits height).
-- RUNNING, sim D-051 (uncommitted, mid-edit; snapshot refs/wip/20261211-151437): sim/ldl-entry.js, sim/cutaway.js (flow over SECTION_PIECE),
-  audits-v31.js, params-v31 comment, u02-world.js wiring, evidence T-009/ldl.
-- NEXT after sim: xr -> L3 card band lower/side so M ~160 fits; glide-upload patch; wide card split (UI_SideCard_Wide 855x340);
-  stale comments. Then bio (M/labels, F-185, particles, look-pass review text), render cost, refresh 8082, send link to owner.
+- Committed: art 053826e, lesson 14a6522, render cdb1ada, art D-051 d408d86 (M 110), sim D-051 ff4c970 (particles; read as a
+  thin line at section scale -> D-052 wall close-up 5b6e9db).
+- RUNNING: xr -> L3 card band move for M ~160 (params-v31 SECTION_SCALE), AP-4 glide patch, UI_SideCard_Wide split; files
+  src/core, src/ui, src/scenes/{u02-world,stage,upload-gate}.js, UI_RULES, DEVICE_CHECKS, evidence T-009/zoom2.
+  art -> D-052 src/bio/wall-closeup.js (new), model-material.js, scene-u02-art.js, ART_BIBLE V.13, evidence T-009/wallcu.
+  bio -> docs/reviews/bio-2026-12-11-d051.md + bio-2026-12-11-look-pass.md, FACTS/SCRIPT/GLOSSARY.
+- NEXT: sim particle paths in the close-up, xr close-up level + fades, lesson W4 pages, render cost, refresh 8082, link.
   MASTER_PROMPT/st1/st2/emergency.js not ours.
 
 ## Waiting on user
