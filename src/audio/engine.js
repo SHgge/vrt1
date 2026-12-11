@@ -1248,6 +1248,10 @@ export function resetBuild() {
 
 // ── Update 02: the body, the zoom levels, the ride (SOUND_LIST part V)
 /** 'L0'..'L4' or 0..4 -> 0..4 (NaN for anything else). */
+/** D-052: the sub-level step inside audio level 3 (L3 <-> L3W) and its
+ *  SND-MAG-STEP pair (SOUND_LIST V.2). */
+export const SUB_LEVEL_STEP = Object.freeze({ level: 3, pair: 4 });
+
 function levelOf(n) {
 	const v = typeof n === 'string' ? parseInt(n.replace(/^L/i, ''), 10) : n;
 	return Number.isFinite(v) && v >= 0 && v <= 4 ? Math.floor(v) : NaN;
@@ -1289,9 +1293,16 @@ export function enterAudioBody(opts) {
  *   4 inside the LAD in the pod: the beat at the pod's monitor (GAUGE, -4,
  *     real speed), the bed through the pod's wall (SND-RIDE-BED waiting,
  *     -2), the room tone at -20; startRide() from here.
+ * D-052: L3W, the wall close-up of the section, is a sub-level of L3 with
+ * L3's mix (the room, ROOM at the monitor, the section's flow): the world
+ * calls setLevel(3) for it too. A setLevel(3) while level 3 already holds
+ * in the route-V room is that step (L3 <-> L3W; the world fires level 3
+ * only for a real level change) and plays SND-MAG-STEP pair 4 (277/233 Hz,
+ * the deeper step's pair, as L3 <-> L4), the 6 dB dip and nothing else:
+ * the ambience stays L3's. `opts.sub` (0: none, 1..4: the pair) overrides.
  * opts: { fade, cue (false: no pair), heart (true / false / kept), flow
- * (level 4: the bed's flow, default 1) }. A running ride ends without its
- * stop cue. Returns false for an unknown level.
+ * (level 4: the bed's flow, default 1), sub }. A running ride ends without
+ * its stop cue. Returns false for an unknown level.
  */
 export function setLevel(level, opts) {
 	const o = opts || EMPTY;
@@ -1299,7 +1310,9 @@ export function setLevel(level, opts) {
 	if (!Number.isFinite(lv)) return false;
 	touch();
 	if (lv <= 2) presetBodyComp();
-	const ok = core.setLevel(lv, { fade: o.fade, heart: o.heart, flow: o.flow, cue: o.cue });
+	const st = core.state;
+	const sub = o.sub !== undefined ? o.sub : lv === SUB_LEVEL_STEP.level && st.level === lv && st.room && st.u2 ? SUB_LEVEL_STEP.pair : 0;
+	const ok = core.setLevel(lv, { fade: o.fade, heart: o.heart, flow: o.flow, cue: o.cue, sub });
 	afterChange();
 	pumpIfIdle();
 	return ok;

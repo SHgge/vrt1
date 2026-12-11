@@ -9,7 +9,9 @@
  *                  follows the glide's own speed profile (zero at rest, flat
  *                  in the cruise: no peak), its cut-off opening 170 -> 400 Hz
  *                  on the way in (nearer), closing on the way out
- *   SND-TIME-HOLD  the hold lever, `time` (W4, the decades): a dark warm
+ *   SND-TIME-HOLD  the hold lever, `time` (W4, the decades; in the wall
+ *                  close-up L3W, D-052, on the close-up's own timeline,
+ *                  `world.cut.closeUp.timeline`): a dark warm
  *                  wash (low-pass 380 Hz, Q 1.2, the section flow's own filter
  *                  type) rising 3 dB over the stretch, a quiet low tone rising
  *                  a minor third (165 -> 196 Hz) and its fifth growing in
@@ -201,7 +203,8 @@ export function toolHoldStop(c, kind) {
 
 /**
  * The lesson's controller (see the file comment). `world.approach` gives
- * `moving` and `status().plan`; `lever` the hold lever (running, symbol,
+ * `moving` and `status().plan`, `world.cut.closeUp.timeline` the wall
+ * close-up's hold (optional); `lever` the hold lever (running, symbol,
  * mesh); `story` the section story (age / clotHold / tools holds, the
  * tools' state and after-stent timeline); `anchor` where the section's
  * sounds come from (Model_Cutaway).
@@ -214,7 +217,7 @@ export function createU02Sound({ world, lever, story, anchor = null, deflateS = 
 	let approachLeft = 0;
 	let deflated = false;
 	let withdrawn = false;
-	const counts = { approach: 0, time: 0, clot: 0, wire: 0, balloon: 0, stent: 0, deflate: 0, withdraw: 0 };
+	const counts = { approach: 0, time: 0, timeWall: 0, clot: 0, wire: 0, balloon: 0, stent: 0, deflate: 0, withdraw: 0 };
 	const flow = { flow: 1 };
 	const at = { object: anchor };
 	// Scratch read by the named core functions below.
@@ -237,8 +240,16 @@ export function createU02Sound({ world, lever, story, anchor = null, deflateS = 
 	const fToolStart = (c) => toolHoldStart(c, kind, gauge, inBand);
 	const fToolStop = (c) => toolHoldStop(c, kind);
 
+	/** The hold the lever runs: `time` in the wall close-up (D-052, L3W)
+	 *  is the close-up's own age timeline (`world.cut.closeUp.timeline`,
+	 *  null off L3W), else the section's (story.age.hold). */
 	function timeline(sym) {
-		return sym === 'time' ? story.age.hold : sym === 'clot' ? story.clotHold.hold : story.tools.hold;
+		if (sym === 'time') {
+			const cu = world.cut && world.cut.closeUp;
+			const wall = cu ? cu.timeline : null;
+			return wall || story.age.hold;
+		}
+		return sym === 'clot' ? story.clotHold.hold : story.tools.hold;
 	}
 	/** progress / remain / overall of the stretch in force; false when done. */
 	function measure(h) {
@@ -283,6 +294,7 @@ export function createU02Sound({ world, lever, story, anchor = null, deflateS = 
 			withAudioCore(fToolStart);
 		}
 		counts[sym === 'time' ? 'time' : sym]++;
+		if (sym === 'time' && h !== story.age.hold) counts.timeWall++;
 	}
 	function stopHold(sym) {
 		if (sym === 'time') withAudioCore(fTimeStop);

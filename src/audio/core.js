@@ -834,7 +834,10 @@ export function createAudioCore(graph) {
 	 * the room tone at -20 in the cockpit colour. o: { fade (s, default 0.5:
 	 * every ramp and the SND-MAG-STEP dip), cue (false: no MAG-STEP pair),
 	 * heart (true: start the beat; false: heartbeat off; default: kept on
-	 * or off), flow (level 4: the bed's flow, default 1) }.
+	 * or off), flow (level 4: the bed's flow, default 1), sub (1..4: a step
+	 * between a level and its sub-level inside the same audio level, D-052
+	 * L3 <-> L3W, the wall close-up: the mix stays, one MAG-STEP pair `sub`
+	 * plays as for any zoom fade) }.
 	 */
 	function setLevel(n, o) {
 		const lv = Math.max(0, Math.min(4, n | 0));
@@ -917,7 +920,12 @@ export function createAudioCore(graph) {
 		// SND-MAG-STEP: one pair per zoom fade (L0-L1 pair 1 ... L3-L4 pair
 		// 4; the same pairs on the way back). None in a calm state (a fade
 		// is not started while calm) and none on entering route V.
-		if (o.cue !== false && from >= 0 && from !== lv && !sessionMuted()) api.magStep(Math.max(from, lv), Math.min(0.5, fade));
+		// D-052: L3 <-> L3W (its wall close-up) is one world fade inside
+		// audio level 3: the same treatment, the pair `o.sub`.
+		if (o.cue !== false && from >= 0 && !sessionMuted()) {
+			if (from !== lv) api.magStep(Math.max(from, lv), Math.min(0.5, fade));
+			else if (o.sub > 0) api.magStep(o.sub, Math.min(0.5, fade));
+		}
 		return true;
 	}
 
