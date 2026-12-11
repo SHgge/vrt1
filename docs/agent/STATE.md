@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 17:17 +0800 | HEAD at update: 8d11a5e (+ this commit) | Branch: dev
+Updated: 2026-12-11 17:19 +0800 | HEAD at update: e9575dd (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -29,13 +29,14 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
 
 ## Uncommitted work expected
 
-- Committed: art 053826e, lesson 14a6522, render cdb1ada, art D-051 d408d86 (M 110), sim D-051 ff4c970 (particles; read as a
-  thin line at section scale -> D-052 wall close-up 5b6e9db).
+- D-051/D-052 commits since 053826e: d408d86, ff4c970, 2e98201 (M 145), a6d0fdc, 7cd4994, 3c607b2 (close-up wired).
 - xr DONE 2e98201: M 145 (160/165 do not fit), elev 13.1, split side card, AP-4 fix; DC-077/078. Gzip headroom 9.3 kB.
   art D-052 close-up DONE a6d0fdc (M 3000, lining 4 um -> V.note.21; xr: tilt 30). sim close-up particles DONE 7cd4994.
 - xr close-up wired DONE 3c607b2 (L3W, audits 23/23). Owner headset 08:35-09:00Z on 2e98201: 90 fps, approach + ride PASS.
 - lesson DONE 1500ef3 (DRAFT V4-02.cap.3 + №46). sound DONE 8d11a5e (L3W step pair 4: headset ear check
-  with DC-079). RUNNING: bio -> docs/reviews/bio-2026-12-11-closeup.md, FACTS/SCRIPT/GLOSSARY (close-up look, caption, teacher paragraph).
+  with DC-079). bio close-up DONE e9575dd (PASS-WITH-FIXES).
+- RUNNING bio fixes: lesson -> plan-u02, u02-lesson W4 (V4-02.cap.3 page), NARRATION №46, TEACHER_GUIDE C-1;
+  sim -> ldl-entry/wall-ldl/audits-v31 + u02-world notes (C-2, C-7); art -> wall-closeup.js, model-material, ART_BIBLE, evidence wallcu (C-3..C-5).
   render GLSL minifier DONE 6f199b2 (gzip -4.2 kB; qa: audit line-width row fails on prod builds, terser names).
   bio DONE 4d8ad02 (M rule: use 165 not 160; V.note.20 after NOTE.note.5 -> lesson; close-up rules D-5 sent to art).
 - NEXT: sim particle paths in the close-up, xr close-up level + fades, lesson W4 pages, render cost, refresh 8082, link.
