@@ -411,6 +411,25 @@ export function setFloorHeight(root, y) {
 	floor.updateMatrixWorld(true);
 }
 
+/**
+ * Route V (UI-149, J.20 ruling 2; J.22 ruling 4): the cockpit parts drawn
+ * WITH the pod hull in the ride (L4), by the pod's form (src/bio/pod.js
+ * POD_FORMS, `Pod_Hull.userData.podForm`). The panorama pod (D-054 (3),
+ * V4-DESIGN-SPEC 3.2) brings its own level sill ring at -27.8 and has no
+ * hoop: the graphite console ring (seen over the pod's sill as a dark hump)
+ * and the lamp (it hangs from the hidden hoop) are not drawn with it. The
+ * fallbacks (window, classic) keep both, as before.
+ */
+const POD_COCKPIT_PARTS = Object.freeze({
+	panorama: Object.freeze([]),
+	window: Object.freeze(['Cockpit_Console', 'Cockpit_Lamp']),
+	classic: Object.freeze(['Cockpit_Console', 'Cockpit_Lamp']),
+});
+export function podCockpitParts(root, podForm) {
+	const names = POD_COCKPIT_PARTS[podForm] || POD_COCKPIT_PARTS.classic;
+	return names.map((n) => root.getObjectByName(n)).filter(Boolean);
+}
+
 /** Show or hide the scale rod (S0-06 last mark; lesson decides when). */
 export function setScaleRodVisible(root, visible) {
 	const rod = root.getObjectByName('Cockpit_ScaleRod');

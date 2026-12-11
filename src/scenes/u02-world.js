@@ -58,10 +58,11 @@ import { BODY, BODY_UI, FAR_UI, FLOOR_POOL, MOOD, SECTION_V31, WALL_CU, ZOOM, ri
 import { BODY_LEVELS, createBody } from '../bio/body.js';
 import { LEGEND, faceEye, roomPoint } from '../core/room-layout.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
+import { MARK_COLORS, hitPlane, markMaterial, markMesh, ringGeometry } from '../core/room-marks.js';
 import { META, STRINGS, fill, groupDigits } from '../lesson/strings.js';
 import { ROUTE_V_RIDE_S, applyRidePreset, computeRideProfile, createRideController, getRideLedger, getRideSettings, parseRideMotionTest, parseRidePreset, routeVMotionPreview, setRideAsCell } from '../core/ride.js';
 import { SECTION_MAGNIFICATION, SECTION_SCALE } from '../sim/params-v31.js';
-import { WALL_CENTRE_Y, WALL_MAGNIFICATION, createWallCloseUp } from '../bio/wall-closeup.js';
+import { WALL_CENTRE_Y, WALL_MAGNIFICATION, createCloseupWhiteCell, createWallCloseUp } from '../bio/wall-closeup.js';
 import { WALL_LDL, createWallCloseUpLdl } from '../sim/wall-ldl.js';
 import { WORLD_MIX_UNIFORMS, addWorldFadeGuard, isWorldFadeRunning, startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
 import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
@@ -80,6 +81,7 @@ import { HEART_PHASE } from '../bio/heart-model.js';
 import { REPLAY } from '../sim/clot.js';
 import { createBodyFlow } from '../bio/body-flow.js';
 import { createCardiacDriver } from '../sim/cardiac.js';
+import { createCloseupWhite } from '../sim/closeup-white.js';
 import { createCountdownMark } from '../core/countdown-mark.js';
 import { createCutawayFlow } from '../sim/cutaway.js';
 import { createHandle } from '../core/handle.js';
@@ -91,8 +93,8 @@ import { createRideWall } from '../bio/wall.js';
 import { createRoomLegend } from '../core/room-legend.js';
 import { createTestMark } from '../core/countdown-mark.js';
 import { createU02Room } from '../core/u02-room.js';
-import { hitPlane } from '../core/room-marks.js';
 import { placeOnShell } from '../core/layout.js';
+import { podCockpitParts } from '../core/cockpit.js';
 import { routeUi } from './stage.js';
 
 // V4 (D-054): the stage builds route V's pause handle, pause panel and END
@@ -199,14 +201,22 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	// ride (L4, with the pod, switched in the same covered swap); at L0-L3
 	// the still near frame is the UI layer and the student's own floor disc
 	// (`Cockpit_Floor`, on the tracked floor), with the room's floor pool at L0.
-	const podParts = ['Cockpit_Console', 'Cockpit_Lamp'].map((n) => cockpit.getObjectByName(n)).filter(Boolean);
-	const showPodParts = (on) => {
-		for (const o of podParts) o.visible = on;
-	};
-	showPodParts(false);
-	const pod = createPodHull();
+	// V4 (D-054 (3), V4-DESIGN-SPEC 3.2; UI_RULES J.22 ruling 4): the pod is
+	// the panorama (art's default); it brings its own level sill, so the
+	// console ring and the lamp stay hidden with it (src/core/cockpit.js
+	// podCockpitParts). DC-UI-55 (adults) compares it with the fallbacks:
+	// `podform=window|classic` in dev builds only (never in build:prod).
+	const podQuery = new URLSearchParams(search || (typeof location !== 'undefined' ? location.search : ''));
+	const podForm = __DEV__ && ['window', 'classic'].includes(podQuery.get('podform')) ? podQuery.get('podform') : 'panorama';
+	const pod = createPodHull({ podForm });
 	pod.group.visible = false;
 	cockpit.add(pod.group);
+	const allPodParts = ['Cockpit_Console', 'Cockpit_Lamp'].map((n) => cockpit.getObjectByName(n)).filter(Boolean);
+	const podParts = podCockpitParts(cockpit, pod.group.userData.podForm);
+	const showPodParts = (on) => {
+		for (const o of allPodParts) o.visible = on && podParts.includes(o);
+	};
+	showPodParts(false);
 	/** D-045: route V's UI layer (`UI_Far`, FAR_UI): panels farther, same
 	 *  degrees; back on the 1.25 m shell inside the pod (L4: the ride's
 	 *  neighbours stand from the membrane, about 1.2 m, outwards). */
@@ -506,46 +516,213 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	// instance buffer with a count, not an empty mesh.
 	wallLdl.update(15, true);
 
-	// ── V4 world targets (V4-TEACHER-PLAN 2.2, 4: ANCHORS only; art and sim
-	// draw what is pressed and may move them with world.targets.place) ──
-	// `Closeup_Lining_Site` the lining patch at the plaque site (W4-01, L3W),
-	// `Cell_White_Closeup` the white cell stopped on it (W4-03, L3W),
-	// `Section_Streak` the yellow streak on the section (A-lite, L3). Offered
-	// by world.offer(ids); a press emits { type: 'select', id, level }.
+	// ── V4 step 3: the white cell in the close-up (W4-03; art
+	// createCloseupWhiteCell, sim createCloseupWhite; bio 2026-12-11 v4-script
+	// defect 18: it rolls only along the lining AT the patch, V.note.4 on the
+	// strip while it rolls, waits and enters). Drawn only at L3W (a child of
+	// the close-up); posed by the sim on a change only; Calm stops it.
+	const whiteCell = createCloseupWhiteCell(wallCu);
+	const white = createCloseupWhite(wallCu, { cell: whiteCell, onState: (name) => whiteState(name) });
+	/** A press that came while it still rolled: done when it stops. */
+	let whitePending = false;
+	const whiteSeen = { log: [], presses: 0 };
+	const WHITE_PINNED = new Set(['ROLLING', 'ARRESTED', 'ENTERING']);
+	function whiteState(name) {
+		logEvent(`white:${name}`);
+		whiteSeen.log.push({ state: name, place, t: Math.round(performance.now()) / 1000 });
+		if (whiteSeen.log.length > 12) whiteSeen.log.shift();
+		v4Ring('Cell_White_Closeup');
+		pushStrip();
+		stage.emit({ type: 'closeup', what: 'white', state: name });
+	}
+	/** Inside the wall and staying (art's pose in the close-up frame, read
+	 *  after the sim's write): its centre under the lining's underside and
+	 *  above the elastic sheet at the close-up's age. */
+	const whiteLay = {};
+	function whiteInWall() {
+		const P = white.pose;
+		wallCu.layers(wallHold ? wallHold.value : WALL_LDL.holdTo, whiteLay);
+		return { cy: Math.round(P.cy * 1e4) / 1e4, liningBottomY: wallCu.zones.lining.bottomY, ielY: Math.round(whiteLay.ielY * 1e4) / 1e4, t: P.t, engulf: P.engulf, inside: P.t >= 1 && P.cy < wallCu.zones.lining.bottomY && P.cy > whiteLay.ielY };
+	}
+
+	// ── V4 step 1: the lining state at the patch (W4-01; bio 2026-12-11
+	// v4-script defect 1, FACTS F-035 dated clause): the press brings up
+	// ONLY the art's «Загвар» marks on the patch's cells (eased over
+	// LINING.easeS) and, in the sim, the share of particles held at the
+	// patch (set at once: nothing drawn at 15 depends on it; the hold
+	// 15 -> 25 then holds more there). No cell changes shape. Calm view: the
+	// ease stops where it is. `hint` lifts the patch's cells before the press
+	// (W4-01.h1.1); a hover on the site lifts them too. Until the first call
+	// the sim keeps its default (1) and the art shows no marks.
+	const LINING = Object.freeze({ easeS: 1.5, hintS: 0.3, steps: 45 });
+	const lining = { target: 0, value: 0, hint: 0, hintShown: 0, calls: 0, log: [], reachedAt: null };
+	const clamp01 = (x) => Math.min(1, Math.max(0, +x || 0));
+	function writeLining() {
+		const q = Math.round(lining.value * LINING.steps) / LINING.steps;
+		wallCu.setLining(q, q > 0 ? 0 : Math.round(lining.hintShown * 20) / 20);
+	}
+	function setLining(s, hint = 0, { instant = false } = {}) {
+		lining.target = clamp01(s);
+		lining.hint = clamp01(hint);
+		lining.calls++;
+		wallLdl.setLiningState(lining.target);
+		ldl.setLiningState(lining.target);
+		if (instant || !wallOn) {
+			lining.value = lining.target;
+			lining.hintShown = lining.target > 0 ? 0 : lining.hint;
+		}
+		if (lining.value === lining.target && lining.reachedAt === null && lining.target > 0) lining.reachedAt = performance.now() / 1000;
+		if (lining.target !== lining.value) lining.reachedAt = null;
+		lining.log.push({ s: lining.target, hint: lining.hint, instant: !!instant, place, age: wallHold ? Math.round(wallHold.value * 100) / 100 : null, t: Math.round(performance.now()) / 1000 });
+		if (lining.log.length > 8) lining.log.shift();
+		writeLining();
+		return lining.target;
+	}
+	function updateLining(delta) {
+		if (calm) return;
+		const want = lining.target > 0 || lining.value > 0 ? 0 : Math.max(lining.hint, v4Hover.Closeup_Lining_Site ? 1 : 0);
+		let moved = false;
+		if (lining.value !== lining.target) {
+			const k = delta / LINING.easeS;
+			lining.value = lining.value < lining.target ? Math.min(lining.target, lining.value + k) : Math.max(lining.target, lining.value - k);
+			moved = true;
+			if (lining.value === lining.target) {
+				lining.reachedAt = performance.now() / 1000;
+				stage.emit({ type: 'closeup', what: 'lining', value: lining.value });
+			}
+		}
+		if (lining.hintShown !== want) {
+			const k = delta / LINING.hintS;
+			lining.hintShown = lining.hintShown < want ? Math.min(want, lining.hintShown + k) : Math.max(want, lining.hintShown - k);
+			moved = true;
+		}
+		if (moved) writeLining();
+	}
+
+	// ── V4 world targets (V4-TEACHER-PLAN 2.2; UI_RULES J.21 ruling 9 as
+	// re-ruled by J.22): `Closeup_Lining_Site` the patch on the lining
+	// (W4-01, L3W: a hit plane on the patch's own box; its press also sets
+	// the lining state 1), `Cell_White_Closeup` the white cell (W4-03, L3W:
+	// an invisible 4.5-degree proxy facing E that follows the cell, usable
+	// while it rolls (the press waits for its stop) or waits; its press
+	// starts its entry), `Section_Streak` the yellow streak (A-lite, L3: a
+	// 4.5-degree proxy at the deposit's middle at the throat, facing E).
+	// The two small ones carry a locator ring (dim; Lagoon on hover).
+	// Offered by world.offer(ids); a press emits { type: 'select', id, level }.
+	const V4_TARGET_DEG = 4.5;
 	const v4Targets = {};
-	const v4Target = (id, parent, w, h, level) => {
-		const plane = hitPlane(w, h, id);
+	const v4Rings = {};
+	const v4Hover = {};
+	const ringDim = markMaterial(MARK_COLORS.dim);
+	const ringLit = markMaterial(MARK_COLORS.cyan);
+	for (const m of [ringDim, ringLit]) {
+		// a locator in front of the slab's cut face: never hidden by it
+		m.depthTest = false;
+		m.name = 'U02_V4TargetRingMaterial';
+	}
+	const v4Target = (id, parent, w, h, level, { usable = null, onPress = null, ringDist = 0, name = id } = {}) => {
+		const plane = hitPlane(w, h, name);
 		plane.visible = false;
 		parent.add(plane);
+		if (ringDist > 0) {
+			const ring = markMesh(ringGeometry(V4_TARGET_DEG, 0.2, ringDist), ringDim, `${id}_Ring`);
+			ring.visible = false;
+			plane.add(ring);
+			v4Rings[id] = ring;
+		}
 		interactions.registerTarget({
 			id,
 			mesh: plane,
 			throughPanels: true,
-			enabled: () => plane.visible && levels && levels.ready && levels.level === level && !getSessionState().calm,
+			enabled: () => plane.visible && levels && levels.ready && levels.level === level && !getSessionState().calm && (!usable || usable()),
+			onHover: (on) => {
+				v4Hover[id] = !!on;
+				v4Ring(id);
+			},
 			onPress: () => {
 				playCue('SND-UI-PRESS');
+				if (onPress) onPress();
 				stage.emit({ type: 'select', id, level, action: true });
 			},
 		});
 		v4Targets[id] = plane;
 		return plane;
 	};
-	{
-		const Z = wallCu.zones;
-		const site = v4Target('Closeup_Lining_Site', wallCu.group, (Z.channel.x1 - Z.channel.x0) / 2, -Z.channel.z0 * 0.8, 'L3W');
-		site.rotation.x = -Math.PI / 2;
-		site.position.set(0, Z.lining.nucleusTopY, Z.channel.z0 / 2);
-		v4Target('Cell_White_Closeup', wallCu.group, 0.1, 0.1, 'L3W').position.set(0.12, Z.lining.nucleusTopY + 0.03, Z.channel.z0 / 2);
-		v4Target('Section_Streak', cutRoot, 0.12, 0.12, 'L3');
+	function v4Ring(id) {
+		const ring = v4Rings[id];
+		if (!ring) return;
+		const plane = v4Targets[id];
+		const hover = !!v4Hover[id];
+		const show = plane.visible && (id !== 'Cell_White_Closeup' || white.state.name === 'ARRESTED' || (hover && white.state.name === 'ROLLING'));
+		ring.visible = show;
+		ring.material = hover ? ringLit : ringDim;
 	}
 	const eyeAt = new THREE.Vector3(0, EYE_Y, 0);
+	const v4Scratch = new THREE.Vector3();
+	/** Metres across that subtend `deg` at `dist`. */
+	const spanAt = (deg, dist) => 2 * dist * Math.tan((deg / 2) * DEG);
+	{
+		const Z = wallCu.zones;
+		const P = Z.patch;
+		// the patch's own box on the lining (its front part ends at the front edge, z 0)
+		const zBack = P.cz - P.rz;
+		const zFront = Math.min(0, P.cz + P.rz);
+		const site = v4Target('Closeup_Lining_Site', wallCu.group, 2 * P.rx, zFront - zBack, 'L3W', { onPress: () => setLining(1) });
+		site.rotation.x = -Math.PI / 2;
+		site.position.set(P.cx, Z.lining.nucleusTopY, (zBack + zFront) / 2);
+		// the white cell's proxy: 4.5 degrees at its stop's distance from E
+		wallRoot.updateWorldMatrix(true, true);
+		const stopAt = wallCu.group.localToWorld(v4Scratch.set(white.at.x, white.radius, white.at.z));
+		const dW = stopAt.distanceTo(eyeAt);
+		const sW = spanAt(V4_TARGET_DEG, dW);
+		v4Target('Cell_White_Closeup', wallCu.group, sW, sW, 'L3W', {
+			name: 'Cell_White_Closeup_Hit',
+			ringDist: dW,
+			usable: () => !whitePending && (white.state.name === 'ROLLING' || white.state.name === 'ARRESTED'),
+			onPress: () => whitePress(),
+		});
+		const sS = spanAt(V4_TARGET_DEG, SECTION_V31.R);
+		v4Target('Section_Streak', cutRoot, sS, sS, 'L3', { ringDist: SECTION_V31.R });
+	}
+	/** The white cell's proxy on the cell (close-up frame), facing E; only
+	 *  on a change of its pose. */
+	const whiteAt = { x: NaN, y: NaN, z: NaN };
+	function placeWhiteTarget(force = false) {
+		const plane = v4Targets.Cell_White_Closeup;
+		const P = white.pose;
+		if (!force && P.x === whiteAt.x && P.cy === whiteAt.y && P.z === whiteAt.z) return;
+		whiteAt.x = P.x;
+		whiteAt.y = P.cy;
+		whiteAt.z = P.z;
+		plane.position.set(P.x, P.cy, P.z);
+		plane.lookAt(eyeAt);
+	}
+	/** The streak's proxy at the deposit's middle at the throat (the age in
+	 *  force), facing E: at every L3 entry and on its offer. */
+	function placeStreakTarget() {
+		const plane = v4Targets.Section_Streak;
+		cutRoot.updateWorldMatrix(true, false);
+		plane.position.copy(cutRoot.worldToLocal(plaqueAnchor().clone()));
+		plane.lookAt(eyeAt);
+	}
+	function whitePress() {
+		const n = white.state.name;
+		if (n === 'ROLLING') {
+			whitePending = true;
+			whiteSeen.presses++;
+			return true;
+		}
+		if (n !== 'ARRESTED') return false;
+		whiteSeen.presses++;
+		return white.press();
+	}
 	function v4Show(id, on) {
 		const plane = v4Targets[id];
 		plane.visible = on;
-		if (!on || id === 'Closeup_Lining_Site') return;
-		if (id === 'Section_Streak') plane.position.copy(cutRoot.worldToLocal(plaqueAnchor().clone()));
-		plane.parent.updateWorldMatrix(true, false);
-		plane.lookAt(eyeAt);
+		if (on && id === 'Section_Streak') placeStreakTarget();
+		if (on && id === 'Cell_White_Closeup') placeWhiteTarget(true);
+		if (!on) v4Hover[id] = false;
+		v4Ring(id);
 	}
 	/**
 	 * The close-up's own age timeline (the lever's hold; src/sim createHold):
@@ -798,6 +975,17 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		});
 		return lever;
 	}
+	/** V4 W4-04: the compare swap (inside the world fade's covered frame). */
+	const compareLog = [];
+	function applyCompare(on) {
+		const a = story.compare(on);
+		if (AGE_STATE[a]) cutName = AGE_STATE[a];
+		compareLog.push({ on, age: a, holdAge: story.age.value, t: Math.round(performance.now()) / 1000 });
+		if (compareLog.length > 8) compareLog.shift();
+		pushStrip();
+		stage.emit({ type: 'section', what: 'compare', on, age: a });
+		return a;
+	}
 	/** The hidden section, its state name and the heart at `age` (the close-
 	 *  up's stops and its exit; never per frame). */
 	function syncSectionAge(age) {
@@ -955,6 +1143,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					// the same for both hands (the UI stands below it).
 					cutRoot.rotation.y = -SECTION_V31.yaw * DEG;
 					cutRoot.visible = true;
+					placeStreakTarget();
 					setEcg(false);
 					legend.show(false);
 				},
@@ -992,6 +1181,12 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				exit: () => {
 					wallRoot.visible = false;
 					wallOn = false;
+					// nobody sees the rest of an ease (or a hint lift) any more
+					if (lining.value !== lining.target || lining.hintShown > 0) {
+						lining.value = lining.target;
+						lining.hintShown = 0;
+						writeLining();
+					}
 					wallSeen.exits++;
 					wallLogPush('exit');
 					wallReturnAge = wallHold ? wallHold.value : null;
@@ -1157,7 +1352,10 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			// D-052 (F-217 (1)): «{M}×» only, no scale value; the close-up's
 			// own age clock while the lever runs it (F-153 (j)), else
 			// «Зогссон» (nothing in it moves); no blood cells: «—».
-			const time = runLapse ? lapseValue({ MO: runLapse.MO, Y: null }) : STRINGS['STRIP.fld.time.1'];
+			// V4 W4-03: the white cell's own clock while it is drawn (sim
+			// labelKey: rolling «Бодит хурд», from its stop on «Товчилсон»).
+			const wl = white.state.name !== 'IDLE' ? white.state.labelKey : null;
+			const time = runLapse ? lapseValue({ MO: runLapse.MO, Y: null }) : wl === 'realSpeed' ? STRINGS['STRIP.fld.time.2'] : wl === 'shortened' ? STRINGS['STRIP.fld.time.7'] : STRINGS['STRIP.fld.time.1'];
 			return [magValue(WALL_MAGNIFICATION), '', time, thinValue(0)];
 		}
 		// L4: «{M}×», no scale value, «{F}× удаан» while moving, «1/{N}».
@@ -1198,6 +1396,10 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			// thicker than true, F-217 (2), Simplification 61), NOTE.note.7
 			// (no blood cells, F-217 (7)), NOTE.note.14 (NOTE.note.12 returns with an age read-out, bio closeup C-6).
 			// No V.note.20: no red cell is in view.
+			// V4 W4-03 (bio 2026-12-11 v4-script defect 18; F-062): V.note.4
+			// stands alone on the strip while the white cell rolls, waits and
+			// enters (no page turn takes it away).
+			if (WHITE_PINNED.has(white.state.name)) return [STRINGS['V.note.4']];
 			if (wallLdl.labels.inView) n.push(fill('NOTE.note.5', { K: num(wallLdl.labels.Klabel) })[0]);
 			n.push(STRINGS['V.note.21'], STRINGS['NOTE.note.7']);
 			if (wallLdl.labels.inView) n.push(STRINGS['NOTE.note.14']);
@@ -1223,7 +1425,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					// bio 2026-12-11 close-up C-2 (SCRIPT 43.1): NOTE.note.14 last.
 					n.push(ldlNotes[1]);
 				}
-				if (!storyDriven() && age >= 45) n.push(STRINGS['V.note.19']);
+				// V4 W4-04: the compare shows 15 while the hold stands at 65.
+				if (!storyDriven() && !story.comparing && age >= 45) n.push(STRINGS['V.note.19']);
 				if (story.fill > 0 && !flowBackSeen) n.push(STRINGS['NOTE.note.21']);
 				if (storyDriven() && story.tear >= 1 && story.fill <= 0) n.push(STRINGS['NOTE.note.19']);
 				if (balloonDone) n.push(STRINGS['V.note.17']);
@@ -1287,6 +1490,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		story.setCalm(calm);
 		ldl.setCalm(calm);
 		wallLdl.setCalm(calm);
+		white.setCalm(calm);
 		if (!calm && calmDuringRide) {
 			calmDuringRide = false;
 			stage.setCalmLines(null);
@@ -1620,13 +1824,32 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				pushStrip();
 			},
 			setState: (name) => setCut(name),
-			/** V4 W4-04 «Харьцуулах» (UI_Compare, a panel button): the section at
-			 *  `age` (15 healthy / 65 narrowed) in ONE covered swap, never a run
-			 *  in view; the lesson presses it there and back. */
-			async compareTo(age) {
-				await whenWorldFadeIdle();
-				return startWorldFade({ onSwap: () => world.cut.setAge(age) });
+			/**
+			 * V4 W4-04 «Харьцуулах» (UI_Compare, a panel button; UI_RULES J.22
+			 * ruling 3): `compareTo(15)` shows the section at the hold's start
+			 * age, `compareTo(<any other age>)` brings back the age it had (65),
+			 * each in ONE covered swap of the world fade (sim story.compare: a
+			 * jump, never a run in view; the hold keeps its value). Only at L3
+			 * before the tear. Resolves with the age shown after the swap (null
+			 * when nothing was done: wrong place, a fade cancelled, already
+			 * there). `{ instant: true }` swaps at once without the fade (the
+			 * skip / restart path, under a page change or a fade of its own).
+			 */
+			compareTo(age, { instant = false } = {}) {
+				const on = Math.abs(age - story.age.hold.from) < 1e-6;
+				if (levels.level !== 'L3' || storyDriven() || on === story.comparing) return Promise.resolve(null);
+				if (instant) return Promise.resolve(applyCompare(on));
+				return whenWorldFadeIdle().then(() => {
+					let shown = null;
+					return startWorldFade({ onSwap: () => (shown = applyCompare(on)) }).then((ok) => (ok ? shown : null));
+				});
 			},
+			/** True while the compare shows the hold's start age. */
+			get comparing() {
+				return story.comparing;
+			},
+			/** {log} of the compare swaps (audits). */
+			compareStatus: () => ({ comparing: story.comparing, modelAge: cutFlow.params.age, holdAge: story.age.value, log: compareLog.slice() }),
 			get state() {
 				return cutName;
 			},
@@ -1709,6 +1932,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			 */
 			closeUp: {
 				plan: wallPlan,
+				/** The art's zones (close-up frame; audits). */
+				zones: wallCu.zones,
 				get on() {
 					return wallOn;
 				},
@@ -1716,6 +1941,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				async enter() {
 					if (!world.cut.closeUp.wanted()) return false;
 					wallHold = createHold(wallPlan.from, wallPlan.stops, wallPlan.seconds);
+					whitePending = false;
+					white.reset();
 					const ok = await goTo('L3W', { cause: 'lesson' });
 					if (!ok && levels.level !== 'L3W') wallHold = null;
 					return ok;
@@ -1732,6 +1959,76 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					return goTo('L3', { cause: 'lesson' });
 				},
 				status: () => wallStatus(),
+				/**
+				 * V4 W4-01 (bio 2026-12-11 v4-script defect 1): the lining state at
+				 * the patch, 0 (works) .. 1 (works less well). Sets the sim's held
+				 * share at the patch at once (close-up and section particles) and
+				 * eases the art's «Загвар» marks over 1.5 s; Calm view stops the
+				 * ease. `hint` 0..1 lifts the patch's cells before the press (hint
+				 * 1 of W4-01; ignored once s > 0). Skip: lining(1, 0, { instant:
+				 * true }). The press on `Closeup_Lining_Site` calls lining(1)
+				 * itself. Call lining(0) when W4-01 starts (until a first call the
+				 * sim keeps its default 1 and no mark shows).
+				 */
+				lining: (s, hint = 0, opts) => setLining(s, hint, opts),
+				get liningState() {
+					return { target: lining.target, value: lining.value, done: lining.target > 0 && lining.value === lining.target };
+				},
+				/**
+				 * V4 W4-03: the white cell (sim src/sim/closeup-white.js, art
+				 * Cell_White_Closeup). start() at L3W (IDLE -> ROLLING: it rolls
+				 * along the patch, about 5 s, and waits); press() starts its entry
+				 * (the press on `Cell_White_Closeup` calls it; while it still
+				 * rolls the press waits for the stop; idempotent); skip() places
+				 * it in the wall at once (STUCK); reset() hides it (IDLE). `done`
+				 * = STUCK (the lesson's white_in), `state` its state name, `label`
+				 * the strip clock key. Calm view stops it.
+				 */
+				white: {
+					start: () => (wallOn ? white.start() : false),
+					press: () => whitePress(),
+					skip() {
+						whitePending = false;
+						return white.skip();
+					},
+					reset() {
+						whitePending = false;
+						white.reset();
+					},
+					get done() {
+						return white.done;
+					},
+					get state() {
+						return white.state.name;
+					},
+					get label() {
+						return white.state.labelKey;
+					},
+					/** Audits and tests only: runs the sim's fixed steps for
+					 *  `seconds` at once (no frame drawn in between). */
+					advance(seconds) {
+						for (let t = 0; t < seconds - 1e-9; t += 0.1) {
+							white.update(Math.min(0.1, seconds - t));
+							if (whitePending && white.state.name === 'ARRESTED') {
+								whitePending = false;
+								white.press();
+							}
+						}
+						placeWhiteTarget();
+						return white.state.name;
+					},
+					/** Seconds: the roll to its stop; from the press to STUCK. */
+					rollSeconds: white.rollSeconds,
+					afterPressSeconds: white.afterPressSeconds,
+					status: () => whiteStatus(),
+				},
+				/** Restart of step 1 (the lining unmarked, sim state 0, the
+				 *  white cell hidden): the lesson's "Дахин" path. */
+				reset() {
+					setLining(0, 0, { instant: true });
+					whitePending = false;
+					white.reset();
+				},
 			},
 		},
 		ride: {
@@ -1844,6 +2141,16 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					pushStrip();
 				}
 			}
+			if (wallOn) {
+				// V4 steps 1 and 3 in the close-up (nothing while calm).
+				updateLining(delta);
+				white.update(delta);
+				if (whitePending && white.state.name === 'ARRESTED') {
+					whitePending = false;
+					white.press();
+				}
+				if (v4Targets.Cell_White_Closeup.visible) placeWhiteTarget();
+			}
 			// The dials run their lock-outs (and unlock) wherever they are shown.
 			ageDial.update(delta);
 			replayDial.update(delta);
@@ -1888,7 +2195,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				motionPreview,
 				approach: { ...approach.status(), form: approachFormWhy(), last: lastGlide, asFade: approachAsFade },
 				lever: { kind: leverKind, ...lever.status() },
-				podParts: podParts.map((o) => `${o.name}:${o.visible ? 'on' : 'off'}`),
+				podForm: pod.group.userData.podForm,
+				podParts: allPodParts.map((o) => `${o.name}:${o.visible ? 'on' : 'off'}`),
 				end: endOn,
 			};
 		},
@@ -1900,10 +2208,12 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		// pure schedule: touch + crossYears within plan.from .. age).
 		let crossed = 0;
 		if (age !== null) {
-			const { entry, times } = wallLdl.data;
+			// V4: only the particles that enter and stay (the others pass over
+			// the lining with the blood, sim WALL_LDL heldShare).
+			const { entry, times, held } = wallLdl.data;
 			for (let i = 0; i < entry.length; i++) {
 				const out = entry[i] + times.cross;
-				if (out > wallPlan.from && out <= age) crossed++;
+				if (held(i) && out > wallPlan.from && out <= age) crossed++;
 			}
 		}
 		return {
@@ -1918,7 +2228,15 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			seen: { frames: wallSeen.frames, crossingFrames: wallSeen.crossingFrames, maxCrossing: wallSeen.maxCrossing, entries: wallSeen.entries, exits: wallSeen.exits, log: wallSeen.log.slice() },
 			ldl: wallLdl.status(),
 			slab: wallCu.stats(),
+			lining: { target: lining.target, value: Math.round(lining.value * 1000) / 1000, hint: lining.hint, hintShown: Math.round(lining.hintShown * 100) / 100, art: wallCu.stats().lining, sim: wallLdl.status().lining, calls: lining.calls, reachedAt: lining.reachedAt, log: lining.log.slice() },
+			white: whiteStatus(),
+			targets: Object.fromEntries(Object.entries(v4Targets).map(([id, t]) => [id, { offered: t.visible, ring: v4Rings[id] ? v4Rings[id].visible : null }])),
 		};
+	}
+	function whiteStatus() {
+		const P = white.pose;
+		const r4 = (x) => Math.round(x * 1e4) / 1e4;
+		return { state: white.state.name, label: white.state.labelKey, calm: white.state.calm, drawn: whiteCell.mesh.visible, pending: whitePending, presses: whiteSeen.presses, pose: { x: r4(P.x), z: r4(P.z), cy: r4(P.cy), t: r4(P.t), engulf: r4(P.engulf), visible: P.visible }, at: { x: r4(white.at.x), z: r4(white.at.z) }, rollS: Math.round(white.rollSeconds * 100) / 100, afterPressS: Math.round(white.afterPressSeconds * 100) / 100, stuck: white.state.name === 'STUCK' ? whiteInWall() : null, log: whiteSeen.log.slice() };
 	}
 	const buildMs = Math.round(performance.now() - t0);
 	pushStrip();

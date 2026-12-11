@@ -15,8 +15,10 @@
  *   `Room_U02`          the room root (seat frame; placed with the world by UI-02)
  *   `Room_Set`          floor, plinth and logo: moved with the body world by
  *                       the approach (`applyGlide`, D-047), identity at rest
- *   `Room_U02_Floor`    the floor pool (D-048): r 3.2 m round the plinth,
- *                       #313D4B fading to the clear colour #1D2733
+ *   `Room_U02_Floor`    the floor pool (D-048; V4 mood D-054 (4)): r 3.2 m
+ *                       round the plinth, FLOOR_POOL.inner #3E5267 fading to
+ *                       render's route V clear colour (ROUTE_V_SLATE, now
+ *                       Dusk Blue #2A3B4E), read at build
  *   `Room_Plinth`       the plinth, 0.06 m (J.17 ruling 2), under the soles at D 2.0
  *   `Body_Root`         the body anchor: body frame -> seat frame, the level
  *                       transform of `solveBodyLevels` (L0 life size on the

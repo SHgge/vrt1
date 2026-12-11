@@ -1543,9 +1543,11 @@ export function startAuditRun(globals, frameHooks) {
 		const wallApi = w.cut && w.cut.closeUp ? w.cut.closeUp : null;
 		const wallPlan = wallApi ? wallApi.plan : null;
 		const STILL = STRINGS['STRIP.fld.time.1'];
-		function wallExpected(values) {
+		function wallExpected(values, wl = null) {
 			const mo = Math.round(WALL_LDL.holdYearsPerSecond * 12);
-			const times = [STILL, lapseValue({ MO: mo, Y: null })];
+			// V4 W4-03: the white cell's clock while it is drawn (sim labelKey)
+			const own = wl === 'realSpeed' ? STRINGS['STRIP.fld.time.2'] : wl === 'shortened' ? STRINGS['STRIP.fld.time.7'] : STILL;
+			const times = [own, lapseValue({ MO: mo, Y: null })];
 			return values.length === 4 && values[0] === magValue(WALL_MAGNIFICATION) && values[1] === '' && times.includes(values[2]) && values[3] === thinValue(0);
 		}
 		function wallBox() {
@@ -1599,8 +1601,9 @@ export function startAuditRun(globals, frameHooks) {
 					const c = stage.stripContent;
 					if (c && c.values) {
 						const key = c.values.join(' | ');
-						if (!wall.strip.has(key)) wall.strip.set(key, wallExpected(c.values));
-						if (!wallExpected(c.values) && wall.stripBad.length < LIST_MAX) wall.stripBad.push({ frame, step: ctx.step, values: c.values });
+						const wl = st.white && st.white.state !== 'IDLE' ? st.white.label : null;
+						if (!wall.strip.has(key)) wall.strip.set(key, wallExpected(c.values, wl));
+						if (!wallExpected(c.values, wl) && wall.stripBad.length < LIST_MAX) wall.stripBad.push({ frame, step: ctx.step, values: c.values, white: wl });
 						if (c.note) wall.notes.add(c.note);
 					}
 				}
@@ -1657,12 +1660,313 @@ export function startAuditRun(globals, frameHooks) {
 				data: { enters: en, exits: ex, box: wall.box, back: wall.back, strip: [...wall.strip.entries()], notes: [...wall.notes], status: w.report().wall },
 			});
 		}
+		// V4 world wiring (T-010; UI_RULES J.22): the close-up's targets, step
+		// 1's lining state, step 3's white cell, W4-04's compare, the pod.
+		// Each part is watched as the lesson drives it; a part the lesson
+		// has not driven by its moment is PROBED there through the world's
+		// own API (the lining at the first quiet L3W frame; the white cell
+		// synchronously at the close-up's last age; the compare
+		// synchronously, `instant`, at the section's last age before the
+		// tear), so the row proves the wiring on every route.
+		const v4 = {
+			targets: null,
+			lining: { mode: null, atHold: null, atExit: null, pressT: null, reachedS: null, problems: [] },
+			white: { mode: null, states: new Set(), pinBad: [], timeBad: [], stuck: null, probe: null },
+			compare: { mode: null, probe: null, atTear: null, seen: [] },
+			pod: { samples: 0, bad: [], blocked: new Set(), form: null },
+		};
+		const v4Plane = (id) => {
+			const t = interactions.targets.find((x) => x.id === id);
+			return t ? t.mesh : null;
+		};
+		const dirOf = (v, out) => out.copy(v).sub(E).normalize();
+		const v4a = new THREE.Vector3();
+		const v4b = new THREE.Vector3();
+		const v4c = new THREE.Vector3();
+		/** A proxy plane's angular width and height from E (degrees). */
+		function planeDeg(mesh) {
+			const g = mesh.geometry;
+			if (!g.boundingBox) g.computeBoundingBox();
+			const b = g.boundingBox;
+			mesh.updateWorldMatrix(true, false);
+			const ang = (x0, y0, x1, y1) => {
+				dirOf(v4a.set(x0, y0, 0).applyMatrix4(mesh.matrixWorld), v4b);
+				dirOf(v4a.set(x1, y1, 0).applyMatrix4(mesh.matrixWorld), v4c);
+				return v4b.angleTo(v4c) / DEG;
+			};
+			v4a.set(0, 0, 0).applyMatrix4(mesh.matrixWorld);
+			return { w: r1(ang(b.min.x, 0, b.max.x, 0)), h: r1(ang(0, b.min.y, 0, b.max.y)), yaw: r1(Math.atan2(v4a.x, -v4a.z) / DEG), elev: r1(Math.atan2(v4a.y - E.y, Math.hypot(v4a.x, v4a.z)) / DEG), dist: r3(v4a.distanceTo(E)) };
+		}
+		function measureTargets(cu) {
+			const Z = cu.zones;
+			const site = v4Plane('Closeup_Lining_Site');
+			const wh = v4Plane('Cell_White_Closeup');
+			const streak = v4Plane('Section_Streak');
+			const out = { site: null, white: null, streak: null };
+			if (site) {
+				const g = site.geometry;
+				if (!g.boundingBox) g.computeBoundingBox();
+				const b = g.boundingBox;
+				// corners in the close-up frame (the plane's parent) and from E
+				const inPatch = [];
+				const yaws = [];
+				const els = [];
+				site.updateWorldMatrix(true, false);
+				for (const [x, y] of [[b.min.x, b.min.y], [b.max.x, b.min.y], [b.min.x, b.max.y], [b.max.x, b.max.y]]) {
+					v4a.set(x, y, 0).applyMatrix4(site.matrix);
+					inPatch.push(Math.abs(v4a.x - Z.patch.cx) <= Z.patch.rx + 1e-6 && Math.abs(v4a.z - Z.patch.cz) <= Z.patch.rz + 1e-6 && v4a.z <= 1e-6 && Math.abs(v4a.y - Z.lining.nucleusTopY) < 1e-6);
+					v4a.set(x, y, 0).applyMatrix4(site.matrixWorld);
+					yaws.push(Math.atan2(v4a.x, -v4a.z) / DEG);
+					els.push(Math.atan2(v4a.y - E.y, Math.hypot(v4a.x, v4a.z)) / DEG);
+				}
+				out.site = { onPatch: inPatch.every(Boolean), parent: site.parent && site.parent.name, yaw: [r1(Math.min(...yaws)), r1(Math.max(...yaws))], elev: [r1(Math.min(...els)), r1(Math.max(...els))] };
+			}
+			if (wh) out.white = { ...planeDeg(wh), parent: wh.parent && wh.parent.name, name: wh.name };
+			if (streak) out.streak = { ...planeDeg(streak), parent: streak.parent && streak.parent.name };
+			return out;
+		}
+		function stripNow() {
+			const c = stage.stripContent;
+			return { note: c ? c.note : null, time: c && c.values ? c.values[2] : null };
+		}
+		/** The white cell, synchronously through the world's API (no frame in
+		 *  between: nothing of it is ever drawn by the probe). */
+		function probeWhite(cuApi) {
+			const W = cuApi.white;
+			const r = { steps: [], problems: [] };
+			const look = (what) => {
+				const st = W.status();
+				const sn = stripNow();
+				r.steps.push({ what, state: st.state, label: st.label, drawn: st.drawn, note: sn.note, time: sn.time, pending: st.pending });
+				return { st, sn };
+			};
+			const pinned = (what, sn) => {
+				if (sn.note !== STRINGS['V.note.4']) r.problems.push(`${what}: strip note ${JSON.stringify(sn.note)} (want V.note.4 alone)`);
+			};
+			if (!W.start()) r.problems.push('start() refused at L3W');
+			let x = look('start');
+			if (x.st.state !== 'ROLLING') r.problems.push(`after start: ${x.st.state}`);
+			pinned('rolling', x.sn);
+			if (x.sn.time !== STRINGS['STRIP.fld.time.2']) r.problems.push(`rolling clock ${x.sn.time} (want STRIP.fld.time.2)`);
+			W.advance(W.rollSeconds + 0.3);
+			x = look('stopped');
+			if (x.st.state !== 'ARRESTED') r.problems.push(`after the roll: ${x.st.state}`);
+			pinned('waiting', x.sn);
+			if (x.sn.time !== STRINGS['STRIP.fld.time.7']) r.problems.push(`waiting clock ${x.sn.time} (want STRIP.fld.time.7)`);
+			// the proxy on the cell, facing E, >= 3 x 3 degrees (UI-120)
+			const plane = v4Plane('Cell_White_Closeup');
+			if (plane) {
+				plane.updateWorldMatrix(true, false);
+				const cell = scene.getObjectByName('Cell_White_Closeup');
+				const d = planeDeg(plane);
+				const pz = x.st.pose;
+				const off = Math.hypot(plane.position.x - pz.x, plane.position.y - pz.cy, plane.position.z - pz.z);
+				r.target = { ...d, offM: r3(off), cellMesh: !!cell && cell.isMesh };
+				if (d.w < 3 || d.h < 3) r.problems.push(`white cell target ${d.w} x ${d.h} degrees (UI-120 >= 3 x 3)`);
+				if (off > 1e-4) r.problems.push(`white cell target ${r3(off)} m off the cell (placed only while offered: ${plane.visible})`);
+			}
+			W.press();
+			x = look('pressed');
+			if (x.st.state !== 'ENTERING') r.problems.push(`after the press: ${x.st.state}`);
+			pinned('entering', x.sn);
+			W.advance(W.afterPressSeconds + 0.3);
+			x = look('in');
+			r.stuck = x.st.stuck;
+			if (x.st.state !== 'STUCK' || !W.done) r.problems.push(`after the entry: ${x.st.state}`);
+			if (!x.st.stuck || !x.st.stuck.inside) r.problems.push(`not inside the wall: ${JSON.stringify(x.st.stuck)}`);
+			if (!x.st.drawn) r.problems.push('the stuck cell is not drawn');
+			if (x.sn.note === STRINGS['V.note.4']) r.problems.push('V.note.4 still pinned once it is in the wall');
+			// a press while it still rolls waits for its stop
+			W.reset();
+			W.start();
+			W.advance(1);
+			W.press();
+			x = look('pressed-rolling');
+			if (x.st.state !== 'ROLLING' || !x.st.pending) r.problems.push(`press while rolling: ${x.st.state} pending ${x.st.pending}`);
+			W.advance(W.rollSeconds);
+			x = look('arrived');
+			if (x.st.state !== 'ENTERING' && x.st.state !== 'ENGULFING') r.problems.push(`the waiting press did not start the entry: ${x.st.state}`);
+			W.skip();
+			x = look('skipped');
+			if (x.st.state !== 'STUCK' || !x.st.stuck || !x.st.stuck.inside) r.problems.push(`skip: ${x.st.state} ${JSON.stringify(x.st.stuck)}`);
+			W.reset();
+			x = look('reset');
+			if (x.st.state !== 'IDLE' || x.st.drawn) r.problems.push(`reset: ${x.st.state} drawn ${x.st.drawn}`);
+			return r;
+		}
+		function probeCompare(cut) {
+			const r = { steps: [], problems: [] };
+			const before = cut.compareStatus();
+			const look = (what, shown) => {
+				const st = cut.compareStatus();
+				const rep = w.report();
+				r.steps.push({ what, shown, comparing: st.comparing, modelAge: st.modelAge, holdAge: st.holdAge, state: rep.cutaway.state, v19: (rep.notes || []).includes(STRINGS['V.note.19']) });
+				return st;
+			};
+			let shown = null;
+			cut.compareTo(15, { instant: true }).then((a) => (shown = a));
+			let st = look('15');
+			if (!st.comparing || Math.abs(st.modelAge - 15) > 1e-6) r.problems.push(`compare on: model age ${st.modelAge}, comparing ${st.comparing}`);
+			if (Math.abs(st.holdAge - before.holdAge) > 1e-6) r.problems.push(`the hold moved: ${before.holdAge} -> ${st.holdAge}`);
+			if (r.steps[0].v19) r.problems.push('V.note.19 in the notes while 15 is shown');
+			cut.compareTo(before.modelAge, { instant: true }).then((a) => (shown = a));
+			st = look('back');
+			if (st.comparing || Math.abs(st.modelAge - before.modelAge) > 1e-6) r.problems.push(`compare off: model age ${st.modelAge} (want ${before.modelAge}), comparing ${st.comparing}`);
+			if (r.steps[1].state !== r.steps[0].state && r.steps[1].state === 'age15') r.problems.push('the state name stayed age15');
+			r.before = before.modelAge;
+			r.shown = shown;
+			return r;
+		}
+		// Dev only (`v4wire=lining,white`; inert without it): a still state of
+		// the close-up for an evidence capture (with stop=<step>): the marks
+		// at 1, the white cell stopped and offered (its locator ring).
+		const WIRE = new URLSearchParams(location.search).get('v4wire') || '';
+		function sampleV4(ctx) {
+			const cut = w.cut;
+			if (!cut || !cut.closeUp || !cut.closeUp.white) return;
+			const cuApi = cut.closeUp;
+			const place = w.place;
+			if (WIRE && place === 'L3W' && quiet(ctx) && !v4.wired) {
+				v4.wired = true;
+				if (WIRE.includes('lining')) cuApi.lining(1, 0, { instant: true });
+				if (WIRE.includes('white')) {
+					cuApi.white.start();
+					cuApi.white.advance(cuApi.white.rollSeconds + 0.3);
+					w.offer(['Cell_White_Closeup']);
+				}
+			}
+			if (place === 'L3W') {
+				const st = cuApi.status();
+				if (!v4.targets && quiet(ctx)) {
+					v4.targets = measureTargets(cuApi);
+				}
+				// step 1: the lesson's, or the probe at the first quiet frame
+				if (v4.lining.mode === null && quiet(ctx)) {
+					if (st.lining.calls > 0) v4.lining.mode = 'lesson';
+					else {
+						v4.lining.mode = 'probe';
+						cuApi.lining(0, 0, { instant: true });
+						cuApi.lining(1);
+					}
+				}
+				const L = cuApi.status().lining;
+				if (L.target > 0 && v4.lining.pressT === null) v4.lining.pressT = performance.now() / 1000;
+				if (L.target > 0 && L.value === L.target && v4.lining.reachedS === null && v4.lining.pressT !== null) v4.lining.reachedS = r3(performance.now() / 1000 - v4.lining.pressT);
+				if (v4.lining.atHold === null && st.age !== null && st.age > wallPlan.from + 1e-6) v4.lining.atHold = { target: L.target, sim: L.sim, step: ctx.step };
+				v4.lining.last = L;
+				// step 3: the lesson's (watched per frame), or the probe at the last age
+				const ws = st.white;
+				if (ws.state !== 'IDLE' && v4.white.mode === null) v4.white.mode = 'lesson';
+				if (v4.white.mode === 'lesson') {
+					v4.white.states.add(ws.state);
+					if (quiet(ctx) && ['ROLLING', 'ARRESTED', 'ENTERING'].includes(ws.state)) {
+						const sn = stripNow();
+						if (sn.note !== STRINGS['V.note.4'] && v4.white.pinBad.length < LIST_MAX) v4.white.pinBad.push({ frame, state: ws.state, note: sn.note });
+					}
+					if (ws.state === 'STUCK') v4.white.stuck = ws.stuck;
+				}
+				if (v4.white.mode === null && quiet(ctx) && st.age !== null && Math.abs(st.age - wallPlan.to) < 1e-6) {
+					v4.white.mode = 'probe';
+					v4.white.probe = probeWhite(cuApi);
+				}
+			} else if (v4.lining.mode !== null && v4.lining.atExit === null) {
+				v4.lining.atExit = cuApi.status().lining;
+			}
+			// W4-04: the compare (lesson or probe) before the tear
+			const cs = cut.compareStatus();
+			if (cs.log.length && v4.compare.mode === null) v4.compare.mode = 'lesson';
+			const rep = place === 'L3' ? w.report() : null;
+			const torn = rep && rep.story && rep.story.tear > 0;
+			if (place === 'L3' && v4.compare.mode === null && quiet(ctx) && !torn && Math.abs(cs.holdAge - 65) < 1e-6 && !(rep.lever && (rep.lever.held || rep.lever.tapRunning))) {
+				v4.compare.mode = 'probe';
+				v4.compare.probe = probeCompare(cut);
+			}
+			if (torn && v4.compare.atTear === null) v4.compare.atTear = { comparing: cs.comparing, modelAge: cs.modelAge, holdAge: cs.holdAge, log: cs.log };
+			// the pod (L4): the panorama, no console ring, nothing in front of the UI
+			if (place === 'L4' && quiet(ctx) && frame % 30 === 0) {
+				v4.pod.samples++;
+				const wr = w.report();
+				v4.pod.form = wr.podForm;
+				const pod = scene.getObjectByName('Pod_Hull');
+				const parts = wr.podParts || [];
+				if (wr.podForm !== 'panorama' || !pod || !pod.visible || parts.some((x) => x.endsWith(':on'))) {
+					if (v4.pod.bad.length < LIST_MAX) v4.pod.bad.push({ frame, form: wr.podForm, pod: !!pod && pod.visible, parts });
+				}
+				if (pod && v4.pod.samples <= 3) {
+					// a ray from E to every shown UI_* mesh's centre meets no pod part
+					const podMeshes = [];
+					pod.traverse((o) => o.isMesh && podMeshes.push(o));
+					const ray = new THREE.Raycaster();
+					scene.traverse((o) => {
+						if (!o.isMesh || !/^UI_/.test(o.name) || !shownNow(o)) return;
+						o.updateWorldMatrix(true, false);
+						const g = o.geometry;
+						if (!g.boundingSphere) g.computeBoundingSphere();
+						v4a.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
+						const d = v4a.distanceTo(E);
+						ray.set(E, dirOf(v4a, v4b));
+						ray.far = d - 0.01;
+						const hit = ray.intersectObjects(podMeshes, false);
+						if (hit.length) v4.pod.blocked.add(`${o.name} < ${hit[0].object.name}`);
+					});
+				}
+			}
+		}
+		function finishV4(list) {
+			if (!w.cut || !w.cut.closeUp || !w.cut.closeUp.white) return;
+			const probs = [];
+			const T = v4.targets;
+			if (!T) probs.push('targets not measured at L3W');
+			else {
+				if (!T.site || !T.site.onPatch) probs.push(`Closeup_Lining_Site not on the patch: ${JSON.stringify(T.site)}`);
+				if (T.site && (T.site.yaw[1] - T.site.yaw[0] < 3 || T.site.elev[1] - T.site.elev[0] < 3)) probs.push(`Closeup_Lining_Site under 3 x 3 degrees: ${JSON.stringify(T.site)}`);
+				if (!T.white || T.white.w < 3 || T.white.h < 3) probs.push(`Cell_White_Closeup proxy ${JSON.stringify(T.white)}`);
+				if (!T.streak || T.streak.w < 3 || T.streak.h < 3) probs.push(`Section_Streak proxy ${JSON.stringify(T.streak)}`);
+			}
+			const Ln = v4.lining;
+			if (Ln.mode === null) probs.push('lining: never at L3W');
+			else {
+				if (!Ln.atHold) probs.push('lining: no close-up hold seen');
+				else if (Ln.atHold.target !== 1 || Ln.atHold.sim !== 1) probs.push(`lining: the hold ran with state ${JSON.stringify(Ln.atHold)} (want 1 set by the press before the hold)`);
+				const end = Ln.atExit || Ln.last;
+				if (!end || end.value !== 1 || end.art !== 1 || end.sim !== 1) probs.push(`lining after the close-up: ${JSON.stringify(end)} (want value, art and sim at 1)`);
+				if (Ln.reachedS === null) probs.push('lining: the marks never reached the state');
+				else if (Ln.reachedS > 2.5) probs.push(`lining: marks took ${Ln.reachedS} s (want about 1.5)`);
+			}
+			const Wh = v4.white;
+			if (Wh.mode === null) probs.push('white cell: never reached (no L3W frame at the last age)');
+			else if (Wh.mode === 'probe') probs.push(...Wh.probe.problems.map((x) => `white probe: ${x}`));
+			else {
+				if (!Wh.states.has('STUCK')) probs.push(`white cell (lesson): never STUCK (${[...Wh.states].join(' ')})`);
+				if (!Wh.stuck || !Wh.stuck.inside) probs.push(`white cell (lesson): not inside the wall ${JSON.stringify(Wh.stuck)}`);
+				if (Wh.pinBad.length) probs.push(`white cell (lesson): V.note.4 not on the strip ${JSON.stringify(Wh.pinBad.slice(0, 3))}`);
+			}
+			const C = v4.compare;
+			if (C.mode === null) probs.push('compare: never at the section at 65 before the tear');
+			else if (C.mode === 'probe') probs.push(...C.probe.problems.map((x) => `compare probe: ${x}`));
+			if (C.atTear && (C.atTear.comparing || Math.abs(C.atTear.modelAge - C.atTear.holdAge) > 1e-6)) probs.push(`compare: the tear began on a compared section ${JSON.stringify(C.atTear)}`);
+			const P = v4.pod;
+			if (P.samples && P.bad.length) probs.push(`pod: ${JSON.stringify(P.bad.slice(0, 3))}`);
+			if (P.blocked.size) probs.push(`pod parts in front of UI: ${[...P.blocked].join(', ')}`);
+			list.push({
+				id: 'u02-v4-world',
+				pass: !probs.length,
+				detail:
+					`targets ${JSON.stringify(T)}; lining ${Ln.mode} (at the hold ${JSON.stringify(Ln.atHold)}, marks in ${Ln.reachedS} s, after ${JSON.stringify(Ln.atExit ? { value: Ln.atExit.value, art: Ln.atExit.art, sim: Ln.atExit.sim } : null)}); ` +
+					`white ${Wh.mode}${Wh.mode === 'probe' ? ` (${Wh.probe.steps.map((x) => `${x.what}:${x.state}`).join(' ')}; target ${JSON.stringify(Wh.probe.target)}; in the wall ${JSON.stringify(Wh.probe.stuck)})` : ` (${[...Wh.states].join(' ')}; ${JSON.stringify(Wh.stuck)})`}; ` +
+					`compare ${C.mode}${C.mode === 'probe' ? ` (${C.probe.steps.map((x) => `${x.what}: model ${x.modelAge} hold ${x.holdAge} ${x.state}${x.v19 ? ' V.note.19' : ''}`).join(', ')})` : ''}${C.atTear ? `, at the tear ${JSON.stringify(C.atTear)}` : ''}; ` +
+					`pod ${P.form} (${P.samples} samples${P.blocked.size ? '' : ', no pod part in front of a UI mesh'})` +
+					(probs.length ? `; PROBLEMS: ${probs.join('; ')}` : ''),
+				data: v4,
+			});
+		}
 		return {
 			sample(ctx) {
 				sampleFar(ctx);
 				sampleStrip(ctx);
 				sampleW7(ctx);
 				sampleWall(ctx);
+				sampleV4(ctx);
 				if (w.place !== zoomPlace) {
 					zoomPlace = w.place;
 					readZoom();
@@ -1698,6 +2002,7 @@ export function startAuditRun(globals, frameHooks) {
 			finish(list) {
 				readZoom();
 				finishWall(list);
+				finishV4(list);
 				const changes = [...zoom.values()].sort((a, b) => a.t - b.t);
 				const checkedDir = changes.filter((e) => e.dir);
 				const over = checkedDir.filter((e) => !e.dir.ok);
