@@ -56,8 +56,9 @@ would feel it / an old people's disease" (silent for decades, starts in the teen
 
 Binding for the slices (D-058): the grab makes a COPY of the heart; no colour change, the supply overlay and real
 timing (motion falls over 10-30 s, returns from 17 s); the rescue's "saved" value is 50 / 20 / 15 / 10 by when help was
-called, never by hand speed; each twin stands for 100 people, the student gives only healthy habits, the result is a
-count redrawn every run. No reward for a step of disease. Rejected as written: "the muscle pales", a ticking per-cent
+called, never by hand speed; each twin stands for 100 people, the student gives only healthy habits, and the result is
+a FIXED count (11 / 9 / 7 / 5 of 100 for 0..3 habits; only WHO is marked is redrawn - bio ruling R-1, D-059, after a
+drawn count showed the healthier twin level or worse in 9-39 % of single runs). No reward for a step of disease. Rejected as written: "the muscle pales", a ticking per-cent
 of muscle, one twin with one fate, a finger push as the load on a cap, arm-pumping as exercise, carrying oxygen by hand.
 
 ## 5. The options that were weighed (lesson study, part B; all estimates)
