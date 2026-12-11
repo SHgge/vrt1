@@ -184,22 +184,27 @@ export function embolusPicture() {
 			const y0 = rect.y + (rect.h - s) / 2;
 			const X = (u) => x0 + u * s;
 			const Y = (v) => y0 + v * s;
-			const lw = Math.max(2, panel ? panel.degPx(0.15) : s * 0.012);
+			// angular sizes on the panel (UI-80: every stroke >= 0.15 degree,
+			// every dash and gap >= 0.5 degree); without a panel, 0.15 deg = s * 0.012
+			const deg = (d) => (panel ? panel.degPx(d) : (s * 0.012 * d) / 0.15);
+			const lw = Math.max(2, deg(0.15));
 			ctx.save();
 			ctx.lineCap = ctx.lineJoin = 'round';
-			// the heart muscle (below the surface artery), faint fibres
+			// the heart muscle (below the surface artery), faint fibres: at the
+			// minimum line width (never thinner: a sub-2-px line shimmers), so
+			// fewer and fainter than a fine hatch would be, to keep the page light
 			ctx.beginPath();
 			ctx.roundRect(X(0.04), Y(0.34), 1.52 * s, 0.62 * s, 0.05 * s);
 			ctx.fillStyle = C.muscle;
 			ctx.fill();
 			ctx.save();
 			ctx.clip();
-			ctx.strokeStyle = 'rgba(255,235,225,0.12)';
-			ctx.lineWidth = lw * 0.6;
-			for (let k = -6; k < 16; k++) {
+			ctx.strokeStyle = 'rgba(255,235,225,0.09)';
+			ctx.lineWidth = lw;
+			for (let k = -4; k < 11; k++) {
 				ctx.beginPath();
-				ctx.moveTo(X(0.1 * k), Y(0.34));
-				ctx.quadraticCurveTo(X(0.1 * k + 0.12), Y(0.7), X(0.1 * k + 0.32), Y(0.98));
+				ctx.moveTo(X(0.15 * k), Y(0.34));
+				ctx.quadraticCurveTo(X(0.15 * k + 0.12), Y(0.7), X(0.15 * k + 0.32), Y(0.98));
 				ctx.stroke();
 			}
 			// the small paler patch the blocked tiny vessel fed
@@ -255,8 +260,10 @@ export function embolusPicture() {
 			ctx.ellipse(X(0.42), Y(0.27), 0.04 * s, 0.025 * s, 0, 0, TAU);
 			ctx.fillStyle = C.clotHead;
 			ctx.fill();
-			// the piece's way: dotted, from the clot along the flow into the branch
-			ctx.setLineDash([lw * 0.5, lw * 2.2]);
+			// the piece's way: dashed, from the clot along the flow into the branch
+			// (dash 0.5 and gap 0.6 degree with butt ends, so both read at >= 0.5)
+			ctx.setLineDash([deg(0.5), deg(0.6)]);
+			ctx.lineCap = 'butt';
 			ctx.lineWidth = lw;
 			ctx.strokeStyle = C.white;
 			ctx.beginPath();
@@ -265,6 +272,7 @@ export function embolusPicture() {
 			ctx.bezierCurveTo(X(1.08), Y(0.36), X(1.12), Y(0.56), X(1.15), Y(0.74));
 			ctx.stroke();
 			ctx.setLineDash([]);
+			ctx.lineCap = 'round';
 			// the piece on its way and where it stuck (the same small piece)
 			for (const [u, v] of [[0.8, 0.28], [1.152, 0.765]]) {
 				ctx.beginPath();

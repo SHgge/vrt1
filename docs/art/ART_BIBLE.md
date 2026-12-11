@@ -4926,6 +4926,13 @@ switches it off. Not decided here: the gate (DC-UI-55, adults first) and every a
   and the same piece stuck in a tiny vessel INSIDE the muscle, with a small paler patch beyond it; the flow arrow in ink;
   muted tissue colours, no spray, no drip; `labelSlot(rect)` top left for the «Загвар» plate (the words are SCRIPT's).
   The embolus is second to the clot at the crack (bio 2.1): the picture is a still, never an animation.
+  Line widths (UI-80, `audit:line-width`, fix 2026-12-11): every stroke in the drawing is at least 0.15 degree on the
+  panel (`panel.degPx`), including the muscle fibres (were 0.09 degree: now at 0.15, so fewer, 15 instead of 22, and
+  fainter, alpha 0.09 instead of 0.12, to keep the page as light as before); the piece's path is a dashed line with butt
+  ends, dash 0.5 and gap 0.6 degree (was 0.075 / 0.33: a dotted line that fine shimmers). The «Загвар» slot is unchanged.
+  Pictograms (stroke 6 % of the drawn square) and step chips ('todo' ring 5 %, tick 9 %, 'now' ring 12 % of the chip)
+  pass when the square is at least 2.5 degrees (pictogram) or 3.0 degrees (chip) on the panel; the risk / habit card
+  pictures are drawn larger than that. A smaller placement must raise the factors, never draw thinner.
 - Pictograms (path strings, 100 x 100, ink + Accent Deep; Mint only on habits): risk cards smoke (cigarette and smoke:
   smoking and others' smoke), alcohol, pressure (gauge high), cholesterol (particles in a vessel, arrow up), diabetes (a
   drop and a meter: the "treated and kept under control" card; no sweets), inactive (a sofa and a screen), diet (a salt
