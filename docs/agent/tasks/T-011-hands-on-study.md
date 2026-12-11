@@ -30,7 +30,7 @@ Done when one study answers, with evidence:
 - [x] 1 Four parallel studies — commits: research ae1ebd5, lesson 26c785a, bio a9c2abf (xr review: short form, lands with the hands layer)
 - [x] 2 Synthesis docs/lesson/V5-STUDY-SYNTHESIS.md + D-055..D-058; Mongolian summaries in the chat — commit: this one
 - [ ] 3 D-056 (owner's delegation 2026-12-12; battery about 4 h): build behind `hands=1`, commit after every green step:
-  - [ ] 3a xr: src/core/hands.js (grab, pull, float, squeeze, poke, haptics) + dev scene `?dev=hands` + audit row — commit:
+  - [x] 3a xr: src/core/hands.js + dev scene `?dev=hands` (34/34 selftest) + audit rows + UI_RULES J.23 — commit: 0e05ca0
   - [ ] 3b art: src/bio/hands-kit.js (gloves, wire handle, inflator + gauge, habit tokens), heart territory param — commit:
   - [ ] 3c sim: src/sim/heart-squeeze.js (5578cde, done), rescue-v5.js, twin-model.js + selftests — commit:
   - [x] 3d bio: constants and SCRIPT section 46 (HAND / RESC / TWIN, PROV), packs regenerated — commit: a9c2abf
