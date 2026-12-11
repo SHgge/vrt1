@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 13:10 +0800 | HEAD at update: 5b6e9db (+ this commit) | Branch: dev
+Updated: 2026-12-11 15:28 +0800 | HEAD at update: d84bc38 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -34,7 +34,7 @@ Open minor: fov-16 specks; Inter-*.woff2 (owner OK); r-5 Cockpit_Sill; ECG colou
 
 - Committed: art 053826e, lesson 14a6522, render cdb1ada, art D-051 d408d86 (M 110), sim D-051 ff4c970 (particles; read as a
   thin line at section scale -> D-052 wall close-up 5b6e9db).
-- RUNNING: xr -> L3 card band move for M ~160 (params-v31 SECTION_SCALE), AP-4 glide patch, UI_SideCard_Wide split; files
+- RUNNING (mid-edit, snapshot refs/wip/20261211-152826): xr -> L3 card band move for M ~160 (params-v31 SECTION_SCALE), AP-4 glide patch, UI_SideCard_Wide split; files
   src/core, src/ui, src/scenes/{u02-world,stage,upload-gate}.js, UI_RULES, DEVICE_CHECKS, evidence T-009/zoom2.
   art -> D-052 src/bio/wall-closeup.js (new), model-material.js, scene-u02-art.js, ART_BIBLE V.13, evidence T-009/wallcu.
   bio -> docs/reviews/bio-2026-12-11-d051.md + bio-2026-12-11-look-pass.md, FACTS/SCRIPT/GLOSSARY.
