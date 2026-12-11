@@ -29,11 +29,11 @@
 import * as THREE from 'three';
 
 import { HEART_E003_URL, createHeartModelsGLB, loadHeartGeometryGLB } from './heart-glb.js';
+import { setBioLightPreset, setRoomMood } from './lighting.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { VESSEL_TABLE_META } from './vessel-table.js';
 import { createGlassShellMaterial } from './glass-shell.js';
 import { createVesselTree } from './vessel-tree.js';
-import { setBioLightPreset } from './lighting.js';
 
 const DEG = Math.PI / 180;
 
@@ -181,6 +181,9 @@ function tagHeartGeometry(geo, lines, ladPolyline) {
 export function createBody(options = {}) {
 	const t0 = performance.now();
 	const heartUrl = options.heartUrl || HEART_E003_URL;
+	// route V's room mood (D-054 (4); lighting.js ROOM_MOODS): this body is
+	// route V's only, so the warmer key / cool fill never reach another route
+	setRoomMood(options.mood || 'v4');
 	return Promise.all([fetchGLB(options.url || BODY_GLB_URL), createHeartModelsGLB(heartUrl), loadHeartGeometryGLB(heartUrl)]).then(([{ gltf, bytes }, hearts, heartGeo]) => {
 		let src = null;
 		gltf.scene.traverse((o) => {

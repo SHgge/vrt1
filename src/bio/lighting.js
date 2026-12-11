@@ -143,6 +143,42 @@ const ROOM_FOR_CELLS = {
 };
 
 /**
+ * Room moods (D-054 (4), V4-DESIGN-SPEC 4.4; ART_BIBLE V.14.5). 'day' is the
+ * Update 01 daylight above (every route but V); 'v4' route V only: a warmer
+ * key ("Warm Day" #FFEEDB, +10 %), a cool sky fill (#DCE6F0, evening sky)
+ * and a warm floor bounce (#8F8273). The palette's lit values stay defined
+ * against the daylight (model-material litReference): the tissue's colour
+ * difference under 'v4' is <= 1.4 dE2000 (section and close-up, measured).
+ */
+export const ROOM_MOODS = Object.freeze({
+	day: Object.freeze({ keyColor: ROOM_LIGHT.keyColor, key: ROOM_LIGHT.key, sky: ROOM_LIGHT.sky, ground: ROOM_LIGHT.ground }),
+	v4: Object.freeze({ keyColor: 0xffeedb, key: ROOM_LIGHT.key * 1.1, sky: 0xdce6f0, ground: 0x8f8273 }),
+});
+let mood = ROOM_MOODS.day;
+let preset = '';
+const stock = { key: null, hemi: null };
+
+/**
+ * Sets the room mood: the room programs (ROOM_SHARED: section, close-up,
+ * heart model), the bio cell rig's room values and the two stock lights
+ * (if applyRoomStockLights has run). Route V calls it ONCE at boot
+ * (src/bio/body.js createBody: 'v4'); never in a swap frame (render R-L).
+ * No allocation after the first call per mood. @param {'day'|'v4'} id
+ */
+export function setRoomMood(id) {
+	mood = ROOM_MOODS[id] || ROOM_MOODS.day;
+	const c = (hex, k, out) => out.setHex(hex, THREE.SRGBColorSpace).multiplyScalar(k);
+	c(mood.keyColor, mood.key, ROOM_SHARED.uKeyColor.value);
+	c(mood.sky, ROOM_LIGHT.fill, ROOM_SHARED.uSkyColor.value);
+	c(mood.ground, ROOM_LIGHT.fill, ROOM_SHARED.uGroundColor.value);
+	c(mood.keyColor, mood.key * 1.1, ROOM_FOR_CELLS.lamp);
+	c(mood.sky, ROOM_LIGHT.fill, ROOM_FOR_CELLS.sky);
+	c(mood.ground, ROOM_LIGHT.fill, ROOM_FOR_CELLS.ground);
+	if (preset === 'room') setBioLightPreset('room');
+	if (stock.key || stock.hemi) applyRoomStockLights(stock.key, stock.hemi);
+}
+
+/**
  * The ride's haze by direction (T-009, D-046 (3); ART_BIBLE V.11). Included
  * by the cell and wall fragments AFTER `fog_pars_fragment`; with the ride
  * rig only (uRideSky.w > 0). The pod lamp's light scattered in the plasma
@@ -210,23 +246,24 @@ const RIDE = {
  * program) for the room or back for the inside. Call ONLY in the covered
  * frame of a world fade (K.1.3), together with the stock lights
  * (`applyRoomStockLights`). No allocation, no compile.
- * @param {'room'|'inside'|'ride'} preset
+ * @param {'room'|'inside'|'ride'} id
  */
-export function setBioLightPreset(preset) {
+export function setBioLightPreset(id) {
+	preset = id;
 	const u = BIO_SHARED;
-	u.uHazeBack.value = preset === 'ride' ? RIDE.hazeBack : 0;
+	u.uHazeBack.value = id === 'ride' ? RIDE.hazeBack : 0;
 	// raw sRGB values: the fog chunk mixes after the output conversion, and
 	// the fog colour shows on screen as its hex (measured), so the glow is
 	// given in the same values
 	u.uRideGlow.value.setHex(RIDE.glow, THREE.LinearSRGBColorSpace);
 	u.uRideSky.value.fromArray(RIDE.skyShape);
-	if (preset !== 'ride') u.uRideSky.value.w = 0;
-	if (preset === 'ride') {
+	if (id !== 'ride') u.uRideSky.value.w = 0;
+	if (id === 'ride') {
 		u.uLampDir.value.copy(INSIDE.lampDir);
 		u.uLampColor.value.copy(RIDE.lamp);
 		u.uGroundColor.value.copy(RIDE.ground);
 		u.uSkyColor.value.copy(RIDE.sky);
-	} else if (preset === 'room') {
+	} else if (id === 'room') {
 		u.uLampDir.value.copy(ROOM_KEY_TOWARDS);
 		u.uLampColor.value.copy(ROOM_FOR_CELLS.lamp);
 		u.uGroundColor.value.copy(ROOM_FOR_CELLS.ground);
@@ -249,9 +286,11 @@ export function setBioLightPreset(preset) {
  * @param {THREE.HemisphereLight} hemi
  */
 export function applyRoomStockLights(key, hemi) {
+	stock.key = key;
+	stock.hemi = hemi;
 	if (key) {
-		key.color.setHex(ROOM_LIGHT.keyColor);
-		key.intensity = ROOM_LIGHT.stock.key;
+		key.color.setHex(mood.keyColor);
+		key.intensity = mood.key * Math.PI;
 		key.position.copy(ROOM_KEY_TOWARDS).multiplyScalar(5);
 		if (key.target) {
 			key.target.position.set(0, 0, 0);
@@ -259,8 +298,8 @@ export function applyRoomStockLights(key, hemi) {
 		}
 	}
 	if (hemi) {
-		hemi.color.setHex(ROOM_LIGHT.sky);
-		hemi.groundColor.setHex(ROOM_LIGHT.ground);
+		hemi.color.setHex(mood.sky);
+		hemi.groundColor.setHex(mood.ground);
 		hemi.intensity = ROOM_LIGHT.stock.hemi;
 		hemi.position.set(0, 1, 0);
 	}

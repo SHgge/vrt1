@@ -19,6 +19,8 @@
  *           beat, the surge and the pulse light (e.g. t=0.12)
  *   calm=1  calm view: streaks frozen, pulse light out
  *   pod=0   no pod in the L0 / L1 / L2 views (default: none; art=pod shows it)
+ *   roomrig=v4|day  the room mood (lighting.js setRoomMood) on the section / close-up
+ *   podform=  panorama (default) | window | classic (src/bio/pod.js POD_FORMS)
  *   twigs=0 the tree without its seeded twigs
  *   shell=0 skin hidden
  *   room=xr the body in xr's real u02 room (src/core/u02-room.js: its floor,
@@ -73,20 +75,27 @@
  *           15..25 (default 15); ctilt=<deg> the tilt towards the student
  *           (default xr's 15); ldl=0 without the dev stand-ins (6 still
  *           particles at 0.3 degree; no blood cells, F-217 (7)); look=close
- *           (cx=<m> along the front edge) the lining's cut edge nearer
+ *           (cx=<m> along the front edge) the lining's cut edge nearer;
+ *           V4 (T-010): lining=<0..1> step 1's state (hint=<0..1> the
+ *           hint's lift at 0); wc=<t>,<engulf>[,<x um>] the step-3 white
+ *           cell at the seam nearest x (default the patch's middle), t 0 on
+ *           the lining .. 1 through it, engulf 0..1; look=cell aims at it
+ *   art=v4pics  the V4 pictures (src/bio/v4-pictures.js) on a card-coloured
+ *           board 1.2 m ahead: the icon atlas over the W6-02 embolus picture
  * `report()`: programs, draws, triangles, the body's stats (skin parts and
  * draw ranges, tree tiers and twigs, table bytes), the flow's speeds and
  * caps for the level, the heart numbers and xr's level rows.
  */
 import * as THREE from 'three';
 
-import { BIO_SHARED, applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
+import { BIO_SHARED, applyRoomStockLights, setBioLightPreset, setRoomMood } from '../bio/lighting.js';
 import { CUTAWAY_LAYOUT, STATES as CUT_STATES, SECTION_PIECE, createCutawayCellMaterials, createCutawayModel, cutawaySection, sectionLayoutV31 } from '../bio/cutaway.js';
 import { HEART_PHASE, heartBeatAmounts } from '../bio/heart-model.js';
 import { LAD_STATES, createBody } from '../bio/body.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
-import { WALL_CENTRE_Y, WALL_CLOSEUP, WALL_K, WALL_MAGNIFICATION, createWallCloseUp, wallCloseUpAge } from '../bio/wall-closeup.js';
+import { WALL_CENTRE_Y, WALL_CLOSEUP, WALL_K, WALL_MAGNIFICATION, createCloseupWhiteCell, createWallCloseUp, wallCloseUpAge } from '../bio/wall-closeup.js';
 import { createLeukoRuffleTexture, createPlateletGeometry } from '../bio/small-cells.js';
+import { createV4IconAtlas, embolusPicture } from '../bio/v4-pictures.js';
 import { SECTION_SCALE } from '../sim/params-v31.js';
 import { SECTION_V31 } from '../core/u02-layout.js';
 import { createBodyFlow } from '../bio/body-flow.js';
@@ -310,6 +319,16 @@ function wallCloseUpLayout(R) {
  *  deep in the inner layer. */
 function buildWall(q, notes) {
 	const cu = createWallCloseUp({ age: q.age !== undefined ? Number(q.age) : 15 });
+	if (q.lining !== undefined || q.hint !== undefined) cu.setLining(Number(q.lining) || 0, Number(q.hint) || 0);
+	let wc = null;
+	if (q.wc) {
+		const [t, e, xu] = q.wc.split(',').map(Number);
+		const x0 = (xu || 0) * WALL_K;
+		const seam = cu.zones.seams.reduce((a, b) => (Math.abs(b - x0) < Math.abs(a - x0) ? b : a));
+		wc = createCloseupWhiteCell(cu, { pose: { x: seam, z: 0, t: t || 0, engulf: e || 0 } });
+		wc.setVisible(true);
+		notes.push(`wc: seam ${(seam / WALL_K).toFixed(1)} um, t ${t || 0}, engulf ${e || 0}`);
+	}
 	const P = sectionPlace(q);
 	const tilt = q.ctilt !== undefined ? Number(q.ctilt) : P.tilt;
 	const pivot = new THREE.Group();
@@ -345,7 +364,7 @@ function buildWall(q, notes) {
 		});
 		notes.push(`ldl: 6 still stand-in particles, ${((2 * Math.atan(r / P.R)) / DEG).toFixed(2)} degree (dev)`);
 	}
-	return { group: pivot, cu, layout: L };
+	return { group: pivot, cu, wc, layout: L };
 }
 
 export function startDevScene(globals, frameHooks, options) {
@@ -371,6 +390,13 @@ export function startDevScene(globals, frameHooks, options) {
 		if (b) BIO_SHARED.uSkyColor.value.multiplyScalar(b);
 		if (c) BIO_SHARED.uGroundColor.value.multiplyScalar(c);
 		if (d !== undefined && !Number.isNaN(d)) BIO_SHARED.uHazeBack.value = d;
+	}
+	// roomrig=v4 / day: the room mood (lighting.js setRoomMood; route V's body
+	// sets 'v4' itself) on the section / close-up views, which build no body:
+	// the before / after pair of the tissue dE2000 check (T-010 art item 5)
+	if (q.roomrig) {
+		setRoomMood(q.roomrig);
+		notes.push(`roomrig: ${q.roomrig}`);
 	}
 	// dev boot may have no fog; the route always has the one THREE.Fog (render)
 	if (!scene.fog) {
@@ -440,7 +466,7 @@ export function startDevScene(globals, frameHooks, options) {
 	}
 	let pod = null;
 	if (showPod) {
-		pod = createPodHull();
+		pod = createPodHull({ podForm: q.podform });
 		root.add(pod.group);
 	}
 
@@ -556,7 +582,36 @@ export function startDevScene(globals, frameHooks, options) {
 		for (const c of scene.children) if (c !== root && !c.isLight && !c.isCamera) c.visible = false;
 		if (cockpit) cockpit.visible = false;
 	}
-	const ready = ride || section || wallView
+	if (art === 'v4pics') {
+		// dev board: the atlas (8 x 4 cells) over the embolus picture, on the
+		// V4 card colour; the pictures' own canvases, nothing else
+		const cv = document.createElement('canvas');
+		cv.width = 1024;
+		cv.height = 1024;
+		const ctx = cv.getContext('2d');
+		ctx.fillStyle = '#E4E0D8';
+		ctx.fillRect(0, 0, 1024, 1024);
+		const atlas = createV4IconAtlas(96);
+		ctx.drawImage(atlas.canvas, 128, 16);
+		const pic = embolusPicture();
+		const rect = { x: 32, y: 440, w: 960, h: 560 };
+		pic.draw(ctx, rect, null);
+		const sl = pic.labelSlot(rect);
+		ctx.strokeStyle = '#0E6E7A';
+		ctx.setLineDash([8, 8]);
+		ctx.strokeRect(sl.x, sl.y, sl.w, sl.h);
+		const tex = new THREE.CanvasTexture(cv);
+		tex.colorSpace = THREE.SRGBColorSpace;
+		const board = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, fog: false }));
+		board.name = 'Dev_V4Pictures';
+		board.position.set(0, E.y, -1.2);
+		root.add(board);
+		scene.background = new THREE.Color(0x2a3b4e);
+		for (const c of scene.children) if (c !== root && !c.isLight && !c.isCamera) c.visible = false;
+		if (cockpit) cockpit.visible = false;
+		notes.push(`v4pics: atlas ${atlas.canvas.width}x${atlas.canvas.height}, ${Object.keys(atlas.cells).length} cells`);
+	}
+	const ready = art === 'v4pics' || ride || section || wallView
 		? Promise.resolve(true).then(() => (setView(), true))
 		: createBody({ twigs: q.twigs !== '0' })
 				.then((b) => {
@@ -666,6 +721,10 @@ export function startDevScene(globals, frameHooks, options) {
 				fov = 34;
 			}
 		}
+		if (art === 'v4pics') {
+			target = new THREE.Vector3(0, E.y, -1.2);
+			fov = 46;
+		}
 		if (wallView && wcu) {
 			// from E at the pivot (the close-up's visual centre); look=close:
 			// the lining's cut edge and the particles under it, nearer
@@ -674,7 +733,12 @@ export function startDevScene(globals, frameHooks, options) {
 			target = pv.getWorldPosition(new THREE.Vector3());
 			fov = 60;
 			if (q.seye) pos.y = Number(q.seye);
-			if (look === 'close') {
+			if (look === 'cell' && wcu.wc) {
+				const nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(pv.quaternion);
+				target = wcu.cu.group.localToWorld(new THREE.Vector3(wcu.wc.stats().x, -0.012, 0));
+				pos = target.clone().addScaledVector(nrm, 0.32).add(new THREE.Vector3(0, 0.1, 0));
+				fov = 24;
+			} else if (look === 'close') {
 				const nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(pv.quaternion);
 				target = wcu.cu.group.localToWorld(new THREE.Vector3(Number(q.cx) || 0, -0.02, 0));
 				pos = target.clone().addScaledVector(nrm, 0.45).add(new THREE.Vector3(0, 0.12, 0));
@@ -710,7 +774,7 @@ export function startDevScene(globals, frameHooks, options) {
 				rideWall: wall ? wall.stats : null,
 				rideCells: simRide ? Object.fromEntries(simRide.meshes.map((m) => [m.name, m.visible ? m.geometry.instanceCount : 0])) : null,
 				section: sec ? { v31: sectionLayoutV31(sectionScale(q), sectionPlace(q)), model: sec.model.stats(), flow: sec.flow ? sec.flow.labels || null : null, sim: sec.sim && sec.sim.status ? sec.sim.status() : null } : null,
-				wall: wcu ? { layout: wcu.layout, stats: wcu.cu.stats(), layers: wcu.cu.layers(wcu.cu.stats().age), zones: wcu.cu.zones } : null,
+				wall: wcu ? { layout: wcu.layout, stats: wcu.cu.stats(), whiteCell: wcu.wc ? wcu.wc.stats() : null, layers: wcu.cu.layers(wcu.cu.stats().age), zones: wcu.cu.zones } : null,
 				backdrop: backdrop ? { id: q.bg, ...backdrop } : null,
 				lastFrame: { calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures },
 				programs: { total: programs.length, list: programs },

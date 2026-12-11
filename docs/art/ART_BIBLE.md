@@ -4869,3 +4869,94 @@ CURRENT frames (C-5, recaptured 2026-12-11 after the stray-droplet fix 6621921 a
   and parameters, recaptured at the same state.
 - Superseded (sim's folder, not art's): `docs/research/evidence/T-009/wallcu-ldl/wl-*.jpg` predate both fixes (stray
   droplets 60-100 um up, slit-like spindles); use the `wcu-ldl-*` frames here instead.
+
+### V.14 V4 (D-053, D-054; T-010 wave 2a, 2026-12-11, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+Built to the V4 teacher plan part 4 (art list), the V4 design spec parts 3-4, bio's teacher-spec review (1.2, 1.3, 2.1,
+part 3) and bio's binding V4 script ruling relayed 2026-12-11 (`docs/reviews/bio-2026-12-11-v4-script.md`, F-035 note).
+Evidence `docs/research/evidence/T-010/art/`.
+
+#### V.14.1 The close-up lining: the branch site's patch is the base look; step 1 adds only a model mark
+
+| What | Look and rule | Source |
+|---|---|---|
+| Lining outside the patch | Long cells lined up with the flow, tapered ends interlocking along it: seeds on staggered columns 42 um apart along the flow, 16 um across, Voronoi with x counted 1/3 (`WALL_CLOSEUP.lined`): cells about 42-55 um tip to tip, 16 um wide, one oval nucleus each, longer along the cell (14 x 6.4 um) | F-035 (30-50 x 10-30 um, aligned in steady flow) |
+| The patch (`WALL_CLOSEUP.patch`, a rounded box centred 50 um back from the cut, 270 x 116 um) | Rounder polygonal cobblestone cells, not aligned: the SAME seeds pushed apart to an even spacing (about 28 um, the cell number kept), metric 1; the pair metric blends at the patch's edge; the cut edge's front row never moves (the cut edge stays the lined-up row's) | F-035 (polygonal where flow is disturbed, branch points), F-212 |
+| THERE FROM THE START | The rounder patch is part of the base look when the close-up opens. **The step 1 press does NOT turn long cells into round ones** (bio ruling 2026-12-11, binding) | bio v4-script ruling; F-035 note |
+| Step 1's change (`setLining(s)`, s 0..1) | Only small surface marks on the patch's cells: raised dots about 2.6 um across (Media Rose, 60 %), about one per 110 um^2, rising from the patch's middle outward over the run; a MODEL of the "sticky" lining (F-073: the lining displays sticky molecules), real molecules are nanometres: the strip carries «Загвар». The sim's held share at the patch follows its own `setLiningState` | F-073, F-218; bio teacher-spec 1.2 step 1 |
+| Hint (`setLining(0, hint)`) | Before the press, the patch's cells lift a step brighter (W4-01.h1.1 «Тодруулсан эсүүд»); a steady lift, never pulsing | UI hint, not tissue |
+| Whole lining | One tiling; where three cells of different metrics meet, a sliver may stay unclaimed: a plain lining underlay 0.4 um under the cells fills it; no gap, hole or notch | F-070, F-071, F-212 |
+| `zones.patch` | x0..x1 along the front edge (+-101 um) and the box (cx, cz, rx, rz) for xr's `Closeup_Lining_Site` and the sim; `zones.seams`: the front edge's junctions inside the patch (8 um clear of the next) | - |
+
+Wrong if: the press reshapes any cell; the marks pulse, glow or read as holes; a mark outside the patch; any cell gap.
+
+#### V.14.2 The white cell at M 3,000 (step 3, `createCloseupWhiteCell(cu)`)
+
+| What | Look and rule | Source |
+|---|---|---|
+| Size | 8 um across (a monocyte in flowing blood, S1 D.6 model value; F-020 6-8 um): 24 mm drawn, about 1.1 degree at 1.30 m, one fifth of a lining cell's length. NOT the "12-17 um" of the V4 plan's art list: that is F-144's 12-17 CENTIMETRES at 20,000x (= 6-8.5 um), or the smear size of F-022. A press target that needs to be larger is xr's proxy, never a larger cell | F-020, F-144, F-022 |
+| Above the lining (rolling, stopped) | Whole: a rough sphere slightly flattened on the lining (it flattens more when it stops, D.8), Leuko Pearl, a soft folded surface that turns with the roll; no nucleus seen (D.3) | F-020, F-023, D.3, D.8 |
+| Squeeze (t 0..1) | Its volume passes in two lobes through a waist 4 um across BETWEEN two lining cells at a seam of the cut edge (`zones.seams`); the seam is the lining's own junction, nothing is torn and nothing stays open | F-158, D.8 |
+| Below the lining | CUT by the face like the tissue round it (a section drawn on the face: pale cytoplasm, the indented / kidney nucleus once it is mostly through, a soft darker edge, no outline) | F-022 (nucleus shape), F-073 |
+| Engulf (0..1) | Two droplets lie in the inner layer beside the place it settles; a broad arm of the cell reaches round each and draws it in (0-0.5 the first, 0.5-1 the second); inside, they show in the cell's section; the cell grows about 4 % per droplet. Droplets drawn 3.4 um (ENLARGED with the particles, NOTE.note.5 / 14), Lipid Yellow into Foam Butter, as pale as the held droplets | F-073, F-216, V.13.2 |
+| Where it rolls | Only along the lining at the patch (bio ruling 2026-12-11); the sim picks a seam inside `zones.patch` | F-062 (over the plaque only), D.8 |
+
+Cost: ONE mesh `Cell_White_Closeup` on the close-up's own `Bio_TreatmentModel` material (0 programs; +1 draw only while
+shown), 1,604 triangles (lathe 32 x 24, section strip, two droplet fans), posed on the CPU in about 0.2 ms (desktop
+node; no allocation), about 30 kB of vertex data per changed pose. Wrong if: the cell is wider than about 1/4 of a lining
+cell; a nucleus shows on the whole cell above the lining; the cell goes through a cell's middle, a hole, or the seam
+stays open; the droplets glow or look golden.
+
+#### V.14.3 The panorama pod (`createPodHull({ podForm })`, D-054 (3))
+
+| Form | What is drawn | Draws |
+|---|---|---|
+| `panorama` (default) | No side membrane. The SILL RING: the membrane below -27.8 all round, a flat top 0.11 m deep (RBC Thick at the membrane, Thin at the rolled inner lip, radius 16 mm); the BROW: the dimple above +38 with a Capsule Pearl lip; five struts (4 cm, Capsule Pearl #E6DED6, matte) at yaw +-55, +-125, 180, inset 2 cm inside the membrane line; no glass surface; no rim line | 2 (`Pod_Membrane`, `Pod_Lip`) |
+| `window` (fallback A) | Membrane with the window yaw +-62, -27.8..+36, corners 8, lip 14 mm | 3 |
+| `classic` | Today's pod (+-44, -27.8..+25, corners 12, lip 22 mm) | 3 |
+
+Capsule Pearl comes from rows 0-1 of the existing 128 x 256 map (the skirt's foot, never seen): no new texture.
+The graphite console hump is xr's (src/core/cockpit.js): the panorama's level sill replaces it (spec 3.2) when xr
+switches it off. Not decided here: the gate (DC-UI-55, adults first) and every angle (xr).
+
+#### V.14.4 V4 pictures (`src/bio/v4-pictures.js`)
+
+- `embolusPicture()` (W6-02, 5c): the coronary artery ON the heart's surface (wall, channel), the plaque under the
+  lining with its crack and the clot on it (dark tail, pale head), a small piece on its way (dotted path along the flow)
+  and the same piece stuck in a tiny vessel INSIDE the muscle, with a small paler patch beyond it; the flow arrow in ink;
+  muted tissue colours, no spray, no drip; `labelSlot(rect)` top left for the «Загвар» plate (the words are SCRIPT's).
+  The embolus is second to the clot at the crack (bio 2.1): the picture is a still, never an animation.
+- Pictograms (path strings, 100 x 100, ink + Accent Deep; Mint only on habits): risk cards smoke (cigarette and smoke:
+  smoking and others' smoke), alcohol, pressure (gauge high), cholesterol (particles in a vessel, arrow up), diabetes (a
+  drop and a meter: the "treated and kept under control" card; no sweets), inactive (a sofa and a screen), diet (a salt
+  shaker: much salt), weight (a scale: the risk, never a body), age (hourglass), family (two linked, one below:
+  heredity); habits move (running), noSmoke (cigarette in a crossed ring, Mint Deep), fruit (apple, Mint leaf), share (a
+  home with a Mint heart: talk at home, check-ups for adults). No red, yellow or plum in any pictogram; no food named,
+  no family member shown smoking.
+- Step chips 1-5: 'todo' thin Accent Deep ring + ink number, 'now' thick ring, 'done' Accent Deep disc with a drawn white
+  tick (never Mint, no glow: a neutral progress mark, bio 1.3 item 4; never colour alone).
+- `createV4IconAtlas(96)`: one 768 x 384 canvas (1.1 MiB RGBA, under the 2 MiB upload rule), drawn once; `cellOf(name)`
+  gives the pixel box and uv.
+
+#### V.14.5 Route V's room mood and the tissue colours under it (spec 4.4: dE2000 <= 3)
+
+`src/bio/lighting.js` `ROOM_MOODS` / `setRoomMood('v4')` (route V only: called once at boot by route V's body,
+`createBody`; every other route keeps 'day'): key "Warm Day" #FFEEDB at +10 %, hemisphere sky #DCE6F0 (cool fill from
+above), ground #8F8273 (warm floor bounce); written to the room programs (`ROOM_SHARED`: section, close-up, heart
+model), the bio cell rig's room values and the two stock lights. The palette's lit values stay defined against the
+daylight (model-material `litReference`), so this IS a light change on the tissue, measured here. Not built: the
+end-of-lesson key lift (+8 % over 2 s, spec 4.4) - render / xr own the ramp; Dusk Blue backdrop: render.
+
+Measured on desktop captures, same views, `?dev=u02-art roomrig=day|v4` (the section and close-up views build no body,
+so they start in 'day'), `docs/research/evidence/T-010/art/de2000.py` (CIELAB D65, CIEDE2000, region means in linear
+light); rows in `de2000-final.txt`:
+
+| View | Regions | Worst dE2000 | Verdict |
+|---|---|---|---|
+| Section, st=narrowed (65) | adventitia 0.85, media 0.72, lining 1.37, fat 0.55, plaque core 0.42, cap 1.08, lumen haze 2.31 / 1.57, muscle 0.31 | 2.31 (lumen haze; tissue <= 1.37) | PASS |
+| Section, st=blocked | as above; clot tail 0.43, clot head 0.83 | 1.36 | PASS |
+| Close-up, age 25, tilt 30 | lining from above 1.28, lining's cut 0.63, inner layer 0.78, droplet band 0.76, media 0.53 | 1.28 | PASS |
+
+The shift is mostly b* (yellow) down 1-3 on the pale rows (the cooler sky fill); no row changes hue class; the look
+pass's own studio key is in the shader and unchanged. Bio confirms that no tissue looks "healthier" or "sicker" by it.
+Red cells in the section (BIO_SHARED room values) were not measured separately (too small in these frames).

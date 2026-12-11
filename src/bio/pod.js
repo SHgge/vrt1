@@ -32,11 +32,34 @@
  * once at load: about 0.17 MiB with mips), `fog: false` (rest frame), opaque;
  * three instances share one program key (render confirms the key in Wave C).
  * Never animated, never pulsing, never emissive.
+ *
+ * Forms (`createPodHull({ podForm })`, T-010, D-054 (3), V4-DESIGN-SPEC 3;
+ * ART_BIBLE V.14.3); xr owns every angle and the gate (adult ride test):
+ *   'panorama' (default, route V)  NO side membrane: open glass-free all
+ *       round between a level SILL RING at elevation -27.8 (the cell's thick
+ *       rim seen from inside, flat-topped 0.11 m deep, its rolled top lip in
+ *       RBC Thin) and a BROW at +38 (the sagging dimple); five slim struts
+ *       (4 cm) at yaw +-55, +-125 and 180 join them; struts and the brow's
+ *       lip matte Capsule Pearl. No glass surface is drawn (R3 rec. 9). Two
+ *       draws (`Pod_Membrane` = sill + brow + sill top, `Pod_Lip` = both
+ *       lips + struts); no rim line (there is no membrane at the eye line).
+ *   'window'  fallback A: the membrane with a wide window (yaw +-62, top
+ *       +36, bottom -27.8, corners 8 degrees, thin lip)
+ *   'classic' today's pod (yaw +-44, -27.8..+25, corners 12)
  */
 import * as THREE from 'three';
 
 const DEG = Math.PI / 180;
 const EYE = 1.2;
+
+/** The forms' window boxes (degrees from E) and lips (design; xr's zones). */
+export const POD_FORMS = Object.freeze({
+	classic: Object.freeze({ windowYaw: 44, windowTop: 25, windowBottom: -27.8, cornerDeg: 12, lipRadius: 0.022 }),
+	window: Object.freeze({ windowYaw: 62, windowTop: 36, windowBottom: -27.8, cornerDeg: 8, lipRadius: 0.014 }),
+	panorama: Object.freeze({ windowYaw: 180, windowTop: 38, windowBottom: -27.8, cornerDeg: 0, lipRadius: 0.016, sillDepth: 0.11, struts: Object.freeze([55, -55, 125, -125, 180]), strutRadius: 0.02, pearl: 0xe6ded6 }),
+});
+/** The form being built (createPodHull sets it; the helpers read it). */
+let F = POD_FORMS.classic;
 
 /** Look values (design; xr owns the window and every zone). */
 export const POD_LOOK = Object.freeze({
@@ -92,7 +115,8 @@ function profileAt(t) {
 
 /** Signed "inside the window" measure in degrees (> 0 inside), rounded corners. */
 function windowInside(yawDeg, elevDeg) {
-	const L = POD_LOOK;
+	const L = F;
+	if (L.struts) return Math.min(elevDeg - L.windowBottom, L.windowTop - elevDeg);
 	const cx = 0;
 	const cy = (L.windowTop + L.windowBottom) / 2;
 	const hx = L.windowYaw;
@@ -104,11 +128,13 @@ function windowInside(yawDeg, elevDeg) {
 	return -outside;
 }
 
-const WIN_CY = (POD_LOOK.windowTop + POD_LOOK.windowBottom) / 2;
 
 /** The window outline's point (yaw, elev) on the ray from the window's
  *  centre through (dYaw, dElev) (degrees from the centre), by bisection. */
 function outlineAt(dYaw, dElev) {
+	const WIN_CY = (F.windowTop + F.windowBottom) / 2;
+	// panorama: the band's nearer edge at the same yaw
+	if (F.struts) return [dYaw, dElev < 0 ? F.windowBottom : F.windowTop];
 	let lo = 0;
 	let hi = 4;
 	for (let k = 0; k < 28; k++) {
@@ -130,6 +156,7 @@ function membraneMap() {
 	// THREE.Color would hand back linear values)
 	const rgb = (h) => [(h >> 16) & 255, (h >> 8) & 255, h & 255];
 	const thin = rgb(POD_LOOK.thin);
+	const pearl = rgb(POD_FORMS.panorama.pearl);
 	const thick = rgb(POD_LOOK.thick);
 	for (let y = 0; y < H; y++) {
 		const v = y / (H - 1);
@@ -150,7 +177,9 @@ function membraneMap() {
 			const f = Math.min(1, Math.max(0, thinness, 0.8 * edge * edge * (3 - 2 * edge)));
 			const k = 1 + und;
 			const i = (y * W + x) * 4;
-			for (let ch = 0; ch < 3; ch++) data[i + ch] = Math.min(255, (thick[ch] + (thin[ch] - thick[ch]) * f) * k);
+			// rows 0-1 (the skirt's foot, never seen): Capsule Pearl for the
+			// panorama's struts and brow lip (the same map, no new texture)
+			for (let ch = 0; ch < 3; ch++) data[i + ch] = y < 2 ? pearl[ch] : Math.min(255, (thick[ch] + (thin[ch] - thick[ch]) * f) * k);
 			data[i + 3] = 255;
 		}
 	}
@@ -167,12 +196,15 @@ function membraneMap() {
 }
 
 /**
- * Build the hull. Options: `segments` around (default 96), `rows` (40).
+ * Build the hull. Options: `podForm` 'panorama' (default) | 'window' |
+ * 'classic', `segments` around (default 96), `rows` (40).
  * @returns {{ group: THREE.Group, materials: THREE.Material[], texture: THREE.Texture, stats: () => object }}
  */
 export function createPodHull(options = {}) {
 	const nu = options.segments || 96;
 	const nv = options.rows || 40;
+	F = POD_FORMS[options.podForm] || POD_FORMS.panorama;
+	const pano = !!F.struts;
 	const map = membraneMap();
 	// a dim warm emissive lifts the membrane's shadow side: the "light seen
 	// through a thin membrane" of V.4.2, faked on an opaque surface (a
@@ -228,7 +260,7 @@ export function createPodHull(options = {}) {
 		moved[v] = 1;
 		const yaw = Math.atan2(P[3 * v], -P[3 * v + 2]) / DEG;
 		const elev = Math.atan2(P[3 * v + 1] - EYE, Math.hypot(P[3 * v], P[3 * v + 2])) / DEG;
-		const q = outlineAt(yaw, elev - WIN_CY);
+		const q = outlineAt(yaw, elev - (F.windowTop + F.windowBottom) / 2);
 		const hit = surfaceAt(q[0], q[1]);
 		if (!hit) continue;
 		P[3 * v] = hit.x;
@@ -238,6 +270,26 @@ export function createPodHull(options = {}) {
 		const u1 = (((q[0] / 360) % 1) + 1) % 1;
 		UV[2 * v] = Math.abs(u1 - u0) > 0.5 ? u1 + Math.sign(u0 - u1) : u1;
 		UV[2 * v + 1] = hit.t;
+	}
+	// panorama: the sill's flat top (0.11 m deep, level at -27.8 all round):
+	// RBC Thick at the membrane, Thin toward its rolled inner lip
+	const sill = [];
+	if (pano) {
+		const v0 = P.length / 3;
+		for (let i = 0; i <= nu; i++) {
+			const o = surfaceAt((i / nu) * 360, F.windowBottom);
+			const h = Math.hypot(o.x, o.z);
+			const k = (h - F.sillDepth) / h;
+			sill.push(new THREE.Vector3(o.x * k, o.y, o.z * k));
+			P.push(o.x, o.y, o.z, o.x * k, o.y, o.z * k);
+			N.push(0, 1, 0, 0, 1, 0);
+			UV.push(i / nu, 0.42, i / nu, 0.97);
+			if (i < nu) {
+				const a = v0 + 2 * i;
+				I.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+			}
+		}
+		sill.pop();
 	}
 	const g = new THREE.BufferGeometry();
 	g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
@@ -250,55 +302,80 @@ export function createPodHull(options = {}) {
 	const membrane = new THREE.Mesh(g, mat);
 	membrane.name = 'Pod_Membrane';
 
-	// window edge: snap the membrane's cut to the rounded window by a lip
-	// tube along the window outline, on the membrane surface
-	const lipPts = [];
-	const L = POD_LOOK;
-	const loop = 160;
-	for (let k = 0; k < loop; k++) {
-		const a = (k / loop) * 2 * Math.PI;
-		// the window's own outline (the membrane's cut, outlineAt)
-		const [yaw, elev] = outlineAt(L.windowYaw * Math.cos(a), ((L.windowTop - L.windowBottom) / 2) * Math.sin(a));
-		// the point of the membrane in that direction (search the profile)
-		const p = surfaceAt(yaw, elev);
-		if (p) lipPts.push(p);
+	// the lips (and the panorama's struts): one mesh on the same map; the
+	// rows of the map give the colours (thin end; Capsule Pearl rows 0-1)
+	const L = F;
+	const tubes = [];
+	const tube = (pts, closed, radius, v, rep = 6) => {
+		const t = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, closed, 'centripetal'), closed ? 200 : 24, radius, 8, closed);
+		const uv = t.attributes.uv;
+		for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * rep, v);
+		tubes.push(t);
+	};
+	const PEARL_V = 0.5 / 256;
+	if (pano) {
+		// the sill's rolled top lip, the brow's lower lip, five struts
+		tube(sill, true, L.lipRadius, 0.97);
+		const brow = [];
+		for (let k = 0; k < 160; k++) brow.push(surfaceAt((k / 160) * 360, L.windowTop, -0.01));
+		tube(brow, true, L.lipRadius, PEARL_V);
+		for (const yaw of L.struts) {
+			const pts = [];
+			for (let k = 0; k <= 12; k++) pts.push(surfaceAt(yaw, L.windowBottom + ((L.windowTop - L.windowBottom) * k) / 12, L.strutRadius));
+			tube(pts, false, L.strutRadius, PEARL_V, 1);
+		}
+	} else {
+		// window edge: a lip tube along the rounded window outline, on the membrane
+		const lipPts = [];
+		for (let k = 0; k < 160; k++) {
+			const a = (k / 160) * 2 * Math.PI;
+			const [yaw, elev] = outlineAt(L.windowYaw * Math.cos(a), ((L.windowTop - L.windowBottom) / 2) * Math.sin(a));
+			const p = surfaceAt(yaw, elev);
+			if (p) lipPts.push(p);
+		}
+		tube(lipPts, true, L.lipRadius, 0.97);
 	}
-	const lipCurve = new THREE.CatmullRomCurve3(lipPts, true, 'centripetal');
-	const lipGeo = new THREE.TubeGeometry(lipCurve, 200, L.lipRadius, 8, true);
-	const lipMap = map;
-	const lipMat = new THREE.MeshStandardMaterial({ name: 'Pod_LipMaterial', map: lipMap, color: POD_LOOK.lipTone, roughness: 0.8, metalness: 0, fog: false });
-	// the lip samples the thin end of the map
-	const luv = lipGeo.attributes.uv;
-	for (let i = 0; i < luv.count; i++) luv.setXY(i, luv.getX(i) * 6, 0.97);
+	const lipGeo = mergeTubes(tubes);
+	const lipMat = new THREE.MeshStandardMaterial({ name: 'Pod_LipMaterial', map, color: pano ? 0xffffff : POD_LOOK.lipTone, roughness: 0.8, metalness: 0, fog: false });
 	const lip = new THREE.Mesh(lipGeo, lipMat);
 	lip.name = 'Pod_Lip';
-
-	// the rim line at the eye line, round the back from yaw +44 to -44
-	const rimPts = [];
-	for (let k = 0; k <= 120; k++) {
-		const yaw = L.windowYaw + 2 + ((360 - 2 * L.windowYaw - 4) * k) / 120;
-		const p = surfaceAt(yaw, 0, -0.012);
-		if (p) rimPts.push(p);
+	const parts = [membrane, lip];
+	const materials = [mat, lipMat];
+	let rimTris = 0;
+	if (!pano) {
+		// the rim line at the eye line, round the back of the window
+		const rimPts = [];
+		for (let k = 0; k <= 120; k++) {
+			const p = surfaceAt(L.windowYaw + 2 + ((360 - 2 * L.windowYaw - 4) * k) / 120, 0, -0.012);
+			if (p) rimPts.push(p);
+		}
+		const rimGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, false, 'centripetal'), 120, 0.006, 5, false);
+		const ruv = rimGeo.attributes.uv;
+		for (let i = 0; i < ruv.count; i++) ruv.setXY(i, ruv.getX(i) * 20, 0.9);
+		const rimMat = new THREE.MeshStandardMaterial({ name: 'Pod_RimLineMaterial', map, roughness: 0.8, metalness: 0, fog: false });
+		const rim = new THREE.Mesh(rimGeo, rimMat);
+		rim.name = 'Pod_RimLine';
+		parts.push(rim);
+		materials.push(rimMat);
+		rimTris = rimGeo.index.count / 3;
 	}
-	const rimGeo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rimPts, false, 'centripetal'), 120, 0.006, 5, false);
-	const ruv = rimGeo.attributes.uv;
-	for (let i = 0; i < ruv.count; i++) ruv.setXY(i, ruv.getX(i) * 20, 0.9);
-	const rimMat = new THREE.MeshStandardMaterial({ name: 'Pod_RimLineMaterial', map, roughness: 0.8, metalness: 0, fog: false });
-	const rim = new THREE.Mesh(rimGeo, rimMat);
-	rim.name = 'Pod_RimLine';
 
 	const group = new THREE.Group();
 	group.name = 'Pod_Hull';
-	group.add(membrane, lip, rim);
+	group.add(...parts);
 	group.userData.exaggeration = ['vehicle', 'stretched'];
-	group.userData.source = 'src/bio/pod.js (ART_BIBLE V.4.2)';
+	group.userData.source = 'src/bio/pod.js (ART_BIBLE V.4.2, V.14.3)';
+	group.userData.podForm = pano ? 'panorama' : F === POD_FORMS.window ? 'window' : 'classic';
 	return {
 		group,
-		materials: [mat, lipMat, rimMat],
+		form: group.userData.podForm,
+		window: F,
+		materials,
 		texture: map,
 		stats: () => ({
-			triangles: g.index.count / 3 + lipGeo.index.count / 3 + rimGeo.index.count / 3,
-			draws: 3,
+			form: group.userData.podForm,
+			triangles: g.index.count / 3 + lipGeo.index.count / 3 + rimTris,
+			draws: parts.length,
 			textureMiB: +((128 * 256 * 4 * 4) / 3 / 1048576).toFixed(3),
 		}),
 	};
@@ -329,6 +406,26 @@ function surfaceAt(yawDeg, elevDeg, inset = 0) {
 		prev = { diff, r, y };
 	}
 	return null;
+}
+
+/** Tubes (position, normal, uv, index) merged into one geometry. */
+function mergeTubes(list) {
+	const out = { position: [], normal: [], uv: [] };
+	const I = [];
+	let base = 0;
+	for (const t of list) {
+		for (const k in out) out[k].push(...t.attributes[k].array);
+		for (const i of t.index.array) I.push(i + base);
+		base += t.attributes.position.count;
+		t.dispose();
+	}
+	const g = new THREE.BufferGeometry();
+	g.setAttribute('position', new THREE.Float32BufferAttribute(out.position, 3));
+	g.setAttribute('normal', new THREE.Float32BufferAttribute(out.normal, 3));
+	g.setAttribute('uv', new THREE.Float32BufferAttribute(out.uv, 2));
+	g.setIndex(I);
+	g.computeBoundingSphere();
+	return g;
 }
 
 function orient(g) {

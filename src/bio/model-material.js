@@ -538,6 +538,14 @@ void main() {
 			albedo = mix(albedo, albedo * vec3(0.9, 0.86, 0.9), 0.75 * (1.0 - smoothstep(0.7, 1.0, nr)));
 			albedo = mix(albedo, uCol[3], 0.1 * uWall.y * vnoise(vA.xz / k / 30.0));
 			bump = k * (0.6 * smoothstep(0.0, 4.0, e) + vB.z * max(1.0 - nr, 0.0));
+			${/* V4 step 1 (wall-closeup.js setLining): vB.w > 0 small raised
+			   surface marks on the changed cells (a model: «Загвар»), < 0 the
+			   hint's lift of the patch before the press */ ''}vec2 gm = vA.xz / k / 6.0;
+			vec2 gi = floor(gm);
+			float mk = max(vB.w, 0.0) * step(h21(gi + 8.0), 0.32) * (1.0 - smoothstep(0.17, 0.24, length(gm - gi - 0.25 - 0.5 * h22(gi + 4.0))));
+			albedo = mix(albedo, uCol[6], 0.6 * mk);
+			bump += k * 0.9 * mk;
+			albedo = mix(albedo, albedo * 1.4 + vec3(0.0, 0.03, 0.04), max(-vB.w, 0.0));
 			wet = 0.4;
 			sssK = 1.0;
 			post = vec4(haze, 0.85 * smoothstep(0.3, 1.0, vC.z));
@@ -609,6 +617,26 @@ void main() {
 			albedo = mix(albedo, vec3(1.02, 0.97, 0.95), sheet);
 			bump += k * 0.7 * sheet;
 			${/* the window's lower cut edge in shade */ ''}albedo *= 0.82 + 0.18 * smoothstep(0.0, 5.0, uWall.z - dd);
+		} else if (code == 44) {
+			${/* the V4 white cell above the lining (wall-closeup.js): Leuko Pearl,
+			   a folded surface (F-023) that turns with the roll, no nucleus seen */ ''}albedo = uCol[0] * vec3(0.78, 0.8, 0.82);
+			bump = k * 0.16 * (vnoise(vB.xy * 0.9) + vnoise(vB.zy * 0.9 + 3.1) + 0.5 * vnoise(vB.xz * 1.8));
+			wet = 0.3;
+			sssK = 0.7;
+		} else if (code == 45) {
+			${/* the white cell cut by the face: pale cytoplasm, the indented
+			   (kidney) nucleus, a soft darker membrane edge (no outline) */ ''}vec2 q = mat2(0.92, 0.39, -0.39, 0.92) * vB.xy;
+			float nu = 1.0 - smoothstep(-0.04, 0.04, max(length(q + vec2(0.05, 0.0)) - 0.55, 0.3 - length(q - vec2(0.5, 0.3))));
+			albedo = uCol[0] * vec3(0.86, 0.84, 0.83) * (0.95 + 0.1 * vnoise(vA.xy / k * 1.7));
+			albedo = mix(albedo, mix(uCol[5], uCol[6], 0.35) * (1.05 + 0.12 * vnoise(q * 12.0)), 0.85 * nu);
+			albedo *= 1.0 - 0.14 * smoothstep(0.75, 1.0, abs(vB.w));
+			bump = k * 0.6 * nu;
+			sssK = 1.0;
+		} else if (code == 46) {
+			${/* a droplet it takes up, cut (Lipid Yellow into Foam Butter, as the
+			   held droplets: drawn 3-8 um, enlarged with the particles) */ ''}float rr = dot(vB.xy, vB.xy);
+			albedo = mix(uCol[1] * 1.1, mix(uCol[3], uCol[4], 0.5) * 1.15, 0.65) * (1.0 - 0.12 * smoothstep(0.5, 1.0, rr));
+			bump = k * 0.5 * sqrt(max(1.0 - rr, 0.0));
 		} else {
 			${/* the channel behind the lining (blood side): plain (no blood cells,
 			   F-217 (7)), fading into the backdrop (the fog colour, output
