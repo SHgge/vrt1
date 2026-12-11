@@ -10,8 +10,6 @@ ACTIVE: T-010 director/teacher feedback (D-053): docs/agent/tasks/T-010-director
 Previous: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/tasks/T-008-update02-simpler-body-ride.md.
   D-046 experience first / WOW -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
   D-047/D-048 wave 2 DONE; LESSON V3.1 BUILT ebdfc1f (W0-W8).
-  Since: xr bda6d15 (section 45.7 deg, bio D-1/3/4), art ce040ed (balloon), 480a2e1 (look pass from owner ref film; tilt 15 deg
-  proposal to xr; bio to rule core paste + warm scatter), sound 1d3dcec, lesson bd4ba99 + 97b7216 (D-2; driver 3 paths ok).
   D-050 owner records MN narration: sheet docs/lesson/NARRATION.md (1de12d8, bio 8ae5049). Ref video stills: scratchpad/yt-ref (never commit).
   xr D-049 DONE 5783f34 (section 1.30 m ~60 deg, tilt 15, UI under it, wide card, L2 heart 2.3 m; L0 8% closer only proposed).
   Sound burst fix afa115e. Route V audit 22/22 (lesson 14a6522).
