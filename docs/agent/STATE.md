@@ -21,11 +21,10 @@ HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 0e05ca0, LAN https:/
 ## Next (ordered)
 
 1. Commit each builder's set as it hands back (verify alone: worktree of HEAD + the set + node_modules symlink, check.sh).
-2. xr milestone 1 (src/core/hands.js + ?dev=hands) -> commit -> send xr slice A (H1 the heart in your hands: D-058 (1),
-   lesson study C.3, strings HAND.*), world wiring in u02-world.js; then lesson-designer scripts the beat.
-3. Then slice B (H8 rescue by hand: src/sim/rescue-v5.js, art's wire handle and inflator, strings RESC.*), then C / H5.
+2. When xr#1 (slice A world) and lesson (H1 script) are both in: one hands=1 run + one hands=0 regression, then commit.
+3. xr#1 then wires slice B (hands-rescue.js) and slice C (twin-lab.js) into u02-world.js; lesson scripts them (RESC.*, TWIN.*).
 4. Move 8082 to each green commit; Mongolian status to the owner in the chat with the link `?preview=1&u02=1&hands=1`.
-5. At battery <= 12 %: stop launching, commit, rewrite STATE, final message. V4's QA findings M-1..M-4 are still open.
+5. At battery <= 12 %: stop launching, commit, rewrite STATE, final message.
 
 ## Uncommitted work expected
 
