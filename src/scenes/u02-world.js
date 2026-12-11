@@ -1138,12 +1138,11 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			// D-052 (bio 2026-12-11 item 3, D-5; F-217): NOTE.note.5 with the
 			// close-up's own K (F-217 (3)), V.note.21 (the lining drawn
 			// thicker than true, F-217 (2), Simplification 61), NOTE.note.7
-			// (no blood cells, F-217 (7)), NOTE.note.14, NOTE.note.12 beside
-			// the age. No V.note.20: no red cell is in view.
+			// (no blood cells, F-217 (7)), NOTE.note.14 (NOTE.note.12 returns with an age read-out, bio closeup C-6).
+			// No V.note.20: no red cell is in view.
 			if (wallLdl.labels.inView) n.push(fill('NOTE.note.5', { K: num(wallLdl.labels.Klabel) })[0]);
 			n.push(STRINGS['V.note.21'], STRINGS['NOTE.note.7']);
 			if (wallLdl.labels.inView) n.push(STRINGS['NOTE.note.14']);
-			n.push(STRINGS['NOTE.note.12']);
 			return n;
 		}
 		if (L === 'L3') {
@@ -1152,18 +1151,19 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			// SCRIPT 38.4 (the wall runs): NOTE.note.5 (and .14) while the
 			// enlarged particles are in view (F-071, X-07; bio to confirm).
 			const ldlNotes = ldl.labels.inView ? [fill('NOTE.note.5', { K: num(ldl.labels.Klabel) })[0], STRINGS['NOTE.note.14']] : [];
-			if (runLapse) return [STRINGS['NOTE.note.7'], ...ldlNotes, STRINGS['NOTE.note.12']];
+			if (runLapse) return [STRINGS['NOTE.note.7'], ...ldlNotes];
 			if (tm === 'fast') n.push(fill('NOTE.note.26', { R: num(story.labels.Rlabel) })[0], STRINGS['NOTE.note.7'], STRINGS['NOTE.note.21']);
 			else if (tm === 'model') n.push(STRINGS['NOTE.note.19']);
 			else {
 				const age = story.age.value;
-				if (!storyDriven() && age > 15) n.push(STRINGS['NOTE.note.12']);
 				if (ldlNotes.length) {
 					n.push(ldlNotes[0]);
 					// bio 2026-12-11 D-1 (F-071, Simplification 60): with the
 					// enlarged red cells in view (the stops) the true ratio
 					// comes directly after NOTE.note.5 in the turns.
 					if (cutFlow.labels.cellsDrawn) n.push(STRINGS['V.note.20']);
+					// bio 2026-12-11 close-up C-2 (SCRIPT 43.1): NOTE.note.14 last.
+					n.push(ldlNotes[1]);
 				}
 				if (!storyDriven() && age >= 45) n.push(STRINGS['V.note.19']);
 				if (story.fill > 0 && !flowBackSeen) n.push(STRINGS['NOTE.note.21']);

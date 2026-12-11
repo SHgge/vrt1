@@ -50,9 +50,9 @@
 import * as THREE from 'three';
 
 import { AGE_SCHEDULE_U01, DEFAULT_SEED, LDL_TIMING, LDL_TRUE_NM, SEED_MASK } from './params.js';
+import { LDL_ENTRY, createParticleMaterial } from './ldl-entry.js';
 import { SECTION_PLACE } from '../bio/cutaway.js';
 import { WALL_MAGNIFICATION } from '../bio/wall-closeup.js';
-import { createParticleMaterial } from './ldl-entry.js';
 import { createRng } from './hash.js';
 import { smooth01 } from './flow.js';
 import { twoFigures } from './lanes.js';
@@ -70,6 +70,9 @@ import { twoFigures } from './lanes.js';
  *   dimple        how far it presses into the surface, particle radii
  *   restYears     held just under the lining before it sinks
  *   sinkYears     down to the deep band (entry + cross + rest + sink = clump)
+ *                 crossYears, restYears, sinkYears come from LDL_ENTRY (1.2,
+ *                 0.8, 3.0): the section's sinkers keep the same phases, so
+ *                 the two views agree at 25 (bio close-up C-7)
  *   drawnShare    drawn diameter / zones.maxParticleM (F-217 (3): <= 1)
  *   edgeUm        spots this near an end face are not used
  *   arriveUm      start of the arrival upstream of the spot (with the flow)
@@ -90,11 +93,11 @@ export const WALL_LDL = Object.freeze({
 	lastAge: 30,
 	holdTo: 25,
 	arriveYears: 2.0,
-	crossYears: 1.2,
+	crossYears: LDL_ENTRY.crossYears,
 	dwell: 0.25,
 	dimple: 0.15,
-	restYears: 0.8,
-	sinkYears: 3.0,
+	restYears: LDL_ENTRY.sinkAfter - LDL_ENTRY.crossYears,
+	sinkYears: LDL_ENTRY.sinkYears,
 	drawnShare: 0.97,
 	edgeUm: 15,
 	arriveUm: Object.freeze([35, 55]),

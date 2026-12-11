@@ -357,7 +357,7 @@ export function selftestV31(o = {}) {
 	numbers.ldl = ldlEntryAudit(art, o.seed);
 	{
 		const a = numbers.ldl;
-		add('V-14', a.pass, a.summary, 'D-051 (2): enlarged particles (NOTE.note.5 {K} from the one M) come along the wall, cross the UNBROKEN lining only inside the deposit zone (art streak band, over the plaque), end inside the wall (under the lining, above the inner elastic sheet; the sinkers in the core\'s place), never in the wall before their crossing; F-153 shares per year (70 % at 15-25, 25 % at 25-65); positions a pure function of the age (reversible); none in the channel when the flow is shown; under UI-19 model limits (max <= 8, median <= 4 deg/s) on both age holds; nothing moves or is written at Calm view');
+		add('V-14', a.pass, a.summary, 'D-051 (2): enlarged particles (NOTE.note.5 {K} from the one M) come along the wall, cross the UNBROKEN lining only inside the deposit zone (art streak band, over the plaque), end inside the wall (under the lining, above the inner elastic sheet; the sinkers in the core\'s place), never in the wall before their crossing; the sinkers on the close-up phases and deep (lower half of the inner layer) at 25 once sunk (bio close-up C-7); F-153 shares per year (70 % at 15-25, 25 % at 25-65); positions a pure function of the age (reversible); none in the channel when the flow is shown; under UI-19 model limits (max <= 8, median <= 4 deg/s) on both age holds; nothing moves or is written at Calm view');
 	}
 
 	/* ---------- V-16..V-19 particles in the wall close-up (D-052) ---------- */
@@ -388,7 +388,7 @@ function ldlEntryAudit(art, seed) {
 	const p = { age: 15, crack: 0, pale: 0, red: 0, block: 0, heal: 0, healStep: 0.04, stentOpen: 0, struts: 0, streakOff: 0 };
 	const rec = { x: 0, y: 0, z: 0, s: 0, phase: 0, lumenBottom: 0, depth: 0 };
 	const n = ldl.count;
-	const bad = { outsidePiece: 0, crossOutside: 0, wallBeforeCross: 0, endOutside: 0, sinkOutsideCore: 0, inWallAbove: 0, inWallBelowSheet: 0, lumenAtStop: 0, notReversible: 0, calmMoved: 0 };
+	const bad = { outsidePiece: 0, crossOutside: 0, wallBeforeCross: 0, endOutside: 0, sinkOutsideCore: 0, inWallAbove: 0, inWallBelowSheet: 0, lumenAtStop: 0, notReversible: 0, calmMoved: 0, phaseNotCloseUp: 0, notDeepAt25: 0 };
 	// The art's streak band (model-material.js GLSL: -0.14 < x < 0.1) over the plaque.
 	const zone = [Math.max(-0.14, CUTAWAY.plaqueStart), Math.min(0.1, CUTAWAY.plaqueEnd)];
 	const lw = CUTAWAY.lineWidth;
@@ -416,6 +416,38 @@ function ldlEntryAudit(art, seed) {
 		}
 		if (!last || last.depth < lw * 0.6 || last.depth > last.T) bad.endOutside++;
 		if (ldl.data.coreD[i] > 0 && last && Math.abs(last.depth - Math.min(ldl.data.coreD[i], last.T)) > 0.003) bad.sinkOutsideCore++;
+	}
+	// Bio close-up C-7: the sinkers (over the core's place) keep the wall
+	// close-up's phases (WALL_LDL: rest until cross + rest, deep by cross +
+	// rest + sink after the entry), and at 25 - the fade from the close-up -
+	// every one whose sink is done is in the deep half of the inner layer.
+	const c7 = { sinkers: 0, deepAt25: 0, sinkingAt25: 0, restAt25: 0 };
+	{
+		const tRest = WALL_LDL.crossYears + WALL_LDL.restYears;
+		const tDeep = tRest + WALL_LDL.sinkYears;
+		for (let i = 0; i < n; i++) {
+			if (!(ldl.data.coreD[i] > 0)) continue;
+			c7.sinkers++;
+			const e = ldl.data.entry[i];
+			for (let a = Math.max(e, 15); a <= 35; a += 0.25) {
+				ldl.particleAt(i, a, false, rec);
+				if (rec.s <= 0.02) continue;
+				const k = a - e;
+				const want = k < WALL_LDL.crossYears ? LDL_PHASE.cross : k < tRest ? LDL_PHASE.rest : LDL_PHASE.gather;
+				if (rec.phase !== want) bad.phaseNotCloseUp++;
+			}
+			ldl.particleAt(i, 25, false, rec);
+			if (rec.s <= 0.02 || e > 25) continue;
+			const k = 25 - e;
+			if (k >= tDeep) {
+				c7.deepAt25++;
+				p.age = 25;
+				if (model.artSection) model.artSection(rec.x, p, sec);
+				const T = model.artSection ? sec.T : 0.004;
+				if (rec.depth < 0.5 * T || rec.depth > T) bad.notDeepAt25++;
+			} else if (k >= tRest) c7.sinkingAt25++;
+			else c7.restAt25++;
+		}
 	}
 	// The hold as the lever feeds it: speeds and counts per frame.
 	const dist = SECTION_PLACE.R;
@@ -496,12 +528,12 @@ function ldlEntryAudit(art, seed) {
 	const want = 0.07 / (0.25 / 40);
 	const sharesOk = Math.abs(ratio - want) / want <= 0.15;
 	const limitsOk = main.maxDegS <= 8 && demo.maxDegS <= 8 && main.medianDegS <= 4 && demo.medianDegS <= 4;
-	const countOk = main.maxDrawn <= n && main.maxLumen <= 16 && at[15].drawn > 0 && at[25].inWall >= 15 && at[45].drawn === 0;
+	const countOk = main.maxDrawn <= n && main.maxLumen <= 16 && at[15].drawn > 0 && at[25].inWall >= 15 && at[45].drawn === 0 && c7.deepAt25 > 0;
 	const noBad = Object.values(bad).every((v) => v === 0);
 	const pass = noBad && sharesOk && limitsOk && countOk;
 	return {
 		pass,
-		summary: { bad, count: n, spans: sp.map((s) => `${s.from}-${s.to}: ${s.count} (${r3(s.perYear)}/yr)`), perYearRatio: r3(ratio), f153Ratio: r3(want), K: ldl.labels.Klabel, drawnRoomMm: r3(ldl.drawnRoomM * 1000), radiusModelMm: r3(ldl.radius * 1000), zone, main, demo, at },
+		summary: { bad, c7, count: n, spans: sp.map((s) => `${s.from}-${s.to}: ${s.count} (${r3(s.perYear)}/yr)`), perYearRatio: r3(ratio), f153Ratio: r3(want), K: ldl.labels.Klabel, drawnRoomMm: r3(ldl.drawnRoomM * 1000), radiusModelMm: r3(ldl.radius * 1000), zone, main, demo, at },
 	};
 }
 

@@ -8,9 +8,14 @@
  * on to 35) particles drawn ENLARGED come along the lower wall of the
  * channel, cross the UNBROKEN lining (no wound: F-070, F-071) at the cut
  * face and STAY in the wall: just under the lining where the art draws the
- * fatty streak (src/bio/model-material.js, streak band) and, from about 25,
+ * fatty streak (src/bio/model-material.js, streak band) and, from about 20,
  * the ones above the core's place sink to where the core forms (CORE_LENS)
  * and fade into it. Each dot stands for very many particles (NOTE.note.14).
+ * The sinkers keep the wall close-up's phases (wall-ldl.js, same constants):
+ * rest under the lining until `sinkAfter` years after the entry, then down
+ * to the deep inner layer over `sinkYears` (F-216), so the section at 25
+ * after the close-up's fade shows them deep as the close-up did (bio
+ * 2026-12-11 close-up review C-7).
  *
  * Time: every position is a PURE FUNCTION of the drawn age (model.params.
  * age, which the age hold, the dial, a seek and a skip all set) - never a
@@ -63,11 +68,19 @@ import { twoFigures } from './lanes.js';
  *               (GLSL: -0.14 < x < 0.1) and over the plaque
  *   streakDepth depth of the art's streak band under the lumen surface, model m
  *   sinkLens    the core lens share above which a resting particle sinks
- *   sinkFrom    gathers from this age on may sink to the core: 24 (F-153
- *               (g); the core appears between 25 and 35, CORE_LENS)
+ *   sinkAfter   years after the entry a sinker leaves its rest under the
+ *               lining: the close-up's crossYears + restYears (WALL_LDL
+ *               reads it from here: one schedule for both views)
+ *   sinkYears   years down to the deep inner layer (WALL_LDL.sinkYears)
+ *   sinkFrom    sinks that START from this age on go to the core's place:
+ *               20 (bio 2026-12-11 close-up C-7, "sinkFrom about 20": deep
+ *               by 25 like the close-up; F-153 (g) was 24-25; the core
+ *               appears between 25 and 35, CORE_LENS). Earlier entries over
+ *               the core's place gather into the streak (gone before 25)
  *   coreFade    [from, years]: the ones in the core's place stay there,
  *               seen at the 35 stop, and fade into the growing core after
- *               it (the core grows to 45, CORE_LENS)
+ *               it, all gone by from + years = 40 (F-153 (g); the core grows
+ *               to 45, CORE_LENS)
  */
 export const LDL_ENTRY = Object.freeze({
 	perYear: 4.2,
@@ -81,7 +94,9 @@ export const LDL_ENTRY = Object.freeze({
 	zone: Object.freeze([-0.13, 0.09]),
 	streakDepth: 0.0045,
 	sinkLens: 0.5,
-	sinkFrom: 24,
+	sinkAfter: 2.0,
+	sinkYears: 3.0,
+	sinkFrom: 20,
 	coreFade: Object.freeze([35, 5]),
 });
 
@@ -224,13 +239,14 @@ export function createLdlEntry(model, options = {}) {
 				// once the core forms: depth in the core's upper part at 35.
 				const T = sectionAt(ex[i], 35).T;
 				const lens = lensAt(ex[i], T);
-				if (lens >= cfg.sinkLens && entry[i] + restEnd >= cfg.sinkFrom) {
+				if (lens >= cfg.sinkLens && entry[i] + cfg.sinkAfter >= cfg.sinkFrom) {
 					const bot = T * (1 - CORE_LENS.gap);
 					const top = bot - Math.max(bot - 0.3 * T, 0) * grow * lens;
 					coreD[i] = top + 0.35 * (bot - top);
 				} else coreD[i] = 0;
-				endAge[i] = entry[i] + restEnd + gatherYears;
-				if (coreD[i] > 0) endAge[i] = Math.max(endAge[i], cfg.coreFade[0] + cfg.coreFade[1]);
+				// Sinkers: in the core's place until the core takes them (all
+				// gone by coreFade end); the others gather into the streak.
+				endAge[i] = coreD[i] > 0 ? cfg.coreFade[0] + cfg.coreFade[1] : entry[i] + restEnd + gatherYears;
 			}
 	}
 
@@ -240,6 +256,11 @@ export function createLdlEntry(model, options = {}) {
 		const lo = dLin + 0.5 * rP;
 		const hi = Math.max(lo, Math.min(cfg.streakDepth, T) - 0.5 * rP);
 		return lo + (hi - lo) * restF[i];
+	}
+
+	/** Scale of a sinker at age: whole until coreFade[0], gone by its end. */
+	function fadeIntoCore(age) {
+		return 1 - smooth01((age - cfg.coreFade[0]) / cfg.coreFade[1]);
 	}
 
 	/**
@@ -287,24 +308,25 @@ export function createLdlEntry(model, options = {}) {
 			out.depth = d;
 			out.y = S.lumenBottom - d;
 			out.phase = LDL_PHASE.cross;
-			out.s = 1;
+			out.s = coreD[i] > 0 ? fadeIntoCore(age) : 1;
 			return out;
 		}
-		if (a < restEnd) {
+		const sinker = coreD[i] > 0;
+		if (a < (sinker ? cfg.sinkAfter : restEnd)) {
 			out.depth = dRest;
 			out.y = S.lumenBottom - dRest;
 			out.phase = LDL_PHASE.rest;
-			out.s = 1;
+			out.s = sinker ? fadeIntoCore(age) : 1;
 			return out;
 		}
 		// Gather: into the streak where it rests (shrinks), or down to the
-		// core's place, where it stays until the core grows round it.
-		const u = (a - restEnd) / gatherYears;
+		// core's place on the close-up's phases (sinkAfter, sinkYears), where
+		// it stays until the core grows round it (coreFade, 35 -> 40).
 		let d = dRest;
-		if (coreD[i] > 0) {
-			d = dRest + (Math.min(coreD[i], S.T - rP) - dRest) * smooth01(u);
-			out.s = 1 - smooth01((age - Math.max(entry[i] + restEnd + gatherYears, cfg.coreFade[0])) / cfg.coreFade[1]);
-		} else out.s = 1 - smooth01(u);
+		if (sinker) {
+			d = dRest + (Math.min(coreD[i], S.T - rP) - dRest) * smooth01((a - cfg.sinkAfter) / cfg.sinkYears);
+			out.s = fadeIntoCore(age);
+		} else out.s = 1 - smooth01((a - restEnd) / gatherYears);
 		out.depth = d;
 		out.y = S.lumenBottom - d;
 		out.phase = LDL_PHASE.gather;
