@@ -11,17 +11,20 @@
  *
  * V-24 on: the hands slices behind `hands=1` (T-011, D-056). Their logic is
  * pure arithmetic with its own audit function, so the same rows also run
- * without a browser (V-24..V-27: auditHeartSqueeze of heart-squeeze.js).
+ * without a browser (V-24..V-27: auditHeartSqueeze of heart-squeeze.js;
+ * V-28..V-32: auditRescueV5 of rescue-v5.js). V-33 needs the model: the
+ * rescue against the W7 story of section-v31, frame by frame.
  */
 import { BALLOON_PRESS, createCutawayFlow, createModelCellRecord, modelCellAt, modelSpeeds, xOfXi, xiOfX } from './cutaway.js';
 import { CLOSEUP_WHITE, createCloseupWhite } from './closeup-white.js';
-import { CLOT_HOLD, ageHoldTable, clotArtParams, createHold, createSectionStory } from './section-v31.js';
+import { CLOT_HOLD, ageHoldTable, clotArtParams, createHold, createSectionStory, toolsAt } from './section-v31.js';
 import {
 	CLOT_T,
 	DEFAULT_SEED,
 	MODEL_ENLARGEMENT,
 	MODEL_FRAME,
 	MODEL_K,
+	MODEL_LESION,
 	MODEL_LUMEN_R,
 	MODEL_MAGNIFICATION,
 	RIDE,
@@ -30,6 +33,7 @@ import {
 } from './params.js';
 import { CUTAWAY, SECTION_PIECE, SECTION_PLACE, STATES, cutawaySection } from '../bio/cutaway.js';
 import { LDL_ENTRY, LDL_PHASE, createLdlEntry } from './ldl-entry.js';
+import { RESCUE_V5, auditRescueV5, createRescue } from './rescue-v5.js';
 import { RIDE_DENSITY, RIDE_V31, SECTION_HOLDS, SECTION_MAGNIFICATION, SECTION_SCALE } from './params-v31.js';
 import {
 	RIDE_K,
@@ -397,6 +401,21 @@ export function selftestV31(o = {}) {
 		row('V-25', 'timing');
 		row('V-26', 'limits');
 		row('V-27', 'calm');
+	}
+
+	/* ---------- V-28..V-33 hands slice B: the rescue by hand (T-011, D-056 / D-058 (2)) ---------- */
+	{
+		const a = auditRescueV5();
+		numbers.rescue = a.numbers;
+		const row = (id, key) => add(id, a.rows[key].pass, a.rows[key].value, a.rows[key].line);
+		row('V-28', 'gates');
+		row('V-29', 'bounds');
+		row('V-30', 'result');
+		row('V-31', 'skill');
+		row('V-32', 'calm');
+		const tw = rescueStoryTwin(art, o.seed);
+		numbers.rescueTwin = tw;
+		add('V-33', tw.pass, tw, 'rescue = the W7 story (section-v31): the same wire ends, balloon press, ride-in and let-down seconds; "crossed" is 5 real mm beyond the far end of the clot, beyond the plaque and beyond the last of the drawn clot; the story driven by the rescue\'s timeline value shows, frame by frame, the tools the rescue reports (the parked tip within the last stretch of its travel while the balloon rides in), the same art patch and the same channel on the model; the flow stands until the balloon has left, the channel never narrows again, and the flow comes back in the same frame for both');
 	}
 
 	numbers.clotT = CLOT_T.closed;
@@ -990,6 +1009,101 @@ function toolsMonotone(art, seed) {
 	dr.end = r3(lo);
 	dr.narrowingEnd = r3(m2.state.narrowing);
 	return { story: st, direct: dr };
+}
+
+/**
+ * V-33 (T-011 slice B): the hand-driven rescue (src/sim/rescue-v5.js)
+ * against the W7 story on a fresh model. The story is driven the way
+ * world.cut.setTools drives it, by the rescue's timeline value, and
+ * updated every frame as the world does; its tools, its art patch and the
+ * model's channel are compared with what the rescue reports. Event-time
+ * audit.
+ */
+function rescueStoryTwin(art, seed) {
+	const eps = 1e-9;
+	const H = SECTION_HOLDS.tools;
+	const model = createCutawayFlow({ materials: false, scale: SECTION_SCALE, ends: PIECE, seed, art: art || undefined });
+	model.seek('blocked');
+	let patch = null;
+	const story = createSectionStory(model, { materials: false, seed, onArt: (p) => p.tools && (patch = p) });
+	const rescue = createRescue({ x0: model.ends[0] });
+	const g = rescue.geometry;
+	const bad = { constants: 0, crossed: 0, wire: 0, parked: 0, tools: 0, patch: 0, channel: 0, flowHeld: 0, narrowRises: 0, flowBack: 0, end: 0 };
+	// The same wire and the same balloon as the story's.
+	const w0 = toolsAt(0, 0, {}, model.ends[0]).wireX;
+	const w1 = toolsAt(0, 1, {}, model.ends[0]).wireX;
+	if (Math.abs(w0 - g.wireFrom) > eps || Math.abs(w1 - g.wireTo) > eps || RESCUE_V5.tools.balloonPress !== BALLOON_PRESS || Math.abs(g.arriveSeconds - H.arrive * H.seconds[1]) > eps || Math.abs(g.letDownSeconds - H.deflateSeconds - H.withdrawSeconds) > eps) bad.constants++;
+	// "Crossed" (bio A.2): 5 real mm beyond the far end of the sim's clot;
+	// that is beyond the plaque (as V-07 asks of W7's wire) and beyond the
+	// last of the clot as the art draws it.
+	let drawnEnd = xOfXi(MODEL_LESION.clotXi1);
+	if (art) {
+		const sec = {};
+		for (let x = CUTAWAY.crackX; x <= PIECE[1]; x += 0.001) if (art.section(x, art.states.blocked, sec).hc > 1e-4) drawnEnd = x;
+	}
+	const beyondDrawnMm = (g.crossX - drawnEnd) * CUTAWAY.mmPerMetre;
+	if (Math.abs(g.crossX - xOfXi(MODEL_LESION.clotXi1 + RESCUE_V5.wire.crossMm)) > eps || g.crossX <= xOfXi(MODEL_FRAME.plaqueMm) || !(beyondDrawnMm > 0) || g.crossX > g.wireTo + eps) bad.crossed++;
+	// The mission: the wire out in 3 s, the needle on the mark from 5 s to
+	// 17 s (the hold is met on the way), then the hand lets go.
+	const good = g.target / g.stop;
+	const dt = 1 / 90;
+	const frame = { done: -1, storyBack: -1 };
+	const err = { wire: 0, parked: 0, tools: 0, patch: 0, channel: 0 };
+	let lastNarrow = Infinity;
+	let sets = 0;
+	for (let i = 1; i <= 90 * 27; i++) {
+		const t = i * dt;
+		story.update(dt);
+		model.update(dt);
+		const o = rescue.update(dt, Math.min(1, t / 3), t > 5 && t <= 17 ? good : 0, false);
+		if (o.toolsVChanged) {
+			patch = null;
+			story.tools.hold.seek(o.toolsV);
+			story.tools.set(o.toolsV);
+			sets++;
+			const pe = patch ? Math.max(Math.abs(patch.stentOpen - o.art.stentOpen), Math.abs(patch.struts - o.art.struts)) : 1;
+			err.patch = Math.max(err.patch, pe);
+			if (pe > eps) bad.patch++;
+		}
+		const st = story.tools.state;
+		const we = Math.abs(st.wireX - o.tools.wireX);
+		if (o.phase === 'BALLOON' && o.tools.balloonArrive < 1) {
+			// The hand's tip eases to the story's wire end while the balloon rides in.
+			err.parked = Math.max(err.parked, we);
+			if (we > g.wireTo - g.crossX + eps) bad.parked++;
+		} else {
+			err.wire = Math.max(err.wire, we);
+			if (we > eps) bad.wire++;
+		}
+		const te = Math.max(Math.abs(st.balloonArrive - o.tools.balloonArrive), Math.abs(st.balloonOpen - o.tools.balloonOpen), Math.abs(st.stentOpen - o.tools.stentOpen), Math.abs((st.withdraw || 0) - o.tools.withdraw));
+		err.tools = Math.max(err.tools, te);
+		if (te > eps) bad.tools++;
+		const a = model.profile.artParams;
+		if (a) {
+			const ce = Math.abs((a.stentOpen || 0) - o.art.stentOpen);
+			err.channel = Math.max(err.channel, ce);
+			if (ce > eps) bad.channel++;
+		}
+		if (!story.tools.flowBack && model.state.q !== 0) bad.flowHeld++;
+		if (model.params.balloon > 0 || model.params.stent > 0) {
+			if (model.state.narrowing > lastNarrow + eps) bad.narrowRises++;
+			lastNarrow = model.state.narrowing;
+		}
+		if (frame.storyBack < 0 && story.tools.flowBack) frame.storyBack = i;
+		if (frame.done < 0 && o.flowBack) frame.done = i;
+	}
+	if (frame.done < 0 || frame.done !== frame.storyBack) bad.flowBack++;
+	const o = rescue.out;
+	if (o.phase !== 'DONE' || model.state.q < 0.99 || model.params.balloon !== 0 || story.tools.state.withdraw !== 1 || o.tools.withdraw !== 1 || o.flow !== 1) bad.end++;
+	return {
+		pass: Object.values(bad).every((v) => v === 0),
+		bad,
+		err,
+		sets,
+		wire: { from: r3(g.wireFrom), to: r3(g.wireTo), crossX: r3(g.crossX), crossShare: r3(g.crossShare), forkShare: r3(g.forkShare), drawnClotEnd: r3(drawnEnd), beyondDrawnClotMm: r3(beyondDrawnMm), beyondSimClotMm: RESCUE_V5.wire.crossMm },
+		flowBackFrame: frame,
+		end: { q: r3(model.state.q), narrowing: r3(model.state.narrowing), saved: o.saved, minutes: o.minutes },
+	};
 }
 
 /** Drawn flowing cells of the model that reach into the clot or the wall
