@@ -1863,7 +1863,8 @@ the main session runs it); until the filter exists the regenerated file is uncha
 Strip notes by view on route V (one note at a time, UI-52; none disappears, V-18; the designer orders the turns):
 the body - V.note.1a, V.note.1b (or .1c), V.note.2, V.note.7, V.note.10, optional V.note.6, the legend V.legend.1 / .2
 standing; the route marker - V.note.8 with «Загвар»; every ride - V.note.9 with «1/{N}», NOTE.note.23 at its start,
-V.note.5, NOTE.note.25, and NOTE.note.1 once per route; the wall runs - NOTE.note.7, NOTE.note.5 (and .14), NOTE.note.12,
+V.note.5, NOTE.note.25, and NOTE.note.1 once per route; the wall runs - NOTE.note.7, NOTE.note.5 (and .14; V.note.20
+right after .5 wherever enlarged red cells are also in view, section 43), NOTE.note.12,
 V.note.4 while the white cells enter; the cutaway, the crack, the clot and the large heart - their reviewed notes
 (NOTE.note.30, .19, .21, .33) as in SCENES V.6.
 
@@ -2065,10 +2066,10 @@ V5-04.fbr.2 (and, on skip, V5-05.fbr.4) are not shown, so these pages carry the 
 | Id | Kind | Mongolian | Len | English gloss | F | G | St |
 |---|---|---|---|---|---|---|---|
 | V5-91.pan.1 | pan | Бүрхүүл ирмэгээрээ хагарлаа. | 28 | = S3-91.pan.1 unchanged (the cap cracked at its edge); own id so the V plan names only V rows | F-099 | G-071* | PROV |
-| V5-91.pan.2 | pan | Ялтас (тромбоцит) наалдаж,<br>цайвар бүлэн үүслээ. | 26 / 20 | Platelets (thrombocytes) stuck and a pale clot formed (S3-91.pan.2 with the first-use bracket) | F-101, F-107 | G-007, G-091 | final |
+| V5-91.pan.2 | pan | Ялтас (тромбоцит) наалдаж,<br>цайвар бүлэн үүслээ. | 26 / 20 | NEW TERM «Ялтас (тромбоцит)» (bio 2026-12-11 look-pass D-4: first use on `s3=diagram`, so the build bolds it). Platelets (thrombocytes) stuck and a pale clot formed (S3-91.pan.2 with the first-use bracket) | F-101, F-107 | G-007, G-091 | final |
 | V5-91.pan.3 | pan | Улаан эс баригдаж, бүлэн улайлаа. | 33 | Red cells were caught and the clot turned red. «Фибрин» not named (as V5-04.fbr.2); the threads are drawn | F-107, F-108 | G-092 | final |
-| V5-91.pan.4 | pan | Цусны бүлэн (тромб) судсыг бөглөлөө.<br>Загварын зүрх цохилсоор. | 36 / 24 | A blood clot (thrombus) blocked the artery. The model's heart keeps beating (replaces «Люмен ...» and «Батын өвөөгийн ...»; F-164, Sensitivity note) | F-106, F-107, F-164 | G-005, G-086, G-062 | final |
-| V5-90.pan.1 | pan | Загварт бүрхүүл хагарч,<br>цусны бүлэн (тромб) судсыг бөглөлөө. | 23 / 36 | In the model the cap cracked and a blood clot (thrombus) blocked the artery. W5-90 = this page, then V5-05.fbr.4 unchanged (the core idea and «шигдээс» first use; strip V.note.16 after it, as on the main route). No call line here: the life message stays at W8 (V7-02.fbr.2) | F-099, F-106 | G-071*, G-005, G-086 | PROV |
+| V5-91.pan.4 | pan | Цусны бүлэн (тромб) судсыг бөглөлөө.<br>Загварын зүрх цохилсоор. | 36 / 24 | NEW TERM «Цусны бүлэн (тромб)» (bio 2026-12-11 look-pass D-4: first use on `s3=diagram`). A blood clot (thrombus) blocked the artery. The model's heart keeps beating (replaces «Люмен ...» and «Батын өвөөгийн ...»; F-164, Sensitivity note) | F-106, F-107, F-164 | G-005, G-086, G-062 | final |
+| V5-90.pan.1 | pan | Загварт бүрхүүл хагарч,<br>цусны бүлэн (тромб) судсыг бөглөлөө. | 23 / 36 | NEW TERM «цусны бүлэн (тромб)» (bio 2026-12-11 look-pass D-4: first use on `s3=skip`; lower case as in the line). In the model the cap cracked and a blood clot (thrombus) blocked the artery. W5-90 = this page, then V5-05.fbr.4 unchanged (the core idea and «шигдээс» first use; strip V.note.16 after it, as on the main route). No call line here: the life message stays at W8 (V7-02.fbr.2) | F-099, F-106 | G-071*, G-005, G-086 | PROV |
 | V.simp.11 | log | Хүн артери дотор суугаад чагнаж чадахгүй.<br>Ярианаас бусад дууг компьютер үүсгэсэн;<br>нэгийг нь ч биеэс бичиж аваагүй. | 41 / 39 / 32 | Route V form of LOG.simp.11 (optional log page): no person can sit inside an artery and listen; every sound except the speech was made by the computer; none was recorded from a body | F-166 | G-022 | final |
 
 Changed in place: V.note.10 (section 41 table above; «Ярианаас бусад дууг компьютер үүсгэсэн.», 39).
@@ -2080,4 +2081,30 @@ V5-91.pan.1-4; W5-90 rows -> V5-90.pan.1, V5-05.fbr.4 (V.note.16 in its strip); 
 Teacher read: all 6 new rows, V.note.10, and «буюу» as the spoken bracket. The main session regenerates the u02 pack
 (`node tools/strings-from-script.mjs`; not run by this agent); `audit:text-fits` binding for V.note.10 (39) and the
 two-line pages.
+
+## 43. Twentieth pass, 2026-12-11: D-051 section particles and the D-052 wall close-up (T-009)
+
+Review: `docs/reviews/bio-2026-12-11-d051.md`. Also applied the same day: the look-pass review's D-4 (NEW TERM marks in
+the glosses of V5-91.pan.2, V5-91.pan.4 and V5-90.pan.1, section 42.2 above; `docs/reviews/bio-2026-12-11-look-pass.md`).
+
+### 43.1 New rows
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| V.note.20 | note | Үнэндээ тэд улаан эсээс 350 дахин жижиг. | 40 | In reality they are 350 times smaller than a red cell (Simplification 60). DIRECTLY after NOTE.note.5 in the same turn cycle, never alone («тэд» = the particles NOTE.note.5 names; the pattern of S2-03.pan.1 line 3), in every cycle in which enlarged cholesterol particles AND enlarged red cells are in view (route V section: the 25 and 35 stops and any paused hold; the close-up only if a red cell is drawn there, F-217 (7)) | F-071 | G-066, G-005 | PROV |
+| V.note.21 | note | Дотор давхрааны эсийг зузаан зурсан. | 36 | The cells of the inner layer are drawn thicker (Simplification 61). In the wall close-up's turns ONLY if the lining's thin part is drawn thicker than 2 µm x M (F-217 (2)); pattern of V.note.7 | F-212, F-217 | G-034 | PROV |
+
+Turn order in the wall close-up (D-052; the lesson-designer sets the timing, one note at a time, UI-52): NOTE.note.7
+(standing first: the channel is drawn without cells), NOTE.note.5 (K computed against the close-up's M), NOTE.note.14,
+NOTE.note.12 beside the age read-out, V.note.21 if needed. On the section at the 25 and 35 stops: NOTE.note.5 ->
+V.note.20 -> NOTE.note.14, with NOTE.note.30 / NOTE.note.35 (F-185 (m)) and NOTE.note.12 in the same cycle. No caption
+or narration line changes: V4-02.fbr.1 line 2 «Холестерин ханан дотор нэвтэрч үлдлээ.» stays the student line of the
+step.
+
+### 43.2 Counts, readers
+
+Rows: 610 live + 2 new = 612 live + 22 retired; OVER 0. PROV added: V.note.20, V.note.21. Biology teacher's read: is
+«тэд» clear when the note follows NOTE.note.5 on the strip, or is «Холестерины хэсэг улаан эсээс 350 дахин жижиг.» wanted even
+though it runs over the 44 plan (46; fit 49)?; «зузаан зурсан» natural for "drawn thicker"? The main session regenerates the u02 pack
+(`node tools/strings-from-script.mjs`; not run by this agent).
 
