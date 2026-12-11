@@ -1,12 +1,12 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-12 01:37 +0800 | HEAD at update: 05d17e2 (+ this commit) | Branch: dev
+Updated: 2026-12-12 01:47 +0800 | HEAD at update: 18fc220 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 Route V (`?preview=1&u02=1`) is the lesson under work; nothing of it is released.
 
-OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (36% at 2026-12-12 01:37 +0800). Instruction: keep working until the battery
+OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (36% at 2026-12-12 01:47 +0800). Instruction: keep working until the battery
   ends; take the better option where a question would be asked (D-056). Keep-awake: scratchpad/keep-awake.sh (sleeps the Mac after
   40 min without Claude activity). Battery discipline: check.sh, selftests, single shots; commit every green step.
 ACTIVE: T-011 (D-055..D-057): docs/agent/tasks/T-011-hands-on-study.md. The owner found V4 "too boring, like a
@@ -31,12 +31,12 @@ HEADSET TEST: port 8082, worktree scratchpad/headset-test @ baf0a71, LAN https:/
 - COMMITTED tonight: kit + hand heart ad94abe; sim 5578cde, 1288b12, 6691533; SLICE A world ef60844 + lesson H0/H1 baf0a71.
   Links (8082 @ baf0a71): lesson `?preview=1&u02=1&hands=1`; free play `?dev=hands` and `?dev=hands&slice=heart`.
   Route audits at baf0a71 (main): hands=1 28/28 PASS (H0 / H1 through the skip path), hands=0 27/27 PASS.
-- BUILD RUNNING (snapshot refs/wip/20261212-013734), one file set each:
-  xr#1 -> motion-fell at the midpoint, world.hands.hint, V4 QA M-2 / M-3 / M-4 / m-5 (src/core, src/ui, u02-world.js,
-    stage.js); then it wires slices B and C into u02-world.js.
+- BUILD RUNNING (snapshot refs/wip/20261212-014740), one file set each:
+  xr#1 -> motion-fell at the midpoint, world.hands.hint, handsSound calls, V4 QA M-2 / M-3 / M-4 / m-5 (src/core,
+    src/ui, u02-world.js, stage.js); then it wires slices B and C into u02-world.js.
   xr#2 -> SLICE B module: src/scenes/hands-rescue.js, src/dev/scene-hands-rescue.js, evidence T-011/rescue, UI_RULES J.25.
   xr#3 -> SLICE C module: src/scenes/twin-lab.js, src/dev/scene-twin-lab.js, evidence T-011/twin, UI_RULES J.26.
-  sound -> src/audio/*, SOUND_LIST part U (SND-HAND-BEAT at the ear, squeeze / gauge layers).
+  sound DONE 18fc220 (handsSound; calls sent to xr#1 and xr#2; lesson must drop sndMark() at artery-shut).
   Then lesson: H8 (rescue) and the twin beat scripts + a short `route=hands`.
 - V4 QA 773868c FAIL: M-1 quiz double count (lesson, in work), M-2 habit card 4 cut off, M-3 settings button, M-4 step plate (xr).
 - Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
