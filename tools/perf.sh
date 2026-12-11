@@ -24,6 +24,9 @@
 #               (PERF_BUDGET E.1). `preview_chunk_off_student_path` names the preview chunk: async, its
 #               entry modules in no student chunk, not in the student-JS sums; every state run also
 #               checks that a page without `preview=1` never fetched it.
+#               With the ROUTE V BUNDLE (webpack.config.cjs: a production build is `full` + `route-v`, the
+#               latter under v/), the gate rows are the v/ files and the full bundle's main chunk has its own
+#               rows; `--env nolean` builds (one bundle) are measured as before.
 #   --json      print only the JSON
 #   --save      also copy the JSON there
 #   --no-fail   print and exit 0
@@ -417,8 +420,27 @@ if (prodDir) {
 	};
 	walk(prodDir);
 	const gz = (rel) => zlib.gzipSync(fs.readFileSync(path.join(prodDir, rel)), { level: 9 }).length;
-	const main = files.find((f) => f.rel === 'index.bundle.js');
-	if (!main) line('FAIL', 'prod', 'main_chunk_bytes', 'index.bundle.js not found');
+	// THE ROUTE V BUNDLE (webpack.config.cjs, PERF_BUDGET E.1.0 "LEDGER 2026-12-11 V4 SPLIT"): a production
+	// build is two compilations, `full` (every link but route V; files at the top) and `route-v` (the page
+	// loader gives it to `preview=1&u02=1` links whose `dev` is absent or `play`; files under v/). The gate
+	// rows below are the route V bundle's; the full bundle's main chunk keeps its own rows ("full bundle").
+	// A build without the route V bundle (`--env nolean`, or an older config) is measured as before.
+	let stats = null;
+	let fullStats = null;
+	try {
+		const all = JSON.parse(fs.readFileSync(path.join(shots, 'perf-prod-stats.json'), 'utf8'));
+		const kids = Array.isArray(all.children) && all.children.length ? all.children : null;
+		stats = kids ? kids.find((c) => c.name === 'route-v') || kids[0] : all;
+		fullStats = kids ? kids.find((c) => c.name === 'full') || kids[0] : all;
+	} catch (err) {
+		line('FAIL', 'prod', 'webpack-stats', 'unreadable', undefined, err.message);
+	}
+	const routeV = !!(stats && stats.name === 'route-v');
+	const mainRel = routeV ? 'v/index.bundle.js' : 'index.bundle.js';
+	prod.routeVBundle = routeV;
+	line('INFO', 'prod', 'route_v_bundle', routeV ? 'yes: the gate is v/ (route V links); the full bundle (every other link) is checked as "full bundle"' : 'no: one bundle for every link');
+	const main = files.find((f) => f.rel === mainRel);
+	if (!main) line('FAIL', 'prod', 'main_chunk_bytes', `${mainRel} not found`);
 	else {
 		const buf = fs.readFileSync(path.join(prodDir, main.rel));
 		prod.main = main.bytes;
@@ -433,12 +455,6 @@ if (prodDir) {
 	// an emulator* or dev* chunk (those load only without native WebXR or with a dev parameter).
 	// On it, every chunk but the entry must be a BOOT chunk (`boot-*`: fetched and awaited before the
 	// warm-up and the VR button; the probe's network_fetches_in_session proves none comes later).
-	let stats = null;
-	try {
-		stats = JSON.parse(fs.readFileSync(path.join(shots, 'perf-prod-stats.json'), 'utf8'));
-	} catch (err) {
-		line('FAIL', 'prod', 'webpack-stats', 'unreadable', undefined, err.message);
-	}
 	const offName = (names) => names.some((n) => /^(emulator|dev)/.test(n));
 	// The PREVIEW chunk (T-006: Scenes 2-3 behind `?preview=1`, src/scenes/lesson-app.js) is a boot chunk
 	// for the links that ask for it and OFF the student path: never in the student-JS sums, and checked by
@@ -447,21 +463,24 @@ if (prodDir) {
 	// async): off the student path like the preview until Update 01 is released.
 	const PREVIEW = /^boot-(preview|room)/;
 	const isPreview = (names) => names.some((n) => PREVIEW.test(n));
-	const reachable = new Map();
-	if (stats) {
-		const byId = new Map(stats.chunks.map((c) => [c.id, c]));
-		const queue = stats.chunks.filter((c) => c.entry || c.initial);
-		for (const c of queue) reachable.set(c.id, c);
+	const reach = (st) => {
+		const out = new Map();
+		if (!st) return out;
+		const byId = new Map(st.chunks.map((c) => [c.id, c]));
+		const queue = st.chunks.filter((c) => c.entry || c.initial);
+		for (const c of queue) out.set(c.id, c);
 		while (queue.length) {
 			const c = queue.shift();
 			for (const id of c.children || []) {
 				const child = byId.get(id);
-				if (!child || reachable.has(id) || offName(child.names || []) || isPreview(child.names || [])) continue;
-				reachable.set(id, child);
+				if (!child || out.has(id) || offName(child.names || []) || isPreview(child.names || [])) continue;
+				out.set(id, child);
 				queue.push(child);
 			}
 		}
-	}
+		return out;
+	};
+	const reachable = reach(stats);
 	const studentFiles = new Set();
 	const lazy = [];
 	for (const c of reachable.values()) {
@@ -517,7 +536,7 @@ if (prodDir) {
 		const twice = [...where.entries()].filter(([, v]) => v.size > 1);
 		line(twice.length ? 'FAIL' : 'PASS', 'prod', 'shared-module-once', twice.length, 0, twice.length ? twice.slice(0, 8).map(([m, v]) => `${m.replace(/^.*\/src\//, 'src/')} in ${[...v].join(' + ')}`).join('; ') : `${where.size} modules, each in one student or preview chunk`);
 	}
-	const boot = [...studentFiles].filter((f) => f !== 'index.bundle.js');
+	const boot = [...studentFiles].filter((f) => f !== mainRel);
 	prod.bootChunks = boot.map((f) => ({ file: f, bytes: fs.statSync(path.join(prodDir, f)).size, gzip: gz(f) }));
 	prod.studentJs = [...studentFiles].reduce((sum, f) => sum + fs.statSync(path.join(prodDir, f)).size, 0);
 	prod.studentJsGzip = [...studentFiles].reduce((sum, f) => sum + gz(f), 0);
@@ -527,16 +546,41 @@ if (prodDir) {
 	// main chunk + boot-scene1 + boot-shared + boot-u02 = exactly the student-JS sum above, so the two
 	// student_js lines ARE the release gate. The headroom lines say what later work may still add.
 	line('INFO', 'prod', 'release_headroom (route V = the student-JS sum)', `raw ${need('student_js_bytes') - prod.studentJs} B, gzip ${need('student_js_gzip_bytes') - prod.studentJsGzip} B, main chunk ${need('main_chunk_bytes') - (prod.main || 0)} B / gzip ${need('main_chunk_gzip_bytes') - (prod.mainGzip || 0)} B`);
+	if (routeV && fullStats) {
+		// The full bundle (every link but route V; byte for byte the one-bundle build of before).
+		const fullMain = files.find((f) => f.rel === 'index.bundle.js');
+		if (!fullMain) line('FAIL', 'prod', 'main_chunk_bytes (full bundle)', 'index.bundle.js not found');
+		else {
+			prod.full = { main: fullMain.bytes, mainGzip: gz(fullMain.rel) };
+			atMost('prod', 'main_chunk_bytes (full bundle: every other link)', prod.full.main, need('main_chunk_bytes'));
+			atMost('prod', 'main_chunk_gzip_bytes (full bundle)', prod.full.mainGzip, need('main_chunk_gzip_bytes'));
+			const fullFiles = new Set();
+			for (const c of reach(fullStats).values()) for (const f of c.files || []) if (/\.js$/.test(f)) fullFiles.add(f);
+			prod.full.routeVJs = [...fullFiles].reduce((sum, f) => sum + fs.statSync(path.join(prodDir, f)).size, 0);
+			prod.full.routeVJsGzip = [...fullFiles].reduce((sum, f) => sum + gz(f), 0);
+			line('INFO', 'prod', 'route V JS on the full bundle (route V links with another dev scene; not the gate)', `${prod.full.routeVJs} B, gzip ${prod.full.routeVJsGzip} B (${[...fullFiles].join(' + ')}); the route V bundle saves ${prod.full.routeVJs - prod.studentJs} B / gzip ${prod.full.routeVJsGzip - prod.studentJsGzip} B`);
+			const fullPreview = fullStats.chunks.filter((c) => isPreview(c.names || [])).map((c) => (c.files || []).find((f) => /\.js$/.test(f))).filter(Boolean);
+			prod.preview = fullPreview.map((file) => ({ file, bytes: fs.statSync(path.join(prodDir, file)).size, gzip: gz(file) }));
+			prod.studentJsForAll = prod.full.routeVJs;
+			prod.studentJsGzipForAll = prod.full.routeVJsGzip;
+		}
+	}
 	if (prod.preview.length) {
 		// Every route at once (Update 01 room and the Scenes 2-5 preview as well): NOT a release gate since
 		// route V became the student build (D-036); kept so a decision to ship them too sees its price.
-		const withPreview = prod.studentJs + prod.preview.reduce((sum, p) => sum + p.bytes, 0);
+		const base = routeV && prod.full ? prod.full.routeVJs : prod.studentJs;
+		const baseGzip = routeV && prod.full ? prod.full.routeVJsGzip : prod.studentJsGzip;
+		const withPreview = base + prod.preview.reduce((sum, p) => sum + p.bytes, 0);
 		atMost('prod', 'student_js_bytes with boot-preview and boot-room as well (every route; not the release gate)', withPreview, need('student_js_bytes'), `INFO: ${prod.preview.map((p) => `${p.file} ${p.bytes}`).join(', ')} off the route V path`, true);
-		prod.allRoutes = { studentJs: withPreview, studentJsGzip: prod.studentJsGzip + prod.preview.reduce((sum, p) => sum + p.gzip, 0) };
+		prod.allRoutes = { studentJs: withPreview, studentJsGzip: baseGzip + prod.preview.reduce((sum, p) => sum + p.gzip, 0) };
 		atMost('prod', 'student_js_gzip_bytes with boot-preview and boot-room as well (not the release gate)', prod.allRoutes.studentJsGzip, need('student_js_gzip_bytes'), 'INFO', true);
 	}
+	// With the route V bundle, the full bundle's files (top-level JS and its licence file) are not on the
+	// route V path: a route V visit fetches v/ and the shared assets only.
 	const offPath = (rel) =>
 		/\.map$/.test(rel) ||
+		(routeV && /\.js$/.test(rel) && !studentFiles.has(rel)) ||
+		(routeV && rel === 'index.bundle.js.LICENSE.txt') ||
 		(/\.chunk\.js$/.test(rel) && !studentFiles.has(rel)) ||
 		/^assets\/xr-profiles\/generic-trigger\/.*\.glb$/.test(rel);
 	const chunks = files.filter((f) => /\.chunk\.js$/.test(f.rel));

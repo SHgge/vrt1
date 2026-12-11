@@ -715,13 +715,123 @@ function deviceReportMiddleware(req, res) {
 	}
 }
 
+// THE ROUTE V BUNDLE (PERF_BUDGET E.1.0 "LEDGER 2026-12-11 V4 SPLIT",
+// quest-render-engineer). webpack emits each shared module ONCE, with the
+// union of the exports that ANY chunk uses: what the Scenes 2-5 preview, the
+// Update 01 room and the dev scenes (src/dev/scene-*.js, 30 chunks) import
+// from a module stays in that module on the route V path too (story pages,
+// time dials, cutaway, audits' helpers, ...), although a route V visit never
+// runs it. Measured on 2026-12-11 (HEAD 6ddd1ad): about 27 kB gzip of the
+// route V student JS is such code. So the PRODUCTION build makes a second,
+// lean copy of the app for route V links only, in `v/`:
+// - the same sources, the same loaders, plugins and chunk split, built after
+//   the full bundle (`dependencies`), names under `v/`;
+// - the preview and room boot chunks' modules (the `boot-preview` and
+//   `boot-room` imports of src/scenes/lesson-app.js, read from that file)
+//   are a stub that throws: route V never imports them (lesson-app.js:
+//   `preview && !u02`), and the page loader below never gives this bundle to
+//   a link that would;
+// - the dev boot (fps / xrinfo read-outs, audits, shots, the sweep) stays;
+//   of the dev scenes only `scene-play.js` (the play-through driver) is built.
+// The page loader (an inline script in index.html in place of the script
+// tag) picks `v/index.bundle.js` when the link is a route V link
+// (`preview=1` and `u02=1`, exactly src/lesson/route.js u02FromLocation)
+// whose `dev` parameter is absent or `play`; EVERY other link gets the full
+// bundle, byte for byte the build of before. Development builds (dev server,
+// check.sh, shots, audits on 8081/8082) build only the full bundle, as before.
+// `--env nolean` builds the full bundle alone (comparison builds).
+const ROUTE_V_DIR = 'v';
+const LESSON_APP_FILE = path.join(__dirname, 'src/scenes/lesson-app.js');
+/**
+ * The modules that lesson-app.js names ONLY in its boot-preview / boot-room
+ * `import()` calls (a request that appears anywhere else in the file, e.g. a
+ * static import, is never stubbed). A changed import form only makes the
+ * route V bundle larger (nothing stubbed), never wrong.
+ */
+function routeVStubRequests() {
+	const text = fs.readFileSync(LESSON_APP_FILE, 'utf8');
+	const out = new Set();
+	const form = /import\(\s*\/\*\s*webpackChunkName:\s*["']boot-(?:preview|room)[^"']*["']\s*\*\/\s*(['"])([^'"]+)\1\s*\)/g;
+	const counts = new Map();
+	for (const m of text.matchAll(form)) counts.set(m[2], (counts.get(m[2]) || 0) + 1);
+	for (const [request, n] of counts) if (text.split(request).length - 1 === n) out.add(request);
+	return out;
+}
+/** First module of the route V bundle: a link that is not a route V link gets the full bundle. */
+const ROUTE_V_GUARD = path.join(__dirname, 'tools/route-v-guard.js');
+const ROUTE_V_STUB = `data:text/javascript;base64,${Buffer.from("throw new Error('route V bundle: this module is not in it (webpack.config.cjs THE ROUTE V BUNDLE)');\n").toString('base64')}`;
+/** The page loader (written short by hand; plain ES5 syntax, URLSearchParams as src/lesson/route.js uses). */
+const ROUTE_V_LOADER =
+	"(function(){var q=new URLSearchParams(location.search),d=q.get('dev'),s=document.createElement('script');" +
+	`s.src=(q.get('preview')==='1'&&q.get('u02')==='1'&&(d===null||d==='play')?'${ROUTE_V_DIR}/':'')+'index.bundle.js';` +
+	's.async=false;document.body.appendChild(s);})();';
+
+/** Replaces the entry's script tag of index.html by ROUTE_V_LOADER (full production build only). */
+class RouteVLoaderPlugin {
+	apply(compiler) {
+		compiler.hooks.compilation.tap('RouteVLoaderPlugin', (compilation) => {
+			HtmlWebpackPlugin.getHooks(compilation).alterAssetTagGroups.tap('RouteVLoaderPlugin', (data) => {
+				const isEntry = (t) => t.tagName === 'script' && /(^|\/)index\.bundle\.js$/.test(String(t.attributes && t.attributes.src));
+				const before = data.headTags.length + data.bodyTags.length;
+				data.headTags = data.headTags.filter((t) => !isEntry(t));
+				data.bodyTags = data.bodyTags.filter((t) => !isEntry(t));
+				if (data.headTags.length + data.bodyTags.length !== before - 1)
+					throw new Error('webpack.config.cjs RouteVLoaderPlugin: expected exactly one index.bundle.js script tag');
+				data.bodyTags.push({ tagName: 'script', voidTag: false, attributes: {}, innerHTML: ROUTE_V_LOADER, meta: { plugin: 'RouteVLoaderPlugin' } });
+				return data;
+			});
+		});
+	}
+}
+
+/** The route V copy of a production config (see THE ROUTE V BUNDLE). */
+function routeVConfig(full) {
+	const stubbed = routeVStubRequests();
+	return {
+		...full,
+		name: 'route-v',
+		dependencies: [full.name],
+		devServer: undefined,
+		entry: { index: [ROUTE_V_GUARD, ...[].concat(full.entry.index)] },
+		output: {
+			...full.output,
+			// Its own chunk-loading global: never mixed with the full bundle's.
+			uniqueName: 'vr_artery_lab_route_v',
+			filename: `${ROUTE_V_DIR}/[name].bundle.js`,
+			chunkFilename: `${ROUTE_V_DIR}/[name].chunk.js`,
+			// Same names as the full build's (identical bytes: the fonts), so a
+			// route V visit fetches the very files a full visit does.
+			assetModuleFilename: '[hash][ext][query]',
+			// Only `v/` is this build's: the full build's files stay.
+			clean: { keep: (asset) => !asset.startsWith(`${ROUTE_V_DIR}/`) },
+		},
+		plugins: [
+			...full.plugins.filter((p) => !(p instanceof ESLintPlugin || p instanceof HtmlWebpackPlugin || p instanceof CopyPlugin || p instanceof RouteVLoaderPlugin)),
+			new webpack.NormalModuleReplacementPlugin(/^\.\.?\//, (resource) => {
+				const issuer = (resource.contextInfo && resource.contextInfo.issuer) || '';
+				if (issuer === LESSON_APP_FILE && stubbed.has(resource.request)) resource.request = ROUTE_V_STUB;
+			}),
+			// Dev scenes: the play-through driver only (src/dev/boot.js loadDevScene).
+			new webpack.ContextReplacementPlugin(/[\\/]src[\\/]dev$/, /^\.\/scene-play\.js$/),
+		],
+	};
+}
+
 module.exports = (env, argv) => {
+	const full = fullConfig(env, argv);
+	const lean = full.mode === 'production' && !(env && env.nolean);
+	return lean ? [full, routeVConfig(full)] : full;
+};
+
+function fullConfig(env, argv) {
 	const production = argv.mode === 'production';
 	// True only for a bundle built by the dev server (webpack-cli sets
 	// env.WEBPACK_SERVE for `webpack serve`): the only server that has the
 	// report route above. Everywhere else the page-side POST is compiled out.
 	const serving = !!(env && env.WEBPACK_SERVE);
+	const lean = production && !(env && env.nolean);
 	return {
+		name: 'full',
 		mode: production ? 'production' : 'development',
 		entry: {
 			index: './src/index.js',
@@ -816,6 +926,8 @@ module.exports = (env, argv) => {
 			new HtmlWebpackPlugin({
 				template: './src/index.html',
 			}),
+			// Production: the page loader picks the full or the route V bundle.
+			...(lean ? [new RouteVLoaderPlugin()] : []),
 			new CopyPlugin({
 				patterns: [
 					{
@@ -913,4 +1025,4 @@ module.exports = (env, argv) => {
 		},
 		devtool: production ? false : 'source-map',
 	};
-};
+}
