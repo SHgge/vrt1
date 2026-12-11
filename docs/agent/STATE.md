@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 16:44 +0800 | HEAD at update: 6f199b2 (+ this commit) | Branch: dev
+Updated: 2026-12-11 17:01 +0800 | HEAD at update: 3c607b2 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -17,7 +17,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   Sound burst fix afa115e. Route V audit 22/22 (lesson 14a6522).
   HEADSET 06:41Z (8082 @25d964a): approach in/out PASS, ride one 29 ms hitch -> FIXED 37656a0 (packed geometries
   warmed at boot); re-run DC-W3-RIDE; qa window fields DONE 70488d1.
-  HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 2e98201 (DEV_PORT=8082 bash tools/dev.sh there).
+  HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 3c607b2 (DEV_PORT=8082 bash tools/dev.sh there).
   u01 34/35 under load (qa F-8): rerun quiet before release. Byte gate = perf.sh --prod (PERF_BUDGET E.1.0).
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 
@@ -35,7 +35,8 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
   thin line at section scale -> D-052 wall close-up 5b6e9db).
 - xr DONE 2e98201: M 145 (160/165 do not fit), elev 13.1, split side card, AP-4 fix; DC-077/078. Gzip headroom 9.3 kB.
   art D-052 close-up DONE a6d0fdc (M 3000, lining 4 um -> V.note.21; xr: tilt 30). sim close-up particles DONE 7cd4994.
-- RUNNING (snapshot refs/wip/20261211-163214): xr -> wire close-up into W4 (u02-world, u02-lesson W4, src/core, audit-run, UI_RULES, DCs, evidence wallcu-route);
+- xr close-up wired DONE 3c607b2 (L3W, audits 23/23). Owner headset 08:35-09:00Z on 2e98201: 90 fps, approach + ride PASS.
+- RUNNING: lesson -> plan-u02.js, docs/lesson/* (close-up caption + narration DRAFT for bio); sound -> src/audio/*, docs/sound/*.
   render GLSL minifier DONE 6f199b2 (gzip -4.2 kB; qa: audit line-width row fails on prod builds, terser names).
   bio DONE 4d8ad02 (M rule: use 165 not 160; V.note.20 after NOTE.note.5 -> lesson; close-up rules D-5 sent to art).
 - NEXT: sim particle paths in the close-up, xr close-up level + fades, lesson W4 pages, render cost, refresh 8082, link.
