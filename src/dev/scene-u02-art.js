@@ -59,7 +59,11 @@
  *             | wide (from behind the seat)
  *     simst=  the sim's cutaway state (default by st)
  *     lookpass=0  without the V3.1 look pass (ART_BIBLE V.12.4)
- *     stilt=<deg> the cut face tipped back about its long axis (xr proposal)
+ *     placed at xr's D-049 place (src/core/u02-layout.js SECTION_V31: slant
+ *     1.30 m, elevation +9.5, pitched to E + tilt 15, yaw +3), overrides:
+ *     stilt=<deg> the tilt towards the student (0 = square to E; negative =
+ *     the top turned away) | place=155 the old art place (1.55 m, elevation
+ *     0, face vertical, no yaw; before / after sheets) | seye=<m> eye height
  * `report()`: programs, draws, triangles, the body's stats (skin parts and
  * draw ranges, tree tiers and twigs, table bytes), the flow's speeds and
  * caps for the level, the heart numbers and xr's level rows.
@@ -67,12 +71,13 @@
 import * as THREE from 'three';
 
 import { BIO_SHARED, applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
-import { STATES as CUT_STATES, createCutawayCellMaterials, createCutawayModel, cutawaySection, sectionLayoutV31 } from '../bio/cutaway.js';
+import { CUTAWAY_LAYOUT, STATES as CUT_STATES, createCutawayCellMaterials, createCutawayModel, cutawaySection, sectionLayoutV31 } from '../bio/cutaway.js';
 import { HEART_PHASE, heartBeatAmounts } from '../bio/heart-model.js';
 import { LAD_STATES, createBody } from '../bio/body.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
 import { createLeukoRuffleTexture, createPlateletGeometry } from '../bio/small-cells.js';
 import { SECTION_SCALE } from '../sim/params-v31.js';
+import { SECTION_V31 } from '../core/u02-layout.js';
 import { createBodyFlow } from '../bio/body-flow.js';
 import { createCellMaterial } from '../bio/cell-material.js';
 import { createCutawayFlow } from '../sim/cutaway.js';
@@ -214,6 +219,13 @@ const SECTION_STORY = Object.freeze({
 	restored: { bio: 'today', sim: 'blocked', tear: 1, fill: 1, tools: 3, after: 4 },
 });
 
+/** xr's section place (D-049) with the sheet's overrides (stilt, place=155). */
+function sectionPlace(q) {
+	if (q.place === '155') return { R: 1.55, elev: 0, yaw: 0, tilt: 0 };
+	const V = SECTION_V31;
+	return { R: V.R, elev: V.elev, yaw: V.yaw, tilt: q.stilt !== undefined ? Number(q.stilt) : V.tilt };
+}
+
 /** Route V's lengthwise section on the slate (art=section), driven the
  *  way route V drives it: the sim's section story pushes the art numbers
  *  (onArt -> cutaway.setParams). */
@@ -221,15 +233,12 @@ function buildSection(q, notes) {
 	const g = new THREE.Group();
 	g.name = 'Dev_Section';
 	const story = SECTION_STORY[q.st || 'narrowed'] || SECTION_STORY.narrowed;
-	const model = createCutawayModel({ layout: 'v31', scale: SECTION_SCALE, ring: q.ring === '1' });
+	const model = createCutawayModel({ layout: 'v31', scale: SECTION_SCALE, ring: q.ring === '1', sectionPlace: sectionPlace(q) });
 	g.add(model.group);
 	model.setState(story.bio);
 	if (q.age !== undefined) model.setAge(Number(q.age));
-	// lookpass=0: the section without the V3.1 look pass (before / after);
-	// stilt=<deg>: the cut face tipped back about its long axis (the top
-	// away from the eye), a proposal for xr's placement (D-049)
+	// lookpass=0: the section without the V3.1 look pass (before / after)
 	if (q.lookpass === '0') model.material.uniforms.uShow.value.w = 0;
-	if (q.stilt) model.group.rotation.x = (-Number(q.stilt) * Math.PI) / 180;
 	let flow = null;
 	let sim = null;
 	try {
@@ -530,24 +539,30 @@ export function startDevScene(globals, frameHooks, options) {
 				fov = 40;
 			}
 		}
-		if (section) {
-			const V = sectionLayoutV31(SECTION_SCALE);
-			target = new THREE.Vector3(0, E.y + V.distance * Math.tan(V.elevationDeg * DEG), -V.distance);
+		if (section && sec) {
+			// points on the cut face in the model's own metres, the camera
+			// on the face's normal (follows xr's place, tilt and yaw)
+			const mg = sec.model.group;
+			mg.updateWorldMatrix(true, false);
+			const at = (x, y) => mg.localToWorld(new THREE.Vector3(x, y, 0));
+			const nrm = new THREE.Vector3(0, 0, 1).applyQuaternion(mg.quaternion);
+			const up = new THREE.Vector3(0, 1, 0).applyQuaternion(mg.quaternion);
+			target = at(0, CUTAWAY_LAYOUT.faceCentreLocalY);
 			fov = 60;
+			// seye=<m>: the eye height (a taller or standing student)
+			if (q.seye) pos.y = Number(q.seye);
 			if (look === 'close') {
 				// the tear (crack x) and the clot head, closer
-				const xs = -0.09 * V.scale;
-				pos = new THREE.Vector3(xs + 0.04, E.y - 0.02, -V.distance + 0.6);
-				target = new THREE.Vector3(xs + 0.04, E.y - 0.07, -V.distance);
+				target = at(-0.074, -0.0555);
+				pos = target.clone().addScaledVector(nrm, 0.6).addScaledVector(up, 0.05);
 				fov = 34;
 			} else if (look === 'wide') {
 				pos = new THREE.Vector3(0, 1.3, 0.9);
 				fov = 70;
 			} else if (look === 'blockclose') {
 				// the clot's red tail on the downstream shoulder (bio R2-3)
-				const xt = 0.0 * V.scale;
-				pos = new THREE.Vector3(xt, E.y - 0.02, -V.distance + 0.7);
-				target = new THREE.Vector3(xt, E.y - 0.05, -V.distance);
+				target = at(0, -0.0475);
+				pos = target.clone().addScaledVector(nrm, 0.7).addScaledVector(up, 0.03);
 				fov = 34;
 			}
 		}
@@ -579,7 +594,7 @@ export function startDevScene(globals, frameHooks, options) {
 				pod: pod ? pod.stats() : null,
 				rideWall: wall ? wall.stats : null,
 				rideCells: simRide ? Object.fromEntries(simRide.meshes.map((m) => [m.name, m.visible ? m.geometry.instanceCount : 0])) : null,
-				section: sec ? { v31: sectionLayoutV31(SECTION_SCALE), model: sec.model.stats(), flow: sec.flow ? sec.flow.labels || null : null, sim: sec.sim && sec.sim.status ? sec.sim.status() : null } : null,
+				section: sec ? { v31: sectionLayoutV31(SECTION_SCALE, sectionPlace(q)), model: sec.model.stats(), flow: sec.flow ? sec.flow.labels || null : null, sim: sec.sim && sec.sim.status ? sec.sim.status() : null } : null,
 				backdrop: backdrop ? { id: q.bg, ...backdrop } : null,
 				lastFrame: { calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures },
 				programs: { total: programs.length, list: programs },

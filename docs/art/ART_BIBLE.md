@@ -4406,7 +4406,8 @@ during the hold; no gore); `bio-2026-12-09-experience-v3.md` part 2 (the ride). 
   (src/bio/cutaway.js) give the design numbers: 1.50 x 0.59 m at the cut face's 1.55 m = 51.6 x 21.5 degrees, the healthy
   channel 11.1 degrees tall; N 17 at the 0.5-degree rule (drawn red cell 13.5 mm in the room, `cellLocalM` 5.4 mm in the
   model's own metres); the cap at 65 drawn 1.0 cm (5.8 mm at the shoulder). xr places the group (design: face centre yaw 0,
-  elevation 0, the cut face normal to E).
+  elevation 0, the cut face normal to E). SUPERSEDED for distance and angles by D-049 (1.30 m, tilt 15): V.12.5; M, N,
+  `cellLocalM` and every size in metres stand.
 - The ring section on its arm is hidden on route V (`ring: true` or `setRingVisible(true)` shows it); its vertices
   collapse inside the same draw.
 - Lighting: the cut face 40 % brighter than the room daylight gives (`uShow.y` 0.4 on V3.1; the lumen 12 %): it stands
@@ -4580,3 +4581,97 @@ As built (`uShow.w` = 1 on the V3.1 section only, set in cutaway.js; Scene 4 and
   parentheses: about 1.9 kB); gzip is the feature's own cost. Known minor: in close desktop frames the relief shows a
   faint kink at a few of the cut face's mesh column edges (the height comes from interpolated values); not seen at the
   seat framing.
+- Bio add-on C-1..C-5 (`bio-2026-12-11-look-pass`, PASS-WITH-FIXES), MEASURED in sRGB on the PNG frames at xr's D-049
+  place (V.12.5), state narrowed 65 (desktop 1280 x 800, fov 34 from E) and the tear close (`look=close st=torn`, fov 34,
+  0.6 m along the face normal); evidence `docs/research/evidence/T-009/closer-art/after-narrowed-fov34.jpg`,
+  `after-tear-close.jpg`. Pixels are picked by projecting the section's JS twin (`cutawaySection`, the core lens and the
+  cap's slope stretch of the vertex shader) with the same camera; checked against the frame (the face's top edge at
+  x = 0 projects to row 96 / 239 and the frame shows it at row 96 / 239). Results:
+  - C-1 core (x -0.105..-0.045 model m, the lens minus 3 % at its top and base; the tear frame without +-9 mm round the
+    fissure): narrowed 16,788 px, tear close 17,924 px. Mean hue 42.0 / 42.0 deg (band 38-50: PASS). Darkest 10 %: mean
+    hue 42.0 / 42.1, lowest hue in it 38.2 / 37.4 (>= 32: PASS); HSV value at the 10th percentile 0.447 / 0.459, mean of
+    the darkest 10 % 0.427 / 0.435 (>= 0.40: PASS read as the set's level); per pixel, 0.43 % / 0.11 % of the core pixels
+    lie at V 0.36-0.40, all on the soft paste rim (albedo x 0.78 at the lens edge): a strict "every pixel" reading would
+    fail by those few rim pixels; not changed (no fix is ruled for C-1; bio to say if the rim must lift). No core pixel
+    under hue 25 (lowest 35.6 / 33.9): PASS. 60 / 144 near-grey pixels (saturation <= 0.12: clefts' glints, calcium)
+    left out of the hue figures.
+  - C-2: the wet lobe on the core's cut face stays (allowed); the "wrong if" line above stays binding.
+  - C-3 the core's relief inside its outline: by construction (the core's height term lives only inside `inCore`, 0 at
+    the core's top and base) and MEASURED: the look pass's luminance ratio (on / `lookpass=0`) along cap rows over the core
+    (x -0.105..-0.045) at 0.15 / 0.5 / 0.85 of the cap: mean 1.312 / 1.272 / 1.242, sd 0.035 / 0.029 / 0.041; on the same
+    rows where no core lies under the cap (x 0.10..0.16): sd 0.050 / 0.059 / 0.065: no extra shading of the cap band
+    from the core. The cap band from the lumen line to the core's top is at least 8 px (fov 34) / 4 px (fov 60) wide
+    over the whole core outside the tear: the relief never reaches the lumen line: PASS.
+  - C-4 lining (far half, angles 1.25-1.75 pi, x -0.285..-0.205 and 0.235..0.285: off the hump, away from the throat):
+    narrowed 2,361 px mean sRGB 189,168,156: G/R 0.887, B/R 0.826 (>= 0.85 / 0.78: PASS); tear close (189 px in frame)
+    0.887 / 0.825: PASS. The scatter colour is NOT changed (`albedo * albedo` stays).
+  - C-5 cap band at the crest (x -0.035..-0.005, 1.8-3.1 mm under the lumen line, under the cap's 4 mm and below the
+    lining line): 247 px mean 197,178,172: G/R 0.903, B/R 0.871 (>= 0.90 / 0.85: PASS, 0.003 margin on G/R); in the tear
+    close frame (crest out of frame; the same band at x -0.065..-0.045) 0.905 / 0.871: PASS.
+  - Hump: brightest far-half lining in the narrowed frame luma 226 (98th percentile 220), the hump (clot pixels left
+    out) at most 219 (p98 207); tear close 222 / 216: never brighter: PASS.
+  - Flow ripple: along the flow at the back of the far half (three rows, healthy upstream part) the look pass raises the
+    luminance sd from 4.9-6.5 to 7.9-8.1 (4.4-5.3 % of the mean, the same largest pixel step as without it, 29-37 from
+    the flowing cells): a soft mottle, not folds: amplitude kept.
+
+#### V.12.5 The section closer (D-049: slant 1.30 m, ~60 x 25.5 deg, tilt 15; T-009, 2026-12-11, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+xr moved the section (src/core/u02-layout.js `SECTION_V31` = R 1.30 slant, elevation +9.5, the face pitched to E and its
+top turned 15 degrees further towards the student, yaw +3). The art's numbers follow (src/bio/cutaway.js
+`SECTION_PLACE`, a design copy of `SECTION_V31`, which wins; `sectionLayoutV31(scale, place)`; the art's own placement of
+`createCutawayModel({ layout: 'v31' })` now equals xr's, which route V overrides anyway; the dev sheet
+`?dev=u02-art art=section` stands the section at xr's place, `place=155` = the old place, `stilt=<deg>`, `seye=<m>`).
+Evidence `docs/research/evidence/T-009/closer-art/` (`before-155-narrowed.jpg` | `after-130-narrowed.jpg`,
+`after-130-blocked.jpg`, `after-narrowed-fov34.jpg`, `after-tear-close.jpg`, `top-edge-eye150.jpg`,
+`route-W4-01-xr.jpg`: route main stopped at W4-01 in emulated XR).
+
+Numbers at the face (15.2 px per degree; 1 px = 1.78 mm drawn at 1.55 m, 1.49 mm at 1.30 m; every drawn size in metres
+is unchanged: moved, not rescaled; so every feature is 1.19 times larger in pixels):
+
+| Feature (drawn at 100x) | 1.55 m (V.12.1) | 1.30 m (D-049) |
+|---|---|---|
+| Face 1.50 x 0.5875 m | 51.6 x 21.5 deg | 60.0 x 25.5 deg (tilted, at E: elevation -2.15..+22.55) |
+| Healthy channel 0.30 m | 11.1 deg | 13.2 deg (200 px) |
+| Wall 7.5 cm: outer / middle / inner (aged) layer | 42 px: 16.5 / 14.8 / 11.0 | 50 px: 19.6 / 17.6 / 13.1 |
+| Red cell 13.5 mm (N 17) | 0.50 deg, 7.6 px | 0.60 deg, 9.1 px |
+| Platelet 6.1 mm / white cell 17-20 mm (same N) | 3.4 / 9.6-11.3 px | 4.1 / 11.4-13.4 px |
+| Cap at 65: crest 1.0 cm / shoulder 5.8 mm | 5.6 / 3.3 px | 6.7 / 3.9 px |
+| Lining line (about 3.3 mm) / inner elastic line (about 4 mm) | 1.9 / 2.2 px | 2.2 / 2.7 px |
+| Cleft spacing 10.5 mm (needle about 1.3 mm wide, antialiased glint) | 5.9 px | 7.0 px |
+| Stent strut 6-8 mm / wire 36 mm | 3.4-4.5 / 20 px | 4.0-5.4 / 24 px |
+| Finest grains: inner-layer grain 2.8 mm (5 % amplitude), clot-head fine noise 4 mm, fatty-streak dots 5.5 mm, core fine mottle 7 mm, media ticks 9 mm, lumen mottle 9.6 mm | 1.6 / 2.3 / 3.1 / 3.9 / 5.1 / 5.4 px | 1.9 / 2.7 / 3.7 / 4.7 / 6.0 / 6.4 px |
+| Relief fade (pixel footprint 2-3.5 mm drawn) | about 70 % of full | about 99 % (full) |
+
+What follows: (1) nothing falls under a rule it met before (A.4: line from 3 px, dot under 5 px, blob 5-10 px; UI-80
+0.15 degree): the struts become continuous lines, the shoulder cap a 4 px band, the clefts and the media ticks coarser
+than at 1.55 m. (2) Nothing new shimmers: every pattern is coarser in pixels; the finest (the inner-layer grain, 5 %
+amplitude) stays under 2 px as before. (3) Nothing turns mushy: all detail is procedural in the shader (no texture is
+magnified), so no grain constant needed a change; the relief is now at full strength from the seat (it was about 70 %):
+the "relief crawls when the head moves" row of V.12.4's "wrong if" is a device check (DC-075's run). (4) N: the 0.5-degree
+rule taken literally at 1.30 m would give N 15 (11.3 mm); N stays 17 (FACTS F-185 (q): 17 preferred, any N from the smallest
+that reads as a disc up to 43 accepted; the sim's ONE `MODEL_ENLARGEMENT`, the label «{CN}» and audit V-01 read it); the red
+cell is now 0.60 degree (9.1 px, a clearer disc than 7.6 px). A change of N is the sim's constant and a label, i.e. bio's
+and sim's call, not an art number. (5) Counts are the sim's lanes in the model's volume: the same count now covers 1.4
+times the solid angle (sparser per degree, never denser): unchanged.
+
+The far edge above the face (item raised with D-049: "the slab edge shows about 1 degree above the face"): MEASURED with
+the JS twin projected from E, nothing of the model shows above the cut face's top edge except the far half's own outer
+surface (the satin adventitia continuing the face's top band): 0.01-0.03 degree in the middle, at most 0.08 degree (1.2
+px) at the two ends; from E - 0.10 at most 0.03. The fat and muscle slab behind the far half (its shelf at the axis
+height, its back 14 cm behind the cut in model metres) projects 8-9 degrees BELOW the face's top and is hidden by the face
+everywhere; the ends of the far half recede behind the face. The "+23.0" top of xr's scratch model came from a slab box
+of the face's full height; the drawn far half is a half tube. Why so little shows: the section stands ABOVE the eye
+(+9.5), so the 15-degree view from above holds at the face centre and the channel (about 12 degrees at the healthy
+throat: the trough's floor opens, as V.12.4 wanted), but the top edge at +22.5 is seen only about 2 degrees from above:
+V.12.4's "the top of the slab shows as a lit strip" does NOT happen at this placement. DECISION: no fix (0 bytes, 0
+cost). Only if the eye rises well above E after the seated recentre: +0.15 m 0.13-0.22 degree (2-3 px), no brighter than
+the band below (measured 176-182 against 168-177); +0.30 m (standing up) 0.43 degree, a 5 px pale strip, luma 232-241,
+above the lining's 226 in the same frame (`top-edge-eye150.jpg`): a breach of V.12.4's "brightest" row for a standing
+student only. The cheapest fix if the headset shows it: damp the studio key on the outer surface where it faces up (one
+multiply in model-material.js, 0 draws); not done (not visible from E). Device-check note for DC-075 (xr's L3 run): look
+for a pale line along the section's top when standing.
+
+Cost: 0 programs, 0 draws, 0 triangles, 0 textures, 0 per-frame work (placement at build time). Bytes (production,
+HEAD d7005cd + the lesson agent's uncommitted files in both builds; gzip -9): boot-shared +373 B (gzip +162), index
++0 (gzip +1), boot-u02 0; dev chunks only otherwise. Checks: `bash tools/check.sh` GREEN; route V audit
+(`dev=play preview=1 u02=1 route=main limit=1200`) all 22 assertions pass.

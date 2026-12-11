@@ -127,29 +127,38 @@ const ENLARGE = cutawayCellEnlargement();
  * Route V's lengthwise section (V3.1, D-047; bio V3.1 Q-A, FACTS F-185
  * round 8 (l)): the SAME model drawn `scale` times larger. The scale is
  * the ONE constant of src/sim/params-v31.js (SECTION_SCALE 2.5, so M =
- * 2.5 x 40 = 100; never typed here). Design numbers for xr's placement
- * (face centre at `distance`, about 52 degrees wide), N at the 0.5-degree
- * rule (17), and `cellLocalM`: the drawn red cell in the model's OWN
- * (unscaled 40x) metres (the sim's lanes and the clot's packed cells).
- * The ring section on its arm is hidden on V3.1 (a clean cut).
+ * 2.5 x 40 = 100; never typed here). Design numbers at xr's placement
+ * (D-049, J.20 ruling 11; `SECTION_PLACE` mirrors src/core/u02-layout.js
+ * SECTION_V31, which wins): face centre at slant `R` 1.30 m, elevation
+ * +9.5, pitched to E plus `tilt` 15 (seen from above), yaw +3; 60.0 x 25.5
+ * degrees. N stays the ONE N of the sim's cells (0.5 degree at the
+ * model's 1.55 m, F-185 (q): 17; 0.59 degree at 1.30 m), so `cellLocalM`
+ * (the clot's packed cells, in the model's OWN unscaled 40x metres) keeps
+ * the size of the sim's flowing cells. The ring section is hidden on V3.1.
  */
-export function sectionLayoutV31(scale, distance = 1.55) {
+export const SECTION_PLACE = Object.freeze({ R: 1.3, elev: 9.5, yaw: 3, tilt: 15 });
+export function sectionLayoutV31(scale, place = SECTION_PLACE) {
 	const magnification = CUTAWAY.magnification * scale;
-	const e = cutawayCellEnlargement(distance, magnification);
-	const deg = (m) => +((2 * Math.atan(m / 2 / distance) * 180) / Math.PI).toFixed(1);
+	const e = cutawayCellEnlargement(CUTAWAY_LAYOUT.distance, magnification);
+	const distance = place.R;
+	const deg = (m) => +((2 * Math.atan(m / 2 / distance) * 180) / Math.PI).toFixed(2);
 	const height = 0.09 + 0.145; // outer layer top .. muscle sliver bottom (model m)
 	return {
 		scale,
 		magnification,
 		mmPerMetre: 1000 / magnification,
 		distance,
-		/** face centre elevation from E (design; xr rules) */
-		elevationDeg: 0,
+		elevationDeg: place.elev,
+		tiltDeg: place.tilt,
+		yawDeg: place.yaw,
 		widthDeg: deg(CUTAWAY.length * scale),
 		heightDeg: deg(height * scale),
 		lumenDeg: deg(2 * CUTAWAY.r0 * scale),
 		N: e.N,
 		cellLocalM: e.drawnRedCellM / scale,
+		redCellDeg: deg(e.drawnRedCellM),
+		/** drawn mm per eye-buffer pixel at the face (15.2 px per degree) */
+		mmPerPx: +(distance * Math.tan(Math.PI / 180 / 15.2) * 1000).toFixed(2),
 		/** the cap at 65 as drawn, m (bio V3.1 defect 6: at most about 1.3 cm) */
 		capAt65M: AGE_TABLE[AGE_TABLE.length - 1][5] * scale,
 	};
@@ -527,12 +536,17 @@ export function createCutawayModel(o = {}) {
 
 	// route V (V3.1): `scale` = src/sim SECTION_SCALE (M 100 from the one
 	// constant); the design placement (xr places it and may move it)
-	const v31 = o.layout === 'v31' ? sectionLayoutV31(o.scale) : null;
+	const v31 = o.layout === 'v31' ? sectionLayoutV31(o.scale, o.sectionPlace) : null;
 	if (v31) {
+		// xr's placement (D-049): the face centre at slant R, elevation e,
+		// pitched e + tilt about it, yawed about E's vertical
 		const L = CUTAWAY_LAYOUT;
-		const yFace = L.eye[1] + v31.distance * Math.tan((v31.elevationDeg * Math.PI) / 180);
+		const r = Math.PI / 180;
+		const e = v31.elevationDeg * r;
 		group.scale.setScalar(v31.scale);
-		group.position.set(0, yFace - L.faceCentreLocalY * v31.scale, -v31.distance);
+		group.rotation.set((v31.elevationDeg + v31.tiltDeg) * r, -v31.yawDeg * r, 0, 'YXZ');
+		const off = new THREE.Vector3(0, -L.faceCentreLocalY * v31.scale, 0).applyEuler(group.rotation);
+		group.position.set(0, L.eye[1] + v31.distance * Math.sin(e), -v31.distance * Math.cos(e)).applyAxisAngle(THREE.Object3D.DEFAULT_UP, -v31.yawDeg * r).add(off);
 		mesh.userData.magnification = v31.magnification;
 	} else if (o.place !== false) {
 		const L = CUTAWAY_LAYOUT;
