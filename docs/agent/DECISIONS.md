@@ -683,3 +683,21 @@ numbers written out); any wording change goes through biomedical-content-expert 
 (5) lesson-designer writes the recording sheet docs/lesson/NARRATION.md; sound-designer integrates the files.
 Why: children look instead of reading (D-046); headset text is tiring; the owner's own voice is the most natural
 Mongolian narration available.
+
+## D-051 Route V: zoom the L3 section in and make cholesterol entering the wall visible
+
+Date: 2026-12-11 14:37 +0800
+By: the owner ("holestrin hanand nevtreh haragdats bolon hundlun ogtloloor zvsegdsen sudasnii vzvvlen heterhii jijig
+haragdats ni muu baina"), after looking at the D-049 build: the cholesterol-entering-the-wall view is poor and the cut
+artery is shown too small.
+Decision: (1) The L3 section shows a SHORTER piece of the artery at a HIGHER magnification, so the wall, the deposit and
+the channel read clearly larger in degrees (target: wall and deposit about 1.6-2x their D-049 angular size) at the same
+D-049 place (1.30 m, about 60 deg wide); the magnification stays ONE constant (src/sim/params-v31.js) and every on-screen
+value stays computed from it. The cut end keeps showing the round (cross-wise) profile of the artery. (2) The age hold
+15 -> 25 -> 35 shows cholesterol-carrying particles, drawn magnified and labelled as magnified, slowly crossing the
+intact lining and staying inside the wall, where they visibly gather into the yellow streak and then the core (F-071,
+F-153; G-066 no name on screen). Slow and sparse (RC-05/RC-06), stopped by Calm view. (3) bio reviews before release;
+headset check queued.
+Owners: art (src/bio/cutaway.js length/layout, ART_BIBLE V.12, SECTION_SCALE one-line change), sim (the particle entry
+in src/sim and its wiring in src/scenes/u02-world.js), xr re-checks the layout after both, render the cost.
+Why: the owner's headset view; children must see the step "cholesterol goes INTO the wall" (the lesson's step 1).

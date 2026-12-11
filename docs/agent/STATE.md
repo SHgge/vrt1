@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 09:40 +0800 | HEAD at update: d7005cd (+ this commit) | Branch: dev
+Updated: 2026-12-11 10:20 +0800 | HEAD at update: 14a6522 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -14,8 +14,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   proposal to xr; bio to rule core paste + warm scatter), sound 1d3dcec, lesson bd4ba99 + 97b7216 (D-2; driver 3 paths ok).
   D-050 owner records MN narration: sheet docs/lesson/NARRATION.md (1de12d8, bio 8ae5049). Ref video stills: scratchpad/yt-ref (never commit).
   xr D-049 DONE 5783f34 (section 1.30 m ~60 deg, tilt 15, UI under it, wide card, L2 heart 2.3 m; L0 8% closer only proposed).
-  Sound burst fix afa115e. Route V audit 21/21 with the monitor-at-L3 fix (committed).
-  Follow-ups: render re-check (L2 glass share, AP-1, tilt area, 855 px card); art N re-derive at 1.30 m; bio core paste + warm scatter.
+  Sound burst fix afa115e. Route V audit 22/22 (lesson 14a6522).
   HEADSET 06:41Z (8082 @25d964a): approach in/out PASS, ride one 29 ms hitch -> FIXED 37656a0 (packed geometries
   warmed at boot); re-run DC-W3-RIDE; qa window fields DONE 70488d1.
   HEADSET TEST server: port 8082 from frozen worktree scratchpad/headset-test @ 5783f34 (DEV_PORT=8082 bash tools/dev.sh stop there).
@@ -36,10 +35,11 @@ Open minor: fov-16 specks; Inter-*.woff2 deletion (owner OK); r-5 Cockpit_Sill (
 
 ## Uncommitted work expected
 
-- PARTIAL, NOT COMMITTED (session ended; agents stopped, unverified, check.sh not run): art -> src/bio/cutaway.js,
-  src/dev/scene-u02-art.js; lesson -> src/scenes/u02-lesson.js, src/dev/audit-run.js, docs/lesson/NARRATION.md. Snapshot wip/20261211-141252.
-  Render left no files. Bio review text exists only in the transcript (owner paused saving it). Resume the agents on owner's go.
-  MASTER_PROMPT.md, st1/st2.txt, src/lesson/emergency.js EOF change: not ours.
+- Art 053826e and lesson 14a6522 committed (bio look-pass D-1..D-3, C-1..C-5 pass). Bio review text only in transcript (owner to OK saving).
+- RUNNING: render D-049 re-check (docs/reviews/render-2026-12-11-d049.md, PERF_BUDGET rows; no src).
+  D-051 (owner: section too small, cholesterol entry not visible): art -> cutaway.js, model-material.js, params-v31 SECTION_SCALE,
+  scene-u02-art.js, ART_BIBLE, evidence T-009/zoom; sim -> section-v31.js, sim/cutaway.js, new sim/ldl-entry.js, audits-v31.js,
+  u02-world.js wiring, evidence T-009/ldl. Then xr layout re-check, bio review, render cost. MASTER_PROMPT/st1/st2/emergency.js not ours.
 
 ## Waiting on user
 
