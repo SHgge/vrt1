@@ -1,12 +1,12 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-12 02:46 +0800 | HEAD at update: 9611869 (+ this commit) | Branch: dev
+Updated: 2026-12-12 02:49 +0800 | HEAD at update: 4713569 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 Route V (`?preview=1&u02=1`) is the lesson under work; nothing of it is released.
 
-OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (32% at 2026-12-12 02:46 +0800). Instruction: keep working until the battery
+OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (32% at 2026-12-12 02:49 +0800). Instruction: keep working until the battery
   ends; take the better option where a question would be asked (D-056). Keep-awake: scratchpad/keep-awake.sh (sleeps the Mac after
   40 min without Claude activity). Battery discipline: check.sh, selftests, single shots; commit every green step.
 ACTIVE: T-011 (D-055..D-057): docs/agent/tasks/T-011-hands-on-study.md. The owner found V4 "too boring, like a
@@ -30,9 +30,8 @@ HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 025f4f5, LAN https:/
 - COMMITTED tonight: studies (R14 ae1ebd5, lesson 26c785a, bio a9c2abf, synthesis df320a2); hands layer 0e05ca0; kit ad94abe;
   sim 5578cde, 1288b12, 6691533; SLICE A ef60844 + baf0a71 + ace9d21; modules B a87703d, C 42a502a; sound 18fc220.
   Links on 8082: lesson `?preview=1&u02=1&hands=1`; free play ?dev=hands, ?dev=hands&slice=heart, ?dev=hands-rescue, ?dev=twin-lab.
-- BUILD RUNNING (agents mid-edit, not committable yet; snapshot refs/wip/20261212-024637), one file set each:
-  xr#1 -> wiring SLICE B (module a87703d, note scratchpad/slice-b-wiring.md) and SLICE C (module 42a502a, note in its file
-    comment) into u02-world.js as world.hands.rescue / world.hands.twin; hints; hands.js lift() zone fix; audit rows.
+- BUILD RUNNING (agents mid-edit, not committable yet; snapshot refs/wip/20261212-024953), one file set each:
+  xr#1 DONE 4713569: world.hands.rescue and world.hands.twin wired (twin staged at L3); ?dev=hands&slice=world 21/21.
   bio -> ruling R-1 DONE 16704bd (D-059: twin counts FIXED 11 / 9 / 7 / 5, only who is redrawn); now Part 2: the review of
     slices A / B / C in docs/reviews/bio-2026-12-12-hands-slices-build.md.
   sim -> twin-model.js counts (R-1), audits-v31.js. xr#3 -> twin-lab.js result event with chip sets; re-capture result frames.
