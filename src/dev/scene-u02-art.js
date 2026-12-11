@@ -45,7 +45,8 @@
  *   cells=0 the ride without the sim's neighbours (art=ride); rt=<s> ride
  *           time to seek (default 9 = cruise)
  *   art=section  route V's lengthwise section (V3.1, T-009 wave 2): the
- *           cutaway at src/sim SECTION_SCALE (M 100, src/bio/cutaway.js sectionLayoutV31) on the
+ *           cutaway at src/sim SECTION_SCALE (M 110 since D-051, src/bio/cutaway.js sectionLayoutV31, the
+ *           shorter SECTION_PIECE) on the
  *           slate (D-048), the room's daylight, the sim's flowing cells at
  *           the section scale; story keys:
  *     st=   healthy (15) | narrowed (65, default) | torn (tear 1, clot 0.5)
@@ -54,6 +55,8 @@
  *           0..3 through the sim's section story); after=<s> plays the
  *           after-stent timeline (deflate, withdraw) for s seconds
  *     ring=1  the ring section on its arm (hidden on V3.1)
+ *     sscale=<s>  the section drawn at another scale (M = 40 s; D-051 trade-off
+ *             sheets only: the sim's lanes keep their own ends)
  *     look=   seat (default, from E) | close (the tear and the clot head)
  *             | blockclose (the clot's red tail on the downstream shoulder)
  *             | wide (from behind the seat)
@@ -219,6 +222,12 @@ const SECTION_STORY = Object.freeze({
 	restored: { bio: 'today', sim: 'blocked', tear: 1, fill: 1, tools: 3, after: 4 },
 });
 
+/** The section's scale: src/sim SECTION_SCALE, or `sscale=` (D-051 sheets). */
+function sectionScale(q) {
+	const s = Number(q.sscale);
+	return s > 0 ? s : SECTION_SCALE;
+}
+
 /** xr's section place (D-049) with the sheet's overrides (stilt, place=155). */
 function sectionPlace(q) {
 	if (q.place === '155') return { R: 1.55, elev: 0, yaw: 0, tilt: 0 };
@@ -233,7 +242,7 @@ function buildSection(q, notes) {
 	const g = new THREE.Group();
 	g.name = 'Dev_Section';
 	const story = SECTION_STORY[q.st || 'narrowed'] || SECTION_STORY.narrowed;
-	const model = createCutawayModel({ layout: 'v31', scale: SECTION_SCALE, ring: q.ring === '1', sectionPlace: sectionPlace(q) });
+	const model = createCutawayModel({ layout: 'v31', scale: sectionScale(q), ring: q.ring === '1', sectionPlace: sectionPlace(q) });
 	g.add(model.group);
 	model.setState(story.bio);
 	if (q.age !== undefined) model.setAge(Number(q.age));
@@ -243,7 +252,7 @@ function buildSection(q, notes) {
 	let sim = null;
 	try {
 		const ruffle = createLeukoRuffleTexture();
-		flow = createCutawayFlow({ scale: SECTION_SCALE, ruffle, cellMaterials: createCutawayCellMaterials({ ruffle }), art: { section: cutawaySection, states: CUT_STATES } });
+		flow = createCutawayFlow({ scale: sectionScale(q), ruffle, cellMaterials: createCutawayCellMaterials({ ruffle }), art: { section: cutawaySection, states: CUT_STATES } });
 		model.anchors.frame.add(flow.group);
 		flow.seek(q.simst || story.sim, { t: 20 });
 		sim = createSectionStory(flow, { materials: createCutawayCellMaterials({ ruffle }), onArt: (p) => model.setParams(p) });
@@ -594,7 +603,7 @@ export function startDevScene(globals, frameHooks, options) {
 				pod: pod ? pod.stats() : null,
 				rideWall: wall ? wall.stats : null,
 				rideCells: simRide ? Object.fromEntries(simRide.meshes.map((m) => [m.name, m.visible ? m.geometry.instanceCount : 0])) : null,
-				section: sec ? { v31: sectionLayoutV31(SECTION_SCALE, sectionPlace(q)), model: sec.model.stats(), flow: sec.flow ? sec.flow.labels || null : null, sim: sec.sim && sec.sim.status ? sec.sim.status() : null } : null,
+				section: sec ? { v31: sectionLayoutV31(sectionScale(q), sectionPlace(q)), model: sec.model.stats(), flow: sec.flow ? sec.flow.labels || null : null, sim: sec.sim && sec.sim.status ? sec.sim.status() : null } : null,
 				backdrop: backdrop ? { id: q.bg, ...backdrop } : null,
 				lastFrame: { calls: info.render.calls, triangles: info.render.triangles, textures: info.memory.textures },
 				programs: { total: programs.length, list: programs },

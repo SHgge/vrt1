@@ -409,6 +409,7 @@ uniform vec4 uShow;
 uniform vec4 uTool;
 uniform vec4 uTool2;
 uniform vec4 uGeo;
+uniform vec4 uSect; ${/* drawn metres per model metre (the V3.1 section's scale; the relief), -, -, - */ ''}
 varying vec3 vWorldPos;
 varying vec3 vWorldNormal;
 varying vec4 vA;
@@ -737,12 +738,13 @@ void main() {
 	if (dot(N, V) < 0.0) N = -N;
 	if (lk > 0.0) {
 		${/* the relief as a shading normal (screen-space derivatives of the
-		   height field, x 2.5 = drawn metres; the tilt kept under 0.6) */ ''}vec3 sx = dFdx(vWorldPos);
+		   height field, x the section's scale = drawn metres; the tilt kept
+		   under 0.6) */ ''}vec3 sx = dFdx(vWorldPos);
 		vec3 sy = dFdy(vWorldPos);
 		vec3 r1 = cross(sy, N);
 		vec3 r2 = cross(N, sx);
 		float det = dot(sx, r1);
-		vec3 g = 2.5 * sign(det) * (dFdx(bump) * r1 + dFdy(bump) * r2);
+		vec3 g = uSect.x * sign(det) * (dFdx(bump) * r1 + dFdy(bump) * r2);
 		g *= min(1.0, 0.6 * abs(det) / max(length(g), 1e-14));
 		N = normalize(abs(det) * N - g);
 	}
@@ -840,6 +842,7 @@ export function createModelMaterial(o = {}) {
 			uTool: { value: new THREE.Vector4(-9, 0, 0, 0) },
 			uTool2: { value: new THREE.Vector4(0, 0.2, 0.03, 0.02) },
 			uTool3: { value: new THREE.Vector4(0.058, 0.0072, 0.018, -0.32) },
+			uSect: { value: new THREE.Vector4(2.5, 0, 0, 0) },
 	});
 	uniforms.uCol = { value: cols };
 	// light: by reference (not cloned by merge)

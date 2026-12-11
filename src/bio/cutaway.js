@@ -126,23 +126,41 @@ const ENLARGE = cutawayCellEnlargement();
 /**
  * Route V's lengthwise section (V3.1, D-047; bio V3.1 Q-A, FACTS F-185
  * round 8 (l)): the SAME model drawn `scale` times larger. The scale is
- * the ONE constant of src/sim/params-v31.js (SECTION_SCALE 2.5, so M =
- * 2.5 x 40 = 100; never typed here). Design numbers at xr's placement
- * (D-049, J.20 ruling 11; `SECTION_PLACE` mirrors src/core/u02-layout.js
- * SECTION_V31, which wins): face centre at slant `R` 1.30 m, elevation
- * +9.5, pitched to E plus `tilt` 15 (seen from above), yaw +3; 60.0 x 25.5
- * degrees. N stays the ONE N of the sim's cells (0.5 degree at the
- * model's 1.55 m, F-185 (q): 17; 0.59 degree at 1.30 m), so `cellLocalM`
+ * the ONE constant of src/sim/params-v31.js (SECTION_SCALE; D-051: 2.75,
+ * so M = 40 x 2.75 = 110; never typed here). Design numbers at xr's
+ * placement (D-049, J.20 ruling 11; `SECTION_PLACE` mirrors
+ * src/core/u02-layout.js SECTION_V31, which wins): face centre at slant
+ * `R` 1.30 m, elevation +9.5, pitched to E plus `tilt` 15 (seen from
+ * above), yaw +3; the shorter piece (SECTION_PIECE) 59.5 x 27.9 degrees
+ * (ART_BIBLE V.12.6). N stays the ONE N of the sim's cells (0.5 degree at
+ * the model's 1.55 m, F-185 (q); 16 at M 110), so `cellLocalM`
  * (the clot's packed cells, in the model's OWN unscaled 40x metres) keeps
  * the size of the sim's flowing cells. The ring section is hidden on V3.1.
  */
 export const SECTION_PLACE = Object.freeze({ R: 1.3, elev: 9.5, yaw: 3, tilt: 15 });
+/**
+ * D-051 (owner 2026-12-11: the cut artery was shown too small): route V
+ * draws a SHORTER piece of the same model at the higher SECTION_SCALE, so
+ * the face stays about 60 degrees wide at the D-049 place. Model metres
+ * (1 m = 25 mm of artery): the whole deposit (-0.18 .. 0.22, its shoulders,
+ * core, tear and clot inside) and the whole stent (-0.24 .. 0.28, K.2.8)
+ * plus 0.01 (0.25 mm true) of healthy wall at each end; 13.5 mm of the
+ * 15 mm model (ART_BIBLE V.12.6). Both end faces stay (the round cross-wise
+ * profile at healthy wall). The sim's lanes and the tools' entry must use
+ * the same ends (the U01 cutaway keeps CUTAWAY.xMin .. xMax).
+ */
+export const SECTION_PIECE = Object.freeze({ xMin: -0.25, xMax: 0.29 });
 export function sectionLayoutV31(scale, place = SECTION_PLACE) {
 	const magnification = CUTAWAY.magnification * scale;
 	const e = cutawayCellEnlargement(CUTAWAY_LAYOUT.distance, magnification);
 	const distance = place.R;
 	const deg = (m) => +((2 * Math.atan(m / 2 / distance) * 180) / Math.PI).toFixed(2);
 	const height = 0.09 + 0.145; // outer layer top .. muscle sliver bottom (model m)
+	const P = SECTION_PIECE;
+	const C = CUTAWAY;
+	// angular sizes of what the owner asked to see larger (D-051), at the
+	// face's slant distance (JS twin of the section)
+	const at65 = cutawaySection(C.throat, STATES.today, {});
 	return {
 		scale,
 		magnification,
@@ -151,9 +169,16 @@ export function sectionLayoutV31(scale, place = SECTION_PLACE) {
 		elevationDeg: place.elev,
 		tiltDeg: place.tilt,
 		yawDeg: place.yaw,
-		widthDeg: deg(CUTAWAY.length * scale),
+		piece: { xMin: P.xMin, xMax: P.xMax, lengthMm: +((P.xMax - P.xMin) * C.mmPerMetre).toFixed(2) },
+		widthDeg: deg((P.xMax - P.xMin) * scale),
 		heightDeg: deg(height * scale),
-		lumenDeg: deg(2 * CUTAWAY.r0 * scale),
+		lumenDeg: deg(2 * C.r0 * scale),
+		/** the wall (inner + middle + outer layer) at 15 and at 65, healthy part */
+		wallDeg: { age15: deg((C.intimaYoung + C.media + C.adventitia) * scale), age65: deg((C.intimaAged + C.media + C.adventitia) * scale) },
+		/** the deposit at 65 at the throat (lumen floor .. inner elastic sheet) */
+		depositDeg65: deg(at65.T * scale),
+		/** the open channel at the 65-year throat */
+		channelDeg65: deg(2 * at65.r * scale),
 		N: e.N,
 		cellLocalM: e.drawnRedCellM / scale,
 		redCellDeg: deg(e.drawnRedCellM),
@@ -168,7 +193,7 @@ export function sectionLayoutV31(scale, place = SECTION_PLACE) {
  *  0.36 mm, the balloon's own shaft about 0.9 mm, the folded balloon about
  *  1 mm over the plaque (F-123, F-125; K.2.8). */
 export const TOOLS_V31 = Object.freeze({
-	entry: CUTAWAY.xMin + 0.002, // flush with the upstream end face
+	entry: SECTION_PIECE.xMin + 0.002, // flush with the upstream end face of the V3.1 piece (D-051)
 	wireR: 0.0072,
 	shaftR: 0.018,
 	centre: (CUTAWAY.plaqueStart + CUTAWAY.plaqueEnd) / 2,
@@ -350,7 +375,7 @@ export function cutawaySection(x, params, out = {}) {
 /* Geometry (attributes only; positions are the shader's)               */
 /* ------------------------------------------------------------------ */
 
-function buildCutawayGeometry() {
+function buildCutawayGeometry(xMin = CUTAWAY.xMin, xMax = CUTAWAY.xMax) {
 	const A = [];
 	const B = [];
 	const idx = [];
@@ -372,7 +397,7 @@ function buildCutawayGeometry() {
 	const C = CUTAWAY;
 	const nx = 160;
 	const nxCoarse = 80;
-	const xAt = (i, cols) => C.xMin + (C.length * i) / cols;
+	const xAt = (i, cols) => xMin + ((xMax - xMin) * i) / cols;
 	const M = CUT_MODE;
 	const K = CUT_CODE;
 	// Cut face columns (anchors: 0 outer top, 1 media top, 2 sheet top,
@@ -419,7 +444,7 @@ function buildCutawayGeometry() {
 		grid(nRing, 1, (i, j) => vert(0, j, code, M.ring, a, b, (2 * Math.PI * i) / nRing, 0));
 	// End faces (half sections, the kept half: angle pi .. 2 pi).
 	const nEnd = 32;
-	for (const xe of [C.xMin, C.xMax])
+	for (const xe of [xMin, xMax])
 		for (const [code, a, b] of bands.slice(1))
 			grid(nEnd, 1, (i, j) => vert(xe, j, code, M.end, a, b, Math.PI + (Math.PI * i) / nEnd, xe));
 	// Dashed age-15 outline on the ring: the young outer wall and lumen.
@@ -496,7 +521,12 @@ export function createCutawayModel(o = {}) {
 	u.uCoreX.value.set(C.coreStart, C.coreEnd, C.fatBottom, C.muscleBottom);
 	const ringLocalY = CUTAWAY_LAYOUT.ringCentreY - (CUTAWAY_LAYOUT.faceCentreY - CUTAWAY_LAYOUT.faceCentreLocalY);
 	u.uRing.value.set(0, ringLocalY, 0, C.ringMuscle);
-	const geometry = buildCutawayGeometry();
+	// route V (V3.1): `scale` = src/sim SECTION_SCALE (M from the one
+	// constant); the design placement (xr places it and may move it); the
+	// SHORTER piece of D-051 (SECTION_PIECE), the U01 cutaway the whole model
+	const v31 = o.layout === 'v31' ? sectionLayoutV31(o.scale, o.sectionPlace) : null;
+	const xEnd = v31 ? SECTION_PIECE.xMax : C.xMax;
+	const geometry = v31 ? buildCutawayGeometry(SECTION_PIECE.xMin, SECTION_PIECE.xMax) : buildCutawayGeometry();
 	const mesh = new THREE.Mesh(geometry, material);
 	mesh.name = 'Model_Cutaway';
 	mesh.userData.exaggeration = ['cutaway', 'clarity-tint', 'other-magnification'];
@@ -534,9 +564,6 @@ export function createCutawayModel(o = {}) {
 	const frame = anchor('Model_Frame');
 	frame.position.set(0, CUTAWAY_LAYOUT.faceCentreLocalY, 0);
 
-	// route V (V3.1): `scale` = src/sim SECTION_SCALE (M 100 from the one
-	// constant); the design placement (xr places it and may move it)
-	const v31 = o.layout === 'v31' ? sectionLayoutV31(o.scale, o.sectionPlace) : null;
 	if (v31) {
 		// xr's placement (D-049): the face centre at slant R, elevation e,
 		// pitched e + tilt about it, yawed about E's vertical
@@ -558,6 +585,10 @@ export function createCutawayModel(o = {}) {
 	// (it stands alone on the dark slate, D-048; the room rig is shared)
 	// (w: the V3.1 look pass, ART_BIBLE V.12.4; route V only)
 	u.uShow.value.set((o.ring === undefined ? !v31 : o.ring) ? 1 : 0, v31 ? 0.4 : 0, v31 ? v31.cellLocalM : CUTAWAY_CELLS.drawnRedCellM, v31 ? 1 : 0);
+	// the look pass's relief is a height field in the model's own metres:
+	// drawn metres = model metres x the section's scale (D-051: no longer a
+	// typed 2.5), so its slopes look the same at any M
+	u.uSect.value.set(v31 ? v31.scale : 1, 0, 0, 0);
 	const TV = TOOLS_V31;
 	u.uTool2.value.set(TV.centre, TV.half, TV.taper, TV.folded);
 	u.uTool3.value.set(TV.full, TV.wireR, TV.shaftR, TV.entry);
@@ -616,12 +647,12 @@ export function createCutawayModel(o = {}) {
 		// with the stream (never towards the student, RC-15); it shrinks to
 		// nothing over the last 3 cm, hidden by the end fork (R11 Q4 item 4)
 		const x0 = C.crackX + 0.12;
-		const x = x0 + (C.xMax + 0.01 - x0) * p;
+		const x = x0 + (xEnd + 0.01 - x0) * p;
 		cutawaySection(x, params, sec);
 		const yMid = (sec.lumenTop + sec.clotTop) / 2;
 		fragment.position.set(x, yMid + 0.15 * sec.open * Math.sin(p * 9), -sec.r * 0.45);
 		fragment.rotation.set(p * 3.1, p * 1.7, p * 2.3);
-		fragment.scale.setScalar(Math.max(1e-4, smoothstep(C.xMax + 0.005, C.xMax - 0.025, x)));
+		fragment.scale.setScalar(Math.max(1e-4, smoothstep(xEnd + 0.005, xEnd - 0.025, x)));
 		fragment.visible = true;
 	}
 

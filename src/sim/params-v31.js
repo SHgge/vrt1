@@ -8,7 +8,7 @@ import { MODEL_MAGNIFICATION } from './params.js';
 /** The V3.1 section: the 40x model scaled by this ONE factor (F-185 round
  *  8 (l): «100×» only because 2.5 x 40 is exactly 100; never typed). The
  *  model's own frame stays 40x metres; the art scales its frame by it. */
-export const SECTION_SCALE = 2.5;
+export const SECTION_SCALE = 2.75;
 export const SECTION_MAGNIFICATION = MODEL_MAGNIFICATION * SECTION_SCALE;
 
 /**

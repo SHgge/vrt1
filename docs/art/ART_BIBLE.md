@@ -4675,3 +4675,70 @@ Cost: 0 programs, 0 draws, 0 triangles, 0 textures, 0 per-frame work (placement 
 HEAD d7005cd + the lesson agent's uncommitted files in both builds; gzip -9): boot-shared +373 B (gzip +162), index
 +0 (gzip +1), boot-u02 0; dev chunks only otherwise. Checks: `bash tools/check.sh` GREEN; route V audit
 (`dev=play preview=1 u02=1 route=main limit=1200`) all 22 assertions pass.
+
+#### V.12.6 The section zoomed in (D-051: a shorter piece at a higher M at the D-049 place; T-009, 2026-12-11, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+Owner (D-051 (1)): the wall, the deposit and the channel read too small; show a SHORTER piece at a HIGHER magnification,
+target 1.6-2x the D-049 angular size, same place (1.30 m slant, about 60 degrees wide, elevation +9.5, tilt 15), the
+deposit whole, the round cut-end profile kept, M one constant.
+
+Built: `SECTION_SCALE` 2.5 -> 2.75 (src/sim/params-v31.js, one line; M = 40 x 2.75 = 110, every label computed: «110×»,
+«1 м=9 мм» (9.09 rounded by `groupDigits`), N 16 (15.8), K_M 2,750 shown «2800× удаан»). The piece (`SECTION_PIECE`,
+src/bio/cutaway.js; route V only, U01 keeps the 15 mm model): x -0.25 .. +0.29 model metres = 13.5 mm of artery = the
+whole deposit (-0.18 .. +0.22: both shoulders, the core, the cap, the tear at -0.09, the clot to +0.14) AND the whole
+stent (-0.24 .. +0.28) with 0.01 model metres (0.25 mm true, 2.75 cm drawn) of healthy wall beyond each stent end; both end faces at healthy wall
+(the round cross-wise profile). The tools enter flush with the new upstream face (`TOOLS_V31.entry`); the fragment fades
+at the new downstream face; the look pass's relief now uses the section's own scale (`uSect.x`, was a typed 2.5: the
+relief's slopes look the same at any M). Cost: 0 programs, 0 draws, 0 textures; the piece has the same vertex count
+(the grid spans a shorter x), 0 per-frame work.
+
+Why only 1.1x, not 1.6-2x (the binding limit is the HEIGHT, not the length): the face's height is the artery's full
+diameter plus the groove fat and the muscle sliver (0.235 model metres); it grows with M whatever the length. At the D-049
+place the section must stand between the L3 card band (top -4.25 from E, 1.0 gap: lower edge >= -3.25) and its own
+previous top (+22.55 measured, V.12.5) plus a small margin. COMPUTED (JS twin of the section projected from E at the
+D-049 transform, the same model that reproduces V.12.5's -2.15 .. +22.55):
+
+| M (SECTION_SCALE) | piece | face W x H (deg) | elevation from E (E - 0.10) | yaw | plaque shoulders (yaw) | 65 throat (yaw, elev) | fits D-049? |
+|---|---|---|---|---|---|---|---|
+| 100 (2.5), BEFORE | 15 mm | 60.0 x 25.5 | -2.15 .. +22.55 (+1.70 .. +26.63) | -29.9 .. +35.9 | -16.8 .. +26.7 | +0.6, +17.4 | yes |
+| **110 (2.75), BUILT** | 13.5 mm | **59.5 x 27.9** | **-3.21 .. +23.89** (+0.72 .. +27.93) | -27.9 .. +37.8 | -18.6 .. +28.8 | +0.4, +18.3 | yes: gap 1.04, top +1.34 |
+| 125 (3.125) | 13.5 mm | 66.0 x 31.5 | -4.76 .. +25.90 | -31.7 .. +41.7 | -21.3 .. +31.9 | 0.0, +19.5 | no: lower edge 0.5 below the card top, top +3.4 |
+| 160 (4) | 13.5 mm | 79.4 x 39.8 | -8.21 .. +30.57 | -39.6 .. +49.9 | -27.2 .. +38.4 | -0.9, +22.3 | no: 4.0 into the card band, top +8.0 |
+| 200 (5) | 13.5 mm | 92.2 x 48.6 | -11.85 .. +35.81 | -47.3 .. +57.4 | -33.3 .. +44.9 | -2.1, +25.6 | no |
+
+Shortening the piece only narrows the section; it cannot help the height. Trimming the fat and muscle slab under the
+artery on route V (tried on paper: fat to -0.12, muscle to -0.126, the fat following the outer wall where the balloon and
+the stent push it down to -0.129) buys one step (M 120 fits, -3.24 .. +23.93 with the content re-centred), but 120 gives
+«1 м=8 мм» for a true 8.33 mm (4 % off; the strip rounds to whole millimetres) and the muscle sliver becomes 0.8 degree:
+not built. M 125 is the next step with an exact label («1 м=8 мм»). The owner's 1.6-2x needs about 40-50 degrees of
+height: only possible if xr moves the L3 card band out from under the section (for example the card beside it, or the
+section's lower slab allowed behind a nearer card), which is xr's and the owner's call (D-049 rejected the nearer card
+and the lower section).
+
+Angular sizes at the face (slant 1.30 m; 15.2 px per degree; 1 px = 1.49 mm drawn):
+
+| Feature | D-049, M 100 | D-051, M 110 | x |
+|---|---|---|---|
+| Healthy channel (lumen 3.0 mm) | 13.16 deg (200 px) | 14.47 deg (220 px) | 1.10 |
+| Wall at 15 (inner + middle + outer layer, 0.65 mm) | 2.89 deg (44 px) | 3.17 deg (48 px) | 1.10 |
+| Wall at 65 (healthy part, 0.75 mm) | 3.30 deg (50 px) | 3.63 deg (55 px) | 1.10 |
+| Deposit at 65 at the throat (lumen floor to the inner elastic sheet, 3.05 mm) | 13.40 deg (204 px) | 14.73 deg (224 px) | 1.10 |
+| Open channel at the 65-year throat (0.75 mm) | 3.30 deg (50 px) | 3.63 deg (55 px) | 1.10 |
+| Cap at 65: crest / shoulder (drawn) | 1.0 cm / 5.8 mm (6.7 / 3.9 px) | 1.1 cm / 6.4 mm (7.4 / 4.3 px) | 1.10 |
+| Red cell (room size kept; N 17 -> 16) | 0.60 deg (9.1 px) | 0.60 deg (9.1 px) | 1.00 |
+| Finest grain (inner-layer grain 2.8 -> 3.1 mm) | 1.9 px | 2.1 px | 1.10 |
+
+Rules met: the cap at 65 stays under bio's "about 1.3 cm" (1.1 cm); nothing new falls under A.4 / UI-80 (every pattern is
+coarser in pixels); the plaque's shoulders now reach yaw -18.6 .. +28.8, 1.6 / 2.8 degrees past D-049 (3)'s central cone
+(-17 .. +26): xr's re-check. The L2 -> L3 spot -> throat direction MEASURED 11.72 degrees (route V audit, limit 14).
+
+Owed by others: the sim's lanes still run the 15 mm model (-0.30 .. +0.30), so cells appear in the air up to 0.15 m
+before the new upstream face (and 0.03 m past the downstream one) until `createCutawayFlow` takes `SECTION_PIECE` as its
+ends on route V (visible in `zoom/after-*`); the sim's new particle entry must stay inside the piece too.
+
+Evidence `docs/research/evidence/T-009/zoom/`: `before-*` (HEAD cdb1ada, M 100) and `after-*` (M 110) for `?dev=u02-art
+art=section` st=healthy / narrowed age=45 / narrowed (65) / blocked / balloon / stent (desktop, from E) and the route
+(`dev=play preview=1 u02=1 route=main`, emulated XR: `W4-hold` = `stop=W4-01 holdstop=1`, `W5-tear` = `stop=W5-01 page=2`,
+`W7-wire` = `stop=W7-01 page=3`; the shot tool's "VR button not ready" FAIL is the driver already being in XR, PNGs good);
+`option-M125-narrowed.jpg`, `option-M160-narrowed.jpg` (`sscale=3.125`, `sscale=4`: what a larger step looks like, no UI
+in that sheet). New dev key: `sscale=<s>` (art=section only).
