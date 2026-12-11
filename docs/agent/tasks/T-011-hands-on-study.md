@@ -35,7 +35,7 @@ Done when one study answers, with evidence:
   - [x] 3c sim: heart-squeeze.js 5578cde, rescue-v5.js 1288b12, twin-model.js 6691533 (selftest 69 rows)
   - [x] 3d bio: constants and SCRIPT section 46 (HAND / RESC / TWIN, PROV), packs regenerated — commit: a9c2abf
   - [x] 3e slice A heart in hands: world ef60844 (dev path 22/22), lesson H0 / H1 script baf0a71; route runs pending
-  - [ ] 3f slice B rescue by hand (src/scenes/hands-rescue.js) — commit:
+  - [ ] 3f slice B rescue by hand: module a87703d (dev scene 73/73); world wiring and lesson beat H8-01 in work — commit:
   - [ ] 3g slice C twin experiment (src/scenes/twin-lab.js) — commit:
   - [ ] 3h lesson: `route=hands` script; 8082 moved; Mongolian summary to the owner — commit:
 
