@@ -5,6 +5,9 @@ const webpack = require('webpack');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const ESLintPlugin = require('eslint-webpack-plugin');
 const CopyPlugin = require('copy-webpack-plugin');
+// webpack's own minimizer and parser (its dependencies, MIT), resolved from
+// webpack so that package.json does not list them twice.
+const TerserPlugin = require(require.resolve('terser-webpack-plugin', { paths: [require.resolve('webpack')] }));
 
 // Controller models are bundled (weak school Wi-Fi): only the profiles the
 // lesson can meet. Quest 3S controllers report `meta-quest-touch-plus`; the
@@ -766,6 +769,28 @@ module.exports = (env, argv) => {
 			path: path.resolve(__dirname, 'dist'),
 			clean: true,
 		},
+		// GLSL source strings lose indentation, blank lines and `//` comments
+		// in the PRODUCTION build only (PERF_BUDGET E.1.0 ledger 2026-12-11:
+		// route V gzip bytes). Whitespace and comments only, never a token or
+		// a line break between two code lines; rules and proof in
+		// tools/glsl-minify-loader.cjs. Project sources: `/* glsl */`
+		// templates only. three.js: the ShaderChunk strings only.
+		module: {
+			rules: production
+				? [
+						{
+							test: /\.js$/,
+							include: path.resolve(__dirname, 'src'),
+							loader: path.resolve(__dirname, 'tools/glsl-minify-loader.cjs'),
+						},
+						{
+							test: /[\\/]node_modules[\\/]three[\\/]build[\\/]three\.module\.js$/,
+							loader: path.resolve(__dirname, 'tools/glsl-minify-loader.cjs'),
+							options: { three: true },
+						},
+					]
+				: [],
+		},
 		plugins: [
 			// __DEV__ is false in the production build, so dev-only branches
 			// (IWER DevUI, stats panel) are removed from the released bundle.
@@ -864,6 +889,11 @@ module.exports = (env, argv) => {
 		// `import()` = both files, awaited before the warm-up like any boot
 		// chunk); modules the main chunk already holds are never copied.
 		optimization: {
+			// webpack's own default minimizer with one more compress pass (its
+			// default is 2): same terser transforms run to a fixed point, about
+			// 0.35 kB gzip off route V (PERF_BUDGET E.1.0 ledger 2026-12-11).
+			// terser-webpack-plugin is webpack's own dependency (MIT).
+			minimizer: [new TerserPlugin({ terserOptions: { compress: { passes: 3 } } })],
 			splitChunks: {
 				chunks: (chunk) => BOOT_CHUNK.test(chunk.name || ''),
 				minSize: 0,

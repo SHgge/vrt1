@@ -27,6 +27,8 @@ at HEAD fc4f3c6 + the Scene 0 chunk move (E.1.0 "2026-12-10"): 19,296 B GZIP lef
 release fixes. The main chunk row PASSES since that move (972,447 of 1,000,000; 268,285 gzip of 280,000). Every
 "release projection with the preview chunks" number below (and STATE's "1,599,811 of 1,600,000", EXPERIENCE-V3 "189 B
 left") is WITHDRAWN.
+Latest (E.1.0 "LEDGER 2026-12-11 GLSL"): production-only GLSL whitespace minifier + terser 3 passes take 3,579 + 357 =
+4,221 B gzip off route V at HEAD 347432c (497,242 -> 493,021 of 505,000).
 Route V look (D-048): L0-L3 clear and fog colour `#1D2733`, Room Mist `#222C38` (src/render/environment.js); the cost
 limits of the wave 2 section and approach are D.8.
 
@@ -1077,6 +1079,38 @@ scratch worktrees; review `docs/reviews/render-2026-12-11-d049.md` part 5). D-04
 | headset path | 2,289,435 | 2,289,808 | 2,290,040 | 2,400,000 | 109,960: PASS |
 
 The gzip headroom (12,765 B) is now near the 11,000 B gzip reserve of the wave 2 allowance below.
+
+LEDGER 2026-12-11 GLSL (quest-render-engineer; `bash tools/perf.sh --prod --state shell preview=1 u02=1`, scratch
+worktree of HEAD 347432c, port 8095; gzip = each file at level 9 alone). Two production-only build changes, no source
+change, no new dependency (webpack.config.cjs `module.rules` and `optimization.minimizer`):
+(a) `tools/glsl-minify-loader.cjs`: in every `/* glsl */` template of `src/` and of three.module.js, and in the string
+values of three's `ShaderChunk`, whitespace at the start and end of each line, blank lines and `//` comments are
+removed; nothing else (no token, no newline between two code lines, `#define` / `#include` lines intact, the
+template's first line kept, a template with a backslash or a GLSL block comment left as written). Proof: a script
+compared all 68 marked templates (26 files) and 141 ShaderChunk strings before and after: identical non-blank,
+comment-free lines, identical JS outside the templates. (b) terser `compress.passes` 3 (webpack's default is 2).
+Development builds (dev server, shots, audits on 8081) are unchanged.
+
+| Row | Before (347432c) | (a) only | (a) + (b) = after | Change | Limit | Left after |
+|---|---|---|---|---|---|---|
+| main chunk | 973,869 / 268,784 gz | 963,513 / 267,745 | 963,496 / 267,636 | -10,373 / -1,148 | 1,000,000 / 280,000 | 36,504 / 12,364: PASS |
+| `boot-scene1` | 85,773 / 42,617 | 85,663 / 42,591 | 85,663 / 42,591 | -110 / -26 | inside student JS | - |
+| `boot-shared` | 283,636 / 98,409 | 273,593 / 95,773 | 273,588 / 95,460 | -10,048 / -2,949 | inside student JS | - |
+| `boot-u02` | 209,019 / 87,432 | 208,656 / 87,269 | 208,657 / 87,334 | -362 / -98 | inside student JS | - |
+| STUDENT JS (THE GATE) | 1,552,297 / 497,242 | 1,531,425 / 493,378 | 1,531,404 / 493,021 | -20,893 / -4,221 | 1,600,000 / 505,000 | 68,596 / 11,979: PASS |
+| headset path | 2,303,538 | - | 2,282,645 | -20,893 | 2,400,000 | 117,355: PASS |
+
+With the uncommitted xr D-052 close-up wiring of 2026-12-11 (working-tree src copied onto 347432c, same two configs,
+direct production builds): STUDENT JS 1,569,068 / 503,904 gz before, 1,548,171 / 499,694 gz after (-20,897 / -4,210;
+`boot-u02` 225,790 / 94,094 -> 225,424 / 94,007). Re-measure with perf.sh --prod when that work is committed.
+Checks: `node tools/glsl-minify-loader.cjs` (self-check: 68 templates, 141 chunks, 0 problems; a deliberately broken
+rule gives 206 problems); the measured chunks are byte-identical to a rebuild with the final files; the route V audit
+(`DEV_PORT=<p> bash tools/audit.sh dev=play preview=1 u02=1 route=main limit=1200`) against a PRODUCTION server
+(`webpack serve --mode production`) with the change: 21 of 22, programs 34 (dev build of HEAD: 22 of 22, programs 34),
+no shader error, no exception in the page log. The one fail, line-width, is the same on a production server WITHOUT
+the change: the audit recognises the route V card frame by function name in the stack (`drawCard|cardBehind`,
+src/dev/audit-run.js), which terser mangles; an audit-on-production artefact for qa-verifier, not a regression.
+A `target: ['web', 'es2020']` trial (webpack runtime in ES2020) was +22 B gzip: not taken.
 
 Re-measured at HEAD fc4f3c6 (art round 2, 4aed945, adds `boot-shared` +961 / +348 gz; nothing else in the route V
 chunks changed) + the move: main 972,447 / 268,285 (unchanged), `boot-shared` 277,425 / 95,943, STUDENT JS 1,527,265 /
