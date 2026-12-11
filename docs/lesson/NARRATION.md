@@ -11,6 +11,7 @@ here (it said "no audio file ships" before D-050).
 Энэ хуудсыг уншиж, дуугаа бичнэ. Хүснэгтийн текстийг яг бичсэнээр нь уншаарай.
 
 > **Бичих мөрүүд: №1–38, №41–46 (нийт 44 мөр).** V4 (2026-12-11): **№47–83 шинэ (37 мөр) ба №29-ийг дахин** - 2-р хэсгийн Г.
+> V5 (2026-12-12): **№84–94 шинэ (11 богино файл, ≈ 40 сек)** - 2-р хэсгийн Д («Зүрх гарт» хэсэг; дараа бичиж болно).
 > **№39, №40-ийг БИЧИХГҮЙ:** №39 нь №25-ын файлыг дахин ашиглана, №40 хасагдсан.
 > №45 шинэ мөр: хүснэгтэд №19-ийн дараа байгаа.
 > №46 шинэ мөр: хүснэгтэд №15-ын өмнө байгаа.
@@ -171,6 +172,30 @@ V4 дээрх өөрчлөлт (хуучин мөрүүд):
   шалгая: {i}/5», «Зөв хариулт: {S} / 5» (тооцоолсон утга). Дуу нь (SND-QUIZ-RIGHT, SND-QUIZ-OTHER, SND-SORT) хариуг
   илэрхийлнэ.
 
+### Д. V5 хувилбар (2026-12-12, T-011; `?preview=1&u02=1&hands=1`): «Зүрх гарт» хэсгийн мөрүүд №84–94
+
+Сурагч зүрхний загварыг гартаа барьж, титэм судсыг хуруугаараа хавчдаг хэсэг (H1-01). SCRIPT 46.1 (bio 2026-12-12),
+биологийн багш уншаагүй (бүгд \*): багш засвал тэр мөрийг дахин бичнэ. «Хэлэх текст» нь `src/lesson/strings-u02.js`-ээс
+шууд гаргасан. Мөр бүр маш богино: гар завгүй үед сонсоход зориулсан. Хүснэгт: 11 файл, ≈ 40 сек.
+
+| № | Файл | Мөр (ID) | Хэлэх текст | Сек | Хэзээ / өнгө |
+|---|---|---|---|---|---|
+| 84 | H1-01_HAND-cap-1.m4a | HAND.cap.1 \* | Зүрхний загварыг гартаа аваарай. | 3 | ШИНЭ (V5). Зүрхний загвар урд нь гарч ирэхэд. Урих, найрсаг |
+| 85 | H1-01_HAND-cap-2.m4a | HAND.cap.2 \* | Цохилтыг нь мэдрээрэй. Тайван үед минутад дал орчим. [С] | 5 | ШИНЭ (V5). Хүүхэд загварыг гартаа авмагц. Тайван, гайхсан |
+| 86 | H1-01_HAND-cap-3.m4a | HAND.cap.3 \* | Тодруулсан судас бол зүрхний титэм судас. | 4 | ШИНЭ (V5). Өмнөх мөрийн дараа. Тодорхой; «зүрхний титэм судас»-ыг бага зэрэг тодотгоно |
+| 87 | H1-01_HAND-cap-4.m4a | HAND.cap.4 \* | Тэд зүрхний булчинг цусаар хангадаг. | 3.5 | ШИНЭ (V5). Өмнөх мөрийн дараа шууд. Тайван |
+| 88 | H1-01_HAND-cap-5.m4a | HAND.cap.5 \* | Энэ титэм судсыг хавчаарай. | 3 | ШИНЭ (V5). Судсыг хавчихыг хүсэхэд (дахин асуувал дахин тоглоно). Урих, сониуч |
+| 89 | H1-01_HAND-cap-6-l1.m4a | HAND.cap.6, 1-р мөр \* | Хавчсаар байгаарай. | 2 | ШИНЭ (V5). Судас хаагдмагц. Тайван |
+| 90 | H1-01_HAND-cap-6-l2.m4a | HAND.cap.6, 2-р мөр \* | Хорь орчим секунд хүлээгээрэй. [С] | 3 | ШИНЭ (V5). Өмнөх мөрийн дараа шууд (зөвхөн бодит хурдаар явах үед). Тайван |
+| 91 | H1-01_HAND-fbr-1.m4a | HAND.fbr.1 \* | Цус ирэхгүй: булчингийн энэ хэсэг бараг агшихгүй. | 5 | ШИНЭ (V5). Булчингийн хөдөлгөөн суларсан үед. Зөөлөн, нухацтай; айлгахгүй |
+| 92 | H1-01_HAND-cap-7.m4a | HAND.cap.7 \* | Суллаарай: цус буцаж ирнэ. | 3 | ШИНЭ (V5). Өмнөх мөрийн дараа. Тайван, урамтай |
+| 93 | H1-01_HAND-fbr-4.m4a | HAND.fbr.4 \* | Жинхэнэ бөглөрөл ингэж амархан арилдаггүй. | 4 | ШИНЭ (V5). Судсыг суллах бүрд (заавал). Нухацтай, тайван |
+| 94 | H1-01_HAND-fbr-3.m4a | HAND.fbr.3 \* | Агшилт хэдэн арван секундийн дараа сэргэнэ. | 4 | ШИНЭ (V5). Өмнөх мөрийн дараа, булчин сэргэхийг хүлээх зуур. Итгэл төрүүлэх |
+
+Бичихгүй (V5, одоохондоо): HAND.fbr.2 «Энэ бол зүрхний шигдээс биш: булчин үхжээгүй.» (энэ маршрутад гарахгүй: «шигдээс» гэдэг үг
+хожим нь анх гардаг); доод мөрний тайлбарууд HAND.note.1–3; гарын эхний дасгал (бөмбөг, цагираг: текстгүй). `hands=1`
+үед №10, №11, №51, №9, №12 тоглохгүй (W1-01, W2-01 алхмуудын оронд энэ хэсэг гарна); файлуудыг устгахгүй.
+
 ## 3. Юуг бичихгүй вэ, яагаад
 
 | Бичихгүй | Яагаад |
@@ -205,6 +230,16 @@ with the rows: SCRIPT 42 rows, V.note.10, «буюу», «нэг тэг гура
 | (veto) | NUM_112 | - | not recorded, not shipped | N-3 VETO (F-138 rule 4); a 2-s recording after the F-138 check, together with the string |
 | [Х] | V4-03.fbr.1 l2, V5-03.fbr.2, V5-04.fbr.2, V5-05.fbr.4, V6-02.fbr.2, V5-91.pan.2, V5-91.pan.4, V5-90.pan.1 | «A (B)» | «A буюу B» (№17, 21, 23, 25, 28, 35, 37, 38); the screen keeps the bracket | N-4 |
 | (rule) | S0-01.pan.1, V3-03.cap.1, S5-05.pan.1 l1 | «Бүдэг», «Бодит цус», «Хэрэв» | Quotation marks not spoken; light emphasis | N-4b ACCEPT |
+
+V5 block Д (2026-12-12; lesson-designer, for bio and sound-designer). Rows №84-94 are SCRIPT 46.1 rows as built
+(`strings-u02.js`, lines joined with a space), all PROV. Two spoken number forms are NEW and need bio's ruling like
+SCRIPT 42.1: HAND.cap.2 «70 орчим» -> «дал орчим»; HAND.cap.6 line 2 «20 орчим секунд» -> «хорь орчим секунд» ([С]).
+HAND.cap.6 is recorded as two files because a shortened build shows and speaks line 1 only (bio A.1). Playback in H1-01
+(proposal; the lines change with the student's hands, not with a press): never two voices at once; a running file is
+not cut; when it ends only the line ON SCREEN then is spoken (a line that came and went meanwhile is not); №88 and №93
+play again each time their line returns (№93 after EVERY release: bio A.1); no file during the tear-free wait after
+№90 (the beat carries it). Nothing of this block is wired: `src/lesson/hands-beats.js` shows the lines; the voice
+hooks are sound-designer's when the files exist.
 
 Letter-by-letter check (2026-12-10 15:12 +0800): for every recorded № the «Хэлэх текст» equals the built row (lines
 joined with a space) after exactly the rules above: «(B)» -> «буюу B», «Ө/О, Ү/У» -> «Ө, О, Ү, У», the

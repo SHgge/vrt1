@@ -18,6 +18,15 @@
  * «Дуусгах»; everything else is a press on the world or a HOLD on the hold
  * lever (src/core/hold-lever.js).
  *
+ * V5 phase 1b (T-011, D-057, D-058; docs/lesson/V5-HANDS-ON-STUDY.md C.3;
+ * SCRIPT 46.1): with `hands=1` on the link and the world's hands surface
+ * present, two HAND beats replace W1-01 and W2-01: H0-01 the first minute
+ * with the hands (the world's ball and ring; no text) and H1-01 "the heart
+ * in your hands" (take the heart model, feel the beat, shut its coronary
+ * artery, let go). A step's `hands` field names the form it belongs to
+ * (true: only with the hands; false: only without; absent: both). With
+ * `hands=0` the plan is route V4's, unchanged.
+ *
  * Gate: used ONLY with `?preview=1&u02=1` (u02FromLocation in route.js),
  * in the boot chunk `boot-u02` with src/scenes/u02-lesson.js and the route
  * V strings (src/lesson/strings-u02.js); nothing of it is in the main
@@ -92,6 +101,12 @@ export const V4_TIMES = Object.freeze({ keyTermS: 8, embolusS: 6, infarctNoteS: 
  *  (60 at W8) keep their V3.1 rules. Never dropped: the five step acts, the
  *  tear, W6-01, the quiz when `quiz=vr`, the call. */
 export const V4_PACE = Object.freeze({ embolusBehindS: 90, fourCardsBehindS: 120, habitBehindS: 150 });
+
+/** V5 hand beats (design values; the squeeze's own times are the sim's
+ *  HEART_SQUEEZE, bio review 2026-12-12 A.1): seconds the returning motion
+ *  stays in view before H1 ends, the early releases after which the Skip
+ *  chip is out, and seconds the ball rests in the ring before H0's pair goes. */
+export const V5_H1 = Object.freeze({ seeReturnS: 3, skipAfterEarly: 2, pairRestS: 0.6 });
 
 /**
  * The risk-factor sort (W9-01; SCRIPT 45.2, bio v4-script Part 4): each
@@ -181,6 +196,19 @@ export const U02_STEPS = Object.freeze([
 		rows: ['W0-03.ttl.1', 'W0-03.pan.1', 'W0-03.pan.2', 'SH.btn.1', 'NAV.btn.1', 'V.plate.1'],
 		completes: 'select(UI_Start) «Эхлэх» (main: page 1 W0-03.pan.1 «Дараах», page 2 W0-03.pan.2, line 3 only with quiz=vr; short, demo: page 1 with «Эхлэх»)',
 	},
+	// V5 (hands=1): the first minute with the hands - the world's ball and
+	// ring (src/core/hands.js `createOnboardingPair`); no text, no page.
+	{
+		id: 'H0-01',
+		moment: 'W0',
+		tier: 'SHORT',
+		t: { main: 30, demo: 20 },
+		on: ALL,
+		hands: true,
+		level: 'room',
+		rows: [],
+		completes: 'world.hands.onboard() resolved: the ball taken and put in the ring (offered only when the world has it; hints through world.hands.hint; skip = the pair put away)',
+	},
 	// W1 The living body (L0): the body appears (one fade), the heart is pressed
 	{
 		id: 'W1-01',
@@ -188,6 +216,7 @@ export const U02_STEPS = Object.freeze([
 		tier: 'SHORT',
 		t: { main: 50, short: 30, demo: 20 },
 		on: ALL,
+		hands: false,
 		level: 'L0',
 		rows: ['V2-01.cap.1', 'V1-02.fbr.1', 'V.plate.2'],
 		lines: { 'V1-02.fbr.1': [1] },
@@ -201,10 +230,30 @@ export const U02_STEPS = Object.freeze([
 		tier: 'SHORT',
 		t: { main: 55, short: 50, demo: 40 },
 		on: ALL,
+		hands: false,
 		level: 'L2',
 		rows: ['V2-02.fbr.2', 'W2-01.cap.3', 'V2-02.cap.1', 'V.plate.3'],
 		hint: 'V2-02.cap.1',
 		completes: 'approach_end && select(Model_Heart_LAD) (caption V2-02.fbr.2 + W2-01.cap.3 at the end of the approach; the "understood" tone SND-UI-DONE on the press, bio 45.5 ruling 1)',
+	},
+	// V5 (hands=1): H1 "the heart in your hands" in place of W1-01 and W2-01
+	// (outcome O1 and what a shut artery does; SCRIPT 46.1, bio A.1): the body
+	// appears, the life-size COPY of its heart is taken from the tray, its
+	// coronary artery is shut with the fingers, the fed area's motion falls
+	// in real time, the hand lets go. One caption at a time, no page turn; no
+	// glide (one fade into the pod follows in W3-01).
+	{
+		id: 'H1-01',
+		moment: 'W2',
+		tier: 'SHORT',
+		t: { main: 100, short: 85, demo: 80 },
+		on: ALL,
+		hands: true,
+		level: 'L0',
+		rows: ['HAND.cap.1', 'HAND.cap.2', 'HAND.cap.3', 'HAND.cap.4', 'HAND.cap.5', 'HAND.cap.6', 'HAND.fbr.1', 'HAND.cap.7', 'HAND.fbr.4', 'HAND.fbr.3', 'V.plate.3'],
+		strip: ['HAND.note.1', 'HAND.note.2', 'HAND.note.3'],
+		completes:
+			'hands(heart-taken) && hands(artery-shut) && hands(motion-fell) && hands(artery-open) (the artery shut once, the fall SEEN, then released by the hand or by the model at its longest pinch); a release before the fall shows HAND.fbr.4 and asks again (the Skip chip is out after V5_H1.skipAfterEarly of them); after the release HAND.fbr.4 (required), then HAND.fbr.3 until the motion is seen to return (HEART_SQUEEZE.returnFrom + V5_H1.seeReturnS); SND-STATE only, never SND-UI-DONE; skip = world.hands.heart.skip() and the copy put away',
 	},
 	// W3 The ride (L4) at 15 (outcome O2): «Явах», «Бодит цус», the fade into the section
 	{
@@ -486,11 +535,15 @@ export function planRowIds() {
  * the targets its steps have on the route (the steps of the presets not
  * taken excluded; W5-91 counts only under `s3=diagram`; W11 only with
  * `quiz=vr`).
+ * A step with a `hands` field counts only in that form (`hands`: the V5
+ * hand beats are played); whether it is OFFERED in a visit is the lesson's
+ * call (the world's hands surface must be there: u02-lesson.js).
  * @param {string} route
  * @param {string} s3 'play' | 'diagram' | 'skip'
  * @param {string} quiz 'vr' | 'paper' | 'off'
+ * @param {boolean} hands
  */
-export function planMoments(route, s3, quiz = 'vr') {
+export function planMoments(route, s3, quiz = 'vr', hands = false) {
 	const out = U02_MOMENTS.map((id) => ({ id, steps: [], budget: 0 }));
 	const byId = new Map(out.map((m) => [m.id, m]));
 	for (const s of U02_STEPS) {
@@ -498,7 +551,7 @@ export function planMoments(route, s3, quiz = 'vr') {
 		const offeredS3 = (!s.s3 || s.s3.includes(s3)) && (!s.quiz || quiz === 'vr');
 		const step = { ...s, target: stepSeconds(s, route), routes: s.on, offered: () => offeredS3 };
 		m.steps.push(step);
-		const counted = s.id === 'W5-91' ? s3 === 'diagram' : s.id === 'W5-01' ? s3 === 'play' : offeredS3;
+		const counted = (s.id === 'W5-91' ? s3 === 'diagram' : s.id === 'W5-01' ? s3 === 'play' : offeredS3) && (s.hands === undefined || s.hands === hands);
 		if (s.on.includes(route) && counted) m.budget += step.target;
 	}
 	return out;

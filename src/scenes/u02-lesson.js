@@ -35,6 +35,14 @@
  * world target or ring, a hold (or, `tap=1`, a press) on the lever, or a
  * press on a page button or answer. Text: SCRIPT rows only (plan-u02.js
  * names them; checked at build).
+ *
+ * V5 phase 1b (T-011, D-057, D-058): with `hands=1` on the link AND the
+ * world's hands surface there (`world.hands.on`), the hand beats H0-01
+ * (the first minute with the hands) and H1-01 ("the heart in your hands")
+ * are played in place of W1-01 and W2-01; W3-01 then follows with one
+ * fade from the body into the pod (no glide). Their scripts are
+ * src/lesson/hands-beats.js, fetched in the hands layer's lazy chunk only
+ * with `hands=1`: without it this file's route is V4's, step for step.
  */
 import { BODY_UI, FAR_UI, WALL_CU } from '../core/u02-layout.js';
 import { BUTTONS, diagramPage } from '../ui/story-pages.js';
@@ -56,6 +64,7 @@ import { createMonitorEcg } from '../core/ecg-trace.js';
 import { createU02Sound } from '../audio/u02-sound.js';
 import { createU02World } from './u02-world.js';
 import { emergencyValues } from '../lesson/emergency.js';
+import { handsFromLocation } from '../core/xr.js';
 import { notifySceneStart } from '../render/governor.js';
 
 /** Route V4's wrap-up and stop presets live in src/lesson/route.js
@@ -187,6 +196,12 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 	const lever = world.cut.lever;
 	const story = world.cut.story;
 	const cu = world.cut.closeUp;
+	// V5 phase 1b (D-057): the hand beats are played only when the link asks
+	// (`hands=1`) AND the world has the hands surface; read when a step is
+	// reached, never cached (the surface belongs to the world).
+	const handsFlag = handsFromLocation(search);
+	let handBeats = null;
+	const handsOn = () => !!(handBeats && world.hands && world.hands.on && world.hands.heart && world.hands.heart.enter);
 	// T-009 sound (SOUND_LIST V.13): SND-APPROACH from the stage's approach
 	// events, SND-TIME-HOLD and the tools from the lever, polled per frame.
 	const sound = createU02Sound({ world, lever, story, anchor: scene.getObjectByName('Model_Cutaway'), deflateS: SECTION_HOLDS.tools.deflateSeconds });
@@ -299,6 +314,9 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 	function plateChapter(moment) {
 		const k = V4_PLATE.chapters[moment];
 		if (!k || plateNow === `c${k}`) return;
+		// QA 2026-12-11 m-1: a step is marked seen on the rail by the next step's
+		// plate; the LAST step shown (5) by the chapter that follows it.
+		if (plateNow && plateNow[0] === 's') stage.ui.setStep(Number(plateNow.slice(1)), 'seen');
 		plateNow = `c${k}`;
 		stage.ui.setStep(0, 'current', STRINGS[`V.plate.${k}`], null);
 		v4.plate.push(`chapter ${k}`);
@@ -1303,7 +1321,9 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 							const k = e.id.slice(4);
 							tries++;
 							const right = k === key;
-							if (tries === 1) {
+							// QA 2026-12-11 M-1: only the first try of the FIRST visit is
+							// scored (a «Дахин» asks the questions of the moment again).
+							if (tries === 1 && !v4.quizFirst[n]) {
 								log.quizFirst(n, k, right);
 								v4.quizFirst[n] = { option: k, right };
 								if (right) v4.quizScore++;
@@ -1389,10 +1409,18 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 		}
 	});
 
+	// V5 phase 1b (T-011, D-057): the scripts of the hand beats H0-01 / H1-01
+	// come in the hands layer's lazy chunk, only with `hands=1`.
+	if (handsFlag) {
+		const { createHandBeats } = await import(/* webpackChunkName: "hands" */ '../lesson/hands-beats.js');
+		handBeats = createHandBeats({ stage, world, log, plateChapter, mark, settle, waitOr, pinNote, cap, rowLines, charsIn, readingAllowance, sndMark, sndStop, now: () => clock, lessonSeconds: () => (engineRef ? engineRef.state().lessonActive : null) });
+		Object.assign(SCRIPTS, handBeats.scripts);
+	}
+
 	/** `last`: from then only the quiz (quiz=vr) and the end are offered;
 	 *  `stop`: only the end (the call). */
 	const WRAP_KEEP = /^(W11-0[1-6]|W12-01)$/;
-	const moments = planMoments(route, s3, quiz).map((m) => ({
+	const moments = planMoments(route, s3, quiz, handsOn()).map((m) => ({
 		...m,
 		async enter() {
 			if (m.id === 'W0') {
@@ -1414,8 +1442,10 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				cu.reset();
 				if (world.place === 'L3') world.cut.setAge(15);
 			}
+			if (handsOn()) handBeats.restart(m.id);
 		},
-		steps: m.steps.map((step) => {
+		// Without `hands=1` the hand beats are not in the route at all.
+		steps: m.steps.filter((step) => handsFlag || step.hands !== true).map((step) => {
 			const sc = SCRIPTS[step.id];
 			if (!sc) throw new Error(`u02: no script for ${step.id}`);
 			const ownOffered = step.offered;
@@ -1424,6 +1454,9 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				offered: () => {
 					if (stopNow) return step.id === 'W12-01';
 					if (wrapUp && !WRAP_KEEP.test(step.id)) return false;
+					// A step of one form only (plan-u02.js `hands`): the hand beats
+					// with the hands surface there, W1-01 / W2-01 without it.
+					if (step.hands !== undefined && step.hands !== handsOn()) return false;
 					if (sc.offered && !sc.offered()) return false;
 					return ownOffered ? ownOffered() : true;
 				},
@@ -1439,7 +1472,7 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 		for (const m of moments)
 			for (const s of m.steps) {
 				plannedBefore.set(s.id, sum);
-				if (s.on.includes(route) && !s.private && (!s.s3 || s.s3.includes(s3)) && (!s.quiz || quiz === 'vr')) sum += s.target;
+				if (s.on.includes(route) && !s.private && (!s.s3 || s.s3.includes(s3)) && (!s.quiz || quiz === 'vr') && (s.hands === undefined || s.hands === handsOn())) sum += s.target;
 			}
 	}
 
@@ -1464,7 +1497,10 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 			world.update(delta);
 			if (!engine) return;
 			const st = engine.state();
-			if (st.running && !st.ended && !getSessionState().calm) clock += delta;
+			if (st.running && !st.ended && !getSessionState().calm) {
+				clock += delta;
+				if (handBeats) handBeats.update(delta);
+			}
 			if (!wrapUp && st.headsetSeconds >= presets.last * 60) {
 				wrapUp = true;
 				note('presets', `wrap-up at ${presets.last}:00 (headset ${st.headsetSeconds} s, step ${st.step}; quiz ${quiz})`);
@@ -1497,6 +1533,8 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				diagramChosen,
 				whatIfOpen,
 				v4: { ...v4, plate: v4.plate.slice(), stepNow: stage.ui.step ? { ...stage.ui.step } : null },
+				// V5 phase 1b: `hands=1` asked, the hand beats played, what they logged.
+				hands: { flag: handsFlag, on: handsOn(), ...(handBeats ? handBeats.report() : null) },
 				world: world.report(),
 				sound: sound.report(),
 				todo: todoList(),

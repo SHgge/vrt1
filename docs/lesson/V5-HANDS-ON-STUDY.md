@@ -721,6 +721,12 @@ has two halves: 1a that dev scene (the owner feels the take, the beat and the sq
 checked), then 1b the lesson beat on top of it behind a link preset of `?preview=1&u02=1` (voice or caption lines,
 completion, hints, skip, log), after bio's ruling. V4 stays untouched beside it.
 
+Status 2026-12-12 01:22 +0800: phase 1b is BUILT behind `hands=1` (steps H0-01 and H1-01; `src/lesson/hands-beats.js`;
+as built, with its lines, completion rule and what is not verified: SCENES part Y). Differences from the description
+below, all from bio's final rows and the built world: the fall is complete 30 s after the shut (the lesson waits for
+it); the release line is bio's HAND.fbr.4; the partial squeeze "nothing happens until nearly shut" is in the sim but
+has no line of its own yet; the glide to the heart is dropped in this form.
+
 Why this beat and not the white cell: (1) it is the first minute, the hook that V4 lacks, and it can be shown to
 anyone without a jump into the middle of the story; (2) it needs no new asset: the E-003 heart, its coronary targets,
 its blocked and reopened states, the cycle driver and the heartbeat sound exist (new is a second, hand-sized instance

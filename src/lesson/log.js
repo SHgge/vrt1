@@ -12,7 +12,14 @@
  * of each of the five questions (`quiz`, never a response time), the score
  * (first try right, a skipped question not counted), the risk-factor sort
  * choices (`sort`, the first choice per card), the habit chosen and how
- * often the compare was pressed (`v4`). A six-digit log code (LIM.pan.1) lets the teacher match a
+ * often the compare was pressed (`v4`). Route V5 hand beats (`hands=1`,
+ * src/lesson/hands-beats.js; the measures of V5-HANDS-ON-STUDY C.4, never a
+ * pose, UI-88): `v4.h0` { s: seconds the first pair took, atS: lesson
+ * seconds at its end } and `v4.h1` { firstS: seconds from the first line to
+ * the take, atS: lesson seconds at the take, handS: seconds with the copy
+ * in a hand, shutS: seconds the artery was shut, beatS, pinches, early
+ * (releases before the fall), fell, auto (opened by the model), timeScale,
+ * skipped }. A six-digit log code (LIM.pan.1) lets the teacher match a
  * worksheet to a headset.
  */
 

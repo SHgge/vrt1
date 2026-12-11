@@ -455,7 +455,10 @@ if (prodDir) {
 	// an emulator* or dev* chunk (those load only without native WebXR or with a dev parameter).
 	// On it, every chunk but the entry must be a BOOT chunk (`boot-*`: fetched and awaited before the
 	// warm-up and the VR button; the probe's network_fetches_in_session proves none comes later).
-	const offName = (names) => names.some((n) => /^(emulator|dev)/.test(n));
+	// D-056 (T-011): the `hands` chunk (src/core/hands*.js, src/bio/hands-kit.js, src/lesson/hands-beats.js) is fetched only by
+	// links with `hands=1`; it is OFF the default student path until the owner makes the hands form the lesson. Its size is
+	// then part of the gate and V4's page flow leaves (PERF_BUDGET ledger to be written by render).
+	const offName = (names) => names.some((n) => /^(emulator|dev|hands)/.test(n));
 	// The PREVIEW chunk (T-006: Scenes 2-3 behind `?preview=1`, src/scenes/lesson-app.js) is a boot chunk
 	// for the links that ask for it and OFF the student path: never in the student-JS sums, and checked by
 	// name below (async, its modules in no student chunk) and at run time (never fetched without the flag).

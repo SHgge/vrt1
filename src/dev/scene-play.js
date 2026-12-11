@@ -54,6 +54,17 @@
  * presses those rows (sound twice: off), then «Үргэлжлүүлэх» (report
  * `settings`); dwell=<s> waits <s> s on every new view before acting (a
  * slower student: classroom-length runs for the `last` / `stop` presets).
+ * Route V5 hand beats (`hands=1`, T-011 phase 1b: H0-01, H1-01 of
+ * src/lesson/hands-beats.js): the emulated controllers of this driver do
+ * not take or squeeze, so on the world's own hands surface the two beats
+ * are left by the student's Skip (pause handle -> Skip -> Skip; report
+ * `hands`); the hand path itself is the xr audit row `hands-heart`.
+ * handstub=1 puts a stand-in for `world.hands` in place (same names, flags
+ * and events; nothing drawn) and plays the LESSON's side of the beats: the
+ * driver "takes" when HAND.cap.1 asks, "shuts" at HAND.cap.5, "opens" at
+ * HAND.cap.7; handstub=early lets the first pinch go before the fall (the
+ * HAND.fbr.4 path); the stub's fall and return come after 2.5 s and 2 s
+ * (the real times are the sim's, V-24..V-27).
  * Run with
  *   bash tools/shot.sh --timeout 600000 dev=play
  * (NOT with xr=1: the driver enters the session itself, before
@@ -146,6 +157,117 @@ const CHOICE = {
 };
 /** Steps with a ride page (the `ridewin=1` swap). */
 const RIDE_STEPS = new Set(['V3-02', 'V5-02', 'V6-03', 'W3-01', 'W8-01']);
+/** Route V5 hand beats (src/lesson/hands-beats.js, `hands=1`). */
+const HANDS_STEPS = new Set(['H0-01', 'H1-01']);
+
+/**
+ * `handstub=1`: a stand-in for the world's hands surface (the names, flags
+ * and events of src/scenes/u02-world.js `world.hands` and of slice A,
+ * src/core/hands-heart.js; nothing drawn, no hand). `act(what)` is the
+ * student: 'onboard' | 'take' | 'shut' | 'open'. A shut is answered with
+ * `motion-fell` after `fallS`, a release after the fall with
+ * `motion-returning` after `backS` (short on purpose; the lesson still
+ * reads time scale 1, so it shows the real-time lines and notes).
+ */
+function makeHandsStub(stage, { fallS = 2.5, backS = 2 } = {}) {
+	const timers = new Set();
+	const later = (seconds, fn) => {
+		const id = setTimeout(() => {
+			timers.delete(id);
+			fn();
+		}, seconds * 1000);
+		timers.add(id);
+	};
+	const clear = () => {
+		for (const id of timers) clearTimeout(id);
+		timers.clear();
+	};
+	const calls = [];
+	const said = [];
+	const say = (what, extra) => {
+		said.push(what);
+		stage.emit({ type: 'hands', what, ...(extra || {}) });
+	};
+	let onboarded = false;
+	let pair = false;
+	const heart = {
+		active: false,
+		taken: false,
+		held: null,
+		shut: false,
+		shutNow: false,
+		fell: false,
+		released: false,
+		done: false,
+		labelKey: 'realSpeed',
+		enter() {
+			calls.push('enter');
+			clear();
+			Object.assign(heart, { active: true, taken: false, held: null, shut: false, shutNow: false, fell: false, released: false, done: false });
+			return true;
+		},
+		leave() {
+			calls.push('leave');
+			clear();
+			Object.assign(heart, { active: false, held: null, shutNow: false });
+		},
+		skip() {
+			calls.push('skip');
+			if (!heart.active) return false;
+			clear();
+			Object.assign(heart, { held: null, shutNow: false, released: true, done: true });
+			say('heart-back', { why: 'skip', action: true });
+			return true;
+		},
+		status: () => ({ active: heart.active, taken: heart.taken, held: heart.held, shut: heart.shut, shutNow: heart.shutNow, fell: heart.fell, released: heart.released, done: heart.done, labelKey: 'realSpeed', timeScale: 1, stub: true }),
+	};
+	return {
+		on: true,
+		stub: true,
+		heart,
+		onboard() {
+			calls.push('onboard');
+			pair = true;
+			return Promise.resolve(null);
+		},
+		get onboarded() {
+			return onboarded;
+		},
+		clearOnboard() {
+			calls.push('clearOnboard');
+			pair = false;
+		},
+		status: () => ({ on: true, stub: true, onboarded, heart: heart.status() }),
+		/** The driver's "hand". Each act only when the surface is in the state for it. */
+		act(what) {
+			if (what === 'onboard' && pair && !onboarded) {
+				onboarded = true;
+				say('onboard-done', { hand: 'right', action: true });
+			} else if (what === 'take' && heart.active && !heart.held) {
+				heart.held = 'right';
+				heart.taken = true;
+				say('heart-taken', { hand: 'right', how: 'pull', action: true });
+			} else if (what === 'shut' && heart.held && !heart.shutNow) {
+				heart.shutNow = true;
+				heart.shut = true;
+				say('artery-shut', { action: true });
+				later(fallS, () => {
+					if (!heart.shutNow) return;
+					heart.fell = true;
+					say('motion-fell');
+				});
+			} else if (what === 'open' && heart.shutNow) {
+				heart.shutNow = false;
+				heart.released = true;
+				heart.done = true;
+				say('artery-open', { auto: false, action: true });
+				if (heart.fell) later(backS, () => say('motion-returning'));
+			} else return false;
+			return true;
+		},
+		report: () => ({ calls: calls.slice(), said: said.slice(), onboarded, heart: heart.status() }),
+	};
+}
 /** Route V steps that run a scene-0 step's script (src/scenes/u02-lesson.js). */
 const STEP_ALIAS = { 'V0-01': 'S0-01', 'V0-02': 'S0-03', 'W0-01': 'S0-01', 'W0-02': 'S0-03' };
 /** Scene 4: the catheter button's hold per mode (ms; UI-67 <= 5 s of
@@ -493,6 +615,13 @@ export function startDevScene(globals, frameHooks, options) {
 		againDone: new Set(),
 		settingsDone: false, s207: false, goInTried: false, diverted: false, calmAsked: false, s501: 0, wrongTried: {}, sortWrong: false, quizWrong: {}, v4: { sort: [], quiz: [], habit: null, compare: 0 } };
 	const { stage, engine, world1 } = lesson;
+	// `handstub=1|early` (route V5, `hands=1`): the stand-in hands surface,
+	// in place before the lesson reaches its first hand beat.
+	let handStub = null;
+	if (q.handstub && q.handstub !== '0' && lesson.u02) {
+		handStub = makeHandsStub(stage);
+		lesson.u02.world.hands = handStub;
+	}
 	// Route V side card (D-043): lines that took >= 3 rows, pages drawn at
 	// the 1.4-degree size or not fitting, collected per page (for bio).
 	const side = { long: new Map(), compact: new Set(), overflow: new Set() };
@@ -1161,6 +1290,26 @@ export function startDevScene(globals, frameHooks, options) {
 		if (!rec.ok) fail('settings: the pause panel did not close by «Үргэлжлүүлэх»');
 	}
 
+	/** `handstub`: the driver as the stub's student (see makeHandsStub). */
+	function handStubAct(step) {
+		if (step === 'H0-01') {
+			handStub.act('onboard');
+			return;
+		}
+		const sh = stage.shown;
+		const first = sh && sh.content.lines ? sh.content.lines[0] : null;
+		if (!first) return;
+		const is = (id) => first === lines(id)[0];
+		if (is('HAND.cap.1')) handStub.act('take');
+		else if (is('HAND.cap.5')) handStub.act('shut');
+		else if (is('HAND.cap.7')) handStub.act('open');
+		else if (is('HAND.cap.6') && q.handstub === 'early' && !driver.handEarly) {
+			// Let go 0.7 s after the shut: before the fall (the HAND.fbr.4 path).
+			driver.handEarly = true;
+			setTimeout(() => handStub.act('open'), 700);
+		}
+	}
+
 	async function play() {
 		const deadline = performance.now() + limitS * 1000;
 		let tries = 0;
@@ -1293,6 +1442,19 @@ export function startDevScene(globals, frameHooks, options) {
 					bg: sc.background && sc.background.isColor ? `#${sc.background.getHexString()}` : null,
 					glassReasons: getSessionState().glassReasons,
 				});
+			}
+			// Route V5 hand beats (`hands=1`): with the stand-in surface the
+			// driver is its student (the line on screen says what to do); on the
+			// world's own surface the beat is left by the student's Skip.
+			if (lesson.u02 && cur && HANDS_STEPS.has(cur.step) && !isWorldFadeRunning() && getSessionState().mode === 'running') {
+				if (handStub) handStubAct(cur.step);
+				else if (!skipped.has(cur.step)) {
+					skipped.add(cur.step);
+					(result.handsSkipped = result.handsSkipped || []).push(cur.step);
+					await skipPresses();
+				}
+				await frames(3);
+				continue;
 			}
 			const before = snapshot();
 			changed(before);
@@ -1440,6 +1602,8 @@ export function startDevScene(globals, frameHooks, options) {
 			result.u02.nopod = nopodProbe(stage.scene, lesson.u02.world.place);
 			// Route V4: what the driver chose and what the lesson recorded.
 			result.u02.v4 = { driver: driver.v4, lesson: r.v4, quiz: r.quiz, log: { quiz: lesson.log.data.quiz, sort: lesson.log.data.sort, v4: lesson.log.data.v4 } };
+			// Route V5 hand beats: what the lesson says of them, how the driver left them.
+			result.u02.hands = { lesson: r.hands, stub: handStub ? handStub.report() : null, skippedByHandle: result.handsSkipped || [] };
 		}
 		const sh = stage.shown;
 		result.shownAtEnd = sh ? { kind: sh.kind, value: sh.content.value || null, lines: sh.content.lines || sh.content.body || null, buttons: buttonsOf(stage, sh.kind) } : null;

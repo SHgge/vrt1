@@ -8,6 +8,7 @@ Revised a fourth time 2026-12-03 (17:05 +0800; T-004 step 10) after the SCRIPT s
 Revised a sixth time 2026-12-05 (14:28 +0800; T-007 Wave A round 1) for Update 01 / decision D-018 (the school teacher's lesson, Bat and his grandfather, the model room, the cutaway artery model, the two hearts): every change is in the new part U (read it first); parts B and H are re-timed; in part C each changed row carries "U01" in its tier cell. Where part U and an older part disagree, part U wins. New student lines are drafts in `docs/lesson/U01-new-lines-draft.md` until the biomedical-content-expert moves them into SCRIPT.
 Revised a seventh time 2026-12-05 (T-007 Wave A round 3) after the science review `docs/reviews/bio-2026-12-05-U01-round2.md` (SCRIPT section 32, commit 26a9c87; decisions D-024, D-025): the draft file is retired (SCRIPT section 32 governs every new line), S3-12 is MAIN, the eight major findings and the rulings are applied in part U, B.0, B.4, D.4, D.6 and H; every change, by finding id, and the new timing: part U.13.
 Revised an eighth time 2026-12-07 (18:58 +0800; T-008 Wave A round 1) for Update 02 / decision D-036 (the owner's headset feedback: 12-15 minutes in the headset, a transparent standing body, rides as a red cell): the new part V is the plan for the Update 02 lesson (route flag `u02=1`) and is read FIRST; part U stays in force only for the Update 01 route (`u01=1`) and is marked superseded where V replaces it. New student lines are drafts in `docs/lesson/V02-lines-draft.md` until the biomedical-content-expert moves them into SCRIPT.
+Revised 2026-12-12 (01:22 +0800; T-011 phase 1b, D-057, D-058) for the first V5 hand beats behind `hands=1`: the new part Y (H0-01, H1-01 as built; read it before X when `hands=1` is on the link). Part X stays in force for everything else and for `hands=0`.
 Written: 2026-12-03 (started 13:29 +0800). Nothing here is implemented; nothing in `src/` changes before GATE 1 (D-004). Nothing here is verified on a headset or with a student: every second, size and angle is a design value.
 
 What this document is: the learning design of the lesson, step by step, with a reason for every step. Code and
@@ -227,6 +228,76 @@ Rules that hold for every step (so the step tables do not repeat them):
     Scene 4 is never labelled "real time"; the cap is never shown or said to thin; no region of the heart is marked
     as fed by the lesson's artery until FACTS has a row for it.
 
+## Y. Route V5 phase 1b as built: the first hand beats, H0-01 and H1-01 (T-011, 2026-12-12; only with `hands=1` on `?preview=1&u02=1`)
+
+Design: `docs/lesson/V5-HANDS-ON-STUDY.md` C.3 (concept «Чиний гарт», D-057), bio's rulings D-058 (1) and review
+`docs/reviews/bio-2026-12-12-hands-on-mechanics.md` A.1, rows SCRIPT 46.1 (group HAND, all PROV). Plan as data:
+`src/lesson/plan-u02.js` (steps `H0-01`, `H1-01`, field `hands`, `V5_H1`); scripts `src/lesson/hands-beats.js` (in the
+hands layer's lazy chunk); glue `src/scenes/u02-lesson.js`; the world's side `world.hands` (xr: `src/scenes/u02-world.js`,
+`src/core/hands.js`, `src/core/hands-heart.js`) and the squeeze's logic `src/sim/heart-squeeze.js` (sim).
+
+With `hands=1` AND the world's hands surface there (`world.hands.on`), H0-01 and H1-01 are played and W1-01 and W2-01
+are not offered. Without the surface the route falls back to W1-01 / W2-01; with `hands=0` the two hand beats are not in
+the route at all (no record, no byte of their script). The glide to the heart is dropped in the hands form: the copy of
+the heart in the hand does its work, and W3-01 follows with ONE fade from the body into the pod (ruling of this
+designer, V5 study C.2; the owner may ask for it back: one line at the end of H1-01).
+
+### Y.1 Steps and their completion conditions (every one a deliberate act, UI-77 as amended for the hands, UI_RULES J.23)
+
+| Step | Routes | Level | What the student does (completes when) | Text shown (SCRIPT rows) | Plate |
+|---|---|---|---|---|---|
+| H0-01 | all (`hands=1`, and only if the world offers `hands.onboard`) | room | takes the glowing ball and puts it in the ring (`hands: onboard-done`); the pair rests 0.6 s and goes | none (the world shows the gesture; hint cue at hint 2, the Skip outline at hint 3) | V.plate.1 |
+| H1-01 | all (`hands=1`) | L0 | the body appears (one fade); takes the life-size copy of its heart (`heart-taken`); shuts the marked coronary artery with the finger (`artery-shut`; it latches); the fall of the fed area's motion is SEEN (`motion-fell`, in real time at the sim's floor: 30 s after the shut); opens it again (`artery-open`, by the hand or by the model at its longest pinch) | one HAND line at a time (Y.2); strip notes HAND.note.1 / .2 / .3 pinned with their lines | V.plate.3 |
+
+Completion of H1-01 needs the fall to have been seen (this designer's call; the coordinator left it open): a release
+before `motion-fell` shows HAND.fbr.4 and asks for the pinch again (the sim keeps the muscle's debt, so the second
+pinch is shorter); after two such releases the Skip chip is out. Skip (pause handle, Skip twice): `heart.skip()`, the
+copy away, the body shown, V.note.11 on. No reward cue anywhere in the beat: SND-STATE `mark` at the shut, `stop` at
+the fall, nothing else (bio teacher-spec 1.3 item 4).
+
+### Y.2 The lines of H1-01, in order (never a page turn; at most one on screen)
+
+| Line | On screen | Ends | Strip note |
+|---|---|---|---|
+| HAND.cap.1 | the copy on its stand, not in a hand (also after a put-back or a calm view) | `heart-taken` | - (HAND.note.1 on a second take) |
+| HAND.cap.2, HAND.cap.3, HAND.cap.4 | once, after the first take | its reading time each (6.2, 5.3, 4.9 s), or a shut artery at once | HAND.note.1 |
+| HAND.cap.5 | the copy in a hand, the artery open | `artery-shut` | HAND.note.1 |
+| HAND.cap.6 (line 2, the "20 seconds", only at time scale 1) | the artery shut | `motion-fell`, or a release before it | HAND.note.2 |
+| HAND.fbr.1 | the fall reached: overlay on, the area barely moving | its reading time (6.0 s), or the release | HAND.note.3 |
+| HAND.cap.7 | still shut after HAND.fbr.1 | `artery-open` | HAND.note.2 |
+| HAND.fbr.4 | after EVERY release (bio A.1) | its reading time (5.4 s) | HAND.note.1 |
+| HAND.fbr.3 | after HAND.fbr.4, when the fall had been seen | `motion-returning` + 3 s (or the sim's `returnFrom` + 3 s after the release: 20 s in real time), at least its reading time | HAND.note.3 |
+
+Not shown: HAND.fbr.2 («Энэ бол зүрхний шигдээс биш ...»): on this route «зүрхний шигдээс» has its first use only in
+W6-01 (bio D-3). In a shortened build (time scale under 1) HAND.note.2 and HAND.note.3 give way to HAND.note.1 and
+HAND.cap.6 shows line 1 only. A new pinch and release during the last two lines starts both again.
+
+Log (`log.data.v4`, no pose: UI-88): `h0` { s, atS }; `h1` { firstS (first line to the take), atS (lesson seconds at
+the take), handS (seconds with the copy in a hand: the lesson's view of "hand active"), shutS, beatS, pinches, early,
+fell, auto, timeScale, skipped }. A finer count of hand activity (trigger above 0.1, palm speed) belongs to the layer.
+
+### Y.3 Measured on the desktop driver (2026-12-12 01:11-01:20 +0800; headless Chrome, emulated XR; four short runs to `stop=W3-01`)
+
+The driver's emulated controllers cannot take or squeeze. Run 1 and 2 use the driver's stand-in for `world.hands`
+(`handstub=1`: the same names, flags and events, nothing drawn; fall 2.5 s after the shut and return 2 s after the
+release instead of 30 s and 17 s), so they test the LESSON's side only. The hand path itself is xr's audit row.
+
+| Run | Link options | H0-01 | H1-01 | Then |
+|---|---|---|---|---|
+| 1 | `hands=1 handstub=1` | done, 1 act | done: 47.4 s, 10 lines, 387 characters, 3 acts (take, shut, open); log `pinches 1, early 0, fell true, handS 46.5, shutS 8.7` | W3-01's ride page after one fade L0 -> L4 |
+| 2 | `hands=1 handstub=early` | done | done: 53.9 s, 13 lines, 502 characters, 5 acts; `pinches 2, early 1, fell true` (HAND.fbr.4 after the early release, HAND.cap.5 again) | as run 1 |
+| 3 | `hands=1` (the world's own surface as it stood at 01:18, uncommitted) | skipped by the pause handle | skipped by the pause handle with HAND.cap.1 on screen; `heart.skip()` and `leave()` ran | as run 1; no error |
+| 4 | (no `hands`) | not in the route | not in the route; W1-01 and W2-01 done (12.4 s with the glide) | as V4 |
+
+All four: driver `ok:true`, no error, no stuck step; `bash tools/check.sh` GREEN; `strings-from-script --check` PASS
+(u02 269 rows). In real time the floor of H1-01 is about 74 s (three watched lines 16 s, the fall 30 s, HAND.fbr.1 6 s,
+the tail 20 s, the fade) plus the student's own take, pinch and release: the design target is 100 s.
+
+NOT verified: the beat on the world's own surface with a hand (events in real time, the latch, a put-back, a calm
+view while holding); hints (the world has no `hands.hint` yet, so hint 1 and 2 are a sound only); text fit of the HAND
+lines on the L0 side card (`u02-text-fits` was not run); a full route with `hands=1`; QA fixes M-1 and m-1 (built, not
+re-run: they need a full route). Nothing on a headset.
+
 ## X. Route V4 as built: the teacher's lesson in the seen story (T-010, 2026-12-11; replaces W on `?preview=1&u02=1`)
 
 Design: `docs/lesson/V4-TEACHER-PLAN.md` 2.2 (option A) as amended by bio `docs/reviews/bio-2026-12-11-v4-script.md`
@@ -279,6 +350,10 @@ V.note.9) are never replaced. A world API (`setLessonNotes`) is requested from x
 
 Log (src/lesson/log.js): `quiz` (first answer per question and whether it was the key), `sort` (first choice per card),
 `v4.score`, `v4.habit`, `v4.compare`; step seconds as before (`steps`).
+
+Fixed 2026-12-12 after `docs/reviews/qa-2026-12-11-v4.md` (built, NOT re-run: both need a full route): M-1 the score
+counts a question's first try only on its FIRST visit (a «Дахин» in W11 asks the questions again and no longer adds to
+the score); m-1 the rail marks step 5 seen when the chapter after it begins (W7, or W8 on demo5).
 
 ### X.2 Measured on the desktop driver (`dev=play preview=1 u02=1`, headless Chrome, emulated XR, 2026-12-11)
 
