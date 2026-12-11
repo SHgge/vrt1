@@ -718,3 +718,22 @@ size ratio and label; headset check before release.
 Owners: art (close-up model and look, src/bio), sim (particle paths in the close-up), xr (the extra level and fades),
 lesson-designer (W4 pages), bio (review), render (cost).
 Why: the owner's headset view; the lesson's step 1 must be seen, not inferred from a 6 px dot.
+
+## D-053 Route V: director and biology-teacher feedback (2026-12-11) drives the next build
+
+Date: 2026-12-11 20:05 +0800
+By: the owner ("daraah feedback-uud deer vndesleed saijruulaltiig hiih"), relaying the school director and biology
+teacher Naraa; verbatim and English reading in docs/lesson/feedback/2026-12-11-director-teacher.md.
+Decision: (1) The lesson is re-anchored on the teacher's objective (causes of coronary artery narrowing + prevention),
+four outcomes, five key terms (incl. embolus, new), her five-step sequence shown as numbered steps on route V, a
+student-driven "do the narrowing yourself" interaction, risk factors (modifiable / not), and her 5-question knowledge
+check. bio rules on every fact and wording first (teacher's text is input, not final). (2) Director: a designed menu/
+guide UI; the bottom controls (Back to menu, Calm view, Skip) collapse to ONE small always-reachable handle and expand
+on demand or when a step needs them - this amends the AGENTS.md "always shows" rule: the controls stay one press away in
+every scene, Calm view stays one press (the handle) away. (3) Capsule: a much bigger window, up to a near-360 glass
+shell, keeping a minimal still near frame (floor ring / seat) for comfort (D-047). (4) Mood: less gloomy - brighter,
+warmer room and section lighting, a lighter backdrop option, cheerful UI accents and positive feedback sounds;
+scientific colours of tissue unchanged. (5) Spec first (lesson + design + bio), then build; headset check before release.
+Owners: lesson-designer (flow, steps, quiz, risk factors, text drafts), bio (facts, terms, quiz answers), xr (controls
+handle, menu, capsule), art (mood, menu look, capsule glass), sound (positive cues), render (cost), qa.
+Why: first classroom-facing review by the school's director and biology teacher.
