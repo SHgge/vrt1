@@ -16,14 +16,20 @@
  *                 default the crossing furthest along; pick=new the newest)
  *   gather=art    leave the droplets on the art's own schedule
  *   seye=<m>      eye height; seed=<n>
+ *   lining=<0..1> V4 step 1 state (setLiningState; default 1)
+ *   white=1       V4 step 3: the art's close-up white cell posed by the sim
+ *                 (closeup-white.js), rolling at once; press=<s> presses it
+ *                 that many seconds after it stops (none: it waits); wskip=1
+ *                 places it in the wall
  */
 import * as THREE from 'three';
 
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
-import { WALL_CENTRE_Y, createWallCloseUp } from '../bio/wall-closeup.js';
+import { WALL_CENTRE_Y, createCloseupWhiteCell, createWallCloseUp } from '../bio/wall-closeup.js';
 import { WALL_LDL, WALL_LDL_PHASE, createWallCloseUpLdl } from '../sim/wall-ldl.js';
 import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { SECTION_V31 } from '../core/u02-layout.js';
+import { createCloseupWhite } from '../sim/closeup-white.js';
 
 const DEG = Math.PI / 180;
 const E = new THREE.Vector3(0, 1.2, 0);
@@ -53,6 +59,16 @@ export function startDevScene(globals, frameHooks, options) {
 	const age0 = q.age !== undefined ? Math.min(25, Math.max(12, Number(q.age))) : 15;
 	const cu = createWallCloseUp({ age: age0 });
 	const ldl = createWallCloseUpLdl(cu, { distance: SECTION_V31.R, seed: q.seed !== undefined ? Number(q.seed) : undefined, gather: q.gather === 'art' ? 'art' : 'sim' });
+	if (q.lining !== undefined) ldl.setLiningState(Number(q.lining));
+	// V4 step 3: the art's cell posed by the sim.
+	let white = null;
+	let pressAt = null;
+	if (q.white === '1') {
+		white = createCloseupWhite(cu, { cell: createCloseupWhiteCell(cu) });
+		white.start();
+		if (q.wskip === '1') white.skip();
+		if (q.press !== undefined) pressAt = Number(q.press);
+	}
 	const tilt = q.ctilt !== undefined ? Number(q.ctilt) : SECTION_V31.tilt;
 	const pivot = new THREE.Group();
 	pivot.name = 'Dev_WallCU_LDL_Pivot';
@@ -68,7 +84,12 @@ export function startDevScene(globals, frameHooks, options) {
 	let age = age0;
 	let t = 0;
 	ldl.update(age, true);
+	let waited = 0;
 	frameHooks.push((delta) => {
+		if (white) {
+			white.update(delta);
+			if (white.state.name === 'ARRESTED' && pressAt !== null && (waited += delta) >= pressAt) white.press();
+		}
 		if (!run) return;
 		t += delta;
 		if (calmAt !== null && t >= calmAt) ldl.setCalm(true);
@@ -124,6 +145,7 @@ export function startDevScene(globals, frameHooks, options) {
 			rate,
 			tilt,
 			ldl: ldl.status(),
+			white: white ? { state: white.state.name, label: white.state.labelKey, pose: Object.fromEntries(Object.entries(white.pose).map(([k, v]) => [k, typeof v === 'number' ? Math.round(v * 1e4) / 1e4 : v])), rollSeconds: white.rollSeconds } : null,
 			spans: ldl.spans.map((s) => `${s.from}-${s.to}: ${s.count}`),
 			closeUp: cu.stats(),
 			mesh: ldl.mesh ? { name: ldl.mesh.name, count: ldl.mesh.count, triangles: (ldl.mesh.geometry.index ? ldl.mesh.geometry.index.count : ldl.mesh.geometry.attributes.position.count) / 3 } : null,

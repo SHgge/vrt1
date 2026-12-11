@@ -10,6 +10,7 @@
  * own section geometry (the same rules).
  */
 import { BALLOON_PRESS, createCutawayFlow, createModelCellRecord, modelCellAt, modelSpeeds, xOfXi, xiOfX } from './cutaway.js';
+import { CLOSEUP_WHITE, createCloseupWhite } from './closeup-white.js';
 import { CLOT_HOLD, ageHoldTable, clotArtParams, createHold, createSectionStory } from './section-v31.js';
 import {
 	CLOT_T,
@@ -370,6 +371,16 @@ export function selftestV31(o = {}) {
 		add('V-19', w.timeOk, w.time, `close-up time: pure function of the one age clock (reversible), zero motion and no write at Calm view; a crossing <= 1.5 years of drawn age (F-217 (9)) and >= 1.5 s at the proposed hold rate ${WALL_LDL.holdYearsPerSecond} years/s; UI-19 model limits (max <= 8, median <= 4 deg/s); F-153 per-year shares`);
 	}
 
+	/* ---------- V-20..V-23 V4 steps 1, 3 and 4 (T-010, D-053) ---------- */
+	numbers.v4 = v4Audit(art, o.seed);
+	{
+		const v = numbers.v4;
+		add('V-20', v.liningOk, v.lining, 'V4 step 1: after setLiningState(1) more particles enter and stay at the patch than beside it (per spot >= 2x; state 0: no patch excess; F-072 direction, ratio heldShare for bio); the others pass over the lining with the blood and never touch it; nothing drawn at 15 (the press) depends on the state; the section holds fewer at state 0 (its zone is the patch), the same at 15; positions a pure function of age + state');
+		add('V-21', v.surfaceOk, v.surface, 'no particle on the lining\'s surface: at the still ages 15 and 25 (step 1, step 3) every drawn particle is wholly under the lining\'s top surface (none settled on it, none standing in the channel), at state 0 and 1, in the close-up and (channel) on the section; during the hold only a crossing at its spot touches it (V-17)');
+		add('V-22', v.whiteOk, v.white, 'V4 step 3: the white cell comes from the blood side (on the top surface while it rolls and waits, never below it), rolls ONLY over the patch (bio v4-script defect 18), stops at a patch seam at the front edge (between two lining cells, F-158), waits for the press (60 s: still ARRESTED), passes THROUGH the lining (height never rises), takes up two droplets and is STUCK about 6 s after the press, wholly under the drawn lining and above the elastic sheet, and stays (30 s); Calm view: nothing moves; skip() places the same pose; the same end for 72 and 90 Hz frames; no particle drawn at 25 inside it; rolling under UI-19 (<= 8 deg/s) at 1.3 m with the F-063 label (realSpeed)');
+		add('V-23', v.compareOk, v.compare, 'V4 step 4 compare: compare(true) shows the section at 15 and compare(false) the age it had (65) - one jump each way, no age in between, the hold keeps its value and stretch; the healthy channel is open (narrowing lower at 15)');
+	}
+
 	numbers.clotT = CLOT_T.closed;
 	numbers.ageTable = ageHoldTable();
 	numbers.ms = Math.round(performance.now() - t0);
@@ -604,7 +615,7 @@ function wallLdlAudit(seed) {
 	let minGap = Infinity;
 	for (let s = 0; s < ldl.spots.length; s++) {
 		const es = [];
-		for (let i = 0; i < n; i++) if (ldl.data.spot[i] === s) es.push(ldl.data.entry[i]);
+		for (let i = 0; i < n; i++) if (ldl.data.spot[i] === s && ldl.data.held(i)) es.push(ldl.data.entry[i]);
 		es.sort((a, b) => a - b);
 		for (let k = 1; k < es.length; k++) minGap = Math.min(minGap, es[k] - es[k - 1]);
 	}
@@ -691,6 +702,191 @@ function wallLdlAudit(seed) {
 		timeOk,
 		time: { bad: tbad, count: n, spans: sp.map((s) => `${s.from}-${s.to}: ${s.count} (${r3(s.perYear)}/yr)`), perYearRatio: r3(ratio), f153Ratio: r3(want), crossYears: tm.cross, holdYearsPerS: r3(rate), holdSeconds: r3(WALL_LDL_HOLD.seconds[0]), crossSeconds: r3(crossSeconds), throughSeconds: r3(throughSeconds), maxDegS: r3(maxDegS), medianDegS: r3(medianDegS), samples: speeds.length, maxDrawn, maxCrossing, distanceM: ldl.distance },
 	};
+}
+
+/**
+ * V-20..V-23 (T-010, D-053): V4 steps 1, 3 and 4 - the lining state of the
+ * close-up's and the section's particles, nothing on the lining's surface,
+ * the close-up white cell and the section's compare. Event-time audit
+ * (allocates).
+ */
+function v4Audit(art, seed) {
+	const cu = createWallCloseUp({ age: 15 });
+	const Z = cu.zones;
+	const K = WALL_MAGNIFICATION * 1e-6;
+	const ldl = createWallCloseUpLdl(cu, { materials: false, seed });
+	const P = WALL_LDL_PHASE;
+	const r = ldl.radius;
+	const n = ldl.count;
+	const d = ldl.data;
+	const rec = { x: 0, y: 0, z: 0, s: 0, phase: 0, spot: -1 };
+	const eps = 1e-9;
+	/* V-20: entries that stay, per spot, at the patch and beside it */
+	const lining = { bad: { passTouches: 0, jumpAt15: 0, notPure: 0, sectionAt15: 0 } };
+	const nP = d.inPatch.filter(Boolean).length;
+	const nB = d.inPatch.length - nP;
+	const snap = (age) => {
+		ldl.update(age, true);
+		return { drawn: ldl.state.drawn, inWall: ldl.state.inWall, pos: Array.from(ldl.drawnPos.subarray(0, 3 * ldl.state.drawn)) };
+	};
+	const same = (a, b) => a.drawn === b.drawn && a.pos.every((v, k) => Math.abs(v - b.pos[k]) < 1e-12);
+	for (const L of [0, 1]) {
+		ldl.setLiningState(L);
+		let p = 0;
+		let b = 0;
+		for (let i = 0; i < n; i++) {
+			if (d.entry[i] < 15 || d.entry[i] > 25 || !d.held(i)) continue;
+			if (d.inPatch[d.spot[i]]) p++;
+			else b++;
+		}
+		lining[`state${L}`] = { patch: p, beside: b, perSpot: [r3(p / nP), r3(b / nB)], inWallAt25: snap(25).inWall };
+		// The passing ones never come near the lining.
+		for (let i = 0; i < n; i++)
+			for (let a = d.entry[i] - 2.01; a < d.entry[i]; a += 0.01) {
+				ldl.particleAt(i, a, rec);
+				if (rec.s > 0.02 && rec.phase === P.pass && rec.y - r < Z.lining.nucleusTopY) lining.bad.passTouches++;
+			}
+	}
+	ldl.setLiningState(0);
+	const at15a = snap(15);
+	const at20a = snap(20);
+	ldl.setLiningState(1);
+	if (!same(at15a, snap(15))) lining.bad.jumpAt15++;
+	ldl.setLiningState(0);
+	if (!same(at20a, snap(20))) lining.bad.notPure++;
+	ldl.setLiningState(1);
+	// The section: fewer at 0 (from 15 on), the same at the 15 stop.
+	const model = createCutawayFlow({ materials: false, scale: SECTION_SCALE, ends: PIECE, seed, art: art || undefined });
+	const sl = createLdlEntry(model, { materials: false, seed });
+	const sec = {};
+	for (const L of [0, 1]) {
+		sl.setLiningState(L);
+		model.setAgeRun(false);
+		model.setAge(15);
+		sl.update(true);
+		sec[`at15_${L}`] = sl.state.drawn;
+		model.setAge(25);
+		sl.update(true);
+		sec[`at25_${L}`] = sl.state.inWall;
+	}
+	if (sec.at15_0 !== sec.at15_1) lining.bad.sectionAt15++;
+	lining.section = sec;
+	lining.patchUm = [r3(d.patch.x0 / K), r3(d.patch.x1 / K)];
+	lining.spots = { patch: nP, beside: nB };
+	lining.heldShare = WALL_LDL.heldShare;
+	const s0 = lining.state0;
+	const s1 = lining.state1;
+	const liningOk = Object.values(lining.bad).every((v) => v === 0) && nP > 0 && nB > 0 && s1.perSpot[0] >= 2 * s1.perSpot[1] && s1.patch > s0.patch && s0.perSpot[0] <= s0.perSpot[1] + 1 / nP + eps && s1.inWallAt25 > s0.inWallAt25 && sec.at25_1 > sec.at25_0;
+
+	/* V-21: nothing on the lining's surface at the still ages */
+	const surface = { bad: { closeUp: 0, section: 0 }, checked: 0 };
+	for (const L of [0, 1]) {
+		ldl.setLiningState(L);
+		sl.setLiningState(L);
+		for (const age of [15, 25]) {
+			for (let i = 0; i < n; i++) {
+				ldl.particleAt(i, age, rec);
+				if (rec.s <= 0.02) continue;
+				surface.checked++;
+				if (rec.y + r * rec.s > Z.lining.y + eps || rec.phase === P.arrive || rec.phase === P.pass) surface.bad.closeUp++;
+			}
+			model.setAgeRun(false);
+			model.setAge(age);
+			sl.update(true);
+			if (sl.state.inLumen > 0) surface.bad.section++;
+		}
+	}
+	ldl.setLiningState(1);
+	const surfaceOk = Object.values(surface.bad).every((v) => v === 0) && surface.checked > 0;
+
+	/* V-22: the close-up white cell */
+	const wb = { aboveSurfaceBroken: 0, rollOffPatch: 0, notAtSeam: 0, notInPatch: 0, notWaiting: 0, rose: 0, lateStuck: 0, notUnderLining: 0, belowSheet: 0, moved: 0, calmMoved: 0, skipDiffers: 0, rateDiffers: 0, particleInside: 0, dropletLeft: 0, label: 0 };
+	const run = (dt, press = true) => {
+		const w = createCloseupWhite(cu);
+		w.start();
+		const log = { rollS: 0, afterPress: 0 };
+		let t = 0;
+		while (w.state.name === 'ROLLING' && t < 60) {
+			if (w.state.labelKey !== 'realSpeed') wb.label++;
+			if (w.pose.x - w.radius < d.patch.x0 - eps || w.pose.x + w.radius > d.patch.x1 + eps || w.pose.z > eps) wb.rollOffPatch++;
+			if (w.pose.cy - w.radius * w.pose.flat < Z.lining.y - eps) wb.aboveSurfaceBroken++;
+			w.update(dt);
+			t += dt;
+		}
+		log.rollS = r3(t);
+		for (let k = 0; k < 60 * 90 && press === false; k++) w.update(1 / 90);
+		for (let k = 0; k < 60 / dt && press; k++) {
+			w.update(dt);
+			if (w.pose.cy - w.radius * w.pose.flat < Z.lining.y - eps) wb.aboveSurfaceBroken++;
+		}
+		if (w.state.name !== 'ARRESTED') wb.notWaiting++;
+		if (w.state.labelKey !== 'shortened') wb.label++;
+		if (!press) return { w, log };
+		w.press();
+		let y = w.pose.cy;
+		t = 0;
+		while (!w.done && t < 20) {
+			w.update(dt);
+			t += dt;
+			if (w.pose.cy > y + eps) wb.rose++;
+			y = w.pose.cy;
+		}
+		log.afterPress = r3(t);
+		return { w, log };
+	};
+	const a = run(1 / 90);
+	const w = a.w;
+	if (w.at.x < d.patch.x0 || w.at.x > d.patch.x1) wb.notInPatch++;
+	if (Z.seams && Z.seams.length && !Z.seams.includes(w.at.x)) wb.notAtSeam++;
+	if (!w.done || a.log.afterPress > w.afterPressSeconds + 0.1) wb.lateStuck++;
+	const lay = cu.layers(25, {});
+	const end = Object.assign({}, w.pose);
+	if (end.cy + w.radius > Z.lining.bottomY + eps) wb.notUnderLining++;
+	if (end.cy - w.radius <= lay.ielY) wb.belowSheet++;
+	for (let k = 0; k < 30 * 90; k++) w.update(1 / 90);
+	if (['x', 'cy', 'z', 't', 'engulf'].some((k) => w.pose[k] !== end[k])) wb.moved++;
+	if (end.engulf !== 1 || end.t !== 1) wb.dropletLeft++;
+	// Calm mid-passage.
+	const c = run(1 / 90, false).w;
+	c.press();
+	c.update(1.5);
+	c.setCalm(true);
+	const frozen = Object.assign({}, c.pose);
+	for (let k = 0; k < 900; k++) c.update(1 / 90);
+	if (Object.keys(frozen).some((k) => c.pose[k] !== frozen[k])) wb.calmMoved++;
+	// Skip from the start places the same end; 72 Hz frames end the same.
+	const s = createCloseupWhite(cu);
+	s.skip();
+	const b72 = run(1 / 72).w;
+	for (const k of ['x', 'cy', 'z', 't', 'engulf', 'flat']) {
+		if (Math.abs(s.pose[k] - end[k]) > 1e-12) wb.skipDiffers++;
+		if (Math.abs(b72.pose[k] - end[k]) > 1e-12) wb.rateDiffers++;
+	}
+	// No particle drawn at 25 inside the cell (state 1).
+	ldl.update(25, true);
+	for (let m = 0; m < ldl.state.drawn; m++) if (Math.hypot(ldl.drawnPos[3 * m] - end.x, ldl.drawnPos[3 * m + 1] - end.cy) < w.radius + r) wb.particleInside++;
+	const rollDegS = r3(((CLOSEUP_WHITE.rollUmPerS * K) / SECTION_PLACE.R / DEG) * 1);
+	const white = { bad: wb, rollS: r3(w.rollSeconds), rollMeasuredS: a.log.rollS, afterPressS: r3(w.afterPressSeconds), afterPressMeasuredS: a.log.afterPress, rollDegS, radiusMm: r3(w.radius * 1000), startUm: { x: r3(w.at.x0 / K), z: r3(w.at.z0 / K) }, endUm: { x: r3(end.x / K), cy: r3(end.cy / K) }, patchUm: [r3(d.patch.x0 / K), r3(d.patch.x1 / K)], seamsUm: (Z.seams || []).map((x) => r3(x / K)), liningBottomUm: r3(Z.lining.bottomY / K) };
+	const whiteOk = Object.values(wb).every((v) => v === 0) && rollDegS <= 8;
+
+	/* V-23: compare */
+	const m2 = createCutawayFlow({ materials: false, scale: SECTION_SCALE, ends: PIECE, seed, art: art || undefined });
+	const pushed = [];
+	const st = createSectionStory(m2, { materials: false, seed, onArt: (p) => p.age !== undefined && pushed.push(p.age) });
+	st.age.seek(65);
+	const hold0 = { value: st.age.hold.value, stretch: st.age.hold.stretch };
+	const narrow65 = m2.state.narrowing;
+	pushed.length = 0;
+	const shown15 = st.compare(true);
+	st.compare(true);
+	const narrow15 = m2.state.narrowing;
+	const comparing = st.comparing;
+	const shownBack = st.compare(false);
+	st.compare(false);
+	const compare = { shown15, shownBack, pushed: pushed.slice(), comparing, narrowing: { at65: r3(narrow65), at15: r3(narrow15) }, hold: { before: hold0, after: { value: st.age.hold.value, stretch: st.age.hold.stretch } } };
+	const compareOk = shown15 === 15 && m2.params.age === 65 && shownBack === 65 && comparing && !st.comparing && pushed.length === 2 && pushed[0] === 15 && pushed[1] === 65 && narrow15 < narrow65 && st.age.hold.value === hold0.value && st.age.hold.stretch === hold0.stretch;
+	cu.dispose();
+	return { liningOk, lining, surfaceOk, surface, whiteOk, white, compareOk, compare };
 }
 
 /**

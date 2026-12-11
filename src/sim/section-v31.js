@@ -568,6 +568,25 @@ export function createSectionStory(model, options = {}) {
 			pushArt({ age: ageHold.value });
 		},
 	};
+	/* ---- W4-04 (V4): compare with the healthy artery ---- */
+	let cmpAge = null;
+	/** compare(true): the section shown at the hold's start (15), compare
+	 *  (false): back to the age it had. A jump both ways (the caller covers
+	 *  it with the world fade; never a run back in view); the hold keeps its
+	 *  value and stretch. Returns the age shown. */
+	story.comparing = false;
+	story.compare = (on) => {
+		if (on && cmpAge === null) {
+			cmpAge = model.params.age;
+			story.age.release();
+		} else if (on || cmpAge === null) return model.params.age;
+		const a = on ? ageHold.from : cmpAge;
+		if (!on) cmpAge = null;
+		story.comparing = !!on;
+		model.setAge(a);
+		pushArt({ age: a });
+		return a;
+	};
 
 	/* ---- W5: the clot hold ---- */
 	const clotHold = createHold(0, CLOT_HOLD.fills, CLOT_HOLD.seconds);

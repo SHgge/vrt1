@@ -23,6 +23,17 @@
  * particles: it grows exactly as the gold dots shrink into it (opts.gather
  * 'art' keeps the art's own 13 -> 25 schedule instead).
  *
+ * Lining state (V4 step 1, T-010; F-070, F-072, F-218; bio teacher-spec 1.3
+ * item 2): `setLiningState(0..1)`. Only part of the arrivals enter and stay;
+ * the others pass over the lining with the blood and never touch it. Beside
+ * the patch (and everywhere at state 0) `heldShare[0]` of them enter; over
+ * the patch (`patchUm`, or the art's `zones.patch`) the share rises to
+ * `heldShare[1]` at state 1. The 5 % before 15 are all in (the few that
+ * entered before step 1). Every particle that enters goes THROUGH a lining
+ * cell INTO the wall; none rests on the surface: at the still ages (15, the
+ * press of step 1; 25, the white cell) no entry is in its touch and no
+ * particle is drawn in the channel (as the section at its stops).
+ *
  * Time: every place is a PURE FUNCTION of the one age clock (W4's close-up
  * hold 15 -> 25; a seek or skip sets it; it may go back): no timer of its
  * own (F-153 (j)). A crossing lasts `crossYears` of drawn age (1.2, accepted
@@ -60,8 +71,9 @@ import { twoFigures } from './lanes.js';
 /**
  * Design values (claim nothing; shares are F-153's, timing LDL_TIMING's).
  *   perYear       drawn entries per year at 15-25 (the 70 % span)
+ *                 (V4: 3.6, a quarter to three quarters of them enter)
  *   firstAge      earliest drawn entry (the 5 % before 15)
- *   lastAge       last drawn entry span (25-30 at the 25 % share: one entry,
+ *   lastAge       last drawn entry span (25-31 at the 25 % share: two entries,
  *                 arriving as the hold ends; later ones are never seen)
  *   holdTo        the close-up's last age (W4: the view fades back at 25)
  *   arriveYears   from the channel to the touch on a cell
@@ -86,11 +98,15 @@ import { twoFigures } from './lanes.js';
  *   holdYearsPerSecond  PROPOSAL for the W4 close-up hold (xr / lesson set
  *                 it): 0.75 years/s = «Секундэд 9 сар», 15 -> 25 in 13.3 s,
  *                 one crossing 1.2 / 0.75 = 1.6 s on screen
+ *   patchUm       x of step 1's patch (um; art's zones.patch wins): 4 of 8 spots
+ *   heldShare     LDL_ENTRY's: entering share beside / at the patch (state 1)
+ *   passUm        how far a passing particle goes along the flow (um)
+ *   stillClear    an entry this close before a still age is moved earlier
  */
 export const WALL_LDL = Object.freeze({
-	perYear: 2.4,
+	perYear: 3.6,
 	firstAge: 12,
-	lastAge: 30,
+	lastAge: 31,
 	holdTo: 25,
 	arriveYears: 2.0,
 	crossYears: LDL_ENTRY.crossYears,
@@ -110,13 +126,17 @@ export const WALL_LDL = Object.freeze({
 	deep: Object.freeze([0.1, 0.8]),
 	sinkSpreadUm: 10,
 	holdYearsPerSecond: 0.75,
+	patchUm: Object.freeze([-120, 120]),
+	heldShare: LDL_ENTRY.heldShare,
+	passUm: 50,
+	stillClear: 0.6,
 });
 
 /** The proposed close-up hold (createHold(from, stops, seconds) form). */
 export const WALL_LDL_HOLD = Object.freeze({ from: 15, stops: Object.freeze([25]), seconds: Object.freeze([10 / WALL_LDL.holdYearsPerSecond]) });
 
 /** Phases of a particle (status, audits). */
-export const WALL_LDL_PHASE = Object.freeze({ none: 0, arrive: 1, cross: 2, rest: 3, sink: 4, deep: 5 });
+export const WALL_LDL_PHASE = Object.freeze({ none: 0, arrive: 1, cross: 2, rest: 3, sink: 4, deep: 5, pass: 6 });
 
 /** Entries of the schedule: [{ from, to, count, perYear }] (F-153 shares). */
 export function wallLdlSpans(cfg = WALL_LDL) {
@@ -176,6 +196,9 @@ export function createWallCloseUpLdl(closeUp, options = {}) {
 	let step = Math.max(1, Math.round(0.618 * S));
 	const gcd = (a, b) => (b ? gcd(b, a % b) : a);
 	while (S > 1 && gcd(step, S) !== 1) step++;
+	// The patch of step 1 (the art's if it names one) and its spots.
+	const P = Z.patch || { x0: cfg.patchUm[0] * K, x1: cfg.patchUm[1] * K };
+	const inPatch = spots.map((x) => x >= P.x0 && x <= P.x1);
 
 	// Layers at an age from a table (art's layers(), sampled once: no art
 	// call and no allocation per frame).
@@ -215,13 +238,20 @@ export function createWallCloseUpLdl(closeUp, options = {}) {
 	const restDy = new Float32Array(n); // below restY0 - r
 	const deepF = new Float32Array(n); // share of the deep band
 	const sideX = new Float32Array(n); // sideways offset while sinking
+	const keep = new Float32Array(n); // held if keep < the spot's share
 	{
+		const visits = [0, 0]; // per class (beside, patch): even shares
 		const rng = createRng((seed ^ 0x3c1d) >>> 0);
 		let i = 0;
 		for (const s of spans)
 			for (let k = 0; k < s.count; k++, i++) {
-				entry[i] = s.from + ((k + 0.2 + 0.6 * rng()) / s.count) * (s.to - s.from);
+				let e = s.from + ((k + 0.2 + 0.6 * rng()) / s.count) * (s.to - s.from);
+				// never on the surface at a still age (15, 25): inside the
+				// cell by then
+				for (const t of [15, cfg.holdTo]) if (e > t - cfg.stillClear && e < t) e = t - cfg.stillClear;
+				entry[i] = e;
 				spot[i] = (i * step) % S;
+				keep[i] = (0.11 + 0.618034 * visits[+inPatch[spot[i]]]++) % 1;
 				const x = spots[spot[i]];
 				const dx = Math.min(cfg.arriveUm[0] + (cfg.arriveUm[1] - cfg.arriveUm[0]) * rng(), (x - ch.x0 - rP) / K);
 				sx[i] = x - dx * K;
@@ -236,6 +266,8 @@ export function createWallCloseUpLdl(closeUp, options = {}) {
 	const zTouch = cfg.touchZ * rP;
 	const zCut = cfg.cutZ * rP;
 	const yTouch = rP * (1 - cfg.dimple);
+	let lining = 1;
+	const held = (i) => entry[i] < 15 || keep[i] < cfg.heldShare[0] + (inPatch[spot[i]] ? (cfg.heldShare[1] - cfg.heldShare[0]) * lining : 0);
 
 	/**
 	 * Particle i at `age` (CPU, pure): out { x, y, z, s (scale 0..1), phase,
@@ -251,7 +283,21 @@ export function createWallCloseUpLdl(closeUp, options = {}) {
 		out.y = 0;
 		out.z = zCut;
 		if (a < -cfg.arriveYears || a >= tEnd) return out;
+		// in the channel: not drawn at a still age (15, 25)
+		const still = Math.abs(age - 15) < 1e-6 || age >= cfg.holdTo - 1e-6;
+		if (!held(i)) {
+			// Passes over the lining with the blood, never touching it.
+			if (a >= 0 || still) return out;
+			const u = 1 + a / cfg.arriveYears;
+			out.x = sx[i] + cfg.passUm * K * u;
+			out.y = sy[i];
+			out.z = sz[i];
+			out.s = smooth01(u / 0.2) * (1 - smooth01((u - 0.6) / 0.4));
+			out.phase = WALL_LDL_PHASE.pass;
+			return out;
+		}
 		if (a < 0) {
+			if (still) return out;
 			// Arrival: along the flow over the cells, coming forward to the
 			// front edge, high over every nucleus until over the spot, then
 			// down onto the cell's top surface.
@@ -308,7 +354,7 @@ export function createWallCloseUpLdl(closeUp, options = {}) {
 	 *  1 at the close-up's last age (pure; allocates nothing). */
 	function mergedAt(age) {
 		let m = 0;
-		for (let i = 0; i < n; i++) m += smooth01((age - entry[i] - tMerge) / tm.clumpTake);
+		for (let i = 0; i < n; i++) if (held(i)) m += smooth01((age - entry[i] - tMerge) / tm.clumpTake);
 		return m;
 	}
 	const mergedNorm = Math.max(1e-6, mergedAt(cfg.holdTo));
@@ -343,7 +389,7 @@ export function createWallCloseUpLdl(closeUp, options = {}) {
 	const trueM = ((LDL_TRUE_NM.min + LDL_TRUE_NM.max) / 2) * 1e-9;
 	const Kx = drawnM / (trueM * WALL_MAGNIFICATION);
 	const gatherParams = { gather: 0 };
-	const state = { age: -1, drawn: 0, arriving: 0, crossing: 0, inWall: 0, gather: 0, calm: false, writes: 0 };
+	const state = { age: -1, lining: -1, drawn: 0, arriving: 0, crossing: 0, inWall: 0, gather: 0, calm: false, writes: 0 };
 
 	const api = {
 		mesh,
@@ -359,7 +405,7 @@ export function createWallCloseUpLdl(closeUp, options = {}) {
 		drawnScale,
 		drawnPhase,
 		/** Per-particle data and the phase ends (years after the touch). */
-		data: { entry, spot, times: Object.freeze({ arrive: -cfg.arriveYears, cross: tCross, rest: tRest, deep: tDeep, merge: tMerge, end: tEnd }) },
+		data: { entry, spot, keep, inPatch, patch: P, held, times: Object.freeze({ arrive: -cfg.arriveYears, cross: tCross, rest: tRest, deep: tDeep, merge: tMerge, end: tEnd }) },
 		labels: {
 			/** NOTE.note.5 {K}: drawn / (true 20.5 nm x the close-up's M). */
 			K: Kx,
@@ -375,12 +421,19 @@ export function createWallCloseUpLdl(closeUp, options = {}) {
 		setCalm(on) {
 			state.calm = !!on;
 		},
+		/** Step 1 (V4): the lining at the patch 0 working .. 1 works less
+		 *  well. Call it at 15 (the press; skip = 1): nothing drawn at 15
+		 *  depends on it; the hold 15 -> 25 then holds more at the patch. */
+		setLiningState(v) {
+			lining = Math.max(0, Math.min(1, +v || 0));
+		},
 		/** Writes the particles (and the droplets' amount) for `age`, only
 		 *  on a change; nothing while calm. Returns true when it wrote. */
 		update(age, force = false) {
 			if (state.calm && !force) return false;
-			if (!force && age === state.age) return false;
+			if (!force && age === state.age && lining === state.lining) return false;
 			state.age = age;
+			state.lining = lining;
 			layersAt(age, lay);
 			let m = 0;
 			let arriving = 0;
@@ -395,7 +448,7 @@ export function createWallCloseUpLdl(closeUp, options = {}) {
 				drawnPos[3 * m + 2] = rec.z;
 				drawnScale[m] = rec.s;
 				drawnPhase[m] = rec.phase;
-				if (rec.phase === WALL_LDL_PHASE.arrive) arriving++;
+				if (rec.phase === WALL_LDL_PHASE.arrive || rec.phase === WALL_LDL_PHASE.pass) arriving++;
 				else if (rec.phase === WALL_LDL_PHASE.cross) crossing++;
 				else inWall++;
 				if (arr) {
@@ -445,6 +498,7 @@ export function createWallCloseUpLdl(closeUp, options = {}) {
 		status() {
 			return {
 				age: state.age,
+				lining,
 				drawn: state.drawn,
 				arriving: state.arriving,
 				crossing: state.crossing,

@@ -39,6 +39,14 @@
  *   ldl.labels.K / .Klabel              // NOTE.note.5 {K}: drawn / (true x M)
  *   ldl.labels.inView                   // a particle is drawn now
  *   ldl.particleAt(i, age, lumen, out)  // CPU (audits)
+ *   ldl.setLiningState(0..1)            // V4 step 1 (default 1 = as before)
+ *
+ * Lining state (V4 step 1, T-010; F-070, F-072): the section's entries are
+ * all over the plaque (the patch). From 15 on, at state 1 every scheduled
+ * entry is drawn (as before); at state 0 only heldShare[0] / heldShare[1]
+ * of them (the close-up's ratio, wall-ldl.js): fewer enter where the lining
+ * still works. The 5 % before 15 are always in. At the 15 stop the channel
+ * shows none, so the press changes nothing drawn there.
  *
  * ONE InstancedMesh 'Model_LDL_Entry' (one draw, 20 triangles a particle),
  * a small unlit ShaderMaterial with the fog chunks (world fade and calm
@@ -98,6 +106,10 @@ export const LDL_ENTRY = Object.freeze({
 	sinkYears: 3.0,
 	sinkFrom: 20,
 	coreFade: Object.freeze([35, 5]),
+	/** Share of the drawn arrivals that enter and stay: [beside the patch or
+	 *  a working lining, at the patch after step 1] (design, bio to rule;
+	 *  direction F-072: held selectively at plaque-prone sites). */
+	heldShare: Object.freeze([0.25, 0.75]),
 });
 
 /** Phases of a particle (status, audits). */
@@ -197,6 +209,10 @@ export function createLdlEntry(model, options = {}) {
 	const coreD = new Float32Array(n); // > 0: sinks to this depth
 	const endAge = new Float32Array(n); // last age it is drawn
 	const zIn = new Float32Array(n);
+	const keep = new Float32Array(n);
+	const hs = cfg.heldShare;
+	let lining = 1;
+	const held = (i) => entry[i] < 15 || keep[i] * hs[1] < hs[0] + (hs[1] - hs[0]) * lining;
 
 	// Section numbers through the art's JS twin (same as the drawn face).
 	const sec = {};
@@ -231,6 +247,7 @@ export function createLdlEntry(model, options = {}) {
 		for (const s of spans)
 			for (let k = 0; k < s.count; k++, i++) {
 				entry[i] = s.from + ((k + 0.2 + 0.6 * rng()) / s.count) * (s.to - s.from);
+				keep[i] = (0.3 + 0.618034 * i) % 1;
 				g = (g + 0.6180339887) % 1;
 				ex[i] = x0 + (x1 - x0) * g;
 				restF[i] = 0.3 + 0.45 * rng();
@@ -275,7 +292,7 @@ export function createLdlEntry(model, options = {}) {
 		out.x = ex[i];
 		out.z = rP * 1.05;
 		out.depth = 0;
-		if (a < -cfg.driftYears || age >= endAge[i]) {
+		if (a < -cfg.driftYears || age >= endAge[i] || !held(i)) {
 			out.y = 0;
 			out.lumenBottom = 0;
 			return out;
@@ -358,7 +375,7 @@ export function createLdlEntry(model, options = {}) {
 	const drawnScale = new Float32Array(n);
 	const drawnPhase = new Uint8Array(n);
 	const K = drawnRoomM / (((LDL_TRUE_NM.min + LDL_TRUE_NM.max) / 2) * 1e-9 * model.labels.magnification);
-	const state = { age: -1, lumen: false, drawn: 0, inWall: 0, inLumen: 0, calm: false, writes: 0 };
+	const state = { age: -1, lumen: false, lining: -1, drawn: 0, inWall: 0, inLumen: 0, calm: false, writes: 0 };
 
 	const api = {
 		mesh,
@@ -371,7 +388,7 @@ export function createLdlEntry(model, options = {}) {
 		drawnScale,
 		drawnPhase,
 		/** Per-particle data (audits). */
-		data: { entry, ex, coreD, endAge, ends, driftM },
+		data: { entry, ex, coreD, endAge, ends, driftM, held },
 		labels: {
 			/** NOTE.note.5 {K}: drawn / (true size x the section's M). */
 			K,
@@ -384,14 +401,19 @@ export function createLdlEntry(model, options = {}) {
 		setCalm(on) {
 			state.calm = !!on;
 		},
+		/** Step 1 (V4): 0 the lining works .. 1 works less well (default). */
+		setLiningState(v) {
+			lining = Math.max(0, Math.min(1, +v || 0));
+		},
 		/** Writes the drawn particles for the model's age (only on a change;
 		 *  nothing while calm). Returns true when it wrote. */
 		update(force = false) {
 			if ((state.calm || model.state.calm) && !force) return false;
 			const age = model.params.age;
 			const lumen = !!model.state.ageRun;
-			if (!force && age === state.age && lumen === state.lumen) return false;
+			if (!force && age === state.age && lumen === state.lumen && lining === state.lining) return false;
 			state.age = age;
+			state.lining = lining;
 			state.lumen = lumen;
 			let m = 0;
 			let inWall = 0;
