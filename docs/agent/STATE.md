@@ -20,9 +20,7 @@ ACTIVE: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/t
   HEADSET TEST server: port 8082 from frozen worktree scratchpad/headset-test @ 5783f34 (DEV_PORT=8082 bash tools/dev.sh stop there).
   u01 34/35 under load (qa F-8): rerun quiet before release. Byte gate = perf.sh --prod (PERF_BUDGET E.1.0 LEDGER 2026-12-10); wave-2 code -> boot-u02.
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
-- Runs behind `?preview=1&u01=1`. Live site untouched.
-- Numbers: audits 17/17, 23/23, 35/35 on every u01 route; 39 of 40 programs; R-lens 100 draws; release projection
-  student JS 1,594,292 / gzip 502,679 (rows 1.6 MB / 505 kB), headset path 2,356,725 of 2,400,000 B.
+- u01 (?preview=1&u01=1): audits 17/17, 23/23, 35/35.
 
 ## Next (ordered)
 
@@ -31,7 +29,7 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
 2. Biology teacher reads every Update 01 student line (SCRIPT sections 31-37), TEACHER_GUIDE.md and WORKSHEET.md
    (D-025 item 6: no release before that). Physician read of the rows bio listed, if one is available.
 3. Then: fix what they find; release/* branch for the owner to merge (each push needs the owner's OK).
-Open minor: fov-16 specks; Inter-*.woff2 deletion (owner OK); r-5 Cockpit_Sill (DC-057). ECG colour question unanswered.
+Open minor: fov-16 specks; Inter-*.woff2 (owner OK); r-5 Cockpit_Sill; ECG colour unanswered.
 
 ## Uncommitted work expected
 
