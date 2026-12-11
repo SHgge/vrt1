@@ -2108,3 +2108,26 @@ Rows: 610 live + 2 new = 612 live + 22 retired; OVER 0. PROV added: V.note.20, V
 though it runs over the 44 plan (46; fit 49)?; «зузаан зурсан» natural for "drawn thicker"? The main session regenerates the u02 pack
 (`node tools/strings-from-script.mjs`; not run by this agent).
 
+## 44. Twenty-first pass, 2026-12-11: the wall close-up's entry caption (D-052, T-009)
+
+Review: `docs/reviews/bio-2026-12-11-closeup.md` item 2. Draft: `docs/lesson/V02-lines-draft.md` part 4 (lesson-designer).
+
+### 44.1 New row
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| V4-02.cap.3 | cap | Ойроос: судасны ханын дотор тал.<br>Нэг эгнээ эсийг дотор давхрааны эс гэнэ. | 32 / 40 | Closer: the inner side of the vessel wall. The single row of cells is called the cells of the inner layer. NEW TERM «дотор давхрааны эс» on route V (its first use there; G-034 lesson sentence folded into one line; «хавтгай» left out because the cells are drawn thicker, V.note.21). The wall close-up's FIRST page (W4, L3W), under the BIG value V.cap.1 «Өсгөлт {MAG}×» (M = WALL_MAGNIFICATION, computed), from the end of the fade in for its reading allowance or until narration №46 ends; then V4-02.cap.2 with the lever. Line 1 is true for the view (the lining, the inner layer, the elastic sheet and a sliver of the middle layer are the inner part of the wall; «судасны хана» G-030, «дотор тал» as S3-06.cap.2). Line 2: «нэг эгнээ» as G-034 and Bio XI p. 87 (one layer of cells; in the cut edge it shows as one row). The term should be marked on the lining (the top sheet), never on the middle layer's rows of cut muscle cells. FALLBACK, one line, only if the main session wants one page: «Ойроос: нэг эгнээ дотор давхрааны эс.» (37, "Closer: one row of inner-layer cells.") - xr to measure the wrap first. Teacher read: «Ойроос:» (a heading with a colon) or «Ойроос харъя:» (as S4-09.pan.1; line 1 then 38) - no difference in meaning; the narration №46 says the same words as the page | F-212, F-035, F-033, F-217 | G-030, G-034, G-124 | PROV |
+
+### 44.2 Narration (NARRATION.md is the lesson-designer's file; the text is given here so that the page and the voice agree)
+
+№46, file W4-01_V4-02-cap-3.m4a, row V4-02.cap.3: «Ойроос: судасны ханын дотор тал. Нэг эгнээ эсийг дотор давхрааны эс
+гэнэ.» (about 5 s; the value «3000×» is never spoken, D-050 (2)). If the teacher picks «Ойроос харъя:» for the page, the
+narration says «Ойроос харъя: ...» too.
+
+### 44.3 Counts, readers
+
+Rows: 612 live + 1 new = 613 live + 22 retired; OVER 0. PROV added: V4-02.cap.3. Biology teacher's read: «Ойроос:» or
+«Ойроос харъя:»; is «нэг эгнээ эс» clear for the top sheet when the middle layer also shows rows of cells? The
+lesson-designer adds 'V4-02.cap.3' to the W4-01 rows of plan-u02.js; the main session regenerates the u02 pack
+(`node tools/strings-from-script.mjs`; not run by this agent).
+
