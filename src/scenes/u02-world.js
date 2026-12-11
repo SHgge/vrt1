@@ -48,6 +48,15 @@
  *                             lever), the fade back to the section
  *   w.ride.*                  ride n: enter / start(source, { lengthS,
  *                             endFade }) / whenEnded / window / true density
+ *   w.hands                   ONLY with `hands=1` (D-056; UI_RULES J.23,
+ *                             J.24; one lazy chunk): { on: true, layer,
+ *                             heart: slice A "the heart in your hands"
+ *                             (src/core/hands-heart.js: enter / leave /
+ *                             skip / status and the flags taken, shut,
+ *                             fell, released, done), onboard() ->
+ *                             Promise (the ball and the ring), onboarded,
+ *                             clearOnboard(), status() }; events { type:
+ *                             'hands', what, ... }. Else { on: false }
  *   w.update(delta), w.report()
  */
 import * as THREE from 'three';
@@ -93,6 +102,7 @@ import { createRideWall } from '../bio/wall.js';
 import { createRoomLegend } from '../core/room-legend.js';
 import { createTestMark } from '../core/countdown-mark.js';
 import { createU02Room } from '../core/u02-room.js';
+import { handsFromLocation } from '../core/xr.js';
 import { placeOnShell } from '../core/layout.js';
 import { podCockpitParts } from '../core/cockpit.js';
 import { routeUi } from './stage.js';
@@ -1112,6 +1122,10 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	let bodyShown = false;
 	let place = 'room';
 	let ecgOn = false;
+	let ecgWanted = false;
+	/** hands=1 only (D-056): `world.hands` (src/core/hands-world.js) and its slice A. */
+	let handHeart = null;
+	let handsApi = { on: false };
 	let heartState = 'rest';
 	let infarctShown = false;
 	let whatIf = false;
@@ -1301,7 +1315,9 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	}
 
 	function setEcg(on) {
-		ecgOn = !!on;
+		ecgWanted = !!on;
+		// hands=1, slice A: the trace is hidden during the pinch (bio A.1).
+		ecgOn = ecgWanted && !(handHeart && handHeart.active);
 		if (monitor.setEcgVisible) monitor.setEcgVisible(ecgOn);
 	}
 
@@ -1328,7 +1344,10 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			// bio V3.1: during the approach «{M}×» is hidden, never left at the old value.
 			if (gliding) return ['', '', bodyTime(L), thinValue(0)];
 			const M = sig2(room.solved.levels[L].factor);
-			return [fill('STRIP.fld.mag', { MAG: num(M) })[0], '', bodyTime(L), thinValue(0)];
+			// hands=1, slice A: the pinch runs in real time («Бодит хурд») or with
+			// its one shortening factor («Товчилсон»): the sim's own key (bio A.1).
+			const time = handHeart && handHeart.active ? STRINGS[handHeart.labelKey === 'realSpeed' ? 'STRIP.fld.time.2' : 'STRIP.fld.time.7'] : bodyTime(L);
+			return [fill('STRIP.fld.mag', { MAG: num(M) })[0], '', time, thinValue(0)];
 		}
 		if (L === 'L3') {
 			// V3.1 (bio 2026-12-09 V3.1 defects 1-2, F-154 rounds 9-11): ONE
@@ -1497,6 +1516,34 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		}
 		pushStrip();
 	});
+
+	// ── The hands layer (D-056, D-058 (1); UI_RULES J.23, J.24) ─────────
+	// ONLY with `hands=1`: one lazy chunk (the layer, the art's kit, slice A
+	// with the sim's pinch: src/core/hands-world.js); without it nothing of
+	// it exists and no byte of it is fetched. Built before the warm-up, so
+	// its programs compile at boot.
+	if (handsFromLocation(search || (typeof location !== 'undefined' ? location.search : ''))) {
+		const { createWorldHands } = await import(/* webpackChunkName: "hands" */ '../core/hands-world.js');
+		handsApi = createWorldHands({
+			renderer,
+			scene,
+			camera,
+			interactions,
+			parent: root,
+			heart: body.heart,
+			beatIndex: () => driver.state.beatIndex,
+			emit: (what, extra, action) => stage.emit({ type: 'hands', what, ...(extra || {}), action }),
+			log: logEvent,
+			// Slice A needs the body's own heart in view: a body level, no glide.
+			canEnterHeart: () => bodyShown && BODY_LEVEL_IDS.has(place) && !gliding,
+			heartStays: () => bodyShown && BODY_LEVEL_IDS.has(place),
+			onHeartActive: () => {
+				setEcg(ecgWanted);
+				pushStrip();
+			},
+		});
+		handHeart = handsApi.heart;
+	}
 
 	registerWarmObjects([root, pod.group, ageDial.group, replayDial.group, lever.mesh, countdown.group, ...podParts]);
 	// The logo (one upload at boot) is awaited by the warm-up.
@@ -1711,6 +1758,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 
 	const world = {
 		root,
+		/** hands=1 only (see the file comment); else { on: false }. */
+		hands: handsApi,
 		/**
 		 * V4 END state (layout and rendering here, logic in the lesson):
 		 *   end.enter() / end.leave()   one world fade each (to L0 first);
@@ -2099,6 +2148,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			getMonitorReading(reading);
 			driver.update(delta, reading);
 			HEART_PHASE.value.copy(driver.uniforms.uHeartPhase.value);
+			// Nothing is taken while the world glides or rides (UI-150, J.23 ruling 4).
+			if (handsApi.on) handsApi.update(delta, !gliding && place !== 'L4');
 			lad.update(delta);
 			body.syncLad();
 			if (heartState === 'blocked' && monitor.setEcgStLevel) monitor.setEcgStLevel(lad.stLevel);
@@ -2177,6 +2228,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				stairsRate: Math.round(60 / driver.state.period),
 				lad: { age: lad.state.age, name: lad.state.name, narrowing: +lad.state.narrowing.toFixed(3), plug: +lad.state.plug.toFixed(2), stLevel: +lad.stLevel.toFixed(2), timeMode: lad.labels.timeMode },
 				ecg: { on: ecgOn, note: ecgNoteOn, status: monitor.status ? monitor.status() : null },
+				hands: handsApi.on ? handsApi.status() : { on: false },
 				room: room.status(),
 				heartL2: heartL2.rect,
 				flow: flow.report(),

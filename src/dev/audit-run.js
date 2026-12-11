@@ -134,35 +134,61 @@ const r1 = (n) => Math.round(n * 10) / 10;
 const r3 = (n) => Math.round(n * 1000) / 1000;
 
 /**
- * The row of the HANDS LAYER (xr-interaction-engineer; D-056, UI_RULES J.23
- * and K.1). With a running layer (`hands=1`) the row is `hands-layer`: the
- * layer's own selftest as its dev scene (`?dev=hands&only=selftest&xr=1`) or
- * a driver stored it (`hands.setSelftest`), and a live look: in a calm state
- * no hand holds, pulls, turns or lights anything. Without a layer the row is
- * `no-grab` (UI-70): no hands layer, and nothing hit-testable nearer than
- * 0.5 m to E. Also called by src/dev/scene-hands.js.
+ * The rows of the HANDS LAYER (xr-interaction-engineer; D-056, UI_RULES J.23,
+ * J.24 and K.1). With a running layer (`hands=1`):
+ *   `hands-layer`  the layer's own selftest as its dev scene
+ *       (`?dev=hands&only=selftest&xr=1`) stored it (`hands.setSelftest`),
+ *       and a live look: in a calm state no hand holds, pulls, turns or
+ *       lights anything. In a route audit no selftest is stored: the live
+ *       look alone decides (the verbs are proven by the dev scene).
+ *   `hands-heart`  only where slice A exists: its selftest
+ *       (`?dev=hands&slice=heart&only=selftest&xr=1`, key 'heart') and a
+ *       live look: while the slice is off the heart's `uHand` is all 0, and
+ *       in a calm state no hand holds the copy.
+ * Without a layer the row is `no-grab` (UI-70): no hands layer, and nothing
+ * hit-testable nearer than 0.5 m to E. Also called by src/dev/scene-hands.js.
  * @returns {Array<{ id: string, pass: boolean, detail: string, data?: object }>}
  */
 export function handsAuditRows(layer = getHandsLayer(), interactions = getInteractionSystem()) {
 	if (layer) {
 		const t = layer.selftest();
 		const st = layer.status();
+		const calm = getSessionState().calm;
 		const busy = ['left', 'right'].filter((h) => st.hands[h].held || st.hands[h].pulling || st.hands[h].turning || st.hands[h].lit);
-		const calmClean = !getSessionState().calm || busy.length === 0;
-		const failed = t ? (t.failed || []).map((r) => r.name) : [];
-		return [
+		const calmClean = !calm || busy.length === 0;
+		const said = (r) => {
+			const failed = (r.failed || []).map((x) => x.name);
+			return `selftest ${r.status || ''}: ${(r.results || []).length} checks, ${failed.length} failed${failed.length ? `: ${failed.slice(0, 6).join(' | ')}` : ''}`;
+		};
+		const rows = [
 			{
 				id: 'hands-layer',
-				pass: !!t && !!t.pass && calmClean,
+				pass: (t ? !!t.pass : true) && calmClean,
 				detail:
-					(t
-						? `selftest ${t.status || ''}: ${(t.results || []).length} checks, ${failed.length} failed${failed.length ? `: ${failed.slice(0, 6).join(' | ')}` : ''}`
-						: 'NO SELFTEST STORED (run ?dev=hands&only=selftest&xr=1, or a driver that calls hands.setSelftest)') +
+					(t ? said(t) : 'no selftest stored: the live look only (the verbs are proven by ?dev=hands&only=selftest&xr=1)') +
 					`; counts ${JSON.stringify(st.counts)}` +
 					(calmClean ? '' : `; in a calm state but ${busy.join(', ')} still holds, pulls or lights something`),
 				data: { selftest: t, status: st },
 			},
 		];
+		const feature = layer.features ? layer.features.heart : null;
+		const th = layer.selftest('heart');
+		if (feature || th) {
+			const hs = feature ? feature.status() : null;
+			const idle = !hs || hs.active || hs.uHand.every((v) => v === 0);
+			const calmOk = !hs || !calm || !hs.held;
+			rows.push({
+				id: 'hands-heart',
+				pass: (th ? !!th.pass : true) && idle && calmOk,
+				detail:
+					(th ? `${said(th)} (time scale ${th.timeScale})` : 'no selftest stored: the live look only (?dev=hands&slice=heart&only=selftest&xr=1 proves the slice)') +
+					(hs ? `; active ${hs.active}, taken ${hs.taken}, shut ${hs.shut}, fell ${hs.fell}, released ${hs.released}, done ${hs.done}, uHand ${JSON.stringify(hs.uHand)}` : '') +
+					(idle ? '' : '; the slice is off but uHand is not 0') +
+					(calmOk ? '' : '; in a calm state but a hand still holds the copy'),
+				data: { selftest: th, status: hs },
+			});
+		}
+		return rows;
 	}
 	const near = [];
 	if (interactions) {

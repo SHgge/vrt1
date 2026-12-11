@@ -84,13 +84,20 @@
  *   getHands() -> hands | null
  *
  *   hands.addGrabbable({ id, object, radius?, center?, pull?, sticky?,
- *       dock?, dockDelayS?, heldScale?, halo?, enabled?, onHighlight?,
- *       onGrab?, onRelease?, onDock? }) -> grabbable
+ *       seat?, dock?, dockDelayS?, heldScale?, halo?, enabled?,
+ *       onHighlight?, onGrab?, onRelease?, onDock? }) -> grabbable
  *         object      THREE.Object3D that the layer moves
  *         radius      grab sphere round `center`, world metres (0.06)
  *         center      Vector3 in the object's own frame (its origin)
  *         pull        may be pulled from afar (default: radius <= 0.12)
- *         sticky      stays in the hand until the next press (false)
+ *         sticky      stays in the hand until the next press (false);
+ *                     true = a press of either finger button lets go;
+ *                     'grip' / 'trigger' = only that button's press does
+ *                     (the other one is then free, e.g. the trigger as an
+ *                     analog squeeze on the thing held)
+ *         seat        an Object3D inside `object`: taken (or pulled), the
+ *                     object settles with this anchor ON the glove's palm
+ *                     anchor, place and attitude (the art's `grip` anchor)
  *         dock        true = the pose it has NOW in its parent; or
  *                     { position, quaternion?, space?: 'parent' | 'world',
  *                     turn?: boolean } ('world' = seat frame; `turn`: see
@@ -108,6 +115,9 @@
  *   hands.removeGrabbable(id), hands.getGrabbable(id)
  *   hands.setDock(id, dock)                 as `dock` above; a floating
  *                                           object then eases to it
+ *   hands.home(id) -> boolean               puts a grabbable that no hand
+ *                                           holds on its dock AT ONCE (no
+ *                                           ease): only in a covered frame
  *   hands.addZone({ id, object?, position?, quaternion?, radius?,
  *       accepts?, halo?, enabled?, onHover?, onDrop? }) -> zone
  *         a SNAP ZONE: a carried grabbable let go within `radius` (0.09)
@@ -143,7 +153,12 @@
  *                              the render; done for you when `core` (the
  *                              object `startCore` returns) is passed in
  *   hands.status() -> object   dev: hands, grabbables, zones, counts, log
- *   hands.setSelftest(result), hands.selftest()   the audit row's source
+ *   hands.setSelftest(result, key = 'layer'), hands.selftest(key = 'layer')
+ *                              the audit rows' sources (`hands-layer`; a
+ *                              slice stores its own under its key)
+ *   hands.features             a plain bag: a slice built on the layer
+ *                              registers itself here (`heart`:
+ *                              src/core/hands-heart.js) for audits
  *   hands.stop()               gloves off, controller models back, registry
  *                              cleared
  *   events (`onEvent`): { type: 'highlight' | 'grab' | 'pull' | 'arrive' |
@@ -173,6 +188,8 @@ export const HANDS = Object.freeze({
 	pullConeOutDeg: 12,
 	pullMinM: 0.1,
 	pullMaxM: 4,
+	/** A seated grabbable taken from beside the palm settles this fast. */
+	seatS: 0.12,
 	/** PULL: flight time; default `pull` only up to this radius; no pull
 	 *  while the palm is this near the head (RC-15: nothing flies at the
 	 *  face); gap between palm and object surface on arrival. */
@@ -364,6 +381,7 @@ const _w = new THREE.Vector3();
 const _dir = new THREE.Vector3();
 const _q = new THREE.Quaternion();
 const _q2 = new THREE.Quaternion();
+const _q3 = new THREE.Quaternion();
 const _scale = new THREE.Vector3();
 const _head = new THREE.Vector3();
 const _headQ = new THREE.Quaternion();
@@ -403,7 +421,8 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 	let clock = 0;
 	let enabled = true;
 	let lastFrame = -1;
-	let selftest = null;
+	const selftests = {};
+	const features = {};
 	let stopped = false;
 
 	function emit(type, id, hand, extra) {
@@ -557,7 +576,14 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 			radius,
 			center: spec.center ? spec.center.clone() : new THREE.Vector3(),
 			pull: spec.pull === undefined ? radius <= HANDS.pullMaxRadiusM : !!spec.pull,
-			sticky: !!spec.sticky,
+			/** false, or which press lets go: 'any' | 'grip' | 'trigger'. */
+			sticky: spec.sticky === 'grip' || spec.sticky === 'trigger' ? spec.sticky : spec.sticky ? 'any' : false,
+			/** The seat anchor's place and attitude in the object's own frame. */
+			seat: null,
+			seatPos: new THREE.Vector3(),
+			seatQuat: new THREE.Quaternion(),
+			flyS: HANDS.pullS,
+			flyHow: 'pull',
 			dock: dockOf(spec.dock, spec.object),
 			dockDelayS: spec.dockDelayS >= 0 ? spec.dockDelayS : HANDS.dockDelayS,
 			heldScale: spec.heldScale > 0 ? spec.heldScale : 1,
@@ -590,6 +616,13 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 			fromQuat: new THREE.Quaternion(),
 			point: new THREE.Vector3(),
 		};
+		if (spec.seat) {
+			spec.object.updateWorldMatrix(true, true);
+			g.seat = spec.seat;
+			spec.object.worldToLocal(spec.seat.getWorldPosition(g.seatPos));
+			spec.object.getWorldQuaternion(_q);
+			spec.seat.getWorldQuaternion(g.seatQuat).premultiply(_q.invert());
+		}
 		grabbables.push(g);
 		return g;
 	}
@@ -717,17 +750,15 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 		h.held = g;
 		h.pulling = null;
 		h.armed = false;
-		if (how === 'near') {
-			h.by = h.edgeBy;
-			noteReach(h);
-		}
 		counts.grabs++;
 		if (h.grip) haptic('grab', h.grip);
 		safeCall(g.onGrab, h.side, how);
 		emit('grab', g.id, h.side, { how });
 	}
 
-	function startPull(h, g) {
+	/** It flies to the hand: a PULL, or the short settling of a seated
+	 *  grabbable taken from beside the palm (`how` 'near'). */
+	function startPull(h, g, seconds = HANDS.pullS, how = 'pull') {
 		lift(g);
 		g.object.updateWorldMatrix(true, false);
 		g.fromPos.setFromMatrixPosition(g.object.matrixWorld);
@@ -736,10 +767,14 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 		g.hand = h.side;
 		g.t = 0;
 		g.k0 = g.k;
+		g.flyS = seconds;
+		g.flyHow = how;
 		h.pulling = g;
 		h.by = h.edgeBy;
-		counts.pulls++;
-		emit('pull', g.id, h.side);
+		if (how === 'pull') {
+			counts.pulls++;
+			emit('pull', g.id, h.side);
+		}
 	}
 
 	function startTurn(h, g) {
@@ -830,27 +865,40 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 
 	function stepPull(h, dt) {
 		const g = h.pulling;
-		g.t = Math.min(1, g.t + dt / HANDS.pullS);
+		g.t = Math.min(1, g.t + dt / g.flyS);
 		const k = smooth(g.t);
 		setScale(g, g.k0 + (g.heldScale - g.k0) * k);
-		// To the hand: a point in front of the palm, towards the fingertip.
-		_dir.copy(h.tip).sub(h.palm);
-		const len = _dir.length();
-		if (len > 1e-6) _dir.multiplyScalar(1 / len);
-		else _dir.copy(h.dir);
-		_w.copy(h.palm).addScaledVector(_dir, g.radius * g.k + HANDS.holdGapM);
-		// The object's origin goes where its grab point must land.
-		g.object.updateWorldMatrix(true, false);
-		_v.setFromMatrixPosition(g.object.matrixWorld).sub(grabPoint(g));
-		_w.add(_v);
-		_v.copy(g.fromPos).lerp(_w, k);
-		placeWorld(g, _v, g.fromQuat);
+		if (g.seat) {
+			// Onto the palm: the seat anchor on the glove's palm anchor.
+			h.glove.palm.getWorldQuaternion(_q);
+			_q.multiply(_q2.copy(g.seatQuat).invert());
+			g.object.getWorldScale(_scale);
+			_w.copy(g.seatPos).multiply(_scale).applyQuaternion(_q).negate().add(h.palm);
+			_v.copy(g.fromPos).lerp(_w, k);
+			_q3.copy(g.fromQuat).slerp(_q, k);
+			placeWorld(g, _v, _q3);
+		} else {
+			// To the hand: a point in front of the palm, towards the fingertip.
+			_dir.copy(h.tip).sub(h.palm);
+			const len = _dir.length();
+			if (len > 1e-6) _dir.multiplyScalar(1 / len);
+			else _dir.copy(h.dir);
+			_w.copy(h.palm).addScaledVector(_dir, g.radius * g.k + HANDS.holdGapM);
+			// The object's origin goes where its grab point must land.
+			g.object.updateWorldMatrix(true, false);
+			_v.setFromMatrixPosition(g.object.matrixWorld).sub(grabPoint(g));
+			_w.add(_v);
+			_v.copy(g.fromPos).lerp(_w, k);
+			placeWorld(g, _v, g.fromQuat);
+		}
 		if (g.t >= 1) {
-			counts.arrivals++;
-			emit('arrive', g.id, h.side);
+			if (g.flyHow === 'pull') {
+				counts.arrivals++;
+				emit('arrive', g.id, h.side);
+			}
 			const stillClosed = h.by === 'grip' ? h.closedG : h.closedT;
 			h.pulling = null;
-			if (stillClosed || g.sticky) take(h, g, 'pull');
+			if (stillClosed || g.sticky) take(h, g, g.flyHow);
 			else {
 				h.held = g; // let go at the hand: one path for the release
 				letGo(h, 'open');
@@ -1132,7 +1180,7 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 				if (g.sticky) {
 					// Stays in the hand when the button opens; the NEXT press lets go.
 					if (!h.armed) h.armed = !h.closedT && !h.closedG;
-					else if (h.edge) {
+					else if (h.edge && (g.sticky === 'any' || g.sticky === h.edgeBy)) {
 						letGo(h, 'open');
 						h.edge = false; // this press lets go; it must not take again
 					}
@@ -1164,8 +1212,14 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 				light(h, blocked ? null : cand, blocked ? null : how);
 				if (blocked) how = null;
 				if (cand && how && h.edge) {
-					if (how === 'near') take(h, cand, 'near');
-					else if (how === 'turn') startTurn(h, cand);
+					if (how === 'near') {
+						noteReach(h);
+						if (cand.seat) startPull(h, cand, HANDS.seatS, 'near');
+						else {
+							h.by = h.edgeBy;
+							take(h, cand, 'near');
+						}
+					} else if (how === 'turn') startTurn(h, cand);
 					else startPull(h, cand);
 					light(h, null, null);
 					suppress(h, true);
@@ -1240,6 +1294,32 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 			} else g.dockAt = Infinity;
 			return true;
 		},
+		home(id) {
+			const g = findGrabbable(id);
+			if (!g || !g.dock || g.hand) return false;
+			lift(g);
+			const parent = g.object.parent;
+			const world = g.dock.space === 'world';
+			_w.copy(g.dock.position);
+			if (world && parent) {
+				parent.updateWorldMatrix(true, false);
+				parent.worldToLocal(_w);
+			}
+			g.object.position.copy(_w);
+			if (g.dock.quaternion) {
+				_q.copy(g.dock.quaternion);
+				if (world && parent) {
+					parent.getWorldQuaternion(_q2);
+					_q.premultiply(_q2.invert());
+				}
+				g.object.quaternion.copy(_q);
+			}
+			if (!world) setScale(g, 1);
+			g.state = 'idle';
+			g.atDock = true;
+			return true;
+		},
+		features,
 		addZone,
 		removeZone,
 		addTouchable,
@@ -1310,11 +1390,11 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 				log: log.slice(-20),
 			};
 		},
-		setSelftest(result) {
-			selftest = result || null;
+		setSelftest(result, key = 'layer') {
+			selftests[key] = result || null;
 		},
-		selftest() {
-			return selftest;
+		selftest(key = 'layer') {
+			return selftests[key] || null;
 		},
 		stop() {
 			if (stopped) return;

@@ -19,6 +19,15 @@ audit row `hands-layer`), evidence `docs/research/evidence/T-011/hands/`, UI_RUL
 gzip stand-alone (the art's hands-kit.js 8,949 B), so both must stay in a lazy chunk; the three shared files grew by 318 B
 gzip together. Parts 2 (a)-(f) and 6.4 below describe the plan as it stood before the build.
 
+SLICE A BUILT (2026-12-12 01:25, uncommitted at the time of writing): `src/core/hands-heart.js` and `hands-world.js`
+(`world.hands` on route V, one lazy chunk `hands`), UI_RULES J.24, DC-093, dev scene `?dev=hands&slice=heart` (22 checks
+pass in the emulated XR frame with the sim's shortening factor 0.25; audit row `hands-heart`), evidence
+`docs/research/evidence/T-011/heart/`. The mapping chosen is one-handed: the copy is sticky in the hand, the holding
+hand's TRIGGER is the pinch (analog, latching at the shut), a GRIP press puts it back. Open for qa / render:
+`tools/perf.sh --prod` counts every non-boot lazy chunk as "on the student path", so the opt-in chunk `hands` must be added
+to its off-path names (as `emulator`, `dev` and `boot-preview` are) or the byte gate will count about 24 kB gzip that a
+`hands=0` visit never fetches.
+
 Nothing in this review is verified on a headset. Every statement about feel, reach, comfort, haptics, hand tracking
 or passthrough cost is UNVERIFIED until one of the device checks of part 6.6 has a result.
 

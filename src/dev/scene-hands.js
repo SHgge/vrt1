@@ -22,6 +22,15 @@
  *   Dev_Squeeze_*    four bars: the analog trigger and grip of each hand
  *
  * Options:
+ *   slice=heart      SLICE A, "the heart in your hands" (src/core/
+ *                    hands-heart.js; UI_RULES J.24): the real body with its
+ *                    beating heart at L2, the life-size copy on its stand.
+ *                    Free play runs in REAL time (the headset page, DC-093);
+ *                    with only=selftest the scripted proof runs with the
+ *                    sim's one shortening factor (ts=0.25 by default; ts=1
+ *                    for real time, about 4 minutes) and stores the audit
+ *                    row `hands-heart`:
+ *                      bash tools/shot.sh --timeout 240000 xr dev=hands slice=heart only=selftest
  *   only=selftest    the scripted proof of every verb in the emulated XR
  *                    frame (IWER: two controllers, analog trigger and grip,
  *                    stubbed haptic actuators). Captures at the key moments
@@ -40,12 +49,22 @@ import * as THREE from 'three';
 
 import { EYE_Y, placeOnShell, spanMetres } from '../core/layout.js';
 import { HANDS, createOnboardingPair, reachCheck, reachPoint, standDock, startHands } from '../core/hands.js';
+import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
 import { addWorldMixSink, getFadeLog } from '../core/fade.js';
+import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { createSceneFog, setCalmMix, setWorldMix } from '../render/fog.js';
-import { getSessionState, leaveCalm } from '../core/session-state.js';
+import { getSessionState, leaveCalm, subscribeSessionState } from '../core/session-state.js';
 import { startCore, updateCore } from '../core/core.js';
+import { HEART_PHASE } from '../bio/heart-model.js';
+import { HEART_SLICE } from '../core/hands-heart.js';
+import { HEART_SQUEEZE } from '../sim/heart-squeeze.js';
+import { createBody } from '../bio/body.js';
+import { createCardiacDriver } from '../sim/cardiac.js';
 import { createGlove } from '../bio/hands-kit.js';
+import { createLadStory } from '../sim/body-u02.js';
 import { createTargetPlate } from '../core/target-plate.js';
+import { createU02Room } from '../core/u02-room.js';
+import { createWorldHands } from '../core/hands-world.js';
 import { getHapticCounts } from '../core/haptics.js';
 import { getPlacement } from '../core/placement.js';
 import { handsAuditRows } from './audit-run.js';
@@ -81,10 +100,94 @@ const lambert = (color, name, extra = {}) => {
 	return m;
 };
 
+/**
+ * The emulated student (IWER): two controllers moved and squeezed by
+ * script, stubbed haptic actuators that record every pulse, mid-run
+ * captures. Shared by the two slices of this scene.
+ */
+function createDriver({ player, controllers, interactions, hands, shot }) {
+	/** Per hand: [strength (2 decimals), ms, time in ms]. */
+	const pulses = { left: [], right: [] };
+	const Q_LEVEL = new THREE.Quaternion();
+	const V = (x, y, z) => new THREE.Vector3(x, y, z);
+	const device = (hand) => window.xrdevice.controllers[hand];
+	const raySpace = (hand) => controllers[hand] && controllers[hand].raySpace;
+	const pointer = (hand) => interactions.getPointer(raySpace(hand));
+	const posOf = (obj) => obj.getWorldPosition(new THREE.Vector3());
+	const quatOf = (obj) => obj.getWorldQuaternion(new THREE.Quaternion());
+
+	function stubActuators() {
+		for (const hand of ['left', 'right']) {
+			const src = raySpace(hand) && raySpace(hand).userData.xrInputSource;
+			const gp = src && src.gamepad;
+			if (!gp) continue;
+			try {
+				Object.defineProperty(gp, 'hapticActuators', { value: [{ pulse: (v, ms) => (pulses[hand].push([round(v, 100), ms, performance.now()]), Promise.resolve(true)) }], configurable: true });
+			} catch {
+				/* not stubbable */
+			}
+		}
+	}
+	/** Emulated controller: ray origin at a world point, with a world rotation. */
+	function setDevice(hand, world, quat = Q_LEVEL) {
+		const d = device(hand);
+		const p = player.worldToLocal(world.clone());
+		d.position.set(p.x, p.y, p.z);
+		const q = quatOf(player).invert().multiply(quat);
+		d.quaternion.set(q.x, q.y, q.z, q.w);
+	}
+	/** Moves the hand so that its palm (or fingertip) stands at a world point. */
+	async function anchorTo(hand, which, target, quat = Q_LEVEL) {
+		setDevice(hand, target, quat);
+		await frames(3);
+		for (let i = 0; i < 2; i++) {
+			const now = hands[which](hand, new THREE.Vector3());
+			if (!now) return false;
+			setDevice(hand, posOf(raySpace(hand)).add(target).sub(now), quat);
+			await frames(3);
+		}
+		return true;
+	}
+	const palmTo = (hand, target, quat) => anchorTo(hand, 'palm', target, quat);
+	const tipTo = (hand, target, quat) => anchorTo(hand, 'tip', target, quat);
+	async function moveBy(hand, delta, quat = Q_LEVEL) {
+		setDevice(hand, posOf(raySpace(hand)).add(delta), quat);
+		await frames(3);
+	}
+	async function aimAt(hand, from, target) {
+		const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(from, target, V(0, 1, 0)));
+		setDevice(hand, from, q);
+		await frames(4);
+		return q;
+	}
+	async function setButton(hand, id, value, n = 3) {
+		device(hand).updateButtonValue(id, value);
+		await frames(n);
+	}
+	async function rest(hand) {
+		device(hand).updateButtonValue('trigger', 0);
+		device(hand).updateButtonValue('squeeze', 0);
+		setDevice(hand, V(hand === 'left' ? -0.28 : 0.28, 0.72, -0.12));
+		await frames(3);
+	}
+	function lookDown(deg) {
+		const a = (-deg * Math.PI) / 360;
+		window.xrdevice.quaternion.set(Math.sin(a), 0, 0, Math.cos(a));
+	}
+	async function take(name) {
+		if (!shot) return;
+		await frames(2);
+		console.log(`[SHOT_TAKE] ${name}`);
+		await until(() => Array.isArray(window.__shotTaken) && window.__shotTaken.includes(name), 8);
+	}
+	return { pulses, Q_LEVEL, V, device, raySpace, pointer, posOf, quatOf, stubActuators, setDevice, palmTo, tipTo, moveBy, aimAt, setButton, rest, lookDown, take };
+}
+
 export function startDevScene(globals, frameHooks, options) {
 	const { scene, camera, renderer, player, controllers } = globals;
 	const params = options.params || {};
 	const query = params.query || {};
+	if (query.slice === 'heart') return startHeartSlice(globals, frameHooks, options);
 	const only = String(query.only || '')
 		.split(',')
 		.map((s) => s.trim());
@@ -263,81 +366,10 @@ export function startDevScene(globals, frameHooks, options) {
 	const results = [];
 	let status = opts.selftest ? 'waiting' : 'off';
 	const check = (name, pass, detail = '') => results.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
-	const pulses = { left: [], right: [] };
-	const Q_LEVEL = new THREE.Quaternion();
-	const V = (x, y, z) => new THREE.Vector3(x, y, z);
-	const device = (hand) => window.xrdevice.controllers[hand];
-	const raySpace = (hand) => controllers[hand] && controllers[hand].raySpace;
-	const pointer = (hand) => interactions.getPointer(raySpace(hand));
-	const posOf = (obj) => obj.getWorldPosition(new THREE.Vector3());
-	const quatOf = (obj) => obj.getWorldQuaternion(new THREE.Quaternion());
+	const D = createDriver({ player, controllers, interactions, hands, shot: opts.shot });
+	const { pulses, V, device, raySpace, pointer, posOf, quatOf, stubActuators, setDevice, palmTo, tipTo, moveBy, aimAt, setButton, rest, lookDown, take } = D;
 	const gr = (id) => hands.getGrabbable(id);
 	const st = () => hands.status();
-
-	function stubActuators() {
-		for (const hand of ['left', 'right']) {
-			const src = raySpace(hand) && raySpace(hand).userData.xrInputSource;
-			const gp = src && src.gamepad;
-			if (!gp) continue;
-			try {
-				Object.defineProperty(gp, 'hapticActuators', { value: [{ pulse: (v, ms) => (pulses[hand].push([round(v, 100), ms]), Promise.resolve(true)) }], configurable: true });
-			} catch {
-				/* not stubbable */
-			}
-		}
-	}
-	/** Emulated controller: ray origin at a world point, with a world rotation. */
-	function setDevice(hand, world, quat = Q_LEVEL) {
-		const d = device(hand);
-		const p = player.worldToLocal(world.clone());
-		d.position.set(p.x, p.y, p.z);
-		const q = quatOf(player).invert().multiply(quat);
-		d.quaternion.set(q.x, q.y, q.z, q.w);
-	}
-	/** Moves the hand so that its palm (or fingertip) stands at a world point. */
-	async function anchorTo(hand, which, target, quat = Q_LEVEL) {
-		setDevice(hand, target, quat);
-		await frames(3);
-		for (let i = 0; i < 2; i++) {
-			const now = hands[which](hand, new THREE.Vector3());
-			if (!now) return false;
-			setDevice(hand, posOf(raySpace(hand)).add(target).sub(now), quat);
-			await frames(3);
-		}
-		return true;
-	}
-	const palmTo = (hand, target, quat) => anchorTo(hand, 'palm', target, quat);
-	const tipTo = (hand, target, quat) => anchorTo(hand, 'tip', target, quat);
-	async function moveBy(hand, delta, quat = Q_LEVEL) {
-		setDevice(hand, posOf(raySpace(hand)).add(delta), quat);
-		await frames(3);
-	}
-	async function aimAt(hand, from, target) {
-		const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(from, target, V(0, 1, 0)));
-		setDevice(hand, from, q);
-		await frames(4);
-		return q;
-	}
-	async function setButton(hand, id, value, n = 3) {
-		device(hand).updateButtonValue(id, value);
-		await frames(n);
-	}
-	async function rest(hand) {
-		device(hand).updateButtonValue('trigger', 0);
-		device(hand).updateButtonValue('squeeze', 0);
-		setDevice(hand, V(hand === 'left' ? -0.28 : 0.28, 0.72, -0.12));
-		await frames(3);
-	}
-	function lookDown(deg) {
-		const a = (-deg * Math.PI) / 360;
-		window.xrdevice.quaternion.set(Math.sin(a), 0, 0, Math.cos(a));
-	}
-	async function take(name) {
-		if (!opts.shot) return;
-		await frames(2);
-		console.log(`[SHOT_TAKE] ${name}`);
-		await until(() => Array.isArray(window.__shotTaken) && window.__shotTaken.includes(name), 8);
-	}
 
 	async function run() {
 		status = 'running';
@@ -610,6 +642,329 @@ export function startDevScene(globals, frameHooks, options) {
 		reach: { enumerable: true, get: () => ({ box: reachAtStart, measured: hands.status().reach }) },
 		haptics: { enumerable: true, get: () => ({ requested: getHapticCounts(), received: { left: pulses.left.length, right: pulses.right.length } }) },
 		ui: { enumerable: true, get: () => ({ presses: uiPresses, touches, interactions: interactions.getStats(), fades: getFadeLog().slice(-4) }) },
+		events: { enumerable: true, get: () => events.slice(-40) },
+	});
+	return { ready, done, report: () => report, auditRows: () => handsAuditRows() };
+}
+
+// ── Slice A: the heart in your hands ────────────────────────────────────
+
+function startHeartSlice(globals, frameHooks, options) {
+	const { scene, camera, renderer, player, controllers } = globals;
+	const params = options.params || {};
+	const query = params.query || {};
+	const selftest = String(query.only || '').split(',').includes('selftest');
+	const ts = Number(query.ts) > 0 ? Number(query.ts) : selftest ? 0.25 : 1;
+	const opts = { slice: 'heart', selftest, shot: !!params.shot, timeScale: ts };
+	const started = performance.now();
+	const launch = scene.getObjectByName('UI_LaunchPanel');
+	if (launch) launch.visible = false;
+	const cockpit = scene.getObjectByName('Cockpit_Root');
+	// Route V at L2: the student stands in the room (no console ring, no frame).
+	for (const n of ['Cockpit_Frame', 'Cockpit_Console', 'Cockpit_Lamp']) {
+		const o = cockpit && cockpit.getObjectByName(n);
+		if (o) o.visible = false;
+	}
+	const core = startCore({ renderer, scene, camera, player, cockpit });
+	const interactions = core.interactions;
+	if (!scene.fog) scene.fog = createSceneFog();
+	addWorldMixSink((wf, wc, cg, cc) => {
+		setWorldMix(wf, wc);
+		setCalmMix(cg, cc);
+	});
+	applyRoomStockLights(scene.getObjectByName('Light_Key'), scene.getObjectByName('Light_Hemisphere'));
+	setBioLightPreset('room');
+	applyEnvironment(scene, LEVEL_ENVIRONMENT.L2);
+
+	const events = [];
+	// Built through the SAME factory route V uses (src/core/hands-world.js):
+	// the layer with the art's glove, slice A, the onboarding pair.
+	let wh = null;
+	let hands = null;
+	// One plate of the present UI beside the slice (the shell audits look for a `UI_*` panel).
+	const pw = spanMetres(8, 1.25);
+	const ph = spanMetres(5, 1.25);
+	const plate = createTargetPlate({ name: 'UI_DevPress', width: pw, height: ph, targets: [{ id: 'UI_DevPress', x: 0, y: 0, w: pw, h: ph }] });
+	placeOnShell(plate.mesh, -24, -6, 1.25);
+	plate.mesh.userData.uiShell = true;
+	(cockpit || scene).add(plate.mesh);
+	const driver = createCardiacDriver({ ownClock: true });
+	const lad = createLadStory({ age: 15 });
+	const root = new THREE.Group();
+	root.name = 'Dev_HandsHeart';
+	scene.add(root);
+	let body = null;
+	let feature = null;
+	let ecgHidden = false;
+	const waitersBuilt = [];
+	let built = false;
+
+	subscribeSessionState((s, prev) => {
+		if (s.calm === prev.calm) return;
+		driver.setFrozen(s.calm);
+		lad.setFrozen(s.calm);
+	});
+	frameHooks.push((delta) => {
+		updateCore(delta);
+		if (body) {
+			driver.update(delta, null);
+			HEART_PHASE.value.copy(driver.uniforms.uHeartPhase.value);
+			lad.update(delta);
+			body.syncLad();
+		}
+		if (wh) wh.update(delta, true);
+		const run = waiters.splice(0, waiters.length);
+		for (let i = 0; i < run.length; i++) run[i]();
+	});
+
+	const ready = createBody()
+		.then((b) => {
+			body = b;
+			b.bindLad(lad);
+			// The body room of src/core at L2 (the body world 5 x round the still student).
+			const room = createU02Room({ interactions: { registerTarget() {}, unregisterTarget() {} }, cockpit: null, body: b.group, heart: b.heartNumbers() });
+			root.add(room.root);
+			room.setLevel('L2');
+			b.setLevel('L2');
+			wh = createWorldHands({
+				renderer,
+				scene,
+				camera,
+				interactions,
+				parent: root,
+				heart: b.heart,
+				beatIndex: () => driver.state.beatIndex,
+				timeScale: ts,
+				emit: (what, extra, action) => {
+					events.push((extra ? `${what}:${JSON.stringify(extra)}` : what) + (action ? '' : ' (no act)'));
+					if (events.length > 80) events.shift();
+				},
+				onHeartActive: (on) => (ecgHidden = on),
+			});
+			hands = wh.layer;
+			feature = wh.heart;
+			if (!selftest) feature.enter();
+			built = true;
+			for (const fn of waitersBuilt.splice(0)) fn();
+			return renderer.compileAsync ? renderer.compileAsync(scene, camera).then(() => true) : true;
+		})
+		.catch((err) => {
+			console.error('[PAGE_ERROR] dev=hands slice=heart: the body could not be built:', err);
+			return false;
+		});
+
+	// ── Selftest ─────────────────────────────────────────────────────────
+	const results = [];
+	let status = selftest ? 'waiting' : 'off';
+	const check = (name, pass, detail = '') => results.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
+	// (`hands` exists once the body is built: the driver reads it through this object.)
+	const D = createDriver({ player, controllers, interactions, hands: { palm: (h, out) => hands.palm(h, out), tip: (h, out) => hands.tip(h, out) }, shot: opts.shot });
+	const { pulses, V, device, posOf, stubActuators, setDevice, aimAt, setButton, rest, lookDown, take } = D;
+	const ID = HEART_SLICE.id;
+	const T = HEART_SQUEEZE;
+	const secondsSince = (t) => (performance.now() - t) / 1000;
+	const seen = (what) => events.some((e) => e.indexOf(what) === 0);
+	/** Lub pulses (the first of the two: strength 0.9 x beat) of a hand since index n. */
+	const lubs = (hand, n, value) => pulses[hand].slice(n).filter((p) => p[0] === value);
+
+	async function run() {
+		status = 'running';
+		await until(() => built && controllers.left && controllers.right && getPlacement().placed && getPlacement().phase === 'idle', 20);
+		await frames(10);
+		stubActuators();
+		lookDown(8);
+		const U = body.heart.material.uniforms.uHand.value;
+		const eye = V(0, EYE_Y, 0);
+		const g = () => hands.getGrabbable(ID);
+		const st = () => feature.status();
+
+		// ONE HAND: the left controller is away for the whole main run.
+		device('left').connected = false;
+		await until(() => !hands.status().hands.left.tracked, 3);
+		await rest('right');
+
+		// 0 enter
+		const entered = feature.enter();
+		await frames(4);
+		const copyAt = posOf(feature.copy.group);
+		check('enter: the life-size copy on its stand 0.5-0.6 m from E, coronary arteries lit, the LAD marked, the ECG switched off, the strip key', entered && feature.active && feature.root.visible && copyAt.distanceTo(eye) > 0.5 && copyAt.distanceTo(eye) < 0.6 && U.w === 1 && ecgHidden && feature.labelKey === (ts === 1 ? 'realSpeed' : 'shortened') && st().linked, { m: round(copyAt.distanceTo(eye)), uHand: st().uHand, labelKey: feature.labelKey, linked: st().linked, sizeM: feature.copy.stats().sizeM });
+
+		// 1 TAKE: aim, it lights, a press (grip) brings it onto the palm; sticky.
+		const hand0 = V(0.24, 0.9, -0.2);
+		await aimAt('right', hand0, copyAt);
+		const lit = hands.status().hands.right;
+		check('take: the copy on its stand lights up when the hand points at it', lit.lit === ID && lit.litHow === 'pull', lit);
+		await take('h1-stand');
+		device('right').updateButtonValue('squeeze', 1);
+		const arrived = await until(() => hands.holderOf(ID) === 'right', 4);
+		await setButton('right', 'squeeze', 0, 6);
+		const palm = hands.palm('right', V(0, 0, 0));
+		const seatGap = palm ? posOf(feature.copy.grip).distanceTo(palm) : 9;
+		check('take: it comes to the hand, sits on the palm and stays there with the hand open (sticky)', arrived && hands.holderOf(ID) === 'right' && feature.taken && seatGap < 0.003 && seen('heart-taken'), { seatGapMm: round(seatGap * 1000, 10), state: g().state });
+		setDevice('right', V(0.1, 1.0, -0.36));
+		await frames(6);
+		await take('h2-held');
+
+		// 2 FEEL: one lub-dub per beat, 70 a minute, in the holding hand.
+		const n0 = pulses.right.length;
+		await until(() => lubs('right', n0, 0.9).length >= 3, 5);
+		const lub = lubs('right', n0, 0.9);
+		const gaps = lub.slice(1).map((p, i) => (p[2] - lub[i][2]) / 1000);
+		const dubs = lubs('right', n0, 0.55).length;
+		check('feel: one lub-dub per beat of the body\'s clock (70 a minute) in the holding hand', lub.length >= 3 && dubs >= 2 && gaps.every((s) => Math.abs(s - 60 / 70) < 0.2), { gapsS: gaps.map((s) => round(s, 100)), dubs });
+
+		// 3 SQUEEZE half way: the artery narrows, nothing else changes.
+		await setButton('right', 'trigger', 0.5, 6);
+		await frames(50);
+		check('squeeze 0.5: the artery narrows under the finger (0.56); no overlay, the motion whole, not shut', Math.abs(U.x - 0.5 / T.shutAt) < 0.02 && U.y === 0 && U.z === 0 && !feature.shut && hands.holderOf(ID) === 'right', st().uHand);
+		await take('h3-half');
+
+		// 4 SHUT: the overlay on both hearts within 1 s; the latch.
+		const tShut = performance.now();
+		device('right').updateButtonValue('trigger', 1);
+		const shut = await until(() => feature.shutNow, 2);
+		const full = await until(() => U.y >= 0.999, 2);
+		const overlayS = secondsSince(tShut);
+		check('shut: at the end of the travel the artery is shut and the supply overlay is on the copy AND on the body\'s heart within 1 s (one linked material)', shut && full && overlayS <= 1.2 && U.x === 1 && st().linked && body.heart.mesh.material === feature.copy.mesh.material && seen('artery-shut'), { overlayS: round(overlayS, 100), uHand: st().uHand });
+		await setButton('right', 'trigger', 0, 8);
+		check('latch: the finger lets go, the artery stays shut and the heart stays in the hand', feature.shutNow && st().latch === 'latched' && hands.holderOf(ID) === 'right' && U.z === 0, st().latch);
+		await take('h4-shut');
+
+		// 5 The fed area's contraction falls (10 s to 30 s, times the factor).
+		const fell = await until(() => feature.fell, T.fallTo * ts + 5);
+		const fellS = secondsSince(tShut);
+		check(`fell: the area's contraction falls to its floor 0.1 by ${T.fallTo} s (x ${ts}); no colour is touched`, fell && Math.abs(U.z - (1 - T.floor)) < 0.01 && Math.abs(fellS - T.fallTo * ts) < 1.5 && seen('motion-fell'), { fellS: round(fellS, 100), unshortenedS: round(fellS / ts, 10), uHand: st().uHand });
+		const weak = round(0.9 * T.beatMain, 100);
+		const n1 = pulses.right.length;
+		await until(() => lubs('right', n1, weak).length >= 2, 4);
+		const wl = lubs('right', n1, weak);
+		check('feel: the beat in the hand is weaker (two thirds) while the area is down, at the same rate, never stopped', wl.length >= 2 && Math.abs((wl[1][2] - wl[0][2]) / 1000 - 60 / 70) < 0.2, { strength: weak, gapS: wl.length >= 2 ? round((wl[1][2] - wl[0][2]) / 1000, 100) : null });
+		await take('h5-fell');
+
+		// 6 RELEASE: the second press opens it; overlay off within 2 s; the motion returns.
+		const tOpen = performance.now();
+		device('right').updateButtonValue('trigger', 1);
+		const opened = await until(() => !feature.shutNow, 2);
+		await setButton('right', 'trigger', 0, 3);
+		const off = await until(() => U.y <= 0.001, 3);
+		const offS = secondsSince(tOpen);
+		check('release: the second press opens the artery; the overlay is off within 2 s; the heart is still in the hand', opened && off && offS <= 2.2 && feature.released && feature.done && hands.holderOf(ID) === 'right' && seen('artery-open:{"auto":false}'), { offS: round(offS, 100) });
+		await take('h6-open');
+		const back = await until(() => st().pinch.recovered, T.returnTo * ts + 5);
+		const backS = secondsSince(tOpen);
+		check(`return: the contraction starts back ${T.returnFrom} s after the release and is whole at ${T.returnTo} s (x ${ts})`, back && U.z < 0.01 && Math.abs(backS - T.returnTo * ts) < 1.5 && seen('motion-returning') && seen('motion-back'), { backS: round(backS, 100) });
+
+		// 7 The longest pinch: it opens by itself.
+		device('right').updateButtonValue('trigger', 1);
+		await until(() => feature.shutNow, 2);
+		const tAuto = performance.now();
+		await setButton('right', 'trigger', 0, 3);
+		const auto = await until(() => !feature.shutNow, T.maxShut * ts + 5);
+		const autoS = secondsSince(tAuto);
+		check(`auto-open: after ${T.maxShut} s (x ${ts}) the model opens by itself`, auto && st().pinch.autoOpens === 1 && Math.abs(autoS - T.maxShut * ts) < 1.5 && seen('artery-open:{"auto":true}'), { autoS: round(autoS, 100) });
+
+		// 8 PUT BACK: a grip press; it eases back to its stand.
+		await setButton('right', 'squeeze', 1, 3);
+		await setButton('right', 'squeeze', 0, 3);
+		const put = await until(() => g().state === 'idle' && g().atDock, 4);
+		check('put back: a grip press lets it go and it eases back to its stand', put && hands.holderOf(ID) === null && posOf(feature.copy.group).distanceTo(copyAt) < 0.002 && seen('heart-back:{"why":"put"}'), { mm: round(posOf(feature.copy.group).distanceTo(copyAt) * 1000, 10) });
+		check('one hand: the whole slice was done with the right hand alone (the left controller was away)', feature.done && !hands.status().hands.left.tracked, hands.status().hands.left);
+
+		// 9 Two hands tracked: the beat is felt only in the hand that holds.
+		device('left').connected = true;
+		await until(() => hands.status().hands.left.tracked, 4);
+		await rest('left');
+		await aimAt('right', hand0, copyAt);
+		await setButton('right', 'squeeze', 1, 3);
+		await until(() => hands.holderOf(ID) === 'right', 4);
+		await setButton('right', 'squeeze', 0, 6);
+		const l0 = pulses.left.length;
+		const r0 = pulses.right.length;
+		// (The muscle may still be on its way back from the last pinch: any strength counts.)
+		await until(() => pulses.right.length >= r0 + 4, 4);
+		check('feel: with both controllers tracked the other hand gets no beat', pulses.right.length >= r0 + 4 && pulses.left.length === l0, { left: pulses.left.length - l0, right: pulses.right.length - r0 });
+
+		// 10 CALM: let go where it is, back on the stand under the complete glass, the pinch frozen.
+		device('right').updateButtonValue('trigger', 1);
+		await until(() => feature.shutNow, 2);
+		await setButton('right', 'trigger', 0, 3);
+		setDevice('right', V(0.1, 1.0, -0.36));
+		await frames(6);
+		await setButton('right', 'a-button', 1);
+		await setButton('right', 'a-button', 0);
+		const calm = await until(() => getSessionState().calm, 2);
+		const homed = await until(() => g().state === 'idle' && g().atDock, 3);
+		const shutSeconds = st().pinch.shutSeconds;
+		await frames(40);
+		check('calm: the copy is let go and, under the complete glass, stands on its stand again; the pinch is frozen (still shut, its clock stopped)', calm && homed && hands.holderOf(ID) === null && posOf(feature.copy.group).distanceTo(copyAt) < 0.002 && feature.shutNow && st().pinch.shutSeconds === shutSeconds && seen('heart-back:{"why":"calm"}'), { shutSeconds, glass: getFadeLog().slice(-2) });
+		await take('h7-calm');
+		leaveCalm('dev');
+		await until(() => !getSessionState().calm, 3);
+		const reopened = await until(() => !feature.shutNow, 2);
+		check('calm: when the view is live again the artery is open (no hand holds it)', reopened, st().latch);
+
+		// 11 SKIP and LEAVE.
+		await rest('right');
+		await aimAt('right', hand0, copyAt);
+		await setButton('right', 'squeeze', 1, 3);
+		await until(() => hands.holderOf(ID) === 'right', 4);
+		await setButton('right', 'squeeze', 0, 3);
+		const skipped = feature.skip();
+		await frames(4);
+		check('skip: the artery open, the copy on its stand at once, done', skipped && feature.done && hands.holderOf(ID) === null && g().atDock && !feature.shutNow, st().state);
+		feature.leave();
+		await frames(4);
+		check('leave: every value back (uHand 0 0 0 0), the copy hidden, the ECG back, nothing to take', U.x === 0 && U.y === 0 && U.z === 0 && U.w === 0 && !feature.root.visible && !ecgHidden && !hands.getGrabbable(ID) && !feature.active, st().uHand);
+		check('events: taken, shut, fell, open (by hand and by itself), returning, back, put back, calm', ['heart-taken', 'artery-shut', 'motion-fell', 'artery-open', 'motion-returning', 'motion-back', 'heart-back'].every(seen), events.slice(-12));
+		const acts = (what) => events.some((e) => e.indexOf(what) === 0 && !/\(no act\)$/.test(e));
+		const noActs = (what) => events.some((e) => e.indexOf(what) === 0 && /\(no act\)$/.test(e));
+		check('events: the student\'s own acts carry the action mark (taken, shut, opened by hand, put back); what follows from them does not (fell, opened by itself, returning, back)', ['heart-taken', 'artery-shut', 'artery-open:{"auto":false}', 'heart-back:{"why":"put"}'].every(acts) && ['motion-fell', 'artery-open:{"auto":true}', 'motion-returning', 'motion-back'].every(noActs), events.slice(0, 10));
+		// The world's own factory also offers the first-minute pair.
+		let onboardDone = false;
+		wh.onboard().then(() => (onboardDone = true));
+		await frames(3);
+		const pairThere = !!hands.getGrabbable('Onboard_Ball');
+		wh.clearOnboard();
+		check('onboard: world.hands.onboard() puts the ball and the ring in place (the bench selftest proves the pair itself); clearOnboard() removes them', pairThere && !hands.getGrabbable('Onboard_Ball') && !onboardDone && !wh.onboarded, { pairThere });
+		await rest('right');
+		// The end frame for the capture: the slice as the student finds it.
+		feature.enter();
+		await frames(6);
+	}
+
+	let finish = null;
+	const done = new Promise((resolve) => (finish = resolve));
+	function end(state) {
+		status = state;
+		const failed = results.filter((r) => !r.pass);
+		if (hands) hands.setSelftest({ status, pass: status === 'done' && results.length > 0 && failed.length === 0, failed, results, timeScale: ts }, 'heart');
+		finish(true);
+	}
+	if (selftest) {
+		if (!new URLSearchParams(location.search).has('xr')) {
+			check('selftest: needs the emulated XR frame (add xr=1)', false);
+			end('skipped');
+		} else
+			renderer.xr.addEventListener('sessionstart', () =>
+				setTimeout(() => {
+					if (status !== 'waiting') return;
+					run()
+						.then(() => end('done'))
+						.catch((e) => {
+							check('selftest crashed', false, String(e && e.stack ? e.stack : e));
+							end('crashed');
+						});
+				}, 300),
+			);
+	} else finish(true);
+
+	const report = { name: 'hands', options: opts };
+	Object.defineProperties(report, {
+		sinceStartMs: { enumerable: true, get: () => Math.round(performance.now() - started) },
+		selftest: { enumerable: true, get: () => ({ status, pass: status === 'done' && results.length > 0 && results.every((r) => r.pass), failed: results.filter((r) => !r.pass), checks: results.length, results }) },
+		heart: { enumerable: true, get: () => (feature ? feature.status() : null) },
+		hands: { enumerable: true, get: () => (hands ? hands.status() : null) },
+		haptics: { enumerable: true, get: () => ({ requested: getHapticCounts(), received: { left: pulses.left.length, right: pulses.right.length } }) },
 		events: { enumerable: true, get: () => events.slice(-40) },
 	});
 	return { ready, done, report: () => report, auditRows: () => handsAuditRows() };

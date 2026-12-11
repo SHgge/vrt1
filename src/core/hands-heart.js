@@ -1,0 +1,387 @@
+/**
+ * @file Slice A, "the heart in your hands" (owner: xr-interaction-engineer;
+ * T-011, D-056 (4) A, D-057, D-058 (1); UI_RULES J.24; bio review
+ * 2026-12-12 part A.1). Loaded only with `hands=1`, in the hands layer's
+ * lazy chunk (src/scenes/u02-world.js imports it dynamically).
+ *
+ * What it is: a LIFE-SIZE COPY of the body's heart (the art's
+ * `createHandHeart`, linked: one more mesh on the body heart's own material,
+ * so the body's heart in its place shows the same narrowing, supply overlay
+ * and motion at once) on a still STAND in front of the student, the hands
+ * layer's verbs on it, and the sim's pinch logic (src/sim/heart-squeeze.js,
+ * bio's constants) between the student's finger and the picture.
+ *
+ * ONE HAND IS ENOUGH. The mapping (UI_RULES J.24):
+ *   TAKE      aim at the copy on its stand (it lights up) and press EITHER
+ *             finger button: it comes to the hand and sits on the palm. It
+ *             is STICKY: the hand may open, it stays.
+ *   FEEL      one lub-dub per beat of the body's own beat clock in the hand
+ *             that holds it (`hands.heartbeat(hand, out.beat)`: weaker while
+ *             the LAD's muscle is down, never stopped, never another rate).
+ *   TURN      the wrist: the copy follows the hand rigidly.
+ *   SQUEEZE   the TRIGGER of the holding hand is the fingers on the marked
+ *             artery (the LAD), analog: the artery narrows with it; nothing
+ *             else changes until it is nearly shut. At 0.9 it is SHUT and
+ *             LATCHES: the finger may let go (UI-67: nobody holds a trigger
+ *             for 20 s). The NEXT trigger press (after the finger has let
+ *             go) opens it. After 60 s it opens by itself (bio).
+ *   PUT BACK  a GRIP press (after the grip has been open once): the copy
+ *             eases back to its stand; a shut artery opens with it.
+ *   CALM      the hands layer lets the copy go where it is; under the
+ *             complete glass it is put back on its stand (a covered swap);
+ *             the pinch is frozen and opens when the view is live again.
+ * The trigger only squeezes after it has been fully open once since the
+ * take, so the press that TOOK the heart never pinches it.
+ *
+ * Nothing here draws text or changes a tissue colour. The lesson gets
+ * events and flags; the strip's clock key is `labelKey` ('realSpeed' at the
+ * default time scale 1, 'shortened' with a factor: bio A.1).
+ *
+ *   const heart = createHandsHeart({ hands, heart: body.heart,
+ *     beatIndex: () => driver.state.beatIndex, parent, emit, canEnter?,
+ *     onActive?, timeScale? });
+ *   heart.enter() -> boolean   the copy on its stand, coronary arteries lit,
+ *                              the LAD marked, the pinch reset; `onActive(
+ *                              true)` (the world hides the ECG trace and
+ *                              reads the strip clock from `labelKey`)
+ *   heart.leave()              everything off and as before
+ *   heart.skip()               "Skip step": artery open, copy on its stand,
+ *                              `done` set
+ *   heart.update(delta)        once per frame, AFTER the hands layer
+ *   heart.status() -> object
+ *   flags (read only): active, taken, shut, fell, released, done (shut and
+ *     released once, or skipped), held ('left' | 'right' | null), shutNow,
+ *     labelKey; `table` (the sim's HEART_SQUEEZE) and `timeScale`
+ *   events, `emit(what, extra)`: 'heart-taken' { hand, how }, 'artery-shut',
+ *     'motion-fell', 'artery-open' { auto }, 'motion-returning',
+ *     'motion-back', 'heart-back' { why: 'put' | 'calm' | 'skip' }
+ */
+import * as THREE from 'three';
+
+import { HANDS, standDock } from './hands.js';
+import { HEART_SQUEEZE, SQUEEZE_EVENT, createHeartSqueeze } from '../sim/heart-squeeze.js';
+import { MARK_COLORS, markMaterial, markMesh } from './room-marks.js';
+import { WORLD_MIX_UNIFORMS } from './fade.js';
+import { createHandHeart } from '../bio/hands-kit.js';
+import { getSessionState } from './session-state.js';
+
+export const HEART_SLICE = Object.freeze({
+	id: 'Hand_Heart',
+	/** Grab sphere round the copy's centre (the heart is about 12 x 8 x 6 cm). */
+	radiusM: 0.07,
+	/** The stand: where the copy rests and where it is looked at (UI_RULES
+	 *  J.23 ruling 5: 0.5-0.6 m from E). Below the in-body heart and between
+	 *  the reading card and the strip from E and from E - 0.10 (J.24). */
+	stand: Object.freeze({ distM: 0.55, elevDeg: -20, yawDeg: 0 }),
+	/** The ring under the copy on its stand. */
+	ringM: Object.freeze({ inner: 0.04, outer: 0.047, below: 0.085 }),
+	/** Let go, the copy starts back to its stand after this. */
+	dockDelayS: 0.25,
+	/** The trigger squeezes only after it has been this open since the take;
+	 *  the same value ends the "opening" after a latch (the sim's re-arm). */
+	armBelow: HEART_SQUEEZE.rearmBelow,
+});
+
+const E = SQUEEZE_EVENT;
+
+/**
+ * @param {{ hands: object, heart: object, beatIndex: () => number,
+ *   parent: THREE.Object3D, emit?: (what: string, extra?: object) => void,
+ *   canEnter?: () => boolean, onActive?: (on: boolean) => void,
+ *   timeScale?: number }} o
+ *   hands: the layer of src/core/hands.js; heart: the body's heart
+ *   (`createBody().heart`); parent: a still seat-frame object
+ */
+export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () => {}, canEnter = () => true, onActive = () => {}, timeScale = undefined }) {
+	const S = HEART_SLICE;
+	const copy = createHandHeart(heart);
+	const pinch = createHeartSqueeze({ main: true, timeScale });
+	const out = pinch.out;
+	const dock = standDock(S.stand.distM, S.stand.elevDeg, S.stand.yawDeg, false);
+	dock.quaternion = new THREE.Quaternion();
+
+	const root = new THREE.Group();
+	root.name = 'Hand_Heart_Root';
+	root.visible = false;
+	parent.add(root);
+	copy.group.position.copy(dock.position);
+	root.add(copy.group);
+	const ringGeo = new THREE.RingGeometry(S.ringM.inner, S.ringM.outer, 40, 1);
+	ringGeo.rotateX(-Math.PI / 2);
+	const ring = markMesh(ringGeo, markMaterial(MARK_COLORS.dim), 'Hand_Heart_Stand');
+	ring.position.copy(dock.position);
+	ring.position.y -= S.ringM.below;
+	root.add(ring);
+
+	const locatorOn = copy.material.uniforms.uLocatorOn;
+	let locatorBefore = 0;
+	let active = false;
+	let registered = false;
+	/** Cumulative flags of one visit (reset by enter). */
+	let taken = false;
+	let everShut = false;
+	let released = false;
+	let skipped = false;
+	/** 'follow' the finger | 'latched' shut | 'opening' until the finger has let go. */
+	let latch = 'follow';
+	let fingerArmed = false;
+	let fingerLetGo = false;
+	let input = 0;
+	let lastBeat = -1;
+	let pendingHome = false;
+	const counts = { takes: 0, beats: 0, shuts: 0, opens: 0, autoOpens: 0, homes: 0 };
+	const log = [];
+	function say(what, extra) {
+		log.push(extra ? `${what}:${JSON.stringify(extra)}` : what);
+		if (log.length > 40) log.shift();
+		try {
+			emit(what, extra);
+		} catch (err) {
+			console.error('[PAGE_ERROR] hands heart event handler failed:', err);
+		}
+	}
+
+	function show(k) {
+		copy.setNarrowing(out.narrowing * k);
+		copy.setSupply(out.overlayLevel * k);
+		copy.setMotion(1 - (1 - out.motion) * k);
+	}
+
+	function register() {
+		if (registered) return;
+		registered = true;
+		hands.addGrabbable({
+			id: S.id,
+			object: copy.group,
+			radius: S.radiusM,
+			pull: true,
+			sticky: 'grip',
+			seat: copy.grip,
+			dock,
+			dockDelayS: S.dockDelayS,
+			enabled: () => active,
+			onGrab: (hand, how) => {
+				taken = true;
+				counts.takes++;
+				latch = 'follow';
+				fingerLetGo = false;
+				// The press that took it never pinches: the trigger must open first.
+				fingerArmed = hands.squeeze(hand).trigger < S.armBelow;
+				say('heart-taken', { hand, how });
+			},
+			onRelease: (_hand, why) => {
+				if (why === 'calm' || why === 'hidden') pendingHome = true;
+			},
+			onDock: () => say('heart-back', { why: 'put' }),
+		});
+	}
+	function unregister() {
+		if (!registered) return;
+		registered = false;
+		hands.removeGrabbable(S.id);
+	}
+
+	/** Covered: nobody can see a swap (the calm glass or a world fade is
+	 *  complete, or the session is not visible). */
+	function covered() {
+		return WORLD_MIX_UNIFORMS.uCalmGlass.value >= 1 || WORLD_MIX_UNIFORMS.uWorldFade.value >= 1 || getSessionState().visibility !== 'visible';
+	}
+
+	function home(why) {
+		pendingHome = false;
+		if (hands.holderOf(S.id)) hands.release(S.id, 'forced');
+		if (hands.home(S.id)) {
+			counts.homes++;
+			say('heart-back', { why });
+		}
+	}
+
+	function update(delta) {
+		if (!active) return;
+		const state = getSessionState();
+		const calm = state.calm || state.visibility !== 'visible' || !hands.enabled;
+		const holder = hands.holderOf(S.id);
+		input = 0;
+		if (holder && !calm) {
+			const t = hands.squeeze(holder).trigger;
+			if (!fingerArmed) fingerArmed = t < S.armBelow;
+			if (latch === 'latched') {
+				input = 1;
+				if (t < HANDS.openAt) fingerLetGo = true;
+				else if (fingerLetGo && t >= HANDS.closeAt) latch = 'opening';
+				if (latch === 'opening') input = 0;
+			} else if (latch === 'opening') {
+				if (t < S.armBelow) latch = 'follow';
+			} else if (fingerArmed) input = t;
+		} else if (!holder) {
+			// Not in a hand: the fingers are off the artery.
+			latch = 'follow';
+			fingerArmed = false;
+			fingerLetGo = false;
+		}
+		const ev = pinch.update(delta, input, calm).events;
+		if (ev) {
+			if (ev & E.shut) {
+				latch = 'latched';
+				fingerLetGo = false;
+				everShut = true;
+				counts.shuts++;
+				say('artery-shut');
+			}
+			if (ev & E.down) say('motion-fell');
+			if (ev & E.autoOpen) {
+				latch = 'opening';
+				released = true;
+				counts.autoOpens++;
+				say('artery-open', { auto: true });
+			} else if (ev & E.open) {
+				released = true;
+				counts.opens++;
+				say('artery-open', { auto: false });
+			}
+			if (ev & E.returning) say('motion-returning');
+			if (ev & E.back) say('motion-back');
+		}
+		show(1);
+		// One lub-dub per beat of the body's own clock, in the holding hand.
+		const b = beatIndex();
+		if (b !== lastBeat) {
+			lastBeat = b;
+			if (holder && !calm && hands.heartbeat(holder, out.beat)) counts.beats++;
+		}
+		if (pendingHome && covered()) home('calm');
+	}
+
+	const api = {
+		id: S.id,
+		copy,
+		root,
+		ring,
+		dock,
+		pinch,
+		/** Bio's table of the pinch (seconds at time scale 1) and the factor in
+		 *  force: for the lesson's waits, so that it needs no import of the sim. */
+		table: HEART_SQUEEZE,
+		timeScale: out.timeScale,
+		enter() {
+			if (active) return true;
+			if (!canEnter()) return false;
+			pinch.reset();
+			taken = everShut = released = skipped = false;
+			latch = 'follow';
+			fingerArmed = fingerLetGo = pendingHome = false;
+			lastBeat = beatIndex();
+			locatorBefore = locatorOn.value;
+			active = true;
+			register();
+			hands.home(S.id);
+			root.visible = true;
+			copy.setCoronaryGlow(1);
+			copy.setMarked(true);
+			show(1);
+			onActive(true);
+			return true;
+		},
+		leave() {
+			if (!active) return;
+			if (hands.holderOf(S.id)) hands.release(S.id, 'forced');
+			unregister();
+			active = false;
+			pinch.reset();
+			show(0);
+			copy.setCoronaryGlow(0);
+			locatorOn.value = locatorBefore;
+			copy.group.position.copy(dock.position);
+			copy.group.quaternion.copy(dock.quaternion);
+			root.visible = false;
+			pendingHome = false;
+			onActive(false);
+		},
+		skip() {
+			if (!active) return false;
+			pinch.skip();
+			latch = 'follow';
+			fingerArmed = fingerLetGo = false;
+			skipped = true;
+			released = true;
+			show(1);
+			// The copy goes to its stand at once: call it under a page change or a fade.
+			home('skip');
+			return true;
+		},
+		update,
+		get active() {
+			return active;
+		},
+		get taken() {
+			return taken;
+		},
+		get shut() {
+			return everShut;
+		},
+		get shutNow() {
+			return out.shut;
+		},
+		get fell() {
+			return out.fell;
+		},
+		get released() {
+			return released;
+		},
+		get done() {
+			return skipped || (everShut && released);
+		},
+		get held() {
+			return active ? hands.holderOf(S.id) : null;
+		},
+		get labelKey() {
+			return out.labelKey;
+		},
+		status() {
+			const g = hands.getGrabbable(S.id);
+			return {
+				active,
+				taken,
+				shut: everShut,
+				shutNow: out.shut,
+				fell: out.fell,
+				released,
+				done: skipped || (everShut && released),
+				skipped,
+				held: active ? hands.holderOf(S.id) : null,
+				state: g ? g.state : null,
+				atDock: g ? g.atDock : null,
+				latch,
+				fingerArmed,
+				input: Math.round(input * 100) / 100,
+				labelKey: out.labelKey,
+				timeScale: out.timeScale,
+				pinch: {
+					narrowing: Math.round(out.narrowing * 1000) / 1000,
+					overlay: out.overlay,
+					overlayLevel: Math.round(out.overlayLevel * 1000) / 1000,
+					motion: Math.round(out.motion * 1000) / 1000,
+					beat: Math.round(out.beat * 1000) / 1000,
+					shutSeconds: Math.round(out.shutSeconds * 10) / 10,
+					sinceOpen: Math.round(out.sinceOpen * 10) / 10,
+					pinches: out.pinches,
+					autoOpens: out.autoOpens,
+					recovered: out.recovered,
+				},
+				uHand: copy.material.uniforms.uHand.value.toArray().map((v) => Math.round(v * 1000) / 1000),
+				linked: copy.material === heart.material,
+				counts: { ...counts },
+				log: log.slice(-16),
+			};
+		},
+		dispose() {
+			api.leave();
+			parent.remove(root);
+			ringGeo.dispose();
+			ring.material.dispose();
+			if (hands.features.heart === api) delete hands.features.heart;
+		},
+	};
+	hands.features.heart = api;
+	return api;
+}
