@@ -818,3 +818,24 @@ layer, A (dev scene, then the lesson beat), then B, then the white cell / tokens
 (5) Voice first (D-050): at most one caption line per beat; the narration sheet gets a V5 version for the owner.
 Why: the audit's numbers; R14 (manipulating beat watching only where the hand act is the idea and the controls are
 effortless); bio's veto rows; the teacher's objective is cause, then prevention.
+
+## D-058 Bio's binding fixes for tonight's slices (amends D-056 (4) and D-057 (3))
+
+Date: 2026-12-12 00:36 +0800
+By: the main session, adopting docs/reviews/bio-2026-12-12-hands-on-mechanics.md (verdict PASS-WITH-FIXES; bio has the veto).
+Decision: (1) Slice A: taking the heart makes a life-size COPY; the body's own heart stays in place and beats on. No
+colour change; the supply overlay within 1 s of a full pinch, the fed area's contraction falling from 10 s to 30 s to a
+floor of about 0.1, the longest pinch 60 s, overlay off 1-2 s after release, motion returning from 17 s, full at 60 s;
+the haptic beat 0.67-0.8 during an LAD pinch; rate 70/min always; ECG hidden. Real time (strip «Бодит хурд»), or one
+shortening factor >= 0.25 with «Товчилсон». HAND.fbr.4 after every release. (2) Slice B: a training case on a model of
+nobody (RESC.pan.1). Wire: hand travel = model travel, twist steers at the LAD / circumflex fork; balloon gauge 0-20
+atm, green band 10-16 (target 12), hold 15-30 s real or >= 5 s shortened; {SAVED} is 50 / 20 / 15 / 10 "of the
+endangered muscle", decided only by WHEN HELP WAS CALLED (model chain), never by the speed of the hands; stars for skill
+only; RESC.fbr.2 and RESC.fbr.3 after every run. (3) Slice C IS a twin experiment, in bio's form: two identical twins
+aged 15, each STANDS FOR 100 PEOPLE (TWIN.pan.2 before the lever); the student gives each twin 0-3 HEALTHY habit tokens
+(HAB.card.1-3; never a bad habit, age and heredity fixed on both); the age control runs 50 years; result = a count out
+of 100 (k = Binomial(100, p), p 0.107 / 0.09 / 0.07 / 0.051 for 0..3 tokens; the end values published, the middle ones
+authored) redrawn every run, and arteries that differ in direction only (effective age = 15 + g x (age - 15), g 1.0 /
+0.9 / 0.8 / 0.7). This replaces D-057 (3)'s reading "the hand only removes tokens" for slice C; lesson-designer's
+round 2 of the white-cell job stays the plan for the full route. (4) Student prompts: SCRIPT section 46 (PROV).
+Why: the veto holder's rulings; F-224, F-228, F-229, F-231, F-232.
