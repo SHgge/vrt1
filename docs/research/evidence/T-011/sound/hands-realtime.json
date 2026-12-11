@@ -1,0 +1,1167 @@
+{
+ "checks": [
+  {
+   "name": "before the unlock nothing sounds and nothing is counted",
+   "pass": true,
+   "value": {
+    "unlocked": false,
+    "counts": {
+     "beats": 0,
+     "late": 0,
+     "takes": 0,
+     "puts": 0,
+     "nears": 0,
+     "shuts": 0,
+     "opens": 0,
+     "squeezes": 0,
+     "gauges": 0,
+     "wireStops": 0
+    }
+   }
+  },
+  {
+   "name": "unlocked and running",
+   "pass": true,
+   "value": {
+    "state": "running",
+    "core": {
+     "heartBus": 1,
+     "tool": "off",
+     "tone": 220,
+     "session": "running",
+     "heart": "BODY",
+     "level": 0,
+     "eventsMax": 59,
+     "deferred": 0,
+     "played": 1,
+     "dropped": 0,
+     "stolen": 0,
+     "nodes": 88
+    }
+   }
+  },
+  {
+   "name": "take plays",
+   "pass": true,
+   "value": null
+  },
+  {
+   "name": "one copy beat per beat while held",
+   "pass": true,
+   "value": {
+    "copyBeats": 6,
+    "hapticTicks": 6,
+    "late": 0
+   }
+  },
+  {
+   "name": "room beat ducked 12 dB",
+   "pass": true,
+   "value": 0.251
+  },
+  {
+   "name": "arm's length level and pan",
+   "pass": true,
+   "value": {
+    "held": true,
+    "gain": 0.8,
+    "amp": 0.45,
+    "pan": 0.18,
+    "follow": 0
+   }
+  },
+  {
+   "name": "squeeze layer on the tool chain, pitch follows",
+   "pass": true,
+   "value": {
+    "squeeze": {
+     "on": true,
+     "shut": false,
+     "v": 0.8,
+     "flow": 1,
+     "hz": 180.77
+    },
+    "tool": "squeeze",
+    "tone": 180.771
+   }
+  },
+  {
+   "name": "shut: the mark played, the layer silent",
+   "pass": true,
+   "value": {
+    "squeeze": {
+     "on": false,
+     "shut": true,
+     "v": 1,
+     "flow": 0,
+     "hz": 184.58
+    },
+    "shuts": 1,
+    "tool": "off"
+   }
+  },
+  {
+   "name": "open: the mark played, nothing left",
+   "pass": true,
+   "value": {
+    "squeeze": {
+     "on": false,
+     "shut": false,
+     "v": 0,
+     "flow": 1,
+     "hz": 184.58
+    },
+    "opens": 1
+   }
+  },
+  {
+   "name": "at the ear: full level, pan held at 0.7",
+   "pass": true,
+   "value": {
+    "held": true,
+    "gain": 0.8,
+    "amp": 1,
+    "pan": 0.7,
+    "follow": 0
+   }
+  },
+  {
+   "name": "calm: layers cut, bus written back, no beat",
+   "pass": true,
+   "value": {
+    "core": {
+     "heartBus": 1,
+     "tool": "off",
+     "tone": 172.601,
+     "session": "calm",
+     "heart": "OFF",
+     "level": 0,
+     "eventsMax": 59,
+     "deferred": 0,
+     "played": 22,
+     "dropped": 0,
+     "stolen": 0,
+     "nodes": 88
+    },
+    "beats": 0
+   }
+  },
+  {
+   "name": "a take is refused in calm",
+   "pass": true,
+   "value": null
+  },
+  {
+   "name": "after \"continue\" nothing restarts by itself",
+   "pass": true,
+   "value": {
+    "heartBus": 1,
+    "tool": "off",
+    "tone": 172.601,
+    "session": "running",
+    "heart": "BODY",
+    "level": 0,
+    "eventsMax": 59,
+    "deferred": 1,
+    "played": 23,
+    "dropped": 1,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "name": "held again: ducked again",
+   "pass": true,
+   "value": 0.251
+  },
+  {
+   "name": "put plays",
+   "pass": true,
+   "value": null
+  },
+  {
+   "name": "put back: no more copy beats, the room beat back",
+   "pass": true,
+   "value": {
+    "beats": 0,
+    "bus": 1
+   }
+  },
+  {
+   "name": "\"monitor only\": no copy beat, bus 0",
+   "pass": true,
+   "value": {
+    "beats": 0,
+    "bus": 0
+   }
+  },
+  {
+   "name": "wire stop plays",
+   "pass": true,
+   "value": null
+  },
+  {
+   "name": "wire stop is rate-limited",
+   "pass": true,
+   "value": null
+  },
+  {
+   "name": "gauge under the band: plain tone below D4",
+   "pass": true,
+   "value": {
+    "gauge": {
+     "on": true,
+     "v": 0.35,
+     "zone": -1,
+     "hz": 260.14,
+     "inBand": false
+    },
+    "tone": 260.141
+   }
+  },
+  {
+   "name": "gauge in the band: D4 with its octave",
+   "pass": true,
+   "value": {
+    "gauge": {
+     "on": true,
+     "v": 0.6,
+     "zone": 0,
+     "hz": 293.7,
+     "inBand": true
+    },
+    "tone": 293.7
+   }
+  },
+  {
+   "name": "gauge above the band: plain E4",
+   "pass": true,
+   "value": {
+    "gauge": {
+     "on": true,
+     "v": 0.86,
+     "zone": 1,
+     "hz": 329.6,
+     "inBand": false
+    },
+    "tone": 329.6
+   }
+  },
+  {
+   "name": "gauge let down: the chain goes back to the section",
+   "pass": true,
+   "value": {
+    "gauge": {
+     "on": false,
+     "v": 0,
+     "zone": -1,
+     "hz": 293.7,
+     "inBand": true
+    },
+    "tool": "model"
+   }
+  },
+  {
+   "name": "events per frame within the budget",
+   "pass": true,
+   "value": {
+    "eventsMax": 59,
+    "deferred": 2
+   }
+  },
+  {
+   "name": "no node created",
+   "pass": true,
+   "value": 88
+  },
+  {
+   "name": "no voice stolen",
+   "pass": true,
+   "value": 0
+  },
+  {
+   "name": "the copy's beats are not in the cue log",
+   "pass": true,
+   "value": [
+    "SND-HAND-TAKE",
+    "SND-WIRE-STOP",
+    "SND-HAND-TAKE",
+    "SND-SQUEEZE",
+    "SND-SQUEEZE",
+    "SND-HAND-TAKE",
+    "SND-HAND-PUT",
+    "SND-WIRE-STOP",
+    "SND-WIRE-STOP"
+   ]
+  },
+  {
+   "name": "no console warning or error",
+   "pass": true,
+   "value": []
+  }
+ ],
+ "log": [
+  {
+   "t": 0.403,
+   "label": "before unlock",
+   "beat": {
+    "held": false,
+    "gain": 1,
+    "amp": 0,
+    "pan": 0,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": false,
+    "v": 0.5,
+    "flow": 1,
+    "hz": 0
+   },
+   "gauge": {
+    "on": false,
+    "v": 0.6,
+    "zone": 0,
+    "hz": 0,
+    "inBand": false
+   },
+   "counts": {
+    "beats": 0,
+    "late": 0,
+    "takes": 0,
+    "puts": 0,
+    "nears": 0,
+    "shuts": 0,
+    "opens": 0,
+    "squeezes": 0,
+    "gauges": 0,
+    "wireStops": 0
+   },
+   "core": false
+  },
+  {
+   "t": 3.404,
+   "label": "room",
+   "beat": {
+    "held": false,
+    "gain": 1,
+    "amp": 0,
+    "pan": 0,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": false,
+    "v": 0.5,
+    "flow": 1,
+    "hz": 0
+   },
+   "gauge": {
+    "on": false,
+    "v": 0.6,
+    "zone": 0,
+    "hz": 0,
+    "inBand": false
+   },
+   "counts": {
+    "beats": 0,
+    "late": 0,
+    "takes": 0,
+    "puts": 0,
+    "nears": 0,
+    "shuts": 0,
+    "opens": 0,
+    "squeezes": 0,
+    "gauges": 0,
+    "wireStops": 0
+   },
+   "core": {
+    "heartBus": 1,
+    "tool": "off",
+    "tone": 220,
+    "session": "running",
+    "heart": "BODY",
+    "level": 0,
+    "eventsMax": 59,
+    "deferred": 0,
+    "played": 1,
+    "dropped": 0,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 8.402,
+   "label": "held",
+   "beat": {
+    "held": true,
+    "gain": 0.8,
+    "amp": 0.45,
+    "pan": 0.18,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": false,
+    "v": 0.5,
+    "flow": 1,
+    "hz": 0
+   },
+   "gauge": {
+    "on": false,
+    "v": 0.6,
+    "zone": 0,
+    "hz": 0,
+    "inBand": false
+   },
+   "counts": {
+    "beats": 6,
+    "late": 0,
+    "takes": 1,
+    "puts": 0,
+    "nears": 0,
+    "shuts": 0,
+    "opens": 0,
+    "squeezes": 0,
+    "gauges": 0,
+    "wireStops": 0
+   },
+   "core": {
+    "heartBus": 0.251,
+    "tool": "off",
+    "tone": 220,
+    "session": "running",
+    "heart": "BODY",
+    "level": 0,
+    "eventsMax": 59,
+    "deferred": 0,
+    "played": 8,
+    "dropped": 0,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 10.703,
+   "label": "squeezing",
+   "beat": {
+    "held": true,
+    "gain": 0.8,
+    "amp": 0.45,
+    "pan": 0.18,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": true,
+    "shut": false,
+    "v": 0.8,
+    "flow": 1,
+    "hz": 180.77
+   },
+   "gauge": {
+    "on": false,
+    "v": 0.6,
+    "zone": 0,
+    "hz": 0,
+    "inBand": false
+   },
+   "counts": {
+    "beats": 8,
+    "late": 0,
+    "takes": 1,
+    "puts": 0,
+    "nears": 0,
+    "shuts": 0,
+    "opens": 0,
+    "squeezes": 1,
+    "gauges": 0,
+    "wireStops": 0
+   },
+   "core": {
+    "heartBus": 0.251,
+    "tool": "squeeze",
+    "tone": 180.771,
+    "session": "running",
+    "heart": "BODY",
+    "level": 0,
+    "eventsMax": 59,
+    "deferred": 0,
+    "played": 10,
+    "dropped": 0,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 12.905,
+   "label": "shut",
+   "beat": {
+    "held": true,
+    "gain": 0.8,
+    "amp": 0.45,
+    "pan": 0.18,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": true,
+    "v": 1,
+    "flow": 0,
+    "hz": 184.58
+   },
+   "gauge": {
+    "on": false,
+    "v": 0.6,
+    "zone": 0,
+    "hz": 0,
+    "inBand": false
+   },
+   "counts": {
+    "beats": 11,
+    "late": 0,
+    "takes": 1,
+    "puts": 0,
+    "nears": 0,
+    "shuts": 1,
+    "opens": 0,
+    "squeezes": 1,
+    "gauges": 0,
+    "wireStops": 0
+   },
+   "core": {
+    "heartBus": 0.251,
+    "tool": "off",
+    "tone": 184.584,
+    "session": "running",
+    "heart": "BODY",
+    "level": 0,
+    "eventsMax": 59,
+    "deferred": 0,
+    "played": 14,
+    "dropped": 0,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 15.402,
+   "label": "open",
+   "beat": {
+    "held": true,
+    "gain": 0.8,
+    "amp": 0.45,
+    "pan": 0.18,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": false,
+    "v": 0,
+    "flow": 1,
+    "hz": 184.58
+   },
+   "gauge": {
+    "on": false,
+    "v": 0.6,
+    "zone": 0,
+    "hz": 0,
+    "inBand": false
+   },
+   "counts": {
+    "beats": 14,
+    "late": 0,
+    "takes": 1,
+    "puts": 0,
+    "nears": 0,
+    "shuts": 1,
+    "opens": 1,
+    "squeezes": 1,
+    "gauges": 0,
+    "wireStops": 0
+   },
+   "core": {
+    "heartBus": 0.251,
+    "tool": "off",
+    "tone": 184.584,
+    "session": "running",
+    "heart": "BODY",
+    "level": 0,
+    "eventsMax": 59,
+    "deferred": 0,
+    "played": 18,
+    "dropped": 0,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 18.404,
+   "label": "ear",
+   "beat": {
+    "held": true,
+    "gain": 0.8,
+    "amp": 1,
+    "pan": 0.7,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": true,
+    "shut": false,
+    "v": 0.4,
+    "flow": 1,
+    "hz": 172.6
+   },
+   "gauge": {
+    "on": false,
+    "v": 0.6,
+    "zone": 0,
+    "hz": 0,
+    "inBand": false
+   },
+   "counts": {
+    "beats": 17,
+    "late": 0,
+    "takes": 1,
+    "puts": 0,
+    "nears": 0,
+    "shuts": 1,
+    "opens": 1,
+    "squeezes": 2,
+    "gauges": 0,
+    "wireStops": 0
+   },
+   "core": {
+    "heartBus": 0.251,
+    "tool": "squeeze",
+    "tone": 172.601,
+    "session": "running",
+    "heart": "BODY",
+    "level": 0,
+    "eventsMax": 59,
+    "deferred": 0,
+    "played": 21,
+    "dropped": 0,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 19.902,
+   "label": "calm",
+   "beat": {
+    "held": false,
+    "gain": 0.8,
+    "amp": 1,
+    "pan": 0.7,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": false,
+    "v": 0.4,
+    "flow": 1,
+    "hz": 172.6
+   },
+   "gauge": {
+    "on": false,
+    "v": 0.6,
+    "zone": 0,
+    "hz": 0,
+    "inBand": false
+   },
+   "counts": {
+    "beats": 17,
+    "late": 0,
+    "takes": 1,
+    "puts": 0,
+    "nears": 0,
+    "shuts": 1,
+    "opens": 1,
+    "squeezes": 2,
+    "gauges": 0,
+    "wireStops": 0
+   },
+   "core": {
+    "heartBus": 1,
+    "tool": "off",
+    "tone": 172.601,
+    "session": "calm",
+    "heart": "OFF",
+    "level": 0,
+    "eventsMax": 59,
+    "deferred": 0,
+    "played": 22,
+    "dropped": 0,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 21.903,
+   "label": "after calm, nothing called",
+   "beat": {
+    "held": false,
+    "gain": 0.8,
+    "amp": 1,
+    "pan": 0.7,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": false,
+    "v": 0.4,
+    "flow": 1,
+    "hz": 172.6
+   },
+   "gauge": {
+    "on": false,
+    "v": 0.6,
+    "zone": 0,
+    "hz": 0,
+    "inBand": false
+   },
+   "counts": {
+    "beats": 17,
+    "late": 0,
+    "takes": 1,
+    "puts": 0,
+    "nears": 0,
+    "shuts": 1,
+    "opens": 1,
+    "squeezes": 2,
+    "gauges": 0,
+    "wireStops": 0
+   },
+   "core": {
+    "heartBus": 1,
+    "tool": "off",
+    "tone": 172.601,
+    "session": "running",
+    "heart": "BODY",
+    "level": 0,
+    "eventsMax": 59,
+    "deferred": 1,
+    "played": 23,
+    "dropped": 1,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 24.404,
+   "label": "held again",
+   "beat": {
+    "held": true,
+    "gain": 0.8,
+    "amp": 0.45,
+    "pan": 0.18,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": false,
+    "v": 0.4,
+    "flow": 1,
+    "hz": 172.6
+   },
+   "gauge": {
+    "on": false,
+    "v": 0.6,
+    "zone": 0,
+    "hz": 0,
+    "inBand": false
+   },
+   "counts": {
+    "beats": 20,
+    "late": 0,
+    "takes": 1,
+    "puts": 0,
+    "nears": 0,
+    "shuts": 1,
+    "opens": 1,
+    "squeezes": 2,
+    "gauges": 0,
+    "wireStops": 0
+   },
+   "core": {
+    "heartBus": 0.251,
+    "tool": "off",
+    "tone": 172.601,
+    "session": "running",
+    "heart": "BODY",
+    "level": 0,
+    "eventsMax": 59,
+    "deferred": 1,
+    "played": 26,
+    "dropped": 1,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 26.402,
+   "label": "put back",
+   "beat": {
+    "held": false,
+    "gain": 0.8,
+    "amp": 0.45,
+    "pan": 0.18,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": false,
+    "v": 0.4,
+    "flow": 1,
+    "hz": 172.6
+   },
+   "gauge": {
+    "on": false,
+    "v": 0.6,
+    "zone": 0,
+    "hz": 0,
+    "inBand": false
+   },
+   "counts": {
+    "beats": 20,
+    "late": 0,
+    "takes": 1,
+    "puts": 1,
+    "nears": 0,
+    "shuts": 1,
+    "opens": 1,
+    "squeezes": 2,
+    "gauges": 0,
+    "wireStops": 0
+   },
+   "core": {
+    "heartBus": 1,
+    "tool": "off",
+    "tone": 172.601,
+    "session": "running",
+    "heart": "BODY",
+    "level": 0,
+    "eventsMax": 59,
+    "deferred": 1,
+    "played": 27,
+    "dropped": 1,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 28.904,
+   "label": "monitor only",
+   "beat": {
+    "held": true,
+    "gain": 0.8,
+    "amp": 0.45,
+    "pan": 0.18,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": false,
+    "v": 0.4,
+    "flow": 1,
+    "hz": 172.6
+   },
+   "gauge": {
+    "on": false,
+    "v": 0.6,
+    "zone": 0,
+    "hz": 0,
+    "inBand": false
+   },
+   "counts": {
+    "beats": 20,
+    "late": 0,
+    "takes": 1,
+    "puts": 1,
+    "nears": 0,
+    "shuts": 1,
+    "opens": 1,
+    "squeezes": 2,
+    "gauges": 0,
+    "wireStops": 0
+   },
+   "core": {
+    "heartBus": 0,
+    "tool": "off",
+    "tone": 172.601,
+    "session": "running",
+    "heart": "BODY",
+    "level": 0,
+    "eventsMax": 59,
+    "deferred": 1,
+    "played": 27,
+    "dropped": 1,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 32.207,
+   "label": "gauge under",
+   "beat": {
+    "held": false,
+    "gain": 0.8,
+    "amp": 0.45,
+    "pan": 0.18,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": false,
+    "v": 0.4,
+    "flow": 1,
+    "hz": 172.6
+   },
+   "gauge": {
+    "on": true,
+    "v": 0.35,
+    "zone": -1,
+    "hz": 260.14,
+    "inBand": false
+   },
+   "counts": {
+    "beats": 20,
+    "late": 0,
+    "takes": 1,
+    "puts": 1,
+    "nears": 0,
+    "shuts": 1,
+    "opens": 1,
+    "squeezes": 2,
+    "gauges": 1,
+    "wireStops": 1
+   },
+   "core": {
+    "heartBus": 1,
+    "tool": "gauge",
+    "tone": 260.141,
+    "session": "running",
+    "heart": "ROOM",
+    "level": 3,
+    "eventsMax": 59,
+    "deferred": 2,
+    "played": 29,
+    "dropped": 2,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 34.209,
+   "label": "gauge in band",
+   "beat": {
+    "held": false,
+    "gain": 0.8,
+    "amp": 0.45,
+    "pan": 0.18,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": false,
+    "v": 0.4,
+    "flow": 1,
+    "hz": 172.6
+   },
+   "gauge": {
+    "on": true,
+    "v": 0.6,
+    "zone": 0,
+    "hz": 293.7,
+    "inBand": true
+   },
+   "counts": {
+    "beats": 20,
+    "late": 0,
+    "takes": 1,
+    "puts": 1,
+    "nears": 0,
+    "shuts": 1,
+    "opens": 1,
+    "squeezes": 2,
+    "gauges": 1,
+    "wireStops": 1
+   },
+   "core": {
+    "heartBus": 1,
+    "tool": "gauge",
+    "tone": 293.7,
+    "session": "running",
+    "heart": "ROOM",
+    "level": 3,
+    "eventsMax": 59,
+    "deferred": 2,
+    "played": 29,
+    "dropped": 2,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 35.711,
+   "label": "gauge above",
+   "beat": {
+    "held": false,
+    "gain": 0.8,
+    "amp": 0.45,
+    "pan": 0.18,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": false,
+    "v": 0.4,
+    "flow": 1,
+    "hz": 172.6
+   },
+   "gauge": {
+    "on": true,
+    "v": 0.86,
+    "zone": 1,
+    "hz": 329.6,
+    "inBand": false
+   },
+   "counts": {
+    "beats": 20,
+    "late": 0,
+    "takes": 1,
+    "puts": 1,
+    "nears": 0,
+    "shuts": 1,
+    "opens": 1,
+    "squeezes": 2,
+    "gauges": 1,
+    "wireStops": 1
+   },
+   "core": {
+    "heartBus": 1,
+    "tool": "gauge",
+    "tone": 329.6,
+    "session": "running",
+    "heart": "ROOM",
+    "level": 3,
+    "eventsMax": 59,
+    "deferred": 2,
+    "played": 29,
+    "dropped": 2,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 38.407,
+   "label": "gauge let down",
+   "beat": {
+    "held": false,
+    "gain": 0.8,
+    "amp": 0.45,
+    "pan": 0.18,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": false,
+    "v": 0.4,
+    "flow": 1,
+    "hz": 172.6
+   },
+   "gauge": {
+    "on": false,
+    "v": 0,
+    "zone": -1,
+    "hz": 293.7,
+    "inBand": true
+   },
+   "counts": {
+    "beats": 20,
+    "late": 0,
+    "takes": 1,
+    "puts": 1,
+    "nears": 0,
+    "shuts": 1,
+    "opens": 1,
+    "squeezes": 2,
+    "gauges": 1,
+    "wireStops": 1
+   },
+   "core": {
+    "heartBus": 1,
+    "tool": "model",
+    "tone": 293.7,
+    "session": "running",
+    "heart": "ROOM",
+    "level": 3,
+    "eventsMax": 59,
+    "deferred": 2,
+    "played": 29,
+    "dropped": 2,
+    "stolen": 0,
+    "nodes": 88
+   }
+  },
+  {
+   "t": 38.407,
+   "label": "end",
+   "beat": {
+    "held": false,
+    "gain": 0.8,
+    "amp": 0.45,
+    "pan": 0.18,
+    "follow": 0
+   },
+   "squeeze": {
+    "on": false,
+    "shut": false,
+    "v": 0.4,
+    "flow": 1,
+    "hz": 172.6
+   },
+   "gauge": {
+    "on": false,
+    "v": 0,
+    "zone": -1,
+    "hz": 293.7,
+    "inBand": true
+   },
+   "counts": {
+    "beats": 20,
+    "late": 0,
+    "takes": 1,
+    "puts": 1,
+    "nears": 0,
+    "shuts": 1,
+    "opens": 1,
+    "squeezes": 2,
+    "gauges": 1,
+    "wireStops": 1
+   },
+   "core": {
+    "heartBus": 1,
+    "tool": "model",
+    "tone": 293.7,
+    "session": "running",
+    "heart": "ROOM",
+    "level": 3,
+    "eventsMax": 59,
+    "deferred": 2,
+    "played": 29,
+    "dropped": 2,
+    "stolen": 0,
+    "nodes": 88
+   }
+  }
+ ],
+ "pass": true,
+ "passed": 28,
+ "of": 28,
+ "ctx": {
+  "sampleRate": 48000,
+  "baseLatency": 0.005333333333333333,
+  "outputLatency": 0.032
+ }
+}

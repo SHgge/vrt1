@@ -38,6 +38,11 @@ T-010 V4 (D-053 / D-054, 2026-12-11): part T adds the cues of the V4 lesson (ste
 habit, quiz, score, pause handle) and a soft music bed for the END room: 10 new ids (93 in all), same graph (88 nodes,
 no new node, voice or panner); data and behaviour in `src/audio/u02-sound.js` (boot-u02), a cue-request log in the
 engine; bio teacher-spec 1.3 item 4 (no reward cue on a step of disease) is the binding rule. Offline only, not by ear.
+T-011 HANDS (D-055 to D-058, 2026-12-12): part U adds the sounds of the hands layer behind `hands=1` (slice A "the heart
+in your hands", slice B "you are the doctor"): 7 new ids (100 in all), same graph (88 nodes, no new node, voice or
+panner); `src/audio/hands-sound.js`, loaded only in the lazy `hands` chunk; two small hooks in the main chunk (a cue
+that starts ON a beat of the ring, one frame hook). One open bio question (U.6, FN-H-S1: may the HEARD beat of the copy
+weaken with the pinch? Built switchable, shipped off: F-162 says never). Offline and a realtime smoke test, not by ear.
 
 What this document is: the complete sound design as a list, keyed to the step ids of `docs/lesson/SCENES.md` (third
 revision, 5528227 of 2026-12-03, not yet reviewed). Code in `src/audio/*` cites the cue ids (`SND-...`). Implemented in
@@ -1609,6 +1614,8 @@ table and a later FACTS row differ, the FACTS row holds.
 | The noise buffer | Generated at page load from a pseudo-random table in project code | The repository's own | none |
 | The 13 cues of Update 01 (part I; built in T-007 Wave B1, 913411f) | Synthesised at run time by project code in `src/audio/*` on the existing chains (oscillators, the shared noise buffer, `PeriodicWave` tables built in code); no recorded classroom ambience, heart sound or sample | The repository's own | none |
 | The 5 cues of Update 02 (part V; built in T-008 Wave B, 2026-12-08) | Synthesised at run time by project code in `src/audio/*` on the existing chains (filtered shared noise, the heartbeat recipe of B.2, the `bell` wave table built in code); no recorded body, heart, blood, water or room sound, no sample | The repository's own | none |
+| The 2 cues of V.13 and the 10 cues of part T (T-009, T-010; `src/audio/u02-sound.js`) | Synthesised at run time by project code on the existing chains (filtered shared noise, sines, the `bell` and `octave` wave tables built in code; SND-END-MUSIC is the project's own melody, written as note data) | The repository's own; no third-party recording, sample, melody or wavetable | none |
+| The 7 cues of part U (T-011, the hands layer; `src/audio/hands-sound.js`) | Synthesised at run time by project code on the existing chains (the heartbeat recipe of B.2 on a pool voice, sines and the `octave` wave table, the shared noise buffer) | The repository's own; no third-party recording or sample | none |
 | HRTF data (only with the dev switch `?hrtf=1`) | Built into the browser | Part of the browser; not distributed by the project | none |
 | SND-VO-LINE (narration) | Not recorded | A licence row is required before any file is added (E.2) | none |
 
@@ -2601,5 +2608,225 @@ Production builds of 25e9161 with and without this set (`webpack --mode producti
 
 Count: 10 new ids (SND-STATE, SND-COMPARE, SND-QUIZ-RIGHT, SND-QUIZ-OTHER, SND-SORT, SND-HABIT, SND-SCORE,
 SND-PAUSE, SND-RESUME, SND-END-MUSIC), 93 in all. Nodes 88, panners 2, voices at most 8: unchanged.
+
+## U. Hands (T-011, `hands=1`): the heart in your hands, the rescue by hand
+
+Why: D-055 (the owner: "too boring, like a recording; children want to try things with their own hands"), D-056 /
+D-057 / D-058 (a hands layer behind the link flag `hands=1`; slice A "the heart in your hands", slice B "you are the
+doctor"). Sources: `docs/lesson/V5-HANDS-ON-STUDY.md` C.3 (the sound-designer's row: the beat in sync with the haptic
+ticks, a neutral "flow falls" layer), `docs/reviews/bio-2026-12-12-hands-on-mechanics.md` A.1, A.2 and the rulings on
+M-02, M-03, M-15, M-23, `src/sim/heart-squeeze.js` (`out.narrowing`, `out.flow`, `out.beat`), `src/sim/rescue-v5.js`
+(`out.pressure`, `out.zoneState`, `RESCUE_EVENT.wallStop`). Everything is synthesised in code (own code, no file, no
+sample, no licence beyond the project's). Nothing here is heard without `hands=1`: route V4 is unchanged.
+
+### U.0 The rules
+
+1. NEUTRAL. Taking, squeezing and shutting an artery are steps of disease on a model: T.0's rule holds. None of the
+   seven ids is in `REWARD_CUES`; none rises, resolves or warms. The rescue's one warm moment stays SND-MDL-RETURN
+   (the flow back after the stent), unchanged.
+2. ONE CLOCK. The copy's beat is not timed by the scene: it is written on the engine's beat ring, at the audio time of
+   the body's own beat. The haptic tick comes from the same ring (the cycle driver's beat index flips on the frame the
+   first sound leaves the speaker), so the heard, the felt and the seen beat are one.
+3. ONE HEART HEARD (F-162, FN-U-S3). While the copy's beat sounds, the room beat is 12 dB down; the two are the same
+   recipe at the same instant and fuse into one beat, placed at the copy. The body's heart and the monitor beat on
+   in the picture.
+4. THE HEARD BEAT NEVER GETS WEAKER. F-162's condition for a beat that sounds at a heart model (FN-U-S3, FN-V-S1): "one
+   identical sound in every state, never weaker or different after the blockage, never 'the sound of the muscle'"; I.2
+   rejected "2 dB softer after the blockage" for the same reason. Bio's 0.67-0.8 (review 2026-12-12 A.1, D-058 (1)) is
+   the HAPTIC beat. The coordinator's brief asked for the sound to follow the sim's `beat` too; that is built and one
+   constant away (`HAND_BEAT.follow`), and stays 0 until bio rules (U.6, FN-H-S1).
+5. THE SQUEEZE SOUNDS LIKE A SQUEEZE, NOT LIKE BLOOD. SND-SQUEEZE is a tone (the lesson's instrument vocabulary, as
+   the Scene 4 gauge), never a hiss or a jet: a narrowed coronary artery is not heard (F-165), and no model's flow
+   sound changes with a narrowing (FN-U-S1). Its PITCH follows the finger; its LEVEL follows the model's flow, which
+   is flat until the artery is four fifths shut (F-065, F-187) and gone at the shut: the ear gets the "first surprise"
+   too. At the shut there is silence under the fingers (A.2: silence is a tool).
+6. NO NEW NODE, VOICE OR PANNER (D.2: 88 nodes, 2 `PannerNode`). The beat and the one-shots are world-pool voices; the
+   two layers use the tool chain, which already carries every placed sustained sound, one at a time (I.1). Nothing is
+   allocated per frame; at most 59 parameter events in a frame of the realtime test (64 allowed).
+7. EVERY CALL IS A NO-OP BEFORE THE UNLOCK (nothing sounds, nothing is kept for later). Every calm state ends the two
+   layers with the stage (the core's `cutForCalm`: they are tool-chain sounds), refuses the one-shots and the beat
+   (world bus) and writes the heartbeat bus back; nothing restarts until the scene calls again. "Heartbeat: monitor
+   only" (C.8) silences the copy's beat as well: it is a heartbeat sound; the haptic tick stays.
+
+### U.1 The cues
+
+Levels dB rel. REF, design (the loudest moment) / measured (offline, alone, loudest 100 ms; layers: RMS). References
+measured in the same render: SND-STATE `mark` -12.5, SND-UI-PRESS -15.4, SND-UI-HOVER -26.4, SND-S4-CONTACT -11.2.
+
+| Id | Class | Call it when | Built as | Bus, place | Design / measured | Source / licence |
+|---|---|---|---|---|---|---|
+| SND-HAND-BEAT | neutral (state) | `handsSound.beat(object, gain)` once per beat with the haptic tick while the copy is in a hand (slice A, H1). Not a `playCue` id for scenes: it would be late by the output latency | The room beat's own recipe (B.2, `BEAT_RECIPE`: lub 100 -> 52 Hz, dub 124 -> 70 Hz 320 ms later and 3.2 dB softer, each with its octave partial and a skin noise 2 dB under the room beat's) as one cue of two hits on ONE world voice, started at the clock time of the ring's next beat (written 150-250 ms ahead, never late: a beat seen under 30 ms ahead is skipped). Amplitude and pan are taken when it is written: the inverse law of D.4 from the point between the ears (8 cm behind the camera), pan towards the copy held at 0.7 at most | world; the copy (`object`) | U.2: -3 within 0.20 m, -10 at 0.45 m, never under -14 (on the heartbeat's scale: BODY -8, GAUGE -4) / -9.0 at amplitude 1, -16.0 at an arm's length (the room beat at -8 reads -13.8) | synthesised, own code |
+| SND-HAND-NEAR | neutral (input) | Optional: a hand comes within reach of something (the layer's highlight on) | One sine tick, D5 (587 Hz), 8 ms + 20 ms; at most three a second | world; the object | -16 / -28.2 | synthesised |
+| SND-HAND-TAKE | neutral (input) | Something comes to the hand (grab, or a pull's arrival) | A light lift of air (band-pass 500 -> 800 Hz, 60 ms) over one soft A3 (220 Hz) | world; the object | -8 / -16.4 | synthesised |
+| SND-HAND-PUT | neutral (input) | It is set down (on its stand, in a zone) | One soft G3 (196 Hz with its octave) on a low thud (low-pass 500 Hz): no fall, no chime | world; the object | -8 / -17.0 | synthesised |
+| SND-SQUEEZE (layer) | neutral (state) | `handsSound.squeeze(v, flow, object)` every frame while the copy is held: v = the sim's `narrowing`, flow = its `flow` | Tool chain: a sine E3 (164.8 Hz) at the first touch rising a whole tone to F#3 (185 Hz) at the shut, its octave 3 dB under it (small speakers), a little air (band-pass 350 Hz, Q 1.5, fixed, never swept); the whole layer x flow^1.5 (the lesson's flow law). On above a narrowing of 0.03 (attack 0.25 s), off under 0.015 (0.35 s) and at the shut (0.12 s); followed at most every 0.12 s by ramps of 0.1 s | world (tool chain's 3D place); the copy | tone -17, octave -20, air -22 / -14.0 RMS at flow 1 (the same at a narrowing of 0.2 and of 0.8) | synthesised |
+| SND-SQUEEZE `shut` | neutral (mark) | By itself when v reaches 1 (the sim's shut) | One soft F#3 with its octave (where the tone had got to) on a low thud, 0.2 s; no fall. At the level of SND-STATE `mark` | world; the copy | -7 / -12.5 | synthesised |
+| SND-SQUEEZE `open` | neutral (mark) | By itself when v leaves 1 (the hand lets go, or the model opens after 60 s) | A breath (low-pass 420 Hz, 80 ms + 220 ms) with a quiet E3 (where the tone starts): no rise, no warmth, no pad (HAND.fbr.4: a real blockage does not let go like this) | world; the copy | -7 / -13.5 | synthesised |
+| SND-GAUGE (layer) | neutral (state) | `handsSound.gauge(v, zoneState, object)` every frame while the gauge is live: v = the sim's `pressure` (0..0.9), zoneState -1 / 0 / 1 | Tool chain: a sine G3 (196 Hz) at no pressure rising a fifth to D4 (293.7 Hz) at the band's lower edge; IN THE BAND it holds D4 and its octave joins (1 dB up): the steady state; ABOVE the band a plain E4 (329.6 Hz), the octave gone: a flag, never an alarm; a soft air (band-pass 380 Hz). On above a pressure of 0.03 (0.15 s), off under 0.015 (0.3 s, the pitch kept) | world (tool chain); the gauge | under -11, in the band -10 with the octave -17, above -11 / -10.3, -8.7, -10.3 RMS | synthesised |
+| SND-WIRE-STOP | neutral (state) | `handsSound.wireStop(object)` at `RESCUE_EVENT.wallStop` (the tip pressed against the wall: the wire only stops). Not at `wireAcross`: that moment is a step reached, the lesson's SND-STATE `mark` | One dull tap: D3 (147 Hz with its octave), 8 ms + 70 ms, on a low thud; the same every time, at most one in 0.4 s. Not SND-S4-CONTACT (that one is the wire reaching the clot) and not SND-UI-RETRY (nothing went wrong: F-228) | world; the wire's tip or handle | -6 / -14.6 | synthesised |
+
+Unchanged in slice B: SND-S4-DEFLATE and SND-S4-WITHDRAW (played by `u02-sound.js` from the section story's own
+after-stent timeline, V.13, when the scene drives the story with `world.cut.setTools(o.toolsV)`), SND-MDL-RETURN (the
+world's, at the flow back). The lever's loops (SND-S4-WIRE, -INFLATE, -STENT) do not play by themselves without the
+lever; the wire's texture while the hand pushes can be had with the existing `playCue('SND-S4-WIRE', { object })` /
+`stopCue('SND-S4-WIRE')` (not while the gauge sounds: one chain).
+
+### U.2 The copy's beat and the room beat
+
+The distance law ("the engine's distance model"). The engine has two `PannerNode`s (heartbeat, tool chain: D.4,
+inverse distance, reference 1.3 m, rolloff 1); with that reference nothing changes inside an arm's reach. The copy's
+beat is a pool voice, so the same law is computed where the beat is written, with this cue's OWN REFERENCE DISTANCE,
+0.20 m: gain = 0.20 / max(d, 0.20), d from the point between the ears. Why 0.20: a 12 cm heart on the palm, held beside
+the headset, has its centre 0.18-0.20 m from the middle of the head; the full level is reached where the hand can
+actually arrive, not inside the head.
+
+| Copy at | d | Level (heartbeat scale) | Pan |
+|---|---|---|---|
+| beside an ear | <= 0.20 m | -3 | 0.7 towards that ear (about 12 dB between the ears: the far ear still hears it, F.2) |
+| half way | 0.30 m | -6.5 | by its direction |
+| in the hand in front of the chest ("an arm's length") | 0.45 m | -10 | about 0.2 |
+| on its stand (0.55 m from the eye) | 0.63 m | -12.9 (not played there: no beat without a hand) | 0 |
+| floor | >= 0.71 m | -14 | - |
+
+So to an ear: 7 dB up for the beat and 11 dB up in that ear; back at the chest it is 2 dB under what the room beat was.
+
+The mix while the copy is held (from the first `beat()` to 1.5 beats after the last, or to `put()` / `drop()`):
+
+| Layer | Before | Copy held | Why |
+|---|---|---|---|
+| Room beat (SND-HRT-BODY, HEART bus) | -8 at the body's heart | 12 dB down (-20), in 0.4 s; back in 1.0 s | One heart heard (rule 3). Never cut: the bus is not closed, and a copy beat that a busy pool dropped would still leave a beat |
+| Copy's beat | - | -10 at the chest, -3 at an ear, on the same audio sample as the room beat (measured: the two onsets 0.6 ms apart) | The two fuse; the place is the copy |
+| SND-BODY-FLOW, room tone | floor -19 / swell -9, -13 | unchanged | The body's flow is the body's |
+| The whole mix at L0 (RMS) | -7.5 | -7.6 at the chest, -6.9 at an ear (that ear -6.2, the other -7.7) | Taking the copy changes the place of the beat, not the loudness of the room |
+
+The duck is re-written with every copy beat (2 events), so a resumed context or any other writer of the bus cannot
+leave the room beat up while the copy is held. SND-TIME-HOLD's own duck (V.13, -9) is at L3 and cannot meet it.
+
+### U.3 Measured (2026-12-12)
+
+Offline (48 kHz, cut 0, the real `buildGraph` + `createAudioCore` pumped every 10 ms inside the render, the module's
+own frame hook after each pump, the scene's calls the real `handsSound.*` calls; harness and figures:
+`docs/research/evidence/T-011/sound/`; WAVs in `.claude/state/T-011-sound-wav/`, not in git). dB rel. REF.
+
+| What | Measured | Note |
+|---|---|---|
+| Calibration: room beat alone (GAUGE, -4) against the copy's beat alone at the same nominal level | RMS -18.1 / -18.2; loudest 100 ms -9.3 / -9.5 | level with each other (`WAVE_DB` 2.9); the copy's spectrum: centroid 109 Hz (room 113), above 1 kHz -42 dB |
+| Sync: first sample over the threshold after each beat's clock time, 8 beats | room 6.5-8.7 ms, copy 5.9-8.1 ms (each copy onset 0.6-0.8 ms before the room's) | sample-locked; the cue was written 149-250 ms ahead |
+| The two beats without the room's noise (room beat BODY -8), per beat, loudest 100 ms | room alone -13.8; copy at the chest -16.1 (-16.5 to -15.8); at the right ear -6.6 (-6.8 to -6.3), right channel 11.1 dB over the chest's, left unchanged; back -16.0; room again -13.9 | beat-to-beat spread 0.7 dB at most: no flutter from the two beats meeting |
+| Slice A in the room (L0): before / held at the chest / at the ear / after | RMS -7.5 / -7.6 / -6.9 / -7.6; sample peak -22.0 dBFS at most | HEART bus 1 -> 0.251 -> 1 |
+| SND-SQUEEZE alone: first touch / flat / at four fifths / closing / shut / after the open mark | -17.8 (attack) / -13.8 / -14.0 / -18.2 / silence / silence; steepest 5 ms rise 5.2 dB | the level does not move from 0.2 to 0.8 narrowing; centroid 246 Hz, above 1 kHz -25.8 dB |
+| SND-SQUEEZE in the room: held / squeezing / shut / after | -8.0 / -7.2 / -7.7 / -7.8 | adds 0.8 dB while squeezing |
+| SND-GAUGE alone: under / in the band / above / let down | -10.3 / -8.7 / -10.3 / silence 0.3 s later | centroid 324 Hz, above 1 kHz -26.3 dB |
+| Slice B in the section's room (L3, flow blocked): room / under / in the band / above / flow back | -12.4 / -8.3 / -7.3 / -8.5 / -3.0 (SND-MDL-RETURN, unchanged) | the return stays the loudest and the only warm moment |
+| Calm view with the copy in the hand and the finger on the artery | tool `squeeze` -> `off`, HEART bus 0.251 -> 1, the window -9.9 (room tone only); after "continue" nothing until the scene calls; then both back | rule 7 |
+| "Monitor only" | 0 copy beats asked, HEART bus 0 | rule 7 |
+| Events in one 10 ms pump | 52 at most (slice B with the session start and the return), 44 in slice A | <= 64 |
+| Sample peaks | every one-shot -33.0 dBFS or lower alone; the copy's beat -30.9 dBFS at amplitude 1 | C.2: <= -14 |
+| Nodes, voices | 88 before and after; 0 voices stolen in every render | D.2 |
+
+Realtime, through the real engine (`unlockAudio`, `updateAudio` every 11 ms, `beat()` from the engine's own beat
+event; headless Chrome, muted; `harness/rt.template.js`): 28 of 28 checks - nothing counted before the unlock; one copy
+beat per beat while held, none late; bus 0.251 while held; chest 0.45 / pan 0.18, ear 1.0 / pan 0.7; the squeeze on the
+tool chain at 180.8 Hz for a narrowing of 0.8; shut and open marks once each; calm cuts everything and nothing restarts
+by itself; `put()` ends the beat at once; "monitor only": no copy beat; wire stop once (the second inside 0.4 s
+refused); the gauge at 260 Hz / 293.7 Hz with its octave / 329.6 Hz, then the chain back to the section's flow; at most
+59 events in a frame; 88 nodes; no voice stolen; the copy's beats are not in the cue log (the one-shots and the marks
+are); no console warning or error. Regression of the shared engine (the `trigger` and frame-hook edits): QA-SND-8
+`?dev=u02-audio&selftest=1` 94 of 94 PASS on 2026-12-12 (headless, realtime, 270 s, one run; 88 nodes, at most 53
+events in a frame, 0 cues dropped, voices at most 5, no console line with "AudioContext"; the hook is not installed in
+that scene).
+
+Not measured: anything by ear, the Quest 3S speakers, the real output latency against the haptic actuator (U.5).
+
+### U.4 The scene's calls (asks of other owners; no edit made to their files)
+
+`import { handsSound } from '../audio/hands-sound.js';` in a module of the lazy `hands` chunk, and nowhere else.
+
+- xr-interaction-engineer, every grabbable at once (`src/core/hands-world.js`, in the layer's `onEvent`; the events
+  carry the id, `layer.getGrabbable(e.id).object` is the object): `grab` -> `handsSound.take(object)`; `dock` and
+  `drop` -> `handsSound.put(object)`; `highlight` -> `handsSound.near(object)` (optional). This gives the onboarding
+  ball, the ring and every later token their sounds; the haptic `grab` / `near` pulses are their twins.
+- xr-interaction-engineer, slice A (`src/core/hands-heart.js`):
+  - `onGrab`: `handsSound.beat(copy.group, out.beat);` (optional: the copy's first beat then sounds with the first
+    tick instead of the second) - `onRelease`: `handsSound.drop();`
+  - `update`, every frame after `show(1)`: `handsSound.squeeze(out.narrowing, out.flow, copy.group);`
+  - in the beat block, beside `hands.heartbeat(holder, out.beat)` and under the same `holder && !calm`:
+    `handsSound.beat(copy.group, out.beat);`
+  - `leave()`: `handsSound.stop();`
+  - without the `onEvent` wiring above: `handsSound.take(copy.group)` in `onGrab`, `handsSound.put(copy.group)` in
+    `onDock` (the form the byte figure of U.7 was built with);
+  - the haptic dub: `HANDS.beatGapS` is 0.28 s, the heard dub is 0.32 s after the lub (F-162; `DUB_OFFSET`, exported
+    by `src/audio/engine.js`): please use that constant, so the second tick meets the second sound.
+- xr-interaction-engineer, slice B (`src/scenes/hands-rescue.js`, in `update` after `const o = sim.update(...)` and
+  the `paused` return; its names):
+  - every frame: `handsSound.gauge(o.gaugeLive ? o.pressure : 0, o.zoneState, pump, sim.geometry.zone[0]);`
+  - `if (ev & E.wallStop) handsSound.wireStop(wireHold);` (when `contact` is wired; today it is `false`, so the cue
+    is built and waits);
+  - `leave()`: `handsSound.stop();`
+  - with the `onEvent` wiring above the torquer and the inflator get `take` / `put` by themselves;
+  - optional twins from ids that exist: each stroke's haptic tick -> `playCue('SND-S4-WIRE', { variant: 'mark',
+    object: wireHold })` (-12, the route-mark tick of B.9); an accepted key of the call pad -> `playCue('SND-UI-PRESS')`
+    (a wrong key: nothing, as in the picture);
+  - nothing for `bandIn` / `bandOut` (the state is the cue) and nothing warm for `stentOpen` (the artery is still
+    shut by the balloon: RESC.cap.10); `flowBack` -> `section.flowReturn()` as it is (SND-MDL-RETURN);
+  - not while the gauge sounds: the lever's loops (one chain; the gauge would give way and come back).
+- lesson-designer, slice B: `wire-across` and `stent-open` may take SND-STATE `mark` (neutral; the rescue is not a
+  step of disease, so SND-UI-DONE at `flow-back` is allowed and is the lesson's choice; the warm cue is the world's).
+- lesson-designer (`src/lesson/hands-beats.js`): drop `sndMark()` at `artery-shut` (SND-SQUEEZE `shut` is that mark
+  now, in the cue log as `SND-SQUEEZE`; kept, the two sound together as F#3 + B3, a fourth: not wrong, one too many).
+  `sndStop()` at the fall stays. No SND-UI-DONE in H1 (T.0). When a voice line plays over these (D-050), nothing needs
+  a call: narration is not built; when it is, its duck of C.6 must compose with the copy's duck of the HEART bus.
+- qa-verifier: a `hands` section for QA-SND-8 or the `?dev=hands&slice=heart` selftest from `handsSound.report()`
+  (`beat.held`, `beat.amp`, `beat.pan`, `squeeze.on / shut / hz`, `gauge.on / inBand / hz`, `counts`); the driver's
+  `no-disease-reward` needs no change (none of the new ids is a reward).
+
+### U.5 Device check to queue (proposal; the main session numbers it; unverified)
+
+DC-SND-31, with DC-093 (slice A) in one sitting; Quest 3S built-in speakers, the classroom volume step of DC-SND-03,
+`?dev=hands&slice=heart` once the calls of U.4 are in; an adult first.
+
+1. THE LUB-DUB AT THE EAR. Take the copy, hold it in front of the chest for 10 s, bring it slowly to one ear, hold
+   5 s, then to the other ear, then back. (a) Is ONE heartbeat heard, coming from the hand, or two (the room's and
+   the copy's)? (b) Does it get clearly louder at the ear, and is that pleasant or too much (flinch, leaning away)?
+   (c) Does it stay soft but audible in front of the chest? (d) Tick and thump together, both halves, or one after the
+   other? Pass: one beat; clearly louder; no flinch; together. Fail (a): `HAND_BEAT.roomDb` -12 -> -18. Fail (b) too
+   much: `nearDb` -3 -> -5; too little: `refM` 0.20 -> 0.15. Fail (d): the dub's gap (U.4) or the latency of U.3.
+2. THE SQUEEZE. Squeeze slowly to the end. (a) Is the soft tone heard at all on the speakers, and does it follow the
+   finger? (b) Is it "pressing something" and not "a sound of blood" or an alarm? (c) Shut: is the mark noticed, and
+   the silence after it? (d) Let go: neutral, or does it sound like a reward? Fail (a): `toneDb` / `octaveDb` up 3 dB.
+3. THE CLASSROOM. A second headset 1 m away with the copy at its wearer's ear: is the beat heard by the neighbour
+   (C.4)? Pass: not heard.
+4. Slice B, when built: is the band found with the eyes closed (the steady D4 with its octave)? Does "above the band"
+   read as a note, not as an error? Is the tone bearable for a real 20 s hold? Fail: the gauge 3 dB down.
+
+### U.6 Honesty, the open bio question, teacher guide
+
+Every sound is made by the computer: the honesty note of A.3 covers the seven ids. H.4 gains the row "All T-011 hands
+cues: synthesised at run time by project code; the repository's own; no file".
+
+| Need | Question | Default until ruled |
+|---|---|---|
+| FN-H-S1 | May the HEARD beat of the hand-held copy be softer while the fed area's contraction is down (the sim's `beat`, 0.67-1, as the haptic beat of review 2026-12-12 A.1), as "the model's push made audible"? Against it: F-162 (FN-U-S3, FN-V-S1: "never weaker or different after the blockage, never 'the sound of the muscle'"), F-163 (the loudness of the sounds is unverifiable), I.2's four reasons. For it: felt and heard would agree | NO: `HAND_BEAT.follow` 0, the sound keeps its level and only the haptic follows `beat`. If yes: `follow` 1 (-3.5 dB at 0.67), one constant in `src/audio/hands-sound.js`, and the room beat should then follow too, or the two hearts sound different |
+| FN-H-S2 | The copy's beat is the SAME beat as the body's, moved to the hand (rule 3): confirm that "one heart heard, at the copy" satisfies "the body's heart stays in its place and keeps beating" (review A.1 fix 1) for the ear as it does for the eye | Yes as built: the body's beat is ducked, never cut, and returns in 1 s |
+| FN-H-S3 | SND-SQUEEZE's level follows the model's flow (flat to four fifths, silent at the shut) and its pitch the finger; SND-GAUGE marks the band by a steady note: confirm neither reads as a body sound (F-165, F-166) | As built: tones, the lesson's instrument vocabulary |
+
+Sentence for the teacher guide's sound paragraph (English intent; the Mongolian is SCRIPT's, after bio): "The beat
+you hear from the heart model in your hand is the same computer-made beat as the body's, brought close: it does not
+change when you pinch the artery. What changes is how the pinched area moves, and the beat you feel."
+
+Never said: that a pinched or narrowed artery "can be heard"; that the heart "sounds weaker"; that the tone of the
+squeeze or of the gauge is a sound of the body.
+
+### U.7 Bytes, count
+
+Production builds of 05d17e2 with and without this set and the calls of U.4 in `hands-heart.js` (`webpack --mode
+production`, gzip -9 per file): main chunk (`index.bundle.js`) 967,283 -> 967,397 B (+114; gzip 267,906 -> 267,962,
++56: the cue's `at`, the frame hook); `hands` chunk 65,764 -> 72,549 B (+6,785; gzip 25,385 -> 28,112, +2,727);
+`boot-u02`, `boot-shared`, `boot-scene1` +0. A link without `hands=1` fetches the 56 B and nothing else: the cues and
+their code are in the `hands` chunk because `hands-sound.js` is imported only from it.
+
+Count: 7 new ids (SND-HAND-BEAT, SND-HAND-TAKE, SND-HAND-PUT, SND-HAND-NEAR, SND-SQUEEZE, SND-GAUGE,
+SND-WIRE-STOP), 100 in all. Nodes 88, panners 2, voices at most 8: unchanged. Cue slots: 16 of the core's 24 spare
+(`CUE_SLACK`) are used when both `boot-u02` and `hands` are loaded.
 
 End of document.

@@ -332,6 +332,8 @@ export function createAudioCore(graph) {
 			// Per-play pans of the hits with a slot (SND-S2-ENGULF arrivals).
 			pans: new Float32Array(8),
 			nPans: 0,
+			// T-011: clock time the cue starts at (0 = at once).
+			at: 0,
 		});
 	let rnd = 0;
 	// Per-cue rate limits and counts of THIS core (C.2, C.5, B.8).
@@ -1592,6 +1594,8 @@ export function createAudioCore(graph) {
 			v.qLen = 0;
 			stats.voicesStolen++;
 		}
+		// T-011: a cue written ahead, on the beat clock (SND-HAND-BEAT).
+		if (trig.at > 0) start = Math.max(start, ctxAt(trig.at));
 		if (compiled.usesOsc) {
 			if (compiled.wave === 'sine') v.osc.type = 'sine';
 			else v.osc.setPeriodicWave(g.waves[compiled.wave]);
@@ -1668,9 +1672,11 @@ export function createAudioCore(graph) {
 
 	/**
 	 * Queues a cue. Returns false if it is unknown, rate-limited, stacked
-	 * on itself, or not allowed in the current state.
+	 * on itself, or not allowed in the current state. `at` (T-011): the
+	 * clock time its first hit sounds at, inside the look-ahead (a beat of
+	 * the ring: the cue is then sample-locked to that beat); default now.
 	 */
-	function trigger(id, variant, pan, count, amp, pans, nPans, duration) {
+	function trigger(id, variant, pan, count, amp, pans, nPans, duration, at) {
 		const kind = CUE_KIND[id];
 		const v = variant === undefined || variant === null ? null : String(variant);
 		if (kind && !(v && CUES[id] && CUES[id].variants[v])) {
@@ -1719,6 +1725,7 @@ export function createAudioCore(graph) {
 		tr.count = count || 1;
 		tr.amp = amp === undefined ? 1 : amp;
 		tr.pitch = cue.jitter ? 1 + cue.jitter * RANDOM[rnd++ & 63] : 1;
+		tr.at = at > 0 ? at : 0;
 		tr.nPans = 0;
 		if (pans && nPans > 0) {
 			tr.nPans = Math.min(tr.pans.length, nPans);

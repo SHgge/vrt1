@@ -1033,6 +1033,18 @@ export function withAudioCore(fn) {
 	return r;
 }
 
+/**
+ * T-011: fn(core, listener, clock) once per rendered frame, after the pump
+ * and the places (the hands layer's sounds, src/audio/hands-sound.js, in
+ * the `hands` chunk: the copy's beat on the beat ring, the squeeze and
+ * gauge layers). One hook; null removes it. Called before the unlock too
+ * (the silent core: `core.graph.ctx` is null).
+ */
+let frameHook = null;
+export function setAudioFrameHook(fn) {
+	frameHook = fn || null;
+}
+
 /** The balloon / mesh-tube gauge: needle 0..1 (pitch 220 -> 330 Hz) and
  *  whether it is inside the band (the fifth joins, -3 dB). */
 export function setToolGauge(needle, inBand) {
@@ -1423,6 +1435,7 @@ export function updateAudio(nowMs = performance.now()) {
 	lastPumpMs = t0;
 	writePlaces();
 	emitBeats();
+	if (frameHook) frameHook(core, listenerObject, clock);
 	if (running) countVoices();
 	const span = performance.now() - t0;
 	const slot = spanTotalFrames % SPAN_WINDOW;
