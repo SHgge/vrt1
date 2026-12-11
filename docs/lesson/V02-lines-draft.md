@@ -3,8 +3,8 @@
 RETIRED 2026-12-08 (T-008 Wave B): moved into SCRIPT sections 38-39 (`docs/content/SCRIPT.md`; bio round 2 and the
 D-040 re-ruling). SCRIPT is the only source of the route V lines; this file is kept as history and is not read by any tool.
 
-EXCEPTION: section 4 at the end (added 2026-12-11 17:03 +0800, D-052, T-009) is an OPEN draft for the
-biomedical-content-expert. It is not in SCRIPT and no build reads it.
+Section 4 at the end (added 2026-12-11 17:03 +0800, D-052, T-009) is CLOSED as well: moved to SCRIPT section 44
+(V4-02.cap.3, PROV pending the teacher; `docs/reviews/bio-2026-12-11-closeup.md` item 2). Kept as history.
 
 Owner: lesson-designer. Status: DRAFT for the biomedical-content-expert (T-008 Wave A round 1, 2026-12-07). Nothing here
 is final student text: every NEW line below must be reviewed and moved into `docs/content/SCRIPT.md` by the expert (Wave A
@@ -137,7 +137,11 @@ capsule (V-10); verbs of the ride from G-199 (V-7).
 7. The ride's time value: each ride shows «{F}× удаан» (STRIP.fld.time.3) with the computed factor; no line claims the
    pod's speed is real.
 
-## 4. OPEN draft 2026-12-11: the D-052 wall close-up entry (T-009; for biomedical-content-expert)
+## 4. CLOSED draft 2026-12-11: the D-052 wall close-up entry (T-009)
+
+CLOSED 2026-12-11: accepted by biomedical-content-expert as drafted (`docs/reviews/bio-2026-12-11-closeup.md` item 2)
+and moved to SCRIPT section 44 (row V4-02.cap.3, PROV; narration №46 in NARRATION.md). SCRIPT is the source; the
+text below is history. Built in u02-lesson.js W4 (the close-up's first page) and plan-u02.js W4-01.
 
 Context: xr 3c607b2 wired the wall close-up L3W (M = WALL_MAGNIFICATION = 3000, computed) into W4. At age 15, after the
 section's dwell, one world fade into the close-up; the entry caption is today V.cap.1 BIG «Өсгөлт 3000×» +

@@ -387,14 +387,29 @@ all the way to the heart." "If an adult's chest hurts: do not wait, call 103 at 
 (bio 2026-12-09 V3.1 defect 3; F-104, F-154): "In a laboratory such a clot closes the artery in about 15 minutes; in a
 person it can take hours to days." The headset shows that hold «130× хурдан» (130 times faster).
 
-The wall close-up (W4, D-052; background for your answers, from the bio review of 2026-12-11, FACTS F-153 (h), F-215,
-F-216, F-217): the particles are drawn far larger than they are (the strip says how much), and the lining cells are
-drawn thicker than they are (strip note). In reality the particles enter along the whole artery and are held mainly
-where the lining works less well; the close-up shows the place where the deposit will grow. They cross the lining
-cells inside tiny bubbles; some passage between the cells is discussed, and how much each way carries is still being
-studied. The first fat gathers deep in the inner layer, before white cells arrive (the next part of the hold). The
-blood cells are hidden in the close-up (strip note). The demo routes keep the close-up shorter (one hold, to about
-19 years); the main and the short route take it to 25.
+The wall close-up (W4, D-052; background for your answers, from the bio reviews of 2026-12-11, FACTS F-153 (h),
+F-213, F-215, F-216, F-217): the particles are drawn far larger than they are (the strip says how much), and so are
+the pale fat droplets that form from them deep in the wall; the lining cells are drawn thicker than they are (strip
+note). In reality the particles enter the wall along the whole artery and are held mainly where the lining works less
+well; the close-up shows the place where the deposit will grow. They cross the lining cells inside tiny bubbles; some
+passage between the cells is discussed, and how much each way carries is still being studied. In young people's
+coronary arteries the first fat is often found deep in the inner layer, and white cells come to it later (the next part
+of the hold); in many teenagers a few fat-filled white cells are already there as well. The blood cells are hidden in
+the close-up (strip note). The demo routes keep the close-up shorter (one hold, to about 19 years); the main and the
+short route take it to 25.
+
+Mongolian version (DRAFT for the biology teacher's read: written by the biomedical-content-expert agent from GLOSSARY
+and this guide's «доод мөр»; no Mongolian teacher has read it yet; bio review 2026-12-11 close-up, C-1):
+
+> Ханын ойрын зураг (W4): холестерины хэсгүүдийг бодитоос хавьгүй том зурсан (хэд дахин томруулсныг доод мөрөнд
+> бичнэ); тэднээс ханын гүнд үүсэх цайвар өөхний дуслыг ч мөн томруулсан; дотор давхрааны эсийг бодитоос зузаан
+> зурсан (доод мөрөнд хэлнэ). Бодит байдалд холестерины хэсгүүд судасны бүх уртын дагуу хананд нэвтэрдэг ч дотор
+> давхрааны эс муу ажилладаг газарт голчлон үлддэг; ойрын зураг хуримтлал ургах газрыг харуулна. Тэд дотор давхрааны
+> эсийг маш жижиг бөмбөлөг дотор нэвтэрдэг; эсийн хоорондуур бага зэрэг нэвтрэх эсэхийг судлаачид хэлэлцдэг, аль зам нь
+> хэр их зөөдгийг одоо ч судалж байна. Залуу хүний титэм судсанд анхны өөх ихэвчлэн дотор давхрааны гүнд олддог,
+> цагаан эс түүн дээр дараа нь ирдэг (товч барих дараагийн хэсэг); олон өсвөр насныханд өөхөөр дүүрсэн цөөн цагаан эс аль
+> хэдийн байдаг. Ойрын зурагт цусны эсийг нуусан (доод мөрөнд хэлнэ). Демо хувилбарт ойрын зураг богино (нэг удаа
+> барина, 19 нас орчим хүртэл); үндсэн ба богино хувилбарт 25 нас хүртэл.
 
 Link presets for this version (the teacher's tools, no remote control): `route=short` (stations: the wire is already
 across, no second ride), `route=demo` / `route=demo5` (jury demo; demo5 without the wire, balloon and stent),

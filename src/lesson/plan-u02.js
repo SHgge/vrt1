@@ -146,15 +146,17 @@ export const U02_STEPS = Object.freeze([
 	// the section's dwell, three held stretches of about 4.4 s at 0.75 y/s,
 	// demo one 5 s stretch to 18.75; one fade back to the section at the
 	// close-up's last stop). Seconds: +20 main / short, +9 demo (two fades,
-	// the dwells WALL_CU.dwellS / endDwellS and the held seconds).
+	// the dwells WALL_CU.dwellS / endDwellS and the held seconds); +8 all
+	// routes for the close-up's first page V4-02.cap.3 (SCRIPT 44,
+	// readingAllowance(72), narration №46) before the lever appears.
 	{
 		id: 'W4-01',
 		moment: 'W4',
 		tier: 'SHORT',
-		t: { main: 155, short: 150, demo: 69 },
+		t: { main: 163, short: 158, demo: 77 },
 		on: ALL,
 		level: 'L3',
-		rows: ['V.cap.1', 'V4-02.cap.2', 'V4-02.fbr.1', 'V4-03.fbr.1', 'V4-05.fbr.2', 'V4-05.fbr.1'],
+		rows: ['V.cap.1', 'V4-02.cap.3', 'V4-02.cap.2', 'V4-02.fbr.1', 'V4-03.fbr.1', 'V4-05.fbr.2', 'V4-05.fbr.1'],
 		lines: { 'V4-02.fbr.1': [2], 'V4-03.fbr.1': [2], 'V4-05.fbr.2': [2], 'V4-05.fbr.1': [2] },
 		completes: "lever(time) stop at 65: three holds in the close-up L3W (15 -> 25, its last stop the 25 page; demo one, 15 -> 18.75), then the section's stops from that age (main, short 35 / 45 / 65; demo two, 35 / 65); tap=1 one press each; the fades in and out are the lesson's, never a completion",
 	},

@@ -415,6 +415,19 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 					if (ctx.aborted) return;
 					await settle(ctx);
 					mark('W4wall');
+					// SCRIPT 44 (V4-02.cap.3, narration №46): the close-up's first
+					// page names what is in view, under the computed BIG value (the
+					// explain layout, as V6-01's entry: UI C.2a keeps a CAPTION to
+					// one body line under a value); a watch page for its reading
+					// allowance (72 characters), the lever comes with V4-02.cap.2
+					// after it. The new term is marked in the text only (weight
+					// 700); there is no pointer, so nothing can point at the
+					// middle layer's rows (bio closeup item 2).
+					const first = panel(lines('V4-02.cap.3'), { value: world.magCaption(), term: termOf('V4-02.cap.3') });
+					stage.show('full', first);
+					ctx.page({ type: 'watch', chars: charsOf(first), hints: false });
+					await ctx.sleep(readingAllowance(72));
+					if (ctx.aborted) return;
 				}
 				if (cu.on) cu.hold();
 				else world.cut.holdAge();
