@@ -23,8 +23,7 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
 
 ## Next (ordered)
 
-1. T-008: bio round 2 + R13 licence -> E-004 body (Blender, MakeHuman base if CC0) -> lesson fixes -> Wave B build (flag ?preview=1&u02=1; route string filter first, D-037) ->
-   Wave C -> adult ride test DC-UI-30.
+1. T-008/T-009: owner headset on 8082 (close-up DC-079, section DC-077), narration files (D-050) -> sound integration.
 2. Biology teacher reads every Update 01 student line (SCRIPT sections 31-37), TEACHER_GUIDE.md and WORKSHEET.md
    (D-025 item 6: no release before that). Physician read of the rows bio listed, if one is available.
 3. Then: fix what they find; release/* branch for the owner to merge (each push needs the owner's OK).
