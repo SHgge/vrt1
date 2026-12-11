@@ -30,7 +30,6 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
 ## Uncommitted work expected
 
 - D-051/D-052 commits since 053826e: d408d86, ff4c970, 2e98201 (M 145), a6d0fdc, 7cd4994, 3c607b2 (close-up wired).
-- xr DONE 2e98201: M 145 (160/165 do not fit), elev 13.1, split side card, AP-4 fix; DC-077/078. Gzip headroom 9.3 kB.
   art D-052 close-up DONE a6d0fdc (M 3000, lining 4 um -> V.note.21; xr: tilt 30). sim close-up particles DONE 7cd4994.
 - xr close-up wired DONE 3c607b2 (L3W, audits 23/23). Owner headset 08:35-09:00Z on 2e98201: 90 fps, approach + ride PASS.
 - lesson DONE 1500ef3 (DRAFT V4-02.cap.3 + №46). sound DONE 8d11a5e (L3W step pair 4: headset ear check
