@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 22:20 +0800 | HEAD at update: 3b6fe27 (+ this commit) | Branch: dev
+Updated: 2026-12-11 22:48 +0800 | HEAD at update: d4a10c9 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -12,7 +12,7 @@ Previous: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent
   D-047/D-048 wave 2 DONE; LESSON V3.1 BUILT ebdfc1f (W0-W8).
   D-050 narration sheet docs/lesson/NARRATION.md. Ref video stills scratchpad/yt-ref: never commit.
   HEADSET 2026-12-11 08:35Z (8082 @2e98201): 90 fps, approach + ride PASS (hitch fixed).
-  HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 6b673e1 (DEV_PORT=8082 bash tools/dev.sh there).
+  HEADSET TEST: port 8082, worktree scratchpad/headset-test @ d4a10c9 (LAN 192.168.0.164) (DEV_PORT=8082 bash tools/dev.sh there).
   u01 34/35 under load (qa F-8): rerun quiet before release. Byte gate = perf.sh --prod (PERF_BUDGET E.1.0).
 T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the base for Update 02.
 
@@ -31,8 +31,8 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
   with DC-079). bio close-up DONE e9575dd (PASS-WITH-FIXES).
 - T-009 close-up DONE (a93615f, 61a7fa0, 6b673e1). T-010 wave 1 DONE (bio 5aa22ac, design 6bffd03 + D-054, plan 25e9161).
 - WAVE 2a DONE: bio 09bf61b, sound 7263a0e, render split c54d5f2, xr c0c0531, art c435caa, sim 3dca60e.
-  render Dusk Blue d6c40f5, xr world wiring 11617f6 DONE. RUNNING (mid-edit, snapshot refs/wip/20261211-222047): lesson -> u02-lesson.js, src/lesson/*, scene-play,
-  audit-run, docs/lesson/* (V4 beats W0-03..W12; build log in V4-TEACHER-PLAN part 6).
+  render Dusk Blue d6c40f5, xr world wiring 11617f6 DONE. lesson V4 BUILT d4a10c9 (demo 26/26; main/short 25/26:
+  line-width in embolus strokes). RUNNING: art -> src/bio/v4-pictures.js stroke fix.
   NEXT: qa full pass; render cost; bio build review; 8082 -> HEAD; link + narration list to owner. Open: bio amend F-153 (g)
   (sinking from ~20); xr age read-out on the lever plate (then NOTE.note.12 returns); qa prod-build audit names.
   render GLSL minifier DONE 6f199b2 (gzip -4.2 kB; qa: audit line-width row fails on prod builds, terser names).
