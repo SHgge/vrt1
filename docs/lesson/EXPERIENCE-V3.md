@@ -63,15 +63,28 @@ the «Бодит цус» press. CAPTIONS: ride page = V.cap.1 (BIG, «310 000×
 rides; «Цонхоор харах» stays the still alternative); V3-03.cap.1 when the symbol lights. STRIP: V.note.9, «1/{N}»,
 NOTE.note.25, V.note.5, NOTE.note.1 (once per route), NOTE.note.2 if the red is strengthened. DONE: `ride_started && true_blood(pressed) && ride_end(cutaway)`.
 
-**W4 Fifty years, side view (2:15).** SEES (L3, age 15): the LAD cut lengthwise, filling the view: three wall layers,
-the open channel with cells flowing left to right. The hold lever (hourglass symbol). While held: time runs, the
+**W4 Fifty years, side view (2:35).** SEES (L3, age 15): the LAD cut lengthwise, filling the view: three wall layers,
+the open channel with cells flowing left to right. D-052 (xr 3c607b2): after a short look at the section (about 1.5 s
+after the lock-out) one world fade, cockpit still, into the WALL CLOSE-UP L3W (M = WALL_MAGNIFICATION, 3000, computed):
+the channel edge, the one sheet of lining cells, the pale inner layer, the wavy elastic sheet and a sliver of muscle.
+There the same lever runs 15 -> 25 in three held stretches of about 4.4 s (0.75 years per second; demo one 5 s
+stretch, 15 -> 18.75): magnified cholesterol-carrying particles arrive, cross the intact lining THROUGH the cells and
+stay under them, gathering. At the close-up's last stop its page stays about 2 s, then one fade back to the section at
+that age, whose hold goes on from there. Entry page in the close-up: V.cap.1 BIG «Өсгөлт 3000×» + V4-02.cap.2 (a naming
+caption, V4-02.cap.3, is proposed for bio in `docs/lesson/V02-lines-draft.md` part 4); strip: «3000×», no scale value,
+«Секундэд {MO} сар» per stretch, NOTE.note.5 with K computed against M 3000, V.note.21, NOTE.note.7, NOTE.note.12 (never
+V.note.20: no red cell in view). Back on the section: the hourglass lever as before. While held: time runs, the
 heartbeat fades (not cut), the cells hide (NOTE.note.7), the inner layer yellows (fat in), the deposit grows inside the
-wall and first pushes it outward, a cap forms over the core, then the channel narrows. Four stretches stop by
-themselves at 25, 35, 45, 65; at each stop the flow comes back and the cells speed through the narrowing. Release keeps
-the age. DOES: hold four times (`tap=1`: four presses). CAPTIONS: entry V4-02.cap.2 with V.cap.1 BIG (the change);
-at 25 V4-02.fbr.1 line 2; at 35 V4-03.fbr.1 line 2; at 45 V4-05.fbr.2 line 2; at 65 V4-05.fbr.1 line 2. STRIP:
+wall and first pushes it outward, a cap forms over the core, then the channel narrows. The stretches stop by
+themselves at 25 (reached in the close-up), 35, 45, 65; at each section stop the flow comes back and the cells speed
+through the narrowing. Release keeps the age. DOES: three holds in the close-up, then three on the section (demo: one,
+then two; `tap=1`: one press each). CAPTIONS: entry V4-02.cap.2 with V.cap.1 BIG (the change, in the close-up); at 25
+V4-02.fbr.1 line 2 (in the close-up), then after the fade back V.cap.1 BIG «Өсгөлт {M}×» of the section with the same
+line; at 35 V4-03.fbr.1 line 2; at 45 V4-05.fbr.2 line 2; at 65 V4-05.fbr.1 line 2. STRIP:
 «Секундэд {MO} сар» per stretch, NOTE.note.12 at every stop, V.note.19 from 45 and standing at 65 (R1-d, E-4),
-NOTE.note.30 ({CN}) for the enlarged model cells, NOTE.note.35. DONE: `age == 65` (reached by holds).
+NOTE.note.30 ({CN}) for the enlarged model cells, NOTE.note.35; at the section's 25 and 35 stops NOTE.note.5 ->
+V.note.20 -> NOTE.note.14 (bio d051 D-1). DONE: `age == 65` (reached by holds; the fades are the lesson's, never a
+completion).
 
 **W5 The cap cracks, the clot closes (1:30).** SEES: the "what if" frame; after «Энд үзэх» a 2 s cue (sound + drawn mark,
 RC-15), then the cap tears at the upstream shoulder, side-on, in about 3 s (no clock); platelets stick at the tear.
@@ -112,9 +125,9 @@ select(UI_Finish)`.
 
 | Route | Beats | Motion form | `ride=fade` form |
 |---|---|---|---|
-| Main `route=full` | W0-W8 (W0 1:15, W1 1:00, W2 0:45, W3 1:00, W4 2:15, W5 1:30, W6 1:00, W7 1:45, W8 1:30) | about 12:00 (motion: approach 2 x 9 s, rides 30 + 18 s) | about 11:15 |
-| Short `route=short` (stations) | W0 without card help; W7 starts with the wire across; W8 without ride 3 | about 10:00 | about 9:45 |
-| Demo `route=demo` (any age) | presenter does W0; W1 20 s; W2; W3 (20 s ride); W4 two stretches 15 -> 35 -> 65 with V4-05.fbr.2 line 2 at 65 (E-12); W5; W6; W7 balloon + stent; final caption | about 6:00 | about 5:30 |
+| Main `route=full` | W0-W8 (W0 1:15, W1 1:00, W2 0:45, W3 1:00, W4 2:35, W5 1:30, W6 1:00, W7 1:45, W8 1:30) | about 12:20 (motion: approach 2 x 9 s, rides 30 + 18 s) | about 11:35 |
+| Short `route=short` (stations) | W0 without card help; W7 starts with the wire across; W8 without ride 3; W4 with the close-up (+20 s) | about 10:20 | about 10:05 |
+| Demo `route=demo` (any age) | presenter does W0; W1 20 s; W2; W3 (20 s ride); W4 one close-up stretch 15 -> 18.75, then two section stretches -> 35 -> 65 with V4-05.fbr.2 line 2 at 65 (E-12); W5; W6; W7 balloon + stent; final caption | about 6:10 | about 5:40 |
 
 Wrap-up `last=14`, stop `stop=16` stay; from `last` only the final caption (the call). Pace keeper drops, in order: ride 3
 (-> fade), the W7 wire hold (wire pre-placed), W1 look time. Never: the true-density press, the tear, W6, the call.

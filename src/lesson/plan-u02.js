@@ -1,7 +1,9 @@
 /**
  * @file The route V lesson plan as data (owner: lesson-designer; T-009
  * step 3, EXPERIENCE-V3.1 beats W0-W8, D-046, D-047). Pure functions, no
- * Three.js: the nine moments W0-W8 with their steps, tiers, design seconds
+ * Three.js of its own (the two section magnifications below are imported
+ * constants; src/bio/wall-closeup.js is in boot-u02 already through the
+ * world): the nine moments W0-W8 with their steps, tiers, design seconds
  * per route (EXPERIENCE 1a), the level each step stands at, the SCRIPT
  * rows it shows and its completion condition (`completes`, the DONE line
  * of EXPERIENCE part 1).
@@ -25,16 +27,23 @@
  * `planRowIds()` (the build checks every id exists).
  */
 
+import { SECTION_MAGNIFICATION } from '../sim/params-v31.js';
+import { WALL_MAGNIFICATION } from '../bio/wall-closeup.js';
+
 /** The engine's scene ids of the nine beats (EXPERIENCE-V3.1 part 1). */
 export const U02_MOMENTS = Object.freeze(['W0', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8']);
 
 /**
- * Magnification per level (SCENES V.4a; ART_BIBLE V.9.4.1): the DESIGN
- * values. The lesson shows the BUILT values (u02-world.js: L1 / L2 the body
- * world's factor, L3 the section's SECTION_MAGNIFICATION «100×», L4 the
- * ride's value at two figures); this table is the plan's reference only.
+ * Magnification per level (SCENES V.4a; ART_BIBLE V.9.4.1). L0-L2 and L4
+ * are the DESIGN values; the lesson shows the BUILT values (u02-world.js:
+ * L1 / L2 the body world's factor, L4 the ride's value at two figures).
+ * L3 and L3W are the built constants themselves, never typed: L3 the
+ * section's SECTION_MAGNIFICATION (40 x SECTION_SCALE, 145 since D-051),
+ * L3W the D-052 wall close-up's WALL_MAGNIFICATION (40 x WALL_SCALE,
+ * 3000; a sub-level of L3 entered and left inside W4). This table is the
+ * plan's reference only (the report's `levels`).
  */
-export const U02_LEVELS = Object.freeze({ room: null, L0: 1, L1: 2.5, L2: 5, L3: 100, L4: 310000 });
+export const U02_LEVELS = Object.freeze({ room: null, L0: 1, L1: 2.5, L2: 5, L3: SECTION_MAGNIFICATION, L3W: WALL_MAGNIFICATION, L4: 310000 });
 
 const ALL = ['main', 'short', 'demo', 'demo5'];
 const MS = ['main', 'short'];
@@ -132,17 +141,22 @@ export const U02_STEPS = Object.freeze([
 		rows: ['V.cap.1', 'V.ride.cap.1', 'V.btn.1', 'V.btn.2', 'V3-03.cap.1', 'S1-07.btn.1'],
 		completes: 'ride_started && true_blood(pressed) && ride_end -> one fade into the section (L3, age 15)',
 	},
-	// W4 Fifty years, side view (L3): the hold lever, stops 25 / 35 / 45 / 65 (demo 35 / 65)
+	// W4 Fifty years, side view (L3): the hold lever, stops 25 / 35 / 45 / 65 (demo 35 / 65).
+	// D-052: 15 -> 25 runs first in the wall close-up L3W (one fade in after
+	// the section's dwell, three held stretches of about 4.4 s at 0.75 y/s,
+	// demo one 5 s stretch to 18.75; one fade back to the section at the
+	// close-up's last stop). Seconds: +20 main / short, +9 demo (two fades,
+	// the dwells WALL_CU.dwellS / endDwellS and the held seconds).
 	{
 		id: 'W4-01',
 		moment: 'W4',
 		tier: 'SHORT',
-		t: { main: 135, short: 130, demo: 60 },
+		t: { main: 155, short: 150, demo: 69 },
 		on: ALL,
 		level: 'L3',
 		rows: ['V.cap.1', 'V4-02.cap.2', 'V4-02.fbr.1', 'V4-03.fbr.1', 'V4-05.fbr.2', 'V4-05.fbr.1'],
 		lines: { 'V4-02.fbr.1': [2], 'V4-03.fbr.1': [2], 'V4-05.fbr.2': [2], 'V4-05.fbr.1': [2] },
-		completes: 'lever(time) stop at 65 (four holds; demo two; tap=1 one press each)',
+		completes: "lever(time) stop at 65: three holds in the close-up L3W (15 -> 25, its last stop the 25 page; demo one, 15 -> 18.75), then the section's stops from that age (main, short 35 / 45 / 65; demo two, 35 / 65); tap=1 one press each; the fades in and out are the lesson's, never a completion",
 	},
 	// W5 The cap cracks, the clot closes (L3, the "what if")
 	{

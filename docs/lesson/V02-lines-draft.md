@@ -3,6 +3,9 @@
 RETIRED 2026-12-08 (T-008 Wave B): moved into SCRIPT sections 38-39 (`docs/content/SCRIPT.md`; bio round 2 and the
 D-040 re-ruling). SCRIPT is the only source of the route V lines; this file is kept as history and is not read by any tool.
 
+EXCEPTION: section 4 at the end (added 2026-12-11 17:03 +0800, D-052, T-009) is an OPEN draft for the
+biomedical-content-expert. It is not in SCRIPT and no build reads it.
+
 Owner: lesson-designer. Status: DRAFT for the biomedical-content-expert (T-008 Wave A round 1, 2026-12-07). Nothing here
 is final student text: every NEW line below must be reviewed and moved into `docs/content/SCRIPT.md` by the expert (Wave A
 round 2), who may rewrite or veto any of them. When that is done this file is retired, as `U01-new-lines-draft.md` was.
@@ -133,3 +136,45 @@ capsule (V-10); verbs of the ride from G-199 (V-7).
    confirm the split forms.
 7. The ride's time value: each ride shows «{F}× удаан» (STRIP.fld.time.3) with the computed factor; no line claims the
    pod's speed is real.
+
+## 4. OPEN draft 2026-12-11: the D-052 wall close-up entry (T-009; for biomedical-content-expert)
+
+Context: xr 3c607b2 wired the wall close-up L3W (M = WALL_MAGNIFICATION = 3000, computed) into W4. At age 15, after the
+section's dwell, one world fade into the close-up; the entry caption is today V.cap.1 BIG «Өсгөлт 3000×» +
+V4-02.cap.2 «Товчийг барьж, цагийг урагшлуулаарай.» (`docs/research/evidence/T-009/wallcu-route/wcu-route-15-xr.jpg`).
+Nothing on the page says WHAT the student now sees. In view (bio-2026-12-11-d051 part 3): the channel edge on top, the
+single sheet of lining cells (drawn 4 µm with V.note.21 on the strip), the pale inner layer, the wavy elastic sheet,
+a sliver of muscle. Intent (main session): "Closer: the inside of the artery wall - one layer of lining cells."
+On route V3.1 «дотор давхрааны эс» has not been shown before (its first use on u01 is S2-01.fbr.2); V.note.21
+«Дотор давхрааны эсийг зузаан зурсан.» uses it on this same view, so the caption should name it first. It is the
+page's one new term.
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | Source |
+|---|---|---|---|---|---|---|---|
+| V4-02.cap.3 | cap | Ойроос: судасны ханын дотор тал.<br>Нэг эгнээ эсийг дотор давхрааны эс гэнэ. | 32 / 40 | Closer: the inner side of the vessel wall. The one row of cells is called the cells of the inner layer. NEW TERM «дотор давхрааны эс» on route V. Line 1: «Ойроос» as S4-09.pan.1 («Ойроос харъя:»), «ханын дотор тал» as S3-06.cap.2 («ханын дотор талаас»). Line 2: the GLOSSARY G-034 lesson sentence («... нэг эгнээ хавтгай эс бүрхдэг. Үүнийг дотор давхрааны эс гэнэ.») folded into one line; «хавтгай» (flat) left out for length (the cells are drawn thicker, V.note.21, so "flat" would be said beside a picture that is not). Shown with V.cap.1 BIG «Өсгөлт {MAG}×» (M = WALL_MAGNIFICATION) as the close-up's FIRST page, from the end of the fade in, for its reading allowance (readingAllowance(72) = 8 s in u02-lesson.js, or until narration №46 below has ended), then V4-02.cap.2 with the lever as today. Value + two lines = the three-line limit | F-212, F-035, F-033 | G-030, G-034, G-124 | NEW |
+| V4-02.cap.3 (fallback, one line) | cap | Ойроос: нэг эгнээ дотор давхрааны эс. | 37 | Closer: one row of inner-layer cells. ONLY if the main session prefers one page: line 1 above V4-02.cap.2 (line 2) under the BIG value. Loses "the wall"; in the L3 card column a 37-character line wraps (as V4-02.cap.2 does in the frame above), so this form may run to four drawn lines: xr to measure first | F-212 | G-034, G-124 | NEW |
+
+Proposed NARRATION.md line (D-050 format; the value «3000×» is never spoken, D-050 (2)):
+
+| № | Файл | Мөр (ID) | Хэлэх текст | Сек | Хэзээ / өнгө |
+|---|---|---|---|---|---|
+| 46 | W4-01_V4-02-cap-3.m4a | V4-02.cap.3 \* | Ойроос: судасны ханын дотор тал. Нэг эгнээ эсийг дотор давхрааны эс гэнэ. | 5 | ШИНЭ. Ойрын зураг (3000×) гарахад, №15-ын өмнө. Гайхсан, тайван; «дотор давхрааны эс»-ийг бага зэрэг тодотгоно |
+
+Playback (sound-designer): №46 plays once at the close-up's first page (main, short, demo); №15 follows when
+V4-02.cap.2 appears; №16 at the close-up's last stop (25; main and short only - demo leaves the close-up at 18.75
+with no stop line). Not on the section's entry (the section at 15 shows no caption before the fade). Totals of NARRATION
+part 4 grow by one file, about 5 s, about 20 kB.
+
+Questions:
+
+1. (bio) Is «судасны ханын дотор тал» right for what the close-up shows (the lining, the inner layer, the elastic
+   sheet, a sliver of the middle layer), or should line 1 say only «Ойроос: судасны хана.»? Default: as drafted.
+2. (bio) G-034 caution: «дотор давхраа» is the whole intima; line 2 names only the CELLS («нэг эгнээ эс» = the top
+   sheet), as N-2 asks. Is «нэг эгнээ» (one row) acceptable for a sheet seen in a cut, as Bio XI p. 87 uses it?
+3. (teacher) «Ойроос:» with a colon (no verb) natural, or «Ойроос харъя:» (as S4-09.pan.1; line 1 then 38)?
+4. (lesson, main session) Script change for u02-lesson.js W4 (not made here, src/scenes is not this agent's file
+   today): after `cu.enter()`, show `cap(lines('V4-02.cap.3'), { value: world.magCaption() })` for
+   readingAllowance(72) (8 s, or until №46 ends), then the existing V4-02.cap.2 page without the value; add
+   'V4-02.cap.3' to W4-01 `rows` in plan-u02.js once the row is in SCRIPT (planRowIds() fails the build before that)
+   and raise W4's `t` by 8 s (main 163, short 158, demo 77).
+

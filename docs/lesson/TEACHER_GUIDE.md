@@ -361,7 +361,9 @@ rows 4-5 only when V5-06 is reached or in your class, row 9 (the build game) is 
 
 EN: In the V3.1 headset (about 12 minutes) the student watches one continuous story and asks no questions: the glass
 body with its beating heart; a slow approach to the heart and its front coronary artery; a capsule ride along that
-artery; the same artery cut lengthwise, seen from the side, where the student's held button moves time from 15 to 65
+artery; the same artery cut lengthwise, seen from the side; first a much closer look at its inner wall (3000 times
+enlarged), where the student's held button moves time from 15 to 25 and enlarged cholesterol-carrying particles pass
+through the lining cells and stay inside the wall; then back on the cut artery the held button moves time on to 65
 (the deposit grows inside the wall, the channel narrows), then the "what if": the cap tears, platelets stick, a clot
 closes the artery; the heart seen from outside with one area barely contracting; a wire, a balloon and a stent in the
 same section; the flow back; out to the whole body. Every question moved to you and to the worksheet:
@@ -385,6 +387,15 @@ all the way to the heart." "If an adult's chest hurts: do not wait, call 103 at 
 (bio 2026-12-09 V3.1 defect 3; F-104, F-154): "In a laboratory such a clot closes the artery in about 15 minutes; in a
 person it can take hours to days." The headset shows that hold «130× хурдан» (130 times faster).
 
+The wall close-up (W4, D-052; background for your answers, from the bio review of 2026-12-11, FACTS F-153 (h), F-215,
+F-216, F-217): the particles are drawn far larger than they are (the strip says how much), and the lining cells are
+drawn thicker than they are (strip note). In reality the particles enter along the whole artery and are held mainly
+where the lining works less well; the close-up shows the place where the deposit will grow. They cross the lining
+cells inside tiny bubbles; some passage between the cells is discussed, and how much each way carries is still being
+studied. The first fat gathers deep in the inner layer, before white cells arrive (the next part of the hold). The
+blood cells are hidden in the close-up (strip note). The demo routes keep the close-up shorter (one hold, to about
+19 years); the main and the short route take it to 25.
+
 Link presets for this version (the teacher's tools, no remote control): `route=short` (stations: the wire is already
 across, no second ride), `route=demo` / `route=demo5` (jury demo; demo5 without the wire, balloon and stent),
 `s3=diagram` (the tear and the clot as four still drawings), `s3=skip` (the bridge instead of the tear, the clot and the
@@ -393,8 +404,10 @@ pass), `last=` / `stop=` (wrap-up and stop minutes).
 
 «Монгол»: V3.1-д (12 минут орчим) сурагч асуулт хариулахгүй, нэг тасралтгүй түүхийг харна: цохилж буй зүрхтэй тунгалаг
 бие; зүрх ба түүний урд талын титэм судас руу аажмаар ойртох; тэр судсаар капсулаар аялах; ижил судсыг уртаар нь
-хуваасан зүсэлтийг хажуунаас харж, товч барьж 15-аас 65 нас хүртэл цагийг урагшлуулах (хуримтлал ханан дотор томорч,
-суваг нарийсна); дараа нь «хэрэв»: бүрхүүл хагарч, ялтас наалдаж, бүлэн судсыг бөглөнө; гаднаас зүрхийг харахад нэг хэсэг
+хуваасан зүсэлтийг хажуунаас харах; эхлээд судасны ханын дотор талыг 3000 дахин томруулж ойроос харж, товч барьж
+15-аас 25 нас хүртэл цагийг урагшлуулах (томруулж зурсан холестерины жижиг хэсгүүд дотор давхрааны эсээр дамжин ханан
+дотор орж үлдэнэ); дараа нь зүсэлт рүү буцаж, товч барьж 65 нас хүртэл (хуримтлал ханан дотор томорч, суваг нарийсна);
+дараа нь «хэрэв»: бүрхүүл хагарч, ялтас наалдаж, бүлэн судсыг бөглөнө; гаднаас зүрхийг харахад нэг хэсэг
 нь бараг агшихгүй; ижил зүсэлт дээр утас, баллон, стент; цус дахин урсах; бүх бие рүү буцаж гарах. Асуулт бүр танд болон
 ажлын хуудсанд шилжсэн (дээрх хүснэгт). Хичээлийн өмнө заавал: (1) 6-р хэсгийг уншина; (2) Батын түүхийг шилний өмнө
 ярьж, хүмүүс нь зохиомол гэж хэлнэ; (3) Батын өвөө өнөөдөр амьд, судас нь нарийссан ч бөглөрөөгүй - шилэн дэх «хэрэв» нь
