@@ -69,7 +69,7 @@
 import * as THREE from 'three';
 
 import { AGE_MARKS, AGE_RUN_SECONDS } from '../core/time-dials.js';
-import { BODY_UI, FAR_UI } from '../core/u02-layout.js';
+import { BODY_UI, FAR_UI, SECTION_UI, WALL_CU } from '../core/u02-layout.js';
 import { CRACK, DEPOSIT, depositSurface } from '../bio/deposit-shape.js';
 import {
 	MAGNIFICATION,
@@ -79,12 +79,14 @@ import {
 	STRIP_N_MAX,
 	STRIP_N_MIN,
 } from '../sim/params.js';
-import { MAG_MARKS, ageClock, lapseValue, magValue, replayValue, scaleValue, stripContent, timeValue } from '../scenes/strip-values.js';
+import { MAG_MARKS, ageClock, lapseValue, magValue, replayValue, scaleValue, stripContent, thinValue, timeValue } from '../scenes/strip-values.js';
 import { META, STRINGS, TEMPLATES, fill, groupDigits } from '../lesson/strings.js';
 import { ZONES, angularRect, rectInZone, slopeStageCheck } from '../core/layout.js';
 import { auditCaptureOnPatch, auditLesion } from '../sim/audits-lesion.js';
 import { auditFlowAngularSpeed, auditHeadKeepout } from '../sim/audits.js';
 import { isWorldFadeRunning, veilAmount } from '../core/fade.js';
+import { WALL_LDL } from '../sim/wall-ldl.js';
+import { WALL_MAGNIFICATION } from '../bio/wall-closeup.js';
 import { getFogAmount } from '../render/fog.js';
 import { getSessionState } from '../core/session-state.js';
 import { measureLine } from '../ui/text.js';
@@ -359,8 +361,9 @@ export function startAuditRun(globals, frameHooks) {
 		// Scene 0 shows the monitor from S0-04 on; after "start this scene
 		// again" the scene is back before it (S0-01 to S0-03).
 		if (ctx.step < 'S0-04') return;
-		// D-049 (UI_RULES J.20 ruling 11): route V hides the empty monitor at L3.
-		if (v && v.world && v.world.place === 'L3' && !isEffectivelyVisible(monitor.group)) {
+		// D-049 (UI_RULES J.20 ruling 11): route V hides the empty monitor at L3
+		// and at its wall close-up L3W (D-052, ruling 13: the same UI band).
+		if (v && v.world && (v.world.place === 'L3' || v.world.place === 'L3W') && !isEffectivelyVisible(monitor.group)) {
 			mon.hiddenL3 = (mon.hiddenL3 || 0) + 1;
 			return;
 		}
@@ -1241,6 +1244,21 @@ export function startAuditRun(globals, frameHooks) {
 	 *   u02-zoom-anchor  every level change of the run (src/core/levels.js
 	 *       log): the direction of the zoomed object kept within its limit
 	 *       (UI-153: 4 degrees, 10 for L2 <-> L3), as levels.js judges it
+	 *   u02-wall-closeup  (D-052) the wall close-up L3W: (a) entered from
+	 *       the section in W4-01 at the plan's start age (15) and left back
+	 *       to the section at the plan's end age (main / short 25, demo
+	 *       18.75), both by a level fade; (b) particles crossed the lining
+	 *       inside it (frames with a particle in its crossing phase, and
+	 *       crossings completed by the sim's schedule) and one crossing lasts
+	 *       >= 1.5 s on screen (crossYears / the hold's years per second);
+	 *       (c) every quiet strip sample at L3W is the computed row 1
+	 *       [«{M}×» from WALL_MAGNIFICATION, no scale value, «Секундэд {MO}
+	 *       сар» from the hold's own rate while it runs or «Зогссон», «—»]
+	 *       and the notes seen there include NOTE.note.5 with the close-up's
+	 *       K and V.note.21, never V.note.20; (d) the slab's box from E: its
+	 *       lower edge >= 1.0 above the L3 card band's top (SECTION_UI.top),
+	 *       nothing nearer than 0.75 m; (e) back at the section the age is the
+	 *       plan's end and the section's particles are drawn
 	 *   u02-w7-pages  every new page of W7-01 with the tool lever shown (bio
 	 *       2026-12-11): (a) a stent-hold page has no value line and no bold
 	 *       (D-1); (b) when the loop starts at the balloon (wire pre-placed:
@@ -1251,13 +1269,13 @@ export function startAuditRun(globals, frameHooks) {
 	function createU02Watch() {
 		const w = v.world;
 		const far = stage.uiRoot && stage.uiRoot.name === 'UI_Far' ? stage.uiRoot : scene.getObjectByName('UI_Far');
-		const ROOM_LEVELS = ['L0', 'L1', 'L2', 'L3'];
+		const ROOM_LEVELS = ['L0', 'L1', 'L2', 'L3', 'L3W'];
 		const EYES = [
 			['E', new THREE.Vector3(0, E.y, 0)],
 			['E-0.10', new THREE.Vector3(0, E.y - 0.1, 0)],
 		];
 		const text = { redraws: { card: 0, strip: 0 }, lines: 0, overflow: [], cardOut: [], stripOver: [], stripLow: [], long: new Map(), compact: new Set() };
-		const clear = { checks: { L0: 0, L1: 0, L2: 0, L3: 0 }, ms: 0, maxMs: 0, rays: 0, summary: {}, uiMeshes: new Set(), targets: {}, covers: [], behind: [], skipped: {} };
+		const clear = { checks: { L0: 0, L1: 0, L2: 0, L3: 0, L3W: 0 }, ms: 0, maxMs: 0, rays: 0, summary: {}, uiMeshes: new Set(), targets: {}, covers: [], behind: [], skipped: {} };
 		const fs = { samples: 0, byPlace: {}, wrongScale: [], pivot: [], angle: [], angleChecks: 0, outside: [], dist: {} };
 		const strp = { samples: 0, notVisible: [], mismatch: [], contents: new Map(), skipped: {} };
 		// UI-153 zoom anchor: every level change the run made (levels.js log,
@@ -1315,7 +1333,8 @@ export function startAuditRun(globals, frameHooks) {
 			if (place === 'L0') meshesUnder(w.room.bodyRoot, list);
 			else if (place === 'L1' || place === 'L2') meshesUnder(w.body.heart && w.body.heart.group, list);
 			else if (place === 'L3') meshesUnder(scene.getObjectByName('U02_CutawayWorld'), list);
-			if (place !== 'L3')
+			else if (place === 'L3W') meshesUnder(scene.getObjectByName('U02_WallCloseUpWorld'), list);
+			if (place !== 'L3' && place !== 'L3W')
 				for (const t of interactions.targets) {
 					const m = t.mesh;
 					if (!m || !m.isMesh || !shownNow(m) || (far && isUnder(m, far)) || (player && isUnder(m, player))) continue;
@@ -1422,7 +1441,7 @@ export function startAuditRun(globals, frameHooks) {
 				if (diff > 0.02 && fs.angle.length < 20) fs.angle.push({ step: ctx.step, level: place, mesh: m.name, diffDeg: r3(diff) });
 				m.getWorldPosition(p);
 				const dist = p.distanceTo(E);
-				const key = `${place === 'L4' ? 'L4' : 'L0-L3'} ${m.name || m.type}`;
+				const key = `${place === 'L4' ? 'L4' : 'L0-L3W'} ${m.name || m.type}`;
 				const rec = (fs.dist[key] = fs.dist[key] || [Infinity, 0]);
 				rec[0] = Math.min(rec[0], r3(dist));
 				rec[1] = Math.max(rec[1], r3(dist));
@@ -1472,11 +1491,131 @@ export function startAuditRun(globals, frameHooks) {
 				stripPending = rec;
 			} else stripPending = null;
 		}
+		// D-052: the wall close-up (L3W) as the run meets it.
+		const wall = { enters: [], exits: [], frames: 0, steps: new Set(), crossingFrames: 0, strip: new Map(), stripBad: [], notes: new Set(), box: null, back: null, wasPlace: null, lastStatus: null };
+		const wallApi = w.cut && w.cut.closeUp ? w.cut.closeUp : null;
+		const wallPlan = wallApi ? wallApi.plan : null;
+		const STILL = STRINGS['STRIP.fld.time.1'];
+		function wallExpected(values) {
+			const mo = Math.round(WALL_LDL.holdYearsPerSecond * 12);
+			const times = [STILL, lapseValue({ MO: mo, Y: null })];
+			return values.length === 4 && values[0] === magValue(WALL_MAGNIFICATION) && values[1] === '' && times.includes(values[2]) && values[3] === thinValue(0);
+		}
+		function wallBox() {
+			const root = scene.getObjectByName('U02_WallCloseUpWorld');
+			const slab = scene.getObjectByName('WallCU_Slab');
+			if (!root || !slab) return null;
+			slab.updateWorldMatrix(true, false);
+			const g = slab.geometry;
+			if (!g.boundingBox) g.computeBoundingBox();
+			const b = g.boundingBox;
+			const r = { yaw: [Infinity, -Infinity], elev: [Infinity, -Infinity], nearM: Infinity };
+			for (const fx of [0, 1])
+				for (const fy of [0, 1])
+					for (const fz of [0, 1]) {
+						p.set(fx ? b.max.x : b.min.x, fy ? b.max.y : b.min.y, fz ? b.max.z : b.min.z).applyMatrix4(slab.matrixWorld);
+						const yaw = Math.atan2(p.x, -p.z) / DEG;
+						const el = Math.atan2(p.y - E.y, Math.hypot(p.x, p.z)) / DEG;
+						r.yaw = [Math.min(r.yaw[0], yaw), Math.max(r.yaw[1], yaw)];
+						r.elev = [Math.min(r.elev[0], el), Math.max(r.elev[1], el)];
+					}
+			// nearest point: a coarse grid over the box (the slab is a box-like piece)
+			for (let i = 0; i <= 8; i++)
+				for (let j = 0; j <= 4; j++)
+					for (let k = 0; k <= 4; k++) {
+						p.set(b.min.x + ((b.max.x - b.min.x) * i) / 8, b.min.y + ((b.max.y - b.min.y) * j) / 4, b.min.z + ((b.max.z - b.min.z) * k) / 4).applyMatrix4(slab.matrixWorld);
+						r.nearM = Math.min(r.nearM, p.distanceTo(E));
+					}
+			return { yaw: r.yaw.map(r1), elev: r.elev.map(r1), nearM: r3(r.nearM) };
+		}
+		function sampleWall(ctx) {
+			if (!wallApi) return;
+			const place = w.place;
+			if (place !== wall.wasPlace) {
+				const st = wallApi.status();
+				if (place === 'L3W') wall.enters.push({ step: ctx.step, frame, from: wall.wasPlace, age: st.age });
+				if (wall.wasPlace === 'L3W') {
+					const last = wall.lastStatus;
+					wall.exits.push({ step: ctx.step, frame, to: place, age: last ? last.age : null, crossed: last ? last.crossed : null });
+					if (place === 'L3') wall.back = { pending: true, step: ctx.step };
+				}
+				wall.wasPlace = place;
+			}
+			if (place === 'L3W') {
+				wall.frames++;
+				wall.steps.add(ctx.step);
+				const st = wallApi.status();
+				wall.lastStatus = st;
+				if (st.ldl.crossing > 0) wall.crossingFrames++;
+				if (quiet(ctx)) {
+					if (!wall.box) wall.box = wallBox();
+					const c = stage.stripContent;
+					if (c && c.values) {
+						const key = c.values.join(' | ');
+						if (!wall.strip.has(key)) wall.strip.set(key, wallExpected(c.values));
+						if (!wallExpected(c.values) && wall.stripBad.length < LIST_MAX) wall.stripBad.push({ frame, step: ctx.step, values: c.values });
+						if (c.note) wall.notes.add(c.note);
+					}
+				}
+			} else if (place === 'L3' && wall.back && wall.back.pending && quiet(ctx)) {
+				const rep = w.report();
+				wall.back = { step: ctx.step, age: rep.story && rep.story.age !== undefined ? rep.story.age : null, storyAge: w.cut.story.age.value, sectionLdlDrawn: rep.ldl ? rep.ldl.drawn : null, strip: stage.stripContent ? stage.stripContent.values : null };
+			}
+		}
+		function finishWall(list) {
+			if (!wallApi) return;
+			const probs = [];
+			const plan = wallPlan;
+			const en = wall.enters;
+			const ex = wall.exits;
+			if (!en.length) probs.push('the close-up was never entered');
+			for (const e of en) {
+				if (e.step !== 'W4-01') probs.push(`entered in ${e.step} (want W4-01)`);
+				if (e.from !== 'L3') probs.push(`entered from ${e.from} (want L3)`);
+				if (e.age === null || Math.abs(e.age - plan.from) > 1e-6) probs.push(`entered at age ${e.age} (want ${plan.from})`);
+			}
+			const backExit = ex.find((x) => x.to === 'L3');
+			if (en.length && !backExit) probs.push(`never faded back to the section (exits ${JSON.stringify(ex)})`);
+			if (backExit && (backExit.age === null || Math.abs(backExit.age - plan.to) > 1e-6)) probs.push(`left at age ${backExit.age} (want ${plan.to})`);
+			if (en.length && !(wall.crossingFrames > 0)) probs.push('no frame with a particle crossing the lining');
+			if (backExit && !(backExit.crossed > 0)) probs.push('no crossing completed inside the close-up');
+			const crossS = WALL_LDL.crossYears / WALL_LDL.holdYearsPerSecond;
+			if (crossS < 1.5) probs.push(`one crossing ${r3(crossS)} s on screen (want >= 1.5)`);
+			for (let i = 0; i < plan.seconds.length; i++) if (plan.seconds[i] > WALL_CU.maxStretchS + 1e-6) probs.push(`stretch ${i} ${plan.seconds[i]} s held (UI-67 <= ${WALL_CU.maxStretchS})`);
+			if (wall.stripBad.length) probs.push(`strip row 1 not the computed close-up values: ${JSON.stringify(wall.stripBad.slice(0, 3))}`);
+			if (en.length && !wall.strip.size) probs.push('no quiet strip sample at L3W');
+			const K = w.report().wall.ldl.Klabel;
+			const note5 = fill('NOTE.note.5', { K: groupDigits(K, { plain4: true }) })[0];
+			if (en.length && !wall.notes.has(note5)) probs.push(`NOTE.note.5 with K ${K} not seen at L3W`);
+			if (en.length && !wall.notes.has(STRINGS['V.note.21'])) probs.push('V.note.21 not seen at L3W');
+			if (wall.notes.has(STRINGS['V.note.20'])) probs.push('V.note.20 seen at L3W (no red cell there)');
+			if (wall.box) {
+				if (wall.box.elev[0] < SECTION_UI.top + 1.0 - 0.05) probs.push(`slab lower edge ${wall.box.elev[0]} (want >= ${SECTION_UI.top + 1.0})`);
+				if (wall.box.nearM < 0.75) probs.push(`slab ${wall.box.nearM} m from E (UI-11: >= 0.75)`);
+			} else if (en.length) probs.push('slab box not measured');
+			if (wall.back && wall.back.pending) probs.push('no quiet frame at the section after the close-up');
+			else if (wall.back) {
+				if (Math.abs(wall.back.storyAge - plan.to) > 1e-6 && wall.back.step === 'W4-01') probs.push(`section age ${wall.back.storyAge} after the close-up (want ${plan.to})`);
+			}
+			list.push({
+				id: 'u02-wall-closeup',
+				pass: !probs.length,
+				detail:
+					`M ${WALL_MAGNIFICATION}; plan ${plan.from} -> ${plan.to} in ${plan.stops.length} stretch(es) of ${plan.seconds.map(r3).join(' / ')} s held (${plan.yearsPerSecond} y/s, «Секундэд ${plan.MO.join('/')} сар», one crossing ${r3(crossS)} s); ` +
+					`entered ${en.map((e) => `${e.step} from ${e.from} at ${e.age}`).join(', ') || 'never'}; left ${ex.map((x) => `to ${x.to} at ${x.age} (${x.crossed} crossed)`).join(', ') || 'never'}; ` +
+					`${wall.frames} frames at L3W (${[...wall.steps].join(' ')}), ${wall.crossingFrames} with a particle crossing; ` +
+					`strip rows ${JSON.stringify([...wall.strip.keys()])}; notes seen ${JSON.stringify([...wall.notes])}; ` +
+					`slab from E ${JSON.stringify(wall.box)}; back at the section ${JSON.stringify(wall.back)}` +
+					(probs.length ? `; PROBLEMS: ${probs.join('; ')}` : ''),
+				data: { enters: en, exits: ex, box: wall.box, back: wall.back, strip: [...wall.strip.entries()], notes: [...wall.notes], status: w.report().wall },
+			});
+		}
 		return {
 			sample(ctx) {
 				sampleFar(ctx);
 				sampleStrip(ctx);
 				sampleW7(ctx);
+				sampleWall(ctx);
 				if (w.place !== zoomPlace) {
 					zoomPlace = w.place;
 					readZoom();
@@ -1511,6 +1650,7 @@ export function startAuditRun(globals, frameHooks) {
 			},
 			finish(list) {
 				readZoom();
+				finishWall(list);
 				const changes = [...zoom.values()].sort((a, b) => a.t - b.t);
 				const checkedDir = changes.filter((e) => e.dir);
 				const over = checkedDir.filter((e) => !e.dir.ok);
@@ -1538,12 +1678,12 @@ export function startAuditRun(globals, frameHooks) {
 					data: { ...tf, long: [...tf.long.entries()], compact: [...tf.compact] },
 				});
 				const cc = clear.checks;
-				const checked = cc.L0 + cc.L1 + cc.L2 + cc.L3;
+				const checked = cc.L0 + cc.L1 + cc.L2 + cc.L3 + cc.L3W;
 				list.push({
 					id: 'u02-body-clear',
 					pass: cc.L0 > 0 && checked > 0 && clear.rays > 0 && !clear.covers.length && !clear.behind.length,
 					detail:
-						`page checks L0 ${cc.L0}, L1 ${cc.L1}, L2 ${cc.L2}, L3 ${cc.L3} (${Math.round(clear.ms)} ms in all, longest ${Math.round(clear.maxMs)} ms); ${clear.rays} sight lines through ${clear.uiMeshes.size} UI meshes from E and E - 0.10; most targets per level ${JSON.stringify(clear.targets)}` +
+						`page checks L0 ${cc.L0}, L1 ${cc.L1}, L2 ${cc.L2}, L3 ${cc.L3}, L3W ${cc.L3W} (${Math.round(clear.ms)} ms in all, longest ${Math.round(clear.maxMs)} ms); ${clear.rays} sight lines through ${clear.uiMeshes.size} UI meshes from E and E - 0.10; most targets per level ${JSON.stringify(clear.targets)}` +
 						(clear.covers.length ? `; UI IN FRONT of the body / heart / target / cutaway (sight-line directions from E / E - 0.10, degrees): ${Object.entries(clear.summary).map(([k, x]) => `${k}: ${x.lines} lines, yaw ${x.yaw.join('..')}, elev ${x.elev.join('..')} (${x.steps.join(' ')})`).join('; ')}` : '; no UI in front of the body (L0), the heart or an offered target (L1-L2), the cutaway (L3)') +
 						(clear.behind.length ? `; a world mesh IN FRONT of the UI: ${JSON.stringify(clear.behind.slice(0, 8))}` : '; no world mesh in front of a UI mesh') +
 						(Object.keys(clear.skipped).length ? `; not checked: ${JSON.stringify(clear.skipped)}` : ''),

@@ -53,21 +53,55 @@ import * as THREE from 'three';
 import { LEVEL_ENVIRONMENT, applyEnvironment, fadeColorBetween } from '../render/environment.js';
 import { ZOOM, dirDelta, dirOf } from './u02-layout.js';
 import { isWorldFadeRunning, startWorldFade } from './fade.js';
+import { WALL_MAGNIFICATION } from '../bio/wall-closeup.js';
 import { getSessionState } from './session-state.js';
 
 export const LEVEL_ORDER = Object.freeze(['L0', 'L1', 'L2', 'L3', 'L4']);
+
+/**
+ * SUB-LEVELS (places reached from their parent level only, one world fade
+ * each way, never by inward / outward from another level). T-009 D-052:
+ * `L3W` the WALL CLOSE-UP of route V's W4 (src/bio/wall-closeup.js), one
+ * more magnification step into the section's inner wall at the plaque
+ * site: M = WALL_MAGNIFICATION (40 x WALL_SCALE, 3,000; computed, never
+ * typed; the strip shows «{M}×» only, F-217 (1)). It keeps the parent's
+ * environment (render LEVEL_ENVIRONMENT has no row of its own) and audio
+ * level. A level definition may still give its own `mag`; this one is the
+ * default, so logs, the strip and the audits see the close-up's M.
+ */
+export const SUB_LEVELS = Object.freeze({
+	L3W: Object.freeze({ parent: 'L3', env: 'L3', audio: 3, mag: WALL_MAGNIFICATION, name: 'wall' }),
+});
+/** Every place the controller knows (reports, audits). */
+export const LEVEL_PLACES = Object.freeze(['L0', 'L1', 'L2', 'L3', 'L3W', 'L4']);
+/** The environment row of a level (a sub-level uses its parent's). */
+export function levelEnvId(id) {
+	return SUB_LEVELS[id] ? SUB_LEVELS[id].env : id;
+}
+/** Level changes between two places (a sub-level is one from its parent). */
+export function levelSteps(from, to) {
+	const a = SUB_LEVELS[from];
+	const b = SUB_LEVELS[to];
+	if ((b && b.parent === from) || (a && a.parent === to)) return 1;
+	const i = LEVEL_ORDER.indexOf(a ? a.parent : from);
+	const j = LEVEL_ORDER.indexOf(b ? b.parent : to);
+	return Math.abs(i - j) + (a ? 1 : 0) + (b ? 1 : 0);
+}
 /** Render's fade colour between two levels (Room Mist among the bright
  *  levels, Glass Calm into / out of the ride; null = fade.js's default). */
 function defaultFadeColor(from, to) {
-	return fadeColorBetween(LEVEL_ENVIRONMENT[from], LEVEL_ENVIRONMENT[to]);
+	return fadeColorBetween(LEVEL_ENVIRONMENT[levelEnvId(from)], LEVEL_ENVIRONMENT[levelEnvId(to)]);
 }
 
-/** Which anchor carries the direction rule across a change (UI-153, J.17). */
+/** Which anchor carries the direction rule across a change (UI-153, J.17;
+ *  D-052: L3 <-> L3W the plaque spot -> the close-up's inner layer, the
+ *  strict UI-153 limit). */
 function dirRule(from, to) {
 	const pair = [from, to].sort().join('-');
 	if (pair === 'L0-L1') return { kinds: ['heart'], limit: ZOOM.maxDirDeg };
 	if (pair === 'L1-L2') return { kinds: ['heart', 'spot'], limit: ZOOM.maxDirDeg };
 	if (pair === 'L2-L3') return { kinds: ['spot'], limit: ZOOM.maxDirDegCutaway };
+	if (pair === 'L3-L3W') return { kinds: ['spot'], limit: ZOOM.maxDirDegWall };
 	return null;
 }
 
@@ -82,7 +116,7 @@ export function createLevelController({ levels, initial = 'L0', onEvent = () => 
 
 	const now = () => performance.now() / 1000;
 	const magOf = (id) => {
-		const m = levels[id].mag;
+		const m = levels[id].mag !== undefined ? levels[id].mag : SUB_LEVELS[id] ? SUB_LEVELS[id].mag : null;
 		return typeof m === 'function' ? m() : m;
 	};
 	function anchorsOf(id) {
@@ -104,10 +138,13 @@ export function createLevelController({ levels, initial = 'L0', onEvent = () => 
 			return !busy && !isWorldFadeRunning() && now() >= readyAt && !getSessionState().calm;
 		},
 		inward(source = null) {
+			// A sub-level has no inward neighbour (it is left to its parent).
+			if (SUB_LEVELS[level]) return Promise.resolve(false);
 			const i = LEVEL_ORDER.indexOf(level);
 			return i < LEVEL_ORDER.length - 1 ? controller.goTo(LEVEL_ORDER[i + 1], source) : Promise.resolve(false);
 		},
 		outward(source = null) {
+			if (SUB_LEVELS[level]) return controller.goTo(SUB_LEVELS[level].parent, source);
 			const i = LEVEL_ORDER.indexOf(level);
 			return i > 0 ? controller.goTo(LEVEL_ORDER[i - 1], source) : Promise.resolve(false);
 		},
@@ -119,7 +156,7 @@ export function createLevelController({ levels, initial = 'L0', onEvent = () => 
 		 */
 		goTo(to, source = null, { cause = 'press' } = {}) {
 			const from = level;
-			const di = Math.abs(LEVEL_ORDER.indexOf(to) - LEVEL_ORDER.indexOf(from));
+			const di = levelSteps(from, to);
 			const refuse = (why) => {
 				onEvent({ type: 'level-refused', to, why });
 				return Promise.resolve(false);
@@ -136,7 +173,7 @@ export function createLevelController({ levels, initial = 'L0', onEvent = () => 
 				onSwap: () => {
 					const ctx = { from, to, cause };
 					// render: the level's environment in the covered swap frame
-					if (scene) applyEnvironment(scene, LEVEL_ENVIRONMENT[to]);
+					if (scene) applyEnvironment(scene, LEVEL_ENVIRONMENT[levelEnvId(to)]);
 					if (levels[from].exit) levels[from].exit(ctx);
 					const r = levels[to].enter ? levels[to].enter(ctx) : null;
 					level = to;
@@ -196,7 +233,7 @@ export function createLevelController({ levels, initial = 'L0', onEvent = () => 
 			const from = level;
 			if (!levels[to] || to === from || busy || !covered()) return false;
 			onEvent({ type: 'level-start', from, to, source: null });
-			if (scene) applyEnvironment(scene, LEVEL_ENVIRONMENT[to]);
+			if (scene) applyEnvironment(scene, LEVEL_ENVIRONMENT[levelEnvId(to)]);
 			if (levels[from].exit) levels[from].exit({ from, to, cause });
 			if (levels[to].enter) levels[to].enter({ from, to, cause });
 			level = to;
@@ -212,7 +249,7 @@ export function createLevelController({ levels, initial = 'L0', onEvent = () => 
 		/** Sets the level without a fade (boot, or under a full fade / closed glass only). */
 		setInitial(id) {
 			if (!levels[id]) return;
-			if (scene) applyEnvironment(scene, LEVEL_ENVIRONMENT[id]);
+			if (scene) applyEnvironment(scene, LEVEL_ENVIRONMENT[levelEnvId(id)]);
 			if (levels[level].exit) levels[level].exit({ from: level, to: id, cause: 'initial' });
 			if (levels[id].enter) levels[id].enter({ from: level, to: id, cause: 'initial' });
 			level = id;

@@ -26,9 +26,10 @@
  *             change (at the fade's start), ride start / stop
  *
  * Places: 'room' (V0: the plinth empty), L0 body, L1 chest, L2 the LAD on
- * the in-body heart, L3 the cutaway (40x), L4 the ride (about 310,000x).
- * The wall at 20,000x ("W", Scenes 2-3's worlds) is NOT composed on route V
- * yet: the W steps run at L3 on the cutaway (u02-lesson.js todo).
+ * the in-body heart, L3 the lengthwise section (M 145), L3W its WALL
+ * CLOSE-UP (D-052, M 3,000: src/bio/wall-closeup.js with the sim's
+ * particles src/sim/wall-ldl.js; W4's first stretch, a sub-level of L3 in
+ * src/core/levels.js), L4 the ride (about 310,000x).
  *
  *   const w = await createU02World({ scene, stage, interactions, cockpit, camera, renderer, route, search });
  *   w.goTo('L2', { cause })   one world fade (any level; 'press' = one level)
@@ -42,6 +43,9 @@
  *                             + the level's fade at its end; `w.goTo`
  *                             between body levels glides too (motion form)
  *   w.cut.holdAge / holdClot / holdTool, w.cut.lever   the hold lever (V3.1)
+ *   w.cut.closeUp.enter() / .hold() / .leave()   D-052: the fade into the
+ *                             wall close-up at 15, its own age hold (the
+ *                             lever), the fade back to the section
  *   w.ride.*                  ride n: enter / start(source, { lengthS,
  *                             endFade }) / whenEnded / window / true density
  *   w.update(delta), w.report()
@@ -50,17 +54,20 @@ import * as THREE from 'three';
 
 import { APPROACH_MOTION_APPROVED, createApproach, parseApproachPreset } from '../core/approach.js';
 import { STATES as BIO_STATES, CUTAWAY, CUTAWAY_LAYOUT, SECTION_PIECE, createCutawayCellMaterials, createCutawayModel, cutawaySection } from '../bio/cutaway.js';
-import { BODY, BODY_UI, FAR_UI, FLOOR_POOL, SECTION_V31, ZOOM, rideMagnification, sectionUi } from '../core/u02-layout.js';
+import { BODY, BODY_UI, FAR_UI, FLOOR_POOL, SECTION_V31, WALL_CU, ZOOM, rideMagnification, sectionUi } from '../core/u02-layout.js';
 import { BODY_LEVELS, createBody } from '../bio/body.js';
 import { LEGEND, faceEye, roomPoint } from '../core/room-layout.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
 import { META, STRINGS, fill, groupDigits } from '../lesson/strings.js';
 import { ROUTE_V_RIDE_S, applyRidePreset, computeRideProfile, createRideController, getRideLedger, getRideSettings, parseRideMotionTest, parseRidePreset, routeVMotionPreview, setRideAsCell } from '../core/ride.js';
 import { SECTION_MAGNIFICATION, SECTION_SCALE } from '../sim/params-v31.js';
+import { WALL_CENTRE_Y, WALL_MAGNIFICATION, createWallCloseUp } from '../bio/wall-closeup.js';
+import { WALL_LDL, createWallCloseUpLdl } from '../sim/wall-ldl.js';
 import { WORLD_MIX_UNIFORMS, addWorldFadeGuard, isWorldFadeRunning, startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
 import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { blockModelFlow, enterAudioBody, getMonitorReading, playCue, returnModelFlow, setLevel as setAudioLevel, setStairs as setAudioStairs, setBodyAnchor, setModelAnchor, setModelFlow, setMonitorAnchor, startLapse, startRide as startRideAudio, stopRide as stopRideAudio } from '../audio/engine.js';
 import { createAgeDial, createReplayDial } from '../core/time-dials.js';
+import { createHold, createSectionStory } from '../sim/section-v31.js';
 import { createLadStory, levelLabels } from '../sim/body-u02.js';
 import { createLeukoRuffleTexture, createPlateletGeometry } from '../bio/small-cells.js';
 import { createRide, rideProfileInputs, rideSpeedFactor, rideV31 } from '../sim/ride.js';
@@ -80,7 +87,6 @@ import { createLevelController } from '../core/levels.js';
 import { createPodHull } from '../bio/pod.js';
 import { createRideWall } from '../bio/wall.js';
 import { createRoomLegend } from '../core/room-legend.js';
-import { createSectionStory } from '../sim/section-v31.js';
 import { createTestMark } from '../core/countdown-mark.js';
 import { createU02Room } from '../core/u02-room.js';
 import { hitPlane } from '../core/room-marks.js';
@@ -90,7 +96,10 @@ const DEG = Math.PI / 180;
 const EYE_Y = 1.2;
 const BODY_LEVEL_IDS = new Set(['L0', 'L1', 'L2']);
 /** Audio level numbers (src/audio setLevel). */
-const AUDIO_LEVEL = Object.freeze({ L0: 0, L1: 1, L2: 2, L3: 3, L4: 4 });
+const AUDIO_LEVEL = Object.freeze({ L0: 0, L1: 1, L2: 2, L3: 3, L3W: 3, L4: 4 });
+/** The places that stand above the L3 UI band (the section and its wall
+ *  close-up, D-052): body layout, section UI. */
+const SECTION_PLACES = new Set(['L3', 'L3W']);
 
 /** Cutaway states of the lesson -> bio state, sim state, model flow sound
  *  (the subset of src/scenes/u01-room.js CUT_STATES that route V uses). */
@@ -451,6 +460,90 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	// their places follow the model's age only (src/sim/ldl-entry.js).
 	const ldl = createLdlEntry(cutFlow, { distance: SECTION_V31.R });
 	let ldlInView = false;
+
+	// ── The wall close-up (L3W; T-009 D-052, UI_RULES J.20 ruling 13) ────
+	// One more magnification step into the section's inner wall at the
+	// plaque site (art: src/bio/wall-closeup.js, M = WALL_MAGNIFICATION;
+	// sim: src/sim/wall-ldl.js, the particles crossing THROUGH the lining
+	// cells). Placed by WALL_CU (src/core/u02-layout.js): the art's visual
+	// centre (WALL_CENTRE_Y under the lining) at slant R from E, elevation
+	// `elev`, pitched to E plus `tilt`, turned `yaw` about E's vertical.
+	// Hidden except at L3W; switched only in the level fade's covered swap.
+	const wallRoot = new THREE.Group();
+	wallRoot.name = 'U02_WallCloseUpWorld';
+	root.add(wallRoot);
+	const wallCu = createWallCloseUp({ age: 15 });
+	const wallPivot = new THREE.Group();
+	wallPivot.name = 'U02_WallCloseUpPivot';
+	wallPivot.add(wallCu.group);
+	wallRoot.add(wallPivot);
+	{
+		const P = WALL_CU;
+		wallPivot.position.set(0, EYE_Y + P.R * Math.sin(P.elev * DEG), -P.R * Math.cos(P.elev * DEG));
+		wallPivot.rotation.set((P.elev + P.tilt) * DEG, 0, 0);
+		wallCu.group.position.set(0, -WALL_CENTRE_Y, 0);
+		wallRoot.rotation.y = -P.yaw * DEG;
+	}
+	wallRoot.visible = false;
+	const wallLdl = createWallCloseUpLdl(wallCu, { distance: WALL_CU.R });
+	// Drawn once at boot (hidden root): the warm-up meets the particles'
+	// instance buffer with a count, not an empty mesh.
+	wallLdl.update(15, true);
+	/**
+	 * The close-up's own age timeline (the lever's hold; src/sim createHold):
+	 * 15 -> `to` at the sim's WALL_LDL.holdYearsPerSecond, cut into equal
+	 * stretches of at most WALL_CU.maxStretchS held (UI-67, UI-173): main and
+	 * short 15 -> 25 in three stretches (one crossing 1.6 s on screen); demo
+	 * one stretch of 5 s (15 -> 18.75), the demo's section hold goes on from
+	 * there. {MO} of «Секундэд {MO} сар» from each stretch's own years and
+	 * seconds (S-10; F-153 (j)); the same one age clock as the section.
+	 */
+	const wallPlan = (() => {
+		const rate = WALL_LDL.holdYearsPerSecond;
+		const from = 15;
+		const n = demo ? WALL_CU.demoStretches : Math.ceil((WALL_LDL.holdTo - from) / (rate * WALL_CU.maxStretchS) - 1e-9);
+		const years = demo ? rate * WALL_CU.maxStretchS * n : WALL_LDL.holdTo - from;
+		const stops = [];
+		const seconds = [];
+		for (let i = 1; i <= n; i++) {
+			stops.push(from + (years * i) / n);
+			seconds.push(years / n / rate);
+		}
+		return Object.freeze({
+			from,
+			to: from + years,
+			yearsPerSecond: rate,
+			stops: Object.freeze(stops),
+			seconds: Object.freeze(seconds),
+			MO: Object.freeze(stops.map((b, i) => Math.round(((b - (i ? stops[i - 1] : from)) * 12) / seconds[i]))),
+			crossS: Math.round((WALL_LDL.crossYears / rate) * 100) / 100,
+		});
+	})();
+	let wallHold = null;
+	let wallOn = false;
+	let wallInView = false;
+	/** The age the section takes when the close-up is left (its swap). */
+	let wallReturnAge = null;
+	/** Note turns counted from the close-up's first page (V.note.21 and
+	 *  NOTE.note.5 come first, bio D-5). */
+	let wallTurn0 = 0;
+	let wallShown = false;
+	const wallSeen = { frames: 0, crossingFrames: 0, maxCrossing: 0, entries: 0, exits: 0, log: [] };
+	const wallAnchorAt = new THREE.Vector3();
+	const wallLay = {};
+	/** The L3 <-> L3W direction anchor (UI-153): the middle of the inner
+	 *  layer at the close-up's site (x 0, the cut face), at the age in force;
+	 *  the twin of the section's plaque spot (lumen floor .. elastic sheet). */
+	function wallAnchor() {
+		wallCu.layers(wallHold ? wallHold.value : wallPlan.from, wallLay);
+		wallAnchorAt.set(0, wallLay.ielY / 2, 0);
+		wallCu.group.updateWorldMatrix(true, false);
+		return wallCu.group.localToWorld(wallAnchorAt);
+	}
+	function wallLogPush(what) {
+		wallSeen.log.push({ what, age: wallHold ? Math.round(wallHold.value * 100) / 100 : null, t: Math.round(performance.now()) / 1000 });
+		if (wallSeen.log.length > 16) wallSeen.log.shift();
+	}
 	let flowBackSeen = false;
 	let balloonDone = false;
 	/** A sim hold timeline as the lever's `hold` (from / stops / seconds /
@@ -618,6 +711,43 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		});
 		return lever;
 	}
+	/**
+	 * D-052 W4 in the wall close-up (L3W): the same lever and symbol on the
+	 * close-up's own age timeline (`wallPlan`); every stop keeps the hidden
+	 * section and the heart on the same age (one clock). The lesson fades
+	 * back to the section after the last stop (`closeUp.leave`) and then
+	 * calls holdAge(): the section's hold goes on from that age.
+	 */
+	function holdWall() {
+		if (!wallHold) throw new Error('u02: holdWall outside the wall close-up');
+		leverKind = 'age';
+		lever.configure({
+			symbol: 'time',
+			hold: wallHold,
+			onAdvance: (_age, _dt, i) => {
+				if (!ageStretch) {
+					ageStretch = { i, wall: true };
+					runLapse = { years: wallPlan.stops[i] - (i ? wallPlan.stops[i - 1] : wallPlan.from), seconds: wallPlan.seconds[i], MO: wallPlan.MO[i] };
+					pushStrip();
+				}
+			},
+			onStop: (_i, age) => {
+				endAgeStretch();
+				wallLogPush('stop');
+				syncSectionAge(age);
+				pushStrip();
+			},
+		});
+		return lever;
+	}
+	/** The hidden section, its state name and the heart at `age` (the close-
+	 *  up's stops and its exit; never per frame). */
+	function syncSectionAge(age) {
+		if (storyDriven()) return;
+		story.age.seek(age);
+		lad.setAge(age);
+		if (AGE_STATE[age]) cutName = AGE_STATE[age];
+	}
 	/** W5: hold to grow the clot (the story's two stops: the pale head at
 	 *  T 8.5 min, the block at 17 min; «{R}× хурдан» while held, F-154). */
 	function holdClot() {
@@ -782,6 +912,38 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				anchors: () => ({ spot: plaqueAnchor() }),
 				mag: SECTION_MAGNIFICATION,
 			},
+			// D-052: the wall close-up, a sub-level of L3 (src/core/levels.js
+			// SUB_LEVELS: M = WALL_MAGNIFICATION, L3's environment and audio).
+			L3W: {
+				enter: () => {
+					room.setLevel('L3');
+					lad.setLevel('L3');
+					if (!wallHold) wallHold = createHold(wallPlan.from, wallPlan.stops, wallPlan.seconds);
+					wallCu.setAge(wallHold.value);
+					wallLdl.update(wallHold.value, true);
+					wallInView = wallLdl.labels.inView;
+					wallRoot.visible = true;
+					wallOn = true;
+					wallTurn0 = notesTurn;
+					wallShown = false;
+					wallSeen.entries++;
+					wallLogPush('enter');
+					setEcg(false);
+					legend.show(false);
+				},
+				exit: () => {
+					wallRoot.visible = false;
+					wallOn = false;
+					wallSeen.exits++;
+					wallLogPush('exit');
+					wallReturnAge = wallHold ? wallHold.value : null;
+					if (wallReturnAge !== null) syncSectionAge(wallReturnAge);
+					wallHold = null;
+					endAgeStretch();
+					lever.show(false);
+				},
+				anchors: () => ({ spot: wallAnchor() }),
+			},
 			L4: {
 				enter: () => {
 					pod.group.visible = true;
@@ -819,20 +981,30 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				// D-043: words and readings beside the body (L0-L2) and the
 				// cutaway (L3) while they are in view; the ride (L4) keeps the
 				// standard layout (its page leaves the window in motion).
-				stage.setBodyLayout(bodyShown && (BODY_LEVEL_IDS.has(place) || place === 'L3'));
-				setSectionUi(bodyShown && place === 'L3');
+				stage.setBodyLayout(bodyShown && (BODY_LEVEL_IDS.has(place) || SECTION_PLACES.has(place)));
+				setSectionUi(bodyShown && SECTION_PLACES.has(place));
 				if (pendingSwap) {
 					const fn = pendingSwap;
 					pendingSwap = null;
 					fn();
 				}
+				// D-052: the close-up's strip under the fade (its values are not
+				// the section's; nothing else pushes it in this swap).
+				if (e.to === 'L3W') pushStrip();
 				cutSound = null;
+				const back = wallReturnAge;
+				wallReturnAge = null;
 				if (e.to === 'L3') {
 					// V3.1: from the tear on the story's numbers stand (no seek).
 					if (storyDriven()) {
 						cutSound = cutName;
 						storySound();
-					} else setCut(cutName);
+					} else {
+						setCut(cutName);
+						// D-052: back from the close-up at its age (a mark or not:
+						// demo 18.75); setCut seeks the state's own age first.
+						if (back !== null) story.age.seek(back);
+					}
 				}
 			}
 			if (e.type === 'level') {
@@ -923,6 +1095,13 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			if (stentRun) time = STRINGS['STRIP.fld.time.7'];
 			return [magValue(SECTION_MAGNIFICATION), scaleValue(SECTION_MAGNIFICATION), time, thinValue(0)];
 		}
+		if (L === 'L3W') {
+			// D-052 (F-217 (1)): «{M}×» only, no scale value; the close-up's
+			// own age clock while the lever runs it (F-153 (j)), else
+			// «Зогссон» (nothing in it moves); no blood cells: «—».
+			const time = runLapse ? lapseValue({ MO: runLapse.MO, Y: null }) : STRINGS['STRIP.fld.time.1'];
+			return [magValue(WALL_MAGNIFICATION), '', time, thinValue(0)];
+		}
 		// L4: «{M}×», no scale value, «{F}× удаан» while moving, «1/{N}».
 		const lab = simRide.labels;
 		// The ride's clock (bio S-7, R-6): «{F}× удаан» with NOTE.note.23;
@@ -955,6 +1134,18 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			if (whatIf && L !== 'L0') return n.flatMap((x) => [STRINGS['NOTE.note.33'], x]);
 			return n;
 		}
+		if (L === 'L3W') {
+			// D-052 (bio 2026-12-11 item 3, D-5; F-217): NOTE.note.5 with the
+			// close-up's own K (F-217 (3)), V.note.21 (the lining drawn
+			// thicker than true, F-217 (2), Simplification 61), NOTE.note.7
+			// (no blood cells, F-217 (7)), NOTE.note.14, NOTE.note.12 beside
+			// the age. No V.note.20: no red cell is in view.
+			if (wallLdl.labels.inView) n.push(fill('NOTE.note.5', { K: num(wallLdl.labels.Klabel) })[0]);
+			n.push(STRINGS['V.note.21'], STRINGS['NOTE.note.7']);
+			if (wallLdl.labels.inView) n.push(STRINGS['NOTE.note.14']);
+			n.push(STRINGS['NOTE.note.12']);
+			return n;
+		}
 		if (L === 'L3') {
 			// V3.1 (bio E-6, E-7, R1-b, R1-d; Q-C): the notes of the section's beat.
 			const tm = cutFlow.labels.timeMode;
@@ -967,7 +1158,13 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			else {
 				const age = story.age.value;
 				if (!storyDriven() && age > 15) n.push(STRINGS['NOTE.note.12']);
-				if (ldlNotes.length) n.push(ldlNotes[0]);
+				if (ldlNotes.length) {
+					n.push(ldlNotes[0]);
+					// bio 2026-12-11 D-1 (F-071, Simplification 60): with the
+					// enlarged red cells in view (the stops) the true ratio
+					// comes directly after NOTE.note.5 in the turns.
+					if (cutFlow.labels.cellsDrawn) n.push(STRINGS['V.note.20']);
+				}
 				if (!storyDriven() && age >= 45) n.push(STRINGS['V.note.19']);
 				if (story.fill > 0 && !flowBackSeen) n.push(STRINGS['NOTE.note.21']);
 				if (storyDriven() && story.tear >= 1 && story.fill <= 0) n.push(STRINGS['NOTE.note.19']);
@@ -1002,11 +1199,18 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			return;
 		}
 		notes = noteList();
-		stage.setStrip({ values: v, note: notes.length ? notes[notesTurn % notes.length] : '' });
+		const turn = place === 'L3W' ? Math.max(0, notesTurn - wallTurn0) : notesTurn;
+		stage.setStrip({ values: v, note: notes.length ? notes[turn % notes.length] : '' });
 	}
 	// Notes take turns per page change, never on a timer (UI-48).
 	stage.onShow(() => {
 		notesTurn++;
+		// D-052: the close-up's first page starts its own turns (the first
+		// notes of its list are the ones bio requires there).
+		if (place === 'L3W' && !wallShown) {
+			wallShown = true;
+			wallTurn0 = notesTurn;
+		}
 		pushStrip();
 	});
 
@@ -1019,6 +1223,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		cutFlow.setCalm(calm);
 		story.setCalm(calm);
 		ldl.setCalm(calm);
+		wallLdl.setCalm(calm);
 		if (!calm && calmDuringRide) {
 			calmDuringRide = false;
 			stage.setCalmLines(null);
@@ -1157,8 +1362,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			onSwap: () => {
 				bodyShown = true;
 				place = levels.level;
-				stage.setBodyLayout(BODY_LEVEL_IDS.has(place) || place === 'L3');
-				setSectionUi(place === 'L3');
+				stage.setBodyLayout(BODY_LEVEL_IDS.has(place) || SECTION_PLACES.has(place));
+				setSectionUi(SECTION_PLACES.has(place));
 				room.bodyRoot.visible = BODY_LEVEL_IDS.has(levels.level);
 				setEcg(BODY_LEVEL_IDS.has(levels.level));
 				pushStrip();
@@ -1237,7 +1442,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		/** «Өсгөлт {M}×» of the level in view (V.cap.1; bio ruling 4). */
 		magCaption() {
 			if (place === 'room') return null;
-			const m = BODY_LEVEL_IDS.has(place) ? sig2(room.solved.levels[place].factor) : place === 'L4' ? simRide.labels.magnificationLabel : SECTION_MAGNIFICATION;
+			const m = BODY_LEVEL_IDS.has(place) ? sig2(room.solved.levels[place].factor) : place === 'L4' ? simRide.labels.magnificationLabel : place === 'L3W' ? WALL_MAGNIFICATION : SECTION_MAGNIFICATION;
 			return fill('V.cap.1', { MAG: num(m) })[0];
 		},
 		/** {MMAG} of the cutaway rows (V4-04.cap.1, V6-01.cap.1). */
@@ -1370,6 +1575,40 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			get flowBack() {
 				return flowBackSeen;
 			},
+			/**
+			 * D-052: the wall close-up of W4 (L3W). `wanted()` true at the
+			 * section at the plan's start age before the tear; `enter()` one
+			 * world fade L3 -> L3W (lesson cause, cockpit still); `hold()` the
+			 * lever on the close-up's own timeline; `leave()` one fade back to
+			 * the section at the close-up's age (the section's hold then goes
+			 * on from there: holdAge()).
+			 */
+			closeUp: {
+				plan: wallPlan,
+				get on() {
+					return wallOn;
+				},
+				wanted: () => levels.level === 'L3' && !storyDriven() && Math.abs(story.age.value - wallPlan.from) < 1e-6,
+				async enter() {
+					if (!world.cut.closeUp.wanted()) return false;
+					wallHold = createHold(wallPlan.from, wallPlan.stops, wallPlan.seconds);
+					const ok = await goTo('L3W', { cause: 'lesson' });
+					if (!ok && levels.level !== 'L3W') wallHold = null;
+					return ok;
+				},
+				hold: () => holdWall(),
+				/** The close-up's age timeline while L3W is in force (null
+				 *  otherwise): what the lever runs there (sound: its progress
+				 *  and remaining seconds, instead of story.age.hold). */
+				get timeline() {
+					return wallOn ? wallHold : null;
+				},
+				async leave() {
+					if (levels.level !== 'L3W') return levels.level === 'L3';
+					return goTo('L3', { cause: 'lesson' });
+				},
+				status: () => wallStatus(),
+			},
 		},
 		ride: {
 			get controller() {
@@ -1468,6 +1707,19 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					stage.emit({ type: 'section', what: 'flow-back' });
 				}
 			}
+			if (wallOn && wallHold) {
+				// D-052: the close-up's particles at its age (writes on a change
+				// only; nothing while calm).
+				wallLdl.update(wallHold.value);
+				wallSeen.frames++;
+				const c = wallLdl.state.crossing;
+				if (c > 0) wallSeen.crossingFrames++;
+				if (c > wallSeen.maxCrossing) wallSeen.maxCrossing = c;
+				if (wallLdl.labels.inView !== wallInView) {
+					wallInView = wallLdl.labels.inView;
+					pushStrip();
+				}
+			}
 			// The dials run their lock-outs (and unlock) wherever they are shown.
 			ageDial.update(delta);
 			replayDial.update(delta);
@@ -1499,6 +1751,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				flow: flow.report(),
 				story: story.status(),
 				ldl: ldl.status(),
+				wall: wallStatus(),
 				cutaway: { state: cutName, age: ageDial.index, limit: ageDial.limit, locked: ageDial.locked, running: ageDial.running, runLog: ageDial.runClock ? ageDial.runClock.log.slice(-6) : null, dialLog: (ageDial.log || []).slice(-6), runLapse, cellsDrawn: cutFlow.labels.cellsDrawn, ages: runs.ages },
 				ride: { ...ride.status(), ledger: getRideLedger(), settings: getRideSettings(), events: rideEvents.slice(-12), labels: { M: simRide.labels.magnificationLabel, K: simRide.labels.Klabel, N: simRide.labels.Nlabel, trueDensity: simRide.labels.trueDensity } },
 				strip: stage.stripContent,
@@ -1515,6 +1768,33 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			};
 		},
 	};
+	/** D-052 report: the close-up's plan, state, particles and log. */
+	function wallStatus() {
+		const age = wallHold ? wallHold.value : null;
+		// Crossings completed inside the close-up's run so far (the sim's
+		// pure schedule: touch + crossYears within plan.from .. age).
+		let crossed = 0;
+		if (age !== null) {
+			const { entry, times } = wallLdl.data;
+			for (let i = 0; i < entry.length; i++) {
+				const out = entry[i] + times.cross;
+				if (out > wallPlan.from && out <= age) crossed++;
+			}
+		}
+		return {
+			on: wallOn,
+			level: levels.level,
+			mag: WALL_MAGNIFICATION,
+			age: age === null ? null : Math.round(age * 1000) / 1000,
+			stretch: wallHold ? wallHold.stretch : null,
+			plan: { from: wallPlan.from, to: wallPlan.to, stops: wallPlan.stops.map((x) => Math.round(x * 1000) / 1000), seconds: wallPlan.seconds.map((x) => Math.round(x * 1000) / 1000), MO: wallPlan.MO, yearsPerSecond: wallPlan.yearsPerSecond, crossS: wallPlan.crossS },
+			place: { R: WALL_CU.R, elev: WALL_CU.elev, yaw: WALL_CU.yaw, tilt: WALL_CU.tilt },
+			crossed,
+			seen: { frames: wallSeen.frames, crossingFrames: wallSeen.crossingFrames, maxCrossing: wallSeen.maxCrossing, entries: wallSeen.entries, exits: wallSeen.exits, log: wallSeen.log.slice() },
+			ldl: wallLdl.status(),
+			slab: wallCu.stats(),
+		};
+	}
 	const buildMs = Math.round(performance.now() - t0);
 	pushStrip();
 	return world;

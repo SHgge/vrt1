@@ -120,6 +120,10 @@ export const ZOOM = Object.freeze({
 	 *  D-051 (J.20 ruling 12): the L3 anchor is the PLAQUE's middle at the
 	 *  throat (src/scenes/u02-world.js), the limit unchanged. */
 	maxDirDegCutaway: 14,
+	/** T-009 D-052: L3 <-> L3W (the section's plaque spot -> the middle of
+	 *  the wall close-up's inner layer at its site): the strict UI-153
+	 *  limit; COMPUTED 3.3 at 15 for WALL_CU (src/scenes/u02-world.js). */
+	maxDirDegWall: 4,
 	lockoutS: 1.0,
 	/** Lowest heart point >= caption top (-3.5) + 1 degree, from E. */
 	heartBottomMinElev: -2.5,
@@ -264,6 +268,47 @@ export const CUTAWAY_SPOT = Object.freeze({ yaw: 0, elev: 3.0, D: 1.55 });
  * in the route V audit (`u02-body-clear`, `u02-zoom-anchor`).
  */
 export const SECTION_V31 = Object.freeze({ R: 1.3, elev: 13.1, yaw: -2.6, pitch: true, tilt: 15 });
+/**
+ * T-009 D-052 (UI_RULES J.20 ruling 13): the WALL CLOSE-UP (level L3W, src/bio/
+ * wall-closeup.js, M 3,000) of route V's W4 age 15 -> 25. Placed like the
+ * section: its visual centre (the art's pivot, WALL_CENTRE_Y under the
+ * lining's surface) at SLANT distance R from E, elevation `elev`, pitched
+ * so the cut face's normal lies on the line to E plus `tilt` (art V.13.3:
+ * 30, the lining seen from above reads as a cobblestone of separate cells;
+ * at 15 it is a 1.25-degree sliver), turned `yaw` about E's vertical (the
+ * section's yaw, both hands). The L3 UI band stays as it is (card, strip,
+ * lever under it; `sectionUi` on). From E (from E - 0.10 in brackets),
+ * every vertex of the art's slab as at 2026-12-11 (1.48 m wide):
+ *   slab        yaw -33.5..+28.3, elevation -1.9..+20.0 (+1.7..+23.4):
+ *               the lower edge 2.35 above the L3 card band's top (-4.25,
+ *               ruling 12 needs 1.0); nearest vertex 1.21 m
+ *   lining      seen from above 4.6 degrees deep (3.6), a cell 3.7 x 1.4
+ *               (COMPUTED at the centre)
+ *   zoom spot   the middle of the inner layer at the site (x 0, cut face):
+ *               MEASURED (route V audit) (-2.6, +9.1) at 15 against the
+ *               section's plaque spot (-5.73, +7.91): 3.32 degrees in, 3.15
+ *               out at 25 (ZOOM.maxDirDegWall 4)
+ * Why elevation 7.0 and not the section's 13.1: the slab is 25 degrees
+ * tall (the section 35), so it can stand lower: the neck angle drops by 6
+ * degrees and the zoom spot lands on the section's plaque (7.9 degrees at
+ * 13.1, over the limit). The art's site (siteX -0.175, the deposit's
+ * upstream shoulder) lies 22.5 degrees left of the throat on the section;
+ * at 15 the inner layer is 100 um along the whole piece, so the spot the
+ * student saw (the plaque's place at the throat) and the magnified site
+ * look the same at the fade (the rule is checked on the plaque spot).
+ * Hold: the close-up's own age timeline 15 -> `to` at `yearsPerSecond`
+ * (sim WALL_LDL.holdYearsPerSecond 0.75 = «Секундэд 9 сар», one crossing
+ * 1.2 / 0.75 = 1.6 s on screen), cut into stretches of at most
+ * `maxStretchS` held (UI-67, UI-173): main / short 3 stretches of 3.33
+ * years (4.44 s each) to 25; demo ONE stretch (5 s, 15 -> 18.75), then the
+ * demo's section hold goes on from there. `dwellS`: the section is seen
+ * this long after its lock-out before the fade into the close-up;
+ * `endDwellS`: the close-up's last state stands still this long with its
+ * page («Холестерин ханан дотор нэвтэрч үлдлээ.» on main / short) before
+ * the fade back (the result is seen where it happened).
+ */
+export const WALL_CU = Object.freeze({ R: SECTION_V31.R, elev: 7.0, yaw: SECTION_V31.yaw, tilt: 30, maxStretchS: 5, demoStretches: 1, dwellS: 1.5, endDwellS: 2.0 });
+
 /**
  * D-049 / J.20 ruling 11: the L3 layout under the section (`sectionUi.on`
  * from the covered swap into L3 until the swap out of it). The reading

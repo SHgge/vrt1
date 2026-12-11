@@ -27,7 +27,7 @@
  * press on «Явах», «Бодит цус», «Энд үзэх», «Судсанд орох», «Дуусгах».
  * Text: SCRIPT rows only (plan-u02.js names them; checked at build).
  */
-import { BODY_UI, FAR_UI } from '../core/u02-layout.js';
+import { BODY_UI, FAR_UI, WALL_CU } from '../core/u02-layout.js';
 import { BUTTONS, diagramPage } from '../ui/story-pages.js';
 import { META, STRINGS, fill, lines } from '../lesson/strings.js';
 import { TAKEAWAY_MIN_S, TEAR, TRUE_BLOOD_AT_S, TRUE_BLOOD_S, U02_LEVELS, planMoments, planRowIds, rideFadeFromLocation, rideSeconds, routeVRow } from '../lesson/plan-u02.js';
@@ -392,9 +392,14 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 			},
 		},
 		// W4 Fifty years, side view: the hold lever, stops 25 / 35 / 45 / 65.
+		// D-052: the first stretch runs in the WALL CLOSE-UP (L3W): after the
+		// section has been seen (lock-out + WALL_CU.dwellS) one world fade
+		// into the close-up; its own hold 15 -> 25 (main, short: three
+		// stretches; demo one, to 18.75); at its last stop one fade back to
+		// the section, whose hold goes on from that age (25 / 35 / ...).
 		'W4-01': {
 			async run(ctx) {
-				if (world.place !== 'L3') {
+				if (world.place !== 'L3' && world.place !== 'L3W') {
 					stage.show(null);
 					world.cut.setAge(15);
 					await world.goTo('L3');
@@ -402,7 +407,17 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				await settle(ctx);
 				mark('W4');
 				const STOP = demo ? { 35: ['V4-03.fbr.1', 2], 65: ['V4-05.fbr.2', 2] } : { 25: ['V4-02.fbr.1', 2], 35: ['V4-03.fbr.1', 2], 45: ['V4-05.fbr.2', 2], 65: ['V4-05.fbr.1', 2] };
-				world.cut.holdAge();
+				const cu = world.cut.closeUp;
+				if (cu.wanted()) {
+					stage.show(null);
+					await ctx.sleep(WALL_CU.dwellS);
+					await cu.enter();
+					if (ctx.aborted) return;
+					await settle(ctx);
+					mark('W4wall');
+				}
+				if (cu.on) cu.hold();
+				else world.cut.holdAge();
 				lever.show(true);
 				let c = cap(lines('V4-02.cap.2'), { value: world.magCaption() });
 				try {
@@ -412,6 +427,25 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 						playCue('SND-UI-DONE');
 						const s = STOP[e.value];
 						if (s) c = cap(rowLines(s[0], [s[1]]), { term: termOf(s[0]) });
+						if (lever.done && cu.on) {
+							// The close-up's last stop: its page in the close-up (what
+							// the student sees there is what it says), a still moment
+							// (WALL_CU.endDwellS), then one fade back to the section (the
+							// continuation of the student's hold, UI-77: nothing
+							// completes by it); the caption stays on the still UI.
+							lever.show(false);
+							stage.show('caption', c);
+							ctx.page({ type: 'watch', chars: charsOf(c), hints: false });
+							await ctx.sleep(WALL_CU.endDwellS);
+							await cu.leave();
+							if (ctx.aborted) return;
+							await settle(ctx);
+							mark('W4back');
+							world.cut.holdAge();
+							lever.show(true);
+							// bio ruling 4: «Өсгөлт {M}×» on the first caption after a change.
+							c = s ? cap(rowLines(s[0], [s[1]]), { value: world.magCaption(), term: termOf(s[0]) }) : cap(lines('V4-02.cap.2'), { value: world.magCaption() });
+						}
 					}
 				} finally {
 					lever.show(false);
