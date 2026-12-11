@@ -30,7 +30,6 @@ HEADSET TEST: port 8082, worktree scratchpad/headset-test @ ace9d21, LAN https:/
 - Studies committed: R14 ae1ebd5, lesson 26c785a, bio a9c2abf, synthesis df320a2. Hands layer 0e05ca0 (?dev=hands 34/34).
 - COMMITTED tonight: kit + hand heart ad94abe; sim 5578cde, 1288b12, 6691533; SLICE A world ef60844 + lesson H0/H1 baf0a71.
   Links (8082 @ baf0a71): lesson `?preview=1&u02=1&hands=1`; free play `?dev=hands` and `?dev=hands&slice=heart`.
-  Route audits at baf0a71 (main): hands=1 28/28 PASS (H0 / H1 through the skip path), hands=0 27/27 PASS.
 - BUILD RUNNING (snapshot refs/wip/20261212-021936), one file set each:
   xr#1 DONE ace9d21 (motion-fell midpoint, hints, sound calls, V4 QA M-2 / M-3 / M-4 / m-5); idle until B and C land,
     then it wires them into u02-world.js. Route proofs at ace9d21: hands=0 habit=4 again=W11-03 27/27 (score 5, habit 4);
