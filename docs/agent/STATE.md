@@ -10,8 +10,7 @@ ACTIVE: T-010 director/teacher feedback (D-053): docs/agent/tasks/T-010-director
 Previous: T-008 Update 02 (D-036, owner headset feedback 2026-12-07): docs/agent/tasks/T-008-update02-simpler-body-ride.md.
   D-046 experience first / WOW -> T-009 (docs/agent/tasks/T-009-experience-wow-pass.md).
   D-047/D-048 wave 2 DONE; LESSON V3.1 BUILT ebdfc1f (W0-W8).
-  D-050 owner records MN narration: sheet docs/lesson/NARRATION.md (1de12d8, bio 8ae5049). Ref video stills: scratchpad/yt-ref (never commit).
-  xr D-049 DONE 5783f34 (section 1.30 m ~60 deg, tilt 15, UI under it, wide card, L2 heart 2.3 m; L0 8% closer only proposed).
+  D-050 narration sheet docs/lesson/NARRATION.md. Ref video stills scratchpad/yt-ref: never commit.
   HEADSET 2026-12-11 08:35Z (8082 @2e98201): 90 fps, approach + ride PASS (hitch fixed).
   HEADSET TEST: port 8082, worktree scratchpad/headset-test @ 6b673e1 (DEV_PORT=8082 bash tools/dev.sh there).
   u01 34/35 under load (qa F-8): rerun quiet before release. Byte gate = perf.sh --prod (PERF_BUDGET E.1.0).
