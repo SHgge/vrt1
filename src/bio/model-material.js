@@ -579,10 +579,12 @@ void main() {
 				albedo = mix(albedo, mix(uCol[1], uCol[6], 0.22) * 1.2, cell);
 				albedo = mix(albedo, uCol[5] * 1.2, 0.45 * nuc);
 				bump = k * (0.35 * cell + 0.2 * nuc);
-				${/* held fat gathers deep in the layer, above the sheet (F-216) */ ''}float band = uWall.y * smoothstep(-40.0, -14.0, ie) * (1.0 - smoothstep(-4.0, -1.5, ie));
+				${/* held fat gathers deep in the layer, above the sheet (F-216), and
+				   only there: the drop test is a STRICT '<' (the hash is exactly 0 in
+				   about 1 of 256 cells, which step() drew even at gather 0) */ ''}float band = uWall.y * smoothstep(-40.0, -14.0, ie) * (1.0 - smoothstep(-4.0, -1.5, ie));
 				vec2 gl = floor(P / 9.0);
 				vec2 fl = P - (gl + 0.25 + 0.5 * h22(gl + 11.0)) * 9.0;
-				float drop = step(h21(gl + 5.1), 0.55 * band) * (1.0 - smoothstep(1.6 + 1.6 * h21(gl), 2.2 + 1.6 * h21(gl), length(fl)));
+				float drop = float(h21(gl + 5.1) < 0.55 * band) * (1.0 - smoothstep(1.6 + 1.6 * h21(gl), 2.2 + 1.6 * h21(gl), length(fl)));
 				albedo = mix(albedo, mix(uCol[3], uCol[4], 0.5) * 1.15, 0.1 * band + 0.5 * drop);
 				bump += k * 0.4 * drop;
 				sssK = 1.0 - smoothstep(0.0, 25.0, dd);

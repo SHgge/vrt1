@@ -126,18 +126,19 @@ const ENLARGE = cutawayCellEnlargement();
 /**
  * Route V's lengthwise section (V3.1, D-047; bio V3.1 Q-A, FACTS F-185
  * round 8 (l)): the SAME model drawn `scale` times larger. The scale is
- * the ONE constant of src/sim/params-v31.js (SECTION_SCALE; D-051: 2.75,
- * so M = 40 x 2.75 = 110; never typed here). Design numbers at xr's
- * placement (D-049, J.20 ruling 11; `SECTION_PLACE` mirrors
- * src/core/u02-layout.js SECTION_V31, which wins): face centre at slant
- * `R` 1.30 m, elevation +9.5, pitched to E plus `tilt` 15 (seen from
- * above), yaw +3; the shorter piece (SECTION_PIECE) 59.5 x 27.9 degrees
- * (ART_BIBLE V.12.6). N stays the ONE N of the sim's cells (0.5 degree at
- * the model's 1.55 m, F-185 (q); 16 at M 110), so `cellLocalM`
+ * the ONE constant of src/sim/params-v31.js (SECTION_SCALE; D-051 at
+ * xr 2e98201: 3.625, so M = 40 x 3.625 = 145; never typed here). Design
+ * numbers at xr's placement (D-049/D-051, J.20 rulings 11-12;
+ * `SECTION_PLACE` mirrors src/core/u02-layout.js SECTION_V31, which wins):
+ * face centre at slant `R` 1.30 m, elevation +13.1, pitched to E plus
+ * `tilt` 15 (seen from above), yaw -2.6; the shorter piece (SECTION_PIECE)
+ * 74.0 x 36.3 degrees at M 145 (sectionLayoutV31; ART_BIBLE V.12.6 has the
+ * M 110 numbers). N stays the ONE N of the sim's cells (0.5 degree at
+ * the model's 1.55 m, F-185 (q); 12 at M 145), so `cellLocalM`
  * (the clot's packed cells, in the model's OWN unscaled 40x metres) keeps
  * the size of the sim's flowing cells. The ring section is hidden on V3.1.
  */
-export const SECTION_PLACE = Object.freeze({ R: 1.3, elev: 9.5, yaw: 3, tilt: 15 });
+export const SECTION_PLACE = Object.freeze({ R: 1.3, elev: 13.1, yaw: -2.6, tilt: 15 });
 /**
  * D-051 (owner 2026-12-11: the cut artery was shown too small): route V
  * draws a SHORTER piece of the same model at the higher SECTION_SCALE, so

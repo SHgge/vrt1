@@ -89,10 +89,11 @@ const K = WALL_K;
 /** Inner-layer thickness (lining surface to the elastic sheet, um) and the
  *  lipid gathered 0..1 at an age (the section's JS twin at siteX). */
 const ageParams = { ...STATES.healthy15 };
+const sectionOut = {};
 export function wallCloseUpAge(age, out = {}) {
 	const C = WALL_CLOSEUP;
 	ageParams.age = age;
-	out.T = cutawaySection(C.siteX, ageParams, {}).T * CUTAWAY.mmPerMetre * 1000;
+	out.T = cutawaySection(C.siteX, ageParams, sectionOut).T * CUTAWAY.mmPerMetre * 1000;
 	out.gather = Math.min(1, Math.max(0, (age - C.gather[0]) / (C.gather[1] - C.gather[0])));
 	return out;
 }
@@ -131,9 +132,12 @@ function buildGeometry(seed) {
 	const B = [];
 	const idx = [];
 	let n = 0;
-	const vert = (x, y, z, nx, ny, nz, a, b) => {
+	// n: the vertex normal (UP the lining's surface, FW the cut and the channel)
+	const UP = [0, 1, 0];
+	const FW = [0, 0, 1];
+	const vert = (x, y, z, nrm, a, b) => {
 		P.push(x * K, y * K, z * K);
-		N.push(nx, ny, nz);
+		N.push(...nrm);
 		A.push(...a);
 		B.push(...b);
 		return n++;
@@ -218,7 +222,7 @@ function buildGeometry(seed) {
 			const [bx, bz] = poly[(i + 1) % poly.length];
 			const dc = (gx - e.ax) * e.nx + (gz - e.az) * e.nz;
 			const de = e.border ? dc : 0;
-			for (const [px, pz, d] of [[gx, gz, dc], [e.ax, e.az, de], [bx, bz, de]]) idx.push(vert(px, 0, pz, 0, 1, 0, [40, d * K, cell.h, -pz / D], uv(px, pz)));
+			for (const [px, pz, d] of [[gx, gz, dc], [e.ax, e.az, de], [bx, bz, de]]) idx.push(vert(px, 0, pz, UP, [40, d * K, cell.h, -pz / D], uv(px, pz)));
 		}
 	}
 	// the cut edge of the lining (z = 0): owner cell by nearest seed, nucleus
@@ -236,17 +240,18 @@ function buildGeometry(seed) {
 		const v = (-(xs - best.nx) * best.uz - best.nz * best.ux) / best.b;
 		// the nucleus' cut profile and its dome (parabolic: a gentle bulge, as
 		// the shader's dome on the surface)
-		cols.push({ xs, c: best, n: Math.sqrt(Math.max(0, 1 - u * u - v * v)), dome: Math.max(0, 1 - u * u - v * v) });
+		cols.push({ xs, c: best, dome: Math.max(0, 1 - u * u - v * v) });
 	}
 	const joins = [];
 	for (let i = 1; i < cols.length; i++) if (cols[i].c !== cols[i - 1].c) joins.push(cols[i].xs - 0.5);
 	let prev = -1;
 	for (const col of cols) {
-		const jd = Math.min(20, ...joins.map((j) => Math.abs(j - col.xs)));
-		const a = [41, col.n, col.c.h, jd * K];
+		// distance to the nearest junction (um, capped at 20)
+		col.jd = Math.min(20, ...joins.map((j) => Math.abs(j - col.xs)));
+		const a = [41, Math.sqrt(col.dome), col.c.h, col.jd * K];
 		const top = col.c.rise * col.dome;
-		const i0 = vert(col.xs, -C.liningUm, 0, 0, 0, 1, a, [0, top, 0, 0]);
-		vert(col.xs, top, 0, 0, 0, 1, a, [1, top, 0, 0]);
+		const i0 = vert(col.xs, -C.liningUm, 0, FW, a, [0, top, 0, 0]);
+		vert(col.xs, top, 0, FW, a, [1, top, 0, 0]);
 		if (prev >= 0) quad(prev, i0, i0 + 1, prev + 1);
 		prev = i0;
 	}
@@ -254,15 +259,16 @@ function buildGeometry(seed) {
 	const H = C.windowUm;
 	const f = [42, 0, 0, 0];
 	const z4 = [0, 0, 0, 0];
-	quad(vert(X0, -H, 0, 0, 0, 1, f, z4), vert(X1, -H, 0, 0, 0, 1, f, z4), vert(X1, -C.liningUm, 0, 0, 0, 1, f, z4), vert(X0, -C.liningUm, 0, 0, 0, 1, f, z4));
+	quad(vert(X0, -H, 0, FW, f, z4), vert(X1, -H, 0, FW, f, z4), vert(X1, -C.liningUm, 0, FW, f, z4), vert(X0, -C.liningUm, 0, FW, f, z4));
 	for (const [x, s] of [[X0, -1], [X1, 1]]) {
 		const e = [1, 0, 0, 0];
-		const v = [vert(x, -H, 0, s, 0, 0, f, e), vert(x, -H, -D, s, 0, 0, f, e), vert(x, 0, -D, s, 0, 0, f, e), vert(x, 0, 0, s, 0, 0, f, e)];
+		const nrm = [s, 0, 0];
+		const v = [vert(x, -H, 0, nrm, f, e), vert(x, -H, -D, nrm, f, e), vert(x, 0, -D, nrm, f, e), vert(x, 0, 0, nrm, f, e)];
 		if (s > 0) quad(...v);
 		else quad(v[3], v[2], v[1], v[0]);
 	}
 	const W = 1.06 * X1;
-	quad(vert(-W, 0, -D, 0, 0, 1, [43, 0, 0, 0], z4), vert(W, 0, -D, 0, 0, 1, [43, 1, 0, 0], z4), vert(W, C.channelUm, -D, 0, 0, 1, [43, 1, 1, 0], z4), vert(-W, C.channelUm, -D, 0, 0, 1, [43, 0, 1, 0], z4));
+	quad(vert(-W, 0, -D, FW, [43, 0, 0, 0], z4), vert(W, 0, -D, FW, [43, 1, 0, 0], z4), vert(W, C.channelUm, -D, FW, [43, 1, 1, 0], z4), vert(-W, C.channelUm, -D, FW, [43, 0, 1, 0], z4));
 	const g = new THREE.BufferGeometry();
 	g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3));
 	g.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3));
@@ -276,7 +282,7 @@ function buildGeometry(seed) {
 	const crossings = [];
 	for (let i = 0; i < cols.length; i += 9) {
 		const col = cols[i];
-		if (col.n === 0 && Math.min(...joins.map((j) => Math.abs(j - col.xs))) >= 4 && (!crossings.length || col.xs * K - crossings[crossings.length - 1].x > 40 * K)) crossings.push({ x: col.xs * K, z: 0 });
+		if (!col.dome && col.jd >= 4 && (!crossings.length || col.xs * K - crossings[crossings.length - 1].x > 40 * K)) crossings.push({ x: col.xs * K, z: 0 });
 	}
 	return { geometry: g, cells: cells.length, crossings };
 }
@@ -319,7 +325,7 @@ export function createWallCloseUp(o = {}) {
 		crossings: Object.freeze(crossings),
 		window: Object.freeze({ x0: -X, x1: X, y0: -C.windowUm * K, y1: 0, z: 0 }),
 	});
-	const state = { age: -1, T: 0, gather: 0 };
+	const state = { age: -1, T: 0 };
 	const scratch = {};
 	const api = {
 		group,
@@ -349,7 +355,6 @@ export function createWallCloseUp(o = {}) {
 			wallCloseUpAge(age, scratch);
 			state.age = age;
 			state.T = scratch.T;
-			state.gather = scratch.gather;
 			u.uWall.value.set(scratch.T, scratch.gather, C.windowUm, K);
 		},
 		/** { age, gather } (gather overrides the age's own, 0..1). */
@@ -358,7 +363,7 @@ export function createWallCloseUp(o = {}) {
 			if (p.gather !== undefined) u.uWall.value.y = p.gather;
 		},
 		stats() {
-			return { triangles: geometry.index.count / 3, draws: 1, cells, age: state.age, intimaUm: +state.T.toFixed(1), gather: +state.gather.toFixed(2), crossings: crossings.length };
+			return { triangles: geometry.index.count / 3, draws: 1, cells, age: state.age, intimaUm: +state.T.toFixed(1), gather: +u.uWall.value.y.toFixed(2), crossings: crossings.length };
 		},
 		dispose() {
 			group.removeFromParent();

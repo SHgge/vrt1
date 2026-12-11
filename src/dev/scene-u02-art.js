@@ -62,8 +62,9 @@
  *             | wide (from behind the seat)
  *     simst=  the sim's cutaway state (default by st)
  *     lookpass=0  without the V3.1 look pass (ART_BIBLE V.12.4)
- *     placed at xr's D-049 place (src/core/u02-layout.js SECTION_V31: slant
- *     1.30 m, elevation +9.5, pitched to E + tilt 15, yaw +3), overrides:
+ *     placed at xr's D-049/D-051 place (src/core/u02-layout.js SECTION_V31:
+ *     slant 1.30 m, elevation +13.1, pitched to E + tilt 15, yaw -2.6),
+ *     overrides:
  *     stilt=<deg> the tilt towards the student (0 = square to E; negative =
  *     the top turned away) | place=155 the old art place (1.55 m, elevation
  *     0, face vertical, no yaw; before / after sheets) | seye=<m> eye height

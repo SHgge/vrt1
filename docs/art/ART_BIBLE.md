@@ -4803,12 +4803,29 @@ held droplets as gold as the particles (they are paler, Lipid Yellow into Foam B
 #### V.13.5 Cost
 
 0 new programs (mode 2 of `Bio_TreatmentModel`: same source, uniform `uMode` 2; one new uniform `uWall`), 1 draw,
-2,865 triangles (258 cell fans, the 466-column cut edge, the face, two end faces, the strip), 0 textures, 0 per-frame
+1,506 triangles at seed 52 (104 cell fans, the 466-column cut edge, the face, two end faces, the strip; re-counted
+2026-12-11), 0 textures, 0 per-frame
 work (age = 4 uniform floats), build about 20 ms at load. Fragment: no loops, no per-pixel noise beyond two 4-hash
 value noises on the inner layer and one hash grid per layer (codes 40-43 branch per primitive). Bytes (production, HEAD
 5b6e9db + these files; gzip -9): boot-shared +4,841 B (gzip +1,407) for the GLSL; `wall-closeup.js` is dev-only until
 route V imports it: about 6.2 kB minified, 2.9 kB gzip standalone (less inside a chunk). In all about 4.3 kB gzip when
 wired: over the 3 kB ask by about 1.3 kB (render / main session to rule).
+
+#### V.13.5a Fixes after the sim's wiring (2026-12-11, sim 7cd4994 report)
+
+- Stray droplets: three tan 6-8 um discs sat 60-100 um above the elastic sheet even at gather 0 (`wl-18-mid.jpg`,
+  `wl-15-close.jpg`). Cause: the droplet test `step(h, 0.55 * band)` is true where the cell hash is exactly 0 (float32
+  `fract(sin(..) * 43758.5)` is 0 in about 1 of 256 cells: 3-4 of the 884 nine-um cells of the face). Now a strict
+  `h < 0.55 * band`: droplets exist only inside the 40 um deep band (F-216) and only with gather > 0. Checked: age 13
+  (gather 0) shows none; age 25 shows them only above the sheet.
+- `wallCloseUpAge` no longer allocates (module scratch for the section twin); `stats().gather` reports the uniform the
+  sim drives (`uWall.y`), not the age schedule. Geometry unchanged (attribute and index hash identical to 7cd4994).
+- Bytes (production, gzip -9 per file, route V with the close-up imported): `wall-closeup.js` 2,491 -> 2,477 B in
+  boot-u02; the mode-2 GLSL in boot-shared 1,318 B, unchanged within 4 B. Not much more can go without changing the
+  look: per-line tabs in the mode-2 GLSL are 14 B, in the whole model GLSL 277 B. A route-V-only chunk for the GLSL
+  saves nothing: boot-u02 is itself on the route V gate (every boot chunk counts, each gzipped alone). The real lever is
+  a build step that strips leading tabs from shader template literals: about 1.9 kB gzip on route V (main 0.97 kB,
+  boot-shared 0.91 kB, boot-u02 0.04 kB; regex on the built chunks); render owns webpack.config.cjs.
 
 #### V.13.6 Streak dots on the section limited to the plaque side
 
