@@ -56,15 +56,15 @@ import { twoFigures } from './lanes.js';
  *   lastAge     last drawn entry (D-051: sparsely on to 35)
  *   driftYears  along the wall before the entry; driftRoomM its length in room metres
  *   liftR       start height over the lining, particle radii
- *   crossYears  crossing the lining (F-153 authored 0.6 years, drawn 1.2 so
- *               it can be seen at the hold's rate: bio to confirm)
+ *   crossYears  crossing the lining: drawn 1.2 years (F-153 authored 0.6),
+ *               bio 2026-12-11 (F-153 (f))
  *   drawnDeg    drawn diameter in degrees at the section's distance
  *   zone        x of the crossings, model m: inside the art's streak band
  *               (GLSL: -0.14 < x < 0.1) and over the plaque
  *   streakDepth depth of the art's streak band under the lumen surface, model m
  *   sinkLens    the core lens share above which a resting particle sinks
- *   sinkFrom    gathers from this age on may sink to the core (25: the
- *               core appears between 25 and 35, CORE_LENS)
+ *   sinkFrom    gathers from this age on may sink to the core: 24 (F-153
+ *               (g); the core appears between 25 and 35, CORE_LENS)
  *   coreFade    [from, years]: the ones in the core's place stay there,
  *               seen at the 35 stop, and fade into the growing core after
  *               it (the core grows to 45, CORE_LENS)
@@ -138,8 +138,9 @@ void main() {
 `;
 
 /** LDL Gold (ART_BIBLE C.1, X-07) with a darker amber rim so a dot reads
- *  on the pale lining and on the yellow streak (art may replace it). */
-function createParticleMaterial() {
+ *  on the pale lining and on the yellow streak (art may replace it). Also
+ *  the wall close-up's particles (wall-ldl.js): one source, one program. */
+export function createParticleMaterial() {
 	const uniforms = addFogUniforms({
 		uCol: { value: new THREE.Color().setHex(0xf4cb4e, THREE.SRGBColorSpace) },
 		uRim: { value: new THREE.Color().setHex(0x9a6512, THREE.SRGBColorSpace) },

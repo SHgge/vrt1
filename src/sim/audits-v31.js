@@ -39,6 +39,8 @@ import {
 	rideTrueRedIn,
 	rideV31,
 } from './ride.js';
+import { WALL_LDL, WALL_LDL_HOLD, WALL_LDL_PHASE, createWallCloseUpLdl, wallSheetTopY } from './wall-ldl.js';
+import { WALL_MAGNIFICATION, createWallCloseUp } from '../bio/wall-closeup.js';
 import { burdenAlongU01, sectionU01 } from './age-u01.js';
 import { cellIdentity } from './hash.js';
 import { tierCount } from '../render/tier.js';
@@ -358,6 +360,16 @@ export function selftestV31(o = {}) {
 		add('V-14', a.pass, a.summary, 'D-051 (2): enlarged particles (NOTE.note.5 {K} from the one M) come along the wall, cross the UNBROKEN lining only inside the deposit zone (art streak band, over the plaque), end inside the wall (under the lining, above the inner elastic sheet; the sinkers in the core\'s place), never in the wall before their crossing; F-153 shares per year (70 % at 15-25, 25 % at 25-65); positions a pure function of the age (reversible); none in the channel when the flow is shown; under UI-19 model limits (max <= 8, median <= 4 deg/s) on both age holds; nothing moves or is written at Calm view');
 	}
 
+	/* ---------- V-16..V-19 particles in the wall close-up (D-052) ---------- */
+	numbers.wallLdl = wallLdlAudit(o.seed);
+	{
+		const w = numbers.wallLdl;
+		add('V-16', w.sizeOk, w.size, `wall close-up particle drawn <= zones.maxParticleM (0.6 of the drawn lining, F-217 (3)); K = drawn / (20.5 nm x M ${WALL_MAGNIFICATION}) computed (NOTE.note.5): «${w.size.K}»`);
+		add('V-17', w.crossOk, w.cross, 'close-up crossings only at the art\'s zones.crossings spots (a cell\'s thin part, F-215, F-217 (4)): every sample touching the drawn lining is a crossing at its spot at the front edge; arrival over the lining from the channel zone, over every nucleus until above the spot; one particle at a spot at a time');
+		add('V-18', w.wallOk, w.wall, 'close-up: after the crossing every particle is wholly under the drawn lining and above the art\'s wavy elastic sheet (never below it, F-216, F-217 (5)); the gathered ones in the deep band (restY1..deepY0); the droplets\' amount (gather) rises 0 -> 1 with the merged particles');
+		add('V-19', w.timeOk, w.time, `close-up time: pure function of the one age clock (reversible), zero motion and no write at Calm view; a crossing <= 1.5 years of drawn age (F-217 (9)) and >= 1.5 s at the proposed hold rate ${WALL_LDL.holdYearsPerSecond} years/s; UI-19 model limits (max <= 8, median <= 4 deg/s); F-153 per-year shares`);
+	}
+
 	numbers.clotT = CLOT_T.closed;
 	numbers.ageTable = ageHoldTable();
 	numbers.ms = Math.round(performance.now() - t0);
@@ -490,6 +502,162 @@ function ldlEntryAudit(art, seed) {
 	return {
 		pass,
 		summary: { bad, count: n, spans: sp.map((s) => `${s.from}-${s.to}: ${s.count} (${r3(s.perYear)}/yr)`), perYearRatio: r3(ratio), f153Ratio: r3(want), K: ldl.labels.Klabel, drawnRoomMm: r3(ldl.drawnRoomM * 1000), radiusModelMm: r3(ldl.radius * 1000), zone, main, demo, at },
+	};
+}
+
+/**
+ * V-16..V-19 (D-052): the wall close-up's particles on the art's close-up
+ * (zones, layers), scanned over every particle's life and run through the
+ * proposed hold at 90 Hz. Event-time audit (allocates).
+ */
+function wallLdlAudit(seed) {
+	const cu = createWallCloseUp({ age: 15 });
+	const ldl = createWallCloseUpLdl(cu, { materials: false, seed });
+	const Z = cu.zones;
+	const ch = Z.channel;
+	const K = WALL_MAGNIFICATION * 1e-6;
+	const r = ldl.radius;
+	const n = ldl.count;
+	const P = WALL_LDL_PHASE;
+	const tm = ldl.data.times;
+	const eps = 1e-9;
+	const rec = { x: 0, y: 0, z: 0, s: 0, phase: 0, spot: -1 };
+	const lay = {};
+	const bad = { spotNotArt: 0, liningNotCrossing: 0, crossOffSpot: 0, crossNotFront: 0, arriveOutsideChannel: 0, arriveBelowSurface: 0, arriveIntoNucleus: 0, spotSpacing: 0 };
+	const wbad = { notUnderLining: 0, belowSheet: 0, deepOutsideBand: 0, gatherNotMonotone: 0, gatherNotDriven: 0 };
+	const tbad = { notReversible: 0, calmWrote: 0, calmMoved: 0 };
+	// Size and K.
+	const size = { drawnMm: r3(ldl.drawnM * 1000), maxMm: r3(Z.maxParticleM * 1000), share: r3(ldl.drawnM / Z.maxParticleM), deg: r3(ldl.drawnDeg), K: ldl.labels.Klabel, Kexact: r3(ldl.labels.K), M: WALL_MAGNIFICATION };
+	const sizeOk = ldl.drawnM <= Z.maxParticleM + eps && Math.abs(ldl.labels.K - ldl.drawnM / (20.5e-9 * WALL_MAGNIFICATION)) < 1e-6;
+	// The spots are the art's.
+	for (const x of ldl.spots) if (!Z.crossings.some((c) => Math.abs(c.x - x) < eps)) bad.spotNotArt++;
+	// Each particle's life.
+	let maxThrough = 0;
+	let minThrough = Infinity;
+	for (let i = 0; i < n; i++) {
+		const e = ldl.data.entry[i];
+		const xs = ldl.spots[ldl.data.spot[i]];
+		let touchA = null;
+		let outA = null;
+		for (let a = e + tm.arrive - 0.01; a <= e + tm.end + 0.01; a += 0.005) {
+			ldl.particleAt(i, a, rec);
+			if (rec.s <= 0.02) continue;
+			cu.layers(a, lay);
+			const touches = rec.y - r < Z.lining.y - eps && rec.y + r > Z.lining.bottomY + eps;
+			if (touches) {
+				if (rec.phase !== P.cross) bad.liningNotCrossing++;
+				if (Math.abs(rec.x - xs) > eps) bad.crossOffSpot++;
+				if (Math.abs(rec.z) > 1.1 * r) bad.crossNotFront++;
+			}
+			if (rec.phase === P.cross && touchA === null && rec.y - r < Z.lining.y + eps) touchA = a;
+			if (rec.phase === P.cross && touchA !== null && outA === null && rec.y + r <= Z.lining.bottomY) outA = a;
+			if (rec.phase === P.arrive) {
+				if (rec.x < ch.x0 || rec.x > ch.x1 || rec.y + r > ch.y1 + eps || rec.z < ch.z0 || rec.z > ch.z1) bad.arriveOutsideChannel++;
+				if (rec.y - r < Z.lining.y - eps) bad.arriveBelowSurface++;
+				if (Math.abs(rec.x - xs) > 1e-6 && rec.y - r < Z.lining.nucleusTopY) bad.arriveIntoNucleus++;
+			}
+			if (rec.phase === P.rest || rec.phase === P.sink || rec.phase === P.deep) {
+				if (rec.y + r > Z.lining.bottomY + eps) wbad.notUnderLining++;
+				if (rec.y - r <= wallSheetTopY(rec.x, lay.T / K, K) || rec.y - r <= lay.ielY) wbad.belowSheet++;
+			}
+			if (rec.phase === P.deep && (rec.y < lay.restY1 - 1e-4 || rec.y > lay.deepY0 + 1e-4)) wbad.deepOutsideBand++;
+		}
+		if (touchA !== null && outA !== null) {
+			maxThrough = Math.max(maxThrough, outA - touchA);
+			minThrough = Math.min(minThrough, outA - touchA);
+		}
+	}
+	// One particle at a spot at a time: the next touch after the last one
+	// has crossed and rested (it sinks before the next arrives).
+	let minGap = Infinity;
+	for (let s = 0; s < ldl.spots.length; s++) {
+		const es = [];
+		for (let i = 0; i < n; i++) if (ldl.data.spot[i] === s) es.push(ldl.data.entry[i]);
+		es.sort((a, b) => a - b);
+		for (let k = 1; k < es.length; k++) minGap = Math.min(minGap, es[k] - es[k - 1]);
+	}
+	if (minGap < tm.rest) bad.spotSpacing++;
+	// The proposed hold at 90 Hz: angular speeds and counts.
+	const hold = createHold(WALL_LDL_HOLD.from, WALL_LDL_HOLD.stops, WALL_LDL_HOLD.seconds);
+	const rate = hold.rate;
+	const prev = new Float32Array(3 * n).fill(NaN);
+	const cur = new Float32Array(3 * n);
+	const speeds = [];
+	const dt = 1 / 90;
+	let maxDrawn = 0;
+	let maxCrossing = 0;
+	let gLast = -1;
+	hold.begin();
+	for (let guard = 0; guard < 5000; guard++) {
+		const done = hold.advance(dt) >= 0;
+		const a = hold.value;
+		for (let j = 0; j < n; j++) {
+			ldl.particleAt(j, a, rec);
+			cur[3 * j] = rec.s > 0.02 ? rec.x : NaN;
+			cur[3 * j + 1] = rec.y;
+			cur[3 * j + 2] = rec.z;
+		}
+		ldl.update(a);
+		maxDrawn = Math.max(maxDrawn, ldl.state.drawn);
+		maxCrossing = Math.max(maxCrossing, ldl.state.crossing);
+		if (ldl.state.gather < gLast - 1e-9) wbad.gatherNotMonotone++;
+		gLast = ldl.state.gather;
+		if (Math.abs(cu.material.uniforms.uWall.value.y - ldl.state.gather) > 1e-6) wbad.gatherNotDriven++;
+		for (let j = 0; j < n; j++) {
+			if (Number.isNaN(cur[3 * j]) || Number.isNaN(prev[3 * j])) continue;
+			const d = Math.hypot(cur[3 * j] - prev[3 * j], cur[3 * j + 1] - prev[3 * j + 1], cur[3 * j + 2] - prev[3 * j + 2]);
+			if (d > 0) speeds.push(((d / dt / ldl.distance) * 180) / Math.PI);
+		}
+		prev.set(cur);
+		if (done) break;
+	}
+	speeds.sort((a, b) => a - b);
+	const maxDegS = speeds.length ? speeds[speeds.length - 1] : 0;
+	const medianDegS = speeds.length ? speeds[speeds.length >> 1] : 0;
+	// Counts at the evidence ages.
+	const at = {};
+	for (const a of [15, 18, 21, 25]) {
+		ldl.update(a, true);
+		at[a] = { drawn: ldl.state.drawn, arriving: ldl.state.arriving, crossing: ldl.state.crossing, inWall: ldl.state.inWall, gather: r3(ldl.state.gather) };
+	}
+	// Reversible: 25 -> back to 18 equals a fresh 18.
+	ldl.update(25, true);
+	ldl.update(18);
+	const back = Array.from(ldl.drawnPos.subarray(0, 3 * ldl.state.drawn));
+	const cu2 = createWallCloseUp({ age: 15 });
+	const fresh = createWallCloseUpLdl(cu2, { materials: false, seed });
+	fresh.update(18);
+	if (fresh.state.drawn !== ldl.state.drawn || back.some((v, k) => Math.abs(v - fresh.drawnPos[k]) > 1e-9)) tbad.notReversible++;
+	// Calm: the age moves under calm (the hold cannot) - nothing written.
+	const before = Array.from(ldl.drawnPos.subarray(0, 3 * ldl.state.drawn));
+	const writes = ldl.state.writes;
+	const g0 = cu.material.uniforms.uWall.value.y;
+	ldl.setCalm(true);
+	if (ldl.update(19.5)) tbad.calmWrote++;
+	if (ldl.state.writes !== writes || before.some((v, k) => v !== ldl.drawnPos[k]) || cu.material.uniforms.uWall.value.y !== g0) tbad.calmMoved++;
+	ldl.setCalm(false);
+	// F-153 shares per year (70 % at 15-25 against 25 % over 25-65).
+	const sp = ldl.spans;
+	const s70 = sp.find((s) => s.from === 15);
+	const sAfter = sp.find((s) => s.from === 25);
+	const ratio = sAfter ? s70.perYear / sAfter.perYear : Infinity;
+	const want = 0.07 / (0.25 / 40);
+	const sharesOk = Math.abs(ratio - want) / want <= 0.15;
+	const crossSeconds = tm.cross / rate;
+	const throughSeconds = maxThrough / rate;
+	const limitsOk = maxDegS <= 8 && medianDegS <= 4;
+	const timeOk = Object.values(tbad).every((v) => v === 0) && tm.cross <= 1.5 && crossSeconds >= 1.5 && limitsOk && sharesOk;
+	cu.dispose();
+	cu2.dispose();
+	return {
+		sizeOk,
+		size,
+		crossOk: Object.values(bad).every((v) => v === 0) && ldl.spots.length > 0,
+		cross: { bad, spots: ldl.spots.length, artSpots: Z.crossings.length, spotsUm: ldl.spots.map((x) => Math.round(x / K)), minSpotGapYears: r3(minGap), throughYears: [r3(minThrough), r3(maxThrough)] },
+		wallOk: Object.values(wbad).every((v) => v === 0),
+		wall: { bad: wbad, at },
+		timeOk,
+		time: { bad: tbad, count: n, spans: sp.map((s) => `${s.from}-${s.to}: ${s.count} (${r3(s.perYear)}/yr)`), perYearRatio: r3(ratio), f153Ratio: r3(want), crossYears: tm.cross, holdYearsPerS: r3(rate), holdSeconds: r3(WALL_LDL_HOLD.seconds[0]), crossSeconds: r3(crossSeconds), throughSeconds: r3(throughSeconds), maxDegS: r3(maxDegS), medianDegS: r3(medianDegS), samples: speeds.length, maxDrawn, maxCrossing, distanceM: ldl.distance },
 	};
 }
 
