@@ -768,3 +768,27 @@ UI-74) and the text-first page flow are OPEN for change. (3) D-053's teacher spi
 synthesises, recommends one concept and builds a first slice the owner can feel on the headset.
 Why: the owner's own headset judgement after V4; R5 Q6 had already named "pure observation" and "too much reading" as the
 documented failures of comparable titles.
+
+## D-056 Overnight build under the owner's delegation: a hands layer and three hands-on slices behind `hands=1`
+
+Date: 2026-12-12 00:12 +0800
+By: the main session, under the owner's instruction of 2026-12-12 00:05 ("imac orhiod yavlaa tseneg ni duustal ajlaa
+vrgeljlvvlj baigaaad untrah tohirgoo hiigeerei ndaas asuuh zvil baival chinii huvid better gej bodson songoltiig l
+songoh baisan gej bodood ajlaa tsaash ni auto mode-oor vrgeljlvvlerei"): the owner has left; keep working until the
+battery runs out (MacBook on battery, 43 % at 00:10); where a question would be asked, take the option the main session
+judges better and carry on. The owner reviews every choice below on return; none is released.
+Decision: (1) Do not wait for all four T-011 studies before building what every concept needs. (2) Interaction model:
+CONTROLLERS FIRST, both hands, no hand tracking yet (R5 rec. 8; haptics and the analog trigger need controllers): grab
+with grip OR trigger near an object, pull from a distance, a released object floats in place (no gravity, nothing falls
+on the floor), analog squeeze, finger poke, haptic heartbeat. Either hand alone must be enough. The ray stays for the UI.
+(3) Everything is behind the URL flag `hands=1` on route V; with `hands=0` (default) V4 is unchanged and stays the
+fallback. Rules amended for `hands=1` only: UI_RULES rule 8, UI-70 (the seated reach envelope becomes binding), the
+`no-grab` audit; UI-74 (hand tracking off) stands. (4) Slices, in order: A "the beating heart in your hands" (pull it
+out of the body, feel the beat as haptics, pinch a coronary artery and see its muscle stop - a labelled model, bio M-03);
+B "you are the doctor" (push the wire by hand, squeeze the balloon into the green zone, score = heart muscle saved by a
+mission clock - bio M-14..M-16); C "the twin experiment" (give two twins habits by hand, pull 50 years, compare the
+arteries - bio M-06; risk, not fate). A short route `route=hands` plays them in a row for the owner's headset.
+(5) New student prompts come only from bio (SCRIPT section 46, PROV). (6) Battery discipline: check.sh, selftests and
+single dev-scene shots instead of full-route audits; commit after every green step. (7) An adult tries `hands=1` on the
+headset before any student does (comfort rule stands); nothing is pushed.
+Why: D-055 (children must do things with their own hands); the owner's delegation; about four hours of battery.
