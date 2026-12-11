@@ -2385,10 +2385,12 @@ the prediction template's).
 | HAND.cap.3 | cap | Тодруулсан судас бол<br>зүрхний титэм судас. | 20 / 20 | The highlighted vessels are the coronary arteries. Shown while the arteries (not the veins) carry the highlight; the first use of the term on a route that has not shown W0-03 | F-027, F-223 | G-026 | PROV |
 | HAND.cap.4 | cap | Тэд зүрхний булчинг<br>цусаар хангадаг. | 19 / 16 | They supply the heart muscle with blood (outcome line L1 of the teacher-spec review, shortened) | F-027, F-223 | G-042 | PROV |
 | HAND.cap.5 | cap | Энэ титэм судсыг хавчаарай. | 27 | Pinch this coronary artery. Teacher reads «хавчаарай» (to clamp); alternative «шахаарай» | F-224 | G-026 | PROV |
-| HAND.cap.6 | cap | Хавчсаар байгаарай.<br>20 орчим секунд хүлээгээрэй. | 19 / 28 | Keep pinching. Wait about 20 seconds. ONLY when the experiment runs in real time (F-224: the muscle's motion falls between about 10 and 30 s); in a shortened build line 2 is dropped | F-224 | - | PROV |
-| HAND.fbr.1 | fbr | Цус ирэхгүй: булчингийн<br>энэ хэсэг бараг агшихгүй. | 23 / 25 | No blood arrives: this part of the muscle barely contracts. Shown when the contraction has fallen, with the supply overlay and its legend in view. «бараг агшихгүй» (G-181), never «зогссон» | F-224, F-184, F-189 | G-181, G-042 | PROV |
+| HAND.cap.6 | cap | Зураас: цус хүрэлцэхгүй.<br>20 орчим секунд ажиглаарай. | 24 / 27 | The stripes: not enough blood. Watch for about 20 seconds. CHANGED 2026-12-12 (build review `bio-2026-12-12-hands-slices-build.md`, defects 5 and 6; it read «Хавчсаар байгаарай. / 20 орчим секунд хүлээгээрэй.», "keep pinching": the built artery latches at the shut, and the overlay stood unnamed for 20 s). Line 1 names the supply overlay in the legend's own words (ROOM.call.2), from the shut on, with the legend plate (ROOM.call.1, .2) in view; line 2 ONLY when the experiment runs in real time (F-224: the motion falls between about 10 and 30 s; at about 20 s the weakening is seen); in a shortened build line 2 is dropped | F-224, F-189 | G-179 | PROV |
+| HAND.fbr.5 | fbr | Цус ирэхгүй: энэ хэсгийн<br>агшилт суларч байна. | 24 / 20 | NEW 2026-12-12 (build review, defect 3). No blood arrives: the contraction of this part is weakening. At the event `motion-fell` = the MIDPOINT of the fall (contraction about half, about 20 s shut; F-224: abnormal wall motion begins 19 +/- 8 s after the block). True from the start of the fall to the floor | F-224, F-184, F-189 | G-048, G-042 | PROV |
+| HAND.fbr.1 | fbr | Цус ирэхгүй: булчингийн<br>энэ хэсэг бараг агшихгүй. | 23 / 25 | No blood arrives: this part of the muscle barely contracts. Gloss CHANGED 2026-12-12 (build review, defect 3): shown ONLY when the contraction has reached its floor (event `motion-floor`, about 30 s shut), never at the midpoint; with the supply overlay and its legend in view. «бараг агшихгүй» (G-181), never «зогссон» | F-224, F-184, F-189 | G-181, G-042 | PROV |
 | HAND.fbr.2 | fbr | Энэ бол зүрхний шигдээс биш:<br>булчин үхжээгүй. | 28 / 16 | This is not a heart attack: the muscle has not died. Optional second page of the pinch; only where the class already knows the term (first-use form «зүрхний шигдээс (инфаркт)», G-079) | F-113, F-187, F-224 | G-079, G-080 | PROV |
-| HAND.cap.7 | cap | Суллаарай: цус буцаж ирнэ. | 26 | Let go: the blood returns | F-224 | - | PROV |
+| HAND.cap.7 | cap | Суллаарай: цус буцаж ирнэ. | 26 | Let go: the blood returns. Gloss CHANGED 2026-12-12 (build review, defect 6): only where letting go IS the act - slice B's let-down of the balloon; in slice A only if its control opens on release (as built the artery latches and letting go does nothing: HAND.cap.8) | F-224 | - | PROV |
+| HAND.cap.8 | cap | Дахин дарж судсыг нээгээрэй:<br>цус буцаж ирнэ. | 28 / 15 | NEW 2026-12-12 (build review, defect 6). Press again to open the artery: the blood returns. Slice A as built: the artery latched at the shut; the NEXT press opens it | F-224 | G-021 | PROV |
 | HAND.fbr.3 | fbr | Агшилт хэдэн арван<br>секундийн дараа сэргэнэ. | 18 / 24 | The contraction recovers after some tens of seconds (begins about 17 s after release, back within about a minute) | F-224 | G-048 | PROV |
 | HAND.fbr.4 | fbr | Жинхэнэ бөглөрөл ингэж<br>амархан арилдаггүй. | 22 / 19 | A real blockage does not go away this easily. REQUIRED after every release (review A.1): without it the pinch teaches "it passes, so wait" | F-104, F-137, F-224 | G-062 | PROV |
 | HAND.note.2 | note | Загвар: хугацаа нь бодит. | 25 | Strip note of the pinch: a model; the timing is real. ONLY when the times of review A.1 are played unshortened (strip time value «Бодит хурд»); in a shortened build the value is «Товчилсон» and this note is not shown | F-224 | G-133 | PROV |
@@ -2418,9 +2420,14 @@ the prediction template's).
 | RESC.note.1 | note | Загвар: хүн бүрд өөр байна. | 27 | Strip note with the result: a model; it is different in each person | F-229, F-115 | G-133 | PROV |
 | RESC.note.2 | note | 70 өвчтөний судалгаанаас. | 25 | Strip note in turn: from a study of 70 patients | F-229 | - | PROV |
 | RESC.fbr.4 | fbr | Тусламж эрт ирэх тусам<br>дунджаар илүү булчин аварна. | 22 / 28 | The sooner help comes, the more muscle is saved, on average («дунджаар» required: S4-06.fig.1's meaning) | F-116, F-229 | - | PROV |
-| RESC.cap.12 | cap | Цаг бөглөрсөн мөчөөс<br>эхэлсэн, дуудсанаас биш. | 20 / 24 | The clock started at the moment of the blockage, not at the call (review defect 8). Beside the mission clock when it first appears | F-114, F-230 | G-062 | PROV |
+| RESC.cap.12 | cap | Цаг бөглөрсөн мөчөөс<br>эхэлсэн, дуудсанаас биш. | 20 / 24 | The clock started at the moment of the blockage, not at the call (review defect 8). Beside the mission clock when it first appears; as built (2026-12-12) no clock is drawn and the line stands directly after the call: accepted, it is the lesson's reason to call at once | F-114, F-230 | G-062 | PROV |
 | RESC.fbr.5 | fbr | Том хүний цээж өвдвөл<br>бүү хүлээгээрэй. | 21 / 16 | If an adult's chest hurts, do not wait (V7-02.fbr.2 line 1, the same words re-broken) | F-135, F-137 | G-078 | PROV |
 | RESC.fbr.6 | fbr | Тэр даруй түргэн тусламж<br>дуудаарай: {EMERGENCY_NUMBER} | 24 / 14 with «103» | Call the ambulance at once: 103 (V7-02.fbr.2 line 2, the same words re-broken; the number last, alone after the colon, R-6; ONE changeable string, F-138, never typed, never baked into a recording). Directly after RESC.fbr.5; the LAST line of the slice | F-137, F-138 | G-153, G-152 | PROV |
+| RESC.pan.3 | pan | Хэрэв удаан хүлээж байж<br>дуудсан бол яах вэ? | 23 / 19 | NEW 2026-12-12 (build review `bio-2026-12-12-hands-slices-build.md`, defect 2). What if they had called only after waiting a long time? The PREMISE of the replay, on its offer page. No number of hours (it would be read as a deadline: F-121, F-169). Without this row on screen no replay is offered | F-229, F-116 | - | PROV |
+| RESC.note.4 | note | Энэ удаа: тэр даруй дуудсан. | 28 | NEW 2026-12-12 (defect 2). Strip note beside the FIRST result: this time, called at once | F-229 | - | PROV |
+| RESC.note.3 | note | Энэ удаа: хожуу дуудсан. | 24 | NEW 2026-12-12 (defect 2). Strip note through the whole replay and beside its result: this time, called late | F-229 | - | PROV |
+| RESC.fbr.7 | fbr | Ялгаа нь гарт биш,<br>хожуу дуудсанд байна. | 18 / 21 | NEW 2026-12-12 (defect 2). The difference is not in the hands; it is in the late call. REQUIRED directly after the replay's result line (RESC.tmpl.1): the outcome is never put on the student (review A.3; Sensitivity note) | F-229, F-116 | - | PROV |
+| RESC.note.5 | note | Гар дахь багаж: загвар. | 23 | NEW 2026-12-12 (build review, defect 12). Strip note in turn while a tool is on the tray: the tool in the hand is a model (the handle's wire is drawn about 5 times thicker than a real one; the real pump is a screw syringe with a gauge: teacher guide) | F-125, F-228 | G-133 | PROV |
 
 ### 46.3 Slice C - the twins (group `TWIN`)
 
@@ -2444,6 +2451,7 @@ the prediction template's).
 | TWIN.note.3 | note | Удамшлын эрсдэл өндөр бүлэг. | 28 | Strip note in turn: a group with a high hereditary risk (the stratum the published counts belong to) | F-232 | G-118 | PROV |
 | TWIN.note.4 | note | 9 ба 7: завсрын жишээ тоо. | 26 | NEW 2026-12-12 (R-1). Strip note: 9 and 7 are illustration numbers in between (authored, not measured). REQUIRED in the turn whenever a group with 1 or 2 habits shows its count; teacher reads «завсрын жишээ тоо» | F-232, F-097(label) | - | PROV |
 | TWIN.note.5 | note | Загварт зуршлын тоо л чухал. | 28 | NEW 2026-12-12 (R-1). Strip note with TWIN.fbr.6: in the model only the number of habits matters | F-232 | G-133 | PROV |
+| TWIN.note.6 | note | Судас: бүлгийн нэг жишээ. | 25 | NEW 2026-12-12 (build review, defect 14). Strip note in turn while the two arteries stand under their groups: the artery is ONE example from the group, not every member's artery (F-233 asked for a spread of three; one sample with this note and TWIN.fig.1 is the accepted form) | F-233, F-097(label) | G-021 | PROV |
 
 ### 46.4 Rows reused as they are (no new row)
 
@@ -2457,6 +2465,17 @@ the prediction template's).
   V.note.19 (the lever), V.note.12 (the body).
 - The approved V6 rows and the call line (V6-02.fbr.1, V6-03.fbr.1, V7-02.fbr.2, S4-04.cap.2, S4-04.cap.3,
   S4-05.cap.2) are longer than 28 characters: their words are re-broken into the RESC rows named in the table.
+- Added 2026-12-12 by the build review (`docs/reviews/bio-2026-12-12-hands-slices-build.md`, Part 2):
+  - The legend of the supply overlay, ROOM.call.1 «Цус хүрэлцэнэ» and ROOM.call.2 «Цус хүрэлцэхгүй», stands while the
+    pinch's overlay is on (from the shut until it has cleared): ART_BIBLE K.3.6, never the base alone.
+  - The chips of the twin beat are NAMED once each by their own rows, when a hand first takes or rests on the kind:
+    HAB.card.1, .2, .3, RISK.card.9, RISK.card.10 (pictures alone do not name an experiment's variables).
+  - The strip while the twin lab stands: STRIP.fld.mag «50×» and STRIP.fld.scale.8 «1 м=20 мм» (both computed);
+    clock STRIP.fld.time.1 «Зогссон» at the set-up and whenever the picture stands still before 65,
+    STRIP.fld.time.6 «Хурдасгасан» only while the handle is in a hand and the age runs, and once a result stands
+    STRIP.fld.time.9 «Секундэд {Y} жил» when the rounded value is within 5 % of the computed one, else
+    STRIP.fld.time.4 «Секундэд {MO} сар» (Y = 50 years / the seconds in which the age ran); fourth field «—».
+  - HAND.cap.7 is the let-down line of slice B (RESC has no row of its own for it).
 
 ### 46.5 Rulings for the build (binding; the review gives the reasons and the numbers)
 
@@ -2472,6 +2491,18 @@ the prediction template's).
    higher count; no tally. Which line follows which result: the table in that review, 1.3.
 4. One new term per prompt: RESC.cap.2, RESC.cap.6, RESC.pan.2 and HAND.cap.3 each stand alone.
 5. No student ever mimes smoking, holds a cigarette or enters his or her own habits.
+6. Added 2026-12-12 by the build review (Part 2 of the review named in ruling 3), binding:
+   - Slice A: the body's own heart shows NOTHING of the pinch (the copy has its own state; ART_BIBLE V.9.7: no
+     overlay on the in-body heart at L0). The overlay never stands without its legend. HAND.fbr.5 at the midpoint
+     of the fall, HAND.fbr.1 only at the floor. The heard beat is the same in every state; only the felt beat
+     weakens. An instruction names the act the control really takes (HAND.cap.8 while the artery latches).
+   - Slice B: the replay "called later" is offered only with RESC.pan.3 on its page, RESC.note.3 in the strip
+     through it and RESC.fbr.7 directly after its result; RESC.note.4 beside the first result. A Calm press never
+     counts against the student. Only the default dial (0-20, band 10-16) is shown. The wire's gain and the hands'
+     share of the model clock are feel values: no line names a distance, a ratio or the minutes.
+   - Slice C: TWIN.tmpl.1 is the FIRST line of every result, with the digits (the count is for ten years, not for
+     the fifty of the pull). The five chips are named once each. TWIN.note.6 in the strip's turns. Nothing further
+     ever happens to a marked figure.
 
 ### 46.6 Counts, readers, regeneration
 
@@ -2483,7 +2514,13 @@ TWIN.note.3). New: 46.1 14 rows, 46.2 23 rows, 46.3 13 rows. Biology teacher's r
 later the same day): 46.3 has 18 rows (5 new: TWIN.fbr.4, .5, .6, TWIN.note.4, .5; text changed: TWIN.tmpl.1,
 TWIN.btn.1, TWIN.note.2; gloss changed: TWIN.fbr.2); rows 797 live + 22 retired; OVER 0; TWIN.tmpl.1 is no longer a
 line of exactly 28 (26 / 26), TWIN.note.5 is (28). Teacher also reads «завсрын жишээ тоо» (TWIN.note.4) and «тооцно»
-(TWIN.fbr.6). Physician's read: HAND.fbr.1 to
+(TWIN.fbr.6). After Part 2 of the build review (2026-12-12): 8 more new rows - 46.1 HAND.fbr.5, HAND.cap.8 (16 rows);
+46.2 RESC.pan.3, RESC.fbr.7, RESC.note.3, RESC.note.4, RESC.note.5 (28 rows); 46.3 TWIN.note.6 (19 rows) - text
+changed: HAND.cap.6; gloss changed: HAND.fbr.1, HAND.cap.7, RESC.cap.12; rows 805 live + 22 retired; OVER 0; lines of
+exactly 28 now also HAND.cap.8 line 1 and RESC.note.4, and no longer HAND.cap.6 line 2 (27). Teacher also reads
+«Зураас» (HAND.cap.6), «суларч байна» (HAND.fbr.5), «дахин дарж» (HAND.cap.8), «хүлээж байж дуудсан» (RESC.pan.3),
+«гар дахь багаж» (RESC.note.5); physician also HAND.fbr.5 and RESC.fbr.7. The pack is regenerated by the main session.
+Physician's read: HAND.fbr.1 to
 .4, RESC.cap.9 to .11, RESC.tmpl.1 with its notes, RESC.fbr.2 to .4, TWIN.tmpl.1. The main session adds the groups
 `HAND`, `RESC`, `TWIN` to the u02 pack and regenerates (`node tools/strings-from-script.mjs`; not run by this agent).
 
