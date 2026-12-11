@@ -21,15 +21,14 @@ HEADSET TEST: port 8082, worktree scratchpad/headset-test @ baf0a71, LAN https:/
 ## Next (ordered)
 
 1. Commit each builder's set as it hands back (verify alone: worktree of HEAD + the set + node_modules symlink, check.sh).
-2. When xr#1 (slice A world) and lesson (H1 script) are both in: one hands=1 run + one hands=0 regression, then commit.
+2. Read the two route audits (hands=1, hands=0); fix what fails.
 3. xr#1 then wires slice B (hands-rescue.js) and slice C (twin-lab.js) into u02-world.js; lesson scripts them (RESC.*, TWIN.*).
 4. Move 8082 to each green commit; Mongolian status to the owner in the chat with the link `?preview=1&u02=1&hands=1`.
 5. At battery <= 12 %: stop launching, commit, rewrite STATE, final message.
 
 ## Uncommitted work expected
 
-- Studies committed: R14 ae1ebd5, lesson 26c785a, bio a9c2abf, synthesis df320a2.
-- HANDS LAYER 0e05ca0 (src/core/hands.js; ?dev=hands 34/34; V4 regression hands=0 27/27). Free play: https://<LAN>:8082/?dev=hands
+- Studies committed: R14 ae1ebd5, lesson 26c785a, bio a9c2abf, synthesis df320a2. Hands layer 0e05ca0 (?dev=hands 34/34).
 - COMMITTED tonight: kit + hand heart ad94abe; sim 5578cde, 1288b12, 6691533; SLICE A world ef60844 + lesson H0/H1 baf0a71.
   Links (8082 @ baf0a71): lesson `?preview=1&u02=1&hands=1`; free play `?dev=hands` and `?dev=hands&slice=heart`.
   Route audits running on 8082: hands=1 then hands=0 (main) -> scratchpad/audit-hands1-main.txt, audit-hands0-main.txt.
