@@ -1,12 +1,12 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-12 00:31 +0800 | HEAD at update: 26c785a (+ this commit) | Branch: dev
+Updated: 2026-12-12 00:45 +0800 | HEAD at update: 86d26c6 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 Route V (`?preview=1&u02=1`) is the lesson under work; nothing of it is released.
 
-OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (41% at 2026-12-12 00:31 +0800). Instruction: keep working until the battery
+OWNER IS AWAY (left 2026-12-12 00:05): MacBook on BATTERY (41% at 2026-12-12 00:45 +0800). Instruction: keep working until the battery
   ends; where a question would be asked take the better option and go on (D-056). Keep-awake watchdog:
   scratchpad/keep-awake.sh (caffeinate; sleeps the Mac after 40 min without Claude activity; log beside it).
   Battery discipline: check.sh, selftests, single dev shots; no full-route audits unless needed; commit every green step.
@@ -20,24 +20,22 @@ HEADSET TEST: port 8082, worktree scratchpad/headset-test @ ee13696, LAN https:/
 
 ## Next (ordered)
 
-1. Commit each agent's set as it hands back (verify alone: worktree of HEAD + the set + node_modules symlink, check.sh).
-2. After xr milestone 1 (hands.js API): send xr slice A (heart in hands, u02-world wiring); launch slice B
-   (src/scenes/hands-rescue.js) and slice C (src/scenes/twin-lab.js) against the hands API + art kit + sim logic.
-3. Bio lands SCRIPT section 46 (groups HAND / RESC / TWIN): add the groups to the u02 pack in
-   tools/strings-from-script.mjs, regenerate, commit. Then lesson-designer: `route=hands` script.
-4. Studies in: write docs/lesson/V5-STUDY-SYNTHESIS.md; Mongolian summary to the owner in the chat with the link
-   `?preview=1&u02=1&hands=1&route=hands`; move 8082 to the newest green commit.
-5. At battery <= 12 %: stop launching, commit, rewrite STATE, final message.
+1. Commit each builder's set as it hands back (verify alone: worktree of HEAD + the set + node_modules symlink, check.sh).
+2. xr milestone 1 (src/core/hands.js + ?dev=hands) -> commit -> send xr slice A (H1 the heart in your hands: D-058 (1),
+   lesson study C.3, strings HAND.*), world wiring in u02-world.js; then lesson-designer scripts the beat.
+3. Then slice B (H8 rescue by hand: src/sim/rescue-v5.js, art's wire handle and inflator, strings RESC.*), then C / H5.
+4. Move 8082 to each green commit; Mongolian status to the owner in the chat with the link `?preview=1&u02=1&hands=1`.
+5. At battery <= 12 %: stop launching, commit, rewrite STATE, final message. V4's QA findings M-1..M-4 are still open.
 
 ## Uncommitted work expected
 
-- T-011 studies: R14 ae1ebd5 and lesson study 26c785a COMMITTED; bio -> docs/reviews/bio-2026-12-12-hands-on-mechanics.md, FACTS, SCRIPT section 46.
-- T-011 build: xr -> docs/reviews/xr-2026-12-12-hands-on-feasibility.md (short), src/core/hands.js, xr.js,
-  interactions.js, haptics.js, src/dev/scene-hands.js, audit-run.js, UI_RULES J.23, DEVICE_CHECKS, evidence T-011/hands;
-  art -> src/bio/hands-kit.js, heart-model.js, scene-u02-art.js, ART_BIBLE V.15, evidence T-011/art;
-  sim -> src/sim/heart-squeeze.js (first), rescue-v5.js, twin-model.js, audits-v31.js.
-- V4 QA pass COMMITTED 773868c (verdict FAIL: M-1 quiz score double count on «Дахин» (lesson), M-2 habit card 4 cut off,
-  M-3 settings button overflow, M-4 step plate over the embolus picture (xr); review docs/reviews/qa-2026-12-11-v4.md). Fix after the hands slices.
+- Studies DONE and committed: R14 ae1ebd5, lesson study 26c785a, bio a9c2abf (+ D-058), synthesis (this commit).
+- BUILD RUNNING (snapshot refs/wip/20261212-004503): xr -> docs/reviews/xr-2026-12-12-hands-on-feasibility.md, src/core/hands.js,
+  xr.js, interactions.js, haptics.js, src/dev/scene-hands.js, boot.js, scene-blank.js, audit-run.js, UI_RULES J.23,
+  DEVICE_CHECKS, evidence T-011/hands; art -> src/bio/hands-kit.js, heart-model.js, scene-u02-art.js, ART_BIBLE V.15,
+  evidence T-011/art; sim -> src/sim/heart-squeeze.js (first), rescue-v5.js, twin-model.js, audits-v31.js.
+- V4 QA pass committed 773868c (FAIL: M-1 quiz score double count on «Дахин», M-2 habit card 4 cut off, M-3 settings
+  button overflow, M-4 step plate over the embolus picture). Fix after the hands slices.
 - Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
 
 ## Waiting on user
