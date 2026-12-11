@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 23:00 +0800 | HEAD at update: ee13696 (+ this commit) | Branch: dev
+Updated: 2026-12-11 23:31 +0800 | HEAD at update: 6606e2d (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -32,7 +32,7 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
 - T-009 close-up DONE (a93615f, 61a7fa0, 6b673e1). T-010 wave 1 DONE (bio 5aa22ac, design 6bffd03 + D-054, plan 25e9161).
 - WAVE 2a DONE: bio 09bf61b, sound 7263a0e, render split c54d5f2, xr c0c0531, art c435caa, sim 3dca60e.
   render Dusk Blue d6c40f5, xr world wiring 11617f6 DONE. lesson V4 BUILT d4a10c9 + stroke fix ee13696
-  (26/26 main/short/demo). RUNNING: qa full V4 pass (tools, src/dev, DEVICE_CHECKS, docs/reviews/qa-2026-12-11-v4.md, evidence T-010/qa).
+  (26/26 main/short/demo). RUNNING (snapshot refs/wip/20261211-233127): qa full V4 pass (tools, src/dev, DEVICE_CHECKS, docs/reviews/qa-2026-12-11-v4.md, evidence T-010/qa).
   NEXT: bio build review on qa shots; fixes; owner headset (link sent at d4a10c9); narration №47-83 + №29. Open: bio amend F-153 (g)
   (sinking from ~20); xr age read-out on the lever plate (then NOTE.note.12 returns); qa prod-build audit names.
   render GLSL minifier DONE 6f199b2 (gzip -4.2 kB; qa: audit line-width row fails on prod builds, terser names).
