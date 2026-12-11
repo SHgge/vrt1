@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 16:14 +0800 | HEAD at update: 7cd4994 (+ this commit) | Branch: dev
+Updated: 2026-12-11 16:22 +0800 | HEAD at update: 6621921 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -36,7 +36,7 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
 - xr DONE 2e98201: M 145 (160/165 do not fit), elev 13.1, split side card, AP-4 fix; DC-077/078. Gzip headroom 9.3 kB.
   art D-052 close-up DONE a6d0fdc (M 3000, lining 4 um -> V.note.21; xr: tilt 30). sim close-up particles DONE 7cd4994.
 - RUNNING: xr -> wire close-up into W4 (u02-world, u02-lesson W4, src/core, audit-run, UI_RULES, DCs, evidence wallcu-route);
-  art -> wall-closeup.js fixes, cutaway SECTION_PLACE sync, byte trim (src/bio, scene-u02-art, ART_BIBLE).
+  render -> GLSL whitespace strip in prod build (webpack.config.cjs, tools/*, PERF_BUDGET); art fixes DONE 6621921.
   bio DONE 4d8ad02 (M rule: use 165 not 160; V.note.20 after NOTE.note.5 -> lesson; close-up rules D-5 sent to art).
 - NEXT: sim particle paths in the close-up, xr close-up level + fades, lesson W4 pages, render cost, refresh 8082, link.
   MASTER_PROMPT/st1/st2/emergency.js not ours.
