@@ -6,8 +6,11 @@
  */
 import { MODEL_MAGNIFICATION } from './params.js';
 /** The V3.1 section: the 40x model scaled by this ONE factor (F-185 round
- *  8 (l): «100×» only because 2.5 x 40 is exactly 100; never typed). The
- *  model's own frame stays 40x metres; the art scales its frame by it. */
+ *  8 (l); D-051 raised it): the strip's «{M}×» is 40 x SECTION_SCALE, and
+ *  every on-screen value (M, «1 м={MM} мм», the cells' N, K_M, the
+ *  particles' K) is computed from it, never typed. The model's own frame
+ *  stays 40x metres; the art scales its frame by it. The clot hold's R must
+ *  stay clear of M (audits-v31 V-04: more than 10 % apart). */
 export const SECTION_SCALE = 2.75;
 export const SECTION_MAGNIFICATION = MODEL_MAGNIFICATION * SECTION_SCALE;
 
@@ -20,7 +23,7 @@ export const SECTION_MAGNIFICATION = MODEL_MAGNIFICATION * SECTION_SCALE;
  *   clot    clot time T (minutes of clotCurves, F-103) at the two stops and
  *           the held seconds: ONE factor R = lab seconds / held seconds
  *           (F-154 V3.1 (10)): 8.5 min and 17 min in 4 + 4 s -> 127.5 both
- *           stretches, «130× хурдан», never «100» beside «100×». The first
+ *           stretches, «130× хурдан», never close to M beside «{M}×». The first
  *           stop is the pale head (closed share 0.43, inside F-154 (11)'s
  *           0.3-0.45; red part not yet grown, F-107)
  *   tear    the authored tear 0..1 (no clock, F-154 V3.1 (9)): the first

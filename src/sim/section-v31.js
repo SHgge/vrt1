@@ -173,11 +173,13 @@ export function clotArtParams(T, out = {}) {
  *  stent (F-123; bio V3.1 Q-B: the balloon arrives on its shaft first).
  *  The stent opens from what the full balloon pressed (BALLOON_PRESS) to
  *  1, so the channel never narrows between the balloon and the stent. */
-export function toolsAt(step, p, out = {}) {
+export function toolsAt(step, p, out = {}, x0 = X0) {
 	const t = SECTION_HOLDS.tools;
 	const q = Math.max(0, Math.min(1, p));
 	const wireEnd = xOfXi(MODEL_FRAME.plaqueMm + 1);
-	const wireStart = X0 - 2 * MODEL_END_FADE;
+	// The wire enters at the model's upstream face (route V: the piece's,
+	// D-051), from just outside it.
+	const wireStart = x0 - 2 * MODEL_END_FADE;
 	out.wireX = step === 0 ? wireStart + (wireEnd - wireStart) * smooth01(q) : wireEnd;
 	out.balloonArrive = step < 1 ? 0 : step === 1 ? Math.min(1, q / t.arrive) : 1;
 	out.balloonOpen = step < 1 ? 0 : step === 1 ? smooth01((q - t.arrive) / (1 - t.arrive)) : 1;
@@ -590,7 +592,8 @@ export function createSectionStory(model, options = {}) {
 
 	/* ---- W7: wire, balloon, stent ---- */
 	const toolHold = createHold(0, [1, 2, 3], holds.tools.seconds);
-	const toolState = toolsAt(0, 0, { withdraw: 0 });
+	const toolX0 = model.ends ? model.ends[0] : X0;
+	const toolState = toolsAt(0, 0, { withdraw: 0 }, toolX0);
 	story.tools = {
 		hold: toolHold,
 		state: toolState,
@@ -610,7 +613,7 @@ export function createSectionStory(model, options = {}) {
 		 *  yet on it; the stent's hold starts just after. */
 		set(v) {
 			const step = Math.max(0, Math.min(2, Math.ceil(v) - 1));
-			toolsAt(step, v - step, toolState);
+			toolsAt(step, v - step, toolState, toolX0);
 			model.setWire(toolState.wireX);
 			if (step >= 1) model.setBalloon(toolState.balloonOpen);
 			if (step >= 2 && toolState.stentOpen > 0) model.setStent(toolState.stentOpen);

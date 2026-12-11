@@ -10,17 +10,21 @@
  * own section geometry (the same rules).
  */
 import { BALLOON_PRESS, createCutawayFlow, createModelCellRecord, modelCellAt, modelSpeeds, xOfXi, xiOfX } from './cutaway.js';
-import { CLOT_HOLD, ageHoldTable, clotArtParams, createSectionStory } from './section-v31.js';
+import { CLOT_HOLD, ageHoldTable, clotArtParams, createHold, createSectionStory } from './section-v31.js';
 import {
 	CLOT_T,
 	DEFAULT_SEED,
+	MODEL_ENLARGEMENT,
 	MODEL_FRAME,
+	MODEL_K,
 	MODEL_LUMEN_R,
+	MODEL_MAGNIFICATION,
 	RIDE,
 	SEED_MASK,
 	WALL_SHEAR_RATE,
 } from './params.js';
-import { CUTAWAY, STATES, cutawaySection } from '../bio/cutaway.js';
+import { CUTAWAY, SECTION_PIECE, SECTION_PLACE, STATES, cutawaySection } from '../bio/cutaway.js';
+import { LDL_ENTRY, LDL_PHASE, createLdlEntry } from './ldl-entry.js';
 import { RIDE_DENSITY, RIDE_V31, SECTION_HOLDS, SECTION_MAGNIFICATION, SECTION_SCALE } from './params-v31.js';
 import {
 	RIDE_K,
@@ -41,6 +45,8 @@ import { tierCount } from '../render/tier.js';
 import { twoFigures } from './lanes.js';
 
 const r3 = (v) => Math.round(v * 1000) / 1000;
+/** Route V's piece (D-051): the flow's ends, as u02-world passes them. */
+const PIECE = [SECTION_PIECE.xMin, SECTION_PIECE.xMax];
 const DEG = Math.PI / 180;
 
 export function selftestV31(o = {}) {
@@ -51,7 +57,7 @@ export function selftestV31(o = {}) {
 	// The art's section by default (what route V draws); art: false = the
 	// sim's own geometry.
 	const art = o.art === false ? null : o.art && o.art.section ? o.art : { section: cutawaySection, states: STATES };
-	const model = createCutawayFlow({ materials: false, scale: SECTION_SCALE, seed: o.seed, art: art || undefined });
+	const model = createCutawayFlow({ materials: false, scale: SECTION_SCALE, ends: PIECE, seed: o.seed, art: art || undefined });
 	const story = createSectionStory(model, { materials: false, seed: o.seed });
 	const rec = createModelCellRecord();
 	const sec = {};
@@ -59,7 +65,10 @@ export function selftestV31(o = {}) {
 	/* ---------- V-01 the section's labels from the one M ---------- */
 	const L = model.labels;
 	numbers.labels = { M: L.magnification, N: r3(L.N), CN: L.CN, K: L.K, mmPerMetre: L.mmPerMetre, trueRedMm: r3(L.trueRedAtModelMm) };
-	add('V-01', L.magnification === SECTION_MAGNIFICATION && SECTION_MAGNIFICATION === 100 && L.CN === 17 && L.K === 2500 && L.mmPerMetre === 10, numbers.labels, 'section labels from the ONE M (F-185 round 8 (l)): «100×», N about 17, K_M 2,500, «1 м=10 мм»');
+	// D-051: the art raises SECTION_SCALE; every label follows the one
+	// constant (M = 40 x scale, N = N_model / scale, K_M = 1,000 x scale).
+	const wantM = MODEL_MAGNIFICATION * SECTION_SCALE;
+	add('V-01', L.magnification === SECTION_MAGNIFICATION && Math.abs(SECTION_MAGNIFICATION - wantM) < 1e-9 && L.CN === twoFigures(MODEL_ENLARGEMENT / SECTION_SCALE) && Math.abs(L.K - MODEL_K * SECTION_SCALE) < 1e-9 && Math.abs(L.mmPerMetre - 1000 / wantM) < 1e-9, numbers.labels, `section labels from the ONE M (F-185 round 8 (l)): «${r3(wantM)}×» = 40 x SECTION_SCALE ${SECTION_SCALE}, N = ${r3(MODEL_ENLARGEMENT / SECTION_SCALE)} (shown ${twoFigures(MODEL_ENLARGEMENT / SECTION_SCALE)}), K_M = ${r3(MODEL_K * SECTION_SCALE)}, «1 м=${r3(1000 / wantM)} мм»`);
 
 	/* ---------- V-02 the age hold ---------- */
 	{
@@ -308,10 +317,180 @@ export function selftestV31(o = {}) {
 		add('V-13', ok, nearOnly, 'ride strip «1/{N}»: N = true red cells within the near window / drawn there (NOTE.note.24 near value), two figures, at every tier; never from the whole volume, no far value (bio R-1 2026-12-10, F-148)');
 	}
 
+	/* ---------- V-15 the flow runs in the drawn piece (D-051) ---------- */
+	{
+		const m = createCutawayFlow({ materials: false, scale: SECTION_SCALE, ends: PIECE, seed: o.seed, art: art || undefined });
+		m.seek('age25');
+		let out = 0;
+		let faded = 0;
+		let n = 0;
+		let minS = Infinity;
+		let maxS = -Infinity;
+		const fadeOk = { at: 0, of: 0 };
+		for (let f = 0; f < 600; f++) {
+			m.update(1 / 30);
+			if (f % 20) continue;
+			for (const g of m.groups)
+				for (let i = 0; i < g.drawn; i++) {
+					modelCellAt(m, g, i, rec);
+					if (rec.scale <= 1e-3) continue;
+					n++;
+					const s = rec.pos[0];
+					minS = Math.min(minS, s);
+					maxS = Math.max(maxS, s);
+					if (s < PIECE[0] - 1e-6 || s > PIECE[1] + 1e-6) out++;
+					// Within 1 mm of a face a cell is a speck (end fade).
+					if (Math.min(s - PIECE[0], PIECE[1] - s) < 0.001) {
+						fadeOk.of++;
+						if (rec.scale <= 0.1) fadeOk.at++;
+						else faded++;
+					}
+				}
+		}
+		numbers.piece = { ends: PIECE, modelEnds: m.ends, samples: n, minX: r3(minS), maxX: r3(maxS), outside: out, notFadedAtFace: faded, atFace: fadeOk.of, lengthMm: r3((PIECE[1] - PIECE[0]) * CUTAWAY.mmPerMetre) };
+		add('V-15', m.ends[0] === PIECE[0] && m.ends[1] === PIECE[1] && out === 0 && faded === 0 && n > 0 && minS < PIECE[0] + 0.05 && maxS > PIECE[1] - 0.05, numbers.piece, 'route V flow runs between the faces of the drawn piece (SECTION_PIECE, D-051): no cell outside it, every cell a speck at a face (end fade), cells reach both ends; U01 keeps the whole model');
+	}
+
+	/* ---------- V-14 cholesterol particles enter the wall (D-051 (2)) ---------- */
+	numbers.ldl = ldlEntryAudit(art, o.seed);
+	{
+		const a = numbers.ldl;
+		add('V-14', a.pass, a.summary, 'D-051 (2): enlarged particles (NOTE.note.5 {K} from the one M) come along the wall, cross the UNBROKEN lining only inside the deposit zone (art streak band, over the plaque), end inside the wall (under the lining, above the inner elastic sheet; the sinkers in the core\'s place), never in the wall before their crossing; F-153 shares per year (70 % at 15-25, 25 % at 25-65); positions a pure function of the age (reversible); none in the channel when the flow is shown; under UI-19 model limits (max <= 8, median <= 4 deg/s) on both age holds; nothing moves or is written at Calm view');
+	}
+
 	numbers.clotT = CLOT_T.closed;
 	numbers.ageTable = ageHoldTable();
 	numbers.ms = Math.round(performance.now() - t0);
 	return { pass: results.every((r) => r.pass), results, numbers };
+}
+
+/**
+ * V-14 (D-051 (2)): the particles on a fresh model at the art's section,
+ * driven by the age hold exactly as the lever does (90 Hz held seconds),
+ * on the main and the demo hold. Event-time audit (allocates).
+ */
+function ldlEntryAudit(art, seed) {
+	const model = createCutawayFlow({ materials: false, scale: SECTION_SCALE, ends: PIECE, seed, art: art || undefined });
+	const ldl = createLdlEntry(model, { materials: false, seed });
+	const sec = {};
+	const p = { age: 15, crack: 0, pale: 0, red: 0, block: 0, heal: 0, healStep: 0.04, stentOpen: 0, struts: 0, streakOff: 0 };
+	const rec = { x: 0, y: 0, z: 0, s: 0, phase: 0, lumenBottom: 0, depth: 0 };
+	const n = ldl.count;
+	const bad = { outsidePiece: 0, crossOutside: 0, wallBeforeCross: 0, endOutside: 0, sinkOutsideCore: 0, inWallAbove: 0, inWallBelowSheet: 0, lumenAtStop: 0, notReversible: 0, calmMoved: 0 };
+	// The art's streak band (model-material.js GLSL: -0.14 < x < 0.1) over the plaque.
+	const zone = [Math.max(-0.14, CUTAWAY.plaqueStart), Math.min(0.1, CUTAWAY.plaqueEnd)];
+	const lw = CUTAWAY.lineWidth;
+	// Per particle: its crossing x and its last drawn place in the wall.
+	for (let i = 0; i < n; i++) {
+		const e = ldl.data.entry[i];
+		const x = ldl.data.ex[i];
+		if (x < zone[0] || x > zone[1]) bad.crossOutside++;
+		// Scan its life at small age steps.
+		let last = null;
+		for (let a = e - LDL_ENTRY.driftYears - 0.01; a <= ldl.data.endAge[i] + 0.1; a += 0.02) {
+			ldl.particleAt(i, a, true, rec);
+			if (rec.s <= 0.02) continue;
+			p.age = a;
+			if (model.artSection) model.artSection(rec.x, p, sec);
+			const T = model.artSection ? sec.T : 0.004;
+			const depth = rec.lumenBottom - rec.y;
+			if (rec.phase === LDL_PHASE.drift && depth > 1e-6) bad.wallBeforeCross++;
+			if (rec.x - ldl.radius < PIECE[0] || rec.x + ldl.radius > PIECE[1]) bad.outsidePiece++;
+			if (rec.phase === LDL_PHASE.rest || rec.phase === LDL_PHASE.gather) {
+				if (depth < lw * 0.6) bad.inWallAbove++;
+				if (depth > T) bad.inWallBelowSheet++;
+				last = { a, x: rec.x, depth, T, phase: rec.phase };
+			}
+		}
+		if (!last || last.depth < lw * 0.6 || last.depth > last.T) bad.endOutside++;
+		if (ldl.data.coreD[i] > 0 && last && Math.abs(last.depth - Math.min(ldl.data.coreD[i], last.T)) > 0.003) bad.sinkOutsideCore++;
+	}
+	// The hold as the lever feeds it: speeds and counts per frame.
+	const dist = SECTION_PLACE.R;
+	const runHold = (cfg) => {
+		model.seek('age15');
+		const hold = createHold(cfg.from, cfg.stops, cfg.seconds);
+		const prev = new Float32Array(3 * n).fill(NaN);
+		const cur = new Float32Array(3 * n);
+		const speeds = [];
+		let maxDrawn = 0;
+		let maxLumen = 0;
+		const atStops = [];
+		const dt = 1 / 90;
+		for (let k = 0; k < cfg.stops.length && k < 2; k++) {
+			hold.begin();
+			model.setAgeRun(true);
+			let i = -1;
+			let guard = 0;
+			while (i < 0 && guard++ < 2000) {
+				i = hold.advance(dt);
+				model.setAge(hold.value);
+				if (i >= 0) model.setAgeRun(false);
+				for (let j = 0; j < n; j++) {
+					ldl.particleAt(j, hold.value, !!model.state.ageRun, rec);
+					cur[3 * j] = rec.s > 0.02 ? rec.x : NaN;
+					cur[3 * j + 1] = rec.y;
+					cur[3 * j + 2] = rec.z;
+				}
+				ldl.update(true);
+				maxDrawn = Math.max(maxDrawn, ldl.state.drawn);
+				maxLumen = Math.max(maxLumen, ldl.state.inLumen);
+				for (let j = 0; j < n; j++) {
+					if (Number.isNaN(cur[3 * j]) || Number.isNaN(prev[3 * j])) continue;
+					const d = Math.hypot(cur[3 * j] - prev[3 * j], cur[3 * j + 1] - prev[3 * j + 1], cur[3 * j + 2] - prev[3 * j + 2]) * SECTION_SCALE;
+					if (d > 0) speeds.push(((d / dt / dist) * 180) / Math.PI);
+				}
+				prev.set(cur);
+			}
+			ldl.update(true);
+			if (ldl.state.inLumen > 0) bad.lumenAtStop++;
+			atStops.push({ age: hold.value, drawn: ldl.state.drawn, inWall: ldl.state.inWall, inLumen: ldl.state.inLumen });
+		}
+		speeds.sort((a, b) => a - b);
+		return { maxDegS: r3(speeds.length ? speeds[speeds.length - 1] : 0), medianDegS: r3(speeds.length ? speeds[speeds.length >> 1] : 0), samples: speeds.length, maxDrawn, maxLumen, atStops, yearsPerS: r3(Math.max(...cfg.stops.slice(0, 2).map((s, k) => (s - (k ? cfg.stops[k - 1] : cfg.from)) / cfg.seconds[k]))) };
+	};
+	const main = runHold(SECTION_HOLDS.age);
+	const demo = runHold(SECTION_HOLDS.ageDemo);
+	// Drawn counts at the ages of the evidence (lumen shown = a hold runs).
+	const at = {};
+	for (const a of [15, 20, 25, 30, 35, 45]) {
+		model.setAgeRun(a !== 25 && a !== 35 && a !== 15 && a !== 45);
+		model.setAge(a);
+		ldl.update(true);
+		at[a] = { drawn: ldl.state.drawn, inWall: ldl.state.inWall, inLumen: ldl.state.inLumen };
+	}
+	model.setAgeRun(false);
+	// Reversible: 35 -> back to 22 equals a fresh 22.
+	model.setAge(35);
+	ldl.update(true);
+	model.setAge(22);
+	ldl.update(true);
+	const back = Array.from(ldl.drawnPos.subarray(0, 3 * ldl.state.drawn));
+	const fresh = createLdlEntry(model, { materials: false, seed });
+	fresh.update(true);
+	if (fresh.state.drawn !== ldl.state.drawn || back.some((v, k) => Math.abs(v - fresh.drawnPos[k]) > 1e-9)) bad.notReversible++;
+	// Calm: the age moves under calm (it cannot through the lever, which
+	// stops) - nothing is written, nothing moves.
+	const before = Array.from(ldl.drawnPos.subarray(0, 3 * ldl.state.drawn));
+	const writes = ldl.state.writes;
+	ldl.setCalm(true);
+	model.setAge(23);
+	const wrote = ldl.update();
+	if (wrote || ldl.state.writes !== writes || before.some((v, k) => v !== ldl.drawnPos[k])) bad.calmMoved++;
+	ldl.setCalm(false);
+	// Shares per year against F-153 (70 % at 15-25, 25 % over 25-65).
+	const sp = ldl.spans;
+	const ratio = sp[1].perYear / sp[2].perYear;
+	const want = 0.07 / (0.25 / 40);
+	const sharesOk = Math.abs(ratio - want) / want <= 0.15;
+	const limitsOk = main.maxDegS <= 8 && demo.maxDegS <= 8 && main.medianDegS <= 4 && demo.medianDegS <= 4;
+	const countOk = main.maxDrawn <= n && main.maxLumen <= 16 && at[15].drawn > 0 && at[25].inWall >= 15 && at[45].drawn === 0;
+	const noBad = Object.values(bad).every((v) => v === 0);
+	const pass = noBad && sharesOk && limitsOk && countOk;
+	return {
+		pass,
+		summary: { bad, count: n, spans: sp.map((s) => `${s.from}-${s.to}: ${s.count} (${r3(s.perYear)}/yr)`), perYearRatio: r3(ratio), f153Ratio: r3(want), K: ldl.labels.Klabel, drawnRoomMm: r3(ldl.drawnRoomM * 1000), radiusModelMm: r3(ldl.radius * 1000), zone, main, demo, at },
+	};
 }
 
 /**
@@ -324,7 +503,7 @@ export function selftestV31(o = {}) {
  */
 function toolsMonotone(art, seed) {
 	const eps = 1e-9;
-	const mk = () => createCutawayFlow({ materials: false, scale: SECTION_SCALE, seed, art: art || undefined });
+	const mk = () => createCutawayFlow({ materials: false, scale: SECTION_SCALE, ends: PIECE, seed, art: art || undefined });
 	// Story timeline.
 	const m1 = mk();
 	m1.seek('blocked');

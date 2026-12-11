@@ -83,7 +83,15 @@ import { smooth01 } from './flow.js';
 const NT = MODEL_TABLE_SIZE;
 const X0 = MODEL_FRAME.xStart;
 const X1 = MODEL_FRAME.xEnd;
-const DX = (X1 - X0) / (NT - 1);
+/** Ends of the model's flow (the tables run x0..x1 in NT steps): the
+ *  whole model (U01), or a shorter piece (route V: SECTION_PIECE of
+ *  src/bio/cutaway.js, D-051) given as `ends` to createCutawayFlow. */
+function flowFrame(ends) {
+	const x0 = ends ? ends[0] : X0;
+	const x1 = ends ? ends[1] : X1;
+	return Object.freeze({ x0, x1, dx: (x1 - x0) / (NT - 1) });
+}
+const FRAME_FULL = flowFrame(null);
 const R0 = MODEL_LUMEN_R;
 /** The balloon's segment, model x (the chunk's flowModel3.z / .w). */
 const BALLOON_X0 = MODEL_PLAQUE_X0;
@@ -158,8 +166,8 @@ const AGE_LAPSE = (() => {
  * burden, the volume coordinate chi (metres of healthy lumen length).
  * st: { age, heal, clot, stent, balloon } (balloon = radius / R0 opened).
  */
-export function buildModelGeometry(st, out, art = null, rc = RC_RED) {
-	if (art && art.section) return buildFromArtSection(st, out, art, rc);
+export function buildModelGeometry(st, out, art = null, rc = RC_RED, F = FRAME_FULL) {
+	if (art && art.section) return buildFromArtSection(st, out, art, rc, F);
 	if (!out.tabR) {
 		out.tabR = new Float32Array(NT);
 		out.tabIel = new Float32Array(NT);
@@ -168,7 +176,7 @@ export function buildModelGeometry(st, out, art = null, rc = RC_RED) {
 	}
 	let minR = 1;
 	for (let k = 0; k < NT; k++) {
-		const xi = xiOfX(X0 + k * DX);
+		const xi = xiOfX(F.x0 + k * F.dx);
 		const b = burdenAlongU01(xi, st.age, st.heal);
 		sectionU01(b, secTmp);
 		let r = secTmp.lumenR;
@@ -184,7 +192,7 @@ export function buildModelGeometry(st, out, art = null, rc = RC_RED) {
 	out.minR = minR;
 	out.narrowing = 1 - minR;
 	out.qGeom = flowOfNarrowing(out.narrowing);
-	return volumeWithRoom(out, st, rc);
+	return volumeWithRoom(out, st, rc, F);
 }
 
 /** Smallest centre distance from the lumen's centre line a drawn cell of
@@ -217,7 +225,10 @@ const ROOM_SAMPLES = 9;
  * (inside the balloon, in the block) stand at size 0 and are counted out
  * of the mesh (syncDrawn). out.roomless = table entries without room.
  */
-function volumeWithRoom(out, st, rc) {
+function volumeWithRoom(out, st, rc, F) {
+	const X0 = F.x0;
+	const X1 = F.x1;
+	const DX = F.dx;
 	const need = MODEL_ROOM_MIN * rc;
 	const standing = st.hold > 0 || st.balloon > 0 || !(out.qGeom > 0);
 	let ph = 0;
@@ -291,7 +302,9 @@ const artTmp = {};
  *  channel between the clot top and the lumen top, as a circle hanging
  *  from the fixed top (S1 F.2 convention, the art's too); q from its
  *  narrowest point (S1 C.7). Same tables as buildModelGeometry. */
-function buildFromArtSection(st, out, art, rc) {
+function buildFromArtSection(st, out, art, rc, F) {
+	const X0 = F.x0;
+	const DX = F.dx;
 	if (!out.tabR) {
 		out.tabR = new Float32Array(NT);
 		out.tabIel = new Float32Array(NT);
@@ -312,7 +325,7 @@ function buildFromArtSection(st, out, art, rc) {
 	out.minR = minR;
 	out.narrowing = 1 - minR;
 	out.qGeom = flowOfNarrowing(out.narrowing);
-	return volumeWithRoom(out, st, rc);
+	return volumeWithRoom(out, st, rc, F);
 }
 
 /* CPU twins of the chunk's table reads (same formulas). */
@@ -510,6 +523,12 @@ export function createCutawayFlow(options = {}) {
 	// (N from the one M), K and the speed limit act on room speeds.
 	const scale = options.scale > 0 ? options.scale : 1;
 	const cf = 1 / scale;
+	// D-051: route V draws a shorter piece of the model (`ends`, model m):
+	// the cells run and fade at ITS faces; U01 keeps the whole model.
+	const F = flowFrame(Array.isArray(options.ends) ? options.ends : null);
+	const X0 = F.x0;
+	const X1 = F.x1;
+	const DX = F.dx;
 	const rcRed = RC_RED * cf;
 	const mag = MODEL_MAGNIFICATION * scale;
 	const built = buildModelLanes({ seed, k: options.k || 1 });
@@ -576,9 +595,9 @@ export function createCutawayFlow(options = {}) {
 		options.art && typeof options.art.section === 'function'
 			? { section: options.art.section, states: options.art.states || {}, params: {} }
 			: null;
-	let geoB = buildModelGeometry(BLANK, {}, null, rcRed);
-	let geoA = buildModelGeometry(BLANK, {}, null, rcRed);
-	let geoN = buildModelGeometry(BLANK, {}, null, rcRed);
+	let geoB = buildModelGeometry(BLANK, {}, null, rcRed, F);
+	let geoA = buildModelGeometry(BLANK, {}, null, rcRed, F);
+	let geoN = buildModelGeometry(BLANK, {}, null, rcRed, F);
 	let dirty = false;
 	const params = Object.assign({}, BLANK);
 	const state = {
@@ -718,7 +737,7 @@ export function createCutawayFlow(options = {}) {
 			dirty = true;
 			return;
 		}
-		buildModelGeometry(params, geoN, artCfg, rcRed);
+		buildModelGeometry(params, geoN, artCfg, rcRed, F);
 		const changed = geoN.phTotal !== geoB.phTotal || geoN.minR !== geoB.minR || tablesDiffer(geoN, geoB);
 		if (changed) {
 			if (!live || cellsHidden()) {
@@ -751,7 +770,7 @@ export function createCutawayFlow(options = {}) {
 	function rebuild() {
 		if (!dirty) return;
 		dirty = false;
-		buildModelGeometry(params, geoN, artCfg, rcRed);
+		buildModelGeometry(params, geoN, artCfg, rcRed, F);
 		swapB();
 		relayout();
 		refreshFlow();
@@ -788,7 +807,7 @@ export function createCutawayFlow(options = {}) {
 		state.returnT = -1;
 		state.lapse = false;
 		dirty = false;
-		buildModelGeometry(params, geoN, artCfg, rcRed);
+		buildModelGeometry(params, geoN, artCfg, rcRed, F);
 		swapB();
 		state.G = 0;
 		relayout();
@@ -1138,6 +1157,8 @@ export function createCutawayFlow(options = {}) {
 		params,
 		/** V3.1: the art's frame scale and the cells' size factor (1 / it). */
 		sectionScale: scale,
+		/** Ends of the flow, model m (D-051: the route V piece). */
+		ends: Object.freeze([X0, X1]),
 		cellFactor: cf,
 		/** The art's section function when given (section-v31.js). */
 		artSection: artCfg ? artCfg.section : null,

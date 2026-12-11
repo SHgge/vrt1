@@ -49,7 +49,7 @@
 import * as THREE from 'three';
 
 import { APPROACH_MOTION_APPROVED, createApproach, parseApproachPreset } from '../core/approach.js';
-import { STATES as BIO_STATES, CUTAWAY_LAYOUT, createCutawayCellMaterials, createCutawayModel, cutawaySection } from '../bio/cutaway.js';
+import { STATES as BIO_STATES, CUTAWAY_LAYOUT, SECTION_PIECE, createCutawayCellMaterials, createCutawayModel, cutawaySection } from '../bio/cutaway.js';
 import { BODY, BODY_UI, FAR_UI, FLOOR_POOL, SECTION_V31, ZOOM, rideMagnification, sectionUi } from '../core/u02-layout.js';
 import { BODY_LEVELS, createBody } from '../bio/body.js';
 import { LEGEND, faceEye, roomPoint } from '../core/room-layout.js';
@@ -75,6 +75,7 @@ import { createCardiacDriver } from '../sim/cardiac.js';
 import { createCountdownMark } from '../core/countdown-mark.js';
 import { createCutawayFlow } from '../sim/cutaway.js';
 import { createHoldLever } from '../core/hold-lever.js';
+import { createLdlEntry } from '../sim/ldl-entry.js';
 import { createLevelController } from '../core/levels.js';
 import { createPodHull } from '../bio/pod.js';
 import { createRideWall } from '../bio/wall.js';
@@ -393,8 +394,16 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		cellMaterials: createCutawayCellMaterials({ ruffle }),
 		art: { section: cutawaySection, states: BIO_STATES },
 		scale: SECTION_SCALE,
+		// D-051: the cells run and fade at the faces of the shorter piece.
+		ends: [SECTION_PIECE.xMin, SECTION_PIECE.xMax],
 	});
 	cutaway.anchors.frame.add(cutFlow.group);
+	// The sim's model frame has the lumen axis at y = 0 (the art's section
+	// coordinates, cutawaySection: lumen top at +r0); `Model_Frame` sits at
+	// the cut-face centre, faceCentreLocalY (2.75 cm) below that axis. Undo
+	// that offset so the cells, the clot's cells and the particles of D-051
+	// lie in the drawn channel and wall (they sat 2.75 cm low: T-009 D-051).
+	cutFlow.group.position.y = -CUTAWAY_LAYOUT.faceCentreLocalY;
 	cutRoot.visible = false;
 	let cutName = 'age15';
 	let cutSound = null;
@@ -424,6 +433,11 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		demo,
 	});
 	const storyDriven = () => story.tear > 0;
+	// D-051 (2): cholesterol-carrying particles (drawn enlarged, NOTE.note.5)
+	// cross the unbroken lining and stay in the wall during the age hold;
+	// their places follow the model's age only (src/sim/ldl-entry.js).
+	const ldl = createLdlEntry(cutFlow, { distance: SECTION_V31.R });
+	let ldlInView = false;
 	let flowBackSeen = false;
 	let balloonDone = false;
 	/** A sim hold timeline as the lever's `hold` (from / stops / seconds /
@@ -929,12 +943,16 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		if (L === 'L3') {
 			// V3.1 (bio E-6, E-7, R1-b, R1-d; Q-C): the notes of the section's beat.
 			const tm = cutFlow.labels.timeMode;
-			if (runLapse) return [STRINGS['NOTE.note.7'], STRINGS['NOTE.note.12']];
+			// SCRIPT 38.4 (the wall runs): NOTE.note.5 (and .14) while the
+			// enlarged particles are in view (F-071, X-07; bio to confirm).
+			const ldlNotes = ldl.labels.inView ? [fill('NOTE.note.5', { K: num(ldl.labels.Klabel) })[0], STRINGS['NOTE.note.14']] : [];
+			if (runLapse) return [STRINGS['NOTE.note.7'], ...ldlNotes, STRINGS['NOTE.note.12']];
 			if (tm === 'fast') n.push(fill('NOTE.note.26', { R: num(story.labels.Rlabel) })[0], STRINGS['NOTE.note.7'], STRINGS['NOTE.note.21']);
 			else if (tm === 'model') n.push(STRINGS['NOTE.note.19']);
 			else {
 				const age = story.age.value;
 				if (!storyDriven() && age > 15) n.push(STRINGS['NOTE.note.12']);
+				if (ldlNotes.length) n.push(ldlNotes[0]);
 				if (!storyDriven() && age >= 45) n.push(STRINGS['V.note.19']);
 				if (story.fill > 0 && !flowBackSeen) n.push(STRINGS['NOTE.note.21']);
 				if (storyDriven() && story.tear >= 1 && story.fill <= 0) n.push(STRINGS['NOTE.note.19']);
@@ -985,6 +1003,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		lad.setFrozen(calm);
 		cutFlow.setCalm(calm);
 		story.setCalm(calm);
+		ldl.setCalm(calm);
 		if (!calm && calmDuringRide) {
 			calmDuringRide = false;
 			stage.setCalmLines(null);
@@ -1405,6 +1424,12 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			room.update(delta);
 			if (cutRoot.visible) {
 				cutFlow.update(delta);
+				// D-051: the particles at the model's age (writes on a change only).
+				ldl.update();
+				if (ldl.labels.inView !== ldlInView) {
+					ldlInView = ldl.labels.inView;
+					pushStrip();
+				}
 				// V3.1 W7: after the stent the balloon deflates and withdraws,
 				// then the flow comes back (the story's own 3 s + the model's ramp).
 				story.update(delta);
@@ -1451,6 +1476,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				heartL2: heartL2.rect,
 				flow: flow.report(),
 				story: story.status(),
+				ldl: ldl.status(),
 				cutaway: { state: cutName, age: ageDial.index, limit: ageDial.limit, locked: ageDial.locked, running: ageDial.running, runLog: ageDial.runClock ? ageDial.runClock.log.slice(-6) : null, dialLog: (ageDial.log || []).slice(-6), runLapse, cellsDrawn: cutFlow.labels.cellsDrawn, ages: runs.ages },
 				ride: { ...ride.status(), ledger: getRideLedger(), settings: getRideSettings(), events: rideEvents.slice(-12), labels: { M: simRide.labels.magnificationLabel, K: simRide.labels.Klabel, N: simRide.labels.Nlabel, trueDensity: simRide.labels.trueDensity } },
 				strip: stage.stripContent,
