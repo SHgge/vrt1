@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-11 21:46 +0800 | HEAD at update: d6c40f5 (+ this commit) | Branch: dev
+Updated: 2026-12-11 21:55 +0800 | HEAD at update: 11617f6 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -31,8 +31,9 @@ T-007 Update 01 is CODE-COMPLETE on dev at 3cfbcf2 (Status: review) and is the b
   with DC-079). bio close-up DONE e9575dd (PASS-WITH-FIXES).
 - T-009 close-up DONE (a93615f, 61a7fa0, 6b673e1). T-010 wave 1 DONE (bio 5aa22ac, design 6bffd03 + D-054, plan 25e9161).
 - WAVE 2a DONE: bio 09bf61b, sound 7263a0e, render split c54d5f2, xr c0c0531, art c435caa, sim 3dca60e.
-  render Dusk Blue DONE d6c40f5. RUNNING (snapshot refs/wip/20261211-214639): xr -> world wiring (u02-world, src/core, audit-run, DCs).
-  NEXT: lesson wiring (bio v4-script 3 major) (+ SND-UI-DONE -> SND-STATE stop at W4 stops/W6-01); qa; render; bio review. Open: bio amend F-153 (g)
+  render Dusk Blue d6c40f5, xr world wiring 11617f6 DONE. RUNNING: lesson -> u02-lesson.js, src/lesson/*, scene-play,
+  audit-run, docs/lesson/* (V4 beats W0-03..W12; build log in V4-TEACHER-PLAN part 6).
+  NEXT: qa full pass; render cost; bio build review; 8082 -> HEAD; link + narration list to owner. Open: bio amend F-153 (g)
   (sinking from ~20); xr age read-out on the lever plate (then NOTE.note.12 returns); qa prod-build audit names.
   render GLSL minifier DONE 6f199b2 (gzip -4.2 kB; qa: audit line-width row fails on prod builds, terser names).
   bio DONE 4d8ad02 (M rule: use 165 not 160; V.note.20 after NOTE.note.5 -> lesson; close-up rules D-5 sent to art).
