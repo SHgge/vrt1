@@ -8,7 +8,11 @@
  * the recap words, and per step: its status (done / skipped / not offered /
  * not reached), active seconds, the highest hint shown and the number of
  * presses. Saved under ONE key with the lesson's prefix; foreign keys are
- * never touched. A six-digit log code (LIM.pan.1) lets the teacher match a
+ * never touched. Route V4 (T-010, V4-TEACHER-PLAN 2.5): the FIRST answer
+ * of each of the five questions (`quiz`, never a response time), the score
+ * (first try right, a skipped question not counted), the risk-factor sort
+ * choices (`sort`, the first choice per card), the habit chosen and how
+ * often the compare was pressed (`v4`). A six-digit log code (LIM.pan.1) lets the teacher match a
  * worksheet to a headset.
  */
 
@@ -39,6 +43,9 @@ export function createLog({ route }) {
 		choices: {},
 		recaps: {},
 		steps: [],
+		quiz: {},
+		sort: {},
+		v4: {},
 	};
 	function save() {
 		try {
@@ -59,6 +66,26 @@ export function createLog({ route }) {
 		/** The first choice of a classification task (rule 6). */
 		firstChoice(stepId, option) {
 			if (!(stepId in data.choices)) data.choices[stepId] = option;
+		},
+		/** Route V4: the first answer of question n ('a' | 'b' | 'c') and
+		 *  whether it was the key; later answers are not kept. */
+		quizFirst(n, option, right) {
+			if (data.quiz[n]) return false;
+			data.quiz[n] = { option, right: !!right };
+			save();
+			return true;
+		},
+		/** Route V4: the first choice on a risk card ('can' | 'cannot'). */
+		sortChoice(card, choice, right) {
+			if (data.sort[card]) return false;
+			data.sort[card] = { choice, right: !!right };
+			save();
+			return true;
+		},
+		/** Route V4: one value of the V4 beats (score, habit, compare, ...). */
+		v4(key, value) {
+			data.v4[key] = value;
+			save();
 		},
 		recap(sceneId, word) {
 			data.recaps[sceneId] = word;

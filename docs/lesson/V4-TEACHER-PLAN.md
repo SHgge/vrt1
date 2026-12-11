@@ -501,3 +501,22 @@ fallback short answers of 3.4; then the build review.
 - Q-5 (bio) The 5a / 5b approved rows kept and V.note.16 as the required line (3.1 note). Default: yes.
 - Q-6 (teacher, via bio's questions 42-48) «товруу», the headings, «хорт зуршил», «илүүдэл жин», the step 1 title, the
   rewritten quiz options, «шим бодис» / «эрүүл бус хооллолт». Default: bio's forms.
+
+---
+
+## 6. Build log (wave 2c, lesson-designer; a restart continues from the first unticked line)
+
+Files: src/lesson/plan-u02.js, src/scenes/u02-lesson.js, src/lesson/route.js, src/lesson/log.js, src/dev/scene-play.js,
+src/dev/audit-run.js, docs/lesson/*. Inputs: bio review 2026-12-11 v4-script (3 MAJOR), SCRIPT 45 (strings-u02.js), xr
+c0c0531 + 11617f6, sound 7263a0e, art c435caa. No commit by this agent.
+
+- [x] B1 route.js: quiz=vr|paper|off with route defaults; V4 presets last 19 / stop 22 (maxima 28 / 30)
+- [x] B2 log.js: quiz first answers, score, sort choices, habit, compare used (step times: engine `step`)
+- [x] B3 plan-u02.js: moments W0-W12, steps, t, on, completes, rows, strip, planRowIds
+- [x] B4 u02-lesson.js: W0-02 (V.pan.1), W0-03 goal; plate chapters; strip notes (lesson layer over the world's)
+- [x] B5 u02-lesson.js: W4-01 (lining press), W4-02 (holds to 25, exp.2), W4-03 (white cell, back to 35, exp.3), W4-04 (45 / 65, compare, KEY.ath.1)
+- [x] B6 u02-lesson.js: W5-01 (+ step 5 plate after the entry, STEPV.note.5), W6-01 (V.note.16 pin >= 4 s), W6-02 embolus
+- [x] B7 u02-lesson.js: W7 cues, W8-01 closes the "what if"; W9 sort, W10 habit, W11 quiz + score, W12 end; last / stop jumps; pace keeper
+- [x] B8 scene-play.js driver (handle -> p-skip -> p-skip; sort, habit, quiz answering) and audit-run.js row u02-v4-lesson
+- [x] B9 check.sh GREEN; strings --check PASS (u02 219 rows); audits main 25/26, short 25/26, demo 26/26 (FAIL line-width = art's embolus strokes); presets path run; perf --prod GREEN (route V gate gzip 500,344 of 505,000)
+- [x] B10 docs: SCENES part X (X.1 steps, X.2 measured), NARRATION №47-83 + №29 re-record, TEACHER_GUIDE 0.11 (EN + MN draft), WORKSHEET V4 part + key

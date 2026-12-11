@@ -1,42 +1,53 @@
 /**
- * @file The route V lesson as engine scenes: EXPERIENCE-V3.1 (owner:
- * lesson-designer; T-009 step 3, D-046, D-047, D-048; docs/lesson/
- * EXPERIENCE-V3.md part 1). Loaded only with `?preview=1&u02=1`, in the
- * boot chunk `boot-u02` (src/scenes/lesson-app.js awaits it before anything
- * is built), with the route V strings (src/lesson/strings-u02.js), the plan
+ * @file The route V lesson as engine scenes: route V4 (owner: lesson-
+ * designer; T-010, D-053, D-054; docs/lesson/V4-TEACHER-PLAN.md 2.2 as
+ * amended by bio 2026-12-11 v4-script; built on EXPERIENCE-V3.1, T-009).
+ * Loaded only with `?preview=1&u02=1`, in the boot chunk `boot-u02`
+ * (src/scenes/lesson-app.js awaits it before anything is built), with the
+ * route V strings (src/lesson/strings-u02.js), the plan
  * (src/lesson/plan-u02.js) and the world (src/scenes/u02-world.js).
  *
  *   const u02 = await createU02Lesson({ stage, route, scene, interactions, cockpit, camera, renderer, log, scene0 });
- *   u02.scenes      the nine beats W0-W8 for createEngine
+ *   u02.scenes      the thirteen moments W0-W12 for createEngine
  *   u02.update(delta, engine)   per frame: the world, wrap-up / stop presets
  *   u02.todo()      what still stands in for a part (missing art, sound)
- *   u02.report()    plan, route, presets, world state
+ *   u02.report()    plan, route, presets, world state, V4 results
  *
- * One seen story, no question panel, no «Дараах» page (D-047): the glass
- * body; the press on its heart; one eased approach to the heart and its
- * front coronary artery (a fade in the fade form); ride 1 in the capsule
- * (30 s; the «Бодит цус» press during travel); one fade into the
- * lengthwise section (L3, «100×»); the HOLD lever moves time 15 -> 65; the
- * "what if": the 2 s cue, the tear, the held clot; the heart ring -> the
- * starving heart at L2; the section ring -> wire, balloon, stent held on
- * the lever; the flow back; ride 3 (main) -> the reopened heart; the body
- * ring -> the approach out to the whole body; the call.
+ * The seen story of V3.1 (the glass body, the approach to the heart, ride
+ * 1, the section, the "what if", the starving heart, the rescue, the way
+ * back) carries the teacher's lesson: the goal (W0-03); her five steps as
+ * numbered steps on the step plate, each started by the student on the
+ * model (W4-01 the press on the lining patch, W4-02 the hold that takes
+ * cholesterol INTO the wall, W4-03 the press on the white cell, W4-04 the
+ * holds to 45 / 65 and «Харьцуулах», W5-01 the crack and the clot, W6-01
+ * the heart attack, W6-02 the embolus picture); the "what if" closed back
+ * in the body (W8-01); then the risk sort (W9), one habit (W10), five
+ * questions (W11, `quiz=vr`) and thanks with the call last (W12).
+ *
+ * Bio 2026-12-11 v4-script, binding: step 1's press changes only the
+ * «Загвар» marks and the held share at the patch (the world's lining);
+ * no reward cue from W4-01's press to the end of W6-02 (SND-STATE, never
+ * SND-UI-DONE; the "understood" tone SND-UI-DONE only on the W2 end page,
+ * with V6-02.fbr.2, RISK.pan.2, the habit page, END.pan.1); the "what if"
+ * closes at W8-01 (S5-05.pan.1 line 1), W12 = END.pan.1 -> the call.
  *
  * Every step completes by the student's own act (UI-77): a press on a
  * world target or ring, a hold (or, `tap=1`, a press) on the lever, or a
- * press on «Явах», «Бодит цус», «Энд үзэх», «Судсанд орох», «Дуусгах».
- * Text: SCRIPT rows only (plan-u02.js names them; checked at build).
+ * press on a page button or answer. Text: SCRIPT rows only (plan-u02.js
+ * names them; checked at build).
  */
 import { BODY_UI, FAR_UI, WALL_CU } from '../core/u02-layout.js';
 import { BUTTONS, diagramPage } from '../ui/story-pages.js';
 import { META, STRINGS, fill, lines } from '../lesson/strings.js';
-import { TAKEAWAY_MIN_S, TEAR, TRUE_BLOOD_AT_S, TRUE_BLOOD_S, U02_LEVELS, planMoments, planRowIds, rideFadeFromLocation, rideSeconds, routeVRow } from '../lesson/plan-u02.js';
+import { TAKEAWAY_MIN_S, TEAR, TRUE_BLOOD_AT_S, TRUE_BLOOD_S, U02_LEVELS, V4_HABITS, V4_PACE, V4_PLATE, V4_QUIZ, V4_RISK, V4_TIMES, planMoments, planRowIds, rideFadeFromLocation, rideSeconds, routeVRow } from '../lesson/plan-u02.js';
+import { baselineIn, drawLine } from '../ui/text.js';
 import { charsOf, hinter, termOf } from './pages.js';
 import { createSideCard, createSideStrip } from '../ui/side-panel.js';
+import { drawV4Icon, embolusPicture } from '../bio/v4-pictures.js';
 import { enterAudioBody, playCue } from '../audio/engine.js';
 import { getRideSettings, setRideAsCell } from '../core/ride.js';
 import { getSessionState, setCalmOffer, setGlassClosed } from '../core/session-state.js';
-import { isDemo, scene3PresetFromLocation } from '../lesson/route.js';
+import { isDemo, quizFromLocation, scene3PresetFromLocation, v4PresetsFromLocation } from '../lesson/route.js';
 // Importing the pack registers the route V rows into STRINGS / META.
 import { PACK } from '../lesson/strings-u02.js';
 import { PLATE_LIGHT } from '../core/target-plate.js';
@@ -47,20 +58,9 @@ import { createU02World } from './u02-world.js';
 import { emergencyValues } from '../lesson/emergency.js';
 import { notifySceneStart } from '../render/governor.js';
 
-/** Wrap-up and stop of route V (SCENES V.9 item 3): minutes of headset
- *  time; the teacher may lower them; 28 / 30 stay the absolute maxima. */
-export const U02_PRESETS = Object.freeze({ last: 14, stop: 16, lastMax: 28, stopMax: 30 });
-
-export function u02PresetsFromLocation(search = typeof location !== 'undefined' ? location.search : '') {
-	const q = new URLSearchParams(search);
-	const read = (k, def, max) => {
-		const n = Number(q.get(k));
-		return q.get(k) !== null && Number.isFinite(n) && n > 0 ? Math.min(n, max) : def;
-	};
-	const last = read('last', U02_PRESETS.last, U02_PRESETS.lastMax);
-	const stop = Math.max(last, read('stop', U02_PRESETS.stop, U02_PRESETS.stopMax));
-	return { last, stop };
-}
+/** Route V4's wrap-up and stop presets live in src/lesson/route.js
+ *  (V4_PRESETS: last 19, stop 22; maxima 28 / 30). */
+export { V4_PRESETS as U02_PRESETS, v4PresetsFromLocation as u02PresetsFromLocation } from '../lesson/route.js';
 
 /** The stage options of route V (built before the lesson: the ECG trace
  *  on the monitor, the menu switch «Капсулаар аялах» SCRIPT V.menu.1; the
@@ -86,6 +86,7 @@ export function u02StageOptions() {
 /** UI-86 reading allowance (2 s + 1 s per 12 characters; the engine's
  *  rule, written here so that the main chunk keeps its module joined). */
 const readingAllowance = (chars) => 2 + chars / 12;
+const charsIn = (l) => (l || []).reduce((n, s) => n + (typeof s === 'string' ? s.length : 0), 0);
 
 /** Lines `only` (1-based) of a row; a row with placeholders is filled with
  *  `values` (missing values empty: only lines without them are shown). */
@@ -110,24 +111,71 @@ function cap(body, { value = null, button = null, term = null } = {}) {
 /** The explain layout (`full`, SCRIPT 38.4 / S-13): rows of three lines,
  *  a BIG value line over two body lines, a button under three lines (UI
  *  C.2a keeps a caption to two lines, one under a value line). */
-function panel(body, { value = null, buttons = [], term = null } = {}) {
+function panel(body, { value = null, buttons = [], term = null, title = null } = {}) {
 	const c = { body, buttons };
 	if (value) c.value = value;
 	if (term) c.term = term;
+	if (title) c.title = title;
 	return c;
+}
+
+/** Characters of an END page (quiz / sort) for its reading allowance. */
+function endChars(c) {
+	return charsIn([c.title]) + charsIn(c.stem) + charsIn(c.card) + charsIn(c.feedback) + charsIn((c.answers || []).map((a) => a.text));
+}
+
+/** A V4 pictogram (art c435caa) as a card picture: drawn once into the
+ *  card's canvas on a light disc (the pictogram's ink needs a light
+ *  ground in the dark-palette picture well). */
+function iconPicture(name) {
+	return {
+		key: `v4-icon-${name}`,
+		draw(ctx, rect) {
+			const s = Math.min(rect.w, rect.h);
+			ctx.save();
+			ctx.beginPath();
+			ctx.arc(rect.x + rect.w / 2, rect.y + rect.h / 2, s * 0.48, 0, Math.PI * 2);
+			ctx.fillStyle = '#E4E0D8';
+			ctx.fill();
+			ctx.restore();
+			drawV4Icon(ctx, name, rect.x + (rect.w - s * 0.78) / 2, rect.y + (rect.h - s * 0.78) / 2, s * 0.78);
+		},
+	};
+}
+
+/** W6-02: art's embolus drawing with the «Загвар» plate in its label slot
+ *  (the word is SCRIPT's STRIP.fld.time.8, «Загвар»). */
+function embolusFigure() {
+	const pic = embolusPicture();
+	return {
+		key: pic.key,
+		draw(ctx, rect, p) {
+			pic.draw(ctx, rect, p);
+			if (!p || !p.font || !pic.labelSlot) return;
+			const r = pic.labelSlot(rect);
+			const font = p.font('STRIP');
+			ctx.save();
+			ctx.fillStyle = 'rgba(27, 37, 48, 0.85)';
+			ctx.fillRect(r.x, r.y, r.w, r.h);
+			drawLine(ctx, STRINGS['STRIP.fld.time.8'], r.x + r.w / 2, baselineIn(r.y, r.h, font), font, { align: 'center', color: '#F7F5F0' });
+			ctx.restore();
+		},
+	};
 }
 
 /**
  * @param {{ stage, route, scene, interactions, cockpit, camera, renderer,
  *   log, scene0, search? }} o
  */
-export async function createU02Lesson({ stage, route, scene, interactions, cockpit, camera, renderer, log: _log, scene0, search }) {
+export async function createU02Lesson({ stage, route, scene, interactions, cockpit, camera, renderer, log, scene0, search }) {
 	const missing = planRowIds().filter((id) => !META[id]);
 	if (missing.length) throw new Error(`u02: SCRIPT rows missing from the string tables: ${missing.join(', ')}`);
 	const s3 = scene3PresetFromLocation(search);
 	const rideFade = rideFadeFromLocation(search);
-	const presets = u02PresetsFromLocation(search);
+	const presets = v4PresetsFromLocation(search);
+	const quiz = quizFromLocation(search, route);
 	const demo = isDemo(route);
+	const routeKey = demo ? 'demo' : route;
 	const todo = new Map();
 	const note = (id, what) => {
 		if (!todo.has(id)) todo.set(id, new Set());
@@ -138,6 +186,7 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 	ecgFn = world.ecgSource;
 	const lever = world.cut.lever;
 	const story = world.cut.story;
+	const cu = world.cut.closeUp;
 	// T-009 sound (SOUND_LIST V.13): SND-APPROACH from the stage's approach
 	// events, SND-TIME-HOLD and the tools from the lever, polled per frame.
 	const sound = createU02Sound({ world, lever, story, anchor: scene.getObjectByName('Model_Cutaway'), deflateS: SECTION_HOLDS.tools.deflateSeconds });
@@ -151,30 +200,46 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 	note('W2-01', 'the three route markers through the root window (E-9) are not drawn: no art piece yet (art); V.note.8 with «Загвар» not shown');
 	note('W5-01', 'the drawn cue mark of RC-15 before the tear: sound only (art / xr)');
 	note('W5-01', 'NOTE.note.6 ({KF}) not shown: the section has no computed thread enlargement (art + sim)');
+	note('W0-03', 'page 2 has no row of five empty step chips (plan 2.2): the side card has no picture slot on a full page (xr)');
+	note('W4-04', 'W4-04.call.1 / .call.2 stand on the card, not as a callout on the section (xr / art: no section callout API)');
+	note('W6-02', 'KEY.emb.1 (3 lines) on its own page after the drawing: a figure page holds 2 lines (C.2a); one page wants a 3-line figure or a card picture (xr)');
+	note('plate', 'chapter badges use the default drawn icon (drawIcon «cells»): no body / capsule / stent / heart icon yet (xr / art)');
+	note('strip', 'the lesson merges its required strip notes over the world\'s by wrapping stage.setStrip and reading world.report().notes; a world API (setLessonNotes) would replace it (xr)');
 
 	// ── State of the visit ───────────────────────────────────────────────
 	let diagramChosen = s3 === 'diagram';
 	let wrapUp = false;
 	let stopNow = false;
 	let w5Active = false;
+	/** The "what if" was entered and not yet closed by S5-05.pan.1 line 1
+	 *  (bio v4-script defect 3: it closes before the class moves on). */
+	let whatIfOpen = false;
 	/** Lesson seconds (calm frozen), for the dwell of three-line takeaways. */
 	let clock = 0;
 	let takeawayAt = -1;
-	let lastStopAt = -1;
+	/** A page that needs reading time before the next beat shows one. */
+	let holdUntil = -1;
 	let engineRef = null;
 	const beats = {};
 	const mark = (k) => {
 		beats[k] = Math.round(clock * 10) / 10;
 	};
+	const v4 = { compare: 0, quizScore: 0, quizFirst: {}, sort: {}, habit: null, plate: [], noReward: { from: null, to: null }, closedWhatIf: null };
 
-	function show(ctx, kind, content, { type = 'press', hint = {} } = {}) {
+	function show(ctx, kind, content, { type = 'press', hint = {}, chars = null } = {}) {
 		stage.show(kind, content);
-		ctx.page({ type, chars: charsOf(content), hint: hinter(stage, hint) });
+		ctx.page({ type, chars: chars !== null ? chars : charsOf(content), hint: typeof hint === 'function' ? hint : hinter(stage, hint) });
 		return content;
 	}
 	async function through(ctx, kind, content, id = 'next') {
 		show(ctx, kind, content, { hint: { button: id } });
 		await ctx.waitPress(id);
+	}
+	/** A watched page: no hint ladder, its reading allowance slept. */
+	async function watch(ctx, kind, content, seconds = null) {
+		stage.show(kind, content);
+		ctx.page({ type: 'watch', chars: charsOf(content), hints: false });
+		await ctx.sleep(seconds !== null ? seconds : readingAllowance(charsOf(content)));
 	}
 	/** Waits until the world can take a step's press (no fade, no glide). */
 	async function settle(ctx) {
@@ -202,17 +267,107 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 		stage.show('full', content);
 		takeawayAt = clock;
 	}
+	/** The page in view keeps `seconds` before the next beat replaces it. */
+	function holdPage(seconds) {
+		holdUntil = clock + seconds;
+	}
+	async function held(ctx) {
+		if (holdUntil < 0) return;
+		const left = holdUntil - clock;
+		holdUntil = -1;
+		if (left > 0) await ctx.sleep(left);
+	}
+	/** SND-STATE (SOUND_LIST T.1): `mark` when the model changes by the
+	 *  student's act, `stop` at a hold's stop on a disease step. */
+	const sndMark = () => playCue('SND-STATE');
+	const sndStop = () => playCue('SND-STATE', { variant: 'stop' });
+	/** The "understood" tone (SND-UI-DONE): ONLY on the pages bio allowed. */
+	const understood = () => playCue('SND-UI-DONE');
+	const setWhatIf = (on) => {
+		world.setWhatIf(on);
+		if (on) whatIfOpen = true;
+	};
+
+	// ── The step plate (D-054 (2), J.21 ruling 7): silent, no reward ────
+	let plateNow = null;
+	function plateStep(n) {
+		if (plateNow === `s${n}`) return;
+		plateNow = `s${n}`;
+		stage.ui.setStep(n, 'current');
+		v4.plate.push(`step ${n}`);
+	}
+	function plateChapter(moment) {
+		const k = V4_PLATE.chapters[moment];
+		if (!k || plateNow === `c${k}`) return;
+		plateNow = `c${k}`;
+		stage.ui.setStep(0, 'current', STRINGS[`V.plate.${k}`], null);
+		v4.plate.push(`chapter ${k}`);
+	}
+
+	// ── Strip notes the lesson requires (bio v4-script Part 4; SCRIPT 45.5
+	// ruling 4) on top of the world's turns: `extra` notes take every other
+	// turn at `place` (the world's own list the turns between), `pin` stands
+	// alone until the next page. The world's pinned notes (V.note.4 while
+	// the white cell rolls, waits, enters; V.note.9 in the packed view) are
+	// never replaced. Turns change per page (UI-48), never on a timer.
+	const layer = { extra: null, place: null, when: null, pin: null, pinTurn: 0, turn: 0, turn0: 0, fresh: false };
+	const PINNED_WORLD = new Set([STRINGS['V.note.4'], STRINGS['V.note.9']]);
+	const setStripWorld = stage.setStrip.bind(stage);
+	function layerNote(c) {
+		if (PINNED_WORLD.has(c.note)) return null;
+		if (layer.pin) return layer.pin;
+		const x = layer.extra;
+		if (!x || !x.length || world.place !== layer.place || (layer.when && !layer.when())) return null;
+		const k = layer.turn - layer.turn0;
+		if (k % 2 === 0) return x[(k / 2) % x.length];
+		const list = (world.report().notes || []).filter((n) => !x.includes(n));
+		return list.length ? list[((k - 1) / 2) % list.length] : x[((k - 1) / 2) % x.length];
+	}
+	stage.setStrip = (c) => {
+		if (c && c.values) {
+			const n = layerNote(c);
+			if (n !== null && n !== c.note) return setStripWorld({ values: c.values, note: n });
+		}
+		return setStripWorld(c);
+	};
+	stage.onShow(() => {
+		layer.turn++;
+		// The first page after a layer is set starts its turns (its first note).
+		if (layer.fresh) {
+			layer.fresh = false;
+			layer.turn0 = layer.turn;
+		}
+		let push = !!layer.extra;
+		if (layer.pin && layer.turn > layer.pinTurn) {
+			layer.pin = null;
+			push = true;
+		}
+		if (push) world.pushStrip();
+	});
+	function setLayer(ids, place, when = null) {
+		layer.extra = ids ? ids.map((id) => STRINGS[id]) : null;
+		layer.place = place;
+		layer.when = when;
+		layer.turn0 = layer.turn;
+		layer.fresh = !!ids;
+		world.pushStrip();
+	}
+	function pinNote(id) {
+		layer.pin = STRINGS[id];
+		layer.pinTurn = layer.turn;
+		world.pushStrip();
+	}
 
 	/**
 	 * A world target or ring press (a FIND page). `content` null: the page
 	 * in view stays (its words are the context); with nothing in view the
 	 * hint line comes as a caption. Ring: from the start (`rings`) or at
-	 * hint 2.
+	 * hint 2. `hintWorld` { on, off } replaces the ring as the hint-2 cue.
 	 */
-	async function findWorld(ctx, { id, offer, content = null, hintLine = null, rings = false }) {
+	async function findWorld(ctx, { id, offer, content = null, hintLine = null, rings = false, hintWorld = null }) {
 		world.offer(offer, { rings });
-		const on = () => world.offer(offer, { rings: true });
-		const off = () => world.offer(offer, { rings });
+		const on = hintWorld ? hintWorld.on : () => world.offer(offer, { rings: true });
+		const off = hintWorld ? hintWorld.off : () => world.offer(offer, { rings });
 		if (content) show(ctx, 'caption', content, { type: 'find', hint: { line: hintLine, world: { on, off } } });
 		else
 			ctx.page({
@@ -238,6 +393,14 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 			return await ctx.wait((e) => e.type === 'select' && e.id === id);
 		} finally {
 			world.offer([]);
+		}
+	}
+	/** Waits for the lever's next age stop at `age` or later. */
+	async function ageStopAt(ctx, age) {
+		for (;;) {
+			const e = await ctx.wait((x) => x.type === 'lever' && x.what === 'stop' && x.kind === 'age');
+			sndStop();
+			if (e.value >= age - 1e-6 || lever.done) return e;
 		}
 	}
 
@@ -320,20 +483,95 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 		world.setHeart('rest');
 		stage.setCalmLines(null);
 	};
+	/** Back to L0 at rest from anywhere (skip and jump paths). */
+	async function toBody() {
+		lever.show(false);
+		if (world.end.on) return;
+		if (world.place === 'L3W') await cu.leave();
+		if (world.place !== 'L0') {
+			stage.show(null);
+			await rideOut();
+			await world.goTo('L0', { onSwap: toRest });
+		}
+		toRest();
+	}
+	/** bio v4-script defect 3: the "what if" closes back in the body (W8-01)
+	 *  before anything else happens; a jump (`last`, `stop`) closes it here. */
+	async function closeWhatIf(ctx) {
+		if (!whatIfOpen) return;
+		await toBody();
+		await settle(ctx);
+		// «Дараах»: «Үргэлжлүүлэх» does not fit the L0-L2 side card's button row (u02-text-fits).
+		await through(ctx, 'full', panel(rowLines('S5-05.pan.1', [1]), { buttons: [BUTTONS.NEXT] }));
+		whatIfOpen = false;
+		v4.closedWhatIf = engineRef && engineRef.current ? engineRef.current.step : null;
+	}
+	/** The END state of W9-W11 (world.end; xr J.21 ruling 8) with the music. */
+	async function enterEnd() {
+		if (!world.end.on) {
+			stage.show(null);
+			await toBody();
+			await world.end.enter();
+		}
+		sound.music(true);
+	}
 
-	// ── The steps (EXPERIENCE-V3.1 part 1) ───────────────────────────────
+	// ── Pace keeper (plan 2.6): seconds behind the plan at a beat ───────
+	let plannedBefore = null;
+	function behindAt(stepId) {
+		if (route !== 'main' || !engineRef || !plannedBefore) return 0;
+		const p = plannedBefore.get(stepId);
+		return p === undefined ? 0 : engineRef.state().lessonActive - p;
+	}
+
+	// ── The steps (route V4) ─────────────────────────────────────────────
 	const s001 = scene0.steps.find((s) => s.id === 'S0-01');
-	const s003 = scene0.steps.find((s) => s.id === 'S0-03');
 	const SCRIPTS = {
-		// W0 Arrive: the fit check and the calm view (Scene 0's own steps).
+		// W0 Arrive: the fit check (Scene 0's S0-01).
 		'W0-01': {
 			run: (ctx) => s001.run(ctx),
 			skip: (ctx) => s001.skip && s001.skip(ctx),
 		},
-		'W0-02': { run: (ctx) => s003.run(ctx) },
+		// W0-02 the calm page (route V4 form of S0-03, SCRIPT 45.3): V.pan.1
+		// names the handle AND the thumb buttons; the calm panel says
+		// S0-03.pan.2; S0-03.fbr.1 after «Үргэлжлүүлэх».
+		'W0-02': {
+			async run(ctx) {
+				plateChapter('W0');
+				stage.bar.setHinted('calm', true);
+				stage.setCalmLines(lines('S0-03.pan.2'));
+				try {
+					show(ctx, 'full', panel(lines('V.pan.1'), { term: termOf('V.pan.1') }));
+					await ctx.wait((x) => x.type === 'mode' && x.mode === 'calm' && x.action);
+					stage.bar.setHinted('calm', false);
+					await ctx.waitPress('calm-continue');
+				} finally {
+					stage.bar.setHinted('calm', false);
+					stage.setCalmLines(null);
+				}
+				await through(ctx, 'full', panel([STRINGS['S0-03.fbr.1']], { buttons: [BUTTONS.NEXT] }));
+			},
+		},
+		// W0-03 the goal (the teacher's objective; main: two pages, line 3 of
+		// page 2 only with quiz=vr; short, demo: page 1 with «Эхлэх»).
+		'W0-03': {
+			async run(ctx) {
+				plateChapter('W0');
+				mark('W0goal');
+				const start = { id: 'start', label: STRINGS['SH.btn.1'] };
+				const title = STRINGS['W0-03.ttl.1'];
+				const p1 = { title: [title], body: lines('W0-03.pan.1'), term: termOf('W0-03.pan.1') };
+				if (route === 'main') {
+					await through(ctx, 'full', { ...p1, buttons: [BUTTONS.NEXT] });
+					const l2 = lines('W0-03.pan.2');
+					await through(ctx, 'full', { body: quiz === 'vr' ? l2 : l2.slice(0, 2), buttons: [start] }, 'start');
+				} else await through(ctx, 'full', { ...p1, buttons: [start] }, 'start');
+			},
+		},
 		// W1 The living body: the body appears (one fade); the heart is pressed.
 		'W1-01': {
 			async run(ctx) {
+				plateChapter('W1');
 				stage.show(null);
 				await world.showBody();
 				world.setEcgNote(true);
@@ -341,7 +579,6 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				await settle(ctx);
 				mark('W1');
 				await findWorld(ctx, { id: 'Body_Heart', offer: ['Body_Heart'], hintLine: STRINGS['V2-01.cap.1'] });
-				playCue('SND-UI-DONE');
 				// Comes with the press and stays through the approach (W2).
 				stage.show('caption', cap(rowLines('V1-02.fbr.1', [1])));
 			},
@@ -350,9 +587,11 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				world.setEcgNote(true);
 			},
 		},
-		// W2 The approach: one eased glide L0 -> L2 (fade form: one fade).
+		// W2 The approach: one eased glide L0 -> L2; the end page says what the
+		// coronary arteries do and where they run (outcome O1).
 		'W2-01': {
 			async run(ctx) {
+				plateChapter('W2');
 				if (world.place !== 'L0' && world.place !== 'L2') await world.goTo('L0');
 				if (world.place === 'L0') {
 					mark('approachIn');
@@ -363,10 +602,11 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				await findWorld(ctx, {
 					id: 'Model_Heart_LAD',
 					offer: ['Model_Heart_LAD'],
-					content: cap(lines('V2-02.fbr.2'), { term: termOf('V2-02.fbr.2') }),
+					content: cap([...lines('V2-02.fbr.2'), STRINGS['W2-01.cap.3']], { term: termOf('V2-02.fbr.2') }),
 					hintLine: STRINGS['V2-02.cap.1'],
 				});
-				playCue('SND-UI-DONE');
+				// The W2 end page: the "understood" tone (SCRIPT 45.5 ruling 1).
+				understood();
 			},
 			async skip() {
 				await world.goTo('L2');
@@ -375,30 +615,38 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 		// W3 The ride: into the pod, «Явах», «Бодит цус», a fade into the section.
 		'W3-01': {
 			async run(ctx) {
+				plateChapter('W3');
 				stage.show(null);
 				world.ride.setNumber(1);
 				// The section waits at 15 behind the ride (hidden at L4).
 				world.cut.setAge(15);
 				if (world.place !== 'L4') await world.goTo('L4');
+				// W3-01.note.1 the first strip turn of the ride (SCRIPT 45.1).
+				setLayer(['W3-01.note.1'], 'L4');
 				mark('W3');
-				await ride(ctx, 1, { body: lines('V.ride.cap.1'), withTrueBlood: true });
+				try {
+					await ride(ctx, 1, { body: lines('V.ride.cap.1'), withTrueBlood: true });
+				} finally {
+					setLayer(null);
+				}
 				stage.show(null);
 				await world.goTo('L3');
 			},
 			async skip() {
+				setLayer(null);
 				await rideOut();
 				world.cut.setAge(15);
 				await world.goTo('L3');
 			},
 		},
-		// W4 Fifty years, side view: the hold lever, stops 25 / 35 / 45 / 65.
-		// D-052: the first stretch runs in the WALL CLOSE-UP (L3W): after the
-		// section has been seen (lock-out + WALL_CU.dwellS) one world fade
-		// into the close-up; its own hold 15 -> 25 (main, short: three
-		// stretches; demo one, to 18.75); at its last stop one fade back to
-		// the section, whose hold goes on from that age (25 / 35 / ...).
+		// ── W4 Steps 1-4 (bio 2026-12-11 v4-script; plan 2.2 option A) ──
+		// Step 1: after the section's dwell, one fade into the wall close-up
+		// (L3W, D-052); its first page V4-02.cap.3 (bio defect 19); the press on
+		// the patch (marked from the page start, bio defect 13) changes ONLY the
+		// «Загвар» marks and the held share at the patch (bio defect 1, J.22).
 		'W4-01': {
 			async run(ctx) {
+				plateStep(1);
 				if (world.place !== 'L3' && world.place !== 'L3W') {
 					stage.show(null);
 					world.cut.setAge(15);
@@ -406,91 +654,250 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				}
 				await settle(ctx);
 				mark('W4');
-				const STOP = demo ? { 35: ['V4-03.fbr.1', 2], 65: ['V4-05.fbr.2', 2] } : { 25: ['V4-02.fbr.1', 2], 35: ['V4-03.fbr.1', 2], 45: ['V4-05.fbr.2', 2], 65: ['V4-05.fbr.1', 2] };
-				const cu = world.cut.closeUp;
-				if (cu.wanted()) {
+				v4.noReward.from = v4.noReward.from || performance.now();
+				if (!cu.on && cu.wanted()) {
+					cu.lining(0);
 					stage.show(null);
 					await ctx.sleep(WALL_CU.dwellS);
 					await cu.enter();
 					if (ctx.aborted) return;
 					await settle(ctx);
-					mark('W4wall');
-					// SCRIPT 44 (V4-02.cap.3, narration №46): the close-up's first
-					// page names what is in view, under the computed BIG value (the
-					// explain layout, as V6-01's entry: UI C.2a keeps a CAPTION to
-					// one body line under a value); a watch page for its reading
-					// allowance (72 characters), the lever comes with V4-02.cap.2
-					// after it. The new term is marked in the text only (weight
-					// 700); there is no pointer, so nothing can point at the
-					// middle layer's rows (bio closeup item 2).
-					const first = panel(lines('V4-02.cap.3'), { value: world.magCaption(), term: termOf('V4-02.cap.3') });
-					stage.show('full', first);
-					ctx.page({ type: 'watch', chars: charsOf(first), hints: false });
-					await ctx.sleep(readingAllowance(72));
-					if (ctx.aborted) return;
 				}
-				if (cu.on) cu.hold();
-				else world.cut.holdAge();
+				if (!cu.on) {
+					// No close-up (a restart away from 15): the step's text with
+					// «Дараах» (bio defect 19: V4-02.cap.3 line 2 names the cells).
+					note('W4-01', 'played without the close-up: the lining state set by the page press, not on the patch');
+					await through(ctx, 'caption', cap(rowLines('V4-02.cap.3', [2]), { term: termOf('V4-02.cap.3'), button: BUTTONS.NEXT }));
+					cu.lining(1, 0, { instant: true });
+					sndMark();
+					await watch(ctx, 'full', panel(lines('STEPV.exp.1')));
+					return;
+				}
+				mark('W4wall');
+				// SCRIPT 44 (V4-02.cap.3): the close-up's first page names what is
+				// in view, under the computed BIG value; a watch page for its
+				// reading allowance (72 characters).
+				const first = panel(lines('V4-02.cap.3'), { value: world.magCaption(), term: termOf('V4-02.cap.3') });
+				await watch(ctx, 'full', first, readingAllowance(72));
+				if (ctx.aborted) return;
+				// STEPV.note.1a / .1b required from W4-01.cap.1 to the end of W4-02.
+				setLayer(['STEPV.note.1a', 'STEPV.note.1b'], 'L3W');
+				// The patch carries its mark from the page start; hint 2 lifts it fully.
+				cu.lining(0, 0.5);
+				await findWorld(ctx, {
+					id: 'Closeup_Lining_Site',
+					offer: ['Closeup_Lining_Site'],
+					content: cap(lines('W4-01.cap.1')),
+					hintLine: STRINGS['W4-01.h1.1'],
+					hintWorld: { on: () => cu.lining(0, 1), off: () => cu.lining(0, 0.5) },
+				});
+				// The press set the lining state itself (the world's target).
+				if (!(cu.liningState.target > 0)) cu.lining(1);
+				sndMark();
+				mark('lining');
+				stage.show(null);
+				for (let i = 0; i < 40 && !cu.liningState.done; i++) await ctx.sleep(0.1);
+				await watch(ctx, 'full', panel(lines('STEPV.exp.1')));
+			},
+			async skip() {
+				lever.show(false);
+				if (!cu.on && cu.wanted()) await cu.enter();
+				cu.lining(1, 0, { instant: true });
+				if (cu.on) setLayer(['STEPV.note.1a', 'STEPV.note.1b'], 'L3W');
+			},
+		},
+		// Step 2: cholesterol goes INTO the wall: the close-up's own hold
+		// 15 -> 25 (main, short three stretches; demo one to 18.75). Every stop
+		// SND-STATE `stop` (never SND-UI-DONE); STEPV.exp.2 at the last stop.
+		'W4-02': {
+			async run(ctx) {
+				plateStep(2);
+				if (cu.on) {
+					if (!layer.extra) setLayer(['STEPV.note.1a', 'STEPV.note.1b'], 'L3W');
+					cu.hold();
+				} else {
+					if (world.place !== 'L3') await world.goTo('L3');
+					world.cut.holdAge();
+				}
+				const lastAge = cu.on ? cu.plan.to : 25;
 				lever.show(true);
 				let c = cap(lines('V4-02.cap.2'), { value: world.magCaption() });
 				try {
-					while (!lever.done) {
+					for (;;) {
 						show(ctx, 'caption', c, { hint: { plate: lever } });
-						const e = await ctx.wait((x) => x.type === 'lever' && x.what === 'stop' && x.kind === 'age');
-						playCue('SND-UI-DONE');
-						const s = STOP[e.value];
-						if (s) c = cap(rowLines(s[0], [s[1]]), { term: termOf(s[0]) });
-						if (lever.done && cu.on) {
-							// The close-up's last stop: its page in the close-up (what
-							// the student sees there is what it says), a still moment
-							// (WALL_CU.endDwellS), then one fade back to the section (the
-							// continuation of the student's hold, UI-77: nothing
-							// completes by it); the caption stays on the still UI.
-							lever.show(false);
-							stage.show('caption', c);
-							ctx.page({ type: 'watch', chars: charsOf(c), hints: false });
-							await ctx.sleep(WALL_CU.endDwellS);
-							await cu.leave();
-							if (ctx.aborted) return;
-							await settle(ctx);
-							mark('W4back');
-							world.cut.holdAge();
-							lever.show(true);
-							// bio ruling 4: «Өсгөлт {M}×» on the first caption after a change.
-							c = s ? cap(rowLines(s[0], [s[1]]), { value: world.magCaption(), term: termOf(s[0]) }) : cap(lines('V4-02.cap.2'), { value: world.magCaption() });
-						}
+						const e = await ageStopAt(ctx, -1);
+						if (e.value >= lastAge - 1e-6 || (cu.on && lever.done)) break;
+						c = cap(lines('V4-02.cap.2'));
 					}
 				} finally {
 					lever.show(false);
 				}
-				stage.show('caption', c);
-				lastStopAt = clock;
+				mark('W4age25');
+				await watch(ctx, 'full', panel(lines('STEPV.exp.2'), { term: termOf('STEPV.exp.2') }));
+				setLayer(null);
 			},
 			async skip() {
 				lever.show(false);
+				setLayer(null);
+				if (cu.on) await cu.leave();
 				if (world.place !== 'L3') await world.goTo('L3');
-				world.cut.setAge(65);
+				world.cut.setAge(25);
 			},
 		},
-		// W5 The cap cracks, the clot closes (the "what if").
+		// Step 3: a white cell from the blood rolls along the patch, stops, the
+		// student presses it (a press while it rolls waits for its stop, J.22
+		// ruling 2), it goes in (V.note.4 alone on the strip, ruling 3); one
+		// fade back to the section; the hold 25 -> 35; STEPV.exp.3 at 35.
+		'W4-03': {
+			async run(ctx) {
+				plateStep(3);
+				setLayer(null);
+				const W = cu.white;
+				if (cu.on) {
+					if (W.state === 'IDLE') W.start();
+					mark('whiteStart');
+					world.offer(['Cell_White_Closeup']);
+					const sel = (x) => x.type === 'select' && x.id === 'Cell_White_Closeup';
+					let pressed = null;
+					if (W.state === 'ROLLING') pressed = await waitOr(ctx, (x) => sel(x) || (x.type === 'closeup' && x.what === 'white' && x.state !== 'ROLLING'), W.rollSeconds + 3);
+					if (!pressed || !sel(pressed)) pressed = await findWorld(ctx, { id: 'Cell_White_Closeup', offer: ['Cell_White_Closeup'], content: cap(lines('W4-03.cap.1')), hintLine: STRINGS['W4-03.h1.1'] });
+					else world.offer([]);
+					sndMark();
+					mark('whitePress');
+					stage.show(null);
+					const maxS = W.rollSeconds + W.afterPressSeconds + 4;
+					for (let t = 0; t < maxS && !W.done; t += 0.1) await ctx.sleep(0.1);
+					if (!W.done) W.skip();
+					mark('whiteIn');
+					// The close-up's last page, a still moment, one fade back.
+					await ctx.sleep(WALL_CU.endDwellS);
+					await cu.leave();
+					if (ctx.aborted) return;
+					await settle(ctx);
+					mark('W4back');
+				} else {
+					// A-lite (plan 2.3) without the close-up: the hold alone.
+					note('W4-03', 'played without the close-up: no white-cell press (A-lite)');
+					if (world.place !== 'L3') await world.goTo('L3');
+				}
+				world.cut.holdAge();
+				lever.show(true);
+				// bio ruling 4: «Өсгөлт {M}×» on the first caption after a change.
+				const c = cap(lines('V4-02.cap.2'), { value: world.magCaption() });
+				try {
+					show(ctx, 'caption', c, { hint: { plate: lever } });
+					await ageStopAt(ctx, 35);
+				} finally {
+					lever.show(false);
+				}
+				mark('W4age35');
+				// STEPV.exp.3 stays while the lever for step 4 is live (W4-04).
+				stage.show('full', panel(lines('STEPV.exp.3'), { term: termOf('STEPV.exp.3') }));
+			},
+			async skip() {
+				lever.show(false);
+				if (cu.on) {
+					cu.white.skip();
+					await cu.leave();
+				}
+				if (world.place !== 'L3') await world.goTo('L3');
+				world.cut.setAge(35);
+			},
+		},
+		// Step 4: the plaque grows (45 STEPV.exp.4a, 65 STEPV.exp.4b; a route
+		// without 45 shows both at 65, bio defect 17), V.note.19 + NOTE.note.12
+		// on the strip from 45; «Харьцуулах» 65 <-> 15 (main); KEY.ath.1.
+		'W4-04': {
+			async run(ctx) {
+				plateStep(4);
+				if (world.place !== 'L3') {
+					stage.show(null);
+					if (cu.on) await cu.leave();
+					else await world.goTo('L3');
+				}
+				if (story.age.value < 35 - 1e-6) world.cut.setAge(35);
+				world.cut.holdAge();
+				lever.show(true);
+				const exp3 = panel(lines('STEPV.exp.3'), { term: termOf('STEPV.exp.3') });
+				let page = { kind: stage.shown && stage.shown.kind === 'full' ? 'full' : 'caption', c: stage.shown && stage.shown.kind === 'full' ? exp3 : cap(lines('V4-02.cap.2'), { value: world.magCaption() }) };
+				let saw45 = false;
+				try {
+					while (!lever.done) {
+						show(ctx, page.kind, page.c, { hint: { plate: lever } });
+						const e = await ctx.wait((x) => x.type === 'lever' && x.what === 'stop' && x.kind === 'age');
+						sndStop();
+						if (Math.abs(e.value - 45) < 1e-6) {
+							saw45 = true;
+							setLayer(['NOTE.note.12'], 'L3', () => !world.cut.comparing);
+							page = { kind: 'full', c: panel(lines('STEPV.exp.4a'), { term: termOf('STEPV.exp.4a') }) };
+						} else page = { kind: 'caption', c: cap(lines('V4-02.cap.2')) };
+					}
+				} finally {
+					lever.show(false);
+				}
+				mark('W4age65');
+				setLayer(['NOTE.note.12'], 'L3', () => !world.cut.comparing);
+				if (!saw45) await watch(ctx, 'full', panel(lines('STEPV.exp.4a'), { term: termOf('STEPV.exp.4a') }));
+				await watch(ctx, 'full', panel(lines('STEPV.exp.4b')));
+				if (route === 'main') {
+					// «Харьцуулах» (W4-04.btn.1): the section at 15, then back at 65,
+					// each one covered swap (J.22 ruling 4); SND-COMPARE both ways.
+					const btn = { id: 'compare', label: STRINGS['W4-04.btn.1'] };
+					await through(ctx, 'caption', cap(lines('W4-04.cap.1'), { button: btn }), 'compare');
+					for (const [age, call, again] of [
+						[15, 'W4-04.call.1', true],
+						[65, 'W4-04.call.2', false],
+					]) {
+						playCue('SND-COMPARE');
+						v4.compare++;
+						log.v4('compare', v4.compare);
+						stage.show(null);
+						const got = await world.cut.compareTo(age);
+						if (got === null) note('W4-04', `compareTo(${age}) did nothing (${world.place})`);
+						mark(`compare${age}`);
+						if (again) await through(ctx, 'caption', cap(lines(call), { button: btn }), 'compare');
+						else await watch(ctx, 'caption', cap(lines(call)));
+					}
+				}
+				// The key term (bio part 2): at least V4_TIMES.keyTermS, until W5's first page.
+				const key = panel(lines('KEY.ath.1'), { term: termOf('KEY.ath.1') });
+				stage.show('full', key);
+				ctx.page({ type: 'watch', chars: charsOf(key), hints: false });
+				holdPage(Math.max(V4_TIMES.keyTermS, readingAllowance(charsOf(key))));
+				mark('KEYath');
+			},
+			async skip() {
+				lever.show(false);
+				if (cu.on) await cu.leave();
+				if (world.cut.comparing) await world.cut.compareTo(65, { instant: true });
+				if (world.place !== 'L3') await world.goTo('L3');
+				world.cut.setAge(65);
+				setLayer(null);
+			},
+		},
+		// W5 Step 5a: the cap cracks, the clot closes (the "what if"); the plate
+		// shows step 5 only inside the frame (after «Энд үзэх»); the Skip chip
+		// is out on the entry page (skipOffer, UI-93).
 		'W5-01': {
 			offered: () => !diagramChosen || s3 === 'diagram',
 			async run(ctx) {
+				setLayer(null);
 				if (world.place !== 'L3') await world.goTo('L3');
 				if (story.age.value < 65) world.cut.setAge(65);
-				// The 65 line stays its reading time before the next beat.
-				if (lastStopAt >= 0) {
-					const left = readingAllowance(36) - (clock - lastStopAt);
-					lastStopAt = -1;
-					if (left > 0) await ctx.sleep(left);
-				}
+				await held(ctx);
 				mark('W5');
-				world.setWhatIf(true);
+				setWhatIf(true);
 				w5Active = s3 === 'play';
 				setCalmOffer({ diagram: s3 === 'play' });
 				const here = s3 === 'diagram' ? { id: 'continue', label: STRINGS['NAV.btn.3'] } : { id: 's3-here', label: STRINGS['S3-01.btn.1'] };
-				show(ctx, 'caption', cap(lines('NOTE.note.33'), { button: here }), { hint: { button: here.id } });
-				await ctx.waitPress(here.id);
+				stage.ui.showSkip(true);
+				try {
+					show(ctx, 'caption', cap(lines('NOTE.note.33'), { button: here }), { hint: { button: here.id } });
+					await ctx.waitPress(here.id);
+				} finally {
+					stage.ui.showSkip(false);
+				}
+				plateStep(5);
 				if (here.id === 'continue') {
 					w5Active = false;
 					engineRef.divert('W5-91');
@@ -520,33 +927,38 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 					while (!lever.done) {
 						show(ctx, 'caption', c, { hint: { plate: lever, line: STRINGS['V5-04.h1.1'] } });
 						await ctx.wait((x) => x.type === 'lever' && x.what === 'stop' && x.kind === 'clot');
+						sndStop();
 					}
 				} finally {
 					lever.show(false);
 				}
-				// The block's sound is SND-MDL-BLOCK (the world's, at the last
-				// stop). SND-S3-OCCLUDE is the pod's S3-05 stage: in the room it
-				// brought the inside bed in for 4 s and the beat up 4 dB (ALONE).
+				// The block's sound is SND-MDL-BLOCK (the world's, at the last stop).
 				mark('blocked');
 				w5Active = false;
 				setCalmOffer({ diagram: false });
+				// STEPV.note.5 («гэнэт») from the block to the end of W5 (SCRIPT 45.1).
+				setLayer(['STEPV.note.5'], 'L3');
 				stage.show('caption', cap(lines('V5-04.fbr.2'), { term: termOf('V5-04.fbr.2') }));
 			},
 			async skip() {
+				stage.ui.showSkip(false);
 				w5Active = false;
 				setCalmOffer({ diagram: false });
 				lever.show(false);
 				if (world.place !== 'L3') await world.goTo('L3');
 				if (story.age.value < 65) world.cut.setAge(65);
-				world.setWhatIf(true);
+				setWhatIf(true);
+				plateStep(5);
 				stage.setCalmLines(lines('V.calm.2'));
 				world.cut.setClot(1);
+				setLayer(['STEPV.note.5'], 'L3');
 			},
 		},
 		// The diagram version (`s3=diagram` or the calm panel's "as a diagram", UI-24).
 		'W5-91': {
 			offered: () => diagramChosen,
 			async run(ctx) {
+				plateStep(5);
 				lever.show(false);
 				setGlassClosed('diagram', true);
 				try {
@@ -560,7 +972,7 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 					// The world shows what the drawings told before the glass opens.
 					if (world.place !== 'L3') await world.goTo('L3');
 					if (story.age.value < 65) world.cut.setAge(65);
-					world.setWhatIf(true);
+					setWhatIf(true);
 					stage.setCalmLines(lines('V.calm.2'));
 					world.cut.setClot(1);
 					stage.show(null);
@@ -570,7 +982,7 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 			},
 			async skip() {
 				if (story.age.value < 65) world.cut.setAge(65);
-				world.setWhatIf(true);
+				setWhatIf(true);
 				world.cut.setClot(1);
 				setGlassClosed('diagram', false);
 			},
@@ -578,18 +990,21 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 		// The class preset `s3=skip`: the bridge in place of W5 and W6.
 		'W5-90': {
 			async run(ctx) {
+				await held(ctx);
+				plateStep(5);
 				if (world.place !== 'L3') await world.goTo('L3');
 				if (story.age.value < 65) world.cut.setAge(65);
-				world.setWhatIf(true);
+				setWhatIf(true);
 				world.cut.setClot(1);
 				// SCRIPT 42.2 (bio 2026-12-10 N-6): V5-90.pan.1 (no patient, no
 				// call line), then V5-05.fbr.4, the core idea and the first
 				// «шигдээс»: at least TAKEAWAY_MIN_S before «Үргэлжлүүлэх» (bio
-				// V3.1 Q-B); then V.note.16 may join the strip (bio D-3).
+				// V3.1 Q-B); then V.note.16 the first strip turn (bio D-3, 45.5 (2)).
 				await through(ctx, 'full', panel(lines('V5-90.pan.1'), { term: termOf('V5-90.pan.1'), buttons: [BUTTONS.NEXT] }));
 				const core = panel(lines('V5-05.fbr.4'), { term: termOf('V5-05.fbr.4') });
 				takeaway(core);
 				world.setInfarctShown(true);
+				pinNote('V.note.16');
 				await dwellTakeaway(ctx);
 				await through(ctx, 'full', { ...core, buttons: [BUTTONS.CONTINUE] }, 'continue');
 				stage.show(null);
@@ -599,15 +1014,18 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				world.cut.setClot(1);
 			},
 		},
-		// W6 The heart starves, from outside (the heart ring -> L2 blocked).
+		// W6 Step 5b: the heart starves, from outside (the heart ring -> L2 blocked).
 		'W6-01': {
 			async run(ctx) {
+				plateStep(5);
+				// STEPV.note.5 (L3 only) stays while the block page stands for the ring.
 				if (world.place === 'L3') {
 					await settle(ctx);
 					await findWorld(ctx, { id: 'Section_Heart', offer: ['Section_Heart'], rings: true });
 				}
+				setLayer(null);
 				stage.show(null);
-				world.setWhatIf(true);
+				setWhatIf(true);
 				world.setHeart('blocked');
 				await world.goTo('L2');
 				// The V.9.7 sequence plays in front of the student («Загвар»):
@@ -617,23 +1035,60 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				await settle(ctx);
 				mark('W6');
 				await findWorld(ctx, { id: 'Model_Heart_Patient', offer: ['Model_Heart_Patient_L2'], hintLine: rowLines('V5-05.cap.1', [2])[0] });
-				playCue('SND-UI-DONE');
+				// A step of disease: the neutral marker, never SND-UI-DONE (bio 45.5 (1)).
+				sndStop();
 				// bio 40.1 condition 1: the overlay in view about 2 s first.
 				const left = 2 - (clock - overlayAt);
 				if (left > 0) await ctx.sleep(left);
 				takeaway(panel(lines('V5-05.fbr.4'), { term: termOf('V5-05.fbr.4') }));
-				// bio 2026-12-10 lesson-v31 D-3: «шигдээс» has had its first use.
+				// bio 2026-12-10 lesson-v31 D-3: «шигдээс» has had its first use;
+				// V.note.16 is the FIRST strip turn and stands >= 4 s (45.5 (2)).
 				world.setInfarctShown(true);
+				pinNote('V.note.16');
+				await ctx.sleep(V4_TIMES.infarctNoteS);
+				mark('W6note16');
 			},
 			async skip() {
-				world.setWhatIf(true);
+				setLayer(null);
+				setWhatIf(true);
 				world.setHeart('blocked');
 				await world.goTo('L2');
+				world.setInfarctShown(true);
+			},
+		},
+		// W6-02 Step 5c: the embolus as a still drawing «Загвар», AFTER the heart
+		// attack, never its cause (bio 2.1); the glass closed while it stands.
+		'W6-02': {
+			offered: () => behindAt('W6-02') <= V4_PACE.embolusBehindS,
+			async run(ctx) {
+				plateStep(5);
+				await dwellTakeaway(ctx);
+				mark('W6embolus');
+				setGlassClosed('embolus', true);
+				const t0 = clock;
+				try {
+					await through(ctx, 'figure', { picture: { ...embolusFigure(), widthDeg: 40 }, lines: [], buttons: [BUTTONS.NEXT] });
+					// The term page: «Үргэлжлүүлэх» once the beat has stood V4_TIMES.embolusS.
+					const emb = panel(lines('KEY.emb.1'), { term: termOf('KEY.emb.1') });
+					await watch(ctx, 'full', emb, Math.max(V4_TIMES.embolusS - (clock - t0), 2));
+					// «Дараах»: the L2 side card's button row is too narrow for «Үргэлжлүүлэх».
+					await through(ctx, 'full', { ...emb, buttons: [BUTTONS.NEXT] });
+				} finally {
+					setGlassClosed('embolus', false);
+				}
+				stage.show(null);
+				v4.noReward.to = performance.now();
+			},
+			async skip() {
+				setGlassClosed('embolus', false);
+				v4.noReward.to = performance.now();
 			},
 		},
 		// W7 Open it, side view: the section ring, then wire, balloon, stent held.
 		'W7-01': {
 			async run(ctx) {
+				plateChapter('W7');
+				if (!v4.noReward.to) v4.noReward.to = performance.now();
 				if (world.place === 'L2') {
 					await dwellTakeaway(ctx);
 					await settle(ctx);
@@ -660,29 +1115,26 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 						world.cut.holdTool(TOOLS[k]);
 						lever.show(true);
 						let stopped = false;
-						// bio 2026-12-11 D-2: the wire pre-placed (short, demo, pace
-						// keeper) starts the loop at the balloon; the entry page
-						// (value line, bold «уян гуурс») shows first, the lever
-						// already live, until narration №26 ends (not built yet:
-						// voice off, the reading time of V6-01.cap.2, 59 characters)
-						// or the first lever press, whichever comes first.
+						// bio 2026-12-11 D-2: the wire pre-placed starts the loop at the
+						// balloon; the entry page shows first, the lever already live,
+						// until its reading time or the first lever press.
 						if (k === 1 && k0 === 1) {
 							show(ctx, 'full', entry, { hint: { plate: lever } });
 							const e = await waitOr(ctx, (x) => x.type === 'lever' && (x.what === 'hold' || x.what === 'stop') && x.kind === 'balloon', readingAllowance(59));
 							stopped = !!e && e.what === 'stop';
 						}
-						// «уян гуурс» (V6-01.cap.2) stays until the balloon's own shaft is in view (bio Q-B).
-						// bio lesson-v31 D-2: the balloon line only at the balloon hold;
-						// the stent hold's hint is V5-04.h1.1.
 						show(ctx, 'full', k === 1 ? withBalloon : k === 2 ? stentPanel : entry, { hint: { plate: lever, line: k === 2 ? STRINGS['V5-04.h1.1'] : undefined } });
 						if (!stopped) await ctx.wait((x) => x.type === 'lever' && x.what === 'stop' && x.kind === TOOLS[k]);
-						playCue('SND-UI-DONE');
+						// The rescue's stops: neutral; the "understood" tone comes with
+						// V6-02.fbr.2 at the stent (SCRIPT 45.5 (1)).
+						if (k < 2) sndStop();
 						mark(TOOLS[k]);
 					}
 				} finally {
 					lever.show(false);
 				}
 				stage.show('full', panel(lines('V6-02.fbr.2'), { term: termOf('V6-02.fbr.2') }));
+				understood();
 				const shownAt = clock;
 				// The balloon deflates and withdraws by itself, then the flow comes back.
 				for (let i = 0; i < 300 && !world.cut.flowBack; i++) await ctx.sleep(0.1);
@@ -701,9 +1153,11 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				world.cut.setShortened(false);
 			},
 		},
-		// W8 Flow returns (ride 3 on main), the reopened heart, out to the body.
+		// W8 Flow returns (ride 3 on main), the reopened heart, out to the body;
+		// the first page back in the body closes the "what if" (bio defect 3).
 		'W8-01': {
 			async run(ctx) {
+				plateChapter('W8');
 				if (world.place === 'L3') {
 					const withRide = route === 'main' && ctx.ahead() > -60;
 					await dwellTakeaway(ctx);
@@ -736,29 +1190,187 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				mark('approachOut');
 				await world.approachTo('body', { onSwap: toRest });
 				toRest();
+				await settle(ctx);
+				mark('W8close');
+				await closeWhatIf(ctx);
 			},
-			async skip() {
+			async skip(ctx) {
 				await rideOut();
 				stage.show(null);
 				await world.goTo('L0', { onSwap: toRest });
 				toRest();
+				// The closing line is not skipped with the beat (bio defect 3).
+				await closeWhatIf(ctx);
 			},
 		},
-		// The final caption at L0: the call (S5-05.pan.1 line 1 + V7-02.fbr.2).
-		'W8-02': {
+		// W9 Risk factors (O4): one card at a time; the card always ends in its
+		// right column; «Зөв.» + the reason or the reason alone (never «Буруу»).
+		'W9-01': {
 			async run(ctx) {
-				if (world.place !== 'L0') {
-					stage.show(null);
-					await rideOut();
-					await world.goTo('L0', { onSwap: toRest });
-					toRest();
+				await closeWhatIf(ctx);
+				plateChapter('W9');
+				await enterEnd();
+				mark('W9');
+				const set = route === 'main' && behindAt('W9-01') > V4_PACE.fourCardsBehindS ? V4_RISK.order.short : V4_RISK.order[routeKey] || V4_RISK.order.main;
+				const cols = [[], []];
+				const base = () => ({ title: STRINGS['RISK.ttl.1'], heads: [STRINGS['RISK.hd.1'], STRINGS['RISK.hd.2']], cols: [cols[0].slice(), cols[1].slice()] });
+				const btns = [
+					{ id: 'risk-can', label: STRINGS['RISK.btn.1'], icon: 'open' },
+					{ id: 'risk-cannot', label: STRINGS['RISK.btn.2'], icon: 'shut' },
+				];
+				for (const n of set) {
+					const card = lines(`RISK.card.${n}`);
+					const ask = { form: 'sort', ...base(), card, buttons: btns, feedback: [STRINGS['RISK.pan.1']], kind: 'other' };
+					show(ctx, 'end', ask, { chars: endChars(ask) });
+					const e = await ctx.waitPress('risk-can', 'risk-cannot');
+					const choice = e.id === 'risk-can' ? 'can' : 'cannot';
+					const k = V4_RISK.cards[n];
+					const right = choice === k.key;
+					log.sortChoice(n, choice, right);
+					v4.sort[n] = { choice, right };
+					cols[k.key === 'can' ? 0 : 1].push(card.join(' '));
+					playCue('SND-SORT');
+					const fb = lines(right ? `RISK.fbr.${k.fb}` : `RISK.fbw.${k.fb}`);
+					const done = { form: 'sort', ...base(), card: null, feedback: fb, kind: right ? 'right' : 'other' };
+					stage.show('end', done);
+					ctx.page({ type: 'watch', chars: endChars(done), hints: false });
+					await ctx.sleep(0.3);
+					playCue(right ? 'SND-QUIZ-RIGHT' : 'SND-QUIZ-OTHER');
+					await ctx.sleep(Math.max(V4_TIMES.sortFeedbackMinS, readingAllowance(charsIn(fb))) - 0.3);
 				}
+				// «Дараах» (NAV.btn.1): the END panel's next pill is 12.5 degrees (xr), too narrow for «Үргэлжлүүлэх».
+				const fin = { form: 'sort', ...base(), card: null, feedback: [STRINGS['RISK.pan.2'], STRINGS['RISK.note.1']], kind: 'other', next: { id: 'continue', label: STRINGS['NAV.btn.1'] } };
+				show(ctx, 'end', fin, { chars: endChars(fin), hint: { button: 'continue' } });
+				await ctx.waitPress('continue');
+				understood();
+			},
+			async skip() {
+				if (stopNow) return;
+				if (!world.end.on && !whatIfOpen) {
+					await toBody();
+					await world.end.enter();
+					sound.music(true);
+				}
+			},
+		},
+		// W10 One habit (O4): a positive personal take-away.
+		'W10-01': {
+			offered: () => behindAt('W10-01') <= V4_PACE.habitBehindS,
+			async run(ctx) {
+				await closeWhatIf(ctx);
+				plateChapter('W10');
+				await enterEnd();
+				mark('W10');
+				const cards = V4_HABITS.map((h) => ({ id: `habit-${h.n}`, label: lines(`HAB.card.${h.n}`), picture: iconPicture(h.icon) }));
+				show(ctx, 'cards', { lines: [STRINGS['HAB.pan.1']], cards });
+				const e = await ctx.wait((x) => x.type === 'press' && /^habit-\d$/.test(x.id));
+				const h = V4_HABITS.find((x) => `habit-${x.n}` === e.id);
+				playCue('SND-HABIT');
+				v4.habit = h.n;
+				log.v4('habit', h.n);
+				await through(ctx, 'full', panel(lines(`HAB.fbr.${h.line}`), { buttons: [BUTTONS.NEXT] }));
+				await through(ctx, 'full', panel([STRINGS['HAB.fbr.1']], { buttons: [BUTTONS.CONTINUE] }), 'continue');
+				understood();
+			},
+		},
+		// W11 The teacher's five questions (quiz=vr): bio's text; first try
+		// scored; one retry; after a second other choice the key is shown.
+		...Object.fromEntries(
+			[1, 2, 3, 4, 5].map((n) => [
+				`W11-0${n}`,
+				{
+					offered: () => quiz === 'vr',
+					async run(ctx) {
+						await closeWhatIf(ctx);
+						plateChapter('W11');
+						await enterEnd();
+						mark(`W11-${n}`);
+						const key = V4_QUIZ.key[n];
+						const answers = ['a', 'b', 'c'].map((k) => ({ id: `ans-${k}`, text: STRINGS[`QUIZ.${n}.${k}`], state: '' }));
+						const base = { form: 'quiz', title: fill('QUIZ.ttl.tmpl', { i: n })[0], stem: lines(`QUIZ.${n}.q`) };
+						const page = (feedback, kind, next = null) => ({ ...base, answers: answers.map((a) => ({ ...a })), feedback, kind, next });
+						// Hint 1 (QUIZ.h1.1) in the feedback row: the END panel has no hint line.
+						const hint = (level) => {
+							if ((level === 1 || level === 3) && !answers.some((a) => a.state)) stage.show('end', page([STRINGS['QUIZ.h1.1']], 'other'));
+						};
+						const first = page([], 'other');
+						show(ctx, 'end', first, { chars: endChars(first), hint });
+						let tries = 0;
+						let feedback = null;
+						let kind = 'other';
+						for (;;) {
+							const e = await ctx.wait((x) => x.type === 'press' && /^ans-[abc]$/.test(x.id) && answers.some((a) => a.id === x.id && a.state === ''));
+							const k = e.id.slice(4);
+							tries++;
+							const right = k === key;
+							if (tries === 1) {
+								log.quizFirst(n, k, right);
+								v4.quizFirst[n] = { option: k, right };
+								if (right) v4.quizScore++;
+							}
+							if (right) {
+								for (const a of answers) a.state = a.id === e.id ? 'right' : 'off';
+								feedback = lines(`QUIZ.${n}.right`);
+								kind = 'right';
+								playCue('SND-QUIZ-RIGHT');
+								break;
+							}
+							playCue('SND-QUIZ-OTHER');
+							answers.find((a) => a.id === e.id).state = 'dim';
+							if (tries >= 2) {
+								for (const a of answers) if (a.state !== 'dim') a.state = a.id === `ans-${key}` ? 'right' : 'off';
+								feedback = [STRINGS[`QUIZ.${n}.wrong`]];
+								break;
+							}
+							const again = page([STRINGS[`QUIZ.${n}.wrong`], STRINGS['QUIZ.retry.1']], 'other');
+							show(ctx, 'end', again, { chars: endChars(again), hint: () => {} });
+						}
+						const answered = page(feedback, kind);
+						stage.show('end', answered);
+						ctx.page({ type: 'watch', chars: endChars(answered), hints: false });
+						await ctx.sleep(V4_TIMES.quizNextS);
+						const withNext = page(feedback, kind, { id: 'quiz-next', label: STRINGS['NAV.btn.1'] });
+						show(ctx, 'end', withNext, { chars: 0, hint: { button: 'quiz-next' } });
+						await ctx.waitPress('quiz-next');
+					},
+				},
+			]),
+		),
+		// W11-06 the private score: first-try right answers, the band line;
+		// SND-SCORE the same for every band; never a pass / fail.
+		'W11-06': {
+			offered: () => quiz === 'vr',
+			async run(ctx) {
+				await enterEnd();
+				plateChapter('W11');
+				const S = v4.quizScore;
+				const band = S === 5 ? '5' : S >= 3 ? '34' : '02';
+				log.v4('score', S);
+				mark('W11score');
+				playCue('SND-SCORE');
+				await through(ctx, 'full', panel([STRINGS[`QUIZ.score.${band}`]], { value: fill('QUIZ.score.tmpl', { S })[0], buttons: [BUTTONS.CONTINUE] }), 'continue');
+			},
+		},
+		// W12 Thank you (END.pan.1, the "understood" tone), then the call last.
+		'W12-01': {
+			async run(ctx) {
+				await closeWhatIf(ctx);
+				plateChapter('W12');
+				if (world.end.on) {
+					stage.show(null);
+					await world.end.leave();
+				} else await toBody();
 				await settle(ctx);
-				mark('W8final');
-				const body = [...rowLines('S5-05.pan.1', [1]), ...fill('V7-02.fbr.2', emergencyValues())];
+				mark('W12');
+				v4.score = v4.quizScore;
+				const thanks = panel(lines('END.pan.1'));
+				understood();
+				await watch(ctx, 'full', thanks, Math.max(V4_TIMES.thanksS, readingAllowance(charsOf(thanks))));
+				const body = fill('V7-02.fbr.2', emergencyValues());
 				const fin = { id: 'finish', label: STRINGS['NAV.btn.4'] };
 				show(ctx, 'full', panel(body, { buttons: [fin] }), { hint: { button: 'finish' } });
 				await ctx.waitPress('finish');
+				sound.music(false);
 				playCue('SND-S5-FINISH');
 				stage.show(null);
 			},
@@ -777,7 +1389,10 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 		}
 	});
 
-	const moments = planMoments(route, s3).map((m) => ({
+	/** `last`: from then only the quiz (quiz=vr) and the end are offered;
+	 *  `stop`: only the end (the call). */
+	const WRAP_KEEP = /^(W11-0[1-6]|W12-01)$/;
+	const moments = planMoments(route, s3, quiz).map((m) => ({
 		...m,
 		async enter() {
 			if (m.id === 'W0') {
@@ -787,6 +1402,19 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 			}
 		},
 		async exit() {},
+		// "Дахин" of the pause panel restarts the moment (UI-51): W4 goes
+		// back to the section at 15 with the lining unmarked.
+		async restart() {
+			lever.show(false);
+			stage.ui.showSkip(false);
+			setLayer(null);
+			if (m.id === 'W4') {
+				if (cu.on) await cu.leave();
+				if (world.cut.comparing) await world.cut.compareTo(65, { instant: true });
+				cu.reset();
+				if (world.place === 'L3') world.cut.setAge(15);
+			}
+		},
 		steps: m.steps.map((step) => {
 			const sc = SCRIPTS[step.id];
 			if (!sc) throw new Error(`u02: no script for ${step.id}`);
@@ -794,8 +1422,8 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 			return {
 				...step,
 				offered: () => {
-					if (stopNow) return false;
-					if (wrapUp && step.id !== 'W8-02') return false;
+					if (stopNow) return step.id === 'W12-01';
+					if (wrapUp && !WRAP_KEEP.test(step.id)) return false;
 					if (sc.offered && !sc.offered()) return false;
 					return ownOffered ? ownOffered() : true;
 				},
@@ -804,6 +1432,16 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 			};
 		}),
 	}));
+	// The plan's seconds before each step on this route (pace keeper).
+	{
+		plannedBefore = new Map();
+		let sum = 0;
+		for (const m of moments)
+			for (const s of m.steps) {
+				plannedBefore.set(s.id, sum);
+				if (s.on.includes(route) && !s.private && (!s.s3 || s.s3.includes(s3)) && (!s.quiz || quiz === 'vr')) sum += s.target;
+			}
+	}
 
 	function todoList() {
 		const out = {};
@@ -829,9 +1467,9 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 			if (st.running && !st.ended && !getSessionState().calm) clock += delta;
 			if (!wrapUp && st.headsetSeconds >= presets.last * 60) {
 				wrapUp = true;
-				note('presets', `wrap-up at ${presets.last}:00 (headset ${st.headsetSeconds} s, step ${st.step})`);
+				note('presets', `wrap-up at ${presets.last}:00 (headset ${st.headsetSeconds} s, step ${st.step}; quiz ${quiz})`);
 			}
-			if (!stopNow && st.headsetSeconds >= presets.stop * 60 && st.running && !st.ended) {
+			if (!stopNow && st.headsetSeconds >= presets.stop * 60 && st.running && !st.ended && st.step !== 'W12-01') {
 				stopNow = true;
 				note('presets', `stop at ${presets.stop}:00 (step ${st.step})`);
 				engine.skip();
@@ -843,9 +1481,10 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 		report() {
 			return {
 				plan: 'u02',
-				version: 'V3.1',
+				version: 'V4',
 				route,
 				s3,
+				quiz,
 				rideFade,
 				presets,
 				wrapUp,
@@ -856,6 +1495,8 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				steps: moments.reduce((n, m) => n + m.steps.length, 0),
 				beats: { ...beats },
 				diagramChosen,
+				whatIfOpen,
+				v4: { ...v4, plate: v4.plate.slice(), stepNow: stage.ui.step ? { ...stage.ui.step } : null },
 				world: world.report(),
 				sound: sound.report(),
 				todo: todoList(),

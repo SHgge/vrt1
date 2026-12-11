@@ -122,8 +122,18 @@ const CHOICE = {
 	'W3-01': ['ride-go', 'true-blood'],
 	'W5-01': ['s3-here', 'continue'],
 	'W5-90': ['continue'],
-	'W8-01': ['enter-artery', 'ride-go'],
+	'W8-01': ['enter-artery', 'ride-go', 'continue'],
+	// Route V4 (T-010, V4-TEACHER-PLAN 2.2): «Эхлэх», «Харьцуулах», the
+	// embolus pages, the score, «Дуусгах»; the sort, the habit and the quiz
+	// are chosen in decide() (`sortwrong=1`, `habit=<n>`, `quizwrong=<n>:<n>`).
+	'W0-03': ['start'],
+	'W4-04': ['compare'],
+	'W6-02': ['continue'],
 	'W8-02': ['finish'],
+	'W9-01': ['continue'],
+	'W10-01': ['continue'],
+	'W11-06': ['continue'],
+	'W12-01': ['finish'],
 };
 /** Steps with a ride page (the `ridewin=1` swap). */
 const RIDE_STEPS = new Set(['V3-02', 'V5-02', 'V6-03', 'W3-01', 'W8-01']);
@@ -187,7 +197,13 @@ const WORLD = {
 	// lever (each stretch <= 5 s held; the lever ends the hold at its stop).
 	'W1-01': { target: 'Body_Heart' },
 	'W2-01': { target: 'Model_Heart_LAD' },
-	'W4-01': { target: 'Cockpit_HoldLever', holdMs: LEVER_HOLD_MS },
+	// Route V4: step 1 the lining patch, step 2 the close-up's hold, step 3
+	// the white cell (its proxy; a press while it rolls waits for its stop)
+	// then the hold to 35, step 4 the holds to 45 / 65.
+	'W4-01': { target: 'Closeup_Lining_Site' },
+	'W4-02': { target: 'Cockpit_HoldLever', holdMs: LEVER_HOLD_MS },
+	'W4-03': { targets: ['Cell_White_Closeup', 'Cockpit_HoldLever'], hold: { Cockpit_HoldLever: LEVER_HOLD_MS } },
+	'W4-04': { target: 'Cockpit_HoldLever', holdMs: LEVER_HOLD_MS },
 	'W5-01': { target: 'Cockpit_HoldLever', holdMs: LEVER_HOLD_MS },
 	'W6-01': { targets: ['Section_Heart', 'Model_Heart_Patient_L2'] },
 	'W7-01': { targets: ['Model_Heart_LAD', 'Cockpit_HoldLever'], hold: { Cockpit_HoldLever: LEVER_HOLD_MS } },
@@ -452,7 +468,7 @@ export function startDevScene(globals, frameHooks, options) {
 	const holdStop = !!q.holdstop && q.holdstop !== '0';
 	const skips = new Set(String(q.skips || '').split(/[,:]/).filter(Boolean));
 	const skipped = new Set();
-	const driver = { s207: false, goInTried: false, diverted: false, calmAsked: false, s501: 0, wrongTried: {} };
+	const driver = { s207: false, goInTried: false, diverted: false, calmAsked: false, s501: 0, wrongTried: {}, sortWrong: false, quizWrong: {}, v4: { sort: [], quiz: [], habit: null, compare: 0 } };
 	const { stage, engine, world1 } = lesson;
 	// Route V side card (D-043): lines that took >= 3 rows, pages drawn at
 	// the 1.4-degree size or not fitting, collected per page (for bio).
@@ -853,6 +869,16 @@ export function startDevScene(globals, frameHooks, options) {
 				return pressTarget(TRUE_BLOOD_ID);
 			}
 		}
+		// Route V4's END pages (W9 sort, W11 quiz; src/ui/v4-panels.js).
+		if (lesson.u02 && shown && shown.kind === 'end') return v4EndJob(shown.content, ids);
+		if (lesson.u02 && vstep === 'W10-01' && shown && shown.kind === 'cards') {
+			const id = `habit-${Number(q.habit) >= 1 && Number(q.habit) <= 4 ? Number(q.habit) : 1}`;
+			if (ids.includes(id)) {
+				driver.v4.habit = id;
+				return pressButton(shown.kind, id);
+			}
+		}
+		if (lesson.u02 && vstep === 'W4-04' && ids.includes('compare')) driver.v4.compare++;
 		for (const k of ['next', 'save', 'fit-go-on']) if (ids.includes(k) && k !== dimmed) return pressButton(shown.kind, k);
 		if (dimmed) return null;
 		if (step === 'S0-01' && shown && shown.content.testLine) {
@@ -933,6 +959,45 @@ export function startDevScene(globals, frameHooks, options) {
 		return pressTarget(w.target, { holdMs: w.holdMs || 0 });
 	}
 
+	/**
+	 * Route V4 END pages: the risk sort (the card's own column, or with
+	 * `sortwrong=1` the other one on the first card: the reason line, the
+	 * card still lands in its column) and the quiz (the teacher's key; with
+	 * `quizwrong=<n>:<n>` a wrong first answer on those questions, then the
+	 * key; `quizwrong=2x` two wrong answers on question 2: the key is shown).
+	 */
+	const QUIZ_KEY = { 1: 'b', 2: 'a', 3: 'c', 4: 'a', 5: 'c' };
+	const CANNOT = () => [lines('RISK.card.9').join(' '), lines('RISK.card.10').join(' ')];
+	function v4EndJob(c, ids) {
+		if (c.form === 'sort' && c.card && ids.includes('risk-can')) {
+			const own = CANNOT().includes(c.card.join(' ')) ? 'risk-cannot' : 'risk-can';
+			let want = own;
+			if (q.sortwrong && !driver.sortWrong) {
+				driver.sortWrong = true;
+				want = own === 'risk-can' ? 'risk-cannot' : 'risk-can';
+			}
+			driver.v4.sort.push(`${c.card.join(' ')}:${want === own ? 'own' : 'other'}`);
+			return pressButton('end', want);
+		}
+		if (c.form === 'quiz' && c.answers) {
+			if (ids.includes('quiz-next')) return pressButton('end', 'quiz-next');
+			const m = /(\d)\s*\/\s*5/.exec(c.title || '');
+			const n = m ? Number(m[1]) : 0;
+			const key = `ans-${QUIZ_KEY[n]}`;
+			const open = c.answers.filter((a) => a.state === '').map((a) => a.id);
+			const wrongs = String(q.quizwrong || '').split(/[,:]/);
+			const tries = (driver.quizWrong[n] = driver.quizWrong[n] || 0);
+			const wantWrong = (wrongs.includes(String(n)) && tries < 1) || (wrongs.includes(`${n}x`) && tries < 2);
+			const want = wantWrong ? open.find((x) => x !== key) : key;
+			if (!want || !open.includes(want) || !ids.includes(want)) return null;
+			if (wantWrong) driver.quizWrong[n] = tries + 1;
+			driver.v4.quiz.push(`${n}:${want.slice(4)}`);
+			return pressButton('end', want);
+		}
+		for (const k of ['continue', 'next']) if (ids.includes(k)) return pressButton('end', k);
+		return null;
+	}
+
 	/** A target that is registered, shown (with its parents) and usable. */
 	function usableNow(id) {
 		const t = targetById(id);
@@ -969,10 +1034,33 @@ export function startDevScene(globals, frameHooks, options) {
 	async function skipStep(why) {
 		const cur = engine.current;
 		result.stuck.push({ step: cur ? cur.step : null, why });
-		await pressTarget('skip');
+		await skipPresses();
+	}
+	/**
+	 * "Skip step" through the student's path: the bar's Skip twice (route
+	 * U), or on route V (D-054, J.21 rulings 1, 3, 4) the pause handle, then
+	 * the pause panel's Skip tile twice (arm, then 0.5-5 s); the chip when
+	 * it is out takes two presses as well.
+	 */
+	async function skipPresses() {
+		if (!lesson.u02) {
+			await pressTarget('skip');
+			await sleep(800);
+			await pressTarget('skip');
+			await frames(10);
+			return;
+		}
+		if (!getSessionState().calm) await pressTarget('calm');
+		for (let i = 0; i < 120; i++) {
+			await frames(2);
+			if (getSessionState().calm && stage.calmPanel.mesh.visible && !stage.calmPanel.panel.disabled && buttonsOf(stage, 'calm').includes('p-skip')) break;
+		}
+		await pressButton('calm', 'p-skip');
 		await sleep(800);
-		await pressTarget('skip');
+		for (let i = 0; i < 60 && stage.calmPanel.panel.disabled; i++) await frames(2);
+		await pressButton('calm', 'p-skip');
 		await frames(10);
+		result.skipsByHandle = (result.skipsByHandle || 0) + 1;
 	}
 
 	async function play() {
@@ -1114,10 +1202,7 @@ export function startDevScene(globals, frameHooks, options) {
 			// presses on the bar), to play the skip paths.
 			if (cur && skips.has(cur.step) && !skipped.has(cur.step) && stage.shown && !isWorldFadeRunning() && getSessionState().mode === 'running') {
 				skipped.add(cur.step);
-				await pressTarget('skip');
-				await sleep(800);
-				await pressTarget('skip');
-				await frames(10);
+				await skipPresses();
 				continue;
 			}
 			const job = decide();
@@ -1222,6 +1307,8 @@ export function startDevScene(globals, frameHooks, options) {
 			}
 			result.u02.totals = { modelS: round1(model), target, modelMin: `${Math.floor(model / 60)}:${String(Math.round(model % 60)).padStart(2, '0')}`, targetMin: `${Math.floor(target / 60)}:${String(target % 60).padStart(2, '0')}` };
 			result.u02.nopod = nopodProbe(stage.scene, lesson.u02.world.place);
+			// Route V4: what the driver chose and what the lesson recorded.
+			result.u02.v4 = { driver: driver.v4, lesson: r.v4, quiz: r.quiz, log: { quiz: lesson.log.data.quiz, sort: lesson.log.data.sort, v4: lesson.log.data.v4 } };
 		}
 		const sh = stage.shown;
 		result.shownAtEnd = sh ? { kind: sh.kind, value: sh.content.value || null, lines: sh.content.lines || sh.content.body || null, buttons: buttonsOf(stage, sh.kind) } : null;

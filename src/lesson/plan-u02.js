@@ -1,19 +1,22 @@
 /**
- * @file The route V lesson plan as data (owner: lesson-designer; T-009
- * step 3, EXPERIENCE-V3.1 beats W0-W8, D-046, D-047). Pure functions, no
+ * @file The route V lesson plan as data (owner: lesson-designer; route V4,
+ * T-010 / D-053: docs/lesson/V4-TEACHER-PLAN.md 2.2 as amended by bio
+ * 2026-12-11 v4-script; built on V3.1, T-009 step 3). Pure functions, no
  * Three.js of its own (the two section magnifications below are imported
  * constants; src/bio/wall-closeup.js is in boot-u02 already through the
- * world): the nine moments W0-W8 with their steps, tiers, design seconds
- * per route (EXPERIENCE 1a), the level each step stands at, the SCRIPT
- * rows it shows and its completion condition (`completes`, the DONE line
- * of EXPERIENCE part 1).
+ * world): the thirteen moments W0-W12 with their steps, tiers, design
+ * seconds per route (plan 2.2 / 2.6), the level each step stands at, the
+ * SCRIPT rows it shows and its completion condition (`completes`).
  *
- * V3.1 replaces the V0-V7 plan of T-008 (SCENES part V.6; the git tag
- * before T-009 step 3 is the rollback). No question panel, no «Дараах»
- * page: captions come with the picture and leave with the next beat; the
- * presses on text are «Явах», «Энд үзэх», «Судсанд орох» and «Дуусгах»;
- * everything else is a press on the world (a level target or a ring) or
- * a HOLD on the hold lever (src/core/hold-lever.js).
+ * V4 keeps V3.1's seen story (W1-W3, W5-W8) and adds the teacher's lesson:
+ * the goal (W0-03), her five steps as numbered steps the student starts on
+ * the model (W4-01..W4-04, W5-01, W6-01, W6-02 the embolus), the risk
+ * sort (W9), one habit (W10), five questions (W11, `quiz=vr`) and the
+ * thank-you with the call last (W12). The presses on text are «Дараах»,
+ * «Эхлэх», «Явах», «Энд үзэх», «Харьцуулах», «Судсанд орох», the sort's
+ * «Болно» / «Болохгүй», the habit cards, the answers, «Үргэлжлүүлэх» and
+ * «Дуусгах»; everything else is a press on the world or a HOLD on the hold
+ * lever (src/core/hold-lever.js).
  *
  * Gate: used ONLY with `?preview=1&u02=1` (u02FromLocation in route.js),
  * in the boot chunk `boot-u02` with src/scenes/u02-lesson.js and the route
@@ -30,8 +33,8 @@
 import { SECTION_MAGNIFICATION } from '../sim/params-v31.js';
 import { WALL_MAGNIFICATION } from '../bio/wall-closeup.js';
 
-/** The engine's scene ids of the nine beats (EXPERIENCE-V3.1 part 1). */
-export const U02_MOMENTS = Object.freeze(['W0', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8']);
+/** The engine's scene ids of the thirteen moments (route V4, V4-TEACHER-PLAN 2.2). */
+export const U02_MOMENTS = Object.freeze(['W0', 'W1', 'W2', 'W3', 'W4', 'W5', 'W6', 'W7', 'W8', 'W9', 'W10', 'W11', 'W12']);
 
 /**
  * Magnification per level (SCENES V.4a; ART_BIBLE V.9.4.1). L0-L2 and L4
@@ -43,7 +46,7 @@ export const U02_MOMENTS = Object.freeze(['W0', 'W1', 'W2', 'W3', 'W4', 'W5', 'W
  * 3000; a sub-level of L3 entered and left inside W4). This table is the
  * plan's reference only (the report's `levels`).
  */
-export const U02_LEVELS = Object.freeze({ room: null, L0: 1, L1: 2.5, L2: 5, L3: SECTION_MAGNIFICATION, L3W: WALL_MAGNIFICATION, L4: 310000 });
+export const U02_LEVELS = Object.freeze({ room: null, END: null, L0: 1, L1: 2.5, L2: 5, L3: SECTION_MAGNIFICATION, L3W: WALL_MAGNIFICATION, L4: 310000 });
 
 const ALL = ['main', 'short', 'demo', 'demo5'];
 const MS = ['main', 'short'];
@@ -77,13 +80,77 @@ export const TRUE_BLOOD_AT_S = 12;
 /** The 2 s cue before the tear (RC-15) and the tear itself (no clock). */
 export const TEAR = Object.freeze({ cueS: 2, seconds: 3 });
 
+/** V4 (T-010, D-053; bio 2026-12-11 v4-script): seconds the key-term page
+ *  KEY.ath.1 stays at least (SCRIPT 45.1), the embolus page before its
+ *  «Үргэлжлүүлэх» counts (plan 2.2), V.note.16 on the strip before W6-01 may
+ *  complete (SCRIPT 45.5 ruling 2), the thank-you page END.pan.1 (about 5 s)
+ *  and the quiz's «Дараах» after a right answer. */
+export const V4_TIMES = Object.freeze({ keyTermS: 8, embolusS: 6, infarctNoteS: 4, thanksS: 5, quizNextS: 2.5, sortFeedbackMinS: 2.5 });
+
+/** V4 pace keeper on route main (plan 2.6): seconds behind the plan at the
+ *  start of a beat that drop or shorten it. The wire (90 at W7) and ride 3
+ *  (60 at W8) keep their V3.1 rules. Never dropped: the five step acts, the
+ *  tear, W6-01, the quiz when `quiz=vr`, the call. */
+export const V4_PACE = Object.freeze({ embolusBehindS: 90, fourCardsBehindS: 120, habitBehindS: 150 });
+
 /**
- * The steps in lesson order. `t` = design seconds per route (EXPERIENCE
- * 1a); a route missing from `t` falls back to `t.main`. `on` = the routes
- * that offer the step. `s3`: the Scene 3 presets that offer it (UI-93).
+ * The risk-factor sort (W9-01; SCRIPT 45.2, bio v4-script Part 4): each
+ * card's column ('can' = «Өөрчилж болох», 'cannot') and its feedback pair
+ * RISK.fbr.<fb> / RISK.fbw.<fb>; the card sets per route in one shuffled
+ * order fixed for every student (plan 3.2: main 1-10, short 1, 6, 9, 10,
+ * demo 1, 6, 10; the pace keeper's short set is the short route's).
+ */
+export const V4_RISK = Object.freeze({
+	cards: Object.freeze({
+		1: { key: 'can', fb: 3 },
+		2: { key: 'can', fb: 1 },
+		3: { key: 'can', fb: 2 },
+		4: { key: 'can', fb: 2 },
+		5: { key: 'can', fb: 2 },
+		6: { key: 'can', fb: 1 },
+		7: { key: 'can', fb: 1 },
+		8: { key: 'can', fb: 3 },
+		9: { key: 'cannot', fb: 4 },
+		10: { key: 'cannot', fb: 5 },
+	}),
+	icons: Object.freeze({ 1: 'smoke', 2: 'alcohol', 3: 'pressure', 4: 'cholesterol', 5: 'diabetes', 6: 'inactive', 7: 'diet', 8: 'weight', 9: 'age', 10: 'family' }),
+	order: Object.freeze({ main: [6, 9, 1, 4, 10, 7, 3, 8, 2, 5], short: [6, 9, 1, 10], demo: [6, 10, 1] }),
+});
+
+/** The habit cards (W10-01; SCRIPT 45.2 HAB.card.n -> HAB.fbr.<line>,
+ *  then HAB.fbr.1 for every choice) and their pictograms (art c435caa). */
+export const V4_HABITS = Object.freeze([
+	{ n: 1, line: 'h1', icon: 'move' },
+	{ n: 2, line: 'h3', icon: 'noSmoke' },
+	{ n: 3, line: 'h4', icon: 'fruit' },
+	{ n: 4, line: 'h5', icon: 'share' },
+]);
+
+/** The five questions (W11; bio part 4, the teacher's key 1 б, 2 а, 3 в,
+ *  4 а, 5 в): answer ids a / b / c in the order а / б / в. */
+export const V4_QUIZ = Object.freeze({ count: 5, key: Object.freeze({ 1: 'b', 2: 'a', 3: 'c', 4: 'a', 5: 'c' }) });
+
+/** The step plate (D-054 (2), UI_RULES J.21 ruling 7): the teacher's step
+ *  of a beat (1-5, STEPV.plate.n), or a chapter (V.plate.k, drawn icon). */
+export const V4_PLATE = Object.freeze({
+	steps: Object.freeze({ 'W4-01': 1, 'W4-02': 2, 'W4-03': 3, 'W4-04': 4, 'W5-01': 5, 'W5-91': 5, 'W5-90': 5, 'W6-01': 5, 'W6-02': 5 }),
+	chapters: Object.freeze({ W0: 1, W1: 2, W2: 3, W3: 4, W7: 5, W8: 6, W9: 7, W10: 8, W11: 9, W12: 10 }),
+});
+
+const QUIZ_ROWS = (n) => [`QUIZ.${n}.q`, `QUIZ.${n}.a`, `QUIZ.${n}.b`, `QUIZ.${n}.c`, `QUIZ.${n}.right`, `QUIZ.${n}.wrong`, 'QUIZ.ttl.tmpl', 'QUIZ.retry.1', 'QUIZ.h1.1', 'NAV.btn.1', 'V.plate.9'];
+const RANGE = (n) => Array.from({ length: n }, (_, i) => i + 1);
+
+/**
+ * The steps in lesson order (route V4: V4-TEACHER-PLAN 2.2 as amended by
+ * bio 2026-12-11 v4-script). `t` = design seconds per route; a route
+ * missing from `t` falls back to `t.main`. `on` = the routes that offer the
+ * step. `s3`: the Scene 3 presets that offer it (UI-93). `quiz`: offered
+ * only with `quiz=vr`. `step`: the teacher's step (1-5) the beat shows on
+ * the step plate.
  */
 export const U02_STEPS = Object.freeze([
-	// W0 Arrive (the room; S0-01 and S0-03 of Scene 0)
+	// W0 Arrive (the room): the fit check (Scene 0's S0-01), the calm page
+	// (route V4 form: V.pan.1 names the handle AND the thumb buttons), the goal.
 	{
 		id: 'W0-01',
 		moment: 'W0',
@@ -101,66 +168,114 @@ export const U02_STEPS = Object.freeze([
 		t: { main: 20 },
 		on: MS,
 		level: 'room',
-		rows: ['S0-03.pan.1', 'S0-03.fbr.1'],
-		completes: 'as S0-03: mode(calm) by a thumb button && select(UI_Continue)',
+		rows: ['V.pan.1', 'S0-03.pan.2', 'S0-03.fbr.1', 'NAV.btn.1'],
+		completes: 'mode(calm) by the handle or a thumb button && select(calm-continue) && select(next) on S0-03.fbr.1',
+	},
+	{
+		id: 'W0-03',
+		moment: 'W0',
+		tier: 'SHORT',
+		t: { main: 25, short: 15, demo: 10 },
+		on: ALL,
+		level: 'room',
+		rows: ['W0-03.ttl.1', 'W0-03.pan.1', 'W0-03.pan.2', 'SH.btn.1', 'NAV.btn.1', 'V.plate.1'],
+		completes: 'select(UI_Start) «Эхлэх» (main: page 1 W0-03.pan.1 «Дараах», page 2 W0-03.pan.2, line 3 only with quiz=vr; short, demo: page 1 with «Эхлэх»)',
 	},
 	// W1 The living body (L0): the body appears (one fade), the heart is pressed
 	{
 		id: 'W1-01',
 		moment: 'W1',
 		tier: 'SHORT',
-		t: { main: 60, short: 40, demo: 20 },
+		t: { main: 50, short: 30, demo: 20 },
 		on: ALL,
 		level: 'L0',
-		rows: ['V2-01.cap.1', 'V1-02.fbr.1'],
+		rows: ['V2-01.cap.1', 'V1-02.fbr.1', 'V.plate.2'],
 		lines: { 'V1-02.fbr.1': [1] },
 		hint: 'V2-01.cap.1',
 		completes: 'select(Body_Heart) (hint 1 V2-01.cap.1 as a line, hint 2 the ring); V1-02.fbr.1 line 1 after the press',
 	},
-	// W2 The approach (L0 -> L2, one eased glide; a fade in the fade form)
+	// W2 The approach (L0 -> L2): where the coronary arteries are (outcome O1)
 	{
 		id: 'W2-01',
 		moment: 'W2',
 		tier: 'SHORT',
-		t: { main: 45, demo: 35 },
+		t: { main: 55, short: 50, demo: 40 },
 		on: ALL,
 		level: 'L2',
-		rows: ['V2-02.fbr.2', 'V2-02.cap.1'],
+		rows: ['V2-02.fbr.2', 'W2-01.cap.3', 'V2-02.cap.1', 'V.plate.3'],
 		hint: 'V2-02.cap.1',
-		completes: 'approach_end && select(Model_Heart_LAD) (caption V2-02.fbr.2 at the end of the approach)',
+		completes: 'approach_end && select(Model_Heart_LAD) (caption V2-02.fbr.2 + W2-01.cap.3 at the end of the approach; the "understood" tone SND-UI-DONE on the press, bio 45.5 ruling 1)',
 	},
-	// W3 The ride (L4): «Явах», the «Бодит цус» press, the fade into the section
+	// W3 The ride (L4) at 15 (outcome O2): «Явах», «Бодит цус», the fade into the section
 	{
 		id: 'W3-01',
 		moment: 'W3',
 		tier: 'SHORT',
-		t: { main: 60, demo: 45 },
+		t: { main: 60, short: 45, demo: 45 },
 		on: ALL,
 		level: 'L4',
 		ride: 1,
-		rows: ['V.cap.1', 'V.ride.cap.1', 'V.btn.1', 'V.btn.2', 'V3-03.cap.1', 'S1-07.btn.1'],
-		completes: 'ride_started && true_blood(pressed) && ride_end -> one fade into the section (L3, age 15)',
+		rows: ['V.cap.1', 'V.ride.cap.1', 'V.btn.1', 'V.btn.2', 'V3-03.cap.1', 'S1-07.btn.1', 'V.plate.4'],
+		strip: ['W3-01.note.1'],
+		completes: 'ride_started && true_blood(pressed) && ride_end -> one fade into the section (L3, age 15); W3-01.note.1 the first strip turn of the ride',
 	},
-	// W4 Fifty years, side view (L3): the hold lever, stops 25 / 35 / 45 / 65 (demo 35 / 65).
-	// D-052: 15 -> 25 runs first in the wall close-up L3W (one fade in after
-	// the section's dwell, three held stretches of about 4.4 s at 0.75 y/s,
-	// demo one 5 s stretch to 18.75; one fade back to the section at the
-	// close-up's last stop). Seconds: +20 main / short, +9 demo (two fades,
-	// the dwells WALL_CU.dwellS / endDwellS and the held seconds); +8 all
-	// routes for the close-up's first page V4-02.cap.3 (SCRIPT 44,
-	// readingAllowance(72), narration №46) before the lever appears.
+	// W4 Steps 1-4 (bio 2026-12-11 v4-script; plan 2.2 option A): each started by the student.
+	// Step 1: after the section's dwell one fade into the wall close-up L3W; its first
+	// page V4-02.cap.3 (bio defect 19); the press on the patch changes ONLY the «Загвар»
+	// marks and the held share at the patch (bio defect 1, J.22 ruling 1); SND-STATE.
 	{
 		id: 'W4-01',
 		moment: 'W4',
 		tier: 'SHORT',
-		t: { main: 163, short: 158, demo: 77 },
+		t: { main: 35, short: 30, demo: 20 },
+		on: ALL,
+		level: 'L3W',
+		step: 1,
+		rows: ['V.cap.1', 'V4-02.cap.3', 'W4-01.cap.1', 'W4-01.h1.1', 'STEPV.exp.1', 'STEPV.plate.1', 'STEPV.badge.1', 'STEPV.ttl.1'],
+		strip: ['STEPV.note.1a', 'STEPV.note.1b'],
+		completes: 'select(Closeup_Lining_Site) (hint 1 W4-01.h1.1 + the patch lifted, hint 2 the lift held + SND-UI-HINT2); STEPV.exp.1 after the marks reached 1 (its reading time); skip = lining(1, instant)',
+	},
+	// Step 2: cholesterol INTO the wall: the close-up's hold 15 -> 25 (demo one stretch to 18.75).
+	{
+		id: 'W4-02',
+		moment: 'W4',
+		tier: 'SHORT',
+		t: { main: 75, short: 35, demo: 30 },
+		on: ALL,
+		level: 'L3W',
+		step: 2,
+		rows: ['V4-02.cap.2', 'STEPV.exp.2', 'STEPV.plate.2', 'STEPV.badge.2', 'STEPV.ttl.2'],
+		strip: ['STEPV.note.1a', 'STEPV.note.1b'],
+		completes: "lever(time) stop at the close-up's last age (main, short three stretches to 25; demo one to 18.75); STEPV.exp.2 at that stop (its reading time); SND-STATE stop at each stop (never SND-UI-DONE)",
+	},
+	// Step 3: a white cell from the blood rolls along the patch, stops, is pressed, goes in
+	// (V.note.4 alone on the strip, J.22 ruling 3); one fade back to the section; hold to 35.
+	{
+		id: 'W4-03',
+		moment: 'W4',
+		tier: 'SHORT',
+		t: { main: 60, short: 55, demo: 35 },
+		on: ALL,
+		level: 'L3W',
+		step: 3,
+		rows: ['W4-03.cap.1', 'W4-03.h1.1', 'V4-02.cap.2', 'STEPV.exp.3', 'STEPV.plate.3', 'STEPV.badge.3', 'STEPV.ttl.3'],
+		strip: ['V.note.4'],
+		completes: 'select(Cell_White_Closeup) (while it rolls the press waits for its stop) && white_in (STUCK) -> one fade back to the section at the close-up age -> lever(time) stop at 35; STEPV.exp.3 at 35',
+	},
+	// Step 4: the plaque grows (45: exp.4a, 65: exp.4b; demo 65: both); «Харьцуулах» 65 <-> 15 (main); KEY.ath.1.
+	{
+		id: 'W4-04',
+		moment: 'W4',
+		tier: 'SHORT',
+		t: { main: 88, short: 60, demo: 40 },
 		on: ALL,
 		level: 'L3',
-		rows: ['V.cap.1', 'V4-02.cap.3', 'V4-02.cap.2', 'V4-02.fbr.1', 'V4-03.fbr.1', 'V4-05.fbr.2', 'V4-05.fbr.1'],
-		lines: { 'V4-02.fbr.1': [2], 'V4-03.fbr.1': [2], 'V4-05.fbr.2': [2], 'V4-05.fbr.1': [2] },
-		completes: "lever(time) stop at 65: three holds in the close-up L3W (15 -> 25, its last stop the 25 page; demo one, 15 -> 18.75), then the section's stops from that age (main, short 35 / 45 / 65; demo two, 35 / 65); tap=1 one press each; the fades in and out are the lesson's, never a completion",
+		step: 4,
+		rows: ['V4-02.cap.2', 'STEPV.exp.4a', 'STEPV.exp.4b', 'W4-04.cap.1', 'W4-04.btn.1', 'W4-04.call.1', 'W4-04.call.2', 'KEY.ath.1', 'STEPV.plate.4', 'STEPV.badge.4', 'STEPV.ttl.4'],
+		strip: ['V.note.19', 'NOTE.note.12'],
+		completes: 'lever(time) stops 45, 65 (demo 65) && (main) select(compare) twice: the section at 15 (W4-04.call.1), then back at 65 (W4-04.call.2), each one covered swap; then KEY.ath.1 >= V4_TIMES.keyTermS before W5 shows a page',
 	},
-	// W5 The cap cracks, the clot closes (L3, the "what if")
+	// W5 Step 5a: the cap cracks, the clot closes (the "what if"; plate 5 only after its entry)
 	{
 		id: 'W5-01',
 		moment: 'W5',
@@ -169,8 +284,10 @@ export const U02_STEPS = Object.freeze([
 		on: ALL,
 		s3: ['play', 'diagram'],
 		level: 'L3',
-		rows: ['NOTE.note.33', 'S3-01.btn.1', 'NAV.btn.3', 'V5-03.fbr.2', 'V5-04.h1.1', 'V5-04.fbr.2', 'V.calm.2'],
-		completes: 'select(UI_S3_Here) && tear_done && lever(clot) stop at fill 1 (s3=diagram: «Үргэлжлүүлэх» diverts to W5-91)',
+		step: 5,
+		rows: ['NOTE.note.33', 'S3-01.btn.1', 'NAV.btn.3', 'V5-03.fbr.2', 'V5-04.h1.1', 'V5-04.fbr.2', 'V.calm.2', 'STEPV.plate.5', 'STEPV.badge.5', 'STEPV.ttl.5'],
+		strip: ['STEPV.note.5'],
+		completes: 'select(UI_S3_Here) (the Skip chip is out on this page: skipOffer) && tear_done && lever(clot) stop at fill 1 (s3=diagram: «Үргэлжлүүлэх» diverts to W5-91); STEPV.note.5 from the block to the end of W5',
 	},
 	{
 		id: 'W5-91',
@@ -201,36 +318,49 @@ export const U02_STEPS = Object.freeze([
 		// carry V.note.16 (bio lesson-v31 D-3: world.setInfarctShown()).
 		rows: ['V5-90.pan.1', 'V5-05.fbr.4', 'NAV.btn.1', 'NAV.btn.3'],
 		strip: ['V.note.16'],
-		completes: 'select(next) on V5-90.pan.1 && select(UI_Continue) on V5-05.fbr.4 (>= TAKEAWAY_MIN_S; then setInfarctShown) - the bridge in place of W5 and W6',
+		completes: 'select(next) on V5-90.pan.1 && select(UI_Continue) on V5-05.fbr.4 (>= TAKEAWAY_MIN_S; then setInfarctShown, V.note.16 the first strip turn) - the bridge in place of W5 and W6',
 	},
-	// W6 The heart starves, from outside (L3 -> L2 blocked)
+	// W6 Step 5b: the heart starves, from outside (L3 -> L2 blocked); 5c the embolus picture
 	{
 		id: 'W6-01',
 		moment: 'W6',
 		tier: 'SHORT',
-		t: { main: 60, demo: 45 },
+		t: { main: 55, short: 45, demo: 45 },
 		on: ALL,
 		s3: ['play', 'diagram'],
 		level: 'L2',
+		step: 5,
 		rows: ['V5-05.cap.1', 'V5-05.fbr.4'],
 		lines: { 'V5-05.cap.1': [2] },
 		hint: 'V5-05.cap.1',
 		strip: ['V.note.16'],
-		completes: 'select(Section_Heart) (L3 -> L2 blocked) && select(Model_Heart_Patient_L2) (V5-05.fbr.4 after >= 2 s of overlay; then setInfarctShown: V.note.16 joins the strip)',
+		completes: 'select(Section_Heart) (L3 -> L2 blocked) && select(Model_Heart_Patient_L2) (V5-05.fbr.4 after >= 2 s of overlay; then setInfarctShown: V.note.16 is the FIRST strip turn, and the step returns only after it stood V4_TIMES.infarctNoteS); SND-STATE stop, never SND-UI-DONE',
+	},
+	{
+		id: 'W6-02',
+		moment: 'W6',
+		tier: 'SHORT',
+		t: { main: 20, short: 20 },
+		on: MS,
+		s3: ['play', 'diagram'],
+		level: 'L2',
+		step: 5,
+		rows: ['KEY.emb.1', 'NAV.btn.1', 'STRIP.fld.time.8'],
+		completes: 'select(next) on the drawing && select(next) on KEY.emb.1 after >= V4_TIMES.embolusS (the still embolus drawing «Загвар» with KEY.emb.1 under the closed glass; after the heart attack page, never as its cause, bio 2.1); pace keeper: dropped > 90 s behind (main)',
 	},
 	// W7 Open it, side view (L2 -> L3): wire, balloon, stent on the lever
 	{
 		id: 'W7-01',
 		moment: 'W7',
 		tier: 'SHORT',
-		t: { main: 105, short: 90, demo: 50 },
+		t: { main: 105, short: 60, demo: 50 },
 		on: NO_DEMO5,
 		level: 'L3',
-		rows: ['V.cap.1', 'V6-01.cap.2', 'V6-01.cap.1', 'V5-04.h1.1', 'V6-02.fbr.2', 'V6-03.fbr.3'],
+		rows: ['V.cap.1', 'V6-01.cap.2', 'V6-01.cap.1', 'V5-04.h1.1', 'V6-02.fbr.2', 'V6-03.fbr.3', 'V.plate.5'],
 		lines: { 'V6-01.cap.1': [2] },
-		completes: 'select(Model_Heart_LAD) (L2 -> L3) && lever(wire) && lever(balloon) && lever(stent) && flow_back (short, demo: the wire pre-placed)',
+		completes: 'select(Model_Heart_LAD) (L2 -> L3) && lever(wire) && lever(balloon) && lever(stent) && flow_back (short, demo: the wire pre-placed); SND-STATE stop at the wire and balloon stops, the "understood" tone with V6-02.fbr.2 at the stent stop',
 	},
-	// W8 Flow returns, back out to the body
+	// W8 Flow returns, back out to the body; the "what if" closes there (bio defect 3)
 	{
 		id: 'W8-01',
 		moment: 'W8',
@@ -239,19 +369,65 @@ export const U02_STEPS = Object.freeze([
 		on: ALL,
 		level: 'L0',
 		ride: 3,
-		rows: ['V.btn.4', 'V.cap.1', 'V6-03.cap.1', 'V.ride.cap.1', 'V.btn.1', 'V.btn.2'],
-		completes: 'main: select(«Судсанд орох») && ride_end(L2 reopened); short / demo: select(Section_Heart); then select(Body_Return) && approach_end (L0)',
+		rows: ['V.btn.4', 'V.cap.1', 'V6-03.cap.1', 'V.ride.cap.1', 'V.btn.1', 'V.btn.2', 'S5-05.pan.1', 'NAV.btn.1', 'V.plate.6'],
+		lines: { 'S5-05.pan.1': [1] },
+		completes: 'main: select(«Судсанд орох») && ride_end(L2 reopened); short / demo: select(Section_Heart); then select(Body_Return) && approach_end (L0); then S5-05.pan.1 line 1 (the "what if" closes) && select(next)',
 	},
+	// W9 Risk factors (O4): one card at a time, «Болно» / «Болохгүй»; the card always ends in its column
 	{
-		id: 'W8-02',
-		moment: 'W8',
+		id: 'W9-01',
+		moment: 'W9',
 		tier: 'SHORT',
-		t: { main: 20 },
+		t: { main: 85, short: 35, demo: 25 },
+		on: ALL,
+		level: 'END',
+		rows: ['RISK.ttl.1', 'RISK.pan.1', 'RISK.hd.1', 'RISK.hd.2', 'RISK.btn.1', 'RISK.btn.2', 'RISK.note.1', ...RANGE(10).map((n) => `RISK.card.${n}`), ...RANGE(5).map((n) => `RISK.fbr.${n}`), ...RANGE(5).map((n) => `RISK.fbw.${n}`), 'RISK.pan.2', 'NAV.btn.1', 'V.plate.7'],
+		completes: 'end.enter (one fade to the END state) && choose(risk-can | risk-cannot) for every card of the route (main 10, short 4, demo 3; pace keeper > 120 s behind: 4) && select(continue) on RISK.pan.2 + RISK.note.1',
+	},
+	// W10 One habit (O4)
+	{
+		id: 'W10-01',
+		moment: 'W10',
+		tier: 'SHORT',
+		t: { main: 35, short: 25 },
+		on: MS,
+		level: 'END',
+		rows: ['HAB.pan.1', ...RANGE(4).map((n) => `HAB.card.${n}`), 'HAB.fbr.h1', 'HAB.fbr.h3', 'HAB.fbr.h4', 'HAB.fbr.h5', 'HAB.fbr.1', 'NAV.btn.1', 'NAV.btn.3', 'V.plate.8'],
+		completes: 'choose(habit-1..4) (SND-HABIT) && select(next) on its line HAB.fbr.h<n> && select(continue) on HAB.fbr.1; pace keeper: dropped > 150 s behind (main)',
+	},
+	// W11 The teacher's five questions (quiz=vr): first try scored, one retry, never «Буруу»
+	...RANGE(5).map((n) => ({
+		id: `W11-0${n}`,
+		moment: 'W11',
+		tier: 'SHORT',
+		t: { main: 22 },
+		on: ALL,
+		quiz: true,
+		level: 'END',
+		rows: QUIZ_ROWS(n),
+		completes: `choose(ans-a|b|c) (right: QUIZ.${n}.right; other: QUIZ.${n}.wrong + QUIZ.retry.1 and one more choice; after a second other the key is shown) && select(quiz-next) (out V4_TIMES.quizNextS after the answer)`,
+	})),
+	{
+		id: 'W11-06',
+		moment: 'W11',
+		tier: 'SHORT',
+		t: { main: 15 },
+		on: ALL,
+		quiz: true,
+		level: 'END',
+		rows: ['QUIZ.score.tmpl', 'QUIZ.score.5', 'QUIZ.score.34', 'QUIZ.score.02', 'NAV.btn.3'],
+		completes: 'select(continue) on the score page (QUIZ.score.tmpl {S} = first-try right answers; the band line; SND-SCORE the same for every band)',
+	},
+	// W12 Thank you and the call (the body back at rest; the call stays the LAST line)
+	{
+		id: 'W12-01',
+		moment: 'W12',
+		tier: 'SHORT',
+		t: { main: 25, short: 20, demo: 20 },
 		on: ALL,
 		level: 'L0',
-		rows: ['S5-05.pan.1', 'V7-02.fbr.2', 'NAV.btn.4'],
-		lines: { 'S5-05.pan.1': [1] },
-		completes: 'select(UI_Finish) (the final caption: S5-05.pan.1 line 1 + V7-02.fbr.2)',
+		rows: ['END.pan.1', 'V7-02.fbr.2', 'NAV.btn.4', 'V.plate.10'],
+		completes: 'end.leave (the body back at rest) && END.pan.1 (V4_TIMES.thanksS, the "understood" tone) && select(UI_Finish) on V7-02.fbr.2 (the call, last)',
 	},
 ]);
 
@@ -294,7 +470,7 @@ export function routeVRow(id) {
 /** Every SCRIPT row id the plan shows (for the build's row check): the
  *  steps' rows and strip rows, and the route V forms of U02_ROW_FOR. */
 export function planRowIds() {
-	const ids = new Set(['V.cap.1', 'V.calm.1']);
+	const ids = new Set(['V.cap.1', 'V.calm.1', 'V.note.4', 'V.note.9']);
 	for (const s of U02_STEPS) {
 		for (const r of s.rows) ids.add(r);
 		for (const r of s.strip || []) ids.add(r);
@@ -308,16 +484,18 @@ export function planRowIds() {
  * (its seconds on the route), `routes` (route.js onRoute reads it) and,
  * for the Scene 3 presets, `offered()`. A moment's budget is the sum of
  * the targets its steps have on the route (the steps of the presets not
- * taken excluded; W5-91 counts only under `s3=diagram`).
+ * taken excluded; W5-91 counts only under `s3=diagram`; W11 only with
+ * `quiz=vr`).
  * @param {string} route
  * @param {string} s3 'play' | 'diagram' | 'skip'
+ * @param {string} quiz 'vr' | 'paper' | 'off'
  */
-export function planMoments(route, s3) {
+export function planMoments(route, s3, quiz = 'vr') {
 	const out = U02_MOMENTS.map((id) => ({ id, steps: [], budget: 0 }));
 	const byId = new Map(out.map((m) => [m.id, m]));
 	for (const s of U02_STEPS) {
 		const m = byId.get(s.moment);
-		const offeredS3 = !s.s3 || s.s3.includes(s3);
+		const offeredS3 = (!s.s3 || s.s3.includes(s3)) && (!s.quiz || quiz === 'vr');
 		const step = { ...s, target: stepSeconds(s, route), routes: s.on, offered: () => offeredS3 };
 		m.steps.push(step);
 		const counted = s.id === 'W5-91' ? s3 === 'diagram' : s.id === 'W5-01' ? s3 === 'play' : offeredS3;

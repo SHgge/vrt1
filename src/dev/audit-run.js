@@ -98,6 +98,7 @@ import { auditFlowAngularSpeed, auditHeadKeepout } from '../sim/audits.js';
 import { isWorldFadeRunning, veilAmount } from '../core/fade.js';
 import { WALL_LDL } from '../sim/wall-ldl.js';
 import { WALL_MAGNIFICATION } from '../bio/wall-closeup.js';
+import { getCueLog } from '../audio/engine.js';
 import { getFogAmount } from '../render/fog.js';
 import { getSessionState } from '../core/session-state.js';
 import { measureLine } from '../ui/text.js';
@@ -399,6 +400,12 @@ export function startAuditRun(globals, frameHooks) {
 		// and at its wall close-up L3W (D-052, ruling 13: the same UI band).
 		if (v && v.world && (v.world.place === 'L3' || v.world.place === 'L3W') && !isEffectivelyVisible(monitor.group)) {
 			mon.hiddenL3 = (mon.hiddenL3 || 0) + 1;
+			return;
+		}
+		// V4 (UI_RULES J.21 ruling 8): the END state of W9-W11 hides the monitor
+		// (the END panel spans its place); counted, not failed.
+		if (v && v.world && v.world.end && v.world.end.on && !isEffectivelyVisible(monitor.group)) {
+			mon.hiddenEnd = (mon.hiddenEnd || 0) + 1;
 			return;
 		}
 		mon.frames++;
@@ -1960,6 +1967,148 @@ export function startAuditRun(globals, frameHooks) {
 				data: v4,
 			});
 		}
+		// ── V4 lesson beats (T-010; lesson-designer, wave 2c): row u02-v4-lesson.
+		// Watches every frame: the steps reached, the cue log (src/audio/engine.js
+		// getCueLog: no cue of SOUND_LIST T.2's REWARD_CUES from W4-01's start to
+		// 2 s after W6-02's end, bio 45.5 ruling 1), every page's words (never
+		// «Буруу»; the "what if" closed by S5-05.pan.1 line 1 before W9-W12;
+		// END.pan.1 before the call, the call last), the strip notes bio
+		// requires per beat (45.5 ruling 4, Part 4), the step plate per step.
+		const REWARD_CUES = ['SND-QUIZ-RIGHT', 'SND-HABIT', 'SND-SCORE', 'SND-END-MUSIC', 'SND-UI-DONE', 'SND-S5-FINISH'];
+		const DISEASE = /^(W4-0[1-4]|W5-01|W5-9[01]|W6-0[12])$/;
+		const ls = { firstAt: {}, window: { from: null, to: null }, inWindow: false, rewardHits: [], cueSeen: 0, cueLost: 0, pages: [], forbidden: [], notes: {}, plate: {}, takeawayNote: null, w6Pending: false, last: null, closeAt: null, endFirst: null };
+		let cueN = getCueLog().n;
+		const S5_LINE1 = STRINGS['S5-05.pan.1/1'];
+		const W6_LINE1 = STRINGS['V5-05.fbr.4/1'] || STRINGS['V5-05.fbr.4'];
+		function pageText(c) {
+			const out = [];
+			const add = (x) => {
+				if (typeof x === 'string') out.push(x);
+				else if (Array.isArray(x)) x.forEach(add);
+			};
+			add(c.value);
+			add(c.title);
+			add(c.lines);
+			add(c.body);
+			add(c.stem);
+			add(c.card);
+			add(c.feedback);
+			for (const a of c.answers || []) add(a.text || a.label);
+			for (const k of c.cards || []) add(k.label);
+			for (const b of c.buttons || []) add(b.label);
+			if (c.button) add(c.button.label);
+			if (c.next) add(c.next.label);
+			return out.join(' | ');
+		}
+		function sampleV4Lesson(ctx) {
+			const step = ctx.step;
+			const now = performance.now();
+			if (!ls.firstAt[step]) ls.firstAt[step] = frame;
+			if (DISEASE.test(step)) {
+				if (ls.window.from === null) ls.window.from = now;
+				ls.inWindow = true;
+				ls.window.to = null;
+			} else if (ls.inWindow) {
+				ls.inWindow = false;
+				ls.window.to = now + 2000;
+			}
+			const L = getCueLog();
+			if (L.n - cueN > 64) {
+				ls.cueLost += L.n - cueN - 64;
+				cueN = L.n - 64;
+			}
+			for (; cueN < L.n; cueN++) {
+				const k = cueN & 63;
+				ls.cueSeen++;
+				const t = L.t[k];
+				const inside = ls.window.from !== null && t >= ls.window.from && (ls.inWindow || (ls.window.to !== null && t <= ls.window.to));
+				if (inside && REWARD_CUES.includes(L.id[k]) && ls.rewardHits.length < LIST_MAX) ls.rewardHits.push({ id: L.id[k], step, frame });
+			}
+			const sh = stage.shown;
+			if (sh && sh.content && sh.content !== ls.last) {
+				ls.last = sh.content;
+				const text = pageText(sh.content);
+				ls.pages.push({ step, kind: sh.kind, text: text.slice(0, 90) });
+				if (ls.pages.length > 400) ls.pages.shift();
+				if (/Буруу/.test(text) && ls.forbidden.length < LIST_MAX) ls.forbidden.push({ step, text });
+				if (S5_LINE1 && text.includes(S5_LINE1) && !ls.closeAt) ls.closeAt = { step, frame };
+				if (step === 'W6-01' && W6_LINE1 && text.includes(W6_LINE1)) ls.w6Pending = true;
+				if (/^W(9|10|11|12)-/.test(step) && !ls.endFirst) ls.endFirst = { step, frame };
+			}
+			const c = stage.stripContent;
+			if (c && c.note) {
+				(ls.notes[step] = ls.notes[step] || new Set()).add(c.note);
+				if (ls.w6Pending) {
+					ls.takeawayNote = c.note;
+					ls.w6Pending = false;
+				}
+			}
+			const st = stage.ui && stage.ui.step;
+			if (st) (ls.plate[step] = ls.plate[step] || new Set()).add(st.n);
+		}
+		function finishV4Lesson(list) {
+			const rep = v.report();
+			if (!rep || rep.version !== 'V4') return;
+			const probs = [];
+			const recs = engine.records.filter((r) => !r.private);
+			const status = Object.fromEntries(recs.map((r) => [r.id, r.status]));
+			const playedOk = (id) => status[id] === 'done' || status[id] === 'skipped';
+			const want = ['W0-03', 'W4-01', 'W4-02', 'W4-03', 'W4-04', 'W6-01', 'W9-01', 'W12-01'];
+			if (rep.quiz === 'vr') want.push('W11-01', 'W11-02', 'W11-03', 'W11-04', 'W11-05', 'W11-06');
+			if (rep.route === 'main' || rep.route === 'short') want.push('W6-02', 'W10-01');
+			if (rep.wrapUp || rep.stopNow) probs.push(`presets fired (wrapUp ${rep.wrapUp}, stop ${rep.stopNow}): the run is not a full path`);
+			for (const id of want) if (!playedOk(id) && !(status[id] === 'not offered' && /^(W6-02|W10-01)$/.test(id))) probs.push(`${id} ${status[id] || 'never reached'}`);
+			if (ls.rewardHits.length) probs.push(`reward cue in the disease window W4-01..W6-02 (+2 s): ${JSON.stringify(ls.rewardHits)}`);
+			if (ls.window.from === null) probs.push('the disease window was never entered');
+			if (ls.forbidden.length) probs.push(`«Буруу» on a page: ${JSON.stringify(ls.forbidden)}`);
+			const opened = status['W5-01'] || status['W5-90'] || status['W5-91'];
+			if (opened && !ls.closeAt) probs.push('S5-05.pan.1 line 1 (the "what if" closes) never shown');
+			if (ls.closeAt && ls.endFirst && ls.closeAt.frame > ls.endFirst.frame) probs.push(`the "what if" closed in ${ls.closeAt.step} after the end pages began (${ls.endFirst.step})`);
+			if (ls.closeAt && ls.closeAt.step !== 'W8-01' && status['W8-01'] === 'done') probs.push(`the "what if" closed in ${ls.closeAt.step} (want W8-01)`);
+			// END.pan.1 then the call, the call last (bio defect 3)
+			const w12 = ls.pages.filter((p) => p.step === 'W12-01');
+			const callHead = (TEMPLATES['V7-02.fbr.2/1'] || STRINGS['V7-02.fbr.2/1'] || '').slice(0, 12);
+			const thanksHead = (STRINGS['END.pan.1/1'] || '').slice(0, 12);
+			const iThanks = w12.findIndex((p) => thanksHead && p.text.includes(thanksHead));
+			const iCall = w12.findIndex((p) => callHead && p.text.includes(callHead));
+			if (status['W12-01'] === 'done' && (iThanks < 0 || iCall < 0 || iThanks > iCall || iCall !== w12.length - 1)) probs.push(`W12 pages not END.pan.1 -> the call (last): ${JSON.stringify(w12.map((p) => p.text.slice(0, 30)))}`);
+			// the step plate per step (silent; J.21 ruling 7)
+			const plateWant = { 'W4-01': 1, 'W4-02': 2, 'W4-03': 3, 'W4-04': 4, 'W6-01': 5 };
+			for (const [id, n] of Object.entries(plateWant)) if (status[id] === 'done' && !(ls.plate[id] && ls.plate[id].has(n))) probs.push(`plate at ${id}: ${JSON.stringify([...(ls.plate[id] || [])])} (want ${n})`);
+			// required strip notes (bio Part 4; SCRIPT 45.5 ruling 4)
+			const seen = (ids, text) => ids.some((id) => ls.notes[id] && ls.notes[id].has(text));
+			const need = [
+				[['W3-01'], 'W3-01.note.1', status['W3-01'] === 'done'],
+				[['W4-01', 'W4-02'], 'STEPV.note.1a', status['W4-02'] === 'done'],
+				[['W4-01', 'W4-02'], 'STEPV.note.1b', status['W4-02'] === 'done'],
+				[['W4-03'], 'V.note.4', status['W4-03'] === 'done'],
+				[['W4-04'], 'V.note.19', status['W4-04'] === 'done'],
+				[['W4-04'], 'NOTE.note.12', status['W4-04'] === 'done'],
+				// the block page of W5-01 stands through W6-01's ring at L3
+				[['W5-01', 'W6-01'], 'STEPV.note.5', status['W5-01'] === 'done'],
+			];
+			for (const [ids, row, on] of need) if (on && !seen(ids, STRINGS[row])) probs.push(`${row} not on the strip in ${ids.join(' / ')}`);
+			if (status['W6-01'] === 'done' && ls.takeawayNote !== STRINGS['V.note.16']) probs.push(`first strip note after V5-05.fbr.4: ${JSON.stringify(ls.takeawayNote)} (want V.note.16)`);
+			// the sort, the quiz, the log
+			const L = lesson.log.data;
+			const sortN = Object.keys(L.sort || {}).length;
+			if (status['W9-01'] === 'done' && !sortN) probs.push('no sort choice logged');
+			const quizN = Object.keys(L.quiz || {}).length;
+			const right = Object.values(L.quiz || {}).filter((x) => x.right).length;
+			if (rep.quiz === 'vr' && status['W11-06'] === 'done' && (L.v4 || {}).score !== right) probs.push(`score ${(L.v4 || {}).score} != first-try right ${right}`);
+			list.push({
+				id: 'u02-v4-lesson',
+				pass: !probs.length,
+				detail:
+					`route ${rep.route}, quiz ${rep.quiz}; steps ${want.map((id) => `${id}:${status[id] || '-'}`).join(' ')}; ` +
+					`cues seen ${ls.cueSeen} (lost ${ls.cueLost}), no reward cue in W4-01..W6-02 +2 s: ${!ls.rewardHits.length}; ` +
+					`"what if" closed in ${ls.closeAt ? ls.closeAt.step : '-'}; first note after V5-05.fbr.4 ${JSON.stringify(ls.takeawayNote)}; ` +
+					`plate ${JSON.stringify(Object.fromEntries(Object.entries(ls.plate).map(([k, x]) => [k, [...x]])))}; ` +
+					`sort ${sortN} logged ${JSON.stringify(L.sort || {})}; quiz ${quizN} first answers ${JSON.stringify(L.quiz || {})}, score ${(L.v4 || {}).score}; habit ${(L.v4 || {}).habit}; compare ${(L.v4 || {}).compare || 0}` +
+					(probs.length ? `; PROBLEMS: ${probs.join('; ')}` : ''),
+				data: { status, notes: Object.fromEntries(Object.entries(ls.notes).map(([k, x]) => [k, [...x]])), pages: ls.pages.slice(-80), rewardHits: ls.rewardHits, log: { quiz: L.quiz, sort: L.sort, v4: L.v4 }, beats: rep.beats },
+			});
+		}
 		return {
 			sample(ctx) {
 				sampleFar(ctx);
@@ -1967,6 +2116,7 @@ export function startAuditRun(globals, frameHooks) {
 				sampleW7(ctx);
 				sampleWall(ctx);
 				sampleV4(ctx);
+				sampleV4Lesson(ctx);
 				if (w.place !== zoomPlace) {
 					zoomPlace = w.place;
 					readZoom();
@@ -2003,6 +2153,7 @@ export function startAuditRun(globals, frameHooks) {
 				readZoom();
 				finishWall(list);
 				finishV4(list);
+				finishV4Lesson(list);
 				const changes = [...zoom.values()].sort((a, b) => a.t - b.t);
 				const checkedDir = changes.filter((e) => e.dir);
 				const over = checkedDir.filter((e) => !e.dir.ok);

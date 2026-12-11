@@ -435,6 +435,135 @@ pass), `last=` / `stop=` (wrap-up and stop minutes).
 зураг), `s3=skip` (гүүр хуудас), `ride=fade` (ойртолт, аялал бүр нэг бүдгэрэлт; томчуудын шалгалт дуусахаас өмнө
 сурагчдад энэ хэлбэр), `last=` / `stop=`.
 
+### 0.11 V4: your lesson in the headset (D-053; plan `docs/lesson/V4-TEACHER-PLAN.md`; SCRIPT 45; built on `?preview=1&u02=1`, T-010, not yet checked on the headset)
+
+EN. Route V4 keeps the V3.1 story (0.10) and puts your lesson into it: your objective at the start, your five steps as
+numbered steps that the student starts on the model, the embolus after the heart attack, then risk factors, one habit,
+your five questions and a thank-you; the call to 103 stays the last line. Every line is the biology reviewer's wording
+of your text (`docs/reviews/bio-2026-12-11-teacher-spec.md`, `bio-2026-12-11-v4-script.md`); none has been read by you
+yet (status PROV: please read SCRIPT section 45 and the questions in GLOSSARY 42-50 before a class uses V4).
+
+**Objective** (yours, bio 5.4: true, fits Б9.2и): students find out why the heart's coronary arteries narrow and learn
+ways to prevent it. Optional nuance from bio: several causes act together, so «шалтгаан, эрсдэлт хүчин зүйлсийг» is more
+exact than «шалтгааныг».
+
+**Outcomes and where V4 meets them**
+
+| Outcome | In the headset | On paper / in class |
+|---|---|---|
+| O1 Locate the coronary arteries, state their job | W0-03 names them; W2 ends on the heart: «Зүрхний титэм судас булчинд цус хүргэнэ.» + «Титэм судас зүрхний гадаргуугаар явдаг.»; quiz Q1, Q2 | WORKSHEET Part 0 Q1-Q2; bio 5.1 lines L1-L6 below |
+| O2 Compare a healthy and a narrowed artery | Ride at 15 («Энэ судас нарийсаагүй, цус чөлөөтэй урсана.»); step 4's «Харьцуулах»: the section at 15, then at 65 | The table below (bio 5.2): the headset says «нарийсаагүй», not «эрүүл» (bio defect 2) |
+| O3 Explain in order how narrowing develops | Steps 1-5 on the step plate, each started by the student; KEY.ath.1 after step 4 | WORKSHEET Part 1 (five boxes), Part 0 Q3-Q4 |
+| O4 Habits that protect the heart | W9 sort (can / cannot be changed), W10 one habit | WORKSHEET Part 2, Part 0 Q5 |
+
+**The five key terms** (first use in the headset): «зүрхний титэм судасны нарийсал» (you name it on the board; the
+headset says «Зүрхний титэм судас» first on the goal page); «артерийн судасны хатуурал (атеросклероз)» (after step 4,
+KEY.ath.1); «цусны бүлэн (тромб)» (step 5a); «зүрхний шигдээс (инфаркт)» (step 5b); «эмбол» (step 5c, after the heart
+attack, never as its cause). Say «LDL» in class only: «LDL = бага нягттай липопротеин; эмч нар БНЛП гэж бичдэг»; it is
+the cholesterol carried in these particles that gathers. The headset never shows Latin letters.
+
+**Your five steps as built** (titles are spoken and printed; the step plate shows the short name)
+
+| Step | Title (spoken, worksheet) | What the student does | What the headset says after it |
+|---|---|---|---|
+| 1 | «Алхам 1: Дотор давхраа муу ажиллана» | In the 3000× close-up, presses the marked patch of lining cells. Only a «Загвар» mark appears and more particles are held there in the next step; no cell changes shape, nothing tears (bio defect 1) | STEPV.exp.1; strip: «Ялангуяа судас салаалсан газар болдог.», «Дотор давхраа урагдаагүй, бүтэн хэвээр.» |
+| 2 | «Алхам 2: Холестерин ханан дотор хуримтлагдана» | Holds the button: 15 -> 25 years in the close-up | STEPV.exp.2 |
+| 3 | «Алхам 3: Цагаан эс оролцож, товруу үүснэ» | A white cell from the blood rolls along the patch and stops; the student presses it; it goes into the wall; back on the cut artery, holds 25 -> 35 | STEPV.exp.3 (first use «өөхний хуримтлал (товруу)»); strip while it rolls: «Хулганад харсан; хүний артерид зураглаагүй.» |
+| 4 | «Алхам 4: Товруу томорч, судас нарийсна» | Holds 35 -> 45 -> 65; then «Харьцуулах» twice (the section at 15, back at 65; main route) | STEPV.exp.4a at 45, STEPV.exp.4b at 65; KEY.ath.1; strip «Хүн бүрийн судас ингэж нарийсдаггүй.», «Ердийн нас; хүн бүрд хурдан, удаан өөр.» |
+| 5 | «Алхам 5: Товруу хагарч, бүлэн үүснэ» | The "what if": «Энд үзэх», the crack, two holds for the clot; then the heart from outside; then the embolus drawing | V5-03.fbr.2, V5-04.fbr.2 (strip «Бүлэн судсыг гэнэт бөглөж болно.»), V5-05.fbr.4 (strip «Ийм бүлэнгүйгээр ч шигдээс болж болно.»), KEY.emb.1 |
+
+No sound, mark or word of praise follows a disease step (bio 1.3 item 4): the step plate only turns the step to "seen".
+Praise in the headset goes to learning (the sort, the quiz), the rescue and the habits. Bio's step 5a / 5b sentences
+for your board or the review (not on the headset): «Нимгэн бүрхүүл хагарвал ялтас хагаралд наалдаж, цусны бүлэн (тромб)
+үүснэ.» «Бүлэн судсыг гэнэт бөглөж болно. Цаадах булчин цус дутагдаж үхжинэ: зүрхний шигдээс (инфаркт).» Background
+for questions (bio): a small crack can also heal and leave the plaque a step thicker (F-191); in about one clot in three
+in autopsy series of sudden death the plaque had no crack, only a worn surface (F-098); a narrowing is not a blockage.
+
+**Healthy and narrowed artery** (bio 5.2; you may say «эрүүл» in class; the headset says «нарийсаагүй» because the
+model at 15 is already after step 1 and early changes are common at 15-19, F-077)
+
+| Point | Healthy | Narrowed |
+|---|---|---|
+| Lining | «Дотор давхрааны эс сайн ажилладаг» | «Товруун дээрх дотор давхраа муу ажилладаг, цагаан эс наалддаг» |
+| Wall | «Хана гурван давхраатай, товруугүй» | «Дотор давхраанд товруу: өөх, цагаан эс, бүрхүүл, зөөлөн гүн хэсэг» |
+| Channel | «Люмен өргөн, дугуй» | «Люмен нарийссан; эхлээд хана гадагшаа товойдог» |
+| Flow | «Цус голдоо хурдан, хананы дэргэд удаан урсна» | «Нарийн хэсгээр цус маш хурдан, цаана нь удааширч эргэж буцна» |
+| Supply | «Ачаалалтай үед ч цус хүрэлцэнэ» | «Амарч байхад хүрэлцэнэ, ачаалалтай үед хүрэлцэхгүй: цээж өвдөж болно» |
+| Feeling | - | «Олон жил мэдрэгдэхгүй байж болно» |
+| Danger | - | «Бүрхүүл хагарвал бүлэн үүсч болно» |
+
+Outcome 1 lines for your board (bio 5.1): «Зүрхний титэм судас зүрхний булчинг цусаар хангадаг.» «Баруун, зүүн хоёр титэм
+судас гол судасны (аортын) эхэнд, хавхлагын дээрээс эхэлдэг.» «Тэд зүрхний гадаргуу дээгүүр явж, салаалдаг. Жижиг салаа
+нь булчин дотор ордог.» «Зүүн титэм судасны өмнөд уруудах салаа зүрхний урд талаар доош урууддаг.» «Нэг салаа бөглөрвөл
+тэр салааны тэжээдэг булчинд цус дутагдана.» «Зүүн титэм судсаар цус голчлон зүрх сулрах үед (диастол) урсдаг.»
+
+**Risk factors** (W9; cards shuffled in one order for everyone: main 10 cards, short 4, demo 3). Headings on the headset
+«Өөрчилж болох» / «Өөрчилж болохгүй» under «Эрсдэлт хүчин зүйл»; on the worksheet the full headings «Өөрчилж болох
+эрсдэлт хүчин зүйл» / «Өөрчилж болохгүй эрсдэлт хүчин зүйл». Can be changed: smoking and others' smoke; alcohol use; high
+blood pressure; high blood cholesterol; diabetes (with its gloss «эмчилж, хяналтад байлгаж болно»: type 1 cannot be
+prevented, type 2 often can); physical inactivity; unhealthy diet (much salt, little fruit and vegetables); overweight.
+Cannot be changed: age; heredity (heart disease in the family). A wrong choice gets the reason and the card still lands
+in its right column; never «Буруу». After the last card: «Ихэнх эрсдэлийг хамтдаа багасгаж болно.» and «Эрсдэлт хүчин
+зүйл хэний ч буруу биш.» For you only, never on a card or prompted: male sex ("men on average get it earlier; women get
+heart attacks too"), stress, polluted air (circumstances, not a 14-year-old's choice). "Can be changed" means changed,
+treated or controlled by people, families, doctors and society - never "your fault".
+
+**Habits** (W10, one card chosen): move every day (about an hour a day on average), keep away from tobacco and smoke,
+more fruit and vegetables and less salt, share with your family (adults can have blood pressure and cholesterol
+checked). Every choice ends with «Зүрхээ хамгаалах зуршил одооноос эхэлдэг.»
+
+**The five questions** (W11 with `quiz=vr`; your key kept: 1 б, 2 а, 3 в, 4 а, 5 в). The headset shows bio's SHORT
+answers (one line each); the worksheet prints the long ones (WORKSHEET Part 0). First try is scored; one more choice
+after the reason line «... Дахин сонгоорой.»; after a second other choice the key is shown. The score page shows
+«Зөв хариулт: S / 5» and one encouraging line in every band; nobody else sees it, nothing is ranked, it is never a pass /
+fail of health. Students write it on the worksheet (Part 0 box). Review script (minutes 35-38): read each question,
+let the class answer, give the reason line (WORKSHEET key), then ask "which step in the headset showed it?" (Q1-Q2 the
+approach to the heart; Q3 steps 2-4; Q4 step 5; Q5 the sort).
+
+**Sensitivity** (bio; read with section 6): some students have lost a parent or grandparent to a heart attack or live
+with someone who has heart disease. Step 5 and Q4 can touch them: they are a model, and the "what if" closes in the
+headset with «"Хэрэв" гэсэн загвар дууслаа.» as soon as the student is back in the body (before the risk cards). Some
+students have diabetes (often type 1, which nobody can prevent), some carry more weight, many live with smokers. Risk
+factors are circumstances and habits that people, families and doctors can change together - never anyone's fault,
+never a judgement of a family.
+
+**40-minute class, one headset per student** (V4 main about 19 minutes, design; nothing measured with students)
+
+| Minute | What happens |
+|---|---|
+| 0-5 | You: the objective, the four outcomes, the five key terms on the board; the pause button (bottom left; a thumb button pauses too) and Skip; "you will build the five steps on a model yourself, then answer five questions" |
+| 5-26 | Headsets: about 19 min plus putting on and off; `last=19` brings everyone to the questions, `stop=22` ends with the call |
+| 26-28 | Headsets off; pairs: which step did you start? what surprised you? |
+| 28-35 | Groups: WORKSHEET Part 1 (five steps; your paper model if the class has it) and Part 2 (risk table, three rules) |
+| 35-38 | Quiz review (script above); students write their VR score |
+| 38-40 | Homework: tell one habit to someone at home and note the answer; collect |
+
+Stations (default, open question Q-3): two stations of 15 minutes - A headset `route=short` (about 12 minutes; the quiz
+on paper), B worksheet Part 0, the risk table and the paper model - with a 3-minute intro and a 7-minute review. With
+three students per headset: `route=demo` (about 8 minutes) in three rounds of 11 minutes.
+
+**Link presets** (added by V4; the 0.10 presets stay): `quiz=vr` (main default) / `quiz=paper` (short default; the
+questions on the worksheet) / `quiz=off` (demo default); `last=19` (from minute 19 the headset jumps to the questions,
+or to the end when the quiz is not in VR; maximum 28), `stop=22` (from minute 22 only the end with the call; maximum 30).
+Spoken commands in the classroom: "pause" = one press on the round button (or a thumb button); "continue" = one press;
+"skip" = the round button, then «Алгасах» twice (two presses when the skip chip is out); "restart the part" = the round
+button, «Дахин», «Тийм».
+
+Mongolian version (DRAFT for your read: the lesson-designer agent's summary; every quoted line is the biology reviewer's
+approved wording; no Mongolian teacher has read the joining words yet):
+
+> V4 хувилбар (`?preview=1&u02=1`): таны зорилго эхэнд; таны 5 алхам «Алхам 1..5» гэж дугаарлагдсан бөгөөд алхам бүрийг
+> сурагч загвар дээр өөрөө эхлүүлнэ (1: дотор давхрааны тэмдэглэсэн хэсэг дээр дарна; 2: товч барьж 15-аас 25 нас; 3:
+> цуснаас ирсэн цагаан эс дээр дарна, дараа нь 25-аас 35 нас; 4: 45, 65 нас, «Харьцуулах»; 5: «Энд үзэх», хагарал, бүлэн,
+> зүрхний шигдээс, эмбол). Өвчний алхмын дараа магтаал, шагналын дуу байхгүй. Дараа нь: эрсдэлт хүчин зүйлийг «Өөрчилж
+> болох» / «Өөрчилж болохгүй» гэж ангилна, нэг эрүүл зуршил сонгоно, таны 5 асуултад хариулна (түлхүүр: 1 б, 2 а, 3 в,
+> 4 а, 5 в; эхний хариулт л тоологдоно), «Баярлалаа!», хамгийн сүүлд 103-ын мөр. Шилэнд «эрүүл» биш «нарийсаагүй» гэж
+> бичдэг; ангид та «эрүүл» гэж хэлж болно. «LDL»-ийг зөвхөн ангид: «LDL = бага нягттай липопротеин; эмч нар БНЛП гэж
+> бичдэг». Самбарт бичих мөрүүд: «Нимгэн бүрхүүл хагарвал ялтас хагаралд наалдаж, цусны бүлэн (тромб) үүснэ.» «Бүлэн
+> судсыг гэнэт бөглөж болно. Цаадах булчин цус дутагдаж үхжинэ: зүрхний шигдээс (инфаркт).» Тохиргоо: `quiz=vr|paper|off`,
+> `last=19`, `stop=22`.
+
+
 ---
 
 ## 1. What the lesson is (Update 01, the long route `u01=1`)

@@ -137,3 +137,35 @@ export function previewFromLocation(search = DEFAULT_SEARCH()) {
 export function u02FromLocation(search = DEFAULT_SEARCH()) {
 	return previewFromLocation(search) && param(search, 'u02') === '1';
 }
+
+/**
+ * Route V4 (T-010, D-053; V4-TEACHER-PLAN 2.6): where the five questions
+ * are answered. `quiz=vr` in the headset (W11), `paper` on the worksheet
+ * (Part 0), `off` not at all. Defaults: main `vr`, short `paper`, the demo
+ * routes `off`. A preset of the link, like `route=`.
+ */
+export const QUIZ_PRESETS = Object.freeze(['vr', 'paper', 'off']);
+export function quizFromLocation(search = DEFAULT_SEARCH(), route = routeFromLocation(search)) {
+	const p = param(search, 'quiz');
+	if (QUIZ_PRESETS.includes(p)) return p;
+	return route === 'main' ? 'vr' : route === 'short' ? 'paper' : 'off';
+}
+
+/**
+ * Route V4 wrap-up and stop (V4-TEACHER-PLAN 2.6): minutes of headset
+ * time. From `last` the lesson jumps to the five questions (W11) when the
+ * quiz is in VR, else to the end (W12); a student already in W11 or later
+ * goes on. At `stop` the running step is left and only the end (W12, the
+ * call) is offered. The teacher may lower them; 28 / 30 stay the maxima.
+ */
+export const V4_PRESETS = Object.freeze({ last: 19, stop: 22, lastMax: 28, stopMax: 30 });
+export function v4PresetsFromLocation(search = DEFAULT_SEARCH()) {
+	const read = (k, def, max) => {
+		const v = param(search, k);
+		const n = Number(v);
+		return v !== null && Number.isFinite(n) && n > 0 ? Math.min(n, max) : def;
+	};
+	const last = read('last', V4_PRESETS.last, V4_PRESETS.lastMax);
+	const stop = Math.max(last, read('stop', V4_PRESETS.stop, V4_PRESETS.stopMax));
+	return { last, stop };
+}

@@ -31,6 +31,66 @@ shown as «______».
 
 ---
 
+## V4 хувилбар: Б талын өөрчлөлт (route V4, T-010, D-053; DRAFT 2026-12-11)
+
+Revised 2026-12-11 for route V4 (`docs/lesson/V4-TEACHER-PLAN.md` 2.5; TEACHER_GUIDE 0.11). Classes on route V4 use
+side B in this form: Part 0 (the five questions, new) comes first; Part 1's boxes carry the teacher's five steps in the
+biology reviewer's titles; Part 2 а is a two-column risk table under the full headings. Every quoted line is bio's
+approved wording (SCRIPT 45, `docs/reviews/bio-2026-12-11-teacher-spec.md` parts 1-4); lines marked NEW are this
+agent's drafts for bio and the teacher. Side A and the parts not named here stay as they are. A4 / B4 a (order) on V4:
+use the five events of Part 1 instead of the four of side A's item 4 (below).
+
+### 0-р хэсэг. Мэдлэг шалгах (Part 0 - the knowledge check; in the headset with `quiz=vr`, else here)
+
+Шилэн дээр хариулсан бол оноогоо энд бичээрэй (NEW): Зөв хариулт: ____ / 5
+
+**1.** Зүрхний титэм судас голчлон хаана байрладаг вэ?
+☐ а) Ховдол, тосгуурын дотор, цусан дунд ☐ б) Зүрхний гадаргуу дээр ☐ в) Зүрхний хавхлагууд дээр
+
+**2.** Зүрхний титэм судасны үндсэн үүрэг юу вэ?
+☐ а) Зүрхний булчинг хүчилтөрөгч, шим бодистой цусаар хангах ☐ б) Ховдлоос цусыг бүх биед хүргэх
+☐ в) Зүрхний булчингаас цусыг зүрх рүү буцаах
+
+**3.** Судасны хатуурлын (атеросклерозын) үед юу болдог вэ?
+☐ а) Зөвхөн цус өтгөрч, судасны хана өөрчлөгддөггүй ☐ б) Судас ямар ч өөрчлөлтгүй, хэвийн хэвээр байдаг
+☐ в) Судасны ханан дотор товруу үүсч, олон жил томордог
+
+**4.** Титэм судсанд товруу хагарч бүлэн үүсвэл юу болж болох вэ?
+☐ а) Бүлэн судсыг бөглөж, зүрхний шигдээс болж болно ☐ б) Ямар ч эрсдэлгүй ☐ в) Чихрийн шижин үүснэ
+
+**5.** Аль нь өөрчилж болох эрсдэлт хүчин зүйл вэ?
+☐ а) Нас ☐ б) Удамшил ☐ в) Хөдөлгөөний хомсдол
+
+### 1-р хэсэг (V4). Таван алхам (Part 1 - the five steps)
+
+[Five boxes as before, headed with the five titles; one sentence per box.]
+
+| Алхам 1: Дотор давхраа муу ажиллана | Алхам 2: Холестерин ханан дотор хуримтлагдана | Алхам 3: Цагаан эс оролцож, товруу үүснэ | Алхам 4: Товруу томорч, судас нарийсна | Алхам 5: Товруу хагарч, бүлэн үүснэ |
+|---|---|---|---|---|
+| ______ | ______ | ______ | ______ | Эмбол гэж юу вэ? Энэ нь шигдээсийн гол шалтгаан мөн үү? (NEW) ______ |
+
+A4 / B4 а on V4 (NEW: the instruction is the side A wording; the events are bio's titles): Үйл явдлыг дарааллаар нь 1-5
+гэж дугаарлаарай: ☐ Товруу хагарч, бүлэн үүснэ. ☐ Дотор давхраа муу ажиллана. ☐ Товруу томорч, судас нарийсна.
+☐ Холестерин ханан дотор хуримтлагдана. ☐ Цагаан эс оролцож, товруу үүснэ.
+
+### 2-р хэсэг (V4). Эрсдэлт хүчин зүйл (Part 2 а - the risk table)
+
+**а)** Шилэнд ангилсан эрсдэлт хүчин зүйлсээ хоёр баганад бичээрэй. (NEW)
+
+| Өөрчилж болох эрсдэлт хүчин зүйл | Өөрчилж болохгүй эрсдэлт хүчин зүйл |
+|---|---|
+| ______ | ______ |
+| ______ | ______ |
+
+A3 в / B3 в on V4: the ticked items from bio's list (keep the harmless distractors): ☐ Цусны даралт ихсэх
+☐ Хөдөлгөөний хомсдол ☐ Удамшил ☐ нүдний шил зүүх ☐ өглөө эрт босох (side B: ☐ Тамхи татах, тамхины утаа
+☐ Илүүдэл жин ☐ Нас ☐ ном унших ☐ цэцэг услах).
+
+Part 2 в on V4: the three rules from the habits of the headset (bio H1-H5); B4 г stays optional (V4 does not show a
+healed crack).
+
+---
+
 ## А тал - хичээлийн өмнө (Side A - the lesson before; about 5 minutes)
 
 Нэр: ______  Анги: ______  Огноо: ______
@@ -180,6 +240,19 @@ writes «гол судас» (the aorta) in the first blank has named one artery
 | Part 4, the ride line (Update 02) | Not scored; collected for the comfort check of the capsule ride (device check of the rides; a student who "did not ride" is never asked why) | - | - |
 | Optional item | No: the deposit is pressed against the wall and stays; the stent opens one place; dead muscle is not rebuilt and becomes scar | F-123, F-128, F-192 | "A stent cures it" |
 | Homework | Table 1 (deaths): the heart-attack bar is the highest; "of the deaths from heart and vessel disease in Mongolia, about four in ten are from heart attacks (national guideline 2025, data of 2024)". Table 2 (cases, the alternative data set, T-11): the high-blood-pressure bar is the highest, almost half of the cases. In both tables "Other" (40.5; 21.8) is 100 minus the given shares, computed and labelled so (the guideline prints no remainder, W-3). Decimal separator: the point, as the guideline prints it, until the teacher answers question 18. Never combine with the 2018 share of all deaths (F-139). The student picks the table; nobody is asked why (some students have lost a relative to a heart attack). Table 2 names: «Зүрхний титэм судас нарийсах өвчин» is the textbook's name (G-069) for what the guideline prints as «зүрхний ишеми» (ischaemic = coronary heart disease); «Тархины судасны өвчин» is G-186. Deaths (table 1) and cases (table 2) are different counts with unprinted denominators: never compare a bar of one table with a bar of the other; a heart attack is an event of the disease group of table 2, and many people live with high blood pressure for years (F-170 round 4) | F-170 | Reading a share inside heart disease as a share of all deaths |
+
+### V4 key (route V4; teacher's key kept: 1 б, 2 а, 3 в, 4 а, 5 в)
+
+| Item | Key and reason line (bio's long forms, SCRIPT 45.2 for the headset's) | FACTS |
+|---|---|---|
+| Part 0 Q1 | б. «Зөв. Титэм судас зүрхний гадаргуу дээгүүр явдаг. Жижиг салаа нь булчин дотор ордог.» Other: «Титэм судас гол судаснаас эхэлж, зүрхний гадна талаар явдаг.» | F-027, F-223, F-177, F-190 |
+| Part 0 Q2 | а. «Зөв. Титэм судас зүрхний булчинд хүчилтөрөгч, шим бодистой цус хүргэдэг.» Other: «Бүх биед цус хүргэдэг нь гол судас, цусыг буцаадаг нь вен.» | F-027, F-223, F-010, F-198, F-196 |
+| Part 0 Q3 | в. «Зөв. Товруу ханан дээр биш, ханан дотор үүсч олон жил томордог.» Other: «Судасны хатуурлын үед ханан дотор товруу үүсдэг.» | F-070, F-071, F-085, F-088, F-223 |
+| Part 0 Q4 | а. «Зөв. Бүлэн судсыг бөглөвөл цаадах булчин цус дутагдаж үхжинэ.» Other: «Хагарал дээрх бүлэн судсыг бөглөж, зүрхний шигдээс үүсгэж болно.» "Can": a small crack can heal (F-191) | F-099, F-113, F-191, F-220 |
+| Part 0 Q5 | в. «Зөв. Хөдөлгөөнөө нэмбэл эрсдэл буурна. Нас, удамшлыг өөрчилж болохгүй.» Other: «Нас, удамшлыг хэн ч өөрчилж чадахгүй.» | F-132, F-193, F-219, F-222 |
+| Part 1 (V4) | Bio's explanations (TEACHER_GUIDE 0.11): 1 the lining works less well with smoking, high pressure, diabetes, high cholesterol, mainly at branches, not torn; 2 particles carrying cholesterol pass through the lining cells and stay INSIDE the wall; 3 white cells from the blood go in and swallow the changed cholesterol, inflammation does not settle, the plaque forms; 4 the plaque grows for years, the wall bulges outward first, then the artery narrows, a cap forms; a narrowing is not a blockage; 5 the thin cap cracks, platelets stick, a clot forms and can block suddenly: heart attack. Box 5: an embolus is a small piece of the clot carried on that blocks very small vessels in the heart muscle; it is NOT the main cause - the clot at the crack is (bio 2.1) | F-218, F-070 to F-075, F-085, F-088, F-099, F-113, F-190 |
+| A4 / B4 а (V4) | Дотор давхраа муу ажиллана (1) -> Холестерин ханан дотор хуримтлагдана (2) -> Цагаан эс оролцож, товруу үүснэ (3) -> Товруу томорч, судас нарийсна (4) -> Товруу хагарч, бүлэн үүснэ (5) | as Part 1 |
+| Part 2 а (V4) | Can be changed: smoking and others' smoke, alcohol use, high blood pressure, high blood cholesterol, diabetes (treated, controlled), physical inactivity, unhealthy diet, overweight. Cannot: age, heredity. Also accept "male sex" if a student writes it (never prompted, F-132 round 4). Never "your fault" | F-130 to F-133, F-219 to F-222 |
 
 Notes: side A and side B ask the same concepts with different drawings and order (SCENES E.1), so a gain can be read.
 The distractors of A3 c and B3 c (glasses, getting up early, reading, watering flowers) are deliberately harmless

@@ -227,6 +227,105 @@ Rules that hold for every step (so the step tables do not repeat them):
     Scene 4 is never labelled "real time"; the cap is never shown or said to thin; no region of the heart is marked
     as fed by the lesson's artery until FACTS has a row for it.
 
+## X. Route V4 as built: the teacher's lesson in the seen story (T-010, 2026-12-11; replaces W on `?preview=1&u02=1`)
+
+Design: `docs/lesson/V4-TEACHER-PLAN.md` 2.2 (option A) as amended by bio `docs/reviews/bio-2026-12-11-v4-script.md`
+(three binding majors: step 1's press changes only the «Загвар» marks and the held share; the "what if" closes at
+W8-01; the u02 pack groups). Rows: SCRIPT 45 (all PROV, teacher's read pending). Plan as data: `src/lesson/plan-u02.js`
+(`U02_STEPS`, `V4_RISK`, `V4_HABITS`, `V4_QUIZ`, `V4_PLATE`, `V4_TIMES`, `V4_PACE`); scripts `src/scenes/u02-lesson.js`;
+world `src/scenes/u02-world.js` (xr c0c0531 + 11617f6: step plate, Skip chip, END state, the close-up's two acts,
+compare); cues `src/audio/u02-sound.js` (sound 7263a0e); pictures `src/bio/v4-pictures.js` (art c435caa). Part W stays
+as the record of V3.1 (W8-02 is gone; its rows moved to W8-01 and W12-01).
+
+### X.1 Steps and their completion conditions (every one a deliberate act, UI-77)
+
+| Step | Routes | Level | What the student does (completes when) | Text shown (SCRIPT rows) | Plate |
+|---|---|---|---|---|---|
+| W0-01 | all | room | as S0-01 | S0-01 rows | - |
+| W0-02 | main, short | room | the handle or a thumb button (calm), «Үргэлжлүүлэх» in the pause panel, «Дараах» | V.pan.1; calm panel S0-03.pan.2; S0-03.fbr.1 | V.plate.1 |
+| W0-03 | all | room | main: «Дараах», «Эхлэх»; short, demo: «Эхлэх» | W0-03.ttl.1 + W0-03.pan.1; main page 2 W0-03.pan.2 (line 3 only with `quiz=vr`) | V.plate.1 |
+| W1-01 | all | L0 | presses `Body_Heart` | V1-02.fbr.1 l1 (hint V2-01.cap.1) | V.plate.2 |
+| W2-01 | all | L0 -> L2 | the approach; presses `Model_Heart_LAD`; the "understood" tone | V2-02.fbr.2 + W2-01.cap.3 (hint V2-02.cap.1) | V.plate.3 |
+| W3-01 | all | L4 -> L3 | «Явах», «Бодит цус» (as V3.1) | as W.1; strip W3-01.note.1 (first turn of the ride, then every other turn) | V.plate.4 (not drawn in the pod) |
+| W4-01 | all | L3 -> L3W | after the dwell one fade into the close-up; reads V4-02.cap.3 (watch); presses the marked patch `Closeup_Lining_Site` (marked from the page start, hint 2 lifts it fully); SND-STATE `mark`; the marks ease in 1.5 s | V4-02.cap.3 (value «Өсгөлт 3000×»); W4-01.cap.1 (hint W4-01.h1.1); STEPV.exp.1 (watch, its reading time); strip STEPV.note.1a / .1b every other turn to the end of W4-02 | 1 |
+| W4-02 | all | L3W | holds the lever 15 -> 25 (main, short three stretches; demo one, to 18.75); SND-STATE `stop` at every stop | V4-02.cap.2 (value on the first page); STEPV.exp.2 at the last stop (watch) | 2 |
+| W4-03 | all | L3W -> L3 | the white cell rolls along the patch and stops; presses it `Cell_White_Closeup` (a press while it rolls waits for its stop); it goes in (SND-STATE `mark`); one fade back; holds 25 -> 35 | W4-03.cap.1 once it has stopped (hint W4-03.h1.1); V4-02.cap.2 with the section's value; STEPV.exp.3 at 35 (stays while the next hold is live); strip V.note.4 alone while it rolls, waits, enters (the world's) | 3 |
+| W4-04 | all | L3 | holds 35 -> 45 -> 65 (demo 35 -> 65); main: «Харьцуулах» twice (the section at 15, back at 65; SND-COMPARE each) | STEPV.exp.4a at 45 (demo: at 65 first), STEPV.exp.4b at 65; W4-04.cap.1 + W4-04.btn.1; W4-04.call.1 / .call.2 on the card; KEY.ath.1 (>= max(8 s, its reading time) before W5's page); strip V.note.19 (world) + NOTE.note.12 (lesson) from 45 | 4 |
+| W5-01 | all (s3 play, diagram) | L3 | «Энд үзэх» (the Skip chip out on this page); the tear; two clot holds (SND-STATE `stop` at each) | NOTE.note.33; V5-03.fbr.2; V5-04.fbr.2; strip STEPV.note.5 from the block to the end of W5 | 4, then 5 after «Энд үзэх» |
+| W5-91 / W5-90 | private | L3 | as W | as W; W5-90 pins V.note.16 after V5-05.fbr.4 | 5 |
+| W6-01 | all (s3 play, diagram) | L3 -> L2 | the heart ring, then `Model_Heart_Patient_L2`; SND-STATE `stop` (never SND-UI-DONE); returns only after V.note.16 stood 4 s | V5-05.fbr.4 (>= 10 s); strip: V.note.16 pinned as the first turn until the next page | 5 |
+| W6-02 | main, short (pace: dropped > 90 s behind) | L2, glass closed | «Дараах» on the embolus drawing «Загвар»; «Үргэлжлүүлэх» on KEY.emb.1 after >= 6 s of the beat | KEY.emb.1 | 5 |
+| W7-01 | main, short, demo | L2 -> L3 | as W; SND-STATE `stop` at the wire and balloon stops; the "understood" tone with V6-02.fbr.2 | as W (V6-03.fbr.3 now «Бүлэн, товруу ...») | V.plate.5 |
+| W8-01 | all | L3 / L4 / L2 -> L0 | as W, then «Үргэлжлүүлэх» on the closing line (also on its skip path) | S5-05.pan.1 line 1 (the "what if" closes, bio defect 3) | V.plate.6 |
+| W9-01 | all | END | one fade into the END state (body out, music on); per card «Болно» / «Болохгүй»; the card lands in its own column; «Үргэлжлүүлэх» | RISK.ttl.1, RISK.pan.1 (feedback row before a choice), RISK.card.n, RISK.fbr / .fbw by bio's routing (1, 8 -> 3; 2, 6, 7 -> 1; 3, 4, 5 -> 2; 9 -> 4; 10 -> 5), heads RISK.hd.1 / .2; last page RISK.pan.2 + RISK.note.1 (the "understood" tone) | V.plate.7 |
+| W10-01 | main, short (pace: dropped > 150 s behind) | END | presses one habit card (SND-HABIT), «Дараах», «Үргэлжлүүлэх» (the "understood" tone) | HAB.pan.1 + four cards with art's pictograms; HAB.fbr.h1 / h3 / h4 / h5; HAB.fbr.1 | V.plate.8 |
+| W11-01..05 | `quiz=vr` (main default) | END | chooses one answer; right: Mint + check, SND-QUIZ-RIGHT; other: the answer dims, SND-QUIZ-OTHER, the reason + QUIZ.retry.1, one more choice; after a second other the key is shown; «Дараах» 2.5 s after | QUIZ.ttl.tmpl {i}, QUIZ.n.q, .a / .b / .c, .right or .wrong (+ QUIZ.retry.1); hint 1 QUIZ.h1.1 in the feedback row | V.plate.9 |
+| W11-06 | `quiz=vr` | END | «Үргэлжлүүлэх» (SND-SCORE, the same for every band) | QUIZ.score.tmpl {S} (first try right) + QUIZ.score.5 / .34 / .02 | V.plate.9 |
+| W12-01 | all (also under `stop`) | END -> L0 | one fade back (the body at rest); END.pan.1 (the "understood" tone, about 6.5 s, watch); «Дуусгах» on the call | END.pan.1, then V7-02.fbr.2 with 103 (the call, last) | V.plate.10 |
+
+The "understood" tone (SND-UI-DONE) plays ONLY on: the W2 end page, V6-02.fbr.2, RISK.pan.2, the habit page, END.pan.1
+(SCRIPT 45.5 ruling 1). From W4-01's start to W6-02's end no cue of REWARD_CUES plays (checked by the audit row
+`u02-v4-lesson`). The step plate changes silently (J.21 ruling 7).
+
+Presets (src/lesson/route.js): `quiz=vr|paper|off` (defaults main vr, short paper, demo off); `last=19` (from then only
+W11 when the quiz is in VR, and W12; the "what if" is closed first if it is open); `stop=22` (the running step is left,
+only W12 with the call follows); maxima 28 / 30. Pace keeper (main): wire pre-placed > 90 s behind at W7, no ride 3 > 60 s
+behind at W8 (V3.1); embolus dropped > 90 s behind at W6-02; 4 risk cards > 120 s behind at W9; W10 dropped > 150 s behind.
+
+Lesson strip layer (bio Part 4, 45.5 ruling 4): the lesson wraps `stage.setStrip` and, on the beats that need a note the
+world does not give (W3-01.note.1, STEPV.note.1a / .1b, NOTE.note.12, STEPV.note.5, V.note.16 pinned), shows its note on
+every other page turn and the world's own notes, in order, on the turns between; the world's pinned notes (V.note.4,
+V.note.9) are never replaced. A world API (`setLessonNotes`) is requested from xr to replace the wrapper.
+
+Log (src/lesson/log.js): `quiz` (first answer per question and whether it was the key), `sort` (first choice per card),
+`v4.score`, `v4.habit`, `v4.compare`; step seconds as before (`steps`).
+
+### X.2 Measured on the desktop driver (`dev=play preview=1 u02=1`, headless Chrome, emulated XR, 2026-12-11)
+
+The driver acts as soon as it can (a fast student): `active` = lesson seconds the build itself takes (fades, holds,
+watched pages), `model` = active + 15 characters per second + 1.5 s per press (the SCENES "s" model). Real classroom
+time is a device check (DC-033 kind) and has not been measured.
+
+| Step | main: status, active / model / design s | short: status, active / model / design s | demo: status, active / model / design s |
+|---|---|---|---|
+| W0-01 | done, 1 / 10 / 55 | done, 1 / 9 / 45 | done, 1 / 10 / 10 |
+| W0-02 | done, 1 / 15 / 20 | done, 1 / 15 / 20 | - |
+| W0-03 | done, 1 / 17 / 25 | done, 1 / 9 / 15 | done, 1 / 9 / 10 |
+| W1-01 | done, 1 / 2 / 50 | done, 1 / 2 / 30 | done, 1 / 2 / 20 |
+| W2-01 | done, 12 / 19 / 55 | done, 12 / 19 / 50 | done, 12 / 19 / 40 |
+| W3-01 | done, 36 / 47 / 60 | done, 36 / 47 / 45 | done, 25 / 37 / 45 |
+| W4-01 | done, 25 / 42 / 35 | done, 25 / 42 / 30 | done, 25 / 42 / 20 |
+| W4-02 | done, 27 / 50 / 75 | done, 27 / 50 / 35 | done, 16 / 28 / 30 |
+| W4-03 | done, 16 / 24 / 60 | done, 16 / 24 / 55 | done, 16 / 24 / 35 |
+| W4-04 | done, 26 / 65 / 88 | done, 19 / 50 / 60 | done, 24 / 51 / 40 |
+| W5-01 | done, 26 / 44 / 90 | done, 26 / 44 / 90 | done, 26 / 44 / 60 |
+| W5-91 | - | - | - |
+| W5-90 | - | - | - |
+| W6-01 | done, 8 / 11 / 55 | done, 8 / 11 / 45 | done, 8 / 11 / 45 |
+| W6-02 | done, 12 / 32 / 20 | done, 12 / 31 / 20 | - |
+| W7-01 | done, 26 / 51 / 105 | done, 20 / 42 / 60 | done, 25 / 47 / 50 |
+| W8-01 | done, 48 / 74 / 70 | done, 25 / 32 / 40 | done, 25 / 32 / 35 |
+| W9-01 | done, 62 / 164 / 85 | done, 28 / 73 / 35 | done, 22 / 59 / 25 |
+| W10-01 | done, 2 / 23 / 35 | done, 2 / 23 / 25 | - |
+| W11-01 | done, 5 / 32 / 22 | - | - |
+| W11-02 | done, 5 / 32 / 22 | - | - |
+| W11-03 | done, 5 / 33 / 22 | - | - |
+| W11-04 | done, 5 / 31 / 22 | - | - |
+| W11-05 | done, 5 / 24 / 22 | - | - |
+| W11-06 | done, 1 / 7 / 15 | - | - |
+| W12-01 | done, 8 / 19 / 25 | done, 8 / 19 / 20 | done, 8 / 19 / 20 |
+
+Totals: main: active 362 s, model 868 s (14:27), design 1133 s (18:53), driver wall 367.7 s, ok True []; short: active 267 s, model 542 s (9:02), design 720 s (12:00), driver wall 273.4 s, ok True []; demo: active 235 s, model 434 s (7:14), design 485 s (8:05), driver wall 240.5 s, ok True []
+
+Reading the numbers: `active` is what the build itself takes; `model` adds reading at 15 characters per second and
+1.5 s per press. The END beats' model seconds are high because every sort card and quiz page counts its whole page
+again (W9 main 164 against 85 designed): a real student reads only the new card; the classroom stopwatch run (DC-033
+kind) decides. Audits (`bash tools/audit.sh dev=play preview=1 u02=1 route=<r> limit=1800`): main 25 PASS / 1 FAIL,
+short 25 / 1, demo 26 / 0; the one FAIL is `line-width` on the embolus drawing (art's fibre strokes 0.09 degree and
+dotted path 0.075 degree, src/bio/v4-pictures.js; demo does not show W6-02). Presets run (`last=4 stop=6 quizwrong=2:3x
+sortwrong=1 habit=3`): the wrap-up fired in W8-01, W9 and W10 were dropped, the five questions and W12 followed; Q2 wrong
+then right, Q3 two others then the key shown; score 3 logged; `stop` did not fire inside the run (untested).
+
 ## W. Route V3.1 as built: one seen story, no questions (T-009 step 3, 2026-12-10; replaces V.6 on `?preview=1&u02=1`)
 
 Design: `docs/lesson/EXPERIENCE-V3.md` (V3.1, beats W0-W8; D-046, D-047, D-048). Bio rulings obeyed:
