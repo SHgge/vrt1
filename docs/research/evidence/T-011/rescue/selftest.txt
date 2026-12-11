@@ -1,0 +1,156 @@
+Slice B "you are the doctor" - selftest of ?dev=hands-rescue in the emulated XR frame (IWER; headless Chrome; no headset).
+Command: bash tools/shot.sh --label rescue --timeout 220000 xr dev=hands-rescue only=selftest
+Run of 2026-12-12 (branch dev, on top of dc86699; the slice's files uncommitted): status done, 73 checks, 0 failed, 74927 ms.
+Render of the dev scene at the end frame: {"calls": 36, "triangles": 51720, "lines": 0, "points": 0}; programs 22.
+The nine pictures beside this file are mid-run captures of this command (looked at).
+
+PASS  layout: what rests on the tray stays under the L3 UI band from E and from E - 0.10 (top -27.6 deg, the band's floor -24.75)
+      {"plate":{"atE":{"topDeg":-43.4,"yawDeg":[-51,51]},"slouched":{"topDeg":-35.9,"yawDeg":[-51,51]}},"pad":{"atE":{"topDeg":-37.7,"yawDeg":[-25.2,25.2]},"slouched":{"topDeg":-27.6,"yawDeg":[-25.2,25.2]}},"wireHandle":{"atE":{"topDeg":-50.3,"yawDeg":[-30.7,42]},"slouched":{"topDeg":-42.7,"yawDeg":[-30.7,42]}},"inflator":{"atE":{"topDeg":-42.1,"yawDeg":[-10.4,10.4]},"slouched":{"topDeg":-28.2,"yawDeg":[-10.4,10.4]}}}
+PASS  a enter: the pad alone on the tray, the section blocked with no tool in it, the strip key "shortened", saved 50 from the first frame
+      {"saved":50,"section":{"fill":1,"tear":1,"flowBack":false,"toolsV":0,"tools":{"wireX":-0.29,"balloonArrive":0,"balloonOpen":0,"stentOpen":0,"withdraw":0},"clock":"shortened","calls":{"prepare":2,"apply":2,"flowReturn":0,"reopen":0,"clock":["shortened",null,"shortened"]}},"tray":{"position":[0,0.77,-0.26],"front":0.32,"below":0.3}}
+PASS  a reach: every key, both ends of the stroke and the inflator stand inside the UI-70 box for the eye at E and at E - 0.10
+      [{"id":"Rescue_Key_0","slackM":0.098,"ok":true,"atE":true,"slouched":true,"front":0.424,"side":-0.09,"below":0.339},{"id":"Rescue_Key_1","slackM":0.098,"ok":true,"atE":true,"slouched":true,"front":0.424,"side":0,"below":0.339},{"id":"Rescue_Key_2","slackM":0.098,"ok":true,"atE":true,"slouched":true,"front":0.424,"side":0.09,"below":0.339},{"id":"Rescue_Wire:start","slackM":0.11,"ok":true,"atE":true,"slouched":true,"front":0.35,"side":-0.05,"below":0.398},{"id":"Rescue_Wire:end","slackM":0.11,"ok":true,"atE":true,"slouched":true,"front":0.35,"side":0.05,"below":0.398},{"id":"Rescue_Inflator","slackM":0.105,"ok":true,"atE":true,"slouched":true,"front":0.33,"side":0,"below":0.378}]
+PASS  a call: keys poked 0 3 1 3 1 0 3: only the next digit of 103 takes; any other key does nothing
+      {"lit":[0,0,1,1,1,2,3],"wrongKeys":4}
+PASS  a call: after the third key the lit pad stands for a moment, then the wire handle stands in its place
+      wire
+PASS  a wire: a hand beside the torquer that has not taken it moves nothing
+      {"share":0,"lit":"Rescue_Wire"}
+PASS  a wire: a press takes the torquer and it stays in the hand with the finger open (sticky)
+      {"tracked":true,"trigger":0,"grip":0,"held":"Rescue_Wire","pulling":null,"turning":null,"lit":null,"litHow":null,"zone":null,"by":"trigger","glove":"art"}
+PASS  a wire: one stroke of the rail (0.1 m of hand) is 0.1 m of the model's wire (gain 1); the torquer rides with the hand, the handle's wire follows out.wire
+      {"share":0.182,"want":0.182,"torquerM":0.1,"tailZ":0.0268}
+PASS  a wire: coming back is free: the torquer slides back over the wire, which stays
+      {"share":0.182,"torquerM":0}
+PASS  a wire: a hand that trembles (6 x 4 mm) does not feed the wire
+      {"fed":0.007,"oneWay":0.0073}
+PASS  a wire: a hand that runs 4 cm past the rail's end feeds only what the torquer travels to the end, from the bite point on (gain 1, nothing fed twice)
+      {"fed":0.175,"want":0.175,"biteM":0.004,"torquerAt":0.05}
+PASS  a calm (wire): the torquer is let go and stays on its rail, the wire and the model stand still whatever the hand does
+      {"share":0.545,"hand":{"tracked":true,"trigger":0,"grip":0,"held":null,"pulling":null,"turning":null,"lit":null,"litHow":null,"zone":null,"by":null,"glove":"art"}}
+PASS  a calm (wire): after "continue" the torquer is taken again (with the grip) and the wire goes on from where it was
+      {"share":0.545,"slideM":0.1,"biteM":0.1,"strokes":3,"hand":"right","layerHeld":"right","gain":1,"acrossM":0.534,"strokesNeeded":5.34}
+PASS  a wire: the strokes bring the wire across (6 strokes for 0.534 m); the handle shows the model's wire (out.wire 1)
+      {"strokes":6,"needed":5.34,"step":"ride"}
+PASS  a wire: a stopped wire stops the handle: across in the middle of a stroke, the torquer stands where the wire stopped (between "across" and the wire's own end, one frame of the hand at most) while the hand runs on, and is out of the hand
+      {"torquerWentM":0.05,"acrossAtM":0.034,"wireEndAtM":0.05,"handWentM":0.1}
+PASS  a haptics (wire): one tick per stroke and one neutral stop when the wire is across
+      {"ticks":6,"strokes":6,"stops":1}
+PASS  a balloon: the balloon rides in over the wire by itself, then the inflator stands on the tray in the handle's place
+      {"wireX":0.26,"balloonArrive":1,"balloonOpen":0,"stentOpen":0,"withdraw":0}
+PASS  a balloon: the inflator is taken (beside the palm, with the grip), sits in the fist and stays there with the hand open; the press that took it squeezes nothing
+      {"seatGapMm":0,"input":0,"how":"near"}
+PASS  a balloon: the squeeze moves the needle (trigger 0.3 -> 0.27 of the scale: under the band, nothing opens)
+      {"pressure":0.268,"needleDeg":55.7,"held":0}
+PASS  a balloon: trigger 0.72 holds the needle in the green band (0.65 of the scale = 13)
+      {"pressure":0.638}
+PASS  a balloon: the needle in the band for the hold (5 s in total) opens the stent on the full balloon; nothing ends while the hand squeezes
+      {"wireX":0.26,"balloonArrive":1,"balloonOpen":1,"stentOpen":1,"withdraw":0}
+PASS  a haptics (balloon): the resistance rests after 5 s of it (the slice counted 1); no run on the wall clock is longer (3.6 s; a capture's stall also reads as a gap)
+      {"longestS":3.62,"gapsSeen":1,"restsByTheSlice":1}
+PASS  a haptics (balloon): the model's resistance in the squeezing hand, pulsed (30 ms about every 0.1 s, strength by the pressure: 0.53 in the band), and one stop when the stent is open
+      {"pulses":45,"last":[0.53,0.53,0.53],"gapsS":[0.12,0.1,0.1,0.12]}
+PASS  a balloon: with the stent open nothing ends until the hand lets go
+      STENT
+PASS  a let-down: the finger lets go, the balloon empties and leaves, the stent stays, the flow returns on the section (the story's own timeline); the strip key ends with the returned flow
+      {"fill":1,"tear":1,"flowBack":true,"toolsV":3,"tools":{"wireX":0.26,"balloonArrive":1,"balloonOpen":0,"stentOpen":1,"withdraw":1},"clock":null,"calls":{"prepare":2,"apply":594,"flowReturn":1,"reopen":0,"clock":["shortened",null,"shortened",null]}}
+PASS  a done: "rescue-done" after the flow is back; the inflator leaves the hand and eases back to the tray
+      done
+PASS  a result: saved 50 of the endangered muscle (class 0), the same number at every sample from enter() to the end: decided by the call (waited 0 min), not by the hands
+      {"saved":50,"savedClass":0,"samples":[50],"facts":{"calledAfterMinutes":0,"reopenedAtMinutes":75,"seconds":15.952400000005998,"wirePullBacks":0,"fork":false,"cxTries":0,"forcedSeconds":0,"forcedTimes":0,"balloonTries":1,"bandLeaves":0,"overSeconds":0,"skipped":false},"skill":{"wireNeverForced":true,"rightBranch":null,"needleKept":true}}
+PASS  a target(): the act each step waits for is named for a wordless hint (poke the first key, take, push, squeeze, open, then nothing)
+      ["poke:Rescue_Key_0","take:Rescue_Wire_Hold","push:Rescue_Wire_Hold:right","squeeze:Rescue_Inflator_Hold:right","open:Rescue_Inflator_Hold:right","none"]
+PASS  a one hand: the whole rescue was done with the right hand alone (the left controller was away)
+      {"tracked":false,"trigger":0,"grip":0,"held":null,"pulling":null,"turning":null,"lit":null,"litHow":null,"zone":null,"by":null,"glove":"art"}
+PASS  a skill: a clean run is reported clean (the wire never forced, the needle kept in the band; no fork in this piece: null)
+      {"skill":{"wireNeverForced":true,"rightBranch":null,"needleKept":true},"facts":{"calledAfterMinutes":0,"reopenedAtMinutes":75,"seconds":15.952400000005998,"wirePullBacks":0,"fork":false,"cxTries":0,"forcedSeconds":0,"forcedTimes":0,"balloonTries":1,"bandLeaves":0,"overSeconds":0,"skipped":false}}
+PASS  b enter: the pad alone on the tray, the section blocked with no tool in it, the strip key "shortened", saved 15 from the first frame
+      {"saved":15,"section":{"fill":1,"tear":1,"flowBack":false,"toolsV":0,"tools":{"wireX":-0.29,"balloonArrive":0,"balloonOpen":0,"stentOpen":0,"withdraw":0},"clock":"shortened","calls":{"prepare":3,"apply":595,"flowReturn":1,"reopen":0,"clock":["shortened",null,"shortened",null,null,"shortened"]}},"tray":{"position":[0,0.74,-0.247],"front":0.307,"below":0.33}}
+PASS  b reach: every key, both ends of the stroke and the inflator stand inside the UI-70 box for the eye at E and at E - 0.10
+      [{"id":"Rescue_Key_0","slackM":0.098,"ok":true,"atE":true,"slouched":true,"front":0.411,"side":-0.09,"below":0.369},{"id":"Rescue_Key_1","slackM":0.098,"ok":true,"atE":true,"slouched":true,"front":0.411,"side":0,"below":0.369},{"id":"Rescue_Key_2","slackM":0.098,"ok":true,"atE":true,"slouched":true,"front":0.411,"side":0.09,"below":0.369},{"id":"Rescue_Wire:start","slackM":0.11,"ok":true,"atE":true,"slouched":true,"front":0.337,"side":-0.05,"below":0.428},{"id":"Rescue_Wire:end","slackM":0.11,"ok":true,"atE":true,"slouched":true,"front":0.337,"side":0.05,"below":0.428},{"id":"Rescue_Inflator","slackM":0.105,"ok":true,"atE":true,"slouched":true,"front":0.317,"side":0,"below":0.408}]
+PASS  b call: keys poked 3 0 0 1 1 3 0 1 3: only the next digit of 103 takes; any other key does nothing
+      {"lit":[0,0,0,1,1,1,2,2,3],"wrongKeys":6}
+PASS  b call: after the third key the lit pad stands for a moment, then the wire handle stands in its place
+      wire
+PASS  b wire: a hand beside the torquer that has not taken it moves nothing
+      {"share":0,"lit":"Rescue_Wire"}
+PASS  b wire: a press takes the torquer and it stays in the hand with the finger open (sticky)
+      {"tracked":true,"trigger":0,"grip":0,"held":"Rescue_Wire","pulling":null,"turning":null,"lit":null,"litHow":null,"zone":null,"by":"trigger","glove":"art"}
+PASS  b wire: one stroke of the rail (0.1 m of hand) is 0.1 m of the model's wire (gain 1); the torquer rides with the hand, the handle's wire follows out.wire
+      {"share":0.182,"want":0.182,"torquerM":0.1,"tailZ":0.0268}
+PASS  b wire: coming back is free: the torquer slides back over the wire, which stays
+      {"share":0.182,"torquerM":0}
+PASS  b wire: a hand that trembles (6 x 4 mm) does not feed the wire
+      {"fed":0.007,"oneWay":0.0073}
+PASS  b wire: a hand that runs 4 cm past the rail's end feeds only what the torquer travels to the end, from the bite point on (gain 1, nothing fed twice)
+      {"fed":0.175,"want":0.175,"biteM":0.004,"torquerAt":0.05}
+PASS  b wire: a student who presses the GRIP at every stroke loses none: the torquer stays with the hand that took it whatever the buttons do (the layer's own hold went off at a press)
+      {"fed":0.181,"want":0.182,"layerHeld":[null,"left"]}
+PASS  b wire: a hand that moves 0.3 m away has let the torquer go (the wire keeps its place; back beside it the hand moves nothing), a press takes it again
+      {"gone":true,"still":true,"share":0.545}
+PASS  b wire: the strokes bring the wire across (8 strokes for 0.534 m); the handle shows the model's wire (out.wire 1)
+      {"strokes":8,"needed":5.34,"step":"ride"}
+PASS  b wire: a stopped wire stops the handle: across in the middle of a stroke, the torquer stands where the wire stopped (between "across" and the wire's own end, one frame of the hand at most) while the hand runs on, and is out of the hand
+      {"torquerWentM":0.086,"acrossAtM":0.084,"wireEndAtM":0.1,"handWentM":0.1}
+PASS  b haptics (wire): one tick per stroke and one neutral stop when the wire is across
+      {"ticks":8,"strokes":8,"stops":1}
+PASS  b balloon: the balloon rides in over the wire by itself, then the inflator stands on the tray in the handle's place
+      {"wireX":0.26,"balloonArrive":1,"balloonOpen":0,"stentOpen":0,"withdraw":0}
+PASS  b balloon: the inflator is taken (aimed at and pulled: "pull"), sits in the fist and stays there with the hand open; the press that took it squeezes nothing
+      {"seatGapMm":0,"input":0,"how":"pull"}
+PASS  b balloon: the squeeze moves the needle (trigger 0.3 -> 0.27 of the scale: under the band, nothing opens)
+      {"pressure":0.268,"needleDeg":55.7,"held":0}
+PASS  b balloon: a full squeeze stops at 18 above the band: only the neutral flag, nothing more opens
+      {"pressure":0.8976519215295458,"tooHigh":true,"held":0.34657359027997264}
+PASS  b balloon: out of the band the hold waits (its seconds are kept, in total)
+      {"held":1.785}
+PASS  b calm (balloon): the model is frozen with the trigger still squeezed (needle, in-band seconds, balloon), no pulse is sent
+      {"frozen":{"held":2.7648914051599647,"pressure":0.6450632876954941,"stent":0.876,"balloon":1},"after":{"held":2.7648914051599647,"pressure":0.6450632876954941,"stent":0.876,"balloon":1}}
+PASS  b calm (balloon): the inflator is let go where it is and stays there while the glass closes; under the COMPLETE glass (a covered swap) it stands upright on the tray again
+      {"homed":true,"upright":true,"glassAtHome":1,"movedInView":false}
+PASS  b calm (balloon): after "continue" the in-band seconds are kept; taken again with the TRIGGER, the press that takes it squeezes nothing until the finger has opened
+      {"held":2.854,"noSqueeze":true}
+PASS  b balloon: trigger 0.72 holds the needle in the green band (0.65 of the scale = 13)
+      {"pressure":0.638}
+PASS  b balloon: the needle in the band for the hold (5 s in total) opens the stent on the full balloon; nothing ends while the hand squeezes
+      {"wireX":0.26,"balloonArrive":1,"balloonOpen":1,"stentOpen":1,"withdraw":0}
+PASS  b haptics (balloon): the resistance rests after 5 s of it (the slice counted 1); no run on the wall clock is longer (4.3 s; a capture's stall also reads as a gap)
+      {"longestS":4.26,"gapsSeen":2,"restsByTheSlice":1}
+PASS  b haptics (balloon): the model's resistance in the squeezing hand, pulsed (30 ms about every 0.1 s, strength by the pressure: 0.53 in the band), and one stop when the stent is open
+      {"pulses":100,"last":[0.53,0.53,0.53],"gapsS":[0.12,0.12,0.1,0.1]}
+PASS  b balloon: with the stent open nothing ends until the hand lets go
+      STENT
+PASS  b let-down: the finger lets go, the balloon empties and leaves, the stent stays, the flow returns on the section (the story's own timeline); the strip key ends with the returned flow
+      {"fill":1,"tear":1,"flowBack":true,"toolsV":3,"tools":{"wireX":0.26,"balloonArrive":1,"balloonOpen":0,"stentOpen":1,"withdraw":1},"clock":null,"calls":{"prepare":3,"apply":1242,"flowReturn":2,"reopen":0,"clock":["shortened",null,"shortened",null,null,"shortened",null]}}
+PASS  b done: "rescue-done" after the flow is back; the inflator leaves the hand and eases back to the tray
+      done
+PASS  b result: saved 15 of the endangered muscle (class 2), the same number at every sample from enter() to the end: decided by the call (waited 120 min), not by the hands
+      {"saved":15,"savedClass":2,"samples":[15],"facts":{"calledAfterMinutes":120,"reopenedAtMinutes":195,"seconds":33.416799999996854,"wirePullBacks":0,"fork":false,"cxTries":0,"forcedSeconds":0,"forcedTimes":0,"balloonTries":4,"bandLeaves":3,"overSeconds":1.1115587056514393,"skipped":false},"skill":{"wireNeverForced":true,"rightBranch":null,"needleKept":false}}
+PASS  b target(): the act each step waits for is named for a wordless hint (poke the first key, take, push, squeeze, open, then nothing)
+      ["poke:Rescue_Key_0","take:Rescue_Wire_Hold","push:Rescue_Wire_Hold:left","squeeze:Rescue_Inflator_Hold:left","open:Rescue_Inflator_Hold:left","none"]
+PASS  b one hand: the whole rescue was done with the left hand alone (the right controller was away)
+      {"tracked":false,"trigger":0,"grip":0,"held":null,"pulling":null,"turning":null,"lit":null,"litHow":null,"zone":null,"by":null,"glove":"art"}
+PASS  b facts: the clumsy hand is reported in the facts (more than one try at the band, a leave, seconds above it) and costs a skill flag, never muscle
+      {"facts":{"calledAfterMinutes":120,"reopenedAtMinutes":195,"seconds":33.416799999996854,"wirePullBacks":0,"fork":false,"cxTries":0,"forcedSeconds":0,"forcedTimes":0,"balloonTries":4,"bandLeaves":3,"overSeconds":1.1115587056514393,"skipped":false},"skill":{"wireNeverForced":true,"rightBranch":null,"needleKept":false}}
+PASS  speed: the slow run took more than twice the hands' seconds of the quick one; 50 and 15 follow the call alone
+      {"quickS":16,"slowS":33.4,"saved":[50,15]}
+PASS  result: saved is 50 / 20 / 15 / 10 for a call at once / after 45 min / 2 h / 6 h, known at enter()
+      {"0":50,"45":20,"120":15,"360":10}
+PASS  sim: the rescue logic's own audit rows hold (gates, bounds, result by the call alone, skill facts, calm)
+      [{"key":"gates","pass":true},{"key":"bounds","pass":true},{"key":"result","pass":true},{"key":"skill","pass":true},{"key":"calm","pass":true}]
+PASS  events: the sim's bits are the ones this slice listens to
+      
+PASS  start "balloon": no pad and no strokes; the wire is across at once (reported as placed, not as the student's act) and the inflator comes when the balloon is in
+      balloon
+PASS  skip: the section is left reopened at once (stent in, balloon gone, flow back), the held inflator is out of the hand, done, no skill claimed, the call's result stands
+      {"section":{"fill":1,"tear":1,"flowBack":true,"toolsV":3,"tools":{"wireX":0.26,"balloonArrive":1,"balloonOpen":0,"stentOpen":1,"withdraw":1},"clock":null,"calls":{"prepare":8,"apply":1333,"flowReturn":2,"reopen":1,"clock":[null,null,"shortened",null,"shortened",null,"shortened",null,"shortened",null,"shortened",null]}},"result":{"saved":20,"skill":{"wireNeverForced":null,"rightBranch":null,"needleKept":null}}}
+PASS  leave: nothing of the slice is left to take or to poke; the tray is gone
+      {"grabbables":[],"touchables":[]}
+PASS  reach: at every act of the two runs the PALM was inside the UI-70 box for the eye at E and at E - 0.10
+      [{"what":"poke key 0","hand":"right","ok":true,"atE":true,"slouched":true,"front":0.333,"side":-0.018,"below":0.372},{"what":"poke key 3","hand":"right","ok":true,"atE":true,"slouched":true,"front":0.333,"side":0.072,"below":0.372},{"what":"poke key 1","hand":"right","ok":true,"atE":true,"slouched":true,"front":0.333,"side":-0.108,"below":0.372},{"what":"poke key 3","hand":"right","ok":true,"atE":true,"slouched":true,"front":0.333,"side":0.072,"below":0.372},{"what":"poke key 1","hand":"right","ok":true,"atE":true,"slouched":true,"front":0.333,"side":-0.108,"below":0.372},{"what":"poke key 0","hand":"right","ok":true,"atE":true,"slouched":true,"front":0.333,"side":-0.018,"below":0.372},{"what":"poke key 3","hand":"right","ok":true,"atE":true,"slouched":true,"front":0.333,"side":0.072,"below":0.372},{"what":"take the torquer","hand":"right","ok":true,"atE":true,"slouched":true,"front":0.32,"side":-0.05,"below":0.368},{"what":"end of a stroke","hand":"right","ok":true,"atE":true,"slouched":true,"front":0.32,"side":0.05,"below":0.368},{"what":"take the inflator","hand":"right","ok":true,"atE":true,"slouched":true,"front":0.28,"side":0,"below":0.368},{"what":"poke key 3","hand":"left","ok":true,"atE":true,"slouched":true,"front":0.32,"side":0.108,"below":0.402},{"what":"poke key 0","hand":"left","ok":true,"atE":true,"slouched":true,"front":0.32,"side":0.018,"below":0.402},{"what":"poke key 0","hand":"left","ok":true,"atE":true,"slouched":true,"front":0.32,"side":0.018,"below":0.4
+PASS  events: call-key, called, wire-taken, wire-across, balloon-in, balloon-taken, band-in, stent-open, let-down, flow-back, rescue-done all reached the lesson's side
+      []
+
+clearance (end frame, the tray at the reach measured in the runs): {"uiFloorDeg": -24.75, "topDeg": -32.3, "clear": true, "rows": {"plate": {"atE": {"topDeg": -46.6, "yawDeg": [-54.8, 54.8]}, "slouched": {"topDeg": -39.6, "yawDeg": [-54.8, 54.8]}}, "pad": {"atE": {"topDeg": -41.9, "yawDeg": [-27.1, 27.1]}, "slouched": {"topDeg": -32.3, "yawDeg": [-27.1, 27.1]}}, "wireHandle": {"atE": {"topDeg": -53.7, "yawDeg": [-33.2, 45]}, "slouched": {"topDeg": -46.8, "yawDeg": [-33.2, 45]}}, "inflator": {"atE": {"topDeg": -46.5, "yawDeg": [-11.8, 11.8]}, "slouched": {"topDeg": -36.5, "yawDeg": [-11.8, 11.8]}}}}
+haptics: {"requested": {"touch": 16, "near": 9, "grab": 9, "hands": 210, "calm": 2}, "received": {"left": 154, "right": 92}}
+events (* = the student's own act): call-key*:right call-key*:right call-key*:right called:right wire-taken*:right wire-taken*:right wire-across*:right balloon-in balloon-taken*:right band-in stent-open*:right let-down flow-back rescue-done call-key*:left call-key*:left call-key*:left called:left wire-taken*:left wire-taken*:left wire-across*:left balloon-in balloon-taken*:left band-in band-out band-in band-out band-in band-out balloon-taken*:left band-in stent-open*:left let-down flow-back rescue-done wire-across balloon-in balloon-taken*:right rescue-done
