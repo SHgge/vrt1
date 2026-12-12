@@ -113,6 +113,28 @@
  *            rail (0: slid back over the fully advanced wire)
  *     dial=demo  the second tray inflator with another scale and band: a
  *            PARAMETER DEMONSTRATION, never a lesson dial (bio review 13)
+ *   art=handskit2  the hands kit, part 2 (src/bio/hands-kit2.js, T-012,
+ *           ART_BIBLE V.16), each piece at three settings on the dev tray,
+ *           on Dusk Blue, the route's room mood (roomrig=day for daylight):
+ *           three wall blocks, each with its white cell and droplets (the
+ *           cell on the lining between two junctions | squeezing through a
+ *           junction | inside the wall, full, its call ring out, a called
+ *           cell on its way in); three time wheels
+ *           (ages 25, 38, 52); three platelet chips (active 0 / 0.5 / 1)
+ *           and one in a glove's pinch; three measure-mark sets on a dev
+ *           board (bio's table 2.3 as a stand-in: 3,0 / 1,8 / 0,8);
+ *     look=  seat (default: the sheet) | block<i> (block i as the student
+ *            has it on the tray) | cell<i> (its white cell, close) | top<i>
+ *            (the lining from above) | wheels | wheel<i> | chips | pinch |
+ *            marks
+ *     wc=<x>,<y>,<squeeze>,<fill>[,<call>]  the SECOND block's cell
+ *            (block metres; x may be s0 | s1 | s2 for a junction, y may be
+ *            above | mid | below for the pass heights; call 1 = the still
+ *            ring, 0..1 = how far it has spread)
+ *     active=<0..1>  the second chip; age=<n>  the second wheel
+ *     kit2test=1  report().handsKit2.selfTest: the white cell swept through
+ *            the lining (no NaN, small silhouette steps, no vertex write
+ *            for a free cell that moves or rolls)
  * `report()`: programs, draws, triangles, the body's stats (skin parts and
  * draw ranges, tree tiers and twigs, table bytes), the flow's speeds and
  * caps for the level, the heart numbers and xr's level rows.
@@ -121,6 +143,7 @@ import * as THREE from 'three';
 
 import { BIO_SHARED, applyRoomStockLights, setBioLightPreset, setRoomMood } from '../bio/lighting.js';
 import { CUTAWAY_LAYOUT, STATES as CUT_STATES, SECTION_PIECE, createCutawayCellMaterials, createCutawayModel, cutawaySection, sectionLayoutV31 } from '../bio/cutaway.js';
+import { DROPLET, createDroplets, createHandWhiteCell, createMeasureMarks, createPlateletChip, createTimeWheel, createWallBlock } from '../bio/hands-kit2.js';
 import { HEART_PHASE, heartBeatAmounts } from '../bio/heart-model.js';
 import { LAD_STATES, createBody } from '../bio/body.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
@@ -546,6 +569,211 @@ function buildHandsKit(q, notes) {
 	return kit;
 }
 
+/** The second kit sheet (art=handskit2): every piece of src/bio/hands-kit2.js
+ *  at three settings on the dev tray. The measure plates carry bio's table
+ *  2.3 as a stand-in (the lesson computes its values, never types them). */
+function buildHandsKit2(q, notes) {
+	const g = new THREE.Group();
+	g.name = 'Dev_HandsKit2';
+	const kit = { group: g, all: {}, blocks: [], wheels: [], chips: [], marks: [], glove: null };
+	const count = (key, item) => (kit.all[key] = item);
+	kit.stats = () => {
+		const out = { draws: 0, triangles: 0, items: {} };
+		for (const [key, item] of Object.entries(kit.all)) {
+			const st = item.stats();
+			out.draws += st.draws;
+			out.triangles += st.triangles;
+			out.items[key] = st;
+		}
+		return out;
+	};
+	const tray = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.86), new THREE.MeshBasicMaterial({ color: 0x3e5267 }));
+	tray.name = 'Dev_Tray';
+	tray.rotation.x = -Math.PI / 2;
+	tray.position.set(0, 0.86, -0.6);
+	g.add(tray);
+	// three wall blocks, leaning back 25 degrees to the eye
+	for (let i = 0; i < 3; i++) {
+		const block = count(`block${i}`, createWallBlock());
+		block.group.position.set(-0.36 + 0.36 * i, 0.86, -0.52);
+		block.group.rotation.x = -25 * DEG;
+		g.add(block.group);
+		const F = block.frame;
+		const cell = count(`cell${i}`, createHandWhiteCell(block));
+		const drops = count(`droplets${i}`, createDroplets(24, block));
+		const pass = cell.passY();
+		// droplets: a fixed scatter in the inner layer, more of them deep
+		const spots = [];
+		for (let d = 0; d < 24; d++) {
+			const h1 = Math.abs(Math.sin(d * 12.9898 + 4.1) * 43758.5453) % 1;
+			const h2 = Math.abs(Math.sin(d * 78.233 + 1.7) * 43758.5453) % 1;
+			spots.push([F.x0 + 0.02 + (F.x1 - F.x0 - 0.04) * h1, F.sheetY + 0.006 + (F.restY0 - F.sheetY - 0.012) * h2 * h2]);
+		}
+		let pose;
+		let fill = 0;
+		let calling = false;
+		let shown = 7;
+		if (i === 0) pose = { x: block.seams[1] - 0.04, y: pass.above, squeeze: 0 };
+		else if (i === 1) {
+			pose = { x: block.seams[1], y: (pass.above + pass.below) / 2, squeeze: 1 };
+			shown = 10;
+			if (q.wc) {
+				const [x, y, sq, fl, call] = q.wc.split(',');
+				fill = Number(fl) || 0;
+				cell.setFill(fill);
+				const py = cell.passY();
+				const sx = /^s\d$/.test(x) ? block.seams[Number(x[1])] : Number(x) || 0;
+				const sy = y === 'above' ? py.above : y === 'below' ? py.below : y === 'mid' ? (py.above + py.below) / 2 : Number(y);
+				pose = { x: sx, y: Number.isFinite(sy) ? sy : py.above, squeeze: Number(sq) || 0 };
+				calling = call === undefined ? false : call === '1' ? true : Number(call);
+				notes.push(`wc: x ${pose.x.toFixed(4)} y ${pose.y.toFixed(4)} squeeze ${pose.squeeze} fill ${fill}`);
+			}
+		} else {
+			// full (L = 5), resting in the inner layer, the call's ring; one
+			// called cell on its way in from the blood at the first junction
+			fill = 1;
+			cell.setFill(1);
+			pose = { x: 0.062, y: (F.sheetY + F.liningBottomY) / 2 - 0.004, squeeze: 0 };
+			calling = true;
+			shown = 12;
+			const called = count('called2', createHandWhiteCell(block));
+			const cp = called.passY();
+			called.setPose({ x: block.seams[0], y: cp.above + (cp.below - cp.above) * 0.55, squeeze: 1 });
+		}
+		cell.setFill(fill);
+		cell.setPose(pose);
+		cell.setCalling(calling);
+		const R = cell.radius();
+		let n = 0;
+		for (let d = 0; d < 24 && n < shown; d++) {
+			const [x, y] = spots[d];
+			// none where a cell is (the sim's rule; here: a dev scatter)
+			if (pose.y < F.liningY + 0.01 && Math.hypot(x - pose.x, y - pose.y) < R + 0.012) continue;
+			if (i === 2 && Math.hypot(x - block.seams[0], y - F.restY0) < 0.03) continue;
+			drops.setDroplet(d, x, y, DROPLET.free);
+			n++;
+		}
+		if (i === 2) {
+			// one on its way in (shrinking, in front of the cell's section) and
+			// the small pale dot the cell hands on, drifting to the deep side
+			drops.setDroplet(22, pose.x - R * 0.9, pose.y - R * 0.2, DROPLET.swallowed, 0.6);
+			drops.setDroplet(23, pose.x + R * 0.3, F.sheetY + 0.004, 'free', 0.5);
+		}
+		kit.blocks.push({ block, cell, drops });
+	}
+	// three time wheels: ages 25, 38, 52 from 25 at angle 0
+	[25, q.age !== undefined ? Number(q.age) : 38, 52].forEach((age, i) => {
+		const w = count(`wheel${i}_age${age}`, createTimeWheel());
+		w.setAngle(w.angleOfAge(age, 25));
+		w.setAge(age);
+		w.group.position.set(-0.2 + 0.2 * i, 0.86, -0.25);
+		g.add(w.group);
+		kit.wheels.push(w);
+	});
+	// three platelet chips, tilted to the eye, and one in a pinch
+	[0, q.active !== undefined ? Number(q.active) : 0.5, 1].forEach((a, i) => {
+		const c = count(`platelet${i}_active${a}`, createPlateletChip());
+		c.setActive(a);
+		c.group.position.set(0.42 + 0.07 * i, 0.895, -0.25);
+		c.group.rotation.x = -50 * DEG;
+		g.add(c.group);
+		kit.chips.push(c);
+	});
+	const glove = count('glove_pinch', createGlove('right'));
+	glove.setPose(0, 1);
+	const holder = new THREE.Group();
+	holder.name = 'Dev_GloveHolder_0';
+	holder.position.set(-0.52, 0.98, -0.2);
+	holder.quaternion.copy(glove.pose.quaternion).invert();
+	holder.add(glove.group);
+	g.add(holder);
+	seatIn(count('platelet_in_pinch', createPlateletChip()), glove.anchors.pinch);
+	kit.glove = glove;
+	// measure marks on a dev board: three spans of bio's table 2.3 (inner
+	// width at the throat at 45, 55 and 65: 43.5, 26.3 and 10.9 cm at M 145),
+	// each on a dark band of its own height (a stand-in for the channel)
+	const board = new THREE.Group();
+	board.name = 'Dev_MeasureBoard';
+	board.position.set(0, 1.2, -1.3);
+	board.add(new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.62), new THREE.MeshBasicMaterial({ color: 0xd8c3b4 })));
+	[
+		[-0.5, 0.435, '3,0'],
+		[0, 0.263, '1,8'],
+		[0.5, 0.109, '0,8'],
+	].forEach(([x, span, text], i) => {
+		const band = new THREE.Mesh(new THREE.PlaneGeometry(0.44, span), new THREE.MeshBasicMaterial({ color: 0x8c5a52 }));
+		band.position.set(x, 0, 0.001);
+		board.add(band);
+		const mm = count(`marks${i}`, createMeasureMarks());
+		mm.group.position.set(x - 0.08, 0, 0.004);
+		mm.setSpan(0, span / 2, 0, -span / 2);
+		mm.setValue(text);
+		board.add(mm.group);
+		kit.marks.push(mm);
+	});
+	g.add(board);
+	notes.push('handskit2: the measure plates show bio table 2.3 (3,0 / 1,8 / 0,8) as a dev stand-in; the lesson computes them');
+	return kit;
+}
+
+/** kit2test=1: the hand white cell swept through the lining on a scratch
+ *  block (never drawn): no NaN, a silhouette that changes a little a step,
+ *  and no vertex write for a free cell that only moves or rolls. */
+function selfTestKit2() {
+	const block = createWallBlock();
+	const cell = createHandWhiteCell(block);
+	const P = cell.mesh.geometry.attributes.position.array;
+	const nb = cell.stats().bodyVertices;
+	const rings = cell.stats().rings;
+	const cols = nb / rings;
+	const out = { nan: 0, steps: 0, maxAreaStepMm2: 0, worst: '', areaMm2: {}, freeWrites: 0, wallWrites: 0, passWrites: 0 };
+	// the body's silhouette area in the cut plane (the lathe's profile)
+	const area = () => {
+		let a = 0;
+		for (let v = 0; v < nb; v++) if (!Number.isFinite(P[3 * v]) || !Number.isFinite(P[3 * v + 1]) || !Number.isFinite(P[3 * v + 2])) out.nan++;
+		for (let j = 0; j + 1 < rings; j++) a += (Math.abs(P[3 * j * cols]) + Math.abs(P[3 * (j + 1) * cols])) * Math.abs(P[3 * (j + 1) * cols + 1] - P[3 * j * cols + 1]);
+		return a * 1e6;
+	};
+	for (const fill of [0, 0.4, 1])
+		for (const sq of [0, 1]) {
+			cell.setFill(fill);
+			const py = cell.passY({});
+			const N = 600;
+			const w0 = cell.stats().writes;
+			let before = 0;
+			let lo = Infinity;
+			let hi = 0;
+			for (let k = 0; k <= N; k++) {
+				const y = py.above + 0.01 - (k / N) * (py.above - py.below + 0.02);
+				cell.setPose({ x: block.seams[1] + 0.004, y, squeeze: sq, roll: 0 });
+				const now = area();
+				lo = Math.min(lo, now);
+				hi = Math.max(hi, now);
+				if (k && Math.abs(now - before) > out.maxAreaStepMm2) {
+					out.maxAreaStepMm2 = +Math.abs(now - before).toFixed(2);
+					out.worst = `fill ${fill} squeeze ${sq} step ${k} of ${N}`;
+				}
+				before = now;
+				out.steps++;
+			}
+			out.areaMm2[`fill${fill}_squeeze${sq}`] = [Math.round(lo), Math.round(hi)];
+			out.passWrites += cell.stats().writes - w0;
+		}
+	cell.setFill(0.4);
+	const py = cell.passY({});
+	cell.setPose({ x: 0, y: py.above + 0.02, squeeze: 0, roll: 0 });
+	let w = cell.stats().writes;
+	for (let k = 0; k < 100; k++) cell.setPose({ x: -0.1 + 0.002 * k, y: py.above + 0.02 - 0.0001 * k, roll: 0.07 * k });
+	out.freeWrites = cell.stats().writes - w;
+	cell.setPose({ x: 0, y: py.below - 0.02, roll: 0 });
+	w = cell.stats().writes;
+	for (let k = 0; k < 100; k++) cell.setPose({ x: -0.1 + 0.002 * k, y: py.below - 0.02 - 0.0001 * k });
+	out.wallWrites = cell.stats().writes - w;
+	cell.dispose();
+	block.dispose();
+	return out;
+}
+
 export function startDevScene(globals, frameHooks, options) {
 	const started = performance.now();
 	const { scene, camera, renderer, controls } = globals;
@@ -573,9 +801,10 @@ export function startDevScene(globals, frameHooks, options) {
 	// roomrig=v4 / day: the room mood (lighting.js setRoomMood; route V's body
 	// sets 'v4' itself) on the section / close-up views, which build no body:
 	// the before / after pair of the tissue dE2000 check (T-010 art item 5)
-	if (q.roomrig) {
-		setRoomMood(q.roomrig);
-		notes.push(`roomrig: ${q.roomrig}`);
+	if (q.roomrig || art === 'handskit2') {
+		// the second kit sheet shows tissue as on route V: its mood by default
+		setRoomMood(q.roomrig || 'v4');
+		notes.push(`roomrig: ${q.roomrig || 'v4'}`);
 	}
 	// dev boot may have no fog; the route always has the one THREE.Fog (render)
 	if (!scene.fog) {
@@ -712,7 +941,7 @@ export function startDevScene(globals, frameHooks, options) {
 			root.add(m);
 			notes.push('edge=1: stand-in red cell edge-on (dev)');
 		}
-	} else if (!xrRoom && !section && !wallView) {
+	} else if (!xrRoom && !section && !wallView && art !== 'handskit2') {
 		const room = devRoom();
 		root.add(room);
 		if (art !== 'L0' && art !== 'pod') {
@@ -803,7 +1032,16 @@ export function startDevScene(globals, frameHooks, options) {
 			root.add(hk.group);
 		}
 	}
-	const ready = art === 'v4pics' || ride || section || wallView
+	let hk2 = null;
+	if (art === 'handskit2') {
+		scene.background = new THREE.Color(0x2a3b4e);
+		if (scene.fog) scene.fog.color.setHex(0x2a3b4e);
+		for (const c of scene.children) if (c !== root && c.name !== 'Lights' && !c.isLight && !c.isCamera) c.visible = false;
+		if (cockpit) cockpit.visible = false;
+		hk2 = buildHandsKit2(q, notes);
+		root.add(hk2.group);
+	}
+	const ready = art === 'v4pics' || art === 'handskit2' || ride || section || wallView
 		? Promise.resolve(true).then(() => (setView(), true))
 		: createBody({ twigs: q.twigs !== '0' })
 				.then((b) => {
@@ -979,6 +1217,44 @@ export function startDevScene(globals, frameHooks, options) {
 				fov = 24;
 			}
 		}
+		if (hk2) {
+			hk2.group.updateMatrixWorld(true);
+			const views = {
+				seat: [[0, 1.5, 0.42], [0, 0.93, -0.5], 47],
+				wheels: [[0, 1.2, 0.1], [0, 0.88, -0.25], 40],
+				chips: [[0.49, 1.08, -0.06], [0.49, 0.895, -0.25], 30],
+				pinch: [[-0.5, 1.2, 0.12], [-0.52, 0.99, -0.26], 30],
+				marks: [[0, 1.2, 0], [0, 1.2, -1.3], 62],
+			};
+			const [p, t, f] = views[look] || views.seat;
+			pos = new THREE.Vector3(...p);
+			target = new THREE.Vector3(...t);
+			fov = f;
+			const m = /^(block|cell|top|wheel)(\d)$/.exec(look);
+			if (m && m[1] === 'wheel' && hk2.wheels[Number(m[2])]) {
+				target = hk2.wheels[Number(m[2])].group.localToWorld(new THREE.Vector3(0, 0.02, 0.02));
+				pos = target.clone().add(new THREE.Vector3(0, 0.27, 0.3));
+				fov = 30;
+			} else if (m && hk2.blocks[Number(m[2])]) {
+				const b = hk2.blocks[Number(m[2])];
+				const F = b.block.frame;
+				if (m[1] === 'block') {
+					// the tray as the student has it: 0.36 m in front, 0.34 m below the eye
+					target = b.block.group.localToWorld(new THREE.Vector3(0, 0.09, 0));
+					pos = new THREE.Vector3(target.x, E.y, target.z + 0.36);
+					fov = 56;
+				} else if (m[1] === 'cell') {
+					const st = b.cell.stats();
+					target = b.block.group.localToWorld(new THREE.Vector3(st.x, Math.min(st.y, F.liningY + 0.01), 0));
+					pos = target.clone().add(new THREE.Vector3(0, 0.1, 0.2));
+					fov = 34;
+				} else {
+					target = b.block.group.localToWorld(new THREE.Vector3(0, F.liningY, -0.01));
+					pos = target.clone().add(new THREE.Vector3(0, 0.26, 0.16));
+					fov = 44;
+				}
+			}
+		}
 		if (wallView && wcu) {
 			// from E at the pivot (the close-up's visual centre); look=close:
 			// the lining's cut edge and the particles under it, nearer
@@ -1044,6 +1320,16 @@ export function startDevScene(globals, frameHooks, options) {
 							pinch: hk.gloves.map((gl) => gl.anchors.pinch.position.toArray().map((x) => +x.toFixed(4))),
 							tipInGrip: hk.gloves.map((gl) => gl.group.worldToLocal(gl.tip.getWorldPosition(new THREE.Vector3())).toArray().map((x) => +x.toFixed(4))),
 							palmInGrip: hk.gloves.map((gl) => gl.group.worldToLocal(gl.palm.getWorldPosition(new THREE.Vector3())).toArray().map((x) => +x.toFixed(4))),
+						}
+					: null,
+				handsKit2: hk2
+					? {
+							...hk2.stats(),
+							frame: hk2.blocks[0].block.frame,
+							seams: hk2.blocks[0].block.seams,
+							pass: hk2.blocks.map((b) => b.cell.passY({})),
+							selfTest: q.kit2test === '1' ? selfTestKit2() : null,
+							grip: hk2.wheels.map((w) => w.grip.getWorldPosition(new THREE.Vector3()).toArray().map((x) => +x.toFixed(4))),
 						}
 					: null,
 				standardPrograms: (info.programs || []).filter((p) => p.name === 'MeshStandardMaterial').length,

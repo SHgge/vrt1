@@ -12,10 +12,14 @@
  *                            uniforms: the body's heart shows no pinch)
  *   seatIn(item, anchor)     put an item's `grip` anchor on a glove anchor
  *   handsKitMaterials()      the two shared materials and the one texture
+ *   kitParts                 the builder helpers, for src/bio/hands-kit2.js
+ *                            (T-012: wall block, hand white cell, droplets,
+ *                            measure marks, time wheel, platelet chip)
  *
  * Everything is procedural and drawn by TWO stock materials on ONE texture:
  * the V4 icon atlas (`createV4IconAtlas`, 768 x 384) with the card colour
- * laid behind the pictograms and twelve colour swatches painted into its
+ * laid behind the pictograms and the colour swatches (24 px each, room for
+ * 48, thirteen used) painted into its
  * three free cells. A part's colour is a swatch (every vertex of the part
  * has the same uv, so the base level is read and nothing bleeds). `rest`
  * (`fog: false`, the pod lip's program key: the gloves, never mixed away by
@@ -51,7 +55,9 @@ const clamp01 = (v) => (v > 0 ? (v < 1 ? v : 1) : 0);
 /* ------------------------------------------------------------------ */
 
 /** Kit colours (sRGB): V4 Lagoon (V4-DESIGN-SPEC 4.3) and three instrument
- *  rows of ART_BIBLE K.6. No red, yellow / orange or plum (tissue hues). */
+ *  rows of ART_BIBLE K.6. No red, yellow / orange or plum (tissue hues).
+ *  `platelet` (T-012) is Platelet Grey of palette.js: ONLY the platelet chip
+ *  of hands-kit2.js, a model of a cell fragment, never an instrument part. */
 export const KIT_COLORS = Object.freeze({
 	glove: '#ECE7DE',
 	lagoon: '#5FCFE0',
@@ -65,11 +71,14 @@ export const KIT_COLORS = Object.freeze({
 	mint: '#57C79B',
 	mintDeep: '#1F7A5C',
 	film: '#C4D0D6',
+	platelet: '#BDB9B0',
 });
 const SWATCHES = Object.keys(KIT_COLORS);
-/** Atlas cell (px) and the swatch block: the three free cells 29-31. */
+/** Atlas cell (px) and the swatch block: the three free cells 29-31, in
+ *  24 px swatches (12 x 4; a part reads its swatch's middle at the base
+ *  level, so 24 px bleed no more than 48 did). */
 const CELL = 96;
-const SW = Object.freeze({ x: 5 * CELL, y: 3 * CELL, s: CELL / 2, cols: 6, w: 8 * CELL, h: 4 * CELL });
+const SW = Object.freeze({ x: 5 * CELL, y: 3 * CELL, s: CELL / 4, cols: 12, w: 8 * CELL, h: 4 * CELL });
 
 function swatchUV(name) {
 	const i = SWATCHES.indexOf(name);
@@ -1320,3 +1329,11 @@ export function createHandHeart(heart, o = {}) {
 		stats: () => ({ triangles: tris(geo), draws: 1, linked, sizeM: size.toArray().map(k3), heartM: { length: k3(own.length), width: k3(own.width), depth: k3(own.depth) }, hand: hand.toArray() }),
 	};
 }
+
+/* ------------------------------------------------------------------ */
+/* Shared with src/bio/hands-kit2.js                                    */
+/* ------------------------------------------------------------------ */
+
+/** The kit's builder helpers (one material, one atlas, the same pen-stroke
+ *  digits) for the second kit file; not an API for scenes. */
+export const kitParts = Object.freeze({ createBuilder, lathe, tubeYZ, squircle, anchor, part, tris, stroke, swatchUV, DIGIT_STROKES, DIAL_N });

@@ -5173,3 +5173,192 @@ one new program, the pose uploads while a trigger moves, the copy's 12 k triangl
 attitude and offset on a real Touch Plus controller: the drawn hand against the felt hand, with the smallest student's
 hand; the chip's and the tools' seats). Reference images for the two tools are not on a board yet (a torque device and
 an inflation device from a manufacturer's catalogue page): until then they are labelled `model`.
+
+### V.16 The hands kit, part 2: wall block, hand white cell, droplets, measure marks, time dial, platelet chip (D-060; T-012, 2026-12-12, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+`src/bio/hands-kit2.js`, loaded ONLY with `hands=1` (the lazy `hands` chunk, like `hands-kit.js`). What the hands work ON
+in beats H5, H6 and H7. Built to bio's phase-2 rulings (`docs/reviews/bio-2026-12-12-hands-phase2.md` 1.2, 1.4, 2.2,
+2.3, 3.2) and to the sim's frame (`src/sim/white-game.js`). Evidence `docs/research/evidence/T-012/art/` (dev view
+`?dev=u02-art&art=handskit2`, `look=seat | block<i> | cell<i> | top<i> | wheels | wheel<i> | chips | pinch | marks`,
+`wc=<x>,<y>,<squeeze>,<fill>[,<call>]`, `active=`, `age=`, `kit2test=1`: all dev only).
+
+#### V.16.1 Two looks, no new program, no texture
+
+| Look | Pieces | Drawn by |
+|---|---|---|
+| TISSUE | the wall block, the hand white cell, the droplets | `Bio_TreatmentModel` mode 2 (V.13, V.14.2: codes 40-46) on ONE material instance, the block's own, with its own `uWall`: the tray block is the far close-up's tissue. No stage lift (`uShow.y` 0; the close-up's 0.4 burnt the matrix out at 0.4 m) |
+| INSTRUMENT | measure marks, time dial, the call ring, the platelet chip | `Kit_HandsWorld` on the kit atlas (V.15.1); digits are the inflator's pen strokes written into preallocated quads (no canvas, no upload of a texture, no allocation) |
+
+The kit atlas's swatch block is now 24 px swatches (12 x 4, room for 48; before: 48 px, 12 swatches): thirteen used. The
+new one is **Platelet Grey `#BDB9B0`** (palette.js `plateletGrey`), used ONLY by the platelet chip: a model of a cell
+fragment drawn with the kit's material so that it costs no program; it is not an instrument colour and no tool may
+carry it. V.15.1's rule stands (no red, yellow / orange or plum in the kit). Frame 17: the first kit is unchanged.
+
+#### V.16.2 The wall block (`createWallBlock()`, H5)
+
+One mesh `Hand_WallBlock_Slab` in the group `Hand_WallBlock`: a block of artery wall in section, 0.30 m wide, 0.18 m
+tall, 0.04 m deep, standing on the tray (xr leans it back to the eye; the sheet uses 25 degrees). Frame: origin on the
+tray under the middle of the cut face's lower edge; x along the flow, y up, z to the student; the cut face is z = 0.
+
+Scale: **M 3,000**, the far close-up's own (`WALL_MAGNIFICATION`; the sim's block scale 0.003): 1 um = 3 mm, so the white
+cell is at its TRUE size on it (bio 1.2: "drawn = um x the block's M").
+
+| Part (top to bottom) | Look | Drawn size |
+|---|---|---|
+| Channel strip | plain plasma tone, no blood cells (F-217 (7)), fading at its two ends | 33 mm (11 um) |
+| Lining: ONE row of four cobblestone cells of the branch site's patch | 24-26 um long (F-035); each thickest over its nucleus and thinning to its edges: the sheet's surface dips 1.5 um over 9 um to every junction (a soft furrow, `dipUm` / `dipWidthUm`), the junction itself the close-up's fine line; the nucleus a real low dome (2.5 um, art estimate X-12) that the cut crosses, so every cell shows its cut nucleus on the face; three junctions at -72, 0, +72 mm | sheet 12 mm (DRAWN 4 um = 4 x its true 1 um, V.note.21) |
+| Inner layer | the close-up's solid matrix, a spindle cell where the pattern has one; no shader droplets (`uWall.y` 0: the droplets are the sim's) | 120 mm from the lining's surface to the elastic sheet (40 um; the real layer here is 100-138 um, V.13.1: shown at under half its depth); 108 mm under the lining |
+| Inner elastic sheet | bright, wavy, a few windows (V.13.2) | 7.5 mm |
+| Top of the muscle layer | cells cut across (V.13.2) | 19.5 mm |
+
+Why no long lined-up cells: the block is 100 um cut OUT OF the patch (270 um long in the close-up); the white cell
+rolls only along the patch (F-062, bio 1.2), and at 3,000 a long cell (42-55 um) would be half the block. The far
+close-up shows the patch among the long cells.
+
+API: `frame` = `{ x0, x1, liningY, restY0, deepY, sheetY }` plus `{ liningBottomY, channelTopY, z, cellRadius, scale }`
+(metres: -0.15, 0.15, 0.147, 0.1305, 0.0795, 0.0315; 0.135, 0.18, 0, 0.012, 0.003); `seams` (-0.072, 0, 0.072);
+`cells` / `anchors.cells` (Object3D `cells`, the block's own frame); `game` = `{ scale, block }` as `createWhiteGame`
+takes it (depths in um UNDER the lining's surface: floor 38.5 = the elastic sheet's highest crest, droplet band 10-36.5,
+seams -24 / 0 / 24); `surfaceY(x)` the lining's real surface at x. A depth d of the sim is y = `frame.liningY` - d.
+
+Wrong if: a gap, hole or notch between two lining cells (the furrow is a dip of the surface: the cells meet edge to
+edge at 2.5 um of the drawn 4); a nucleus that reads as a pit; any blood cell in the channel strip; fat under the
+elastic sheet; long lined-up cells claimed for this block.
+
+#### V.16.3 The hand white cell (`createHandWhiteCell(block)`, H5)
+
+The far close-up's white cell (V.14.2) at the same magnification, driven by the hand. One mesh `Cell_White_Hand` in the
+group `Hand_WhiteCell` (added to `block.cells`).
+
+| What | Look and rule | Source |
+|---|---|---|
+| Size | TRUE at M 3,000: 8 um = 24 mm fresh; by load L = 0..5: 8 / 11 / 14 / 17 / 20 / 23.4 um = 24 / 33 / 42 / 51 / 60 / 70 mm (`HAND_CELL.diameterUm`, `handCellRadius(fill)`, straight lines between the rows; `setFill(fill, radius)` takes the sim's own radius when given) | bio 1.2; F-020, F-084, F-075 |
+| In the channel | whole: Leuko Pearl, folded surface, no nucleus seen (D.3); it RIDES on the lining's real surface (over a nucleus dome, down into a junction's furrow) by itself; rolling turns it as an object (no upload) | F-020, F-023 |
+| Through the lining | ONLY at a junction: two lobes joined by a waist (2 um radius, 1.3 um at squeeze 1) between two lining cells; the waist is drawn at the NEAREST junction whatever x is, so the art cannot show a cell passing through a lining cell; nothing stays open or marked behind it. Pressed on a junction (`squeeze` > 0) it flattens and pushes a small foot through | bio 1.2; F-158, F-070, F-238 (1) |
+| In the wall | cut by the face like the tissue: pale cytoplasm, a slightly ruffled outline, the kidney nucleus (2.2 um radius: it does not grow) | F-022, bio 1.2 "outline stays ruffled" |
+| Fill 0..1 | it grows (above) and its section fills with pale yellow droplets, up to 12, the nucleus pushed to one side (35 degrees up, to the edge): size AND content, never a colour alone; never brown, never burst | bio 1.2 "Look by L"; F-075, F-094 |
+| The call (`setCalling(v)`) | ONE soft outline ring spreading from the cell: instrument Slate, 2.2 mm line thinning to nothing as it spreads from 1.08 to 1.83 radii (v 0..1; the caller runs it once in about 1.5 s; `true` = still at 0.4). No arcs, no speech mark, no glow, no flash (the first form, three "signal" arcs, was dropped for bio 1.4) | bio 1.4 |
+| Called cells | more of the same factory on the same block (bio: three, drawn to L = 2), each from the blood through a junction | bio 1.4; F-073 M-1 |
+
+`setPose({ x, y, squeeze, roll, flat })` (block metres): x, y the cell's CENTRE; the shape follows from y: free in the
+channel from `passY().above` (one radius over the lining) up, free in the wall from `.below` down, and between the two
+the share that is through = (above - y) / (above - below), which is the sim's `through`; `squeeze` = the sim's
+`seamOpen`; `flat` the sim's 1 .. 0.8. Wiring: `cell.setFill(o.fill, o.radius); cell.setPose({ x: o.x, y: liningY -
+o.y, squeeze: o.seamOpen, roll: o.roll, flat: o.flat })`.
+
+Wrong if: the cell is larger than a lining cell when fresh; a nucleus shows on the whole cell in the channel; the waist
+lies anywhere but on a junction; the junction stays open; the droplets inside glow or look golden; the call is anything
+but one plain ring.
+
+#### V.16.4 The droplets (`createDroplets(n, block)`, H5)
+
+Up to 24 clumps of changed cholesterol in the inner layer: 3.75 um = 11.25 mm (bio 1.2, as S2-04), the look of the
+droplets the far close-up's white cell takes up (code 46: Lipid Yellow into Foam Butter, a low dome, cut by the face;
+V.14.2: never golden). ONE mesh `Cell_Droplets_Hand` on the block's material. It is a batch, not an InstancedMesh: the
+block's program has no instancing path and an instanced copy would be one more program; the cost is the same one draw.
+`setDroplet(i, x, y, state, level)`: state `DROPLET.hidden | .free | .swallowed` (or the words); `level` 0..1 its size
+(the sim's `level`; about 0.5 for the small pale dot the cell hands on, bio 1.2; at most 0.6 for a droplet shown ON its
+way through a lining cell, F-217 (3)); `swallowed` is drawn in front of the cell's section while the sim moves it in
+(hide it when it has arrived: the cell's fill then shows it). Unchanged calls write nothing.
+
+#### V.16.5 The measure marks (`createMeasureMarks({ size, digit, glyphs })`, H6)
+
+Two bracket END MARKS (`markA`, `markB`), the thin link between them and a digits plate (`plate`), all flat in the
+group's XY plane, facing +Z; group `Tool_MeasureMarks`, to be put on the far section's face. No caliper is held: the
+student points at the two edges (bio 2.3: "touches, never dents, presses or marks the wall").
+
+| Part | Look | Size (default `size` 0.05 m) |
+|---|---|---|
+| Bracket | a bar OUTSIDE the span, its inner side ON the measured edge, two serifs into the span; Lagoon | 50 mm wide, 5 mm line (0.22 degree at 1.3 m), serifs 15 mm |
+| Link | a thin Lagoon line between the two marks | 3.5 mm (0.154 degree at 1.3 m: at the 0.15 floor; scale up for a farther section) |
+| Plate | Card face, Accent Deep edge, Ink digits; digits, '.', ',' and '-' only: no word, no unit | digits 30 mm (1.3 degree at 1.3 m), plate 116 x 51 mm for four characters |
+
+`setSpan(ax, ay, bx, by)` places and turns both marks, stretches the link and stands the plate beside the middle;
+`setValue(text)` writes the digits (the value is COMPUTED by the scene: bio 2.3, one decimal, decimal comma: «3,0»,
+«1,8», «0,8»; the words «Дотор өргөн: {W} мм» are the lesson's, on its own panel). A mark is turned by rewriting its
+twelve vertices, never as an object, so the dial's shading normal stays and both marks have the same tone (a turned
+object went dark: first try). Wrong if: a word or a unit on the plate; a typed value; a per cent; a mark that dents the wall.
+
+#### V.16.6 The time dial (`createTimeWheel()`, H6)
+
+Bio 2.2 names it «тохируулга» (a dial; never «дугуй»): a dial on the table with a crank knob, not a wheel of a
+vehicle: a solid disc, no rim, no spokes, no column. Group `Tool_TimeWheel`, origin on the tray under the axis (+Y);
+0.14 m across, 0.061 m tall, 0.19 m deep with the age plate on the student's side (+Z).
+
+| Part | Look | Size |
+|---|---|---|
+| Base | Slate plinth, a Card ring with TEN Ink ticks (one a year; the one at 12 o'clock longer and thicker) | radius 70 mm; ticks 1.6 mm wide (0.2 degree at 0.45 m) |
+| Disc | Accent Deep fluted edge (24 flutes: the turn shows), Raised top, a hub cap, ONE Ink pointer opposite the knob (the hand on the knob never covers it) | radius 48.5 mm, 14 mm thick |
+| Knob | steel stem, Lagoon round head (what the hand holds); anchor `grip` in its middle, turning WITH the disc | head 26 mm, 30 mm from the axis, top 61 mm over the tray |
+| Age plate | Card face on a Slate easel, tilted 52 degrees, Ink digits (up to three) | 50 x 27 mm, digits 15 mm (1.9 degree at 0.45 m) |
+
+`setAngle(rad)`: positive = clockwise seen from above = forward in time; 2 pi = ten years (bio 2.2: one turn = 10
+years, four turns 25 -> 65). At 0 the knob is on the student's side and the pointer on the long tick. `setAge(n)`: the
+read-out. `anchors` `{ grip, hub }` (`hub` on the axis at the disc's top). Forward only, the top rate and the stops at
+45 and 65 are the scene's (bio 2.2). Wrong if: it reads as a steering wheel; a word on it; the ticks carry numbers (a
+turn is a different decade each time).
+
+#### V.16.7 The platelet chip (`createPlateletChip()`, H7)
+
+A platelet at hand scale; group `Cell_PlateletChip` (the disc's face along +Z, like a token), anchor `grip` on the
+lower edge (`seatIn(chip, glove.anchors.pinch)`). Platelet Grey, the colour NEVER changes.
+
+| State | Shape | Size |
+|---|---|---|
+| Resting (`setActive(0)`) | a smooth lens-shaped disc, no pits, no bumps (D.2) | 30 x 8.4 mm = the lesson's 3.6 x 1.0 um (F-017) about 8,300 times |
+| Active (`setActive(1)`) | a rounded, slightly lumpy body of the lens' own volume (radius 9.8 mm, as S3-03's in clot.js) with EIGHT short arms, finger-like with round ends, 11-17 mm long (1.1-1.7 body radii; S3-03's spikes are about as long as the ball is wide), 4.8 mm thick at the root and 2.5 mm along their length; five round the rim, three out of the plane, none at the grip | art estimate X-12 |
+| Between | the body rounds up over 0..0.7, the arms grow from 0.3 on; 40 steps | - |
+
+It is not called a cell (Ruling P; bio 3.2). On the tray: five resting (bio 3.2); a placed one is active within 0.5 s
+(the scene). The far section draws its own plug: no instanced variant here. Wrong if: activation shows by colour; a
+resting platelet with bumps; arms as sharp thorns or blades.
+
+#### V.16.8 What is exaggerated and how it must be labelled
+
+| Piece | `userData.exaggeration` | What is not true to size | Label it needs (the lesson's, bio's wording) |
+|---|---|---|---|
+| Wall block | `model`, `enlarged`; `userData.enlarged` `{ lining: 4, droplets, innerLayerShown: 0.4 }`; `userData.magnification` 3000 | the lining sheet 4 x its thickness; the inner layer at 40 of its 100-138 um; the channel strip a token height; droplets enlarged | «Загвар» while it is in view; V.note.21 in the strip's turns; NOTE.note.5 / NOTE.note.14 for the droplets; «{M}×» = 3000 if a scale is shown (no scale value, F-217 (1)) |
+| Hand white cell | `model`, `enlarged-droplets`; ring `model-marks` | the cell is TRUE at the block's M; the droplets inside are enlarged like those outside; the ring is a mark, not tissue | V.note.4 / WCEL.note.1 as bio 1.4; the ring needs no label of its own |
+| Droplets | `enlarged-droplets` | 3.75 um clumps for particles of 30-400 nm (F-216) | NOTE.note.5 / NOTE.note.14 |
+| Platelet chip | `model`, `enlarged`; `userData.enlarged.platelet` 8333 | about 8,300 times, far larger than the far model's cells | NOTE.note.30 in the strip's turns (bio 3.2) |
+| Measure marks, time dial | `model` | instruments | none (no word, no unit on them) |
+
+#### V.16.9 Cost (desktop counts; `numbers.txt` in the evidence folder)
+
+| Item | Triangles | Draws | Uploads |
+|---|---|---|---|
+| Wall block | 632 | 1 | none after the build |
+| Hand white cell | 1,300 | 1 (+1, 80 triangles, while the ring shows) | 33.3 kB when the SHAPE changes (passing, filling, pressing); 0 for a free cell that moves or rolls (measured: 0 writes in 100 moves in the channel with a changing roll, 0 in the wall) |
+| Droplets (24) | 384 | 1 | 204 B a changed droplet, one upload a frame |
+| Measure marks | 170 | 4 | 12 vertices a mark on `setSpan`; the digit quads on `setValue` |
+| Time dial | 1,593 | 3 | the digit quads on `setAge`; a turn is a rotation |
+| Platelet chip | 992 | 1 | 13.3 kB a changed step of 40 |
+
+Programs: 0 added on route V with `hands=1` (`Bio_TreatmentModel` is the section's and the close-up's, `Kit_HandsWorld`
+the first kit's); textures: 0 added. A beat in the frame: H5 at most 7 draws and 6.3 k triangles (block, cell, droplets,
+ring, three called cells); H6 11 draws and 1.9 k (dial, two mark sets); H7 5 draws and 5.0 k (five chips). Bytes (terser,
+gzip -9, each file alone): `hands-kit2.js` 24,263 B minified, 10,046 B gzip; `hands-kit.js` +171 B / +106 B gzip. Only
+the dev view imports `hands-kit2.js` today: no route bundle changes until the `hands` chunk imports it. No perf run and
+no route audit were made (battery discipline); `tools/check.sh` green.
+
+#### V.16.10 Evidence, reviews and device checks owed
+
+Looked at (2026-12-12): `01-sheet-overview`, `02` / `03` / `04` the block as the student has it on the tray (0.36 m in
+front, 0.34 m below the eye) with the cell on the lining, passing, and full with its ring and a called cell on its way
+in, `05-cell-rides-on-nucleus-dome`, `06-cell-pressed-on-junction-foot`, `07-cell-passing-between-two-lining-cells`,
+`08-cell-in-wall-load-2`, `09-cell-load-3-ring-spread-07`, `10-cell-full-load-5-ring`,
+`11-lining-from-above-furrows-domes`, `12-time-wheels-25-38-52`, `13-time-wheel-close`, `14-platelet-chips-0-05-1`,
+`15-platelet-chip-in-pinch`, `16-measure-marks-bio-table` (spans 43.5 / 26.3 / 10.9 cm with «3,0» / «1,8» / «0,8»: bio's
+table 2.3 as a stand-in on a dev board), `17-first-kit-sheet-after-swatch-grid`. Self-test (`kit2test=1`): 3,606 poses
+through the lining, no NaN, largest silhouette change in one step 1 %.
+
+Known limits: seen from under about 10 degrees over the lining the top surface shows faint bands (the haze gradient at a
+grazing angle; not seen from the tray's view); a fresh cell on the tray is 24 mm (3.4 degrees at 0.4 m), not the 3-4 cm
+the brief asked for, because bio fixed its size to the block's M; the block is 0.18 m tall, not 0.16 (the full cell is
+70 mm and needs the depth).
+Owed: bio (the block's proportions and the furrow against F-035 / F-212; the foot at a pressed junction; the ring;
+the chip's arms against S3-03); render (33 kB a frame while the cell passes or fills, the block at 0.4 m: the
+close-up's fragment near the eye); xr (the block's lean and place on the tray, the chip's seat in the pinch, the dial's
+knob against the glove); device: bio's Part 6 rows b, d, e, g. Not built here: the wipe test (nothing to draw: bio 2.4),
+the caliper as a held tool (replaced by the marks), H7's plug (the far section's).
+
