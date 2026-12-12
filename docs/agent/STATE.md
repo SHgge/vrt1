@@ -39,8 +39,7 @@ HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratch
     UI_RULES J.26, device-check ids: src/core/*, src/scenes/u02-world.js, hands-rescue.js, twin-lab.js, scene-hands*.js,
     audit-run.js, UI_RULES, DEVICE_CHECKS.
   cell-lookdev-artist -> bio #10 (wire handle), #13, #16, #18: src/bio/hands-kit.js, src/dev/scene-u02-art.js, ART_BIBLE.
-- V4 QA 773868c: M-1..M-4, m-1, m-5 fixed and proven on the route; m-2, m-3, m-4, m-6 open.
-- Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
+- V4 QA 773868c: majors fixed and proven; m-2, m-3, m-4, m-6 open. Not ours: MASTER_PROMPT.md, st1/st2.txt, emergency.js EOF.
 
 ## Waiting on user
 
