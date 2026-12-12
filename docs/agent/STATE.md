@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-12 18:33 +0800 | HEAD at update: f2286bc (+ this commit) | Branch: dev
+Updated: 2026-12-12 19:00 +0800 | HEAD at update: 036aedd (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -39,8 +39,9 @@ MacBook on AC power since about 18:30 (charging).
 
 ## Uncommitted work expected
 
-- T-012 wave 1 RUNNING: bio -> docs/reviews/bio-2026-12-12-hands-phase2.md, FACTS, SCRIPT 47; sim -> src/sim/white-game.js,
-  platelet-crew.js, channel-measure.js, audits-v31.js; art -> src/bio/hands-kit.js, scene-u02-art.js, ART_BIBLE V.16. Not ours: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
+- T-012 wave 1: bio DONE 036aedd (docs/reviews/bio-2026-12-12-hands-phase2.md, SCRIPT 47, packs). RUNNING (snapshot refs/wip/20261212-190026):
+  sim -> src/sim/white-game.js, platelet-crew.js, channel-measure.js, audits-v31.js; art -> src/bio/hands-kit.js (or hands-kit2.js),
+  scene-u02-art.js, ART_BIBLE V.16. Then xr scene modules (hands-white.js, hands-time.js, hands-platelets.js). Not ours: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
 
 ## Waiting on user
 
