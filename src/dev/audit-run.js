@@ -29,6 +29,9 @@
  *       a target, its matrix unchanged, drawing LIVE if and only if the
  *       session state's `monitorLive`; `monitorLive` false in every calm
  *       state                                                        UI-44
+ *       Route V: every frame of every step of the plan (the ids of
+ *       src/lesson/plan-u02.js `U02_STEPS`: W*, and with hands=1 the hand
+ *       beats H*, which the string comparison with 'S0-04' used to leave out)
  *   label-strip  sampled every 20 frames while the artery is shown and the
  *       session runs: the strip is visible and its four values equal
  *       stripContent() of the simulation's own magnification, time mode,
@@ -92,6 +95,7 @@ import {
 } from '../sim/params.js';
 import { MAG_MARKS, ageClock, lapseValue, magValue, replayValue, scaleValue, stripContent, thinValue, timeValue } from '../scenes/strip-values.js';
 import { META, STRINGS, TEMPLATES, fill, groupDigits } from '../lesson/strings.js';
+import { U02_STEPS, inForm, planMoments } from '../lesson/plan-u02.js';
 import { ZONES, angularRect, rectInZone, slopeStageCheck } from '../core/layout.js';
 import { auditCaptureOnPatch, auditLesion } from '../sim/audits-lesion.js';
 import { auditFlowAngularSpeed, auditHeadKeepout } from '../sim/audits.js';
@@ -578,9 +582,16 @@ export function startAuditRun(globals, frameHooks) {
 	const mon = { frames: 0, mismatch: [], liveInCalm: [], hidden: [], moved: [], isTarget: false, live: 0, paused: 0, from: null };
 	let monMatrix = null;
 	let monitorStarted = false;
+	// Scene 0 shows the monitor from S0-04 on. Route V has no Scene 0: its
+	// monitor stands from the first step, and its steps are the plan's ids
+	// (W*; with hands=1 also the hand beats H0-01, H1-01, H8-01, HT-01, which
+	// sort BEFORE 'S0-04': until 2026-12-12 no frame of a hand beat was
+	// watched). The W* steps are watched exactly as before.
+	const U02_IDS = v ? new Set(U02_STEPS.map((s) => s.id)) : null;
+	const monitorOn = (step) => (U02_IDS ? U02_IDS.has(step) : step >= 'S0-04');
 	function sampleMonitor(ctx) {
 		if (!monitorStarted) {
-			if (ctx.step === 'S0-04' || (ctx.step !== '-' && ctx.step > 'S0-04')) {
+			if (monitorOn(ctx.step)) {
 				monitorStarted = true;
 				mon.from = { frame, step: ctx.step };
 			} else return;
@@ -588,7 +599,7 @@ export function startAuditRun(globals, frameHooks) {
 		if (veilAmount() >= 1) return;
 		// Scene 0 shows the monitor from S0-04 on; after "start this scene
 		// again" the scene is back before it (S0-01 to S0-03).
-		if (ctx.step < 'S0-04') return;
+		if (!monitorOn(ctx.step)) return;
 		// D-049 (UI_RULES J.20 ruling 11): route V hides the empty monitor at L3
 		// and at its wall close-up L3W (D-052, ruling 13: the same UI band).
 		if (v && v.world && (v.world.place === 'L3' || v.world.place === 'L3W') && !isEffectivelyVisible(monitor.group)) {
@@ -1514,6 +1525,42 @@ export function startAuditRun(globals, frameHooks) {
 	 *       lower edge >= 1.0 above the L3 card band's top (SECTION_UI.top),
 	 *       nothing nearer than 0.75 m; (e) back at the section the age is the
 	 *       plan's end and the section's particles are drawn
+	 * THE ROUTE AS PLANNED (2026-12-12, T-011): no row holds a fixed V4 step
+	 * list. `visitPlan()` is the plan's own step list (src/lesson/plan-u02.js
+	 * `planMoments`) for the lesson's route, Scene 3 preset, quiz and hands
+	 * flag (u02.report()). A beat the plan does not contain is "not on this
+	 * route": reported in the row's text, never failed (route `hands` has no
+	 * W4, so no wall close-up; with hands=1 HT-01 stands for W9-01 / W10-01).
+	 * A beat the plan contains must be reached and completed, as before; a
+	 * V4 step that is played although its hand beat is planned (the beat's
+	 * surface said no) is judged as played. With hands=0 on routes main /
+	 * short / demo / demo5 every expectation is the one it was.
+	 *   u02-hands-lesson  only with `hands=1` (V5, SCENES part Y): (a) every
+	 *       hand beat of the plan (H0-01, H1-01, H8-01, HT-01) reached and
+	 *       completed (done with an act, or left by the pause handle's Skip),
+	 *       none given way to its V4 step, the steps first reached in plan
+	 *       order; (b) no REWARD_CUES id in the cue log from the frame before
+	 *       H1-01's artery is seen shut to the frame of its release, nor
+	 *       inside H8-01 up to the last frame in which the flow was not back
+	 *       (the flow's own return sound is the world's and is not a reward
+	 *       cue; reward cues elsewhere inside a hand beat are reported);
+	 *       (c) every RESC.tmpl.1 on screen carries 50, 20, 15 or 10, one per
+	 *       finished run and equal to the log's `saved` (a call at once 50,
+	 *       the replay's 120 minutes 15); (d) every lab result and every
+	 *       logged run has counts from 11, 9, 7, 5, the fixed ones of D-059
+	 *       for its number of habits, the healthier group never higher, and
+	 *       TWIN.tmpl.1 shows exactly those; (e) the required lines:
+	 *       HAND.fbr.4 after every release (beat done), RESC.fbr.2 and
+	 *       RESC.fbr.3 after every return of the flow and RESC.fbr.7 directly
+	 *       after a replay's result (beat done), TWIN.pan.2 before the pull
+	 *       (beat done), TWIN.tmpl.1 the first result line at every result.
+	 *       How the driver left each beat is read from the run itself and
+	 *       said in the row: `done` by a hand (the stand-in), `done` with the
+	 *       hands' work done by the surface's own skip() (driver `hs=world`:
+	 *       the result says `skipped`), or `skipped` by the pause handle
+	 *       (then only: the copy away / the section reopened and the tray
+	 *       away / the lab away, the log's `skipped` mark, and the lines of
+	 *       a result the lab finished itself).
 	 *   u02-w7-pages  every new page of W7-01 with the tool lever shown (bio
 	 *       2026-12-11): (a) a stent-hold page has no value line and no bold
 	 *       (D-1); (b) when the loop starts at the balloon (wire pre-placed:
@@ -1523,6 +1570,43 @@ export function startAuditRun(globals, frameHooks) {
 	 */
 	function createU02Watch() {
 		const w = v.world;
+		/**
+		 * The route AS PLANNED for this visit: the plan's own steps in lesson
+		 * order for the lesson's route, Scene 3 preset, quiz and hands flag.
+		 * `why(id)`: null when the plan contains the step, else the reason it
+		 * is not on this route.
+		 */
+		let planMemo = null;
+		function visitPlan() {
+			if (planMemo) return planMemo;
+			const rep = v.report();
+			const hands = !!(rep.hands && rep.hands.flag);
+			const steps = [];
+			for (const m of planMoments(rep.route, rep.s3, rep.quiz, hands)) for (const s of m.steps) steps.push(s);
+			const byId = new Map(steps.map((s) => [s.id, s]));
+			const why = (id) => {
+				const s = byId.get(id);
+				if (!s) return 'not a step of the plan';
+				if (!s.on.includes(rep.route)) return `not on route ${rep.route}`;
+				if (s.quiz && rep.quiz !== 'vr') return `quiz=${rep.quiz}`;
+				if (!s.offered()) return `s3=${rep.s3}`;
+				if (!inForm(s, hands)) return s.hands === true ? 'hands=0' : `${s.beat} stands for it`;
+				return null;
+			};
+			const has = (id) => why(id) === null;
+			planMemo = {
+				route: rep.route,
+				hands,
+				ids: steps.map((s) => s.id),
+				why,
+				has,
+				/** The plan's steps of this visit at a level. */
+				at: (level) => steps.filter((s) => s.level === level && has(s.id)).map((s) => s.id),
+				/** "W9-01 (HT-01 stands for it), ..." for a row's text. */
+				off: (ids) => ids.filter((id) => !has(id)).map((id) => `${id} (${why(id)})`),
+			};
+			return planMemo;
+		}
 		const far = stage.uiRoot && stage.uiRoot.name === 'UI_Far' ? stage.uiRoot : scene.getObjectByName('UI_Far');
 		const ROOM_LEVELS = ['L0', 'L1', 'L2', 'L3', 'L3W'];
 		const EYES = [
@@ -1826,6 +1910,20 @@ export function startAuditRun(globals, frameHooks) {
 			const plan = wallPlan;
 			const en = wall.enters;
 			const ex = wall.exits;
+			// The close-up is W4's (the plan's steps at L3W): a route whose plan
+			// has none never enters it.
+			const P = visitPlan();
+			const atWall = P.at('L3W');
+			if (!atWall.length && !en.length) {
+				list.push({
+					id: 'u02-wall-closeup',
+					pass: true,
+					detail: `not on this route: the plan for route ${P.route}${P.hands ? ' with hands=1' : ''} has no step at L3W (W4-01: ${P.why('W4-01')}); the close-up was never entered, as planned (${wall.frames} frames at L3W)`,
+					data: { planned: false, enters: en, exits: ex },
+				});
+				return;
+			}
+			if (!atWall.length) probs.push(`the close-up was entered though the plan for route ${P.route} has no step at L3W`);
 			if (!en.length) probs.push('the close-up was never entered');
 			for (const e of en) {
 				if (e.step !== 'W4-01') probs.push(`entered in ${e.step} (want W4-01)`);
@@ -2134,17 +2232,27 @@ export function startAuditRun(globals, frameHooks) {
 		function finishV4(list) {
 			if (!w.cut || !w.cut.closeUp || !w.cut.closeUp.white) return;
 			const probs = [];
+			// The parts follow the plan: the close-up's targets, lining and white
+			// cell need a step at L3W (W4-01..W4-03), the compare needs W4-04.
+			const P = visitPlan();
+			const cuPlanned = P.at('L3W').length > 0;
+			const comparePlanned = P.has('W4-04');
+			const off = [];
+			if (!cuPlanned) off.push(`the close-up's targets, lining and white cell (no step at L3W; W4-01: ${P.why('W4-01')})`);
+			if (!comparePlanned) off.push(`the compare (W4-04: ${P.why('W4-04')})`);
 			const T = v4.targets;
-			if (!T) probs.push('targets not measured at L3W');
-			else {
+			if (!T) {
+				if (cuPlanned) probs.push('targets not measured at L3W');
+			} else {
 				if (!T.site || !T.site.onPatch) probs.push(`Closeup_Lining_Site not on the patch: ${JSON.stringify(T.site)}`);
 				if (T.site && (T.site.yaw[1] - T.site.yaw[0] < 3 || T.site.elev[1] - T.site.elev[0] < 3)) probs.push(`Closeup_Lining_Site under 3 x 3 degrees: ${JSON.stringify(T.site)}`);
 				if (!T.white || T.white.w < 3 || T.white.h < 3) probs.push(`Cell_White_Closeup proxy ${JSON.stringify(T.white)}`);
 				if (!T.streak || T.streak.w < 3 || T.streak.h < 3) probs.push(`Section_Streak proxy ${JSON.stringify(T.streak)}`);
 			}
 			const Ln = v4.lining;
-			if (Ln.mode === null) probs.push('lining: never at L3W');
-			else {
+			if (Ln.mode === null) {
+				if (cuPlanned) probs.push('lining: never at L3W');
+			} else {
 				if (!Ln.atHold) probs.push('lining: no close-up hold seen');
 				else if (Ln.atHold.target !== 1 || Ln.atHold.sim !== 1) probs.push(`lining: the hold ran with state ${JSON.stringify(Ln.atHold)} (want 1 set by the press before the hold)`);
 				const end = Ln.atExit || Ln.last;
@@ -2153,8 +2261,9 @@ export function startAuditRun(globals, frameHooks) {
 				else if (Ln.reachedS > 2.5) probs.push(`lining: marks took ${Ln.reachedS} s (want about 1.5)`);
 			}
 			const Wh = v4.white;
-			if (Wh.mode === null) probs.push('white cell: never reached (no L3W frame at the last age)');
-			else if (Wh.mode === 'probe') probs.push(...Wh.probe.problems.map((x) => `white probe: ${x}`));
+			if (Wh.mode === null) {
+				if (cuPlanned) probs.push('white cell: never reached (no L3W frame at the last age)');
+			} else if (Wh.mode === 'probe') probs.push(...Wh.probe.problems.map((x) => `white probe: ${x}`));
 			else {
 				if (!Wh.states.has('STUCK')) probs.push(`white cell (lesson): never STUCK (${[...Wh.states].join(' ')})`);
 				if (!Wh.stuck || !Wh.stuck.inside) probs.push(`white cell (lesson): not inside the wall ${JSON.stringify(Wh.stuck)}`);
@@ -2162,12 +2271,13 @@ export function startAuditRun(globals, frameHooks) {
 				if (Wh.clockBad && Wh.clockBad.length) probs.push(`white cell (lesson): rolling / waiting under the clock ${JSON.stringify(Wh.clockBad.slice(0, 3))} (want STRIP.fld.time.2)`);
 			}
 			const C = v4.compare;
-			if (C.mode === null) probs.push('compare: never at the section at 65 before the tear');
-			else if (C.mode === 'probe') probs.push(...C.probe.problems.map((x) => `compare probe: ${x}`));
+			if (C.mode === null) {
+				if (comparePlanned) probs.push('compare: never at the section at 65 before the tear');
+			} else if (C.mode === 'probe') probs.push(...C.probe.problems.map((x) => `compare probe: ${x}`));
 			if (C.atTear && (C.atTear.comparing || Math.abs(C.atTear.modelAge - C.atTear.holdAge) > 1e-6)) probs.push(`compare: the tear began on a compared section ${JSON.stringify(C.atTear)}`);
-			const P = v4.pod;
-			if (P.samples && P.bad.length) probs.push(`pod: ${JSON.stringify(P.bad.slice(0, 3))}`);
-			if (P.blocked.size) probs.push(`pod parts in front of UI: ${[...P.blocked].join(', ')}`);
+			const Pd = v4.pod;
+			if (Pd.samples && Pd.bad.length) probs.push(`pod: ${JSON.stringify(Pd.bad.slice(0, 3))}`);
+			if (Pd.blocked.size) probs.push(`pod parts in front of UI: ${[...Pd.blocked].join(', ')}`);
 			list.push({
 				id: 'u02-v4-world',
 				pass: !probs.length,
@@ -2175,7 +2285,8 @@ export function startAuditRun(globals, frameHooks) {
 					`targets ${JSON.stringify(T)}; lining ${Ln.mode} (at the hold ${JSON.stringify(Ln.atHold)}, marks in ${Ln.reachedS} s, after ${JSON.stringify(Ln.atExit ? { value: Ln.atExit.value, art: Ln.atExit.art, sim: Ln.atExit.sim } : null)}); ` +
 					`white ${Wh.mode}${Wh.mode === 'probe' ? ` (${Wh.probe.steps.map((x) => `${x.what}:${x.state}`).join(' ')}; target ${JSON.stringify(Wh.probe.target)}; in the wall ${JSON.stringify(Wh.probe.stuck)})` : ` (${[...Wh.states].join(' ')}; ${JSON.stringify(Wh.stuck)})`}; ` +
 					`compare ${C.mode}${C.mode === 'probe' ? ` (${C.probe.steps.map((x) => `${x.what}: model ${x.modelAge} hold ${x.holdAge} ${x.state}${x.v19 ? ' V.note.19' : ''}`).join(', ')})` : ''}${C.atTear ? `, at the tear ${JSON.stringify(C.atTear)}` : ''}; ` +
-					`pod ${P.form} (${P.samples} samples${P.blocked.size ? '' : ', no pod part in front of a UI mesh'})` +
+					`pod ${Pd.form} (${Pd.samples} samples${Pd.blocked.size ? '' : ', no pod part in front of a UI mesh'})` +
+					(off.length ? `; not on this route (reported, not judged): ${off.join('; ')}` : '') +
 					(probs.length ? `; PROBLEMS: ${probs.join('; ')}` : ''),
 				data: v4,
 			});
@@ -2252,10 +2363,148 @@ export function startAuditRun(globals, frameHooks) {
 			if (c.next) add(c.next.label);
 			return out;
 		}
+		// ── V5 hand beats (T-011, D-057..D-059; SCENES part Y): row
+		// u02-hands-lesson, only with `hands=1` on the link. Watched every
+		// frame through the lesson's own surface `world.hands` (the world's or
+		// the driver's stand-in: the same flags): H1-01's squeeze (`heart.
+		// shutNow`), the section's flow in H8-01 (the world's `cut.flowBack`,
+		// the story's `tools.flowBack`, the rescue's `step` / `done`), the twin
+		// lab's phase and `result`; every page of a hand beat with its SCRIPT
+		// row (by its first line) and the number a result line carries; every
+		// reward cue of the run with its time.
+		const HAND_STEPS = U02_STEPS.filter((s) => s.hands === true).map((s) => s.id);
+		const HAND_SET = new Set(HAND_STEPS);
+		/** bio A.3 (F-229): {SAVED} is 50 / 20 / 15 / 10 by when help was
+		 *  called; the lesson's two calls: at once, and the replay's 120 min. */
+		const SAVED_SET = [50, 20, 15, 10];
+		const SAVED_BY_WAIT = { 0: 50, 120: 15 };
+		/** D-059 (bio ruling R-1): the count is fixed by the number of habits. */
+		const TWIN_SET = [11, 9, 7, 5];
+		const VALUE_KEY = { 'RESC.tmpl.1': 'SAVED', 'TWIN.tmpl.1': 'TW' };
+		/** The lines a twin result brings (hands-beats.js `twinLines`, the rerun's line). */
+		const TWIN_RESULT_ROWS = new Set(['TWIN.tmpl.1', 'TWIN.fig.1', 'TWIN.cap.2', 'TWIN.fbr.1', 'TWIN.fbr.2', 'TWIN.fbr.4', 'TWIN.fbr.5', 'TWIN.fbr.6', 'TWIN.btn.1']);
+		const hw =
+			new URLSearchParams(location.search).get('hands') === '1'
+				? { step: null, prevT: null, rows: null, pages: [], after: {}, sq: null, squeezes: [], dry: null, dries: [], pullAt: null, twinRuns: 0, results: [], rewards: [], heard: {}, err: null }
+				: null;
+		const nbsp = (x) => x.replace(/\u00A0/g, ' ');
+		/** First line -> SCRIPT row of the hand beats' rows. */
+		function handRows() {
+			if (hw.rows) return hw.rows;
+			hw.rows = new Map();
+			const ids = Object.keys(META)
+				.filter((k) => /^(HAND|RESC|TWIN)\.(cap|pan|fbr|fig|tmpl|btn)\./.test(k))
+				.concat(['HAB.card.1', 'HAB.card.2', 'HAB.card.3', 'RISK.card.9', 'RISK.card.10', 'RISK.fbw.4', 'S5-05.pan.1']);
+			for (const id of ids) {
+				const m = META[id];
+				if (!m) continue;
+				const T = m.placeholders ? TEMPLATES : STRINGS;
+				const first = m.lines === 1 ? T[id] : T[`${id}/1`];
+				if (typeof first === 'string' && !hw.rows.has(nbsp(first))) hw.rows.set(nbsp(first), id);
+			}
+			return hw.rows;
+		}
+		/** The number a result line carries: { raw, value } (value NaN when
+		 *  the place of the placeholder is not a whole number). */
+		function handValue(id, l) {
+			const key = VALUE_KEY[id];
+			const m = META[id];
+			if (!key || !m) return null;
+			for (let i = 1; i <= m.lines; i++) {
+				const tpl = m.lines === 1 ? TEMPLATES[id] : TEMPLATES[`${id}/${i}`];
+				const line = l[i - 1];
+				if (typeof tpl !== 'string' || typeof line !== 'string' || !tpl.includes(`{${key}}`)) continue;
+				const [a, b] = nbsp(tpl).split(`{${key}}`);
+				const text = nbsp(line);
+				if (!text.startsWith(a) || !text.endsWith(b) || text.length < a.length + b.length) return { raw: text, value: NaN };
+				const raw = text.slice(a.length, text.length - b.length);
+				return { raw, value: /^\d+$/.test(raw) ? Number(raw) : NaN };
+			}
+			return { raw: '', value: NaN };
+		}
+		function handPage(step, c) {
+			const l = c.lines || c.body || [];
+			const first = typeof l[0] === 'string' ? nbsp(l[0]) : null;
+			const id = first !== null ? handRows().get(first) || null : null;
+			const rec = { step, frame, id: id || (first !== null ? `«${first.slice(0, 40)}»` : '-') };
+			const val = id ? handValue(id, l) : null;
+			if (val) {
+				rec.value = val.value;
+				rec.raw = val.raw;
+			}
+			if (hw.pages.length < 800) hw.pages.push(rec);
+		}
+		const activeOf = (x) => (!x ? null : typeof x.active === 'boolean' ? x.active : typeof x.status === 'function' ? !!x.status().active : null);
+		/** The section's flow is back: the world's own word, the story's, or
+		 *  the rescue surface's (the stand-in drives no section). */
+		function flowBackNow(H) {
+			const cut = w.cut;
+			if (cut && (cut.flowBack === true || (cut.story && cut.story.tools && cut.story.tools.flowBack === true))) return true;
+			const r = H && H.rescue;
+			return !!r && (r.done === true || r.step === 'flow' || r.step === 'done');
+		}
+		function sampleHands(step, now) {
+			const H = w.hands || null;
+			const prev = hw.prevT === null ? now : hw.prevT;
+			hw.prevT = now;
+			if (step !== hw.step) {
+				// What stands in the first frame after a hand beat (the last time it ran).
+				if (HAND_SET.has(hw.step)) hw.after[hw.step] = { frame, next: step, flow: flowBackNow(H), heart: activeOf(H && H.heart), rescue: activeOf(H && H.rescue), twin: activeOf(H && H.twin), place: w.place };
+				hw.step = step;
+			}
+			// H1-01: a squeeze = the artery shut, from the frame before it is
+			// seen shut to the frame in which it is seen open again.
+			const shut = step === 'H1-01' && !!(H && H.heart && H.heart.shutNow === true);
+			if (shut && !hw.sq) {
+				hw.sq = { from: prev, fromFrame: frame, to: null, toFrame: null, left: false };
+				if (hw.squeezes.length < 40) hw.squeezes.push(hw.sq);
+			} else if (!shut && hw.sq) {
+				hw.sq.to = now;
+				hw.sq.toFrame = frame;
+				hw.sq.left = step !== 'H1-01';
+				hw.sq = null;
+			}
+			// H8-01: the flow not back, from the frame before it is first seen
+			// so to the LAST frame in which it is so (a cue of the frame in
+			// which the flow returns is the return's, not "before" it).
+			const dry = step === 'H8-01' && !flowBackNow(H);
+			if (dry) {
+				if (!hw.dry) {
+					hw.dry = { from: prev, fromFrame: frame, to: now, toFrame: frame, back: null };
+					if (hw.dries.length < 20) hw.dries.push(hw.dry);
+				} else {
+					hw.dry.to = now;
+					hw.dry.toFrame = frame;
+				}
+			} else if (hw.dry) {
+				// The flow came back in this frame (null: the beat was left dry).
+				const facts = H && H.rescue && H.rescue.result ? H.rescue.result.facts : null;
+				hw.dry.back = step === 'H8-01' ? { frame, bySurface: !!(facts && facts.skipped === true) } : null;
+				hw.dry = null;
+			}
+			// HT-01: the first frame the lab is past its set-up (a pull, or a
+			// result of its own skip()), and every result as the lab gives it.
+			const lab = step === 'HT-01' && H ? H.twin : null;
+			if (lab && lab.active === true) {
+				const ph = lab.phase;
+				if (hw.pullAt === null && (ph === 'pull' || ph === 'settle' || ph === 'result')) hw.pullAt = { frame, phase: ph };
+				const res = lab.result;
+				const n = res && Number.isFinite(res.runs) ? res.runs : 0;
+				if (n > hw.twinRuns && hw.results.length < 20) hw.results.push({ frame, hA: res.hA, hB: res.hB, kA: res.kA, kB: res.kB, bySurface: res.skipped === true });
+				hw.twinRuns = n;
+			} else if (lab) hw.twinRuns = 0;
+		}
 		function sampleV4Lesson(ctx) {
 			const step = ctx.step;
 			const now = performance.now();
 			if (!ls.firstAt[step]) ls.firstAt[step] = frame;
+			if (hw && !hw.err) {
+				try {
+					sampleHands(step, now);
+				} catch (err) {
+					hw.err = `sample: ${err && err.message ? err.message : err}`;
+				}
+			}
 			if (DISEASE.test(step)) {
 				if (ls.window.from === null) ls.window.from = now;
 				ls.inWindow = true;
@@ -2275,12 +2524,28 @@ export function startAuditRun(globals, frameHooks) {
 				const t = L.t[k];
 				const inside = ls.window.from !== null && t >= ls.window.from && (ls.inWindow || (ls.window.to !== null && t <= ls.window.to));
 				if (inside && REWARD_CUES.includes(L.id[k]) && ls.rewardHits.length < LIST_MAX) ls.rewardHits.push({ id: L.id[k], step, frame });
+				if (hw) {
+					// Every reward cue of the run with its own time; the cues heard
+					// while a hand beat is the step, counted by id.
+					if (REWARD_CUES.includes(L.id[k]) && hw.rewards.length < 400) hw.rewards.push({ id: L.id[k], t, step, frame });
+					if (HAND_SET.has(step)) {
+						const heard = (hw.heard[step] = hw.heard[step] || {});
+						heard[L.id[k]] = (heard[L.id[k]] || 0) + 1;
+					}
+				}
 			}
 			const sh = stage.shown;
 			if (sh && sh.content && sh.content !== ls.last) {
 				ls.last = sh.content;
 				const pieces = pageText(sh.content);
 				const text = pieces.join(' | ');
+				if (hw && !hw.err && HAND_SET.has(step)) {
+					try {
+						handPage(step, sh.content);
+					} catch (err) {
+						hw.err = `page: ${err && err.message ? err.message : err}`;
+					}
+				}
 				checkRows(step, pieces);
 				ls.pages.push({ step, kind: sh.kind, text: text.slice(0, 90) });
 				if (ls.pages.length > 400) ls.pages.shift();
@@ -2308,13 +2573,23 @@ export function startAuditRun(globals, frameHooks) {
 			const recs = engine.records.filter((r) => !r.private);
 			const status = Object.fromEntries(recs.map((r) => [r.id, r.status]));
 			const playedOk = (id) => status[id] === 'done' || status[id] === 'skipped';
-			const want = ['W0-03', 'W4-01', 'W4-02', 'W4-03', 'W4-04', 'W6-01', 'W9-01', 'W12-01'];
-			if (rep.quiz === 'vr') want.push('W11-01', 'W11-02', 'W11-03', 'W11-04', 'W11-05', 'W11-06');
-			if (rep.route === 'main' || rep.route === 'short') want.push('W6-02', 'W10-01');
+			// The beats this row watches, in the order of its text; judged are
+			// the ones the plan of THIS visit contains (route, Scene 3 preset,
+			// quiz, hands: `visitPlan`). The rest is "not on this route".
+			const P = visitPlan();
+			const V4_BEATS = ['W0-03', 'W4-01', 'W4-02', 'W4-03', 'W4-04', 'W6-01', 'W9-01', 'W12-01', 'W11-01', 'W11-02', 'W11-03', 'W11-04', 'W11-05', 'W11-06', 'W6-02', 'W10-01'];
+			const want = V4_BEATS.filter(P.has);
+			const off = P.off(V4_BEATS);
 			if (rep.wrapUp || rep.stopNow) probs.push(`presets fired (wrapUp ${rep.wrapUp}, stop ${rep.stopNow}): the run is not a full path`);
 			for (const id of want) if (!playedOk(id) && !(status[id] === 'not offered' && /^(W6-02|W10-01)$/.test(id))) probs.push(`${id} ${status[id] || 'never reached'}`);
+			// A V4 step the plan does not contain but the run played (its hand
+			// beat gave way): judged as played.
+			const extra = V4_BEATS.filter((id) => !P.has(id) && status[id] && status[id] !== 'not offered');
+			for (const id of extra) if (!playedOk(id)) probs.push(`${id} ${status[id]} (played though not planned: ${P.why(id)})`);
 			if (ls.rewardHits.length) probs.push(`reward cue in the disease window W4-01..W6-02 (+2 s): ${JSON.stringify(ls.rewardHits)}`);
-			if (ls.window.from === null) probs.push('the disease window was never entered');
+			const diseasePlanned = P.ids.filter((id) => DISEASE.test(id) && P.has(id));
+			if (ls.window.from === null && diseasePlanned.length) probs.push('the disease window was never entered');
+			if (!diseasePlanned.length) off.push('the disease window W4-01..W6-02 (no step of it in the plan)');
 			if (ls.forbidden.length) probs.push(`«Буруу» on a page: ${JSON.stringify(ls.forbidden)}`);
 			const opened = status['W5-01'] || status['W5-90'] || status['W5-91'];
 			if (opened && !ls.closeAt) probs.push('S5-05.pan.1 line 1 (the "what if" closes) never shown');
@@ -2365,8 +2640,198 @@ export function startAuditRun(globals, frameHooks) {
 					`plate ${JSON.stringify(Object.fromEntries(Object.entries(ls.plate).map(([k, x]) => [k, [...x]])))}; ` +
 					`new terms by screen [${rows.terms.join('; ')}]; «хуримтлал» first use ${rows.firstUse ? rows.firstUse.step : '-'}, before it ${rows.deposit.filter((d) => !d.after).length}; ` +
 					`sort ${sortN} logged ${JSON.stringify(L.sort || {})}; quiz ${quizN} first answers ${JSON.stringify(L.quiz || {})}, score ${(L.v4 || {}).score}; habit ${(L.v4 || {}).habit}; compare ${(L.v4 || {}).compare || 0}` +
+					(off.length ? `; not on this route (reported, not judged): ${off.join(', ')}` : '') +
+					(extra.length ? `; played though not planned: ${extra.map((id) => `${id}:${status[id]}`).join(' ')}` : '') +
 					(probs.length ? `; PROBLEMS: ${probs.join('; ')}` : ''),
 				data: { status, notes: Object.fromEntries(Object.entries(ls.notes).map(([k, x]) => [k, [...x]])), pages: ls.pages.slice(-80), rewardHits: ls.rewardHits, log: { quiz: L.quiz, sort: L.sort, v4: L.v4 }, beats: rep.beats },
+			});
+		}
+		/** Row u02-hands-lesson (the file comment of this watch; only with `hands=1`). */
+		function finishHands(list) {
+			const rep = v.report();
+			if (!hw || !rep || !rep.hands || !rep.hands.flag) return;
+			const P = visitPlan();
+			const probs = [];
+			const said = [];
+			const recs = engine.records.filter((r) => !r.private);
+			const last = (id) => recs.filter((r) => r.id === id).pop() || null;
+			const gaveWay = rep.hands.failed || [];
+			const L = lesson.log.data.v4 || {};
+			const planned = HAND_STEPS.filter(P.has);
+			const off = P.off(HAND_STEPS);
+			const pagesOf = (id) => hw.pages.filter((p) => p.step === id);
+			if (hw.err) probs.push(`the watch stopped at an error (${hw.err}): the row is not complete`);
+			if (!rep.hands.on) probs.push('world.hands.on is not true: no hands surface, every hand beat gives way to its V4 step');
+			if (!planned.length) probs.push(`hands=1 but the plan of route ${P.route} has no hand beat`);
+			// (a) Reached and completed, none given way; first reached in plan order.
+			const path = {};
+			for (const id of planned) {
+				const r = last(id);
+				const st = r ? r.status : null;
+				if (gaveWay.includes(id)) {
+					path[id] = 'gave way';
+					probs.push(`${id} gave way to its V4 step (its surface said no; record ${st || 'none'})`);
+				} else if (st === 'done') {
+					path[id] = 'done';
+					if (r.noAction) probs.push(`${id} done without a deliberate act (UI-77)`);
+				} else if (st === 'skipped') path[id] = 'skipped';
+				else {
+					path[id] = st || 'never reached';
+					probs.push(`${id} ${st === 'not offered' ? 'not offered (its surface was not there: the V4 step stands in)' : st || 'never reached'}`);
+				}
+			}
+			const reached = P.ids.filter((id) => ls.firstAt[id] !== undefined);
+			const unordered = [];
+			for (let i = 1; i < reached.length; i++) if (ls.firstAt[reached[i]] < ls.firstAt[reached[i - 1]]) unordered.push(`${reached[i]} before ${reached[i - 1]}`);
+			if (unordered.length) probs.push(`steps first reached out of the plan's order: ${unordered.join(', ')}`);
+			// (b) Reward cues: the two judged stretches by the cues' own times.
+			const within = (t, x) => t >= x.from && t <= (x.to === null ? Infinity : x.to);
+			const brief = (c) => `${c.id} (frame ${c.frame}, ${c.step})`;
+			const sqHits = hw.rewards.filter((c) => hw.squeezes.some((x) => within(c.t, x)));
+			const dryHits = hw.rewards.filter((c) => hw.dries.some((x) => within(c.t, x)));
+			if (sqHits.length) probs.push(`reward cue between the start of H1-01's squeeze and its release: ${sqHits.map(brief).join(', ')}`);
+			if (dryHits.length) probs.push(`reward cue inside H8-01 before the flow returned: ${dryHits.map(brief).join(', ')}`);
+			if (ls.cueLost) probs.push(`${ls.cueLost} cue(s) of the cue log were lost between two frames: the cue check is not complete`);
+			const elsewhere = hw.rewards.filter((c) => HAND_SET.has(c.step) && !sqHits.includes(c) && !dryHits.includes(c));
+			const SKIP = 'left by the pause handle\'s Skip';
+			// H0-01: the ball in the ring.
+			if (path['H0-01'] === 'done' || path['H0-01'] === 'skipped') {
+				const h0 = L.h0 || null;
+				const done = path['H0-01'] === 'done';
+				if (!h0 || (h0.skipped === true) === done) probs.push(`H0-01 ${path['H0-01']} but the log says ${JSON.stringify(h0)}`);
+				said.push(done ? 'H0-01 done by the hand (the ball in the ring)' : `H0-01 ${SKIP} (judged: the log's skipped mark)`);
+			}
+			// H1-01: the squeeze and HAND.fbr.4 after every release.
+			if (path['H1-01'] === 'done' || path['H1-01'] === 'skipped') {
+				const h1 = L.h1 || null;
+				const done = path['H1-01'] === 'done';
+				const pg = pagesOf('H1-01');
+				const released = hw.squeezes.filter((x) => x.to !== null && !x.left);
+				const after = hw.after['H1-01'] || null;
+				if (after && after.heart === true) probs.push('the copy of the heart is still active after H1-01');
+				if (done) {
+					if (!hw.squeezes.length) probs.push('H1-01 done but the artery was never seen shut (world.hands.heart.shutNow)');
+					else if (!released.length) probs.push('H1-01 done but the artery was never seen opened again inside it');
+					if (!h1 || h1.skipped !== false || h1.fell !== true) probs.push(`H1-01 done but the log says ${JSON.stringify(h1)} (want fell true, skipped false)`);
+					let shown = 0;
+					for (const x of released) {
+						const next = hw.squeezes[hw.squeezes.indexOf(x) + 1];
+						if (pg.some((p) => p.id === 'HAND.fbr.4' && p.frame >= x.toFrame && (!next || p.frame <= next.fromFrame))) shown++;
+						else probs.push(`HAND.fbr.4 not shown after the release at frame ${x.toFrame}`);
+					}
+					said.push(`H1-01 done by the hand: ${hw.squeezes.length} squeeze(s), ${released.length} release(s), HAND.fbr.4 after ${shown} of them; log ${JSON.stringify(h1 ? { pinches: h1.pinches, early: h1.early, fell: h1.fell, floor: h1.floor, auto: h1.auto } : null)}`);
+				} else {
+					if (!h1 || h1.skipped !== true) probs.push(`H1-01 skipped but the log says ${JSON.stringify(h1)}`);
+					said.push(`H1-01 ${SKIP} (judged: the copy away, the log's skipped mark; HAND.fbr.4 is required of a played beat only): ${hw.squeezes.length} squeeze(s) before it, the copy ${after ? (after.heart === true ? 'STILL ACTIVE' : 'away') : 'not sampled'}, lines seen ${pg.map((p) => p.id).join(' ') || 'none'}`);
+				}
+			}
+			// H8-01: the runs, their required lines and result line.
+			if (path['H8-01'] === 'done' || path['H8-01'] === 'skipped') {
+				const h8 = L.h8 || null;
+				const done = path['H8-01'] === 'done';
+				const runs = (h8 && h8.runs) || [];
+				const pg = pagesOf('H8-01');
+				const lines = pg.filter((p) => p.id === 'RESC.tmpl.1');
+				for (const p of lines) if (!SAVED_SET.includes(p.value)) probs.push(`RESC.tmpl.1 on screen with «${p.raw}» (want 50, 20, 15 or 10)`);
+				const backs = hw.dries.filter((x) => x.back);
+				const after = hw.after['H8-01'] || null;
+				if (after && !after.flow) probs.push('the section\'s flow is not back after H8-01');
+				if (after && after.rescue === true) probs.push('the rescue\'s tray is still active after H8-01');
+				const state = after ? `the flow ${after.flow ? 'back' : 'NOT BACK'}, the tray ${after.rescue === true ? 'STILL ACTIVE' : 'away'}` : 'the state after it not sampled';
+				if (done) {
+					if (!backs.length) probs.push('H8-01 done but the flow was never seen to return inside it');
+					if (!h8 || h8.skipped !== false) probs.push(`H8-01 done but the log says ${JSON.stringify(h8)}`);
+					if (runs.length !== backs.length) probs.push(`${runs.length} run(s) logged for ${backs.length} return(s) of the flow`);
+					if (lines.length !== backs.length) probs.push(`${lines.length} result line(s) RESC.tmpl.1 for ${backs.length} return(s) of the flow`);
+					const told = [];
+					backs.forEach((x, i) => {
+						const nextDry = hw.dries[hw.dries.indexOf(x) + 1];
+						const seg = pg.filter((p) => p.frame >= x.back.frame && (!nextDry || p.frame < nextDry.fromFrame));
+						const need = ['RESC.fbr.2', 'RESC.fbr.3'].filter((id) => !seg.some((p) => p.id === id));
+						for (const id of need) probs.push(`${id} not shown after run ${i + 1} (the flow back at frame ${x.back.frame})`);
+						const line = seg.find((p) => p.id === 'RESC.tmpl.1');
+						const run = runs[i] || null;
+						if (!line) probs.push(`no result line RESC.tmpl.1 after run ${i + 1}`);
+						else {
+							if (run && run.saved !== line.value) probs.push(`run ${i + 1}: the result line says ${line.raw}, the log ${run.saved}`);
+							const byCall = run ? SAVED_BY_WAIT[run.waitMin] : undefined;
+							if (byCall !== undefined && byCall !== line.value) probs.push(`run ${i + 1}: help called after ${run.waitMin} min but the result line says ${line.raw} (bio A.3: ${byCall})`);
+							if (i > 0) {
+								const nextPage = pg[pg.indexOf(line) + 1];
+								if (!nextPage || nextPage.id !== 'RESC.fbr.7') probs.push(`RESC.fbr.7 does not follow the replay's result directly (next: ${nextPage ? nextPage.id : 'none'})`);
+							}
+						}
+						told.push(`run ${i + 1} (${x.back.bySurface ? 'the hands\' work by the surface\'s own skip(), driver hs=world' : 'by the hand'}; called after ${run ? run.waitMin : '?'} min): RESC.fbr.2 and RESC.fbr.3 ${need.length ? 'MISSING' : 'shown'}, result line ${line ? line.raw : 'NONE'}${i > 0 ? ', then RESC.fbr.7' : ''}`);
+					});
+					said.push(`H8-01 done: ${told.join('; ') || 'no run'}; ${state}`);
+				} else {
+					if (!h8 || h8.skipped !== true) probs.push(`H8-01 skipped but the log says ${JSON.stringify(h8)}`);
+					said.push(`H8-01 ${SKIP} (judged: the section reopened, the tray away, the log's skipped mark; a result line only where one was shown): ${state}, ${lines.length} result line(s) before it, lines seen ${pg.map((p) => p.id).join(' ') || 'none'}`);
+				}
+			}
+			// HT-01: the counts and the lines at every result.
+			if (path['HT-01'] === 'done' || path['HT-01'] === 'skipped') {
+				const ht = L.ht || null;
+				const done = path['HT-01'] === 'done';
+				const runs = (ht && ht.runs) || [];
+				const pg = pagesOf('HT-01');
+				for (const p of pg) if (p.id === 'TWIN.tmpl.1' && !TWIN_SET.includes(p.value)) probs.push(`TWIN.tmpl.1 on screen with «${p.raw}» (want 11, 9, 7 or 5)`);
+				const judge = (r, who) => {
+					if (!TWIN_SET.includes(r.kA) || !TWIN_SET.includes(r.kB)) {
+						probs.push(`${who}: counts ${r.kA} / ${r.kB} are not from 11, 9, 7, 5`);
+						return;
+					}
+					if ((r.hA > r.hB && r.kA > r.kB) || (r.hB > r.hA && r.kB > r.kA)) probs.push(`${who}: the group with MORE healthy habits has the higher count (${r.hA} / ${r.hB} habits -> ${r.kA} / ${r.kB})`);
+					if (TWIN_SET[r.hA] !== r.kA || TWIN_SET[r.hB] !== r.kB) probs.push(`${who}: ${r.hA} / ${r.hB} habits -> ${r.kA} / ${r.kB}, not the fixed counts of D-059 (0 to 3 habits: 11, 9, 7, 5)`);
+				};
+				hw.results.forEach((r, i) => judge(r, `lab result ${i + 1}`));
+				runs.forEach((r, i) => judge(r, `logged run ${i + 1}`));
+				const told = [];
+				hw.results.forEach((r, i) => {
+					const next = hw.results[i + 1];
+					const seg = pg.filter((p) => p.frame >= r.frame && (!next || p.frame < next.frame));
+					const own = seg.filter((p) => TWIN_RESULT_ROWS.has(p.id));
+					const between = own.length ? seg.indexOf(own[0]) : seg.length;
+					const want = r.kA !== r.kB ? [r.kA, r.kB] : [r.kA];
+					// (A line shown again after a line in between counts once.)
+					const shown = seg.filter((p) => p.id === 'TWIN.tmpl.1').map((p) => p.value).filter((x, k, a) => k === 0 || x !== a[k - 1]);
+					if (!own.length || own[0].id !== 'TWIN.tmpl.1') probs.push(`result ${i + 1}: its first line is ${own.length ? own[0].id : 'none'} (want TWIN.tmpl.1 first)`);
+					// A result the student ran on from may have been cut short: a prefix is enough there.
+					else if (next ? shown.length > want.length || shown.some((x, k) => x !== want[k]) : shown.join() !== want.join()) probs.push(`result ${i + 1}: TWIN.tmpl.1 showed ${shown.join(', ')} for the lab's ${want.join(', ')}`);
+					told.push(`result ${i + 1} (${r.bySurface ? 'the lab\'s own skip()' : 'pulled by the hand'}): ${r.hA} / ${r.hB} habits -> ${r.kA} / ${r.kB}, TWIN.tmpl.1 ${own.length && own[0].id === 'TWIN.tmpl.1' ? 'first' : 'NOT FIRST'} (${shown.join(', ') || 'none'})${between ? `, ${between} line(s) in between before it: ${seg.slice(0, between).map((p) => p.id).join(' ')}` : ''}`);
+				});
+				const after = hw.after['HT-01'] || null;
+				if (after && after.twin === true) probs.push('the twin lab still stands after HT-01');
+				const state = after ? `the lab ${after.twin === true ? 'STILL STANDS' : 'away'} (${after.place})` : 'the state after it not sampled';
+				if (done) {
+					const pan2 = pg.find((p) => p.id === 'TWIN.pan.2');
+					const first = hw.pullAt ? hw.pullAt.frame : hw.results.length ? hw.results[0].frame : null;
+					if (!pan2) probs.push('TWIN.pan.2 never shown');
+					else if (first !== null && pan2.frame >= first) probs.push(`TWIN.pan.2 first shown at frame ${pan2.frame}, not before the pull (frame ${first})`);
+					if (!hw.results.length) probs.push('HT-01 done but the lab gave no result inside it');
+					if (!ht || ht.skipped !== false) probs.push(`HT-01 done but the log says ${JSON.stringify(ht)}`);
+					if (runs.length !== hw.results.length) probs.push(`${runs.length} run(s) logged for ${hw.results.length} result(s) of the lab`);
+					if (!runs.some((r) => r.hA + r.hB >= 1)) probs.push('HT-01 done without a run that had a chip on a twin');
+					const byLab = hw.results.some((r) => r.bySurface);
+					said.push(`HT-01 done${byLab ? ' (the hands\' work by the lab\'s own skip(), driver hs=world)' : ' by the hand'}: TWIN.pan.2 ${pan2 ? `at frame ${pan2.frame}` : 'NEVER'}, the lab past its set-up at frame ${first}; ${told.join('; ') || 'no result'}; ${state}`);
+				} else {
+					if (!ht || ht.skipped !== true) probs.push(`HT-01 skipped but the log says ${JSON.stringify(ht)}`);
+					said.push(`HT-01 ${SKIP} (judged: the lab away, the log's skipped mark, the lines of a run the lab finished itself; TWIN.pan.2 is required before a pull only): ${told.join('; ') || 'no result of the lab (nothing to show)'}; ${state}`);
+				}
+			}
+			const windows = `${hw.squeezes.length} squeeze(s) of H1-01, ${hw.dries.length} stretch(es) of H8-01 with the flow not back`;
+			list.push({
+				id: 'u02-hands-lesson',
+				pass: !probs.length,
+				detail:
+					`route ${rep.route}, hands=1, surface ${rep.hands.on ? 'on' : 'OFF'}; hand beats of the plan ${planned.map((id) => `${id}:${path[id]}`).join(' ') || 'none'}` +
+					(off.length ? `; not on this route (reported, not judged): ${off.join(', ')}` : '') +
+					`; ${reached.length} steps first reached in ${unordered.length ? 'ANOTHER order than' : ''} the plan's order (${reached.filter((id) => HAND_SET.has(id)).join(' < ')}); ` +
+					`${said.join('; ')}; ` +
+					`reward cues (${REWARD_CUES.join(', ')}): ${hw.rewards.length} in the run, ${sqHits.length + dryHits.length} inside the judged stretches (${windows}); elsewhere inside a hand beat (reported): ${elsewhere.length ? elsewhere.map(brief).join(', ') : 'none'}; ` +
+					`cues heard while a hand beat was the step ${JSON.stringify(hw.heard)}` +
+					(probs.length ? `; PROBLEMS: ${probs.join('; ')}` : ''),
+				data: { path, gaveWay, after: hw.after, squeezes: hw.squeezes, dries: hw.dries, pullAt: hw.pullAt, results: hw.results, pages: hw.pages.slice(0, 300), rewards: hw.rewards.slice(0, 60), log: { h0: L.h0, h1: L.h1, h8: L.h8, ht: L.ht } },
 			});
 		}
 		return {
@@ -2414,6 +2879,11 @@ export function startAuditRun(globals, frameHooks) {
 				finishWall(list);
 				finishV4(list);
 				finishV4Lesson(list);
+				try {
+					finishHands(list);
+				} catch (err) {
+					list.push({ id: 'u02-hands-lesson', pass: false, detail: `the audit row itself failed: ${err && err.stack ? err.stack.split('\n').slice(0, 3).join(' | ') : err}` });
+				}
 				const changes = [...zoom.values()].sort((a, b) => a.t - b.t);
 				const checkedDir = changes.filter((e) => e.dir);
 				const over = checkedDir.filter((e) => !e.dir.ok);
@@ -2468,8 +2938,11 @@ export function startAuditRun(globals, frameHooks) {
 							.join(', ')}`,
 					data: fs,
 				});
-				// demo5 has no W7 (V4-TEACHER-PLAN 2.6): no rescue page to check there.
-				if (engine.records.some((r) => r.id === 'W7-01' && r.status !== 'not offered')) {
+				// By the plan: demo5 has no W7 (V4-TEACHER-PLAN 2.6) and with hands=1
+				// H8-01 stands for W7-01: no rescue page to check there, unless the
+				// run played W7-01 all the same (H8-01 gave way). A planned W7-01
+				// that was never reached fails here ("no W7 page seen").
+				if (visitPlan().has('W7-01') || engine.records.some((r) => r.id === 'W7-01' && r.status !== 'not offered')) {
 					const pg = w7.pages;
 					const wireTerm = META['V6-01.cap.2'].newTerm;
 					const balloonTerm = META['V6-01.cap.1'].newTerm;
