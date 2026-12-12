@@ -38,8 +38,7 @@ HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratch
   (u02-v4-lesson, u02-wall-closeup, u02-v4-world) expect V4 beats those routes do not contain; no stuck step, no error.
 - RUNNING: qa-verifier -> src/dev/audit-run.js (rows judge the route as planned; new row u02-hands-lesson), scene-play.js,
   docs/reviews/qa-2026-12-12-hands-audits.md; it re-runs the three audits on 8081.
-- Open after that: bio's read of the built lesson beats (teacher-guide MN drafts, chip narration №134-138, the bed pictogram,
-  the skipped-result strip «Зогссон»); perf.sh --prod; the `hands-heart` true-size audit row (qa).
+- Open: bio's read of the built beats (teacher-guide MN drafts, №134-138, the bed pictogram, «Зогссон» after skip); perf --prod.
 - V4 QA 773868c: majors fixed and proven; m-2, m-3, m-4, m-6 open. Not ours: MASTER_PROMPT.md, st1/st2.txt, emergency.js EOF.
 
 ## Waiting on user
