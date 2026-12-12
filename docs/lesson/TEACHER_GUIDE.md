@@ -9,7 +9,9 @@ lesson. Revised again 2026-12-08 (T-008 Wave B): the science review `docs/review
 T-9) and its D-040 re-ruling (the heart stays in the body; ruling 5 item 17 and the ART_BIBLE V.9 follow-up) are applied
 to section 0; the student lines are now SCRIPT sections 38-39. The section 0 text (about 12 minutes in the headset, a transparent body, rides as a red cell) and is read FIRST; sections 1-4
 describe the Update 01 lesson (the long route, about 25 minutes), which stays available; sections 5-12 apply to both,
-with the additions marked "Update 02".
+with the additions marked "Update 02". Revised 2026-12-12 (T-011): section 0.12 for the hand beats behind `hands=1`
+(adults first; the twin paragraph is the biology reviewer's text of ruling R-1, the three "what the model is" notes his
+text of the build review 2.7).
 Owes: the biomedical-content-expert's check of the round 3 sentences and of section 0, and the read of the biology
 teacher whose lesson it follows. Every Mongolian sentence here was written by an AI agent; no teacher, physician or native-speaking editor
 has read it yet.
@@ -562,6 +564,108 @@ approved wording; no Mongolian teacher has read the joining words yet):
 > бичдэг». Самбарт бичих мөрүүд: «Нимгэн бүрхүүл хагарвал ялтас хагаралд наалдаж, цусны бүлэн (тромб) үүснэ.» «Бүлэн
 > судсыг гэнэт бөглөж болно. Цаадах булчин цус дутагдаж үхжинэ: зүрхний шигдээс (инфаркт).» Тохиргоо: `quiz=vr|paper|off`,
 > `last=19`, `stop=22`.
+
+### 0.12 V5: working with the hands, `hands=1` (D-056, D-057, D-059; SCRIPT 46; built on `?preview=1&u02=1&hands=1`, T-011; ADULTS FIRST - nothing checked on a headset or with a student)
+
+EN. With `hands=1` on the link the student works with the hands at three places of V4 (0.11), reads less and does
+more (one hand, either one, is enough for every act): (1) at the start the heart model is taken in the hand, its coronary artery is pinched shut with a finger (it stays
+shut), the part of the muscle it feeds is seen to weaken, and a second press opens it again (in place of the press on
+the heart and the approach);
+(2) the rescue is done by hand: 1-0-3 on a pad, the guide wire pushed beyond the clot, the balloon squeezed until its
+needle stays in the green band, the stent left in (in place of the button holds); a result line then says how much of
+the endangered muscle was saved IN THE MODEL - it depends only on when help was called, never on how fast the student's
+hands were - and one replay shows the same work after a later call (about 50 % against about 15 %); (3) the twin
+experiment (in place of the risk sort and the habit page): each twin stands for 100 people, is given 0-3 healthy habits,
+and after 50 years shows a count. Without `hands=1` the lesson is V4, unchanged. `route=hands` (with `hands=1`) is a
+short hands-on route of about 6 minutes, for a first try and for a jury. BEFORE ANY STUDENT uses `hands=1` an adult
+plays the whole route and judges reach, neck and arm (device checks DC-092 to DC-094 are open; the checks of the
+rescue and of the twin experiment are only proposed, UI_RULES J.25 and J.26).
+Classroom rules with `hands=1`: every student SEATED, chairs at least 1.2 m apart (an arm and a controller in every
+direction) and pulled back from the desk edge; BOTH controllers held, wrist straps on (the hand that is not working
+still holds its controller safely); nothing on the desk within reach; nobody stands up or leans out of the chair to
+reach (what must be taken lies within a forearm's reach: if it does not, the student presses the thumb button and tells
+you); a student who cannot hold and lift a controller for some minutes, or whose arm tires, goes on with the link
+without `hands=1` (the same lesson in its V4 form), no reason asked. "Skip" in a hand part is as
+everywhere: the thumb button, then «Алгасах» twice. Two facts for questions (the biology reviewer's, SCRIPT 46): the
+balloon is filled with liquid, not air (the headset says «хийлэх»); the times of the pinch were measured in people
+during balloon treatment.
+
+The twin experiment - what the two counts are (text of the biology reviewer, ruling R-1 of
+`docs/reviews/bio-2026-12-12-hands-slices-build.md` 1.7; the range in square brackets is to be confirmed before
+printing): "The two counts are the result of a large study, said per 100 people: about 11 of 100 with none of the
+healthy habits and about 5 of 100 with all of them had a coronary event (a heart attack, a treatment to reopen a
+coronary artery, or death from coronary disease) in ten years of middle age; the people studied had a high hereditary
+risk and lived in the USA. The numbers 9 and 7 for one and two habits are the lesson's own illustration between the two
+measured values. In the study the habits did not weigh the same: not smoking counted most. The model fixes the count
+and redraws only WHO is marked, because that is what the study can say: how many, never who. In a real group of
+exactly 100 people the count would not be exactly 11: it would usually lie between about 5 and 17 (and between about
+1 and 10 for the group of 5) [reviewer's arithmetic from the binomial distribution, to be confirmed by the sim's
+harness before printing]. That is why such numbers come from studies of thousands of people and why one family's or
+one village's experience proves nothing either way. If a student says 'my grandfather smoked and lived to 90': he is
+one of the unmarked figures in the group of 11 - the picture has 89 of them."
+
+What each hand part is a model of (text of the biology reviewer, the same review, 2.7; say it when a student asks, or
+in the debrief):
+- The heart in the hand: "The striped patch is a diagram for 'not enough blood'; heart muscle does not change colour
+  like this. The heart in the hand is a copy: nothing happens to the body's heart. Doctors see exactly this event for 20
+  to 30 seconds every time a balloon is inflated in a coronary artery, and the muscle recovers. The beat you hear from
+  the model is the same computer-made beat as the body's, brought close: it does not change when the artery is pinched.
+  What changes is how the pinched area moves and the beat you feel - a model of a heart that pushes out a little less
+  blood per beat while part of its wall is not working."
+- The rescue by hand: "The tools in the hand are models. The real pump is a screw syringe with a pressure gauge, turned
+  by hand and filled with liquid, not air; the real wire is about a third of a millimetre thick. One inflation in the
+  model stands for steps a doctor may do one after the other. The second run changes ONE thing: when help was called -
+  not what the student's hands did."
+- The twin experiment, in addition to the paragraph above: "The count is for ten years of middle age, not for the fifty
+  years of the pull. Over the rest of life from age 50 the numbers are much larger: about half of men and four in ten
+  women had some disease of the heart or the vessels in one large study in the USA."
+
+Mongolian version (DRAFT: the lesson-designer agent's translation; the second and third paragraphs are the biology
+reviewer's English texts above and wait for his check of the Mongolian; no Mongolian teacher has read any of it):
+
+> V5, `hands=1` (`?preview=1&u02=1&hands=1`): сурагч V4-ийн гурван хэсэгт гараараа ажиллана (үйлдэл бүрд аль ч нэг гар
+> хүрэлцэнэ). (1) Эхэнд зүрхний
+> загварыг гартаа авч, титэм судсыг хуруугаараа хавчина (судас хаалттай үлдэнэ); тэр судсаар тэжээгддэг булчингийн
+> хэсгийн агшилт сулрахыг хараад дахин дарж судсыг нээнэ. (2) Бөглөрсөн судсыг өөрийн гараар нээнэ: товчлуур дээр 1-0-3 дарж, чиглүүлэгч утсыг бүлэнгийн
+> цаана гартал түлхэж, баллоныг шахаж зүүг ногоон бүсэд барина; стент үлдэнэ. Дараа нь нэг мөр аюулд орсон булчингийн
+> хэдэн хувь нь ЗАГВАРТ аврагдсаныг хэлнэ: энэ нь зөвхөн тусламжийг хэзээ дуудсанаас хамаарна, сурагчийн гарын хурднаас
+> хэзээ ч хамаарахгүй; нэг давталт тусламжийг хожуу дуудсан тохиолдлыг харуулна (50 % орчим ба 15 % орчим). (3) Ихэр
+> туршилт: ихэр бүр 100 хүнийг төлөөлнө; сурагч тус бүрд 0-3 эрүүл зуршил өгч, 50 жилийн дараах тоог харна.
+> `hands=1`-гүй холбоос нь V4 хэвээрээ. `route=hands` (`hands=1`-тэй хамт) нь 6 орчим минутын богино маршрут: эхний
+> туршилт болон шүүгчдэд. СУРАГЧИД ӨГӨХӨӨС ӨМНӨ том хүн бүтэн маршрутыг тоглож, гар хүрэх зай, хүзүү, гарын ачааллыг
+> үнэлнэ (шил дээр одоогоор юу ч шалгагдаагүй). `hands=1`-ийн үеийн ангийн дүрэм: сурагч бүр СУУЖ ажиллана; сандлууд
+> хоорондоо дор хаяж 1.2 м зайтай, ширээний ирмэгээс хойш татсан байна; ХОЁР удирдлагыг хоёуланг нь барьж, бугуйн оосрыг
+> зүүнэ (ажиллаагүй гар нь удирдлагаа зүгээр л найдвартай барина); гар хүрэх зайд ширээн дээр юм байлгахгүй; авах зүйлдээ хүрэхийн тулд хэн ч босохгүй, сандлаасаа тонгойхгүй
+> (авах зүйл шууны урттай зайд байх ёстой; тийм биш бол сурагч эрхий хурууны товчийг дараад танд хэлнэ); удирдлагыг
+> хэдэн минут барьж, өргөж чадахгүй эсвэл гар нь ядарсан сурагч `hands=1`-гүй холбоосоор (ижил хичээл, V4 хэлбэрээр)
+> үргэлжлүүлнэ, шалтгаан асуухгүй. Гарын хэсгийг алгасах нь бусад газрынхтай адил: эрхий хурууны товч, дараа нь «Алгасах» хоёр удаа.
+> Асуултад хариулах хоёр баримт: баллоныг агаараар биш шингэнээр дүүргэдэг (шилэнд «хийлэх» гэж бичсэн); судсыг хавчих
+> хэсгийн хугацааг баллоны эмчилгээний үед хүн дээр хэмжсэн.
+>
+> Ихэр туршилтын хоёр тоо юу вэ: энэ бол том судалгааны дүнг 100 хүнд ногдуулж хэлсэн тоо. Эрүүл зуршил нэг ч үгүй
+> 100 хүнээс 11 орчим нь, бүх зуршилтай 100 хүнээс 5 орчим нь дунд насны арван жилд титэм судасны өвчнөөр өвдсөн (зүрхний
+> шигдээс, титэм судсыг нээх эмчилгээ, эсвэл титэм судасны өвчнөөр нас барах); судалгаанд удамшлын эрсдэл өндөртэй,
+> АНУ-д амьдардаг хүмүүс хамрагдсан. Нэг ба хоёр зуршилд харгалзах 9 ба 7 нь хэмжсэн хоёр утгын хоорондох, хичээлийн
+> өөрийн жишээ тоо. Судалгаанд зуршлууд ижил жинтэй байгаагүй: тамхи татахгүй байх нь хамгийн их нөлөөтэй байсан. Загвар
+> тоог тогтмол барьж, зөвхөн ХЭН тэмдэглэгдэхийг дахин сонгодог: судалгаа «хэдэн хүн» гэдгийг хэлж чадна, «хэн» гэдгийг
+> хэзээ ч хэлж чадахгүй. Яг 100 хүнтэй бодит бүлэгт тоо яг 11 байхгүй: ихэвчлэн 5-аас 17 орчмын хооронд (5-ын бүлэгт
+> 1-ээс 10 орчмын хооронд) байна [шинжээчийн тооцоо; хэвлэхээс өмнө батална]. Тиймээс ийм тоо мянга мянган хүний
+> судалгаанаас гардаг бөгөөд нэг гэр бүл, нэг сумын туршлага аль ч талыг баталдаггүй. Сурагч «миний өвөө тамхи татдаг
+> байсан ч 90 хүрсэн» гэвэл: тэр бол 11-ийн бүлгийн тэмдэглэгдээгүй хүмүүсийн нэг - зурагт тийм хүн 89 байгаа.
+>
+> Гарын хэсэг бүр юуны загвар вэ (сурагч асуувал, эсвэл хичээлийн төгсгөлийн ярилцлагад):
+> - Гарт байгаа зүрх: зураастай хэсэг нь «цус хүрэлцэхгүй» гэсэн тэмдэглэгээ; зүрхний булчин ингэж өнгөө өөрчилдөггүй.
+>   Гарт байгаа зүрх бол хуулбар: биеийн зүрхэнд юу ч болохгүй. Титэм судсанд баллон хийлэх бүрд эмч нар яг ийм үзэгдлийг
+>   20-30 секундийн турш хардаг бөгөөд булчин сэргэдэг. Загвараас сонсогдох цохилт нь биеийнхтэй ижил, компьютерээр
+>   хийсэн цохилт: судсыг хавчихад өөрчлөгдөхгүй. Өөрчлөгдөх нь хавчсан хэсгийн хөдөлгөөн ба гарт мэдрэгдэх цохилт:
+>   хананых нь нэг хэсэг ажиллахгүй үед цохилт бүрд арай бага цус шахдаг зүрхний загвар.
+> - Гараар хийх эмчилгээ: гарт байгаа багажууд бол загвар. Жинхэнэ шахуурга нь даралт хэмжигчтэй, гараар эргүүлдэг,
+>   агаараар биш шингэнээр дүүргэсэн шприц; жинхэнэ утас миллиметрийн гуравны нэг орчим зузаантай. Загварын нэг хийлэлт
+>   нь эмчийн дараалан хийж болох хэд хэдэн алхмыг төлөөлнө. Хоёр дахь оролдлого НЭГ л зүйлийг өөрчилнө: тусламжийг
+>   хэзээ дуудсаныг - сурагчийн гар юу хийснийг биш.
+> - Ихэр туршилт: тоо нь дунд насны арван жилд хамаарна, бариулыг татах тавин жилд биш. 50 наснаас хойших амьдралын
+>   туршид тоо хамаагүй их: АНУ-ын нэг том судалгаагаар эрэгтэйчүүдийн тал орчим, эмэгтэйчүүдийн арваас дөрөв орчим нь
+>   зүрх, судасны ямар нэг өвчнөөр өвдсөн.
 
 
 ---

@@ -11,6 +11,12 @@
  *                that name the route in `routes` (the bridge S2-90)
  *   route=demo   the jury demo, 6 minutes (B.4): its own step list
  *   route=demo5  the 5-minute form: the demo WITHOUT the Scene 4 block
+ *   route=hands  route V5 only (`preview=1&u02=1&hands=1`, T-011): the
+ *                short hands-on route, about 6 minutes (the first minute
+ *                with the hands, the heart in the hand, the ride, the
+ *                rescue by hand, the twin experiment, the end); its steps
+ *                name the route themselves (src/lesson/plan-u02.js). On any
+ *                other link the name stands for `demo`
  * This is student-path code (a preset), not a dev parameter.
  *
  * Scene 3 presets (UI-93; SCENES S3-90, S3-91; F.2): `s3=diagram` (the
@@ -20,7 +26,7 @@
  * not on the state line and not in the log (UI-93).
  */
 
-export const ROUTES = Object.freeze(['main', 'short', 'demo', 'demo5']);
+export const ROUTES = Object.freeze(['main', 'short', 'demo', 'demo5', 'hands']);
 
 /** The jury demo's steps (SCENES B.4, fourth revision): Scenes 0-5. */
 const DEMO_STEPS = new Set([
@@ -62,9 +68,11 @@ function param(search, key) {
 
 const DEFAULT_SEARCH = () => (typeof location !== 'undefined' ? location.search : '');
 
-/** The route of this visit, from the link (`route=`); 'main' otherwise. */
+/** The route of this visit, from the link (`route=`); 'main' otherwise.
+ *  `hands` only on route V with the hands layer asked for, else `demo`. */
 export function routeFromLocation(search = DEFAULT_SEARCH()) {
 	const r = param(search, 'route');
+	if (r === 'hands') return u02FromLocation(search) && param(search, 'hands') === '1' ? r : 'demo';
 	return ROUTES.includes(r) ? r : 'main';
 }
 

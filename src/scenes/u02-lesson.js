@@ -36,18 +36,24 @@
  * press on a page button or answer. Text: SCRIPT rows only (plan-u02.js
  * names them; checked at build).
  *
- * V5 phase 1b (T-011, D-057, D-058): with `hands=1` on the link AND the
- * world's hands surface there (`world.hands.on`), the hand beats H0-01
- * (the first minute with the hands) and H1-01 ("the heart in your hands")
- * are played in place of W1-01 and W2-01; W3-01 then follows with one
- * fade from the body into the pod (no glide). Their scripts are
- * src/lesson/hands-beats.js, fetched in the hands layer's lazy chunk only
- * with `hands=1`: without it this file's route is V4's, step for step.
+ * V5 (T-011, D-057, D-058): with `hands=1` on the link AND the world's
+ * hands surface there (`world.hands.on`), the hand beats are played in
+ * place of V4 steps, each only while its own surface is there: H0-01 (the
+ * first minute with the hands) and H1-01 ("the heart in your hands") for
+ * W1-01 and W2-01 (W3-01 then follows with one fade from the body into
+ * the pod, no glide); H8-01 ("you are the doctor") for W7-01; HT-01 ("the
+ * twin experiment") for W9-01 and W10-01. A beat whose surface is missing
+ * or says no gives way to its V4 step. Their scripts are src/lesson/
+ * hands-beats.js, fetched in the hands layer's lazy chunk only with
+ * `hands=1`: without it this file's route is V4's, step for step. This
+ * file gives them the world moves (`go`: the blocked section, the way to
+ * the twin lab and back) and, on the short route `route=hands`, sets the
+ * blocked section in the ride's own fade (no W4-W6 on that route).
  */
 import { BODY_UI, FAR_UI, WALL_CU } from '../core/u02-layout.js';
 import { BUTTONS, diagramPage } from '../ui/story-pages.js';
 import { META, STRINGS, fill, lines } from '../lesson/strings.js';
-import { TAKEAWAY_MIN_S, TEAR, TRUE_BLOOD_AT_S, TRUE_BLOOD_S, U02_LEVELS, V4_HABITS, V4_PACE, V4_PLATE, V4_QUIZ, V4_RISK, V4_TIMES, planMoments, planRowIds, rideFadeFromLocation, rideSeconds, routeVRow } from '../lesson/plan-u02.js';
+import { TAKEAWAY_MIN_S, TEAR, TRUE_BLOOD_AT_S, TRUE_BLOOD_S, U02_LEVELS, V4_HABITS, V4_PACE, V4_PLATE, V4_QUIZ, V4_RISK, V4_TIMES, inForm, planMoments, planRowIds, rideFadeFromLocation, rideSeconds, routeVRow } from '../lesson/plan-u02.js';
 import { baselineIn, drawLine } from '../ui/text.js';
 import { charsOf, hinter, termOf } from './pages.js';
 import { createSideCard, createSideStrip } from '../ui/side-panel.js';
@@ -56,6 +62,7 @@ import { enterAudioBody, playCue } from '../audio/engine.js';
 import { getRideSettings, setRideAsCell } from '../core/ride.js';
 import { getSessionState, setCalmOffer, setGlassClosed } from '../core/session-state.js';
 import { isDemo, quizFromLocation, scene3PresetFromLocation, v4PresetsFromLocation } from '../lesson/route.js';
+import { startWorldFade, whenWorldFadeIdle } from '../core/fade.js';
 // Importing the pack registers the route V rows into STRINGS / META.
 import { PACK } from '../lesson/strings-u02.js';
 import { PLATE_LIGHT } from '../core/target-plate.js';
@@ -184,7 +191,8 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 	const presets = v4PresetsFromLocation(search);
 	const quiz = quizFromLocation(search, route);
 	const demo = isDemo(route);
-	const routeKey = demo ? 'demo' : route;
+	// The short hands-on route shows the demo's card set where a V4 step stands in.
+	const routeKey = demo || route === 'hands' ? 'demo' : route;
 	const todo = new Map();
 	const note = (id, what) => {
 		if (!todo.has(id)) todo.set(id, new Set());
@@ -196,12 +204,13 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 	const lever = world.cut.lever;
 	const story = world.cut.story;
 	const cu = world.cut.closeUp;
-	// V5 phase 1b (D-057): the hand beats are played only when the link asks
-	// (`hands=1`) AND the world has the hands surface; read when a step is
-	// reached, never cached (the surface belongs to the world).
+	// V5 (D-057): a hand beat is played only when the link asks (`hands=1`),
+	// the world has the hands surface AND the beat's own part of it is there;
+	// read when a step is reached, never cached (the surface is the world's).
 	const handsFlag = handsFromLocation(search);
 	let handBeats = null;
-	const handsOn = () => !!(handBeats && world.hands && world.hands.on && world.hands.heart && world.hands.heart.enter);
+	const handsOn = () => !!(handBeats && world.hands && world.hands.on);
+	const handBeat = (beat) => handsOn() && handBeats.can(beat);
 	// T-009 sound (SOUND_LIST V.13): SND-APPROACH from the stage's approach
 	// events, SND-TIME-HOLD and the tools from the lever, polled per frame.
 	const sound = createU02Sound({ world, lever, story, anchor: scene.getObjectByName('Model_Cutaway'), deflateS: SECTION_HOLDS.tools.deflateSeconds });
@@ -534,11 +543,58 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 		sound.music(true);
 	}
 
+	// ── World moves of the V5 hand beats (src/lesson/hands-beats.js `go`) ──
+	/** One world fade in place, `swap` in its covered frame (as compareTo). */
+	async function covered(swap) {
+		await whenWorldFadeIdle();
+		return startWorldFade({ onSwap: swap });
+	}
+	/** The artery as W5 and W6 leave it: 65, inside the "what if", blocked. */
+	const blockedState = () => {
+		lever.show(false);
+		if (story.age.value < 65) world.cut.setAge(65);
+		setWhatIf(true);
+		stage.setCalmLines(lines('V.calm.2'));
+		if (story.fill < 1) world.cut.setClot(1);
+	};
+	/** H8-01: the section's place with the artery blocked; from L2 by the
+	 *  student's own press on the artery's ring (as W7-01). `swap` (the
+	 *  tray's entry) runs with the state: in a covered frame whenever the
+	 *  picture changes (`cover`: a rescue stood here before), else at once. */
+	async function toBlocked(ctx, swap, cover = false) {
+		setLayer(null);
+		if (!v4.noReward.to) v4.noReward.to = performance.now();
+		if (world.place === 'L2') {
+			await dwellTakeaway(ctx);
+			await settle(ctx);
+			await findWorld(ctx, { id: 'Model_Heart_LAD', offer: ['Model_Heart_LAD'], rings: true });
+		}
+		stage.show(null);
+		if (cu.on) await cu.leave();
+		const set = () => {
+			blockedState();
+			return swap();
+		};
+		if (world.place !== 'L3') await world.goTo('L3', { onSwap: set });
+		else if (cover || story.age.value < 65 || story.fill < 1 || story.tools.hold.value > 0 || world.cut.flowBack) await covered(set);
+		else set();
+		await settle(ctx);
+	}
+	/** HT-01: nothing of the lesson stands in the twin lab's way (the lab
+	 *  comes by the surface's own fade to the section's place). */
+	async function toTwins() {
+		lever.show(false);
+		setLayer(null);
+		stage.show(null);
+		if (world.end.on) await world.end.leave();
+		if (cu.on) await cu.leave();
+	}
+
 	// ── Pace keeper (plan 2.6): seconds behind the plan at a beat ───────
 	let plannedBefore = null;
 	function behindAt(stepId) {
 		if (route !== 'main' || !engineRef || !plannedBefore) return 0;
-		const p = plannedBefore.get(stepId);
+		const p = plannedBefore(stepId);
 		return p === undefined ? 0 : engineRef.state().lessonActive - p;
 	}
 
@@ -648,13 +704,15 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 					setLayer(null);
 				}
 				stage.show(null);
-				await world.goTo('L3');
+				// The short hands-on route has no W4-W6: the section comes blocked
+				// (RESC.pan.1 frames it as a model case), set in this fade.
+				await world.goTo('L3', route === 'hands' ? { onSwap: blockedState } : undefined);
 			},
 			async skip() {
 				setLayer(null);
 				await rideOut();
 				world.cut.setAge(15);
-				await world.goTo('L3');
+				await world.goTo('L3', route === 'hands' ? { onSwap: blockedState } : undefined);
 			},
 		},
 		// ── W4 Steps 1-4 (bio 2026-12-11 v4-script; plan 2.2 option A) ──
@@ -1409,19 +1467,25 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 		}
 	});
 
-	// V5 phase 1b (T-011, D-057): the scripts of the hand beats H0-01 / H1-01
-	// come in the hands layer's lazy chunk, only with `hands=1`.
+	// V5 (T-011, D-057): the scripts of the hand beats (H0-01, H1-01, H8-01,
+	// HT-01) come in the hands layer's lazy chunk, only with `hands=1`.
 	if (handsFlag) {
 		const { createHandBeats } = await import(/* webpackChunkName: "hands" */ '../lesson/hands-beats.js');
-		handBeats = createHandBeats({ stage, world, log, plateChapter, mark, settle, waitOr, pinNote, cap, rowLines, charsIn, readingAllowance, sndMark, sndStop, now: () => clock, lessonSeconds: () => (engineRef ? engineRef.state().lessonActive : null) });
+		const go = { blocked: toBlocked, twins: toTwins, body: toBody, covered, closeWhatIf, reopen: () => SCRIPTS['W7-01'].skip(), shortened: (on) => world.cut.setShortened(on) };
+		handBeats = createHandBeats({ stage, world, log, route, plateChapter, mark, note, settle, waitOr, show, pinNote, setLayer, cap, panel, rowLines, charsIn, readingAllowance, sndStop, now: () => clock, lessonSeconds: () => (engineRef ? engineRef.state().lessonActive : null), go });
 		Object.assign(SCRIPTS, handBeats.scripts);
 	}
 
 	/** `last`: from then only the quiz (quiz=vr) and the end are offered;
 	 *  `stop`: only the end (the call). */
 	const WRAP_KEEP = /^(W11-0[1-6]|W12-01)$/;
-	const moments = planMoments(route, s3, quiz, handsOn()).map((m) => ({
+	const moments = planMoments(route, s3, quiz, handBeat).map((m) => ({
 		...m,
+		/** The seconds of the steps this visit plays (a hand beat or its V4
+		 *  step: whichever the world's surface allows now). */
+		get budget() {
+			return m.steps.reduce((n, step) => n + (step.counts(handBeat) ? step.target : 0), 0);
+		},
 		async enter() {
 			if (m.id === 'W0') {
 				notifySceneStart();
@@ -1454,9 +1518,9 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				offered: () => {
 					if (stopNow) return step.id === 'W12-01';
 					if (wrapUp && !WRAP_KEEP.test(step.id)) return false;
-					// A step of one form only (plan-u02.js `hands`): the hand beats
-					// with the hands surface there, W1-01 / W2-01 without it.
-					if (step.hands !== undefined && step.hands !== handsOn()) return false;
+					// A step of one form only (plan-u02.js `hands`, `beat`): the hand
+					// beat while its surface is there, else the V4 step it stands for.
+					if (!inForm(step, handBeat)) return false;
 					if (sc.offered && !sc.offered()) return false;
 					return ownOffered ? ownOffered() : true;
 				},
@@ -1465,16 +1529,17 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 			};
 		}),
 	}));
-	// The plan's seconds before each step on this route (pace keeper).
-	{
-		plannedBefore = new Map();
+	// The plan's seconds before a step on this route (pace keeper), in the
+	// form the visit plays now.
+	plannedBefore = (stepId) => {
 		let sum = 0;
 		for (const m of moments)
 			for (const s of m.steps) {
-				plannedBefore.set(s.id, sum);
-				if (s.on.includes(route) && !s.private && (!s.s3 || s.s3.includes(s3)) && (!s.quiz || quiz === 'vr') && (s.hands === undefined || s.hands === handsOn())) sum += s.target;
+				if (s.id === stepId) return sum;
+				if (s.on.includes(route) && !s.private && (!s.s3 || s.s3.includes(s3)) && (!s.quiz || quiz === 'vr') && inForm(s, handBeat)) sum += s.target;
 			}
-	}
+		return undefined;
+	};
 
 	function todoList() {
 		const out = {};

@@ -26,6 +26,14 @@
  * artery, let go). A step's `hands` field names the form it belongs to
  * (true: only with the hands; false: only without; absent: both). With
  * `hands=0` the plan is route V4's, unchanged.
+ * Next hand beats (SCRIPT 46.2, 46.3; bio A.2-A.4): H8-01 "you are the
+ * doctor" in place of W7-01 and HT-01 "the twin experiment" in place of
+ * W9-01 and W10-01. `beat` names the hand beat a step belongs to: the beat
+ * itself (`hands: true`) and the V4 steps it stands for (`hands: false`);
+ * the V4 step is played whenever its beat cannot be (no world surface).
+ * The link preset `route=hands` (with `hands=1`; else it is `demo`) is the
+ * short hands-on route: W0-01, H0-01, H1-01, the ride W3-01, the blocked
+ * section for H8-01, HT-01, the end W12-01, on the demo's seconds.
  *
  * Gate: used ONLY with `?preview=1&u02=1` (u02FromLocation in route.js),
  * in the boot chunk `boot-u02` with src/scenes/u02-lesson.js and the route
@@ -60,6 +68,9 @@ export const U02_LEVELS = Object.freeze({ room: null, END: null, L0: 1, L1: 2.5,
 const ALL = ['main', 'short', 'demo', 'demo5'];
 const MS = ['main', 'short'];
 const NO_DEMO5 = ['main', 'short', 'demo'];
+/** With the short hands-on route `hands` (route.js; V5, T-011). */
+const ALL_H = [...ALL, 'hands'];
+const NO_DEMO5_H = [...NO_DEMO5, 'hands'];
 
 /** Ride presets (UI_RULES J.16): `ride=fade` turns every ride and the
  *  approach into fades (the form a student release keeps until DC-UI-30
@@ -171,7 +182,7 @@ export const U02_STEPS = Object.freeze([
 		moment: 'W0',
 		tier: 'SHORT',
 		t: { main: 55, short: 45, demo: 10 },
-		on: ALL,
+		on: ALL_H,
 		level: 'room',
 		rows: ['S0-01.pan.1'],
 		completes: 'as S0-01: choose(UI_FitCard matching the shown number)',
@@ -203,8 +214,9 @@ export const U02_STEPS = Object.freeze([
 		moment: 'W0',
 		tier: 'SHORT',
 		t: { main: 30, demo: 20 },
-		on: ALL,
+		on: ALL_H,
 		hands: true,
+		beat: 'H0-01',
 		level: 'room',
 		rows: [],
 		completes: 'world.hands.onboard() resolved: the ball taken and put in the ring (offered only when the world has it; hints through world.hands.hint; skip = the pair put away)',
@@ -215,8 +227,9 @@ export const U02_STEPS = Object.freeze([
 		moment: 'W1',
 		tier: 'SHORT',
 		t: { main: 50, short: 30, demo: 20 },
-		on: ALL,
+		on: ALL_H,
 		hands: false,
+		beat: 'H1-01',
 		level: 'L0',
 		rows: ['V2-01.cap.1', 'V1-02.fbr.1', 'V.plate.2'],
 		lines: { 'V1-02.fbr.1': [1] },
@@ -229,8 +242,9 @@ export const U02_STEPS = Object.freeze([
 		moment: 'W2',
 		tier: 'SHORT',
 		t: { main: 55, short: 50, demo: 40 },
-		on: ALL,
+		on: ALL_H,
 		hands: false,
+		beat: 'H1-01',
 		level: 'L2',
 		rows: ['V2-02.fbr.2', 'W2-01.cap.3', 'V2-02.cap.1', 'V.plate.3'],
 		hint: 'V2-02.cap.1',
@@ -247,13 +261,14 @@ export const U02_STEPS = Object.freeze([
 		moment: 'W2',
 		tier: 'SHORT',
 		t: { main: 100, short: 85, demo: 80 },
-		on: ALL,
+		on: ALL_H,
 		hands: true,
+		beat: 'H1-01',
 		level: 'L0',
-		rows: ['HAND.cap.1', 'HAND.cap.2', 'HAND.cap.3', 'HAND.cap.4', 'HAND.cap.5', 'HAND.cap.6', 'HAND.fbr.1', 'HAND.cap.7', 'HAND.fbr.4', 'HAND.fbr.3', 'V.plate.3'],
+		rows: ['HAND.cap.1', 'HAND.cap.2', 'HAND.cap.3', 'HAND.cap.4', 'HAND.cap.5', 'HAND.cap.6', 'HAND.fbr.5', 'HAND.fbr.1', 'HAND.cap.8', 'HAND.fbr.4', 'HAND.fbr.3', 'V.plate.3'],
 		strip: ['HAND.note.1', 'HAND.note.2', 'HAND.note.3'],
 		completes:
-			'hands(heart-taken) && hands(artery-shut) && hands(motion-fell) && hands(artery-open) (the artery shut once, the fall SEEN, then released by the hand or by the model at its longest pinch); a release before the fall shows HAND.fbr.4 and asks again (the Skip chip is out after V5_H1.skipAfterEarly of them); after the release HAND.fbr.4 (required), then HAND.fbr.3 until the motion is seen to return (HEART_SQUEEZE.returnFrom + V5_H1.seeReturnS); SND-STATE only, never SND-UI-DONE; skip = world.hands.heart.skip() and the copy put away',
+			'hands(heart-taken) && hands(artery-shut) && hands(motion-fell) && hands(artery-open) (the artery shut once: it latches; the fall SEEN at its midpoint, about 20 s shut: HAND.fbr.5; HAND.fbr.1 only at the floor, about 30 s; then opened by the next press, asked for by HAND.cap.8 after the floor, or by the model at its longest pinch); an opening before the fall shows HAND.fbr.4 and asks again (the Skip chip after V5_H1.skipAfterEarly of them); after the opening HAND.fbr.4 (required), then HAND.fbr.3 until the motion is seen to return; SND-STATE stop at the fall only, never SND-UI-DONE; skip = world.hands.heart.skip() and the copy put away',
 	},
 	// W3 The ride (L4) at 15 (outcome O2): «Явах», «Бодит цус», the fade into the section
 	{
@@ -261,7 +276,7 @@ export const U02_STEPS = Object.freeze([
 		moment: 'W3',
 		tier: 'SHORT',
 		t: { main: 60, short: 45, demo: 45 },
-		on: ALL,
+		on: ALL_H,
 		level: 'L4',
 		ride: 1,
 		rows: ['V.cap.1', 'V.ride.cap.1', 'V.btn.1', 'V.btn.2', 'V3-03.cap.1', 'S1-07.btn.1', 'V.plate.4'],
@@ -397,13 +412,36 @@ export const U02_STEPS = Object.freeze([
 		rows: ['KEY.emb.1', 'NAV.btn.1', 'STRIP.fld.time.8'],
 		completes: 'select(next) on the drawing && select(next) on KEY.emb.1 after >= V4_TIMES.embolusS (the still embolus drawing «Загвар» with KEY.emb.1 under the closed glass; after the heart attack page, never as its cause, bio 2.1); pace keeper: dropped > 90 s behind (main)',
 	},
+	// V5 (hands=1): H8 "you are the doctor" in place of W7-01 (SCRIPT 46.2,
+	// bio A.2 / A.3): a model case inside the "what if". The call on the pad
+	// (1-0-3), the wire pushed across, the balloon squeezed into the green
+	// band, the stent left in, the flow back; then the result line, decided
+	// by the call alone. One caption at a time, no page turn; ONE replay
+	// offered, with its premise in words (RESC.pan.3; RESC.note.3 through it;
+	// RESC.fbr.7 after its result): the balloon again, 15 against 50.
+	{
+		id: 'H8-01',
+		moment: 'W7',
+		tier: 'SHORT',
+		t: { main: 150, short: 115, demo: 115 },
+		on: NO_DEMO5_H,
+		hands: true,
+		beat: 'H8-01',
+		level: 'L3',
+		rows: ['RESC.pan.1', ...RANGE(3).map((n) => `RESC.cap.${n}`), ...RANGE(8).map((n) => `RESC.cap.${n + 4}`), 'RESC.pan.2', 'HAND.cap.7', ...RANGE(7).map((n) => `RESC.fbr.${n}`), 'RESC.tmpl.1', 'RESC.pan.3', 'V.btn.5', 'NAV.btn.1', 'V.plate.5'],
+		strip: ['NOTE.note.33', ...RANGE(5).map((n) => `RESC.note.${n}`)],
+		completes:
+			'(from L2: select(Model_Heart_LAD)) && hands(called) && hands(wire-across) && hands(stent-open) && hands(flow-back), then the lines to RESC.fbr.6; ONE replay offered, a choice (SCENES Y.4); no cue of the lesson; skip = rescue.skip(): the section reopened',
+	},
 	// W7 Open it, side view (L2 -> L3): wire, balloon, stent on the lever
 	{
 		id: 'W7-01',
 		moment: 'W7',
 		tier: 'SHORT',
 		t: { main: 105, short: 60, demo: 50 },
-		on: NO_DEMO5,
+		on: NO_DEMO5_H,
+		hands: false,
+		beat: 'H8-01',
 		level: 'L3',
 		rows: ['V.cap.1', 'V6-01.cap.2', 'V6-01.cap.1', 'V5-04.h1.1', 'V6-02.fbr.2', 'V6-03.fbr.3', 'V.plate.5'],
 		lines: { 'V6-01.cap.1': [2] },
@@ -422,13 +460,35 @@ export const U02_STEPS = Object.freeze([
 		lines: { 'S5-05.pan.1': [1] },
 		completes: 'main: select(«Судсанд орох») && ride_end(L2 reopened); short / demo: select(Section_Heart); then select(Body_Return) && approach_end (L0); then S5-05.pan.1 line 1 (the "what if" closes) && select(next)',
 	},
+	// V5 (hands=1): HT "the twin experiment" in place of W9-01 and W10-01
+	// (outcome O4; SCRIPT 46.3, bio A.4 as changed by ruling R-1, D-059): two
+	// twins aged 15, each STANDS FOR 100 people; the student gives each 0-3
+	// healthy habit chips, pulls the age control (50 years), sees two arteries
+	// and two counts (fixed by the number of chips: 11 / 9 / 7 / 5; a rerun
+	// only redraws WHO is marked). Risk, not fate: no cue for either count.
+	{
+		id: 'HT-01',
+		moment: 'W9',
+		tier: 'SHORT',
+		t: { main: 110, short: 80, demo: 80 },
+		on: ALL_H,
+		hands: true,
+		beat: 'HT-01',
+		level: 'L3',
+		rows: ['TWIN.pan.1', 'TWIN.pan.2', 'TWIN.cap.1', 'TWIN.cap.2', 'TWIN.fig.1', 'TWIN.tmpl.1', ...RANGE(6).map((n) => `TWIN.fbr.${n}`), 'TWIN.btn.1', 'HAB.card.1', 'HAB.card.2', 'HAB.card.3', 'RISK.card.9', 'RISK.card.10', 'RISK.fbw.4', 'V.plate.7'],
+		strip: [...RANGE(6).map((n) => `TWIN.note.${n}`), 'V.note.19', 'NOTE.note.12'],
+		completes:
+			'hands(result) of ONE finished pull with at least one chip on a twin (TWIN.pan.2 read before the handle is let go); the lines after a result by bio R-1; the rerun offered as a line, never required, no ray press (SCENES Y.5); no cue for a count; skip = twin.skip({ keep: true }) under one cover (a finished run of the lab with the chips in its slots), then the required lines of that result, then the lab away',
+	},
 	// W9 Risk factors (O4): one card at a time, «Болно» / «Болохгүй»; the card always ends in its column
 	{
 		id: 'W9-01',
 		moment: 'W9',
 		tier: 'SHORT',
 		t: { main: 85, short: 35, demo: 25 },
-		on: ALL,
+		on: ALL_H,
+		hands: false,
+		beat: 'HT-01',
 		level: 'END',
 		rows: ['RISK.ttl.1', 'RISK.pan.1', 'RISK.hd.1', 'RISK.hd.2', 'RISK.btn.1', 'RISK.btn.2', 'RISK.note.1', ...RANGE(10).map((n) => `RISK.card.${n}`), ...RANGE(5).map((n) => `RISK.fbr.${n}`), ...RANGE(5).map((n) => `RISK.fbw.${n}`), 'RISK.pan.2', 'NAV.btn.1', 'V.plate.7'],
 		completes: 'end.enter (one fade to the END state) && choose(risk-can | risk-cannot) for every card of the route (main 10, short 4, demo 3; pace keeper > 120 s behind: 4) && select(continue) on RISK.pan.2 + RISK.note.1',
@@ -440,6 +500,8 @@ export const U02_STEPS = Object.freeze([
 		tier: 'SHORT',
 		t: { main: 35, short: 25 },
 		on: MS,
+		hands: false,
+		beat: 'HT-01',
 		level: 'END',
 		rows: ['HAB.pan.1', ...RANGE(4).map((n) => `HAB.card.${n}`), 'HAB.fbr.h1', 'HAB.fbr.h3', 'HAB.fbr.h4', 'HAB.fbr.h5', 'HAB.fbr.1', 'NAV.btn.1', 'NAV.btn.3', 'V.plate.8'],
 		completes: 'choose(habit-1..4) (SND-HABIT) && select(next) on its line HAB.fbr.h<n> && select(continue) on HAB.fbr.1; pace keeper: dropped > 150 s behind (main)',
@@ -473,24 +535,37 @@ export const U02_STEPS = Object.freeze([
 		moment: 'W12',
 		tier: 'SHORT',
 		t: { main: 25, short: 20, demo: 20 },
-		on: ALL,
+		on: ALL_H,
 		level: 'L0',
 		rows: ['END.pan.1', 'V7-02.fbr.2', 'NAV.btn.4', 'V.plate.10'],
 		completes: 'end.leave (the body back at rest) && END.pan.1 (V4_TIMES.thanksS, the "understood" tone) && select(UI_Finish) on V7-02.fbr.2 (the call, last)',
 	},
 ]);
 
-/** Seconds of a step on a route (demo5 = the demo's seconds). */
+/** The route whose seconds a route uses (demo5 and the hands-on route: the demo's). */
+const secondsKey = (route) => (route === 'demo5' || route === 'hands' ? 'demo' : route);
+
+/** Seconds of a step on a route (demo5, hands = the demo's seconds). */
 export function stepSeconds(step, route) {
-	const key = route === 'demo5' ? 'demo' : route;
+	const key = secondsKey(route);
 	return step.t[key] !== undefined ? step.t[key] : step.t.main;
 }
 
 /** Ride length (s) of ride n on a route. */
 export function rideSeconds(n, route) {
 	const r = U02_RIDES[n];
-	const key = route === 'demo5' ? 'demo' : route;
+	const key = secondsKey(route);
 	return r[key] !== undefined ? r[key] : r.main;
+}
+
+/**
+ * Whether a step is of the form this visit plays. A step without `hands`
+ * is in both. `played` says which hand beats are played: a boolean (all or
+ * none) or `(beat) => boolean` (per beat: its world surface is there).
+ */
+export function inForm(step, played) {
+	if (step.hands === undefined) return true;
+	return step.hands === !!(typeof played === 'function' ? played(step.beat) : played);
 }
 
 /**
@@ -535,13 +610,13 @@ export function planRowIds() {
  * the targets its steps have on the route (the steps of the presets not
  * taken excluded; W5-91 counts only under `s3=diagram`; W11 only with
  * `quiz=vr`).
- * A step with a `hands` field counts only in that form (`hands`: the V5
- * hand beats are played); whether it is OFFERED in a visit is the lesson's
- * call (the world's hands surface must be there: u02-lesson.js).
+ * A step with a `hands` field counts only in that form (`inForm`); whether
+ * it is OFFERED in a visit is the lesson's call (the beat's world surface
+ * must be there: u02-lesson.js, which also keeps the budgets current).
  * @param {string} route
  * @param {string} s3 'play' | 'diagram' | 'skip'
  * @param {string} quiz 'vr' | 'paper' | 'off'
- * @param {boolean} hands
+ * @param {boolean | ((beat: string) => boolean)} hands
  */
 export function planMoments(route, s3, quiz = 'vr', hands = false) {
 	const out = U02_MOMENTS.map((id) => ({ id, steps: [], budget: 0 }));
@@ -551,8 +626,10 @@ export function planMoments(route, s3, quiz = 'vr', hands = false) {
 		const offeredS3 = (!s.s3 || s.s3.includes(s3)) && (!s.quiz || quiz === 'vr');
 		const step = { ...s, target: stepSeconds(s, route), routes: s.on, offered: () => offeredS3 };
 		m.steps.push(step);
-		const counted = (s.id === 'W5-91' ? s3 === 'diagram' : s.id === 'W5-01' ? s3 === 'play' : offeredS3) && (s.hands === undefined || s.hands === hands);
-		if (s.on.includes(route) && counted) m.budget += step.target;
+		// `counts(played)`: the step's seconds are in its moment's budget.
+		const counted = s.on.includes(route) && (s.id === 'W5-91' ? s3 === 'diagram' : s.id === 'W5-01' ? s3 === 'play' : offeredS3);
+		step.counts = (played) => counted && inForm(s, played);
+		if (step.counts(hands)) m.budget += step.target;
 	}
 	return out;
 }

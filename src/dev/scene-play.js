@@ -54,17 +54,44 @@
  * presses those rows (sound twice: off), then «Үргэлжлүүлэх» (report
  * `settings`); dwell=<s> waits <s> s on every new view before acting (a
  * slower student: classroom-length runs for the `last` / `stop` presets).
- * Route V5 hand beats (`hands=1`, T-011 phase 1b: H0-01, H1-01 of
+ * Route V5 hand beats (`hands=1`, T-011: H0-01, H1-01, H8-01, HT-01 of
  * src/lesson/hands-beats.js): the emulated controllers of this driver do
- * not take or squeeze, so on the world's own hands surface the two beats
+ * not take, poke or squeeze, so on the world's own hands surface the beats
  * are left by the student's Skip (pause handle -> Skip -> Skip; report
- * `hands`); the hand path itself is the xr audit row `hands-heart`.
+ * `hands`), H8-01 and HT-01 once their tray / lab has come in (so the
+ * lesson's glue with the real surface is played: the blocked section, the
+ * rescue's `enter`, the twin lab's own fade, the way back). The beats
+ * answer the Skip through the surface's own `skip()`: the copy away
+ * (`heart.skip()`), the section reopened (`rescue.skip()`), the lab's
+ * finished run with the chips in its slots (`twin.skip({ keep: true })`)
+ * followed by the result's required lines. hs=world (the world's own
+ * surface only): H8-01 and HT-01 are PLAYED instead - the hands' work is
+ * done by the surface's own `skip()` at the line that asks for the first
+ * act (`rescue.skip()` at RESC.fbr.6, `twin.skip()` at TWIN.cap.1: the
+ * published contrast), so the lesson's lines run on the real surface's
+ * events and `result` to the beat's own end (status done; report
+ * `u02.hands.byWorld`). The hand paths themselves are the xr audit rows
+ * `hands-heart`, `hands-rescue`, `hands-twin`.
  * handstub=1 puts a stand-in for `world.hands` in place (same names, flags
- * and events; nothing drawn) and plays the LESSON's side of the beats: the
- * driver "takes" when HAND.cap.1 asks, "shuts" at HAND.cap.5, "opens" at
- * HAND.cap.7; handstub=early lets the first pinch go before the fall (the
- * HAND.fbr.4 path); the stub's fall and return come after 2.5 s and 2 s
- * (the real times are the sim's, V-24..V-27).
+ * and events; nothing drawn) and plays the LESSON's side of the beats, the
+ * driver acting when the line on screen asks: it "takes" at HAND.cap.1,
+ * "shuts" at HAND.cap.5, "opens" at HAND.cap.8 (after the floor; hs=mid:
+ * at HAND.fbr.5, the midpoint); pokes the three keys at
+ * RESC.fbr.6, takes and pushes the wire at RESC.cap.3 / .5, takes the
+ * inflator and squeezes at RESC.cap.7 / .8 (one slip out of the band), lets
+ * go at HAND.cap.7, takes the replay; gives twin B two chips at TWIN.pan.1
+ * (and tries the fixed heredity chip), pulls at TWIN.cap.1, then pulls
+ * again with the same chips, then swaps one chip and pulls a third time.
+ * The stub's times are short (fall 2.5 s, floor 1.5 s later, return 2 s,
+ * hold 1.5 s; the real ones are the sims', V-24..V-27). hs=<flag>:<flag> varies the student:
+ * early (H1: the first pinch let go before the fall; also handstub=early),
+ * fast (H8: acts as soon as the stand-in allows, whatever line stands),
+ * noreplay (H8: «Дараах» on the offer page), same (HT: the same chip on
+ * both twins, then one swapped), nochip (HT: no chip until the result
+ * asks for one), norerun (HT: nothing at the offer), refuse (the rescue's
+ * and the lab's `enter` say no: the V4 steps are played). `skips=<beat>`
+ * with the stand-in: that beat is left by the student's Skip as on the
+ * world's own surface (H8-01 / HT-01 once the tray / the lab is in).
  * Run with
  *   bash tools/shot.sh --timeout 600000 dev=play
  * (NOT with xr=1: the driver enters the session itself, before
@@ -76,12 +103,12 @@
  */
 import * as THREE from 'three';
 
+import { META, STRINGS, TEMPLATES, lines } from '../lesson/strings.js';
 import { WORLD_MIX_UNIFORMS, isWorldFadeRunning, veilAmount } from '../core/fade.js';
 import { getSessionState, requestCalm } from '../core/session-state.js';
 import { getPlacement } from '../core/placement.js';
 import { getRideSettings } from '../core/ride.js';
 import { getTapMode } from '../core/tap-tab.js';
-import { lines } from '../lesson/strings.js';
 
 const XR_ENTER_MS = 10000;
 const HOVER_FRAMES = 45;
@@ -158,18 +185,22 @@ const CHOICE = {
 /** Steps with a ride page (the `ridewin=1` swap). */
 const RIDE_STEPS = new Set(['V3-02', 'V5-02', 'V6-03', 'W3-01', 'W8-01']);
 /** Route V5 hand beats (src/lesson/hands-beats.js, `hands=1`). */
-const HANDS_STEPS = new Set(['H0-01', 'H1-01']);
+const HANDS_STEPS = new Set(['H0-01', 'H1-01', 'H8-01', 'HT-01']);
+/** The first line of a row as it stands on screen (a template's first line
+ *  carries no placeholder in the rows used here). */
+const firstOf = (id) => (!META[id] ? null : !META[id].placeholders ? lines(id)[0] : META[id].lines === 1 ? TEMPLATES[id] : TEMPLATES[`${id}/1`]);
 
 /**
  * `handstub=1`: a stand-in for the world's hands surface (the names, flags
  * and events of src/scenes/u02-world.js `world.hands` and of slice A,
  * src/core/hands-heart.js; nothing drawn, no hand). `act(what)` is the
  * student: 'onboard' | 'take' | 'shut' | 'open'. A shut is answered with
- * `motion-fell` after `fallS`, a release after the fall with
- * `motion-returning` after `backS` (short on purpose; the lesson still
- * reads time scale 1, so it shows the real-time lines and notes).
+ * `motion-fell` after `fallS` and `motion-floor` after `floorS` more, an
+ * opening after the fall with `motion-returning` after `backS` (short on
+ * purpose; the lesson still reads time scale 1, so it shows the real-time
+ * lines and notes).
  */
-function makeHandsStub(stage, { fallS = 2.5, backS = 2 } = {}) {
+function makeHandsStub(stage, { fallS = 2.5, floorS = 1.5, backS = 2, refuse = false } = {}) {
 	const timers = new Set();
 	const later = (seconds, fn) => {
 		const id = setTimeout(() => {
@@ -197,13 +228,14 @@ function makeHandsStub(stage, { fallS = 2.5, backS = 2 } = {}) {
 		shut: false,
 		shutNow: false,
 		fell: false,
+		floored: false,
 		released: false,
 		done: false,
 		labelKey: 'realSpeed',
 		enter() {
 			calls.push('enter');
 			clear();
-			Object.assign(heart, { active: true, taken: false, held: null, shut: false, shutNow: false, fell: false, released: false, done: false });
+			Object.assign(heart, { active: true, taken: false, held: null, shut: false, shutNow: false, fell: false, floored: false, released: false, done: false });
 			return true;
 		},
 		leave() {
@@ -221,10 +253,234 @@ function makeHandsStub(stage, { fallS = 2.5, backS = 2 } = {}) {
 		},
 		status: () => ({ active: heart.active, taken: heart.taken, held: heart.held, shut: heart.shut, shutNow: heart.shutNow, fell: heart.fell, released: heart.released, done: heart.done, labelKey: 'realSpeed', timeScale: 1, stub: true }),
 	};
+	// Slice B (src/core/hands-world.js `hands.rescue` over src/scenes/
+	// hands-rescue.js): the pad's three keys, the wire in three strokes, the
+	// balloon's ride in (0.5 s), the hold in the band (1.5 s in one piece),
+	// the let-down, the flow back (0.8 s), done (0.4 s). `saved` by the call
+	// alone (bio A.3): waited 0 -> 50, 45 -> 20, 120 -> 15, 360 -> 10.
+	const SAVED = (wait) => (wait >= 285 ? 10 : wait >= 75 ? 15 : wait >= 15 ? 20 : 50);
+	let R = null;
+	const balloonIn = () => {
+		rescue.step = 'balloon';
+		say('balloon-in');
+	};
+	const rescue = {
+		active: false,
+		step: 'idle',
+		called: false,
+		across: false,
+		stent: false,
+		done: false,
+		result: { saved: null, savedClass: null, facts: null, skill: null },
+		enter(o = {}) {
+			calls.push(`rescue.enter ${JSON.stringify(o)}`);
+			if (refuse) return false;
+			clear();
+			const start = o.start === 'wire' || o.start === 'balloon' ? o.start : 'call';
+			const wait = o.waitMinutes > 0 ? o.waitMinutes : 0;
+			Object.assign(rescue, { active: true, step: start === 'call' ? 'call' : start === 'wire' ? 'wire' : 'ride', called: start !== 'call', across: start === 'balloon', stent: false, done: false });
+			R = { keys: 0, strokes: 0, tool: null, band: false, wait };
+			rescue.result = { saved: SAVED(wait), savedClass: [50, 20, 15, 10].indexOf(SAVED(wait)), facts: { balloonTries: 0, bandLeaves: 0, seconds: 0, skipped: false }, skill: { wireNeverForced: null, rightBranch: null, needleKept: null } };
+			if (start === 'balloon')
+				later(0.05, () => {
+					say('wire-across', { hand: null, strokes: 0, placed: true });
+					later(0.5, balloonIn);
+				});
+			return true;
+		},
+		leave() {
+			calls.push('rescue.leave');
+			if (!rescue.active) return;
+			clear();
+			Object.assign(rescue, { active: false, step: 'idle' });
+		},
+		skip() {
+			calls.push('rescue.skip');
+			if (!rescue.active) return false;
+			if (rescue.done) return true;
+			clear();
+			Object.assign(rescue, { called: true, across: true, stent: true, done: true, step: 'done' });
+			rescue.result.facts.skipped = true;
+			say('rescue-done', { skipped: true, saved: rescue.result.saved });
+			return true;
+		},
+		status: () => ({ active: rescue.active, step: rescue.step, called: rescue.called, across: rescue.across, stent: rescue.stent, done: rescue.done, result: rescue.result, stub: true }),
+	};
+	/** The student's hand at the rescue: 'key' | 'wire' | 'push' | 'pump' |
+	 *  'squeeze' | 'slip' | 'release'; false when the step does not take it. */
+	function actRescue(what) {
+		const hand = 'right';
+		if (!rescue.active) return false;
+		if (what === 'key' && rescue.step === 'call') {
+			const digit = '103'[R.keys];
+			say('call-key', { hand, digit, index: R.keys, action: true });
+			if (++R.keys < 3) return true;
+			rescue.called = true;
+			rescue.step = 'called';
+			say('called', { hand, waitMinutes: R.wait });
+			later(0.8, () => (rescue.step = 'wire'));
+		} else if (what === 'wire' && rescue.step === 'wire' && R.tool !== 'wire') {
+			R.tool = 'wire';
+			say('wire-taken', { hand, how: 'near', action: true });
+		} else if (what === 'push' && rescue.step === 'wire' && R.tool === 'wire') {
+			if (++R.strokes < 3) return true;
+			R.tool = null;
+			rescue.across = true;
+			rescue.step = 'ride';
+			say('wire-across', { hand, strokes: R.strokes, placed: false, action: true });
+			later(0.5, balloonIn);
+		} else if (what === 'pump' && rescue.step === 'balloon' && R.tool !== 'pump') {
+			R.tool = 'pump';
+			say('balloon-taken', { hand, how: 'near', action: true });
+		} else if (what === 'squeeze' && rescue.step === 'balloon' && R.tool === 'pump' && !R.band && !rescue.stent) {
+			R.band = true;
+			rescue.result.facts.balloonTries++;
+			say('band-in');
+			later(1.5, () => {
+				if (!R.band || rescue.stent) return;
+				rescue.stent = true;
+				say('stent-open', { hand, action: true });
+			});
+		} else if (what === 'slip' && R.band && !rescue.stent) {
+			R.band = false;
+			rescue.result.facts.bandLeaves++;
+			say('band-out');
+		} else if (what === 'release' && rescue.step === 'balloon' && rescue.stent) {
+			R.band = false;
+			rescue.step = 'after';
+			say('let-down');
+			later(0.8, () => {
+				rescue.step = 'flow';
+				say('flow-back');
+				later(0.4, () => {
+					rescue.step = 'done';
+					rescue.done = true;
+					rescue.result.skill = { wireNeverForced: true, rightBranch: null, needleKept: rescue.result.facts.bandLeaves === 0 };
+					say('rescue-done', { skipped: false, saved: rescue.result.saved });
+				});
+			});
+		} else return false;
+		return true;
+	}
+	// Slice C (`hands.twin` over src/scenes/twin-lab.js): chips per twin, the
+	// pull (0.6 s), the result 0.3 s after its stop with the FIXED counts of
+	// bio ruling R-1 (11 / 9 / 7 / 5 by the number of chips), a rerun under
+	// a cover of 0.4 s. `enter` and `leave` answer as promises (the world's
+	// own fade, 0.3 s here).
+	const COUNTS = [11, 9, 7, 5];
+	const HABITS = ['move', 'noSmoke', 'fruit'];
+	const chips = { A: [], B: [] };
+	const lastMask = [-1, -1];
+	const twin = {
+		active: false,
+		phase: 'off',
+		done: false,
+		runs: 0,
+		pullAllowed: true,
+		result: { hA: 0, hB: 0, kA: null, kB: null, runs: 0, seed: 0, skipped: false },
+		enter(o = {}) {
+			calls.push(`twin.enter ${JSON.stringify(o)}`);
+			if (refuse) return Promise.resolve(false);
+			return new Promise((resolve) =>
+				later(0.3, () => {
+					chips.A.length = chips.B.length = 0;
+					lastMask[0] = lastMask[1] = -1;
+					Object.assign(twin, { active: true, phase: 'setup', done: false, runs: 0, pullAllowed: o.pull !== false });
+					Object.assign(twin.result, { hA: 0, hB: 0, kA: null, kB: null, runs: 0 });
+					resolve(true);
+				}),
+			);
+		},
+		leave() {
+			calls.push('twin.leave');
+			Object.assign(twin, { active: false, phase: 'off' });
+			return Promise.resolve(true);
+		},
+		// As the lab's: a result that stands stays as it is (no second event);
+		// `keep`: the chips that lie in the slots, else the published contrast.
+		skip({ keep = false, fresh = false } = {}) {
+			calls.push(`twin.skip ${JSON.stringify({ keep, fresh })}`);
+			if (!twin.active) return false;
+			if (twin.phase === 'result' && !fresh) return true;
+			clear();
+			if (!keep) {
+				chips.A.length = 0;
+				chips.B.splice(0, 3, 'move', 'noSmoke', 'fruit');
+			}
+			showResult(true);
+			return true;
+		},
+		rerun(by = 'call') {
+			if (twin.phase !== 'result') return false;
+			twin.phase = 'reset';
+			later(0.4, () => {
+				twin.phase = 'setup';
+				say('rerun', { action: by !== 'call', runs: twin.runs, by });
+			});
+			return true;
+		},
+		setPullAllowed(on) {
+			calls.push(`twin.setPullAllowed ${!!on}`);
+			twin.pullAllowed = !!on;
+		},
+		status: () => ({ active: twin.active, phase: twin.phase, done: twin.done, runs: twin.runs, pullAllowed: twin.pullAllowed, chips: { A: chips.A.slice(), B: chips.B.slice() }, result: { ...twin.result }, stub: true }),
+	};
+	function showResult(skipped) {
+		twin.runs++;
+		Object.assign(twin.result, { hA: chips.A.length, hB: chips.B.length, kA: COUNTS[chips.A.length], kB: COUNTS[chips.B.length], runs: twin.runs, seed: twin.runs, skipped });
+		twin.phase = 'result';
+		twin.done = true;
+		const r = twin.result;
+		// The chip sets as the lab sends them (4b28fc7): names, masks, the two flags.
+		const mask = (list) => list.reduce((n, c) => n | (1 << HABITS.indexOf(c)), 0);
+		const masks = [mask(chips.A), mask(chips.B)];
+		const sets = { chipsA: HABITS.filter((c) => chips.A.includes(c)), chipsB: HABITS.filter((c) => chips.B.includes(c)), maskA: masks[0], maskB: masks[1], sameChips: masks[0] === masks[1], unchanged: masks[0] === lastMask[0] && masks[1] === lastMask[1] };
+		lastMask[0] = masks[0];
+		lastMask[1] = masks[1];
+		say('result', { hA: r.hA, hB: r.hB, ...sets, kA: r.kA, kB: r.kB, runs: r.runs, seed: r.seed, published: r.hA % 3 === 0 && r.hB % 3 === 0, skipped });
+	}
+	/** The student's hand at the lab: 'chip' / 'unchip' { twin, chip },
+	 *  'locked' { chip }, 'pull'; false when the lab does not take it. */
+	function actTwin(what, o = {}) {
+		const hand = 'right';
+		if (!twin.active) return false;
+		const open = twin.phase === 'setup' || twin.phase === 'result';
+		const list = chips[o.twin] || chips.B;
+		const changed = (event) => {
+			say(event, { action: true, twin: o.twin || 'B', chip: o.chip, hand, hA: chips.A.length, hB: chips.B.length });
+			if (twin.phase === 'result') twin.rerun('chip');
+		};
+		if (what === 'chip' && open && !list.includes(o.chip) && list.length < 3) {
+			list.push(o.chip);
+			changed('chip-placed');
+		} else if (what === 'unchip' && open && list.includes(o.chip)) {
+			list.splice(list.indexOf(o.chip), 1);
+			changed('chip-removed');
+		} else if (what === 'locked') say('locked-try', { twin: o.twin || 'A', chip: o.chip || 'family', hand });
+		else if (what === 'pull' && twin.pullAllowed && open) {
+			const go = () => {
+				twin.phase = 'pull';
+				say('pull-start', { action: true, hand, hA: chips.A.length, hB: chips.B.length });
+				later(0.6, () => {
+					twin.phase = 'settle';
+					say('pull-done', { action: true, hand, seconds: 0.6 });
+					later(0.3, () => showResult(false));
+				});
+			};
+			// A pull over a standing result begins the covered reset and goes on from under it.
+			if (twin.phase === 'result') {
+				twin.rerun('handle');
+				later(0.45, go);
+			} else go();
+		} else return false;
+		return true;
+	}
 	return {
 		on: true,
 		stub: true,
 		heart,
+		rescue,
+		twin,
 		onboard() {
 			calls.push('onboard');
 			pair = true;
@@ -237,7 +493,9 @@ function makeHandsStub(stage, { fallS = 2.5, backS = 2 } = {}) {
 			calls.push('clearOnboard');
 			pair = false;
 		},
-		status: () => ({ on: true, stub: true, onboarded, heart: heart.status() }),
+		status: () => ({ on: true, stub: true, onboarded, heart: heart.status(), rescue: rescue.status(), twin: twin.status() }),
+		actRescue,
+		actTwin,
 		/** The driver's "hand". Each act only when the surface is in the state for it. */
 		act(what) {
 			if (what === 'onboard' && pair && !onboarded) {
@@ -255,6 +513,11 @@ function makeHandsStub(stage, { fallS = 2.5, backS = 2 } = {}) {
 					if (!heart.shutNow) return;
 					heart.fell = true;
 					say('motion-fell');
+					later(floorS, () => {
+						if (!heart.shutNow) return;
+						heart.floored = true;
+						say('motion-floor');
+					});
 				});
 			} else if (what === 'open' && heart.shutNow) {
 				heart.shutNow = false;
@@ -265,7 +528,7 @@ function makeHandsStub(stage, { fallS = 2.5, backS = 2 } = {}) {
 			} else return false;
 			return true;
 		},
-		report: () => ({ calls: calls.slice(), said: said.slice(), onboarded, heart: heart.status() }),
+		report: () => ({ calls: calls.slice(), said: said.slice(), onboarded, heart: heart.status(), rescue: rescue.status(), twin: twin.status() }),
 	};
 }
 /** Route V steps that run a scene-0 step's script (src/scenes/u02-lesson.js). */
@@ -338,6 +601,8 @@ const WORLD = {
 	'W5-01': { target: 'Cockpit_HoldLever', holdMs: LEVER_HOLD_MS },
 	'W6-01': { targets: ['Section_Heart', 'Model_Heart_Patient_L2'] },
 	'W7-01': { targets: ['Model_Heart_LAD', 'Cockpit_HoldLever'], hold: { Cockpit_HoldLever: LEVER_HOLD_MS } },
+	// Route V5: H8-01 from L2 enters the section by the same ring.
+	'H8-01': { target: 'Model_Heart_LAD' },
 	'W8-01': { targets: ['Section_Heart', 'Body_Return'] },
 };
 /** Update 01 world targets that replace a T-006 entry of WORLD. */
@@ -616,11 +881,38 @@ export function startDevScene(globals, frameHooks, options) {
 		settingsDone: false, s207: false, goInTried: false, diverted: false, calmAsked: false, s501: 0, wrongTried: {}, sortWrong: false, quizWrong: {}, v4: { sort: [], quiz: [], habit: null, compare: 0 } };
 	const { stage, engine, world1 } = lesson;
 	// `handstub=1|early` (route V5, `hands=1`): the stand-in hands surface,
-	// in place before the lesson reaches its first hand beat.
+	// in place before the lesson reaches its first hand beat; `hs=` varies
+	// its student (file comment).
+	const HS = new Set(String(q.hs || '').split(/[,:]/).filter(Boolean));
+	if (q.handstub === 'early') HS.add('early');
 	let handStub = null;
 	if (q.handstub && q.handstub !== '0' && lesson.u02) {
-		handStub = makeHandsStub(stage);
+		handStub = makeHandsStub(stage, { refuse: HS.has('refuse') });
 		lesson.u02.world.hands = handStub;
+	}
+	// Route V5 hand beats: every page of a hand step as it came - lesson
+	// seconds, the row (a template with its filled line), and 0.3 s later the
+	// strip's note (report `u02.hands.trace`).
+	const handTrace = [];
+	if (lesson.u02) {
+		const rowIds = Object.keys(META).filter((k) => /^(HAND|RESC|TWIN)\.(cap|pan|fbr|fig|tmpl|btn)\./.test(k)).concat(['HAB.card.1', 'HAB.card.2', 'HAB.card.3', 'RISK.card.9', 'RISK.card.10', 'RISK.fbw.4', 'S5-05.pan.1']);
+		const noteIds = Object.keys(META).filter((k) => META[k].kind === 'note');
+		stage.onShow(() => {
+			const cur = engine.current;
+			const sh = stage.shown;
+			if (!cur || !sh || !HANDS_STEPS.has(cur.step)) return;
+			const l = sh.content.lines || sh.content.body || [];
+			const id = rowIds.find((k) => firstOf(k) === l[0]) || l[0] || '-';
+			const rec = { step: cur.step, t: round1(engine.state().lessonActive), row: META[id] && META[id].placeholders ? `${id} «${l[l.length - 1]}»` : id, buttons: [], note: null };
+			handTrace.push(rec);
+			// (The page's buttons and the strip's note as they stand a moment later.)
+			setTimeout(() => {
+				if (stage.shown !== sh) return;
+				rec.buttons = buttonsOf(stage, sh.kind);
+				const n = stage.stripContent ? stage.stripContent.note : null;
+				rec.note = n ? noteIds.find((k) => STRINGS[k] === n) || n : null;
+			}, 300);
+		});
 	}
 	// Route V side card (D-043): lines that took >= 3 rows, pages drawn at
 	// the 1.4-degree size or not fitting, collected per page (for bio).
@@ -1031,6 +1323,11 @@ export function startDevScene(globals, frameHooks, options) {
 			}
 		}
 		if (lesson.u02 && vstep === 'W4-04' && ids.includes('compare')) driver.v4.compare++;
+		// Route V5, H8-01's offer page: «Дахин» (the replay) once; `hs=noreplay`: «Дараах».
+		if (handStub && vstep === 'H8-01' && ids.includes('h8-again') && !HS.has('noreplay') && !driver.h8Replay) {
+			driver.h8Replay = true;
+			return pressButton(shown.kind, 'h8-again');
+		}
 		for (const k of ['next', 'save', 'fit-go-on']) if (ids.includes(k) && k !== dimmed) return pressButton(shown.kind, k);
 		if (dimmed) return null;
 		if (step === 'S0-01' && shown && shown.content.testLine) {
@@ -1290,24 +1587,119 @@ export function startDevScene(globals, frameHooks, options) {
 		if (!rec.ok) fail('settings: the pause panel did not close by «Үргэлжлүүлэх»');
 	}
 
-	/** `handstub`: the driver as the stub's student (see makeHandsStub). */
+	/**
+	 * `handstub`: the driver as the stand-in's student (see makeHandsStub and
+	 * the file comment): the line on screen says what the hand does.
+	 * @returns {boolean} false: nothing for the hand now (a page button or a
+	 *   world target of the beat is the driver's ordinary press)
+	 */
 	function handStubAct(step) {
 		if (step === 'H0-01') {
 			handStub.act('onboard');
-			return;
+			return true;
 		}
-		const sh = stage.shown;
-		const first = sh && sh.content.lines ? sh.content.lines[0] : null;
-		if (!first) return;
-		const is = (id) => first === lines(id)[0];
-		if (is('HAND.cap.1')) handStub.act('take');
-		else if (is('HAND.cap.5')) handStub.act('shut');
-		else if (is('HAND.cap.7')) handStub.act('open');
-		else if (is('HAND.cap.6') && q.handstub === 'early' && !driver.handEarly) {
-			// Let go 0.7 s after the shut: before the fall (the HAND.fbr.4 path).
-			driver.handEarly = true;
-			setTimeout(() => handStub.act('open'), 700);
+		const c = stage.shown ? stage.shown.content : null;
+		const first = c ? (c.lines ? c.lines[0] : c.body ? c.body[0] : null) : null;
+		const is = (id) => first !== null && first === firstOf(id);
+		// One act of the hand every 350 ms.
+		const t = performance.now();
+		const paced = () => {
+			if (t < (driver.handAt || 0)) return false;
+			driver.handAt = t + 350;
+			return true;
+		};
+		if (step === 'H1-01') {
+			if (is('HAND.cap.1')) handStub.act('take');
+			else if (is('HAND.cap.5')) handStub.act('shut');
+			else if (is('HAND.cap.8') || (is('HAND.fbr.5') && HS.has('mid'))) handStub.act('open');
+			else if (is('HAND.cap.6') && HS.has('early') && !driver.handEarly) {
+				// Let go 0.7 s after the shut: before the fall (the HAND.fbr.4 path).
+				driver.handEarly = true;
+				setTimeout(() => handStub.act('open'), 700);
+			}
+			return true;
 		}
+		if (step === 'H8-01') {
+			const r = handStub.rescue;
+			// No tray: the ring at L2, the offer page (decide()).
+			if (!r.active) return false;
+			if (!paced()) return true;
+			const act = (...whats) => whats.some((w) => handStub.actRescue(w));
+			if (HS.has('fast')) {
+				// As soon as the stand-in allows, whatever line stands.
+				if (r.step === 'call') act('key');
+				else if (r.step === 'wire') act('wire', 'push');
+				else if (r.step === 'balloon') act('pump', 'squeeze', 'release');
+			} else if (is('RESC.fbr.6')) act('key');
+			else if (is('RESC.cap.3')) act('wire');
+			else if (is('RESC.cap.5')) act('push');
+			else if (is('RESC.cap.7')) act('pump', 'squeeze');
+			else if (is('RESC.cap.8')) {
+				// One slip out of the band, then in again (the band-out path).
+				if (!driver.h8Slip) {
+					driver.h8Slip = true;
+					act('slip');
+				} else act('squeeze');
+			} else if (is('HAND.cap.7')) act('release');
+			return true;
+		}
+		if (step === 'HT-01') {
+			const lab = handStub.twin;
+			// No lab yet: the closing page of the "what if" (decide()).
+			if (!lab.active) return false;
+			if (!paced()) return true;
+			const st = lab.status();
+			const d = driver.ht || (driver.ht = { queue: null, offer: 0 });
+			if (!d.queue) {
+				if (!is('TWIN.pan.1')) return true;
+				// The first run's chips; the fixed heredity chip tried once.
+				d.queue = HS.has('nochip') ? [] : HS.has('same') ? [['chip', { twin: 'A', chip: 'move' }], ['chip', { twin: 'B', chip: 'move' }]] : [['chip', { twin: 'B', chip: 'move' }], ['locked', { twin: 'A', chip: 'family' }], ['chip', { twin: 'B', chip: 'fruit' }]];
+			}
+			if (d.queue.length) {
+				// (An act the lab does not take now, under its cover, is tried again.)
+				if (handStub.actTwin(d.queue[0][0], d.queue[0][1]) !== false) d.queue.shift();
+				return true;
+			}
+			if (is('TWIN.btn.1') && d.offer !== st.runs) {
+				// Once per result: what the student does with the rerun's line.
+				d.offer = st.runs;
+				const swap = (from, to) => d.queue.push(['unchip', { twin: 'B', chip: from }], ['chip', { twin: 'B', chip: to }]);
+				if (st.chips.A.length + st.chips.B.length === 0) d.queue.push(['chip', { twin: 'B', chip: 'move' }]);
+				else if (HS.has('norerun') || HS.has('nochip')) return true;
+				else if (HS.has('same')) {
+					if (st.runs === 1) swap('move', 'fruit');
+				} else if (st.runs === 1) d.queue.push(['pull', {}]);
+				else if (st.runs === 2) swap('fruit', 'noSmoke');
+				return true;
+			}
+			if (is('TWIN.cap.1') && st.phase === 'setup') handStub.actTwin('pull');
+			return true;
+		}
+		return false;
+	}
+
+	/**
+	 * `hs=world` on the world's own surface: the hands' work of H8-01 and
+	 * HT-01 done by the surface's own `skip()` (file comment).
+	 * @returns {boolean} false: the surface is not in (the ring, the closing
+	 *   page, the offer page: the driver's ordinary presses)
+	 */
+	function handWorldAct(step) {
+		const h = lesson.u02.world.hands || {};
+		const part = step === 'H8-01' ? h.rescue : h.twin;
+		if (!part || part.active !== true) return false;
+		const c = stage.shown ? stage.shown.content : null;
+		const first = c ? (c.lines ? c.lines[0] : c.body ? c.body[0] : null) : null;
+		const is = (id) => first !== null && first === firstOf(id);
+		const once = (call) => {
+			if (driver.handWorld === step) return;
+			driver.handWorld = step;
+			const ok = call();
+			(result.handsByWorld = result.handsByWorld || []).push(`${step} ${ok === false ? 'refused' : 'done'}`);
+		};
+		if (step === 'H8-01' && is('RESC.fbr.6') && part.done !== true) once(() => part.skip());
+		else if (step === 'HT-01' && is('TWIN.cap.1') && part.phase === 'setup') once(() => part.skip());
+		return true;
 	}
 
 	async function play() {
@@ -1447,14 +1839,33 @@ export function startDevScene(globals, frameHooks, options) {
 			// driver is its student (the line on screen says what to do); on the
 			// world's own surface the beat is left by the student's Skip.
 			if (lesson.u02 && cur && HANDS_STEPS.has(cur.step) && !isWorldFadeRunning() && getSessionState().mode === 'running') {
-				if (handStub) handStubAct(cur.step);
+				let handled = true;
+				if (handStub && !(skips.has(cur.step) && !skipped.has(cur.step))) handled = handStubAct(cur.step);
+				else if (!handStub && HS.has('world') && !skips.has(cur.step) && (cur.step === 'H8-01' || cur.step === 'HT-01')) handled = handWorldAct(cur.step);
 				else if (!skipped.has(cur.step)) {
-					skipped.add(cur.step);
-					(result.handsSkipped = result.handsSkipped || []).push(cur.step);
-					await skipPresses();
+					// The world's own surface (and `skips=` on the stand-in): the
+					// rescue's tray and the twin lab are let in first (the lesson's
+					// glue with the surface; the ring and the closing page are the
+					// driver's ordinary presses), then the student's Skip, which the
+					// beats answer through the surface's own `skip()` (the copy away;
+					// the section reopened; the lab's finished run with the chips in
+					// its slots and the result's lines). A surface that does not come
+					// within about 20 s is skipped as it stands.
+					const h = lesson.u02.world.hands || {};
+					const part = cur.step === 'H8-01' ? h.rescue : cur.step === 'HT-01' ? h.twin : null;
+					driver.handWait = driver.handWaitStep === cur.step ? driver.handWait + 1 : 0;
+					driver.handWaitStep = cur.step;
+					if (part && part.active !== true && driver.handWait < 400) handled = false;
+					else if (!handStub || part || cur.step === 'H0-01' || (stage.shown && cur.record.pages >= 1)) {
+						skipped.add(cur.step);
+						(result.handsSkipped = result.handsSkipped || []).push(`${cur.step}${part ? (part.active === true ? ' (entered)' : ' (not entered)') : ''}`);
+						await skipPresses();
+					}
 				}
-				await frames(3);
-				continue;
+				if (handled) {
+					await frames(3);
+					continue;
+				}
 			}
 			const before = snapshot();
 			changed(before);
@@ -1603,7 +2014,7 @@ export function startDevScene(globals, frameHooks, options) {
 			// Route V4: what the driver chose and what the lesson recorded.
 			result.u02.v4 = { driver: driver.v4, lesson: r.v4, quiz: r.quiz, log: { quiz: lesson.log.data.quiz, sort: lesson.log.data.sort, v4: lesson.log.data.v4 } };
 			// Route V5 hand beats: what the lesson says of them, how the driver left them.
-			result.u02.hands = { lesson: r.hands, stub: handStub ? handStub.report() : null, skippedByHandle: result.handsSkipped || [] };
+			result.u02.hands = { lesson: r.hands, stub: handStub ? handStub.report() : null, skippedByHandle: result.handsSkipped || [], byWorld: result.handsByWorld || [], trace: handTrace.map((x) => `${x.step} ${x.t} ${x.row}${x.buttons.length ? ` {${x.buttons.join(',')}}` : ''}${x.note ? ` [${x.note}]` : ''}`) };
 		}
 		const sh = stage.shown;
 		result.shownAtEnd = sh ? { kind: sh.kind, value: sh.content.value || null, lines: sh.content.lines || sh.content.body || null, buttons: buttonsOf(stage, sh.kind) } : null;

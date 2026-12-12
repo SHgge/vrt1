@@ -19,8 +19,19 @@
  * the take, atS: lesson seconds at the take, handS: seconds with the copy
  * in a hand, shutS: seconds the artery was shut, beatS, pinches, early
  * (releases before the fall), fell, auto (opened by the model), timeScale,
- * skipped }. A six-digit log code (LIM.pan.1) lets the teacher match a
- * worksheet to a headset.
+ * skipped }; `v4.h8` { firstS: seconds from the first line to the first
+ * hand act, atS, beatS, acts, runs: per run { waitMin (the model's wait
+ * before the call), saved (decided by the call alone, never a score),
+ * handS, keys, strokes, tries (times the needle came into the band),
+ * bandOut, skill { wire, branch, needle } }, replay (a second run was
+ * taken), skipped }; `v4.ht` { firstS, atS, handS, beatS, acts, chips
+ * (placed), removed, locked (a fixed chip tried), pulls, runs: per result
+ * { hA, hB, kA, kB, A, B (each twin's chips as a key), same, unchanged (the
+ * lab's own findings: identical chips; the chips of the result before) },
+ * reruns, skipped, byLab (after a Skip: the last run is the lab's own
+ * finished run with the chips that lay in the slots) }.
+ * A six-digit log code (LIM.pan.1) lets the teacher match a worksheet to a
+ * headset.
  */
 
 export const STORAGE_KEY = 'vrArteryLab.log.v1';

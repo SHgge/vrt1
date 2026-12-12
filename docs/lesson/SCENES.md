@@ -228,13 +228,16 @@ Rules that hold for every step (so the step tables do not repeat them):
     Scene 4 is never labelled "real time"; the cap is never shown or said to thin; no region of the heart is marked
     as fed by the lesson's artery until FACTS has a row for it.
 
-## Y. Route V5 phase 1b as built: the first hand beats, H0-01 and H1-01 (T-011, 2026-12-12; only with `hands=1` on `?preview=1&u02=1`)
+## Y. Route V5 as built: the hand beats H0-01, H1-01, H8-01, HT-01 and the short route `route=hands` (T-011, 2026-12-12; only with `hands=1` on `?preview=1&u02=1`)
 
-Design: `docs/lesson/V5-HANDS-ON-STUDY.md` C.3 (concept «Чиний гарт», D-057), bio's rulings D-058 (1) and review
-`docs/reviews/bio-2026-12-12-hands-on-mechanics.md` A.1, rows SCRIPT 46.1 (group HAND, all PROV). Plan as data:
-`src/lesson/plan-u02.js` (steps `H0-01`, `H1-01`, field `hands`, `V5_H1`); scripts `src/lesson/hands-beats.js` (in the
-hands layer's lazy chunk); glue `src/scenes/u02-lesson.js`; the world's side `world.hands` (xr: `src/scenes/u02-world.js`,
-`src/core/hands.js`, `src/core/hands-heart.js`) and the squeeze's logic `src/sim/heart-squeeze.js` (sim).
+Design: `docs/lesson/V5-HANDS-ON-STUDY.md` C.3 (concept «Чиний гарт», D-057), bio's rulings D-058, D-059 and reviews
+`docs/reviews/bio-2026-12-12-hands-on-mechanics.md` (A.1 to A.4) and `docs/reviews/bio-2026-12-12-hands-slices-build.md`
+(ruling R-1; the 18 defects of the build, of which 2, 3, 6, 7, 8, 12, 14 and 17 are the lesson's and are applied here),
+rows SCRIPT 46 (groups HAND, RESC, TWIN, all PROV). Plan as data: `src/lesson/plan-u02.js` (steps `H0-01`, `H1-01`,
+`H8-01`, `HT-01`, fields `hands` and `beat`, `V5_H1`); scripts `src/lesson/hands-beats.js` (in the hands layer's lazy
+chunk, with `V5_H8`, `V5_HT`); glue `src/scenes/u02-lesson.js`; the world's side `world.hands` (xr:
+`src/core/hands-world.js`, `src/core/hands-heart.js`, `src/scenes/hands-rescue.js`, `src/scenes/twin-lab.js`) and the
+logic `src/sim/heart-squeeze.js`, `rescue-v5.js`, `twin-model.js` (sim).
 
 With `hands=1` AND the world's hands surface there (`world.hands.on`), H0-01 and H1-01 are played and W1-01 and W2-01
 are not offered. Without the surface the route falls back to W1-01 / W2-01; with `hands=0` the two hand beats are not in
@@ -247,13 +250,15 @@ designer, V5 study C.2; the owner may ask for it back: one line at the end of H1
 | Step | Routes | Level | What the student does (completes when) | Text shown (SCRIPT rows) | Plate |
 |---|---|---|---|---|---|
 | H0-01 | all (`hands=1`, and only if the world offers `hands.onboard`) | room | takes the glowing ball and puts it in the ring (`hands: onboard-done`); the pair rests 0.6 s and goes | none (the world shows the gesture; hint cue at hint 2, the Skip outline at hint 3) | V.plate.1 |
-| H1-01 | all (`hands=1`) | L0 | the body appears (one fade); takes the life-size copy of its heart (`heart-taken`); shuts the marked coronary artery with the finger (`artery-shut`; it latches); the fall of the fed area's motion is SEEN (`motion-fell`, in real time at the sim's floor: 30 s after the shut); opens it again (`artery-open`, by the hand or by the model at its longest pinch) | one HAND line at a time (Y.2); strip notes HAND.note.1 / .2 / .3 pinned with their lines | V.plate.3 |
+| H1-01 | all (`hands=1`) | L0 | the body appears (one fade); takes the life-size copy of its heart (`heart-taken`); shuts the marked coronary artery with the finger (`artery-shut`; it latches); the fall of the fed area's motion is SEEN (`motion-fell`: since ace9d21 the MIDPOINT of the fall, about 20 s after the shut in real time; the floor at 30 s is its own event `motion-floor`); opens it again (`artery-open`, by the hand or by the model at its longest pinch) | one HAND line at a time (Y.2); strip notes HAND.note.1 / .2 / .3 pinned with their lines | V.plate.3 |
 
 Completion of H1-01 needs the fall to have been seen (this designer's call; the coordinator left it open): a release
 before `motion-fell` shows HAND.fbr.4 and asks for the pinch again (the sim keeps the muscle's debt, so the second
 pinch is shorter); after two such releases the Skip chip is out. Skip (pause handle, Skip twice): `heart.skip()`, the
-copy away, the body shown, V.note.11 on. No reward cue anywhere in the beat: SND-STATE `mark` at the shut, `stop` at
-the fall, nothing else (bio teacher-spec 1.3 item 4).
+copy away, the body shown, V.note.11 on. No reward cue anywhere in the beat: the lesson plays SND-STATE `stop` at the
+fall and nothing else (bio teacher-spec 1.3 item 4); the shut and the open have the world's own hands sound since
+18fc220 (`src/audio/hands-sound.js`), so the lesson's `mark` at the shut was dropped (2026-12-12). Hints 1 and 2 are
+drawn by the world (`world.hands.hint`, ace9d21: a pulsing ring, three soft ticks, a ghost hand at hint 2).
 
 ### Y.2 The lines of H1-01, in order (never a page turn; at most one on screen)
 
@@ -262,19 +267,24 @@ the fall, nothing else (bio teacher-spec 1.3 item 4).
 | HAND.cap.1 | the copy on its stand, not in a hand (also after a put-back or a calm view) | `heart-taken` | - (HAND.note.1 on a second take) |
 | HAND.cap.2, HAND.cap.3, HAND.cap.4 | once, after the first take | its reading time each (6.2, 5.3, 4.9 s), or a shut artery at once | HAND.note.1 |
 | HAND.cap.5 | the copy in a hand, the artery open | `artery-shut` | HAND.note.1 |
-| HAND.cap.6 (line 2, the "20 seconds", only at time scale 1) | the artery shut | `motion-fell`, or a release before it | HAND.note.2 |
-| HAND.fbr.1 | the fall reached: overlay on, the area barely moving | its reading time (6.0 s), or the release | HAND.note.3 |
-| HAND.cap.7 | still shut after HAND.fbr.1 | `artery-open` | HAND.note.2 |
-| HAND.fbr.4 | after EVERY release (bio A.1) | its reading time (5.4 s) | HAND.note.1 |
-| HAND.fbr.3 | after HAND.fbr.4, when the fall had been seen | `motion-returning` + 3 s (or the sim's `returnFrom` + 3 s after the release: 20 s in real time), at least its reading time | HAND.note.3 |
+| HAND.cap.6 (line 1 names the stripes in the legend's words; line 2, the "20 seconds", only at time scale 1) | the artery shut and latched (the world shows the overlay and its legend) | `motion-fell`, or an opening before it | HAND.note.2 |
+| HAND.fbr.5 ("the contraction of this part is weakening") | the fall SEEN: `motion-fell`, the midpoint, about 20 s shut (the lesson's SND-STATE `stop` here) | `motion-floor`, or the opening | HAND.note.3 |
+| HAND.fbr.1 ("barely contracts") | ONLY at the floor: `motion-floor`, about 30 s shut | its reading time (6.0 s), or the opening | HAND.note.3 |
+| HAND.cap.8 ("press again to open the artery") | still shut after HAND.fbr.1 | `artery-open` | HAND.note.2 |
+| HAND.fbr.4 | after EVERY opening (bio A.1), also the early one | its reading time (5.4 s) | HAND.note.1 |
+| HAND.fbr.3 | after HAND.fbr.4, when the fall had been seen | `motion-returning` + 3 s (or the sim's `returnFrom` + 3 s after the opening: 20 s in real time), at least its reading time | HAND.note.3 |
 
+Changed 2026-12-12 after bio's review of the build (defects 3 and 6): the fall is named in two true steps (HAND.fbr.5
+at the midpoint, HAND.fbr.1 only at the floor); the artery LATCHES, so no line says "keep pinching" or "let go": the
+opening is the next press, asked for by HAND.cap.8 after the floor (the hand may open at any time after the fall; the
+beat completes with the opening). HAND.cap.7 («Суллаарай») is no longer a line of H1-01 (it is the let-down of H8-01).
 Not shown: HAND.fbr.2 («Энэ бол зүрхний шигдээс биш ...»): on this route «зүрхний шигдээс» has its first use only in
 W6-01 (bio D-3). In a shortened build (time scale under 1) HAND.note.2 and HAND.note.3 give way to HAND.note.1 and
-HAND.cap.6 shows line 1 only. A new pinch and release during the last two lines starts both again.
+HAND.cap.6 shows line 1 only. A new pinch and opening during the last two lines starts both again.
 
 Log (`log.data.v4`, no pose: UI-88): `h0` { s, atS }; `h1` { firstS (first line to the take), atS (lesson seconds at
 the take), handS (seconds with the copy in a hand: the lesson's view of "hand active"), shutS, beatS, pinches, early,
-fell, auto, timeScale, skipped }. A finer count of hand activity (trigger above 0.1, palm speed) belongs to the layer.
+fell, floor (the floor was reached), auto, timeScale, skipped }. A finer count of hand activity (trigger above 0.1, palm speed) belongs to the layer.
 
 ### Y.3 Measured on the desktop driver (2026-12-12 01:11-01:20 +0800; headless Chrome, emulated XR; four short runs to `stop=W3-01`)
 
@@ -297,6 +307,180 @@ NOT verified: the beat on the world's own surface with a hand (events in real ti
 view while holding); hints (the world has no `hands.hint` yet, so hint 1 and 2 are a sound only); text fit of the HAND
 lines on the L0 side card (`u02-text-fits` was not run); a full route with `hands=1`; QA fixes M-1 and m-1 (built, not
 re-run: they need a full route). Nothing on a headset.
+
+Since then (not re-measured here): the coordinator's full-route runs at baf0a71 passed (hands=1 28 of 28 through the
+skip path, hands=0 27 of 27); the world draws hints (`hands.hint`, ace9d21); `motion-fell` is the MIDPOINT of the fall,
+so the real-time floor of H1-01 is about 64 s (the fall about 20 s, not 30).
+
+### Y.4 H8-01 "you are the doctor": the rescue by hand, in place of W7-01 (SCRIPT 46.2; bio A.2, A.3; UI_RULES J.25, J.27)
+
+Offered with `hands=1` while `world.hands.rescue` is there (routes main, short, demo, hands; not demo5, as W7-01);
+otherwise W7-01 is played, also when the surface says no for 5 s (the step record then shows no act and the todo list
+names it). A MODEL CASE inside the "what if": RESC.pan.1 first with NOTE.note.33 pinned on the strip; never "save
+grandfather"; the model patient lives in every ending. From L2 the student's own press on the artery's ring leads to the
+section, as in W7-01; the route `hands` arrives with the section already blocked (Y.6).
+
+| Step | Level | What the student does (completes when) | Text shown | Plate |
+|---|---|---|---|---|
+| H8-01 | L3 | pokes the emergency number on the pad (`called`), takes the wire's handle and pushes the wire beyond the clot (`wire-across`), takes the inflator and squeezes until the needle has stood in the green band for the hold (`stent-open`), lets go (`let-down`); the stent stays and the flow returns (`flow-back`); then reads the result and the takeaway; ONE replay is offered | one RESC line at a time (table below); strip NOTE.note.33, RESC.note.1 to RESC.note.5 | V.plate.5 |
+
+The lines follow the hands (`say` in `src/lesson/hands-beats.js`): a line to READ keeps its reading time (2 s + 1 s per
+12 characters) even when the hand is already ahead; a line that ASKS stays until its act and is left out when the act
+is done already; a CONTEXT line is left out or cut when its moment has passed.
+
+| Line | Kind | On screen | Ends |
+|---|---|---|---|
+| RESC.pan.1 (NOTE.note.33) | read, once | the tray has come: the frame | reading time |
+| RESC.fbr.5 | read | before the call | reading time (left out when the call is already made) |
+| RESC.fbr.6 | ask `call` | the pad's line (no other row asks for the call: see Y.8) | `called` |
+| RESC.cap.12 | read | after the call; first line of the replay | reading time |
+| RESC.cap.1 | context, once | while the wire is not across | reading time |
+| RESC.cap.2 | read, once (new term, alone) | before any line that says «утас» | reading time |
+| RESC.cap.3 | ask `wire` | the handle not taken | `wire-taken` |
+| RESC.cap.5 | ask `push` | the wire not across | `wire-across` |
+| RESC.cap.6 | read, once (new term, alone) | the balloon rides in | reading time |
+| RESC.cap.7 | ask `pump` / `squeeze` | the needle has not been in the band | the first `band-in` |
+| RESC.cap.8 | ask `squeeze` | while the hold counts (a `band-out` changes nothing on screen) | `stent-open` |
+| RESC.pan.2 | read, once (new term, alone) | the stent is open | reading time |
+| RESC.cap.10, RESC.cap.9 | context, once each | only while the balloon is still up (a student who keeps squeezing) | reading time, or the let-down |
+| HAND.cap.7 | ask `release` | still squeezing after those | `let-down` |
+| RESC.cap.11 | read, once | after the release, while the balloon empties and leaves (3 s in the sim); if the flow is back already: after RESC.fbr.1 | reading time |
+| RESC.fbr.1 | read | the flow is back (the world plays its own flow-return sound; the lesson plays nothing) | reading time |
+| RESC.fbr.2, RESC.fbr.3 | read, after EVERY run (required) | - | reading time each |
+| RESC.tmpl.1 with {SAVED} (RESC.note.4: "this time: called at once") | read, once per run | the result: `result.saved` = 50 after the student's own call | reading time |
+| offer page: RESC.pan.3, the replay's PREMISE in words ("what if they had called only after waiting a long time?"), strip RESC.note.1, buttons «Дахин» (V.btn.5) and «Дараах» | choice | only on routes main (not more than 60 s behind) and hands, and only while the string tables have RESC.pan.3; the tray is put away first (a hand over a tray has no ray) | a press |
+| the replay: RESC.cap.12, RESC.cap.7, RESC.cap.8, HAND.cap.7, RESC.fbr.1, RESC.fbr.2, RESC.fbr.3, RESC.tmpl.1 (15), every line with RESC.note.3 ("this time: called late") pinned on the strip | as above | `enter({ waitMinutes: 120, start: 'balloon' })` under ONE world fade: the call is made, the wire lies across, the same hands do the balloon | as above |
+| RESC.fbr.7 (RESC.note.3) | read, REQUIRED directly after the replay's result | "the difference is not in the hands; it is in the late call" | reading time |
+| RESC.fbr.4 (RESC.note.2; without an offer page RESC.note.1) | read | after the last result | reading time |
+| RESC.fbr.5 (RESC.note.2 if not shown yet), RESC.fbr.6 | read | the call, LAST | reading time each |
+
+Strip: NOTE.note.33 pinned with RESC.pan.1; while a tool is on the tray (from the call to the flow's return) RESC.note.5
+("the tool in the hand is a model") takes every other turn of the strip (bio defect 12), the world's own notes the
+turns between; after the result the notes above stand pinned with their lines.
+
+How the replay is framed (bio A.3: a model; nobody's fault; never the student's speed; the clock started at the
+blockage; bio's blocker 2 of the build review: "50, then 15" must never read as the child's own hands): the student's
+own call was made at once, so the first result is the best class (50) and the strip says so (RESC.note.4). The offer
+page asks the "what if" in words (RESC.pan.3; no number of hours: it would read as a deadline) and «Дахин» is a free
+choice. The replay opens with RESC.cap.12 (the clock started at the blockage, not at the call), carries RESC.note.3
+("this time: called late") on the strip with EVERY line, the student does only the balloon again (the same hands, the
+same work), the result line shows 15, and RESC.fbr.7 follows at once: the difference is not in the hands. Nothing
+compares the two runs as the student's performances: no score, no star, no cue; `saved` is read from the surface and
+never computed from the hands. Without the row RESC.pan.3 in the string tables no replay is offered (`V5_H8.premiseRow`).
+
+Skip (pause handle, Skip twice): `rescue.skip()` reopens the section at once (if no run stood: W7-01's end state), the
+tray away. The Skip chip also comes out by itself after the needle has left the band six times (`V5_H8.skipAfterBandOuts`). Log `v4.h8`: `firstS` (first line to the first hand act), `atS`, `beatS`, `acts`, per run { `waitMin`,
+`saved`, `handS`, `keys`, `strokes`, `tries` (needle into the band), `bandOut`, `skill` (the sim's three flags) },
+`replay`, `skipped`. Not built: stars for skill and the bar (the surface draws none and no row names them); RESC.cap.4
+(the fork: no fork is drawn, `skill.rightBranch` is null).
+
+### Y.5 HT-01 "the twin experiment", in place of W9-01 and W10-01 (SCRIPT 46.3 as changed by bio ruling R-1, D-059; UI_RULES J.26, J.27)
+
+Offered with `hands=1` while `world.hands.twin` is there (all routes); otherwise W9-01 (and W10-01) are played. The lab
+stands at L3 in the section's place: ONE world fade there (the surface's own) and one back to the body at the end. No
+step needs a ray press while the lab stands (J.26 ruling 11): the rerun's line is a line, not a button.
+
+| Step | Level | What the student does (completes when) | Text shown | Plate |
+|---|---|---|---|---|
+| HT-01 | L3 | (the "what if" is closed first: S5-05.pan.1 line 1, «Дараах») gives each of two twins 0-3 healthy habit chips, pulls the age handle (50 years): ONE finished pull with at least one chip on a twin (`result` with hA + hB >= 1) completes the beat; a rerun is offered, never required | one TWIN line at a time (below); strip TWIN.note.1-6, V.note.19, NOTE.note.12 | V.plate.7 |
+
+| Line | On screen | Ends |
+|---|---|---|
+| TWIN.pan.1 (ask `chip`; TWIN.note.1) | the lab has come, the handle held back (`enter({ pull: false })`) | the first `chip-placed`; with no chip: hint 1, hint 2, then 4 s more and the beat goes on |
+| TWIN.pan.2 (TWIN.note.1) | REQUIRED before the lever: "each twin stands for 100 people with the same habits" | its reading time in one piece (a line that came in between starts it again); then `setPullAllowed(true)` |
+| TWIN.cap.1 (ask `pull`; NOTE.note.12) | the handle is free | the pull's `result` |
+| HAB.card.1 / .2 / .3, RISK.card.9 / .10 in between (TWIN.note.1) | a chip's NAME, the first time a hand places that kind (`chip-placed`) or tries a fixed one (`locked-try`): an experiment's variables have names (bio defect 8) | reading time, then the line in force again |
+| TWIN.fbr.3 / RISK.fbw.4 in between (TWIN.note.1) | after its name: the fixed heredity / age chip was tried (`locked-try`), once each | reading time, then the line in force again |
+
+After EVERY result, in this order (bio ruling R-1, 1.3, and defect 7: the count's scope FIRST, as the digits appear):
+
+| Line | When | Ends |
+|---|---|---|
+| TWIN.tmpl.1 with {TW} = `result.kA`, then with `result.kB` (ONE line when the two counts are equal) | every result | reading time each |
+| TWIN.fig.1 (TWIN.note.6: "the artery is one example from the group") | every result (required: the label under the two arteries) | reading time |
+| TWIN.cap.2 (V.note.19) | first result only | reading time |
+| TWIN.fbr.1 | the twins differ in the NUMBER of habits | reading time |
+| TWIN.fbr.5 | the twins have IDENTICAL chips (`result.sameChips`) | reading time |
+| TWIN.fbr.6 (TWIN.note.5) | the same number, other chips (also when the chips are not known to the lesson); and after a rerun in which a twin kept its number with other chips (never TWIN.fbr.4 there) | reading time |
+| TWIN.fbr.2, then TWIN.fbr.4 | a rerun with unchanged chips (`result.unchanged`); TWIN.fbr.4 is the last line of the re-shuffle | reading time each |
+| TWIN.btn.1 as a line | with a chip: the offer, for 10 s (`V5_HT.offerS`); without any chip on either twin: an ask (`chip`) until a chip is changed | a chip changed or the handle pulled (the lab's own covered reset; then TWIN.cap.1 again), or the 10 s |
+| TWIN.fbr.3 (TWIN.note.1) | last; a rerun begun while it stands still counts | reading time |
+
+Strip notes with the result's lines, one per line that has none of its own, in this order: the group's own note with
+its count (TWIN.note.2 "11 and 5: a study in the USA" for a group with 0 or 3 habits, TWIN.note.4 "9 and 7: illustration
+numbers" for 1 or 2), TWIN.note.3 always; a note that found no line is pinned with the rerun's line. Which chips a twin
+has: the result's own `chipsA` / `chipsB` and the lab's findings `sameChips` / `unchanged` (4b28fc7); where an event
+lacks them, the lesson's own count of the chip events. The counts are the lab's (`result.kA`, `result.kB`: fixed 11 /
+9 / 7 / 5 by the number of chips, D-059); the lesson never computes one. After the third result (main, more than 60 s
+behind: the second) no further rerun is offered. No cue for either count.
+
+Skip (pause handle, Skip twice): "Skip step" skips the hands' work, not the finding. With the lab standing and no
+result on its display, the lab finishes the run at once with the chips that lie in the slots (`twin.skip({ keep: true })`
+under ONE cover) and the result gets its required lines (TWIN.tmpl.1 per group, TWIN.fig.1, the finding line); a second
+Skip leaves them. A result that stood already is left as it is. Then one fade back to the body (the lab goes with the
+level change). Log `v4.ht`: `firstS`, `atS`, `handS`, `beatS`, `acts`, `chips`, `removed`, `locked`, `pulls`, per result
+{ `hA`, `hB`, `kA`, `kB`, `A`, `B`, `same`, `unchanged` }, `reruns`, `skipped`, `byLab` (the last run is the lab's own
+after a Skip).
+
+Two rules meet here and both are kept: bio's "one run completes the beat, no tally, no minimum number of runs" and the
+coordinator's "completion needs at least one chip on a twin". A pull without any chip is a true result under R-1 (11 and
+11, TWIN.fbr.5) but leaves outcome O4 untouched, so its result asks for a chip (TWIN.btn.1) and one more pull; the Skip
+chip is out after two such results.
+
+### Y.6 The short route `route=hands` and what each beat falls back to
+
+`?preview=1&u02=1&hands=1&route=hands` (any other link with `route=hands` gets `demo`): for the owner's first headset
+test and for a jury. Steps and design seconds (the demo's): W0-01 the fit check 10, H0-01 20, H1-01 80, W3-01 the ride
+45 (ride 1: 20 s), H8-01 115, HT-01 80, W12-01 20 = 370 s (6:10) without the replay and without a rerun; with both about
+7:30. No W0-02, W0-03, W4, W5, W6, W8, W10, no quiz (`quiz=off`). The ride's own fade sets the section to 65 years,
+inside the "what if", blocked (`blockedState`), so the healthy section is never seen and RESC.pan.1 frames the case; the
+"what if" is closed by S5-05.pan.1 line 1 back in the body before the twins (bio v4-script defect 3), then one fade to
+the lab. «зүрхний шигдээс» has no first use on this route (W6 is not played): V.note.16 stays off and no line of the
+route uses the term.
+
+Each hand beat names the V4 steps it stands for (`beat` in `plan-u02.js`); a V4 step is offered exactly when its beat
+is not playable (no `hands=1`, no surface for it, or the surface said no): H1-01 for W1-01 and W2-01, H8-01 for W7-01,
+HT-01 for W9-01 and W10-01 (W10-01 is not on the hands route). The moments' budgets and the pace keeper's planned
+seconds follow the form in force. On route main with all hand beats the design sum is 1,193 s (19.9 minutes: V4's
+1,133 + H0 30 + H1 100 - 105 + H8 150 - 105 + HT 110 - 120), one minute over the 19-minute wrap-up preset: the pace
+keeper's cuts (W6-02, the replay, the reruns) apply, and the preset is the owner's to move.
+
+### Y.7 Measured on the desktop driver, the short route (2026-12-12 17:11-17:24 +0800; headless Chrome, emulated XR; `dev=play preview=1 u02=1 hands=1 route=hands`)
+
+The emulated controllers cannot take, poke or squeeze. Three short runs, all driver `ok:true`, no error, no stuck step,
+every step with an act; `bash tools/check.sh` GREEN and `strings-from-script --check` PASS (u02 282 rows) on the tree.
+
+| Run | Surface | What played | Result |
+|---|---|---|---|
+| D | the driver's stand-in (`handstub=1`: same names, flags and events, nothing drawn, short times) | every beat by its lines: H1 take, shut, HAND.fbr.5 at the fall, HAND.fbr.1 at the floor, HAND.cap.8, open; H8 the call, wire, balloon with one slip out of the band, let-down, result 50, RESC.pan.3 and «Дахин», the replay with RESC.note.3 on every line, result 15, RESC.fbr.7, RESC.fbr.4, the call last; HT two chips on twin B (names shown), the heredity chip tried (RISK.card.10, TWIN.fbr.3), TWIN.pan.2 read whole before the handle, result 11 / 7, a rerun unchanged (TWIN.fbr.2, TWIN.fbr.4), a rerun after a swap (TWIN.fbr.6 with TWIN.note.5), TWIN.fbr.3 last | 7 steps done, 353 s of lesson time (H1 49 s, the ride 26 s, H8 135 s with the replay, HT 135 s with two reruns) |
+| E | the world's own (`world.hands` as it stood in the working tree at 17:19, other agents' edits uncommitted) | every hand beat left by the student's Skip once its tray / lab was in: `heart.skip()`, `rescue.skip()` (the section reopened), `twin.skip({ keep: true })` under one cover, then TWIN.tmpl.1 (11), TWIN.fig.1 with TWIN.note.6, TWIN.fbr.5 | 3 done, 4 skipped, 59 s; log `ht.runs` = the lab's run (11 / 11, `byLab`) |
+| F | the world's own, `hs=world` (the hands' work done by the surface's own `skip()` at the line that asks for the first act) | H8-01 and HT-01 PLAYED on the real surface's events and `result`: RESC.pan.1 to RESC.tmpl.1 (50, from `result.saved`), the offer page («Дараах»), RESC.fbr.4, the call; the lab's own fade in, TWIN.pan.1 (no chip: hints 1 and 2, then on), TWIN.pan.2, TWIN.cap.1, result 11 / 5 from `result.kA` / `kB` with `chipsA` / `chipsB`, TWIN.fbr.1, the offer, TWIN.fbr.3, one fade back to the body | 5 done (H8-01 78 s, HT-01 91 s), H0 / H1 skipped, 206 s |
+
+In Node: `route=hands` gives `hands` only with `preview=1&u02=1&hands=1`, else `demo`; the plan's sum on the route is
+370 s with all beats (250 s where neither the rescue nor the lab is there: W7-01 and W9-01 stand in); route main sums
+1,133 s without the hand beats (V4, unchanged) and 1,193 s with them.
+
+NOT verified: anything with a real hand (the pad, the wire, the hold in the band, a chip carried, the pull; Calm in the
+middle of each; a put-down and a second take); the replay on the world's own surface (`enter({ waitMinutes: 120, start:
+'balloon' })` was only played on the stand-in); the fallbacks W7-01 / W9-01 on the route `hands`; a full route with
+`hands=1` or `hands=0` after this round (the coordinator's audits); text fit of the RESC and TWIN lines at L3
+(`u02-text-fits` not run); whether a 13-year-old reads one caption while the hands work; every time above is the
+driver's, not a student's. Nothing on a headset.
+
+### Y.8 Open points of the hand beats (for the coordinator, bio and xr)
+
+1. The chips are named when a hand first PLACES a kind (or tries a fixed one): the lab sends no "taken" event, so the
+   name cannot come at the take (bio defect 8 asked for "takes or rests on"). xr: a `chip-taken` event would move it.
+2. The fork (RESC.cap.4) and the stars for skill are not built: no fork is drawn and no row names a star.
+3. The route `hands` is 370 s by the plan; with the replay and one rerun a student is at about 7:30. If six minutes is
+   a hard limit for a jury, the replay goes first (`V5_H8.replayOn`).
+4. The voice: block Д / Е of `docs/lesson/NARRATION.md` list the files; nothing is wired (the hand beats are silent
+   captions). With the hands busy and the eyes on the far display, the spoken line matters more here than anywhere.
+5. Device checks to queue (the coordinator's file): can one caption be read during the hold in the band; is the fall
+   at the midpoint visible on a 12 cm heart (bio 2.9); is 30 s to the floor bearable; does the 36 s of TWIN.pan.1
+   without a chip (hint 1, hint 2, 4 s) feel too long.
+6. The Skip chip of H8-01 counts the slice's `band-out` events: if a Calm press during the hold is still reported as
+   one (bio defect 9, in xr's and sim's hands), it counts towards the chip until that is fixed there.
 
 ## X. Route V4 as built: the teacher's lesson in the seen story (T-010, 2026-12-11; replaces W on `?preview=1&u02=1`)
 

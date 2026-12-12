@@ -401,6 +401,9 @@ the time wheel and turns. With one token changed the answer is "fewer" (F-097 la
 ("about 11 of 100 against about 5 of 100", with the study's own scope: ten years of middle age, people with a strong
 hereditary risk). Turn again: other figures are marked, the counts stay about the same: chance, not fate. Then: "Open
 the arteries. Find the reason."
+(Superseded 2026-12-12 by bio ruling R-1, D-059: the count is FIXED by the number of healthy habits, 11 / 9 / 7 / 5 of
+100, the same on every run; a rerun redraws only WHO is marked. "About the same" was wrong: a drawn count was tied or
+reversed in one run of three for a one-habit difference. As built: SCENES part Y.5.)
 
 | Beat | The student's verbs | s | Hand s (est.) |
 |---|---|---|---|
@@ -726,6 +729,17 @@ as built, with its lines, completion rule and what is not verified: SCENES part 
 below, all from bio's final rows and the built world: the fall is complete 30 s after the shut (the lesson waits for
 it); the release line is bio's HAND.fbr.4; the partial squeeze "nothing happens until nearly shut" is in the sim but
 has no line of its own yet; the glide to the heart is dropped in this form.
+
+Status 2026-12-12 02:59 +0800: beats H8-01 ("you are the doctor") and HT-01 ("the twin experiment") and the short route
+`route=hands` are SCRIPTED behind `hands=1` (`src/lesson/hands-beats.js`, `plan-u02.js`; SCENES parts Y.4 to Y.7), on
+the stand-in surface of the desktop driver; the world's own surfaces were being wired at that time. Differences from
+this study: the result of the rescue is decided by the call alone (bio A.3), so the "replay to beat it" is one optional
+replay with a LATER call (50 against 15); the twins' counts are fixed (R-1 above); the fall of H1 is seen at its
+midpoint, about 20 s (ace9d21).
+Status 2026-12-12 17:25 +0800: the lesson's defects of bio's build review (2, 3, 6, 7, 8, 12, 14, 17) are applied in the
+scripts; the short route ran headless on the stand-in (every beat by its lines) and on the world's own surfaces (the
+Skip path, and the rescue and twin beats played through the surfaces' own `skip()`): SCENES Y.7; open points Y.8.
+Nothing has been tried with a real hand or on a headset.
 
 Why this beat and not the white cell: (1) it is the first minute, the hook that V4 lacks, and it can be shown to
 anyone without a jump into the middle of the story; (2) it needs no new asset: the E-003 heart, its coronary targets,
