@@ -854,3 +854,18 @@ the beat (no tally, no minimum number of runs). Captions follow bio's table (TWI
 different chips, TWIN.fbr.2 then TWIN.fbr.4 on a rerun). The result event carries the chip sets.
 Why: the study reports a rate (10.7 % against 5.1 %); a drawn pair equalled 11 and 5 in about 2 runs of 100, and a
 re-shuffled risk picture lowered healthy intentions in one adult experiment (F-242).
+
+## D-060 Build the next hands beats (phases 2-3 of the lesson study): H5 white cell, H6 time wheel / measure / wipe, H7 platelets
+
+Date: 2026-12-12 18:33 +0800
+By: the owner ("daraagiin hesgvvdiig vrgeljlvvleed hiigeerei": continue and do the next parts), after the report on the
+three hands slices (route audits 30/30, 30/30, 27/27; headset try still owed).
+Decision: (1) Build, behind `hands=1` and each replacing its V4 beat, in this order: H5 "be the white cell" (replaces
+W4-03), H6 "turn time by hand, measure the channel at 45 and 65, try to wipe the plaque off" (replaces W4-04), H7 "be the
+platelets" with the callback on the heart copy (replaces W5-01 / W6-01); then H3 / H4 (effort test, release test) and H9
+round 2 with the lighter load. (2) Same method as D-056: bio rules and writes the prompts first (SCRIPT section 47,
+PROV); sim writes the logic as pure modules; art the kit pieces; xr one self-contained scene module per beat with its own
+dev scene and selftest, then the world wiring; lesson scripts last; qa route audits; one writer per file. (3) The hand
+grammar of D-057 stays (take, squeeze, drag; the tray; one hand enough; nothing scored by speed; no reward for a disease
+step). (4) The owner's headset verdict on the first three slices may change any of this.
+Why: the owner's go; docs/lesson/V5-HANDS-ON-STUDY.md C.3 phases 2-3.

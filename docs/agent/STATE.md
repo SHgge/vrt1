@@ -1,12 +1,13 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-12 18:25 +0800 | HEAD at update: e2feab5 (+ this commit) | Branch: dev
+Updated: 2026-12-12 18:33 +0800 | HEAD at update: f2286bc (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 Route V (`?preview=1&u02=1`) is the lesson under work; nothing of it is released.
 
-ACTIVE: T-011 (D-055..D-059): docs/agent/tasks/T-011-hands-on-study.md, steps 1-3 DONE; step 4 waits on the owner's headset.
+ACTIVE: T-012 (D-060, owner: do the next parts): docs/agent/tasks/T-012-hands-phase2.md - H5 white cell, H6 time wheel /
+  measure / wipe, H7 platelets. T-011 (D-055..D-059) steps 1-3 DONE: docs/agent/tasks/T-011-hands-on-study.md.
   The owner found V4 "too boring, like a recording; children want to try things with their own hands". Studies and the
   decision: docs/lesson/V5-STUDY-SYNTHESIS.md (V4: the hand acts 12 % of the time, 0 story decisions). DIRECTION (D-057):
   concept 3 «Чиний гарт» of docs/lesson/V5-HANDS-ON-STUDY.md, built beat by beat behind `hands=1` (hands=0 = V4, untouched).
@@ -23,7 +24,7 @@ HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratch
   https://192.168.0.164:8082/ (DEV_PORT=8082 bash tools/dev.sh start|stop there; the address changes; dies at power-off).
   Links: `?preview=1&u02=1&hands=1&route=hands` (short), `?preview=1&u02=1&hands=1` (whole lesson with the hands beats),
   free play ?dev=hands, ?dev=hands&slice=heart, ?dev=hands-rescue, ?dev=twin-lab. BOTH controllers; an adult first.
-MacBook on BATTERY (14% at 2026-12-12 18:25 +0800): work may stop without warning; everything is committed.
+MacBook on AC power since about 18:30 (charging).
 
 ## Next (ordered)
 
@@ -31,16 +32,15 @@ MacBook on BATTERY (14% at 2026-12-12 18:25 +0800): work may stop without warnin
    the take, reach from a chair, the haptic beat, the low tray, the gauge, the pull; then fix what the owner finds.
 2. Bio reads the BUILT beats (teacher-guide MN drafts in 0.12, narration №130-138, the bed pictogram for "little movement",
    the strip «Зогссон» after a skipped twin result); lesson: SND-UI-DONE lands on the first frames of H0-01 on route hands.
-3. Phases 2-4 of the lesson study (C.3): H5 be the white cell, H6 time wheel / measure / wipe, H3, H4, H7 platelets,
-   H9 round 2, H10 the check by touching, H11 result card. Each replaces its V4 beat behind hands=1.
+3. T-012 (running): H5 white cell, H6 time wheel / measure / wipe, H7 platelets; then H3, H4, H9, H10, H11.
 4. bash tools/perf.sh --prod (not run since the hands work; the `hands` chunk is off the default path); qa: one
    `hands=1 route=hands handstub=1` run for the untested branches of u02-hands-lesson; V4 QA minors m-2, m-3, m-4, m-6.
-5. Narration: the owner records №1-138 (docs/lesson/NARRATION.md; sound integration not built). The biology teacher
-   reads SCRIPT 45 and 46 (D-025 item 6: no release before). Release only through release/* with the owner's push OK.
+5. Narration №1-138 by the owner (integration not built); the teacher reads SCRIPT 45-47 (D-025 item 6); release/* + push OK.
 
 ## Uncommitted work expected
 
-- None from agents; nothing is running. Not ours: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
+- T-012 wave 1 RUNNING: bio -> docs/reviews/bio-2026-12-12-hands-phase2.md, FACTS, SCRIPT 47; sim -> src/sim/white-game.js,
+  platelet-crew.js, channel-measure.js, audits-v31.js; art -> src/bio/hands-kit.js, scene-u02-art.js, ART_BIBLE V.16. Not ours: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
 
 ## Waiting on user
 
