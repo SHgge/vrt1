@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-12 17:27 +0800 | HEAD at update: d1f0a20 (+ this commit) | Branch: dev
+Updated: 2026-12-12 17:27 +0800 | HEAD at update: b7a75e5 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -32,9 +32,8 @@ HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratch
 - COMMITTED so far (T-011): studies ae1ebd5, 26c785a, a9c2abf, df320a2; hands layer 0e05ca0; kit ad94abe; sim 5578cde,
   1288b12, 6691533, 1487830; slice A ef60844, baf0a71, ace9d21; slice B a87703d; slice C 42a502a, 4b28fc7; world wiring
   4713569; sound 18fc220; bio build review b8f1b2b (18 defects; ruling R-1 16704bd).
-- FIX ROUND RUNNING, fresh agents continuing the cut-off ones' uncommitted edits; mid-edit, not committable yet (snapshot refs/wip/20261212-172711):
-  lesson-designer -> H8-01 (rescue), HT-01 (twins), `route=hands`, bio #2, #3, #6, #7, #8, #12, #14, #17:
-    src/lesson/*, src/scenes/u02-lesson.js, src/dev/scene-play.js, docs/lesson/*.
+- FIX ROUND RUNNING, fresh agents continuing the cut-off ones' uncommitted edits; mid-edit, not committable yet (snapshot refs/wip/20261212-172744):
+  lesson-designer DONE b7a75e5: H8-01, HT-01, `route=hands`, bio #2, #3, #6, #7, #8, #12, #14, #17 (short runs ok).
   xr-interaction-engineer -> bio #4 (unlinked hand heart; in the diff, unverified), #5 (legend; in the diff), #9, #15,
     UI_RULES J.26, device-check ids: src/core/*, src/scenes/u02-world.js, hands-rescue.js, twin-lab.js, scene-hands*.js,
     audit-run.js, UI_RULES, DEVICE_CHECKS.

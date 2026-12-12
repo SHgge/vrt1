@@ -37,7 +37,7 @@ Done when one study answers, with evidence:
   - [x] 3e slice A heart in hands: world ef60844 (dev path 22/22), lesson H0 / H1 script baf0a71; route runs pending
   - [ ] 3f slice B rescue by hand: module a87703d (dev scene 73/73); world wiring and lesson beat H8-01 in work — commit:
   - [ ] 3g slice C twin experiment: module 42a502a (dev scene 39/39); bio ruling on chance (reversed runs), world wiring and lesson beat HT-01 in work — commit:
-  - [ ] 3h lesson: `route=hands` script; 8082 moved; Mongolian summary to the owner — commit:
+  - [ ] 3h lesson: H8-01, HT-01, `route=hands` b7a75e5 (short runs ok); full-route audits, 8082 move and the summary to the owner pending — commit:
 
 ## Evidence
 
