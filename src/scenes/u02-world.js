@@ -401,6 +401,25 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		legend.group.scale.setScalar(L.D / LEGEND.D);
 		faceEye(legend.group);
 	}
+	/** Who wants the plate: the heart state's own overlay (L1 / L2) and,
+	 *  with hands=1, the pinch's overlay on the copy in the hand (bio build
+	 *  review 2026-12-12 defect 5). It stands while EITHER overlay does, so
+	 *  neither can take the other's legend away (K.3.6: never the base alone). */
+	const legendWant = { state: false, pinch: false };
+	function showLegend() {
+		const on = legendWant.state || legendWant.pinch;
+		legend.setRows(on ? ['enough', 'short'] : []);
+		if (on) placeLegend();
+		legend.show(on);
+	}
+	/** A level's own swap takes the heart state's legend away (it comes back
+	 *  with the next `setHeart`); `all`: the pinch's too (a place without the
+	 *  body's heart, where slice A cannot stand). */
+	function dropLegend(all = false) {
+		legendWant.state = false;
+		if (all) legendWant.pinch = false;
+		showLegend();
+	}
 
 	// ── The cutaway at 40x (L3) ─────────────────────────────────────────
 	const cutRoot = new THREE.Group();
@@ -1141,7 +1160,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			flow.setLevel(id);
 			lad.setLevel(id);
 			setEcg(bodyShown && heartState !== 'reopened');
-			legend.show(false);
+			dropLegend();
 			heartL2.plane.visible = false;
 		},
 		anchors: () => room.anchors(id),
@@ -1163,7 +1182,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					cutRoot.visible = true;
 					placeStreakTarget();
 					setEcg(false);
-					legend.show(false);
+					dropLegend(true);
 				},
 				exit: () => {
 					cutRoot.visible = false;
@@ -1195,7 +1214,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					wallSeen.entries++;
 					wallLogPush('enter');
 					setEcg(false);
-					legend.show(false);
+					dropLegend(true);
 				},
 				exit: () => {
 					wallRoot.visible = false;
@@ -1226,7 +1245,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					simRide.root.visible = true;
 					simRide.setVisible(true);
 					setEcg(false);
-					legend.show(false);
+					dropLegend(true);
 					ride.enter(rideN);
 				},
 				exit: () => {
@@ -1549,6 +1568,12 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				setEcg(ecgWanted);
 				pushStrip();
 			},
+			// The pinch's supply overlay is read through the room's own legend
+			// (bio build review 5): from the shut until the overlay has cleared.
+			onHeartOverlay: (on) => {
+				legendWant.pinch = on;
+				showLegend();
+			},
 			// Slice B on the section at L3: what only the world can do for it.
 			rescue: {
 				story,
@@ -1768,10 +1793,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		else if (BODY_LEVEL_IDS.has(place) && bodyShown) setEcg(true);
 		// V3.1 W8 (c) reopened: the overlay turns to «Цус хүрэлцэнэ»
 		// gradually, so the legend stays with it (never colour alone).
-		const overlay = (state === 'blocked' || state === 'reopened') && (place === 'L2' || place === 'L1');
-		legend.setRows(overlay ? ['enough', 'short'] : []);
-		if (overlay) placeLegend();
-		legend.show(overlay);
+		legendWant.state = (state === 'blocked' || state === 'reopened') && (place === 'L2' || place === 'L1');
+		showLegend();
 		pushStrip();
 	}
 	/** The stairs (V4-06): heart, sound and trace to 100 per minute and back
@@ -1799,7 +1822,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				endOn = on;
 				room.bodyRoot.visible = !on && bodyShown;
 				room.offer([]);
-				legend.show(false);
+				dropLegend(true);
 				setEcg(!on && bodyShown && heartState !== 'reopened');
 				// The END panel spans the monitor's place (yaw 22-30): hidden there.
 				monitor.group.visible = !on;
@@ -2283,6 +2306,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				stairsRate: Math.round(60 / driver.state.period),
 				lad: { age: lad.state.age, name: lad.state.name, narrowing: +lad.state.narrowing.toFixed(3), plug: +lad.state.plug.toFixed(2), stLevel: +lad.stLevel.toFixed(2), timeMode: lad.labels.timeMode },
 				ecg: { on: ecgOn, note: ecgNoteOn, status: monitor.status ? monitor.status() : null },
+				legend: { ...legend.status(), want: { ...legendWant } },
 				hands: handsApi.on ? handsApi.status() : { on: false },
 				room: room.status(),
 				heartL2: heartL2.rect,

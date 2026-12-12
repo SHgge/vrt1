@@ -578,7 +578,7 @@ hands were - and one replay shows the same work after a later call (about 50 % a
 experiment (in place of the risk sort and the habit page): each twin stands for 100 people, is given 0-3 healthy habits,
 and after 50 years shows a count. Without `hands=1` the lesson is V4, unchanged. `route=hands` (with `hands=1`) is a
 short hands-on route of about 6 minutes, for a first try and for a jury. BEFORE ANY STUDENT uses `hands=1` an adult
-plays the whole route and judges reach, neck and arm (device checks DC-092 to DC-094 are open; the checks of the
+plays the whole route and judges reach, neck and arm (device checks DC-092 to DC-096 are open; the checks of the
 rescue and of the twin experiment are only proposed, UI_RULES J.25 and J.26).
 Classroom rules with `hands=1`: every student SEATED, chairs at least 1.2 m apart (an arm and a controller in every
 direction) and pulled back from the desk edge; BOTH controllers held, wrist straps on (the hand that is not working

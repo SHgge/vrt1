@@ -125,7 +125,8 @@
  *   flags (read only): active, phase ('off' | 'setup' | 'pull' | 'settle' |
  *     'result' | 'reset'), age, placed (chips in slots), runs, done (one
  *     result or skipped), held ('left' | 'right' | null: the handle),
- *     pullAllowed
+ *     pullAllowed, clock ('stopped' | 'running' | 'result': the strip's
+ *     clock, see the getter)
  *   events, `onEvent({ type: 'hands', what, ... })`; `action: true` on the
  *   student's own acts:
  *     'chip-placed' / 'chip-removed'  { twin, chip, hand, hA, hB }
@@ -138,42 +139,25 @@
  *     { twin, chip: 'age' | 'family', hand } (the line TWIN.fbr.3),
  *     'chip-refused' { twin, chip, hand } (that twin has the habit already)
  *
- * WIRING into src/scenes/u02-world.js (its owner's lines; not done here):
- *   // beside `let handHeart = null;`
- *   let twinLab = null;
- *   // in the `hands=1` block, after `handHeart = handsApi.heart;` (so it is
- *   // under `root` BEFORE `registerWarmObjects([root, ...])`: warmed at boot)
- *   const [{ createTwinLab }, kit] = await Promise.all([
- *     import(/* webpackChunkName: "hands" *\/ './twin-lab.js'),
- *     import(/* webpackChunkName: "hands" *\/ '../bio/hands-kit.js'),
- *   ]);
- *   twinLab = createTwinLab({
- *     hands: handsApi.layer,
- *     kit,
- *     cover: (swap) => whenWorldFadeIdle().then(() => startWorldFade({ onSwap: swap, color: ROOM_MIST })),
- *     onEvent: (e) => stage.emit(e),
- *   });
- *   root.add(twinLab.group);
- *   handsApi.twin = twinLab;   // world.hands.twin
- *   // (ROOM_MIST: src/render/environment.js. Optional `makeSection`, to draw
- *   // the L3 section's own geometry: ({ scale }) => { const m =
- *   // createCutawayModel({ layout: 'v31', scale, ring: false });
- *   // m.mesh.geometry.dispose(); m.mesh.geometry = cutaway.mesh.geometry;
- *   // return m; })
- *   // enter / leave at L3, ONE world fade each (the lab stands where the
- *   // route's section stands):
- *   onSwap: () => {
- *     cutRoot.visible = !on;
- *     lever.show(false); ageDial.show(false); replayDial.show(false);
- *     if (on) twinLab.enter({ pull: false }); else twinLab.leave();
- *     pushStrip();
- *   }
- *   // L3 `exit`: add `if (twinLab) twinLab.leave();`
- *   // world.update, after `handsApi.update(...)`:
- *   if (twinLab) twinLab.update(delta, calm || gliding);
- *   // world.report(): `twin: twinLab ? twinLab.status() : null`
- * The strip while the lab is on: «50×» and «1 м = 20 мм» (`layoutReport()`
- * .magnification / .mmPerMetre), the time value from `result.yearsPerSecond`.
+ * WIRING: route V builds the lab in src/core/hands-world.js
+ * (`createWorldTwin`: `world.hands.twin`, staged at L3 in the section's
+ * place, every swap in ONE covered frame; UI_RULES J.27); the world's own
+ * part is the `twin` spec of src/scenes/u02-world.js. A scene of its own
+ * needs: `createTwinLab({ hands, kit, cover, onEvent })`, `group` under a
+ * still seat-frame parent BEFORE the warm-up, `update(dt, calm)` after the
+ * hands layer, `enter()` / `leave()` in covered frames.
+ *
+ * THE STRIP while the lab stands (bio build review 2026-12-12 part 2.5;
+ * worded by `createWorldTwin.strip`, existing rows only): «50×» and
+ * «1 м=20 мм» (`layoutReport()` .magnification / .mmPerMetre), no flowing
+ * cells («—»), and the clock from `lab.clock`: «Зогссон» at the set-up,
+ * with the handle resting before 65 and in a pause; «Хурдасгасан» only
+ * while the handle is in a hand and the age is running; once the result of
+ * a pull stands, the rate of `result.yearsPerSecond` in whole years when
+ * those are within 5 % of it, else in months.
+ *
+ * DEVICE CHECK: DC-096 (docs/agent/DEVICE_CHECKS.md), adults first; every
+ * feel value here is EXTRAPOLATION until its result.
  */
 import * as THREE from 'three';
 
@@ -251,6 +235,10 @@ export const TWIN_LAB = Object.freeze({
 		settleS: 0.3,
 		returnDelayS: 0.6,
 		returnS: 0.5,
+		/** THE STRIP'S CLOCK reads "running" for this long after the age last
+		 *  moved under a hand (longer than `settleS`, so the value does not
+		 *  flick between two frames of a slow hand or before the result). */
+		clockHoldS: 0.5,
 	}),
 	display: Object.freeze({
 		/** Slant distance from E of every part (the route's section distance). */
@@ -265,7 +253,7 @@ export const TWIN_LAB = Object.freeze({
 	}),
 	/** `skip()`: no habit against all three, the published contrast (F-232). */
 	defaults: Object.freeze({ A: Object.freeze([]), B: Object.freeze([...TWIN_MODEL.habits]) }),
-	/** Haptic rows (strength, ms; EXTRAPOLATION until the device check). Seen
+	/** Haptic rows (strength, ms; EXTRAPOLATION until DC-096). Seen
 	 *  twins: the chip in its slot, the age digits, the stop, the mark. */
 	haptics: Object.freeze({ placed: Object.freeze([0.45, 25]), decade: Object.freeze([0.35, 20]), stop: Object.freeze([0.7, 45]), locked: Object.freeze([0.25, 30]) }),
 	/** sRGB. Plain people 3.6:1 on the route's backdrop; a marked one is a
@@ -458,6 +446,8 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 	let pullHand = null;
 	let wallS = 0;
 	let moveS = 0;
+	/** Seconds (not frozen) since the age last ran under a hand: the strip's clock. */
+	let ranAgo = Infinity;
 	let resetSeq = 0;
 	let digitsDirty = false;
 	let lockT = 0;
@@ -1123,6 +1113,7 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 		returnT = -1;
 		wallS = 0;
 		moveS = 0;
+		ranAgo = Infinity;
 		pullHand = null;
 		for (const tw of twins) {
 			tw.hShown = tw.h;
@@ -1311,7 +1302,9 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 		// The stop takes the handle in: the last millimetres need no aim.
 		if (target >= 1 - P.endSnap) target = 1;
 		if (!frozen) {
+			ranAgo += d;
 			if (phase === 'setup' || phase === 'pull') {
+				const before = t;
 				if (holder && target > t) {
 					// Forward only, and never faster than the whole travel in `minS`.
 					t = Math.min(target, t + d / P.minS);
@@ -1332,6 +1325,7 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 				}
 				if (phase === 'pull') {
 					wallS += d;
+					if (t > before) ranAgo = 0;
 					age = AGE.from + YEARS * t;
 					const dec = Math.floor((age - AGE.from) / AGE.tickEvery + 1e-6);
 					if (dec !== decade) {
@@ -1604,6 +1598,25 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 		get pullAllowed() {
 			return pullAllowed;
 		},
+		/** THE STRIP'S CLOCK while the lab stands (bio build review 2026-12-12
+		 *  part 2.5; the world words it with existing rows only):
+		 *    'running'  the handle is in a hand and the age is running (it
+		 *               ran within `pull.clockHoldS`), and the short settle
+		 *               that follows the stop at 65
+		 *    'result'   a result of the student's own pull stands: the rate is
+		 *               `result.yearsPerSecond` = 50 years / the seconds in
+		 *               which the age actually ran (`result.seconds`: rests of
+		 *               the handle and pauses are not in it)
+		 *    'stopped'  everything else: the set-up at 15, the handle resting
+		 *               or held still before 65, a pause (also over a result),
+		 *               the covered reset, and a result of `skip()` (nothing
+		 *               ran: no rate exists) */
+		get clock() {
+			if (frozen || phase === 'off') return 'stopped';
+			if (phase === 'result') return result.seconds > 0 ? 'result' : 'stopped';
+			if ((phase === 'pull' && handle.rec && handle.rec.state === 'held') || phase === 'settle') return ranAgo <= P.clockHoldS ? 'running' : 'stopped';
+			return 'stopped';
+		},
 		status() {
 			const list = (tw) => {
 				const out = [];
@@ -1635,6 +1648,7 @@ export function createTwinLab({ hands, kit, makeSection = null, onEvent = null, 
 				skipped,
 				held: api.held,
 				pullAllowed,
+				clock: api.clock,
 				aimed: { left: aimed.left >= 0 ? slots[aimed.left].id : null, right: aimed.right >= 0 ? slots[aimed.right].id : null },
 				chips: chips.map((c) => ({ id: c.id, name: c.name, slot: c.slot >= 0 ? slots[c.slot].id : null, state: c.rec ? c.rec.state : null, hand: c.rec ? c.rec.hand : null })),
 				slots: slots.map((s) => ({ id: s.id, chip: s.chip >= 0 ? chips[s.chip].id : null })),

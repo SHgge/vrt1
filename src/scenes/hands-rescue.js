@@ -45,7 +45,9 @@
  *                50 / 20 / 15 / 10, decided ONLY by `waitMinutes` (bio A.3);
  *                the hands change `facts` and `skill`, never `saved`. Stars
  *                are for `skill` only (the lesson's to draw, like the line
- *                RESC.tmpl.1).
+ *                RESC.tmpl.1). `facts` and `skill` are this module's own
+ *                objects: the sim's, less what a pause caused (see CALM).
+ *                Read THEM, never `out.facts` / `out.skill`.
  * Letting go: a GRIP press puts the inflator down (as in slice A, J.24
  * ruling 3; the trigger never does); the torquer, which never leaves its
  * rail, is let go by moving the hand away. Progress is never lost by
@@ -55,6 +57,17 @@
  * with `calm`), the layer lets a held tool go where it is, the inflator is
  * put back on the tray under the complete glass (a covered swap, UI-10);
  * the torquer is on its rail anyway.
+ * A PAUSE COSTS NOTHING, NOT EVEN A FLAG (bio build review 2026-12-12
+ * defect 9; UI-22). A pause that takes the inflator out of a squeezing hand
+ * leaves the needle up with nobody on the trigger: when the view is live
+ * again it falls (the model is honest about that), and the sim counts a
+ * band leave. That fall is the PAUSE's, not the hand's: no 'band-out' (and
+ * no 'band-in' on its way down from above the band) is sent for it, it is
+ * taken out of `result.facts.bandLeaves` and `result.skill.needleKept`, and
+ * the needle's return into the band afterwards is no new try
+ * (`result.facts.balloonTries`). The pause's fall ends when the needle is
+ * under the band or when a hand's squeeze asks for the band again: from
+ * then on every leave is the hand's own. The in-band seconds stand.
  *
  * SOUND (src/audio/hands-sound.js, the same lazy chunk): the gauge's tone
  * follows the live needle every frame (its in-band and above-band states
@@ -108,13 +121,14 @@
  *   rescue.status() -> object     dev and audits (allocates)
  *   rescue.done                   the flow is back (or skipped)
  *   rescue.result                 { saved, savedClass, facts, skill }: the
- *                                 SAME object; `saved` and `savedClass`
- *                                 stand from `enter()` on
+ *                                 SAME objects, rewritten in place; `saved`
+ *                                 and `savedClass` stand from `enter()` on
  *   rescue.active, rescue.step    'idle' | 'call' | 'called' | 'wire' |
  *                                 'ride' | 'balloon' | 'after' | 'flow' |
  *                                 'done'
  *   rescue.out                    the sim's live outputs of the run (read
- *                                 only: `bar`, `minutes`, `tooHigh`, ...)
+ *                                 only: `bar`, `minutes`, `tooHigh`, ...;
+ *                                 its `facts` / `skill` are the RAW counts)
  *   rescue.target() -> { what, object, radius, hand } | null
  *                                 the act the step waits for, for a
  *                                 wordless hint at the thing (the SAME
@@ -127,7 +141,8 @@
  *   'call-key'* { hand, digit, index }  'called' { hand, waitMinutes }
  *   'wire-taken'* { hand, how }         'wire-across'* { hand, strokes }
  *   'balloon-in'                        'balloon-taken'* { hand, how }
- *   'band-in'  'band-out'               'stent-open'* { hand }
+ *   'band-in'  'band-out' (never for a  'stent-open'* { hand }
+ *   pause's fall: see CALM)
  *   'let-down'                          'flow-back'
  *   'rescue-done' { skipped, saved }
  * ('called' comes with the last 'call-key', which is the act; a step that
@@ -150,7 +165,7 @@ import { handsSound } from '../audio/hands-sound.js';
 const DEG = Math.PI / 180;
 
 /** Sizes and feel values of the slice (metres, seconds; UI_RULES J.25).
- *  Every number is EXTRAPOLATION until DC-094 (adults first). */
+ *  Every number is EXTRAPOLATION until DC-095 (adults first). */
 export const RESCUE_SLICE = Object.freeze({
 	ids: Object.freeze({ key: 'Rescue_Key_', wire: 'Rescue_Wire', inflator: 'Rescue_Inflator' }),
 	/** The WORK POINT, where the palm is when it works: `hands.comfortPoint`
@@ -434,6 +449,16 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 	let resistRun = 0;
 	let resistRest = 0;
 	let pendingHome = false;
+	/** A PAUSE COSTS NOTHING (the file comment, CALM). `pauseFall`: a pause
+	 *  took the inflator out of a hand with the needle up; its fall is not
+	 *  the hand's. `pauseReturn`: such a fall took the needle out of the
+	 *  band; its next entry is no new try. The two counts are what the sim
+	 *  counted for pauses (taken out of `result`). */
+	let pauseFall = false;
+	let pauseReturn = false;
+	let pauseLeaves = 0;
+	let pauseTries = 0;
+	let factKeys = [];
 	let seatT = 1;
 	let seatS = IN.seatS;
 	let seated = false;
@@ -449,7 +474,9 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 	let shownPressure = -1;
 	let shownSqueeze = -1;
 	const work = { front: 0, below: 0 };
-	const result = { saved: null, savedClass: null, facts: null, skill: null };
+	/** `facts` and `skill` are OWN objects, rewritten in place from the sim's
+	 *  after every step of it, less what a pause caused. */
+	const result = { saved: null, savedClass: null, facts: {}, skill: { wireNeverForced: null, rightBranch: null, needleKept: null } };
 	const aim = { what: null, object: null, radius: 0, hand: null };
 	const counts = { keys: 0, wrongKeys: 0, wireTakes: 0, ticks: 0, pumpTakes: 0, resist: 0, rests: 0, homes: 0 };
 	const log = [];
@@ -466,6 +493,21 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 	}
 
 	/** One thing on the tray: the thing to act on. */
+	/** `result` as the sim counts it, less the leaves and tries of pauses. */
+	function writeResult() {
+		const f = out.facts;
+		const mine = result.facts;
+		for (let i = 0; i < factKeys.length; i++) mine[factKeys[i]] = f[factKeys[i]];
+		mine.bandLeaves = f.bandLeaves - pauseLeaves;
+		mine.balloonTries = f.balloonTries - pauseTries;
+		const k = out.skill;
+		result.skill.wireNeverForced = k.wireNeverForced;
+		result.skill.rightBranch = k.rightBranch;
+		result.skill.needleKept = k.needleKept === null ? null : mine.bandLeaves === 0;
+		result.saved = out.saved;
+		result.savedClass = out.savedClass;
+	}
+
 	function show() {
 		pad.visible = foot.visible = step === 'call' || step === 'called';
 		handle.group.visible = step === 'wire' || step === 'ride';
@@ -623,7 +665,12 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 		seatT = 0;
 		seatS = IN.unseatS;
 		seated = false;
-		if (why === 'calm' || why === 'hidden') pendingHome = true;
+		if (why === 'calm' || why === 'hidden') {
+			pendingHome = true;
+			// The pause took it out of the hand with the needle up (the hold
+			// still counting): the fall that follows is the pause's.
+			if (out.phaseIndex === 1 && out.gaugeLive && out.pressure > sim.geometry.zone[0]) pauseFall = true;
+		}
 	}
 	/** Covered: nobody can see a swap (UI-10). */
 	function covered() {
@@ -767,6 +814,8 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 			}
 		}
 		input = squeeze;
+		// A hand asks for the band again: from here on the needle is the hand's.
+		if (pauseFall && !paused && squeeze * sim.geometry.stop > sim.geometry.zone[0]) pauseFall = false;
 
 		const o = sim.update(h, want, squeeze, paused, branch, contact);
 		if (paused) return;
@@ -793,7 +842,26 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 		// live; its in-band and above-band states are the band's sound cue).
 		handsSound.gauge(o.gaugeLive ? o.pressure : 0, o.zoneState, pump, sim.geometry.zone[0]);
 
-		const ev = o.events;
+		let ev = o.events;
+		// The needle's fall after a pause is the pause's, not the hand's: no
+		// band event for it, nothing of it in the result (bio build review 9).
+		if (pauseFall) {
+			if (ev & E.bandIn) {
+				pauseTries++;
+				ev &= ~E.bandIn;
+			}
+			if (ev & E.bandOut) {
+				pauseLeaves++;
+				pauseReturn = true;
+				ev &= ~E.bandOut;
+			}
+			if (o.phaseIndex !== 1 || o.pressure <= sim.geometry.zone[0]) pauseFall = false;
+		} else if (pauseReturn && ev & E.bandIn) {
+			// Back in the band after a pause's fall: the same try goes on.
+			pauseReturn = false;
+			pauseTries++;
+		}
+		writeResult();
 		if (ev) {
 			if (ev & E.wallStop) handsSound.wireStop(handle.group);
 			if (ev & E.wireAcross) {
@@ -876,6 +944,9 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 		fingerArmed = false;
 		input = resistT = resistRun = resistRest = 0;
 		pendingHome = false;
+		pauseFall = pauseReturn = false;
+		pauseLeaves = pauseTries = 0;
+		factKeys = Object.keys(out.facts);
 		seatT = 1;
 		seated = false;
 		done = skipped = false;
@@ -903,10 +974,8 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 		sim.reset();
 		section.apply(out);
 		if (section.setStripClock) section.setStripClock(out.labelKey);
-		result.saved = out.saved;
-		result.savedClass = out.savedClass;
-		result.facts = out.facts;
-		result.skill = out.skill;
+		for (const key of Object.keys(result.facts)) delete result.facts[key];
+		writeResult();
 		return true;
 	}
 
@@ -934,6 +1003,8 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 		wireHand = null;
 		if (hands.holderOf(S.ids.wire)) hands.release(S.ids.wire, 'forced');
 		sim.skip();
+		pauseFall = pauseReturn = false;
+		writeResult();
 		if (section.reopen) section.reopen();
 		else section.apply(out);
 		if (section.setStripClock) section.setStripClock(null);
@@ -1052,7 +1123,7 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 					acrossM: g ? r3(g.crossShare / shareK) : null,
 					strokesNeeded: g ? r3(g.crossShare / shareK / T) : null,
 				},
-				balloon: { hand: pumpHand, seated, input: r3(input), fingerArmed, pressure: out ? r3(out.pressure) : null, zoneState: out ? out.zoneState : null, gaugeLive: out ? out.gaugeLive : null, heldS: out ? r3(out.held) : null, holdS: g ? g.holdSeconds : null, pendingHome },
+				balloon: { hand: pumpHand, seated, input: r3(input), fingerArmed, pressure: out ? r3(out.pressure) : null, zoneState: out ? out.zoneState : null, gaugeLive: out ? out.gaugeLive : null, heldS: out ? r3(out.held) : null, holdS: g ? g.holdSeconds : null, pendingHome, pause: { fall: pauseFall, leaves: pauseLeaves, tries: pauseTries } },
 				phase: out ? out.phase : null,
 				flow: out ? r3(out.flow) : null,
 				labelKey: out ? out.labelKey : null,

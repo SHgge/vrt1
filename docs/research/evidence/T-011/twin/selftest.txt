@@ -1,0 +1,95 @@
+Slice C "the twin experiment" - selftest of ?dev=twin-lab in the emulated XR frame (IWER; headless Chrome; no headset). Run after the fix round of 2026-12-12 (the strip clock state `clock` added to the module; nothing else changed).
+Command: bash tools/shot.sh --timeout 280000 xr dev=twin-lab only=selftest audit=1
+Run of 2026-12-12 (branch dev, on top of 2e34342; the fix round's files uncommitted): status done, 45 checks, 0 failed, 31723 ms.
+Render of the dev scene at the end frame: {"calls": 30, "triangles": 83188, "lines": 0, "points": 0}; programs 20.
+
+PASS  start: phase setup, age 15 on both sections, six chips in the pool, no mark, no count, the age digits read 15
+      {"phase":"setup","digits":[-1,-1,-1,-1,-1,-1,1,5],"shown":[{"twin":"A","h":0,"effectiveAge":15,"sectionAge":15},{"twin":"B","h":0,"effectiveAge":15,"sectionAge":15}]}
+PASS  reach: every chip place, every slot and both ends of the rail inside the PALM box of UI-70 for the eye at E and at E - 0.10 (no slack used)
+      []
+PASS  layout: the display stands wholly above the route's L3 UI band (its lowest point at least 1 degree above -4.25); the tray's far edge stays at least 2 degrees under the route's bottom row of controls, from E and from E - 0.10
+      {"sectionA":{"fromE":{"yaw":[-30.7,-0.5],"elev":[-2.5,10.2],"nearM":1.27},"fromLow":{"yaw":[-30.7,-0.5],"elev":[1.8,14.5],"nearM":1.291}},"gridA":{"fromE":{"yaw":[-29.1,-13.9],"elev":[11,24.8],"nearM":1.319},"fromLow":{"yaw":[-29.1,-13.9],"elev":[15.1,28.6],"nearM":1.342}},"trayFarEdge":{"fromE":-33.9,"fromLow":-23},"tray":{"fromE":{"yaw":[-64.3,64.3],"elev":[-55.8,-31.3],"nearM":0.462},"fromLow":{"yaw":[-64.3,64.3],"elev":[-48.9,-21.4],"nearM":0.41}}}
+PASS  chip: the hand beside a pool chip lights it, the grip takes it, the carried chip lights the slot, let go: it snaps in
+      {"lit":"Twin_Chip_0","zone":"Twin_Slot_B0","mm":0}
+PASS  chip: carried with a turned wrist (36 degrees) it turns with the hand; in the slot it lies flat and upright again
+      {"turnedDeg":36,"flatDeg":0}
+PASS  chips: three placed (twin A: move; twin B: move, fruit), events chip-placed with the twin and both counts; the arteries do not change before the pull
+      {"hA":1,"hB":2,"last":{"action":true,"twin":"A","chip":"move","hand":"right","hA":1,"hB":2}}
+PASS  haptics: one tick per chip in its slot, in the hand that placed it
+      {"ticks":3}
+PASS  one of each: twin B has fruit; a second fruit chip lights no slot, is refused and eases back to its pool place
+      {"zone":null,"refused":{"twin":"B","chip":"fruit","hand":"right"}}
+PASS  take back: a chip taken out of its slot is removed at once (event, twin A back to no habit); carried away from the slots (no corner mark) and let go, it eases to its pool place
+      {"hA":0,"mark":false,"mm":0}
+PASS  aimed let-go: a chip held 14 cm in front of a slot, covering it as seen from the seat eye, marks that slot (no zone of the layer is lit); let go, it glides in and counts
+      {"aim":"Twin_Slot_A1","zone":null,"mark":true,"glided":true,"mm":0}
+PASS  pointing: a chip in a slot lights from afar, a press brings it to the hand and it is removed as it leaves; let go clear of the slots it eases to its POOL place (the slot was its place only while it lay there)
+      {"lit":"Twin_Chip_1","how":"pull","removedAtPull":true,"mm":0,"hA":0}
+PASS  quick re-grab: a chip taken again while it still snaps into a slot, and let go there once more, lies in that slot and counts (the tray keeps its own record of the slots)
+      {"easing":"dock","again":true,"in3d":true,"layerZoneHolds":"Twin_Chip_3"}
+PASS  quick re-grab: afterwards the same slot gives its chip back and takes one again
+      {"out3d":true,"placed":true,"zone":"Twin_Slot_A2","out3e":true}
+PASS  clamped: a hand that closes at the family chip takes nothing (it is no grabbable, nothing lights); the try is marked and reported
+      {"lit":null,"held":null,"event":{"twin":"A","chip":"family","hand":"right"}}
+PASS  lesson lock: while setPullAllowed(false) the handle lights for nobody and cannot be taken (a block stands on the rail); allowed again, the block is gone
+      {"lit":null,"heldBack":true}
+PASS  handle: the hand beside the handle lights it, the trigger takes it; a short stretch of travel and letting go start nothing (the handle is home again, the chips free, age 15)
+      {"lit":"Twin_Handle","moved5":true,"back5":true,"phase":"setup"}
+PASS  pull: a deliberate stretch of travel along the rail starts the pull (event pull-start, the student's act)
+      {"phase":"pull","start":{"action":true,"hand":"right","hA":0,"hB":2}}
+PASS  pull: forward only - the hand moved 5 cm back and the age stayed
+      {"before":35,"after":35}
+PASS  pull: no count and no mark before the end (the count digits dark, no tile, no dark figure)
+      {"tiles":0,"inkedFigures":0,"digits":[-1,-1,-1,-1,-1,-1,3,5],"digitTriangles":40}
+PASS  calm: the thumb button pauses; the handle is let go, the age is frozen though the hand moved on, nothing can be taken
+      {"age":35,"held":null}
+PASS  calm: after "continue" the run is where it was (UI-22: a pause, not a reset)
+      {"age":35}
+PASS  pull: once the pull has started the chips are locked until the result (none lights, none can be taken)
+      {"lit":null,"held":null}
+PASS  pull: both sections are driven by twinEffectiveAge(h, age) as the handle moves (the art's own age parameter at every sample)
+      [[15,15,15],[25,25,23],[35,35,31],[45,45,39],[55,55,47],[65,65,55],[65,65,55]]
+PASS  pull: the twin with more chips (B, 2) shows the younger wall at every age after 15 and never the narrower channel; at 65 the channels differ (direction)
+      [[0.06,0.06],[0.06,0.06],[0.06,0.06],[0.06,0.06],[0.0366,0.0553],[0.015,0.0366],[0.015,0.0366]]
+PASS  end: at 65 the handle is let go, pull-done then result follow; the hand felt a tick at 25, 35, 45, 55 and the stop
+      {"age":65,"tens":4,"stops":1,"done":{"action":true,"hand":"right","seconds":2.617,"wallSeconds":3.417}}
+PASS  result: the counts appear only now and equal the sim's draw for the run's seed (k and WHO), for h = 0 and h = 2
+      {"seed":2098256696,"kA":11,"kB":7,"sim":[11,7]}
+PASS  result: drawn digits show the two counts; each marked person has a tile (shape) and a dark figure (tone); one legend figure beside each count
+      {"tiles":20,"inkedFigures":18,"digits":[1,1,-1,-1,-1,7,6,5],"digitTriangles":72}
+PASS  result: compare is the sim's (twin B against twin A: fewer, smaller), authored not published (0 against 2 habits); the run's speed is reported
+      {"hA":0,"hB":2,"chipsA":[],"chipsB":["move","fruit"],"maskA":0,"maskB":5,"sameChips":false,"unchanged":false,"kA":11,"kB":7,"compare":{"events":"fewer","deposit":"smaller","riskRatio":0.6542056074766356,"lookGapYears":10,"published":false},"runs":1,"seed":2098256696,"seconds":2.617,"yearsPerSecond":19.109,"skipped":false}
+PASS  result: the handle eases home by itself; the display keeps the result
+      {"knobT":0}
+PASS  result: the result object and the `result` event carry the chip SETS of both twins beside hA / hB (habit names in the sim's order, and as masks); here: not identical, not a rerun
+      {"result":{"chipsA":[],"chipsB":["move","fruit"],"maskA":0,"maskB":5,"sameChips":false,"unchanged":false},"event":{"hA":0,"hB":2,"chipsA":[],"chipsB":["move","fruit"],"maskA":0,"maskB":5,"sameChips":false,"unchanged":false,"kA":11,"kB":7,"runs":1,"seed":2098256696,"published":false,"skipped":false}}
+PASS  still: the marks never re-shuffle by themselves - not while the result stands (90 idle frames, the handle eased home), not by skip() or skip({ keep }) over a shown result: the same people, the same seed, the same run, no second `result` event, the result still the student's own
+      {"idle":true,"afterSkip":true,"resultEvents":[1,1],"seed":[2098256696,2098256696]}
+PASS  calm: a held chip is let go and, under the complete glass, lies on its pool place again
+      {"mm":0,"state":"idle"}
+PASS  still: a pause and its end redraw nothing (the same people marked in the calm state and after "continue")
+      {"inCalm":true,"after":true}
+PASS  again: taking the handle after a result changes nothing; a deliberate stretch of travel resets under ONE covered swap (the arteries 15 again, marks and counts gone, the chips stay) and the same pull goes on
+      {"stillResult":true,"swapped9":true,"started9":true,"rerun":{"action":true,"runs":1,"by":"handle"},"drawn":{"tiles":0,"inkedFigures":0,"digits":[-1,-1,-1,-1,-1,-1,1,5],"digitTriangles":28}}
+PASS  again: the second run has a NEW seed and marks other people; its counts equal the sim's draw for that seed; the result says that the chips were unchanged
+      {"seeds":[2098256696,2965454988],"first":[11,7],"second":[11,7],"unchanged":true}
+PASS  again: a chip changed after a result starts the next run by itself (cover, reset), with the new chip counted
+      {"rerun":{"action":true,"runs":2,"by":"chip"},"hA":1}
+PASS  ray UI: with the lab up, a hand beside the body still aims at a far button and presses it (nothing of the lab took the trigger)
+      {"hover":true,"presses":1,"lit":null}
+PASS  one hand: everything above was done with the right hand alone (the left controller was away)
+      {"tracked":false,"trigger":0,"grip":0,"held":null,"pulling":null,"turning":null,"lit":null,"litHow":null,"zone":null,"by":null,"glove":"art"}
+PASS  skip({ keep }): no result stood, so a finished run with the chips that lie in the slots (twin A noSmoke; twin B move, fruit), counts from the sim for a new seed; the chip sets say so
+      {"hA":1,"hB":2,"k":[9,7],"ages":[60,55],"chipsA":["noSmoke"]}
+PASS  skip: over a shown result a plain skip() keeps it; skip({ fresh }) gives a finished run with the default chips (twin A none, twin B all three: the published contrast), counts from the sim, the handle home
+      {"kept12":true,"hB":3,"k":[11,5],"ages":[65,50]}
+PASS  leave / enter: leave() hides everything and registers nothing with the layer; enter({ keep }) brings the tray back with its chips, at 15
+      {"gone":true,"phase":"setup","hB":3}
+PASS  chip sets: one chip each but different ones (move against fruit) is hA = hB with sameChips false; identical chips (move, move) is sameChips true, with OTHER people marked in the two groups
+      {"other":{"chipsA":["move"],"chipsB":["fruit"],"sameChips":false,"k":[9,9]},"identical":{"chipsA":["move"],"chipsB":["move"],"sameChips":true,"k":[9,9]}}
+PASS  skip(): with no result on the display it shows the default chips (twin A none, twin B all three), whatever lay in the slots
+      {"maskA":0,"maskB":7}
+PASS  left hand alone: with the right controller away the left hand places a chip into twin B (across the body), takes the handle and pulls to the result (left to right, as for the right hand)
+      {"placed":true,"handle":{"lit":"Twin_Handle","held":true},"phase":"result","k":[11,9],"pullDone":{"action":true,"hand":"left","seconds":2.536,"wallSeconds":2.4}}
+PASS  R-1 (D-059): every count this proof showed is the sim's FIXED count for the number of chips (TWIN_MODEL.counts, 11 / 9 / 7 / 5), as drawn digits; the twin with more chips never showed the same or a higher count, equal numbers showed equal counts over other people
+      {"counts":[11,9,7,5],"shown":["pull: 0/2 chips -> 11/7","rerun, same chips: 0/2 chips -> 11/7","skip, kept chips: 1/2 chips -> 9/7","skip, default chips: 0/3 chips -> 11/5","one chip each, different: 1/1 chips -> 9/9","one chip each, identical: 1/1 chips -> 9/9","skip from the start: 0/3 chips -> 11/5","pull, left hand: 0/1 chips -> 11/9"],"wrong":[],"reversed":[]}

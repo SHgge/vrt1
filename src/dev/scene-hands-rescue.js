@@ -12,7 +12,7 @@
  * the wiring that src/scenes/u02-world.js gets.
  *
  * Options:
- *   (none)           free play: the page for the headset (DC-094). After
+ *   (none)           free play: the page for the headset (DC-095). After
  *                    the flow is back the rescue starts again by itself
  *   wait=<minutes>   how long the model's people waited before the call
  *                    (0; the lesson's replay values: 45, 120, 360)
@@ -425,7 +425,7 @@ export function startDevScene(globals, frameHooks, options) {
 	 * `clumsy`: wrong keys, slow and partial strokes, a let-go, the needle
 	 * under, over and out of the band, long rests.
 	 */
-	async function mission(tag, hand, { waitMinutes, clumsy, takeBy }) {
+	async function mission(tag, hand, { waitMinutes, clumsy, takeBy, pause = false }) {
 		const other = hand === 'left' ? 'right' : 'left';
 		device(other).connected = false;
 		device(hand).connected = true;
@@ -660,6 +660,8 @@ export function startDevScene(globals, frameHooks, options) {
 			await take(`${tag}3-band`);
 			// CALM in the middle of the hold
 			const tool = P.pump;
+			const outsBefore = events.slice(E0).filter((e) => e.what === 'band-out').length;
+			const factsBefore = { ...rescue.result.facts };
 			await setButton(hand, thumb(hand), 1);
 			await setButton(hand, thumb(hand), 0);
 			const calm = await until(() => getSessionState().calm, 2);
@@ -688,6 +690,12 @@ export function startDevScene(globals, frameHooks, options) {
 			await until(() => !getSessionState().calm, 3);
 			await frames(10);
 			const kept = rescue.out.held >= frozen.held;
+			// Nobody holds the trigger now: the needle falls out of the band. That
+			// fall is the pause's (bio build review 9): no event, no count.
+			const fell = await until(() => rescue.out.zoneState === -1, 4);
+			await frames(6);
+			const outsAfter = events.slice(E0).filter((e) => e.what === 'band-out').length;
+			check(`${tag} calm (balloon): the needle's fall after the pause is NOT a band leave: no 'band-out' is sent and the result's leaves and tries stand as before the pause (the sim itself counted one more leave)`, fell && outsAfter === outsBefore && rescue.result.facts.bandLeaves === factsBefore.bandLeaves && rescue.result.facts.balloonTries === factsBefore.balloonTries && rescue.out.facts.bandLeaves === factsBefore.bandLeaves + 1 && st().balloon.pause.leaves === 1, { bandOuts: [outsBefore, outsAfter], result: { leaves: rescue.result.facts.bandLeaves, tries: rescue.result.facts.balloonTries }, sim: { leaves: rescue.out.facts.bandLeaves, tries: rescue.out.facts.balloonTries }, pause: st().balloon.pause });
 			await palmTo(hand, posOf(P.inflator.grip).add(V(0, 0.01, 0.05)));
 			await setButton(hand, 'trigger', 1, 8);
 			const takenBy = hands.holderOf(IDS.inflator);
@@ -707,6 +715,33 @@ export function startDevScene(globals, frameHooks, options) {
 			await until(() => rescue.out.held > 2, 6);
 			lookDown(34);
 			await take(`${tag}3-band`);
+			if (pause) {
+				// A PAUSE in the middle of a clean hold costs nothing (bio build
+				// review 9): Calm with the needle in the band, continue, the needle
+				// falls with nobody on the trigger, the hand takes the pump again.
+				const outs0 = events.slice(E0).filter((e) => e.what === 'band-out').length;
+				await setButton(hand, thumb(hand), 1);
+				await setButton(hand, thumb(hand), 0);
+				const calm = await until(() => getSessionState().calm, 2);
+				const heldAt = rescue.out.held;
+				await until(() => hands.getGrabbable(IDS.inflator).atDock && hands.getGrabbable(IDS.inflator).state === 'idle', 3);
+				await setButton(hand, 'trigger', 0, 4);
+				leaveCalm('dev');
+				await until(() => !getSessionState().calm, 3);
+				const fell = await until(() => rescue.out.zoneState === -1, 4);
+				await frames(6);
+				const mid = { leaves: rescue.result.facts.bandLeaves, tries: rescue.result.facts.balloonTries, kept: rescue.result.skill.needleKept, simLeaves: rescue.out.facts.bandLeaves, bandOuts: events.slice(E0).filter((e) => e.what === 'band-out').length - outs0, heldKept: rescue.out.held >= heldAt };
+				await palmTo(hand, posOf(P.inflator.grip).add(V(0, 0.01, 0.05)));
+				await setButton(hand, 'squeeze', 1);
+				await until(() => hands.holderOf(IDS.inflator) === hand, 3);
+				await setButton(hand, 'squeeze', 0, 6);
+				setDevice(hand, V(hand === 'left' ? -0.08 : 0.08, 0.93, -0.3));
+				await frames(6);
+				await setButton(hand, 'trigger', 0.72, 4);
+				const again = await until(() => rescue.out.zoneState === 0, 3);
+				await frames(10);
+				check(`${tag} calm in a clean hold: a pause costs nothing, not even a flag - the needle falls when the view is live again (nobody holds the trigger), no 'band-out' is sent, the result counts no leave and no second try (the sim counted one of each), the in-band seconds stand, and the hold goes on with the pump taken again`, calm && fell && again && mid.leaves === 0 && mid.tries === 1 && mid.simLeaves === 1 && mid.bandOuts === 0 && mid.heldKept && rescue.result.facts.bandLeaves === 0 && rescue.result.facts.balloonTries === 1 && rescue.out.facts.balloonTries === 2, { ...mid, after: { leaves: rescue.result.facts.bandLeaves, tries: rescue.result.facts.balloonTries, simTries: rescue.out.facts.balloonTries }, pause: st().balloon.pause });
+			}
 		}
 		const opened = await until(() => rescue.out.phase === 'STENT', 12);
 		const sOpen = sectionNow();
@@ -724,7 +759,8 @@ export function startDevScene(globals, frameHooks, options) {
 				rests++;
 			}
 		if (resist.length) longest = Math.max(longest, resist[resist.length - 1][2] - runFrom);
-		check(`${tag} haptics (balloon): the resistance rests after 5 s of it (the slice counted ${st().counts.rests}); no run on the wall clock is longer (${round(longest / 1000, 10)} s; a capture's stall also reads as a gap)`, longest <= 6500 && st().counts.rests >= 1, { longestS: round(longest / 1000, 100), gapsSeen: rests, restsByTheSlice: st().counts.rests });
+		// (A run with a pause in its hold has no 5 s of resistance in one piece: the pause is its gap.)
+		check(`${tag} haptics (balloon): the resistance rests after 5 s of it (the slice counted ${st().counts.rests}${pause ? '; the pause in this hold was the gap' : ''}); no run on the wall clock is longer (${round(longest / 1000, 10)} s; a capture's stall also reads as a gap)`, longest <= 6500 && (pause || st().counts.rests >= 1), { longestS: round(longest / 1000, 100), gapsSeen: rests, restsByTheSlice: st().counts.rests });
 		check(`${tag} haptics (balloon): the model's resistance in the squeezing hand, pulsed (${RESCUE_SLICE.inflator.resist.ms} ms about every 0.1 s, strength by the pressure: ${strength} in the band), and one stop when the stent is open`, resist.length > 20 && resist.slice(-5).every((p) => near(p[0], strength, 0.02)) && gaps.every((g) => g > 0.06 && g < 0.45) && pulsesOf(hand, RESCUE_SLICE.inflator.open, r0).length === 1, { pulses: resist.length, last: resist.slice(-3).map((p) => p[0]), gapsS: gaps.slice(-4).map((g) => round(g, 100)) });
 		await frames(60);
 		noteAim();
@@ -753,7 +789,7 @@ export function startDevScene(globals, frameHooks, options) {
 		check(`${tag} target(): the act each step waits for is named for a wordless hint (poke the first key, take, push, squeeze, open, then nothing)`, aims.join() === wantAims.join(), aims);
 		check(`${tag} one hand: the whole rescue was done with the ${hand} hand alone (the ${other} controller was away)`, rescue.done && !hands.status().hands[other].tracked, hands.status().hands[other]);
 		await rest(hand);
-		return { saved: r.saved, seconds: r.facts.seconds, facts: { ...r.facts }, skill: { ...r.skill }, strokes: sw.wire.strokes };
+		return { saved: r.saved, seconds: r.facts.seconds, facts: { ...r.facts }, skill: { ...r.skill }, strokes: sw.wire.strokes, bandOuts: events.slice(E0).filter((e) => e.what === 'band-out').length };
 	}
 
 	async function run() {
@@ -774,14 +810,14 @@ export function startDevScene(globals, frameHooks, options) {
 		let b = null;
 		if (opts.run !== 'b') {
 			// A: called at once; the RIGHT hand alone, quick and clean.
-			a = await mission('a', 'right', { waitMinutes: 0, clumsy: false, takeBy: 'near' });
-			check('a skill: a clean run is reported clean (the wire never forced, the needle kept in the band; no fork in this piece: null)', a.skill.wireNeverForced === true && a.skill.needleKept === true && a.skill.rightBranch === null && a.facts.balloonTries === 1 && a.facts.bandLeaves === 0, { skill: a.skill, facts: a.facts });
+			a = await mission('a', 'right', { waitMinutes: 0, clumsy: false, takeBy: 'near', pause: true });
+			check('a skill: a clean run WITH A PAUSE in its hold is reported clean (the wire never forced, the needle kept in the band, one try, no leave; no fork in this piece: null), and no \'band-out\' reached the lesson in the whole run', a.skill.wireNeverForced === true && a.skill.needleKept === true && a.skill.rightBranch === null && a.facts.balloonTries === 1 && a.facts.bandLeaves === 0 && a.bandOuts === 0, { skill: a.skill, facts: a.facts, bandOuts: a.bandOuts });
 		}
 		if (opts.run !== 'a') {
 			// B: the same section again (the replay), the model's people waited
 			// two hours; the LEFT hand alone, slow and clumsy.
 			b = await mission('b', 'left', { waitMinutes: 120, clumsy: true, takeBy: 'pull' });
-			check('b facts: the clumsy hand is reported in the facts (more than one try at the band, a leave, seconds above it) and costs a skill flag, never muscle', b.facts.balloonTries >= 2 && b.facts.bandLeaves >= 1 && b.facts.overSeconds > 0.8 && b.skill.needleKept === false && b.saved === 15, { facts: b.facts, skill: b.skill });
+			check('b facts: the clumsy hand is reported in the facts (more than one try at the band, its OWN leaves only - the pause in its hold added none - and seconds above it) and costs a skill flag, never muscle', b.facts.balloonTries >= 2 && b.facts.bandLeaves >= 1 && b.facts.bandLeaves === b.bandOuts && b.facts.overSeconds > 0.8 && b.skill.needleKept === false && b.saved === 15, { facts: b.facts, skill: b.skill, bandOuts: b.bandOuts });
 		}
 		if (a && b) check('speed: the slow run took more than twice the hands\' seconds of the quick one; 50 and 15 follow the call alone', b.seconds > 2 * a.seconds && a.saved === 50 && b.saved === 15, { quickS: round(a.seconds, 10), slowS: round(b.seconds, 10), saved: [a.saved, b.saved] });
 

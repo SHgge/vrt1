@@ -5,11 +5,20 @@
  * lazy chunk (src/scenes/u02-world.js imports it dynamically).
  *
  * What it is: a LIFE-SIZE COPY of the body's heart (the art's
- * `createHandHeart`, linked: one more mesh on the body heart's own material,
- * so the body's heart in its place shows the same narrowing, supply overlay
- * and motion at once) on a still STAND in front of the student, the hands
+ * `createHandHeart`) on a still STAND in front of the student, the hands
  * layer's verbs on it, and the sim's pinch logic (src/sim/heart-squeeze.js,
  * bio's constants) between the student's finger and the picture.
+ *
+ * NOTHING OF THE PINCH REACHES THE BODY'S OWN HEART (bio build review
+ * 2026-12-12 defect 4; D-058 (1); ART_BIBLE V.9.7: no overlay on the
+ * in-body heart at L0). The copy draws with its OWN material instance of the
+ * heart's program (`linked: false`: the same source and defines, so no new
+ * program); everything but the hand's own values (`uHand`, the artery's
+ * mark) is copied from the body's heart every frame, so the copy is that
+ * heart as it stands now, on the one beat clock (the phase uniform is
+ * shared). The supply overlay is read through its LEGEND (defect 5; ART
+ * K.3.6): `onOverlay(on)` from the shut until the overlay has cleared (the
+ * world shows the room's own legend plate, ROOM.call.1-2).
  *
  * ONE HAND IS ENOUGH. The mapping (UI_RULES J.24):
  *   TAKE      aim at the copy on its stand (it lights up) and press EITHER
@@ -41,7 +50,7 @@
  *
  *   const heart = createHandsHeart({ hands, heart: body.heart,
  *     beatIndex: () => driver.state.beatIndex, parent, emit, canEnter?,
- *     onActive?, timeScale? });
+ *     onActive?, onOverlay?, timeScale? });
  *   heart.enter() -> boolean   the copy on its stand, coronary arteries lit,
  *                              the LAD marked, the pinch reset; `onActive(
  *                              true)` (the world hides the ECG trace and
@@ -106,13 +115,38 @@ const E = SQUEEZE_EVENT;
  * @param {{ hands: object, heart: object, beatIndex: () => number,
  *   parent: THREE.Object3D, emit?: (what: string, extra?: object) => void,
  *   canEnter?: () => boolean, onActive?: (on: boolean) => void,
- *   timeScale?: number }} o
+ *   onOverlay?: (on: boolean) => void, timeScale?: number }} o
  *   hands: the layer of src/core/hands.js; heart: the body's heart
  *   (`createBody().heart`); parent: a still seat-frame object
  */
-export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () => {}, canEnter = () => true, onActive = () => {}, timeScale = undefined }) {
+export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () => {}, canEnter = () => true, onActive = () => {}, onOverlay = () => {}, timeScale = undefined }) {
 	const S = HEART_SLICE;
-	const copy = createHandHeart(heart);
+	const copy = createHandHeart(heart, { linked: false });
+	// The copy's own uniforms that follow the body's heart: every one but the
+	// hand's (`uHand`, the mark), the renderer's fog values and the objects
+	// both materials share (the beat's phase, the flow, the room's light).
+	const mirror = [];
+	for (const key of Object.keys(heart.material.uniforms)) {
+		const from = heart.material.uniforms[key];
+		const to = copy.material.uniforms[key];
+		if (!to || to === from || key === 'uHand' || key === 'uLocatorOn' || key.indexOf('fog') === 0) continue;
+		mirror.push(to, from);
+	}
+	const isMath = (v) => !!v && (v.isVector2 || v.isVector3 || v.isVector4 || v.isColor || v.isMatrix3 || v.isMatrix4);
+	function syncBase() {
+		for (let i = 0; i < mirror.length; i += 2) {
+			const to = mirror[i];
+			const v = mirror[i + 1].value;
+			if (to.value === v) continue;
+			if (isMath(v) && isMath(to.value)) to.value.copy(v);
+			else if (Array.isArray(v) && Array.isArray(to.value)) {
+				for (let j = 0; j < v.length; j++) {
+					if (isMath(v[j]) && isMath(to.value[j])) to.value[j].copy(v[j]);
+					else to.value[j] = v[j];
+				}
+			} else to.value = v;
+		}
+	}
 	const pinch = createHeartSqueeze({ main: true, timeScale });
 	const out = pinch.out;
 	const dock = standDock(S.stand.distM, S.stand.elevDeg, S.stand.yawDeg, false);
@@ -132,8 +166,9 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 	root.add(ring);
 
 	const locatorOn = copy.material.uniforms.uLocatorOn;
-	let locatorBefore = 0;
 	let active = false;
+	/** The supply overlay stands (from the shut until it has cleared). */
+	let overlayOn = false;
 	let registered = false;
 	/** Cumulative flags of one visit (reset by enter). */
 	let taken = false;
@@ -274,7 +309,13 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 		}
 		if (ev & E.returning) say('motion-returning');
 		if (ev & E.back) say('motion-back');
+		syncBase();
 		show(1);
+		// The overlay is read through its legend (bio build review 5).
+		if (out.overlay > 0 !== overlayOn) {
+			overlayOn = !overlayOn;
+			onOverlay(overlayOn);
+		}
 		// The squeeze's own quiet tone follows the finger (never the blood's).
 		handsSound.squeeze(out.narrowing, out.flow, copy.group);
 		// One lub-dub per beat of the body's own clock, in the holding hand:
@@ -311,11 +352,11 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 			latch = 'follow';
 			fingerArmed = fingerLetGo = pendingHome = false;
 			lastBeat = beatIndex();
-			locatorBefore = locatorOn.value;
 			active = true;
 			register();
 			hands.home(S.id);
 			root.visible = true;
+			syncBase();
 			copy.setCoronaryGlow(1);
 			copy.setMarked(true);
 			show(1);
@@ -332,7 +373,11 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 			low = false;
 			show(0);
 			copy.setCoronaryGlow(0);
-			locatorOn.value = locatorBefore;
+			locatorOn.value = 0;
+			if (overlayOn) {
+				overlayOn = false;
+				onOverlay(false);
+			}
 			copy.group.position.copy(dock.position);
 			copy.group.quaternion.copy(dock.quaternion);
 			root.visible = false;
@@ -420,7 +465,10 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 					recovered: out.recovered,
 				},
 				uHand: copy.material.uniforms.uHand.value.toArray().map((v) => Math.round(v * 1000) / 1000),
+				/** The body's own heart: nothing of the pinch (all 0, always). */
+				bodyHand: heart.material.uniforms.uHand.value.toArray(),
 				linked: copy.material === heart.material,
+				overlayOn,
 				counts: { ...counts },
 				log: log.slice(-16),
 			};

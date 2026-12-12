@@ -142,9 +142,13 @@ const r3 = (n) => Math.round(n * 1000) / 1000;
  *       lights anything. In a route audit no selftest is stored: the live
  *       look alone decides (the verbs are proven by the dev scene).
  *   `hands-heart`  only where slice A exists: its selftest
- *       (`?dev=hands&slice=heart&only=selftest&xr=1`, key 'heart') and a
- *       live look: while the slice is off the heart's `uHand` is all 0, and
- *       in a calm state no hand holds the copy.
+ *       (`?dev=hands&slice=heart&only=selftest&xr=1`, key 'heart'), its
+ *       part of the proof on the real world (`?dev=hands&slice=world`, key
+ *       'heart-world') and a live look: while the slice is off the copy's
+ *       `uHand` is all 0, in a calm state no hand holds the copy, and THE
+ *       BODY'S OWN HEART NEVER HAS A HAND VALUE (its `uHand` all 0 and
+ *       another material than the copy's: bio build review 2026-12-12
+ *       defect 4), whether the slice is on or off.
  * Without a layer the row is `no-grab` (UI-70): no hands layer, and nothing
  * hit-testable nearer than 0.5 m to E. Also called by src/dev/scene-hands.js.
  * @returns {Array<{ id: string, pass: boolean, detail: string, data?: object }>}
@@ -173,19 +177,24 @@ export function handsAuditRows(layer = getHandsLayer(), interactions = getIntera
 		];
 		const feature = layer.features ? layer.features.heart : null;
 		const th = layer.selftest('heart');
-		if (feature || th) {
+		const thWorld = layer.selftest('heart-world');
+		if (feature || th || thWorld) {
 			const hs = feature ? feature.status() : null;
 			const idle = !hs || hs.active || hs.uHand.every((v) => v === 0);
 			const calmOk = !hs || !calm || !hs.held;
+			// Defect 4: nothing of the pinch ever reaches the body's own heart.
+			const bodyOk = !hs || (!hs.linked && hs.bodyHand.every((v) => v === 0));
 			rows.push({
 				id: 'hands-heart',
-				pass: (th ? !!th.pass : true) && idle && calmOk,
+				pass: (th ? !!th.pass : true) && (thWorld ? !!thWorld.pass : true) && idle && calmOk && bodyOk,
 				detail:
-					(th ? `${said(th)} (time scale ${th.timeScale})` : 'no selftest stored: the live look only (?dev=hands&slice=heart&only=selftest&xr=1 proves the slice)') +
-					(hs ? `; active ${hs.active}, taken ${hs.taken}, shut ${hs.shut}, fell ${hs.fell} (floor ${hs.floored}), released ${hs.released}, done ${hs.done}, uHand ${JSON.stringify(hs.uHand)}` : '') +
+					(th ? `${said(th)} (time scale ${th.timeScale})` : thWorld ? `on the route's own world: ${said(thWorld)}` : 'no selftest stored: the live look only (?dev=hands&slice=heart&only=selftest&xr=1 proves the slice)') +
+					(th && thWorld ? `; on the route's own world: ${said(thWorld)}` : '') +
+					(hs ? `; active ${hs.active}, taken ${hs.taken}, shut ${hs.shut}, fell ${hs.fell} (floor ${hs.floored}), released ${hs.released}, done ${hs.done}, uHand ${JSON.stringify(hs.uHand)}, the body's own heart ${JSON.stringify(hs.bodyHand)} (legend ${hs.overlayOn ? 'on' : 'off'})` : '') +
 					(idle ? '' : '; the slice is off but uHand is not 0') +
-					(calmOk ? '' : '; in a calm state but a hand still holds the copy'),
-				data: { selftest: th, status: hs },
+					(calmOk ? '' : '; in a calm state but a hand still holds the copy') +
+					(bodyOk ? '' : '; THE BODY\'S OWN HEART has a hand value or shares the copy\'s material (bio build review defect 4)'),
+				data: { selftest: th, world: thWorld, status: hs },
 			});
 		}
 		// Slices B and C: the module's own proof (`?dev=hands-rescue`,

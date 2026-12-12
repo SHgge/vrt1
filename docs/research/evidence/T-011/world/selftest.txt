@@ -1,0 +1,59 @@
+Slices A, B, C on the real route V world - selftest of ?dev=hands&slice=world in the emulated XR frame (IWER; headless Chrome; no headset), ONE controller. Fix round of 2026-12-12 (bio build review defects 4, 5, 15): part heart = the legend plate with the pinch and its clearances; part twin = the strip clock through two real pulls. Pictures beside this file: w0-heart-legend and w5-twin are of this round, w1-w4 of the first build.
+Command: bash tools/shot.sh --timeout 280000 xr dev=hands slice=world only=selftest audit=1
+Run of 2026-12-12 (branch dev, on top of 2e34342; the fix round's files uncommitted): status done, 27 checks, 0 failed, 52294 ms.
+Render of the dev scene at the end frame: {"calls": 38, "triangles": 99120, "lines": 0, "points": 0}; programs 34.
+
+PASS  [heart] slice A on the world: at the shut the ROOM'S OWN legend plate stands (both rows, ROOM.call.1-2) while the overlay is on the copy; the body's own heart shows nothing of the pinch (its `uHand` 0 0 0 0, another material than the copy's)
+      {"legendBefore":false,"legend":{"shown":true,"rows":["enough","short"],"fontDrawn":true,"widthDeg":16.84,"want":{"state":false,"pinch":true}},"uHand":[1,1,0,1],"bodyHand":[0,0,0,0]}
+PASS  [heart] slice A on the world: the legend plate stands clear (>= 1 degree: RU-11) of the copy on its stand, the reading card, the strip, the pause handle with its label, the Skip chip, the ECG monitor and the body's own heart, from the eye at E and at E - 0.10 (every drawn vertex of the plate; the card, the strip and the handle row by the layout's own rectangles)
+      [{"eye":"E","plate":[-34.7,-17.3,9.9,15],"gaps":{"copyOnStand":20.6,"card":28.2,"strip":13.4,"pauseHandle":29.2,"pauseLabel":29.4,"skipChip":29.4,"bodyHeart":16,"monitor":3.9},"min":3.9},{"eye":"E-0.10","plate":[-34.7,-17.3,13,18.1],"gaps":{"copyOnStand":13,"card":28.2,"strip":16.5,"pauseHandle":32.3,"pauseLabel":32.5,"skipChip":32.5,"bodyHeart":16,"monitor":3.7},"min":3.7}]
+PASS  [heart] slice A on the world: the legend stands until the overlay has cleared (still there while it ramps off, gone at level 0); with the heart state's own overlay on at L2 the plate stands for both and STAYS when the pinch's overlay has cleared; after leave() nothing of the slice is left (the body's heart never got a hand value)
+      {"stillThere":true,"legendGone":true,"clearedAt":0,"stateOn":true,"heldAtL2":"right","shut2":true,"both":{"state":true,"pinch":true},"pinchOff":true,"keptByState":true,"legend":false}
+PASS  [rescue] rescue: enter() is refused away from the section (L3)
+      {"place":"L2"}
+PASS  [rescue] rescue: enter() at L3 makes the world's section blocked by itself (tear, clot, no tool, state "blocked"), the strip clock «Товчилсон», the W7 lever away, saved 50 from the first frame
+      {"state":"blocked","tear":1,"fill":1,"strip":["145×","1 м=7 мм","Товчилсон","—"],"lever":false,"saved":50}
+PASS  [rescue] rescue: a lever shown while the slice is active is away again within a frame (the W7 lever never beside the tools)
+      false
+PASS  [rescue] hint call: the ring at the next key, a pointing ghost hand on it
+      {"what":"call","level":2,"form":"r-poke","ring":{"mode":"in","radius":0.043,"scale":0.055,"opacity":0.89,"at":[-0.09,0.861,-0.334]},"ghost":{"side":"right","where":"r-poke","parent":"Scene","opacity":0.5,"beam":false},"tickHand":"both","ticksLeft":2,"periodS":1.25,"counts":{"sets":1,"ticks":1,"cycles":1}}
+PASS  [rescue] call: the keys poked in the number's order make the call (events through stage.emit, flag `called`), then the wire handle stands on the tray
+      {"step":"wire","called":true}
+PASS  [rescue] hint wire / push: "take" at the handle, then "push" (a fist that slides along the rail) once it is in the hand
+      {"before":"r-take","after":"r-push","ghost":{"side":"right","where":"r-push","parent":"Scene","opacity":0.5,"beam":false}}
+PASS  [rescue] wire: pushed in strokes the wire crosses the clot on the world's section (the story's tools >= 1), flag `across`, then the inflator stands on the tray
+      {"step":"balloon","toolsV":1.35,"strokes":6}
+PASS  [rescue] hint pump / squeeze / release (and "balloon" for all three): "take" at the inflator, "squeeze" beside the holding hand, "let go" once the stent is open
+      {"pump":"r-take","squeeze":"r-squeeze","ghost":{"side":"right","where":"hand","parent":"Controller_Grip_1","opacity":0.5,"beam":false},"release":"r-open","balloon":"r-open"}
+PASS  [rescue] balloon: the needle in the band for the hold opens the stent (the story's tools at 3, flag `stent`); the flow is not back while the hand squeezes; the strip still «Товчилсон»
+      {"toolsV":2.999999,"strip":["145×","1 м=7 мм","Товчилсон","—"]}
+PASS  [rescue] flow back: the hand lets go, the story brings the flow back and the WORLD follows: `cut.flowBack`, state "restored", its `section` flow-back event, the strip clock no longer «Товчилсон»; the slice is done with the call's result
+      {"state":"restored","strip":["145×","1 м=7 мм","Зогссон","—"],"result":{"saved":50,"savedClass":0}}
+PASS  [rescue] one hand: the whole rescue was done with the right hand alone
+      {"tracked":false,"trigger":0,"grip":0,"held":null,"pulling":null,"turning":null,"lit":null,"litHow":null,"zone":null,"by":null,"glove":"art"}
+PASS  [rescue] replay: enter() again takes the tools out and blocks the same section (the world's `flowBack` false again, state "blocked", «Товчилсон»); the result is the call's (saved 15 after 120 min)
+      {"state":"blocked","flowBack":false,"saved":15,"strip":["145×","1 м=7 мм","Товчилсон","—"]}
+PASS  [rescue] skip: the section is reopened at once and the world follows (flow back, "restored", its `section` event, the strip); done, every flag set, the call's result stands
+      {"state":"restored","strip":["145×","1 м=7 мм","Зогссон","—"]}
+PASS  [rescue] skip without enter(): it enters by itself at the section, reopens it and is done
+      {"active":true}
+PASS  [rescue] leaving the section puts the slice away by itself
+      {"active":false,"place":"L2"}
+PASS  [twin] twin: enter() inside the covered frame of a level change is at once (true, no fade of its own): at L3 with the lab in the section's place, the section never drawn, the handle held back, the lever and the dials away
+      {"inLab":true,"place":"L3","sectionSeen":0,"phase":"setup"}
+PASS  [twin] twin: the strip is the lab's own (its magnification and scale, the clock «Зогссон»), no note of the hidden section; the rescue cannot be entered there
+      {"strip":["50×","1 м=20 мм","Зогссон","—"],"note":""}
+PASS  [twin] hint chip / pull: a chip in the pool is marked with a ghost hand closing on it; the handle is marked only once the lesson has freed it
+      {"chip":"r-take","held":null,"pull":"r-take"}
+PASS  [twin] twin: setPullAllowed(true) frees the handle; skip() gives a finished run (a count for each twin, never 0 or 100), `done`, the `result` event through stage.emit; over a SKIPPED result the strip clock reads «Зогссон» (nothing ran: there is no rate to show)
+      {"kA":11,"kB":5,"hA":0,"hB":3,"strip":["50×","1 м=20 мм","Зогссон","—"]}
+PASS  [twin] twin strip: «Зогссон» at the set-up and with the handle in the hand before it moves; «Хурдасгасан» only while the handle is in a hand and the age is running; «Зогссон» again with the handle held still half way, let go half way, and in Calm (the pull goes on afterwards)
+      {"atSetup":"Зогссон","heldStill":"Зогссон","run1":["Зогссон","Хурдасгасан"],"restHeld":true,"restFree":true,"midAge":35,"run2":["Хурдасгасан"],"calmClock":"Зогссон","run3":["Хурдасгасан"]}
+PASS  [twin] twin strip: once the result stands the clock is the rate of the pull just shown: 50 years / the seconds in which the age actually ran (the rests and the pause are not in them), in whole years because those are within 5 % of it
+      {"clock":"Секундэд 20 жил","yearsPerSecond":19.746,"movingS":2.532,"wallS":3.665}
+PASS  [twin] twin strip: a slow pull whose rate is NOT within 5 % of a whole year is shown in months, to two significant figures («Секундэд {MO} сар»), never rounded up to a year too many; «Зогссон» after the covered reset, «Хурдасгасан» during the pull
+      {"clock":"Секундэд 78 сар","yearsPerSecond":6.463,"movingS":7.736,"wholeYearsWouldBe":6,"offBy":0.072}
+PASS  [twin] twin: leave() in view is ONE fade of its own back to the section (a promise; lab off, section drawn, the section's own strip)
+      {"strip":["145×","1 м=7 мм","Зогссон","—"]}
+PASS  [twin] twin: enter() in view is ONE fade of its own (a promise); a level change away puts the lab away by itself, and leave() inside that covered frame is a plain true
+      {"inAgain":true,"left":true,"active":false,"place":"L0"}

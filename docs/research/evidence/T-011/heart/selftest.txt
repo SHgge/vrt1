@@ -1,0 +1,73 @@
+Slice A "the heart in your hands" - selftest of ?dev=hands&slice=heart in the emulated XR frame (IWER; headless Chrome; no headset), time scale 0.25. Fix round of 2026-12-12 (bio build review defects 4, 5): the copy has its own uniforms; the legend calls.
+Command: bash tools/shot.sh --timeout 280000 xr dev=hands slice=heart only=selftest audit=1
+Run of 2026-12-12 (branch dev, on top of 2e34342; the fix round's files uncommitted): status done, 34 checks, 0 failed, 59995 ms.
+Render of the dev scene at the end frame: {"calls": 18, "triangles": 99172, "lines": 0, "points": 0}; programs 21.
+
+PASS  enter: the life-size copy on its stand 0.5-0.6 m from E, coronary arteries lit and the LAD marked ON THE COPY ONLY (its own material; the body's heart as it was), the ECG switched off, the strip key
+      {"m":0.55,"uHand":[0,0,0,1],"labelKey":"shortened","linked":false,"sizeM":[0.141,0.157,0.097]}
+PASS  hint take 1: a thin ring runs IN onto the copy on its stand, slowly (<= 1 Hz), fading in and out (no flash), never inside the copy; three soft ticks in the hand, then none; no ghost hand
+      {"periodS":1.24,"minM":0.085,"maxM":0.136,"maxOpacity":0.9,"opacityAtWrap":0.04,"ticks":3,"mmFromCopy":0}
+PASS  hint take 2: a ghost hand of the tracked side stands at the student's working point (inside the reach box, nothing asks for a lean), points at the copy along a drawn line and closes its fingers
+      {"pointingDeg":0,"tipTravelMm":69.7,"reach":{"front":0.32,"side":0.12,"below":0.3,"ok":true},"opacity":0.5}
+PASS  hint off: an unknown name (and level 0) shows nothing
+      {"what":null,"level":0,"form":null,"ring":null,"ghost":null,"tickHand":"both","ticksLeft":0,"periodS":1.25,"counts":{"sets":2,"ticks":6,"cycles":7}}
+PASS  take: the copy on its stand lights up when the hand points at it
+      {"tracked":true,"trigger":0,"grip":0,"held":null,"pulling":null,"turning":null,"lit":"Hand_Heart","litHow":"pull","zone":null,"by":null,"glove":"art"}
+PASS  take: it comes to the hand, sits on the palm and stays there with the hand open (sticky)
+      {"seatGapMm":0,"state":"held"}
+PASS  feel: one lub-dub per beat of the body's clock (70 a minute) in the holding hand, the dub 0.32 s after the lub (the heard beat's own offset)
+      {"gapsS":[0.85,0.87],"dubs":3,"dubGapS":0.33}
+PASS  hint pinch 2: the ring runs IN at the marked artery of the held copy, on the line of sight to it and in front of the heart; the ghost hand rides on the holding hand's grip, beside it on its back, clear of the copy, and presses its index finger
+      {"ringGapMm":51.1,"offSightLineMm":0,"ringNearerMm":51.1,"artMarkVsShaderMm":0,"ghostParent":"Controller_Grip_1","ghostFromPalmMm":85,"ghostFromCopyMm":125.6,"palmFromCopyMm":40.6}
+PASS  squeeze 0.5: the artery narrows under the finger (0.56); no overlay, the motion whole, not shut
+      [0.556,0,0,1]
+PASS  shut: at the end of the travel the artery is shut and the supply overlay is on the copy within 1 s
+      {"overlayS":0.52,"uHand":[1,1,0,1]}
+PASS  own material: the copy draws with its own instance of the heart's program (no program added); the BODY'S OWN heart gets nothing of the pinch (its `uHand` 0 0 0 0, its mark and every other value of its material as before the slice)
+      {"linked":false,"programs":[21,21],"bodyHand":[0,0,0,0],"same":true}
+PASS  legend: the overlay's legend is asked for in the frame of the shut (the world shows the room's plate, ROOM.call.1-2)
+      [true]
+PASS  latch: the finger lets go, the artery stays shut and the heart stays in the hand
+      latched
+PASS  hint open 1: with the artery shut the pinch hint shows nothing; the open hint runs the ring OUT from the mark
+      {"sense":1,"minM":0.025,"maxM":0.04}
+PASS  fell: 'motion-fell' when the area's contraction is half-way down (factor 0.55), about 20 s after the shut (x 0.25), before the floor
+      {"fellS":5,"unshortenedS":20,"motionLost":0.45}
+PASS  floor: the contraction reaches its floor 0.1 at 30 s (x 0.25), its own event 'motion-floor', and 'motion-fell' was said once; no colour is touched
+      {"floorS":7.5,"unshortenedS":30,"falls":1,"uHand":[1,1,0.9,1]}
+PASS  copy only: at the floor the copy shows the narrowing (1), the supply overlay (1) and the fallen motion (0.9 lost) on its OWN `uHand`; the body's heart has none of them and beats whole; both read the ONE beat clock (the same phase uniform object) and the same flow and light objects
+      {"copy":[1,1,0.9,1],"body":[0,0,0,0],"onePhase":true,"phase":[0,0]}
+PASS  feel: the beat in the hand is weaker (two thirds) while the area is down, at the same rate, never stopped
+      {"strength":0.6,"gapS":0.87}
+PASS  legend: it stands until the overlay has cleared, then it is taken away (one on, one off)
+      [true,false]
+PASS  release: the second press opens the artery; the overlay is off within 2 s; the heart is still in the hand
+      {"offS":1.5}
+PASS  return: the contraction starts back 17 s after the release and is whole at 60 s (x 0.25)
+      {"backS":15}
+PASS  auto-open: after 60 s (x 0.25) the model opens by itself
+      {"autoS":14.98}
+PASS  put back: a grip press lets it go and it eases back to its stand
+      {"mm":0}
+PASS  one hand: the whole slice was done with the right hand alone (the left controller was away)
+      {"tracked":false,"trigger":0,"grip":0,"held":null,"pulling":null,"turning":null,"lit":null,"litHow":null,"zone":null,"by":null,"glove":"art"}
+PASS  feel: with both controllers tracked the other hand gets no beat
+      {"left":0,"right":4}
+PASS  calm: the copy is let go and, under the complete glass, stands on its stand again; the pinch is frozen (still shut, its clock stopped)
+      {"shutSeconds":0.3,"glass":[]}
+PASS  calm: when the view is live again the artery is open (no hand holds it)
+      follow
+PASS  hint in calm: nothing of it is drawn in a calm state; live again, with the copy back on its stand, the same hint marks the copy to take
+      {"hintWasOn":true,"hintInCalm":false,"form":"take"}
+PASS  skip: the artery open, the copy on its stand at once, done
+      idle
+PASS  leave: every value back (uHand 0 0 0 0), the copy hidden, the ECG back, the legend off, nothing to take; the body's heart was never touched in the whole run
+      {"uHand":[0,0,0,0],"legend":[true,false,true,false,true,false],"programs":[21,21]}
+PASS  events: taken, shut, fell (midpoint), floor, open (by hand and by itself), returning, back, put back, calm
+      ["motion-back (no act)","artery-shut","motion-fell (no act)","motion-floor (no act)","artery-open:{\"auto\":true} (no act)","heart-back:{\"why\":\"put\"}","heart-taken:{\"hand\":\"right\",\"how\":\"pull\"}","artery-shut","heart-back:{\"why\":\"calm\"}","artery-open:{\"auto\":false}","heart-taken:{\"hand\":\"right\",\"how\":\"pull\"}","heart-back:{\"why\":\"skip\"}"]
+PASS  events: the student's own acts carry the action mark (taken, shut, opened by hand, put back); what follows from them does not (fell, floor, opened by itself, returning, back)
+      ["heart-taken:{\"hand\":\"right\",\"how\":\"pull\"}","artery-shut","motion-fell (no act)","motion-floor (no act)","artery-open:{\"auto\":false}","motion-returning (no act)","motion-back (no act)","artery-shut","motion-fell (no act)","motion-floor (no act)"]
+PASS  hint onboard 2: the ring runs IN onto the ball and a ghost hand has its palm on the ball (it closes round it)
+      {"ghost":{"side":"right","where":"ball","parent":"Scene","opacity":0.13,"beam":false},"palmGapMm":0}
+PASS  onboard: world.hands.onboard() puts the ball and the ring in place (the bench selftest proves the pair itself); clearOnboard() removes them and their hint
+      {"pairThere":true,"hintGone":true}

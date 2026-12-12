@@ -31,16 +31,22 @@
  *                    for real time, about 4 minutes) and stores the audit
  *                    row `hands-heart`:
  *                      bash tools/shot.sh --timeout 240000 xr dev=hands slice=heart only=selftest
- *   slice=world      SLICES B AND C ON THE REAL ROUTE V WORLD (the stage
- *                    and `createU02World` with `hands=1`, no lesson): with
- *                    only=selftest one run enters the rescue at the section
- *                    (L3), finishes it with ONE emulated controller (poke
- *                    1-0-3, push the wire, squeeze the balloon into the band,
- *                    let go), replays it with skip(), then enters, skips
- *                    and leaves the twin lab; the world's own state must
- *                    follow (flow back, the strip, the `section` event).
- *                    Stores the audit rows `hands-rescue` and `hands-twin`.
- *                    About 70 s:
+ *   slice=world      THE SLICES ON THE REAL ROUTE V WORLD (the stage and
+ *                    `createU02World` with `hands=1`, no lesson): with
+ *                    only=selftest one run, ONE emulated controller. Part
+ *                    `heart`: slice A at L0 - the room's legend plate with
+ *                    the pinch's overlay, its clearances from E and E -
+ *                    0.10, the body's own heart untouched, the plate's two
+ *                    owners at L2. Part `rescue`: enters the rescue at the
+ *                    section (L3), finishes it (poke 1-0-3, push the wire,
+ *                    squeeze the balloon into the band, let go), replays it
+ *                    with skip(). Part `twin`: enters the twin lab, skips,
+ *                    then two real pulls (a quick one with a rest and a
+ *                    pause, a slow steady one) for the strip's clock, and
+ *                    leaves; the world's own state must follow (flow back,
+ *                    the strip, the `section` event). Stores the audit
+ *                    rows `hands-heart`, `hands-rescue` and `hands-twin`.
+ *                    About 55 s:
  *                      bash tools/shot.sh --timeout 240000 xr dev=hands slice=world only=selftest audit=1
  *                    `hint=<what>:<level>` (free play): a wordless hint on
  *                    from the start (src/core/hands-hint.js): take, pinch,
@@ -61,20 +67,22 @@
  */
 import * as THREE from 'three';
 
+import { AGE_LABEL_TOLERANCE, magValue, scaleValue, twoFigures } from '../scenes/strip-values.js';
 import { EYE_Y, placeOnShell, spanMetres } from '../core/layout.js';
 import { HANDS, createOnboardingPair, reachCheck, reachPoint, standDock, startHands } from '../core/hands.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
+import { STRINGS, fill } from '../lesson/strings.js';
 import { addWorldMixSink, getFadeLog } from '../core/fade.js';
 import { applyRoomStockLights, setBioLightPreset } from '../bio/lighting.js';
 import { createSceneFog, setCalmMix, setWorldMix } from '../render/fog.js';
 import { getSessionState, leaveCalm, subscribeSessionState } from '../core/session-state.js';
-import { magValue, scaleValue } from '../scenes/strip-values.js';
 import { startCore, updateCore } from '../core/core.js';
+import { BODY_UI } from '../core/u02-layout.js';
 import { HAND_HINT } from '../core/hands-hint.js';
 import { HEART_PHASE } from '../bio/heart-model.js';
 import { HEART_SLICE } from '../core/hands-heart.js';
 import { HEART_SQUEEZE } from '../sim/heart-squeeze.js';
-import { STRINGS } from '../lesson/strings.js';
+import { TWIN_LAB } from '../scenes/twin-lab.js';
 import { createBody } from '../bio/body.js';
 import { createCardiacDriver } from '../sim/cardiac.js';
 import { createGlove } from '../bio/hands-kit.js';
@@ -114,6 +122,34 @@ async function until(fn, timeoutS = 6) {
 	}
 	return true;
 }
+
+/** The angular box [yaw0, yaw1, elev0, elev1] (degrees) of every vertex of
+ *  the visible meshes under the given objects, from the seat eye `drop`
+ *  metres under E (event time: allocates). */
+function angularBox(objects, drop = 0) {
+	const v = new THREE.Vector3();
+	const box = [180, -180, 90, -90];
+	for (const object of objects) {
+		object.updateWorldMatrix(true, true);
+		object.traverseVisible((m) => {
+			if (!m.isMesh || !m.geometry.attributes.position) return;
+			const pos = m.geometry.attributes.position;
+			for (let i = 0; i < pos.count; i++) {
+				v.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
+				const yaw = Math.atan2(v.x, -v.z) / DEG;
+				const elev = Math.atan2(v.y - (EYE_Y - drop), Math.hypot(v.x, v.z)) / DEG;
+				box[0] = Math.min(box[0], yaw);
+				box[1] = Math.max(box[1], yaw);
+				box[2] = Math.min(box[2], elev);
+				box[3] = Math.max(box[3], elev);
+			}
+		});
+	}
+	return box.map((n) => round(n, 10));
+}
+/** The clear gap (degrees) between two angular boxes: the larger of the
+ *  yaw gap and the elevation gap; negative = they overlap. */
+const boxGap = (a, b) => round(Math.max(a[0] - b[1], b[0] - a[1], a[2] - b[3], b[2] - a[3]), 10);
 
 const lambert = (color, name, extra = {}) => {
 	const m = new THREE.MeshLambertMaterial({ color, ...extra });
@@ -800,8 +836,91 @@ function startWorldSlice(globals, frameHooks, options) {
 		await until(() => !hands.status().hands.left.tracked, 3);
 		await rest('right');
 
-		// 0 The place: only at the section.
+		// A Slice A on the real world: the legend plate with the overlay, the body's heart untouched.
+		part = 'heart';
 		await world.showBody();
+		await until(() => world.place === 'L0', 6);
+		await frames(20);
+		const A = world.hands.heart;
+		const legendPlate = scene.getObjectByName('UI_RoomLegend');
+		const bodyHand = world.body.heart.material.uniforms.uHand.value;
+		const inA = A.enter();
+		await frames(6);
+		const copyAt = posOf(A.copy.group);
+		// The copy on its stand (with its ring), before it is taken: for the legend's clearance.
+		const standBox = [0, 0.1].map((drop) => angularBox([A.copy.group, A.ring], drop));
+		await D.aimAt('right', V(0.24, 0.9, -0.2), copyAt);
+		device('right').updateButtonValue('squeeze', 1);
+		const tookA = await until(() => A.held === 'right', 4);
+		await setButton('right', 'squeeze', 0, 6);
+		setDevice('right', V(0.1, 1.0, -0.36));
+		await frames(6);
+		const legendBefore = legendPlate.visible;
+		device('right').updateButtonValue('trigger', 1);
+		const shutA = await until(() => A.shutNow, 2);
+		await frames(30);
+		const legendNow = world.report().legend;
+		check('slice A on the world: at the shut the ROOM\'S OWN legend plate stands (both rows, ROOM.call.1-2) while the overlay is on the copy; the body\'s own heart shows nothing of the pinch (its `uHand` 0 0 0 0, another material than the copy\'s)', inA && tookA && shutA && !legendBefore && legendPlate.visible && legendNow.rows.join() === 'enough,short' && legendNow.want.pinch && !legendNow.want.state && A.status().uHand[1] > 0.99 && bodyHand.lengthSq() === 0 && A.copy.mesh.material !== world.body.heart.mesh.material, { legendBefore, legend: legendNow, uHand: A.status().uHand, bodyHand: bodyHand.toArray() });
+		// Defect 5: where the plate stands, from E and from E - 0.10 (every
+		// drawn vertex), against the copy on its stand, the reading card, the
+		// strip, the pause handle's row, the monitor and the body's heart.
+		const side = stage.controlSide;
+		const span = (yaw, s) => (s > 0 ? [yaw[0], yaw[1]] : [-yaw[1], -yaw[0]]);
+		const B = BODY_UI.bar;
+		const fixed = {
+			card: [...span(BODY_UI.card.yaw, side), BODY_UI.card.bottom, BODY_UI.card.topMax],
+			strip: [...span(BODY_UI.strip.yaw, -side), BODY_UI.strip.bottom, BODY_UI.strip.top],
+			pauseHandle: [B.disc.yaw - B.disc.deg / 2, B.disc.yaw + B.disc.deg / 2, B.disc.elev - B.disc.deg / 2, B.disc.elev + B.disc.deg / 2],
+			pauseLabel: [B.label.yaw[0], B.label.yaw[1], B.label.elev - B.label.deg / 2, B.label.elev + B.label.deg / 2],
+			skipChip: [B.chip.yaw[0], B.chip.yaw[1], B.chip.elev - B.chip.deg / 2, B.chip.elev + B.chip.deg / 2],
+		};
+		const layout = [0, 0.1].map((drop, i) => {
+			const plate = angularBox([legendPlate], drop);
+			const others = { copyOnStand: standBox[i], ...fixed, bodyHeart: angularBox([world.body.heart.mesh], drop) };
+			if (stage.monitor && stage.monitor.group && stage.monitor.group.visible) others.monitor = angularBox([stage.monitor.group], drop);
+			const gaps = {};
+			for (const key of Object.keys(others)) gaps[key] = boxGap(plate, others[key]);
+			return { eye: drop ? 'E-0.10' : 'E', plate, gaps, min: Math.min(...Object.values(gaps)) };
+		});
+		check('slice A on the world: the legend plate stands clear (>= 1 degree: RU-11) of the copy on its stand, the reading card, the strip, the pause handle with its label, the Skip chip, the ECG monitor and the body\'s own heart, from the eye at E and at E - 0.10 (every drawn vertex of the plate; the card, the strip and the handle row by the layout\'s own rectangles)', layout.every((l) => l.min >= 1) && layout[0].plate[3] <= 20.5, layout);
+		lookDown(-4);
+		await frames(4);
+		await take('w0-heart-legend');
+		lookDown(34);
+		await setButton('right', 'trigger', 0, 4);
+		device('right').updateButtonValue('trigger', 1);
+		await until(() => !A.shutNow, 2);
+		await setButton('right', 'trigger', 0, 3);
+		const stillThere = legendPlate.visible && A.status().pinch.overlayLevel > 0;
+		const legendGone = await until(() => !legendPlate.visible, 4);
+		const clearedAt = A.status().pinch.overlayLevel;
+		// The heart state's own legend (L2, "what if": blocked) and the pinch's
+		// do not take each other's plate away.
+		await world.goTo('L2', { motion: 'fade' });
+		await frames(10);
+		world.setHeart('blocked');
+		await frames(4);
+		const stateOn = legendPlate.visible && world.report().legend.want.state;
+		const heldAtL2 = A.held;
+		device('right').updateButtonValue('trigger', 1);
+		const shut2 = await until(() => A.shutNow, 2);
+		await frames(4);
+		const both = world.report().legend.want;
+		await setButton('right', 'trigger', 0, 4);
+		device('right').updateButtonValue('trigger', 1);
+		await until(() => !A.shutNow, 2);
+		await setButton('right', 'trigger', 0, 3);
+		const pinchOff = await until(() => !world.report().legend.want.pinch, 4);
+		const keptByState = legendPlate.visible && world.report().legend.want.state;
+		const bodyClean2 = bodyHand.lengthSq() === 0;
+		A.leave();
+		world.setHeart('rest');
+		await frames(4);
+		check('slice A on the world: the legend stands until the overlay has cleared (still there while it ramps off, gone at level 0); with the heart state\'s own overlay on at L2 the plate stands for both and STAYS when the pinch\'s overlay has cleared; after leave() nothing of the slice is left (the body\'s heart never got a hand value)', stillThere && legendGone && clearedAt === 0 && stateOn && shut2 && both.pinch && both.state && pinchOff && keptByState && bodyClean2 && !A.active && !legendPlate.visible && bodyHand.lengthSq() === 0, { stillThere, legendGone, clearedAt, stateOn, heldAtL2, shut2, both, pinchOff, keptByState, legend: legendPlate.visible });
+		await rest('right');
+
+		// 0 The place: only at the section.
+		part = 'rescue';
 		const refused = R.enter({ waitMinutes: 0 });
 		check('rescue: enter() is refused away from the section (L3)', refused === false && !R.active, { place: world.place });
 		await world.goTo('L3');
@@ -947,7 +1066,93 @@ function startWorldSlice(globals, frameHooks, options) {
 		T.skip();
 		await frames(12);
 		const r = T.result;
-		check('twin: setPullAllowed(true) frees the handle; skip() gives a finished run (a count for each twin, never 0 or 100), `done`, the `result` event through stage.emit; the strip clock is no longer «Зогссон»', allowed && T.done && r.kA > 0 && r.kA < 100 && r.kB > 0 && r.kB < 100 && seen('hands', 'result', e2) && strip()[2] !== STRINGS['STRIP.fld.time.1'], { kA: r.kA, kB: r.kB, hA: r.hA, hB: r.hB, strip: strip() });
+		const STOPPED = STRINGS['STRIP.fld.time.1'];
+		const SPED = STRINGS['STRIP.fld.time.6'];
+		check('twin: setPullAllowed(true) frees the handle; skip() gives a finished run (a count for each twin, never 0 or 100), `done`, the `result` event through stage.emit; over a SKIPPED result the strip clock reads «Зогссон» (nothing ran: there is no rate to show)', allowed && T.done && r.kA > 0 && r.kA < 100 && r.kB > 0 && r.kB < 100 && seen('hands', 'result', e2) && strip()[2] === STOPPED && T.module.clock === 'stopped', { kA: r.kA, kB: r.kB, hA: r.hA, hB: r.hB, strip: strip() });
+
+		// The strip's clock through two real pulls (bio build review 2.5, defect 15).
+		const tray = scene.getObjectByName('Twin_Tray');
+		const knob = scene.getObjectByName('Twin_Handle');
+		const along = V(1, 0, 0).applyQuaternion(quatOf(tray));
+		const above = V(0, 0, 1).applyQuaternion(quatOf(tray));
+		const RAIL = TWIN_LAB.tray.rail;
+		/** The rule of the row itself (SCRIPT {Y}, QA 3.3): whole years only within 5 %. */
+		const rateOf = (y) => {
+			const whole = Math.round(y);
+			return whole >= 1 && Math.abs(whole - y) / y <= AGE_LABEL_TOLERANCE ? fill('STRIP.fld.time.9', { Y: whole })[0] : fill('STRIP.fld.time.4', { MO: Math.max(1, twoFigures(12 * y)) })[0];
+		};
+		async function grabHandle() {
+			await palmTo('right', posOf(knob).addScaledVector(above, RAIL.grabAboveM + 0.07));
+			await setButton('right', 'trigger', 1);
+			return T.module.held === 'right';
+		}
+		/** The holding hand `metres` along the rail in `steps` frames; the clock values seen on the way. */
+		async function stroke(metres, steps) {
+			const from = posOf(raySpace('right'));
+			const clocks = new Set();
+			for (let i = 1; i <= steps; i++) {
+				setDevice('right', from.clone().addScaledVector(along, (metres * i) / steps));
+				await frames(1);
+				clocks.add(strip()[2]);
+			}
+			return [...clocks];
+		}
+		T.rerun();
+		const fresh = await until(() => T.phase === 'setup', 4);
+		await frames(6);
+		const atSetup = strip()[2];
+		const took1 = await grabHandle();
+		await frames(6);
+		const heldStill = strip()[2];
+		const run1 = await stroke(0.12, 30);
+		// The hand holds the handle still half way: once the age has caught up, nothing runs.
+		const restHeld = await until(() => strip()[2] === STOPPED, 4);
+		const midAge = T.status().age;
+		await setButton('right', 'trigger', 0, 20);
+		const restFree = strip()[2] === STOPPED && T.phase === 'pull' && T.module.held === null && midAge > 20 && midAge < 60;
+		const took2 = await grabHandle();
+		const run2 = await stroke(0.05, 12);
+		await setButton('right', 'a-button', 1);
+		await setButton('right', 'a-button', 0);
+		const calmOn = await until(() => getSessionState().calm, 2);
+		await frames(8);
+		const calmClock = strip()[2];
+		leaveCalm('dev');
+		await until(() => !getSessionState().calm, 3);
+		await setButton('right', 'trigger', 0, 6);
+		const took3 = await grabHandle();
+		const run3 = await stroke(0.2, 40);
+		const res1 = await until(() => T.phase === 'result', 6);
+		await frames(6);
+		const p1 = T.status().pull;
+		const y1 = T.result.yearsPerSecond;
+		const clock1 = strip()[2];
+		check('twin strip: «Зогссон» at the set-up and with the handle in the hand before it moves; «Хурдасгасан» only while the handle is in a hand and the age is running; «Зогссон» again with the handle held still half way, let go half way, and in Calm (the pull goes on afterwards)', fresh && atSetup === STOPPED && took1 && heldStill === STOPPED && run1.includes(SPED) && restHeld && restFree && took2 && run2.includes(SPED) && calmOn && calmClock === STOPPED && took3 && run3.includes(SPED) && res1, { atSetup, heldStill, run1, restHeld, restFree, midAge, run2, calmClock, run3 });
+		check('twin strip: once the result stands the clock is the rate of the pull just shown: 50 years / the seconds in which the age actually ran (the rests and the pause are not in them), in whole years because those are within 5 % of it', res1 && Math.abs(y1 - 50 / T.result.seconds) < 0.01 && p1.wallSeconds > T.result.seconds + 1 && clock1 === rateOf(y1) && clock1 === fill('STRIP.fld.time.9', { Y: Math.round(y1) })[0] && T.module.clock === 'result', { clock: clock1, yearsPerSecond: y1, movingS: T.result.seconds, wallS: p1.wallSeconds });
+		await rest('right');
+		// A slow, steady pull (about 6.5 years a second): not within 5 % of a whole year, so months.
+		T.rerun();
+		const fresh2 = await until(() => T.phase === 'setup', 4);
+		await frames(6);
+		const atSetup2 = strip()[2];
+		const took4 = await grabHandle();
+		const g4 = posOf(raySpace('right'));
+		const slowFor = 7.9;
+		const slowClocks = new Set();
+		const tSlow = performance.now();
+		while (T.phase !== 'settle' && T.phase !== 'result' && performance.now() - tSlow < 16000) {
+			// The hand keeps just ahead of the lab's own moving seconds: a steady pull whatever the frame rate.
+			setDevice('right', g4.clone().addScaledVector(along, RAIL.travelM * Math.min(1.02, (T.status().pull.seconds + 0.03) / slowFor)));
+			await frames(1);
+			slowClocks.add(strip()[2]);
+		}
+		const res2 = await until(() => T.phase === 'result', 4);
+		await frames(6);
+		const y2 = T.result.yearsPerSecond;
+		const clock2 = strip()[2];
+		const months = fill('STRIP.fld.time.4', { MO: twoFigures(12 * y2) })[0];
+		check('twin strip: a slow pull whose rate is NOT within 5 % of a whole year is shown in months, to two significant figures («Секундэд {MO} сар»), never rounded up to a year too many; «Зогссон» after the covered reset, «Хурдасгасан» during the pull', fresh2 && atSetup2 === STOPPED && took4 && slowClocks.has(SPED) && res2 && Math.abs(Math.round(y2) - y2) / y2 > AGE_LABEL_TOLERANCE && clock2 === months && clock2 === rateOf(y2) && clock2 !== fill('STRIP.fld.time.9', { Y: Math.round(y2) })[0], { clock: clock2, yearsPerSecond: y2, movingS: T.result.seconds, wholeYearsWouldBe: Math.round(y2), offBy: round(Math.abs(Math.round(y2) - y2) / y2, 1000) });
+		await rest('right');
 		lookDown(8);
 		await frames(4);
 		await take('w5-twin');
@@ -973,7 +1178,7 @@ function startWorldSlice(globals, frameHooks, options) {
 	function end(state) {
 		status = state;
 		if (hands)
-			for (const key of ['rescue', 'twin']) {
+			for (const key of ['heart', 'rescue', 'twin']) {
 				const mine = results.filter((x) => x.part === key);
 				const failed = mine.filter((x) => !x.pass);
 				hands.setSelftest({ status, pass: status === 'done' && mine.length > 0 && failed.length === 0, failed, results: mine, world: true }, `${key}-world`);
@@ -1059,6 +1264,8 @@ function startHeartSlice(globals, frameHooks, options) {
 	let body = null;
 	let feature = null;
 	let ecgHidden = false;
+	/** The legend's on / off calls (the world shows the room's plate). */
+	const legendLog = [];
 	const waitersBuilt = [];
 	let built = false;
 
@@ -1103,6 +1310,7 @@ function startHeartSlice(globals, frameHooks, options) {
 					if (events.length > 80) events.shift();
 				},
 				onHeartActive: (on) => (ecgHidden = on),
+				onHeartOverlay: (on) => legendLog.push(on),
 			});
 			hands = wh.layer;
 			feature = wh.heart;
@@ -1143,7 +1351,15 @@ function startHeartSlice(globals, frameHooks, options) {
 		await frames(10);
 		stubActuators();
 		lookDown(8);
-		const U = body.heart.material.uniforms.uHand.value;
+		// The copy's OWN hand values; the body's heart must never get any.
+		const U = feature.copy.material.uniforms.uHand.value;
+		const BU = body.heart.material.uniforms;
+		const bodyClean = () => BU.uHand.value.lengthSq() === 0 && BU.uLocatorOn.value === bodyMark0;
+		const bodyMark0 = BU.uLocatorOn.value;
+		/** The body heart's own uniform values (the beat's shared phase apart). */
+		const bodySnap = () => JSON.stringify(Object.keys(BU).filter((k) => k !== 'uPhase' && k.indexOf('fog') !== 0 && BU[k] !== feature.copy.material.uniforms[k]).map((k) => [k, BU[k].value && BU[k].value.isTexture ? BU[k].value.uuid : BU[k].value]));
+		const body0 = bodySnap();
+		const programs0 = renderer.info.programs.length;
 		const eye = V(0, EYE_Y, 0);
 		const g = () => hands.getGrabbable(ID);
 		const st = () => feature.status();
@@ -1189,7 +1405,7 @@ function startHeartSlice(globals, frameHooks, options) {
 		const entered = feature.enter();
 		await frames(4);
 		const copyAt = posOf(feature.copy.group);
-		check('enter: the life-size copy on its stand 0.5-0.6 m from E, coronary arteries lit, the LAD marked, the ECG switched off, the strip key', entered && feature.active && feature.root.visible && copyAt.distanceTo(eye) > 0.5 && copyAt.distanceTo(eye) < 0.6 && U.w === 1 && ecgHidden && feature.labelKey === (ts === 1 ? 'realSpeed' : 'shortened') && st().linked, { m: round(copyAt.distanceTo(eye)), uHand: st().uHand, labelKey: feature.labelKey, linked: st().linked, sizeM: feature.copy.stats().sizeM });
+		check('enter: the life-size copy on its stand 0.5-0.6 m from E, coronary arteries lit and the LAD marked ON THE COPY ONLY (its own material; the body\'s heart as it was), the ECG switched off, the strip key', entered && feature.active && feature.root.visible && copyAt.distanceTo(eye) > 0.5 && copyAt.distanceTo(eye) < 0.6 && U.w === 1 && ecgHidden && feature.labelKey === (ts === 1 ? 'realSpeed' : 'shortened') && !st().linked && bodyClean(), { m: round(copyAt.distanceTo(eye)), uHand: st().uHand, labelKey: feature.labelKey, linked: st().linked, sizeM: feature.copy.stats().sizeM });
 
 		// 0b HINT 'take' (no word): level 1 = a slow ring round the copy and
 		// three soft ticks; level 2 = also a ghost hand that points at it and closes.
@@ -1281,7 +1497,9 @@ function startHeartSlice(globals, frameHooks, options) {
 		const shut = await until(() => feature.shutNow, 2);
 		const full = await until(() => U.y >= 0.999, 2);
 		const overlayS = secondsSince(tShut);
-		check('shut: at the end of the travel the artery is shut and the supply overlay is on the copy AND on the body\'s heart within 1 s (one linked material)', shut && full && overlayS <= 1.2 && U.x === 1 && st().linked && body.heart.mesh.material === feature.copy.mesh.material && seen('artery-shut'), { overlayS: round(overlayS, 100), uHand: st().uHand });
+		check('shut: at the end of the travel the artery is shut and the supply overlay is on the copy within 1 s', shut && full && overlayS <= 1.2 && U.x === 1 && seen('artery-shut'), { overlayS: round(overlayS, 100), uHand: st().uHand });
+		check('own material: the copy draws with its own instance of the heart\'s program (no program added); the BODY\'S OWN heart gets nothing of the pinch (its `uHand` 0 0 0 0, its mark and every other value of its material as before the slice)', !st().linked && body.heart.mesh.material !== feature.copy.mesh.material && feature.copy.mesh.material.type === body.heart.mesh.material.type && renderer.info.programs.length === programs0 && bodyClean() && bodySnap() === body0, { linked: st().linked, programs: [programs0, renderer.info.programs.length], bodyHand: st().bodyHand, same: bodySnap() === body0 });
+		check('legend: the overlay\'s legend is asked for in the frame of the shut (the world shows the room\'s plate, ROOM.call.1-2)', legendLog.length === 1 && legendLog[0] === true && st().overlayOn, legendLog);
 		await setButton('right', 'trigger', 0, 8);
 		check('latch: the finger lets go, the artery stays shut and the heart stays in the hand', feature.shutNow && st().latch === 'latched' && hands.holderOf(ID) === 'right' && U.z === 0, st().latch);
 		await take('h4-shut');
@@ -1307,6 +1525,9 @@ function startHeartSlice(globals, frameHooks, options) {
 		const floored = await until(() => feature.floored, (T.fallTo - midS) * ts + 5);
 		const floorS = secondsSince(tShut);
 		check(`floor: the contraction reaches its floor 0.1 at ${T.fallTo} s (x ${ts}), its own event 'motion-floor', and 'motion-fell' was said once; no colour is touched`, floored && Math.abs(U.z - (1 - T.floor)) < 0.01 && Math.abs(floorS - T.fallTo * ts) < 1.5 && seen('motion-floor') && st().counts.falls === 1, { floorS: round(floorS, 100), unshortenedS: round(floorS / ts, 10), falls: st().counts.falls, uHand: st().uHand });
+		// Defect 4: the picture is on the copy alone, and the two hearts beat on the one clock.
+		const CU = feature.copy.material.uniforms;
+		check('copy only: at the floor the copy shows the narrowing (1), the supply overlay (1) and the fallen motion (0.9 lost) on its OWN `uHand`; the body\'s heart has none of them and beats whole; both read the ONE beat clock (the same phase uniform object) and the same flow and light objects', U.x === 1 && U.y >= 0.999 && Math.abs(U.z - (1 - T.floor)) < 0.02 && U !== BU.uHand.value && bodyClean() && CU.uPhase === BU.uPhase && CU.uFlowX === BU.uFlowX && CU.uPulse === BU.uPulse && bodySnap() === body0, { copy: st().uHand, body: st().bodyHand, onePhase: CU.uPhase === BU.uPhase, phase: BU.uPhase.value.toArray().map((v) => round(v, 100)) });
 		const weak = round(0.9 * T.beatMain, 100);
 		const n1 = pulses.right.length;
 		await until(() => lubs('right', n1, weak).length >= 2, 4);
@@ -1321,6 +1542,8 @@ function startHeartSlice(globals, frameHooks, options) {
 		await setButton('right', 'trigger', 0, 3);
 		const off = await until(() => U.y <= 0.001, 3);
 		const offS = secondsSince(tOpen);
+		await frames(3);
+		check('legend: it stands until the overlay has cleared, then it is taken away (one on, one off)', legendLog.length === 2 && legendLog[1] === false && !st().overlayOn && bodyClean(), legendLog);
 		check('release: the second press opens the artery; the overlay is off within 2 s; the heart is still in the hand', opened && off && offS <= 2.2 && feature.released && feature.done && hands.holderOf(ID) === 'right' && seen('artery-open:{"auto":false}'), { offS: round(offS, 100) });
 		await take('h6-open');
 		const back = await until(() => st().pinch.recovered, T.returnTo * ts + 5);
@@ -1394,7 +1617,7 @@ function startHeartSlice(globals, frameHooks, options) {
 		check('skip: the artery open, the copy on its stand at once, done', skipped && feature.done && hands.holderOf(ID) === null && g().atDock && !feature.shutNow, st().state);
 		feature.leave();
 		await frames(4);
-		check('leave: every value back (uHand 0 0 0 0), the copy hidden, the ECG back, nothing to take', U.x === 0 && U.y === 0 && U.z === 0 && U.w === 0 && !feature.root.visible && !ecgHidden && !hands.getGrabbable(ID) && !feature.active, st().uHand);
+		check('leave: every value back (uHand 0 0 0 0), the copy hidden, the ECG back, the legend off, nothing to take; the body\'s heart was never touched in the whole run', U.x === 0 && U.y === 0 && U.z === 0 && U.w === 0 && !feature.root.visible && !ecgHidden && legendLog[legendLog.length - 1] === false && !hands.getGrabbable(ID) && !feature.active && bodyClean() && bodySnap() === body0 && renderer.info.programs.length === programs0, { uHand: st().uHand, legend: legendLog, programs: [programs0, renderer.info.programs.length] });
 		check('events: taken, shut, fell (midpoint), floor, open (by hand and by itself), returning, back, put back, calm', ['heart-taken', 'artery-shut', 'motion-fell', 'motion-floor', 'artery-open', 'motion-returning', 'motion-back', 'heart-back'].every(seen), events.slice(-12));
 		const acts = (what) => events.some((e) => e.indexOf(what) === 0 && !/\(no act\)$/.test(e));
 		const noActs = (what) => events.some((e) => e.indexOf(what) === 0 && /\(no act\)$/.test(e));

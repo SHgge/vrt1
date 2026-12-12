@@ -6,13 +6,16 @@
  *
  *   const hands = createWorldHands({ renderer, scene, camera, interactions,
  *     parent, heart, beatIndex, emit, log, canEnterHeart, heartStays,
- *     onHeartActive });
+ *     onHeartActive, onHeartOverlay });
  *   hands.on          true
  *   hands.layer       the layer of src/core/hands.js (gloves from the art's
  *                     kit, src/bio/hands-kit.js `createGlove`)
  *   hands.heart       slice A, src/core/hands-heart.js (it leaves by
  *                     itself if the world leaves the body levels while it
- *                     is on: `heartStays` false)
+ *                     is on: `heartStays` false). `onHeartOverlay(on)`: the
+ *                     pinch's supply overlay stands on the copy (from the
+ *                     shut until it has cleared): the world shows the
+ *                     room's legend plate with it (bio build review 5)
  *   hands.onboard()   the first-minute pair (a glowing ball to take, a ring
  *                     to put it in): resolves { reach, hand } when the ball
  *                     is in the ring; `hands.onboarded`; `clearOnboard()`.
@@ -45,7 +48,9 @@
  *                         frame (-> boolean), else ONE fade (-> Promise);
  *                         a level change away needs no leave()
  *                       skip(options?), rerun(by?), setPullAllowed(on),
- *                       status(), flags active, phase, done, result
+ *                       status(), flags active, phase, done, result;
+ *                       strip() -> the four strip values while the lab
+ *                       stands (its clock: `clockValue`, bio's ruling)
  *   hands.update(delta, enabled)   once per frame after the core's input:
  *                     `enabled` false while the world glides or rides
  *   hands.status()
@@ -57,10 +62,10 @@
 import * as THREE from 'three';
 import * as kit from '../bio/hands-kit.js';
 
+import { AGE_LABEL_TOLERANCE, magValue, scaleValue, thinValue, twoFigures } from '../scenes/strip-values.js';
 import { STRINGS, fill } from '../lesson/strings.js';
 import { WORLD_MIX_UNIFORMS, startWorldFade, whenWorldFadeIdle } from './fade.js';
 import { createOnboardingPair, startHands } from './hands.js';
-import { magValue, scaleValue, thinValue } from '../scenes/strip-values.js';
 import { ROOM_MIST } from '../render/environment.js';
 import { createHandsHeart } from './hands-heart.js';
 import { createHandsHint } from './hands-hint.js';
@@ -217,8 +222,30 @@ function createWorldTwin({ layer, root, emit, spec }) {
 	const lab = createTwinLab({ hands: layer, kit, onEvent: relay(emit), cover });
 	root.add(lab.group);
 	const mag = lab.layoutReport().magnification;
-	/** The lab's phase the strip was last pushed for. */
+	/** The lab's phase and clock the strip was last pushed for. */
 	let stripPhase = null;
+	let stripClock = null;
+	/**
+	 * The strip's clock while the lab stands (bio build review 2026-12-12
+	 * part 2.5; existing rows only): «Зогссон» at the set-up, with the handle
+	 * resting before 65 and in a pause; «Хурдасгасан» only while the handle
+	 * is in a hand and the age is running (no factor: the rate is the hand's
+	 * and changes every moment); once the result of a pull stands, the rate
+	 * of the time-lapse just shown: Y = 50 years / the seconds in which the
+	 * age actually ran, as «Секундэд {Y} жил» only when the whole number is
+	 * within 5 % of it (SCRIPT {Y}, QA 3.3), else «Секундэд {MO} сар» with
+	 * MO = 12 x Y to two significant figures. A result of `skip()` has no
+	 * rate (nothing ran): «Зогссон» over its still picture.
+	 */
+	function clockValue() {
+		const c = lab.clock;
+		if (c === 'running') return STRINGS['STRIP.fld.time.6'];
+		if (c !== 'result') return STRINGS['STRIP.fld.time.1'];
+		const y = lab.result.yearsPerSecond;
+		const whole = Math.round(y);
+		if (whole >= 1 && Math.abs(whole - y) / y <= AGE_LABEL_TOLERANCE) return fill('STRIP.fld.time.9', { Y: whole })[0];
+		return fill('STRIP.fld.time.4', { MO: Math.max(1, twoFigures(12 * y)) })[0];
+	}
 	const swapIn = (options) => () => {
 		lab.enter({ pull: false, ...(options || {}) });
 		spec.show(true);
@@ -260,9 +287,9 @@ function createWorldTwin({ layer, root, emit, spec }) {
 		rerun: (by) => lab.rerun(by),
 		setPullAllowed: (on) => lab.setPullAllowed(on),
 		status: () => lab.status(),
-		/** The strip while the lab stands: its own magnification and scale;
-		 *  the clock «Зогссон» until the handle moves, then «Хурдасгасан». */
-		strip: () => [magValue(mag), scaleValue(mag), lab.phase === 'setup' ? STRINGS['STRIP.fld.time.1'] : lab.result.yearsPerSecond >= 1 && lab.phase === 'result' ? fill('STRIP.fld.time.9', { Y: Math.round(lab.result.yearsPerSecond) })[0] : STRINGS['STRIP.fld.time.6'], thinValue(0)],
+		/** The strip while the lab stands: its own magnification and scale,
+		 *  its clock (`clockValue`), no flowing cells. */
+		strip: () => [magValue(mag), scaleValue(mag), clockValue(), thinValue(0)],
 		get active() {
 			return lab.active;
 		},
@@ -277,9 +304,12 @@ function createWorldTwin({ layer, root, emit, spec }) {
 		},
 		update(delta, paused) {
 			lab.update(delta, paused);
-			// The strip's clock follows the lab's phase (also after skip() and rerun()).
-			if (lab.phase !== stripPhase) {
+			// The strip's clock follows the lab's phase and clock (also after
+			// skip() and rerun()): pushed at a change, never per frame.
+			const clock = lab.clock;
+			if (lab.phase !== stripPhase || clock !== stripClock) {
 				stripPhase = lab.phase;
+				stripClock = clock;
 				if (lab.active) spec.pushStrip();
 			}
 		},
@@ -292,13 +322,14 @@ function createWorldTwin({ layer, root, emit, spec }) {
  *   beatIndex: () => number, emit: (what: string, extra: object | undefined, action: boolean) => void,
  *   log?: (line: string) => void, canEnterHeart?: () => boolean,
  *   heartStays?: () => boolean, onHeartActive?: (on: boolean) => void,
+ *   onHeartOverlay?: (on: boolean) => void,
  *   timeScale?: number, rescue?: object | null, twin?: object | null }} o
  *   parent: a still seat-frame object of the world; heart: the body's heart;
  *   timeScale: the pinch's one shortening factor (default 1: real time);
  *   rescue / twin: the world's parts of slices B and C (see
  *   createWorldRescue, createWorldTwin); left out, the slice is not built
  */
-export function createWorldHands({ renderer, scene, camera, interactions, parent, heart, beatIndex, emit, log = () => {}, canEnterHeart = () => true, heartStays = () => true, onHeartActive = () => {}, timeScale = undefined, rescue = null, twin = null }) {
+export function createWorldHands({ renderer, scene, camera, interactions, parent, heart, beatIndex, emit, log = () => {}, canEnterHeart = () => true, heartStays = () => true, onHeartActive = () => {}, onHeartOverlay = () => {}, timeScale = undefined, rescue = null, twin = null }) {
 	const root = new THREE.Group();
 	root.name = 'Hands_Root';
 	parent.add(root);
@@ -319,7 +350,7 @@ export function createWorldHands({ renderer, scene, camera, interactions, parent
 		},
 	});
 	const say = (what, extra) => emit(what, extra, ACTS.has(what) || (what === 'artery-open' && !(extra && extra.auto)));
-	const slice = createHandsHeart({ hands: layer, heart, beatIndex, parent: root, emit: say, canEnter: canEnterHeart, onActive: onHeartActive, timeScale });
+	const slice = createHandsHeart({ hands: layer, heart, beatIndex, parent: root, emit: say, canEnter: canEnterHeart, onActive: onHeartActive, onOverlay: onHeartOverlay, timeScale });
 	let onboarded = false;
 	let waiting = null;
 	// Built hidden at boot (the warm-up compiles it); `onboard()` shows it.
