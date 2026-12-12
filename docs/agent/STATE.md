@@ -56,8 +56,6 @@ HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratch
 ## Environment notes
 
 - Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (source tools/env.sh). Dev server: bash tools/dev.sh start|status (8081).
-- Byte gate = bash tools/perf.sh --prod (reads the v/ route-V bundle; the `hands` chunk is off the default path).
-- Strings: node tools/strings-from-script.mjs (main session only). Scratchpad of this session:
-  /private/tmp/claude-501/s/463191181114/scratchpad (the old one, 705057195461, holds headset-test and audit logs).
-- Battery discipline: check.sh, selftests, single shots; full-route audits only by the main session.
+- Byte gate = bash tools/perf.sh --prod (v/ route-V bundle; the `hands` chunk is off the default path). Strings:
+  node tools/strings-from-script.mjs (main session only). Battery: check.sh, selftests, single shots; route audits by main.
 - Commit trailer: Co-Authored-By: Claude Fable 5.2 <noreply@anthropic.com>.
