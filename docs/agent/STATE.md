@@ -40,13 +40,11 @@ MacBook on BATTERY (14% at 2026-12-12 18:25 +0800): work may stop without warnin
 
 ## Uncommitted work expected
 
-- None from agents; no agent and no background run is active. Latest snapshot refs/wip (see git for-each-ref refs/wip).
-- Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
+- None from agents; nothing is running. Not ours: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
 
 ## Waiting on user
 
-- The headset try of `hands=1` and the review of D-056..D-059 (taken under the owner's delegation while away).
-- Narration recordings; the biology teacher's read; push OK for any release; ECG colour; Inter-*.woff2 deletion.
+- The headset try of `hands=1`; review of D-056..D-059 (taken while the owner was away); narration; teacher's read; push OK.
 
 ## Do not
 
