@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-12 17:30 +0800 | HEAD at update: 5367223 (+ this commit) | Branch: dev
+Updated: 2026-12-12 17:47 +0800 | HEAD at update: f6a68e9 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -13,7 +13,7 @@ ACTIVE: T-011 (D-055..D-059): docs/agent/tasks/T-011-hands-on-study.md. The owne
   score, twins stand for 100 with FIXED counts 11 / 9 / 7 / 5, only healthy chips.
 SESSION HISTORY: the owner left 2026-12-12 00:05 (D-056: decide and go on); the usage limit stopped everything at about
   03:15; the Mac slept at 04:05. The owner resumed at 17:00 on ANOTHER ACCOUNT ("continue"): the old agents cannot be
-  resumed (no transcripts), so fresh agents continue from the working tree. MacBook on BATTERY (22% at 2026-12-12 17:30 +0800).
+  resumed (no transcripts), so fresh agents continue from the working tree. MacBook on BATTERY (20% at 2026-12-12 17:47 +0800).
 HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratchpad/headset-test @ 5367223, LAN
   https://192.168.0.164:8082/ (DEV_PORT=8082 bash tools/dev.sh start|stop there; the address changes). Links:
   lesson `?preview=1&u02=1&hands=1`; free play ?dev=hands, ?dev=hands&slice=heart, ?dev=hands-rescue, ?dev=twin-lab.
@@ -34,8 +34,10 @@ HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratch
   4713569; sound 18fc220; bio build review b8f1b2b (18 defects; ruling R-1 16704bd).
 - FIX ROUND DONE and committed: lesson b7a75e5 (H8-01, HT-01, route=hands), art b7db466 (pin vise, unlinked heart), xr 5367223
   (bio #4, #5, #9, #15; selftests heart 34/34, world 27/27, rescue 75/75, twin 45/45). No agent is running.
-- RUNNING (main session, background shell): three full-route audits on 8082 @ 5367223 -> logs in
-  /private/tmp/claude-501/s/463191181114/scratchpad/audit-c-*.txt (hands=1 route=hands hs=world; hands=1 route=main; hands=0 main).
+- ROUTE AUDITS at 5367223 (8082): hands=0 main 27/27 PASS. hands=1 main 27/28 and hands=1 route=hands 25/28: the failing rows
+  (u02-v4-lesson, u02-wall-closeup, u02-v4-world) expect V4 beats those routes do not contain; no stuck step, no error.
+- RUNNING: qa-verifier -> src/dev/audit-run.js (rows judge the route as planned; new row u02-hands-lesson), scene-play.js,
+  docs/reviews/qa-2026-12-12-hands-audits.md; it re-runs the three audits on 8081.
 - Open after that: bio's read of the built lesson beats (teacher-guide MN drafts, chip narration №134-138, the bed pictogram,
   the skipped-result strip «Зогссон»); perf.sh --prod; the `hands-heart` true-size audit row (qa).
 - V4 QA 773868c: majors fixed and proven; m-2, m-3, m-4, m-6 open. Not ours: MASTER_PROMPT.md, st1/st2.txt, emergency.js EOF.
