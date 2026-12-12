@@ -275,8 +275,18 @@ How to read the table
 | | **15. D-054: the V4 pause panel (added 2026-12-11, SCRIPT section 45.3)** | | | | | | |
 | G-210 | settings (the gear tile and page of the pause panel) | - | PROPOSAL: «Тохиргоо» (8; tile label budget 10, design spec 2.3) | «Тохируулга» (a single adjustment, cf. «Насны тохируулга», the age dial of Update 01); «Сонголт» (choice); «Цэс» for this page (G-144 is the whole menu) | Everyday word, the usual label of a settings menu in Mongolian software; not on a page read. Teacher (question 49) | none | PROVISIONAL-human |
 | G-211 | restart this part (the Restart tile of the pause panel; route V4) | - | PROPOSAL: tile word «Дахин» (5; at most 8) beside a drawn restart icon; confirmation line «Энэ хэсэг эхнээсээ эхэлнэ.» (SCRIPT V.pan.2) | «Дахин эхлүүлэх» / «Дахин эхлэх» on the tile (over 8); «алхам» for a part of the lesson on route V4 («Алхам» names only the teacher's five steps, G-143) | Everyday words; game menus say «Дахин» / «Дахин тоглох». Alternative «Эхнээс» (6). Teacher (question 50) | none | PROVISIONAL-human |
+| | **16. D-060: the hands beats, phase 2 (added 2026-12-12, SCRIPT section 47)** | | | | | | |
+| G-212 | measuring tool with two ends that touch the two walls (the caliper of H6) | - | PROPOSAL: «хэмжигч» (in «хэмжигчийн хоёр үзүүр»); the verb is «хэмжих» | «штангенциркуль» (a workshop loan word, long, not a biology word); «шугам» (a ruler: the tool has two jaws); «калипер» | Built from «хэмжих» (everyday; the measuring words of the microscope chapters, R6b). Not on a page read as a noun for a tool. Teacher (question 51) | none | PROVISIONAL-human |
+| G-213 | inner width of the artery = the diameter of the lumen (what the caliper of H6 reads); outer width | - | «судасны дотор өргөн» (read-out «Дотор өргөн»); the outside: «гадна өргөн»; a share is always "of the width": «өргөний дөрөвний нэг» | «люмен» on route V (G-037's term is not introduced there: it would be one more new term in a beat that already brings «бүрхүүл» and the disease's name); «суваг» (G-037 avoid list); «диаметр», «голч» beside «өргөн» (one word per concept); any per cent without «өргөн» (FACTS F-066) | Built from everyday words («дотор», «гадна», «өргөн»). FACTS F-244. Teacher (question 52): is «дотор өргөн» clear, or should the read-out say «дотор диаметр» (a grade 6 mathematics word)? | none | descriptive |
 
-Row counts (CURRENT, after D-053, 2026-12-11, `docs/reviews/bio-2026-12-11-teacher-spec.md`): 209 rows = `textbook`
+Update 2026-12-12 (SCRIPT section 47, `docs/reviews/bio-2026-12-12-hands-phase2.md`, D-060): 213 rows = `descriptive`
+37, `PROVISIONAL-human` 50 (G-212 «хэмжигч», provisional; G-213 «судасны дотор өргөн», descriptive); other counts
+unchanged. Questions 51 and 52 for the teacher are stated in the two rows (section 4 gets them at its next pass).
+Usage notes (no row change): G-139 - the hand-turned age dial of H6 is «тохируулга» (never «дугуй», «дамар»); G-066 -
+the droplets of H5 are «холестерин» in the prompt (the changed cholesterol inside the wall), never «өөх» from a food;
+G-007 - a platelet on the tray is «ялтас», never «эс».
+
+Row counts (after D-053, 2026-12-11, `docs/reviews/bio-2026-12-11-teacher-spec.md`; superseded by the update of 2026-12-12 above and the one of 2026-12-11 below): 209 rows = `textbook`
 102, `textbook-11` 8, `descriptive` 36, `official` 16, `PROVISIONAL-human` 47 (G-203 to G-209 added: 3 descriptive, 4
 provisional). Rows changed without a change of status: G-061 (key term 1), G-064 (avoid «LDL холестерин»), G-067 (D-053
 ruling: short form «товруу» on route V), G-068 (first-use full form «артерийн судасны хатуурал (атеросклероз)»), G-070

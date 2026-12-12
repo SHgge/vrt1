@@ -2524,3 +2524,155 @@ Physician's read: HAND.fbr.1 to
 .4, RESC.cap.9 to .11, RESC.tmpl.1 with its notes, RESC.fbr.2 to .4, TWIN.tmpl.1. The main session adds the groups
 `HAND`, `RESC`, `TWIN` to the u02 pack and regenerates (`node tools/strings-from-script.mjs`; not run by this agent).
 
+## 47. Twenty-fourth pass, 2026-12-12: hands-on prompts, phase 2 - the white cell, time and measuring, the platelets (D-060, T-012)
+
+Inputs: DECISIONS D-057 (the hand grammar: take, squeeze, drag; the tray) and D-060; `docs/lesson/V5-HANDS-ON-STUDY.md`
+B.3 (beats H3 to H9); FACTS F-238, F-085, F-101, F-107, F-224, F-236 and the new rows F-243 to F-247. Review with the
+rulings, the constant tables and the order of the lines per beat: `docs/reviews/bio-2026-12-12-hands-phase2.md`.
+
+STATUS OF THIS SECTION: every row is `PROV` - the biology teacher's read is pending (D-025 item 6), and nothing of this
+section may reach a released build before it. Every Mongolian line is an AI agent's. Nothing of these beats is built
+yet; they sit behind `hands=1` and are tried by an adult first.
+
+Budget (as section 46): at most 28 characters per line and at most 2 lines; a strip note is ONE line of at most 28.
+Counted by hand, letter by letter (code points, spaces and punctuation; a placeholder with its example value).
+`audit:text-fits` is binding.
+
+IDS AND PACKS (for the main session): six new groups - `WCEL` (H5), `TIME` (H6), `PLAT` (H7), `EFRT` (H3), `RELS` (H4),
+`RND2` (H9) - to be added to the u02 pack's list (D-037: never to the main pack); every id has three dot-separated
+parts. Kinds: existing ones only (`cap`, `pan`, `fbr`, `note`, `tmpl`, `h1`). New placeholder: `{W}` (the caliper's
+read-out in millimetres: ONE decimal, decimal comma, computed from the snapped points and the one constant M, never
+typed; «3,0», «1,8», «0,8»).
+
+### 47.1 H5 - be the white cell (group `WCEL`)
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| WCEL.cap.1 | cap | Цагаан эс цуснаас ирлээ.<br>Түүнийг аваарай. | 24 / 16 | A white cell has come from the blood. Take it. Shown when the cell has rolled ON THE LINING AT THE PATCH and stopped at a seam; strip V.note.4 from the rolling to the end of the beat | F-073, F-062 | G-006 | PROV |
+| WCEL.cap.2 | cap | Шахаж, хоёр эсийн завсраар<br>хананд оруулаарай. | 26 / 18 | Squeeze, and bring it into the wall between two cells (the two LINING cells at the seam; they part at their junction and close behind it) | F-073, F-158, F-238 | G-030 | PROV |
+| WCEL.fbr.1 | fbr | Дотор давхраа бүтэн хэвээр:<br>эсүүд ардаас нь хаагдлаа. | 27 / 25 | The inner lining is still whole: the cells have closed behind it. REQUIRED after the passage (the lining is never left open, F-070) | F-070, F-073, F-158 | G-033 | PROV |
+| WCEL.cap.3 | cap | Эсийг холестерин дээр<br>аваачаад шахаж залгиулаарай. | 21 / 28 | Bring the cell onto the cholesterol and squeeze to make it swallow. «холестерин» = the changed cholesterol gathered INSIDE the wall (G-066), drawn as enlarged clumps: NOTE.note.5 / NOTE.note.14 in the strip's turns. Never a food fat | F-072, F-073 | G-064, G-013 | PROV |
+| WCEL.h1.1 | h1 | Гараа хөдөлгөж эсийг<br>зөөгөөрэй. | 20 / 10 | Hint 1: move your hand to carry the cell | - | - | PROV |
+| WCEL.fbr.2 | fbr | Залгих бүрд эс томорч,<br>удаан хөдөлнө. | 22 / 14 | With every swallow the cell grows and moves more slowly. After the 2nd swallow | F-238, F-075 | G-013 | PROV |
+| WCEL.fbr.3 | fbr | Зөөж амжихаас нь илүү их<br>холестерин ирсээр байна. | 24 / 24 | More cholesterol keeps arriving than it can carry away (F-074's approved sentence). When 6 or more droplets wait, or after the 3rd swallow. Never "it cannot get rid of the fat" | F-074, F-243 | G-064 | PROV |
+| WCEL.fbr.4 | fbr | Эс дүүрч, хөдлөх нь багасаж,<br>ханан дотор үлдлээ. | 28 / 19 | The cell has filled, moves less, and has stayed inside the wall. At FULL. "Moves less and stays", never "cannot leave" (F-238 (3)); strip V.note.4 and WCEL.note.1 in turn | F-238, F-073 | G-030 | PROV |
+| WCEL.fbr.5 | fbr | Тэр бусад цагаан эсийг<br>дуудна. Тэд цуснаас ирнэ. | 22 / 25 | It calls other white cells. They come from the blood. With the three arrivals (each rolls at the patch only and enters between lining cells by itself) | F-074, F-073, F-076 | G-006 | PROV |
+| WCEL.fbr.6 | fbr | Ингэж өөхний хуримтлал<br>(товруу) үүснэ. | 22 / 15 | NEW TERM «өөхний хуримтлал (товруу)» (first use on a hands route; alone on its prompt). This is how a fatty deposit (plaque) forms. From here the route says «товруу» (G-067 D-053 ruling). STEPV.exp.3 stays the narration and worksheet sentence | F-073, F-074, F-075 | G-067 | PROV |
+| WCEL.fbr.7 | fbr | Үүнийг гар биш,<br>ирэх хэмжээ шийдсэн. | 15 / 20 | THE END LINE, REQUIRED LAST: this was decided not by the hand but by the amount that arrives (F-238 (5); the same sentence that takes the blame off a patient). Never replaced by a score, a time or "try again to do better" | F-238, F-074 | - | PROV |
+| WCEL.note.1 | note | Эсийн өсгөвөрт ч харсан. | 24 | Strip note from the first swallow, in turn with V.note.4: also seen in cell cultures. The two notes together are the required label "seen in cell cultures and in mice" for "moves less and stays" (F-238) | F-238 | G-006 | PROV |
+| WCEL.note.2 | note | Загварт их холестерин ирнэ. | 27 | Strip note of round 1, from the first droplet: in the model much cholesterol arrives (the supply is set by the MODEL before the round - the four causes of STEPV.exp.1 - not by the player and not by a food) | F-238, F-218 | G-133, G-064 | PROV |
+
+### 47.2 H6 - turn time, measure, try to wipe (group `TIME`)
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| TIME.cap.1 | cap | Тохируулгыг эргүүлээрэй:<br>нэг эргэлт 10 жил. | 24 / 18 | Turn the dial: one turn is 10 years. «тохируулга» = the age dial (G-139 short form); forward only | F-183, F-153 | G-139 | PROV |
+| TIME.cap.2 | cap | Судасны дотор өргөнийг<br>хэмжээрэй. | 22 / 10 | Measure the inner width of the artery (lining to lining; «люмен» is not introduced on this route and «суваг» is on G-037's avoid list: G-213). At the 45 and the 65 stop, and for the "before" at 25 | F-085, F-244 | G-213, G-212 | PROV |
+| TIME.h1.1 | h1 | Хэмжигчийн хоёр үзүүрийг<br>хананд хүргээрэй. | 24 / 17 | Hint 1: bring the two ends of the measuring tool to the walls | - | G-212 | PROV |
+| TIME.tmpl.1 | tmpl | Дотор өргөн: {W} мм | 19 with «3,0» | The caliper's read-out: inner width, W mm. Computed (model metres x 1000 / M), one decimal, decimal comma; «3,0» at 25, 35 and 45, «0,8» at 65 (true 0.75), «3,0» at the healthy part at every age | F-085, F-185, F-244 | G-213 | PROV |
+| TIME.tmpl.2 | tmpl | Гадна өргөн: {W} мм | 19 with «3,9» | OPTIONAL read-out with the jaws on the OUTER contour of the wall: outer width, W mm; computed from the drawn contour. It shows that the outside grew first (F-085) | F-085 | G-213 | PROV |
+| TIME.fbr.1 | fbr | 45 нас: дотор өргөн хэвээр.<br>Хана гадагшаа товойжээ. | 27 / 23 | Age 45: the inner width is unchanged. The wall has bulged outward. Only after the student's own read-out at 45 AND a "before" number seen on the caliper; strip NOTE.note.12, V.note.19 | F-085, F-159 | G-063, G-030 | PROV |
+| TIME.fbr.2 | fbr | Товрууны дээр бүрхүүл<br>үүсчээ. | 21 / 7 | NEW TERM «бүрхүүл» [PROVISIONAL G-071] (alone on its prompt). A cap has formed over the plaque. At the 45 stop; required before the "what if" names the cap (NOTE.note.33) | F-079 | G-071*, G-067 | PROV |
+| TIME.fbr.3 | fbr | 65 нас: судас нарийсчээ.<br>Нарийсал бол бөглөрөл биш. | 24 / 26 | Age 65: the artery has narrowed. A narrowing is not a blockage (STEPV.exp.4b in 28). After the read-out at 65; strip NOTE.note.12, V.note.19 | F-187, F-085 | G-061, G-062 | PROV |
+| TIME.fbr.4 | fbr | Өргөний дөрөвний нэг орчим<br>үлджээ. | 26 / 7 | OPTIONAL: about a quarter of the WIDTH is left (0.75 of 3.0 mm). Only with the to-scale section at 65 in view; never as a per cent and never "three quarters closed" (F-066) | F-187, F-066, F-089 | G-213 | PROV |
+| TIME.cap.3 | cap | Товрууг хуруугаараа арчиж<br>үзээрэй. | 25 / 8 | Try to wipe the plaque off with your finger. At 65, the channel drawn empty (NOTE.note.7) | F-236 | G-067 | PROV |
+| TIME.fbr.5 | fbr | Арилсангүй. Товруу нь<br>бүтэн дотор давхрааны доор. | 21 / 27 | It did not come off. The plaque is under the whole inner lining. REQUIRED after the wipe | F-070, F-071, F-236 | G-067, G-033 | PROV |
+| TIME.fbr.6 | fbr | Арчиж ч, угааж ч арилахгүй.<br>Харин удаашруулж болно. | 27 / 23 | It does not go away by wiping or by rinsing. But it can be slowed. REQUIRED directly after TIME.fbr.5 (the hopeful half in the same beat, F-236 (2)) | F-236, F-134 | - | PROV |
+| TIME.fbr.7 | fbr | Эмчилгээгээр бага зэрэг<br>багасч, бат бөх болдог. | 23 / 23 | OPTIONAL third line: with treatment it gets a little smaller and sturdier (less fat, a thicker cap: teacher guide). No drug name. Physician reads «бат бөх» | F-236 | - | PROV |
+| TIME.pan.1 | pan | Артерийн судасны хатуурал<br>(атеросклероз) | 25 / 14 | NEW TERM «Артерийн судасны хатуурал (атеросклероз)» (the term of KEY.ath.1, alone on its prompt). At the end of H6 | F-223 | G-068 | PROV |
+| TIME.pan.2 | pan | Ханан дотор товруу үүсч,<br>олон жил томордог өвчин. | 24 / 24 | Directly after TIME.pan.1, the two together at least 8 s: a disease in which a plaque forms inside the wall and grows for many years (KEY.ath.1's words). Never "the artery turns hard" | F-223, F-070, F-088 | G-067, G-030 | PROV |
+| TIME.note.1 | note | Хэмжсэн нь загварын тоо. | 24 | Strip note while the caliper shows a value: what you measured is the model's number (the model's sizes are authored; NOTE.note.12 and V.note.19 stand beside it) | F-085, F-097(label) | G-133 | PROV |
+
+### 47.3 H7 - be the platelets, the callback, the embolus (group `PLAT`)
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| PLAT.cap.1 | cap | Ялтас (тромбоцит):<br>эсийн маш жижиг хэсэг. | 18 / 22 | NEW TERM «ялтас (тромбоцит)» (alone on its prompt). A platelet: a very small piece of a cell (G-007's sentence, shortened; never called a cell, Ruling P). After the announced tear (V5-91.pan.1 fits 28 and is reused), with the platelets on the tray | F-017, F-158 | G-007 | PROV |
+| PLAT.cap.2 | cap | Гурван ялтсыг хагарал дээр<br>тавиарай. | 26 / 9 | Place three platelets on the crack (they hold only on the opened core and the torn rim) | F-101, F-099 | G-007, G-074 | PROV |
+| PLAT.h1.1 | h1 | Ялтсыг хагарал дээр<br>аваачаарай. | 19 / 11 | Hint 1: carry the platelet onto the crack | - | G-007 | PROV |
+| PLAT.fbr.1 | fbr | Бүтэн дотор давхраанд<br>ялтас наалддаггүй. | 21 / 18 | Platelets do not stick to whole lining. Once, when a platelet was let go anywhere but the crack (it is carried on by the flow; no "wrong" cue) | F-101, F-038 | G-033, G-007 | PROV |
+| PLAT.fbr.2 | fbr | Наалдсан ялтас бусдыгаа<br>дуудаж, бөөгнөрнө. | 23 / 18 | The platelets that stuck call the others and clump. After the third | F-101 | G-007 | PROV |
+| PLAT.fbr.3 | fbr | Одоо энэ нь өөрөө томорно. | 26 | Now it grows by itself. While the mass grows without the hand (pale first, then threads, then red: F-107) | F-101, F-106, F-107 | - | PROV |
+| PLAT.fbr.4 | fbr | Цусны бүлэн (тромб) судсыг<br>бөглөлөө. | 26 / 9 | NEW TERM «цусны бүлэн (тромб)» (alone on its prompt). A blood clot (thrombus) has blocked the artery (V5-04.fbr.2's second half). At the shut; STEPV.note.5 enters the strip | F-106, F-107, F-113 | G-086, G-062 | PROV |
+| PLAT.fbr.5 | fbr | Биеийн шарх битүүлэх арга<br>энд судсыг бөглөв. | 25 / 18 | The body's way of sealing a wound has blocked the artery here (F-100's frame). REQUIRED after PLAT.fbr.4: the subject is the body's repair, never the student | F-100, F-113 | - | PROV |
+| PLAT.cap.3 | cap | Зүрхний загвараа хараарай. | 26 | Look at your heart model (the copy on the tray; HAND.note.1 while it is held) | F-226 | G-133 | PROV |
+| PLAT.fbr.6 | fbr | Чиний хавчсан үеийнх шиг:<br>цус хүрэлцэхгүй. | 25 / 16 | LIKE when you pinched: not enough blood (the legend's words, ROOM.call.2; the legend plate in view). A comparison of two pictures, never of two deeds. On a route without the pinch of H1: HAND.cap.6 line 1 instead | F-224, F-184, F-189 | G-179 | PROV |
+| PLAT.fbr.7 | fbr | Харин энэ бөглөрөл гараар<br>нээгдэхгүй. | 25 / 11 | But this blockage cannot be opened by hand. Also the one answer to a press on the copy's artery | F-104, F-123 | G-062 | PROV |
+| PLAT.fbr.8 | fbr | Бөглөрөл удвал цаадах<br>булчин үхжиж эхэлнэ. | 21 / 20 | If the blockage lasts, the muscle beyond it begins to die. No minutes (F-114, F-174); "muscle", never a person; from the overlay on, best once the weakening is seen | F-113, F-114, F-184 | G-062, G-042, G-080 | PROV |
+| PLAT.fbr.9 | fbr | Энэ бол зүрхний шигдээс<br>(инфаркт). | 23 / 10 | NEW TERM «зүрхний шигдээс (инфаркт)» (alone on its prompt). This is a heart attack (infarction). V.note.16 enters the strip after it and stands at least 4 s | F-113, F-167 | G-079 | PROV |
+| PLAT.fbr.10 | fbr | Шигдээсийн үед зүрх<br>ихэвчлэн цохилсоор. | 19 / 19 | During a heart attack the heart usually keeps beating (V5-05.fbr.4 line 3; «ихэвчлэн» REQUIRED) | F-164 | G-079 | PROV |
+| PLAT.fbr.11 | fbr | Бүлэнгийн хэлтэрхий зүрхний<br>нарийн судсыг бөглөж болно. | 27 / 27 | A piece of the clot can block thin vessels of the heart. With the 8 s picture of an EARLIER moment (a clot that does not fill the channel; «Загвар»); after PLAT.fbr.10, never as the cause of the heart attack | F-190 | G-086, G-021 | PROV |
+| PLAT.fbr.12 | fbr | Үүнийг эмбол гэнэ. | 18 | NEW TERM «эмбол» (alone on its prompt). This is called an embolus. KEY.emb.1 stays the worksheet sentence | F-190 | G-084 | PROV |
+| PLAT.note.1 | note | Биед ялтсыг урсгал авчирна. | 27 | Strip note while platelets are on the tray or the glove: in the body the flow brings the platelets (the hand stands for the flow) | F-101, F-056 | G-007, G-051 | PROV |
+| PLAT.note.2 | note | Гурав гэдэг нь жишээ тоо. | 25 | Strip note in turn: "three" is an illustration number | F-101 | - | PROV |
+
+### 47.4 H3, H4, H9 (groups `EFRT`, `RELS`, `RND2`; ruled briefly, to be re-read when these beats are specified)
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| EFRT.cap.1 | cap | Гараа шахаарай: загварын<br>зүрх хурдан цохилно. | 24 / 20 | Squeeze your hand: the model's heart beats faster (the one "stairs" state) | F-188 | G-133 | PROV |
+| EFRT.fbr.1 | fbr | Цус их урсахад энэ артери<br>бага зэрэг өргөслөө. | 25 / 20 | When more blood flowed, this artery widened a little (about a tenth of its width, drawn true) | F-235, F-233 | G-022 | PROV |
+| EFRT.fbr.2 | fbr | Эдгээр хүчин зүйлтэй үед<br>артери бага өргөснө. | 24 / 20 | With these factors the artery widens less (the four tokens of STEPV.exp.1, put on the board by the MODEL, never by the student's hand) | F-235, F-233, F-245 | G-106, G-022 | PROV |
+| EFRT.fbr.3 | fbr | Дотор давхраа бүтэн, гэхдээ<br>муу ажиллаж байна. | 27 / 18 | The lining is whole, but it works less well (step 1's idea; STEPV.exp.1 stays the narration) | F-218, F-070 | G-033, G-203 | PROV |
+| EFRT.note.1 | note | Том хүний артерид хэмжсэн. | 26 | Strip note: measured in adults' arteries (arm and coronary arteries); time value «Товчилсон»; TWIN.fig.1 under the two pictures | F-235, F-245 | G-022 | PROV |
+| RELS.cap.1 | cap | Холестерин зөөвөрлөдөг жижиг<br>хэсгүүдийг цусанд суллаарай. | 28 / 28 | NEW TERM «холестерин зөөвөрлөдөг жижиг хэсэг» (G-066 first-use form). Release the tiny particles that carry cholesterol into the blood (INTO THE BLOOD beside the lining: the hand never pushes a particle into or through the lining) | F-070, F-071, F-215 | G-066 | PROV |
+| RELS.cap.2 | cap | Нэг удаа энд, нэг удаа<br>тэмдэглэсэн хэсэгт. | 22 / 19 | Once here, once at the marked patch | F-052, F-072 | - | PROV |
+| RELS.fbr.1 | fbr | Хэсгүүдийг дотор давхрааны<br>эс дамжуулж нэвтрүүлнэ. | 26 / 23 | The lining cells carry the particles through (through the cell, never between cells or through a gap) | F-215 | G-034 | PROV |
+| RELS.fbr.2 | fbr | Энд цөөн нь үлдэв.<br>Тэмдэглэсэн хэсэгт олон нь. | 18 / 27 | Here few stayed. At the marked patch, many | F-072, F-246 | - | PROV |
+| RELS.fbr.3 | fbr | Холестерин ханан дээр биш,<br>ханан дотор хуримтлагдана. | 26 / 26 | Cholesterol gathers not on the wall but inside it | F-070, F-071 | G-064, G-030 | PROV |
+| RELS.note.1 | note | Туулайд хэмжсэн ялгаа. | 22 | Strip note with the two counts: a difference measured in rabbits (the counts themselves are illustration numbers: TWIN.fig.1) | F-246 | - | PROV |
+| RND2.cap.1 | cap | Өөрчилж болох хүчин зүйлийг<br>самбараас аваарай. | 27 / 18 | Take the factors that can be changed off the board (the four cause tokens; age and heredity are locked) | F-219, F-131 | G-204, G-106 | PROV |
+| RND2.fbr.6 | fbr | Энэ хүчин зүйл багаслаа:<br>эрсдэл буурна. | 24 / 14 | This factor has been reduced: the risk falls (changed, treated or kept under control by people, families and doctors; never "cured") | F-219, F-231 | G-106 | PROV |
+| RND2.fbr.5 | fbr | Насыг хэн ч өөрчилж<br>чадахгүй. | 19 / 9 | No one can change age (RISK.fbw.4 re-broken); for the locked age token. The locked heredity token: TWIN.fbr.3 | F-132 | G-123 | PROV |
+| RND2.fbr.1 | fbr | Хүчин зүйл цөөрөхөд хананд<br>бага холестерин үлдэнэ. | 26 / 23 | With fewer factors, less cholesterol stays in the wall (the link between the board and the supply of the white-cell job) | F-218, F-072 | G-106, G-064 | PROV |
+| RND2.cap.2 | cap | Цагаан эсийн ажлыг дахин<br>хийж үзээрэй. | 24 / 13 | Do the white cell's job again | F-238 | G-006 | PROV |
+| RND2.note.1 | note | Одоо бага холестерин ирнэ. | 26 | Strip note of a low-supply round: now little cholesterol arrives | F-238 | G-064 | PROV |
+| RND2.note.2 | note | 2-р удаа: эхнээс нь дахин. | 26 | Strip note of round 2: the second time, again from the start (the model is run AGAIN from the beginning with a lower load; it is not the first artery being healed) | F-236, F-097(label) | - | PROV |
+| RND2.fbr.2 | fbr | Бага ирэхэд эс зөөж амжина:<br>дүүрэхгүй, хөдөлгөөнтэй. | 27 / 24 | When less arrives the cell keeps up: it does not fill and stays mobile | F-238, F-243 | - | PROV |
+| RND2.cap.3 | cap | Эс одоо ханаас гарч чадна:<br>гаргаад үзээрэй. | 26 / 16 | The cell can now leave the wall: take it out (seen in mice: V.note.4 stands) | F-238 | G-030 | PROV |
+| RND2.fbr.3 | fbr | Эрсдэл багассан ч тэг биш:<br>товруу удаан өснө. | 26 / 18 | The risk is lower but not zero: the plaque grows slowly. REQUIRED with the round-2 section at 65 (never an artery without a deposit); TWIN.fig.1 under the two sections | F-097(label), F-232, F-236 | G-067 | PROV |
+| RND2.fbr.4 | fbr | Үүссэн товрууг зуршил<br>арилгахгүй: удаашруулна. | 21 / 24 | A habit does not remove a plaque that has formed: it slows it. REQUIRED once in H9 (against "healthy habits cure a plaque") | F-236, F-134 | G-067 | PROV |
+
+### 47.5 Rows reused as they are (no new row)
+
+- H5: V.note.4 (from the rolling to the end), NOTE.note.15 with «Бодит хурд» while the cell rolls, NOTE.note.17 with
+  «Товчилсон» from the take on, NOTE.note.5 and NOTE.note.14 (V.note.20 only if a red cell is drawn), NOTE.note.7,
+  STEPV.plate.3. STEPV.exp.3 is narration and worksheet (longer than 28).
+- H6: NOTE.note.12 and V.note.19 (required at the 45 and 65 stops), NOTE.note.7, STRIP.fld.time.1, .6, .9, .4 by the
+  rule of the twin strip, STEPV.plate.4. STEPV.exp.4a, .4b and KEY.ath.1 are narration and worksheet.
+- H7: NOTE.note.33 (standing), S3-01.btn.1, V5-91.pan.1 «Бүрхүүл ирмэгээрээ хагарлаа.» (28), NOTE.note.19 with
+  «Загвар» during the tear, NOTE.note.30, NOTE.note.6, NOTE.note.26 / NOTE.note.21 with the computed replay value,
+  STEPV.note.5, ROOM.call.1 and ROOM.call.2 (the legend whenever the copy's overlay is on), HAND.note.1, HAND.fbr.5 /
+  HAND.fbr.1 by state, HAND.cap.6 line 1 on a route without H1, V.note.16 (after PLAT.fbr.9), V.note.12 and V.note.14
+  at L1 / L2, NOTE.note.34 with an inset of the receiving vessels, STEPV.plate.5, V.calm.2 on a Calm panel. After H7
+  the call: RESC.cap.12 in H8, or RESC.fbr.5 / .6 on a route without H8.
+- H3 / H4 / H9: RISK.card.1, .3, .4, .5 (the four cause tokens; card 5 always with its gloss), RISK.card.9, .10 (locked),
+  TWIN.fbr.3, TWIN.fig.1, NOTE.note.5, NOTE.note.14, WCEL rows for the second white-cell round, RISK.note.1.
+
+### 47.6 Rulings for the build (binding; the review gives the reasons and the numbers)
+
+1. H5: the cell is the SAME in both rounds; only the supply differs and it is set before the round. Round 1 fills for
+   every player, a low-supply round never fills for any player (two audit inequalities, review 1.3). No points, no
+   counter, no reward or fail cue. The lining closes behind the cell. WCEL.fbr.7 is the last line.
+2. H6: the caliper shows the model's value in millimetres, computed; no per cent, no flow meter, no «эрүүл». "As before"
+   needs a number the student has seen. The wipe changes nothing and never scrapes; TIME.fbr.5 and .6 follow it.
+3. H7: platelets hold only on the tear patch; the growth after the third needs no hand; the tear is never caused by
+   the hand and never played in the hand. Every sentence of the callback has the clot, the blockage or the body's
+   repair as its subject. The embolus picture is an earlier moment with blood still passing the clot.
+4. One new term per prompt: WCEL.fbr.6, TIME.fbr.2, TIME.pan.1, PLAT.cap.1, PLAT.fbr.4, PLAT.fbr.9, PLAT.fbr.12,
+   RELS.cap.1 each stand alone.
+5. Feedback is not reward: one tick of fixed strength and the neutral tone for every hand act of H5 to H7; nothing
+   that rises with a count; nothing at FULL or at the shut.
+
+### 47.7 Counts, readers, regeneration
+
+Rows: 805 live + 69 new = 874 live + 22 retired; no existing row changed; OVER 0. New: 47.1 13 rows, 47.2 16 rows, 47.3
+18 rows, 47.4 22 rows (EFRT 5, RELS 6, RND2 11). Lines of exactly 28: WCEL.cap.3 line 2, WCEL.fbr.4 line 1,
+RELS.cap.1 both lines. Biology teacher's read: every row; in particular «хоёр эсийн завсраар» (WCEL.cap.2),
+«залгиулаарай» (WCEL.cap.3), «хөдлөх нь багасаж» (WCEL.fbr.4), «ирэх хэмжээ» (WCEL.fbr.7), «эсийн өсгөвөр»
+(WCEL.note.1), «дотор өргөн» and «хэмжигч» (TIME.cap.2, TIME.h1.1; GLOSSARY G-212, G-213), «товойжээ» (TIME.fbr.1),
+«арчиж ч, угааж ч» (TIME.fbr.6), «биеийн шарх битүүлэх арга» (PLAT.fbr.5), «хавчсан үеийнх шиг» (PLAT.fbr.6),
+«удвал» (PLAT.fbr.8), «өргөслөө» (EFRT.fbr.1), «цөөрөхөд» (RND2.fbr.1). Physician's read: WCEL.fbr.3, .4, .7;
+TIME.fbr.1, .6, .7; PLAT.fbr.2, .5, .8 to .11; EFRT.fbr.2; RND2.fbr.3, .4. The main session adds the groups `WCEL`,
+`TIME`, `PLAT`, `EFRT`, `RELS`, `RND2` to the u02 pack and regenerates (not run by this agent).
+
