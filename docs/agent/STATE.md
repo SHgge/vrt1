@@ -28,8 +28,7 @@ MacBook on AC power since about 18:30 (charging).
 
 ## Next (ordered)
 
-1. Owner's headset verdict on `hands=1` (DC-092 layer, DC-093 heart, DC-095 rescue, DC-096 twins, DC-094 hints): feel of
-   the take, reach from a chair, the haptic beat, the low tray, the gauge, the pull; then fix what the owner finds.
+1. Owner's headset verdict on `hands=1` (DC-092..DC-096: take, reach, haptic beat, low tray, gauge, pull); fix what is found.
 2. Bio reads the BUILT beats (teacher-guide MN drafts in 0.12, narration №130-138, the bed pictogram for "little movement",
    the strip «Зогссон» after a skipped twin result); lesson: SND-UI-DONE lands on the first frames of H0-01 on route hands.
 3. T-012 (running): H5 white cell, H6 time wheel / measure / wipe, H7 platelets; then H3, H4, H9, H10, H11.
