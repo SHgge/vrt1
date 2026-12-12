@@ -33,8 +33,7 @@ MacBook on AC power since about 18:30 (charging).
 2. Bio reads the BUILT beats (teacher-guide MN drafts in 0.12, narration №130-138, the bed pictogram for "little movement",
    the strip «Зогссон» after a skipped twin result); lesson: SND-UI-DONE lands on the first frames of H0-01 on route hands.
 3. T-012 (running): H5 white cell, H6 time wheel / measure / wipe, H7 platelets; then H3, H4, H9, H10, H11.
-4. bash tools/perf.sh --prod (not run since the hands work; the `hands` chunk is off the default path); qa: one
-   `hands=1 route=hands handstub=1` run for the untested branches of u02-hands-lesson; V4 QA minors m-2, m-3, m-4, m-6.
+4. perf.sh --prod (not run since the hands work); qa: `hands=1 route=hands handstub=1` run; V4 QA minors m-2, m-3, m-4, m-6.
 5. Narration №1-138 by the owner (integration not built); the teacher reads SCRIPT 45-47 (D-025 item 6); release/* + push OK.
 
 ## Uncommitted work expected
