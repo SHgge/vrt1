@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-12 17:27 +0800 | HEAD at update: b7a75e5 (+ this commit) | Branch: dev
+Updated: 2026-12-12 17:29 +0800 | HEAD at update: b7db466 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -13,7 +13,7 @@ ACTIVE: T-011 (D-055..D-059): docs/agent/tasks/T-011-hands-on-study.md. The owne
   score, twins stand for 100 with FIXED counts 11 / 9 / 7 / 5, only healthy chips.
 SESSION HISTORY: the owner left 2026-12-12 00:05 (D-056: decide and go on); the usage limit stopped everything at about
   03:15; the Mac slept at 04:05. The owner resumed at 17:00 on ANOTHER ACCOUNT ("continue"): the old agents cannot be
-  resumed (no transcripts), so fresh agents continue from the working tree. MacBook on BATTERY (23% at 2026-12-12 17:27 +0800).
+  resumed (no transcripts), so fresh agents continue from the working tree. MacBook on BATTERY (23% at 2026-12-12 17:29 +0800).
 HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratchpad/headset-test @ 025f4f5, LAN
   https://192.168.0.164:8082/ (DEV_PORT=8082 bash tools/dev.sh start|stop there; the address changes). Links:
   lesson `?preview=1&u02=1&hands=1`; free play ?dev=hands, ?dev=hands&slice=heart, ?dev=hands-rescue, ?dev=twin-lab.
@@ -32,12 +32,12 @@ HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratch
 - COMMITTED so far (T-011): studies ae1ebd5, 26c785a, a9c2abf, df320a2; hands layer 0e05ca0; kit ad94abe; sim 5578cde,
   1288b12, 6691533, 1487830; slice A ef60844, baf0a71, ace9d21; slice B a87703d; slice C 42a502a, 4b28fc7; world wiring
   4713569; sound 18fc220; bio build review b8f1b2b (18 defects; ruling R-1 16704bd).
-- FIX ROUND RUNNING, fresh agents continuing the cut-off ones' uncommitted edits; mid-edit, not committable yet (snapshot refs/wip/20261212-172744):
+- FIX ROUND RUNNING, fresh agents continuing the cut-off ones' uncommitted edits; mid-edit, not committable yet (snapshot refs/wip/20261212-172937):
   lesson-designer DONE b7a75e5: H8-01, HT-01, `route=hands`, bio #2, #3, #6, #7, #8, #12, #14, #17 (short runs ok).
   xr-interaction-engineer -> bio #4 (unlinked hand heart; in the diff, unverified), #5 (legend; in the diff), #9, #15,
     UI_RULES J.26, device-check ids: src/core/*, src/scenes/u02-world.js, hands-rescue.js, twin-lab.js, scene-hands*.js,
     audit-run.js, UI_RULES, DEVICE_CHECKS.
-  cell-lookdev-artist -> bio #10 (wire handle), #13, #16, #18: src/bio/hands-kit.js, src/dev/scene-u02-art.js, ART_BIBLE.
+  cell-lookdev-artist DONE b7db466: #10 pin vise, #13, #16 (0.121 m), #18; hand heart unlinked by default.
 - V4 QA 773868c: majors fixed and proven; m-2, m-3, m-4, m-6 open. Not ours: MASTER_PROMPT.md, st1/st2.txt, emergency.js EOF.
 
 ## Waiting on user
