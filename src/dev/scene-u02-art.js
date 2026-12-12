@@ -84,24 +84,35 @@
  *           board 1.2 m ahead: the icon atlas over the W6-02 embolus picture
  *   art=handskit  the hands kit (src/bio/hands-kit.js, T-011, ART_BIBLE V.15)
  *           on a dev tray in front of the seat, on Dusk Blue: four gloves
- *           (left open and palm up with the LINKED hand heart, right
- *           pointing, right pinching a token, left fist holding the
- *           inflator), three wire handles (advance 0 / 0.5 / 1), three
- *           inflators (pressure 0 / in the zone / over, one with another
- *           scale and zone), all 14 tokens, three unlinked hand hearts
- *           (glow; half pinched; shut with the supply overlay and motion
- *           0.3) and the glass body 2 m away, whose own heart shows what
- *           the linked copy shows;
+ *           (left open and palm up with the hand heart, right pointing,
+ *           right pinching a token, left fist holding the inflator), three
+ *           wire handles (advance 0 / 0.5 / 1), three inflators (pressure 0
+ *           / in the band / over; the one dial that ships), all 14 tokens,
+ *           four hand hearts, each with its own uniforms (glow; half
+ *           pinched; shut with the supply overlay and motion 0.3; the one
+ *           on the palm, shut) and the glass body 2 m away, whose own heart
+ *           shows nothing of them;
  *     look=  seat (default: the sheet from above the seat) | wire | tools |
- *            gauge | tokens | heart | link (the body's own heart, from the
+ *            vise (the pin vise, close) | gauge | tokens (all 14, no hand
+ *            in front) | chips (the twin lab's five) | risk (the near
+ *            row: the seven risk chips smoke .. diet) | heart | link (the
+ *            body's own heart, from the
  *            seat) | g<i>[s|o|f|t|b] glove i (0-3) from behind and above,
  *            from one side, the other, the front, the top, straight behind
  *            | mark<i> the pinch place on unlinked heart i, close
  *     hearts=<n>,<s>,<m>,<g>  the THIRD unlinked heart's values (default
  *            1,1,0.3,0: shut, overlay, motion 0.3)
- *     kit=0  nothing of the kit (program count without it); pod=1 adds the
- *            pod (its lip shares the gloves' program); body=0 hides the body
- *     hand=<narrowing>,<supply>,<motion>,<glow>  the linked copy's values
+ *     kit=0  nothing of the kit (program count without it); kit=heart the
+ *            hand hearts alone (program count of the unlinked copy); pod=1
+ *            adds the pod (its lip shares the gloves' program); body=0
+ *            hides the body
+ *     hand=<narrowing>,<supply>,<motion>,<glow>  the palm copy's values;
+ *            link=1 the palm copy LINKED (dev only: it never ships, bio
+ *            build review 4); bodyglow=1 its glow on the body's heart too
+ *     wslide=<0..1>  the third wire handle's vise at its own place on the
+ *            rail (0: slid back over the fully advanced wire)
+ *     dial=demo  the second tray inflator with another scale and band: a
+ *            PARAMETER DEMONSTRATION, never a lesson dial (bio review 13)
  * `report()`: programs, draws, triangles, the body's stats (skin parts and
  * draw ranges, tree tiers and twigs, table bytes), the flow's speeds and
  * caps for the level, the heart numbers and xr's level rows.
@@ -389,11 +400,12 @@ function buildWall(q, notes) {
 }
 
 /** The hands kit sheet (art=handskit): everything of src/bio/hands-kit.js
- *  on a dev tray 0.34 m under the eye; `addHearts(body)` when the body is in. */
+ *  on a dev tray 0.34 m under the eye; `addHearts(body)` when the body is in.
+ *  kit=heart: the hand hearts alone (the program count of the unlinked copy). */
 function buildHandsKit(q, notes) {
 	const g = new THREE.Group();
 	g.name = 'Dev_HandsKit';
-	const kit = { group: g, all: {}, gloves: [], hearts: [], inflators: [], linked: null };
+	const kit = { group: g, all: {}, gloves: [], hearts: [], inflators: [], palmHeart: null };
 	const count = (key, item) => (kit.all[key] = item);
 	/** Draws and triangles of everything on the sheet (read at report time). */
 	kit.stats = () => {
@@ -406,64 +418,96 @@ function buildHandsKit(q, notes) {
 		}
 		return out;
 	};
-	const tray = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.86), new THREE.MeshBasicMaterial({ color: 0x3e5267 }));
-	tray.name = 'Dev_Tray';
-	tray.rotation.x = -Math.PI / 2;
-	tray.position.set(0, 0.86, -0.6);
-	g.add(tray);
-	// gloves as the student sees them: the hand frame's axes are the world's
-	// (the first one turned palm up for the heart)
-	[
-		['left', 0, 0, 90],
-		['right', 1, 0, 0],
-		['right', 0, 1, 0],
-		['left', 1, 1, 0],
-	].forEach(([side, grip, pinch, roll], i) => {
-		const glove = count(`glove${i}_${side}_g${grip}_p${pinch}`, createGlove(side));
-		glove.setPose(grip, pinch);
-		const holder = new THREE.Group();
-		holder.name = `Dev_GloveHolder_${i}`;
-		holder.position.set(-0.42 + 0.28 * i, 0.98, -0.22);
-		holder.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), roll * DEG).multiply(glove.pose.quaternion.clone().invert());
-		holder.add(glove.group);
-		g.add(holder);
-		kit.gloves.push(glove);
-	});
-	seatIn(count('token_in_pinch', createHabitToken('fruit')), kit.gloves[2].anchors.pinch);
-	const held = count('inflator_in_fist', createInflator());
-	held.setPressure(0.68);
-	held.setSqueeze(0.7);
-	seatIn(held, kit.gloves[3].anchors.hold);
-	kit.inflators.push(held);
-	// wire handles: advance 0 / 0.5 / 1, the rail towards +X
-	[0, 0.5, 1].forEach((a, i) => {
-		const w = count(`wire_advance_${a}`, createWireHandle());
-		w.setAdvance(a);
-		w.setTwist(i * 0.5);
-		w.group.rotation.y = -Math.PI / 2;
-		w.group.position.set(-0.68, 0.86, -0.7 - 0.1 * i);
-		g.add(w.group);
-	});
-	// inflators on the tray: at rest; over the zone with another scale and zone
-	[
-		[{}, 0, 0],
-		[{ max: 16, major: 4, zone: [0.4, 0.62] }, 1, 1],
-	].forEach(([o, pressure, squeeze], i) => {
-		const f = count(`inflator_p${pressure}`, createInflator(o));
-		f.setPressure(pressure);
-		f.setSqueeze(squeeze);
-		f.group.position.set(0.42 + 0.18 * i, 0.922, -0.74);
-		f.group.rotation.y = (i ? -1 : 1) * 0.2;
-		g.add(f.group);
-		kit.inflators.push(f);
-	});
-	// all tokens, tilted to the eye
-	TOKEN_ICONS.forEach((name, i) => {
-		const t = count(`token_${name}`, createHabitToken(name));
-		t.group.position.set(-0.255 + 0.085 * (i % 7), 0.9, -0.44 - 0.1 * Math.floor(i / 7));
-		t.group.rotation.x = -40 * DEG;
-		g.add(t.group);
-	});
+	const heartsOnly = q.kit === 'heart';
+	if (!heartsOnly) {
+		const tray = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.86), new THREE.MeshBasicMaterial({ color: 0x3e5267 }));
+		tray.name = 'Dev_Tray';
+		tray.rotation.x = -Math.PI / 2;
+		tray.position.set(0, 0.86, -0.6);
+		g.add(tray);
+		// gloves as the student sees them: the hand frame's axes are the world's
+		// (the first one turned palm up for the heart)
+		[
+			['left', 0, 0, 90],
+			['right', 1, 0, 0],
+			['right', 0, 1, 0],
+			['left', 1, 1, 0],
+		].forEach(([side, grip, pinch, roll], i) => {
+			const glove = count(`glove${i}_${side}_g${grip}_p${pinch}`, createGlove(side));
+			glove.setPose(grip, pinch);
+			const holder = new THREE.Group();
+			holder.name = `Dev_GloveHolder_${i}`;
+			holder.position.set(-0.42 + 0.28 * i, 0.98, -0.22);
+			holder.quaternion.setFromAxisAngle(new THREE.Vector3(0, 0, 1), roll * DEG).multiply(glove.pose.quaternion.clone().invert());
+			holder.add(glove.group);
+			g.add(holder);
+			kit.gloves.push(glove);
+		});
+		seatIn(count('token_in_pinch', createHabitToken('fruit')), kit.gloves[2].anchors.pinch);
+		const held = count('inflator_in_fist', createInflator());
+		held.setPressure(0.68);
+		held.setSqueeze(0.7);
+		seatIn(held, kit.gloves[3].anchors.hold);
+		kit.inflators.push(held);
+		// wire handles: advance 0 / 0.5 / 1, the rail towards +X
+		[0, 0.5, 1].forEach((a, i) => {
+			const w = count(`wire_advance_${a}`, createWireHandle());
+			w.setAdvance(a);
+			w.setTwist(i * 0.5);
+			// wslide=<0..1>: the third vise's own place on the rail (0 = slid fully
+			// back over the fully advanced wire: the least wire behind it)
+			if (i === 2 && q.wslide !== undefined) w.setSlide(Number(q.wslide));
+			w.group.rotation.y = -Math.PI / 2;
+			w.group.position.set(-0.6, 0.86, -0.7 - 0.1 * i);
+			g.add(w.group);
+		});
+		// inflators on the tray, both with the ONE dial that ships (0-20, band
+		// 10-16): at rest; over the band. dial=demo: the second one shows the
+		// factory's scale and band PARAMETERS instead (0-16, another band): a
+		// parameter demonstration, never a lesson dial (bio build review 13)
+		[
+			[{}, 0, 0],
+			[q.dial === 'demo' ? { max: 16, major: 4, zone: [0.4, 0.62] } : {}, 1, 1],
+		].forEach(([o, pressure, squeeze], i) => {
+			const f = count(`inflator_p${pressure}`, createInflator(o));
+			f.setPressure(pressure);
+			f.setSqueeze(squeeze);
+			f.group.position.set(0.42 + 0.18 * i, 0.922, -0.74);
+			f.group.rotation.y = (i ? -1 : 1) * 0.2;
+			g.add(f.group);
+			kit.inflators.push(f);
+		});
+		if (q.dial === 'demo') {
+			notes.push('dial=demo: PARAMETER DEMONSTRATION on the second tray inflator (0-16); only 0-20 with the band 10-16 ships');
+			// said IN the frame too: a card on the tray in front of it (dev text)
+			const cv = document.createElement('canvas');
+			cv.width = 640;
+			cv.height = 160;
+			const ctx = cv.getContext('2d');
+			ctx.fillStyle = '#E4E0D8';
+			ctx.fillRect(0, 0, 640, 160);
+			ctx.fillStyle = '#1B2530';
+			ctx.textAlign = 'center';
+			ctx.font = 'bold 44px sans-serif';
+			ctx.fillText('PARAMETER DEMO', 320, 62);
+			ctx.font = '26px sans-serif';
+			ctx.fillText('never a lesson dial: only 0-20, band 10-16 ships', 320, 114);
+			const tex = new THREE.CanvasTexture(cv);
+			tex.colorSpace = THREE.SRGBColorSpace;
+			const card = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 0.05), new THREE.MeshBasicMaterial({ map: tex, fog: false }));
+			card.name = 'Dev_DialDemoCard';
+			card.position.set(0.6, 0.888, -0.6);
+			card.rotation.x = -55 * DEG;
+			g.add(card);
+		}
+		// all tokens, tilted to the eye
+		TOKEN_ICONS.forEach((name, i) => {
+			const t = count(`token_${name}`, createHabitToken(name));
+			t.group.position.set(-0.255 + 0.085 * (i % 7), 0.9, -0.44 - 0.1 * Math.floor(i / 7));
+			t.group.rotation.x = -40 * DEG;
+			g.add(t.group);
+		});
+	}
 	kit.addHearts = (body) => {
 		const states = [
 			['glow', [0, 0, 1, 1]],
@@ -471,7 +515,7 @@ function buildHandsKit(q, notes) {
 			['shut', q.hearts ? q.hearts.split(',').map(Number) : [1, 1, 0.3, 0]],
 		];
 		states.forEach(([key, v], i) => {
-			const h = count(`heart_${key}`, createHandHeart(body.heart, { linked: false }));
+			const h = count(`heart_${key}`, createHandHeart(body.heart));
 			h.setNarrowing(v[0]);
 			h.setSupply(v[1]);
 			h.setMotion(v[2]);
@@ -481,17 +525,23 @@ function buildHandsKit(q, notes) {
 			g.add(h.group);
 			kit.hearts.push(h);
 		});
-		// the linked copy on the open left palm: the body's own heart shows the same
+		// the copy on the open left palm, shut: UNLINKED as it ships (the body's
+		// own heart shows nothing of it); link=1: the linked form (dev only)
 		const v = (q.hand || '1,1,0.3,0').split(',').map(Number);
-		const linked = count('heart_linked', createHandHeart(body.heart));
-		linked.setNarrowing(v[0]);
-		linked.setSupply(v[1]);
-		linked.setMotion(v[2]);
-		linked.setCoronaryGlow(v[3] || 0);
-		linked.setMarked(true);
-		seatIn(linked, kit.gloves[0].palm);
-		kit.linked = linked;
-		notes.push(`handskit: linked copy hand=${v.join(',')}`);
+		const palmHeart = count('heart_on_palm', createHandHeart(body.heart, { linked: q.link === '1' }));
+		palmHeart.setNarrowing(v[0]);
+		palmHeart.setSupply(v[1]);
+		palmHeart.setMotion(v[2]);
+		palmHeart.setCoronaryGlow(v[3] || 0, q.bodyglow === '1');
+		palmHeart.setMarked(true);
+		if (kit.gloves[0]) seatIn(palmHeart, kit.gloves[0].palm);
+		else {
+			palmHeart.group.position.set(-0.42, 1.0, -0.4);
+			g.add(palmHeart.group);
+		}
+		kit.palmHeart = palmHeart;
+		kit.bodyHeart = body.heart;
+		notes.push(`handskit: palm copy ${palmHeart.linked ? 'LINKED (dev only)' : 'unlinked'} hand=${v.join(',')}`);
 	};
 	return kit;
 }
@@ -886,9 +936,16 @@ export function startDevScene(globals, frameHooks, options) {
 				palm: [[-0.42, 1.28, 0.06], [-0.42, 1.0, -0.24], 40],
 				pinch: [[0.2, 1.2, 0.1], [0.16, 1.0, -0.24], 34],
 				wire: [[-0.5, 1.2, -0.36], [-0.5, 0.88, -0.78], 46],
+				// the pin vise at advance 0, close: ridges, blunt ends, the wire through it
+				vise: [[-0.495, 1.07, -0.44], [-0.52, 0.89, -0.71], 24],
 				tools: [[0.5, 1.22, -0.3], [0.5, 0.96, -0.74], 44],
 				gauge: [[0.42, 1.16, -0.5], [0.42, 1.035, -0.712], 30],
 				tokens: [[0, 1.26, -0.06], [0, 0.9, -0.49], 50],
+				// the twin lab's five: age, heredity (fixed) | moves, away from smoke, fruit
+				chips: [[0, 1.17, -0.218], [0, 0.9, -0.54], 38],
+				// the near row alone: the seven risk chips smoke .. diet (bio build
+				// review 18: the 'little movement' chip, unhidden)
+				risk: [[0, 1.17, -0.118], [0, 0.9, -0.44], 52],
 				heart: [[0.04, 1.1, -0.36], [0.04, 1.0, -0.78], 44],
 				link: [[0, 1.2, 0], [0.03, 1.32, -2], 7],
 			};
@@ -908,6 +965,10 @@ export function startDevScene(globals, frameHooks, options) {
 				// alone on the tray (what it holds stays with it)
 				if (hk) for (const c of hk.group.children) c.visible = c.name === 'Dev_Tray' || c.name === `Dev_GloveHolder_${gm[1]}`;
 			}
+			// the chips unhidden: no hand in front of them
+			if (hk && (look === 'tokens' || look === 'chips' || look === 'risk')) for (const c of hk.group.children) if (c.name.startsWith('Dev_GloveHolder_')) c.visible = false;
+			if (hk && look === 'chips') for (const c of hk.group.children) if (c.name.startsWith('Token_')) c.visible = ['age', 'family', 'move', 'noSmoke', 'fruit'].includes(c.userData.token.icon);
+			if (hk && look === 'risk') for (const c of hk.group.children) if (c.name.startsWith('Token_')) c.visible = TOKEN_ICONS.indexOf(c.userData.token.icon) < 7;
 			if (look === 'link' && body && heartNum) target = body.group.localToWorld(new THREE.Vector3().fromArray(heartNum.centre));
 			// mark<i>: the pinch place on unlinked heart i (0 glow, 1 half, 2 shut)
 			const mm = /^mark(\d)$/.exec(look);
@@ -972,6 +1033,9 @@ export function startDevScene(globals, frameHooks, options) {
 				handsKit: hk
 					? {
 							...hk.stats(),
+							// the body's own heart: untouched by an unlinked copy ([0, 0, 0, 0])
+							bodyHeartHand: hk.bodyHeart ? hk.bodyHeart.material.uniforms.uHand.value.toArray() : null,
+							palmCopy: hk.palmHeart ? { linked: hk.palmHeart.linked, ownMaterial: hk.palmHeart.material !== hk.bodyHeart.material } : null,
 							texture: (() => {
 								const im = handsKitMaterials().texture.image;
 								return `${im.width}x${im.height}`;

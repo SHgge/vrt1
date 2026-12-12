@@ -8,7 +8,8 @@
  *   createWireHandle(o)      guide-wire torquer on a rail with a sheath
  *   createInflator(o)        balloon pump with a round pressure gauge
  *   createHabitToken(name)   a chip with one pictogram of v4-pictures.js
- *   createHandHeart(heart)   life-size copy of the in-body heart (linked)
+ *   createHandHeart(heart)   life-size copy of the in-body heart (its own
+ *                            uniforms: the body's heart shows no pinch)
  *   seatIn(item, anchor)     put an item's `grip` anchor on a glove anchor
  *   handsKitMaterials()      the two shared materials and the one texture
  *
@@ -32,9 +33,9 @@
  *
  * Exaggerations: the guide wire is drawn 5 x thicker than a real 0.36 mm
  * wire (`enlarged`), tools are simplified models (`model`); the hooks are on
- * each group's `userData.exaggeration`. The gauge carries digits only; its
- * scale (0-20 in fives) and green zone (10-16) are bio's D-058 (2) values,
- * PROV like their SCRIPT rows (`userData.provisional` while defaults show).
+ * each group's `userData.exaggeration`. The gauge carries digits only; ONLY
+ * its default dial (0-20 in fives, green zone 10-16: bio, D-058 (2)) may
+ * reach a lesson step (`userData.dial.ruled`).
  */
 import * as THREE from 'three';
 
@@ -721,6 +722,7 @@ export function createGlove(side, o = {}) {
 export const WIRE_HANDLE = Object.freeze({
 	travel: 0.1,
 	axisY: 0.032,
+	/** the pin vise: its ends from the carriage's origin, its largest radius */
 	torquer: Object.freeze({ back: 0.053, front: 0.058, radius: 0.0122 }),
 	wireRadius: 0.0009,
 	/** a real coronary guide wire is 0.36 mm across: drawn 5 x */
@@ -728,7 +730,8 @@ export const WIRE_HANDLE = Object.freeze({
 });
 
 /**
- * The guide-wire grip on its rail.
+ * The guide-wire grip on its rail: a pin vise (torque device), blunt at
+ * both ends, with the wire running through it.
  * @param {{ travel?: number, material?: THREE.Material }} [o] travel = the
  *   torquer's stroke on the rail (m)
  * @returns {{ group, grip, anchors, carriage, torquer, wire, travel, setAdvance, setSlide, setTwist, stats }}
@@ -782,19 +785,28 @@ export function createWireHandle(o = {}) {
 	bd.smooth([0, 0, zHub - 0.088]);
 	part('Tool_WireHandle_Base', bd.geometry('Tool_WireHandle_Base_Geometry'), mat, group);
 
-	// the torquer: fluted Lagoon barrel, Accent Deep collar and cap, steel
-	// collet nose
+	// the torquer: a PIN VISE (bio build review 10: never a syringe with a
+	// needle): opaque, ridged, the same blunt chuck at both ends (a six-sided
+	// nut and a short flat-faced jaw), the wire running through it; the
+	// Lagoon band in the middle is where the fingers hold. Eight lengthwise
+	// grip ridges with flat tops (four vertices to a ridge: with two, the
+	// averaged normals shade it as a smooth barrel), so a twist shows
 	const tq = createBuilder();
 	const R = W.torquer.radius;
-	const flute = (a) => 1 + 0.06 * Math.cos(6 * a);
-	lathe(tq.paint('accent'), [0, 0, 0], 'z', [[W.torquer.back, 0], [W.torquer.back - 0.001, 0.0062], [0.047, 0.0102], [0.041, 0.0106]], 12);
-	tq.smooth();
-	lathe(tq.paint('lagoon'), [0, 0, 0], 'z', [[0.041, R * 0.9], [0.03, R * 0.97], [0.004, R], [-0.02, R * 0.96], [-0.03, R * 0.88]], 12, flute);
-	tq.smooth();
-	lathe(tq.paint('accent'), [0, 0, 0], 'z', [[-0.03, R * 1.02], [-0.036, R * 1.02], [-0.037, R * 0.7]], 12);
-	tq.smooth([0, 0, -0.03]);
-	lathe(tq.paint('steel'), [0, 0, 0], 'z', [[-0.037, R * 0.66], [-W.torquer.front + 0.002, 0.0032], [-W.torquer.front, 0.0016]], 12);
-	tq.smooth();
+	const RIDGE_SIDES = 32;
+	const ridge = (a) => 1 + (Math.round((a / TAU) * RIDGE_SIDES) % 4 < 2 ? 0.065 : -0.065);
+	const zm = (W.torquer.back - W.torquer.front) / 2;
+	for (const e of [1, -1]) {
+		const end = e > 0 ? W.torquer.back : -W.torquer.front;
+		lathe(tq.paint('steel'), [0, 0, 0], 'z', [[end, 0.0013], [end, 0.0042], [end - e * 0.0006, 0.0048], [end - e * 0.008, 0.0048]], 8);
+		tq.smooth([0, 0, end - e * 0.004]);
+		lathe(tq, [0, 0, 0], 'z', [[end - e * 0.008, R * 0.8], [end - e * 0.0095, R * 1.02], [end - e * 0.0205, R * 1.02], [end - e * 0.022, R * 0.8]], 6);
+		tq.smooth([0, 0, end - e * 0.015]);
+		lathe(tq.paint('accent'), [0, 0, 0], 'z', [[end - e * 0.022, R * 0.84], [end - e * 0.0235, R * 0.9], [zm + e * 0.0155, R * 0.9], [zm + e * 0.0145, R * 0.84]], RIDGE_SIDES, ridge);
+		tq.smooth([0, 0, zm + e * 0.025]);
+	}
+	lathe(tq.paint('lagoon'), [0, 0, 0], 'z', [[zm + 0.0145, R * 0.86], [zm + 0.013, R * 0.93], [zm - 0.013, R * 0.93], [zm - 0.0145, R * 0.86]], RIDGE_SIDES, ridge);
+	tq.smooth([0, 0, zm]);
 	// it slides in a carriage whose saddle rides the rail and turns inside it
 	const carriage = new THREE.Group();
 	carriage.name = 'Tool_WireHandle_Carriage';
@@ -806,18 +818,33 @@ export function createWireHandle(o = {}) {
 	const saddle = part('Tool_WireHandle_Saddle', sd.geometry('Tool_WireHandle_Saddle_Geometry'), mat, carriage);
 	const grip = anchor('grip', carriage);
 
-	// the wire: a unit length along -Z, stretched from its tail to the hub
+	// the wire: from its tail end to the hub. The mesh's origin stays 45 mm
+	// behind the rail's near end at advance 0 (`wire.position.z`, as before);
+	// the wire itself reaches `tail` further back, so that it comes out of the
+	// pin vise's back jaw (30 mm or more) wherever the vise stands on its rail,
+	// also slid fully back over a fully advanced wire: it runs THROUGH the
+	// vise, it never ends in it. Its front ring (6 vertices) is rewritten when
+	// the advance changes; nothing is scaled
+	const WIRE_SIDES = 6;
+	const tail = Math.max(0, T - 0.02);
 	const wr = createBuilder();
-	lathe(wr.paint('alloy'), [0, 0, 0], 'z', [[0.0012, 0], [0, W.wireRadius], [-1, W.wireRadius]], 6);
+	lathe(wr.paint('alloy'), [0, 0, 0], 'z', [[tail + 0.0012, 0], [tail, W.wireRadius], [-1, W.wireRadius]], WIRE_SIDES);
 	wr.smooth([0, 0, -0.5]);
 	const wire = part('Tool_WireHandle_Wire', wr.geometry('Tool_WireHandle_Wire_Geometry'), mat, group);
 	wire.position.y = y;
+	const wirePos = wire.geometry.attributes.position;
 	const zTail = 0.045;
 	let advance = 0;
 	let slide = null;
+	let frontZ = NaN;
 	function update() {
 		wire.position.z = zTail - advance * T;
-		wire.scale.z = wire.position.z - (zHub - 0.004);
+		const f = zHub - 0.004 - wire.position.z;
+		if (f !== frontZ) {
+			frontZ = f;
+			for (let i = 0; i < WIRE_SIDES; i++) wirePos.setZ(2 * WIRE_SIDES + i, f);
+			wirePos.needsUpdate = true;
+		}
 		carriage.position.set(0, y, z0 - (slide === null ? advance : slide) * T);
 	}
 	update();
@@ -840,7 +867,7 @@ export function createWireHandle(o = {}) {
 		setTwist(rad) {
 			torquer.rotation.z = rad;
 		},
-		stats: () => ({ triangles: tris(torquer.geometry) + tris(saddle.geometry) + tris(wire.geometry) + tris(group.children[0].geometry), draws: 4, lengthM: +(0.013 - zHub + 0.112).toFixed(3), travelM: T }),
+		stats: () => ({ triangles: tris(torquer.geometry) + tris(saddle.geometry) + tris(wire.geometry) + tris(group.children[0].geometry), draws: 4, lengthM: +(0.013 - zHub + 0.112).toFixed(3), travelM: T, wireBehindViseM: { riding: +(zTail + tail - z0 - W.torquer.back).toFixed(3), least: +(zTail + tail - T - z0 - W.torquer.back).toFixed(3) } }),
 	};
 }
 
@@ -899,7 +926,9 @@ function stroke(bd, ax, ay, bx, by, w, z) {
 }
 
 /**
- * The balloon pump with its gauge (digits and marks only, no word).
+ * The balloon pump with its gauge (digits and marks only, no word). The
+ * options `max`, `major`, `minor`, `zone` exist for a FUTURE ruled dial;
+ * today only the defaults ship (`group.userData.dial.ruled` is true).
  * @param {{ max?: number, major?: number, minor?: number, zone?: number[], material?: THREE.Material }} [o]
  * @returns {{ group, grip, anchors, needle, lever, setPressure, setZone, setSqueeze, stats }}
  *   group       `Tool_Inflator` (tool frame: the handle stands along +Y, the
@@ -907,7 +936,8 @@ function stroke(bd, ax, ay, bx, by, w, z) {
  *   grip        Object3D `grip` in the handle's middle (tool axes)
  *   setPressure(0..1)  turns the needle over the scale
  *   setZone(lo, hi)    the green arc, shares 0..1 of the scale (default
- *               0.5-0.8 = 10-16 of 20); a few vertices rewritten, no texture
+ *               0.5-0.8 = 10-16 of 20, the only ruled band); a few
+ *               vertices rewritten, no texture
  *   setSqueeze(0..1)   the squeeze lever's travel (the trigger's value)
  */
 export function createInflator(o = {}) {
@@ -917,7 +947,11 @@ export function createInflator(o = {}) {
 	const group = new THREE.Group();
 	group.name = 'Tool_Inflator';
 	group.userData.exaggeration = ['model'];
-	group.userData.provisional = { scale: !(o.max > 0), zone: !o.zone };
+	// ONLY the default dial is ruled (0-20, band 10-16: D-058 (2), bio build
+	// review 13); any other scale or band is a parameter of this factory and
+	// must not reach a lesson step: `userData.dial.ruled` says which it is
+	const ruled = () => sc.max === G.scale.max && sc.major === G.scale.major && Math.abs(zone[0] - G.zone[0]) + Math.abs(zone[1] - G.zone[1]) < 1e-6;
+	group.userData.dial = { max: sc.max, major: sc.major, ruled: false };
 	const bd = createBuilder();
 	// handle with its pommel
 	const h0 = [0, 0, 0];
@@ -1031,6 +1065,7 @@ export function createInflator(o = {}) {
 		}
 		P.needsUpdate = true;
 		Nm.needsUpdate = true;
+		group.userData.dial.ruled = ruled();
 	}
 	setZone(...(o.zone || G.zone));
 	const api = {
@@ -1151,20 +1186,45 @@ export function createHabitToken(name, o = {}) {
 /* ------------------------------------------------------------------ */
 
 /**
+ * The heart's own size in the heart frame (no great-vessel stubs: bands 0-3,
+ * muscle, atria, fat and coronary arteries), in the geometry's units: length
+ * from the apex to the top of the atria along the long axis, width and depth
+ * across it. Life size = these times the body heart's scale (F-177: about
+ * 12 x 8 x 6 cm).
+ */
+function heartOwnSize(geo) {
+	const pos = geo.attributes.position;
+	const band = geo.attributes.aBand;
+	const lo = [Infinity, Infinity, Infinity];
+	const hi = [-Infinity, -Infinity, -Infinity];
+	for (let i = 0; i < pos.count; i++) {
+		if (band.getX(i) > 3.5) continue;
+		for (let k = 0; k < 3; k++) {
+			const v = pos.getComponent(i, k);
+			if (v < lo[k]) lo[k] = v;
+			if (v > hi[k]) hi[k] = v;
+		}
+	}
+	return { length: hi[1] - lo[1], width: hi[0] - lo[0], depth: hi[2] - lo[2] };
+}
+
+/**
  * A life-size copy of the in-body heart for the hand (D-040: the heart
  * itself stays in the body). `heart` is the body's heart (`createBody()`
  * `.heart`: mesh, material, pose, locator, group at true scale).
  *
- * LINKED (default): the copy is one more mesh on the body heart's OWN
- * geometry and material (+1 draw, nothing else: no program, texture,
- * buffer or uniform), so both show the same beat, narrowing, supply overlay
- * and motion at once. `linked: false` gives the copy its own material
- * instance of the same program (sheets and tests).
+ * UNLINKED (default; bio build review 4, D-058 (1)): the copy is one more
+ * mesh on the body heart's geometry with its OWN material instance of the
+ * same program (+1 draw; no program, texture or buffer), so the pinch shows
+ * on the copy ONLY: the body's own heart shows nothing of it and beats
+ * whole. Both read the one beat clock (HEART_PHASE), so they beat together.
+ * `linked: true` (sheets and tests only, never a lesson step) puts the copy
+ * on the body heart's own material instead.
  *
- * The four setters write ONE uniform, `uHand` (heart-model.js): it only
- * ADDS to what the lesson's LAD story draws (the larger of the two shows),
- * so they work whatever `body.syncLad()` writes in the same frame. No
- * muscle colour ever changes (bio F-224; F-241: "pales" is not built).
+ * The four setters write ONE uniform, `uHand` (heart-model.js); it only
+ * ADDS to what a LAD story draws on the same material (the larger of the
+ * two shows). No muscle colour ever changes (bio F-224; F-241: "pales" is
+ * not built).
  *
  * @param {object} heart the body's heart
  * @param {{ linked?: boolean }} [o]
@@ -1181,15 +1241,21 @@ export function createHabitToken(name, o = {}) {
  *           0.75 on the flow flecks and the pulse light beyond it fade out
  *   setSupply(on | 0..1) the supply overlay of the area the LAD feeds
  *           beyond the mark (dashed outline, single hatch: today's blocked
- *           look, F-189); a level may be ramped
+ *           look, F-189); a level may be ramped. With its legend in view
+ *           (K.3.6, bio build review 5): never the dusk base alone
  *   setMotion(1..0.3)    how much of its normal squeeze that area keeps
  *           while the rest beats on (never below 0: no bulge)
- *   setCoronaryGlow(0..1) the coronary arteries lifted to Coronary Paint
- *           with a steady self-lit share (hook `clarity-tint` while > 0)
+ *   setCoronaryGlow(0..1, body = false) the coronary arteries lifted to
+ *           Coronary Paint with a steady self-lit share (hook
+ *           `clarity-tint` while > 0); `body` true = on the body's own
+ *           heart too (it shows where these arteries are in the body: the
+ *           one thing the two may share)
  *   setMarked(on)        the dashed ring round the mark
+ *   stats().heartM       the heart's own size in metres at this scale
+ *           (length apex to the top of the atria, width, depth)
  */
 export function createHandHeart(heart, o = {}) {
-	const linked = o.linked !== false;
+	const linked = o.linked === true;
 	const src = heart.material;
 	let material = src;
 	if (!linked) {
@@ -1214,11 +1280,14 @@ export function createHandHeart(heart, o = {}) {
 	mesh.userData.exaggeration = hooks[0];
 	mesh.userData.magnification = 1;
 	const size = geo.boundingBox.getSize(new THREE.Vector3());
+	const own = heartOwnSize(geo);
 	const grip = anchor('grip', group, 0, 0, -0.42 * size.z);
 	const mark = anchor('mark', pose);
 	mark.position.copy(heart.locator.position);
 	const u = material.uniforms;
 	const hand = u.uHand.value;
+	const k3 = (v) => +(v * group.scale.x).toFixed(3);
+	let bodyGlow = false;
 	return {
 		group,
 		mesh,
@@ -1236,13 +1305,18 @@ export function createHandHeart(heart, o = {}) {
 		setMotion(f) {
 			hand.z = 1 - clamp01(f);
 		},
-		setCoronaryGlow(k) {
+		setCoronaryGlow(k, body = false) {
 			hand.w = clamp01(k);
 			mesh.userData.exaggeration = hooks[hand.w > 0 ? 1 : 0];
+			// the body's heart is touched only when asked, and put back by the same copy
+			if (!linked && (body || bodyGlow)) {
+				src.uniforms.uHand.value.w = body ? hand.w : 0;
+				bodyGlow = body && hand.w > 0;
+			}
 		},
 		setMarked(on) {
 			u.uLocatorOn.value = on ? 1 : 0;
 		},
-		stats: () => ({ triangles: tris(geo), draws: 1, linked, sizeM: size.toArray().map((v) => +(v * group.scale.x).toFixed(3)), hand: hand.toArray() }),
+		stats: () => ({ triangles: tris(geo), draws: 1, linked, sizeM: size.toArray().map(k3), heartM: { length: k3(own.length), width: k3(own.width), depth: k3(own.depth) }, hand: hand.toArray() }),
 	};
 }

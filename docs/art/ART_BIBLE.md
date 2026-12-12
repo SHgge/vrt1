@@ -4972,8 +4972,13 @@ Red cells in the section (BIO_SHARED room values) were not measured separately (
 
 `src/bio/hands-kit.js`, loaded ONLY with `hands=1` (the lazy chunk `hands` that `src/scenes/u02-world.js` imports with
 the hands layer). What the drawn hands are and what they hold. Everything is procedural; evidence
-`docs/research/evidence/T-011/art/` (dev view `?dev=u02-art&art=handskit`, `look=seat | g0..g3[s|o|f|t|b] | wire | tools
-| gauge | tokens | heart | mark0..2 | link`).
+`docs/research/evidence/T-011/art/` (dev view `?dev=u02-art&art=handskit`, `look=seat | g0..g3[s|o|f|t|b] | wire | vise
+| tools | gauge | tokens | chips | risk | heart | mark0..2 | link`; `kit=heart` the hand hearts alone, `link=1` the palm
+copy linked, `dial=demo` the dial parameter demo, `wslide=0..1` the third vise's own place on its rail: all dev only).
+
+Revision 2 (2026-12-12, after `docs/reviews/bio-2026-12-12-hands-slices-build.md`, defects 4, 10, 13, 16, 18): the wire
+handle's torquer is a PIN VISE (V.15.3); only ONE dial ships (V.15.4); the copy of the heart is UNLINKED by default and
+its own length is recorded (V.15.6); frames 14-25 (V.15.8).
 
 #### V.15.1 Look, palette and light
 
@@ -4985,12 +4990,12 @@ with a face and never a skin tone.
 | Swatch | Hex | Used for |
 |---|---|---|
 | Glove | #ECE7DE | glove, the inflator's handle |
-| Lagoon Cyan | #5FCFE0 | what the hand acts WITH or ON: the index fingertip, the cuff band, the torquer's barrel, the squeeze lever |
-| Accent Deep | #0E6E7A | rims and trims: chip rim, the cuff's line, torquer collar and cap, valve ring, plunger knob, barrel marks, needle hub |
+| Lagoon Cyan | #5FCFE0 | what the hand acts WITH or ON: the index fingertip, the cuff band, the pin vise's middle band (where the fingers hold), the squeeze lever |
+| Accent Deep | #0E6E7A | rims and trims: chip rim, the cuff's line, the pin vise's two ridged grip sleeves, valve ring, plunger knob, barrel marks, needle hub |
 | Ink | #1B2530 | gauge ticks, digits and needle |
 | Card | #E4E0D8 | chip faces (behind the pictograms), gauge face, pump barrel |
 | Raised | #EFECE5 | sheath hub |
-| Slate #6E8796, Steel #9AA1A8, Alloy #C6C9CB, Film #C4D0D6 | - | rail, saddle, bezel, hose; stops, pad, nose, nozzle; the wire; the sheath |
+| Slate #6E8796, Steel #9AA1A8, Alloy #C6C9CB, Film #C4D0D6 | - | rail, saddle, bezel, hose; stops, pad, the pin vise's nuts and jaws, nozzle; the wire; the sheath |
 | Mint #57C79B (Mint Deep #1F7A5C kept in the set) | - | ONLY the gauge's green zone (the rescue: V4-DESIGN-SPEC 4.5 (2)) and the Mint the habit pictograms already carry |
 
 One texture: the V4 icon atlas (`createV4IconAtlas(96)`, 768 x 384, V.14.4) with the Card colour laid behind the
@@ -5032,17 +5037,29 @@ index is not the most forward thing of the pointing hand; the hand shows a hollo
 A model of the torque device a cardiologist pinches on the guide wire, on a short rail (frame: the rail along -Z, +Y
 up, origin on the table under the rail's near end). Rail 0.305 m (slate), two stops (steel), the SHEATH HUB with its
 valve ring 6 mm short of the torquer's nose at full advance, the sheath curving down into a low entry pad; overall
-0.348 m at the default travel 0.10 m. TORQUER: 0.111 m long, 24 mm thick, fluted Lagoon barrel (six flutes, so a
-twist shows), Accent Deep cap and collar, steel collet nose, on a saddle that rides the rail. WIRE: Alloy, 1.8 mm
+0.348 m at the default travel 0.10 m. TORQUER = a PIN VISE (revision 2; bio build review 10: the first form, a
+light barrel with a tapered nose and the wire out of its tip, read as a syringe with a needle): 0.111 m long, 25 mm
+across, OPAQUE, the SAME at both ends: a short flat-faced steel jaw (9.6 mm across, 8 mm long: blunt), a six-sided
+steel nut (14 mm), a ridged Accent Deep grip sleeve (19 mm), and between the two sleeves the ridged Lagoon band (29 mm)
+where the fingers hold. Eight lengthwise ridges with flat tops, 1.4 mm deep, run over sleeves and band (so a twist
+shows; four vertices to a ridge, or the smooth normals shade it as a plain barrel). The wire enters one jaw and leaves
+the other: at every advance a length of bare wire shows on BOTH sides. No plunger, no flange, no taper, nothing
+see-through. It sits on a saddle that rides the rail. Sizes, anchors, travel and the `grip` place are those of the
+first form (`WIRE_HANDLE`: back 0.053, front 0.058, radius 0.0122). WIRE: Alloy, 1.8 mm
 drawn = 5 x a real 0.36 mm (0.014 inch) coronary guide wire (`userData.exaggeration` `enlarged`, `userData.enlarged.
-wire` 5; a true wire would be 0.05 degree at 0.4 m, under the 0.15 degree line floor); it runs from a tail 45 mm behind
-the rail's near end through the torquer into the hub.
+wire` 5; a true wire would be 0.05 degree at 0.4 m, under the 0.15 degree line floor); it runs from a tail end 125 mm
+behind the rail's near end (at advance 0, default travel; the first form's was 45 mm) through the torquer into the
+hub. The tail is that long so that the wire never ENDS in the vise: riding with the wire the vise has 131 mm of wire
+behind its back jaw, and slid fully back over a fully advanced wire (the slice's repeated strokes) still 31 mm
+(`stats().wireBehindViseM`). The mesh's origin (`wire.position.z`, 0.045 - advance x travel) is where it was; the
+wire's front ring (6 vertices) is rewritten when the advance changes, nothing is scaled.
 
 `setAdvance(0..1)`: the wire slides in by 0..travel (its tail end moves; the part between torquer and hub is featureless
 by nature) and the torquer rides with it. `setSlide(0..1 | null)`: the torquer's own place for short repeated strokes
 (the wire keeps its advance). `setTwist(rad)`: the torquer turns inside its carriage. `grip`: in the torquer's middle
 on the wire's axis, sliding with it, not turning. Wrong if: the wire is thicker than the sheath; the torquer leaves the
-rail; anything suggests a needle or a blade.
+rail; anything suggests a needle or a blade; the torquer has a plunger, a clear barrel or a tapering tip, or its two
+ends differ; the wire seems to end inside it.
 
 #### V.15.4 The inflator (`createInflator({ max, major, minor, zone })`)
 
@@ -5055,12 +5072,17 @@ The gauge follows PERF_BUDGET E.5 rule 3: every mark is geometry, nothing is a c
 moves. Scale 240 degrees (120 either side of straight up, as `src/core/gauge.js`); a tick every `minor`, a longer one
 and a DIGIT LABEL every `major` (digits are pen strokes on a 4 x 6 grid, 6.2 mm tall, 1.04 mm wide: 0.9 and 0.15 degree
 at 0.4 m); no word, no unit. Default 0-20 in fives with the green zone 0.5-0.8 = 10-16 (bio, D-058 (2); PROV like its
-SCRIPT rows: `userData.provisional`). `setZone(lo, hi)` rewrites 50 vertices of the Mint band under the ticks;
+SCRIPT rows). ONLY THIS DIAL SHIPS (bio build review 13): `max`, `major`, `minor`, `zone` and `setZone` are parameters
+of the factory for a future ruled dial, and `group.userData.dial.ruled` is true only while scale and band are the
+default; a lesson step never passes another scale or band (a first-balloon step, if one is ever built, needs a band
+without numerals: bio). The sheet shows the default dial on every inflator; the 0-16 dial with another band appears
+only with `dial=demo`, as a PARAMETER DEMONSTRATION with a card that says so in the frame (frame 18).
+`setZone(lo, hi)` rewrites 50 vertices of the Mint band under the ticks;
 `setPressure(0..1)` turns the needle (Ink, Accent Deep hub). The zone is a darker band in greyscale too (UI-33) and is
 the only Mint on the tool. No red or hatched "danger" zone is drawn: over-pressure is bio's to word (open point).
 
-Wrong if: a number appears that bio has not given; the needle or the zone is a texture; a needle tip, a blade or a drop
-is suggested anywhere on the tool.
+Wrong if: a number appears that bio has not given; a dial with `userData.dial.ruled` false reaches a lesson step; the
+needle or the zone is a texture; a needle tip, a blade or a drop is suggested anywhere on the tool.
 
 #### V.15.5 Tokens (`createHabitToken(name)`, `TOKEN_ICONS`)
 
@@ -5075,9 +5097,22 @@ pictogram is redrawn here instead of taken from the atlas.
 #### V.15.6 The heart in the hand (`createHandHeart(body.heart)`)
 
 D-040 stands: the heart never leaves the body. The hand holds a LIFE-SIZE COPY (the E-003 heart at the body heart's own
-scale, 1/3 of the 3 x model: about 12 x 8 x 6 cm, 14 x 16 x 10 with the vessel stubs; hooks `model`, `model-animation`,
-`copy`), LINKED: one more mesh on the body heart's own geometry AND material, so the heart in its place shows the same
-beat, narrowing, overlay and motion in the same frame (`linked: false` = an own material instance, sheets only).
+scale, 1/3 of the 3 x model; hooks `model`, `model-animation`, `copy`).
+
+SIZE, measured (bio build review 16; `stats().heartM`, `numbers.txt`): the heart's own BASE-TO-APEX LENGTH is 0.121 m
+(top of the atria to the apex along its long axis: muscle, atria, fat and coronary arteries, no great-vessel stubs),
+its width 0.100 m, its depth 0.072 m: inside 0.12 m within a tenth (F-177: 12 x 8 x 6 cm; item (6): the E-003 box 9.9
+x 12.1 x 7.2 cm). With the vessel stubs the box is 0.141 x 0.157 x 0.097 m (`sizeM`). An audit row for it is
+qa-verifier's.
+
+UNLINKED by default (revision 2; bio build review 4, D-058 (1)): one more mesh on the body heart's geometry with its OWN
+material instance of the same program, so the pinch shows on the copy ONLY; the body's own heart shows nothing of it
+and beats whole. Both read the one beat clock (`HEART_PHASE`): they beat together. Measured (`kit=0` against
+`kit=heart`): 18 programs without the kit and 18 with four unlinked copies in four states, `Bio_HeartModel` once, 5
+textures both times, +1 draw a copy; the body heart's `uHand` stays (0, 0, 0, 0). `linked: true` puts the copy on the
+body heart's own material (the first form: the body mirrors the pinch, which bio vetoed): sheets and tests only, never
+a lesson step. The one thing the two may share is the coronary highlight: `setCoronaryGlow(k, true)` lifts it on the
+body's heart too (it shows where these arteries are in the body) and the same copy puts it back.
 
 Bio's ruling binds the look (F-224, F-225, F-241; D-058 (1)): NO tissue colour changes. What the copy can show, all
 through ONE added uniform of `Bio_HeartModel`, `uHand` (x, y, z, w), which only ADDS to what the lesson's LAD story
@@ -5090,25 +5125,27 @@ in two views of the in-body heart):
 | `setNarrowing(0..1)` | the LAD's blood column narrows at the mark over the plaque's length; at 1 it is drawn at one tenth of its width (never inside out); from 0.75 on the flow flecks and the pulse light beyond the mark fade out | F-186: beyond a complete block nothing moves on |
 | `setSupply(on or 0..1)` | the supply overlay of the area the LAD feeds beyond the mark: Muscle Dusk under a single hatch with the dashed outline (X-30 `diagram`, today's blocked look) | at once when the artery is shut (F-224); a diagram of supply, never "the muscle's colour" |
 | `setMotion(1..0.3)` | that area's share of its normal squeeze, while the rest of the heart beats on; never negative (no bulge) | bio: falls over 10-30 s, returns from 17 s; the sim's numbers |
-| `setCoronaryGlow(0..1)` | the coronary arteries lifted to Coronary Paint (x 1.25) with a steady self-lit share of 0.3: they read on the muscle and in shade; hook `clarity-tint` while above 0 (X-28: a label while it shows) | steady, never pulsing; never cyan or blue on a vessel (the vein misreading) |
+| `setCoronaryGlow(0..1, body = false)` | the coronary arteries lifted to Coronary Paint (x 1.25) with a steady self-lit share of 0.3: they read on the muscle and in shade; hook `clarity-tint` while above 0 (X-28: a label while it shows) | steady, never pulsing; never cyan or blue on a vessel (the vein misreading) |
 
-Known limit: at L0 the body's own heart is 3.4 degrees tall, so the linked overlay's hatch lines are 0.09 degree there
-(under UI-80's 0.15): they read as a duskier patch, not as lines. Lesson and xr decide whether slice A runs at L0 or L1.
+The overlay in the hand needs its legend in view from the shut until it has cleared (K.3.6, bio build review 5:
+"never the base alone"; the plate is xr's). The first form's limit (a LINKED overlay on the body's own heart at L0:
+hatch lines of 0.09 degree, a dusky smudge, V.9.7 "Wrong if") no longer arises: the body's heart gets no overlay from
+the hand. Wrong if: the body's own heart shows the narrowing, the overlay, the ring or the fallen motion of the copy.
 
 #### V.15.7 Cost (desktop counts; `numbers.txt` in the evidence folder)
 
 | Item | Triangles | Draws | Notes |
 |---|---|---|---|
 | Glove | 1,392 | 1 | 799 vertices; 11.8 kB per changed pose |
-| Wire handle | 956 | 4 | base, wire, torquer, saddle |
+| Wire handle | 1,436 | 4 | base, wire, torquer (pin vise, 32-sided ridged grip: was 956), saddle |
 | Inflator | 1,138 | 3 | body (with face, ticks, digits, zone), needle, lever |
 | Token | 236 | 1 | own small buffers (6.5 kB each) |
-| Hand heart (linked) | 11,986 | 1 | the body heart's geometry and material: no new buffer, texture, program or uniform set |
+| Hand heart (unlinked, as shipped) | 11,986 | 1 | the body heart's geometry; its own material instance of `Bio_HeartModel` (one more uniform set): no new buffer, texture or program (measured, V.15.6) |
 
 Programs: `Kit_HandsRest` has the pod lip's key (measured: the pod adds no program beside it); `Kit_HandsWorld`
 (MeshStandard + map + fog) is ONE new program; the heart's `uHand` adds none. Texture: one 768 x 384 RGBA, 1.13 MiB
 (1.5 with mips), uploaded at the boot warm-up. Bytes: hands-kit.js 22,077 B minified, 9,017 B gzip on its own (terser,
-gzip -9), in the lazy `hands` chunk (not in the start set, not fetched without `hands=1`); heart-model.js +121 B gzip in
+gzip -9; first form, NOT re-measured after revision 2: no perf run on battery), in the lazy `hands` chunk (not in the start set, not fetched without `hands=1`); heart-model.js +121 B gzip in
 the route's own bundle. Typical frame with hands on: 2 gloves + the copy + one tool or six chips = 6-9 draws and about
 16,000 triangles more, against the 12 draws and 8,900 triangles of the two controller models the gloves replace.
 
@@ -5119,6 +5156,18 @@ Looked at (2026-12-12): `01-sheet-overview` (everything, the body behind), `02-g
 `06-glove-fist-inflator-front-student-side`, `07-wire-handle-advance-0-05-1`, `08-inflators-rest-and-over`,
 `09-gauge-close`, `10-tokens-all-14`, `11-hand-hearts-glow-half-shut`, `12-pinch-place-glow-half-shut`,
 `13-body-heart-linked` (the body's own heart showing the linked copy's overlay and ring).
+Revision 2, looked at (2026-12-12; frames 01-13 are kept as the record the bio review cites; where they differ, these
+replace them): `14-sheet-overview-r2` (replaces 01: pin vises, the default dial on all three inflators, the palm copy
+unlinked), `15-wire-handle-pin-vise-advance-0-05-1` (replaces 07), `16-pin-vise-close` (ridges, nuts, flat jaws, the
+wire out of both ends), `24-pin-vise-slid-back-wire-still-through` (`wslide=0`: the far vise slid fully back over a
+fully advanced wire, 31 mm of wire still behind its back jaw), `25-pin-vise-in-the-fist-slice-b` (a mid-run frame of
+`?dev=hands-rescue only=selftest,a`, 39 of 39 checks passed with the new handle, among them the wire's tail place: the
+fist on the Lagoon band, a steel nut and the wire on either side of it), `17-inflators-rest-and-over-shipping-dial` (replaces 08: both 0-20 with the band 10-16),
+`18-inflator-dial-parameter-demo` (`dial=demo`: the 0-16 dial with its "PARAMETER DEMO" card), `19-chips-twin-lab-five`
+(age, heredity, moves, away from smoke, fruit: the twin lab's five, no hand in front), `20-tokens-all-14-unhidden`
+(replaces 10), `21-risk-chips-near-row` (smoke, alcohol, pressure, cholesterol, diabetes, little movement = a bed with
+a pillow, diet: bio build review 18), `22-glove-open-palm-heart-unlinked` (replaces 05), `23-body-heart-untouched`
+(replaces 13: four unlinked copies in four states on the sheet, the body's own heart whole, no overlay, no ring).
 Owed: bio (the copy's five setters against F-224 / F-225; the gauge's digits; the tools' simplifications); render (the
 one new program, the pose uploads while a trigger moves, the copy's 12 k triangles near the eye); xr (the glove's
 attitude and offset on a real Touch Plus controller: the drawn hand against the felt hand, with the smallest student's
