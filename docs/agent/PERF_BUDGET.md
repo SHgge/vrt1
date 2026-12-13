@@ -33,6 +33,8 @@ Latest (E.1.0 "LEDGER 2026-12-11 V4 SPLIT", T-010): the production build makes a
 V links only (`v/`, picked by the page loader in index.html; every other link gets the full bundle, byte-identical to
 before). At HEAD 6ddd1ad the gate falls from 1,549,218 B / 500,129 gzip (4,871 B gzip left) to 1,469,237 / 473,021
 (31,979 B gzip left): -79,981 / -27,108. Since then the gate's files are `v/index.bundle.js` + `v/boot-*`.
+2026-12-13 (E.1.0 "LEDGER 2026-12-13 IDS + PLAN DOCS", T-012): the hands beats took the gate to 506,007 gzip (RED);
+production-only `'size'` ids / export names and the plan's `completes:` prose stripped: 500,989 (4,011 B gzip left).
 Route V look (D-054, T-010; was D-048 `#1D2733` / `#222C38` / Glass Calm): L0-L3 clear and fog colour Dusk Blue `#2A3B4E`,
 Room Mist `#2F4053` (fade among L0-L3), Dusk Calm `#313E4C` (route V calm glass and bright <-> ride fade; route U and the
 live scenes keep Glass Calm `#2C2A2E`) (src/render/environment.js); colours only, zero draws / triangles / programs. The cost
@@ -1183,6 +1185,43 @@ pictures about 45,000; lesson-designer + render, "lever 3" above); `src/lesson/s
 names (about 13 kB raw of its 80 kB; generator pack, lesson-designer); `src/audio/core.js` 40.9 kB minified in the main
 chunk, one closure for every scene's cues (sound-designer).
 
+LEDGER 2026-12-13 IDS + PLAN DOCS (T-012 release, quest-render-engineer; `bash tools/perf.sh --prod --state shell
+preview=1 u02=1`, scratch worktree of ce960d1 (src = 445307e) on its own dev server, port 8097). The gate was RED by
+1,007 B gzip (506,007 of 505,000) after the T-012 hands beats. TWO production-only build changes, no source change, no
+behaviour change, no new dependency:
+(1) webpack.config.cjs `optimization`: `mangleExports`, `moduleIds`, `chunkIds` = `'size'` (was webpack's production
+default `'deterministic'`): the most used export names, module ids and chunk ids get the fewest characters. Internal
+names only; every chunk file keeps its webpackChunkName (the one unnamed chunk is a dev-scene chunk of the full bundle:
+`756.chunk.js` became `7.chunk.js`); a module whose namespace object is read whole keeps its names (webpack's own rule).
+Cost: ids may change from build to build (cache only). -2,611 B gzip on the gate.
+(2) tools/plan-docs-loader.cjs (production rule for src/lesson/plan-u02.js only): drops the 29 `completes:` prose
+strings of `U02_STEPS` (6,956 B of source). No code reads `completes` (grep of src/ and tools/ on 2026-12-13: only the
+definitions and comments); acorn-checked, string literals and plain templates only, anything else left as written.
+-2,407 B gzip on the gate. Should code ever read `completes`, drop that rule (the gate then grows by this much).
+Measured and NOT taken: terser `ecma: 2020` -3 B; `keep_fargs: false` 0; `passes: 6` no gain; `format.wrap_func_args:
+false` -330 B (not taken: it removes V8's eager-compile hint on callbacks, start-up only, not worth the doubt);
+`"sideEffects": false` +300 B (and unsafe for side-effect imports); the dev chunk removed from `v/` -5.4 kB (not taken:
+E.1.0 V4 SPLIT rule, `?fps=1` / `?xrinfo=1` / audits run on the bytes the students get).
+
+| Row | Before (ce960d1) | After | Change |
+|---|---|---|---|
+| `v/index.bundle.js` | 935,924 / 259,476 gz | 933,213 / 258,835 | -2,711 / -641 |
+| `v/boot-scene1` | 102,542 / 50,105 | 101,695 / 49,805 | -847 / -300 |
+| `v/boot-u02` | 456,127 / 172,065 | 446,859 / 168,329 | -9,268 / -3,736 |
+| `v/boot-shared` | 70,763 / 24,361 | 70,216 / 24,020 | -547 / -341 |
+| STUDENT JS (THE GATE, 1,600,000 / 505,000) | 1,565,356 / 506,007: FAIL | 1,551,983 / 500,989: PASS | -13,373 / -5,018 (4,011 gz left) |
+| main chunk, full bundle | - | 965,946 / 269,670 | PASS |
+| headset path (2,400,000) | - | 2,303,442 | PASS |
+
+perf.sh (same day): the state run's page allowance is `PERF_LOAD_MS` (default 180,000 ms, was a fixed 60,000) on top
+of settle + seconds; a run without a [PERF] line now prints the driver's reason (timeout / page error) and the page's
+first errors. The shell state's [PERF] line came on this run (GREEN, 0 fail). Note: in a worktree, perf.sh and
+shot.sh lock only that tree, and without `DEV_PORT` they use the main tree's dev server on 8081.
+Next levers if the gate tightens again (owners in brackets): `boot-u02` holds about 2.5 kB gzip of exports only the
+dev chunk uses (dev helpers in route V modules; move them into src/dev/ or behind `__DEV__`: xr / sim / lesson);
+lever 3 above (`boot-scene1` on route V); hands-only glue in u02-world.js / u02-lesson.js into the `hands` chunk
+(about 1 kB, closures over the world's state: not a quick move).
+
 Re-measured at HEAD fc4f3c6 (art round 2, 4aed945, adds `boot-shared` +961 / +348 gz; nothing else in the route V
 chunks changed) + the move: main 972,447 / 268,285 (unchanged), `boot-shared` 277,425 / 95,943, STUDENT JS 1,527,265 /
 485,704 (headroom 72,735 / 19,296), headset path 2,278,506; `tools/check.sh` GREEN, perf.sh PERF GREEN (0 fail).
@@ -2324,4 +2363,5 @@ device report exists (T-003 step 5).
 | 2026-12-11 08:35-14:45 +0800 | dev and production, scratch worktrees of 90b411c (D-049), 03408f6 (before), 053826e (+ the proposed glide patch), 519b1da (bytes) | route V `dev=play&preview=1&u02=1&route=main` with `stop=W2-01`, `stop=W4-01&page=2`, `stop=W5-01&page=2`, `stop=W7-01&page=3`, `approachstop=9.6&approachn=1` and `=2`, full play-through; a stencil fragment counter (real materials, XR left-eye pose and projection) and a WebGL2 / Canvas2D call tracer injected before the page (scratch CDP driver); `bash tools/perf.sh --prod --state shell preview=1 u02=1` | Mac, headless Chrome, IWER (EMULATOR: counts only) | L2: `Body_Skin` 0.0445 -> 0.0649 blended fragments per pixel, `Body_Root` share 0.068 -> 0.099, 52 draws / 94,402 triangles. Approach-in 9.83 s: blended peak 0.303 -> 0.383 at factor 5, nearest skin 1.833 m; approach-out <= 0.071; `resourceChanges` 0 in all four windows; card 855 x 747 upload in the first frame of `approach-in` (patch moves it to the frame before). L3: section share 0.072 -> 0.135-0.137, raster 2.33 -> 2.44 fragments per covered pixel, depth-passing 1.011 -> 1.012, 46-50 draws, 59.0-61.4 k triangles, 0 blended. Card 855 x 747: 2,554,740 B per upload (> 2,097,152), 19 uploads per play-through, 3.25 MiB resident. Bytes: student JS 1,538,799 / 492,235 at 519b1da, PERF GREEN | D.8 addendum 2026-12-11, E.1.0 LEDGER 2026-12-11; `docs/reviews/render-2026-12-11-d049.md` |
 | 2026-12-11 20:00-22:30 +0800 | production, scratch worktree of 6ddd1ad + the route V bundle (webpack.config.cjs, tools/route-v-guard.js, tools/perf.sh) | `bash tools/perf.sh --prod --state shell preview=1 u02=1`; route V `audit.sh dev=play preview=1 u02=1 route=main|short limit=1200` against `webpack serve --mode production` (with and without `--env nolean`); source-map attribution of every route V chunk; probe builds (preview / room / dev scenes / dev chunk removed one by one) | Mac, headless Chrome, IWER (EMULATOR: counts only) | PERF GREEN. Gate (route V bundle `v/`): 1,469,237 B / 473,021 gzip (was 1,549,218 / 500,129 on the one bundle: -79,981 / -27,108); `v/` main 930,688 / 257,428; full bundle main 963,669 / 267,711 (byte-identical to before); headset path 2,220,696. Audits route=main / short 21 of 22 on `v/` and 21 of 22 on the full bundle (same line-width artefact); 62 draws, 109,042 triangles, 34 programs on both. Working tree with T-010 wave 2a: full 515,498 gz (FAIL), `v/` 486,205 gz | E.1.0 LEDGER 2026-12-11 V4 SPLIT |
 | 2026-12-11 21:15-21:45 +0800 | dev and production, scratch worktree of f7de439 (before) and f7de439 + the D-054 environment colours (after), dev server 8086 | route V `dev=play&preview=1&u02=1&route=main` stops W0-01 (room), W1-01 (body), W5-01 page 2 (L3 section), `approachcalm=1` (calm at L2); route V audit `limit=1200`; `bash tools/perf.sh --prod --state shell preview=1 u02=1` | Mac, headless Chrome, IWER (EMULATOR: counts only) | Colours only: draws / triangles / programs identical before and after (W0 48 / 16,578; W1 56 / 109,030; L3W 34 / 20,174; calm L2 50 / 91,598; 34 programs). Clear colour read back `#2A3B4E` (was `#1D2733`); calm glass now Dusk Calm `#313E4C` on route V (vessel ghost under the glass 1.05:1 to the backdrop, was 1.06:1, now blue-grey instead of warm). Measured world-only mean of the L0 / L1 dusk views `#2C3D50` (same method gives `#222C3A` on the slate, D-048's `#222C38`); Room Mist kept at the spec's `#2F4053` (L* 26.4, Dusk Calm 25.6; the inner pool lift xr plans raises the mean toward it). Glass body silhouette peak L* 61-70: 3.8-5.0:1 to dusk (was 5.0-6.4:1 to slate), >= 3:1. L3 section: 1.7 % of non-backdrop pixels differ (edge anti-aliasing), tissue colours unchanged. Audit 24/24. Bytes: route V student JS gzip 483,173 -> 483,284 (+111) of 505,000; full main gzip 268,097 -> 268,202 | E.1.0, D.8; docs/research/evidence/T-010/mood/render-*.jpg |
+| 2026-12-13 17:20-17:45 +0800 | production and dev, scratch worktree of ce960d1 (src = 445307e) + webpack.config.cjs, tools/plan-docs-loader.cjs, tools/perf.sh (dev server 8097; `webpack serve --mode production` on 8098) | `DEV_PORT=8097 bash tools/perf.sh --prod --state shell preview=1 u02=1`; `bash tools/check.sh`; `audit.sh dev=play preview=1 u02=1 route=main limit=1800` on the dev server and the same audit page on the production server (the loader gives `v/` to `dev=play`); probe builds (ecma 2020, keep_fargs, passes 6, wrap_func_args, sideEffects, dev chunk removed) | Mac, headless Chrome, IWER (EMULATOR: counts only) | PERF GREEN (0 fail), shell state [PERF] line present. Gate 1,551,983 B / 500,989 gzip (was 1,565,356 / 506,007: -13,373 / -5,018; 4,011 gz left); `v/` main 933,213 / 258,835; full main 965,946 / 269,670; headset path 2,303,442. check.sh GREEN. Audits 27 of 27 on dev and 27 of 27 on the production `v/` bytes, 0 page errors | E.1.0 LEDGER 2026-12-13 IDS + PLAN DOCS |
 | - | - | every lesson scene, M3, M5, M6 | Quest 3S | NOT MEASURED (M7 dropped) | - |

@@ -40,6 +40,12 @@
 #         last line: PERF GREEN|RED (<n> fail) - counts only; frame time is NOT measured here
 #         JSON: .shots/perf.json; per state .shots/perf-<state>.json and .log; screenshot .shots/perf-<state>.png
 # Exit:   0 green (or --no-fail) | 1 red | 2 usage | 3 the page did not reach a state / produced no [PERF]
+#         (the driver's reason and the page's first errors are printed under that line)
+# PERF_LOAD_MS (environment, default 180000): the page's load + warm-up allowance per state on top of
+#         settle + seconds. Alone, the shell state's whole run took 71 s on 2026-12-13 (about 45 s of
+#         load and warm-up), so the old 60 s left little room: with audits or shots of other sessions
+#         running (a worktree does not share this tree's lock) the run hit the timeout: "no [PERF] line
+#         (driver exit 3)" = cdp-shot.js timeout or page error, now printed.
 
 . "$(CDPATH= cd -- "$(dirname "$0")" > /dev/null 2>&1 && pwd)/env.sh" || exit 3
 [ -f "$ROOT/package.json" ] || { echo "perf.sh: repo root not found (ROOT='$ROOT')"; exit 3; }
@@ -84,6 +90,8 @@ done
 case "$STATE" in *[!A-Za-z0-9-]*) echo "--state: letters, digits and '-' only"; exit 2 ;; esac
 
 SHOTS="$ROOT/.shots"
+LOAD_MS="${PERF_LOAD_MS:-180000}"
+case "$LOAD_MS" in '' | *[!0-9]*) echo "PERF_LOAD_MS must be a whole number of milliseconds"; exit 2 ;; esac
 LOCK="$ROOT/.claude/state/shot.lock"
 BUDGET_DOC="$ROOT/docs/agent/PERF_BUDGET.md"
 TAB="$(printf '\t')"
@@ -123,7 +131,7 @@ run_state() {
 	TMP_PROFILE="$(mktemp -d "${TMPDIR:-/tmp}/vrarterylab-perf.XXXXXX")" || return 1
 	[ $JSON_ONLY -eq 1 ] || echo "running state $id ($SECS s + settle; $DEV_URL/?$query)" >&2
 	node "$ROOT/tools/cdp-shot.js" --chrome "$CHROME" --profile "$TMP_PROFILE" --url "$DEV_URL/?$query" \
-		--png "$png" --log "$log" --wait-for '[PERF]' --timeout $(( (SECS + SETTLE) * 1000 + 60000 )) --seed 1 --offline 1
+		--png "$png" --log "$log" --wait-for '[PERF]' --timeout $(( (SECS + SETTLE) * 1000 + LOAD_MS )) --seed 1 --offline 1
 	rc=$?
 	rm -rf "$TMP_PROFILE"
 	TMP_PROFILE=""
@@ -131,7 +139,15 @@ run_state() {
 	grep -a -m 1 "^log${TAB}\[PERF\] " "$log" | sed 's/^.*\[PERF\] //' > "$json"
 	# Console errors and missing files of the run go into the JSON's side file for the evaluator.
 	grep -a -E "^(error|exception|http|failed|external)${TAB}" "$log" | cut -c1-300 > "$SHOTS/perf-$id.errors"
-	[ -s "$json" ] || { echo "perf.sh: state $id produced no [PERF] line (driver exit $rc; log ${log#$ROOT/})" >&2; rm -f "$json"; return 1; }
+	if [ ! -s "$json" ]; then
+		# The driver's own reason (tools/cdp-shot.js writes it as the log's `driver` line: a timeout, the dev
+		# boot's [PAGE_ERROR], Chrome) and the page's first errors, so a red run says why without a re-run.
+		echo "perf.sh: state $id produced no [PERF] line (driver exit $rc; log ${log#$ROOT/})" >&2
+		grep -a -E "^driver${TAB}" "$log" | tail -n 1 | cut -c1-300 | sed 's/^/  /' >&2
+		grep -a -E "^(error|exception)${TAB}" "$log" | head -n 3 | cut -c1-300 | sed 's/^/  /' >&2
+		rm -f "$json"
+		return 1
+	fi
 	return 0
 }
 

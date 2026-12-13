@@ -898,6 +898,12 @@ function fullConfig(env, argv) {
 							loader: path.resolve(__dirname, 'tools/glsl-minify-loader.cjs'),
 							options: { three: true },
 						},
+						// The route V plan's `completes:` prose (read by no code; PERF_BUDGET
+						// E.1.0 ledger 2026-12-13). Rules and proof in tools/plan-docs-loader.cjs.
+						{
+							test: path.resolve(__dirname, 'src/lesson/plan-u02.js'),
+							loader: path.resolve(__dirname, 'tools/plan-docs-loader.cjs'),
+						},
 					]
 				: [],
 		},
@@ -1006,6 +1012,14 @@ function fullConfig(env, argv) {
 			// 0.35 kB gzip off route V (PERF_BUDGET E.1.0 ledger 2026-12-11).
 			// terser-webpack-plugin is webpack's own dependency (MIT).
 			minimizer: [new TerserPlugin({ terserOptions: { compress: { passes: 3 } } })],
+			// PRODUCTION: the shortest ids and export names (webpack's `size`
+			// mode in place of `deterministic`): the most used module ids, chunk
+			// ids and export names get the fewest characters. Internal names only
+			// (every chunk file keeps its webpackChunkName; a module whose
+			// namespace object is read whole keeps its names, webpack's own
+			// rule); ids may differ from build to build (Pages caching only).
+			// About 2.6 kB gzip off route V (PERF_BUDGET E.1.0 ledger 2026-12-13).
+			...(production ? { mangleExports: 'size', moduleIds: 'size', chunkIds: 'size' } : {}),
 			splitChunks: {
 				chunks: (chunk) => BOOT_CHUNK.test(chunk.name || ''),
 				minSize: 0,
