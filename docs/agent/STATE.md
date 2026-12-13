@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-13 16:01 +0800 | HEAD at update: 75812c3 (+ this commit) | Branch: dev
+Updated: 2026-12-13 16:31 +0800 | HEAD at update: 1050224 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -32,11 +32,15 @@ HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratch
 
 ## Uncommitted work expected
 
-- .claude/state/agents-running is set while these run (remove it at the last hand-back; it expires after 3 hours):
-  sim DONE 75812c3 (white-game, platelet-crew, channel-measure; 55/55).
-  xr (opus) -> src/scenes/hands-white.js, src/dev/scene-hands-white.js, evidence T-012/white -> handbacks/T-012-xr-white.md
-  xr (opus) -> src/scenes/hands-time.js, src/dev/scene-hands-time.js, evidence T-012/time -> handbacks/T-012-xr-time.md
-  xr (opus) -> src/scenes/hands-platelets.js, src/dev/scene-hands-platelets.js -> handbacks/T-012-xr-platelets.md
+- Committed today: sim 75812c3, H7 module 66c7afd (26/26), H6 module 5e30cd3 (32/32), H5 module 1050224 (27/27).
+- .claude/state/agents-running is set while these run (remove at the last hand-back; expires after 3 h):
+  xr (opus) -> wire H5 / H6 / H7: src/core/hands-world.js, hands-heart.js, src/scenes/u02-world.js, src/dev/scene-hands.js,
+    audit-run.js, UI_RULES, DEVICE_CHECKS -> .claude/state/handbacks/T-012-xr-wiring.md
+  lesson (opus) -> H5-01, H6-01, H7-01 scripts + route=hands: src/lesson/*, u02-lesson.js, scene-play.js, docs/lesson
+    SCENES / NARRATION -> handbacks/T-012-lesson.md
+  main shell -> perf.sh --prod on HEAD (worktree) -> /private/tmp/claude-501/s/463191181114/scratchpad/perf-prod.txt
+- NEXT for the release: three route audits on the merged tree; bio read of the new beats' lines in place (opus, short);
+  release/2026-12-13 branch; ask the owner's push OK (teacher's read and headset check still open, D-062).
 - Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
 
 ## Waiting on user
