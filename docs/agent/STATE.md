@@ -34,7 +34,8 @@ HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree), `?preview=1&u02
 
 ## Uncommitted work expected
 
-- None of ours. Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
+- Mid-edit by running agents (not committable yet): src/lesson/hands-beats.js, plan-u02.js, src/scenes/u02-lesson.js
+  (lesson beats), src/dev/audit-run.js (qa). Snapshot refs/wip/20261213-234733. Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
 
 ## Open risks the owner accepts by releasing
 
