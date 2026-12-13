@@ -332,8 +332,8 @@ export const U02_STEPS = Object.freeze([
 		beat: 'H4-01',
 		level: 'L3W',
 		step: 2,
-		rows: ['V.cap.1', 'EFRT.fbr.3', ...RANGE(3).map((n) => `RELS.cap.${n}`), 'RELS.h1.1', ...RANGE(3).map((n) => `RELS.fbr.${n}`), 'TIME.cap.1', 'NAV.btn.1', 'STEPV.plate.1', 'STEPV.plate.2', 'STEPV.badge.2', 'STEPV.ttl.2'],
-		strip: ['RELS.note.1', 'RELS.note.2', 'NOTE.note.12'],
+		rows: ['V.cap.1', 'V4-02.cap.3', 'EFRT.fbr.3', ...RANGE(3).map((n) => `RELS.cap.${n}`), 'RELS.h1.1', ...RANGE(3).map((n) => `RELS.fbr.${n}`), 'TIME.cap.1', 'NAV.btn.1', 'STEPV.plate.1', 'STEPV.plate.2', 'STEPV.badge.2', 'STEPV.ttl.2'],
+		strip: ['STEPV.note.1a', 'RELS.note.1', 'RELS.note.2', 'RELS.note.3', 'NOTE.note.12'],
 		completes: '(guessed or hint 2 + 6 s) && released at both && RELS.fbr.2 && age 25 by the wheel && RELS.fbr.3 && next',
 	},
 	// Step 2: cholesterol INTO the wall: the close-up's hold 15 -> 25 (demo one stretch to 18.75).
@@ -439,7 +439,7 @@ export const U02_STEPS = Object.freeze([
 		// T-013 H7+ (V6 3.2): measure, fibrin threads in three stages, the shut, measure.
 		rows: ['NOTE.note.33', 'S3-01.btn.1', 'V.calm.2', 'V5-91.pan.1', 'PLAT.cap.1', 'PLAT.cap.2', 'PLAT.cap.3', 'PLAT.h1.1', ...RANGE(12).map((n) => `PLAT.fbr.${n}`), 'HAND.cap.6', 'STRIP.fld.time.8', 'STEPV.plate.5', 'STEPV.badge.5', 'STEPV.ttl.5', 'TIME.cap.2', 'TIME.tmpl.1', 'CLOT.fbr.1', 'CLOT.fbr.4', 'FIBR.cap.1', 'FIBR.cap.2', 'FIBR.h1.1', ...RANGE(4).map((n) => `FIBR.fbr.${n}`), 'NAV.btn.1'],
 		lines: { 'HAND.cap.6': [1] },
-		strip: ['NOTE.note.33', 'NOTE.note.19', 'NOTE.note.7', 'NOTE.note.34', 'PLAT.note.1', 'PLAT.note.2', 'STEPV.note.5', 'HAND.note.1', 'V.note.16', 'TIME.note.1', 'FIBR.note.1', 'FIBR.note.2', 'NOTE.note.21'],
+		strip: ['NOTE.note.33', 'NOTE.note.19', 'NOTE.note.7', 'NOTE.note.34', 'PLAT.note.1', 'PLAT.note.2', 'STEPV.note.5', 'HAND.note.1', 'V.note.16', 'TIME.note.1', 'FIBR.note.1', 'FIBR.note.2', 'FIBR.note.3', 'NOTE.note.6', 'NOTE.note.21'],
 		completes:
 			'select(UI_S3_Here) (the Skip chip out on the page) && hands(tear) && hands(platelet-held) x3 (hands(plug-start)) && hands(blocked) && hands(callback), the lines to PLAT.fbr.9, setInfarctShown, PLAT.fbr.10 with V.note.16 >= V4_TIMES.infarctNoteS, the tray away, the embolus picture with PLAT.fbr.11, .12 (>= V5_H7.embolusS) at L3 with the section blood hidden under one cover while it stands (shown again under one cover); no cue; skip = platelets.skip() under one cover (or the blocked state) + PLAT.fbr.4, .8, .9, .10 (those not shown); calm "as a diagram": the beat gives way, W5-91 and W6-01 / W6-02 follow',
 	},

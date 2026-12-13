@@ -717,6 +717,14 @@ function createWorldPlatelets({ layer, root, emit, spec, heart, renderer, camera
 		get threads() {
 			return mod.threads === true;
 		},
+		/** H7+ (bio build read 2026-12-14 D-3): NOTE.note.6's {KF} at the
+		 *  magnification M, from the kit's drawn thread width (`factorAt`),
+		 *  once a thread is drawn; else 0. Never typed. */
+		threadFactorAt(M) {
+			const c = mod.active && mod.threads === true ? mod.parts.clot : null;
+			const web = c ? c.web : null;
+			return web && mod.crew.out.strands.formed > 0 ? web.factorAt(M) : 0;
+		},
 		status: () => ({ ...mod.status(), clock, tearPlay: { on: tear.on, done: tear.done, t: Math.round(tear.t * 100) / 100 } }),
 		get active() {
 			return mod.active;

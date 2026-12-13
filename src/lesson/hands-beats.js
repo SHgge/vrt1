@@ -323,6 +323,8 @@ export const V5_WAY = Object.freeze({ pointS: 2, skipS: 10 });
 export const V6_GO = Object.freeze({ noGuessS: 6 });
 /** H2's log names (src/sim/ride-log.js items -> SCRIPT rows: names only). */
 const NAME_ROW = Object.freeze({ red: 'S1-02.ans.1', platelet: 'S1-02.ans.3', white: 'S1-02.ans.2', lining: 'RIDE.ans.2' });
+/** UI C.2a: a BODY line is planned at 40 characters (H2's list of names). */
+const LOG_LINE = 40;
 
 /**
  * @param {{ stage: object, world: object, log: object, route: string,
@@ -357,6 +359,9 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 	const rideB = () => world.hands.ride;
 	const rel = () => world.hands.release;
 	const bench = () => world.hands.bench;
+	/** bio build read 2026-12-14 D-1: after PLAT.fbr.4 («цусны бүлэн (тромб)»
+	 *  first used) the world may put NOTE.note.21 on H7's strip again. */
+	const clotNamed = () => world.setClotNamed && world.setClotNamed(true);
 	const out = { h0: null, h1: null, h2: null, h4: null, h5: null, h6: null, h7: null, h8: null, h9: null, ht: null };
 	/** A beat whose surface said no: it gives way to its V4 step. */
 	const failed = {};
@@ -549,11 +554,12 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 		} else if (w === 'red-held') {
 			if (!x.said.has('FIBR.fbr.2')) {
 				x.said.add('FIBR.fbr.2');
-				x.mid.push({ id: 'FIBR.fbr.2', note: 'NOTE.note.21' });
+				// bio build read 2026-12-14 D-1: no «бүлэн» note before PLAT.fbr.4.
+				x.mid.push({ id: 'FIBR.fbr.2', note: 'FIBR.note.1' });
 			}
 		} else if (w === 'stage') {
 			x.stages = Math.max(x.stages + 1, Number.isFinite(e.n) ? e.n : 0);
-			if (x.stages === 2) x.mid.push({ id: 'FIBR.fbr.3', note: 'NOTE.note.21' });
+			if (x.stages === 2) x.mid.push({ id: 'FIBR.fbr.3', note: 'FIBR.note.3' });
 			const t = mmText(e.text, e.mm);
 			// The width at each stage, computed by the sim (BQ-C1); TIME.note.1 with every value.
 			if (t && !x.skipped) {
@@ -592,7 +598,10 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 			x.mid.length = 0;
 		} else if (w === 'ride-near-stop') x.mid.push(...lines(e.lines));
 		else if (w === 'ride-end') x.ended = true;
-		else if (w === 'log-open') x.logOpen = true;
+		else if (w === 'log-open') {
+			x.logOpen = true;
+			if (Array.isArray(e.items)) x.items = e.items.slice();
+		}
 		else if (w === 'ticked') {
 			x.logged.push(e.name);
 			if (NAME_ROW[e.name]) x.mid.push({ id: NAME_ROW[e.name] });
@@ -769,8 +778,9 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 	/** One line of SCRIPT 46, alone on screen. `ask` names the act that ends
 	 *  it (a FIND page); without it the line is watched. `note`: the strip
 	 *  note pinned with it. Returns the line's reading allowance (s). */
-	function line(ctx, id, noteId = null, ask = null, only = null, values = null, { h1 = null, mag = false, rows = null, next = false } = {}) {
-		const l = rows ? rows.flatMap((r) => rowLines(r)) : rowLines(id, only, values);
+	function line(ctx, id, noteId = null, ask = null, only = null, values = null, { h1 = null, mag = false, rows = null, next = false, text = null } = {}) {
+		// `text`: lines already composed of SCRIPT rows (H2's ask with the names still to find).
+		const l = text || (rows ? rows.flatMap((r) => rowLines(r)) : rowLines(id, only, values));
 		const chars = charsIn(l);
 		// `mag`: the first caption after a change of level carries «Өсгөлт {M}×» (bio ruling 4).
 		const value = mag && world.magCaption ? world.magCaption() : null;
@@ -791,13 +801,14 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 		if (l.focus !== undefined && twin() && twin().focus) twin().focus(l.focus);
 		const mag = !!l.mag;
 		l.mag = false;
-		return line(ctx, l.id, typeof l.note === 'function' ? l.note() : l.note, l.ask, l.only, typeof l.values === 'function' ? l.values() : l.values, { h1: l.h1 || null, mag, rows: l.rows || null, next: !!l.next });
+		return line(ctx, l.id, typeof l.note === 'function' ? l.note() : l.note, l.ask, l.only, typeof l.values === 'function' ? l.values() : l.values, { h1: l.h1 || null, mag, rows: l.rows || null, next: !!l.next, text: l.text ? l.text() : null });
 	};
 	/**
 	 * The lines of `list` in order, ONE caption at a time, never a page turn.
 	 * A line { id, note?, only?, values?, focus?, on?, ask?, done?, keep?,
-	 * stand?, h1?, mag? } (`note`, `values`, `stand` may be functions; `h1`
-	 * the hint-1 row of an ask; `mag` the level's value line, first put only):
+	 * stand?, h1?, mag?, text? } (`note`, `values`, `stand` may be functions;
+	 * `h1` the hint-1 row of an ask; `mag` the level's value line, first put
+	 * only; `text()` the lines composed at each put, in place of the row's):
 	 *   on()     asked when the line is reached: false = left out
 	 *   ask      the act it waits for: shown until done(); left out when
 	 *            done() is true already
@@ -1331,11 +1342,13 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 			},
 			{ id: 'PLAT.fbr.2', note: 'PLAT.note.2' },
 			...before,
-			{ id: 'PLAT.fbr.3', note: thr ? 'NOTE.note.21' : 'NOTE.note.7', on: () => !x.blocked, keep: () => !x.blocked },
+			{ id: 'PLAT.fbr.3', note: thr ? 'FIBR.note.3' : 'NOTE.note.7', on: () => !x.blocked, keep: () => !x.blocked },
 			// H7+: the caps count from the threads' end (the hand phase is longer).
 			{ wait: () => x.blocked || gaveUp(x, 'blocked', thr ? now() - since('from') : plugAt || t0, V5_H7.shutCapS) },
 			...atShut,
 			{ id: 'PLAT.fbr.4', note: 'STEPV.note.5' },
+			// bio build read 2026-12-14 D-1: «бүлэн» named; NOTE.note.21 may join the strip.
+			{ wait: () => (clotNamed(), true) },
 			{ id: 'PLAT.fbr.5', note: 'NOTE.note.33' },
 			...cue,
 			{ wait: () => x.callback || gaveUp(x, 'callback', thr ? now() - since('from') : plugAt || t0, V5_H7.shutCapS + V5_H7.callbackCapS) },
@@ -1376,7 +1389,7 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 
 	// ── H2, H4, H9 (T-013, D-063; docs/lesson/V6-OWNER-TRY-1.md 2, 3.1, 4;
 	// bio owner-try "Conflicts ... reconciled" and the BQ answers override) ──
-	const newRide = () => ({ t0: null, firstS: null, atS: null, acts: 0, predicted: null, noGuess: false, form: null, calm: 0, calmBack: false, ended: false, logOpen: false, logged: [], answering: false, answer: null, next: false, skipped: false, trueBlood: false, mid: [] });
+	const newRide = () => ({ t0: null, firstS: null, atS: null, acts: 0, predicted: null, noGuess: false, form: null, calm: 0, calmBack: false, ended: false, logOpen: false, items: null, logged: [], answering: false, answer: null, next: false, skipped: false, trueBlood: false, mid: [] });
 	const rideArrived = (x) => x.ended || rideB().done === true || ['arrived', 'log', 'answer'].includes(rideB().phase);
 	/** A2: the motion is WATCHED (UI-150): the module's lines (RIDE.fbr.6
 	 *  first) as captions, the page away between them; «Бодит цус» once,
@@ -1407,6 +1420,28 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 			await waitOr(ctx, isHand, TICK_S);
 		}
 	}
+	/** A3's ask (bio build read 2026-12-14 D-8): RIDE.cap.1 with the log's
+	 *  names still to find (the module's items; S1-02.ans.1 / .2 / .3,
+	 *  RIDE.ans.2), a comma list packed at UI C.2a's 40 characters, so the
+	 *  full page keeps at most 3 BODY lines: RIDE.cap.1 in its two lines
+	 *  when the names take one, else in one line (32 characters). */
+	function logAskLines(x) {
+		const R = rideB();
+		const items = x.items || Object.keys(NAME_ROW).filter((k) => k !== 'white' || (R && R.option === 'B'));
+		const packed = [];
+		for (const k of items) {
+			if (!NAME_ROW[k] || x.logged.includes(k)) continue;
+			const n = rowLines(NAME_ROW[k]).join(' ');
+			const last = packed.length - 1;
+			if (last >= 0 && packed[last].length + 2 + n.length <= LOG_LINE) packed[last] += `, ${n}`;
+			else {
+				if (last >= 0) packed[last] += ',';
+				packed.push(n);
+			}
+		}
+		const ask = rowLines('RIDE.cap.1');
+		return ask.length + packed.length <= 3 ? [...ask, ...packed] : [ask.join(' '), ...packed];
+	}
 	/** A4: the arrival's lines in the module's order (RIDE.fbr.9 first with
 	 *  «Загвар» in the strip, bio BQ-A1; RIDE.fbr.6 before any speed line,
 	 *  bio blocker 1); RIDE.fbr.10's {F} is the strip's K, computed (BQ-A3).
@@ -1416,7 +1451,9 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 		const k = world.ride.sim && world.ride.sim.labels ? world.ride.sim.labels.Klabel : 0;
 		const ids = (x.answer && x.answer.length ? x.answer : ['RIDE.fbr.9', 'RIDE.fbr.1', 'RIDE.fbr.2', 'RIDE.fbr.5', 'RIDE.fbr.3', 'RIDE.fbr.10']).filter((id) => META[id] && !seen.has(id) && (id !== 'RIDE.fbr.10' || k > 0));
 		if (!seen.has('RIDE.fbr.6') && !ids.includes('RIDE.fbr.6')) ids.unshift('RIDE.fbr.6');
-		const list = ids.map((id) => ({ id, note: id === 'RIDE.fbr.9' ? 'STRIP.fld.time.8' : null, values: id === 'RIDE.fbr.10' ? { F: groupDigits(k) } : null }));
+		// bio build read 2026-12-14 D-7: the card's arrows are a model; «Загвар»
+		// stands on every answer line (no text is drawn on the card, under 1 m).
+		const list = ids.map((id) => ({ id, note: 'STRIP.fld.time.8', values: id === 'RIDE.fbr.10' ? { F: groupDigits(k) } : null }));
 		const last = list[list.length - 1];
 		if (last) {
 			last.next = () => {
@@ -1450,22 +1487,29 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 		};
 		const once = (f) => ({ wait: () => (f(), true) });
 		return [
+			// bio build read 2026-12-14 D-2: route=hands has no W4-01, so the
+			// close-up's first page (term «дотор давхрааны эс», a full page with
+			// the BIG value as V4's) comes first; EFRT.fbr.3 then pins
+			// STEPV.note.1a (the branch patch, not the whole lining).
 			...(first
 				? [
-						{ id: 'EFRT.fbr.3', mag: true },
+						{ id: 'V4-02.cap.3', mag: true },
+						{ id: 'EFRT.fbr.3', note: 'STEPV.note.1a' },
 						once(() => {
 							stage.ui.setStep(1, 'seen');
 							plateStep(2);
 						}),
 					]
 				: []),
-			// Only two pins (RELS.note.1 with the result, NOTE.note.12 at the dial): the
+			// Few pins (RELS.note.3 with the counts, RELS.note.1 with the result,
+			// NOTE.note.12 at the dial): the
 			// close-up's own notes turn in between (V.note.21, NOTE.note.5 / .7 / .14, F-217;
 			// RELS.note.2 is the world's while the dots are near).
 			{ id: 'RELS.cap.1', mag: !first },
 			{ id: 'RELS.cap.3', ask, done: () => x.guess !== null || R.step !== 'guess', next: ringThen(() => R.noGuess()) },
 			{ id: 'RELS.cap.2', ask, h1: 'RELS.h1.1', done: () => x.fates || R.done === true, next: ringThen(both) },
-			{ id: 'RELS.fbr.1' },
+			// D-4: the dot counts are an example, never a measurement.
+			{ id: 'RELS.fbr.1', note: 'RELS.note.3' },
 			{ id: 'RELS.fbr.2', note: 'RELS.note.1' },
 			once(() => R.openDial()),
 			{
@@ -1920,6 +1964,7 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 						mark('H7skip');
 						await say(ctx, list, { shown: seen });
 					}
+					clotNamed();
 					world.setInfarctShown(true);
 					if (!seen.has('PLAT.fbr.10')) await say(ctx, [infarctLine()], { shown: seen });
 				} finally {
@@ -2198,7 +2243,9 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 					}
 					if (!x.logOpen && !x.answering && R.done !== true) R.skip();
 					const tick = () => (x.mid.length ? x.mid.splice(0) : null);
-					await say(ctx, [{ id: 'RIDE.cap.1', ask: () => R.way, h1: 'RIDE.h1.1', done: () => x.answering || !!x.answer || R.done === true || R.phase === 'answer', next: ringThen(() => R.skip()) }], { tick, shown: shownOf.h2 });
+					// bio build read 2026-12-14 D-8: the ask lists the names still to
+					// find; the platelet's hint only while the platelet is unticked.
+					await say(ctx, [{ id: 'RIDE.cap.1', text: () => logAskLines(x), ask: () => R.way, h1: () => (x.logged.includes('platelet') ? null : 'RIDE.h1.1'), done: () => x.answering || !!x.answer || R.done === true || R.phase === 'answer', next: ringThen(() => R.skip()) }], { tick, shown: shownOf.h2 });
 					// A4: the card's arrows grow (>= 3 s), then the lines.
 					for (let i = 0; !x.answer && i < 60; i++) {
 						if (i === 40) R.skip();

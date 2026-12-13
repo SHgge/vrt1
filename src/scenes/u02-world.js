@@ -37,6 +37,7 @@
  *   w.offer(ids)              level targets offered (select -> stage event)
  *   w.setHeart(state)         'rest' | 'today' | 'stairs' | 'blocked' | 'reopened'
  *   w.setInfarctShown()       after V5-05.fbr.4: V.note.16 may join the strip
+ *   w.setClotNamed()          hands=1: after PLAT.fbr.4, NOTE.note.21 may join H7's strip
  *   w.cut.*                   the cutaway's states and dials
  *   w.approachTo('body'|'heart'|'lad', { seconds })   T-009 (D-047): the
  *                             eased glide of the body world (both ways)
@@ -1162,6 +1163,9 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	let handsApi = { on: false };
 	let heartState = 'rest';
 	let infarctShown = false;
+	/** hands=1 (bio build read 2026-12-14 D-1): «цусны бүлэн (тромб)» had its
+	 *  first use (PLAT.fbr.4); until then NOTE.note.21 stays off while H7 is on. */
+	let clotNamed = false;
 	let whatIf = false;
 	let calm = false;
 	const bodyLevel = (id) => ({
@@ -1497,9 +1501,20 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			const ldlNotes = ldl.labels.inView ? [fill('NOTE.note.5', { K: num(ldl.labels.Klabel) })[0], STRINGS['NOTE.note.14']] : [];
 			// hands=1, H6: the channel is drawn empty for the whole beat (bio 2.3, 2.4).
 			if (runLapse || (handTime && handTime.active)) return [STRINGS['NOTE.note.7'], ...ldlNotes];
-			// hands=1, T-013 H7+: the threads' hand phase («Загвар»): the clot is drawn between measurements.
-			if (handPlate && handPlate.clock === 'model') n.push(STRINGS['NOTE.note.21']);
-			else if (tm === 'fast') n.push(fill('NOTE.note.26', { R: num(story.labels.Rlabel) })[0], STRINGS['NOTE.note.7'], STRINGS['NOTE.note.21']);
+			// hands=1 (bio build read 2026-12-14 D-1): while H7 is on, NOTE.note.21
+			// («...бүлэнг...») only after PLAT.fbr.4 gave the term its first use.
+			// Without hands (handPlate null) always, as before.
+			const clotNote = !(handPlate && handPlate.active) || clotNamed;
+			// D-3: NOTE.note.6 with KF computed from the drawn thread (the kit's
+			// factorAt at the strip's M) once the first thread is drawn.
+			const kf = handPlate && handPlate.active && handPlate.threadFactorAt ? sig2(handPlate.threadFactorAt(SECTION_MAGNIFICATION)) : 0;
+			const kfNote = kf > 0 ? fill('NOTE.note.6', { KF: num(kf) })[0] : null;
+			// hands=1, T-013 H7+: the threads' hand phase («Загвар»): the growth
+			// rate is drawn (FIBR.note.3, D-1), the threads enlarged (D-3).
+			if (handPlate && handPlate.clock === 'model') {
+				n.push(STRINGS['FIBR.note.3']);
+				if (kfNote) n.push(kfNote);
+			} else if (tm === 'fast') n.push(fill('NOTE.note.26', { R: num(story.labels.Rlabel) })[0], STRINGS['NOTE.note.7'], ...(clotNote ? [STRINGS['NOTE.note.21']] : []));
 			else if (tm === 'model') n.push(STRINGS['NOTE.note.19']);
 			else {
 				const age = story.age.value;
@@ -1514,7 +1529,9 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				}
 				// V4 W4-04: the compare shows 15 while the hold stands at 65.
 				if (!storyDriven() && !story.comparing && age >= 45) n.push(STRINGS['V.note.19']);
-				if (story.fill > 0 && !flowBackSeen) n.push(STRINGS['NOTE.note.21']);
+				if (story.fill > 0 && !flowBackSeen && clotNote) n.push(STRINGS['NOTE.note.21']);
+				// D-3: the threads stay in view after the shut while H7 stands.
+				if (kfNote) n.push(kfNote);
 				if (storyDriven() && story.tear >= 1 && story.fill <= 0) n.push(STRINGS['NOTE.note.19']);
 				if (balloonDone) n.push(STRINGS['V.note.17']);
 				if (cutFlow.labels.cellsDrawn) n.push(fill('NOTE.note.30', { CN: String(cutFlow.labels.CN) })[0], STRINGS['NOTE.note.35']);
@@ -2094,6 +2111,13 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		 *  right after that page). */
 		setInfarctShown(on = true) {
 			infarctShown = !!on;
+			pushStrip();
+		},
+		/** hands=1 (bio build read 2026-12-14 D-1): NOTE.note.21 («бүлэн»)
+		 *  joins H7's strip only once PLAT.fbr.4 has been shown (the lesson
+		 *  calls this right after that page). No effect without hands. */
+		setClotNamed(on = true) {
+			clotNamed = !!on;
 			pushStrip();
 		},
 		/** V.note.11 (the trace) on the strip from V1-02 on (SCENES V.4). */
