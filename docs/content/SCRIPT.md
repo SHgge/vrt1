@@ -2676,3 +2676,111 @@ RELS.cap.1 both lines. Biology teacher's read: every row; in particular «хоё
 TIME.fbr.1, .6, .7; PLAT.fbr.2, .5, .8 to .11; EFRT.fbr.2; RND2.fbr.3, .4. The main session adds the groups `WCEL`,
 `TIME`, `PLAT`, `EFRT`, `RELS`, `RND2` to the u02 pack and regenerates (not run by this agent).
 
+## 48. Twenty-fifth pass, 2026-12-13: the owner's first try - the ride task, H7 threads, H4, the habits from 15 (D-063, T-013)
+
+Inputs: D-063; FACTS F-246 (D-063 clause) and the new rows F-248 to F-251. Rulings, constants and the order of the lines:
+`docs/reviews/bio-2026-12-13-owner-try-1.md`. Written BEFORE the lesson-designer's V6 design was reviewed: the
+designer may re-order, drop or ask for other wording; any new wording comes back to bio.
+
+STATUS: every row `PROV` (the biology teacher's read is pending, D-025 item 6); every Mongolian line is an AI agent's
+draft. Budget as section 47: at most 28 characters per line, at most 2 lines; a strip note one line of at most 28;
+counted by hand (code points, spaces and punctuation). `audit:text-fits` is binding. New groups for the u02 pack:
+`RIDE`, `FIBR`, `CLOT`, `HABT`, `HB15` (never the main pack); three rows added to `RELS`. A second pass the same day
+answered the committed design V6 b399b91 (rows marked "V6 BQ-..." in their gloss).
+
+### 48.1 Ride 1 - look, point, log (group `RIDE`)
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| RIDE.pan.2 | pan | Цус хаана хамгийн хурдан<br>урсдаг вэ? | 24 / 10 | PREDICTION before «Явах»: where does the blood flow fastest? (S1-08.pan.1 re-cut for 28). Answers: the final rows S1-08.ans.1 «Хананы дэргэд», .2 «Судасны голд» (key), .3 «Хаа сайгүй адилхан». No "wrong"; answered on arrival for everyone | F-049 | G-051 | PROV |
+| RIDE.pan.1 | pan | Аялалд аль нь хамгийн цөөн<br>таарах вэ? | 26 / 10 | RESERVE prediction (only if the designer prefers counts): which will you meet least on the ride? Answers S1-02.ans.1-3; key «Цагаан эс»; answer RIDE.fbr.3 | F-015 | G-005 | PROV |
+| RIDE.cap.1 | cap | Аялалд эдгээрийг олж,<br>заагаарай. | 21 / 10 | On the ride find these and point at them (the log board: S1-02.ans.1 «Улаан эс», S1-02.ans.3 «Ялтас (тромбоцит)» - the bracket's first use on the hands route, S1-02.ans.2 «Цагаан эс», RIDE.ans.1; optional RIDE.ans.2) | F-249 | - | PROV |
+| RIDE.ans.1 | ans | Чамаас түрүүлэх эс | 18 | RETIRED 2026-12-13 (V6 b399b91, UI-150; never copied, not counted): nothing "ahead" can be ticked at the still arrival; the speed item is watched (RIDE.cap.3). Was: log item, a cell that gets ahead of you | F-049, F-208 | - | retired |
+| RIDE.ans.2 | ans | Дотор давхраа | 13 | OPTIONAL log item: the inner layer (the lining below the pod). First use on the route if shown here | F-035, F-032 | G-033 | PROV |
+| RIDE.cap.2 | cap | Чамаас түрүүлж буй эсийг<br>заагаарай. | 24 / 10 | RETIRED 2026-12-13 (main-session comfort decision, UI-150: no world target while the ride moves; never copied, not counted). Replaced by RIDE.cap.3 (watch). Was: point at a cell that is getting ahead of you | F-208 | - | retired |
+| RIDE.cap.3 | cap | Чамаас түрүүлж буй эсийг<br>ажиглаарай. | 24 / 11 | Watch a cell that is getting ahead of you (it is farther from the wall). During the motion, ONLY after RIDE.fbr.6; no target, no pick; answered on arrival (RIDE.fbr.9). Not shown with `ride=fade` (V6 BQ-A2) | F-208, F-049 | - | PROV |
+| RIDE.go.1 | cap | Одоо явж, шалгаарай. | 20 | Now go and check. After the arrow token is in a slot of the flow card, before «Явах» (V6 BQ-A2) | F-249 | - | PROV |
+| RIDE.h1.0 | h1 | Сумыг аваад нэг нүхэнд<br>тавиарай. | 22 / 9 | Hint at the flow card: take the arrow and put it in one slot (V6 A1) | - | - | PROV |
+| RIDE.h1.1 | h1 | Жижиг, гөлгөр дискийг<br>хайгаарай. | 21 / 10 | Hint for the platelet item: look for a small, smooth disc (a resting platelet; never "cell") | F-017, F-158 | - | PROV |
+| RIDE.fbr.6 | fbr | Хана хөдлөхгүй: чи цустай<br>хамт урсаж байна. | 25 / 17 | REQUIRED before or with any speed line: the wall does not move; you flow with the blood (the sliding lining is the fastest thing in view and would otherwise teach "fast at the wall") | F-208, F-049 | G-030 | PROV |
+| RIDE.fbr.7 | fbr | Хананаас холдох тусам<br>цус хурдан урсана. | 21 / 18 | The farther from the wall, the faster the blood flows. After the student points at a cell getting ahead | F-049, F-208 | G-054 | PROV |
+| RIDE.fbr.1 | fbr | Улаан эс хамгийн олон:<br>хүнхэр диск, бөөмгүй. | 22 / 21 | Arrival page: red cells are by far the most; a dented disc without a nucleus | F-015, F-001 | G-005, G-008, G-009 | PROV |
+| RIDE.fbr.2 | fbr | Ялтас улаан эсээс жижиг,<br>20 улаан эс тутамд 1 орчим. | 24 / 27 | Arrival page: a platelet is smaller than a red cell; about 1 for every 20 red cells (real blood; 1 per 15 drawn is inside the normal range) | F-017, F-015 | G-007, G-005 | PROV |
+| RIDE.fbr.3 | fbr | Цагаан эс ховор: 700 орчим<br>улаан эс тутамд 1. | 26 / 18 | Arrival page: white cells are rare: 1 for about every 700 red cells (S1-04.fbr.1 line 1 re-cut) | F-015 | G-006 | PROV |
+| RIDE.fbr.4 | fbr | Урсахдаа улаан эстэй<br>ойролцоо хэмжээтэй. | 20 / 19 | OPTIONAL with option B: while flowing it is about the size of a red cell (corrects the "giant" picture of slides) | F-020 | G-005 | PROV |
+| RIDE.fbr.5 | fbr | Энд цагаан эс тааралдсангүй:<br>тэд ховор. | 28 / 10 | OPTION A only (no white cell drawn): no white cell was met here: they are rare. Then RIDE.fbr.3. "Not met" is the right log answer | F-015, F-148 | G-006 | PROV |
+| RIDE.fbr.8 | fbr | Дотор давхраа: нэг эгнээ<br>хавтгай эс, урсгал дагуу. | 24 / 25 | OPTIONAL: the inner layer: one row of flat cells, along the flow (straight segment) | F-035, F-032 | G-033, G-034 | PROV |
+| RIDE.fbr.9 | fbr | Цус судасны голд хурдан,<br>хананы дэргэд удаан урсдаг. | 24 / 27 | Answer to RIDE.pan.2 on arrival, under the student's highlighted card (S1-08.fbr.1 lines 2-3; G-054's wording) | F-049 | G-054 | PROV |
+| RIDE.fbr.10 | fbr | Зүрх бодит хурдаар цохилно;<br>энд {F} орчим дахин удаан. | 27 / 28 with «2 200» | The designer's heartbeat-lamp log line with «орчим» added (F-151: every sentence that states the factor says «орчим»): the heart beats at real speed; here (time is) about F times slower. {F} = the ride's K, computed. The lamp is an instrument; nothing in the world pulses | F-151(label), F-152, F-208 | G-045 | PROV |
+| RIDE.note.1 | note | Цагаан эсийг нэмж зурсан. | 25 | OPTION B: a white cell was added (one cell for the search; 1 per 240 drawn against about 1 per 700 in life). Stands from the moment it is in view to the arrival page | F-015, F-148 | G-006 | PROV |
+
+### 48.2 H7 - threads by hand (group `FIBR`) and H4 (one `RELS` row)
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| FIBR.cap.1 | cap | Фибрин: цусны уургаас үүсэх<br>нарийн утаслаг. | 27 / 15 | NEW TERM «фибрин» (alone; a textbook word, Bio IX pp. 62-63). Fibrin: a fine thread formed from a protein of the blood. After PLAT.fbr.2 | F-106, F-109 | G-089 | PROV |
+| FIBR.cap.2 | cap | Ялтас хооронд утаслаг<br>татаарай. | 21 / 9 | Draw threads between the platelets (anchor to anchor on the clot; FIBR.note.1 stands) | F-106, F-248 | G-007, G-089 | PROV |
+| FIBR.h1.1 | h1 | Нэг ялтсаас нөгөө рүү<br>гараа чирээрэй. | 21 / 15 | Hint: drag your hand from one platelet to another | - | G-007 | PROV |
+| FIBR.fbr.1 | fbr | Утаслаг тор үүсч байна. | 23 | A net of threads is forming. After the first thread | F-106, F-109 | G-090 | PROV |
+| FIBR.fbr.2 | fbr | Тор урсгалаар ирсэн улаан<br>эсийг барьж авлаа. | 25 / 18 | The net has caught red cells that the flow brought (caught, never "stuck": «наалдах» is not used for red cells) | F-106, F-107, F-100 | G-090, G-005 | PROV |
+| FIBR.fbr.3 | fbr | Тор ба улаан эс нэмэгдэх<br>тусам судас нарийсна. | 24 / 21 | The more net and red cells, the narrower the artery. After stage 2 | F-107, F-154 | G-090, G-061 | PROV |
+| FIBR.fbr.4 | fbr | Утаслаг ялтсуудын дээр<br>үүснэ. | 22 / 6 | Threads form on the platelets. Once, when a drag starts or ends on whole lining, the unbroken cap or mid-stream (no thread forms; no "wrong" cue) | F-248, F-106 | G-089, G-007 | PROV |
+| FIBR.note.1 | note | Биед утаслаг өөрөө үүснэ. | 25 | Strip note while the hand draws threads: in the body the threads form by themselves (the hand marks where; it is not a force) | F-248, F-106 | G-089 | PROV |
+| FIBR.note.2 | note | Нэг утаслаг олныг төлөөлнө. | 27 | Strip note in turn: one thread stands for many (six by hand is an illustration number). NOTE.note.6 with its computed KF takes the other turns | F-109 | G-089 | PROV |
+| RELS.note.2 | note | Цусанд тэд үргэлж байдаг. | 25 | H4 strip note while the dots are on the tray or the glove: they are always in the blood (a normal part of blood; the hand is a researcher's release, not a poison) | F-070, F-071 | - | PROV |
+| RELS.cap.3 | cap | Хаана олон нь үлдэх вэ?<br>Заагаад дараарай. | 23 / 17 | The guess (unscored, no answer cue): where will many of them stay? Point and press. AFTER RELS.cap.1 (the term it refers to), before RELS.cap.2 (V6 BQ-B1). «үлдэх» = stay: the lesson is holding (F-246 D-063 clause) | F-246, F-072 | - | PROV |
+| RELS.h1.1 | h1 | Суллагчийг аваад цагираг<br>руу заагаарай. | 24 / 14 | Hint: take the releaser and point at the ring (the puff goes INTO THE BLOOD above the place; «суллагч» = the tool, teacher's read) | F-215 | - | PROV |
+| CLOT.fbr.1 | fbr | Ялтсууд хагарлыг бүрхэж,<br>дотор өргөн багаслаа. | 24 / 21 | After the first measurement in H7+ (C1): the platelets covered the crack, and the inner width became smaller (read-out about «0,6» after H6's «0,8»). Bio's fix of the draft «...судас нарийслаа» (could read as the wall squeezing) (V6 BQ-C2) | F-101, F-107 | G-007, G-213 | PROV |
+| CLOT.fbr.4 | fbr | Дотор өргөн үлдсэнгүй. | 22 | At the shut (C6), the caliper's marks meeting, NO digits: no inner width is left (F-244: a total blockage is not stated as "0 mm") (V6 BQ-C2) | F-244, F-107 | G-213 | PROV |
+
+### 48.3 H9 / HT - the habits from 15 (group `HB15`)
+
+| Id | Kind | Mongolian | Len | English gloss | F | G | St |
+|---|---|---|---|---|---|---|---|
+| HB15.fbr.1 | fbr | Тамхи татахгүй, утаанаас нь<br>хол байвал эрсдэл буурна. | 27 / 25 | No tobacco and staying away from its smoke lowers the risk (HAB.card.2; replaces HAB.fbr.h3 on the hands route) | F-221, F-231, F-232, F-193 | G-107, G-106 | PROV |
+| HB15.fbr.2 | fbr | Дунджаар өдөрт нэг цаг орчим<br>хөдөлбөл эрсдэл буурна. | 28 / 23 | Moving about an hour a day on average lowers the risk («дунджаар», «орчим» required; HAB.card.1; replaces HAB.fbr.h1) | F-222, F-231, F-193 | G-106 | PROV |
+| HB15.fbr.3 | fbr | Жимс, ногоо илүү, давс бага<br>идвэл эрсдэл буурна. | 27 / 20 | Eating more fruit and vegetables and little salt lowers the risk (HAB.card.3; replaces HAB.fbr.h4). No food, dish or family named | F-193, F-133, F-231 | G-116, G-106 | PROV |
+| HB15.fbr.4 | fbr | Даралт ихсэхийг мэдэрдэггүй:<br>хэмжүүлж л мэднэ. | 28 / 16 | High blood pressure is not felt: you only know it by having it measured (HAB.card.4, first line) | F-239 | G-109 | PROV |
+| HB15.fbr.6 | fbr | Гэр бүлдээ хэлээрэй: том хүн<br>даралтаа хэмжүүлж болно. | 28 / 24 | Tell your family: adults can have their blood pressure measured (HAB.card.4, second line; replaces HAB.fbr.h5 on the hands route) | F-239, F-193 | G-109 | PROV |
+| HB15.fbr.5 | fbr | Зуршил бүр эрсдэл бууруулна. | 28 | Each habit lowers the risk. ONLY after a choice of HAB.card.1-3 (not after HAB.card.4) | F-232 | G-106 | PROV |
+| HB15.note.1 | note | Том хүмүүсийн судалгаанаас. | 27 | Strip note with HB15.fbr.1-3: from studies of adults | F-231, F-232 | - | PROV |
+| HB15.pan.1 | pan | Зүрхээ хамгаалах нэг зуршил<br>сонгоорой. | 27 / 10 | HAB.pan.1 re-broken for 28 (same words): choose one habit that protects your heart. Optional; the "next" is always visible | F-193 | - | PROV |
+| HB15.fbr.7 | fbr | Зүрхээ хамгаалах зуршил<br>одооноос эхэлдэг. | 23 / 17 | HAB.fbr.1 re-broken for 28 (same words): habits that protect your heart start now. The closing line after every choice | F-077, F-134 | - | PROV |
+| HB15.fbr.8 | fbr | Давс бага, хөдөлгөөн их.<br>Даралтыг хэмжиж л мэднэ. | 24 / 24 | Back of the bench token «Цусны даралт ихсэх» (V6 Part C): little salt, much movement. Blood pressure is known only by measuring (replaces the designer's adult-addressed «Томчууд ... шалгуулаарай») | F-239, F-133 | G-109 | PROV |
+| HB15.fbr.9 | fbr | Гэр бүлдээ хэлээрэй: томчууд<br>холестеринээ шалгуулна. | 28 / 23 | Back of the token «Цусан дахь холестерин ихсэх»: tell your family: adults have their cholesterol checked (the student's own act is sharing, HAB.card.4; no claim that food lowers it - no row) | F-193, F-134 | G-064 | PROV |
+| HB15.fbr.10 | fbr | Өдөр бүр хөдлөх нь эрүүл<br>мэндэд тустай. | 24 / 14 | Back of the token «Илүүдэл жин» (V6 BQ-D2, in place of the designer's HABT.fbr.8; the move pictogram only, the neutral "turned" mark, never "reduced"): moving every day is good for health. NO weight word, no body, no food advice to 13-15-year-olds on weight (G-206; body-image risk at this age) | F-222 | - | PROV |
+| HB15.fbr.11 | fbr | Эмчилж, хяналтад байлгаж<br>болно. | 24 / 6 | Back of the token «Чихрийн шижин (...)»: it can be treated and kept under control (RISK.fbr.2 without «Зөв.»). NOT "moving also helps" (a classmate may have type 1, which nobody can prevent; F-220) | F-220 | G-111 | PROV |
+| HB15.fbr.12 | fbr | Архи хэрэглэж эхлэхгүй<br>байгаарай. | 22 / 10 | Do not start drinking. V6 b399b91 keeps alcohol OFF the hands board (accepted, BQ-D3): this line is for the teacher guide and the worksheet, and for a tenth token only if one is ever added. Never in the twin count | F-252, F-130 | G-117 | PROV |
+| HABT.cap.1 | cap | Ихэнх хүчин зүйлийн ард<br>бууруулах арга бий. | 23 / 19 | H9 D1: behind most factors there is a way to lower them (a habit, or help from families and doctors). Bio's fix of the draft «...түүнийг бууруулах зуршил бий» (every factor, a habit: false for 3, 4, 5, age, heredity) (V6 BQ-D4) | F-219, F-232, F-251 | - | PROV |
+| HB15.card.1 | card | Юу ч өөрчлөөгүй | 15 | Label on twin A's board (the same nine tokens B's board began with): nothing changed. In place of a cover; A never reads as "the bad twin" - same body, face, colours (V6 BQ-D1). Fallback: the cover «Загварын ачаалал» | F-251, F-232 | - | PROV |
+
+### 48.4 Rows reused as they are (no new row)
+
+- Ride: V.ride.cap.1, V.cap.1, V.note.5, V.note.9, NOTE.note.2 (only with a strengthened colour), NOTE.note.9 (only if
+  platelets are tinted), NOTE.note.23, NOTE.note.24, NOTE.note.25, V3-03.cap.1, S1-07.btn.1, S1-02.ans.1-3, S1-08.ans.1-3.
+- H7: section 47.3 in the order of the review 2.2 (PLAT.fbr.3 moves after the last hand stage); NOTE.note.33, NOTE.note.6
+  (KF computed), NOTE.note.21 with «Загвар», NOTE.note.30, STEPV.note.5.
+- H4: RELS.cap.1-2, RELS.fbr.1-3, RELS.note.1, NOTE.note.5, NOTE.note.14, NOTE.note.12, TWIN.fig.1.
+- Habits: HAB.card.1-4, RISK.card.1, .3, .4, .5 (with its gloss), .9, .10, RND2.fbr.5, TWIN.fbr.1, .3, .6, TWIN.note.5,
+  TWIN.pan.2, TWIN.tmpl.1, TWIN.note.2, .4, .6, TWIN.fig.1, RND2.fbr.3, .4, RISK.note.1, EFRT.note.1 (same-day pictures).
+
+### 48.5 Counts, readers, regeneration
+
+Rows: 874 live + 49 new live = 923 live; 22 + 2 = 24 retired; no row outside section 48 changed. Written: 48.1 21 rows
+(RIDE.cap.2 and RIDE.ans.1 retired the same day: UI-150, the speed item is watched), 48.2 14 rows (FIBR 9, RELS 3,
+CLOT 2), 48.3 16 rows (HB15 15, HABT 1). Second pass the same day against the committed design V6 b399b91 (review
+section "Answers to the V6 open questions"): RIDE.cap.3, RIDE.go.1, RIDE.h1.0, RELS.cap.3, RELS.h1.1, CLOT.fbr.4 are the
+designer's DRAFT lines accepted; CLOT.fbr.1 and HABT.cap.1 are bio's fixes of the designer's drafts; HB15.card.1 is
+new (twin A's board). The designer's HABT.fbr.8 is NOT approved (BQ-D2: HB15.fbr.10 instead). Token backs in use:
+HB15.fbr.1-4, .6, .10, .11, RND2.fbr.6 (token 4), RND2.fbr.5, TWIN.fbr.3; HB15.fbr.8, .9 are reserves; HB15.fbr.12 is for
+the teacher guide (alcohol is off the hands board). ID NOTE: the ids of this section stand; the first V6 draft's
+RIDE.* / CLOT.* texts were never written here. New groups for the u02 pack: `CLOT`, `HABT` (with `RIDE`, `FIBR`,
+`HB15`).
+Lines of exactly 28: RIDE.fbr.5 line 1, RIDE.fbr.10 line 2, HB15.fbr.2 line 1, HB15.fbr.4 line 1, HB15.fbr.5, HB15.fbr.6
+line 1, HB15.fbr.9 line 1. Teacher's read added by the second pass: «ажиглаарай» (RIDE.cap.3), «нүхэнд» (RIDE.h1.0),
+«суллагч» (RELS.h1.1), «Ихэнх ... арга бий» (HABT.cap.1), «Юу ч өөрчлөөгүй» (HB15.card.1).
+Biology teacher's read: every row; in particular «Чамаас түрүүлэх эс» (RIDE.ans.1), «Хананаас холдох тусам»
+(RIDE.fbr.7), «тааралдсангүй» (RIDE.fbr.5), «эгнээ» (RIDE.fbr.8), «утаслаг татаарай» (FIBR.cap.2), «өөрөө үүснэ»
+(FIBR.note.1), «эрсдэл буурна» (HB15.fbr.1-3), «мэдэрдэггүй» (HB15.fbr.4). Physician's read: RIDE.fbr.2, .4, FIBR.cap.1,
+FIBR.fbr.2, .4, HB15.fbr.4, .5. The main session adds `RIDE`, `FIBR`, `HB15` to the u02 pack and regenerates.
+
