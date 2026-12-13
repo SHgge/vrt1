@@ -20,29 +20,53 @@
  * K.3.6): `onOverlay(on)` from the shut until the overlay has cleared (the
  * world shows the room's own legend plate, ROOM.call.1-2).
  *
- * ONE HAND IS ENOUGH. The mapping (UI_RULES J.24):
+ * ONE HAND IS ENOUGH. The mapping (UI_RULES J.24; T-013 changed SQUEEZE and
+ * PUT BACK after the owner's first try: a first-timer squeezed with the
+ * whole hand, the grip put the copy back, and nobody could pinch):
  *   TAKE      aim at the copy on its stand (it lights up) and press EITHER
  *             finger button: it comes to the hand and sits on the palm. It
- *             is STICKY: the hand may open, it stays.
+ *             is STICKY ('keep'): the hand may open, it stays; NO press
+ *             lets it go.
  *   FEEL      one lub-dub per beat of the body's own beat clock in the hand
  *             that holds it (`hands.heartbeat(hand, out.beat)`: weaker while
  *             the LAD's muscle is down, never stopped, never another rate),
  *             and HEARD at the copy (src/audio/hands-sound.js SND-HAND-BEAT:
  *             the same sound in every state, F-162; only the tick weakens).
  *   TURN      the wrist: the copy follows the hand rigidly.
- *   SQUEEZE   the TRIGGER of the holding hand is the fingers on the marked
- *             artery (the LAD), analog: the artery narrows with it; nothing
- *             else changes until it is nearly shut. At 0.9 it is SHUT and
- *             LATCHES: the finger may let go (UI-67: nobody holds a trigger
- *             for 20 s). The NEXT trigger press (after the finger has let
- *             go) opens it. After 60 s it opens by itself (bio).
- *   PUT BACK  a GRIP press (after the grip has been open once): the copy
- *             eases back to its stand; a shut artery opens with it.
+ *   SQUEEZE   EITHER finger button of the holding hand (trigger or grip,
+ *             or both: the whole hand) is the fingers on the marked artery
+ *             (the LAD), analog, the larger of the two: the artery narrows
+ *             with it; nothing else changes until it is nearly shut. At 0.9
+ *             it is SHUT and LATCHES: the finger may let go (UI-67: nobody
+ *             holds a trigger for 20 s). The NEXT press of either button
+ *             (after that button has let go) opens it. After 60 s it opens
+ *             by itself (bio).
+ *   THE OTHER HAND (the natural gesture: a finger of the free hand on the
+ *             artery) the same, while its fingertip or palm is within
+ *             `otherM` of the LAD's mark on the held copy: its buttons
+ *             squeeze and open exactly as the holding hand's do, and the
+ *             layer takes its ray away meanwhile (`setClaimed`). One hand
+ *             stays enough.
+ *   PUT BACK  no student press puts it back (T-013: the grip press that
+ *             did made the whole-hand squeeze throw the copy back). It goes
+ *             back to its stand when the beat ends (`leave`), at Skip and
+ *             in the calm view.
  *   CALM      the hands layer lets the copy go where it is; under the
  *             complete glass it is put back on its stand (a covered swap);
  *             the pinch is frozen and opens when the view is live again.
- * The trigger only squeezes after it has been fully open once since the
- * take, so the press that TOOK the heart never pinches it.
+ * Each button squeezes only after IT has been open (under `armBelow` = the
+ * layer's own open value 0.35, well above a resting finger) since the
+ * take, so the press that TOOK the heart never pinches it and a grip held
+ * all along never blocks the trigger.
+ *
+ * ON-HAND DEMONSTRATION (T-013; no text, no colour on the heart: D-058):
+ * held, never shut in this visit and no button pressed for `demo.afterS`
+ * (6 s) since the take or the last squeeze, the holding glove's index
+ * finger curls slowly (`hands.showPinch`, 0.5 Hz) and the LAD's dashed mark
+ * ring swells with it (its radius only); three soft ticks with the first
+ * curls. The same asks for the opening press when the artery has been shut
+ * and latched at the floor for `demo.afterS` with nothing pressed. Any
+ * press stops it at once.
  *
  * Nothing here draws text or changes a tissue colour. The lesson gets
  * events and flags; the strip's clock key is `labelKey` ('realSpeed' at the
@@ -58,6 +82,9 @@
  *   heart.leave()              everything off and as before
  *   heart.skip()               "Skip step": artery open, copy on its stand,
  *                              `done` set
+ *   heart.allowDemo(on)        the lesson keeps the on-hand demonstration
+ *                              back while it reads the lines before the
+ *                              pinch (true again at every enter)
  *   heart.update(delta)        once per frame, AFTER the hands layer
  *   heart.blockedView          H7's callback (T-012): the `heart` interface
  *                              of src/scenes/hands-platelets.js (object,
@@ -69,7 +96,8 @@
  *   events, `emit(what, extra)`: 'heart-taken' { hand, how }, 'artery-shut',
  *     'motion-fell', 'motion-floor', 'artery-open' { auto },
  *     'motion-returning', 'motion-back',
- *     'heart-back' { why: 'put' | 'calm' | 'skip' }
+ *     'heart-back' { why: 'calm' | 'skip' | 'lost' } ('lost': a hand lost
+ *     its tracking and the copy eased home; 'put' is no longer a student act)
  *
  * THE FALL COUNTS AS SEEN AT ITS MIDPOINT. 'motion-fell' (and the flag
  * `fell`) come when the fed area's contraction first drops to the midpoint
@@ -101,9 +129,22 @@ export const HEART_SLICE = Object.freeze({
 	ringM: Object.freeze({ inner: 0.04, outer: 0.047, below: 0.085 }),
 	/** Let go, the copy starts back to its stand after this. */
 	dockDelayS: 0.25,
-	/** The trigger squeezes only after it has been this open since the take;
-	 *  the same value ends the "opening" after a latch (the sim's re-arm). */
-	armBelow: HEART_SQUEEZE.rearmBelow,
+	/** A button squeezes only after it has been this open since the take
+	 *  (or since the press that opened a latch): the layer's own open value
+	 *  (T-013: 0.2 never came back for a finger resting on a trigger). */
+	armBelow: HANDS.openAt,
+	/** THE OTHER HAND: its fingertip or palm this near the LAD's mark on the
+	 *  held copy makes its buttons squeeze too (in / out, metres). */
+	otherM: 0.1,
+	otherOutM: 0.13,
+	/** ON-HAND DEMONSTRATION (T-013): after `afterS` held with nothing
+	 *  pressed (no armed button at or over `quietBelow`: a squeeze that
+	 *  narrows the artery by a third), the holding glove's index curls to
+	 *  `curl` and back once a `periodS` (UI-86: <= 1 Hz; UI-84: slow and
+	 *  smooth) and the LAD's mark ring swells by `markGrow` of its radius
+	 *  with it; `ticks` soft ticks (J.23 ruling 15's `tick`) with the first
+	 *  curls, then none. */
+	demo: Object.freeze({ afterS: 6, quietBelow: 0.3, periodS: 2, curl: 0.8, markGrow: 0.35, ticks: 3, tick: Object.freeze({ strength: 0.15, ms: 12 }) }),
 	/** 'motion-fell': the contraction factor at the midpoint of the sim's
 	 *  fall (its curve at the middle of fallFrom .. fallTo = 20 s without
 	 *  blood: 0.55). It fires again only after the motion has come back to
@@ -113,6 +154,8 @@ export const HEART_SLICE = Object.freeze({
 });
 
 const E = SQUEEZE_EVENT;
+const _mark = new THREE.Vector3();
+const _pt = new THREE.Vector3();
 
 /**
  * @param {{ hands: object, heart: object, beatIndex: () => number,
@@ -181,14 +224,34 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 	let skipped = false;
 	/** The motion is at or under the midpoint of its fall (this dip). */
 	let low = false;
-	/** 'follow' the finger | 'latched' shut | 'opening' until the finger has let go. */
+	/** 'follow' the fingers | 'latched' shut (the fingers may let go). */
 	let latch = 'follow';
-	let fingerArmed = false;
-	let fingerLetGo = false;
+	/** The four buttons that may squeeze: the holding hand's and the other
+	 *  hand's (while it is at the artery). `on`: applies now; `armed`: it
+	 *  has been open since it began to apply (or since a latch opened);
+	 *  `letGo`: open since the shut (its next press opens the latch). */
+	const fingers = [
+		{ who: 'hold', btn: 'trigger', on: false, armed: false, letGo: false, v: 0 },
+		{ who: 'hold', btn: 'grip', on: false, armed: false, letGo: false, v: 0 },
+		{ who: 'other', btn: 'trigger', on: false, armed: false, letGo: false, v: 0 },
+		{ who: 'other', btn: 'grip', on: false, armed: false, letGo: false, v: 0 },
+	];
+	/** The other hand at the artery (the side), and the side the layer has claimed. */
+	let otherAt = null;
+	let claimedSide = null;
+	/** The largest button value in force (pressed or not, armed or not), and
+	 *  the largest of the ARMED ones (a squeeze the student makes now; a
+	 *  button held down since the take, or resting lightly, is not one). */
+	let press = 0;
+	let acting = 0;
 	let input = 0;
+	/** The demonstration: seconds quiet, on, its own clock, ticks sent, the
+	 *  hand that shows it, and what it asks for ('pinch' | 'open' | null). */
+	const demo = { quietS: 0, on: false, t: 0, ticks: 0, hand: null, form: null, shown: 0 };
 	let lastBeat = -1;
 	let pendingHome = false;
-	const counts = { takes: 0, beats: 0, shuts: 0, falls: 0, opens: 0, autoOpens: 0, homes: 0 };
+	let lastRelease = null;
+	const counts = { takes: 0, beats: 0, shuts: 0, falls: 0, opens: 0, autoOpens: 0, homes: 0, demos: 0 };
 	const log = [];
 	function say(what, extra) {
 		log.push(extra ? `${what}:${JSON.stringify(extra)}` : what);
@@ -214,7 +277,8 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 			object: copy.group,
 			radius: S.radiusM,
 			pull: true,
-			sticky: 'grip',
+			// No press lets it go: both buttons are the fingers on the artery (T-013).
+			sticky: 'keep',
 			seat: copy.grip,
 			dock,
 			dockDelayS: S.dockDelayS,
@@ -223,18 +287,22 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 				taken = true;
 				counts.takes++;
 				latch = 'follow';
-				fingerLetGo = false;
-				// The press that took it never pinches: the trigger must open first.
-				fingerArmed = hands.squeeze(hand).trigger < S.armBelow;
+				// The press that took it never pinches: each button must open first.
+				fingersOff();
+				demoReset();
 				// The copy's own beat is heard at the copy from now on.
 				handsSound.beat(copy.group, out.beat);
 				say('heart-taken', { hand, how });
 			},
-			onRelease: (_hand, why) => {
+			onRelease: (hand, why) => {
 				handsSound.drop();
+				demoOff(hand);
+				lastRelease = why;
 				if (why === 'calm' || why === 'hidden') pendingHome = true;
 			},
-			onDock: () => say('heart-back', { why: 'put' }),
+			// Back on its stand after a release that was not a calm state (a lost
+			// hand): no student press lets it go any more.
+			onDock: () => say('heart-back', { why: lastRelease === 'open' ? 'put' : 'lost' }),
 		});
 	}
 	function unregister() {
@@ -258,33 +326,138 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 		}
 	}
 
+	function fingersOff() {
+		for (let i = 0; i < fingers.length; i++) {
+			const f = fingers[i];
+			f.on = f.armed = f.letGo = false;
+			f.v = 0;
+		}
+	}
+	function unclaim() {
+		if (claimedSide) hands.setClaimed(claimedSide, false);
+		claimedSide = null;
+		otherAt = null;
+	}
+	function demoOff(hand = demo.hand) {
+		if (hand && (demo.on || demo.shown)) hands.showPinch(hand, 0);
+		demo.on = false;
+		demo.t = 0;
+		demo.shown = 0;
+		demo.form = null;
+		demo.hand = null;
+	}
+	function demoReset() {
+		demoOff();
+		demo.quietS = 0;
+		demo.ticks = 0;
+	}
+	/** The lesson may keep the demonstration back (while its lines before
+	 *  the pinch are read); allowed by default. */
+	let demoAllowed = true;
+
+	/** The free hand whose fingertip or palm is at the LAD's mark of the
+	 *  copy that `holder` holds, or null. */
+	function otherNear(holder) {
+		const other = holder === 'left' ? 'right' : 'left';
+		if (hands.heldBy(other)) return null;
+		copy.mark.getWorldPosition(_mark);
+		const reach = otherAt === other ? S.otherOutM : S.otherM;
+		let d = Infinity;
+		if (hands.tip(other, _pt)) d = _pt.distanceTo(_mark);
+		if (hands.palm(other, _pt)) d = Math.min(d, _pt.distanceTo(_mark));
+		return d <= reach ? other : null;
+	}
+
+	/** The on-hand demonstration (file comment): after the beat's sim step. */
+	function updateDemo(delta, holder, calm) {
+		const D = S.demo;
+		const atFloor = out.shut && out.motion <= HEART_SQUEEZE.floor + 1e-3;
+		const form = !holder || calm || !demoAllowed ? null : latch === 'follow' && !everShut && !out.shut ? 'pinch' : latch === 'latched' && atFloor ? 'open' : null;
+		if (!form || acting >= D.quietBelow || (demo.on && (demo.form !== form || demo.hand !== holder))) {
+			// Nothing to ask, or the student acts: it stops at once, and waits its full time again.
+			demo.quietS = 0;
+			if (demo.on) demoOff();
+			return;
+		}
+		demo.quietS += delta;
+		if (!demo.on) {
+			if (demo.quietS < D.afterS) return;
+			demo.on = true;
+			demo.t = 0;
+			demo.ticks = 0;
+			demo.hand = holder;
+			demo.form = form;
+			counts.demos++;
+		}
+		const before = demo.t / D.periodS;
+		demo.t += delta;
+		const ph = demo.t / D.periodS;
+		// Open -> curled -> open once a period, smooth at both ends.
+		demo.shown = 0.5 - 0.5 * Math.cos(2 * Math.PI * ph);
+		hands.showPinch(holder, D.curl * demo.shown);
+		// A soft tick at each of the first curls' deepest point (its seen twin: the curl).
+		if (demo.ticks < D.ticks && Math.floor(before - 0.5) !== Math.floor(ph - 0.5)) {
+			hands.pulse(holder, D.tick.strength, D.tick.ms);
+			demo.ticks++;
+		}
+	}
+
 	function update(delta) {
 		if (!active) return;
 		const state = getSessionState();
 		const calm = state.calm || state.visibility !== 'visible' || !hands.enabled;
 		const holder = hands.holderOf(S.id);
 		input = 0;
+		press = 0;
+		acting = 0;
+		// The other hand at the artery: its buttons count, its ray is taken meanwhile.
+		const other = holder && !calm ? otherNear(holder) : null;
+		if (other !== otherAt) {
+			unclaim();
+			if (other && hands.setClaimed(other, true)) otherAt = claimedSide = other;
+		}
 		if (holder && !calm) {
-			const t = hands.squeeze(holder).trigger;
-			if (!fingerArmed) fingerArmed = t < S.armBelow;
+			let opened = false;
+			for (let i = 0; i < fingers.length; i++) {
+				const f = fingers[i];
+				const side = f.who === 'hold' ? holder : otherAt;
+				const sq = side ? hands.squeeze(side) : null;
+				if (!sq || !sq.tracked) {
+					f.on = f.armed = f.letGo = false;
+					f.v = 0;
+					continue;
+				}
+				// A button that begins to count must open first (the press that took the copy, a hand that arrives pressed).
+				if (!f.on) {
+					f.on = true;
+					f.armed = f.letGo = false;
+				}
+				f.v = f.btn === 'grip' ? sq.grip : sq.trigger;
+				if (f.v > press) press = f.v;
+				if (!f.armed && f.v < S.armBelow) f.armed = true;
+				if (f.armed && f.v > acting) acting = f.v;
+				if (latch === 'latched') {
+					if (f.v < HANDS.openAt) f.letGo = true;
+					else if (f.letGo && f.v >= HANDS.closeAt) opened = true;
+				} else if (f.armed && f.v > input) input = f.v;
+			}
 			if (latch === 'latched') {
-				input = 1;
-				if (t < HANDS.openAt) fingerLetGo = true;
-				else if (fingerLetGo && t >= HANDS.closeAt) latch = 'opening';
-				if (latch === 'opening') input = 0;
-			} else if (latch === 'opening') {
-				if (t < S.armBelow) latch = 'follow';
-			} else if (fingerArmed) input = t;
-		} else if (!holder) {
-			// Not in a hand: the fingers are off the artery.
-			latch = 'follow';
-			fingerArmed = false;
-			fingerLetGo = false;
+				if (opened) {
+					// The press that opens it; every button opens before it squeezes again.
+					latch = 'follow';
+					for (let i = 0; i < fingers.length; i++) fingers[i].armed = false;
+					input = 0;
+				} else input = 1;
+			}
+		} else {
+			// Not in a hand (the fingers are off the artery), or a calm state.
+			if (!holder) latch = 'follow';
+			fingersOff();
 		}
 		const ev = pinch.update(delta, input, calm).events;
 		if (ev & E.shut) {
 			latch = 'latched';
-			fingerLetGo = false;
+			for (let i = 0; i < fingers.length; i++) fingers[i].letGo = false;
 			everShut = true;
 			counts.shuts++;
 			say('artery-shut');
@@ -301,7 +474,9 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 		}
 		if (ev & E.down) say('motion-floor');
 		if (ev & E.autoOpen) {
-			latch = 'opening';
+			// Open by itself: a new pinch needs each button to open first.
+			latch = 'follow';
+			for (let i = 0; i < fingers.length; i++) fingers[i].armed = false;
 			released = true;
 			counts.autoOpens++;
 			say('artery-open', { auto: true });
@@ -312,8 +487,11 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 		}
 		if (ev & E.returning) say('motion-returning');
 		if (ev & E.back) say('motion-back');
+		updateDemo(delta, holder, calm);
 		syncBase();
 		show(1);
+		// The demonstration swells the LAD's dashed mark ring (its radius: never a tissue colour, D-058).
+		if (demo.on) copy.material.uniforms.uLocator.value.w *= 1 + S.demo.markGrow * demo.shown;
 		// The overlay is read through its legend (bio build review 5).
 		if (out.overlay > 0 !== overlayOn) {
 			overlayOn = !overlayOn;
@@ -410,7 +588,12 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 			taken = everShut = fell = released = skipped = false;
 			low = false;
 			latch = 'follow';
-			fingerArmed = fingerLetGo = pendingHome = false;
+			pendingHome = false;
+			fingersOff();
+			unclaim();
+			demoReset();
+			demoAllowed = true;
+			lastRelease = null;
 			lastBeat = beatIndex();
 			active = true;
 			register();
@@ -426,6 +609,9 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 		leave() {
 			if (!active) return;
 			if (hands.holderOf(S.id)) hands.release(S.id, 'forced');
+			demoReset();
+			unclaim();
+			fingersOff();
 			unregister();
 			active = false;
 			handsSound.stop();
@@ -449,13 +635,25 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 			pinch.skip();
 			low = false;
 			latch = 'follow';
-			fingerArmed = fingerLetGo = false;
+			fingersOff();
+			unclaim();
+			demoReset();
 			skipped = true;
 			released = true;
 			show(1);
 			// The copy goes to its stand at once: call it under a page change or a fade.
 			home('skip');
 			return true;
+		},
+		/** The lesson keeps the on-hand demonstration back (false) while its
+		 *  lines before the pinch are read, and lets it run (true) from the
+		 *  line that asks for the act; true after every `enter()`. */
+		allowDemo(on) {
+			demoAllowed = !!on;
+			if (!demoAllowed) {
+				demo.quietS = 0;
+				if (demo.on) demoOff();
+			}
 		},
 		update,
 		get active() {
@@ -508,8 +706,12 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 				state: g ? g.state : null,
 				atDock: g ? g.atDock : null,
 				latch,
-				fingerArmed,
+				fingers: fingers.map((f) => ({ who: f.who, btn: f.btn, on: f.on, armed: f.armed, letGo: f.letGo, v: Math.round(f.v * 100) / 100 })),
+				otherAt,
+				press: Math.round(press * 100) / 100,
+				acting: Math.round(acting * 100) / 100,
 				input: Math.round(input * 100) / 100,
+				demo: { on: demo.on, form: demo.form, allowed: demoAllowed, quietS: Math.round(demo.quietS * 10) / 10, shown: Math.round(demo.shown * 100) / 100, ticks: demo.ticks },
 				labelKey: out.labelKey,
 				timeScale: out.timeScale,
 				pinch: {

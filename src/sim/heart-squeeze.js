@@ -78,8 +78,11 @@ export const HEART_SQUEEZE = Object.freeze({
 	 *  finger; claims nothing). */
 	openBelow: 0.8,
 	/** After the model has opened by itself the fingers must let go to
-	 *  under this before a new pinch counts (design; claims nothing). */
-	rearmBelow: 0.2,
+	 *  under this before a new pinch counts (design; claims nothing).
+	 *  T-013: 0.35, the hands layer's own "open" value (was 0.2: a finger
+	 *  that rests on a real trigger may never read under 0.2), so the band
+	 *  0.35 .. 0.9 is the hysteresis between a let-go and a shut. */
+	rearmBelow: 0.35,
 	/** Resting flow unchanged up to this diameter narrowing (F-065, F-187:
 	 *  the same from 17 % to 87 %; the lesson's plateau value). */
 	flatTo: FLOW_PLATEAU_NARROWING,

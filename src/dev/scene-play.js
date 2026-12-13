@@ -89,7 +89,10 @@
  * noreplay (H8: «Дараах» on the offer page), same (HT: the same chip on
  * both twins, then one swapped), nochip (HT: no chip until the result
  * asks for one), norerun (HT: nothing at the offer), refuse (the rescue's
- * and the lab's `enter` say no: the V4 steps are played). `skips=<beat>`
+ * and the lab's `enter` say no: the V4 steps are played), dawdle (T-013:
+ * at the first showing of every line of H1 / HT that waits for an act the
+ * student waits until the thing is pointed at and the Skip chip is out;
+ * report `dawdle`). `skips=<beat>`
  * with the stand-in: that beat is left by the student's Skip as on the
  * world's own surface (H8-01 / HT-01 once the tray / the lab is in).
  * Run with
@@ -748,6 +751,13 @@ function makeHandsStub(stage, { fallS = 2.5, floorS = 1.5, backS = 2, refuse = f
 		actWhite,
 		actTime,
 		actPlates,
+		/** The world's drawn hint (J.23 ruling 15), recorded: [what, level, ms]. */
+		hints: [],
+		hint(what, level) {
+			this.hints.push([what, level, performance.now()]);
+			if (this.hints.length > 200) this.hints.shift();
+			return true;
+		},
 		onboard() {
 			calls.push('onboard');
 			pair = true;
@@ -1886,10 +1896,35 @@ export function startDevScene(globals, frameHooks, options) {
 			driver.handAt = t + 350;
 			return true;
 		};
+		/**
+		 * `hs=dawdle` (T-013): at the FIRST showing of each line of H1 / HT
+		 * that waits for an act, the student does nothing until the way on is
+		 * shown (V5_WAY of hands-beats.js: the thing pointed at by the world's
+		 * hint, level 1; the Skip chip out), at most 40 s, then acts. Report
+		 * `dawdle`: per line the seconds to each. True = act now.
+		 */
+		const dawdled = (id) => {
+			if (!HS.has('dawdle')) return true;
+			const w = driver.dawdle || (driver.dawdle = { id: null, t0: 0, point: null, chip: null, done: new Set() });
+			if (w.done.has(id)) return true;
+			if (w.id !== id) Object.assign(w, { id, t0: t, point: null, chip: null });
+			const sec = (t - w.t0) / 1000;
+			if (w.point === null && handStub.hints.some((h) => h[1] === 1 && h[2] >= w.t0)) w.point = round1(sec);
+			const chipMesh = stage.bar && stage.bar.group ? stage.bar.group.getObjectByName('UI_SkipChip') : null;
+			if (w.chip === null && chipMesh && chipMesh.visible) w.chip = round1(sec);
+			if ((w.point === null || w.chip === null) && sec < 40) return false;
+			w.done.add(id);
+			(result.dawdle = result.dawdle || []).push({ step, line: id, pointS: w.point, chipS: w.chip });
+			return true;
+		};
 		if (step === 'H1-01') {
-			if (is('HAND.cap.1')) handStub.act('take');
-			else if (is('HAND.cap.5')) handStub.act('shut');
-			else if (is('HAND.cap.8') || (is('HAND.fbr.5') && HS.has('mid'))) handStub.act('open');
+			if (is('HAND.cap.1')) {
+				if (dawdled('HAND.cap.1')) handStub.act('take');
+			} else if (is('HAND.cap.5')) {
+				if (dawdled('HAND.cap.5')) handStub.act('shut');
+			} else if (is('HAND.cap.8')) {
+				if (dawdled('HAND.cap.8')) handStub.act('open');
+			} else if (is('HAND.fbr.5') && HS.has('mid')) handStub.act('open');
 			else if (is('HAND.cap.6') && HS.has('early') && !driver.handEarly) {
 				// Let go 0.7 s after the shut: before the fall (the HAND.fbr.4 path).
 				driver.handEarly = true;
@@ -1964,7 +1999,7 @@ export function startDevScene(globals, frameHooks, options) {
 			const st = lab.status();
 			const d = driver.ht || (driver.ht = { queue: null, offer: 0 });
 			if (!d.queue) {
-				if (!is('TWIN.pan.1')) return true;
+				if (!is('TWIN.pan.1') || !dawdled('TWIN.pan.1')) return true;
 				// The first run's chips; the fixed heredity chip tried once.
 				d.queue = HS.has('nochip') ? [] : HS.has('same') ? [['chip', { twin: 'A', chip: 'move' }], ['chip', { twin: 'B', chip: 'move' }]] : [['chip', { twin: 'B', chip: 'move' }], ['locked', { twin: 'A', chip: 'family' }], ['chip', { twin: 'B', chip: 'fruit' }]];
 			}
@@ -1985,7 +2020,7 @@ export function startDevScene(globals, frameHooks, options) {
 				else if (st.runs === 2) swap('fruit', 'noSmoke');
 				return true;
 			}
-			if (is('TWIN.cap.1') && st.phase === 'setup') handStub.actTwin('pull');
+			if (is('TWIN.cap.1') && st.phase === 'setup' && dawdled('TWIN.cap.1')) handStub.actTwin('pull');
 			return true;
 		}
 		return false;
