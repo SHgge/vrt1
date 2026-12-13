@@ -288,6 +288,19 @@ export const V5_HT = Object.freeze({
 	behindS: 60,
 });
 
+/** THE WAY ON (T-013, D-063 (2): on the owner's first try a student stood
+ *  at a wait of HT and did not know how to go on). At every line of H1, H5,
+ *  H6, H7, H8 and HT that waits for the student's act (H5-H7 draw the ring
+ *  themselves: their module's `hint`), the thing to act on is pointed at
+ *  `pointS` after the line is shown (the world's drawn hint, level 1: a
+ *  slow ring at the thing, three soft ticks; again after the line is put
+ *  back), and the Skip chip (D-053 / D-054, J.21 ruling 3 (b)) is out
+ *  `skipS` after the line FIRST stood (lesson seconds: frozen in a calm
+ *  state), until the act came. UI-86's ladder runs on as before (its hint
+ *  2, the ghost hand; its hint 3). Design values; DC-101 asks whether they
+ *  are early enough and not pushy. */
+export const V5_WAY = Object.freeze({ pointS: 2, skipS: 10 });
+
 /**
  * @param {{ stage: object, world: object, log: object, route: string,
  *   plateChapter: (moment: string) => void, mark: (key: string) => void,
@@ -508,6 +521,68 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 		ts.named.add(chip);
 		ts.mid.push({ id: row, note: 'TWIN.note.1' });
 	}
+	// ── The way on (V5_WAY): H1, H5, H6, H7, H8 and HT ──────────────────────
+	/** The hint names H5-H7 draw themselves (their module's `hint`: the
+	 *  world's drawn hint, src/core/hands-hint.js, knows slices A-C only). */
+	const WAY_OF = Object.freeze({ 'white-take': 'white', 'white-in': 'white', 'white-swallow': 'white', measure: 'time', turn: 'time', wipe: 'time', platelet: 'platelets' });
+	const WAY_SURFACES = ['white', 'time', 'platelets'];
+	/** The world's drawn hint for `ask` (a name, or a function of the state)
+	 *  at `level` (0 = off): the world's own, and the H5-H7 module whose
+	 *  name it is (the others off). Returns the name pointed at. */
+	function point(ask, level) {
+		const what = level > 0 ? (typeof ask === 'function' ? ask() : ask) : null;
+		if (hs().hint) hs().hint(what, level);
+		for (let i = 0; i < WAY_SURFACES.length; i++) {
+			const s = hs()[WAY_SURFACES[i]];
+			const mod = s && s.module;
+			if (mod && mod.hint) mod.hint(what && WAY_OF[what] === WAY_SURFACES[i] ? what : null, what ? level : 0);
+		}
+		return what;
+	}
+	/** A beat with the way on runs; the ask line that waits ({ id, ask, t:
+	 *  seconds since it first stood, pt: since it was last put, pointed,
+	 *  cur: the name pointed at (an ask that follows the state is pointed
+	 *  again when its name changes) }). */
+	let wayOn = false;
+	let way = null;
+	/** Who wants the Skip chip out: the beat's own rule, the way's timer. */
+	const chip = { beat: false, way: false };
+	function setChip(who, on) {
+		chip[who] = !!on;
+		stage.ui.showSkip(chip.beat || chip.way);
+	}
+	/** A line was put (`line()`): an ask of a way beat opens its way, or
+	 *  points again when the same line is put back. A watched line leaves
+	 *  the way as it is (a line read in between: the act is still owed). */
+	function wayLine(id, ask) {
+		if (!wayOn || !ask) return;
+		if (way && way.id === id) {
+			way.pt = 0;
+			way.pointed = false;
+			return;
+		}
+		wayClose();
+		way = { id, ask, t: 0, pt: 0, pointed: false, cur: null };
+	}
+	/** The act came (or the beat ends): the pointer off, the way's chip in. */
+	function wayClose() {
+		if (!way) return;
+		if (way.pointed) point(null, 0);
+		way = null;
+		if (chip.way) setChip('way', false);
+	}
+	function wayBegin() {
+		wayOn = true;
+		way = null;
+		chip.beat = chip.way = false;
+	}
+	function wayEnd() {
+		wayClose();
+		wayOn = false;
+		chip.beat = chip.way = false;
+		stage.ui.showSkip(false);
+	}
+
 	const emitStage = stage.emit;
 	stage.emit = (e) => {
 		if (e && e.type === 'hands') seen(e);
@@ -540,7 +615,7 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 		// Hint 1 (and 3) of a line with its own hint row (WCEL.h1.1, TIME.h1.1,
 		// PLAT.h1.1): in the page's hint line.
 		if (h1 && level !== 2 && stage.shown) stage.setHint(level === 0 ? null : rowLines(h1).join(' '));
-		if (hs().hint) hs().hint(typeof ask === 'function' ? ask() : ask, level);
+		point(ask, level);
 		if (level !== 2) return;
 		playCue('SND-UI-HINT2', { count: 1 });
 		if (ts && ts.hint2 === null) ts.hint2 = now();
@@ -561,6 +636,7 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 		else stage.show('caption', cap(l, { value, term }));
 		ctx.page(ask ? { type: 'find', chars, hint: hinter(ask, h1) } : { type: 'watch', chars, hints: false });
 		if (noteId) pinNote(noteId);
+		wayLine(id, ask);
 		return readingAllowance(chars);
 	}
 	const put = (ctx, l) => {
@@ -621,6 +697,8 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 				t0 = now();
 				R = Math.max(put(ctx, l), stand());
 			}
+			// The act came: its way closes (the pointer off, the way's chip in).
+			if (l.ask) wayClose();
 		}
 		return false;
 	}
@@ -699,7 +777,7 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 		const chip = rs.bandOut >= V5_H8.skipAfterBandOuts && !rs.stent;
 		if (chip !== rs.chip) {
 			rs.chip = chip;
-			stage.ui.showSkip(chip);
+			setChip('beat', chip);
 		}
 		return null;
 	}
@@ -765,7 +843,7 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 	 *  at once); `opened` then says whether the section is in its end state. */
 	function awayRescue(skipped) {
 		endH8(skipped);
-		stage.ui.showSkip(false);
+		wayEnd();
 		setLayer(null);
 		go.shortened(false);
 		const r = rescue();
@@ -1147,12 +1225,17 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 				mark('H1');
 				let intro = true;
 				let e = null;
+				// T-013: the way on at each act (V5_WAY); the copy's on-hand
+				// demonstration waits until the line that asks for the pinch.
+				wayBegin();
+				if (h.allowDemo) h.allowDemo(false);
 				try {
 					for (;;) {
-						// Take the copy (again after a put-back or a calm view).
+						// Take the copy (again after a calm view or a lost hand).
 						if (!h.held) {
 							line(ctx, 'HAND.cap.1', x.firstS === null ? null : n1, 'take');
 							await acted(ctx, await hand(ctx, ['heart-taken'], POLL.taken));
+							wayClose();
 							if (x.firstS === null) {
 								x.firstS = r1(now() - x.t0);
 								x.atS = lessonSeconds();
@@ -1168,9 +1251,11 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 								if (e) break;
 							}
 						}
+						if (h.allowDemo) h.allowDemo(true);
 						if (!e) {
 							line(ctx, 'HAND.cap.5', n1, 'pinch');
 							e = await hand(ctx, ['artery-shut', 'heart-back'], POLL.shut);
+							wayClose();
 						}
 						if (e.what !== 'artery-shut') continue;
 						await acted(ctx, e);
@@ -1185,7 +1270,7 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 						await acted(ctx, e);
 						x.early++;
 						await ctx.sleep(line(ctx, 'HAND.fbr.4', n1));
-						if (x.early >= V5_H1.skipAfterEarly) stage.ui.showSkip(true);
+						if (x.early >= V5_H1.skipAfterEarly) setChip('beat', true);
 					}
 					x.fell = true;
 					sndStop();
@@ -1203,6 +1288,7 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 						if (!e) {
 							line(ctx, 'HAND.cap.8', n2, 'open');
 							e = await hand(ctx, ['artery-open'], POLL.open);
+							wayClose();
 						}
 					}
 					if (e.auto) x.auto++;
@@ -1231,7 +1317,7 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 						break;
 					}
 				} finally {
-					stage.ui.showSkip(false);
+					wayEnd();
 					// Left before its end (Skip, «Дахин», the lesson's stop): the copy away.
 					if (ctx.aborted) away(true);
 				}
@@ -1269,10 +1355,15 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 					go.notesOverWorld(true);
 					x.t0 = now();
 					mark('H5');
+					// T-013: the way on at each act (V5_WAY: the cell, the seam, the
+					// droplet pointed at; the Skip chip out after a few seconds).
+					wayBegin();
 					await say(ctx, whiteLines(), { tick: tickWhite, shown: shownOf.h5 });
+					wayEnd();
 					if (!x.acts) await acted(ctx, {});
 					mark('H5end');
 				} finally {
+					wayEnd();
 					if (ctx.aborted) {
 						endH5(true);
 						if (go.stopping() && W.active === true && W.leave) W.leave();
@@ -1338,10 +1429,15 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 					setLayer(['NOTE.note.7', 'TIME.note.1'], 'L3');
 					x.t0 = now();
 					mark('H6');
+					// T-013: the way on at each act (V5_WAY: the station, the knob,
+					// the lining pointed at; the Skip chip out after a few seconds).
+					wayBegin();
 					await say(ctx, timeLines(), { tick: tickTime, shown: shownOf.h6 });
+					wayEnd();
 					if (!x.acts) await acted(ctx, {});
 					mark('H6end');
 				} finally {
+					wayEnd();
 					if (ctx.aborted) {
 						endH6(true);
 						if (go.stopping() && T.active === true && T.leave) T.leave();
@@ -1408,7 +1504,11 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 					x.t0 = now();
 					mark('H7');
 					setLayer(['NOTE.note.33'], 'L3');
+					// T-013: the way on at the act (V5_WAY: a chip on the tray, then
+					// the torn patch pointed at; the Skip chip out after a few seconds).
+					wayBegin();
 					await say(ctx, platesLines(pinched), { tick: tickPlates, shown: shownOf.h7 });
+					wayEnd();
 					// «зүрхний шигдээс» has had its first use: V.note.16 the next line's note.
 					world.setInfarctShown(true);
 					mark('H7infarct');
@@ -1422,6 +1522,7 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 					await go.embolus(ctx, V5_H7.embolusRows, V5_H7.embolusS);
 					mark('H7end');
 				} finally {
+					wayEnd();
 					if (ctx.aborted) {
 						endH7(true);
 						if (go.stopping()) awayPlates();
@@ -1486,6 +1587,10 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 					setLayer(['RESC.note.5'], 'L3', () => !!rs && rs.called && !rs.flow);
 					x.t0 = now();
 					mark('H8');
+					// T-013: the way on at each act (V5_WAY: the pad, the torquer, the
+					// inflator pointed at; the Skip chip out after a few seconds). The
+					// beat's own chip (a needle that keeps leaving the band) joins it.
+					wayBegin();
 					await say(ctx, rescueLines(true), { tick: tickRescue, shown: x.shown });
 					endRun();
 					if (!x.acts) await acted(ctx, {});
@@ -1562,9 +1667,13 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 					await settle(ctx);
 					x.t0 = now();
 					mark('HT');
+					// T-013: the way on at each act (V5_WAY: the chip, the handle
+					// pointed at; the Skip chip out after a few seconds).
+					wayBegin();
 					// Chips first; a student who places none gets the hints, then
 					// the beat goes on (the pull is never refused for good).
 					await say(ctx, [{ id: 'TWIN.pan.1', note: 'TWIN.note.1', ask: 'chip', done: () => x.chips > 0 || x.pulls > 0 || (x.hint2 !== null && now() - x.hint2 >= V5_HT.noChipS) }], { tick: tickTwin });
+					wayClose();
 					// REQUIRED before the lever (bio A.4): each twin stands for 100 people.
 					await say(ctx, [{ id: 'TWIN.pan.2', note: 'TWIN.note.1' }], { tick: tickTwin });
 					hold(false);
@@ -1574,6 +1683,7 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 						// The pull, to its result (a result that came while a line was
 						// read is taken up here).
 						await say(ctx, [{ id: 'TWIN.cap.1', note: 'NOTE.note.12', ask: 'pull', done: () => x.results > n }], { tick: tickTwin });
+						wayClose();
 						n = x.results;
 						const cur = x.result;
 						const r0 = x.resets;
@@ -1592,11 +1702,12 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 							// No chip on either twin: the beat's point is a habit. One
 							// more run with a chip is asked for (the Skip chip after two).
 							x.empty++;
-							if (x.empty >= V5_HT.skipAfterEmpty) stage.ui.showSkip(true);
+							if (x.empty >= V5_HT.skipAfterEmpty) setChip('beat', true);
 							await say(ctx, [{ ...offer, ask: 'chip', done: again }], { tick: tickTwin });
+							wayClose();
 							continue;
 						}
-						stage.ui.showSkip(false);
+						setChip('beat', false);
 						// Offered, never required; TWIN.fbr.3 last (a rerun begun while
 						// it stands still counts).
 						const last = { id: 'TWIN.fbr.3', note: 'TWIN.note.1' };
@@ -1610,7 +1721,7 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 					if (!x.acts) await acted(ctx, {});
 					mark('HTend');
 				} finally {
-					stage.ui.showSkip(false);
+					wayEnd();
 					if (t.focus) t.focus(null);
 					if (ctx.aborted) endHT(true);
 				}
@@ -1666,6 +1777,16 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 		},
 		/** Per frame while the lesson clock runs (no allocation). */
 		update(delta) {
+			// The way on (V5_WAY): the thing pointed at, then the Skip chip.
+			if (way) {
+				way.t += delta;
+				way.pt += delta;
+				if (!way.pointed && way.pt >= V5_WAY.pointS) {
+					way.pointed = true;
+					way.cur = point(way.ask, 1);
+				} else if (way.pointed && typeof way.ask === 'function' && way.ask() !== way.cur) way.cur = point(way.ask, 1);
+				if (!chip.way && way.t >= V5_WAY.skipS) setChip('way', true);
+			}
 			if (m) {
 				const h = heart();
 				if (h.held) m.handS += delta;
@@ -1681,7 +1802,7 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 		 *  W4 = the white cell's block and the time wheel away (H5 enters the
 		 *  close-up again), W5 = the platelet tray and the copy away. */
 		restart(moment) {
-			stage.ui.showSkip(false);
+			wayEnd();
 			if (moment === 'W4') {
 				go.notesOverWorld(false);
 				w5 = t6 = null;

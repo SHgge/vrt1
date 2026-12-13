@@ -1561,8 +1561,21 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				await watch(ctx, 'full', thanks, Math.max(V4_TIMES.thanksS, readingAllowance(charsOf(thanks))));
 				const body = fill('V7-02.fbr.2', emergencyValues());
 				const fin = { id: 'finish', label: STRINGS['NAV.btn.4'] };
-				show(ctx, 'full', panel(body, { buttons: [fin] }), { hint: { button: 'finish' } });
+				const end = show(ctx, 'full', panel(body, { buttons: [fin] }), { hint: { button: 'finish' } });
+				// T-013 (V5_WAY, the hands route's last "next stage"): the button is
+				// outlined from R (its reading allowance; lesson seconds, frozen in
+				// calm), not first at the ladder's hint 2 (R + 16 s). V4 unchanged.
+				let finished = false;
+				if (handsOn())
+					ctx.sleep(readingAllowance(charsOf(end))).then(
+						() => {
+							if (!finished && stage.shown) stage.pulse('finish');
+						},
+						() => {},
+					);
 				await ctx.waitPress('finish');
+				finished = true;
+				if (handsOn()) stage.pulse(null);
 				sound.music(false);
 				playCue('SND-S5-FINISH');
 				stage.show(null);

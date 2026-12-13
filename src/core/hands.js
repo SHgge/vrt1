@@ -97,7 +97,10 @@
  *                     true = a press of either finger button lets go;
  *                     'grip' / 'trigger' = only that button's press does
  *                     (the other one is then free, e.g. the trigger as an
- *                     analog squeeze on the thing held)
+ *                     analog squeeze on the thing held); 'keep' = NO press
+ *                     lets go (both buttons free for the thing held: slice
+ *                     A's whole-hand squeeze, T-013); it leaves the hand
+ *                     only by `release()`, a calm state or a lost hand
  *         seat        an Object3D inside `object`: taken (or pulled), the
  *                     object settles with this anchor ON the glove's palm
  *                     anchor, place and attitude (the art's `grip` anchor)
@@ -138,6 +141,14 @@
  *       world position of the palm point / the fingertip (last frame)
  *   hands.gripOf(hand) -> Object3D | null   the tracked hand's grip space
  *       (the glove's parent): for something drawn WITH the hand
+ *   hands.showPinch(hand, v)   an ON-HAND DEMONSTRATION (T-013): the
+ *       glove's index curls at least `v` (0..1) whatever the trigger reads,
+ *       until set back to 0; nothing is pressed by it. Calm and a lost hand
+ *       set it back to 0
+ *   hands.setClaimed(hand, on)   a slice uses this FREE hand's buttons on
+ *       the thing another hand holds (slice A: the other hand's finger at
+ *       the artery): no ray, its trigger presses nothing, nothing lights or
+ *       is taken. Calm, a lost hand and a grab clear it
  *   hands.holderOf(id) -> 'left' | 'right' | null
  *   hands.heldBy(hand) -> id | null
  *   hands.release(handOrId, why = 'forced') -> boolean
@@ -469,6 +480,9 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 			by: null,
 			/** Sticky hold: the taking button has been let go once. */
 			armed: false,
+			/** The demonstrated index curl (`showPinch`) and the claim (`setClaimed`). */
+			pinchShown: 0,
+			claimed: false,
 			palm: new THREE.Vector3(),
 			tip: new THREE.Vector3(),
 			origin: new THREE.Vector3(),
@@ -553,7 +567,7 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 		h.edge = (h.closedT && !wasT) || (h.closedG && !wasG);
 		h.edgeBy = h.closedG && !wasG ? 'grip' : 'trigger';
 		h.glove.setGrip(h.held || h.pulling ? 1 : g);
-		h.glove.setPinch(t);
+		h.glove.setPinch(t > h.pinchShown ? t : h.pinchShown);
 		grip.updateWorldMatrix(true, false);
 		ray.updateWorldMatrix(true, false);
 		h.glove.palm.getWorldPosition(h.palm);
@@ -586,7 +600,7 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 			center: spec.center ? spec.center.clone() : new THREE.Vector3(),
 			pull: spec.pull === undefined ? radius <= HANDS.pullMaxRadiusM : !!spec.pull,
 			/** false, or which press lets go: 'any' | 'grip' | 'trigger'. */
-			sticky: spec.sticky === 'grip' || spec.sticky === 'trigger' ? spec.sticky : spec.sticky ? 'any' : false,
+			sticky: spec.sticky === 'grip' || spec.sticky === 'trigger' || spec.sticky === 'keep' ? spec.sticky : spec.sticky ? 'any' : false,
 			/** The seat anchor's place and attitude in the object's own frame. */
 			seat: null,
 			seatPos: new THREE.Vector3(),
@@ -753,6 +767,7 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 	}
 
 	function take(h, g, how) {
+		h.claimed = false;
 		lift(g);
 		g.object.updateWorldMatrix(true, false);
 		g.offset.copy(h.grip.matrixWorld).invert().multiply(g.object.matrixWorld);
@@ -1179,6 +1194,11 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 			}
 			if (!live || !h.tracked) {
 				if (h.held || h.pulling || h.turning) letGo(h, !h.tracked ? 'lost' : why);
+				h.claimed = false;
+				if (h.pinchShown) {
+					h.pinchShown = 0;
+					h.glove.setPinch(h.sq.trigger);
+				}
 				light(h, null, null);
 				suppress(h, false);
 				stepTouch(h, false);
@@ -1208,7 +1228,8 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 				else letGo(h, 'open');
 			}
 
-			if (h.held || h.pulling || h.turning) {
+			if (h.held || h.pulling || h.turning || h.claimed) {
+				// (A claimed free hand works on what another hand holds: no ray, nothing lit or taken.)
 				light(h, null, null);
 				suppress(h, true);
 			} else {
@@ -1350,6 +1371,21 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 			const h = hands[hand];
 			return h && h.tracked ? h.grip : null;
 		},
+		showPinch(hand, v) {
+			const h = hands[hand];
+			if (!h) return false;
+			const k = v > 0 ? (v < 1 ? v : 1) : 0;
+			if (k === h.pinchShown) return true;
+			h.pinchShown = k;
+			if (h.tracked) h.glove.setPinch(h.sq.trigger > k ? h.sq.trigger : k);
+			return true;
+		},
+		setClaimed(hand, on) {
+			const h = hands[hand];
+			if (!h) return false;
+			h.claimed = !!on && h.tracked && !h.held && !h.pulling && !h.turning;
+			return h.claimed;
+		},
 		holderOf(id) {
 			const g = findGrabbable(id);
 			return g && g.state === 'held' ? g.hand : null;
@@ -1391,6 +1427,8 @@ export function startHands({ renderer, scene, camera, interactions = null, core 
 				litHow: h.lit ? h.litHow : null,
 				zone: h.zone ? h.zone.id : null,
 				by: h.by,
+				pinchShown: Math.round(h.pinchShown * 100) / 100,
+				claimed: h.claimed,
 				glove: h.glove.group.userData.placeholder ? 'placeholder' : 'art',
 			});
 			return {

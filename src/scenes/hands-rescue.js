@@ -35,9 +35,12 @@
  *                under the hand. One haptic tick per stroke, one neutral
  *                stop when it is across.
  *   THE BALLOON  the inflator. TAKE it (sticky, it sits in the fist); the
- *                TRIGGER's analog value is the squeeze, the needle follows
- *                the model's pressure, the hand feels the model's
- *                resistance. The needle in the green band for the hold
+ *                squeeze is analog: the larger of the TRIGGER and the GRIP
+ *                (T-013: a first-timer squeezes a thing in the hand with
+ *                the whole hand), each counting once IT has been open (under
+ *                the layer's 0.35, well above a resting finger) since the
+ *                take; the needle follows the model's pressure, the hand
+ *                feels the model's resistance. The needle in the green band for the hold
  *                (5 s in total, the finger may rest) opens the stent; LET
  *                GO and the balloon comes down and leaves, the stent stays,
  *                the flow returns.
@@ -48,10 +51,13 @@
  *                RESC.tmpl.1). `facts` and `skill` are this module's own
  *                objects: the sim's, less what a pause caused (see CALM).
  *                Read THEM, never `out.facts` / `out.skill`.
- * Letting go: a GRIP press puts the inflator down (as in slice A, J.24
- * ruling 3; the trigger never does); the torquer, which never leaves its
- * rail, is let go by moving the hand away. Progress is never lost by
- * letting go.
+ * Letting go: NO press puts the inflator down (T-013, as slice A since
+ * af6309d: its hold is sticky 'keep'; with 'grip' the whole-hand squeeze
+ * put the pump down in the middle of the hold and the needle fell). It goes
+ * back to the tray when the flow is back, at Skip and in a pause. The
+ * torquer, which never leaves its rail, is let go by moving the hand away
+ * (its hold is sticky 'keep' too: no let-go and no second take at every
+ * stroke). Progress is never lost by letting go.
  *
  * CALM (and the layer switched off): everything freezes (the sim is updated
  * with `calm`), the layer lets a held tool go where it is, the inflator is
@@ -198,11 +204,13 @@ export const RESCUE_SLICE = Object.freeze({
 	wire: Object.freeze({ gain: 1, grabM: 0.06, leaveM: 0.25, backlashM: 0.012, tick: Object.freeze([0.4, 20]), stop: Object.freeze([0.7, 45]) }),
 	/** The inflator: grab sphere round its handle; its base on the tray, a
 	 *  little nearer than the work point (`nearM`: steeper under the eye);
-	 *  the trigger squeezes only after it has been this open since the take;
+	 *  a button squeezes only after it has been this open since the take
+	 *  (the layer's own open value; T-013: 0.2 never came back for a finger
+	 *  resting on the trigger);
 	 *  settling into the fist and back upright; the resistance is pulsed
 	 *  (UI-72: no pulse over 100 ms, a rest after `runS` of it); the stop
 	 *  when the stent is open. */
-	inflator: Object.freeze({ grabM: 0.055, restY: 0.062, nearM: 0.02, armBelow: 0.2, seatS: 0.12, unseatS: 0.3, dockDelayS: 0.25, resist: Object.freeze({ everyS: 0.1, ms: 30, runS: 5, restS: 0.3 }), open: Object.freeze([0.6, 40]) }),
+	inflator: Object.freeze({ grabM: 0.055, restY: 0.062, nearM: 0.02, armBelow: HANDS.openAt, seatS: 0.12, unseatS: 0.3, dockDelayS: 0.25, resist: Object.freeze({ everyS: 0.1, ms: 30, runS: 5, restS: 0.3 }), open: Object.freeze([0.6, 40]) }),
 });
 
 /** Digits 0-9 as pen strokes on a 4 x 6 grid (x, y pairs; one array per
@@ -443,7 +451,8 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 	const contact = false;
 	/** The balloon. */
 	let pumpHand = null;
-	let fingerArmed = false;
+	/** Per button of the hand with the inflator: it has been open since the take. */
+	const armed = { trigger: false, grip: false };
 	let input = 0;
 	let resistT = 0;
 	let resistRun = 0;
@@ -611,11 +620,11 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 		say('wire-taken', true, { hand, how });
 	}
 	function wireReleased(hand, why) {
-		// A press that lets go in the layer (its sticky hold: the grip) does
-		// NOT end the work: the torquer never leaves its rail, so there is
-		// nothing to put down, and a student who presses at every stroke
-		// would lose every second one. The hand that took it keeps it until
-		// it moves away (update), a pause, or a lost controller.
+		// No press lets go in the layer (sticky 'keep', T-013): the torquer
+		// never leaves its rail, so there is nothing to put down, and a student
+		// who presses at every stroke must lose none. The hand that took it
+		// keeps it until it moves away (update), a pause, or a lost controller
+		// ('open' is still ignored, for a layer that would send it).
 		if (hand !== wireHand || why === 'open') return;
 		wireHand = null;
 	}
@@ -633,8 +642,8 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 	}
 	function pumpTaken(hand, how) {
 		pumpHand = hand;
-		// The press that took it never squeezes: the trigger must open first.
-		fingerArmed = hands.squeeze(hand).trigger < IN.armBelow;
+		// The press that took it never squeezes: each button must open first.
+		armed.trigger = armed.grip = false;
 		resistT = resistRun = resistRest = 0;
 		pendingHome = false;
 		const hold = holdAnchor(hand);
@@ -656,7 +665,7 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 	}
 	function pumpReleased(_hand, why) {
 		pumpHand = null;
-		fingerArmed = false;
+		armed.trigger = armed.grip = false;
 		// Upright again inside the object that eases home.
 		seatFromP.copy(tool.position);
 		seatFromQ.copy(tool.quaternion);
@@ -696,14 +705,15 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 			const k = keys[i];
 			hands.addTouchable({ id: k.id, object: k.anchor, radius: K.touchM, enabled: () => active && step === 'call', onTouch: (hand) => poke(k, hand) });
 		}
-		hands.addGrabbable({ id: S.ids.wire, object: wireHold, radius: WR.grabM, pull: true, sticky: 'grip', enabled: () => active && step === 'wire', onGrab: wireTaken, onRelease: wireReleased });
+		// Sticky 'keep' (T-013): no press lets a tool go in the layer.
+		hands.addGrabbable({ id: S.ids.wire, object: wireHold, radius: WR.grabM, pull: true, sticky: 'keep', enabled: () => active && step === 'wire', onGrab: wireTaken, onRelease: wireReleased });
 		hands.addGrabbable({
 			id: S.ids.inflator,
 			object: pump,
 			radius: IN.grabM,
 			center: inflator.grip.position,
 			pull: true,
-			sticky: 'grip',
+			sticky: 'keep',
 			dock: pumpDock,
 			dockDelayS: IN.dockDelayS,
 			enabled: () => active && (step === 'balloon' || step === 'after' || step === 'flow'),
@@ -808,9 +818,10 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 		} else {
 			holder = hands.holderOf(S.ids.inflator);
 			if (holder && !paused) {
-				const t = hands.squeeze(holder).trigger;
-				if (!fingerArmed) fingerArmed = t < IN.armBelow;
-				if (fingerArmed) squeeze = t;
+				const sq = hands.squeeze(holder);
+				if (!armed.trigger && sq.trigger < IN.armBelow) armed.trigger = true;
+				if (!armed.grip && sq.grip < IN.armBelow) armed.grip = true;
+				squeeze = Math.max(armed.trigger ? sq.trigger : 0, armed.grip ? sq.grip : 0);
 			}
 		}
 		input = squeeze;
@@ -941,7 +952,7 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 		strokeArmed = true;
 		strokes = 0;
 		wireHand = pumpHand = null;
-		fingerArmed = false;
+		armed.trigger = armed.grip = false;
 		input = resistT = resistRun = resistRest = 0;
 		pendingHome = false;
 		pauseFall = pauseReturn = false;
@@ -1123,7 +1134,7 @@ export function createHandsRescue({ hands, kit, section, strings = null, onEvent
 					acrossM: g ? r3(g.crossShare / shareK) : null,
 					strokesNeeded: g ? r3(g.crossShare / shareK / T) : null,
 				},
-				balloon: { hand: pumpHand, seated, input: r3(input), fingerArmed, pressure: out ? r3(out.pressure) : null, zoneState: out ? out.zoneState : null, gaugeLive: out ? out.gaugeLive : null, heldS: out ? r3(out.held) : null, holdS: g ? g.holdSeconds : null, pendingHome, pause: { fall: pauseFall, leaves: pauseLeaves, tries: pauseTries } },
+				balloon: { hand: pumpHand, seated, input: r3(input), fingerArmed: armed.trigger || armed.grip, armed: { ...armed }, pressure: out ? r3(out.pressure) : null, zoneState: out ? out.zoneState : null, gaugeLive: out ? out.gaugeLive : null, heldS: out ? r3(out.held) : null, holdS: g ? g.holdSeconds : null, pendingHome, pause: { fall: pauseFall, leaves: pauseLeaves, tries: pauseTries } },
 				phase: out ? out.phase : null,
 				flow: out ? r3(out.flow) : null,
 				labelKey: out ? out.labelKey : null,

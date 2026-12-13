@@ -27,6 +27,10 @@
  *                    waits 120 s at most); `only=selftest,a` or
  *                    `only=selftest,b` does one of the two:
  *                      bash tools/shot.sh --timeout 280000 xr dev=hands-time only=selftest
+ *   part=first       with only=selftest: the FIRST-TIMER block alone (T-013:
+ *                    the gestures of the owner's first try, and the way
+ *                    on's ring); the full selftest runs it at its end:
+ *                      bash tools/shot.sh --timeout 180000 xr dev=hands-time only=selftest part=first
  *
  * Report (`devScene`): the selftest's checks, the beat's status, the reach
  * rows of the knob all round the hub (E and E - 0.10) and of the palm at
@@ -694,6 +698,147 @@ export function startDevScene(globals, frameHooks, options) {
 		await rest(hand);
 	}
 
+	/**
+	 * FIRST-TIMER (T-013, D-063 (3); the pattern of the heart's block in
+	 * src/dev/scene-hands.js): the beat with the RIGHT hand alone (the left
+	 * controller away) the way a first-timer's hand does it: the "before"
+	 * read with the finger RESTING on the trigger at 0.25 first; the knob
+	 * taken by the WHOLE hand (grip and trigger in the same frame) and
+	 * squeezed again while turning; the fist kept closed when the stop takes
+	 * the knob out of the hand, the TRIGGER reading at 45; the reading at 65
+	 * by the whole hand, the grip still closed, the TRIGGER wiping. Then the
+	 * way on's ring. Written against the fixed module: on the module of
+	 * 1a1c22f checks 2, 3, 4 and 5 fail (the numbers are in the hand-back).
+	 */
+	async function firstTimer() {
+		const hand = 'right';
+		device('left').connected = false;
+		await until(() => !hands.status().hands.left.tracked, 3);
+		await rest(hand);
+		lookDown(42);
+		const E0 = events.length;
+		time.enter({ fromAge: 25 });
+		await frames(4);
+		const layer = () => hands.status().counts;
+		const way = () => st().way || {};
+		const has = typeof time.hint === 'function';
+		const ringAt = () => {
+			const r = time.group.getObjectByName('Time_WayRing');
+			return r && r.visible ? posOf(r) : null;
+		};
+		// 5a THE WAY ON before the "before": the ring at the station.
+		lookDown(-8);
+		if (has) time.hint('measure', 1);
+		const t5 = performance.now();
+		await until(() => (way().counts || {}).ticks >= 3 || performance.now() - t5 > 5000, 6);
+		const atStation = ringAt();
+		const way5a = { shown: !!atStation, gapMm: atStation ? round(atStation.distanceTo(posOf(P.stationAnchor)) * 1000, 10) : null, ticks: (way().counts || {}).ticks };
+
+		// 1 The "before" with the finger RESTING on the trigger at 0.25.
+		aimNow(hand, aimFrom(hand), stationMid('B'));
+		await setButton(hand, 'trigger', 0.25, 6);
+		await setButton(hand, 'trigger', 1, 4);
+		const f1 = { read: time.result.widths[25] !== null, step: time.step, fist: (st().fists || {})[hand] };
+		await setButton(hand, 'trigger', 0, 4);
+		check('first-timer 1: the finger RESTING on the trigger at 0.25 while the hand aims at the throat, then a full press: the "before" is read', f1.read && f1.step === 'turn', f1);
+		const offAfterRead = !ringAt();
+
+		// 2 The knob by the WHOLE hand, squeezed again while it turns.
+		lookDown(42);
+		if (has) time.hint('turn', 1);
+		await frames(6);
+		const atKnob = ringAt();
+		const way5b = { shown: !!atKnob, gapMm: atKnob ? round(atKnob.distanceTo(posOf(P.knobHold)) * 1000, 10) : null };
+		await palmTo(hand, besideKnob());
+		const c0 = { ...layer() };
+		device(hand).updateButtonValue('trigger', 1);
+		device(hand).updateButtonValue('squeeze', 1);
+		await frames(4);
+		const took = st().wheel.hand === hand;
+		const ringWhileTurning = !!ringAt();
+		await setButton(hand, 'trigger', 0, 2);
+		await setButton(hand, 'squeeze', 0, 4);
+		const a0 = time.out.age;
+		await crank(hand, 0.4, 24);
+		device(hand).updateButtonValue('trigger', 1);
+		device(hand).updateButtonValue('squeeze', 1);
+		await frames(3);
+		await crank(hand, 0.4, 24);
+		await setButton(hand, 'trigger', 0, 2);
+		await setButton(hand, 'squeeze', 0, 2);
+		await crank(hand, 0.3, 24);
+		await until(() => !time.out.running, 4);
+		const c1 = layer();
+		const f2 = { took, wheel: st().wheel.hand, layer: hands.holderOf(IDS.knob), releases: c1.releases - c0.releases, grabs: c1.grabs - c0.grabs, takes: count('wheel-taken', E0), years: round(time.out.age - a0, 100) };
+		check('first-timer 2: the knob taken by the WHOLE hand (grip and trigger in the same frame) and squeezed again in the middle of the turn: the wheel stays with the hand and turns on; the layer never lets it go (no second take, tick or sound)', f2.took && f2.wheel === hand && f2.layer === hand && f2.releases === 0 && f2.grabs === 1 && f2.takes === 1 && f2.years > 9, f2);
+
+		// 3 The fist kept closed through the stop at 45; the TRIGGER reads there.
+		device(hand).updateButtonValue('squeeze', 1);
+		await frames(3);
+		await crank(hand, 1.4, 24);
+		const at45 = await until(() => time.step === 'stop', 6);
+		await frames(4);
+		lookDown(-8);
+		aimNow(hand, aimFrom(hand), stationMid('B'));
+		await frames(6);
+		await setButton(hand, 'trigger', 1, 4);
+		const f3 = { at45, read: time.result.widths[45] !== null, step: time.step, grip: hands.squeeze(hand).grip, fist: (st().fists || {})[hand] };
+		await setButton(hand, 'trigger', 0, 3);
+		await setButton(hand, 'squeeze', 0, 3);
+		// (A module that failed 3 is read here with an open hand, so that 4 tests its own case.)
+		if (time.step === 'stop') await measure(hand, 'B');
+		check('first-timer 3: the fist kept closed (the grip) when the stop at 45 takes the knob out of the hand; the hand aims at the throat and the TRIGGER reads there (a grip held closed never blocks it)', f3.at45 && f3.read && f3.step === 'turn' && f3.grip === 1, f3);
+
+		// 4 The reading at 65 by the whole hand; the grip stays closed; the TRIGGER wipes.
+		lookDown(42);
+		await takeKnob(hand);
+		await crank(hand, 2.2, 24);
+		const at65 = await until(() => time.step === 'stop', 8);
+		lookDown(-8);
+		aimNow(hand, aimFrom(hand), stationMid('B'));
+		await frames(6);
+		device(hand).updateButtonValue('trigger', 1);
+		device(hand).updateButtonValue('squeeze', 1);
+		await frames(4);
+		const wiping = time.step === 'wipe';
+		await setButton(hand, 'trigger', 0, 4);
+		await drag(hand, 0.2, 0.1, 4);
+		await setButton(hand, 'trigger', 1, 3);
+		await drag(hand, 0.1, 0.95, 60);
+		const f4 = { at65, wiping, started: count('wipe-start', E0), stroke: st().wipe.stroke, done: time.done, grip: hands.squeeze(hand).grip };
+		await setButton(hand, 'trigger', 0, 3);
+		await setButton(hand, 'squeeze', 0, 3);
+		check('first-timer 4: the reading at 65 by the whole hand, the grip then kept closed: the TRIGGER, opened and pressed again on the lining, wipes (wipe-start, the stroke counted, the beat done)', f4.at65 && f4.wiping && f4.started === 1 && f4.stroke > 0 && f4.done && f4.grip === 1, f4);
+
+		// 5 The way on: the ring at the station before the reading, none after it,
+		// at the knob while no hand turns it, none in a pause, none at level 0.
+		time.leave();
+		time.enter({ fromAge: 25 });
+		await frames(4);
+		if (has) time.hint('measure', 1);
+		await frames(10);
+		const shownAgain = !!ringAt();
+		await setButton(hand, thumb(hand), 1);
+		await setButton(hand, thumb(hand), 0);
+		await until(() => getSessionState().calm, 2);
+		await frames(6);
+		const offInCalm = !ringAt();
+		leaveCalm('dev');
+		await until(() => !getSessionState().calm, 3);
+		await frames(6);
+		const backAfter = !!ringAt();
+		if (has) time.hint(null, 0);
+		await frames(3);
+		const offAtZero = !ringAt();
+		check('first-timer 5 (the way on): the lesson\'s hint draws a slow ring at the throat before the "before" (three soft ticks), none once it is read; at the knob while no hand turns it, none while one does; nothing in a pause, back after it; level 0 takes it away', has && way5a.shown && way5a.gapMm < 2 && way5a.ticks === 3 && offAfterRead && way5b.shown && way5b.gapMm < 2 && !ringWhileTurning && shownAgain && offInCalm && backAfter && offAtZero, { station: way5a, offAfterRead, knob: way5b, ringWhileTurning, shownAgain, offInCalm, backAfter, offAtZero });
+		time.leave();
+		lookDown(42);
+		await rest(hand);
+		device('left').connected = true;
+		await until(() => hands.status().hands.left.tracked, 4);
+		await rest('left');
+	}
+
 	/** B: the whole beat with the LEFT hand alone (the right controller is
 	 *  away), the grip instead of the trigger. */
 	async function runB() {
@@ -742,6 +887,10 @@ export function startDevScene(globals, frameHooks, options) {
 		const clear = clearance();
 		check(`layout: the tray and the wheel stay under the L3 UI band from E and from E - 0.10 (top ${clear.topDeg} deg, the band's floor ${UI_FLOOR_DEG})`, clear.clear, clear.rows);
 		time.leave();
+		if (query.part === 'first') {
+			await firstTimer();
+			return;
+		}
 
 		if (opts.run !== 'b') await runA();
 		if (opts.run !== 'a') await runB();
@@ -775,6 +924,8 @@ export function startDevScene(globals, frameHooks, options) {
 		check('enter { fromAge: 35 }: the section and the wheel start at 35, the stops stay 45 and 65, the first reading is the "before"', s35.from === 35 && s35.age === 35 && sectionNow().age === 35 && s35.wheel.shownYear === 35 && s35.nextStop === 45 && s35.step === 'before', { from: s35.from, age: s35.age, nextStop: s35.nextStop });
 		time.leave();
 		check('reach: at every act of the runs (taking the knob, turning it, aiming and squeezing, wiping) the PALM was inside the UI-70 box for the eye at E and at E - 0.10', reachRows.length >= 6 && reachRows.every((r) => r.ok), reachRows.filter((r) => !r.ok).concat(reachRows.slice(0, 3)));
+		// The first-timer's gestures and the way on (T-013).
+		await firstTimer();
 		const need = ['wheel-taken', 'age', 'stop', 'measured', 'wipe-start', 'wipe-done', 'time-done'];
 		check('events: wheel-taken, age, stop, measured, wipe-start, wipe-done and time-done all reached the lesson\'s side', need.every((w) => count(w) > 0), need.filter((w) => !count(w)));
 

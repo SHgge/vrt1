@@ -97,10 +97,11 @@ const PACKS = [
 		out: 'src/lesson/strings-hands.js',
 		// D-062 (byte gate): the hands-on prompt groups of SCRIPT 46-47 load only with `hands=1`, in the lazy chunk
 		// `hands` (src/lesson/hands-beats.js imports this pack), so the route V start bundle does not carry them.
-		groups: ['HAND', 'RESC', 'TWIN', 'WCEL', 'TIME', 'PLAT', 'EFRT', 'RELS', 'RND2'],
+		// T-013 (SCRIPT 48, bio owner-try-1): RIDE / FIBR / CLOT / HB15 / HABT (all beats behind hands=1).
+		groups: ['HAND', 'RESC', 'TWIN', 'WCEL', 'TIME', 'PLAT', 'EFRT', 'RELS', 'RND2', 'RIDE', 'FIBR', 'CLOT', 'HB15', 'HABT'],
 		prefixes: [],
 		chunk: 'hands',
-		why: 'SCRIPT sections 46-47 (the hands-on beats, `hands=1`)',
+		why: 'SCRIPT sections 46-48 (the hands-on beats, `hands=1`)',
 	},
 ];
 

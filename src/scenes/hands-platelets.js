@@ -23,7 +23,12 @@
  *   TAKE         close either hand at a chip, or aim at it and press: it
  *                comes to the hand. STICKY: the hand may open, it stays
  *                until the next press of either finger button.
- *   LET GO       with the next press. A chip let go while it is AIMED at the
+ *   LET GO       with the next press: of a button that has been OPEN
+ *                (under the layer's 0.35) since the take, so a grip held
+ *                closed all along since the take never blocks the trigger
+ *                (T-013; the layer's own sticky press needed BOTH buttons
+ *                open first). This module lets go for the layer (its hold
+ *                is sticky 'keep'), with the layer's own 'open'. A chip let go while it is AIMED at the
  *                tear patch glides out onto it, turns spiked (`setActive`
  *                0 -> 1 in the sim's 0.5 s) and holds there. AIMED = either
  *                (a) the chip COVERS the patch as seen from the live eye
@@ -132,6 +137,12 @@
  *     object, live: placed, carried, beforeCrack, joined, presses, seconds,
  *     placeSeconds, shutAt, skipped), plate.crew (the sim)
  *   plate.reachRows()             UI-70 rows of every tray place (allocates)
+ *   plate.hint(what, level)       THE WAY ON (T-013, V5_WAY of src/lesson/
+ *                                 hands-beats.js): 'platelet' = a slow ring
+ *                                 at a chip on the tray while no hand
+ *                                 carries one, at the far patch while one
+ *                                 is carried and not aimed (the aim ring
+ *                                 stands when it is); 0 = off
  * Events, `onEvent({ type: 'hands', what, action, ... })` (`action` true =
  * the student's own deliberate act, UI-77):
  *   'tear'                        'platelet-taken'* { hand, how }
@@ -154,6 +165,7 @@ import { PLATELET_CREW, PLATELET_EVENT, createPlateletCrew } from '../sim/platel
 import { EYE_Y } from '../core/layout.js';
 import { MARK_MATERIAL_PARAMS } from '../core/room-marks.js';
 import { WORLD_MIX_UNIFORMS } from '../core/fade.js';
+import { createWayPointer } from './hands-white.js';
 import { getSessionState } from '../core/session-state.js';
 import { handsSound } from '../audio/hands-sound.js';
 
@@ -301,6 +313,34 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 	// ── The aim ring round the far patch (built at enter: it faces the eye) ─
 	const ringMat = material(lagoon, 'Plate_AimRing_Material');
 	let ring = null;
+	/** The way on (T-013): its ring faces the live eye (`eye`, below). */
+	const way = createWayPointer({ hands, parent: group, name: 'Plate', eye: (o) => eye(o) });
+	/** Per hand, the finger buttons since its take: `armed` = it has been
+	 *  open (a press of it lets the chip go), `closed` with the layer's two
+	 *  values (T-013: the let-go press is this module's). */
+	const btn = { left: { t: { closed: false, armed: false }, g: { closed: false, armed: false } }, right: { t: { closed: false, armed: false }, g: { closed: false, armed: false } } };
+	function armFrom(hand) {
+		const sq = hands.squeeze(hand);
+		const b = btn[hand];
+		b.t.closed = sq.trigger >= HANDS.closeAt;
+		b.g.closed = sq.grip >= HANDS.closeAt;
+		b.t.armed = b.g.armed = false;
+	}
+	/** A press of a button that has opened since the take (this frame's edge). */
+	function letGoPress(hand) {
+		const sq = hands.squeeze(hand);
+		const b = btn[hand];
+		let edge = false;
+		for (let i = 0; i < 2; i++) {
+			const x = i ? b.g : b.t;
+			const v = i ? sq.grip : sq.trigger;
+			const was = x.closed;
+			x.closed = sq.tracked && (was ? v > HANDS.openAt : v >= HANDS.closeAt);
+			if (x.armed && x.closed && !was) edge = true;
+			if (!x.closed && v < HANDS.openAt) x.armed = true;
+		}
+		return edge;
+	}
 
 	// ── The chips ─────────────────────────────────────────────────────────
 	/** state: 'gone' (hidden, free) | 'appear' | 'tray' | 'held' |
@@ -359,7 +399,7 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 	const aimed = { left: false, right: false };
 	const aimedAt = { left: -Infinity, right: -Infinity };
 	const aimTest = { left: { ray: false, eye: false }, right: { ray: false, eye: false } };
-	const counts = { taken: 0, held: 0, carried: 0, putBack: 0, homes: 0, presses: 0, ticks: 0, aimRay: 0, aimEye: 0 };
+	const counts = { taken: 0, held: 0, carried: 0, putBack: 0, homes: 0, presses: 0, ticks: 0, aimRay: 0, aimEye: 0, letGoPresses: 0 };
 	const log = [];
 	/** World points of the patch (still section: written at enter). */
 	const patchPts = [];
@@ -627,13 +667,17 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 			id: c.id,
 			object: c.group,
 			radius: S.chip.grabM,
-			sticky: true,
+			// No press of the layer lets go: this module does, by a press of a
+			// button that has opened since the take (T-013).
+			sticky: 'keep',
 			dock: null,
 			enabled: () => live() && placing() && c.state === 'tray',
 			onGrab: (hand, how) => {
 				c.state = 'held';
 				c.hand = hand;
 				c.pendingHome = false;
+				// The press that took it never lets it go: each button must open first.
+				armFrom(hand);
 				counts.taken++;
 				say('platelet-taken', true, { hand, how });
 			},
@@ -810,6 +854,16 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 			}
 		}
 		if (ring) ring.visible = ringOn;
+		// The let-go press (the layer's hold is 'keep'): after this frame's aim.
+		if (!frozen && placing())
+			for (const side of SIDES) {
+				const id = hands.heldBy(side);
+				const c = id ? chipById(id) : null;
+				if (c && c.state === 'held' && letGoPress(side)) {
+					counts.letGoPresses++;
+					hands.release(c.id, 'open');
+				}
+			}
 
 		// The sim.
 		const o = crew.update(d, cracked, frozen);
@@ -845,6 +899,45 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 
 		refill();
 		if (!frozen) animate(d);
+		drawWay(frozen ? 0 : d, ringOn);
+	}
+
+	/** The way on (T-013): a chip on the tray while no hand carries one; the
+	 *  far patch while one is carried and not aimed (the aim ring then). */
+	function drawWay(d, aimedNow) {
+		if (!way.what) return;
+		if (frozen || way.what !== 'platelet' || !placing()) {
+			way.draw(d, null);
+			return;
+		}
+		let holder = null;
+		for (const side of SIDES) {
+			const id = hands.heldBy(side);
+			const c = id ? chipById(id) : null;
+			if (c && c.state === 'held') holder = side;
+		}
+		if (holder) {
+			if (aimedNow) way.draw(d, null);
+			else way.draw(d, patchMid, patchPts[0].distanceTo(patchPts[NP - 1]) / 2 + patchR, 'patch', holder);
+			return;
+		}
+		// The chip nearest the tray's middle.
+		let best = null;
+		let bestD = Infinity;
+		for (const c of chips) {
+			if (c.state !== 'tray' || c.place < 0) continue;
+			const dd = Math.abs(c.place - (places.length - 1) / 2);
+			if (dd < bestD) {
+				bestD = dd;
+				best = c;
+			}
+		}
+		if (!best) {
+			way.draw(d, null);
+			return;
+		}
+		best.group.getWorldPosition(_v);
+		way.draw(d, _v, S.chip.grabM, best.id, 'both');
 	}
 
 	function animate(d) {
@@ -963,6 +1056,7 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 		phase = 'off';
 		group.visible = false;
 		if (ring) ring.visible = false;
+		way.set(null, 0);
 		for (const c of chips) {
 			c.state = 'gone';
 			c.group.visible = false;
@@ -1027,6 +1121,8 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 		showCopy: showCallback,
 		reachRows,
 		crew,
+		/** The way on (T-013): the lesson's hint for the act it waits for. */
+		hint: (what, level) => way.set(what, level),
 		parts: { tray, plate, places, chips, get ring() {
 			return ring;
 		}, pressProxy },
@@ -1068,6 +1164,8 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 				aimTest: { left: { ...aimTest.left }, right: { ...aimTest.right } },
 				facts: { ...o.facts },
 				counts: { ...counts },
+				way: way.status(),
+				buttons: { left: { trigger: btn.left.t.armed, grip: btn.left.g.armed }, right: { trigger: btn.right.t.armed, grip: btn.right.g.armed } },
 				log: log.slice(-24),
 			};
 		},
@@ -1075,6 +1173,7 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 			leave();
 			if (group.parent) group.parent.remove(group);
 			for (const x of owned) x.dispose();
+			way.dispose();
 			if (hands.features && hands.features.platelets === api) delete hands.features.platelets;
 		},
 	};

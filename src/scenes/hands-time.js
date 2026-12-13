@@ -21,7 +21,10 @@
  *                the part beside the plaque, upstream; B = the throat),
  *                standing open outside the edges, and a thin ring shows
  *                where the hand points. SQUEEZE (trigger or grip): the marks
- *                close with the finger; at the press they sit ON the edges
+ *                close with the finger (the larger of the two buttons; each
+ *                counts once it was seen open while the hand aims, so a grip
+ *                held closed never blocks the trigger, T-013); at the press
+ *                they sit ON the edges
  *                and the plate shows the model's value in real millimetres,
  *                one decimal, a decimal comma («3,0»): the sim's number
  *                (`read`), never typed here. No placement, no precision:
@@ -34,8 +37,10 @@
  *                not pulled from afar) and TURN it round the hub: the angle
  *                of the palm about the wheel's axis, clockwise seen from
  *                above = forward. Once taken the wheel stays with that hand
- *                WHATEVER THE BUTTONS DO (held, opened, pressed again),
- *                until the hand moves away from it. One turn is ten years;
+ *                WHATEVER THE BUTTONS DO (held, opened, pressed again: the
+ *                layer's hold is sticky 'keep', T-013, so a squeeze while
+ *                turning is no let-go and no second take), until the hand
+ *                moves away from it. One turn is ten years;
  *                a backward turn does nothing; the age follows at no more
  *                than 5 years a second (the sim's ratchet and rate: a
  *                faster hand is not followed faster) and the wheel shows
@@ -47,7 +52,8 @@
  *                leaves the hand by itself with one neutral stop tick.
  *   THE WIPE     at 65, after the reading: AIM at the lining over the
  *                plaque and DRAG with the finger down (a fresh press; either
- *                button). A small disc rides ON the lining where the hand
+ *                button: one that has opened since the reading, so a grip
+ *                still closed from it never blocks the trigger, T-013). A small disc rides ON the lining where the hand
  *                points (a ring while the finger is up); the sim adds the
  *                stroke along the lining. NOTHING changes, ever: no call to
  *                the section is made, nothing is marked, nothing is left
@@ -138,6 +144,12 @@
  *                                 counted; `seconds` of live time;
  *                                 `wipeMetres` = the stroke on the display
  *   time.out                      the sim's live outputs (read only)
+ *   time.hint(what, level)        THE WAY ON (T-013, V5_WAY of src/lesson/
+ *                                 hands-beats.js): a slow ring at the thing
+ *                                 (src/scenes/hands-white.js WAY_POINT):
+ *                                 'measure' the station, 'turn' the knob
+ *                                 (while no hand turns it), 'wipe' the
+ *                                 lining; 0 = off; nothing in a pause
  *   time.target() -> { what, object, radius, hand } | null
  *                                 the act the step waits for, for a
  *                                 wordless hint (the SAME object every
@@ -159,6 +171,7 @@ import { CHANNEL_EVENT, CHANNEL_MEASURE, createChannelMeasure, measureChannel } 
 import { HANDS, REACH_BOX, reachCheck } from '../core/hands.js';
 import { EYE_Y } from '../core/layout.js';
 import { MARK_MATERIAL_PARAMS } from '../core/room-marks.js';
+import { createWayPointer } from './hands-white.js';
 import { getSessionState } from '../core/session-state.js';
 import { handsSound } from '../audio/hands-sound.js';
 
@@ -315,6 +328,8 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 	const wipeAnchor = new THREE.Object3D();
 	wipeAnchor.name = 'Time_Lining';
 	far.add(wipeAnchor);
+	/** The way on (T-013): a ring facing the seat's eye (E in the root's frame). */
+	const way = createWayPointer({ hands, parent: group, name: 'Time', eye: (o) => group.localToWorld(o.set(0, EYE_Y, 0)) });
 
 	// ── State ────────────────────────────────────────────────────────────
 	let dial = null;
@@ -354,10 +369,34 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 	let hitX = 0;
 	let hitY = 0;
 	const rays = { left: { grip: null, ray: null }, right: { grip: null, ray: null } };
-	/** Each hand's fist as this beat reads it: closed (the layer's two
-	 *  values), the press of this frame, and whether it was seen OPEN while
-	 *  it could act (a press that arrives closed reads and wipes nothing). */
-	const fists = { left: { closed: false, edge: false, armed: false }, right: { closed: false, edge: false, armed: false } };
+	/** Each hand's fist as this beat reads it, PER BUTTON (T-013: a grip
+	 *  held closed never blocks the trigger): each button closed with the
+	 *  layer's two values and seen OPEN while it could act (a press that
+	 *  arrives closed reads and wipes nothing); for the hand, of the buttons
+	 *  that count: closed, the press of this frame, the larger value. */
+	const fist = () => ({ closed: false, edge: false, armed: false, v: 0, t: { closed: false, armed: false }, g: { closed: false, armed: false } });
+	const fists = { left: fist(), right: fist() };
+	function disarm() {
+		for (let i = 0; i < 2; i++) {
+			const f = fists[SIDES[i]];
+			f.armed = f.t.armed = f.g.armed = false;
+		}
+	}
+	/** One button of a fist this frame (`aiming`: its hand points at the section). */
+	function readButton(f, b, value, tracked, wiping, aiming) {
+		const was = b.closed;
+		b.closed = tracked && (was ? value > HANDS.openAt : value >= HANDS.closeAt);
+		// The wipe: a button that has opened since the reading may wipe,
+		// wherever it opened. The measure: only a button seen open WHILE its
+		// hand aims may read (it is armed in measureStep).
+		if (wiping) {
+			if (!b.closed) b.armed = true;
+		} else if (!aiming) b.armed = false;
+		if (!b.armed) return;
+		if (b.closed && !was) f.edge = true;
+		if (b.closed) f.closed = true;
+		if (value > f.v) f.v = value;
+	}
 	/** The marks: 0 hidden, 1 open (they follow the aim and the finger),
 	 *  2 closed on a reading; their station, the edges they stand at (far
 	 *  frame; u = the unit from the bottom edge to the top one), how far
@@ -587,11 +626,13 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 		const keep = MK.keepK * Math.abs(xB - xA);
 		const towardsB = (hitX - midX) * (xB > xA ? 1 : -1);
 		const station = towardsB < (marksStation === 'A' ? keep : marksStation === 'B' ? -keep : 0) ? 'A' : 'B';
-		if (!f.closed) f.armed = true;
+		if (!f.t.closed) f.t.armed = true;
+		if (!f.g.closed) f.g.armed = true;
+		f.armed = f.t.armed || f.g.armed;
 		// A reading stands until an open hand aims at the other station.
 		if (marksMode === 2 && (station === marksStation || f.closed || !f.armed)) return;
 		if ((marksMode !== 1 || station !== marksStation) && !openMarks(station)) return;
-		placeMarks(f.armed ? clamp(hands.squeeze(hand).max / HANDS.closeAt, 0, 1) : 0);
+		placeMarks(f.armed ? clamp(f.v / HANDS.closeAt, 0, 1) : 0);
 		if (f.edge && f.armed) takeReading(hand, station);
 	}
 
@@ -641,7 +682,7 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 		wipeOn = false;
 		wipeStarted = false;
 		// The press that took the reading wipes nothing: the finger opens first.
-		fists.left.armed = fists.right.armed = false;
+		disarm();
 	}
 	function wipeStep(hand, f) {
 		const windowM = WP.windowK * H;
@@ -653,7 +694,8 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 			wipeOn = false;
 			return;
 		}
-		const down = f.closed && f.armed;
+		// (`closed` counts only buttons that have opened since the reading.)
+		const down = f.closed;
 		// The mark rides ON the lining: a ring while the finger is up, a disc
 		// while it is down. Nothing is left behind it.
 		ring.position.set(nearX, nearY, S.aim.z);
@@ -766,7 +808,8 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 		registered = true;
 		// Taken from beside it only (`pull` off: a hand that aims at the far
 		// section from the lap points past the tray).
-		hands.addGrabbable({ id: S.ids.knob, object: knobHold, radius: W.grabM, pull: false, sticky: true, enabled: () => active && step === 'turn', onGrab: wheelTaken, onRelease: wheelReleased });
+		// Sticky 'keep' (T-013): no press lets the knob go in the layer.
+		hands.addGrabbable({ id: S.ids.knob, object: knobHold, radius: W.grabM, pull: false, sticky: 'keep', enabled: () => active && step === 'turn', onGrab: wheelTaken, onRelease: wheelReleased });
 	}
 	function unregister() {
 		if (!registered) return;
@@ -797,7 +840,8 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 			hideAim();
 			wipeOn = false;
 			aimHand = null;
-			fists.left.armed = fists.right.armed = false;
+			disarm();
+			way.hide();
 			return;
 		}
 		result.turns = o.turns;
@@ -843,25 +887,36 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 			const side = SIDES[i];
 			const f = fists[side];
 			const sq = hands.squeeze(side);
-			const was = f.closed;
-			f.closed = sq.tracked && (was ? sq.max > HANDS.openAt : sq.max >= HANDS.closeAt);
-			f.edge = f.closed && !was;
-			// The wipe: a finger that has opened since the reading may wipe,
-			// wherever it opened. The measure: only a hand seen open WHILE it
-			// aims may read.
-			if (wiping) {
-				if (!f.closed) f.armed = true;
-			} else if (side !== hand) f.armed = false;
+			f.closed = f.edge = false;
+			f.v = 0;
+			readButton(f, f.t, sq.trigger, sq.tracked, wiping, side === hand);
+			readButton(f, f.g, sq.grip, sq.tracked, wiping, side === hand);
+			f.armed = f.t.armed || f.g.armed;
 		}
 		aimHand = hand;
 		if (!hand) {
 			hideAim();
 			wipeOn = false;
 			if (marksMode === 1) hideMarks();
+		} else if (wiping) wipeStep(hand, fists[hand]);
+		else measureStep(hand, fists[hand]);
+		drawWay(h);
+	}
+
+	/** The way on (T-013): the thing the lesson's hint names, from `target()`. */
+	function drawWay(d) {
+		if (!way.what) return;
+		const a = api.target();
+		const w = way.what;
+		const kind = !a ? null : a.what === 'measure' || a.what === 'squeeze' ? 'measure' : a.what === 'take' || a.what === 'turn' ? 'turn' : a.what;
+		// (A hand on the knob is turning it: the ring waits until it lets go.)
+		const want = w === 'squeeze' ? 'measure' : w === 'take' ? 'turn' : w;
+		if (!a || kind !== want || (kind === 'turn' && wheelHand)) {
+			way.draw(d, null);
 			return;
 		}
-		if (wiping) wipeStep(hand, fists[hand]);
-		else measureStep(hand, fists[hand]);
+		a.object.getWorldPosition(_v);
+		way.draw(d, _v, a.radius, kind, a.hand || 'both');
 	}
 
 	function enter(options = {}) {
@@ -890,7 +945,8 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 		wipeOn = wipeStarted = liningReady = false;
 		for (let i = 0; i < 2; i++) {
 			const f = fists[SIDES[i]];
-			f.closed = f.edge = f.armed = false;
+			f.closed = f.edge = f.armed = f.t.closed = f.t.armed = f.g.closed = f.g.armed = false;
+			f.v = 0;
 		}
 		result.widths[25] = result.widths[45] = result.widths[65] = null;
 		result.turns = result.seconds = result.wipeMetres = 0;
@@ -923,6 +979,7 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 		wheelHand = aimHand = wipeHand = null;
 		wipeOn = false;
 		hideAim();
+		way.set(null, 0);
 		if (section.setChannelEmpty) section.setChannelEmpty(false);
 		if (section.setStripClock) section.setStripClock(null, null);
 		clockKey = undefined;
@@ -950,7 +1007,7 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 		placeStationAnchor();
 		sampleLining();
 		wipeOn = false;
-		fists.left.armed = fists.right.armed = false;
+		disarm();
 		skipped = true;
 		step = 'done';
 		done = true;
@@ -979,6 +1036,8 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 		return rows;
 	}
 
+	const fistRow = (f) => ({ closed: f.closed, armed: f.armed, trigger: f.t.armed, grip: f.g.armed });
+
 	const api = {
 		group,
 		enter,
@@ -1000,6 +1059,8 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 		get out() {
 			return out;
 		},
+		/** The way on (T-013): the lesson's hint for the act it waits for. */
+		hint: (what, level) => way.set(what, level),
 		target() {
 			aim.what = aim.object = aim.hand = null;
 			aim.radius = 0;
@@ -1036,7 +1097,7 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 		stats() {
 			const w = wheel.stats();
 			const m = marks.stats();
-			return { draws: 1 + w.draws + (marks.group.visible ? 2 + (marks.link.visible ? 1 : 0) + (marks.plate.visible ? 1 : 0) : 0) + (ring.visible || dot.visible ? 1 : 0), triangles: 12 + w.triangles + m.triangles + 80 + 24, programs: ['Kit_HandsWorld (the kit)', 'stock basic with fog (the room marks\' program)'] };
+			return { draws: 1 + w.draws + (marks.group.visible ? 2 + (marks.link.visible ? 1 : 0) + (marks.plate.visible ? 1 : 0) : 0) + (ring.visible || dot.visible ? 1 : 0) + (way.ring.visible ? 1 : 0), triangles: 12 + w.triangles + m.triangles + 80 + 24, programs: ['Kit_HandsWorld (the kit)', 'stock basic with fog (the room marks\' program)'] };
 		},
 		status() {
 			return {
@@ -1054,7 +1115,7 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 				tray: { position: tray.position.toArray().map(r3), front: r3(work.front), below: r3(work.below) },
 				wheel: {
 					hand: wheelHand,
-					/** The layer's own hold (its sticky grab may be off while the hand still turns). */
+					/** The layer's own hold (sticky 'keep': it lets go only when the hand moves away, at a stop or a pause). */
 					layerHeld: registered ? hands.holderOf(S.ids.knob) : null,
 					handTurns: r3(handAngle / TAU),
 					turns: out ? r3(out.turns) : 0,
@@ -1069,6 +1130,8 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 				lapse: clockLapse ? { unit: clockLapse.unit, value: clockLapse.value, years: clockLapse.years, seconds: r3(clockLapse.seconds) } : null,
 				result: { widths: { ...result.widths }, turns: r3(result.turns), seconds: r3(result.seconds), wipeMetres: r3(result.wipeMetres) },
 				counts: { ...counts },
+				fists: { left: fistRow(fists.left), right: fistRow(fists.right) },
+				way: way.status(),
 				log: log.slice(-24),
 			};
 		},
@@ -1076,6 +1139,7 @@ export function createHandsTime({ hands, kit, section, onEvent = null, aimFree =
 			leave();
 			if (group.parent) group.parent.remove(group);
 			for (const o of owned) o.dispose();
+			way.dispose();
 			// The kit's geometries are this beat's own; its materials are shared.
 			for (const root of [wheel.group, marks.group])
 				root.traverse((m) => {

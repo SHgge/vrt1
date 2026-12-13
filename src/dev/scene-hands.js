@@ -1524,8 +1524,10 @@ function startHeartSlice(globals, frameHooks, options) {
 	const check = (name, pass, detail = '') => results.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 	// (`hands` exists once the body is built: the driver reads it through this object.)
 	const D = createDriver({ player, controllers, interactions, hands: { palm: (h, out) => hands.palm(h, out), tip: (h, out) => hands.tip(h, out) }, shot: opts.shot });
-	const { pulses, V, device, posOf, stubActuators, setDevice, aimAt, setButton, rest, lookDown, take } = D;
+	const { pulses, V, device, posOf, stubActuators, setDevice, aimAt, setButton, rest, lookDown, take, tipTo, pointer } = D;
 	const ID = HEART_SLICE.id;
+	/** `part=first`: only the first-timer block (T-013), after the set-up. */
+	const onlyFirst = query.part === 'first';
 	const T = HEART_SQUEEZE;
 	const secondsSince = (t) => (performance.now() - t) / 1000;
 	const seen = (what) => events.some((e) => e.indexOf(what) === 0);
@@ -1581,6 +1583,183 @@ function startHeartSlice(globals, frameHooks, options) {
 				// +1 = the scale grows between wraps (OUT), -1 = it shrinks (IN).
 				sense: Math.sign(rows.reduce((a, r, i) => (i && wraps.indexOf(i) < 0 ? a + (r[1] - rows[i - 1][1]) : a), 0)),
 			};
+		}
+
+		/**
+		 * FIRST-TIMER (T-013, D-063 (3)): the gestures of the owner's first try
+		 * on the live route, each on a held copy with the artery open: the
+		 * take by the TRIGGER with the finger then RESTING on it (never back to
+		 * 0); the WHOLE hand squeezing (grip and trigger together); the GRIP
+		 * alone; the OTHER hand's finger at the marked artery; and nothing at
+		 * all (the on-hand demonstration). Written against the fixed slice: on
+		 * the slice of 5a17ab3 checks 1-4 fail (the cause, in the hand-back).
+		 */
+		async function firstTimer() {
+			// (The slice's own demonstration values; the fallback lets the block run on an older slice.)
+			const DEMO = HEART_SLICE.demo || { afterS: 6, periodS: 2, curl: 0.8, markGrow: 0.35, ticks: 3, tick: { strength: 0.15, ms: 12 } };
+			if (feature.active) feature.leave();
+			feature.enter();
+			await frames(4);
+			device('left').connected = true;
+			await until(() => hands.status().hands.left.tracked, 4);
+			await rest('left');
+			await rest('right');
+			await frames(6);
+			const copyHome = posOf(feature.copy.group);
+			const hand0 = V(0.24, 0.9, -0.2);
+			const held = () => hands.holderOf(ID) === 'right';
+			const releases = () => hands.status().counts.releases;
+			const ticksOf = (n) => pulses.right.slice(n).filter((p) => p[0] === DEMO.tick.strength && p[1] === DEMO.tick.ms).length;
+			/** Takes the copy with the right hand by a pull with `btn`, then lets that button go to `restAt`. */
+			async function takeBy(btn, restAt = 0) {
+				await aimAt('right', hand0, copyHome);
+				device('right').updateButtonValue(btn, 1);
+				const ok = await until(held, 4);
+				await setButton('right', btn, restAt, 10);
+				setDevice('right', V(0.1, 1.0, -0.36));
+				await frames(6);
+				return ok;
+			}
+			/** Every button open, the artery open (a fresh press if it is shut), the copy in the right hand. */
+			async function clean() {
+				for (const hand of ['left', 'right']) for (const b of ['trigger', 'squeeze']) device(hand).updateButtonValue(b, 0);
+				await frames(10);
+				if (feature.shutNow) {
+					await setButton('right', 'trigger', 1, 8);
+					await until(() => !feature.shutNow, 2);
+					await setButton('right', 'trigger', 0, 10);
+				}
+				await rest('left');
+				if (!held()) await takeBy('squeeze');
+			}
+			const fingers = () => (st().fingers || []).map((f) => `${f.who}.${f.btn}:${f.on ? 1 : 0}${f.armed ? 'a' : ''}`).join(' ');
+
+			// F1 taken by the TRIGGER; the finger then RESTS on it at 0.25 (a
+			// real finger rarely reads 0); a full press.
+			const took = await takeBy('trigger', 0.25);
+			await setButton('right', 'trigger', 1, 6);
+			const f1 = await until(() => feature.shutNow, 1.5);
+			check('first-timer 1: taken by a TRIGGER pull, the finger then resting on the trigger at 0.25 (never back to 0), a full press shuts the artery; the copy stays in the hand', took && f1 && held(), { took, shut: f1, latch: st().latch, fingers: fingers() });
+			await clean();
+
+			// F2 the WHOLE HAND squeezes, as one squeezes a thing one holds.
+			const r2 = releases();
+			device('right').updateButtonValue('squeeze', 1);
+			device('right').updateButtonValue('trigger', 1);
+			await frames(6);
+			const f2 = await until(() => feature.shutNow, 1.5);
+			check('first-timer 2: the WHOLE hand squeezes (grip and trigger together): the artery shuts and the copy stays on the palm (nothing puts it back)', f2 && held() && releases() === r2, { shut: f2, held: hands.holderOf(ID), releases: releases() - r2, state: g().state });
+			await clean();
+
+			// F3 the GRIP alone (the middle finger closes on the thing held).
+			const r3 = releases();
+			await setButton('right', 'squeeze', 1, 6);
+			const f3 = await until(() => feature.shutNow, 1.5);
+			await setButton('right', 'squeeze', 0, 10);
+			const latched3 = feature.shutNow && held();
+			await setButton('right', 'squeeze', 1, 6);
+			const open3 = await until(() => !feature.shutNow, 1.5);
+			check('first-timer 3: the GRIP alone squeezes too: a full press shuts the artery, it latches when the grip opens, the next grip press opens it; the copy stays in the hand throughout', f3 && latched3 && open3 && held() && releases() === r3, { shut: f3, latched3, open3, releases: releases() - r3 });
+			await clean();
+
+			// F4 the OTHER hand's index finger at the marked artery, its trigger.
+			const markAt = posOf(feature.copy.mark);
+			await tipTo('left', markAt);
+			await frames(4);
+			const claimed = hands.status().hands.left.claimed === true && pointer('left').suppressed === 1;
+			const tipGap = (hands.tip('left', V(0, 0, 0)) || V(9, 9, 9)).distanceTo(markAt);
+			await setButton('left', 'trigger', 1, 6);
+			const f4 = await until(() => feature.shutNow, 1.5);
+			await setButton('left', 'trigger', 0, 10);
+			const latched4 = feature.shutNow;
+			await setButton('left', 'trigger', 1, 6);
+			const open4 = await until(() => !feature.shutNow, 1.5);
+			await setButton('left', 'trigger', 0, 6);
+			await rest('left');
+			await frames(4);
+			const freed = hands.status().hands.left.claimed === false && pointer('left').suppressed === 0;
+			check('first-timer 4: with the copy in one hand, the OTHER hand\'s finger at the marked artery and its trigger shut it (latched when let go; the next press there opens it); that hand has no ray while it works there, and gets its ray back when it leaves; the copy stays in the holding hand', f4 && latched4 && open4 && held() && claimed && freed, { claimed, shut: f4, latched4, open4, freed, tipToMarkMm: round(tipGap * 1000, 10) });
+			await clean();
+
+			// F5 NOTHING: the on-hand demonstration after the take.
+			feature.leave();
+			feature.enter();
+			await frames(4);
+			const tk = await takeBy('squeeze');
+			const tTake = performance.now();
+			const n5 = pulses.right.length;
+			const baseW = body.heart.material.uniforms.uLocator.value.w;
+			const copyW = () => feature.copy.material.uniforms.uLocator.value.w;
+			const rows = [];
+			let firstAt = null;
+			await until(() => {
+				const p = hands.status().hands.right.pinchShown;
+				const s = (performance.now() - tTake) / 1000;
+				rows.push([s, p, copyW() / baseW, st().uHand[1], st().uHand[2]]);
+				if (p > 0.02 && firstAt === null) firstAt = s;
+				return s >= DEMO.afterS + 3.3 * DEMO.periodS;
+			}, DEMO.afterS + 3 * DEMO.periodS + 3);
+			const during = rows.filter((r) => firstAt !== null && r[0] >= firstAt);
+			const curlMax = Math.max(0, ...during.map((r) => r[1]));
+			const growMax = Math.max(1, ...during.map((r) => r[2]));
+			// (The read-out rounds the curl to 0.01: the frames just before the first one it shows are left out.)
+			const before = rows.filter((r) => firstAt === null || r[0] < firstAt - 0.15);
+			// Its rhythm: the times the curl rises through 90 % of its depth.
+			const peaks = [];
+			for (let i = 1; i < during.length; i++) if (during[i - 1][1] < curlMax * 0.9 && during[i][1] >= curlMax * 0.9) peaks.push(during[i][0]);
+			const periodS = peaks.length >= 2 ? (peaks[peaks.length - 1] - peaks[0]) / (peaks.length - 1) : null;
+			const noColour = during.every((r) => r[3] === 0 && r[4] === 0) && st().uHand[0] === 0;
+			const demo5 = st().demo || {};
+			check(`first-timer 5: the copy taken and NOTHING pressed: about ${DEMO.afterS} s after the take the holding glove's index finger curls slowly (<= 1 Hz) and the LAD's mark ring pulses (radius, never a tissue colour: no narrowing, overlay or motion value moves); three soft ticks with the first curls; nothing before`, tk && firstAt !== null && Math.abs(firstAt - DEMO.afterS) < 0.6 && curlMax >= DEMO.curl - 0.05 && growMax >= 1 + DEMO.markGrow - 0.05 && before.every((r) => r[1] === 0 && Math.abs(r[2] - 1) < 1e-6) && periodS !== null && periodS >= 1 && noColour && ticksOf(n5) === DEMO.ticks && demo5.form === 'pinch' && !feature.shutNow, { firstAtS: firstAt === null ? null : round(firstAt, 100), curlMax: round(curlMax, 100), markGrow: round(growMax, 100), periodS: periodS === null ? null : round(periodS, 100), ticks: ticksOf(n5), noColour, demo: demo5, before: before.filter((r) => r[1] !== 0 || Math.abs(r[2] - 1) >= 1e-6).slice(0, 4) });
+			lookDown(30);
+			await until(() => hands.status().hands.right.pinchShown > DEMO.curl * 0.8, 3);
+			await take('h9-demo');
+			lookDown(8);
+			// The student acts: the demonstration stops at once (the real finger takes over).
+			await setButton('right', 'trigger', 0.5, 8);
+			const stopped = hands.status().hands.right.pinchShown === 0 && Math.abs(copyW() / baseW - 1) < 1e-6 && !(st().demo || {}).on;
+			await setButton('right', 'trigger', 1, 6);
+			const shut5 = await until(() => feature.shutNow, 1.5);
+			await setButton('right', 'trigger', 0, 10);
+			check('first-timer 5b: a squeeze stops the demonstration at once (the glove shows the real finger, the mark ring its own size) and shuts the artery', stopped && shut5, { stopped, shut: shut5, demo: st().demo });
+
+			// F6 shut and latched at the floor, nothing pressed: the same
+			// demonstration asks for the press that opens it.
+			const floored = await until(() => feature.floored, (T.fallTo * ts) + 4);
+			const tFloor = performance.now();
+			const n6 = pulses.right.length;
+			const opened6 = await until(() => hands.status().hands.right.pinchShown > 0.02, DEMO.afterS + 2);
+			const at6 = secondsSince(tFloor);
+			const demo6 = st().demo || {};
+			check(`first-timer 6: shut, latched and at the floor with nothing pressed: about ${DEMO.afterS} s later the same demonstration asks for the press that opens it (form 'open'); still shut`, floored && opened6 && Math.abs(at6 - DEMO.afterS) < 0.8 && demo6.form === 'open' && feature.shutNow && ticksOf(n6) <= DEMO.ticks, { floored, atS: round(at6, 100), demo: demo6 });
+			await setButton('right', 'trigger', 1, 6);
+			const open6 = await until(() => !feature.shutNow, 1.5);
+			await setButton('right', 'trigger', 0, 6);
+			check('first-timer 6b: the press opens it and the demonstration is off', open6 && hands.status().hands.right.pinchShown === 0 && !(st().demo || {}).on, { open6, demo: st().demo });
+
+			// F7 the GRIP held down all along since the take (holding the thing
+			// "for real"): it never pinches, never blocks the demonstration, and
+			// never blocks the trigger.
+			feature.leave();
+			feature.enter();
+			await frames(4);
+			const tk7 = await takeBy('squeeze', 1);
+			const tTake7 = performance.now();
+			const demo7 = await until(() => hands.status().hands.right.pinchShown > 0.02, DEMO.afterS + 2);
+			const at7 = secondsSince(tTake7);
+			const notShut7 = !feature.shutNow;
+			await setButton('right', 'trigger', 1, 6);
+			const shut7 = await until(() => feature.shutNow, 1.5);
+			await setButton('right', 'trigger', 0, 6);
+			check('first-timer 7: taken by the grip and the grip held down all along: it does not pinch, the demonstration still comes about 6 s after the take, and the trigger still shuts the artery', tk7 && notShut7 && demo7 && Math.abs(at7 - DEMO.afterS) < 0.8 && shut7 && held(), { atS: round(at7, 100), notShut7, shut7, fingers: fingers() });
+			await setButton('right', 'squeeze', 0, 6);
+			feature.leave();
+			await rest('right');
+			await rest('left');
+		}
+		if (onlyFirst) {
+			await firstTimer();
+			return;
 		}
 
 		// ONE HAND: the left controller is away for the whole main run.
@@ -1746,21 +1925,26 @@ function startHeartSlice(globals, frameHooks, options) {
 		const autoS = secondsSince(tAuto);
 		check(`auto-open: after ${T.maxShut} s (x ${ts}) the model opens by itself`, auto && st().pinch.autoOpens === 1 && Math.abs(autoS - T.maxShut * ts) < 1.5 && seen('artery-open:{"auto":true}'), { autoS: round(autoS, 100) });
 
-		// 8 PUT BACK: a grip press; it eases back to its stand.
-		await setButton('right', 'squeeze', 1, 3);
-		await setButton('right', 'squeeze', 0, 3);
-		const put = await until(() => g().state === 'idle' && g().atDock, 4);
-		check('put back: a grip press lets it go and it eases back to its stand', put && hands.holderOf(ID) === null && posOf(feature.copy.group).distanceTo(copyAt) < 0.002 && seen('heart-back:{"why":"put"}'), { mm: round(posOf(feature.copy.group).distanceTo(copyAt) * 1000, 10) });
+		// 8 NO PUT BACK BY A PRESS (T-013): the grip squeezes the artery like
+		// the trigger; the copy stays in the hand (it goes back at leave, Skip, Calm).
+		const releases8 = hands.status().counts.releases;
+		// (After the open by itself every button must be open once before it squeezes: it is.)
+		await setButton('right', 'squeeze', 0, 6);
+		await setButton('right', 'squeeze', 1, 6);
+		const gripShut = await until(() => feature.shutNow, 2);
+		const at8 = { latch: st().latch, fingers: st().fingers, input: st().input, press: st().press, grip: hands.status().hands.right.grip, pinch: st().pinch };
+		await setButton('right', 'squeeze', 0, 6);
+		await setButton('right', 'squeeze', 1, 6);
+		const gripOpen = await until(() => !feature.shutNow, 2);
+		await setButton('right', 'squeeze', 0, 6);
+		check('grip: a grip press squeezes the artery like the trigger (shut, latched, the next grip press opens it); no press puts the copy back: it stays in the hand', gripShut && gripOpen && hands.holderOf(ID) === 'right' && hands.status().counts.releases === releases8 && !seen('heart-back:{"why":"put"}'), { gripShut, gripOpen, held: hands.holderOf(ID), releases: hands.status().counts.releases - releases8, at8 });
 		check('one hand: the whole slice was done with the right hand alone (the left controller was away)', feature.done && !hands.status().hands.left.tracked, hands.status().hands.left);
 
 		// 9 Two hands tracked: the beat is felt only in the hand that holds.
 		device('left').connected = true;
 		await until(() => hands.status().hands.left.tracked, 4);
 		await rest('left');
-		await aimAt('right', hand0, copyAt);
-		await setButton('right', 'squeeze', 1, 3);
-		await until(() => hands.holderOf(ID) === 'right', 4);
-		await setButton('right', 'squeeze', 0, 6);
+		await frames(6);
 		const l0 = pulses.left.length;
 		const r0 = pulses.right.length;
 		// (The muscle may still be on its way back from the last pinch: any strength counts.)
@@ -1805,10 +1989,10 @@ function startHeartSlice(globals, frameHooks, options) {
 		feature.leave();
 		await frames(4);
 		check('leave: every value back (uHand 0 0 0 0), the copy hidden, the ECG back, the legend off, nothing to take; the body\'s heart was never touched in the whole run', U.x === 0 && U.y === 0 && U.z === 0 && U.w === 0 && !feature.root.visible && !ecgHidden && legendLog[legendLog.length - 1] === false && !hands.getGrabbable(ID) && !feature.active && bodyClean() && bodySnap() === body0 && renderer.info.programs.length === programs0, { uHand: st().uHand, legend: legendLog, programs: [programs0, renderer.info.programs.length] });
-		check('events: taken, shut, fell (midpoint), floor, open (by hand and by itself), returning, back, put back, calm', ['heart-taken', 'artery-shut', 'motion-fell', 'motion-floor', 'artery-open', 'motion-returning', 'motion-back', 'heart-back'].every(seen), events.slice(-12));
+		check('events: taken, shut, fell (midpoint), floor, open (by hand and by itself), returning, back, back on the stand (calm, skip)', ['heart-taken', 'artery-shut', 'motion-fell', 'motion-floor', 'artery-open', 'motion-returning', 'motion-back', 'heart-back:{"why":"calm"}', 'heart-back:{"why":"skip"}'].every(seen), events.slice(-12));
 		const acts = (what) => events.some((e) => e.indexOf(what) === 0 && !/\(no act\)$/.test(e));
 		const noActs = (what) => events.some((e) => e.indexOf(what) === 0 && /\(no act\)$/.test(e));
-		check('events: the student\'s own acts carry the action mark (taken, shut, opened by hand, put back); what follows from them does not (fell, floor, opened by itself, returning, back)', ['heart-taken', 'artery-shut', 'artery-open:{"auto":false}', 'heart-back:{"why":"put"}'].every(acts) && ['motion-fell', 'motion-floor', 'artery-open:{"auto":true}', 'motion-returning', 'motion-back'].every(noActs), events.slice(0, 10));
+		check('events: the student\'s own acts carry the action mark (taken, shut, opened by hand); what follows from them does not (fell, floor, opened by itself, returning, back)', ['heart-taken', 'artery-shut', 'artery-open:{"auto":false}'].every(acts) && ['motion-fell', 'motion-floor', 'artery-open:{"auto":true}', 'motion-returning', 'motion-back'].every(noActs), events.slice(0, 10));
 		// The world's own factory also offers the first-minute pair.
 		let onboardDone = false;
 		wh.onboard().then(() => (onboardDone = true));
@@ -1832,6 +2016,8 @@ function startHeartSlice(globals, frameHooks, options) {
 		wh.hint('onboard', 0);
 		check('onboard: world.hands.onboard() puts the ball and the ring in place (the bench selftest proves the pair itself); clearOnboard() removes them and their hint', pairThere && !hands.getGrabbable('Onboard_Ball') && !scene.getObjectByName('Onboard_Root').visible && hintGone && !onboardDone && !wh.onboarded, { pairThere, hintGone });
 		await rest('right');
+		// 12 The first-timer's gestures (T-013).
+		await firstTimer();
 		// The end frame for the capture: the slice as the student finds it.
 		feature.enter();
 		await frames(6);

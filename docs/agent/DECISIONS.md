@@ -899,3 +899,21 @@ today; a beat that is not green by the cut-off stays in its V4 form. (2) Gates b
 place. (3) Release through a release/2026-12-13 branch; the owner gives the push OK and merges to main (Pages deploys).
 (4) Known and accepted only if the owner confirms at the push: the biology teacher's read of SCRIPT 45-47 is not done
 (D-025 item 6), and the hands beats have not been tried on a headset (D-047's adult check); both stay listed as open.
+
+## D-063 The owner's first try of the live hands route: four changes (owner, 2026-12-13)
+
+Date: 2026-12-13 20:15 +0800
+By: the owner, after trying the released route. Their words, in short: (1) "hvvhdvvd garaaraa hiij baigaa boglorol ooriin
+garaar vvsgeh hesgiig ilvv ih hiih zviltei bolgo" - the part where children make the blockage with their own hands needs
+much more to do; (2) the closing habits comparison (from age 15, which habits lower the chance of a blockage) must be
+fuller and clearer, and they got stuck on how to go on to the next stage; (3) at the start they tried to pinch the
+coronary artery of the heart in the hand and could not; (4) the ride inside the artery: it was not clear what to see and
+understand; only watching and passing by is too boring.
+Plan (main session, owner's standing "take the better choice"): T-013 (docs/agent/tasks/T-013-owner-try-1.md).
+(a) H1 pinch and the HT/next-step stall are defects: fix first (xr), with an on-hand demonstration when a student has not
+pinched within a few seconds. (b) The blockage by hand: build H4 (release LDL into the wall, the time wheel 15 -> 25,
+bio phase2 Part 4) and extend H7 with more hand work on the clot (bio rules what is true). (c) The habits: build H9
+(round 2: pull the risk tokens off, keep one habit; bio Part 4) with every habit explained, the effect shown on the
+artery, and a "next" that is always visible. (d) The ride gets a purpose: a short task during it (look for, point at and
+log what the lesson asks), a prediction before and its answer after. All behind hands=1; hands=0 stays V4. Gates as D-062
+before any release; bio rules on every new claim before a student sees it.
