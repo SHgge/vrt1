@@ -120,7 +120,9 @@
  *   hide()            optional, at `leave()`
  *
  *   const plate = createHandsPlatelets({ hands, kit, section, heart?,
- *     onEvent?, renderer?, camera? });
+ *     onEvent?, renderer?, camera?, threads?, kit3?, aimFree? });
+ *       threads, kit3  H7+ (below); aimFree(hand) optional -> boolean: the
+ *                      hand's ray is free for the beat (not on a UI button)
  *   parent.add(plate.group);      // a STILL seat-frame parent at identity
  *   plate.enter({ tearAfterS?, callbackAfterS? }) -> boolean
  *       tearAfterS     seconds from enter to the crack (2.5; RC-15 asks for
@@ -151,6 +153,66 @@
  *   'callback'                    'cannot-open'* { hand } (once)
  *   'platelets-done' { skipped }
  *
+ * H7+ "THE THREADS" (T-013, D-063; V6-OWNER-TRY-1 §3.2; bio review
+ * 2026-12-13 owner-try-1 part 2.2; F-248, F-250). Only with the option
+ * `threads: true` (and `kit3`, src/bio/hands-kit3.js); without it the beat
+ * above is EXACTLY as it was (the sim made without threads, nothing below
+ * built). With it the three holds spread along the patch and:
+ *   THE CLUMP    after the third, the clump covers the crack BY ITSELF
+ *                ('plugged' { closed 0.3, mm, text «0,6» }); then it WAITS
+ *                (no assist, no thread) for the lesson's cue.
+ *   MEASURE      aim at the throat (within `measure.coneDeg`; hint name
+ *                'clot-measure') and press: the kit 2 marks close on the
+ *                channel's edges with the sim's COMPUTED width on the plate
+ *                ('measured'* { hand, moment 'plug' | 'shut', mm, text });
+ *                at the shut the marks MEET with no plate (text null). No
+ *                tick for a reading. After a skip there is no width at all.
+ *   THE CUE      `openThreads()` (the lesson's, after FIBR.cap.1 / .2):
+ *                the marks go, six anchor rings stand ON THE CLOT's cut face
+ *                (three platelets, the mass, the two torn rims; later the
+ *                threads' middles too). 'threads-open'.
+ *   A THREAD     aim the ray at an anchor, press (trigger, grip or both;
+ *                a resting finger re-arms), sweep to another anchor, let go
+ *                ('thread-start'* { hand, anchor, onClot }; a trace follows
+ *                the ray). Anchor -> other anchor: the thread forms along it
+ *                ('thread-formed'* { hand, n, assisted: false }, ONE neutral
+ *                tick in that hand, `tick`). Started off the clot, or let go
+ *                on the lining / in open blood: NOTHING forms, the trace
+ *                fades ('thread-refused'* { hand }, no tick, never "wrong";
+ *                the lesson says FIBR.fbr.4 once). Let go on nothing: a
+ *                cancel. Either hand alone is enough.
+ *   THE ASSIST   no thread started for the sim's 4 s: one forms by itself
+ *                ('thread-formed' { n, assisted: true }, action false, no
+ *                tick). An idle hand ends EXACTLY like a busy one.
+ *   STAGES       every pair: the sim plays a stage (3 s): the net weaves,
+ *                the FLOW brings red cells that are caught (3 / 5 / 8 in
+ *                all; 'red-held' { n } at the first), the clot grows and the
+ *                web settles onto it; 'stage' { n, closed, mm, text }
+ *                (0.5 «0,5», 0.7 «0,4», 0.85 «0,3»; TIME.note.1 by the lesson).
+ *   THE SHUT     4 s after the third stage, BY ITSELF ('blocked'); any drag
+ *                is cancelled; the copy then as above.
+ *   The strip clock is 'model' (the lesson shows «Загвар» + NOTE.note.21)
+ *   through the hand phase: never 'fast' («{R}× хурдан») while cells move.
+ *   Calm: a running drag ends with no thread, every clock stands. Skip: the
+ *   shut with six threads, the net and eight red cells at once; no width.
+ * The `section` interface adds, with threads (all required then):
+ *   frame             the Object3D of the drawn section's flow frame (the
+ *                     web, the red cells and the marks are its children; x is
+ *                     the model x, y up, z +0.0012 = the cut face)
+ *   cutAt(x, out)     -> out: `cutawaySection(x, liveParams, out)` of
+ *                     src/bio/cutaway.js with the story's LIVE params (the
+ *                     drawn clot: lumenBottom, hc, r, yl, lumenTop, clotTop)
+ *   redCellMaterial   optional: a red-cell material WITHOUT the flow motion
+ *                     hook (held cells stand still); default the kit's
+ * Added API: `plate.threads` (boolean), `plate.openThreads()` -> boolean,
+ * `plate.target(what)` -> { what, position, radius } | null (the SAME object
+ * every call; what = 'platelet' | 'clot-measure' | 'thread'), `plate.hint`
+ * also takes 'clot-measure' (the throat) and 'thread' (the anchor to start
+ * at, then the one to end at while a drag runs), `plate.parts.clot`,
+ * `status().threads`. Cost with threads: +1 draw for the web (kit 3, all
+ * anchors, threads and net in one), +1 for the held red cells, +2-3 for the
+ * marks while shown.
+ *
  * Cost: at most 10 chips (one draw each while seen, usually 5-8: the art's
  * chip, the kit's `world` program), the tray (1 draw), the aim ring (1 draw
  * while aimed); stock basic programs of the room marks. No allocation per
@@ -161,9 +223,10 @@ import * as THREE from 'three';
 
 import { CUTAWAY, SECTION_PIECE } from '../bio/cutaway.js';
 import { HANDS, REACH_BOX, reachCheck } from '../core/hands.js';
-import { PLATELET_CREW, PLATELET_EVENT, createPlateletCrew } from '../sim/platelet-crew.js';
+import { PLATELET_CREW, PLATELET_EVENT, THREAD_RESULT, createPlateletCrew } from '../sim/platelet-crew.js';
 import { EYE_Y } from '../core/layout.js';
 import { MARK_MATERIAL_PARAMS } from '../core/room-marks.js';
+import { TIME_BEAT } from './hands-time.js';
 import { WORLD_MIX_UNIFORMS } from '../core/fade.js';
 import { createWayPointer } from './hands-white.js';
 import { getSessionState } from '../core/session-state.js';
@@ -220,6 +283,61 @@ export const PLATELETS_SLICE = Object.freeze({
 	patchRadiusM: 0.025,
 });
 
+/**
+ * H7+ (`threads: true` only; T-013, D-063; bio owner-try 2.2 ruling M, the
+ * answers BQ-C1 / BQ-C2; V6 3.2; ART_BIBLE V.17.2). Sizes in the section
+ * FRAME's units (`section.frame`, the flow frame: model metres) unless
+ * named M (world metres) or Deg. Every number is EXTRAPOLATION until a
+ * device check (DC-104, DC-105).
+ */
+export const PLATELETS_THREADS = Object.freeze({
+	/** The sim's `across` span (a 2D spread of the anchors on the cut face),
+	 *  in patch lengths. Where each held platelet holds, in the order they
+	 *  held: along the patch (`holdU`, shares of it) and across (`holdA`,
+	 *  shares of the span) - with the mass (0.5, 0.5) and the torn rims
+	 *  (0 and 1, 0.5) a row of anchors spread ALONG the clot's face (at the
+	 *  clump the clot is a thin crescent over the plaque's flank: height
+	 *  gives little room), no two at one place, so a thread joins two
+	 *  NEIGHBOURS a few centimetres apart (without threads the aimed place
+	 *  along the patch decides it, as built). */
+	acrossK: 0.5,
+	holdU: Object.freeze([0.2, 0.8, 0.35]),
+	holdA: Object.freeze([0.3, 0.7, 0.65]),
+	/** The anchors lie on the clot's CUT FACE where it is drawn when the
+	 *  clump has covered the crack: between shares `f0` .. `f1` of the
+	 *  clot's height there, `z` in front of the face; the drawn clot is
+	 *  scanned over `scan` (from the crack) for its part thicker than
+	 *  `thick` x the lumen's radius (the first that spans `minSpan`). */
+	face: Object.freeze({ f0: 0.3, f1: 0.8, z: 0.0012, scan: Object.freeze([-0.03, 0.21]), samples: 49, thick: Object.freeze([0.5, 0.35, 0.2]), minSpan: 0.03 }),
+	/** THE POINTER (the hand's target ray): an anchor within `snapDeg` of
+	 *  the ray lights (the generous snap); a ray ON the clot's cut face
+	 *  lights the anchor nearest to it; the section counts as pointed at
+	 *  within `wallK` x the lumen's radius round the channel (the lining
+	 *  and the unbroken cap: no anchor there, a drag from or to there is
+	 *  refused). */
+	snapDeg: 4,
+	wallK: 0.6,
+	/** A refused or empty drag's trace fades over this long. */
+	fadeS: 0.4,
+	/** After each stage and at the shut the web SETTLES into the clot as it
+	 *  is drawn now (each anchor keeps its place along the face and its
+	 *  share of the clot's height there), eased over this long; never while
+	 *  a drag runs (then after it). */
+	settleS: 0.4,
+	/** ONE neutral tick for a thread the HAND made (the sim's strength); none
+	 *  for one that formed by itself, none for a refused drag, none at the
+	 *  shut (bio 2.2, phase2 1.5). */
+	tick: Object.freeze([PLATELET_CREW.haptic.tick, 20]),
+	/** THE MEASURE at the throat (H6's marks, TIME_BEAT.marks: size, digits,
+	 *  lift, open gap): the hand aims within `coneDeg` of the throat's middle
+	 *  and presses; the marks close in `closeS`. */
+	measure: Object.freeze({ coneDeg: 10, closeS: 0.25 }),
+	/** Held red cells: lifted off the face; their small tumble (rad). */
+	red: Object.freeze({ z: 0.0035, tumble: 0.5 }),
+	/** The way ring round an anchor (world metres). */
+	wayM: 0.012,
+});
+
 const FALLBACK_COLORS = Object.freeze({ lagoon: '#5FCFE0' });
 const TRAY_COLOR = '#2E3A46';
 const SIDES = ['left', 'right'];
@@ -259,10 +377,14 @@ function safeCall(fn, a) {
  *   camera: for the live eye and the hands' target rays (the seat eye E and
  *   the eye test alone without them)
  */
-export function createHandsPlatelets({ hands, kit, section, heart = null, onEvent = null, renderer = null, camera = null }) {
+export function createHandsPlatelets({ hands, kit, section, heart = null, onEvent = null, renderer = null, camera = null, threads = false, kit3 = null, aimFree = null }) {
 	if (!hands || typeof hands.addGrabbable !== 'function') throw new Error('hands-platelets: needs the hands layer (src/core/hands.js)');
 	if (!kit || typeof kit.createPlateletChip !== 'function') throw new Error('hands-platelets: needs the hands kit 2 (src/bio/hands-kit2.js)');
 	if (!section || typeof section.pointAt !== 'function' || typeof section.apply !== 'function' || typeof section.tear !== 'function') throw new Error('hands-platelets: needs a section with pointAt(x, out), tear() and apply(out)');
+	const THR = threads === true;
+	if (THR && (!kit3 || typeof kit3.createFibrinWeb !== 'function' || typeof kit3.createHeldRedCells !== 'function')) throw new Error('hands-platelets: threads need the hands kit 3 (src/bio/hands-kit3.js)');
+	if (THR && typeof kit.createMeasureMarks !== 'function') throw new Error('hands-platelets: threads need the kit 2 measure marks');
+	if (THR && (!section.frame || typeof section.cutAt !== 'function')) throw new Error('hands-platelets: threads need section.frame and section.cutAt(x, out)');
 	const S = PLATELETS_SLICE;
 	const TR = S.tray;
 	const GL = S.glide;
@@ -273,7 +395,9 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 	const patchR = section.patchRadiusM > 0 ? section.patchRadiusM : S.patchRadiusM;
 	const lagoon = (kit.KIT_COLORS && kit.KIT_COLORS.lagoon) || FALLBACK_COLORS.lagoon;
 
-	const crew = createPlateletCrew({ crackX });
+	// H7+: the sim's `across` (a 2D spread of the anchors on the cut face).
+	const acrossSpan = THR ? (PLATELET_CREW.patchMm[1] - PLATELET_CREW.patchMm[0]) * PLATELET_CREW.scale * PLATELETS_THREADS.acrossK : 0;
+	const crew = THR ? createPlateletCrew({ crackX, threads: true, across: [0, acrossSpan] }) : createPlateletCrew({ crackX });
 	const G = crew.geometry;
 
 	const owned = [];
@@ -399,7 +523,9 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 	const aimed = { left: false, right: false };
 	const aimedAt = { left: -Infinity, right: -Infinity };
 	const aimTest = { left: { ray: false, eye: false }, right: { ray: false, eye: false } };
-	const counts = { taken: 0, held: 0, carried: 0, putBack: 0, homes: 0, presses: 0, ticks: 0, aimRay: 0, aimEye: 0, letGoPresses: 0 };
+	const counts = { taken: 0, held: 0, carried: 0, putBack: 0, homes: 0, presses: 0, ticks: 0, aimRay: 0, aimEye: 0, letGoPresses: 0, threadTicks: 0 };
+	/** What the sim's next tick is for ('platelet' | 'thread': H7+). */
+	let tickFor = 'platelet';
 	const log = [];
 	/** World points of the patch (still section: written at enter). */
 	const patchPts = [];
@@ -701,10 +827,13 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 				log.push(`let-go:${hand}:${recent ? (aimTest[hand].ray ? 'ray' : 'eye') : 'none'}`);
 				if (recent) {
 					const x = G.patch[0] + (G.patch[1] - G.patch[0]) * aimShare[hand];
-					const res = crew.release(clamp(x, G.patch[0], G.patch[1]));
+					// H7+: each held platelet at its own place of the anchors' ring.
+					const k = Math.min(2, crew.out.placed);
+					const res = THR ? crew.release(G.patch[0] + (G.patch[1] - G.patch[0]) * PLATELETS_THREADS.holdU[k], acrossSpan * PLATELETS_THREADS.holdA[k]) : crew.release(clamp(x, G.patch[0], G.patch[1]));
 					if (res === 1) {
 						toPatch(c, hand);
 						placeHand = hand;
+						tickFor = 'platelet';
 						counts.held++;
 						if (aimTest[hand].ray) counts.aimRay++;
 						if (aimTest[hand].eye) counts.aimEye++;
@@ -885,7 +1014,10 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 		if (o.haptic > 0 && placeHand) {
 			hands.pulse(placeHand, S.tick[0], S.tick[1]);
 			counts.ticks++;
+			if (tickFor === 'thread') counts.threadTicks++;
 		}
+		// H7+: the clump, the measure, the threads, the red cells, the shut.
+		if (clot) clot.update(d, frozen, ev);
 		if (crew.out.phase === 'BLOCKED' && !frozen && shutT >= 0) {
 			shutT += d;
 			if (!shown && (wantCallback || (callbackAfter !== null && shutT >= callbackAfter))) showCallback();
@@ -906,6 +1038,13 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 	 *  far patch while one is carried and not aimed (the aim ring then). */
 	function drawWay(d, aimedNow) {
 		if (!way.what) return;
+		// H7+: the throat ('clot-measure') and an anchor ('thread').
+		if (clot && (way.what === 'clot-measure' || way.what === 'thread')) {
+			const r = frozen ? 0 : clot.wayAt(way.what, _v);
+			if (r > 0) way.draw(d, _v, r, clot.wayKey, clot.wayHand);
+			else way.draw(d, null);
+			return;
+		}
 		if (frozen || way.what !== 'platelet' || !placing()) {
 			way.draw(d, null);
 			return;
@@ -1044,6 +1183,7 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 			chips[p].group.scale.setScalar(1);
 		}
 		group.visible = true;
+		if (clot) clot.enter(opt);
 		stripClock(true);
 		return true;
 	}
@@ -1057,6 +1197,7 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 		group.visible = false;
 		if (ring) ring.visible = false;
 		way.set(null, 0);
+		if (clot) clot.leave();
 		for (const c of chips) {
 			c.state = 'gone';
 			c.group.visible = false;
@@ -1077,6 +1218,9 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 		crew.skip();
 		skipped = true;
 		safeCall(section.apply, crew.out);
+		// H7+: six threads, the net, eight red cells, the channel shut; no
+		// width after a skip (the marks away, no measure from here).
+		if (clot) clot.skip();
 		stripClock(true);
 		// The tray: the chips stay where they rest (none takeable); the ones
 		// in flight or on the patch are gone (the clot covers the patch).
@@ -1110,6 +1254,26 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 		return rows;
 	}
 
+	const targetOut = { what: null, position: new THREE.Vector3(), radius: 0 };
+	// H7+: the threads part (its own objects live in the section's frame).
+	const clot = THR
+		? createClotThreads({
+				hands,
+				kit,
+				kit3,
+				section,
+				crew,
+				acrossSpan,
+				rayOf,
+				aimFree,
+				say,
+				onHandThread: (hand) => {
+					placeHand = hand;
+					tickFor = 'thread';
+				},
+			})
+		: null;
+
 	const api = {
 		group,
 		enter,
@@ -1123,9 +1287,37 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 		crew,
 		/** The way on (T-013): the lesson's hint for the act it waits for. */
 		hint: (what, level) => way.set(what, level),
+		/** H7+ (`threads: true`): the beat as extended, or not. */
+		threads: THR,
+		/** H7+: the lesson's cue that the threads may be drawn (after the
+		 *  plug's measurement and FIBR.cap.1, FIBR.cap.2). False without
+		 *  threads, before the clump has covered the crack, in Calm. */
+		openThreads: () => (clot ? clot.openThreads() : false),
+		/** H7+: where the act the lesson waits for is: 'platelet' (a chip on
+		 *  the tray, or the patch while one is carried), 'clot-measure' (the
+		 *  throat), 'thread' (the anchor to start at, or the one to end at
+		 *  while a drag runs) -> { what, position (world), radius } or null.
+		 *  The SAME object every call. */
+		target(what) {
+			let r = 0;
+			if (clot && (what === 'clot-measure' || what === 'thread')) r = clot.wayAt(what, targetOut.position);
+			else if (what === 'platelet' && placing()) {
+				for (const c of chips)
+					if (c.state === 'tray' && c.place === 2) {
+						c.group.getWorldPosition(targetOut.position);
+						r = S.chip.grabM;
+					}
+			}
+			if (!(r > 0)) return null;
+			targetOut.what = what;
+			targetOut.radius = r;
+			return targetOut;
+		},
 		parts: { tray, plate, places, chips, get ring() {
 			return ring;
-		}, pressProxy },
+		}, pressProxy, get clot() {
+			return clot ? clot.parts : null;
+		} },
 		get active() {
 			return active;
 		},
@@ -1166,6 +1358,7 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 				counts: { ...counts },
 				way: way.status(),
 				buttons: { left: { trigger: btn.left.t.armed, grip: btn.left.g.armed }, right: { trigger: btn.right.t.armed, grip: btn.right.g.armed } },
+				threads: clot ? clot.status() : null,
 				log: log.slice(-24),
 			};
 		},
@@ -1174,9 +1367,836 @@ export function createHandsPlatelets({ hands, kit, section, heart = null, onEven
 			if (group.parent) group.parent.remove(group);
 			for (const x of owned) x.dispose();
 			way.dispose();
+			if (clot) clot.dispose();
 			if (hands.features && hands.features.platelets === api) delete hands.features.platelets;
 		},
 	};
 	if (hands.features) hands.features.platelets = api;
 	return api;
+}
+
+// ── H7+: the clot built in stages (`threads: true`; T-013, D-063) ──────────
+const _po = new THREE.Vector3();
+const _pd = new THREE.Vector3();
+const _t1 = new THREE.Vector3();
+const _t2 = new THREE.Vector3();
+const _t3 = new THREE.Vector3();
+const _a3 = [0, 0, 0];
+/** No section under the pointer (the hand points at the room, the tray). */
+const NONE = -2;
+const ANCHOR_NAMES = ['hidden', 'idle', 'near', 'start'];
+
+/**
+ * The H7+ part of the beat (bio owner-try 2.2 ruling M): after the three
+ * hold, the clump covers the crack BY ITSELF (the sim's pale window, drawn
+ * closed share 0.3, event 'plugged'); the hand may measure the throat (C1);
+ * on the lesson's cue (`openThreads`) the anchor marks stand on the clot's
+ * cut face and the hand marks WHERE a fibrin thread forms: press at an
+ * anchor, drag to a neighbour anchor, let go - the thread forms along the
+ * drag (the sim's 0.6 s), ONE neutral tick in that hand. A drag that starts
+ * or ends on the lining, the unbroken cap or in mid-stream forms nothing
+ * (the trace fades; 'thread-refused', FIBR.fbr.4 once by the lesson; no
+ * "wrong" cue). No drag for 4 s: one forms by itself (the sim's assist;
+ * every student ends the same). After each pair the model's finer net and
+ * the red cells the FLOW brings (3 / 5 / 8 in all, the sim's places on the
+ * up- and downstream faces) and the narrowing (0.5 / 0.7 / 0.85); after the
+ * third the channel shuts by itself (PLAT.fbr.3); the hand may measure
+ * again (C6: the marks meet, no digits). The hand never places, pushes or
+ * holds a red cell; nothing is scored, nothing rewards.
+ */
+function createClotThreads({ hands, kit, kit3, section, crew, acrossSpan, rayOf, aimFree, say, onHandThread }) {
+	const T = PLATELETS_THREADS;
+	const FC = T.face;
+	const MK = TIME_BEAT.marks;
+	const EV = PLATELET_EVENT;
+	const out = crew.out;
+	const G = crew.geometry;
+	const NA = out.anchors.count;
+	const NT = out.strands.count;
+	const NC = out.caught.count;
+	const NS = PLATELET_CREW.threads.stages;
+	const NR = PLATELET_CREW.required;
+	/** The first thread anchor (the sim's order: platelets, mass, rims, threads). */
+	const A_THR = NR + 3;
+	const frame = section.frame;
+	const ends = Array.isArray(section.ends) ? section.ends : [SECTION_PIECE.xMin, SECTION_PIECE.xMax];
+	const sec = {};
+
+	let unit = 1;
+	let web = null;
+	let held = null;
+	let far = null;
+	let marks = null;
+	/** Anchors: drawn place (frame units), laid yet, the mark's state
+	 *  written (0 hidden .. 3 start), world place (this frame). */
+	const drawn = new Float32Array(3 * NA);
+	const laidA = new Uint8Array(NA);
+	const stateA = new Int8Array(NA);
+	const worldA = [];
+	for (let i = 0; i < NA; i++) worldA.push(new THREE.Vector3());
+	const woven = new Uint8Array(NS);
+	/** The settle: base anchors' and held red cells' places from / to. */
+	const fromA = new Float32Array(3 * NA);
+	const toA = new Float32Array(3 * NA);
+	const fromR = new Float32Array(3 * NC);
+	const toR = new Float32Array(3 * NC);
+	const settle = { t: -1, pending: false, moved: false };
+	/** Red cells: the level drawn, their two places, their disc's tumble. */
+	const redLv = new Float32Array(NC);
+	const redTo = new Float32Array(3 * NC);
+	const redFrom = new Float32Array(3 * NC);
+	const redN = new Float32Array(3 * NC);
+	for (let j = 0; j < NC; j++) {
+		const h = (k) => {
+			const v = Math.sin((j * 7 + k) * 127.1) * 43758.5453;
+			return v - Math.floor(v);
+		};
+		redN[3 * j] = T.red.tumble * (h(1) - 0.5);
+		redN[3 * j + 1] = T.red.tumble * (h(2) - 0.5);
+		redN[3 * j + 2] = h(3) * 6;
+	}
+	let redShown = 0;
+	/** sim x (s0..s1: the patch and the red cells' places) -> drawn x (d0..d1). */
+	const map = { s0: 0, s1: 1, d0: 0, d1: 1 };
+	const throat = { x: 0, top: 0, bottom: 0, r: 0, world: new THREE.Vector3() };
+	const fist = () => ({ t: { closed: false, armed: false }, g: { closed: false, armed: false }, edge: false, edgeMask: 0, cls: NONE, hit: false, hx: 0, hy: 0, aimThroat: false });
+	const fists = { left: fist(), right: fist() };
+	/** The drag: its hand, the buttons that began it (1 trigger, 2 grip: it
+	 *  ends when they are all open again - a grip held from before never
+	 *  keeps it), the start anchor (-1 off the clot), the trace's ends. */
+	const drag = { hand: null, mask: 0, from: NONE, sx: 0, sy: 0, ex: 0, ey: 0 };
+	const trace = { level: 0, sx: 0, sy: 0, ex: 0, ey: 0 };
+	/** The marks: mode 0 hidden, 1 open (aimed), 2 a reading stands. */
+	const ms = { mode: 0, k: 0, text: '', H: 0 };
+	const way = { key: null, hand: 'both' };
+	const counts = { starts: 0, formedHand: 0, formedAssist: 0, refused: 0, cancels: 0, measures: 0, stages: 0 };
+	const readings = [];
+	let active = false;
+	let laid = false;
+	let plugged = false;
+	let opened = false;
+	let skipped = false;
+	let openAfter = null;
+	let sincePlug = 0;
+	let sinceMeasure = -1;
+
+	function build() {
+		if (web) return;
+		frame.updateWorldMatrix(true, false);
+		unit = frame.getWorldScale(_t1).x || 1;
+		web = kit3.createFibrinWeb({ unit });
+		web.group.visible = false;
+		frame.add(web.group);
+		// The section's red-cell recipe (no new shader program, V.17.2): the
+		// low disc (12 triangles; at the section's distance its outline does
+		// not show). `section.redCellMaterial` must carry NO flow hook.
+		const mat = section.redCellMaterial || null;
+		held = kit3.createHeldRedCells({ unit, capacity: NC, lod: 'low', ...(mat ? { material: mat } : {}) });
+		held.group.visible = false;
+		frame.add(held.group);
+		far = new THREE.Group();
+		far.name = 'Plate_ClotMeasure';
+		far.scale.setScalar(1 / unit);
+		far.position.z = FC.z + MK.liftM / unit;
+		frame.add(far);
+		marks = kit.createMeasureMarks({ size: MK.size, glyphs: MK.glyphs });
+		marks.group.visible = false;
+		far.add(marks.group);
+	}
+
+	// ── Where things lie on the cut face ────────────────────────────────
+	/** The drawn clot's thick span now (the anchors' room) and the map. */
+	function lay() {
+		let xa = NaN;
+		let xb = NaN;
+		for (let t = 0; t < FC.thick.length; t++) {
+			xa = xb = NaN;
+			for (let k = 0; k < FC.samples; k++) {
+				const x = G.crackX + FC.scan[0] + ((FC.scan[1] - FC.scan[0]) * k) / (FC.samples - 1);
+				section.cutAt(x, sec);
+				if (sec.hc > FC.thick[t] * sec.r) {
+					if (Number.isNaN(xa)) xa = x;
+					xb = x;
+				}
+			}
+			if (xb - xa >= FC.minSpan) break;
+		}
+		if (!(xb - xa > 1e-4)) {
+			xa = G.patch[0];
+			xb = G.patch[1];
+		}
+		let s0 = G.patch[0];
+		let s1 = G.patch[1];
+		for (let j = 0; j < NC; j++) {
+			s0 = Math.min(s0, out.caught.x[j]);
+			s1 = Math.max(s1, out.caught.x[j]);
+		}
+		map.s0 = s0;
+		map.s1 = s1;
+		map.d0 = xa;
+		map.d1 = xb;
+		laid = true;
+		findThroat();
+	}
+	/** The point on the clot's cut face for the sim's (x, a). */
+	function onFace(x, a, arr, o) {
+		const u = clamp((x - map.s0) / (map.s1 - map.s0 || 1), 0, 1);
+		const xd = map.d0 + (map.d1 - map.d0) * u;
+		section.cutAt(xd, sec);
+		const f = FC.f0 + (FC.f1 - FC.f0) * clamp(acrossSpan > 0 ? a / acrossSpan : 0.5, 0, 1);
+		arr[o] = xd;
+		arr[o + 1] = sec.lumenBottom + sec.hc * f;
+		arr[o + 2] = FC.z;
+	}
+	/** The throat: where the drawn channel is narrowest over the clot. */
+	function findThroat() {
+		let best = Infinity;
+		for (let k = 0; k < FC.samples; k++) {
+			const x = G.crackX + FC.scan[0] + ((FC.scan[1] - FC.scan[0]) * k) / (FC.samples - 1);
+			section.cutAt(x, sec);
+			const open = sec.lumenTop - sec.clotTop;
+			if (open < best - 1e-9) {
+				best = open;
+				throat.x = x;
+			}
+		}
+		section.cutAt(throat.x, sec);
+		throat.top = sec.lumenTop;
+		throat.bottom = Math.min(sec.clotTop, sec.lumenTop);
+		throat.r = sec.r;
+		frame.updateWorldMatrix(true, false);
+		frame.localToWorld(throat.world.set(throat.x, (throat.top + throat.bottom) / 2, FC.z));
+	}
+	function layAnchor(i) {
+		if (i < A_THR) onFace(out.anchors.x[i], out.anchors.a[i], drawn, 3 * i);
+		else {
+			web.pointOnThread(i - A_THR, 0.5, _a3);
+			drawn[3 * i] = _a3[0];
+			drawn[3 * i + 1] = _a3[1];
+			drawn[3 * i + 2] = _a3[2];
+		}
+		laidA[i] = 1;
+		stateA[i] = 0;
+		web.setAnchor(i, drawn[3 * i], drawn[3 * i + 1], drawn[3 * i + 2], 'hidden');
+	}
+
+	// ── The state ───────────────────────────────────────────────────────
+	const threadsOn = () => opened && !skipped && out.phase === 'PLUG' && out.strands.formed < NT;
+	const measurable = () => laid && !skipped && !drag.hand && ((plugged && !opened && out.phase === 'PLUG') || out.blocked);
+	function joinedAB(i, j) {
+		const s = out.strands;
+		for (let n = 0; n < s.formed; n++) if ((s.a[n] === i && s.b[n] === j) || (s.a[n] === j && s.b[n] === i)) return true;
+		return false;
+	}
+	const free = (i) => out.anchors.on[i] === 1 && laidA[i] === 1;
+	/** A thread's own middle and one of its ends: a strand along half of it
+	 *  (never suggested; the sim's assist still may, see the hand-back). */
+	const along = (i, j) => (i >= A_THR && i - A_THR < out.strands.formed && (out.strands.a[i - A_THR] === j || out.strands.b[i - A_THR] === j)) || (j >= A_THR && j - A_THR < out.strands.formed && (out.strands.a[j - A_THR] === i || out.strands.b[j - A_THR] === i));
+	const d2 = (i, j) => (drawn[3 * i] - drawn[3 * j]) ** 2 + (drawn[3 * i + 1] - drawn[3 * j + 1]) ** 2;
+	/** The nearest unjoined anchor pair (the assist's rule, drawn): writes pair. */
+	const pair = { a: -1, b: -1 };
+	function nearestPair(from) {
+		let best = Infinity;
+		pair.a = pair.b = -1;
+		for (let i = 0; i < NA; i++) {
+			if (!free(i) || (from >= 0 && i !== from)) continue;
+			for (let j = 0; j < NA; j++) {
+				if (j === i || !free(j) || joinedAB(i, j) || along(i, j)) continue;
+				const d = d2(i, j);
+				if (d < 1e-10 || d >= best) continue;
+				best = d;
+				pair.a = i;
+				pair.b = j;
+			}
+		}
+		return pair.a >= 0;
+	}
+
+	// ── The settle (after a stage, at the shut) ─────────────────────────
+	function beginSettle(now) {
+		if (!laid) return;
+		if (drag.hand && !now) {
+			settle.pending = true;
+			return;
+		}
+		settle.pending = false;
+		for (let i = 0; i < A_THR; i++) {
+			if (!laidA[i]) continue;
+			fromA[3 * i] = drawn[3 * i];
+			fromA[3 * i + 1] = drawn[3 * i + 1];
+			fromA[3 * i + 2] = drawn[3 * i + 2];
+			onFace(out.anchors.x[i], out.anchors.a[i], toA, 3 * i);
+		}
+		for (let j = 0; j < NC; j++) {
+			if (!(redLv[j] >= 1)) continue;
+			fromR[3 * j] = redTo[3 * j];
+			fromR[3 * j + 1] = redTo[3 * j + 1];
+			fromR[3 * j + 2] = redTo[3 * j + 2];
+			onFace(out.caught.x[j], out.caught.a[j], toR, 3 * j);
+			toR[3 * j + 2] = T.red.z;
+		}
+		settle.t = now ? T.settleS : 0;
+		stepSettle(0);
+	}
+	/** One frame of the settle: the base anchors and the held red cells
+	 *  eased; the threads follow their anchors in draw(); at its end the
+	 *  net is laid again round the threads where they are now. */
+	function stepSettle(d) {
+		if (settle.t < 0) return;
+		settle.t = Math.min(T.settleS, settle.t + d);
+		const k = smooth(settle.t / T.settleS);
+		for (let i = 0; i < A_THR; i++) {
+			if (!laidA[i]) continue;
+			for (let c = 0; c < 3; c++) drawn[3 * i + c] = fromA[3 * i + c] + (toA[3 * i + c] - fromA[3 * i + c]) * k;
+			web.setAnchor(i, drawn[3 * i], drawn[3 * i + 1], drawn[3 * i + 2], ANCHOR_NAMES[stateA[i]]);
+		}
+		for (let j = 0; j < NC; j++) {
+			if (!(redLv[j] >= 1)) continue;
+			for (let c = 0; c < 3; c++) redTo[3 * j + c] = fromR[3 * j + c] + (toR[3 * j + c] - fromR[3 * j + c]) * k;
+			held.setCell(j, redTo[3 * j], redTo[3 * j + 1], T.red.z, redN[3 * j], redN[3 * j + 1], 1, redN[3 * j + 2]);
+		}
+		settle.moved = true;
+		if (settle.t >= T.settleS) settle.t = -1;
+	}
+	function moveMiddle(i) {
+		const k = A_THR + i;
+		web.pointOnThread(i, 0.5, _a3);
+		drawn[3 * k] = _a3[0];
+		drawn[3 * k + 1] = _a3[1];
+		drawn[3 * k + 2] = _a3[2];
+		web.setAnchor(k, _a3[0], _a3[1], _a3[2], ANCHOR_NAMES[stateA[k]]);
+	}
+
+	// ── Per frame: draw what the sim says ────────────────────────────────
+	function draw() {
+		if (!laid) return;
+		frame.updateWorldMatrix(true, false);
+		// The platelets', the mass's and the rims' anchors as they come on.
+		for (let i = 0; i < A_THR; i++) if (!laidA[i] && out.anchors.on[i] === 1) layAnchor(i);
+		// The threads (formed along their drag), each one's own anchor.
+		const S = out.strands;
+		for (let i = 0; i < S.formed; i++) {
+			const a = S.a[i];
+			const b = S.b[i];
+			if (!laidA[a]) layAnchor(a);
+			if (!laidA[b]) layAnchor(b);
+			web.setThread(i, drawn[3 * a], drawn[3 * a + 1], drawn[3 * a + 2], drawn[3 * b], drawn[3 * b + 1], drawn[3 * b + 2], S.level[i]);
+			// Its own anchor (its middle): laid once; moved with a settle
+			// before a later thread that ends on it is laid.
+			if (!laidA[A_THR + i]) layAnchor(A_THR + i);
+			else if (settle.moved) moveMiddle(i);
+		}
+		if (settle.moved) {
+			settle.moved = false;
+			// At the settle's end the net is laid again round the threads.
+			if (settle.t < 0)
+				for (let k = 0; k < NS; k++) {
+					if (!woven[k]) continue;
+					web.weave(k + 1);
+					web.setNetGrow(k + 1, out.net[k]);
+				}
+		}
+		// The model's finer net round each stage's pair.
+		for (let k = 0; k < NS; k++) {
+			if (!(out.net[k] > 0)) continue;
+			if (!woven[k]) {
+				woven[k] = 1;
+				web.weave(k + 1);
+			}
+			web.setNetGrow(k + 1, out.net[k]);
+		}
+		// The marks: on while the hand may draw, the lit and the started one.
+		const showA = threadsOn();
+		for (let i = 0; i < NA; i++) {
+			if (!laidA[i]) continue;
+			let st = 0;
+			if (showA && out.anchors.on[i] === 1) {
+				st = 1;
+				if (drag.hand) {
+					if (i === drag.from) st = 3;
+					else if (fists[drag.hand].cls === i) st = 2;
+				} else if (fists.left.cls === i || fists.right.cls === i) st = 2;
+			}
+			if (st !== stateA[i]) {
+				stateA[i] = st;
+				web.setAnchorState(i, ANCHOR_NAMES[st]);
+			}
+			frame.localToWorld(worldA[i].set(drawn[3 * i], drawn[3 * i + 1], drawn[3 * i + 2]));
+		}
+		// Red cells the FLOW brings: from upstream in the channel to their
+		// places in the net (never the hand's).
+		let n = 0;
+		const C = out.caught;
+		for (let j = 0; j < NC; j++) {
+			const lv = C.level[j];
+			if (lv > 0) n = j + 1;
+			if (lv === redLv[j]) continue;
+			if (!(redLv[j] > 0) && lv > 0) {
+				onFace(C.x[j], C.a[j], redTo, 3 * j);
+				redTo[3 * j + 2] = T.red.z;
+				section.cutAt(C.fromX[j], sec);
+				redFrom[3 * j] = C.fromX[j];
+				redFrom[3 * j + 1] = sec.yl + ((j % 3) - 1) * 0.35 * sec.r;
+				redFrom[3 * j + 2] = T.red.z;
+			}
+			redLv[j] = lv;
+			const k = smooth(clamp(lv, 0, 1));
+			held.setCell(j, redFrom[3 * j] + (redTo[3 * j] - redFrom[3 * j]) * k, redFrom[3 * j + 1] + (redTo[3 * j + 1] - redFrom[3 * j + 1]) * k, T.red.z, redN[3 * j], redN[3 * j + 1], 1, redN[3 * j + 2]);
+		}
+		if (n !== redShown) {
+			redShown = n;
+			held.setCount(n);
+		}
+	}
+
+	// ── The hand: buttons and pointer ────────────────────────────────────
+	/** Per button: a press counts only of a button that has been OPEN
+	 *  (under the layer's 0.35) since the beat began or since Calm: a grip
+	 *  held closed all along never blocks the trigger (T-013). */
+	function readFist(side) {
+		const f = fists[side];
+		const sq = hands.squeeze(side);
+		const tracked = !!(sq && sq.tracked);
+		f.edge = false;
+		f.edgeMask = 0;
+		for (let i = 0; i < 2; i++) {
+			const b = i ? f.g : f.t;
+			const v = tracked ? (i ? sq.grip : sq.trigger) : 0;
+			const was = b.closed;
+			b.closed = tracked && (was ? v > HANDS.openAt : v >= HANDS.closeAt);
+			if (b.armed && b.closed && !was) f.edgeMask |= 1 << i;
+			if (!b.closed && v < HANDS.openAt) b.armed = true;
+		}
+		f.edge = f.edgeMask !== 0;
+	}
+	/** The drag's buttons still closed. */
+	const dragDown = (f) => ((drag.mask & 1) !== 0 && f.t.closed) || ((drag.mask & 2) !== 0 && f.g.closed);
+	function disarm() {
+		for (const side of SIDES) {
+			const f = fists[side];
+			const sq = hands.squeeze(side);
+			f.t.closed = !!(sq && sq.tracked) && sq.trigger >= HANDS.closeAt;
+			f.g.closed = !!(sq && sq.tracked) && sq.grip >= HANDS.closeAt;
+			f.t.armed = f.g.armed = false;
+			f.edge = false;
+			f.edgeMask = 0;
+			f.cls = NONE;
+		}
+	}
+	/** Where the hand's ray points: an anchor id (>= 0), -1 the section off
+	 *  the clot (lining, cap, mid-stream), NONE elsewhere; the face hit; the
+	 *  throat aimed. */
+	function point(side) {
+		const f = fists[side];
+		f.cls = NONE;
+		f.hit = false;
+		f.aimThroat = false;
+		if (aimFree && !aimFree(side)) return;
+		if (hands.heldBy(side)) return;
+		if (!rayOf(side, _po, _pd)) return;
+		let best = -1;
+		let bestA = Infinity;
+		for (let i = 0; i < NA; i++) {
+			if (stateA[i] <= 0) continue;
+			_t1.copy(worldA[i]).sub(_po);
+			const l = _t1.length();
+			if (!(l > 1e-6)) continue;
+			const a = Math.acos(clamp(_t1.dot(_pd) / l, -1, 1));
+			if (a < bestA) {
+				bestA = a;
+				best = i;
+			}
+		}
+		// The ray on the cut face's plane (the frame's z = FC.z).
+		frame.worldToLocal(_t2.copy(_po));
+		frame.worldToLocal(_t3.copy(_po).add(_pd)).sub(_t2);
+		if (Math.abs(_t3.z) > 1e-9) {
+			const s = (FC.z - _t2.z) / _t3.z;
+			if (s > 0) {
+				f.hit = true;
+				f.hx = _t2.x + _t3.x * s;
+				f.hy = _t2.y + _t3.y * s;
+			}
+		}
+		if (measurable()) {
+			_t1.copy(throat.world).sub(_po);
+			const l = _t1.length();
+			f.aimThroat = l > 1e-6 && Math.acos(clamp(_t1.dot(_pd) / l, -1, 1)) <= T.measure.coneDeg * DEG;
+		}
+		if (best >= 0 && bestA <= T.snapDeg * DEG) {
+			f.cls = best;
+			return;
+		}
+		if (!f.hit || f.hx < ends[0] || f.hx > ends[1]) return;
+		section.cutAt(f.hx, sec);
+		// ON the clot's cut face: the nearest anchor (the generous snap).
+		if (best >= 0 && sec.hc > 0.1 * sec.r && f.hy >= sec.lumenBottom - 0.1 * sec.r && f.hy <= sec.clotTop + 0.1 * sec.r && f.hx >= map.d0 - 0.03 && f.hx <= map.d1 + 0.03) {
+			f.cls = best;
+			return;
+		}
+		if (f.hy >= sec.lumenBottom - T.wallK * sec.r && f.hy <= sec.lumenTop + T.wallK * sec.r) f.cls = -1;
+	}
+
+	// ── The thread gesture ───────────────────────────────────────────────
+	function startDrag(side) {
+		const f = fists[side];
+		drag.hand = side;
+		drag.mask = f.edgeMask;
+		drag.from = f.cls;
+		if (f.cls >= 0) {
+			crew.beginThread(f.cls);
+			drag.sx = drawn[3 * f.cls];
+			drag.sy = drawn[3 * f.cls + 1];
+		} else {
+			drag.sx = f.hx;
+			drag.sy = f.hy;
+		}
+		drag.ex = drag.sx;
+		drag.ey = drag.sy;
+		trace.level = 1;
+		counts.starts++;
+		say('thread-start', true, { hand: side, anchor: f.cls, onClot: f.cls >= 0 });
+	}
+	function traceTo() {
+		trace.sx = drag.sx;
+		trace.sy = drag.sy;
+		trace.ex = drag.ex;
+		trace.ey = drag.ey;
+		web.setTrace(trace.sx, trace.sy, FC.z, trace.ex, trace.ey, FC.z, trace.level);
+	}
+	function finishDrag(end) {
+		const hand = drag.hand;
+		const from = drag.from;
+		drag.hand = null;
+		drag.from = NONE;
+		let res = THREAD_RESULT.none;
+		// From anchor to anchor: a thread; started or ended off the clot (on
+		// the section): refused; a tap, or let go pointing off the section
+		// after an anchor start: nothing.
+		if (from >= 0 && end >= 0 && end !== from) res = crew.thread(from, end);
+		else if (from === -1 || (from >= 0 && end === -1)) res = crew.thread(from, end === NONE ? -1 : end);
+		else crew.cancelThread();
+		if (res === THREAD_RESULT.formed) {
+			counts.formedHand++;
+			onHandThread(hand);
+			trace.level = 0;
+			web.clearTrace();
+			say('thread-formed', true, { hand, n: out.strands.formed, assisted: false });
+			return;
+		}
+		if (res === THREAD_RESULT.refused) {
+			counts.refused++;
+			say('thread-refused', true, { hand });
+		} else counts.cancels++;
+	}
+	function cancelDrag() {
+		if (!drag.hand) return;
+		drag.hand = null;
+		drag.from = NONE;
+		crew.cancelThread();
+		trace.level = 0;
+		if (web) web.clearTrace();
+	}
+	function threadInput() {
+		if (drag.hand) {
+			const f = fists[drag.hand];
+			// A lost hand ends it without a thread.
+			const sq = hands.squeeze(drag.hand);
+			if (!sq || !sq.tracked) {
+				cancelDrag();
+				return;
+			}
+			if (dragDown(f)) {
+				if (f.cls >= 0 && f.cls !== drag.from) {
+					drag.ex = drawn[3 * f.cls];
+					drag.ey = drawn[3 * f.cls + 1];
+				} else if (f.hit) {
+					drag.ex = f.hx;
+					drag.ey = f.hy;
+				}
+				traceTo();
+				return;
+			}
+			finishDrag(f.cls);
+			return;
+		}
+		for (const side of SIDES)
+			if (fists[side].edge && fists[side].cls !== NONE) {
+				startDrag(side);
+				traceTo();
+				return;
+			}
+	}
+
+	// ── The measure (C1 at the plug, C6 at the shut) ─────────────────────
+	function placeMarks(k) {
+		const q = Math.round(k * MK.steps) / MK.steps;
+		const g = MK.gapK * ms.H * (1 - q);
+		marks.markA.position.set(throat.x * unit, throat.top * unit + g, 0);
+		marks.markB.position.set(throat.x * unit, throat.bottom * unit - g, 0);
+	}
+	function openMarks() {
+		findThroat();
+		ms.H = 2 * throat.r * unit;
+		const ty = throat.top * unit;
+		const by = Math.min(throat.bottom * unit, ty - 1e-6);
+		marks.setSpan(throat.x * unit, ty, throat.x * unit, by);
+		marks.link.visible = false;
+		marks.plate.visible = false;
+		ms.mode = 1;
+		ms.k = 0;
+		placeMarks(0);
+		marks.group.visible = true;
+	}
+	function hideMarks() {
+		ms.mode = 0;
+		ms.text = '';
+		if (marks) marks.group.visible = false;
+	}
+	function takeReading(hand) {
+		const w = crew.measure();
+		if (!w || !w.available) return;
+		if (ms.mode !== 1) openMarks();
+		ms.mode = 2;
+		ms.k = 0;
+		ms.text = w.shown || '';
+		marks.setValue(ms.text);
+		marks.link.visible = true;
+		// At the shut the marks meet and no digits stand (BQ-C2).
+		marks.plate.visible = !!w.shown;
+		const moment = out.blocked ? 'shut' : 'plug';
+		const mm = w.shown ? r3(w.mm) : 0;
+		readings.push({ moment, mm, text: w.shown });
+		counts.measures++;
+		if (moment === 'plug') sinceMeasure = 0;
+		say('measured', true, { hand, moment, mm, text: w.shown });
+	}
+	function measureInput() {
+		let aimed = false;
+		for (const side of SIDES) {
+			const f = fists[side];
+			if (!f.aimThroat) continue;
+			aimed = true;
+			if (f.edge && ms.mode !== 2) {
+				takeReading(side);
+				return;
+			}
+		}
+		if (ms.mode === 2) return;
+		if (aimed && ms.mode === 0) openMarks();
+		else if (!aimed && ms.mode === 1) hideMarks();
+	}
+
+	function openThreads() {
+		if (!active || skipped) return false;
+		const ok = crew.openThreads();
+		if (ok && !opened) {
+			opened = true;
+			hideMarks();
+			say('threads-open', false);
+		}
+		return ok;
+	}
+
+	// ── Per frame (after the sim) ────────────────────────────────────────
+	function update(d, frozen, ev) {
+		if (!active) return;
+		if (ev & EV.plugged) {
+			plugged = true;
+			if (!laid) lay();
+			sincePlug = 0;
+			say('plugged', false, { closed: out.closed, mm: r3(out.width.mm), text: out.width.shown });
+		}
+		if (ev & EV.formed && ev & EV.assisted) {
+			counts.formedAssist++;
+			say('thread-formed', false, { n: out.strands.formed, assisted: true });
+		}
+		if (ev & EV.red) say('red-held', false, { n: out.caught.held });
+		if (ev & EV.stage) {
+			counts.stages++;
+			say('stage', false, { n: out.stagesPlayed, closed: out.closed, mm: r3(out.width.mm), text: out.width.shown });
+			beginSettle(false);
+		}
+		if (ev & EV.shut) {
+			cancelDrag();
+			hideMarks();
+			findThroat();
+			beginSettle(false);
+		}
+		if (!frozen) {
+			if (settle.pending && !drag.hand) beginSettle(false);
+			stepSettle(d);
+		}
+		draw();
+		if (frozen) {
+			// Calm: a drag ends without a thread; nothing counts; a button
+			// held through it must open before it presses again.
+			cancelDrag();
+			disarm();
+			return;
+		}
+		for (const side of SIDES) {
+			readFist(side);
+			point(side);
+		}
+		if (threadsOn()) threadInput();
+		else cancelDrag();
+		if (measurable()) measureInput();
+		else if (ms.mode === 1) hideMarks();
+		if (ms.mode === 2 && ms.k < 1) {
+			ms.k = Math.min(1, ms.k + d / T.measure.closeS);
+			placeMarks(ms.k);
+		}
+		if (!drag.hand && trace.level > 0) {
+			trace.level = Math.max(0, trace.level - d / T.fadeS);
+			if (trace.level > 0) web.setTrace(trace.sx, trace.sy, FC.z, trace.ex, trace.ey, FC.z, trace.level);
+			else web.clearTrace();
+		}
+		// Free play only (`threadsAfterS`): the cue by itself.
+		if (openAfter !== null && plugged && !opened && out.phase === 'PLUG') {
+			sincePlug += d;
+			if (sinceMeasure >= 0) sinceMeasure += d;
+			if (sincePlug >= openAfter || sinceMeasure >= 1.5) openThreads();
+		}
+	}
+
+	function enter(opt) {
+		build();
+		active = true;
+		laid = plugged = opened = skipped = false;
+		openAfter = opt && Number.isFinite(opt.threadsAfterS) && opt.threadsAfterS >= 0 ? opt.threadsAfterS : null;
+		sincePlug = 0;
+		sinceMeasure = -1;
+		web.reset();
+		web.group.visible = true;
+		held.setCount(0);
+		held.group.visible = true;
+		redShown = 0;
+		laidA.fill(0);
+		stateA.fill(0);
+		woven.fill(0);
+		redLv.fill(0);
+		settle.t = -1;
+		settle.pending = settle.moved = false;
+		drag.hand = null;
+		drag.from = NONE;
+		trace.level = 0;
+		hideMarks();
+		readings.length = 0;
+		for (const key of Object.keys(counts)) counts[key] = 0;
+		disarm();
+	}
+	function leave() {
+		if (!active) return;
+		cancelDrag();
+		active = false;
+		web.reset();
+		web.group.visible = false;
+		held.setCount(0);
+		held.group.visible = false;
+		redShown = 0;
+		hideMarks();
+	}
+	function skip() {
+		if (!active) return;
+		skipped = true;
+		cancelDrag();
+		hideMarks();
+		if (!laid) lay();
+		draw();
+		// The web into the shut clot at once (under the skip's cover).
+		beginSettle(true);
+		draw();
+	}
+
+	return {
+		enter,
+		leave,
+		skip,
+		update,
+		openThreads,
+		/** The way on: the throat ('clot-measure') or the anchor to start at
+		 *  / end at ('thread'); world point into `outV`, returns the ring's
+		 *  radius (0: nothing to mark now). */
+		wayAt(what, outV) {
+			if (!active) return 0;
+			if (what === 'clot-measure') {
+				if (!measurable() || ms.mode === 2) return 0;
+				outV.copy(throat.world);
+				way.key = 'throat';
+				way.hand = 'both';
+				return Math.max(0.03, throat.r * unit);
+			}
+			if (what !== 'thread' || !threadsOn()) return 0;
+			let id = -1;
+			if (drag.hand && drag.from >= 0) {
+				if (nearestPair(drag.from)) id = pair.b;
+				way.hand = drag.hand;
+			} else if (!drag.hand && nearestPair(-1)) {
+				id = pair.a;
+				way.hand = 'both';
+			}
+			if (id < 0) return 0;
+			outV.copy(worldA[id]);
+			way.key = `anchor${id}`;
+			return T.wayM;
+		},
+		get wayKey() {
+			return way.key;
+		},
+		get wayHand() {
+			return way.hand;
+		},
+		parts: {
+			get web() {
+				return web;
+			},
+			get held() {
+				return held;
+			},
+			get marks() {
+				return marks;
+			},
+			worldA,
+			throat,
+		},
+		status() {
+			const a = [];
+			for (let i = 0; i < NA; i++) if (laidA[i]) a.push(`${i}:${ANCHOR_NAMES[stateA[i]]}`);
+			return {
+				laid,
+				plugged,
+				open: opened,
+				on: threadsOn(),
+				skipped,
+				stage: out.stage,
+				stagesPlayed: out.stagesPlayed,
+				formed: out.strands.formed,
+				closed: r3(out.closed),
+				width: { mm: Number.isFinite(out.width.mm) ? r3(out.width.mm) : null, shown: out.width.shown, available: out.width.available },
+				caught: out.caught.held,
+				redShown,
+				net: Array.from(out.net, r3),
+				anchors: a,
+				drag: { hand: drag.hand, from: drag.from },
+				trace: r3(trace.level),
+				marks: { mode: ms.mode, text: ms.text, shown: !!(marks && marks.group.visible), plate: !!(marks && marks.plate.visible) },
+				throat: { x: r3(throat.x), top: r3(throat.top), bottom: r3(throat.bottom) },
+				map: { s0: r3(map.s0), s1: r3(map.s1), d0: r3(map.d0), d1: r3(map.d1) },
+				pointer: { left: fists.left.cls, right: fists.right.cls, aimThroat: { left: fists.left.aimThroat, right: fists.right.aimThroat } },
+				readings: readings.slice(),
+				counts: { ...counts },
+				facts: { threadsHand: out.facts.threadsHand, threadsAssist: out.facts.threadsAssist, refused: out.facts.refused, widths: Array.from(out.facts.widths.subarray(0, out.facts.widthCount), r3) },
+				web: web ? web.stats() : null,
+				red: held ? held.stats() : null,
+			};
+		},
+		dispose() {
+			leave();
+			if (!web) return;
+			for (const o of [web.group, held.group, far]) o.removeFromParent();
+			web.mesh.geometry.dispose();
+			held.mesh.geometry.dispose();
+		},
+	};
 }

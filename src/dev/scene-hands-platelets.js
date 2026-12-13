@@ -37,12 +37,13 @@
 import * as THREE from 'three';
 import * as kit from '../bio/hands-kit.js';
 import * as kit2 from '../bio/hands-kit2.js';
+import * as kit3 from '../bio/hands-kit3.js';
 
 import { CUTAWAY, CUTAWAY_LAYOUT, STATES as CUT_STATES, SECTION_PIECE, createCutawayCellMaterials, createCutawayModel, cutawaySection } from '../bio/cutaway.js';
 import { LEVEL_ENVIRONMENT, applyEnvironment } from '../render/environment.js';
-import { PLATELETS_SLICE, createHandsPlatelets } from '../scenes/hands-platelets.js';
+import { PLATELETS_SLICE, PLATELETS_THREADS, createHandsPlatelets } from '../scenes/hands-platelets.js';
+import { PLATELET_CREW, auditPlateletCrew, auditPlateletThreads, tearForPlaced, threadWidthMm } from '../sim/platelet-crew.js';
 import { applyRoomStockLights, setBioLightPreset, setRoomMood } from '../bio/lighting.js';
-import { auditPlateletCrew, auditPlateletThreads, tearForPlaced } from '../sim/platelet-crew.js';
 import { createSceneFog, setCalmMix, setWorldMix } from '../render/fog.js';
 import { getSessionState, leaveCalm, subscribeSessionState } from '../core/session-state.js';
 import { reachCheck, standDock, startHands } from '../core/hands.js';
@@ -147,13 +148,30 @@ function createDriver({ player, controllers, hands, shot }) {
 		const a = (-deg * Math.PI) / 360;
 		window.xrdevice.quaternion.set(Math.sin(a), 0, 0, Math.cos(a));
 	}
+	/** INSPECTION ONLY (a capture, never a comfort claim): the emulated head
+	 *  moved to `at` (player frame) looking at world point `target`; null
+	 *  puts it back. */
+	const head0 = { p: null };
+	function peek(at, target) {
+		const d = window.xrdevice;
+		if (!head0.p) head0.p = [d.position.x, d.position.y, d.position.z];
+		if (!at) {
+			d.position.set(head0.p[0], head0.p[1], head0.p[2]);
+			look(0);
+			return;
+		}
+		d.position.set(at.x, at.y, at.z);
+		const q = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(player.localToWorld(at.clone()), target, V(0, 1, 0)));
+		const ql = quatOf(player).invert().multiply(q);
+		d.quaternion.set(ql.x, ql.y, ql.z, ql.w);
+	}
 	async function take(name) {
 		if (!shot) return;
 		await frames(2);
 		console.log(`[SHOT_TAKE] ${name}`);
 		await until(() => Array.isArray(window.__shotTaken) && window.__shotTaken.includes(name), 8);
 	}
-	return { pulses, V, device, posOf, quatOf, stubActuators, setDevice, palmTo, aimAt, setButton, press, rest, look, take };
+	return { pulses, V, device, posOf, quatOf, stubActuators, setDevice, palmTo, aimAt, setButton, press, rest, look, peek, take };
 }
 
 /**
@@ -169,8 +187,18 @@ function buildSection(root) {
 	model.anchors.frame.add(flow.group);
 	flow.group.position.y = -CUTAWAY_LAYOUT.faceCentreLocalY;
 	flow.seek('today', { t: 20 });
-	const story = createSectionStory(flow, { materials: createCutawayCellMaterials({ ruffle }), onArt: (p) => model.setParams(p) });
-	const calls = { prepare: 0, tear: 0, apply: 0, tearV: 0, clot: 0, clock: [] };
+	// The art's LIVE numbers (H7+: the clot's drawn cut face comes from its
+	// JS twin at these; ART_BIBLE V.17.2).
+	const live = Object.assign({}, CUT_STATES.today);
+	const storyMaterials = createCutawayCellMaterials({ ruffle });
+	const story = createSectionStory(flow, {
+		materials: storyMaterials,
+		onArt: (p) => {
+			Object.assign(live, p);
+			model.setParams(p);
+		},
+	});
+	const calls = { prepare: 0, tear: 0, apply: 0, tearV: 0, clot: 0, live: 0, keys: { fast: 0, model: 0, still: 0 }, clock: [] };
 	let clockKey = null;
 	/** The announced tear: plays to `target` (the sim's tearBefore). */
 	const tear = { on: false, t: 0, target: tearForPlaced(0), done: false };
@@ -179,6 +207,14 @@ function buildSection(root) {
 	const section = {
 		crackX: CUTAWAY.crackX,
 		ends: [SECTION_PIECE.xMin, SECTION_PIECE.xMax],
+		/** H7+ (threads): the frame of the drawn section's numbers (the flow
+		 *  frame: x along the vessel, y up, z = 0 the cut face, +Z to the
+		 *  viewer), the section there as DRAWN now, a red-cell material of
+		 *  the story's recipe WITHOUT the flow hook (the story's own carries
+		 *  applyFlowMotion: its lane attributes would place nothing). */
+		frame: flow.group,
+		cutAt: (x, out) => cutawaySection(x, live, out),
+		redCellMaterial: createCutawayCellMaterials({ ruffle }).rbc,
 		/** On the lining at the cut plane (the floor of the channel there). */
 		pointAt(x, out) {
 			cutawaySection(x, CUT_STATES.today, sec);
@@ -222,11 +258,15 @@ function buildSection(root) {
 				tear.done = true;
 				story.clotHold.hold.seek(o.clotFill);
 				story.setClot(o.clotFill, { live: o.clotLive });
-				if (o.clotLive) flow.setClock('clotLapse', o.R, true);
+				if (o.clotLive) {
+					calls.live++;
+					flow.setClock('clotLapse', o.R, true);
+				}
 			}
 		},
 		setStripClock(key) {
 			clockKey = key;
+			if (key in calls.keys) calls.keys[key]++;
 			calls.clock.push(key);
 			if (calls.clock.length > 12) calls.clock.shift();
 		},
@@ -297,7 +337,7 @@ export function startDevScene(globals, frameHooks, options) {
 	const query = params.query || {};
 	const only = String(query.only || '').split(',');
 	const selftest = only.includes('selftest');
-	const opts = { selftest, shot: !!params.shot, glove: query.glove === 'standin' ? 'standin' : 'art' };
+	const opts = { selftest, shot: !!params.shot, glove: query.glove === 'standin' ? 'standin' : 'art', threads: query.threads === '1' || query.threads === 'true' };
 	const started = performance.now();
 	const launch = scene.getObjectByName('UI_LaunchPanel');
 	if (launch) launch.visible = false;
@@ -354,7 +394,30 @@ export function startDevScene(globals, frameHooks, options) {
 		},
 	});
 	root.add(plate.group);
-	if (!selftest) plate.enter({});
+	// H7+ (T-013): the SAME beat with `threads: true` (its own instance: the
+	// one above stays the beat as built). Never active with the other.
+	const plateT = createHandsPlatelets({
+		hands,
+		kit: kit2,
+		kit3,
+		threads: true,
+		section: sec.section,
+		heart,
+		renderer,
+		camera,
+		onEvent: (e) => {
+			// The width the sim shows at a stage's end (dev capture only).
+			if (e.what === 'stage' || e.what === 'plugged') e.widthShown = plateT.crew.out.width.shown;
+			events.push({ ...e, at: performance.now(), threads: true });
+			if (events.length > 160) events.shift();
+		},
+	});
+	root.add(plateT.group);
+	/** Free play: the beat in use (`threads=1`: H7+; the cue for the threads
+	 *  by itself 6 s after the clump, or 1.5 s after the plug's reading). */
+	const freeBeat = opts.threads ? plateT : plate;
+	const freeEnter = () => freeBeat.enter(opts.threads ? { threadsAfterS: 6 } : {});
+	if (!selftest) freeEnter();
 
 	subscribeSessionState((s, prev) => {
 		if (s.calm === prev.calm) return;
@@ -362,21 +425,25 @@ export function startDevScene(globals, frameHooks, options) {
 		story.setCalm(s.calm);
 	});
 	let again = 0;
+	let ffT = 1;
 	frameHooks.push((delta) => {
 		updateCore(delta);
 		const calm = getSessionState().calm;
 		// The world's order: the hands (layer inside updateCore, then the
 		// beat), then the section's flow and the story's own clock.
 		plate.update(delta, calm);
+		// ffT: the idle run's fast-forward (the beat's own clock only; the
+		// module still caps a step at 0.1 s).
+		plateT.update(delta * ffT, calm);
 		sec.update(delta, calm);
 		flow.update(Math.min(delta, 0.05));
 		story.update(delta);
-		if (!selftest && plate.done && !calm) {
+		if (!selftest && freeBeat.done && !calm) {
 			again += delta;
 			if (again > 12) {
 				again = 0;
 				heart.reset();
-				plate.enter({});
+				freeEnter();
 			}
 		}
 		const run = waiters.splice(0, waiters.length);
@@ -388,7 +455,7 @@ export function startDevScene(globals, frameHooks, options) {
 	let status = selftest ? 'waiting' : 'off';
 	const check = (name, pass, detail = '') => results.push({ name, pass: !!pass, detail: typeof detail === 'string' ? detail : JSON.stringify(detail) });
 	const D = createDriver({ player, controllers, hands, shot: opts.shot });
-	const { pulses, V, device, posOf, stubActuators, palmTo, aimAt, press, rest, look, take, setButton } = D;
+	const { pulses, V, device, posOf, stubActuators, palmTo, aimAt, press, rest, look, peek, take, setButton } = D;
 	const P = plate.parts;
 	const st = () => plate.status();
 	const since = (E0) => events.slice(E0);
@@ -408,11 +475,11 @@ export function startDevScene(globals, frameHooks, options) {
 		return t.add(V(hand === 'left' ? -0.08 : 0.08, 0.06, 0.02));
 	};
 
-	async function takeChip(hand, p) {
+	async function takeChip(hand, p, note = true) {
 		const c = trayChip(p);
 		if (!c) return null;
 		await palmTo(hand, posOf(c.group).add(V(0, 0.01, 0.025)));
-		noteReach(`take chip ${p}`, hand);
+		if (note) noteReach(`take chip ${p}`, hand);
 		await press(hand);
 		await frames(2);
 		return hands.heldBy(hand) === c.id ? c : null;
@@ -751,6 +818,334 @@ export function startDevScene(globals, frameHooks, options) {
 		await rest('left');
 	}
 
+	// ── H7+ (threads: true; T-013, D-063; bio owner-try 2.2) ────────────────
+	const PT = plateT.parts;
+	const stT = () => plateT.status();
+	const thr = () => stT().threads;
+	const trayChipT = (p) => PT.chips.find((c) => c.place === p && c.state === 'tray') || null;
+	const aimFromT = (hand) => PT.tray.getWorldPosition(new THREE.Vector3()).add(V(hand === 'left' ? -0.08 : 0.08, 0.06, 0.02));
+	const tickT = (h) => pulses[h].filter((x) => x[0] === PLATELETS_THREADS.tick[0] && x[1] === PLATELETS_THREADS.tick[1]).length;
+	const evT = (E0, what) => since(E0).filter((e) => e.threads && e.what === what);
+	const wayRingT = () => {
+		const r = plateT.group.getObjectByName('Plate_WayRing');
+		return r && r.visible ? posOf(r) : null;
+	};
+	const throatW = () => PT.clot.throat.world.clone();
+	/** An INSPECTION capture 0.45 m in front of the clot (the head moved;
+	 *  the XR frame's 1-2 px threads are owed to a device check). */
+	async function peekShot(name) {
+		// Inspection only: in the part=threads run (the full run must end
+		// inside the harness's 120 s).
+		if (!opts.shot || query.part !== 'threads') return;
+		const c = PT.clot.worldA[3].clone();
+		const n = V(0, 0, 1).transformDirection(flow.group.matrixWorld);
+		peek(player.worldToLocal(c.clone().addScaledVector(n, 0.45)), c);
+		await frames(4);
+		await take(name);
+		peek(null);
+		await frames(2);
+	}
+	const anchorW = (i) => PT.clot.worldA[i].clone();
+	/** The three platelets held by `hand` (ray-aimed), the plug begun. */
+	async function placeThreeT(hand) {
+		for (let i = 0; i < 3; i++) {
+			const c = trayChipT(i);
+			if (!c) return false;
+			await palmTo(hand, posOf(c.group).add(V(0, 0.01, 0.025)));
+			await press(hand);
+			await frames(2);
+			if (hands.heldBy(hand) !== c.id) return false;
+			await aimAt(hand, aimFromT(hand), patchMid(), 4);
+			await press(hand);
+			await until(() => c.state === 'onPatch' || c.state === 'toPatch', 3);
+		}
+		await rest(hand);
+		return until(() => stT().simPhase === 'PLUG', 2);
+	}
+	/** Aim at the throat from the tray and press `by` (a reading). */
+	async function measureT(hand, by = 'trigger') {
+		await aimAt(hand, aimFromT(hand), throatW(), 4);
+		const aimed = thr().pointer.aimThroat[hand];
+		const opened = thr().marks.shown;
+		await setButton(hand, by, 1, 4);
+		await setButton(hand, by, 0, 3);
+		return { aimed, opened, marks: thr().marks };
+	}
+	/**
+	 * THE THREAD GESTURE: aim the ray at the anchor the way on names (or
+	 * `a`), press `by`, sweep to the anchor it names while the drag runs (or
+	 * `b`) in `steps`, let go to `restAt`. World points; returns what was seen.
+	 */
+	async function dragT(hand, { by = ['trigger'], restAt = {}, a = null, b = null, steps = 4, midShot = null } = {}) {
+		const from = aimFromT(hand);
+		const t0 = plateT.target('thread');
+		const aW = a || (t0 ? t0.position.clone() : null);
+		if (!aW) return { ok: false, why: 'no start' };
+		await aimAt(hand, from, aW, 4);
+		const clsStart = thr().pointer[hand];
+		const n0 = thr().formed;
+		const ticks0 = tickT(hand);
+		for (const k of by) device(hand).updateButtonValue(k, 1);
+		await frames(3);
+		const started = thr().drag.hand === hand;
+		const fromId = thr().drag.from;
+		const t1 = plateT.target('thread');
+		const bW = b || (t1 ? t1.position.clone() : aW.clone().add(V(0.03, 0, 0)));
+		const wayEnd = wayRingT();
+		let traced = 0;
+		for (let k = 1; k <= steps; k++) {
+			await aimAt(hand, from, aW.clone().lerp(bW, k / steps), 2);
+			traced = Math.max(traced, thr().trace);
+			if (midShot && k === steps - 1) await peekShot(midShot);
+		}
+		const clsEnd = thr().pointer[hand];
+		for (const k of by) device(hand).updateButtonValue(k, restAt[k] || 0);
+		await frames(4);
+		await frames(4);
+		return { started, clsStart, fromId, clsEnd, traced, formed: thr().formed - n0, ticks: tickT(hand) - ticks0, drag: thr().drag, wayEndMm: wayEnd && t1 ? round(wayEnd.distanceTo(t1.position) * 1000, 10) : null };
+	}
+
+	/**
+	 * H7+ BUSY: the three, the clump (0.3, «0,6»), the reading at the plug,
+	 * then six threads by hand - the first-timer's gestures (T-013) - with
+	 * two drags off the clot between, the stages, the widths, the shut by
+	 * itself and the reading at the shut (no digits).
+	 */
+	async function runThreads() {
+		const hand = 'right';
+		device('left').connected = true;
+		device('right').connected = true;
+		await until(() => hands.status().hands.left.tracked && hands.status().hands.right.tracked, 4);
+		await rest('left');
+		await rest('right');
+		heart.reset();
+		const E0 = events.length;
+		const keys0 = { ...sec.calls.keys };
+		const live0 = sec.calls.live;
+		const p0 = { left: pulses.left.length, right: pulses.right.length };
+		const tk0 = tickT(hand);
+		plateT.enter({ tearAfterS: 0, callbackAfterS: null });
+		look(20);
+		await until(() => stT().simPhase === 'PLACE', 6);
+		const placed = await placeThreeT(hand);
+		check('T enter: H7+ is the same beat up to the third platelet (three held by the hand, the plug begun); no anchor, thread or red cell yet', placed && stT().placed === 3 && thr().formed === 0 && thr().redShown === 0 && thr().anchors.every((x) => /hidden/.test(x)), { placed, threads: thr() });
+		// The clump covers the crack by itself (bio's pale window; the beat's
+		// clock 4x for the wait only).
+		ffT = 4;
+		const plugged = await until(() => evT(E0, 'plugged').length === 1, 9);
+		ffT = 1;
+		look(0);
+		await frames(10);
+		const pe = evT(E0, 'plugged')[0] || {};
+		check('T clump: by itself the clump covers the crack ("plugged"): drawn closed share 0.3, the read-out «0,6» computed (0.75 mm x sqrt(0.7)); then it WAITS (no assist, no thread) until the lesson\'s cue', plugged && thr().closed === 0.3 && pe.widthShown === '0,6' && thr().width.shown === '0,6' && Math.abs(thr().width.mm - threadWidthMm(0.3)) < 1e-3 && thr().formed === 0 && !thr().open, { pe: { closed: pe.closed, text: pe.text, widthShown: pe.widthShown }, t: thr() });
+		// C1: the way on at the throat, then the reading.
+		plateT.hint('clot-measure', 1);
+		await frames(8);
+		const ringT = wayRingT();
+		const wayThroatMm = ringT ? round(ringT.distanceTo(throatW()) * 1000, 10) : null;
+		plateT.hint(null, 0);
+		const m1 = await measureT(hand);
+		await frames(20);
+		const r1 = evT(E0, 'measured')[0] || {};
+		await take('t1-plug-measured');
+		await peekShot('t1-plug-peek');
+		check('T measure C1: the way ring at the throat; aimed at it the marks stand open; the press closes them on the edges with «0,6» on the plate (the sim\'s, never typed); "measured" { moment: plug }; no tick for a reading', wayThroatMm !== null && wayThroatMm < 2 && m1.aimed && m1.opened && r1.action && r1.moment === 'plug' && r1.text === '0,6' && thr().marks.mode === 2 && thr().marks.plate && thr().marks.text === '0,6' && tickT(hand) - tk0 === 3, { wayThroatMm, m1, r1: { moment: r1.moment, text: r1.text, mm: r1.mm }, marks: thr().marks, ticks: tickT(hand) - tk0 });
+		// The cue (the lesson's, after FIBR.cap.1 / FIBR.cap.2).
+		const opened = plateT.openThreads();
+		await frames(6);
+		const shownA = thr().anchors.filter((x) => !/hidden/.test(x)).length;
+		check('T open: the lesson\'s cue opens the threads: the reading\'s marks go, the anchor marks stand ON THE CLOT (three platelets, the mass, the two torn rims: 6), all on the cut face inside the clot\'s drawn span', opened && thr().open && !thr().marks.shown && shownA === 6 && evT(E0, 'threads-open').length === 1, { anchors: thr().anchors, map: thr().map });
+		// A drag that STARTS off the clot (whole lining upstream) and one that
+		// ENDS in mid-stream: nothing forms, the trace fades, no tick, no "wrong".
+		const lining = sec.section.pointAt(-0.2, new THREE.Vector3());
+		const mid = sec.section.lumenAt(0.15, new THREE.Vector3());
+		const t0 = tickT(hand);
+		const off1 = await dragT(hand, { a: lining, b: anchorW(3) });
+		const off2 = await dragT(hand, { a: anchorW(3), b: mid });
+		await frames(30);
+		check('T refused: a drag from the whole lining upstream to the mass, and one from the mass into mid-stream: NO thread, "thread-refused" each (FIBR.fbr.4, the lesson once), no tick, the trace fades; never a "wrong"', off1.started && off1.fromId === -1 && off1.formed === 0 && off2.fromId === 3 && off2.clsEnd === -1 && off2.formed === 0 && evT(E0, 'thread-refused').length === 2 && tickT(hand) === t0 && thr().trace === 0 && thr().facts.refused === 2 && !since(E0).some((e) => /wrong|error|fail/i.test(e.what)), { off1, off2, refused: thr().facts.refused, trace: thr().trace });
+		// The first-timer's thread gestures (right hand), the way on first.
+		plateT.hint('thread', 1);
+		await frames(6);
+		const wayStart = wayRingT();
+		const tg = plateT.target('thread');
+		const wayStartMm = wayStart && tg ? round(wayStart.distanceTo(tg.position) * 1000, 10) : null;
+		const g1 = await dragT(hand, { by: ['trigger'], midShot: 't2a-drag-peek' });
+		plateT.hint(null, 0);
+		await take('t2-first-thread');
+		check('first-timer thread 1 (the way on): the ring at the anchor to start at, then at the one to end at while the drag runs; TRIGGER pressed at it, swept to the neighbour, let go: the thread forms along the drag, ONE neutral tick in that hand, "thread-formed"* { hand }', wayStartMm !== null && wayStartMm < 2 && g1.wayEndMm !== null && g1.wayEndMm < 2 && g1.started && g1.clsStart >= 0 && g1.formed === 1 && g1.ticks === 1 && g1.traced > 0, { wayStartMm, g1 });
+		const g2 = await dragT(hand, { by: ['trigger'], restAt: { trigger: 0.25 } });
+		check('first-timer thread 2: the finger let go only to REST on the trigger at 0.25 (never back to 0): the thread forms; one tick', g2.started && g2.formed === 1 && g2.ticks === 1, g2);
+		// (No wait for the stage here: 4 s with no thread started and one
+		// forms by itself - the idle run below shows the stages.)
+		const g3pre = async () => {
+			await aimAt(hand, aimFromT(hand), aimFromT(hand).add(V(0, -0.3, 0.1)), 3);
+			await setButton(hand, 'squeeze', 1, 3);
+		};
+		await g3pre();
+		const g3 = await dragT(hand, { by: ['trigger'], restAt: { trigger: 0 } });
+		const g3drag = thr().drag.hand;
+		await setButton(hand, 'squeeze', 0, 3);
+		check('first-timer thread 3: the GRIP held down all along ("holding it for real"), from a press of the trigger (the resting 0.25 re-armed it): the thread forms when the trigger lets go, the held grip never keeps the drag', g3.started && g3.formed === 1 && g3.ticks === 1 && g3drag === null, { g3, g3drag });
+		const g4 = await dragT(hand, { by: ['trigger', 'squeeze'] });
+		check('first-timer thread 4: the WHOLE hand (grip and trigger in one frame), swept, opened: the thread forms; one tick', g4.started && g4.formed === 1 && g4.ticks === 1, g4);
+		// The LEFT hand alone (the right controller away).
+		device('right').connected = false;
+		await until(() => !hands.status().hands.right.tracked, 3);
+		await rest('left');
+		const g5 = await dragT('left', { by: ['trigger'] });
+		const g6 = await dragT('left', { by: ['squeeze'] });
+		check('first-timer threads 5-6: the LEFT hand alone (the right away), by the trigger, then by the GRIP alone: both form, one tick each in the left hand', g5.formed === 1 && g6.formed === 1 && g5.ticks === 1 && g6.ticks === 1, { g5, g6 });
+		device('right').connected = true;
+		await until(() => hands.status().hands.right.tracked, 4);
+		await rest('right');
+		await rest('left');
+		// The third stage plays (4x), the shut is then timed at 1x.
+		ffT = 4;
+		await until(() => thr().stagesPlayed >= 3, 8);
+		ffT = 1;
+		look(0);
+		await frames(4);
+		await take('t5-stage3');
+		await peekShot('t5-stage3-peek');
+		const stages = evT(E0, 'stage').map((e) => ({ n: e.n, closed: round(e.closed), text: e.widthShown, said: e.text }));
+		const want = [
+			[1, 0.5, '0,5'],
+			[2, 0.7, '0,4'],
+			[3, 0.85, '0,3'],
+		];
+		check('T stages: three, each after its pair, with the model\'s net and the red cells the FLOW brings (3, 5, 8 in all; the hand never placed one), the channel narrower each time: closed 0.5 / 0.7 / 0.85 with the read-out «0,5» / «0,4» / «0,3» COMPUTED (0.75 mm x sqrt(1 - share))', stages.length === 3 && want.every((w, k) => stages[k].n === w[0] && Math.abs(stages[k].closed - w[1]) < 1e-3 && stages[k].text === w[2] && stages[k].said === w[2]) && thr().caught === 8 && thr().redShown === 8 && thr().web.stagesWoven === 3, { stages, caught: thr().caught, red: thr().red, web: thr().web });
+		// The shut by itself, about 4 s after the last stage.
+		const st3 = (evT(E0, 'stage')[2] || {}).at || performance.now();
+		const shut = await until(() => stT().blocked, 8);
+		const shutS = (performance.now() - st3) / 1000;
+		await frames(10);
+		check(`T shut: by itself (no hand) after the last stage (wall ${round(shutS, 10)} s, the sim's 4 s), "blocked"; the flow stands; the strip clock 'still'`, shut && shutS > 3 && shutS < 7 && stT().flow === 0 && sec.clockKey() === 'still' && countSince(E0, 'blocked') === 1, { shutS: round(shutS, 100), flow: stT().flow, clock: sec.clockKey() });
+		// C6: the marks meet, no digits.
+		const m6 = await measureT(hand);
+		await frames(20);
+		const r6 = evT(E0, 'measured')[1] || {};
+		await take('t6-shut-measured');
+		await peekShot('t6-shut-peek');
+		check('T measure C6 at the shut: the marks close and MEET, NO digits on a plate (BQ-C2); "measured" { moment: shut, text: null }', m6.aimed && r6.moment === 'shut' && r6.text === null && thr().marks.mode === 2 && !thr().marks.plate && thr().marks.shown && Math.abs(thr().throat.top - thr().throat.bottom) < 0.003, { m6, r6: { moment: r6.moment, text: r6.text }, marks: thr().marks, throat: thr().throat });
+		// Time: «Загвар» all through the hand phase, never «{R}× хурдан» over
+		// the moving cells; the clot never live.
+		const keys = { fast: sec.calls.keys.fast - keys0.fast, model: sec.calls.keys.model - keys0.model, still: sec.calls.keys.still - keys0.still };
+		check('T time: the strip clock is the model\'s («Загвар», key "model") for the whole hand phase and "still" («Зогссон») from the shut - never "fast" («{R}× хурдан») and the story\'s clot never live (no clotLapse) while the cells move (F-154 (11))', keys.fast === 0 && keys.model === 1 && keys.still === 1 && sec.calls.live === live0, { keys, live: sec.calls.live - live0 });
+		// No reward: the only ticks are the three platelets' and one per hand thread.
+		const rightT = pulses.right.slice(p0.right).filter((x) => x[0] === PLATELETS_THREADS.tick[0] && x[1] === PLATELETS_THREADS.tick[1]).length;
+		const leftT = pulses.left.slice(p0.left).filter((x) => x[0] === PLATELETS_THREADS.tick[0] && x[1] === PLATELETS_THREADS.tick[1]).length;
+		const evKeys = since(E0).flatMap((e) => Object.keys(e));
+		check('T no reward: haptics are 3 platelet ticks + 4 thread ticks (right) and 2 (left) of the ONE fixed strength, nothing at a stage, at a red cell or at the shut; no event or fact is a score, star, count shown or "built / blocked by you"', rightT === 7 && leftT === 2 && !evKeys.some((k) => /score|star|points|reward|praise|wrong/i.test(k)) && !Object.keys(plateT.result).some((k) => /score|star|points/i.test(k)) && thr().facts.threadsHand === 6 && thr().facts.threadsAssist === 0, { rightT, leftT, facts: thr().facts });
+		check('T widths: the sim kept the two readings (C1 0.627 mm, C6 0), each computed, never typed', thr().facts.widths.length === 2 && Math.abs(thr().facts.widths[0] - threadWidthMm(0.3)) < 1e-3 && thr().facts.widths[1] === 0, thr().facts.widths);
+		busyEnd = endState();
+		plateT.showCopy();
+		await until(() => plateT.done, 6);
+		plateT.leave();
+		await frames(3);
+		check('T leave: the web, the red cells and the marks are gone from the section; nothing of the beat is left to take', !PT.clot.web.group.visible && !PT.clot.held.group.visible && !PT.clot.marks.group.visible && !hands.status().grabbables.some((g) => /^Plate_/.test(g.id)), {});
+	}
+	/** What the student finally sees (for "idle ends the same"). */
+	let busyEnd = null;
+	function endState() {
+		const t = thr();
+		const o = plateT.crew.out;
+		return { blocked: stT().blocked, closed: t.closed, flow: stT().flow, fill: round(story.status().fill), formed: t.formed, net: t.net.join(), caught: t.caught, redShown: t.redShown, caughtX: Array.from(o.caught.x, (v) => round(v, 1e5)).join(), woven: t.web.stagesWoven, netStrands: t.web.netStrands, threads: t.web.threads };
+	}
+
+	/**
+	 * H7+ IDLE: after the cue the hand does nothing (Calm once mid-drag):
+	 * every thread forms by itself, 4 s after the last; the ending is the
+	 * SAME as the busy hand's.
+	 */
+	async function runThreadsIdle() {
+		const hand = 'right';
+		heart.reset();
+		const E0 = events.length;
+		const p0 = pulses.right.length;
+		plateT.enter({ tearAfterS: 0, callbackAfterS: null });
+		look(20);
+		ffT = 4;
+		await until(() => stT().simPhase === 'PLACE', 6);
+		await placeThreeT(hand);
+		await until(() => evT(E0, 'plugged').length === 1, 9);
+		ffT = 1;
+		plateT.openThreads();
+		await frames(4);
+		// CALM mid-drag: the drag ends with no thread, the assist's clock stands.
+		const tg = plateT.target('thread');
+		await aimAt(hand, aimFromT(hand), tg.position.clone(), 4);
+		await setButton(hand, 'trigger', 1, 3);
+		const dragging = thr().drag.hand === hand;
+		await setButton('left', thumb('left'), 1);
+		await setButton('left', thumb('left'), 0);
+		const calm = await until(() => getSessionState().calm, 2);
+		await frames(4);
+		const inCalm = { drag: thr().drag.hand, trace: thr().trace, formed: thr().formed };
+		// From here the beat's clock runs 4x (a frozen clock stays frozen:
+		// 150 frames are >= 6 s of the beat's time, past the 4 s assist).
+		ffT = 4;
+		await frames(150);
+		const after = { formed: thr().formed, closed: thr().closed };
+		leaveCalm('dev');
+		await until(() => !getSessionState().calm, 3);
+		await setButton(hand, 'trigger', 0, 3);
+		await rest(hand);
+		check('T Calm: mid-drag the drag ends at once with NO thread (the trace gone); through Calm (150 frames at the 4x test clock) nothing forms by itself and the channel stands', dragging && calm && inCalm.drag === null && inCalm.trace === 0 && inCalm.formed === 0 && after.formed === 0 && after.closed === 0.3, { dragging, inCalm, after });
+		look(0);
+		// The stages as they play (the captures of the threads, the net, the
+		// red cells and the narrowing).
+		for (const k of [1, 2]) {
+			await until(() => thr().stagesPlayed >= k, 20);
+			await take(`t${k + 2}-stage${k}`);
+			await peekShot(`t${k + 2}-stage${k}-peek`);
+		}
+		const shut = await until(() => stT().blocked, 45);
+		await frames(10);
+		const idleEnd = endState();
+		const same = busyEnd && JSON.stringify(idleEnd) === JSON.stringify(busyEnd);
+		const assists = evT(E0, 'thread-formed').filter((e) => e.assisted && !e.action).length;
+		ffT = 1;
+		check('T idle ends the same: the hand never draws - every thread forms by itself (6 "thread-formed" { assisted }, not the student\'s act), no tick; the shut by itself; the end the student sees is the SAME as the busy hand\'s (threads, net, the eight red cells at the same places, closed 1, flow 0)', shut && same && assists === 6 && thr().facts.threadsAssist === 6 && thr().facts.threadsHand === 0 && pulses.right.slice(p0).filter((x) => x[0] === PLATELETS_THREADS.tick[0] && x[1] === PLATELETS_THREADS.tick[1]).length === 3, { idleEnd, busyEnd, assists });
+		plateT.leave();
+		await frames(3);
+	}
+
+	/** H7+ SKIP mid-threads: the end state, no width, no reading. */
+	async function runThreadsSkip() {
+		const hand = 'right';
+		heart.reset();
+		const E0 = events.length;
+		plateT.enter({ tearAfterS: 0 });
+		look(20);
+		ffT = 4;
+		await until(() => stT().simPhase === 'PLACE', 6);
+		await placeThreeT(hand);
+		await until(() => evT(E0, 'plugged').length === 1, 9);
+		ffT = 1;
+		plateT.openThreads();
+		await frames(4);
+		const g = await dragT(hand, { by: ['trigger'] });
+		const skipped = plateT.skip();
+		look(0);
+		await frames(30);
+		await take('t7-skip');
+		const m = await measureT(hand);
+		await frames(10);
+		const t = thr();
+		check('T skip (mid-threads): the shut channel at once with the six threads, the net and the eight red cells drawn; NO width (none in the sim, no reading: aimed at the throat and pressed, no marks, no "measured"); "platelets-done" { skipped }; the copy shown', g.formed === 1 && skipped && stT().blocked && t.formed === 6 && t.web.threads === 6 && t.web.stagesWoven === 3 && t.redShown === 8 && !t.width.available && t.width.shown === null && !m.opened && !t.marks.shown && evT(E0, 'measured').length === 0 && since(E0).some((e) => e.what === 'platelets-done' && e.skipped) && heart.state.shown === 1, { g, t: { formed: t.formed, web: t.web, red: t.redShown, width: t.width, marks: t.marks }, m });
+		plateT.leave();
+		await frames(3);
+	}
+
+	async function runThreadsAll() {
+		await runThreads();
+		await runThreadsIdle();
+		await runThreadsSkip();
+		check('T beat as built: the H7 module without `threads` drew nothing of H7+ (no web, no red cells, no marks in its parts; its sim has no anchors on)', !plate.threads && plate.parts.clot === null && !plate.crew.out.anchors.on.some((v) => v) && plate.crew.out.timeMode !== 'model', { threads: plate.threads });
+		check('T constants: the sim\'s H7+ numbers are the ones the beat drew (stages 3 x 2, closed 0.3 / 0.5 / 0.7 / 0.85, red 3 / 5 / 8)', PLATELET_CREW.threads.stages === 3 && PLATELET_CREW.threads.perStage === 2 && PLATELET_CREW.threads.closed.join() === '0.3,0.5,0.7,0.85' && PLATELET_CREW.threads.caught.join() === '3,5,8', PLATELET_CREW.threads);
+	}
+
 	async function run() {
 		status = 'running';
 		await until(() => controllers.left && controllers.right && getPlacement().placed && getPlacement().phase === 'idle', 10);
@@ -760,11 +1155,17 @@ export function startDevScene(globals, frameHooks, options) {
 			await firstTimer();
 			return;
 		}
+		if (query.part === 'threads') {
+			await runThreadsAll();
+			return;
+		}
 		await runA();
 		await runB();
 		await runCalm();
 		// The first-timer's gestures and the way on (T-013).
 		await firstTimer();
+		// H7+ (T-013): the threads, the stages, the shut; idle; Calm; skip.
+		await runThreadsAll();
 		const audit = auditPlateletCrew();
 		check('sim: the platelet logic\'s own audit rows hold (patch, plug, copy, bounds)', audit.pass, audit.numbers.rows);
 		const threads = auditPlateletThreads();
@@ -777,7 +1178,8 @@ export function startDevScene(globals, frameHooks, options) {
 		await until(() => st().simPhase === 'PLACE', 5);
 		const c = trayChip(1);
 		if (c) {
-			await takeChip('right', 1);
+			// (After the reach check: the capture's take is not a reach row.)
+			await takeChip('right', 1, false);
 			await aimAt('right', aimFrom('right'), patchMid(), 6);
 			await take('a0-aim-ring');
 		}
