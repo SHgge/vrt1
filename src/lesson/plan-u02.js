@@ -406,7 +406,7 @@ export const U02_STEPS = Object.freeze([
 		lines: { 'HAND.cap.6': [1] },
 		strip: ['NOTE.note.33', 'NOTE.note.19', 'PLAT.note.1', 'PLAT.note.2', 'STEPV.note.5', 'HAND.note.1', 'V.note.16'],
 		completes:
-			'select(UI_S3_Here) (the Skip chip out on the page) && hands(tear) && hands(platelet-held) x3 (hands(plug-start)) && hands(blocked) && hands(callback), the lines to PLAT.fbr.9, setInfarctShown, PLAT.fbr.10 with V.note.16 >= V4_TIMES.infarctNoteS, the tray away, the embolus picture with PLAT.fbr.11, .12 (>= V5_H7.embolusS); no cue; skip = platelets.skip() under one cover (or the blocked state) + PLAT.fbr.4, .9, .10 (those not shown); calm "as a diagram": the beat gives way, W5-91 and W6-01 / W6-02 follow',
+			'select(UI_S3_Here) (the Skip chip out on the page) && hands(tear) && hands(platelet-held) x3 (hands(plug-start)) && hands(blocked) && hands(callback), the lines to PLAT.fbr.9, setInfarctShown, PLAT.fbr.10 with V.note.16 >= V4_TIMES.infarctNoteS, the tray away, the embolus picture with PLAT.fbr.11, .12 (>= V5_H7.embolusS) at L3 with the section blood hidden under one cover while it stands (shown again under one cover); no cue; skip = platelets.skip() under one cover (or the blocked state) + PLAT.fbr.4, .9, .10 (those not shown); calm "as a diagram": the beat gives way, W5-91 and W6-01 / W6-02 follow',
 	},
 	// W5 Step 5a: the cap cracks, the clot closes (the "what if"; plate 5 only after its entry)
 	{

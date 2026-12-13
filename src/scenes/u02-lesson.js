@@ -654,11 +654,28 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 	}
 	/** H7-01: the EARLIER picture of the embolus (bio 3.4: W6-02's drawing
 	 *  «Загвар», the glass closed), each row on it in turn as a watched figure
-	 *  page; the moment stands at least `minS`. */
+	 *  page; the moment stands at least `minS`. At the section (L3) the
+	 *  section's blood is hidden under one cover while the drawing stands
+	 *  (its flowing white cell crosses between the eye and the centre page:
+	 *  u02-body-clear) and shown again under one cover after it. (The heart
+	 *  view L2, where W6-02 stands, puts the centre page over the heart.) */
 	async function embolusRows(ctx, ids, minS) {
-		setGlassClosed('embolus', true);
-		const t0 = clock;
+		// The section's blood (the sim's group, found by name; the world has
+		// no flow-hidden call for the lesson yet: xr hand-back T-012).
+		const flow = world.place === 'L3' ? scene.getObjectByName('Model_Cutaway_Flow') : null;
+		const was = !!(flow && flow.visible);
+		const hidden = () => !!(flow && was && !flow.visible);
+		const hideFlow = (on) => {
+			if (flow && was) flow.visible = !on;
+		};
 		try {
+			if (flow && was) {
+				stage.show(null);
+				await covered(() => hideFlow(true));
+				if (!hidden()) hideFlow(true);
+			}
+			setGlassClosed('embolus', true);
+			const t0 = clock;
 			for (let i = 0; i < ids.length; i++) {
 				const page = { picture: { ...embolusFigure(), widthDeg: 40 }, lines: lines(ids[i]), term: termOf(ids[i]) };
 				const R = readingAllowance(charsOf(page));
@@ -666,8 +683,14 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 			}
 		} finally {
 			setGlassClosed('embolus', false);
+			// An abort (Back, Skip, stop) shows the blood at once; else one cover.
+			if (ctx.aborted) hideFlow(false);
 		}
 		stage.show(null);
+		if (hidden()) {
+			await covered(() => hideFlow(false));
+			if (hidden()) hideFlow(false);
+		}
 	}
 	/** HT-01: nothing of the lesson stands in the twin lab's way (the lab
 	 *  comes by the surface's own fade to the section's place). */

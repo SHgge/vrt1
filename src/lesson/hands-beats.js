@@ -111,7 +111,8 @@
  *   pinch) -> PLAT.fbr.7 (or at once on a press on the copy) -> PLAT.fbr.8 ->
  *   PLAT.fbr.9 (term; then setInfarctShown) -> PLAT.fbr.10 with V.note.16
  *   pinned >= V4_TIMES.infarctNoteS -> the tray away -> the EARLIER picture
- *   (W6-02's drawing «Загвар», glass closed) with PLAT.fbr.11, PLAT.fbr.12.
+ *   (W6-02's drawing «Загвар», glass closed; at L3, the section's blood
+ *   hidden under one cover while it stands) with PLAT.fbr.11, PLAT.fbr.12.
  * The subject of every line is the clot, the blockage or the body's repair,
  * never the student. Skip = `platelets.skip()` under one cover (or the
  * blocked section set), then PLAT.fbr.4, .9, .10 if not yet shown.
@@ -552,7 +553,12 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 		const chars = charsIn(l);
 		// `mag`: the first caption after a change of level carries «Өсгөлт {M}×» (bio ruling 4).
 		const value = mag && world.magCaption ? world.magCaption() : null;
-		stage.show('caption', cap(l, { value, term: META[id] && META[id].newTerm ? META[id].newTerm : null }));
+		const term = META[id] && META[id].newTerm ? META[id].newTerm : null;
+		// UI C.2a: a caption holds ONE body line under a value line; a value
+		// over two lines (WCEL.cap.1, TIME.cap.2) is the `full` layout (BIG
+		// value above two body lines), as V4 shows V4-02.cap.3. Same order.
+		if (value && l.length > 1) stage.show('full', panel(l, { value, term }));
+		else stage.show('caption', cap(l, { value, term }));
 		ctx.page(ask ? { type: 'find', chars, hint: hinter(ask, h1) } : { type: 'watch', chars, hints: false });
 		if (noteId) pinNote(noteId);
 		return readingAllowance(chars);
