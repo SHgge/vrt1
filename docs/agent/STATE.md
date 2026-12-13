@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-13 21:20 +0800 | HEAD at update: 8a59603 (+ this commit) | Branch: dev
+Updated: 2026-12-13 23:05 +0800 | HEAD at update: 1a1c22f | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#5): https://shgge.github.io/vrt1/ (Scenes 0-1); PR #5 merged 2026-12-13 (5a17ab3), deploy OK.
@@ -16,10 +16,14 @@ RELEASE TODAY (D-062): ALL GATES GREEN at 0bee9fa:
   - release/2026-12-13 pushed and merged by the owner (PR #5).
 T-012 (D-060) done except the headset check. ACTIVE: T-013 (D-063, owner's first try): docs/agent/tasks/T-013-owner-try-1.md
   - H1 pinch failed, HT stall, blockage by hand needs more to do, habits fuller, the ride needs a purpose.
-  DONE: design docs/lesson/V6-OWNER-TRY-1.md (b399b91); bio rulings + SCRIPT 48 (63f9081); hands pack +5 groups (8a59603).
-  RUNNING (agents-running marker set): xr pinch+stall fix (hands-heart, heart-squeeze, hands.js, twin-lab, hands-beats
-  H1/HT, scene-hands); sim (habit-model, platelet-crew threads, ldl-release, ride-log); art (src/bio/hands-kit3.js).
-  Hand-backs: .claude/state/handbacks/T-013-{xr-fix,sim,art}.md. NEXT: xr modules H9 bench, H7+, H4, then ride.
+  DONE: design b399b91; bio + SCRIPT 48 63f9081; strings 8a59603; H1 pinch + H1/HT stall fix af6309d (DC-100/101);
+  art hands-kit3 fce99ad; sims habit-model / platelet threads / ldl-release / ride-log 1a1c22f.
+  RUNNING (marker set): xr fix2 (same grip/stall fix in H5-H8 + W12 Finish: hands-white/time/platelets/rescue,
+  hands-beats, u02-lesson); xr H9 bench (new src/scenes/hands-bench.js); xr H4 release (new src/scenes/hands-release.js).
+  Hand-backs: .claude/state/handbacks/T-013-xr-{fix2,bench,release}.md.
+  NEXT: commit fix2 -> offer the owner a hotfix release (pinch/stall); xr H7+ in hands-platelets.js; one xr wiring
+  agent (world.hands.bench / .release, H7+ threads:true); ride H2 last; lesson scripts; qa rows; gates; bio read in place.
+  Sim open points for bio: caught red cells 3/5/8 as running totals; diabetes mark 'turned'; family token lines.
 HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree). Links: `?preview=1&u02=1&hands=1&route=hands`, `...&hands=1`.
 
 ## Next (ordered)
