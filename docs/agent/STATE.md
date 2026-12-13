@@ -1,10 +1,11 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-13 19:10 +0800 | HEAD at update: 0bee9fa (+ this commit) | Branch: dev
+Updated: 2026-12-13 19:25 +0800 | HEAD at update: 9209bbc (+ this commit) | Branch: dev
 
 ## Now
-LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
-Route V (`?preview=1&u02=1`) with the hands beats (`&hands=1`, short `&route=hands`) is READY TO RELEASE (D-062).
+LIVE on GitHub Pages (PR #1-#5): https://shgge.github.io/vrt1/ (Scenes 0-1); PR #5 merged 2026-12-13 (5a17ab3), deploy OK.
+Route V LIVE: ?preview=1&u02=1&hands=1&route=hands (short), ?preview=1&u02=1&hands=1 (full), ?preview=1&u02=1 (V4).
+  Live check: all three links load headless (canvas up, overlay gone, no page error); live v/ bundles = local prod bytes.
 
 MODEL ROUTING (D-061, binding): docs/agent/MODEL_ROUTING.md + CLAUDE.md. Main session on Opus, fast mode off; agents have
   a `model:`; Fable only by explicit override; at most 3 agents at once; hand-backs in .claude/state/handbacks/.
@@ -12,18 +13,17 @@ RELEASE TODAY (D-062): ALL GATES GREEN at 0bee9fa:
   - check.sh GREEN; route audits: hands=1 route=hands hs=world 36/36, hands=1 route=main hs=world 36/36, route=main 27/27.
   - perf.sh --prod --state shell: GREEN, student JS gzip 501,086 <= 505,000; headset path 2,303,769 <= 2,400,000.
   - bio release read docs/reviews/bio-2026-12-13-hands-phase2-release-read.md: H5 PASS, H6 PASS, H7 PASS WITH FIX (fixed 4682e24).
-  - release/2026-12-13 PUSHED (owner OK 2026-12-13); PR #5 https://github.com/SHgge/vrt1/pull/5 -> main. WAITING: owner merges.
+  - release/2026-12-13 pushed and merged by the owner (PR #5).
 T-012 (D-060) done except the headset check: docs/agent/tasks/T-012-hands-phase2.md (all four steps ticked).
 HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree). Links: `?preview=1&u02=1&hands=1&route=hands`, `...&hands=1`.
 
 ## Next (ordered)
 
-1. Owner merges PR #5; then check the Pages deploy (Actions) and open the three live links.
-2. After the deploy: open the live links on the headset (adult first, D-047): DC-092..DC-099.
-3. Not proven by audit: the hand-played H6 wipe path (TIME.fbr.5 -> .6) needs a `handstub=1` run (qa hand-back).
-4. Stopgap to replace: u02-lesson.js hides the section blood by name (Model_Cutaway_Flow) for the H7 embolus picture;
+1. Headset: open the live links on the headset (adult first, D-047): DC-092..DC-099.
+2. Not proven by audit: the hand-played H6 wipe path (TIME.fbr.5 -> .6) needs a `handstub=1` run (qa hand-back).
+3. Stopgap to replace: u02-lesson.js hides the section blood by name (Model_Cutaway_Flow) for the H7 embolus picture;
    xr should add world.cut.setFlowHidden(on). V4 W6-02 lacks NOTE.note.34 too (bio R-4 note).
-5. Later: H3, H4, H9, H10, H11; narration; the teacher's read of SCRIPT 45-47 (rows still PROV).
+4. Later: H3, H4, H9, H10, H11; narration; the teacher's read of SCRIPT 45-47 (rows still PROV).
 
 ## Uncommitted work expected
 
@@ -37,7 +37,7 @@ HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree). Links: `?previe
 
 ## Waiting on user
 
-- Merge of PR #5; the headset try of `hands=1`; review of D-056..D-062; narration; the teacher's read.
+- The headset try of `hands=1`; review of D-056..D-062; narration; the teacher's read.
 
 ## Do not
 
