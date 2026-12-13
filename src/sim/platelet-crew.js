@@ -516,6 +516,8 @@ export function createPlateletCrew(options = {}) {
 			if (!anchors.on[i]) continue;
 			for (let j = i + 1; j < NA; j++) {
 				if (!anchors.on[j] || joined(i, j)) continue;
+				// Never a thread's end to that same thread's middle.
+				if (j >= A_THR && (strands.a[j - A_THR] === i || strands.b[j - A_THR] === i)) continue;
 				const d = Math.abs(anchors.x[i] - anchors.x[j]) + Math.abs(anchors.a[i] - anchors.a[j]);
 				if (d < 0.25 * W) continue;
 				if (d < best - 1e-12) {
@@ -553,7 +555,8 @@ export function createPlateletCrew(options = {}) {
 			strands.level[i] = v > 0 ? (v < 1 ? v : 1) : 0;
 		}
 		// No thread started for assistS: one forms by itself.
-		if (s.thrOpen && s.plugged && s.formed < NT && !s.drag) {
+		// The clock is held while a stage plays (the student's 4 s start after it).
+		if (s.thrOpen && s.plugged && s.formed < NT && !s.drag && s.playT < 0) {
 			s.idle += h;
 			if (s.idle >= TH.assistS) {
 				if (s.formed === 0) ev |= E.threads;
@@ -589,6 +592,7 @@ export function createPlateletCrew(options = {}) {
 				if (u >= 1) {
 					s.played++;
 					s.playT = -1;
+					s.idle = 0;
 					ev |= E.stage;
 				}
 			}
@@ -1657,6 +1661,45 @@ export function auditPlateletThreads() {
 		// least minGapS apart.
 		for (let i = 1; i < busy.startAt.length; i++) if (busy.startAt[i] - busy.startAt[i - 1] < TH.minGapS - 1.5 / hz) bad.rate++;
 		add('threads-idle', Object.values(bad).every((v) => v === 0), { bad, idleShutAtS: idle.at.shut, busyShutAtS: busy.at.shut, busyThreadStartsS: busy.startAt.map(r3), refused: busy.end.facts.refused }, 'H7+ the hand is never needed and never decides the ending (D-060 (3), bio 2.2): an idle hand (every thread formed by itself, the first 4 s after the plug) ends EXACTLY like a busy one - the same shut, closed share, flow, fill, net, the same eight red cells at the same places, the same width record; the red cells are brought by the flow to the model\'s places on the up- and downstream faces, never over the tear, and nothing the hand does moves one; a hand drawing every 0.3 s is not followed faster (threads start forming at least 1 s apart); drags off the clot meanwhile form nothing');
+	}
+
+	/* ---- H7+ pair choice and idle clock (T-013) ---- */
+	{
+		const bad = { ownMiddle: 0, gap: 0, none: 0 };
+		const crew = plugCrew();
+		let stageAt = -1;
+		let formedBefore = 0;
+		const gaps = [];
+		let t = 0;
+		for (let i = 0; i < 60 * hz && !crew.out.blocked; i++) {
+			t += 1 / hz;
+			if (crew.out.plugSeconds >= 6 && !crew.out.threadsOpen) crew.openThreads();
+			const o = crew.update(1 / hz, true, false);
+			if (o.events & E.stage) stageAt = t;
+			if (o.strands.formed > formedBefore) {
+				if (stageAt >= 0 && o.stagesPlayed < TH.stages) {
+					gaps.push(r3(t - stageAt));
+					stageAt = -1;
+				}
+				formedBefore = o.strands.formed;
+			}
+		}
+		const o = crew.out;
+		let first = -1;
+		for (let k = 0; k < o.anchors.count; k++) if (o.anchors.kind[k] === THREAD_ANCHOR.thread) {
+			first = k;
+			break;
+		}
+		for (let n = 0; n < o.strands.formed; n++) {
+			for (const [m, other] of [[o.strands.a[n], o.strands.b[n]], [o.strands.b[n], o.strands.a[n]]]) {
+				if (m >= first && (o.strands.a[m - first] === other || o.strands.b[m - first] === other)) bad.ownMiddle++;
+			}
+		}
+		if (o.strands.formed !== 6 || first < 0) bad.none++;
+		// After each stage (1 and 2) the next thread is not made by itself before assistS.
+		if (gaps.length < 2) bad.gap++;
+		for (const g of gaps) if (g < TH.assistS - 2 / hz) bad.gap++;
+		add('threads-pair-clock', Object.values(bad).every((v) => v === 0), { bad, gapsAfterStageS: gaps, assistS: TH.assistS }, 'H7+ idle assist: the automatic thread never joins a thread\'s end to that same thread\'s middle; the 4 s idle clock is held while a stage plays and starts again at its end, so after each of stages 1 and 2 the next automatic thread comes no sooner than assistS (T-013)');
 	}
 
 	/* ---- Calm, skip, reset, the beat as built without threads ---- */
