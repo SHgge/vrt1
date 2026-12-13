@@ -1,50 +1,46 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-12 19:24 +0800 | HEAD at update: 7daa9ab (+ this commit) | Branch: dev
+Updated: 2026-12-13 15:55 +0800 | HEAD at update: 4f5b530 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
 Route V (`?preview=1&u02=1`) is the lesson under work; nothing of it is released.
 
-ACTIVE: T-012 (D-060, owner: do the next parts): docs/agent/tasks/T-012-hands-phase2.md - H5 white cell, H6 time wheel /
-  measure / wipe, H7 platelets. T-011 (D-055..D-059) steps 1-3 DONE: docs/agent/tasks/T-011-hands-on-study.md.
-  The owner found V4 "too boring, like a recording; children want to try things with their own hands". Studies and the
-  decision: docs/lesson/V5-STUDY-SYNTHESIS.md (V4: the hand acts 12 % of the time, 0 story decisions). DIRECTION (D-057):
-  concept 3 «Чиний гарт» of docs/lesson/V5-HANDS-ON-STUDY.md, built beat by beat behind `hands=1` (hands=0 = V4, untouched).
-BUILT behind `hands=1` (all committed, nothing felt on a headset yet):
-  hands layer src/core/hands.js (gloves, take, pull, float / dock, squeeze, poke, haptics); H0-01 onboarding; H1-01 the
-  heart in your hands (src/core/hands-heart.js); H8-01 you are the doctor (src/scenes/hands-rescue.js); HT-01 the twin
-  experiment (src/scenes/twin-lab.js); lesson scripts src/lesson/hands-beats.js; sound src/audio/hands-sound.js; kit
-  src/bio/hands-kit.js; sim src/sim/heart-squeeze.js, rescue-v5.js, twin-model.js; short route `route=hands` (6-7 min).
-  Bio binds (D-058, D-059): the heart is a copy and the body's heart shows nothing; no colour change; saved 50/20/15/10 by
-  when help was called; twins stand for 100 with FIXED counts 11/9/7/5; only healthy chips; no reward for disease steps.
-VERIFIED on desktop (emulated XR): route audits at e2feab5: hands=1 route=hands 30/30, hands=1 route=main 30/30,
-  hands=0 route=main 27/27; dev selftests heart 34/34, world 27/27, rescue 75/75, twin lab 45/45, layer 35/35.
-HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratchpad/headset-test @ e2feab5, LAN
-  https://192.168.0.164:8082/ (DEV_PORT=8082 bash tools/dev.sh start|stop there; the address changes; dies at power-off).
-  Links: `?preview=1&u02=1&hands=1&route=hands` (short), `?preview=1&u02=1&hands=1` (whole lesson with the hands beats),
-  free play ?dev=hands, ?dev=hands&slice=heart, ?dev=hands-rescue, ?dev=twin-lab. BOTH controllers; an adult first.
-MacBook on AC power since about 18:30 (charging).
+MODEL ROUTING (D-061, binding): docs/agent/MODEL_ROUTING.md + CLAUDE.md. Main session on Opus (`/model opus`), fast mode
+  off; agents have a `model:` (opus builders and bio, sonnet qa and research); Fable only by explicit override; at most
+  3 agents at once; narrow briefs; hand-backs in .claude/state/handbacks/ (local, git-ignored); a new session per phase.
+ACTIVE: T-012 (D-060): docs/agent/tasks/T-012-hands-phase2.md - hands beats H5 white cell, H6 time wheel / measure / wipe,
+  H7 platelets, behind `hands=1` (hands=0 = V4, untouched). Direction D-057 «Чиний гарт»: docs/lesson/V5-HANDS-ON-STUDY.md.
+BUILT and committed behind `hands=1` (T-011; nothing felt on a headset yet): hands layer src/core/hands.js; H0-01
+  onboarding; H1-01 heart in your hands; H8-01 you are the doctor; HT-01 twin experiment; `route=hands`. Route audits at
+  e2feab5: hands=1 route=hands 30/30, hands=1 main 30/30, hands=0 main 27/27. Bio binds: D-058, D-059.
+HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratchpad/headset-test @ e2feab5 (check that it
+  still runs: DEV_PORT=8082 bash tools/dev.sh status there; the LAN address changes). Links: `?preview=1&u02=1&hands=1&route=hands`,
+  `?preview=1&u02=1&hands=1`; free play ?dev=hands, ?dev=hands&slice=heart, ?dev=hands-rescue, ?dev=twin-lab.
 
 ## Next (ordered)
 
-1. Owner's headset verdict on `hands=1` (DC-092..DC-096: take, reach, haptic beat, low tray, gauge, pull); fix what is found.
-2. Bio reads the BUILT beats (teacher-guide MN drafts in 0.12, narration №130-138, the bed pictogram for "little movement",
-   the strip «Зогссон» after a skipped twin result); lesson: SND-UI-DONE lands on the first frames of H0-01 on route hands.
-3. T-012 (running): H5 white cell, H6 time wheel / measure / wipe, H7 platelets; then H3, H4, H9, H10, H11.
-4. perf.sh --prod (not run since the hands work); qa: `hands=1 route=hands handstub=1` run; V4 QA minors m-2, m-3, m-4, m-6.
-5. Narration №1-138 by the owner (integration not built); the teacher reads SCRIPT 45-47 (D-025 item 6); release/* + push OK.
+1. Collect the three running agents (below): read each hand-back file, verify the set alone, commit.
+2. Then launch (opus): xr H7 src/scenes/hands-platelets.js + dev scene (brief: bio phase2 Part 3, sim platelet-crew.js,
+   kit2 createPlateletChip, pattern hands-rescue.js / twin-lab.js aimed let-go, slice A copy for the callback).
+3. Then ONE xr agent wires H5 / H6 / H7 into src/core/hands-world.js + src/scenes/u02-world.js (world.hands.white / .time /
+   .platelets); ONE lesson-designer scripts the beats (SCRIPT 47 rows WCEL / TIME / PLAT are in the u02 pack); ONE sonnet
+   qa-verifier adds audit rows and runs the three route audits. Bio (opus) reviews the built beats from the frames.
+4. Owner's headset verdict on `hands=1` (DC-092..DC-096). perf.sh --prod has not run since the hands work.
+5. Later: H3, H4, H9 (bio ruled them in phase2 Part 4), H10, H11; narration; the teacher's read of SCRIPT 45-47.
 
 ## Uncommitted work expected
 
-- T-012: bio 036aedd and art kit 2 7daa9ab (src/bio/hands-kit2.js) DONE. RUNNING (snapshot refs/wip/20261212-192400):
-  sim -> src/sim/white-game.js, platelet-crew.js, channel-measure.js, audits-v31.js (written, selftests in work);
-  xr x3 -> src/scenes/hands-white.js, hands-time.js, hands-platelets.js + src/dev/scene-hands-{white,time,platelets}.js,
-    evidence T-012/, UI_RULES J.28-J.30. Then: world wiring (hands-world.js, u02-world.js), lesson beats, qa rows, audits. Not ours: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
+- .claude/state/agents-running is set while these run (remove it at the last hand-back; it expires after 3 hours):
+  sim (opus) -> finish and verify src/sim/white-game.js, platelet-crew.js, channel-measure.js, audits-v31.js (on disk from
+    a cut-off instance; white-game reported green) -> hand-back .claude/state/handbacks/T-012-sim.md
+  xr (opus) -> src/scenes/hands-white.js, src/dev/scene-hands-white.js, evidence T-012/white -> handbacks/T-012-xr-white.md
+  xr (opus) -> src/scenes/hands-time.js, src/dev/scene-hands-time.js, evidence T-012/time -> handbacks/T-012-xr-time.md
+- Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
 
 ## Waiting on user
 
-- The headset try of `hands=1`; review of D-056..D-059 (taken while the owner was away); narration; teacher's read; push OK.
+- The headset try of `hands=1` (an adult first); review of D-056..D-061; narration; the teacher's read; push OK for a release.
 
 ## Do not
 
@@ -57,4 +53,4 @@ MacBook on AC power since about 18:30 (charging).
 - Node: ~/.local/opt/node-v20.20.2-darwin-arm64 (source tools/env.sh). Dev server: bash tools/dev.sh start|status (8081).
 - Byte gate = bash tools/perf.sh --prod (v/ route-V bundle). Strings: node tools/strings-from-script.mjs (main session only).
 - Verify a file set alone: worktree of HEAD + the set + node_modules symlink, then bash tools/check.sh.
-- Subagents cannot be resumed across accounts: brief fresh ones from the working tree. Commit trailer: Claude Fable 5.2.
+- Agents cannot be resumed across accounts or after a limit stop: brief a fresh one from the tree and the hand-back file.
