@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-13 16:31 +0800 | HEAD at update: 1050224 (+ this commit) | Branch: dev
+Updated: 2026-12-13 16:56 +0800 | HEAD at update: 8b65d6e (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -15,7 +15,7 @@ ACTIVE: T-012 (D-060): docs/agent/tasks/T-012-hands-phase2.md - hands beats H5 w
 BUILT and committed behind `hands=1` (T-011; nothing felt on a headset yet): hands layer src/core/hands.js; H0-01
   onboarding; H1-01 heart in your hands; H8-01 you are the doctor; HT-01 twin experiment; `route=hands`. Route audits at
   e2feab5: hands=1 route=hands 30/30, hands=1 main 30/30, hands=0 main 27/27. Bio binds: D-058, D-059.
-HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratchpad/headset-test @ e2feab5 (check that it
+HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratchpad/headset-test @ 8b65d6e (check that it
   still runs: DEV_PORT=8082 bash tools/dev.sh status there; the LAN address changes). Links: `?preview=1&u02=1&hands=1&route=hands`,
   `?preview=1&u02=1&hands=1`; free play ?dev=hands, ?dev=hands&slice=heart, ?dev=hands-rescue, ?dev=twin-lab.
 
@@ -33,12 +33,9 @@ HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratch
 ## Uncommitted work expected
 
 - Committed today: sim 75812c3, H7 module 66c7afd (26/26), H6 module 5e30cd3 (32/32), H5 module 1050224 (27/27).
-- .claude/state/agents-running is set while these run (remove at the last hand-back; expires after 3 h):
-  xr (opus) -> wire H5 / H6 / H7: src/core/hands-world.js, hands-heart.js, src/scenes/u02-world.js, src/dev/scene-hands.js,
-    audit-run.js, UI_RULES, DEVICE_CHECKS -> .claude/state/handbacks/T-012-xr-wiring.md
-  lesson (opus) -> H5-01, H6-01, H7-01 scripts + route=hands: src/lesson/*, u02-lesson.js, scene-play.js, docs/lesson
-    SCENES / NARRATION -> handbacks/T-012-lesson.md
-  main shell -> perf.sh --prod on HEAD (worktree) -> /private/tmp/claude-501/s/463191181114/scratchpad/perf-prod.txt
+- Committed: world wiring 8ef516a (47/47), lesson beats + lazy strings pack 8b65d6e. No agent is running.
+- RUNNING (main shell, background): route audits on 8082 @ 8b65d6e (hands route, hands main, V4 main) and perf --prod
+  -> /private/tmp/claude-501/s/463191181114/scratchpad/audit-r-*.txt, perf-prod2.txt (first perf run: gzip 508,533 > 505,000).
 - NEXT for the release: three route audits on the merged tree; bio read of the new beats' lines in place (opus, short);
   release/2026-12-13 branch; ask the owner's push OK (teacher's read and headset check still open, D-062).
 - Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
