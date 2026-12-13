@@ -20,7 +20,7 @@ T-012 (D-060) done except the headset check. ACTIVE: T-013 (D-063, owner's first
   H5-H8 grip/stall fix 4babc93. HOTFIX branch release/2026-12-13-fix @ 4babc93 (local): gates GREEN there - perf --prod
   501,134; audits 36/36, 36/36, 27/27. PR #6 merged (e8e3caf), deploy OK, live links load.
   H2 ride a4c4062 (37/37); sims fixes 299dd17, panorama e607072 (ride = option A, no white cell); H7+ threads fa8efd7
-  (54/54), e5c73a8. RUNNING (marker set): xr wiring (hands-world.js, u02-world.js, scene-hands.js) T-013-xr-wiring.md;
+  (54/54), e5c73a8. WIRING ae8bf5e (world 68/68), b25f40f. RUNNING (marker set): qa rows (audit-run.js) T-013-qa.md;
   lesson beats H2/H4/H7+/H9 (hands-beats, plan-u02, u02-lesson) T-013-lesson-beats.md. WIP ref refs/wip/20261213-231304.
   NEXT: qa rows; gates; bio read in place (sim open points below); release after the owner's OK. Battery: caffeinate on.
   Sim open points for bio: caught red cells 3/5/8 as running totals; diabetes mark 'turned'; family token lines.
