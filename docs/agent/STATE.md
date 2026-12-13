@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-13 21:11 +0800 | HEAD at update: 1a1c22f | Branch: dev
+Updated: 2026-12-13 21:55 +0800 | HEAD at update: 1701016 | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#5): https://shgge.github.io/vrt1/ (Scenes 0-1); PR #5 merged 2026-12-13 (5a17ab3), deploy OK.
@@ -18,11 +18,12 @@ T-012 (D-060) done except the headset check. ACTIVE: T-013 (D-063, owner's first
   - H1 pinch failed, HT stall, blockage by hand needs more to do, habits fuller, the ride needs a purpose.
   DONE: design b399b91; bio + SCRIPT 48 63f9081; strings 8a59603; H1 pinch + H1/HT stall fix af6309d (DC-100/101);
   art hands-kit3 fce99ad; sims habit-model / platelet threads / ldl-release / ride-log 1a1c22f.
-  RUNNING (marker set): xr fix2 (same grip/stall fix in H5-H8 + W12 Finish: hands-white/time/platelets/rescue,
-  hands-beats, u02-lesson); xr H9 bench (new src/scenes/hands-bench.js); xr H4 release (new src/scenes/hands-release.js).
-  Hand-backs: .claude/state/handbacks/T-013-xr-{fix2,bench,release}.md.
-  NEXT: commit fix2 -> offer the owner a hotfix release (pinch/stall); xr H7+ in hands-platelets.js; one xr wiring
-  agent (world.hands.bench / .release, H7+ threads:true); ride H2 last; lesson scripts; qa rows; gates; bio read in place.
+  H9 bench 78e289f (28/28); H4 release 1701016 (38/38).
+  RUNNING (marker set): xr fix2 (grip/stall fix in H5-H8 + W12 Finish: hands-white/time/platelets/rescue, hands-beats,
+  u02-lesson); xr H2 ride (new src/scenes/hands-ride.js; world hooks as a patch). Hand-backs T-013-xr-{fix2,ride}.md.
+  NEXT: commit fix2 -> gates -> offer the owner a hotfix release; xr H7+ in hands-platelets.js; one xr wiring agent
+  (world.hands.bench / .release / .ride, H7+ threads:true; patches in the bench/release/ride hand-backs); lesson
+  scripts; qa rows; gates; bio read in place. Sim patch owed: ldl-release puff height 14 um (release hand-back).
   Sim open points for bio: caught red cells 3/5/8 as running totals; diabetes mark 'turned'; family token lines.
 HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree), `?preview=1&u02=1&hands=1&route=hands`.
 
