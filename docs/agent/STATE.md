@@ -18,7 +18,7 @@ T-012 (D-060) done except the headset check. ACTIVE: T-013 (D-063, owner's first
   art hands-kit3 fce99ad; sims habit-model / platelet threads / ldl-release / ride-log 1a1c22f.
   H9 bench 78e289f (28/28); H4 release 1701016 (38/38).
   H5-H8 grip/stall fix 4babc93. HOTFIX branch release/2026-12-13-fix @ 4babc93 (local): gates GREEN there - perf --prod
-  501,134 <= 505,000; route=hands 36/36, hands main 36/36, V4 27/27. WAITING: owner's push OK.
+  501,134; audits 36/36, 36/36, 27/27. PUSHED, PR #6 open (owner merges).
   H2 ride a4c4062 (37/37); sims fixes 299dd17, panorama e607072 (ride = option A, no white cell); H7+ threads fa8efd7
   (54/54), e5c73a8. RUNNING (marker set): xr wiring (hands-world.js, u02-world.js, hands-hint.js) T-013-xr-wiring.md.
   NEXT: lesson scripts H2/H4/H7+/H9 (hands-beats, plan-u02, u02-lesson; lesson patch in T-013-xr-threads.md); qa rows;
