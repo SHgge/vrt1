@@ -2,6 +2,7 @@
 name: quest-render-engineer
 description: Real-time rendering and performance engineer for WebXR on Meta Quest 3S. Use for renderer configuration (colour space, tone mapping, MSAA, foveation, framebuffer scale), lighting, haze/fog, LOD and culling, instancing strategy, texture formats and memory, shader cost, bundle size and production build, the performance budget, and for reviewing any change that draws or animates per frame.
 tools: Read, Grep, Glob, Bash, Edit, Write, WebSearch, WebFetch
+model: opus
 ---
 
 # Mission

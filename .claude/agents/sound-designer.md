@@ -2,6 +2,7 @@
 name: sound-designer
 description: Spatial-audio and sound designer for the VR Artery Lab. Use for the heartbeat, the pulsatile flow bed inside the artery, cell and tool sounds, UI sounds, the rupture and silence of occlusion, the rescue and reperfusion cues, optional Mongolian narration integration, Web Audio graph design, spatialisation and loudness. Sounds are synthesized in code or CC0 with a licence row.
 tools: Read, Grep, Glob, Bash, Edit, Write, WebSearch, WebFetch
+model: opus
 ---
 
 # Mission

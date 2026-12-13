@@ -869,3 +869,20 @@ dev scene and selftest, then the world wiring; lesson scripts last; qa route aud
 grammar of D-057 stays (take, squeeze, drag; the tray; one hand enough; nothing scored by speed; no reward for a disease
 step). (4) The owner's headset verdict on the first three slices may change any of this.
 Why: the owner's go; docs/lesson/V5-HANDS-ON-STUDY.md C.3 phases 2-3.
+
+## D-061 Model routing and token economy (owner)
+
+Date: 2026-12-13 15:54 +0800
+By: the owner ("model-bvriig ooriin gesen ajiluudad l ashiglaj limit-vvdiig zov vr bvteeltei ashiglah hergtei ... fable 5.2
+tom shaardlagatai system ... tom noloo bvhii ajild; opus 5.5-ig code bichih ..."), after the Fable limit (2026-12-12 03:15)
+and the 5-hour limit (19:24) each stopped a wave of agents.
+Finding: no agent definition had a `model:`, so all of about 45 subagent runs since 2026-12-11 inherited Fable 5.2,
+most of them using 150k-900k tokens each; up to 6 ran at once; briefs told agents to read whole rule files; the main
+session ran one conversation for days and rewrote STATE.md at almost every agent event (the stop hook asked for it).
+Decision: (1) Fable 5.2 only for system-shaping decisions (architecture, direction, synthesis, a root cause that Opus
+failed twice), by an explicit override with the reason. (2) Opus 5.5 writes code and does the veto reviews (bio);
+Sonnet 5.5 runs QA, audits, captures and web research; Haiku 5.5 searches. Set in `.claude/agents/*.md`. (3) The main
+session orchestrates on Opus, fast mode off, a new session per phase. (4) At most 3 agents at once, narrow briefs,
+hand-backs on disk (`.claude/state/handbacks/`), the `agents-running` marker for the stop hook. (5) The reusable rules
+are docs/agent/MODEL_ROUTING.md; CLAUDE.md carries this project's mapping.
+Why: the limits must go to work that needs the model; two waves were lost to limits in one day.
