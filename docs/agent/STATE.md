@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-13 19:25 +0800 | HEAD at update: 9209bbc (+ this commit) | Branch: dev
+Updated: 2026-12-13 20:20 +0800 | HEAD at update: 5244790 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#5): https://shgge.github.io/vrt1/ (Scenes 0-1); PR #5 merged 2026-12-13 (5a17ab3), deploy OK.
@@ -14,7 +14,11 @@ RELEASE TODAY (D-062): ALL GATES GREEN at 0bee9fa:
   - perf.sh --prod --state shell: GREEN, student JS gzip 501,086 <= 505,000; headset path 2,303,769 <= 2,400,000.
   - bio release read docs/reviews/bio-2026-12-13-hands-phase2-release-read.md: H5 PASS, H6 PASS, H7 PASS WITH FIX (fixed 4682e24).
   - release/2026-12-13 pushed and merged by the owner (PR #5).
-T-012 (D-060) done except the headset check: docs/agent/tasks/T-012-hands-phase2.md (all four steps ticked).
+T-012 (D-060) done except the headset check. ACTIVE: T-013 (D-063, owner's first try): docs/agent/tasks/T-013-owner-try-1.md
+  - H1 pinch failed, HT stall, blockage by hand needs more to do, habits fuller, the ride needs a purpose.
+  RUNNING wave 1 (agents-running marker set): xr pinch+stall fix (src/core/hands-heart.js, heart-squeeze, hands.js,
+  twin-lab.js, hands-beats H1/HT); lesson design docs/lesson/V6-OWNER-TRY-1.md; bio docs/reviews/bio-2026-12-13-owner-try-1.md.
+  Hand-backs: .claude/state/handbacks/T-013-{xr-fix,lesson-design,bio}.md
 HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree). Links: `?preview=1&u02=1&hands=1&route=hands`, `...&hands=1`.
 
 ## Next (ordered)
@@ -28,7 +32,7 @@ HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree). Links: `?previe
 ## Uncommitted work expected
 
 - None of ours. Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
-- No agent is running (agents-running marker removed).
+- Three T-013 wave 1 agents are running (see Now).
 
 ## Open risks the owner accepts by releasing
 
