@@ -6,7 +6,6 @@ Updated: 2026-12-14 01:14 +0800 | HEAD at update: e103d94 (+ this commit) | Bran
 LIVE on GitHub Pages (PR #1-#6): https://shgge.github.io/vrt1/ (Scenes 0-1). Route V with hands, live since PR #5/#6:
   `?preview=1&u02=1&hands=1&route=hands` (short), `?preview=1&u02=1&hands=1` (full), `?preview=1&u02=1` (V4).
   PR #6 (hotfix e8e3caf): H1 pinch works, held tools stay, no stalls (V5_WAY). Deploy checked: links load headless.
-
 MODEL ROUTING (D-061, binding): docs/agent/MODEL_ROUTING.md. Main on Opus; at most 3 agents; hand-backs in
   .claude/state/handbacks/. Owner's standing rule: take the better choice, record it, keep going (memory).
 
