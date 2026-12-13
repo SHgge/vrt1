@@ -886,3 +886,16 @@ session orchestrates on Opus, fast mode off, a new session per phase. (4) At mos
 hand-backs on disk (`.claude/state/handbacks/`), the `agents-running` marker for the stop hook. (5) The reusable rules
 are docs/agent/MODEL_ROUTING.md; CLAUDE.md carries this project's mapping.
 Why: the limits must go to work that needs the model; two waves were lost to limits in one day.
+
+## D-062 Release the lesson today (owner, 2026-12-13)
+
+Date: 2026-12-13 16:01 +0800
+By: the owner ("onoodr etssiin bvteegdehvvniig yaaraltai gargah heregtei baina": the final product must be released
+urgently today).
+Plan (main session): (1) Scope freeze: route V with the hands beats built and audited (H0, H1, H8, HT) plus H5 white cell,
+H6 time wheel / measure / wipe, H7 platelets if each passes its dev selftest, the world wiring and a full-route audit
+today; a beat that is not green by the cut-off stays in its V4 form. (2) Gates before the push: check.sh green; route audits
+(hands=1 route=hands, hands=1 main, hands=0 main) all pass; perf.sh --prod green; one bio read of the new beats' lines in
+place. (3) Release through a release/2026-12-13 branch; the owner gives the push OK and merges to main (Pages deploys).
+(4) Known and accepted only if the owner confirms at the push: the biology teacher's read of SCRIPT 45-47 is not done
+(D-025 item 6), and the hands beats have not been tried on a headset (D-047's adult check); both stay listed as open.

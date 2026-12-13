@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-13 15:55 +0800 | HEAD at update: 4f5b530 (+ this commit) | Branch: dev
+Updated: 2026-12-13 16:01 +0800 | HEAD at update: 75812c3 (+ this commit) | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#4): https://shgge.github.io/vrt1/ (Scenes 0-1), ?preview=1 (Scenes 0-5, 0566917).
@@ -9,6 +9,7 @@ Route V (`?preview=1&u02=1`) is the lesson under work; nothing of it is released
 MODEL ROUTING (D-061, binding): docs/agent/MODEL_ROUTING.md + CLAUDE.md. Main session on Opus (`/model opus`), fast mode
   off; agents have a `model:` (opus builders and bio, sonnet qa and research); Fable only by explicit override; at most
   3 agents at once; narrow briefs; hand-backs in .claude/state/handbacks/ (local, git-ignored); a new session per phase.
+RELEASE TODAY (D-062): scope freeze, gates (audits, perf --prod, bio read), release/2026-12-13, owner's push OK.
 ACTIVE: T-012 (D-060): docs/agent/tasks/T-012-hands-phase2.md - hands beats H5 white cell, H6 time wheel / measure / wipe,
   H7 platelets, behind `hands=1` (hands=0 = V4, untouched). Direction D-057 «Чиний гарт»: docs/lesson/V5-HANDS-ON-STUDY.md.
 BUILT and committed behind `hands=1` (T-011; nothing felt on a headset yet): hands layer src/core/hands.js; H0-01
@@ -32,10 +33,10 @@ HEADSET TEST: port 8082, worktree /private/tmp/claude-501/s/705057195461/scratch
 ## Uncommitted work expected
 
 - .claude/state/agents-running is set while these run (remove it at the last hand-back; it expires after 3 hours):
-  sim (opus) -> finish and verify src/sim/white-game.js, platelet-crew.js, channel-measure.js, audits-v31.js (on disk from
-    a cut-off instance; white-game reported green) -> hand-back .claude/state/handbacks/T-012-sim.md
+  sim DONE 75812c3 (white-game, platelet-crew, channel-measure; 55/55).
   xr (opus) -> src/scenes/hands-white.js, src/dev/scene-hands-white.js, evidence T-012/white -> handbacks/T-012-xr-white.md
   xr (opus) -> src/scenes/hands-time.js, src/dev/scene-hands-time.js, evidence T-012/time -> handbacks/T-012-xr-time.md
+  xr (opus) -> src/scenes/hands-platelets.js, src/dev/scene-hands-platelets.js -> handbacks/T-012-xr-platelets.md
 - Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
 
 ## Waiting on user
