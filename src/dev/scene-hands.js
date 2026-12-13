@@ -56,7 +56,18 @@
  *                    holds the tear, skip, the callback on slice A's copy
  *                    with the room's legend, a press that changes
  *                    nothing, put away): rows `hands-white`, `hands-time`,
- *                    `hands-platelets`. About 90 s:
+ *                    `hands-platelets`. T-013, before them: parts
+ *                    `release` (H4 entered in the covered frame into
+ *                    L3W: the close-up's targets off, H4's clock and
+ *                    RELS.note.2 on the strip, one slice at a time, the
+ *                    hint passthrough, the call path, the lever away,
+ *                    skip to 25 with the world following), `bench` (H9
+ *                    in the section's place: the lab's strip, slice C
+ *                    refused, the hint, skip, next) and `ride` (H2 by
+ *                    `want()` with the fade into L4: option A by the
+ *                    panorama plan, the layer on only while still and
+ *                    off in every moving frame, Skip to the answer, put
+ *                    away). About 100 s:
  *                      bash tools/shot.sh --timeout 240000 xr dev=hands slice=world only=selftest audit=1
  *                    `hint=<what>:<level>` (free play): a wordless hint on
  *                    from the start (src/core/hands-hint.js): take, pinch,
@@ -1004,6 +1015,168 @@ function startWorldSlice(globals, frameHooks, options) {
 		await rest('right');
 	}
 
+	/**
+	 * T-013: H4 at the wall close-up, H9 at the section, H2 at L4, each
+	 * entered in the covered frame of a level change (the lesson's way: H2
+	 * by `want()` before the fade), proven on the world's side (the strip,
+	 * the notes, the targets, the one-slice rule, the hint passthrough, the
+	 * layer off while the ride moves), finished by skip(), and put away by
+	 * the next level change. Starts and ends at L2, before the tear.
+	 */
+	async function runPhase3() {
+		const REL = world.hands.release;
+		const BEN = world.hands.bench;
+		const RD = world.hands.ride;
+		const W = world.hands.white;
+		const T = world.hands.twin;
+		const cu = world.cut.closeUp;
+		const lever = world.cut.lever;
+		const STOPPED = STRINGS['STRIP.fld.time.1'];
+		const MODEL = STRINGS['STRIP.fld.time.8'];
+		const notesNow = () => world.report().notes || [];
+
+		// ── H4: the release test at L3W ──
+		part = 'release';
+		check('release: world.hands.release, .bench and .ride exist with hands=1 (H9 on slice C\'s part)', !!REL && !!BEN && !!RD, { release: !!REL, bench: !!BEN, ride: !!RD });
+		await world.goTo('L3');
+		await until(() => world.place === 'L3' && cutRoot.visible, 8);
+		await frames(10);
+		const refusedR = REL.enter({});
+		check('release: enter() is refused away from the wall close-up (at the section, L3)', refusedR === false && !REL.active, { place: world.place });
+		if (!cu.wanted()) world.cut.setAge(cu.plan.from);
+		const eR = events.length;
+		let inR = null;
+		await world.goTo('L3W', { cause: 'lesson', onSwap: () => (inR = REL.enter({})) });
+		await frames(10);
+		const relRoot = scene.getObjectByName('Release_Root');
+		const cs = cu.status();
+		const s1 = strip();
+		check('release: enter() inside the covered frame of the level change into the close-up is at once (true): the tray stands, step "guess", way "release-guess"; the close-up at 15 (its timeline too); the close-up\'s own V4 targets are not offered; the strip is the close-up\'s (no scale value) with H4\'s clock «Зогссон» and RELS.note.2 among its notes (the dots on the tray)', inR === true && REL.active && REL.step === 'guess' && REL.ask === 'guess' && REL.way === 'release-guess' && !!relRoot && relRoot.visible && cs.age === 15 && cs.targets.Closeup_Lining_Site.offered === false && cs.targets.Cell_White_Closeup.offered === false && s1[1] === '' && s1[2] === STOPPED && notesNow().includes(STRINGS['RELS.note.2']), { inR, step: REL.step, way: REL.way, age: cs.age, targets: cs.targets, strip: s1, notes: notesNow() });
+		const oneR = [
+			['white', W.enter({ supply: 'typical' }) === false && !W.active],
+			['bench', BEN.enter({}) === false && !BEN.active],
+			['twin', T.enter({ pull: false }) === false && !T.active],
+		];
+		check('release: one slice at a time: H5, H9 and slice C are refused while H4 is on', oneR.every(([, ok]) => ok), oneR);
+		const mouseP1 = scene.getObjectByName('Release_MouseTarget_P1');
+		check('release: the mouse\'s two place targets stand on the close-up (a desktop path; they draw nothing)', !!mouseP1 && !!scene.getObjectByName('Release_MouseTarget_P2') && mouseP1.material.visible === false, { p1: !!mouseP1 });
+		// The hint passthrough: the world's own name reaches the beat's way ring.
+		const hOk = world.hands.hint('release-guess', 1);
+		await frames(30);
+		const wayOn = REL.status().way;
+		world.hands.hint('release-take', 1);
+		await frames(10);
+		const wayOther = REL.status().way;
+		world.hands.hint(null, 0);
+		await frames(2);
+		check('release hint: world.hands.hint(\'release-guess\', 1) reaches H4 (the ring at the two places while the ask is "guess"; the hands-hint layer draws nothing); a name that is not the ask now shows nothing; off with level 0', hOk === true && wayOn.shown && wayOn.what === 'release-guess' && hintNow().what === null && !wayOther.shown && !REL.status().way.shown, { wayOn, wayOther, layerHint: hintNow().what });
+		await take('w9-release');
+		// The guess and both puffs by the call path (the mouse's); the strip's «Загвар» while a puff plays.
+		const guessed = REL.guessAt(1);
+		await frames(4);
+		const askTake = REL.ask === 'take' && REL.way === 'release-take';
+		// One puff at a time: the second place as soon as the puffer takes it (refilled).
+		let sawModel = false;
+		const watchModel = () => {
+			if (strip()[2] === MODEL) sawModel = true;
+		};
+		const r0 = REL.releaseAt(0, 'call');
+		const r1 = await until(() => {
+			watchModel();
+			return REL.releaseAt(1, 'call');
+		}, 10);
+		const fates = await until(() => {
+			watchModel();
+			return seen('hands', 'fates-shown', eR);
+		}, 14);
+		check('release: the guess and both releases (the call path) go through; while a puff plays the strip reads «Загвар»; `fates-shown` through stage.emit', guessed && askTake && r0 && r1 && fates && sawModel && seen('hands', 'guessed', eR) && seen('hands', 'released', eR), { guessed, askTake, r0, r1, fates, sawModel, step: REL.step });
+		lever.show(true);
+		await frames(3);
+		check('release: the close-up\'s lever shown by anyone while H4 is on is away again within a frame (the wheel is the one writer of the age)', !lever.status().visible, lever.status().visible);
+		const skR = REL.skip();
+		await frames(8);
+		const cs2 = cu.status();
+		const doneR = lastHands('release-done', eR);
+		check('release: skip() gives the end state (age 25) and the WORLD follows: the close-up and its timeline at 25, `release-done { skipped }` through stage.emit', skR && REL.done && cs2.age === 25 && cs2.slab.age === 25 && !!doneR && doneR.skipped === true, { age: cs2.age, slab: cs2.slab.age, done: doneR });
+
+		// ── H9: the habit bench at L3 (entered in the covered frame that leaves L3W) ──
+		part = 'bench';
+		let inB = null;
+		const eB = events.length;
+		await world.goTo('L3', { cause: 'lesson', onSwap: () => (inB = BEN.enter({})) });
+		await frames(10);
+		part = 'release';
+		check('release: the level change back to the section puts H4 away by itself (inactive, its tray off, no H4 clock or note on the strip)', !REL.active && !relRoot.visible && !notesNow().includes(STRINGS['RELS.note.2']), { active: REL.active, root: relRoot.visible });
+		part = 'bench';
+		const benchRoot = scene.getObjectByName('Bench_Root');
+		const sB = strip();
+		check('bench: enter() inside the covered frame of the level change to the section is at once (true): at L3 with the bench in the section\'s place (the section hidden), phase "board", ask "token", way "bench-token"; the strip is the lab\'s own (magnification, scale, «Зогссон») with no note of the hidden section', inB === true && BEN.active && BEN.phase === 'board' && BEN.ask === 'token' && BEN.way === 'bench-token' && !!benchRoot && benchRoot.visible && !cutRoot.visible && world.place === 'L3' && sB.join() === BEN.strip().join() && sB[2] === STOPPED && stage.stripContent.note === '', { inB, phase: BEN.phase, ask: BEN.ask, strip: sB, lab: BEN.strip(), note: stage.stripContent.note });
+		const handleOwner = hands.getGrabbable('Twin_Handle');
+		const oneB = [
+			['twin', T.enter({ pull: false }) === false && !T.active],
+			['white', W.enter({ supply: 'typical' }) === false],
+			['release', REL.enter({}) === false],
+		];
+		check('bench: one slice at a time: slice C\'s lab (the other owner of `Twin_Handle`) and the others are refused while H9 is on; one `Twin_Handle` is registered', oneB.every(([, ok]) => ok) && !!handleOwner, { oneB, handle: !!handleOwner });
+		const hB = world.hands.hint('bench-token', 1);
+		await frames(30);
+		const wB = BEN.status().way;
+		world.hands.hint(null, 0);
+		await frames(2);
+		check('bench hint: world.hands.hint(\'bench-token\', 1) reaches H9 (its ring at a token on the board); off with level 0', hB === true && wB.shown && !BEN.status().way.shown, { wB });
+		await take('w10-bench');
+		const skB = BEN.skip();
+		const pulled = await until(() => BEN.done && seen('hands', 'pulled', eB), 10);
+		await frames(6);
+		const nx = BEN.next('caption');
+		check('bench: skip() gives the finished run (phase "result", `pulled` through stage.emit, a count for each twin); next(\'caption\') goes on ("next"); the strip stays the lab\'s', skB && pulled && BEN.phase === 'result' && BEN.result.kA > 0 && BEN.result.kB > 0 && nx === 'next' && strip()[0] === BEN.strip()[0], { skB, pulled, phase: BEN.phase, kA: BEN.result.kA, kB: BEN.result.kB, next: nx });
+		await world.goTo('L2');
+		await frames(8);
+		check('bench: leaving the section puts H9 away by itself (inactive, its root hidden)', !BEN.active && !benchRoot.visible, { active: BEN.active });
+
+		// ── H2: the scout ride at L4 (asked for before the fade: `want`) ──
+		part = 'ride';
+		const refusedRide = RD.enter({});
+		check('ride: enter() is refused away from L4', refusedRide === false && !RD.active, { place: world.place });
+		world.ride.setNumber(1);
+		RD.want({ lengthS: 20 });
+		const eD = events.length;
+		await world.goTo('L4', { cause: 'lesson', motion: 'fade' });
+		await frames(6);
+		const st0 = RD.status();
+		check('ride: want() before the fade into L4 brings H2 in its covered frame (the world\'s `arrive`): phase "card", ask "take", way "ride-token"; the panorama plan gives option A (no white cell, no RIDE.note.1 on the strip), the decided form', RD.active && RD.phase === 'card' && RD.ask === 'take' && RD.way === 'ride-token' && RD.option === 'A' && st0.probe && st0.probe.option === 'A' && !RD.wanted && RD.labelKey === null && !notesNow().includes(STRINGS['RIDE.note.1']), { phase: RD.phase, ask: RD.ask, option: RD.option, probe: st0.probe, notes: notesNow() });
+		const still = await until(() => RD.handsOn && world.hands.status().enabled, 6);
+		const hR = world.hands.hint('ride-token', 1);
+		await frames(30);
+		const wR = RD.status().way;
+		world.hands.hint(null, 0);
+		check('ride: at the still start pose the hands layer is on at L4 (handsOn); world.hands.hint(\'ride-token\', 1) reaches H2\'s ring', still && hR === true && !!wR.what && wR.shown, { still, way: wR, enabled: world.hands.status().enabled });
+		const placed = RD.placeToken('middle', 'call');
+		await frames(4);
+		const went = RD.go(null);
+		const riding = await until(() => RD.phase === 'riding' && world.ride.state === 'motion', 8);
+		let layerOn = 0;
+		let handsOnRiding = 0;
+		for (let i = 0; i < 60; i++) {
+			await frames(1);
+			if (world.hands.status().enabled) layerOn++;
+			if (RD.handsOn) handsOnRiding++;
+		}
+		check('ride: the prediction placed, «Явах» by go(): while the ride MOVES the hands layer is off at L4 in every frame (UI-150 as amended, J.33) and H2 is not handsOn', placed && went && riding && layerOn === 0 && handsOnRiding === 0 && seen('hands', 'predicted', eD) && seen('hands', 'ride-start', eD), { placed, went, riding, layerOn, handsOnRiding, state: world.ride.state });
+		await take('w11-ride');
+		RD.skip();
+		const arrived = await until(() => RD.phase !== 'riding' && RD.phase !== 'card', 14);
+		await frames(10);
+		RD.skip();
+		const answered = await until(() => RD.done && seen('hands', 'answer-shown', eD), 10);
+		const ans = lastHands('answer-shown', eD);
+		check('ride: Skip in the motion takes the ride to the still arrival; Skip there gives the answer at once (`answer-shown` with RIDE.fbr.9 first, done)', arrived && answered && !!ans && Array.isArray(ans.lines) && ans.lines[0] === 'RIDE.fbr.9', { arrived, answered, phase: RD.phase, lines: ans ? ans.lines : null });
+		await world.goTo('L2');
+		await frames(8);
+		check('ride: leaving L4 puts H2 away by itself (inactive); the hands layer is on again at L2', !RD.active && world.hands.status().enabled, { active: RD.active, enabled: world.hands.status().enabled });
+		await rest('right');
+	}
+
 	async function run() {
 		status = 'running';
 		await until(() => world && controllers.left && controllers.right && getPlacement().placed && getPlacement().phase === 'idle', 40);
@@ -1102,6 +1275,9 @@ function startWorldSlice(globals, frameHooks, options) {
 		await frames(4);
 		check('slice A on the world: the legend stands until the overlay has cleared (still there while it ramps off, gone at level 0); with the heart state\'s own overlay on at L2 the plate stands for both and STAYS when the pinch\'s overlay has cleared; after leave() nothing of the slice is left (the body\'s heart never got a hand value)', stillThere && legendGone && clearedAt === 0 && stateOn && shut2 && both.pinch && both.state && pinchOff && keptByState && bodyClean2 && !A.active && !legendPlate.visible && bodyHand.lengthSq() === 0, { stillThere, legendGone, clearedAt, stateOn, heldAtL2, shut2, both, pinchOff, keptByState, legend: legendPlate.visible });
 		await rest('right');
+
+		// ── T-013: H4, H9, H2 on the real world (before the tear) ──
+		await runPhase3();
 
 		// ── T-012: H5, H6, H7 on the real world (before the tear: H5, H6; then H7) ──
 		await runPhase2({ A, legendPlate, bodyHand });
@@ -1365,7 +1541,7 @@ function startWorldSlice(globals, frameHooks, options) {
 	function end(state) {
 		status = state;
 		if (hands)
-			for (const key of ['heart', 'white', 'time', 'platelets', 'rescue', 'twin']) {
+			for (const key of ['heart', 'release', 'bench', 'ride', 'white', 'time', 'platelets', 'rescue', 'twin']) {
 				const mine = results.filter((x) => x.part === key);
 				const failed = mine.filter((x) => !x.pass);
 				hands.setSelftest({ status, pass: status === 'done' && mine.length > 0 && failed.length === 0, failed, results: mine, world: true }, `${key}-world`);
