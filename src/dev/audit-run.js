@@ -153,6 +153,10 @@ const r3 = (n) => Math.round(n * 1000) / 1000;
  *       BODY'S OWN HEART NEVER HAS A HAND VALUE (its `uHand` all 0 and
  *       another material than the copy's: bio build review 2026-12-12
  *       defect 4), whether the slice is on or off.
+ *   `hands-rescue`, `hands-twin`, `hands-white`, `hands-time`,
+ *   `hands-platelets`  where the slice or beat exists: its module's own
+ *       selftest, its part of `?dev=hands&slice=world` (key `<name>-world`)
+ *       and a live look (in a calm state no hand holds its parts)
  * Without a layer the row is `no-grab` (UI-70): no hands layer, and nothing
  * hit-testable nearer than 0.5 m to E. Also called by src/dev/scene-hands.js.
  * @returns {Array<{ id: string, pass: boolean, detail: string, data?: object }>}
@@ -184,7 +188,8 @@ export function handsAuditRows(layer = getHandsLayer(), interactions = getIntera
 		const thWorld = layer.selftest('heart-world');
 		if (feature || th || thWorld) {
 			const hs = feature ? feature.status() : null;
-			const idle = !hs || hs.active || hs.uHand.every((v) => v === 0);
+			// (H7's callback shows the copy in its blocked view: a hand value there is the block's.)
+			const idle = !hs || hs.active || hs.blocked || hs.uHand.every((v) => v === 0);
 			const calmOk = !hs || !calm || !hs.held;
 			// Defect 4: nothing of the pinch ever reaches the body's own heart.
 			const bodyOk = !hs || (!hs.linked && hs.bodyHand.every((v) => v === 0));
@@ -201,16 +206,25 @@ export function handsAuditRows(layer = getHandsLayer(), interactions = getIntera
 				data: { selftest: th, world: thWorld, status: hs },
 			});
 		}
-		// Slices B and C: the module's own proof (`?dev=hands-rescue`,
-		// `?dev=twin-lab`) and the proof on the real world (`?dev=hands&
-		// slice=world`), whichever this page ran; else the live look only.
-		// (`?dev=twin-lab` returns its own `hands-twin` row: none here then.)
-		for (const key of ['rescue', 'twin']) {
+		// Slices B and C and the beats H5, H6, H7 (T-012): the module's own
+		// proof (`?dev=hands-rescue`, `?dev=twin-lab`, `?dev=hands-white`,
+		// `?dev=hands-time`, `?dev=hands-platelets`) and the proof on the real
+		// world (`?dev=hands&slice=world`), whichever this page ran; else the
+		// live look only. (`?dev=twin-lab` and `?dev=hands-white` return their
+		// own row: none here then.)
+		const heldOf = {
+			rescue: () => layer.holderOf('Rescue_Inflator') || layer.holderOf('Rescue_Wire'),
+			white: () => layer.holderOf('White_Cell'),
+			time: () => layer.holderOf('Time_Knob'),
+			platelets: () => ['left', 'right'].find((h) => /^Plate_/.test(layer.heldBy(h) || '')) || null,
+		};
+		const flagOf = (key, f) => (key === 'rescue' || key === 'time' ? `step ${f.step}` : key === 'white' ? `state ${f.state}` : `phase ${f.phase}`);
+		for (const key of ['rescue', 'twin', 'white', 'time', 'platelets']) {
 			const f = layer.features ? layer.features[key] : null;
 			const own = layer.selftest(key);
 			const onWorld = layer.selftest(`${key}-world`);
-			if ((!f && !own && !onWorld) || (key === 'twin' && own && !onWorld)) continue;
-			const held = key === 'rescue' ? layer.holderOf('Rescue_Inflator') || layer.holderOf('Rescue_Wire') : null;
+			if ((!f && !own && !onWorld) || ((key === 'twin' || key === 'white') && own && !onWorld)) continue;
+			const held = heldOf[key] ? heldOf[key]() : null;
 			const calmOk = !calm || !held;
 			rows.push({
 				id: `hands-${key}`,
@@ -218,7 +232,7 @@ export function handsAuditRows(layer = getHandsLayer(), interactions = getIntera
 				detail:
 					(onWorld ? `on the route's own world: ${said(onWorld)}` : own ? `the module alone: ${said(own)}` : `no selftest stored: the live look only (?dev=hands&slice=world&only=selftest&xr=1 proves the slice on the world)`) +
 					(onWorld && own ? `; the module alone: ${said(own)}` : '') +
-					(f ? `; active ${f.active}, ${key === 'rescue' ? `step ${f.step}` : `phase ${f.phase}`}, done ${f.done}` : '') +
+					(f ? `; active ${f.active}, ${flagOf(key, f)}, done ${f.done}` : '') +
 					(calmOk ? '' : '; in a calm state but a hand still holds a tool'),
 				data: { selftest: own, world: onWorld },
 			});

@@ -59,6 +59,9 @@
  *   heart.skip()               "Skip step": artery open, copy on its stand,
  *                              `done` set
  *   heart.update(delta)        once per frame, AFTER the hands layer
+ *   heart.blockedView          H7's callback (T-012): the `heart` interface
+ *                              of src/scenes/hands-platelets.js (object,
+ *                              radius, showBlocked(h), update(h), hide(), on)
  *   heart.status() -> object
  *   flags (read only): active, taken, shut, fell, floored, released, done
  *     (shut and released once, or skipped), held ('left' | 'right' | null),
@@ -332,6 +335,61 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 		if (pendingHome && covered()) home('calm');
 	}
 
+	/**
+	 * H7's callback (T-012; bio 3.3): the copy on its stand shows the block
+	 * of the "what if" (the platelets module's `heart` interface). The
+	 * artery is shut at the model's block, the supply overlay follows the
+	 * sim's `out.heart` (overlayLevel, motion) and is read through the
+	 * room's legend (`onOverlay(true)`); no colour change, no grabbable of
+	 * slice A (the module's own invisible press proxy sits at `object`: a
+	 * press there changes nothing). The body's own heart shows nothing.
+	 */
+	let blockedOn = false;
+	function showHeld(h) {
+		copy.setNarrowing(1);
+		copy.setSupply(h ? h.overlayLevel : 0);
+		copy.setMotion(h ? h.motion : 1);
+	}
+	const blockedView = {
+		object: copy.group,
+		radius: S.radiusM,
+		showBlocked(h) {
+			if (active) api.leave();
+			blockedOn = true;
+			copy.group.position.copy(dock.position);
+			copy.group.quaternion.copy(dock.quaternion);
+			root.visible = true;
+			syncBase();
+			copy.setCoronaryGlow(1);
+			copy.setMarked(true);
+			showHeld(h);
+			if (!overlayOn) {
+				overlayOn = true;
+				onOverlay(true);
+			}
+		},
+		update(h) {
+			if (!blockedOn) return;
+			syncBase();
+			showHeld(h);
+		},
+		hide() {
+			if (!blockedOn) return;
+			blockedOn = false;
+			show(0);
+			copy.setCoronaryGlow(0);
+			locatorOn.value = 0;
+			root.visible = false;
+			if (overlayOn) {
+				overlayOn = false;
+				onOverlay(false);
+			}
+		},
+		get on() {
+			return blockedOn;
+		},
+	};
+
 	const api = {
 		id: S.id,
 		copy,
@@ -339,6 +397,7 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 		ring,
 		dock,
 		pinch,
+		blockedView,
 		/** Bio's table of the pinch (seconds at time scale 1) and the factor in
 		 *  force: for the lesson's waits, so that it needs no import of the sim. */
 		table: HEART_SQUEEZE,
@@ -346,6 +405,7 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 		enter() {
 			if (active) return true;
 			if (!canEnter()) return false;
+			blockedView.hide();
 			pinch.reset();
 			taken = everShut = fell = released = skipped = false;
 			low = false;
@@ -469,6 +529,7 @@ export function createHandsHeart({ hands, heart, beatIndex, parent, emit = () =>
 				bodyHand: heart.material.uniforms.uHand.value.toArray(),
 				linked: copy.material === heart.material,
 				overlayOn,
+				blocked: blockedOn,
 				counts: { ...counts },
 				log: log.slice(-16),
 			};

@@ -55,7 +55,10 @@
  *                             skip / status and the flags taken, shut,
  *                             fell, released, done), onboard() ->
  *                             Promise (the ball and the ring), onboarded,
- *                             clearOnboard(), status() }; events { type:
+ *                             clearOnboard(), status(), rescue, twin, and
+ *                             (T-012) white (H5 at L3W), time (H6 at L3),
+ *                             platelets (H7 at L3): see the contracts in
+ *                             src/core/hands-world.js }; events { type:
  *                             'hands', what, ... }. Else { on: false }
  *   w.update(delta), w.report()
  */
@@ -682,7 +685,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		if (!ring) return;
 		const plane = v4Targets[id];
 		const hover = !!v4Hover[id];
-		const show = plane.visible && (id !== 'Cell_White_Closeup' || white.state.name === 'ARRESTED' || (hover && white.state.name === 'ROLLING'));
+		const show = plane.visible && (id !== 'Cell_White_Closeup' || (!handWhiteOn() && (white.state.name === 'ARRESTED' || (hover && white.state.name === 'ROLLING'))));
 		ring.visible = show;
 		ring.material = hover ? ringLit : ringDim;
 	}
@@ -707,7 +710,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		v4Target('Cell_White_Closeup', wallCu.group, sW, sW, 'L3W', {
 			name: 'Cell_White_Closeup_Hit',
 			ringDist: dW,
-			usable: () => !whitePending && (white.state.name === 'ROLLING' || white.state.name === 'ARRESTED'),
+			usable: () => !handWhiteOn() && !whitePending && (white.state.name === 'ROLLING' || white.state.name === 'ARRESTED'),
 			onPress: () => whitePress(),
 		});
 		const sS = spanAt(V4_TARGET_DEG, SECTION_V31.R);
@@ -1148,6 +1151,11 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 	 *  behind `world.hands` (src/core/hands-world.js; UI_RULES J.27). */
 	let handRescue = null;
 	let handTwin = null;
+	/** hands=1 only (T-012): H5 at L3W, H6 and H7 at L3 (src/core/hands-world.js). */
+	let handWhite = null;
+	let handTime = null;
+	let handPlate = null;
+	const handWhiteOn = () => !!(handWhite && handWhite.active);
 	let handsApi = { on: false };
 	let heartState = 'rest';
 	let infarctShown = false;
@@ -1190,6 +1198,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					replayDial.show(false);
 					lever.show(false);
 					if (handTwin) handTwin.away();
+					if (handsApi.on) handsApi.away('L3');
 				},
 				// The zoomed object's anchor (J.17 ruling 4; J.20 ruling 12): the
 				// PLAQUE's middle at the throat (where the deposit is thickest),
@@ -1232,6 +1241,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					wallHold = null;
 					endAgeStretch();
 					lever.show(false);
+					if (handsApi.on) handsApi.away('L3W');
 				},
 				anchors: () => ({ spot: wallAnchor() }),
 			},
@@ -1285,7 +1295,12 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 				cutSound = null;
 				const back = wallReturnAge;
 				wallReturnAge = null;
-				if (e.to === 'L3' && !(handTwin && handTwin.active)) {
+				// hands=1, T-012: H6 / H7 entered in this covered frame have set
+				// the section themselves (no seek back over it); only its sound.
+				if (e.to === 'L3' && handsApi.on && handsApi.sectionBusy) {
+					cutSound = cutName;
+					storySound();
+				} else if (e.to === 'L3' && !(handTwin && handTwin.active)) {
 					// V3.1: from the tear on the story's numbers stand (no seek).
 					if (storyDriven()) {
 						cutSound = cutName;
@@ -1376,6 +1391,15 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		if (L === 'L3') {
 			// hands=1, slice C: the lab's own magnification, scale and clock.
 			if (handTwin && handTwin.active) return handTwin.strip();
+			// hands=1, T-012: H7's clock («{R}× хурдан» while the clot grows,
+			// «Зогссон» from the shut) and H6's («Хурдасгасан» while the age
+			// runs, the played stretch at a stop, else «Зогссон»).
+			const pc = handPlate ? handPlate.clock : null;
+			const ht = handTime ? handTime.stripTime() : null;
+			if (pc || ht) {
+				const t = pc === 'fast' ? fill('STRIP.fld.time.5', { R: num(story.labels.Rlabel) })[0] : pc === 'still' ? STRINGS['STRIP.fld.time.1'] : ht;
+				return [magValue(SECTION_MAGNIFICATION), scaleValue(SECTION_MAGNIFICATION), t, thinValue(0)];
+			}
 			// V3.1 (bio 2026-12-09 V3.1 defects 1-2, F-154 rounds 9-11): ONE
 			// clock per frame, read from the section's own time mode: the age
 			// hold «Секундэд {MO} сар», the clot hold «{R}× хурдан», the tear
@@ -1399,7 +1423,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			// «Зогссон» (nothing in it moves); no blood cells: «—».
 			// V4 W4-03: the white cell's own clock while it is drawn (sim
 			// labelKey: rolling «Бодит хурд», from its stop on «Товчилсон»).
-			const wl = white.state.name !== 'IDLE' ? white.state.labelKey : null;
+			// hands=1, H5: the hand's cell's own key (the sim's: the same two rows).
+			const wl = handWhiteOn() ? handWhite.labelKey : white.state.name !== 'IDLE' ? white.state.labelKey : null;
 			const time = runLapse ? lapseValue({ MO: runLapse.MO, Y: null }) : wl === 'realSpeed' ? STRINGS['STRIP.fld.time.2'] : wl === 'shortened' ? STRINGS['STRIP.fld.time.7'] : STRINGS['STRIP.fld.time.1'];
 			return [magValue(WALL_MAGNIFICATION), '', time, thinValue(0)];
 		}
@@ -1445,7 +1470,8 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			// V4 W4-03 (bio 2026-12-11 v4-script defect 18; F-062): V.note.4
 			// stands alone on the strip while the white cell rolls, waits and
 			// enters (no page turn takes it away).
-			if (WHITE_PINNED.has(white.state.name)) return [STRINGS['V.note.4']];
+			// hands=1, H5 replaces W4-03: the same note stands while it is on.
+			if (handWhiteOn() || WHITE_PINNED.has(white.state.name)) return [STRINGS['V.note.4']];
 			if (wallLdl.labels.inView) n.push(fill('NOTE.note.5', { K: num(wallLdl.labels.Klabel) })[0]);
 			n.push(STRINGS['V.note.21'], STRINGS['NOTE.note.7']);
 			if (wallLdl.labels.inView) n.push(STRINGS['NOTE.note.14']);
@@ -1453,11 +1479,14 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 		}
 		if (L === 'L3') {
 			// V3.1 (bio E-6, E-7, R1-b, R1-d; Q-C): the notes of the section's beat.
-			const tm = cutFlow.labels.timeMode;
+			// hands=1, T-012: from H7's shut the section stands («Зогссон»):
+			// no note of the clot's fast clock under it.
+			const tm = handPlate && handPlate.clock === 'still' ? 'still' : cutFlow.labels.timeMode;
 			// SCRIPT 38.4 (the wall runs): NOTE.note.5 (and .14) while the
 			// enlarged particles are in view (F-071, X-07; bio to confirm).
 			const ldlNotes = ldl.labels.inView ? [fill('NOTE.note.5', { K: num(ldl.labels.Klabel) })[0], STRINGS['NOTE.note.14']] : [];
-			if (runLapse) return [STRINGS['NOTE.note.7'], ...ldlNotes];
+			// hands=1, H6: the channel is drawn empty for the whole beat (bio 2.3, 2.4).
+			if (runLapse || (handTime && handTime.active)) return [STRINGS['NOTE.note.7'], ...ldlNotes];
 			if (tm === 'fast') n.push(fill('NOTE.note.26', { R: num(story.labels.Rlabel) })[0], STRINGS['NOTE.note.7'], STRINGS['NOTE.note.21']);
 			else if (tm === 'model') n.push(STRINGS['NOTE.note.19']);
 			else {
@@ -1617,10 +1646,99 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 					pushStrip();
 				},
 			},
+			// T-012 H5 at the wall close-up (L3W): the close-up's own white cell
+			// (W4-03) is hidden and held, its ray target off, while it is on.
+			white: {
+				canEnter: () => place === 'L3W' && wallOn,
+				closeup(on) {
+					whiteCell.setVisible(on ? false : white.pose.visible);
+					if (on) v4Hover.Cell_White_Closeup = false;
+					v4Ring('Cell_White_Closeup');
+				},
+				pushStrip,
+			},
+			// T-012 H6 at the section (L3), before the tear: the beat is the one
+			// writer of the age (the lever, the dials and the compare away).
+			time: {
+				story,
+				cutaway,
+				canEnter: () => place === 'L3' && cutRoot.visible && !storyDriven(),
+				show(on) {
+					lever.show(false);
+					ageDial.show(false);
+					replayDial.show(false);
+					if (on) endAgeStretch();
+					else {
+						// The section's state name and the heart at the age it stands at.
+						const a = Math.round(story.age.value);
+						if (AGE_STATE[a] && Math.abs(story.age.value - a) < 1e-6) cutName = AGE_STATE[a];
+					}
+				},
+				atStop(age) {
+					lad.setAge(age);
+					if (AGE_STATE[age]) cutName = AGE_STATE[age];
+					pushStrip();
+				},
+				empty(on) {
+					cutFlow.setFlowHidden(on);
+					pushStrip();
+				},
+				pushStrip,
+			},
+			// T-012 H7 at the section (L3) inside the "what if".
+			platelets: {
+				story,
+				cutFlow,
+				cutaway,
+				canEnter: () => place === 'L3' && cutRoot.visible,
+				/** The section as the "what if" finds it: 65, the cap whole, no
+				 *  clot, no tool (a replay takes the tools of a rescue out). */
+				prepare() {
+					const tools = story.tools;
+					if (tools.hold.value > 0 || tools.flowBack) {
+						tools.hold.seek(0);
+						tools.afterT = -1;
+						tools.flowBack = false;
+						tools.state.withdraw = 0;
+						tools.set(0);
+						flowBackSeen = balloonDone = false;
+						stentRun = false;
+					}
+					story.clotHold.hold.seek(0);
+					story.setClot(0, { live: false });
+					story.setTear(0);
+					setCut('today');
+					story.age.seek(65);
+					lad.setAge(65);
+					lever.show(false);
+					ageDial.show(false);
+					replayDial.show(false);
+					pushStrip();
+				},
+				setTear(p, first) {
+					story.setTear(p);
+					if (first) {
+						cutName = 'crack';
+						pushStrip();
+					}
+				},
+				blocked() {
+					cutName = 'blocked';
+					if (levels.level === 'L3') {
+						cutSound = 'blocked';
+						blockModelFlow();
+					}
+					pushStrip();
+				},
+				pushStrip,
+			},
 		});
 		handHeart = handsApi.heart;
 		handRescue = handsApi.rescue;
 		handTwin = handsApi.twin;
+		handWhite = handsApi.white;
+		handTime = handsApi.time;
+		handPlate = handsApi.platelets;
 	}
 
 	registerWarmObjects([root, pod.group, ageDial.group, replayDial.group, lever.mesh, countdown.group, ...podParts]);
@@ -1962,7 +2080,7 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			 */
 			compareTo(age, { instant = false } = {}) {
 				const on = Math.abs(age - story.age.hold.from) < 1e-6;
-				if (levels.level !== 'L3' || storyDriven() || on === story.comparing) return Promise.resolve(null);
+				if (levels.level !== 'L3' || storyDriven() || on === story.comparing || (handsApi.on && handsApi.sectionBusy)) return Promise.resolve(null);
 				if (instant) return Promise.resolve(applyCompare(on));
 				return whenWorldFadeIdle().then(() => {
 					let shown = null;
@@ -2226,8 +2344,13 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			HEART_PHASE.value.copy(driver.uniforms.uHeartPhase.value);
 			// Nothing is taken while the world glides or rides (UI-150, J.23 ruling 4).
 			if (handsApi.on) handsApi.update(delta, !gliding && place !== 'L4');
-			// The W7 lever never stands beside the rescue's own tools.
-			if (handRescue && handRescue.active) lever.show(false);
+			// The W7 lever never stands beside the rescue's own tools; H6 / H7
+			// (hands=1, T-012): the beat is the one writer of the section.
+			if (handsApi.on && ((handRescue && handRescue.active) || handsApi.sectionBusy)) {
+				lever.show(false);
+				if (ageDial.group.visible) ageDial.show(false);
+				if (replayDial.group.visible) replayDial.show(false);
+			}
 			lad.update(delta);
 			body.syncLad();
 			if (heartState === 'blocked' && monitor.setEcgStLevel) monitor.setEcgStLevel(lad.stLevel);
@@ -2273,12 +2396,16 @@ export async function createU02World({ scene, stage, interactions, cockpit, came
 			if (wallOn) {
 				// V4 steps 1 and 3 in the close-up (nothing while calm).
 				updateLining(delta);
-				white.update(delta);
-				if (whitePending && white.state.name === 'ARRESTED') {
-					whitePending = false;
-					white.press();
-				}
-				if (v4Targets.Cell_White_Closeup.visible) placeWhiteTarget();
+				// hands=1, H5: the close-up's own white cell is held (and hidden)
+				// while the hand's cell is on (bio 1.2: ONE cell under the hand).
+				if (!handWhiteOn()) {
+					white.update(delta);
+					if (whitePending && white.state.name === 'ARRESTED') {
+						whitePending = false;
+						white.press();
+					}
+					if (v4Targets.Cell_White_Closeup.visible) placeWhiteTarget();
+				} else if (whiteCell.mesh.visible) whiteCell.setVisible(false);
 			}
 			// The dials run their lock-outs (and unlock) wherever they are shown.
 			ageDial.update(delta);

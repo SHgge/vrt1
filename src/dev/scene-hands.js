@@ -46,7 +46,17 @@
  *                    leaves; the world's own state must follow (flow back,
  *                    the strip, the `section` event). Stores the audit
  *                    rows `hands-heart`, `hands-rescue` and `hands-twin`.
- *                    About 55 s:
+ *                    T-012, between `heart` and `rescue`: parts `white`
+ *                    (H5 entered in the covered frame into L3W, the
+ *                    close-up's own cell held, one slice at a time, the
+ *                    take by one hand, Calm, skip), `time` (H6 entered in
+ *                    the frame back to L3, the one writer of the age, a
+ *                    measure by aiming, skip, put away by a level change)
+ *                    and `platelets` (H7 entered in a covered frame, Calm
+ *                    holds the tear, skip, the callback on slice A's copy
+ *                    with the room's legend, a press that changes
+ *                    nothing, put away): rows `hands-white`, `hands-time`,
+ *                    `hands-platelets`. About 90 s:
  *                      bash tools/shot.sh --timeout 240000 xr dev=hands slice=world only=selftest audit=1
  *                    `hint=<what>:<level>` (free play): a wordless hint on
  *                    from the start (src/core/hands-hint.js): take, pinch,
@@ -820,6 +830,180 @@ function startWorldSlice(globals, frameHooks, options) {
 		await frames(2);
 	}
 
+	/** Calm on by the thumb button (the pause handle's own path), as a student does. */
+	async function calmOn() {
+		await setButton('right', 'a-button', 1);
+		await setButton('right', 'a-button', 0);
+		return until(() => getSessionState().calm, 2);
+	}
+	async function calmOff() {
+		leaveCalm('dev');
+		return until(() => !getSessionState().calm, 3);
+	}
+	const lastHands = (what, from = 0) => {
+		for (let i = events.length - 1; i >= from; i--) if (events[i].type === 'hands' && events[i].what === what) return events[i];
+		return null;
+	};
+
+	/**
+	 * T-012: H5 at the wall close-up, H6 and H7 at the section, each entered
+	 * in the covered frame of a level change (the lesson's way), proven with
+	 * one emulated controller where it is cheap (the take of the white cell,
+	 * a measure by aiming, a press on the heart copy), finished by skip(),
+	 * and put away by the world's next level change. Ends at L2.
+	 */
+	async function runPhase2({ A, legendPlate, bodyHand }) {
+		const W = world.hands.white;
+		const TM = world.hands.time;
+		const PL = world.hands.platelets;
+		const R = world.hands.rescue;
+		const T = world.hands.twin;
+		const cu = world.cut.closeUp;
+		const story = world.cut.story;
+		const lever = world.cut.lever;
+		const STOPPED = STRINGS['STRIP.fld.time.1'];
+		const busyRefused = (except) =>
+			[
+				['white', W, () => W.enter({ supply: 'typical' })],
+				['time', TM, () => TM.enter({ fromAge: 25 })],
+				['platelets', PL, () => PL.enter({})],
+				['rescue', R, () => R.enter({ waitMinutes: 0 })],
+				['twin', T, () => T.enter({ pull: false })],
+				['heart', A, () => A.enter()],
+			]
+				.filter(([k]) => k !== except)
+				.map(([k, s, enter]) => [k, enter() === false && !s.active]);
+
+		// ── H5: the white cell at L3W ──
+		part = 'white';
+		await world.goTo('L3');
+		await until(() => world.place === 'L3' && cutRoot.visible, 8);
+		await frames(10);
+		const refusedW = W.enter({ supply: 'typical' });
+		check('white: enter() is refused away from the wall close-up (at the section, L3)', refusedW === false && !W.active, { place: world.place });
+		if (!cu.wanted()) world.cut.setAge(cu.plan.from);
+		const eW = events.length;
+		let inW = null;
+		await world.goTo('L3W', { cause: 'lesson', onSwap: () => (inW = W.enter({ supply: 'typical' })) });
+		await frames(8);
+		const whiteRoot = scene.getObjectByName('White_Root');
+		const s1 = strip();
+		check('white: enter() inside the covered frame of the level change into the close-up is at once (true): the tray stands at L3W, the close-up\'s own white cell is not drawn; the strip is the close-up\'s (no scale value) with the hand\'s cell\'s clock «Бодит хурд» while it rolls and V.note.4 on it', inW === true && W.active && world.place === 'L3W' && !!whiteRoot && whiteRoot.visible && cu.white.status().drawn === false && s1[1] === '' && s1[2] === STRINGS['STRIP.fld.time.2'] && stage.stripContent.note === STRINGS['V.note.4'] && W.labelKey === 'realSpeed', { inW, place: world.place, strip: s1, note: stage.stripContent.note, closeupWhite: cu.white.status().drawn });
+		// The lesson's own W4-03 started while H5 is on: held and hidden, its target off.
+		cu.white.start();
+		await frames(30);
+		const cuS = cu.white.status();
+		const cuT = cu.status().targets.Cell_White_Closeup;
+		check('white: the close-up\'s own white cell started while H5 is on stays hidden and held (no step of its sim, no ring, its ray target not usable): ONE cell under the hand (bio 1.2)', cuS.drawn === false && cuS.pose.t === 0 && cuT.ring === false, { state: cuS.state, drawn: cuS.drawn, pose: cuS.pose, target: cuT });
+		const oneW = busyRefused('white');
+		check('white: one slice at a time: every other slice\'s enter() is refused while H5 is on', oneW.every(([, ok]) => ok), oneW);
+		// The take with one emulated controller: the palm over the cell once it waits on its seam.
+		const ready = await until(() => seen('hands', 'cell-ready', eW), 14);
+		const cellG = hands.getGrabbable('White_Cell');
+		const facing = V(0, 0, 1).applyQuaternion(quatOf(W.module.block.cells));
+		await palmTo('right', posOf(cellG.object).addScaledVector(facing, 0.04));
+		await frames(4);
+		await setButton('right', 'trigger', 1, 4);
+		const tookW = await until(() => hands.holderOf('White_Cell') === 'right', 2);
+		await setButton('right', 'trigger', 0, 6);
+		const takenEv = lastHands('cell-taken', eW);
+		const s2 = strip();
+		check('white: one hand takes the cell on the world (it waits on its seam, the palm over it, the trigger): `cell-taken` through stage.emit as the student\'s act; the strip clock «Товчилсон» from the take on', ready && tookW && !!takenEv && takenEv.action === true && takenEv.hand === 'right' && s2[2] === STRINGS['STRIP.fld.time.7'], { ready, tookW, event: takenEv, strip: s2 });
+		await take('w6-white');
+		const calmW = await calmOn();
+		await frames(6);
+		const letGo = hands.holderOf('White_Cell') === null && !!lastHands('cell-let-go', eW);
+		await calmOff();
+		check('white: Calm passes through: the glove lets the cell go where it is (`cell-let-go`); the beat goes on after it', calmW && letGo && W.active, { calmW, letGo, why: lastHands('cell-let-go', eW) });
+		await rest('right');
+		const skW = W.skip();
+		await frames(8);
+		const doneW = lastHands('white-done', eW);
+		check('white: skip() gives the round\'s end state (typical supply: FULL, load 5, three called), `done`, one `white-done { skipped }` through stage.emit', skW && W.done && W.result.ending === 'full' && W.result.load === 5 && !!doneW && doneW.skipped === true && doneW.ending === 'full', { result: { ending: W.result.ending, load: W.result.load, called: W.result.called }, done: doneW });
+
+		// ── H6: turn time, measure, wipe at L3 (entered in the same covered frame that leaves L3W) ──
+		part = 'time';
+		let inT = null;
+		const eT = events.length;
+		await world.goTo('L3', { cause: 'lesson', onSwap: () => (inT = TM.enter({ fromAge: 25 })) });
+		await frames(8);
+		const timeRoot = scene.getObjectByName('Time_Root');
+		part = 'white';
+		check('white: the level change back to the section puts H5 away by itself (tray off, the close-up\'s own cell drawn again as its sim stands)', !W.active && !whiteRoot.visible && cu.white.status().drawn === cu.white.status().pose.visible, { active: W.active, root: whiteRoot.visible, drawn: cu.white.status().drawn });
+		part = 'time';
+		check('time: enter({ fromAge: 25 }) inside the covered frame of the level change to the section is at once (true): the section seeks 25 (story, no lever), the channel drawn empty (NOTE.note.7 on the strip)', inT === true && TM.active && world.place === 'L3' && !!timeRoot && timeRoot.visible && Math.abs(story.age.value - 25) < 1e-6 && stage.stripContent.note === STRINGS['NOTE.note.7'], { inT, age: story.age.value, note: stage.stripContent.note, step: TM.step });
+		lever.show(true);
+		world.cut.ageDial.show(true);
+		await frames(3);
+		const cmp = await world.cut.compareTo(15);
+		check('time: the beat is the one writer of the age: the lever and the age dial shown by anyone are away again within a frame; the compare is refused', !lever.status().visible && !world.cut.ageDial.group.visible && cmp === null, { lever: lever.status().visible, dial: world.cut.ageDial.group.visible, compare: cmp });
+		const oneT = busyRefused('time');
+		check('time: one slice at a time: every other slice\'s enter() is refused while H6 is on', oneT.every(([, ok]) => ok), oneT);
+		// The "before" by aiming at the far section with one hand and pressing.
+		const top = V(0, 0, 0);
+		const bot = V(0, 0, 0);
+		const edgesOk = TM.section.edges('B', top, bot);
+		const mid = top.clone().add(bot).multiplyScalar(0.5);
+		await D.aimAt('right', V(0.12, 1.02, -0.22), mid);
+		await frames(12);
+		await setButton('right', 'trigger', 1, 6);
+		await setButton('right', 'trigger', 0, 4);
+		const measured = lastHands('measured', eT);
+		check('time: one hand aims at the far section and presses: `measured` through stage.emit as the student\'s act, the model\'s «3,0» at 25 (the world\'s `edges` adapter and the ray guard let it read)', edgesOk && !!measured && measured.action === true && measured.text === '3,0' && TM.result.widths[25] === 3, { measured, widths: { ...TM.result.widths }, mid: mid.toArray().map((v) => round(v)) });
+		await take('w7-time');
+		await rest('right');
+		const skT = TM.skip();
+		await frames(8);
+		const doneT = lastHands('time-done', eT);
+		const rep = world.report();
+		check('time: skip() puts the section at 65 at once and the world follows (story 65, state "today", the heart\'s age 65 by atStop), the three readings 3 / 3 / 0,75, `done`, one `time-done { skipped }`; the strip clock is not «Хурдасгасан»', skT && TM.done && Math.abs(story.age.value - 65) < 1e-6 && world.cut.state === 'today' && rep.lad.age === 65 && TM.result.widths[25] === 3 && TM.result.widths[45] === 3 && TM.result.widths[65] === 0.75 && !!doneT && doneT.skipped === true && strip()[2] !== STRINGS['STRIP.fld.time.6'], { age: story.age.value, state: world.cut.state, lad: rep.lad.age, widths: { ...TM.result.widths }, strip: strip() });
+
+		// ── H7: the platelets at L3 inside the "what if" (entered in a covered frame) ──
+		await world.goTo('L2');
+		await frames(6);
+		check('time: leaving the section puts H6 away by itself (tray off, the channel drawn again: no NOTE.note.7 pinned)', !TM.active && !timeRoot.visible, { active: TM.active });
+		part = 'platelets';
+		let inP = null;
+		const eP = events.length;
+		await world.goTo('L3', { cause: 'lesson', onSwap: () => (inP = PL.enter({ tearAfterS: 2.5 })) });
+		const calmP = await calmOn();
+		const plateRoot = scene.getObjectByName('Plate_Root');
+		check('platelets: enter() inside the covered frame of the level change is at once (true): the section as the "what if" finds it (65, "today", no tear, no clot), the tray of chips stands', inP === true && PL.active && !!plateRoot && plateRoot.visible && story.tear === 0 && story.fill === 0 && Math.abs(story.age.value - 65) < 1e-6, { inP, phase: PL.phase, tear: story.tear, fill: story.fill, state: world.cut.state });
+		await until(() => false, 3.5);
+		const noTear = !seen('hands', 'tear', eP) && story.tear === 0;
+		await calmOff();
+		const tore = await until(() => seen('hands', 'tear', eP), 4);
+		const tearBefore = PL.module.crew.geometry.tearBefore;
+		const cracked = (await until(() => PL.status().tearPlay.done, 4)) && Math.abs(story.tear - tearBefore) < 0.02;
+		check('platelets: Calm passes through (the announced tear\'s clock stands: no tear in 3.5 s of Calm); after it the tear comes and plays on the far section to the sim\'s tearBefore; the state "crack"', calmP && noTear && tore && cracked && world.cut.state === 'crack', { calmP, noTear, tore, tear: round(story.tear), want: round(tearBefore), state: world.cut.state });
+		const oneP = busyRefused('platelets');
+		check('platelets: one slice at a time: every other slice\'s enter() is refused while H7 is on', oneP.every(([, ok]) => ok), oneP);
+		const skP = PL.skip();
+		const shown = await until(() => seen('hands', 'callback', eP) && A.status().blocked, 8);
+		await frames(10);
+		const hs = A.status();
+		const lg = world.report().legend;
+		const doneP = lastHands('platelets-done', eP);
+		check('platelets: skip() blocks the section at once and the world follows (fill 1, state "blocked", the strip clock «Зогссон»), the callback shows slice A\'s copy on its stand in its blocked view with the ROOM\'S legend plate; the body\'s own heart shows nothing; one `platelets-done { skipped }`', skP && shown && PL.done && story.fill >= 1 && world.cut.state === 'blocked' && strip()[2] === STOPPED && hs.blocked && !hs.active && A.root.visible && legendPlate.visible && lg.want.pinch && bodyHand.lengthSq() === 0 && !!doneP && doneP.skipped === true, { fill: story.fill, state: world.cut.state, strip: strip(), heart: { blocked: hs.blocked, uHand: hs.uHand, bodyHand: hs.bodyHand }, legend: lg, done: doneP });
+		// A press on the copy changes nothing.
+		const copyAt = posOf(A.copy.group);
+		await D.aimAt('right', V(0.24, 0.9, -0.2), copyAt);
+		await frames(6);
+		await setButton('right', 'trigger', 1, 4);
+		await setButton('right', 'trigger', 0, 4);
+		const cannot = await until(() => seen('hands', 'cannot-open', eP), 3);
+		await frames(6);
+		const cEv = lastHands('cannot-open', eP);
+		check('platelets: one hand aims at the copy and presses: `cannot-open` (the student\'s act) once, the section stays blocked, the copy stays shut on its stand', cannot && cEv.action === true && story.fill >= 1 && world.cut.state === 'blocked' && A.status().blocked && PL.result.presses >= 1, { event: cEv, presses: PL.result.presses, state: world.cut.state });
+		await take('w8-platelets');
+		await rest('right');
+		await world.goTo('L2');
+		await frames(8);
+		const hs2 = A.status();
+		check('platelets: leaving the section puts H7 away by itself: the tray off, the copy hidden (blocked view off), the legend plate\'s pinch owner gone, the strip the body\'s', !PL.active && !plateRoot.visible && !hs2.blocked && !A.root.visible && !world.report().legend.want.pinch && strip()[2] !== STOPPED && bodyHand.lengthSq() === 0, { active: PL.active, blocked: hs2.blocked, legend: world.report().legend.want, strip: strip() });
+		await rest('right');
+	}
+
 	async function run() {
 		status = 'running';
 		await until(() => world && controllers.left && controllers.right && getPlacement().placed && getPlacement().phase === 'idle', 40);
@@ -918,6 +1102,9 @@ function startWorldSlice(globals, frameHooks, options) {
 		await frames(4);
 		check('slice A on the world: the legend stands until the overlay has cleared (still there while it ramps off, gone at level 0); with the heart state\'s own overlay on at L2 the plate stands for both and STAYS when the pinch\'s overlay has cleared; after leave() nothing of the slice is left (the body\'s heart never got a hand value)', stillThere && legendGone && clearedAt === 0 && stateOn && shut2 && both.pinch && both.state && pinchOff && keptByState && bodyClean2 && !A.active && !legendPlate.visible && bodyHand.lengthSq() === 0, { stillThere, legendGone, clearedAt, stateOn, heldAtL2, shut2, both, pinchOff, keptByState, legend: legendPlate.visible });
 		await rest('right');
+
+		// ── T-012: H5, H6, H7 on the real world (before the tear: H5, H6; then H7) ──
+		await runPhase2({ A, legendPlate, bodyHand });
 
 		// 0 The place: only at the section.
 		part = 'rescue';
@@ -1178,7 +1365,7 @@ function startWorldSlice(globals, frameHooks, options) {
 	function end(state) {
 		status = state;
 		if (hands)
-			for (const key of ['heart', 'rescue', 'twin']) {
+			for (const key of ['heart', 'white', 'time', 'platelets', 'rescue', 'twin']) {
 				const mine = results.filter((x) => x.part === key);
 				const failed = mine.filter((x) => !x.pass);
 				hands.setSelftest({ status, pass: status === 'done' && mine.length > 0 && failed.length === 0, failed, results: mine, world: true }, `${key}-world`);
