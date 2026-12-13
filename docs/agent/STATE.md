@@ -12,13 +12,13 @@ RELEASE TODAY (D-062): ALL GATES GREEN at 0bee9fa:
   - check.sh GREEN; route audits: hands=1 route=hands hs=world 36/36, hands=1 route=main hs=world 36/36, route=main 27/27.
   - perf.sh --prod --state shell: GREEN, student JS gzip 501,086 <= 505,000; headset path 2,303,769 <= 2,400,000.
   - bio release read docs/reviews/bio-2026-12-13-hands-phase2-release-read.md: H5 PASS, H6 PASS, H7 PASS WITH FIX (fixed 4682e24).
-  - Branch release/2026-12-13 cut from dev (local). WAITING: the owner's push OK, then a PR to main the owner merges.
+  - release/2026-12-13 PUSHED (owner OK 2026-12-13); PR #5 https://github.com/SHgge/vrt1/pull/5 -> main. WAITING: owner merges.
 T-012 (D-060) done except the headset check: docs/agent/tasks/T-012-hands-phase2.md (all four steps ticked).
 HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree). Links: `?preview=1&u02=1&hands=1&route=hands`, `...&hands=1`.
 
 ## Next (ordered)
 
-1. Owner's push OK -> `git push -u origin release/2026-12-13`, open PR release/2026-12-13 -> main (owner merges).
+1. Owner merges PR #5; then check the Pages deploy (Actions) and open the three live links.
 2. After the deploy: open the live links on the headset (adult first, D-047): DC-092..DC-099.
 3. Not proven by audit: the hand-played H6 wipe path (TIME.fbr.5 -> .6) needs a `handstub=1` run (qa hand-back).
 4. Stopgap to replace: u02-lesson.js hides the section blood by name (Model_Cutaway_Flow) for the H7 embolus picture;
@@ -37,7 +37,7 @@ HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree). Links: `?previe
 
 ## Waiting on user
 
-- Push OK for release/2026-12-13; the headset try of `hands=1`; review of D-056..D-062; narration; the teacher's read.
+- Merge of PR #5; the headset try of `hands=1`; review of D-056..D-062; narration; the teacher's read.
 
 ## Do not
 
