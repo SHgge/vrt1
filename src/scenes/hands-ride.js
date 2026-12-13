@@ -1237,7 +1237,7 @@ export function createHandsRide({ hands, kit3, ride, interactions = null, onEven
 		for (const k of Object.keys(counts)) counts[k] = 0;
 		// The scout platelet and the white cell for this ride (event time; the
 		// lane write needs the ride at rest: the start pose, a covered frame).
-		plan = planRideScout(sim, { seconds: lengthNow, white: wantWhite, seed: options.seed });
+		plan = planRideScout(sim, { seconds: lengthNow, white: wantWhite, seed: options.seed, panorama: true });
 		if (sim.state.phase === 'ready' && !trueDensity()) applyRidePlan(sim, plan);
 		option = plan.white ? 'B' : 'A';
 		result.white = option;
