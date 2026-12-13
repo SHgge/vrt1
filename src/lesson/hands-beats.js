@@ -6,13 +6,16 @@
  * route V4 carries none of it.
  *
  *   const beats = createHandBeats({ stage, world, log, ... });
- *   beats.scripts          { 'H0-01', 'H1-01', 'H8-01', 'HT-01' }: run /
+ *   beats.scripts          { 'H0-01', 'H1-01', 'H5-01', 'H6-01', 'H7-01',
+ *                          'H8-01', 'HT-01' }: run /
  *                          skip, like the step scripts of u02-lesson.js
  *   beats.can(beat)        the beat's world surface is there (and has not
  *                          said no): else its V4 step is played
  *   beats.update(delta)    per frame while the lesson clock runs
  *   beats.restart(moment)  «Дахин» on the moment: its things away
- *   beats.report()         { h0, h1, h8, ht, failed }: what was logged
+ *   beats.report()         { h0, h1, h5, h6, h7, h8, ht, failed }: what was logged
+ *   beats.yieldBeat(beat)  the beat gives way NOW (H7 under the calm panel's
+ *                          "as a diagram": the lesson diverts to W5-91)
  *
  * Every beat shows ONE line of SCRIPT 46 at a time and never a page turn:
  * the lines follow the student's hands (`say`), a line that must be read
@@ -56,6 +59,62 @@
  * opened again (by the hand, or by the model at its longest pinch). Sound
  * of the lesson: SND-STATE `stop` at the fall only (the shut and the open
  * are the world's hands sound, src/audio/hands-sound.js).
+ *
+ * T-012 (D-060; bio review 2026-12-12 hands-phase2 Parts 1-3; SCRIPT 47):
+ *
+ * H5-01, "be the white cell" (in place of W4-03; src/scenes/hands-white.js
+ * on `world.hands.white`, at the wall close-up L3W; round 1 = the TYPICAL
+ * supply). The close-up of steps 1-2 stands (route main), or is entered here
+ * from the section at its start age (route hands); the tray comes in one
+ * covered frame. Lines (bio 1.7), one at a time:
+ *   WCEL.cap.1          until the cell is taken (the «Өсгөлт» value line)
+ *   WCEL.cap.2          until it is through the lining (WCEL.h1.1 = hint 1)
+ *   WCEL.fbr.1          the lining is whole
+ *   WCEL.cap.3          until the first swallow (by the hand or by itself)
+ *   WCEL.fbr.2          after the 2nd swallow
+ *   WCEL.fbr.3          after the 3rd swallow or 6 droplets waiting
+ *   WCEL.fbr.4          at FULL;  WCEL.fbr.5 with the three called cells
+ *   WCEL.fbr.6          the term «өөхний хуримтлал (товруу)», alone
+ *   WCEL.fbr.7          REQUIRED LAST: the amount that arrives decided it
+ * Strip (each line pins its own note): V.note.4 from the start to the end;
+ * from the take NOTE.note.17 and WCEL.note.2 (the model's supply) in turn
+ * with it; from the first swallow WCEL.note.1 too (with V.note.4: "seen in
+ * cell cultures and in mice"). Never "lost / faster / try harder", no count,
+ * no cue. Then one fade back to the section (the tray goes in it).
+ *
+ * H6-01, "turn time, measure, wipe" (in place of W4-04; src/scenes/
+ * hands-time.js on `world.hands.time`, at L3; `enter({ fromAge })` = the
+ * section's age when it is 25..45, else 25; always under one cover). The wheel is
+ * locked until the "before" is measured, so the student's own "before"
+ * comes first:
+ *   TIME.cap.2 -> TIME.tmpl.1 {W}             the "before" (25)
+ *   TIME.cap.1                                until the stop at 45
+ *   TIME.cap.2 -> TIME.tmpl.1 -> TIME.fbr.1 -> TIME.fbr.2 (term «бүрхүүл»)
+ *   TIME.cap.1                                until the stop at 65
+ *   TIME.cap.2 -> TIME.tmpl.1 -> TIME.fbr.3 (-> TIME.fbr.4 on main)
+ *   TIME.cap.3 (the wipe) -> TIME.fbr.5 -> TIME.fbr.6 (-> TIME.fbr.7 main)
+ *   TIME.pan.1 (term, alone) -> TIME.pan.2: the two stand >= V5_H6.termS
+ * {W} is the module's own reading (`measured.text`, else `result.widths`),
+ * never typed. Strip: NOTE.note.7 and TIME.note.1 in the layer; NOTE.note.12
+ * and V.note.19 pinned at the 45 and 65 stops. Skip = `time.skip()` under
+ * one cover, then the owed lines (TIME.fbr.2, .3, .6 after a .5, the term).
+ *
+ * H7-01, "be the platelets" (in place of W5-01, W6-01 and W6-02; s3=play
+ * only; src/scenes/hands-platelets.js on `world.hands.platelets`, at L3
+ * inside the "what if"). The entry page of W5-01 (NOTE.note.33 with
+ * «Энд үзэх», the Skip chip out), then the tray under one cover with the
+ * RC-15 cue (the module cracks the cap 2.5 s later, far):
+ *   V5-91.pan.1 (NOTE.note.19) -> PLAT.cap.1 (term) -> PLAT.cap.2 (until the
+ *   third holds; PLAT.fbr.1 once, between, when one is carried on) ->
+ *   PLAT.fbr.2 -> PLAT.fbr.3 -> [the shut] PLAT.fbr.4 (term) -> PLAT.fbr.5 ->
+ *   [the copy] PLAT.cap.3 -> PLAT.fbr.6 (HAND.cap.6 line 1 when H1 had no
+ *   pinch) -> PLAT.fbr.7 (or at once on a press on the copy) -> PLAT.fbr.8 ->
+ *   PLAT.fbr.9 (term; then setInfarctShown) -> PLAT.fbr.10 with V.note.16
+ *   pinned >= V4_TIMES.infarctNoteS -> the tray away -> the EARLIER picture
+ *   (W6-02's drawing «Загвар», glass closed) with PLAT.fbr.11, PLAT.fbr.12.
+ * The subject of every line is the clot, the blockage or the body's repair,
+ * never the student. Skip = `platelets.skip()` under one cover (or the
+ * blocked section set), then PLAT.fbr.4, .9, .10 if not yet shown.
  *
  * H8-01, "you are the doctor" (in place of W7-01; slice B, src/scenes/
  * hands-rescue.js on `world.hands.rescue`): a MODEL CASE inside the "what
@@ -147,10 +206,12 @@
  * result gets its required lines, the count's scope first; a result that
  * stood already is left as it is (log: `runs` gets the lab's run, `byLab`).
  */
+// D-062 (byte gate): the hands-on prompt groups (SCRIPT 46-47) register here, in the lazy chunk `hands`.
+import './strings-hands.js';
 import { META, STRINGS } from './strings.js';
+import { V4_TIMES, V5_H1 } from './plan-u02.js';
 import { BUTTONS } from '../ui/story-pages.js';
 import { HEART_SQUEEZE } from '../sim/heart-squeeze.js';
-import { V5_H1 } from './plan-u02.js';
 import { emergencyValues } from './emergency.js';
 import { playCue } from '../audio/engine.js';
 
@@ -161,6 +222,28 @@ const TICK_S = 0.2;
 /** Seconds a surface that says "not now" is asked again before its beat
  *  gives way to the V4 step. */
 const ENTER_WAIT_S = 5;
+
+/** H5 "be the white cell" (design values; every rule of the round is the
+ *  sim's, src/sim/white-game.js: bio 1.2-1.4). `supply` round 1 (H5) is the
+ *  TYPICAL one (the cell fills whatever the hand does); `calledN` the cells
+ *  the full cell calls (WCEL.fbr.5 stands until they are there, at most
+ *  `calledS`); after `maxS` without the end state the round's end is shown
+ *  by the surface's `skip()` (a stalled surface never holds the lesson). */
+export const V5_H5 = Object.freeze({ supply: 'typical', calledN: 3, calledS: 12, maxS: 180 });
+
+/** H6 "turn time, measure, wipe" (the dial, stops and widths are the
+ *  sim's, src/sim/channel-measure.js: bio 2.2-2.4). `fromAge` the student's
+ *  own "before"; `termS` the two term lines TIME.pan.1 + TIME.pan.2 together
+ *  at least (bio 2.5, as KEY.ath.1: V4_TIMES.keyTermS); the optional lines
+ *  TIME.fbr.4 and TIME.fbr.7 only on `longOn`. */
+export const V5_H6 = Object.freeze({ fromAge: 25, termS: V4_TIMES.keyTermS, longOn: Object.freeze(['main']) });
+
+/** H7 "be the platelets" (the plug's times are the sim's, src/sim/
+ *  platelet-crew.js: bio 3.2-3.4). Seconds after which a wait gives up on a
+ *  surface event that did not come (the crack, the shut, the copy): the
+ *  beat goes on from the surface's flags (and `skip()` for a shut that never
+ *  came). `embolusS`: the earlier picture stands at least (bio 3.4). */
+export const V5_H7 = Object.freeze({ tearCapS: 8, shutCapS: 45, callbackCapS: 15, embolusS: 8, embolusRows: Object.freeze(['PLAT.fbr.11', 'PLAT.fbr.12']) });
 
 /** H8 "you are the doctor" (design values; every gate, time and number of
  *  the model is the sim's, src/sim/rescue-v5.js: bio A.2, A.3). */
@@ -225,17 +308,24 @@ export const V5_HT = Object.freeze({
  *   twins(), body(), covered(swap), closeWhatIf(ctx), reopen(),
  *   shortened(on)).
  */
-export function createHandBeats({ stage, world, log, route, plateChapter, mark, note, settle, waitOr, show, pinNote, setLayer, cap, panel, rowLines, charsIn, readingAllowance, sndStop, now, lessonSeconds, go }) {
+export function createHandBeats({ stage, world, log, route, s3 = 'play', plateChapter, plateStep, mark, note, settle, waitOr, show, pinNote, setLayer, cap, panel, rowLines, charsIn, readingAllowance, sndStop, now, lessonSeconds, go }) {
 	const hs = () => world.hands;
 	const heart = () => world.hands.heart;
 	const rescue = () => world.hands.rescue;
 	const twin = () => world.hands.twin;
-	const out = { h0: null, h1: null, h8: null, ht: null };
+	const white = () => world.hands.white;
+	const time = () => world.hands.time;
+	const plates = () => world.hands.platelets;
+	const out = { h0: null, h1: null, h5: null, h6: null, h7: null, h8: null, ht: null };
 	/** A beat whose surface said no: it gives way to its V4 step. */
 	const failed = {};
 	const SURFACE = {
 		'H0-01': () => typeof hs().onboard === 'function',
 		'H1-01': () => !!(heart() && heart().enter),
+		'H5-01': () => !!(white() && white().enter),
+		'H6-01': () => !!(time() && time().enter),
+		// The played tear: only with the Scene 3 preset `s3=play` (diagram / skip: the V4 forms).
+		'H7-01': () => s3 === 'play' && !!(plates() && plates().enter),
 		'H8-01': () => !!(rescue() && rescue().enter),
 		'HT-01': () => !!(twin() && twin().enter),
 	};
@@ -244,6 +334,11 @@ export function createHandBeats({ stage, world, log, route, plateChapter, mark, 
 	let b8 = null;
 	let rs = null;
 	let ts = null;
+	/** Measures while H5, H6, H7 run; the ids each showed (kept for its Skip). */
+	let w5 = null;
+	let t6 = null;
+	let p7 = null;
+	const shownOf = { h5: new Set(), h6: new Set(), h7: new Set() };
 	/** A rescue has been entered in this visit: the next one needs a cover.
 	 *  `opened`: the section stands in its end state (stent in, flow back). */
 	let rescued = false;
@@ -286,6 +381,9 @@ export function createHandBeats({ stage, world, log, route, plateChapter, mark, 
 				rs.work = false;
 			}
 		}
+		if (w5) seenWhite(w5, w, e);
+		if (t6) seenTime(t6, w, e);
+		if (p7) seenPlates(p7, w, e);
 		if (ts) {
 			firstAct(ts, e);
 			// A chip changed or the handle pulled while a result stands: the
@@ -316,6 +414,90 @@ export function createHandBeats({ stage, world, log, route, plateChapter, mark, 
 				if (row && !ts.mid.some((l) => l.id === row)) ts.mid.push({ id: row, note: 'TWIN.note.1' });
 			}
 		}
+	}
+	/** H5: the white cell's events (src/scenes/hands-white.js header). */
+	function seenWhite(x, w, e) {
+		firstAct(x, e);
+		if (w === 'cell-ready') x.ready = true;
+		else if (w === 'cell-taken' || w === 'cell-retaken') x.taken = x.held = true;
+		else if (w === 'cell-let-go') {
+			x.held = false;
+			x.letGo++;
+		} else if (w === 'cell-rest') x.held = false;
+		else if (w === 'cell-in') x.inWall = true;
+		else if (w === 'seam-miss') x.seamMiss++;
+		else if (w === 'swallow') {
+			x.swallows++;
+			if (e.byHand) x.byHand++;
+		} else if (w === 'handed-on') x.handedOn++;
+		else if (w === 'cell-full') x.full = true;
+		else if (w === 'called') x.called = Math.max(x.called, Number.isFinite(e.n) ? e.n : x.called + 1);
+		else if (w === 'white-done') {
+			x.done = x.taken = x.inWall = true;
+			x.held = false;
+			x.ending = e.ending || null;
+			if (e.ending === 'full') x.full = true;
+			if (Number.isFinite(e.called)) x.called = Math.max(x.called, e.called);
+			x.skipped = !!e.skipped;
+		}
+	}
+	/** H6: the dial's, the measure's and the wipe's events (src/scenes/hands-time.js header). */
+	function seenTime(x, w, e) {
+		firstAct(x, e);
+		if (w === 'measured') {
+			x.readings++;
+			const txt = mmText(e.text, e.mm);
+			const at = (age) => Math.abs(e.age - age) < 0.5;
+			if (x.before === null) x.before = txt;
+			else if (e.station === 'B' && x.stop65 && at(65)) x.w65 = x.w65 || txt;
+			else if (e.station === 'B' && x.stop45 && at(45)) x.w45 = x.w45 || txt;
+		} else if (w === 'stop') {
+			if (e.age >= 64.5) x.stop65 = true;
+			else if (e.age >= 44.5) x.stop45 = true;
+		} else if (w === 'wheel-taken') x.wheel++;
+		else if (w === 'wipe-start') x.wiping = true;
+		else if (w === 'wipe-done') x.wiped = true;
+		else if (w === 'time-done') {
+			x.done = x.stop45 = x.stop65 = true;
+			x.skipped = !!e.skipped;
+		}
+	}
+	/** H7: the tray's, the plug's and the copy's events (src/scenes/hands-platelets.js header). */
+	function seenPlates(x, w, e) {
+		firstAct(x, e);
+		if (w === 'tear') x.tear = true;
+		else if (w === 'platelet-taken') x.taken++;
+		else if (w === 'platelet-held') x.placed = Math.max(x.placed + 1, Number.isFinite(e.n) ? e.n : 0);
+		else if (w === 'carried-on') {
+			x.carried++;
+			// The refusal is true and worth ONE line (bio 3.1): never a "wrong" cue.
+			if (!x.plug && !x.said.has('PLAT.fbr.1')) {
+				x.said.add('PLAT.fbr.1');
+				x.mid.push({ id: 'PLAT.fbr.1', note: 'PLAT.note.1' });
+			}
+		} else if (w === 'plug-start') x.plug = true;
+		else if (w === 'blocked') x.plug = x.blocked = true;
+		else if (w === 'callback') {
+			x.callback = true;
+			x.callbackAt = now();
+		} else if (w === 'cannot-open') {
+			x.presses++;
+			// Answered once by PLAT.fbr.7, at once (bio 3.3); the list then leaves it out.
+			if (x.callback && !x.said.has('PLAT.fbr.7')) {
+				x.said.add('PLAT.fbr.7');
+				x.mid.push({ id: 'PLAT.fbr.7', note: 'HAND.note.1' });
+			}
+		} else if (w === 'platelets-done') {
+			x.done = x.tear = x.plug = x.blocked = x.callback = true;
+			x.skipped = !!e.skipped;
+		}
+	}
+	/** A width as the student saw it on the caliper: the module's own text
+	 *  («3,0»), else its millimetres at one decimal, decimal comma, half up. */
+	function mmText(text, mm) {
+		if (typeof text === 'string' && text) return text;
+		if (!Number.isFinite(mm)) return null;
+		return (Math.floor(mm * 10 + 0.5 + 1e-6) / 10).toFixed(1).replace('.', ',');
 	}
 	/** The chip's own row, in between, the first time a hand places (or
 	 *  tries) that kind (bio 2026-12-12 hands-slices-build defect 8). */
@@ -353,7 +535,10 @@ export function createHandBeats({ stage, world, log, route, plateChapter, mark, 
 	}
 	/** Hint 1 and 2 of a line that asks for an act: drawn by the world at
 	 *  the thing (`ask` may follow the state); hint 3 is the engine's. */
-	const hinter = (ask) => (level) => {
+	const hinter = (ask, h1 = null) => (level) => {
+		// Hint 1 (and 3) of a line with its own hint row (WCEL.h1.1, TIME.h1.1,
+		// PLAT.h1.1): in the page's hint line.
+		if (h1 && level !== 2 && stage.shown) stage.setHint(level === 0 ? null : rowLines(h1).join(' '));
 		if (hs().hint) hs().hint(typeof ask === 'function' ? ask() : ask, level);
 		if (level !== 2) return;
 		playCue('SND-UI-HINT2', { count: 1 });
@@ -362,28 +547,35 @@ export function createHandBeats({ stage, world, log, route, plateChapter, mark, 
 	/** One line of SCRIPT 46, alone on screen. `ask` names the act that ends
 	 *  it (a FIND page); without it the line is watched. `note`: the strip
 	 *  note pinned with it. Returns the line's reading allowance (s). */
-	function line(ctx, id, noteId = null, ask = null, only = null, values = null) {
+	function line(ctx, id, noteId = null, ask = null, only = null, values = null, { h1 = null, mag = false } = {}) {
 		const l = rowLines(id, only, values);
 		const chars = charsIn(l);
-		stage.show('caption', cap(l, { term: META[id] && META[id].newTerm ? META[id].newTerm : null }));
-		ctx.page(ask ? { type: 'find', chars, hint: hinter(ask) } : { type: 'watch', chars, hints: false });
+		// `mag`: the first caption after a change of level carries «Өсгөлт {M}×» (bio ruling 4).
+		const value = mag && world.magCaption ? world.magCaption() : null;
+		stage.show('caption', cap(l, { value, term: META[id] && META[id].newTerm ? META[id].newTerm : null }));
+		ctx.page(ask ? { type: 'find', chars, hint: hinter(ask, h1) } : { type: 'watch', chars, hints: false });
 		if (noteId) pinNote(noteId);
 		return readingAllowance(chars);
 	}
 	const put = (ctx, l) => {
 		if (l.focus !== undefined && twin() && twin().focus) twin().focus(l.focus);
-		return line(ctx, l.id, l.note, l.ask, l.only, typeof l.values === 'function' ? l.values() : l.values);
+		const mag = !!l.mag;
+		l.mag = false;
+		return line(ctx, l.id, typeof l.note === 'function' ? l.note() : l.note, l.ask, l.only, typeof l.values === 'function' ? l.values() : l.values, { h1: l.h1 || null, mag });
 	};
 	/**
 	 * The lines of `list` in order, ONE caption at a time, never a page turn.
-	 * A line { id, note?, only?, values?, focus?, on?, ask?, done?, keep? }:
+	 * A line { id, note?, only?, values?, focus?, on?, ask?, done?, keep?,
+	 * stand?, h1?, mag? } (`note`, `values`, `stand` may be functions; `h1`
+	 * the hint-1 row of an ask; `mag` the level's value line, first put only):
 	 *   on()     asked when the line is reached: false = left out
 	 *   ask      the act it waits for: shown until done(); left out when
 	 *            done() is true already
 	 *   (no ask) read for its reading allowance (at least `stand` seconds);
 	 *            `keep()` false ends it early (a line whose moment has
 	 *            passed)
-	 * { wait } keeps the caption in view until wait() is true.
+	 * { wait } keeps the caption in view until wait() is true (lines `tick`
+	 * returns meanwhile are read in between).
 	 * `tick(e)` runs after every hand event and at least every TICK_S: true
 	 * ends the list at once; a line (or a list of lines) is read in between,
 	 * then the line in force is shown again (not an ask whose act came
@@ -394,13 +586,22 @@ export function createHandBeats({ stage, world, log, route, plateChapter, mark, 
 		const beat = (e) => (tick ? tick(e) : null);
 		for (const l of list) {
 			if (l.wait) {
-				while (!l.wait()) if (beat(await waitOr(ctx, isHand, TICK_S)) === true) return true;
+				while (!l.wait()) {
+					const x = beat(await waitOr(ctx, isHand, TICK_S));
+					if (x === true) return true;
+					if (!x) continue;
+					for (const mid of Array.isArray(x) ? x : [x]) {
+						const r2 = put(ctx, mid);
+						for (const t1 = now(); now() - t1 < r2; ) await waitOr(ctx, isHand, TICK_S);
+					}
+				}
 				continue;
 			}
 			if ((l.on && !l.on()) || (l.ask && l.done())) continue;
 			if (shown) shown.add(l.id);
+			const stand = () => (typeof l.stand === 'function' ? l.stand() : l.stand || 0);
 			let t0 = now();
-			let R = Math.max(put(ctx, l), l.stand || 0);
+			let R = Math.max(put(ctx, l), stand());
 			for (;;) {
 				if (l.ask ? l.done() : now() - t0 >= R || (l.keep && !l.keep())) break;
 				const x = beat(await waitOr(ctx, isHand, l.ask ? TICK_S : Math.max(0.02, Math.min(TICK_S, R - (now() - t0)))));
@@ -412,7 +613,7 @@ export function createHandBeats({ stage, world, log, route, plateChapter, mark, 
 				}
 				if (l.ask && l.done()) break;
 				t0 = now();
-				R = Math.max(put(ctx, l), l.stand || 0);
+				R = Math.max(put(ctx, l), stand());
 			}
 		}
 		return false;
@@ -653,6 +854,247 @@ export function createHandBeats({ stage, world, log, route, plateChapter, mark, 
 		log.v4('ht', out.ht);
 	}
 
+	// ── H5 ───────────────────────────────────────────────────────────────
+	const newWhite = () => ({ t0: null, firstS: null, atS: null, acts: 0, handS: 0, ready: false, taken: false, held: false, inWall: false, swallows: 0, byHand: 0, handedOn: 0, full: false, called: 0, waiting: 0, done: false, ending: null, letGo: 0, seamMiss: 0, skipped: false, k: 0, gaveUp: false });
+	/** The round's flags from the surface where an event did not come (its
+	 *  `result`: the SAME object, rewritten every frame; `done`, `held`). */
+	function syncWhite() {
+		const x = w5;
+		const W = white();
+		const r = W.result;
+		if (r) {
+			if (Number.isFinite(r.swallowed) && r.swallowed > x.swallows) x.swallows = r.swallowed;
+			if (r.takenAt >= 0) x.taken = true;
+			if (r.enteredAt >= 0) x.inWall = true;
+			if (r.load >= 5 || r.ending === 'full') x.full = true;
+			if (Number.isFinite(r.called) && r.called > x.called) x.called = r.called;
+			if (Number.isFinite(r.waiting)) x.waiting = r.waiting;
+		}
+		if (W.held !== undefined) x.held = !!W.held;
+		if (W.done === true) x.done = x.taken = x.inWall = true;
+	}
+	function tickWhite() {
+		syncWhite();
+		// A round that never reaches its end state (a stalled surface): its end is shown by skip().
+		if (!w5.done && !w5.gaveUp && w5.t0 !== null && now() - w5.t0 > V5_H5.maxS) {
+			w5.gaveUp = true;
+			note('H5-01', `the round had no end state after ${V5_H5.maxS} s: white.skip()`);
+			if (white().skip) white().skip();
+		}
+		return null;
+	}
+	/** H5's strip: each line pins the next note of the phase's turn (bio 1.1
+	 *  item 4: V.note.4 standing; from the take NOTE.note.17 and the supply's
+	 *  WCEL.note.2; from the first swallow WCEL.note.1 in turn with V.note.4). */
+	function whiteNote() {
+		const x = w5;
+		if (!x) return 'V.note.4';
+		const turn = !x.taken ? ['V.note.4'] : !x.swallows && !x.full ? ['V.note.4', 'NOTE.note.17', 'V.note.4', 'WCEL.note.2'] : ['V.note.4', 'WCEL.note.1', 'NOTE.note.17', 'V.note.4', 'WCEL.note.1', 'WCEL.note.2'];
+		return turn[x.k++ % turn.length];
+	}
+	/** H5's lines (file comment; bio 1.7). The end line is LAST. */
+	function whiteLines() {
+		const x = w5;
+		const n = whiteNote;
+		let fullAt = null;
+		const atFull = () => {
+			if (fullAt === null) fullAt = now();
+			return true;
+		};
+		return [
+			{ id: 'WCEL.cap.1', note: n, mag: true, ask: 'white-take', done: () => x.taken },
+			{ id: 'WCEL.cap.2', note: n, ask: () => (x.held ? 'white-in' : 'white-take'), h1: 'WCEL.h1.1', done: () => x.inWall },
+			{ id: 'WCEL.fbr.1', note: n },
+			{ id: 'WCEL.cap.3', note: n, ask: 'white-swallow', h1: 'WCEL.h1.1', done: () => x.swallows > 0 || x.full },
+			{ wait: () => x.swallows >= 2 || x.full || x.done },
+			{ id: 'WCEL.fbr.2', note: n },
+			{ wait: () => x.swallows >= 3 || x.waiting >= 6 || x.full || x.done },
+			{ id: 'WCEL.fbr.3', note: n },
+			{ wait: () => (x.full || x.done) && atFull() },
+			{ id: 'WCEL.fbr.4', note: n },
+			// With the three arrivals: it stands until they are there (at most V5_H5.calledS after FULL).
+			{ id: 'WCEL.fbr.5', note: n },
+			{ wait: () => x.called >= V5_H5.calledN || x.done || now() - fullAt >= V5_H5.calledS },
+			{ id: 'WCEL.fbr.6', note: n },
+			{ id: 'WCEL.fbr.7', note: n },
+		];
+	}
+	/** H5's measures, logged once (V5-HANDS-ON-STUDY C.4; plain counts, never
+	 *  shown, never a score): seconds to the take, the hand's seconds with the
+	 *  cell, the round's facts from the surface. */
+	function endH5(skipped) {
+		const x = w5;
+		w5 = null;
+		if (!x && out.h5) return;
+		const r = (white() && white().result) || {};
+		out.h5 = x
+			? { firstS: x.firstS, atS: x.atS, handS: r1(x.handS), beatS: x.t0 === null ? 0 : r1(now() - x.t0), acts: x.acts, supply: r.supply || V5_H5.supply, swallowed: Math.max(x.swallows, r.swallowed || 0), byHand: Number.isFinite(r.byHand) ? r.byHand : x.byHand, handedOn: Number.isFinite(r.handedOn) ? r.handedOn : x.handedOn, called: x.called, ending: x.ending || r.ending || null, load: Number.isFinite(r.load) ? r.load : null, letGo: x.letGo, seamMiss: x.seamMiss, byModel: x.skipped || x.gaveUp, skipped }
+			: { skipped };
+		log.v4('h5', out.h5);
+	}
+
+	// ── H6 ───────────────────────────────────────────────────────────────
+	const newTime = () => ({ t0: null, firstS: null, atS: null, acts: 0, readings: 0, wheel: 0, before: null, w45: null, w65: null, stop45: false, stop65: false, wiping: false, wiped: false, done: false, skipped: false, termAt: null });
+	function tickTime() {
+		const x = t6;
+		const T = time();
+		const w = T.result && T.result.widths;
+		if (w) {
+			if (x.before === null && Number.isFinite(w[25])) x.before = mmText(null, w[25]);
+			if (Number.isFinite(w[45])) {
+				x.stop45 = true;
+				if (x.w45 === null) x.w45 = mmText(null, w[45]);
+			}
+			if (Number.isFinite(w[65])) {
+				x.stop65 = true;
+				if (x.w65 === null) x.w65 = mmText(null, w[65]);
+			}
+		}
+		if (T.done === true) x.done = x.stop45 = x.stop65 = true;
+		return null;
+	}
+	/** The term of step 4 (bio 2.5): TIME.pan.1 alone, then TIME.pan.2; the
+	 *  two together at least V5_H6.termS. */
+	function termLines(x) {
+		return [
+			{
+				id: 'TIME.pan.1',
+				note: 'NOTE.note.12',
+				on: () => {
+					if (x) x.termAt = now();
+					return true;
+				},
+			},
+			{ id: 'TIME.pan.2', note: 'V.note.19', stand: () => (x && x.termAt !== null ? V5_H6.termS - (now() - x.termAt) : V5_H6.termS / 2) },
+		];
+	}
+	/** H6's lines (file comment; bio 2.5). */
+	function timeLines() {
+		const x = t6;
+		const long = V5_H6.longOn.includes(route);
+		const width = (k) => () => ({ W: x[k] });
+		return [
+			// The student's own "before" (the wheel is locked until it is measured).
+			{ id: 'TIME.cap.2', note: 'TIME.note.1', mag: true, ask: 'measure', h1: 'TIME.h1.1', done: () => x.before !== null },
+			{ id: 'TIME.tmpl.1', note: 'TIME.note.1', values: width('before'), on: () => x.before !== null },
+			{ id: 'TIME.cap.1', note: 'NOTE.note.7', ask: 'turn', done: () => x.stop45 },
+			// 45: as wide inside as before; the wall bulged outward; the cap (term).
+			{ id: 'TIME.cap.2', note: 'NOTE.note.12', ask: 'measure', h1: 'TIME.h1.1', done: () => x.w45 !== null || x.done },
+			{ id: 'TIME.tmpl.1', note: 'V.note.19', values: width('w45'), on: () => x.w45 !== null },
+			{ id: 'TIME.fbr.1', note: 'NOTE.note.12' },
+			{ id: 'TIME.fbr.2', note: 'V.note.19' },
+			{ id: 'TIME.cap.1', note: 'NOTE.note.7', ask: 'turn', done: () => x.stop65 },
+			// 65: narrowed; a narrowing is not a blockage.
+			{ id: 'TIME.cap.2', note: 'NOTE.note.12', ask: 'measure', h1: 'TIME.h1.1', done: () => x.w65 !== null || x.done },
+			{ id: 'TIME.tmpl.1', note: 'V.note.19', values: width('w65'), on: () => x.w65 !== null },
+			{ id: 'TIME.fbr.3', note: 'NOTE.note.12' },
+			{ id: 'TIME.fbr.4', note: 'TIME.note.1', on: () => long },
+			// The wipe: nothing comes off, then the hopeful half (required, in this order).
+			{ id: 'TIME.cap.3', note: 'NOTE.note.7', ask: 'wipe', done: () => x.wiped || x.done },
+			{ id: 'TIME.fbr.5', note: 'NOTE.note.7', on: () => x.wiped },
+			{ id: 'TIME.fbr.6', note: 'NOTE.note.12' },
+			{ id: 'TIME.fbr.7', note: 'NOTE.note.12', on: () => long },
+			...termLines(x),
+		];
+	}
+	function endH6(skipped) {
+		const x = t6;
+		t6 = null;
+		if (!x && out.h6) return;
+		const r = (time() && time().result) || {};
+		out.h6 = x ? { firstS: x.firstS, atS: x.atS, beatS: x.t0 === null ? 0 : r1(now() - x.t0), acts: x.acts, readings: x.readings, wheel: x.wheel, widths: { 25: x.before, 45: x.w45, 65: x.w65 }, turns: Number.isFinite(r.turns) ? r.turns : null, wiped: x.wiped, byModel: x.skipped, skipped } : { skipped };
+		log.v4('h6', out.h6);
+	}
+
+	// ── H7 ───────────────────────────────────────────────────────────────
+	const newPlates = () => ({ t0: null, firstS: null, atS: null, acts: 0, tear: false, taken: 0, placed: 0, carried: 0, plug: false, blocked: false, callback: false, callbackAt: null, presses: 0, done: false, skipped: false, mid: [], said: new Set(), gaveUp: false });
+	function tickPlates() {
+		const x = p7;
+		const P = plates();
+		const r = P.result;
+		if (r) {
+			if (Number.isFinite(r.placed) && r.placed > x.placed) x.placed = r.placed;
+			if (r.shutAt >= 0) x.plug = x.blocked = true;
+		}
+		const ph = P.phase;
+		if (ph === 'plug') x.plug = true;
+		else if (ph === 'blocked') x.plug = x.blocked = true;
+		else if (ph === 'done') x.plug = x.blocked = x.callback = true;
+		if (P.done === true) x.done = x.tear = x.plug = x.blocked = x.callback = true;
+		if (x.callback && x.callbackAt === null) x.callbackAt = now();
+		return x.mid.length ? x.mid.splice(0) : null;
+	}
+	/** A surface event that did not come within `capS` of `from`: the beat
+	 *  goes on (noted; the shut that never came is shown by skip()). */
+	function gaveUp(x, what, from, capS) {
+		if (now() - from < capS) return false;
+		if (!x.gaveUp) {
+			x.gaveUp = true;
+			note('H7-01', `no '${what}' from world.hands.platelets within ${capS} s: the beat went on`);
+			if (what === 'blocked' && plates().skip) plates().skip();
+		}
+		return true;
+	}
+	/** H7's lines to the shut and the callback (file comment; bio 3.5). */
+	function platesLines(pinched) {
+		const x = p7;
+		let plugAt = null;
+		const t0 = now();
+		return [
+			{ wait: () => x.tear || gaveUp(x, 'tear', t0, V5_H7.tearCapS) },
+			{ id: 'V5-91.pan.1', note: 'NOTE.note.19' },
+			{ id: 'PLAT.cap.1', note: 'PLAT.note.1' },
+			{
+				id: 'PLAT.cap.2',
+				note: 'PLAT.note.2',
+				ask: 'platelet',
+				h1: 'PLAT.h1.1',
+				done: () => {
+					if (x.plug && plugAt === null) plugAt = now();
+					return x.plug;
+				},
+			},
+			{ id: 'PLAT.fbr.2', note: 'PLAT.note.2' },
+			{ id: 'PLAT.fbr.3', note: 'NOTE.note.33', on: () => !x.blocked, keep: () => !x.blocked },
+			{ wait: () => x.blocked || gaveUp(x, 'blocked', plugAt || t0, V5_H7.shutCapS) },
+			{ id: 'PLAT.fbr.4', note: 'STEPV.note.5' },
+			{ id: 'PLAT.fbr.5', note: 'NOTE.note.33' },
+			{ wait: () => x.callback || gaveUp(x, 'callback', plugAt || t0, V5_H7.shutCapS + V5_H7.callbackCapS) },
+			{ id: 'PLAT.cap.3', note: 'HAND.note.1' },
+			// LIKE when you pinched: the same picture (without a pinch: HAND.cap.6 line 1).
+			pinched ? { id: 'PLAT.fbr.6', note: 'NOTE.note.33' } : { id: 'HAND.cap.6', only: [1], note: 'NOTE.note.33' },
+			{
+				id: 'PLAT.fbr.7',
+				note: 'HAND.note.1',
+				on: () => {
+					if (x.said.has('PLAT.fbr.7')) return false;
+					x.said.add('PLAT.fbr.7');
+					return true;
+				},
+			},
+			{ id: 'PLAT.fbr.8', note: 'STEPV.note.5' },
+			{ id: 'PLAT.fbr.9', note: 'NOTE.note.33' },
+		];
+	}
+	function endH7(skipped) {
+		const x = p7;
+		p7 = null;
+		if (!x && out.h7) return;
+		const r = (plates() && plates().result) || {};
+		out.h7 = x ? { firstS: x.firstS, atS: x.atS, beatS: x.t0 === null ? 0 : r1(now() - x.t0), acts: x.acts, taken: x.taken, placed: Number.isFinite(r.placed) ? r.placed : x.placed, carried: Number.isFinite(r.carried) ? r.carried : x.carried, presses: x.presses, placeS: Number.isFinite(r.placeSeconds) && r.placeSeconds >= 0 ? r1(r.placeSeconds) : null, byModel: x.skipped || x.gaveUp, skipped } : { skipped };
+		log.v4('h7', out.h7);
+	}
+	/** H7 is over: the tray and the copy away, the "what if" frame's calm
+	 *  offer back to V4's after W5. */
+	function awayPlates() {
+		const P = plates();
+		if (P && P.active === true && P.leave) P.leave();
+		go.whatIfEnd();
+	}
+	/** The heart attack's first use (bio 3.3; SCRIPT 45.5 ruling 2): the world
+	 *  may carry V.note.16 from now; it is the next line's note, >= 4 s. */
+	const infarctLine = () => ({ id: 'PLAT.fbr.10', note: 'V.note.16', stand: V4_TIMES.infarctNoteS });
+
 	const scripts = {
 		'H0-01': {
 			async run(ctx) {
@@ -794,6 +1236,220 @@ export function createHandBeats({ stage, world, log, route, plateChapter, mark, 
 			async skip() {
 				await world.showBody();
 				away(true);
+			},
+		},
+		'H5-01': {
+			async run(ctx) {
+				plateStep(3);
+				setLayer(null);
+				go.noReward('from');
+				const W = white();
+				w5 = newWhite();
+				const x = w5;
+				try {
+					// L3W: the close-up of steps 1-2 (the tray under one cover), or
+					// entered here from the section at its start age (route hands; the
+					// tray in the level's fade). The surface stands at L3W only.
+					const own = () => W.enter({ supply: V5_H5.supply });
+					let v = false;
+					if (!(await go.closeUp(ctx, () => (v = own())))) note('H5-01', `no wall close-up (${world.place}, age ${go.age()}): the white cell cannot come in`);
+					if (ctx.aborted) return;
+					if (!(await asked(ctx, W, own, v))) {
+						w5 = null;
+						giveWay('H5-01', 'white');
+						return;
+					}
+					await settle(ctx);
+					go.notesOverWorld(true);
+					x.t0 = now();
+					mark('H5');
+					await say(ctx, whiteLines(), { tick: tickWhite, shown: shownOf.h5 });
+					if (!x.acts) await acted(ctx, {});
+					mark('H5end');
+				} finally {
+					if (ctx.aborted) {
+						endH5(true);
+						if (go.stopping() && W.active === true && W.leave) W.leave();
+						if (go.stopping()) go.notesOverWorld(false);
+					}
+				}
+				endH5(false);
+				go.notesOverWorld(false);
+				// One fade back to the section (the close-up's age); the tray goes in it.
+				await go.section(() => {
+					if (W.active === true && W.leave) W.leave();
+				});
+			},
+			// Skip: the round's end state (under one cover) with its end lines, the
+			// end line LAST (bio 1.2 "with the same lines"); then the way back.
+			async skip(ctx) {
+				endH5(true);
+				const W = white();
+				try {
+					if (W && W.active === true) {
+						if (W.done !== true && W.skip) await go.covered(() => W.skip());
+						const list = ['WCEL.fbr.4', 'WCEL.fbr.6', 'WCEL.fbr.7'].filter((id) => !shownOf.h5.has('WCEL.fbr.7') && !shownOf.h5.has(id)).map((id) => ({ id, note: id === 'WCEL.fbr.4' ? 'WCEL.note.2' : id === 'WCEL.fbr.6' ? 'WCEL.note.1' : 'V.note.4' }));
+						if (list.length) {
+							mark('H5skip');
+							await say(ctx, list, { shown: shownOf.h5 });
+						}
+					}
+				} finally {
+					go.notesOverWorld(false);
+					stage.show(null);
+					await go.section(() => {
+						if (W && W.active === true && W.leave) W.leave();
+					});
+				}
+			},
+		},
+		'H6-01': {
+			async run(ctx) {
+				plateStep(4);
+				setLayer(null);
+				go.noReward('from');
+				const T = time();
+				t6 = newTime();
+				const x = t6;
+				try {
+					await go.section(null);
+					if (ctx.aborted) return;
+					// The student's own "before" at 25 (bio 2.3): the section's age
+					// when it stands between 25 and 45 (V4's W4-03 leaves 35), else 25
+					// under one cover.
+					const a = go.age();
+					const from = a >= V5_H6.fromAge - 1e-6 && a < 45 - 1e-6 ? a : V5_H6.fromAge;
+					// The surface's enter shows at once: always under one cover.
+					const own = () => T.enter({ fromAge: from });
+					let v = false;
+					await go.covered(() => (v = own()));
+					if (!(await asked(ctx, T, own, v))) {
+						t6 = null;
+						giveWay('H6-01', 'time');
+						return;
+					}
+					await settle(ctx);
+					setLayer(['NOTE.note.7', 'TIME.note.1'], 'L3');
+					x.t0 = now();
+					mark('H6');
+					await say(ctx, timeLines(), { tick: tickTime, shown: shownOf.h6 });
+					if (!x.acts) await acted(ctx, {});
+					mark('H6end');
+				} finally {
+					if (ctx.aborted) {
+						endH6(true);
+						if (go.stopping() && T.active === true && T.leave) T.leave();
+					}
+				}
+				endH6(false);
+				// The term stays in view until the "what if" shows its first page.
+				setLayer(null);
+				if (T.active === true && T.leave) T.leave();
+			},
+			// Skip: the section at 65 with the three readings (under one cover),
+			// then the lines still owed: the cap's term (it must come before the
+			// "what if" names it), the narrowing, the hopeful half after a wipe
+			// line, the step's term.
+			async skip(ctx) {
+				endH6(true);
+				const T = time();
+				const seen = shownOf.h6;
+				try {
+					if (T && T.active === true && T.done !== true && T.skip) await go.covered(() => T.skip());
+					else if (!(T && T.active === true) && go.age() < 65 - 1e-6) await go.covered(() => go.setAge(65));
+					const list = [];
+					if (!seen.has('TIME.fbr.2')) list.push({ id: 'TIME.fbr.2', note: 'V.note.19' });
+					if (!seen.has('TIME.fbr.3')) list.push({ id: 'TIME.fbr.3', note: 'NOTE.note.12' });
+					if (seen.has('TIME.fbr.5') && !seen.has('TIME.fbr.6')) list.push({ id: 'TIME.fbr.6', note: 'NOTE.note.12' });
+					if (!seen.has('TIME.pan.2')) list.push(...termLines({ termAt: null }));
+					if (list.length) {
+						mark('H6skip');
+						await say(ctx, list, { shown: seen });
+					}
+				} finally {
+					setLayer(null);
+					if (T && T.active === true && T.leave) T.leave();
+				}
+			},
+		},
+		'H7-01': {
+			async run(ctx) {
+				setLayer(null);
+				const P = plates();
+				const pinched = !!(out.h1 && out.h1.pinches > 0);
+				try {
+					// The "what if" entry of W5-01 (NOTE.note.33 with «Энд үзэх», the
+					// Skip chip out on the page; plate step 5 after the press).
+					await go.whatIf(ctx);
+					if (ctx.aborted) return;
+					p7 = newPlates();
+					const x = p7;
+					// The announcing line stands from the press through the crack (RC-15;
+					// xr T-012 wiring); the tray under one cover with the RC-15 cue: the
+					// module cracks the cap `tearAfterS` (2.5 s) later, far and side-on.
+					line(ctx, 'NOTE.note.33', 'NOTE.note.19');
+					const own = () => P.enter();
+					let v = false;
+					await go.covered(() => {
+						v = own();
+						if (v !== false) playCue('SND-S3-CUE');
+					});
+					if (!(await asked(ctx, P, own, v))) {
+						p7 = null;
+						giveWay('H7-01', 'platelets');
+						return;
+					}
+					x.t0 = now();
+					mark('H7');
+					setLayer(['NOTE.note.33'], 'L3');
+					await say(ctx, platesLines(pinched), { tick: tickPlates, shown: shownOf.h7 });
+					// «зүрхний шигдээс» has had its first use: V.note.16 the next line's note.
+					world.setInfarctShown(true);
+					mark('H7infarct');
+					await say(ctx, [infarctLine()], { tick: tickPlates, shown: shownOf.h7 });
+					if (!x.acts) await acted(ctx, {});
+					// The tray and the copy away; then the EARLIER picture (bio 3.4):
+					// a clot that does not fill the channel, one piece carried on.
+					awayPlates();
+					mark('H7embolus');
+					shownOf.h7.add('PLAT.fbr.11').add('PLAT.fbr.12');
+					await go.embolus(ctx, V5_H7.embolusRows, V5_H7.embolusS);
+					mark('H7end');
+				} finally {
+					if (ctx.aborted) {
+						endH7(true);
+						if (go.stopping()) awayPlates();
+					}
+				}
+				endH7(false);
+				setLayer(null);
+				go.noReward('to');
+			},
+			// Skip (the Scene 3 skip of RC-15 is the entry page's): the section
+			// blocked (the surface's skip, or the V4 state, under one cover), then
+			// the key terms not yet shown: the clot, the heart attack with V.note.16.
+			async skip(ctx) {
+				endH7(true);
+				const P = plates();
+				const seen = shownOf.h7;
+				try {
+					if (P && P.active === true && P.done !== true && P.skip) await go.covered(() => P.skip());
+					else if (!(P && P.active === true)) await go.covered(go.blockedState);
+					plateStep(5);
+					const list = [];
+					if (!seen.has('PLAT.fbr.4')) list.push({ id: 'PLAT.fbr.4', note: 'STEPV.note.5' });
+					if (!seen.has('PLAT.fbr.9')) list.push({ id: 'PLAT.fbr.9', note: 'NOTE.note.33' });
+					if (list.length) {
+						mark('H7skip');
+						await say(ctx, list, { shown: seen });
+					}
+					world.setInfarctShown(true);
+					if (!seen.has('PLAT.fbr.10')) await say(ctx, [infarctLine()], { shown: seen });
+				} finally {
+					awayPlates();
+					setLayer(null);
+					go.noReward('to');
+				}
 			},
 		},
 		'H8-01': {
@@ -990,6 +1646,16 @@ export function createHandBeats({ stage, world, log, route, plateChapter, mark, 
 		scripts,
 		/** The beat's world surface is there and has not said no. */
 		can: (beat) => !!SURFACE[beat] && !failed[beat] && SURFACE[beat]() === true,
+		/** The beat gives way now (H7 under the calm panel's "as a diagram":
+		 *  the lesson diverts to W5-91, its V4 steps W6-01 / W6-02 follow). */
+		yieldBeat(beat) {
+			failed[beat] = true;
+			if (beat === 'H7-01') {
+				endH7(true);
+				awayPlates();
+			}
+			note(beat, 'given way during the beat (the calm panel\'s "as a diagram"): its V4 steps follow');
+		},
 		/** Per frame while the lesson clock runs (no allocation). */
 		update(delta) {
 			if (m) {
@@ -998,13 +1664,28 @@ export function createHandBeats({ stage, world, log, route, plateChapter, mark, 
 				if (h.shutNow === true) m.shutS += delta;
 			}
 			if (rs && rs.work) rs.handS += delta;
+			if (w5 && w5.held) w5.handS += delta;
 			if (ts && ts.work) ts.handS += delta;
 		},
 		/** «Дахин» restarts the moment: W2 = the copy away (H1 enters again),
 		 *  W0 = the pair away (a pair already done is not asked for again),
-		 *  W7 = the tray away (H8 enters again under a cover), W9 = the lab away. */
+		 *  W7 = the tray away (H8 enters again under a cover), W9 = the lab away,
+		 *  W4 = the white cell's block and the time wheel away (H5 enters the
+		 *  close-up again), W5 = the platelet tray and the copy away. */
 		restart(moment) {
 			stage.ui.showSkip(false);
+			if (moment === 'W4') {
+				go.notesOverWorld(false);
+				w5 = t6 = null;
+				if (white() && white().active === true && white().leave) white().leave();
+				if (time() && time().active === true && time().leave) time().leave();
+				shownOf.h5.clear();
+				shownOf.h6.clear();
+			} else if (moment === 'W5') {
+				p7 = null;
+				if (plates()) awayPlates();
+				shownOf.h7.clear();
+			}
 			if (moment === 'W2') {
 				m = null;
 				if (heart() && heart().leave) heart().leave();
@@ -1018,6 +1699,6 @@ export function createHandBeats({ stage, world, log, route, plateChapter, mark, 
 				if (twin().leave) twin().leave();
 			}
 		},
-		report: () => ({ h0: out.h0, h1: out.h1, h8: out.h8, ht: out.ht, failed: Object.keys(failed) }),
+		report: () => ({ h0: out.h0, h1: out.h1, h5: out.h5, h6: out.h6, h7: out.h7, h8: out.h8, ht: out.ht, failed: Object.keys(failed) }),
 	};
 }

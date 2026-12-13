@@ -87,10 +87,20 @@ const PACKS = [
 		// T-010 (SCRIPT 45, bio v4-script): the V4 groups and the W-step rows, u02 pack only (D-037).
 		// T-011 (SCRIPT 46, bio hands-on-mechanics): the hands-on prompt groups HAND / RESC / TWIN.
 		// T-012 (SCRIPT 47, bio hands-phase2): WCEL / TIME / PLAT / EFRT / RELS / RND2.
-		groups: ['V', 'STEPV', 'KEY', 'RISK', 'HAB', 'QUIZ', 'END', 'HAND', 'RESC', 'TWIN', 'WCEL', 'TIME', 'PLAT', 'EFRT', 'RELS', 'RND2'],
+		groups: ['V', 'STEPV', 'KEY', 'RISK', 'HAB', 'QUIZ', 'END'],
 		prefixes: ['V0-', 'V1-', 'V2-', 'V3-', 'V4-', 'V5-', 'V6-', 'V7-', 'W0-', 'W2-', 'W3-', 'W4-'],
 		chunk: 'boot-u02',
 		why: 'SCRIPT sections 38-39 and 45 (route V, `?preview=1&u02=1`)',
+	},
+	{
+		name: 'hands',
+		out: 'src/lesson/strings-hands.js',
+		// D-062 (byte gate): the hands-on prompt groups of SCRIPT 46-47 load only with `hands=1`, in the lazy chunk
+		// `hands` (src/lesson/hands-beats.js imports this pack), so the route V start bundle does not carry them.
+		groups: ['HAND', 'RESC', 'TWIN', 'WCEL', 'TIME', 'PLAT', 'EFRT', 'RELS', 'RND2'],
+		prefixes: [],
+		chunk: 'hands',
+		why: 'SCRIPT sections 46-47 (the hands-on beats, `hands=1`)',
 	},
 ];
 

@@ -29,7 +29,15 @@
  * { hA, hB, kA, kB, A, B (each twin's chips as a key), same, unchanged (the
  * lab's own findings: identical chips; the chips of the result before) },
  * reruns, skipped, byLab (after a Skip: the last run is the lab's own
- * finished run with the chips that lay in the slots) }.
+ * finished run with the chips that lay in the slots) }. T-012 (plain counts,
+ * never shown, never a score; `byModel` = the surface's own end state
+ * stood in for the hands): `v4.h5` { firstS, atS, handS (seconds with the
+ * white cell in a hand), beatS, acts, supply, swallowed, byHand, handedOn,
+ * called, ending, load, letGo, seamMiss, byModel, skipped }; `v4.h6`
+ * { firstS, atS, beatS, acts, readings, wheel (takes of the wheel), widths
+ * { 25, 45, 65 } as the caliper showed them, turns, wiped, byModel, skipped };
+ * `v4.h7` { firstS, atS, beatS, acts, taken, placed, carried (let go off the
+ * crack), presses (on the copy), placeS, byModel, skipped }.
  * A six-digit log code (LIM.pan.1) lets the teacher match a worksheet to a
  * headset.
  */

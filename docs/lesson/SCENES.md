@@ -482,6 +482,44 @@ driver's, not a student's. Nothing on a headset.
 6. The Skip chip of H8-01 counts the slice's `band-out` events: if a Calm press during the hold is still reported as
    one (bio defect 9, in xr's and sim's hands), it counts towards the chip until that is fixed there.
 
+### Y.9 T-012: H5-01, H6-01, H7-01 (steps 3-5 by hand; SCRIPT 47; bio 2026-12-12 hands-phase2 Parts 1-3)
+
+Scripts in `src/lesson/hands-beats.js` (one caption at a time, no page turn; the strings pack
+`src/lesson/strings-hands.js` loads with them in the lazy chunk `hands`), plan rows in `src/lesson/plan-u02.js`. Each
+beat stands BEFORE the V4 steps it replaces and gives way to them when its surface is missing or says no (5 s).
+
+| Beat | In place of | Surface (feature-detected) | Completes when (every act deliberate) | Skip |
+|---|---|---|---|---|
+| H5-01 step 3 | W4-03 | `world.hands.white` at L3W (the close-up of W4-02, or entered from the section at 15 on route hands) | cell-taken && cell-in && a swallow && FULL (typical supply: whatever the hand does) && the three called (or 12 s), then WCEL.fbr.6, WCEL.fbr.7 LAST; one fade back to the section | `white.skip()` under one cover + WCEL.fbr.4, .6, .7 not yet shown |
+| H6-01 step 4 | W4-04 | `world.hands.time` at L3, `enter({ fromAge })` = the section's age in 25..45, else 25 under one cover | measured (the "before") && stop 45 && measured B && stop 65 && measured B && wipe-done, then TIME.fbr.5, .6 and TIME.pan.1 + .2 >= 8 s | `time.skip()` under one cover + TIME.fbr.2, .3, .6 (after a .5), the term |
+| H7-01 step 5 | W5-01, W6-01, W6-02 (`s3=play` only) | `world.hands.platelets` at L3 inside the "what if" | «Энд үзэх» && tear && 3 platelet-held (plug-start) && blocked && callback, lines to PLAT.fbr.9, PLAT.fbr.10 with V.note.16 >= 4 s, tray away, the embolus drawing with PLAT.fbr.11, .12 (>= 8 s) | `platelets.skip()` under one cover (or the V4 blocked state) + PLAT.fbr.4, .9, .10 not yet shown |
+
+Lines in order: H5 WCEL.cap.1 (with «Өсгөлт») -> cap.2 -> fbr.1 -> cap.3 -> fbr.2 (2nd swallow) -> fbr.3 (3rd swallow or
+6 waiting) -> fbr.4 (FULL) -> fbr.5 (the arrivals) -> fbr.6 (term) -> fbr.7. H6 TIME.cap.2 -> tmpl.1 {W} (the before;
+the wheel is locked until it is measured, so the before comes before TIME.cap.1) -> cap.1 -> [45] cap.2 -> tmpl.1 ->
+fbr.1 -> fbr.2 (term) -> cap.1 -> [65] cap.2 -> tmpl.1 -> fbr.3 (-> fbr.4 main) -> cap.3 -> fbr.5 -> fbr.6 (-> fbr.7
+main) -> pan.1 -> pan.2. H7 [entry page, cue in the tray's cover, crack 2.5 s later] V5-91.pan.1 -> PLAT.cap.1 -> cap.2
+(PLAT.fbr.1 once between when a platelet is carried on) -> fbr.2 -> fbr.3 -> [shut] fbr.4 -> fbr.5 -> [copy] cap.3 ->
+fbr.6 (HAND.cap.6 line 1 without an H1 pinch) -> fbr.7 (at once on a press on the copy) -> fbr.8 -> fbr.9 -> fbr.10 ->
+[earlier picture] fbr.11 -> fbr.12. Strip notes are pinned per line (H5: V.note.4 in turn with NOTE.note.17,
+WCEL.note.2, from the first swallow WCEL.note.1; H6: NOTE.note.7 / TIME.note.1 in the layer, NOTE.note.12 and V.note.19
+at the stops; H7: NOTE.note.33, NOTE.note.19 with the crack, PLAT.note.1 / .2 with the tray, STEPV.note.5 from the shut,
+HAND.note.1 with the copy, V.note.16 after PLAT.fbr.9). No count, no reward cue; the lesson plays only the RC-15 cue.
+Hint asks to the world (`hands.hint(what, level)`): 'white-take', 'white-in', 'white-swallow', 'measure', 'turn',
+'wipe', 'platelet'; hint 1 also puts the row WCEL.h1.1 / TIME.h1.1 / PLAT.h1.1 in the page's hint line.
+
+Log (`v4.h5` / `h6` / `h7`, never shown, never a score): h5 { firstS, atS, handS, beatS, acts, supply, swallowed, byHand,
+handedOn, called, ending, load, letGo, seamMiss, byModel, skipped }; h6 { firstS, atS, beatS, acts, readings, wheel,
+widths { 25, 45, 65 } as shown, turns, wiped, byModel, skipped }; h7 { firstS, atS, beatS, acts, taken, placed, carried,
+presses, placeS, byModel, skipped }. The calm panel's "as a diagram" during H7: the beat gives way, W5-91 then W6-01 /
+W6-02 (V4).
+
+Route `hands` (design seconds, the demo's): W0-01 10, H0-01 20, H1-01 80, W3-01 45, H5-01 70, H6-01 80, H7-01 100, H8-01
+115, HT-01 80, W12-01 20 = 620 s (10:20) without the H8 replay and a twin rerun. The ride no longer sets the blocked
+section when H5-H7 are played (H5 needs the section at 15; H7 leaves it blocked for H8). If 10 minutes is a hard limit,
+cut first the H8 replay on this route (`V5_H8.replayOn`, about 35 s), then the embolus picture of H7 on this route
+(about 10 s; the teacher says it, bio 3.4's alternative). Measured on the stand-in: Y.10.
+
 ## X. Route V4 as built: the teacher's lesson in the seen story (T-010, 2026-12-11; replaces W on `?preview=1&u02=1`)
 
 Design: `docs/lesson/V4-TEACHER-PLAN.md` 2.2 (option A) as amended by bio `docs/reviews/bio-2026-12-11-v4-script.md`

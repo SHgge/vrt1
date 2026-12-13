@@ -168,6 +168,7 @@ const CHOICE = {
 	// «Үргэлжлүүлэх»), «Судсанд орох», «Дуусгах»; the diagram / bridge pages.
 	'W3-01': ['ride-go', 'true-blood'],
 	'W5-01': ['s3-here', 'continue'],
+	'H7-01': ['s3-here'],
 	'W5-90': ['continue'],
 	'W8-01': ['enter-artery', 'ride-go', 'continue'],
 	// Route V4 (T-010, V4-TEACHER-PLAN 2.2): «Эхлэх», «Харьцуулах», the
@@ -185,7 +186,11 @@ const CHOICE = {
 /** Steps with a ride page (the `ridewin=1` swap). */
 const RIDE_STEPS = new Set(['V3-02', 'V5-02', 'V6-03', 'W3-01', 'W8-01']);
 /** Route V5 hand beats (src/lesson/hands-beats.js, `hands=1`). */
-const HANDS_STEPS = new Set(['H0-01', 'H1-01', 'H8-01', 'HT-01']);
+const HANDS_STEPS = new Set(['H0-01', 'H1-01', 'H5-01', 'H6-01', 'H7-01', 'H8-01', 'HT-01']);
+/** The world part of each beat that has one (`world.hands.<part>`). */
+const HANDS_PART = { 'H5-01': 'white', 'H6-01': 'time', 'H7-01': 'platelets', 'H8-01': 'rescue', 'HT-01': 'twin' };
+/** The line of each beat at which `hs=world` does the hands' work by the surface's own `skip()`. */
+const HANDS_WORLD_AT = { 'H5-01': 'WCEL.cap.1', 'H6-01': 'TIME.cap.2', 'H7-01': 'PLAT.cap.2', 'H8-01': 'RESC.fbr.6', 'HT-01': 'TWIN.cap.1' };
 /** The first line of a row as it stands on screen (a template's first line
  *  carries no placeholder in the rows used here). */
 const firstOf = (id) => (!META[id] ? null : !META[id].placeholders ? lines(id)[0] : META[id].lines === 1 ? TEMPLATES[id] : TEMPLATES[`${id}/1`]);
@@ -475,12 +480,274 @@ function makeHandsStub(stage, { fallS = 2.5, floorS = 1.5, backS = 2, refuse = f
 		} else return false;
 		return true;
 	}
+	// T-012 H5 (`hands.white` over src/scenes/hands-white.js): the cell rolls
+	// 1 s and stops; taken; through a seam 1 s after the squeeze; a swallow
+	// 0.4 s after a squeeze (or by itself after 2 s idle, the assist); one
+	// hand-on after the 2nd; FULL at 5, rest 0.5 s, three called 0.6 s apart,
+	// then done. The supply only sets the start (typical: it fills).
+	const W = { ready: false, busy: false, in: false, t0: 0 };
+	const freshWhite = (supply) => ({ supply, ending: null, load: 0, called: 0, waiting: 3, swallowed: 0, byHand: 0, byItself: 0, handedOn: 0, takenAt: -1, enteredAt: -1, skipped: false });
+	const whiteDone = (skipped) => {
+		white.done = true;
+		white.held = null;
+		const r = white.result;
+		r.ending = 'full';
+		r.skipped = skipped;
+		say('white-done', { supply: r.supply, ending: 'full', load: r.load, called: r.called, waiting: r.waiting, skipped });
+	};
+	const swallowed = (byHand) => {
+		const r = white.result;
+		W.busy = false;
+		if (!white.active || white.done || r.load >= 5) return;
+		r.load++;
+		r.swallowed++;
+		r[byHand ? 'byHand' : 'byItself']++;
+		r.waiting = Math.min(10, 3 + r.swallowed);
+		say('swallow', byHand ? { action: true, load: r.load, byHand: true } : { load: r.load, byHand: false });
+		if (r.swallowed === 2 && !r.handedOn)
+			later(0.3, () => {
+				r.load--;
+				r.handedOn++;
+				say('handed-on', { load: r.load });
+			});
+		if (r.load < 5) return;
+		say('cell-full', { load: 5 });
+		white.held = null;
+		later(0.5, () => say('cell-rest'));
+		for (let n = 1; n <= 3; n++)
+			later(0.5 + 0.6 * n, () => {
+				r.called = n;
+				say('called', { n });
+				if (n === 3) later(0.4, () => whiteDone(false));
+			});
+	};
+	const assist = () => {
+		if (!white.active || white.done || white.result.load >= 5) return;
+		if (!W.busy && W.in) {
+			W.busy = true;
+			later(0.4, () => swallowed(false));
+		}
+		later(2, assist);
+	};
+	const white = {
+		active: false,
+		done: false,
+		held: null,
+		supply: null,
+		result: freshWhite('typical'),
+		enter(o = {}) {
+			calls.push(`white.enter ${JSON.stringify(o)}`);
+			if (refuse) return false;
+			clear();
+			Object.assign(W, { ready: false, busy: false, in: false });
+			Object.assign(white, { active: true, done: false, held: null, supply: o.supply || 'typical', result: freshWhite(o.supply || 'typical') });
+			later(1, () => {
+				W.ready = true;
+				say('cell-ready');
+			});
+			return true;
+		},
+		leave() {
+			calls.push('white.leave');
+			clear();
+			Object.assign(white, { active: false, held: null });
+		},
+		skip() {
+			calls.push('white.skip');
+			if (!white.active) return false;
+			if (white.done) return true;
+			clear();
+			Object.assign(white.result, { load: 5, called: 3, waiting: 6, swallowed: Math.max(5, white.result.swallowed), takenAt: 0, enteredAt: 0 });
+			whiteDone(true);
+			return true;
+		},
+		status: () => ({ active: white.active, done: white.done, held: white.held, result: { ...white.result }, stub: true }),
+	};
+	/** The hand at the white cell: 'take' | 'in' | 'swallow'. */
+	function actWhite(what) {
+		const hand = 'right';
+		const r = white.result;
+		if (!white.active || white.done) return false;
+		if (what === 'take' && W.ready && !white.held && r.load < 5) {
+			white.held = hand;
+			r.takenAt = r.takenAt < 0 ? 1 : r.takenAt;
+			say('cell-taken', { action: true, hand });
+		} else if (what === 'in' && white.held && !W.in && !W.busy) {
+			W.busy = true;
+			later(1, () => {
+				W.busy = false;
+				W.in = true;
+				r.enteredAt = 2;
+				say('cell-in', { action: true, hand, seam: 2 });
+				later(2, assist);
+			});
+		} else if (what === 'swallow' && W.in && !W.busy && r.load < 5) {
+			W.busy = true;
+			later(0.4, () => swallowed(true));
+		} else return false;
+		return true;
+	}
+	// T-012 H6 (`hands.time` over src/scenes/hands-time.js): the readings are
+	// the sim's values (3,0 / 3,0 / 0,8); the age runs 5 years a second while
+	// the wheel turns, to the stops 45 and 65; the wipe is done 0.8 s after it starts.
+	const T = { step: 'idle', age: 25, turning: false };
+	const time = {
+		active: false,
+		done: false,
+		result: { widths: { 25: null, 45: null, 65: null }, turns: 0, seconds: 0, wipeMetres: 0 },
+		enter(o = {}) {
+			calls.push(`time.enter ${JSON.stringify(o)}`);
+			if (refuse) return false;
+			clear();
+			Object.assign(T, { step: 'before', age: Number.isFinite(o.fromAge) ? o.fromAge : 25, turning: false });
+			Object.assign(time, { active: true, done: false, result: { widths: { 25: null, 45: null, 65: null }, turns: 0, seconds: 0, wipeMetres: 0 } });
+			return true;
+		},
+		leave() {
+			calls.push('time.leave');
+			clear();
+			time.active = false;
+		},
+		skip() {
+			calls.push('time.skip');
+			if (!time.active) return false;
+			if (time.done) return true;
+			clear();
+			Object.assign(time.result.widths, { 25: 3, 45: 3, 65: 0.75 });
+			Object.assign(T, { step: 'done', age: 65, turning: false });
+			time.done = true;
+			say('time-done', { skipped: true });
+			return true;
+		},
+		status: () => ({ active: time.active, done: time.done, step: T.step, age: T.age, result: JSON.parse(JSON.stringify(time.result)), stub: true }),
+	};
+	/** The hand at the time wheel and the far section: 'measure' | 'turn' | 'wipe'. */
+	function actTime(what) {
+		const hand = 'right';
+		if (!time.active || time.done) return false;
+		const read = (station, mm, text) => say('measured', { action: true, hand, age: T.age, station, mm, text });
+		if (what === 'measure' && T.step === 'before') {
+			time.result.widths[25] = 3;
+			read('A', 3, '3,0');
+			T.step = 'turn';
+		} else if (what === 'measure' && T.step === 'stop') {
+			const mm = T.age >= 65 ? 0.75 : 3;
+			time.result.widths[T.age >= 65 ? 65 : 45] = mm;
+			read('B', mm, T.age >= 65 ? '0,8' : '3,0');
+			T.step = T.age >= 65 ? 'wipe' : 'turn';
+		} else if (what === 'turn' && T.step === 'turn' && !T.turning) {
+			T.turning = true;
+			say('wheel-taken', { action: true, hand, how: 'near' });
+			const stopAt = T.age < 45 ? 45 : 65;
+			const tick = () => {
+				T.age = Math.min(stopAt, T.age + 5);
+				time.result.turns = Math.floor((T.age - 25) / 10);
+				say('age', { age: T.age });
+				if (T.age < stopAt) return later(1, tick);
+				T.turning = false;
+				T.step = 'stop';
+				say('stop', { age: stopAt, hand });
+			};
+			later(1, tick);
+		} else if (what === 'wipe' && T.step === 'wipe') {
+			T.step = 'wiping';
+			say('wipe-start', { action: true, hand });
+			later(0.8, () => {
+				time.result.wipeMetres = 0.2;
+				T.step = 'done';
+				time.done = true;
+				say('wipe-done', { action: true, hand });
+				say('time-done', { skipped: false });
+			});
+		} else return false;
+		return true;
+	}
+	// T-012 H7 (`hands.platelets` over src/scenes/hands-platelets.js): the
+	// crack 2.5 s after `enter`; a chip let go off the patch is carried on; the
+	// third that holds starts the plug, shut 4 s later (the sim's 14 s, short
+	// here), the copy's callback 2 s after the shut (6 s), done 1 s later.
+	const plates = {
+		active: false,
+		done: false,
+		phase: 'off',
+		result: { placed: 0, carried: 0, beforeCrack: 0, joined: 0, presses: 0, seconds: 0, placeSeconds: -1, shutAt: -1, skipped: false },
+		enter() {
+			calls.push('platelets.enter');
+			if (refuse) return false;
+			clear();
+			Object.assign(plates, { active: true, done: false, phase: 'wait', result: { placed: 0, carried: 0, beforeCrack: 0, joined: 0, presses: 0, seconds: 0, placeSeconds: -1, shutAt: -1, skipped: false } });
+			later(2.5, () => {
+				plates.phase = 'place';
+				say('tear');
+			});
+			return true;
+		},
+		leave() {
+			calls.push('platelets.leave');
+			clear();
+			Object.assign(plates, { active: false, phase: 'off' });
+		},
+		skip() {
+			calls.push('platelets.skip');
+			if (!plates.active) return false;
+			if (plates.done) return true;
+			clear();
+			Object.assign(plates, { phase: 'done', done: true });
+			Object.assign(plates.result, { shutAt: 1, skipped: true });
+			say('platelets-done', { skipped: true });
+			return true;
+		},
+		status: () => ({ active: plates.active, done: plates.done, phase: plates.phase, result: { ...plates.result }, stub: true }),
+	};
+	/** The hand at the platelet tray and the copy: 'stray' (let go off the patch) | 'place' | 'press'. */
+	function actPlates(what) {
+		const hand = 'right';
+		const r = plates.result;
+		if (!plates.active) return false;
+		if ((what === 'stray' || what === 'place') && plates.phase === 'place') {
+			say('platelet-taken', { action: true, hand, how: 'near' });
+			if (what === 'stray') {
+				r.carried++;
+				say('carried-on', { action: true, hand });
+				return true;
+			}
+			r.placed++;
+			say('platelet-held', { action: true, hand, n: r.placed });
+			if (r.placed < 3) return true;
+			plates.phase = 'plug';
+			r.placeSeconds = 3;
+			say('plug-start');
+			later(4, () => {
+				plates.phase = 'blocked';
+				r.shutAt = 4;
+				say('blocked');
+				later(2, () => {
+					say('callback');
+					later(1, () => {
+						plates.phase = 'done';
+						plates.done = true;
+						say('platelets-done', { skipped: false });
+					});
+				});
+			});
+		} else if (what === 'press' && (plates.phase === 'blocked' || plates.phase === 'done') && !r.presses) {
+			r.presses++;
+			say('cannot-open', { action: true, hand });
+		} else return false;
+		return true;
+	}
 	return {
 		on: true,
 		stub: true,
 		heart,
 		rescue,
 		twin,
+		white,
+		time,
+		platelets: plates,
+		actWhite,
+		actTime,
+		actPlates,
 		onboard() {
 			calls.push('onboard');
 			pair = true;
@@ -493,7 +760,7 @@ function makeHandsStub(stage, { fallS = 2.5, floorS = 1.5, backS = 2, refuse = f
 			calls.push('clearOnboard');
 			pair = false;
 		},
-		status: () => ({ on: true, stub: true, onboarded, heart: heart.status(), rescue: rescue.status(), twin: twin.status() }),
+		status: () => ({ on: true, stub: true, onboarded, heart: heart.status(), rescue: rescue.status(), twin: twin.status(), white: white.status(), time: time.status(), platelets: plates.status() }),
 		actRescue,
 		actTwin,
 		/** The driver's "hand". Each act only when the surface is in the state for it. */
@@ -528,7 +795,7 @@ function makeHandsStub(stage, { fallS = 2.5, floorS = 1.5, backS = 2, refuse = f
 			} else return false;
 			return true;
 		},
-		report: () => ({ calls: calls.slice(), said: said.slice(), onboarded, heart: heart.status(), rescue: rescue.status(), twin: twin.status() }),
+		report: () => ({ calls: calls.slice(), said: said.slice(), onboarded, heart: heart.status(), rescue: rescue.status(), twin: twin.status(), white: white.status(), time: time.status(), platelets: plates.status() }),
 	};
 }
 /** Route V steps that run a scene-0 step's script (src/scenes/u02-lesson.js). */
@@ -895,14 +1162,25 @@ export function startDevScene(globals, frameHooks, options) {
 	// strip's note (report `u02.hands.trace`).
 	const handTrace = [];
 	if (lesson.u02) {
-		const rowIds = Object.keys(META).filter((k) => /^(HAND|RESC|TWIN)\.(cap|pan|fbr|fig|tmpl|btn)\./.test(k)).concat(['HAB.card.1', 'HAB.card.2', 'HAB.card.3', 'RISK.card.9', 'RISK.card.10', 'RISK.fbw.4', 'S5-05.pan.1']);
-		const noteIds = Object.keys(META).filter((k) => META[k].kind === 'note');
+		// D-062: the hands-on rows (src/lesson/strings-hands.js) register only when the lazy chunk
+		// `hands` has loaded, so the ids are read at the first page of a hand step, never before.
+		let rowIds = null;
+		let noteIds = null;
+		const traceIds = () => {
+			if (!rowIds) {
+				rowIds = Object.keys(META)
+					.filter((k) => /^(HAND|RESC|TWIN|WCEL|TIME|PLAT)\.(cap|pan|fbr|fig|tmpl|btn|h1)\./.test(k))
+					.concat(['HAB.card.1', 'HAB.card.2', 'HAB.card.3', 'RISK.card.9', 'RISK.card.10', 'RISK.fbw.4', 'S5-05.pan.1', 'NOTE.note.33', 'V5-91.pan.1']);
+				noteIds = Object.keys(META).filter((k) => META[k].kind === 'note');
+			}
+			return rowIds;
+		};
 		stage.onShow(() => {
 			const cur = engine.current;
 			const sh = stage.shown;
 			if (!cur || !sh || !HANDS_STEPS.has(cur.step)) return;
 			const l = sh.content.lines || sh.content.body || [];
-			const id = rowIds.find((k) => firstOf(k) === l[0]) || l[0] || '-';
+			const id = traceIds().find((k) => firstOf(k) === l[0]) || l[0] || '-';
 			const rec = { step: cur.step, t: round1(engine.state().lessonActive), row: META[id] && META[id].placeholders ? `${id} «${l[l.length - 1]}»` : id, buttons: [], note: null };
 			handTrace.push(rec);
 			// (The page's buttons and the strip's note as they stand a moment later.)
@@ -1643,6 +1921,41 @@ export function startDevScene(globals, frameHooks, options) {
 			} else if (is('HAND.cap.7')) act('release');
 			return true;
 		}
+		if (step === 'H5-01') {
+			const w = handStub.white;
+			// No block yet: the close-up's fade (decide()).
+			if (!w.active) return false;
+			if (!paced()) return true;
+			if (is('WCEL.cap.1')) handStub.actWhite('take');
+			else if (is('WCEL.cap.2')) handStub.actWhite('in');
+			// From WCEL.cap.3 on the hand goes on swallowing while the lines are read (the assist feeds it too).
+			else if (is('WCEL.cap.3') || driver.h5Swallow) {
+				driver.h5Swallow = true;
+				handStub.actWhite('swallow');
+			}
+			return true;
+		}
+		if (step === 'H6-01') {
+			if (!handStub.time.active) return false;
+			if (!paced()) return true;
+			if (is('TIME.cap.2')) handStub.actTime('measure');
+			else if (is('TIME.cap.1')) handStub.actTime('turn');
+			else if (is('TIME.cap.3')) handStub.actTime('wipe');
+			return true;
+		}
+		if (step === 'H7-01') {
+			// No tray: the entry page «Энд үзэх» and the embolus pictures (decide()).
+			if (!handStub.platelets.active) return false;
+			if (!paced()) return true;
+			if (is('PLAT.cap.2')) {
+				// One chip let go off the patch first (PLAT.fbr.1), then three on it.
+				if (!driver.h7Stray) {
+					driver.h7Stray = true;
+					handStub.actPlates('stray');
+				} else handStub.actPlates('place');
+			} else if (is('PLAT.cap.3')) handStub.actPlates('press');
+			return true;
+		}
 		if (step === 'HT-01') {
 			const lab = handStub.twin;
 			// No lab yet: the closing page of the "what if" (decide()).
@@ -1686,7 +1999,7 @@ export function startDevScene(globals, frameHooks, options) {
 	 */
 	function handWorldAct(step) {
 		const h = lesson.u02.world.hands || {};
-		const part = step === 'H8-01' ? h.rescue : h.twin;
+		const part = h[HANDS_PART[step]];
 		if (!part || part.active !== true) return false;
 		const c = stage.shown ? stage.shown.content : null;
 		const first = c ? (c.lines ? c.lines[0] : c.body ? c.body[0] : null) : null;
@@ -1697,8 +2010,9 @@ export function startDevScene(globals, frameHooks, options) {
 			const ok = call();
 			(result.handsByWorld = result.handsByWorld || []).push(`${step} ${ok === false ? 'refused' : 'done'}`);
 		};
-		if (step === 'H8-01' && is('RESC.fbr.6') && part.done !== true) once(() => part.skip());
-		else if (step === 'HT-01' && is('TWIN.cap.1') && part.phase === 'setup') once(() => part.skip());
+		if (step === 'HT-01') {
+			if (is('TWIN.cap.1') && part.phase === 'setup') once(() => part.skip());
+		} else if (is(HANDS_WORLD_AT[step]) && part.done !== true) once(() => part.skip());
 		return true;
 	}
 
@@ -1841,7 +2155,7 @@ export function startDevScene(globals, frameHooks, options) {
 			if (lesson.u02 && cur && HANDS_STEPS.has(cur.step) && !isWorldFadeRunning() && getSessionState().mode === 'running') {
 				let handled = true;
 				if (handStub && !(skips.has(cur.step) && !skipped.has(cur.step))) handled = handStubAct(cur.step);
-				else if (!handStub && HS.has('world') && !skips.has(cur.step) && (cur.step === 'H8-01' || cur.step === 'HT-01')) handled = handWorldAct(cur.step);
+				else if (!handStub && HS.has('world') && !skips.has(cur.step) && HANDS_PART[cur.step]) handled = handWorldAct(cur.step);
 				else if (!skipped.has(cur.step)) {
 					// The world's own surface (and `skips=` on the stand-in): the
 					// rescue's tray and the twin lab are let in first (the lesson's
@@ -1852,7 +2166,7 @@ export function startDevScene(globals, frameHooks, options) {
 					// its slots and the result's lines). A surface that does not come
 					// within about 20 s is skipped as it stands.
 					const h = lesson.u02.world.hands || {};
-					const part = cur.step === 'H8-01' ? h.rescue : cur.step === 'HT-01' ? h.twin : null;
+					const part = HANDS_PART[cur.step] ? h[HANDS_PART[cur.step]] : null;
 					driver.handWait = driver.handWaitStep === cur.step ? driver.handWait + 1 : 0;
 					driver.handWaitStep = cur.step;
 					if (part && part.active !== true && driver.handWait < 400) handled = false;
@@ -2023,6 +2337,12 @@ export function startDevScene(globals, frameHooks, options) {
 		result.wallS = round1((performance.now() - t0) / 1000);
 		result.ok = result.errors.length === 0 && (lesson.ended || !!stopAt || !!driver.earlyStop);
 		console.log(`[PLAY] ${JSON.stringify({ ok: result.ok, errors: result.errors, scenes: result.scenes, steps: result.steps.map((x) => `${x.id} ${x.status} a${x.active} m${x.modelS}/${x.target}`) })}`);
+		// Route V5 hand beats: the lines as they came and what the beats logged, also in the console
+		// (a run cut short by the capture's timeout keeps them).
+		if (result.u02 && result.u02.hands && result.u02.hands.lesson && result.u02.hands.lesson.flag) {
+			const h = result.u02.hands;
+			console.log(`[PLAY-HANDS] ${JSON.stringify({ trace: h.trace, h5: h.lesson.h5, h6: h.lesson.h6, h7: h.lesson.h7, h8: h.lesson.h8 ? { runs: (h.lesson.h8.runs || []).length } : null, ht: h.lesson.ht ? { runs: (h.lesson.ht.runs || []).length } : null, failed: h.lesson.failed, skipped: h.skippedByHandle, byWorld: h.byWorld })}`);
+		}
 	}
 
 	const ready = (async () => {

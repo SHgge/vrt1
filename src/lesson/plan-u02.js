@@ -31,9 +31,14 @@
  * W9-01 and W10-01. `beat` names the hand beat a step belongs to: the beat
  * itself (`hands: true`) and the V4 steps it stands for (`hands: false`);
  * the V4 step is played whenever its beat cannot be (no world surface).
+ * T-012 (D-060; SCRIPT 47; bio 2026-12-12 hands-phase2): H5-01 "be the
+ * white cell" in place of W4-03, H6-01 "turn time, measure, wipe" in place
+ * of W4-04, H7-01 "be the platelets" in place of W5-01, W6-01 and W6-02
+ * (`s3=play` only; the embolus as the earlier picture inside it).
  * The link preset `route=hands` (with `hands=1`; else it is `demo`) is the
- * short hands-on route: W0-01, H0-01, H1-01, the ride W3-01, the blocked
- * section for H8-01, HT-01, the end W12-01, on the demo's seconds.
+ * short hands-on route: W0-01, H0-01, H1-01, the ride W3-01, H5-01, H6-01,
+ * H7-01, H8-01 (from the blocked section H7 leaves), HT-01, the end W12-01,
+ * on the demo's seconds.
  *
  * Gate: used ONLY with `?preview=1&u02=1` (u02FromLocation in route.js),
  * in the boot chunk `boot-u02` with src/scenes/u02-lesson.js and the route
@@ -159,7 +164,7 @@ export const V4_QUIZ = Object.freeze({ count: 5, key: Object.freeze({ 1: 'b', 2:
 /** The step plate (D-054 (2), UI_RULES J.21 ruling 7): the teacher's step
  *  of a beat (1-5, STEPV.plate.n), or a chapter (V.plate.k, drawn icon). */
 export const V4_PLATE = Object.freeze({
-	steps: Object.freeze({ 'W4-01': 1, 'W4-02': 2, 'W4-03': 3, 'W4-04': 4, 'W5-01': 5, 'W5-91': 5, 'W5-90': 5, 'W6-01': 5, 'W6-02': 5 }),
+	steps: Object.freeze({ 'W4-01': 1, 'W4-02': 2, 'W4-03': 3, 'W4-04': 4, 'W5-01': 5, 'W5-91': 5, 'W5-90': 5, 'W6-01': 5, 'W6-02': 5, 'H5-01': 3, 'H6-01': 4, 'H7-01': 5 }),
 	chapters: Object.freeze({ W0: 1, W1: 2, W2: 3, W3: 4, W7: 5, W8: 6, W9: 7, W10: 8, W11: 9, W12: 10 }),
 });
 
@@ -312,6 +317,26 @@ export const U02_STEPS = Object.freeze([
 		strip: ['STEPV.note.1a', 'STEPV.note.1b'],
 		completes: "lever(time) stop at the close-up's last age (main, short three stretches to 25; demo one to 18.75); STEPV.exp.2 at that stop (its reading time); SND-STATE stop at each stop (never SND-UI-DONE)",
 	},
+	// V5 (hands=1): H5 "be the white cell" in place of W4-03 (SCRIPT 47.1, bio
+	// Part 1): at the wall close-up the hand leads ONE white cell (taken where
+	// it stopped, squeezed between two lining cells, swallowing); the TYPICAL
+	// supply fills it whatever the hand does; it calls three more. One line at
+	// a time, WCEL.fbr.7 last; no count, no cue. Then one fade to the section.
+	{
+		id: 'H5-01',
+		moment: 'W4',
+		tier: 'SHORT',
+		t: { main: 85, short: 80, demo: 70 },
+		on: ALL_H,
+		hands: true,
+		beat: 'H5-01',
+		level: 'L3W',
+		step: 3,
+		rows: ['WCEL.cap.1', 'WCEL.cap.2', 'WCEL.cap.3', 'WCEL.h1.1', ...RANGE(7).map((n) => `WCEL.fbr.${n}`), 'STEPV.plate.3', 'STEPV.badge.3', 'STEPV.ttl.3'],
+		strip: ['V.note.4', 'WCEL.note.1', 'WCEL.note.2', 'NOTE.note.17'],
+		completes:
+			'(L3W: the close-up of W4-02, or entered from the section at 15) && hands(cell-taken) && hands(cell-in) && hands(swallow) && FULL (hands(cell-full), the typical supply: whatever the hand does) && the three called (or V5_H5.calledS), then WCEL.fbr.6 and WCEL.fbr.7 LAST; no cue; skip = white.skip() under one cover + WCEL.fbr.4, .6, .7 (those not shown); then one fade to the section',
+	},
 	// Step 3: a white cell from the blood rolls along the patch, stops, is pressed, goes in
 	// (V.note.4 alone on the strip, J.22 ruling 3); one fade back to the section; hold to 35.
 	{
@@ -320,11 +345,31 @@ export const U02_STEPS = Object.freeze([
 		tier: 'SHORT',
 		t: { main: 60, short: 55, demo: 35 },
 		on: ALL,
+		hands: false,
+		beat: 'H5-01',
 		level: 'L3W',
 		step: 3,
 		rows: ['W4-03.cap.1', 'W4-03.h1.1', 'V4-02.cap.2', 'STEPV.exp.3', 'STEPV.plate.3', 'STEPV.badge.3', 'STEPV.ttl.3'],
 		strip: ['V.note.4'],
 		completes: 'select(Cell_White_Closeup) (while it rolls the press waits for its stop) && white_in (STUCK) -> one fade back to the section at the close-up age -> lever(time) stop at 35; STEPV.exp.3 at 35',
+	},
+	// V5 (hands=1): H6 "turn time, measure, wipe" in place of W4-04 (SCRIPT
+	// 47.2, bio Part 2): the student's own "before" at 25 on the caliper, the
+	// time wheel to 45 and 65 (a measure at each stop), the wipe at 65, the term.
+	{
+		id: 'H6-01',
+		moment: 'W4',
+		tier: 'SHORT',
+		t: { main: 100, short: 85, demo: 80 },
+		on: ALL_H,
+		hands: true,
+		beat: 'H6-01',
+		level: 'L3',
+		step: 4,
+		rows: ['TIME.cap.1', 'TIME.cap.2', 'TIME.cap.3', 'TIME.h1.1', 'TIME.tmpl.1', ...RANGE(7).map((n) => `TIME.fbr.${n}`), 'TIME.pan.1', 'TIME.pan.2', 'STEPV.plate.4', 'STEPV.badge.4', 'STEPV.ttl.4'],
+		strip: ['NOTE.note.7', 'NOTE.note.12', 'V.note.19', 'TIME.note.1'],
+		completes:
+			'hands(measured) the "before" (TIME.tmpl.1 {W} = the module\'s own reading) && hands(stop 45) && hands(measured B at 45) && hands(stop 65) && hands(measured B at 65) && hands(wipe-done), then TIME.fbr.5 -> TIME.fbr.6 and TIME.pan.1 + TIME.pan.2 >= V5_H6.termS; skip = time.skip() under one cover + the owed lines (TIME.fbr.2, .3, .6, the term)',
 	},
 	// Step 4: the plaque grows (45: exp.4a, 65: exp.4b; demo 65: both); «Харьцуулах» 65 <-> 15 (main); KEY.ath.1.
 	{
@@ -333,11 +378,35 @@ export const U02_STEPS = Object.freeze([
 		tier: 'SHORT',
 		t: { main: 88, short: 60, demo: 40 },
 		on: ALL,
+		hands: false,
+		beat: 'H6-01',
 		level: 'L3',
 		step: 4,
 		rows: ['V4-02.cap.2', 'STEPV.exp.4a', 'STEPV.exp.4b', 'W4-04.cap.1', 'W4-04.btn.1', 'W4-04.call.1', 'W4-04.call.2', 'KEY.ath.1', 'STEPV.plate.4', 'STEPV.badge.4', 'STEPV.ttl.4'],
 		strip: ['V.note.19', 'NOTE.note.12'],
 		completes: 'lever(time) stops 45, 65 (demo 65) && (main) select(compare) twice: the section at 15 (W4-04.call.1), then back at 65 (W4-04.call.2), each one covered swap; then KEY.ath.1 >= V4_TIMES.keyTermS before W5 shows a page',
+	},
+	// V5 (hands=1, s3=play): H7 "be the platelets" in place of W5-01, W6-01
+	// and W6-02 (SCRIPT 47.3, bio Part 3): the "what if" entry, the announced
+	// tear (far), three platelets placed on the crack by the hand that stands
+	// for the flow, the clot by itself, the heart copy's callback, the heart
+	// attack, then the embolus as the EARLIER picture (W6-02's drawing).
+	{
+		id: 'H7-01',
+		moment: 'W5',
+		tier: 'SHORT',
+		t: { main: 120, short: 110, demo: 100 },
+		on: ALL_H,
+		s3: ['play'],
+		hands: true,
+		beat: 'H7-01',
+		level: 'L3',
+		step: 5,
+		rows: ['NOTE.note.33', 'S3-01.btn.1', 'V.calm.2', 'V5-91.pan.1', 'PLAT.cap.1', 'PLAT.cap.2', 'PLAT.cap.3', 'PLAT.h1.1', ...RANGE(12).map((n) => `PLAT.fbr.${n}`), 'HAND.cap.6', 'STRIP.fld.time.8', 'STEPV.plate.5', 'STEPV.badge.5', 'STEPV.ttl.5'],
+		lines: { 'HAND.cap.6': [1] },
+		strip: ['NOTE.note.33', 'NOTE.note.19', 'PLAT.note.1', 'PLAT.note.2', 'STEPV.note.5', 'HAND.note.1', 'V.note.16'],
+		completes:
+			'select(UI_S3_Here) (the Skip chip out on the page) && hands(tear) && hands(platelet-held) x3 (hands(plug-start)) && hands(blocked) && hands(callback), the lines to PLAT.fbr.9, setInfarctShown, PLAT.fbr.10 with V.note.16 >= V4_TIMES.infarctNoteS, the tray away, the embolus picture with PLAT.fbr.11, .12 (>= V5_H7.embolusS); no cue; skip = platelets.skip() under one cover (or the blocked state) + PLAT.fbr.4, .9, .10 (those not shown); calm "as a diagram": the beat gives way, W5-91 and W6-01 / W6-02 follow',
 	},
 	// W5 Step 5a: the cap cracks, the clot closes (the "what if"; plate 5 only after its entry)
 	{
@@ -346,6 +415,8 @@ export const U02_STEPS = Object.freeze([
 		tier: 'SHORT',
 		t: { main: 90, demo: 60 },
 		on: ALL,
+		hands: false,
+		beat: 'H7-01',
 		s3: ['play', 'diagram'],
 		level: 'L3',
 		step: 5,
@@ -391,6 +462,8 @@ export const U02_STEPS = Object.freeze([
 		tier: 'SHORT',
 		t: { main: 55, short: 45, demo: 45 },
 		on: ALL,
+		hands: false,
+		beat: 'H7-01',
 		s3: ['play', 'diagram'],
 		level: 'L2',
 		step: 5,
@@ -406,6 +479,8 @@ export const U02_STEPS = Object.freeze([
 		tier: 'SHORT',
 		t: { main: 20, short: 20 },
 		on: MS,
+		hands: false,
+		beat: 'H7-01',
 		s3: ['play', 'diagram'],
 		level: 'L2',
 		step: 5,
