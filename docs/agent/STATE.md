@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-13 22:25 +0800 | HEAD at update: 4babc93 | Branch: dev
+Updated: 2026-12-13 22:58 +0800 | HEAD at update: e5c73a8 | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#5): https://shgge.github.io/vrt1/ (Scenes 0-1); PR #5 merged 2026-12-13 (5a17ab3), deploy OK.
@@ -11,9 +11,7 @@ MODEL ROUTING (D-061, binding): docs/agent/MODEL_ROUTING.md + CLAUDE.md. Main se
   a `model:`; Fable only by explicit override; at most 3 agents at once; hand-backs in .claude/state/handbacks/.
 RELEASE TODAY (D-062): ALL GATES GREEN at 0bee9fa:
   - check.sh GREEN; route audits: hands=1 route=hands hs=world 36/36, hands=1 route=main hs=world 36/36, route=main 27/27.
-  - perf.sh --prod --state shell: GREEN, student JS gzip 501,086 <= 505,000; headset path 2,303,769 <= 2,400,000.
-  - bio release read docs/reviews/bio-2026-12-13-hands-phase2-release-read.md: H5 PASS, H6 PASS, H7 PASS WITH FIX (fixed 4682e24).
-  - release/2026-12-13 pushed and merged by the owner (PR #5).
+  - perf --prod GREEN (501,086); bio release read H5/H6 PASS, H7 PASS WITH FIX; pushed and merged by the owner (PR #5).
 T-012 (D-060) done except the headset check. ACTIVE: T-013 (D-063, owner's first try): docs/agent/tasks/T-013-owner-try-1.md
   - H1 pinch failed, HT stall, blockage by hand needs more to do, habits fuller, the ride needs a purpose.
   DONE: design b399b91; bio + SCRIPT 48 63f9081; strings 8a59603; H1 pinch + H1/HT stall fix af6309d (DC-100/101);
@@ -21,9 +19,10 @@ T-012 (D-060) done except the headset check. ACTIVE: T-013 (D-063, owner's first
   H9 bench 78e289f (28/28); H4 release 1701016 (38/38).
   H5-H8 grip/stall fix 4babc93. HOTFIX branch release/2026-12-13-fix @ 4babc93 (local): gates GREEN there - perf --prod
   501,134 <= 505,000; route=hands 36/36, hands main 36/36, V4 27/27. WAITING: owner's push OK.
-  RUNNING (marker set): xr H2 ride (new hands-ride.js); xr H7+ threads (hands-platelets.js). T-013-xr-{ride,threads}.md.
-  NEXT: one xr wiring agent (world.hands.bench / .release / .ride, H7+ threads:true; patches in hand-backs); lesson
-  scripts; qa rows; gates; bio read in place. Sim patch owed: ldl-release puff height 14 um (release hand-back).
+  H2 ride a4c4062 (37/37); sims fixes 299dd17, panorama e607072 (ride = option A, no white cell); H7+ threads fa8efd7
+  (54/54), e5c73a8. RUNNING (marker set): xr wiring (hands-world.js, u02-world.js, hands-hint.js) T-013-xr-wiring.md.
+  NEXT: lesson scripts H2/H4/H7+/H9 (hands-beats, plan-u02, u02-lesson; lesson patch in T-013-xr-threads.md); qa rows;
+  gates; bio read in place (sim open points below); release after the owner's OK.
   Sim open points for bio: caught red cells 3/5/8 as running totals; diabetes mark 'turned'; family token lines.
 HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree), `?preview=1&u02=1&hands=1&route=hands`.
 
