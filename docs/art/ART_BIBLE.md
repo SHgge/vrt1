@@ -5362,3 +5362,121 @@ close-up's fragment near the eye); xr (the block's lean and place on the tray, t
 knob against the glove); device: bio's Part 6 rows b, d, e, g. Not built here: the wipe test (nothing to draw: bio 2.4),
 the caliper as a held tool (replaced by the marks), H7's plug (the far section's).
 
+
+### V.17 The hands kit, part 3: habit bench, fibrin web, puffer and release marks, ride card (D-063; T-013, 2026-12-13, cell-lookdev-artist; desktop evidence only, device checks owed)
+
+One file, `src/bio/hands-kit3.js`, imported only from the lazy `hands` chunk (and the dev view `?dev=hands-kit3`,
+`look=` seat / bench / tokens / pinch / next / handle / puffer / card / cards / icons / fibrin / fibrinclose /
+release / releaseclose, `stage=0..3` for the web). The same family as V.15 / V.16: the `Kit_HandsWorld` atlas
+swatches (glove, lagoon, accent, ink, card, raised, slate, steel), read-lit flat faces, no new texture, no new
+program except where noted. Science: `docs/reviews/bio-2026-12-13-owner-try-1.md` (its reconciled conflicts and the
+V6 answers override the design).
+
+#### V.17.1 Habit bench (H9)
+
+| Piece | Look | Size |
+|---|---|---|
+| Two-sided token (`createBenchToken`) | V.15's habit token; the BACK carries the habit / help pictogram (smoke -> no smoke, inactive -> move, diet -> fruit, pressure / cholesterol / diabetes -> share, weight -> move, mark 'turned'); age and family have no back (clamped). A turn is a rotation about the token's vertical axis, never a flip with a flash | 68 mm; label anchor 12 mm under it, one line 120 mm wide (the lesson draws the text) |
+| Board | Slate plate, Ink sockets in a 3 x 3 grid, Steel clamps (bar and two posts) over the two that cannot change (age, family); a socket mark per slot: empty / reduced (down arrow) / turned (curved arrow), Raised colour | 254 mm |
+| Rack | two stepped rows, Accent lips, seven docks leaning back 18 degrees | 324 x 120 mm |
+| Pocket ("keep one") | a shallow Card tray with a slot | - |
+| NEXT plate | Card cap with an Accent arrow on a Slate base; a raised Lagoon frame round the base when ready (the cap sinks 5 mm on press and never hides the frame) | 110 x 75 mm |
+| Age handle | Steel rail, Card strip with six Ink ticks (no numbers), Lagoon knob; an Ink block over the knob while locked | 360 mm |
+
+Wrong if: anything about body shape or weight (no body change, no scale, no "slim" picture: bio BQ-D2); alcohol
+on the board (`createBenchToken('alcohol')` throws; F-252); a reward look (stars, confetti, a green "good" glow, a
+score); a twin's tokens tinted red (BQ-D1).
+
+#### V.17.2 Fibrin web and held red cells (H7+)
+
+ONE dynamic mesh `Hands_Fibrin_Web` (group `Hands_Fibrin`) on the kit material: anchor rings (Lagoon idle, larger
+Lagoon near, Accent start), a dotted Lagoon trace that runs ahead of the drag, the hand threads (Glove white,
+2.2 mm, 3-sided tubes, 10 segments) and the finer net (1.3 mm, 4 segments, 6 junctions x 3 arms a stage). The web
+lies in the clot's CUT FACE (`facing` = +Z of the flow frame; anchors 1.2 mm in front of it): strands bow along the
+face ("down" with a little wander), never into it (an opaque face hides any part behind it). Net junctions join a
+point on the stage's thread, the NEAREST other thread (its crossing partner) and the nearest anchor or third
+thread; a pick over 1.2 x the span falls back to the same thread, so strands stay local and never cross the cap
+(F-109: three-way junctions, no free end). Held red cells: `Hands_Fibrin_RedCells`, the cell family's red cell
+(Evans-Fung lathe, LOD medium, 80 triangles: the 12-triangle low disc shows its hexagon at hand distance), 13.5 mm
+= the section's drawn red cell, discs facing the viewer with a small tumble; whole and disc-shaped (F-111's
+tightening not shown). Count by `setCount` (3 / 8 / 16 after the stages, bio 2.2).
+
+Composition rules for the scene (found in the dev view): anchors must sit where the clot is drawn NOW, on its cut
+face between its bottom and top (the art's twin `cutawaySection(x, liveParams).lumenBottom + hc * f`), not at the
+story's platelet positions (they lie where the surface was at their birth, buried in the grown clot) and not on the
+flat top behind the cut (seen edge-on from the seat). Join only neighbour anchors: the clot arches over a convex
+mound, and a chord across its thin flank dips under the surface, over the cap and the core. Keep anchors where the
+clot is thicker than half the lumen's radius and downstream of the tear where the span allows.
+
+Wrong if: a thread looks like a rope from the glove or from a platelet (it forms along the drag, bio 2.2); threads
+or net over the cap, the core or whole lining; free strand ends; red cells placed or pushed by the hand (they come
+with the flow); a red ball instead of a net (F-108: the clot is mostly fibrin); anything wet, dripping or gory.
+
+#### V.17.3 Puffer, place rings and release dots (H4)
+
+| Piece | Look | Size |
+|---|---|---|
+| Puffer | Steel nozzle with Accent collars, five Steel rods as an open cage holding up to ten gold dots, a Glove sleeve and a separate Lagoon bulb that squashes on `setSqueeze` | 163 mm; dots 6.4 mm |
+| Place rings P1 / P2 | dashed Lagoon ellipse = idle, plus a solid ring = aimed; a Steel pin when placed | 150 x 100 mm |
+| Release dots | gold, the LDL-entry particle look (`Sim_LDL_Entry`), state by WHERE they are (in the blood, crossing at a lining junction, stayed in the wall with an Accent ring, left back into the blood); never by colour | 7.2 mm at the close-up's M |
+
+#### V.17.4 Ride prediction card
+
+`Hands_Ride_FlowCard`, 240 x 150 mm: a lining strip with cells at the bottom (the wall), a dashed middle line at
+the top, the pod mark at the wall end (bio BQ-A1), three dashed slots (at the wall / in the middle / the same)
+with leaders, and a Raised label plate for «Загвар». The answer: five Lagoon arrows at heights 0.1 .. 0.9 of the
+half-channel, length `1 - (1 - s)^2` (F-049: zero at the wall, longest at the middle line, rising steadily
+between), with a thin envelope through their tips; `setGrow` grows them in, `setRinged` puts an Accent ring on a
+slot, `setSlotMarks` the Lagoon corner marks of the slot being predicted. The arrow token (36 mm, the arrow on
+both faces). `LOG_ICONS` / `drawLogIcon(ctx, name, x, y, s)`: red cell, platelet, white cell, lining, predict,
+next as canvas pictograms for the lesson's caption card. Wrong if: a number or unit on the card; arrows that pulse
+or whirl; a flat (plug) profile.
+
+#### V.17.5 What is exaggerated and how it must be labelled
+
+| Piece | `userData.exaggeration` | What is not true | Label (bio 2026-12-13) |
+|---|---|---|---|
+| Fibrin web | `model`, `enlarged` | 2.2 / 1.3 mm strands for 0.1-0.2 um fibers; six hand threads stand for many; the hand stands for the body's chemistry | NOTE.note.6 with KF COMPUTED (`web.factorAt(M)`: the drawn width / 0.15 um / M; about 100 at M 145), FIBR.note.1, FIBR.note.2; «Загвар» + NOTE.note.21 for time |
+| Held red cells | `enlarged` | 13.5 mm at the section's M; discs shown untightened (F-111) | none of their own (the section's M label stands) |
+| Release dots, the puffer's dots | `enlarged`, `many-per-dot` (the puffer group `model`) | each dot is very many particles, drawn K larger | NOTE.note.5, NOTE.note.14, RELS.note.2 |
+| Ride card | `model` | a diagram, not a measurement | «Загвар» |
+| Bench, handle, NEXT, rings | none set | instruments | none |
+
+#### V.17.6 Cost (desktop counts from the dev view's report)
+
+| Item | Triangles | Draws | Uploads |
+|---|---|---|---|
+| Token (each) | 236 | 1 | none (a turn is a rotation) |
+| Board | 548 | 1 | a few vertices on `setSlotMark` |
+| Rack / pocket | 48 / 188 | 1 / 1 | none |
+| NEXT plate | 191 waiting, 285 ready | 2 | none (draw range) |
+| Age handle | 332 locked, 320 free | 3 / 2 | none |
+| Puffer | 1,440 full, 640 empty | 3 / 2 | the dot matrices on `setFull` |
+| Flow card + arrow token | 721 + 118 | 2 + 1 | arrow vertices on `setGrow` / `setProfile` (a ranged upload) |
+| Fibrin web (all 3 stages) | 2,456 (1,798 vertices, 43 kB full) | 1 | ranged uploads of the changed thread / strands while they form; 0 when still |
+| Held red cells | 80 each (1,280 at 16) | 1 | instance matrices on `setCell` |
+| Place rings | up to 504 | up to 3 | none (draw range) |
+| Release dots (20) | 1,080 with 5 rings | 2 | changed dots only |
+
+Programs: `Kit_HandsWorld` (shared), `Sim_LDL_Entry` (the route's own, for the gold dots); `Bio_Cell_rbc_medium` is
+NEW for the held red cells unless the scene passes the section's own red-cell material (`material:` option, or
+`lod: 'low'` to share `Bio_Cell_rbc_low`). Textures: 0 added. The whole tray sheet: 39 draws, 10.5 k triangles.
+Bytes: `hands-kit3.js` 34,914 B minified, 12,998 B gzip (terser, gzip -9, alone); it must stay in the lazy `hands`
+chunk. No perf run and no route audit were made.
+
+#### V.17.7 Evidence, reviews and device checks owed
+
+Looked at (2026-12-13, `.shots/k3-dev_hands-kit3-look_*.png`): seat (one family with V.15 / V.16), bench (empty,
+reduced and turned marks; the clamp bar), next (the ready frame shows), handle, puffer (dots in the cage, the bulb
+squashed), card (parabolic arrows with the envelope, the middle slot ringed; the predict card's corner marks),
+icons, fibrin / fibrinclose at stages 1-3 (threads cross between neighbour anchors on the clot's cut face, the net
+local with three-way junctions, the next thread forming with its trace), release / releaseclose (P1 aimed, P2
+pinned, dots in the blood, crossing, stayed with rings and left).
+
+Known limits: at the seat's fov the 2.2 mm threads are about 1-2 px on a desktop frame (about 1.5 px on the headset
+at 1.3 m): contrast (white on dark red) carries them, width is not raised (AB-17); the held red cells read paler
+than the drawn cells of the clot face under the headlight; the lipid core's drawn mound bulges out of the cut face,
+so anchors over the pale head's flank make threads that pass over it (the dev view keeps them downstream).
+Owed: bio (the web against F-109 / F-248, the held cells, the card's profile, the bench backs); render (the web's
+ranged uploads while forming, a medium-LOD program if not shared); xr (anchor snap windows, the token turn in the
+pinch, the NEXT press travel, the puffer grip); device: thread legibility at the seat, the bench at arm's reach.
