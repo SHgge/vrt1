@@ -23,9 +23,9 @@ Status: in-progress   Owner: main session   Priority: P0   Gate: bio, device (ow
 
 ## Steps
 
-- [~] 1 Wave 1: design doc (lesson) b399b91; content rulings (bio) 63f9081; strings 8a59603; pinch + stall fix (xr) RUNNING — commit:
-- [~] 2 Wave 2: bio answered the design's BQs (63f9081); sim (habit-model, platelet-crew threads, ldl-release, ride-log) and art (src/bio/hands-kit3.js) RUNNING; xr modules next — commit:
-- [ ] 3 Wave 3: lesson beats; qa rows; route audits; perf; bio read — commit:
+- [x] 1 Wave 1: design b399b91; bio 63f9081; strings 8a59603; pinch + stall fix af6309d, 4babc93 (hotfix PR #6 live) — commit: see list
+- [x] 2 Wave 2: art fce99ad; sims 1a1c22f, 299dd17, e607072, e5c73a8; H9 78e289f; H4 1701016; H2 a4c4062; H7+ fa8efd7; wiring ae8bf5e — commit: see list
+- [~] 3 Wave 3: lesson beats 7230df2; perf --prod 502,151 GREEN; qa rows + bio build read RUNNING — commit:
 - [ ] 4 Release branch; owner's push OK — commit:
 
 ## Evidence
