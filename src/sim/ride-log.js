@@ -485,11 +485,15 @@ export function createRideLog() {
 		/** Skip (A3): the nearest names of the pick list are ticked until
 		 *  three are. */
 		skip(picks) {
+			// Only names whose cells exist in the plan (the pick list holds
+			// the drawn kinds): no white cell in option A, so never 'white'.
+			const have = new Set(['lining']);
+			for (const p of picks || []) have.add(p.kind);
 			for (const p of picks || []) {
 				if (s.ticks.size >= RL.log.need) break;
 				s.ticks.add(p.kind);
 			}
-			for (const k of RL.log.items) if (s.ticks.size < RL.log.need) s.ticks.add(k);
+			for (const k of RL.log.items) if (s.ticks.size < RL.log.need && have.has(k)) s.ticks.add(k);
 		},
 		/** The arrival's lines in order (A4; bio 1.2-1.4, BQ-A3): the
 		 *  answer RIDE.fbr.9 with the card; red, platelet and white cell -
@@ -631,8 +635,16 @@ export function auditRideLog(makeRide = createRide) {
 		const lines = log.lines('B');
 		const skipLog = createRideLog();
 		skipLog.skip(picks);
-		const okLog = locked && two && log.complete && lines[0] === 'RIDE.fbr.9' && lines.includes('RIDE.fbr.8') && lines.includes('RIDE.fbr.2') && lines[lines.length - 1] === 'RIDE.fbr.10' && !createRideLog().lines('A').includes('RIDE.fbr.4') && createRideLog().lines('A').includes('RIDE.fbr.5') && skipLog.complete;
-		add('ride-picks', Object.values(bad).every((v) => v === 0) && okLog, { bad, picks: picks.slice(0, 8).map((p) => `${p.kind} ${r2(p.dist)} m ${r2(p.angleDeg)} deg`), count: picks.length, log: log.status() }, 'H2 still pick list at the arrival (UI-150, A3): every entry is a DRAWN cell or the added white cell in the pod\'s window, ahead, 1.0-16 m from the eye, at least 3 degrees across and not hidden behind a nearer cell, nearest first, with red cells, the scout platelet and the white cell among them, and one point on the lining last; the log ticks names only, completes with three of the four, keeps the prediction from the start press, answers every item on arrival (the lining\'s line only if ticked; option A without RIDE.fbr.4, with RIDE.fbr.5), and its skip ticks three');
+		// Option A (no white cell in the plan): skip never ticks 'white'.
+		const picksA = picks.filter((p) => p.kind !== 'white');
+		const skipA = createRideLog();
+		skipA.skip(picksA);
+		const skipANoWhite = skipA.complete && !skipA.ticked.includes('white');
+		const skipEmptyA = createRideLog();
+		skipEmptyA.skip([{ kind: 'red' }]);
+		const skipNoWhite2 = !skipEmptyA.ticked.includes('white');
+		const okLog = locked && two && log.complete && lines[0] === 'RIDE.fbr.9' && lines.includes('RIDE.fbr.8') && lines.includes('RIDE.fbr.2') && lines[lines.length - 1] === 'RIDE.fbr.10' && !createRideLog().lines('A').includes('RIDE.fbr.4') && createRideLog().lines('A').includes('RIDE.fbr.5') && skipLog.complete && skipANoWhite && skipNoWhite2;
+		add('ride-picks', Object.values(bad).every((v) => v === 0) && okLog, { bad, picks: picks.slice(0, 8).map((p) => `${p.kind} ${r2(p.dist)} m ${r2(p.angleDeg)} deg`), count: picks.length, log: log.status() }, 'H2 still pick list at the arrival (UI-150, A3): every entry is a DRAWN cell or the added white cell in the pod\'s window, ahead, 1.0-16 m from the eye, at least 3 degrees across and not hidden behind a nearer cell, nearest first, with red cells, the scout platelet and the white cell among them, and one point on the lining last; the log ticks names only, completes with three of the four, keeps the prediction from the start press, answers every item on arrival (the lining\'s line only if ticked; option A without RIDE.fbr.4, with RIDE.fbr.5), and its skip ticks three, never the white cell in option A (no white cell drawn)');
 	}
 
 	const list = Object.values(rows);

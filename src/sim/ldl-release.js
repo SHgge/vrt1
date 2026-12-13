@@ -99,7 +99,7 @@ export const LDL_RELEASE = Object.freeze({
 	 *  first spot; with `bounds` (the piece's x0 .. x1) it is pulled in to
 	 *  stay inside the piece (but at least 20 um upstream of that spot) and
 	 *  a passer's / a leaver's path ends at the piece's downstream end. */
-	frameUm: Object.freeze({ puffAboveUm: 20, puffUpstreamUm: 40, puffSpreadUm: Object.freeze([12, 4]), hoverUm: 6, liningUm: 4, restUm: 2, carryUm: 60, passUm: 260, sinkSpreadUm: 10, depthUm: Object.freeze([-6, -2]), deepUm: Object.freeze([-132, -106]) }),
+	frameUm: Object.freeze({ puffAboveUm: 14, puffUpstreamUm: 40, puffSpreadUm: Object.freeze([12, 4]), hoverUm: 6, liningUm: 4, restUm: 2, carryUm: 60, passUm: 260, sinkSpreadUm: 10, depthUm: Object.freeze([-6, -2]), deepUm: Object.freeze([-132, -106]) }),
 	/** The held dots after their entry at 15, in years of the dial (the
 	 *  close-up's schedule, typed once more because ldl-entry.js and
 	 *  wall-ldl.js import three.js: LDL_ENTRY.sinkAfter - crossYears = 0.8
@@ -712,6 +712,9 @@ export function auditLdlRelease() {
 		}
 		// Only WHICH dots is drawn anew: over the repeats more than one choice.
 		if (seen[0].size < 5 || seen[1].size < 5) bad.which++;
+		// Puff height: the highest start (centre + spread) stays inside the close-up's blood strip (20 um).
+		const topUm = LDL_RELEASE.frameUm.puffAboveUm + LDL_RELEASE.frameUm.puffSpreadUm[1];
+		add('release-puff-height', LDL_RELEASE.frameUm.puffAboveUm === 14 && topUm <= 18, { puffAboveUm: LDL_RELEASE.frameUm.puffAboveUm, topUm }, 'H4 puff dots start 14 um (+-4) above the lining, never above the close-up\'s 20 um blood strip');
 		add('release-fates', Object.values(bad).every((v) => v === 0), { bad, choicesSeen: [seen[0].size, seen[1].size], fates: LDL_RELEASE.fates }, 'H4 release test: over 12 seeds x 8 repeats at each place, a puff of 10 beside the patch ALWAYS gives 2 crossing (1 of them leaving the wall again, 1 staying) and at the patch ALWAYS 5 crossing (1 leaving, 4 staying) - only which dots of the ten is drawn anew; each crossing dot uses its own crossing spot (one lining cell each); after the play only the staying dots are drawn, at rest under the lining; a repeat replaces the place\'s puff, so more releases change nothing (1 and 4 held) (bio 2.1; F-246 D-063 clause, F-250: counts authored, direction sourced)');
 	}
 
