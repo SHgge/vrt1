@@ -32,4 +32,7 @@ Status: in-progress   Owner: main session   Priority: P0   Gate: bio, device (ow
 
 ## Notes for the next agent
 
+- 2026-12-13 main-session choice (owner's standing "take the better choice"): in the ride, pointing and ticking happen
+  ONLY at still moments; no world targets while the ride moves (UI-150 and the comfort rules stand). Bio rules the "watch"
+  wording RIDE.cap.3 instead of RIDE.cap.2. Design: docs/lesson/V6-OWNER-TRY-1.md (b399b91); build order there.
 - Hand-backs: .claude/state/handbacks/T-013-<agent>.md. The live release is PR #5 (5a17ab3); hands=0 must stay V4.
