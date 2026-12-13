@@ -1,6 +1,6 @@
 # STATE (overwrite whole file; <=60 lines)
 
-Updated: 2026-12-13 23:05 +0800 | HEAD at update: 1a1c22f | Branch: dev
+Updated: 2026-12-13 21:11 +0800 | HEAD at update: 1a1c22f | Branch: dev
 
 ## Now
 LIVE on GitHub Pages (PR #1-#5): https://shgge.github.io/vrt1/ (Scenes 0-1); PR #5 merged 2026-12-13 (5a17ab3), deploy OK.
@@ -24,20 +24,17 @@ T-012 (D-060) done except the headset check. ACTIVE: T-013 (D-063, owner's first
   NEXT: commit fix2 -> offer the owner a hotfix release (pinch/stall); xr H7+ in hands-platelets.js; one xr wiring
   agent (world.hands.bench / .release, H7+ threads:true); ride H2 last; lesson scripts; qa rows; gates; bio read in place.
   Sim open points for bio: caught red cells 3/5/8 as running totals; diabetes mark 'turned'; family token lines.
-HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree). Links: `?preview=1&u02=1&hands=1&route=hands`, `...&hands=1`.
+HEADSET TEST: DEV_PORT=8082 bash tools/dev.sh start (main tree), `?preview=1&u02=1&hands=1&route=hands`.
 
 ## Next (ordered)
 
-1. Headset: open the live links on the headset (adult first, D-047): DC-092..DC-099.
-2. Not proven by audit: the hand-played H6 wipe path (TIME.fbr.5 -> .6) needs a `handstub=1` run (qa hand-back).
-3. Stopgap to replace: u02-lesson.js hides the section blood by name (Model_Cutaway_Flow) for the H7 embolus picture;
-   xr should add world.cut.setFlowHidden(on). V4 W6-02 lacks NOTE.note.34 too (bio R-4 note).
-4. Later: H3, H4, H9, H10, H11; narration; the teacher's read of SCRIPT 45-47 (rows still PROV).
+1. T-013 (see Now). Headset (adult first, D-047): DC-092..DC-101.
+2. Open from T-012: H6 wipe path needs a `handstub=1` run; world.cut.setFlowHidden(on) to replace the by-name hide;
+   V4 W6-02 lacks NOTE.note.34. Later: H3, H10, H11; narration; the teacher's read of SCRIPT 45-48 (PROV).
 
 ## Uncommitted work expected
 
 - None of ours. Not ours, leave alone: MASTER_PROMPT.md, st1.txt, st2.txt, src/lesson/emergency.js (final newline).
-- Three T-013 agents are running (see Now).
 
 ## Open risks the owner accepts by releasing
 
