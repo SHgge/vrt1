@@ -1049,10 +1049,10 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 		return [
 			{ wait: () => x.tear || gaveUp(x, 'tear', t0, V5_H7.tearCapS) },
 			{ id: 'V5-91.pan.1', note: 'NOTE.note.19' },
-			{ id: 'PLAT.cap.1', note: 'PLAT.note.1' },
+			{ id: 'PLAT.cap.1', note: 'NOTE.note.33' },
 			{
 				id: 'PLAT.cap.2',
-				note: 'PLAT.note.2',
+				note: 'PLAT.note.1',
 				ask: 'platelet',
 				h1: 'PLAT.h1.1',
 				done: () => {
@@ -1061,7 +1061,7 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 				},
 			},
 			{ id: 'PLAT.fbr.2', note: 'PLAT.note.2' },
-			{ id: 'PLAT.fbr.3', note: 'NOTE.note.33', on: () => !x.blocked, keep: () => !x.blocked },
+			{ id: 'PLAT.fbr.3', note: 'NOTE.note.7', on: () => !x.blocked, keep: () => !x.blocked },
 			{ wait: () => x.blocked || gaveUp(x, 'blocked', plugAt || t0, V5_H7.shutCapS) },
 			{ id: 'PLAT.fbr.4', note: 'STEPV.note.5' },
 			{ id: 'PLAT.fbr.5', note: 'NOTE.note.33' },
@@ -1444,6 +1444,8 @@ export function createHandBeats({ stage, world, log, route, s3 = 'play', plateCh
 					plateStep(5);
 					const list = [];
 					if (!seen.has('PLAT.fbr.4')) list.push({ id: 'PLAT.fbr.4', note: 'STEPV.note.5' });
+					// bio 2026-12-13 R-1: the muscle line before the heart-attack term, as on the run path.
+					if (!seen.has('PLAT.fbr.9') && !seen.has('PLAT.fbr.8')) list.push({ id: 'PLAT.fbr.8', note: 'STEPV.note.5' });
 					if (!seen.has('PLAT.fbr.9')) list.push({ id: 'PLAT.fbr.9', note: 'NOTE.note.33' });
 					if (list.length) {
 						mark('H7skip');

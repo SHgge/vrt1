@@ -675,6 +675,8 @@ export async function createU02Lesson({ stage, route, scene, interactions, cockp
 				if (!hidden()) hideFlow(true);
 			}
 			setGlassClosed('embolus', true);
+			// bio 2026-12-13 R-4 (ruling 3.4): the drawing enlarges the receiving vessel in the muscle.
+			setLayer(['NOTE.note.34', 'NOTE.note.33'], world.place);
 			const t0 = clock;
 			for (let i = 0; i < ids.length; i++) {
 				const page = { picture: { ...embolusFigure(), widthDeg: 40 }, lines: lines(ids[i]), term: termOf(ids[i]) };
