@@ -247,7 +247,9 @@ function targets(a, b, prefer) {
  * (a few ms; allocates). `ride`: createRide's object (or { lanes:
  * buildRideLanes(...) }); options: seconds (the lesson's ride length:
  * u02's U02_RIDES - 30 main, 20 demo / route=hands) or a `profile`; tier
- * (default RIDE_TIER); white false = option A (none added).
+ * (default RIDE_TIER); white false = option A (none added); panorama true =
+ * the pod shows all around, so the white cell must stay beyond the haze edge
+ * (viewM) in EVERY direction until the cruise's 10th second.
  * Returns { ok, profile, tier, platelet, white, problems }.
  */
 export function planRideScout(ride, options = {}) {
@@ -311,6 +313,8 @@ export function planRideScout(ride, options = {}) {
 
 	// (2) The one added white cell (option B).
 	let white = null;
+	// panorama: the pod shows all around, so 'in view' is only 'within the haze edge'.
+	const panorama = options.panorama === true;
 	if (options.white !== false) {
 		const W = RL.white;
 		const enterTau = cruise0 + W.enterAfterCruiseS;
@@ -337,7 +341,7 @@ export function planRideScout(ride, options = {}) {
 					for (let tau = 0; tau <= p.seconds + 1e-9; tau += dt) {
 						const G = travelG(p, tau);
 						seen(laneX(phase, Y, G), X, Y, G, o);
-						if (inWindow(o) && o.dist <= W.viewM) {
+						if ((panorama || inWindow(o)) && o.dist <= W.viewM) {
 							first = tau;
 							break;
 						}
@@ -345,7 +349,7 @@ export function planRideScout(ride, options = {}) {
 					if (first < enterTau) continue;
 					const cand = { X, Y, x0: phase - 0.5 * L, rc: RC_WHITE };
 					if (clashesAny(cand, placed, null, gMax)) continue;
-					white = { X, Y, phase, diameterM: W.diameterM, clearanceM: RC_WHITE, firstInViewS: Math.round(first * 100) / 100, arrival: e, laneData: new Float32Array([Y, X, phase, 4093]), hideInTrueDensity: true, note: 'RIDE.note.1' };
+					white = { X, Y, phase, diameterM: W.diameterM, clearanceM: RC_WHITE, firstInViewS: Math.round(first * 100) / 100, arrival: e, laneData: new Float32Array([Y, X, phase, 4093]), hideInTrueDensity: true, panorama, note: 'RIDE.note.1' };
 					break search;
 				}
 			}
@@ -400,7 +404,7 @@ export function whiteCellAt(plan, G, out) {
 	out.rel[1] = s.lateral;
 	out.rel[2] = s.up;
 	out.spin = 0.5 * G;
-	out.inView = inWindow(s) && s.dist <= RL.white.viewM;
+	out.inView = (w.panorama || inWindow(s)) && s.dist <= RL.white.viewM;
 	return out;
 }
 
@@ -604,6 +608,34 @@ export function auditRideLog(makeRide = createRide) {
 			if (clashesAny(pc, ride.lanes.lanes, P.lane, Math.max(RIDE.gMaxCheck, G))) bad.clash++;
 		}
 		add('ride-scout', Object.values(bad).every((v) => v === 0), { bad, cases: plans }, 'H2 ride (bio 1.3, F-249, F-056, F-060, F-020): for the lesson\'s rides (30 s and 20 s), six seeds (the live one: 1) and the tiers P50 and P25, one of the ride\'s own DRAWN platelets passes within 8 m of the eye for at least 2 s of the cruise and stands in the window at the arrival (2.5-8 m) - its height unchanged (F-056\'s draw), the red-cell and platelet counts unchanged (the ratio), only its place along the axis (and, when no drawn lane passes near enough, its lateral place) chosen; written into the ride it is where the ride itself draws it, and it is on the still pick list; the ONE added white cell is 2.3 m across (1.9-2.5), its centre at least 15 um from the lining (never rolling, F-060), carried at its own height\'s speed (the shear drift, getting ahead of the pod), out of view until at least 10 s into the cruise, in view and pickable at the arrival; neither cuts any lane over the whole ride');
+	}
+
+	/* ---- panorama pod: the white cell out of view in every direction until 10 s ---- */
+	{
+		const bad = { early: 0, arrival: 0, ratio: 0 };
+		const cases = [];
+		for (const seed of [1, 2, 3, 7, 11, 61203]) for (const seconds of [30, 20]) for (const tier of ['p50', 'p25']) {
+			const ride = makeRide({ seed, materials: false });
+			const before = [ride.lanes.red, ride.lanes.platelets];
+			const plan = planRideScout(ride, { seconds, tier, panorama: true });
+			if (ride.lanes.red !== before[0] || ride.lanes.platelets !== before[1]) bad.ratio++;
+			if (!plan.white) {
+				cases.push({ seed, seconds, tier, option: plan.option, fallback: 'RIDE.fbr.5' });
+				if (plan.option !== 'A') bad.early++;
+				continue;
+			}
+			const rec = createWhiteCellRecord();
+			let first = -1;
+			for (let tau = 0; tau <= plan.profile.seconds + 1e-9; tau += 0.05) {
+				whiteCellAt(plan, plan.profile.shear * rideTravelFactor(tau, plan.profile), rec);
+				if (first < 0 && rec.inView) first = tau;
+			}
+			if (first < plan.profile.rampSeconds + RIDE_LOG.white.enterAfterCruiseS - 0.06) bad.early++;
+			whiteCellAt(plan, plan.profile.Gend, rec);
+			if (!rec.inView) bad.arrival++;
+			cases.push({ seed, seconds, tier, option: plan.option, firstS: first });
+		}
+		add('ride-white-panorama', Object.values(bad).every((v) => v === 0), { bad, optionA: cases.filter((c) => c.option === 'A').map((c) => `${c.seed}/${c.seconds}/${c.tier}`), cases }, 'H2 ride, panorama pod: with options.panorama the added white cell stays beyond the haze edge in every direction (no window) until at least 10 s into the cruise (bio 1.3), and is in view at the arrival; a seed with no place falls back to option A (RIDE.fbr.5); the red-cell and platelet counts are unchanged');
 	}
 
 	/* ---- the pick list: still, aimable, not hidden ---- */
